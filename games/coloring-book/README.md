@@ -81,13 +81,12 @@ Sandbox paper, paint engine on the graphics card, aiming at Rebelle's look. Word
 ## Open
 
 Do next, in this order (his words are in the Task list):
-- Krita brushes page (branch `krita-brushes`, not merged): the Krita page tests run in about 57 s; they fail only on brushes too slow for a frame (Thick paint Rake, Impasto, Rock, Thick-dry; Wet Bristles): make those brushes faster, then merge. Then his 30 Nov list (Task list), then the game brushes into the game. The game's own tests rest until then (run by name).
+- Krita brushes page (on main): every Krita page test passes, the slowest brushes (Impasto, Rake) near 7 ms a frame, so a busy test machine can still push one over 8 ms. Next: his 30 Nov list (Task list) in order, then the game brushes into the game. The game's own tests rest until then (run by name). GitHub's test run is turned off on GitHub, so only the tests here run.
 - Watercolour brush library and look (his 25 Nov pages), then 17-21; crayon (22); marker (23); spray other shapes; slow separate tests; drying times; outline pictures later.
 
 ## Task list
 
 - Krita brushes page (30 Nov):
-  - Brushes too slow (over 8 ms a frame): Thick paint Rake, Impasto, Rock, Thick-dry; Wet Bristles.
   - Acrylic (wet) takes up the paper's colour: it must not.
   - Buckets: the third holds too little next to the others; raise it and even the three out.
   - Wet acrylic: the bucket level must make a visible difference.
