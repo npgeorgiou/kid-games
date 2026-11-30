@@ -35,9 +35,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #gal .card,#cv .card,#pages .card{width:calc(var(--b)*3.2);height:calc(var(--b)*2);border-radius:calc(var(--b)*0.15);overflow:hidden;background:#f4efe4;position:relative;flex:none;box-shadow:0 0.4vh 1vh rgba(0,0,0,.5)}
 #gal .card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 #gal .card canvas,#cv .card canvas{width:100%;height:100%;display:block;pointer-events:none}
-#pages .card .label{position:absolute;left:0;right:0;bottom:0;background:rgba(58,42,26,.8);color:#fff8ea;font:600 calc(var(--b)*0.24) sans-serif;padding:calc(var(--g)*0.4)}
+#pages .card.folder{background:#d9c7a7;outline:calc(var(--b)*0.06) solid #3a2a1a;outline-offset:calc(var(--b)*-0.06);overflow:visible}
+#pages .card .sheet{position:absolute;top:12%;height:76%;width:auto;background:#fff;box-shadow:0 0.3vh 0.8vh rgba(0,0,0,.45);border-radius:2px}
+#pages .card .sheet.s0{left:6%;transform:rotate(-11deg)}#pages .card .sheet.s1{left:26%;transform:rotate(-3deg)}#pages .card .sheet.s2{left:46%;transform:rotate(5deg)}#pages .card .sheet.s3{left:64%;transform:rotate(12deg)}
+#pages .card .sheet.of1{left:30%!important}
+#pages .card canvas.add{position:absolute;top:10%;height:80%;width:auto;aspect-ratio:1;left:50%;transform:translateX(-50%)}
 #pages .card .bin{position:absolute;top:calc(var(--g)*0.5);right:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
 #pages .card img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:#fff}
+#pages .card img.sheet{width:auto;object-fit:fill;display:block}
 #gal .cur,#cv .cur,#pages .cur{outline:calc(var(--b)*0.07) solid #f4b43a}
 </style></head><body>
 <canvas id="paper" class="pic"></canvas>
@@ -856,9 +861,10 @@ const guideBtn = makeBtn(right, 'guide', (c) => icon(guide.src && !guide.on ? 'e
   });
 });
 makeBtn(right, 'canvas', (c) => { c.fillStyle = '#d8cfbf'; c.fillRect(18, 22, 64, 56); c.strokeStyle = '#8a7a64'; c.lineWidth = 2; for (let i = 22; i < 82; i += 6) { c.beginPath(); c.moveTo(i, 22); c.lineTo(i, 78); c.stroke(); } for (let j = 24; j < 78; j += 6) { c.beginPath(); c.moveTo(18, j); c.lineTo(82, j); c.stroke(); } }, () => openCanvases());
-const PAGE_ICON = (c) => { c.fillStyle = '#fff'; c.fillRect(22, 14, 56, 72); c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.strokeRect(22, 14, 56, 72); // a white page with a flower in black outline: a picture to colour in
-  c.lineWidth = 3.5; c.beginPath(); for (let k = 0; k < 5; k++) { const a = k * 2 * Math.PI / 5 - Math.PI / 2; c.moveTo(50 + Math.cos(a) * 19 + 8, 44 + Math.sin(a) * 19); c.arc(50 + Math.cos(a) * 11, 44 + Math.sin(a) * 11, 8, 0, 7); } c.stroke();
-  c.beginPath(); c.arc(50, 44, 5, 0, 7); c.stroke(); c.beginPath(); c.moveTo(50, 63); c.lineTo(50, 80); c.stroke(); };
+const PAGE_ICON = (c) => { // an outline picture being coloured in: a white page, a star in black outline, its left half filled
+  c.fillStyle = '#fff'; c.fillRect(20, 12, 60, 76); c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.strokeRect(20, 12, 60, 76);
+  const star = new Path2D(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 26; star[k ? 'lineTo' : 'moveTo'](50 + Math.cos(a) * r, 52 + Math.sin(a) * r); } star.closePath();
+  c.save(); c.clip(star); c.fillStyle = '#f4b43a'; c.fillRect(20, 20, 30, 70); c.restore(); c.lineWidth = 4.5; c.lineJoin = 'round'; c.stroke(star); };
 makeBtn(right, 'pages', PAGE_ICON, () => openPages()); // outline pictures to colour in (OUTLINE)
 const fillBtn = makeBtn(right, 'fillmode', (c) => icon(outline.mode === 'bucket' ? 'paint-bucket' : 'lock-simple', '#3a2a1a')(c), () => { outline.mode = outline.mode === 'bucket' ? 'lock' : 'bucket'; closePop(); refresh(); }); // a tap fills an area, or a stroke stays inside the area it starts in
 makeBtn(right, 'undo', icon('arrow-u-up-left', '#3a2a1a'), () => undo());
@@ -1058,8 +1064,10 @@ function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole ar
   next();
 }
 // The outline pictures view: the categories first, each shown by one of its pictures; a category shows its pictures; one starts a new picture with it.
-const CATS = [['princesses', 'Princesses'], ['unicorns', 'Unicorns and fairies'], ['mario', 'Mario'], ['spongebob', 'SpongeBob'], ['starwars', 'Star Wars'], ['pets', 'Pets'], ['farm', 'Farm'], ['wild', 'Wild animals'],
-  ['sea', 'Sea and beach'], ['nature', 'Nature'], ['food', 'Sweets and food'], ['holidays', 'Holidays'], ['vehicles', 'Vehicles'], ['space', 'Space and robots'], ['heroes', 'Heroes'], ['play', 'Play'], ['kids', 'Kids'], ['my', 'My pictures']];
+const CATS = ['princesses', 'frozen', 'unicorns', 'mario', 'spongebob', 'starwars', 'pets', 'farm', 'wild', 'sea', 'garden', 'nature', 'food', 'holidays', 'vehicles', 'space', 'heroes', 'play', 'kids', 'my']; // folders in lib/pages, in this order; my: his own (owner 30 Nov: no names, four of its pictures)
+const HIDDEN = 'coloring-book-hidden-pages'; // pages the owner took out with Ctrl+tap, until they are deleted from lib/pages
+const hiddenPages = () => { try { return JSON.parse(localStorage.getItem(HIDDEN)) || []; } catch (e) { return []; } };
+const shownPages = (cat) => { const h = hiddenPages(); return PAGES.filter((q) => q.cat === cat && !h.includes(q.id)); };
 const pagesBox = document.getElementById('pages'), pageFile = document.getElementById('pagefile');
 function pagesView(back) { // an empty view with its close button (back: to the categories, else closes)
   pagesBox.innerHTML = '';
@@ -1068,33 +1076,37 @@ function pagesView(back) { // an empty view with its close button (back: to the 
   close.addEventListener('pointerdown', (e) => { e.preventDefault(); if (back) openPages(); else pagesBox.classList.add('hide'); });
   pagesBox.classList.remove('hide'); drawIcon({ b: close, c: cc, draw: ICON_CLOSE }); pagesBox.scrollTop = 0;
 }
-function pageCard(th, id, label, onTap) {
-  const card = document.createElement('button'); card.className = 'card'; card.dataset.id = id;
-  if (th) { const im = document.createElement('img'); im.src = th; im.loading = 'lazy'; card.appendChild(im); }
-  else { const c = document.createElement('canvas'); card.appendChild(c); requestAnimationFrame(() => drawIcon({ b: card, c, draw: ICON_ADD })); }
-  if (label) { const t = document.createElement('span'); t.className = 'label'; t.textContent = label; card.appendChild(t); }
+function pageCard(th, id, onTap, cls) { // th: one small picture, a list of up to four (a folder: thrown sheets), or none (the + to import)
+  const card = document.createElement('button'); card.className = 'card' + (cls ? ' ' + cls : ''); card.dataset.id = id;
+  const ths = Array.isArray(th) ? th : th ? [th] : [];
+  if (!ths.length) { const c = document.createElement('canvas'); c.className = 'add'; card.appendChild(c); requestAnimationFrame(() => { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1; c.width = r.width * d; c.height = r.height * d; const x = c.getContext('2d'); x.scale(c.width / 100, c.height / 100); ICON_ADD(x); }); }
+  else if (cls === 'folder') ths.forEach((t, i) => { const im = document.createElement('img'); im.src = t; im.loading = 'lazy'; im.className = 'sheet s' + i + ' of' + ths.length; card.appendChild(im); });
+  else { const im = document.createElement('img'); im.src = ths[0]; im.loading = 'lazy'; card.appendChild(im); }
   card.addEventListener('click', onTap); pagesBox.appendChild(card); return card;
 }
-const ICON_ADD = (c) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(50, 30); c.lineTo(50, 70); c.moveTo(30, 50); c.lineTo(70, 50); c.stroke(); }; // import a picture
+const ICON_ADD = (c) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(50, 25); c.lineTo(50, 75); c.moveTo(25, 50); c.lineTo(75, 50); c.stroke(); }; // import a picture (drawn on a square canvas, so it stays round and centred)
 const myPages = async () => ((await req('readonly', (s) => s.getAll(), 'mypages')) || []).sort((a, b) => a.time - b.time);
 async function openPages() {
   if (stroke || filling) return; closePop(); pagesView(false);
   const mine = await myPages();
-  for (const [cat, label] of CATS) {
-    const list = cat === 'my' ? mine : PAGES.filter((q) => q.cat === cat); if (!list.length && cat !== 'my') continue;
-    pageCard(list[0] && list[0].th, 'pagecat-' + cat, label, () => openCategory(cat));
+  for (const cat of CATS) {
+    const list = cat === 'my' ? mine : shownPages(cat); if (!list.length && cat !== 'my') continue;
+    pageCard(list.slice(0, 4).map((q) => q.th), 'pagecat-' + cat, () => openCategory(cat), 'folder');
   }
 }
 async function openCategory(cat) {
   pagesView(true);
   const pick = (id) => async () => { pagesBox.classList.add('hide'); await newPicture(null, id); };
-  if (cat === 'my') { pageCard(null, 'page-import', '', () => { pageFile.value = ''; pageFile.click(); });
-    for (const pg of await myPages()) { const card = pageCard(pg.th, 'page-' + pg.id, '', pick(pg.id));
+  if (cat === 'my') { pageCard(null, 'page-import', () => { pageFile.value = ''; pageFile.click(); });
+    for (const pg of await myPages()) { const card = pageCard(pg.th, 'page-' + pg.id, pick(pg.id));
       const bin = makeBtn(card, 'pagedel-' + pg.id, (c) => binDraw(bin)(c), async () => { // delete his picture: the same two presses as the gallery
         if (delArmed !== bin) { armDelete(bin); return; } disarmDelete(); await req('readwrite', (s) => s.delete(pg.id), 'mypages'); openCategory('my'); });
       bin.classList.add('bin'); requestAnimationFrame(() => { const o = buttons.find((q) => q.b === bin); if (o) drawIcon(o); }); }
     return; }
-  for (const pg of PAGES.filter((q) => q.cat === cat)) pageCard(pg.th, 'page-' + pg.id, '', pick(pg.id));
+  for (const pg of shownPages(cat)) { const card = pageCard(pg.th, 'page-' + pg.id, (e) => { // owner 30 Nov: Ctrl+tap takes a page out (for him only) and logs it, to delete it from lib/pages
+    if (!e.ctrlKey) { pick(pg.id)(); return; }
+    const h = hiddenPages(); h.push(pg.id); localStorage.setItem(HIDDEN, JSON.stringify(h)); card.remove();
+    console.log('DELETE lib/pages/' + pg.id + '.png'); console.log('ALL TAKEN OUT: ' + JSON.stringify(h)); }); }
 }
 pageFile.addEventListener('change', async () => { // his own pictures become outline pictures: pure black and white (darker than 180 is line, as the page tools do), at most the paper's size
   let t = Date.now();

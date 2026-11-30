@@ -8,7 +8,7 @@ A painting game for a curious four-year-old, on a touchscreen PC. Not a workshee
 - **Paint:** one finger (or the mouse, or a pen with pressure) paints; other fingers are ignored. A finger or the mouse presses harder the slower it moves. A stroke may start beside the paper and come in. Ctrl+Z takes back the last stroke.
 - **Left side, drawing tools:** acrylic, watercolour, crayon (oil pastel), marker, simple brush, spray, shapes, ink, pencil, stickers. The buttons take the colour chosen.
 - **Bottom, colours:** the colour buttons are paint buckets. A tap fills the bucket (a full brush); holding goes round a third, two thirds, full, every half second. Choosing another colour keeps the amount. The palette button opens the palettes (Basic and a guide picture's own palette on top, then four columns of 10, each palette a bar of stripes: monochromes, a line, rainbows, a line, then the rest from simple to busy); white and black buckets are added when a palette has none; the pipette picks a colour from the painting: touch, slide onto the colour (a big swatch shows it), lift to pick. With the sticker tool the bottom shows the stickers: drag one onto the paper, drag it off to remove it.
-- **Right side:** brush (the brush shape, shown as the brush and as a real stroke of it), size (5 sizes, the same for every brush), canvas (a new picture on watercolour paper, smooth paper or cotton), guide picture (choose, show or hide, remove), outline pictures (a white page with a flower: the categories, each shown by one of its pictures; a category shows its pictures; one starts a new picture with it; My pictures: the + imports his own pictures from the PC, made pure black and white and kept on the PC), fill mode (only with an outline picture: the lock, a stroke paints only the area it starts in; the bucket, a tap paints the whole area with the drawing tool chosen, as strokes of the biggest size, one undo step), undo (all the way back), new picture, gallery (every kept picture, with delete), delete (press twice within a few seconds; a touch anywhere else takes the first press back).
+- **Right side:** brush (the brush shape, shown as the brush and as a real stroke of it), size (5 sizes, the same for every brush), canvas (a new picture on watercolour paper, smooth paper or cotton), guide picture (choose, show or hide, remove), outline pictures (a page with a half-coloured star: the categories as folders without names, each showing four of its pictures like thrown sheets; a category shows its pictures; one starts a new picture with it; My pictures: the + imports his own pictures from the PC, made pure black and white and kept on the PC), fill mode (only with an outline picture: the lock, a stroke paints only the area it starts in; the bucket, a tap paints the whole area with the drawing tool chosen, as strokes of the biggest size, one undo step), undo (all the way back), new picture, gallery (every kept picture, with delete), delete (press twice within a few seconds; a touch anywhere else takes the first press back).
 - **Esc** closes the gallery and other views.
 
 ## Tools and brushes
@@ -61,7 +61,7 @@ Shared with other games, at the repo root: `.githooks/` (the commit gate), `docs
 2. `python3 tools/page_thumbs.py`, then `python3 build.py`.
 3. Commit the pages, their small pictures and the built game.
 
-In the game: the outline-picture button on the right (a white page with a flower), then a category, shows them; a tap on one starts a new picture with it.
+In the game: the outline-picture button on the right (a page with a half-coloured star), then a category, shows them; a tap on one starts a new picture with it.
 
 ## Running the checks
 
@@ -89,7 +89,7 @@ Sandbox paper, paint engine on the graphics card, aiming at Rebelle's look. Word
 
 ## Open
 
-- Outline pictures (30 Nov, no tests by his choice): lines on top, areas numbered when a page opens, lock and bucket modes (OUTLINE section); any brush that paints through pass() is kept inside the area. Wet watercolour that keeps running after a stroke is not kept inside the area. His 1259 pages are in 17 categories, sorted by their names; the game file is about 29 MB with them inside.
+- Outline pictures (30 Nov, no tests by his choice): lines on top, areas numbered when a page opens, lock and bucket modes (OUTLINE section); any brush that paints through pass() is kept inside the area. Wet watercolour that keeps running after a stroke is not kept inside the area. His 1259 pages are in 19 categories, sorted by their names; Ctrl+tap on a page (for him only) takes it out on this PC and logs `DELETE lib/pages/...` in the console, so it can be deleted from the repo; the game file is about 29 MB with them inside.
 
 Do next, in this order (his words are in the Task list):
 - Brushes copied from Krita's presets (his choice, 26 Nov), in `experiments/` (core `src/brush-core.js`, page `brushes.html`): all nine families run on ported code, but the port is incomplete and unchecked; the Krita brushes todo below is next. Tests are off by his choice (26 Nov) until he turns them on.
