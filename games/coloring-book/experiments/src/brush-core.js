@@ -9,9 +9,12 @@
 //    texture, laid by the painting mode: build-up straight on the layer, or wash into a stroke layer (alpha darken) that goes on the layer at the
 //    end; a masking brush paints its own mask that cuts or adds to the stroke layer's alpha.
 // 4. Two other engines share the dabs: spray (particles of the tip in a circle) and colour smudge (the paint under the last dab, or its average,
-//    with the paint colour mixed in, worked in a precise copy of the layer).
-// Not ported (no preset of these families turns them on): spikes, sharpness, lightness and gradient tips, the darken, mix and HSV colour options,
-// spray shapes, the stabiliser and weighted smoothing; overlay mode reads the one layer the page has.
+//    with the paint colour mixed in, worked in a precise copy of the layer). Two more paint their own way: the quick brush (round marker: a round
+//    dab at full paint where it is more than what is there) and the bristle brush (hairy: every tip pixel a bristle drawing its own line).
+// The game's own part (owner 30 Nov): a dye brush (the markers) darkens where it comes back over a place within a stroke: each pass of the felt
+// is a layer of ink over the earlier ones.
+// Not ported (no preset of these families turns them on): spikes, gradient tips, the darken and mix colour options, the bristle brush's ink
+// depletion, mouse pressure and threshold, spray shapes, the stabiliser and weighted smoothing; overlay mode reads the one layer the page has.
 const KritaBrush = (() => {
   // SECTION: MATHS -- angles (kis_global.h, KisAlgebra2D), erf, Krita's 8-bit arithmetic (KoIntegerMaths, KoColorSpaceMaths<quint8>)
   const TAU = 2 * Math.PI, LONG_TIME = 1e12;
@@ -102,11 +105,19 @@ const KritaBrush = (() => {
     });
     return { id, raw: list, on: !checkable || f[pfx + 'Pressure' + id] === 'true', useCurve: (k('UseCurve') ?? 'true') === 'true', value: +(k('Value') ?? 1), mode: +(k('curveMode') ?? 0), sensors, range };
   }
+  function lightnessOf(t) {  // KisPredefinedBrushFactory: a colour picture used as a lightness map, with its grey adjusted (Krita 4 numbers converted)
+    if (t.preserveLightness !== '1') return null;
+    let mid = +(t.AdjustmentMidPoint ?? 127), bright = +(t.BrightnessAdjustment ?? 0), contrast = +(t.ContrastAdjustment ?? 0);
+    if (+(t.AdjustmentVersion ?? 1) < 2 && t.AutoAdjustMidPoint == null) {
+      mid = Math.max(0, Math.min(255, 127 + (mid - 127) * 2)); bright *= 2; contrast *= 2; if (contrast < 0) contrast = 1 / (1 - contrast) - 1;
+    }
+    return { mid, bright, contrast };
+  }
   function tipOf(f, pfx) {
     const def = f[pfx + 'brush_definition'] || '', t = attrs((/<Brush([^>]*)>/.exec(def) || [])[1]), g = attrs((/<MaskGenerator([^>]*)>/.exec(def) || [])[1]);
     return { type: t.type, file: t.filename, scale: +(t.scale ?? 1), angle: +(t.angle ?? 0), colorAsMask: (t.ColorAsMask ?? '1') === '1',
       spacing: Math.max(0.02, +(t.spacing ?? 0.1)), useAutoSpacing: t.useAutoSpacing === '1', autoSpacingCoeff: +(t.autoSpacingCoeff ?? 1),
-      randomness: +(t.randomness ?? 0), density: +(t.density ?? 1),
+      randomness: +(t.randomness ?? 0), density: +(t.density ?? 1), lightness: lightnessOf(t),
       gen: { shape: g.type, id: g.id || 'default', diameter: +(g.diameter ?? 0), ratio: +(g.ratio ?? 1), hfade: +(g.hfade ?? 0), vfade: +(g.vfade ?? 0),
         antialias: g.antialiasEdges === '1', softCurve: curvePoints(g.softness_curve || '0,1;1,0;') } };
   }
@@ -131,6 +142,9 @@ const KritaBrush = (() => {
         mode: +(g(P + 'TexturingMode') ?? 0), soft: g(P + 'UseSoftTexturing') === 'true',
         offsetX: +(g(P + 'OffsetX') ?? 0), offsetY: +(g(P + 'OffsetY') ?? 0), randomX: g(P + 'isRandomOffsetX') === 'true', randomY: g(P + 'isRandomOffsetY') === 'true',
         strength: option(f, 'Texture/Strength/', true, [0, 1], pfx) },
+      hue: option(f, 'h', true, [-1, 1], pfx), saturation: option(f, 's', true, [0, 1], pfx), value: option(f, 'v', true, [0, 1], pfx),  // KisHSVOption
+      sharpness: option(f, 'Sharpness', true, [0, 1], pfx),  // KisSharpnessOption: the dab's opacity cut at a threshold (KisSharpnessOptionData)
+      sharpSoftness: g('Sharpness/factor') != null && g('SharpnessValue') == null ? Math.trunc(+g('Sharpness/factor') * 100) : +(g('Sharpness/softness') ?? 0),
     };
     const angleSensor = s.rotation.on && s.rotation.sensors.find(x => x.id === 'drawingangle');  // KisRotationOption::applyFanCornersInfo
     s.fan = angleSensor && angleSensor.fanCorners && !angleSensor.lockedAngleMode ? angleSensor.fanStep * Math.PI / 180 : 0;
@@ -156,6 +170,11 @@ const KritaBrush = (() => {
           hue: +(g('ColorOption/hue') ?? 0), saturation: +(g('ColorOption/saturation') ?? 0), value: +(g('ColorOption/value') ?? 0) } };
       const sp = s.spray; s.sprayStep = sp.diameter * 0.5 > 1 ? sp.diameter * 0.5 * sp.spacing : 1;
     }
+    if (paintop === 'roundmarker') s.marker = {  // KisRoundMarkerOpOptionData
+      diameter: +(g('diameter') ?? 0), spacing: +(g('spacing') ?? 0.1), useAutoSpacing: g('useAutoSpacing') === 'true', autoSpacingCoeff: +(g('autoSpacingCoeff') ?? 1) };
+    if (paintop === 'hairybrush') s.hairy = {  // KisHairyBristleOptionData (ink depletion off in every preset here)
+      scale: +(g('HairyBristle/scale') ?? 2), shear: +(g('HairyBristle/shear') ?? 0), random: +(g('HairyBristle/random') ?? 2), density: +(g('HairyBristle/density') ?? 100) / 100,
+      connected: g('HairyBristle/isConnected') === 'true', antialias: g('HairyBristle/antialias') === 'true', compositing: g('HairyBristle/useCompositing') === 'true' };
     if (!pfx && f['MaskingBrush/Enabled'] === 'true') s.masking = {  // KisPaintOpSettings::createMaskingSettings
       settings: settingsOf(f, 'MaskingBrush/Preset/'), op: f['MaskingBrush/MaskingCompositeOp'] || 'multiply',
       useMasterSize: (f['MaskingBrush/UseMasterSize'] ?? 'true') === 'true', coeff: +(f['MaskingBrush/MasterSizeCoeff'] ?? 1) };
@@ -199,10 +218,51 @@ const KritaBrush = (() => {
     return Math.max(o.range[0], Math.min(o.range[1], c.constant * (c.hasAbs ? c.abs : 1) * (c.hasScaling ? c.scaling : 1) * (c.hasAdditive ? 0.5 * (1 + c.additive) : 1)));
   }
   const checked = (o, info, off = 1) => o.on ? sizeLike(o, info) : off;
-  function rotationOf(o, info) {  // KisRotationOption::apply, canvas not turned or mirrored
-    if (!o.on) return 0;
-    const c = components(o, info), v = wrap(2 * (c.hasAbs ? c.abs : 0) + c.constant * (-1 * (c.hasScaling ? 2 * c.scaling - 1 : 0) + (c.hasAdditive ? c.additive : 0)), -1, 1);
-    return normAngle((1 - v) * Math.PI);
+  function rotationLike(o, info, coeff) {  // KisCurveOption::ValueComponents::rotationLikeValue, base angle 0, axes not flipped
+    const c = components(o, info);
+    return wrap(2 * (c.hasAbs ? c.abs : 0) + c.constant * (coeff * (c.hasScaling ? 2 * c.scaling - 1 : 0) + (c.hasAdditive ? c.additive : 0)), -1, 1);
+  }
+  function rotationOf(o, info) { return o.on ? normAngle((1 - rotationLike(o, info, -1)) * Math.PI) : 0; }  // KisRotationOption::apply, canvas not turned or mirrored
+  function dabColor(s, info, c) {  // KisBrushOpResources: the hue, saturation and value options turn the paint colour of each dab (KisHSVOption::apply: HSV, not compatibility mode)
+    if (!s.hue.on && !s.saturation.on && !s.value.on) return c;
+    const sv = o => { if (!o.on) return 0; const v = sizeLike(o, info) * o.value + 0.5 - o.value * 0.5; return 2 * v - 1; };
+    return hsvTransform(c, s.hue.on ? rotationLike(s.hue, info, 1) : 0, sv(s.saturation), sv(s.value));
+  }
+  function hsvTransform(c, dh, ds, dv) {  // HSVTransform with HSVPolicy (kis_hsv_adjustment.cpp)
+    const [r, g, b] = c.map(x => x / 255), M = Math.max(r, g, b), m = Math.min(r, g, b);
+    let chroma = M - m, v = M, h = 0;
+    if (!(v > 1e-9)) { chroma = 0; v = dv < 0 ? v * (dv + 1) : v + dv * (1 - v); }
+    else {
+      if (chroma > 1e-9) {
+        h = wrap((r === M ? (g - b) / chroma : g === M ? 2 + (b - r) / chroma : 4 + (r - g) / chroma) * 60 + dh * 180, 0, 360);
+        chroma = ds > 0 ? Math.min(1, chroma * (1 + ds + 2 * ds * ds)) : chroma * (ds + 1);
+      }
+      const move = Math.abs(dv); v += move * ((dv > 0 ? 1 : 0) - v); chroma -= move * chroma;
+      v = Math.max(0, Math.min(1, v)); chroma = Math.min(chroma, v);
+    }
+    if (v <= 1e-9) return [0, 0, 0];
+    const hh = h / 60, sx = Math.trunc(hh), x = sx & 1 ? chroma - chroma * (hh - sx) : chroma * (hh - sx), lo = v - chroma;
+    return [[v, x + lo, lo], [x + lo, v, lo], [lo, v, x + lo], [lo, x + lo, v], [x + lo, lo, v], [v, lo, x + lo]][sx].map(u8);
+  }
+  function lightnessColors(c) {  // fillGrayBrushWithColorPreserveLightnessRGB (strength 1): the paint colour at each grey 0..255 of a lightness tip, f(0) = 0, f(1) = 1, f(0.5) = its lightness
+    const [r, g, b] = c.map(x => x / 255), L = (Math.max(r, g, b) + Math.min(r, g, b)) / 2, B = 4 * L - 1, A = 1 - B, out = [];
+    for (let k = 0; k < 256; k++) {
+      const x = k / 255, l = Math.max(0, Math.min(1, A * x * x + B * x));
+      out.push(toneMapped(r + l - L, g + l - L, b + l - L).map(u8));  // setLightness<HSLType>
+    }
+    return out;
+  }
+  function toneMapped(r, g, b) {  // ToneMapping<HSLType>: back into 0..1 keeping the lightness
+    const l = (Math.max(r, g, b) + Math.min(r, g, b)) / 2, n = Math.min(r, g, b), x = Math.max(r, g, b), E = 1.1920929e-7;
+    if (n < 0) {
+      if (l <= E || l - n < E) return [0, 0, 0];
+      const k = l / (l - n); r = l + (r - l) * k; g = l + (g - l) * k; b = l + (b - l) * k;
+    }
+    if (x > 1) {
+      if (l > 1 || x - l < E) return [Math.min(r, 1), Math.min(g, 1), Math.min(b, 1)];
+      const k = (1 - l) / (x - l); r = l + (r - l) * k; g = l + (g - l) * k; b = l + (b - l) * k;
+    }
+    return [r, g, b];
   }
   function mirrorOf(s, info) {  // KisMirrorOption::apply
     let h = false, v = false;
@@ -269,13 +329,13 @@ const KritaBrush = (() => {
     const tip = s.tip, auto = tip.type === 'auto_brush';
     let cells = null, selection = 'random';
     if (!auto) {
-      const a = assets[tip.file], stamp = color => color && !tip.colorAsMask;  // KisPredefinedBrushFactory: a colour picture is a stamp unless used as a mask
+      const a = assets[tip.file], stamp = color => color && !tip.colorAsMask && !tip.lightness;  // KisPredefinedBrushFactory: a colour picture is a stamp unless used as a mask or a lightness map
       const raw = a.gih ? a.gih.cells : [a.gbr || (im => ({ w: im.w, h: im.h, px: im.px, color: [...Array(im.w * im.h).keys()].some(i => im.px[i * 4] !== im.px[i * 4 + 1] || im.px[i * 4 + 1] !== im.px[i * 4 + 2]) }))(a.image)];
       if (a.gih) selection = a.gih.selection;
-      const pictures = tip.pictures ||= raw.map(c => { const px = new Float32Array(c.w * c.h * 4);  // premultiplied, with their pyramids made once; the preset owns them, so they go when another is chosen
-        for (let i = 0; i < c.w * c.h; i++) { const al = c.px[i * 4 + 3]; for (let k = 0; k < 3; k++) px[i * 4 + k] = c.px[i * 4 + k] * al / 255; px[i * 4 + 3] = al; }
+      const pictures = tip.pictures ||= raw.map(c => { const px = new Float32Array(c.w * c.h * 4), src = c.color && tip.lightness ? greyed(c.px, tip.lightness) : c.px;  // premultiplied, with their pyramids made once; the preset owns them, so they go when another is chosen
+        for (let i = 0; i < c.w * c.h; i++) { const al = src[i * 4 + 3]; for (let k = 0; k < 3; k++) px[i * 4 + k] = src[i * 4 + k] * al / 255; px[i * 4 + 3] = al; }
         return { color: c.color, img: { w: c.w, h: c.h, px }, pyr: null }; });
-      cells = pictures.map(c => ({ stamp: stamp(c.color), img: c.img, get pyr() { return c.pyr; }, set pyr(v) { c.pyr = v; } }));
+      cells = pictures.map(c => ({ stamp: stamp(c.color), light: c.color && !!tip.lightness, img: c.img, get pyr() { return c.pyr; }, set pyr(v) { c.pyr = v; } }));
     }
     const g = tip.gen, W = auto ? Math.max(1, Math.trunc(Math.max(1, g.diameter))) : cells[0].img.w, H = auto ? Math.max(1, Math.trunc(Math.max(1, g.diameter * g.ratio))) : cells[0].img.h;
     const softTable = auto && g.id === 'soft' ? { res: Math.round(Math.max(g.diameter, g.diameter * g.ratio) * 4) } : null;
@@ -360,20 +420,52 @@ const KritaBrush = (() => {
         return q(n * (nf - 1) / (nf - n));
       };
     }
+    function greyed(px, adj) {  // KisColorfulBrush::brushTipImage: the picture's grey (qGray), through the mid point, brightness and contrast
+      const out = Uint8ClampedArray.from(px), midX = adj.mid, midY = adj.bright > 0 ? 127.5 + adj.bright * (255 - 127.5) : 127.5 - adj.bright * (0 - 127.5);
+      let loA = 0, hiA = 0, loB = 0, hiB = 255;
+      const adjust = Math.abs(midX - 127) > 0.1 || adj.bright || adj.contrast;
+      if (adjust && Math.abs(adj.contrast - 1) > 1e-12) {
+        if (adj.contrast > 0) { loA = midY / (1 - adj.contrast) / midX; hiA = (255 - midY) / (1 - adj.contrast) / (255 - midX); }
+        else { loA = midY * (1 + adj.contrast) / midX; hiA = (255 - midY) * (1 + adj.contrast) / (255 - midX); }
+        loB = midY - midX * loA; hiB = midY - midX * hiA;
+      }
+      for (let i = 0; i < out.length; i += 4) {
+        let v = (out[i] * 11 + out[i + 1] * 16 + out[i + 2] * 5) >> 5;
+        if (adjust) v = v >= midX ? Math.min(255, Math.round(hiA * v + hiB)) : Math.max(0, Math.round(loA * v + loB));
+        out[i] = out[i + 1] = out[i + 2] = v;
+      }
+      return out;
+    }
     function pictureDab(b, d, subX, subY) {  // KisBrush::generateMaskAndApplyMaskOrCreateDab: the pyramid level nearest the scale, drawn smoothly turned and scaled
       const c = cells[b.cell], pyr = c.pyr ||= pyramid(c.img), scale = d.scale * b.scale, rot = -normAngle(d.rot + b.angle);
       let level = 0, ls = pyr.baseScale; while ((0.5 * ls > scale || Math.abs(0.5 * ls - scale) < 1e-6) && level < pyr.levels.length - 1) { ls *= 0.5; level++; }
       const L = pyr.levels[level], p = imageParams(scale, scale * d.ratio, rot, subX, subY, pyr.w, pyr.h, L.w, L.h), t = p.t;
       const det = t[0] * t[3] - t[1] * t[2], inv = [t[3] / det, -t[1] / det, -t[2] / det, t[0] / det];
-      const a = new Uint8Array(p.w * p.h), rgb = c.stamp ? new Uint8Array(p.w * p.h * 3) : null, s4 = new Float32Array(4);
-      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
-        const X = x + 0.5 - t[4], Y = y + 0.5 - t[5]; bilinear(L, inv[0] * X + inv[2] * Y, inv[1] * X + inv[3] * Y, s4, 0, false);
+      const a = new Uint8Array(p.w * p.h), rgb = c.stamp ? new Uint8Array(p.w * p.h * 3) : null, light = c.light ? new Uint8Array(p.w * p.h) : null, s4 = new Float32Array(4);
+      const span = (c0, step, hi, lo, up) => {  // the x where c0 + step x stays strictly inside (-0.5, hi + 0.5): [lo, up) narrowed
+        if (!step) return c0 > -0.5 && c0 < hi + 0.5 ? [lo, up] : [0, 0];
+        const e0 = (-0.5 - c0) / step, e1 = (hi + 0.5 - c0) / step;
+        return [Math.max(lo, Math.floor(Math.min(e0, e1))), Math.min(up, Math.ceil(Math.max(e0, e1)) + 1)];
+      };
+      for (let y = 0; y < p.h; y++) {  // only the pixels the turned picture can reach; outside them the dab is empty
+        const Y = y + 0.5 - t[5], u0 = inv[0] * (0.5 - t[4]) + inv[2] * Y, v0 = inv[1] * (0.5 - t[4]) + inv[3] * Y;
+        let [x0, x1] = span(u0, inv[0], L.w, 0, p.w); [x0, x1] = span(v0, inv[1], L.h, x0, x1);
+        for (let x = x0; x < x1; x++) {
+        const u = u0 + inv[0] * x, v = v0 + inv[1] * x;
+        if (u <= -0.5 || v <= -0.5 || u >= L.w + 0.5 || v >= L.h + 0.5) continue;
+        const fx = u - 0.5, fy = v - 0.5, i0 = Math.floor(fx), j0 = Math.floor(fy);
+        if (i0 >= 0 && j0 >= 0 && i0 < L.w - 1 && j0 < L.h - 1) {  // inside: the four neighbours straight (bilinear, written out for speed)
+          const ax = fx - i0, ay = fy - j0, k00 = (1 - ax) * (1 - ay), k10 = ax * (1 - ay), k01 = (1 - ax) * ay, k11 = ax * ay, P = L.px, q = (j0 * L.w + i0) * 4, q2 = q + L.w * 4;
+          for (let n = 0; n < 4; n++) s4[n] = P[q + n] * k00 + P[q + 4 + n] * k10 + P[q2 + n] * k01 + P[q2 + 4 + n] * k11;
+        } else bilinear(L, u, v, s4, 0, false);
         const al = Math.round(s4[3]), i = y * p.w + x; if (!al) continue;
         const r = Math.min(255, Math.round(s4[0] * 255 / s4[3]));
-        if (rgb) { a[i] = al; rgb[i * 3] = r; rgb[i * 3 + 1] = Math.min(255, Math.round(s4[1] * 255 / s4[3])); rgb[i * 3 + 2] = Math.min(255, Math.round(s4[2] * 255 / s4[3])); }
+        if (light) { a[i] = al; light[i] = r; }
+        else if (rgb) { a[i] = al; rgb[i * 3] = r; rgb[i * 3 + 1] = Math.min(255, Math.round(s4[1] * 255 / s4[3])); rgb[i * 3 + 2] = Math.min(255, Math.round(s4[2] * 255 / s4[3])); }
         else a[i] = mul(255 - Math.round((r * 11 + Math.min(255, Math.round(s4[1] * 255 / s4[3])) * 16 + Math.min(255, Math.round(s4[2] * 255 / s4[3])) * 5) / 32), al);
+        }
       }
-      return { w: p.w, h: p.h, a, rgb };
+      return { w: p.w, h: p.h, a, rgb, light };
     }
     return brush;
   }
@@ -446,8 +538,11 @@ const KritaBrush = (() => {
   function erase(D, i, srcA, opacity) { D[i + 3] = mul(D[i + 3], 255 - mul(srcA, opacity)); }
   function layOn(D, i, c, a, opacity, op) { if (op === 'erase') erase(D, i, a, opacity); else over(D, i, c, a, opacity); }
   function alphaDarken(D, i, c, msk, p) {  // KoCompositeOpAlphaDarken with the creamy parameters; p: opacity, flow, average opacity (8-bit) and flow == 1
-    const sa = mul(msk, p.opacity), da = D[i + 3];
-    if (da) for (let k = 0; k < 3; k++) D[i + k] = lerp8(D[i + k], c[k], sa); else { D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; }
+    let v = msk * p.opacity + 0x80; const sa = ((v >> 8) + v) >> 8, da = D[i + 3];  // mul and lerp8 written out: this runs for every pixel of every dab
+    if (da) {
+      v = (c[0] - D[i]) * sa + 0x80; D[i] += ((v >> 8) + v) >> 8; v = (c[1] - D[i + 1]) * sa + 0x80; D[i + 1] += ((v >> 8) + v) >> 8;
+      v = (c[2] - D[i + 2]) * sa + 0x80; D[i + 2] += ((v >> 8) + v) >> 8;
+    } else { D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; }
     let full;
     if (p.average > p.opacity) full = p.average > da ? lerp8(sa, p.average, div(da, p.average)) : da;
     else full = p.opacity > da ? lerp8(da, p.opacity, msk) : da;
@@ -479,17 +574,26 @@ const KritaBrush = (() => {
         if (mir.h || mir.v) flip(dab, mir.h, mir.v);
         last = { p: params, dab };
       }
-      const dab = tex ? { ...last.dab, a: Uint8Array.from(last.dab.a) } : last.dab;
-      if (tex) applyTexture(dab, x, y, tex, s, info, stroke);
+      let dab = last.dab;
+      if (s.sharpness.on) dab = { ...dab, a: sharpened(dab.a, sizeLike(s.sharpness, info), s.sharpSoftness) };  // postProcessDab: the threshold, then the texture
+      if (tex) { if (dab === last.dab) dab = { ...dab, a: Uint8Array.from(dab.a) }; applyTexture(dab, x, y, tex, s, info, stroke); }
       return { x, y, dab };
     };
   }
-  function flip(dab, h, v) {
-    const a = Uint8Array.from(dab.a), rgb = dab.rgb && Uint8Array.from(dab.rgb);
-    for (let y = 0; y < dab.h; y++) for (let x = 0; x < dab.w; x++) {
-      const i = y * dab.w + x, j = (v ? dab.h - 1 - y : y) * dab.w + (h ? dab.w - 1 - x : x); dab.a[i] = a[j];
-      if (rgb) for (let k = 0; k < 3; k++) dab.rgb[i * 3 + k] = rgb[j * 3 + k];
-    }
+  function sharpened(a, threshold, softness) {  // KisSharpnessOption::applyThreshold
+    const tol = Math.trunc(255 - threshold * 255), low = Math.trunc((100 - softness) * tol / 100), out = Uint8Array.from(a);
+    for (let i = 0; i < out.length; i++) if (out[i] > tol) out[i] = 255; else if (out[i] <= low) out[i] = 0;
+    return out;
+  }
+  function flip(dab, h, v) {  // mirrored in place: each pixel swapped with its mirror once
+    const W = dab.w, H = dab.h, a = dab.a, rgb = dab.rgb, light = dab.light;
+    const swap = (i, j) => {
+      let t = a[i]; a[i] = a[j]; a[j] = t;
+      if (light) { t = light[i]; light[i] = light[j]; light[j] = t; }
+      if (rgb) for (let k = 0; k < 3; k++) { t = rgb[i * 3 + k]; rgb[i * 3 + k] = rgb[j * 3 + k]; rgb[j * 3 + k] = t; }
+    };
+    if (h) for (let y = 0; y < H; y++) for (let x = 0, r = y * W; x < W >> 1; x++) swap(r + x, r + W - 1 - x);
+    if (v) for (let y = 0; y < H >> 1; y++) for (let x = 0; x < W; x++) swap(y * W + x, (H - 1 - y) * W + x);
   }
 
   // SECTION: MIXING -- wet paint mixes like real pigment (Mixbox, ../lib/mixbox, CC BY-NC 4.0, Secret Weapons; the rule for these pages, ../README.md How we work 6),
@@ -529,7 +633,8 @@ const KritaBrush = (() => {
   const timingOf = (s, info) => s.airbrush ? (r => r <= 0 ? LONG_TIME : 1000 / s.airbrushRate / r)(checked(s.rate, info)) : LONG_TIME;  // effectiveTiming
   function brushOp(s, target, assets, stroke) {  // paints into target: { data, W, H, mode: 'wash' (alpha darken) or the composite op, color, dirty() }
     const brush = brushOf(s, assets), fetch = dabCache(s, brush, assets, stroke, false);
-    let average = 0;
+    let average = 0, lightKey = null, lightTable = null;
+    const stampColor = [0, 0, 0];  // a stamp's colour at one pixel, filled in place (an array a pixel made the big tips slow)
     return {
       spacing(info) { return spacingOf(s, brush, checked(s.size, info), rotationOf(s.rotation, info), info); },
       paintAt(info) {
@@ -547,14 +652,94 @@ const KritaBrush = (() => {
         const { x, y, dab } = fetch(d, pos, info, softness);
         average = blendAverage(opacity, average);
         const D = target.data, W = target.W, H = target.H, p = { opacity: u8(opacity), flow: u8(flow), flowOne: flow === 1, average: u8(Math.abs(opacity - average) <= 1e-5 * Math.max(opacity, average) ? opacity : average) };
+        const color = dabColor(s, info, target.color), passes = target.passes && target.passes.dab(info.pos, Math.max(dab.w, dab.h));
+        if (dab.light && lightKey !== color.join()) { lightKey = color.join(); lightTable = lightnessColors(color); }
         for (let j = Math.max(0, -y); j < dab.h && y + j < H; j++) for (let i = Math.max(0, -x); i < dab.w && x + i < W; i++) {
-          const k = j * dab.w + i, a = dab.a[k], c = dab.rgb ? [dab.rgb[k * 3], dab.rgb[k * 3 + 1], dab.rgb[k * 3 + 2]] : target.color, o = ((y + j) * W + x + i) * 4;
-          if (target.mode === 'wash') { if (a || target.data[o + 3]) alphaDarken(D, o, c, a, p); } else if (a) layOn(D, o, c, a, p.opacity, target.mode);
+          const k = j * dab.w + i, a = dab.a[k], o = ((y + j) * W + x + i) * 4;
+          const c = dab.light ? lightTable[dab.light[k]] : dab.rgb ? (stampColor[0] = dab.rgb[k * 3], stampColor[1] = dab.rgb[k * 3 + 1], stampColor[2] = dab.rgb[k * 3 + 2], stampColor) : color;
+          if (passes && a) passes.touch(D, o);
+          if (target.mode === 'wash') { if (a || (target.data[o + 3] && p.average > p.opacity)) alphaDarken(D, o, c, a, p); } else if (a) layOn(D, o, c, a, p.opacity, target.mode);  // alpha darken with no mask changes nothing unless the average opacity is above the opacity
         }
         target.dirty(x, y, x + dab.w - 1, y + dab.h - 1);
         return spacingOf(s, brush, scale, d.rot, info);
       },
     };
+  }
+  function markerOp(s, target) {  // KisRoundMarkerOp: KisMarkerPainter::fillFullCircle at each dab (the swept circles between dabs: dabs a tenth apart cover them)
+    const m = s.marker;
+    const spacing = (info, d) => { const v = (m.useAutoSpacing ? m.autoSpacingCoeff * (d < 1 ? d : Math.sqrt(d)) : d * m.spacing) * (s.spacing.on ? sizeLike(s.spacing, info) : 1); return { enabled: true, x: v, y: v, rot: 0 }; };
+    return {
+      spacing: info => spacing(info, m.diameter * checked(s.size, info)),
+      paintAt(info) {
+        const d = m.diameter * checked(s.size, info), r = d / 2;
+        if (d < 0.01) return { enabled: true, x: 0, y: 0, rot: 0 };  // checkSizeTooSmall
+        const cx = info.pos[0] - 0.5, cy = info.pos[1] - 0.5, fade = 1 / ((r + 1) ** 2 - r * r), D = target.data, W = target.W, H = target.H, c = target.color;  // KisAlgebra2D::OuterCircle
+        const passes = target.passes && target.passes.dab(info.pos, d + 2);
+        const x0 = Math.max(0, Math.floor(cx - r - 1)), x1 = Math.min(W - 1, Math.ceil(cx + r + 1)), y0 = Math.max(0, Math.floor(cy - r - 1)), y1 = Math.min(H - 1, Math.ceil(cy + r + 1));
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+          const v = ((x - cx) ** 2 + (y - cy) ** 2 - r * r) * fade; if (v > 1) continue;
+          const a = v > 0 ? Math.trunc((1 - v) * 255) : 255, o = (y * W + x) * 4;
+          if (passes) passes.touch(D, o);
+          if (a > D[o + 3]) { D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = a; }
+        }
+        target.dirty(x0, y0, x1, y1);
+        return spacing(info, d);
+      },
+    };
+  }
+  function hairyOp(s, target, assets) {  // KisHairyPaintOp and HairyBrush: every pixel of the tip a bristle (kept by density), each drawing its own line between finger points
+    const h = s.hairy, brush = brushOf(s, assets); brush.prepare({ drawingAngle: 0 }, 0);
+    const tip = brush.dab({ scale: 1, ratio: 1, rot: 0 }, 0, 0, 1), cx = Math.trunc(tip.w * 0.5), cy = Math.trunc(tip.h * 0.5), bristles = [];
+    let seed = 1;  // KisRandomSource(0): a fixed sequence, so the same bristles every stroke
+    const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let y = 0; y < tip.h; y++) for (let x = 0; x < tip.w; x++) {  // fromDabWithDensity: the bristle's length is the tip's opacity there
+      const a = tip.a[y * tip.w + x]; if (a && (h.density === 1 || random() <= h.density)) bristles.push({ x: x - cx, y: y - cy, length: a / 255, px: 0, py: 0 });
+    }
+    let lines = 0;
+    return {
+      spacing: () => ({ enabled: true, x: 0.5, y: 0.5, rot: 0 }),  // updateSpacingImpl: the paint op paints lines, not dabs
+      paintAt: () => ({ enabled: true, x: 0.5, y: 0.5, rot: 0 }),
+      paintLine(pi1, pi2) {
+        lines++;
+        const scale = checked(s.size, pi2) * h.scale, angle = rotationOf(s.rotation, pi2), shear = pi2.stroke.pressure * 2 * h.shear;
+        const ca = Math.cos(-angle), sa = Math.sin(-angle), ink = new Map(), D = target.data, W = target.W, H = target.H;
+        const particle = (px, py, op) => {  // paintParticle: the bristle's opacity shared over 4 pixels, added up (weight 1: no compositing)
+          const ix = Math.trunc(px), iy = Math.trunc(py), fx = Math.abs(px - ix), fy = Math.abs(py - iy);
+          for (const [dx, dy, w] of [[0, 0, (1 - fx) * (1 - fy)], [1, 0, fx * (1 - fy)], [0, 1, (1 - fx) * fy], [1, 1, fx * fy]]) {
+            const X = ix + dx, Y = iy + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+            const k = Y * W + X; ink.set(k, Math.min(255, (ink.get(k) || 0) + Math.round(w * op)));
+          }
+        };
+        for (const b of bristles) {
+          const rx = (random() * 2 - 1) * h.random, ry = (random() * 2 - 1) * h.random;
+          const sx = b.x + shear * b.y + rx, sy = b.y + shear * b.x + ry, mx = ca * sx * scale - sa * sy * scale, my = sa * sx * scale + ca * sy * scale;  // rotate(-angle) . scale . translate(random) . shear
+          const first = lines === 1 || !h.connected, x1 = (first ? mx : b.px) + pi1.pos[0], y1 = (first ? my : b.py) + pi1.pos[1], x2 = mx + pi2.pos[0], y2 = my + pi2.pos[1];
+          b.px = mx; b.py = my;
+          const path = trajectory(x1, y1, x2, y2), n = h.antialias ? path.length - 1 : path.length, op = Math.round(b.length * 255);
+          for (let i = 0; i < n; i++) {
+            if (h.antialias) particle(path[i][0], path[i][1], op);
+            else { const X = Math.round(path[i][0]), Y = Math.round(path[i][1]); if (X >= 0 && Y >= 0 && X < W && Y < H) { const k = Y * W + X; ink.set(k, Math.max(ink.get(k) || 0, op)); } }  // darkenPixel
+          }
+        }
+        const opacity = s.wash && target.indirect ? sizeLike(s.opacity, pi2, false) : sizeLike(s.opacity, pi2), p = { opacity: u8(opacity), flow: 255, flowOne: true, average: u8(opacity) };
+        let x0 = W, y0 = H, x1 = -1, y1 = -1;
+        for (const [k, a] of ink) {  // bitBlt of the line's dab onto the target at the opacity option's opacity
+          const o = k * 4, x = k % W, y = (k - x) / W;
+          if (target.mode === 'wash') alphaDarken(D, o, target.color, a, p); else layOn(D, o, target.color, a, p.opacity, target.mode);
+          x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+        }
+        if (x1 >= 0) target.dirty(x0, y0, x1, y1);
+      },
+    };
+  }
+  function trajectory(x1, y1, x2, y2) {  // Trajectory::getLinearTrajectory: a point a pixel apart along the longer axis
+    const xd = x2 - x1, yd = y2 - y1, path = [[x1, y1]];
+    let m = yd / xd, fx = x1, fy = y1, x = Math.trunc(x1), y = Math.trunc(y1);
+    const X2 = Math.trunc(x2), Y2 = Math.trunc(y2);
+    if (Math.abs(m) > 1) { let inc; if (yd > 0) { m = 1 / m; inc = 1; } else { m = -1 / m; inc = -1; } while (y !== Y2) { fx += m; fy += inc; y += inc; path.push([fx, fy]); } }
+    else { let inc; if (xd > 0) inc = 1; else { inc = -1; m = -m; } while (x !== X2) { fy += m; fx += inc; x += inc; path.push([fx, fy]); } }
+    path.push([x2, y2]);
+    return path;
   }
   function sprayDistributions(sp) {  // KisSprayRandomDistributions: a uniform one, or a function sampled into a cumulative table
     const table = (n, a, b, fn) => {  // KisSprayFunctionBasedDistribution::initialize
@@ -750,7 +935,8 @@ const KritaBrush = (() => {
 
   // SECTION: STROKE -- KisToolFreehandHelper (no smoothing, airbrush timer), KisPaintOpUtils::paintLine and paintFan, KisDistanceInformation
   function painterOf(s, target, assets, stroke) {  // one paint op with its own distance information (KisFreehandStrokeInfo)
-    const op = s.spray ? sprayOp(s, target, assets, stroke) : s.smudge ? smudgeOp(s, target, assets, stroke) : brushOp(s, target, assets, stroke);
+    const op = s.spray ? sprayOp(s, target, assets, stroke) : s.smudge ? smudgeOp(s, target, assets, stroke) : s.marker ? markerOp(s, target)
+      : s.hairy ? hairyOp(s, target, assets) : brushOp(s, target, assets, stroke);
     const dist = { last: null, lastAngle: 0, spacing: { enabled: true, x: 0, y: 0, rot: 0 }, timing: LONG_TIME, acc: [0, 0], accTime: 0,
       sinceSpacing: 0, sinceTiming: 0, spacingInterval: s.spacingUpdates ? 50 : LONG_TIME, timingInterval: s.airbrush ? 50 : LONG_TIME, lastInfo: null };
     function nextPoint(p1, p2, t1, t2) {  // getNextPointPosition: the part of the piece where the next dab goes, by distance or by time, whichever first
@@ -791,6 +977,10 @@ const KritaBrush = (() => {
     }
     const mix = (t, a, b) => ({ ...b, pos: [(1 - t) * a.pos[0] + t * b.pos[0], (1 - t) * a.pos[1] + t * b.pos[1]], time: (1 - t) * a.time + t * b.time });
     function paintLine(pi1, pi2) {
+      if (op.paintLine) {  // KisHairyPaintOp::paintLine: the whole piece at once, its drawing angle from the last piece
+        const info = { ...pi2, drawingAngle: direction(dist.last || pi1.pos, pi2.pos, dist.lastAngle) };
+        op.paintLine(pi1, info); dist.last = pi2.pos; dist.lastAngle = info.drawingAngle; return;
+      }
       let pi = pi1, t;
       while ((t = nextPoint(pi.pos, pi2.pos, pi.time, pi2.time)) >= 0) {
         pi = mix(t, pi, pi2);
@@ -816,7 +1006,9 @@ const KritaBrush = (() => {
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad };
     const wash = s.wash && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer
     const strokeLayer = wash ? new Uint8ClampedArray(W * H * 4) : null, maskLayer = wash && s.masking ? new Uint8ClampedArray(W * H * 4) : null;
-    const painters = [painterOf(s, { data: wash ? strokeLayer : L, W, H, color, mode: wash ? 'wash' : s.compositeOp, indirect: wash, dirty: markDirty }, assets, shared)];
+    const passes = wash && s.dye ? dyePasses(W, H, u8(s.opacity.value)) : null;
+    const mergeColor = [0, 0, 0];  // the stroke layer's colour at one pixel, filled in place (mergePixel)
+    const painters = [painterOf(s, { data: wash ? strokeLayer : L, W, H, color, mode: wash ? 'wash' : s.compositeOp, indirect: wash, passes, dirty: markDirty }, assets, shared)];
     if (maskLayer) {  // the masking brush: its own preset, white dabs in wash mode on the mask, sized from the main brush (createMaskingSettings)
       const ms = s.masking.settings, mshared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad };
       if (s.masking.useMasterSize) {
@@ -850,22 +1042,51 @@ const KritaBrush = (() => {
         dirty[0] = W; dirty[1] = H; dirty[2] = dirty[3] = -1;
         if (x1 < x0 || y1 < y0) return null;
         const V = view.data;
-        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = (y * W + x) * 4; for (let c = 0; c < 4; c++) V[i + c] = L[i + c]; if (wash) mergePixel(V, i); }
+        for (let y = y0; y <= y1; y++) {  // the layer's row copied at once, then the stroke layer merged where it has paint
+          const r0 = (y * W + x0) * 4, r1 = (y * W + x1 + 1) * 4; V.set(L.subarray(r0, r1), r0);
+          if (wash) for (let i = r0; i < r1; i += 4) if (strokeLayer[i + 3] || (passes && passes.layered(i >> 2))) mergePixel(V, i);
+        }
         return [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
       },
       end() {
         if (!paintedOnce) each(p => p.paintAt(previous));  // a tap: one dab where the finger was
-        if (wash) for (let i = 0; i < W * H * 4; i += 4) mergePixel(L, i);
+        if (wash) for (let i = 0; i < W * H * 4; i += 4) if (strokeLayer[i + 3] || (passes && passes.layered(i >> 2))) mergePixel(L, i);
       },
     };
     function mergePixel(D, i) {  // the stroke layer, its alpha cut or grown by the mask (KisMaskingBrushRenderer), onto the layer at the preset's opacity and composite op
       let a = strokeLayer[i + 3];
       if (maskLayer) { const m = maskLayer[i + 3]; a = s.masking.op === 'subtract' ? Math.max(0, a - m) : s.masking.op === 'linear_dodge' ? (a ? Math.min(255, a + m) : 0) : mul(m, a); }
-      if (a) layOn(D, i, [strokeLayer[i], strokeLayer[i + 1], strokeLayer[i + 2]], a, u8(s.opacity.value), s.compositeOp);
+      const c = mergeColor; c[0] = strokeLayer[i]; c[1] = strokeLayer[i + 1]; c[2] = strokeLayer[i + 2];
+      if (passes && passes.layered(i >> 2)) { const [C, A] = passes.over(i >> 2, c, a); if (A) layOn(D, i, C, A, 255, s.compositeOp); }
+      else if (a) layOn(D, i, c, a, u8(s.opacity.value), s.compositeOp);
     }
   }
+  function dyePasses(W, H, opacity) {  // the game's dye (owner 30 Nov: every marker darkens where it goes back over itself): a place the felt comes back to,
+    // after the stroke has gone on more than the felt's width since it last touched it, is a new pass. Ink is a colour filter: each pass lets
+    // through its colour's share of the light (1 - coverage + coverage x colour), and the passes' filters multiply.
+    const last = new Float32Array(W * H).fill(-1), filter = new Uint8Array(W * H * 3).fill(255), layers = new Uint8Array(W * H);
+    let travel = 0, at = null, gap = 0;
+    const through = (c, a) => c.map(v => lerp8(255, v, a));  // one pass's filter
+    return {
+      dab(pos, width) { if (at) travel += Math.hypot(pos[0] - at[0], pos[1] - at[1]); at = pos; gap = width; return this; },
+      touch(D, o) {  // the felt on this place of the stroke layer
+        const q = o >> 2, seen = last[q];
+        if (seen >= 0 && travel - seen > gap && D[o + 3]) {  // a new pass: the ink so far goes into the place's filter, the new pass starts clean
+          const f = through([D[o], D[o + 1], D[o + 2]], mul(D[o + 3], opacity));
+          for (let k = 0; k < 3; k++) filter[q * 3 + k] = mul(filter[q * 3 + k], f[k]);
+          layers[q] = 1; D[o + 3] = 0;
+        }
+        last[q] = travel;
+      },
+      layered: q => layers[q] === 1,
+      over(q, c, a) {  // all passes as paint on the paper layer: exact on white paper (what it shows is the filters' product)
+        const f = through(c, mul(a, opacity)), T = [0, 1, 2].map(k => mul(filter[q * 3 + k], f[k])), A = 255 - Math.min(...T);
+        return [A ? T.map(t => Math.max(0, Math.min(255, Math.round((t - (255 - A)) * 255 / A)))) : T, A];
+      },
+    };
+  }
   function prepare(s, assets) {  // makes the brush's picture pyramids now (when the brush is chosen), not in the middle of its first stroke
-    for (const b of [s, s.masking && s.masking.settings]) if (b) { const tip = brushOf(b, assets); if (tip.cells) for (const c of tip.cells) c.pyr ||= pyramid(c.img); }
+    for (const b of [s, s.masking && s.masking.settings]) if (b && !b.marker) { const tip = brushOf(b, assets); if (tip.cells) for (const c of tip.cells) c.pyr ||= pyramid(c.img); }
   }
   return { fromPreset, stroke, prepare, readGbr, readGih, useMixbox };
 })();

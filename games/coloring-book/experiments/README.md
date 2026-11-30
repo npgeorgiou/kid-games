@@ -4,11 +4,13 @@ New brushes for the coloring book are built here first, one at a time, copying K
 
 ## Brushes we make (owner, 26 Nov)
 
-The Krita families below, each with its own presets. Blender and the rest are out; Basic and Ink come in if he says yes to the game brush set (Where we are).
+The Krita families below, each with its own presets, listed on the page in Krita's order. Blender and the rest are out.
 
 | Family | Krita presets (`krita/presets/`) | Krita engine | Reference picture |
 |---|---|---|---|
 | Eraser | `a)_Eraser_*` (3) | pixel brush (`paintbrush`) | `references/krita/a-erasers.png` |
+| Basic | `b)_*` (8) | pixel brush (7), quick brush (`roundmarker`, 1) | none in the manual: each preset's own picture (`krita/icons/`) |
+| Ink | `d)_Ink-*` (6) | pixel brush (5), bristle brush (`hairybrush`, 1) | none in the manual: each preset's own picture |
 | Pencils | `c)_Pencil-*` (6) | pixel brush | `references/krita/c-pencils.png` |
 | Markers | `e)_Marker_*` (3) | pixel brush | `references/krita/e-markers.png` |
 | Dry Painting | `f)_*` (7) | pixel brush | `references/krita/f-dry-painting.png` |
@@ -16,18 +18,16 @@ The Krita families below, each with its own presets. Blender and the rest are ou
 | Chalk, Pastel and Charcoal | `h)_*` (6) | pixel brush | `references/krita/h-chalk-pastel-charcoal.png` |
 | Wet painting | `i)_*` (8) | color smudge (`colorsmudge`) | `references/krita/i-wet-painting.png` |
 | Watercolors | `j)_*` (4) | color smudge (1), pixel brush (3) | `references/krita/j-watercolors.png` |
+| Thick paint | `m)_RGBA_*` (6), Krita's RGBA bundle | pixel brush with colour tips that keep their light and shade | none in the manual: each preset's own picture |
 | Stamps | `z)_Stamp_*` (13) | pixel brush (11), spray (2) | `references/krita/z-stamps.png` (shrunk; the page's picture is 900x2210) |
 
-Order: Eraser, Markers, Pencils, Chalk/Pastel, Dry Painting, Dry Textured, Stamps, Wet painting, Watercolors.
 
-## Where we are (28 Nov)
+## Where we are (30 Nov)
 
-- **Done on the page** (branch `krita-brushes-port`, pull request 48, not merged: GitHub has run no checks on any branch since 26 Nov 14:31 UTC, so the merge waits; nothing to fix in the repo for it found yet):
-  all nine families on ported code; a stroke goes straight from finger point to finger point (Krita's no smoothing; basic smoothing painted lines off the finger's path on his touchscreen); each preset owns its tip pictures (memory no longer grows); painting fast (wet brushes blend Mixbox latents in a float copy of the layer, tip pyramids made when a brush is chosen); everyday settings and strength (pen pressure, opens at the picture's strength); wet brushes carry a load of paint (Paint slider = bucket) that empties and takes up the paint that was under the brush before the stroke; premade brushes per game tool (buttons that set a preset and its sliders); each preset's picture palette; paper = empty layer over its colour.
-- **Waiting for him:** (1) yes to the game brush set below; (2) which two markers darken where a stroke goes back over itself at lower opacity in his Krita (Chisel Smooth, Details or Dry). Krita's code as ported (wash mode: opacity applied when the stroke is merged, alpha darken within the stroke) does that only where flow is below 1; nobody here can run Krita.
-- **Proposed game brush set** (his idea, 27-28 Nov): brush = tip and texture; bucket = strength (paint amount for wet brushes); each tool's popup has a strong row and a soft row with the same tips (soft: lower opacity and flow, softer edge on round tips, thinner paint on wet ones); softness only through the soft row; size on the game's size buttons and mouse wheel. Strong rows: acrylic flat wet, round wet, knife, flat dry, textured dry, thick / impasto; watercolour soft wash, hard wash, fringe, texture; oil pastel grainy, soft, detail; pencil hard, soft, side shade, charcoal; marker bullet, chisel, dry; simple = Krita Basic; ink = Krita Ink; stickers leaves, grass, hearts, sparkles, bokeh. The eraser goes unless the game gets one. Needs porting: Krita's Basic and Ink families (`Krita_4_Default_Resources.bundle`), and Thick paint / Impasto (`krita/data/bundles/RGBA_brushes.bundle` in Krita's source: `Basic_Wet_Thick_Paint_Brush.kpp` and friends; they use Krita's paint-thickness / lightness part, not ported yet).
-- **Strokes not like their pictures** (from `tools/beside_pictures.py`): Pencil-3 Large 4B has fine grain where the picture's is coarse (texture `10_drawed_dotted.png` at scale 0.1, brightness 0.3: check the texture scale and brightness port); Marker Dry lays solid paint where the picture is streaky (rect tip, density 0.8, masking off). The rest look close at their picture strengths.
-- **Not seen here:** his tab freezing and crashing with wet brushes and pencils; the stray lines were the likely cause (one move painted thousands of dabs). Ask him whether it still happens.
+- **On the page:** every family above on ported code, as tiles with Krita's picture of each preset ("All Krita brushes"); the game brush set he said yes to (30 Nov) in its own menu ("Game brushes", opens first): per tool a strong and a soft row of the same brushes, each tile naming its Krita brush, and the colour buttons as buckets (tap full; hold a third, two thirds, full) that set the strength, or the paint of a wet brush. Markers are dye: a stroke darkens where it comes back over itself (owner 30 Nov), at any strength.
+- **Game brush set** (`GAME_BRUSHES` in `src/brushes.html`): acrylic flat wet, round wet, knife, flat dry, textured dry, thick / impasto; watercolour soft wash, hard wash, fringe, texture; oil pastel grainy, soft, detail; pencil hard, soft, side shade, charcoal; marker bullet, chisel, dry; simple round (Krita Basic-1); ink fine pen, pen, brush (Sumi-e); stickers leaves, grass, hearts, sparkles, bokeh. Soft row: half the opacity and flow, half the edge hardness on round tips, half the colour on wet brushes (by eye). No eraser.
+- **Not like the pictures, cause unknown:** Pencil-3 Large 4B's grain is finer than in its picture, and Marker Dry lays solid paint where its picture is streaky; both follow Krita's code and numbers (Krita 4.0's presets and texture code are the same).
+- **Next:** bring the game brushes into the game (each tool's popup, bucket level as strength or paint, size on the size buttons and mouse wheel), after his look at the page.
 
 ## How we work
 
@@ -42,12 +42,13 @@ Order: Eraser, Markers, Pencils, Chalk/Pastel, Dry Painting, Dry Textured, Stamp
 
 | Path | What it is |
 |---|---|
-| `brushes.html` | **The brushes page.** Built by `build.py`; never edit it by hand. Premade brushes for the game's tools (a button each sets a preset and its sliders), then every Krita family and preset; Krita's picture of the chosen preset; a paper as big as the window allows; the picture's colours and colours to mix; the everyday settings and a Paint slider for wet brushes (the bucket), with "Like the picture"; picture or white paper (an empty layer over the paper's colour), or grey paper (grey paint, for the erasers). |
+| `brushes.html` | **The brushes page.** Built by `build.py`; never edit it by hand. Two menus: the game brushes (per tool a strong and a soft row, each naming its Krita brush; colour buttons are buckets) and all Krita brushes (each family's presets as tiles with Krita's picture); Krita's picture of the chosen preset; a paper as big as the window allows; the picture's colours and colours to mix; the everyday settings and a Paint slider for wet brushes, with "Like the picture"; picture, white or grey paper (an empty layer over the paper's colour; grey paint for the erasers). |
 | `build.py` | Inlines the core, each family's presets, its Krita picture (where each preset's strip is in it) and the tips and textures the presets name into `brushes.html`. The game's `build.py` runs it. |
-| `src/brush-core.js` | The shared core, ported from Krita's code: the freehand tool (no smoothing: straight from finger point to finger point; basic smoothing bent lines off the finger's path on a touchscreen), dab spacing and airbrush timing, fan corners, the pixel brush (Krita's mask generators and image pyramid, sub-pixel dabs and the dab cache's precision, sensors and curves, rotation, ratio, scatter, mirror, softness, textures, build-up and wash with average opacity, erase, masking brush), the colour smudge engine (legacy mask strategy, its colours mixed as pigment through Mixbox instead of Krita's RGB, and, in place of Krita's fresh paint at every dab, a load of paint on the brush that is used up and takes up the paint it passes over: the game's two-way paint transfer) and the spray engine (its distributions). |
+| `src/brush-core.js` | The shared core, ported from Krita's code: the freehand tool (no smoothing: straight from finger point to finger point; basic smoothing bent lines off the finger's path on a touchscreen), dab spacing and airbrush timing, fan corners, the pixel brush (Krita's mask generators and image pyramid, sub-pixel dabs and the dab cache's precision, sensors and curves, rotation, ratio, scatter, mirror, softness, textures, build-up and wash with average opacity, erase, masking brush), colour tips used as lightness maps, the sharpness and hue / saturation / value options, the quick brush (round marker), the bristle brush (hairy), the game's dye passes for markers, the colour smudge engine (legacy mask strategy, its colours mixed as pigment through Mixbox instead of Krita's RGB, and, in place of Krita's fresh paint at every dab, a load of paint on the brush that is used up and takes up the paint it passes over: the game's two-way paint transfer) and the spray engine (its distributions). |
 | `src/brushes.html` | The brushes page's source. |
 | `krita/presets/` | Every preset of the families above, read from Krita's bundle: one setting per line (`name = value`; pressure curves on one line as `x,y;` points). |
 | `krita/tips/` | The brush tips the presets name (Krita `.gbr`, `.gih` animated tips, `.png`, `.svg`). |
+| `krita/icons/` | Each preset's own picture (the image of its `.kpp` file: Krita's picture of its stroke), 96 pixels, for the page's tiles and for families with no picture in the manual. |
 | `krita/picture-strength.txt` | The strength (pen pressure) each preset opens at: what its picture shows, chosen by eye. |
 | `krita/picture-palettes.txt` | Each preset's colours in its strip of Krita's picture, the paper first; made by `tools/picture_palettes.py`. |
 | `krita/patterns/` | The paper textures the presets name (taken out of the presets, where Krita keeps them). |
@@ -55,11 +56,11 @@ Order: Eraser, Markers, Pencils, Chalk/Pastel, Dry Painting, Dry Textured, Stamp
 | `vendor/spectral/` | Spectral.js and its shader (`LICENSE`: MIT). |
 | `tools/picture_palettes.py` | Makes `krita/picture-palettes.txt` from Krita's pictures (needs Pillow). |
 | `tools/beside_pictures.py` | Paints every preset of a family in its picture's colours under its strip of Krita's picture, into one image to judge by eye (`python3 tools/beside_pictures.py "Wet painting" out.png [strength]`). |
-| `tools/kpp.py` | Reads Krita presets (`.kpp`) into `krita/presets/`, `krita/tips/`, `krita/patterns/`. |
+| `tools/kpp.py` | Reads Krita presets (`.kpp`) into `krita/presets/`, `krita/tips/`, `krita/patterns/`, `krita/icons/` (`--bundle` takes several bundle folders, searched in order). |
 | `tools/get_krita.sh` | Fetches Krita's source (GPL) for the brush engines and the preset bundle, at the commit these presets come from, into the temp folder. |
 
-Tests: the `kb_` flows in `../tools/flows.py` (section KRITA BRUSHES): presets' numbers, eraser strokes, settings, premade brushes and the page's room, wet mixing, wet brushes carrying what they pick up, long strokes (time and memory), lines only where the finger went (moves as his touchscreen sends them), the painting time of a frame.
+Tests: the `kb_` flows in `../tools/flows.py` (section KRITA BRUSHES): presets' numbers, eraser strokes, settings, the game brushes (strong and soft rows, their Krita brushes, buckets) and the page's room, every Krita preset as a tile, markers darkening where they go back over themselves, wet mixing, wet brushes carrying what they pick up, long strokes (time and memory), lines only where the finger went (moves as his touchscreen sends them), the painting time of a frame.
 
-To read the presets again: `sh tools/get_krita.sh`, unzip `krita/data/bundles/Krita_4_Default_Resources.bundle` from it into a folder, then `python3 tools/kpp.py <folder>/paintoppresets/<presets>.kpp --out krita/presets --bundle <folder>`.
+To read the presets again: `sh tools/get_krita.sh`, unzip `krita/data/bundles/Krita_4_Default_Resources.bundle` and `RGBA_brushes.bundle` from it into two folders, then `python3 tools/kpp.py <folder>/paintoppresets/<presets>.kpp --out krita/presets --bundle <folder> <Krita 4 folder>`.
 
 Krita is GPL: code ported from it keeps that licence.

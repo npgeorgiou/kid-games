@@ -5,29 +5,32 @@ body{margin:0;font:14px system-ui,sans-serif;background:#d6d6d6;color:#222;paddi
 button{font:inherit;cursor:pointer}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:4px}
 .row b{width:110px;font-weight:600}
-#tools button{padding:4px 10px;border:0;border-radius:6px;background:#bbb} #tools button.on{background:#264;color:#fff}
-#premades button{padding:4px 9px;border:1px solid #777;border-radius:14px;background:#fff}
-#premades button.on{background:#264;color:#fff;border-color:#264}
-#families button{padding:4px 9px;border:0;border-radius:6px;background:#bbb} #families button.on{background:#557;color:#fff}
-#presets button{padding:3px 8px;border:1px solid #888;border-radius:6px;background:#f4f4f4} #presets button.on{background:#335;color:#fff}
+#modes button{padding:6px 16px;border:0;border-radius:8px 8px 0 0;background:#bbb;font-weight:600;font-size:15px} #modes button.on{background:#f4f4f4}
+#modes{margin-bottom:0} .menu{background:#f4f4f4;border-radius:0 8px 8px 8px;padding:6px;margin-bottom:6px}
+#tools button,#families button{padding:4px 10px;border:0;border-radius:6px;background:#ccc} #tools button.on,#families button.on{background:#264;color:#fff}
+.tiles{display:flex;flex-wrap:wrap;gap:5px;align-items:stretch;margin-top:5px} .tiles>b{width:52px;align-self:center}
+.tile{display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border:1px solid #999;border-radius:8px;background:#fff;text-align:left;line-height:1.15}
+.tile img{width:44px;height:44px;border-radius:5px;flex:none} .tile small{display:block;color:#666;font-size:11px}
+.tile.on{background:#264;color:#fff;border-color:#264} .tile.on small{color:#cfe}
 #work{display:flex;gap:8px;align-items:flex-start}
 #ref{height:150px;background-repeat:no-repeat;margin-bottom:6px;border-radius:4px}
 #paper{display:block;touch-action:none;border-radius:4px} #paper.grey{background:repeating-conic-gradient(#fff 0 25%,#ccc 0 50%) 0 0/20px 20px}
 #side{width:250px;flex:none}
 #side h4{margin:8px 0 3px;font-size:13px}
 #palette button,#mixing button{width:30px;height:30px;border:2px solid #fff;border-radius:50%;margin:0 3px 4px 0} #side .on{border-color:#222;outline:2px solid #222}
+.buckets #palette button,.buckets #mixing button{border-radius:4px 4px 9px 9px;height:36px;border-color:#555}
 #settings label{display:block;margin:3px 0} #settings input{width:120px;vertical-align:middle} #settings label>span:first-child{display:inline-block;width:62px} #settings span{display:inline-block;width:42px}
 #side .wide{display:block;width:100%;margin:3px 0;padding:5px;border:1px solid #777;border-radius:6px;background:#f4f4f4}
 </style></head><body>
-<div class="row" id="tools"><b>Game brushes</b></div>
-<div class="row" id="premades"></div>
-<div class="row" id="families"><b>Krita presets</b></div>
-<div class="row" id="presets"></div>
+<div class="row" id="modes"><button id="mode-game" class="on">Game brushes</button><button id="mode-krita">All Krita brushes</button></div>
+<div class="menu" id="game-menu"><div class="row" id="tools"></div><div class="tiles" id="strong"><b>Strong</b></div><div class="tiles" id="soft"><b>Soft</b></div></div>
+<div class="menu" id="krita-menu" hidden><div class="row" id="families"></div><div class="tiles" id="presets"></div></div>
 <div id="work">
   <div id="main"><div id="ref"></div><canvas id="paper"></canvas></div>
   <div id="side">
     <h4>Colours of its picture</h4><div id="palette"></div>
     <h4>Colours to mix</h4><div id="mixing"></div>
+    <p id="bucket-help" style="margin:2px 0;font-size:12px;color:#555">Game brushes: each colour is a bucket. Tap: full. Hold: a third, two thirds, full. Full = strong paint; a wet brush holds that much paint.</p>
     <h4>Settings</h4><div id="settings"><button id="like" class="wide">Like the picture</button></div>
     <h4>Paper</h4><button id="paperpic" class="wide">Paper of the picture</button><button id="fill" class="wide">Grey paper</button><button id="clear" class="wide">White paper</button>
   </div>
@@ -37,8 +40,10 @@ button{font:inherit;cursor:pointer}
 // SECTION: PAGE -- Krita's presets beside Krita's picture; a paper as big as the window allows, the picture's colours, the everyday settings,
 // and premade brushes for the game's tools (owner 26 and 27 Nov, experiments/README.md)
 const FAMILIES = /*%FAMILIES%*/[];
+for (const f of FAMILIES) for (const p of f.presets) p.family = f.name;
 const ASSETS = /*%ASSETS%*/{};
 const MIXBOX_LUT = /*%MIXBOX_LUT%*/'';  // Mixbox's table as RGB bytes, gzipped (../lib/mixbox, CC BY-NC 4.0)  // tips and textures the presets name: file name -> data URL
+const DYE = ['Markers'];  // families whose ink is dye: a stroke darkens where it comes back over itself (owner 30 Nov: every marker does that on paper)
 const LAYER_GREY = [150, 150, 150];  // what the erasers take away: an even grey, so the checkerboard shows where the paper is erased
 const cv = document.getElementById('paper'), g = cv.getContext('2d');
 let layer, view, brush, chosen, strength = 1, paintLoad = 1, assets = {};
@@ -57,6 +62,8 @@ async function loadAssets() {
 
 // SECTION: PAPER -- the layer painted on, and what is shown
 function sizePaper() {  // the room the window leaves under the buttons and the picture strip, beside the side column; made once, at least 880 x 300
+  const menus = [document.getElementById('game-menu'), document.getElementById('krita-menu')];  // both menus as tall as the game's, so switching leaves the paper where it is
+  const h = document.getElementById('game-menu').offsetHeight; for (const m of menus) { m.style.height = h + 'px'; m.style.overflowY = 'auto'; m.style.boxSizing = 'border-box'; }
   cv.width = Math.max(880, innerWidth - 250 - 30); cv.height = Math.max(300, innerHeight - cv.getBoundingClientRect().top - 8);
   document.getElementById('ref').style.width = cv.width + 'px';
 }
@@ -71,13 +78,14 @@ function paper(rgb) {  // a paper of that colour with nothing on it: the layer i
 }
 
 function choose(p) {  // the preset with its own numbers, at the strength its picture shows
-  chosen = p; brush = KritaBrush.fromPreset(p.text); KritaBrush.prepare(brush, assets); strength = p.strength; paintLoad = 1; showSettings();
-  for (const b of document.querySelectorAll('#presets button')) b.classList.toggle('on', b.id === 'p-' + p.id);
-  for (const b of document.querySelectorAll('#premades button')) b.classList.remove('on');
+  chosen = p; brush = KritaBrush.fromPreset(p.text); brush.dye = DYE.includes(p.family); KritaBrush.prepare(brush, assets); strength = p.strength; paintLoad = 1; showSettings();
+  for (const b of document.querySelectorAll('#presets .tile')) b.classList.toggle('on', b.id === 'p-' + p.id);
+  for (const b of document.querySelectorAll('#strong .tile, #soft .tile')) b.classList.remove('on');
   const sat = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v); };
-  colours('palette', p.palette, p.palette.slice(1).reduce((a, c) => sat(c) > sat(a) ? c : a, p.palette[p.palette.length > 1 ? 1 : 0]));  // its liveliest colour to start
   const ref = document.getElementById('ref'), fam = FAMILIES.find(f => f.presets.includes(p));
-  ref.style.backgroundImage = 'url(' + fam.picture + ')'; ref.style.backgroundSize = fam.width * fam.zoom + 'px auto'; ref.style.backgroundPosition = `-${p.row[0]}px -${p.row[1]}px`;
+  colours('palette', p.palette, fam.picture ? p.palette.slice(1).reduce((a, c) => sat(c) > sat(a) ? c : a, p.palette[p.palette.length > 1 ? 1 : 0]) : p.palette[1]);  // its picture's liveliest colour to start, else black
+  if (fam.picture) { ref.style.backgroundImage = 'url(' + fam.picture + ')'; ref.style.backgroundSize = fam.width * fam.zoom + 'px auto'; ref.style.backgroundPosition = `-${p.row[0]}px -${p.row[1]}px`; }
+  else { ref.style.backgroundImage = 'url(' + p.icon + ')'; ref.style.backgroundSize = '150px 150px'; ref.style.backgroundPosition = '0 0'; }  // no picture in the manual: the preset's own
 }
 
 // SECTION: SETTINGS -- the everyday settings (owner 26 Nov): each slider changes one of the chosen preset's own numbers; strength is the pen pressure
@@ -86,13 +94,13 @@ const tipWidth = t => { const a = assets[t.file]; return a.gih ? a.gih.cells[0].
 const fades = () => brush.tip.type === 'auto_brush' && !brush.spray && ['default', 'gauss'].includes(brush.tip.gen.id);  // the tips whose edge Krita sets by fade
 const SETTINGS = [
   { id: 'size', label: 'Size', min: 1, max: 300, unit: 'px',  // Krita's size: the auto tip's diameter, the picture tip's scale, the spray's diameter
-    get: () => brush.spray ? brush.spray.diameter : brush.tip.type === 'auto_brush' ? brush.tip.gen.diameter : tipWidth(brush.tip) * brush.tip.scale,
-    set: v => { if (brush.spray) { brush.spray.diameter = v; brush.sprayStep = v * 0.5 > 1 ? v * 0.5 * brush.spray.spacing : 1; }  // KisSprayOpOption: the step follows the diameter
+    get: () => brush.marker ? brush.marker.diameter : brush.spray ? brush.spray.diameter : brush.tip.type === 'auto_brush' ? brush.tip.gen.diameter : tipWidth(brush.tip) * brush.tip.scale,
+    set: v => { if (brush.marker) brush.marker.diameter = v; else if (brush.spray) { brush.spray.diameter = v; brush.sprayStep = v * 0.5 > 1 ? v * 0.5 * brush.spray.spacing : 1; }  // KisSprayOpOption: the step follows the diameter
       else if (brush.tip.type === 'auto_brush') brush.tip.gen.diameter = v; else brush.tip.scale = v / tipWidth(brush.tip); } },
   { id: 'softness', label: 'Softness', min: 0, max: 100, unit: '%', on: fades,  // Krita's fade: 1 is a hard edge
     get: () => 100 * (1 - (brush.tip.gen.hfade + brush.tip.gen.vfade) / 2), set: v => { brush.tip.gen.hfade = brush.tip.gen.vfade = 1 - v / 100; } },
   { id: 'opacity', label: 'Opacity', min: 0, max: 100, unit: '%', get: () => 100 * brush.opacity.value, set: v => { brush.opacity.value = v / 100; } },
-  { id: 'flow', label: 'Flow', min: 0, max: 100, unit: '%', on: () => !brush.smudge, get: () => 100 * brush.flow.value, set: v => { brush.flow.value = v / 100; } },  // the smudge engine has no flow
+  { id: 'flow', label: 'Flow', min: 0, max: 100, unit: '%', on: () => !brush.smudge && !brush.marker && !brush.hairy, get: () => 100 * brush.flow.value, set: v => { brush.flow.value = v / 100; } },  // the smudge engine has no flow
   { id: 'strength', label: 'Strength', min: 0, max: 100, unit: '%', get: () => 100 * strength, set: v => { strength = v / 100; } },
   { id: 'load', label: 'Paint', min: 0, max: 100, unit: '%', on: () => !!brush.smudge, get: () => 100 * paintLoad, set: v => { paintLoad = v / 100; } },  // how much paint a wet brush holds (the game's bucket)
 ];
@@ -106,40 +114,66 @@ for (const o of SETTINGS) {
 function showSettings() { for (const o of SETTINGS) o.show(); }
 document.getElementById('like').onclick = () => choose(chosen);
 
-// SECTION: PREMADE BRUSHES -- the brushes proposed for the game's tools (owner 27 Nov): a Krita preset with its settings set, as a button there would hold them;
-// size stays free (the game's size buttons and mouse wheel), strength stands for the bucket level. Numbers chosen by eye beside Krita's pictures.
-const PREMADES = [
-  ['Acrylic', [['Flat, wet', 'Wet_Bristles', { strength: 60 }], ['Flat, dry brush', 'Bristles-2_Flat_Rough', { strength: 60 }], ['Flat, glaze', 'Bristles-4_Glaze', { strength: 50, opacity: 50 }],
-    ['Round, wet', 'Wet_Paint', { strength: 75 }], ['Round, dry brush', 'Dry_Bristles', { strength: 70 }], ['Round, glaze', 'Bristles-1_Details', { strength: 75, opacity: 45 }],
-    ['Knife, wet', 'Wet_Knife', { strength: 60 }], ['Knife, smear', 'Wet_Smear', { strength: 65 }]]],
-  ['Watercolour', [['Soft wash', 'Waterpaint_Soft_Edges', { strength: 50 }], ['Soft wash, light', 'Waterpaint_Soft_Edges', { strength: 30 }], ['Hard wash', 'Waterpaint_Hard_Edges', { strength: 50 }],
-    ['Hard wash, light', 'Waterpaint_Hard_Edges', { strength: 30 }], ['Fringe', 'Watercolor_Fringe', { strength: 40 }], ['Texture', 'Watercolor_Texture', { strength: 50 }]]],
-  ['Oil pastel', [['Grainy, light', 'Chalk_Grainy', { strength: 40 }], ['Grainy, heavy', 'Chalk_Grainy', { strength: 85 }], ['Soft, light', 'Chalk_Soft', { strength: 35 }],
-    ['Soft, heavy', 'Chalk_Soft', { strength: 80 }], ['Detail', 'Chalk_Details', { strength: 60 }]]],
-  ['Pencil', [['Hard, light', 'Pencil-1_Hard', { strength: 30 }], ['Hard, dark', 'Pencil-1_Hard', { strength: 80 }], ['Soft, light', 'Pencil-4_Soft', { strength: 35 }], ['Soft, dark', 'Pencil-4_Soft', { strength: 80 }],
-    ['Side shade, light', 'Pencil-6_Quick_Shade', { strength: 40 }], ['Side shade, dark', 'Pencil-6_Quick_Shade', { strength: 85 }], ['Charcoal', 'Charcoal_Pencil_Medium', { strength: 60 }]]],
-  ['Marker', [['Bullet', 'Marker_Details', { strength: 75 }], ['Chisel', 'Marker_Chisel_Smooth', { strength: 50 }], ['Dry', 'Marker_Dry', { strength: 90 }]]],
-  ['Stickers', [['Leaves', 'Stamp_Leaves', { strength: 100 }], ['Grass', 'Stamp_Grass', { strength: 100 }], ['Hearts', 'Stamp_Hearts', { strength: 100 }], ['Sparkles', 'Stamp_Sparkles', { strength: 100 }], ['Bokeh', 'Stamp_Bokeh', { strength: 75 }]]],
-  ['Eraser', [['Hard', 'Eraser_Circle', { strength: 100 }], ['Soft', 'Eraser_Soft', { strength: 75 }]]],
+// SECTION: GAME BRUSHES -- the brushes proposed for the game's tools (owner 27-28 Nov, yes 30 Nov), each named with the Krita brush it is. Every tool has
+// a strong row and a soft row with the same brushes; the soft one paints with less: half the opacity and flow, a softer edge on round tips, thinner paint
+// on wet ones (halves chosen by eye). The colour buttons are buckets: their level is the strength, or for a wet brush the paint it holds.
+// Size stays free (the game's size buttons and mouse wheel).
+const GAME_BRUSHES = [
+  ['Acrylic', [['Flat, wet', 'Wet_Bristles'], ['Round, wet', 'Wet_Paint'], ['Knife', 'Wet_Knife'], ['Flat, dry', 'Bristles-2_Flat_Rough'], ['Textured, dry', 'Dry_Bristles'], ['Thick, impasto', 'RGBA_04_Impasto']]],
+  ['Watercolour', [['Soft wash', 'Waterpaint_Soft_Edges'], ['Hard wash', 'Waterpaint_Hard_Edges'], ['Fringe', 'Watercolor_Fringe'], ['Texture', 'Watercolor_Texture']]],
+  ['Oil pastel', [['Grainy', 'Chalk_Grainy'], ['Soft', 'Chalk_Soft'], ['Detail', 'Chalk_Details']]],
+  ['Pencil', [['Hard', 'Pencil-1_Hard'], ['Soft', 'Pencil-4_Soft'], ['Side shade', 'Pencil-6_Quick_Shade'], ['Charcoal', 'Charcoal_Pencil_Medium']]],
+  ['Marker', [['Bullet', 'Marker_Details'], ['Chisel', 'Marker_Chisel_Smooth'], ['Dry', 'Marker_Dry']]],
+  ['Simple', [['Round', 'Basic-1']]],
+  ['Ink', [['Fine pen', 'Ink-2_Fineliner'], ['Pen', 'Ink-3_Gpen'], ['Brush', 'Ink-8_Sumi-e']]],
+  ['Stickers', [['Leaves', 'Stamp_Leaves'], ['Grass', 'Stamp_Grass'], ['Hearts', 'Stamp_Hearts'], ['Sparkles', 'Stamp_Sparkles'], ['Bokeh', 'Stamp_Bokeh']]],
 ];
-function premades() {  // a button per tool; the chosen tool's brushes beside it
-  for (const [tool, list] of PREMADES) {
+const SOFT = 0.5;  // what the soft row keeps of the opacity, flow, edge hardness of round tips and paint of wet brushes
+const preset = id => FAMILIES.flatMap(f => f.presets).find(p => p.id === id);
+const kritaName = p => p.id.replace(/_/g, ' ');
+let gameBrush = null;  // { soft } while a game brush is chosen: the buckets then set its strength or paint
+function tile(id, icon, name, note, onclick) {  // a button with Krita's picture of the brush, its name and a note
+  const b = document.createElement('button'); b.className = 'tile'; b.id = id; b.onclick = onclick;
+  const im = document.createElement('img'); im.src = icon; im.alt = ''; const t = document.createElement('span'); t.textContent = name;
+  if (note) { const n = document.createElement('small'); n.textContent = note; t.appendChild(n); }
+  b.append(im, t); return b;
+}
+function gameBrushes() {  // a button per tool; the chosen tool's brushes in a strong and a soft row
+  for (const [tool, list] of GAME_BRUSHES) {
     const t = document.createElement('button'); t.id = 't-' + tool.replace(/\W+/g, '_'); t.textContent = tool; document.getElementById('tools').appendChild(t);
     t.onclick = () => {
       for (const x of document.querySelectorAll('#tools button')) x.classList.toggle('on', x === t);
-      const box = document.getElementById('premades'); box.innerHTML = '';
-      for (const [name, id, set] of list) {
-        const b = document.createElement('button'); b.id = 'm-' + (tool + '_' + name).replace(/\W+/g, '_'); b.textContent = name; box.appendChild(b);
-        b.onclick = () => {  // its preset, then its settings, as the sliders would set them
-          const f = FAMILIES.find(f => f.presets.some(p => p.id === id)); family(f, f.presets.find(p => p.id === id));
-          for (const o of SETTINGS) if (o.id in set) o.set(set[o.id]);
-          showSettings(); b.classList.add('on');
-        };
+      for (const row of ['strong', 'soft']) {
+        const box = document.getElementById(row); box.querySelectorAll('.tile').forEach(e => e.remove());
+        for (const [name, id] of list) box.appendChild(tile('g-' + (tool + '_' + name + '_' + row).replace(/\W+/g, '_'), preset(id).icon, name, 'Krita: ' + kritaName(preset(id)), e => pickGame(preset(id), row === 'soft', e.currentTarget)));
       }
+      document.querySelector('#strong .tile').onclick({ currentTarget: document.querySelector('#strong .tile') });
     };
   }
-  document.getElementById('tools').querySelector('button').onclick();
 }
+function pickGame(p, soft, button) {  // the Krita preset, made soft for the soft row, at the chosen bucket's level
+  choose(p); gameBrush = { soft };
+  if (soft) {
+    brush.opacity.value *= SOFT; if (!brush.smudge) brush.flow.value *= SOFT;
+    if (fades() && brush.tip.gen.shape === 'circle') brush.tip.gen.hfade = brush.tip.gen.vfade = brush.tip.gen.hfade * SOFT;
+    if (brush.smudge) brush.smudge.colorRate.value *= SOFT;
+  }
+  fromBucket(); button.classList.add('on');
+}
+function fromBucket() {  // the chosen bucket's level: a wet brush's paint, any other brush's strength
+  if (!gameBrush) return;
+  const b = document.querySelector('#palette .on, #mixing .on'), level = b ? +b.dataset.level : 1;
+  if (brush.smudge) paintLoad = level; else strength = level;
+  showSettings();
+}
+function mode(game) {  // the game's brushes, or every Krita brush
+  document.getElementById('game-menu').hidden = !game; document.getElementById('krita-menu').hidden = game;
+  document.getElementById('mode-game').classList.toggle('on', game); document.getElementById('mode-krita').classList.toggle('on', !game);
+  document.getElementById('side').classList.toggle('buckets', game); document.getElementById('bucket-help').hidden = !game;
+  if (game) document.querySelector('#tools .on, #tools button').onclick(); else { gameBrush = null; family(FAMILIES.find(f => f.presets.includes(chosen))); }
+}
+document.getElementById('mode-game').onclick = () => mode(true);
+document.getElementById('mode-krita').onclick = () => mode(false);
 
 // SECTION: PAINTING -- one finger or the mouse paints a stroke with the chosen brush
 let stroke = null;
@@ -147,11 +181,17 @@ let colour = '#202020';
 function colours(where, list, pick) {  // a row of colour buttons; a tap picks the colour a stroke paints with
   const box = document.getElementById(where); box.innerHTML = '';
   for (const c of list) {
-    const b = document.createElement('button'); b.style.background = c; b.id = 'c-' + c.slice(1); b.title = c;
-    b.onclick = () => { colour = c; for (const x of document.querySelectorAll('#palette button, #mixing button')) x.classList.toggle('on', x === b); };
-    box.appendChild(b); if (c === pick) b.onclick();
+    const b = document.createElement('button'); b.id = 'c-' + c.slice(1); b.title = c;
+    const level = v => { b.dataset.level = v; b.style.background = `linear-gradient(to top, ${c} ${v * 100}%, #fff ${v * 100}%)`; };
+    b.onclick = () => { colour = c; level(1); for (const x of document.querySelectorAll('#palette button, #mixing button')) x.classList.toggle('on', x === b); fromBucket(); };
+    let hold = null;  // holding a bucket goes round a third, two thirds, full, half a second each (the game's buckets)
+    b.onpointerdown = () => { let k = 0; hold = setInterval(() => { b.onclick(); level(LEVELS[k++ % 3]); fromBucket(); b.held = true; }, 500); };
+    b.onpointerup = b.onpointerleave = () => { clearInterval(hold); };
+    b.addEventListener('click', e => { if (b.held) { b.held = false; e.stopImmediatePropagation(); } }, true);
+    level(1); box.appendChild(b); if (c === pick) b.onclick();
   }
 }
+const LEVELS = [1 / 3, 2 / 3, 1];
 const MIXING = ['#1e88e5', '#fdd835', '#e53935', '#ffffff', '#202020'];  // blue, yellow, red, white, black: to see how wet paints mix
 const hex = () => [1, 3, 5].map(i => parseInt(colour.slice(i, i + 2), 16));
 const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -173,15 +213,14 @@ cv.onpointerdown = e => {
 cv.onpointermove = e => {
   if (!stroke) { if (e.pointerType === 'mouse') hover.push(at(e)); return; }
   if (e.pointerId !== stroke.id) return;
-  for (const c of e.getCoalescedEvents?.() || [e]) stroke.move(...at(c), c.timeStamp);
-  show();
+  for (const c of e.getCoalescedEvents?.() || [e]) stroke.move(...at(c), c.timeStamp);  // shown at the next frame (requestAnimationFrame), once however many moves came
 };
 cv.onpointerup = cv.onpointercancel = e => { if (!stroke || e.pointerId !== stroke.id) return; stroke.end(); stroke = null; g.putImageData(layer, 0, 0); };
 
 function family(f, p = f.presets[0]) {
   const box = document.getElementById('presets'); box.innerHTML = '';
   for (const b of document.querySelectorAll('#families button')) b.classList.toggle('on', b.textContent === f.name);
-  for (const p of f.presets) { const b = document.createElement('button'); b.id = 'p-' + p.id; b.textContent = p.id.replace(/_/g, ' '); b.onclick = () => choose(p); box.appendChild(b); }
+  for (const p of f.presets) box.appendChild(tile('p-' + p.id, p.icon, kritaName(p), '', () => choose(p)));
   choose(p);
 }
 document.getElementById('fill').onclick = () => { paperColour = [255, 255, 255]; cv.style.background = ''; cv.classList.add('grey'); fill([...LAYER_GREY, 255]); };  // grey paint, for the erasers
@@ -192,7 +231,7 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
   for (const f of FAMILIES) {  // a button per family; the chosen family's presets below
     const b = document.createElement('button'); b.id = 'f-' + f.name.replace(/\W+/g, '_'); b.textContent = f.name; b.onclick = () => family(f); document.getElementById('families').appendChild(b);
   }
-  family(FAMILIES[0]); premades(); sizePaper(); paper([255, 255, 255]);
+  family(FAMILIES[0]); gameBrushes(); mode(true); sizePaper(); paper([255, 255, 255]);
   window.__kb.ready = true;
 });
 
