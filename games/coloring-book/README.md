@@ -79,12 +79,25 @@ Sandbox paper, paint engine on the graphics card, aiming at Rebelle's look. Word
 ## Open
 
 Do next, in this order (his words are in the Task list):
-- Krita brushes page (`experiments/`, its README's "Where we are"): his look at the game brushes menu; then bring the game brushes into the game.
+- Krita brushes page: first the tests under 60 s, then his 30 Nov list (Task list), then the game brushes into the game.
 - Watercolour brush library and look (his 25 Nov pages), then 17-21; crayon (22); marker (23); spray other shapes; slow separate tests; drying times; outline pictures later.
 
 ## Task list
 
-- Krita brushes: into the game: the game brushes as each tool's popup brushes (strong and soft rows), bucket level as strength or paint, size on the size buttons and mouse wheel; after his look at the page. Pencil-3's grain and Marker Dry's streaks still differ from Krita's pictures (cause unknown).
+- Krita brushes page (30 Nov):
+  - Tests: all of the game's tests under 60 s, on every commit; each test names what it checks and where its expected result comes from. The kb_ tests now take about 15 minutes.
+  - Acrylic (wet) takes up the paper's colour: it must not.
+  - Buckets: the third holds too little next to the others; raise it and even the three out.
+  - Wet acrylic: the bucket level must make a visible difference.
+  - Impasto and Impasto details: not like Krita (`owner-shots/2026-11-30-krita-impasto.png`).
+  - Changing brush keeps the chosen colour.
+  - Chalk details: less flow (its picture), and the chalk texture in its stroke.
+  - Going over the same place darkens alike in one stroke and in two, for every brush (chalk does it only across strokes).
+  - Watercolour: Fringe shows nothing; "Soft wash" is not a Krita brush name and shows nothing; more and wider-ranging watercolour brushes, like Krita's (`owner-shots/2026-11-30-krita-watercolours.png`).
+  - Simple: more than one brush; each tool's brushes must be enough to paint well with.
+  - Ink: Fine pen paints nothing.
+  - Pencil-3 grain and Marker Dry streaks still differ from Krita's pictures (cause unknown).
+  - Then into the game: the game brushes as each tool's popup brushes, bucket level as strength or paint, size on the size buttons and mouse wheel.
 
 Numbers are his points of 23 Nov; pictures in `owner-shots/2026-11-23-*`. Acrylic and impasto references of 25 Nov: `owner-shots/2026-11-25-acrylic-*`, `owner-shots/2026-11-25-impasto-*`.
 
