@@ -289,6 +289,11 @@ def f_two_players(q):  # owner 30 Nov: after the loading screen two slabs choose
     press('gear'); press('mode-1'); s = kid_plays(q, lambda s: s['wait'] and s['wait']['who'] == 0 and s['wait']['kind'] == 'pick')  # owner 30 Nov: "setting popup: when you make a choice it should disappear"
     report(s0['intro'] == 'choose' and s0['round'] == 0 and s1['humans'] == [True, True] and s1['round'] == 1 and p2 and placed and s['humans'] == [True, False] and not s['menu'],
            'who plays: two people, switched back to the computer', 'before the choice round %s; two people %s; the second places by hand %s; after the switch %s, settings open %s' % (s0['round'], s1['humans'], placed, s['humans'], s['menu']))
+def f_loading_picture(q):  # owner 30 Nov, 1 Dec: his loading picture (art/things/loading.jpg, replaced 1 Dec) is the one the loading screen shows
+    import base64
+    want = base64.b64encode((GAME.parent / 'art' / 'things' / 'loading.jpg').read_bytes()).decode()
+    table(q, intro=True); found = q.evaluate("(b) => document.documentElement.innerHTML.includes(b)", want[-3000:])
+    report(found, 'loading screen: his picture', 'his loading.jpg found in the game: %s' % found)
 def f_exit(q):  # owner 30 Nov: "exit with validation": a first press turns the exit button to a red tick, a second press goes back to the game library; touching anything else takes it back
     def exit_btn(): return [d for d in drawn(q, 'button') if d['kind'] == 'exit'][0]
     def press():
