@@ -507,6 +507,10 @@ def stones_gone(q, R, t_first):
     R.step('stones on land disappear after a minute; one on top falls when the one under it goes', gone, dict(stones=q.evaluate("()=>__tb.mapStones.map((s)=>+s.z.toFixed(2))")))
 
 def restart_and_ticks_off(q, R):
+    # owner 30 Nov: "refresh with validation": a first press turns the restart button to a red tick; a touch anywhere else takes it back
+    armed = lambda bid: q.evaluate("(id)=>!!(__tb.screenButtons().find((x)=>x.id===id)||{}).armed", bid)
+    click(q, 'restart'); one = armed('restart'); q.mouse.click(640, 400); time.sleep(0.05); back = not armed('restart')
+    R.step('restart with validation: red tick, a touch elsewhere takes it back', one and back, dict(tick=one, taken_back=back))
     # owner 17 Nov: the restart button shows the load screen again, so the player sees the game start over
     click(q, 'restart'); time.sleep(0.3); click(q, 'restart')
     shown = until(q, "()=>!!document.getElementById('load-screen')", 1); gone = shown and until(q, "()=>!document.getElementById('load-screen')", 4)
@@ -608,6 +612,16 @@ def first_site_ticks_off(q, R):
     click(q, 'broom'); wait_game(q, 1.5); seen['after_shovel'] = test_colour(q)
     R.step('test button grey after a pass, green once a piece moves, red after the shovel', seen == dict(after_pass='grey', after_moving_a_piece='green', after_shovel='red'), seen)
 
+def exit_to_library(q, R):
+    # owner 30 Nov: "exit with validation", right of the restart: a first press turns it to a red tick, a second goes back to the game library
+    click(q, 'home') if mode(q) == 'build' else None; until(q, "()=>__tb.mode==='map'", 3)
+    left = []; q.once('framenavigated', lambda f: left.append(f.url))
+    ex, rs = button(q, 'exit'), button(q, 'restart')
+    click(q, 'exit'); one = q.evaluate("()=>!!(__tb.screenButtons().find((x)=>x.id==='exit')||{}).armed") and not left
+    p = button(q, 'exit')
+    with q.expect_navigation(timeout=3000): q.mouse.click(p[0], p[1])
+    R.step('exit with validation, right of the restart: red tick, then back to the library', bool(ex and rs and ex[0] > rs[0] and one and left), dict(right_of_restart=bool(ex and rs and ex[0] > rs[0]), tick=one, left=bool(left)))
+
 def data_rules(q, R):
     # owner 18 Nov: "give istar 4 wooden planks instead of 4 std blocks": the wood of its pile, as the game makes it (its site is not yet reached by this run)
     wood = q.evaluate("""()=>{const L=__tb.LEVELS.find(l=>l.key==='ishtar'), c={}; let pulled=false;
@@ -634,6 +648,7 @@ def whole_game(b):
         hand_and_pile(q, R)
         first_site_ticks_off(q, R)
         data_rules(q, R)
+        exit_to_library(q, R)
     except SystemExit: pass
     except Exception as e: R.step('the run went on to the end', False, 'error: ' + str(e).splitlines()[0][:300])
     q.close()

@@ -463,6 +463,11 @@
         ctx.beginPath(); ctx.arc(0, 0, R, a, Math.PI * 1.3); ctx.stroke();
         const ex = Math.cos(a) * R, ey = Math.sin(a) * R, tx = Math.sin(a), ty = -Math.cos(a), nx = Math.cos(a), ny = Math.sin(a); // along the arc onward; outward
         ctx.beginPath(); ctx.moveTo(ex + tx * s * 0.45, ey + ty * s * 0.45); ctx.lineTo(ex + nx * s * 0.36, ey + ny * s * 0.36); ctx.lineTo(ex - nx * s * 0.36, ey - ny * s * 0.36); ctx.closePath(); ctx.fill();
+      } else if (name === "exit") {
+        // a door with an arrow going out: leave the game
+        ctx.lineWidth = s * 0.22; ctx.strokeStyle = "#e8dcc5"; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.strokeRect(-s * 0.75, -s * 0.8, s * 0.75, s * 1.6);
+        ctx.beginPath(); ctx.moveTo(-s * 0.2, 0); ctx.lineTo(s * 0.85, 0); ctx.moveTo(s * 0.5, -s * 0.35); ctx.lineTo(s * 0.85, 0); ctx.lineTo(s * 0.5, s * 0.35); ctx.stroke();
       } else if (name === "sandbox") {
         // free play (owner 16 Nov): three stacked blocks, two below and one on top in the middle
         const w = s * 0.92, h = s * 0.56, y0 = s * 0.1;
@@ -950,7 +955,9 @@
       const tb = texButton(), fb = freePlayButton(), rb = restartButton(), v = mapView();
       circ("tex", tb.x, tb.y, tb.size / 2, () => setTextures(!useTextures));
       circ("free", fb.x, fb.y, fb.size / 2, startFree);
-      circ("restart", rb.x, rb.y, rb.size / 2, restartPress);
+      circ("restart", rb.x, rb.y, rb.size / 2, restartPress); out[out.length - 1].armed = confirmArmed("restart");
+      const xb = exitButton();
+      circ("exit", xb.x, xb.y, xb.size / 2, exitPress); out[out.length - 1].armed = confirmArmed("exit");
       for (const s of SITES) {
         const m = siteMarker(v, s), i = LEVELS.findIndex((L) => L.key === s.key);
         circ("site:" + s.key, m.x, m.y, m.r * 1.15, levelOpen(i) || progress.done[s.key] ? () => { startLevel(i); onEnterSite(i); } : lockedTap); out[out.length - 1].glowR = m.r; // its glow follows the marker, not the larger touch circle
@@ -1110,6 +1117,7 @@
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (cueBlocks(e.clientX, e.clientY)) return; // SECTION CUES: while a cue holds attention, only what it points at can be touched
     const sb = hitScreenButton(e.clientX, e.clientY);
+    if (!sb || sb.id !== confirmId) confirmId = null; // a touch anywhere else takes a tick back
     if (sb) { if (sb.enabled) btnDown = { id: sb.id, pointerId: e.pointerId }; return; } // it acts when let go over it
     if (mode === "map") { onMapPointerDown(e); return; }
     if (pointers.has(e.pointerId)) return;
@@ -3377,12 +3385,13 @@
   }
   // ΕΠΑΝΕΚΚΙΝΗΣΗ (owner): the whole map back to the very beginning: every site, the travellers and the boats, all progress.
   // The map's buttons (owner 17 Nov), all one size, in the top right corner: on the top row, from the left, the
-  // textures, the settings, the restart; below the restart, free play.
+  // textures, the settings, the restart, the exit (owner 30 Nov); below the restart, free play.
   function mapButtonAt(col, row) { // col 0 is the rightmost
     const size = Math.max(60, Math.min(cssWidth, cssHeight) * 0.11), step = size * 1.25;
     return { x: cssWidth - size * 0.75 - col * step, y: size * 0.75 + row * step, size };
   }
-  function restartButton() { return mapButtonAt(0, 0); }
+  function exitButton() { return mapButtonAt(0, 0); }
+  function restartButton() { return mapButtonAt(1, 0); }
   function restartAll() {
     progress.done = {}; cueReset(); // the cue memory is part of the progress
 
@@ -3395,9 +3404,9 @@
     boats.length = groups.length = 0;
   }
   // Real textures on or off (owner): a round button above ΕΠΑΝΕΚΚΙΝΗΣΗ, showing a little wall in the look it gives.
-  function texButton() { return mapButtonAt(2, 0); }
-  function freePlayButton() { return mapButtonAt(0, 1); }
-  function settingsButton() { return mapButtonAt(1, 0); }
+  function texButton() { return mapButtonAt(3, 0); }
+  function freePlayButton() { return mapButtonAt(1, 1); }
+  function settingsButton() { return mapButtonAt(2, 0); }
   function settingsPanel() { // the popup: one big tick box with its words, and a big X in the corner
     const m = Math.min(cssWidth, cssHeight), u = m * 0.66, w = Math.min(cssWidth * 0.8, m * 1.3), h = u * (0.64 + 0.36 * (SETTINGS.length - 1)), x = (cssWidth - w) / 2, y = (cssHeight - h) / 2, box = m * 0.12, X = m * 0.13; // the box grows a row's height for each tick row
     const rows = SETTINGS.map((it, i) => Object.assign({ x: x + w * 0.08, y: y + u * (0.33 + i * 0.36) - box / 2, w: w * 0.84, h: box }, it));
@@ -3455,7 +3464,9 @@
     const gb = settingsButton();
     SKIN.button(ctx, "gear", gb.x, gb.y, gb.size, false);
     const rb = restartButton();
-    SKIN.button(ctx, "restart", rb.x, rb.y, rb.size, false);
+    SKIN.button(ctx, confirmArmed("restart") ? "confirm" : "restart", rb.x, rb.y, rb.size, false);
+    const xb = exitButton();
+    SKIN.button(ctx, confirmArmed("exit") ? "confirm" : "exit", xb.x, xb.y, xb.size, false);
     const tb = texButton();
     SKIN.button(ctx, "blank", tb.x, tb.y, tb.size, false);
     SKIN.texSwitch(ctx, tb.x, tb.y, tb.size, useTextures, TEX);
@@ -3904,7 +3915,7 @@
     return [];
   }
   const MAP_IDLE = 30, SITE_EVERY = 10, NEXT_GAP = 2, DEMO_SPEED = 12, DEMO_PAUSE = 0.35, CONFIRM_TIME = 6; // s (no line on the map), s (the open site glows), s (win line to new-site line), m/s (about a second across the screen), s, s (a second restart press within it erases)
-  let damageT = 0, nextT = 0, mapIdleT = 0, buildCheckT = 0, confirmUntil = -1;
+  let damageT = 0, nextT = 0, mapIdleT = 0, buildCheckT = 0, confirmUntil = -1, confirmId = null;
   window.addEventListener("keydown", (e) => { // ESC: stops the quick build; ends the line playing (an intro with its picture too); with none playing, leaves a site or free play for the map (owner 16 Nov night)
     lastInput = cueClock;
     if (e.key !== "Escape") return;
@@ -4032,7 +4043,12 @@
   function nextSite() { return SITES.find((s) => levelOpen(LEVELS.findIndex((L) => L.key === s.key)) && !progress.done[s.key]); }
   function mapStart() { newScene(); cueEvent("map-start"); cueEvent("map-shown"); }
   function lockedTap() { cueEvent("tap-locked-site"); }
-  function restartPress() { if (confirmUntil > cueClock) { restartConfirm(); return; } confirmUntil = cueClock + CONFIRM_TIME; cueEvent("press-restart"); } // a second press within CONFIRM_TIME erases
+  // With validation (owner 30 Nov, as the drawing book deletes a picture): 1. a first press turns the button to a red tick for CONFIRM_TIME;
+  // 2. a second press in that time does it; 3. a touch anywhere else takes the tick back.
+  function confirmArmed(id) { return confirmId === id && confirmUntil > cueClock; }
+  function confirmPress(id, act) { if (confirmArmed(id)) { confirmId = null; act(); return true; } confirmId = id; confirmUntil = cueClock + CONFIRM_TIME; return false; }
+  function restartPress() { if (!confirmPress("restart", restartConfirm)) cueEvent("press-restart"); }
+  function exitPress() { confirmPress("exit", () => location.reload()); } // the library downloads a game into its own page, so loading the page again shows the library // a second press within CONFIRM_TIME erases
   function restartConfirm() { restartAll(); showLoadScreen(mapStart); } // owner 17 Nov: the load screen again, so the child sees the game start over
   function onGoMap(i, leftTest) {
     cueEvent("go-map");
@@ -4219,7 +4235,12 @@
     ld.id = "load-screen";
     ld.style.cssText = "position:fixed;inset:0;z-index:50;background:#000 center/cover no-repeat;transition:opacity .5s;touch-action:none";
     ld.style.backgroundImage = "url(" + "art/loading.jpg" + ")";
+    const bar = document.createElement("div"), fill = document.createElement("div"); // owner 30 Nov: a bar filling over the load screen's time, as in Δύο Νήσοι
+    bar.style.cssText = "position:absolute;left:30%;width:40%;top:90%;height:14px;border-radius:7px;background:rgba(20,22,20,0.5);overflow:hidden";
+    fill.style.cssText = "height:100%;width:0;border-radius:7px;background:#f4e3b8;transition:width " + ms + "ms linear";
+    bar.appendChild(fill); ld.appendChild(bar);
     document.body.appendChild(ld);
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = "100%"; }));
     setTimeout(() => { then(); ld.style.opacity = "0"; setTimeout(() => ld.remove(), 600); }, ms);
   }
   if (LOAD_SCREEN_MS > 0) showLoadScreen(() => { mapStart(); requestAnimationFrame(frame); }, LOAD_SCREEN_MS);
