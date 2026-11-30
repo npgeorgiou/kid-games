@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Παιχνίδια</title>
 <style>
-  /* Palette: Aegean sea and sky, warm sand, cream tile frames. Spacing steps: 8, 16, 24, 32, 48 px. */
+  /* Palette (owner 30 Nov: a pleasant brown): warm wood browns, cream tile frames. Spacing steps: 8, 16, 24, 32, 48 px. */
   :root {
-    --sky: #bfe3f2;
-    --sea: #4fa3c7;
+    --wood-light: #b07d52;
+    --wood: #8a5a36;
+    --wood-dark: #5c3a22;
     --sand: #f3e3c3;
     --frame: #fffaf0;
     --frame-edge: #e8d6b0;
@@ -22,8 +23,8 @@
     place-items: center;
     padding: 48px 32px 96px;  /* extra room at the bottom edge, where wrists rest */
     background:
-      radial-gradient(ellipse at 50% 0%, #ffffffaa 0%, transparent 60%),
-      linear-gradient(180deg, var(--sky) 0%, #9fd3ea 45%, var(--sea) 100%);
+      radial-gradient(ellipse at 50% 30%, #ffe2b866 0%, transparent 65%),
+      linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 55%, var(--wood-dark) 100%);
     background-attachment: fixed;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
@@ -39,13 +40,15 @@
   }
   a.game {
     display: block;
+    cursor: pointer;
     width: var(--tile);
     aspect-ratio: 1;
     padding: 16px;
     border-radius: 32px;
     background: linear-gradient(160deg, var(--frame) 0%, var(--sand) 100%);
     border: 3px solid var(--frame-edge);
-    box-shadow: 0 16px 32px #1d4f6a40, 0 4px 8px #1d4f6a30, inset 0 2px 0 #ffffff;
+    position: relative;
+    box-shadow: 0 16px 32px #2a170a66, 0 4px 8px #2a170a4d, inset 0 2px 0 #ffffff;
     transition: transform 180ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 180ms ease-out;
   }
   a.game img {
@@ -59,33 +62,57 @@
   a.game:hover { transform: translateY(-4px) scale(1.02); }
   a.game.pressed {  /* answers the touch at once: the tile sinks */
     transform: scale(0.94);
-    box-shadow: 0 4px 8px #1d4f6a40, inset 0 2px 0 #ffffff;
+    box-shadow: 0 4px 8px #2a170a66, inset 0 2px 0 #ffffff;
     transition-duration: 120ms;
   }
+  .bar {  /* the game downloading: a bar on its icon, filling as it comes in (owner 30 Nov) */
+    position: absolute; left: 32px; right: 32px; bottom: 32px; height: 16px;
+    border-radius: 8px; background: #2a170acc; overflow: hidden;
+  }
+  .bar > div { height: 100%; width: 0; border-radius: 8px; background: var(--sand); transition: width 120ms linear; }
 </style>
 </head>
 <body>
 <main class="games">
-  <!-- Done games only (docs/design-rules.md, Status). Each opens in this same tab. -->
-  <a class="game" href="games/arxitektones-tou-arxaiou-kosmou/arxitektones-tou-arxaiou-kosmou.html"><img alt="Αρχιτέκτονες του αρχαίου κόσμου" src="@icon arxitektones-tou-arxaiou-kosmou"></a>
-  <a class="game" href="games/dyo-nisoi/dyo-nisoi.html"><img alt="Δύο Νήσοι" src="@icon dyo-nisoi"></a>
+  <!-- Done games only (docs/design-rules.md, Status). Each is downloaded from GitHub and opens in this same tab. -->
+  <a class="game" data-game="arxitektones-tou-arxaiou-kosmou" data-size="@size arxitektones-tou-arxaiou-kosmou"><img alt="Αρχιτέκτονες του αρχαίου κόσμου" src="@icon arxitektones-tou-arxaiou-kosmou"></a>
+  <a class="game" data-game="dyo-nisoi" data-size="@size dyo-nisoi"><img alt="Δύο Νήσοι" src="@icon dyo-nisoi"></a>
 </main>
 <script>
-  // A tap opens the game on touch, not on release (children hold the finger down); a second touch does nothing.
+  // 1. A tap answers on touch, not on release (children hold the finger down); a second touch does nothing.
+  // 2. The game's file is downloaded from the repo on GitHub, so this page works as a single file on its own.
+  // 3. The downloaded game replaces this page in the same tab (document.write).
+  // While it downloads, a bar on its icon fills by the bytes in so far, out of the game's size when this page was built (GitHub sends it compressed, so its own length is not the size).
+  const GAMES_URL = 'https://raw.githubusercontent.com/npgeorgiou/kid-games/main/games/';
   let opening = false;
   document.querySelectorAll('a.game').forEach(tile => {
-    tile.addEventListener('pointerdown', e => {
+    tile.addEventListener('pointerdown', async e => {
       if (opening || !e.isPrimary || e.button !== 0) return;
       opening = true;
       tile.classList.add('pressed');
-      setTimeout(() => { location.href = tile.href; }, 120);  // let the sink be seen
+      const bar = document.createElement('div'), fill = document.createElement('div');
+      bar.className = 'bar'; bar.appendChild(fill); tile.appendChild(bar);
+      const game = tile.dataset.game, size = +tile.dataset.size;
+      try {
+        const response = await fetch(GAMES_URL + game + '/' + game + '.html', { cache: 'no-cache' });
+        if (!response.ok) throw new Error(response.status);
+        const reader = response.body.getReader(), parts = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          parts.push(value); got += value.length;
+          fill.style.width = Math.min(100, 100 * got / size) + '%';
+        }
+        const html = await new Blob(parts).text();
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (err) {  // no internet or GitHub unreachable: the tile comes back up and can be tapped again
+        tile.classList.remove('pressed'); bar.remove();
+        opening = false;
+      }
     });
-    tile.addEventListener('click', e => e.preventDefault());  // the touch already opened it
-  });
-  // Coming back with the browser's back button: the page is tappable again.
-  addEventListener('pageshow', () => {
-    opening = false;
-    document.querySelectorAll('a.game.pressed').forEach(t => t.classList.remove('pressed'));
   });
 </script>
 </body>

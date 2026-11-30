@@ -1244,11 +1244,12 @@ function drawScene() {  // the band and both areas (one picture for each turn) a
   });
 }
 function buttonFace({ x, y: by0, half, kind }) {  // a button's face on its stone: pressed, it goes down with it
-  const down = kind === pressedBtn, [dx, dy] = down ? buttonLift() : [0, 0], u = UI() * 1.4; x += dx; const by = by0 + dy;  /* owner 27 Nov: pressed, its face goes down with its stone */ rrect(x - half, by - half, 2 * half, 2 * half, 8 * u, '#ffffff'); rrect(x - half + 3 * u, by - half + 3 * u, 2 * half - 6 * u, 2 * half - 6 * u, 6 * u, '#e9dfc9'); cx.strokeStyle = '#6b5a44'; cx.lineWidth = 4 * u; cx.lineCap = 'round'; cx.beginPath();  // owner 27 Nov: square buttons
+  const down = kind === pressedBtn, [dx, dy] = down ? buttonLift() : [0, 0], u = UI() * 1.4; x += dx; const by = by0 + dy;  /* owner 27 Nov: pressed, its face goes down with its stone */ rrect(x - half, by - half, 2 * half, 2 * half, 8 * u, '#ffffff'); const armed = kind === exitArmed(); rrect(x - half + 3 * u, by - half + 3 * u, 2 * half - 6 * u, 2 * half - 6 * u, 6 * u, armed ? '#c0392b' : '#e9dfc9'); cx.strokeStyle = armed ? '#ffffff' : '#6b5a44'; cx.lineWidth = 4 * u; cx.lineCap = 'round'; cx.beginPath();  // owner 27 Nov: square buttons
     if (kind === 'gear') { cx.arc(x, by, 9 * u, 0, 7); for (let a = 0; a < 8; a++) { cx.moveTo(x + Math.cos(a * Math.PI / 4) * 11 * u, by + Math.sin(a * Math.PI / 4) * 11 * u); cx.lineTo(x + Math.cos(a * Math.PI / 4) * 15 * u, by + Math.sin(a * Math.PI / 4) * 15 * u); } }
+    else if (armed) { cx.lineWidth = 6 * u; cx.lineJoin = 'round'; cx.moveTo(x - 11 * u, by); cx.lineTo(x - 3 * u, by + 9 * u); cx.lineTo(x + 12 * u, by - 10 * u); }  // the tick: yes, leave
     else if (kind === 'again') { cx.fillStyle = '#6b5a44'; cx.moveTo(x - 7 * u, by - 11 * u); cx.lineTo(x + 12 * u, by); cx.lineTo(x - 7 * u, by + 11 * u); cx.closePath(); cx.fill(); }  // owner 28 Nov: play again
     else { cx.rect(x - 9 * u, by - 12 * u, 13 * u, 24 * u); cx.moveTo(x + 2 * u, by); cx.lineTo(x + 14 * u, by); cx.moveTo(x + 9 * u, by - 5 * u); cx.lineTo(x + 14 * u, by); cx.lineTo(x + 9 * u, by + 5 * u); }
-    cx.stroke(); cx.lineCap = 'butt'; drawn.push({ k: 'button', kind, x, y: by, shadow: !down, edge: half + STONE_ROOM / 2 * UI(), ui: UI() });
+    cx.stroke(); cx.lineCap = 'butt'; cx.lineJoin = 'miter'; drawn.push({ k: 'button', kind, x, y: by, shadow: !down, armed, edge: half + STONE_ROOM / 2 * UI(), ui: UI() });
 }
 function drawDraft() {
   const { hw, hh, T } = L(), who = wait ? wait.who : G.turn;  // greyed: what the player whose turn it is can't take (owner 25 Nov)
@@ -1301,7 +1302,13 @@ function buttonStone({ x, y, half, kind }) {  // a button's stone: a square, hal
 function buttonLift() { const step = LEVEL_UP * UI(), d = STONE_LEVEL.second - STONE_LEVEL.first; return [SIDE[0] * d * step / 2, SIDE[1] * d * step / 2]; }  // how high a button's stone stands over the stone under it
 const BUTTON_GAP = 3;  // owner 30 Nov: buttons side by side stand three times their old room apart (top right, start choice, settings)
 let pressedBtn = null;  // owner 27 Nov: the button held down (its stone down, no shadow) until the finger lifts
-function buttonSpots() {  // settings and exit, top right (owner 25 Nov): shown, not working yet; centred where the pile is from its edge; owner 27 Nov: square, side by side
+// Exit with validation (owner 30 Nov, as the drawing book deletes a picture): 1. a first press turns the exit button to a red tick for CONFIRM_MS;
+// 2. a second press in that time goes back to the game library (the library downloads a game into its own page, so loading the page again shows it);
+// 3. a press on anything else takes the tick back.
+const CONFIRM_MS = 6000; let armedAt = -Infinity;
+const exitArmed = () => performance.now() - armedAt < CONFIRM_MS ? 'exit' : null;
+function exitPress() { if (exitArmed()) location.reload(); else armedAt = performance.now(); }
+function buttonSpots() {  // settings and exit, top right (owner 25 Nov); centred where the pile is from its edge; owner 27 Nov: square, side by side
   const u = UI() * 1.4, y = (deckLine() - liftOf(2)) / 2, x = W - cornerX(), half = 26 * u, gap = 2 * half + BUTTON_GAP * (STONE_ROOM * UI() + 8 * u);
   return [{ x: x - gap / 2, y, half, kind: 'gear' }, { x: x + gap / 2, y, half, kind: 'exit' }];
 }
@@ -1701,6 +1708,7 @@ cv.addEventListener('pointerdown', e => {
   if (!e.isPrimary) return;  // a stray second finger does nothing
   if (G.intro && G.intro.phase === 'loading') return;
   const hit = [...buttonSpots(), ...menuSpots(), ...(G.over ? [endStones().spot] : [])].find(b => Math.abs(e.clientX - b.x) <= (b.hw ?? b.half) && Math.abs(e.clientY - b.y) <= (b.hh ?? b.half)); if (hit) { pressedBtn = hit.kind; sound('button'); return; }
+  if (exitArmed()) armedAt = -Infinity;  // a touch anywhere else takes the exit's tick back (a press on exit is answered when the finger lifts)
   if (G.intro) return;  // nothing else answers before the choice
   if (G.menu) { G.menu = false; return; }  // a tap off the settings closes them  // the buttons work at any time (they do nothing yet)
   for (let k = buttons.length - 1; k >= 0; k--) { const b = buttons[k]; if (!b.always && !human()) continue; if (e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) { b.fn(e); return; } }
@@ -1713,6 +1721,8 @@ cv.addEventListener('pointermove', e => {
   if (press.moved) carry(wait, [e.clientX + press.dx, e.clientY + press.dy]);
 });
 addEventListener('pointerup', () => { const k = pressedBtn; pressedBtn = null;
+  if (k === 'exit') { exitPress(); return; }
+  if (k) armedAt = -Infinity;
   if (k === 'again' && G.over) { restart({ animals: G.animals, two: twoHumans }); sound('again'); }  // owner 27 Nov: play again keeps the same two animals; owner 30 Nov: and who plays
   else if (k === 'gear' && !G.intro) G.menu = !G.menu;
   else if ((k === 'mode-1' || k === 'mode-2') && G.intro) setMode(modeOf(k));

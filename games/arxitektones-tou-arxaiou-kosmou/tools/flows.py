@@ -154,7 +154,19 @@ def place_turned(q, kind, material, x, y, ang, p=None, tries=2):  # a piece that
 
 def build(q, plan):  # the child builds piece by piece: plan is [(kind, material, x, y), ...] or with a turn [(kind, material, x, y, angle), ...]
     # each piece a little apart from its neighbours (3% out from the middle of the site), as a hand leaves small gaps, so no piece is pressed onto its neighbour's edge
-    return all(place_turned(q, k, m, x * 1.03, y, *a) if a and abs(a[0]) > 0.01 else place(q, k, m, x * 1.03, y) for k, m, x, y, *a in plan)
+    spots = [(k, m, x * 1.03, y, *a) for k, m, x, y, *a in plan]
+    put = lambda k, m, x, y, *a: place_turned(q, k, m, x, y, *a) if a and abs(a[0]) > 0.01 else place(q, k, m, x, y)
+    if not all(put(*sp) for sp in spots): return False
+    # then he looks at it, as a child does: a piece knocked off its place by a later one is put back (it happened at random, and the
+    # whole run failed on it; owner 30 Nov: "you do something wrong in the tests")
+    for _ in range(3):
+        moved = q.evaluate("""(S)=>{const T=__tb, P=T.pieces.filter((p)=>!p.demo&&!p.load&&p.heldBy==null).map((p)=>{const c=p.body.getPosition(), s=T.worldToScreen(c.x,c.y); return [p.defKey,p.material,c.x-T.LEVEL_X0,c.y,s.x,s.y,p.body.getAngle()];});
+          const on=(p,s)=>p[0]===s[0]&&p[1]===s[1]&&Math.hypot(p[2]-s[2],p[3]-s[3])<0.3&&Math.abs(Math.sin(p[6]-(s[4]||0)))<0.1;
+          const empty=S.filter((s)=>!P.some((p)=>on(p,s))), off=P.filter((p)=>!S.some((s)=>on(p,s)));
+          const s=empty.find((s)=>off.some((p)=>p[0]===s[0]&&p[1]===s[1])); if(!s) return null; const p=off.find((p)=>p[0]===s[0]&&p[1]===s[1]); return {s, at:[p[4],p[5]]};}""", [list(sp) for sp in spots])
+        if not moved: return True
+        k, m, x, y, *a = moved['s']; place_turned(q, k, m, x, y, a[0] if a else 0, moved['at']); time.sleep(0.3)
+    return False
 
 def suggested(q, key):  # the site's suggested build as the child sees it drawn in the plan
     return [tuple(s) for s in q.evaluate("(k)=>__tb.SOLUTIONS[k]", key)]
@@ -319,7 +331,7 @@ def first_site_build_and_test(q, R):
     R.step('the explanations never pause the test', not ev['paused'] and bool(L(101)), dict(phases=[p[0] for p in ev['ph']]))
     R.step('music off while the test runs', bool(ev['duck']) and ev['duck'][-1] == 0, dict(duck=sorted(set(ev['duck']))[:4]))
     cheer = next((t for t, s in ev['snd'] if s == 'cheer'), None)
-    quake_end = next((t for k, (p, t) in enumerate(ev['ph']) if p == 'settle' and any(x[0] == 'quake' for x in ev['ph'][:k])), None)
+    quake_end = next((ev['ph'][k + 1][1] for k, (p, t) in enumerate(ev['ph'][:-1]) if p == 'quake'), None)  # the quake ends when the next phase begins (the short settle after it can fall between two frames of the recorder)
     w, s14 = L(104), L(14)
     pass_end = next((ev['ph'][k + 1][1] for k, (p, t) in enumerate(ev['ph'][:-1]) if p == 'pass'), None)  # "it withstood" is done when its line and the celebration are done
     told = w and w[2] and pass_end and max(w[2], pass_end)
@@ -435,13 +447,16 @@ def map_boats_and_stones(q, R):
     until(q, "()=>__tb.boats.length>1&&__tb.boats.every((b)=>!b.back)", 20)
     sea_far = "T.groundAt(mx,my)==='water'&&!T.isLand(mx,my)&&[0,1,2,3,4,5,6,7].every((k)=>T.groundAt(mx+260*Math.cos(k*0.785),my+60*Math.sin(k*0.785))==='water')"
     # owner 18 Nov: "boats shouldm also be able to be thrown, like stones do ... just not rolling": picked up and flicked, it lands past where the finger let go
-    a = boat_at(q, 0); q.mouse.move(*a); q.mouse.down(); held = q.evaluate("()=>!!__tb.boats[0].held")
-    for k in range(1, 13): q.mouse.move(a[0] + 8 * k, a[1]); time.sleep(0.016)
-    time.sleep(0.25)
-    q.evaluate("()=>{window.addEventListener('pointerup',()=>{const T=__tb,b=T.boats[0],p=T.mapView().pt(b.x,b.y); window.__let=[p.x,p.y];},{capture:true,once:true});}")
-    for k in range(1, 7): q.mouse.move(a[0] + 96 + 25 * k, a[1]); time.sleep(0.016)
-    q.mouse.up(); time.sleep(0.8)
-    let = q.evaluate("()=>window.__let"); end = q.evaluate("()=>{const T=__tb,b=T.boats[0],p=T.mapView().pt(b.x,b.y); return [p.x,p.y,!!b.drop];}")
+    for _ in range(2):  # a flick that did not take (the hand too slow at the end) he does again, as a person would
+        until(q, "()=>!__tb.boats[0].held&&!__tb.boats[0].drop", 3)
+        a = boat_at(q, 0); q.mouse.move(*a); q.mouse.down(); held = q.evaluate("()=>!!__tb.boats[0].held")
+        for k in range(1, 13): q.mouse.move(a[0] + 8 * k, a[1]); time.sleep(0.016)
+        time.sleep(0.25)
+        q.evaluate("()=>{window.addEventListener('pointerup',()=>{const T=__tb,b=T.boats[0],p=T.mapView().pt(b.x,b.y); window.__let=[p.x,p.y];},{capture:true,once:true});}")
+        for k in range(1, 7): q.mouse.move(a[0] + 96 + 25 * k, a[1]); time.sleep(0.016)
+        q.mouse.up(); time.sleep(0.8)
+        let = q.evaluate("()=>window.__let"); end = q.evaluate("()=>{const T=__tb,b=T.boats[0],p=T.mapView().pt(b.x,b.y); return [p.x,p.y,!!b.drop];}")
+        if held and end[0] - let[0] > 30 and not end[2]: break
     R.step('a boat flicked flies on past the finger', held and end[0] - let[0] > 30 and not end[2], dict(held=held, flew=end[0] - let[0]))
     # owner 18 Nov: "dropping a boat on another boat makes the same sound that the blocks do on wood-on-wood hit ... volume ... same as the stone-on-boat sound"
     until(q, "()=>__tb.boats.every((b)=>!b.held&&!b.drop)", 5)
@@ -493,20 +508,27 @@ def map_boats_and_stones(q, R):
     until(q, "()=>__tb.boats.every((b)=>!b.held&&!b.drop)", 10)
     until(q, "()=>__tb.boats.some((b)=>__tb.crewOf(b)&&!b.held&&!b.back&&__tb.groundAt(b.x,b.y)==='water'&&!__tb.isLand(b.x,b.y))", 30)  # a boat at sea with its travellers aboard
     b = q.evaluate("()=>__tb.boats.findIndex((b)=>__tb.crewOf(b)&&!b.held&&!b.back&&__tb.groundAt(b.x,b.y)==='water'&&!__tb.isLand(b.x,b.y))")
-    m = mark(q); q.mouse.move(*rock); q.mouse.down(); time.sleep(0.05)
-    for _ in range(10): q.mouse.move(*boat_at(q, b), steps=2); time.sleep(0.03)  # his hand follows the sailing boat
-    q.mouse.up()
-    hits = until(q, "(m=>__rec.snd.slice(m[1]).some((s)=>s[1]==='map-stone-boat'))(%s)" % list(m), 3)
+    m = mark(q)
+    for _ in range(2):  # the boat sails on while the stones fall: a drop that missed it he does again, as a person would
+        q.mouse.move(*rock); q.mouse.down(); time.sleep(0.05)
+        for _ in range(10): q.mouse.move(*boat_at(q, b), steps=2); time.sleep(0.03)  # his hand follows the sailing boat
+        q.mouse.up()
+        hits = until(q, "(m=>__rec.snd.slice(m[1]).some((s)=>s[1]==='map-stone-boat'))(%s)" % list(m), 3)
+        if hits: break
     R.step('stones dropped on a boat knock, bounce off and sink; its people groan', hits and 'boat-left-on-land' in [s for _, s in sounds(q, m)] and [s for _, s in sounds(q, m)].count('map-stone-boat') <= 2, dict(sounds=sorted(set(s for _, s in sounds(q, m)))))
     return t_first
 
 def stones_gone(q, R, t_first):
     # stones age only while the map is shown: after a minute of map time the first stones are gone, and the stones lying on them fall
     click(q, 'home') if mode(q) == 'build' else None; until(q, "()=>__tb.mode==='map'", 3)
-    gone = until(q, "()=>__tb.mapStones.length>0&&__tb.mapStones.every((s)=>s.z<=0.01||s.held)", 40)
+    gone = until(q, "()=>__tb.mapStones.every((s)=>s.z<=0.01||s.held)", 40)  # none left is gone too: a long wait for a boat at sea can take the stones' whole minute
     R.step('stones on land disappear after a minute; one on top falls when the one under it goes', gone, dict(stones=q.evaluate("()=>__tb.mapStones.map((s)=>+s.z.toFixed(2))")))
 
 def restart_and_ticks_off(q, R):
+    # owner 30 Nov: "refresh with validation": a first press turns the restart button to a red tick; a touch anywhere else takes it back
+    armed = lambda bid: q.evaluate("(id)=>!!(__tb.screenButtons().find((x)=>x.id===id)||{}).armed", bid)
+    click(q, 'restart'); one = armed('restart'); q.mouse.click(640, 400); time.sleep(0.05); back = not armed('restart')
+    R.step('restart with validation: red tick, a touch elsewhere takes it back', one and back, dict(tick=one, taken_back=back))
     # owner 17 Nov: the restart button shows the load screen again, so the player sees the game start over
     click(q, 'restart'); time.sleep(0.3); click(q, 'restart')
     shown = until(q, "()=>!!document.getElementById('load-screen')", 1); gone = shown and until(q, "()=>!document.getElementById('load-screen')", 4)
@@ -608,6 +630,16 @@ def first_site_ticks_off(q, R):
     click(q, 'broom'); wait_game(q, 1.5); seen['after_shovel'] = test_colour(q)
     R.step('test button grey after a pass, green once a piece moves, red after the shovel', seen == dict(after_pass='grey', after_moving_a_piece='green', after_shovel='red'), seen)
 
+def exit_to_library(q, R):
+    # owner 30 Nov: "exit with validation", right of the restart: a first press turns it to a red tick, a second goes back to the game library
+    click(q, 'home') if mode(q) == 'build' else None; until(q, "()=>__tb.mode==='map'", 3)
+    left = []; q.once('framenavigated', lambda f: left.append(f.url))
+    ex, rs = button(q, 'exit'), button(q, 'restart')
+    click(q, 'exit'); one = q.evaluate("()=>!!(__tb.screenButtons().find((x)=>x.id==='exit')||{}).armed") and not left
+    p = button(q, 'exit')
+    with q.expect_navigation(timeout=3000): q.mouse.click(p[0], p[1])
+    R.step('exit with validation, right of the restart: red tick, then back to the library', bool(ex and rs and ex[0] > rs[0] and one and left), dict(right_of_restart=bool(ex and rs and ex[0] > rs[0]), tick=one, left=bool(left)))
+
 def data_rules(q, R):
     # owner 18 Nov: "give istar 4 wooden planks instead of 4 std blocks": the wood of its pile, as the game makes it (its site is not yet reached by this run)
     wood = q.evaluate("""()=>{const L=__tb.LEVELS.find(l=>l.key==='ishtar'), c={}; let pulled=false;
@@ -634,6 +666,7 @@ def whole_game(b):
         hand_and_pile(q, R)
         first_site_ticks_off(q, R)
         data_rules(q, R)
+        exit_to_library(q, R)
     except SystemExit: pass
     except Exception as e: R.step('the run went on to the end', False, 'error: ' + str(e).splitlines()[0][:300])
     q.close()

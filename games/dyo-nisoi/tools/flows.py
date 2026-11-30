@@ -289,6 +289,17 @@ def f_two_players(q):  # owner 30 Nov: after the loading screen two slabs choose
     press('gear'); press('mode-1'); s = kid_plays(q, lambda s: s['wait'] and s['wait']['who'] == 0 and s['wait']['kind'] == 'pick')  # owner 30 Nov: "setting popup: when you make a choice it should disappear"
     report(s0['intro'] == 'choose' and s0['round'] == 0 and s1['humans'] == [True, True] and s1['round'] == 1 and p2 and placed and s['humans'] == [True, False] and not s['menu'],
            'who plays: two people, switched back to the computer', 'before the choice round %s; two people %s; the second places by hand %s; after the switch %s, settings open %s' % (s0['round'], s1['humans'], placed, s['humans'], s['menu']))
+def f_exit(q):  # owner 30 Nov: "exit with validation": a first press turns the exit button to a red tick, a second press goes back to the game library; touching anything else takes it back
+    def exit_btn(): return [d for d in drawn(q, 'button') if d['kind'] == 'exit'][0]
+    def press():
+        b = exit_btn(); q.mouse.click(b['x'], b['y']); settle(q)
+    left = []; q.once('framenavigated', lambda f: left.append(f.url))
+    press(); one = exit_btn().get('armed') and not left
+    b = exit_btn(); q.mouse.click(b['x'] - 4 * b['edge'], b['y'] + 4 * b['edge']); settle(q); back = not exit_btn().get('armed') and not left  # a touch elsewhere
+    press(); b = exit_btn()
+    with q.expect_navigation(timeout=WAIT): q.mouse.click(b['x'], b['y'])
+    q.wait_for_function("()=>window.__dg&&__dg.ready", timeout=WAIT)
+    report(one and back and len(left) == 1, 'exit with validation', 'first press red tick %s; a touch elsewhere takes it back %s; second press left the game %s' % (one, back, bool(left)))
 def f_sound_hooks(q):  # owner 28 Nov: "make sure there are sound hooks for every event, movement, action": every sound the game plays has its line in SOUNDS.md
     names = set(q.evaluate("()=>__dg.soundNames()")); doc = set(re.findall(r'^\| `([a-z]+)` \|', (GAME.parent / 'SOUNDS.md').read_text(), re.M))
     report(names == doc, 'sounds: every one has its hook in SOUNDS.md', 'missing in SOUNDS.md %s, listed but not in the game %s' % (sorted(names - doc), sorted(doc - names)))

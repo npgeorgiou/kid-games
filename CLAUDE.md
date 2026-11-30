@@ -48,7 +48,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 **What the tests are**
 - **One whole-game run per game** (`games/<game>/tools/flows.py`, run by `tools/harness.py flows`). It starts from a fresh game with nothing saved and plays the game in its own order to its end: the start, the menus and screens and their interactions, then every level or part, and what follows each one in the level and on the screens after it. Every owner game rule and logic bug report that belongs to that story is a checked step at its place, named in his words, with his words in a comment (looks go to short tests, see THE ONE RULE). Each step prints PASS or FAIL and the run goes on. No step is checked twice.
 - **Depth where it matters, shortcuts where it doesn't.** The part the owner is working on, or the part a rule is about, is played fully by hand. Parts that are only on the way may use the game's own shortcuts for a parent (such as a quick build), so the run reaches the end fast.
-- **Separate short tests** for every visual check, and for logic checks that need a precise starting situation, many timing variants or many repeats: a fine detail of one interaction, its before/during/after variants, a seeded random-play check. Each starts from a saved game loaded the way the game loads its own save, never from state written into a running game. They run in parallel with the whole-game run, take seconds each, and a wobble in one cannot slow or break the others.
+- **Separate short tests** for every visual check, and for logic checks that need a precise starting situation, many timing variants or many repeats: a fine detail of one interaction, its before/during/after variants, a seeded random-play check. They run in parallel with the whole-game run, take seconds each, and a wobble in one cannot slow or break the others.
 - **Random play.** Every game has a seeded random-play test that plays through the screen and checks, after every move, the rules the player can see.
 
 **How tests play**
@@ -60,7 +60,6 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 **Fast by design, from the first test**
 - **The test page has its own settings**, injected by the harness the same way for every game: a game speed above 1 (the game has one speed setting, 1 in the real game) and one short silent sound for every sound and voice line. What matters is what waits for what, not how long it lasts.
 - **Everything is measured in game time.** Checks of gaps and delays, and every pause, use the game's own clock, never the computer's. A pause waits for something the game shows, with a short limit; never a fixed sleep longer than a hand's pause.
-- **Build each new step on its own first** (start at it, from a saved game), then join it to the run. Never develop by re-running the whole run from the start.
 - **Time every run.** Every step prints how long it took; the slowest step is made faster before anything else, never shortened or skipped. One browser and one page per run.
 
 **Done means passing everywhere**
@@ -76,7 +75,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 2. **Name the broken invariant, then fix every path that breaks it.** E.g. "a running tutorial always has exactly one live step". Find every code path that can break it and fix them all, not only the first one found. Prefer making it impossible (one owner of the state) over guarding each path.
 3. **Repeat his action exactly, then vary its timing.** His order, his speed ("fast", "at once", "during the line"). Write the same step with the action before, during and after the moment he names. A test that never does what he did proves nothing.
 4. **Anything odd in a test is a bug until the code proves otherwise.** A step skipped, a line cut, a stuck state, a repeat: never call it "how the test clicks" without showing the code path that makes it harmless.
-5. **Look, don't guess.** Log the events and the state around the action once (event names, what fired, what was removed), read the log, then remove the logging.
+5. **Look, don't guess.** If reading the code does not show the cause, log the events and the state around the action once (event names, what fired, what was removed), read the log, then remove the logging. Never run tests to look for a cause; run them only to confirm a fix.
 6. **Test the invariant, not only the story.** Add a check that drives many random action orders and timings (seeded, fast) and fails when the invariant breaks.
 7. **Never say "fixed" until a test step repeating his exact steps passes**, and say what was fixed in his terms. If what he did is unknown, say so; never present a guessed path as his.
 8. **Time box.** If the cause is not found in 15 minutes of reading, tell him in one line what is known and what is being checked.
