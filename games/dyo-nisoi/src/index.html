@@ -64,7 +64,7 @@ const SOUNDS = {  // kind and its notes (Hz)
   extrain: ['chime', [784, 1047]], extratake: ['knock', [560]], extraback: ['knock', [340]], changerin: ['chime', [880, 1175]], changerturn: ['knock', [470]], changerback: ['knock', [330]],
   changerdrop: ['chime', [523, 784, 1047]], leave: ['knock', [260]], beefly: ['whoosh', []], tilesback: ['knock', [300]], endcoin: ['clink', [1568]], again: ['chime', [523, 784]], button: ['knock', [400]],
   victory: ['chime', [523, 659, 784, 1047, 784, 1047, 1319]], popper: ['whoosh', []],
-  poke: ['chime', [988, 1319]], watertap: ['splash', []], rubymove: ['whoosh', []], rubyout: ['chime', [1175, 880, 659]], rubyin: ['chime', [659, 880, 1175]], nothing: ['chime', [440, 415, 392, 311]],
+  poke: ['chime', [988, 1319]], watertap: ['splash', []], rubymove: ['whoosh', []], rubyout: ['chime', [1175, 880, 659]], rubyin: ['chime', [659, 880, 1175]], nothing: ['brass', [233, 175]],
 };
 let audio = null, heard = [];  // heard: every sound played in this game, in order, with its time (the flows read it)
 function noise(len) { const b = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; const n = audio.createBufferSource(); n.buffer = b; return n; }
@@ -84,6 +84,10 @@ const MAKE = {
     const n = noise(0.7), lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(350, t + 0.55); n.connect(lp).connect(env(t, 0.4, 0.6, 0.006)); n.start(t);
     for (let k = 0; k < 5; k++) tone(900 + Math.random() * 900, t + 0.08 + Math.random() * 0.3, 0.07, 0.07, 'sine', 1.6);
   },
+  brass: (ns, t) => ns.forEach((f, k) => {  // owner 30 Nov: the disappointed "dum-duuum": a short low brass note, then a long one lower, sagging at its end (sawtooths through a soft filter)
+    const at = t + k * 0.26, len = k ? 0.95 : 0.2, lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(env(at, 0.32, len, 0.02));
+    [1, 1.006].forEach(dt => { const o = audio.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * dt, at); if (k) o.frequency.linearRampToValueAtTime(f * dt * 0.94, at + len); o.connect(lp); o.start(at); o.stop(at + len + 0.05); });
+  }),
   whoosh: (ns, t) => { const n = noise(0.35), bp = audio.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2; bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(1600, t + 0.3); n.connect(bp).connect(env(t, 0.2, 0.32, 0.06)); n.start(t); },
 };
 // Sound hooks (owner 26 Nov; the list is in SOUNDS.md): a file art/sounds/<name>.(mp3|wav|ogg) is put in by build.py and plays in place of the built-in sound of that name.
@@ -250,10 +254,10 @@ function shards(at, s) {  // owner 25 Nov: a jar breaks into irregular pieces of
     let poly = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]; for (const q of pts) if (q !== p) poly = cut(poly, p, q);
     if (poly.length < 3) continue; const c = poly.reduce((a, b) => [a[0] + b[0] / poly.length, a[1] + b[1] / poly.length], [0, 0]), v = 140 + rnd2() * 160, d = Math.hypot(c[0], c[1]) || 1;
     speck({ shard: { src, poly: poly.map(([x, y]) => [x - c[0], y - c[1]]), ox: -w / 2 - c[0], oy: -h / 2 - c[1], w, h, spin: (rnd2() - 0.5) * 8 }, x: at[0] + c[0], y: at[1] + c[1],
-      vx: c[0] / d * v + (rnd2() - 0.5) * 60, vy: c[1] / d * v * 0.6 - 150 - rnd2() * 90, t0, ms: 950 });
+      vx: c[0] / d * v + (rnd2() - 0.5) * 60, vy: c[1] / d * v * 0.6 - 150 - rnd2() * 90, t0, ms: SHARD_MS });
   }
 }
-const SHARDS = 11, SHARD_THICK = 0.035;  // a piece's thickness, a part of the jar's height
+const SHARDS = 11, SHARD_THICK = 0.035, SHARD_MS = 1500, SHARD_FADE = 0.4;  // owner 30 Nov: pieces stay longer and fade only in their last SHARD_FADE  // a piece's thickness, a part of the jar's height
 let shardDark = null;
 function shardEdge(src) { if (shardDark && shardDark.src === src) return shardDark.c; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = src.width; c.height = src.height; g.filter = 'brightness(0.55) saturate(1.2)'; g.drawImage(src, 0, 0); shardDark = { src, c }; return c; }  // the clay's broken edge: the jar's picture, darker, made once
 const rnd2 = Math.random;  // how specks scatter is looks only: it never touches the game's own random source
@@ -457,11 +461,13 @@ function paintWorth(i, x, y, c) {  // what the changer gives on square (x, y) tu
 }
 const paintable = (i, sq, c) => sq.c !== c && G.tiles.get(sq.t).o === i;  // owner 28 Nov: the changer turns a square of his own land (a tile he placed) to another land
 // The PC's land changer (owner 30 Nov: it used it on its first move and then had too few lands to place tiles): 1. only a change that makes a jar; 2. and that leaves at least as many
-// tiles left (pile and market) able to fit its land as before; 3. of those, the best for this turn.
+// tiles left (pile and market) able to fit its land as before; 3. of those, the best for this turn; owner 30 Nov (it used it too early): it waits for a change worth PC_PAINT_JARS jars,
+// or, once the pile is empty, takes any that makes one.
+const PC_PAINT_JARS = 2;
 function bestPaint(i) {
   const list = []; for (const sq of G.cells.values()) for (const c of COLOUR_IDS) if (paintable(i, sq, c)) { const w = paintWorth(i, sq.x, sq.y, c); if (w.jars) list.push({ x: sq.x, y: sq.y, c, worth: w }); }
   list.sort((a, b) => better(a.worth, b.worth) ? -1 : better(b.worth, a.worth) ? 1 : 0);
-  const now = fitsLeft(i); return list.find(p => tryPaint(p, () => fitsLeft(i)) >= now) || null;
+  const now = fitsLeft(i), late = !G.bag.length; return list.find(p => (late || p.worth.jars >= PC_PAINT_JARS) && tryPaint(p, () => fitsLeft(i)) >= now) || null;
 }
 const fitsLeft = i => G.bag.concat(G.draft.filter(t => t)).filter(t => fits(t, i)).length;
 function tryPaint({ x, y, c }, look) { const sq = G.cells.get(key(x, y)), t = G.tiles.get(sq.t), h = halves(t.x, t.y, t.r).findIndex(([u, v]) => u === x && v === y), old = t.cs, was = sq.c;  // the board as if the square were changed, then as it was
@@ -583,7 +589,7 @@ function setMode(two) {
 // The new look (owner 25 Nov, design 3): 1. the market is a band across the top: the pile, then the 4 tiles; 2. the board is a square of 16 x 16 squares seen in true isometric view
 // (a diamond 1.73 times as wide as high), as tall as the screen under the band allows; 3. each player's area is the two triangles beside the board on his side, joined by the narrow
 // strip at the board's side corner: his face in the thin top corner beside the market, his materials in columns from the top beside the screen edge, his coins in the bottom triangle.
-const cv = document.getElementById('c'); let cx = cv.getContext('2d');  // cx: where shapes are drawn: the screen, or the board's own picture while it is made
+const cv = document.getElementById('c'); let cx = cv.getContext('2d');  // owner 30 Nov (graphics card): the screen is never see-through, so the browser need not blend it  // cx: where shapes are drawn: the screen, or the board's own picture while it is made
 let W = 0, H = 0, buttons = [], drawn = [];
 function btn(id, x, y, w, h, fn, always = false) { const t = cx.getTransform(), d = devicePixelRatio || 1; buttons.push({ id, x: (t.a * x + t.e) / d, y: (t.d * y + t.f) / d, w: w * t.a / d, h: h * t.d / d, fn, always }); }  // always: it works whoever's turn it is  // where it is on screen, whatever the drawing's scale
 // Owner 25 Nov (things flying looked doubled, jumping): the screen is 4 canvases stacked, so a frame redraws only what moves; the browser lays them over each other at no cost.
@@ -1437,10 +1443,13 @@ function extraGlow(...one) { keptGlows([one]); }  // one glow: x, y, cs, r, z
 function keptGlows(list) {  // owner 27 Nov: a golden glow all round each extra tile and the land changer (as the stickers' glow), breathing; each item [x, y, cs, r, z] (z: its size as drawn, 1.06 in hand)
   // owner 28 Nov: where glows meet the brighter one shows (they are laid into one layer keeping the brightest); the layer is laid over what is under it, as the stickers' glow, so it is plainly seen
   const now = fast ? 0 : performance.now(), d = devicePixelRatio || 1, alpha = EXTRA_GLOW_ALPHA + 0.1 * Math.sin(now / 300);
-  if (!glowPad) glowPad = document.createElement('canvas'); if (glowPad.width !== Math.ceil(W * d) || glowPad.height !== Math.ceil(H * d)) { glowPad.width = Math.ceil(W * d); glowPad.height = Math.ceil(H * d); }
-  const g = glowPad.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighten';
-  list.forEach(([x, y, cs, r, z]) => { const c = extraGlowOf(cs, Math.round(r) % 4), k = z / 1.06; g.drawImage(c, x - c.ox * k, y - c.oy * k, c.cw * k, c.ch * k); drawn.push({ k: 'extraglow', x, y, col: EXTRA_GLOW, mode: 'over', shine: EXTRA_SHINE, alpha: EXTRA_GLOW_ALPHA + 0.1 }); });
-  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = alpha; cx.drawImage(glowPad, 0, 0); cx.restore();
+  if (!list.length) return;
+  const parts = list.map(([x, y, cs, r, z]) => { const c = extraGlowOf(cs, Math.round(r) % 4), k = z / 1.06; return { c, x: x - c.ox * k, y: y - c.oy * k, w: c.cw * k, h: c.ch * k, at: [x, y] }; });
+  const x0 = Math.floor(Math.min(...parts.map(p => p.x))), y0 = Math.floor(Math.min(...parts.map(p => p.y))), pw = Math.ceil(Math.max(...parts.map(p => p.x + p.w)) - x0), ph = Math.ceil(Math.max(...parts.map(p => p.y + p.h)) - y0);  // owner 30 Nov (graphics card): the layer covers only the glows, not the whole screen
+  if (!glowPad) glowPad = document.createElement('canvas'); if (glowPad.width < pw * d || glowPad.height < ph * d) { glowPad.width = Math.max(glowPad.width, Math.ceil(pw * d)); glowPad.height = Math.max(glowPad.height, Math.ceil(ph * d)); }
+  const g = glowPad.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, Math.ceil(pw * d), Math.ceil(ph * d)); g.setTransform(d, 0, 0, d, -x0 * d, -y0 * d); g.globalCompositeOperation = 'lighten';
+  parts.forEach(p => { g.drawImage(p.c, p.x, p.y, p.w, p.h); drawn.push({ k: 'extraglow', x: p.at[0], y: p.at[1], col: EXTRA_GLOW, mode: 'over', shine: EXTRA_SHINE, alpha: EXTRA_GLOW_ALPHA + 0.1 }); });
+  cx.save(); cx.globalAlpha = alpha; cx.drawImage(glowPad, 0, 0, Math.ceil(pw * d), Math.ceil(ph * d), x0, y0, Math.ceil(pw * d) / d, Math.ceil(ph * d) / d); cx.restore();
 }
 function extraStars(x, y, z, r = 0, halves = 2) {  // owner 28 Nov: the stars' oval lies on the tile, its long side along it (halves: 2 a tile, 1 the changer's square); the same stars for both
   const { hw, hh } = L(), [dx, dy] = turnDir(r), a = (halves === 2 ? 1.2 : 0.8) * z, b = 0.8 * z, u = [(dx - dy) * hw * a, (dx + dy) * hh * a], v = [(-dy - dx) * hw * b, (dx - dy) * hh * b];
@@ -1554,13 +1563,13 @@ function drawEnd() {  // the slabs with each player's coins, flown there one by 
   if (G.over) buttonFace(E.spot);
 }
 // SECTION: WHO PLAYS -- the loading screen, the choice of two people or a person and the computer (slabs at the start, long stone buttons in the settings)
-function drawLoading() {  // owner 30 Nov: the game's name and a bar filling for LOAD_MS
-  const u = UI(), k = fast ? 1 : Math.min(1, (performance.now() - G.intro.t0) / LOAD_MS), bw = Math.min(W * 0.4, 600 * u), bh = 14 * u, y = H * 0.58;
-  floor(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `bold ${Math.round(96 * u)}px Georgia, serif`; cx.fillStyle = 'rgba(20,22,20,0.5)'; cx.fillText(TITLE, W / 2 + 3 * u, H * 0.42 + 4 * u);
-  cx.fillStyle = STONE.base; cx.fillText(TITLE, W / 2, H * 0.42); rrect(W / 2 - bw / 2, y, bw, bh, bh / 2, 'rgba(20,22,20,0.45)'); rrect(W / 2 - bw / 2, y, Math.max(bh, bw * k), bh, bh / 2, STONE.base);
+function drawLoading() {  // owner 30 Nov: his loading picture and a bar filling for LOAD_MS
+  const u = UI(), k = fast ? 1 : Math.min(1, (performance.now() - G.intro.t0) / LOAD_MS), bw = Math.min(W * 0.4, 600 * u), bh = 14 * u, y = H * 0.9;
+  const pic = pics['things/loading'];
+  if (pic) { const z = Math.max(W / pic.width, H / pic.height); cx.drawImage(pic, (W - pic.width * z) / 2, (H - pic.height * z) / 2, pic.width * z, pic.height * z); } else floor();  // owner 30 Nov: his picture, covering the screen
+  rrect(W / 2 - bw / 2, y, bw, bh, bh / 2, 'rgba(20,22,20,0.5)'); rrect(W / 2 - bw / 2, y, Math.max(bh, bw * k), bh, bh / 2, '#f4e3b8');
   drawn.push({ k: 'loading', done: k });
 }
-const TITLE = 'Δύο Νήσοι';
 const modeOf = kind => kind === 'mode-2';  // mode-2: two people; mode-1: a person and the computer
 function menuSpots() {  // what can be pressed of who plays: the start's two slabs, or the settings stone's two long buttons
   if (G.intro && G.intro.phase === 'choose') return chooserSlabs().map(q => q.spot);
@@ -1574,12 +1583,17 @@ function chooserSlabs() {  // owner 30 Nov: two slabs over the board, smaller th
 }
 function menuSlab() { const b = endBox(), half = buttonSpots()[0].half, room = STONE_ROOM * UI(), w = 4 * half + 4 * room, h = 4 * half + 5 * room, [tx, ty] = slabTop(), x = b.x + b.w / 2, y = b.y + b.h * 0.4; return { pts: rectPts(x - w / 2, y - h / 2, w, h), mid: { x: x + tx, y: y + ty } }; }
 function longStone({ x, y, hw, hh, kind }) { const [vx, vy] = buttonLift(), r = STONE_ROOM / 2 * UI(), c = [x + vx, y + vy + poolWall()]; return { layer: 3, pts: rectPts(c[0] - hw - r, c[1] - hh - r, 2 * (hw + r), 2 * (hh + r)), down: modeOf(kind) === twoHumans || kind === pressedBtn }; }
-function person(x, y, s) { cx.moveTo(x + 0.16 * s, y - 0.3 * s); cx.arc(x, y - 0.3 * s, 0.16 * s, 0, 7); cx.moveTo(x - 0.3 * s, y + 0.42 * s); cx.ellipse(x, y + 0.42 * s, 0.3 * s, 0.4 * s, 0, Math.PI, 2 * Math.PI); cx.closePath(); }  // a head and shoulders
+function person(x, y, s) {  // owner 30 Nov: a whole person, as on signs: head, body, arms apart from it, two legs
+  const part = (cx0, top, w, h, r) => cx.roundRect(x + cx0 * s - w * s / 2, y + top * s, w * s, h * s, r * s);
+  cx.moveTo(x + 0.13 * s, y - 0.36 * s); cx.arc(x, y - 0.36 * s, 0.13 * s, 0, 7); part(0, -0.2, 0.3, 0.34, 0.07); part(-0.215, -0.19, 0.085, 0.3, 0.042); part(0.215, -0.19, 0.085, 0.3, 0.042); part(-0.075, 0.13, 0.125, 0.38, 0.06); part(0.075, 0.13, 0.125, 0.38, 0.06);
+}
 function computer(x, y, s) { const w = 0.62 * s, h = 0.44 * s, t = 0.07 * s, top = y - 0.3 * s; cx.rect(x - w / 2, top, w, h); cx.rect(x - w / 2 + t, top + t, w - 2 * t, h - 2 * t); cx.rect(x - 0.05 * s, top + h, 0.1 * s, 0.14 * s); cx.rect(x - 0.22 * s, top + h + 0.14 * s, 0.44 * s, 0.07 * s); }  // a screen (its frame), its neck and foot
-function modeSymbol(kind, x, y, s) { cx.beginPath(); if (modeOf(kind)) { person(x - 0.34 * s, y, s); person(x + 0.34 * s, y, s); } else { person(x - 0.38 * s, y, s); computer(x + 0.4 * s, y, s); } }
+function modeSymbol(kind, x, y, s, fill) {  // the people (their parts overlap: filled as one) and the computer (its screen cut out of its frame)
+  cx.beginPath(); if (modeOf(kind)) { person(x - 0.3 * s, y, s); person(x + 0.3 * s, y, s); } else person(x - 0.36 * s, y, s); cx.fillStyle = fill; cx.fill();
+  if (!modeOf(kind)) { cx.beginPath(); computer(x + 0.38 * s, y, s); cx.fill('evenodd'); }
+}
 function carved(kind, x, y, s) {  // owner 30 Nov: cut into the stone: its far walls in shadow, its near edge lit (the sun at the top left)
-  const o = 0.035 * s; cx.save(); cx.translate(o, o); modeSymbol(kind, x, y, s); cx.fillStyle = 'rgba(255,255,248,0.5)'; cx.fill('evenodd'); cx.restore();
-  modeSymbol(kind, x, y, s); cx.fillStyle = 'rgba(50,52,46,0.62)'; cx.fill('evenodd');
+  const o = 0.03 * s; cx.save(); cx.translate(o, o); modeSymbol(kind, x, y, s, 'rgba(255,255,248,0.5)'); cx.restore(); modeSymbol(kind, x, y, s, 'rgba(50,52,46,0.62)');
 }
 function drawChooser() {
   const S = chooserSlabs(), stones = layer('chooser', [W, H].join(), { x: 0, y: 0, w: W, h: H }, () => { S.forEach(({ pts }, i) => drawStone(stoneBlock({ pts, key: 'choose' + i }, 44 + i, 2))); return []; });
@@ -1591,7 +1605,7 @@ function drawMenu() {  // owner 30 Nov: the settings: a slab over the board with
   cx.drawImage(stones, stones.box.x, stones.box.y, stones.box.w, stones.box.h);
   spots.forEach(q => { const down = longStone(q).down, [dx, dy] = down ? buttonLift() : [0, 0], x = q.x + dx, y = q.y + dy, u = UI() * 1.4;
     rrect(x - q.hw, y - q.hh, 2 * q.hw, 2 * q.hh, 8 * u, '#ffffff'); rrect(x - q.hw + 3 * u, y - q.hh + 3 * u, 2 * q.hw - 6 * u, 2 * q.hh - 6 * u, 6 * u, '#e9dfc9');
-    modeSymbol(q.kind, x, y, 1.4 * q.hh); cx.fillStyle = '#6b5a44'; cx.fill('evenodd'); drawn.push({ k: 'button', kind: q.kind, x, y, down }); });
+    modeSymbol(q.kind, x, y, 1.4 * q.hh, '#6b5a44'); drawn.push({ k: 'button', kind: q.kind, x, y, down }); });
 }
 // The winner's party (owner 27 Nov: "throw some victory sounds and visuals (ribbon explosion)"), once the coins are counted:
 // 1. a fanfare and a party popper's bang; 2. ribbons burst out of the winner's sticker and over his pile, flutter (each a strip turning over) and fall slowly as they fade.
@@ -1605,7 +1619,7 @@ function celebrate() {
 function drawSpecks() {
   const now = performance.now(); specks = specks.filter(p => now - p.t0 < (p.ms || SPECK_MS));
   for (const p of specks) { const t = (now - p.t0) / 1000, u = (now - p.t0) / (p.ms || SPECK_MS); cx.globalAlpha = 1 - u;
-    if (p.shard) { const q = p.shard, x = p.x + p.vx * t, y = p.y + p.vy * t + 700 * t * t, th = SHARD_THICK * q.h * (0.55 + 0.45 * Math.abs(Math.cos(q.spin * t * 0.7)));  // owner 27 Nov: each piece has a thickness: its own shape, darker, stacked behind it toward the bottom right (the sun at the top left)
+    if (p.shard) { cx.globalAlpha = Math.min(1, (1 - u) / SHARD_FADE); const q = p.shard, x = p.x + p.vx * t, y = p.y + p.vy * t + 700 * t * t, th = SHARD_THICK * q.h * (0.55 + 0.45 * Math.abs(Math.cos(q.spin * t * 0.7)));  // owner 27 Nov: each piece has a thickness: its own shape, darker, stacked behind it toward the bottom right (the sun at the top left)
       const ang = q.spin * t, ca = Math.cos(ang), sa = Math.sin(ang), face = q.poly.map(([a, b]) => [x + a * ca - b * sa, y + a * sa + b * ca]);  // owner 30 Nov: only the thickness is darker: it is drawn outside the front face, which fades as one
       cx.save(); cx.beginPath(); cx.rect(0, 0, W, H); face.forEach((pt, k) => k ? cx.lineTo(...pt) : cx.moveTo(...pt)); cx.closePath(); cx.clip('evenodd');
       for (let n = Math.ceil(th); n >= 1; n--) { cx.save(); cx.translate(x + 0.4 * n, y + n); cx.rotate(ang); cx.beginPath(); q.poly.forEach(([a, b]) => cx.lineTo(a, b)); cx.closePath(); cx.clip(); cx.drawImage(shardEdge(q.src), q.ox, q.oy, q.w, q.h); cx.restore(); }

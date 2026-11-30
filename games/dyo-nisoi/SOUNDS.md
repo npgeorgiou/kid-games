@@ -43,7 +43,7 @@ Every sound the game makes has a name. Each one plays a soft built-in sound for 
 | `watertap` | A tap on the water (rings and drops); the architects game's water tap sound, in `art/sounds/watertap.mp3`. |
 | `poke` | A tap on a player's sticker (it looks happy for a moment). |
 | `rubyin` | The ruby forms on the side of the player who takes the lead in coins; at the end, over the winner's pile on his slab. |
-| `nothing` | A jar held nothing: the bitten apple shows, then fades away. |
+| `nothing` | A jar held nothing: a disappointed low brass "dum-duuum"; the bitten apple shows, then fades away. |
 | `rubyout` | The ruby bursts into bits: the coins are level; at the end, it leaves the bottom stone for the winner's slab. |
 | `rubymove` | The ruby flies from one player's side to the other's. |
 

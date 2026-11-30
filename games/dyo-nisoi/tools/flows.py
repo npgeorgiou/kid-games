@@ -272,7 +272,13 @@ def f_end_waits_extra(q):  # owner 30 Nov: "game shouldn't end if you have gaine
 def f_pc_changer_smart(q):  # owner 30 Nov: "the opponent uses the change tile in the first turn, and it often results into him NOT getting enough land variety and getting stuck next turns/rounds. make him use it smartly"
     table(q, bag=[[0, 2], [0, 3], [1, 2], [1, 3]] * 2, first=1, changer=[None, -1], jarQueue=[COIN] * 20); waiting(q, 'pick'); s = st(q)
     start = [t for t in s['tiles'] if t[6] == 's1'][0]
-    report(s['players'][1]['changer'] == -1 and start[3:5] == [0, 1], 'pc: never spends its land changer on fewer lands to build on', 'pc changer %s, its start tile %s' % (s['players'][1]['changer'], start[3:5]))
+    # owner 30 Nov (later): "opponent can still wait a bit and use the land changer more effectively, he uses TOO early and opportunistically and short-sightedly": a change worth one jar
+    # waits while the pile has tiles; once the pile is empty he takes it
+    wait_one = dict(first=1, changer=[None, -1], tiles=[[11, 6, 2, 2, 3, 1]], jarQueue=[COIN] * 20)
+    table(q, bag=[[1, 3]] * 8, **wait_one); waiting(q, 'pick'); kept = st(q)['players'][1]['changer']
+    table(q, bag=[[1, 3]] * 4, **wait_one); waiting(q, 'pick'); late = st(q)['players'][1]['changer']
+    report(s['players'][1]['changer'] == -1 and start[3:5] == [0, 1] and kept == -1 and late is None, 'pc: keeps its land changer for a good moment',
+           'fewer lands: changer %s, start tile %s; one jar with tiles in the pile: changer %s; one jar, pile empty: changer %s' % (s['players'][1]['changer'], start[3:5], kept, late))
 def f_two_players(q):  # owner 30 Nov: after the loading screen two slabs choose two people or a person and the computer; the settings switch it; play again keeps it; a new page plays the computer
     def press(kind):
         b = [d for d in drawn(q, 'button') if d['kind'] == kind][0]; q.mouse.click(b['x'], b['y']); settle(q)
