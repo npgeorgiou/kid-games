@@ -64,3 +64,4 @@
 - Krita brushes page: the menus switch (game brushes, all Krita brushes) and both keep the game menu's height; a menu that changes height moves the paper and leaves a gap under it.
 - Krita brushes page: the tests open the page and tap "All Krita brushes" (kb_page); a test of the game brushes taps "Game brushes" first.
 - Krita brushes page: big picture tips (Thick paint) blow the frame time: no array made per pixel in the paint and merge loops, the redraw copies rows at once and merges only where the stroke has paint; profile with the page's own stroke (no input) before guessing.
+- Commit check: the Krita page's flows take long (kb_long_strokes and kb_frame_time several minutes each, all kb_ flows about 15): never name them all in one commit (the check stops at 10 minutes); name the flows of the change (kb_game_brushes, kb_all_krita, kb_marker_passes take under 2 minutes together).
