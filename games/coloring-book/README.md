@@ -59,6 +59,8 @@ From this folder (once per clone: `git config core.hooksPath .githooks`):
 - `python3 tools/harness.py flows [names]` -- the play-through tests; a whole-game step can be run alone by its name while it is built.
 
 How the tests are laid out (a sandbox with no levels):
+- **Now (owner 30 Nov):** `python3 tools/harness.py flows` runs only the Krita brushes page's tests (`kb_`), all at once over 6 browsers, in under 60 s. The game's own tests rest until the Krita brushes go into the game; each still runs by name (`harness.py flows whole_game`).
+- **Krita page tests:** one test per family (up to 7 brushes) tries every brush: paints only where the finger went, a frame of moves in under 8 ms, no stuck move, no growing memory. What depends on shared code (mixing, carrying wet paint, a marker going back over itself, a flick, the game-brush buttons) is tried with one brush.
 - **The whole-game run** (`whole_game`, about 2.5 minutes) plays the game on the full paper in the order the child meets it: painting, every drawing tool, the brush popup, the buckets, the palette popup, the colour picker, undo and Ctrl+Z, stickers, the guide picture, canvases, the gallery, deleting, keeping pictures. Each part is checked once, at its place; between parts it does what he would: Esc, back to the Basic palette, a new page. UI and order rules go here.
 - **Separate short tests** (every other flow): how one drawing tool or brush looks or behaves (mixing, drying, lifting, splashes, widths, frame times, brush pictures). Each starts on its own fresh paper, often a small test paper, and needs many repeats or a precise start, so they stay out of the long run. They run at the same time as the whole-game run, split over machines on GitHub (`tools/ci-checks.txt`).
 - A new owner rule about what he sees in the game's screens goes into the whole-game run at its place; a rule about a tool's look or physics is a separate short test.
@@ -85,7 +87,7 @@ Do next, in this order (his words are in the Task list):
 ## Task list
 
 - Krita brushes page (30 Nov):
-  - Tests: all of the game's tests under 60 s, on every commit; each test names what it checks and where its expected result comes from. The kb_ tests now take about 15 minutes.
+  - Tests: all of the game's tests under 60 s, on every commit; each test names what it checks and where its expected result comes from.
   - Acrylic (wet) takes up the paper's colour: it must not.
   - Buckets: the third holds too little next to the others; raise it and even the three out.
   - Wet acrylic: the bucket level must make a visible difference.
