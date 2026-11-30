@@ -5,7 +5,7 @@ A two-player tile-drafting game built on the loop of the board game Dragomino: e
 ## How to play
 
 - Open `dyo-nisoi.html` in a browser (one self-contained file). A loading screen (2 s), then a slab over the board with two stone buttons (stick men carved in them): two people, or a person against the PC; the choice starts the game. The settings button opens a slab with the same two buttons (the chosen one down; a press switches at once and closes it). Play again keeps the choice; a new page always plays the PC. You are green (left area), the PC (or the second person) is red (right area); you share one board: a square of sea, 16 x 16 squares, seen in isometric view; land is only where tiles lie.
-- Top, in a band: the pile (a layer per tile) and the market, where 4 tiles are dealt one by one each round. Tap a tile to pick it. Tiles you can't place are lightly greyed; if none fits you, your turn passes (a sound) and the PC plays again.
+- Top, in a band: the pile (a layer per tile) and the market, where 4 tiles are dealt one by one each round. Tap a tile to pick it. Tiles you can't place are lightly greyed; if none fits you, your turn passes (a sound) and the other player plays again.
 - The tile you win stays where it is: tap it to turn it, drag it and leave it anywhere, as often as you like. It is placed when you leave it near a place it fits (the place is shown first): two free squares with a matching edge with your own land. Left on its own market place it goes back, and you pick again.
 - Each connection (a matching edge, with any land) glows and drops a jar from the top; it also lights the connected land of its colour, yours and the PC's, and each lit square sends one material to your area. 5 of a colour become a jar at once. Materials stay from round to round.
 - Jars stand in lines of up to 5; when the lines would reach below the screen they move up, then overlap a little. Tap them as fast as you like: each breaks and its prize pops up above it, then flies to its place: coins, the first-player bee, another jar, one of each material, a random tile or a land changer.
@@ -47,18 +47,14 @@ A two-player tile-drafting game built on the loop of the board game Dragomino: e
 
 ## Now
 
-A playable game against the PC on one shared board in the new look (sea board of 16 x 16 squares in isometric view, land and material pictures, market band, triangle areas): 6 lands and 28 tiles; each connection gives a jar and lights its connected land (both players') for one material a square; 5 of a colour make a jar; jars hold coins, the first-player bee, another jar, one of each material, a random tile (kept, up to 2, used for free) or a land changer (one, used for free; each player starts with one). The slot machine is out of the game, kept in `tools/slot-machine/`. Land squares are blocks with walls of earth, standing in moving water (ripples, foam, glints). The start tiles face each other. Faces, the hand and jars grow with the screen. The board is as tall as the screen under the market band allows; a tile is the same size everywhere. Jars stand in centred lines of 6, break as fast as he taps and show their prize as a picture above them. The end: two stone slabs over the board take each player's coins, then a stone with the play button. The PC picks and places for the most jars this turn. Rules and built-for-now choices are in `design.md`. The board is 1.76 wide to 1 high at every screen size (land pictures drawn to match), as big as fits with room for a border, centred on the screen; coins are 1/8 smaller and the materials' area wider.
+A complete game: a person against the PC, or two people, on one shared sea board in isometric view (16 x 16 squares): 6 lands, 28 tiles; connections give jars and light land for materials; jars hold coins, the bee, another jar, materials, an extra tile or a land changer, both kept and used for free; animal stickers whose faces follow the game; the coin leader's ruby; the end on two stone slabs. Rules and look choices are in `design.md`.
 
 ## Open
 
-- The owner's own sound files, when they come, replace the built-in sounds.
-- See also `design.md` section 6.
-- Players are animal stickers (a random pair per game) whose faces follow what happens to them and to the other; the bee shows who plays first next round; the coin leader has a ruby on his bottom stone.
-- Stone look (owner close to happy, 27 Nov): rules in the project doc `claude/oi-apoikoi-stone-rules.md`.
-- Extra tiles and the land changer are used only on his turn before he picks; with no market tile he can take, his turn passes even if an extra tile fits (owner 28 Nov: keep it so).
-- The deck keeps a layer per round, a tile's ground high: the full 28-tile pile runs past the screen's top (owner 28 Nov: keep it so).
-- Pull request #51 holds commits made with the check off (owner's order): its merge is the owner's.
+- The owner's own sound files, when they come, replace the built-in sounds (names in `SOUNDS.md`).
 
 ## Task list
 
-- (empty)
+Future features:
+- Settings: tutorial on/off.
+- A tutorial that explains the game and the first-time events.

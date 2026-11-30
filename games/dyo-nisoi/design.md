@@ -9,9 +9,9 @@ Two players each build their own land from tiles with two terrain halves, on one
 ## 2. Rules
 
 ### Players
-- 2 players. By default you play against the PC; another human can play instead.
-- the PC always does what is mathematically optimal, in every choice (pick, place, jars, extra tiles, the land changer). For now: the best expected result for this turn, not planning whole rounds ahead. To improve later.
-- every PC (or second player) action is fully visible, done slowly by a moving hand, as if a person were doing it.
+- 2 players: a person against the PC, or two people on one screen, chosen at the start and in the settings (a new page always plays the PC; play again keeps the choice).
+- the PC always does what is mathematically optimal, in every choice (pick, place, jars, extra tiles, the land changer). It takes the best result for this turn, except the land changer: only for a change that keeps as many tiles able to fit its land, and worth 2 jars (any jar once the pile is empty).
+- every PC action is fully visible, done slowly by a moving hand, as if a person were doing it.
 - whose turn it is is obvious: that player's area is lit and the other's dimmed, with a sound when the turn passes.
 
 ### Tiles and land
@@ -48,7 +48,7 @@ Two players each build their own land from tiles with two terrain halves, on one
 ### Jars
 - the child opens jars by tapping big jars lined up on screen. Opening one yourself is the fun.
 - a jar's benefit is immediate. Nothing carries to a "next" round.
-- jars stand in lines of up to 6, each line centred on its jars; a new jar takes the first free place (the others slide to keep the line centred); a broken jar leaves its place empty. No glow. Jars waiting are always drawn.
+- jars stand in lines of up to 5, each line centred on its jars; a new jar takes the first free place (the others slide to keep the line centred); a broken jar leaves its place empty. No glow. Jars waiting are always drawn.
 - jars break at once, as fast as he taps; what a jar held pops up above it as a picture (no words; an empty jar is the bitten apple), stays a moment, then flies to its place. No prize waits for him (owner 28 Nov).
 - Contents, per 100 jars (owner 28 Nov: no slot machine, its 5 to the single coin; then bee, tile and land changer 3 each, the 7 freed to the single coin): 53 one gold coin, 10 empty, 10 two coins, 10 one of each material, 8 another jar, 3 the first-player token (a coin for the player who already has the bee, owner 27 Nov), 3 a random tile (a coin when both his extra places are full), 3 the land changer (a coin when he has it).
 - the random tile has random colours and always fits his land when it comes; it flies to the first empty of his two extra places (on his face stone, end to end along the pool's edge) and waits there, shining. On his turn, before he picks, he can use it for free: taken, it is in hand as a market tile; placed, its connections give jars; left on an empty extra place it goes back there (owner 28 Nov).
@@ -59,10 +59,10 @@ Two players each build their own land from tiles with two terrain halves, on one
 - removed from the game (owner 28 Nov); kept, generalised, in `tools/slot-machine/` at the repo's root.
 
 ### Points and winning
-- points are gold coins drawn one by one, with no numbers. They stand in the 5 material columns, in a tray under the materials, rows of 5 from the top.
+- points are gold coins drawn one by one, with no numbers, in 8 stacks of 10 along the bottom of his area.
 - coins come from jars.
-- the game ends when no tile left can be placed by either player (so also when the tiles run out). Most coins wins.
-- the end is a smaller box over the board; each player's coins fly into his pile (face up, in columns of 10, the same coin size for both); the ruby (no shadow) stands over the taller pile; under the piles a green play button starts again; once the coins are counted the winner's sticker jumps up and down, excited, with a fanfare and a burst of ribbons.
+- the game ends when no tile left can be placed by either player (so also when the tiles run out) and no one keeps an extra tile that fits (each such player first places his). Most coins wins.
+- the end is a smaller box over the board; each player's coins fly into his pile (face up, in columns of 10, the same coin size for both); once counted, the ruby leaves the leader's bottom stone and forms (no shadow) over his pile; under the piles a green play button starts again; once the coins are counted the winner's sticker jumps up and down, excited, with a fanfare and a burst of ribbons.
 - Coins past 80 stack again from the first place.
 - Anything earned per tile or per round must stay a real choice over a whole game (28 tiles: at most 14 each).
 
@@ -99,15 +99,11 @@ Where it differs from section 2 (the board's size, colours), this section wins.
 | Kinds of fun | Open |
 | Competence | Open |
 | Autonomy | Open |
-| Relatedness | Open (playing another human is possible) |
+| Relatedness | Two people can play each other on one screen |
 | Mastery | Open |
 | What would kill the fun | Rewards that pile up over about 20 tiles; ties with nothing to break them; a resource with no job, or two scoring systems with no clear job each; slot machine wins costing more than they give; bidding with nothing to lose. |
 | Prototype must answer | Open |
 
-## 6. Still open
-
-- More than 2 players (the owner doesn't know if the screen is big enough).
-
-## 7. Ideas (not in the game)
+## 6. Ideas (not in the game)
 
 - A wild tile: a tile with no lands of its own, its top in 6 stripes (one per land, 3 on each half), that takes the lands of the place it is put.
