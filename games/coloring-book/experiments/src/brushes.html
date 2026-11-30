@@ -45,7 +45,7 @@ const ASSETS = /*%ASSETS%*/{};
 const MIXBOX_LUT = /*%MIXBOX_LUT%*/'';  // Mixbox's table as RGB bytes, gzipped (../lib/mixbox, CC BY-NC 4.0)  // tips and textures the presets name: file name -> data URL
 const DYE = ['Markers'];  // families whose ink is dye: a stroke darkens where it comes back over itself (owner 30 Nov: every marker does that on paper)
 const LAYER_GREY = [150, 150, 150];  // what the erasers take away: an even grey, so the checkerboard shows where the paper is erased
-const cv = document.getElementById('paper'), g = cv.getContext('2d');
+const cv = document.getElementById('paper'), g = cv.getContext('2d', { desynchronized: true });
 let layer, view, brush, chosen, strength = 1, paintLoad = 1, assets = {};
 
 // SECTION: ASSETS -- tips and textures decoded once: pictures (png, svg) to pixels, GIMP brushes (gbr, gih) read by the core
@@ -195,7 +195,7 @@ const LEVELS = [1 / 3, 2 / 3, 1];
 const MIXING = ['#1e88e5', '#fdd835', '#e53935', '#ffffff', '#202020'];  // blue, yellow, red, white, black: to see how wet paints mix
 const hex = () => [1, 3, 5].map(i => parseInt(colour.slice(i, i + 2), 16));
 const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-function show() { const box = stroke.shown(view); if (box) g.putImageData(view, 0, 0, ...box); }
+function show() { for (const box of stroke.shown(view)) g.putImageData(view, 0, 0, ...box); }
 // Krita's position history (KisPaintOpUtils::PositionHistory): where the mouse hovered, for the first dab's angle; a touch starts with none
 const hover = { first: null, second: null, push(p) {
   if (!this.second) { this.first = this.second = p; return p; }
