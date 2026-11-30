@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+# The library page's test: what the player sees and what a tap does, on a landscape and a portrait screen.
+# Usage: python3 library/tools/test_library.py   (run after library/build.py)
+import os, sys
+from urllib.parse import unquote
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PAGE = 'file://' + os.path.join(ROOT, 'index.html')
+DONE_GAMES = ['arxitektones-tou-arxaiou-kosmou', 'dyo-nisoi']  # owner 30 Nov: "only these 2 for now"
+fails = 0
+
+def step(name, ok, detail=''):
+    global fails
+    print(('PASS ' if ok else 'FAIL ') + name + ('' if ok else ': ' + detail))
+    fails += 0 if ok else 1
+
+def tiles(page):
+    return page.locator('a.game')
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    for w, h in [(1920, 1080), (800, 1280), (390, 844)]:
+        page = browser.new_page(viewport={'width': w, 'height': h}, has_touch=True)
+        page.goto(PAGE)
+        size = '%dx%d' % (w, h)
+        # "including all kids games that are marked done"
+        step(size + ' shows the done games only', tiles(page).count() == len(DONE_GAMES), str(tiles(page).count()))
+        # "displays icons"
+        loaded = page.evaluate("[...document.querySelectorAll('a.game img')].every(i => i.complete && i.naturalWidth > 0)")
+        step(size + ' every icon is shown', loaded)
+        # "aware of screen size": every tile fully on screen, no sideways scrolling, tiles big enough to tap (about 2 cm)
+        boxes = [tiles(page).nth(i).bounding_box() for i in range(tiles(page).count())]
+        inside = all(b['x'] >= 0 and b['x'] + b['width'] <= w for b in boxes)
+        step(size + ' every tile fits the screen width', inside, str(boxes))
+        step(size + ' no sideways scrolling', page.evaluate('document.documentElement.scrollWidth') <= w)
+        step(size + ' tiles are big enough to tap', all(b['width'] >= 150 for b in boxes), str(boxes))
+        page.close()
+
+    # "icons are clickable and they open the game when clicked, the game opens in the same tab"
+    page = browser.new_page(viewport={'width': 1920, 'height': 1080}, has_touch=True)
+    page.goto(PAGE)
+    for i, game in enumerate(DONE_GAMES):
+        b = tiles(page).nth(i).bounding_box()
+        pages_before = len(browser.contexts[-1].pages)
+        page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
+        page.wait_for_url('**/%s.html' % game, timeout=5000)
+        step('tapping icon %d opens %s' % (i + 1, game), unquote(page.url).endswith('games/%s/%s.html' % (game, game)), page.url)
+        step('tapping icon %d stays in the same tab' % (i + 1), len(browser.contexts[-1].pages) == pages_before)
+        # coming back with the browser's back leaves the page tappable again
+        page.go_back()
+        page.wait_for_url('**/index.html', timeout=5000)
+    browser.close()
+
+print('%d FAIL' % fails)
+sys.exit(1 if fails else 0)

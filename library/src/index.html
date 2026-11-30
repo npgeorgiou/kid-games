@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Παιχνίδια</title>
+<style>
+  /* Palette: Aegean sea and sky, warm sand, cream tile frames. Spacing steps: 8, 16, 24, 32, 48 px. */
+  :root {
+    --sky: #bfe3f2;
+    --sea: #4fa3c7;
+    --sand: #f3e3c3;
+    --frame: #fffaf0;
+    --frame-edge: #e8d6b0;
+    --tile: clamp(160px, min(40vw, 38vh), 360px);  /* one tile size, scaled to the screen */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 48px 32px 96px;  /* extra room at the bottom edge, where wrists rest */
+    background:
+      radial-gradient(ellipse at 50% 0%, #ffffffaa 0%, transparent 60%),
+      linear-gradient(180deg, var(--sky) 0%, #9fd3ea 45%, var(--sea) 100%);
+    background-attachment: fixed;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  .games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, var(--tile));  /* as many columns as fit the screen */
+    justify-content: center;
+    gap: 48px;
+    width: 100%;
+  }
+  a.game {
+    display: block;
+    width: var(--tile);
+    aspect-ratio: 1;
+    padding: 16px;
+    border-radius: 32px;
+    background: linear-gradient(160deg, var(--frame) 0%, var(--sand) 100%);
+    border: 3px solid var(--frame-edge);
+    box-shadow: 0 16px 32px #1d4f6a40, 0 4px 8px #1d4f6a30, inset 0 2px 0 #ffffff;
+    transition: transform 180ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 180ms ease-out;
+  }
+  a.game img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  a.game:hover { transform: translateY(-4px) scale(1.02); }
+  a.game.pressed {  /* answers the touch at once: the tile sinks */
+    transform: scale(0.94);
+    box-shadow: 0 4px 8px #1d4f6a40, inset 0 2px 0 #ffffff;
+    transition-duration: 120ms;
+  }
+</style>
+</head>
+<body>
+<main class="games">
+  <!-- Done games only (docs/design-rules.md, Status). Each opens in this same tab. -->
+  <a class="game" href="games/arxitektones-tou-arxaiou-kosmou/arxitektones-tou-arxaiou-kosmou.html"><img alt="Αρχιτέκτονες του αρχαίου κόσμου" src="@icon arxitektones-tou-arxaiou-kosmou"></a>
+  <a class="game" href="games/dyo-nisoi/dyo-nisoi.html"><img alt="Δύο Νήσοι" src="@icon dyo-nisoi"></a>
+</main>
+<script>
+  // A tap opens the game on touch, not on release (children hold the finger down); a second touch does nothing.
+  let opening = false;
+  document.querySelectorAll('a.game').forEach(tile => {
+    tile.addEventListener('pointerdown', e => {
+      if (opening || !e.isPrimary || e.button !== 0) return;
+      opening = true;
+      tile.classList.add('pressed');
+      setTimeout(() => { location.href = tile.href; }, 120);  // let the sink be seen
+    });
+    tile.addEventListener('click', e => e.preventDefault());  // the touch already opened it
+  });
+  // Coming back with the browser's back button: the page is tappable again.
+  addEventListener('pageshow', () => {
+    opening = false;
+    document.querySelectorAll('a.game.pressed').forEach(t => t.classList.remove('pressed'));
+  });
+</script>
+</body>
+</html>
