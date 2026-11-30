@@ -35,6 +35,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #gal .card,#cv .card,#pages .card{width:calc(var(--b)*3.2);height:calc(var(--b)*2);border-radius:calc(var(--b)*0.15);overflow:hidden;background:#f4efe4;position:relative;flex:none;box-shadow:0 0.4vh 1vh rgba(0,0,0,.5)}
 #gal .card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 #gal .card canvas,#cv .card canvas{width:100%;height:100%;display:block;pointer-events:none}
+#pages .card .label{position:absolute;left:0;right:0;bottom:0;background:rgba(58,42,26,.8);color:#fff8ea;font:600 calc(var(--b)*0.24) sans-serif;padding:calc(var(--g)*0.4)}
+#pages .card .bin{position:absolute;top:calc(var(--g)*0.5);right:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
 #pages .card img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:#fff}
 #gal .cur,#cv .cur,#pages .cur{outline:calc(var(--b)*0.07) solid #f4b43a}
 </style></head><body>
@@ -46,6 +48,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 <img id="guide" class="pic hide" alt="">
 <div id="pickpeek" class="hide"></div>
 <input id="guidefile" type="file" accept="image/*" class="hide">
+<input id="pagefile" type="file" accept="image/*" multiple class="hide">
 <div id="cv" class="hide"></div>
 <div id="pop" class="hide"></div>
 <div id="bottom" class="bar"></div>
@@ -987,7 +990,7 @@ const outline = { id: null, mode: 'lock', line: null, area: null, box: [], maskF
 let filling = false; // an area is being filled (bucket): nothing else paints meanwhile
 const linesCv = document.getElementById('lines'); linesCv.width = CW; linesCv.height = CH;
 async function pageBitmap(id) {
-  const pg = PAGES.find((q) => q.id === id); if (!pg) return null;
+  const pg = id.startsWith('my/') ? await req('readonly', (s) => s.get(id), 'mypages') : PAGES.find((q) => q.id === id); if (!pg) return null;
   const im = new Image(); im.src = pg.src; await im.decode(); return im;
 }
 async function setPage(id) { // id null: no outline picture
@@ -1054,20 +1057,58 @@ function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole ar
   };
   next();
 }
-const pagesBox = document.getElementById('pages');
-function openPages() { // every outline picture; one starts a new picture with it
-  if (stroke || filling) return; closePop();
+// The outline pictures view: the categories first, each shown by one of its pictures; a category shows its pictures; one starts a new picture with it.
+const CATS = [['princesses', 'Princesses'], ['unicorns', 'Unicorns and fairies'], ['mario', 'Mario'], ['spongebob', 'SpongeBob'], ['starwars', 'Star Wars'], ['pets', 'Pets'], ['farm', 'Farm'], ['wild', 'Wild animals'],
+  ['sea', 'Sea and beach'], ['nature', 'Nature'], ['food', 'Sweets and food'], ['holidays', 'Holidays'], ['vehicles', 'Vehicles'], ['space', 'Space and robots'], ['heroes', 'Heroes'], ['play', 'Play'], ['kids', 'Kids'], ['my', 'My pictures']];
+const pagesBox = document.getElementById('pages'), pageFile = document.getElementById('pagefile');
+function pagesView(back) { // an empty view with its close button (back: to the categories, else closes)
   pagesBox.innerHTML = '';
   const close = document.createElement('button'); close.className = 'btn'; close.dataset.id = 'pages-close'; pagesBox.appendChild(close);
   const cc = document.createElement('canvas'); close.appendChild(cc);
-  close.addEventListener('pointerdown', (e) => { e.preventDefault(); pagesBox.classList.add('hide'); });
-  pagesBox.classList.remove('hide'); drawIcon({ b: close, c: cc, draw: ICON_CLOSE });
-  for (const pg of PAGES) {
-    const card = document.createElement('button'); card.className = 'card' + (pg.id === outline.id ? ' cur' : ''); card.dataset.id = 'page-' + pg.id;
-    const im = document.createElement('img'); im.src = pg.th; im.loading = 'lazy'; card.appendChild(im); pagesBox.appendChild(card);
-    card.addEventListener('click', async () => { pagesBox.classList.add('hide'); await newPicture(null, pg.id); });
+  close.addEventListener('pointerdown', (e) => { e.preventDefault(); if (back) openPages(); else pagesBox.classList.add('hide'); });
+  pagesBox.classList.remove('hide'); drawIcon({ b: close, c: cc, draw: ICON_CLOSE }); pagesBox.scrollTop = 0;
+}
+function pageCard(th, id, label, onTap) {
+  const card = document.createElement('button'); card.className = 'card'; card.dataset.id = id;
+  if (th) { const im = document.createElement('img'); im.src = th; im.loading = 'lazy'; card.appendChild(im); }
+  else { const c = document.createElement('canvas'); card.appendChild(c); requestAnimationFrame(() => drawIcon({ b: card, c, draw: ICON_ADD })); }
+  if (label) { const t = document.createElement('span'); t.className = 'label'; t.textContent = label; card.appendChild(t); }
+  card.addEventListener('click', onTap); pagesBox.appendChild(card); return card;
+}
+const ICON_ADD = (c) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(50, 30); c.lineTo(50, 70); c.moveTo(30, 50); c.lineTo(70, 50); c.stroke(); }; // import a picture
+const myPages = async () => ((await req('readonly', (s) => s.getAll(), 'mypages')) || []).sort((a, b) => a.time - b.time);
+async function openPages() {
+  if (stroke || filling) return; closePop(); pagesView(false);
+  const mine = await myPages();
+  for (const [cat, label] of CATS) {
+    const list = cat === 'my' ? mine : PAGES.filter((q) => q.cat === cat); if (!list.length && cat !== 'my') continue;
+    pageCard(list[0] && list[0].th, 'pagecat-' + cat, label, () => openCategory(cat));
   }
 }
+async function openCategory(cat) {
+  pagesView(true);
+  const pick = (id) => async () => { pagesBox.classList.add('hide'); await newPicture(null, id); };
+  if (cat === 'my') { pageCard(null, 'page-import', '', () => { pageFile.value = ''; pageFile.click(); });
+    for (const pg of await myPages()) { const card = pageCard(pg.th, 'page-' + pg.id, '', pick(pg.id));
+      const bin = makeBtn(card, 'pagedel-' + pg.id, (c) => binDraw(bin)(c), async () => { // delete his picture: the same two presses as the gallery
+        if (delArmed !== bin) { armDelete(bin); return; } disarmDelete(); await req('readwrite', (s) => s.delete(pg.id), 'mypages'); openCategory('my'); });
+      bin.classList.add('bin'); requestAnimationFrame(() => { const o = buttons.find((q) => q.b === bin); if (o) drawIcon(o); }); }
+    return; }
+  for (const pg of PAGES.filter((q) => q.cat === cat)) pageCard(pg.th, 'page-' + pg.id, '', pick(pg.id));
+}
+pageFile.addEventListener('change', async () => { // his own pictures become outline pictures: pure black and white (darker than 180 is line, as the page tools do), at most the paper's size
+  let t = Date.now();
+  for (const f of pageFile.files) {
+    try { const im = new Image(); im.src = URL.createObjectURL(f); await im.decode();
+      const s = Math.min(1, FH / im.height, FW / im.width), w = Math.round(im.width * s), h = Math.round(im.height * s), c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+      const d = x.getImageData(0, 0, w, h); for (let k = 0; k < w * h; k++) { const v = (d.data[k * 4] * 0.299 + d.data[k * 4 + 1] * 0.587 + d.data[k * 4 + 2] * 0.114) < 180 ? 0 : 255; d.data[k * 4] = d.data[k * 4 + 1] = d.data[k * 4 + 2] = v; d.data[k * 4 + 3] = 255; }
+      x.putImageData(d, 0, 0);
+      const th = document.createElement('canvas'); th.height = 240; th.width = Math.round(240 * w / h); th.getContext('2d').drawImage(c, 0, 0, th.width, th.height);
+      await req('readwrite', (q) => q.put({ id: 'my/' + (t++), time: t, src: c.toDataURL('image/png'), th: th.toDataURL('image/png') }), 'mypages');
+      URL.revokeObjectURL(im.src); } catch (e) { console.error(e); } }
+  openCategory('my');
+});
 
 // SECTION: GUIDE -- another picture to follow, see-through on top of the paint (the paint never covers it)
 const guide = { src: null, on: true }, guideImg = document.getElementById('guide'), guideFile = document.getElementById('guidefile');
@@ -1168,8 +1209,9 @@ const ICON_CLOSE = (c) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 12; c.lineC
 let cur = { id: Date.now() }, isChanged = false, saveTimer = 0;
 function changed() { isChanged = true; clearTimeout(saveTimer); saveTimer = setTimeout(() => save(), 2000); }
 let dbp = null;
-function db() { if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.open('coloring-book', 1); r.onupgradeneeded = () => r.result.createObjectStore('pictures', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return dbp; }
-function req(mode, fn) { return db().then((d) => new Promise((res, rej) => { const t = d.transaction('pictures', mode), q = fn(t.objectStore('pictures')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); })); }
+// the stores: pictures (the gallery), mypages (outline pictures he imported, OUTLINE)
+function db() { if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.open('coloring-book', 2); r.onupgradeneeded = () => { for (const n of ['pictures', 'mypages']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return dbp; }
+function req(mode, fn, store = 'pictures') { return db().then((d) => new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); })); }
 async function gz(u8) { return await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); }
 async function gunz(b) { return new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
 function thumb() { render(); if (stickDirty) drawStickers(); const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.drawImage(view, 0, 0, 320, 200); x.drawImage(linesCv, 0, 0, 320, 200); x.drawImage(document.getElementById('stick'), 0, 0, 320, 200); return c.toDataURL('image/jpeg', 0.8); }

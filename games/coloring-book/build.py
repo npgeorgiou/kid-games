@@ -25,7 +25,7 @@ pages = []  # outline pictures (lib/pages, 1-bit PNGs, inlined) with their small
 for f in sorted((here / "lib" / "pages").rglob("*.png")):
     pid = f.relative_to(here / "lib" / "pages").with_suffix("").as_posix()
     th = here / "lib" / "page-thumbs" / (pid + ".png")
-    pages.append({"id": pid, "th": "data:image/png;base64," + base64.b64encode(th.read_bytes()).decode() if th.exists() else "",
+    pages.append({"id": pid, "cat": pid.split("/")[0], "th": "data:image/png;base64," + base64.b64encode(th.read_bytes()).decode() if th.exists() else "",
                   "src": "data:image/png;base64," + base64.b64encode(f.read_bytes()).decode()})  # inside the game file, so it works opened from anywhere
 out = out.replace("/*%PAGES%*/[]", json.dumps(pages))
 (here / "coloring-book.html").write_text(out, encoding="utf-8")
