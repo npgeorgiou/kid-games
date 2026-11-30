@@ -39,11 +39,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #pages [data-id="pages-close"]{position:fixed;left:calc(var(--b)*0.4);top:calc(var(--b)*0.4)}
 #pages .card{width:calc((100% - var(--b)*0.81)/3);height:auto;aspect-ratio:3/4} /* owner 30 Nov: three pages a row */
 #pages{z-index:7}
-#pages .card.folder{aspect-ratio:1;background:none;box-shadow:none;border:0;overflow:visible} /* owner 30 Nov: square folders, three a row */
-#pages .card.folder::before{content:'';position:absolute;inset:12%;border:calc(var(--b)*0.06) solid #f4ecdc;border-radius:calc(var(--b)*0.08)}
-#pages .card .sheet{position:absolute;height:46%;width:auto;background:#fff;box-shadow:0 0.3vh 0.9vh rgba(0,0,0,.5);border-radius:2px} /* four sheets thrown on the folder, two by two (owner's sketch, 30 Nov) */
-#pages .card .sheet.s0{left:9%;top:6%;transform:rotate(-17deg)}#pages .card .sheet.s1{left:53%;top:4%;transform:rotate(15deg)}
-#pages .card .sheet.s2{left:12%;top:49%;transform:rotate(-7deg)}#pages .card .sheet.s3{left:50%;top:47%;transform:rotate(8deg)}
+#pages .card.folder{aspect-ratio:1;background:#d9c7a7;border:0;outline:calc(var(--b)*0.06) solid #3a2a1a;outline-offset:calc(var(--b)*-0.06);overflow:visible} /* owner 30 Nov: square brown folders with a clear outline, three a row */
+#pages .card .sheet{position:absolute;height:50%;width:auto;background:#fff;box-shadow:0 0.3vh 0.9vh rgba(0,0,0,.5);border-radius:2px} /* four sheets thrown on the folder, two by two and close together: the top two's lowest fifth is under the bottom two (owner 30 Nov) */
+#pages .card .sheet.s0{left:13%;top:7%;transform:rotate(-15deg)}#pages .card .sheet.s1{left:50%;top:5%;transform:rotate(13deg)}
+#pages .card .sheet.s2{left:15%;top:42%;transform:rotate(-6deg)}#pages .card .sheet.s3{left:48%;top:41%;transform:rotate(7deg)}
 #pages .card .sheet.of1{left:30%!important;top:20%!important;height:60%}
 #pages .card canvas.add{position:absolute;top:10%;height:80%;width:auto;aspect-ratio:1;left:50%;transform:translateX(-50%)}
 #pages .card .bin{position:absolute;top:calc(var(--g)*0.5);right:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
@@ -995,7 +994,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
  4. Lock mode: a stroke locks the area it starts in. Bucket mode: a tap paints the whole area with the brush chosen, as a hand would:
     strokes of the biggest size across the area, row under row, one undo step for all of them.
  A new brush only has to paint through pass() and be driven by startStroke / moveStroke / endStroke; nothing here changes. */
-const PAGES = /*%PAGES%*/[]; // { id: 'folder/name', th: small picture, src: the page }, built into the game by build.py from lib/pages and lib/page-thumbs
+const PAGES = /*%PAGES%*/[]; // { id: 'folder/name', cat: its folder, src: the page }, built into the game by build.py from lib/pages, easiest first in each folder
 const LINE_DARK = 200; // darker than this is line (a little generous, so a thin line scaled down stays closed)
 const UNDER_LINE = 2; // paint reaches this many pixels under the lines next to its area
 const outline = { id: null, mode: 'lock', line: null, area: null, box: [], maskFor: -1 };
@@ -1097,14 +1096,14 @@ async function openPages() {
   const mine = await myPages();
   for (const cat of CATS) {
     const list = cat === 'my' ? mine : shownPages(cat); if (!list.length && cat !== 'my') continue;
-    pageCard(list.slice(0, 4).map((q) => q.th), 'pagecat-' + cat, () => openCategory(cat), 'folder');
+    pageCard(list.slice(0, 4).map((q) => q.src), 'pagecat-' + cat, () => openCategory(cat), 'folder'); // the pages themselves: sharp when drawn small
   }
 }
 async function openCategory(cat) {
   pagesView(true);
   const pick = (id) => async () => { pagesBox.classList.add('hide'); await newPicture(null, id); };
   if (cat === 'my') { pageCard(null, 'page-import', () => { pageFile.value = ''; pageFile.click(); });
-    for (const pg of await myPages()) { const card = pageCard(pg.th, 'page-' + pg.id, pick(pg.id));
+    for (const pg of await myPages()) { const card = pageCard(pg.src, 'page-' + pg.id, pick(pg.id));
       const bin = makeBtn(card, 'pagedel-' + pg.id, (c) => binDraw(bin)(c), async () => { // delete his picture: the same two presses as the gallery
         if (delArmed !== bin) { armDelete(bin); return; } disarmDelete(); await req('readwrite', (s) => s.delete(pg.id), 'mypages'); openCategory('my'); });
       bin.classList.add('bin'); requestAnimationFrame(() => { const o = buttons.find((q) => q.b === bin); if (o) drawIcon(o); }); }
@@ -1122,8 +1121,7 @@ pageFile.addEventListener('change', async () => { // his own pictures become out
       const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
       const d = x.getImageData(0, 0, w, h); for (let k = 0; k < w * h; k++) { const v = (d.data[k * 4] * 0.299 + d.data[k * 4 + 1] * 0.587 + d.data[k * 4 + 2] * 0.114) < 180 ? 0 : 255; d.data[k * 4] = d.data[k * 4 + 1] = d.data[k * 4 + 2] = v; d.data[k * 4 + 3] = 255; }
       x.putImageData(d, 0, 0);
-      const th = document.createElement('canvas'); th.height = 240; th.width = Math.round(240 * w / h); th.getContext('2d').drawImage(c, 0, 0, th.width, th.height);
-      await req('readwrite', (q) => q.put({ id: 'my/' + (t++), time: t, src: c.toDataURL('image/png'), th: th.toDataURL('image/png') }), 'mypages');
+      await req('readwrite', (q) => q.put({ id: 'my/' + (t++), time: t, src: c.toDataURL('image/png') }), 'mypages');
       URL.revokeObjectURL(im.src); } catch (e) { console.error(e); } }
   openCategory('my');
 });

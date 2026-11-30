@@ -39,8 +39,8 @@ Flat brushes are held at one fixed angle, unless the turn switch in the brush po
 | `lib/palettes/palettes.txt` | The palettes shown in the four columns (the owner's own), with the divider marks. |
 | `lib/owner-palettes/` | The owner's palette files (22 Nov), the source of the four columns. |
 | `lib/pages/<folder>/<name>.png` | The outline pictures (black lines on white, 1-bit PNG), built into the game file. |
-| `lib/page-thumbs/` | Their small pictures for the outline pictures view, made by `tools/page_thumbs.py`, built into the game. |
-| `tools/page_thumbs.py` | Makes the small pictures (needs opencv-python). |
+| `lib/page-order.txt` | The pages from easy to hard (many small areas and busy lines are hard), made by `tools/page_order.py`; each folder shows them in this order. |
+| `tools/page_order.py` | Sorts the pages from easy to hard (needs opencv-python). |
 | `lib/previews/` | The brush popup's stroke pictures, one file per canvas; made by `tools/previews.py`. |
 | `design.md` | The design sheet approved at the start (20 Nov). |
 | `WARNINGS.md` | Traps found while working on this game. **Read first.** |
@@ -58,8 +58,8 @@ Shared with other games, at the repo root: `.githooks/` (the commit gate), `docs
 ## Adding outline pictures
 
 1. Put the pages (black and white PNGs) in `lib/pages/<category>/`; the categories and their order are `CATS` in `src/index.html` (OUTLINE).
-2. `python3 tools/page_thumbs.py`, then `python3 build.py`.
-3. Commit the pages, their small pictures and the built game.
+2. `python3 tools/page_order.py`, then `python3 build.py`.
+3. Commit the pages, `lib/page-order.txt` and the built game.
 
 In the game: the outline-picture button on the right (a page with a half-coloured star), then a category, shows them; a tap on one starts a new picture with it.
 
