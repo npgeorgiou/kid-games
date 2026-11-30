@@ -1,0 +1,51 @@
+engine = hairybrush
+CompositeOp = normal
+EraserMode = false
+HairyBristle/antialias = true
+HairyBristle/density = 34
+HairyBristle/isConnected = false
+HairyBristle/random = 7.47
+HairyBristle/scale = 1.03
+HairyBristle/shear = 0
+HairyBristle/threshold = false
+HairyBristle/useCompositing = false
+HairyBristle/useMousePressure = false
+HairyInk/bristleInkAmountWeight = 50
+HairyInk/bristleLengthWeights = 50
+HairyInk/enabled = false
+HairyInk/inkAmount = 1024
+HairyInk/inkDepletionCurve = 0,0;0.666667,0.629956;1,1;
+HairyInk/inkDepletionWeight = 50
+HairyInk/pressureWeights = 50
+HairyInk/soak = false
+HairyInk/useOpacity = false
+HairyInk/useSaturation = false
+HairyInk/useWeights = true
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.5,1;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+OpacitycurveMode = 0
+PaintOpAction = 2
+PressureRotation = true
+PressureSize = true
+RotationSensor = <!DOCTYPE params> <params fanCornersStep="30" fanCornersEnabled="0" lockedAngleMode="0" angleOffset="0" id="drawingangle"/>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+RotationcurveMode = 0
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.35,0.1;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SizecurveMode = 0
+brush_definition = <Brush scale="0.3" type="gbr_brush" useAutoSpacing="0" autoSpacingCoeff="1" ColorAsMask="1" angle="0" spacing="0.5" BrushVersion="2" filename="bristles_circle_random.gih"/>
+lodUserAllowed = false
+paintop = hairybrush
+requiredBrushFile = bristles_circle_random.gih
+requiredBrushFilesList = bristles_circle_random.gih

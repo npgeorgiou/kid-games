@@ -53,3 +53,18 @@
 - A brush that picks up wet paint must not pick up its own fresh paint, and can hold only so much: otherwise its paint grows without end.
 - A brush is an axis, not an arrow: going back the same way must not flip which bristle is on which side, or back-and-forth strokes bend the paint.
 - A bristle's emptying goes per pixel of travel, not per pixel touched: rim bristles touch fewer pixels per dab, kept their paint and left outlines.
+- The Krita brushes page: he cannot test it, so every change is checked here for what he would see: wet brushes mixing two colours, long strokes with every brush without the tab crashing (time and memory per stroke), and each preset beside its Krita picture at the strength its picture shows (flows kb_wet_mixing, kb_long_strokes; the look by eye).
+- Krita brushes page: test strokes as his touchscreen sends them (moves half a ms apart, a little shaky); tidy mouse moves 8 ms apart hid lines painted off the finger's path.
+- Krita brushes page: CDP mouse moves wait for a frame each (16.7 ms), so time painting with the page's script time (Performance.getMetrics ScriptDuration), never with how long a move call took.
+- Krita brushes page: the paper is an empty layer over the paper's colour; painted white paper would be taken up by wet brushes as white paint and turn every colour pastel.
+- Krita brushes page: headless Chrome does not move a range slider on a click; drag its knob (kb_slide). Its strength slider runs 0..100, not 0..1.
+- Krita brushes page: tapping a family, preset or tool can change the rows above the paper and so move the paper: read its place again (__kb.screenOf) after every such tap.
+- Krita brushes page: a check of how far paint lands from the line cannot hold for brushes with random dabs (scatter, tips picked at random, tips of random pixels); the family tests (kb_<family>_<n>) leave those out by reading the brush's own settings.
+- Krita brushes page: newer Krita presets name their texture by its place in the bundle (bundle://...:patterns/<file>); tools/kpp.py keeps only the file name, or the build looks for a file that is not there.
+- Krita brushes page: the menus switch (game brushes, all Krita brushes) and both keep the game menu's height; a menu that changes height moves the paper and leaves a gap under it.
+- Krita brushes page: the tests open the page and tap "All Krita brushes" (kb_page); a test of the game brushes taps "Game brushes" first.
+- Krita brushes page: big picture tips (Thick paint) blow the frame time: no array made per pixel in the paint and merge loops, the redraw copies rows at once and merges only where the stroke has paint; profile with the page's own stroke (no input) before guessing.
+- Krita brushes page: tests run 6 at once on 2 processors; a time check reads the page's own processor time (ThreadTime) and the middle of several frames, never the clock or one frame.
+- Krita brushes page: the paper's canvas is desynchronized (low latency, as drawing apps use); without it every CDP move waits a frame and every frame commits the whole canvas, which doubled the frame times.
+- Krita brushes page: picture tips are drawn as Krita does, 8-bit premultiplied with fixed-point bilinear (Qt); a grey picture as a mask is read from its coverage plane, and a cell must carry its own colour flag or a colour picture used as a mask is read as grey.
+- Krita brushes page: in the hot pixel loops, profile lines are attributed to the calling line (inlining): time variants with the page's own stroke (no input), never trust one line's share.

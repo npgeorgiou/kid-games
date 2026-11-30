@@ -16,6 +16,7 @@ UI design guidelines: `tools/ui-design/README.md`. Read them and follow them, ch
 - Act as a professional software developer: clean code (one owner per behaviour, no dead code, no leftovers, names that say what things are, no duplication) and test-driven development (a failing test first, then the code that makes it pass, then clean up).
 - **Process beats speed.** Never skip, shorten or reorder a test step to save time; make the tests and tools faster instead.
 - **The commit check enforces the Testing rules.** Games listed in `.githooks/strict-games.txt` are checked by `.githooks/game_checks.py` on every commit and, on GitHub, on every push that changes them: test first, no back-door moves, the whole test set within the game's own time limit (seconds in its `tools/time-limit.txt`, else 20). Any other game must carry `Flow: <game> <flow> ...` in the commit message (each named flow must pass) until its full run is fast enough to join the list. On GitHub every push and pull request also runs every check (listed in its `tools/ci-checks.txt`) of each game it changes, split over machines that run at once; see Testing. Never bypass a check (`--no-verify`).
+- **Every test on every commit, all of a game's tests in under 60 seconds (owner 30 Nov).** A slow test is the problem to fix (fewer, smaller, smarter strokes; one browser; parallel), never a reason to run fewer tests. Each test says what it checks and what its expected result is taken from (his rule, Krita's own numbers or picture, a measurement).
 - **When the commit check refuses work the owner wants pushed** (for example after a design phase with tests not yet updated): commit that work with the check turned off for that one commit, push it and open a pull request without asking, say so in one line with its link, and leave the merge to him; never merge it yourself (owner 26 Nov).
 - **No failing tests, ever.** Every test in the repo passes after every change. A failing test is never left in place, skipped or reported as "already failing": find whether the test or the code is wrong, and if only the owner can decide, ask him before the change is called done.
 
@@ -82,6 +83,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 
 ## Talking to the owner
 
+- **Never ask him about code, git or GitHub** (branches, conflicts, merges, pushes, access, checks): find the way that works, the one costing fewest tokens, and do it; tell him only what he will see (owner 30 Nov).
 - English only. One short line per item, nothing else: what changed, the answer, or the yes/no question. No causes, explanations, how it was found or tested, reasoning, logs, recaps or offers unless he asks. The whole reply fits on a phone screen.
 - Game terms only: pieces, hand, button, test, map, what he sees. Never code names or internals.
 - Never contradict what he says he did or saw; an unknown cause is stated as unknown and found with a test.
@@ -93,10 +95,13 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 
 ## Working
 
+- **His time first (owner 26 Nov).** Test with his real input before anything else: touch moves as his screen sends them (many, close together, a little shaky), long and fast strokes; tidy mouse moves prove nothing. A likely cause of something he can hit is fixed, never dropped as unlikely. When a fix works, send him the page to try at once and finish the checks after, saying so in one line. A check not reliable within 20 minutes: tell him in one line, send the fix, go on.
 - Be mindful of tokens: read only the sections a task needs. Each `src/index.html` and every other file over 500 lines has `SECTION: NAME -- what's here` markers; `grep -n "SECTION:"`, then read around the exact function. A file that grows past 500 lines gets them; a marker is updated in the same change as the code it names.
 - Commands print only what is needed: counts, PASS/FAIL lines, the few lines asked for. Never print whole files, data or long logs (filter with `grep`, `grep -c`, `cut`). Never cut test results with `head` or `tail`: count every FAIL and read them all.
 - Do what was asked, all of it, nothing more. No unasked refactors, features or suggestions.
 - **The owner never waits for a commit or a push** (owner 30 Nov): send him the changed HTML file first, then commit and push in the background.
+- **After every push, check the pull request can merge** (`gh api repos/npgeorgiou/kid-games/pulls/<n> --jq .mergeable_state`): if it has conflicts with `main`, merge `main` into the branch, fix them and push again before saying anything is ready (owner 1 Dec).
+- **When you cannot merge a pull request yourself** (GitHub's tests never ran, or the commit check refuses work he asked for): leave it as a pull request, give him its link and tell him in one line to merge it himself; never leave his work only in a file you sent him (owner 1 Dec).
 - After every change: build, run the whole test set, commit, push. `main` is protected: work on a branch and open one pull request per batch of work (`gh api repos/npgeorgiou/kid-games/pulls -f title=... -f head=<branch> -f base=main -f body=...`); later commits go on the same branch.
 - A change is done only when GitHub's `tests` check on the pull request's last commit has finished and passed (`gh api repos/npgeorgiou/kid-games/commits/<sha>/check-runs`). Wait for it; if it fails, read its log, fix, push again. Then merge the pull request yourself (`gh api -X PUT repos/npgeorgiou/kid-games/pulls/<n>/merge -f merge_method=squash`; owner's standing yes, 24 Nov), check main has it, and send only the changed HTML files as downloads. The owner never has to touch GitHub. Never report done before that.
 - A game's own settings (test time limit, checks) live in its own folder, never in a shared file: a change to a shared file runs every game's tests (owner 25 Nov).
