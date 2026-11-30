@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # The library page's test: what the player sees and what a tap does, on a landscape and a portrait screen.
 # Usage: python3 library/tools/test_library.py   (run after library/build.py)
-import os, sys
+import os, sys, time
 from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 
@@ -46,13 +46,18 @@ with sync_playwright() as p:
     for i, game in enumerate(DONE_GAMES):
         page = browser.new_page(viewport={'width': 1920, 'height': 1080}, has_touch=True)
         def serve(route):
+            if slow: time.sleep(1)  # a slow line: the download takes a second
             path = unquote(route.request.url.split('/main/', 1)[1])
             route.fulfill(path=os.path.join(ROOT, path), headers={'access-control-allow-origin': '*', 'content-type': 'text/plain'})
         page.route('https://raw.githubusercontent.com/npgeorgiou/kid-games/main/**', serve)
         page.goto('file://' + os.path.join(alone, 'index.html'))
         title = re.search(r'<title>([^<]*)</title>', open(os.path.join(ROOT, 'games', game, game + '.html'), encoding='utf-8').read()).group(1)
         b = tiles(page).nth(i).bounding_box()
+        slow = i == 0
         page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
+        if slow:  # owner 30 Nov: "add loading bar": while the game downloads, a bar shows on the tapped icon
+            bar = page.evaluate("(i)=>{const t=document.querySelectorAll('a.game')[i], r=t.querySelector('.bar'); if(!r) return null; const a=r.getBoundingClientRect(), b=t.getBoundingClientRect(); return a.width>0 && a.left>=b.left && a.right<=b.right && a.bottom<=b.bottom}", i)
+            step('a loading bar shows on the tapped icon while its game downloads', bar is True, str(bar))
         try:
             page.wait_for_function('t => document.title === t', arg=title, timeout=20000)
         except Exception:

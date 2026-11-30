@@ -4,7 +4,7 @@ The start page: `index.html` at the top of the repo, one file that works on its 
 
 - `src/index.html`: the page's source. It lists the done games (see Status in `docs/design-rules.md`).
 - `icons/<game>.webp`: one 512 px icon per game, including games that are not done yet.
-- `build.py`: writes `index.html` with the icons built into it, so it is one file. Run `python3 library/build.py` after every change.
+- `build.py`: writes `index.html` with the icons and each game's size (for the download bar) built into it, so it is one file. Run `python3 library/build.py` after every change to the page or to a game.
 - `tools/test_library.py`: the check. Run `python3 library/tools/test_library.py` after the build.
 
 To add a game when it is done, add its line to `src/index.html` and its name to `DONE_GAMES` in the test, then build and run the check.
