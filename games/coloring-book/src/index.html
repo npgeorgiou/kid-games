@@ -853,7 +853,10 @@ const guideBtn = makeBtn(right, 'guide', (c) => icon(guide.src && !guide.on ? 'e
   });
 });
 makeBtn(right, 'canvas', (c) => { c.fillStyle = '#d8cfbf'; c.fillRect(18, 22, 64, 56); c.strokeStyle = '#8a7a64'; c.lineWidth = 2; for (let i = 22; i < 82; i += 6) { c.beginPath(); c.moveTo(i, 22); c.lineTo(i, 78); c.stroke(); } for (let j = 24; j < 78; j += 6) { c.beginPath(); c.moveTo(18, j); c.lineTo(82, j); c.stroke(); } }, () => openCanvases());
-makeBtn(right, 'pages', icon('book-open', '#3a2a1a'), () => openPages()); // outline pictures to colour in (OUTLINE)
+const PAGE_ICON = (c) => { c.fillStyle = '#fff'; c.fillRect(22, 14, 56, 72); c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.strokeRect(22, 14, 56, 72); // a white page with a flower in black outline: a picture to colour in
+  c.lineWidth = 3.5; c.beginPath(); for (let k = 0; k < 5; k++) { const a = k * 2 * Math.PI / 5 - Math.PI / 2; c.moveTo(50 + Math.cos(a) * 19 + 8, 44 + Math.sin(a) * 19); c.arc(50 + Math.cos(a) * 11, 44 + Math.sin(a) * 11, 8, 0, 7); } c.stroke();
+  c.beginPath(); c.arc(50, 44, 5, 0, 7); c.stroke(); c.beginPath(); c.moveTo(50, 63); c.lineTo(50, 80); c.stroke(); };
+makeBtn(right, 'pages', PAGE_ICON, () => openPages()); // outline pictures to colour in (OUTLINE)
 const fillBtn = makeBtn(right, 'fillmode', (c) => icon(outline.mode === 'bucket' ? 'paint-bucket' : 'lock-simple', '#3a2a1a')(c), () => { outline.mode = outline.mode === 'bucket' ? 'lock' : 'bucket'; closePop(); refresh(); }); // a tap fills an area, or a stroke stays inside the area it starts in
 makeBtn(right, 'undo', icon('arrow-u-up-left', '#3a2a1a'), () => undo());
 makeBtn(right, 'new', icon('file-plus', '#3a2a1a'), () => newPicture());
@@ -977,16 +980,15 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
  4. Lock mode: a stroke locks the area it starts in. Bucket mode: a tap paints the whole area with the brush chosen, as a hand would:
     strokes of the biggest size across the area, row under row, one undo step for all of them.
  A new brush only has to paint through pass() and be driven by startStroke / moveStroke / endStroke; nothing here changes. */
-const PAGES = /*%PAGES%*/[]; // { id: 'folder/name', th: small picture }, made by build.py from lib/pages and lib/page-thumbs
-const PAGE_FROM = ['lib/pages/', 'https://raw.githubusercontent.com/npgeorgiou/kid-games/main/games/coloring-book/lib/pages/']; // next to the game, else from the repo (the library opens the game from there)
+const PAGES = /*%PAGES%*/[]; // { id: 'folder/name', th: small picture, src: the page }, built into the game by build.py from lib/pages and lib/page-thumbs
 const LINE_DARK = 200; // darker than this is line (a little generous, so a thin line scaled down stays closed)
 const UNDER_LINE = 2; // paint reaches this many pixels under the lines next to its area
 const outline = { id: null, mode: 'lock', line: null, area: null, box: [], maskFor: -1 };
 let filling = false; // an area is being filled (bucket): nothing else paints meanwhile
 const linesCv = document.getElementById('lines'); linesCv.width = CW; linesCv.height = CH;
 async function pageBitmap(id) {
-  for (const base of PAGE_FROM) { try { const r = await fetch(base + id + '.png'); if (r.ok) return await createImageBitmap(await r.blob()); } catch (e) { /* try the next place */ } }
-  return null;
+  const pg = PAGES.find((q) => q.id === id); if (!pg) return null;
+  const im = new Image(); im.src = pg.src; await im.decode(); return im;
 }
 async function setPage(id) { // id null: no outline picture
   outline.id = null; outline.line = outline.area = null; outline.maskFor = -1; clipTo = null;
