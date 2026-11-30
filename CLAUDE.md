@@ -91,6 +91,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 - Questions to him are yes/no or pick-one, and say what each answer changes.
 - Go through every point and question in his message before replying; none dropped; answer in his numbering.
 - His messages stay in the chat, never in the repo. What goes into the game's `README.md` "Task list" is his requests as short todos: rewritten, merged and compacted so each is terse and clear. A todo is deleted when it is done.
+- The games are only for the owner's own child and are never shared: never raise licences, copyright or sharing of anything put into them (owner 1 Dec).
 - Never invent rules, stats, mechanics or history. Research historical details; unknown is unknown.
 
 ## Working
