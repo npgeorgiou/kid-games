@@ -39,6 +39,7 @@
   }
   a.game {
     display: block;
+    cursor: pointer;
     width: var(--tile);
     aspect-ratio: 1;
     padding: 16px;
@@ -62,30 +63,40 @@
     box-shadow: 0 4px 8px #1d4f6a40, inset 0 2px 0 #ffffff;
     transition-duration: 120ms;
   }
+  a.game.loading { animation: loading 1.2s ease-in-out infinite; }  /* the game is still downloading */
+  @keyframes loading { 50% { transform: scale(0.9); } }
 </style>
 </head>
 <body>
 <main class="games">
-  <!-- Done games only (docs/design-rules.md, Status). Each opens in this same tab. -->
-  <a class="game" href="games/arxitektones-tou-arxaiou-kosmou/arxitektones-tou-arxaiou-kosmou.html"><img alt="Αρχιτέκτονες του αρχαίου κόσμου" src="@icon arxitektones-tou-arxaiou-kosmou"></a>
-  <a class="game" href="games/dyo-nisoi/dyo-nisoi.html"><img alt="Δύο Νήσοι" src="@icon dyo-nisoi"></a>
+  <!-- Done games only (docs/design-rules.md, Status). Each is downloaded from GitHub and opens in this same tab. -->
+  <a class="game" data-game="arxitektones-tou-arxaiou-kosmou"><img alt="Αρχιτέκτονες του αρχαίου κόσμου" src="@icon arxitektones-tou-arxaiou-kosmou"></a>
+  <a class="game" data-game="dyo-nisoi"><img alt="Δύο Νήσοι" src="@icon dyo-nisoi"></a>
 </main>
 <script>
-  // A tap opens the game on touch, not on release (children hold the finger down); a second touch does nothing.
+  // 1. A tap answers on touch, not on release (children hold the finger down); a second touch does nothing.
+  // 2. The game's file is downloaded from the repo on GitHub, so this page works as a single file on its own.
+  // 3. The downloaded game replaces this page in the same tab (document.write).
+  const GAMES_URL = 'https://raw.githubusercontent.com/npgeorgiou/kid-games/main/games/';
   let opening = false;
   document.querySelectorAll('a.game').forEach(tile => {
-    tile.addEventListener('pointerdown', e => {
+    tile.addEventListener('pointerdown', async e => {
       if (opening || !e.isPrimary || e.button !== 0) return;
       opening = true;
-      tile.classList.add('pressed');
-      setTimeout(() => { location.href = tile.href; }, 120);  // let the sink be seen
+      tile.classList.add('pressed', 'loading');
+      const game = tile.dataset.game;
+      try {
+        const response = await fetch(GAMES_URL + game + '/' + game + '.html', { cache: 'no-cache' });
+        if (!response.ok) throw new Error(response.status);
+        const html = await response.text();
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (err) {  // no internet or GitHub unreachable: the tile comes back up and can be tapped again
+        tile.classList.remove('pressed', 'loading');
+        opening = false;
+      }
     });
-    tile.addEventListener('click', e => e.preventDefault());  // the touch already opened it
-  });
-  // Coming back with the browser's back button: the page is tappable again.
-  addEventListener('pageshow', () => {
-    opening = false;
-    document.querySelectorAll('a.game.pressed').forEach(t => t.classList.remove('pressed'));
   });
 </script>
 </body>

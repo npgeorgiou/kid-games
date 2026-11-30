@@ -38,18 +38,29 @@ with sync_playwright() as p:
         page.close()
 
     # "icons are clickable and they open the game when clicked, the game opens in the same tab"
-    page = browser.new_page(viewport={'width': 1920, 'height': 1080}, has_touch=True)
-    page.goto(PAGE)
+    # Owner 30 Nov: index.html alone, downloaded on its own, opens the games ("download them and open them on click").
+    # The page is opened from a folder with no games next to it; GitHub's copy of each game is served from this repo's file.
+    import shutil, tempfile, re
+    alone = tempfile.mkdtemp()
+    shutil.copy(os.path.join(ROOT, 'index.html'), alone)
     for i, game in enumerate(DONE_GAMES):
+        page = browser.new_page(viewport={'width': 1920, 'height': 1080}, has_touch=True)
+        def serve(route):
+            path = unquote(route.request.url.split('/main/', 1)[1])
+            route.fulfill(path=os.path.join(ROOT, path), headers={'access-control-allow-origin': '*', 'content-type': 'text/plain'})
+        page.route('https://raw.githubusercontent.com/npgeorgiou/kid-games/main/**', serve)
+        page.goto('file://' + os.path.join(alone, 'index.html'))
+        title = re.search(r'<title>([^<]*)</title>', open(os.path.join(ROOT, 'games', game, game + '.html'), encoding='utf-8').read()).group(1)
         b = tiles(page).nth(i).bounding_box()
-        pages_before = len(browser.contexts[-1].pages)
         page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
-        page.wait_for_url('**/%s.html' % game, timeout=5000)
-        step('tapping icon %d opens %s' % (i + 1, game), unquote(page.url).endswith('games/%s/%s.html' % (game, game)), page.url)
-        step('tapping icon %d stays in the same tab' % (i + 1), len(browser.contexts[-1].pages) == pages_before)
-        # coming back with the browser's back leaves the page tappable again
-        page.go_back()
-        page.wait_for_url('**/index.html', timeout=5000)
+        try:
+            page.wait_for_function('t => document.title === t', arg=title, timeout=20000)
+        except Exception:
+            pass
+        step('tapping icon %d opens %s from index.html alone' % (i + 1, game), page.title() == title, page.title())
+        step('tapping icon %d stays in the same tab' % (i + 1), len(page.context.pages) == 1)
+        page.close()
+    shutil.rmtree(alone)
     browser.close()
 
 print('%d FAIL' % fails)
