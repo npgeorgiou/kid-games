@@ -66,6 +66,7 @@ Kept as written in the brief: Lost Mine (Byzantine mine with carts on rails) and
 - Each game independently playable and testable, launched from one library page.
 - Landscape screens of any size: layouts scale, nothing assumes a fixed resolution.
 - Art is replaceable: every visible thing is drawn through a named skin entry with a simple code-drawn default. Gameplay shapes and sizes do not depend on the art.
+- Light on the graphics card (learned in Δύο Νήσοι, 30 Nov): cap the frame rate (30 a second when nothing is held or flying, the screen's own rate only while something is dragged or flies); draw what does not change into cached layer canvases, remade only when what they show changes; size every scratch canvas to what it holds, never a whole-screen canvas cleared and composited each frame for a few small things (that alone was over half the frame's cost); no blur filters, shadows or full-screen gradients per frame: bake them into cached pictures. Measure before guessing: time `render()` and wrap its drawing functions to find the costliest.
 
 ## Design sheet
 
@@ -117,7 +118,7 @@ Shared event system in `tools/cues/` (engine `engine.js`, pattern `README.md`, d
 
 - Αρχιτέκτονες του αρχαίου κόσμου, was Tower Builder (`games/arxitektones-tou-arxaiou-kosmou`): done (owner, 18 Nov 2026; cue and tutorial fixes, framework separation, 21 Nov 2026; test button, headpiece line, map edges, 23 Nov 2026); what it is: its `README.md`. Open (25 Nov): on GitHub 3 of its flows fail (the first-site build turning the button green; the test running and passing; the test button grey/green/red) with no change to the game.
 - Coloring Book (`games/coloring-book`): sheet approved 20 Nov 2026; sandbox prototype on the graphics card for a Rebelle-like look: 10 drawing tools with their brushes, canvases, the owner's palettes, guide picture; acrylic has 5 real brushes, each also as impasto; open: his look at the acrylic brushes, watercolour brush library and look, crayon and marker reworks, spray shapes.
-- Οι Άποικοι (`games/oi-apoikoi`), Dragomino-like: playable against the PC on a sea board in isometric view with land and material pictures (the new look), with its current rules (6 lands, 28 tiles; connections give jars and light their land for materials; jars in centred lines, opened as fast as tapped; slot machine of three of a kind). The PC plays for the most jars each turn; a simulation tool reports jars and coins per player. Design phase: the board is 1.76:1 at every screen size, centred, with room for a border; look and layout changes wait on pull request #47; an areas sketch awaits the owner's yes. Design: `games/oi-apoikoi/design.md` (draft).
+- Δύο Νήσοι (`games/dyo-nisoi`), Dragomino-like: playable against the PC or by two people on a sea board in isometric view (6 lands, 28 tiles; connections give jars and light their land for materials; extra tiles and a land changer kept and used for free; the end on two stone slabs with a stone play button). Done (owner 30 Nov). Tests: one whole-game run of the game logic plus short tests, about 18 s. Task list: future features only (settings with tutorial on/off; a tutorial).
 
 ## Decided
 

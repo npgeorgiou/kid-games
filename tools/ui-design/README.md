@@ -72,6 +72,7 @@ Based on Disney's twelve principles of animation, as applied to interfaces:
 - **One family.** All sounds come from one sound palette (for example soft wooden and clay sounds for an ancient Greek setting), so they belong together.
 - **Pleasant at the hundredth time.** Frequent sounds (a tap, a snap) are short (well under a second), soft, warm and never shrill or buzzy. A sound that is unpleasant on repeat is wrong.
 - **Hierarchy.** Small actions get small sounds; big moments (a won jar, a slot win, the end of a round) get richer, longer ones.
+- **Even loudness.** Sounds of one kind are equally loud, set by measurement, not by ear: each sound's loudness (its loudest 0.4 s, weighted as ears hear, ITU BS.1770) brought to its group's level, a few dB apart from small to big (example: `games/dyo-nisoi`, its `SOUND_GAIN_DB`).
 - **Sounds match the thing.** A clay jar breaks when opened, a piece clicks when it snaps in, coins clink. A sound is chosen for what the object would really do.
 - **Sound with sight.** Each sound starts exactly with its visual event.
 

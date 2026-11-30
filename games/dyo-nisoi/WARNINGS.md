@@ -1,0 +1,34 @@
+# Δύο Νήσοι: warnings
+
+- "Every land is the same value" means no land, terrain or square may be worth more than another by type; do not add symbols, multipliers or per-land payouts that break it.
+- Check every per-tile or per-round reward against about 20 tiles each per game before proposing it.
+- In tests (fast) the PC moves at once: pass slot spins and jar contents in the table, never after it starts.
+- In-page test loops wait with promise steps (await null), not timers or messages: those wait for the browser and made random play many times slower.
+- Never draw an SVG picture on the canvas every frame: draw it once onto its own canvas and draw that.
+- Time passes only for the current game: pause and hand moves never end for an old game, so old jars, moves and turns stop and never touch a new game. Never read the game state across an await without that.
+- The page's fake clock is paused with a date, not a number (a number after an earlier pause is refused).
+- Sounds at test speed are only noted (`__dg.sounds()`), never played: playing hundreds at once in random play cost about half a second.
+- The test page draws no frames by itself (only settle draws): run_for then moves the fake clock through every timer cheaply; any game logic that waits on frames (requestAnimationFrame) stalls the tests: make it a timed tween (the PC's hand is one).
+- Build (run the harness) before staging: the committed page must be built from the committed source; a page staged before the build goes in stale.
+- A flow that samples the game's randomness is seeded (table(seed=...)): unseeded shares wander out of any tight band now and then, and the run fails at random.
+- At test speed timings are 0: never divide by a duration without guarding it (a reel with 0 ms gave NaN, drew an unknown face and stopped the PC's turn).
+- Run the main game on many seeds (MAIN_SEED 1..30) after a rule change: it finds crashes no small flow reaches (negative radii with very many goods or coins).
+- The test run is bound by the browser's processor time: every drawn picture (settle) and every round trip costs; a running fake clock draws 60 frames a second, so fast tables stop it. Count round trips before adding a sampling loop.
+- Layout numbers in flows are read from the screen (the panel's width, a tile button's size), never copied from the game's formulas: copied numbers broke five flows when the panels widened.
+- At test speed every timed look (a light sweep, a bounce) is over at once: the paused test clock kept the full-screen morning light on every test frame (4 ms each).
+- The board (sea, land, borders) is one picture made only when the board changes; draw anything that changes every frame on top of it, never into it.
+- Start every picture with clearRect over the whole screen, never a full-screen fill: in-page test loops never let the browser draw, and only a clear lets it drop the frames not drawn yet (a fill made random play 3 times slower).
+- The moving water makes a new picture of the whole scene every WATER_STEP: a test page keeps it still (`stillWater`), or the run grows by a third; only the water's own flow moves it.
+- Never give a parameter the name of a function the body calls: `bonus(…, place)` hid `place()` and every gift tile vanished after its flight.
+- Two functions must never share a name: a second `function puff` silently replaced the dust puff (JS keeps the last one).
+- Never put a `//` comment in the middle of a line that has code after it (it happened three times; an edit that appends a comment to the first part of a one-line function swallows its `return`): an edit that added one swallowed `cx.restore()`, and the coins' clip then hid the pile and the market.
+- Push every sketch or picture shown to the owner into this folder at once: a sketch only shown in a chat is lost with the chat.
+- What is drawn on a cached plane (the water) records itself in the records its draw returns, never with drawn.push: pushed records vanish on the frames between (a splash looked missing to the tests).
+- The page draws before its pictures are in: anything measured from a picture (sizes, a sticker's head) must check picReady first, or the game stops at load (it did, and the flows did not see it).
+- A tile going back to a market place is not in the market until its glide ends: anything that reads the market (can he pick? must he pass?) waits for that glide first.
+- A canvas ignores a globalAlpha outside 0..1 and keeps the last one: clamp every computed alpha (a ruby fading below 0 flickered at full strength).
+- In-page test loops draw (render) before every tap: the buttons are where the last picture put them, and a stale one answers the new wait (a press on the held land changer hit its old place's button).
+- Every new timed look (a flight, a glow, rings, specks, the ruby) must be kept with lasts()/lastsMs(): the turn passes only when settled() finds nothing moving, and a look not kept lets the tick come during it.
+- Stickers differ by animal and face: a layout check loops over every animal with resting faces; one random pair made a check pass or fail by chance.
+- In-page test taps wait a tick between pointerdown and pointerup: the game answers a press asynchronously, and a lift before it lands is lost (the land changer stayed in hand).
+- Two harvests or prizes of one colour at once can each think they fill the row: goods a jar already waits for (toJar) are never counted again.
