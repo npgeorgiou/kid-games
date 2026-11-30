@@ -6,7 +6,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:none;user-select:none;-webkit-user-select:none}
 .pic{position:absolute;touch-action:none}
 #paper{box-shadow:0 0.6vh 2.5vh rgba(0,0,0,.45)}
-#stick{pointer-events:none}
+#stick,#lines{pointer-events:none}
 .bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:var(--g)}
 #left,#right{flex-direction:column;top:0;bottom:0}
 #pop{position:fixed;inset:0;pointer-events:none;z-index:5}
@@ -31,23 +31,41 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .pot.on{outline-color:#fffdf6;outline-width:var(--rw);outline-offset:var(--ro);background:#eadfcb;transform:scale(var(--up));z-index:2} /* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown */
 .hide{display:none!important}
 #pickpeek{position:fixed;width:96px;height:96px;border-radius:50%;border:5px solid #f4ecdc;box-shadow:0 0 0 2px #3a2a1a,0 4px 12px rgba(0,0,0,.4);pointer-events:none;z-index:6}
-#gal,#cv{position:fixed;inset:0;background:rgba(40,30,22,.94);overflow:auto;padding:calc(var(--b)*0.4);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:calc(var(--b)*0.4);align-content:flex-start;touch-action:pan-y}
-#gal .card,#cv .card{width:calc(var(--b)*3.2);height:calc(var(--b)*2);border-radius:calc(var(--b)*0.15);overflow:hidden;background:#f4efe4;position:relative;flex:none;box-shadow:0 0.4vh 1vh rgba(0,0,0,.5)}
+#gal,#cv,#pages{position:fixed;inset:0;background:rgba(40,30,22,.94);overflow:auto;padding:calc(var(--b)*0.4);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:calc(var(--b)*0.4);align-content:flex-start;touch-action:pan-y}
+#gal .card,#cv .card,#pages .card{width:calc(var(--b)*3.2);height:calc(var(--b)*2);border-radius:calc(var(--b)*0.15);overflow:hidden;background:#f4efe4;position:relative;flex:none;box-shadow:0 0.4vh 1vh rgba(0,0,0,.5)}
 #gal .card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 #gal .card canvas,#cv .card canvas{width:100%;height:100%;display:block;pointer-events:none}
-#gal .cur,#cv .cur{outline:calc(var(--b)*0.07) solid #f4b43a}
+#pages{padding-left:calc(var(--b)*1.6)!important}
+#pages [data-id="pages-close"]{position:fixed;left:calc(var(--b)*0.4);top:calc(var(--b)*0.4)}
+#pages .card{width:calc((100% - var(--b)*1.21)/4);height:auto;aspect-ratio:3/4} /* owner 30 Nov: four pages a row */
+#pages .card.folder{width:calc((100% - var(--b)*0.81)/3)} /* three folders a row */
+#pages{z-index:7}
+#pages .card.folder{aspect-ratio:1;background:none;box-shadow:none;border:0;overflow:visible} /* owner 30 Nov: square folders, three a row */
+#pages .card.folder::before{content:'';position:absolute;inset:12%;background:#d9c7a7;border:calc(var(--b)*0.06) solid #3a2a1a;border-radius:calc(var(--b)*0.08)} /* the brown folder, smaller than the sheets: their corners stick out (owner 30 Nov) */
+#pages .card .sheet{position:absolute;height:45%;width:auto;background:#fff;box-shadow:0 0.3vh 0.9vh rgba(0,0,0,.5);border-radius:2px} /* four sheets thrown on the folder as one pile: two by two, overlapping in the middle, corners past the folder's edge (owner 30 Nov - 1 Dec) */
+#pages .card .sheet.s0{left:19%;top:4%;transform:rotate(-12deg)}#pages .card .sheet.s1{left:48%;top:2%;transform:rotate(10deg);z-index:2} /* the top right sheet lies on the bottom ones (owner 30 Nov) */
+#pages .card .sheet.s2{left:20%;top:46%;transform:rotate(-5deg)}#pages .card .sheet.s3{left:47%;top:45%;transform:rotate(6deg)}
+#pages .card .sheet.of1{left:30%!important;top:20%!important;height:60%}
+#pages .card canvas.add{position:absolute;top:10%;height:80%;width:auto;aspect-ratio:1;left:50%;transform:translateX(-50%)}
+#pages .card .bin{position:absolute;top:calc(var(--g)*0.5);right:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
+#pages .card img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:#fff}
+#pages .card img.sheet{width:auto;object-fit:fill;display:block}
+#gal .cur,#cv .cur,#pages .cur{outline:calc(var(--b)*0.07) solid #f4b43a}
 </style></head><body>
 <canvas id="paper" class="pic"></canvas>
 <canvas id="stick" class="pic"></canvas>
+<canvas id="lines" class="pic"></canvas>
 <div id="left" class="bar"></div>
 <div id="right" class="bar"></div>
 <img id="guide" class="pic hide" alt="">
 <div id="pickpeek" class="hide"></div>
 <input id="guidefile" type="file" accept="image/*" class="hide">
+<input id="pagefile" type="file" accept="image/*" multiple class="hide">
 <div id="cv" class="hide"></div>
 <div id="pop" class="hide"></div>
 <div id="bottom" class="bar"></div>
 <div id="gal" class="hide"></div>
+<div id="pages" class="hide"></div>
 <script>
 'use strict';
 // SECTION: MODEL -- the paint model in plain words
@@ -274,9 +292,14 @@ function pass(pr, r, outs, uni) { // run a program over rectangle r of the pictu
   if (!r || r[2] < r[0] || r[3] < r[1]) return;
   gl.bindFramebuffer(gl.FRAMEBUFFER, scFB[outs.length - 1]); gl.viewport(0, 0, CW, CH); scissor(r);
   use(pr, uni); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  outs.forEach((T, i) => blit(SC[i], T, r[0], r[1], r[2] - r[0] + 1, r[3] - r[1] + 1, r[0], r[1]));
+  outs.forEach((T, i) => { // with an area locked (OUTLINE), only its pixels take the new values; every brush writes through here, so every brush is clipped
+    if (clipTo) { drawTo(KEEP, CW, CH, PR.clipKeep, { S: SC[i], O: T, MK: MASK }, r); blit(KEEP, T, r[0], r[1], r[2] - r[0] + 1, r[3] - r[1] + 1, r[0], r[1]); }
+    else blit(SC[i], T, r[0], r[1], r[2] - r[0] + 1, r[3] - r[1] + 1, r[0], r[1]); });
   version++;
 }
+let clipTo = null; // the outline area that paint is kept inside now (OUTLINE), or none
+const KEEP = tex(CW, CH), MASK = (() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.NEAREST);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, CW, CH); return { t }; })(); // MASK: 1 where the locked area is (paper rows, like every picture texture)
 function drawTo(T, w, h, pr, uni, r) { gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.viewport(0, 0, w, h); if (r) scissor(r); else gl.disable(gl.SCISSOR_TEST); use(pr, uni); gl.drawArrays(gl.TRIANGLES, 0, 3); }
 function clearTex(T, v) { gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.disable(gl.SCISSOR_TEST); gl.clearBufferfv(gl.COLOR, 0, v); }
 const OUT3 = 'layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2;\n';
@@ -403,6 +426,7 @@ const PR = {
   tiles: program(`uniform sampler2D W, DP; ${OUT1} void main(){ ivec2 t = ivec2(gl_FragCoord.xy) * ${TS}; float mw = 0., md = 0.;
     for (int y = 0; y < ${TS}; y++) for (int x = 0; x < ${TS}; x++) { ivec2 q = t + ivec2(x, y); if (!inside(q)) continue; mw = max(mw, texelFetch(W, q, 0).a); md = max(md, texelFetch(DP, q, 0).a); }
     o0 = vec4(mw, md, 0, 0); }`),
+  clipKeep: program(`uniform sampler2D S, O, MK; ${OUT1} void main(){ ivec2 p = ivec2(gl_FragCoord.xy); o0 = texelFetch(MK, p, 0).r > .5 ? texelFetch(S, p, 0) : texelFetch(O, p, 0); }`), // the new value inside the locked area, the old one outside
   show: program(`uniform sampler2D P, W, DP, G, M, U; uniform float PB; ${OUT1}
     float hh(ivec2 q) { return texelFetch(P, cl(q), 0).a; } float gg(ivec2 q) { return texelFetch(G, cl(q), 0).r; }
     void main(){ ivec2 p = ivec2(int(gl_FragCoord.x), CH - 1 - int(gl_FragCoord.y));
@@ -476,7 +500,7 @@ function spillFinish() { // the readback is there: the step's tiles leave the gr
   on.forEach((t, n) => { freeSlots.push(t.slot); delete t.slot; t.part = part; t.n = n; });
   gz(new Uint8Array(all.buffer)).then((b) => { if (part.data === all) part.data = b; });
 }
-function keepRoom() { spillFinish(); if (!stroke && freeSlots.length < SPARE) spillStart(); } // every frame
+function keepRoom() { spillFinish(); if (!stroke && !filling && freeSlots.length < SPARE) spillStart(); } // every frame
 function capture(r) {
   if (!open || !r) return;
   for (let ty = (r[1] / TS) | 0; ty <= Math.min(TY - 1, (r[3] / TS) | 0); ty++) for (let tx = (r[0] / TS) | 0; tx <= Math.min(TX - 1, (r[2] / TS) | 0); tx++) {
@@ -654,13 +678,13 @@ function pressureOf(e) { // a pen's own pressure; a finger or the mouse: none (o
 const speedPress = (v) => 0.5 + 0.7 * Math.exp(-v / 1500); // paper pixels a second to pressure: still 1.2, a finger's usual 550 about 1, very fast 0.6 (as painting apps do for a mouse)
 function liftBy(s, dt) { // how much the brush lifts (minus: lands again) over dt seconds at the hand's speed now; none with the lift switch off (owner 24 Nov)
   const v = s.v; return !st.lift ? 0 : dt * (v > K.LIFT_FROM ? -(v - K.LIFT_FROM) / (K.LIFT_FAST - K.LIFT_FROM) : (K.LIFT_FROM - v) / K.LIFT_FROM) / K.LIFT_TIME; }
-function startStroke(p, pr, at) {
+function startStroke(p, pr, at, sameStep) { // sameStep: one undo step with the stroke before (an area filled row by row, OUTLINE)
   if (undoing) return;
   const r = SIZES[st.size], t = st.tool;
   const sh0 = SHAPES[t] ? SHAPES[t][st.shape[t]] : { al: 1 }; // a thin brush steps closer, so its mark is smooth
   stroke = { tool: t, r, run: 0, dist: 0, sp: Math.max(1, r * SPACING[t] * Math.min(1, Math.max(0.4, 2 * sh0.al))), last: p, next: 0, dir: [1, 0], ca: colorOf(st.color).map(ab), id: ++strokeNo,
     shape: SHAPES[t][st.shape[t]], load: LOADS[st.load - 1], pres: pr ?? 1, lift: 1, v: 0, hist: [{ p, at }], at };
-  newEntry();
+  if (!sameStep) newEntry();
   if (t === 'water') { water.stroking = true; stroke.wl = stroke.load; }
   else if (t === 'acrylic' || t === 'crayon') oilStart(stroke);
   else if (t === 'ink') inkStart(stroke);
@@ -693,7 +717,7 @@ function moveStroke(p, pr, at) { // at: the event's time in ms, for the speed
 function endStroke() {
   if (!stroke) return;
   if (stroke.tool === 'shapes' && !stroke.stamped) { stroke.v = K.SHAPE_TAP_V; dab(stroke, stroke.last.x, stroke.last.y); } // a tap with shapes: one shape the size his usual speed makes (owner 24 Nov)
-  clearInterval(stroke.hold); water.stroking = false; stroke = null; changed();
+  clearInterval(stroke.hold); water.stroking = false; stroke = null; clipTo = null; changed();
 }
 const peek = document.getElementById('pickpeek');
 function shownAt(p) { render(); const d = new Uint8Array(4); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.readPixels(Math.round(p.x), CH - 1 - Math.round(p.y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, d); return [d[0] / 255, d[1] / 255, d[2] / 255]; } // the colour as it shows there
@@ -702,10 +726,12 @@ let painter = null; // the one pointer that paints
 function toPaper(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height }; }
 function paintDown(e) {
   e.preventDefault();
-  if (painter !== null || dragging) return;
+  if (painter !== null || dragging || filling) return;
   const p = toPaper(e);
   if (st.picking) { painter = e.pointerId; view.setPointerCapture(e.pointerId); showPeek(e); return; } // the colour picker (as Procreate's eyedropper): touch, slide onto the colour, lift to pick (owner 24 Nov: a touch screen has no mouse to move)
   if (st.tool === 'sticker') { const i = hitSticker(p); if (i >= 0) startStickerDrag(e, i, p); return; }
+  if (outline.id && outline.mode === 'bucket') { bucketFill(p); return; } // OUTLINE: a tap fills the area with the brush chosen
+  if (outline.id) lockArea(areaAt(p)); // OUTLINE: the stroke paints only the area it started in
   painter = e.pointerId; view.setPointerCapture(e.pointerId); startStroke(p, pressureOf(e), e.timeStamp);
 }
 view.addEventListener('pointerdown', paintDown);
@@ -842,6 +868,12 @@ const guideBtn = makeBtn(right, 'guide', (c) => icon(guide.src && !guide.on ? 'e
   });
 });
 makeBtn(right, 'canvas', (c) => { c.fillStyle = '#d8cfbf'; c.fillRect(18, 22, 64, 56); c.strokeStyle = '#8a7a64'; c.lineWidth = 2; for (let i = 22; i < 82; i += 6) { c.beginPath(); c.moveTo(i, 22); c.lineTo(i, 78); c.stroke(); } for (let j = 24; j < 78; j += 6) { c.beginPath(); c.moveTo(18, j); c.lineTo(82, j); c.stroke(); } }, () => openCanvases());
+const PAGE_ICON = (c) => { // an outline picture being coloured in: a white page, a star in black outline, its left half filled
+  c.fillStyle = '#fff'; c.fillRect(20, 12, 60, 76); c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.strokeRect(20, 12, 60, 76);
+  const star = new Path2D(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 26; star[k ? 'lineTo' : 'moveTo'](50 + Math.cos(a) * r, 52 + Math.sin(a) * r); } star.closePath();
+  c.save(); c.clip(star); c.fillStyle = '#f4b43a'; c.fillRect(20, 20, 30, 70); c.restore(); c.lineWidth = 4.5; c.lineJoin = 'round'; c.stroke(star); };
+makeBtn(right, 'pages', PAGE_ICON, () => openPages()); // outline pictures to colour in (OUTLINE)
+const fillBtn = makeBtn(right, 'fillmode', (c) => icon(outline.mode === 'bucket' ? 'paint-bucket' : 'lock-simple', '#3a2a1a')(c), () => { outline.mode = outline.mode === 'bucket' ? 'lock' : 'bucket'; closePop(); refresh(); }); // a tap fills an area, or a stroke stays inside the area it starts in
 makeBtn(right, 'undo', icon('arrow-u-up-left', '#3a2a1a'), () => undo());
 makeBtn(right, 'new', icon('file-plus', '#3a2a1a'), () => newPicture());
 makeBtn(right, 'gallery', icon('images', '#3a2a1a'), () => openGallery());
@@ -929,7 +961,7 @@ function refresh() {
   for (const b of pots) b.classList.toggle('hide', sticker);
   palBtn.classList.toggle('hide', sticker); pickBtn.classList.toggle('hide', sticker);
   for (const b of trayBtns) b.classList.toggle('hide', !sticker);
-  brushBtn.classList.toggle('hide', sticker); sizeBtn.classList.toggle('hide', sticker);
+  brushBtn.classList.toggle('hide', sticker); sizeBtn.classList.toggle('hide', sticker); fillBtn.classList.toggle('hide', !outline.id);
   sizePots();
   for (const o of buttons) if (!o.inPop && !o.inGal && !o.b.classList.contains('hide')) drawIcon(o);
 }
@@ -948,12 +980,154 @@ function layout() {
   Object.assign(bottom.style, { left: (2 * g + b) + 'px', right: (2 * g + b) + 'px', bottom: g + 'px', height: pb + 'px' });
   const x0 = 2 * g + b, x1 = vw - 2 * g - b, y0 = g, y1 = vh - 2 * g - pb, s = Math.min((x1 - x0) / CW, (y1 - y0) / CH);
   const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - w) / 2, T = y0 + (y1 - y0 - h) / 2;
-  for (const el of [view, document.getElementById('stick'), guideImg]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px' });
+  for (const el of [view, document.getElementById('stick'), linesCv, guideImg]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px' });
   closePop(); refresh();
 }
 addEventListener('resize', layout);
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePop(); disarmDelete(); gal.classList.add('hide'); cvBox.classList.add('hide'); } }); // Esc leaves popups, the gallery and the canvases (owner 21 Nov)
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePop(); disarmDelete(); gal.classList.add('hide'); cvBox.classList.add('hide'); pagesBox.classList.add('hide'); } }); // Esc leaves popups, the gallery and the canvases (owner 21 Nov)
 document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// SECTION: OUTLINE -- outline pictures to colour in: the lines on top, each closed area numbered; a stroke stays inside the area it starts in, or a tap fills an area
+/* The outline model (owner 30 Nov), in plain words. It knows nothing about any one brush, so new brushes work with it unchanged:
+ 1. A page (lib/pages, black lines on white) is fitted into the paper; its dark pixels are the lines, drawn on top of the paint, never painted over.
+ 2. Every closed white area gets its own number (standard technique: flood fill labelling); the page's own edge counts as a line, so an area never leaks round the page's side.
+ 3. Paint is kept inside one area: every brush writes the picture only through pass() (GL), which keeps the new paint only where MASK is on.
+    MASK is the area plus the line pixels next to it (so no white gap shows between paint and line).
+ 4. Lock mode: a stroke locks the area it starts in. Bucket mode: a tap paints the whole area with the brush chosen, as a hand would:
+    strokes of the biggest size across the area, row under row, one undo step for all of them.
+ A new brush only has to paint through pass() and be driven by startStroke / moveStroke / endStroke; nothing here changes. */
+const PAGES = /*%PAGES%*/[]; // { id: 'folder/name', cat: its folder, src: the page }, built into the game by build.py from lib/pages, easiest first in each folder
+const LINE_DARK = 200; // darker than this is line (a little generous, so a thin line scaled down stays closed)
+const UNDER_LINE = 2; // paint reaches this many pixels under the lines next to its area
+const outline = { id: null, mode: 'lock', line: null, area: null, box: [], maskFor: -1 };
+let filling = false; // an area is being filled (bucket): nothing else paints meanwhile
+const linesCv = document.getElementById('lines'); linesCv.width = CW; linesCv.height = CH;
+async function pageBitmap(id) {
+  const pg = id.startsWith('my/') ? await req('readonly', (s) => s.get(id), 'mypages') : PAGES.find((q) => q.id === id); if (!pg) return null;
+  const im = new Image(); im.src = pg.src; await im.decode(); return im;
+}
+async function setPage(id) { // id null: no outline picture
+  outline.id = null; outline.line = outline.area = null; outline.maskFor = -1; clipTo = null;
+  linesCv.getContext('2d').clearRect(0, 0, CW, CH);
+  const bm = id && await pageBitmap(id); if (!bm) { refresh(); return; }
+  const c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#fff'; x.fillRect(0, 0, CW, CH);
+  const s = Math.min(FW / bm.width, FH / bm.height), w = Math.round(bm.width * s), h = Math.round(bm.height * s), px = Math.round((FW - w) / 2) - (OX || 0), py = Math.round((FH - h) / 2) - (OY || 0); // fitted into the full paper; a test paper is its own part of it
+  x.drawImage(bm, px, py, w, h);
+  const d = x.getImageData(0, 0, CW, CH).data, line = new Uint8Array(CW * CH), inPage = (X, Y) => X >= px && Y >= py && X < px + w && Y < py + h;
+  const ov = x.createImageData(CW, CH);
+  for (let k = 0; k < CW * CH; k++) if (d[k * 4] < LINE_DARK) { line[k] = 1; ov.data[k * 4 + 3] = 255; } // black, opaque, on top of the paint
+  linesCv.getContext('2d').putImageData(ov, 0, 0);
+  const area = new Int32Array(CW * CH), box = [null], stack = new Int32Array(CW * CH);
+  for (let k0 = 0; k0 < CW * CH; k0++) { // part 2: flood fill labelling, 4 neighbours; the page's edge is a wall
+    if (line[k0] || area[k0]) continue;
+    const id2 = box.length, b = [CW, CH, -1, -1], side = inPage(k0 % CW, (k0 / CW) | 0); let n = 0; stack[n++] = k0; area[k0] = id2;
+    while (n) { const k = stack[--n], X = k % CW, Y = (k / CW) | 0;
+      if (X < b[0]) b[0] = X; if (Y < b[1]) b[1] = Y; if (X > b[2]) b[2] = X; if (Y > b[3]) b[3] = Y;
+      for (const [q, ok] of [[k - 1, X > 0], [k + 1, X < CW - 1], [k - CW, Y > 0], [k + CW, Y < CH - 1]]) {
+        if (!ok || line[q] || area[q]) continue; const qx = q % CW, qy = (q / CW) | 0; if (inPage(qx, qy) !== side) continue;
+        area[q] = id2; stack[n++] = q; } }
+    box.push(b); }
+  Object.assign(outline, { id, line, area, box }); refresh();
+}
+function areaAt(p) { // the area under a point; on a line: the nearest area within a few pixels
+  if (!outline.area) return 0; const X0 = Math.round(p.x), Y0 = Math.round(p.y);
+  for (let r = 0; r <= 8; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const X = Math.min(CW - 1, Math.max(0, X0 + dx)), Y = Math.min(CH - 1, Math.max(0, Y0 + dy)), a = outline.area[Y * CW + X];
+    if (a > 0) return a; }
+  return 0;
+}
+function lockArea(a) { // part 3: MASK becomes area a (made only when a different area is locked)
+  if (!a) { clipTo = -1; if (outline.maskFor !== -1) { gl.bindTexture(gl.TEXTURE_2D, MASK.t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CW, CH, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(CW * CH)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); outline.maskFor = -1; } return; } // on no area: paints nothing
+  clipTo = a; if (outline.maskFor === a) return;
+  const { area, line, box } = outline, m = new Uint8Array(CW * CH), b = box[a];
+  for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) m[Y * CW + X] = 255;
+  for (let g = 0; g < UNDER_LINE; g++) { const add = []; // reach under the lines next to the area
+    for (let Y = Math.max(0, b[1] - g - 1); Y <= Math.min(CH - 1, b[3] + g + 1); Y++) for (let X = Math.max(0, b[0] - g - 1); X <= Math.min(CW - 1, b[2] + g + 1); X++) {
+      const k = Y * CW + X; if (m[k] || !line[k]) continue;
+      if ((X > 0 && m[k - 1]) || (X < CW - 1 && m[k + 1]) || (Y > 0 && m[k - CW]) || (Y < CH - 1 && m[k + CW])) add.push(k); }
+    for (const k of add) m[k] = 255; }
+  gl.bindTexture(gl.TEXTURE_2D, MASK.t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CW, CH, gl.RED, gl.UNSIGNED_BYTE, m); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  outline.maskFor = a;
+}
+function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole area, row under row, a few rows each frame so it shows as it goes
+  const a = areaAt(p); if (!a || filling) return;
+  const b = outline.box[a], area = outline.area, R = SIZES[SIZES.length - 1], gap = R * 1.2, rows = [];
+  for (let y = b[1] + Math.min(gap / 2, (b[3] - b[1]) / 2); y <= b[3] + gap / 2; y += gap) { // each row covers a band of the area: its stretches across that band
+    const y0 = Math.max(b[1], Math.round(y - gap / 2)), y1 = Math.min(b[3], Math.round(y + gap / 2)), has = new Uint8Array(b[2] - b[0] + 1);
+    for (let Y = y0; Y <= y1; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) has[X - b[0]] = 1;
+    for (let i = 0; i < has.length;) { if (!has[i]) { i++; continue; } let j = i; while (j + 1 < has.length && has[j + 1]) j++; rows.push([b[0] + i, b[0] + j, Math.min(y, b[3])]); i = j + 1; } }
+  if (!rows.length) return;
+  filling = true; const size = st.size; st.size = SIZES.length - 1;
+  const speed = 550, step = 4; let at = performance.now(), first = true, k = 0; // a finger's usual speed (speedPress), so pressure and spacing are as a hand makes them
+  const next = () => {
+    for (let n = 0; n < 2 && k < rows.length; n++, k++) {
+      const [x0, x1, y] = rows[k], dir = k % 2 ? -1 : 1, xa = dir > 0 ? x0 - R / 2 : x1 + R / 2, xb = dir > 0 ? x1 + R / 2 : x0 - R / 2; // back and forth, as a hand colours
+      lockArea(a); startStroke({ x: xa, y }, null, at, !first); first = false;
+      const len = Math.abs(xb - xa); for (let t = step; t <= len; t += step) { at += step / speed * 1000; moveStroke({ x: xa + dir * t, y }, null, at); }
+      endStroke(); }
+    if (k < rows.length) requestAnimationFrame(next); else { st.size = size; filling = false; refresh(); }
+  };
+  next();
+}
+// The outline pictures view: the categories first, each shown by one of its pictures; a category shows its pictures; one starts a new picture with it.
+const CATS = ['princesses', 'frozen', 'unicorns', 'mario', 'spongebob', 'starwars', 'pets', 'farm', 'wild', 'sea', 'garden', 'nature', 'food', 'holidays', 'vehicles', 'space', 'heroes', 'play', 'kids', 'my']; // folders in lib/pages, in this order; my: his own (owner 30 Nov: no names, four of its pictures)
+const HIDDEN = 'coloring-book-hidden-pages'; // pages the owner took out with Ctrl+tap, until they are deleted from lib/pages
+const hiddenPages = () => { try { return JSON.parse(localStorage.getItem(HIDDEN)) || []; } catch (e) { return []; } };
+const shownPages = (cat) => { const h = hiddenPages(); return PAGES.filter((q) => q.cat === cat && !h.includes(q.id)); };
+const pagesBox = document.getElementById('pages'), pageFile = document.getElementById('pagefile');
+function pagesView(back) { // an empty view with its close button (back: to the categories, else closes)
+  pagesBox.innerHTML = '';
+  const close = document.createElement('button'); close.className = 'btn'; close.dataset.id = 'pages-close'; pagesBox.appendChild(close);
+  const cc = document.createElement('canvas'); close.appendChild(cc);
+  close.addEventListener('pointerdown', (e) => { e.preventDefault(); if (back) openPages(); else pagesBox.classList.add('hide'); });
+  pagesBox.classList.remove('hide'); drawIcon({ b: close, c: cc, draw: ICON_CLOSE }); pagesBox.scrollTop = 0;
+}
+function pageCard(th, id, onTap, cls) { // th: one small picture, a list of up to four (a folder: thrown sheets), or none (the + to import)
+  const card = document.createElement('button'); card.className = 'card' + (cls ? ' ' + cls : ''); card.dataset.id = id;
+  const ths = Array.isArray(th) ? th : th ? [th] : [];
+  if (!ths.length) { const c = document.createElement('canvas'); c.className = 'add'; card.appendChild(c); requestAnimationFrame(() => { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1; c.width = r.width * d; c.height = r.height * d; const x = c.getContext('2d'); x.scale(c.width / 100, c.height / 100); ICON_ADD(x); }); }
+  else if (cls === 'folder') ths.forEach((t, i) => { const im = document.createElement('img'); im.src = t; im.loading = 'lazy'; im.className = 'sheet s' + i + ' of' + ths.length; card.appendChild(im); });
+  else { const im = document.createElement('img'); im.src = ths[0]; im.loading = 'lazy'; card.appendChild(im); }
+  card.addEventListener('click', onTap); pagesBox.appendChild(card); return card;
+}
+const ICON_ADD = (c) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(50, 25); c.lineTo(50, 75); c.moveTo(25, 50); c.lineTo(75, 50); c.stroke(); }; // import a picture (drawn on a square canvas, so it stays round and centred)
+const myPages = async () => ((await req('readonly', (s) => s.getAll(), 'mypages')) || []).sort((a, b) => a.time - b.time);
+async function openPages() {
+  if (stroke || filling) return; closePop(); pagesView(false);
+  const mine = await myPages();
+  const at = new Map(PAGES.map((q, i) => [q.id, i])), mean = (c) => { const l = shownPages(c); return l.length ? l.reduce((t, q) => t + at.get(q.id), 0) / l.length : 1e9; }; // PAGES runs easiest first
+  for (const cat of CATS.filter((c) => c !== 'my').sort((a, b) => mean(a) - mean(b)).concat('my')) { // owner 30 Nov: folders easiest first too, his own last
+    const list = cat === 'my' ? mine : shownPages(cat); if (!list.length && cat !== 'my') continue;
+    pageCard(list.slice(0, 4).map((q) => q.src), 'pagecat-' + cat, () => openCategory(cat), 'folder'); // the pages themselves: sharp when drawn small
+  }
+}
+async function openCategory(cat) {
+  pagesView(true);
+  const pick = (id) => async () => { pagesBox.classList.add('hide'); await newPicture(null, id); };
+  if (cat === 'my') { pageCard(null, 'page-import', () => { pageFile.value = ''; pageFile.click(); });
+    for (const pg of await myPages()) { const card = pageCard(pg.src, 'page-' + pg.id, pick(pg.id));
+      const bin = makeBtn(card, 'pagedel-' + pg.id, (c) => binDraw(bin)(c), async () => { // delete his picture: the same two presses as the gallery
+        if (delArmed !== bin) { armDelete(bin); return; } disarmDelete(); await req('readwrite', (s) => s.delete(pg.id), 'mypages'); openCategory('my'); });
+      bin.classList.add('bin'); requestAnimationFrame(() => { const o = buttons.find((q) => q.b === bin); if (o) drawIcon(o); }); }
+    return; }
+  for (const pg of shownPages(cat)) { const card = pageCard(pg.src, 'page-' + pg.id, (e) => { // the page itself (big and sharp at three a row), not its small picture // owner 30 Nov: Ctrl+tap takes a page out (for him only) and logs it, to delete it from lib/pages
+    if (!e.ctrlKey) { pick(pg.id)(); return; }
+    const h = hiddenPages(); h.push(pg.id); localStorage.setItem(HIDDEN, JSON.stringify(h)); card.remove();
+    console.log('DELETE lib/pages/' + pg.id + '.png'); console.log('ALL TAKEN OUT: ' + JSON.stringify(h)); }); }
+}
+pageFile.addEventListener('change', async () => { // his own pictures become outline pictures: pure black and white (darker than 180 is line, as the page tools do), at most the paper's size
+  let t = Date.now();
+  for (const f of pageFile.files) {
+    try { const im = new Image(); im.src = URL.createObjectURL(f); await im.decode();
+      const s = Math.min(1, FH / im.height, FW / im.width), w = Math.round(im.width * s), h = Math.round(im.height * s), c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+      const d = x.getImageData(0, 0, w, h); for (let k = 0; k < w * h; k++) { const v = (d.data[k * 4] * 0.299 + d.data[k * 4 + 1] * 0.587 + d.data[k * 4 + 2] * 0.114) < 180 ? 0 : 255; d.data[k * 4] = d.data[k * 4 + 1] = d.data[k * 4 + 2] = v; d.data[k * 4 + 3] = 255; }
+      x.putImageData(d, 0, 0);
+      await req('readwrite', (q) => q.put({ id: 'my/' + (t++), time: t, src: c.toDataURL('image/png') }), 'mypages');
+      URL.revokeObjectURL(im.src); } catch (e) { console.error(e); } }
+  openCategory('my');
+});
 
 // SECTION: GUIDE -- another picture to follow, see-through on top of the paint (the paint never covers it)
 const guide = { src: null, on: true }, guideImg = document.getElementById('guide'), guideFile = document.getElementById('guidefile');
@@ -1054,11 +1228,12 @@ const ICON_CLOSE = (c) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 12; c.lineC
 let cur = { id: Date.now() }, isChanged = false, saveTimer = 0;
 function changed() { isChanged = true; clearTimeout(saveTimer); saveTimer = setTimeout(() => save(), 2000); }
 let dbp = null;
-function db() { if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.open('coloring-book', 1); r.onupgradeneeded = () => r.result.createObjectStore('pictures', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return dbp; }
-function req(mode, fn) { return db().then((d) => new Promise((res, rej) => { const t = d.transaction('pictures', mode), q = fn(t.objectStore('pictures')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); })); }
+// the stores: pictures (the gallery), mypages (outline pictures he imported, OUTLINE)
+function db() { if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.open('coloring-book', 2); r.onupgradeneeded = () => { for (const n of ['pictures', 'mypages']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return dbp; }
+function req(mode, fn, store = 'pictures') { return db().then((d) => new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); })); }
 async function gz(u8) { return await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); }
 async function gunz(b) { return new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
-function thumb() { render(); if (stickDirty) drawStickers(); const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.drawImage(view, 0, 0, 320, 200); x.drawImage(document.getElementById('stick'), 0, 0, 320, 200); return c.toDataURL('image/jpeg', 0.8); }
+function thumb() { render(); if (stickDirty) drawStickers(); const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.drawImage(view, 0, 0, 320, 200); x.drawImage(linesCv, 0, 0, 320, 200); x.drawImage(document.getElementById('stick'), 0, 0, 320, 200); return c.toDataURL('image/jpeg', 0.8); }
 let saving = Promise.resolve();
 function save() {
   saving = saving.then(async () => {
@@ -1068,7 +1243,7 @@ function save() {
     const { A, H } = readVisible(), qa = new Uint8Array(N * 3), qh = new Uint8Array(N);
     for (let i = 0; i < N * 3; i++) qa[i] = Math.min(255, Math.round(A[i] * 64));
     for (let i = 0; i < N; i++) qh[i] = Math.min(255, Math.round(H[i] * 127.5));
-    const rec = { id: cur.id, time: Date.now(), thumb: thumb(), a: await gz(qa), h: await gz(qh), st: JSON.stringify(stickers), canvas: st.canvas, guide: guide.src };
+    const rec = { id: cur.id, time: Date.now(), thumb: thumb(), a: await gz(qa), h: await gz(qh), st: JSON.stringify(stickers), canvas: st.canvas, guide: guide.src, page: outline.id };
     await req('readwrite', (s) => s.put(rec));
   }).catch((e) => console.error(e));
   return saving;
@@ -1083,18 +1258,19 @@ async function load(id) {
   for (let k = 0; k < N; k++) { f[k * 4] = qa[k * 3] / 64; f[k * 4 + 1] = qa[k * 3 + 1] / 64; f[k * 4 + 2] = qa[k * 3 + 2] / 64; f[k * 4 + 3] = qh[k] / 127.5; }
   useCanvas(rec.canvas || 'wc'); blank(); for (const T of [PIC, UNDER]) { gl.bindTexture(gl.TEXTURE_2D, T.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CW, CH, gl.RGBA, gl.FLOAT, f); } version++; // saved pictures are dry: what shows becomes what is under
   stickers = JSON.parse(rec.st); stickDirty = true; cur = { id }; isChanged = false; guide.src = rec.guide || null; guide.on = false; showGuide(); // owner 23 Nov: a kept picture opens with its guide hidden
-  resetUndo(); renderAll(); return true;
+  await setPage(rec.page || null); resetUndo(); renderAll(); return true;
 }
-async function newPicture(canvas) { // a new picture on the same canvas, or on the one picked
-  if (stroke) return; finishWater(); await save();
+async function newPicture(canvas, page) { // a new picture on the same canvas, or on the one picked; page: an outline picture to colour in (OUTLINE)
+  if (stroke || filling) return; finishWater(); await save();
   if (canvas) useCanvas(canvas);
-  blank(); stickers = []; stickDirty = true; cur = { id: Date.now() }; isChanged = false; guide.src = null; showGuide(); resetUndo(); renderAll(); refresh();
+  blank(); stickers = []; stickDirty = true; cur = { id: Date.now() }; isChanged = false; guide.src = null; showGuide(); await setPage(page || null); resetUndo(); renderAll(); refresh();
+  if (page) changed();
 }
 async function deletePicture() { // the open picture is removed from the gallery; the newest other one opens, or a new page
   if (stroke) return; finishWater(); clearTimeout(saveTimer); isChanged = false; await saving;
   await req('readwrite', (s) => s.delete(cur.id));
   const all = (await req('readonly', (s) => s.getAll())) || []; all.sort((a, b) => b.time - a.time);
-  if (all.length) await load(all[0].id); else { blank(); stickers = []; stickDirty = true; cur = { id: Date.now() }; guide.src = null; showGuide(); resetUndo(); renderAll(); }
+  if (all.length) await load(all[0].id); else { blank(); stickers = []; stickDirty = true; cur = { id: Date.now() }; guide.src = null; showGuide(); await setPage(null); resetUndo(); renderAll(); }
   refresh();
 }
 const gal = document.getElementById('gal');
