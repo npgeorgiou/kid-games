@@ -1,4 +1,4 @@
-// A slot machine for any game (taken out of Οι Άποικοι, 28 Nov 2026, where it was a jar's prize from 25 to 28 Nov).
+// A slot machine for any game (taken out of Δύο Νήσοι, 28 Nov 2026, where it was a jar's prize from 25 to 28 Nov).
 // The model, in four parts:
 // 1. Each wheel carries the same faces in its own shuffled order; a spin gives each spun wheel a random face.
 // 2. The player keeps wheels (a clamp on each) and pays `cost` for each spin of the others; he stops whenever he likes by taking the tray.

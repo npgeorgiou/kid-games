@@ -2,7 +2,7 @@
 import sys, numpy as np
 from PIL import Image
 from scipy import ndimage
-U = '/mnt/user-data/uploads/'; OUT = next((x for x in sys.argv[1:] if not x.startswith('--')), None) or '/home/claude/kid-games/games/oi-apoikoi/art/avatars/'
+U = '/mnt/user-data/uploads/'; OUT = next((x for x in sys.argv[1:] if not x.startswith('--')), None) or '/home/claude/kid-games/games/dyo-nisoi/art/avatars/'
 ANIMALS = ['hamster', 'bunny', 'chick', 'cat', 'dog', 'frog']; FACES = ['neutral', 'happy', 'excited', 'surprised', 'sad']
 MAIN, STARS = U + 'b09c492f-image.webp', U + '398ade37-image.webp'  # owner 27 Nov: all faces from the sheet without lines, the excited ones (star eyes) from the other
 COLS = [215, 422, 658, 897, 1156, 1376]; ROWS = [62, 195, 310, 422, 535, 645, 768]  # the sheets' cells: names left of 215, titles above 62, column lines at 422, 658, 897, 1156

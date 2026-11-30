@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Οι Άποικοι</title>
+<title>Δύο Νήσοι</title>
 <style>
 html, body { margin: 0; height: 100%; overflow: hidden; background: #efe4cc; touch-action: none; user-select: none; }
 canvas { display: block; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; }
@@ -13,7 +13,7 @@ canvas { display: block; position: fixed; left: 0; top: 0; width: 100vw; height:
 <body>
 <canvas id="under"></canvas><canvas id="water"></canvas><canvas id="land"></canvas><canvas id="c"></canvas>
 <script>
-// Οι Άποικοι: a prototype of the rules in design.md, in the new look (design.md section 3): a sea board in isometric view, land pictures, material pictures.
+// Δύο Νήσοι: a prototype of the rules in design.md, in the new look (design.md section 3): a sea board in isometric view, land pictures, material pictures.
 // The model, in plain words:
 // 1. A round: 4 tiles are dealt one by one from the pile; players pick in turn (the token holder first, else the kid) and the picker takes the tile.
 //    A tile you can't place is greyed for you; with nothing to pick your turn passes and the other plays again.
@@ -28,7 +28,7 @@ canvas { display: block; position: fixed; left: 0; top: 0; width: 100vw; height:
 const LANDS = ['wheat', 'plains', 'vineyard', 'forest', 'mountain', 'town'], MATERIALS = ['grain', 'meat', 'grapes', 'timber', 'stone', 'statue'];  // owner 25 Nov: his pictures (art/materials/*.png)  // the six lands and their materials (owner 25 Nov, design 3), most common first (in design.md's order: built for now)
 const COLOUR_IDS = LANDS.map((c, k) => k), noGoods = () => LANDS.map(() => 0);
 const HALVES = [10, 10, 9, 9, 9, 9];  // the 56 halves of the 28 tiles, per colour (owner 25 Nov)
-const BORDER = ['#22a33a', '#d42a2a'], TINT = ['#eef8e6', '#fbebe8'];  // the kid's land green, the PC's red; their areas' light tints
+const FOE_TINT = 0.3, FOE_LINE = 3.5, BORDER = ['#22a33a', '#d42a2a'], TINT = ['#eef8e6', '#fbebe8'];  // the kid's land green, the PC's red; their areas' light tints
 const GLOW = ['#10d838', '#f0222f'], GLOW_PULSE_MS = 4000, GLOW_SIZE = 32, GLOW_CORE = 0.3;  // owner 27 Nov: the turn's glow in the players' green and red, vivid but not neon, pulsing slowly; its size (at a 1920 x 1080 screen) and its solid band by the sticker (a share of its size)
 const ANIMALS = ['hamster', 'bunny', 'chick', 'cat', 'dog', 'frog'], MOOD_MS = 2200, POKE_MS = 450;  // owner 27 Nov: a tap on his sticker makes it happy for a moment  // owner 27 Nov: each player a sticker of an animal (a random pair each game); a face shows MOOD_MS after what made it, then neutral again
 const JAR_MIX = { empty: 10, coins: 53, coins2: 10, tile: 3, changer: 3, first: 3, jar: 8, set: 10 };  // what jars hold, per 100 jars (owner 25 Nov; owner 28 Nov: no slot machine, its share to the single coin; then bee, extra tile and land changer 3 each, the 7 freed to the single coin)
@@ -64,7 +64,7 @@ const SOUNDS = {  // kind and its notes (Hz)
   extrain: ['chime', [784, 1047]], extratake: ['knock', [560]], extraback: ['knock', [340]], changerin: ['chime', [880, 1175]], changerturn: ['knock', [470]], changerback: ['knock', [330]],
   changerdrop: ['chime', [523, 784, 1047]], leave: ['knock', [260]], beefly: ['whoosh', []], tilesback: ['knock', [300]], endcoin: ['clink', [1568]], again: ['chime', [523, 784]], button: ['knock', [400]],
   victory: ['chime', [523, 659, 784, 1047, 784, 1047, 1319]], popper: ['whoosh', []],
-  poke: ['chime', [988, 1319]], watertap: ['splash', []], rubymove: ['whoosh', []], rubyout: ['chime', [1175, 880, 659]], rubyin: ['chime', [659, 880, 1175]],
+  poke: ['chime', [988, 1319]], watertap: ['splash', []], rubymove: ['whoosh', []], rubyout: ['chime', [1175, 880, 659]], rubyin: ['chime', [659, 880, 1175]], nothing: ['chime', [440, 415, 392, 311]],
 };
 let audio = null, heard = [];  // heard: every sound played in this game, in order, with its time (the flows read it)
 function noise(len) { const b = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; const n = audio.createBufferSource(); n.buffer = b; return n; }
@@ -155,7 +155,7 @@ function ask(kind, who, extra) {
 }
 function answer(v) { const w = wait; wait = null; if (!press || !press.taking) press = null; w.res(v); }  // a press that takes a tile lives on as its drag
 async function choose(kind, who, extra, pcMoves) {  // a human answers by tapping; the PC's hand makes its moves on the same screen
-  const my = G, chosen = ask(kind, who, extra);
+  const my = G, chosen = ask(kind, who, { ...extra, pc: pcMoves });
   if (!G.players[who].human) { G.hand.pace = kind === 'jar' ? JAR_PACE : 1; await pause(kind === 'jar' ? 80 / JAR_PACE : BEAT_MS); if (G === my) await pcMoves(); }  // owner 25 Nov: the PC opens jars and moves faster
   return chosen;
 }
@@ -317,17 +317,16 @@ async function play() {
     G.players.forEach(p => { p.got = 0; });
     G.draft = [null, null, null, null];  // dealt one by one from the pile (owner 25 Nov)
     for (let k = 0; k < 4 && G.bag.length; k++) { const t = G.bag.shift(); sound('deal'); await fly({ k: 'tile', cs: t, r: PILE_TURN, r1: slotTurn(k) }, pileTop(), draftSlot(k), DEAL_MS); if (G !== my) return; G.draft[k] = t; }  // a dealt tile turns on its way from the pile's turn to its place's
-    let beeDue = null; const beeGoes = () => { if (beeDue != null) { sendBee(beeDue); beeDue = null; } };
+    let beeDue = false; const beeGoes = () => { if (beeDue) { sendBee(G.first); beeDue = false; } };  // to whoever plays first next round at that moment (a bee won from a jar before he picked counts)
     let turn = G.first, firstTurn = true, passes = 0, passed = null, next = null;  // next: a market tile he grabbed while holding another  // the bee's holder plays first
     while (G === my && G.draft.some(t => t) && passes < 2) {
       const other = 1 - turn, P = G.players;
       if (P[turn].got >= 2 && P[other].got < 2 && passed !== other) turn = 1 - turn;  // 2 tiles each, unless the other has just passed
-      await setTurn(turn); if (G !== my) return; if (firstTurn) { firstTurn = false; G.first = 1 - turn; beeDue = G.first; }  // owner 27 Nov: the other plays first next round; owner 28 Nov: the bee flies to him once this player has picked a piece (or passed)
+      await setTurn(turn); if (G !== my) return; if (firstTurn) { firstTurn = false; G.first = 1 - turn; beeDue = true; }  // owner 27 Nov: the other plays first next round; owner 28 Nov: the bee flies to him once this player has picked a piece (or passed)
       if (!G.draft.some((t, k) => pickable(k, turn))) { await pass(turn); beeGoes(); passes++; passed = turn; turn = 1 - turn; continue; }
-      passes = 0; passed = null;
-      const k = next ?? await pick(turn); next = null; if (G !== my) return; if (!k.changer) beeGoes();
-      if (k.extra != null) { await useExtra(turn, k.extra); if (G !== my) return; continue; }  // owner 28 Nov: a free action: his turn goes on
-      if (k.changer) { await useChanger(turn); if (G !== my) return; continue; }
+      const k = next ?? await pick(turn); next = null; if (G !== my) return;
+      if (await freeAction(turn, k)) { if (G !== my) return; continue; }  // owner 28 Nov: a free action: his turn goes on; owner 30 Nov: it neither sends the bee nor ends a pass (it once gave the turn away)
+      passes = 0; passed = null; beeGoes();  // owner 30 Nov: the bee flies only when a market tile is picked
       sound('pick');
       const tile = G.draft[k]; G.draft[k] = null; P[turn].got++;  // the picker takes it (owner 24 Nov: no bidding)
       const placed = await place(turn, tile, draftSlot(k), draftSlot(k), slotTurn(k)); if (G !== my) return;
@@ -347,18 +346,26 @@ async function play() {
     await pause(ROUND_END_MS); if (G !== my) return;  // goods left carry over to the next round (owner 24 Nov)
   }
   if (G !== my) return;
+  // owner 30 Nov: the game does not end while a player has an extra tile that fits: each such player plays on with what he keeps, his first player first
+  for (const i of [G.first, 1 - G.first]) while (G === my && (await settled(), G === my) && G.players[i].extras.some(e => e && fits(e.cs, i))) { await setTurn(i); if (G !== my) return; await freeAction(i, await pick(i)); }
+  if (G !== my) return;
   const [a, b] = G.players.map(p => p.coins);  // the end (owner 25 Nov): each player's coins fly, last first, from his area into his pile over the board
   G.winner = a > b ? 0 : b > a ? 1 : -1; G.ending = [0, 0]; G.piled = [0, 0];  // ending: coins that have left his area; piled: coins landed in his pile
   await Promise.all(G.players.flatMap((p, i) => [...Array(p.coins).keys()].map(n => pause(n * 60).then(() => {
     if (G !== my) return; const k = G.ending[i]++;
     return fly({ k: 'coin', r: stock(i).cr }, coinSpot(i, p.coins - 1 - k), endCoin(i, k), COIN_FLY, { z1: END_COIN() / stock(i).cr }).then(() => { if (G === my) { G.piled[i]++; sound('endcoin'); } });
   }))));
-  if (G !== my) return; G.over = true; G.overAt = performance.now(); render(); celebrate();  // the winner is told once his coins are in place
+  if (G !== my) return; await rubyToEnd(); if (G !== my) return; G.over = true; G.overAt = performance.now(); render(); celebrate();  // the winner is told once his coins are in place
+}
+async function freeAction(i, k) {  // what he keeps, used for free (owner 28 Nov): true when the pick was one
+  if (k.extra != null) { await useExtra(i, k.extra); return true; }
+  if (k.changer) { await useChanger(i); return true; }
+  return false;
 }
 function pickAnimals() { const a = ANIMALS[Math.floor(rnd2() * ANIMALS.length)], rest = ANIMALS.filter(x => x !== a); return [a, rest[Math.floor(rnd2() * rest.length)]]; }  // looks only: never the game's own random source
 const OTHER_FEELS = { excited: 'surprised', sad: 'happy' };  // owner 27 Nov: the other player reacts too: shocked when this one is thrilled, happy when he is sad
 const JAR_FEELS = { coins: 'happy', coins2: 'excited', first: 'happy', jar: 'happy', set: 'happy', tile: 'excited', changer: 'excited', empty: 'sad' };  // owner 27 Nov: an extra tile excites him; what a jar's prize makes him feel when he sees it (surprised is a shock: something bad)
-function feel(i, face, ms = MOOD_MS) { const t0 = performance.now(); G.moods[i] = { face, t0, ms }; if (OTHER_FEELS[face] && ms === MOOD_MS) G.moods[1 - i] = { face: OTHER_FEELS[face], t0, ms }; }  // what just happened to player i shows on his sticker, and on the other's
+function feel(i, face, ms = MOOD_MS) { const t0 = performance.now(); G.moods[i] = { face, t0, ms }; if (ms === MOOD_MS) G.moods[1 - i] = OTHER_FEELS[face] ? { face: OTHER_FEELS[face], t0, ms } : null; }  // owner 30 Nov: the other's old face never lingers over a new event (it looked glad at the kid's luck)  // what just happened to player i shows on his sticker, and on the other's
 function moodOf(i) {  // his sticker's face: at the end, won (excited), lost (sad) or level (happy); else the last thing that happened to him, for MOOD_MS; else neutral
   if (G.over) return G.winner === i ? 'excited' : G.winner < 0 ? 'happy' : 'sad';
   const m = G.moods[i]; return m && performance.now() - m.t0 < m.ms ? m.face : 'neutral';
@@ -390,7 +397,7 @@ const pickable = (k, i) => fits(G.draft[k], i);  // fits his land
 function pick(i) {
   let best = -1, bw = null; G.draft.forEach((t, k) => { if (!pickable(k, i)) return; const w = bestPlace(t, i).worth; if (better(w, bw)) { bw = w; best = k; } });  // the tile whose best place is worth most
   const p = G.players[i], spare = p.extras.findIndex(e => e && e.here && fits(e.cs, i)), paint = p.changer && p.changer.here ? bestPaint(i) : null;  // the PC uses what it keeps first: an extra tile that fits, the land changer if it makes a jar
-  return choose('pick', i, {}, () => pcTap(spare >= 0 ? 'extra-' + spare : paint && paint.worth.jars ? 'changer' : 'draft-' + best));
+  return choose('pick', i, {}, () => pcTap(spare >= 0 ? 'extra-' + spare : paint ? 'changer' : 'draft-' + best));
 }
 function litLand(edges) {  // the land each connection lights (owner 25 Nov): its colour's connected squares, both players', spreading out from it (the standard flood fill,
   // breadth first, from every touched edge at once: a ripple); each lit square gives one material of its colour, flying from it, when the ripple reaches it (step: its distance)
@@ -449,7 +456,16 @@ function paintWorth(i, x, y, c) {  // what the changer gives on square (x, y) tu
   return { jars: edges.length + g.reduce((a, n) => a + Math.floor(n / JAR_GOODS), 0), lit: lit.length };
 }
 const paintable = (i, sq, c) => sq.c !== c && G.tiles.get(sq.t).o === i;  // owner 28 Nov: the changer turns a square of his own land (a tile he placed) to another land
-function bestPaint(i) { let best = null; for (const sq of G.cells.values()) for (const c of COLOUR_IDS) if (paintable(i, sq, c)) { const w = paintWorth(i, sq.x, sq.y, c); if (!best || better(w, best.worth)) best = { x: sq.x, y: sq.y, c, worth: w }; } return best; }
+// The PC's land changer (owner 30 Nov: it used it on its first move and then had too few lands to place tiles): 1. only a change that makes a jar; 2. and that leaves at least as many
+// tiles left (pile and market) able to fit its land as before; 3. of those, the best for this turn.
+function bestPaint(i) {
+  const list = []; for (const sq of G.cells.values()) for (const c of COLOUR_IDS) if (paintable(i, sq, c)) { const w = paintWorth(i, sq.x, sq.y, c); if (w.jars) list.push({ x: sq.x, y: sq.y, c, worth: w }); }
+  list.sort((a, b) => better(a.worth, b.worth) ? -1 : better(b.worth, a.worth) ? 1 : 0);
+  const now = fitsLeft(i); return list.find(p => tryPaint(p, () => fitsLeft(i)) >= now) || null;
+}
+const fitsLeft = i => G.bag.concat(G.draft.filter(t => t)).filter(t => fits(t, i)).length;
+function tryPaint({ x, y, c }, look) { const sq = G.cells.get(key(x, y)), t = G.tiles.get(sq.t), h = halves(t.x, t.y, t.r).findIndex(([u, v]) => u === x && v === y), old = t.cs, was = sq.c;  // the board as if the square were changed, then as it was
+  mark(t); t.cs = old.slice(); t.cs[h] = c; mark(t); sq.c = c; const v = look(); mark(t); t.cs = old; mark(t); sq.c = was; return v; }
 async function pcPaint(sp) {  // the PC's hand taps the changer to the land it wants, then grabs it, drags it onto the square and lets go
   const my = G, w = wait, live = () => G === my && wait === w, ch = G.players[w.who].changer;
   while (live() && ch.c !== sp.c) { await handTap(w.pos[0], w.pos[1]); if (live()) cycleChanger(w.who); await pause(200); }
@@ -499,7 +515,9 @@ async function openJars(i, coming = Promise.resolve()) {  // coming: what is sti
     const show = { who: i, j, at: [at[0], at[1] - JAR_SIZE() * 1.2] };
     const run = j.k === 'jar' ? jarInJar(i, { slot: jar.slot, fresh: true, born: performance.now(), from: at, show: show.at }) : (async () => {
       await fly({ k: 'shown', j, o: i }, at, show.at, RISE_MS, { arc: JAR_SIZE() * 0.6, z0: 0.3 }); if (G !== my) return;  // it jumps out of the jar (owner 25 Nov)
-      G.shown.push(show); sound('reveal'); feel(i, j.k === 'tile' && !j.cs ? 'sad' : JAR_FEELS[j.k] || 'happy'); await pause(SHOW_MS); if (j.k !== 'set') G.shown = G.shown.filter(x => x !== show); if (G !== my) return;  // the set's symbol stays until its last material has left it  // a jar with nothing in it makes him sad
+      const empty = j.k === 'empty' || j.k === 'tile' && !j.cs; G.shown.push(show); sound(empty ? 'nothing' : 'reveal'); feel(i, empty ? 'sad' : JAR_FEELS[j.k] || 'happy'); await pause(SHOW_MS);  // owner 30 Nov: nothing has its failure sound
+      if (empty && G === my) { show.fade = performance.now(); await lastsMs(FADE_MS); }  // owner 30 Nov: the apple fades away
+      if (j.k !== 'set') G.shown = G.shown.filter(x => x !== show); if (G !== my) return;  // the set's symbol stays until its last material has left it  // a jar with nothing in it makes him sad
       await bonus(i, j, show.at); G.shown = G.shown.filter(x => x !== show); rubyCheck();  // the ruby goes where the coins say once the whole prize is in
     })();
     open.add(run); run.then(() => open.delete(run));
@@ -540,7 +558,8 @@ function restart(o = {}) {
   stillWater = o.stillWater ?? params.has('fast');  // a page opened for tests keeps its water still unless the table asks: each new picture of it costs the test run (WARNINGS)
   rnd = o.seed != null ? seeded(o.seed) : Math.random;
   jarQueue.length = 0; (o.jarQueue || []).forEach(j => jarQueue.push(j));
-  spotMemo.clear(); heard = []; flights = []; specks = []; G = { moving: new Set(), fromNowhere: 0, board: 0, round: 0, phase: 'round', first: o.first ?? 0, bee: o.first ?? 0, players: [newPlayer(true), newPlayer(false)], tiles: new Map(), cells: new Map(), draft: [], over: false, overAt: null, ending: null, piled: null, winner: null, turn: null, animals: o.animals || pickAnimals(), moods: [null, null], ruby: null, shown: [], pops: [], shines: [], splashes: [], jarWho: null, parked: false, parking: false, burst: null, dawn: null, passing: null, dragging: false, hand: newHand([0, 0]) };
+  twoHumans = !!o.two;  // owner 30 Nov: a new page always plays against the computer; play again keeps the choice
+  spotMemo.clear(); heard = []; flights = []; specks = []; G = { intro: o.intro ? { phase: 'loading', t0: performance.now() } : null, menu: false, moving: new Set(), fromNowhere: 0, board: 0, round: 0, phase: 'round', first: o.first ?? 0, bee: o.first ?? 0, players: [newPlayer(true), newPlayer(twoHumans)], tiles: new Map(), cells: new Map(), draft: [], over: false, overAt: null, ending: null, piled: null, winner: null, turn: null, animals: o.animals || pickAnimals(), moods: [null, null], ruby: null, shown: [], pops: [], shines: [], splashes: [], jarWho: null, parked: false, parking: false, burst: null, dawn: null, passing: null, dragging: false, hand: newHand([0, 0]) };
   STARTS.forEach(([x, y, r], k) => put({ id: 's' + k, cs: [0, 1], x, y, r, o: k, start: true }));
   (o.tiles || []).forEach(([x, y, r, a, b, own]) => put({ id: 't' + (tileNo++), cs: [a, b], x, y, r, o: own }));
   G.players.forEach((p, k) => { p.coins = (o.coins || [0, 0])[k]; if (o.goods) p.goods = o.goods[k].slice();  // a saved game: each player's coins and goods, his extra tiles and his land changer (null: none; -1: striped)
@@ -548,7 +567,16 @@ function restart(o = {}) {
   const [c0, c1] = G.players.map(p => p.coins), lead = c0 > c1 ? 0 : c1 > c0 ? 1 : null; G.ruby = { from: lead, to: lead, t0: 0 };  // a saved game's ruby is where it was: no forming
   G.bag = o.bag ? o.bag.map(t => t.slice()) : makeBag().slice(0, o.deck ?? undefined);  // deck: how many tiles the pile holds (a test setting: a short game; all of them when not given)
   G.hand = newHand(homeSpot());
-  play();
+  if (!G.intro) { play(); return; }
+  const my = G; Promise.all([pause(LOAD_MS), picsReady]).then(() => { if (G === my) G.intro.phase = 'choose'; });  // owner 30 Nov: a loading screen of LOAD_MS (longer only if the pictures are not in), then the choice
+}
+// Who plays (owner 30 Nov): 1. a new page shows the loading screen, then two slabs over the board, two people or a person and the computer; the choice starts the game;
+// 2. the settings stone shows the same choice as two long stone buttons, the chosen one down; a press switches at once (the computer takes over a turn it finds waiting); 3. play again keeps it.
+const LOAD_MS = 2000; let twoHumans = false;
+function setMode(two) {
+  twoHumans = two; G.players[1].human = two;
+  if (G.intro) { G.intro = null; play(); return; }
+  if (!two && wait && wait.who === 1) { press = null; G.hand.pace = wait.kind === 'jar' ? JAR_PACE : 1; wait.pc(); }
 }
 
 // SECTION: LAYOUT -- the market band on top, the sea board below it in isometric view, each player's area in the two triangles beside the board on his side
@@ -557,7 +585,7 @@ function restart(o = {}) {
 // strip at the board's side corner: his face in the thin top corner beside the market, his materials in columns from the top beside the screen edge, his coins in the bottom triangle.
 const cv = document.getElementById('c'); let cx = cv.getContext('2d');  // cx: where shapes are drawn: the screen, or the board's own picture while it is made
 let W = 0, H = 0, buttons = [], drawn = [];
-function btn(id, x, y, w, h, fn) { const t = cx.getTransform(), d = devicePixelRatio || 1; buttons.push({ id, x: (t.a * x + t.e) / d, y: (t.d * y + t.f) / d, w: w * t.a / d, h: h * t.d / d, fn }); }  // where it is on screen, whatever the drawing's scale
+function btn(id, x, y, w, h, fn, always = false) { const t = cx.getTransform(), d = devicePixelRatio || 1; buttons.push({ id, x: (t.a * x + t.e) / d, y: (t.d * y + t.f) / d, w: w * t.a / d, h: h * t.d / d, fn, always }); }  // always: it works whoever's turn it is  // where it is on screen, whatever the drawing's scale
 // Owner 25 Nov (things flying looked doubled, jumping): the screen is 4 canvases stacked, so a frame redraws only what moves; the browser lays them over each other at no cost.
 // under: the areas and the still sea (drawn again when they change); water: the moving light on the sea (every frame, at most 1 pixel per screen point: it is soft);
 // land: the board's land (drawn again when it changes); c: everything else (every frame, mostly small things).
@@ -909,7 +937,8 @@ function stonesOverWater() {  // owner 27 Nov: the stones in front of the pool c
 }
 function landBehindStones() {  // owner 28 Nov: tiles on the pool's front edge squares are hidden behind the stones in front of the pool, never drawn over them: the land is cut away under their tops below the pool's front edges
   const { cx: X, a, c } = boardDiamond(), Y = boardDiamond().cy - poolWall(); cx.save(); cx.beginPath();  // the front edges at the stones' top (the pool's wall stands above the water) [[0, Y], [X - a, Y], [X, Y + c], [X + a, Y], [W, Y], [W, H], [0, H]].forEach(q => cx.lineTo(...q)); cx.closePath(); cx.clip();
-  cx.globalCompositeOperation = 'destination-out'; for (const b of blocks()) { shapePath(b.top, 0, 0, b.round); cx.fill(); for (const q of b.sides) { shapePath(q.strip); cx.fill(); } } cx.restore();  // owner 28 Nov: its bevel and its wall toward the pool too
+  cx.globalCompositeOperation = 'destination-out'; for (const b of blocks()) { if (b.top.reduce((n, q) => n + q[1], 0) / b.top.length < boardDiamond().cy) continue;  // owner 30 Nov: only the stones in front of the pool (lower than its middle) hide land; those behind it never do
+    shapePath(b.top, 0, 0, b.round); cx.fill(); for (const q of b.sides) { shapePath(q.strip); cx.fill(); } } cx.restore();  // owner 28 Nov: its bevel and its wall toward the pool too
 }
 const GROOVE = 3;  // owner 27 Nov: the slot a button sits in: a dark groove this wide round its base (at a 1920 x 1080 screen)
 function groove(b) { const w = GROOVE * UI(); cx.save(); shapePath(b.base, 0, 0, b.round); cx.strokeStyle = STONE.floor; cx.lineWidth = 2 * w; cx.stroke(); cx.restore(); }  // its outer half shows; the button covers the rest
@@ -1028,15 +1057,17 @@ const LAND_MS = 280;  // routine: short
 function bounce(t) { const u = fast || !t.landed ? 1 : (performance.now() - t.landed) / LAND_MS; return u >= 1 ? 1 : 1 + 0.08 * Math.cos(2 * Math.PI * u) * (1 - u); }
 // The board's picture (sea, land, borders) only changes when the board does: it is made once onto its own canvas and that is drawn each frame.
 // A tile still bouncing in is left out of it and drawn on top, so its bounce shows; the picture is made again once it has settled.
-function landShapes(skip, bands, lifted) {  // lifted: squares jumping, drawn on their own; bands: a tile is out, so each player's land shows its border  // every square of land (blocks: walls, top, things) and the borders, drawn where cx points, over nothing: the sea and its motion are under it; skip: tiles drawn on their own
+function landShapes(skip, foe, lifted) {  // lifted: squares jumping, drawn on their own; foe: a player holds a piece, so the other's land is lit in the other's colour (null: none)  // every square of land (blocks: walls, top, things) and the borders, drawn where cx points, over nothing: the sea and its motion are under it; skip: tiles drawn on their own
   const { hh } = L(), cells = [...G.cells.values()].filter(c => !skip.has(c.t) && !lifted.has(key(c.x, c.y))), land = new Map(cells.map(c => [key(c.x, c.y), c]));
   const order = cells.slice().sort((a, b) => a.x + a.y - b.x - b.y || a.x - b.x);  // back to front: a square's walls go under the squares in front of it
-  const borders = [], wv = waterDrop();
-  // owner 25 Nov: while a tile is out, each player's land shows its border in his colour; owner 26 Nov: it colours the land's walls that stand out of the sea (its front sides facing the water),
-  // a little see-through, nothing over the land's top; each wall's band is drawn with its square, so the land in front covers it (no see-through land)
-  order.forEach(c => { groundAt(c.c, ...squareCentre(c.x, c.y), 1, false, true); if (!bands || c.o == null) return;
-    [0, 1].forEach(d => { const [dx, dy] = DIRS[d]; if (G.cells.get(key(c.x + dx, c.y + dy))) return; const [e0, e1] = sideEnds(c.x, c.y, d);
-      cx.beginPath(); cx.moveTo(...e0); cx.lineTo(...e1); cx.lineTo(e1[0], e1[1] + wv); cx.lineTo(e0[0], e0[1] + wv); cx.closePath(); cx.globalAlpha = 0.55; cx.fillStyle = BORDER[c.o]; cx.fill(); cx.globalAlpha = 1; borders.push({ k: 'shoreband', o: c.o }); }); });
+  const borders = [];
+  // owner 30 Nov (it was a band on the walls, not seen enough): while a player holds a piece, the other's land is lit in the other's colour: a light tint over each square's ground,
+  // under what stands on it, and a line round the whole land; the pictures stay as they are
+  order.forEach(c => { groundAt(c.c, ...squareCentre(c.x, c.y), 1, false, true); if (foe == null || c.o !== foe) return;
+    shapePath(squareCorners(...squareCentre(c.x, c.y))); cx.globalAlpha = FOE_TINT; cx.fillStyle = BORDER[foe]; cx.fill(); cx.globalAlpha = 1;
+    cx.strokeStyle = BORDER[foe]; cx.lineWidth = FOE_LINE * UI(); cx.lineCap = 'round'; cx.beginPath();
+    DIRS.forEach(([dx, dy], d) => { const n = G.cells.get(key(c.x + dx, c.y + dy)); if (n && n.o === foe) return; const [e0, e1] = sideEnds(c.x, c.y, d); cx.moveTo(...e0); cx.lineTo(...e1); });
+    cx.stroke(); cx.lineCap = 'butt'; borders.push({ k: 'foeland', o: foe, x: c.x, y: c.y }); });
   const now = performance.now(); order.forEach(c => thingsAt(c.c, ...squareCentre(c.x, c.y), 1, false, { x: c.x, y: c.y, now }));
   return borders;
 }
@@ -1166,7 +1197,7 @@ function drawScene() {  // the band and both areas (one picture for each turn) a
   const full = { x: 0, y: 0, w: W, h: H }, open = openSea();  // the areas and the sea: one picture for each turn; the band on top
   const step = waterStep(), now = step * WATER_STEP;  // the water moves under the land (the land is one still picture over it)
   const areas = layer('areas' + G.turn, [G.turn, pressedBtn, open && open.mark, picReady('things/stone-slab-1') && picReady('things/stone-slab-2')].join(), full, () => { floor(); if (open) cx.drawImage(open, 0, 0, W, H); stoneAreas(); const out = [...areaShapes(0), ...areaShapes(1)]; return [{ k: 'sea', ready: !!open }, { k: 'poolwall', h: poolWall() }, ...out]; });
-  const alive = !fast && [...G.cells.values()].some(c => ['plains', 'wheat', 'forest'].includes(LANDS[c.c])), bands = !!(wait && wait.kind === 'place'), board = layer('board', [G.board, ...skip, ...lifted.keys(), alive ? step : 0, bands].join(), boardBox(), () => landShapes(skip, bands, lifted));  // sheep and wind: drawn again each step
+  const alive = !fast && [...G.cells.values()].some(c => ['plains', 'wheat', 'forest'].includes(LANDS[c.c])), foe = wait && (wait.kind === 'place' || wait.kind === 'paint') && G.players[wait.who].human ? 1 - wait.who : null, board = layer('board', [G.board, ...skip, ...lifted.keys(), alive ? step : 0, foe].join(), boardBox(), () => landShapes(skip, foe, lifted));  // sheep and wind: drawn again each step
   const onPlane = (k, mark, draw) => {  // draw on plane k only when its mark changed; its records kept for the frames between
     if (planeMark[k] === mark) return planes[k].records; const c = planes[k], e = k === 'water' ? WATER_DPR() : (devicePixelRatio || 1), main = cx;
     cx = c.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, c.width, c.height); cx.setTransform(e, 0, 0, e, 0, 0); c.records = draw() || []; cx = main; planeMark[k] = mark; return c.records;
@@ -1351,23 +1382,30 @@ function rubyCheck() {  // the one owner of where the ruby is, asked once a whol
   G.ruby = { from: R.to, to: lead, t0: performance.now() }; lastsMs(R.to != null && lead != null ? RUBY_MOVE_MS : lead == null ? RUBY_OUT_MS : RUBY_IN_MS); sound(R.to == null ? 'rubyin' : lead == null ? 'rubyout' : 'rubymove');
   if (lead != null) feel(lead, 'excited'); else feel(R.to, 'sad');  // the one who takes it is thrilled (the other shocked); the one who loses it to a draw is sad (the other glad)
 }
+async function rubyToEnd() {  // owner 30 Nov: once the coins are counted, the ruby leaves the leader's bottom stone as it bursts, and forms over his slab's pile as it forms on the board
+  const lead = G.ruby.to; if (lead == null) return;
+  G.ruby = { from: lead, to: null, t0: performance.now() }; sound('rubyout'); await lastsMs(RUBY_OUT_MS); if (G.ruby.from !== lead) return;
+  G.ruby = { from: null, to: lead, t0: performance.now(), end: true }; sound('rubyin'); await lastsMs(RUBY_IN_MS);
+}
+function endRubySpot(i) { const r = END_COIN(), top = endCoin(i, Math.min(END_COL, G.players[i].coins) - 1)[1] - r, rr = END_RUBY(); return [endBox().x + endBox().w * (i ? 0.72 : 0.28) + slabTop()[0], top - END_GAP * UI() - rr, rr]; }  // over his tallest column
 const easeOutBack = v => 1 + 2.70158 * Math.pow(v - 1, 3) + 1.70158 * Math.pow(v - 1, 2);  // the standard overshoot: a pop that settles
 function rubyBit(x, y, s, k, a = 1) { cx.globalAlpha = Math.max(0, Math.min(1, a)); cx.beginPath(); cx.moveTo(x, y - s); cx.lineTo(x + s * 0.7, y); cx.lineTo(x, y + s); cx.lineTo(x - s * 0.7, y); cx.closePath(); cx.fillStyle = ['#e0193f', '#ff6b8a', '#ffd1dc', '#b3122f'][k % 4]; cx.fill(); }
 function twinkle(x, y, s, a) { cx.globalAlpha = Math.max(0, Math.min(1, a)); cx.beginPath(); for (let q = 0; q < 8; q++) { const t = q * Math.PI / 4, rr = q % 2 ? s * 0.25 : s; cx.lineTo(x + rr * Math.cos(t), y + rr * Math.sin(t)); } cx.closePath(); cx.fillStyle = '#fff6c8'; cx.fill(); }
-function drawRuby() {  // owner 27 Nov: it flies from player to player slow, fast, slow; it forms from sparkling bits that swirl in and pops into being; when the coins are level it does the same backwards
-  const R = G.ruby, now = performance.now(), moving = R.from != null && R.to != null && R.from !== R.to, ms = moving ? RUBY_MOVE_MS : R.to == null ? RUBY_OUT_MS : RUBY_IN_MS, e = fast || R.from === R.to ? 1 : Math.min(1, (now - R.t0) / ms), u = UI();
-  const one = (x, y, r, z) => { cx.save(); cx.shadowColor = RUBY_SHADOW; cx.shadowOffsetX = cx.shadowOffsetY = RUBY_DROP * r * z; picture('things/ruby', x - r * z, y - r * z, 2 * r * z, 2 * r * z); cx.restore(); };  // owner 27 Nov: its shadow falls as every shadow does, from the sun at the top left
+function drawRuby(atEnd = false) {  // owner 27 Nov: it flies from player to player slow, fast, slow; it forms from sparkling bits that swirl in and pops into being; when the coins are level it does the same backwards
+  const R = G.ruby; if (!!R.end !== atEnd) return; const now = performance.now(), moving = R.from != null && R.to != null && R.from !== R.to, ms = moving ? RUBY_MOVE_MS : R.to == null ? RUBY_OUT_MS : RUBY_IN_MS, e = fast || R.from === R.to ? 1 : Math.min(1, (now - R.t0) / ms), u = UI();
+  const spot = R.end ? endRubySpot : rubySpot, one = (x, y, r, z) => { cx.save(); if (!R.end) cx.shadowColor = RUBY_SHADOW; cx.shadowOffsetX = cx.shadowOffsetY = RUBY_DROP * r * z; picture('things/ruby', x - r * z, y - r * z, 2 * r * z, 2 * r * z); cx.restore(); };  // owner 27 Nov: its shadow falls as every shadow does, from the sun at the top left
   if (R.to == null && (R.from == null || e >= 1)) return;
   if (moving) { const [x0, y0, r0] = rubySpot(R.from), [x1, y1, r1] = rubySpot(R.to), k = easeInOut(e), lift = Math.sin(Math.PI * k) * 140 * u, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k - lift, r = r0 + (r1 - r0) * k;
     for (let n = 1; n <= 5 && e < 1; n++) { const k2 = easeInOut(Math.max(0, e - n * 0.03)); twinkle(x0 + (x1 - x0) * k2, y0 + (y1 - y0) * k2 - Math.sin(Math.PI * k2) * 140 * u, r * 0.3 * (1 - n / 6), 0.8 - n * 0.14); }  // a trail of twinkles
     cx.globalAlpha = 1; one(x, y, r, 1 + 0.15 * Math.sin(Math.PI * k)); drawn.push({ k: 'ruby', o: R.to, x, y, r, moving: e < 1, whole: e >= 1 }); return; }
-  const out = R.to == null, [x, y, r] = rubySpot(out ? R.from : R.to), f = out ? 1 - e : e;  // f: how far it has formed; going out it un-forms, the forming played backwards
+  const out = R.to == null, [x, y, r] = spot(out ? R.from : R.to), f = out ? 1 - e : e;  // f: how far it has formed; going out it un-forms, the forming played backwards
   const pin = Math.min(1, f / 0.6), pop = Math.max(0, (f - 0.6) / 0.4);  // bits swirl in from a wide ring, then a flash and the ruby pops out of it
   for (let k = 0; pin < 1 && k < RUBY_BITS; k++) { const d = r * (3 + 2 * ((k * 7) % 5) / 4) * (1 - pin * pin), t = k * 2.399 + (1 - pin) * 2.5; rubyBit(x + Math.cos(t) * d, y + Math.sin(t) * d, r * (0.14 + 0.1 * (k % 3)), k, out ? pin : 0.4 + pin); }  // going out they fade as they leave
   if (pop >= 1) one(x, y, r, 1);
   else if (pop > 0) { const g = cx.createRadialGradient(x, y, 0, x, y, r * (1.3 + 1.6 * pop)); g.addColorStop(0, `rgba(255,250,220,${0.95 * (1 - pop)})`); g.addColorStop(1, 'rgba(255,200,220,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * (1.3 + 1.6 * pop), 0, 7); cx.fill();
     one(x, y, r, easeOutBack(pop)); for (let k = 0; k < 8; k++) { const t = k * Math.PI / 4 + 0.3, d = r * (1.1 + 1.2 * pop); twinkle(x + Math.cos(t) * d, y + Math.sin(t) * d, r * 0.28 * (1 - pop) + 2, 1 - pop); } }
-  cx.globalAlpha = 1; drawn.push({ k: 'ruby', o: out ? R.from : R.to, x, y, r, fading: out ? 'out' : 'in', whole: !out && e >= 1, bits: pin < 1, formed: f, shadow: [RUBY_DROP * r, RUBY_DROP * r] });
+  cx.globalAlpha = 1; if (R.end) { if (e >= 1) drawn.push({ k: 'winner', o: R.to, y, pic: 'ruby', shadow: false }); return; }  // owner 27 Nov: the end's ruby, without its shadow
+  drawn.push({ k: 'ruby', o: out ? R.from : R.to, x, y, r, fading: out ? 'out' : 'in', whole: !out && e >= 1, bits: pin < 1, formed: f, shadow: [RUBY_DROP * r, RUBY_DROP * r] });
 }
 
 function drawPanel(i) {
@@ -1381,7 +1419,8 @@ function drawPanel(i) {
   p.goods.forEach((g, c) => { const a = shine(c); if (a) drawn.push({ k: 'shine', o: i, c }); for (let k = 0; k < g; k++) { const [x, y] = placeAt(c, k); a ? flashGood(c, x, y, r, a) : goodShape(c, x, y, r, true); drawn.push({ k: 'good', o: i, c, x, y, r, pic: 'materials/' + MATERIALS[c], ready: picReady('materials/' + MATERIALS[c]) }); } });
   for (let k = 0; k < p.coins - (G.ending ? G.ending[i] : 0); k++) { const [x, y] = coinAt(k); flatCoin(x, y, cr, th); drawn.push({ k: 'coin', o: i, x, y, r: cr }); }
   const u = UI(), box = faceBox(i), st = sticker(i, box, lit); drawn.push({ k: 'avatar', o: i, x: st.x, y: st.y, r: Math.max(st.w || 0, st.h || 0) / 2, box, pic: st.name, lit, shown: st, mirrored: st.mirrored });
-  btn('avatar-' + i, box.x, box.y, box.w, box.h, () => { feel(i, 'happy', POKE_MS); sound('poke'); });  // owner 27 Nov: a tap on his sticker
+  const sx0 = st.w ? Math.min(box.x, st.x - st.w / 2) : box.x, sy0 = st.h ? Math.min(box.y, st.y - st.h / 2) : box.y, sx1 = st.w ? Math.max(box.x + box.w, st.x + st.w / 2) : box.x + box.w, sy1 = st.h ? Math.max(box.y + box.h, st.y + st.h / 2) : box.y + box.h;
+  btn('avatar-' + i, sx0, sy0, sx1 - sx0, sy1 - sy0, () => { feel(i, 'happy', POKE_MS); sound('poke'); }, true);  // owner 27 Nov: a tap on his sticker; owner 30 Nov: anywhere on it, at any time
   if (G.bee === i) { const [sx, sy] = beeSpot(i), t = (fast ? 0 : performance.now()) * 2 * Math.PI / BEE_LOOP_MS, A = BEE_LOOP * BEE_R * u, x = sx + A * Math.sin(t), y = sy + A / 2 * Math.sin(2 * t); bee(x, y, BEE_R * u, i ? -1 : 1); drawn.push({ k: 'token', face: i ? -1 : 1, o: i, x, y, sx, sy, r: BEE_R * u }); }  // owner 27 Nov: it hovers in place in a small infinity loop (a lemniscate: across once, up and down twice)  // the first-player token
 }
 const extraGlows = new Map();  // the extra tile's glow for each look and turn, made once (a blur every frame costs a lot)
@@ -1440,14 +1479,16 @@ function drawPaint() {  // owner 28 Nov: the land changer in hand, and the squar
   drawn.push({ k: 'heldchanger', o: wait.who, x, y, c: ch.c });
   const { hw, hh } = L(); btn('held', x - hw - 8, y - 2 * hh - 8, 2 * hw + 16, 3 * hh + wallHigh() + 16, e => { press = { x: e.clientX, y: e.clientY, dx: x - e.clientX, dy: y - e.clientY, moved: false }; });  // a press on it in hand: a drag moves it, a tap turns it
 }
+const HELD_UP = 1.1;  // how high a tile in hand is over the board: its shadow lies this many half-square heights to the right and down
 function drawHeld() {  // the tile in hand where it lies, and the place it will snap to
   const sp = snapSpot(), [x, y] = wait.pos, b = tileBox(x, y, 1, wait.r), cs = wait.tile;
   const ms = sp ? null : marketSpot(), es = sp || ms != null ? null : extraSpot(), back = ms != null ? [...draftSlot(ms), slotTurn(ms)] : es != null ? [...giftSpot(wait.who, es), wait.who ? 0 : 1] : null;  // owner 28 Nov: an empty extra place too
   const lying = back && Math.hypot(x - back[0], y - back[1]) < 1, ghost = lying ? null : sp ? [...tileCentre(sp.x, sp.y, sp.r), sp.r] : back ? [back[0], back[1], lieAlong(turnShown(wait), back[2]).r1] : null;  // owner 26 Nov: no preview of the place it already lies on (just taken)  // owner 26 Nov: an empty market place shows the same preview as the board
   if (ghost) { const [gx, gy, gr] = ghost; tileShape(gx, gy, 1, cs, gr, sp ? 'ghost' : 'ghost-market');  /* owner 27 Nov: in a market place the preview looks as the tile lying there */ cx.setLineDash([8, 6]); cx.lineCap = 'round'; tilePath(gx, gy + (sp ? waterDrop() : wallHigh()), 1.08, gr); cx.strokeStyle = '#ffffff'; cx.lineWidth = 4; cx.stroke(); cx.setLineDash([]); cx.lineCap = 'butt'; drawn.push({ k: 'preview', where: sp ? 'board' : 'market' }); }  // owner 27 Nov: the outline marks where the tile's base will stand (on the water, or in its market place)
-  const tilt = tiltNow(wait); cx.save(); cx.translate(x, y); cx.rotate(tilt * Math.PI / 180); cx.translate(-x, -y);
-  const tr = turnShown(wait); if (wait.home === undefined) extraGlow(x, y, cs, tr, 1.06);  // owner 27 Nov: the extra tile (from a jar, it has no market place) draws the eye
-  tilePath(x + 3, y + 7, 1, tr); cx.fillStyle = '#00000033'; cx.fill(); tileShape(x, y, 1.06, cs, tr, null, 'held'); if (wait.home === undefined) extraStars(x, y, 1.06, tr);  // a plain offset shadow: a blurred one costs a lot to draw every frame
+  const tilt = tiltNow(wait), tr = turnShown(wait), d = HELD_UP * L().hh; cx.save(); cx.translate(x, y); cx.rotate(tilt * Math.PI / 180); cx.translate(-x, -y);
+  tilePath(x + d, y + wallHigh() + d, 1.06, tr); cx.fillStyle = STONE.shadow; cx.fill(); drawn.push({ k: 'heldshadow', dx: d, dy: wallHigh() + d });  // owner 30 Nov: out of its place it casts a shadow on the water and stone below, toward the bottom right as the stones' shadows
+  if (wait.home === undefined) extraGlow(x, y, cs, tr, 1.06);  // owner 27 Nov: the extra tile (from a jar, it has no market place) draws the eye
+  tileShape(x, y, 1.06, cs, tr, null, 'held'); if (wait.home === undefined) extraStars(x, y, 1.06, tr);  // a plain offset shadow: a blurred one costs a lot to draw every frame
   cx.restore(); drawn.push({ k: 'heldmark', o: wait.who, tilt });  // owner 25 Nov: no colour around a held tile, either player's
   btn('held', b.x - 8, b.y - 8, b.w + 16, b.h + 16, e => { press = { x: e.clientX, y: e.clientY, dx: x - e.clientX, dy: y - e.clientY, moved: false }; });
 }
@@ -1470,8 +1511,9 @@ function drawJars() {  // big jars at their places; tap one to open it
     jarShape(x, y, size); drawn.push({ k: 'jar', o: who, new: j.fresh, x, y, size, row, slot: j.slot, rising: !!rise });
     if (wait && wait.kind === 'jar' && !j.filling) btn('jar-' + k, x - s / 2, y - s / 2, s, s, () => answer(k));
   });
-  G.shown.forEach(x => shownCard(x.j, x.who, ...x.at, 1));
+  G.shown.forEach(x => { cx.globalAlpha = x.fade == null || fast ? 1 : Math.max(0, Math.min(1, 1 - (performance.now() - x.fade) / FADE_MS)); shownCard(x.j, x.who, ...x.at, 1); cx.globalAlpha = 1; });
 }
+const FADE_MS = 600;  // owner 30 Nov: how long nothing (the apple) takes to fade away
 function shownCard(j, who, x, y, z) {  // what a jar held, as a picture, no words (owner 25 Nov); z: its size (it grows as it rises out of the jar)
   cx.save(); cx.translate(x, y); cx.scale(z, z); content(j, 0, 0, SHOWN, who); cx.restore();  // no card (owner 25 Nov)
   drawn.push({ k: 'shown', j: j.k, x, y });
@@ -1485,7 +1527,7 @@ function drawDawn() {  // morning: a narrow stripe of warm light sweeps over the
 function endBox() { const { hw, hh, T } = L(); return { x: W / 2 - 11 * hw, y: T + 4 * hh, w: 22 * hw, h: 26 * hh }; }  // over the board, inside its diamond's box: the player areas stay in view
 // The end (owner 28 Nov: no popup): 1. two stone slabs stand up tall over the board, one per player, made as the other stones (the slab pictures); each takes his coins, the winner's the ruby;
 // 2. after the count and the victory a smaller stone, two buttons wide, comes under them with the play again button on it, a stone button as the top right ones (pressed, it goes down).
-const END_COL = 10, END_HEAD = 70;  // owner 26 Nov: the end's coins face up, in columns of END_COL; the ruby over the tallest (END_HEAD)
+const END_COL = 10, END_GAP = 8, END_RUBY = () => 29.4 * UI();  // owner 26 Nov: the end's coins face up, in columns of END_COL; the ruby (its radius) over the tallest, END_GAP above it
 const rectPts = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const slabTop = () => { const [vx, vy] = buttonLift(); return [-2 * vx, -poolWall() - 2 * vy]; };  // where a second layer stone's top lies from its base
 function endStones() {  // where the slabs, the play stone and its button are
@@ -1493,7 +1535,7 @@ function endStones() {  // where the slabs, the play stone and its button are
   return { slabs: [0, 1].map(i => rectPts(b.x + b.w * (i ? 0.72 : 0.28) - sw / 2, b.y, sw, b.h - foot - room)), base: rectPts(b.x + b.w / 2 - bw / 2, b.y + b.h - foot, bw, foot),
     spot: { x: b.x + b.w / 2 + tx, y: b.y + b.h - foot / 2 + ty, half, kind: 'again' }, foot: foot + room };  // the button in the middle of the play stone's top
 }
-const END_COIN = () => { const b = endBox(), E = endStones(); return Math.min(((b.h - E.foot - END_HEAD) / END_COL - 4) / 2, (0.4 * b.w / 8 - 6) / 2); };  // the radius: 10 high fit under the ruby on a slab, 8 columns across it
+const END_COIN = () => { const b = endBox(), E = endStones(), room = STONE_ROOM * UI(); return Math.min((b.h - E.foot - 2 * room - 4 * (END_COL - 1) - END_GAP * UI() - 2 * END_RUBY()) / (2 * END_COL), (0.4 * b.w / 8 - 6) / 2); };  // the radius: owner 30 Nov: END_COL high and the ruby over them fit on a slab, inside its rim; 8 columns across it
 function endCoin(i, k) {  // each player's pile: columns of END_COL up from his slab's foot, side by side, centred on it
   const b = endBox(), r = END_COIN(), cols = Math.max(1, Math.ceil(G.players[i].coins / END_COL)), col = Math.floor(k / END_COL), mid = b.x + b.w * (i ? 0.72 : 0.28);
   const [tx, ty] = slabTop(); return [mid + tx + (col - (cols - 1) / 2) * (2 * r + 6), b.y + b.h - endStones().foot + ty - STONE_ROOM * UI() - r - (k % END_COL) * (2 * r + 4)];  // on the slab's top
@@ -1508,10 +1550,48 @@ function drawEnd() {  // the slabs with each player's coins, flown there one by 
   cx.drawImage(stones, stones.box.x, stones.box.y, stones.box.w, stones.box.h); drawn.push(...stones.records);
   G.players.forEach((p, i) => {
     for (let k = 0; k < G.piled[i]; k++) { const [x, y] = endCoin(i, k); coin(x, y, r); drawn.push({ k: 'endcoin', o: i, x, y, r }); }
-    const fx = b.x + b.w * (i ? 0.72 : 0.28) + slabTop()[0], top = endCoin(i, Math.min(END_COL, p.coins) - 1)[1] - r, rr = END_HEAD * 0.42;  // the top of his tallest column
-    if (G.over && G.winner === i) { picture('things/ruby', fx - rr, top - 8 - 2 * rr, 2 * rr, 2 * rr); drawn.push({ k: 'winner', o: i, y: top - 8 - rr, pic: 'ruby', shadow: false }); }  // owner 27 Nov: the ruby, without its shadow
   });
   if (G.over) buttonFace(E.spot);
+}
+// SECTION: WHO PLAYS -- the loading screen, the choice of two people or a person and the computer (slabs at the start, long stone buttons in the settings)
+function drawLoading() {  // owner 30 Nov: the game's name and a bar filling for LOAD_MS
+  const u = UI(), k = fast ? 1 : Math.min(1, (performance.now() - G.intro.t0) / LOAD_MS), bw = Math.min(W * 0.4, 600 * u), bh = 14 * u, y = H * 0.58;
+  floor(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `bold ${Math.round(96 * u)}px Georgia, serif`; cx.fillStyle = 'rgba(20,22,20,0.5)'; cx.fillText(TITLE, W / 2 + 3 * u, H * 0.42 + 4 * u);
+  cx.fillStyle = STONE.base; cx.fillText(TITLE, W / 2, H * 0.42); rrect(W / 2 - bw / 2, y, bw, bh, bh / 2, 'rgba(20,22,20,0.45)'); rrect(W / 2 - bw / 2, y, Math.max(bh, bw * k), bh, bh / 2, STONE.base);
+  drawn.push({ k: 'loading', done: k });
+}
+const TITLE = 'Δύο Νήσοι';
+const modeOf = kind => kind === 'mode-2';  // mode-2: two people; mode-1: a person and the computer
+function menuSpots() {  // what can be pressed of who plays: the start's two slabs, or the settings stone's two long buttons
+  if (G.intro && G.intro.phase === 'choose') return chooserSlabs().map(q => q.spot);
+  if (!G.menu || G.intro) return [];
+  const half = buttonSpots()[0].half, room = STONE_ROOM * UI(), { x, y } = menuSlab().mid, gap = half + room;
+  return [{ x, y: y - gap, hw: 2 * half, hh: half, kind: 'mode-2' }, { x, y: y + gap, hw: 2 * half, hh: half, kind: 'mode-1' }];
+}
+function chooserSlabs() {  // owner 30 Nov: two slabs over the board, smaller than the end's and lying the long way: two people on the left, a person and the computer on the right
+  const b = endBox(), sw = 0.36 * b.w, sh = 0.22 * b.w, [tx, ty] = slabTop();
+  return ['mode-2', 'mode-1'].map((kind, i) => { const mx = b.x + b.w * (i ? 0.72 : 0.28), my = b.y + b.h * 0.42; return { pts: rectPts(mx - sw / 2, my - sh / 2, sw, sh), spot: { x: mx + tx, y: my + ty, hw: sw / 2, hh: sh / 2, kind } }; });
+}
+function menuSlab() { const b = endBox(), half = buttonSpots()[0].half, room = STONE_ROOM * UI(), w = 4 * half + 4 * room, h = 4 * half + 5 * room, [tx, ty] = slabTop(), x = b.x + b.w / 2, y = b.y + b.h * 0.4; return { pts: rectPts(x - w / 2, y - h / 2, w, h), mid: { x: x + tx, y: y + ty } }; }
+function longStone({ x, y, hw, hh, kind }) { const [vx, vy] = buttonLift(), r = STONE_ROOM / 2 * UI(), c = [x + vx, y + vy + poolWall()]; return { layer: 3, pts: rectPts(c[0] - hw - r, c[1] - hh - r, 2 * (hw + r), 2 * (hh + r)), down: modeOf(kind) === twoHumans || kind === pressedBtn }; }
+function person(x, y, s) { cx.moveTo(x + 0.16 * s, y - 0.3 * s); cx.arc(x, y - 0.3 * s, 0.16 * s, 0, 7); cx.moveTo(x - 0.3 * s, y + 0.42 * s); cx.ellipse(x, y + 0.42 * s, 0.3 * s, 0.4 * s, 0, Math.PI, 2 * Math.PI); cx.closePath(); }  // a head and shoulders
+function computer(x, y, s) { const w = 0.62 * s, h = 0.44 * s, t = 0.07 * s, top = y - 0.3 * s; cx.rect(x - w / 2, top, w, h); cx.rect(x - w / 2 + t, top + t, w - 2 * t, h - 2 * t); cx.rect(x - 0.05 * s, top + h, 0.1 * s, 0.14 * s); cx.rect(x - 0.22 * s, top + h + 0.14 * s, 0.44 * s, 0.07 * s); }  // a screen (its frame), its neck and foot
+function modeSymbol(kind, x, y, s) { cx.beginPath(); if (modeOf(kind)) { person(x - 0.34 * s, y, s); person(x + 0.34 * s, y, s); } else { person(x - 0.38 * s, y, s); computer(x + 0.4 * s, y, s); } }
+function carved(kind, x, y, s) {  // owner 30 Nov: cut into the stone: its far walls in shadow, its near edge lit (the sun at the top left)
+  const o = 0.035 * s; cx.save(); cx.translate(o, o); modeSymbol(kind, x, y, s); cx.fillStyle = 'rgba(255,255,248,0.5)'; cx.fill('evenodd'); cx.restore();
+  modeSymbol(kind, x, y, s); cx.fillStyle = 'rgba(50,52,46,0.62)'; cx.fill('evenodd');
+}
+function drawChooser() {
+  const S = chooserSlabs(), stones = layer('chooser', [W, H].join(), { x: 0, y: 0, w: W, h: H }, () => { S.forEach(({ pts }, i) => drawStone(stoneBlock({ pts, key: 'choose' + i }, 44 + i, 2))); return []; });
+  cx.drawImage(stones, stones.box.x, stones.box.y, stones.box.w, stones.box.h);
+  S.forEach(({ spot }) => { carved(spot.kind, spot.x, spot.y, 1.5 * spot.hh); drawn.push({ k: 'button', kind: spot.kind, x: spot.x, y: spot.y, slab: true }); });
+}
+function drawMenu() {  // owner 30 Nov: the settings: a slab over the board with the two long stone buttons, the chosen one down
+  const M = menuSlab(), spots = menuSpots(), stones = layer('menu', [W, H, twoHumans, pressedBtn].join(), { x: 0, y: 0, w: W, h: H }, () => { drawStone(stoneBlock({ pts: M.pts, key: 'menu' }, 46, 2)); spots.forEach((q, n) => drawStone(stoneBlock(longStone(q), 47 + n, 3))); return []; });
+  cx.drawImage(stones, stones.box.x, stones.box.y, stones.box.w, stones.box.h);
+  spots.forEach(q => { const down = longStone(q).down, [dx, dy] = down ? buttonLift() : [0, 0], x = q.x + dx, y = q.y + dy, u = UI() * 1.4;
+    rrect(x - q.hw, y - q.hh, 2 * q.hw, 2 * q.hh, 8 * u, '#ffffff'); rrect(x - q.hw + 3 * u, y - q.hh + 3 * u, 2 * q.hw - 6 * u, 2 * q.hh - 6 * u, 6 * u, '#e9dfc9');
+    modeSymbol(q.kind, x, y, 1.4 * q.hh); cx.fillStyle = '#6b5a44'; cx.fill('evenodd'); drawn.push({ k: 'button', kind: q.kind, x, y, down }); });
 }
 // The winner's party (owner 27 Nov: "throw some victory sounds and visuals (ribbon explosion)"), once the coins are counted:
 // 1. a fanfare and a party popper's bang; 2. ribbons burst out of the winner's sticker and over his pile, flutter (each a strip turning over) and fall slowly as they fade.
@@ -1526,7 +1606,10 @@ function drawSpecks() {
   const now = performance.now(); specks = specks.filter(p => now - p.t0 < (p.ms || SPECK_MS));
   for (const p of specks) { const t = (now - p.t0) / 1000, u = (now - p.t0) / (p.ms || SPECK_MS); cx.globalAlpha = 1 - u;
     if (p.shard) { const q = p.shard, x = p.x + p.vx * t, y = p.y + p.vy * t + 700 * t * t, th = SHARD_THICK * q.h * (0.55 + 0.45 * Math.abs(Math.cos(q.spin * t * 0.7)));  // owner 27 Nov: each piece has a thickness: its own shape, darker, stacked behind it toward the bottom right (the sun at the top left)
-      for (let n = Math.ceil(th); n >= 0; n--) { const f = n / Math.max(1, th); cx.save(); cx.translate(x + 0.4 * n, y + n); cx.rotate(q.spin * t); cx.beginPath(); q.poly.forEach(([a, b]) => cx.lineTo(a, b)); cx.closePath(); cx.clip(); cx.drawImage(n ? shardEdge(q.src) : q.src, q.ox, q.oy, q.w, q.h); cx.restore(); }
+      const ang = q.spin * t, ca = Math.cos(ang), sa = Math.sin(ang), face = q.poly.map(([a, b]) => [x + a * ca - b * sa, y + a * sa + b * ca]);  // owner 30 Nov: only the thickness is darker: it is drawn outside the front face, which fades as one
+      cx.save(); cx.beginPath(); cx.rect(0, 0, W, H); face.forEach((pt, k) => k ? cx.lineTo(...pt) : cx.moveTo(...pt)); cx.closePath(); cx.clip('evenodd');
+      for (let n = Math.ceil(th); n >= 1; n--) { cx.save(); cx.translate(x + 0.4 * n, y + n); cx.rotate(ang); cx.beginPath(); q.poly.forEach(([a, b]) => cx.lineTo(a, b)); cx.closePath(); cx.clip(); cx.drawImage(shardEdge(q.src), q.ox, q.oy, q.w, q.h); cx.restore(); }
+      cx.restore(); cx.save(); cx.beginPath(); face.forEach(pt => cx.lineTo(...pt)); cx.closePath(); cx.clip(); cx.translate(x, y); cx.rotate(ang); cx.drawImage(q.src, q.ox, q.oy, q.w, q.h); cx.restore();
       cx.globalAlpha = 1; continue; }
     if (p.ribbon) { const q = p.ribbon, drag = 1 - Math.exp(-2.2 * t), x = p.x + p.vx / 2.2 * drag, y = p.y + p.vy / 2.2 * drag + 160 * t * t;  // air slows it at once, then it drifts down
       cx.globalAlpha = Math.min(1, 3 * (1 - u)); cx.save(); cx.translate(x, y); cx.rotate(q.spin * t); cx.scale(Math.cos(q.flip * t), 1); cx.fillStyle = q.col; cx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); cx.restore(); cx.globalAlpha = 1; drawn.push({ k: 'ribbon', x, y }); continue; }
@@ -1562,15 +1645,19 @@ function render() {  // one picture of the game; it also lays out the buttons th
   if (G.dragging && wait && wait.pos) carry(wait, [G.hand.x, G.hand.y]);  // the tile the PC's hand carries is where the hand is
   buttons = []; drawn = [];
   if (!G) { cx.clearRect(0, 0, W, H); return; }
+  if (G.intro && G.intro.phase === 'loading') { drawLoading(); return; }
   drawScene(); drawPanel(0); drawPanel(1); drawRuby(); drawDraft();  // the market's tiles lie in the market's area, over the areas  // the scene covers the whole screen
   if (G.dawn != null) drawDawn();
   if (wait && wait.kind === 'place') drawHeld();
   if (wait && wait.kind === 'paint') drawPaint();
   if ((wait && wait.kind === 'jar') || G.shown.length || (G.jarWho != null && G.players[G.jarWho].jarList.length)) drawJars();  // every jar is always drawn, those still being filled too
-  if (G.ending) drawEnd();
-  drawFlights(); drawSpecks(); hand(G.hand);
+  if (G.ending) { drawEnd(); drawRuby(true); }
+  drawFlights(); drawSpecks(); if (G.intro) drawChooser(); if (G.menu) drawMenu(); if (!G.players[1].human || G.dragging) hand(G.hand);  // two people: no computer's hand
 }
-function frame() { render(); if (!params.has('fast')) requestAnimationFrame(frame); }  // the test page draws only when a test looks (settle): its clock then jumps through timers alone
+// owner 30 Nov: the game used the graphics card far too much: it drew a whole new picture at the screen's full rate (up to 144 a second). It draws IDLE_FPS pictures a second,
+// and every frame only while a finger holds something, the PC's hand carries it, or something flies (the standard frame cap of games)
+const IDLE_FPS = 30; let lastFrame = -1e9;
+function frame(now) { if (press || G.dragging || flights.length || specks.length || now - lastFrame >= 1000 / IDLE_FPS - 2) { lastFrame = now; render(); } if (!params.has('fast')) requestAnimationFrame(frame); }  // the test page draws only when a test looks (settle): its clock then jumps through timers alone
 
 // SECTION: INPUT -- taps press buttons at once; the tile in hand turns on a tap, moves on a drag, and stays where it is left
 function tapBoard(x, y) {  // the board answers any other tap: water splashes with rings and drops (owner 27 Nov: as in the architects game), land throws up dust with a soft knock
@@ -1582,8 +1669,11 @@ function drops(at) { const t0 = performance.now(); for (let k = 0; k < 12; k++) 
 const human = () => (wait && G.players[wait.who].human) || G.over;  // after the game his play button works
 cv.addEventListener('pointerdown', e => {
   if (!e.isPrimary) return;  // a stray second finger does nothing
-  const hit = [...buttonSpots(), ...(G.over ? [endStones().spot] : [])].find(b => Math.abs(e.clientX - b.x) <= b.half && Math.abs(e.clientY - b.y) <= b.half); if (hit) { pressedBtn = hit.kind; sound('button'); return; }  // the buttons work at any time (they do nothing yet)
-  if (human()) for (let k = buttons.length - 1; k >= 0; k--) { const b = buttons[k]; if (e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) { b.fn(e); return; } }
+  if (G.intro && G.intro.phase === 'loading') return;
+  const hit = [...buttonSpots(), ...menuSpots(), ...(G.over ? [endStones().spot] : [])].find(b => Math.abs(e.clientX - b.x) <= (b.hw ?? b.half) && Math.abs(e.clientY - b.y) <= (b.hh ?? b.half)); if (hit) { pressedBtn = hit.kind; sound('button'); return; }
+  if (G.intro) return;  // nothing else answers before the choice
+  if (G.menu) { G.menu = false; return; }  // a tap off the settings closes them  // the buttons work at any time (they do nothing yet)
+  for (let k = buttons.length - 1; k >= 0; k--) { const b = buttons[k]; if (!b.always && !human()) continue; if (e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) { b.fn(e); return; } }
   if (!clearOfBoard(e.clientX, e.clientY, 0)) tapBoard(e.clientX, e.clientY);
 });
 const carrying = () => wait.kind === 'place' || wait.kind === 'paint';
@@ -1592,7 +1682,13 @@ cv.addEventListener('pointermove', e => {
   if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) press.moved = true;
   if (press.moved) carry(wait, [e.clientX + press.dx, e.clientY + press.dy]);
 });
-addEventListener('pointerup', () => { const again = pressedBtn === 'again' && G.over; pressedBtn = null; if (again) { restart({ animals: G.animals }); sound('again'); } });  // owner 27 Nov: play again keeps the same two animals addEventListener('pointercancel', () => { pressedBtn = null; });
+addEventListener('pointerup', () => { const k = pressedBtn; pressedBtn = null;
+  if (k === 'again' && G.over) { restart({ animals: G.animals, two: twoHumans }); sound('again'); }  // owner 27 Nov: play again keeps the same two animals; owner 30 Nov: and who plays
+  else if (k === 'gear' && !G.intro) G.menu = !G.menu;
+  else if ((k === 'mode-1' || k === 'mode-2') && G.intro) setMode(modeOf(k));
+  else if ((k === 'mode-1' || k === 'mode-2') && G.menu) setMode(!twoHumans);  // owner 30 Nov: a press on either switches to the other
+});
+addEventListener('pointercancel', () => { pressedBtn = null; });
 cv.addEventListener('pointerup', () => {
   if (!press || !human() || !carrying()) { press = null; return; }
   const { moved, taking } = press; press = null;
@@ -1620,18 +1716,18 @@ window.__dg = {
   sampleJars(n, who) { const m = {}; for (let k = 0; k < n; k++) { const j = rollJar(who); m[j.k] = (m[j.k] || 0) + 1; } return m; },
   state() {
     return {
-      round: G.round, turn: G.turn, phase: G.phase, queued: jarQueue.length, first: G.first, over: G.over, winner: G.winner, passing: G.passing,
+      round: G.round, turn: G.turn, phase: G.phase, intro: G.intro && G.intro.phase, menu: G.menu, humans: G.players.map(p => p.human), fitsBy: [0, 1].map(i => G.draft.map((t, k) => !!t && pickable(k, i))), queued: jarQueue.length, first: G.first, over: G.over, winner: G.winner, passing: G.passing,
       wait: wait ? { kind: wait.kind, who: wait.who, r: wait.r } : null, draft: G.draft.map(t => t && t.slice()), fits: G.draft.map((t, k) => pickable(k, 0)),
       spots: wait && wait.kind === 'place' ? [0, 1, 2, 3].flatMap(r => spots(wait.tile, r, wait.who)) : [], snap: (s => s && { x: s.x, y: s.y, r: s.r })(snapSpot()),
-      halves: COLOUR_IDS.map(c => G.bag.concat(G.draft.filter(t => t)).flat().filter(v => v === c).length), left: G.bag.length + G.draft.filter(t => t).length, fromNowhere: G.fromNowhere, leftFits: G.bag.concat(G.draft.filter(t => t)).some(t => fits(t, 0) || fits(t, 1)),
+      halves: COLOUR_IDS.map(c => G.bag.concat(G.draft.filter(t => t)).flat().filter(v => v === c).length), left: G.bag.length + G.draft.filter(t => t).length, fromNowhere: G.fromNowhere, leftFits: G.bag.concat(G.draft.filter(t => t)).some(t => fits(t, 0) || fits(t, 1)), keptFits: G.players.map((p, i) => p.extras.some(e => e && fits(e.cs, i))),
       tiles: [...G.tiles.values()].map(t => [t.x, t.y, t.r, t.cs[0], t.cs[1], t.o, t.id]), passes: G.players.map(p => p.passes),
       hand: { x: G.hand.x, y: G.hand.y, g: G.hand.g, end: G.hand.t0 + G.hand.T }, handDrag: G.dragging,
       players: G.players.map(p => ({ goods: p.goods.slice(), coins: p.coins, jars: p.jars, got: p.got, opened: { ...p.opened }, gotFrom: { ...p.gotFrom }, extras: p.extras.map(e => e && e.here ? e.cs.slice() : null), changer: p.changer && p.changer.here ? p.changer.c : null })),
     };
   },
 };
-restart(params.has('seed') ? { seed: +params.get('seed') } : {});
-frame();
+restart(params.has('seed') ? { seed: +params.get('seed'), intro: true } : { intro: true });
+frame(performance.now());
 picsReady.then(() => { __dg.ready = true; });  // ready once every picture is drawn onto its canvas
 </script>
 </body>

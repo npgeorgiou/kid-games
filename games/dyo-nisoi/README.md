@@ -1,17 +1,18 @@
-# Οι Άποικοι (Oi Apoikoi, "The Settlers")
+# Δύο Νήσοι (Dyo Nisoi, "Two Islands")
 
 A two-player tile-drafting game built on the loop of the board game Dragomino: each player builds his own land from two-half terrain tiles; each connection gives a jar and lights up the connected land for materials; jars hold gold coins and bonuses. Drawn in the new look: a sea board in isometric view, land pictures where tiles lie, material pictures; the full design is in `design.md`.
 
 ## How to play
 
-- Open `oi-apoikoi.html` in a browser (one self-contained file). You are green (left area), the PC is red (right area); you share one board: a square of sea, 16 x 16 squares, seen in isometric view; land is only where tiles lie.
+- Open `dyo-nisoi.html` in a browser (one self-contained file). A loading screen (2 s), then two slabs over the board: two people, or a person against the PC; the choice starts the game. The settings button opens a slab with the same choice as two long stone buttons (the chosen one down; a press switches at once). Play again keeps the choice; a new page always plays the PC. You are green (left area), the PC (or the second person) is red (right area); you share one board: a square of sea, 16 x 16 squares, seen in isometric view; land is only where tiles lie.
 - Top, in a band: the pile (a layer per tile) and the market, where 4 tiles are dealt one by one each round. Tap a tile to pick it. Tiles you can't place are lightly greyed; if none fits you, your turn passes (a sound) and the PC plays again.
 - The tile you win stays where it is: tap it to turn it, drag it and leave it anywhere, as often as you like. It is placed when you leave it near a place it fits (the place is shown first): two free squares with a matching edge with your own land. Left on its own market place it goes back, and you pick again.
 - Each connection (a matching edge, with any land) glows and drops a jar from the top; it also lights the connected land of its colour, yours and the PC's, and each lit square sends one material to your area. 5 of a colour become a jar at once. Materials stay from round to round.
 - Jars stand in lines of up to 5; when the lines would reach below the screen they move up, then overlap a little. Tap them as fast as you like: each breaks and its prize pops up above it, then flies to its place: coins, the first-player bee, another jar, one of each material, a random tile or a land changer.
 - What you keep: up to 2 extra tiles (from jars), each in its place on your face stone along the pool's edge, and one land changer (a square striped with the 6 lands, in its place above your materials; you start with one). On your turn, before you pick, use them for free: drag an extra tile onto the board as any tile (or leave it on an empty extra place); tap the land changer to turn it through the lands, then drag it onto a square of your own land (a tile you placed) of another land to change it: its new matching edges give jars and light land. A jar gives a coin instead of a tile when both extra places are full, and instead of a land changer when you have one.
 - Each area is the two triangles beside the board on your side; their thin ends at the screen's middle are grey and empty (for later UI); materials in a row of 5 places per land, from the top, beside the screen edge (a full row flies into a jar), your face beside them; coins in 8 stacks of 10 along the bottom, from the materials to the board's bottom corner, one stack filled at a time; the star is the first-player token. The 6 lands and their materials: wheat field (grain), pomegranate orchard (pomegranates), vineyard (grapes), forest (timber), mountain (rubies), town (little statues). A hand does every PC move: it points to tap, grabs to carry a tile, opens to let go, and is raised when the PC passes.
-- The game ends when no tile left can be placed by either player. Two stone slabs stand up over the board, one per player: each player's coins fly onto his; the ruby marks the winner's; then the winner jumps for joy, with a fanfare and ribbons. Then a smaller stone with the play button comes under the slabs: it starts again.
+- While a person holds a piece, the other player's land is lit in that player's colour. A piece in hand casts a shadow on the board.
+- The game ends when no tile left can be placed by either player and no one keeps an extra tile that fits (each such player first places his). Two stone slabs stand up over the board, one per player: each player's coins fly onto his; once counted, the ruby leaves the winner's bottom stone and forms over his pile; then the winner jumps for joy, with a fanfare and ribbons. Then a smaller stone with the play button comes under the slabs: it starts again.
 
 ## Where things are
 
@@ -20,7 +21,7 @@ A two-player tile-drafting game built on the loop of the board game Dragomino: e
 - `areas-sketch.png`: the areas sketch (each player's side split into areas, the board's border), to build from.
 - `shots/`: pictures shown to the owner (`avatars-screens.png`: the stickers on 15 screen sizes; `pool-end-*.png`: the pool at the end of 5 games; `coins-80-*.png`: 80 coins in each player's stacks at 16:10, 16:9 and 21:9).
 - `SOUNDS.md`: every sound's name and when it plays; the owner's own sound files go in `art/sounds/<name>.mp3` (or wav, ogg) and replace the built-in one.
-- `src/index.html`: the game source; `build.py` makes `oi-apoikoi.html` from it, with the hand, land, material and sea pictures put in.
+- `src/index.html`: the game source; `build.py` makes `dyo-nisoi.html` from it, with the hand, land, material and sea pictures put in.
 - `art/sea/`: the owner's water pack (sea and shore pictures, 6 colours); the game uses `water-c` (chosen in `build.py`), its open-water diamond only; the ripples, foam and glints moving over it are drawn by the game.
 - `art/lands/`: the 6 land pictures, each as its ground (`-ground`, one square's diamond and its two front walls of earth) and the things standing on it (`-things`); made by `tools/make_lands.py` (run it after changing it).
 - `art/materials/`: the 6 material pictures, made for the game.

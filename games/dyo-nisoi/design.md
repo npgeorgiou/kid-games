@@ -1,4 +1,4 @@
-# Οι Άποικοι: design
+# Δύο Νήσοι: design
 
 Status: draft, not approved. Base: the board game Dragomino (owner's choice); jars take the place of Dragomino's eggs. Everything in sections 1 and 2 is the owner's rule unless marked "Open".
 

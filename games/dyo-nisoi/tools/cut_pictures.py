@@ -22,7 +22,7 @@ def cutout(im, tol, hole, shadows=True, satmin=0.06):
     bg = bgmask(im, tol, hole, satmin) if shadows else plainmask(im, tol, hole)
     alpha = Image.fromarray(((~bg) * 255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7))
     out = im.convert('RGBA'); out.putalpha(alpha); return out
-U = '/mnt/user-data/uploads/'; OUT = '/home/claude/kid-games/games/oi-apoikoi/art/'
+U = '/mnt/user-data/uploads/'; OUT = '/home/claude/kid-games/games/dyo-nisoi/art/'
 jar = cutout(Image.open(U + 'f21e677b-image.jpg'), 16, 2000); jar = jar.crop(jar.getbbox()); jar.thumbnail((300, 460)); jar.save(OUT + 'things/jar.png'); print('jar', jar.size)
 sheet = Image.open(U + 'a77502cf-image.png'); m = ~bgmask(sheet, 14, 300); full = cutout(sheet, 14, 300); stonefull = cutout(sheet, 5, 300, False)  # the stone's light face is a pale beige grey: only stronger beige counts as shadow there
 lab, n = ndimage.label(m); objs = ndimage.find_objects(lab); sizes = ndimage.sum(m, lab, range(1, n + 1))

@@ -103,6 +103,7 @@ def f_game(q):
         if (s.over) {  // the end: no tile left fits either player; most coins wins, the ruby over his pile
           const [a, b] = s.players.map(p => p.coins), win = a > b ? 0 : b > a ? 1 : -1, ruby = seen('winner');
           if (s.leftFits) err('end: a tile left still fits');
+          if (s.keptFits.some(x => x)) err('end: an extra tile that fits was never placed');  // owner 30 Nov: "game shouldn't end if you have gained and not yet placed an extra tile"
           if (s.winner !== win || (win >= 0 && (ruby.length !== 1 || ruby[0].o !== win))) err('end: winner ' + s.winner + ' for coins ' + [a, b]);
           did.end = true; const again = seen('button').find(d => d.kind === 'again'); await tap(again && [again.x, again.y]); __dg.render(); const t = S();  // owner 28 Nov: the play button a stone button; owner 27 Nov: play again keeps the same two animals
           if (t.round !== 1 || t.players.some(p => p.coins) || JSON.stringify(animals()) !== JSON.stringify(did.pets)) err('play again: ' + JSON.stringify([t.round, t.players.map(p => p.coins), animals()]));
@@ -125,7 +126,8 @@ def f_game(q):
             const got = s.players[0].got; await tap(btn('extra-' + spare)); if (S().wait.kind !== 'place') { err('extra tile not taken'); continue; }
             await place('extra tile'); did.extra = true; await tick();
             while (S().wait && S().wait.kind === 'jar') { await tap(btn(__dg.buttons().find(b => b.startsWith('jar-')))); }
-            const t = S(); if (t.players[0].got !== got || !t.wait || t.wait.kind !== 'pick' || t.wait.who !== 0) err('extra tile: not free, or his turn ended'); continue; }
+            const t = S(), ended = t.over || t.passes[0] > s.passes[0];  // owner 28 Nov: with no market tile he can take his turn passes; owner 30 Nov: the last extra tile placed can end the game
+            if (!ended && (t.players[0].got !== got || !t.wait || t.wait.kind !== 'pick' || t.wait.who !== 0)) err('extra tile: not free, or his turn ended'); continue; }
           if (btn('changer') && s.players[0].changer != null && !did.changer) {  // owner 28 Nov: the land changer turns through the lands on a tap; dropped on his square of another land it changes it
             const pc = s.tiles.find(t => t[5] === 1), want = s.tiles.find(t => t[5] === 0 && t[3] !== t[4]); if (!want) continue;
             for (let k = 0; k < 7 && S().players[0].changer !== want[4]; k++) await tap(btn('changer'));  // a tap turns it in its place
@@ -146,7 +148,7 @@ def f_game(q):
           await tap(btn(b)); __dg.render(); const t = S(), p1 = t.players[0], pcFirst = (t.players[1].opened.first || 0) > (s.players[1].opened.first || 0);  // the PC may play on at once (test speed)
           const kind = Object.keys(p1.opened).find(k => (p1.opened[k] || 0) > (p0.opened[k] || 0));  // what the jar showed he got
           const got = { coins: p1.coins - p0.coins, jars: p1.jars - p0.jars + 1, goods: sum(p1.goods) - sum(p0.goods) + 5 * (p1.jars - p0.jars + 1 - (kind === 'jar' ? 1 : 0)) };
-          const ok = { coins: got.coins === 1, coins2: got.coins === 2, empty: got.coins === 0 && got.goods === 0, jar: got.jars === 1, set: got.goods === 6, first: pcFirst || (seen('token')[0].o === 0 && t.first === 0),
+          const ok = { coins: got.coins === 1, coins2: got.coins === 2, empty: got.coins === 0 && got.goods === 0, jar: got.jars === 1, set: got.goods === 6, first: pcFirst || (seen('token')[0].o === 0 && (t.first === 0 || t.round > s.round)),  // a round that ended with this jar has begun with him first
             tile: p1.extras.some((e, n) => e && !p0.extras[n]), changer: p1.changer === -1 }[kind];
           if (!ok) err('jar of ' + kind + ': ' + JSON.stringify(got)); else did[kind] = true;
         }
@@ -253,6 +255,34 @@ def f_pc_uses_spares(q):  # owner 28 Nov: what a player keeps is used for free; 
     pc = [t for t in s['tiles'] if t[5] == 1 and t[6] != 's1']; heard = q.evaluate("()=>__dg.sounds()")
     ok = s['players'][1]['extras'] == [None, None] and s['players'][1]['changer'] is None and len(pc) == 2 and 'changerdrop' in heard
     report(ok, 'pc: uses its extra tile and its land changer, then picks', 'pc extras %s, changer %s, tiles placed %d' % (s['players'][1]['extras'], s['players'][1]['changer'], len(pc)))
+def f_bee_market_only(q):  # owner 30 Nov: "I placed the extra tile, and my bee flew, it should fly only on market tile pick"
+    table(q, bag=[[0, 4]] * 4, extras=[[[0, 4], None], [None, None]], jarQueue=[COIN] * 20); tap(q, 'extra-0'); waiting(q, 'place'); drag_to(q, best_spot(q))
+    s = kid_plays(q, lambda s: s['wait'] and s['wait']['kind'] == 'pick' and s['wait']['who'] == 0 and s['players'][0]['extras'][0] is None); after_extra = 'beefly' in q.evaluate("()=>__dg.sounds()")
+    tap(q, 'draft-%d' % s['fits'].index(True)); waiting(q, 'place'); after_pick = 'beefly' in q.evaluate("()=>__dg.sounds()")
+    report(not after_extra and after_pick, 'bee: flies only when a market tile is picked', 'after the extra tile: flew %s; after the market tile: flew %s' % (after_extra, after_pick))
+def f_free_action_keeps_turn(q):  # owner 30 Nov: "one time i saw that i was pressing the change tile and my turn was passing"
+    table(q, bag=[[2, 3]] * 8, tiles=[[4, 11, 0, 2, 2, 0]], jarQueue=[COIN] * 40)  # only he can place these: the PC passes while he plays on
+    s = kid_plays(q, lambda s: s['players'][0]['got'] >= 2 and s['wait'] and s['wait']['kind'] == 'pick' and s['wait']['who'] == 0 and s['passes'][1] >= 2)
+    before = s['passes'][1]; tap(q, 'changer'); waiting(q, 'pick'); s = st(q)
+    report(s['passes'][1] == before and s['turn'] == 0, 'land changer: a press never ends his turn', 'PC passes %d -> %d, turn %s' % (before, s['passes'][1], s['turn']))
+def f_end_waits_extra(q):  # owner 30 Nov: "game shouldn't end if you have gained and not yet placed an extra tile"
+    table(q, bag=[[5, 5]] * 4, extras=[[[0, 4], None], [None, None]], jarQueue=[COIN] * 20); waiting(q, 'pick'); s0 = st(q)
+    tap(q, 'extra-0'); waiting(q, 'place'); drag_to(q, best_spot(q)); s = kid_plays(q, lambda s: s['over'])
+    report(not s0['over'] and s0['left'] == 4 and s['over'] and s['players'][0]['extras'][0] is None, 'end: not while an extra tile that fits is kept', 'no market tile fits; with his extra tile: over %s; after he placed it: over %s' % (s0['over'], s['over']))
+def f_pc_changer_smart(q):  # owner 30 Nov: "the opponent uses the change tile in the first turn, and it often results into him NOT getting enough land variety and getting stuck next turns/rounds. make him use it smartly"
+    table(q, bag=[[0, 2], [0, 3], [1, 2], [1, 3]] * 2, first=1, changer=[None, -1], jarQueue=[COIN] * 20); waiting(q, 'pick'); s = st(q)
+    start = [t for t in s['tiles'] if t[6] == 's1'][0]
+    report(s['players'][1]['changer'] == -1 and start[3:5] == [0, 1], 'pc: never spends its land changer on fewer lands to build on', 'pc changer %s, its start tile %s' % (s['players'][1]['changer'], start[3:5]))
+def f_two_players(q):  # owner 30 Nov: after the loading screen two slabs choose two people or a person and the computer; the settings switch it; play again keeps it; a new page plays the computer
+    def press(kind):
+        b = [d for d in drawn(q, 'button') if d['kind'] == kind][0]; q.mouse.click(b['x'], b['y']); settle(q)
+    table(q, intro=True); s0 = st(q); press('mode-2'); waiting(q, 'pick'); s1 = st(q)
+    tap(q, 'draft-%d' % s1['fitsBy'][0].index(True)); waiting(q, 'place'); drag_to(q, best_spot(q)); s = kid_plays(q, lambda s: s['wait'] and s['wait']['who'] == 1)
+    p2 = s['wait']['kind'] == 'pick' and all(t[5] != 1 or t[6] == 's1' for t in s['tiles'])  # the second player's turn waits for a finger
+    tap(q, 'draft-%d' % s['fitsBy'][1].index(True)); waiting(q, 'place', 1); drag_to(q, best_spot(q)); placed = any(t[5] == 1 and t[6] != 's1' for t in st(q)['tiles'])
+    press('gear'); press('mode-1'); s = kid_plays(q, lambda s: s['wait'] and s['wait']['who'] == 0 and s['wait']['kind'] == 'pick'); press('gear')
+    report(s0['intro'] == 'choose' and s0['round'] == 0 and s1['humans'] == [True, True] and s1['round'] == 1 and p2 and placed and s['humans'] == [True, False],
+           'who plays: two people, switched back to the computer', 'before the choice round %s; two people %s; the second places by hand %s; after the switch %s' % (s0['round'], s1['humans'], placed, s['humans']))
 def f_sound_hooks(q):  # owner 28 Nov: "make sure there are sound hooks for every event, movement, action": every sound the game plays has its line in SOUNDS.md
     names = set(q.evaluate("()=>__dg.soundNames()")); doc = set(re.findall(r'^\| `([a-z]+)` \|', (GAME.parent / 'SOUNDS.md').read_text(), re.M))
     report(names == doc, 'sounds: every one has its hook in SOUNDS.md', 'missing in SOUNDS.md %s, listed but not in the game %s' % (sorted(names - doc), sorted(doc - names)))
@@ -283,7 +313,8 @@ def f_random_play(q):  # seeded games played through the screen (taps and drags 
           if (step > 3000) { errs.push('seed ' + seed + ' stuck at ' + JSON.stringify(w)); break; }
           if (!w || w.who !== 0) continue;
           __dg.render(); const btn = id => __dg.btn(id);  // draw first: buttons are where the last picture put them
-          if (w.kind === 'pick') { const ok = s.fits.map((f, i) => f ? i : -1).filter(i => i >= 0); if (!ok.length) { errs.push('seed ' + seed + ' pick with nothing to pick'); break; } await tap(btn('draft-' + ok[rand(ok.length)])); }
+          if (w.kind === 'pick') { const ok = s.fits.map((f, i) => f ? i : -1).filter(i => i >= 0), kept = [0, 1].map(n => 'extra-' + n).filter(id => btn(id));  // owner 30 Nov: at the end only his extra tiles may be left to place
+            if (!ok.length && !kept.length) { errs.push('seed ' + seed + ' pick with nothing to pick'); break; } await tap(btn(ok.length ? 'draft-' + ok[rand(ok.length)] : kept[0])); }
           else if (w.kind === 'place') {
             if (!s.spots.length) { errs.push('seed ' + seed + ' a tile with no place'); break; }
             const sp = s.spots[rand(s.spots.length)];
