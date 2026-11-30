@@ -1139,7 +1139,7 @@ KB_PRESETS = KB.parent / 'krita' / 'presets'
 
 def kb_page(b):
     q = b.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True).new_page()
-    q.goto(KB.as_uri()); q.wait_for_function("()=>window.__kb&&__kb.ready"); return q
+    q.goto(KB.as_uri()); q.wait_for_function("()=>window.__kb&&__kb.ready"); kb_tap(q, 'mode-krita'); return q  # the Krita brushes (the page opens on the game's)
 
 def kb_tap(q, eid): p = q.evaluate("(id)=>__kb.btn(id)", eid); q.mouse.click(*p); time.sleep(0.05)
 def kb_drag(q, a, c):  # a stroke on the test paper from paper point a to c at a finger's speed (9 px per 16 ms)
@@ -1165,6 +1165,7 @@ def kb_curve(f, opt): return [[float(v) for v in p.split(',')] for p in re.finda
 ERASERS = {'Eraser_Circle': 'a)_Eraser_Circle', 'Eraser_Small': 'a)_Eraser_Small', 'Eraser_Soft': 'a)_Eraser_Soft'}
 
 def f_kb_eraser_presets(q):  # owner 26 Nov: each brush starts from its preset's own numbers, beside Krita's picture (the sliders came off, owner 26 Nov)
+    kb_tap(q, 'f-Eraser')  # the Krita list opens on the chosen brush's family
     for pid, fn in ERASERS.items():
         kb_tap(q, 'p-' + pid); f, t = kb_file(fn), kb_tip(kb_file(fn))
         want = {'diameter': t['diameter'], 'ratio': t['ratio'], 'hfade': t['hfade'], 'vfade': t['vfade'], 'spacing': t['spacing'],
@@ -1177,6 +1178,7 @@ def f_kb_eraser_presets(q):  # owner 26 Nov: each brush starts from its preset's
 FLOWS['kb_eraser_presets'] = f_kb_eraser_presets
 
 def f_kb_eraser_strokes(q):  # owner 26 Nov: Krita's erasers: Circle erases its own width, Soft has a soft rim, Small is a flat rectangle (no turning)
+    kb_tap(q, 'f-Eraser')  # the Krita list opens on the chosen brush's family
     kb_tap(q, 'fill')  # paint to erase: the grey paper (the white paper is an empty layer since 27 Nov, nothing on it to erase)
     kb_tap(q, 'p-Eraser_Circle'); kb_drag(q, (100, 80), (400, 80)); d = q.evaluate("()=>__kb.value('diameter')")
     circle = kb_cut(q, 250, 80); far = kb_line(q, 100, 80 + 2 * d, 3, 0, 100)
@@ -1276,22 +1278,59 @@ def f_kb_frame_time(q):  # owner 27 Nov: "at least the wet paint is slow, laggy"
     report(not busy, 'kb_frame_time every brush paints a frame of moves in under 8 ms', 'ms of painting a frame: %s' % (busy or 'none over 8'))
 FLOWS['kb_frame_time'] = f_kb_frame_time
 
-def f_kb_premades(q):  # owner 27 Nov: "a button for each premade brush, that when I click it sets the sliders where they should be", "the palette of the reference image",
-    # "make that ui a bit better, and give me more space to draw"
+def kb_setting(q, sid): return float(q.evaluate("(id)=>document.getElementById(id).value", 's-' + sid))
+def kb_hold(q, eid, until, limit=3):  # holds a button down until until() is true (or the limit in seconds); returns whether it came
+    x, y = q.evaluate("(id)=>__kb.btn(id)", eid); q.mouse.move(x, y); q.mouse.down(); t = time.time()
+    while not until() and time.time() - t < limit: time.sleep(0.05)
+    ok = until(); q.mouse.up(); time.sleep(0.05); return ok
+
+def f_kb_game_brushes(q):  # owner 30 Nov: "in the same test ui we work on, a separate menu with the brushes you suggest I should have in my game, in the 2 versions
+    # for each that we agreed, and with the color amount bucket feature, where it's clear to which krita brushes they correspond"; owner 27 Nov: "give me more space to draw"
     room = q.evaluate("()=>{const r=cv.getBoundingClientRect();return [r.width, r.height, innerWidth, innerHeight - r.bottom]}")
-    report(room[0] >= room[2] - 300 and room[3] < 20, 'kb_premades the paper fills the window beside the side column and down to its bottom', 'paper %dx%d in a %d wide window, %d px left below' % tuple(room))
-    palettes = dict(l.split(' = ') for l in (KB.parent / 'krita' / 'picture-palettes.txt').read_text().splitlines() if ' = ' in l and not l.startswith('#'))
+    report(room[0] >= room[2] - 300 and room[3] < 20, 'kb_game_brushes the paper fills the window beside the side column and down to its bottom', 'paper %dx%d in a %d wide window, %d px left below' % tuple(room))
+    kb_tap(q, 'mode-game')
     wrong = []
-    for tool, brushes in q.evaluate("()=>PREMADES.map(([t, l]) => ['t-' + t.replace(/\\W+/g, '_'), l.map(([n, id, set]) => ['m-' + (t + '_' + n).replace(/\\W+/g, '_'), id, set])])"):
-        kb_tap(q, tool)
-        for bid, pid, want in brushes:
-            kb_tap(q, bid)
-            shown = q.evaluate("(ks)=>Object.fromEntries(ks.map(k=>[k, +document.getElementById('s-' + k).value]))", list(want))
-            fam = q.evaluate("()=>FAMILIES.find(f=>f.presets.some(p=>p.id===__kb.refShown())).presets.find(p=>p.id===__kb.refShown()).file")
-            cols = q.evaluate("()=>[...document.querySelectorAll('#palette button')].map(b=>b.title)")
-            if q.evaluate("()=>__kb.refShown()") != pid or shown != want or cols != palettes[fam].split(): wrong.append((bid, pid, shown, want))
-    report(not wrong, 'kb_premades each premade brush chooses its preset, sets its sliders and shows its picture\'s colours', 'wrong: %s' % (wrong or 'none'))
-FLOWS['kb_premades'] = f_kb_premades
+    for tool, brushes in q.evaluate("()=>GAME_BRUSHES"):
+        kb_tap(q, 't-' + re.sub(r'\W+', '_', tool))
+        for name, pid in brushes:
+            seen = {}
+            for row in ('strong', 'soft'):
+                bid = 'g-' + re.sub(r'\W+', '_', '%s_%s_%s' % (tool, name, row)); kb_tap(q, bid)
+                seen[row] = (q.evaluate("()=>__kb.refShown()"), kb_setting(q, 'opacity'), q.evaluate("(id)=>document.getElementById(id).textContent", bid))
+            if any(seen[r][0] != pid or pid.replace('_', ' ') not in seen[r][2] for r in seen) or not seen['soft'][1] < seen['strong'][1]: wrong.append((tool, name, seen))
+    report(not wrong, 'kb_game_brushes every tool: a strong and a soft row of the same brushes, each naming its Krita brush; soft paints less', 'wrong: %s' % (wrong or 'none'))
+    levels = {}  # a tap on a bucket fills it; holding it goes round a third, two thirds, full: the strength, or a wet brush's paint
+    for tool, bid, sid in (('Pencil', 'g-Pencil_Hard_strong', 'strength'), ('Acrylic', 'g-Acrylic_Flat_wet_strong', 'load')):
+        kb_tap(q, 't-' + tool); kb_tap(q, bid); kb_tap(q, 'c-1e88e5'); full = kb_setting(q, sid)
+        third = kb_hold(q, 'c-1e88e5', lambda: round(kb_setting(q, sid)) == 33); two = kb_hold(q, 'c-1e88e5', lambda: round(kb_setting(q, sid)) == 67)
+        levels[tool] = (full, third, two)
+    report(all(v == (100, True, True) for v in levels.values()), 'kb_game_brushes buckets: a tap fills, holding goes a third, two thirds (strength; paint for wet)', 'full, third, two thirds: %s' % levels)
+FLOWS['kb_game_brushes'] = f_kb_game_brushes
+
+def f_kb_all_krita(q):  # owner 30 Nov: "provide complete list of krita brushes, in a clear ui": every preset read from Krita is a button with Krita's picture of it and its name
+    files = sorted(f.stem for f in KB_PRESETS.glob('*.txt'))
+    tiles = []
+    for fam, _ in kb_presets(q):
+        kb_tap(q, fam); tiles += q.evaluate("()=>[...document.querySelectorAll('#presets .tile')].map(b=>[b.id, b.querySelector('img').naturalWidth, b.textContent])")
+    shown = sorted(f for f in files if any(t[0] == 'p-' + f[3:] and t[1] > 0 and f[3:].replace('_', ' ') in t[2] for t in tiles))
+    report(shown == files and len(tiles) == len(files), 'kb_all_krita every Krita preset read is a button with its picture and name', 'missing: %s' % (sorted(set(files) - set(shown)) or 'none'))
+FLOWS['kb_all_krita'] = f_kb_all_krita
+
+def f_kb_marker_passes(q):  # owner 30 Nov: "in krita ... marker medium, marker plain ... darken where a stroke goes back over itself; in any case, all markers do that on paper, so make it happen"
+    lum = lambda xs: sum(0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] for c in xs) / len(xs)
+    look = lambda y: q.evaluate("(y)=>[260,280,300,320,340].map(x=>__kb.color(x,y))", y)
+    res, bad = {}, []
+    kb_tap(q, 'f-Markers')
+    for pid in q.evaluate("()=>FAMILIES.find(f=>f.name==='Markers').presets.map(p=>'p-'+p.id)"):
+        for full in (False, True):
+            kb_tap(q, pid); kb_tap(q, 'clear'); kb_tap(q, 'c-1e88e5')
+            if full: kb_slide(q, 'strength', 1)
+            kb_stroke(q, [(100 + 5 * k, 300) for k in range(101)])  # once along
+            kb_stroke(q, [(100 + 5 * k, 120) for k in range(101)] + [(600 - 5 * k, 120) for k in range(1, 101)])  # along and back over itself
+            once, twice = lum(look(300)), lum(look(120)); res[pid[2:] + (' full' if full else '')] = (round(once), round(twice))
+            if not twice < once - 8: bad.append(pid[2:])
+    report(not bad, 'kb_marker_passes every marker darkens where its stroke goes back over itself, also at full strength', 'once, back over (brightness): %s' % res)
+FLOWS['kb_marker_passes'] = f_kb_marker_passes
 
 def f_kb_wet_load(q):  # owner 27 Nov: "wet colour mixing should happen (blue and yellow make green, red and yellow make orange); don't mix a bit and then kill the colour by applying their own,
     # but mix, naturally": a wet brush keeps the colour it picked up, so after it leaves the blue (or red) it goes on laying green (or orange)
@@ -1309,7 +1348,7 @@ def f_kb_wet_load(q):  # owner 27 Nov: "wet colour mixing should happen (blue an
     report(not kept, 'kb_wet_load every wet brush carries what it picked up: green after blue, orange after red', 'of 10 points past the band, (green, orange): %s' % (kept or 'all at least 5'))
 FLOWS['kb_wet_load'] = f_kb_wet_load
 
-KB_FLOWS = {'kb_eraser_presets', 'kb_eraser_strokes', 'kb_long_strokes', 'kb_settings', 'kb_wet_mixing', 'kb_finger_lines', 'kb_frame_time', 'kb_premades', 'kb_wet_load'}
+KB_FLOWS = {'kb_eraser_presets', 'kb_eraser_strokes', 'kb_long_strokes', 'kb_settings', 'kb_wet_mixing', 'kb_finger_lines', 'kb_frame_time', 'kb_game_brushes', 'kb_all_krita', 'kb_marker_passes', 'kb_wet_load'}
 
 # SECTION: WHOLE GAME -- one run in the order the child meets the game: painting, drawing tools, brush popup, buckets, palettes, picker, undo, stickers, guide, canvas, gallery, delete
 # Every other flow is a short separate test of how a tool looks or behaves, each on its own fresh paper, run at the same time as this one (owner 25 Nov).
