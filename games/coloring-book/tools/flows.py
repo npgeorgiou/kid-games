@@ -381,15 +381,47 @@ FLOWS['shape_tips_true'] = f_shape_tips_true
 PAPER['shape_tips_true'] = ('700x250', (0, 0))
 PAPER['cursor_turns'] = ('900x600', (0, 0))
 
-def run(names):
+def run_one(b, n):  # one flow on its own fresh page; its lines printed together, so parallel flows never interleave
+    import io, contextlib
+    out, t0 = io.StringIO(), time.time()
+    with contextlib.redirect_stdout(out):
+        q = kb_page(b) if n in KB_FLOWS else page(b, *PAPER.get(n, ('400x250', (0, 0)))); t0, c0 = time.time(), cpu()
+        try: (FLOWS.get(n) or STEPS[n])(q)  # a whole-game step can also be run on its own, while it is built
+        except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0])
+        print('TIME %-44s %.1f s  CPU %.1f s' % (n, time.time() - t0, cpu() - c0)); q.context.close()  # every flow timed (a slow test is fixed first)
+    return out.getvalue()
+
+def cpu():  # processor seconds this worker and its browser have used
+    import psutil
+    me = psutil.Process(); ps = [me] + me.children(recursive=True); t = 0
+    for p in ps:
+        try: c = p.cpu_times(); t += c.user + c.system
+        except Exception: pass
+    return t
+
+def worker(todo, done):  # one browser per worker process; takes the next flow until none is left
     with sync_playwright() as p:
         b = p.chromium.launch()
-        for n in (names or FLOWS):
-            q = kb_page(b) if n in KB_FLOWS else page(b, *PAPER.get(n, ('400x250', (0, 0)))); t0 = time.time()
-            try: (FLOWS.get(n) or STEPS[n])(q)  # a whole-game step can also be run on its own, while it is built
-            except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0])
-            q.context.close(); print('TIME %-44s %.1f s' % (n, time.time() - t0))  # every flow timed (a slow test is fixed first)
+        while True:
+            try: n = todo.get_nowait()
+            except Exception: break
+            done.put(run_one(b, n))
         b.close()
+
+FIRST = {n: k for k, n in enumerate(('whole_game', 'kb_finger_lines', 'kb_long_strokes', 'kb_frame_time', 'brush_looks', 'kb_wet_load', 'kb_wet_mixing',
+                                      'turn_every', 'jerk_tail', 'acrylic_brushes', 'undo_all', 'flick_lifts', 'kb_marker_passes', 'mop', 'water_no_hitch'))}  # the longest flows start first
+WORKERS = 6  # flows wait on the page most of the time, so more workers than processors
+
+def run(names):  # owner 30 Nov: every test on every commit, all in under 60 s: the flows run at once over WORKERS browsers, the longest first
+    import multiprocessing as mp
+    names = list(names or FLOWS); t0 = time.time()
+    todo, done = mp.Queue(), mp.Queue()
+    for n in sorted(names, key=lambda n: FIRST.get(n, len(FIRST))): todo.put(n)
+    ps = [mp.Process(target=worker, args=(todo, done)) for _ in range(min(WORKERS, len(names)))]
+    for w in ps: w.start()
+    for _ in names: print(done.get(), end='', flush=True)
+    for w in ps: w.join()
+    print('TIME %-44s %.1f s' % ('all', time.time() - t0))
 
 # SECTION: LATER FLOWS -- owner rules from 21 Nov afternoon on
 def f_crayon_levels(q):  # owner 21 Nov: the bucket levels are how hard the crayon presses; the lighter ones must still paint clearly
