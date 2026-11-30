@@ -13,6 +13,8 @@ A painting game for a curious four-year-old, on a touchscreen PC. Not a workshee
 
 ## Tools and brushes
 
+**Brush EDICTS (owner 1 Dec), unbreakable:** speed is pressure; the bucket is how much paint (solid to see-through, and fresh paint versus mixing on wet brushes); size buttons are size; one row of real Krita brushes per tool, no twin rows. Full text: `experiments/README.md`.
+
 | Tool | Brushes | What it does |
 |---|---|---|
 | Acrylic | round, flat, filbert, fan, rigger; a second row: the same five with impasto paint (a fuller brush, a thicker coat, deeper ridges) | thick paint pushed by bristles, leaves streaks and leftover paint, mixes while wet, the brush runs dry; the bucket level is how much paint is on the brush |

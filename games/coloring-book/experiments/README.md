@@ -2,6 +2,14 @@
 
 New brushes for the coloring book are built here first, one at a time, copying Krita's own brush presets (Krita 4 bundle), then moved into the game.
 
+## EDICTS (owner 1 Dec): unbreakable, above every other rule here
+
+1. **Speed is pressure.** A finger has no pressure, so slow = pressing hard. Each brush reacts to it as its Krita file says (mostly wider; wet brushes lay more fresh paint).
+2. **The bucket is how much paint is on the brush.** Full = solid, a third = see-through (Krita's opacity); on wet brushes it is also how much new colour goes on versus mixing with what is there (Krita's colour rate).
+3. **The size buttons are the size.**
+4. **No twin rows.** One row of brushes per tool; the fourth control is the choice of brush. (Replaces the strong and soft rows.)
+5. **Every brush is a real Krita brush** (Krita's own or a Krita brush pack), with its own settings, tip and texture, on our copy of Krita's engine, named by its Krita name. Nothing invented.
+
 ## Brushes we make (owner, 26 Nov)
 
 The Krita families below, each with its own presets, listed on the page in Krita's order. Blender and the rest are out.
