@@ -47,7 +47,7 @@ A two-player tile-drafting game built on the loop of the board game Dragomino: e
 
 ## Now
 
-A complete game: a person against the PC, or two people, on one shared sea board in isometric view (16 x 16 squares): 6 lands, 28 tiles; connections give jars and light land for materials; jars hold coins, the bee, another jar, materials, an extra tile or a land changer, both kept and used for free; animal stickers whose faces follow the game; the coin leader's ruby; the end on two stone slabs. Rules and look choices are in `design.md`.
+Done. A person against the PC, or two people, on one shared sea board in isometric view (16 x 16 squares): 6 lands, 28 tiles; connections give jars and light land for materials; jars hold coins, the bee, another jar, materials, an extra tile or a land changer, both kept and used for free; animal stickers whose faces follow the game; the coin leader's ruby; the end on two stone slabs. Rules and look choices are in `design.md`.
 
 ## Open
 

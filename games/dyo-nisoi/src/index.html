@@ -1299,9 +1299,10 @@ function buttonStone({ x, y, half, kind }) {  // a button's stone: a square, hal
   const [vx, vy] = buttonLift(), h = half + STONE_ROOM / 2 * UI(), by = [x + vx, y + vy + poolWall()]; return { layer: 3, pts: [[by[0] - h, by[1] - h], [by[0] + h, by[1] - h], [by[0] + h, by[1] + h], [by[0] - h, by[1] + h]], down: kind === pressedBtn };
 }
 function buttonLift() { const step = LEVEL_UP * UI(), d = STONE_LEVEL.second - STONE_LEVEL.first; return [SIDE[0] * d * step / 2, SIDE[1] * d * step / 2]; }  // how high a button's stone stands over the stone under it
+const BUTTON_GAP = 3;  // owner 30 Nov: buttons side by side stand three times their old room apart (top right, start choice, settings)
 let pressedBtn = null;  // owner 27 Nov: the button held down (its stone down, no shadow) until the finger lifts
 function buttonSpots() {  // settings and exit, top right (owner 25 Nov): shown, not working yet; centred where the pile is from its edge; owner 27 Nov: square, side by side
-  const u = UI() * 1.4, y = (deckLine() - liftOf(2)) / 2, x = W - cornerX(), half = 26 * u, gap = 2 * half + STONE_ROOM * UI() + 8 * u;
+  const u = UI() * 1.4, y = (deckLine() - liftOf(2)) / 2, x = W - cornerX(), half = 26 * u, gap = 2 * half + BUTTON_GAP * (STONE_ROOM * UI() + 8 * u);
   return [{ x: x - gap / 2, y, half, kind: 'gear' }, { x: x + gap / 2, y, half, kind: 'exit' }];
 }
 function marketReach() {  // how far from the screen's middle the market's tiles reach (inner tile, outer tile, end): they sit just above the board's edge (owner 25 Nov: no tray, close to the board)
@@ -1591,15 +1592,15 @@ function drawLoading() {  // owner 30 Nov: his loading picture and a bar filling
 const modeOf = kind => kind === 'mode-2';  // mode-2: two people; mode-1: a person and the computer
 // owner 30 Nov: both choices are stone buttons on a slab over the board, as the buttons at the top right: at the start two on a slab lying the long way, side by side, START_SIZE times
 // the top right ones' height (pressed: down); in the settings two twice as long as those, one over the other, the chosen one down
-const START_SIZE = 1.5;
+const START_SIZE = 1.5, START_RIM = 5;  // owner 30 Nov: the start's slab bigger: 5 stone rooms round its buttons
 function menuSpots() {  // the two buttons of who plays now shown, if any
   const top = buttonSpots()[0].half, room = STONE_ROOM * UI(), b = endBox(), [tx, ty] = slabTop(), x = b.x + b.w / 2 + tx, y = b.y + b.h * 0.4 + ty;
-  if (G.intro && G.intro.phase === 'choose') { const hh = START_SIZE * top, gap = 2 * hh + room; return [{ x: x - gap, y, hw: 2 * hh, hh, kind: 'mode-2' }, { x: x + gap, y, hw: 2 * hh, hh, kind: 'mode-1' }]; }
+  if (G.intro && G.intro.phase === 'choose') { const hh = START_SIZE * top, gap = 2 * hh + BUTTON_GAP * room; return [{ x: x - gap, y, hw: 2 * hh, hh, kind: 'mode-2' }, { x: x + gap, y, hw: 2 * hh, hh, kind: 'mode-1' }]; }
   if (!G.menu || G.intro) return [];
-  const gap = top + room; return [{ x, y: y - gap, hw: 2 * top, hh: top, kind: 'mode-2' }, { x, y: y + gap, hw: 2 * top, hh: top, kind: 'mode-1' }];
+  const gap = top + BUTTON_GAP * room; return [{ x, y: y - gap, hw: 2 * top, hh: top, kind: 'mode-2' }, { x, y: y + gap, hw: 2 * top, hh: top, kind: 'mode-1' }];
 }
-function slabRound(spots) {  // the slab under the buttons: round them, a stone's room and a half on each side
-  const [tx, ty] = slabTop(), r = 1.5 * STONE_ROOM * UI() + STONE_ROOM / 2 * UI(), x0 = Math.min(...spots.map(q => q.x - q.hw)) - r - tx, x1 = Math.max(...spots.map(q => q.x + q.hw)) + r - tx, y0 = Math.min(...spots.map(q => q.y - q.hh)) - r - ty, y1 = Math.max(...spots.map(q => q.y + q.hh)) + r - ty + poolWall();
+function slabRound(spots, rim = 1.5) {  // the slab under the buttons: round them, rim stone's rooms on each side
+  const [tx, ty] = slabTop(), r = rim * STONE_ROOM * UI() + STONE_ROOM / 2 * UI(), x0 = Math.min(...spots.map(q => q.x - q.hw)) - r - tx, x1 = Math.max(...spots.map(q => q.x + q.hw)) + r - tx, y0 = Math.min(...spots.map(q => q.y - q.hh)) - r - ty, y1 = Math.max(...spots.map(q => q.y + q.hh)) + r - ty + poolWall();
   return rectPts(x0, y0, x1 - x0, y1 - y0);
 }
 const chosenDown = q => G.intro ? q.kind === pressedBtn : modeOf(q.kind) === twoHumans || q.kind === pressedBtn;  // at the start only the one pressed is down
@@ -1616,7 +1617,7 @@ function carved(kind, x, y, s) {  // owner 30 Nov: cut into the button in lines:
   line('rgba(255,255,250,0.85)', 0.03 * s); line('#6b5a44', 0); cx.lineCap = 'butt'; cx.lineJoin = 'miter';
 }
 function drawMenu() {  // who plays: its slab, its two stone buttons, their faces
-  const spots = menuSpots(), stones = layer('menu', [W, H, !!G.intro, twoHumans, pressedBtn].join(), { x: 0, y: 0, w: W, h: H }, () => { drawStone(stoneBlock({ pts: slabRound(spots), key: 'menu' }, 46, 2)); spots.forEach((q, n) => drawStone(stoneBlock(longStone(q), 47 + n, 3))); return []; });
+  const spots = menuSpots(), stones = layer('menu', [W, H, !!G.intro, twoHumans, pressedBtn].join(), { x: 0, y: 0, w: W, h: H }, () => { drawStone(stoneBlock({ pts: slabRound(spots, G.intro ? START_RIM : 1.5), key: 'menu' }, 46, 2)); spots.forEach((q, n) => drawStone(stoneBlock(longStone(q), 47 + n, 3))); return []; });
   cx.drawImage(stones, stones.box.x, stones.box.y, stones.box.w, stones.box.h);
   spots.forEach(q => { const down = chosenDown(q), [dx, dy] = down ? buttonLift() : [0, 0], x = q.x + dx, y = q.y + dy, u = UI() * 1.4;
     rrect(x - q.hw, y - q.hh, 2 * q.hw, 2 * q.hh, 8 * u, '#ffffff'); rrect(x - q.hw + 3 * u, y - q.hh + 3 * u, 2 * q.hw - 6 * u, 2 * q.hh - 6 * u, 6 * u, '#e9dfc9');
