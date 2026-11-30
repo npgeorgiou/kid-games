@@ -286,9 +286,9 @@ def f_two_players(q):  # owner 30 Nov: after the loading screen two slabs choose
     tap(q, 'draft-%d' % s1['fitsBy'][0].index(True)); waiting(q, 'place'); drag_to(q, best_spot(q)); s = kid_plays(q, lambda s: s['wait'] and s['wait']['who'] == 1)
     p2 = s['wait']['kind'] == 'pick' and all(t[5] != 1 or t[6] == 's1' for t in s['tiles'])  # the second player's turn waits for a finger
     tap(q, 'draft-%d' % s['fitsBy'][1].index(True)); waiting(q, 'place', 1); drag_to(q, best_spot(q)); placed = any(t[5] == 1 and t[6] != 's1' for t in st(q)['tiles'])
-    press('gear'); press('mode-1'); s = kid_plays(q, lambda s: s['wait'] and s['wait']['who'] == 0 and s['wait']['kind'] == 'pick'); press('gear')
-    report(s0['intro'] == 'choose' and s0['round'] == 0 and s1['humans'] == [True, True] and s1['round'] == 1 and p2 and placed and s['humans'] == [True, False],
-           'who plays: two people, switched back to the computer', 'before the choice round %s; two people %s; the second places by hand %s; after the switch %s' % (s0['round'], s1['humans'], placed, s['humans']))
+    press('gear'); press('mode-1'); s = kid_plays(q, lambda s: s['wait'] and s['wait']['who'] == 0 and s['wait']['kind'] == 'pick')  # owner 30 Nov: "setting popup: when you make a choice it should disappear"
+    report(s0['intro'] == 'choose' and s0['round'] == 0 and s1['humans'] == [True, True] and s1['round'] == 1 and p2 and placed and s['humans'] == [True, False] and not s['menu'],
+           'who plays: two people, switched back to the computer', 'before the choice round %s; two people %s; the second places by hand %s; after the switch %s, settings open %s' % (s0['round'], s1['humans'], placed, s['humans'], s['menu']))
 def f_sound_hooks(q):  # owner 28 Nov: "make sure there are sound hooks for every event, movement, action": every sound the game plays has its line in SOUNDS.md
     names = set(q.evaluate("()=>__dg.soundNames()")); doc = set(re.findall(r'^\| `([a-z]+)` \|', (GAME.parent / 'SOUNDS.md').read_text(), re.M))
     report(names == doc, 'sounds: every one has its hook in SOUNDS.md', 'missing in SOUNDS.md %s, listed but not in the game %s' % (sorted(names - doc), sorted(doc - names)))

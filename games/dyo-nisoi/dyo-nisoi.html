@@ -68,7 +68,19 @@ const SOUNDS = {  // kind and its notes (Hz)
 };
 let audio = null, heard = [];  // heard: every sound played in this game, in order, with its time (the flows read it)
 function noise(len) { const b = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; const n = audio.createBufferSource(); n.buffer = b; return n; }
-function env(t, peak, len, attack = 0.004) { const g = audio.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + len); g.connect(audio.destination); return g; }
+// owner 30 Nov: every sound as loud as the others of its kind: each sound's loudness (its loudest 0.4 s, weighted as ears hear, ITU BS.1770) brought to its group's level, in dB:
+const SOUND_GAIN_DB = {
+  // things flying (-33)
+  beefly: 11.5, rubymove: 11.4, popper: 10.9,
+  // pieces handled and set down (-31)
+  good: 1.5, pick: 1.5, deal: 1.5, rotate: 1.5, jarland: 1.5, back: 1.5, into: 1.5, extratake: 1.5, extraback: 1.5, changerturn: 1.5, changerback: 1.5, leave: 1.5, tilesback: 1.5, button: 1.5, board: 1.4, snap: -2.9, splash: -2.7, watertap: -2.5, edge: 1.8,
+  // small news and prizes (-29)
+  coin: 1.8, endcoin: 4.8, pass: 0.9, reveal: 0.8, token: 0.8, turn: 0.8, again: 0.8, extrain: 0.6, shine: 0.4, changerin: 0.4, poke: 0.2,
+  // big moments (-27)
+  jar: 2.8, made: 1.1, dawn: 1.1, changerdrop: 0.9, rubyout: 0.8, rubyin: 0.8, roundend: -0.1, victory: -1.2, nothing: -8.7,
+};
+let audioOut = null;  // where the sound being made goes: through its own volume to the speakers
+function env(t, peak, len, attack = 0.004) { const g = audio.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + len); g.connect(audioOut || audio.destination); return g; }
 function tone(f, t, len, peak, type = 'sine', drop = 1) { const o = audio.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (drop !== 1) o.frequency.exponentialRampToValueAtTime(f * drop, t + len); o.connect(env(t, peak, len)); o.start(t); o.stop(t + len); }
 const MAKE = {
   knock: (ns, t, times) => times ? times.forEach(d => tone(ns[0], t + d, 0.04, 0.12, 'triangle', 0.6))  // a small click at each of the given times (a wheel's pictures passing)
@@ -95,7 +107,7 @@ const SOUND_FILES = {"dawn": "data:audio/mpeg;base64,SUQzBAAAAAABClREUkMAAAAMAAA
 function sound(name, times) {
   heard.push([name, performance.now()]); if (fast) return;  // at test speed everything happens at once: sounds are only noted, not played
   if (SOUND_FILES[name]) { new Audio(SOUND_FILES[name]).play().catch(() => {}); return; }
-  try { audio = audio || new AudioContext(); if (audio.state === 'suspended') audio.resume(); const [kind, ns] = SOUNDS[name]; MAKE[kind](ns, audio.currentTime, times); }
+  try { audio = audio || new AudioContext(); if (audio.state === 'suspended') audio.resume(); const [kind, ns] = SOUNDS[name]; audioOut = audio.createGain(); audioOut.gain.value = 10 ** ((SOUND_GAIN_DB[name] || 0) / 20); audioOut.connect(audio.destination); MAKE[kind](ns, audio.currentTime, times); audioOut = null; }
   catch (e) { /* no sound on this machine: the game goes on */ }
 }
 
@@ -1023,10 +1035,11 @@ const SET_ORDER = [0, 4, 1, 5, 2, 3];  // owner 26 Nov: round the ring grain, st
 const setAt = (x, y, r, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / SET_ORDER.length; return [x + Math.cos(a) * r * 0.85, y + Math.sin(a) * r * 0.85]; };  // where material k of the set's ring is
 function setShape(x, y, r, left) { SET_ORDER.forEach((c, k) => { if (!left || left.has(c)) goodShape(c, ...setAt(x, y, r, k), r * 0.34); }); }  // left: the materials still in it  // owner 26 Nov: apart, none over another  // a set: one of each material
 function nothing(x, y, r) { const c = pics['things/apple'], h = 2.4 * r, w = c ? h * c.width / c.height : h; picture('things/apple', x - w / 2, y - h / 2, w, h); drawn.push({ k: 'nothing', pic: 'apple', x, y, w, h }); }  // owner 27 Nov: nothing is his bitten apple (it was a red X)
-const BEE_STARS = 7, BEE_GLOW = 1.0, BEE_STAR = 0.6;  // owner 28 Nov: a few small stars round the bee, dimmer than the extra tile's, and a glow; later: twice the glow, 1/3 more stars, 1/3 bigger (BEE_STAR: their size per radius)
+const BEE_STARS = 7, BEE_GLOW = 1.0, BEE_GLOW_MORE = 4 / 3, BEE_STAR = 0.6;  // owner 30 Nov: the glows 1/3 stronger (the bee's stays full over the first quarter, then fades as before)
+  // owner 28 Nov: a few small stars round the bee, dimmer than the extra tile's, and a glow; later: twice the glow, 1/3 more stars, 1/3 bigger (BEE_STAR: their size per radius)
 function bee(x, y, r, face = -1) {  // the bee picture with its glow and few stars; face: -1 it looks left (as its picture), 1 right
   if (![x, y, r].every(Number.isFinite)) return;  // its place is measured from the stickers' pictures: not before they are in
-  const g = cx.createRadialGradient(x, y, 0, x, y, 1.4 * r); g.addColorStop(0, 'rgba(255,226,122,' + BEE_GLOW + ')'); g.addColorStop(1, 'rgba(255,226,122,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, 1.4 * r, 0, 7); cx.fill();
+  const g = cx.createRadialGradient(x, y, 0, x, y, 1.4 * r); g.addColorStop(0, 'rgba(255,226,122,' + BEE_GLOW + ')'); g.addColorStop(1 - 1 / BEE_GLOW_MORE, 'rgba(255,226,122,' + BEE_GLOW + ')'); g.addColorStop(1, 'rgba(255,226,122,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, 1.4 * r, 0, 7); cx.fill();
   beePicture(x, y, r, face); sparkles(x, y, { n: BEE_STARS, rx: 1.3 * r, ry: 1.1 * r, size: BEE_STAR * r / BEE_R, alpha: 0.6, kind: 'beestars' }); drawn.push({ k: 'beeglow', x, y, glow: BEE_GLOW });
 }
 function beePicture(x, y, r, face = -1) { const c = pics['things/bee'], k = c ? c.width / c.height : 1, w = 2 * r * Math.min(1, k), h = 2 * r * Math.min(1, 1 / k); cx.save(); cx.translate(x, y); cx.scale(-face, 1); picture('things/bee', -w / 2, -h / 2, w, h); cx.restore(); }  // owner 27 Nov: the first-player token, his bee picture, as big as fits 2r
@@ -1067,14 +1080,19 @@ function landShapes(skip, foe, lifted) {  // lifted: squares jumping, drawn on t
   const { hh } = L(), cells = [...G.cells.values()].filter(c => !skip.has(c.t) && !lifted.has(key(c.x, c.y))), land = new Map(cells.map(c => [key(c.x, c.y), c]));
   const order = cells.slice().sort((a, b) => a.x + a.y - b.x - b.y || a.x - b.x);  // back to front: a square's walls go under the squares in front of it
   const borders = [];
-  // owner 30 Nov (it was a band on the walls, not seen enough): while a player holds a piece, the other's land is lit in the other's colour: a light tint over each square's ground,
-  // under what stands on it, and a line round the whole land; the pictures stay as they are
-  order.forEach(c => { groundAt(c.c, ...squareCentre(c.x, c.y), 1, false, true); if (foe == null || c.o !== foe) return;
-    shapePath(squareCorners(...squareCentre(c.x, c.y))); cx.globalAlpha = FOE_TINT; cx.fillStyle = BORDER[foe]; cx.fill(); cx.globalAlpha = 1;
-    cx.strokeStyle = BORDER[foe]; cx.lineWidth = FOE_LINE * UI(); cx.lineCap = 'round'; cx.beginPath();
+  const now = performance.now(), mode = c => { if (paint) cx.globalCompositeOperation = c.o === foe ? 'source-over' : 'destination-out'; };
+  const squares = () => { order.forEach(c => { mode(c); groundAt(c.c, ...squareCentre(c.x, c.y), 1, false, true); if (!paint && c.o === foe) outline(c); });
+    order.forEach(c => { mode(c); thingsAt(c.c, ...squareCentre(c.x, c.y), 1, false, { x: c.x, y: c.y, now }); }); };
+  const outline = c => { cx.strokeStyle = BORDER[foe]; cx.lineWidth = FOE_LINE * UI(); cx.lineCap = 'round'; cx.beginPath();  // under what stands on the land
     DIRS.forEach(([dx, dy], d) => { const n = G.cells.get(key(c.x + dx, c.y + dy)); if (n && n.o === foe) return; const [e0, e1] = sideEnds(c.x, c.y, d); cx.moveTo(...e0); cx.lineTo(...e1); });
-    cx.stroke(); cx.lineCap = 'butt'; borders.push({ k: 'foeland', o: foe, x: c.x, y: c.y }); });
-  const now = performance.now(); order.forEach(c => thingsAt(c.c, ...squareCentre(c.x, c.y), 1, false, { x: c.x, y: c.y, now }));
+    cx.stroke(); cx.lineCap = 'butt'; borders.push({ k: 'foeland', o: foe, x: c.x, y: c.y }); };
+  let paint = false; squares();
+  // owner 30 Nov (it was a band on the walls, not seen enough): while a player holds a piece, the other's land is lit in the other's colour: a line round the whole land and a light tint
+  // over all of it that shows (ground, walls and all that stands on it). The tint's shape: the land drawn again, his squares as they are and all others rubbing out what they cover
+  if (foe == null) return borders;
+  const main = cx, m = document.createElement('canvas'); m.width = main.canvas.width; m.height = main.canvas.height; cx = m.getContext('2d'); cx.setTransform(main.getTransform());
+  paint = true; squares(); cx.globalCompositeOperation = 'source-in'; cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = BORDER[foe]; cx.fillRect(0, 0, m.width, m.height); cx = main;
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = FOE_TINT; cx.drawImage(m, 0, 0); cx.restore();
   return borders;
 }
 let openPic = null;
@@ -1437,19 +1455,19 @@ function extraGlowOf(cs, r) {  // the tile's whole shape (ground and what stands
   const c = document.createElement('canvas'); c.width = one.width; c.height = one.height; const q = c.getContext('2d'); q.filter = `blur(${g * d / 2}px)`; for (let n = 0; n < 4; n++) q.drawImage(one, 0, 0);
   Object.assign(c, { ox, oy, cw: w, ch: h }); extraGlows.set(k, c); return c;
 }
-const EXTRA_STARS = 20, EXTRA_GLOW = '#ffeab0', EXTRA_SHINE = 1, EXTRA_GLOW_ALPHA = 0.8;  // owner 27 Nov: the glow brighter: a lighter gold, laid on adding light, EXTRA_SHINE times; more stars; owner 28 Nov: glowing less (once, fainter); then a little more; then plainly seen on the light stone (laid over it, as the stickers' glow); later: less yellow, a light (the element), then a bit golden, and a third fewer stars in a smaller area round the middle of the whole tile
+const EXTRA_STARS = 20, EXTRA_GLOW = '#ffeab0', EXTRA_SHINE = 1, EXTRA_GLOW_ALPHA = 0.8 * 4 / 3, EXTRA_GLOW_PULSE = 0.1 * 4 / 3;  // owner 30 Nov: 1/3 stronger (past 1, laid twice)  // owner 27 Nov: the glow brighter: a lighter gold, laid on adding light, EXTRA_SHINE times; more stars; owner 28 Nov: glowing less (once, fainter); then a little more; then plainly seen on the light stone (laid over it, as the stickers' glow); later: less yellow, a light (the element), then a bit golden, and a third fewer stars in a smaller area round the middle of the whole tile
 let glowPad = null;  // the shared layer the glows are laid into
 function extraGlow(...one) { keptGlows([one]); }  // one glow: x, y, cs, r, z
 function keptGlows(list) {  // owner 27 Nov: a golden glow all round each extra tile and the land changer (as the stickers' glow), breathing; each item [x, y, cs, r, z] (z: its size as drawn, 1.06 in hand)
   // owner 28 Nov: where glows meet the brighter one shows (they are laid into one layer keeping the brightest); the layer is laid over what is under it, as the stickers' glow, so it is plainly seen
-  const now = fast ? 0 : performance.now(), d = devicePixelRatio || 1, alpha = EXTRA_GLOW_ALPHA + 0.1 * Math.sin(now / 300);
+  const now = fast ? 0 : performance.now(), d = devicePixelRatio || 1, alpha = EXTRA_GLOW_ALPHA + EXTRA_GLOW_PULSE * Math.sin(now / 300);
   if (!list.length) return;
   const parts = list.map(([x, y, cs, r, z]) => { const c = extraGlowOf(cs, Math.round(r) % 4), k = z / 1.06; return { c, x: x - c.ox * k, y: y - c.oy * k, w: c.cw * k, h: c.ch * k, at: [x, y] }; });
   const x0 = Math.floor(Math.min(...parts.map(p => p.x))), y0 = Math.floor(Math.min(...parts.map(p => p.y))), pw = Math.ceil(Math.max(...parts.map(p => p.x + p.w)) - x0), ph = Math.ceil(Math.max(...parts.map(p => p.y + p.h)) - y0);  // owner 30 Nov (graphics card): the layer covers only the glows, not the whole screen
   if (!glowPad) glowPad = document.createElement('canvas'); if (glowPad.width < pw * d || glowPad.height < ph * d) { glowPad.width = Math.max(glowPad.width, Math.ceil(pw * d)); glowPad.height = Math.max(glowPad.height, Math.ceil(ph * d)); }
   const g = glowPad.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, Math.ceil(pw * d), Math.ceil(ph * d)); g.setTransform(d, 0, 0, d, -x0 * d, -y0 * d); g.globalCompositeOperation = 'lighten';
-  parts.forEach(p => { g.drawImage(p.c, p.x, p.y, p.w, p.h); drawn.push({ k: 'extraglow', x: p.at[0], y: p.at[1], col: EXTRA_GLOW, mode: 'over', shine: EXTRA_SHINE, alpha: EXTRA_GLOW_ALPHA + 0.1 }); });
-  cx.save(); cx.globalAlpha = alpha; cx.drawImage(glowPad, 0, 0, Math.ceil(pw * d), Math.ceil(ph * d), x0, y0, Math.ceil(pw * d) / d, Math.ceil(ph * d) / d); cx.restore();
+  parts.forEach(p => { g.drawImage(p.c, p.x, p.y, p.w, p.h); drawn.push({ k: 'extraglow', x: p.at[0], y: p.at[1], col: EXTRA_GLOW, mode: 'over', shine: EXTRA_SHINE, alpha: EXTRA_GLOW_ALPHA + EXTRA_GLOW_PULSE }); });
+  cx.save(); for (let a = alpha; a > 0; a--) { cx.globalAlpha = Math.min(1, a); cx.drawImage(glowPad, 0, 0, Math.ceil(pw * d), Math.ceil(ph * d), x0, y0, Math.ceil(pw * d) / d, Math.ceil(ph * d) / d); } cx.restore();
 }
 function extraStars(x, y, z, r = 0, halves = 2) {  // owner 28 Nov: the stars' oval lies on the tile, its long side along it (halves: 2 a tile, 1 the changer's square); the same stars for both
   const { hw, hh } = L(), [dx, dy] = turnDir(r), a = (halves === 2 ? 1.2 : 0.8) * z, b = 0.8 * z, u = [(dx - dy) * hw * a, (dx + dy) * hh * a], v = [(-dy - dx) * hw * b, (dx - dy) * hh * b];
@@ -1571,41 +1589,38 @@ function drawLoading() {  // owner 30 Nov: his loading picture and a bar filling
   drawn.push({ k: 'loading', done: k });
 }
 const modeOf = kind => kind === 'mode-2';  // mode-2: two people; mode-1: a person and the computer
-function menuSpots() {  // what can be pressed of who plays: the start's two slabs, or the settings stone's two long buttons
-  if (G.intro && G.intro.phase === 'choose') return chooserSlabs().map(q => q.spot);
+// owner 30 Nov: both choices are stone buttons on a slab over the board, as the buttons at the top right: at the start two on a slab lying the long way, side by side, START_SIZE times
+// the top right ones' height (pressed: down); in the settings two twice as long as those, one over the other, the chosen one down
+const START_SIZE = 1.5;
+function menuSpots() {  // the two buttons of who plays now shown, if any
+  const top = buttonSpots()[0].half, room = STONE_ROOM * UI(), b = endBox(), [tx, ty] = slabTop(), x = b.x + b.w / 2 + tx, y = b.y + b.h * 0.4 + ty;
+  if (G.intro && G.intro.phase === 'choose') { const hh = START_SIZE * top, gap = 2 * hh + room; return [{ x: x - gap, y, hw: 2 * hh, hh, kind: 'mode-2' }, { x: x + gap, y, hw: 2 * hh, hh, kind: 'mode-1' }]; }
   if (!G.menu || G.intro) return [];
-  const half = buttonSpots()[0].half, room = STONE_ROOM * UI(), { x, y } = menuSlab().mid, gap = half + room;
-  return [{ x, y: y - gap, hw: 2 * half, hh: half, kind: 'mode-2' }, { x, y: y + gap, hw: 2 * half, hh: half, kind: 'mode-1' }];
+  const gap = top + room; return [{ x, y: y - gap, hw: 2 * top, hh: top, kind: 'mode-2' }, { x, y: y + gap, hw: 2 * top, hh: top, kind: 'mode-1' }];
 }
-function chooserSlabs() {  // owner 30 Nov: two slabs over the board, smaller than the end's and lying the long way: two people on the left, a person and the computer on the right
-  const b = endBox(), sw = 0.36 * b.w, sh = 0.22 * b.w, [tx, ty] = slabTop();
-  return ['mode-2', 'mode-1'].map((kind, i) => { const mx = b.x + b.w * (i ? 0.72 : 0.28), my = b.y + b.h * 0.42; return { pts: rectPts(mx - sw / 2, my - sh / 2, sw, sh), spot: { x: mx + tx, y: my + ty, hw: sw / 2, hh: sh / 2, kind } }; });
+function slabRound(spots) {  // the slab under the buttons: round them, a stone's room and a half on each side
+  const [tx, ty] = slabTop(), r = 1.5 * STONE_ROOM * UI() + STONE_ROOM / 2 * UI(), x0 = Math.min(...spots.map(q => q.x - q.hw)) - r - tx, x1 = Math.max(...spots.map(q => q.x + q.hw)) + r - tx, y0 = Math.min(...spots.map(q => q.y - q.hh)) - r - ty, y1 = Math.max(...spots.map(q => q.y + q.hh)) + r - ty + poolWall();
+  return rectPts(x0, y0, x1 - x0, y1 - y0);
 }
-function menuSlab() { const b = endBox(), half = buttonSpots()[0].half, room = STONE_ROOM * UI(), w = 4 * half + 4 * room, h = 4 * half + 5 * room, [tx, ty] = slabTop(), x = b.x + b.w / 2, y = b.y + b.h * 0.4; return { pts: rectPts(x - w / 2, y - h / 2, w, h), mid: { x: x + tx, y: y + ty } }; }
-function longStone({ x, y, hw, hh, kind }) { const [vx, vy] = buttonLift(), r = STONE_ROOM / 2 * UI(), c = [x + vx, y + vy + poolWall()]; return { layer: 3, pts: rectPts(c[0] - hw - r, c[1] - hh - r, 2 * (hw + r), 2 * (hh + r)), down: modeOf(kind) === twoHumans || kind === pressedBtn }; }
-function person(x, y, s) {  // owner 30 Nov: a whole person, as on signs: head, body, arms apart from it, two legs
-  const part = (cx0, top, w, h, r) => cx.roundRect(x + cx0 * s - w * s / 2, y + top * s, w * s, h * s, r * s);
-  cx.moveTo(x + 0.13 * s, y - 0.36 * s); cx.arc(x, y - 0.36 * s, 0.13 * s, 0, 7); part(0, -0.2, 0.3, 0.34, 0.07); part(-0.215, -0.19, 0.085, 0.3, 0.042); part(0.215, -0.19, 0.085, 0.3, 0.042); part(-0.075, 0.13, 0.125, 0.38, 0.06); part(0.075, 0.13, 0.125, 0.38, 0.06);
+const chosenDown = q => G.intro ? q.kind === pressedBtn : modeOf(q.kind) === twoHumans || q.kind === pressedBtn;  // at the start only the one pressed is down
+function longStone(q) { const [vx, vy] = buttonLift(), r = STONE_ROOM / 2 * UI(), c = [q.x + vx, q.y + vy + poolWall()]; return { layer: 3, pts: rectPts(c[0] - q.hw - r, c[1] - q.hh - r, 2 * (q.hw + r), 2 * (q.hh + r)), down: chosenDown(q) }; }
+function stick(x, y, s) {  // owner 30 Nov: a stick man: round head, a line for the body, arms and legs as two lines each
+  cx.moveTo(x + 0.13 * s, y - 0.33 * s); cx.arc(x, y - 0.33 * s, 0.13 * s, 0, 7);
+  cx.moveTo(x, y - 0.2 * s); cx.lineTo(x, y + 0.14 * s); cx.moveTo(x - 0.22 * s, y + 0.02 * s); cx.lineTo(x, y - 0.1 * s); cx.lineTo(x + 0.22 * s, y + 0.02 * s);
+  cx.moveTo(x - 0.17 * s, y + 0.46 * s); cx.lineTo(x, y + 0.14 * s); cx.lineTo(x + 0.17 * s, y + 0.46 * s);
 }
-function computer(x, y, s) { const w = 0.62 * s, h = 0.44 * s, t = 0.07 * s, top = y - 0.3 * s; cx.rect(x - w / 2, top, w, h); cx.rect(x - w / 2 + t, top + t, w - 2 * t, h - 2 * t); cx.rect(x - 0.05 * s, top + h, 0.1 * s, 0.14 * s); cx.rect(x - 0.22 * s, top + h + 0.14 * s, 0.44 * s, 0.07 * s); }  // a screen (its frame), its neck and foot
-function modeSymbol(kind, x, y, s, fill) {  // the people (their parts overlap: filled as one) and the computer (its screen cut out of its frame)
-  cx.beginPath(); if (modeOf(kind)) { person(x - 0.3 * s, y, s); person(x + 0.3 * s, y, s); } else person(x - 0.36 * s, y, s); cx.fillStyle = fill; cx.fill();
-  if (!modeOf(kind)) { cx.beginPath(); computer(x + 0.38 * s, y, s); cx.fill('evenodd'); }
+function computer(x, y, s) { const w = 0.6 * s, h = 0.42 * s, top = y - 0.3 * s; cx.rect(x - w / 2, top, w, h); cx.moveTo(x, top + h); cx.lineTo(x, top + h + 0.16 * s); cx.moveTo(x - 0.2 * s, top + h + 0.16 * s); cx.lineTo(x + 0.2 * s, top + h + 0.16 * s); }  // in the same lines: a screen, its neck and foot
+function carved(kind, x, y, s) {  // owner 30 Nov: cut into the button in lines: the near edge of each cut lit, the cut dark
+  const line = (col, o) => { cx.beginPath(); if (modeOf(kind)) { stick(x - 0.28 * s + o, y + o, s); stick(x + 0.28 * s + o, y + o, s); } else { stick(x - 0.3 * s + o, y + o, s); computer(x + 0.33 * s + o, y + o, s); }
+    cx.strokeStyle = col; cx.lineWidth = 0.075 * s; cx.lineCap = cx.lineJoin = 'round'; cx.stroke(); };
+  line('rgba(255,255,250,0.85)', 0.03 * s); line('#6b5a44', 0); cx.lineCap = 'butt'; cx.lineJoin = 'miter';
 }
-function carved(kind, x, y, s) {  // owner 30 Nov: cut into the stone: its far walls in shadow, its near edge lit (the sun at the top left)
-  const o = 0.03 * s; cx.save(); cx.translate(o, o); modeSymbol(kind, x, y, s, 'rgba(255,255,248,0.5)'); cx.restore(); modeSymbol(kind, x, y, s, 'rgba(50,52,46,0.62)');
-}
-function drawChooser() {
-  const S = chooserSlabs(), stones = layer('chooser', [W, H].join(), { x: 0, y: 0, w: W, h: H }, () => { S.forEach(({ pts }, i) => drawStone(stoneBlock({ pts, key: 'choose' + i }, 44 + i, 2))); return []; });
+function drawMenu() {  // who plays: its slab, its two stone buttons, their faces
+  const spots = menuSpots(), stones = layer('menu', [W, H, !!G.intro, twoHumans, pressedBtn].join(), { x: 0, y: 0, w: W, h: H }, () => { drawStone(stoneBlock({ pts: slabRound(spots), key: 'menu' }, 46, 2)); spots.forEach((q, n) => drawStone(stoneBlock(longStone(q), 47 + n, 3))); return []; });
   cx.drawImage(stones, stones.box.x, stones.box.y, stones.box.w, stones.box.h);
-  S.forEach(({ spot }) => { carved(spot.kind, spot.x, spot.y, 1.5 * spot.hh); drawn.push({ k: 'button', kind: spot.kind, x: spot.x, y: spot.y, slab: true }); });
-}
-function drawMenu() {  // owner 30 Nov: the settings: a slab over the board with the two long stone buttons, the chosen one down
-  const M = menuSlab(), spots = menuSpots(), stones = layer('menu', [W, H, twoHumans, pressedBtn].join(), { x: 0, y: 0, w: W, h: H }, () => { drawStone(stoneBlock({ pts: M.pts, key: 'menu' }, 46, 2)); spots.forEach((q, n) => drawStone(stoneBlock(longStone(q), 47 + n, 3))); return []; });
-  cx.drawImage(stones, stones.box.x, stones.box.y, stones.box.w, stones.box.h);
-  spots.forEach(q => { const down = longStone(q).down, [dx, dy] = down ? buttonLift() : [0, 0], x = q.x + dx, y = q.y + dy, u = UI() * 1.4;
+  spots.forEach(q => { const down = chosenDown(q), [dx, dy] = down ? buttonLift() : [0, 0], x = q.x + dx, y = q.y + dy, u = UI() * 1.4;
     rrect(x - q.hw, y - q.hh, 2 * q.hw, 2 * q.hh, 8 * u, '#ffffff'); rrect(x - q.hw + 3 * u, y - q.hh + 3 * u, 2 * q.hw - 6 * u, 2 * q.hh - 6 * u, 6 * u, '#e9dfc9');
-    modeSymbol(q.kind, x, y, 1.4 * q.hh, '#6b5a44'); drawn.push({ k: 'button', kind: q.kind, x, y, down }); });
+    carved(q.kind, x, y, 1.5 * q.hh); drawn.push({ k: 'button', kind: q.kind, x, y, down }); });
 }
 // The winner's party (owner 27 Nov: "throw some victory sounds and visuals (ribbon explosion)"), once the coins are counted:
 // 1. a fanfare and a party popper's bang; 2. ribbons burst out of the winner's sticker and over his pile, flutter (each a strip turning over) and fall slowly as they fade.
@@ -1666,7 +1681,7 @@ function render() {  // one picture of the game; it also lays out the buttons th
   if (wait && wait.kind === 'paint') drawPaint();
   if ((wait && wait.kind === 'jar') || G.shown.length || (G.jarWho != null && G.players[G.jarWho].jarList.length)) drawJars();  // every jar is always drawn, those still being filled too
   if (G.ending) { drawEnd(); drawRuby(true); }
-  drawFlights(); drawSpecks(); if (G.intro) drawChooser(); if (G.menu) drawMenu(); if (!G.players[1].human || G.dragging) hand(G.hand);  // two people: no computer's hand
+  drawFlights(); drawSpecks(); if (menuSpots().length) drawMenu(); if (!G.players[1].human || G.dragging) hand(G.hand);  // two people: no computer's hand
 }
 // owner 30 Nov: the game used the graphics card far too much: it drew a whole new picture at the screen's full rate (up to 144 a second). It draws IDLE_FPS pictures a second,
 // and every frame only while a finger holds something, the PC's hand carries it, or something flies (the standard frame cap of games)
@@ -1700,7 +1715,7 @@ addEventListener('pointerup', () => { const k = pressedBtn; pressedBtn = null;
   if (k === 'again' && G.over) { restart({ animals: G.animals, two: twoHumans }); sound('again'); }  // owner 27 Nov: play again keeps the same two animals; owner 30 Nov: and who plays
   else if (k === 'gear' && !G.intro) G.menu = !G.menu;
   else if ((k === 'mode-1' || k === 'mode-2') && G.intro) setMode(modeOf(k));
-  else if ((k === 'mode-1' || k === 'mode-2') && G.menu) setMode(!twoHumans);  // owner 30 Nov: a press on either switches to the other
+  else if ((k === 'mode-1' || k === 'mode-2') && G.menu) { setMode(!twoHumans); G.menu = false; }  // owner 30 Nov: a press on either switches to the other, and the settings close
 });
 addEventListener('pointercancel', () => { pressedBtn = null; });
 cv.addEventListener('pointerup', () => {

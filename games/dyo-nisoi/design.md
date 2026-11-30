@@ -107,7 +107,6 @@ Where it differs from section 2 (the board's size, colours), this section wins.
 ## 6. Still open
 
 - More than 2 players (the owner doesn't know if the screen is big enough).
-- A settings button.
 
 ## 7. Ideas (not in the game)
 

@@ -66,6 +66,7 @@ Kept as written in the brief: Lost Mine (Byzantine mine with carts on rails) and
 - Each game independently playable and testable, launched from one library page.
 - Landscape screens of any size: layouts scale, nothing assumes a fixed resolution.
 - Art is replaceable: every visible thing is drawn through a named skin entry with a simple code-drawn default. Gameplay shapes and sizes do not depend on the art.
+- Light on the graphics card (learned in Δύο Νήσοι, 30 Nov): cap the frame rate (30 a second when nothing is held or flying, the screen's own rate only while something is dragged or flies); draw what does not change into cached layer canvases, remade only when what they show changes; size every scratch canvas to what it holds, never a whole-screen canvas cleared and composited each frame for a few small things (that alone was over half the frame's cost); no blur filters, shadows or full-screen gradients per frame: bake them into cached pictures. Measure before guessing: time `render()` and wrap its drawing functions to find the costliest.
 
 ## Design sheet
 
