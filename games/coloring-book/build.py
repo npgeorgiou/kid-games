@@ -21,6 +21,12 @@ for line in (here / "lib" / "palettes" / "palettes.txt").read_text().splitlines(
 out = out.replace("/*%PALETTES%*/[]", json.dumps(pals))
 prev = {f.stem: json.loads(f.read_text()) for f in sorted((here / "lib" / "previews").glob("*.json"))}  # brush previews, made by tools/previews.py
 out = out.replace("/*%PREVIEWS%*/{}", json.dumps(prev))
+pages = []  # outline pictures (lib/pages, loaded when picked) with their small pictures (lib/page-thumbs, made by tools/page_thumbs.py), inlined
+for f in sorted((here / "lib" / "pages").rglob("*.png")):
+    pid = f.relative_to(here / "lib" / "pages").with_suffix("").as_posix()
+    th = here / "lib" / "page-thumbs" / (pid + ".png")
+    pages.append({"id": pid, "th": "data:image/png;base64," + base64.b64encode(th.read_bytes()).decode() if th.exists() else ""})
+out = out.replace("/*%PAGES%*/[]", json.dumps(pages))
 (here / "coloring-book.html").write_text(out, encoding="utf-8")
 print("wrote coloring-book.html", len(out), "bytes")
 import runpy; runpy.run_path(str(here / "experiments" / "build.py"))  # the Krita brushes tuning page (experiments/), tested with the game's flows

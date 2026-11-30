@@ -1,6 +1,6 @@
 # Coloring Book
 
-A painting game for a curious four-year-old, on a touchscreen PC. Not a worksheet: a real paint box. The child paints on a sandbox paper with five tools that behave like the real materials (acrylic, watercolour, oil pastel, marker, and a simple digital brush), each with its own brushes, on three kinds of paper. Wet paint mixes like pigment and dries with time; watercolour runs and dries with darker rims; the pastel smears and blends. Stickers, palettes, a colour picker and a see-through guide picture help. Every picture is kept on the PC and can be opened again. Outline pictures to colour in come later.
+A painting game for a curious four-year-old, on a touchscreen PC. Not a worksheet: a real paint box. The child paints on a sandbox paper with five tools that behave like the real materials (acrylic, watercolour, oil pastel, marker, and a simple digital brush), each with its own brushes, on three kinds of paper. Wet paint mixes like pigment and dries with time; watercolour runs and dries with darker rims; the pastel smears and blends. Stickers, palettes, a colour picker and a see-through guide picture help. Every picture is kept on the PC and can be opened again. Outline pictures to colour in: the lines stay on top, and paint stays inside one area.
 
 ## How to play
 
@@ -8,7 +8,7 @@ A painting game for a curious four-year-old, on a touchscreen PC. Not a workshee
 - **Paint:** one finger (or the mouse, or a pen with pressure) paints; other fingers are ignored. A finger or the mouse presses harder the slower it moves. A stroke may start beside the paper and come in. Ctrl+Z takes back the last stroke.
 - **Left side, drawing tools:** acrylic, watercolour, crayon (oil pastel), marker, simple brush, spray, shapes, ink, pencil, stickers. The buttons take the colour chosen.
 - **Bottom, colours:** the colour buttons are paint buckets. A tap fills the bucket (a full brush); holding goes round a third, two thirds, full, every half second. Choosing another colour keeps the amount. The palette button opens the palettes (Basic and a guide picture's own palette on top, then four columns of 10, each palette a bar of stripes: monochromes, a line, rainbows, a line, then the rest from simple to busy); white and black buckets are added when a palette has none; the pipette picks a colour from the painting: touch, slide onto the colour (a big swatch shows it), lift to pick. With the sticker tool the bottom shows the stickers: drag one onto the paper, drag it off to remove it.
-- **Right side:** brush (the brush shape, shown as the brush and as a real stroke of it), size (5 sizes, the same for every brush), canvas (a new picture on watercolour paper, smooth paper or cotton), guide picture (choose, show or hide, remove), undo (all the way back), new picture, gallery (every kept picture, with delete), delete (press twice within a few seconds; a touch anywhere else takes the first press back).
+- **Right side:** brush (the brush shape, shown as the brush and as a real stroke of it), size (5 sizes, the same for every brush), canvas (a new picture on watercolour paper, smooth paper or cotton), guide picture (choose, show or hide, remove), outline pictures (the book: every outline picture; one starts a new picture with it), fill mode (only with an outline picture: the lock, a stroke paints only the area it starts in; the bucket, a tap paints the whole area with the drawing tool chosen, as strokes of the biggest size, one undo step), undo (all the way back), new picture, gallery (every kept picture, with delete), delete (press twice within a few seconds; a touch anywhere else takes the first press back).
 - **Esc** closes the gallery and other views.
 
 ## Tools and brushes
@@ -38,6 +38,9 @@ Flat brushes are held at one fixed angle, unless the turn switch in the brush po
 | `lib/phosphor/` | Phosphor icons used on the buttons (`LICENSE`: MIT). |
 | `lib/palettes/palettes.txt` | The palettes shown in the four columns (the owner's own), with the divider marks. |
 | `lib/owner-palettes/` | The owner's palette files (22 Nov), the source of the four columns. |
+| `lib/pages/<folder>/<name>.png` | The outline pictures (black lines on white, 1-bit PNG). Loaded when picked: from next to the game, else from the repo on GitHub (`main`). |
+| `lib/page-thumbs/` | Their small pictures for the outline pictures view, made by `tools/page_thumbs.py`, built into the game. |
+| `tools/page_thumbs.py` | Makes the small pictures (needs opencv-python). |
 | `lib/previews/` | The brush popup's stroke pictures, one file per canvas; made by `tools/previews.py`. |
 | `design.md` | The design sheet approved at the start (20 Nov). |
 | `WARNINGS.md` | Traps found while working on this game. **Read first.** |
@@ -51,6 +54,14 @@ Flat brushes are held at one fixed angle, unless the turn switch in the brush po
 | `tools/looks.py`, `tools/looks/` | Saves every brush's normal stroke as a picture; the `brush_looks` test fails when a brush no longer looks like its picture. |
 
 Shared with other games, at the repo root: `.githooks/` (the commit gate), `docs/design-rules.md` (rules for every game).
+
+## Adding outline pictures
+
+1. Put the pages (black and white PNGs) in `lib/pages/<folder>/`, one folder per group.
+2. `python3 tools/page_thumbs.py`, then `python3 build.py`.
+3. Commit the pages, their small pictures and the built game; once on `main` the library's copy finds them.
+
+In the game: the book button on the right shows them; a tap on one starts a new picture with it.
 
 ## Running the checks
 
@@ -77,6 +88,8 @@ Every check passes. A commit that changes the game must name its flow (`Flow: co
 Sandbox paper, paint engine on the graphics card, aiming at Rebelle's look. Words: "drawing tool" = acrylic, watercolour, crayon (oil pastel), marker, simple, spray, shapes, ink, pencil; "brush" = the brush shape inside one drawing tool; "colour button" = a paint bucket filled to the paint amount. Palettes are stripe bars in four columns of 12 with bold dark dividers, a palette that runs along the spectrum runs reddish first, the rest keep their own order; the extras include scene palettes from Coolors he chose: monochromes (Payne's grey between Blue and Purple) and a grey scale, a bit wider than his files, rainbows, then the extras by number of hues (one, two, three, more); no palette colour is ever dropped (a palette's own near-white or near-black is its white or black bucket, always first). The chosen bucket is a little bigger and ringed, and fits between the paper and the screen edge. Brushes and the pointer turn with the stroke (switch in the brush popup). Speed acts as pressure, and with the lift switch on a fast hand lifts the brush (numbers LIFT_FROM 2000, LIFT_FAST 4000, LIFT_TIME 0.17 in src K: paper dots a second, about 36 a cm); once off the paper it stays off until a new touch. Spray is an airbrush puffing on the clock; shapes are the Squares Brush; ink is fine strands that splash at quick (not lifting) speed. Tests include every brush's look (tools/looks) and every brush picture.
 
 ## Open
+
+- Outline pictures (30 Nov, no tests by his choice): lines on top, areas numbered when a page opens, lock and bucket modes (OUTLINE section); any brush that paints through pass() is kept inside the area. Wet watercolour that keeps running after a stroke is not kept inside the area. Waiting for his pages.
 
 Do next, in this order (his words are in the Task list):
 - Brushes copied from Krita's presets (his choice, 26 Nov), in `experiments/` (core `src/brush-core.js`, page `brushes.html`): all nine families run on ported code, but the port is incomplete and unchecked; the Krita brushes todo below is next. Tests are off by his choice (26 Nov) until he turns them on.
