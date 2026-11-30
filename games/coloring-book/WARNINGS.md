@@ -65,3 +65,6 @@
 - Krita brushes page: the tests open the page and tap "All Krita brushes" (kb_page); a test of the game brushes taps "Game brushes" first.
 - Krita brushes page: big picture tips (Thick paint) blow the frame time: no array made per pixel in the paint and merge loops, the redraw copies rows at once and merges only where the stroke has paint; profile with the page's own stroke (no input) before guessing.
 - Krita brushes page: tests run 6 at once on 2 processors; a time check reads the page's own processor time (ThreadTime) and the middle of several frames, never the clock or one frame.
+- Krita brushes page: the paper's canvas is desynchronized (low latency, as drawing apps use); without it every CDP move waits a frame and every frame commits the whole canvas, which doubled the frame times.
+- Krita brushes page: picture tips are drawn as Krita does, 8-bit premultiplied with fixed-point bilinear (Qt); a grey picture as a mask is read from its coverage plane, and a cell must carry its own colour flag or a colour picture used as a mask is read as grey.
+- Krita brushes page: in the hot pixel loops, profile lines are attributed to the calling line (inlining): time variants with the page's own stroke (no input), never trust one line's share.
