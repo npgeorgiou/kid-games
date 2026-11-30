@@ -59,8 +59,9 @@
 - Krita brushes page: the paper is an empty layer over the paper's colour; painted white paper would be taken up by wet brushes as white paint and turn every colour pastel.
 - Krita brushes page: headless Chrome does not move a range slider on a click; drag its knob (kb_slide). Its strength slider runs 0..100, not 0..1.
 - Krita brushes page: tapping a family, preset or tool can change the rows above the paper and so move the paper: read its place again (__kb.screenOf) after every such tap.
-- Krita brushes page: a check of how far paint lands from the line cannot hold for brushes with random dabs (scatter, tips picked at random, tips of random pixels); kb_finger_lines leaves those out by reading the brush's own settings.
+- Krita brushes page: a check of how far paint lands from the line cannot hold for brushes with random dabs (scatter, tips picked at random, tips of random pixels); the family tests (kb_<family>_<n>) leave those out by reading the brush's own settings.
 - Krita brushes page: newer Krita presets name their texture by its place in the bundle (bundle://...:patterns/<file>); tools/kpp.py keeps only the file name, or the build looks for a file that is not there.
 - Krita brushes page: the menus switch (game brushes, all Krita brushes) and both keep the game menu's height; a menu that changes height moves the paper and leaves a gap under it.
 - Krita brushes page: the tests open the page and tap "All Krita brushes" (kb_page); a test of the game brushes taps "Game brushes" first.
 - Krita brushes page: big picture tips (Thick paint) blow the frame time: no array made per pixel in the paint and merge loops, the redraw copies rows at once and merges only where the stroke has paint; profile with the page's own stroke (no input) before guessing.
+- Krita brushes page: tests run 6 at once on 2 processors; a time check reads the page's own processor time (ThreadTime) and the middle of several frames, never the clock or one frame.

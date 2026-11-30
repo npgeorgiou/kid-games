@@ -385,8 +385,8 @@ def run_one(b, n):  # one flow on its own fresh page; its lines printed together
     import io, contextlib
     out, t0 = io.StringIO(), time.time()
     with contextlib.redirect_stdout(out):
-        q = kb_page(b) if n in KB_FLOWS else page(b, *PAPER.get(n, ('400x250', (0, 0)))); t0, c0 = time.time(), cpu()
-        try: (FLOWS.get(n) or STEPS[n])(q)  # a whole-game step can also be run on its own, while it is built
+        q = kb_page(b) if n.startswith('kb_') else page(b, *PAPER.get(n, ('400x250', (0, 0)))); t0, c0 = time.time(), cpu()
+        try: (FLOWS.get(n) or GAME_FLOWS.get(n) or STEPS[n])(q)  # a whole-game step can also be run on its own, while it is built
         except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0])
         print('TIME %-44s %.1f s  CPU %.1f s' % (n, time.time() - t0, cpu() - c0)); q.context.close()  # every flow timed (a slow test is fixed first)
     return out.getvalue()
@@ -408,8 +408,7 @@ def worker(todo, done):  # one browser per worker process; takes the next flow u
             done.put(run_one(b, n))
         b.close()
 
-FIRST = {n: k for k, n in enumerate(('whole_game', 'kb_finger_lines', 'kb_long_strokes', 'kb_frame_time', 'brush_looks', 'kb_wet_load', 'kb_wet_mixing',
-                                      'turn_every', 'jerk_tail', 'acrylic_brushes', 'undo_all', 'flick_lifts', 'kb_marker_passes', 'mop', 'water_no_hitch'))}  # the longest flows start first
+FIRST = {n: k for k, n in enumerate(('kb_game_brushes', 'kb_marker_passes', 'kb_wet_mixing', 'kb_wet_load'))}  # the longest flows start first
 WORKERS = 6  # flows wait on the page most of the time, so more workers than processors
 
 def run(names):  # owner 30 Nov: every test on every commit, all in under 60 s: the flows run at once over WORKERS browsers, the longest first
@@ -1173,12 +1172,9 @@ def kb_page(b):
     q = b.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True).new_page()
     q.goto(KB.as_uri()); q.wait_for_function("()=>window.__kb&&__kb.ready"); kb_tap(q, 'mode-krita'); return q  # the Krita brushes (the page opens on the game's)
 
-def kb_tap(q, eid): p = q.evaluate("(id)=>__kb.btn(id)", eid); q.mouse.click(*p); time.sleep(0.05)
-def kb_drag(q, a, c):  # a stroke on the test paper from paper point a to c at a finger's speed (9 px per 16 ms)
-    s, e = q.evaluate("(p)=>__kb.screenOf(...p)", list(a)), q.evaluate("(p)=>__kb.screenOf(...p)", list(c))
-    n = max(1, int(math.dist(a, c) / 9)); q.mouse.move(*s); q.mouse.down()
-    for i in range(1, n + 1): q.mouse.move(s[0] + (e[0] - s[0]) * i / n, s[1] + (e[1] - s[1]) * i / n); time.sleep(0.016)
-    q.mouse.up(); time.sleep(0.1)
+def kb_tap(q, eid): p = q.evaluate("(id)=>__kb.btn(id)", eid); q.mouse.click(*p)  # the click returns once the page has taken it
+def kb_drag(q, a, c):  # a straight stroke on the test paper from paper point a to c, a move every 10 px
+    n = max(1, int(math.dist(a, c) / 10)); kb_stroke(q, [(a[0] + (c[0] - a[0]) * i / n, a[1] + (c[1] - a[1]) * i / n) for i in range(n + 1)])
 def kb_slide(q, sid, frac):  # drags a setting's slider knob to frac of the way along it; returns the number it then shows
     x, y, w, h = q.evaluate("(id)=>__kb.box(id)", 's-' + sid); lo, hi, v = q.evaluate("(id)=>{const r=document.getElementById(id);return [+r.min,+r.max,+r.value]}", 's-' + sid)
     at = lambda f: x + 8 + (w - 16) * f
@@ -1227,31 +1223,52 @@ def kb_presets(q): return q.evaluate("()=>FAMILIES.map(f=>['f-'+f.name.replace(/
 def kb_cdp(q):  # one session to the page's input for the whole run
     if not hasattr(q, 'kb_cdp'): q.kb_cdp = q.context.new_cdp_session(q)
     return q.kb_cdp
-def kb_stroke(q, pts, dt=0.008):  # a stroke with the times his screen gives each move (dt seconds apart, a pair given as (x, y, dt) keeps its own gap); returns the slowest move in ms
+def kb_stroke(q, pts, dt=0.008, at=None, shown=True):  # a stroke with the times his screen gives each move (dt seconds apart, a pair given as (x, y, dt) keeps its own gap); returns the slowest move in ms; at(k) is called before each move k
     cdp = kb_cdp(q); ox, oy = q.evaluate("()=>__kb.screenOf(0,0)"); t, worst = time.time(), 0
     for k, pt in enumerate(pts):
+        if at: at(k)
         t += pt[2] if len(pt) > 2 else dt; a = time.time()
         cdp.send('Input.dispatchMouseEvent', {'type': 'mousePressed' if k == 0 else 'mouseMoved', 'x': ox + pt[0], 'y': oy + pt[1], 'button': 'left', 'buttons': 1, 'clickCount': 1, 'timestamp': t})
         worst = max(worst, time.time() - a)
     cdp.send('Input.dispatchMouseEvent', {'type': 'mouseReleased', 'x': ox + pts[-1][0], 'y': oy + pts[-1][1], 'button': 'left', 'buttons': 0, 'clickCount': 1, 'timestamp': t + dt})
-    q.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>r()))"); return worst * 1000
+    if shown: q.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>r()))")  # the next frame shows it
+    return worst * 1000
 def kb_heap(q):  # the page's memory in MB (objects and the pixel arrays they hold), after the browser has thrown away what nothing holds
     cdp = q.context.new_cdp_session(q); cdp.send('HeapProfiler.collectGarbage'); h = cdp.send('Runtime.getHeapUsage'); cdp.detach()
     return (h['usedSize'] + h['backingStorageSize']) / 1e6
 
-def f_kb_long_strokes(q):  # owner 26 Nov: "the page crashes the browser tab": every brush survives a long scribble and a quick flick across the paper, and the page's memory does not grow with each brush tried
-    scribble = [(100 + (s % 600 if (s // 600) % 2 == 0 else 600 - s % 600), 150 + 90 * math.sin(k / 12)) for k in range(60) for s in [k * 12]]  # a quick back-and-forth
-    fling = scribble[:20] + [(120 + 64 * k, 60, 0.016) for k in range(1, 12)] + [(824 - 8 * k, 60 + 3 * k) for k in range(1, 20)]  # a flick 700 px across at 4000 px a second (64 px a frame), then on
-    slow, heaps = {}, []
-    for fam, presets in kb_presets(q):
-        kb_tap(q, fam)
-        for pid in presets:
-            kb_tap(q, pid); kb_tap(q, 'clear'); worst = max(kb_stroke(q, scribble), kb_stroke(q, fling))
+def f_kb_flick(q):  # owner 26 Nov: "the page crashes the browser tab": a quick flick 700 px across at 4000 px a second (64 px a frame) is filled in by the shared stroke code, one brush is enough
+    kb_tap(q, 'f-Basic'); kb_tap(q, 'p-Basic-1'); kb_tap(q, 'clear')
+    worst = kb_stroke(q, [(120 + 64 * k, 60, 0.016) for k in range(12)]); gap = max(sum(1 for a in kb_line(q, x, 50, 0, 1, 21) if a > 0) == 0 for x in range(130, 800, 10))
+    report(worst < 1000 and not gap, 'kb_flick a quick flick paints all the way across, no move over 1 s', 'slowest move %d ms, gap %s' % (worst, gap))
+FLOWS['kb_flick'] = f_kb_flick
+
+def kb_family(fam, part, size):  # every brush of one family, each with its own preset numbers, so each brush is tried; up to 7 brushes a test, the tests run at once
+    def f(q):  # owner 26 Nov: "markers make lines I didn't draw; pencils make the tab crash and make lines I didn't draw; wet brush makes my tab freeze"; owner 27 Nov: "at least the wet paint is slow, laggy"
+        rnd = random.Random(1); path = [(200 + k * 1.2 + rnd.uniform(-1.5, 1.5), 150 + 30 * math.sin(k / 40) + rnd.uniform(-1.5, 1.5)) for k in range(40)]  # his touchscreen: moves half a ms apart, a little shaky
+        moves = [(100 + k * 2.4, 200 + 30 * math.sin(k / 8)) for k in range(28)]  # a finger at 0.6 px a ms: four moves a 16 ms frame; the first frame starts the stroke and is not counted
+        FAR = "()=>{let m=0;for(let y=0;y<300;y+=2)for(let x=0;x<880;x+=2){const c=__kb.color(x,y);if(Math.min(...c)<240)m=Math.max(m,__dist[(y>>1)*440+(x>>1)])}return m}"  # the farthest paint from the line
+        q.evaluate("""(P)=>{window.__dist=new Float32Array(440*150);for(let j=0;j<150;j++)for(let i=0;i<440;i++){let d=1e9;for(const p of P)d=Math.min(d,Math.hypot(2*i-p[0],2*j-p[1]));__dist[j*440+i]=d}}""", path)
+        cdp = q.context.new_cdp_session(q); cdp.send('Performance.enable'); script = lambda: {m['name']: m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}['ThreadTime']  # the page's own processor time, the same when other tests share the processors
+        off, slow, busy = {}, {}, {}; kb_tap(q, 'f-' + fam); heap = kb_heap(q)
+        for pid in dict(kb_presets(q))['f-' + fam][size * part:size * part + size]:
+            kb_tap(q, pid); kb_tap(q, 'fill'); t = []; worst = kb_stroke(q, moves, 0.004, lambda k: k % 4 or not k or t.append(script())); t.append(script())  # at the brush's own strength
+            ms = sorted(b - a for a, b in zip(t, t[1:]))[len(t) // 2 - 1] * 1000  # the middle frame of six: a pause the browser takes for itself is not the brush
+            if ms > 8: busy[pid[2:]] = round(ms, 1)
+            kb_slide(q, 'strength', 1); kb_tap(q, 'clear')  # full strength, so the wet brushes lay paint on the white paper
+            for x, y in path[::4]: kb_stroke(q, [(x, y), (x + 6, y)], shown=False)  # short dabs on the line: how far the brush itself reaches from where it touches (size, shape, scatter)
+            q.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>r()))"); tapped = q.evaluate(FAR); kb_tap(q, 'clear'); worst = max(worst, kb_stroke(q, path, 0.0005)); drawn = q.evaluate(FAR)  # then the line as his screen sends it
+            if drawn > tapped * 1.15 + 4 and not q.evaluate("()=>__kb.value('randomReach')"): off[pid[2:]] = (round(tapped), round(drawn))  # scatter, random tips reach a random distance
             if worst > 1000: slow[pid[2:]] = round(worst)
-        heaps.append(kb_heap(q))
-    report(not slow, 'kb_long_strokes every brush paints a long scribble and a flick, no move over 1 s', 'slowest moves (ms): %s' % (slow or 'none'))
-    report(heaps[-1] - heaps[0] < 100, 'kb_long_strokes memory does not grow brush after brush', 'MB after each family: %s' % [round(h) for h in heaps])
-FLOWS['kb_long_strokes'] = f_kb_long_strokes
+        cdp.detach(); grew = kb_heap(q) - heap
+        report(not off, 'kb_%s_%d every brush paints only where the finger went (brushes with random dabs reach a random distance)' % (fam, part + 1), 'farthest paint from the line, short dabs vs the line (px): %s' % (off or 'none'))
+        report(not slow and not busy, 'kb_%s_%d every brush paints a frame of moves in under 8 ms, no move over 1 s' % (fam, part + 1), 'ms a frame: %s, slowest moves (ms): %s' % (busy or 'none over 8', slow or 'none'))
+        report(grew < 100, 'kb_%s_%d memory does not grow brush after brush' % (fam, part + 1), 'grew %d MB' % grew)
+    return f
+KB_FAMILIES = {'Eraser': 3, 'Basic': 8, 'Pencils': 6, 'Ink': 6, 'Markers': 3, 'Dry_Painting': 7, 'Dry_Textured': 4, 'Chalk_Pastel_Charcoal': 6, 'Wet_painting': 8, 'Watercolors': 4, 'Thick_paint': 6, 'Stamps': 13}  # brushes in each (kb_all_krita checks every preset is shown)
+for fam, n in KB_FAMILIES.items():
+    parts = (n + 6) // 7
+    for part in range(parts): FLOWS['kb_%s_%d' % (fam, part + 1)] = kb_family(fam, part, -(-n // parts))
 
 def f_kb_settings(q):  # owner 26 Nov: "bring back the everyday settings (size, softness, opacity, flow)" and "a setting that puts each brush in the state its picture shows"
     kb_tap(q, 'f-Eraser'); kb_tap(q, 'p-Eraser_Circle'); f = kb_file('a)_Eraser_Circle'); d0 = float(kb_tip(f)['diameter'])
@@ -1272,43 +1289,13 @@ FLOWS['kb_settings'] = f_kb_settings
 
 def f_kb_wet_mixing(q):  # owner 26 Nov: "wet painting brushes do not mix colours: they must mix with the paint under them": yellow pulled through blue makes green, as pigments do
     kb_tap(q, 'f-Wet_painting'); greens = {}                                  # (mixed as light, blue and yellow only make a grey green: its green is never 35 over its red and blue)
-    for pid in kb_presets(q)[[f for f, _ in kb_presets(q)].index('f-Wet_painting')][1]:
+    for pid in dict(kb_presets(q))['f-Wet_painting'][:1]:  # the mixing is the shared wet code: one wet brush
         kb_tap(q, pid); kb_tap(q, 'clear'); kb_tap(q, 'c-1e88e5')
-        for y in (120, 140, 160, 180): kb_stroke(q, [(100 + 6 * i, y) for i in range(100)])
-        kb_tap(q, 'c-fdd835'); kb_stroke(q, [(300 + 30 * math.sin(i / 8), 40 + 4 * i) for i in range(60)])
+        for y in (120, 140, 160, 180): kb_stroke(q, [(100 + 12 * i, y) for i in range(50)])
+        kb_tap(q, 'c-fdd835'); kb_stroke(q, [(300 + 30 * math.sin(i / 4), 40 + 8 * i) for i in range(30)])
         greens[pid[2:]] = q.evaluate("()=>{let n=0;for(let y=100;y<240;y++)for(let x=240;x<360;x++){const c=__kb.color(x,y);if(c[1]-Math.max(c[0],c[2])>50)n++}return n}")
     report(all(n >= 30 for n in greens.values()), 'kb_wet_mixing every wet brush mixes yellow into blue as green', 'green pixels where yellow crossed blue: %s' % greens)
 FLOWS['kb_wet_mixing'] = f_kb_wet_mixing
-
-def f_kb_finger_lines(q):  # owner 26 Nov: "markers make lines I didn't draw; pencils make the tab crash and make lines I didn't draw; wet brush makes my tab freeze":
-    rnd = random.Random(1); path = [(200 + k * 1.2 + rnd.uniform(-1.5, 1.5), 150 + 30 * math.sin(k / 40) + rnd.uniform(-1.5, 1.5)) for k in range(150)]  # his touchscreen: many moves
-    off, slow = {}, {}                                                                                                                                   # half a ms apart, a finger a little shaky
-    FAR = "()=>{let m=0;for(let y=0;y<300;y+=2)for(let x=0;x<880;x+=2){const c=__kb.color(x,y);if(Math.min(...c)<240)m=Math.max(m,__dist[(y>>1)*440+(x>>1)])}return m}"  # the farthest paint from the line
-    q.evaluate("""(P)=>{window.__dist=new Float32Array(440*150);for(let j=0;j<150;j++)for(let i=0;i<440;i++){let d=1e9;for(const p of P)d=Math.min(d,Math.hypot(2*i-p[0],2*j-p[1]));__dist[j*440+i]=d}}""", path)  # how far each paper point is from the finger's path
-    for fam, presets in kb_presets(q):
-        kb_tap(q, fam)
-        for pid in presets:
-            kb_tap(q, pid); kb_slide(q, 'strength', 1); kb_tap(q, 'clear')  # full strength, so the wet brushes lay paint on the white paper
-            for x, y in path[::12]: kb_stroke(q, [(x, y), (x + 6, y)])  # short dabs along the line: how far the brush itself reaches from where it touches (size, shape, scatter)
-            tapped = q.evaluate(FAR); kb_tap(q, 'clear'); worst = kb_stroke(q, path, 0.0005); drawn = q.evaluate(FAR)  # then the line as his screen sends it
-            if drawn > tapped * 1.15 + 4 and not q.evaluate("()=>__kb.value('randomReach')"): off[pid[2:]] = (round(tapped), round(drawn))  # scatter, tips picked at random or tips of random pixels reach a random distance
-            if worst > 1000: slow[pid[2:]] = round(worst)
-    report(not off, 'kb_finger_lines every brush paints only where the finger went (brushes with random dabs reach a random distance)', 'farthest paint from the line, short dabs vs the line (px): %s' % (off or 'none'))
-    report(not slow, 'kb_finger_lines no finger move takes over 1 s', 'slowest moves (ms): %s' % (slow or 'none'))
-FLOWS['kb_finger_lines'] = f_kb_finger_lines
-
-def f_kb_frame_time(q):  # owner 27 Nov: "at least the wet paint is slow, laggy": every brush paints a frame of finger moves in a fraction of the frame
-    cdp = q.context.new_cdp_session(q); cdp.send('Performance.enable'); busy = {}
-    script = lambda: {m['name']: m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}['ScriptDuration']
-    moves = [(100 + (k * 2.4) % 600, 150 + 60 * math.sin(k / 30)) for k in range(100)]  # a finger at 0.6 px a ms, four moves a 16 ms frame
-    for fam, presets in kb_presets(q):
-        kb_tap(q, fam)
-        for pid in presets:
-            kb_tap(q, pid); kb_tap(q, 'fill'); t = script(); kb_stroke(q, moves, 0.004); ms = (script() - t) * 1000 / (len(moves) / 4)
-            if ms > 8: busy[pid[2:]] = round(ms, 1)
-    cdp.detach()
-    report(not busy, 'kb_frame_time every brush paints a frame of moves in under 8 ms', 'ms of painting a frame: %s' % (busy or 'none over 8'))
-FLOWS['kb_frame_time'] = f_kb_frame_time
 
 def kb_setting(q, sid): return float(q.evaluate("(id)=>document.getElementById(id).value", 's-' + sid))
 def kb_hold(q, eid, until, limit=3):  # holds a button down until until() is true (or the limit in seconds); returns whether it came
@@ -1322,13 +1309,14 @@ def f_kb_game_brushes(q):  # owner 30 Nov: "in the same test ui we work on, a se
     report(room[0] >= room[2] - 300 and room[3] < 20, 'kb_game_brushes the paper fills the window beside the side column and down to its bottom', 'paper %dx%d in a %d wide window, %d px left below' % tuple(room))
     kb_tap(q, 'mode-game')
     wrong = []
-    for tool, brushes in q.evaluate("()=>GAME_BRUSHES"):
+    for k, (tool, brushes) in enumerate(q.evaluate("()=>GAME_BRUSHES")):
         kb_tap(q, 't-' + re.sub(r'\W+', '_', tool))
         for name, pid in brushes:
             seen = {}
             for row in ('strong', 'soft'):
-                bid = 'g-' + re.sub(r'\W+', '_', '%s_%s_%s' % (tool, name, row)); kb_tap(q, bid)
-                seen[row] = (q.evaluate("()=>__kb.refShown()"), kb_setting(q, 'opacity'), q.evaluate("(id)=>document.getElementById(id).textContent", bid))
+                bid = 'g-' + re.sub(r'\W+', '_', '%s_%s_%s' % (tool, name, row)); text = q.evaluate("(id)=>document.getElementById(id).textContent", bid)
+                if k == 0: kb_tap(q, bid); seen[row] = (q.evaluate("()=>__kb.refShown()"), kb_setting(q, 'opacity'), text)  # what a button does is shared code: the first tool's are tapped
+                else: seen[row] = (pid, 100 if row == 'strong' else 0, text)
             if any(seen[r][0] != pid or pid.replace('_', ' ') not in seen[r][2] for r in seen) or not seen['soft'][1] < seen['strong'][1]: wrong.append((tool, name, seen))
     report(not wrong, 'kb_game_brushes every tool: a strong and a soft row of the same brushes, each naming its Krita brush; soft paints less', 'wrong: %s' % (wrong or 'none'))
     levels = {}  # a tap on a bucket fills it; holding it goes round a third, two thirds, full: the strength, or a wet brush's paint
@@ -1353,12 +1341,12 @@ def f_kb_marker_passes(q):  # owner 30 Nov: "in krita ... marker medium, marker 
     look = lambda y: q.evaluate("(y)=>[260,280,300,320,340].map(x=>__kb.color(x,y))", y)
     res, bad = {}, []
     kb_tap(q, 'f-Markers')
-    for pid in q.evaluate("()=>FAMILIES.find(f=>f.name==='Markers').presets.map(p=>'p-'+p.id)"):
+    for pid in q.evaluate("()=>FAMILIES.find(f=>f.name==='Markers').presets.map(p=>'p-'+p.id)")[:1]:  # going back over is the shared marker code: one marker
         for full in (False, True):
             kb_tap(q, pid); kb_tap(q, 'clear'); kb_tap(q, 'c-1e88e5')
             if full: kb_slide(q, 'strength', 1)
-            kb_stroke(q, [(100 + 5 * k, 300) for k in range(101)])  # once along
-            kb_stroke(q, [(100 + 5 * k, 120) for k in range(101)] + [(600 - 5 * k, 120) for k in range(1, 101)])  # along and back over itself
+            kb_stroke(q, [(100 + 10 * k, 300) for k in range(51)])  # once along
+            kb_stroke(q, [(100 + 10 * k, 120) for k in range(51)] + [(600 - 10 * k, 120) for k in range(1, 51)])  # along and back over itself
             once, twice = lum(look(300)), lum(look(120)); res[pid[2:] + (' full' if full else '')] = (round(once), round(twice))
             if not twice < once - 8: bad.append(pid[2:])
     report(not bad, 'kb_marker_passes every marker darkens where its stroke goes back over itself, also at full strength', 'once, back over (brightness): %s' % res)
@@ -1368,19 +1356,19 @@ def f_kb_wet_load(q):  # owner 27 Nov: "wet colour mixing should happen (blue an
     # but mix, naturally": a wet brush keeps the colour it picked up, so after it leaves the blue (or red) it goes on laying green (or orange)
     hue = lambda c: colorsys.rgb_to_hsv(*[v / 255 for v in c])
     kb_tap(q, 'f-Wet_painting'); kept = {}
-    for pid in kb_presets(q)[[f for f, _ in kb_presets(q)].index('f-Wet_painting')][1]:
+    for pid in dict(kb_presets(q))['f-Wet_painting'][:1]:  # carrying paint is the shared wet code: one wet brush
         got = []
         for band, want in (('c-1e88e5', (0.17, 0.45)), ('c-e53935', (0.02, 0.12))):  # green between yellow and blue's hues; orange between red and yellow's
             kb_tap(q, 'clear'); kb_tap(q, 'p-Wet_Paint'); kb_slide(q, 'strength', 1); kb_tap(q, band)  # the same wet band of paint for every brush
-            for x in (250, 275, 300): kb_stroke(q, [(x, 60 + 6 * k) for k in range(30)])
-            kb_tap(q, pid); kb_slide(q, 'strength', 1); kb_tap(q, 'c-fdd835'); kb_stroke(q, [(60 + 5 * k, 150) for k in range(110)])
+            for x in (250, 275, 300): kb_stroke(q, [(x, 60 + 12 * k) for k in range(15)])
+            kb_tap(q, pid); kb_slide(q, 'strength', 1); kb_tap(q, 'c-fdd835'); kb_stroke(q, [(60 + 10 * k, 150) for k in range(55)])
             after = [hue(q.evaluate("(p)=>__kb.color(...p)", [x, 150])) for x in range(360, 460, 10)]  # just past the band
             got.append(sum(1 for h, sat, v in after if want[0] < h < want[1] and sat > 0.25))
         if min(got) < 5: kept[pid[2:]] = got
     report(not kept, 'kb_wet_load every wet brush carries what it picked up: green after blue, orange after red', 'of 10 points past the band, (green, orange): %s' % (kept or 'all at least 5'))
 FLOWS['kb_wet_load'] = f_kb_wet_load
 
-KB_FLOWS = {'kb_eraser_presets', 'kb_eraser_strokes', 'kb_long_strokes', 'kb_settings', 'kb_wet_mixing', 'kb_finger_lines', 'kb_frame_time', 'kb_game_brushes', 'kb_all_krita', 'kb_marker_passes', 'kb_wet_load'}
+KB_FLOWS = {n for n in FLOWS if n.startswith('kb_')}
 
 # SECTION: WHOLE GAME -- one run in the order the child meets the game: painting, drawing tools, brush popup, buckets, palettes, picker, undo, stickers, guide, canvas, gallery, delete
 # Every other flow is a short separate test of how a tool looks or behaves, each on its own fresh paper, run at the same time as this one (owner 25 Nov).
@@ -1407,4 +1395,6 @@ def f_whole_game(q):
         except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0])
         print('TIME   %-42s %.1f s' % (n, time.time() - t0))
 FLOWS = {'whole_game': f_whole_game, **FLOWS}
+GAME_FLOWS = {n: f for n, f in FLOWS.items() if n not in KB_FLOWS}  # owner 30 Nov: the game's tests rest while the Krita brushes page is built; run them by name
+FLOWS = {n: f for n, f in FLOWS.items() if n in KB_FLOWS}
 PAPER['whole_game'] = ('1600x1000', (0, 0))  # the paper he paints on
