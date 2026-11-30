@@ -47,7 +47,7 @@ Flat brushes are held at one fixed angle, unless the turn switch in the brush po
 | `tools/flows.py` | Play-through tests (`SECTION:` markers): the real page, real clicks, keys, drags and touches, at a finger's speed. The whole-game run (`whole_game`, section WHOLE GAME) plus separate short tests of each tool. |
 | `tools/backdoors.txt` | What a shortcut through the game's insides looks like; a test containing one is refused. |
 | `tools/previews.py` | Paints the brush previews straight through the game's stroke code (under 2 minutes). |
-| `experiments/` | New brushes copied from Krita's presets, built and tuned here before they go into the game: the presets' settings, tips and textures, Krita's reference pictures, Spectral.js, tools, the shared brush core and its tuning page `experiments/brushes.html`; its own `README.md`. |
+| `experiments/` | New brushes copied from Krita's presets, built here before they go into the game: the presets' settings, tips and textures, Krita's reference pictures, Spectral.js, tools, the shared brush core and its page `experiments/brushes.html`; its own `README.md`. |
 | `tools/looks.py`, `tools/looks/` | Saves every brush's normal stroke as a picture; the `brush_looks` test fails when a brush no longer looks like its picture. |
 
 Shared with other games, at the repo root: `.githooks/` (the commit gate), `docs/design-rules.md` (rules for every game).
@@ -59,6 +59,8 @@ From this folder (once per clone: `git config core.hooksPath .githooks`):
 - `python3 tools/harness.py flows [names]` -- the play-through tests; a whole-game step can be run alone by its name while it is built.
 
 How the tests are laid out (a sandbox with no levels):
+- **Now (owner 30 Nov):** `python3 tools/harness.py flows` runs only the Krita brushes page's tests (`kb_`), all at once over 6 browsers, in under 60 s. The game's own tests rest until the Krita brushes go into the game; each still runs by name (`harness.py flows whole_game`).
+- **Krita page tests:** one test per family (up to 7 brushes) tries every brush: paints only where the finger went, a frame of moves in under 8 ms, no stuck move, no growing memory. What depends on shared code (mixing, carrying wet paint, a marker going back over itself, a flick, the game-brush buttons) is tried with one brush.
 - **The whole-game run** (`whole_game`, about 2.5 minutes) plays the game on the full paper in the order the child meets it: painting, every drawing tool, the brush popup, the buckets, the palette popup, the colour picker, undo and Ctrl+Z, stickers, the guide picture, canvases, the gallery, deleting, keeping pictures. Each part is checked once, at its place; between parts it does what he would: Esc, back to the Basic palette, a new page. UI and order rules go here.
 - **Separate short tests** (every other flow): how one drawing tool or brush looks or behaves (mixing, drying, lifting, splashes, widths, frame times, brush pictures). Each starts on its own fresh paper, often a small test paper, and needs many repeats or a precise start, so they stay out of the long run. They run at the same time as the whole-game run, split over machines on GitHub (`tools/ci-checks.txt`).
 - A new owner rule about what he sees in the game's screens goes into the whole-game run at its place; a rule about a tool's look or physics is a separate short test.
@@ -79,16 +81,25 @@ Sandbox paper, paint engine on the graphics card, aiming at Rebelle's look. Word
 ## Open
 
 Do next, in this order (his words are in the Task list):
-- Brushes copied from Krita's presets (his choice, 26 Nov), in `experiments/` (core `src/brush-core.js`, page `brushes.html`): all nine families run on ported code, but the port is incomplete and unchecked; the Krita brushes todo below is next. Tests are off by his choice (26 Nov) until he turns them on.
+- Krita brushes page (branch `krita-brushes`, not merged): the Krita page tests run in about 57 s; they fail only on brushes too slow for a frame (Thick paint Rake, Impasto, Rock, Thick-dry; Wet Bristles): make those brushes faster, then merge. Then his 30 Nov list (Task list), then the game brushes into the game. The game's own tests rest until then (run by name).
 - Watercolour brush library and look (his 25 Nov pages), then 17-21; crayon (22); marker (23); spray other shapes; slow separate tests; drying times; outline pictures later.
 
 ## Task list
 
-- Krita brushes (26 Nov): every brush must look like its Krita picture; he does nothing, no tuning by him.
-  - Port exactly from Krita's code (`experiments/tools/get_krita.sh`) every part now left out or approximated: antialias fade makers (gauss, circle, soft), softness on soft tips, erf, curve transfer as Krita samples it, sub-pixel dab placement, picture-tip scaling as Krita does it, alpha darken average opacity, drawing-angle fan corners and first dab, texture (soft texturing, sampling, offsets, auto invert), colour smudge details (overlay, colour rate op), spray distributions, airbrush dabs while moving, Krita's freehand stroke smoothing; then find and fix bugs (Bristles-3 Large Smooth shows stacked outlines).
-  - No pen: pressure and tilt sensors are left out (his rule); a brush whose picture depends on pressure is matched at one strength, and he is told which.
-  - Check each preset against its picture by drawing the same kind of stroke on the same kind of background, before sending anything.
-  - Take the sliders and numbers box off the page: families, presets, palette, paper only.
+- Krita brushes page (30 Nov):
+  - Brushes too slow (over 8 ms a frame): Thick paint Rake, Impasto, Rock, Thick-dry; Wet Bristles.
+  - Acrylic (wet) takes up the paper's colour: it must not.
+  - Buckets: the third holds too little next to the others; raise it and even the three out.
+  - Wet acrylic: the bucket level must make a visible difference.
+  - Impasto and Impasto details: not like Krita (`owner-shots/2026-11-30-krita-impasto.png`).
+  - Changing brush keeps the chosen colour.
+  - Chalk details: less flow (its picture), and the chalk texture in its stroke.
+  - Going over the same place darkens alike in one stroke and in two, for every brush (chalk does it only across strokes).
+  - Watercolour: Fringe shows nothing; "Soft wash" is not a Krita brush name and shows nothing; more and wider-ranging watercolour brushes, like Krita's (`owner-shots/2026-11-30-krita-watercolours.png`).
+  - Simple: more than one brush; each tool's brushes must be enough to paint well with.
+  - Ink: Fine pen paints nothing.
+  - Pencil-3 grain and Marker Dry streaks still differ from Krita's pictures (cause unknown).
+  - Then into the game: the game brushes as each tool's popup brushes, bucket level as strength or paint, size on the size buttons and mouse wheel.
 
 Numbers are his points of 23 Nov; pictures in `owner-shots/2026-11-23-*`. Acrylic and impasto references of 25 Nov: `owner-shots/2026-11-25-acrylic-*`, `owner-shots/2026-11-25-impasto-*`.
 
