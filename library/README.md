@@ -1,0 +1,10 @@
+# Library page
+
+The start page: `index.html` at the top of the repo. It shows the icon of every done game in a grid that fits any screen. A tap opens that game in the same tab.
+
+- `src/index.html`: the page's source. It lists the done games (see Status in `docs/design-rules.md`).
+- `icons/<game>.webp`: one 512 px icon per game, including games that are not done yet.
+- `build.py`: writes `index.html` with the icons built into it, so it is one file. Run `python3 library/build.py` after every change.
+- `tools/test_library.py`: the check. Run `python3 library/tools/test_library.py` after the build.
+
+To add a game when it is done, add its line to `src/index.html` and its name to `DONE_GAMES` in the test, then build and run the check.
