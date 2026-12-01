@@ -10,13 +10,15 @@
 - Each piece does one simple thing; no trade-offs or costs.
 - Dangers also go through chains and get changed (e.g. a wolf through the reducing lens becomes harmless). The kid chooses which chains feed the tribe and which change dangers.
 - Each season is a designed puzzle (fixed land, pieces and dangers); year end adds pieces and dangers.
+- A danger not met: the season is replayed; nothing is lost.
+- The game ends after a set number of years; then the tribe has survived.
 
 ## Proposed, not decided
 - Map of hexes (compared with squares; hexes preferred by Claude).
 - Dangers ask for different amounts: hunger = many, cold = big, wolves = hot.
 
 ## Open
-- Win/lose: what happens when a danger is not met; when the game ends.
+- How many years the game lasts.
 - The list of things on the land and the list of dangers per season.
 - What each piece does exactly (one line each).
 - Starting pieces and step limit.
