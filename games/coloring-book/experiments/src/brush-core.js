@@ -1158,7 +1158,7 @@ const KritaBrush = (() => {
   // tick(t) each frame (the airbrush), shown(view) draws what changed, end() finishes it.
   const BAND = 16;  // rows a shown box spans at most
   const SPEED_REACH = 30;  // px of finger travel the speed is smoothed over
-  const SPEED_CURVE = { at: 2000, sharp: 2, low: 0.2 };  // owner 1 Dec: a smooth S drop (Weibull), pressure = 1 - (1 - low) * (1 - exp(-(speed / at) ^ sharp)); he sets them on the tools page
+  const SPEED_CURVE = { from: 1000, to: 3500, low: 0.2 };  // owner 1 Dec: full pressure up to `from` px/s, the lowest from `to` on, a smooth step between (smoothstep, flat at both ends); he sets them on the tools page
   function stroke(layer, s, color, assets, pressure = 1, paintLoad = 1) {
     const W = layer.width, H = layer.height, L = layer.data, dirty = [W, H, -1, -1], dirtyRows = new Int32Array(H * 2).fill(-1);  // the box changed since last shown, and each row's changed [first, last] pixel
     const markRow = (y, x0, x1) => {
@@ -1170,7 +1170,8 @@ const KritaBrush = (() => {
     const bySpeed = pressure === 'speed'; if (bySpeed) pressure = 1;
     let speed = null;  // px a second, smoothed over the last SPEED_REACH px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
     const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_REACH)); }
-      return 1 - (1 - SPEED_CURVE.low) * (1 - Math.exp(-(((speed || 0) / SPEED_CURVE.at) ** SPEED_CURVE.sharp))); };  // owner 1 Dec: flat at speeds a hand controls, dropping faster above, down to SPEED_CURVE.low
+      const t = Math.min(1, Math.max(0, ((speed || 0) - SPEED_CURVE.from) / Math.max(1, SPEED_CURVE.to - SPEED_CURVE.from)));
+      return 1 - (1 - SPEED_CURVE.low) * t * t * (3 - 2 * t); };  // owner 1 Dec (the sudden-drop number was "unnatural": it moved which speeds drop): each number now moves one thing
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad, bySpeed };
     const wash = s.wash && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer
     const strokeLayer = wash ? new Uint8ClampedArray(W * H * 4) : null, maskLayer = wash && s.masking ? new Uint8Array(W * H) : null;  // the mask: alpha only (KisMaskingBrushRenderer's Alpha8 device)
