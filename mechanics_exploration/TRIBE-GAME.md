@@ -9,17 +9,17 @@
 - Inspired by Path of Exile gems: a thing keeps what it is; pieces change its amounts (how many, how big, how hot…), so no new pictures are needed per result.
 - Each piece does one simple thing; no trade-offs or costs.
 - Dangers also go through chains and get changed (e.g. a wolf through the reducing lens becomes harmless). The kid chooses which chains feed the tribe and which change dangers.
-- Each season is a designed puzzle (fixed land, pieces and dangers); year end adds pieces and dangers.
-- A danger not met: the season is replayed; nothing is lost.
+- Year end adds pieces and dangers.
 - The game ends after a set number of years; then the tribe has survived.
 - Pieces flip a state (big/small, hot/cold…); no degrees.
+- Choices carry over to the next year (replaces designed seasons with replay).
 - People man the pieces: every piece on the map needs one person standing on it.
 - Map of hexes; chains are roads from the land to the camp, one piece per hex; dangers walk in on their own roads; roads can cross and a piece on a shared hex changes both.
 - Hunger counts how much food arrives (total size), not how many pieces.
 
 ## Proposed, not decided
 - Pitch (1 Dec), see chat: food can't be kept but tools can; chain results joined into tools that become new pieces; feed vs build; people eat, extra food grows the tribe; a danger that gets through scares a person away for a season; tamed small wolf joins as a dog; seasons differ (winter little food, cold).
-- Conflict to settle: open survival with carry-over vs designed seasons with replay.
+- Core prototype (stand-in content): project doc `claude/tribe-prototype-1dec.html`.
 
 ## Open
 - How many years the game lasts.
