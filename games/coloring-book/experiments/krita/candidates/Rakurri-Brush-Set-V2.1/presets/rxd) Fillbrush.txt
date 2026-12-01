@@ -1,0 +1,16 @@
+engine = experimentbrush
+CompositeOp = normal
+EraserMode = false
+Experiment/displacement = 0
+Experiment/displacementEnabled = false
+Experiment/fillType = 0
+Experiment/hardEdge = true
+Experiment/smoothing = false
+Experiment/smoothingValue = 0
+Experiment/speed = 50
+Experiment/speedEnabled = false
+Experiment/windingFill = false
+paintop = experimentbrush
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

@@ -1,0 +1,129 @@
+engine = colorsmudge
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.25,0.1;0.75,0.9;1,1;</curve> </params>
+ColorRateUseCurve = true
+ColorRateUseSameCurve = true
+ColorRateValue = 0
+ColorRatecommonCurve = 0,0;1,1;
+ColorRatecurveMode = 0
+CompositeOp = normal
+EraserMode = false
+GradientSensor = <!DOCTYPE params> <params id="pressure"/>
+GradientUseCurve = true
+GradientUseSameCurve = true
+GradientValue = 1
+GradientcommonCurve = 0,0;1,1;
+GradientcurveMode = 0
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/precisionLevel = 5
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MirrorcommonCurve = 0,0;1,1;
+MirrorcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.361737,0.716158;1,1;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+OpacitycommonCurve = 0,0;1,1;
+OpacitycurveMode = 0
+PaintOpSettings/ignoreSpacing = false
+PaintOpSettings/isAirbrushing = false
+PaintOpSettings/rate = 20
+PaintOpSettings/updateSpacingBetweenDabs = false
+PressureColorRate = false
+PressureGradient = false
+PressureMirror = false
+PressureRate = false
+PressureRatio = false
+PressureRotation = true
+PressureScatter = false
+PressureSize = false
+PressureSmudgeRadius = false
+PressureSmudgeRate = false
+PressureSpacing = false
+PressureTexture/Strength/ = false
+Pressureh = false
+Pressures = false
+Pressurev = false
+RateSensor = <!DOCTYPE params> <params id="pressure"/>
+RateUseCurve = true
+RateUseSameCurve = true
+RateValue = 1
+RatecommonCurve = 0,0;1,1;
+RatecurveMode = 0
+RatioSensor = <!DOCTYPE params> <params id="pressure"/>
+RatioUseCurve = true
+RatioUseSameCurve = true
+RatioValue = 1
+RatiocommonCurve = 0,0;1,1;
+RatiocurveMode = 0
+RotationSensor = <!DOCTYPE params> <params id="ascension"/>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+RotationcommonCurve = 0,0;1,1;
+RotationcurveMode = 0
+ScatterSensor = <!DOCTYPE params> <params id="pressure"/>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 1
+ScattercommonCurve = 0,0;1,1;
+ScattercurveMode = 0
+Scattering/AxisX = true
+Scattering/AxisY = true
+SizeSensor = <!DOCTYPE params> <params id="pressure"/>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SizecommonCurve = 0,0;1,1;
+SizecurveMode = 0
+SmudgeRadiusSensor = <!DOCTYPE params> <params id="pressure"/>
+SmudgeRadiusUseCurve = false
+SmudgeRadiusUseSameCurve = true
+SmudgeRadiusValue = 100
+SmudgeRadiuscommonCurve = 0,0;1,1;
+SmudgeRadiuscurveMode = 0
+SmudgeRateMode = 0
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.130653,0.080402;0.449939,1;</curve> </params>
+SmudgeRateSmearAlpha = true
+SmudgeRateUseCurve = false
+SmudgeRateUseSameCurve = true
+SmudgeRateValue = 1
+SmudgeRatecommonCurve = 0,0;0.130653,0.080402;0.449939,1;
+SmudgeRatecurveMode = 0
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"/>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+SpacingcommonCurve = 0,0;1,1;
+SpacingcurveMode = 0
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush type="auto_brush" randomness="0" spacing="0.02" BrushVersion="2" useAutoSpacing="0" angle="1.5708" autoSpacingCoeff="1" density="1"> <MaskGenerator spikes="2" type="rect" vfade="0.9" diameter="200" hfade="0.9" antialiasEdges="1" id="default" ratio="0.5"/> </Brush>
+hSensor = <!DOCTYPE params> <params id="pressure"/>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+hcommonCurve = 0,0;1,1;
+hcurveMode = 0
+lodUserAllowed = false
+paintop = colorsmudge
+requiredBrushFile = 
+requiredBrushFilesList = 
+sSensor = <!DOCTYPE params> <params id="pressure"/>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 1
+scommonCurve = 0,0;1,1;
+scurveMode = 0
+vSensor = <!DOCTYPE params> <params id="pressure"/>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 1
+vcommonCurve = 0,0;1,1;
+vcurveMode = 0

@@ -101,7 +101,7 @@ const KritaBrush = (() => {
     const sensors = list.filter(s => !PEN[s.id]).map(s => {
       const pts = curvePoints(same ? commonCurve : s.curve);
       return { ...s, table: isIdentity(pts) ? null : transfer(pts, 256), angleOffset: +(s.angleOffset ?? 0), lockedAngleMode: s.lockedAngleMode === '1',
-        fanCorners: s.fanCornersEnabled === '1', fanStep: +(s.fanCornersStep ?? 30), periodic: s.periodic === '1', length: +(s.duration ?? 1000) };
+        fanCorners: s.fanCornersEnabled === '1', fanStep: +(s.fanCornersStep ?? 30), periodic: s.periodic === '1', length: +(s.duration ?? 1000), distanceLength: +(s.length ?? 1000) };
     });
     return { id, raw: list, on: !checkable || f[pfx + 'Pressure' + id] === 'true', useCurve: (k('UseCurve') ?? 'true') === 'true', value: +(k('Value') ?? 1), mode: +(k('curveMode') ?? 0), sensors, range };
   }
@@ -150,7 +150,7 @@ const KritaBrush = (() => {
     const angleSensor = s.rotation.on && s.rotation.sensors.find(x => x.id === 'drawingangle');  // KisRotationOption::applyFanCornersInfo
     s.fan = angleSensor && angleSensor.fanCorners && !angleSensor.lockedAngleMode ? angleSensor.fanStep * Math.PI / 180 : 0;
     if (paintop === 'colorsmudge') s.smudge = {
-      dulling: +(g('SmudgeRateMode') ?? 0) === 1, smearAlpha: (g('SmudgeRateSmearAlpha') ?? 'true') !== 'false', overlay: g('MergedPaint') === 'true',
+      dulling: +(g('SmudgeRateMode') ?? 0) === 1, newEngine: g('SmudgeRateUseNewEngine') === 'true', smearAlpha: (g('SmudgeRateSmearAlpha') ?? 'true') !== 'false', overlay: g('MergedPaint') === 'true',
       rate: option(f, 'SmudgeRate', true, [0, 1], pfx), colorRate: option(f, 'ColorRate', true, [0, 1], pfx),
       radius: (o => { if (+(g('SmudgeRadiusVersion') ?? 1) < 2) o.value /= 100; return o; })(option(f, 'SmudgeRadius', true, [0, 3], pfx)),
       thickness: option(f, 'PaintThickness', true, [0, 1], pfx), thicknessMode: +(g('PaintThicknessThicknessMode') ?? 2) };  // KisPaintThicknessOptionData: 1 overwrite, 2 overlay
@@ -190,6 +190,7 @@ const KritaBrush = (() => {
       case 'fuzzystroke': return info.stroke.random[s.key] ??= 2 * Math.random() - 1;
       case 'drawingangle': { let r = 0.5 + info.drawingAngle / TAU + s.angleOffset / 360; if (r > 1) r -= 1; return r; }
       case 'time': return (s.periodic ? info.time % s.length : Math.min(info.time, s.length)) / s.length;
+      case 'distance': { const d = info.distance ?? 0, L = s.distanceLength; return s.periodic ? (d % L) / L : Math.min(1, d / L); }  // KisDynamicSensorDistance: how far the stroke has gone
       case 'speed': return info.speed ?? 0;  // KisPaintingInformationBuilder: the smoothed speed over maxAllowedSpeedValue (30 px a ms), at most 1
       case 'pressure': return info.pressure ?? info.stroke.pressure;  // no pen: the finger's speed (slower is harder, owner's edict 1 Dec), or the page's strength setting for the whole stroke
       default: return 1;
@@ -1006,7 +1007,11 @@ const KritaBrush = (() => {
         const src = { x: x + Math.round(lastCenter[0] - center[0]), y: y + Math.round(lastCenter[1] - center[1]) };
         const run = Math.hypot(center[0] - lastCenter[0], center[1] - lastCenter[1]) + 1e-6; lastCenter = center;  // how far the brush moved since the last dab
         const colorRate = sm.colorRate.on ? sizeLike(sm.colorRate, info) : 0, smudgeRate = sm.rate.on ? sizeLike(sm.rate, info) : 1, maxSmudge = sm.rate.value, opacity = sizeLike(s.opacity, info);
-        const crOpacity = Math.min(1, Math.max(0, Math.max(1 - maxSmudge, 0.2) * colorRate * opacity)), finalOpacity = Math.min(1, Math.max(0, smudgeRate * opacity));
+        // Krita 5's new engine (SmudgeRateUseNewEngine, KisColorSmudgeStrategyBase::blendBrush): the paint under the dab, the smeared paint over it at the smudge
+        // rate, the fresh paint over that at the colour rate squared, all copied through the mask; the legacy engine copies at the smudge rate instead
+        const fresh = sm.newEngine, clamp1 = v => Math.min(1, Math.max(0, v));
+        const crOpacity = clamp1(fresh ? colorRate * colorRate * opacity : Math.max(1 - maxSmudge, 0.2) * colorRate * opacity), finalOpacity = fresh ? 1 : clamp1(smudgeRate * opacity);
+        const smear = clamp1((sm.dulling ? 0.8 : 1) * smudgeRate * opacity);
         take(x, y, dab, run);
         // 4. (owner 1 Dec: wet brushes painted nothing) The paper is clean paper, not a hole: where the brush passes over nothing it still lays the paint
         //    it holds, as full as the brush is; the paint it smears lies over that, and the fresh paint (colour rate) over both.
@@ -1014,11 +1019,20 @@ const KritaBrush = (() => {
         const onBrush = (out, o, src, so) => {
           if (full >= 1) { const t = src[so + 6] * (1 - mixIn); for (let k = 0; k < 6; k++) out[o + k] = PL[k] + (src[so + k] - PL[k]) * t; out[o + 6] = 1; return; }  // a full brush: the same two overs in one step
           for (let k = 0; k < 6; k++) out[o + k] = PL[k]; out[o + 6] = full; overF(out, o, src, so, src[so + 6]); overF(out, o, PL, 0, mixIn); };
+        const here = new Float32Array(7);
+        const onPaper = (out, o, X, Y, src, so) => {  // the new engine: the paper's paint (on the brush's own over clean paper), then the smear, then fresh paint
+          read(X, Y, here, 0); for (let k = 0; k < 6; k++) out[o + k] = PL[k]; out[o + 6] = full;
+          overF(out, o, here, 0, here[6]); overF(out, o, src, so, src[so + 6] * smear); overF(out, o, PL, 0, mixIn); };
         const dc = sm.dulling ? new Float32Array(7) : null;
-        if (dc) { dullingColor({ ...src, w: dab.w, h: dab.h }, radius, under); onBrush(dc, 0, under, 0); }  // fused: the brush's paint mixed into the dulling colour first
-        if (!dc && blend.length < n * 7) blend = new Float32Array(n * 7);
+        if (dc && !fresh) { dullingColor({ ...src, w: dab.w, h: dab.h }, radius, under); onBrush(dc, 0, under, 0); }
+        else if (dc) dullingColor({ ...src, w: dab.w, h: dab.h }, radius, dc);  // the new engine lays it per pixel (onPaper)  // fused: the brush's paint mixed into the dulling colour first
+        if ((!dc || fresh) && blend.length < n * 7) blend = new Float32Array(n * 7);
         const span = j => [Math.max(0, -x, dab.rows ? dab.rows[j * 2] : 0), Math.min(W - x, dab.rows ? dab.rows[j * 2 + 1] : dab.w)];  // where the dab's row can paint
-        if (!dc) for (let j = Math.max(0, -y); j < dab.h && y + j < H; j++) {  // the paint under the last dab, read before any of it changes, with the brush's paint mixed in; only where the mask paints
+        if (fresh) for (let j = Math.max(0, -y); j < dab.h && y + j < H; j++) {
+          const [i0, i1] = span(j);
+          for (let i = i0, k = j * dab.w + i0; i < i1; i++, k++) if (dab.a[k]) { if (dc) onPaper(blend, k * 7, x + i, y + j, dc, 0); else { read(src.x + i, src.y + j, under, 0); onPaper(blend, k * 7, x + i, y + j, under, 0); } }
+        }
+        else if (!dc) for (let j = Math.max(0, -y); j < dab.h && y + j < H; j++) {  // the paint under the last dab, read before any of it changes, with the brush's paint mixed in; only where the mask paints
           const [i0, i1] = span(j);
           for (let i = i0, k = j * dab.w + i0; i < i1; i++, k++) if (dab.a[k]) { read(src.x + i, src.y + j, under, 0); onBrush(blend, k * 7, under, 0); }
         }
@@ -1026,7 +1040,7 @@ const KritaBrush = (() => {
           const [i0, i1] = span(j), Y = y + j;
           for (let i = i0, k = j * dab.w + i0; i < i1; i++, k++) {
             const m = dab.a[k] / 255 * finalOpacity; if (m <= 0) continue;
-            const X = x + i, o = at(X, Y), B = dc || blend, b = dc ? 0 : k * 7;
+            const X = x + i, o = at(X, Y), B = dc && !fresh ? dc : blend, b = dc && !fresh ? 0 : k * 7;
             if (sm.smearAlpha) {  // KoCompositeOpCopy2: a premultiplied blend, its colour share taken as pigment
               const da = LP[o + 6], ba = B[b + 6], na = da + (ba - da) * m;
               if (m >= 1) for (let c = 0; c < 7; c++) LP[o + c] = B[b + c];
@@ -1113,6 +1127,7 @@ const KritaBrush = (() => {
     const mix = (t, a, b) => {  // KisPaintInformation::mix: pressure and speed change evenly along a move, dab by dab
       const m = { ...b, pos: [(1 - t) * a.pos[0] + t * b.pos[0], (1 - t) * a.pos[1] + t * b.pos[1]], time: (1 - t) * a.time + t * b.time };
       if (b.speed !== undefined) m.speed = (1 - t) * (a.speed ?? b.speed) + t * b.speed;
+      if (b.distance !== undefined) m.distance = (1 - t) * (a.distance ?? b.distance) + t * b.distance;
       if (b.pressure !== undefined) m.pressure = (1 - t) * (a.pressure ?? b.pressure) + t * b.pressure;
       return m;
     };
@@ -1178,13 +1193,13 @@ const KritaBrush = (() => {
     function paint(info) { paintedOnce = true; each(p => p.paintLine(previous, info)); previous = info; }  // KisToolFreehandHelper::paint, NO_SMOOTHING
     return {
       down(x, y, t, from) {
-        t0 = t; lastTime = 0; previous = { pos: [x, y], time: 0, stroke: shared, speed: 0 }; if (bySpeed) previous.pressure = speedPressure(0, 0);
+        t0 = t; lastTime = 0; previous = { pos: [x, y], time: 0, stroke: shared, speed: 0, distance: 0 }; if (bySpeed) previous.pressure = speedPressure(0, 0);
         const start = direction(from || [x, y], [x, y], 0);
         each(p => { p.begin(previous); p.startAngle(start); });
       },
       move(x, y, t) {
         if (previous && x === previous.pos[0] && y === previous.pos[1] && t - t0 === previous.time) return;
-        const now = Math.max(lastTime, t - t0), info = { pos: [x, y], time: now, stroke: shared };
+        const now = Math.max(lastTime, t - t0), info = { pos: [x, y], time: now, stroke: shared, distance: previous.distance + Math.hypot(x - previous.pos[0], y - previous.pos[1]) };
         const pressureNow = speedPressure(Math.hypot(x - previous.pos[0], y - previous.pos[1]), now - previous.time); info.speed = Math.min(1, speed / 30000);
         if (bySpeed) info.pressure = pressureNow;
         lastTime = now; paint(info);

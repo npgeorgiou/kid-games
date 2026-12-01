@@ -1,0 +1,136 @@
+engine = colorsmudge
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.0562249;1,0.59799;</curve> </params>
+ColorRateUseCurve = true
+ColorRateUseSameCurve = true
+ColorRateValue = 0.03
+ColorRatecommonCurve = 0,0.0562249;0.125628,0.396985;0.346734,0.698492;1,1;
+ColorRatecurveMode = 0
+CompositeOp = parallel
+EraserMode = false
+GradientSensor = <!DOCTYPE params> <params id="pressure"/>
+GradientUseCurve = true
+GradientUseSameCurve = true
+GradientValue = 1
+GradientcommonCurve = 0,0;1,1;
+GradientcurveMode = 0
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/precisionLevel = 1
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MirrorcommonCurve = 0,0;1,1;
+MirrorcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.256281;1,0.81407;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = false
+OpacityValue = 1
+OpacityVersion = 2
+OpacitycommonCurve = 0,0;0.25,0.9;0.5,0;0.75,0.6;1,0;
+OpacitycurveMode = 0
+PaintOpSettings/updateSpacingBetweenDabs = false
+PressureColorRate = false
+PressureGradient = false
+PressureMirror = false
+PressureRotation = true
+PressureScatter = true
+PressureSize = true
+PressureSmudgeRadius = true
+PressureSmudgeRate = true
+PressureSpacing = true
+PressureTexture/Strength/ = true
+Pressureh = false
+Pressures = false
+Pressurev = false
+RotationSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"/> <ChildSensor angleOffset="0" fanCornersStep="45" id="drawingangle" fanCornersEnabled="0" lockedAngleMode="0"> <curve>0,0;1,1;</curve> </ChildSensor> </params>
+RotationUseCurve = true
+RotationUseSameCurve = false
+RotationValue = 0.3
+RotationcommonCurve = 0,0;0.25,0.9;0.5,0;0.75,0.6;1,0;
+RotationcurveMode = 1
+ScatterSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="speed"> <curve>0,1;0.25,0.48;1,0;</curve> </ChildSensor> <ChildSensor id="pressure"> <curve>0,1;1,0;</curve> </ChildSensor> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = false
+ScatterValue = 0.17
+ScattercommonCurve = 0,0;0.25,0.9;0.5,0;0.75,0.6;1,0;
+ScattercurveMode = 0
+Scattering/AxisX = true
+Scattering/AxisY = true
+SizeSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"> <curve>0,0.768845;1,1;</curve> </ChildSensor> <ChildSensor duration="4650" id="time" periodic="1"> <curve>0,1;0.0504587,0.77387;0.133028,0.949749;0.247706,0.924623;0.307339,0.959799;0.366973,0.718593;0.472477,0.984925;0.633028,0.969849;0.866972,0.874372;1,1;</curve> </ChildSensor> </params>
+SizeUseCurve = true
+SizeUseSameCurve = false
+SizeValue = 1
+SizecommonCurve = 0,0;0.25,0.9;0.5,0;0.75,0.6;1,0;
+SizecurveMode = 0
+SmudgeRadiusSensor = <!DOCTYPE params> <params id="pressure"/>
+SmudgeRadiusUseCurve = false
+SmudgeRadiusUseSameCurve = true
+SmudgeRadiusValue = 1.79
+SmudgeRadiuscommonCurve = 0,0;1,1;
+SmudgeRadiuscurveMode = 0
+SmudgeRateMode = 1
+SmudgeRateSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"> <curve>0,0.58794;1,1;</curve> </ChildSensor> <ChildSensor id="speed"> <curve>0,0.844221;1,1;</curve> </ChildSensor> </params>
+SmudgeRateUseCurve = true
+SmudgeRateUseSameCurve = false
+SmudgeRateValue = 0.69
+SmudgeRatecommonCurve = 0,0;0.25,0.9;0.5,0;0.75,0.6;1,0;
+SmudgeRatecurveMode = 0
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,1;1,0.537688;</curve> </params>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+SpacingcommonCurve = 0,1;1,0.537688;
+SpacingcurveMode = 0
+Texture/Pattern/Brightness = 0.42
+Texture/Pattern/Contrast = 1.39
+Texture/Pattern/CutoffLeft = 0
+Texture/Pattern/CutoffPolicy = 0
+Texture/Pattern/CutoffRight = 255
+Texture/Pattern/Enabled = true
+Texture/Pattern/Invert = false
+Texture/Pattern/MaximumOffsetX = 134
+Texture/Pattern/MaximumOffsetY = 134
+Texture/Pattern/Name = wat31.pat
+Texture/Pattern/OffsetX = 84
+Texture/Pattern/OffsetY = 132
+Texture/Pattern/Pattern = <embedded: patterns/wat31.pat>
+Texture/Pattern/PatternFileName = C:/Users/Admin/AppData/Roaming/krita/patterns/wat31.pat
+Texture/Pattern/PatternMD5 = WGVmcGJNNXJFMExxSzFheHQreTJSdz09
+Texture/Pattern/Scale = 0.69
+Texture/Pattern/Strength = 1
+Texture/Pattern/TexturingMode = 1
+Texture/Pattern/isRandomOffsetX = true
+Texture/Pattern/isRandomOffsetY = true
+Texture/Strength/Sensor = <!DOCTYPE params> <params id="pressure"/>
+Texture/Strength/StrengthVersion = 2
+Texture/Strength/UseCurve = true
+Texture/Strength/UseSameCurve = true
+Texture/Strength/Value = 1
+Texture/Strength/commonCurve = 0,0.427136;1,0.613065;
+Texture/Strength/curveMode = 0
+VerticalMirrorEnabled = false
+brush_definition = <Brush ColorAsMask="0" filename="wetblender94.gbr" spacing="0.1" scale="0.643034" useAutoSpacing="1" BrushVersion="2" type="gbr_brush" angle="0" autoSpacingCoeff="0.94"/>
+hSensor = <!DOCTYPE params> <params id="pressure"> <curve>0.562814,0;0.663317,0.497488;</curve> </params>
+hUseCurve = true
+hUseSameCurve = false
+hValue = 0.31
+hcommonCurve = 0,0;0.25,0.9;0.5,0;0.75,0.6;1,0;
+hcurveMode = 0
+paintop = colorsmudge
+requiredBrushFile = wetblender94.gbr
+requiredBrushFilesList = wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr;wetblender94.gbr
+sSensor = <!DOCTYPE params> <params id="fuzzy"/>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 0.45
+scommonCurve = 0,0;1,1;
+scurveMode = 0
+vSensor = <!DOCTYPE params> <params id="fuzzy"/>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 0.25
+vcommonCurve = 0,0;1,1;
+vcurveMode = 0

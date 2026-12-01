@@ -1,0 +1,40 @@
+engine = filter
+CompositeOp = normal
+EraserMode = false
+Filter/id = desaturate
+Filter/smudgeMode = false
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/precisionLevel = 5
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MirrorcommonCurve = 0,0;1,1;
+MirrorcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+OpacitycommonCurve = 0,0;1,1;
+OpacitycurveMode = 0
+PressureMirror = false
+PressureRotation = false
+PressureSize = false
+RotationSensor = <!DOCTYPE params> <params id="pressure"/>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+RotationcommonCurve = 0,0;1,1;
+RotationcurveMode = 0
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = false
+SizeUseSameCurve = true
+SizeValue = 1
+SizecommonCurve = 0,0;1,1;
+SizecurveMode = 0
+VerticalMirrorEnabled = false
+brush_definition = <Brush type="auto_brush" BrushVersion="2" density="1" useAutoSpacing="0" angle="0" randomness="0.6" spacing="1" autoSpacingCoeff="1"> <MaskGenerator hfade="0.5" type="circle" vfade="0.5" id="soft" antialiasEdges="0" ratio="1" spikes="2" softness_curve="0,0.244187;1,0;" diameter="500"/> </Brush>
+paintop = filter
+type = 3

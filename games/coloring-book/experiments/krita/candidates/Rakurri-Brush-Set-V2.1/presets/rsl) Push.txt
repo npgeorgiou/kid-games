@@ -1,0 +1,48 @@
+engine = deformbrush
+Brush/aspect = 1
+Brush/density = 1
+Brush/diameter = 250
+Brush/jitterMovement = 1
+Brush/jitterMovementEnabled = false
+Brush/rotation = 0
+Brush/scale = 1
+Brush/spacing = 0.1
+CompositeOp = copy
+Deform/bilinear = true
+Deform/deformAction = 5
+Deform/deformAmount = 0.3
+Deform/useCounter = false
+Deform/useOldData = false
+EraserMode = false
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,0.176707;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+OpacitycommonCurve = 0,0;1,1;
+OpacitycurveMode = 0
+PaintOpSettings/ignoreSpacing = false
+PaintOpSettings/isAirbrushing = false
+PaintOpSettings/rate = 20
+PressureRate = true
+PressureRotation = false
+PressureSize = false
+RateSensor = <!DOCTYPE params> <params id="pressure"/>
+RateUseCurve = true
+RateUseSameCurve = true
+RateValue = 1
+RatecommonCurve = 0,0;1,1;
+RatecurveMode = 0
+RotationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,1;0.855422,0.746988;</curve> </params>
+RotationUseCurve = false
+RotationUseSameCurve = true
+RotationValue = 1
+RotationcommonCurve = 0,1;1,0;
+RotationcurveMode = 0
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = false
+SizeUseSameCurve = true
+SizeValue = 1
+SizecommonCurve = 0,0;1,1;
+SizecurveMode = 0
+paintop = deformbrush

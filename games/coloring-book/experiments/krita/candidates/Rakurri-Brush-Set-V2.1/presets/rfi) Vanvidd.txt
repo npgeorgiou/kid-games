@@ -1,0 +1,13 @@
+engine = experimentbrush
+CompositeOp = normal
+EraserMode = false
+Experiment/displacement = 37
+Experiment/displacementEnabled = true
+Experiment/fillType = 0
+Experiment/hardEdge = false
+Experiment/smoothing = true
+Experiment/smoothingValue = 24
+Experiment/speed = 7
+Experiment/speedEnabled = true
+Experiment/windingFill = false
+paintop = experimentbrush

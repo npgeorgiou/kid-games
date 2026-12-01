@@ -17,3 +17,25 @@ Rakurri_Environment_Grassbrush_Thin_backup_2020-05-29-224539
 # Too slow to paint smoothly here: over 8 ms a frame at the page's sizes (big masked pictures)
 Marker Frog - Weird wet brush
 Ico) Alt) Veins Spread
+# Stops the page (cause unknown)
+crosshatch
+# Too slow to paint smoothly here: over 8 ms a frame (owner 30 Nov: 8 ms)
+Clooms dirty brush on glass 
+Clooms dirty dry brush 4 VDry2
+Clooms dry light brush
+rbs) Draum
+rfr) Floofy Edge
+rfr) Hairy Edge
+rfr) Bristle Damp Hair
+# Paints nothing here (cause unknown)
+Clooms fine line pressure
+screentone brush dark
+rxb) Dither
+rxd) Ditherbrush
+Clooms wet Paint +mix
+Clooms dirty dry brush lines
+LM magic particles 2
+# Paints nothing here (cause unknown), continued
+PA0037
+Clooms Dripping brush
+slime drops 2

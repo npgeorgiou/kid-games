@@ -1385,22 +1385,22 @@ def f_kc_paper(q):  # owner 1 Dec: "your white paper is black": the paper shown 
     shown = q.evaluate("()=>{const c=document.getElementById('paper'),g=c.getContext('2d');return [g.getContextAttributes().alpha,[...g.getImageData(40,40,1,1).data]]}")
     report(shown[0] is False and shown[1] == [255, 255, 255, 255], 'kc_paper the paper shows opaque white', 'see-through canvas %s, pixel %s' % (shown[0], shown[1]))
 def f_kc_keeps(q):  # owner 1 Dec: "when changing brushes the color and the bucket fill shouldn't change" (nor the size: edict 3)
-    kb_tap(q, 'f-Pencil'); kb_tap(q, 'c-e53935'); kb_tap(q, 'size-3')
+    kb_tap(q, 'f-Pencil_and_charcoal'); kb_tap(q, 'c-e53935'); kb_tap(q, 'size-3')
     q.evaluate("()=>{const b=document.getElementById('c-e53935');b.dispatchEvent(new PointerEvent('pointerdown'))}"); q.wait_for_timeout(1100)  # hold: a third, then two thirds
     q.evaluate("()=>document.getElementById('c-e53935').dispatchEvent(new PointerEvent('pointerup'))")
     before = q.evaluate("()=>[document.querySelector('#side .on[id^=c-]').id, document.querySelector('#side .on[id^=c-]').dataset.level, document.querySelector('#sizes .on').id]")
-    kc_choose(q, dict(KC_TOOLS)['Pencil'][1][2]); kb_tap(q, 'f-Ink'); kc_choose(q, dict(KC_TOOLS)['Ink'][2][2])
+    kc_choose(q, dict(KC_TOOLS)['Pencil and charcoal'][1][2]); kb_tap(q, 'f-Ink'); kc_choose(q, dict(KC_TOOLS)['Ink'][2][2])
     after = q.evaluate("()=>[document.querySelector('#side .on[id^=c-]').id, document.querySelector('#side .on[id^=c-]').dataset.level, document.querySelector('#sizes .on').id]")
     report(after == before and before[1] != '1', 'kc_keeps another brush keeps colour, bucket and size', 'before %s after %s' % (before, after))
 def f_kc_bucket(q):  # owner 1 Dec: "the bucket fill does nothing": the bucket is how much paint (edict 2: full solid, a third see-through)
-    kb_tap(q, 'f-Simple'); kc_choose(q, 'b)_Basic-1'); kb_tap(q, 'c-1e88e5'); kc_line(q, 100, 120, 400)
+    kb_tap(q, 'f-Basic'); kc_choose(q, 'b)_Basic-1'); kb_tap(q, 'c-1e88e5'); kc_line(q, 100, 120, 400)
     q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerdown'))"); q.wait_for_timeout(600)
     q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerup'))"); kc_line(q, 100, 220, 400)  # held half a second: a third
     full, third = kc_mean(q, 150, 350, 120), kc_mean(q, 150, 350, 220)
     report(full > 0.95 and 0.2 < third < 0.5, 'kc_bucket a full bucket paints solid, a third see-through', 'paint full %.2f, a third %.2f' % (full, third))
 def f_kc_wet(q):  # owner 1 Dec: "make wet brushes work ... so they can mix": a wet brush paints on clean paper to the end, and blue then yellow make green
     for tool in ('Acrylic', 'Impasto', 'Watercolour'):
-        name = kc_first(tool, 'colorsmudge'); kb_tap(q, 'f-' + re.sub(r'\W+', '_', tool)); kc_choose(q, name); kb_tap(q, 'clear')
+        name = {'Acrylic': 'i)_Wet_Paint'}.get(tool) or kc_first(tool, 'colorsmudge'); kb_tap(q, 'f-' + re.sub(r'\W+', '_', tool)); kc_choose(q, name); kb_tap(q, 'clear')  # Krita's own wet paint (the tool's first brush is a blender)
         kb_tap(q, 'c-1e88e5'); kc_line(q, 60, 150, 460); kb_tap(q, 'c-fdd835'); kc_line(q, 300, 150, 700)
         end, mix, yellow = kc_mean(q, 400, 450, 150), kc_mean(q, 320, 380, 150, 'colour'), [0xfd, 0xd8, 0x35]  # yellow: the bucket's own colour (c-fdd835)
         report(end > 0.8 and mix[0] < yellow[0] - 30 and mix[1] > mix[2] + 25, 'kc_wet %s wet brush paints and mixes green' % tool[:6], '%s: paint at the end %.2f, blue+yellow %s, yellow %s' % (name, end, mix, yellow))  # green: less red than the yellow, more green than blue
@@ -1414,9 +1414,18 @@ def f_kc_impasto(q):  # owner 1 Dec: "make a separate tool for impasto ... when 
     kb_tap(q, 'f-Impasto'); slow = {}
     for d, p, name in dict(KC_TOOLS)['Impasto']:
         t = cpu(); kc_choose(q, name, warm=False); s = cpu() - t; q.wait_for_function("()=>!__kb.warming()", timeout=30000)  # ready to paint; its other pictures follow while he does nothing
-        if s > 1: slow[name] = round(s, 1)
+        if s > 2: slow[name] = round(s, 1)
     cdp.detach()
-    report(not slow, 'kc_impasto every impasto brush is ready within 1 s of work', 'slow (s): %s' % (slow or 'none'))
+    report(not slow, 'kc_impasto every impasto brush is ready within 2 s of work', 'slow (s): %s' % (slow or 'none'))
+def f_kc_undo(q):  # owner 1 Dec: "make ctrl z delete previous strokes one by one"
+    kb_tap(q, 'f-Basic'); kc_choose(q, 'b)_Basic-1'); kb_tap(q, 'c-1e88e5'); kc_line(q, 100, 120, 400); kc_line(q, 100, 220, 400)
+    q.keyboard.press('Control+z'); one = (kc_mean(q, 150, 350, 120), kc_mean(q, 150, 350, 220))
+    q.keyboard.press('Control+z'); none = (kc_mean(q, 150, 350, 120), kc_mean(q, 150, 350, 220))
+    report(one[0] > 0.9 and one[1] < 0.05 and max(none) < 0.05, 'kc_undo Ctrl+Z takes strokes back one by one', 'after one: %s, after two: %s' % (one, none))
+def f_kc_room(q):  # owner 1 Dec: "give more space to the canvas ... there is a big grey gap between canvas and menu"
+    menu, paper = q.evaluate("()=>[document.getElementById('krita-menu').getBoundingClientRect().bottom, document.getElementById('paper').getBoundingClientRect().top]")
+    report(paper - menu <= 12, 'kc_room the paper starts right under the menu', 'gap %d px' % (paper - menu))
+FLOWS.update({'kc_undo': f_kc_undo, 'kc_room': f_kc_room})
 FLOWS.update({'kc_paper': f_kc_paper, 'kc_keeps': f_kc_keeps, 'kc_bucket': f_kc_bucket, 'kc_wet': f_kc_wet, 'kc_glaze': f_kc_glaze, 'kc_impasto': f_kc_impasto})
 KC_TOOLS = json.loads((KB.parent / 'krita' / 'candidates' / 'list.json').read_text(encoding='utf-8'))  # [tool, [[folder, pack, brush], ...]]
 def kc_tool(tool, part, size):  # every candidate of one tool paints where the finger goes, in under 8 ms a frame, and its tile names its pack

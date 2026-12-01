@@ -10,19 +10,35 @@ import json, pathlib, re, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent.parent
 CAND = here / 'krita' / 'candidates'
 ENGINES = {'paintbrush', 'colorsmudge', 'spraybrush', 'hairybrush', 'roundmarker'}  # what src/brush-core.js runs
-TOOLS = [  # tool, words in the preset's name (lower case); the first that matches wins
-    ('Impasto', ['impasto', 'rgba', 'thick', 'memileo 360light', 'knife', 'palette knife', 'heavy']),
-    ('Watercolour', ['water', 'wc', 'aquarel', 'wash', 'bleed', 'fringe', 'wet edge', 'gouache']),
-    ('Acrylic', ['acryl', 'oil', 'bristle', 'wet', 'blend', 'smudge', 'mix', 'paint', 'flat', 'filbert', 'smear', 'dry brush', 'roller']),
-    ('Crayon (oil pastel)', ['pastel', 'crayon', 'chalk', 'wax', 'conte', 'oil stick']),
-    ('Pencil', ['pencil', 'graphite', 'sketch', 'charcoal', 'hb', '2b', '4b', 'lead', 'sk2', 'sk3', 'sk-']),
+TOOLS = [  # tool, words in the preset's name or its pack's (lower case, at a word start); the first that matches wins (owner 1 Dec: stamps their own tool, basic split up, every tool only what belongs)
+    ('Impasto', ['impasto', 'rgba', 'thick', 'memileo 360light', 'knife', 'heavy']),
+    ('Stamps', ['stamp', 'leaf', 'leaves', 'foliage', 'grass', 'tree', 'flower', 'floral', 'vegetal', 'herb', 'sparkle', 'glitter', 'bokeh', 'heart', 'star',
+                'chain', 'bubble', 'snow', 'mountain', 'pebble', 'confetti', 'petal', 'butterfl', 'bird', 'fish', 'shoujo', 'floor']),
+    ('Pixel and screentone', ['pixel', 'screentone', 'dither', 'halftone']),
+    ('Textures', ['texture', 'textur', 'rock', 'skin', 'pores', 'reptil', 'wood', 'fabric', 'crackle', 'spine', 'hair', 'fur', 'scale', 'grunge', 'stone',
+                  'pattern', 'cells', 'impression', 'pointill', 'crevace', 'shadow', 'fingerprint']),
+    ('Watercolour', ['water', 'wc', 'aquarel', 'wash', 'bleed', 'fringe', 'wet edge', 'gouache', 'pesi', 'jshinn']),
+    ('Crayon (oil pastel) and chalk', ['pastel', 'crayon', 'chalk', 'wax', 'conte', 'oil stick']),
+    ('Pencil and charcoal', ['pencil', 'graphite', 'sketch', 'charcoal', 'hb', '2b', '4b', '6b', 'lead', 'sk2', 'sk3', 'sk-', 'drawing']),
     ('Marker', ['marker', 'felt', 'highlight', 'copic', 'alcohol', 'frog']),
-    ('Ink', ['ink', 'pen', 'liner', 'gpen', 'g-pen', 'sumi', 'nib', 'calligr', 'line', 'brush pen', 'bic', 'ballpoint', 'maru']),
-    ('Spray', ['airbrush', 'spray', 'mist', 'cloud', 'dust', 'splat', 'splatter', 'speckle', 'noise']),
-    ('Simple', ['basic', 'round', 'hard', 'soft', 'block', 'fill', 'default', 'circle']),
+    ('Ink', ['ink', 'pen', 'liner', 'gpen', 'g-pen', 'sumi', 'nib', 'calligr', 'lineart', 'line', 'brush pen', 'bic', 'ballpoint', 'maru', 'contour']),
+    ('Airbrush and spray', ['airbrush', 'spray', 'mist', 'cloud', 'dust', 'splat', 'splatter', 'spatter', 'speckle', 'noise', 'smoke', 'splash', 'drip']),
+    ('Acrylic', ['acryl', 'oil', 'bristle', 'paint', 'flat', 'filbert', 'rake', 'blend', 'smudge', 'smear', 'mix', 'wet', 'dry', 'roller', 'rigger', 'glaze',
+                 'brush', 'frottis', 'sponge', 'scumble', 'canvas']),
+    ('Basic', ['basic', 'round', 'hard', 'soft', 'block', 'circle', 'fill', 'default', 'quick', 'layout', 'oval', 'square', 'shape']),
 ]
-OTHER = 'Shapes, patterns, odd'
-BY_ENGINE = {'colorsmudge': 'Acrylic', 'spraybrush': 'Spray', 'hairybrush': 'Ink', 'roundmarker': 'Simple'}
+OTHER = 'Effects'  # rainbows, glimmer, sparkle light: what no other tool is
+BY_ENGINE = {'colorsmudge': 'Acrylic', 'spraybrush': 'Airbrush and spray', 'hairybrush': 'Ink', 'roundmarker': 'Basic'}
+NOT_PAINT = ['adjust', 'dodge', 'burn', 'lighten', 'multiply', 'overlay', 'hsy', 'color adjust', 'fx_color', 'glow']  # tools that change colours already there: not paint
+PACK_TOOL = {'memileo impasto': 'Impasto', 'memileo-impasto': 'Impasto', 'pesi': 'Watercolour', 'jshinn': 'Watercolour', 'ultimate pastels': 'Crayon (oil pastel) and chalk'}  # packs of one kind: their brushes are that, whatever they are called
+PREFIX_TOOL = {  # packs that name their kinds by a prefix (Rakurri's 'rch) ', ABluSkittles' 'A - '): what each prefix is
+    'rch)': 'Crayon (oil pastel) and chalk', 'rcr)': 'Crayon (oil pastel) and chalk', 'rpe)': 'Pencil and charcoal', 'rpc)': 'Pencil and charcoal', 'rwa)': 'Watercolour',
+    'rin)': 'Ink', 'rfr)': 'Textures', 'rst)': 'Textures', 'rbt)': 'Textures', 'rfo)': 'Stamps', 'rbr)': 'Acrylic', 'rsm)': 'Acrylic', 'rsc)': 'Acrylic', 'rbl)': 'Acrylic',
+    'rai)': 'Airbrush and spray', 'rsp)': 'Airbrush and spray', 'rdi)': 'Basic', 'rsx)': 'Effects', 'rbw)': 'Effects', 'rgu)': None,  # rgu: drawing guides (thirds, Fibonacci), not paint
+    'a - ': 'Acrylic', 'b - ': 'Acrylic', 'c - ': 'Acrylic', 'd - ': 'Acrylic', 'f - ': 'Acrylic', 'g - ': 'Stamps', 'theflow_concept_draw': 'Pencil and charcoal',
+    'theflow_': 'Acrylic', 'wojtryb6_': 'Acrylic'}
+PACK_FALLBACK = {'inkksuna floral': 'Stamps', 'inkksuna': 'Effects'}  # packs whose own name says nothing of their brushes (InkkSUNA is a name, not ink)
+COLOUR_STAMP = re.compile(r'<Brush[^>]*(ColorAsMask="0"|brushApplication="1")')  # a picture tip laid with its own colours
 
 def read(slug, pack, kpp_dir, asset_dirs):
     out = CAND / slug / 'presets'; out.mkdir(parents=True, exist_ok=True)
@@ -44,13 +60,19 @@ def sort():
             if re.search(r'^CompositeOp = erase$', text, re.M) or 'eraser' in name.lower(): skipped['eraser'] = skipped.get('eraser', 0) + 1; continue
             if any(not (d / 'tips' / t).exists() for t in re.findall(r'filename="([^"]+)"', text)): skipped['tip missing'] = skipped.get('tip missing', 0) + 1; continue  # its pack did not ship it
             if not (d / 'icons' / (name + '.webp')).exists(): skipped['no picture'] = skipped.get('no picture', 0) + 1; continue
-            if name in left: skipped['left out, see left-out.txt'] = skipped.get('left out, see left-out.txt', 0) + 1; continue
+            if name.strip() in left: skipped['left out, see left-out.txt'] = skipped.get('left out, see left-out.txt', 0) + 1; continue
             if name in seen: skipped['same name'] = skipped.get('same name', 0) + 1; continue  # the same Krita preset shipped in two packs
             seen.add(name)
             low = (name + ' ' + pack).lower()
-            tool = next((t for t, words in TOOLS if any(re.search(r'(?<![a-z])' + re.escape(w), low) for w in words)), None) or BY_ENGINE.get(engine, OTHER)
+            if any(re.search(r'(?<![a-z])' + re.escape(w), name.lower()) for w in NOT_PAINT): skipped['changes colours, not paint'] = skipped.get('changes colours, not paint', 0) + 1; continue
+            hit = lambda words, text: any(re.search(r'(?<![a-z])' + re.escape(w), text) for w in words)
+            pre = next((k for k in PREFIX_TOOL if name.lower().startswith(k)), None)
+            if pre and PREFIX_TOOL[pre] is None: skipped['not paint (guides)'] = skipped.get('not paint (guides)', 0) + 1; continue
+            tool = next((t for k, t in PACK_TOOL.items() if k in pack.lower()), None) or (PREFIX_TOOL[pre] if pre else None) or next((t for t, words in TOOLS if hit(words, name.lower())), None)  # a pack of one kind, then the preset's own name, its pack's name only if that says nothing
+            if not tool and COLOUR_STAMP.search(text) and engine == 'paintbrush': tool = 'Stamps'
+            tool = tool or next((t for k, t in PACK_FALLBACK.items() if pack.lower().startswith(k)), None) or next((t for t, words in TOOLS if hit(words, pack.lower())), None) or BY_ENGINE.get(engine, OTHER)
             tools[tool].append([d.name, pack, name])
-    order = ['Acrylic', 'Impasto', 'Watercolour', 'Crayon (oil pastel)', 'Pencil', 'Marker', 'Simple', 'Ink', 'Spray', OTHER]
+    order = ['Acrylic', 'Impasto', 'Watercolour', 'Crayon (oil pastel) and chalk', 'Pencil and charcoal', 'Marker', 'Ink', 'Airbrush and spray', 'Basic', 'Stamps', 'Textures', 'Pixel and screentone', OTHER]
     (CAND / 'list.json').write_text(json.dumps([[t, tools[t]] for t in order], ensure_ascii=False, indent=0), encoding='utf-8')
     print(' '.join('%s %d' % (t, len(tools[t])) for t in order), '| left out:', skipped)
 

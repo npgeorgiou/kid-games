@@ -101,12 +101,11 @@ Do next, in this order (his words are in the Task list):
 
 ## Task list
 
-- Tools page (1 Dec, `experiments/candidates.html`): every brush of every pack we could read, per drawing tool (Impasto its own tool), working as the game will: speed is pressure, the bucket is how much paint, size buttons, changing brush keeps colour, bucket and size; wet brushes lay their paint on clean paper and mix; watercolour washes mix with the paint under them. He picks the game's brushes there. Packs that only he can download (they are on his PC in Downloads/krita-packs, not reachable from here): `experiments/krita/packs.md`.
-- Tools page (1 Dec): read the rest of his brush packs (`Downloads/krita-packs` on his PC) and the ones he will download next, the same way; then he picks.
+- Tools page (1 Dec, `experiments/candidates.html`): every brush of every pack read (Krita's sets, the GitHub packs, his "final brushes" folder), sorted into 13 tools (acrylic, impasto, watercolour, oil pastel and chalk, pencil and charcoal, marker, ink, airbrush and spray, basic, stamps, textures, pixel and screentone, effects), working as the game will: speed is pressure, the bucket is how much paint, size buttons, Ctrl+Z, changing brush keeps colour, bucket and size; wet brushes lay their paint on clean paper and mix; watercolour washes mix with the paint under them. He picks the game's brushes there. Brushes left off it, with why (too slow, painting nothing or far fainter than in Krita, made for dark paper): `experiments/krita/candidates/left-out.txt`.
+- Tools page (1 Dec): the whole Memileo impasto pack (only 12 of his are in); his further downloads, the same way; then he picks.
 - Krita brushes page (30 Nov):
   - Acrylic (wet) takes up the paper's colour: it must not.
   - Buckets: the third holds too little next to the others; raise it and even the three out.
-  - Impasto and Impasto details: not like Krita (`owner-shots/2026-11-30-krita-impasto.png`).
   - Chalk details: less flow (its picture), and the chalk texture in its stroke.
   - Going over the same place darkens alike in one stroke and in two, for every brush (chalk does it only across strokes).
   - Pencil-3 grain and Marker Dry streaks still differ from Krita's pictures (cause unknown).

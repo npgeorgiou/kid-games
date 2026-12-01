@@ -96,7 +96,8 @@ function fill(rgba) {  // a fresh layer of that colour and alpha
   for (let i = 0; i < layer.data.length; i += 4) layer.data.set(rgba, i);
   present(layer);
 }
-function paper(rgb) {  // a paper of that colour with nothing on it: the layer is empty, so a wet brush never takes the paper up as paint (as in Krita on a new layer)
+function paper(rgb) {  // (a new paper also forgets the strokes to take back)
+  undone.length = 0;  // a paper of that colour with nothing on it: the layer is empty, so a wet brush never takes the paper up as paint (as in Krita on a new layer)
   paperColour = rgb; fill([...rgb, 0]);
 }
 
@@ -232,7 +233,13 @@ function sizeButtons() {
   document.getElementById('size-' + sizeAt).classList.add('on');
 }
 
-// SECTION: PAINTING -- one finger or the mouse paints a stroke with the chosen brush
+// SECTION: PAINTING -- one finger or the mouse paints a stroke with the chosen brush; Ctrl+Z takes strokes back one by one (owner 1 Dec)
+const UNDO_STEPS = 30, undone = [];  // the paper before each stroke, newest last
+function keep() { undone.push({ px: layer.data.slice(), height: layer.data.height && layer.data.height.slice() }); if (undone.length > UNDO_STEPS) undone.shift(); }
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || stroke || !undone.length) return;
+  e.preventDefault(); const s = undone.pop(); layer.data.set(s.px); layer.data.height = s.height; present(layer);
+});
 let stroke = null, loading = null, warming = false;  // warming: a big tip's other pictures are still being made  // loading: the chosen brush's tips are being read; no stroke until they are
 let colour = '#202020';
 function colours(where, list, pick) {  // a row of colour buttons; a tap picks the colour a stroke paints with
@@ -262,7 +269,8 @@ const hover = { first: null, second: null, push(p) {
   return this.first;
 } };
 cv.onpointerdown = e => {
-  if (stroke || loading) return; cv.setPointerCapture(e.pointerId);
+  if (stroke || loading) return;
+  keep(); cv.setPointerCapture(e.pointerId);
   const p = at(e); if (e.pointerType !== 'mouse') hover.first = hover.second = p;
   stroke = KritaBrush.stroke(layer, brush, hex(), assets, strength, paintLoad); stroke.id = e.pointerId; stroke.down(...p, e.timeStamp, hover.push(p));
   const held = stroke, frame = t => { if (stroke !== held) return; stroke.tick(performance.now()); show(); requestAnimationFrame(frame); };  // the airbrush and the pause that ends a curve
@@ -291,7 +299,7 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
   }
   family(FAMILIES[0]);
   if (CANDIDATES) {  // the tools page: colours stay put (white, black and the mixing colours), the colour buttons are buckets
-    document.getElementById('modes').hidden = true; document.getElementById('paperpic').hidden = true; colours('palette', NO_PICTURE_COLOURS, '#202020');
+    document.getElementById('modes').hidden = true; document.getElementById('paperpic').hidden = true; document.getElementById('ref').hidden = true;  // no Krita picture strip: the paper starts under the menu (owner 1 Dec: a big grey gap) colours('palette', NO_PICTURE_COLOURS, '#202020');
     sizeButtons(); mode(false); document.getElementById('side').classList.add('buckets'); document.getElementById('bucket-help').hidden = false;
   } else { gameBrushes(); mode(true); }
   sizePaper(); paper([255, 255, 255]);

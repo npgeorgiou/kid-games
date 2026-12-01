@@ -74,3 +74,6 @@
 - A 4-byte picture tip is Krita's image brush even when grey: Krita 5's lightness map (brushApplication 2) works on it.
 - Tools page: a canvas made with desynchronized shows see-through pixels black on his PC; the page's canvas is opaque and the paper's colour is laid under the layer by the page (present).
 - Never end a patched line with a // comment when more of the line follows the patch point: it comments out the rest (a test hook and a whole return line were lost that way).
+- Krita 5 wet presets (SmudgeRateUseNewEngine) lay their colour at the colour rate squared even when the smudge rate is 0; read as the old engine (everything at the smudge rate) a whole pack (Clooms) painted nothing.
+- Presets use Krita's distance sensor (smudge or colour over the first few hundred pixels of a stroke): a sensor the core does not know reads as 1, the end of its curve, which is often 0.
+- Brush sorting: a pack's name can mislead (InkkSUNA is not ink); a preset's own name, then the pack's known kind or prefix (Rakurri's 'rch) '), decide first.

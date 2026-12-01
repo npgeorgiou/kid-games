@@ -1,0 +1,200 @@
+engine = paintbrush
+ColorSource/Type = plain
+CompositeOp = normal
+DarkenSensor = <!DOCTYPE params> <params id="pressure"/>
+DarkenUseCurve = true
+DarkenUseSameCurve = true
+DarkenValue = 1
+DarkencommonCurve = 0,0;1,1;
+DarkencurveMode = 0
+EraserMode = false
+FlowSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.2249,0.10917;0.771084,1;</curve> </params>
+FlowUseCurve = false
+FlowUseSameCurve = true
+FlowValue = 1
+FlowcommonCurve = 0,0;0.2249,0.10917;0.771084,1;
+FlowcurveMode = 0
+HorizontalMirrorEnabled = true
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/precisionLevel = 1
+LightnessStrengthSensor = <!DOCTYPE params> <params id="pressure"/>
+LightnessStrengthUseCurve = true
+LightnessStrengthUseSameCurve = true
+LightnessStrengthValue = 1
+LightnessStrengthcommonCurve = 0,0;1,1;
+LightnessStrengthcurveMode = 0
+MaskingBrush/Enabled = true
+MaskingBrush/MaskingCompositeOp = overlay
+MaskingBrush/MasterSizeCoeff = 1.3368623676612126
+MaskingBrush/Preset/FlowSensor = <!DOCTYPE params> <params id="pressurein"/>
+MaskingBrush/Preset/FlowUseCurve = true
+MaskingBrush/Preset/FlowUseSameCurve = true
+MaskingBrush/Preset/FlowValue = 0.93
+MaskingBrush/Preset/FlowcommonCurve = 0,0.326633;1,0.346734;
+MaskingBrush/Preset/FlowcurveMode = 0
+MaskingBrush/Preset/HorizontalMirrorEnabled = false
+MaskingBrush/Preset/MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MaskingBrush/Preset/MirrorUseCurve = true
+MaskingBrush/Preset/MirrorUseSameCurve = true
+MaskingBrush/Preset/MirrorValue = 1
+MaskingBrush/Preset/MirrorcommonCurve = 0,0;1,1;
+MaskingBrush/Preset/MirrorcurveMode = 0
+MaskingBrush/Preset/OpacitySensor = <!DOCTYPE params> <params id="pressurein"/>
+MaskingBrush/Preset/OpacityUseCurve = false
+MaskingBrush/Preset/OpacityUseSameCurve = true
+MaskingBrush/Preset/OpacityValue = 1
+MaskingBrush/Preset/OpacitycommonCurve = 0,0;1,1;
+MaskingBrush/Preset/OpacitycurveMode = 0
+MaskingBrush/Preset/PressureFlow = true
+MaskingBrush/Preset/PressureMirror = false
+MaskingBrush/Preset/PressureOpacity = true
+MaskingBrush/Preset/PressureRatio = false
+MaskingBrush/Preset/PressureRotation = true
+MaskingBrush/Preset/PressureScatter = true
+MaskingBrush/Preset/PressureSize = false
+MaskingBrush/Preset/RatioSensor = <!DOCTYPE params> <params id="declination"/>
+MaskingBrush/Preset/RatioUseCurve = true
+MaskingBrush/Preset/RatioUseSameCurve = true
+MaskingBrush/Preset/RatioValue = 0.98
+MaskingBrush/Preset/RatiocommonCurve = 0,0.804167;1,0.845833;
+MaskingBrush/Preset/RatiocurveMode = 0
+MaskingBrush/Preset/RotationSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor fanCornersEnabled="1" id="drawingangle" lockedAngleMode="0" angleOffset="0" fanCornersStep="30"> <curve>0,0.858333;1,1;</curve> </ChildSensor> <ChildSensor id="fuzzy"/> </params>
+MaskingBrush/Preset/RotationUseCurve = true
+MaskingBrush/Preset/RotationUseSameCurve = false
+MaskingBrush/Preset/RotationValue = 0.99
+MaskingBrush/Preset/RotationcommonCurve = 0,0;1,1;
+MaskingBrush/Preset/RotationcurveMode = 0
+MaskingBrush/Preset/ScatterSensor = <!DOCTYPE params> <params id="pressure"/>
+MaskingBrush/Preset/ScatterUseCurve = true
+MaskingBrush/Preset/ScatterUseSameCurve = true
+MaskingBrush/Preset/ScatterValue = 1.36
+MaskingBrush/Preset/ScattercommonCurve = 0,0.92511;1,1;
+MaskingBrush/Preset/ScattercurveMode = 0
+MaskingBrush/Preset/Scattering/AxisX = true
+MaskingBrush/Preset/Scattering/AxisY = true
+MaskingBrush/Preset/SizeSensor = <!DOCTYPE params> <params id="pressure"/>
+MaskingBrush/Preset/SizeUseCurve = true
+MaskingBrush/Preset/SizeUseSameCurve = true
+MaskingBrush/Preset/SizeValue = 1
+MaskingBrush/Preset/SizecommonCurve = 0,0.395833;1,0;
+MaskingBrush/Preset/SizecurveMode = 0
+MaskingBrush/Preset/VerticalMirrorEnabled = false
+MaskingBrush/Preset/brush_definition = <Brush BrushVersion="2" angle="0" brushApplication="0" useAutoSpacing="0" AdjustmentMidPoint="127" ContrastAdjustment="0" autoSpacingCoeff="1" scale="0.0463" AdjustmentVersion="2" BrightnessAdjustment="0" AutoAdjustMidPoint="1" ColorAsMask="1" filename="oil_knife.png" md5sum="d4690ecae37da5df8fdb7a89def2f4bb" type="png_brush" spacing="0.02"/>
+MaskingBrush/UseMasterSize = true
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = false
+MirrorValue = 0.75
+MirrorcommonCurve = 0,0;1,1;
+MirrorcurveMode = 1
+MixSensor = <!DOCTYPE params> <params id="pressurein"> <curve>0.155779,1;0.758794,0;</curve> </params>
+MixUseCurve = true
+MixUseSameCurve = false
+MixValue = 0.84
+MixcommonCurve = 0.155779,1;0.758794,0;
+MixcurveMode = 2
+OpacitySensor = <!DOCTYPE params> <params id="pressurein"/>
+OpacityUseCurve = true
+OpacityUseSameCurve = false
+OpacityValue = 1
+OpacitycommonCurve = 0,0;1,1;
+OpacitycurveMode = 2
+PaintOpAction = 2
+PaintOpSettings/ignoreSpacing = false
+PaintOpSettings/isAirbrushing = false
+PaintOpSettings/rate = 20
+PaintOpSettings/updateSpacingBetweenDabs = false
+PressureDarken = false
+PressureFlow = true
+PressureLightnessStrength = false
+PressureMirror = false
+PressureMix = false
+PressureOpacity = true
+PressureRate = false
+PressureRatio = false
+PressureRotation = true
+PressureScatter = true
+PressureSharpness = false
+PressureSize = false
+PressureSoftness = false
+PressureSpacing = false
+PressureTexture/Strength/ = false
+Pressureh = false
+Pressures = false
+Pressurev = false
+RateSensor = <!DOCTYPE params> <params fanCornersEnabled="0" id="drawingangle" lockedAngleMode="0" angleOffset="0" fanCornersStep="30"/>
+RateUseCurve = true
+RateUseSameCurve = true
+RateValue = 1
+RatecommonCurve = 0.040201,0.735577;1,1;
+RatecurveMode = 0
+RatioSensor = <!DOCTYPE params> <params id="pressure"/>
+RatioUseCurve = true
+RatioUseSameCurve = true
+RatioValue = 1
+RatiocommonCurve = 0,0.577889;1,0.497487;
+RatiocurveMode = 1
+RotationSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor fanCornersEnabled="0" id="drawingangle" lockedAngleMode="0" angleOffset="0" fanCornersStep="30"/> <ChildSensor id="fuzzy"/> </params>
+RotationUseCurve = true
+RotationUseSameCurve = false
+RotationValue = 1
+RotationcommonCurve = 0,0;1,1;
+RotationcurveMode = 0
+ScatterSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"/> <ChildSensor id="pressurein"/> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 3.37
+ScattercommonCurve = 0,1;1,1;
+ScattercurveMode = 0
+Scattering/AxisX = true
+Scattering/AxisY = true
+Sharpness/alignoutline = false
+Sharpness/softness = 77
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"/>
+SharpnessUseCurve = true
+SharpnessUseSameCurve = true
+SharpnessValue = 0.86
+SharpnesscommonCurve = 0.0150754,0.301508;0.180904,0.331659;0.341709,0.336684;0.537689,0.331658;0.733669,0.341709;0.874372,0.336684;1,0.346733;
+SharpnesscurveMode = 0
+SizeSensor = <!DOCTYPE params> <params id="pressurein"> <curve>0,0;0.5,1;1,0;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = false
+SizeValue = 1
+SizecommonCurve = 0,0;0.5,1;1,0;
+SizecurveMode = 1
+SoftnessSensor = <!DOCTYPE params> <params id="pressurein"/>
+SoftnessUseCurve = true
+SoftnessUseSameCurve = false
+SoftnessValue = 0.56
+SoftnesscommonCurve = 0,0;1,1;
+SoftnesscurveMode = 0
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.100402;0.341365,0.2249;0.646586,0.514056;1,1;</curve> </params>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 0.45
+SpacingcommonCurve = 0,0.100402;0.341365,0.2249;0.646586,0.514056;1,1;
+SpacingcurveMode = 0
+VerticalMirrorEnabled = false
+brush_definition = <Brush BrushVersion="2" angle="0" brushApplication="0" useAutoSpacing="0" AdjustmentMidPoint="127" ContrastAdjustment="0" autoSpacingCoeff="1" scale="0.0811719" AdjustmentVersion="2" BrightnessAdjustment="0" AutoAdjustMidPoint="1" ColorAsMask="1" filename="graphite_grain.gih" md5sum="5ddd122e0a9c09dc6efc3686c2b90bfb" type="gbr_brush" spacing="0.02"/>
+hSensor = <!DOCTYPE params> <params id="pressure"/>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+hcommonCurve = 0,0;1,1;
+hcurveMode = 0
+lodSizeThreshold = 100
+lodUserAllowed = false
+paintop = paintbrush
+sSensor = <!DOCTYPE params> <params id="pressure"/>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 1
+scommonCurve = 0,0;1,1;
+scurveMode = 0
+vSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"> <curve>0,0.633166;0.366834,0.407036;1,0.276382;</curve> </ChildSensor> <ChildSensor id="speed"> <curve>0,0;1,0.467337;</curve> </ChildSensor> </params>
+vUseCurve = true
+vUseSameCurve = false
+vValue = 0.94
+vcommonCurve = 0,0;1,0.467337;
+vcurveMode = 2
