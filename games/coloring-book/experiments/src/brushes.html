@@ -348,7 +348,7 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
     document.body.classList.add('toolspage');
     const fl = document.createElement('label'), fr = document.createElement('input'); fl.textContent = 'Full bucket strength '; fr.type = 'range'; fr.id = 's-full'; fr.min = 10; fr.max = 100; fr.step = 5; fr.value = 100; fr.oninput = () => setFull(fr.value); fl.appendChild(fr); document.getElementById('side').append(fl);
     const sc = KritaBrush.speedCurve; try { const kept = JSON.parse(localStorage.getItem('kb-speed2') || '{}'); Object.assign(sc, kept); } catch (e) {}  // owner 1 Dec: he sets how speed lowers the pressure, on screen
-    for (const [k, label, min, max, step] of [['from', 'Drop starts at (px/s)', 0, 6000, 100], ['to', 'Lowest reached at (px/s)', 100, 10000, 100], ['low', 'Lowest pressure', 0, 1, 0.05]]) {
+    for (const [k, label, min, max, step] of [['from', 'Drop starts at (px/s)', 0, 15000, 100], ['to', 'Lowest reached at (px/s)', 100, 15000, 100], ['low', 'Lowest pressure', 0, 1, 0.05]]) {
       const l = document.createElement('label'), r = document.createElement('input'), v = document.createElement('span'); l.textContent = label + ' '; r.type = 'range'; r.id = 's-speed-' + k; Object.assign(r, { min, max, step, value: sc[k] }); v.textContent = ' ' + sc[k];
       r.oninput = () => { sc[k] = +r.value; v.textContent = ' ' + r.value; try { localStorage.setItem('kb-speed2', JSON.stringify(sc)); } catch (e) {} }; l.append(r, v); document.getElementById('side').append(l);
     }
