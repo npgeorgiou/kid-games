@@ -1,0 +1,45 @@
+# Brushes moved by hand to the tool their stroke belongs to (looked at beside their pictures, owner 1 Dec): tool | brush
+Acrylic | c5) Thin Brush Hard Edge Textured - deevad 25
+Acrylic | d) Glazing Textured - deevad 25
+Acrylic | d) Shape Blocker Textured - deevad 25
+Acrylic | f) Hard Edge Textured Block - deevad 25
+Acrylic | f) Rough Rake Textured - deevad 25
+Acrylic | f) Textured Crease Update - deevad 25
+Acrylic | k) Blender Textured Soft - deevad 25
+Acrylic | deevad 3c brush textured wet
+Acrylic | Block_textured_1
+Acrylic | Block_textured_2
+Acrylic | Bristles_hairy
+Acrylic | Bristles_textured
+Acrylic | Brush_textured
+Acrylic | Smudge_textured
+Acrylic | g)_Dry_Textured_Creases
+Acrylic | i)_Wet_Textured_Soft
+Acrylic | k)_Blender_Textured_Soft
+Acrylic | GDquest_OilPaint_Impressionist
+Acrylic | deevad 5e paper textured
+Acrylic | Textured_tilt
+Acrylic | Rake_texture
+Watercolour | PW5-07-dry-hairy
+Watercolour | j)_Watercolor_Texture
+Watercolour | j)_WaterC_Basic_Round-Grunge
+Watercolour | j)_WaterC_Basic_Lines-Wet-Pattern
+Pencil and charcoal | d) Charcoal Rock Soft - deevad 25
+Pencil and charcoal | f)_Charcoal_Rock_Soft
+Pencil and charcoal | memileo Pencil (deevad texture)
+Crayon (oil pastel) and chalk | Pastel_texture_large
+Crayon (oil pastel) and chalk | Pastel_texture_thin
+Effects | t)_Shapes_Mecha
+Effects | t)_Shapes_Rounded
+Effects | t)_Shapes_Spikes
+Effects | t)_Shapes_Square
+Marker | Block_basic
+Marker | Block_tilt
+Marker | Fill_block
+Marker | Layout_block
+Marker | Nylnook Poska Round
+Marker | Nylnook Poska Square
+Marker | 3 roundMarker
+Stamps | TheFlow_Stamp_Grass
+Crayon (oil pastel) and chalk | TheFlow_Concept_Chalk_01_smooth
+Crayon (oil pastel) and chalk | TheFlow_Concept_Chalk_02_flow

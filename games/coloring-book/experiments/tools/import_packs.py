@@ -61,6 +61,7 @@ def sort():
             if re.search(r'^CompositeOp = erase$', text, re.M) or 'eraser' in name.lower(): skipped['eraser'] = skipped.get('eraser', 0) + 1; continue
             if any(not (d / 'tips' / t).exists() for t in re.findall(r'filename="([^"]+)"', text)): skipped['tip missing'] = skipped.get('tip missing', 0) + 1; continue  # its pack did not ship it
             if not (d / 'icons' / (name + '.webp')).exists(): skipped['no picture'] = skipped.get('no picture', 0) + 1; continue
+            if 'rakurri' in pack.lower(): skipped['Rakurri (owner 1 Dec: out, its many brushes crowded out better ones)'] = skipped.get('Rakurri (owner 1 Dec: out, its many brushes crowded out better ones)', 0) + 1; continue
             if name.strip() in left: skipped['left out, see left-out.txt'] = skipped.get('left out, see left-out.txt', 0) + 1; continue
             if name in seen: skipped['same name'] = skipped.get('same name', 0) + 1; continue  # the same Krita preset shipped in two packs
             seen.add(name)

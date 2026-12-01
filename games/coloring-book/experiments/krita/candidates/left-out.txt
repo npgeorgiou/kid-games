@@ -39,3 +39,169 @@ LM magic particles 2
 PA0037
 Clooms Dripping brush
 slime drops 2
+# Stops the page while it paints (cause unknown)
+j)_WaterC_Water-Pattern
+TheFlow_Smudge_Soft_Edge
+# Looked at beside their own Krita pictures (owner 1 Dec: "draw and compare"): scattered blobs or shapes, nothing like a pastel or their picture
+PA0000
+PA0001
+PA0007
+PA0008
+PA0009
+PA0013
+PA0018
+PA0028
+PA0032
+PA0041
+PA0045
+PA0048
+# Looked at beside their pictures: not a pencil or charcoal stroke (solid digital, roller, old brush, blobs)
+E - Circle Pencil
+Essential Paint Drawingpencil2
+deevad 2a paint sketch
+deevad 2b roller
+deevad 2b used old brush
+deevad 2e digital sketch rounded
+deevad 2e digital sketch
+MG b) soft pencil
+GDquest_Ink_Sketch
+1-Charcoal BLOCK
+Digital pencil
+TheFlow_Concept_Draw
+TheFlow_Concept_DrawExpressive
+deevad E001 digital coloring sketch round
+Nylnook Pencil
+Pencil_tilt
+Pencil_2B
+# Looked at beside their pictures: not watercolour-like here (solid, spiky, hollow, or far from their picture)
+deevad 3d watercolor
+j)_Watercolor_Fringe
+j)_Waterpaint_Soft_Edges
+Smudge_water
+GDquest_Watercolor_Sponge
+j)_WaterC_wt-imp-quickfade
+j)_WaterC_wt-impression5.0002
+j)_WaterC_wt-scatter-detail.0001
+PW5-14-blendnpaint1
+PW5-15-blendnpaint2
+# Stops the page while it paints (cause unknown)
+Ico) Drw) Cotton Inker
+# Looked at beside their pictures: not a stamp, or nothing like its picture here
+Clooms dirty stamp 
+deevad 6k stamp wood
+deevad 6n stamp leaves
+GLITTERGEL PEN
+Vertical light flare
+gemstone shards
+FX_explode
+Sparkle_wet
+Sparkle_wet_soft
+y)_Texture_Starfield
+z)_Stamp_Vegetal
+MG t) glitter
+y)_Texture_Spray
+b) Airbrush Base
+# Looked at beside their pictures: not an ink stroke
+Clooms dirty dry brush deep lines
+Ico) Drw) Duster Line
+LM border branches (staight line) 1
+ink_precision_03
+# Looked at beside their pictures: nothing like their picture here, or not a texture to paint with
+c3) Thin Brush Textured - deevad 25
+y) Texture Rocks (Addition)
+GDquest_rock_builder_stylized
+GDquest_special_shadow
+Bristle_Texture
+Texture_hair
+v)_Texture_Pointillism
+Ico) Drw) DCharcoal Shadow
+ww fur big
+# Looked at beside their pictures: a plain band or nothing like their picture
+Flame
+slime v1
+scifi hex
+Nylnook Poska Triangle G
+light light v2
+light light
+Light blur 1
+# Looked at beside their pictures: not a marker
+Diamond highlights v2
+Diamond highlights
+5 Cheap fineliner
+Ico) Drw) Cover Marker
+# Looked at beside their pictures: nothing like their picture here
+m)_RGBA_04_Impasto
+m)_RGBA_01_Thick-dry
+k)_Blender_Knife_Edge
+# Looked at beside their pictures: not an airbrush or spray, or nothing like its picture
+Essential Cloud Cloud10
+GDquest_Cloud_Builder
+GDquest_Smear_Cloud
+Fineliner
+LM magic high-tech
+# Looked at beside its picture: striped, nothing like its picture
+d) Glazing Round - deevad 25
+# Looked at beside their pictures (acrylic): far bigger than the circle, plain lines or a band where the picture shows paint, or dark whatever the colour
+C - RoughRake Clean
+C - RoughRake Jitter
+C - RoughRake Speckle
+D - Rectangle Twist (Kasey's Drift Brush)
+F - Blend Chaos
+Clooms Overplash brush 2
+Clooms wet large old brush
+Clooms wet smudge
+Bristle_Details
+Bristle_Large
+Bristle_Special_Blender
+Bristle_Squared
+Bristle_Tapered
+Smudge_rake_2
+Ico) Alt) Banana Bread
+Ico) Drw) DCharcoal
+TheFlow_Concept_Smooth
+TheFlow_Knife_Flat
+TheFlow_Smudge_Move
+deevad 2c flat - 100
+deevad 2c flat - soft
+deevad 2c flat
+deevad 2c glazing brush
+deevad 2d flat old
+c6) Thin Brush Pointy - deevad 25
+c4) Thin Brush Regular - deevad 25
+d) Bristle Flat Glazing - deevad 25
+# Looked at beside their pictures (Wont teach you to draw): thin lines or colour bands where the picture shows paint; the dry smudge paints in gaps (owner 1 Dec)
+wojtryb6_N_05_watercolor
+wojtryb6_N_08_gradient_Rakurri_impasto
+wojtryb6_N_09_dualGradient_impasto
+wojtryb6_N_10a_stripes_impasto
+wojtryb6_N_12_messy_blobs_Aaron
+wojtryb6_N_13_messy_square_Aaron
+wojtryb6_N_17_noise
+wojtryb6_N_18_complementaryxKefRb
+wojtryb6_N_21_moveTool_Ramon
+wojtryb6_N_24_knife
+wojtryb6_N_14_grainy_dry_smudge
+wojtryb6_N_15_spread_dry_smudge
+# Ultimate pastels (owner 1 Dec: scattered all over, painting black, nothing like pastel): all but the three that paint like pastel here
+PA0002
+PA0003
+PA0006
+PA0010
+PA0011
+PA0012
+PA0015
+PA0019
+PA0020
+PA0022
+PA0023
+PA0026
+PA0029
+PA0030
+PA0031
+PA0033
+PA0036
+PA0038
+PA0039
+PA0040
+PA0042
+PA0043

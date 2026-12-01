@@ -223,14 +223,16 @@ document.getElementById('mode-krita').onclick = () => mode(false);
 // SECTION: TOOLS PAGE -- the candidates page (owner 1 Dec) works as the game will, by his edicts: the finger's speed is the pressure, the bucket is how
 // much paint (full is solid, a third see-through; on a wet brush also how much fresh colour goes on against mixing with what is there), the size
 // buttons are the size. Changing brush keeps the colour, the bucket and the size.
-const SIZES = [16, 32, 56, 96, 160];  // the game's five sizes (radius 8 to 80) as diameters
+const SIZES = [16, 32, 56, 96, 160];
+const MARKER_INK = 0.6;  // owner 1 Dec (no marker painted like a marker): marker ink is see-through even from a full pen, so strokes darken where they cross (the dye passes)  // the game's five sizes (radius 8 to 80) as diameters
 let sizeAt = 1;
 function asTool() {  // the chosen brush at the player's size and bucket
   if (loading) return;  // set when its tips are read (choose)
-  SETTINGS[0].set(SIZES[sizeAt] * (chosen.sizeFix || 1));  // sizeFix: what makes this brush's stroke as wide as the chosen size (measured, tools/brush_sheet.py)
+  const fix = chosen.sizeFix || 1; SETTINGS[0].set(SIZES[sizeAt] * (Array.isArray(fix) ? fix[sizeAt] : fix));  // sizeFix: what makes this brush's stroke as wide as the chosen size (measured, tools/brush_sheet.py)
   ring.style.width = ring.style.height = SIZES[sizeAt] * view2screen() + 'px';
   const b = document.querySelector('.pal .on'), level = b ? +b.dataset.level : 1;
-  brush.opacity.value = chosen.opacity * level; strength = 'speed';  // the bucket scales the brush's own opacity (owner 1 Dec: effects were too opaque at full)
+  const more = chosen.paintFix || 1; chosen.flow ??= brush.flow.value;  // a faint brush lays more paint, measured (tools/pick_brushes.py)
+  brush.opacity.value = Math.min(1, chosen.opacity * more) * level * (chosen.family === 'Marker' ? MARKER_INK : 1); brush.flow.value = Math.min(1, chosen.flow * more); strength = 'speed';  // the bucket scales the brush's own opacity (owner 1 Dec: effects were too opaque at full)
   if (brush.smudge) {  // wet: the bucket is the paint on the brush and how much of each dab is fresh colour; the rest mixes with what is under it
     paintLoad = level; brush.smudge.colorRate.on = true; brush.smudge.colorRate.value = level; brush.smudge.rate.on = true;
   }
