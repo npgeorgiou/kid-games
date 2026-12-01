@@ -311,7 +311,8 @@ function family(f, p = f.presets.find(x => !removed.has(x.key)) || f.presets[0])
   for (const b of document.querySelectorAll('#families button')) b.classList.toggle('on', b.textContent === f.name);
   for (const q of f.presets) {
     if (CANDIDATES && removed.has(q.key)) continue;
-    const t = tile('p-' + q.id, q.icon, kritaName(q), q.pack || '', () => choose(q)); box.appendChild(t);
+    const wet = /^engine = colorsmudge$/m.test(q.text) || f.name === 'Watercolour';  // owner 1 Dec: mark the brushes that mix colours
+    const t = tile('p-' + q.id, q.icon, (wet ? '💧 ' : '') + kritaName(q), q.pack || '', () => choose(q)); box.appendChild(t);
     if (CANDIDATES) { const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕'; x.title = 'Take this brush out';
       x.onclick = e => { e.stopPropagation(); removed.add(q.key); saveRemoved(); t.remove(); }; t.appendChild(x); }
   }

@@ -1,0 +1,15 @@
+engine = experimentbrush
+CompositeOp = normal
+EraserMode = false
+Experiment/displacement = 42
+Experiment/displacementEnabled = false
+Experiment/fillType = 0
+Experiment/hardEdge = false
+Experiment/smoothing = false
+Experiment/smoothingValue = 100
+Experiment/speed = 50
+Experiment/speedEnabled = false
+Experiment/windingFill = false
+lodSizeThreshold = 100
+lodUserAllowed = true
+paintop = experimentbrush

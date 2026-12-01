@@ -11,12 +11,13 @@ import json, pathlib, re, sys
 from playwright.sync_api import sync_playwright
 here = pathlib.Path(__file__).resolve().parent.parent
 tool, out = sys.argv[1], sys.argv[2]
+page = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else here / 'candidates.html'  # a page of this tool alone loads faster
 ROWS = {'slow': 70, 'fast': 170, 'third': 270, 'mix': 370}
-GRID = "([y])=>{const o=[];for(let dy=-36;dy<=36;dy+=6)for(let x=60;x<=420;x+=8)o.push(...__kb.color(x,y+dy));return o}"
-WIDTH = "([y])=>{const w=[];for(let x=120;x<=360;x+=20){let n=0;for(let dy=-120;dy<=120;dy++)if(__kb.alpha(x,y+dy)>0.25)n++;w.push(n)}w.sort((a,b)=>a-b);return w[w.length>>1]}"
+GRID = "([y])=>{const o=[];for(let dy=-40;dy<=40;dy+=3)for(let x=60;x<=420;x+=4){o.push(...__kb.color(x,y+dy),Math.round(255*__kb.alpha(x,y+dy)))}return o}"  # colour and paint, fine enough to see texture
+WIDTH = "([y])=>{const w=[];for(let x=100;x<=380;x+=10){const a=[];let t=0;for(let dy=-120;dy<=120;dy++){const v=__kb.alpha(x,y+dy);a.push(v);t+=v}if(t<1)continue;let c=0,lo=null,hi=null;a.forEach((v,i)=>{c+=v;if(lo===null&&c>=0.05*t)lo=i;if(hi===null&&c>=0.95*t)hi=i});w.push(hi-lo+1)}if(!w.length)return 0;w.sort((a,b)=>a-b);return w[w.length>>1]}"  # the band that holds 90% of the paint across the stroke, scattered dabs included
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); q = b.new_page(viewport={'width': 1600, 'height': 1000})
-    q.goto((here / 'candidates.html').as_uri(), timeout=600000); q.wait_for_function('window.__kb && __kb.ready', timeout=300000)
+    q.goto(page.as_uri(), timeout=600000); q.wait_for_function('window.__kb && __kb.ready', timeout=300000)
     cdp = q.context.new_cdp_session(q); q.click('#f-' + re.sub(r'\W+', '_', tool)); q.click('#size-2')
     def stroke(y, x0, x1, speed):  # px a second, moves 4 px apart, with their own times
         ox, oy = q.evaluate("()=>__kb.screenOf(0,0)"); n = int((x1 - x0) / 4); t = 1000.0

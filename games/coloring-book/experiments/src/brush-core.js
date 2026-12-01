@@ -1169,7 +1169,7 @@ const KritaBrush = (() => {
     const bySpeed = pressure === 'speed'; if (bySpeed) pressure = 1;
     let speed = 0;  // px a second, smoothed over the last SPEED_REACH px the finger went (the test browser and a touchscreen send very different numbers of moves)
     const speedPressure = (d, dt) => { if (d && dt > 0) { const k = 1 - Math.exp(-d / SPEED_REACH); speed += (Math.min(d / dt * 1000, 20000) - speed) * k; }
-      return Math.min(1, 0.5 + 0.7 * Math.exp(-speed / 1500)); };  // the game's speedPress: a finger's usual 550 px/s presses fully (about 1), very fast 0.6
+      return Math.min(1, 0.25 + 0.75 * Math.exp(-speed / 1200)); };  // owner 1 Dec (Krita's impasto too opaque): a still finger presses fully, its usual 550 px/s about 0.7 (a pen's ordinary pressure), a quick 2500 px/s a third
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad };
     const wash = s.wash && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer
     const strokeLayer = wash ? new Uint8ClampedArray(W * H * 4) : null, maskLayer = wash && s.masking ? new Uint8Array(W * H) : null;  // the mask: alpha only (KisMaskingBrushRenderer's Alpha8 device)
