@@ -101,15 +101,13 @@ Do next, in this order (his words are in the Task list):
 
 ## Task list
 
-- Tools page (1 Dec, `experiments/candidates.html`): every brush of every pack read (Krita's sets, the GitHub packs, his "final brushes" folder), sorted into 13 tools (acrylic, impasto, watercolour, oil pastel and chalk, pencil and charcoal, marker, ink, airbrush and spray, basic, stamps, textures, pixel and screentone, effects), working as the game will: speed is pressure, the bucket is how much paint, size buttons, Ctrl+Z, changing brush keeps colour, bucket and size; wet brushes lay their paint on clean paper and mix; watercolour washes mix with the paint under them. He picks the game's brushes there. Brushes left off it, with why (too slow, painting nothing or far fainter than in Krita, made for dark paper): `experiments/krita/candidates/left-out.txt`.
-- Tools page (1 Dec): the whole Memileo impasto pack (only 12 of his are in); his further downloads, the same way; then he picks.
-- Krita brushes page (30 Nov):
-  - Acrylic (wet) takes up the paper's colour: it must not.
-  - Buckets: the third holds too little next to the others; raise it and even the three out.
-  - Chalk details: less flow (its picture), and the chalk texture in its stroke.
-  - Going over the same place darkens alike in one stroke and in two, for every brush (chalk does it only across strokes).
-  - Pencil-3 grain and Marker Dry streaks still differ from Krita's pictures (cause unknown).
-  - Then into the game: the brushes he picks as each tool's popup brushes, bucket level as paint, size on the size buttons and mouse wheel.
+- Tools page (1 Dec), `experiments/candidates.html` (236 brushes in 12 tools, each looked at beside its Krita picture, sized per size, outs in `krita/candidates/left-out.txt`, moves in `moved.txt`): he removes brushes with the X and pastes back the "Export final brush set" text (`BRUSHSET <list id>`, per tool the kept places in `krita/candidates/list.json` at that commit); then those become the game's brushes.
+  - Unknown: orange bits around a stroke that vanish when it ends (he saw it; brush not named, not reproduced here).
+  - Unknown: Memileo dabs too far apart.
+  - The tools page tests that name a cut brush (kc_undo, kc_bucket, kc_wet, kc_glaze) need their brushes renamed before the next commit with the check on.
+  - Packs he may add to "final brushes": David Revoy Speedpaintings, Soak Ink, CSP-like ink pen, Leafy Watercolor, Zedig, JShinn Smudge and Material and Veg, Raghukamath V2, hard-edge charcoals.
+- Krita brushes page (30 Nov): Acrylic (wet) takes up the paper's colour; Chalk details less flow and its texture; going over the same place darkens alike in one stroke and in two; Pencil-3 grain and Marker Dry streaks differ from Krita.
+- Then into the game: his picked brushes as each tool's popup brushes, bucket level as paint, size on the size buttons and mouse wheel.
 
 Numbers are his points of 23 Nov; pictures in `owner-shots/2026-11-23-*`. Acrylic and impasto references of 25 Nov: `owner-shots/2026-11-25-acrylic-*`, `owner-shots/2026-11-25-impasto-*`.
 
