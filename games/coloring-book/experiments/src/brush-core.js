@@ -199,7 +199,7 @@ const KritaBrush = (() => {
   const ADDITIVE = { fuzzy: 1, fuzzystroke: 1 }, ABSOLUTE = { drawingangle: 1 };
   function sensorParameter(s, info, optionId) {  // KisDynamicSensor::parameter
     s.key ??= optionId + 'FuzzyStroke';
-    const v = sensorValue(s, info); if (!s.table) return v;
+    const v = sensorValue(s, info); if (!s.table || (s.id === 'pressure' && info.stroke.bySpeed)) return v;  // owner 1 Dec: pressure made from speed goes through one straight curve on every brush, not each preset's own
     const add = ADDITIVE[s.id], abs = ABSOLUTE[s.id];
     const x = interpolateLinear(add ? 0.5 * (1 + v) : abs ? wrap(v + 0.5, 0, 1) : v, s.table);
     return add ? 2 * x - 1 : abs ? wrap(x + 0.5, 0, 1) : x;
@@ -1167,10 +1167,10 @@ const KritaBrush = (() => {
     };
     const markDirty = (x0, y0, x1, y1, rows) => { for (let y = y0; y <= y1; y++) if (rows) markRow(y, x0 + rows[(y - y0) * 2], x0 + rows[(y - y0) * 2 + 1] - 1); else markRow(y, x0, x1); };  // rows: a dab's [first, past last) painting pixel per row
     const bySpeed = pressure === 'speed'; if (bySpeed) pressure = 1;
-    let speed = 0;  // px a second, smoothed over the last SPEED_REACH px the finger went (the test browser and a touchscreen send very different numbers of moves)
-    const speedPressure = (d, dt) => { if (d && dt > 0) { const k = 1 - Math.exp(-d / SPEED_REACH); speed += (Math.min(d / dt * 1000, 20000) - speed) * k; }
-      return Math.min(1, 0.25 + 0.75 * Math.exp(-speed / 1200)); };  // owner 1 Dec (Krita's impasto too opaque): a still finger presses fully, its usual 550 px/s about 0.7 (a pen's ordinary pressure), a quick 2500 px/s a third
-    const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad };
+    let speed = null;  // px a second, smoothed over the last SPEED_REACH px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
+    const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_REACH)); }
+      return 1 - 0.6 * (1 - Math.exp(-(speed || 0) / 2500)); };  // owner 1 Dec ("make it gentler", one curve for every brush): a still finger presses fully, its usual 550 px/s about 0.88, a quick 2500 px/s about 0.62, never under 0.4
+    const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad, bySpeed };
     const wash = s.wash && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer
     const strokeLayer = wash ? new Uint8ClampedArray(W * H * 4) : null, maskLayer = wash && s.masking ? new Uint8Array(W * H) : null;  // the mask: alpha only (KisMaskingBrushRenderer's Alpha8 device)
     const passes = wash && s.dye ? dyePasses(W, H, u8(s.opacity.value)) : null;
@@ -1178,7 +1178,7 @@ const KritaBrush = (() => {
     const layerOpacity = u8(s.opacity.value);  // the stroke layer goes on the layer at the preset's opacity
     const painters = [painterOf(s, { data: wash ? strokeLayer : L, W, H, color, mode: wash ? 'wash' : s.compositeOp, indirect: wash, passes, dirty: markDirty }, assets, shared)];
     if (maskLayer) {  // the masking brush: its own preset, white dabs in wash mode on the mask, sized from the main brush (createMaskingSettings)
-      const ms = s.masking.settings, mshared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad };
+      const ms = s.masking.settings, mshared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad, bySpeed };
       if (s.masking.useMasterSize) {
         const main = s.tip.type === 'auto_brush' ? s.tip.gen.diameter : (assets[s.tip.file].gih ? assets[s.tip.file].gih.cells[0].w : (assets[s.tip.file].gbr || assets[s.tip.file].image).w) * s.tip.scale;
         const size = Math.min(1000, s.masking.coeff * main);
@@ -1200,7 +1200,7 @@ const KritaBrush = (() => {
       move(x, y, t) {
         if (previous && x === previous.pos[0] && y === previous.pos[1] && t - t0 === previous.time) return;
         const now = Math.max(lastTime, t - t0), info = { pos: [x, y], time: now, stroke: shared, distance: previous.distance + Math.hypot(x - previous.pos[0], y - previous.pos[1]) };
-        const pressureNow = speedPressure(Math.hypot(x - previous.pos[0], y - previous.pos[1]), now - previous.time); info.speed = Math.min(1, speed / 30000);
+        const pressureNow = speedPressure(Math.hypot(x - previous.pos[0], y - previous.pos[1]), now - previous.time); info.speed = Math.min(1, (speed || 0) / 30000);
         if (bySpeed) info.pressure = pressureNow;
         lastTime = now; paint(info);
       },

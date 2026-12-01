@@ -1450,7 +1450,17 @@ def f_kc_sets(q):  # owner 1 Dec: every brush back, grouped by set; "color code 
     first = next(t for t, pk, c in tiles if q.evaluate("(id)=>(__kb.alike(id)||[]).length", t[2:])); kb_tap(q, first)
     want = sorted(q.evaluate("(id)=>__kb.alike(id).map(k=>'p-'+k.split('/').pop())", first[2:])); got = sorted(q.evaluate("()=>[...document.querySelectorAll('#presets .tile.alike')].map(t=>t.id)"))
     report(not mixed and runs == len(colour) and len(set(colour.values())) == len(colour) and got == want and got, 'kc_sets brushes grouped by set, a colour each; a tap marks its near-duplicates', 'sets %d in %d runs, colours %d; marked %s of %s' % (len(colour), runs, len(set(colour.values())), got[:4], want[:4]))
+def f_kc_speed(q):  # owner 1 Dec: Bristles-1 Details and Bristles-2 Flat "start in a way and then quickly become something else"; "the speed effect happens too much": "make it gentler"; "can you make the curve same for every brush?"
+    off = {}
+    for name in ['f)_Bristles-1_Details', 'f)_Bristles-2_Flat_Rough']:
+        kb_tap(q, 'f-Acrylic'); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
+        kc_line(q, 100, 120, 500, 100); start, middle = q.evaluate(KC_BAND, [105, 145, 40, 200])[0], q.evaluate(KC_BAND, [280, 380, 40, 200])[0]
+        usual = q.evaluate(KC_SOLID, [200, 400, 80, 160]); kb_stroke(q, [(100 + 4 * k, 300) for k in range(101)], 4 / 2500)  # a quick stroke, 2500 px a second
+        quick = q.evaluate(KC_SOLID, [200, 400, 260, 340])
+        if not (0.8 < start / middle < 1.25 and quick / usual > 0.5): off[name] = (start, middle, round(usual, 2), round(quick, 2))
+    report(not off, 'kc_speed a stroke keeps its look from start to middle; a quick one is lighter, not gone', 'off (start, middle width, usual, quick solid): %s' % (off or 'none'))
 FLOWS.update({'kc_undo': f_kc_undo, 'kc_room': f_kc_room})
+FLOWS['kc_speed'] = f_kc_speed
 FLOWS.update({'kc_strength': f_kc_strength, 'kc_sets': f_kc_sets})
 FLOWS['kc_fit'] = f_kc_fit
 FLOWS.update({'kc_paper': f_kc_paper, 'kc_keeps': f_kc_keeps, 'kc_bucket': f_kc_bucket, 'kc_wet': f_kc_wet, 'kc_glaze': f_kc_glaze, 'kc_impasto': f_kc_impasto})
