@@ -88,6 +88,7 @@ Do next, in this order (his words are in the Task list):
 
 ## Task list
 
+- Candidates page (1 Dec, `experiments/candidates.html`): he picks each tool's game brushes. Most wet and watercolour brushes from the packs paint nothing on our engine (cause unknown), so Acrylic has 7 and Watercolour 5; once fixed, refill them from `krita/packs.md`. The Acrylic tab can crash the test browser (Memileo's big tips). Packs needing him: `experiments/krita/packs.md` "Not collected".
 - Krita brushes page (30 Nov):
   - Acrylic (wet) takes up the paper's colour: it must not.
   - Buckets: the third holds too little next to the others; raise it and even the three out.
