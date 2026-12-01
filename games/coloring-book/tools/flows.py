@@ -1392,12 +1392,12 @@ def f_kc_keeps(q):  # owner 1 Dec: "when changing brushes the color and the buck
     kc_choose(q, dict(KC_TOOLS)['Pencil and charcoal'][1][2]); kb_tap(q, 'f-Ink'); kc_choose(q, dict(KC_TOOLS)['Ink'][2][2])
     after = q.evaluate("()=>[document.querySelector('#side .on[id^=c-]').id, document.querySelector('#side .on[id^=c-]').dataset.level, document.querySelector('#sizes .on').id]")
     report(after == before and before[1] != '1', 'kc_keeps another brush keeps colour, bucket and size', 'before %s after %s' % (before, after))
-def f_kc_bucket(q):  # owner 1 Dec: "the bucket fill does nothing": the bucket is how much paint (edict 2: full solid, a third see-through)
-    kb_tap(q, 'f-Basic'); kc_choose(q, 'b)_Basic-1'); kb_tap(q, 'c-1e88e5'); kc_line(q, 100, 120, 400)
+def f_kc_bucket(q):  # owner 1 Dec: "the bucket fill does nothing": the bucket is how much paint (edict 2: a third see-through; full solid, changed 1 Dec: "a full bucket should make the brush paint with its meant texture/flair visible", three quarters solid where it lands)
+    kb_tap(q, 'f-Basic'); kc_choose(q, 'Basic_circle'); kb_tap(q, 'c-1e88e5'); kc_line(q, 100, 120, 400, 75)
     q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerdown'))"); q.wait_for_timeout(600)
     q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerup'))"); kc_line(q, 100, 220, 400)  # held half a second: a third
-    full, third = kc_mean(q, 150, 350, 120), kc_mean(q, 150, 350, 220)
-    report(full > 0.95 and 0.2 < third < 0.5, 'kc_bucket a full bucket paints solid, a third see-through', 'paint full %.2f, a third %.2f' % (full, third))
+    full, third = q.evaluate(KC_SOLID, [150, 350, 110, 130]), kc_mean(q, 150, 350, 220)
+    report(0.65 < full < 0.85 and 0.2 < third < 0.5, 'kc_bucket a full bucket paints 3/4 solid, a third see-through', 'paint full %.2f, a third %.2f' % (full, third))
 def f_kc_wet(q):  # owner 1 Dec: "make wet brushes work ... so they can mix": a wet brush paints on clean paper to the end, and blue then yellow make green
     for tool in ('Acrylic', 'Impasto', 'Watercolour'):
         name = {'Acrylic': 'i)_Wet_Paint'}.get(tool) or kc_first(tool, 'colorsmudge'); kb_tap(q, 'f-' + re.sub(r'\W+', '_', tool)); kc_choose(q, name); kb_tap(q, 'clear')  # Krita's own wet paint (the tool's first brush is a blender)
@@ -1418,14 +1418,26 @@ def f_kc_impasto(q):  # owner 1 Dec: "make a separate tool for impasto ... when 
     cdp.detach()
     report(not slow, 'kc_impasto every impasto brush is ready within 2 s of work', 'slow (s): %s' % (slow or 'none'))
 def f_kc_undo(q):  # owner 1 Dec: "make ctrl z delete previous strokes one by one"
-    kb_tap(q, 'f-Basic'); kc_choose(q, 'b)_Basic-1'); kb_tap(q, 'c-1e88e5'); kc_line(q, 100, 120, 400); kc_line(q, 100, 220, 400)
+    kb_tap(q, 'f-Basic'); kc_choose(q, 'Basic_circle'); kb_tap(q, 'c-1e88e5'); kc_line(q, 100, 120, 400, 75); kc_line(q, 100, 220, 400)
     q.keyboard.press('Control+z'); one = (kc_mean(q, 150, 350, 120), kc_mean(q, 150, 350, 220))
     q.keyboard.press('Control+z'); none = (kc_mean(q, 150, 350, 120), kc_mean(q, 150, 350, 220))
     report(one[0] > 0.9 and one[1] < 0.05 and max(none) < 0.05, 'kc_undo Ctrl+Z takes strokes back one by one', 'after one: %s, after two: %s' % (one, none))
 def f_kc_room(q):  # owner 1 Dec: "give more space to the canvas ... there is a big grey gap between canvas and menu"
     menu, paper = q.evaluate("()=>[document.getElementById('krita-menu').getBoundingClientRect().bottom, document.getElementById('paper').getBoundingClientRect().top]")
     report(paper - menu <= 12, 'kc_room the paper starts right under the menu', 'gap %d px' % (paper - menu))
+KC_BAND = "([x0,x1,y0,y1])=>{const r=new Array(y1-y0).fill(0),c=new Array(x1-x0).fill(0);let t=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const v=__kb.alpha(x,y);r[y-y0]+=v;c[x-x0]+=v;t+=v}const band=a=>{let s=0,lo=null,hi=null;a.forEach((v,i)=>{s+=v;if(lo===null&&s>=0.02*t)lo=i;if(hi===null&&s>=0.98*t)hi=i});return hi-lo+1};return t<1?[0,0]:[band(r),band(c)]}"  # the bands holding 96% of the paint in a box, down and across
+KC_SOLID = "([x0,x1,y0,y1])=>{let s=0,n=0;for(let y=y0;y<y1;y+=3)for(let x=x0;x<x1;x+=4){const v=__kb.alpha(x,y);if(v>12/255){s+=v;n++}}return n?s/n:0}"  # how solid the paint is where it lands
+def f_kc_fit(q):  # owner 1 Dec: brushes paint "in their circle, no less no more", "also for single taps"; "block bristles is too opaque", "a full bucket should make the brush paint with its meant texture/flair visible" (three quarters solid where it lands, tools/fit_brushes.py)
+    circle, off, solid = q.evaluate("()=>SIZES[2]"), {}, None
+    for tool, name in [('Acrylic', 'Block_bristles'), ('Marker', 'Marker Frog - Faded v3'), ('Ink', 'Nylnook Ink Large Charlie')]:
+        kb_tap(q, 'f-' + tool); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
+        kc_line(q, 100, 150, 400, 75); stroke = q.evaluate(KC_BAND, [150, 350, 60, 240])[0]
+        if name == 'Block_bristles': solid = q.evaluate(KC_SOLID, [150, 350, 110, 190])  # the stroke and 40 px each side, as tools/brush_sheet.py looks
+        kb_tap(q, 'clear'); kb_stroke(q, [(550, 150)]); tap = max(q.evaluate(KC_BAND, [460, 640, 60, 240]))
+        if not 0.88 < (stroke + tap) / 2 / circle < 1.12: off[name] = (stroke, tap)  # one size for both: a brush whose tap is wider than its stroke fits them on average
+    report(not off and 0.35 < solid < 0.85, 'kc_fit strokes and taps fill the circle (on average); Block bristles neither too opaque nor faint', 'circle %d, off (stroke, tap): %s; Block bristles solid %.2f' % (circle, off or 'none', solid))
 FLOWS.update({'kc_undo': f_kc_undo, 'kc_room': f_kc_room})
+FLOWS['kc_fit'] = f_kc_fit
 FLOWS.update({'kc_paper': f_kc_paper, 'kc_keeps': f_kc_keeps, 'kc_bucket': f_kc_bucket, 'kc_wet': f_kc_wet, 'kc_glaze': f_kc_glaze, 'kc_impasto': f_kc_impasto})
 KC_TOOLS = json.loads((KB.parent / 'krita' / 'candidates' / 'list.json').read_text(encoding='utf-8'))  # [tool, [[folder, pack, brush], ...]]
 def kc_tool(tool, part, size):  # every candidate of one tool paints where the finger goes, in under 8 ms a frame, and its tile names its pack

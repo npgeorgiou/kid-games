@@ -2,18 +2,17 @@
 """Cuts each tool to its distinct brushes (owner 1 Dec: at most 50 a tool, whole packs kept where they can be, David Revoy's first) from what
 tools/brush_sheet.py painted.
 
-  python3 pick_brushes.py <sheet folder>       rewrites krita/candidates/list.json: the kept brushes, each with its size factor
+  python3 pick_brushes.py <sheet folder>       rewrites krita/candidates/list.json: the kept brushes (their size and paint factors are tools/fit_brushes.py's)
 
-1. Out: brushes that paint nothing, or black or grey whatever the colour. A faint one lays more paint (opacity and flow raised) until a full bucket paints three quarters solid.
-2. Size: at each of the five sizes, the band holding 90% of a slow stroke's paint against that size gives the factor that paints it that wide.
-3. Basic is no tool of its own (owner 1 Dec): each basic brush goes to the tool of the brush it paints most like.
-4. Distinct: two brushes are alike when their four strokes (slow, fast, a third of a bucket, yellow over blue) differ little; two at least as alike
+1. Out: brushes that paint nothing, or black or grey whatever the colour.
+2. Basic is a tool of its own (owner 1 Dec, later): what is not clearly a physical material; moves by hand are in moved.txt.
+3. Distinct: two brushes are alike when their four strokes (slow, fast, a third of a bucket, yellow over blue) differ little; two at least as alike
    as the pair he named are one brush. Packs go in order (David Revoy's first, then the pack with the most brushes in the tool), and a brush is
    kept only if it is unlike every brush kept so far, with the likeness allowed the smallest that leaves at most 50."""
 import json, pathlib, re, sys
 here = pathlib.Path(__file__).resolve().parent.parent
 LIST = here / 'krita' / 'candidates' / 'list.json'
-SIZES, MAX = [16, 32, 56, 96, 160], 50  # the five sizes the sheet painted at (diameters), the most brushes a tool keeps
+MAX = 50  # the most brushes a tool keeps
 ALIKE = ('Krita-4-Default-Resources/j)_Watercolor_Fringe', 'Deevad-deevad-krita-brushpresets/deevad 3d watercolor')  # owner 1 Dec: these two look the same
 SHAPES = {'Stamps', 'Textures', 'Effects', 'Impasto', 'Screentone'}  # owner 1 Dec: keep Memileo's impasto brushes; looked at by hand
 FIRST = 'deevad'  # owner 1 Dec: David Revoy's brushes are a staple
@@ -40,7 +39,7 @@ moved = dict(reversed(l.split(' | ', 1)) for l in (here / 'krita' / 'candidates'
 vec, info, gone = {}, {}, {}
 for tool, brushes in tools:
     f = sheets / (re.sub(r'[^A-Za-z]', '_', tool) + '.json'); sheet = json.loads(f.read_text()) if f.exists() else {}
-    for d, pack, name, *_ in brushes:
+    for d, pack, name, *fix in brushes:
         k, s = d + '/' + name, sheet.get(d + '/' + name)
         if name.strip() in left: continue
         why = ('nothing' if not s or 'error' in s or not s['mean'] or not all(s['widths']) else
@@ -48,18 +47,14 @@ for tool, brushes in tools:
                'nothing to speak of at a full bucket' if solid(s['grid']['slow']) < 0.12 else None)  # owner 1 Dec; paint spread all over is brought inside the circle by the size factor
         if why: gone.setdefault(tool, {}).setdefault(why, 0); gone[tool][why] += 1; continue
         vec[k] = [v for g in ('slow', 'fast', 'third', 'mix') for v in traits(s['grid'][g])]
-        info[k] = [d, pack, name, [round(min(5, max(0.1, want / w)), 2) for want, w in zip(SIZES, s['widths'])], round(min(4, max(1, 0.75 / solid(s['grid']['slow']))), 2), moved.get(name, tool)]  # each size's own factor; how much more paint a full bucket lays (owner 1 Dec: faint brushes fixed)
+        info[k] = [d, pack, name, *fix, moved.get(name, tool)]  # fix: its size and paint factors, kept
 n = len(next(iter(vec.values())))  # each trait in units of its own spread over all brushes, so no one trait decides
 for i in range(n):
     col = [v[i] for v in vec.values()]; mu = sum(col) / len(col); sd = (sum((x - mu) ** 2 for x in col) / len(col)) ** 0.5 or 1
     for v in vec.values(): v[i] = (v[i] - mu) / sd
 floor = 0.29  # his look-alike pair (Watercolor Fringe and deevad 3d watercolor) measured 0.2765 apart on these traits; both are out now, so the number is kept
-others = [k for k in vec if info[k][5] != 'Basic']
-for k in [k for k in vec if info[k][5] == 'Basic' and info[k][2] not in moved]:  # part 3 (brushes moved by hand already have their tool)
-    info[k][5] = info[min(others, key=lambda o: dist(vec[k], vec[o]))][5]
 out, report = [], ['two brushes are one when they differ by under %.4f' % floor]
 for tool, _ in tools:
-    if tool == 'Basic': continue
     mine = [k for k in vec if info[k][5] == tool]
     packs = sorted({info[k][1] for k in mine}, key=lambda p: (FIRST not in p.lower(), -sum(1 for k in mine if info[k][1] == p)))
     order = [k for p in packs for k in mine if info[k][1] == p]
@@ -77,7 +72,7 @@ for tool, _ in tools:
             if len(pick(mid)) > MAX: lo = mid
             else: hi = mid
         kept = pick(hi)
-    out.append([tool, [info[k][:5] for k in kept]])
+    out.append([tool, [info[k][:-1] for k in kept]])
     report.append('%s: %d of %d kept (out: %s)' % (tool, len(kept), len(mine), ', '.join('%d %s' % (v, w) for w, v in gone.get(tool, {}).items()) or 'none'))
 LIST.write_text(json.dumps(out, ensure_ascii=False, indent=0))
 print('\n'.join(report))

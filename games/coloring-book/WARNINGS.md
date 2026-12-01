@@ -77,3 +77,7 @@
 - Krita 5 wet presets (SmudgeRateUseNewEngine) lay their colour at the colour rate squared even when the smudge rate is 0; read as the old engine (everything at the smudge rate) a whole pack (Clooms) painted nothing.
 - Presets use Krita's distance sensor (smudge or colour over the first few hundred pixels of a stroke): a sensor the core does not know reads as 1, the end of its curve, which is often 0.
 - Brush sorting: a pack's name can mislead (InkkSUNA is not ink); a preset's own name, then the pack's known kind or prefix (Rakurri's 'rch) '), decide first.
+- Brush sheet: paint and measure each size, and each tap, on clean paper: a measuring window reaches the neighbouring rows, and sizes 56 to 160 measured about twice their width.
+- Brush sheet strokes go at a finger's speed (550 px a second, as kc_line): brushes' widths and paint change with speed, and a sheet at 300 px a second fitted brushes the tests then found off.
+- The paint factor scales both opacity and flow: correct it by the square root of the miss, or it overshoots every run (Block bristles 0.91 solid went to 0.69).
+- Strokes sent by CDP carry real times (time.time()): a made-up clock (from 1000 s) reads as a standing finger to the speed sensors, and the brush sheet fitted widths and paint the tests then found off.

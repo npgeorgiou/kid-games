@@ -101,7 +101,7 @@ Do next, in this order (his words are in the Task list):
 
 ## Task list
 
-- Tools page (1 Dec), `experiments/candidates.html` (236 brushes in 12 tools, each looked at beside its Krita picture, sized per size, outs in `krita/candidates/left-out.txt`, moves in `moved.txt`): he removes brushes with the X and pastes back the "Export final brush set" text (`BRUSHSET <list id>`, per tool the kept places in `krita/candidates/list.json` at that commit); then those become the game's brushes.
+- Tools page (1 Dec), `experiments/candidates.html` (brushes in 13 tools, Basic holds what is not clearly a physical material; moves by hand in `moved.txt`; every brush fitted to its circle in strokes and taps and to 3/4 solid at a full bucket by `tools/fit_brushes.py`, run with `brush_sheet.py` until nothing moves): he checks Block bristles and two others; then a picking page: every brush in its set (each set its own colour), tapping one marks its near-duplicates, 5 a tool; then he pastes the "Export final brush set" text (`BRUSHSET <list id>`) and those become the game's brushes.
   - Unknown: orange bits around a stroke that vanish when it ends (he saw it; brush not named, not reproduced here).
   - Unknown: Memileo dabs too far apart.
   - The tools page tests that name a cut brush (kc_undo, kc_bucket, kc_wet, kc_glaze) need their brushes renamed before the next commit with the check on.

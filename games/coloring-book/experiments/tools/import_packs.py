@@ -49,6 +49,19 @@ def read(slug, pack, kpp_dir, asset_dirs):
     (CAND / slug / 'pack.txt').write_text(pack + '\n', encoding='utf-8')
     print(slug, len(kpps), 'presets')
 
+SKIPS = {'pixel art', 'changes colours, not paint', 'not paint (guides)'}  # what tool_of gives for a preset that is no paint
+def tool_of(name, pack, text, engine):  # the drawing tool a preset goes to, or why it is left out (one of SKIPS)
+    low = (name + ' ' + pack).lower()
+    if any(w in name.lower() for w in PIXEL): return 'pixel art'
+    if any(re.search(r'(?<![a-z])' + re.escape(w), name.lower()) for w in NOT_PAINT): return 'changes colours, not paint'
+    hit = lambda words, text: any(re.search(r'(?<![a-z])' + re.escape(w), text) for w in words)
+    pre = next((k for k in PREFIX_TOOL if name.lower().startswith(k)), None)
+    if pre and PREFIX_TOOL[pre] is None: return 'not paint (guides)'
+    tool = next((t for k, t in PACK_TOOL.items() if k in pack.lower()), None) or (PREFIX_TOOL[pre] if pre else None) or next((t for t, words in TOOLS if hit(words, name.lower())), None)  # a pack of one kind, then the preset's own name, its pack's name only if that says nothing
+    if not tool and COLOUR_STAMP.search(text) and engine == 'paintbrush': tool = 'Stamps'
+    tool = tool or next((t for k, t in PACK_FALLBACK.items() if pack.lower().startswith(k)), None) or next((t for t, words in TOOLS if hit(words, pack.lower())), None) or BY_ENGINE.get(engine, OTHER)
+    return tool
+
 def sort():
     tools, skipped, seen = {t: [] for t, _ in TOOLS + [(OTHER, [])]}, {}, set()
     left = {l.strip() for l in (CAND / 'left-out.txt').read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')}  # brushes that do not paint here yet, with why
@@ -65,15 +78,8 @@ def sort():
             if name.strip() in left: skipped['left out, see left-out.txt'] = skipped.get('left out, see left-out.txt', 0) + 1; continue
             if name in seen: skipped['same name'] = skipped.get('same name', 0) + 1; continue  # the same Krita preset shipped in two packs
             seen.add(name)
-            low = (name + ' ' + pack).lower()
-            if any(w in name.lower() for w in PIXEL): skipped['pixel art'] = skipped.get('pixel art', 0) + 1; continue
-            if any(re.search(r'(?<![a-z])' + re.escape(w), name.lower()) for w in NOT_PAINT): skipped['changes colours, not paint'] = skipped.get('changes colours, not paint', 0) + 1; continue
-            hit = lambda words, text: any(re.search(r'(?<![a-z])' + re.escape(w), text) for w in words)
-            pre = next((k for k in PREFIX_TOOL if name.lower().startswith(k)), None)
-            if pre and PREFIX_TOOL[pre] is None: skipped['not paint (guides)'] = skipped.get('not paint (guides)', 0) + 1; continue
-            tool = next((t for k, t in PACK_TOOL.items() if k in pack.lower()), None) or (PREFIX_TOOL[pre] if pre else None) or next((t for t, words in TOOLS if hit(words, name.lower())), None)  # a pack of one kind, then the preset's own name, its pack's name only if that says nothing
-            if not tool and COLOUR_STAMP.search(text) and engine == 'paintbrush': tool = 'Stamps'
-            tool = tool or next((t for k, t in PACK_FALLBACK.items() if pack.lower().startswith(k)), None) or next((t for t, words in TOOLS if hit(words, pack.lower())), None) or BY_ENGINE.get(engine, OTHER)
+            tool = tool_of(name, pack, text, engine)
+            if tool in SKIPS: skipped[tool] = skipped.get(tool, 0) + 1; continue
             tools[tool].append([d.name, pack, name])
     order = ['Acrylic', 'Impasto', 'Watercolour', 'Crayon (oil pastel) and chalk', 'Pencil and charcoal', 'Marker', 'Ink', 'Airbrush and spray', 'Basic', 'Stamps', 'Textures', 'Screentone', OTHER]
     (CAND / 'list.json').write_text(json.dumps([[t, tools[t]] for t in order], ensure_ascii=False, indent=0), encoding='utf-8')

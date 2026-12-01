@@ -33,13 +33,32 @@ Effects | t)_Shapes_Mecha
 Effects | t)_Shapes_Rounded
 Effects | t)_Shapes_Spikes
 Effects | t)_Shapes_Square
-Marker | Block_basic
 Marker | Block_tilt
-Marker | Fill_block
-Marker | Layout_block
 Marker | Nylnook Poska Round
 Marker | Nylnook Poska Square
 Marker | 3 roundMarker
 Stamps | TheFlow_Stamp_Grass
 Crayon (oil pastel) and chalk | TheFlow_Concept_Chalk_01_smooth
 Crayon (oil pastel) and chalk | TheFlow_Concept_Chalk_02_flow
+Basic | Basic_mix
+Basic | Basic_mix_soft
+Basic | Basic_wet
+Basic | Basic_circle
+Basic | Brush_dotted
+Basic | k)_Blender_Basic
+Basic | A - BlobOval Blotch
+Basic | A - BlobOval Chaos
+Basic | A - BlobOval Jitter
+Basic | TheFlow_Concept_Gradient
+Basic | TheFlow_Underpaint_Abstract
+Basic | deevad 2e big brush
+Basic | GDquest_Blend_Round
+Basic | GDquest_Paint_Soft
+Basic | Special_FuzzyColor
+Basic | Essential Paint contex2
+Basic | c) SK2-08 FlatGrad
+Basic | Block_basic
+Basic | Fill_block
+Basic | Layout_block
+Basic | Ink_circle_05
+Basic | Quick_circle_big
