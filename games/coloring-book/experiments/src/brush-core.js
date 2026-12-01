@@ -1191,20 +1191,26 @@ const KritaBrush = (() => {
     const each = fn => painters.forEach(fn);
     // KisToolFreehandHelper with no smoothing (owner 26 Nov: basic smoothing bent the line off where his finger went when its moves came close together):
     // a straight line from each finger point to the next
-    let t0 = null, previous = null, paintedOnce = false, lastTime = 0;
+    // Start delay (owner 1 Dec, Krita's stabilizer "delay distance"): with pressure from speed, nothing is painted until the finger has gone START_DELAY px;
+    // then the held points are painted at the pressure measured by then, so a fast stroke does not start fat while the finger speeds up.
+    const START_DELAY = 20;
+    let t0 = null, previous = null, last = null, held = null, paintedOnce = false, lastTime = 0;
     function paint(info) { paintedOnce = true; each(p => p.paintLine(previous, info)); previous = info; }  // KisToolFreehandHelper::paint, NO_SMOOTHING
+    function release(pressure) { previous.pressure = pressure; for (const h of held) { h.pressure = pressure; paint(h); } held = null; }
     return {
       down(x, y, t, from) {
-        t0 = t; lastTime = 0; previous = { pos: [x, y], time: 0, stroke: shared, speed: 0, distance: 0 }; if (bySpeed) previous.pressure = speedPressure(0, 0);
+        t0 = t; lastTime = 0; previous = last = { pos: [x, y], time: 0, stroke: shared, speed: 0, distance: 0 }; held = bySpeed ? [] : null; if (bySpeed) previous.pressure = speedPressure(0, 0);
         const start = direction(from || [x, y], [x, y], 0);
         each(p => { p.begin(previous); p.startAngle(start); });
       },
       move(x, y, t) {
-        if (previous && x === previous.pos[0] && y === previous.pos[1] && t - t0 === previous.time) return;
-        const now = Math.max(lastTime, t - t0), info = { pos: [x, y], time: now, stroke: shared, distance: previous.distance + Math.hypot(x - previous.pos[0], y - previous.pos[1]) };
-        const pressureNow = speedPressure(Math.hypot(x - previous.pos[0], y - previous.pos[1]), now - previous.time); info.speed = Math.min(1, (speed || 0) / 30000);
+        if (last && x === last.pos[0] && y === last.pos[1] && t - t0 === last.time) return;
+        const d = Math.hypot(x - last.pos[0], y - last.pos[1]), now = Math.max(lastTime, t - t0), info = { pos: [x, y], time: now, stroke: shared, distance: last.distance + d };
+        const pressureNow = speedPressure(d, now - last.time); info.speed = Math.min(1, (speed || 0) / 30000);
         if (bySpeed) info.pressure = pressureNow;
-        lastTime = now; paint(info);
+        lastTime = now; last = info;
+        if (held) { held.push(info); if (info.distance >= START_DELAY) release(pressureNow); return; }
+        paint(info);
       },
       tick(t) {
         const now = t - t0;
@@ -1226,6 +1232,7 @@ const KritaBrush = (() => {
         return boxes;
       },
       end() {
+        if (held && held.length) release(speedPressure(0, 0));  // a short stroke ended inside the start delay
         if (!paintedOnce) each(p => p.paintAt(previous));  // a tap: one dab where the finger was
         if (wash) for (let i = 0; i < W * H * 4; i += 4) if (strokeLayer[i + 3] || (passes && passes.layered(i >> 2))) mergePixel(L, i);
       },
