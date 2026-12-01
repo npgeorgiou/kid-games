@@ -52,7 +52,8 @@ assets = named_assets(fams, lambda p: here / 'krita')
 CAND = here / 'krita' / 'candidates'
 cands = [{'name': tool, 'zoom': 1, 'width': None, 'picture': None,
           'presets': [{'id': name, 'file': name, 'pack': pack, 'dir': slug, 'text': (CAND / slug / 'presets' / (name + '.txt')).read_text(encoding='utf-8'), 'row': None, 'strength': 1.0, 'palette': NO_PICTURE_PALETTE,
-                       'sizeFix': fix[0] if fix else 1, 'paintFix': fix[1] if len(fix) > 1 else 1, 'icon': 'data:image/webp;base64,' + base64.b64encode((CAND / slug / 'icons' / (name + '.webp')).read_bytes()).decode()} for slug, pack, name, *fix in presets]}
+                       'sizeFix': fix[0] if fix else 1, 'alike': fix[1] if len(fix) > 1 else [],  # its near-duplicates, marked when it is tapped (tools/pick_brushes.py)
+                       'icon': 'data:image/webp;base64,' + base64.b64encode((CAND / slug / 'icons' / (name + '.webp')).read_bytes()).decode()} for slug, pack, name, *fix in presets]}
          for tool, presets in json.loads((CAND / 'list.json').read_text(encoding='utf-8'))]  # strength 1: a full bucket
 cand_assets = {}  # packs reuse tip and texture names for different pictures: each pack's are named <folder>/<name>
 for fam in cands:

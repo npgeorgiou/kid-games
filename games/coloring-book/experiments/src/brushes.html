@@ -25,6 +25,7 @@ button{font:inherit;cursor:pointer}
 [hidden]{display:none!important}
 body.toolspage{display:flex;gap:8px;align-items:flex-start} body.toolspage #krita-menu{width:330px;flex:none;margin:0;overflow-y:auto;border-radius:8px}
 body.toolspage #families button{margin:0 2px 3px 0} body.toolspage .tile{position:relative;width:100%}
+.tile.alike{outline:3px dashed #e65100;outline-offset:-2px} body.toolspage .tile{border-left-width:7px}
 .tile .x{position:absolute;top:1px;right:3px;font-size:13px;line-height:1;color:#a00;padding:2px 3px;border-radius:4px} .tile .x:hover{background:#fdd}
 #ring{position:fixed;pointer-events:none;border:1px solid #000;box-shadow:0 0 0 1px #fff;border-radius:50%;display:none;transform:translate(-50%,-50%);z-index:9}
 #export-box{width:100%;height:70px;font:11px monospace}
@@ -118,6 +119,7 @@ function choose(p) {  // the preset with its own numbers, at the strength its pi
   KritaBrush.prepare(brush, assets); for (const more = KritaBrush.warm(brush, assets); more(););  // the brushes page makes every picture now
   strength = p.strength; paintLoad = 1; showSettings();
   for (const b of document.querySelectorAll('#presets .tile')) b.classList.toggle('on', b.id === 'p-' + p.id);
+  if (CANDIDATES) document.getElementById('s-full').value = 100 * fullOf(p);
   for (const b of document.querySelectorAll('#strong .tile, #soft .tile')) b.classList.remove('on');
   const sat = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v); };
   const ref = document.getElementById('ref'), fam = FAMILIES.find(f => f.presets.includes(p));
@@ -176,6 +178,9 @@ const SOFT = 0.5;  // what the soft row keeps of the opacity, flow, edge hardnes
 const preset = id => FAMILIES.flatMap(f => f.presets).find(p => p.id === id);
 const kritaName = p => p.id.replace(/_/g, ' ');
 let gameBrush = null;  // { soft } while a game brush is chosen: the buckets then set its strength or paint
+function markAlike(p) {  // owner 1 Dec: a tap on a brush marks its near-duplicates
+  const alike = new Set((p.alike || []).map(k => 'p-' + k.split('/').pop())); for (const b of document.querySelectorAll('#presets .tile')) b.classList.toggle('alike', alike.has(b.id));
+}
 function tile(id, icon, name, note, onclick) {  // a button with Krita's picture of the brush, its name and a note
   const b = document.createElement('button'); b.className = 'tile'; b.id = id; b.onclick = onclick;
   const im = document.createElement('img'); im.src = icon; im.alt = ''; const t = document.createElement('span'); t.textContent = name;
@@ -231,8 +236,7 @@ function asTool() {  // the chosen brush at the player's size and bucket
   const fix = chosen.sizeFix || 1; SETTINGS[0].set(SIZES[sizeAt] * (Array.isArray(fix) ? fix[sizeAt] : fix));  // sizeFix: what makes this brush's stroke as wide as the chosen size (measured, tools/brush_sheet.py)
   ring.style.width = ring.style.height = SIZES[sizeAt] * view2screen() + 'px';
   const b = document.querySelector('.pal .on'), level = b ? +b.dataset.level : 1;
-  const more = chosen.paintFix || 1; chosen.flow ??= brush.flow.value;  // a faint brush lays more paint, measured (tools/pick_brushes.py)
-  brush.opacity.value = Math.min(1, chosen.opacity * more) * level * (chosen.family === 'Marker' ? MARKER_INK : 1); brush.flow.value = Math.min(1, chosen.flow * more); strength = 'speed';  // the bucket scales the brush's own opacity (owner 1 Dec: effects were too opaque at full)
+  brush.opacity.value = chosen.opacity * fullOf(chosen) * level * (chosen.family === 'Marker' ? MARKER_INK : 1); strength = 'speed';  // the preset's own strength (owner 1 Dec: as in Krita), times his full bucket for it  // the bucket scales the brush's own opacity (owner 1 Dec: effects were too opaque at full)
   if (brush.smudge) {  // wet: the bucket is the paint on the brush and how much of each dab is fresh colour; the rest mixes with what is under it
     paintLoad = level; brush.smudge.colorRate.on = true; brush.smudge.colorRate.value = level; brush.smudge.rate.on = true;
   }
@@ -249,9 +253,16 @@ function sizeButtons() {
 let removed = new Set();
 try { removed = new Set(JSON.parse(localStorage.getItem('kb-removed') || '[]')); } catch (e) {}
 function saveRemoved() { try { localStorage.setItem('kb-removed', JSON.stringify([...removed])); } catch (e) {} }
+const SETS = [...new Set(FAMILIES.flatMap(f => f.presets.map(p => p.dir)))];  // the brush sets (packs), each its own colour: hues spread by the golden angle
+const setColour = dir => 'hsl(' + Math.round(SETS.indexOf(dir) * 137.508 % 360) + ',75%,' + (40 + SETS.indexOf(dir) % 3 * 12) + '%)';
+let fulls = {};  // his full-bucket strength per brush, in % of the preset's own (owner 1 Dec), kept in this browser and exported
+try { fulls = JSON.parse(localStorage.getItem('kb-full') || '{}'); } catch (e) {}
+const fullOf = p => (fulls[p.key] ?? 100) / 100;
+function setFull(v) { if (+v === 100) delete fulls[chosen.key]; else fulls[chosen.key] = +v; try { localStorage.setItem('kb-full', JSON.stringify(fulls)); } catch (e) {} asTool(); }
 function exportSet() {
   const runs = ks => ks.reduce((a, k) => { const r = a[a.length - 1]; if (r && r[1] === k - 1) r[1] = k; else a.push([k, k]); return a; }, []).map(([a, b]) => a === b ? a : a + '-' + b).join(',');
-  return 'BRUSHSET ' + LIST_ID + '\n' + FAMILIES.map(f => f.name + ': ' + runs(f.presets.map((p, k) => removed.has(p.key) ? -1 : k).filter(k => k >= 0))).join('\n');
+  const strengths = f => f.presets.map((p, k) => removed.has(p.key) || !(p.key in fulls) ? '' : k + '=' + fulls[p.key]).filter(Boolean).join(',');  // place=% where he changed a full bucket
+  return 'BRUSHSET ' + LIST_ID + '\n' + FAMILIES.map(f => f.name + ': ' + runs(f.presets.map((p, k) => removed.has(p.key) ? -1 : k).filter(k => k >= 0)) + (strengths(f) ? ' | ' + strengths(f) : '')).join('\n');
 }
 const ring = document.createElement('div'); ring.id = 'ring'; document.body.appendChild(ring);  // the brush's size round the pointer (owner 1 Dec)
 const view2screen = () => cv.getBoundingClientRect().width / cv.width;
@@ -314,7 +325,8 @@ function family(f, p = f.presets.find(x => !removed.has(x.key)) || f.presets[0])
   for (const q of f.presets) {
     if (CANDIDATES && removed.has(q.key)) continue;
     const wet = /^engine = colorsmudge$/m.test(q.text) || f.name === 'Watercolour';  // owner 1 Dec: mark the brushes that mix colours
-    const t = tile('p-' + q.id, q.icon, (wet ? '💧 ' : '') + kritaName(q), q.pack || '', () => choose(q)); box.appendChild(t);
+    const t = tile('p-' + q.id, q.icon, (wet ? '💧 ' : '') + kritaName(q), q.pack || '', () => { choose(q); markAlike(q); }); box.appendChild(t);
+    if (CANDIDATES) { t.title = q.pack; t.style.borderLeftColor = setColour(q.dir); }  // owner 1 Dec: each set its own colour
     if (CANDIDATES) { const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕'; x.title = 'Take this brush out';
       x.onclick = e => { e.stopPropagation(); removed.add(q.key); saveRemoved(); t.remove(); }; t.appendChild(x); }
   }
@@ -333,7 +345,8 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
     document.getElementById('modes').hidden = true; document.getElementById('paperpic').hidden = true; document.getElementById('ref').hidden = true;  // no Krita picture strip: the paper starts under the menu (owner 1 Dec: a big grey gap) colours('palette', [], null); colours('mixing', MIXING, '#202020'); document.getElementById('palette').previousElementSibling.hidden = document.getElementById('palette').hidden = true;  // white and black are in the colours to mix
     for (const [name, cs] of MORE_COLOURS) { const box = document.getElementById('more-colours'), hd = document.createElement('h4'), row = document.createElement('div'); hd.textContent = name; row.className = 'pal'; row.id = 'pal-' + name.replace(/\W+/g, '_'); box.append(hd, row); colours(row.id, cs.split(' ').map(c => '#' + c.toLowerCase()), null); }
     document.body.classList.add('toolspage');
-    const ex = document.createElement('button'), out = document.createElement('textarea'); ex.className = 'wide'; ex.textContent = 'Export final brush set'; out.id = 'export-box'; out.readOnly = true; out.hidden = true;
+    const fl = document.createElement('label'), fr = document.createElement('input'); fl.textContent = 'Full bucket strength '; fr.type = 'range'; fr.id = 's-full'; fr.min = 10; fr.max = 100; fr.step = 5; fr.value = 100; fr.oninput = () => setFull(fr.value); fl.appendChild(fr); document.getElementById('side').append(fl);
+    const ex = document.createElement('button'), out = document.createElement('textarea'); ex.id = 'export'; ex.className = 'wide'; ex.textContent = 'Export final brush set'; out.id = 'export-box'; out.readOnly = true; out.hidden = true;
     ex.onclick = () => { out.hidden = false; out.value = exportSet(); out.select(); try { navigator.clipboard.writeText(out.value); } catch (e) {} };
     document.getElementById('side').append(ex, out);
     sizeButtons(); mode(false); document.getElementById('side').classList.add('buckets'); document.getElementById('bucket-help').hidden = false;
@@ -345,6 +358,7 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
 // SECTION: TEST HOOKS -- read-only views for the flow tests (tools/flows.py, KRITA BRUSHES)
 const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 window.__kb = {
+  alike: id => (preset(id) || {}).alike,  // a brush's near-duplicates (tools/pick_brushes.py), as its tap marks them
   ready: false, loading: () => !!loading, warming: () => warming, btn: id => { const e = document.getElementById(id); e.scrollIntoView({ block: 'nearest' }); return centre(e); }, refShown: () => chosen.id,  // btn: a tile scrolled out of its menu is scrolled in, as he would
   value: k => ({ diameter: brush.tip.gen.diameter, ratio: brush.tip.gen.ratio, hfade: brush.tip.gen.hfade, vfade: brush.tip.gen.vfade, spacing: brush.tip.spacing,
     autoSpacingCoeff: brush.tip.autoSpacingCoeff, opacity: brush.opacity.value, flow: brush.flow.value, strength, paintLoad, pictureStrength: chosen.strength, randomReach: brush.scatter.on && (brush.scatterX || brush.scatterY) || (g => !!g && g.cells.length > 1 && g.selection === 'random')(assets[brush.tip.file]?.gih) || brush.tip.density < 1 || brush.tip.randomness > 0 || !!brush.spray })[k],  // scatter, a tip of several pictures picked at random, a tip of random pixels, or spray particles

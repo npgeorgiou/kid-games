@@ -4,7 +4,7 @@
   python3 import_packs.py read <slug> <pack name> <kpp folder> <asset folder>...   reads every preset of a pack into krita/candidates/<slug>/ (tools/kpp.py)
   python3 import_packs.py sort                                                        sorts every preset in krita/candidates/ into the drawing tools: list.json
 
-A preset goes to the first tool whose words are in its name (pack name for packs of one kind); the rest by engine. Erasers are left out (they paint
+A preset goes to the tool it was moved to by hand (moved.txt), else the first tool whose words are in its name (pack name for packs of one kind); the rest by engine. Erasers are left out (they paint
 nothing on an empty paper), and so are presets whose tip their pack did not ship; engines our core does not run are left out and counted."""
 import json, pathlib, re, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent.parent
@@ -64,6 +64,7 @@ def tool_of(name, pack, text, engine):  # the drawing tool a preset goes to, or 
 
 def sort():
     tools, skipped, seen = {t: [] for t, _ in TOOLS + [(OTHER, [])]}, {}, set()
+    moved = dict(reversed(l.split(' | ', 1)) for l in (CAND / 'moved.txt').read_text(encoding='utf-8').splitlines() if ' | ' in l and not l.startswith('#'))  # brush -> the tool he moved it to
     left = {l.strip() for l in (CAND / 'left-out.txt').read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')}  # brushes that do not paint here yet, with why
     for d in sorted(p for p in CAND.iterdir() if p.is_dir()):
         pack = (d / 'pack.txt').read_text(encoding='utf-8').strip() if (d / 'pack.txt').exists() else d.name.replace('-', ' ')
@@ -74,13 +75,12 @@ def sort():
             if re.search(r'^CompositeOp = erase$', text, re.M) or 'eraser' in name.lower(): skipped['eraser'] = skipped.get('eraser', 0) + 1; continue
             if any(not (d / 'tips' / t).exists() for t in re.findall(r'filename="([^"]+)"', text)): skipped['tip missing'] = skipped.get('tip missing', 0) + 1; continue  # its pack did not ship it
             if not (d / 'icons' / (name + '.webp')).exists(): skipped['no picture'] = skipped.get('no picture', 0) + 1; continue
-            if 'rakurri' in pack.lower(): skipped['Rakurri (owner 1 Dec: out, its many brushes crowded out better ones)'] = skipped.get('Rakurri (owner 1 Dec: out, its many brushes crowded out better ones)', 0) + 1; continue
             if name.strip() in left: skipped['left out, see left-out.txt'] = skipped.get('left out, see left-out.txt', 0) + 1; continue
             if name in seen: skipped['same name'] = skipped.get('same name', 0) + 1; continue  # the same Krita preset shipped in two packs
             seen.add(name)
             tool = tool_of(name, pack, text, engine)
             if tool in SKIPS: skipped[tool] = skipped.get(tool, 0) + 1; continue
-            tools[tool].append([d.name, pack, name])
+            tools[moved.get(name, tool)].append([d.name, pack, name])
     order = ['Acrylic', 'Impasto', 'Watercolour', 'Crayon (oil pastel) and chalk', 'Pencil and charcoal', 'Marker', 'Ink', 'Airbrush and spray', 'Basic', 'Stamps', 'Textures', 'Screentone', OTHER]
     (CAND / 'list.json').write_text(json.dumps([[t, tools[t]] for t in order], ensure_ascii=False, indent=0), encoding='utf-8')
     print(' '.join('%s %d' % (t, len(tools[t])) for t in order), '| left out:', skipped)

@@ -1392,12 +1392,12 @@ def f_kc_keeps(q):  # owner 1 Dec: "when changing brushes the color and the buck
     kc_choose(q, dict(KC_TOOLS)['Pencil and charcoal'][1][2]); kb_tap(q, 'f-Ink'); kc_choose(q, dict(KC_TOOLS)['Ink'][2][2])
     after = q.evaluate("()=>[document.querySelector('#side .on[id^=c-]').id, document.querySelector('#side .on[id^=c-]').dataset.level, document.querySelector('#sizes .on').id]")
     report(after == before and before[1] != '1', 'kc_keeps another brush keeps colour, bucket and size', 'before %s after %s' % (before, after))
-def f_kc_bucket(q):  # owner 1 Dec: "the bucket fill does nothing": the bucket is how much paint (edict 2: a third see-through; full solid, changed 1 Dec: "a full bucket should make the brush paint with its meant texture/flair visible", three quarters solid where it lands)
+def f_kc_bucket(q):  # owner 1 Dec: "the bucket fill does nothing": the bucket is how much paint (edict 2: a third see-through; full: the preset's own strength, as in Krita, changed 1 Dec: "if i load brushes at krita, will I see what I will see in your software? It should be like that")
     kb_tap(q, 'f-Basic'); kc_choose(q, 'Basic_circle'); kb_tap(q, 'c-1e88e5'); kc_line(q, 100, 120, 400, 75)
     q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerdown'))"); q.wait_for_timeout(600)
     q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerup'))"); kc_line(q, 100, 220, 400)  # held half a second: a third
     full, third = q.evaluate(KC_SOLID, [150, 350, 110, 130]), kc_mean(q, 150, 350, 220)
-    report(0.65 < full < 0.85 and 0.2 < third < 0.5, 'kc_bucket a full bucket paints 3/4 solid, a third see-through', 'paint full %.2f, a third %.2f' % (full, third))
+    report(full > 0 and 0.2 < third / full < 0.5, 'kc_bucket a full bucket paints at the preset\'s strength, a third see-through', 'paint full %.2f, a third %.2f' % (full, third))
 def f_kc_wet(q):  # owner 1 Dec: "make wet brushes work ... so they can mix": a wet brush paints on clean paper to the end, and blue then yellow make green
     for tool in ('Acrylic', 'Impasto', 'Watercolour'):
         name = {'Acrylic': 'i)_Wet_Paint'}.get(tool) or kc_first(tool, 'colorsmudge'); kb_tap(q, 'f-' + re.sub(r'\W+', '_', tool)); kc_choose(q, name); kb_tap(q, 'clear')  # Krita's own wet paint (the tool's first brush is a blender)
@@ -1427,16 +1427,31 @@ def f_kc_room(q):  # owner 1 Dec: "give more space to the canvas ... there is a 
     report(paper - menu <= 12, 'kc_room the paper starts right under the menu', 'gap %d px' % (paper - menu))
 KC_BAND = "([x0,x1,y0,y1])=>{const r=new Array(y1-y0).fill(0),c=new Array(x1-x0).fill(0);let t=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const v=__kb.alpha(x,y);r[y-y0]+=v;c[x-x0]+=v;t+=v}const band=a=>{let s=0,lo=null,hi=null;a.forEach((v,i)=>{s+=v;if(lo===null&&s>=0.02*t)lo=i;if(hi===null&&s>=0.98*t)hi=i});return hi-lo+1};return t<1?[0,0]:[band(r),band(c)]}"  # the bands holding 96% of the paint in a box, down and across
 KC_SOLID = "([x0,x1,y0,y1])=>{let s=0,n=0;for(let y=y0;y<y1;y+=3)for(let x=x0;x<x1;x+=4){const v=__kb.alpha(x,y);if(v>12/255){s+=v;n++}}return n?s/n:0}"  # how solid the paint is where it lands
-def f_kc_fit(q):  # owner 1 Dec: brushes paint "in their circle, no less no more", "also for single taps"; "block bristles is too opaque", "a full bucket should make the brush paint with its meant texture/flair visible" (three quarters solid where it lands, tools/fit_brushes.py)
-    circle, off, solid = q.evaluate("()=>SIZES[2]"), {}, None
+def f_kc_fit(q):  # owner 1 Dec: brushes paint "in their circle, no less no more", "also for single taps" (size remains)
+    circle, off = q.evaluate("()=>SIZES[2]"), {}
     for tool, name in [('Acrylic', 'Block_bristles'), ('Marker', 'Marker Frog - Faded v3'), ('Ink', 'Nylnook Ink Large Charlie')]:
         kb_tap(q, 'f-' + tool); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
         kc_line(q, 100, 150, 400, 75); stroke = q.evaluate(KC_BAND, [150, 350, 60, 240])[0]
-        if name == 'Block_bristles': solid = q.evaluate(KC_SOLID, [150, 350, 110, 190])  # the stroke and 40 px each side, as tools/brush_sheet.py looks
         kb_tap(q, 'clear'); kb_stroke(q, [(550, 150)]); tap = max(q.evaluate(KC_BAND, [460, 640, 60, 240]))
         if not 0.88 < (stroke + tap) / 2 / circle < 1.12: off[name] = (stroke, tap)  # one size for both: a brush whose tap is wider than its stroke fits them on average
-    report(not off and 0.35 < solid < 0.85, 'kc_fit strokes and taps fill the circle (on average); Block bristles neither too opaque nor faint', 'circle %d, off (stroke, tap): %s; Block bristles solid %.2f' % (circle, off or 'none', solid))
+    report(not off, 'kc_fit strokes and taps fill the circle (on average)', 'circle %d, off (stroke, tap): %s' % (circle, off or 'none'))
+def f_kc_strength(q):  # owner 1 Dec: "add a control for strength so I can export ... the final brushes WITH the default 3 bucket strength. when I set that strength it should become the str of the lvl 3 bucket, and lesser bucket levels should adjust accordingly"
+    kb_tap(q, 'f-Basic'); kc_choose(q, 'Basic_circle'); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
+    kc_line(q, 100, 120, 400, 75); full = q.evaluate(KC_SOLID, [150, 350, 110, 130]); half = kb_slide(q, 'full', 0.45)
+    kc_line(q, 100, 220, 400, 75); set_full = q.evaluate(KC_SOLID, [150, 350, 210, 230])
+    q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerdown'))"); q.wait_for_timeout(600)
+    q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerup'))"); kc_line(q, 100, 320, 400, 75)  # held half a second: a third
+    third = q.evaluate(KC_SOLID, [150, 350, 310, 330]); kb_tap(q, 'export'); text = q.evaluate("()=>document.getElementById('export-box').value")
+    ok = abs(set_full / full - half / 100) < 0.12 and 0.2 < third / set_full < 0.5 and re.search(r'Basic: [^\n]*\| \d+=%d' % half, text)
+    report(bool(ok), 'kc_strength the strength set is the full bucket; a third scales from it; exported', 'full %.2f, set to %d%%: %.2f, a third %.2f; export %r' % (full, half, set_full, third, text.split('\n')[[l.startswith('Basic') for l in text.split('\n')].index(True)] if 'Basic' in text else text[:60]))
+def f_kc_sets(q):  # owner 1 Dec: every brush back, grouped by set; "color code sets?"; "mark it as I click it, mark the other buttons" (its near-duplicates)
+    kb_tap(q, 'f-Acrylic'); tiles = q.evaluate("()=>[...document.querySelectorAll('#presets .tile')].map(t=>[t.id,t.title,getComputedStyle(t).borderLeftColor])")
+    colour = {}; mixed = [pk for _, pk, c in tiles if colour.setdefault(pk, c) != c]; order = [pk for _, pk, _ in tiles]; runs = sum(1 for a, b in zip(order, order[1:]) if a != b) + 1
+    first = next(t for t, pk, c in tiles if q.evaluate("(id)=>(__kb.alike(id)||[]).length", t[2:])); kb_tap(q, first)
+    want = sorted(q.evaluate("(id)=>__kb.alike(id).map(k=>'p-'+k.split('/').pop())", first[2:])); got = sorted(q.evaluate("()=>[...document.querySelectorAll('#presets .tile.alike')].map(t=>t.id)"))
+    report(not mixed and runs == len(colour) and len(set(colour.values())) == len(colour) and got == want and got, 'kc_sets brushes grouped by set, a colour each; a tap marks its near-duplicates', 'sets %d in %d runs, colours %d; marked %s of %s' % (len(colour), runs, len(set(colour.values())), got[:4], want[:4]))
 FLOWS.update({'kc_undo': f_kc_undo, 'kc_room': f_kc_room})
+FLOWS.update({'kc_strength': f_kc_strength, 'kc_sets': f_kc_sets})
 FLOWS['kc_fit'] = f_kc_fit
 FLOWS.update({'kc_paper': f_kc_paper, 'kc_keeps': f_kc_keeps, 'kc_bucket': f_kc_bucket, 'kc_wet': f_kc_wet, 'kc_glaze': f_kc_glaze, 'kc_impasto': f_kc_impasto})
 KC_TOOLS = json.loads((KB.parent / 'krita' / 'candidates' / 'list.json').read_text(encoding='utf-8'))  # [tool, [[folder, pack, brush], ...]]
