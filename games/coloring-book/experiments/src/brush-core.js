@@ -1169,7 +1169,7 @@ const KritaBrush = (() => {
     const bySpeed = pressure === 'speed'; if (bySpeed) pressure = 1;
     let speed = null;  // px a second, smoothed over the last SPEED_REACH px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
     const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_REACH)); }
-      return 1 - 0.8 * (1 - Math.exp(-(((speed || 0) / 2000) ** 3))); };  // owner 1 Dec ("the dropoff is less" at speeds a hand controls, "at high speeds the dropoff accelerates", lowest "even lower"): a smooth S drop (Weibull): 550 px/s 0.98, 1000 0.91, 2000 0.49, 3000 0.23, never under 0.2
+      return 1 - 0.8 * (1 - Math.exp(-(((speed || 0) / 2000) ** 2))); };  // owner 1 Dec ("the dropoff is less" at speeds a hand controls, "at high speeds the dropoff accelerates", lowest "even lower", then "make it less fast, the drop off"): a smooth S drop (Weibull): 550 px/s 0.94, 1000 0.82, 2000 0.49, 3000 0.28, 4000 0.21, never under 0.2
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad, bySpeed };
     const wash = s.wash && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer
     const strokeLayer = wash ? new Uint8ClampedArray(W * H * 4) : null, maskLayer = wash && s.masking ? new Uint8Array(W * H) : null;  // the mask: alpha only (KisMaskingBrushRenderer's Alpha8 device)
