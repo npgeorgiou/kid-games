@@ -2,7 +2,7 @@
 """Build src/brushes.html into two self-contained pages, inlining src/brush-core.js and Mixbox's table (../lib/mixbox, CC BY-NC 4.0):
 brushes.html (the brushes page: each family's Krita presets, krita/presets/, beside its Krita reference picture, references/krita/) and
 candidates.html (brushes from Krita's own sets and Krita brush packs offered for each drawing tool, krita/candidates/list.json, each named with its pack)."""
-import base64, gzip, io, json, pathlib, re, struct, zlib
+import base64, hashlib, gzip, io, json, pathlib, re, struct, zlib
 from PIL import Image
 here = pathlib.Path(__file__).resolve().parent
 FAMILIES = [  # every family ported, in Krita's own order (the letter of its presets): name, Krita's picture (None: the manual has none; Thick paint is
@@ -52,7 +52,7 @@ assets = named_assets(fams, lambda p: here / 'krita')
 CAND = here / 'krita' / 'candidates'
 cands = [{'name': tool, 'zoom': 1, 'width': None, 'picture': None,
           'presets': [{'id': name, 'file': name, 'pack': pack, 'dir': slug, 'text': (CAND / slug / 'presets' / (name + '.txt')).read_text(encoding='utf-8'), 'row': None, 'strength': 1.0, 'palette': NO_PICTURE_PALETTE,
-                       'icon': 'data:image/webp;base64,' + base64.b64encode((CAND / slug / 'icons' / (name + '.webp')).read_bytes()).decode()} for slug, pack, name in presets]}
+                       'sizeFix': (fix or [1])[0], 'icon': 'data:image/webp;base64,' + base64.b64encode((CAND / slug / 'icons' / (name + '.webp')).read_bytes()).decode()} for slug, pack, name, *fix in presets]}
          for tool, presets in json.loads((CAND / 'list.json').read_text(encoding='utf-8'))]  # strength 1: a full bucket
 cand_assets = {}  # packs reuse tip and texture names for different pictures: each pack's are named <folder>/<name>
 for fam in cands:
@@ -79,6 +79,7 @@ def png_rgb(f):  # an 8-bit RGB or RGBA png's RGB bytes, read raw (through a can
 lut = base64.b64encode(gzip.compress(png_rgb(here.parent / 'lib' / 'mixbox' / 'mixbox_lut.png'), 9, mtime=0)).decode()  # Mixbox's table for the wet brushes' mixing
 src = (here / 'src' / 'brushes.html').read_text(encoding='utf-8').replace('/*%BRUSH_CORE%*/', (here / 'src' / 'brush-core.js').read_text(encoding='utf-8')).replace("/*%MIXBOX_LUT%*/''", json.dumps(lut))
 for page, families, page_assets, candidates in [('brushes.html', fams, assets, False), ('candidates.html', cands, cand_assets, True)]:
-    out = src.replace('/*%FAMILIES%*/[]', json.dumps(families)).replace('/*%ASSETS%*/{}', json.dumps(page_assets)).replace('/*%CANDIDATES%*/false', json.dumps(candidates))
+    list_id = hashlib.sha1((CAND / 'list.json').read_bytes()).hexdigest()[:8] if candidates else ''  # names the brush list an export of his choice refers to
+    out = src.replace("/*%LIST_ID%*/''", json.dumps(list_id)).replace('/*%FAMILIES%*/[]', json.dumps(families)).replace('/*%ASSETS%*/{}', json.dumps(page_assets)).replace('/*%CANDIDATES%*/false', json.dumps(candidates))
     (here / page).write_text(out, encoding='utf-8')
     print('wrote', page, len(out), 'bytes')

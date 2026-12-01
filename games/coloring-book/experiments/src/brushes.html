@@ -17,11 +17,17 @@ button{font:inherit;cursor:pointer}
 #paper{display:block;touch-action:none;border-radius:4px}
 #side{width:250px;flex:none}
 #side h4{margin:8px 0 3px;font-size:13px}
-#palette button,#mixing button{width:30px;height:30px;border:2px solid #fff;border-radius:50%;margin:0 3px 4px 0} #side .on{border-color:#222;outline:2px solid #222}
-.buckets #palette button,.buckets #mixing button{border-radius:4px 4px 9px 9px;height:36px;border-color:#555}
+#palette button,#mixing button,.pal button{width:30px;height:30px;border:2px solid #fff;border-radius:50%;margin:0 3px 4px 0} #side .on{border-color:#222;outline:2px solid #222}
+.buckets .pal button{border-radius:4px 4px 9px 9px;height:36px;border-color:#555}
 #sizes button{width:40px;height:40px;margin:0 3px 4px 0;border:2px solid #999;border-radius:8px;background:#fff;display:inline-flex;align-items:center;justify-content:center} #sizes i{background:#222;border-radius:50%;display:block}
 #settings label{display:block;margin:3px 0} #settings input{width:120px;vertical-align:middle} #settings label>span:first-child{display:inline-block;width:62px} #settings span{display:inline-block;width:42px}
 #side .wide{display:block;width:100%;margin:3px 0;padding:5px;border:1px solid #777;border-radius:6px;background:#f4f4f4}
+[hidden]{display:none!important}
+body.toolspage{display:flex;gap:8px;align-items:flex-start} body.toolspage #krita-menu{width:330px;flex:none;margin:0;overflow-y:auto;border-radius:8px}
+body.toolspage #families button{margin:0 2px 3px 0} body.toolspage .tile{position:relative;width:100%}
+.tile .x{position:absolute;top:1px;right:3px;font-size:13px;line-height:1;color:#a00;padding:2px 3px;border-radius:4px} .tile .x:hover{background:#fdd}
+#ring{position:fixed;pointer-events:none;border:1px solid #000;box-shadow:0 0 0 1px #fff;border-radius:50%;display:none;transform:translate(-50%,-50%);z-index:9}
+#export-box{width:100%;height:70px;font:11px monospace}
 </style></head><body>
 <div class="row" id="modes"><button id="mode-game" class="on">Game brushes</button><button id="mode-krita">All Krita brushes</button></div>
 <div class="menu" id="game-menu"><div class="row" id="tools"></div><div class="tiles" id="strong"><b>Strong</b></div><div class="tiles" id="soft"><b>Soft</b></div></div>
@@ -29,8 +35,8 @@ button{font:inherit;cursor:pointer}
 <div id="work">
   <div id="main"><div id="ref"></div><canvas id="paper"></canvas></div>
   <div id="side">
-    <h4>Colours of its picture</h4><div id="palette"></div>
-    <h4>Colours to mix</h4><div id="mixing"></div>
+    <h4>Colours of its picture</h4><div id="palette" class="pal"></div>
+    <h4>Colours to mix</h4><div id="mixing" class="pal"></div><div id="more-colours"></div>
     <p id="bucket-help" style="margin:2px 0;font-size:12px;color:#555">Each colour is a bucket. Tap: full. Hold: a third, two thirds, full. Full = solid paint, a third = see-through; on wet brushes also fresh paint against mixing. Slow strokes press harder.</p>
     <div id="size-box" hidden><h4>Size</h4><div id="sizes"></div></div>
     <h4 id="settings-head">Settings</h4><div id="settings"><button id="like" class="wide">Like the picture</button></div>
@@ -43,8 +49,10 @@ button{font:inherit;cursor:pointer}
 // and premade brushes for the game's tools (owner 26 and 27 Nov, experiments/README.md)
 const FAMILIES = /*%FAMILIES%*/[];
 const CANDIDATES = /*%CANDIDATES%*/false;  // the candidates page (owner 1 Dec): per drawing tool, brushes from Krita's sets and Krita brush packs, each named with its pack; no game menu
-for (const f of FAMILIES) for (const p of f.presets) p.family = f.name;
+for (const f of FAMILIES) for (const p of f.presets) { p.family = f.name; p.key = (p.dir || '') + '/' + p.id; }
 const ASSETS = /*%ASSETS%*/{};
+const LIST_ID = /*%LIST_ID%*/'';  // which brush list this page was built from: the export names it
+const MORE_COLOURS = [['Standard rainbow', 'FF595E FF924C FFCA3A C5CA30 8AC926 52A675 1982C4 4267AC 6A4C93 D677B8'], ['Sherbet rainbow', 'FFADAD FFD6A5 FDFFB6 CAFFBF 96E8FF A0C4FF BDB2FF DEBCFF FFC6FF FFA7DC'], ['Earthy Woodland', '532A09 7B4618 915C27 AD8042 BFAB67 BFC882 A4B75C 647332 3E4C22 2E401C']];  // three of his own palettes (lib/palettes), owner 1 Dec: more colours to try
 const MIXBOX_LUT = /*%MIXBOX_LUT%*/'';  // Mixbox's table as RGB bytes, gzipped (../lib/mixbox, CC BY-NC 4.0)  // tips and textures the presets name: file name -> data URL
 const DYE = ['Markers'];  // families whose ink is dye: a stroke darkens where it comes back over itself (owner 30 Nov: every marker does that on paper)
 const LAYER_GREY = [150, 150, 150];  // what the erasers take away: an even grey, so the checkerboard shows where the paper is erased
@@ -71,8 +79,8 @@ const named = p => [...p.text.matchAll(/filename="([^"]+)"/g)].map(m => m[1]).co
 function sizePaper() {  // the room the window leaves under the buttons and the picture strip, beside the side column; made once, at least 880 x 300
   const menus = [document.getElementById('game-menu'), document.getElementById('krita-menu')];  // both menus as tall as the game's, so switching leaves the paper where it is
   const tile = document.querySelector('#presets .tile');  // the candidates page shows two rows of its tiles, the rest scrolls
-  const h = CANDIDATES ? document.getElementById('families').offsetHeight + 2 * (tile.offsetHeight + 6) + 12 : document.getElementById('game-menu').offsetHeight; for (const m of menus) { m.style.height = h + 'px'; m.style.overflowY = 'auto'; m.style.boxSizing = 'border-box'; }
-  cv.width = Math.max(880, innerWidth - 250 - 30); cv.height = Math.max(300, innerHeight - cv.getBoundingClientRect().top - 8);
+  const h = CANDIDATES ? innerHeight - 12 : document.getElementById('game-menu').offsetHeight; for (const m of menus) { m.style.height = h + 'px'; m.style.overflowY = 'auto'; m.style.boxSizing = 'border-box'; }  // the tools page: the menu runs down the left (owner 1 Dec)
+  cv.width = Math.max(CANDIDATES ? 500 : 880, innerWidth - 250 - 30 - (CANDIDATES ? 370 : 0)); cv.height = Math.max(300, innerHeight - cv.getBoundingClientRect().top - 8);
   document.getElementById('ref').style.width = cv.width + 'px';
 }
 let paperColour = [255, 255, 255];
@@ -102,7 +110,7 @@ function paper(rgb) {  // (a new paper also forgets the strokes to take back)
 }
 
 function choose(p) {  // the preset with its own numbers, at the strength its picture shows; on the tools page at the player's size, bucket and colour
-  chosen = p; brush = KritaBrush.fromPreset(p.text); brush.dye = DYE.includes(p.family) || p.family === 'Marker'; brush.glaze = p.family === 'Watercolour';  // markers darken over themselves; watercolour washes mix with the paint under them
+  chosen = p; brush = KritaBrush.fromPreset(p.text); p.opacity ??= brush.opacity.value; brush.dye = DYE.includes(p.family) || p.family === 'Marker'; brush.glaze = p.family === 'Watercolour';  // markers darken over themselves; watercolour washes mix with the paint under them
   if (CANDIDATES) { if (named(p).some(n => ASSETS[n] && !assets[n])) { loading = Promise.all(named(p).map(decode)).then(() => { loading = null; if (chosen === p) choose(p); }); return; }  // its tips first
     asTool(); KritaBrush.prepare(brush, assets);
     warmUp();
@@ -199,7 +207,7 @@ function pickGame(p, soft, button) {  // the Krita preset, made soft for the sof
 function fromBucket() {  // the chosen bucket's level: a wet brush's paint, any other brush's strength
   if (CANDIDATES) return asTool();
   if (!gameBrush) return;
-  const b = document.querySelector('#palette .on, #mixing .on'), level = b ? +b.dataset.level : 1;
+  const b = document.querySelector('.pal .on'), level = b ? +b.dataset.level : 1;
   if (brush.smudge) paintLoad = level; else strength = level;
   showSettings();
 }
@@ -219,9 +227,10 @@ const SIZES = [16, 32, 56, 96, 160];  // the game's five sizes (radius 8 to 80) 
 let sizeAt = 1;
 function asTool() {  // the chosen brush at the player's size and bucket
   if (loading) return;  // set when its tips are read (choose)
-  SETTINGS[0].set(SIZES[sizeAt]);
-  const b = document.querySelector('#palette .on, #mixing .on'), level = b ? +b.dataset.level : 1;
-  brush.opacity.value = level; strength = 'speed';
+  SETTINGS[0].set(SIZES[sizeAt] * (chosen.sizeFix || 1));  // sizeFix: what makes this brush's stroke as wide as the chosen size (measured, tools/brush_sheet.py)
+  ring.style.width = ring.style.height = SIZES[sizeAt] * view2screen() + 'px';
+  const b = document.querySelector('.pal .on'), level = b ? +b.dataset.level : 1;
+  brush.opacity.value = chosen.opacity * level; strength = 'speed';  // the bucket scales the brush's own opacity (owner 1 Dec: effects were too opaque at full)
   if (brush.smudge) {  // wet: the bucket is the paint on the brush and how much of each dab is fresh colour; the rest mixes with what is under it
     paintLoad = level; brush.smudge.colorRate.on = true; brush.smudge.colorRate.value = level; brush.smudge.rate.on = true;
   }
@@ -232,6 +241,20 @@ function sizeButtons() {
     b.onclick = () => { sizeAt = k; for (const x of document.querySelectorAll('#sizes button')) x.classList.toggle('on', x === b); asTool(); if (!loading) warmUp(); }; document.getElementById('sizes').appendChild(b); });
   document.getElementById('size-' + sizeAt).classList.add('on');
 }
+
+// The brushes he takes out (owner 1 Dec: an X on each tile), kept in this browser; "Export final brush set" writes the brushes kept as a short text
+// to paste back: per tool its name and the kept brushes' places in its list, runs written a-b (e.g. "Acrylic: 0-4,7").
+let removed = new Set();
+try { removed = new Set(JSON.parse(localStorage.getItem('kb-removed') || '[]')); } catch (e) {}
+function saveRemoved() { try { localStorage.setItem('kb-removed', JSON.stringify([...removed])); } catch (e) {} }
+function exportSet() {
+  const runs = ks => ks.reduce((a, k) => { const r = a[a.length - 1]; if (r && r[1] === k - 1) r[1] = k; else a.push([k, k]); return a; }, []).map(([a, b]) => a === b ? a : a + '-' + b).join(',');
+  return 'BRUSHSET ' + LIST_ID + '\n' + FAMILIES.map(f => f.name + ': ' + runs(f.presets.map((p, k) => removed.has(p.key) ? -1 : k).filter(k => k >= 0))).join('\n');
+}
+const ring = document.createElement('div'); ring.id = 'ring'; document.body.appendChild(ring);  // the brush's size round the pointer (owner 1 Dec)
+const view2screen = () => cv.getBoundingClientRect().width / cv.width;
+cv.addEventListener('pointermove', e => { if (!CANDIDATES) return; ring.style.display = 'block'; ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; });
+cv.addEventListener('pointerleave', () => { ring.style.display = 'none'; });
 
 // SECTION: PAINTING -- one finger or the mouse paints a stroke with the chosen brush; Ctrl+Z takes strokes back one by one (owner 1 Dec)
 const UNDO_STEPS = 30, undone = [];  // the paper before each stroke, newest last
@@ -247,7 +270,7 @@ function colours(where, list, pick) {  // a row of colour buttons; a tap picks t
   for (const c of list) {
     const b = document.createElement('button'); b.id = 'c-' + c.slice(1); b.title = c;
     const level = v => { b.dataset.level = v; b.style.background = `linear-gradient(to top, ${c} ${v * 100}%, #fff ${v * 100}%)`; };
-    b.onclick = () => { colour = c; level(1); for (const x of document.querySelectorAll('#palette button, #mixing button')) x.classList.toggle('on', x === b); fromBucket(); };
+    b.onclick = () => { colour = c; level(1); for (const x of document.querySelectorAll('.pal button')) x.classList.toggle('on', x === b); fromBucket(); };
     let hold = null;  // holding a bucket goes round a third, two thirds, full, half a second each (the game's buckets)
     b.onpointerdown = () => { let k = 0; hold = setInterval(() => { b.onclick(); level(LEVELS[k++ % 3]); fromBucket(); b.held = true; }, 500); };
     b.onpointerup = b.onpointerleave = () => { clearInterval(hold); };
@@ -256,7 +279,7 @@ function colours(where, list, pick) {  // a row of colour buttons; a tap picks t
   }
 }
 const LEVELS = [1 / 3, 2 / 3, 1];
-const NO_PICTURE_COLOURS = ['#ffffff', '#202020'];  // the tools page's own colours beside the mixing ones
+
 const MIXING = ['#1e88e5', '#fdd835', '#e53935', '#ffffff', '#202020'];  // blue, yellow, red, white, black: to see how wet paints mix
 const hex = () => [1, 3, 5].map(i => parseInt(colour.slice(i, i + 2), 16));
 const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -283,10 +306,15 @@ cv.onpointermove = e => {
 };
 cv.onpointerup = cv.onpointercancel = e => { if (!stroke || e.pointerId !== stroke.id) return; stroke.end(); stroke = null; present(layer); };
 
-function family(f, p = f.presets[0]) {
+function family(f, p = f.presets.find(x => !removed.has(x.key)) || f.presets[0]) {
   const box = document.getElementById('presets'); box.innerHTML = '';
   for (const b of document.querySelectorAll('#families button')) b.classList.toggle('on', b.textContent === f.name);
-  for (const p of f.presets) box.appendChild(tile('p-' + p.id, p.icon, kritaName(p), p.pack || '', () => choose(p)));
+  for (const q of f.presets) {
+    if (CANDIDATES && removed.has(q.key)) continue;
+    const t = tile('p-' + q.id, q.icon, kritaName(q), q.pack || '', () => choose(q)); box.appendChild(t);
+    if (CANDIDATES) { const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕'; x.title = 'Take this brush out';
+      x.onclick = e => { e.stopPropagation(); removed.add(q.key); saveRemoved(); t.remove(); }; t.appendChild(x); }
+  }
   choose(p);
 }
 document.getElementById('fill').onclick = () => { paperColour = [255, 255, 255]; fill([...LAYER_GREY, 255]); };  // grey paint, for the erasers (erased shows white paper)
@@ -299,7 +327,12 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
   }
   family(FAMILIES[0]);
   if (CANDIDATES) {  // the tools page: colours stay put (white, black and the mixing colours), the colour buttons are buckets
-    document.getElementById('modes').hidden = true; document.getElementById('paperpic').hidden = true; document.getElementById('ref').hidden = true;  // no Krita picture strip: the paper starts under the menu (owner 1 Dec: a big grey gap) colours('palette', NO_PICTURE_COLOURS, '#202020');
+    document.getElementById('modes').hidden = true; document.getElementById('paperpic').hidden = true; document.getElementById('ref').hidden = true;  // no Krita picture strip: the paper starts under the menu (owner 1 Dec: a big grey gap) colours('palette', [], null); colours('mixing', MIXING, '#202020'); document.getElementById('palette').previousElementSibling.hidden = document.getElementById('palette').hidden = true;  // white and black are in the colours to mix
+    for (const [name, cs] of MORE_COLOURS) { const box = document.getElementById('more-colours'), hd = document.createElement('h4'), row = document.createElement('div'); hd.textContent = name; row.className = 'pal'; row.id = 'pal-' + name.replace(/\W+/g, '_'); box.append(hd, row); colours(row.id, cs.split(' ').map(c => '#' + c.toLowerCase()), null); }
+    document.body.classList.add('toolspage');
+    const ex = document.createElement('button'), out = document.createElement('textarea'); ex.className = 'wide'; ex.textContent = 'Export final brush set'; out.id = 'export-box'; out.readOnly = true; out.hidden = true;
+    ex.onclick = () => { out.hidden = false; out.value = exportSet(); out.select(); try { navigator.clipboard.writeText(out.value); } catch (e) {} };
+    document.getElementById('side').append(ex, out);
     sizeButtons(); mode(false); document.getElementById('side').classList.add('buckets'); document.getElementById('bucket-help').hidden = false;
   } else { gameBrushes(); mode(true); }
   sizePaper(); paper([255, 255, 255]);

@@ -14,7 +14,7 @@ TOOLS = [  # tool, words in the preset's name or its pack's (lower case, at a wo
     ('Impasto', ['impasto', 'rgba', 'thick', 'memileo 360light', 'knife', 'heavy']),
     ('Stamps', ['stamp', 'leaf', 'leaves', 'foliage', 'grass', 'tree', 'flower', 'floral', 'vegetal', 'herb', 'sparkle', 'glitter', 'bokeh', 'heart', 'star',
                 'chain', 'bubble', 'snow', 'mountain', 'pebble', 'confetti', 'petal', 'butterfl', 'bird', 'fish', 'shoujo', 'floor']),
-    ('Pixel and screentone', ['pixel', 'screentone', 'dither', 'halftone']),
+    ('Screentone', ['screentone', 'halftone']),
     ('Textures', ['texture', 'textur', 'rock', 'skin', 'pores', 'reptil', 'wood', 'fabric', 'crackle', 'spine', 'hair', 'fur', 'scale', 'grunge', 'stone',
                   'pattern', 'cells', 'impression', 'pointill', 'crevace', 'shadow', 'fingerprint']),
     ('Watercolour', ['water', 'wc', 'aquarel', 'wash', 'bleed', 'fringe', 'wet edge', 'gouache', 'pesi', 'jshinn']),
@@ -29,6 +29,7 @@ TOOLS = [  # tool, words in the preset's name or its pack's (lower case, at a wo
 ]
 OTHER = 'Effects'  # rainbows, glimmer, sparkle light: what no other tool is
 BY_ENGINE = {'colorsmudge': 'Acrylic', 'spraybrush': 'Airbrush and spray', 'hairybrush': 'Ink', 'roundmarker': 'Basic'}
+PIXEL = ['pixel', 'dither']  # pixel-art brushes: out (owner 1 Dec), screentones stay
 NOT_PAINT = ['adjust', 'dodge', 'burn', 'lighten', 'multiply', 'overlay', 'hsy', 'color adjust', 'fx_color', 'glow']  # tools that change colours already there: not paint
 PACK_TOOL = {'memileo impasto': 'Impasto', 'memileo-impasto': 'Impasto', 'pesi': 'Watercolour', 'jshinn': 'Watercolour', 'ultimate pastels': 'Crayon (oil pastel) and chalk'}  # packs of one kind: their brushes are that, whatever they are called
 PREFIX_TOOL = {  # packs that name their kinds by a prefix (Rakurri's 'rch) ', ABluSkittles' 'A - '): what each prefix is
@@ -64,6 +65,7 @@ def sort():
             if name in seen: skipped['same name'] = skipped.get('same name', 0) + 1; continue  # the same Krita preset shipped in two packs
             seen.add(name)
             low = (name + ' ' + pack).lower()
+            if any(w in name.lower() for w in PIXEL): skipped['pixel art'] = skipped.get('pixel art', 0) + 1; continue
             if any(re.search(r'(?<![a-z])' + re.escape(w), name.lower()) for w in NOT_PAINT): skipped['changes colours, not paint'] = skipped.get('changes colours, not paint', 0) + 1; continue
             hit = lambda words, text: any(re.search(r'(?<![a-z])' + re.escape(w), text) for w in words)
             pre = next((k for k in PREFIX_TOOL if name.lower().startswith(k)), None)
@@ -72,7 +74,7 @@ def sort():
             if not tool and COLOUR_STAMP.search(text) and engine == 'paintbrush': tool = 'Stamps'
             tool = tool or next((t for k, t in PACK_FALLBACK.items() if pack.lower().startswith(k)), None) or next((t for t, words in TOOLS if hit(words, pack.lower())), None) or BY_ENGINE.get(engine, OTHER)
             tools[tool].append([d.name, pack, name])
-    order = ['Acrylic', 'Impasto', 'Watercolour', 'Crayon (oil pastel) and chalk', 'Pencil and charcoal', 'Marker', 'Ink', 'Airbrush and spray', 'Basic', 'Stamps', 'Textures', 'Pixel and screentone', OTHER]
+    order = ['Acrylic', 'Impasto', 'Watercolour', 'Crayon (oil pastel) and chalk', 'Pencil and charcoal', 'Marker', 'Ink', 'Airbrush and spray', 'Basic', 'Stamps', 'Textures', 'Screentone', OTHER]
     (CAND / 'list.json').write_text(json.dumps([[t, tools[t]] for t in order], ensure_ascii=False, indent=0), encoding='utf-8')
     print(' '.join('%s %d' % (t, len(tools[t])) for t in order), '| left out:', skipped)
 

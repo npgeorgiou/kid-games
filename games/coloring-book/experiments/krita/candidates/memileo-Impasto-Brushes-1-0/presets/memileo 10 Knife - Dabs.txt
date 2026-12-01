@@ -1,0 +1,163 @@
+engine = colorsmudge
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.336683;0.498424,0.662544;0.663594,1;</curve> </params>
+ColorRateUseCurve = true
+ColorRateUseSameCurve = false
+ColorRateValue = 1
+ColorRatecommonCurve = 0,0.336683;0.498424,0.662544;0.663594,1;
+ColorRatecurveMode = 0
+CompositeOp = normal
+EraserMode = false
+GradientSensor = <!DOCTYPE params> <params id="pressure"/>
+GradientUseCurve = true
+GradientUseSameCurve = true
+GradientValue = 1
+GradientcommonCurve = 0,0;1,1;
+GradientcurveMode = 0
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/precisionLevel = 1
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"/> <ChildSensor id="fuzzystroke"> <curve>0.497487,0;0.497587,1;</curve> </ChildSensor> </params>
+MirrorUseCurve = true
+MirrorUseSameCurve = false
+MirrorValue = 1
+MirrorcommonCurve = 0.497487,0;0.497587,1;
+MirrorcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.532663;0.432061,0.748744;0.728644,1;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = false
+OpacityValue = 1
+OpacitycommonCurve = 0,0.532663;0.432061,0.748744;0.728644,1;
+OpacitycurveMode = 0
+PaintOpSettings/ignoreSpacing = true
+PaintOpSettings/isAirbrushing = false
+PaintOpSettings/rate = 2
+PaintOpSettings/updateSpacingBetweenDabs = true
+PaintThicknessSensor = <!DOCTYPE params> <params id="fuzzy"> <curve>0,0.904523;0.824121,1;</curve> </params>
+PaintThicknessThicknessMode = 1
+PaintThicknessUseCurve = true
+PaintThicknessUseSameCurve = false
+PaintThicknessValue = 1
+PaintThicknesscommonCurve = 0,0.904523;0.824121,1;
+PaintThicknesscurveMode = 0
+PressureColorRate = true
+PressureGradient = false
+PressureMirror = false
+PressureOpacity = true
+PressurePaintThickness = true
+PressureRate = false
+PressureRatio = true
+PressureRotation = true
+PressureScatter = true
+PressureSize = true
+PressureSmudgeRadius = false
+PressureSmudgeRate = true
+PressureSpacing = false
+PressureTexture/Strength/ = true
+Pressureh = true
+Pressures = false
+Pressurev = false
+RateSensor = <!DOCTYPE params> <params id="pressure"/>
+RateUseCurve = true
+RateUseSameCurve = true
+RateValue = 1
+RatecommonCurve = 0,0;1,1;
+RatecurveMode = 0
+RatioSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"> <curve>0,0.703517;0.507536,0.773869;0.768844,0.934673;1,1;</curve> </ChildSensor> <ChildSensor id="fuzzy"> <curve>0,0.864322;0.733669,1;</curve> </ChildSensor> </params>
+RatioUseCurve = true
+RatioUseSameCurve = false
+RatioValue = 1
+RatiocommonCurve = 0,0.864322;0.733669,1;
+RatiocurveMode = 0
+RotationSensor = <!DOCTYPE params> <params angleOffset="0" id="drawingangle" lockedAngleMode="0" fanCornersEnabled="0" fanCornersStep="30"/>
+RotationUseCurve = true
+RotationUseSameCurve = false
+RotationValue = 1
+RotationcommonCurve = 0,0;1,1;
+RotationcurveMode = 0
+ScatterSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"> <curve>0,0.502513;1,1;</curve> </ChildSensor> <ChildSensor id="fuzzy"> <curve>0.502512,1;1,0;</curve> </ChildSensor> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = false
+ScatterValue = 0.59
+ScattercommonCurve = 0.502512,1;1,0;
+ScattercurveMode = 0
+Scattering/AxisX = false
+Scattering/AxisY = true
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.795371;0.770101,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = false
+SizeValue = 1
+SizecommonCurve = 0,0.795371;0.770101,1;
+SizecurveMode = 0
+SmudgeRadiusSensor = <!DOCTYPE params> <params id="pressure"/>
+SmudgeRadiusUseCurve = false
+SmudgeRadiusUseSameCurve = true
+SmudgeRadiusValue = 1
+SmudgeRadiusVersion = 2
+SmudgeRadiuscommonCurve = 0,0;1,1;
+SmudgeRadiuscurveMode = 0
+SmudgeRateMode = 1
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,1;0.485944,0.947791;1,0.795181;</curve> </params>
+SmudgeRateSmearAlpha = true
+SmudgeRateUseCurve = false
+SmudgeRateUseNewEngine = true
+SmudgeRateUseSameCurve = true
+SmudgeRateValue = 1
+SmudgeRatecommonCurve = 0.437788,1;0.813133,0.957841;1,0.900709;
+SmudgeRatecurveMode = 0
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"/>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+SpacingcommonCurve = 0,0.5;0.753769,1;
+SpacingcurveMode = 0
+Texture/Pattern/Brightness = 0
+Texture/Pattern/Contrast = 1
+Texture/Pattern/CutoffLeft = 0
+Texture/Pattern/CutoffPolicy = 0
+Texture/Pattern/CutoffRight = 255
+Texture/Pattern/Enabled = true
+Texture/Pattern/Invert = false
+Texture/Pattern/MaximumOffsetX = 256
+Texture/Pattern/MaximumOffsetY = 256
+Texture/Pattern/Name = memileo_paintHeight_12.png
+Texture/Pattern/NeutralPoint = 0.5
+Texture/Pattern/OffsetX = 0
+Texture/Pattern/OffsetY = 0
+Texture/Pattern/PatternFileName = memileo_paintHeight_12.png
+Texture/Pattern/PatternMD5 = ����G� <Cb\k�o@
+Texture/Pattern/PatternMD5Sum = e2a3f5bb47dc1d3c4362135c6b856f40
+Texture/Pattern/Scale = 1
+Texture/Pattern/TexturingMode = 11
+Texture/Pattern/isRandomOffsetX = false
+Texture/Pattern/isRandomOffsetY = false
+Texture/Strength/Sensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"> <curve>0,0;0.673367,0.768844;1,1;</curve> </ChildSensor> <ChildSensor id="fuzzy"> <curve>0,0.341708;0.623116,1;</curve> </ChildSensor> </params>
+Texture/Strength/UseCurve = true
+Texture/Strength/UseSameCurve = false
+Texture/Strength/Value = 1
+Texture/Strength/commonCurve = 0,0.341708;0.623116,1;
+Texture/Strength/curveMode = 0
+VerticalMirrorEnabled = true
+brush_definition = <Brush ContrastAdjustment="-0.46" BrightnessAdjustment="0" brushApplication="2" scale="0.568207" md5sum="14f227829317d6c57c7cc9b0655ed94b" filename="memileo_360light-PHOTO-E_03-random.gih" spacing="0.42" AutoAdjustMidPoint="1" angle="4.71239" type="gbr_brush" autoSpacingCoeff="1" ColorAsMask="1" AdjustmentVersion="2" BrushVersion="2" AdjustmentMidPoint="127" useAutoSpacing="0"/>
+hSensor = <!DOCTYPE params> <params id="fuzzy"/>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+hcommonCurve = 0,0.486111;1,0.513889;
+hcurveMode = 0
+lodSizeThreshold = 100
+lodUserAllowed = false
+paintop = colorsmudge
+sSensor = <!DOCTYPE params> <params id="pressure"/>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 1
+scommonCurve = 0,0;1,1;
+scurveMode = 0
+vSensor = <!DOCTYPE params> <params id="fuzzystroke"/>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 1
+vcommonCurve = 0,0.49;1,0.51;
+vcurveMode = 0
