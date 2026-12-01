@@ -1,0 +1,24 @@
+engine = roundmarker
+CompositeOp = normal
+EraserMode = false
+FlowValue = 1
+OpacityValue = 1
+PaintOpSettings/updateSpacingBetweenDabs = false
+PressureSize = false
+PressureSpacing = false
+SizeSensor = <!DOCTYPE params> <params id="pressure"/>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SizecurveMode = 0
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"/>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+SpacingcurveMode = 0
+autoSpacingCoeff = 1
+diameter = 40
+paintop = roundmarker
+spacing = 0.1
+useAutoSpacing = false

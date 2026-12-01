@@ -1,0 +1,127 @@
+engine = paintbrush
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 100
+ColorSource/Type = plain
+CompositeOp = normal
+CurveDarken = 0,0;1,1;
+CurveMirror = 0,0;1,1;
+CurveMix = 0,0;1,1;
+CurveOpacity = 0,0;1,1;
+CurveRotation = 0,0;1,1;
+CurveScatter = 0,0;1,1;
+CurveSharpness = 0,0;1,1;
+CurveSize = 0,0;1,1;
+CurveSoftness = 0,0;1,1;
+Curveh = 0,0;1,1;
+Curves = 0,0;1,1;
+Curvev = 0,0;1,1;
+CustomDarken = true
+CustomMirror = true
+CustomMix = true
+CustomOpacity = true
+CustomRotation = true
+CustomScatter = true
+CustomSharpness = true
+CustomSize = true
+CustomSoftness = true
+Customh = true
+Customs = true
+Customv = true
+DarkenSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+DarkenUseCurve = true
+DarkenUseSameCurve = true
+DarkenValue = 1
+EraserMode = false
+FlowSensor = <!DOCTYPE params> <params id="pressure"/>
+FlowUseCurve = true
+FlowUseSameCurve = true
+FlowValue = 1
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+KisPresisionOption/precisionLevel = 4
+MirrorSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 0
+MixSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MixUseCurve = true
+MixUseSameCurve = true
+MixValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.232932,0.0481928;1,1;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = true
+OpacityValue = 1
+PaintOpAction = 1
+PressureDarken = false
+PressureMirror = false
+PressureMix = false
+PressureOpacity = true
+PressureRatio = false
+PressureRotation = true
+PressureScatter = false
+PressureSharpness = false
+PressureSize = true
+PressureSoftness = false
+PressureSpacing = false
+PressureTexture/Strength/ = false
+Pressureh = false
+Pressures = false
+Pressurev = false
+RatioSensor = <!DOCTYPE params> <params id="pressure"/>
+RatioUseCurve = true
+RatioUseSameCurve = true
+RatioValue = 1
+RotationSensor = <!DOCTYPE params> <params id="rotation"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 1
+Scattering/Amount = 1
+Scattering/AxisX = true
+Scattering/AxisY = true
+Sharpness/factor = 1
+Sharpness/threshold = 40
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SharpnessUseCurve = true
+SharpnessUseSameCurve = true
+SharpnessValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.24498;0.48996,0.767068;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SoftnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SoftnessUseCurve = true
+SoftnessUseSameCurve = true
+SoftnessValue = 1
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.696682,0.370166;1,0.994475;</curve> </params>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 0.08
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush useAutoSpacing="0" angle="0.872665" type="auto_brush" autoSpacingCoeff="1" density="1" BrushVersion="2" spacing="0.02" randomness="0"> <MaskGenerator ratio="0.5" vfade="0.95" hfade="0.95" id="gauss" antialiasEdges="0" type="circle" diameter="50" spikes="2"/> </Brush>
+hSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+lodUserAllowed = true
+paintop = paintbrush
+requiredBrushFile = 
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0
+sSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 1
+vSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 1

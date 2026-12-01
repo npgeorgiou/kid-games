@@ -6,7 +6,8 @@ and copies every brush tip / pattern the preset names from the bundle folder (--
 and the preset's own picture (the .kpp image: Krita's picture of its stroke) into <dir>/../icons/<name>.webp, 96 pixels wide.
 """
 import argparse, base64, os, re, shutil, html
-from PIL import Image
+from PIL import Image, PngImagePlugin
+PngImagePlugin.MAX_TEXT_CHUNK = PngImagePlugin.MAX_TEXT_MEMORY = 1 << 30  # Memileo presets carry their tips inside: tens of MB of text
 
 def settings(path):
     xml = Image.open(path).info['preset']
@@ -19,13 +20,15 @@ def settings(path):
     return engine, rows
 
 def save_embedded_pattern(rows, folder):
-    """Krita embeds the texture pattern in the preset as base64 of the base64 PNG: write the PNG under its own name."""
+    """Krita embeds the texture pattern in the preset as base64 of the PNG (base64 of that since Krita 4): write the PNG under its own name."""
     d = dict(rows)
     data, name = d.get('Texture/Pattern/Pattern'), d.get('Texture/Pattern/Name')
     if not data or not name: return None
     name = re.split(r'[/:]', name)[-1]  # newer presets name it by its place in the bundle (bundle://...:patterns/<file>)
     os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, name), 'wb') as f: f.write(base64.b64decode(base64.b64decode(data)))
+    raw = base64.b64decode(data + '=' * (-len(data) % 4))
+    if not raw.startswith(b'\x89PNG'): raw = base64.b64decode(raw)  # Krita 4 and later wrap it twice, Krita 2 and 3 once
+    with open(os.path.join(folder, name), 'wb') as f: f.write(raw)
     return name
 
 def named_files(rows):

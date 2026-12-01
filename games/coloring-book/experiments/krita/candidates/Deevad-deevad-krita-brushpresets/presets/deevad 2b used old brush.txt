@@ -1,0 +1,98 @@
+engine = paintbrush
+AirbrushOption/isAirbrushing = true
+AirbrushOption/rate = 100
+ColorSource/Type = plain
+CompositeOp = normal
+CurveDarken = 0,0;1,1;
+CurveMirror = 0,0;1,1;
+CurveMix = 0,0;1,1;
+CurveOpacity = 0,0;1,1;
+CurveRotation = 0,0;1,1;
+CurveScatter = 0,0;1,1;
+CurveSharpness = 0,0;1,1;
+CurveSize = 0,0;1,1;
+CurveSoftness = 0,0;1,1;
+Curveh = 0,0;1,1;
+Curves = 0,0;1,1;
+Curvev = 0,0;1,1;
+CustomDarken = true
+CustomMirror = true
+CustomMix = true
+CustomOpacity = true
+CustomRotation = true
+CustomScatter = true
+CustomSharpness = true
+CustomSize = true
+CustomSoftness = true
+Customh = true
+Customs = true
+Customv = true
+DarkenSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+DarkenUseCurve = true
+DarkenValue = 1
+FlowValue = 0.51
+HorizontalMirrorEnabled = false
+KisPresisionOption/precisionLevel = 4
+MirrorSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MirrorUseCurve = false
+MirrorValue = 1
+MixSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.325301,0.0240964;1,1;</curve> </params>
+MixUseCurve = true
+MixValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.0913043,0.0160643;0.36087,0.236948;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityValue = 1
+PaintOpAction = 2
+PressureDarken = false
+PressureMirror = false
+PressureMix = false
+PressureOpacity = true
+PressureRotation = false
+PressureScatter = false
+PressureSharpness = false
+PressureSize = true
+PressureSoftness = false
+PressureSpacing = true
+Pressureh = false
+Pressures = false
+Pressurev = false
+RotationSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="drawingangle"> <curve>0,0;1,1;</curve> </ChildSensor> <ChildSensor id="fuzzy"> <curve>0,0;1,1;</curve> </ChildSensor> </params>
+RotationUseCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.0001,1;1,1;</curve> </params>
+ScatterUseCurve = false
+ScatterValue = 0.09
+Scattering/Amount = 1
+Scattering/AxisX = false
+Scattering/AxisY = false
+Sharpness/factor = 1
+Sharpness/threshold = 40
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,0.811245;</curve> </params>
+SharpnessUseCurve = true
+SharpnessValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.493976;1,1;</curve> </params>
+SizeUseCurve = true
+SizeValue = 1
+SoftnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SoftnessUseCurve = true
+SoftnessValue = 1
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.228916;1,1;</curve> </params>
+SpacingUseCurve = false
+SpacingValue = 0.31
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush scale="1" type="gbr_brush" BrushVersion="2" filename="A_eroded-brush2.gih" spacing="0.06" angle="0"/>
+hSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+hUseCurve = true
+hValue = 1
+paintop = paintbrush
+requiredBrushFile = A_eroded-brush2.gih
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0
+sSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+sUseCurve = true
+sValue = 1
+vSensor = <!DOCTYPE params> <params id="fuzzy"> <curve>0,0;1,0.11245;</curve> </params>
+vUseCurve = true
+vValue = 1

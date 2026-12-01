@@ -385,7 +385,7 @@ def run_one(b, n):  # one flow on its own fresh page; its lines printed together
     import io, contextlib
     out, t0 = io.StringIO(), time.time()
     with contextlib.redirect_stdout(out):
-        q = kb_page(b) if n.startswith('kb_') else page(b, *PAPER.get(n, ('400x250', (0, 0)))); t0, c0 = time.time(), cpu()
+        q = kb_page(b) if n.startswith('kb_') else kc_page(b) if n.startswith('kc_') else page(b, *PAPER.get(n, ('400x250', (0, 0)))); t0, c0 = time.time(), cpu()
         try: (FLOWS.get(n) or GAME_FLOWS.get(n) or STEPS[n])(q)  # a whole-game step can also be run on its own, while it is built
         except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0])
         print('TIME %-44s %.1f s  CPU %.1f s' % (n, time.time() - t0, cpu() - c0)); q.context.close()  # every flow timed (a slow test is fixed first)
@@ -1367,6 +1367,33 @@ def f_kb_wet_load(q):  # owner 27 Nov: "wet colour mixing should happen (blue an
         if min(got) < 5: kept[pid[2:]] = got
     report(not kept, 'kb_wet_load every wet brush carries what it picked up: green after blue, orange after red', 'of 10 points past the band, (green, orange): %s' % (kept or 'all at least 5'))
 FLOWS['kb_wet_load'] = f_kb_wet_load
+
+# Candidates page (owner 1 Dec): "get brushes for all drawing tools, up to 20 each, mark brushes from the same pack"; built with the brushes page (experiments/candidates.html)
+KC = KB.parent / 'candidates.html'
+def kc_page(b):
+    q = b.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True).new_page()
+    q.goto(KC.as_uri()); q.wait_for_function("()=>window.__kb&&__kb.ready", timeout=120000); return q  # a big page: its tips load for a while
+KC_TOOLS = json.loads((KB.parent / 'krita' / 'candidates' / 'list.json').read_text(encoding='utf-8'))  # [tool, [[folder, pack, brush], ...]]
+def kc_tool(tool, part, size):  # every candidate of one tool paints where the finger goes, in under 8 ms a frame, and its tile names its pack
+    def f(q):
+        moves = [(100 + k * 2.4, 150 + 30 * math.sin(k / 8)) for k in range(28)]  # a finger at 0.6 px a ms, four moves a 16 ms frame
+        cdp = q.context.new_cdp_session(q); cdp.send('Performance.enable'); script = lambda: {m['name']: m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}['ThreadTime']
+        kb_tap(q, 'f-' + re.sub(r'\W+', '_', tool)); blank, busy, unnamed = [], {}, []
+        for folder, pack, name in dict(KC_TOOLS)[tool][size * part:size * part + size]:
+            kb_tap(q, 'p-' + name); kb_tap(q, 'clear'); kb_slide(q, 'strength', 1); t = []
+            kb_stroke(q, moves, 0.004, lambda k: k % 4 or not k or t.append(script())); t.append(script())
+            ms = sorted(b - a for a, b in zip(t, t[1:]))[len(t) // 2 - 1] * 1000
+            if ms > 8: busy[name] = round(ms, 1)
+            if q.evaluate("()=>{let n=0;for(let y=100;y<200;y+=2)for(let x=90;x<180;x+=2)if(Math.min(...__kb.color(x,y))<235)n++;return n}") < 10: blank.append(name)  # the stroke runs from x 100 to 165, y 120 to 180
+            if pack not in q.evaluate("(id)=>document.getElementById(id).textContent", 'p-' + name): unnamed.append(name)
+        cdp.detach()
+        report(not blank, 'kc_%s_%d every candidate paints where the finger went' % (tool[:5], part + 1), 'painted nothing: %s' % (blank or 'none'))
+        report(not busy, 'kc_%s_%d every candidate paints a frame of moves in under 8 ms' % (tool[:5], part + 1), 'ms a frame: %s' % (busy or 'none over 8'))
+        report(not unnamed, 'kc_%s_%d every candidate tile names its pack' % (tool[:5], part + 1), 'no pack shown: %s' % (unnamed or 'none'))
+    return f
+for tool, brushes in KC_TOOLS:
+    parts = (len(brushes) + 6) // 7
+    for part in range(parts): FLOWS['kc_%s_%d' % (re.sub(r'\W+', '', tool)[:5].lower(), part + 1)] = kc_tool(tool, part, -(-len(brushes) // parts))
 
 KB_FLOWS = {n for n in FLOWS if n.startswith('kb_')}
 

@@ -40,6 +40,7 @@ button{font:inherit;cursor:pointer}
 // SECTION: PAGE -- Krita's presets beside Krita's picture; a paper as big as the window allows, the picture's colours, the everyday settings,
 // and premade brushes for the game's tools (owner 26 and 27 Nov, experiments/README.md)
 const FAMILIES = /*%FAMILIES%*/[];
+const CANDIDATES = /*%CANDIDATES%*/false;  // the candidates page (owner 1 Dec): per drawing tool, brushes from Krita's sets and Krita brush packs, each named with its pack; no game menu
 for (const f of FAMILIES) for (const p of f.presets) p.family = f.name;
 const ASSETS = /*%ASSETS%*/{};
 const MIXBOX_LUT = /*%MIXBOX_LUT%*/'';  // Mixbox's table as RGB bytes, gzipped (../lib/mixbox, CC BY-NC 4.0)  // tips and textures the presets name: file name -> data URL
@@ -63,7 +64,8 @@ async function loadAssets() {
 // SECTION: PAPER -- the layer painted on, and what is shown
 function sizePaper() {  // the room the window leaves under the buttons and the picture strip, beside the side column; made once, at least 880 x 300
   const menus = [document.getElementById('game-menu'), document.getElementById('krita-menu')];  // both menus as tall as the game's, so switching leaves the paper where it is
-  const h = document.getElementById('game-menu').offsetHeight; for (const m of menus) { m.style.height = h + 'px'; m.style.overflowY = 'auto'; m.style.boxSizing = 'border-box'; }
+  const tile = document.querySelector('#presets .tile');  // the candidates page shows two rows of its tiles, the rest scrolls
+  const h = CANDIDATES ? document.getElementById('families').offsetHeight + 2 * (tile.offsetHeight + 6) + 12 : document.getElementById('game-menu').offsetHeight; for (const m of menus) { m.style.height = h + 'px'; m.style.overflowY = 'auto'; m.style.boxSizing = 'border-box'; }
   cv.width = Math.max(880, innerWidth - 250 - 30); cv.height = Math.max(300, innerHeight - cv.getBoundingClientRect().top - 8);
   document.getElementById('ref').style.width = cv.width + 'px';
 }
@@ -220,7 +222,7 @@ cv.onpointerup = cv.onpointercancel = e => { if (!stroke || e.pointerId !== stro
 function family(f, p = f.presets[0]) {
   const box = document.getElementById('presets'); box.innerHTML = '';
   for (const b of document.querySelectorAll('#families button')) b.classList.toggle('on', b.textContent === f.name);
-  for (const p of f.presets) box.appendChild(tile('p-' + p.id, p.icon, kritaName(p), '', () => choose(p)));
+  for (const p of f.presets) box.appendChild(tile('p-' + p.id, p.icon, kritaName(p), p.pack || '', () => choose(p)));
   choose(p);
 }
 document.getElementById('fill').onclick = () => { paperColour = [255, 255, 255]; cv.style.background = ''; cv.classList.add('grey'); fill([...LAYER_GREY, 255]); };  // grey paint, for the erasers
@@ -231,7 +233,9 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
   for (const f of FAMILIES) {  // a button per family; the chosen family's presets below
     const b = document.createElement('button'); b.id = 'f-' + f.name.replace(/\W+/g, '_'); b.textContent = f.name; b.onclick = () => family(f); document.getElementById('families').appendChild(b);
   }
-  family(FAMILIES[0]); gameBrushes(); mode(true); sizePaper(); paper([255, 255, 255]);
+  family(FAMILIES[0]);
+  if (CANDIDATES) { document.getElementById('modes').hidden = true; mode(false); } else { gameBrushes(); mode(true); }
+  sizePaper(); paper([255, 255, 255]);
   window.__kb.ready = true;
 });
 
