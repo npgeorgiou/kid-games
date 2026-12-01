@@ -205,3 +205,184 @@ PA0039
 PA0040
 PA0042
 PA0043
+# Taken off by him when picking (owner 2 Dec, his BRUSHSET f5dc10ea export; Marker kept whole)
+d) Ink-2 Fineliner
+deevad 1e annotation pen
+deevad 1e digital smooth inking
+GDquest_Ink_Rough
+Airbrush_linear
+Airbrush_linear_noisy
+Ink_brush_25
+Ink_circle_10
+Ink_gpen_10
+Ink_gpen_25
+Ink_tilt_10
+Ink_tilt_20
+Layout_pen
+d)_Ink-1_Precision
+d)_Ink-3_Gpen
+d)_Ink-7_Brush_Rough
+Ico) Drw) Bic Pen
+rin) Discipline Ink
+rin) Eyelash
+rin) Sakura Ink
+!! Val's realistic ink pen
+!! Val's realistic ink pen V2
+1)_Realistic_Standard_Ballpoint_EXPER
+E - Airbrush Smooth Size
+E - Airbrush Smooth
+Essential Cloud DustCloud
+Essential Cloud Mist
+Clooms Soft splash brush
+Clooms deep splash
+Clooms splash grain brush
+b1) Airbrush - deevad 25
+y) Splatters Large - deevad 25
+y) Splatters Light - deevad 25
+deevad 4a airbrush
+GDquest_Airbrush
+GDquest_Airbrush_Softer
+GDquest_Spray_Particles_Dust
+GDquest_Spray_Scratches_Directional
+GDquest_Spray_Splatter_Round
+Airbrush_pressure
+Spray_splat
+Rakurri_Blender_Splatty_backup_2020-06-05-212407
+rai) Airbrush
+rai) Supersoft
+rai) Incrediblysmooth
+rsp) Noise
+rsp) Specklespray
+rsp) Spreadnoise
+Nylnook Airbrush
+Nylnook Airbrush G
+deevad E5 splat drop
+G - Scattered Dots
+G - Snow Scatter
+G - Sparkle Scatter
+y) foliage - deevad 25
+deevad 6e stylised vegetal
+deevad 6f stamp herbal stylised
+deevad 6g stamp herbs
+deevad 6h stamp sparkles
+deevad 6i stamp crackles
+deevad 6l stamp starfield
+deevad 6m stamp chain
+deevad 6o stamp floor
+deevad 6p stamp texture big
+deevad 6q bokeh
+GDquest_vegetation_flower_tip_1
+Rainbow LF 1
+Star 4 point
+Hydreangea
+Orchid
+Rose
+Stargazer lily
+crocus v1
+crocus v2
+flowers side
+forget me not open bud
+forget me not open
+foxgloves
+geranium
+lavender buds
+spider lilies
+tulip
+y)_Texture_Snow_Pile
+z)_Stamp_Bokeh
+z)_Stamp_Floor
+z)_Stamp_Grass
+z)_Stamp_Grass_Patch
+z)_Stamp_Hearts
+z)_Stamp_Herbals
+z)_Stamp_Leaves
+z)_Stamp_Mountains_Distant
+z)_Stamp_Shoujo_Bubbles
+z)_Stamp_Sparkles
+z)_Stamp_Stylised_Tree
+z)_Stamp_Water
+rfo) Cliffbrush
+rfo) Grassbrush Fluffy
+rfo) Grassbrush Sparse
+rfo) Grassbrush Thin
+rfo) Grassbrush Wild
+rfo) Leaves 1
+rfo) Leaves 2
+rfo) Leaves 3
+rfo) Leaves Shaded 1
+rfo) Leaves Shaded 2
+rfo) Petals
+rxd) Grassbrush
+rxd) Leafbrush
+rxd) Pebblebrush
+TheFlow_Stamp_Grass
+deevad B1 Sponge Stamps
+Essential Skins Hardpores
+Clooms dry fingerprints
+y) Canvas Rub Texture - deevad 25
+y) Texture Feeding Canvas - deevad 25
+deevad 2c hair
+deevad 5d reptilian texture
+GDquest_Rock_Detail
+GDquest_Rock_Texture_Crevaces
+GDquest_rock_texture_expressive
+Pencil_texture
+Splat_wet_cells
+Texture_fuzzy
+y)_Texture_Big
+y)_Texture_Crackles
+y)_Texture_Hair
+y)_Texture_Spines
+y)_Texture_Splat
+y)_Texture_Wood_Fiber
+rbt) Charred Veil
+rbt) Crystalline
+rbt) Draumeverd
+rbt) Fjell
+rbt) Fløyel
+rbt) Fossar
+rfr) Bristle Damp Hair 2
+rfr) Fleece Blend
+rfr) Floof Stream
+rfr) Floofbits
+rfr) Fur Floofy
+rfr) Fur Ink
+rfr) Furryflurry
+rfr) Pels
+rfr) Scattertufts
+rfr) Tufty Smudge Thin
+rfr) Tufty Smudge
+rst) Fabric
+rst) Reptile
+rst) Rock
+inkT 01 Texture Powder
+deevad 5c screentones
+screentone brush light
+screentone brush mid
+screentone ultradark
+Screentones
+diamond lense flare
+Droplets 1
+candles v2
+candles
+dependant
+ger
+t)_Shapes_Spikes
+Ico) Alt) Graffiti Era
+rbw) Circlebrush Hue
+rbw) Confettihues
+rbw) Rainbowbrush
+rbw) Rainbowedge
+rbw) Rainbowglitter
+rsx) Bokeh
+rsx) Caustics
+rsx) Glins
+rsx) Nordlys
+rsx) Prism
+rsx) Prismglimmer
+rsx) Rainfall
+rsx) Stardust
+rsx) Starglitter
+rsx) Starscape
+rsx) Stjerneduft
+rsx) Stjernehimmel

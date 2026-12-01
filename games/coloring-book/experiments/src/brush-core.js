@@ -1158,7 +1158,7 @@ const KritaBrush = (() => {
   // tick(t) each frame (the airbrush), shown(view) draws what changed, end() finishes it.
   const BAND = 16;  // rows a shown box spans at most
   const SPEED_REACH = 30;  // px of finger travel the speed is smoothed over
-  const SPEED_CURVE = { from: 1000, to: 3500, low: 0.2, ease: 1 };  // owner 1 Dec: full pressure up to `from` px/s, the lowest from `to` on, a smooth step between (smoothstep, flat at both ends), its way through bent by `ease` (t^ease: above 1 the drop starts more gently); he sets them on the tools page
+  const SPEED_CURVE = { from: 8700, to: 15000, low: 0, ease: 1.2 };  // his own settings (owner 2 Dec export)  // owner 1 Dec: full pressure up to `from` px/s, the lowest from `to` on, a smooth step between (smoothstep, flat at both ends), its way through bent by `ease` (t^ease: above 1 the drop starts more gently); he sets them on the tools page
   function stroke(layer, s, color, assets, pressure = 1, paintLoad = 1) {
     const W = layer.width, H = layer.height, L = layer.data, dirty = [W, H, -1, -1], dirtyRows = new Int32Array(H * 2).fill(-1);  // the box changed since last shown, and each row's changed [first, last] pixel
     const markRow = (y, x0, x1) => {
@@ -1173,7 +1173,7 @@ const KritaBrush = (() => {
       const t = Math.min(1, Math.max(0, ((speed || 0) - SPEED_CURVE.from) / Math.max(1, SPEED_CURVE.to - SPEED_CURVE.from))) ** SPEED_CURVE.ease;
       return 1 - (1 - SPEED_CURVE.low) * t * t * (3 - 2 * t); };  // owner 1 Dec (the sudden-drop number was "unnatural": it moved which speeds drop): each number now moves one thing
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad, bySpeed };
-    const wash = s.wash && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer
+    const wash = (s.wash || s.dye) && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer; dye always (its passes are counted there: owner 2 Dec, every marker)
     const strokeLayer = wash ? new Uint8ClampedArray(W * H * 4) : null, maskLayer = wash && s.masking ? new Uint8Array(W * H) : null;  // the mask: alpha only (KisMaskingBrushRenderer's Alpha8 device)
     const passes = wash && s.dye ? dyePasses(W, H, u8(s.opacity.value)) : null;
     const mergeColor = [0, 0, 0];  // the stroke layer's colour at one pixel, filled in place (mergePixel)
@@ -1248,21 +1248,23 @@ const KritaBrush = (() => {
     }
   }
   function dyePasses(W, H, opacity) {  // the game's dye (owner 30 Nov: every marker darkens where it goes back over itself): a place the felt comes back to,
-    // after the stroke has gone on more than the felt's width since it last touched it, is a new pass. Ink is a colour filter: each pass lets
+    // after the stroke has gone on more than the felt's width since it last touched it, is a new pass; so is a place the felt touches going the other way
+    // than when it last touched it (owner 2 Dec: where a back-and-forth stroke turns, the felt sweeps it twice). Ink is a colour filter: each pass lets
     // through its colour's share of the light (1 - coverage + coverage x colour), and the passes' filters multiply.
-    const last = new Float32Array(W * H).fill(-1), filter = new Uint8Array(W * H * 3).fill(255), layers = new Uint8Array(W * H);
-    let travel = 0, at = null, gap = 0;
+    const last = new Float32Array(W * H).fill(-1), heading = new Float32Array(W * H), filter = new Uint8Array(W * H * 3).fill(255), layers = new Uint8Array(W * H);
+    let travel = 0, at = null, gap = 0, dx = 0, dy = 0;
     const C = [0, 0, 0];  // the passes' colour at one pixel, filled in place (over)
     return {
-      dab(pos, width) { if (at) travel += Math.hypot(pos[0] - at[0], pos[1] - at[1]); at = pos; gap = width; return this; },
+      dab(pos, width) { if (at) { const d = Math.hypot(pos[0] - at[0], pos[1] - at[1]); if (d) { travel += d; dx = (pos[0] - at[0]) / d; dy = (pos[1] - at[1]) / d; } } at = pos; gap = width; return this; },
       touch(D, o) {  // the felt on this place of the stroke layer
         const q = o >> 2, seen = last[q];
-        if (seen >= 0 && travel - seen > gap && D[o + 3]) {  // a new pass: the ink so far goes into the place's filter, the new pass starts clean
+        const back = Math.cos(heading[q]) * dx + Math.sin(heading[q]) * dy < 0;  // going the other way than at its last touch
+        if (seen >= 0 && D[o + 3] && (travel - seen > gap || back)) {  // a new pass: the ink so far goes into the place's filter, the new pass starts clean
           const m = mul(D[o + 3], opacity);  // one pass's filter: each colour's share of the light, 1 - coverage + coverage x colour
           for (let k = 0; k < 3; k++) filter[q * 3 + k] = mul(filter[q * 3 + k], lerp8(255, D[o + k], m));
           layers[q] = 1; D[o + 3] = 0;
         }
-        last[q] = travel;
+        last[q] = travel; heading[q] = Math.atan2(dy, dx);
       },
       layered: q => layers[q] === 1,
       over(q, c, a) {  // all passes as paint on the paper layer: exact on white paper (what it shows is the filters' product); returns the alpha, the colour in colour

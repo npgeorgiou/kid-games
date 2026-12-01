@@ -1459,7 +1459,16 @@ def f_kc_speed(q):  # owner 1 Dec: Bristles-1 Details and Bristles-2 Flat "start
         quick = q.evaluate(KC_SOLID, [200, 400, 260, 340])
         if not (0.8 < start / middle < 1.25 and quick / usual > 0.2): off[name] = (start, middle, round(usual, 2), round(quick, 2))
     report(not off, 'kc_speed a stroke keeps its look from start to middle; a quick one is lighter, not gone', 'off (start, middle width, usual, quick solid): %s' % (off or 'none'))
+def f_kc_turn(q):  # owner 2 Dec: markers "DO NOT repaint the area where they stop and return back" in a back-and-forth stroke: where the stroke turns is gone over twice, like the rest of the overlap
+    off = {}
+    for name in ['Marker Frog - Faded v3', 'inkP 16 Marker Bold', 'e)_Marker_Details']:
+        kb_tap(q, 'f-Marker'); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
+        kb_stroke(q, [(100 + 4 * k, 150) for k in range(76)] + [(400 - 4 * k, 150) for k in range(1, 51)], 4 / 550)  # out to 400 and back to 200, one stroke
+        once, twice, turn = (q.evaluate(KC_SOLID, [x0, x1, 140, 160]) for x0, x1 in [(120, 170), (250, 330), (375, 395)])
+        if not (abs(turn - twice) < 0.05 and twice > once): off[name] = (round(once, 2), round(twice, 2), round(turn, 2))
+    report(not off, 'kc_turn a back-and-forth stroke paints its turn twice, like the rest of its overlap', 'off (once, twice, at the turn): %s' % (off or 'none'))
 FLOWS.update({'kc_undo': f_kc_undo, 'kc_room': f_kc_room})
+FLOWS['kc_turn'] = f_kc_turn
 FLOWS['kc_speed'] = f_kc_speed
 FLOWS.update({'kc_strength': f_kc_strength, 'kc_sets': f_kc_sets})
 FLOWS['kc_fit'] = f_kc_fit

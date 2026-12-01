@@ -347,10 +347,10 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
     for (const [name, cs] of MORE_COLOURS) { const box = document.getElementById('more-colours'), hd = document.createElement('h4'), row = document.createElement('div'); hd.textContent = name; row.className = 'pal'; row.id = 'pal-' + name.replace(/\W+/g, '_'); box.append(hd, row); colours(row.id, cs.split(' ').map(c => '#' + c.toLowerCase()), null); }
     document.body.classList.add('toolspage');
     const fl = document.createElement('label'), fr = document.createElement('input'); fl.textContent = 'Full bucket strength '; fr.type = 'range'; fr.id = 's-full'; fr.min = 10; fr.max = 100; fr.step = 5; fr.value = 100; fr.oninput = () => setFull(fr.value); fl.appendChild(fr); document.getElementById('side').append(fl);
-    const sc = KritaBrush.speedCurve; try { const kept = JSON.parse(localStorage.getItem('kb-speed2') || '{}'); Object.assign(sc, kept); } catch (e) {}  // owner 1 Dec: he sets how speed lowers the pressure, on screen
+    const sc = KritaBrush.speedCurve; try { const kept = JSON.parse(localStorage.getItem('kb-speed3') || '{}'); Object.assign(sc, kept); } catch (e) {}  // owner 1 Dec: he sets how speed lowers the pressure, on screen
     for (const [k, label, min, max, step] of [['from', 'Drop starts at (px/s)', 0, 15000, 100], ['to', 'Lowest reached at (px/s)', 100, 15000, 100], ['low', 'Lowest pressure', 0, 1, 0.05], ['ease', 'Gentle start', 0.3, 4, 0.1]]) {
       const l = document.createElement('label'), r = document.createElement('input'), v = document.createElement('span'); l.textContent = label + ' '; r.type = 'range'; r.id = 's-speed-' + k; Object.assign(r, { min, max, step, value: sc[k] }); v.textContent = ' ' + sc[k];
-      r.oninput = () => { sc[k] = +r.value; v.textContent = ' ' + r.value; try { localStorage.setItem('kb-speed2', JSON.stringify(sc)); } catch (e) {} }; l.append(r, v); document.getElementById('side').append(l);
+      r.oninput = () => { sc[k] = +r.value; v.textContent = ' ' + r.value; try { localStorage.setItem('kb-speed3', JSON.stringify(sc)); } catch (e) {} }; l.append(r, v); document.getElementById('side').append(l);
     }
     const ex = document.createElement('button'), out = document.createElement('textarea'); ex.id = 'export'; ex.className = 'wide'; ex.textContent = 'Export final brush set'; out.id = 'export-box'; out.readOnly = true; out.hidden = true;
     ex.onclick = () => { out.hidden = false; out.value = exportSet(); out.select(); try { navigator.clipboard.writeText(out.value); } catch (e) {} };
