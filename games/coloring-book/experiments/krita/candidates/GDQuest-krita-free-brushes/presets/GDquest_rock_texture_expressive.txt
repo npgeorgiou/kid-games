@@ -1,0 +1,129 @@
+engine = paintbrush
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 100
+ColorSource/Type = plain
+CompositeOp = normal
+DarkenSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+DarkenUseCurve = true
+DarkenUseSameCurve = true
+DarkenValue = 1
+EraserMode = false
+FlowSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.270742;1,1;</curve> </params>
+FlowUseCurve = true
+FlowUseSameCurve = true
+FlowValue = 1
+HorizontalMirrorEnabled = true
+KisPrecisionOption/AutoPrecisionEnabled = true
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 1
+KisPresisionOption/precisionLevel = 5
+Krita/compositeop = normal
+Krita/erase = false
+Krita/mirrorhorizontal = false
+Krita/mirrorvertical = false
+Krita/opacity = 100
+MirrorSensor = <!DOCTYPE params> <params id="fuzzy"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MixSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MixUseCurve = true
+MixUseSameCurve = true
+MixValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.360759,0.253275;1,0.9869;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 1
+PressureDarken = false
+PressureMirror = true
+PressureMix = false
+PressureOpacity = false
+PressureRatio = false
+PressureRotation = true
+PressureScatter = true
+PressureSharpness = false
+PressureSize = true
+PressureSoftness = false
+PressureSpacing = false
+PressureTexture/Strength/ = true
+Pressureh = true
+Pressures = true
+Pressurev = false
+RatioSensor = <!DOCTYPE params> <params id="fuzzy"> <curve>0,0.436681;1,1;</curve> </params>
+RatioUseCurve = true
+RatioUseSameCurve = true
+RatioValue = 1
+RotationSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"/> <ChildSensor angleOffset="0" id="drawingangle" fanCornersEnabled="0" fanCornersStep="8" lockedAngleMode="0"/> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="fuzzy"/>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 0.10000000000000001
+Scattering/AxisX = true
+Scattering/AxisY = false
+Sharpness/threshold = 4
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SharpnessUseCurve = true
+SharpnessUseSameCurve = true
+SharpnessValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.340612;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SoftnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SoftnessUseCurve = true
+SoftnessUseSameCurve = true
+SoftnessValue = 1
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+Texture/Pattern/CutoffLeft = 0
+Texture/Pattern/CutoffPolicy = 0
+Texture/Pattern/CutoffRight = 216
+Texture/Pattern/Enabled = true
+Texture/Pattern/Invert = true
+Texture/Pattern/MaximumOffsetX = 256
+Texture/Pattern/MaximumOffsetY = 256
+Texture/Pattern/Name = 18b_WaveFlex.png
+Texture/Pattern/OffsetX = 0
+Texture/Pattern/OffsetY = 0
+Texture/Pattern/Pattern = <embedded: patterns/18b_WaveFlex.png>
+Texture/Pattern/PatternFileName = C:/Program Files/Krita (x64)/share/krita/patterns/18b_WaveFlex.png
+Texture/Pattern/PatternMD5 = SmlVMkFFZlVISzhWUU1PSE1FUktQdz09
+Texture/Pattern/Scale = 1
+Texture/Pattern/Strength = 1
+Texture/Pattern/TexturingMode = 1
+Texture/Pattern/isRandomOffsetX = false
+Texture/Pattern/isRandomOffsetY = false
+Texture/Strength/Sensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.213974;1,1;</curve> </params>
+Texture/Strength/StrengthVersion = 2
+Texture/Strength/UseCurve = true
+Texture/Strength/UseSameCurve = true
+Texture/Strength/Value = 1
+VerticalMirrorEnabled = true
+brush_definition = <Brush spacing="0.57" autoSpacingCoeff="1" scale="0.570811" angle="0" useAutoSpacing="0" BrushVersion="2" type="png_brush" filename="3_texture.png"/>
+hSensor = <!DOCTYPE params> <params id="fuzzystroke"> <curve>0,0.480349;1,0.50655;</curve> </params>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+lodUserAllowed = true
+paintop = paintbrush
+requiredBrushFile = 3_texture.png
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0
+sSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"> <curve>0,0.467249;1,0.528384;</curve> </ChildSensor> <ChildSensor id="fuzzystroke"> <curve>0,0.467249;1,0.528384;</curve> </ChildSensor> </params>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 1
+vSensor = <!DOCTYPE params> <params id="fuzzy"> <curve>0,0.462882;1,0.50655;</curve> </params>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 1

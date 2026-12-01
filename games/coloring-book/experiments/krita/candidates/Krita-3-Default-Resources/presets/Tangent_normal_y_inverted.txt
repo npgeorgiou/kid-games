@@ -1,0 +1,75 @@
+engine = tangentnormal
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 100
+CompositeOp = normal
+FlowSensor = <!DOCTYPE params> <params id="pressure"/>
+FlowUseCurve = true
+FlowUseSameCurve = true
+FlowValue = 1
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 2
+PressureMirror = false
+PressureRotation = false
+PressureScatter = false
+PressureSharpness = false
+PressureSize = true
+PressureSoftness = false
+PressureSpacing = false
+PressureTexture/Strength/ = false
+RotationSensor = <!DOCTYPE params> <params id="pressure"/>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"/>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 1
+Scattering/AxisX = true
+Scattering/AxisY = true
+Sharpness/threshold = 4
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"/>
+SharpnessUseCurve = true
+SharpnessUseSameCurve = true
+SharpnessValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"/>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SoftnessSensor = <!DOCTYPE params> <params id="pressure"/>
+SoftnessUseCurve = true
+SoftnessUseSameCurve = true
+SoftnessValue = 1
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"/>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+Tangent/directionType = 0
+Tangent/elevationMaximum = 90
+Tangent/elevationMinimum = 0
+Tangent/elevationSensitivity = 100
+Tangent/mixValue = 50
+Tangent/swizzleBlue = 4
+Tangent/swizzleGreen = 3
+Tangent/swizzleRed = 0
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush type="auto_brush" useAutoSpacing="0" randomness="0" density="1" autoSpacingCoeff="1" BrushVersion="2" spacing="0.1" angle="0"> <MaskGenerator ratio="1" type="circle" vfade="0.85" id="default" spikes="2" antialiasEdges="0" hfade="0.86" diameter="98.92"/> </Brush>
+paintop = tangentnormal
+requiredBrushFile = 
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

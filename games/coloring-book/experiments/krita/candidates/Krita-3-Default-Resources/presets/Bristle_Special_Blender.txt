@@ -1,0 +1,52 @@
+engine = hairybrush
+CompositeOp = normal
+CurveSize = 0,0;1,1;
+CustomSize = true
+Hairy/Version = 1
+HairyBristle/antialias = true
+HairyBristle/density = 32
+HairyBristle/isConnected = true
+HairyBristle/random = 0
+HairyBristle/scale = 5
+HairyBristle/shear = 0
+HairyBristle/threshold = false
+HairyBristle/useCompositing = false
+HairyBristle/useMousePressure = false
+HairyInk/bristleInkAmountWeight = 50
+HairyInk/bristleLengthWeights = 50
+HairyInk/enabled = true
+HairyInk/inkAmount = 1000
+HairyInk/inkDepletionCurve = 0,0;1,1;
+HairyInk/inkDepletionWeight = 50
+HairyInk/pressureWeights = 49
+HairyInk/soak = true
+HairyInk/useOpacity = false
+HairyInk/useSaturation = false
+HairyInk/useWeights = true
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+KisPresisionOption/precisionLevel = 5
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.204819,0.060241;0.670683,0.819277;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 1
+PressureRotation = true
+PressureSize = true
+RotationSensor = <!DOCTYPE params> <params id="ascension"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+brush_definition = <Brush type="auto_brush" useAutoSpacing="0" randomness="0" density="1" autoSpacingCoeff="1" BrushVersion="2" spacing="0.1" angle="1.58825"> <MaskGenerator ratio="0.43" type="circle" vfade="0.5" id="default" spikes="2" antialiasEdges="0" hfade="0.5" diameter="57"/> </Brush>
+paintop = hairybrush
+requiredBrushFile = 
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

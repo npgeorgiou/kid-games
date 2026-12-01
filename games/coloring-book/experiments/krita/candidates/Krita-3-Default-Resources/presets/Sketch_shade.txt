@@ -1,0 +1,108 @@
+engine = sketchbrush
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 100
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ColorRateUseCurve = true
+ColorRateValue = 0.5
+ColorSource/Type = plain
+CompositeOp = normal
+DarkenSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+DarkenUseCurve = true
+DarkenValue = 1
+DensitySensor = <!DOCTYPE params> <params id="pressure"/>
+DensityUseCurve = true
+DensityValue = 1
+GradientSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+GradientUseCurve = true
+GradientValue = 1
+HorizontalMirrorEnabled = false
+KisPresisionOption/precisionLevel = 5
+Krita/compositeop = normal
+Krita/erase = false
+Krita/mirrorhorizontal = false
+Krita/mirrorvertical = false
+Krita/opacity = 100
+Line widthSensor = <!DOCTYPE params> <params id="pressure"/>
+Line widthUseCurve = true
+Line widthValue = 1
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MirrorUseCurve = true
+MirrorValue = 1
+MixSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MixUseCurve = true
+MixValue = 1
+Offset scaleSensor = <!DOCTYPE params> <params id="pressure"/>
+Offset scaleUseCurve = true
+Offset scaleValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.504115,0.0361446;</curve> </params>
+OpacityUseCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 1
+PressureColorRate = true
+PressureDarken = false
+PressureDensity = false
+PressureGradient = false
+PressureLine width = false
+PressureMirror = false
+PressureMix = false
+PressureOffset scale = false
+PressureOpacity = true
+PressureRotation = false
+PressureScatter = false
+PressureSharpness = false
+PressureSize = true
+PressureSmudgeRate = true
+PressureSoftness = false
+PressureSpacing = false
+Pressureh = false
+Pressures = false
+Pressurev = false
+RotationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ScatterUseCurve = true
+ScatterValue = 1
+Scattering/AxisX = true
+Scattering/AxisY = true
+Sharpness/threshold = 4
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SharpnessUseCurve = true
+SharpnessValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeValue = 1
+Sketch/distanceDensity = false
+Sketch/distanceOpacity = false
+Sketch/lineWidth = 1
+Sketch/magnetify = true
+Sketch/makeConnection = true
+Sketch/offset = 30
+Sketch/probability = 0.5
+Sketch/randomOpacity = false
+Sketch/randomRGB = false
+Sketch/simpleMode = false
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.333333,0.572917;1,1;</curve> </params>
+SmudgeRateUseCurve = true
+SmudgeRateValue = 0.65
+SoftnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SoftnessUseCurve = true
+SoftnessValue = 1
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SpacingUseCurve = true
+SpacingValue = 1
+VerticalMirrorEnabled = false
+brush_definition = <Brush type="auto_brush" randomness="0" density="1" BrushVersion="2" spacing="0.1" angle="0"> <MaskGenerator ratio="1" type="circle" vfade="0.5" id="default" spikes="2" hfade="0.5" diameter="128"/> </Brush>
+hSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+hUseCurve = true
+hValue = 1
+paintop = sketchbrush
+requiredBrushFile = Z_Pixel_4x4_rounded.gbr
+sSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+sUseCurve = true
+sValue = 1
+vSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+vUseCurve = true
+vValue = 1

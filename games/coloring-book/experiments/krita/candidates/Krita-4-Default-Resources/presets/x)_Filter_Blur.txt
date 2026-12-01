@@ -1,0 +1,43 @@
+engine = filter
+CompositeOp = copy
+EraserMode = false
+Filter/id = gaussian blur
+Filter/smudgeMode = false
+FlowValue = 1
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MirrorcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+OpacitycurveMode = 0
+PressureMirror = false
+PressureRotation = false
+PressureSize = false
+RotationSensor = <!DOCTYPE params> <params id="pressure"/>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+RotationcurveMode = 0
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = false
+SizeUseSameCurve = true
+SizeValue = 1
+SizecurveMode = 0
+VerticalMirrorEnabled = false
+brush_definition = <Brush BrushVersion="2" randomness="0" type="auto_brush" angle="0" density="1" useAutoSpacing="0" spacing="0.1" autoSpacingCoeff="1"> <MaskGenerator vfade="0.5" diameter="60" id="soft" type="circle" hfade="0.5" ratio="1" softness_curve="0,0.255814;0.453815,0.0813953;1,0;" spikes="2" antialiasEdges="0"/> </Brush>
+paintop = filter
+requiredBrushFile = 
+requiredBrushFilesList = 
+horizRadius = 5
+lockAspect = true
+vertRadius = 5

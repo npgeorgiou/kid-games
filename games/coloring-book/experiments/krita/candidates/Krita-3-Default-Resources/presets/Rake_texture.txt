@@ -1,0 +1,111 @@
+engine = paintbrush
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 100
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ColorRateUseCurve = true
+ColorRateValue = 0.28
+ColorSource/Type = plain
+CompositeOp = normal
+DarkenSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+DarkenUseCurve = true
+DarkenUseSameCurve = true
+DarkenValue = 1
+FlowSensor = <!DOCTYPE params> <params id="pressure"/>
+FlowUseCurve = true
+FlowUseSameCurve = true
+FlowValue = 1
+GradientSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+GradientUseCurve = true
+GradientValue = 1
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+KisPresisionOption/precisionLevel = 1
+Krita/compositeop = normal
+Krita/erase = false
+Krita/mirrorhorizontal = false
+Krita/mirrorvertical = false
+Krita/opacity = 100
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MixSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MixUseCurve = true
+MixUseSameCurve = true
+MixValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.771084,0.528259;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 2
+PressureColorRate = true
+PressureDarken = false
+PressureGradient = false
+PressureMirror = false
+PressureMix = false
+PressureOpacity = true
+PressureRotation = true
+PressureScatter = false
+PressureSharpness = false
+PressureSize = true
+PressureSmudgeRate = true
+PressureSoftness = false
+PressureSpacing = false
+PressureTexture/Strength/ = false
+Pressureh = false
+Pressures = false
+Pressurev = false
+RotationSensor = <!DOCTYPE params> <params fanCornersStep="30" fanCornersEnabled="0" id="drawingangle"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 1
+Scattering/AxisX = true
+Scattering/AxisY = true
+Sharpness/threshold = 40
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"/>
+SharpnessUseCurve = true
+SharpnessUseSameCurve = true
+SharpnessValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.313253,0.588542;1,1;</curve> </params>
+SmudgeRateUseCurve = true
+SmudgeRateValue = 0.56
+SoftnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SoftnessUseCurve = true
+SoftnessUseSameCurve = true
+SoftnessValue = 1
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush scale="1" type="gbr_brush" useAutoSpacing="0" autoSpacingCoeff="1" ColorAsMask="0" BrushVersion="2" filename="A_wall-texture.gih" spacing="0.12" angle="0"/>
+hSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+paintop = paintbrush
+requiredBrushFile = A_wall-texture.gih
+runtimeCanvasRotation = 0
+sSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 1
+vSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 1

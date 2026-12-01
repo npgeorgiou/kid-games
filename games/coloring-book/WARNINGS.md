@@ -68,3 +68,9 @@
 - Krita brushes page: the paper's canvas is desynchronized (low latency, as drawing apps use); without it every CDP move waits a frame and every frame commits the whole canvas, which doubled the frame times.
 - Krita brushes page: picture tips are drawn as Krita does, 8-bit premultiplied with fixed-point bilinear (Qt); a grey picture as a mask is read from its coverage plane, and a cell must carry its own colour flag or a colour picture used as a mask is read as grey.
 - Krita brushes page: in the hot pixel loops, profile lines are attributed to the calling line (inlining): time variants with the page's own stroke (no input), never trust one line's share.
+- Tools page: presets' pressure curves were made for pens: test strokes at a finger's usual speed (kc_line, 550 px a second); the test browser's quick moves press at about half, where many colour-rate curves give no paint.
+- Krita's speed sensor is the speed over 30 px a ms, so nearly 0 for a hand; reading it as 1 made the fineliners paint nothing.
+- Picture tips make each pyramid level when a dab first needs it: making every level of a 200-picture tip when it was chosen took 90 s and froze the page.
+- A 4-byte picture tip is Krita's image brush even when grey: Krita 5's lightness map (brushApplication 2) works on it.
+- Tools page: a canvas made with desynchronized shows see-through pixels black on his PC; the page's canvas is opaque and the paper's colour is laid under the layer by the page (present).
+- Never end a patched line with a // comment when more of the line follows the patch point: it comments out the rest (a test hook and a whole return line were lost that way).

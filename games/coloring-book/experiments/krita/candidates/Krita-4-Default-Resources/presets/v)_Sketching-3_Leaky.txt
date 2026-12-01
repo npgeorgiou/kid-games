@@ -1,0 +1,29 @@
+engine = curvebrush
+CompositeOp = normal
+Curve/curvesOpacity = 1
+Curve/lineWidth = 4
+Curve/makeConnection = true
+Curve/smoothing = true
+Curve/strokeHistorySize = 12
+Curves opacitySensor = <!DOCTYPE params> <params id="pressure"/>
+Curves opacityUseCurve = true
+Curves opacityUseSameCurve = true
+Curves opacityValue = 1
+Curves opacitycurveMode = 0
+EraserMode = false
+Line widthSensor = <!DOCTYPE params> <params id="pressure"/>
+Line widthUseCurve = true
+Line widthUseSameCurve = true
+Line widthValue = 1
+Line widthcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.5,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+OpacitycurveMode = 0
+PaintOpAction = 1
+PressureCurves opacity = false
+PressureLine width = false
+lodUserAllowed = false
+paintop = curvebrush

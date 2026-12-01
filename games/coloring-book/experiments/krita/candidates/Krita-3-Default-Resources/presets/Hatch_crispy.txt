@@ -1,0 +1,42 @@
+engine = hatchingbrush
+CompositeOp = normal
+CrosshatchingSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"> <curve>0,0;1,1;</curve> </ChildSensor> <ChildSensor id="fuzzy"> <curve>0,0;1,1;</curve> </ChildSensor> </params>
+CrosshatchingUseCurve = true
+CrosshatchingValue = 1
+Hatching/Version = 2
+Hatching/angle = 90
+Hatching/bool_antialias = true
+Hatching/bool_minusthenplus = false
+Hatching/bool_moirepattern = true
+Hatching/bool_nocrosshatching = false
+Hatching/bool_opaquebackground = false
+Hatching/bool_perpendicular = false
+Hatching/bool_plusthenminus = false
+Hatching/bool_subpixelprecision = true
+Hatching/origin_x = 0
+Hatching/origin_y = 0
+Hatching/separation = 16.8
+Hatching/separationintervals = 3
+Hatching/thickness = 26.2
+KisPresisionOption/precisionLevel = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.069672,0.975904;0.5,1;</curve> </params>
+OpacityUseCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 2
+PressureCrosshatching = true
+PressureSeparation = false
+PressureSize = false
+PressureThickness = true
+SeparationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SeparationUseCurve = true
+SeparationValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"/>
+SizeUseCurve = true
+SizeValue = 1
+ThicknessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.618474,0.46988;1,1;</curve> </params>
+ThicknessUseCurve = true
+ThicknessValue = 1
+brush_definition = <Brush type="auto_brush" randomness="0" density="1" BrushVersion="2" spacing="0.45" angle="0"> <MaskGenerator ratio="1" type="circle" vfade="0.08" id="default" spikes="2" hfade="0.08" diameter="83.05"/> </Brush>
+paintop = hatchingbrush
+runtimeCanvasRotation = 0

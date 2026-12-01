@@ -1,0 +1,153 @@
+engine = paintbrush
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 100
+ColorOption/colorPerParticle = false
+ColorOption/fillBackground = false
+ColorOption/hue = 0
+ColorOption/mixBgColor = false
+ColorOption/sampleInputColor = false
+ColorOption/saturation = 0
+ColorOption/useRandomHSV = false
+ColorOption/useRandomOpacity = false
+ColorOption/value = 0
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ColorRateUseCurve = true
+ColorRateValue = 0.28
+ColorSource/Type = plain
+CompositeOp = add
+DarkenSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+DarkenUseCurve = true
+DarkenUseSameCurve = true
+DarkenValue = 1
+Experiment/displacement = 42
+Experiment/displacementEnabled = false
+Experiment/smoothing = false
+Experiment/speed = 42
+Experiment/speedEnabled = false
+FlowSensor = <!DOCTYPE params> <params id="pressure"/>
+FlowUseCurve = false
+FlowUseSameCurve = true
+FlowValue = 1
+GradientSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+GradientUseCurve = true
+GradientValue = 1
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+KisPresisionOption/precisionLevel = 5
+Krita/compositeop = normal
+Krita/erase = false
+Krita/mirrorhorizontal = false
+Krita/mirrorvertical = false
+Krita/opacity = 100
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MixSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MixUseCurve = true
+MixUseSameCurve = true
+MixValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.214634;0.526104,0.512195;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 2
+PressureColorRate = true
+PressureDarken = false
+PressureGradient = false
+PressureMirror = false
+PressureMix = false
+PressureOpacity = true
+PressureRotation = false
+PressureScatter = false
+PressureSharpness = false
+PressureSize = false
+PressureSmudgeRate = true
+PressureSoftness = false
+PressureSpacing = false
+PressureTexture/Strength/ = false
+Pressureh = false
+Pressures = false
+Pressurev = false
+RotationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 1
+Scattering/AxisX = true
+Scattering/AxisY = true
+ShapeDynamics/enabled = true
+ShapeDynamics/fixedAngle = 30
+ShapeDynamics/fixedRotation = false
+ShapeDynamics/followCursor = false
+ShapeDynamics/followCursorWeigth = 1
+ShapeDynamics/followDrawingAngle = false
+ShapeDynamics/followDrawingAngleWeigth = 1
+ShapeDynamics/randomRotation = false
+ShapeDynamics/randomRotationWeight = 0.5
+ShapeDynamics/randomSize = true
+ShapeDynamicsVersion = 2.3
+Sharpness/threshold = 40
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"/>
+SharpnessUseCurve = true
+SharpnessUseSameCurve = true
+SharpnessValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.313253,0.588542;1,1;</curve> </params>
+SmudgeRateUseCurve = true
+SmudgeRateValue = 0.56
+SoftnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SoftnessUseCurve = true
+SoftnessUseSameCurve = true
+SoftnessValue = 1
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+Spray/aspect = 1
+Spray/coverage = 0.1
+Spray/diameter = 100
+Spray/gaussianDistribution = false
+Spray/jitterMoveAmount = 1
+Spray/jitterMovement = false
+Spray/particleCount = 12
+Spray/rotation = 0
+Spray/scale = 1
+Spray/spacing = 0.5
+Spray/useDensity = false
+SprayShape/enabled = true
+SprayShape/height = 6
+SprayShape/imageUrl = 
+SprayShape/proportional = false
+SprayShape/shape = 0
+SprayShape/useAspect = true
+SprayShape/width = 6
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush scale="1.7" type="gbr_brush" useAutoSpacing="0" autoSpacingCoeff="1" ColorAsMask="0" BrushVersion="2" filename="A_starfield2.gbr" spacing="0.75" angle="0"/>
+hSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+paintop = paintbrush
+requiredBrushFile = A_starfield2.gbr
+sSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 1
+vSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 1

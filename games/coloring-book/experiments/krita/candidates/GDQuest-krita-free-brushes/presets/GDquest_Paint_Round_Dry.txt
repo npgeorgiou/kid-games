@@ -1,0 +1,77 @@
+engine = colorsmudge
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.244541;0.218214,0.467249;1,1;</curve> </params>
+ColorRateUseCurve = true
+ColorRateUseSameCurve = true
+ColorRateValue = 0.83999999999999997
+CompositeOp = normal
+EraserMode = false
+FlowValue = 1
+GradientSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+GradientUseCurve = true
+GradientUseSameCurve = true
+GradientValue = 1
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = true
+KisPrecisionOption/DeltaValue = 25
+KisPrecisionOption/SizeToStartFrom = 50
+KisPrecisionOption/precisionLevel = 4
+KisPresisionOption/precisionLevel = 5
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.318559,0.681223;0.674699,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PressureColorRate = true
+PressureGradient = false
+PressureMirror = false
+PressureOpacity = false
+PressureRotation = false
+PressureScatter = false
+PressureSize = true
+PressureSmudgeRadius = false
+PressureSmudgeRate = true
+PressureSpacing = false
+PressureTexture/Strength/ = true
+RotationSensor = <!DOCTYPE params> <params id="drawingangle" fanCornersEnabled="1" fanCornersStep="5" angleOffset="90" lockedAngleMode="0"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.674699,0.344444;1,1;</curve> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 0.51000000000000001
+Scattering/Amount = 0.51
+Scattering/AxisX = true
+Scattering/AxisY = true
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.213974;0.716476,0.912664;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SmudgeRadiusSensor = <!DOCTYPE params> <params id="pressure"/>
+SmudgeRadiusUseCurve = true
+SmudgeRadiusUseSameCurve = true
+SmudgeRadiusValue = 3
+SmudgeRateMode = 1
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,1;0.506024,1;0.791165,0.803493;1,0.384279;</curve> </params>
+SmudgeRateUseCurve = true
+SmudgeRateUseSameCurve = true
+SmudgeRateValue = 0.38
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.746193;1,1;</curve> </params>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush autoSpacingCoeff="0.5" angle="0" useAutoSpacing="1" spacing="0.1" type="auto_brush" randomness="0" BrushVersion="2" density="1"> <MaskGenerator id="gauss" diameter="32" vfade="0.96" spikes="2" type="circle" hfade="0.96" ratio="1" antialiasEdges="0"/> </Brush>
+lodUserAllowed = true
+paintop = colorsmudge
+requiredBrushFile = 
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

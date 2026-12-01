@@ -1,0 +1,68 @@
+engine = sketchbrush
+CompositeOp = normal
+DensitySensor = <!DOCTYPE params> <params id="pressure"/>
+DensityUseCurve = true
+DensityUseSameCurve = true
+DensityValue = 1
+DensitycurveMode = 0
+EraserMode = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+Line widthSensor = <!DOCTYPE params> <params id="pressure"/>
+Line widthUseCurve = true
+Line widthUseSameCurve = true
+Line widthValue = 1
+Line widthcurveMode = 0
+Offset scaleSensor = <!DOCTYPE params> <params id="pressure"/>
+Offset scaleUseCurve = true
+Offset scaleUseSameCurve = true
+Offset scaleValue = 1
+Offset scalecurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.5,0.48996;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+OpacitycurveMode = 0
+PaintOpAction = 1
+PaintOpSettings/ignoreSpacing = false
+PaintOpSettings/isAirbrushing = false
+PaintOpSettings/rate = 20
+PressureDensity = false
+PressureLine width = false
+PressureOffset scale = false
+PressureRate = false
+PressureRotation = false
+PressureSize = true
+RateSensor = <!DOCTYPE params> <params id="pressure"/>
+RateUseCurve = true
+RateUseSameCurve = true
+RateValue = 1
+RatecurveMode = 0
+RotationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+RotationcurveMode = 0
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SizecurveMode = 0
+Sketch/distanceDensity = false
+Sketch/distanceOpacity = false
+Sketch/lineWidth = 1
+Sketch/magnetify = true
+Sketch/makeConnection = true
+Sketch/offset = 20
+Sketch/probability = 1
+Sketch/randomOpacity = false
+Sketch/randomRGB = true
+Sketch/simpleMode = true
+brush_definition = <Brush type="auto_brush" useAutoSpacing="0" autoSpacingCoeff="1" angle="0" spacing="0.1" BrushVersion="2" density="1" randomness="0"> <MaskGenerator ratio="1" vfade="0.5" spikes="2" type="circle" hfade="0.5" antialiasEdges="0" diameter="60" id="default"/> </Brush>
+lodUserAllowed = false
+paintop = sketchbrush
+requiredBrushFile = 
+requiredBrushFilesList = 

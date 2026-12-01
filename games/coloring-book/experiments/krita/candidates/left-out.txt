@@ -1,0 +1,19 @@
+# Brushes left off the tools page, with why; tools/import_packs.py sort reads this (one name a line after the reason line)
+# Paint far fainter than their own Krita picture (cause unknown: all use a masking brush in Krita 5's way)
+j)_WaterC_Basic_Lines-Dry
+j)_WaterC_Basic_Lines-Wet
+j)_WaterC_Flat_Decay_Tilt
+j)_WaterC_Spread-Pattern
+j)_WaterC_Spread
+# Pixel-art dithering: paints nothing on our engine (cause unknown)
+Pixelart_dither
+u)_Pixel_Art_Dithering
+GDquest_PixelArt_Dither
+Rakurri_Pixelblend_Add_Dither_backup_2020-06-05-221844
+# Adds light (Krita's add mode): made for dark paper, it shows nothing on white
+FX_splat_starfield
+# Paints far fainter than its own Krita picture (cause unknown)
+Rakurri_Environment_Grassbrush_Thin_backup_2020-05-29-224539
+# Too slow to paint smoothly here: over 8 ms a frame at the page's sizes (big masked pictures)
+Marker Frog - Weird wet brush
+Ico) Alt) Veins Spread

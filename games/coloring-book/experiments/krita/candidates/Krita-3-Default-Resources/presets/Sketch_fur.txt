@@ -1,0 +1,49 @@
+engine = sketchbrush
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 100
+CompositeOp = normal
+CurveOpacity = 0,0;1,0.253012;
+CurveRotation = 0,0;1,1;
+CurveSize = 0,0;1,1;
+CustomOpacity = true
+CustomRotation = true
+CustomSize = true
+DensitySensor = <!DOCTYPE params> <params id="pressure"/>
+DensityUseCurve = true
+DensityValue = 1
+KisPresisionOption/precisionLevel = 5
+Line widthSensor = <!DOCTYPE params> <params id="pressure"/>
+Line widthUseCurve = true
+Line widthValue = 1
+Offset scaleSensor = <!DOCTYPE params> <params id="pressure"/>
+Offset scaleUseCurve = true
+Offset scaleValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.5,0.253012;</curve> </params>
+OpacityUseCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 1
+PressureDensity = false
+PressureLine width = false
+PressureOffset scale = false
+PressureOpacity = true
+PressureRotation = false
+PressureSize = true
+RotationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeValue = 1
+Sketch/distanceDensity = true
+Sketch/distanceOpacity = false
+Sketch/lineWidth = 1
+Sketch/magnetify = false
+Sketch/makeConnection = true
+Sketch/offset = 50
+Sketch/probability = 1
+Sketch/randomOpacity = false
+Sketch/randomRGB = false
+Sketch/simpleMode = true
+brush_definition = <Brush type="auto_brush" randomness="0" density="1" BrushVersion="2" spacing="0.1" angle="0"> <MaskGenerator ratio="1" type="circle" vfade="0.5" id="default" spikes="2" hfade="0.5" diameter="88"/> </Brush>
+paintop = sketchbrush

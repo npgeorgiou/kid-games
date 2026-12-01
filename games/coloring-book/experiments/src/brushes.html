@@ -14,11 +14,12 @@ button{font:inherit;cursor:pointer}
 .tile.on{background:#264;color:#fff;border-color:#264} .tile.on small{color:#cfe}
 #work{display:flex;gap:8px;align-items:flex-start}
 #ref{height:150px;background-repeat:no-repeat;margin-bottom:6px;border-radius:4px}
-#paper{display:block;touch-action:none;border-radius:4px} #paper.grey{background:repeating-conic-gradient(#fff 0 25%,#ccc 0 50%) 0 0/20px 20px}
+#paper{display:block;touch-action:none;border-radius:4px}
 #side{width:250px;flex:none}
 #side h4{margin:8px 0 3px;font-size:13px}
 #palette button,#mixing button{width:30px;height:30px;border:2px solid #fff;border-radius:50%;margin:0 3px 4px 0} #side .on{border-color:#222;outline:2px solid #222}
 .buckets #palette button,.buckets #mixing button{border-radius:4px 4px 9px 9px;height:36px;border-color:#555}
+#sizes button{width:40px;height:40px;margin:0 3px 4px 0;border:2px solid #999;border-radius:8px;background:#fff;display:inline-flex;align-items:center;justify-content:center} #sizes i{background:#222;border-radius:50%;display:block}
 #settings label{display:block;margin:3px 0} #settings input{width:120px;vertical-align:middle} #settings label>span:first-child{display:inline-block;width:62px} #settings span{display:inline-block;width:42px}
 #side .wide{display:block;width:100%;margin:3px 0;padding:5px;border:1px solid #777;border-radius:6px;background:#f4f4f4}
 </style></head><body>
@@ -30,8 +31,9 @@ button{font:inherit;cursor:pointer}
   <div id="side">
     <h4>Colours of its picture</h4><div id="palette"></div>
     <h4>Colours to mix</h4><div id="mixing"></div>
-    <p id="bucket-help" style="margin:2px 0;font-size:12px;color:#555">Game brushes: each colour is a bucket. Tap: full. Hold: a third, two thirds, full. Full = strong paint; a wet brush holds that much paint.</p>
-    <h4>Settings</h4><div id="settings"><button id="like" class="wide">Like the picture</button></div>
+    <p id="bucket-help" style="margin:2px 0;font-size:12px;color:#555">Each colour is a bucket. Tap: full. Hold: a third, two thirds, full. Full = solid paint, a third = see-through; on wet brushes also fresh paint against mixing. Slow strokes press harder.</p>
+    <div id="size-box" hidden><h4>Size</h4><div id="sizes"></div></div>
+    <h4 id="settings-head">Settings</h4><div id="settings"><button id="like" class="wide">Like the picture</button></div>
     <h4>Paper</h4><button id="paperpic" class="wide">Paper of the picture</button><button id="fill" class="wide">Grey paper</button><button id="clear" class="wide">White paper</button>
   </div>
 </div>
@@ -46,20 +48,24 @@ const ASSETS = /*%ASSETS%*/{};
 const MIXBOX_LUT = /*%MIXBOX_LUT%*/'';  // Mixbox's table as RGB bytes, gzipped (../lib/mixbox, CC BY-NC 4.0)  // tips and textures the presets name: file name -> data URL
 const DYE = ['Markers'];  // families whose ink is dye: a stroke darkens where it comes back over itself (owner 30 Nov: every marker does that on paper)
 const LAYER_GREY = [150, 150, 150];  // what the erasers take away: an even grey, so the checkerboard shows where the paper is erased
-const cv = document.getElementById('paper'), g = cv.getContext('2d', { desynchronized: true });
+const cv = document.getElementById('paper'), g = cv.getContext('2d', { desynchronized: true, alpha: false });  // opaque: a low-latency canvas with see-through
+// pixels shows them black on Windows (owner 1 Dec: the white paper was black), so the page lays the layer on the paper's colour itself (present)
 let layer, view, brush, chosen, strength = 1, paintLoad = 1, assets = {};
 
 // SECTION: ASSETS -- tips and textures decoded once: pictures (png, svg) to pixels, GIMP brushes (gbr, gih) read by the core
 async function loadAssets() {
   KritaBrush.useMixbox(new Uint8Array(await new Response((await fetch('data:application/gzip;base64,' + MIXBOX_LUT)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()));
-  for (const [name, url] of Object.entries(ASSETS)) {
-    if (/\.(gbr|gih)$/.test(name)) { const b = new Uint8Array(await new Response((await fetch(url)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); assets[name] = name.endsWith('.gih') ? { gih: KritaBrush.readGih(b) } : { gbr: KritaBrush.readGbr(b) }; continue; }
-    const img = new Image(); img.src = url; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.naturalWidth || 256; c.height = img.naturalHeight || 256;
-    const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
-    assets[name] = { image: { w: c.width, h: c.height, px: x.getImageData(0, 0, c.width, c.height).data } };
-  }
+  if (!CANDIDATES) for (const name of Object.keys(ASSETS)) await decode(name);  // the tools page decodes a brush's tips when it is chosen (hundreds of brushes)
 }
+async function decode(name) {  // one tip or texture, once
+  if (assets[name] || !ASSETS[name]) return; const url = ASSETS[name];
+  if (/\.(gbr|gih)$/.test(name)) { const b = new Uint8Array(await new Response((await fetch(url)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); assets[name] = name.endsWith('.gih') ? { gih: KritaBrush.readGih(b) } : { gbr: KritaBrush.readGbr(b) }; return; }
+  const img = new Image(); img.src = url; await img.decode();
+  const c = document.createElement('canvas'); c.width = img.naturalWidth || 256; c.height = img.naturalHeight || 256;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+  assets[name] = { image: { w: c.width, h: c.height, px: x.getImageData(0, 0, c.width, c.height).data } };
+}
+const named = p => [...p.text.matchAll(/filename="([^"]+)"/g)].map(m => m[1]).concat([...p.text.matchAll(/^Texture\/Pattern\/Name = (.+)$/gm)].map(m => m[1]));  // the tips and textures a preset names
 
 // SECTION: PAPER -- the layer painted on, and what is shown
 function sizePaper() {  // the room the window leaves under the buttons and the picture strip, beside the side column; made once, at least 880 x 300
@@ -70,17 +76,38 @@ function sizePaper() {  // the room the window leaves under the buttons and the 
   document.getElementById('ref').style.width = cv.width + 'px';
 }
 let paperColour = [255, 255, 255];
+let shownBuf = null, shown32 = null;
+function present(img, x = 0, y = 0, w = cv.width, h = cv.height) {  // that part of img laid on the paper's colour, onto the screen
+  if (!shownBuf || shownBuf.width < w || shownBuf.height < h) { shownBuf = new ImageData(Math.max(w, shownBuf ? shownBuf.width : 0), Math.max(h, shownBuf ? shownBuf.height : 0)); shown32 = new Uint32Array(shownBuf.data.buffer); }
+  const out = shownBuf.data, src = img.data, src32 = img.data32 ||= new Uint32Array(src.buffer), W = cv.width, BW = shownBuf.width, [pr, pg, pb] = paperColour, HM = layer.data.height, c = [0, 0, 0];  // HM: impasto's height map (KisColorSmudgeStrategyLightness)
+  const paper32 = new Uint32Array(Uint8Array.from([pr, pg, pb, 255]).buffer)[0];
+  for (let j = 0; j < h; j++) for (let p = (y + j) * W + x, q = j * BW, e = p + w; p < e; p++, q++) {
+    const i = p * 4, a = src[i + 3];
+    if (!a) { shown32[q] = paper32; continue; }  // bare paper
+    if (HM && HM[p * 2 + 1]) { c[0] = src[i]; c[1] = src[i + 1]; c[2] = src[i + 2]; KritaBrush.modulateLightness(c, HM[p * 2], HM[p * 2 + 1]); }  // the paint's ridges lit and shaded
+    else if (a === 255) { shown32[q] = src32[p]; continue; }  // solid paint
+    else { c[0] = src[i]; c[1] = src[i + 1]; c[2] = src[i + 2]; }
+    const o = q * 4; out[o] = pr + ((c[0] - pr) * a + 127) / 255; out[o + 1] = pg + ((c[1] - pg) * a + 127) / 255; out[o + 2] = pb + ((c[2] - pb) * a + 127) / 255; out[o + 3] = 255;
+  }
+  g.putImageData(shownBuf, x, y, 0, 0, w, h);
+}
 function fill(rgba) {  // a fresh layer of that colour and alpha
   layer = g.createImageData(cv.width, cv.height); view = g.createImageData(cv.width, cv.height);
   for (let i = 0; i < layer.data.length; i += 4) layer.data.set(rgba, i);
-  g.clearRect(0, 0, cv.width, cv.height); g.putImageData(layer, 0, 0);
+  present(layer);
 }
 function paper(rgb) {  // a paper of that colour with nothing on it: the layer is empty, so a wet brush never takes the paper up as paint (as in Krita on a new layer)
-  paperColour = rgb; cv.classList.remove('grey'); cv.style.background = 'rgb(' + rgb + ')'; fill([...rgb, 0]);
+  paperColour = rgb; fill([...rgb, 0]);
 }
 
-function choose(p) {  // the preset with its own numbers, at the strength its picture shows
-  chosen = p; brush = KritaBrush.fromPreset(p.text); brush.dye = DYE.includes(p.family); KritaBrush.prepare(brush, assets); strength = p.strength; paintLoad = 1; showSettings();
+function choose(p) {  // the preset with its own numbers, at the strength its picture shows; on the tools page at the player's size, bucket and colour
+  chosen = p; brush = KritaBrush.fromPreset(p.text); brush.dye = DYE.includes(p.family) || p.family === 'Marker'; brush.glaze = p.family === 'Watercolour';  // markers darken over themselves; watercolour washes mix with the paint under them
+  if (CANDIDATES) { if (named(p).some(n => ASSETS[n] && !assets[n])) { loading = Promise.all(named(p).map(decode)).then(() => { loading = null; if (chosen === p) choose(p); }); return; }  // its tips first
+    asTool(); KritaBrush.prepare(brush, assets);
+    warmUp();
+    for (const b of document.querySelectorAll('#presets .tile')) b.classList.toggle('on', b.id === 'p-' + p.id); return; }
+  KritaBrush.prepare(brush, assets); for (const more = KritaBrush.warm(brush, assets); more(););  // the brushes page makes every picture now
+  strength = p.strength; paintLoad = 1; showSettings();
   for (const b of document.querySelectorAll('#presets .tile')) b.classList.toggle('on', b.id === 'p-' + p.id);
   for (const b of document.querySelectorAll('#strong .tile, #soft .tile')) b.classList.remove('on');
   const sat = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v); };
@@ -88,6 +115,12 @@ function choose(p) {  // the preset with its own numbers, at the strength its pi
   colours('palette', p.palette, fam.picture ? p.palette.slice(1).reduce((a, c) => sat(c) > sat(a) ? c : a, p.palette[p.palette.length > 1 ? 1 : 0]) : p.palette[1]);  // its picture's liveliest colour to start, else black
   if (fam.picture) { ref.style.backgroundImage = 'url(' + fam.picture + ')'; ref.style.backgroundSize = fam.width * fam.zoom + 'px auto'; ref.style.backgroundPosition = `-${p.row[0]}px -${p.row[1]}px`; }
   else { ref.style.backgroundImage = 'url(' + p.icon + ')'; ref.style.backgroundSize = '150px 150px'; ref.style.backgroundPosition = '0 0'; }  // no picture in the manual: the preset's own
+}
+
+function warmUp() {  // a big tip's other pictures and sizes, made in slices while nobody paints (KritaBrush.warm)
+  const more = KritaBrush.warm(brush, assets), held = brush, size = SIZES[sizeAt];
+  const step = () => { if (brush !== held || size !== SIZES[sizeAt]) return; if (stroke) return setTimeout(step, 50); const t = performance.now(); while (performance.now() - t < 6) if (!more()) { warming = false; return; } setTimeout(step, 0); };
+  warming = true; setTimeout(step, 0);
 }
 
 // SECTION: SETTINGS -- the everyday settings (owner 26 Nov): each slider changes one of the chosen preset's own numbers; strength is the pen pressure
@@ -163,6 +196,7 @@ function pickGame(p, soft, button) {  // the Krita preset, made soft for the sof
   fromBucket(); button.classList.add('on');
 }
 function fromBucket() {  // the chosen bucket's level: a wet brush's paint, any other brush's strength
+  if (CANDIDATES) return asTool();
   if (!gameBrush) return;
   const b = document.querySelector('#palette .on, #mixing .on'), level = b ? +b.dataset.level : 1;
   if (brush.smudge) paintLoad = level; else strength = level;
@@ -177,8 +211,29 @@ function mode(game) {  // the game's brushes, or every Krita brush
 document.getElementById('mode-game').onclick = () => mode(true);
 document.getElementById('mode-krita').onclick = () => mode(false);
 
+// SECTION: TOOLS PAGE -- the candidates page (owner 1 Dec) works as the game will, by his edicts: the finger's speed is the pressure, the bucket is how
+// much paint (full is solid, a third see-through; on a wet brush also how much fresh colour goes on against mixing with what is there), the size
+// buttons are the size. Changing brush keeps the colour, the bucket and the size.
+const SIZES = [16, 32, 56, 96, 160];  // the game's five sizes (radius 8 to 80) as diameters
+let sizeAt = 1;
+function asTool() {  // the chosen brush at the player's size and bucket
+  if (loading) return;  // set when its tips are read (choose)
+  SETTINGS[0].set(SIZES[sizeAt]);
+  const b = document.querySelector('#palette .on, #mixing .on'), level = b ? +b.dataset.level : 1;
+  brush.opacity.value = level; strength = 'speed';
+  if (brush.smudge) {  // wet: the bucket is the paint on the brush and how much of each dab is fresh colour; the rest mixes with what is under it
+    paintLoad = level; brush.smudge.colorRate.on = true; brush.smudge.colorRate.value = level; brush.smudge.rate.on = true;
+  }
+}
+function sizeButtons() {
+  document.getElementById('size-box').hidden = false; for (const id of ['settings', 'settings-head']) document.getElementById(id).hidden = true;
+  SIZES.forEach((d, k) => { const b = document.createElement('button'), dot = document.createElement('i'); b.id = 'size-' + k; dot.style.width = dot.style.height = 6 + 5 * k + 'px'; b.appendChild(dot);
+    b.onclick = () => { sizeAt = k; for (const x of document.querySelectorAll('#sizes button')) x.classList.toggle('on', x === b); asTool(); if (!loading) warmUp(); }; document.getElementById('sizes').appendChild(b); });
+  document.getElementById('size-' + sizeAt).classList.add('on');
+}
+
 // SECTION: PAINTING -- one finger or the mouse paints a stroke with the chosen brush
-let stroke = null;
+let stroke = null, loading = null, warming = false;  // warming: a big tip's other pictures are still being made  // loading: the chosen brush's tips are being read; no stroke until they are
 let colour = '#202020';
 function colours(where, list, pick) {  // a row of colour buttons; a tap picks the colour a stroke paints with
   const box = document.getElementById(where); box.innerHTML = '';
@@ -194,10 +249,11 @@ function colours(where, list, pick) {  // a row of colour buttons; a tap picks t
   }
 }
 const LEVELS = [1 / 3, 2 / 3, 1];
+const NO_PICTURE_COLOURS = ['#ffffff', '#202020'];  // the tools page's own colours beside the mixing ones
 const MIXING = ['#1e88e5', '#fdd835', '#e53935', '#ffffff', '#202020'];  // blue, yellow, red, white, black: to see how wet paints mix
 const hex = () => [1, 3, 5].map(i => parseInt(colour.slice(i, i + 2), 16));
 const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-function show() { for (const box of stroke.shown(view)) g.putImageData(view, 0, 0, ...box); }
+function show() { for (const box of stroke.shown(view)) present(view, ...box); }
 // Krita's position history (KisPaintOpUtils::PositionHistory): where the mouse hovered, for the first dab's angle; a touch starts with none
 const hover = { first: null, second: null, push(p) {
   if (!this.second) { this.first = this.second = p; return p; }
@@ -206,7 +262,7 @@ const hover = { first: null, second: null, push(p) {
   return this.first;
 } };
 cv.onpointerdown = e => {
-  if (stroke) return; cv.setPointerCapture(e.pointerId);
+  if (stroke || loading) return; cv.setPointerCapture(e.pointerId);
   const p = at(e); if (e.pointerType !== 'mouse') hover.first = hover.second = p;
   stroke = KritaBrush.stroke(layer, brush, hex(), assets, strength, paintLoad); stroke.id = e.pointerId; stroke.down(...p, e.timeStamp, hover.push(p));
   const held = stroke, frame = t => { if (stroke !== held) return; stroke.tick(performance.now()); show(); requestAnimationFrame(frame); };  // the airbrush and the pause that ends a curve
@@ -217,7 +273,7 @@ cv.onpointermove = e => {
   if (e.pointerId !== stroke.id) return;
   for (const c of e.getCoalescedEvents?.() || [e]) stroke.move(...at(c), c.timeStamp);  // shown at the next frame (requestAnimationFrame), once however many moves came
 };
-cv.onpointerup = cv.onpointercancel = e => { if (!stroke || e.pointerId !== stroke.id) return; stroke.end(); stroke = null; g.putImageData(layer, 0, 0); };
+cv.onpointerup = cv.onpointercancel = e => { if (!stroke || e.pointerId !== stroke.id) return; stroke.end(); stroke = null; present(layer); };
 
 function family(f, p = f.presets[0]) {
   const box = document.getElementById('presets'); box.innerHTML = '';
@@ -225,7 +281,7 @@ function family(f, p = f.presets[0]) {
   for (const p of f.presets) box.appendChild(tile('p-' + p.id, p.icon, kritaName(p), p.pack || '', () => choose(p)));
   choose(p);
 }
-document.getElementById('fill').onclick = () => { paperColour = [255, 255, 255]; cv.style.background = ''; cv.classList.add('grey'); fill([...LAYER_GREY, 255]); };  // grey paint, for the erasers
+document.getElementById('fill').onclick = () => { paperColour = [255, 255, 255]; fill([...LAYER_GREY, 255]); };  // grey paint, for the erasers (erased shows white paper)
 document.getElementById('paperpic').onclick = () => paper([1, 3, 5].map(i => parseInt(chosen.palette[0].slice(i, i + 2), 16)));
 document.getElementById('clear').onclick = () => paper([255, 255, 255]);
 loadAssets().then(() => {  // the paper is kept when another brush is chosen, so one brush can paint and another smudge or erase it
@@ -234,7 +290,10 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
     const b = document.createElement('button'); b.id = 'f-' + f.name.replace(/\W+/g, '_'); b.textContent = f.name; b.onclick = () => family(f); document.getElementById('families').appendChild(b);
   }
   family(FAMILIES[0]);
-  if (CANDIDATES) { document.getElementById('modes').hidden = true; mode(false); } else { gameBrushes(); mode(true); }
+  if (CANDIDATES) {  // the tools page: colours stay put (white, black and the mixing colours), the colour buttons are buckets
+    document.getElementById('modes').hidden = true; document.getElementById('paperpic').hidden = true; colours('palette', NO_PICTURE_COLOURS, '#202020');
+    sizeButtons(); mode(false); document.getElementById('side').classList.add('buckets'); document.getElementById('bucket-help').hidden = false;
+  } else { gameBrushes(); mode(true); }
   sizePaper(); paper([255, 255, 255]);
   window.__kb.ready = true;
 });
@@ -242,12 +301,14 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
 // SECTION: TEST HOOKS -- read-only views for the flow tests (tools/flows.py, KRITA BRUSHES)
 const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 window.__kb = {
-  ready: false, btn: id => centre(document.getElementById(id)), refShown: () => chosen.id,
+  ready: false, loading: () => !!loading, warming: () => warming, btn: id => { const e = document.getElementById(id); e.scrollIntoView({ block: 'nearest' }); return centre(e); }, refShown: () => chosen.id,  // btn: a tile scrolled out of its menu is scrolled in, as he would
   value: k => ({ diameter: brush.tip.gen.diameter, ratio: brush.tip.gen.ratio, hfade: brush.tip.gen.hfade, vfade: brush.tip.gen.vfade, spacing: brush.tip.spacing,
-    autoSpacingCoeff: brush.tip.autoSpacingCoeff, opacity: brush.opacity.value, flow: brush.flow.value, strength, paintLoad, pictureStrength: chosen.strength, randomReach: brush.scatter.on && (brush.scatterX || brush.scatterY) || (g => !!g && g.cells.length > 1 && g.selection === 'random')(assets[brush.tip.file]?.gih) || brush.tip.density < 1 || brush.tip.randomness > 0 })[k],  // scatter, a tip of several pictures picked at random, or a tip of random pixels
+    autoSpacingCoeff: brush.tip.autoSpacingCoeff, opacity: brush.opacity.value, flow: brush.flow.value, strength, paintLoad, pictureStrength: chosen.strength, randomReach: brush.scatter.on && (brush.scatterX || brush.scatterY) || (g => !!g && g.cells.length > 1 && g.selection === 'random')(assets[brush.tip.file]?.gih) || brush.tip.density < 1 || brush.tip.randomness > 0 || !!brush.spray })[k],  // scatter, a tip of several pictures picked at random, a tip of random pixels, or spray particles
   box: id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; },
   curve: n => brush[n].raw[0].curve.split(';').filter(Boolean).map(p => p.split(',').map(Number)),
   screenOf: (x, y) => { const r = cv.getBoundingClientRect(); return [r.left + x, r.top + y]; },
+  hist: () => { const H = layer.data.height, h = new Array(16).fill(0); if (!H) return null; for (let i = 0; i < H.length; i += 2) if (H[i + 1] > 200) h[H[i] >> 4]++; return h; },
+  heights: () => { const H = layer.data.height; if (!H) return null; let n = 0, lo = 255, hi = 0; for (let i = 0; i < H.length; i += 2) if (H[i + 1]) { n++; lo = Math.min(lo, H[i]); hi = Math.max(hi, H[i]); } return [n, lo, hi]; },
   alpha: (x, y) => layer.data[(Math.round(y) * cv.width + Math.round(x)) * 4 + 3] / 255,
   color: (x, y) => { const i = (Math.round(y) * cv.width + Math.round(x)) * 4, a = layer.data[i + 3] / 255; return [0, 1, 2].map(k => Math.round(layer.data[i + k] * a + paperColour[k] * (1 - a))); },  // what is seen: the layer on the paper
 };

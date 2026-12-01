@@ -1,0 +1,74 @@
+engine = hatchingbrush
+CompositeOp = normal
+CrosshatchingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+CrosshatchingUseCurve = true
+CrosshatchingUseSameCurve = true
+CrosshatchingValue = 1
+CurveCrosshatching = 0,0;1,1;
+CurveOpacity = 0,0;1,1;
+CurveSeparation = 0,0;1,1;
+CurveSize = 0,0;1,1;
+CurveThickness = 0,0;1,1;
+CustomCrosshatching = true
+CustomOpacity = true
+CustomSeparation = true
+CustomSize = true
+CustomThickness = true
+Hatching/Version = 2
+Hatching/angle = 45
+Hatching/bool_antialias = true
+Hatching/bool_minusthenplus = false
+Hatching/bool_moirepattern = false
+Hatching/bool_nocrosshatching = false
+Hatching/bool_opaquebackground = false
+Hatching/bool_perpendicular = true
+Hatching/bool_plusthenminus = false
+Hatching/bool_subpixelprecision = true
+Hatching/origin_x = 50
+Hatching/origin_y = 50
+Hatching/separation = 6
+Hatching/separationintervals = 5
+Hatching/thickness = 5.9
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+KisPresisionOption/precisionLevel = 1
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 2
+PressureCrosshatching = false
+PressureMirror = false
+PressureOpacity = false
+PressureSeparation = false
+PressureSize = true
+PressureTexture/Strength/ = false
+PressureThickness = false
+SeparationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SeparationUseCurve = true
+SeparationUseSameCurve = true
+SeparationValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+Texture/Pattern/Enabled = false
+ThicknessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ThicknessUseCurve = true
+ThicknessUseSameCurve = true
+ThicknessValue = 1
+VerticalMirrorEnabled = false
+brush_definition = <Brush type="auto_brush" useAutoSpacing="0" randomness="0" density="1" autoSpacingCoeff="1" BrushVersion="2" spacing="0.1" angle="0"> <MaskGenerator ratio="1" type="circle" vfade="1" id="default" spikes="2" antialiasEdges="0" hfade="1" diameter="41"/> </Brush>
+paintop = hatchingbrush
+requiredBrushFile = 
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

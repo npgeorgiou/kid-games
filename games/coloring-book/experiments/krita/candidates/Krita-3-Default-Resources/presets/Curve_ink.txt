@@ -1,0 +1,24 @@
+engine = curvebrush
+CompositeOp = normal
+Curve/curvesOpacity = 1
+Curve/interval = 30
+Curve/lineWidth = 1
+Curve/makeConnection = true
+Curve/minimumDistance = 10
+Curve/mode = 1
+Curve/smoothing = true
+Curve/strokeHistorySize = 10
+Curves opacitySensor = <!DOCTYPE params> <params id="pressure"/>
+Curves opacityUseCurve = true
+Curves opacityValue = 1
+Line widthSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"> <curve>0,0.0401606;0.62249,0.353414;1,1;</curve> </ChildSensor> <ChildSensor id="speed"> <curve>0,0.0401606;0.361446,0.590362;1,1;</curve> </ChildSensor> </params>
+Line widthUseCurve = true
+Line widthValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.5,1;</curve> </params>
+OpacityUseCurve = false
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 2
+PressureCurves opacity = false
+PressureLine width = false
+paintop = curvebrush

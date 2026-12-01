@@ -1,807 +1,2127 @@
 [
- [
-  "Acrylic",
-  [
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "f)_Bristles-1_Details"
-   ],
-   [
-    "RGBA-brushes",
-    "RGBA brushes",
-    "m)_RGBA_01_Thick-dry"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Basic_mix"
-   ],
-   [
-    "memileo-360light-05",
-    "memileo 360light 05",
-    "memileo 360light Knife smooth B"
-   ],
-   [
-    "Sketch-V2",
-    "Sketch V2",
-    "c) SK2-08 FlatGrad"
-   ],
-   [
-    "memileo-Impasto-Brushes-1-0",
-    "memileo-Impasto-Brushes-1.0",
-    "memileo 09 Knife - Flat Rough"
-   ],
-   [
-    "Krita-5-x-Expansion-Pack-BrushPresets-RC10",
-    "Krita 5.x Expansion Pack BrushPresets RC10",
-    "Ico) Drw) Discard Brush"
-   ]
-  ]
- ],
- [
-  "Watercolour",
-  [
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "j)_Watercolor_Fringe"
-   ],
-   [
-    "WATERC-stylus-and-mouse",
-    "WATERC stylus and mouse",
-    "j)_WaterC_Basic_Lines-Dry"
-   ],
-   [
-    "Lur-Noise-s-Brush-pack",
-    "Lur Noise's Brush pack",
-    "Watercolor"
-   ],
-   [
-    "GDQuest-krita-free-brushes",
-    "GDQuest krita-free-brushes",
-    "GDquest_Watercolor_Sponge_Ink_Grainy_2"
-   ],
-   [
-    "WATERC-stylus-and-mouse",
-    "WATERC stylus and mouse",
-    "j)_WaterC_Basic_Round-Fringe_02"
-   ]
-  ]
- ],
- [
-  "Crayon (oil pastel)",
-  [
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "h)_Chalk_Details"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Pastel_texture_large"
-   ],
-   [
-    "Charcoal-KA",
-    "Charcoal KA",
-    "h)_Charcoal_01_Draw-Detail"
-   ],
-   [
-    "Krita-5-x-Extra-Pack-CullInk-RC6",
-    "Krita 5.x Extra Pack CullInk RC6",
-    "Ico) Drw) DCharcoal Shadow"
-   ],
-   [
-    "Crayons-V1",
-    "Crayons V1",
-    "h)_Crayon_01_Details"
-   ],
-   [
-    "2020-Classic-Chalk",
-    "2020 Classic Chalk",
-    "h)_Chalk_Basic_Bit-Of-Dust"
-   ],
-   [
-    "Valmelma-s-Crayons-and-pencils-2",
-    "Valmelma's Crayons and pencils 2",
-    "6 Pastel"
-   ],
-   [
-    "ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
-    "ALLBRUSHES Fizzyflower EssentialBrushesVer2",
-    "Essential Paint contex2"
-   ],
-   [
-    "GDQuest-krita-free-brushes",
-    "GDQuest krita-free-brushes",
-    "GDquest_chalk_rough"
-   ],
-   [
-    "Chalks-krita",
-    "Chalks krita",
-    "h)_Chalk_Dirty_Area-Cover"
-   ],
-   [
-    "Hard-Charcoals",
-    "Hard Charcoals",
-    " 1-Charcoal BLOCK"
-   ],
-   [
-    "BenR-Brushes-2023-10",
-    "BenR Brushes 2023 10",
-    "rch) Drychalk"
-   ],
-   [
-    "taro-0-krita-brushes",
-    "taro-0 krita-brushes",
-    "deevad A6 crayon"
-   ],
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "h)_Chalk_Grainy"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Pastel_texture_thin"
-   ],
-   [
-    "Charcoal-KA",
-    "Charcoal KA",
-    "h)_Charcoal_02_Pencil-SoftGrain"
-   ],
-   [
-    "Krita-5-x-Extra-Pack-CullInk-RC6",
-    "Krita 5.x Extra Pack CullInk RC6",
-    "Ico) Drw) DCharcoal"
-   ],
-   [
-    "Rakurri-Brush-Set-V2-0",
-    "Rakurri Brush Set V2.0",
-    "rch) Roughchalk"
-   ],
-   [
-    "Crayons-V1",
-    "Crayons V1",
-    "h)_Crayon_02_Basic"
-   ],
-   [
-    "2020-Classic-Chalk",
-    "2020 Classic Chalk",
-    "h)_Chalk_Basic_Block-Melted"
-   ]
-  ]
- ],
- [
-  "Pencil",
-  [
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "c)_Pencil-1_Hard"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Pencil_2B"
-   ],
-   [
-    "RM-Sketch-V1",
-    "RM Sketch V1",
-    "RM_Pencil_2B"
-   ],
-   [
-    "Sketch-V2",
-    "Sketch V2",
-    "c) SK2-01 2B Details"
-   ],
-   [
-    "memileo-Brushes",
-    "memileo Brushes",
-    "memileo Pencil (deevad texture)"
-   ],
-   [
-    "Krita-5-x-Expansion-Pack-BrushPresets-RC10",
-    "Krita 5.x Expansion Pack BrushPresets RC10",
-    "Ico) Drw) Canvas Penciler B"
-   ],
-   [
-    "SK-V1",
-    "SK V1",
-    "c)_SK-01_Mech-Pencil"
-   ],
-   [
-    "Rakurri-Brush-Set-V2-0",
-    "Rakurri Brush Set V2.0",
-    "rpe) Hard Dynamic Pencil"
-   ],
-   [
-    "Deevad-25-01",
-    "Deevad 25.01",
-    "c1) Pencil H Sketch - deevad 25"
-   ],
-   [
-    "Deevad-deevad-krita-brushpresets",
-    "Deevad deevad-krita-brushpresets",
-    "deevad 2b used old brush"
-   ],
-   [
-    "Lur-Noise-s-Brush-pack",
-    "Lur Noise's Brush pack",
-    "Digital pencil"
-   ],
-   [
-    "Valmelma-s-Crayons-and-pencils-2",
-    "Valmelma's Crayons and pencils 2",
-    "2 Sketch Pencil"
-   ],
-   [
-    "ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
-    "ALLBRUSHES Fizzyflower EssentialBrushesVer2",
-    "Essential Paint Drawingpencil2"
-   ],
-   [
-    "GDQuest-krita-free-brushes",
-    "GDQuest krita-free-brushes",
-    "GDquest_Ink_Sketch"
-   ],
-   [
-    "Experimental-brushes",
-    "Experimental brushes",
-    "MG b) soft pencil"
-   ],
-   [
-    "SK3-NO-TILT",
-    "SK3 NO TILT",
-    "c) SK3-08 B Tone"
-   ],
-   [
-    "nylnook-v2-gen",
-    "nylnook-v2-gen",
-    "Nylnook Pencil"
-   ],
-   [
-    "taro-0-krita-brushes",
-    "taro-0 krita-brushes",
-    "deevad E001 digital coloring sketch round"
-   ],
-   [
-    "Outer-Mind-line-and-watercolor-minipack",
-    "Outer Mind line and watercolor minipack",
-    "ompc) pencil"
-   ],
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "c)_Pencil-2"
-   ]
-  ]
- ],
- [
-  "Marker",
-  [
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "e)_Marker_Chisel_Smooth"
-   ],
-   [
-    "Ink-Pro-Artist",
-    "Ink Pro Artist",
-    "inkP 12 Marker Tiny"
-   ],
-   [
-    "Krita-5-x-Expansion-Pack-BrushPresets-RC10",
-    "Krita 5.x Expansion Pack BrushPresets RC10",
-    "Ico) Drw) Cover Marker"
-   ],
-   [
-    "Valmelma-s-Markers-and-pens",
-    "Valmelma's Markers and pens",
-    "1 rectMarker"
-   ],
-   [
-    "nylnook-v2-gen",
-    "nylnook-v2-gen",
-    "Nylnook Poska Round"
-   ],
-   [
-    "nylnook-v2-art",
-    "nylnook-v2-art",
-    "Nylnook Poska Square"
-   ],
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "e)_Marker_Details"
-   ],
-   [
-    "Ink-Pro-Artist",
-    "Ink Pro Artist",
-    "inkP 13 Marker Small"
-   ],
-   [
-    "Valmelma-s-Markers-and-pens",
-    "Valmelma's Markers and pens",
-    "3 roundMarker"
-   ],
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "e)_Marker_Dry"
-   ],
-   [
-    "Ink-Pro-Artist",
-    "Ink Pro Artist",
-    "inkP 14 Marker Fine"
-   ],
-   [
-    "nylnook-v2-gen",
-    "nylnook-v2-gen",
-    "Nylnook Poska Triangle G"
-   ],
-   [
-    "Frog-markers-v4",
-    "Frog markers v4",
-    "Marker Frog - Faded v3"
-   ],
-   [
-    "Ink-Pro-Artist",
-    "Ink Pro Artist",
-    "inkP 15 Marker Medium"
-   ],
-   [
-    "Frog-markers-v4",
-    "Frog markers v4",
-    "Marker Frog - Juicier "
-   ],
-   [
-    "Ink-Pro-Artist",
-    "Ink Pro Artist",
-    "inkP 16 Marker Bold"
-   ],
-   [
-    "Frog-markers-v4",
-    "Frog markers v4",
-    "Marker Frog - Juicier  v2"
-   ],
-   [
-    "Frog-markers-v4",
-    "Frog markers v4",
-    "Marker Frog - Scratchy Faded v3"
-   ],
-   [
-    "Frog-markers-v4",
-    "Frog markers v4",
-    "Marker Frog - Scratchy Faded v4"
-   ],
-   [
-    "Frog-markers-v4",
-    "Frog markers v4",
-    "Marker Frog - Weird wet brush"
-   ]
-  ]
- ],
- [
-  "Simple",
-  [
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "b)_Airbrush_Soft"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Basic_circle"
-   ],
-   [
-    "Airbrush2021",
-    "Airbrush2021",
-    "b)_Airbrush-Real"
-   ],
-   [
-    "FX-01",
-    "FX 01",
-    "b) Airbrush Base"
-   ],
-   [
-    "Deevad-25-01",
-    "Deevad 25.01",
-    "b2) Basic Size Fill Area - deevad 25"
-   ],
-   [
-    "Deevad-deevad-krita-brushpresets",
-    "Deevad deevad-krita-brushpresets",
-    "deevad 2f basic flow"
-   ],
-   [
-    "ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
-    "ALLBRUSHES Fizzyflower EssentialBrushesVer2",
-    "Essential Skins Hardpores2"
-   ],
-   [
-    "nylnook-v2-gen",
-    "nylnook-v2-gen",
-    "Nylnook Basic Fill"
-   ],
-   [
-    "nylnook-v2-art",
-    "nylnook-v2-art",
-    "Nylnook Basic Rotation"
-   ],
-   [
-    "taro-0-krita-brushes",
-    "taro-0 krita-brushes",
-    "deevad E002 basic flow"
-   ],
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "b)_Basic-1"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Basic_tip_default"
-   ],
-   [
-    "Rakurri-Brush-Set-V2-0",
-    "Rakurri Brush Set V2.0",
-    "rai) Supersoft"
-   ],
-   [
-    "Airbrush2021",
-    "Airbrush2021",
-    "b)_Airbrush-Real_Grain"
-   ],
-   [
-    "Deevad-25-01",
-    "Deevad 25.01",
-    "b4) Basic Size Pressure - deevad 25"
-   ],
-   [
-    "ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
-    "ALLBRUSHES Fizzyflower EssentialBrushesVer2",
-    "Essential Skins Hardpores"
-   ],
-   [
-    "nylnook-v2-gen",
-    "nylnook-v2-gen",
-    "Nylnook Basic Rotation G"
-   ],
-   [
-    "taro-0-krita-brushes",
-    "taro-0 krita-brushes",
-    "deevad E006 opaque filler"
-   ],
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "b)_Basic-2_Opacity"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Basic_tip_gaussian"
-   ]
-  ]
- ],
- [
-  "Ink",
-  [
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "d)_Ink-1_Precision"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Ink_ballpen"
-   ],
-   [
-    "inkT",
-    "inkT",
-    "inkT 01 Texture Powder"
-   ],
-   [
-    "Sketch-V2",
-    "Sketch V2",
-    "c) SK2-13 Sharpen ColPen"
-   ],
-   [
-    "Krita-5-x-Expansion-Pack-BrushPresets-RC10",
-    "Krita 5.x Expansion Pack BrushPresets RC10",
-    "Ico) Drw) Bic Pen"
-   ],
-   [
-    "Krita-5-x-Extra-Pack-CullInk-RC6",
-    "Krita 5.x Extra Pack CullInk RC6",
-    "Ico) Drw) Cotton Inker"
-   ],
-   [
-    "Rakurri-Brush-Set-V2-0",
-    "Rakurri Brush Set V2.0",
-    "rin) Discipline Ink"
-   ],
-   [
-    "Wolthera-Inking-Pack",
-    "Wolthera Inking Pack",
-    "Calligraphy_10degrees"
-   ],
-   [
-    "Deevad-25-01",
-    "Deevad 25.01",
-    "c4) Bristles Lineart - deevad 25"
-   ],
-   [
-    "Deevad-deevad-krita-brushpresets",
-    "Deevad deevad-krita-brushpresets",
-    "deevad 1e inking gpen"
-   ],
-   [
-    "Lur-Noise-s-Brush-pack",
-    "Lur Noise's Brush pack",
-    "Fineliner"
-   ],
-   [
-    "loose",
-    "loose",
-    "1)_Realistic_Standard_Ballpoint_EXPER"
-   ],
-   [
-    "Val-s-Realistic-Ink-Pen",
-    "Val's Realistic Ink Pen",
-    "!! Val's realistic ink pen"
-   ],
-   [
-    "Val-s-Realistic-Ink-Pen-V2",
-    "Val's Realistic Ink Pen V2",
-    "!! Val's realistic ink pen V2"
-   ],
-   [
-    "Valmelma-s-Markers-and-pens",
-    "Valmelma's Markers and pens",
-    "5 Cheap fineliner"
-   ],
-   [
-    "GDQuest-krita-free-brushes",
-    "GDQuest krita-free-brushes",
-    "GDquest_Ink_Brush"
-   ],
-   [
-    "GLITTER-GEL-PENS",
-    "GLITTER GEL PENS",
-    "GLITTER GEL PEN"
-   ],
-   [
-    "BenR-Brushes-2023-10",
-    "BenR Brushes 2023 10",
-    "d) Ink-2 Fineliner"
-   ],
-   [
-    "nylnook-v2-gen",
-    "nylnook-v2-gen",
-    "Nylnook Ink Detail"
-   ],
-   [
-    "nylnook-v2-art",
-    "nylnook-v2-art",
-    "Nylnook Ink Large Charlie"
-   ]
-  ]
- ],
- [
-  "Spray",
-  [
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Airbrush_linear"
-   ],
-   [
-    "Krita-5-x-Extra-Pack-CullInk-RC6",
-    "Krita 5.x Extra Pack CullInk RC6",
-    "Ico) Drw) Duster Line"
-   ],
-   [
-    "Rakurri-Brush-Set-V2-0",
-    "Rakurri Brush Set V2.0",
-    "rai) Airbrush"
-   ],
-   [
-    "Deevad-25-01",
-    "Deevad 25.01",
-    "b1) Airbrush - deevad 25"
-   ],
-   [
-    "Deevad-deevad-krita-brushpresets",
-    "Deevad deevad-krita-brushpresets",
-    "deevad 4a airbrush"
-   ],
-   [
-    "ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
-    "ALLBRUSHES Fizzyflower EssentialBrushesVer2",
-    "Essential Cloud DustCloud"
-   ],
-   [
-    "GDQuest-krita-free-brushes",
-    "GDQuest krita-free-brushes",
-    "GDquest_Airbrush"
-   ],
-   [
-    "Lilly-Mist-s-special-collection",
-    "Lilly Mist`s special collection",
-    "LM magic particles 2"
-   ],
-   [
-    "nylnook-v2-gen",
-    "nylnook-v2-gen",
-    "Nylnook Airbrush G"
-   ],
-   [
-    "nylnook-v2-art",
-    "nylnook-v2-art",
-    "Nylnook Airbrush"
-   ],
-   [
-    "taro-0-krita-brushes",
-    "taro-0 krita-brushes",
-    "deevad E5 splat drop"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Airbrush_linear_noisy"
-   ],
-   [
-    "Rakurri-Brush-Set-V2-0",
-    "Rakurri Brush Set V2.0",
-    "rbl) Speckles"
-   ],
-   [
-    "Deevad-deevad-krita-brushpresets",
-    "Deevad deevad-krita-brushpresets",
-    "deevad 6c stamp splat"
-   ],
-   [
-    "Lur-Noise-s-Brush-pack",
-    "Lur Noise's Brush pack",
-    "Noise"
-   ],
-   [
-    "ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
-    "ALLBRUSHES Fizzyflower EssentialBrushesVer2",
-    "Essential Cloud Mist"
-   ],
-   [
-    "GDQuest-krita-free-brushes",
-    "GDQuest krita-free-brushes",
-    "GDquest_Spray_Splatter_Round"
-   ],
-   [
-    "Lilly-Mist-s-special-collection",
-    "Lilly Mist`s special collection",
-    "LM magic high-tech"
-   ],
-   [
-    "taro-0-krita-brushes",
-    "taro-0 krita-brushes",
-    "deevad D1b Airbrush overlay"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Airbrush_pressure"
-   ]
-  ]
- ],
- [
-  "Shapes, patterns, odd",
-  [
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "t)_Shapes_Mecha"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "Bristles_hairy"
-   ],
-   [
-    "Krita-5-x-Extra-Pack-CullInk-RC6",
-    "Krita 5.x Extra Pack CullInk RC6",
-    "Ico) Alt) Graffiti Era"
-   ],
-   [
-    "FX-01",
-    "FX 01",
-    "y) Texture Rocks (Addition)"
-   ],
-   [
-    "SprayBrushes",
-    "SprayBrushes",
-    "y)_Spray_Dust-Dense"
-   ],
-   [
-    "Deevad-deevad-krita-brushpresets",
-    "Deevad deevad-krita-brushpresets",
-    "deevad 6i stamp crackles"
-   ],
-   [
-    "ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
-    "ALLBRUSHES Fizzyflower EssentialBrushesVer2",
-    "Essential Cloud Cloud10"
-   ],
-   [
-    "GDQuest-krita-free-brushes",
-    "GDQuest krita-free-brushes",
-    "GDquest_Rock_Texture_Details_Sharp"
-   ],
-   [
-    "Lilly-Mist-s-special-collection",
-    "Lilly Mist`s special collection",
-    "LM border branches (staight line) 1"
-   ],
-   [
-    "Experimental-brushes",
-    "Experimental brushes",
-    "MG t) glitter"
-   ],
-   [
-    "WaffleWarriors-Textured-Brushes-Sep29",
-    "WaffleWarriors Textured Brushes Sep29",
-    "ww fur big"
-   ],
-   [
-    "BenR-Brushes-2023-10",
-    "BenR Brushes 2023 10",
-    "PW5-07-dry-hairy"
-   ],
-   [
-    "taro-0-krita-brushes",
-    "taro-0 krita-brushes",
-    "deevad B1 Sponge Stamps"
-   ],
-   [
-    "Krita-4-Default-Resources",
-    "Krita 4 Default",
-    "t)_Shapes_Rounded"
-   ],
-   [
-    "Krita-3-Default-Resources",
-    "Krita 3 Default",
-    "FX_explode"
-   ],
-   [
-    "Krita-5-x-Expansion-Pack-BrushPresets-RC10",
-    "Krita 5.x Expansion Pack BrushPresets RC10",
-    "Ico) Alt) Banana Bread"
-   ],
-   [
-    "Krita-5-x-Extra-Pack-CullInk-RC6",
-    "Krita 5.x Extra Pack CullInk RC6",
-    "Ico) Alt) Veins Spread"
-   ],
-   [
-    "Wolthera-SFX-Pack-1-1",
-    "Wolthera SFX Pack 1 1",
-    "SFX_hearts"
-   ],
-   [
-    "SprayBrushes",
-    "SprayBrushes",
-    "y)_Spray_Dust-Medium"
-   ],
-   [
-    "Deevad-25-01",
-    "Deevad 25.01",
-    "y) Splatters Large - deevad 25"
-   ]
-  ]
- ]
+[
+"Acrylic",
+[
+[
+"ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
+"ALLBRUSHES Fizzyflower EssentialBrushesVer2",
+"Essential Paint Drawingpencil2"
+],
+[
+"ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
+"ALLBRUSHES Fizzyflower EssentialBrushesVer2",
+"Essential Paint contex2"
+],
+[
+"Deevad-25-01",
+"Deevad 25.01",
+"c4) Bristles Lineart - deevad 25"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2a paint sketch"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2b roller"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2c flat - 100"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2c flat - soft"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2c flat"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2d flat old"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2e big brush flat"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 3b paint brush"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 3c blend and paint"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 3c brush textured wet"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 3e blending"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 3f bristtle smear"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 3f smear"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6a stamp painting touch"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Blend_Round"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Blend_Smoky"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_OilPaint"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_OilPaint_Impressionist"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Paint_Flat"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Paint_Old_2"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Paint_Round_Dry"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Paint_Shade_Directional"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Paint_Soft"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Smear_Cloud"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Smear_Round"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Basic_mix"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Basic_mix_soft"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Basic_wet"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Basic_wet_soft"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Blender_Blur"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Block_bristles"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Block_mix_tilt"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Block_wet_tilt"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristle_Details"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristle_Large"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristle_Special_Blender"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristle_Squared"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristle_Tapered"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristle_Texture"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristle_frottis"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristles_hairy"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristles_mix"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristles_textured"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Bristles_wet"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Oils_bristle"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Rake_bristle_dry"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Smudge_block_tilt"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Smudge_rake"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Smudge_rake_2"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Smudge_soft"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Smudge_textured"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Sparkle_wet"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Sparkle_wet_soft"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Splat_mix_cells"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Splat_wet_cells"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"f)_Bristles-1_Details"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"f)_Bristles-2_Flat_Rough"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"f)_Bristles-3_Large_Smooth"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"f)_Bristles-4_Glaze"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"f)_Bristles-5_Flat"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"f)_Dry_Roller"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"g)_Dry_Bristles"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"g)_Dry_Bristles_Eroded"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"i)_Wet_Bristles"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"i)_Wet_Bristles_Rough"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"i)_Wet_Circle"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"i)_Wet_Paint"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"i)_Wet_Paint_Details"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"i)_Wet_Smear"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"i)_Wet_Textured_Soft"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"k)_Blender_Basic"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"k)_Blender_Blur"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"k)_Blender_Rake"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"k)_Blender_Smear"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"k)_Blender_Textured_Soft"
+],
+[
+"Krita-5-x-Extra-Pack-CullInk-RC6",
+"Krita 5.x Extra Pack CullInk RC6",
+"Ico) Drw) DCharcoal Shadow"
+],
+[
+"Krita-5-x-Extra-Pack-CullInk-RC6",
+"Krita 5.x Extra Pack CullInk RC6",
+"Ico) Drw) DCharcoal"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Blender_Branchy"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Blender_Dirtysmooth"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Blender_Frosty_backup_2020-06-05-212334"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Blender_Speckles"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Blender_Splatty_backup_2020-06-05-212407"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Pixelblend_Groom_backup_2020-06-05-221805"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Pixelblend_Intense_backup_2020-06-05-221856"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Pixelblend_Particly_backup_2020-06-05-221851"
+],
+[
+"Sketch-V2",
+"Sketch V2",
+"c) SK2-08 FlatGrad"
+]
+]
+],
+[
+"Impasto",
+[
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Smear_Impasto"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Oils_knife"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"i)_Wet_Knife"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"k)_Blender_Knife_Edge"
+],
+[
+"RGBA-brushes",
+"Krita RGBA",
+"m)_RGBA_01_Thick-dry"
+],
+[
+"RGBA-brushes",
+"Krita RGBA",
+"m)_RGBA_02_Thickpaint"
+],
+[
+"RGBA-brushes",
+"Krita RGBA",
+"m)_RGBA_03_Rake"
+],
+[
+"RGBA-brushes",
+"Krita RGBA",
+"m)_RGBA_04_Impasto"
+],
+[
+"RGBA-brushes",
+"Krita RGBA",
+"m)_RGBA_05_Impasto-details"
+],
+[
+"RGBA-brushes",
+"Krita RGBA",
+"m)_RGBA_06_Rock"
+],
+[
+"memileo-360light-05",
+"memileo 360light 05",
+"memileo 360light Knife smooth B"
+],
+[
+"memileo-Impasto-Brushes-1-0",
+"memileo-Impasto-Brushes-1.0",
+"memileo 09 Knife - Flat Rough"
+]
+]
+],
+[
+"Watercolour",
+[
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 3d watercolor"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Watercolor_Sponge"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Watercolor_Sponge_Ink_Grainy_2"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_water_waves"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Smudge_water"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"j)_Watercolor_Fringe"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"j)_Watercolor_Texture"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"j)_Waterpaint_Hard_Edges"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"j)_Waterpaint_Soft_Edges"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Water"
+],
+[
+"Krita-5-Default-Resources",
+"Krita 5 defaults",
+"j)_WaterC_Basic_Lines-Wet-Pattern"
+],
+[
+"Krita-5-Default-Resources",
+"Krita 5 defaults",
+"j)_WaterC_Basic_Round-Fringe_02"
+],
+[
+"Krita-5-Default-Resources",
+"Krita 5 defaults",
+"j)_WaterC_Basic_Round-Grain"
+],
+[
+"Krita-5-Default-Resources",
+"Krita 5 defaults",
+"j)_WaterC_Basic_Round-Grunge"
+],
+[
+"Krita-5-Default-Resources",
+"Krita 5 defaults",
+"j)_WaterC_Flat_Big-Grain_Tilt"
+],
+[
+"Krita-5-Default-Resources",
+"Krita 5 defaults",
+"j)_WaterC_Special_Blobs"
+],
+[
+"Krita-5-Default-Resources",
+"Krita 5 defaults",
+"j)_WaterC_Special_Splats"
+],
+[
+"Krita-5-Default-Resources",
+"Krita 5 defaults",
+"j)_WaterC_Spread_WideArea"
+],
+[
+"Krita-5-Default-Resources",
+"Krita 5 defaults",
+"j)_WaterC_Water-Pattern"
+],
+[
+"Lur-Noise-s-Brush-pack",
+"Lur Noise's Brush pack",
+"Watercolor"
+],
+[
+"Outer-Mind-line-and-watercolor-minipack",
+"Outer Mind line and watercolor minipack",
+"ompc) pencil"
+]
+]
+],
+[
+"Crayon (oil pastel)",
+[
+[
+"2020-Classic-Chalk",
+"2020 Classic Chalk",
+"h)_Chalk_Basic_Bit-Of-Dust"
+],
+[
+"2020-Classic-Chalk",
+"2020 Classic Chalk",
+"h)_Chalk_Basic_Block-Melted"
+],
+[
+"Chalks-krita",
+"Chalks krita",
+"h)_Chalk_Dirty_Area-Cover"
+],
+[
+"Crayons-V1",
+"Crayons V1",
+"h)_Crayon_01_Details"
+],
+[
+"Crayons-V1",
+"Crayons V1",
+"h)_Crayon_02_Basic"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_chalk_rough"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Pastel_texture_large"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Pastel_texture_thin"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"h)_Chalk_Details"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"h)_Chalk_Grainy"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"h)_Chalk_Soft"
+],
+[
+"Valmelma-s-Crayons-and-pencils-2",
+"Valmelma's Crayons and pencils 2",
+"2 Sketch Pencil"
+],
+[
+"Valmelma-s-Crayons-and-pencils-2",
+"Valmelma's Crayons and pencils 2",
+"6 Pastel"
+],
+[
+"taro-0-krita-brushes",
+"taro-0 krita-brushes",
+"deevad A6 crayon"
+]
+]
+],
+[
+"Pencil",
+[
+[
+"Charcoal-KA",
+"Charcoal KA",
+"h)_Charcoal_01_Draw-Detail"
+],
+[
+"Charcoal-KA",
+"Charcoal KA",
+"h)_Charcoal_02_Pencil-SoftGrain"
+],
+[
+"Deevad-25-01",
+"Deevad 25.01",
+"c1) Pencil H Sketch - deevad 25"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 1c pencil sketch"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 1d pencil"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2b used old brush"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2e digital sketch rounded"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2e digital sketch"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 4b adjust color"
+],
+[
+"Experimental-brushes",
+"Experimental brushes",
+"MG b) soft pencil"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Ink_Sketch"
+],
+[
+"Hard-Charcoals",
+"Hard Charcoals",
+" 1-Charcoal BLOCK"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Pencil_2B"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Pencil_HB"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Pencil_texture"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Pencil_tilt"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"c)_Pencil-1_Hard"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"c)_Pencil-2"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"c)_Pencil-3_Large_4B"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"c)_Pencil-4_Soft"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"c)_Pencil-5_Tilted"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"c)_Pencil-6_Quick_Shade"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"f)_Charcoal_Rock_Soft"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"h)_Charcoal_Pencil_Medium"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"h)_Charcoal_Pencil_Thin"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"h)_Charcoal_pencil_large"
+],
+[
+"Krita-5-x-Expansion-Pack-BrushPresets-RC10",
+"Krita 5.x Expansion Pack BrushPresets RC10",
+"Ico) Drw) Canvas Penciler B"
+],
+[
+"Lur-Noise-s-Brush-pack",
+"Lur Noise's Brush pack",
+"Digital pencil"
+],
+[
+"RM-Sketch-V1",
+"RM Sketch V1",
+"RM_Pencil_2B"
+],
+[
+"Rakurri-Brush-Set-V2-0",
+"Rakurri Brush Set V2.0",
+"rpe) Hard Dynamic Pencil"
+],
+[
+"SK-V1",
+"SK V1",
+"c)_SK-01_Mech-Pencil"
+],
+[
+"SK3-NO-TILT",
+"SK3 NO TILT",
+"c) SK3-08 B Tone"
+],
+[
+"Sketch-V2",
+"Sketch V2",
+"c) SK2-01 2B Details"
+],
+[
+"Sketch-V2",
+"Sketch V2",
+"c) SK2-13 Sharpen ColPen"
+],
+[
+"memileo-Brushes",
+"memileo Brushes",
+"memileo Pencil (deevad texture)"
+],
+[
+"nylnook-v2-gen",
+"nylnook-v2-gen",
+"Nylnook Pencil"
+],
+[
+"taro-0-krita-brushes",
+"taro-0 krita-brushes",
+"deevad E001 digital coloring sketch round"
+]
+]
+],
+[
+"Marker",
+[
+[
+"Frog-markers-v4",
+"Frog markers v4",
+"Marker Frog - Faded v3"
+],
+[
+"Frog-markers-v4",
+"Frog markers v4",
+"Marker Frog - Juicier  v2"
+],
+[
+"Frog-markers-v4",
+"Frog markers v4",
+"Marker Frog - Juicier "
+],
+[
+"Frog-markers-v4",
+"Frog markers v4",
+"Marker Frog - Scratchy Faded v3"
+],
+[
+"Frog-markers-v4",
+"Frog markers v4",
+"Marker Frog - Scratchy Faded v4"
+],
+[
+"Ink-Pro-Artist",
+"Ink Pro Artist",
+"inkP 12 Marker Tiny"
+],
+[
+"Ink-Pro-Artist",
+"Ink Pro Artist",
+"inkP 13 Marker Small"
+],
+[
+"Ink-Pro-Artist",
+"Ink Pro Artist",
+"inkP 14 Marker Fine"
+],
+[
+"Ink-Pro-Artist",
+"Ink Pro Artist",
+"inkP 15 Marker Medium"
+],
+[
+"Ink-Pro-Artist",
+"Ink Pro Artist",
+"inkP 16 Marker Bold"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"e)_Marker_Chisel_Smooth"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"e)_Marker_Details"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"e)_Marker_Dry"
+],
+[
+"Krita-5-x-Expansion-Pack-BrushPresets-RC10",
+"Krita 5.x Expansion Pack BrushPresets RC10",
+"Ico) Drw) Cover Marker"
+],
+[
+"Valmelma-s-Markers-and-pens",
+"Valmelma's Markers and pens",
+"1 rectMarker"
+],
+[
+"Valmelma-s-Markers-and-pens",
+"Valmelma's Markers and pens",
+"3 roundMarker"
+],
+[
+"Valmelma-s-Markers-and-pens",
+"Valmelma's Markers and pens",
+"5 Cheap fineliner"
+]
+]
+],
+[
+"Simple",
+[
+[
+"ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
+"ALLBRUSHES Fizzyflower EssentialBrushesVer2",
+"Essential Skins Hardpores"
+],
+[
+"ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
+"ALLBRUSHES Fizzyflower EssentialBrushesVer2",
+"Essential Skins Hardpores2"
+],
+[
+"Deevad-25-01",
+"Deevad 25.01",
+"b2) Basic Size Fill Area - deevad 25"
+],
+[
+"Deevad-25-01",
+"Deevad 25.01",
+"b4) Basic Size Pressure - deevad 25"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2e fill brush"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2f basic flow"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Basic_circle"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Basic_tip_default"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Basic_tip_gaussian"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Basic_tip_soft"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Block_basic"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Block_fuzzy"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Block_textured_1"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Block_textured_2"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Block_tilt"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Brush_dotted"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Brush_textured"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"FX_color_HSY"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"FX_explode"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"FX_glow_add"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"FX_overlay"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Fill_block"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Fill_circle"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Layout_block"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Layout_circle_soft"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Layout_oval"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Pixelart_round"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Pixelart_square"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Quick_circle_big"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Quick_circle_huge"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Quick_circle_layout"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Rake_texture"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Screentones"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Special_FuzzyColor"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Sponge_texture"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Texture_fuzzy"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Texture_hair"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Texture_leaves_fuzzy"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Textured_tilt"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"pixel1"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"b)_Basic-1"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"b)_Basic-2_Opacity"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"b)_Basic-3_Flow"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"b)_Basic-4_Flow_Opacity"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"b)_Basic-5_Size_Opacity"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"b)_Basic-5_Size_default"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"b)_Basic-6_Details"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"g)_Dry_Brushing"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"g)_Dry_Textured_Creases"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"l)_Adjust_Color"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"l)_Adjust_Dodge"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"l)_Adjust_Lighten"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"l)_Adjust_Multiply"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"l)_Adjust_Overlay_Burn"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"t)_Shapes_Mecha"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"t)_Shapes_Rounded"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"t)_Shapes_Spikes"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"t)_Shapes_Square"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"u)_Pixel_Art"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"u)_Pixel_Art_Fill"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"v)_Texture_Impressionism"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"v)_Texture_Pointillism"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Screentone_Pressure"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Screentones_Regular"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Big"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Crackles"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Hair"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Random_Particles"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Reptile"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Snow_Pile"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Spines"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Starfield"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Wood_Fiber"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Bokeh"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Floor"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Grass"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Grass_Patch"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Hearts"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Herbals"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Leaves"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Mountains_Distant"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Shoujo_Bubbles"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Sparkles"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Stylised_Tree"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"z)_Stamp_Vegetal"
+],
+[
+"nylnook-v2-art",
+"nylnook-v2-art",
+"Nylnook Basic Rotation"
+],
+[
+"nylnook-v2-gen",
+"nylnook-v2-gen",
+"Nylnook Basic Fill"
+],
+[
+"nylnook-v2-gen",
+"nylnook-v2-gen",
+"Nylnook Basic Rotation G"
+],
+[
+"nylnook-v2-gen",
+"nylnook-v2-gen",
+"Nylnook Poska Round"
+],
+[
+"taro-0-krita-brushes",
+"taro-0 krita-brushes",
+"deevad E002 basic flow"
+],
+[
+"taro-0-krita-brushes",
+"taro-0 krita-brushes",
+"deevad E006 opaque filler"
+]
+]
+],
+[
+"Ink",
+[
+[
+"BenR-Brushes-2023-10",
+"BenR Brushes 2023 10",
+"d) Ink-2 Fineliner"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 1e annotation pen"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 1e digital smooth inking"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 1e inking gpen"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Ink_Brush"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Ink_Rough"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Ink_speed"
+],
+[
+"GLITTER-GEL-PENS",
+"GLITTER GEL PENS",
+"GLITTER GEL PEN"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Airbrush_linear"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Airbrush_linear_noisy"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Ink_ballpen"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Ink_brush_25"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Ink_circle_05"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Ink_circle_10"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Ink_gpen_10"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Ink_gpen_25"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Ink_tilt_10"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Ink_tilt_20"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Layout_pen"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"ink_precision_03"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"d)_Ink-1_Precision"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"d)_Ink-2_Fineliner"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"d)_Ink-3_Gpen"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"d)_Ink-4_Pen_Rough"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"d)_Ink-7_Brush_Rough"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"d)_Ink-8_Sumi-e"
+],
+[
+"Krita-5-x-Expansion-Pack-BrushPresets-RC10",
+"Krita 5.x Expansion Pack BrushPresets RC10",
+"Ico) Drw) Bic Pen"
+],
+[
+"Krita-5-x-Extra-Pack-CullInk-RC6",
+"Krita 5.x Extra Pack CullInk RC6",
+"Ico) Drw) Cotton Inker"
+],
+[
+"Krita-5-x-Extra-Pack-CullInk-RC6",
+"Krita 5.x Extra Pack CullInk RC6",
+"Ico) Drw) Duster Line"
+],
+[
+"Lilly-Mist-s-special-collection",
+"Lilly Mist`s special collection",
+"LM border branches (staight line) 1"
+],
+[
+"Rakurri-Brush-Set-V2-0",
+"Rakurri Brush Set V2.0",
+"rin) Discipline Ink"
+],
+[
+"Val-s-Realistic-Ink-Pen",
+"Val's Realistic Ink Pen",
+"!! Val's realistic ink pen"
+],
+[
+"Val-s-Realistic-Ink-Pen-V2",
+"Val's Realistic Ink Pen V2",
+"!! Val's realistic ink pen V2"
+],
+[
+"Wolthera-Inking-Pack",
+"Wolthera Inking Pack",
+"Calligraphy_10degrees"
+],
+[
+"inkT",
+"inkT",
+"inkT 01 Texture Powder"
+],
+[
+"loose",
+"loose",
+"1)_Realistic_Standard_Ballpoint_EXPER"
+],
+[
+"nylnook-v2-art",
+"nylnook-v2-art",
+"Nylnook Ink Large Charlie"
+],
+[
+"nylnook-v2-gen",
+"nylnook-v2-gen",
+"Nylnook Ink Detail"
+]
+]
+],
+[
+"Spray",
+[
+[
+"ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
+"ALLBRUSHES Fizzyflower EssentialBrushesVer2",
+"Essential Cloud Cloud10"
+],
+[
+"ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
+"ALLBRUSHES Fizzyflower EssentialBrushesVer2",
+"Essential Cloud DustCloud"
+],
+[
+"ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
+"ALLBRUSHES Fizzyflower EssentialBrushesVer2",
+"Essential Cloud Mist"
+],
+[
+"Airbrush2021",
+"Airbrush2021",
+"b)_Airbrush-Real"
+],
+[
+"Airbrush2021",
+"Airbrush2021",
+"b)_Airbrush-Real_Grain"
+],
+[
+"Deevad-25-01",
+"Deevad 25.01",
+"b1) Airbrush - deevad 25"
+],
+[
+"Deevad-25-01",
+"Deevad 25.01",
+"y) Splatters Large - deevad 25"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 4a airbrush"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6b stamp noise"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6c stamp splat"
+],
+[
+"FX-01",
+"FX 01",
+"b) Airbrush Base"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Airbrush"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Airbrush_Softer"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Cloud_Builder"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Spray_Particles_Dust"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Spray_Scratches_Directional"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Spray_Splatter_Round"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Airbrush_pressure"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Splat_texture"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Splat_texture_2"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Splatter_thin"
+],
+[
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Spray_splat"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"b)_Airbrush_Soft"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Large_Splat"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Noise"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Splat"
+],
+[
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"y)_Texture_Spray"
+],
+[
+"Krita-5-x-Expansion-Pack-BrushPresets-RC10",
+"Krita 5.x Expansion Pack BrushPresets RC10",
+"Ico) Alt) Banana Bread"
+],
+[
+"Lilly-Mist-s-special-collection",
+"Lilly Mist`s special collection",
+"LM magic high-tech"
+],
+[
+"Lilly-Mist-s-special-collection",
+"Lilly Mist`s special collection",
+"LM magic particles 2"
+],
+[
+"Lur-Noise-s-Brush-pack",
+"Lur Noise's Brush pack",
+"Fineliner"
+],
+[
+"Lur-Noise-s-Brush-pack",
+"Lur Noise's Brush pack",
+"Noise"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Pixelart_Pixelspray"
+],
+[
+"Rakurri-Brush-Set-V2-0",
+"Rakurri Brush Set V2.0",
+"rai) Airbrush"
+],
+[
+"Rakurri-Brush-Set-V2-0",
+"Rakurri Brush Set V2.0",
+"rbl) Speckles"
+],
+[
+"SprayBrushes",
+"SprayBrushes",
+"y)_Spray_Dust-Dense"
+],
+[
+"SprayBrushes",
+"SprayBrushes",
+"y)_Spray_Dust-Medium"
+],
+[
+"Wolthera-SFX-Pack-1-1",
+"Wolthera SFX Pack 1 1",
+"SFX_hearts"
+],
+[
+"nylnook-v2-art",
+"nylnook-v2-art",
+"Nylnook Airbrush"
+],
+[
+"nylnook-v2-gen",
+"nylnook-v2-gen",
+"Nylnook Airbrush G"
+],
+[
+"taro-0-krita-brushes",
+"taro-0 krita-brushes",
+"deevad D1b Airbrush overlay"
+],
+[
+"taro-0-krita-brushes",
+"taro-0 krita-brushes",
+"deevad E5 splat drop"
+]
+]
+],
+[
+"Shapes, patterns, odd",
+[
+[
+"BenR-Brushes-2023-10",
+"BenR Brushes 2023 10",
+"PW5-07-dry-hairy"
+],
+[
+"BenR-Brushes-2023-10",
+"BenR Brushes 2023 10",
+"rch) Drychalk"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 1e rigger"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 1f draw brush"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2c glazing brush"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2c hair"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 2e big brush"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 4c adjust lighten"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 4d adjust multiply"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 4e adjust overlay"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 4f adjust dodge"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 5b pixel fixmap"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 5b pixel"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 5c screentones"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 5d reptilian texture"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 5e paper textured"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6d stamp drop"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6e stylised vegetal"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6f stamp herbal stylised"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6g stamp herbs"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6h stamp sparkles"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6i stamp crackles"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6k stamp wood"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6l stamp starfield"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6m stamp chain"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6n stamp leaves"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6o stamp floor"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6p stamp texture big"
+],
+[
+"Deevad-deevad-krita-brushpresets",
+"David Revoy kit",
+"deevad 6q bokeh"
+],
+[
+"Experimental-brushes",
+"Experimental brushes",
+"MG t) glitter"
+],
+[
+"FX-01",
+"FX 01",
+"y) Texture Rocks (Addition)"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Pixel_Grunge"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Rock_Detail"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Rock_Texture_Crevaces"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Rock_Texture_Details_Sharp"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_Special_Chains"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_rock_builder_stylized"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_rock_texture_expressive"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_rock_texture_expressive_tight"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_special_shadow"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_texture_fabric"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"GDquest_vegetation_flower_tip_1"
+],
+[
+"GDQuest-krita-free-brushes",
+"GDQuest",
+"Gdquest_PixelArt_OnePixel"
+],
+[
+"Krita-5-x-Expansion-Pack-BrushPresets-RC10",
+"Krita 5.x Expansion Pack BrushPresets RC10",
+"Ico) Drw) Discard Brush"
+],
+[
+"Krita-5-x-Extra-Pack-CullInk-RC6",
+"Krita 5.x Extra Pack CullInk RC6",
+"Ico) Alt) Graffiti Era"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Pixelart_FoliageajtoDw"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Pixelart_Grass"
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Pixelart_PebbleeagcpG"
+],
+[
+"Rakurri-Brush-Set-V2-0",
+"Rakurri Brush Set V2.0",
+"rai) Supersoft"
+],
+[
+"Rakurri-Brush-Set-V2-0",
+"Rakurri Brush Set V2.0",
+"rch) Roughchalk"
+],
+[
+"WaffleWarriors-Textured-Brushes-Sep29",
+"WaffleWarriors Textured Brushes Sep29",
+"ww fur big"
+],
+[
+"nylnook-v2-art",
+"nylnook-v2-art",
+"Nylnook Poska Square"
+],
+[
+"nylnook-v2-gen",
+"nylnook-v2-gen",
+"Nylnook Poska Triangle G"
+],
+[
+"taro-0-krita-brushes",
+"taro-0 krita-brushes",
+"deevad B1 Sponge Stamps"
+]
+]
+]
 ]

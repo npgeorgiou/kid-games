@@ -1,0 +1,77 @@
+engine = colorsmudge
+ColorRateSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzystroke"> <curve>0,0.71179;1,1;</curve> </ChildSensor> <ChildSensor id="pressure"> <curve>0,0;0.13253,0;0.445783,0.279476;0.779116,0.89083;1,1;</curve> </ChildSensor> </params>
+ColorRateUseCurve = true
+ColorRateUseSameCurve = false
+ColorRateValue = 0.67000000000000004
+CompositeOp = normal
+EraserMode = false
+FlowValue = 1
+GradientSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+GradientUseCurve = true
+GradientUseSameCurve = true
+GradientValue = 1
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = true
+KisPrecisionOption/DeltaValue = 25
+KisPrecisionOption/SizeToStartFrom = 50
+KisPrecisionOption/precisionLevel = 1
+KisPresisionOption/precisionLevel = 5
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzystroke"> <curve>0,0.650654;1,1;</curve> </ChildSensor> <ChildSensor id="pressure"> <curve>0,0.379912;1,1;</curve> </ChildSensor> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = false
+OpacityValue = 1
+OpacityVersion = 2
+PressureColorRate = false
+PressureGradient = false
+PressureMirror = false
+PressureOpacity = false
+PressureRotation = false
+PressureScatter = true
+PressureSize = true
+PressureSmudgeRadius = false
+PressureSmudgeRate = true
+PressureSpacing = true
+PressureTexture/Strength/ = true
+RotationSensor = <!DOCTYPE params> <params id="fuzzystroke"/>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="fuzzystroke"> <curve>0,0;1,1;</curve> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 0.14000000000000001
+Scattering/Amount = 0.51
+Scattering/AxisX = true
+Scattering/AxisY = true
+SizeSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"> <curve>0,0.698689;1,1;</curve> </ChildSensor> <ChildSensor id="pressure"/> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SmudgeRadiusSensor = <!DOCTYPE params> <params id="pressure"/>
+SmudgeRadiusUseCurve = true
+SmudgeRadiusUseSameCurve = true
+SmudgeRadiusValue = 297.81999999999999
+SmudgeRateMode = 1
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.52501,0.724891;1,1;</curve> </params>
+SmudgeRateUseCurve = true
+SmudgeRateUseSameCurve = true
+SmudgeRateValue = 0.56999999999999995
+Spacing/Isotropic = true
+SpacingSensor = <!DOCTYPE params> <params id="speed"> <curve>0.00632911,1;1,0;</curve> </params>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush autoSpacingCoeff="1.2" angle="0" filename="A_eroded-cercle-anim.gih" useAutoSpacing="1" spacing="0.1" ColorAsMask="0" type="gbr_brush" BrushVersion="2" scale="2.9375"/>
+lodUserAllowed = true
+paintop = colorsmudge
+requiredBrushFile = A_eroded-cercle-anim.gih
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

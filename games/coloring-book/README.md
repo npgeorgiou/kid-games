@@ -101,20 +101,16 @@ Do next, in this order (his words are in the Task list):
 
 ## Task list
 
-- Candidates page (1 Dec, `experiments/candidates.html`): he picks each tool's game brushes. Most wet and watercolour brushes from the packs paint nothing on our engine (cause unknown), so Acrylic has 7 and Watercolour 5; once fixed, refill them from `krita/packs.md`. The Acrylic tab can crash the test browser (Memileo's big tips). Packs needing him: `experiments/krita/packs.md` "Not collected".
+- Tools page (1 Dec, `experiments/candidates.html`): every brush of every pack we could read, per drawing tool (Impasto its own tool), working as the game will: speed is pressure, the bucket is how much paint, size buttons, changing brush keeps colour, bucket and size; wet brushes lay their paint on clean paper and mix; watercolour washes mix with the paint under them. He picks the game's brushes there. Packs that only he can download (they are on his PC in Downloads/krita-packs, not reachable from here): `experiments/krita/packs.md`.
+- Tools page (1 Dec): read the rest of his brush packs (`Downloads/krita-packs` on his PC) and the ones he will download next, the same way; then he picks.
 - Krita brushes page (30 Nov):
   - Acrylic (wet) takes up the paper's colour: it must not.
   - Buckets: the third holds too little next to the others; raise it and even the three out.
-  - Wet acrylic: the bucket level must make a visible difference.
   - Impasto and Impasto details: not like Krita (`owner-shots/2026-11-30-krita-impasto.png`).
-  - Changing brush keeps the chosen colour.
   - Chalk details: less flow (its picture), and the chalk texture in its stroke.
   - Going over the same place darkens alike in one stroke and in two, for every brush (chalk does it only across strokes).
-  - Watercolour: Fringe shows nothing; "Soft wash" is not a Krita brush name and shows nothing; more and wider-ranging watercolour brushes, like Krita's (`owner-shots/2026-11-30-krita-watercolours.png`).
-  - Simple: more than one brush; each tool's brushes must be enough to paint well with.
-  - Ink: Fine pen paints nothing.
   - Pencil-3 grain and Marker Dry streaks still differ from Krita's pictures (cause unknown).
-  - Then into the game: the game brushes as each tool's popup brushes, bucket level as strength or paint, size on the size buttons and mouse wheel.
+  - Then into the game: the brushes he picks as each tool's popup brushes, bucket level as paint, size on the size buttons and mouse wheel.
 
 Numbers are his points of 23 Nov; pictures in `owner-shots/2026-11-23-*`. Acrylic and impasto references of 25 Nov: `owner-shots/2026-11-25-acrylic-*`, `owner-shots/2026-11-25-impasto-*`.
 
