@@ -15,7 +15,7 @@ button{font:inherit;cursor:pointer}
 #work{display:flex;gap:8px;align-items:flex-start}
 #ref{height:150px;background-repeat:no-repeat;margin-bottom:6px;border-radius:4px}
 #paper{display:block;touch-action:none;border-radius:4px}
-#side{width:250px;flex:none}
+#side{width:250px;flex:none} #side>label{display:block;margin:4px 0} #side>label input{width:100%}
 #side h4{margin:8px 0 3px;font-size:13px}
 #palette button,#mixing button,.pal button{width:30px;height:30px;border:2px solid #fff;border-radius:50%;margin:0 3px 4px 0} #side .on{border-color:#222;outline:2px solid #222}
 .buckets .pal button{border-radius:4px 4px 9px 9px;height:36px;border-color:#555}
@@ -262,7 +262,8 @@ function setFull(v) { if (+v === 100) delete fulls[chosen.key]; else fulls[chose
 function exportSet() {
   const runs = ks => ks.reduce((a, k) => { const r = a[a.length - 1]; if (r && r[1] === k - 1) r[1] = k; else a.push([k, k]); return a; }, []).map(([a, b]) => a === b ? a : a + '-' + b).join(',');
   const strengths = f => f.presets.map((p, k) => removed.has(p.key) || !(p.key in fulls) ? '' : k + '=' + fulls[p.key]).filter(Boolean).join(',');  // place=% where he changed a full bucket
-  return 'BRUSHSET ' + LIST_ID + '\n' + FAMILIES.map(f => f.name + ': ' + runs(f.presets.map((p, k) => removed.has(p.key) ? -1 : k).filter(k => k >= 0)) + (strengths(f) ? ' | ' + strengths(f) : '')).join('\n');
+  const sc = KritaBrush.speedCurve;
+  return 'BRUSHSET ' + LIST_ID + '\nSPEED drops at ' + sc.at + ' px/s, sudden ' + sc.sharp + ', lowest ' + sc.low + '\n' + FAMILIES.map(f => f.name + ': ' + runs(f.presets.map((p, k) => removed.has(p.key) ? -1 : k).filter(k => k >= 0)) + (strengths(f) ? ' | ' + strengths(f) : '')).join('\n');
 }
 const ring = document.createElement('div'); ring.id = 'ring'; document.body.appendChild(ring);  // the brush's size round the pointer (owner 1 Dec)
 const view2screen = () => cv.getBoundingClientRect().width / cv.width;
@@ -346,6 +347,11 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
     for (const [name, cs] of MORE_COLOURS) { const box = document.getElementById('more-colours'), hd = document.createElement('h4'), row = document.createElement('div'); hd.textContent = name; row.className = 'pal'; row.id = 'pal-' + name.replace(/\W+/g, '_'); box.append(hd, row); colours(row.id, cs.split(' ').map(c => '#' + c.toLowerCase()), null); }
     document.body.classList.add('toolspage');
     const fl = document.createElement('label'), fr = document.createElement('input'); fl.textContent = 'Full bucket strength '; fr.type = 'range'; fr.id = 's-full'; fr.min = 10; fr.max = 100; fr.step = 5; fr.value = 100; fr.oninput = () => setFull(fr.value); fl.appendChild(fr); document.getElementById('side').append(fl);
+    const sc = KritaBrush.speedCurve; try { Object.assign(sc, JSON.parse(localStorage.getItem('kb-speed') || '{}')); } catch (e) {}  // owner 1 Dec: he sets how speed lowers the pressure, on screen
+    for (const [k, label, min, max, step] of [['at', 'Speed where it drops (px/s)', 300, 6000, 100], ['sharp', 'How sudden the drop', 0.5, 6, 0.25], ['low', 'Lowest pressure', 0, 1, 0.05]]) {
+      const l = document.createElement('label'), r = document.createElement('input'), v = document.createElement('span'); l.textContent = label + ' '; r.type = 'range'; r.id = 's-speed-' + k; Object.assign(r, { min, max, step, value: sc[k] }); v.textContent = ' ' + sc[k];
+      r.oninput = () => { sc[k] = +r.value; v.textContent = ' ' + r.value; try { localStorage.setItem('kb-speed', JSON.stringify(sc)); } catch (e) {} }; l.append(r, v); document.getElementById('side').append(l);
+    }
     const ex = document.createElement('button'), out = document.createElement('textarea'); ex.id = 'export'; ex.className = 'wide'; ex.textContent = 'Export final brush set'; out.id = 'export-box'; out.readOnly = true; out.hidden = true;
     ex.onclick = () => { out.hidden = false; out.value = exportSet(); out.select(); try { navigator.clipboard.writeText(out.value); } catch (e) {} };
     document.getElementById('side').append(ex, out);

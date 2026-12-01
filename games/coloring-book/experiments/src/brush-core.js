@@ -1158,6 +1158,7 @@ const KritaBrush = (() => {
   // tick(t) each frame (the airbrush), shown(view) draws what changed, end() finishes it.
   const BAND = 16;  // rows a shown box spans at most
   const SPEED_REACH = 30;  // px of finger travel the speed is smoothed over
+  const SPEED_CURVE = { at: 2000, sharp: 2, low: 0.2 };  // owner 1 Dec: a smooth S drop (Weibull), pressure = 1 - (1 - low) * (1 - exp(-(speed / at) ^ sharp)); he sets them on the tools page
   function stroke(layer, s, color, assets, pressure = 1, paintLoad = 1) {
     const W = layer.width, H = layer.height, L = layer.data, dirty = [W, H, -1, -1], dirtyRows = new Int32Array(H * 2).fill(-1);  // the box changed since last shown, and each row's changed [first, last] pixel
     const markRow = (y, x0, x1) => {
@@ -1169,7 +1170,7 @@ const KritaBrush = (() => {
     const bySpeed = pressure === 'speed'; if (bySpeed) pressure = 1;
     let speed = null;  // px a second, smoothed over the last SPEED_REACH px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
     const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_REACH)); }
-      return 1 - 0.8 * (1 - Math.exp(-(((speed || 0) / 2000) ** 2))); };  // owner 1 Dec ("the dropoff is less" at speeds a hand controls, "at high speeds the dropoff accelerates", lowest "even lower", then "make it less fast, the drop off"): a smooth S drop (Weibull): 550 px/s 0.94, 1000 0.82, 2000 0.49, 3000 0.28, 4000 0.21, never under 0.2
+      return 1 - (1 - SPEED_CURVE.low) * (1 - Math.exp(-(((speed || 0) / SPEED_CURVE.at) ** SPEED_CURVE.sharp))); };  // owner 1 Dec: flat at speeds a hand controls, dropping faster above, down to SPEED_CURVE.low
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad, bySpeed };
     const wash = s.wash && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer
     const strokeLayer = wash ? new Uint8ClampedArray(W * H * 4) : null, maskLayer = wash && s.masking ? new Uint8Array(W * H) : null;  // the mask: alpha only (KisMaskingBrushRenderer's Alpha8 device)
@@ -1278,5 +1279,5 @@ const KritaBrush = (() => {
     for (const b of [s, s.masking && s.masking.settings]) if (b && !b.marker && b.tip.type !== 'auto_brush') { const tip = brushOf(b, assets); if (tip.cells) for (const c of tip.cells) left.push(() => { c.pyr ||= pyramid(c.img); const own = c.pyr.nearest(tip.scale); c.pyr.level(own); for (let i = Math.max(0, own - 1); i < c.pyr.count; i++) left.push(() => c.pyr.level(i)); }); }  // one size up (a slow finger presses wider) and every smaller one
     return () => { const next = left.shift(); if (!next) return false; next(); return true; };
   }
-  return { fromPreset, stroke, prepare, warm, readGbr, readGih, useMixbox, modulateLightness };
+  return { fromPreset, stroke, prepare, warm, readGbr, readGih, useMixbox, modulateLightness, speedCurve: SPEED_CURVE };
 })();
