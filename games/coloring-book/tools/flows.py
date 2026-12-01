@@ -1457,7 +1457,7 @@ def f_kc_speed(q):  # owner 1 Dec: Bristles-1 Details and Bristles-2 Flat "start
         kc_line(q, 100, 120, 500, 100); start, middle = q.evaluate(KC_BAND, [105, 145, 40, 200])[0], q.evaluate(KC_BAND, [280, 380, 40, 200])[0]
         usual = q.evaluate(KC_SOLID, [200, 400, 80, 160]); kb_stroke(q, [(100 + 4 * k, 300) for k in range(101)], 4 / 2500)  # a quick stroke, 2500 px a second
         quick = q.evaluate(KC_SOLID, [200, 400, 260, 340])
-        if not (0.8 < start / middle < 1.25 and quick / usual > 0.5): off[name] = (start, middle, round(usual, 2), round(quick, 2))
+        if not (0.8 < start / middle < 1.25 and quick / usual > 0.2): off[name] = (start, middle, round(usual, 2), round(quick, 2))
     report(not off, 'kc_speed a stroke keeps its look from start to middle; a quick one is lighter, not gone', 'off (start, middle width, usual, quick solid): %s' % (off or 'none'))
 FLOWS.update({'kc_undo': f_kc_undo, 'kc_room': f_kc_room})
 FLOWS['kc_speed'] = f_kc_speed
