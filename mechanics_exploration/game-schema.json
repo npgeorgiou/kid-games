@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "game-schema.json",
+  "title": "Chain game content",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format_version", "properties", "entities", "operations"],
+  "properties": {
+    "format_version": { "const": 2 },
+    "properties": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/property" } },
+    "entities":   { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/entity" } },
+    "operations": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/operation" } },
+    "chains": { "type": "array", "items": { "$ref": "#/$defs/chain" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "literal": { "type": ["number", "string", "boolean"] },
+
+    "property": {
+      "type": "object", "additionalProperties": false, "required": ["type", "description"],
+      "properties": {
+        "type": { "enum": ["number", "integer", "boolean", "text", "choice"] },
+        "description": { "type": "string" },
+        "choices": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "default": { "$ref": "#/$defs/literal" }
+      },
+      "if": { "properties": { "type": { "const": "choice" } } },
+      "then": { "required": ["choices"] },
+      "else": { "not": { "required": ["choices"] } }
+    },
+
+    "entity": {
+      "type": "object", "additionalProperties": false, "required": ["name", "properties"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "properties": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/literal" } },
+        "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+        "operation": { "$ref": "#/$defs/id" },
+        "settings": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/literal" } }
+      },
+      "dependentRequired": { "settings": ["operation"] }
+    },
+
+    "input": {
+      "type": "object", "additionalProperties": false, "required": ["name", "from"],
+      "properties": {
+        "name": { "$ref": "#/$defs/id" },
+        "from": { "enum": ["chain", "slot", "self"] },
+        "description": { "type": "string" }
+      }
+    },
+
+    "setting": {
+      "type": "object", "additionalProperties": false, "required": ["type"],
+      "properties": {
+        "type": { "enum": ["number", "integer", "text", "property"] },
+        "default": { "$ref": "#/$defs/literal" },
+        "description": { "type": "string" }
+      }
+    },
+
+    "value": {
+      "oneOf": [
+        { "$ref": "#/$defs/literal" },
+        { "type": "object", "additionalProperties": false, "required": ["setting"], "properties": { "setting": { "$ref": "#/$defs/id" } } },
+        { "type": "object", "additionalProperties": false, "required": ["input", "property"], "properties": { "input": { "$ref": "#/$defs/id" }, "property": { "$ref": "#/$defs/id" } } }
+      ]
+    },
+    "property_ref": {
+      "oneOf": [
+        { "$ref": "#/$defs/id" },
+        { "type": "object", "additionalProperties": false, "required": ["setting"], "properties": { "setting": { "$ref": "#/$defs/id" } } }
+      ]
+    },
+
+    "check": {
+      "type": "object", "additionalProperties": false, "required": ["input", "property", "is", "else"],
+      "properties": {
+        "input": { "$ref": "#/$defs/id" },
+        "property": { "$ref": "#/$defs/property_ref" },
+        "is": { "enum": ["present", "absent", "equal", "not_equal", "above", "at_least", "below", "at_most"] },
+        "value": { "$ref": "#/$defs/value" },
+        "else": { "enum": ["incompatible", "partial"] }
+      },
+      "if": { "properties": { "is": { "enum": ["present", "absent"] } } },
+      "then": { "not": { "required": ["value"] } },
+      "else": { "required": ["value"] }
+    },
+
+    "effect": {
+      "type": "object", "required": ["do"],
+      "properties": { "do": { "enum": ["add", "subtract", "multiply", "divide", "set", "unset", "split", "combine", "create", "separate"] } },
+      "allOf": [
+        { "if": { "properties": { "do": { "enum": ["add", "subtract", "multiply", "divide", "set"] } } },
+          "then": { "additionalProperties": false, "required": ["target", "property", "value"],
+            "properties": { "do": true, "target": { "$ref": "#/$defs/id" }, "property": { "$ref": "#/$defs/property_ref" }, "value": { "$ref": "#/$defs/value" } } } },
+        { "if": { "properties": { "do": { "const": "unset" } } },
+          "then": { "additionalProperties": false, "required": ["target", "property"],
+            "properties": { "do": true, "target": { "$ref": "#/$defs/id" }, "property": { "$ref": "#/$defs/property_ref" } } } },
+        { "if": { "properties": { "do": { "const": "split" } } },
+          "then": { "additionalProperties": false, "required": ["target", "count", "as"],
+            "properties": { "do": true, "target": { "$ref": "#/$defs/id" }, "count": { "$ref": "#/$defs/value" },
+              "share": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "as": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
+        { "if": { "properties": { "do": { "const": "combine" } } },
+          "then": { "additionalProperties": false, "required": ["inputs", "as", "name"],
+            "properties": { "do": true, "inputs": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/id" } },
+              "sum": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "as": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
+        { "if": { "properties": { "do": { "const": "create" } } },
+          "then": { "additionalProperties": false, "required": ["as", "name"],
+            "properties": { "do": true, "as": { "$ref": "#/$defs/id" }, "name": { "type": "string" },
+              "properties": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/value" } },
+              "copy": { "type": "object", "additionalProperties": false, "required": ["from", "properties"],
+                "properties": { "from": { "$ref": "#/$defs/id" }, "properties": { "type": "array", "items": { "$ref": "#/$defs/id" } } } } } } },
+        { "if": { "properties": { "do": { "const": "separate" } } },
+          "then": { "additionalProperties": false, "required": ["target", "property", "limit", "below_as", "rest_as"],
+            "properties": { "do": true, "target": { "$ref": "#/$defs/id" }, "property": { "$ref": "#/$defs/id" }, "limit": { "$ref": "#/$defs/value" },
+              "below_as": { "$ref": "#/$defs/id" }, "rest_as": { "$ref": "#/$defs/id" } } } }
+      ]
+    },
+
+    "operation": {
+      "type": "object", "additionalProperties": false, "required": ["name", "inputs", "requires", "effects", "output"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "inputs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/input" } },
+        "settings": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/setting" } },
+        "requires": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+        "effects": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/effect" } },
+        "partial_effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } },
+        "output": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }
+      }
+    },
+
+    "chain": {
+      "type": "object", "additionalProperties": false, "required": ["name", "start", "steps"],
+      "properties": {
+        "name": { "type": "string" },
+        "start": { "$ref": "#/$defs/id" },
+        "steps": { "type": "array", "minItems": 1, "items": {
+          "type": "object", "additionalProperties": false, "required": ["entity"],
+          "properties": {
+            "entity": { "$ref": "#/$defs/id" },
+            "slots": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/id" } },
+            "expect": { "enum": ["works", "partial", "incompatible"] }
+          } } }
+      }
+    }
+  }
+}

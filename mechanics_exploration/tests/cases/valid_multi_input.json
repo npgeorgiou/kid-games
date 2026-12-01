@@ -1,0 +1,284 @@
+{
+  "format_version": 2,
+  "properties": {
+    "size": {
+      "type": "number",
+      "min": 0,
+      "description": "How big it is."
+    },
+    "colour": {
+      "type": "text",
+      "description": "Its colour."
+    },
+    "cuttable": {
+      "type": "boolean",
+      "description": "Can a knife cut it?"
+    },
+    "joinable": {
+      "type": "boolean",
+      "description": "Can glue join it?"
+    }
+  },
+  "entities": {
+    "apple": {
+      "name": "Apple",
+      "properties": {
+        "size": 5,
+        "colour": "red",
+        "cuttable": true
+      }
+    },
+    "seed": {
+      "name": "Seed",
+      "properties": {
+        "size": 1,
+        "cuttable": true
+      }
+    },
+    "stone": {
+      "name": "Stone",
+      "properties": {
+        "size": 7,
+        "colour": "grey",
+        "joinable": true
+      }
+    },
+    "wood": {
+      "name": "Wood",
+      "properties": {
+        "size": 8,
+        "colour": "brown",
+        "joinable": true,
+        "cuttable": true
+      }
+    },
+    "blue_paint": {
+      "name": "Blue paint",
+      "properties": {
+        "colour": "blue"
+      }
+    },
+    "magnifying_glass": {
+      "name": "Magnifying glass",
+      "properties": {},
+      "operation": "scale_size",
+      "settings": {
+        "factor": 2
+      }
+    },
+    "knife": {
+      "name": "Knife",
+      "properties": {},
+      "operation": "cut",
+      "settings": {
+        "pieces": 2
+      }
+    },
+    "glue": {
+      "name": "Glue",
+      "properties": {},
+      "operation": "join"
+    },
+    "paintbrush": {
+      "name": "Paintbrush",
+      "properties": {},
+      "operation": "paint"
+    }
+  },
+  "operations": {
+    "scale_size": {
+      "name": "Change size",
+      "inputs": [
+        {
+          "name": "target",
+          "from": "chain"
+        }
+      ],
+      "settings": {
+        "factor": {
+          "type": "number"
+        }
+      },
+      "requires": [
+        {
+          "input": "target",
+          "property": "size",
+          "is": "present",
+          "else": "incompatible"
+        }
+      ],
+      "effects": [
+        {
+          "do": "multiply",
+          "target": "target",
+          "property": "size",
+          "value": {
+            "setting": "factor"
+          }
+        }
+      ],
+      "output": [
+        "target"
+      ]
+    },
+    "cut": {
+      "name": "Cut",
+      "inputs": [
+        {
+          "name": "target",
+          "from": "chain"
+        }
+      ],
+      "settings": {
+        "pieces": {
+          "type": "integer"
+        }
+      },
+      "requires": [
+        {
+          "input": "target",
+          "property": "cuttable",
+          "is": "equal",
+          "value": true,
+          "else": "incompatible"
+        },
+        {
+          "input": "target",
+          "property": "size",
+          "is": "at_least",
+          "value": 2,
+          "else": "partial"
+        }
+      ],
+      "effects": [
+        {
+          "do": "split",
+          "target": "target",
+          "count": {
+            "setting": "pieces"
+          },
+          "share": [
+            "size"
+          ],
+          "as": "pieces",
+          "name": "{target} piece"
+        }
+      ],
+      "partial_effects": [
+        {
+          "do": "split",
+          "target": "target",
+          "count": 1,
+          "as": "pieces",
+          "name": "Scratched {target}"
+        }
+      ],
+      "output": [
+        "pieces"
+      ]
+    },
+    "join": {
+      "name": "Join",
+      "inputs": [
+        {
+          "name": "first",
+          "from": "chain"
+        },
+        {
+          "name": "second",
+          "from": "slot"
+        }
+      ],
+      "requires": [
+        {
+          "input": "first",
+          "property": "joinable",
+          "is": "equal",
+          "value": true,
+          "else": "incompatible"
+        },
+        {
+          "input": "second",
+          "property": "joinable",
+          "is": "equal",
+          "value": true,
+          "else": "incompatible"
+        }
+      ],
+      "effects": [
+        {
+          "do": "combine",
+          "inputs": [
+            "first",
+            "second"
+          ],
+          "sum": [
+            "size"
+          ],
+          "as": "joined",
+          "name": "{first} and {second}"
+        }
+      ],
+      "output": [
+        "joined"
+      ]
+    },
+    "paint": {
+      "name": "Paint",
+      "inputs": [
+        {
+          "name": "target",
+          "from": "chain"
+        },
+        {
+          "name": "paint",
+          "from": "slot"
+        }
+      ],
+      "requires": [
+        {
+          "input": "paint",
+          "property": "colour",
+          "is": "present",
+          "else": "incompatible"
+        }
+      ],
+      "effects": [
+        {
+          "do": "set",
+          "target": "target",
+          "property": "colour",
+          "value": {
+            "input": "paint",
+            "property": "colour"
+          }
+        }
+      ],
+      "output": [
+        "target"
+      ]
+    }
+  },
+  "chains": [
+    {
+      "name": "Blue glued block",
+      "start": "wood",
+      "steps": [
+        {
+          "entity": "glue",
+          "slots": {
+            "second": "stone"
+          },
+          "expect": "works"
+        },
+        {
+          "entity": "paintbrush",
+          "slots": {
+            "paint": "blue_paint"
+          },
+          "expect": "works"
+        }
+      ]
+    }
+  ]
+}
