@@ -19,14 +19,14 @@
 - Hunger counts how much food arrives (total size), not how many pieces.
 - Piece colours: red = start pieces (the first piece of a chain), blue = changes countable properties, green = changes physical properties.
 - Words: gears = the pieces placed on the map; gems = what fills a person's sockets.
-- Each person has three sockets: one red, one green, one blue. People gain gems to fill them. A gem in a socket lets that person work gears of that colour.
+- Each person has three sockets: one red, one green, one blue. People gain gems to fill them. A gem in a socket lets that person work gears of that colour. Everyone has all three sockets from the start; gems come from year missions and from growing up.
 - People are the reason (needs and missions belong to persons), the skills (sockets decide what they can work) and the growth.
 - Clay is available all year.
 
 ## Proposed, not decided
 - 2 Dec, see chat: dangers as blocking things on the map (hungry wolf, snowdrift, flood) met by a road ending at them, growing if unmet; seasonal things and needs; pots grow the store. Year missions from persons (pregnant woman, hut, first pot, befriend the wolf, feast, painted pot).
 - Open choice: knife, glue, sieve: blue or green.
-- Core prototype (stand-in content): project doc `claude/tribe-prototype-1dec.html`.
+- Prototype 2 (stand-in content, first mission: hot meal for the pregnant woman): project doc `claude/tribe-prototype-1dec.html`.
 
 ## Open
 - How many years the game lasts.
