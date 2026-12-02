@@ -705,3 +705,19 @@ rbl) Dottar
 rsc) Palette
 rbw) Confettisquares
 TheFlow_Underpaint_Abstract
+# Taken out by him (BRUSHSET 197c2e54, owner 2 Dec)
+GDquest_OilPaint_Impressionist
+F - Blend Rough
+f) Hard Edge Textured Block - deevad 25
+f) Rough Rake Textured - deevad 25
+f)_Bristles-2_Flat_Rough
+rbr) Bristlethistlewind
+rbr) Konseptkull
+g)_Dry_Brushing
+rbt) Speckleshards
+rdi) Squarepaint
+D - Rectangle Smooth
+A - BlobOval Jitter
+Layout_oval
+Nylnook Basic Fill
+Nylnook Basic Rotation G

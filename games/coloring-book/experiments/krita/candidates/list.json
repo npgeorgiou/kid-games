@@ -16,19 +16,6 @@
 []
 ],
 [
-"GDQuest-krita-free-brushes",
-"GDQuest",
-"GDquest_OilPaint_Impressionist",
-[
-3.2,
-2.909,
-2.947,
-2.909,
-2.963
-],
-[]
-],
-[
 "Krita-3-Default-Resources",
 "Krita 3 defaults",
 "Bristles_textured",
@@ -77,19 +64,6 @@
 0.505,
 0.5,
 0.486
-],
-[]
-],
-[
-"ABluSkittles-2025-Brush-Collection",
-"ABluSkittles 2025",
-"F - Blend Rough",
-[
-1.158,
-1.205,
-1.205,
-1.224,
-1.225
 ],
 []
 ],
@@ -203,32 +177,6 @@
 []
 ],
 [
-"Deevad-25-01",
-"David Revoy 2025-01",
-"f) Hard Edge Textured Block - deevad 25",
-[
-1.185,
-1.231,
-1.273,
-1.272,
-1.296
-],
-[]
-],
-[
-"Deevad-25-01",
-"David Revoy 2025-01",
-"f) Rough Rake Textured - deevad 25",
-[
-1.391,
-1.391,
-1.436,
-1.455,
-1.461
-],
-[]
-],
-[
 "Krita-3-Default-Resources",
 "Krita 3 defaults",
 "Block_textured_1",
@@ -270,19 +218,6 @@
 [
 "Krita-4-Default-Resources",
 "Krita 4 defaults",
-"f)_Bristles-2_Flat_Rough",
-[
-1.391,
-1.391,
-1.436,
-1.444,
-1.441
-],
-[]
-],
-[
-"Krita-4-Default-Resources",
-"Krita 4 defaults",
 "f)_Bristles-4_Glaze",
 [
 1.539,
@@ -290,32 +225,6 @@
 1.629,
 1.658,
 1.668
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbr) Bristlethistlewind",
-[
-1.231,
-1.185,
-1.191,
-1.171,
-1.181
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbr) Konseptkull",
-[
-1.333,
-1.778,
-1.647,
-1.455,
-1.416
 ],
 []
 ],
@@ -355,19 +264,6 @@
 1.143,
 1.164,
 1.155
-],
-[]
-],
-[
-"Krita-4-Default-Resources",
-"Krita 4 defaults",
-"g)_Dry_Brushing",
-[
-2.0,
-1.829,
-1.723,
-1.699,
-1.711
 ],
 []
 ],
@@ -542,19 +438,6 @@
 0.813,
 0.809,
 0.811
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbt) Speckleshards",
-[
-1.778,
-1.778,
-2.0,
-1.655,
-1.72
 ],
 []
 ]
@@ -994,32 +877,6 @@
 1.342
 ],
 []
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rdi) Squarepaint",
-[
-1.0,
-1.0,
-1.037,
-1.021,
-1.039
-],
-[]
-],
-[
-"ABluSkittles-2025-Brush-Collection",
-"ABluSkittles 2025",
-"D - Rectangle Smooth",
-[
-1.0,
-1.016,
-1.028,
-1.032,
-1.039
-],
-[]
 ]
 ]
 ],
@@ -1307,19 +1164,6 @@
 "Basic dry",
 [
 [
-"ABluSkittles-2025-Brush-Collection",
-"ABluSkittles 2025",
-"A - BlobOval Jitter",
-[
-1.128,
-1.187,
-1.204,
-1.219,
-1.221
-],
-[]
-],
-[
 "Krita-3-Default-Resources",
 "Krita 3 defaults",
 "Basic_circle",
@@ -1344,21 +1188,6 @@
 1.739
 ],
 []
-],
-[
-"Krita-3-Default-Resources",
-"Krita 3 defaults",
-"Layout_oval",
-[
-1.455,
-1.455,
-1.556,
-1.548,
-1.553
-],
-[
-"Deevad-25-01/b3) Basic Oval Brush - deevad 25"
-]
 ],
 [
 "Krita-4-Default-Resources",
@@ -1400,32 +1229,6 @@
 []
 ],
 [
-"nylnook-v2-gen",
-"nylnook-v2-gen",
-"Nylnook Basic Fill",
-[
-1.103,
-1.123,
-1.167,
-1.157,
-1.168
-],
-[]
-],
-[
-"nylnook-v2-gen",
-"nylnook-v2-gen",
-"Nylnook Basic Rotation G",
-[
-1.103,
-1.123,
-1.143,
-1.15,
-1.151
-],
-[]
-],
-[
 "Deevad-25-01",
 "David Revoy 2025-01",
 "b3) Basic Oval Brush - deevad 25",
@@ -1436,9 +1239,7 @@
 1.477,
 1.481
 ],
-[
-"Krita-3-Default-Resources/Layout_oval"
-]
+[]
 ]
 ]
 ],
