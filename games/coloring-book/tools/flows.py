@@ -1466,6 +1466,12 @@ def f_kc_turn(q):  # owner 2 Dec: markers "DO NOT repaint the area where they st
         kb_stroke(q, [(100 + 4 * k, 150) for k in range(76)] + [(400 - 4 * k, 150) for k in range(1, 51)], 4 / 550)  # out to 400 and back to 200, one stroke
         once, twice, turn = (q.evaluate(KC_SOLID, [x0, x1, 140, 160]) for x0, x1 in [(120, 170), (250, 330), (375, 395)])
         if not (abs(turn - twice) < 0.05 and twice > once): off[name] = (round(once, 2), round(twice, 2), round(turn, 2))
+    for name in ['inkP 16 Marker Bold', 'e)_Marker_Dry']:  # owner 2 Dec: "if I do it fast, then it doesn't register": a quick V whose finger shakes a little where it stops and turns, as his screen sends
+        kb_tap(q, 'f-Marker'); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-3'); kb_tap(q, 'clear')
+        shake = [(450 + (-2) ** (k % 2), 200 + k % 3) for k in range(8)]
+        kb_stroke(q, [(150 + 6 * k, 400 - 4 * k) for k in range(51)] + shake + [(450 - 4 * k, 200 + 6 * k) for k in range(1, 51)], 7.2 / 3000)
+        once, twice, turn = (q.evaluate(KC_SOLID, box) for box in [[200, 240, 350, 380], [400, 425, 220, 250], [430, 470, 185, 215]])
+        if not (abs(turn - twice) < 0.05 and twice > once): off[name + ' quick'] = (round(once, 2), round(twice, 2), round(turn, 2))
     report(not off, 'kc_turn a back-and-forth stroke paints its turn twice, like the rest of its overlap', 'off (once, twice, at the turn): %s' % (off or 'none'))
 FLOWS.update({'kc_undo': f_kc_undo, 'kc_room': f_kc_room})
 FLOWS['kc_turn'] = f_kc_turn

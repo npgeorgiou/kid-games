@@ -1252,10 +1252,15 @@ const KritaBrush = (() => {
     // than when it last touched it (owner 2 Dec: where a back-and-forth stroke turns, the felt sweeps it twice). Ink is a colour filter: each pass lets
     // through its colour's share of the light (1 - coverage + coverage x colour), and the passes' filters multiply.
     const last = new Float32Array(W * H).fill(-1), heading = new Float32Array(W * H), filter = new Uint8Array(W * H * 3).fill(255), layers = new Uint8Array(W * H);
-    let travel = 0, at = null, gap = 0, dx = 0, dy = 0;
+    let travel = 0, at = null, gap = 0, dx = 0, dy = 0; const trail = [];  // the felt's last places: [travel, x, y]
     const C = [0, 0, 0];  // the passes' colour at one pixel, filled in place (over)
     return {
-      dab(pos, width) { if (at) { const d = Math.hypot(pos[0] - at[0], pos[1] - at[1]); if (d) { travel += d; dx = (pos[0] - at[0]) / d; dy = (pos[1] - at[1]) / d; } } at = pos; gap = width; return this; },
+      dab(pos, width) {  // the stroke's heading: from the last place the felt was a twelfth of its width away from here, so a finger shaking where it stops does not turn it (owner 2 Dec)
+        if (at) travel += Math.hypot(pos[0] - at[0], pos[1] - at[1]);
+        trail.push([travel, pos[0], pos[1]]); while (trail.length > 2 && trail[0][0] < travel - 2 * width) trail.shift();
+        let k = trail.length - 1; while (k > 0 && Math.hypot(pos[0] - trail[k][1], pos[1] - trail[k][2]) < width / 12) k--;
+        dx = pos[0] - trail[k][1]; dy = pos[1] - trail[k][2]; at = pos; gap = width; return this;
+      },
       touch(D, o) {  // the felt on this place of the stroke layer
         const q = o >> 2, seen = last[q];
         const back = Math.cos(heading[q]) * dx + Math.sin(heading[q]) * dy < 0;  // going the other way than at its last touch

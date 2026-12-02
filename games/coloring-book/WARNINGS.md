@@ -81,3 +81,4 @@
 - Brush sheet strokes go at a finger's speed (550 px a second, as kc_line): brushes' widths and paint change with speed, and a sheet at 300 px a second fitted brushes the tests then found off.
 - Strokes sent by CDP carry real times (time.time()): a made-up clock (from 1000 s) reads as a standing finger to the speed sensors, and the brush sheet fitted widths the tests then found off.
 - Marker dye counts a new pass when the felt comes back after leaving, or touches a place going the other way: counting only by travel since the last touch left the turn of a back-and-forth stroke painted once.
+- Marker dye: take the felt's heading from where it was a twelfth of its width away, not from the last dab: a finger shaking where it stops flips a per-dab heading and paints extra passes.
