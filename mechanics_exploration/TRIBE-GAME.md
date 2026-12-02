@@ -1,24 +1,29 @@
-# Tribe game — decisions so far (1 Dec)
+# Tribe game — decisions so far (2 Dec)
 
 ## Decided by the owner
 - A tribe survives the seasons; one turn = one season; at turn start the kid arranges, at turn end all chains run.
-- Several chains per turn. Things are used up; no store.
+- Several chains per turn. A year has four seasons, one run each; the year ends after the fourth. Results of a run can feed later runs or make new pieces.
+- Results are kept in a store; the store can grow through something the players do.
 - Steps are the 18 modifier pieces; all stay, including the lenses and the four number pieces.
 - Pieces come from: a starting set, year-end gains, chain results, finds on the land.
 - Chains start on the land. Small chains at first; limits on steps per chain and on pieces owned.
 - Inspired by Path of Exile gems: a thing keeps what it is; pieces change its amounts (how many, how big, how hot…), so no new pictures are needed per result.
 - Each piece does one simple thing; no trade-offs or costs.
-- Dangers also go through chains and get changed (e.g. a wolf through the reducing lens becomes harmless). The kid chooses which chains feed the tribe and which change dangers.
+- Dangers do not go through chains. A danger is both a requirement and a thing on the map. No attacks or violence (for kids).
 - Year end adds pieces and dangers.
 - The game ends after a set number of years; then the tribe has survived.
-- Pieces flip a state (big/small, hot/cold…); no degrees.
+- Size is a number (1, 2, 3… 10); pieces stack (two magnifying glasses = four times as big).
 - Choices carry over to the next year (replaces designed seasons with replay).
 - People man the pieces: every piece on the map needs one person standing on it.
 - Map of hexes; chains are roads from the land to the camp, one piece per hex; dangers walk in on their own roads; roads can cross and a piece on a shared hex changes both.
 - Hunger counts how much food arrives (total size), not how many pieces.
+- Piece colours: red = start pieces (the first piece of a chain), blue = changes countable properties, green = changes physical properties.
+- People have sockets; what goes in a socket is a gear. Pieces are only what is placed on the map, not carried by people.
+- Clay is available all year.
 
 ## Proposed, not decided
-- Pitch (1 Dec), see chat: food can't be kept but tools can; chain results joined into tools that become new pieces; feed vs build; people eat, extra food grows the tribe; a danger that gets through scares a person away for a season; tamed small wolf joins as a dog; seasons differ (winter little food, cold).
+- 2 Dec, see chat: dangers as blocking things on the map (hungry wolf, snowdrift, flood) met by a road ending at them, growing if unmet; seasonal things and needs; pots grow the store; each piece also usable as a gear (blue gears change the piece the person mans, green gears change the person's needs, red gears make a gatherer); items with sockets given to people.
+- Open choice: knife, glue, sieve: blue or green.
 - Core prototype (stand-in content): project doc `claude/tribe-prototype-1dec.html`.
 
 ## Open
