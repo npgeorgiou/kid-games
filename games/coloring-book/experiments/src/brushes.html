@@ -119,7 +119,6 @@ function choose(p) {  // the preset with its own numbers, at the strength its pi
   KritaBrush.prepare(brush, assets); for (const more = KritaBrush.warm(brush, assets); more(););  // the brushes page makes every picture now
   strength = p.strength; paintLoad = 1; showSettings();
   for (const b of document.querySelectorAll('#presets .tile')) b.classList.toggle('on', b.id === 'p-' + p.id);
-  if (CANDIDATES) document.getElementById('s-full').value = 100 * fullOf(p);
   for (const b of document.querySelectorAll('#strong .tile, #soft .tile')) b.classList.remove('on');
   const sat = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v); };
   const ref = document.getElementById('ref'), fam = FAMILIES.find(f => f.presets.includes(p));
@@ -178,7 +177,8 @@ const SOFT = 0.5;  // what the soft row keeps of the opacity, flow, edge hardnes
 const preset = id => FAMILIES.flatMap(f => f.presets).find(p => p.id === id);
 const kritaName = p => p.id.replace(/_/g, ' ');
 let gameBrush = null;  // { soft } while a game brush is chosen: the buckets then set its strength or paint
-function markAlike(p) {  // owner 1 Dec: a tap on a brush marks its near-duplicates
+function markAlike(p) {  // owner 1 Dec: a tap on a brush marks its near-duplicates; its own full-bucket strength shows on the slider (owner 2 Dec: per brush, 100 unless he set it)
+  const fr = document.getElementById('s-full'); if (fr) fr.value = 100 * fullOf(p);
   const alike = new Set((p.alike || []).map(k => 'p-' + k.split('/').pop())); for (const b of document.querySelectorAll('#presets .tile')) b.classList.toggle('alike', alike.has(b.id));
 }
 function tile(id, icon, name, note, onclick) {  // a button with Krita's picture of the brush, its name and a note

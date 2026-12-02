@@ -81,7 +81,7 @@ def sort():
             tool = tool_of(name, pack, text, engine)
             if tool in SKIPS: skipped[tool] = skipped.get(tool, 0) + 1; continue
             tools[moved.get(name, tool)].append([d.name, pack, name])
-    order = ['Acrylic', 'Wet paint', 'Dry brush', 'Blenders and smudge', 'Palette knife', 'Impasto', 'Watercolour', 'Crayon (oil pastel) and chalk', 'Pencil and charcoal', 'Marker', 'Ink', 'Airbrush and spray', 'Basic', 'Stamps', 'Textures', 'Shapes and patterns', 'Screentone', OTHER]
+    order = ['Acrylic', 'Blenders and smudge', 'Palette knife', 'Impasto', 'Watercolour', 'Crayon (oil pastel) and chalk', 'Pencil and charcoal', 'Marker', 'Ink', 'Airbrush and spray', 'Basic', 'Stamps', 'Textures', 'Shapes and patterns', 'Screentone', OTHER]
     (CAND / 'list.json').write_text(json.dumps([[t, tools[t]] for t in order], ensure_ascii=False, indent=0), encoding='utf-8')
     print(' '.join('%s %d' % (t, len(tools[t])) for t in order), '| left out:', skipped)
 

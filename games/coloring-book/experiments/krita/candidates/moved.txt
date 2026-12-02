@@ -66,42 +66,20 @@ Blenders and smudge | F - Blend Clean
 Blenders and smudge | F - Blend Rake
 Blenders and smudge | F - Blend Rough
 Blenders and smudge | F - Blend Splotch
-Wet paint | Clooms deep wet paint
-Wet paint | Clooms dirty dry brush wet bumpy
-Dry brush | Clooms dirty dry brush
-Dry brush | Clooms dirty dry canvas brush
-Dry brush | Clooms grain dry brush
-Wet paint | g) Wet Modeling - deevad 25
 Blenders and smudge | k) Blender Rake Smudge - deevad 25
 Blenders and smudge | k) Blender Textured Soft - deevad 25
 Blenders and smudge | k) Blender Wet Area - deevad 25
 Blenders and smudge | deevad 3c blend and paint
-Wet paint | deevad 3c brush textured wet
 Blenders and smudge | deevad 3e blending
 Blenders and smudge | deevad 3f bristtle smear
 Blenders and smudge | deevad 3f smear
 Blenders and smudge | GDquest_Blend_Smoky
-Dry brush | GDquest_Paint_Round_Dry
 Blenders and smudge | GDquest_Smear_Round
-Wet paint | Basic_wet_soft
 Blenders and smudge | Blender_Blur
-Wet paint | Block_wet_tilt
-Wet paint | Bristles_wet
-Dry brush | Rake_bristle_dry
 Blenders and smudge | Smudge_block_tilt
 Blenders and smudge | Smudge_rake
 Blenders and smudge | Smudge_soft
 Blenders and smudge | Smudge_textured
-Dry brush | f)_Dry_Roller
-Dry brush | g)_Dry_Bristles
-Dry brush | g)_Dry_Bristles_Eroded
-Dry brush | g)_Dry_Brushing
-Dry brush | g)_Dry_Textured_Creases
-Wet paint | i)_Wet_Bristles
-Wet paint | i)_Wet_Bristles_Rough
-Wet paint | i)_Wet_Circle
-Wet paint | i)_Wet_Paint
-Wet paint | i)_Wet_Paint_Details
 Blenders and smudge | i)_Wet_Smear
 Blenders and smudge | k)_Blender_Smear
 Blenders and smudge | k)_Blender_Textured_Soft
@@ -136,8 +114,6 @@ Shapes and patterns | rbp) Diamondblend
 Shapes and patterns | rbp) Fyrverkeri
 Shapes and patterns | rbp) Rutenett
 Shapes and patterns | rbp) Vaskebjørn
-Dry brush | rbr) Drybreeze
-Wet paint | rbs) Bomullsmjuk Damp
 Palette knife | rkn) Frillknife
 Palette knife | rkn) Smoothscape
 Palette knife | rsc) Palette

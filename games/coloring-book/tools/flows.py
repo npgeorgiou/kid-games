@@ -1442,8 +1442,9 @@ def f_kc_strength(q):  # owner 1 Dec: "add a control for strength so I can expor
     q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerdown'))"); q.wait_for_timeout(600)
     q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerup'))"); kc_line(q, 100, 320, 400, 75)  # held half a second: a third
     third = q.evaluate(KC_SOLID, [150, 350, 310, 330]); kb_tap(q, 'export'); text = q.evaluate("()=>document.getElementById('export-box').value")
-    ok = abs(set_full / full - half / 100) < 0.12 and 0.2 < third / set_full < 0.5 and re.search(r'Basic: [^\n]*\| \d+=%d' % half, text)
-    report(bool(ok), 'kc_strength the strength set is the full bucket; a third scales from it; exported', 'full %.2f, set to %d%%: %.2f, a third %.2f; export %r' % (full, half, set_full, third, text.split('\n')[[l.startswith('Basic') for l in text.split('\n')].index(True)] if 'Basic' in text else text[:60]))
+    kc_choose(q, 'Basic_mix'); other = q.evaluate("()=>+document.getElementById('s-full').value"); kc_choose(q, 'Basic_circle'); own = q.evaluate("()=>+document.getElementById('s-full').value")  # owner 2 Dec: per brush, 100 unless set
+    ok = other == 100 and own == half and abs(set_full / full - half / 100) < 0.12 and 0.2 < third / set_full < 0.5 and re.search(r'Basic: [^\n]*\| \d+=%d' % half, text)
+    report(bool(ok), 'kc_strength the strength set is the full bucket; a third scales from it; exported', 'full %.2f, set to %d%%: %.2f, a third %.2f; slider on another brush %s, back %s; export %r' % (full, half, set_full, third, other, own, text.split('\n')[[l.startswith('Basic') for l in text.split('\n')].index(True)] if 'Basic' in text else text[:60]))
 def f_kc_sets(q):  # owner 1 Dec: every brush back, grouped by set; "color code sets?"; "mark it as I click it, mark the other buttons" (its near-duplicates)
     kb_tap(q, 'f-Acrylic'); tiles = q.evaluate("()=>[...document.querySelectorAll('#presets .tile')].map(t=>[t.id,t.title,getComputedStyle(t).borderLeftColor])")
     colour = {}; mixed = [pk for _, pk, c in tiles if colour.setdefault(pk, c) != c]; order = [pk for _, pk, _ in tiles]; runs = sum(1 for a, b in zip(order, order[1:]) if a != b) + 1
