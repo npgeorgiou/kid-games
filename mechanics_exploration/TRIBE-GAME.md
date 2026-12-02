@@ -18,11 +18,12 @@
 - Map of hexes; chains are roads from the land to the camp, one piece per hex; dangers walk in on their own roads; roads can cross and a piece on a shared hex changes both.
 - Hunger counts how much food arrives (total size), not how many pieces.
 - Piece colours: red = start pieces (the first piece of a chain), blue = changes countable properties, green = changes physical properties.
-- People have sockets; what goes in a socket is a gear. Pieces are only what is placed on the map, not carried by people.
+- Each person has three sockets: one red, one green, one blue. People gain gems to fill them. Pieces are only what is placed on the map.
+- People are the reason (needs and missions belong to persons), the skills (sockets decide what they can work) and the growth.
 - Clay is available all year.
 
 ## Proposed, not decided
-- 2 Dec, see chat: dangers as blocking things on the map (hungry wolf, snowdrift, flood) met by a road ending at them, growing if unmet; seasonal things and needs; pots grow the store; each piece also usable as a gear (blue gears change the piece the person mans, green gears change the person's needs, red gears make a gatherer); items with sockets given to people.
+- 2 Dec, see chat: dangers as blocking things on the map (hungry wolf, snowdrift, flood) met by a road ending at them, growing if unmet; seasonal things and needs; pots grow the store. Year missions from persons (pregnant woman, hut, first pot, befriend the wolf, feast, painted pot).
 - Open choice: knife, glue, sieve: blue or green.
 - Core prototype (stand-in content): project doc `claude/tribe-prototype-1dec.html`.
 
