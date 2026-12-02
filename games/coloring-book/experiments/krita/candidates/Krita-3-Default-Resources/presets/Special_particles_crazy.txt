@@ -1,0 +1,15 @@
+engine = particlebrush
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 5
+CompositeOp = normal
+PaintOpAction = 2
+Particle/count = 50
+Particle/gravity = 1
+Particle/iterations = 20
+Particle/scaleX = 0.9
+Particle/scaleY = 0.9
+Particle/weight = 0.2
+paintop = particlebrush
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

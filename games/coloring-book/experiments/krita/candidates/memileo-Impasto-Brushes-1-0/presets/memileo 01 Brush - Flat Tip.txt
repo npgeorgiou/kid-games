@@ -1,0 +1,163 @@
+engine = colorsmudge
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0.0498814,0;0.326633,0.19598;0.834528,0.675717;0.910484,0.70777;1,1;</curve> </params>
+ColorRateUseCurve = true
+ColorRateUseSameCurve = false
+ColorRateValue = 0.28
+ColorRatecommonCurve = 0.0498814,0;0.326633,0.19598;0.834528,0.675717;0.910484,0.70777;1,1;
+ColorRatecurveMode = 0
+CompositeOp = normal
+EraserMode = false
+GradientSensor = <!DOCTYPE params> <params id="pressure"/>
+GradientUseCurve = true
+GradientUseSameCurve = true
+GradientValue = 1
+GradientcommonCurve = 0,0;1,1;
+GradientcurveMode = 0
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/precisionLevel = 1
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"/> <ChildSensor id="fuzzystroke"> <curve>0.497487,0;0.497587,1;</curve> </ChildSensor> </params>
+MirrorUseCurve = true
+MirrorUseSameCurve = false
+MirrorValue = 1
+MirrorcommonCurve = 0.497487,0;0.497587,1;
+MirrorcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.703517;0.59799,1;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = false
+OpacityValue = 1
+OpacitycommonCurve = 0,0.703517;0.59799,1;
+OpacitycurveMode = 0
+PaintOpSettings/ignoreSpacing = false
+PaintOpSettings/isAirbrushing = false
+PaintOpSettings/rate = 20
+PaintOpSettings/updateSpacingBetweenDabs = true
+PaintThicknessSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"> <curve>0,0.869347;0.251256,0.62814;0.557789,0.492463;0.713568,0.321608;0.899498,0.703517;1,1;</curve> </ChildSensor> <ChildSensor id="fuzzy"> <curve>0.487437,0.698492;0.60804,1;</curve> </ChildSensor> <ChildSensor id="fuzzystroke"> <curve>0,0.788945;0.432161,1;</curve> </ChildSensor> </params>
+PaintThicknessThicknessMode = 2
+PaintThicknessUseCurve = false
+PaintThicknessUseSameCurve = false
+PaintThicknessValue = 1
+PaintThicknesscommonCurve = 0,0.788945;0.432161,1;
+PaintThicknesscurveMode = 0
+PressureColorRate = true
+PressureGradient = false
+PressureMirror = false
+PressureOpacity = true
+PressurePaintThickness = true
+PressureRate = false
+PressureRatio = false
+PressureRotation = true
+PressureScatter = true
+PressureSize = true
+PressureSmudgeRadius = false
+PressureSmudgeRate = true
+PressureSpacing = true
+PressureTexture/Strength/ = true
+Pressureh = true
+Pressures = false
+Pressurev = true
+RateSensor = <!DOCTYPE params> <params id="pressure"/>
+RateUseCurve = true
+RateUseSameCurve = true
+RateValue = 1
+RatecommonCurve = 0,0;1,1;
+RatecurveMode = 0
+RatioSensor = <!DOCTYPE params> <params id="fuzzy"/>
+RatioUseCurve = false
+RatioUseSameCurve = true
+RatioValue = 1
+RatiocommonCurve = 0,0.85;1,1;
+RatiocurveMode = 0
+RotationSensor = <!DOCTYPE params> <params angleOffset="0" id="drawingangle" lockedAngleMode="0" fanCornersEnabled="0" fanCornersStep="30"/>
+RotationUseCurve = true
+RotationUseSameCurve = false
+RotationValue = 1
+RotationcommonCurve = 0,0;1,1;
+RotationcurveMode = 0
+ScatterSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"> <curve>0.477387,1;0.819095,0;</curve> </ChildSensor> <ChildSensor id="fuzzy"> <curve>0.502512,1;1,0;</curve> </ChildSensor> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = false
+ScatterValue = 0.2
+ScattercommonCurve = 0.502512,1;1,0;
+ScattercurveMode = 0
+Scattering/AxisX = true
+Scattering/AxisY = false
+SizeSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"> <curve>0,0.413462;0.262673,0.495192;0.427136,0.668342;0.547348,0.899496;0.644473,1;</curve> </ChildSensor> <ChildSensor id="fade" length="140" periodic="1"> <curve>0,1;0.170854,0.974874;0.366834,0.939698;0.522613,0.929648;0.874372,0.974874;1,1;</curve> </ChildSensor> </params>
+SizeUseCurve = true
+SizeUseSameCurve = false
+SizeValue = 1
+SizecommonCurve = 0,1;0.170854,0.974874;0.366834,0.939698;0.522613,0.929648;0.874372,0.974874;1,1;
+SizecurveMode = 0
+SmudgeRadiusSensor = <!DOCTYPE params> <params id="pressure"/>
+SmudgeRadiusUseCurve = false
+SmudgeRadiusUseSameCurve = true
+SmudgeRadiusValue = 1
+SmudgeRadiusVersion = 2
+SmudgeRadiuscommonCurve = 0,0;1,1;
+SmudgeRadiuscurveMode = 0
+SmudgeRateMode = 0
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,1;0.485944,0.947791;1,0.795181;</curve> </params>
+SmudgeRateSmearAlpha = true
+SmudgeRateUseCurve = true
+SmudgeRateUseNewEngine = true
+SmudgeRateUseSameCurve = true
+SmudgeRateValue = 1
+SmudgeRatecommonCurve = 0.437788,1;0.813133,0.957841;1,0.900709;
+SmudgeRatecurveMode = 0
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"/>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+SpacingcommonCurve = 0.66,0.5;0.68,1;
+SpacingcurveMode = 0
+Texture/Pattern/Brightness = -0.23
+Texture/Pattern/Contrast = 1.28
+Texture/Pattern/CutoffLeft = 0
+Texture/Pattern/CutoffPolicy = 0
+Texture/Pattern/CutoffRight = 255
+Texture/Pattern/Enabled = true
+Texture/Pattern/Invert = false
+Texture/Pattern/MaximumOffsetX = 256
+Texture/Pattern/MaximumOffsetY = 256
+Texture/Pattern/Name = 15_texture-rockB.png
+Texture/Pattern/NeutralPoint = 0.5
+Texture/Pattern/OffsetX = 175
+Texture/Pattern/OffsetY = 79
+Texture/Pattern/PatternFileName = 15_texture-rockB.png
+Texture/Pattern/PatternMD5 = �Mw�o��
+Texture/Pattern/PatternMD5Sum = 934d77b36fb9a400c989d0c2fc2b909e
+Texture/Pattern/Scale = 0.3
+Texture/Pattern/TexturingMode = 11
+Texture/Pattern/isRandomOffsetX = true
+Texture/Pattern/isRandomOffsetY = true
+Texture/Strength/Sensor = <!DOCTYPE params> <params id="pressure"/>
+Texture/Strength/UseCurve = true
+Texture/Strength/UseSameCurve = true
+Texture/Strength/Value = 0.9
+Texture/Strength/commonCurve = 0,0.390293;0.221105,0.909548;0.422111,1;
+Texture/Strength/curveMode = 0
+VerticalMirrorEnabled = true
+brush_definition = <Brush ContrastAdjustment="-0.55" BrightnessAdjustment="0.02" brushApplication="2" scale="0.5" md5sum="a831f5d6a78796578af640a4ceaaf980" filename="memileo_360light_J_26-random.gih" spacing="0.06" AutoAdjustMidPoint="1" angle="4.71239" type="gbr_brush" autoSpacingCoeff="1" ColorAsMask="1" AdjustmentVersion="2" BrushVersion="2" AdjustmentMidPoint="127" useAutoSpacing="0"/>
+hSensor = <!DOCTYPE params> <params id="fuzzystroke"/>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+hcommonCurve = 0,0.488889;1,0.511111;
+hcurveMode = 0
+lodSizeThreshold = 100
+lodUserAllowed = false
+paintop = colorsmudge
+sSensor = <!DOCTYPE params> <params id="pressure"/>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 1
+scommonCurve = 0,0;1,1;
+scurveMode = 0
+vSensor = <!DOCTYPE params> <params id="fuzzystroke"/>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 1
+vcommonCurve = 0,0.49;1,0.51;
+vcurveMode = 0

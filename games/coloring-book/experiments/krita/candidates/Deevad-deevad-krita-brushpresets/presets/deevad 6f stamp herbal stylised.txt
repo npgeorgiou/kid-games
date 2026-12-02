@@ -1,0 +1,127 @@
+engine = paintbrush
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 100
+ColorOption/colorPerParticle = false
+ColorOption/fillBackground = false
+ColorOption/hue = 0
+ColorOption/mixBgColor = false
+ColorOption/sampleInputColor = false
+ColorOption/saturation = 0
+ColorOption/useRandomHSV = false
+ColorOption/useRandomOpacity = false
+ColorOption/value = 0
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ColorRateUseCurve = true
+ColorRateValue = 0.28
+ColorSource/Type = plain
+CompositeOp = normal
+DarkenSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+DarkenUseCurve = true
+DarkenUseSameCurve = true
+DarkenValue = 1
+Experiment/displacement = 42
+Experiment/displacementEnabled = false
+Experiment/smoothing = false
+Experiment/speed = 42
+Experiment/speedEnabled = false
+FlowSensor = <!DOCTYPE params> <params id="pressure"/>
+FlowUseCurve = false
+FlowUseSameCurve = true
+FlowValue = 1
+GradientSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+GradientUseCurve = true
+GradientValue = 1
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+KisPresisionOption/precisionLevel = 5
+Krita/compositeop = normal
+Krita/erase = false
+Krita/mirrorhorizontal = false
+Krita/mirrorvertical = false
+Krita/opacity = 100
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MixSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MixUseCurve = true
+MixUseSameCurve = true
+MixValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.206422,0.248996;0.715596,0.7751;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 2
+PressureColorRate = true
+PressureDarken = false
+PressureGradient = false
+PressureMirror = false
+PressureMix = false
+PressureOpacity = true
+PressureRotation = false
+PressureScatter = false
+PressureSharpness = false
+PressureSize = true
+PressureSmudgeRate = true
+PressureSoftness = false
+PressureSpacing = false
+PressureTexture/Strength/ = true
+Pressureh = false
+Pressures = false
+Pressurev = false
+RotationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"/>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 5
+Scattering/AxisX = true
+Scattering/AxisY = true
+Sharpness/threshold = 4
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"/>
+SharpnessUseCurve = true
+SharpnessUseSameCurve = true
+SharpnessValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.389558;0.305221,0.658635;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.313253,0.588542;1,1;</curve> </params>
+SmudgeRateUseCurve = true
+SmudgeRateValue = 0.56
+SoftnessSensor = <!DOCTYPE params> <params id="pressure"/>
+SoftnessUseCurve = true
+SoftnessUseSameCurve = true
+SoftnessValue = 1
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"/>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush scale="1.17166" type="gbr_brush" useAutoSpacing="0" autoSpacingCoeff="1" ColorAsMask="0" BrushVersion="2" filename="A_random-vegetal2.gih" spacing="0.4" angle="0"/>
+hSensor = <!DOCTYPE params> <params id="pressure"/>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+paintop = paintbrush
+requiredBrushFile = A_random-vegetal2.gih
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0
+sSensor = <!DOCTYPE params> <params id="pressure"/>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 1
+vSensor = <!DOCTYPE params> <params id="pressure"/>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 1

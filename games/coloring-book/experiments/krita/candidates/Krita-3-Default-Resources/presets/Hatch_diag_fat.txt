@@ -1,0 +1,54 @@
+engine = hatchingbrush
+CompositeOp = normal
+CrosshatchingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+CrosshatchingUseCurve = true
+CrosshatchingValue = 1
+CurveCrosshatching = 0,0;1,1;
+CurveOpacity = 0,0;1,1;
+CurveSeparation = 0,0;1,1;
+CurveSize = 0,1;1,0.1;
+CurveThickness = 0,0;1,1;
+CustomCrosshatching = true
+CustomOpacity = true
+CustomSeparation = true
+CustomSize = true
+CustomThickness = true
+Hatching/Version = 2
+Hatching/angle = -60
+Hatching/bool_antialias = true
+Hatching/bool_minusthenplus = false
+Hatching/bool_moirepattern = false
+Hatching/bool_nocrosshatching = true
+Hatching/bool_opaquebackground = false
+Hatching/bool_perpendicular = false
+Hatching/bool_plusthenminus = false
+Hatching/bool_subpixelprecision = true
+Hatching/origin_x = 50
+Hatching/origin_y = 50
+Hatching/separation = 18
+Hatching/separationintervals = 5
+Hatching/thickness = 24
+KisPresisionOption/precisionLevel = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+OpacityUseCurve = false
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 2
+PressureCrosshatching = false
+PressureOpacity = false
+PressureSeparation = false
+PressureSize = true
+PressureTexture/Strength/ = true
+PressureThickness = false
+SeparationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SeparationUseCurve = true
+SeparationValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeValue = 1
+Texture/Pattern/Enabled = false
+ThicknessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ThicknessUseCurve = true
+ThicknessValue = 1
+brush_definition = <Brush type="auto_brush" randomness="0" density="1" BrushVersion="2" spacing="0.1" angle="0"> <MaskGenerator ratio="1" type="circle" vfade="1" id="default" spikes="2" hfade="1" diameter="200"/> </Brush>
+paintop = hatchingbrush

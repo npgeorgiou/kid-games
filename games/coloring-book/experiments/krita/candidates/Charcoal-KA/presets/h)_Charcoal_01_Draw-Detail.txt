@@ -1,0 +1,216 @@
+engine = paintbrush
+ColorSource/Type = plain
+CompositeOp = normal
+DarkenSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+DarkenUseCurve = true
+DarkenUseSameCurve = true
+DarkenValue = 1
+DarkencommonCurve = 0,0;1,1;
+DarkencurveMode = 0
+EraserMode = false
+FlowSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.58794;0.41206,0.904523;1,1;</curve> </params>
+FlowUseCurve = true
+FlowUseSameCurve = true
+FlowValue = 1
+FlowcommonCurve = 0,0;0.494841,0.336683;1,1;
+FlowcurveMode = 0
+HorizontalMirrorEnabled = true
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/precisionLevel = 1
+MaskingBrush/Enabled = true
+MaskingBrush/MaskingCompositeOp = overlay
+MaskingBrush/MasterSizeCoeff = 1.05625
+MaskingBrush/Preset/FlowSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,0.974874;</curve> </params>
+MaskingBrush/Preset/FlowUseCurve = false
+MaskingBrush/Preset/FlowUseSameCurve = true
+MaskingBrush/Preset/FlowValue = 0.39
+MaskingBrush/Preset/FlowcommonCurve = 0,0;0.237628,0.512563;1,0.904522;
+MaskingBrush/Preset/FlowcurveMode = 0
+MaskingBrush/Preset/HorizontalMirrorEnabled = true
+MaskingBrush/Preset/MirrorSensor = <!DOCTYPE params> <params id="fuzzy"/>
+MaskingBrush/Preset/MirrorUseCurve = true
+MaskingBrush/Preset/MirrorUseSameCurve = true
+MaskingBrush/Preset/MirrorValue = 1
+MaskingBrush/Preset/MirrorcommonCurve = 0,0;1,1;
+MaskingBrush/Preset/MirrorcurveMode = 0
+MaskingBrush/Preset/OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MaskingBrush/Preset/OpacityUseCurve = false
+MaskingBrush/Preset/OpacityUseSameCurve = true
+MaskingBrush/Preset/OpacityValue = 1
+MaskingBrush/Preset/OpacitycommonCurve = 0,0;1,1;
+MaskingBrush/Preset/OpacitycurveMode = 0
+MaskingBrush/Preset/PressureMirror = true
+MaskingBrush/Preset/PressureRatio = true
+MaskingBrush/Preset/PressureRotation = true
+MaskingBrush/Preset/PressureScatter = false
+MaskingBrush/Preset/PressureSize = true
+MaskingBrush/Preset/RatioSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MaskingBrush/Preset/RatioUseCurve = false
+MaskingBrush/Preset/RatioUseSameCurve = true
+MaskingBrush/Preset/RatioValue = 0.63
+MaskingBrush/Preset/RatiocommonCurve = 0,0;1,1;
+MaskingBrush/Preset/RatiocurveMode = 0
+MaskingBrush/Preset/RotationSensor = <!DOCTYPE params> <params lockedAngleMode="0" id="drawingangle" angleOffset="0" fanCornersStep="30" fanCornersEnabled="0"/>
+MaskingBrush/Preset/RotationUseCurve = true
+MaskingBrush/Preset/RotationUseSameCurve = false
+MaskingBrush/Preset/RotationValue = 1
+MaskingBrush/Preset/RotationcommonCurve = 0,0;0.25,0.9;0.5,0;0.75,0.6;1,0;
+MaskingBrush/Preset/RotationcurveMode = 0
+MaskingBrush/Preset/ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MaskingBrush/Preset/ScatterUseCurve = false
+MaskingBrush/Preset/ScatterUseSameCurve = true
+MaskingBrush/Preset/ScatterValue = 1.46
+MaskingBrush/Preset/ScattercommonCurve = 0,0;1,1;
+MaskingBrush/Preset/ScattercurveMode = 0
+MaskingBrush/Preset/Scattering/AxisX = true
+MaskingBrush/Preset/Scattering/AxisY = false
+MaskingBrush/Preset/SizeSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"/> <ChildSensor id="pressure"> <curve>0,0;1,1;</curve> </ChildSensor> </params>
+MaskingBrush/Preset/SizeUseCurve = true
+MaskingBrush/Preset/SizeUseSameCurve = true
+MaskingBrush/Preset/SizeValue = 1
+MaskingBrush/Preset/SizecommonCurve = 0,0;1,1;
+MaskingBrush/Preset/SizecurveMode = 0
+MaskingBrush/Preset/VerticalMirrorEnabled = true
+MaskingBrush/Preset/brush_definition = <Brush autoSpacingCoeff="1" type="gbr_brush" scale="0.0563333" angle="1.67552" ContrastAdjustment="0" filename="rock_pitted.gih" spacing="0.24" preserveLightness="0" ColorAsMask="0" useAutoSpacing="0" AdjustmentMidPoint="127" BrushVersion="2" BrightnessAdjustment="0"/>
+MaskingBrush/Preset/requiredBrushFile = rock_pitted.gih
+MaskingBrush/Preset/requiredBrushFilesList = rock_pitted.gih
+MaskingBrush/UseMasterSize = true
+MirrorSensor = <!DOCTYPE params> <params id="fuzzy"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MirrorcommonCurve = 0,0;1,1;
+MirrorcurveMode = 0
+MixSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MixUseCurve = true
+MixUseSameCurve = true
+MixValue = 1
+MixcommonCurve = 0,0;1,1;
+MixcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.181347,0.157205;0.404504,0.704372;0.811727,1;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacitycommonCurve = 0,0;0.181347,0.157205;0.404504,0.704372;0.811727,1;
+OpacitycurveMode = 0
+PaintOpAction = 2
+PaintOpSettings/ignoreSpacing = false
+PaintOpSettings/isAirbrushing = false
+PaintOpSettings/rate = 20
+PaintOpSettings/updateSpacingBetweenDabs = true
+PressureDarken = false
+PressureMirror = true
+PressureMix = false
+PressureRate = false
+PressureRatio = false
+PressureRotation = true
+PressureScatter = false
+PressureSharpness = false
+PressureSize = true
+PressureSoftness = false
+PressureSpacing = false
+PressureTexture/Strength/ = true
+Pressureh = false
+Pressures = false
+Pressurev = false
+RateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+RateUseCurve = true
+RateUseSameCurve = true
+RateValue = 1
+RatecommonCurve = 0,0;1,1;
+RatecurveMode = 0
+RatioSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,1;0.271357,0.768844;0.613065,0.311558;1,0.150754;</curve> </params>
+RatioUseCurve = true
+RatioUseSameCurve = true
+RatioValue = 1
+RatiocommonCurve = 0,1;0.271357,0.768844;0.613065,0.311558;1,0.150754;
+RatiocurveMode = 0
+RotationSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"> <curve>0,0.356784;1,0.603015;</curve> </ChildSensor> <ChildSensor id="ascension"/> </params>
+RotationUseCurve = true
+RotationUseSameCurve = false
+RotationValue = 1
+RotationcommonCurve = 0,0;0.25,0.9;0.5,0;0.75,0.6;1,0;
+RotationcurveMode = 0
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,1;1,0;</curve> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 0.63
+ScattercommonCurve = 0,1;1,0;
+ScattercurveMode = 0
+Scattering/AxisX = true
+Scattering/AxisY = false
+Sharpness/softness = 0
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SharpnessUseCurve = false
+SharpnessUseSameCurve = true
+SharpnessValue = 1
+SharpnesscommonCurve = 0,0;1,1;
+SharpnesscurveMode = 0
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,1;1,0.271357;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SizecommonCurve = 0,0.073806;1,1;
+SizecurveMode = 0
+SoftnessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SoftnessUseCurve = true
+SoftnessUseSameCurve = true
+SoftnessValue = 1
+SoftnesscommonCurve = 0,0;1,1;
+SoftnesscurveMode = 0
+Spacing/Isotropic = true
+SpacingSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzy"/> <ChildSensor id="pressure"> <curve>0,1;1,0;</curve> </ChildSensor> </params>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+SpacingcommonCurve = 0,1;1,0.281407;
+SpacingcurveMode = 0
+Texture/Pattern/Brightness = 0.16
+Texture/Pattern/Contrast = 1.22
+Texture/Pattern/CutoffLeft = 0
+Texture/Pattern/CutoffPolicy = 0
+Texture/Pattern/CutoffRight = 255
+Texture/Pattern/Enabled = true
+Texture/Pattern/Invert = false
+Texture/Pattern/MaximumOffsetX = 256
+Texture/Pattern/MaximumOffsetY = 256
+Texture/Pattern/Name = Ch_FineGrain.png
+Texture/Pattern/OffsetX = 22
+Texture/Pattern/OffsetY = 226
+Texture/Pattern/Pattern = <embedded: patterns/Ch_FineGrain.png>
+Texture/Pattern/PatternFileName = /home/ramonlap/.local/share/krita/patterns/Ch_FineGrain.png
+Texture/Pattern/PatternMD5 = QVpmWm9lMFhaQ2Q2V2N5TWszT1J6Zz09
+Texture/Pattern/Scale = 0.61
+Texture/Pattern/TexturingMode = 1
+Texture/Pattern/isRandomOffsetX = true
+Texture/Pattern/isRandomOffsetY = true
+Texture/Strength/Sensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.519545;0.638191,0.899498;1,0.740385;</curve> </params>
+Texture/Strength/UseCurve = true
+Texture/Strength/UseSameCurve = false
+Texture/Strength/Value = 1
+Texture/Strength/commonCurve = 0,0;1,1;
+Texture/Strength/curveMode = 4
+VerticalMirrorEnabled = true
+brush_definition = <Brush autoSpacingCoeff="1" type="png_brush" scale="0.0561404" angle="1.51844" ContrastAdjustment="0" filename="DA_Triangle grain.png" spacing="0.03" preserveLightness="0" ColorAsMask="0" useAutoSpacing="0" AdjustmentMidPoint="127" BrushVersion="2" BrightnessAdjustment="0"/>
+hSensor = <!DOCTYPE params> <params id="fuzzy"> <curve>0,0.384279;0.994819,0.598254;</curve> </params>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+hcommonCurve = 0,0.384279;0.994819,0.598254;
+hcurveMode = 0
+lodUserAllowed = false
+paintop = paintbrush
+requiredBrushFile = DA_Triangle grain.png
+requiredBrushFilesList = DA_Triangle grain.png;rock_pitted.gih
+sSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+sUseCurve = true
+sUseSameCurve = true
+sValue = 1
+scommonCurve = 0,0;1,1;
+scurveMode = 0
+vSensor = <!DOCTYPE params> <params id="fuzzy"> <curve>0,0.427947;1,0.589519;</curve> </params>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 1
+vcommonCurve = 0,0.427947;1,0.589519;
+vcurveMode = 0

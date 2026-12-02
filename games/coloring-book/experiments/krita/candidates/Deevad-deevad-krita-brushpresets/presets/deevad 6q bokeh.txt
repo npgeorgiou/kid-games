@@ -1,0 +1,82 @@
+engine = paintbrush
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 100
+ColorSource/Type = plain
+CompositeOp = normal
+CurveDarken = 0,0;1,1;
+CurveMix = 0,0;1,1;
+CurveOpacity = 0,0;1,1;
+CurveRotation = 0,0;1,1;
+CurveSize = 0,0;1,1;
+CustomDarken = true
+CustomMix = true
+CustomOpacity = true
+CustomRotation = true
+CustomSize = true
+DarkenSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+DarkenUseCurve = true
+DarkenValue = 1
+FlowValue = 1
+HorizontalMirrorEnabled = true
+KisPresisionOption/precisionLevel = 5
+MirrorSensor = <!DOCTYPE params> <params id="fuzzy"> <curve>0,0;1,1;</curve> </params>
+MirrorUseCurve = true
+MirrorValue = 1
+MixSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+MixUseCurve = true
+MixValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityValue = 0.89
+PaintOpAction = 2
+PressureDarken = false
+PressureMirror = false
+PressureMix = false
+PressureOpacity = true
+PressureRotation = false
+PressureScatter = true
+PressureSharpness = false
+PressureSize = true
+PressureSoftness = false
+PressureSpacing = false
+Pressureh = false
+Pressures = false
+Pressurev = false
+RotationSensor = <!DOCTYPE params> <params id="fuzzy"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.445783,0.204819;1,1;</curve> </params>
+ScatterUseCurve = true
+ScatterValue = 0.74
+Scattering/AxisX = true
+Scattering/AxisY = true
+Sharpness/threshold = 4
+SharpnessSensor = <!DOCTYPE params> <params id="pressure"/>
+SharpnessUseCurve = true
+SharpnessValue = 1
+SizeSensor = <!DOCTYPE params> <params id="sensorslist"> <curve>0,0.457832;0.843374,0.795181;1,1;</curve> <ChildSensor id="pressure"/> <ChildSensor id="fuzzy"/> </params>
+SizeUseCurve = true
+SizeValue = 1
+SoftnessSensor = <!DOCTYPE params> <params id="pressure"/>
+SoftnessUseCurve = true
+SoftnessValue = 1
+SpacingSensor = <!DOCTYPE params> <params id="pressure"/>
+SpacingUseCurve = true
+SpacingValue = 1
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush scale="1.96" type="gbr_brush" BrushVersion="2" filename="U_Circle_shape_5.gbr" spacing="1.53" angle="0"/>
+hSensor = <!DOCTYPE params> <params id="pressure"/>
+hUseCurve = true
+hValue = 1
+paintop = paintbrush
+requiredBrushFile = U_Circle_shape_5.gbr
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0
+sSensor = <!DOCTYPE params> <params id="pressure"/>
+sUseCurve = true
+sValue = 1
+vSensor = <!DOCTYPE params> <params id="pressure"/>
+vUseCurve = true
+vValue = 1

@@ -1,0 +1,38 @@
+engine = filter
+CompositeOp = copy
+CurveSize = 0,0;1,1;
+CustomSize = true
+Filter/id = blur
+Filter/ignoreAlpha = false
+Filter/smudgeMode = false
+HorizontalMirrorEnabled = false
+KisPresisionOption/precisionLevel = 5
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.508032,1;</curve> </params>
+OpacityUseCurve = true
+OpacityValue = 0.25
+OpacityVersion = 2
+PressureMirror = false
+PressureRotation = false
+PressureSize = false
+RotationSensor = <!DOCTYPE params> <params id="pressure"/>
+RotationUseCurve = true
+RotationValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeValue = 1
+VerticalMirrorEnabled = false
+brush_definition = <Brush type="auto_brush" randomness="0" density="1" BrushVersion="2" spacing="0.2" angle="0"> <MaskGenerator ratio="1" type="circle" vfade="0" id="gauss" spikes="2" hfade="0" diameter="258.77"/> </Brush>
+paintop = filter
+requiredBrushFile = 
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0
+halfHeight = 10
+halfWidth = 10
+lockAspect = true
+rotate = 0
+shape = 0
+strength = 100

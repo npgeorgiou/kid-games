@@ -2,6 +2,14 @@
 
 New brushes for the coloring book are built here first, one at a time, copying Krita's own brush presets (Krita 4 bundle), then moved into the game.
 
+## EDICTS (owner 1 Dec): unbreakable, above every other rule here
+
+1. **Speed is pressure.** A finger has no pressure, so slow = pressing hard. Each brush reacts to it as its Krita file says (mostly wider; wet brushes lay more fresh paint).
+2. **The bucket is how much paint is on the brush.** Full = solid, a third = see-through (Krita's opacity); on wet brushes it is also how much new colour goes on versus mixing with what is there (Krita's colour rate).
+3. **The size buttons are the size.**
+4. **No twin rows.** One row of brushes per tool; the fourth control is the choice of brush. (Replaces the strong and soft rows.)
+5. **Every brush is a real Krita brush** (Krita's own or a Krita brush pack), with its own settings, tip and texture, on our copy of Krita's engine, named by its Krita name. Nothing invented.
+
 ## Brushes we make (owner, 26 Nov)
 
 The Krita families below, each with its own presets, listed on the page in Krita's order. Blender and the rest are out.
@@ -29,6 +37,13 @@ The Krita families below, each with its own presets, listed on the page in Krita
 - **Not like the pictures, cause unknown:** Pencil-3 Large 4B's grain is finer than in its picture, and Marker Dry lays solid paint where its picture is streaky; both follow Krita's code and numbers (Krita 4.0's presets and texture code are the same).
 - **Next:** bring the game brushes into the game (each tool's popup, bucket level as strength or paint, size on the size buttons and mouse wheel), after his look at the page.
 
+## The tools page's own parts (owner 1 Dec)
+
+The page shows the layer on the paper's colour itself (an opaque canvas: a low-latency canvas showed see-through pixels black on his PC). Three parts are the game's, not Krita's, each named in the code:
+1. **Wet brushes over clean paper** lay the paint they hold; what they smear lies over it and the fresh paint over both (Krita smears the empty layer in, so its wet brushes fade to nothing on a new layer).
+2. **Watercolour washes glaze**: a wash over paint mixes with it as pigment (Mixbox), over bare paper it is Krita's over.
+3. **Impasto** (Krita 5's lightness-map brushes on the colour smudge engine) paints a height map that lights and shades the colour, as Krita 5 does (KisColorSmudgeStrategyLightness).
+
 ## How we work
 
 1. **Krita's settings, not guesses.** Each brush starts from its preset's own numbers (`krita/presets/<name>.txt`), its own tip (`krita/tips/`) and texture (`krita/patterns/`), and Krita's engine code for how those numbers are used (`tools/get_krita.sh`). Nothing is invented; anything Krita does not say is tuned by eye.
@@ -42,6 +57,14 @@ The Krita families below, each with its own presets, listed on the page in Krita
 
 | Path | What it is |
 |---|---|
+| `candidates.html` | **The tools page** (owner 1 Dec), built by `build.py` with the brushes page, not kept in git (too big; rebuild it): per tool every brush of every pack read, each tile naming its pack, painting as the game will (speed is pressure, buckets, five sizes, Ctrl+Z takes strokes back one by one; changing brush keeps colour, bucket and size), for him to pick the game's brushes. A brush's tips are read when it is chosen. |
+| `krita/candidates/` | Every pack read: per pack a folder with `pack.txt` (its name), `presets/`, `tips/`, `patterns/`, `icons/` (read by `tools/kpp.py`), and `list.json` (per tool: folder, pack, name, the five size factors, its look-alikes, and his full-bucket strength in % when not 100), made by `tools/import_packs.py sort`, then `fit_brushes.py` and `pick_brushes.py`; `moved.txt`: brushes moved by hand to a tool. |
+| `tools/import_packs.py` | Reads every preset of a pack into `krita/candidates/` (`read <folder> <pack> <presets folder> <tips folders>...`) and sorts all of them into the tools (`sort`): a pack of one kind by its pack, a pack's own prefixes (Rakurri's), then the words in the name, a picture tip with its own colours as a stamp; erasers, colour adjusters, guides, repeats, missing tips and engines the core does not run are left out, and `krita/candidates/left-out.txt` lists brushes left out by hand with why. |
+| `tools/brush_sheet.py` | Paints every brush of one tool the same way (strokes and taps at each size, fast, a third of a bucket, yellow over blue) and saves what it painted. |
+| `tools/fit_brushes.py` | Fits each brush's size factors from a sheet so its strokes and taps fill the circle; run with `brush_sheet.py` until nothing moves. |
+| `tools/pick_brushes.py` | From a sheet: takes out brushes that paint nothing. |
+| `tools/lookalikes.py` | Taps every brush of a tool on the tools page, keeps the six drawings it paints (owner 2 Dec), and writes each brush's look-alikes within its tool into `list.json` (marked when he taps it); brushes that mix colours and those that do not are never alike. |
+| `krita/packs.md` | The brush packs collected and where each came from. |
 | `brushes.html` | **The brushes page.** Built by `build.py`; never edit it by hand. Two menus: the game brushes (per tool a strong and a soft row, each naming its Krita brush; colour buttons are buckets) and all Krita brushes (each family's presets as tiles with Krita's picture); Krita's picture of the chosen preset; a paper as big as the window allows; the picture's colours and colours to mix; the everyday settings and a Paint slider for wet brushes, with "Like the picture"; picture, white or grey paper (an empty layer over the paper's colour; grey paint for the erasers). |
 | `build.py` | Inlines the core, each family's presets, its Krita picture (where each preset's strip is in it) and the tips and textures the presets name into `brushes.html`. The game's `build.py` runs it. |
 | `src/brush-core.js` | The shared core, ported from Krita's code: the freehand tool (no smoothing: straight from finger point to finger point; basic smoothing bent lines off the finger's path on a touchscreen), dab spacing and airbrush timing, fan corners, the pixel brush (Krita's mask generators and image pyramid, sub-pixel dabs and the dab cache's precision, sensors and curves, rotation, ratio, scatter, mirror, softness, textures, build-up and wash with average opacity, erase, masking brush), colour tips used as lightness maps, the sharpness and hue / saturation / value options, the quick brush (round marker), the bristle brush (hairy), the game's dye passes for markers, the colour smudge engine (legacy mask strategy, its colours mixed as pigment through Mixbox instead of Krita's RGB, and, in place of Krita's fresh paint at every dab, a load of paint on the brush that is used up and takes up the paint it passes over: the game's two-way paint transfer) and the spray engine (its distributions). |

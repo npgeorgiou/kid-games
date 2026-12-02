@@ -1,0 +1,29 @@
+engine = roundmarker
+CompositeOp = normal
+EraserMode = false
+FlowValue = 1
+OpacityValue = 0.20000000000000001
+PressureSize = true
+PressureSpacing = false
+SavedBrushOpacity = 0.20000000000000001
+SavedBrushSize = 300
+SavedEraserOpacity = 1
+SavedEraserSize = 300
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.248705,0.458515;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"/>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+autoSpacingCoeff = 1
+diameter = 50
+lodUserAllowed = true
+paintop = roundmarker
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0
+spacing = 0.10000000000000001
+useAutoSpacing = true

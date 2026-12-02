@@ -385,7 +385,7 @@ def run_one(b, n):  # one flow on its own fresh page; its lines printed together
     import io, contextlib
     out, t0 = io.StringIO(), time.time()
     with contextlib.redirect_stdout(out):
-        q = kb_page(b) if n.startswith('kb_') else page(b, *PAPER.get(n, ('400x250', (0, 0)))); t0, c0 = time.time(), cpu()
+        q = kb_page(b) if n.startswith('kb_') else kc_page(b) if n.startswith('kc_') else page(b, *PAPER.get(n, ('400x250', (0, 0)))); t0, c0 = time.time(), cpu()
         try: (FLOWS.get(n) or GAME_FLOWS.get(n) or STEPS[n])(q)  # a whole-game step can also be run on its own, while it is built
         except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0])
         print('TIME %-44s %.1f s  CPU %.1f s' % (n, time.time() - t0, cpu() - c0)); q.context.close()  # every flow timed (a slow test is fixed first)
@@ -1367,6 +1367,165 @@ def f_kb_wet_load(q):  # owner 27 Nov: "wet colour mixing should happen (blue an
         if min(got) < 5: kept[pid[2:]] = got
     report(not kept, 'kb_wet_load every wet brush carries what it picked up: green after blue, orange after red', 'of 10 points past the band, (green, orange): %s' % (kept or 'all at least 5'))
 FLOWS['kb_wet_load'] = f_kb_wet_load
+
+# Candidates page (owner 1 Dec): "get brushes for all drawing tools, up to 20 each, mark brushes from the same pack"; built with the brushes page (experiments/candidates.html)
+KC = KB.parent / 'candidates.html'
+def kc_page(b):
+    q = b.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True).new_page()
+    q.goto(KC.as_uri()); q.wait_for_function("()=>window.__kb&&__kb.ready", timeout=120000); return q  # a big page: its tips load for a while
+def kc_choose(q, name, warm=True):  # a brush's tips are read when it is chosen; a big tip's other pictures are made just after (warm)
+    kb_tap(q, 'p-' + name); q.wait_for_function("()=>!__kb.loading()&&!__kb.drawing()", timeout=60000)  # owner 2 Dec: a tap paints the six drawings; he looks, then paints
+    if warm: q.wait_for_function("()=>!__kb.warming()", timeout=30000)
+def kc_line(q, x0, y, x1, n=30): kb_stroke(q, [(x0 + (x1 - x0) * k / n, y) for k in range(n + 1)], (x1 - x0) / n / 550)  # a straight stroke at a finger's usual speed (550 px a second)
+def kc_mean(q, x0, x1, y, k='alpha'): return q.evaluate("([x0,x1,y,k])=>{let s=0,n=0;for(let x=x0;x<x1;x+=2){s+=k==='alpha'?__kb.alpha(x,y):__kb.color(x,y);n++}return s/n}", [x0, x1, y, k]) if k == 'alpha' else \
+    [round(v) for v in q.evaluate("([x0,x1,y])=>{const s=[0,0,0];let n=0;for(let x=x0;x<x1;x+=2){const c=__kb.color(x,y);for(let i=0;i<3;i++)s[i]+=c[i];n++}return s.map(v=>v/n)}", [x0, x1, y])]
+def kc_first(tool, engine):  # the tool's first brush on that engine
+    return next(n for d, p, n, *_ in dict(KC_TOOLS)[tool] if ('engine = %s\n' % engine) in (KB.parent / 'krita' / 'candidates' / d / 'presets' / (n + '.txt')).read_text(encoding='utf-8'))
+def f_kc_paper(q):  # owner 1 Dec: "your white paper is black": the paper shown is opaque white, so no screen can show see-through pixels as black
+    shown = q.evaluate("()=>{const c=document.getElementById('paper'),g=c.getContext('2d');return [g.getContextAttributes().alpha,[...g.getImageData(40,40,1,1).data]]}")
+    report(shown[0] is False and shown[1] == [255, 255, 255, 255], 'kc_paper the paper shows opaque white', 'see-through canvas %s, pixel %s' % (shown[0], shown[1]))
+def f_kc_keeps(q):  # owner 1 Dec: "when changing brushes the color and the bucket fill shouldn't change" (nor the size: edict 3)
+    kb_tap(q, 'f-Pencil_and_charcoal'); kb_tap(q, 'c-e53935'); kb_tap(q, 'size-3')
+    q.evaluate("()=>{const b=document.getElementById('c-e53935');b.dispatchEvent(new PointerEvent('pointerdown'))}"); q.wait_for_timeout(1100)  # hold: a third, then two thirds
+    q.evaluate("()=>document.getElementById('c-e53935').dispatchEvent(new PointerEvent('pointerup'))")
+    before = q.evaluate("()=>[document.querySelector('#side .on[id^=c-]').id, document.querySelector('#side .on[id^=c-]').dataset.level, document.querySelector('#sizes .on').id]")
+    kc_choose(q, dict(KC_TOOLS)['Pencil and charcoal'][1][2]); kb_tap(q, 'f-Ink'); kc_choose(q, dict(KC_TOOLS)['Ink'][2][2])
+    after = q.evaluate("()=>[document.querySelector('#side .on[id^=c-]').id, document.querySelector('#side .on[id^=c-]').dataset.level, document.querySelector('#sizes .on').id]")
+    report(after == before and before[1] != '1', 'kc_keeps another brush keeps colour, bucket and size', 'before %s after %s' % (before, after))
+def f_kc_bucket(q):  # owner 1 Dec: "the bucket fill does nothing": the bucket is how much paint (edict 2: a third see-through; full: the preset's own strength, as in Krita, changed 1 Dec: "if i load brushes at krita, will I see what I will see in your software? It should be like that")
+    kb_tap(q, 'f-Basic'); kc_choose(q, 'Basic_circle'); kb_tap(q, 'c-1e88e5'); kc_line(q, 100, 120, 400, 75)
+    q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerdown'))"); q.wait_for_timeout(600)
+    q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerup'))"); kc_line(q, 100, 220, 400)  # held half a second: a third
+    full, third = q.evaluate(KC_SOLID, [150, 350, 110, 130]), kc_mean(q, 150, 350, 220)
+    report(full > 0 and 0.2 < third / full < 0.5, 'kc_bucket a full bucket paints at the preset\'s strength, a third see-through', 'paint full %.2f, a third %.2f' % (full, third))
+def f_kc_wet(q):  # owner 1 Dec: "make wet brushes work ... so they can mix": a wet brush paints on clean paper to the end, and blue then yellow make green
+    for tool in ('Acrylic', 'Impasto', 'Watercolour'):
+        name = {'Acrylic': 'F - Blend Clean', 'Watercolour': 'PW5-12-wetonwet-side'}.get(tool) or kc_first(tool, 'colorsmudge'); kb_tap(q, 'f-' + re.sub(r'\W+', '_', tool)); kc_choose(q, name); kb_tap(q, 'clear')  # a wet blend and a wet-on-wet wash that mix (owner 2 Dec: Krita's own wet paint went as a look-alike; a blender now sits first in Watercolour)
+        kb_tap(q, 'c-1e88e5'); kc_line(q, 60, 150, 460); kb_tap(q, 'c-fdd835'); kc_line(q, 300, 150, 700)
+        end, mix, yellow = kc_mean(q, 400, 450, 150), kc_mean(q, 320, 380, 150, 'colour'), [0xfd, 0xd8, 0x35]  # yellow: the bucket's own colour (c-fdd835)
+        report(end > 0.8 and mix[0] < yellow[0] - 30 and mix[1] > mix[2] + 25, 'kc_wet %s wet brush paints and mixes green' % tool[:6], '%s: paint at the end %.2f, blue+yellow %s, yellow %s' % (name, end, mix, yellow))  # green: less red than the yellow, more green than blue
+def f_kc_glaze(q):  # owner 1 Dec: "make ... watercolor work, that's extremely important": a watercolour wash over blue mixes to green
+    name = 'j)_WaterC_Basic_Round-Grain'; kb_tap(q, 'f-Watercolour'); kc_choose(q, name); kb_tap(q, 'clear')  # Krita's own round watercolour (Round-Fringe was taken out, owner 1 Dec): an even wash (a sponge's random specks cover the blue only here and there)
+    kb_tap(q, 'c-1e88e5'); kc_line(q, 60, 150, 460); kb_tap(q, 'c-fdd835'); kc_line(q, 300, 150, 700)
+    mix = kc_mean(q, 320, 380, 150, 'colour')
+    report(mix[1] > mix[2] + 15 and mix[1] > mix[0] + 15, 'kc_glaze a watercolour wash over blue makes green', '%s: %s' % (name, mix))
+def f_kc_impasto(q):  # owner 1 Dec: "make a separate tool for impasto ... when I press the button the page becomes unresponsive"
+    cdp = q.context.new_cdp_session(q); cdp.send('Performance.enable'); cpu = lambda: {m['name']: m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}['ThreadTime']  # the page's own processor time (tests share 2 processors)
+    kb_tap(q, 'f-Impasto'); slow = {}
+    for d, p, name in dict(KC_TOOLS)['Impasto']:
+        t = cpu(); kc_choose(q, name, warm=False); s = cpu() - t; q.wait_for_function("()=>!__kb.warming()", timeout=30000)  # ready to paint; its other pictures follow while he does nothing
+        if s > 2: slow[name] = round(s, 1)
+    cdp.detach()
+    report(not slow, 'kc_impasto every impasto brush is ready within 2 s of work', 'slow (s): %s' % (slow or 'none'))
+def f_kc_undo(q):  # owner 1 Dec: "make ctrl z delete previous strokes one by one"
+    kb_tap(q, 'f-Basic'); kc_choose(q, 'Basic_circle'); kb_tap(q, 'c-1e88e5'); kc_line(q, 100, 120, 400, 75); kc_line(q, 100, 220, 400)
+    q.keyboard.press('Control+z'); one = (kc_mean(q, 150, 350, 120), kc_mean(q, 150, 350, 220))
+    q.keyboard.press('Control+z'); none = (kc_mean(q, 150, 350, 120), kc_mean(q, 150, 350, 220))
+    report(one[0] > 0.9 and one[1] < 0.05 and max(none) < 0.05, 'kc_undo Ctrl+Z takes strokes back one by one', 'after one: %s, after two: %s' % (one, none))
+def f_kc_room(q):  # owner 1 Dec: "give more space to the canvas ... there is a big grey gap between canvas and menu"
+    menu, paper = q.evaluate("()=>[document.getElementById('krita-menu').getBoundingClientRect().bottom, document.getElementById('paper').getBoundingClientRect().top]")
+    report(paper - menu <= 12, 'kc_room the paper starts right under the menu', 'gap %d px' % (paper - menu))
+KC_BAND = "([x0,x1,y0,y1])=>{const r=new Array(y1-y0).fill(0),c=new Array(x1-x0).fill(0);let t=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const v=__kb.alpha(x,y);r[y-y0]+=v;c[x-x0]+=v;t+=v}const band=a=>{let s=0,lo=null,hi=null;a.forEach((v,i)=>{s+=v;if(lo===null&&s>=0.02*t)lo=i;if(hi===null&&s>=0.98*t)hi=i});return hi-lo+1};return t<1?[0,0]:[band(r),band(c)]}"  # the bands holding 96% of the paint in a box, down and across
+KC_SOLID = "([x0,x1,y0,y1])=>{let s=0,n=0;for(let y=y0;y<y1;y+=3)for(let x=x0;x<x1;x+=4){const v=__kb.alpha(x,y);if(v>12/255){s+=v;n++}}return n?s/n:0}"  # how solid the paint is where it lands
+def f_kc_fit(q):  # owner 1 Dec: brushes paint "in their circle, no less no more", "also for single taps" (size remains)
+    circle, off = q.evaluate("()=>SIZES[2]"), {}
+    for tool, name in [('Acrylic', 'Block_bristles'), ('Marker', 'inkP 15 Marker Medium'), ('Ink', 'Nylnook Ink Large Charlie')]:
+        kb_tap(q, 'f-' + tool); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
+        kc_line(q, 100, 150, 400, 75); stroke = q.evaluate(KC_BAND, [150, 350, 60, 240])[0]
+        kb_tap(q, 'clear'); kb_stroke(q, [(550, 150)]); tap = max(q.evaluate(KC_BAND, [460, 640, 60, 240]))
+        if not 0.88 < (stroke + tap) / 2 / circle < 1.12: off[name] = (stroke, tap)  # one size for both: a brush whose tap is wider than its stroke fits them on average
+    report(not off, 'kc_fit strokes and taps fill the circle (on average)', 'circle %d, off (stroke, tap): %s' % (circle, off or 'none'))
+def f_kc_strength(q):  # owner 1 Dec: "add a control for strength so I can export ... the final brushes WITH the default 3 bucket strength. when I set that strength it should become the str of the lvl 3 bucket, and lesser bucket levels should adjust accordingly"
+    kb_tap(q, 'f-Basic'); kc_choose(q, 'Basic_circle'); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
+    kc_line(q, 100, 120, 400, 75); full = q.evaluate(KC_SOLID, [150, 350, 110, 130]); half = kb_slide(q, 'full', 0.45)
+    kc_line(q, 100, 220, 400, 75); set_full = q.evaluate(KC_SOLID, [150, 350, 210, 230])
+    q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerdown'))"); q.wait_for_timeout(600)
+    q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerup'))"); kc_line(q, 100, 320, 400, 75)  # held half a second: a third
+    third = q.evaluate(KC_SOLID, [150, 350, 310, 330]); kb_tap(q, 'export'); text = q.evaluate("()=>document.getElementById('export-box').value")
+    kc_choose(q, 'Blender_Blur'); other = q.evaluate("()=>+document.getElementById('s-full').value"); kc_choose(q, 'Basic_circle'); own = q.evaluate("()=>+document.getElementById('s-full').value")  # owner 2 Dec: per brush, 100 unless set
+    ok = other == 100 and own == half and abs(set_full / full - half / 100) < 0.12 and 0.2 < third / set_full < 0.5 and re.search(r'Basic: [^\n]*\| \d+=%d' % half, text)
+    report(bool(ok), 'kc_strength the strength set is the full bucket; a third scales from it; exported', 'full %.2f, set to %d%%: %.2f, a third %.2f; slider on another brush %s, back %s; export %r' % (full, half, set_full, third, other, own, text.split('\n')[[l.startswith('Basic') for l in text.split('\n')].index(True)] if 'Basic' in text else text[:60]))
+def f_kc_sets(q):  # owner 1 Dec: every brush back, grouped by set; "color code sets?"; "mark it as I click it, mark the other buttons" (its near-duplicates)
+    kb_tap(q, 'f-Acrylic'); tiles = q.evaluate("()=>[...document.querySelectorAll('#presets .tile')].map(t=>[t.id,t.title,getComputedStyle(t).borderLeftColor])")
+    colour = {}; mixed = [pk for _, pk, c in tiles if colour.setdefault(pk, c) != c]; order = [pk for _, pk, _ in tiles]; runs = sum(1 for a, b in zip(order, order[1:]) if a != b) + 1
+    kb_tap(q, 'f-Marker'); marker = q.evaluate("()=>[...document.querySelectorAll('#presets .tile')].map(t=>t.id)")  # Acrylic's look-alikes were taken out (owner 2 Dec); Marker keeps them marked
+    first = next((t for t in marker if q.evaluate("(id)=>(__kb.alike(id)||[]).length", t[2:])), 'p-'); kb_tap(q, first) if first != 'p-' else None
+    want = sorted(q.evaluate("(id)=>(__kb.alike(id)||[]).map(k=>'p-'+k.split('/').pop())", first[2:])); got = sorted(q.evaluate("()=>[...document.querySelectorAll('#presets .tile.alike')].map(t=>t.id)"))
+    report(not mixed and runs == len(colour) and len(set(colour.values())) == len(colour) and got == want and got, 'kc_sets brushes grouped by set, a colour each; a tap marks its near-duplicates', 'sets %d in %d runs, colours %d; marked %s of %s' % (len(colour), runs, len(set(colour.values())), got[:4], want[:4]))
+def f_kc_drawings(q):  # owner 2 Dec: "for every brush that I click, paint this shape I showed you, in smallest, second to biggest size, and then a circle, and then a square
+    # that is then filled with diagonal brushstrokes"; "these 6 drawings ... for all brushes you have identified as similar, with their names too and their buttons highlighted";
+    # "make the canvas longer if you need to". What he painted himself stays (the paper is kept when another brush is chosen).
+    kb_tap(q, 'f-Basic'); kc_choose(q, 'Basic_circle'); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear'); kc_line(q, 100, 120, 400)
+    kb_tap(q, 'f-Marker'); tiles = q.evaluate("()=>[...document.querySelectorAll('#presets .tile')].map(t=>t.id)")  # Marker keeps its look-alikes (marked, not taken out)
+    first = next((t for t in tiles if q.evaluate("(id)=>(__kb.alike(id)||[]).length", t[2:])), None)
+    if not first: return report(False, 'kc_drawings a tap paints the six drawings with the brush and each look-alike, named, below his paper', 'no Marker brush has look-alikes')
+    kb_tap(q, first); q.wait_for_function("()=>!__kb.drawing()", timeout=60000)
+    want = [first[2:]] + q.evaluate("(id)=>__kb.alike(id).map(k=>k.split('/').pop())", first[2:])
+    d = q.evaluate("()=>__kb.drawn()")  # the bands painted: each brush's name, where its band starts, where its six drawings are
+    empty = [(n, k) for n, y in zip(d['names'], d['bands']) for k, (x, by, b) in enumerate(d['boxes'])
+             if q.evaluate("([x,y,b])=>{let n=0;for(let j=y;j<y+b;j+=3)for(let i=x;i<x+b;i+=3)if(__kb.alpha(i,j)>0.1)n++;return n}", [x, y + by, b]) < 5]
+    marked = sorted(q.evaluate("()=>[...document.querySelectorAll('#presets .tile.alike')].map(t=>t.id.slice(2))"))
+    shown = q.evaluate("()=>[...document.querySelectorAll('#names div')].map(e=>e.textContent)")
+    kept = kc_mean(q, 150, 350, 120)
+    report(d['names'] == want and not empty and marked == sorted(want[1:]) and len(shown) == len(want) and kept > 0.5 and d['bands'][-1] >= d['room'] and len(d['boxes']) == 6,
+           'kc_drawings a tap paints the six drawings with the brush and each look-alike, named, below his paper', 'names %s of %s, empty boxes %s, marked %d, labels %d, his stroke %.2f' % (d['names'][:3], want[:3], empty[:4], len(marked), len(shown), kept))
+def f_kc_speed(q):  # owner 1 Dec: Bristles-1 Details and Bristles-2 Flat "start in a way and then quickly become something else"; "the speed effect happens too much": "make it gentler"; "can you make the curve same for every brush?"
+    off = {}
+    for name in ['f)_Bristles-1_Details', 'f)_Bristles-2_Flat_Rough']:
+        kb_tap(q, 'f-Acrylic'); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
+        kc_line(q, 100, 120, 500, 100); start, middle = q.evaluate(KC_BAND, [105, 145, 40, 200])[0], q.evaluate(KC_BAND, [280, 380, 40, 200])[0]
+        usual = q.evaluate(KC_SOLID, [200, 400, 80, 160]); kb_stroke(q, [(100 + 4 * k, 300) for k in range(101)], 4 / 2500)  # a quick stroke, 2500 px a second
+        quick = q.evaluate(KC_SOLID, [200, 400, 260, 340])
+        if not (0.8 < start / middle < 1.25 and quick / usual > 0.2): off[name] = (start, middle, round(usual, 2), round(quick, 2))
+    report(not off, 'kc_speed a stroke keeps its look from start to middle; a quick one is lighter, not gone', 'off (start, middle width, usual, quick solid): %s' % (off or 'none'))
+def f_kc_turn(q):  # owner 2 Dec: markers "DO NOT repaint the area where they stop and return back" in a back-and-forth stroke: where the stroke turns is gone over twice, like the rest of the overlap
+    off = {}
+    for name in ['inkP 15 Marker Medium', 'inkP 16 Marker Bold', 'e)_Marker_Details']:
+        kb_tap(q, 'f-Marker'); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
+        kb_stroke(q, [(100 + 4 * k, 150) for k in range(76)] + [(400 - 4 * k, 150) for k in range(1, 51)], 4 / 550)  # out to 400 and back to 200, one stroke
+        once, twice, turn = (q.evaluate(KC_SOLID, [x0, x1, 140, 160]) for x0, x1 in [(120, 170), (250, 330), (375, 395)])
+        if not (abs(turn - twice) < 0.05 and twice > once): off[name] = (round(once, 2), round(twice, 2), round(turn, 2))
+    for name in ['inkP 16 Marker Bold', 'e)_Marker_Dry']:  # owner 2 Dec: "if I do it fast, then it doesn't register": a quick V whose finger shakes a little where it stops and turns, as his screen sends
+        kb_tap(q, 'f-Marker'); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-3'); kb_tap(q, 'clear')
+        shake = [(450 + (-2) ** (k % 2), 200 + k % 3) for k in range(8)]
+        kb_stroke(q, [(150 + 6 * k, 400 - 4 * k) for k in range(51)] + shake + [(450 - 4 * k, 200 + 6 * k) for k in range(1, 51)], 7.2 / 3000)
+        once, twice, turn = (q.evaluate(KC_SOLID, box) for box in [[200, 240, 350, 380], [400, 425, 220, 250], [430, 470, 185, 215]])
+        if not (abs(turn - twice) < 0.05 and twice > once): off[name + ' quick'] = (round(once, 2), round(twice, 2), round(turn, 2))
+    report(not off, 'kc_turn a back-and-forth stroke paints its turn twice, like the rest of its overlap', 'off (once, twice, at the turn): %s' % (off or 'none'))
+FLOWS.update({'kc_undo': f_kc_undo, 'kc_room': f_kc_room})
+FLOWS['kc_turn'] = f_kc_turn
+FLOWS['kc_speed'] = f_kc_speed
+FLOWS.update({'kc_strength': f_kc_strength, 'kc_sets': f_kc_sets, 'kc_drawings': f_kc_drawings})
+FLOWS['kc_fit'] = f_kc_fit
+FLOWS.update({'kc_paper': f_kc_paper, 'kc_keeps': f_kc_keeps, 'kc_bucket': f_kc_bucket, 'kc_wet': f_kc_wet, 'kc_glaze': f_kc_glaze, 'kc_impasto': f_kc_impasto})
+KC_TOOLS = json.loads((KB.parent / 'krita' / 'candidates' / 'list.json').read_text(encoding='utf-8'))  # [tool, [[folder, pack, brush], ...]]
+def kc_tool(tool, part, size):  # every candidate of one tool paints where the finger goes, in under 8 ms a frame, and its tile names its pack
+    def f(q):
+        moves = [(100 + k * 2.4, 150 + 30 * math.sin(k / 8)) for k in range(28)]  # a finger at 0.6 px a ms, four moves a 16 ms frame
+        cdp = q.context.new_cdp_session(q); cdp.send('Performance.enable'); script = lambda: {m['name']: m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}['ThreadTime']
+        kb_tap(q, 'f-' + re.sub(r'\W+', '_', tool)); blank, busy, unnamed = [], {}, []
+        for folder, pack, name, *_ in dict(KC_TOOLS)[tool][size * part:size * part + size]:
+            kc_choose(q, name); kb_tap(q, 'clear')
+            def frame_ms():  # the middle frame of a stroke, in the page's own processor time
+                t = []; kb_stroke(q, moves, 0.004, lambda k: k % 4 or not k or t.append(script())); t.append(script())
+                return sorted(b - a for a, b in zip(t, t[1:]))[len(t) // 2 - 1] * 1000
+            ms = frame_ms()
+            if ms > 8: kb_tap(q, 'clear'); ms = min(ms, frame_ms())  # six test browsers share two processors: one busy moment can push a stroke over; a slow brush is slow twice
+            if ms > 8: busy[name] = round(ms, 1)
+            far = q.evaluate("()=>__kb.value('randomReach')")  # scattered or random dabs may land anywhere on the paper: look there too
+            seen = lambda far: q.evaluate("(far)=>{let n=0;const [x0,x1,y0,y1,st]=far?[0,600,0,400,2]:[90,180,100,200,2];for(let y=y0;y<y1;y+=st)for(let x=x0;x<x1;x+=st)if(Math.min(...__kb.color(x,y))<235)n++;return n}", far)  # the stroke runs from x 100 to 165, y 120 to 180
+            if seen(bool(far)) < 10:  # sparse dabs (a stamp's specks, a spray's few particles at a small size) may all miss a short stroke: he would take a bigger size and paint a long one
+                kb_tap(q, 'size-3'); kc_line(q, 60, 300, 560); kb_tap(q, 'size-1')
+                if seen(True) < 10: blank.append(name)
+            if pack not in q.evaluate("(id)=>document.getElementById(id).textContent", 'p-' + name): unnamed.append(name)
+        cdp.detach()
+        report(not blank, 'kc_%s_%d every candidate paints where the finger went' % (tool[:5], part + 1), 'painted nothing: %s' % (blank or 'none'))
+        report(not busy, 'kc_%s_%d every candidate paints a frame of moves in under 8 ms' % (tool[:5], part + 1), 'ms a frame: %s' % (busy or 'none over 8'))
+        report(not unnamed, 'kc_%s_%d every candidate tile names its pack' % (tool[:5], part + 1), 'no pack shown: %s' % (unnamed or 'none'))
+    return f
+for tool, brushes in KC_TOOLS:
+    parts = (len(brushes) + 6) // 7
+    for part in range(parts): FLOWS['kc_%s_%d' % (re.sub(r'\W+', '', tool)[:5].lower(), part + 1)] = kc_tool(tool, part, -(-len(brushes) // parts))
 
 KB_FLOWS = {n for n in FLOWS if n.startswith('kb_')}
 

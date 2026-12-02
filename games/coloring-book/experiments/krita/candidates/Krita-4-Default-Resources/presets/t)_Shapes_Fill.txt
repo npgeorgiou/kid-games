@@ -1,0 +1,44 @@
+engine = experimentbrush
+ColorOption/colorPerParticle = false
+ColorOption/fillBackground = false
+ColorOption/hue = 0
+ColorOption/mixBgColor = false
+ColorOption/sampleInputColor = false
+ColorOption/saturation = 0
+ColorOption/useRandomHSV = false
+ColorOption/useRandomOpacity = false
+ColorOption/value = 0
+CompositeOp = normal
+CurveOpacity = 0,0;1,1;
+CurveRotation = 0,0;1,1;
+CurveSize = 0,0;1,1;
+CustomOpacity = true
+CustomRotation = true
+CustomSize = true
+EraserMode = false
+Experiment/displacement = 42
+Experiment/displacementEnabled = false
+Experiment/hardEdge = false
+Experiment/smoothing = false
+Experiment/smoothingValue = 20
+Experiment/speed = 42
+Experiment/speedEnabled = false
+Experiment/windingFill = true
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+OpacityUseCurve = false
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 2
+PressureOpacity = false
+PressureRotation = false
+PressureSize = false
+RotationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeValue = 1
+paintop = experimentbrush
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

@@ -1,0 +1,64 @@
+engine = hatchingbrush
+CompositeOp = normal
+CrosshatchingSensor = <!DOCTYPE params> <params id="fuzzy"> <curve>0,0;1,0.855895;</curve> </params>
+CrosshatchingUseCurve = true
+CrosshatchingUseSameCurve = true
+CrosshatchingValue = 1
+EraserMode = false
+Hatching/Version = 2
+Hatching/angle = 0.20000000000000001
+Hatching/bool_antialias = true
+Hatching/bool_minusthenplus = false
+Hatching/bool_moirepattern = false
+Hatching/bool_nocrosshatching = false
+Hatching/bool_opaquebackground = false
+Hatching/bool_perpendicular = true
+Hatching/bool_plusthenminus = false
+Hatching/bool_subpixelprecision = true
+Hatching/origin_x = 0
+Hatching/origin_y = 0
+Hatching/separation = 14.5
+Hatching/separationintervals = 2
+Hatching/thickness = 24.600000000000001
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 1
+KisPresisionOption/precisionLevel = 1
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpAction = 1
+PressureCrosshatching = true
+PressureMirror = false
+PressureSeparation = false
+PressureSize = false
+PressureTexture/Strength/ = true
+PressureThickness = true
+SeparationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,0.209607;</curve> </params>
+SeparationUseCurve = true
+SeparationUseSameCurve = true
+SeparationValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"/>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+Texture/Pattern/Enabled = false
+ThicknessSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.59941,0.140597;1,0.41048;</curve> </params>
+ThicknessUseCurve = true
+ThicknessUseSameCurve = true
+ThicknessValue = 1
+VerticalMirrorEnabled = false
+brush_definition = <Brush autoSpacingCoeff="2.52" angle="0" randomness="0" spacing="0.1" BrushVersion="2" density="1" type="auto_brush" useAutoSpacing="1"> <MaskGenerator hfade="0.76" vfade="0.76" diameter="311.2" ratio="1" id="default" spikes="2" type="circle" antialiasEdges="0"/> </Brush>
+paintop = hatchingbrush
+requiredBrushFile = 
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

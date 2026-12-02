@@ -1,0 +1,44 @@
+engine = deformbrush
+AirbrushOption/isAirbrushing = false
+AirbrushOption/rate = 100
+Brush/aspect = 1
+Brush/density = 100
+Brush/diameter = 112
+Brush/jitterMovement = 1
+Brush/jitterMovementEnabled = false
+Brush/rotation = 0
+Brush/scale = 1
+Brush/spacing = 0.2
+CompositeOp = copy
+CurveOpacity = 0,0;1,1;
+CurveRotation = 0,0;1,1;
+CurveSize = 0,0;1,1;
+CustomOpacity = true
+CustomRotation = true
+CustomSize = true
+Deform/bilinear = true
+Deform/deformAction = 5
+Deform/deformAmount = 0.25
+Deform/useCounter = true
+Deform/useMovementPaint = true
+Deform/useOldData = false
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.5,1;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PressureOpacity = true
+PressureRotation = false
+PressureSize = false
+RotationSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+paintop = deformbrush
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

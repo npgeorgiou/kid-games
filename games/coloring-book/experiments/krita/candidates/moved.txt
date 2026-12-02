@@ -1,0 +1,160 @@
+# Brushes moved by hand to the tool their stroke belongs to (looked at beside their pictures, owner 1 Dec): tool | brush
+Acrylic | c5) Thin Brush Hard Edge Textured - deevad 25
+Acrylic | d) Glazing Textured - deevad 25
+Crayon (oil pastel) and chalk | d) Shape Blocker Textured - deevad 25
+Acrylic | f) Hard Edge Textured Block - deevad 25
+Acrylic | f) Rough Rake Textured - deevad 25
+Acrylic | f) Textured Crease Update - deevad 25
+Acrylic | k) Blender Textured Soft - deevad 25
+Acrylic | deevad 3c brush textured wet
+Acrylic | Block_textured_1
+Acrylic | Block_textured_2
+Acrylic | Bristles_hairy
+Acrylic | Bristles_textured
+Acrylic | Brush_textured
+Acrylic | Smudge_textured
+Acrylic | g)_Dry_Textured_Creases
+Acrylic | i)_Wet_Textured_Soft
+Acrylic | k)_Blender_Textured_Soft
+Acrylic | GDquest_OilPaint_Impressionist
+Acrylic | deevad 5e paper textured
+Textures | Textured_tilt
+Acrylic | Rake_texture
+Watercolour | PW5-07-dry-hairy
+Textures | j)_Watercolor_Texture
+Watercolour | j)_WaterC_Basic_Round-Grunge
+Watercolour | j)_WaterC_Basic_Lines-Wet-Pattern
+Pencil and charcoal | d) Charcoal Rock Soft - deevad 25
+Pencil and charcoal | f)_Charcoal_Rock_Soft
+Pencil and charcoal | memileo Pencil (deevad texture)
+Crayon (oil pastel) and chalk | Pastel_texture_large
+Crayon (oil pastel) and chalk | Pastel_texture_thin
+Effects | t)_Shapes_Mecha
+Effects | t)_Shapes_Rounded
+Effects | t)_Shapes_Spikes
+Effects | t)_Shapes_Square
+Marker | Block_tilt
+Marker | Nylnook Poska Round
+Marker | Nylnook Poska Square
+Marker | 3 roundMarker
+Stamps | TheFlow_Stamp_Grass
+Crayon (oil pastel) and chalk | TheFlow_Concept_Chalk_01_smooth
+Crayon (oil pastel) and chalk | TheFlow_Concept_Chalk_02_flow
+Basic | Basic_mix
+Basic | Basic_mix_soft
+Basic | Basic_wet
+Basic | Basic_circle
+Acrylic | Brush_dotted
+Basic | k)_Blender_Basic
+Acrylic | A - BlobOval Blotch
+Basic | A - BlobOval Chaos
+Basic | A - BlobOval Jitter
+Basic | TheFlow_Concept_Gradient
+Effects | TheFlow_Underpaint_Abstract
+Basic | deevad 2e big brush
+Basic | GDquest_Blend_Round
+Basic | GDquest_Paint_Soft
+Basic | Special_FuzzyColor
+Acrylic | Essential Paint contex2
+Pencil and charcoal | c) SK2-08 FlatGrad
+Basic | Block_basic
+Marker | Fill_block
+Basic | Layout_block
+Basic | Ink_circle_05
+Basic | Quick_circle_big
+Basic | F - Blend Clean
+Acrylic | F - Blend Rake
+Acrylic | F - Blend Rough
+Acrylic | F - Blend Splotch
+Acrylic | k) Blender Rake Smudge - deevad 25
+Acrylic | k) Blender Textured Soft - deevad 25
+Watercolour | k) Blender Wet Area - deevad 25
+Acrylic | deevad 3c blend and paint
+Acrylic | deevad 3e blending
+Acrylic | deevad 3f bristtle smear
+Acrylic | deevad 3f smear
+Airbrush and spray | GDquest_Blend_Smoky
+Acrylic | GDquest_Smear_Round
+Basic | Blender_Blur
+Acrylic | Smudge_block_tilt
+Acrylic | Smudge_rake
+Basic | Smudge_soft
+Acrylic | Smudge_textured
+Basic | i)_Wet_Smear
+Acrylic | k)_Blender_Smear
+Acrylic | k)_Blender_Textured_Soft
+Textures | Rakurri_Blender_Branchy
+Textures | Rakurri_Blender_Dirtysmooth
+Textures | Rakurri_Blender_Frosty_backup_2020-06-05-212334
+Airbrush and spray | rbl) Speckles
+Acrylic | rbl) Avtrykk Softer
+Airbrush and spray | rbl) Blur Noisy
+Basic | rbl) Blur
+Crayon (oil pastel) and chalk | rbl) Branchy
+Pencil and charcoal | rbl) Charcoalsmudge
+Acrylic | rbl) Concept
+Crayon (oil pastel) and chalk | rbl) Dirty
+Effects | rbl) Dottar
+Textures | rbl) Frosty
+Textures | rbl) Frys
+Airbrush and spray | rbl) Mjuk
+Acrylic | rbl) Rake Wet
+Acrylic | rbl) Rake
+Basic | rbl) Rakeglide
+Acrylic | rbl) Rough
+Acrylic | rbl) Smoothgrit
+Basic | rbl) Squareblend Performant
+Textures | rbl) Wild
+Shapes and patterns | rbp) Avtrykk
+Shapes and patterns | rbp) Blomkål Kokt
+Shapes and patterns | rbp) Blomkål
+Shapes and patterns | rbp) Brokkoli
+Shapes and patterns | rbp) Diamond Vortex
+Effects | rbp) Diamondblend
+Effects | rbp) Fyrverkeri
+Shapes and patterns | rbp) Rutenett
+Effects | rbp) Vaskebjørn
+Acrylic | rkn) Frillknife
+Acrylic | rkn) Smoothscape
+Effects | rsc) Palette
+Acrylic | rsl) Smear
+Impasto | wojtryb6_N_03_square_strong_impasto
+Impasto | wojtryb6_N_04_square_twoSided_impasto
+Impasto | wojtryb6_N_07_roll_impasto_pat
+Impasto | wojtryb6_N_10b_dots_impasto
+Textures | wojtryb6_N_16_painting_smudge_pat
+Textures | wojtryb6_N_19_noise_painting
+Basic | wojtryb6_N_23_blur
+Acrylic | rbs) Softrake
+Basic | A - BlobOval Clean
+Basic | D - Rectangle Rough
+Marker | D - Rectangle Smooth
+Airbrush and spray | Clooms Overplash brush1
+Basic | b3) Basic Oval Brush - deevad 25
+Crayon (oil pastel) and chalk | d) Block Brush Glazing - deevad 25
+Basic | GDquest_Paint_Flat
+Airbrush and spray | GDquest_Paint_Shade_Directional
+Acrylic | rbr) Konseptsoft
+Basic | rbs) Bomullsmjuk
+Acrylic | rbs) Bomullsmjuk Damp
+Basic | rbs) Svisjkost
+Textures | rxb) Intense
+Impasto | Clooms deep wet paint
+Impasto | Clooms dirty dry brush
+Acrylic | f) Bristle Thick Textured - deevad 25
+Textures | j)_WaterC_Special_Splats
+Marker | Nylnook Ink Large Charlie
+Effects | rbp) Squaredisplace
+Marker | rdi) Squarepaint
+Effects | G - Foliage Scatter
+Effects | deevad 6b stamp noise
+Effects | deevad 6c stamp splat
+Effects | GDquest_Special_Chains
+Effects | GLITTER GEL PEN
+Effects | Chromatic shards
+Effects | Gemstone refraction rainbow
+Effects | gemstone chunks
+Effects | light burst
+Effects | Texture_leaves_fuzzy
+Effects | SFX_hearts
+Impasto | rbt) Speckleshards

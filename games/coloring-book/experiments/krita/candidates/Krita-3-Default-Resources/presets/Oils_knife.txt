@@ -1,0 +1,82 @@
+engine = colorsmudge
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0.506329,0;0.632911,0.19214;0.759493,1;</curve> </params>
+ColorRateUseCurve = true
+ColorRateUseSameCurve = false
+ColorRateValue = 1
+CompositeOp = normal
+EraserMode = false
+FlowValue = 1
+GradientSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+GradientUseCurve = true
+GradientUseSameCurve = true
+GradientValue = 1
+HorizontalMirrorEnabled = true
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 25
+KisPrecisionOption/SizeToStartFrom = 50
+KisPrecisionOption/precisionLevel = 1
+KisPresisionOption/precisionLevel = 5
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="fuzzy"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0.0316456,0.20524;0.259494,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = false
+OpacityValue = 1
+OpacityVersion = 2
+PaintOpSettings/updateSpacingBetweenDabs = false
+PressureColorRate = true
+PressureGradient = false
+PressureMirror = false
+PressureOpacity = false
+PressureRotation = true
+PressureScatter = true
+PressureSize = false
+PressureSmudgeRadius = false
+PressureSmudgeRate = true
+PressureSoftness = 
+PressureSpacing = true
+PressureTexture/Strength/ = true
+RotationSensor = <!DOCTYPE params> <params id="ascension"/>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+SavedBrushSize = 215.0001
+SavedEraserSize = 226.52279999999999
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0.126483,1;0.13924,0;</curve> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 0.080000000000000002
+Scattering/Amount = 0.51
+Scattering/AxisX = true
+Scattering/AxisY = false
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.139738;0.258197,0.41048;0.733606,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SmudgeRadiusSensor = <!DOCTYPE params> <params id="pressure"/>
+SmudgeRadiusUseCurve = false
+SmudgeRadiusUseSameCurve = true
+SmudgeRadiusValue = 300
+SmudgeRateMode = 0
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0.0759494,0.772926;0.259494,1;</curve> </params>
+SmudgeRateUseCurve = true
+SmudgeRateUseSameCurve = false
+SmudgeRateValue = 1
+SoftnessSensor = 
+SoftnessUseCurve = 
+SoftnessUseSameCurve = 
+SoftnessValue = 
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0.0758512,0.497818;0.196204,1;</curve> </params>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = true
+brush_definition = <Brush useAutoSpacing="0" angle="0" BrushVersion="2" filename="oil_knife.gbr" type="gbr_brush" autoSpacingCoeff="1" ColorAsMask="0" spacing="0.03" scale="0.3"/>
+lodUserAllowed = true
+paintop = colorsmudge
+requiredBrushFile = oil_knife.gbr

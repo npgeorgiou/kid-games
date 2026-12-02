@@ -1,0 +1,21 @@
+engine = particlebrush
+CompositeOp = normal
+EraserMode = false
+PaintOpAction = 2
+PaintOpSettings/ignoreSpacing = false
+PaintOpSettings/isAirbrushing = false
+PaintOpSettings/rate = 20
+Particle/count = 500
+Particle/gravity = 0.989
+Particle/iterations = 7
+Particle/scaleX = 0.3
+Particle/scaleY = 0.3
+Particle/weight = 0.01
+PressureRate = false
+RateSensor = <!DOCTYPE params> <params id="pressure"/>
+RateUseCurve = true
+RateUseSameCurve = true
+RateValue = 1
+RatecommonCurve = 0,0;1,1;
+RatecurveMode = 0
+paintop = particlebrush

@@ -1,0 +1,73 @@
+engine = duplicate
+CompositeOp = normal
+Duplicateop/CloneFromProjection = true
+Duplicateop/CorrectPerspective = false
+Duplicateop/Healing = false
+Duplicateop/MoveSourcePoint = false
+Duplicateop/ResetSourcePoint = false
+EraserMode = false
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/precisionLevel = 5
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MirrorcommonCurve = 0,0;1,1;
+MirrorcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.5,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+OpacitycommonCurve = 0,0;1,1;
+OpacitycurveMode = 0
+PressureMirror = false
+PressureRotation = true
+PressureSize = true
+PressureTexture/Strength/ = true
+RotationSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="fuzzystroke"/> <ChildSensor id="pressure"/> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+RotationcommonCurve = 0,0.491667;1,0.508333;
+RotationcurveMode = 0
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SizecommonCurve = 0,0;1,1;
+SizecurveMode = 0
+Texture/Pattern/Brightness = 0.23
+Texture/Pattern/Contrast = 0.63
+Texture/Pattern/CutoffLeft = 0
+Texture/Pattern/CutoffPolicy = 0
+Texture/Pattern/CutoffRight = 255
+Texture/Pattern/Enabled = true
+Texture/Pattern/Invert = false
+Texture/Pattern/MaximumOffsetX = 512
+Texture/Pattern/MaximumOffsetY = 512
+Texture/Pattern/Name = pat)_Noise_Rougher.png
+Texture/Pattern/NeutralPoint = 0.51
+Texture/Pattern/OffsetX = 0
+Texture/Pattern/OffsetY = 0
+Texture/Pattern/PatternFileName = pat)_Noise_Rougher.png
+Texture/Pattern/PatternMD5 = Q0q+5v23XoxN8OUkL1dOsg==
+Texture/Pattern/PatternMD5Sum = 434abee6fdb75e8c4df0e5242f574eb2
+Texture/Pattern/Scale = 0.5
+Texture/Pattern/TexturingMode = 0
+Texture/Pattern/isRandomOffsetX = false
+Texture/Pattern/isRandomOffsetY = false
+Texture/Strength/Sensor = <!DOCTYPE params> <params id="pressure"/>
+Texture/Strength/UseCurve = true
+Texture/Strength/UseSameCurve = true
+Texture/Strength/Value = 1
+Texture/Strength/commonCurve = 0,0;1,1;
+Texture/Strength/curveMode = 0
+VerticalMirrorEnabled = false
+brush_definition = <Brush spacing="0.1" scale="0.146" ColorAsMask="1" ContrastAdjustment="0" AdjustmentMidPoint="127" useAutoSpacing="1" autoSpacingCoeff="0.15" brushApplication="0" AdjustmentVersion="2" type="png_brush" md5sum="a14ffb08f71629d3c599bf7df5b93f21" angle="0" BrightnessAdjustment="0" BrushVersion="2" filename="tip)_Chalky.png" AutoAdjustMidPoint="1"/>
+paintop = duplicate
+requiredBrushFile = tip)_Chalky.png
+requiredBrushFilesList = tip)_Chalky.png;tip)_Chalky.png;tip)_Chalky.png;tip)_Chalky.png;tip)_Chalky.png;tip)_Chalky.png;tip)_Chalky.png;tip)_Chalky.png;tip)_Chalky.png;tip)_Chalky.png;tip)_Chalky.png;tip)_Chalky.png
+requiredBrushMD5 = a14ffb08f71629d3c599bf7df5b93f21
+requiredBrushMD5List = a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21;a14ffb08f71629d3c599bf7df5b93f21

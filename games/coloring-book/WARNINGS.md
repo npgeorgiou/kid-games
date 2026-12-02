@@ -68,3 +68,19 @@
 - Krita brushes page: the paper's canvas is desynchronized (low latency, as drawing apps use); without it every CDP move waits a frame and every frame commits the whole canvas, which doubled the frame times.
 - Krita brushes page: picture tips are drawn as Krita does, 8-bit premultiplied with fixed-point bilinear (Qt); a grey picture as a mask is read from its coverage plane, and a cell must carry its own colour flag or a colour picture used as a mask is read as grey.
 - Krita brushes page: in the hot pixel loops, profile lines are attributed to the calling line (inlining): time variants with the page's own stroke (no input), never trust one line's share.
+- Tools page: presets' pressure curves were made for pens: test strokes at a finger's usual speed (kc_line, 550 px a second); the test browser's quick moves press at about half, where many colour-rate curves give no paint.
+- Krita's speed sensor is the speed over 30 px a ms, so nearly 0 for a hand; reading it as 1 made the fineliners paint nothing.
+- Picture tips make each pyramid level when a dab first needs it: making every level of a 200-picture tip when it was chosen took 90 s and froze the page.
+- A 4-byte picture tip is Krita's image brush even when grey: Krita 5's lightness map (brushApplication 2) works on it.
+- Tools page: a canvas made with desynchronized shows see-through pixels black on his PC; the page's canvas is opaque and the paper's colour is laid under the layer by the page (present).
+- Never end a patched line with a // comment when more of the line follows the patch point: it comments out the rest (a test hook and a whole return line were lost that way).
+- Krita 5 wet presets (SmudgeRateUseNewEngine) lay their colour at the colour rate squared even when the smudge rate is 0; read as the old engine (everything at the smudge rate) a whole pack (Clooms) painted nothing.
+- Presets use Krita's distance sensor (smudge or colour over the first few hundred pixels of a stroke): a sensor the core does not know reads as 1, the end of its curve, which is often 0.
+- Brush sorting: a pack's name can mislead (InkkSUNA is not ink); a preset's own name, then the pack's known kind or prefix (Rakurri's 'rch) '), decide first.
+- Brush sheet: paint and measure each size, and each tap, on clean paper: a measuring window reaches the neighbouring rows, and sizes 56 to 160 measured about twice their width.
+- Brush sheet strokes go at a finger's speed (550 px a second, as kc_line): brushes' widths and paint change with speed, and a sheet at 300 px a second fitted brushes the tests then found off.
+- Strokes sent by CDP carry real times (time.time()): a made-up clock (from 1000 s) reads as a standing finger to the speed sensors, and the brush sheet fitted widths the tests then found off.
+- Marker dye counts a new pass when the felt comes back after leaving, or touches a place going the other way: counting only by travel since the last touch left the turn of a back-and-forth stroke painted once.
+- Marker dye: take the felt's heading from where it was a twelfth of its width away, not from the last dab: a finger shaking where it stops flips a per-dab heading and paints extra passes.
+- A play-through test that raises an error in its worker (StopIteration from next()) hangs the whole run instead of failing: give next() a default and report.
+- Tools page drawings: every band and box position must be whole pixels; a fractional row start makes present() draw the band shifted (lines looked missing until the paper was touched).

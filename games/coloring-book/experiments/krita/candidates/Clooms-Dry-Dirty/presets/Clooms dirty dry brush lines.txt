@@ -1,0 +1,163 @@
+engine = colorsmudge
+ColorRateSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"/> <ChildSensor periodic="0" length="707" id="distance"> <curve>0,1;0.733669,0.587939;1,0;</curve> </ChildSensor> </params>
+ColorRateUseCurve = true
+ColorRateUseSameCurve = false
+ColorRateValue = 1
+ColorRatecommonCurve = 0,1;0.733669,0.587939;1,0;
+ColorRatecurveMode = 0
+CompositeOp = normal
+EraserMode = false
+GradientSensor = <!DOCTYPE params> <params id="pressure"/>
+GradientUseCurve = true
+GradientUseSameCurve = true
+GradientValue = 1
+GradientcommonCurve = 0,0;1,1;
+GradientcurveMode = 0
+HorizontalMirrorEnabled = true
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/precisionLevel = 4
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="fuzzystroke"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MirrorcommonCurve = 0,0;1,1;
+MirrorcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params periodic="0" id="time" duration="5690"> <curve>0,1;0.633166,0.40201;0.819095,0.0854271;1,0.0201005;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = false
+OpacityValue = 1
+OpacitycommonCurve = 0,1;0.633166,0.40201;0.819095,0.0854271;1,0.0201005;
+OpacitycurveMode = 0
+PaintOpSettings/ignoreSpacing = false
+PaintOpSettings/isAirbrushing = false
+PaintOpSettings/rate = 20
+PaintOpSettings/updateSpacingBetweenDabs = false
+PaintThicknessSensor = <!DOCTYPE params> <params periodic="0" length="4625" id="distance"/>
+PaintThicknessThicknessMode = 2
+PaintThicknessUseCurve = true
+PaintThicknessUseSameCurve = true
+PaintThicknessValue = 1
+PaintThicknesscommonCurve = 0,1;0.718593,0.643216;1,0;
+PaintThicknesscurveMode = 0
+PressureColorRate = true
+PressureGradient = false
+PressureMirror = true
+PressureOpacity = true
+PressurePaintThickness = false
+PressureRate = false
+PressureRatio = false
+PressureRotation = true
+PressureScatter = true
+PressureSize = true
+PressureSmudgeRadius = false
+PressureSmudgeRate = true
+PressureSpacing = false
+PressureTexture/Strength/ = true
+Pressureh = true
+Pressures = false
+Pressurev = false
+RateSensor = <!DOCTYPE params> <params id="pressure"/>
+RateUseCurve = true
+RateUseSameCurve = true
+RateValue = 1
+RatecommonCurve = 0,0;1,1;
+RatecurveMode = 0
+RatioSensor = <!DOCTYPE params> <params id="pressure"/>
+RatioUseCurve = true
+RatioUseSameCurve = true
+RatioValue = 1
+RatiocommonCurve = 0,0;1,1;
+RatiocurveMode = 0
+RotationSensor = <!DOCTYPE params> <params angleOffset="0" fanCornersStep="30" id="drawingangle" lockedAngleMode="0" fanCornersEnabled="0"/>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+RotationcommonCurve = 0,0;1,1;
+RotationcurveMode = 0
+ScatterSensor = <!DOCTYPE params> <params id="fuzzy"> <curve>0,1;0.492462,0.778894;0.748744,0;</curve> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 0.2
+ScattercommonCurve = 0,0.447236;1,0.552764;
+ScattercurveMode = 0
+Scattering/AxisX = true
+Scattering/AxisY = false
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.422111;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = false
+SizeValue = 1
+SizecommonCurve = 0,0.422111;1,1;
+SizecurveMode = 0
+SmudgeRadiusSensor = <!DOCTYPE params> <params id="pressure"/>
+SmudgeRadiusUseCurve = false
+SmudgeRadiusUseSameCurve = true
+SmudgeRadiusValue = 1
+SmudgeRadiusVersion = 2
+SmudgeRadiuscommonCurve = 0,0;1,1;
+SmudgeRadiuscurveMode = 0
+SmudgeRateMode = 0
+SmudgeRateSensor = <!DOCTYPE params> <params id="sensorslist"> <ChildSensor id="pressure"> <curve>0,0;0.0951185,1;</curve> </ChildSensor> <ChildSensor periodic="0" length="30" id="distance"/> </params>
+SmudgeRateSmearAlpha = false
+SmudgeRateUseCurve = true
+SmudgeRateUseNewEngine = true
+SmudgeRateUseSameCurve = true
+SmudgeRateValue = 0.99
+SmudgeRatecommonCurve = 0,0.58794;0.174372,0;
+SmudgeRatecurveMode = 0
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params periodic="1" length="30" id="distance"/>
+SpacingUseCurve = false
+SpacingUseSameCurve = true
+SpacingValue = 1
+SpacingcommonCurve = 0,0;1,1;
+SpacingcurveMode = 0
+Texture/Pattern/Brightness = 0.23
+Texture/Pattern/Contrast = 1.25
+Texture/Pattern/CutoffLeft = 0
+Texture/Pattern/CutoffPolicy = 0
+Texture/Pattern/CutoffRight = 255
+Texture/Pattern/Enabled = true
+Texture/Pattern/Invert = false
+Texture/Pattern/MaximumOffsetX = 246
+Texture/Pattern/MaximumOffsetY = 266
+Texture/Pattern/Name = patern peinture2.png
+Texture/Pattern/NeutralPoint = 0.84
+Texture/Pattern/OffsetX = 139
+Texture/Pattern/OffsetY = 232
+Texture/Pattern/PatternFileName = patern peinture2.png
+Texture/Pattern/PatternMD5 = �-f8GP����wR�l
+Texture/Pattern/PatternMD5Sum = f92d66384750a2880fe1fd7752fe6c0a
+Texture/Pattern/Scale = 1.5
+Texture/Pattern/TexturingMode = 0
+Texture/Pattern/isRandomOffsetX = true
+Texture/Pattern/isRandomOffsetY = true
+Texture/Strength/Sensor = <!DOCTYPE params> <params id="pressure"/>
+Texture/Strength/UseCurve = true
+Texture/Strength/UseSameCurve = true
+Texture/Strength/Value = 1
+Texture/Strength/commonCurve = 0,0;0.180904,0.653267;0.452261,0.929648;1,1;
+Texture/Strength/curveMode = 0
+VerticalMirrorEnabled = true
+brush_definition = <Brush BrushVersion="2" brushApplication="0" ContrastAdjustment="0" type="png_brush" md5sum="54e4a6fb54cea30be692c64a44c67650" spacing="0.1" AdjustmentMidPoint="21" BrightnessAdjustment="0" AdjustmentVersion="2" useAutoSpacing="1" scale="1.84375" ColorAsMask="1" filename="scrat3.png" angle="0" autoSpacingCoeff="0.07" AutoAdjustMidPoint="1"/>
+hSensor = <!DOCTYPE params> <params id="fuzzystroke"/>
+hUseCurve = true
+hUseSameCurve = true
+hValue = 1
+hcommonCurve = 0,0.486111;1,0.513889;
+hcurveMode = 0
+lodSizeThreshold = 0
+lodUserAllowed = true
+paintop = colorsmudge
+sSensor = <!DOCTYPE params> <params id="pressure"/>
+sUseCurve = false
+sUseSameCurve = true
+sValue = 1
+scommonCurve = 0,0;1,1;
+scurveMode = 0
+vSensor = <!DOCTYPE params> <params id="pressure"/>
+vUseCurve = true
+vUseSameCurve = true
+vValue = 1
+vcommonCurve = 0,0;1,1;
+vcurveMode = 0

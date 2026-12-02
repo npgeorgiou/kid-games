@@ -1,0 +1,44 @@
+engine = duplicate
+CompositeOp = normal
+Duplicateop/CloneFromProjection = false
+Duplicateop/CorrectPerspective = false
+Duplicateop/Healing = false
+Duplicateop/MoveSourcePoint = true
+Duplicateop/ResetSourcePoint = false
+EraserMode = false
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/precisionLevel = 5
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+MirrorcommonCurve = 0,0;1,1;
+MirrorcurveMode = 0
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.385542,0.11245;1,1;</curve> </params>
+OpacityUseCurve = true
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+OpacitycommonCurve = 0,0;0.385542,0.11245;1,1;
+OpacitycurveMode = 0
+PressureMirror = false
+PressureRotation = false
+PressureSize = false
+PressureTexture/Strength/ = true
+RotationSensor = <!DOCTYPE params> <params id="pressure"/>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+RotationcommonCurve = 0,0;1,1;
+RotationcurveMode = 0
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SizecommonCurve = 0,0;1,1;
+SizecurveMode = 0
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush randomness="0" type="auto_brush" autoSpacingCoeff="1" BrushVersion="2" spacing="0.15" useAutoSpacing="0" angle="0" density="1"> <MaskGenerator hfade="0" type="circle" id="soft" vfade="0" diameter="147.416" ratio="1" spikes="2" softness_curve="0,0.589744;0.244979,0.320513;1,0;" antialiasEdges="0"/> </Brush>
+paintop = duplicate

@@ -13,6 +13,8 @@ A painting game for a curious four-year-old, on a touchscreen PC. Not a workshee
 
 ## Tools and brushes
 
+**Brush EDICTS (owner 1 Dec), unbreakable:** speed is pressure; the bucket is how much paint (solid to see-through, and fresh paint versus mixing on wet brushes); size buttons are size; one row of real Krita brushes per tool, no twin rows. Full text: `experiments/README.md`.
+
 | Tool | Brushes | What it does |
 |---|---|---|
 | Acrylic | round, flat, filbert, fan, rigger; a second row: the same five with impasto paint (a fuller brush, a thicker coat, deeper ridges) | thick paint pushed by bristles, leaves streaks and leftover paint, mixes while wet, the brush runs dry; the bucket level is how much paint is on the brush |
@@ -94,24 +96,22 @@ Sandbox paper, paint engine on the graphics card, aiming at Rebelle's look. Word
 - Outline pictures (30 Nov, no tests by his choice): lines on top, areas numbered when a page opens, lock and bucket modes (OUTLINE section); any brush that paints through pass() is kept inside the area. Wet watercolour that keeps running after a stroke is not kept inside the area. His 1259 pages are in 19 categories, sorted by their names; Ctrl+tap on a page (for him only) takes it out on this PC and logs `DELETE lib/pages/...` in the console, so it can be deleted from the repo; the game file is about 29 MB with them inside.
 
 Do next, in this order (his words are in the Task list):
-- Krita brushes page (on main): every Krita page test passes, the slowest brushes (Impasto, Rake) near 7 ms a frame, so a busy test machine can still push one over 8 ms. Next: his 30 Nov list (Task list) in order, then the game brushes into the game. The game's own tests rest until then (run by name). GitHub's test run is turned off on GitHub, so only the tests here run.
+- Krita brushes page (on main): every Krita page test passes, the slowest brushes (Impasto, Rake) near 7 ms a frame, so a busy test machine can still push one over 8 ms. Next: his final brush set into the game, replacing its brushes, and the speed settings on the game page (Task list); then his 30 Nov list. The game's own tests rest until then (run by name). GitHub's test run is turned off on GitHub, so only the tests here run.
 - Watercolour brush library and look (his 25 Nov pages), then 17-21; crayon (22); marker (23); spray other shapes; slow separate tests; drying times; outline pictures later.
 
 ## Task list
 
-- Krita brushes page (30 Nov):
-  - Acrylic (wet) takes up the paper's colour: it must not.
-  - Buckets: the third holds too little next to the others; raise it and even the three out.
-  - Wet acrylic: the bucket level must make a visible difference.
-  - Impasto and Impasto details: not like Krita (`owner-shots/2026-11-30-krita-impasto.png`).
-  - Changing brush keeps the chosen colour.
-  - Chalk details: less flow (its picture), and the chalk texture in its stroke.
-  - Going over the same place darkens alike in one stroke and in two, for every brush (chalk does it only across strokes).
-  - Watercolour: Fringe shows nothing; "Soft wash" is not a Krita brush name and shows nothing; more and wider-ranging watercolour brushes, like Krita's (`owner-shots/2026-11-30-krita-watercolours.png`).
-  - Simple: more than one brush; each tool's brushes must be enough to paint well with.
-  - Ink: Fine pen paints nothing.
-  - Pencil-3 grain and Marker Dry streaks still differ from Krita's pictures (cause unknown).
-  - Then into the game: the game brushes as each tool's popup brushes, bucket level as strength or paint, size on the size buttons and mouse wheel.
+- Tools page (1 Dec), `experiments/candidates.html`: his final brush set (136 brushes in 13 tools, BRUSHSET bbaa65d5, owner 3 Dec; full-bucket strengths in `list.json`): Acrylic and Basic each split into wet (the smudge engine, mixing with the paint under it) and dry, Impasto, Watercolour, Crayon/chalk, Pencil/charcoal, Marker, Ink, Airbrush/spray, Textures, Effects (Stamps and Shapes merged into these two by him); Basic only brushes copying no material; blenders sit with the paint they push; moves by hand in `moved.txt`), each set its own colour, dragging a brush onto another tool's button moves it there (named in the export as MOVED lines); tapping a brush marks its look-alikes and paints the six drawings (his zigzag crossed by yellow and a circle closing into a tail, speeding up through the speeds that lift the brush, and a wavy line and two short lines, in two rows: smallest and second size, then second-to-biggest and third size; the same line for every brush, squeezed to the paper, a brush wider than its drawing painted at its width) for it and each look-alike, named, each tap under the last (White paper starts again at the top), with room left to draw under them; pencil and ink black instead of blue (owner 2 Dec; look-alikes from those drawings, `experiments/tools/lookalikes.py`; taken out of Acrylic and Basic, marked in the others, compared across tools except Impasto, Stamps, Textures, Shapes and patterns, Effects); sizes fitted to the circle (strokes and taps); strength is the preset's own (as in Krita) times his "Full bucket strength" per brush, exported with the set. He picks with the X and pastes back the "Export final brush set" text (`BRUSHSET <list id>`, per tool the kept places and `| place=%` strengths); then those become the game's brushes.
+  - Sizes: measure again (`brush_sheet.py` + `fit_brushes.py`, two rounds, ~30 min each) since every brush got the one shared pressure curve; kc_fit fails until then.
+  - A wet brush that touched blue a little turned fully blue (brush unknown: he could not find it again).
+  - The kc_ tests time out together (the page is ~240 MB): make them faster so the commit check can run.
+  - Unknown: orange bits around a stroke that vanish when it ends (he saw it; brush not named, not reproduced here).
+  - Unknown: Memileo dabs too far apart.
+  - The tools page tests that name a cut brush (kc_undo, kc_bucket, kc_wet, kc_glaze) need their brushes renamed before the next commit with the check on.
+  - Packs he may add to "final brushes": David Revoy Speedpaintings, Soak Ink, CSP-like ink pen, Leafy Watercolor, Zedig, JShinn Smudge and Material and Veg, Raghukamath V2, hard-edge charcoals.
+- Krita brushes page (30 Nov): Acrylic (wet) takes up the paper's colour; Chalk details less flow and its texture; going over the same place darkens alike in one stroke and in two; Pencil-3 grain and Marker Dry streaks differ from Krita.
+- Next chat (owner 3 Dec): import the final brush set (`experiments/krita/candidates/list.json`, 13 tools, with his full-bucket strengths and size factors) into the drawing game, replacing its brushes: each tool's popup brushes, bucket level as paint, size on the size buttons and mouse wheel.
+- Next chat (owner 3 Dec): move the speed settings (drop starts at, lowest reached at, lowest pressure, gentle start; his values 8700 px/s, 15000 px/s, 0, 1.2) into a settings area on the game page, so he can keep changing them.
 
 Numbers are his points of 23 Nov; pictures in `owner-shots/2026-11-23-*`. Acrylic and impasto references of 25 Nov: `owner-shots/2026-11-25-acrylic-*`, `owner-shots/2026-11-25-impasto-*`.
 
