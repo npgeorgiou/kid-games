@@ -1,7 +1,7 @@
 # Brushes moved by hand to the tool their stroke belongs to (looked at beside their pictures, owner 1 Dec): tool | brush
-Acrylic | c5) Thin Brush Hard Edge Textured - deevad 25
+Basic | c5) Thin Brush Hard Edge Textured - deevad 25
 Acrylic | d) Glazing Textured - deevad 25
-Acrylic | d) Shape Blocker Textured - deevad 25
+Crayon (oil pastel) and chalk | d) Shape Blocker Textured - deevad 25
 Acrylic | f) Hard Edge Textured Block - deevad 25
 Acrylic | f) Rough Rake Textured - deevad 25
 Acrylic | f) Textured Crease Update - deevad 25
@@ -44,25 +44,25 @@ Basic | Basic_mix
 Basic | Basic_mix_soft
 Basic | Basic_wet
 Basic | Basic_circle
-Acrylic | Brush_dotted
+Textures | Brush_dotted
 Basic | k)_Blender_Basic
 Acrylic | A - BlobOval Blotch
-Acrylic | A - BlobOval Chaos
+Basic | A - BlobOval Chaos
 Basic | A - BlobOval Jitter
 Basic | TheFlow_Concept_Gradient
-Acrylic | TheFlow_Underpaint_Abstract
+Effects | TheFlow_Underpaint_Abstract
 Basic | deevad 2e big brush
 Basic | GDquest_Blend_Round
 Basic | GDquest_Paint_Soft
 Basic | Special_FuzzyColor
 Acrylic | Essential Paint contex2
-Acrylic | c) SK2-08 FlatGrad
+Pencil and charcoal | c) SK2-08 FlatGrad
 Basic | Block_basic
 Basic | Fill_block
 Basic | Layout_block
 Basic | Ink_circle_05
 Basic | Quick_circle_big
-Acrylic | F - Blend Clean
+Basic | F - Blend Clean
 Acrylic | F - Blend Rake
 Acrylic | F - Blend Rough
 Acrylic | F - Blend Splotch
@@ -78,9 +78,9 @@ Acrylic | GDquest_Smear_Round
 Basic | Blender_Blur
 Acrylic | Smudge_block_tilt
 Acrylic | Smudge_rake
-Acrylic | Smudge_soft
+Basic | Smudge_soft
 Acrylic | Smudge_textured
-Acrylic | i)_Wet_Smear
+Basic | i)_Wet_Smear
 Acrylic | k)_Blender_Smear
 Acrylic | k)_Blender_Textured_Soft
 Crayon (oil pastel) and chalk | Rakurri_Blender_Branchy
@@ -96,15 +96,15 @@ Acrylic | rbl) Concept
 Crayon (oil pastel) and chalk | rbl) Dirty
 Effects | rbl) Dottar
 Textures | rbl) Frosty
-Acrylic | rbl) Frys
-Acrylic | rbl) Mjuk
+Textures | rbl) Frys
+Airbrush and spray | rbl) Mjuk
 Acrylic | rbl) Rake Wet
 Acrylic | rbl) Rake
-Acrylic | rbl) Rakeglide
+Basic | rbl) Rakeglide
 Acrylic | rbl) Rough
 Acrylic | rbl) Smoothgrit
-Acrylic | rbl) Squareblend Performant
-Acrylic | rbl) Wild
+Basic | rbl) Squareblend Performant
+Textures | rbl) Wild
 Shapes and patterns | rbp) Avtrykk
 Shapes and patterns | rbp) Blomkål Kokt
 Shapes and patterns | rbp) Blomkål
@@ -122,7 +122,20 @@ Impasto | wojtryb6_N_03_square_strong_impasto
 Impasto | wojtryb6_N_04_square_twoSided_impasto
 Impasto | wojtryb6_N_07_roll_impasto_pat
 Impasto | wojtryb6_N_10b_dots_impasto
-Acrylic | wojtryb6_N_16_painting_smudge_pat
+Textures | wojtryb6_N_16_painting_smudge_pat
 Textures | wojtryb6_N_19_noise_painting
 Basic | wojtryb6_N_23_blur
 Acrylic | rbs) Softrake
+Basic | A - BlobOval Clean
+Basic | D - Rectangle Rough
+Basic | D - Rectangle Smooth
+Airbrush and spray | Clooms Overplash brush1
+Basic | b3) Basic Oval Brush - deevad 25
+Crayon (oil pastel) and chalk | d) Block Brush Glazing - deevad 25
+Basic | GDquest_Paint_Flat
+Airbrush and spray | GDquest_Paint_Shade_Directional
+Basic | rbr) Konseptsoft
+Basic | rbs) Bomullsmjuk
+Basic | rbs) Bomullsmjuk Damp
+Basic | rbs) Svisjkost
+Textures | rxb) Intense

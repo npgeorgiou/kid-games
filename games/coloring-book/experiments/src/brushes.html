@@ -274,22 +274,26 @@ cv.addEventListener('pointerleave', () => { ring.style.display = 'none'; });
 
 // The drawings (owner 2 Dec): a tap on a brush paints his test shapes with it and with every brush found alike, one line each from the top of the
 // paper, each line named, each tap's lines under the last ones (White paper starts again at the top); the paper grows to keep room to draw under them. Per brush, at the smallest and the second-to-biggest size, from a full bucket:
-// 1. his zigzag, blue, of side-to-side strokes going down, from a finger's speed to TOP_SPEED at its end, its legs overlapping (LEG apart) so it
-//    shows how it paints over itself; crossed by a yellow stroke from left of it at its top to right of it at its bottom, slowest first, fastest last;
-// 2. a circle, from a finger's speed to TOP_SPEED, going on past its start so it paints over itself.
+// 1. his zigzag, blue, of side-to-side strokes going down, speeding up (RAMP), its legs overlapping (LEG apart) so it
+//    shows how it paints over itself; crossed by a yellow stroke from left of it at its top to right of it at its bottom, speeding up;
+// 2. a circle, speeding up, closed and going on past its start into a tail, like a 6.
+// RAMP (owner 2 Dec: "see the line gradually taking the speed effects"): a finger's speed for the first RAMP_START of a stroke rising to where speed
+// starts to lift the brush, then evenly through the speeds where it lifts (KritaBrush.speedCurve, his sliders) to the speed where it is lightest.
 // Pencil and ink paint black where the others paint blue (owner 2 Dec). Each drawing's room is in brush widths (d), at least MIN_D wide, so the small
 // size's drawings are big enough to see; the small size's two drawings one under the other, the big size's side by side, overlapping a little (OVERLAP).
 // Strokes go through the same stroke code as a finger, with their own times; any touch on the page stops the drawings and gives back the brush he tapped.
-const FINGER = 550, TOP_SPEED = 15000;  // px a second: a finger's usual speed (as the tests stroke), his fastest
+const FINGER = 550, RAMP_START = 0.1;  // px a second: a finger's usual speed (as the tests stroke)
 const BLUE = [0x1e, 0x88, 0xe5], YELLOW = [0xfd, 0xd8, 0x35], BLACK = [0, 0, 0], BLACK_TOOLS = ['Pencil and charcoal', 'Ink'];
 const DRAW_SIZES = [0, 3], GAP = 8, NAME_ROOM = 30, MIN_D = 48, OVERLAP = 0.2;  // the sizes (places in SIZES); each line: its name, then the drawings side by side
-const LEGS = 4, LEG = 0.6, SPAN = 2, PAST = 0.3, TURN = 1.25, RADIUS = 0.8;  // zigzag legs, LEG d apart, SPAN d long; yellow PAST d beyond the blue; the circle TURN times round, RADIUS d
+const LEGS = 4, LEG = 0.6, SPAN = 2, PAST = 0.3, RADIUS = 0.8, TAIL = 0.4, GROW = 0.8;  // zigzag legs, LEG d apart, SPAN d long; yellow PAST d beyond the blue; the circle RADIUS d, its tail TAIL of a turn, growing out to (1 + GROW) RADIUS
 const DRAWINGS = [
   { w: d => (SPAN + 2 + 2 * PAST) * d, h: d => (LEGS * LEG + 1) * d, strokes: (x, y, d) => { const l = x + (1 + PAST) * d, r = l + SPAN * d, t = y + d / 2, b = t + LEGS * LEG * d;
-    return [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: Array.from({ length: LEGS + 1 }, (_, k) => [k % 2 ? r : l, t + LEG * d * k]) },
-            { rgb: YELLOW, v: [FINGER, TOP_SPEED], points: [[l - (0.5 + PAST) * d, t], [r + (0.5 + PAST) * d, b]] }]; } },
-  { w: d => (2 * RADIUS + 1) * d, h: d => (2 * RADIUS + 1) * d, strokes: (x, y, d) => { const cx = x + (RADIUS + 0.5) * d, cy = y + (RADIUS + 0.5) * d, n = Math.round(72 * TURN);
-    return [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: Array.from({ length: n + 1 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 36; return [cx + Math.cos(a) * RADIUS * d, cy + Math.sin(a) * RADIUS * d]; }) }]; } },
+    return [{ rgb: BLUE, ramp: true, points: Array.from({ length: LEGS + 1 }, (_, k) => [k % 2 ? r : l, t + LEG * d * k]) },
+            { rgb: YELLOW, ramp: true, points: [[l - (0.5 + PAST) * d, t], [r + (0.5 + PAST) * d, b]] }]; } },
+  { w: d => ((2 + GROW) * RADIUS + 1) * d, h: d => ((2 + GROW) * RADIUS + 1) * d, strokes: (x, y, d) => {  // round once from the bottom, then on out and up into the tail
+    const cx = x + ((1 + GROW) * RADIUS + 0.5) * d, cy = y + ((1 + GROW) * RADIUS + 0.5) * d, n = Math.round(72 * (1 + TAIL));
+    return [{ rgb: BLUE, ramp: true, points: Array.from({ length: n + 1 }, (_, k) => { const a = Math.PI / 2 + k * Math.PI / 36, r = RADIUS * d * (1 + GROW * Math.max(0, k - 72) / (n - 72));
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }) }]; } },
 ];
 const roomOf = size => Math.max(MIN_D, SIZES[size]);  // the brush width a drawing's shape is laid out for
 function drawingBoxes() {  // where a line's drawings go, [size, x, y, drawing], in whole pixels; and the line's height
@@ -305,12 +309,13 @@ function lengthen(h) {  // the paper made h tall, everything on it kept
   if (old.data.height) (layer.data.height = new Uint8Array(cv.width * h * 2)).set(old.data.height.subarray(0, Math.min(old.data.height.length, cv.width * h * 2)));
   undone.length = 0; present(layer);
 }
-function drawStroke(s) {  // one stroke along the points, a move every 4 px, its speed going evenly from s.v[0] to s.v[1]; the airbrush puffs once a 16.7 ms frame
+function drawStroke(s) {  // one stroke along the points, a move every 4 px, at a finger's speed or speeding up (RAMP); the airbrush puffs once a 16.7 ms frame
   const pts = [];
   s.points.slice(1).forEach(([x1, y1], k) => { const [x0, y0] = s.points[k], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 4)); for (let i = k ? 1 : 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); });
   const st = KritaBrush.stroke(layer, brush, BLACK_TOOLS.includes(chosen.family) && s.rgb === BLUE ? BLACK : s.rgb, assets, strength, paintLoad); let t = performance.now(), frame = t;
   st.down(...pts[0], t, null);
-  pts.slice(1).forEach((p, k) => { t += 4000 / (s.v[0] + (s.v[1] - s.v[0]) * (k + 1) / (pts.length - 1)); st.move(...p, t); if (t - frame >= 16.7) { frame = t; st.tick(t); } });
+  const sc = KritaBrush.speedCurve, speed = f => !s.ramp ? FINGER : f < RAMP_START ? FINGER + (sc.from - FINGER) * f / RAMP_START : sc.from + (sc.to - sc.from) * (f - RAMP_START) / (1 - RAMP_START);
+  pts.slice(1).forEach((p, k) => { t += 4000 / speed((k + 1) / (pts.length - 1)); st.move(...p, t); if (t - frame >= 16.7) { frame = t; st.tick(t); } });
   st.end();
 }
 let drawingJob = null, lastDrawn = null;  // the drawings being painted (the brush he tapped, his size); the bands last painted (read by the tests)
