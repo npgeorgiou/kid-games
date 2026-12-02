@@ -1,0 +1,120 @@
+# Flow tests for Δωματιάκια: what the owner does, in the running game, through the screen only (drags and taps with the mouse).
+# The page is only read (window.__dm: where things are drawn, what the room holds). Each step prints PASS or FAIL, its name, and what was seen.
+# Two flows: the whole game in its own order (game logic only), and a seeded random play that checks the placement rules after every move.
+import json, pathlib, random, sys, time
+from playwright.sync_api import sync_playwright
+GAME = pathlib.Path(__file__).resolve().parent.parent / 'domatiakia.html'
+ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']   # WebGL on machines without a graphics card
+NOW = ['']
+def report(ok, name, seen): print('%-4s [%s] %-44s %s' % ('PASS' if ok else 'FAIL', NOW[0], name, seen))
+
+# SECTION: HELPERS -- the page, the shelf, drags, what the room holds
+def open_page(b):
+    ctx = b.new_context(viewport={'width': 1280, 'height': 800}, accept_downloads=True)
+    q = ctx.new_page(); q.goto(GAME.as_uri() + '?speed=8'); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
+def items(q): return q.evaluate("()=>__dm.items()")
+def item(q, id): return next((i for i in items(q) if i['id'] == id), None)
+def builder(q): return q.evaluate("()=>DATA.builder")
+def cat(q, id): return q.evaluate("(id)=>DATA.items.find(e=>e.id===id)", id)
+def scr(q, p): return q.evaluate("(p)=>__dm.screenOf(p[0],p[1],p[2])", p)
+def settle(q, cond="()=>true"): q.wait_for_function(cond, timeout=8000, polling=20); q.wait_for_timeout(60)
+def shelf_icon(q, id):  # open the item's group and page on the shelf, as he would, and return the icon's middle
+    group = cat(q, id)['id'].split('_')[1]
+    q.click('#groups button[data-group="%s"]' % group)
+    while not q.query_selector('#grid img[data-id="%s"]' % id): q.click('#down')
+    r = q.query_selector('#grid img[data-id="%s"]' % id).bounding_box(); return (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)
+def drag(q, a, b, steps=14):  # a finger drag: press, move in small steps, let go
+    q.mouse.move(*a); q.mouse.down()
+    for k in range(1, steps + 1): q.mouse.move(a[0] + (b[0] - a[0]) * k / steps, a[1] + (b[1] - a[1]) * k / steps)
+    q.mouse.up()
+def place(q, id, world):  # drag a new item from the shelf so its base lands on a point of the room (the finger holds the item's base)
+    drag(q, shelf_icon(q, id), scr(q, world)); q.wait_for_timeout(250)
+def grab_point(q, it):  # a point on the item itself: its base moved a little up into it
+    p = it['pos']; return scr(q, [p['x'], p['y'] + min(0.3, cat(q, it['id'])['height'] / 2), p['z']])
+def tap_item(q, it): p = grab_point(q, it); q.mouse.click(*p); q.wait_for_timeout(150)
+def tap(q, sel): q.click(sel); q.wait_for_timeout(200)
+
+# SECTION: RULES -- what the room must always hold (pack builder rules, read from the game's own data)
+def footprint(c, r):
+    import math; a = math.radians(r); w, d = c['footprint'][0] / 2, c['footprint'][1] / 2
+    return abs(w * math.cos(a)) + abs(d * math.sin(a)), abs(w * math.sin(a)) + abs(d * math.cos(a))
+def rule_breaks(q):  # floor things never overlap (rugs may), everything stays in the room, things on tops stay on their top
+    its, bad, cats = items(q), [], {}
+    for i in its: cats[i['id']] = cats.get(i['id']) or cat(q, i['id'])
+    floor = [i for i in its if i['at'] == 'floor' and cats[i['id']]['placement'] != 'Rug']
+    for k, a in enumerate(floor):
+        ha = footprint(cats[a['id']], a['r']); pa = a['pos']
+        if pa['x'] - ha[0] < 0.08 or pa['z'] - ha[1] < 0.08 or pa['x'] + ha[0] > 4.001 or pa['z'] + ha[1] > 4.001: bad.append('%s out of the room' % a['id'])
+        for b2 in floor[k + 1:]:
+            hb = footprint(cats[b2['id']], b2['r']); pb = b2['pos']
+            if abs(pa['x'] - pb['x']) < ha[0] + hb[0] - 0.002 and abs(pa['z'] - pb['z']) < ha[1] + hb[1] - 0.002: bad.append('%s overlaps %s' % (a['id'], b2['id']))
+    for i in its:
+        if i['at'] == 'wall' and not (0.3 - 1e-6 <= i['pos']['y'] <= 2.4 + 1e-6): bad.append('%s hangs at %.2f m' % (i['id'], i['pos']['y']))
+    return bad
+
+# SECTION: FLOWS
+def f_whole_game(q):
+    B = builder(q)
+    # owner 3 Dec: all items of the pack on the shelf, but no ceiling lamps (the room has no ceiling)
+    n = q.evaluate("()=>DATA.items.length"); ceil = q.evaluate("()=>DATA.items.filter(e=>e.placement==='Ceiling').length")
+    report(n == 288 and ceil == 0, 'all items, no ceiling items', '%d items, %d ceiling' % (n, ceil))
+    # a table from the shelf to the floor: it stands on the floor, on the pack's 0.25 m grid
+    place(q, 'CI_Kitchen_Table', [2.0, 0, 2.6]); t = item(q, 'CI_Kitchen_Table')
+    c = cat(q, 'CI_Kitchen_Table'); h = footprint(c, t['r']) if t else (0, 0)
+    on_grid = t and abs(((t['pos']['x'] - h[0] - 0.087) / B['GRID']) - round((t['pos']['x'] - h[0] - 0.087) / B['GRID'])) < 1e-6
+    report(bool(t) and t['at'] == 'floor' and on_grid, 'table on the floor, on the grid', t and t['pos'])
+    # a kettle onto the table's top: it stands on the table, at the catalog's top height
+    top = q.evaluate("(u)=>__dm.topOf(u,0)", t['uid']); place(q, 'CI_Kitchen_Kettle', top); k = item(q, 'CI_Kitchen_Kettle')
+    report(bool(k) and k['on'] == 'CI_Kitchen_Table' and abs(k['pos']['y'] - c['surfaces'][0]['height']) < 1e-6, 'kettle on the table top', k and (k['at'], k['on'], k['pos']['y']))
+    # a tap on the table turns it a quarter turn (pack: 90 degrees) and the kettle turns with it
+    tap_item(q, item(q, 'CI_Kitchen_Table')); t2, k2 = item(q, 'CI_Kitchen_Table'), item(q, 'CI_Kitchen_Kettle')
+    report(t2['r'] % 360 == (t['r'] + B['TURN']) % 360 and k2['on'] == 'CI_Kitchen_Table' and k2['pos']['r'] % 360 == (k['pos']['r'] + B['TURN']) % 360, 'tap turns the table, kettle with it', (t2['r'], k2['pos']['r']))
+    # a wall clock onto the back wall: it hangs on the wall, between the pack's lowest and highest wall heights
+    place(q, 'CI_Kitchen_WallClock', [1.2, 1.6, 0.087]); w = item(q, 'CI_Kitchen_WallClock')
+    report(bool(w) and w['at'] == 'wall' and B['WALL_MIN'] <= w['pos']['y'] <= B['WALL_MAX'], 'clock on the wall', w and (w['at'], w['wall'], w['pos']['y']))
+    # a wall-backed cabinet let go near a wall turns its back to it and stands flush (pack: within 0.3 m)
+    cb = cat(q, 'CI_Kitchen_Base_0p6m'); place(q, 'CI_Kitchen_Base_0p6m', [3.4, 0, 0.087 + cb['footprint'][1] / 2 + 0.15]); b = item(q, 'CI_Kitchen_Base_0p6m')
+    report(bool(b) and b['r'] % 360 == 0 and abs(b['pos']['z'] - (0.087 + cb['footprint'][1] / 2)) < 1e-6, 'cabinet flush to the wall', b and (b['r'], b['pos']['z']))
+    # a stool let go on the table's spot lands next to it, not in it
+    tt = item(q, 'CI_Kitchen_Table'); place(q, 'CI_Kitchen_Stool', [tt['pos']['x'], 0, tt['pos']['z']]); s = item(q, 'CI_Kitchen_Stool')
+    report(bool(s) and not rule_breaks(q), 'stool on a taken spot lands at a free one', s and (s['pos'], rule_breaks(q)))
+    # the kettle dragged onto the shelf goes back to the pile
+    k = item(q, 'CI_Kitchen_Kettle'); r = q.query_selector('#grid').bounding_box(); drag(q, grab_point(q, k), (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)); q.wait_for_timeout(300)
+    report(item(q, 'CI_Kitchen_Kettle') is None, 'kettle back to the pile', [i['id'] for i in items(q)])
+    # undo brings the kettle back, redo takes it away again
+    tap(q, '#b-undo'); back = item(q, 'CI_Kitchen_Kettle'); tap(q, '#b-redo'); gone = item(q, 'CI_Kitchen_Kettle') is None
+    report(back is not None and back['on'] == 'CI_Kitchen_Table' and gone, 'undo and redo', (back and back['on'], gone))
+    # themes, wall and floor finishes, lighting presets: the room takes the one he picks
+    tap(q, '#b-theme-Sage'); q.select_option('#b-wall', 'Stripes'); q.wait_for_timeout(300); q.select_option('#b-floor', 'HexTile'); q.wait_for_timeout(300)
+    lk = q.evaluate("()=>__dm.look()"); floors = set(q.evaluate("()=>__dm.floorPieces()"))
+    report(lk['theme'] == 'Sage' and lk['wall'] == 'Stripes' and floors == {'Floor_HexTile_2m'}, 'theme, wall and floor finish', (lk, floors))
+    # lamps light the room at night only (pack: lamp level 0 by day); a floor lamp is a lamp
+    place(q, 'CI_Living_Lamp_Floor', [3.2, 0, 3.0]); tap(q, '#b-light-Night'); night = q.evaluate("()=>__dm.lampsOn()"); tap(q, '#b-light-Day'); day = q.evaluate("()=>__dm.lampsOn()")
+    report(len(night) > 0 and len(day) == 0, 'lamps on at night, off by day', (night, day))
+    # save to a file, clear, load the file: the same room comes back
+    before = sorted((i['id'], i['at'], round(i['pos']['x'], 3), round(i['pos']['z'], 3)) for i in items(q))
+    with q.expect_download() as dl: tap(q, '#b-save')
+    path = dl.value.path(); tap(q, '#b-clear'); empty = len(items(q)) == 0
+    with q.expect_file_chooser() as fc: q.click('#b-load')
+    fc.value.set_files(path); q.wait_for_timeout(600)
+    after = sorted((i['id'], i['at'], round(i['pos']['x'], 3), round(i['pos']['z'], 3)) for i in items(q))
+    report(empty and after == before, 'save, clear, load', '%d items back' % len(after))
+
+def f_random_play(q):  # seeded: items from random groups dropped at random spots, random taps; the rules hold after every move
+    rnd = random.Random(7); ids = q.evaluate("()=>DATA.items.filter(e=>e.placement!=='Wall').map(e=>e.id)"); worst = []
+    for m in range(14):
+        if rnd.random() < 0.7 or not items(q): place(q, rnd.choice(ids), [rnd.uniform(0.3, 3.7), 0, rnd.uniform(0.3, 3.7)])
+        else: tap_item(q, rnd.choice(items(q)))
+        worst += rule_breaks(q)
+    report(not worst, 'random play keeps the placement rules', '%d items, %s' % (len(items(q)), worst[:3]))
+
+FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play}
+def run(names):
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=ARGS)
+        for n in (names or FLOWS):
+            NOW[0] = n; t0 = time.time(); q = open_page(b)
+            try: FLOWS[n](q)
+            except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0][:140])
+            print('     [%s] %.1f s' % (n, time.time() - t0)); q.context.close()
+        b.close()

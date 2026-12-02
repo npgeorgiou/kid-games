@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Δωματιάκια</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
+  body{background:linear-gradient(var(--sky-top,#78aadc),var(--sky-horizon,#dce6ec))}
+  canvas{display:block;position:fixed;left:0;top:0}
+  #shelf{z-index:2;position:fixed;right:12px;top:12px;bottom:10vh;background:#7a4b28;border-radius:18px;padding:6px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+  #groups{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  #groups button{height:56px;border-radius:10px;border:none;background:#d9c4a3;padding:2px} #groups button.on{background:#f6ecd9} #groups img{height:50px}
+  #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:6px;overflow:hidden;min-height:0}
+  #grid img{width:100%;height:100%;min-height:0;object-fit:contain;touch-action:none;-webkit-user-drag:none}
+  #pages{display:flex;gap:6px} #pages button{flex:1;height:52px;border-radius:12px;border:none;background:#f6ecd9;font-size:28px;color:#7a4b28} #pages button:disabled{opacity:.3}
+  #shelf.drop{outline:5px solid #c0392b}
+  #bar{z-index:2;position:fixed;left:10px;top:10px;right:calc(var(--shelf-w) + 30px);display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+  #bar>*{pointer-events:auto}
+  #bar button,#bar select{height:44px;border-radius:10px;border:2px solid #7a4b28;background:#f6ecd9;font:14px system-ui;color:#3a2412;padding:0 10px}
+  #bar button.on{background:#7a4b28;color:#f6ecd9} #bar button:disabled{opacity:.35}
+  #bar .swatch{width:44px;padding:0} #bar .sep{width:8px}
+  .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="shelf"><div id="groups"></div><div id="grid"></div><div id="pages"><button id="up">▲</button><button id="down">▼</button></div></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<script>/*%THREE%*/</script>
+<script>window.DATA=/*%DATA%*/null;</script>
+<script>
+/* Δωματιάκια: decorate a small room in 3D with the Cozy Interiors + Builder pack (glTF, 1 unit = 1 m, fronts face +Z).
+   Every size, top, shelf, snap distance, colour theme, finish, lighting preset and lamp light comes from the pack's own files
+   (tools/pack_data.py says which file holds what). Numbers that are this game's own choices are marked "(game)".
+
+   Model:
+   1. The room is built from the pack's room pieces: a 4 x 4 m floor of one floor finish, two back walls (window, door) of one wall finish.
+   2. Every item has the catalog's placement, and stands at a free spot found the pack builder's way:
+      Floor  on the floor, on the 0.25 m grid, turning 90 degrees; "wall backed" items within 0.3 m of a wall go flush to it, slide in
+             0.05 m steps and line their sides up with a neighbour or the corner within 0.1 m.
+      Surface on a catalog top or shelf of another item (on the 0.05 m lattice, turning 15 degrees), or on the floor.
+      Wall   on a back wall, on the 0.25 m grid, pivot between 0.3 and 2.4 m, 0.05 m clear of the window and door.
+      Rug    on the floor, under everything, overlapping anything.
+      While dragged, the finger's ray is cut with the tops you can see, the walls or the floor; the item shows a green ghost where it
+      fits and a red one where it does not (plus a faint copy where it will land, the nearest free spot). Let go on red: it lands there.
+   3. Lighting: the pack's Day, Evening and Night (sun, three-colour ambient, sky, lamp level). Lamps light the room with their own
+      lights at the preset's lamp level; at Evening and Night the 2 lamps nearest the middle also cast shadows, as in the pack.
+   Catalog axes are Unity's: a catalog (x, z) is glTF (x, -z). */
+
+// SECTION: CONSTANTS -- room size, the pack's builder numbers, the game's own tuning
+const DATA = window.DATA, B = DATA.builder;
+const W = 4, D = 4;                    // room size in metres (game)
+const IN = 0.087;                      // inner face of the wall pieces, from the centre line (their model bounds)
+const WALL_H = 2.7;                    // wall height (pack)
+const DADO_Y = 0.9;                    // the dado rail height: the lower wall finish zone is below 0.9 m (pack README)
+const HOLES = [{wall:"A",u0:2.5,u1:3.5,y0:0.9,y1:2.1},{wall:"B",u0:3.05,u1:3.95,y0:0,y1:2.1}];   // window and door holes (pack shell code)
+const LIFT = 0.04, FLIGHT_MS = 180;    // a held item floats this much; flights take this long (game)
+const SUN_SCALE = 1.0, AMBIENT_SCALE = 1.6, LAMP_SCALE = 2.5;   // light strengths for three.js, set by eye against the pack's look (game)
+const SAVE_KEY = "domatiakia-v1";
+const GROUPS = ["Kitchen","Living","Bedroom","Bathroom","Kids","Office","Cafe","Bakery","Decor"];
+const CAT = Object.fromEntries(DATA.items.map(e=>[e.id,e]));
+const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);   // the test page runs faster (harness)
+
+// SECTION: RENDERER -- camera, sun, ambient, outline
+const shelfW = ()=>Math.min(330, Math.max(240, innerWidth*0.23));
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setPixelRatio(devicePixelRatio);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1,1,1,-1,0.1,100);
+const CENTER = new THREE.Vector3(W/2, 1.0, D/2);
+camera.position.copy(CENTER).add(new THREE.Vector3(1, 0.82, 1).normalize().multiplyScalar(20)); camera.lookAt(CENTER);
+const hemi = new THREE.HemisphereLight(), ambient = new THREE.AmbientLight();
+const sun = new THREE.DirectionalLight(); sun.target.position.set(W/2,0,D/2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:0.5,far:30}); sun.shadow.bias=-0.0005;
+scene.add(hemi, ambient, sun, sun.target);
+const composer = new THREE.EffectComposer(renderer);
+composer.addPass(new THREE.RenderPass(scene, camera));
+const outline = new THREE.OutlinePass(new THREE.Vector2(1,1), scene, camera);
+outline.visibleEdgeColor.set("#ffffff"); outline.hiddenEdgeColor.set("#ffffff"); outline.edgeStrength=4; outline.edgeThickness=1; outline.edgeGlow=0;
+composer.addPass(outline); composer.addPass(new THREE.OutputPass());
+
+// SECTION: MATERIALS -- palette themes, the pack's surface look (patterns, wall finishes), glass, lamps, ghosts
+const texLoader = new THREE.TextureLoader();
+const THEMES = Object.fromEntries(Object.entries(DATA.themes).map(([n,s])=>{ const t=texLoader.load("data:image/png;base64,"+s,()=>render());
+  t.flipY=false; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; t.colorSpace=THREE.SRGBColorSpace; return [n,t]; }));
+const patternTex = texLoader.load("data:image/png;base64,"+DATA.patterns, ()=>render());
+patternTex.generateMipmaps=false; patternTex.minFilter=patternTex.magFilter=THREE.LinearFilter;
+// The pack's surface look, ported from its shader (ci_soft_body.gdshaderinc): vertex colour R = ambient occlusion, G = pattern slice / 15,
+// B = pattern strength, A = edge light; UV1 = pattern position in metres; UV2 = second palette cell (fraction of x, and y) and, on wall
+// faces, the finish zone (whole part of x: 1 upper wall, 2 lower wall), where the wall finish rows replace slice, cells and strength.
+const AO_MIN = 0.55, EDGE_LIGHT = 0.10;                           // pack shader constants (ci_soft_common.gdshaderinc)
+const finish = {upper:new THREE.Vector4(), lower:new THREE.Vector4()};
+const MAT = {
+  solid:new THREE.MeshLambertMaterial(), patterned:new THREE.MeshLambertMaterial(),
+  glass:new THREE.MeshLambertMaterial({transparent:true, opacity:0.35, depthWrite:false}),
+  lamp:new THREE.MeshLambertMaterial({emissive:"#ffffff"})};
+MAT.patterned.onBeforeCompile = sh=>{
+  Object.assign(sh.uniforms,{patterns:{value:patternTex}, periods:{value:DATA.periods}, finUpper:{value:finish.upper}, finLower:{value:finish.lower}});
+  sh.vertexShader = sh.vertexShader.replace("#include <common>","#include <common>\nattribute vec2 uv1; attribute vec2 uv2; attribute vec4 color; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol;")
+    .replace("#include <uv_vertex>","#include <uv_vertex>\nvP1=uv1; vP2=uv2; vCol=color;");
+  sh.fragmentShader = sh.fragmentShader.replace("#include <common>",`#include <common>
+      uniform sampler2D patterns; uniform float periods[16]; uniform vec4 finUpper; uniform vec4 finLower; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol;
+      vec2 cellSt(float c){ return vec2((mod(c,8.0)+0.5)/8.0, 1.0-(floor(c/8.0)+0.5)/8.0); }`)
+    .replace("#include <map_fragment>",`
+      float zone=floor(vP2.x); vec2 stA=vMapUv, stB=vec2(vP2.x-zone,vP2.y); float slice=floor(vCol.g*15.0+0.5), strength=vCol.b;
+      if(zone>0.5){ vec4 r= zone<1.5? finUpper : finLower; slice=r.x; stA=cellSt(r.y); stB=cellSt(r.z); strength=r.w; }
+      float per=0.5; for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01);
+      vec2 t=fract(vec2(vP1.x, vP1.y-1.0)/per); t=clamp(vec2(t.x,1.0-t.y),0.002,0.998);
+      float pv=texture2D(patterns,(vec2(mod(slice,4.0),3.0-floor(slice/4.0))+t)/4.0).r;
+      vec3 col=mix(texture2D(map,stA).rgb, texture2D(map,stB).rgb, pv*strength);
+      float ao=vCol.r; col*=mix(${AO_MIN.toFixed(2)},1.0,ao*ao*(3.0-2.0*ao));
+      float value=max(max(col.r,col.g),max(col.b,0.02)); col=clamp(col*(1.0+${EDGE_LIGHT.toFixed(2)}*vCol.a/value),0.0,1.0);
+      diffuseColor.rgb=col;`);
+};
+const ghostMat = (rgba)=>new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(rgba[0],rgba[1],rgba[2],THREE.SRGBColorSpace), transparent:true, opacity:rgba[3], depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1});
+const GHOST_OK = ghostMat(B.GHOST_VALID), GHOST_NO = ghostMat(B.GHOST_BLOCKED), LANDING = ghostMat([1,1,1,0.35]);
+// palette cell of a uv: 8 x 8 cells, cell 0 bottom left (pack README); glTF v runs down. Cell 40 is glass, 41 to 43 lamp faces.
+const cellOf = (u,v)=>Math.floor((1-v)*8)*8+Math.floor(u*8);
+function prepare(mesh){
+  const g=mesh.geometry, uv=g.attributes.uv; mesh.castShadow=mesh.receiveShadow=true;
+  if(!uv){ mesh.material=MAT.solid; return; }
+  const idx=g.index?g.index.array:[...Array(g.attributes.position.count).keys()], kinds=[[],[],[]];
+  for(let t=0;t<idx.length;t+=3){ const c=cellOf(uv.getX(idx[t]),uv.getY(idx[t])); kinds[c===40?1:(c>=41&&c<=43)?2:0].push(idx[t],idx[t+1],idx[t+2]); }
+  g.setIndex([...kinds[0],...kinds[1],...kinds[2]]); g.clearGroups();
+  let start=0; kinds.forEach((k,i)=>{ if(k.length) g.addGroup(start,k.length,i); start+=k.length; });
+  const a=g.attributes; mesh.material=[a.color&&a.uv1&&a.uv2?MAT.patterned:MAT.solid, MAT.glass, MAT.lamp];
+}
+
+// SECTION: MODELS -- parsed on first use, so the game starts fast with 288 items
+const gltf = new THREE.GLTFLoader(), MODELS = {}, LOADING = {};
+const b64ToBuf = s=>{ const b=atob(s), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a.buffer; };
+function loadModel(id){ return LOADING[id] ||= new Promise((ok,bad)=>gltf.parse(b64ToBuf(DATA.models[id]),"",g=>{
+  g.scene.traverse(o=>{ if(o.isMesh) prepare(o); }); MODELS[id]=g.scene; ok(g.scene); },bad)); }
+const instance = id=>MODELS[id].clone(true);
+
+// SECTION: ROOM -- floor tiles of the floor finish, walls, window, door, end caps, dado rails for finishes that have them
+const room = new THREE.Group(); scene.add(room);
+const look = {theme:"Honey", wall:"Paint", floor:"Planks", light:"Day"};
+function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.piece=id; o.position.set(x,y,z); o.rotation.y=THREE.MathUtils.degToRad(rotDeg); room.add(o); return o; }
+async function buildRoom(){
+  await Promise.all(Object.keys(DATA.models).filter(k=>k.startsWith("CI_Shell_")).map(loadModel));
+  room.clear();
+  for(let x=0;x<W;x+=2) for(let z=0;z<D;z+=2) piece("Floor_"+look.floor+"_2m",x,z+2,0);          // a 2 m floor piece spans x..x+2, z-2..z
+  piece("Wall_2m",0,0,0); piece("Wall_Window_2m",2,0,0); piece("Window_Casement",3,0,0,0.9-0.03);   // wall A along x, inner side +z; the 1.26 m window frame fits the 1.2 m hole from 0.9 m
+  piece("Wall_EndCap",W,0,0);
+  piece("Wall_Door_1m",0,D,90); piece("Door_Panel",0,D-0.5,90); piece("Wall_1m",0,D-1,90); piece("Wall_2m",0,D-2,90);   // wall B along z, inner side +x
+  piece("Wall_EndCap",0,D+IN,90);
+  if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
+    for(let x=1;x<W;x+=2) piece("Trim_Dado_2m",x,IN,0,DADO_Y);
+    piece("Trim_Dado_2m",IN,1,90,DADO_Y); piece("Trim_Dado_1m",IN,2.5,90,DADO_Y); }          // not across the door (3..4 m)
+  const f=DATA.wallFinishes.indexOf(look.wall); finish.upper.fromArray(DATA.finishRows[f*2]); finish.lower.fromArray(DATA.finishRows[f*2+1]);
+}
+function setTheme(n){ look.theme=n; for(const m of Object.values(MAT)){ m.map=THEMES[n]; if(m===MAT.lamp) m.emissiveMap=THEMES[n]; m.needsUpdate=true; } }
+
+// SECTION: LIGHTING -- the pack's Day, Evening and Night; lamp lights
+const rgb = c=>new THREE.Color().setRGB(c[0]/255,c[1]/255,c[2]/255,THREE.SRGBColorSpace);
+function setLight(n){
+  look.light=n; const p=DATA.presets[n];
+  const e=THREE.MathUtils.degToRad(p.sun_elevation), a=THREE.MathUtils.degToRad(p.sun_azimuth);   // azimuth from +z towards +x (game: the pack's own north is not given)
+  sun.position.set(W/2+Math.sin(a)*Math.cos(e)*12, Math.sin(e)*12, D/2+Math.cos(a)*Math.cos(e)*12);
+  sun.color=rgb(p.sun_color); sun.intensity=p.sun_intensity*SUN_SCALE;
+  hemi.color=rgb(p.ambient_sky); hemi.groundColor=rgb(p.ambient_ground); hemi.intensity=AMBIENT_SCALE*0.8; ambient.color=rgb(p.ambient_equator); ambient.intensity=AMBIENT_SCALE*0.2;
+  document.body.style.setProperty("--sky-top","#"+rgb(p.sky_top).getHexString(THREE.SRGBColorSpace)); document.body.style.setProperty("--sky-horizon","#"+rgb(p.sky_horizon).getHexString(THREE.SRGBColorSpace));
+  MAT.lamp.emissiveIntensity=p.lamp_level; updateLamps();
+}
+// every lamp item carries its point light; the spot (shadow) lights go to the lamps nearest the middle of the room (pack: 2, others dimmed by 0.6 then)
+function addLampLights(it){ const L=C(it).lamp; if(!L||!it.obj) return; it.lights=[];
+  const color=c=>new THREE.Color(c[0],c[1],c[2]);
+  if(L.point){ const l=new THREE.PointLight(color(L.point.color),0,L.point.range,2); l.position.fromArray(L.point.p); l.userData.energy=L.point.energy; l.userData.kind="point"; it.obj.add(l); it.lights.push(l); }
+  if(L.spot){ const l=new THREE.SpotLight(color(L.spot.color),0,L.spot.range,THREE.MathUtils.degToRad(60),0.36,2); l.position.fromArray(L.spot.p);
+    l.target.position.fromArray(L.spot.p.map((v,i)=>v+L.spot.dir[i])); it.obj.add(l.target); l.castShadow=true; l.shadow.mapSize.set(512,512); l.shadow.bias=-0.002;
+    l.userData.energy=L.spot.energy; l.userData.kind="spot"; it.obj.add(l); it.lights.push(l); } }
+function updateLamps(){
+  const level=DATA.presets[look.light].lamp_level, lamps=placed.filter(p=>p.lights&&p.lights.length);
+  const flat=p=>{ const q=pose(p); return (q.x-W/2)**2+(q.z-D/2)**2; };
+  const shaded=look.light==="Day"||level<=0? [] : lamps.filter(p=>p.lights.some(l=>l.userData.kind==="spot")).sort((a,b)=>flat(a)-flat(b)).slice(0,DATA.shadowLamps);
+  for(const p of lamps) for(const l of p.lights){
+    if(l.userData.kind==="point"){ l.intensity=l.userData.energy*level*LAMP_SCALE*(shaded.includes(p)?DATA.pointDim:1); l.visible=level>0; }
+    else { l.visible=shaded.includes(p); l.intensity=l.userData.energy*level*LAMP_SCALE; } }
+}
+
+// SECTION: ITEMS -- where an item is, its footprint, the tops it carries
+let placed = [];          // {uid, id, r (degrees), at:"floor"|"surface"|"wall", x,z | parent,s,x,z (in the parent's frame) | wall,u,y ; obj, lights}
+let nextUid = 1;
+const C = it=>CAT[it.id];
+const byUid = uid=>placed.find(p=>p.uid===uid);
+const isRug = c=>c.placement==="Rug";
+const rad = THREE.MathUtils.degToRad;
+const turnXZ = (x,z,r)=>{ const a=rad(r), c=Math.cos(a), s=Math.sin(a); return {x:x*c+z*s, z:-x*s+z*c}; };   // three.js turn about y
+function half(c,r){ const a=rad(r), w=c.footprint[0]/2, d=c.footprint[1]/2; return {x:Math.abs(w*Math.cos(a))+Math.abs(d*Math.sin(a)), z:Math.abs(w*Math.sin(a))+Math.abs(d*Math.cos(a))}; }
+function pose(it){
+  if(it.at==="wall") return it.wall==="A"? {x:it.u,y:it.y,z:IN,r:0} : {x:IN,y:it.y,z:it.u,r:90};
+  if(it.at==="surface"){ const p=byUid(it.parent), pp=pose(p), s=C(p).surfaces[it.s], o=turnXZ(it.x,it.z,pp.r); return {x:pp.x+o.x,y:pp.y+s.height,z:pp.z+o.z,r:pp.r+it.r}; }
+  return {x:it.x,y:0,z:it.z,r:it.r};
+}
+const children = it=>placed.filter(c=>c.at==="surface"&&c.parent===it.uid);
+const family = it=>[it,...children(it).flatMap(family)];
+function sync(it,lift=0){ if(!it.obj) return; const p=pose(it); it.obj.position.set(p.x,p.y+lift,p.z); it.obj.rotation.y=rad(p.r); }
+async function makeObj(it){ await loadModel(it.id); if(it.obj||!placed.includes(it)&&!(drag&&drag.it===it)) return;
+  const o=instance(it.id); o.traverse(m=>{ m.userData.item=it; }); scene.add(o); it.obj=o; addLampLights(it); sync(it); updateLamps(); render(); }
+function dropObj(it){ if(it.obj){ scene.remove(it.obj); it.obj=null; it.lights=null; } }
+const surfRect = (c,s)=>{ const r=c.surfaces[s].rect; return {x0:r[0],x1:r[0]+r[2],z0:-(r[1]+r[3]),z1:-r[1]}; };
+
+// SECTION: PLACES -- free spots, snapping (the pack builder's rules), nearest free spot
+const TOL = 0.001, overlap=(a0,a1,b0,b1)=>a0<b1-TOL&&b0<a1-TOL, clamp=THREE.MathUtils.clamp;
+const snap = (v,step,origin=0)=>origin+Math.round((v-origin)/step)*step;
+function free(it,pl){
+  const c=C(it);
+  if(pl.at==="wall"){ const w=c.footprint[0]/2, h=c.height/2, m=B.OPENING_MARGIN;
+    if(HOLES.some(o=>o.wall===pl.wall&&overlap(pl.u-w,pl.u+w,o.u0-m,o.u1+m)&&overlap(pl.y-h,pl.y+h,o.y0-m,o.y1+m))) return false;
+    return placed.every(q=>q===it||q.at!=="wall"||q.wall!==pl.wall||!(overlap(pl.u-w,pl.u+w,q.u-C(q).footprint[0]/2,q.u+C(q).footprint[0]/2)&&overlap(pl.y-h,pl.y+h,q.y-C(q).height/2,q.y+C(q).height/2))); }
+  if(isRug(c)) return true;
+  const h=half(c,pl.r);
+  return placed.every(q=>{ if(q===it||q.at!==pl.at||isRug(C(q))) return true;
+    if(pl.at==="surface"&&(q.parent!==pl.parent||q.s!==pl.s)) return true;
+    const k=half(C(q),q.r); return !(overlap(pl.x-h.x,pl.x+h.x,q.x-k.x,q.x+k.x)&&overlap(pl.z-h.z,pl.z+h.z,q.z-k.z,q.z+k.z)); });
+}
+// snap a wished-for place the pack builder's way and keep it inside its floor, top or wall; null when it cannot be there
+function snapPlace(it,pl){
+  const c=C(it);
+  if(pl.at==="wall"){ const w=c.footprint[0]/2, h=c.height/2, len=pl.wall==="A"?W:D;
+    return {...pl,u:clamp(snap(pl.u,B.GRID),IN+w,len-w),y:clamp(snap(pl.y,B.GRID),Math.max(B.WALL_MIN,h),Math.min(B.WALL_MAX,WALL_H-h))}; }
+  if(pl.at==="surface"){ const r=surfRect(C(byUid(pl.parent)),pl.s), h=half(c,pl.r);
+    if(h.x*2>r.x1-r.x0+TOL||h.z*2>r.z1-r.z0+TOL) return null;
+    return {...pl,x:clamp(snap(pl.x,B.SURFACE_STEP),r.x0+h.x,r.x1-h.x),z:clamp(snap(pl.z,B.SURFACE_STEP),r.z0+h.z,r.z1-h.z)}; }
+  const flush=flushToWall(it,pl); if(flush) return flush;
+  const h=half(c,pl.r);
+  return {...pl,x:clamp(snap(pl.x-h.x,B.GRID,IN)+h.x,IN+h.x,W-h.x),z:clamp(snap(pl.z-h.z,B.GRID,IN)+h.z,IN+h.z,D-h.z)};
+}
+// a wall-backed floor item whose back comes within FLUSH_DISTANCE of a wall turns its back to it, sits flush, slides in WALL_STEP steps
+// and lines its sides up with a neighbour's side or the corner within EDGE_SNAP
+function flushToWall(it,pl){
+  const c=C(it); if(!c.wall_backed) return null;
+  const w=c.footprint[0]/2, d=c.footprint[1]/2, toA=pl.z-d-IN, toB=pl.x-d-IN;
+  if(Math.min(toA,toB)>B.FLUSH_DISTANCE) return null;
+  const wall=toA<=toB?"A":"B", along=wall==="A"?"x":"z", len=wall==="A"?W:D;
+  let a=clamp(snap(pl[along]-w,B.WALL_STEP,IN)+w,IN+w,len-w);
+  const edges=[IN,len]; for(const q of placed) if(q!==it&&q.at==="floor"&&!isRug(C(q))&&C(q).wall_backed){ const k=half(C(q),q.r); edges.push(q[along]-k[along],q[along]+k[along]); }
+  for(const e of edges){ if(Math.abs(a-w-e)<B.EDGE_SNAP){ a=e+w; break; } if(Math.abs(a+w-e)<B.EDGE_SNAP){ a=e-w; break; } }
+  return wall==="A"? {...pl,r:0,x:a,z:IN+d} : {...pl,r:90,z:a,x:IN+d};
+}
+function nearestFree(it,pl){
+  pl=snapPlace(it,pl); if(!pl) return null; if(free(it,pl)) return pl;
+  const [ka,kb]=pl.at==="wall"?["u","y"]:["x","z"], step=pl.at==="surface"?B.SURFACE_STEP:B.GRID;
+  for(let ring=1;ring*step<=3;ring++) for(let i=-ring;i<=ring;i++) for(const [da,db] of [[i,-ring],[i,ring],[-ring,i],[ring,i]]){
+    const cand=snapPlace(it,{...pl,[ka]:pl[ka]+da*step,[kb]:pl[kb]+db*step}); if(cand&&free(it,cand)) return cand; }
+  return null;
+}
+function setPlace(it,pl){ for(const k of ["x","z","parent","s","wall","u","y"]) delete it[k]; for(const k of ["at","r","x","z","parent","s","wall","u","y"]) if(k in pl) it[k]=pl[k]; }
+
+// SECTION: PICKING -- finger to a place: a visible top, a wall, or the floor
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function setRay(cx,cy){ const r=renderer.domElement.getBoundingClientRect(); ndc.set((cx-r.left)/r.width*2-1, -(cy-r.top)/r.height*2+1); ray.setFromCamera(ndc,camera); }
+function itemUnder(cx,cy,skip=[]){ setRay(cx,cy); const objs=placed.filter(p=>p.obj&&!skip.includes(p)).map(p=>p.obj);
+  const hit=ray.intersectObjects(objs,true).find(h=>h.object.userData.item); return hit? {it:hit.object.userData.item,t:hit.distance}:null; }
+const planeHit = (n,d)=>{ const p=new THREE.Vector3(); return ray.ray.intersectPlane(new THREE.Plane(n,-d),p)? p:null; };
+const UP=new THREE.Vector3(0,1,0), ZA=new THREE.Vector3(0,0,1), XB=new THREE.Vector3(1,0,0);
+function placeAt(it,cx,cy){
+  const c=C(it); setRay(cx,cy); const skip=family(it), r=it.at==="surface"?pose(it).r:it.r;
+  if(c.placement==="Wall"){ const hits=[];
+    const a=planeHit(ZA,IN), b=planeHit(XB,IN);
+    if(a&&a.x>=0&&a.x<=W+0.3&&a.y>=-0.3&&a.y<=WALL_H+0.3) hits.push({at:"wall",wall:"A",u:a.x,y:a.y,t:a.distanceTo(ray.ray.origin)});
+    if(b&&b.z>=0&&b.z<=D+0.3&&b.y>=-0.3&&b.y<=WALL_H+0.3) hits.push({at:"wall",wall:"B",u:b.z,y:b.y,t:b.distanceTo(ray.ray.origin)});
+    hits.sort((p,q)=>p.t-q.t); return hits[0]? snapPlace(it,{at:"wall",wall:hits[0].wall,u:hits[0].u,y:hits[0].y,r:0}):null; }
+  if(c.placement==="Surface"){ let best=null;                        // the nearest top under the finger that is not hidden behind something
+    for(const p of placed){ if(skip.includes(p)||!p.obj||!C(p).surfaces.length) continue;
+      C(p).surfaces.forEach((s,si)=>{ const hp=planeHit(UP,pose(p).y+s.height); if(!hp) return;
+        const local=p.obj.worldToLocal(hp.clone()), rr=surfRect(C(p),si);
+        if(local.x>=rr.x0&&local.x<=rr.x1&&local.z>=rr.z0&&local.z<=rr.z1){ const t=hp.distanceTo(ray.ray.origin);
+          if(!best||t<best.t){ const pl=snapPlace(it,{at:"surface",parent:p.uid,s:si,x:local.x,z:local.z,r:((r-pose(p).r)%360+360)%360}); if(pl) best={pl,t}; } } }); }
+    const front=itemUnder(cx,cy,skip);
+    if(best&&(!front||front.t>=best.t-0.05||family(byUid(best.pl.parent)).includes(front.it))) return best.pl; }
+  const hp=planeHit(UP,0); if(!hp||hp.x<-0.5||hp.z<-0.5||hp.x>W+0.5||hp.z>D+0.5) return null;
+  const rr=c.placement==="Surface"? Math.round(r/B.TURN)*B.TURN%360 : r;                  // off a top, a turn snaps back to the floor's steps
+  return snapPlace(it,{at:"floor",x:hp.x,z:hp.z,r:rr});
+}
+
+// SECTION: SHELF -- the item groups, pages, flying icons
+const shelf=document.getElementById("shelf"), grid=document.getElementById("grid");
+const icon = id=>"data:image/png;base64,"+DATA.icons[id];
+let group="Kitchen", page=0; const ROWS=4, PER_PAGE=3*ROWS;
+function drawShelf(){
+  const gs=document.getElementById("groups"); gs.innerHTML="";
+  for(const g of GROUPS){ const b=document.createElement("button"); b.className=g===group?"on":""; b.dataset.group=g;
+    b.innerHTML=`<img src="${icon(DATA.items.find(e=>e.room===g).id)}">`; b.onclick=()=>{ group=g; page=0; drawShelf(); }; gs.appendChild(b); }
+  const list=DATA.items.filter(e=>e.room===group), pages=Math.ceil(list.length/PER_PAGE); grid.innerHTML=""; grid.style.gridTemplateRows=`repeat(${ROWS},1fr)`;
+  for(const e of list.slice(page*PER_PAGE,(page+1)*PER_PAGE)){ const im=document.createElement("img"); im.src=icon(e.id); im.draggable=false; im.dataset.id=e.id;
+    im.addEventListener("pointerdown",ev=>startNew(e.id,ev)); grid.appendChild(im); }
+  const up=document.getElementById("up"), down=document.getElementById("down");
+  up.disabled=page===0; down.disabled=page>=pages-1; up.onclick=()=>{ if(page>0){ page--; drawShelf(); } }; down.onclick=()=>{ if(page<pages-1){ page++; drawShelf(); } };
+}
+const overShelf=(x,y)=>{ const r=shelf.getBoundingClientRect(); return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; };
+function flyIcon(id,x0,y0){ const im=document.createElement("img"); im.className="fly"; im.src=icon(id); document.body.appendChild(im);
+  const r=shelf.getBoundingClientRect(), t0=performance.now();
+  const step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/FLIGHT_MS), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    im.style.left=(x0+(r.left+r.width/2-x0)*e-40)+"px"; im.style.top=(y0+(r.top+r.height/2-y0)*e-40)+"px"; im.style.opacity=1-0.7*e;
+    if(t<1) requestAnimationFrame(step); else im.remove(); }; requestAnimationFrame(step); }
+
+// SECTION: SOUND
+let ac=null;
+function tone(f0,f1,dur,vol){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+  o.type="sine"; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02);}catch(e){} }
+const sPick=()=>tone(520,780,0.12,0.18), sDrop=()=>tone(420,260,0.14,0.22), sAway=()=>tone(600,300,0.18,0.15), sTurn=()=>tone(700,900,0.08,0.12), sNo=()=>tone(220,180,0.15,0.15);
+
+// SECTION: HISTORY -- undo and redo of every change to the room (items and looks), up to the pack's undo depth
+let undoStack=[], redoStack=[];
+const snapshot = ()=>JSON.stringify({look, items:placed.map(p=>({...p,obj:undefined,lights:undefined}))});
+function record(before){ undoStack.push(before); if(undoStack.length>B.UNDO_STEPS) undoStack.shift(); redoStack=[]; save(); drawBar(); }
+async function restore(s){ const d=JSON.parse(s); const keep=Object.fromEntries(placed.map(p=>[p.uid,p]));
+  placed=d.items.map(q=>{ const o=keep[q.uid]; if(o&&o.id===q.id){ for(const k of Object.keys(o)) if(k!=="obj"&&k!=="lights"&&k!=="uid"&&k!=="id") delete o[k]; return Object.assign(o,q); } return q; });
+  for(const p of Object.values(keep)) if(!placed.includes(p)) dropObj(p);
+  nextUid=Math.max(nextUid,...placed.map(p=>p.uid+1));
+  await applyLook(d.look); placed.forEach(p=>{ if(!p.obj) makeObj(p); }); save(); drawBar(); render(); }
+function undo(){ if(!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); }
+function redo(){ if(!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); }
+async function applyLook(l){ const rebuild=l.wall!==look.wall||l.floor!==look.floor; Object.assign(look,l); setTheme(look.theme); setLight(look.light); if(rebuild) await buildRoom(); }
+
+// SECTION: DRAG -- pick up, carry, let go; tap to turn
+let drag=null, hover=null, landing=null;
+function startNew(id,ev){
+  if(drag) return; ev.preventDefault();
+  const it={uid:nextUid++,id,r:0}; setPlace(it,C(it).placement==="Wall"?{at:"wall",wall:"A",u:W/2,y:1.5}:{at:"floor",x:W/2,z:D/2,r:0});
+  drag={it,isNew:true,before:snapshot(),home:null,sx:ev.clientX,sy:ev.clientY,moved:false,loose:true,off:{x:0,y:0}}; sPick();
+  loadModel(id).then(()=>{ if(drag&&drag.it===it) makeObj(it); });
+}
+renderer.domElement.addEventListener("pointerdown",ev=>{
+  if(drag) return; const h=itemUnder(ev.clientX,ev.clientY); if(!h) return;
+  const it=h.it, p=pose(it), s=new THREE.Vector3(p.x,p.y,p.z).project(camera), r=renderer.domElement.getBoundingClientRect();
+  drag={it,isNew:false,before:snapshot(),home:JSON.parse(JSON.stringify({...it,obj:undefined,lights:undefined})),sx:ev.clientX,sy:ev.clientY,moved:false,loose:false,
+        off:{x:(s.x+1)/2*r.width+r.left-ev.clientX, y:(1-s.y)/2*r.height+r.top-ev.clientY}};      // the finger keeps its spot on the item
+  sPick(); render();
+});
+addEventListener("pointermove",ev=>{
+  if(!drag){ if(ev.pointerType==="mouse"){ const h=itemUnder(ev.clientX,ev.clientY), n=h?h.it:null; if(n!==hover){ hover=n; render(); } } return; }
+  if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>8) drag.moved=true; if(!drag.moved) return;
+  drag.x=ev.clientX; drag.y=ev.clientY; drag.over=overShelf(ev.clientX,ev.clientY); shelf.classList.toggle("drop",!!drag.over&&!drag.isNew);
+  const pl=drag.over?null:placeAt(drag.it,ev.clientX+drag.off.x,ev.clientY+drag.off.y);
+  if(pl){ setPlace(drag.it,pl); if(!placed.includes(drag.it)){ placed.push(drag.it); makeObj(drag.it); } drag.loose=false; }
+  else { drag.loose=true; if(drag.isNew){ placed=placed.filter(q=>q!==drag.it); dropObj(drag.it); } }
+  render();
+});
+function endDrag(){
+  if(!drag) return; const d=drag; drag=null; shelf.classList.remove("drop"); const it=d.it, fam=family(it);
+  const remove=()=>{ fam.forEach(dropObj); placed=placed.filter(q=>!fam.includes(q)); };
+  if(d.isNew&&!d.moved){                                     // tap on the shelf: the item goes to a free spot in the room
+    const pl=firstFree(it); if(!pl){ sNo(); render(); return; } setPlace(it,pl); placed.push(it); makeObj(it); sDrop(); record(d.before); render(); return; }
+  if(!d.moved){ turnItem(it,d.before); render(); return; }
+  if(d.over||(d.loose&&d.isNew)){ flyIcon(it.id,d.x,d.y); remove(); sAway(); if(!d.isNew) record(d.before); render(); return; }
+  const goHome=()=>{ setPlace(it,d.home); sNo(); slideTo(it); render(); };
+  if(d.loose) return goHome();
+  const pl=nearestFree(it,{...it}); if(!pl){ if(d.isNew){ flyIcon(it.id,d.x,d.y); remove(); sAway(); render(); return; } return goHome(); }
+  const from=it.obj?it.obj.position.clone():null; setPlace(it,pl); sDrop(); record(d.before); slideTo(it,from);
+}
+addEventListener("pointerup",endDrag); addEventListener("pointercancel",endDrag);
+const sliding=new Set();
+function slideTo(it,from=it.obj&&it.obj.position.clone()){ if(!it.obj||!from){ render(); return; } sliding.add(it); const to=(sync(it),it.obj.position.clone()), t0=performance.now();
+  const step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/FLIGHT_MS), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    it.obj.position.lerpVectors(from,to,e); render(); if(t<1) requestAnimationFrame(step); else { sliding.delete(it); render(); } }; requestAnimationFrame(step); }
+// a tap turns an item: on a top in the pack's 15 degree steps, elsewhere in 90 degree steps; wall items do not turn
+function turnItem(it,before){ if(it.at==="wall"){ sNo(); return; }
+  const step=it.at==="surface"?B.SURFACE_TURN:B.TURN, pl=nearestFree(it,{...it,r:(it.r+step)%360});
+  if(!pl){ sNo(); return; } setPlace(it,pl); sTurn(); record(before); }
+function firstFree(it){ const c=C(it);
+  if(c.placement==="Wall") return nearestFree(it,{at:"wall",wall:"A",u:1.25,y:1.5,r:0})||nearestFree(it,{at:"wall",wall:"B",u:1.5,y:1.5,r:0});
+  if(c.placement==="Surface") for(const p of placed) for(let s=0;s<C(p).surfaces.length;s++){ const r=surfRect(C(p),s), pl=nearestFree(it,{at:"surface",parent:p.uid,s,x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2,r:0}); if(pl) return pl; }
+  return nearestFree(it,{at:"floor",x:W/2,z:D/2,r:0}); }
+
+// SECTION: BAR -- all items, clear, undo, redo, save, load, theme, wall and floor finish, lighting
+const bar=document.getElementById("bar"), fileInput=document.getElementById("file");
+function drawBar(){
+  bar.innerHTML=""; const add=(html,fn,attrs={})=>{ const b=document.createElement("button"); b.innerHTML=html; b.onclick=fn; Object.assign(b,attrs); bar.appendChild(b); return b; };
+  add("All items",fillRoom,{id:"b-all"}); add("Clear",clearRoom,{id:"b-clear"});
+  add("↶",undo,{id:"b-undo",disabled:!undoStack.length}); add("↷",redo,{id:"b-redo",disabled:!redoStack.length});
+  add("Save",saveFile,{id:"b-save"}); add("Load",()=>fileInput.click(),{id:"b-load"});
+  bar.appendChild(Object.assign(document.createElement("span"),{className:"sep"}));
+  for(const n of Object.keys(THEMES)){ const b=add("",()=>changeLook({theme:n}),{id:"b-theme-"+n,className:"swatch"+(look.theme===n?" on":"")}); b.style.background=themeSwatch[n]; b.title=n; }
+  for(const [key,list] of [["wall",DATA.wallFinishes],["floor",DATA.floorFinishes]]){ const s=document.createElement("select"); s.id="b-"+key;
+    s.innerHTML=list.map(f=>`<option ${f===look[key]?"selected":""}>${f}</option>`).join(""); s.onchange=()=>changeLook({[key]:s.value}); bar.appendChild(s); }
+  for(const n of Object.keys(DATA.presets)) add(n,()=>changeLook({light:n}),{id:"b-light-"+n,className:look.light===n?"on":""});
+}
+const themeSwatch={};                                     // the theme's wall colour (palette cell 16, the Paint finish's upper wall), read from the palette
+function readSwatches(){ for(const [n,s] of Object.entries(DATA.themes)){ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=256;
+  const g=c.getContext("2d"); g.drawImage(im,0,0); const st=[(16%8+0.5)/8,1-(Math.floor(16/8)+0.5)/8], px=g.getImageData(Math.floor(st[0]*256),Math.floor(st[1]*256),1,1).data;
+  themeSwatch[n]=`rgb(${px[0]},${px[1]},${px[2]})`; drawBar(); }; im.src="data:image/png;base64,"+s; } }
+async function changeLook(l){ const before=snapshot(); await applyLook({...look,...l}); record(before); render(); }
+async function fillRoom(){                                 // every item once: rugs and floor things first (along the walls first), then wall things, then things on tops
+  const before=snapshot(); placed.forEach(dropObj); placed=[];
+  const order=[...DATA.items].sort((a,b)=>{ const k=c=>c.placement==="Rug"?0:c.placement==="Floor"?1:c.placement==="Wall"?2:3; return k(a)-k(b)||b.footprint[0]*b.footprint[1]-a.footprint[0]*a.footprint[1]; });
+  const spots=[]; for(let x=IN;x<=W;x+=B.GRID) for(let z=IN;z<=D;z+=B.GRID) spots.push({at:"floor",x,z,r:0});
+  spots.sort((a,b)=>Math.min(a.x,a.z)-Math.min(b.x,b.z)||(a.x+a.z)-(b.x+b.z));
+  for(const c of order){ const it={uid:nextUid++,id:c.id,r:0}; let pl=null;
+    if(c.placement==="Floor"||c.placement==="Rug"){ for(const s of spots){ const q=snapPlace(it,s); if(q&&free(it,q)){ pl=q; break; } } }
+    else pl=firstFree(it);
+    if(pl){ setPlace(it,pl); placed.push(it); } }
+  await Promise.all(placed.map(makeObj)); record(before); render();
+}
+function clearRoom(){ if(!placed.length) return; const before=snapshot(); placed.forEach(dropObj); placed=[]; record(before); render(); }
+
+// SECTION: FILES -- save and load a room as JSON in the pack's layout form (CozyRoom: id, p, r, on = index of the item it stands on, s = its surface)
+function toLayout(){ const index=new Map(placed.map((p,i)=>[p.uid,i]));
+  return {format:"CozyRoom",version:1,game:"domatiakia",room:[W,D],theme:look.theme,floor:look.floor,wall:look.wall,light:look.light,
+    items:placed.map(p=>{ const q=pose(p); return p.at==="surface"? {id:p.id,p:[p.x,0,p.z],r:p.r,on:index.get(p.parent),s:p.s} : {id:p.id,p:p.at==="wall"?[q.x,q.y,q.z]:[q.x,0,q.z],r:q.r,on:-1}; })}; }
+function fromLayout(L){ const uids=L.items.map(()=>nextUid++);
+  const items=L.items.map((e,i)=>{ if(!CAT[e.id]) return null; const it={uid:uids[i],id:e.id,r:e.r||0};
+    if(e.on>=0) Object.assign(it,{at:"surface",parent:uids[e.on],s:e.s||0,x:e.p[0],z:e.p[2]});
+    else if(CAT[e.id].placement==="Wall") Object.assign(it, Math.abs(e.p[2]-IN)<0.01? {at:"wall",wall:"A",u:e.p[0],y:e.p[1]} : {at:"wall",wall:"B",u:e.p[2],y:e.p[1]});
+    else Object.assign(it,{at:"floor",x:e.p[0],z:e.p[2]});
+    return it; }).filter(Boolean);
+  return JSON.stringify({look:{theme:L.theme||"Honey",wall:L.wall||"Paint",floor:L.floor||"Planks",light:L.light||"Day"}, items:items.filter(it=>it.at!=="surface"||items.some(q=>q.uid===it.parent))}); }
+function saveFile(){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(toLayout(),null,1)],{type:"application/json"})); a.download="domatiakia-room.json"; a.click(); }
+fileInput.onchange=async()=>{ const f=fileInput.files[0]; if(!f) return; fileInput.value=""; try{ const before=snapshot(); await restore(fromLayout(JSON.parse(await f.text()))); record(before); }catch(e){ sNo(); } };
+function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(toLayout())); }catch(e){} }
+function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fromLayout(JSON.parse(s)) : null; }catch(e){ return null; } }
+
+// SECTION: RENDER -- fit the room, draw, ghosts
+function layout(){
+  document.body.style.setProperty("--shelf-w",shelfW()+"px"); shelf.style.width=shelfW()+"px";
+  const w=innerWidth-shelfW()-24, h=innerHeight; renderer.setSize(w,h); composer.setSize(w,h);
+  const box=new THREE.Box3().setFromObject(room), v=[]; camera.updateMatrixWorld();
+  for(const x of [box.min.x,box.max.x]) for(const y of [box.min.y,box.max.y]) for(const z of [box.min.z,box.max.z]) v.push(new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));
+  const x0=Math.min(...v.map(p=>p.x)), x1=Math.max(...v.map(p=>p.x)), y0=Math.min(...v.map(p=>p.y)), y1=Math.max(...v.map(p=>p.y)), m=1.04;
+  const cx=(x0+x1)/2, cy=(y0+y1)/2; let hw=(x1-x0)/2*m, hh=(y1-y0)/2*m; if(hw/hh<w/h) hw=hh*w/h; else hh=hw*h/w;
+  Object.assign(camera,{left:cx-hw,right:cx+hw,top:cy+hh,bottom:cy-hh}); camera.updateProjectionMatrix();
+}
+function ghostOf(it,mat){ const g=instance(it.id); g.traverse(m=>{ if(m.isMesh){ m.material=mat; m.castShadow=false; m.raycast=()=>{}; } }); return g; }
+function render(){
+  const held=drag?family(drag.it):[];
+  for(const p of placed){ if(!p.obj||sliding.has(p)) continue; sync(p, held.includes(p)&&!drag.loose?LIFT:0); p.obj.visible=!(drag&&drag.loose&&held.includes(p)); }
+  if(landing){ scene.remove(landing.ok,landing.no,landing.at); landing=null; }
+  outline.selectedObjects=[];
+  if(drag&&drag.moved&&!drag.loose&&drag.it.obj){ const it=drag.it, fits=free(it,it);
+    landing={ok:null,no:null,at:null}; const p=pose(it);
+    const tint=ghostOf(it,fits?GHOST_OK:GHOST_NO); tint.position.set(p.x,p.y+LIFT,p.z); tint.rotation.y=rad(p.r); scene.add(tint); landing[fits?"ok":"no"]=tint;
+    if(!fits){ const pl=nearestFree(it,{...it});                   // where it lands if let go now
+      if(pl&&!(pl.at==="surface"&&!byUid(pl.parent))){ const g={...it}; setPlace(g,pl); const q=pose(g); landing.at=ghostOf(it,LANDING); landing.at.position.set(q.x,q.y,q.z); landing.at.rotation.y=rad(q.r); scene.add(landing.at); } } }
+  else if(hover&&hover.obj&&placed.includes(hover)) outline.selectedObjects=[hover.obj];
+  composer.render();
+}
+addEventListener("resize",()=>{ layout(); render(); });
+
+// SECTION: TEST VIEW -- read-only answers for the tests: where things are on screen and what the room holds
+window.__dm = {
+  ready:false,
+  items:()=>placed.map(p=>({uid:p.uid,id:p.id,at:p.at,on:p.at==="surface"?byUid(p.parent).id:null,wall:p.wall||null,r:p.r,pos:pose(p),shown:!!p.obj})),
+  look:()=>({...look}), canUndo:()=>undoStack.length>0, canRedo:()=>redoStack.length>0,
+  screenOf:(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).project(camera), r=renderer.domElement.getBoundingClientRect(); return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]; },
+  topOf:(uid,s=0)=>{ const p=byUid(uid), c=C(p), q=pose(p), rr=surfRect(c,s), o=turnXZ((rr.x0+rr.x1)/2,(rr.z0+rr.z1)/2,q.r); return [q.x+o.x,q.y+c.surfaces[s].height,q.z+o.z]; },
+  lampsOn:()=>placed.flatMap(p=>(p.lights||[]).filter(l=>l.visible&&l.intensity>0).map(l=>l.userData.kind)),
+  sunIntensity:()=>sun.intensity, wallFinishRow:()=>finish.upper.toArray(), floorPieces:()=>room.children.filter(o=>o.userData.piece&&o.userData.piece.startsWith("Floor_")).map(o=>o.userData.piece),
+};
+</script>
+<script>
+// SECTION: START
+(async()=>{
+  setTheme(look.theme); setLight(look.light); readSwatches();
+  const saved=loadSaved(); if(saved) Object.assign(look,JSON.parse(saved).look);
+  setTheme(look.theme); await buildRoom(); setLight(look.light); layout(); drawShelf(); drawBar();
+  if(saved) await restore(saved);
+  render(); window.__dm.ready=true;
+})();
+</script>
+</body>
+</html>

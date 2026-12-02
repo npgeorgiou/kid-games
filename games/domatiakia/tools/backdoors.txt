@@ -1,0 +1,16 @@
+# Patterns the tests may never contain: they act through the game's insides instead of the screen (owner 24 Nov: tests read the page only, never write into it).
+placed=
+placed.push
+setPlace(
+restore(
+record(
+undo()
+redo()
+fillRoom(
+clearRoom(
+changeLook(
+applyLook(
+startNew(
+endDrag(
+localStorage.setItem
+__dm.ready=
