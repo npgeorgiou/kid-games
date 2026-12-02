@@ -107,8 +107,8 @@ function fill(rgba) {  // a fresh layer of that colour and alpha
   for (let i = 0; i < layer.data.length; i += 4) layer.data.set(rgba, i);
   present(layer);
 }
-function paper(rgb) {  // (a new paper also forgets the strokes to take back)
-  undone.length = 0;  // a paper of that colour with nothing on it: the layer is empty, so a wet brush never takes the paper up as paint (as in Krita on a new layer)
+function paper(rgb) {  // (a new paper also forgets the strokes to take back, and the drawings' lines start again at the top)
+  undone.length = 0; if (CANDIDATES) { drawnTo = 0; document.getElementById('names').replaceChildren(); }  // a paper of that colour with nothing on it: the layer is empty, so a wet brush never takes the paper up as paint (as in Krita on a new layer)
   paperColour = rgb; fill([...rgb, 0]);
 }
 
@@ -273,12 +273,12 @@ cv.addEventListener('pointermove', e => { if (!CANDIDATES) return; ring.style.di
 cv.addEventListener('pointerleave', () => { ring.style.display = 'none'; });
 
 // The drawings (owner 2 Dec): a tap on a brush paints his test shapes with it and with every brush found alike, one line each from the top of the
-// paper, each line named; the paper grows when the lines need more room. Per brush, at the smallest and the second-to-biggest size, from a full bucket:
+// paper, each line named, each tap's lines under the last ones (White paper starts again at the top); the paper grows to keep room to draw under them. Per brush, at the smallest and the second-to-biggest size, from a full bucket:
 // 1. his zigzag, blue, from a finger's speed at the top to TOP_SPEED at its end, crossed by a yellow diagonal, slowest at the top, fastest at the bottom;
-// 2. a circle, from a finger's speed to TOP_SPEED. Ink is always black (owner 2 Dec).
+// 2. a circle, from a finger's speed to TOP_SPEED. Pencil and ink paint black where the others paint blue (owner 2 Dec).
 // Strokes go through the same stroke code as a finger, with their own times; any touch on the page stops the drawings and gives back the brush he tapped.
 const FINGER = 550, TOP_SPEED = 15000;  // px a second: a finger's usual speed (as the tests stroke), his fastest
-const BLUE = [0x1e, 0x88, 0xe5], YELLOW = [0xfd, 0xd8, 0x35], INK = [0, 0, 0];
+const BLUE = [0x1e, 0x88, 0xe5], YELLOW = [0xfd, 0xd8, 0x35], BLACK = [0, 0, 0], BLACK_TOOLS = ['Pencil and charcoal', 'Ink'];
 const DRAW_SIZES = [0, 3], GAP = 8, NAME_ROOM = 30;  // the sizes (places in SIZES); each line: its name, then the drawings side by side
 const DRAWINGS = [
   (l, t, r, b) => [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: [0, 1, 2, 3, 4, 5].map(k => [k % 2 ? r : l, t + (b - t) * k / 5]) },
@@ -289,10 +289,16 @@ function drawingBoxes() {  // where a line's drawings go, [size, x, y, side], sq
   const n = DRAW_SIZES.length * DRAWINGS.length, side = Math.floor((cv.width - GAP * (n + 1)) / n);
   return { boxes: DRAW_SIZES.flatMap((size, k) => DRAWINGS.map((_, i) => [size, GAP + (k * DRAWINGS.length + i) * (side + GAP), NAME_ROOM, side])), height: NAME_ROOM + side + GAP };
 }
+let drawnTo = 0;  // where the next line of drawings starts; a new paper starts again at the top
+function lengthen(h) {  // the paper made h tall, everything on it kept
+  const old = layer; cv.height = h; layer = g.createImageData(cv.width, h); view = g.createImageData(cv.width, h); layer.data.set(old.data.subarray(0, Math.min(old.data.length, layer.data.length)));
+  if (old.data.height) (layer.data.height = new Uint8Array(cv.width * h * 2)).set(old.data.height.subarray(0, Math.min(old.data.height.length, cv.width * h * 2)));
+  undone.length = 0; present(layer);
+}
 function drawStroke(s) {  // one stroke along the points, a move every 4 px, its speed going evenly from s.v[0] to s.v[1]; the airbrush puffs once a 16.7 ms frame
   const pts = [];
   s.points.slice(1).forEach(([x1, y1], k) => { const [x0, y0] = s.points[k], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 4)); for (let i = k ? 1 : 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); });
-  const st = KritaBrush.stroke(layer, brush, chosen.family === 'Ink' ? INK : s.rgb, assets, strength, paintLoad); let t = performance.now(), frame = t;
+  const st = KritaBrush.stroke(layer, brush, BLACK_TOOLS.includes(chosen.family) && s.rgb === BLUE ? BLACK : s.rgb, assets, strength, paintLoad); let t = performance.now(), frame = t;
   st.down(...pts[0], t, null);
   pts.slice(1).forEach((p, k) => { t += 4000 / (s.v[0] + (s.v[1] - s.v[0]) * (k + 1) / (pts.length - 1)); st.move(...p, t); if (t - frame >= 16.7) { frame = t; st.tick(t); } });
   st.end();
@@ -303,20 +309,20 @@ addEventListener('pointerdown', stopDrawings, true);
 async function drawings(p) {
   stopDrawings(); const job = drawingJob = { p, size: sizeAt };
   const all = FAMILIES.flatMap(f => f.presets), list = [p, ...(p.alike || []).map(k => all.find(x => x.key === k)).filter(q => q && !removed.has(q.key))];
-  const { boxes, height } = drawingBoxes(); cv.height = Math.max(paperRoom, list.length * height); paper([255, 255, 255]); lastDrawn = null;
+  const { boxes, height } = drawingBoxes(); const start = drawnTo; drawnTo += list.length * height; if (cv.height < drawnTo + paperRoom / 2) lengthen(drawnTo + paperRoom / 2); lastDrawn = null;
   const names = document.getElementById('names'); names.style.top = cv.offsetTop + 'px';
-  names.replaceChildren(...list.map((q, n) => { const e = document.createElement('div'); e.textContent = kritaName(q) + ' · ' + (q.pack || ''); e.style.top = n * height + 2 + 'px'; e.style.color = setColour(q.dir); return e; }));
+  names.append(...list.map((q, n) => { const e = document.createElement('div'); e.textContent = kritaName(q) + ' · ' + (q.pack || ''); e.style.top = start + n * height + 2 + 'px'; e.style.color = setColour(q.dir); return e; }));
   for (const [n, q] of list.entries()) {
     choose(q); while (loading) { await loading; if (job.stop) return; }
     for (const [i, [size, x, y, side]] of boxes.entries()) {
       asTool(size, 1); for (const more = KritaBrush.warm(brush, assets); more(););
-      const m = SIZES[size] / 2 + 4, top = n * height + y;
+      const m = SIZES[size] / 2 + 4, top = start + n * height + y;
       for (const s of DRAWINGS[i % DRAWINGS.length](x + m, top + m, x + side - m, top + side - m)) drawStroke(s);
-      present(layer, 0, n * height, cv.width, height); await new Promise(r => requestAnimationFrame(r)); if (job.stop) return;
+      present(layer, 0, start + n * height, cv.width, height); await new Promise(r => requestAnimationFrame(r)); if (job.stop) return;
     }
   }
   drawingJob = null; sizeAt = job.size; choose(p);
-  lastDrawn = { names: list.map(q => q.id), bands: list.map((q, n) => n * height), boxes: boxes.map(([size, x, y, side]) => [x, y, side]) };
+  lastDrawn = { names: list.map(q => q.id), bands: list.map((q, n) => start + n * height), boxes: boxes.map(([size, x, y, side]) => [x, y, side]) };
 }
 
 
@@ -359,7 +365,7 @@ cv.onpointerdown = e => {
   if (stroke || loading) return;
   keep(); cv.setPointerCapture(e.pointerId);
   const p = at(e); if (e.pointerType !== 'mouse') hover.first = hover.second = p;
-  stroke = KritaBrush.stroke(layer, brush, CANDIDATES && chosen.family === 'Ink' ? INK : hex(), assets, strength, paintLoad);  // owner 2 Dec: ink is always black stroke.id = e.pointerId; stroke.down(...p, e.timeStamp, hover.push(p));
+  stroke = KritaBrush.stroke(layer, brush, hex(), assets, strength, paintLoad); stroke.id = e.pointerId; stroke.down(...p, e.timeStamp, hover.push(p));
   const held = stroke, frame = t => { if (stroke !== held) return; stroke.tick(performance.now()); show(); requestAnimationFrame(frame); };  // the airbrush and the pause that ends a curve
   requestAnimationFrame(frame);
 };
