@@ -386,3 +386,110 @@ rsx) Starglitter
 rsx) Starscape
 rsx) Stjerneduft
 rsx) Stjernehimmel
+# Taken off by him when picking (owner 2 Dec, his BRUSHSET 83eacf4d export)
+i)_Wet_Textured_Soft
+k)_Blender_Blur
+k)_Blender_Rake
+rbr) Bristle
+rbr) Bristlesplit
+rbr) Charred
+rbr) Kolstift
+rbr) Konseptpastell
+rbs) Bomullsmjuk Size
+rbs) Bristlesmudge
+rbs) Fractured Smudge
+rbs) Liquidbristle
+rbs) Liquidbristlesizzle
+rbs) Rushbrush
+rxb) Kam
+rxb) Particly
+TheFlow_Concept_Chalky_Paint_Smooth
+TheFlow_Concept_DryBrush
+TheFlow_Concept_DynamicDry
+TheFlow_Concept_Oil
+TheFlow_Concept_Paint_Smooth
+TheFlow_Knife_Flat_Smudge_Directional
+TheFlow_Smudge_EdgeSmooth
+TheFlow_Smudge_Fiber
+TheFlow_Underpaint_RoughBlocking
+TheFlow_Underpaint_Soft_Cloud
+TheFlow_Underpaint_Soft_Scribbles
+wojtryb6_N_01_horizontal_DA
+wojtryb6_N_02a_square_DA_impasto
+wojtryb6_N_02b_square_DA_impasto_pat
+wojtryb6_N_06_oil_DA_impasto
+wojtryb6_N_11_hay_impasto
+wojtryb6_N_20_horizontal_DA_Pat
+f) Thick Dry Canvas - deevad 25
+Oils_knife
+m)_RGBA_02_Thickpaint
+m)_RGBA_05_Impasto-details
+memileo 360light Knife smooth B
+memileo 02 Knife - Wavy Ridges
+memileo 07 Knife - Flow Blender
+memileo 08 Knife - Flat Smooth
+memileo 09 Knife - Flat Rough
+GDquest_water_waves
+j)_WaterC_Basic_Round-Fringe_02
+j)_WaterC_Basic_Round-Grunge
+j)_WaterC_Flat_Big-Grain_Tilt
+Watercolor
+PW5-01-thin-noisy
+PW5-04-thick-glaze
+PW5-05-thick-glaze2
+PW5-06-teethy
+PW5-08-dirty
+rwa) A Bit Soft
+rwa) Silkeslør
+rwa) Watercloud
+rwa) Watercolour Blend
+j)_WaterC_wt-impression.0001
+j)_WaterC_wt-impression3
+j)_WaterC_wt-impression4
+h)_Chalk_Basic_Bit-Of-Dust
+h)_Chalk_Basic_Block-Melted
+rch) Drychalk
+h)_Crayon_01_Details
+h)_Crayon_02_Basic
+h)_Chalk_Details
+rch) Roughchalk
+rch) Aurora
+rch) Råkull
+rch) Softchalk
+rch) Windchime
+rcr) Streamshade
+PA0046
+PA0047
+deevad A6 crayon
+h)_Charcoal_01_Draw-Detail
+h)_Charcoal_02_Pencil-SoftGrain
+c1) Pencil H Sketch - deevad 25
+deevad 1d pencil
+Draft pencil
+Pencil_HB
+c)_Pencil-1_Hard
+c)_Pencil-2
+c)_Pencil-6_Quick_Shade
+h)_Charcoal_Pencil_Medium
+h)_Charcoal_Pencil_Thin
+h)_Charcoal_pencil_large
+Ico) Drw) Canvas Penciler B
+ompc) pencil
+RM_Pencil_2B
+rpe) Hard Dynamic Pencil
+rpc) Firm
+rpc) Loose
+rpe) Blyant 2
+rpe) Blyant
+rpe) Finpensel
+rpe) Pencilly
+rpe) Soft Dynamic Pencil
+rpe) Soft Pencil
+c)_SK-01_Mech-Pencil
+2 Sketch Pencil
+memileo Pencil (deevad texture)
+Marker Frog - Faded v3
+Marker Frog - Juicier  v2
+Marker Frog - Juicier 
+Marker Frog - Scratchy Faded v3
+Marker Frog - Scratchy Faded v4

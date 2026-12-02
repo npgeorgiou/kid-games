@@ -1429,7 +1429,7 @@ KC_BAND = "([x0,x1,y0,y1])=>{const r=new Array(y1-y0).fill(0),c=new Array(x1-x0)
 KC_SOLID = "([x0,x1,y0,y1])=>{let s=0,n=0;for(let y=y0;y<y1;y+=3)for(let x=x0;x<x1;x+=4){const v=__kb.alpha(x,y);if(v>12/255){s+=v;n++}}return n?s/n:0}"  # how solid the paint is where it lands
 def f_kc_fit(q):  # owner 1 Dec: brushes paint "in their circle, no less no more", "also for single taps" (size remains)
     circle, off = q.evaluate("()=>SIZES[2]"), {}
-    for tool, name in [('Acrylic', 'Block_bristles'), ('Marker', 'Marker Frog - Faded v3'), ('Ink', 'Nylnook Ink Large Charlie')]:
+    for tool, name in [('Acrylic', 'Block_bristles'), ('Marker', 'inkP 15 Marker Medium'), ('Ink', 'Nylnook Ink Large Charlie')]:
         kb_tap(q, 'f-' + tool); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
         kc_line(q, 100, 150, 400, 75); stroke = q.evaluate(KC_BAND, [150, 350, 60, 240])[0]
         kb_tap(q, 'clear'); kb_stroke(q, [(550, 150)]); tap = max(q.evaluate(KC_BAND, [460, 640, 60, 240]))
@@ -1461,7 +1461,7 @@ def f_kc_speed(q):  # owner 1 Dec: Bristles-1 Details and Bristles-2 Flat "start
     report(not off, 'kc_speed a stroke keeps its look from start to middle; a quick one is lighter, not gone', 'off (start, middle width, usual, quick solid): %s' % (off or 'none'))
 def f_kc_turn(q):  # owner 2 Dec: markers "DO NOT repaint the area where they stop and return back" in a back-and-forth stroke: where the stroke turns is gone over twice, like the rest of the overlap
     off = {}
-    for name in ['Marker Frog - Faded v3', 'inkP 16 Marker Bold', 'e)_Marker_Details']:
+    for name in ['inkP 15 Marker Medium', 'inkP 16 Marker Bold', 'e)_Marker_Details']:
         kb_tap(q, 'f-Marker'); kc_choose(q, name); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear')
         kb_stroke(q, [(100 + 4 * k, 150) for k in range(76)] + [(400 - 4 * k, 150) for k in range(1, 51)], 4 / 550)  # out to 400 and back to 200, one stroke
         once, twice, turn = (q.evaluate(KC_SOLID, [x0, x1, 140, 160]) for x0, x1 in [(120, 170), (250, 330), (375, 395)])
