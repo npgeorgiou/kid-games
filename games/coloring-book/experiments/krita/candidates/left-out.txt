@@ -721,3 +721,8 @@ A - BlobOval Jitter
 Layout_oval
 Nylnook Basic Fill
 Nylnook Basic Rotation G
+# Taken out by him (BRUSHSET bbaa65d5, owner 2 Dec)
+rbs) Bomullsmjuk Damp
+c5) Thin Brush Hard Edge Textured - deevad 25
+rbr) Konseptsoft
+Brush_dotted
