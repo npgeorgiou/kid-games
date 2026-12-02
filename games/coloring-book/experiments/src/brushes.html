@@ -287,11 +287,13 @@ cv.addEventListener('pointerleave', () => { ring.style.display = 'none'; });
 // RAMP (owner 2 Dec: "see the line gradually taking the speed effects"): a finger's speed for the first RAMP_START of a stroke rising to where speed
 // starts to lift the brush, then evenly through the speeds where it lifts (KritaBrush.speedCurve, his sliders) to the speed where it is lightest.
 // Pencil and ink paint black where the others paint blue (owner 2 Dec). Each drawing's room is in brush widths (d), at least MIN_D wide, so the small
-// size's drawings are big enough to see. Each set of drawings in rows (DRAW_SETS), the two sets side by side; drawings in a row overlap a little (OVERLAP).
+// size's drawings are big enough to see. Each set of drawings in rows (DRAW_SETS), the two sets side by side
+// (one under the other when the paper is too narrow), nothing overlapping (owner 2 Dec): each drawing's room is laid out for the brush's own width at that
+// size (its size fix), with SPARE of it between drawings for bristles and spray that reach past it.
 // Strokes go through the same stroke code as a finger, with their own times; any touch on the page stops the drawings and gives back the brush he tapped.
 const FINGER = 550, RAMP_START = 0.1;  // px a second: a finger's usual speed (as the tests stroke)
 const BLUE = [0x1e, 0x88, 0xe5], YELLOW = [0xfd, 0xd8, 0x35], BLACK = [0, 0, 0], BLACK_TOOLS = ['Pencil and charcoal', 'Ink'];
-const GAP = 8, NAME_ROOM = 30, MIN_D = 48, OVERLAP = 0.2;  // the sizes (places in SIZES); each line: its name, then the drawings side by side
+const GAP = 8, NAME_ROOM = 30, MIN_D = 48, SPARE = 0.25;  // the sizes (places in SIZES); each line: its name, then the drawings side by side
 const LEGS = 4, LEG = 0.6, SPAN = 2, PAST = 0.3, RADIUS = 0.8, TAIL = 0.4, GROW = 0.8, WAVE = 3, WAVES = 2, SWING = 0.4, SHORT = 1.5;  // and the wavy line WAVE d long, WAVES waves SWING d high; the short lines SHORT d;  // zigzag legs, LEG d apart, SPAN d long; yellow PAST d beyond the blue; the circle RADIUS d, its tail TAIL of a turn, growing out to (1 + GROW) RADIUS
 const ZIGZAG = { w: d => (SPAN + 2 + 2 * PAST) * d, h: d => (LEGS * LEG + 1) * d, strokes: (x, y, d) => { const l = x + (1 + PAST) * d, r = l + SPAN * d, t = y + d / 2, b = t + LEGS * LEG * d;
     return [{ rgb: BLUE, ramp: true, points: Array.from({ length: LEGS + 1 }, (_, k) => [k % 2 ? r : l, t + LEG * d * k]) },
@@ -308,14 +310,16 @@ const DRAW_SETS = [  // each set's rows of [drawing, size (place in SIZES)]
   [[[ZIGZAG, 0]], [[CIRCLE, 0]], [[WAVY, 1]], [[ACROSS, 1], [DOWN, 1]]],
   [[[ZIGZAG, 3], [CIRCLE, 3]], [[WAVY, 2], [ACROSS, 2], [DOWN, 2]]],
 ];
-const roomOf = size => Math.max(MIN_D, SIZES[size]);  // the brush width a drawing's shape is laid out for
-function drawingBoxes() {  // where a line's drawings go, [size, x, y, drawing], in whole pixels; and the line's height
-  const boxes = []; let x = GAP, bottom = 0;
+const roomOf = (q, size) => { const fix = q.sizeFix || 1; return Math.ceil(Math.max(MIN_D, SIZES[size] * (Array.isArray(fix) ? fix[size] : fix))); };  // the width a drawing's shape is laid out for
+function drawingBoxes(q) {  // where brush q's drawings go in its line, [size, x, y, drawing, room], in whole pixels; and the line's height
+  const boxes = []; let x = GAP, top = NAME_ROOM, bottom = NAME_ROOM;
   for (const rows of DRAW_SETS) {
-    let y = NAME_ROOM, wide = 0;
-    for (const row of rows) { let rx = x; for (const [dr, size] of row) { boxes.push([size, Math.round(rx), Math.round(y), dr]); rx += dr.w(roomOf(size)) * (1 - OVERLAP); }
-      wide = Math.max(wide, rx - x); y += Math.max(...row.map(([dr, size]) => dr.h(roomOf(size)))); }
-    x += wide; bottom = Math.max(bottom, y);
+    const w = Math.max(...rows.map(row => row.reduce((a, [dr, size]) => a + dr.w(roomOf(q, size)) * (1 + SPARE) + GAP, 0)));
+    if (x > GAP && x + w > cv.width) { x = GAP; top = bottom; }  // no room beside the first set: under it
+    let y = top;
+    for (const row of rows) { let rx = x; for (const [dr, size] of row) { const d = roomOf(q, size); boxes.push([size, Math.round(rx), Math.round(y), dr, d]); rx += dr.w(d) * (1 + SPARE) + GAP; }
+      y += Math.max(...row.map(([dr, size]) => dr.h(roomOf(q, size)) + SPARE * roomOf(q, size))); }
+    x += w; bottom = Math.max(bottom, y);
   }
   return { boxes, height: Math.ceil(bottom + GAP) };
 }
@@ -340,19 +344,20 @@ addEventListener('pointerdown', stopDrawings, true);
 async function drawings(p) {
   stopDrawings(); const job = drawingJob = { p, size: sizeAt };
   const all = FAMILIES.flatMap(f => f.presets), list = [p, ...(p.alike || []).map(k => all.find(x => x.key === k)).filter(q => q && !removed.has(q.key))];
-  const { boxes, height } = drawingBoxes(); const start = drawnTo; drawnTo += list.length * height; if (cv.height < drawnTo + paperRoom / 2) lengthen(drawnTo + paperRoom / 2); lastDrawn = null;
+  const lines = list.map(drawingBoxes), tops = lines.map((_, n) => drawnTo + lines.slice(0, n).reduce((a, l) => a + l.height, 0));
+  drawnTo = tops[tops.length - 1] + lines[lines.length - 1].height; if (cv.height < drawnTo + paperRoom / 2) lengthen(drawnTo + paperRoom / 2); lastDrawn = null;
   const names = document.getElementById('names'); names.style.top = cv.offsetTop + 'px';
-  names.append(...list.map((q, n) => { const e = document.createElement('div'); e.textContent = kritaName(q) + ' · ' + (q.pack || ''); e.style.top = start + n * height + 2 + 'px'; e.style.color = setColour(q.dir); return e; }));
+  names.append(...list.map((q, n) => { const e = document.createElement('div'); e.textContent = kritaName(q) + ' · ' + (q.pack || ''); e.style.top = tops[n] + 2 + 'px'; e.style.color = setColour(q.dir); return e; }));
   for (const [n, q] of list.entries()) {
     choose(q); while (loading) { await loading; if (job.stop) return; }
-    for (const [size, x, y, dr] of boxes) {
+    for (const [size, x, y, dr, d] of lines[n].boxes) {
       asTool(size, 1); for (const more = KritaBrush.warm(brush, assets); more(););
-      for (const s of dr.strokes(x, start + n * height + y, roomOf(size))) drawStroke(s);
-      present(layer, 0, start + n * height, cv.width, height); await new Promise(r => requestAnimationFrame(r)); if (job.stop) return;
+      for (const s of dr.strokes(x, tops[n] + y, d)) drawStroke(s);
+      present(layer, 0, tops[n], cv.width, lines[n].height); await new Promise(r => requestAnimationFrame(r)); if (job.stop) return;
     }
   }
   drawingJob = null; sizeAt = job.size; choose(p);
-  lastDrawn = { names: list.map(q => q.id), bands: list.map((q, n) => start + n * height), boxes: boxes.map(([size, x, y, dr]) => [x, y, dr.w(roomOf(size)), dr.h(roomOf(size)), size]) };
+  lastDrawn = { names: list.map(q => q.id), bands: tops, boxes: lines[0].boxes.map(([size, x, y, dr, d]) => [x, y, dr.w(d), dr.h(d), size]) };  // the boxes: the tapped brush's line
 }
 
 
