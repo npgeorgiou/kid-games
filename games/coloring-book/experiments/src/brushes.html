@@ -257,7 +257,7 @@ try { removed = new Set(JSON.parse(localStorage.getItem('kb-removed') || '[]'));
 function saveRemoved() { try { localStorage.setItem('kb-removed', JSON.stringify([...removed])); } catch (e) {} }
 let moved = {};  // owner 2 Dec: brushes he dragged onto another tool's button: brush -> tool (kept on this computer, named in the export)
 try { moved = JSON.parse(localStorage.getItem('kb-moved') || '{}'); } catch (e) {}
-const toolOf = q => moved[q.key] || q.family;
+const toolOf = q => FAMILIES.some(f => f.name === moved[q.key]) ? moved[q.key] : q.family;  // a move to a tool that is gone (Acrylic, split 2 Dec) is forgotten
 function moveTo(q, tool) { if (tool === q.family) delete moved[q.key]; else moved[q.key] = tool; try { localStorage.setItem('kb-moved', JSON.stringify(moved)); } catch (e) {} }
 const SETS = [...new Set(FAMILIES.flatMap(f => f.presets.map(p => p.dir)))];  // the brush sets (packs), each its own colour: hues spread by the golden angle
 const setColour = dir => 'hsl(' + Math.round(SETS.indexOf(dir) * 137.508 % 360) + ',75%,' + (40 + SETS.indexOf(dir) % 3 * 12) + '%)';
