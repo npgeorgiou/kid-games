@@ -233,9 +233,9 @@ document.getElementById('mode-krita').onclick = () => mode(false);
 const SIZES = [16, 32, 56, 96, 160];
 const MARKER_INK = 0.6;  // owner 1 Dec (no marker painted like a marker): marker ink is see-through even from a full pen, so strokes darken where they cross (the dye passes)  // the game's five sizes (radius 8 to 80) as diameters
 let sizeAt = 1;
-function asTool(k = sizeAt, level) {  // the chosen brush at the player's size and bucket (or at size k and that bucket level: the six drawings)
+function asTool(k = sizeAt, level, most = Infinity) {  // the chosen brush at the player's size and bucket (or at size k, that bucket level and at most `most` wide: the drawings)
   if (loading) return;  // set when its tips are read (choose)
-  const fix = chosen.sizeFix || 1; SETTINGS[0].set(SIZES[k] * (Array.isArray(fix) ? fix[k] : fix));  // sizeFix: what makes this brush's stroke as wide as the chosen size (measured, tools/brush_sheet.py)
+  const fix = chosen.sizeFix || 1; SETTINGS[0].set(Math.min(most, SIZES[k] * (Array.isArray(fix) ? fix[k] : fix)));  // sizeFix: what makes this brush's stroke as wide as the chosen size (measured, tools/brush_sheet.py)
   ring.style.width = ring.style.height = SIZES[sizeAt] * view2screen() + 'px';
   const b = document.querySelector('.pal .on'); level ??= b ? +b.dataset.level : 1;
   brush.opacity.value = chosen.opacity * fullOf(chosen) * level * (chosen.family === 'Marker' ? MARKER_INK : 1); strength = 'speed';  // the preset's own strength (owner 1 Dec: as in Krita), times his full bucket for it  // the bucket scales the brush's own opacity (owner 1 Dec: effects were too opaque at full)
@@ -287,9 +287,10 @@ cv.addEventListener('pointerleave', () => { ring.style.display = 'none'; });
 // RAMP (owner 2 Dec: "see the line gradually taking the speed effects"): a finger's speed for the first RAMP_START of a stroke rising to where speed
 // starts to lift the brush, then evenly through the speeds where it lifts (KritaBrush.speedCurve, his sliders) to the speed where it is lightest.
 // Pencil and ink paint black where the others paint blue (owner 2 Dec). Each drawing's room is in brush widths (d), at least MIN_D wide, so the small
-// size's drawings are big enough to see. Each set of drawings in rows (DRAW_SETS), the two sets side by side
-// (one under the other when the paper is too narrow), nothing overlapping (owner 2 Dec): each drawing's room is laid out for the brush's own width at that
-// size (its size fix), with SPARE of it between drawings for bristles and spray that reach past it.
+// size's drawings are big enough to see. Every brush gets the same line (owner 2 Dec: "all should be in lines so they can be compared"): its
+// two rows (DRAW_ROWS), each drawing beside the last with SPARE of its width between them for bristles and spray that reach past it, a row
+// squeezed to the paper's width when it is wider, and a brush wider than its drawing's room painted at that width (owner 2 Dec: "if brushes are too
+// big then make them fit").
 // Strokes go through the same stroke code as a finger, with their own times; any touch on the page stops the drawings and gives back the brush he tapped.
 const FINGER = 550, RAMP_START = 0.1;  // px a second: a finger's usual speed (as the tests stroke)
 const BLUE = [0x1e, 0x88, 0xe5], YELLOW = [0xfd, 0xd8, 0x35], BLACK = [0, 0, 0], BLACK_TOOLS = ['Pencil and charcoal', 'Ink'];
@@ -306,22 +307,18 @@ const WAVY = { w: d => (WAVE + 1) * d, h: d => (2 * SWING + 1) * d, strokes: (x,
   [x + d / 2 + WAVE * d * k / 48, y + (SWING + 0.5) * d - Math.sin(k / 48 * WAVES * 2 * Math.PI) * SWING * d]) }] };
 const ACROSS = { w: d => (SHORT + 1) * d, h: d => d, strokes: (x, y, d) => [{ rgb: BLUE, points: [[x + d / 2, y + d / 2], [x + (SHORT + 0.5) * d, y + d / 2]] }] };
 const DOWN = { w: d => d, h: d => (SHORT + 1) * d, strokes: (x, y, d) => [{ rgb: BLUE, points: [[x + d / 2, y + d / 2], [x + d / 2, y + (SHORT + 0.5) * d]] }] };
-const DRAW_SETS = [  // each set's rows of [drawing, size (place in SIZES)]
-  [[[ZIGZAG, 0]], [[CIRCLE, 0]], [[WAVY, 1]], [[ACROSS, 1], [DOWN, 1]]],
-  [[[ZIGZAG, 3], [CIRCLE, 3]], [[WAVY, 2], [ACROSS, 2], [DOWN, 2]]],
+const DRAW_ROWS = [  // each row: [drawing, size (place in SIZES)]
+  [[ZIGZAG, 0], [CIRCLE, 0], [WAVY, 1], [ACROSS, 1], [DOWN, 1]],
+  [[ZIGZAG, 3], [CIRCLE, 3], [WAVY, 2], [ACROSS, 2], [DOWN, 2]],
 ];
-const roomOf = (q, size) => { const fix = q.sizeFix || 1; return Math.ceil(Math.max(MIN_D, SIZES[size] * (Array.isArray(fix) ? fix[size] : fix))); };  // the width a drawing's shape is laid out for
-function drawingBoxes(q) {  // where brush q's drawings go in its line, [size, x, y, drawing, room], in whole pixels; and the line's height
-  const boxes = []; let x = GAP, top = NAME_ROOM, bottom = NAME_ROOM;
-  for (const rows of DRAW_SETS) {
-    const w = Math.max(...rows.map(row => row.reduce((a, [dr, size]) => a + dr.w(roomOf(q, size)) * (1 + SPARE) + GAP, 0)));
-    if (x > GAP && x + w > cv.width) { x = GAP; top = bottom; }  // no room beside the first set: under it
-    let y = top;
-    for (const row of rows) { let rx = x; for (const [dr, size] of row) { const d = roomOf(q, size); boxes.push([size, Math.round(rx), Math.round(y), dr, d]); rx += dr.w(d) * (1 + SPARE) + GAP; }
-      y += Math.max(...row.map(([dr, size]) => dr.h(roomOf(q, size)) + SPARE * roomOf(q, size))); }
-    x += w; bottom = Math.max(bottom, y);
+function drawingBoxes() {  // where a line's drawings go, [size, x, y, drawing, d], in whole pixels (d: the brush width its shape is laid out for); and the line's height
+  const boxes = []; let y = NAME_ROOM;
+  for (const row of DRAW_ROWS) {
+    const ds = row.map(([dr, size]) => Math.max(MIN_D, SIZES[size])), wide = row.reduce((a, [dr], i) => a + dr.w(ds[i]) * (1 + SPARE), 0), fit = Math.min(1, (cv.width - GAP) / wide);
+    let x = GAP; row.forEach(([dr, size], i) => { const d = ds[i] * fit; boxes.push([size, Math.round(x), Math.round(y), dr, d]); x += dr.w(d) * (1 + SPARE); });
+    y += Math.max(...row.map(([dr], i) => dr.h(ds[i] * fit) * (1 + SPARE)));
   }
-  return { boxes, height: Math.ceil(bottom + GAP) };
+  return { boxes, height: Math.ceil(y) };
 }
 let drawnTo = 0;  // where the next line of drawings starts; a new paper starts again at the top
 function lengthen(h) {  // the paper made h tall, everything on it kept
@@ -344,14 +341,14 @@ addEventListener('pointerdown', stopDrawings, true);
 async function drawings(p) {
   stopDrawings(); const job = drawingJob = { p, size: sizeAt };
   const all = FAMILIES.flatMap(f => f.presets), list = [p, ...(p.alike || []).map(k => all.find(x => x.key === k)).filter(q => q && !removed.has(q.key))];
-  const lines = list.map(drawingBoxes), tops = lines.map((_, n) => drawnTo + lines.slice(0, n).reduce((a, l) => a + l.height, 0));
+  const line = drawingBoxes(), lines = list.map(() => line), tops = lines.map((_, n) => drawnTo + lines.slice(0, n).reduce((a, l) => a + l.height, 0));
   drawnTo = tops[tops.length - 1] + lines[lines.length - 1].height; if (cv.height < drawnTo + paperRoom / 2) lengthen(drawnTo + paperRoom / 2); lastDrawn = null;
   const names = document.getElementById('names'); names.style.top = cv.offsetTop + 'px';
   names.append(...list.map((q, n) => { const e = document.createElement('div'); e.textContent = kritaName(q) + ' · ' + (q.pack || ''); e.style.top = tops[n] + 2 + 'px'; e.style.color = setColour(q.dir); return e; }));
   for (const [n, q] of list.entries()) {
     choose(q); while (loading) { await loading; if (job.stop) return; }
     for (const [size, x, y, dr, d] of lines[n].boxes) {
-      asTool(size, 1); for (const more = KritaBrush.warm(brush, assets); more(););
+      asTool(size, 1, d); for (const more = KritaBrush.warm(brush, assets); more(););
       for (const s of dr.strokes(x, tops[n] + y, d)) drawStroke(s);
       present(layer, 0, tops[n], cv.width, lines[n].height); await new Promise(r => requestAnimationFrame(r)); if (job.stop) return;
     }
