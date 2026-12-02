@@ -22,10 +22,17 @@
 - Each person has three sockets: one red, one green, one blue. People gain gems to fill them. A gem in a socket lets that person work gears of that colour. Everyone has all three sockets from the start; gems come from year missions and from growing up.
 - People are the reason (needs and missions belong to persons), the skills (sockets decide what they can work) and the growth.
 - Clay is available all year.
+- Each land place gives one resource. Wood can be gathered all year.
+- A chain starts with its red gear; removing the red gear removes its chain.
+- The magnifying glass makes a thing bigger (its size number), not more things. Needs are numbers (e.g. people need 4 food).
+- Each season, chains and gears that do nothing are shown grey; every need of the season is shown.
+- First year mission: the pregnant woman needs warmth, comfort, and the scary wolf taken away.
+- Stand-in content must make real-world sense; when nothing sensible exists, ask the owner instead of inventing.
 
 ## Proposed, not decided
 - 2 Dec, see chat: dangers as blocking things on the map (hungry wolf, snowdrift, flood) met by a road ending at them, growing if unmet; seasonal things and needs; pots grow the store. Year missions from persons (pregnant woman, hut, first pot, befriend the wolf, feast, painted pot).
 - Open choice: knife, glue, sieve: blue or green.
+- Assumed (owner did not answer): the wolf is driven away by burning wood (fire scares wolves); no meat, no fighting.
 - Prototype 2 (stand-in content, first mission: hot meal for the pregnant woman): project doc `claude/tribe-prototype-1dec.html`.
 
 ## Open
