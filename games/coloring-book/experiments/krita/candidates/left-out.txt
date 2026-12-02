@@ -560,3 +560,86 @@ b5) Thin Basic Details - deevad 25
 GDquest_Blend_Round
 GDquest_Paint_Soft
 wojtryb6_N_23_blur
+# Taken out by him (BRUSHSET a4b1fb1f, owner 2 Dec)
+GDquest_Paint_Old_2
+Ico) Drw) Discard Brush
+Smudge_rake
+rbl) Avtrykk Softer
+rbl) Rake Wet
+rbl) Smoothgrit
+rkn) Frillknife
+rkn) Smoothscape
+Essential Paint contex2
+rbs) Softrake
+m)_RGBA_06_Rock
+wojtryb6_N_03_square_strong_impasto
+wojtryb6_N_04_square_twoSided_impasto
+wojtryb6_N_07_roll_impasto_pat
+wojtryb6_N_10b_dots_impasto
+k) Blender Wet Area - deevad 25
+GDquest_Watercolor_Sponge_Ink_Grainy_2
+j)_WaterC_Basic_Round-Grain
+j)_WaterC_Special_Blobs
+PW5-09-dirty2
+PW5-10-smoke-on-the-water
+PW5-17-blend gradient
+j)_WaterC_jr.0002
+j)_WaterC_wt-fine-br.0002
+j)_WaterC_wt-impression2.0001
+rbl) Branchy
+rbl) Dirty
+GDquest_chalk_rough
+rcr) Sideshade
+TheFlow_Concept_Chalk_01_smooth
+TheFlow_Concept_Chalk_02_flow
+PA0016
+6 Pastel
+d) Block Brush Glazing - deevad 25
+rbl) Charcoalsmudge
+c2) Pencil 2B - deevad 25
+f)_Charcoal_Rock_Soft
+c) SK2-13 Sharpen ColPen
+c) SK2-08 FlatGrad
+inkP 12 Marker Tiny
+inkP 13 Marker Small
+inkP 14 Marker Fine
+inkP 16 Marker Bold
+e)_Marker_Details
+1 rectMarker
+3 roundMarker
+Nylnook Poska Square
+GDquest_Ink_Brush
+d)_Ink-2_Fineliner
+d)_Ink-4_Pen_Rough
+rin) Sensei
+rkn) Inkscape
+Nylnook Ink Detail
+GDquest_Blend_Smoky
+b)_Airbrush_Soft
+Rakurri_Blender_Speckles
+GDquest_Paint_Shade_Directional
+rbl) Mjuk
+Quick_circle_layout
+GDquest_Paint_Flat
+rbl) Squareblend Performant
+deevad 6d stamp drop
+rbl) Frosty
+x) Textured Chaotic Irregular - deevad 25
+Splat_texture
+Splat_texture_2
+Sponge_texture
+y)_Texture_Random_Particles
+rst) Grass
+rst) Porcelain Smudge
+wojtryb6_N_19_noise_painting
+rbl) Frys
+rxb) Intense
+wojtryb6_N_16_painting_smudge_pat
+rbp) Blomkål Kokt
+rbp) Blomkål
+rbp) Brokkoli
+rbp) Diamond Vortex
+rbp) Rutenett
+rbl) Dottar
+rbw) Confettisquares
+TheFlow_Underpaint_Abstract

@@ -21,7 +21,7 @@ Acrylic | deevad 5e paper textured
 Acrylic | Textured_tilt
 Acrylic | Rake_texture
 Watercolour | PW5-07-dry-hairy
-Watercolour | j)_Watercolor_Texture
+Textures | j)_Watercolor_Texture
 Watercolour | j)_WaterC_Basic_Round-Grunge
 Watercolour | j)_WaterC_Basic_Lines-Wet-Pattern
 Pencil and charcoal | d) Charcoal Rock Soft - deevad 25
@@ -44,7 +44,7 @@ Basic | Basic_mix
 Basic | Basic_mix_soft
 Basic | Basic_wet
 Basic | Basic_circle
-Textures | Brush_dotted
+Acrylic | Brush_dotted
 Basic | k)_Blender_Basic
 Acrylic | A - BlobOval Blotch
 Basic | A - BlobOval Chaos
@@ -83,8 +83,8 @@ Acrylic | Smudge_textured
 Basic | i)_Wet_Smear
 Acrylic | k)_Blender_Smear
 Acrylic | k)_Blender_Textured_Soft
-Crayon (oil pastel) and chalk | Rakurri_Blender_Branchy
-Crayon (oil pastel) and chalk | Rakurri_Blender_Dirtysmooth
+Textures | Rakurri_Blender_Branchy
+Textures | Rakurri_Blender_Dirtysmooth
 Textures | Rakurri_Blender_Frosty_backup_2020-06-05-212334
 Airbrush and spray | rbl) Speckles
 Acrylic | rbl) Avtrykk Softer
@@ -139,3 +139,8 @@ Basic | rbs) Bomullsmjuk
 Basic | rbs) Bomullsmjuk Damp
 Basic | rbs) Svisjkost
 Textures | rxb) Intense
+Acrylic | f) Bristle Thick Textured - deevad 25
+Acrylic | GDquest_Smear_Impasto
+Acrylic | i)_Wet_Knife
+Textures | j)_WaterC_Special_Splats
+Marker | Nylnook Ink Large Charlie

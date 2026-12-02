@@ -263,11 +263,11 @@ const SETS = [...new Set(FAMILIES.flatMap(f => f.presets.map(p => p.dir)))];  //
 const setColour = dir => 'hsl(' + Math.round(SETS.indexOf(dir) * 137.508 % 360) + ',75%,' + (40 + SETS.indexOf(dir) % 3 * 12) + '%)';
 let fulls = {};  // his full-bucket strength per brush, in % of the preset's own (owner 1 Dec), kept in this browser and exported
 try { fulls = JSON.parse(localStorage.getItem('kb-full') || '{}'); } catch (e) {}
-const fullOf = p => (fulls[p.key] ?? 100) / 100;
-function setFull(v) { if (+v === 100) delete fulls[chosen.key]; else fulls[chosen.key] = +v; try { localStorage.setItem('kb-full', JSON.stringify(fulls)); } catch (e) {} asTool(); }
+const fullOf = p => (fulls[p.key] ?? p.full ?? 100) / 100;  // what he set here, else what he exported (list.json)
+function setFull(v) { if (+v === (chosen.full ?? 100)) delete fulls[chosen.key]; else fulls[chosen.key] = +v; try { localStorage.setItem('kb-full', JSON.stringify(fulls)); } catch (e) {} asTool(); }
 function exportSet() {
   const runs = ks => ks.reduce((a, k) => { const r = a[a.length - 1]; if (r && r[1] === k - 1) r[1] = k; else a.push([k, k]); return a; }, []).map(([a, b]) => a === b ? a : a + '-' + b).join(',');
-  const strengths = f => f.presets.map((p, k) => removed.has(p.key) || !(p.key in fulls) ? '' : k + '=' + fulls[p.key]).filter(Boolean).join(',');  // place=% where he changed a full bucket
+  const strengths = f => f.presets.map((p, k) => removed.has(p.key) || fullOf(p) === 1 ? '' : k + '=' + Math.round(fullOf(p) * 100)).filter(Boolean).join(',');  // place=% where he changed a full bucket
   const sc = KritaBrush.speedCurve;
   return 'BRUSHSET ' + LIST_ID + '\nSPEED drop starts at ' + sc.from + ' px/s, lowest at ' + sc.to + ' px/s, lowest ' + sc.low + ', gentle start ' + sc.ease + '\n' + FAMILIES.map(f => f.name + ': ' + runs(f.presets.map((p, k) => removed.has(p.key) ? -1 : k).filter(k => k >= 0)) + (strengths(f) ? ' | ' + strengths(f) : '')).join('\n')
     + FAMILIES.flatMap(f => f.presets).filter(q => moved[q.key] && !removed.has(q.key)).map(q => '\nMOVED ' + moved[q.key] + ' | ' + q.id).join('');  // places above are in each brush's own tool

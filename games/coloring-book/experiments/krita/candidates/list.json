@@ -254,19 +254,6 @@
 []
 ],
 [
-"GDQuest-krita-free-brushes",
-"GDQuest",
-"GDquest_Paint_Old_2",
-[
-1.103,
-1.195,
-1.199,
-1.202,
-1.199
-],
-[]
-],
-[
 "Krita-3-Default-Resources",
 "Krita 3 defaults",
 "Block_bristles",
@@ -447,19 +434,6 @@
 0.69,
 0.69,
 0.698
-],
-[]
-],
-[
-"Krita-5-x-Expansion-Pack-BrushPresets-RC10",
-"Krita 5.x Expansion Pack BrushPresets RC10",
-"Ico) Drw) Discard Brush",
-[
-1.684,
-1.6,
-1.672,
-1.761,
-1.658
 ],
 []
 ],
@@ -804,19 +778,6 @@
 [
 "Krita-3-Default-Resources",
 "Krita 3 defaults",
-"Smudge_rake",
-[
-1.23,
-1.243,
-1.24,
-1.265,
-1.269
-],
-[]
-],
-[
-"Krita-3-Default-Resources",
-"Krita 3 defaults",
 "Smudge_textured",
 [
 1.6,
@@ -843,19 +804,6 @@
 [
 "Rakurri-Brush-Set-V2.1",
 "Rakurri V2.1",
-"rbl) Avtrykk Softer",
-[
-1.067,
-1.231,
-1.098,
-1.185,
-1.231
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
 "rbl) Concept",
 [
 0.941,
@@ -863,19 +811,6 @@
 0.889,
 0.873,
 0.874
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbl) Rake Wet",
-[
-1.0,
-1.067,
-1.077,
-1.116,
-1.119
 ],
 []
 ],
@@ -905,78 +840,6 @@
 ],
 []
 ],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbl) Smoothgrit",
-[
-1.6,
-1.778,
-1.806,
-1.92,
-1.839
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rkn) Frillknife",
-[
-1.333,
-1.333,
-1.4,
-1.412,
-1.379
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rkn) Smoothscape",
-[
-1.143,
-1.143,
-1.167,
-1.171,
-1.194
-],
-[
-"Rakurri-Brush-Set-V2.1/rdi) Squarepaint"
-]
-],
-[
-"ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
-"ALLBRUSHES Fizzyflower EssentialBrushesVer2",
-"Essential Paint contex2",
-[
-1.258,
-1.296,
-1.309,
-1.305,
-1.437
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbs) Softrake",
-[
-1.231,
-1.185,
-1.333,
-1.371,
-1.368
-],
-[]
-]
-]
-],
-[
-"Impasto",
-[
 [
 "Deevad-25-01",
 "David Revoy 2025-01",
@@ -1017,6 +880,24 @@
 []
 ],
 [
+"Krita-3-Default-Resources",
+"Krita 3 defaults",
+"Brush_dotted",
+[
+1.151,
+1.141,
+1.118,
+1.181,
+1.137
+],
+[]
+]
+]
+],
+[
+"Impasto",
+[
+[
 "RGBA-brushes",
 "Krita RGBA",
 "m)_RGBA_03_Rake",
@@ -1026,19 +907,6 @@
 0.645,
 0.738,
 0.733
-],
-[]
-],
-[
-"RGBA-brushes",
-"Krita RGBA",
-"m)_RGBA_06_Rock",
-[
-1.304,
-1.305,
-1.306,
-1.311,
-1.315
 ],
 []
 ],
@@ -1119,77 +987,12 @@
 1.464
 ],
 []
-],
-[
-"wojtryb-v6-normal-anyHand",
-"Wont teach you to draw",
-"wojtryb6_N_03_square_strong_impasto",
-[
-1.28,
-1.391,
-1.333,
-1.381,
-1.362
-],
-[]
-],
-[
-"wojtryb-v6-normal-anyHand",
-"Wont teach you to draw",
-"wojtryb6_N_04_square_twoSided_impasto",
-[
-1.28,
-1.306,
-1.318,
-1.297,
-1.296
-],
-[]
-],
-[
-"wojtryb-v6-normal-anyHand",
-"Wont teach you to draw",
-"wojtryb6_N_07_roll_impasto_pat",
-[
-1.143,
-1.103,
-1.098,
-1.123,
-1.119
-],
-[]
-],
-[
-"wojtryb-v6-normal-anyHand",
-"Wont teach you to draw",
-"wojtryb6_N_10b_dots_impasto",
-[
-1.082,
-1.148,
-1.178,
-1.253,
-1.244
-],
-[]
 ]
 ]
 ],
 [
 "Watercolour",
 [
-[
-"Deevad-25-01",
-"David Revoy 2025-01",
-"k) Blender Wet Area - deevad 25",
-[
-1.442,
-1.405,
-1.375,
-1.37,
-1.399
-],
-[]
-],
 [
 "BenR-Brushes-2023-10",
 "BenR Brushes 2023 10",
@@ -1217,32 +1020,6 @@
 []
 ],
 [
-"GDQuest-krita-free-brushes",
-"GDQuest",
-"GDquest_Watercolor_Sponge_Ink_Grainy_2",
-[
-1.882,
-1.778,
-1.806,
-1.794,
-1.675
-],
-[]
-],
-[
-"Krita-4-Default-Resources",
-"Krita 4 defaults",
-"j)_Watercolor_Texture",
-[
-1.231,
-1.333,
-1.418,
-1.433,
-1.368
-],
-[]
-],
-[
 "Krita-4-Default-Resources",
 "Krita 4 defaults",
 "j)_Waterpaint_Hard_Edges",
@@ -1265,45 +1042,6 @@
 3.733,
 3.429,
 3.137
-],
-[]
-],
-[
-"Krita-5-Default-Resources",
-"Krita 5 defaults",
-"j)_WaterC_Basic_Round-Grain",
-[
-1.28,
-1.391,
-1.418,
-1.412,
-1.435
-],
-[]
-],
-[
-"Krita-5-Default-Resources",
-"Krita 5 defaults",
-"j)_WaterC_Special_Blobs",
-[
-1,
-1,
-1,
-1,
-1
-],
-[]
-],
-[
-"Krita-5-Default-Resources",
-"Krita 5 defaults",
-"j)_WaterC_Special_Splats",
-[
-1.333,
-1.185,
-1.273,
-1.263,
-1.119
 ],
 []
 ],
@@ -1343,32 +1081,6 @@
 1.496,
 1.364,
 1.315
-],
-[]
-],
-[
-"Pesi-s-Watercolors-for-K5-v-2.3",
-"Pesi watercolours",
-"PW5-09-dirty2",
-[
-1.563,
-1.607,
-1.406,
-1.468,
-1.823
-],
-[]
-],
-[
-"Pesi-s-Watercolors-for-K5-v-2.3",
-"Pesi watercolours",
-"PW5-10-smoke-on-the-water",
-[
-1.491,
-1.342,
-1.314,
-1.302,
-1.301
 ],
 []
 ],
@@ -1427,19 +1139,6 @@
 []
 ],
 [
-"Pesi-s-Watercolors-for-K5-v-2.3",
-"Pesi watercolours",
-"PW5-17-blend gradient",
-[
-1.896,
-1.949,
-1.968,
-1.97,
-1.962
-],
-[]
-],
-[
 "Rakurri-Brush-Set-V2.1",
 "Rakurri V2.1",
 "rwa) Aquapastel",
@@ -1451,107 +1150,12 @@
 1.373
 ],
 []
-],
-[
-"Watercolour-Brush-Presets",
-"JShinn watercolour",
-"j)_WaterC_jr.0002",
-[
-2.151,
-2.641,
-2.572,
-3.546,
-3.906
-],
-[]
-],
-[
-"Watercolour-Brush-Presets",
-"JShinn watercolour",
-"j)_WaterC_wt-fine-br.0002",
-[
-3.2,
-3.234,
-3.311,
-1.069,
-1.124
-],
-[]
-],
-[
-"Watercolour-Brush-Presets",
-"JShinn watercolour",
-"j)_WaterC_wt-impression2.0001",
-[
-1.778,
-2.0,
-2.0,
-1.959,
-2.051
-],
-[]
 ]
 ]
 ],
 [
 "Crayon (oil pastel) and chalk",
 [
-[
-"Rakurri-Brush-Set-V1-1",
-"Rakurri V1.1",
-"Rakurri_Blender_Branchy",
-[
-1,
-1,
-1,
-1,
-1
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V1-1",
-"Rakurri V1.1",
-"Rakurri_Blender_Dirtysmooth",
-[
-1,
-1,
-1,
-1,
-1
-],
-[
-"Rakurri-Brush-Set-V2.1/rbl) Dirty"
-]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbl) Branchy",
-[
-1,
-1,
-1,
-1,
-1
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbl) Dirty",
-[
-1,
-1,
-1,
-1,
-1
-],
-[
-"Rakurri-Brush-Set-V1-1/Rakurri_Blender_Dirtysmooth"
-]
-],
 [
 "Chalks-krita",
 "Chalks krita",
@@ -1562,19 +1166,6 @@
 1.436,
 1.733,
 1.461
-],
-[]
-],
-[
-"GDQuest-krita-free-brushes",
-"GDQuest",
-"GDquest_chalk_rough",
-[
-1.0,
-1.103,
-1.131,
-1.11,
-1.131
 ],
 []
 ],
@@ -1657,84 +1248,6 @@
 []
 ],
 [
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rcr) Sideshade",
-[
-1.0,
-1.067,
-1.098,
-1.091,
-1.103
-],
-[]
-],
-[
-"TheFlow-Concept",
-"TheFlow concept",
-"TheFlow_Concept_Chalk_01_smooth",
-[
-1.391,
-1.455,
-1.493,
-1.488,
-1.524
-],
-[]
-],
-[
-"TheFlow-Concept",
-"TheFlow concept",
-"TheFlow_Concept_Chalk_02_flow",
-[
-1.6,
-1.641,
-1.647,
-1.655,
-1.667
-],
-[]
-],
-[
-"ULTIMATE-KRITA-PASTEL-BRUSHES-VOL-1",
-"Ultimate pastels",
-"PA0016",
-[
-0.596,
-0.602,
-0.601,
-0.595,
-0.63
-],
-[]
-],
-[
-"Valmelma-s-Crayons-and-pencils-2",
-"Valmelma's Crayons and pencils 2",
-"6 Pastel",
-[
-1.008,
-1.007,
-1.019,
-1.03,
-1.033
-],
-[]
-],
-[
-"Deevad-25-01",
-"David Revoy 2025-01",
-"d) Block Brush Glazing - deevad 25",
-[
-1.067,
-1.143,
-1.143,
-1.2,
-1.19
-],
-[]
-],
-[
 "Deevad-25-01",
 "David Revoy 2025-01",
 "d) Shape Blocker Textured - deevad 25",
@@ -1752,19 +1265,6 @@
 [
 "Pencil and charcoal",
 [
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbl) Charcoalsmudge",
-[
-1.6,
-1.778,
-1.647,
-1.684,
-1.951
-],
-[]
-],
 [
 "Clooms-Dry-Dirty",
 "Clooms Dry and Dirty",
@@ -1794,19 +1294,6 @@
 [
 "Deevad-25-01",
 "David Revoy 2025-01",
-"c2) Pencil 2B - deevad 25",
-[
-1.524,
-1.6,
-1.672,
-1.67,
-1.693
-],
-[]
-],
-[
-"Deevad-25-01",
-"David Revoy 2025-01",
 "d) Charcoal Rock Soft - deevad 25",
 [
 1.231,
@@ -1815,7 +1302,8 @@
 1.288,
 1.299
 ],
-[]
+[],
+95
 ],
 [
 "Krita-4-Default-Resources",
@@ -1857,19 +1345,6 @@
 []
 ],
 [
-"Krita-4-Default-Resources",
-"Krita 4 defaults",
-"f)_Charcoal_Rock_Soft",
-[
-1.333,
-1.455,
-1.493,
-1.5,
-1.488
-],
-[]
-],
-[
 "SK3-NO-TILT",
 "SK3 NO TILT",
 "c) SK3-08 B Tone",
@@ -1894,87 +1369,12 @@
 1.352
 ],
 []
-],
-[
-"Sketch-V2",
-"Sketch V2",
-"c) SK2-13 Sharpen ColPen",
-[
-1.344,
-1.316,
-1.314,
-1.233,
-1.406
-],
-[]
-],
-[
-"Sketch-V2",
-"Sketch V2",
-"c) SK2-08 FlatGrad",
-[
-1.201,
-1.239,
-1.292,
-1.277,
-1.285
-],
-[]
 ]
 ]
 ],
 [
 "Marker",
 [
-[
-"Ink-Pro-Artist",
-"Ink Pro Artist",
-"inkP 12 Marker Tiny",
-[
-1.185,
-1.231,
-1.273,
-1.371,
-1.35
-],
-[
-"Ink-Pro-Artist/inkP 15 Marker Medium",
-"Krita-4-Default-Resources/e)_Marker_Details"
-]
-],
-[
-"Ink-Pro-Artist",
-"Ink Pro Artist",
-"inkP 13 Marker Small",
-[
-1.333,
-1.422,
-1.474,
-1.574,
-1.502
-],
-[
-"Ink-Pro-Artist/inkP 14 Marker Fine",
-"Ink-Pro-Artist/inkP 16 Marker Bold"
-]
-],
-[
-"Ink-Pro-Artist",
-"Ink Pro Artist",
-"inkP 14 Marker Fine",
-[
-1.333,
-1.422,
-1.474,
-1.5,
-1.468
-],
-[
-"Ink-Pro-Artist/inkP 13 Marker Small",
-"Ink-Pro-Artist/inkP 15 Marker Medium",
-"Ink-Pro-Artist/inkP 16 Marker Bold"
-]
-],
 [
 "Ink-Pro-Artist",
 "Ink Pro Artist",
@@ -1986,30 +1386,7 @@
 1.371,
 1.373
 ],
-[
-"Ink-Pro-Artist/inkP 12 Marker Tiny",
-"Ink-Pro-Artist/inkP 14 Marker Fine",
-"Ink-Pro-Artist/inkP 16 Marker Bold",
-"Krita-4-Default-Resources/e)_Marker_Details"
-]
-],
-[
-"Ink-Pro-Artist",
-"Ink Pro Artist",
-"inkP 16 Marker Bold",
-[
-1.143,
-1.103,
-1.12,
-1.129,
-1.143
-],
-[
-"Ink-Pro-Artist/inkP 13 Marker Small",
-"Ink-Pro-Artist/inkP 14 Marker Fine",
-"Ink-Pro-Artist/inkP 15 Marker Medium",
-"Krita-3-Default-Resources/Block_tilt"
-]
+[]
 ],
 [
 "Krita-3-Default-Resources",
@@ -2022,9 +1399,7 @@
 1.103,
 1.096
 ],
-[
-"Ink-Pro-Artist/inkP 16 Marker Bold"
-]
+[]
 ],
 [
 "Krita-4-Default-Resources",
@@ -2042,22 +1417,6 @@
 [
 "Krita-4-Default-Resources",
 "Krita 4 defaults",
-"e)_Marker_Details",
-[
-1.333,
-1.28,
-1.302,
-1.333,
-1.333
-],
-[
-"Ink-Pro-Artist/inkP 12 Marker Tiny",
-"Ink-Pro-Artist/inkP 15 Marker Medium"
-]
-],
-[
-"Krita-4-Default-Resources",
-"Krita 4 defaults",
 "e)_Marker_Dry",
 [
 1.0,
@@ -2065,49 +1424,6 @@
 1.057,
 1.067,
 1.06
-],
-[]
-],
-[
-"Valmelma-s-Markers-and-pens",
-"Valmelma's Markers and pens",
-"1 rectMarker",
-[
-1.279,
-1.204,
-1.186,
-1.2,
-1.184
-],
-[
-"Valmelma-s-Markers-and-pens/3 roundMarker"
-]
-],
-[
-"Valmelma-s-Markers-and-pens",
-"Valmelma's Markers and pens",
-"3 roundMarker",
-[
-1.685,
-1.579,
-1.593,
-1.622,
-1.588
-],
-[
-"Valmelma-s-Markers-and-pens/1 rectMarker"
-]
-],
-[
-"nylnook-v2-art",
-"nylnook-v2-art",
-"Nylnook Poska Square",
-[
-5,
-5,
-5,
-5,
-5
 ],
 []
 ],
@@ -2121,6 +1437,19 @@
 3.5,
 4.571,
 3.636
+],
+[]
+],
+[
+"nylnook-v2-art",
+"nylnook-v2-art",
+"Nylnook Ink Large Charlie",
+[
+1.335,
+1.376,
+1.379,
+1.39,
+1.397
 ],
 []
 ]
@@ -2158,19 +1487,6 @@
 [
 "GDQuest-krita-free-brushes",
 "GDQuest",
-"GDquest_Ink_Brush",
-[
-1.231,
-1.185,
-1.191,
-1.185,
-1.176
-],
-[]
-],
-[
-"GDQuest-krita-free-brushes",
-"GDQuest",
 "GDquest_Ink_speed",
 [
 1,
@@ -2192,33 +1508,8 @@
 1.764,
 1.754
 ],
-[]
-],
-[
-"Krita-4-Default-Resources",
-"Krita 4 defaults",
-"d)_Ink-2_Fineliner",
-[
-1.143,
-1.143,
-1.12,
-1.129,
-1.127
-],
-[]
-],
-[
-"Krita-4-Default-Resources",
-"Krita 4 defaults",
-"d)_Ink-4_Pen_Rough",
-[
-1.333,
-1.28,
-1.302,
-1.28,
-1.265
-],
-[]
+[],
+80
 ],
 [
 "Krita-4-Default-Resources",
@@ -2236,19 +1527,6 @@
 [
 "Rakurri-Brush-Set-V2.1",
 "Rakurri V2.1",
-"rin) Sensei",
-[
-2.0,
-1.882,
-1.474,
-1.882,
-1.882
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
 "rin) Velvety Ink",
 [
 1.103,
@@ -2256,19 +1534,6 @@
 1.143,
 1.272,
 1.135
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rkn) Inkscape",
-[
-1.143,
-1.231,
-1.217,
-1.231,
-1.231
 ],
 []
 ],
@@ -2284,51 +1549,12 @@
 1.437
 ],
 []
-],
-[
-"nylnook-v2-art",
-"nylnook-v2-art",
-"Nylnook Ink Large Charlie",
-[
-1.335,
-1.376,
-1.379,
-1.39,
-1.397
-],
-[]
-],
-[
-"nylnook-v2-gen",
-"nylnook-v2-gen",
-"Nylnook Ink Detail",
-[
-1.823,
-1.793,
-1.856,
-1.874,
-1.884
-],
-[]
 ]
 ]
 ],
 [
 "Airbrush and spray",
 [
-[
-"GDQuest-krita-free-brushes",
-"GDQuest",
-"GDquest_Blend_Smoky",
-[
-2.286,
-2.462,
-2.435,
-2.4,
-2.025
-],
-[]
-],
 [
 "Rakurri-Brush-Set-V2-0",
 "Rakurri Brush Set V2.0",
@@ -2395,19 +1621,6 @@
 []
 ],
 [
-"Krita-4-Default-Resources",
-"Krita 4 defaults",
-"b)_Airbrush_Soft",
-[
-1.333,
-1.333,
-1.366,
-1.371,
-1.379
-],
-[]
-],
-[
 "Lur-Noise-s-Brush-pack",
 "Lur Noise's Brush pack",
 "Noise",
@@ -2417,19 +1630,6 @@
 1.436,
 1.239,
 1.131
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V1-1",
-"Rakurri V1.1",
-"Rakurri_Blender_Speckles",
-[
-1,
-1,
-1,
-1,
-1
 ],
 []
 ],
@@ -2469,32 +1669,6 @@
 1.623,
 1.587,
 1.531
-],
-[]
-],
-[
-"GDQuest-krita-free-brushes",
-"GDQuest",
-"GDquest_Paint_Shade_Directional",
-[
-2.29,
-2.367,
-2.412,
-2.439,
-2.443
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbl) Mjuk",
-[
-1.143,
-1.143,
-1.143,
-1.2,
-1.194
 ],
 []
 ]
@@ -2647,19 +1821,6 @@
 [
 "Krita-3-Default-Resources",
 "Krita 3 defaults",
-"Quick_circle_layout",
-[
-1.0,
-1.067,
-1.098,
-1.103,
-1.119
-],
-[]
-],
-[
-"Krita-3-Default-Resources",
-"Krita 3 defaults",
 "Special_FuzzyColor",
 [
 1.355,
@@ -2774,10 +1935,7 @@
 1.021,
 1.039
 ],
-[
-"Rakurri-Brush-Set-V2.1/rkn) Smoothscape",
-"Rakurri-Brush-Set-V2.1/rbl) Squareblend Performant"
-]
+[]
 ],
 [
 "TheFlow-Concept",
@@ -2930,19 +2088,6 @@
 []
 ],
 [
-"GDQuest-krita-free-brushes",
-"GDQuest",
-"GDquest_Paint_Flat",
-[
-2.667,
-2.667,
-2.545,
-2.667,
-2.667
-],
-[]
-],
-[
 "Krita-3-Default-Resources",
 "Krita 3 defaults",
 "Smudge_soft",
@@ -2982,21 +2127,6 @@
 1.039
 ],
 []
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbl) Squareblend Performant",
-[
-1.0,
-1.0,
-1.018,
-1.021,
-1.019
-],
-[
-"Rakurri-Brush-Set-V2.1/rdi) Squarepaint"
-]
 ],
 [
 "Rakurri-Brush-Set-V2.1",
@@ -3104,19 +2234,6 @@
 1.425,
 1.435,
 1.422
-],
-[]
-],
-[
-"Deevad-deevad-krita-brushpresets",
-"David Revoy kit",
-"deevad 6d stamp drop",
-[
-1.485,
-3.553,
-4.622,
-2.008,
-2.43
 ],
 []
 ],
@@ -3243,19 +2360,6 @@
 []
 ],
 [
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbl) Frosty",
-[
-1.231,
-1.333,
-1.697,
-1.655,
-1.27
-],
-[]
-],
-[
 "ALLBRUSHES-Fizzyflower-EssentialBrushesVer2",
 "ALLBRUSHES Fizzyflower EssentialBrushesVer2",
 "Essential Skins Hardpores2",
@@ -3265,19 +2369,6 @@
 1.422,
 1.51,
 1.511
-],
-[]
-],
-[
-"Deevad-25-01",
-"David Revoy 2025-01",
-"x) Textured Chaotic Irregular - deevad 25",
-[
-1.6,
-1.631,
-1.659,
-1.666,
-1.676
 ],
 []
 ],
@@ -3360,45 +2451,6 @@
 []
 ],
 [
-"Krita-3-Default-Resources",
-"Krita 3 defaults",
-"Splat_texture",
-[
-1.857,
-2.012,
-1.902,
-2.194,
-1.961
-],
-[]
-],
-[
-"Krita-3-Default-Resources",
-"Krita 3 defaults",
-"Splat_texture_2",
-[
-1.339,
-1.382,
-1.452,
-1.426,
-1.518
-],
-[]
-],
-[
-"Krita-3-Default-Resources",
-"Krita 3 defaults",
-"Sponge_texture",
-[
-1.196,
-1.222,
-1.248,
-1.243,
-1.273
-],
-[]
-],
-[
 "Krita-4-Default-Resources",
 "Krita 4 defaults",
 "v)_Texture_Impressionism",
@@ -3434,19 +2486,6 @@
 1.867,
 1.835,
 1.989
-],
-[]
-],
-[
-"Krita-4-Default-Resources",
-"Krita 4 defaults",
-"y)_Texture_Random_Particles",
-[
-2.572,
-3.062,
-2.326,
-2.738,
-2.841
 ],
 []
 ],
@@ -3557,19 +2596,6 @@
 [
 "Rakurri-Brush-Set-V2.1",
 "Rakurri V2.1",
-"rst) Grass",
-[
-1.067,
-1.231,
-1.167,
-1.185,
-1.164
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
 "rst) Grunge Cracks",
 [
 1,
@@ -3584,19 +2610,6 @@
 "Rakurri-Brush-Set-V2.1",
 "Rakurri V2.1",
 "rst) Leather",
-[
-1,
-1,
-1,
-1,
-1
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rst) Porcelain Smudge",
 [
 1,
 1,
@@ -3633,19 +2646,6 @@
 []
 ],
 [
-"wojtryb-v6-normal-anyHand",
-"Wont teach you to draw",
-"wojtryb6_N_19_noise_painting",
-[
-1.143,
-1.28,
-1.258,
-1.362,
-1.356
-],
-[]
-],
-[
 "Krita-4-Default-Resources",
 "Krita 4 defaults",
 "y)_Screentone_Pressure",
@@ -3672,32 +2672,6 @@
 []
 ],
 [
-"Krita-3-Default-Resources",
-"Krita 3 defaults",
-"Brush_dotted",
-[
-1.151,
-1.141,
-1.118,
-1.181,
-1.137
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbl) Frys",
-[
-1.333,
-1.28,
-1.366,
-1.185,
-1.088
-],
-[]
-],
-[
 "Rakurri-Brush-Set-V2.1",
 "Rakurri V2.1",
 "rbl) Wild",
@@ -3711,28 +2685,54 @@
 []
 ],
 [
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rxb) Intense",
+"Krita-4-Default-Resources",
+"Krita 4 defaults",
+"j)_Watercolor_Texture",
 [
-1.067,
-1.143,
-1.018,
-1.011,
-1.039
+1.231,
+1.333,
+1.418,
+1.433,
+1.368
 ],
 []
 ],
 [
-"wojtryb-v6-normal-anyHand",
-"Wont teach you to draw",
-"wojtryb6_N_16_painting_smudge_pat",
+"Krita-5-Default-Resources",
+"Krita 5 defaults",
+"j)_WaterC_Special_Splats",
 [
-4.444,
-5,
-4.89,
-4.887,
-4.988
+1.333,
+1.185,
+1.273,
+1.263,
+1.119
+],
+[]
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Blender_Branchy",
+[
+1,
+1,
+1,
+1,
+1
+],
+[]
+],
+[
+"Rakurri-Brush-Set-V1-1",
+"Rakurri V1.1",
+"Rakurri_Blender_Dirtysmooth",
+[
+1,
+1,
+1,
+1,
+1
 ],
 []
 ]
@@ -3751,58 +2751,6 @@
 1.273,
 1.103,
 1.168
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbp) Blomkål Kokt",
-[
-1.231,
-1.231,
-1.366,
-1.315,
-1.27
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbp) Blomkål",
-[
-1.143,
-1.185,
-1.191,
-1.185,
-1.185
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbp) Brokkoli",
-[
-1.143,
-1.185,
-1.077,
-1.215,
-1.176
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbp) Diamond Vortex",
-[
-0.364,
-0.432,
-0.421,
-0.392,
-0.511
 ],
 []
 ],
@@ -3835,19 +2783,6 @@
 [
 "Rakurri-Brush-Set-V2.1",
 "Rakurri V2.1",
-"rbp) Rutenett",
-[
-1.6,
-1.778,
-1.6,
-1.6,
-1.6
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
 "rbp) Vaskebjørn",
 [
 0.615,
@@ -3863,19 +2798,6 @@
 [
 "Effects",
 [
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbl) Dottar",
-[
-1.231,
-1.28,
-1.302,
-1.171,
-1.096
-],
-[]
-],
 [
 "Rakurri-Brush-Set-V2.1",
 "Rakurri V2.1",
@@ -3990,32 +2912,6 @@
 1.204,
 1.28,
 1.212
-],
-[]
-],
-[
-"Rakurri-Brush-Set-V2.1",
-"Rakurri V2.1",
-"rbw) Confettisquares",
-[
-0.653,
-0.736,
-0.704,
-0.698,
-0.722
-],
-[]
-],
-[
-"TheFlow-Concept",
-"TheFlow concept",
-"TheFlow_Underpaint_Abstract",
-[
-0.819,
-1.182,
-1.021,
-1.144,
-1.351
 ],
 []
 ]
