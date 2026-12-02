@@ -274,20 +274,26 @@ cv.addEventListener('pointerleave', () => { ring.style.display = 'none'; });
 
 // The drawings (owner 2 Dec): a tap on a brush paints his test shapes with it and with every brush found alike, one line each from the top of the
 // paper, each line named, each tap's lines under the last ones (White paper starts again at the top); the paper grows to keep room to draw under them. Per brush, at the smallest and the second-to-biggest size, from a full bucket:
-// 1. his zigzag, blue, from a finger's speed at the top to TOP_SPEED at its end, crossed by a yellow diagonal, slowest at the top, fastest at the bottom;
-// 2. a circle, from a finger's speed to TOP_SPEED. Pencil and ink paint black where the others paint blue (owner 2 Dec).
+// 1. his zigzag, blue, from a finger's speed at the top to TOP_SPEED at its end, its legs overlapping (LEG apart) so it shows how it paints over
+//    itself; crossed by a yellow stroke starting above it and ending below it, slowest at the top, fastest at the bottom;
+// 2. a circle, from a finger's speed to TOP_SPEED, going on past its start so it paints over itself.
+// Pencil and ink paint black where the others paint blue (owner 2 Dec). Each drawing's room is in brush widths (d).
 // Strokes go through the same stroke code as a finger, with their own times; any touch on the page stops the drawings and gives back the brush he tapped.
 const FINGER = 550, TOP_SPEED = 15000;  // px a second: a finger's usual speed (as the tests stroke), his fastest
 const BLUE = [0x1e, 0x88, 0xe5], YELLOW = [0xfd, 0xd8, 0x35], BLACK = [0, 0, 0], BLACK_TOOLS = ['Pencil and charcoal', 'Ink'];
 const DRAW_SIZES = [0, 3], GAP = 8, NAME_ROOM = 30;  // the sizes (places in SIZES); each line: its name, then the drawings side by side
+const LEGS = 5, LEG = 0.8, SPAN = 2.5, PAST = 0.7, TURN = 1.25, RADIUS = 1.1;  // zigzag legs, LEG d apart, SPAN d across; yellow PAST d beyond the blue; the circle TURN times round, RADIUS d
 const DRAWINGS = [
-  (l, t, r, b) => [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: [0, 1, 2, 3, 4, 5].map(k => [k % 2 ? r : l, t + (b - t) * k / 5]) },
-                   { rgb: YELLOW, v: [FINGER, TOP_SPEED], points: [[l, t], [r, b]] }],
-  (l, t, r, b) => [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: Array.from({ length: 77 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 36; return [(l + r) / 2 + Math.cos(a) * (r - l) / 2, (t + b) / 2 + Math.sin(a) * (b - t) / 2]; }) }],
+  { w: d => (SPAN + 1) * d, h: d => (LEGS * LEG + 2 + 2 * PAST) * d, strokes: (x, y, d) => { const l = x + d / 2, r = l + SPAN * d, t = y + (1 + PAST) * d, b = t + LEGS * LEG * d;
+    return [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: Array.from({ length: LEGS + 1 }, (_, k) => [k % 2 ? r : l, t + LEG * d * k]) },
+            { rgb: YELLOW, v: [FINGER, TOP_SPEED], points: [[l + 0.15 * (r - l), t - (0.5 + PAST) * d], [r - 0.15 * (r - l), b + (0.5 + PAST) * d]] }]; } },
+  { w: d => (2 * RADIUS + 1) * d, h: d => (2 * RADIUS + 1) * d, strokes: (x, y, d) => { const cx = x + (RADIUS + 0.5) * d, cy = y + (RADIUS + 0.5) * d, n = Math.round(72 * TURN);
+    return [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: Array.from({ length: n + 1 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 36; return [cx + Math.cos(a) * RADIUS * d, cy + Math.sin(a) * RADIUS * d]; }) }]; } },
 ];
-function drawingBoxes() {  // where a line's drawings go, [size, x, y, side], squeezed into the paper's width; and the line's height
-  const n = DRAW_SIZES.length * DRAWINGS.length, side = Math.floor((cv.width - GAP * (n + 1)) / n);
-  return { boxes: DRAW_SIZES.flatMap((size, k) => DRAWINGS.map((_, i) => [size, GAP + (k * DRAWINGS.length + i) * (side + GAP), NAME_ROOM, side])), height: NAME_ROOM + side + GAP };
+function drawingBoxes() {  // where a line's drawings go, [size, x, y, drawing], side by side; and the line's height
+  const boxes = []; let x = GAP, h = 0;
+  for (const size of DRAW_SIZES) for (const dr of DRAWINGS) { const d = SIZES[size]; boxes.push([size, x, NAME_ROOM, dr]); x += dr.w(d) + GAP; h = Math.max(h, dr.h(d)); }
+  return { boxes, height: NAME_ROOM + h + GAP };
 }
 let drawnTo = 0;  // where the next line of drawings starts; a new paper starts again at the top
 function lengthen(h) {  // the paper made h tall, everything on it kept
@@ -314,15 +320,14 @@ async function drawings(p) {
   names.append(...list.map((q, n) => { const e = document.createElement('div'); e.textContent = kritaName(q) + ' · ' + (q.pack || ''); e.style.top = start + n * height + 2 + 'px'; e.style.color = setColour(q.dir); return e; }));
   for (const [n, q] of list.entries()) {
     choose(q); while (loading) { await loading; if (job.stop) return; }
-    for (const [i, [size, x, y, side]] of boxes.entries()) {
+    for (const [size, x, y, dr] of boxes) {
       asTool(size, 1); for (const more = KritaBrush.warm(brush, assets); more(););
-      const m = SIZES[size] / 2 + 4, top = start + n * height + y;
-      for (const s of DRAWINGS[i % DRAWINGS.length](x + m, top + m, x + side - m, top + side - m)) drawStroke(s);
+      for (const s of dr.strokes(x, start + n * height + y, SIZES[size])) drawStroke(s);
       present(layer, 0, start + n * height, cv.width, height); await new Promise(r => requestAnimationFrame(r)); if (job.stop) return;
     }
   }
   drawingJob = null; sizeAt = job.size; choose(p);
-  lastDrawn = { names: list.map(q => q.id), bands: list.map((q, n) => start + n * height), boxes: boxes.map(([size, x, y, side]) => [x, y, side]) };
+  lastDrawn = { names: list.map(q => q.id), bands: list.map((q, n) => start + n * height), boxes: boxes.map(([size, x, y, dr]) => [x, y, dr.w(SIZES[size]), dr.h(SIZES[size])]) };
 }
 
 
