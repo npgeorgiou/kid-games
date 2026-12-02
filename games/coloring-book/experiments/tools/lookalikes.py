@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Finds look-alike brushes on the tools page from the drawings a tap on a brush paints (owner 2 Dec: "use the 6 shapes for your lookalike detection
-too"): his zigzag crossed by yellow and a circle, at the smallest and the second-to-biggest size (the page's own drawings, TOOLS PAGE section).
+too"): his zigzag crossed by yellow, a circle, a wavy line and two short lines, in two sets of sizes (the page's own drawings, TOOLS PAGE section).
 
   python3 lookalikes.py paint <tool> <folder> [page.html]    taps every brush of the tool and saves its drawings (carries on where a stopped run left off)
   python3 lookalikes.py compare <folder>...                   each brush's look-alikes among all the folders' brushes, any tool (owner 2 Dec: "also comparing
@@ -25,8 +25,8 @@ def paint(tool, folder, page):
             try:
                 q.click('#clear'); q.evaluate("(id)=>{const t=document.getElementById(id);t.scrollIntoView({block:'nearest'});t.click()}", 'p-' + name)  # a new paper: the drawings at its top
                 q.wait_for_function("()=>!__kb.drawing()&&__kb.drawn()", timeout=120000)
-                d0 = q.evaluate("()=>{const r=document.getElementById('paper').getBoundingClientRect(),d=__kb.drawn();return [r.left+scrollX,r.top+scrollY+d.bands[0],r.width,d.boxes.reduce((m,[x,y,w,h])=>Math.max(m,y+h),0),d.boxes.filter(([x])=>x>d.boxes[0][0]).reduce((m,[x])=>Math.min(m,x),1e9)]}")
-                f.write_bytes(q.screenshot(clip={'x': d0[0], 'y': d0[1], 'width': d0[2], 'height': d0[3]})); (folder / 'big-from.txt').write_text(str(int(d0[4])))  # where the big drawings start
+                d0 = q.evaluate("()=>{const r=document.getElementById('paper').getBoundingClientRect(),d=__kb.drawn();return [r.left+scrollX,r.top+scrollY+d.bands[0],r.width,d.boxes.reduce((m,[x,y,w,h])=>Math.max(m,y+h),0),d.boxes.filter(b=>b[4]>=2).reduce((m,[x])=>Math.min(m,x),1e9)]}")
+                f.write_bytes(q.screenshot(clip={'x': d0[0], 'y': d0[1], 'width': d0[2], 'height': d0[3]})); (folder / 'big-from.txt').write_text(str(int(d0[4])))  # where the second set starts
                 print(name[:40], flush=True)
             except Exception as e: print('ERROR', name[:40], str(e)[:100], flush=True)
         b.close()

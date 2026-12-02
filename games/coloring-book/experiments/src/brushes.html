@@ -27,7 +27,7 @@ body.toolspage{display:flex;gap:8px;align-items:flex-start} body.toolspage #krit
 body.toolspage #families button{margin:0 2px 3px 0} body.toolspage .tile{position:relative;width:100%}
 .tile.alike{outline:3px dashed #e65100;outline-offset:-2px} body.toolspage .tile{border-left-width:7px}
 body.toolspage #krita-menu{position:sticky;top:6px} #main{position:relative} #names div{position:absolute;left:6px;font-weight:700;font-size:20px;pointer-events:none}
-.tile .x{position:absolute;top:1px;right:3px;font-size:13px;line-height:1;color:#a00;padding:2px 3px;border-radius:4px} .tile .x:hover{background:#fdd}
+.tile .x{position:absolute;top:0;right:0;font-size:24px;line-height:1;color:#a00;padding:6px 10px;border-radius:6px} .tile .x:hover{background:#fdd}
 #ring{position:fixed;pointer-events:none;border:1px solid #000;box-shadow:0 0 0 1px #fff;border-radius:50%;display:none;transform:translate(-50%,-50%);z-index:9}
 #export-box{width:100%;height:70px;font:11px monospace}
 </style></head><body>
@@ -255,6 +255,10 @@ function sizeButtons() {
 let removed = new Set();
 try { removed = new Set(JSON.parse(localStorage.getItem('kb-removed') || '[]')); } catch (e) {}
 function saveRemoved() { try { localStorage.setItem('kb-removed', JSON.stringify([...removed])); } catch (e) {} }
+let moved = {};  // owner 2 Dec: brushes he dragged onto another tool's button: brush -> tool (kept on this computer, named in the export)
+try { moved = JSON.parse(localStorage.getItem('kb-moved') || '{}'); } catch (e) {}
+const toolOf = q => moved[q.key] || q.family;
+function moveTo(q, tool) { if (tool === q.family) delete moved[q.key]; else moved[q.key] = tool; try { localStorage.setItem('kb-moved', JSON.stringify(moved)); } catch (e) {} }
 const SETS = [...new Set(FAMILIES.flatMap(f => f.presets.map(p => p.dir)))];  // the brush sets (packs), each its own colour: hues spread by the golden angle
 const setColour = dir => 'hsl(' + Math.round(SETS.indexOf(dir) * 137.508 % 360) + ',75%,' + (40 + SETS.indexOf(dir) % 3 * 12) + '%)';
 let fulls = {};  // his full-bucket strength per brush, in % of the preset's own (owner 1 Dec), kept in this browser and exported
@@ -265,7 +269,8 @@ function exportSet() {
   const runs = ks => ks.reduce((a, k) => { const r = a[a.length - 1]; if (r && r[1] === k - 1) r[1] = k; else a.push([k, k]); return a; }, []).map(([a, b]) => a === b ? a : a + '-' + b).join(',');
   const strengths = f => f.presets.map((p, k) => removed.has(p.key) || !(p.key in fulls) ? '' : k + '=' + fulls[p.key]).filter(Boolean).join(',');  // place=% where he changed a full bucket
   const sc = KritaBrush.speedCurve;
-  return 'BRUSHSET ' + LIST_ID + '\nSPEED drop starts at ' + sc.from + ' px/s, lowest at ' + sc.to + ' px/s, lowest ' + sc.low + ', gentle start ' + sc.ease + '\n' + FAMILIES.map(f => f.name + ': ' + runs(f.presets.map((p, k) => removed.has(p.key) ? -1 : k).filter(k => k >= 0)) + (strengths(f) ? ' | ' + strengths(f) : '')).join('\n');
+  return 'BRUSHSET ' + LIST_ID + '\nSPEED drop starts at ' + sc.from + ' px/s, lowest at ' + sc.to + ' px/s, lowest ' + sc.low + ', gentle start ' + sc.ease + '\n' + FAMILIES.map(f => f.name + ': ' + runs(f.presets.map((p, k) => removed.has(p.key) ? -1 : k).filter(k => k >= 0)) + (strengths(f) ? ' | ' + strengths(f) : '')).join('\n')
+    + FAMILIES.flatMap(f => f.presets).filter(q => moved[q.key] && !removed.has(q.key)).map(q => '\nMOVED ' + moved[q.key] + ' | ' + q.id).join('');  // places above are in each brush's own tool
 }
 const ring = document.createElement('div'); ring.id = 'ring'; document.body.appendChild(ring);  // the brush's size round the pointer (owner 1 Dec)
 const view2screen = () => cv.getBoundingClientRect().width / cv.width;
@@ -276,32 +281,43 @@ cv.addEventListener('pointerleave', () => { ring.style.display = 'none'; });
 // paper, each line named, each tap's lines under the last ones (White paper starts again at the top); the paper grows to keep room to draw under them. Per brush, at the smallest and the second-to-biggest size, from a full bucket:
 // 1. his zigzag, blue, of side-to-side strokes going down, speeding up (RAMP), its legs overlapping (LEG apart) so it
 //    shows how it paints over itself; crossed by a yellow stroke from left of it at its top to right of it at its bottom, speeding up;
-// 2. a circle, speeding up, closed and going on past its start into a tail, like a 6.
+// 2. a circle, speeding up, closed and going on past its start into a tail, like a 6;
+// 3. under them (owner 2 Dec): a wavy line, a short side-to-side line and a short up-and-down line, at a finger's speed, with the second size
+//    under the smallest drawings and the third size under the second-to-biggest ones.
 // RAMP (owner 2 Dec: "see the line gradually taking the speed effects"): a finger's speed for the first RAMP_START of a stroke rising to where speed
 // starts to lift the brush, then evenly through the speeds where it lifts (KritaBrush.speedCurve, his sliders) to the speed where it is lightest.
 // Pencil and ink paint black where the others paint blue (owner 2 Dec). Each drawing's room is in brush widths (d), at least MIN_D wide, so the small
-// size's drawings are big enough to see; the small size's two drawings one under the other, the big size's side by side, overlapping a little (OVERLAP).
+// size's drawings are big enough to see. Each set of drawings in rows (DRAW_SETS), the two sets side by side; drawings in a row overlap a little (OVERLAP).
 // Strokes go through the same stroke code as a finger, with their own times; any touch on the page stops the drawings and gives back the brush he tapped.
 const FINGER = 550, RAMP_START = 0.1;  // px a second: a finger's usual speed (as the tests stroke)
 const BLUE = [0x1e, 0x88, 0xe5], YELLOW = [0xfd, 0xd8, 0x35], BLACK = [0, 0, 0], BLACK_TOOLS = ['Pencil and charcoal', 'Ink'];
-const DRAW_SIZES = [0, 3], GAP = 8, NAME_ROOM = 30, MIN_D = 48, OVERLAP = 0.2;  // the sizes (places in SIZES); each line: its name, then the drawings side by side
-const LEGS = 4, LEG = 0.6, SPAN = 2, PAST = 0.3, RADIUS = 0.8, TAIL = 0.4, GROW = 0.8;  // zigzag legs, LEG d apart, SPAN d long; yellow PAST d beyond the blue; the circle RADIUS d, its tail TAIL of a turn, growing out to (1 + GROW) RADIUS
-const DRAWINGS = [
-  { w: d => (SPAN + 2 + 2 * PAST) * d, h: d => (LEGS * LEG + 1) * d, strokes: (x, y, d) => { const l = x + (1 + PAST) * d, r = l + SPAN * d, t = y + d / 2, b = t + LEGS * LEG * d;
+const GAP = 8, NAME_ROOM = 30, MIN_D = 48, OVERLAP = 0.2;  // the sizes (places in SIZES); each line: its name, then the drawings side by side
+const LEGS = 4, LEG = 0.6, SPAN = 2, PAST = 0.3, RADIUS = 0.8, TAIL = 0.4, GROW = 0.8, WAVE = 3, WAVES = 2, SWING = 0.4, SHORT = 1.5;  // and the wavy line WAVE d long, WAVES waves SWING d high; the short lines SHORT d;  // zigzag legs, LEG d apart, SPAN d long; yellow PAST d beyond the blue; the circle RADIUS d, its tail TAIL of a turn, growing out to (1 + GROW) RADIUS
+const ZIGZAG = { w: d => (SPAN + 2 + 2 * PAST) * d, h: d => (LEGS * LEG + 1) * d, strokes: (x, y, d) => { const l = x + (1 + PAST) * d, r = l + SPAN * d, t = y + d / 2, b = t + LEGS * LEG * d;
     return [{ rgb: BLUE, ramp: true, points: Array.from({ length: LEGS + 1 }, (_, k) => [k % 2 ? r : l, t + LEG * d * k]) },
-            { rgb: YELLOW, ramp: true, points: [[l - (0.5 + PAST) * d, t], [r + (0.5 + PAST) * d, b]] }]; } },
-  { w: d => ((2 + GROW) * RADIUS + 1) * d, h: d => ((2 + GROW) * RADIUS + 1) * d, strokes: (x, y, d) => {  // round once from the bottom, then on out and up into the tail
+            { rgb: YELLOW, ramp: true, points: [[l - (0.5 + PAST) * d, t], [r + (0.5 + PAST) * d, b]] }]; } };
+const CIRCLE = { w: d => ((2 + GROW) * RADIUS + 1) * d, h: d => ((2 + GROW) * RADIUS + 1) * d, strokes: (x, y, d) => {  // round once from the bottom, then on out and up into the tail
     const cx = x + ((1 + GROW) * RADIUS + 0.5) * d, cy = y + ((1 + GROW) * RADIUS + 0.5) * d, n = Math.round(72 * (1 + TAIL));
     return [{ rgb: BLUE, ramp: true, points: Array.from({ length: n + 1 }, (_, k) => { const a = Math.PI / 2 + k * Math.PI / 36, r = RADIUS * d * (1 + GROW * Math.max(0, k - 72) / (n - 72));
-      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }) }]; } },
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }) }]; } };
+const WAVY = { w: d => (WAVE + 1) * d, h: d => (2 * SWING + 1) * d, strokes: (x, y, d) => [{ rgb: BLUE, points: Array.from({ length: 49 }, (_, k) =>
+  [x + d / 2 + WAVE * d * k / 48, y + (SWING + 0.5) * d - Math.sin(k / 48 * WAVES * 2 * Math.PI) * SWING * d]) }] };
+const ACROSS = { w: d => (SHORT + 1) * d, h: d => d, strokes: (x, y, d) => [{ rgb: BLUE, points: [[x + d / 2, y + d / 2], [x + (SHORT + 0.5) * d, y + d / 2]] }] };
+const DOWN = { w: d => d, h: d => (SHORT + 1) * d, strokes: (x, y, d) => [{ rgb: BLUE, points: [[x + d / 2, y + d / 2], [x + d / 2, y + (SHORT + 0.5) * d]] }] };
+const DRAW_SETS = [  // each set's rows of [drawing, size (place in SIZES)]
+  [[[ZIGZAG, 0]], [[CIRCLE, 0]], [[WAVY, 1]], [[ACROSS, 1], [DOWN, 1]]],
+  [[[ZIGZAG, 3], [CIRCLE, 3]], [[WAVY, 2], [ACROSS, 2], [DOWN, 2]]],
 ];
 const roomOf = size => Math.max(MIN_D, SIZES[size]);  // the brush width a drawing's shape is laid out for
 function drawingBoxes() {  // where a line's drawings go, [size, x, y, drawing], in whole pixels; and the line's height
-  const boxes = [], small = roomOf(DRAW_SIZES[0]), big = roomOf(DRAW_SIZES[1]); let y = NAME_ROOM, x = GAP;
-  for (const dr of DRAWINGS) { boxes.push([DRAW_SIZES[0], x, Math.round(y), dr]); y += dr.h(small); }  // the small size: one under the other
-  x += Math.max(...DRAWINGS.map(dr => dr.w(small))) * (1 - OVERLAP);
-  for (const dr of DRAWINGS) { boxes.push([DRAW_SIZES[1], Math.round(x), NAME_ROOM, dr]); x += dr.w(big) * (1 - OVERLAP); }  // the big size: side by side
-  return { boxes, height: Math.ceil(Math.max(y, NAME_ROOM + Math.max(...DRAWINGS.map(dr => dr.h(big)))) + GAP) };
+  const boxes = []; let x = GAP, bottom = 0;
+  for (const rows of DRAW_SETS) {
+    let y = NAME_ROOM, wide = 0;
+    for (const row of rows) { let rx = x; for (const [dr, size] of row) { boxes.push([size, Math.round(rx), Math.round(y), dr]); rx += dr.w(roomOf(size)) * (1 - OVERLAP); }
+      wide = Math.max(wide, rx - x); y += Math.max(...row.map(([dr, size]) => dr.h(roomOf(size)))); }
+    x += wide; bottom = Math.max(bottom, y);
+  }
+  return { boxes, height: Math.ceil(bottom + GAP) };
 }
 let drawnTo = 0;  // where the next line of drawings starts; a new paper starts again at the top
 function lengthen(h) {  // the paper made h tall, everything on it kept
@@ -312,7 +328,7 @@ function lengthen(h) {  // the paper made h tall, everything on it kept
 function drawStroke(s) {  // one stroke along the points, a move every 4 px, at a finger's speed or speeding up (RAMP); the airbrush puffs once a 16.7 ms frame
   const pts = [];
   s.points.slice(1).forEach(([x1, y1], k) => { const [x0, y0] = s.points[k], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 4)); for (let i = k ? 1 : 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); });
-  const st = KritaBrush.stroke(layer, brush, BLACK_TOOLS.includes(chosen.family) && s.rgb === BLUE ? BLACK : s.rgb, assets, strength, paintLoad); let t = performance.now(), frame = t;
+  const st = KritaBrush.stroke(layer, brush, BLACK_TOOLS.includes(toolOf(chosen)) && s.rgb === BLUE ? BLACK : s.rgb, assets, strength, paintLoad); let t = performance.now(), frame = t;
   st.down(...pts[0], t, null);
   const sc = KritaBrush.speedCurve, speed = f => !s.ramp ? FINGER : f < RAMP_START ? FINGER + (sc.from - FINGER) * f / RAMP_START : sc.from + (sc.to - sc.from) * (f - RAMP_START) / (1 - RAMP_START);
   pts.slice(1).forEach((p, k) => { t += 4000 / speed((k + 1) / (pts.length - 1)); st.move(...p, t); if (t - frame >= 16.7) { frame = t; st.tick(t); } });
@@ -336,7 +352,7 @@ async function drawings(p) {
     }
   }
   drawingJob = null; sizeAt = job.size; choose(p);
-  lastDrawn = { names: list.map(q => q.id), bands: list.map((q, n) => start + n * height), boxes: boxes.map(([size, x, y, dr]) => [x, y, dr.w(roomOf(size)), dr.h(roomOf(size))]) };
+  lastDrawn = { names: list.map(q => q.id), bands: list.map((q, n) => start + n * height), boxes: boxes.map(([size, x, y, dr]) => [x, y, dr.w(roomOf(size)), dr.h(roomOf(size)), size]) };
 }
 
 
@@ -390,18 +406,36 @@ cv.onpointermove = e => {
 };
 cv.onpointerup = cv.onpointercancel = e => { if (!stroke || e.pointerId !== stroke.id) return; stroke.end(); stroke = null; present(layer); };
 
-function family(f, p = f.presets.find(x => !removed.has(x.key)) || f.presets[0]) {
+const shownIn = f => CANDIDATES ? FAMILIES.flatMap(g => g.presets).filter(q => toolOf(q) === f.name) : f.presets;  // with the brushes he dragged in
+function family(f, p = shownIn(f).find(x => !removed.has(x.key)) || f.presets[0]) {
   const box = document.getElementById('presets'); box.innerHTML = '';
   for (const b of document.querySelectorAll('#families button')) b.classList.toggle('on', b.textContent === f.name);
-  for (const q of f.presets) {
+  for (const q of shownIn(f)) {
     if (CANDIDATES && removed.has(q.key)) continue;
     const wet = /^engine = colorsmudge$/m.test(q.text) || f.name === 'Watercolour';  // owner 1 Dec: mark the brushes that mix colours
     const t = tile('p-' + q.id, q.icon, (wet ? '💧 ' : '') + kritaName(q), q.pack || '', () => { markAlike(q); drawings(q); }); box.appendChild(t);
     if (CANDIDATES) { t.title = q.pack; t.style.borderLeftColor = setColour(q.dir); }  // owner 1 Dec: each set its own colour
     if (CANDIDATES) { const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕'; x.title = 'Take this brush out';
-      x.onclick = e => { e.stopPropagation(); removed.add(q.key); saveRemoved(); t.remove(); }; t.appendChild(x); }
+      x.onclick = e => { e.stopPropagation(); removed.add(q.key); saveRemoved(); t.remove(); }; t.appendChild(x); draggable(t, q); }
   }
   choose(p);
+}
+// Dragging a brush onto another tool's button moves it there (owner 2 Dec). The usual way to drag in a list that a finger also scrolls: a mouse
+// drags once it moves; a finger or pen first holds still for HOLD ms (the brush lifts), then drags, and the list does not scroll meanwhile.
+const HOLD = 350, MOVE = 8;  // ms; px a press may move and still be a tap or a hold
+function draggable(t, q) {
+  t.onpointerdown = e => {
+    const x0 = e.clientX, y0 = e.clientY, touch = e.pointerType !== 'mouse'; let ghost = null; const timer = touch ? setTimeout(() => lift(x0, y0), HOLD) : 0;
+    const lift = (x, y) => { ghost = t.cloneNode(true); Object.assign(ghost.style, { position: 'fixed', pointerEvents: 'none', width: t.offsetWidth + 'px', opacity: 0.85, zIndex: 9 }); document.body.appendChild(ghost); follow(x, y); };
+    const follow = (x, y) => { ghost.style.left = x - t.offsetWidth / 2 + 'px'; ghost.style.top = y - 20 + 'px'; };
+    const move = m => { if (ghost) { follow(m.clientX, m.clientY); return; } if (Math.hypot(m.clientX - x0, m.clientY - y0) > MOVE) { clearTimeout(timer); if (touch) end(); else lift(m.clientX, m.clientY); } };
+    const block = m => { if (ghost) m.preventDefault(); };  // a lifted brush: the finger drags it, not the list
+    const end = u => { clearTimeout(timer); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); removeEventListener('touchmove', block);
+      if (!ghost) return; ghost.remove(); ghost = null; t.addEventListener('click', c => c.stopPropagation(), { capture: true, once: true });  // a drop is not a tap
+      const to = u && u.type === 'pointerup' && document.elementFromPoint(u.clientX, u.clientY)?.closest('#families button'), f = to && FAMILIES.find(g => g.name === to.textContent);
+      if (f && f.name !== toolOf(q)) { moveTo(q, f.name); t.remove(); } };
+    addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end); addEventListener('touchmove', block, { passive: false });
+  };
 }
 document.getElementById('fill').onclick = () => { paperColour = [255, 255, 255]; fill([...LAYER_GREY, 255]); };  // grey paint, for the erasers (erased shows white paper)
 document.getElementById('paperpic').onclick = () => paper([1, 3, 5].map(i => parseInt(chosen.palette[0].slice(i, i + 2), 16)));
