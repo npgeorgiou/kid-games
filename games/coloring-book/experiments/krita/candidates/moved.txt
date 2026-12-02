@@ -1,5 +1,5 @@
 # Brushes moved by hand to the tool their stroke belongs to (looked at beside their pictures, owner 1 Dec): tool | brush
-Basic | c5) Thin Brush Hard Edge Textured - deevad 25
+Acrylic | c5) Thin Brush Hard Edge Textured - deevad 25
 Acrylic | d) Glazing Textured - deevad 25
 Crayon (oil pastel) and chalk | d) Shape Blocker Textured - deevad 25
 Acrylic | f) Hard Edge Textured Block - deevad 25
@@ -18,7 +18,7 @@ Acrylic | i)_Wet_Textured_Soft
 Acrylic | k)_Blender_Textured_Soft
 Acrylic | GDquest_OilPaint_Impressionist
 Acrylic | deevad 5e paper textured
-Acrylic | Textured_tilt
+Textures | Textured_tilt
 Acrylic | Rake_texture
 Watercolour | PW5-07-dry-hairy
 Textures | j)_Watercolor_Texture
@@ -58,7 +58,7 @@ Basic | Special_FuzzyColor
 Acrylic | Essential Paint contex2
 Pencil and charcoal | c) SK2-08 FlatGrad
 Basic | Block_basic
-Basic | Fill_block
+Marker | Fill_block
 Basic | Layout_block
 Basic | Ink_circle_05
 Basic | Quick_circle_big
@@ -88,7 +88,7 @@ Textures | Rakurri_Blender_Dirtysmooth
 Textures | Rakurri_Blender_Frosty_backup_2020-06-05-212334
 Airbrush and spray | rbl) Speckles
 Acrylic | rbl) Avtrykk Softer
-Basic | rbl) Blur Noisy
+Airbrush and spray | rbl) Blur Noisy
 Basic | rbl) Blur
 Crayon (oil pastel) and chalk | rbl) Branchy
 Pencil and charcoal | rbl) Charcoalsmudge
@@ -110,10 +110,10 @@ Shapes and patterns | rbp) Blomkål Kokt
 Shapes and patterns | rbp) Blomkål
 Shapes and patterns | rbp) Brokkoli
 Shapes and patterns | rbp) Diamond Vortex
-Shapes and patterns | rbp) Diamondblend
-Shapes and patterns | rbp) Fyrverkeri
+Effects | rbp) Diamondblend
+Effects | rbp) Fyrverkeri
 Shapes and patterns | rbp) Rutenett
-Shapes and patterns | rbp) Vaskebjørn
+Effects | rbp) Vaskebjørn
 Acrylic | rkn) Frillknife
 Acrylic | rkn) Smoothscape
 Effects | rsc) Palette
@@ -128,19 +128,33 @@ Basic | wojtryb6_N_23_blur
 Acrylic | rbs) Softrake
 Basic | A - BlobOval Clean
 Basic | D - Rectangle Rough
-Basic | D - Rectangle Smooth
+Marker | D - Rectangle Smooth
 Airbrush and spray | Clooms Overplash brush1
 Basic | b3) Basic Oval Brush - deevad 25
 Crayon (oil pastel) and chalk | d) Block Brush Glazing - deevad 25
 Basic | GDquest_Paint_Flat
 Airbrush and spray | GDquest_Paint_Shade_Directional
-Basic | rbr) Konseptsoft
+Acrylic | rbr) Konseptsoft
 Basic | rbs) Bomullsmjuk
-Basic | rbs) Bomullsmjuk Damp
+Acrylic | rbs) Bomullsmjuk Damp
 Basic | rbs) Svisjkost
 Textures | rxb) Intense
+Impasto | Clooms deep wet paint
+Impasto | Clooms dirty dry brush
 Acrylic | f) Bristle Thick Textured - deevad 25
-Acrylic | GDquest_Smear_Impasto
-Acrylic | i)_Wet_Knife
 Textures | j)_WaterC_Special_Splats
 Marker | Nylnook Ink Large Charlie
+Effects | rbp) Squaredisplace
+Marker | rdi) Squarepaint
+Effects | G - Foliage Scatter
+Effects | deevad 6b stamp noise
+Effects | deevad 6c stamp splat
+Effects | GDquest_Special_Chains
+Effects | GLITTER GEL PEN
+Effects | Chromatic shards
+Effects | Gemstone refraction rainbow
+Effects | gemstone chunks
+Effects | light burst
+Effects | Texture_leaves_fuzzy
+Effects | SFX_hearts
+Impasto | rbt) Speckleshards

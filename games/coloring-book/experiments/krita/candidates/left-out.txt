@@ -561,16 +561,52 @@ GDquest_Blend_Round
 GDquest_Paint_Soft
 wojtryb6_N_23_blur
 # Taken out by him (BRUSHSET a4b1fb1f, owner 2 Dec)
+A - BlobOval Shatter
+B - Splotch Blotch
+B - Splotch Chaos
+B - Splotch Shatter
+C - SmoothRake
+D - Rough Clean
+D - Rough Sharp
+E - Round Painted
+d) Glazing Textured - deevad 25
+f) Bristle Tilt Modeling - deevad 25
+f) Bristles Filler - deevad 25
+i) Glazing Round Mix - deevad 25
+deevad 5e paper textured
 GDquest_Paint_Old_2
+Block_bristles
+Block_textured_2
+Bristles_hairy
+Bristles_mix
+Brush_textured
+Rake_texture
+f)_Bristles-5_Flat
 Ico) Drw) Discard Brush
+rbr) Bristlethistle
+rbr) Elveleie
+rbr) Softbreeze
+rbs) Grafitt
+rsm) Silkhair
+Clooms dirty dry brush wet bumpy
+Clooms grain dry brush
+f)_Dry_Roller
+g)_Dry_Bristles_Eroded
+g)_Dry_Textured_Creases
+rbr) Drybreeze
+F - Blend Rake
+F - Blend Splotch
 Smudge_rake
 rbl) Avtrykk Softer
+rbl) Concept
 rbl) Rake Wet
 rbl) Smoothgrit
 rkn) Frillknife
 rkn) Smoothscape
 Essential Paint contex2
 rbs) Softrake
+GDquest_Smear_Impasto
+i)_Wet_Knife
 m)_RGBA_06_Rock
 wojtryb6_N_03_square_strong_impasto
 wojtryb6_N_04_square_twoSided_impasto
@@ -582,6 +618,9 @@ j)_WaterC_Basic_Round-Grain
 j)_WaterC_Special_Blobs
 PW5-09-dirty2
 PW5-10-smoke-on-the-water
+PW5-12-wetonwet-side
+PW5-13-wetonwet
+PW5-16-smudge
 PW5-17-blend gradient
 j)_WaterC_jr.0002
 j)_WaterC_wt-fine-br.0002
@@ -619,27 +658,50 @@ b)_Airbrush_Soft
 Rakurri_Blender_Speckles
 GDquest_Paint_Shade_Directional
 rbl) Mjuk
+deevad 2e big brush
+Layout_block
 Quick_circle_layout
+Special_FuzzyColor
+b)_Basic-5_Size_default
+rbp) Squaredissipate
+rbs) Havbris Soft
+rdi) Actionlines
+rdi) Squareblend
+A - BlobOval Chaos
+A - BlobOval Clean
+D - Rectangle Rough
+F - Blend Clean
 GDquest_Paint_Flat
+i)_Wet_Smear
+rbl) Rakeglide
 rbl) Squareblend Performant
+rbs) Bomullsmjuk
+rbs) Svisjkost
+deevad 6a stamp painting touch
 deevad 6d stamp drop
 rbl) Frosty
+Essential Skins Hardpores2
 x) Textured Chaotic Irregular - deevad 25
+GDquest_rock_texture_expressive_tight
 Splat_texture
 Splat_texture_2
 Sponge_texture
+y)_Texture_Noise
 y)_Texture_Random_Particles
 rst) Grass
 rst) Porcelain Smudge
 wojtryb6_N_19_noise_painting
 rbl) Frys
+rbl) Wild
 rxb) Intense
 wojtryb6_N_16_painting_smudge_pat
+rbp) Avtrykk
 rbp) Blomkål Kokt
 rbp) Blomkål
 rbp) Brokkoli
 rbp) Diamond Vortex
 rbp) Rutenett
 rbl) Dottar
+rsc) Palette
 rbw) Confettisquares
 TheFlow_Underpaint_Abstract
