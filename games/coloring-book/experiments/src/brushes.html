@@ -274,19 +274,19 @@ cv.addEventListener('pointerleave', () => { ring.style.display = 'none'; });
 
 // The drawings (owner 2 Dec): a tap on a brush paints his test shapes with it and with every brush found alike, one line each from the top of the
 // paper, each line named, each tap's lines under the last ones (White paper starts again at the top); the paper grows to keep room to draw under them. Per brush, at the smallest and the second-to-biggest size, from a full bucket:
-// 1. his zigzag, blue, from a finger's speed at the top to TOP_SPEED at its end, its legs overlapping (LEG apart) so it shows how it paints over
-//    itself; crossed by a yellow stroke starting above it and ending below it, slowest at the top, fastest at the bottom;
+// 1. his zigzag, blue, left to right (owner 2 Dec: little room), from a finger's speed to TOP_SPEED at its end, its legs overlapping (LEG apart)
+//    so it shows how it paints over itself; crossed by a yellow stroke starting left of it and ending right of it, slowest first, fastest last;
 // 2. a circle, from a finger's speed to TOP_SPEED, going on past its start so it paints over itself.
 // Pencil and ink paint black where the others paint blue (owner 2 Dec). Each drawing's room is in brush widths (d).
 // Strokes go through the same stroke code as a finger, with their own times; any touch on the page stops the drawings and gives back the brush he tapped.
 const FINGER = 550, TOP_SPEED = 15000;  // px a second: a finger's usual speed (as the tests stroke), his fastest
 const BLUE = [0x1e, 0x88, 0xe5], YELLOW = [0xfd, 0xd8, 0x35], BLACK = [0, 0, 0], BLACK_TOOLS = ['Pencil and charcoal', 'Ink'];
 const DRAW_SIZES = [0, 3], GAP = 8, NAME_ROOM = 30;  // the sizes (places in SIZES); each line: its name, then the drawings side by side
-const LEGS = 5, LEG = 0.8, SPAN = 2.5, PAST = 0.7, TURN = 1.25, RADIUS = 1.1;  // zigzag legs, LEG d apart, SPAN d across; yellow PAST d beyond the blue; the circle TURN times round, RADIUS d
+const LEGS = 4, LEG = 0.6, TALL = 1.5, PAST = 0.3, TURN = 1.25, RADIUS = 0.8;  // zigzag legs, LEG d apart, TALL d high; yellow PAST d beyond the blue; the circle TURN times round, RADIUS d
 const DRAWINGS = [
-  { w: d => (SPAN + 1) * d, h: d => (LEGS * LEG + 2 + 2 * PAST) * d, strokes: (x, y, d) => { const l = x + d / 2, r = l + SPAN * d, t = y + (1 + PAST) * d, b = t + LEGS * LEG * d;
-    return [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: Array.from({ length: LEGS + 1 }, (_, k) => [k % 2 ? r : l, t + LEG * d * k]) },
-            { rgb: YELLOW, v: [FINGER, TOP_SPEED], points: [[l + 0.15 * (r - l), t - (0.5 + PAST) * d], [r - 0.15 * (r - l), b + (0.5 + PAST) * d]] }]; } },
+  { w: d => (LEGS * LEG + 2 + 2 * PAST) * d, h: d => (TALL + 1) * d, strokes: (x, y, d) => { const l = x + (1 + PAST) * d, r = l + LEGS * LEG * d, t = y + d / 2, b = t + TALL * d;
+    return [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: Array.from({ length: LEGS + 1 }, (_, k) => [l + LEG * d * k, k % 2 ? b : t]) },
+            { rgb: YELLOW, v: [FINGER, TOP_SPEED], points: [[l - (0.5 + PAST) * d, t + 0.2 * (b - t)], [r + (0.5 + PAST) * d, b - 0.2 * (b - t)]] }]; } },
   { w: d => (2 * RADIUS + 1) * d, h: d => (2 * RADIUS + 1) * d, strokes: (x, y, d) => { const cx = x + (RADIUS + 0.5) * d, cy = y + (RADIUS + 0.5) * d, n = Math.round(72 * TURN);
     return [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: Array.from({ length: n + 1 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 36; return [cx + Math.cos(a) * RADIUS * d, cy + Math.sin(a) * RADIUS * d]; }) }]; } },
 ];
