@@ -44,67 +44,67 @@ Basic | Basic_mix
 Basic | Basic_mix_soft
 Basic | Basic_wet
 Basic | Basic_circle
-Basic | Brush_dotted
+Acrylic | Brush_dotted
 Basic | k)_Blender_Basic
-Basic | A - BlobOval Blotch
-Basic | A - BlobOval Chaos
+Acrylic | A - BlobOval Blotch
+Acrylic | A - BlobOval Chaos
 Basic | A - BlobOval Jitter
 Basic | TheFlow_Concept_Gradient
-Basic | TheFlow_Underpaint_Abstract
+Acrylic | TheFlow_Underpaint_Abstract
 Basic | deevad 2e big brush
 Basic | GDquest_Blend_Round
 Basic | GDquest_Paint_Soft
 Basic | Special_FuzzyColor
-Basic | Essential Paint contex2
-Basic | c) SK2-08 FlatGrad
+Acrylic | Essential Paint contex2
+Acrylic | c) SK2-08 FlatGrad
 Basic | Block_basic
 Basic | Fill_block
 Basic | Layout_block
 Basic | Ink_circle_05
 Basic | Quick_circle_big
-Blenders and smudge | F - Blend Clean
-Blenders and smudge | F - Blend Rake
-Blenders and smudge | F - Blend Rough
-Blenders and smudge | F - Blend Splotch
-Blenders and smudge | k) Blender Rake Smudge - deevad 25
-Blenders and smudge | k) Blender Textured Soft - deevad 25
-Blenders and smudge | k) Blender Wet Area - deevad 25
-Blenders and smudge | deevad 3c blend and paint
-Blenders and smudge | deevad 3e blending
-Blenders and smudge | deevad 3f bristtle smear
-Blenders and smudge | deevad 3f smear
-Blenders and smudge | GDquest_Blend_Smoky
-Blenders and smudge | GDquest_Smear_Round
-Blenders and smudge | Blender_Blur
-Blenders and smudge | Smudge_block_tilt
-Blenders and smudge | Smudge_rake
-Blenders and smudge | Smudge_soft
-Blenders and smudge | Smudge_textured
-Blenders and smudge | i)_Wet_Smear
-Blenders and smudge | k)_Blender_Smear
-Blenders and smudge | k)_Blender_Textured_Soft
-Blenders and smudge | Rakurri_Blender_Branchy
-Blenders and smudge | Rakurri_Blender_Dirtysmooth
-Blenders and smudge | Rakurri_Blender_Frosty_backup_2020-06-05-212334
-Blenders and smudge | rbl) Speckles
-Blenders and smudge | rbl) Avtrykk Softer
-Blenders and smudge | rbl) Blur Noisy
-Blenders and smudge | rbl) Blur
-Blenders and smudge | rbl) Branchy
-Blenders and smudge | rbl) Charcoalsmudge
-Blenders and smudge | rbl) Concept
-Blenders and smudge | rbl) Dirty
-Blenders and smudge | rbl) Dottar
-Blenders and smudge | rbl) Frosty
-Blenders and smudge | rbl) Frys
-Blenders and smudge | rbl) Mjuk
-Blenders and smudge | rbl) Rake Wet
-Blenders and smudge | rbl) Rake
-Blenders and smudge | rbl) Rakeglide
-Blenders and smudge | rbl) Rough
-Blenders and smudge | rbl) Smoothgrit
-Blenders and smudge | rbl) Squareblend Performant
-Blenders and smudge | rbl) Wild
+Acrylic | F - Blend Clean
+Acrylic | F - Blend Rake
+Acrylic | F - Blend Rough
+Acrylic | F - Blend Splotch
+Acrylic | k) Blender Rake Smudge - deevad 25
+Acrylic | k) Blender Textured Soft - deevad 25
+Watercolour | k) Blender Wet Area - deevad 25
+Acrylic | deevad 3c blend and paint
+Acrylic | deevad 3e blending
+Acrylic | deevad 3f bristtle smear
+Acrylic | deevad 3f smear
+Airbrush and spray | GDquest_Blend_Smoky
+Acrylic | GDquest_Smear_Round
+Basic | Blender_Blur
+Acrylic | Smudge_block_tilt
+Acrylic | Smudge_rake
+Acrylic | Smudge_soft
+Acrylic | Smudge_textured
+Acrylic | i)_Wet_Smear
+Acrylic | k)_Blender_Smear
+Acrylic | k)_Blender_Textured_Soft
+Crayon (oil pastel) and chalk | Rakurri_Blender_Branchy
+Crayon (oil pastel) and chalk | Rakurri_Blender_Dirtysmooth
+Textures | Rakurri_Blender_Frosty_backup_2020-06-05-212334
+Airbrush and spray | rbl) Speckles
+Acrylic | rbl) Avtrykk Softer
+Basic | rbl) Blur Noisy
+Basic | rbl) Blur
+Crayon (oil pastel) and chalk | rbl) Branchy
+Pencil and charcoal | rbl) Charcoalsmudge
+Acrylic | rbl) Concept
+Crayon (oil pastel) and chalk | rbl) Dirty
+Effects | rbl) Dottar
+Textures | rbl) Frosty
+Acrylic | rbl) Frys
+Acrylic | rbl) Mjuk
+Acrylic | rbl) Rake Wet
+Acrylic | rbl) Rake
+Acrylic | rbl) Rakeglide
+Acrylic | rbl) Rough
+Acrylic | rbl) Smoothgrit
+Acrylic | rbl) Squareblend Performant
+Acrylic | rbl) Wild
 Shapes and patterns | rbp) Avtrykk
 Shapes and patterns | rbp) Blomkål Kokt
 Shapes and patterns | rbp) Blomkål
@@ -114,14 +114,15 @@ Shapes and patterns | rbp) Diamondblend
 Shapes and patterns | rbp) Fyrverkeri
 Shapes and patterns | rbp) Rutenett
 Shapes and patterns | rbp) Vaskebjørn
-Palette knife | rkn) Frillknife
-Palette knife | rkn) Smoothscape
-Palette knife | rsc) Palette
-Blenders and smudge | rsl) Smear
+Acrylic | rkn) Frillknife
+Acrylic | rkn) Smoothscape
+Effects | rsc) Palette
+Acrylic | rsl) Smear
 Impasto | wojtryb6_N_03_square_strong_impasto
 Impasto | wojtryb6_N_04_square_twoSided_impasto
 Impasto | wojtryb6_N_07_roll_impasto_pat
 Impasto | wojtryb6_N_10b_dots_impasto
-Blenders and smudge | wojtryb6_N_16_painting_smudge_pat
+Acrylic | wojtryb6_N_16_painting_smudge_pat
 Textures | wojtryb6_N_19_noise_painting
-Blenders and smudge | wojtryb6_N_23_blur
+Basic | wojtryb6_N_23_blur
+Acrylic | rbs) Softrake

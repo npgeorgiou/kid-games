@@ -14,8 +14,7 @@ TOOLS = [  # tool, words in the preset's name or its pack's (lower case, at a wo
     ('Impasto', ['impasto', 'rgba', 'thick', 'memileo 360light', 'knife', 'heavy']),
     ('Stamps', ['stamp', 'leaf', 'leaves', 'foliage', 'grass', 'tree', 'flower', 'floral', 'vegetal', 'herb', 'sparkle', 'glitter', 'bokeh', 'heart', 'star',
                 'chain', 'bubble', 'snow', 'mountain', 'pebble', 'confetti', 'petal', 'butterfl', 'bird', 'fish', 'shoujo', 'floor']),
-    ('Screentone', ['screentone', 'halftone']),
-    ('Textures', ['texture', 'textur', 'rock', 'skin', 'pores', 'reptil', 'wood', 'fabric', 'crackle', 'spine', 'hair', 'fur', 'scale', 'grunge', 'stone',
+    ('Textures', ['screentone', 'halftone', 'texture', 'textur', 'rock', 'skin', 'pores', 'reptil', 'wood', 'fabric', 'crackle', 'spine', 'hair', 'fur', 'scale', 'grunge', 'stone',
                   'pattern', 'cells', 'impression', 'pointill', 'crevace', 'shadow', 'fingerprint']),
     ('Watercolour', ['water', 'wc', 'aquarel', 'wash', 'bleed', 'fringe', 'wet edge', 'gouache', 'pesi', 'jshinn']),
     ('Crayon (oil pastel) and chalk', ['pastel', 'crayon', 'chalk', 'wax', 'conte', 'oil stick']),
@@ -63,7 +62,8 @@ def tool_of(name, pack, text, engine):  # the drawing tool a preset goes to, or 
     return tool
 
 def sort():
-    tools, skipped, seen = {t: [] for t, _ in TOOLS + [(OTHER, [])]}, {}, set()
+    order = ['Acrylic', 'Impasto', 'Watercolour', 'Crayon (oil pastel) and chalk', 'Pencil and charcoal', 'Marker', 'Ink', 'Airbrush and spray', 'Basic', 'Stamps', 'Textures', 'Shapes and patterns', OTHER]
+    tools, skipped, seen = {t: [] for t in order}, {}, set()
     moved = dict(reversed(l.split(' | ', 1)) for l in (CAND / 'moved.txt').read_text(encoding='utf-8').splitlines() if ' | ' in l and not l.startswith('#'))  # brush -> the tool he moved it to
     left = {l.strip() for l in (CAND / 'left-out.txt').read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')}  # brushes that do not paint here yet, with why
     for d in sorted(p for p in CAND.iterdir() if p.is_dir()):
@@ -81,7 +81,6 @@ def sort():
             tool = tool_of(name, pack, text, engine)
             if tool in SKIPS: skipped[tool] = skipped.get(tool, 0) + 1; continue
             tools[moved.get(name, tool)].append([d.name, pack, name])
-    order = ['Acrylic', 'Blenders and smudge', 'Palette knife', 'Impasto', 'Watercolour', 'Crayon (oil pastel) and chalk', 'Pencil and charcoal', 'Marker', 'Ink', 'Airbrush and spray', 'Basic', 'Stamps', 'Textures', 'Shapes and patterns', 'Screentone', OTHER]
     (CAND / 'list.json').write_text(json.dumps([[t, tools[t]] for t in order], ensure_ascii=False, indent=0), encoding='utf-8')
     print(' '.join('%s %d' % (t, len(tools[t])) for t in order), '| left out:', skipped)
 

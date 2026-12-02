@@ -493,3 +493,70 @@ Marker Frog - Juicier  v2
 Marker Frog - Juicier 
 Marker Frog - Scratchy Faded v3
 Marker Frog - Scratchy Faded v4
+# Look-alikes taken out of Acrylic and Basic (owner 2 Dec): each alike to a brush kept from a set with more variety (tools/lookalikes.py)
+rsl) Smear
+A - BlobOval Speckle
+B - Splotch Clean
+B - Splotch Jitter
+B - Splotch Speckle
+A - BlobOval Blotch
+Block_mix_tilt
+Oils_bristle
+Basic_wet_soft
+Block_wet_tilt
+Bristles_wet
+Smudge_block_tilt
+f)_Bristles-3_Large_Smooth
+i)_Wet_Bristles
+i)_Wet_Circle
+i)_Wet_Paint
+i)_Wet_Paint_Details
+k)_Blender_Smear
+f) Textured Crease Update - deevad 25
+g) Wet Modeling - deevad 25
+k) Blender Textured Soft - deevad 25
+deevad 1e rigger
+deevad 1f draw brush
+deevad 2e big brush flat
+deevad 2e fill brush
+deevad 3b paint brush
+deevad 3c brush textured wet
+deevad 3c blend and paint
+deevad 3e blending
+deevad 3f bristtle smear
+deevad 3f smear
+GDquest_Paint_Round_Dry
+GDquest_Smear_Round
+Basic_mix
+Basic_mix_soft
+Basic_tip_default
+Basic_tip_gaussian
+Basic_wet
+Block_basic
+Block_fuzzy
+Fill_circle
+Ink_circle_05
+Layout_circle_soft
+Quick_circle_big
+Quick_circle_huge
+rdi) Circleblend
+rdi) Circlepaint
+b)_Basic-2_Opacity
+b)_Basic-3_Flow
+b)_Basic-4_Flow_Opacity
+b)_Basic-5_Size_Opacity
+b)_Basic-6_Details
+k)_Blender_Basic
+E - Circle Basic
+E - Circle Opacity
+E - Circle Size Opacity
+E - Circle Size
+deevad 2f basic flow
+deevad E002 basic flow
+deevad E006 opaque filler
+b2) Basic Size Fill Area - deevad 25
+b4) Basic Size Pressure - deevad 25
+b5) Thin Basic Details - deevad 25
+GDquest_Blend_Round
+GDquest_Paint_Soft
+wojtryb6_N_23_blur

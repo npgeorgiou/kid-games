@@ -1374,13 +1374,13 @@ def kc_page(b):
     q = b.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True).new_page()
     q.goto(KC.as_uri()); q.wait_for_function("()=>window.__kb&&__kb.ready", timeout=120000); return q  # a big page: its tips load for a while
 def kc_choose(q, name, warm=True):  # a brush's tips are read when it is chosen; a big tip's other pictures are made just after (warm)
-    kb_tap(q, 'p-' + name); q.wait_for_function("()=>!__kb.loading()", timeout=30000)
+    kb_tap(q, 'p-' + name); q.wait_for_function("()=>!__kb.loading()&&!__kb.drawing()", timeout=60000)  # owner 2 Dec: a tap paints the six drawings; he looks, then paints
     if warm: q.wait_for_function("()=>!__kb.warming()", timeout=30000)
 def kc_line(q, x0, y, x1, n=30): kb_stroke(q, [(x0 + (x1 - x0) * k / n, y) for k in range(n + 1)], (x1 - x0) / n / 550)  # a straight stroke at a finger's usual speed (550 px a second)
 def kc_mean(q, x0, x1, y, k='alpha'): return q.evaluate("([x0,x1,y,k])=>{let s=0,n=0;for(let x=x0;x<x1;x+=2){s+=k==='alpha'?__kb.alpha(x,y):__kb.color(x,y);n++}return s/n}", [x0, x1, y, k]) if k == 'alpha' else \
     [round(v) for v in q.evaluate("([x0,x1,y])=>{const s=[0,0,0];let n=0;for(let x=x0;x<x1;x+=2){const c=__kb.color(x,y);for(let i=0;i<3;i++)s[i]+=c[i];n++}return s.map(v=>v/n)}", [x0, x1, y])]
 def kc_first(tool, engine):  # the tool's first brush on that engine
-    return next(n for d, p, n in dict(KC_TOOLS)[tool] if ('engine = %s\n' % engine) in (KB.parent / 'krita' / 'candidates' / d / 'presets' / (n + '.txt')).read_text(encoding='utf-8'))
+    return next(n for d, p, n, *_ in dict(KC_TOOLS)[tool] if ('engine = %s\n' % engine) in (KB.parent / 'krita' / 'candidates' / d / 'presets' / (n + '.txt')).read_text(encoding='utf-8'))
 def f_kc_paper(q):  # owner 1 Dec: "your white paper is black": the paper shown is opaque white, so no screen can show see-through pixels as black
     shown = q.evaluate("()=>{const c=document.getElementById('paper'),g=c.getContext('2d');return [g.getContextAttributes().alpha,[...g.getImageData(40,40,1,1).data]]}")
     report(shown[0] is False and shown[1] == [255, 255, 255, 255], 'kc_paper the paper shows opaque white', 'see-through canvas %s, pixel %s' % (shown[0], shown[1]))
@@ -1400,12 +1400,12 @@ def f_kc_bucket(q):  # owner 1 Dec: "the bucket fill does nothing": the bucket i
     report(full > 0 and 0.2 < third / full < 0.5, 'kc_bucket a full bucket paints at the preset\'s strength, a third see-through', 'paint full %.2f, a third %.2f' % (full, third))
 def f_kc_wet(q):  # owner 1 Dec: "make wet brushes work ... so they can mix": a wet brush paints on clean paper to the end, and blue then yellow make green
     for tool in ('Acrylic', 'Impasto', 'Watercolour'):
-        name = {'Acrylic': 'i)_Wet_Paint'}.get(tool) or kc_first(tool, 'colorsmudge'); kb_tap(q, 'f-' + re.sub(r'\W+', '_', tool)); kc_choose(q, name); kb_tap(q, 'clear')  # Krita's own wet paint (the tool's first brush is a blender)
+        name = {'Acrylic': 'F - Blend Clean', 'Watercolour': 'PW5-12-wetonwet-side'}.get(tool) or kc_first(tool, 'colorsmudge'); kb_tap(q, 'f-' + re.sub(r'\W+', '_', tool)); kc_choose(q, name); kb_tap(q, 'clear')  # a wet blend and a wet-on-wet wash that mix (owner 2 Dec: Krita's own wet paint went as a look-alike; a blender now sits first in Watercolour)
         kb_tap(q, 'c-1e88e5'); kc_line(q, 60, 150, 460); kb_tap(q, 'c-fdd835'); kc_line(q, 300, 150, 700)
         end, mix, yellow = kc_mean(q, 400, 450, 150), kc_mean(q, 320, 380, 150, 'colour'), [0xfd, 0xd8, 0x35]  # yellow: the bucket's own colour (c-fdd835)
         report(end > 0.8 and mix[0] < yellow[0] - 30 and mix[1] > mix[2] + 25, 'kc_wet %s wet brush paints and mixes green' % tool[:6], '%s: paint at the end %.2f, blue+yellow %s, yellow %s' % (name, end, mix, yellow))  # green: less red than the yellow, more green than blue
 def f_kc_glaze(q):  # owner 1 Dec: "make ... watercolor work, that's extremely important": a watercolour wash over blue mixes to green
-    name = 'j)_WaterC_Basic_Round-Fringe_02'; kb_tap(q, 'f-Watercolour'); kc_choose(q, name); kb_tap(q, 'clear')  # Krita's own round watercolour: an even wash (a sponge's random specks cover the blue only here and there)
+    name = 'j)_WaterC_Basic_Round-Grain'; kb_tap(q, 'f-Watercolour'); kc_choose(q, name); kb_tap(q, 'clear')  # Krita's own round watercolour (Round-Fringe was taken out, owner 1 Dec): an even wash (a sponge's random specks cover the blue only here and there)
     kb_tap(q, 'c-1e88e5'); kc_line(q, 60, 150, 460); kb_tap(q, 'c-fdd835'); kc_line(q, 300, 150, 700)
     mix = kc_mean(q, 320, 380, 150, 'colour')
     report(mix[1] > mix[2] + 15 and mix[1] > mix[0] + 15, 'kc_glaze a watercolour wash over blue makes green', '%s: %s' % (name, mix))
@@ -1442,15 +1442,33 @@ def f_kc_strength(q):  # owner 1 Dec: "add a control for strength so I can expor
     q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerdown'))"); q.wait_for_timeout(600)
     q.evaluate("()=>document.getElementById('c-1e88e5').dispatchEvent(new PointerEvent('pointerup'))"); kc_line(q, 100, 320, 400, 75)  # held half a second: a third
     third = q.evaluate(KC_SOLID, [150, 350, 310, 330]); kb_tap(q, 'export'); text = q.evaluate("()=>document.getElementById('export-box').value")
-    kc_choose(q, 'Basic_mix'); other = q.evaluate("()=>+document.getElementById('s-full').value"); kc_choose(q, 'Basic_circle'); own = q.evaluate("()=>+document.getElementById('s-full').value")  # owner 2 Dec: per brush, 100 unless set
+    kc_choose(q, 'Blender_Blur'); other = q.evaluate("()=>+document.getElementById('s-full').value"); kc_choose(q, 'Basic_circle'); own = q.evaluate("()=>+document.getElementById('s-full').value")  # owner 2 Dec: per brush, 100 unless set
     ok = other == 100 and own == half and abs(set_full / full - half / 100) < 0.12 and 0.2 < third / set_full < 0.5 and re.search(r'Basic: [^\n]*\| \d+=%d' % half, text)
     report(bool(ok), 'kc_strength the strength set is the full bucket; a third scales from it; exported', 'full %.2f, set to %d%%: %.2f, a third %.2f; slider on another brush %s, back %s; export %r' % (full, half, set_full, third, other, own, text.split('\n')[[l.startswith('Basic') for l in text.split('\n')].index(True)] if 'Basic' in text else text[:60]))
 def f_kc_sets(q):  # owner 1 Dec: every brush back, grouped by set; "color code sets?"; "mark it as I click it, mark the other buttons" (its near-duplicates)
     kb_tap(q, 'f-Acrylic'); tiles = q.evaluate("()=>[...document.querySelectorAll('#presets .tile')].map(t=>[t.id,t.title,getComputedStyle(t).borderLeftColor])")
     colour = {}; mixed = [pk for _, pk, c in tiles if colour.setdefault(pk, c) != c]; order = [pk for _, pk, _ in tiles]; runs = sum(1 for a, b in zip(order, order[1:]) if a != b) + 1
-    first = next(t for t, pk, c in tiles if q.evaluate("(id)=>(__kb.alike(id)||[]).length", t[2:])); kb_tap(q, first)
-    want = sorted(q.evaluate("(id)=>__kb.alike(id).map(k=>'p-'+k.split('/').pop())", first[2:])); got = sorted(q.evaluate("()=>[...document.querySelectorAll('#presets .tile.alike')].map(t=>t.id)"))
+    kb_tap(q, 'f-Marker'); marker = q.evaluate("()=>[...document.querySelectorAll('#presets .tile')].map(t=>t.id)")  # Acrylic's look-alikes were taken out (owner 2 Dec); Marker keeps them marked
+    first = next((t for t in marker if q.evaluate("(id)=>(__kb.alike(id)||[]).length", t[2:])), 'p-'); kb_tap(q, first) if first != 'p-' else None
+    want = sorted(q.evaluate("(id)=>(__kb.alike(id)||[]).map(k=>'p-'+k.split('/').pop())", first[2:])); got = sorted(q.evaluate("()=>[...document.querySelectorAll('#presets .tile.alike')].map(t=>t.id)"))
     report(not mixed and runs == len(colour) and len(set(colour.values())) == len(colour) and got == want and got, 'kc_sets brushes grouped by set, a colour each; a tap marks its near-duplicates', 'sets %d in %d runs, colours %d; marked %s of %s' % (len(colour), runs, len(set(colour.values())), got[:4], want[:4]))
+def f_kc_drawings(q):  # owner 2 Dec: "for every brush that I click, paint this shape I showed you, in smallest, second to biggest size, and then a circle, and then a square
+    # that is then filled with diagonal brushstrokes"; "these 6 drawings ... for all brushes you have identified as similar, with their names too and their buttons highlighted";
+    # "make the canvas longer if you need to". What he painted himself stays (the paper is kept when another brush is chosen).
+    kb_tap(q, 'f-Basic'); kc_choose(q, 'Basic_circle'); kb_tap(q, 'c-1e88e5'); kb_tap(q, 'size-2'); kb_tap(q, 'clear'); kc_line(q, 100, 120, 400)
+    kb_tap(q, 'f-Marker'); tiles = q.evaluate("()=>[...document.querySelectorAll('#presets .tile')].map(t=>t.id)")  # Marker keeps its look-alikes (marked, not taken out)
+    first = next((t for t in tiles if q.evaluate("(id)=>(__kb.alike(id)||[]).length", t[2:])), None)
+    if not first: return report(False, 'kc_drawings a tap paints the six drawings with the brush and each look-alike, named, below his paper', 'no Marker brush has look-alikes')
+    kb_tap(q, first); q.wait_for_function("()=>!__kb.drawing()", timeout=60000)
+    want = [first[2:]] + q.evaluate("(id)=>__kb.alike(id).map(k=>k.split('/').pop())", first[2:])
+    d = q.evaluate("()=>__kb.drawn()")  # the bands painted: each brush's name, where its band starts, where its six drawings are
+    empty = [(n, k) for n, y in zip(d['names'], d['bands']) for k, (x, by, b) in enumerate(d['boxes'])
+             if q.evaluate("([x,y,b])=>{let n=0;for(let j=y;j<y+b;j+=3)for(let i=x;i<x+b;i+=3)if(__kb.alpha(i,j)>0.1)n++;return n}", [x, y + by, b]) < 5]
+    marked = sorted(q.evaluate("()=>[...document.querySelectorAll('#presets .tile.alike')].map(t=>t.id.slice(2))"))
+    shown = q.evaluate("()=>[...document.querySelectorAll('#names div')].map(e=>e.textContent)")
+    kept = kc_mean(q, 150, 350, 120)
+    report(d['names'] == want and not empty and marked == sorted(want[1:]) and len(shown) == len(want) and kept > 0.5 and d['bands'][-1] >= d['room'] and len(d['boxes']) == 6,
+           'kc_drawings a tap paints the six drawings with the brush and each look-alike, named, below his paper', 'names %s of %s, empty boxes %s, marked %d, labels %d, his stroke %.2f' % (d['names'][:3], want[:3], empty[:4], len(marked), len(shown), kept))
 def f_kc_speed(q):  # owner 1 Dec: Bristles-1 Details and Bristles-2 Flat "start in a way and then quickly become something else"; "the speed effect happens too much": "make it gentler"; "can you make the curve same for every brush?"
     off = {}
     for name in ['f)_Bristles-1_Details', 'f)_Bristles-2_Flat_Rough']:
@@ -1477,7 +1495,7 @@ def f_kc_turn(q):  # owner 2 Dec: markers "DO NOT repaint the area where they st
 FLOWS.update({'kc_undo': f_kc_undo, 'kc_room': f_kc_room})
 FLOWS['kc_turn'] = f_kc_turn
 FLOWS['kc_speed'] = f_kc_speed
-FLOWS.update({'kc_strength': f_kc_strength, 'kc_sets': f_kc_sets})
+FLOWS.update({'kc_strength': f_kc_strength, 'kc_sets': f_kc_sets, 'kc_drawings': f_kc_drawings})
 FLOWS['kc_fit'] = f_kc_fit
 FLOWS.update({'kc_paper': f_kc_paper, 'kc_keeps': f_kc_keeps, 'kc_bucket': f_kc_bucket, 'kc_wet': f_kc_wet, 'kc_glaze': f_kc_glaze, 'kc_impasto': f_kc_impasto})
 KC_TOOLS = json.loads((KB.parent / 'krita' / 'candidates' / 'list.json').read_text(encoding='utf-8'))  # [tool, [[folder, pack, brush], ...]]
@@ -1486,7 +1504,7 @@ def kc_tool(tool, part, size):  # every candidate of one tool paints where the f
         moves = [(100 + k * 2.4, 150 + 30 * math.sin(k / 8)) for k in range(28)]  # a finger at 0.6 px a ms, four moves a 16 ms frame
         cdp = q.context.new_cdp_session(q); cdp.send('Performance.enable'); script = lambda: {m['name']: m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}['ThreadTime']
         kb_tap(q, 'f-' + re.sub(r'\W+', '_', tool)); blank, busy, unnamed = [], {}, []
-        for folder, pack, name in dict(KC_TOOLS)[tool][size * part:size * part + size]:
+        for folder, pack, name, *_ in dict(KC_TOOLS)[tool][size * part:size * part + size]:
             kc_choose(q, name); kb_tap(q, 'clear')
             def frame_ms():  # the middle frame of a stroke, in the page's own processor time
                 t = []; kb_stroke(q, moves, 0.004, lambda k: k % 4 or not k or t.append(script())); t.append(script())

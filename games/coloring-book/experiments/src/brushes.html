@@ -26,6 +26,7 @@ button{font:inherit;cursor:pointer}
 body.toolspage{display:flex;gap:8px;align-items:flex-start} body.toolspage #krita-menu{width:330px;flex:none;margin:0;overflow-y:auto;border-radius:8px}
 body.toolspage #families button{margin:0 2px 3px 0} body.toolspage .tile{position:relative;width:100%}
 .tile.alike{outline:3px dashed #e65100;outline-offset:-2px} body.toolspage .tile{border-left-width:7px}
+body.toolspage #krita-menu{position:sticky;top:6px} #main{position:relative} #names div{position:absolute;left:6px;font-weight:600;font-size:13px;pointer-events:none}
 .tile .x{position:absolute;top:1px;right:3px;font-size:13px;line-height:1;color:#a00;padding:2px 3px;border-radius:4px} .tile .x:hover{background:#fdd}
 #ring{position:fixed;pointer-events:none;border:1px solid #000;box-shadow:0 0 0 1px #fff;border-radius:50%;display:none;transform:translate(-50%,-50%);z-index:9}
 #export-box{width:100%;height:70px;font:11px monospace}
@@ -34,7 +35,7 @@ body.toolspage #families button{margin:0 2px 3px 0} body.toolspage .tile{positio
 <div class="menu" id="game-menu"><div class="row" id="tools"></div><div class="tiles" id="strong"><b>Strong</b></div><div class="tiles" id="soft"><b>Soft</b></div></div>
 <div class="menu" id="krita-menu" hidden><div class="row" id="families"></div><div class="tiles" id="presets"></div></div>
 <div id="work">
-  <div id="main"><div id="ref"></div><canvas id="paper"></canvas></div>
+  <div id="main"><div id="ref"></div><canvas id="paper"></canvas><div id="names"></div></div>
   <div id="side">
     <h4>Colours of its picture</h4><div id="palette" class="pal"></div>
     <h4>Colours to mix</h4><div id="mixing" class="pal"></div><div id="more-colours"></div>
@@ -81,10 +82,11 @@ function sizePaper() {  // the room the window leaves under the buttons and the 
   const menus = [document.getElementById('game-menu'), document.getElementById('krita-menu')];  // both menus as tall as the game's, so switching leaves the paper where it is
   const tile = document.querySelector('#presets .tile');  // the candidates page shows two rows of its tiles, the rest scrolls
   const h = CANDIDATES ? innerHeight - 12 : document.getElementById('game-menu').offsetHeight; for (const m of menus) { m.style.height = h + 'px'; m.style.overflowY = 'auto'; m.style.boxSizing = 'border-box'; }  // the tools page: the menu runs down the left (owner 1 Dec)
-  cv.width = Math.max(CANDIDATES ? 500 : 880, innerWidth - 250 - 30 - (CANDIDATES ? 370 : 0)); cv.height = Math.max(300, innerHeight - cv.getBoundingClientRect().top - 8);
+  cv.width = Math.max(CANDIDATES ? 500 : 880, innerWidth - 250 - 30 - (CANDIDATES ? 370 : 0)); cv.height = paperRoom = Math.max(300, innerHeight - cv.getBoundingClientRect().top - 8);
   document.getElementById('ref').style.width = cv.width + 'px';
 }
 let paperColour = [255, 255, 255];
+let paperRoom = 0;  // the paper's height as the window gives it; the six drawings go below it (TOOLS PAGE)
 let shownBuf = null, shown32 = null;
 function present(img, x = 0, y = 0, w = cv.width, h = cv.height) {  // that part of img laid on the paper's colour, onto the screen
   if (!shownBuf || shownBuf.width < w || shownBuf.height < h) { shownBuf = new ImageData(Math.max(w, shownBuf ? shownBuf.width : 0), Math.max(h, shownBuf ? shownBuf.height : 0)); shown32 = new Uint32Array(shownBuf.data.buffer); }
@@ -231,11 +233,11 @@ document.getElementById('mode-krita').onclick = () => mode(false);
 const SIZES = [16, 32, 56, 96, 160];
 const MARKER_INK = 0.6;  // owner 1 Dec (no marker painted like a marker): marker ink is see-through even from a full pen, so strokes darken where they cross (the dye passes)  // the game's five sizes (radius 8 to 80) as diameters
 let sizeAt = 1;
-function asTool() {  // the chosen brush at the player's size and bucket
+function asTool(k = sizeAt, level) {  // the chosen brush at the player's size and bucket (or at size k and that bucket level: the six drawings)
   if (loading) return;  // set when its tips are read (choose)
-  const fix = chosen.sizeFix || 1; SETTINGS[0].set(SIZES[sizeAt] * (Array.isArray(fix) ? fix[sizeAt] : fix));  // sizeFix: what makes this brush's stroke as wide as the chosen size (measured, tools/brush_sheet.py)
+  const fix = chosen.sizeFix || 1; SETTINGS[0].set(SIZES[k] * (Array.isArray(fix) ? fix[k] : fix));  // sizeFix: what makes this brush's stroke as wide as the chosen size (measured, tools/brush_sheet.py)
   ring.style.width = ring.style.height = SIZES[sizeAt] * view2screen() + 'px';
-  const b = document.querySelector('.pal .on'), level = b ? +b.dataset.level : 1;
+  const b = document.querySelector('.pal .on'); level ??= b ? +b.dataset.level : 1;
   brush.opacity.value = chosen.opacity * fullOf(chosen) * level * (chosen.family === 'Marker' ? MARKER_INK : 1); strength = 'speed';  // the preset's own strength (owner 1 Dec: as in Krita), times his full bucket for it  // the bucket scales the brush's own opacity (owner 1 Dec: effects were too opaque at full)
   if (brush.smudge) {  // wet: the bucket is the paint on the brush and how much of each dab is fresh colour; the rest mixes with what is under it
     paintLoad = level; brush.smudge.colorRate.on = true; brush.smudge.colorRate.value = level; brush.smudge.rate.on = true;
@@ -269,6 +271,66 @@ const ring = document.createElement('div'); ring.id = 'ring'; document.body.appe
 const view2screen = () => cv.getBoundingClientRect().width / cv.width;
 cv.addEventListener('pointermove', e => { if (!CANDIDATES) return; ring.style.display = 'block'; ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; });
 cv.addEventListener('pointerleave', () => { ring.style.display = 'none'; });
+
+// The six drawings (owner 2 Dec): a tap on a brush paints his test shapes with it and with every brush found alike, one band each below his paper
+// (what he painted stays), each band named; the paper grows to hold them. Per brush, at the smallest and the second-to-biggest size, from a full bucket:
+// 1. his zigzag, blue, from a finger's speed at the top to TOP_SPEED at its end, crossed by a yellow diagonal, slowest at the top, fastest at the bottom;
+// 2. a circle, from a finger's speed to TOP_SPEED; 3. a square, then diagonal strokes filling it, at a finger's speed.
+// Strokes go through the same stroke code as a finger, with their own times; any touch on the page stops the drawings and gives back the brush he tapped.
+const FINGER = 550, TOP_SPEED = 15000;  // px a second: a finger's usual speed (as the tests stroke), his fastest
+const BLUE = [0x1e, 0x88, 0xe5], YELLOW = [0xfd, 0xd8, 0x35];
+const DRAW_SIZES = [0, 3], DRAW_BOX = [110, 300], GAP = 10, NAME_ROOM = 24;  // the sizes (places in SIZES) and each one's square for a drawing
+const DRAWINGS = [
+  (l, t, r, b) => [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: [0, 1, 2, 3, 4, 5].map(k => [k % 2 ? r : l, t + (b - t) * k / 5]) },
+                   { rgb: YELLOW, v: [FINGER, TOP_SPEED], points: [[l, t], [r, b]] }],
+  (l, t, r, b) => [{ rgb: BLUE, v: [FINGER, TOP_SPEED], points: Array.from({ length: 77 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 36; return [(l + r) / 2 + Math.cos(a) * (r - l) / 2, (t + b) / 2 + Math.sin(a) * (b - t) / 2]; }) }],
+  (l, t, r, b, size) => { const side = r - l, out = [{ rgb: BLUE, v: [FINGER, FINGER], points: [[l, t], [r, t], [r, b], [l, b], [l, t]] }];
+    for (let c = size * 0.7; c < 2 * side; c += Math.max(3, size * 0.7)) out.push({ rgb: BLUE, v: [FINGER, FINGER], points: [[l + Math.max(0, c - side), t + Math.min(c, side)], [l + Math.min(c, side), t + Math.max(0, c - side)]] });
+    return out; },
+];
+function drawingBoxes() {  // where a band's six drawings go, [size, x, y, side], their squares wrapping to the paper's width; and the band's height
+  const boxes = []; let y = NAME_ROOM;
+  DRAW_SIZES.forEach((size, k) => { const side = DRAW_BOX[k], cols = Math.max(1, Math.min(3, Math.floor((cv.width - GAP) / (side + GAP))));
+    for (let i = 0; i < 3; i++) boxes.push([size, GAP + (i % cols) * (side + GAP), y + Math.floor(i / cols) * (side + GAP), side]);
+    y += Math.ceil(3 / cols) * (side + GAP); });
+  return { boxes, height: y };
+}
+function lengthen(h) {  // the paper made h tall: his paper (the first paperRoom rows) kept, the rest bare
+  const old = layer; cv.height = h; layer = g.createImageData(cv.width, h); view = g.createImageData(cv.width, h);
+  const rows = Math.min(paperRoom, old.height); layer.data.set(old.data.subarray(0, cv.width * rows * 4));
+  if (old.data.height) (layer.data.height = new Uint8Array(cv.width * h * 2)).set(old.data.height.subarray(0, cv.width * rows * 2));
+  undone.length = 0; present(layer);
+}
+function drawStroke(s) {  // one stroke along the points, a move every 4 px, its speed going evenly from s.v[0] to s.v[1]; the airbrush puffs once a 16.7 ms frame
+  const pts = [];
+  s.points.slice(1).forEach(([x1, y1], k) => { const [x0, y0] = s.points[k], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 4)); for (let i = k ? 1 : 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); });
+  const st = KritaBrush.stroke(layer, brush, s.rgb, assets, strength, paintLoad); let t = performance.now(), frame = t;
+  st.down(...pts[0], t, null);
+  pts.slice(1).forEach((p, k) => { t += 4000 / (s.v[0] + (s.v[1] - s.v[0]) * (k + 1) / (pts.length - 1)); st.move(...p, t); if (t - frame >= 16.7) { frame = t; st.tick(t); } });
+  st.end();
+}
+let drawingJob = null, lastDrawn = null;  // the drawings being painted (the brush he tapped, his size); the bands last painted (read by the tests)
+function stopDrawings() { if (!drawingJob) return; const j = drawingJob; drawingJob = null; j.stop = true; sizeAt = j.size; choose(j.p); }
+addEventListener('pointerdown', stopDrawings, true);
+async function drawings(p) {
+  stopDrawings(); const job = drawingJob = { p, size: sizeAt };
+  const all = FAMILIES.flatMap(f => f.presets), list = [p, ...(p.alike || []).map(k => all.find(x => x.key === k)).filter(q => q && !removed.has(q.key))];
+  const { boxes, height } = drawingBoxes(); lengthen(paperRoom + list.length * height); lastDrawn = null;
+  const names = document.getElementById('names'); names.style.top = cv.offsetTop + 'px';
+  names.replaceChildren(...list.map((q, n) => { const e = document.createElement('div'); e.textContent = kritaName(q) + ' · ' + (q.pack || ''); e.style.top = paperRoom + n * height + 4 + 'px'; e.style.color = setColour(q.dir); return e; }));
+  for (const [n, q] of list.entries()) {
+    choose(q); while (loading) { await loading; if (job.stop) return; }
+    for (const [i, [size, x, y, side]] of boxes.entries()) {
+      asTool(size, 1); for (const more = KritaBrush.warm(brush, assets); more(););
+      const m = SIZES[size] / 2 + 4, top = paperRoom + n * height + y;
+      for (const s of DRAWINGS[i % 3](x + m, top + m, x + side - m, top + side - m, SIZES[size])) drawStroke(s);
+      present(layer, 0, paperRoom + n * height, cv.width, height); await new Promise(r => requestAnimationFrame(r)); if (job.stop) return;
+    }
+  }
+  drawingJob = null; sizeAt = job.size; choose(p);
+  lastDrawn = { names: list.map(q => q.id), room: paperRoom, bands: list.map((q, n) => paperRoom + n * height), boxes: boxes.map(([size, x, y, side]) => [x, y, side]) };
+}
+
 
 // SECTION: PAINTING -- one finger or the mouse paints a stroke with the chosen brush; Ctrl+Z takes strokes back one by one (owner 1 Dec)
 const UNDO_STEPS = 30, undone = [];  // the paper before each stroke, newest last
@@ -326,7 +388,7 @@ function family(f, p = f.presets.find(x => !removed.has(x.key)) || f.presets[0])
   for (const q of f.presets) {
     if (CANDIDATES && removed.has(q.key)) continue;
     const wet = /^engine = colorsmudge$/m.test(q.text) || f.name === 'Watercolour';  // owner 1 Dec: mark the brushes that mix colours
-    const t = tile('p-' + q.id, q.icon, (wet ? '💧 ' : '') + kritaName(q), q.pack || '', () => { choose(q); markAlike(q); }); box.appendChild(t);
+    const t = tile('p-' + q.id, q.icon, (wet ? '💧 ' : '') + kritaName(q), q.pack || '', () => { markAlike(q); drawings(q); }); box.appendChild(t);
     if (CANDIDATES) { t.title = q.pack; t.style.borderLeftColor = setColour(q.dir); }  // owner 1 Dec: each set its own colour
     if (CANDIDATES) { const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕'; x.title = 'Take this brush out';
       x.onclick = e => { e.stopPropagation(); removed.add(q.key); saveRemoved(); t.remove(); }; t.appendChild(x); }
@@ -364,7 +426,8 @@ loadAssets().then(() => {  // the paper is kept when another brush is chosen, so
 // SECTION: TEST HOOKS -- read-only views for the flow tests (tools/flows.py, KRITA BRUSHES)
 const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 window.__kb = {
-  alike: id => (preset(id) || {}).alike,  // a brush's near-duplicates (tools/pick_brushes.py), as its tap marks them
+  alike: id => (preset(id) || {}).alike,
+  drawing: () => !!drawingJob, drawn: () => lastDrawn,  // the six drawings: still being painted; the bands last painted  // a brush's near-duplicates (tools/pick_brushes.py), as its tap marks them
   ready: false, loading: () => !!loading, warming: () => warming, btn: id => { const e = document.getElementById(id); e.scrollIntoView({ block: 'nearest' }); return centre(e); }, refShown: () => chosen.id,  // btn: a tile scrolled out of its menu is scrolled in, as he would
   value: k => ({ diameter: brush.tip.gen.diameter, ratio: brush.tip.gen.ratio, hfade: brush.tip.gen.hfade, vfade: brush.tip.gen.vfade, spacing: brush.tip.spacing,
     autoSpacingCoeff: brush.tip.autoSpacingCoeff, opacity: brush.opacity.value, flow: brush.flow.value, strength, paintLoad, pictureStrength: chosen.strength, randomReach: brush.scatter.on && (brush.scatterX || brush.scatterY) || (g => !!g && g.cells.length > 1 && g.selection === 'random')(assets[brush.tip.file]?.gih) || brush.tip.density < 1 || brush.tip.randomness > 0 || !!brush.spray })[k],  // scatter, a tip of several pictures picked at random, a tip of random pixels, or spray particles
