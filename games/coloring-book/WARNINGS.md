@@ -83,3 +83,4 @@
 - Marker dye counts a new pass when the felt comes back after leaving, or touches a place going the other way: counting only by travel since the last touch left the turn of a back-and-forth stroke painted once.
 - Marker dye: take the felt's heading from where it was a twelfth of its width away, not from the last dab: a finger shaking where it stops flips a per-dab heading and paints extra passes.
 - A play-through test that raises an error in its worker (StopIteration from next()) hangs the whole run instead of failing: give next() a default and report.
+- Tools page drawings: every band and box position must be whole pixels; a fractional row start makes present() draw the band shifted (lines looked missing until the paper was touched).
