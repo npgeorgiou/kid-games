@@ -18,7 +18,8 @@
 - Map of hexes; chains are roads from the land to the camp, one piece per hex; dangers walk in on their own roads; roads can cross and a piece on a shared hex changes both.
 - Hunger counts how much food arrives (total size), not how many pieces.
 - Piece colours: red = start pieces (the first piece of a chain), blue = changes countable properties, green = changes physical properties.
-- Each person has three sockets: one red, one green, one blue. People gain gems to fill them. Pieces are only what is placed on the map.
+- Words: gears = the pieces placed on the map; gems = what fills a person's sockets.
+- Each person has three sockets: one red, one green, one blue. People gain gems to fill them. A gem in a socket lets that person work gears of that colour.
 - People are the reason (needs and missions belong to persons), the skills (sockets decide what they can work) and the growth.
 - Clay is available all year.
 
