@@ -33,12 +33,12 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snapping with green/red ghosts, undo/redo, save/load, Day/Evening/Night with lamp lights and lamp shadows.
 
 ## Open
-- Lamps too bright at Evening and Night: the spot lights' direction and the lights' fall-off are read wrongly from the pack (`tools/pack_data.py`: Godot writes a transform's basis by rows; omni/spot attenuation not read, Godot's default is 1); needs the pack's two zips to remake the data.
+- Lamps: their lights are now the pack's own; a wall lamp still makes a bright patch on its wall (pack: energy 1.2 at 10 cm from the wall, Godot also clips at 1).
 - Lighting strengths for three.js (`SUN_SCALE`, `AMBIENT_SCALE`, `LAMP_SCALE`) are set by eye; the pack's glow (bloom) is not ported.
 - Stool seat top is a test; Storage Jars (0.294 m) are wider than the seat (0.28 m).
 
 ## Task list
-- [ ] Lamps: fix with the pack's zips (owner to attach them).
+- [ ] Lamps: owner to say whether to dim them further.
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Owner try on the touchscreen; then decide the bar for a child (pictures instead of words).
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.

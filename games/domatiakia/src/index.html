@@ -181,8 +181,8 @@ function setLight(n){
 // every lamp item carries its point light; the spot (shadow) lights go to the lamps nearest the middle of the room (pack: 2, others dimmed by 0.6 then)
 function addLampLights(it){ const L=C(it).lamp; if(!L||!it.obj) return; it.lights=[];
   const color=c=>new THREE.Color(c[0],c[1],c[2]);
-  if(L.point){ const l=new THREE.PointLight(color(L.point.color),0,L.point.range,2); l.position.fromArray(L.point.p); l.userData.energy=L.point.energy; l.userData.kind="point"; it.obj.add(l); it.lights.push(l); }
-  if(L.spot){ const l=new THREE.SpotLight(color(L.spot.color),0,L.spot.range,THREE.MathUtils.degToRad(60),0.36,2); l.position.fromArray(L.spot.p);
+  if(L.point){ const l=new THREE.PointLight(color(L.point.color),0,L.point.range,L.point.attenuation); l.position.fromArray(L.point.p); l.userData.energy=L.point.energy; l.userData.kind="point"; it.obj.add(l); it.lights.push(l); }
+  if(L.spot){ const l=new THREE.SpotLight(color(L.spot.color),0,L.spot.range,THREE.MathUtils.degToRad(L.spot.angle),0.36,L.spot.attenuation); l.position.fromArray(L.spot.p);
     l.target.position.fromArray(L.spot.p.map((v,i)=>v+L.spot.dir[i])); it.obj.add(l.target); l.castShadow=true; l.shadow.mapSize.set(512,512); l.shadow.bias=-0.002;
     l.userData.energy=L.spot.energy; l.userData.kind="spot"; it.obj.add(l); it.lights.push(l); } }
 function updateLamps(){
@@ -467,6 +467,8 @@ window.__dm = {
   screenOf:(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).project(camera), r=renderer.domElement.getBoundingClientRect(); return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]; },
   topOf:(uid,s=0)=>{ const p=byUid(uid), c=C(p), q=pose(p), rr=surfRect(c,s), o=turnXZ((rr.x0+rr.x1)/2,(rr.z0+rr.z1)/2,q.r); return [q.x+o.x,q.y+c.surfaces[s].height,q.z+o.z]; },
   drawnItems:()=>scene.children.filter(o=>o.children.length&&(()=>{ let f=false; o.traverse(m=>{ if(m.userData.item) f=true; }); return f; })()).length,
+  lampLights:id=>{ const p=placed.find(q=>q.id===id); return (p&&p.lights||[]).map(l=>{ const w=new THREE.Vector3(), d=new THREE.Vector3(); l.getWorldPosition(w);
+    if(l.isSpotLight) l.target.getWorldPosition(d).sub(w).normalize(); return {kind:l.userData.kind, y:w.y, energy:l.userData.energy, decay:l.decay, dirY:d.y, angle:l.angle||0}; }); },
   lampsOn:()=>placed.flatMap(p=>(p.lights||[]).filter(l=>l.visible&&l.intensity>0).map(l=>l.userData.kind)),
   sunIntensity:()=>sun.intensity, wallFinishRow:()=>finish.upper.toArray(), floorPieces:()=>room.children.filter(o=>o.userData.piece&&o.userData.piece.startsWith("Floor_")).map(o=>o.userData.piece),
 };

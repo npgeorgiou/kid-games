@@ -36,7 +36,7 @@ items = [{k: e[k] for k in ("id", "name", "room", "placement", "wall_backed", "f
 
 # lamps: the point light that fills the room and the spot light that casts the shadow, from each lamp's scene (Godot axes = glTF axes)
 def node(scene, name):
-    m = re.search(r'\[node name="%s"[^\]]*\]\n((?:[^\[].*\n?)*)' % name, scene)
+    m = re.search(r'\[node name="%s"[^\]]*\]\n(.*?)(?=\n\[|\Z)' % name, scene, re.S)   # the node's own lines, up to the next [section]
     return dict(re.findall(r"^(\w+) = (.*)$", m.group(1), re.M)) if m else None
 lamps = {}
 for n in godot_zip.namelist():
@@ -47,8 +47,9 @@ for n in godot_zip.namelist():
     point, spot = node(s, "Light"), node(s, "Spot")
     def light(d, kind):
         t = nums(d["transform"].split("(", 1)[1]); out = {"p": t[9:12], "color": nums(d["light_color"])[:3], "energy": float(d.get("light_energy", 1)),
-                                       "range": float(d.get(kind + "_range", 5))}
-        if kind == "spot": out.update({"dir": [-t[6], -t[7], -t[8]], "angle": float(d.get("spot_angle", 45))})  # a spot shines along its -z
+                                       "range": float(d.get(kind + "_range", 5)), "attenuation": float(d.get(kind + "_attenuation", 1))}   # Godot defaults
+        # Godot writes a Transform3D's basis by rows, so the light's z axis is the third column; a spot shines along its -z
+        if kind == "spot": out.update({"dir": [-t[2], -t[5], -t[8]], "angle": float(d.get("spot_angle", 45))})
         return out
     lamps[id] = {"point": light(point, "omni") if point else None, "spot": light(spot, "spot") if spot else None}
 for e in items:

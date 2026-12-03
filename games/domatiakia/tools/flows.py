@@ -126,6 +126,12 @@ def f_whole_game(q):
     # lamps light the room at night only (pack: lamp level 0 by day); a floor lamp is a lamp
     place(q, 'CI_Living_Lamp_Floor', [3.2, 0, 3.0]); tap(q, '#b-light-Night'); night = q.evaluate("()=>__dm.lampsOn()"); tap(q, '#b-light-Day'); day = q.evaluate("()=>__dm.lampsOn()")
     report(len(night) > 0 and len(day) == 0, 'lamps on at night, off by day', (night, day))
+    # owner 3 Dec: "evening and night, the lamps have very excessive and unnatural light": each lamp's two lights are the pack's own
+    # (its scene: the floor lamp's room light hangs at 1.36 m with energy 2, its shadow light at 1.34 m shines down in a 52.1 degree cone,
+    # both fading by the square of the distance, the scene's attenuation 2)
+    L = {l['kind']: l for l in q.evaluate("()=>__dm.lampLights('CI_Living_Lamp_Floor')")}; import math
+    ok = abs(L['point']['y'] - 1.36) < 1e-3 and L['point']['energy'] == 2 and L['spot']['dirY'] < -0.99 and abs(math.degrees(L['spot']['angle']) - 52.1) < 0.1 and L['point']['decay'] == L['spot']['decay'] == 2
+    report(ok, "the floor lamp's lights are the pack's", L)
     # save to a file, clear, load the file: the same room comes back
     before = sorted((i['id'], i['at'], round(i['pos']['x'], 3), round(i['pos']['z'], 3)) for i in items(q))
     with q.expect_download() as dl: tap(q, '#b-save')
