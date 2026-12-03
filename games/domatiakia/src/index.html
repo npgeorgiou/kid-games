@@ -209,7 +209,7 @@ function pose(it){
 const children = it=>placed.filter(c=>c.at==="surface"&&c.parent===it.uid);
 const family = it=>[it,...children(it).flatMap(family)];
 function sync(it,lift=0){ if(!it.obj) return; const p=pose(it); it.obj.position.set(p.x,p.y+lift,p.z); it.obj.rotation.y=rad(p.r); }
-async function makeObj(it){ await loadModel(it.id); if(it.obj||!placed.includes(it)&&!(drag&&drag.it===it)) return;
+async function makeObj(it){ await loadModel(it.id); if(it.obj||!placed.includes(it)) return;   // only items in the room are drawn
   const o=instance(it.id); o.traverse(m=>{ m.userData.item=it; }); scene.add(o); it.obj=o; addLampLights(it); sync(it); updateLamps(); render(); }
 function dropObj(it){ if(it.obj){ scene.remove(it.obj); it.obj=null; it.lights=null; } }
 const surfRect = (c,s)=>{ const r=c.surfaces[s].rect; return {x0:r[0],x1:r[0]+r[2],z0:-(r[1]+r[3]),z1:-r[1]}; };
@@ -336,7 +336,7 @@ function startNew(id,ev){
   if(drag) return; ev.preventDefault();
   const it={uid:nextUid++,id,r:0}; setPlace(it,C(it).placement==="Wall"?{at:"wall",wall:"A",u:W/2,y:1.5}:{at:"floor",x:W/2,z:D/2,r:0});
   drag={it,isNew:true,before:snapshot(),home:null,sx:ev.clientX,sy:ev.clientY,moved:false,loose:true,off:{x:0,y:0}}; sPick();
-  loadModel(id).then(()=>{ if(drag&&drag.it===it) makeObj(it); });
+  loadModel(id);                                             // loads while the finger moves; drawn only once it is in the room (pointermove)
 }
 renderer.domElement.addEventListener("pointerdown",ev=>{
   if(drag) return; const h=itemUnder(ev.clientX,ev.clientY); if(!h) return;
@@ -357,7 +357,7 @@ addEventListener("pointermove",ev=>{
 function endDrag(){
   if(!drag) return; const d=drag; drag=null; shelf.classList.remove("drop"); const it=d.it, fam=family(it);
   const remove=()=>{ fam.forEach(dropObj); placed=placed.filter(q=>!fam.includes(q)); };
-  if(d.isNew&&!d.moved){ render(); return; }                // a tap on the shelf adds nothing: items come in only by dragging (owner 3 Dec)
+  if(d.isNew&&!d.moved) return;                              // a tap on the shelf adds nothing: items come in only by dragging (owner 3 Dec)
   if(!d.moved){ turnItem(it,d.before); render(); return; }
   if(d.over||(d.loose&&d.isNew)){ flyIcon(it.id,d.x,d.y); remove(); sAway(); if(!d.isNew) record(d.before); render(); return; }
   const goHome=()=>{ setPlace(it,d.home); sNo(); slideTo(it); render(); };
@@ -487,6 +487,7 @@ window.__dm = {
   look:()=>({...look}), canUndo:()=>undoStack.length>0, canRedo:()=>redoStack.length>0,
   screenOf:(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).project(camera), r=renderer.domElement.getBoundingClientRect(); return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]; },
   topOf:(uid,s=0)=>{ const p=byUid(uid), c=C(p), q=pose(p), rr=surfRect(c,s), o=turnXZ((rr.x0+rr.x1)/2,(rr.z0+rr.z1)/2,q.r); return [q.x+o.x,q.y+c.surfaces[s].height,q.z+o.z]; },
+  drawnItems:()=>scene.children.filter(o=>o.children.length&&(()=>{ let f=false; o.traverse(m=>{ if(m.userData.item) f=true; }); return f; })()).length,
   lampsOn:()=>placed.flatMap(p=>(p.lights||[]).filter(l=>l.visible&&l.intensity>0).map(l=>l.userData.kind)),
   sunIntensity:()=>sun.intensity, wallFinishRow:()=>finish.upper.toArray(), floorPieces:()=>room.children.filter(o=>o.userData.piece&&o.userData.piece.startsWith("Floor_")).map(o=>o.userData.piece),
 };

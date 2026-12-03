@@ -4,3 +4,4 @@
 - Models are parsed on first use (`loadModel`); anything that needs `it.obj` must wait for `makeObj`, or the item is not drawn yet.
 - Headless test browsers need `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` for WebGL (in `tools/flows.py`).
 - Vertex colours (AO, pattern slice, pattern strength) are stored linear in the pack's glTF; Godot turns them to sRGB on import and the pack's shader reads those. Always read them through sRGB, never raw.
+- Only items in `placed` are ever drawn (`makeObj` checks it): never create a model for a held item before it is in the room, or a drag that ends without placing leaves an item drawn that Clear and drags cannot reach.

@@ -82,6 +82,10 @@ def f_whole_game(q):
     # owner 3 Dec: "remove the auto-placement on click, only dragging": a tap on a shelf picture adds nothing
     q.mouse.click(*shelf_icon(q, 'CI_Kitchen_Kettle')); q.wait_for_timeout(250)
     report(len(items(q)) == 0, 'a tap on the shelf adds nothing', [i['id'] for i in items(q)])
+    # owner 3 Dec: "I still see items appear on click ... big items like a fridge don't disappear on Clear ... can't drag them":
+    # a finger held still on a shelf picture (long enough for the item to load), then lifted, leaves nothing drawn in the room
+    finger(q, shelf_icon(q, 'CI_Kitchen_Fridge_Retro'), shelf_icon(q, 'CI_Kitchen_Fridge_Retro'), steps=40)
+    report(q.evaluate("()=>__dm.drawnItems()") == 0 and not items(q), 'a held tap on the shelf draws nothing', q.evaluate("()=>__dm.drawnItems()"))
     # a table from the shelf to the floor: it stands on the floor, on the pack's 0.25 m grid
     place(q, 'CI_Kitchen_Table', [2.0, 0, 2.6]); t = item(q, 'CI_Kitchen_Table')
     c = cat(q, 'CI_Kitchen_Table'); h = footprint(c, t['r']) if t else (0, 0)
