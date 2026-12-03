@@ -127,6 +127,14 @@ def f_whole_game(q):
     # lamps light the room at night only (pack: lamp level 0 by day); a floor lamp is a lamp
     place(q, 'CI_Living_Lamp_Floor', [3.2, 0, 3.0]); tap(q, '#b-light-Night'); night = q.evaluate("()=>__dm.lampsOn()"); tap(q, '#b-light-Day'); day = q.evaluate("()=>__dm.lampsOn()")
     report(len(night) > 0 and len(day) == 0, 'lamps on at night, off by day', (night, day))
+    # owner 3 Dec: "make night less dark and evening less eveningy": their sun, sky light and sky colours are moved part of the way
+    # (the game's TOWARD_DAY) from the pack's preset to its Day; the lamps keep the preset's level
+    k, P, S = q.evaluate("()=>TOWARD_DAY"), q.evaluate("()=>DATA.presets"), q.evaluate("()=>SUN_SCALE"); seen = {}
+    for n in ('Evening', 'Night'):
+        tap(q, '#b-light-' + n); seen[n] = q.evaluate("()=>__dm.sunIntensity()")
+    want = {n: (P[n]['sun_intensity'] + (P['Day']['sun_intensity'] - P[n]['sun_intensity']) * k) * S for n in seen}
+    report(0 < k < 1 and all(abs(seen[n] - want[n]) < 1e-6 for n in seen), 'evening and night moved towards day', (k, seen, want))
+    tap(q, '#b-light-Day')
     # owner 3 Dec: "evening and night, the lamps have very excessive and unnatural light": each lamp's two lights are the pack's own
     # (its scene: the floor lamp's room light hangs at 1.36 m with energy 2, its shadow light at 1.34 m shines down in a 52.1 degree cone,
     # both fading by the square of the distance, the scene's attenuation 2)
