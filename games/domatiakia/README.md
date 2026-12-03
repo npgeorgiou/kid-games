@@ -3,7 +3,7 @@
 Decorate a small room in 3D. The player drags furniture and things from a shelf into a 4 x 4 m room seen from above at an angle, puts things on tables and shelves, hangs things on the walls, turns them with a tap and drags them back to the shelf to take them away. All models are from the pack **Cozy Interiors + Builder** by SENDU (itch.io; licence: use inside finished games, never given away on their own).
 
 ## How to play
-- **Add**: drag a picture from the shelf into the room. The eight buttons down the shelf's left side are the item groups (kitchen, living room, bedroom, bathroom, kids, office, café and bakery, decor), each showing 4 of its items, each cut to the item so it fills its quarter; slide the shelf up or down to see the rest.
+- **Add**: drag a picture from the shelf into the room. The eight buttons down the shelf's left side are the item groups (kitchen, living room, bedroom, bathroom, kids, office, café and bakery, decor), each showing 4 of its items, each cut to the item so it fills its quarter; the list holds furniture first, then rugs, wall things and things for tops, each from biggest to smallest; slide it up or down to see the rest.
 - **Move**: drag an item. While held it shows a green ghost where it fits and a red one where it does not, plus a faint copy where it will land if let go (the nearest free spot).
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
 - **Take away**: drag it onto the shelf; its picture flies back to its place there. A new item's picture follows the finger out of the shelf until the item stands in the room.
@@ -43,6 +43,5 @@ Prototype, playable: 288 items in 9 groups, the room flush left at full height a
 ## Task list
 - [ ] Wood planks easy to see: his pick (stronger planks pattern, wider boards, or joints drawn a pixel wide and darker); the pack's joints are 5 mm light lines, under a pixel at this size.
 - [ ] Buttons by the UI guide (his picks pending: the bottom-edge buttons, and a checklist gate on every change he sees).
-- [ ] Shelf items ordered biggest to smallest within their own kinds (furniture together, and so on).
 - [ ] Seats like the Stool's on other relevant surfaces (his yes to the Stool).
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.

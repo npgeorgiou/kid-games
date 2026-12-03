@@ -7770,13 +7770,17 @@ const icon = id=>"data:image/png;base64,"+DATA.icons[id];
 let group="Kitchen";
 // the shelf scrolls like a list (owner 3 Dec): a finger moving up or down scrolls it (the browser's own pan, touch-action: pan-y, which
 // cancels the pick-up); a finger moving sideways out to the room carries the item (standard technique for scroll lists with drag-out items)
+// the shelf's order (owner 4 Dec: "order them from biggest to smallest, inside their own sub categories"): by the pack's placement kind
+// (furniture on the floor, rugs, wall things, things for tops), then by size (the catalog's box: footprint times height), biggest first
+const SHELF_KINDS = ["Floor","Rug","Wall","Surface"], itemSize = e=>e.footprint[0]*e.footprint[1]*e.height;
+const shelfOrder = (a,b)=>SHELF_KINDS.indexOf(a.placement)-SHELF_KINDS.indexOf(b.placement)||itemSize(b)-itemSize(a);
 function drawShelf(){
   const gs=document.getElementById("groups"); gs.innerHTML="";
   for(const g of Object.keys(GROUPS)){ const b=document.createElement("button"); b.className=g===group?"on":""; b.dataset.group=g;
     for(const n of GROUP_PICTURES[g]){ const im=document.createElement("img"); im.dataset.id="CI_"+n; itemPicture("CI_"+n).then(src=>im.src=src); b.appendChild(im); }
     b.onclick=()=>{ group=g; drawShelf(); }; gs.appendChild(b); }
   grid.innerHTML=""; grid.scrollTop=0;
-  for(const e of DATA.items.filter(e=>GROUPS[group].includes(e.room))){ const im=document.createElement("img"); im.src=icon(e.id); im.draggable=false; im.dataset.id=e.id;
+  for(const e of DATA.items.filter(e=>GROUPS[group].includes(e.room)).sort(shelfOrder)){ const im=document.createElement("img"); im.src=icon(e.id); im.draggable=false; im.dataset.id=e.id;
     im.addEventListener("pointerdown",ev=>startNew(e.id,ev)); grid.appendChild(im); }
 }
 // an item's picture cut to the item (the pack's pictures keep an empty margin round it), so a group button's quarter shows the item itself

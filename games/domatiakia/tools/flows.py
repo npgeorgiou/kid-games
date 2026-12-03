@@ -229,6 +229,15 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
         const side=Math.max(w,h); return [i.dataset.id, Math.max(x1-x0+1,y1-y0+1)/side, n/(side*side)]; })""")
     small = [(i[3:], round(sp, 2), round(cv, 2)) for i, sp, cv in fill if sp < 0.97 or cv < 0.4]
     report(len(fill) == 32 and not small, 'every group picture fills its quarter', small)
+    # owner 4 Dec: "the items inside the shelf, order them from biggest to smallest, inside their own sub categories (I see furniture spread
+    # around)": in every group the shelf lists furniture on the floor, then rugs, then wall things, then things for tops (the pack's placement
+    # kinds), each kind from biggest to smallest (its box: footprint times height, the pack's catalog)
+    kind = {'Floor': 0, 'Rug': 1, 'Wall': 2, 'Surface': 3}; cat_ = {e['id']: e for e in q.evaluate("()=>DATA.items")}; disorder = []
+    for b in seen:
+        q.click('#groups button[data-group="%s"]' % b['g']); ids = q.evaluate("()=>[...document.querySelectorAll('#grid img')].map(i=>i.dataset.id)")
+        key = [(kind[cat_[i]['placement']], -cat_[i]['footprint'][0] * cat_[i]['footprint'][1] * cat_[i]['height']) for i in ids]
+        if key != sorted(key): disorder.append(b['g'])
+    report(not disorder, 'shelf items by kind, biggest first', disorder)
     # owner 4 Dec: "you have 2 drawers in the bedroom one": one tall cabinet (wardrobe or chest of drawers) among the bedroom's pictures
     bed = [i for i in next(b['ids'] for b in seen if b['g'] == 'Bedroom') if any(k in i for k in ('Wardrobe', 'Chest_Tall', 'Drawer'))]
     report(len(bed) == 1, 'the bedroom picture has one tall cabinet', bed)
