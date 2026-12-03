@@ -59,6 +59,10 @@ const SUN_SCALE = 1.0, AMBIENT_SCALE = 1.6, LAMP_SCALE = 2.5;   // light strengt
 const SAVE_KEY = "domatiakia-v1";
 const GROUPS = ["Kitchen","Living","Bedroom","Bathroom","Kids","Office","Cafe","Bakery","Decor"];
 const CAT = Object.fromEntries(DATA.items.map(e=>[e.id,e]));
+// the game's own tops, added to the catalog (owner 3 Dec, a test on the Stool): the pack gives seats none; this one is the model's flat
+// seat, measured from its mesh (a 0.28 m disc at 0.622 m), as the rect around it in the catalog's form
+const SEAT_TOPS = {CI_Kitchen_Stool:{rect:[-0.14,-0.14,0.28,0.28],height:0.622}};
+for(const [id,top] of Object.entries(SEAT_TOPS)) CAT[id].surfaces.push(top);
 const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);   // the test page runs faster (harness)
 
 // SECTION: RENDERER -- camera, sun, ambient, outline

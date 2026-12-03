@@ -102,6 +102,10 @@ def f_whole_game(q):
     # a stool let go on the table's spot lands next to it, not in it
     tt = item(q, 'CI_Kitchen_Table'); place(q, 'CI_Kitchen_Stool', [tt['pos']['x'], 0, tt['pos']['z']]); s = item(q, 'CI_Kitchen_Stool')
     report(bool(s) and not rule_breaks(q), 'stool on a taken spot lands at a free one', s and (s['pos'], rule_breaks(q)))
+    # owner 3 Dec: "no way to put these bottles on the chair ... make an experiment first, with that stool": the Stool's seat is a top (game's
+    # own, measured from the model's flat seat), so the bottles stand on it
+    place(q, 'CI_Bathroom_Bottle_Set', q.evaluate("(u)=>__dm.topOf(u,0)", s['uid'])); bt = item(q, 'CI_Bathroom_Bottle_Set')
+    report(bool(bt) and bt['on'] == 'CI_Kitchen_Stool', 'bottles on the stool', bt and (bt['at'], bt['on']))
     # the kettle dragged onto the shelf goes back to the pile
     k = item(q, 'CI_Kitchen_Kettle'); r = q.query_selector('#grid').bounding_box(); drag(q, grab_point(q, k), (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)); q.wait_for_timeout(300)
     report(item(q, 'CI_Kitchen_Kettle') is None, 'kettle back to the pile', [i['id'] for i in items(q)])
