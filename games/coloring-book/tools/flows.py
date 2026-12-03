@@ -1,5 +1,5 @@
 # Flow tests: what the owner does, in the running game: real page, real mouse drags at a real rate, real touches.
-# Each flow runs on a small test paper (?paper=WxH, owner 21 Nov: tests run in seconds) that holds just the part of the full 1600x1000 paper it uses:
+# Each flow runs on a small test paper (?paper=WxH, owner 21 Nov: tests run in seconds) that holds just the part of the full 1414x1000 (A4) paper it uses:
 # PAPER names the size and where that part starts (ox, oy), and the page gives it that part's canvas grain; flows keep full-paper coordinates and the helpers shift them. Speed and undo-room flows keep the full paper.
 # Colours are picked by their place in the Basic palette: 0 white, 1 black, 2 red, 3 orange, 4 yellow, 5 green, 6 blue, 7 purple, 8 pink, 9 brown (owner 21 Nov: every palette 10 colours).
 # Each flow starts from a fresh page with no saved pictures and prints PASS or FAIL, its name, and what was seen.
@@ -20,8 +20,11 @@ def scr(q, x, y): return q.evaluate("([x,y])=>__cb.screenOf(x,y)", [x - q.ox, y 
 
 def tap(q, bid):
     opener = {'size': 'size', 'brush': 'tool', 'speed': 'speed'}.get(bid.split('-')[0]) if '-' in bid else None  # owner 21 Nov: sizes and brushes are chosen in a popup; owner 3 Dec: a tool's brushes open from the tool
-    if opener == 'tool': opener = q.evaluate("()=>__cb.toolId(__cb.st.tool)")
-    if opener and not q.evaluate("(id)=>__cb.btn(id)", bid): p = q.evaluate("(id)=>__cb.btn(id)", opener); q.mouse.click(p[0], p[1]); time.sleep(0.1)
+    if bid.startswith('tool-'): opener = 'tools'  # owner 3 Dec: the tools open from one button
+    if opener == 'tool': opener = q.evaluate("()=>__cb.toolId(__cb.st.tool)")  # a tool's brushes open when he chooses the tool
+    if opener and not q.evaluate("(id)=>__cb.btn(id)", bid):
+        if opener.startswith('tool-'): tap(q, opener)
+        else: p = q.evaluate("(id)=>__cb.btn(id)", opener); q.mouse.click(p[0], p[1]); time.sleep(0.1)
     p = q.evaluate("(id)=>__cb.btn(id)", bid)
     if not p: raise RuntimeError('button %s not shown (tool %s, popup open: %s)' % (bid, q.evaluate("()=>__cb.st.tool"), q.evaluate("()=>!document.getElementById('pop').classList.contains('hide')")))
     q.mouse.click(p[0], p[1]); time.sleep(0.05)
@@ -947,8 +950,24 @@ PAPER['outline_modes'] = ('400x250', (600, 375))  # the middle of the paper, whe
 
 def paper_shown(q):  # the paper's part on screen: its box minus what is cut off, and the room between the tools and the palette column
     return q.evaluate("""()=>{const e=document.getElementById('paper'),r=e.getBoundingClientRect(),c=getComputedStyle(e).clipPath,m=/inset\\(([^)]*)\\)/.exec(c),v=m?m[1].split(' ').map(parseFloat):[0],t=v[0],rt=v[1]??t,b=v[2]??t,l=v[3]??rt,
-      g=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')),L=document.getElementById('left').getBoundingClientRect().right,R=document.getElementById('bottom').getBoundingClientRect().left;
+      g=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')),L=g,R=document.getElementById('bottom').getBoundingClientRect().left;
       return {x:r.left+l,y:r.top+t,w:r.width-l-rt,h:r.height-t-b,room:[L,R],g,H:innerHeight}}""")
+
+def f_paper_a4(q):  # owner 3 Dec: the paper is A4 (297 by 210 mm) on every screen, as big as the screen allows; the tools open from one button, so no column on the left
+    bad = []
+    for w, h in ((1920, 1200), (1920, 1080), (1536, 864), (1366, 768), (1280, 800), (1440, 960)):
+        q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3); r = paper_shown(q)
+        a4 = abs(r['w'] / r['h'] - 297 / 210) < 0.005; fills = r['h'] >= r['H'] - 3 * r['g'] or r['w'] >= r['room'][1] - r['room'][0] - 3 * r['g']
+        if not (a4 and fills): bad.append('%dx%d: paper %dx%d, room %d wide %d high' % (w, h, r['w'], r['h'], r['room'][1] - r['room'][0], r['H']))
+    q.set_viewport_size({'width': 1280, 'height': 800}); time.sleep(0.3)
+    report(not bad, 'paper: A4, as big as each screen allows', '%d screens wrong: %s' % (len(bad), bad))
+    tap(q, 'tools'); shown = q.evaluate("()=>[...document.querySelectorAll('#tools .btn')].filter(b=>b.getBoundingClientRect().width).length")
+    tap(q, 'tool-watercolor' if q.evaluate("()=>__cb.btn('tool-watercolor')") else q.evaluate("()=>document.querySelectorAll('#tools .btn')[1].dataset.id"))
+    after = q.evaluate("()=>[[...document.querySelectorAll('#tools .btn')].filter(b=>b.getBoundingClientRect().width).length, !document.getElementById('pop').classList.contains('hide')]")
+    report(shown > 1 and after == [0, True], 'tools: one button opens them; choosing one closes them and opens its brushes',
+           'tools shown after the tap %d; after choosing: tools shown %d, brushes open %s' % (shown, after[0], after[1]))
+FLOWS['paper_a4'] = f_paper_a4
+PAPER['paper_a4'] = ('1414x1000', (0, 0))  # the paper he paints on
 
 def f_outline_page_paper(q):  # owner 3 Dec: a page whose lines touch its edge gets a paper shaped like the page, as big as it can be; a page whose lines do not becomes one with the standard paper
     seen = {}
@@ -964,13 +983,14 @@ def f_outline_page_paper(q):  # owner 3 Dec: a page whose lines touch its edge g
             seen[kind] = (aspect < 0.01 and fills, '%s: paper %dx%d on screen, page %dx%d, fills the room %s' % (o['id'], r['w'], r['h'], f[2], f[3], fills))
         else:
             reaches = q.evaluate("""()=>{const W=__cb.CW,H=__cb.CH,A=__cb.area(2,2);if(!A)return false;for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x++)if(__cb.area(x,y)===A&&(!__cb.area(x+1,y)||!__cb.area(x,y+1)))return true;return false}""")
-            seen[kind] = (abs(r['w'] / r['h'] - 1.6) < 0.01 and reaches, '%s: paper %dx%d on screen, the paper round the page reaches its lines %s' % (o['id'], r['w'], r['h'], reaches))
+            seen[kind] = (abs(r['w'] / r['h'] - 297 / 210) < 0.01 and reaches,  # A4: 297 by 210 mm
+                          '%s: paper %dx%d on screen, the paper round the page reaches its lines %s' % (o['id'], r['w'], r['h'], reaches))
         if len(seen) == 2: break
     for kind, name in (('edge', 'outline: a page touching its edge is the paper, as big as it fits'), ('inside', 'outline: a page not touching its edge is one with the paper')):
         ok, what = seen.get(kind, (False, 'no such page among the first 8 of nature and pets'))
         report(ok, name, what)
 FLOWS['outline_page_paper'] = f_outline_page_paper
-PAPER['outline_page_paper'] = ('1600x1000', (0, 0))  # the paper he paints on
+PAPER['outline_page_paper'] = ('1414x1000', (0, 0))  # the paper he paints on
 
 # SECTION: WHOLE GAME -- one run in the order the child meets the game: painting, drawing tools, brush popup, buckets, palettes, picker, undo, stickers, guide, canvas, gallery, delete
 # Every other flow is a short separate test of how a tool looks or behaves, each on its own fresh paper, run at the same time as this one (owner 25 Nov).
@@ -997,4 +1017,4 @@ def f_whole_game(q):
         print('TIME   %-42s %.1f s' % (n, time.time() - t0))
 FLOWS = {'whole_game': f_whole_game, **FLOWS}
 KC_FLOWS = {n: FLOWS.pop(n) for n in [n for n in FLOWS if n.startswith('kc_')]}  # the tools page's tests time out together (Task list): run by name until they are faster
-PAPER['whole_game'] = ('1600x1000', (0, 0))  # the paper he paints on
+PAPER['whole_game'] = ('1414x1000', (0, 0))  # the paper he paints on

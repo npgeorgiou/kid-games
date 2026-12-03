@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:var(--g)}
 #left,#right,#bottom{flex-direction:column;top:0;bottom:0} /* owner 3 Dec: the palette is a column too, left of the right-hand buttons */
 .pair{display:flex;gap:var(--g)}
-#left .gap{height:calc(var(--g)*3)}
+#left{z-index:4} /* owner 3 Dec: the tools open as a column beside the right-hand buttons, over the palette, from one button */
 #tools{display:flex;flex-direction:column;gap:var(--g)}
 #tools .btn{width:var(--tb);height:var(--tb)}
 #corner{top:0;flex-direction:column}
@@ -67,7 +67,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 <canvas id="paper" class="pic"></canvas>
 <canvas id="stick" class="pic"></canvas>
 <canvas id="lines" class="pic"></canvas>
-<div id="left" class="bar"></div>
+<div id="left" class="bar hide"></div>
 <div id="right" class="bar"></div>
 <img id="guide" class="pic hide" alt="">
 <div id="pickpeek" class="hide"></div>
@@ -92,7 +92,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
     The size buttons and the mouse wheel are the brush's size. */
 
 // SECTION: SETUP -- picture size, colours, sizes
-const FW = 1600, FH = 1000; // the picture's size
+const FW = 1414, FH = 1000; // the picture's size: A4's shape, 297 by 210 mm (owner 3 Dec: A4 on every screen)
 // ?paper=400x250@600,375 gives the tests a smaller paper (owner 21 Nov: tests run in seconds): that part of the full paper
 const [CW, CH, OX, OY] = (/[?&]paper=(\d+)x(\d+)(?:@(\d+),(\d+))?/.exec(location.search) || [0, FW, FH]).slice(1).map((v) => +v || 0);
 const N = CW * CH;
@@ -381,13 +381,14 @@ function press(e, el, tap, drop) {
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 const toolsBox = left.appendChild(document.createElement('div')); toolsBox.id = 'tools';
-function makeTools() { // the tools in one column, in his order; a tap chooses the tool and opens its brushes beside it (owner 3 Dec), a second tap closes them
+function makeTools() { // the tools in one column, in his order, opened from one button (owner 3 Dec); a tap chooses the tool, closes the column and opens its brushes
   for (const b of [...toolsBox.children]) { b.remove(); buttons.splice(buttons.findIndex((o) => o.b === b), 1); }
-  for (const t of toolLayout) { const b = makeBtn(toolsBox, toolId(t.tool), TOOLS[t.tool], (e) => press(e, b, () => { st.tool = t.tool; chooseBrush().then(refresh); refresh(); if (t.tool === 'sticker') closePop(); else openBrushes(b); }, (under) => {
+  for (const t of toolLayout) { const b = makeBtn(toolsBox, toolId(t.tool), TOOLS[t.tool], (e) => press(e, b, () => { st.tool = t.tool; left.classList.add('hide'); chooseBrush().then(refresh); refresh(); if (t.tool === 'sticker') closePop(); else openBrushes(); }, (under) => {
     const to = under && under.closest('#tools .btn'), j = to ? toolLayout.findIndex((q) => toolId(q.tool) === to.dataset.id) : -1; if (j < 0 || to === b) return;
     toolLayout.splice(j, 0, toolLayout.splice(toolLayout.indexOf(t), 1)[0]); saveLayout(); makeTools(); refresh(); })); }
 }
 makeTools();
+const toolsBtn = makeBtn(right, 'tools', (c) => TOOLS[st.tool](c), () => { closePop(); left.classList.toggle('hide'); }); // the chosen tool; a tap opens or closes the tools
 const corner = document.body.appendChild(document.createElement('div')); corner.id = 'corner'; corner.className = 'bar'; // owner 3 Dec: the settings at the top right
 const speedBtn = makeBtn(corner, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
   const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
@@ -414,8 +415,7 @@ function openPop(anchor, fill) {
   const n0 = buttons.length; fill(box); for (let i = n0; i < buttons.length; i++) buttons[i].inPop = true;
   const a = anchor.getBoundingClientRect(), p = box.getBoundingClientRect(), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 10;
   let x, y; const arrow = document.createElement('div'); arrow.className = 'arrow'; pop.appendChild(arrow);
-  if (a.top > innerHeight * 0.75) { x = Math.min(innerWidth - p.width - g, Math.max(g, a.left + a.width / 2 - p.width / 2)); y = a.top - p.height - g * 1.6; arrow.className = 'arrow down'; Object.assign(arrow.style, { left: (a.left + a.width / 2) + 'px', top: (a.top - g * 1.6) + 'px' }); }
-  else { const toRight = a.left < innerWidth / 2; x = toRight ? a.right + g * 1.6 : a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); // a button on the left opens its popup to its right
+  { const toRight = a.left < innerWidth / 2; // every button sits in a column (owner 3 Dec: the palette a column too), so its popup opens to its side x = toRight ? a.right + g * 1.6 : a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); // a button on the left opens its popup to its right
     arrow.className = 'arrow ' + (toRight ? 'left' : 'right'); Object.assign(arrow.style, { left: (toRight ? a.right + g * 1.6 : a.left - g * 1.6) + 'px', top: (a.top + a.height / 2) + 'px' }); }
   Object.assign(box.style, { left: x + 'px', top: y + 'px' });
   for (let i = n0; i < buttons.length; i++) drawIcon(buttons[i]);
@@ -467,7 +467,7 @@ function brushPicture(p) { return (c) => { if (!p) return; const im = previewOf(
   if (isWet(p)) { c.save(); c.translate(6, 62); c.scale(0.42, 0.42); icon('drop', '#2f7fd0')(c); c.restore(); } }; } // owner 3 Dec: wet brushes marked with the drop
 const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, [6, 11, 17, 25, 36][size], 0, 7); c.fill(); };
 const PER_LINE = 10; // brushes a line in the popup at most; a longer row goes on in the next line
-const toolBtn = () => document.querySelector('#tools [data-id="' + toolId(st.tool) + '"]');
+const toolBtn = () => toolsBtn;
 function openBrushes(anchor = toolBtn()) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
   const t = toolOf(st.tool), chosen = presetOf(st.tool), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 8, bb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
   const n = Math.max(1, Math.min(PER_LINE, Math.max(...t.rows.map((r) => r.length)))), lines = t.rows.reduce((k, r) => k + Math.max(1, Math.ceil(r.length / PER_LINE)), 0);
@@ -548,7 +548,7 @@ const palBtn = makeBtn(bottom, 'palette', icon('palette', '#3a2a1a'), () => open
   const groups = [...new Set(PALETTES.map((p) => p.grp).filter(Boolean))].sort(), K = groups.length, inCol = (grp) => PALETTES.map((p, i) => [p, i]).filter(([p]) => p.grp === grp).sort((a, b) => a[0].at - b[0].at);
   const rows = Math.max(...groups.map((grp) => inCol(grp).length)), pic = PALETTES.findIndex((p) => p.fromPicture);
   const g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 8, PAD = 3, ROW = 5, COL = 22, TOP = 14;
-  const availW = innerWidth - 4 * g - 2 * g, availH = palBtn.getBoundingClientRect().top - 2.6 * g - 2 * g; // the screen beside and above the button, less the popup's own edge
+  const availW = innerWidth - 4 * g - 2 * g, availH = innerHeight - 2 * g - 2 * g; // the screen's height beside the button (it opens to its side, owner 3 Dec), less the popup's own edge
   const bw = Math.floor((availW - (K - 1) * COL - 2 - K * 2 * PAD) / K);
   const bh = Math.floor(Math.min(bw / 4, (availH - (pic >= 0 ? 2 * TOP + 2 : 0) - (rows + (pic >= 0)) * (2 * PAD + ROW)) / (rows + (pic >= 0))));
   const wrap = document.createElement('div'); wrap.className = 'palwrap'; wrap.style.gap = TOP + 'px'; box.appendChild(wrap);
@@ -607,9 +607,9 @@ function layout() {
   const root = document.documentElement.style; root.setProperty('--b', b + 'px'); root.setProperty('--g', g + 'px'); root.setProperty('--pb', pb + 'px');
   root.setProperty('--ro', RING.off * b + 'px'); root.setProperty('--rw', RING.w * b + 'px'); root.setProperty('--up', RING.up);
   const n = toolLayout.length, tb = Math.min(b, Math.floor((vh - (n + 1) * g) / n)); root.setProperty('--tb', tb + 'px'); // owner 3 Dec: the tools in one column, smaller if the screen is short
-  left.style.left = g + 'px'; right.style.right = g + 'px'; Object.assign(corner.style, { right: g + 'px', top: g + 'px' });
+  left.style.right = (2 * g + b) + 'px'; right.style.right = g + 'px'; Object.assign(corner.style, { right: g + 'px', top: g + 'px' });
   Object.assign(bottom.style, { right: (2 * g + b) + 'px', top: g + 'px', bottom: g + 'px', width: pb + 'px' });
-  const x0 = 2 * g + tb, x1 = vw - 3 * g - b - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
+  const x0 = g, x1 = vw - 3 * g - b - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
   const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - rw * s) / 2 - rx * s, T = y0 + (y1 - y0 - rh * s) / 2 - ry * s, cut = 'inset(' + [ry * s, (CW - rx - rw) * s, (CH - ry - rh) * s, rx * s].map((v) => v + 'px').join(' ') + ')';
   for (const el of [view, document.getElementById('stick'), linesCv, guideImg]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut });
   closePop(); refresh();
@@ -929,7 +929,7 @@ requestAnimationFrame(frame);
 // SECTION: TEST HOOKS -- read-only views for the flow tests
 window.__cb = { CW, CH, st, undoStack, get stickers() { return stickers; }, get cur() { return cur; }, ready: false,
   screenOf(x, y) { const r = view.getBoundingClientRect(); return [r.left + x * r.width / CW, r.top + y * r.height / CH]; },
-  btn(id) { const b = document.querySelector('[data-id="' + id + '"]'); if (!b || b.classList.contains('hide')) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
+  btn(id) { const b = document.querySelector('[data-id="' + id + '"]'); const r = b && b.getBoundingClientRect(); if (!r || !r.width) return null; /* not shown: hidden, or in a closed column */ return [r.left + r.width / 2, r.top + r.height / 2]; },
   shown(x, y) { const X = Math.round(x), Y = Math.round(y); if (X < 0 || Y < 0 || X >= CW || Y >= CH) return [0, 0, 0]; const i = (Y * CW + X) * 4, d = screen.data; return [d[i], d[i + 1], d[i + 2]]; }, // what the paper shows there
   palIndex(n) { return PALETTES.findIndex((p) => p.name === n); }, color() { return colorOf(st.color).map((v) => Math.round(v * 255)); }, pal(i) { return PALETTES[i] && PALETTES[i].colors; },
   tools: () => toolLayout.map((t) => [t.tool, t.rows.flat()]), toolId, brushReady, brushId: () => brushFor && brushFor.id, // the tools and brushes, and the brush ready to paint
