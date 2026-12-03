@@ -83,6 +83,7 @@ Based on Disney's twelve principles of animation, as applied to interfaces:
 - **Nothing to touch at the bottom edge.** Children rest their wrists on the bottom edge of a tablet, so buttons and pieces there get pressed by accident.
 - **Simple gestures.** Tap and drag only. No double taps, pinches, long presses or multi-finger gestures.
 - **Pictures of the thing, checked twice.** Every picture shows a real object: no letters, no abstract arrows or marks. Check each picture twice before using it: can he say what it shows, and can he say what it does here? If either takes more than a moment, redraw it. A button shows its result: what you give and what you get.
+- **Standard icons from the icon libraries.** Button icons come from the libraries in `tools/icons/` (see its README): standard icons people know (save, load, undo, redo, settings). Draw one by hand only when none fits.
 - **Familiar pictures.** Use objects he knows from the world (a jar, a coin, a hand, a star) rather than abstract symbols.
 - **Reward completion.** Finishing something is celebrated with a visual, animation and sound.
 

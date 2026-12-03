@@ -6,6 +6,8 @@ Game design rules (product rules, quantities, periods, tech, design sheet, game 
 
 UI design guidelines: `tools/ui-design/README.md`. Read them and follow them, checklist included, before designing or changing anything a player sees or hears.
 
+Icon libraries: `tools/icons/` (three packs, see its README). Button icons come from them (owner 3 Dec).
+
 ## Start of every chat
 
 1. Attach the repo with `add_repo` (push access). If it or a push is refused, retry once before saying anything about access. Then turn on the commit gate: `git config core.hooksPath .githooks`.
