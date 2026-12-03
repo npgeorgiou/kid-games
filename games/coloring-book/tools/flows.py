@@ -943,15 +943,18 @@ def undone(q, xa, xb, y):  # undo, and wait until both areas show bare paper aga
 def set_mode(q, m):
     for _ in range(3):
         if q.evaluate("()=>__cb.outline().mode") == m: return
-        tap(q, 'fillmode'); time.sleep(0.05)
+        hold(q, 'pages', 0.6); time.sleep(0.05)  # owner 3 Dec: holding the star page goes round the modes, as a bucket goes round its amounts
 
 def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anywhere with the lines kept on top; a stroke stays in its area; fill the area (at the chosen brush size)
     plain(q); tap(q, 'color-1'); outline_page(q); at = two_areas(q)
     if not at: report(False, 'outline: a row with two areas on the test paper', 'none found'); return
     xa, xl, xb, y = at; order = []
-    for _ in range(3): tap(q, 'fillmode'); time.sleep(0.05); order.append(q.evaluate("()=>__cb.outline().mode"))
+    pic = "()=>{const c=document.querySelector('[data-id=\"pages\"] canvas');return c.toDataURL().length+':'+c.toDataURL().slice(-40)}"; pics, opened = [], []
+    for _ in range(3):  # owner 3 Dec: "only one is needed, the star one. pressing it as one presses the buckets, rotates through the 3 states", each shown by its own picture
+        hold(q, 'pages', 0.6); time.sleep(0.05); order.append(q.evaluate("()=>__cb.outline().mode")); pics.append(q.evaluate(pic)); opened.append(q.evaluate("()=>!document.getElementById('pages').classList.contains('hide')"))
     k = order.index('free') if 'free' in order else 0
-    report(order[k:] + order[:k] == ['free', 'lock', 'bucket'], 'outline: the button goes round paint anywhere, stay in the area, fill', 'modes after each tap %s' % order)
+    report(order[k:] + order[:k] == ['free', 'lock', 'bucket'] and len(set(pics)) == 3 and not any(opened) and not q.evaluate("(id)=>__cb.btn(id)", 'fillmode'),
+           'outline: holding the star page goes round paint anywhere, stay in the area, fill, each its own picture; one button', 'modes after each hold %s, pictures differ %s, pictures opened %s' % (order, len(set(pics)) == 3, opened))
     line_on_top = "([x,y])=>document.getElementById('lines').getContext('2d').getImageData(x-%d,y-%d,1,1).data[3]" % (q.ox, q.oy)
     set_mode(q, 'free'); drag(q, [(xa, y), (xb, y)])
     report(painted(q, xa, y) and painted(q, xb, y) and q.evaluate(line_on_top, [xl, y]) == 255, 'outline, paint anywhere: a stroke crosses the line, the line stays on top',

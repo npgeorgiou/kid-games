@@ -278,7 +278,7 @@ let painter = null; // the one pointer that paints
 function toPaper(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height }; }
 function paintDown(e) {
   e.preventDefault();
-  if (painter !== null || dragging || filling) return;
+  if (painter !== null || filling) return;
   const p = toPaper(e);
   if (st.picking) { painter = e.pointerId; view.setPointerCapture(e.pointerId); showPeek(e); return; } // the colour picker (as Procreate's eyedropper): touch, slide onto the colour, lift to pick (owner 24 Nov: a touch screen has no mouse to move)
   if (outline.id && outline.mode === 'bucket') { bucketFill(p); return; } // OUTLINE: a tap fills the area with the brush chosen
@@ -461,13 +461,15 @@ const guideBtn = makeBtn(right, 'guide', (c) => icon(guide.src && !guide.on ? 'e
     makeBtn(r, 'guide-remove', icon('x-circle', '#b03020'), () => { guide.src = null; showGuide(); closePop(); refresh(); isChanged = true; changed(); });
   });
 });
-const PAGE_ICON = (c) => { // an outline picture being coloured in: a white page, a star in black outline, its left half filled
+const MODES = ['free', 'lock', 'bucket']; // owner 3 Dec: one button going round three: paint anywhere (the lines stay on top), a stroke stays in its area, a tap fills the area
+const PAGE_ICON = (c) => { // owner 3 Dec: the star page shows the mode: a yellow stroke through the page and the star (paint anywhere), the stroke kept inside the star (stay in the area), the star filled (fill)
   c.fillStyle = '#fff'; c.fillRect(20, 12, 60, 76); c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.strokeRect(20, 12, 60, 76);
   const star = new Path2D(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 26; star[k ? 'lineTo' : 'moveTo'](50 + Math.cos(a) * r, 52 + Math.sin(a) * r); } star.closePath();
-  c.save(); c.clip(star); c.fillStyle = '#f4b43a'; c.fillRect(20, 20, 30, 70); c.restore(); c.lineWidth = 4.5; c.lineJoin = 'round'; c.stroke(star); };
-makeBtn(right, 'pages', PAGE_ICON, () => openPages()); // outline pictures to colour in (OUTLINE)
-const MODES = ['free', 'lock', 'bucket']; // owner 3 Dec: one button going round three: paint anywhere (the lines stay on top), a stroke stays in its area, a tap fills the area
-const fillBtn = makeBtn(right, 'fillmode', (c) => icon({ free: 'lock-simple-open', lock: 'lock-simple', bucket: 'paint-bucket' }[outline.mode], '#3a2a1a')(c), () => { outline.mode = MODES[(MODES.indexOf(outline.mode) + 1) % MODES.length]; closePop(); refresh(); });
+  const band = () => { c.beginPath(); c.moveTo(14, 78); c.lineTo(28, 92); c.lineTo(86, 34); c.lineTo(72, 20); c.closePath(); }; // a diagonal stroke, corner to corner
+  c.save(); c.beginPath(); c.rect(20, 12, 60, 76); c.clip(); c.fillStyle = '#f4b43a';
+  if (outline.mode === 'free') { band(); c.fill(); } else { c.clip(star); if (outline.mode === 'bucket') c.fillRect(0, 0, 100, 100); else { band(); c.fill(); } }
+  c.restore(); c.lineWidth = 4.5; c.lineJoin = 'round'; c.stroke(star); };
+makeBtn(right, 'pages', PAGE_ICON, () => startHold((n) => { outline.mode = MODES[(MODES.indexOf(outline.mode) + 1) % MODES.length]; refresh(); }, () => openPages())); // a tap: the outline pictures (OUTLINE); holding goes round the modes
 makeBtn(right, 'undo', icon('arrow-u-up-left', '#3a2a1a'), () => undo());
 makeBtn(right, 'new', icon('file-plus', '#3a2a1a'), () => newPicture());
 makeBtn(right, 'gallery', icon('images', '#3a2a1a'), () => openGallery());
@@ -481,7 +483,13 @@ function redraw(b) { const o = buttons.find((q) => q.b === b); if (o) drawIcon(o
 const binDraw = (b) => (c) => (delArmed === b ? icon('check-fat', '#fff') : icon('trash', '#b03020'))(c);
 const delBtn = makeBtn(right, 'delete', (c) => binDraw(delBtn)(c), () => { if (delArmed === delBtn) { disarmDelete(); deletePicture(); } else armDelete(delBtn); });
 // Paint pots: a tap picks the colour and keeps the dots; holding sets 1, 2, 3 dots of paint, one more each half second (owner 21 Nov).
-let potHold = null, potT0 = 0, pots = [];
+// Holding a button goes round its states, one step each HOLD_STEP ms (owner 21 Nov: the buckets' amounts; owner 3 Dec: the outline modes); a press let go before the first step is a tap
+const HOLD_STEP = 500; let hold = null, pots = [];
+function startHold(step, tap) { stopHold(); hold = { t0: performance.now(), n: 0, step, tap }; hold.timer = setInterval(holdTick, 50); }
+function holdTick() { if (!hold) return; const n = Math.floor((performance.now() - hold.t0) / HOLD_STEP); while (hold.n < n) hold.step(++hold.n); }
+function stopHold() { if (hold) clearInterval(hold.timer); hold = null; }
+addEventListener('pointerup', () => { if (!hold) return; holdTick(); const tap = hold.n === 0 && hold.tap; stopHold(); if (tap) tap(); }); // also when the page was too busy to look while it was held
+addEventListener('pointercancel', stopHold);
 function makePots() {
   for (const b of pots) { b.remove(); const i = buttons.findIndex((o) => o.b === b); if (i >= 0) buttons.splice(i, 1); }
   pots = colorsNow().map((col, i) => makeBtn(bottom, 'color-' + i, (c) => { // a paint bucket, filled a third, two thirds or to the top (owner 21 Nov)
@@ -492,8 +500,8 @@ function makePots() {
     c.save(); body(); c.clip(); const top = 90 - 56 * lv / 3; c.fillStyle = col; c.fillRect(0, top, 100, 100); c.restore();
     body(); c.lineWidth = 4; c.strokeStyle = '#5a4a3a'; c.stroke();
   }, () => { // owner 21 Nov: a tap gives a full brush; holding on goes round: a third, two thirds, full, a third, ... one step each half second
-    if (st.color === i) st.load = 3; st.color = i; refresh(); clearInterval(potHold); // owner 21 Nov: another colour keeps the paint amount; a tap on the chosen colour fills it
-    potT0 = performance.now(); potHold = setInterval(holdLevel, 50);
+    if (st.color === i) st.load = 3; st.color = i; refresh(); // owner 21 Nov: another colour keeps the paint amount; a tap on the chosen colour fills it
+    startHold((n) => { st.load = ((n - 1) % 3) + 1; refresh(); });
   }, 'pot'));
   bottom.appendChild(palBtn);
 }
@@ -502,9 +510,6 @@ const colorsNow = () => { // owner 23 Nov 10:27: white and black always the firs
   const own = PALETTES[st.palette].colors, gap = (k, w) => Math.hypot(...k.map((v, i) => v - w[i]));
   const nearest = (w) => { const k = own.reduce((a, c) => (gap(c, w) < gap(a, w) ? c : a)); return gap(k, w) < 0.08 ? k : null; }, w = nearest(WHITE), b = nearest(BLACK);
   return [w || WHITE, b || BLACK].concat(own.filter((k) => k !== w && k !== b)); };
-function holdLevel() { const n = Math.floor((performance.now() - potT0) / 500); if (n < 1) return; const lv = ((n - 1) % 3) + 1; if (lv !== st.load) { st.load = lv; refresh(); } } // the level for how long the bucket is held
-addEventListener('pointerup', () => { if (potHold) holdLevel(); clearInterval(potHold); potHold = null; }); // also when the page was too busy to look while it was held
-addEventListener('pointercancel', () => { clearInterval(potHold); potHold = null; });
 const palBtn = makeBtn(bottom, 'palette', icon('palette', '#3a2a1a'), () => openPop(palBtn, (box) => { // on top only a guide picture's palette, beside a copy of the picture; below four columns of 12, his own palettes (owner 22 Nov, 23 Nov 10:27)
   // owner 23 Nov: each palette one long bar of colour stripes, the bars big and close together, as much of the screen as there is; a line after column 1 and where the list says
   const groups = [...new Set(PALETTES.map((p) => p.grp).filter(Boolean))].sort(), K = groups.length, inCol = (grp) => PALETTES.map((p, i) => [p, i]).filter(([p]) => p.grp === grp).sort((a, b) => a[0].at - b[0].at);
@@ -549,7 +554,6 @@ function refresh() {
     o.b.classList.toggle('on', id === toolId(t) || id === 'color-' + st.color || (id === 'pick' && (st.color === 'pick' || st.picking)) || (id === 'guide' && guide.src && guide.on)); }
   for (let i = buttons.length - 1; i >= 0; i--) if (!buttons[i].b.isConnected) buttons.splice(i, 1); // gallery buttons gone with the gallery
   buttons.find((o) => o.b === sizeBtn).draw = sizeDraw(st.size);
-  fillBtn.classList.toggle('hide', !outline.id);
   sizePots();
   for (const o of buttons) if (!o.inPop && !o.inGal && !o.b.classList.contains('hide')) drawIcon(o);
 }
