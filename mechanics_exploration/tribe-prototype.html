@@ -35,8 +35,8 @@
  every person has three sockets (red, green, blue); a gem lets that person work gears of its colour; gems come from
  year missions and from growing up.
  STAND-INS (not decided): the land places, the seasons they give in, size 1 for every place, the tribe and its gems,
- the hand, 1 food per person per season, winter warmth 1 burning wood per person, a hungry or cold person sleeps the
- next season, her hut needs burning wood of size 2, the wolf (comes in autumn) runs from burning wood of size 1
+ the hand, 1 food per person per season, winter warmth 1 burning wood per person. Food and warmth are shared (owner 3 Dec); if either is short, one
+ person, picked at random, is sick the next season: their pieces stay on the map but do not work; her hut needs burning wood of size 2, the wolf (comes in autumn) runs from burning wood of size 1
  (fire scares wolves), the mission reward (the baby and one gem), growing up (each child gains one gem at year end).
  Model, in three parts:
  1. The arrangement: a red gear on a land place, a road from it to the camp, the hut or the wolf, gears on the road;
@@ -108,30 +108,32 @@ const WOLF_COMES=2;
 const S={year:1,season:0,phase:'arrange',store:[],hutWarm:false,missionDone:false,babyBorn:false,wolf:'away',pendingGems:[],
   roads:{},// land id -> hexes from the land place to a target
   gears:HAND.map((type,i)=>({id:i,type,hex:null,person:null})),
-  people:[{pic:'🤰',gems:{red:1,green:0,blue:1},child:false,asleep:0},{pic:'👨',gems:{red:1,green:0,blue:1},child:false,asleep:0},
-          {pic:'👵',gems:{red:0,green:1,blue:1},child:false,asleep:0},{pic:'🧒',gems:{red:0,green:0,blue:1},child:true,asleep:0}]};
+  people:[{pic:'🤰',gems:{red:1,green:0,blue:1},child:false,sick:0},{pic:'👨',gems:{red:1,green:0,blue:1},child:false,sick:0},
+          {pic:'👵',gems:{red:0,green:1,blue:1},child:false,sick:0},{pic:'🧒',gems:{red:0,green:0,blue:1},child:true,sick:0}]};
 const landAt=h=>Object.keys(LAND).find(k=>LAND[k].hex===h);
 const wolfHere=()=>S.wolf==='here';
 const isTarget=h=>h===CAMP||h===HUT||(h===WOLF&&wolfHere());
 const roadEnd=id=>S.roads[id][S.roads[id].length-1];
 const roadsTo=end=>Object.keys(S.roads).filter(k=>roadEnd(k)===end);
-const active=id=>LAND[id].seasons.includes(S.season);
+const active=id=>LAND[id].seasons.includes(S.season);// the place gives something this season
+const works=g=>!!g&&!S.people[g.person].sick;// a piece works when its person is not sick
+const runs=id=>active(id)&&works(gearOn(LAND[id].hex));// a chain runs when its place gives and its basket is worked
 const roadHexes=()=>{const s=new Set();for(const k in S.roads)S.roads[k].forEach(h=>s.add(h));return s};
-const activeHexes=()=>{const s=new Set();for(const k in S.roads)if(active(k))S.roads[k].forEach(h=>s.add(h));return s};
+const activeHexes=()=>{const s=new Set();for(const k in S.roads)if(runs(k))S.roads[k].forEach(h=>s.add(h));return s};
 const gearOn=h=>h?S.gears.find(g=>g.hex===h):undefined;// off the map there is no piece
 const busy=()=>new Set(S.gears.filter(g=>g.hex).map(g=>g.person));
 const gemCount=p=>p.gems.red+p.gems.green+p.gems.blue;
 function canPlace(type,h){if(!h||gearOn(h))return false;if(GEARS[type].colour==='red')return!!landAt(h);
   return roadHexes().has(h)&&!landAt(h)&&!isTarget(h)}
 function workerFor(type){const c=GEARS[type].colour,b=busy();// the free, awake person with this gem who has the fewest other gems
-  return S.people.map((p,i)=>({p,i})).filter(({p,i})=>p.gems[c]&&!p.asleep&&!b.has(i)).sort((a,b)=>gemCount(a.p)-gemCount(b.p))[0]}
+  return S.people.map((p,i)=>({p,i})).filter(({p,i})=>p.gems[c]&&!p.sick&&!b.has(i)).sort((a,b)=>gemCount(a.p)-gemCount(b.p))[0]}
 // what a chain brings this season, worked out the same way the run does it
 function applyGear(t,g){const G=GEARS[g.type];if(G.size)t.size=Math.max(1,Math.round(t.size*G.size));else t.hot=G.hot}
-function simulate(id){const l=LAND[id],t={pic:l.item,food:l.food,size:1,hot:null};for(const h of S.roads[id].slice(1)){const g=gearOn(h);if(g)applyGear(t,g)}return t}
+function simulate(id){const l=LAND[id],t={pic:l.item,food:l.food,size:1,hot:null};for(const h of S.roads[id].slice(1)){const g=gearOn(h);if(works(g))applyGear(t,g)}return t}
 const fulfils=(t,n)=>t.pic===n.pic&&t.size>=n.size&&t.hot===n.hot;
-const willMeet=(end,n)=>roadsTo(end).some(k=>active(k)&&fulfils(simulate(k),n));
+const willMeet=(end,n)=>roadsTo(end).some(k=>runs(k)&&fulfils(simulate(k),n));
 // what the camp will have at the end of this season: the store plus what the chains to the camp bring
-function foresee(){const arriving=roadsTo(CAMP).filter(active).map(simulate);
+function foresee(){const arriving=roadsTo(CAMP).filter(runs).map(simulate);
   const food=[...S.store,...arriving.filter(t=>t.food)].flatMap(t=>Array(t.size).fill(t.pic));
   return{food,warmth:arriving.filter(t=>!t.food&&t.hot===true).reduce((a,t)=>a+t.size,0)}}
 
@@ -156,9 +158,11 @@ function gearTile(type,x,y,parent,opts={}){const G=GEARS[type],gp=el('g',{transf
   if(G.size){const out=G.size>1;for(const[dx,dy]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const a=out?30:38,b=out?38:30;
     el('line',{x1:dx*a,y1:dy*a,x2:dx*b,y2:dy*b,stroke:COLOUR.blue,'stroke-width':6,'stroke-linecap':'round'},gp)}}
   return gp}
-// a target's need inside its own hex, beside the target: the thing that has to arrive, at its size; a tick when a chain brings it
+// what a target wants: the thing, at its size, in a thought bubble beside it; a tick when a chain brings it
+function wish(n,x,y,met,parent){const b=el('g',{transform:`translate(${x},${y})`,filter:'url(#flat)'},parent),r=thingSize(n.size)/2+10;
+  const cloud={fill:'#fff',stroke:'#c9b48c','stroke-width':2};el('circle',Object.assign({cx:-r-6,cy:r*.7,r:4},cloud),b);el('circle',Object.assign({cx:-r+2,cy:r*.45,r:7},cloud),b);el('circle',Object.assign({r},cloud),b);
+  thing(n,0,0,b);if(met)emoji('✅',r*.75,-r*.75,24,b);return b}
 function targetNeeds(){return[[HUT,S.year===1&&!S.hutWarm?NEEDS.hut:null],[WOLF,wolfHere()?NEEDS.wolf:null]].filter(([,n])=>n)}
-const bringing=(end,n)=>{const ts=roadsTo(end).filter(active).map(simulate);return ts.find(t=>fulfils(t,n))||ts[0]||null};
 function drawMap(){L.map.innerHTML='';L.marks.innerHTML='';const w=HEX*Math.sqrt(3),season=SEASON_NAMES[S.season];
   for(const k of ALL){const c=center(k);el('image',{href:TILES[season][tileOf(k)],x:c.x-w/2,y:c.y-HEX,width:w,height:2*HEX},L.map)}
   for(const id in LAND){const l=LAND[id],c=center(l.hex),on=active(id);
@@ -171,39 +175,40 @@ function drawMap(){L.map.innerHTML='';L.marks.innerHTML='';const w=HEX*Math.sqrt
   const needs=Object.fromEntries(targetNeeds());
   for(const[end,pic]of[[CAMP,'⛺'],[HUT,'🛖'],[WOLF,wolfHere()?'🐺':null]]){if(!pic)continue;const c=center(end),n=needs[end];
     emoji(pic,c.x-(n?24:0),c.y,ICON*1.4,L.marks);
-    if(n){thing(n,c.x+30,c.y,L.marks,{ghost:true});if(willMeet(end,n))emoji('✅',c.x+30,c.y-HEX*.55,26,L.marks)}}
+    if(n)wish(n,c.x+30,c.y-6,willMeet(end,n),L.marks)}
   if(S.hutWarm){const c=center(HUT);emoji('🔥',c.x+34,c.y+30,PERSON,L.marks)}}
 function drawRoads(){L.roads.innerHTML='';
-  for(const id in S.roads){const hs=S.roads[id];if(hs.length<2)continue;const pts=hs.map(h=>{const c=center(h);return c.x+','+c.y}).join(' '),on=active(id);
+  for(const id in S.roads){const hs=S.roads[id];if(hs.length<2)continue;const pts=hs.map(h=>{const c=center(h);return c.x+','+c.y}).join(' '),on=runs(id);
     el('polyline',{points:pts,fill:'none',stroke:on?'#8a6a3a':'#8f8f8f','stroke-width':24,'stroke-linecap':'round','stroke-linejoin':'round'},L.roads);
     el('polyline',{points:pts,fill:'none',stroke:on?'#efdcb2':'#d4d4d4','stroke-width':14,'stroke-linecap':'round','stroke-linejoin':'round'},L.roads)}}
 // a piece on the map: in the middle of its hex, its person at the lower right
 function drawPlaced(){L.placed.innerHTML='';const on=activeHexes();
-  for(const g of S.gears){if(!g.hex)continue;const c=center(g.hex),land=landAt(g.hex),idle=land?!active(land):!on.has(g.hex);
+  for(const g of S.gears){if(!g.hex)continue;const c=center(g.hex),land=landAt(g.hex),idle=!works(g)||(land?!runs(land):!on.has(g.hex));
     gearTile(g.type,c.x,c.y,L.placed,{grey:idle});
     emoji(S.people[g.person].pic,c.x+HEX*.5,c.y+HEX*.42,PERSON,L.placed,idle?GREY:NOTHING)}}
 function socket(x,y,colour,full,parent){el('circle',{cx:x,cy:y,r:12,fill:full?COLOUR[colour]:'#fff8ea',stroke:COLOUR[colour],'stroke-width':4},parent);if(full)el('circle',{cx:x-4,cy:y-4,r:3.5,fill:'#ffffffaa'},parent)}
 const ROW_Y=i=>205+i*84,NEEDS_Y=()=>ROW_Y(S.people.length)-24,SLOT_STEP=50,slotX=i=>72+i*SLOT_STEP;
-function slot(x,y,pic,state,parent){// a plate or a fire place: full, foreseen (faded) or missing (dashed red)
-  el('circle',{cx:x,cy:y,r:21,fill:'#fffdf6',stroke:state==='missing'?'#c8553d':'#b8935a','stroke-width':state==='missing'?3:2,'stroke-dasharray':state==='missing'?'6 5':''},parent);
-  if(pic)emoji(pic,x,y,28,parent,{opacity:state==='foreseen'?.5:1})}
-// the season's needs, under the people, one card each: a plate per person, a fire place per person in winter,
-// and each mission target with what has to arrive beside what the chains bring. Green card: met. Red: not yet.
-function needCards(){const f=S.phase==='arrange'?foresee():null,cards=[],ppl=S.people;
-  const plates=ppl.map((p,i)=>p.plate!==undefined?{pic:p.plate,state:p.plate?'full':'missing'}:f?{pic:f.food[i],state:f.food[i]?'foreseen':'missing'}:null);
-  if(plates.every(Boolean))cards.push({kind:'slots',slots:plates});
-  if(S.season===3&&S.phase!=='gems'){const fires=ppl.map((p,i)=>p.warm!==undefined?{pic:p.warm?'🔥':null,state:p.warm?'full':'missing'}:f?{pic:i<f.warmth?'🔥':null,state:i<f.warmth?'foreseen':'missing'}:null);
-    if(fires.every(Boolean))cards.push({kind:'slots',slots:fires})}
-  for(const[end,n]of targetNeeds())cards.push({kind:'target',pic:end===HUT?'🛖':'🐺',need:n,comes:S.phase==='arrange'?bringing(end,n):null,met:willMeet(end,n)});
-  for(const c of cards)if(c.kind==='slots')c.met=c.slots.every(s=>s.pic);
+// a plate: empty, or with food on it (see-through while it is only foreseen); a fire place: wood, burning when warmed
+function slot(kind,x,y,pic,state,parent){const seen=state==='foreseen'?{opacity:.55}:NOTHING;
+  if(kind==='plate'){el('circle',{cx:x,cy:y,r:21,fill:'#fff',stroke:'#c9b48c','stroke-width':2,filter:'url(#flat)'},parent);el('circle',{cx:x,cy:y,r:13,fill:'none',stroke:'#e6dcc8','stroke-width':2},parent);if(pic)emoji(pic,x,y,26,parent,seen)}
+  else{emoji('🪵',x,y+6,28,parent,pic?NOTHING:GREY);if(pic)emoji('🔥',x,y-10,30,parent,seen)}}
+// the season's needs, under the people: a plate per person, a fire place per person in winter, and what each mission
+// target wants. Food and warmth are shared. Green card: met. Red: not yet.
+function needCards(){const f=S.phase==='arrange'?foresee():null,n=S.people.length,cards=[],winter=S.season===3&&S.phase!=='gems';
+  const plates=S.meal?S.meal.map(pic=>({pic,state:pic?'full':'missing'})):f?[...Array(n)].map((_,i)=>({pic:f.food[i],state:f.food[i]?'foreseen':'missing'})):null;
+  if(plates)cards.push({kind:'plate',slots:plates});
+  if(winter){const fires=S.fire?S.fire.map(w=>({pic:w,state:w?'full':'missing'})):f?[...Array(n)].map((_,i)=>({pic:i<f.warmth,state:i<f.warmth?'foreseen':'missing'})):null;
+    if(fires)cards.push({kind:'fire',slots:fires})}
+  for(const[end,need]of targetNeeds())cards.push({kind:'target',pic:end===HUT?'🛖':'🐺',need,met:willMeet(end,need)});
+  for(const c of cards)if(c.slots)c.met=c.slots.every(s=>s.pic);
   return cards}
-const CARD_H=t=>t.kind==='slots'?60:96;
+const CARD_H=c=>c.kind==='target'?96:64;
 function drawNeeds(){let y=NEEDS_Y();
   for(const c of needCards()){const h=CARD_H(c),b=el('g',{transform:`translate(0,${y})`},L.panel);
     el('rect',{x:40,y:0,width:258,height:h,rx:16,fill:c.met?'#e6f3df':'#fbe3dc',stroke:c.met?'#4f9a43':'#c8553d','stroke-width':2},b);
-    if(c.kind==='slots')c.slots.forEach((s,i)=>slot(slotX(i),h/2,s.pic,s.state,b));
-    else{emoji(c.pic,78,h/2,ICON,b);thing(c.need,160,h/2,b,{ghost:true});if(c.comes)thing(c.comes,240,h/2,b,{faded:true})}
-    c.y=y;y+=h+8}
+    if(c.slots)c.slots.forEach((s,i)=>slot(c.kind,slotX(i),h/2,s.pic,s.state,b));
+    else{emoji(c.pic,84,h/2+10,ICON*1.3,b);wish(c.need,190,h/2,c.met,b)}
+    y+=h+8}
   return y}
 function drawPanel(){L.panel.innerHTML='';
   el('rect',{x:24,y:150,width:290,height:820,rx:28,fill:'url(#panelFill)',stroke:'#b8935a','stroke-width':3,filter:'url(#flat)'},L.panel);
@@ -216,7 +221,7 @@ function drawPanel(){L.panel.innerHTML='';
   const b=busy();
   S.people.forEach((p,i)=>{const y=ROW_Y(i);
     el('rect',{x:40,y:y-36,width:258,height:72,rx:18,fill:b.has(i)?'#fff3d6':'#ffffff66',stroke:b.has(i)?'#b8935a':'none','stroke-width':2},L.panel);
-    emoji(p.pic,78,y,ICON*1.1,L.panel,p.asleep?GREY:NOTHING);if(p.asleep)emoji('💤',110,y-22,24,L.panel);
+    emoji(p.pic,78,y,ICON*1.1,L.panel,p.sick?GREY:NOTHING);if(p.sick)emoji('🤒',112,y-20,26,L.panel);
     ['red','green','blue'].forEach((c,j)=>{const x=210+j*32,open=S.phase==='gems'&&!p.gems[c]&&S.pendingGems.some(g=>g.who===null||g.who===i);
       if(open)el('circle',{cx:x,cy:y,r:18,fill:'#ffe27a',stroke:'#ffc400','stroke-width':3},L.panel);socket(x,y,c,p.gems[c],L.panel);
       if(open)el('circle',{cx:x,cy:y,r:22,fill:'transparent','data-socket':i+':'+c},L.panel)})});
@@ -301,7 +306,7 @@ function tween(node,a,b,ms,arc=0){return new Promise(res=>{const t0=performance.
 function thingNode(t,pos){const g=el('g',{transform:`translate(${pos.x},${pos.y})`},L.fx);thing(t,0,0,g);return g}
 async function puff(pos,colour='#fff'){const c=el('circle',{cx:pos.x,cy:pos.y,r:20,fill:'none',stroke:colour,'stroke-width':6},L.fx);for(let k=0;k<8;k++){c.setAttribute('r',20+k*8);c.setAttribute('opacity',1-k/8);await sleep(22)}c.remove()}
 async function walk(id){const road=S.roads[id],l=LAND[id],t={pic:l.item,food:l.food,size:1,hot:null};let pos=center(road[0]),node=thingNode(t,pos);await puff(pos,COLOUR.red);
-  for(let i=1;i<road.length;i++){const next=center(road[i]);SND.step();await tween(node,pos,next,280);pos=next;const g=gearOn(road[i]);if(!g)continue;
+  for(let i=1;i<road.length;i++){const next=center(road[i]);SND.step();await tween(node,pos,next,280);pos=next;const g=gearOn(road[i]);if(!works(g))continue;
     applyGear(t,g);SND.flip();node.remove();node=thingNode(t,pos);await puff(pos,COLOUR[GEARS[g.type].colour])}
   return{t,node,pos}}
 async function celebrate(pos){for(let k=0;k<10;k++){const a=k/10*Math.PI*2,s=emoji('⭐',pos.x,pos.y,26,L.fx);tween(s,pos,{x:pos.x+Math.cos(a)*90,y:pos.y+Math.sin(a)*90},700)}await sleep(800);L.fx.innerHTML=''}
@@ -309,32 +314,34 @@ async function onGo(){
   if(S.phase==='gems'){if(!S.pendingGems.length)newYear();return}
   if(S.phase!=='arrange')return;
   S.phase='run';drawAll();let warmth=0;
-  for(const id of Object.keys(S.roads)){if(!active(id))continue;const{t,node,pos}=await walk(id),end=roadEnd(id);
+  for(const id of Object.keys(S.roads)){if(!runs(id))continue;const{t,node,pos}=await walk(id),end=roadEnd(id);
     if(end===HUT&&!S.hutWarm&&fulfils(t,NEEDS.hut)){S.hutWarm=true;SND.good();node.remove();drawMap();await celebrate(center(HUT))}
     else if(end===WOLF&&wolfHere()&&fulfils(t,NEEDS.wolf)){node.remove();S.wolf='gone';delete S.roads[id];dropStranded();SND.good();
       const w=emoji('🐺',0,0,54,L.fx);drawAll();await tween(w,center(WOLF),{x:1240,y:1000},900,80);w.remove()}
     else if(t.food){await tween(node,pos,STORE.at(),600,140);node.remove();S.store.push({pic:t.pic,size:t.size,food:true,hot:null});SND.store();drawPanel()}
     else{if(end===CAMP&&t.hot===true&&S.season===3){warmth+=t.size;SND.good()}await tween(node,pos,{x:pos.x,y:pos.y-30},300,20);node.remove()}}
   if(S.year===1&&!S.missionDone&&S.hutWarm&&S.wolf==='gone'){S.missionDone=true;SND.big();await celebrate(center(HUT))}
-  // everyone eats 1 from the store; in winter everyone also needs 1 warmth
-  await sleep(300);
-  for(const[i,p]of S.people.entries()){const plate={x:slotX(i),y:NEEDS_Y()+CARD_H({kind:'slots'})/2},first=S.store[0];
-    if(first){const n=emoji(first.pic,0,0,24,L.fx);await tween(n,STORE.at(),plate,380,60);n.remove();p.plate=first.pic;if(--first.size===0)S.store.shift();SND.store()}
-    else{p.plate=null;SND.bad()}
-    if(S.season===3){p.warm=warmth>0;if(warmth>0)warmth--}
-    p.asleep=(!p.plate||p.warm===false)?1:0;drawPanel();await sleep(120)}
+  // the food is shared: a plate per person, filled from the store while it lasts; in winter a fire place per person too.
+  // If anything is short, one person, picked at random, is sick next season (owner 3 Dec); everyone else is well.
+  await sleep(300);S.meal=[];const n=S.people.length;
+  for(let i=0;i<n;i++){const first=S.store[0];
+    if(first){const f=emoji(first.pic,0,0,24,L.fx);await tween(f,STORE.at(),{x:slotX(i),y:NEEDS_Y()+CARD_H({kind:'plate'})/2},380,60);f.remove();S.meal.push(first.pic);if(--first.size===0)S.store.shift();SND.store()}
+    else{S.meal.push(null);SND.bad()}
+    drawPanel();await sleep(120)}
+  if(S.season===3){S.fire=[...Array(n)].map((_,i)=>i<warmth);drawPanel()}
+  const short=S.meal.includes(null)||(S.fire||[]).includes(false);
+  S.people.forEach(p=>p.sick=0);if(short){S.people[Math.floor(Math.random()*n)].sick=1;SND.bad()}
   S.phase='result';drawAll();await sleep(1400);nextSeason()}
-function freeSleepers(){for(const p of S.people)if(!p.asleep){delete p.plate;delete p.warm}
-  for(const g of S.gears)if(g.hex&&S.people[g.person].asleep){if(landAt(g.hex))delete S.roads[landAt(g.hex)];g.hex=null;g.person=null}dropStranded()}
+function clearResults(){delete S.meal;delete S.fire}
 function nextSeason(){L.fx.innerHTML='';
   if(S.season===3){// the year ends: the mission's reward, then growing up
-    if(S.missionDone&&!S.babyBorn){S.babyBorn=true;S.people.push({pic:'👶',gems:{red:0,green:0,blue:0},child:true,asleep:0});S.pendingGems.push({who:null})}
+    if(S.missionDone&&!S.babyBorn){S.babyBorn=true;S.people.push({pic:'👶',gems:{red:0,green:0,blue:0},child:true,sick:0});S.pendingGems.push({who:null})}
     S.people.forEach((p,i)=>{if(p.child&&p.pic!=='👶'&&gemCount(p)<3)S.pendingGems.push({who:i})});
     S.phase='gems';SND.big();return drawAll()}
   S.season++;
   if(S.season===WOLF_COMES&&S.wolf==='away'){S.wolf='here';for(const k in S.roads)if(S.roads[k].includes(WOLF))delete S.roads[k];dropStranded()}
-  freeSleepers();S.phase='arrange';SND.season();drawAll()}
-function newYear(){S.year++;S.season=0;if(S.wolf==='gone')S.wolf='away';freeSleepers();S.phase='arrange';SND.season();drawAll()}
+  clearResults();S.phase='arrange';SND.season();drawAll()}
+function newYear(){S.year++;S.season=0;if(S.wolf==='gone')S.wolf='away';clearResults();S.phase='arrange';SND.season();drawAll()}
 
 drawAll();
 </script>

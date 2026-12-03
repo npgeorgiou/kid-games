@@ -43,5 +43,18 @@ with sync_playwright() as p:
     # "drag and drop should register on the whole hex": grabbed at the hex's edge, the piece moves to the next road hex
     x, y = hexpos('-2,1'); touch(stroke((x - 48, y + 24), hexpos('-1,1')))
     step('a piece grabbed at the edge of its hex moves', placed().get('-1,1') == 'grow' and '-2,1' not in placed(), str(placed()))
+    # "nodes stay ... people share food ... if there is not enough food, then randomly one person gets sick":
+    # a season with no food: every piece stays where it was, and exactly one person is sick
+    pg.reload(); pg.wait_for_timeout(200)
+    touch(stroke(hand('basket'), hexpos(FOREST)))
+    touch(stroke(*[hexpos(k) for k in [FOREST, '1,-2', '0,-1', '0,0']], n=6))
+    touch(stroke(hand('grow'), hexpos('1,-2')))
+    before = placed()
+    go = pg.evaluate("(()=>{const r=document.querySelector('[data-go]').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()")
+    touch([go])
+    pg.wait_for_function("S.phase==='arrange'&&S.season===1", timeout=15000)
+    step('after a hungry season every piece is still on the map', placed() == before, f'{before} -> {placed()}')
+    sick = pg.evaluate("S.people.filter(p=>p.sick).length")
+    step('after a hungry season exactly one person is sick', sick == 1, f'{sick} sick')
     print(f'{time.time() - t0:.1f}s'); b.close()
 sys.exit(1 if fails else 0)
