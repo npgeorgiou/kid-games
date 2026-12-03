@@ -29,7 +29,8 @@ def recolour(img,pack,season):
     H,S,V=h.copy(),s.copy(),v.copy(); snowy=np.zeros(h.shape)
     def put(m,nh,ns,nv): H[m],S[m],V[m]=nh[m],ns[m],np.clip(nv[m],0,1)
     if pack!='desert':                                 # plants of the land follow the season
-        if season=='spring': put(grass,h*0+.24,s*.95,v*1.08); put(foliage,h*0+.33,s*.85,v*1.12)
+        if season=='spring': put(grass,h*0+.30,s*.95,v*1.08); put(foliage,h*0+.33,s*.85,v*1.12)
+        if season=='summer': put(grass,h*0+.30,s,v)  # the drawn grass is yellow-green (94 degrees); summer grass is green
         if season=='autumn': put(grass,h*0+.13,s*.85,v*.97); put(foliage,.015+(1-v)*.12+h*0,np.minimum(s*1.15,1),v*1.05)
         if season=='winter': put(grass,*snow(h,s,v,1)); put(foliage,h*0+.40,s*.5,v*.8); snowy=foliage*np.clip((v-.35)*2.6,0,.9)  # snow lies on the lit side of the trees
     if pack=='desert':
@@ -46,10 +47,25 @@ def recolour(img,pack,season):
     out=np.concatenate([rgb,a[...,3:]],-1)
     return Image.fromarray((out*255+.5).astype('uint8'),'RGBA')
 
+def plain(img):
+    """A tile of only grass: everything inside the rim (trees, tufts, shadows) is painted over with the grass around it.
+    Standard technique: normalized convolution (blur the grass alone, divide by the blurred grass mask)."""
+    from PIL import ImageFilter
+    a=np.asarray(img.convert('RGBA')).astype(float)/255; h,s,v=rgb2hsv(a[...,:3])
+    alpha=Image.fromarray((a[...,3]*255).astype('uint8'))
+    inside=np.asarray(alpha.filter(ImageFilter.MinFilter(17))).astype(float)/255>.5    # the rim (8 px) stays as drawn
+    grass=(h>.15)&(h<.35)&(v>.62)&(s>.2)
+    def blur(x,r): return np.asarray(Image.fromarray((x*255).astype('uint8')).filter(ImageFilter.GaussianBlur(r))).astype(float)/255
+    w=blur(grass.astype(float),40)+1e-6; out=a.copy()
+    for c in range(3): out[...,c]=np.where(inside,blur(a[...,c]*grass,40)/w,a[...,c])
+    return Image.fromarray((np.clip(out,0,1)*255+.5).astype('uint8'),'RGBA')
+
 if __name__=='__main__':
     src,dst=sys.argv[1],sys.argv[2]
+    few=glob.glob(os.path.join(src,'forestPack','forest_*_fewTrees.png'))[0]   # the pack has no tile of only grass: make one
+    plain(Image.open(few)).save(os.path.join(src,'forestPack','forest_21_plain.png'))
     for f in sorted(glob.glob(os.path.join(src,'*Pack','*.png'))):
         pack=os.path.basename(os.path.dirname(f))[:-4]; im=Image.open(f)
         for se in SEASONS:
             o=os.path.join(dst,se,pack); os.makedirs(o,exist_ok=True)
-            recolour(im,pack,se).save(os.path.join(o,os.path.basename(f)[:-4]+'.webp'),quality=85,method=6)
+            recolour(im,pack,se).save(os.path.join(o,os.path.basename(f)[:-4]+'.webp'),quality=85,method=4)

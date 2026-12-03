@@ -27,7 +27,7 @@
 - The magnifying glass makes a thing bigger (its size number), not more things. Needs are numbers (e.g. people need 4 food).
 - Each season, chains and gears that do nothing are shown grey; every need of the season is shown.
 - First year mission: the pregnant woman needs warmth, comfort, and the scary wolf taken away.
-- Look (3 Dec): the hex terrain tiles (forest, desert, mountain, tundra), recoloured into four seasons: `tiles/<season>/<terrain>/`, made by `tiles/make_seasons.py` from `tiles/source/`.
+- Look (3 Dec): the hex terrain tiles (forest, desert, mountain, tundra), recoloured into four seasons: `tiles/<season>/<terrain>/`, made by `tiles/make_seasons.py` from `tiles/source/` (which also makes a plain grass tile, `forest_21_plain`); summer and spring grass green, checked by `tiles/test_seasons.py`.
 - Stand-in content must make real-world sense; when nothing sensible exists, ask the owner instead of inventing.
 
 ## Proposed, not decided
