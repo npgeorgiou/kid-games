@@ -7503,8 +7503,8 @@ const MAT = {
 // a pattern repeats inside its own slice of the pattern sheet: the four texels round a point are fetched wrapped within the slice and
 // blended (bilinear filtering by hand, the standard way to tile from an atlas), so no edge of a repeat shows as a seam; from the sheet's
 // smaller copy that matches how many texels fall on a pixel, blended with the next (trilinear), so fine patterns never shimmer into bands
-const patternedLook = scale=>sh=>{
-  Object.assign(sh.uniforms,{patterns:{value:patternTex}, periods:{value:DATA.periods}, finUpper:{value:finish.upper}, finLower:{value:finish.lower}, patternScale:{value:scale}});
+const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
+  Object.assign(sh.uniforms,{patterns:{value:patternTex}, periods:{value:DATA.periods}, finUpper:{value:finish.upper}, finLower:{value:finish.lower}, patternScale:scale});
   sh.vertexShader = sh.vertexShader.replace("#include <common>","#include <common>\nattribute vec2 uv1; attribute vec2 uv2; attribute vec4 color; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol;\n"+
       "vec3 toSRGB(vec3 c){ return mix(c*12.92, 1.055*pow(c,vec3(1.0/2.4))-0.055, step(0.0031308,c)); }")
     .replace("#include <uv_vertex>","#include <uv_vertex>\nvP1=uv1; vP2=uv2; vCol=vec4(toSRGB(color.rgb),color.a);");
@@ -7528,7 +7528,8 @@ const patternedLook = scale=>sh=>{
       float value=max(max(col.r,col.g),max(col.b,0.02)); col=clamp(col*(1.0+${EDGE_LIGHT.toFixed(2)}*vCol.a/value),0.0,1.0);
       diffuseColor.rgb=col;`);
 };
-MAT.patterned.onBeforeCompile=patternedLook(1); MAT.floor.onBeforeCompile=patternedLook(FLOOR_PATTERN_SCALE);
+const floorPatternScale={value:FLOOR_PATTERN_SCALE};                 // divided by the floor pieces' stretch (buildRoom), so the pattern stays 4/3
+MAT.patterned.onBeforeCompile=patternedLook({value:1}); MAT.floor.onBeforeCompile=patternedLook(floorPatternScale);
 MAT.floor.customProgramCacheKey=()=>"floor";
 const ghostMat = (rgba)=>new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(rgba[0],rgba[1],rgba[2],THREE.SRGBColorSpace), transparent:true, opacity:rgba[3], depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1});
 const GHOST_OK = ghostMat(B.GHOST_VALID), GHOST_NO = ghostMat(B.GHOST_BLOCKED), LANDING = ghostMat([1,1,1,0.35]);
@@ -7568,12 +7569,16 @@ function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.
 async function buildRoom(){
   await Promise.all(Object.keys(DATA.models).filter(k=>k.startsWith("CI_Shell_")).map(loadModel));
   room.clear();
-  for(let x=0;x<W;x+=2) for(let z=0;z<D;z+=2) piece("Floor_"+look.floor+"_2m",x,z+2,0);          // a 2 m floor piece spans x..x+2, z-2..z
   piece("Wall_2m",0,0,0); piece("Wall_Window_2m",2,0,0); piece("Window_Casement",3,0,0,0.9-0.03);   // wall A along x, inner side +z; the 1.26 m window frame fits the 1.2 m hole from 0.9 m
   piece("Wall_1m",W,0,0).scale.x=IN;   // each wall runs on to the other wall's inner face: a 1 m piece, narrowed (a plain end: the pack's end cap leaves a groove)
   piece("Wall_Door_1m",0,D,90); piece("Door_Panel",0,D-0.5,90); piece("Wall_1m",0,D-1,90); piece("Wall_2m",0,D-2,90);   // wall B along z, inner side +x
   piece("Wall_1m",0,D+IN,90).scale.x=IN;                          // it also covers the door frame, 12 mm past the door piece
   const outer=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m"&&o.rotation.y)).min.x;   // wall B's back
+  // owner 3 Dec: "floor as thick as the walls": the floor is a slab under the whole room, walls included (outer back to the walls' ends),
+  // as deep as a wall is thick, its top where things stand: the 2 m floor pieces (each spans x..x+2, z-2..z) stretched to fit
+  const thick=IN-outer, stretch=(W+IN-outer)/W; floorPatternScale.value=FLOOR_PATTERN_SCALE/stretch;
+  for(let x=0;x<W;x+=2) for(let z=0;z<D;z+=2){ const o=piece("Floor_"+look.floor+"_2m",outer+x*stretch,outer+(z+2)*stretch,0);
+    o.scale.set(stretch, thick/-new THREE.Box3().setFromObject(o).min.y, stretch); }
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
     for(let x=1;x<W;x+=2) piece("Trim_Dado_2m",x,IN,0,DADO_Y);

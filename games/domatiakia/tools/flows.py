@@ -309,10 +309,12 @@ def f_walls_meet(q):  # short look test, owner 3 Dec (his picture of the back co
     report(hole is None, 'the walls meet at the outer corner', hole)
 
 def f_no_seams(q):  # short look test, owner 3 Dec: the seam where wall pieces meet still shows on his screen, with his look: where two room
-    # pieces meet (wall A at 2 m, wall B at 1 and 2 m, the floor at 2 m) the picture has no line darker than the plain surface either side
+    # pieces meet (wall A at 2 m, wall B at 1 and 2 m, the floor's middle joint) the picture has no line darker than the plain surface either side
     import io; from PIL import Image
     joints = {'wall A at 2 m': [[2, y, 0.09] for y in (0.5, 1.3, 2.1)], 'wall B at 1 m': [[0.09, y, 3] for y in (2.3, 2.5)],
-              'wall B at 2 m': [[0.09, y, 2] for y in (0.5, 1.3, 2.1)], 'floor at x 2 m': [[2, 0.001, z] for z in (0.8, 3.2)]}
+              'wall B at 2 m': [[0.09, y, 2] for y in (0.5, 1.3, 2.1)]}
+    fx = q.evaluate("()=>Math.min(...room.children.filter(o=>/^Floor_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).max.x))")
+    joints['floor where its pieces meet'] = [[fx, 0.001, z] for z in (0.8, 3.2)]
     shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); lines = []
     for name, pts in joints.items():
         for pt in pts:
@@ -338,7 +340,19 @@ def f_wall_ends(q):  # short look test, owner 3 Dec: "strange line by the door" 
     run('window wall top over its end', [end[0] - 0.3, top, mid], [end[0] + IN, top, mid])
     report(not bad, 'wall ends plain, no line by the door', bad)
 
-FLOWS = {'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as the walls": at every wall thickness setting the floor's
+    # slab is as deep as a wall is thick, its top where things stand (y 0), and under the whole room: no wall stands past its edge
+    off = []
+    for _ in range(2):
+        t = q.evaluate("""()=>{ const box=f=>room.children.filter(o=>f.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
+            const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^Floor_/), wa=box(/^Wall_/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
+            return [w.max.z-w.min.z, e(Math.min,'min','y',fl), e(Math.max,'max','y',fl), ...['x','z'].flatMap(a=>[e(Math.min,'min',a,fl)-e(Math.min,'min',a,wa), e(Math.max,'max',a,fl)-e(Math.max,'max',a,wa)])]; }""")
+        if abs(-t[1] - t[0]) > 0.005 or max(abs(v) for v in t[2:]) > 0.005: off.append([round(v, 3) for v in t])
+        q.click('#b-settings'); q.wait_for_timeout(100)  # then a thicker wall, by his slider, as he would set it
+        q.fill('#settings [data-setting="walls"] input', '3'); q.dispatch_event('#settings [data-setting="walls"] input', 'change'); q.wait_for_timeout(400); q.click('#b-settings')
+    report(not off, 'the floor as thick as the walls', off)
+
+FLOWS = {'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends'}  # look tests that need his screen and his look
 def run(names):
     with sync_playwright() as p:
