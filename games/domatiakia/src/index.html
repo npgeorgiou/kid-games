@@ -23,7 +23,7 @@
   #bar button:disabled{filter:grayscale(1);opacity:.45}
   #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:8px;bottom:8px;z-index:2;color:#6b6b6b}   /* the owner's, out of the way in the corner */
   #library{position:fixed;z-index:3;left:8px;top:100px;bottom:8px;right:calc(var(--shelf-w) + 24px);border-radius:16px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
-  #library[hidden]{display:none} #library{overflow-y:auto;touch-action:pan-y;background:linear-gradient(var(--sky-top),var(--sky-horizon))} #library .card{position:absolute}
+  #library[hidden]{display:none} #library{overflow-y:auto;touch-action:pan-y;background:#3a3a3c} #library .card{position:absolute;background:#eeece8} #library .card img{position:absolute}
   #settings{position:fixed;z-index:4;left:8px;width:520px;overflow:auto;background:#f6ecd9;color:#3a2412;border-radius:16px;padding:12px 18px;box-sizing:border-box;box-shadow:0 6px 14px rgba(0,0,0,.35);touch-action:pan-y}
   #settings[hidden]{display:none} #settings>div{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:12px;min-height:48px;font-size:18px}
   #settings input{width:100%;height:44px;accent-color:#7a4b28;touch-action:none} #settings .value{text-align:right;font-variant-numeric:tabular-nums}
@@ -68,19 +68,19 @@ const DADO_Y = 0.9;                    // the dado rail height: the lower wall f
 const HOLES = [{wall:"A",u0:2.5,u1:3.5,y0:0.9,y1:2.1},{wall:"B",u0:3.05,u1:3.95,y0:0,y1:2.1}];   // window and door holes (pack shell code)
 const LIFT = 0.04, FLIGHT_MS = 180;    // a held item floats this much; flights take this long (game)
 // the owner's look settings (owner 3 Dec: "sliders to try and pick the look; his picks become the defaults"): each one's range and its
-// default (the game's look before the panel); his picks are kept on this PC (SETTINGS_KEY)
+// default (his picks, 3 Dec); a change on the panel is kept on this PC (SETTINGS_KEY)
 const SETTINGS = [
-  {key:"sun", label:"Sun", min:0, max:3, step:0.05, def:1.0},                      // the pack's sun strength times this (three.js units, by eye)
-  {key:"sky", label:"Sky fill", min:0, max:4, step:0.05, def:1.6},                 // the pack's sky light times this
-  {key:"lamp", label:"Lamp", min:0, max:6, step:0.1, def:2.5},                     // the pack's lamp energies times this
-  {key:"bounce", label:"Bounced light", min:0, max:2, step:0.05, def:1},           // the lamps' bounced light (LIGHTING) times this
-  {key:"corners", label:"Corner darkening", min:0, max:1, step:0.05, def:0},       // ambient occlusion on screen (three.js GTAOPass), its blend
-  {key:"softness", label:"Shadow softness", min:1, max:12, step:0.5, def:1},       // shadow edge blur, in shadow-map pixels
-  {key:"exposure", label:"Exposure", min:0.3, max:2.5, step:0.05, def:1},          // the camera's exposure before tone mapping
-  {key:"colour", label:"Colour strength", min:0, max:2, step:0.05, def:1},         // saturation of the finished picture
-  {key:"glow", label:"Glow", min:0, max:1, step:0.02, def:0},                      // bloom (three.js UnrealBloomPass), its strength
-  {key:"background", label:"Background", choices:["Sky","Grey"], def:"Sky"},       // the preset's sky, or one calm grey
-  {key:"walls", label:"Wall thickness", min:1, max:4, step:0.25, def:1}];          // the pack's wall thickness times this, inner face kept
+  {key:"sun", label:"Sun", min:0, max:3, step:0.05, def:2},                      // the pack's sun strength times this (three.js units, by eye)
+  {key:"sky", label:"Sky fill", min:0, max:4, step:0.05, def:2.9},                 // the pack's sky light times this
+  {key:"lamp", label:"Lamp", min:0, max:6, step:0.1, def:1.8},                     // the pack's lamp energies times this
+  {key:"bounce", label:"Bounced light", min:0, max:2, step:0.05, def:0.05},           // the lamps' bounced light (LIGHTING) times this
+  {key:"corners", label:"Corner darkening", min:0, max:1, step:0.05, def:0.85},       // ambient occlusion on screen (three.js GTAOPass), its blend
+  {key:"softness", label:"Shadow softness", min:1, max:12, step:0.5, def:12},       // shadow edge blur, in shadow-map pixels
+  {key:"exposure", label:"Exposure", min:0.3, max:2.5, step:0.05, def:0.7},          // the camera's exposure before tone mapping
+  {key:"colour", label:"Colour strength", min:0, max:2, step:0.05, def:1.2},         // saturation of the finished picture
+  {key:"glow", label:"Glow", min:0, max:1, step:0.02, def:0.02},                      // bloom (three.js UnrealBloomPass), its strength
+  {key:"background", label:"Background", choices:["Sky","Grey"], def:"Grey"},       // the preset's sky, or one calm grey
+  {key:"walls", label:"Wall thickness", min:1, max:4, step:0.25, def:2}];          // the pack's wall thickness times this, inner face kept
 const SETTINGS_KEY = "domatiakia-settings", CALM_GREY = "#d6d4d0";
 const settings = (()=>{ let kept={}; try{ kept=JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}; }catch(e){}
   return Object.fromEntries(SETTINGS.map(s=>[s.key, s.key in kept? kept[s.key] : s.def])); })();
@@ -504,8 +504,9 @@ function fromLayout(L){ const uids=L.items.map(()=>nextUid++);
 //  1. a room seen from the corner is a hexagon: the outline of its box, filled exactly by its floor and two walls (roomHex);
 //  2. a picture frames that box as layout() does, so the hexagon's place in any picture follows from the picture's shape alone;
 //  3. a hexagon whose opposite sides are parallel tiles the plane by sliding (the standard hex grid): each room is cut to its hexagon and
-//     set on the grid whose steps are sums of two neighbouring corners, every other row shifted back half a step.
-const LIBRARY_KEY = "domatiakia-rooms", libraryEl = document.getElementById("library"), CARD_W = 280, PICTURE_W = 560, HEX_W = 260;   // the flying card, a kept picture, a room in the hive (px)
+//     set on the grid whose steps are sums of two neighbouring corners, every other row shifted back half a step; as in his picture, each
+//     room sits in a light frame of even width (its hexagon's sides moved in by HEX_FRAME), on dark grey.
+const LIBRARY_KEY = "domatiakia-rooms", libraryEl = document.getElementById("library"), CARD_W = 280, PICTURE_W = 560, HEX_W = 260, HEX_FRAME = 5;   // the flying card, a kept picture, a room in the hive, its light frame (px)
 const readLibrary = ()=>{ try{ return JSON.parse(localStorage.getItem(LIBRARY_KEY))||[]; }catch(e){ return []; } };
 function roomPicture(){ composer.render(); const src=renderer.domElement, c=document.createElement("canvas"); c.width=PICTURE_W; c.height=Math.round(PICTURE_W*src.height/src.width);
   const g=c.getContext("2d"), sky=getComputedStyle(document.body), grad=g.createLinearGradient(0,0,0,c.height);
@@ -522,21 +523,25 @@ function roomHex(){ const b=new THREE.Box3().setFromObject(room); camera.updateM
   const v=corners.map(c=>new THREE.Vector3(...c).applyMatrix4(camera.matrixWorldInverse)), xs=v.map(p=>p.x), ys=v.map(p=>p.y);
   const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys), cx=(x0+x1)/2, cy=(y0+y1)/2;
   return {w:x1-x0, h:y1-y0, pts:v.map(p=>[p.x-cx,p.y-cy])}; }                     // around its middle, camera units, y up
+function insetHex(P,f){ const line=i=>{ const a=P[i], b=P[(i+1)%6], l=Math.hypot(b[0]-a[0],b[1]-a[1]); let n=[(a[1]-b[1])/l,(b[0]-a[0])/l];   // each side moved f towards the middle
+    if(n[0]*-a[0]+n[1]*-a[1]<0) n=[-n[0],-n[1]]; return [[a[0]+n[0]*f,a[1]+n[1]*f],[b[0]-a[0],b[1]-a[1]]]; };
+  return P.map((_,i)=>{ const [p,d]=line((i+5)%6), [q,e]=line(i), t=((q[0]-p[0])*e[1]-(q[1]-p[1])*e[0])/(d[0]*e[1]-d[1]*e[0]); return [p[0]+d[0]*t,p[1]+d[1]*t]; }); }
 async function toggleLibrary(){ if(!libraryEl.hidden){ libraryEl.hidden=true; drawBar(); return; }
   const rooms=readLibrary(); if(!rooms.length){ sNo(); return; } libraryEl.innerHTML=""; libraryEl.hidden=false; sPick(); drawBar();
   const hex=roomHex(), px=HEX_W/hex.w, P=hex.pts.map(([x,y])=>[x*px,-y*px]);      // the hexagon in screen pixels, y down
   const sum=(i,j)=>[P[i][0]+P[j][0],P[i][1]+P[j][1]], across=sum(1,2), down=sum(2,3);   // to the room on the right, to the room below right
   const shift=rooms.length>1?down[0]:0, W=libraryEl.clientWidth-shift;             // odd rows stand half a step to the right
   const cols=Math.max(1,Math.floor((W-HEX_W)/across[0])+1), x0=(W-(cols-1)*across[0])/2, y0=16-Math.min(...P.map(p=>p[1]));
-  const cards=rooms.map(room=>{ const c=document.createElement("img"); c.className="card"; c.src=room.pic;
+  const bw=Math.max(...P.map(p=>p[0]))*2, bh=Math.max(...P.map(p=>p[1]))*2, pct=(p,w,h)=>`${(p[0]/w+0.5)*100}% ${(p[1]/h+0.5)*100}%`;   // the hexagon's box
+  const cards=rooms.map((room,i)=>{ const c=document.createElement("div"), im=document.createElement("img"); c.className="card"; im.src=room.pic; c.appendChild(im);
+    const r=Math.floor(i/cols), k=i%cols-Math.floor(r/2), x=x0+k*across[0]+r*down[0], y=y0+k*across[1]+r*down[1];   // k: steps across, rows shifted back
+    Object.assign(c.style,{left:x-bw/2+"px",top:y-bh/2+"px",width:bw+"px",height:bh+"px",clipPath:"polygon("+P.map(p=>pct(p,bw,bh)).join(",")+")"});
     c.onclick=async ev=>{ ev.stopPropagation(); libraryEl.hidden=true; drawBar(); const before=snapshot(); await restore(fromLayout(room.layout)); record(before); sDrop(); };
-    libraryEl.appendChild(c); return c; });
-  await Promise.all(cards.map(c=>c.decode().catch(()=>{})));
-  cards.forEach((c,i)=>{ const r=Math.floor(i/cols), k=i%cols-Math.floor(r/2), a=c.naturalWidth/c.naturalHeight;   // k: steps across, rows shifted back
-    let pw=hex.w*ROOM_MARGIN, ph=hex.h*ROOM_MARGIN; if(pw/ph<a) pw=ph*a; else ph=pw/a;   // the picture's frame around the box, as layout() makes it
-    const x=x0+k*across[0]+r*down[0], y=y0+k*across[1]+r*down[1];
-    Object.assign(c.style,{width:pw*px+"px",height:ph*px+"px",left:x-pw*px/2+"px",top:y-ph*px/2+"px",
-      clipPath:"polygon("+hex.pts.map(([hx,hy])=>`${(hx/pw+0.5)*100}% ${(0.5-hy/ph)*100}%`).join(",")+")"}); });
+    libraryEl.appendChild(c); return im; });
+  await Promise.all(cards.map(im=>im.decode().catch(()=>{})));
+  const inner=insetHex(P,HEX_FRAME);
+  cards.forEach(im=>{ const a=im.naturalWidth/im.naturalHeight; let pw=hex.w*ROOM_MARGIN*px, ph=hex.h*ROOM_MARGIN*px; if(pw/ph<a) pw=ph*a; else ph=pw/a;   // the picture's frame around the box, as layout() makes it
+    Object.assign(im.style,{width:pw+"px",height:ph+"px",left:(bw-pw)/2+"px",top:(bh-ph)/2+"px",clipPath:"polygon("+inner.map(p=>pct(p,pw,ph)).join(",")+")"}); });
   libraryEl.onclick=()=>{ libraryEl.hidden=true; drawBar(); }; }
 function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(toLayout())); }catch(e){} }
 function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fromLayout(JSON.parse(s)) : null; }catch(e){ return null; } }

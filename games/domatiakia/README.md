@@ -8,8 +8,8 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
 - **Take away**: drag it onto the shelf.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
-- **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room in the saved rooms) and folder (the saved rooms as hexagons packed like a beehive, oldest first; tap one to go back into that room), palette (next colour theme), sun, half sun sinking behind a line (hand-drawn) and moon (Day, Evening, Night).
-- **Gear** (bottom left corner, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness. Kept on this PC.
+- **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room in the saved rooms) and folder (the saved rooms as hexagons in light frames packed like a beehive on dark grey, oldest first; tap one to go back into that room), palette (next colour theme), sun, half sun sinking behind a line (hand-drawn) and moon (Day, Evening, Night).
+- **Gear** (bottom left corner, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness. Starts at the owner's picks (3 Dec); a change is kept on this PC.
 
 ## Rules (all numbers from the pack's own files)
 - Floor items stand on a 0.25 m grid and turn in 90 degree steps. Wall-backed items (cabinets, cookers...) that come within 0.3 m of a wall turn their back to it, stand flush, slide in 0.05 m steps and line up with a neighbour or the corner within 0.1 m.
@@ -35,11 +35,12 @@ Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snap
 
 ## Open
 - Lamps: each lamp also fills the room with bounced light (reflectance 0.5); the pool right next to a lamp on the floor stays softer but visible.
-- The look settings start at the old look (set by eye); the pack's own glow numbers are not ported.
+- The pack's own glow numbers are not ported; the look is the owner's picks.
 - Stool seat top is a test; Storage Jars (0.294 m) are wider than the seat (0.28 m).
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
-- [ ] Owner picks his look in the gear panel (bounced light now too strong: 3 lamps light the room like day); his picks become the game's defaults.
+- [ ] Look sliders: black outline on items, light wall tops, warm/cool tint (owner yes).
+- [ ] Tests take about 100 s each with the owner's look (ambient occlusion in software rendering): make them fast again.
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.

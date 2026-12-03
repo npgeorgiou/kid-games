@@ -154,6 +154,12 @@ def f_whole_game(q):
     # color strength, glow, background, wall thickness)"; "his picks become the defaults": the gear opens them, a slid exposure is kept
     # when the game is opened again
     tap(q, '#b-settings'); rows = q.eval_on_selector_all('#settings [data-setting]', 'e=>e.map(x=>x.dataset.setting)')
+    # owner 3 Dec, his picks as the game's starting look: {"sun":2,"sky":2.9,"lamp":1.8,"bounce":0.05,"corners":0.85,"softness":12,
+    # "exposure":0.7,"colour":1.2,"glow":0.02,"background":"Grey","walls":2}
+    picks = {'sun': 2, 'sky': 2.9, 'lamp': 1.8, 'bounce': 0.05, 'corners': 0.85, 'softness': 12, 'exposure': 0.7, 'colour': 1.2, 'glow': 0.02, 'walls': 2}
+    start = {k: float(q.inner_text('#settings [data-setting=%s] .value' % k)) for k in picks}
+    grey = q.inner_text('#settings [data-setting=background] button.on')
+    report(start == picks and grey == 'Grey', "the game starts with the owner's look", (start, grey))
     shown = lambda: q.inner_text('#settings [data-setting=exposure] .value')
     was = shown(); box = q.query_selector('#settings [data-setting=exposure] input').bounding_box(); y = box['y'] + box['height'] / 2
     finger(q, (box['x'] + 6, y), (box['x'] + box['width'] * 0.8, y)); slid = shown()
@@ -223,10 +229,12 @@ def f_lamp_glow(q):  # short look test, owner 3 Dec: "does this look natural ...
     report(far >= near * 0.4, 'a lamp lights the whole room, not a pool', 'near %.0f, far %.0f' % (near, far))
 
 def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stacked "like the owner's hex-room picture": every room is a
-    # hexagon (its outline seen from the corner), packed like a beehive, one beside and above the other: no two overlap, each touches another
+    # hexagon (its outline seen from the corner), packed like a beehive, one beside and above the other; his picture: each room sits in an
+    # even light frame (the game's own width) and neighbouring frames touch: no two overlap, each shares an edge with another
     tap(q, '#b-save'); place(q, 'CI_Kitchen_Stool', [1.0, 0, 1.0]); tap(q, '#b-save'); tap(q, '#b-clear'); tap(q, '#b-save'); tap(q, '#b-load')
-    hexes = q.eval_on_selector_all('#library .card', """cs=>cs.map(c=>{ const r=c.getBoundingClientRect(), m=getComputedStyle(c).clipPath.match(/[-\\d.]+%/g)||[];
+    poly = lambda sel: q.eval_on_selector_all(sel, """cs=>cs.map(c=>{ const r=c.getBoundingClientRect(), m=getComputedStyle(c).clipPath.match(/[-\\d.]+%/g)||[];
         const v=m.map(x=>parseFloat(x)/100); const pts=[]; for(let i=0;i+1<v.length;i+=2) pts.push([r.left+v[i]*r.width, r.top+v[i+1]*r.height]); return pts; })""")
+    hexes, rooms, frame = poly('#library .card'), poly('#library .card img'), q.evaluate("()=>HEX_FRAME")
     def clip(P, Q):  # the part of convex polygon P inside convex polygon Q (Sutherland-Hodgman), Q counter-clockwise or clockwise
         sgn = 1 if area(Q) > 0 else -1
         for i in range(len(Q)):
@@ -243,8 +251,10 @@ def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stac
     six = all(len(h) == 6 for h in hexes)
     overlap = max([abs(area(clip(hexes[i], hexes[j]))) / abs(area(hexes[i])) for i in range(len(hexes)) for j in range(i + 1, len(hexes))] or [1]) if six else 1
     near = lambda h, g: sum(1 for p in h if any(abs(p[0] - o[0]) < 2 and abs(p[1] - o[1]) < 2 for o in g)) >= 2   # a shared edge: two corners in common
+    def to_line(p, a, b): return abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+    even = frame > 0 and len(rooms) == len(hexes) and all(len(r) == 6 and all(abs(to_line(r[i], h[i], h[(i + 1) % 6]) - frame) < 1 and abs(to_line(r[i], h[i - 1], h[i]) - frame) < 1 for i in range(6)) for r, h in zip(rooms, hexes))
     touch = six and all(any(near(h, g) for g in hexes if g is not h) for h in hexes)
-    report(len(hexes) == 3 and six and overlap < 0.01 and touch, 'saved rooms are hexagons packed like a beehive', (len(hexes), six, round(overlap, 3), touch))
+    report(len(hexes) == 3 and six and overlap < 0.01 and touch and even, 'saved rooms: hexagons in a beehive, each in an even frame', (len(hexes), six, round(overlap, 3), touch, even))
 
 FLOWS = {'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 def run(names):
