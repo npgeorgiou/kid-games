@@ -33,7 +33,7 @@
 - 2 Dec, see chat: dangers as blocking things on the map (hungry wolf, snowdrift, flood) met by a road ending at them, growing if unmet; seasonal things and needs; pots grow the store. Year missions from persons (pregnant woman, hut, first pot, befriend the wolf, feast, painted pot).
 - Open choice: knife, glue, sieve: blue or green.
 - Assumed (owner did not answer): the wolf is driven away by burning wood (fire scares wolves); no meat, no fighting.
-- Prototype 2 (stand-in content, first mission: hot meal for the pregnant woman): project doc `claude/tribe-prototype-1dec.html`.
+- Prototype 2 (stand-in content, first mission: hot meal for the pregnant woman): `mechanics_exploration/tribe-prototype.html`.
 
 ## Open
 - How many years the game lasts.

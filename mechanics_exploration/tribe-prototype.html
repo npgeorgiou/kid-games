@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tribe — prototype 3</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+    background:radial-gradient(ellipse at 50% 45%,#f3e6c8 0%,#e2cfa4 60%,#cdb47f 100%)}
+  svg{width:100vw;height:100vh;display:block}
+  text{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;pointer-events:none}
+  .num{font-family:system-ui,sans-serif;font-weight:800}
+</style>
+</head>
+<body>
+<svg id="svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <filter id="lift" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#3b2a10" flood-opacity=".35"/></filter>
+    <filter id="flat" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#3b2a10" flood-opacity=".3"/></filter>
+    <filter id="grey"><feColorMatrix type="saturate" values="0"/></filter>
+    <radialGradient id="hot"><stop offset="0" stop-color="#ffb347" stop-opacity=".95"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cold"><stop offset="0" stop-color="#bfe6ff" stop-opacity=".9"/><stop offset="1" stop-color="#5ab0ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd38c"/><stop offset="1" stop-color="#9fbb6c"/></linearGradient>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd77f"/><stop offset="1" stop-color="#a9b85c"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcc27a"/><stop offset="1" stop-color="#c2a45c"/></linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f6f8"/><stop offset="1" stop-color="#d3dde4"/></linearGradient>
+    <linearGradient id="panelFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6eacd"/><stop offset="1" stop-color="#e5d1a4"/></linearGradient>
+    <linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc35f"/><stop offset="1" stop-color="#3f8a35"/></linearGradient>
+  </defs>
+  <g id="map"></g><g id="roads"></g><g id="placed"></g><g id="panel"></g><g id="tray"></g><g id="clock"></g><g id="fx"></g><g id="drag"></g><g id="hint" pointer-events="none"></g>
+</svg>
+<script>
+/*
+ Prototype 3 of the tribe game (2 Dec). Owner's decisions used here:
+ hex map; a chain starts with a red gear on a land place and runs as a road to a target, one gear per hex; removing the
+ red gear removes its chain; blue gears change size (a number: the magnifying glass makes a thing bigger, not more
+ things), green gears change hot/cold; gears stack; each land place gives one thing; people can gather wood all year;
+ a year is four seasons, one run each, one press; results are kept in a store; chains and gears that do nothing this
+ season are grey; needs are numbers (people need 4 food); the pregnant woman needs warmth and the scary wolf taken away;
+ every person has three sockets (red, green, blue); a gem lets that person work gears of its colour; gems come from
+ year missions and from growing up.
+ STAND-INS (not decided): the land places, the seasons they give in, size 1 for every place, the tribe and its gems,
+ the hand, 1 food per person per season, winter warmth 1 burning wood per person, a hungry or cold person sleeps the
+ next season, her hut needs burning wood of size 2, the wolf (comes in autumn) runs from burning wood of size 1
+ (fire scares wolves), the mission reward (the baby and one gem), growing up (each child gains one gem at year end).
+ Model, in three parts:
+ 1. The arrangement: a red gear on a land place, a road from it to the camp, the hut or the wolf, gears on the road;
+    each gear is worked by a free, awake person with a gem of its colour.
+ 2. The run: each chain whose place gives something this season sends one thing along it; every gear it passes changes it.
+ 3. The result: what arrives is stored, warms, or scares; everyone eats 1 from the store (and needs warmth in winter);
+    after winter the year ends with rewards and gems.
+*/
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('svg');
+const L={};for(const id of['map','roads','placed','panel','tray','clock','fx','drag','hint'])L[id]=document.getElementById(id);
+function el(tag,a,parent){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e}
+function emoji(ch,x,y,size,parent,extra){const t=el('text',Object.assign({x,y,'font-size':size,'text-anchor':'middle','dominant-baseline':'central'},extra||{}),parent);t.textContent=ch;return t}
+// a thing: one picture, as big as its size, with its size as a number; glowing when hot, frosted when cold
+const thingSize=size=>Math.min(64,26+9*Math.log2(Math.max(1,size)));
+function thing(t,x,y,parent,scale=1){const g=el('g',{transform:`translate(${x},${y}) scale(${scale})`},parent),fs=thingSize(t.size);
+  if(t.hot===true)el('circle',{r:fs*.85,fill:'url(#hot)'},g);if(t.hot===false)el('circle',{r:fs*.8,fill:'url(#cold)'},g);
+  emoji(t.pic,0,0,fs,g);if(t.hot===true)emoji('🔥',-fs*.42,-fs*.38,fs*.5,g);if(t.hot===false)emoji('❄️',-fs*.42,-fs*.38,fs*.5,g);el('circle',{cx:fs*.45,cy:fs*.4,r:12,fill:'#fff',stroke:'#5b3b12','stroke-width':2},g);
+  const n=el('text',{x:fs*.45,y:fs*.4+1,'font-size':15,'text-anchor':'middle','dominant-baseline':'central',fill:'#5b3b12',class:'num'},g);n.textContent=t.size;return g}
+
+// ---------- hex geometry (pointy-top axial coordinates, redblobgames.com) ----------
+const HEX=66,CX=780,CY=545,R=3;
+const key=(q,r)=>q+','+r,unkey=k=>k.split(',').map(Number);
+const center=k=>{const[q,r]=unkey(k);return{x:CX+HEX*Math.sqrt(3)*(q+r/2),y:CY+HEX*1.5*r}};
+const inMap=(q,r)=>Math.abs(q)<=R&&Math.abs(r)<=R&&Math.abs(q+r)<=R;
+const ALL=[];for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++)if(inMap(q,r))ALL.push(key(q,r));
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
+const adjacent=(a,b)=>{const[q1,r1]=unkey(a),[q2,r2]=unkey(b);return DIRS.some(([dq,dr])=>q1+dq===q2&&r1+dr===r2)};
+function hexAt(x,y){const q=(Math.sqrt(3)/3*(x-CX)-(y-CY)/3)/HEX,r=(2/3*(y-CY))/HEX,s=-q-r;let rq=Math.round(q),rr=Math.round(r),rs=Math.round(s);
+  const dq=Math.abs(rq-q),dr=Math.abs(rr-r),ds=Math.abs(rs-s);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;return inMap(rq,rr)?key(rq,rr):null}
+function hexPoints(k,s=HEX-3){const c=center(k);return[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-30);return(c.x+s*Math.cos(a)).toFixed(1)+','+(c.y+s*Math.sin(a)).toFixed(1)}).join(' ')}
+
+// ---------- content (stand-ins) ----------
+const SEASONS=['🌸','☀️','🍂','❄️'],QUARTER=['#f4b6c8','#f6d35b','#e39a4c','#bcd9ee'];
+const LAND={
+  greens:{hex:'-3,1',pic:'🌿',item:'🌿',food:true,seasons:[0]},
+  berries:{hex:'-2,3',pic:'🫐',item:'🫐',food:true,seasons:[1]},
+  oak:{hex:'3,0',pic:'🌳',item:'🌰',food:true,seasons:[2]},
+  forest:{hex:'2,-3',pic:'🌲',item:'🪵',food:false,seasons:[0,1,2,3]},// wood can be gathered all year
+};
+const CAMP='0,0',HUT='-1,-1',WOLF='1,1';
+const COLOUR={red:'#c8553d',blue:'#3d72c8',green:'#4f9a43'};
+const GEARS={basket:{colour:'red',pic:'🧺'},grow:{colour:'blue',pic:'🔍',size:2},shrink:{colour:'blue',pic:'🔍',size:.5},
+  heat:{colour:'green',pic:'♨️',hot:true},chill:{colour:'green',pic:'❄️',hot:false}};
+const HAND=['basket','basket','basket','grow','grow','grow','shrink','heat','chill'];
+const NEEDS={hut:{pic:'🪵',size:1*2,hot:true},wolf:{pic:'🪵',size:1,hot:true}};// what has to arrive there (at least this size)
+const WOLF_COMES=2;
+
+// ---------- state ----------
+const S={year:1,season:0,phase:'arrange',store:[],hutWarm:false,missionDone:false,babyBorn:false,wolf:'away',pendingGems:[],
+  roads:{},// land id -> hexes from the land place to a target
+  gears:HAND.map((type,i)=>({id:i,type,hex:null,person:null})),
+  people:[{pic:'🤰',gems:{red:1,green:0,blue:1},child:false,asleep:0},{pic:'👨',gems:{red:1,green:0,blue:1},child:false,asleep:0},
+          {pic:'👵',gems:{red:0,green:1,blue:1},child:false,asleep:0},{pic:'🧒',gems:{red:0,green:0,blue:1},child:true,asleep:0}]};
+const landAt=h=>Object.keys(LAND).find(k=>LAND[k].hex===h);
+const wolfHere=()=>S.wolf==='here';
+const isTarget=h=>h===CAMP||h===HUT||(h===WOLF&&wolfHere());
+const roadEnd=id=>S.roads[id][S.roads[id].length-1];
+const roadsTo=end=>Object.keys(S.roads).filter(k=>roadEnd(k)===end);
+const active=id=>LAND[id].seasons.includes(S.season);
+const roadHexes=()=>{const s=new Set();for(const k in S.roads)S.roads[k].forEach(h=>s.add(h));return s};
+const activeHexes=()=>{const s=new Set();for(const k in S.roads)if(active(k))S.roads[k].forEach(h=>s.add(h));return s};
+const gearOn=h=>S.gears.find(g=>g.hex===h);
+const busy=()=>new Set(S.gears.filter(g=>g.hex).map(g=>g.person));
+const gemCount=p=>p.gems.red+p.gems.green+p.gems.blue;
+function canPlace(type,h){if(!h||gearOn(h))return false;if(GEARS[type].colour==='red')return!!landAt(h);
+  return roadHexes().has(h)&&!landAt(h)&&!isTarget(h)}
+function workerFor(type){const c=GEARS[type].colour,b=busy();// the free, awake person with this gem who has the fewest other gems
+  return S.people.map((p,i)=>({p,i})).filter(({p,i})=>p.gems[c]&&!p.asleep&&!b.has(i)).sort((a,b)=>gemCount(a.p)-gemCount(b.p))[0]}
+// what a chain brings this season, worked out the same way the run does it
+function applyGear(t,g){const G=GEARS[g.type];if(G.size)t.size=Math.max(1,Math.round(t.size*G.size));else t.hot=G.hot}
+function simulate(id){const l=LAND[id],t={pic:l.item,food:l.food,size:1,hot:null};for(const h of S.roads[id].slice(1)){const g=gearOn(h);if(g)applyGear(t,g)}return t}
+const fulfils=(t,n)=>t.pic===n.pic&&t.size>=n.size&&t.hot===n.hot;
+const willMeet=(end,n)=>roadsTo(end).some(k=>active(k)&&fulfils(simulate(k),n));
+// what the camp will have at the end of this season: the store plus what the chains to the camp bring
+function foresee(){const arriving=roadsTo(CAMP).filter(active).map(simulate);
+  const food=[...S.store,...arriving.filter(t=>t.food)].flatMap(t=>Array(t.size).fill(t.pic));
+  return{food,warmth:arriving.filter(t=>!t.food&&t.hot===true).reduce((a,t)=>a+t.size,0)}}
+
+// ---------- sound (soft, synthesized) ----------
+let AC=null;
+function tone(f,d=.12,type='sine',v=.16,slide=0,delay=0){if(!AC)return;const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+.01);gn.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+const SND={tap:()=>tone(520,.08,'triangle',.1),place:()=>tone(330,.12,'triangle',.16,.8),road:()=>tone(700,.04,'sine',.05),flip:()=>tone(880,.15,'sine',.12,1.5),
+  store:()=>tone(440,.1,'triangle',.1,1.2),good:()=>{tone(523,.2);tone(659,.2,'sine',.16,0,.11);tone(784,.3,'sine',.16,0,.22)},
+  big:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.35,'sine',.16,0,i*.12)),bad:()=>tone(220,.4,'triangle',.14,.6),step:()=>tone(260,.05,'triangle',.04),
+  season:()=>{tone(392,.25,'sine',.12);tone(587,.35,'sine',.12,0,.15)}};
+
+// ---------- drawing ----------
+// a cloud beside a target: what has to arrive there; a tick when a chain will bring it
+function need(x,y,n,met,parent){const b=el('g',{transform:`translate(${x},${y})`,filter:'url(#flat)'},parent),r=thingSize(n.size)*.75+14;
+  for(const[dx,dy,rr]of[[-r*.6,-r*.3,r*.7],[r*.6,-r*.3,r*.7],[0,r*.25,r*.8],[0,-r*.55,r*.65]])el('circle',{cx:dx,cy:dy,r:rr,fill:'#fff'},b);
+  thing(n,0,0,b);if(met)emoji('✅',r*.9,-r*.8,26,b);return b}
+function drawMap(){L.map.innerHTML='';
+  for(const k of ALL)el('polygon',{points:hexPoints(k),fill:k===CAMP?'#e2c189':`url(#g${S.season})`,stroke:'#ffffff77','stroke-width':3,filter:'url(#flat)'},L.map);
+  for(const id in LAND){const l=LAND[id],c=center(l.hex),on=active(id);
+    if(on)el('polygon',{points:hexPoints(l.hex,HEX-9),fill:'#ffffff33',stroke:'#fff','stroke-width':6},L.map);
+    emoji(l.pic,c.x,c.y-12,50,L.map,{opacity:on?1:.3});
+    // the one thing it gives, and the season it gives it in
+    const tag=el('g',{transform:`translate(${c.x},${c.y+30})`,opacity:on?1:.55},L.map);el('circle',{r:17,fill:'#fff8ea',stroke:'#b8935a','stroke-width':2},tag);emoji(l.item,0,0,22,tag);
+    if(l.seasons.length<4)l.seasons.forEach((si,j)=>{const b=el('g',{transform:`translate(${30+j*22},-62)`},tag);el('circle',{r:14,fill:QUARTER[si]},b);emoji(SEASONS[si],0,0,16,b)})}
+  let c=center(CAMP);emoji('⛺',c.x,c.y-4,60,L.map);
+  if(S.season===3&&S.phase!=='gems')need(c.x+110,c.y-10,{pic:'🪵',size:S.people.length,hot:true},foresee().warmth>=S.people.length,L.map);// winter: the camp needs fire
+  c=center(HUT);emoji('🛖',c.x,c.y-4,56,L.map);emoji('🤰',c.x+30,c.y+26,28,L.map);
+  if(S.year===1&&!S.hutWarm)need(c.x-110,c.y-10,NEEDS.hut,willMeet(HUT,NEEDS.hut),L.map);
+  if(S.hutWarm)emoji('🔥',c.x-30,c.y+24,30,L.map);
+  if(wolfHere()){c=center(WOLF);el('polygon',{points:hexPoints(WOLF,HEX-8),fill:'#00000022'},L.map);emoji('🐺',c.x,c.y-4,54,L.map);
+    need(c.x+110,c.y+10,NEEDS.wolf,willMeet(WOLF,NEEDS.wolf),L.map)}}
+function drawRoads(){L.roads.innerHTML='';
+  for(const id in S.roads){const hs=S.roads[id];if(hs.length<2)continue;const pts=hs.map(h=>{const c=center(h);return c.x+','+c.y}).join(' '),on=active(id);
+    el('polyline',{points:pts,fill:'none',stroke:on?'#7a5a2a':'#8a8a8a','stroke-width':22,'stroke-linecap':'round','stroke-linejoin':'round',opacity:on?.35:.25},L.roads);
+    el('polyline',{points:pts,fill:'none',stroke:on?'#f6e7c4':'#d8d8d8','stroke-width':11,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 22'},L.roads)}
+  if(S.phase!=='arrange')return;
+  // above each target: what each working chain will bring there
+  for(const end of[CAMP,HUT,WOLF]){const ids=roadsTo(end).filter(active);ids.forEach((id,n)=>{const t=simulate(id),c=center(end),fs=thingSize(t.size),w=fs+44,h=fs+30;
+    const b=el('g',{transform:`translate(${c.x+(n-(ids.length-1)/2)*(w+12)},${c.y-48-h/2})`,filter:'url(#flat)'},L.roads);
+    el('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:14,fill:'#fffdf6',stroke:'#b8935a','stroke-width':3},b);
+    el('path',{d:`M-10,${h/2-1} l10,14 l10,-14 z`,fill:'#fffdf6',stroke:'#b8935a','stroke-width':3,'stroke-linejoin':'round'},b);el('rect',{x:-12,y:h/2-4,width:24,height:6,fill:'#fffdf6'},b);
+    thing(t,-4,-2,b)})}}
+function gearTile(type,x,y,parent,opts={}){const G=GEARS[type],gp=el('g',{transform:`translate(${x},${y}) scale(${opts.scale||1}) rotate(${opts.tilt||0})`,filter:opts.lift?'url(#lift)':opts.grey?'url(#grey)':'url(#flat)',opacity:opts.quiet?.38:1},parent);
+  el('rect',{x:-44,y:-44,width:88,height:88,rx:20,fill:'#fff8ea',stroke:COLOUR[G.colour],'stroke-width':7},gp);
+  emoji(G.pic,0,0,G.size?40:46,gp);
+  if(G.size){const out=G.size>1;for(const[dx,dy]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const a=out?26:36,b=out?36:26;
+    el('line',{x1:dx*a,y1:dy*a,x2:dx*b,y2:dy*b,stroke:COLOUR.blue,'stroke-width':6,'stroke-linecap':'round'},gp)}}
+  if(opts.id!==undefined){gp.setAttribute('data-gear',opts.id);el('rect',{x:-44,y:-44,width:88,height:88,fill:'transparent','data-gear':opts.id},gp)}
+  return gp}
+function drawPlaced(){L.placed.innerHTML='';const on=activeHexes();
+  for(const g of S.gears){if(!g.hex)continue;const c=center(g.hex),land=landAt(g.hex),idle=land?!active(land):!on.has(g.hex);// grey: does nothing this season
+    const tile=gearTile(g.type,c.x+(land?-40:8),c.y+(land?-30:-10),L.placed,{scale:land?.48:.7,grey:idle,id:S.phase==='arrange'?g.id:undefined});if(idle)tile.setAttribute('opacity',.45);
+    emoji(S.people[g.person].pic,c.x+(land?-40:-30),c.y+(land?4:26),land?24:30,L.placed,{opacity:idle?.45:1})}}
+function socket(x,y,colour,full,parent){el('circle',{cx:x,cy:y,r:12,fill:full?COLOUR[colour]:'#fff8ea',stroke:COLOUR[colour],'stroke-width':4},parent);if(full)el('circle',{cx:x-4,cy:y-4,r:3.5,fill:'#ffffffaa'},parent)}
+const PLATE_X=124,FIRE_X=168,JAR={x:80},STORE_Y=()=>220+S.people.length*92;
+function slot(x,y,pic,state,parent){// a plate or a fire place: full, foreseen (faded) or missing (dashed red)
+  el('circle',{cx:x,cy:y,r:19,fill:'#fffdf6',stroke:state==='missing'?'#c8553d':'#b8935a','stroke-width':state==='missing'?3:2,'stroke-dasharray':state==='missing'?'6 5':''},parent);
+  if(pic)emoji(pic,x,y,22,parent,{opacity:state==='foreseen'?.5:1})}
+function drawPanel(){L.panel.innerHTML='';
+  // the year's mission: her hut warm and the wolf gone
+  if(S.phase==='gems')S.pendingGems.forEach((g,k)=>{const x=60+k*44;el('circle',{cx:x,cy:110,r:17,fill:'#fff',stroke:'#ffc400','stroke-width':5},L.panel);emoji('💎',x,110,22,L.panel)});
+  else if(S.year===1){el('rect',{x:24,y:40,width:290,height:96,rx:24,fill:'url(#panelFill)',stroke:S.missionDone?'#4f9a43':'#b8935a','stroke-width':S.missionDone?5:3,filter:'url(#flat)'},L.panel);
+    emoji('🤰',62,88,44,L.panel);emoji('🛖',130,88,36,L.panel);emoji('🔥',150,104,20,L.panel);if(S.hutWarm)emoji('✅',158,62,22,L.panel);
+    emoji('🐺',220,88,38,L.panel,{opacity:S.wolf==='away'?.35:1});if(S.wolf==='gone'){el('line',{x1:198,y1:110,x2:242,y2:66,stroke:'#c8553d','stroke-width':6,'stroke-linecap':'round'},L.panel);emoji('✅',250,62,22,L.panel)}
+    if(S.missionDone)emoji('⭐',292,52,30,L.panel)}
+  el('rect',{x:24,y:150,width:290,height:720,rx:28,fill:'url(#panelFill)',stroke:'#b8935a','stroke-width':3,filter:'url(#flat)'},L.panel);
+  const b=busy(),f=S.phase==='arrange'?foresee():null;
+  S.people.forEach((p,i)=>{const y=205+i*92;
+    el('rect',{x:40,y:y-38,width:258,height:76,rx:18,fill:b.has(i)?'#fff3d6':'#ffffff66',stroke:b.has(i)?'#b8935a':'none','stroke-width':2},L.panel);
+    emoji(p.pic,72,y,44,L.panel,{opacity:p.asleep?.35:1});if(p.asleep)emoji('💤',98,y-26,22,L.panel);
+    if(p.plate!==undefined)slot(PLATE_X,y,p.plate,p.plate?'full':'missing',L.panel);
+    else if(f)slot(PLATE_X,y,f.food[i],f.food[i]?'foreseen':'missing',L.panel);else slot(PLATE_X,y,null,'',L.panel);
+    if(S.season===3&&S.phase!=='gems'){if(p.warm!==undefined)slot(FIRE_X,y,p.warm?'🔥':null,p.warm?'full':'missing',L.panel);
+      else if(f)slot(FIRE_X,y,i<f.warmth?'🔥':null,i<f.warmth?'foreseen':'missing',L.panel)}
+    ['red','green','blue'].forEach((c,j)=>{const x=210+j*32,open=S.phase==='gems'&&!p.gems[c]&&S.pendingGems.some(g=>g.who===null||g.who===i);
+      if(open)el('circle',{cx:x,cy:y,r:18,fill:'#ffe27a',stroke:'#ffc400','stroke-width':3},L.panel);socket(x,y,c,p.gems[c],L.panel);
+      if(open)el('circle',{cx:x,cy:y,r:22,fill:'transparent','data-socket':i+':'+c},L.panel)})});
+  // the store: the jar and everything kept in it
+  const sy=STORE_Y()-50;el('rect',{x:40,y:sy,width:258,height:862-sy,rx:18,fill:'#fffdf6',stroke:'#b8935a','stroke-width':3},L.panel);
+  emoji('🏺',JAR.x,sy+42,54,L.panel);S.store.slice(0,9).forEach((t,k)=>thing(t,150+(k%3)*58,sy+40+Math.floor(k/3)*62,L.panel,.8))}
+function drawTray(){L.tray.innerHTML='';
+  el('rect',{x:1280,y:230,width:290,height:640,rx:28,fill:'url(#panelFill)',stroke:'#b8935a','stroke-width':3,filter:'url(#flat)'},L.tray);
+  const free=S.gears.filter(g=>!g.hex);let i=0;
+  for(const c of['red','blue','green']){for(const g of free.filter(g=>GEARS[g.type].colour===c)){const x=1355+(i%2)*140,y=300+Math.floor(i/2)*112;
+      const ok=S.phase==='arrange'&&!!workerFor(g.type);gearTile(g.type,x,y,L.tray,{quiet:!ok,id:ok?g.id:undefined,scale:.9});i++}
+    if(i%2)i++}
+  const waiting=S.phase!=='arrange'&&!(S.phase==='gems'&&!S.pendingGems.length);
+  const go=el('g',{transform:'translate(1425,120)','data-go':1,filter:'url(#lift)'},L.tray);
+  el('circle',{r:72,fill:waiting?'#b9b0a0':'url(#go)','data-go':1,stroke:'#fff','stroke-width':5},go);
+  el('path',{d:'M-22,-34 L38,0 L-22,34 Z',fill:'#fff','data-go':1,'stroke-linejoin':'round',stroke:'#fff','stroke-width':6},go)}
+function drawClock(){L.clock.innerHTML='';const cx=780,cy=92,R0=74;
+  el('circle',{cx,cy,r:R0+8,fill:'url(#panelFill)',stroke:'#b8935a','stroke-width':3,filter:'url(#flat)'},L.clock);
+  SEASONS.forEach((s,i)=>{const now=i===S.season,r=now?R0+6:R0,a0=-Math.PI/2+i*Math.PI/2,a1=a0+Math.PI/2,mid=(a0+a1)/2;
+    el('path',{d:`M${cx},${cy} L${cx+r*Math.cos(a0)},${cy+r*Math.sin(a0)} A${r},${r} 0 0 1 ${cx+r*Math.cos(a1)},${cy+r*Math.sin(a1)} Z`,
+      fill:QUARTER[i],opacity:now?1:i<S.season?.35:.7,stroke:'#fff','stroke-width':4,filter:now?'url(#lift)':''},L.clock);
+    emoji(s,cx+r*.55*Math.cos(mid),cy+r*.55*Math.sin(mid),now?36:26,L.clock)});
+  const am=-Math.PI/2+(S.season+.5)*Math.PI/2;// the hand points at this season
+  el('line',{x1:cx,y1:cy,x2:cx+30*Math.cos(am),y2:cy+30*Math.sin(am),stroke:'#5b3b12','stroke-width':6,'stroke-linecap':'round'},L.clock);
+  el('circle',{cx,cy,r:8,fill:'#5b3b12'},L.clock)}
+function drawAll(){drawMap();drawRoads();drawPlaced();drawPanel();drawTray();drawClock()}
+
+// ---------- input ----------
+const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+let drag=null;
+svg.addEventListener('pointerdown',e=>{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
+  if(drag)return;// stray second touches do nothing
+  const t=e.target,p=pt(e);
+  if(t.closest('[data-go]')){SND.tap();onGo();return}
+  const sock=t.getAttribute('data-socket');if(sock){placeGem(sock);return}
+  if(S.phase!=='arrange')return;
+  const gid=t.getAttribute('data-gear');
+  if(gid!==null){const g=S.gears[+gid];drag={kind:'gear',g,from:g.hex,person:g.person,id:e.pointerId};g.hex=null;g.person=null;
+    drawPlaced();drawPanel();drawTray();ghost(p);showTargets(null);SND.tap();svg.setPointerCapture(e.pointerId);return}
+  const h=hexAt(p.x,p.y),land=landAt(h);
+  if(land&&gearOn(h)){drag={kind:'road',land,id:e.pointerId};S.roads[land]=[h];dropStranded();drawAll();SND.tap();svg.setPointerCapture(e.pointerId)}});// a chain starts at its red gear
+svg.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const p=pt(e);
+  if(drag.kind==='gear'){ghost(p);showTargets(hexAt(p.x,p.y));return}
+  const road=S.roads[drag.land],h=hexAt(p.x,p.y),last=road[road.length-1];
+  if(!h||h===last||isTarget(last))return;
+  if(road.length>1&&h===road[road.length-2]){road.pop();drawRoads();return}// going back takes the road back
+  if(!adjacent(h,last)||road.includes(h)||landAt(h))return;
+  road.push(h);SND.road();drawRoads()});
+function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const p=pt(e),d=drag;drag=null;L.drag.innerHTML='';L.fx.innerHTML='';
+  if(d.kind==='gear'){const h=hexAt(p.x,p.y),w=canPlace(d.g.type,h)&&(d.from?{i:d.person}:workerFor(d.g.type));
+    if(w){d.g.hex=h;d.g.person=w.i;SND.place()}else SND.tap();// anywhere else: back to the hand
+    if(d.from&&landAt(d.from)&&d.g.hex!==d.from)delete S.roads[landAt(d.from)];// the red gear left its place: its chain goes
+    dropStranded();drawAll();return}
+  if(!isTarget(S.roads[d.land].slice(-1)[0])){S.roads[d.land]=[];SND.bad()}else SND.place();
+  dropStranded();drawAll()}
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+function dropStranded(){for(const k in S.roads)if(S.roads[k].length<2&&!(drag&&drag.land===k))delete S.roads[k];// a road being drawn is kept
+
+  for(const g of S.gears)if(g.hex&&GEARS[g.type].colour!=='red'&&!roadHexes().has(g.hex)){g.hex=null;g.person=null}}
+function ghost(p){L.drag.innerHTML='';gearTile(drag.g.type,p.x,p.y-34,L.drag,{lift:true,scale:1.12,tilt:-6})}
+function showTargets(h){L.fx.innerHTML='';for(const k of ALL){if(!canPlace(drag.g.type,k))continue;
+  el('polygon',{points:hexPoints(k,HEX-12),fill:k===h?'#ffffff55':'none',stroke:'#fff','stroke-width':k===h?8:4,'stroke-dasharray':k===h?'':'10 8'},L.fx)}}
+function placeGem(sock){const[i,c]=sock.split(':'),pi=+i;let idx=S.pendingGems.findIndex(g=>g.who===pi);if(idx<0)idx=S.pendingGems.findIndex(g=>g.who===null);
+  if(idx<0||S.people[pi].gems[c])return;S.pendingGems.splice(idx,1);S.people[pi].gems[c]=1;SND.good();drawAll()}
+
+// ---------- the run ----------
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;// slow in, slow out
+function tween(node,a,b,ms,arc=0){return new Promise(res=>{const t0=performance.now();(function f(now){const t=Math.min(1,(now-t0)/ms),e=ease(t);
+  node.setAttribute('transform',`translate(${a.x+(b.x-a.x)*e},${a.y+(b.y-a.y)*e-arc*Math.sin(Math.PI*e)})`);t<1?requestAnimationFrame(f):res()})(t0)})}
+function thingNode(t,pos){const g=el('g',{transform:`translate(${pos.x},${pos.y})`},L.fx);thing(t,0,0,g);return g}
+async function puff(pos,colour='#fff'){const c=el('circle',{cx:pos.x,cy:pos.y,r:20,fill:'none',stroke:colour,'stroke-width':6},L.fx);for(let k=0;k<8;k++){c.setAttribute('r',20+k*8);c.setAttribute('opacity',1-k/8);await sleep(22)}c.remove()}
+async function walk(id){const road=S.roads[id],l=LAND[id],t={pic:l.item,food:l.food,size:1,hot:null};let pos=center(road[0]),node=thingNode(t,pos);await puff(pos,COLOUR.red);
+  for(let i=1;i<road.length;i++){const next=center(road[i]);SND.step();await tween(node,pos,next,280);pos=next;const g=gearOn(road[i]);if(!g)continue;
+    applyGear(t,g);SND.flip();node.remove();node=thingNode(t,pos);await puff(pos,COLOUR[GEARS[g.type].colour])}
+  return{t,node,pos}}
+async function celebrate(pos){for(let k=0;k<10;k++){const a=k/10*Math.PI*2,s=emoji('⭐',pos.x,pos.y,26,L.fx);tween(s,pos,{x:pos.x+Math.cos(a)*90,y:pos.y+Math.sin(a)*90},700)}await sleep(800);L.fx.innerHTML=''}
+async function onGo(){
+  if(S.phase==='gems'){if(!S.pendingGems.length)newYear();return}
+  if(S.phase!=='arrange')return;
+  S.phase='run';drawAll();let warmth=0;
+  for(const id of Object.keys(S.roads)){if(!active(id))continue;const{t,node,pos}=await walk(id),end=roadEnd(id);
+    if(end===HUT&&!S.hutWarm&&fulfils(t,NEEDS.hut)){S.hutWarm=true;SND.good();node.remove();drawMap();await celebrate(center(HUT))}
+    else if(end===WOLF&&wolfHere()&&fulfils(t,NEEDS.wolf)){node.remove();S.wolf='gone';delete S.roads[id];dropStranded();SND.good();
+      const w=emoji('🐺',0,0,54,L.fx);drawAll();await tween(w,center(WOLF),{x:1240,y:1000},900,80);w.remove()}
+    else if(t.food){await tween(node,pos,{x:JAR.x,y:STORE_Y()-8},600,140);node.remove();S.store.push({pic:t.pic,size:t.size,food:true,hot:null});SND.store();drawPanel()}
+    else{if(end===CAMP&&t.hot===true&&S.season===3){warmth+=t.size;SND.good()}await tween(node,pos,{x:pos.x,y:pos.y-30},300,20);node.remove()}}
+  if(S.year===1&&!S.missionDone&&S.hutWarm&&S.wolf==='gone'){S.missionDone=true;SND.big();await celebrate(center(HUT))}
+  // everyone eats 1 from the store; in winter everyone also needs 1 warmth
+  await sleep(300);
+  for(const[i,p]of S.people.entries()){const y=205+i*92,first=S.store[0];
+    if(first){const n=emoji(first.pic,0,0,24,L.fx);await tween(n,{x:JAR.x,y:STORE_Y()-8},{x:PLATE_X,y},380,60);n.remove();p.plate=first.pic;if(--first.size===0)S.store.shift();SND.store()}
+    else{p.plate=null;SND.bad()}
+    if(S.season===3){p.warm=warmth>0;if(warmth>0)warmth--}
+    p.asleep=(!p.plate||p.warm===false)?1:0;drawPanel();await sleep(120)}
+  S.phase='result';drawAll();await sleep(1400);nextSeason()}
+function freeSleepers(){for(const p of S.people)if(!p.asleep){delete p.plate;delete p.warm}
+  for(const g of S.gears)if(g.hex&&S.people[g.person].asleep){if(landAt(g.hex))delete S.roads[landAt(g.hex)];g.hex=null;g.person=null}dropStranded()}
+function nextSeason(){L.fx.innerHTML='';
+  if(S.season===3){// the year ends: the mission's reward, then growing up
+    if(S.missionDone&&!S.babyBorn){S.babyBorn=true;S.people.push({pic:'👶',gems:{red:0,green:0,blue:0},child:true,asleep:0});S.pendingGems.push({who:null})}
+    S.people.forEach((p,i)=>{if(p.child&&p.pic!=='👶'&&gemCount(p)<3)S.pendingGems.push({who:i})});
+    S.phase='gems';SND.big();return drawAll()}
+  S.season++;
+  if(S.season===WOLF_COMES&&S.wolf==='away'){S.wolf='here';for(const k in S.roads)if(S.roads[k].includes(WOLF))delete S.roads[k];dropStranded()}
+  freeSleepers();S.phase='arrange';SND.season();drawAll()}
+function newYear(){S.year++;S.season=0;if(S.wolf==='gone')S.wolf='away';freeSleepers();S.phase='arrange';SND.season();drawAll()}
+
+// ---------- the pointing hand: shows the next step in the first two seasons ----------
+// Standard onboarding technique: a hand demonstrates the gesture (drag or tap) on the real things, and hides while he touches.
+const LESSONS=[{land:'greens',end:CAMP,done:()=>foresee().food.length>=S.people.length,need:{size:S.people.length,hot:null}},
+               {land:'forest',end:HUT,done:()=>willMeet(HUT,NEEDS.hut),need:NEEDS.hut}];
+let idleSince=0;
+function trayPos(type){for(const e of document.querySelectorAll('#tray [data-gear]')){if(S.gears[+e.getAttribute('data-gear')].type!==type)continue;
+  const r=e.getBoundingClientRect(),p=svg.createSVGPoint();p.x=r.x+r.width/2;p.y=r.y+r.height/2;return p.matrixTransform(svg.getScreenCTM().inverse())}}
+function nextStep(){const ls=LESSONS[S.season];if(S.year!==1||!ls||S.phase!=='arrange'||drag)return null;
+  const l=LAND[ls.land],road=S.roads[ls.land];
+  if(!gearOn(l.hex)){const t=trayPos('basket');return t&&{from:t,to:center(l.hex)}}
+  if(!road||roadEnd(ls.land)!==ls.end)return{from:center(l.hex),to:center(ls.end)};
+  if(!ls.done()){const t=simulate(ls.land),empty=road.slice(1,-1).find(h=>!gearOn(h));if(!empty)return null;
+    const type=ls.need.hot===true&&t.size>=ls.need.size?'heat':'grow',tp=trayPos(type);return tp&&{from:tp,to:center(empty)}}
+  return{tap:{x:1425,y:120}}}
+(function hintLoop(now){L.hint.innerHTML='';const st=now-idleSince>2500?nextStep():null;
+  if(st){const h=el('g',{},L.hint);let x,y,press;
+    if(st.tap){const t=(now%1200)/1200;x=st.tap.x+20;y=st.tap.y+30-Math.abs(Math.sin(t*Math.PI))*18;press=t>.4&&t<.6}
+    else{const t=(now%2600)/2600,e=t<.15?0:t>.8?1:ease((t-.15)/.65);x=st.from.x+(st.to.x-st.from.x)*e;y=st.from.y+(st.to.y-st.from.y)*e;press=t>.1&&t<.85;
+      if(press)el('line',{x1:st.from.x,y1:st.from.y,x2:x,y2:y,stroke:'#ffffffcc','stroke-width':10,'stroke-linecap':'round','stroke-dasharray':'2 16'},h)}
+    if(press)el('circle',{cx:x,cy:y,r:22,fill:'#ffffff88'},h);emoji('👆',x+14,y+34,64,h,{filter:'url(#lift)'})}
+  requestAnimationFrame(hintLoop)})(0);
+svg.addEventListener('pointerdown',()=>idleSince=Infinity,true);
+svg.addEventListener('pointerup',()=>idleSince=performance.now(),true);
+drawAll();
+</script>
+</body>
+</html>
