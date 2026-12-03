@@ -42,6 +42,10 @@ def finger(q, a, b, steps=16):  # a real finger stroke, as his touchscreen sends
     t('touchEnd', []); q.wait_for_timeout(250); cdp.detach()
 def tap_item(q, it): p = grab_point(q, it); q.mouse.click(*p); q.wait_for_timeout(150)
 def tap(q, sel): q.click(sel); q.wait_for_timeout(200)
+def light(q, name):  # press the light button until it shows that light, as he would
+    for _ in range(3):
+        if q.get_attribute('#b-light', 'data-light') == name: return
+        tap(q, '#b-light')
 def hold(q, el):  # a finger pressed and held on an element for the game's own hold time, then lifted
     r = el.bounding_box(); x, y = r['x'] + r['width'] / 2, r['y'] + r['height'] / 2; ms = q.evaluate("()=>HOLD_MS")
     cdp = q.context.new_cdp_session(q); cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
@@ -129,16 +133,24 @@ def f_whole_game(q):
     want_w, want_f = nxt(walls, lk0['wall']), nxt(floors_all, lk0['floor']); in_bar = q.query_selector('[id^="b-wall"],[id^="b-floor"]')
     report(lk['theme'] == want_t and lk['wall'] == want_w and floors == {'Floor_%s_2m' % want_f} and not in_bar, 'the paint pot, a tap on the wall or floor: each brings its next one', (lk, floors, bool(in_bar)))
     # lamps light the room at night only (pack: lamp level 0 by day); a floor lamp is a lamp
-    place(q, 'CI_Living_Lamp_Floor', [3.2, 0, 3.0]); tap(q, '#b-light-Night'); night = q.evaluate("()=>__dm.lampsOn()"); tap(q, '#b-light-Day'); day = q.evaluate("()=>__dm.lampsOn()")
+    place(q, 'CI_Living_Lamp_Floor', [3.2, 0, 3.0]); light(q, 'Night'); night = q.evaluate("()=>__dm.lampsOn()"); light(q, 'Day'); day = q.evaluate("()=>__dm.lampsOn()")
     report(len(night) > 0 and len(day) == 0, 'lamps on at night, off by day', (night, day))
     # owner 3 Dec: "make night less dark and evening less eveningy": their sun, sky light and sky colours are moved part of the way
     # (the game's TOWARD_DAY) from the pack's preset to its Day; the lamps keep the preset's level
     k, P, S = q.evaluate("()=>TOWARD_DAY"), q.evaluate("()=>DATA.presets"), q.evaluate("()=>settings.sun"); seen = {}
     for n in ('Evening', 'Night'):
-        tap(q, '#b-light-' + n); seen[n] = q.evaluate("()=>__dm.sunIntensity()")
+        light(q, n); seen[n] = q.evaluate("()=>__dm.sunIntensity()")
     want = {n: (P[n]['sun_intensity'] + (P['Day']['sun_intensity'] - P[n]['sun_intensity']) * k) * S for n in seen}
     report(0 < k < 1 and all(abs(seen[n] - want[n]) < 1e-6 for n in seen), 'evening and night moved towards day', (k, seen, want))
-    tap(q, '#b-light-Day')
+    light(q, 'Day')
+    # owner 3 Dec: "these 3 the same button that rotates per click": one light button, each press the next light, showing it
+    # (his yes: Evening's picture is a hand-drawn half sun sinking behind a line)
+    steps = []
+    for _ in range(3):
+        tap(q, '#b-light'); steps.append((q.get_attribute('#b-light', 'data-light'), q.get_attribute('#b-light svg', 'data-icon')))
+    lights = [n for n, _ in steps]; evening = dict(steps).get('Evening')
+    report(lights == ['Evening', 'Night', 'Day'] and evening == 'hand/sunset' and len(q.query_selector_all('[id^="b-light"]')) == 1,
+           'one light button: each press the next light', steps)
     # owner 3 Dec: "evening and night, the lamps have very excessive and unnatural light": each lamp's two lights are the pack's own
     # (its scene: the floor lamp's room light hangs at 1.36 m with energy 2, its shadow light at 1.34 m shines down in a 52.1 degree cone,
     # both fading by the square of the distance, the scene's attenuation 2)
@@ -209,10 +221,8 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     report(btn and not bad, 'every button is a big picture, no words', bad[:4])
     # owner 3 Dec: "pick another ui pack, this has weird icons. also icons for ALL buttons": every bar button shows an AT Icons icon
     lib = q.evaluate("()=>[...document.querySelectorAll('#bar button')].map(b=>[b.id,(b.querySelector('svg')||{dataset:{}}).dataset.icon||''])")
-    # owner 3 Dec (his yes): Evening is a hand-drawn half sun sinking behind a line, as no icon library has a sunset
-    drawn = {'b-light-Evening': 'hand/sunset'}
-    odd = [k for k, i in lib if i != drawn.get(k) and not (k not in drawn and i.startswith('at-icons/'))]
-    report(not odd, 'every bar button has an AT Icons icon, Evening hand-drawn', odd)
+    odd = [k for k, i in lib if not i.startswith('at-icons/')]   # the light shows Day here; Evening's own picture: the light button step
+    report(not odd, 'every bar button has an AT Icons icon', odd)
     # owner 3 Dec (rule changed from "the bar is one row across the top"): "wtf is that you steal space from the room, put that on a left
     # sidebar": the bar stands at the left edge, the room is drawn to its right, from the top of the screen
     bar, room = q.evaluate("()=>[document.getElementById('bar').getBoundingClientRect().toJSON(), renderer.domElement.getBoundingClientRect().toJSON()]")
@@ -231,11 +241,13 @@ def f_floor_details(q):  # short look test, owner 3 Dec: "for some floors I cant
         if sd < 0.8: flat.append('%s %.1f' % (f, sd))  # measured here: a floor with no pattern varies by 0.1 in 255, the pack's faintest (Planks) by 1.3
         q.mouse.click(*scr(q, [3.3, 0, 3.3])); q.wait_for_timeout(150)
     report(not flat and sorted(seen) == sorted(q.evaluate("()=>DATA.floorFinishes")), 'every floor finish shows its details', (flat, seen))
+    # owner 3 Dec: "the floor details are barely visible, make the texture be applied 1/3 bigger"
+    scale = q.evaluate("()=>FLOOR_PATTERN_SCALE"); report(abs(scale - 4 / 3) < 1e-9, 'floor patterns drawn 1/3 bigger', scale)
 
 def f_lamp_glow(q):  # short look test, owner 3 Dec: "does this look natural ... the lamps have very excessive light" (a table lamp on the
     # floor burned a white circle into it); his pick A: the brightest light stops at a warm colour, nothing turns pure white
     import io; from PIL import Image
-    place(q, 'CI_Living_Lamp_Table', [2.0, 0, 2.0]); tap(q, '#b-light-Night'); q.wait_for_timeout(300)
+    place(q, 'CI_Living_Lamp_Table', [2.0, 0, 2.0]); light(q, 'Night'); q.wait_for_timeout(300)
     c = scr(q, [2.0, 0, 2.0]); shot = Image.open(io.BytesIO(q.screenshot(clip={'x': c[0] - 150, 'y': c[1] - 60, 'width': 300, 'height': 160}))).convert('RGB')
     white = sum(1 for p in shot.getdata() if min(p) >= 250)
     report(white == 0, 'no pure white around a lamp at night', '%d white pixels' % white)
@@ -249,7 +261,8 @@ def f_lamp_glow(q):  # short look test, owner 3 Dec: "does this look natural ...
 def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stacked "like the owner's hex-room picture": every room is a
     # hexagon (its outline seen from the corner), packed like a beehive, one beside and above the other; his picture: each room sits in an
     # even light frame (the game's own width) and neighbouring frames touch: no two overlap, each shares an edge with another;
-    # "only 4 per row at the saved screen, so increase size of cells": the top row holds four and spans the screen
+    # "only 4 per row at the saved screen, so increase size of cells", then (rule changed) "make saved rooms area only 3 wide per row":
+    # the top row holds three and spans the screen
     tap(q, '#b-save')
     for k in range(2):
         tap(q, '#b-load'); tap(q, '#library .newroom'); place(q, 'CI_Kitchen_Stool', [1.0 + k, 0, 1.0]); tap(q, '#b-save')
@@ -257,7 +270,7 @@ def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stac
     tiles = q.eval_on_selector_all('#library .card', "cs=>cs.map(c=>{const r=c.getBoundingClientRect(); return [Math.round(r.top), r.left, r.right]})")
     lib = q.evaluate("()=>document.getElementById('library').getBoundingClientRect().width")
     top = [t for t in tiles if t[0] == min(x[0] for x in tiles)]
-    row4 = len(top) == 4 and (max(t[2] for t in top) - min(t[1] for t in top)) >= 0.8 * lib
+    row3 = len(top) == 3 and (max(t[2] for t in top) - min(t[1] for t in top)) >= 0.8 * lib
     poly = lambda sel: q.eval_on_selector_all(sel, """cs=>cs.map(c=>{ const r=c.getBoundingClientRect(), m=getComputedStyle(c).clipPath.match(/[-\\d.]+%/g)||[];
         const v=m.map(x=>parseFloat(x)/100); const pts=[]; for(let i=0;i+1<v.length;i+=2) pts.push([r.left+v[i]*r.width, r.top+v[i+1]*r.height]); return pts; })""")
     hexes, rooms, frame = poly('#library .card[data-room]'), poly('#library .card[data-room] img'), q.evaluate("()=>HEX_FRAME")
@@ -280,7 +293,12 @@ def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stac
     def to_line(p, a, b): return abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
     even = frame > 0 and len(rooms) == len(hexes) and all(len(r) == 6 and all(abs(to_line(r[i], h[i], h[(i + 1) % 6]) - frame) < 1 and abs(to_line(r[i], h[i - 1], h[i]) - frame) < 1 for i in range(6)) for r, h in zip(rooms, hexes))
     touch = six and all(any(near(h, g) for g in hexes if g is not h) for h in hexes)
-    report(len(hexes) == 3 and six and overlap < 0.01 and touch and even and row4, 'saved rooms: hexagons in a beehive, each in an even frame, four a row',
+    # owner 3 Dec: "the delete button should be bigger, and centered": a held room's bin sits in its middle, a third of its width at least
+    hold(q, q.query_selector_all('#library .card[data-room]')[0]); c, b = q.query_selector('#library .card[data-room]').bounding_box(), q.query_selector('#library .bin').bounding_box()
+    mid = lambda r: (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)
+    bin_ok = abs(mid(c)[0] - mid(b)[0]) < 2 and abs(mid(c)[1] - mid(b)[1]) < 2 and b['width'] >= c['width'] / 3
+    report(bin_ok, 'saved rooms: the bin is big and in the middle', (mid(c), mid(b), b['width'], c['width']))
+    report(len(hexes) == 3 and six and overlap < 0.01 and touch and even and row3, 'saved rooms: hexagons in a beehive, each in an even frame, three a row',
            (len(hexes), six, round(overlap, 3), touch, even, len(top)))
 
 def f_walls_meet(q):  # short look test, owner 3 Dec (his picture of the back corner, a notch between the wall tops): the two walls meet at

@@ -7,3 +7,5 @@
 - Only items in `placed` are ever drawn (`makeObj` checks it): never create a model for a held item before it is in the room, or a drag that ends without placing leaves an item drawn that Clear and drags cannot reach.
 - A Godot .tscn writes a Transform3D's basis by rows: a node's z axis is (t[2], t[5], t[8]), never t[6:9]; and a node's lines end at the next [section], blank lines included.
 - A ShaderPass copies its uniforms and drops render-target textures (they become null): set such a texture on the pass's own uniforms after making it.
+- Never put a // comment inside a GLSL line of a shader string: it hides the rest of that line from the compiler; use /* */.
+- Thin dark lines where wall or floor pieces meet are shadow acne from the pieces' hidden end faces: shadow normal bias cures them.

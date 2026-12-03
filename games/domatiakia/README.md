@@ -8,7 +8,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
 - **Take away**: drag it onto the shelf.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
-- **Bar on the left** (AT Icons pictures, no words; the room has the full height): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room: each room has its own save, a new room a new one; the room shrinks into the floppy) and folder (the saved rooms fill the screen as hexagons in light frames, packed like a beehive on dark grey, four a row, oldest first, after a plus tile that starts a new room; tap one to go back into it, hold one for a bin, press the bin twice to delete it, arrow to go back), palette (next colour theme), sun, half sun sinking behind a line (hand-drawn) and moon (Day, Evening, Night).
+- **Bar on the left** (AT Icons pictures, no words; the room has the full height): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room: each room has its own save, a new room a new one; the room shrinks into the floppy) and folder (the saved rooms fill the screen as hexagons in light frames, packed like a beehive on dark grey, three a row, oldest first, after a plus tile that starts a new room; tap one to go back into it, hold one for a big bin in its middle, press the bin twice to delete it, arrow to go back), palette (next colour theme), one light button: each press the next of Day, Evening, Night, showing it (sun, half sun sinking behind a line hand-drawn, moon).
 - **Gear** (bottom left corner, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness, outline, light wall tops, cool/warm. Starts at the owner's picks (3 Dec); a change is kept on this PC.
 
 ## Rules (all numbers from the pack's own files)
@@ -31,14 +31,15 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 `python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive).
 
 ## Now
-Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snapping with green/red ghosts, undo/redo, save/load, Day/Evening/Night with lamp lights and lamp shadows, owner's look settings, saved rooms as a beehive.
+Prototype, playable: 288 items in 9 groups, a left sidebar (one light button stepping Day, Evening, Night), themes, finishes, snapping with green/red ghosts, undo/redo, the owner's look settings (his picks as the start; outline round the outside of items, light wall tops, tint), seamless wall and floor patterns (floors 1/3 bigger), saved rooms: one save per room, the room shrinks into the floppy, a full-screen beehive three a row with a plus tile for a new room, hold for a big bin, two presses delete.
 
 ## Open
-- Lamps: each lamp also fills the room with bounced light (reflectance 0.5); the pool right next to a lamp on the floor stays softer but visible.
+- Lamps: each lamp also fills the room with bounced light (reflectance 0.5).
 - The pack's own glow numbers are not ported; the look is the owner's picks.
 - Stool seat top is a test; Storage Jars (0.294 m) are wider than the seat (0.28 m).
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
+- [ ] Owner's yes/no on: A) the bin deletes at once with undo instead of two presses; B) the gear behind a grown-up gate (two-finger hold); C) hold-to-delete stays the owner's.
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.

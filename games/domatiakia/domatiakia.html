@@ -28,7 +28,8 @@
   #library .newroom{display:grid;place-items:center;color:#7a4b28} #library .newroom svg{width:30%;height:30%}
   #library .back,#library .bin{position:absolute;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25)}
   #library .back{position:fixed;left:16px;top:16px;z-index:1} #library .back svg,#library .bin svg{width:64px;height:64px;display:block}
-  #library .bin{left:50%;top:28%;transform:translate(-50%,-50%);color:#b03020}   /* above the middle, away from the holding finger */ #library .bin.warn{background:#c0392b;color:#fff;animation:pulse .6s ease-in-out infinite alternate}
+  #library .bin{left:50%;top:50%;width:36%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);color:#b03020;border-radius:22%}   /* owner 3 Dec: big, in the middle */
+  #library .bin svg{width:70%;height:70%;margin:auto} #library .bin.warn{background:#c0392b;color:#fff;animation:pulse .6s ease-in-out infinite alternate}
   @keyframes pulse{to{transform:translate(-50%,-50%) scale(1.12)}}
   #settings{position:fixed;z-index:4;width:520px;overflow:auto;scrollbar-width:none;background:#f6ecd9;color:#3a2412;border-radius:16px;padding:12px 18px;box-sizing:border-box;box-shadow:0 6px 14px rgba(0,0,0,.35);touch-action:pan-y}
   #settings[hidden]{display:none} #settings>div{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:12px;min-height:48px;font-size:18px}
@@ -7446,7 +7447,7 @@ const CENTER = new THREE.Vector3(W/2, 1.0, D/2);
 camera.position.copy(CENTER).add(new THREE.Vector3(1, 0.82, 1).normalize().multiplyScalar(20)); camera.lookAt(CENTER);
 const hemi = new THREE.HemisphereLight(), ambient = new THREE.AmbientLight(), bounce = new THREE.AmbientLight(0xffffff,0);   // bounce: lamp light off the walls
 const sun = new THREE.DirectionalLight(); sun.target.position.set(W/2,0,D/2);
-sun.castShadow = true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:0.5,far:30}); sun.shadow.bias=-0.0005;
+sun.castShadow = true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:0.5,far:30}); sun.shadow.bias=-0.0005; sun.shadow.normalBias=0.02;   // normal bias, the standard cure for shadow acne: no dark seam where wall or floor pieces meet
 scene.add(hemi, ambient, bounce, sun, sun.target);
 const composer = new THREE.EffectComposer(renderer);
 composer.addPass(new THREE.RenderPass(scene, camera));
@@ -7460,20 +7461,21 @@ const colourGrade = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},amount
   fragmentShader:`uniform sampler2D tDiffuse;uniform float amount,tint;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float l=dot(c.rgb,vec3(0.2126,0.7152,0.0722));
     gl_FragColor=vec4(mix(vec3(l),c.rgb,amount)*vec3(1.0+${TINT_STEP}*tint,1.0,1.0-${TINT_STEP}*tint),c.a);}`});   // saturation (Rec. 709 luminance), then warm or cool
 // an item's outline (owner's outline setting; owner 3 Dec: "only the outside of the objects, not the inside"): the standard screen-space
-// outline from an object-ID buffer: 1. every item is drawn in its own flat colour, all else in none (drawItemIds); 2. a pixel whose
-// neighbours at the outline's width show another item, or none, lies on an item's outer edge and turns black
-const itemIds = new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+// outline from an object-ID buffer: 1. every item is drawn in its own flat colour, all else in none, with its depth (drawItemIds);
+// 2. a pixel turns black when a neighbour at the outline's width shows another item nearer than it: the line lies outside that item
+const itemIds = new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthTexture:new THREE.DepthTexture(1,1)});
 const idMaterial = new THREE.ShaderMaterial({uniforms:{id:{value:new THREE.Vector3()}}, vertexShader:"void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
   fragmentShader:"uniform vec3 id;void main(){gl_FragColor=vec4(id,1.0);}"});
 idMaterial.onBeforeRender=(r,sc,c,g,o)=>{ const it=o.userData.item, h=it?Math.imul(it.uid+1,2654435761)>>>8:0;   // the item's colour from its number
   idMaterial.uniforms.id.value.set((h&255)/255,(h>>8&255)/255,(h>>16&255)/255); idMaterial.uniformsNeedUpdate=true; };
-const itemOutline = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},ids:{value:itemIds.texture},texel:{value:new THREE.Vector2()},width:{value:1}},
+const itemOutline = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},ids:{value:null},depths:{value:null},texel:{value:new THREE.Vector2()},width:{value:1}},
   vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-  fragmentShader:`uniform sampler2D tDiffuse,ids;uniform vec2 texel;uniform float width;varying vec2 vUv;
-    void main(){ vec4 c=texture2D(tDiffuse,vUv); vec3 me=texture2D(ids,vUv).rgb; float edge=0.0;
-      for(int i=0;i<8;i++){ float a=float(i)*0.7853982; vec3 o=texture2D(ids,vUv+vec2(cos(a),sin(a))*width*texel).rgb; edge=max(edge,step(0.002,distance(o,me))); }
+  fragmentShader:`uniform sampler2D tDiffuse,ids,depths;uniform vec2 texel;uniform float width;varying vec2 vUv;
+    void main(){ vec4 c=texture2D(tDiffuse,vUv); vec3 me=texture2D(ids,vUv).rgb; float near=texture2D(depths,vUv).r, edge=0.0;
+      for(int i=0;i<8;i++){ vec2 at=vUv+vec2(cos(float(i)*0.7853982),sin(float(i)*0.7853982))*width*texel; vec3 o=texture2D(ids,at).rgb;
+        edge=max(edge, step(0.002,length(o))*step(0.002,distance(o,me))*step(texture2D(depths,at).r,near-0.00001)); }
       gl_FragColor=vec4(mix(c.rgb,vec3(0.0),edge),c.a); }`});
-itemOutline.uniforms.ids.value=itemIds.texture;                     // a pass copies its uniforms, but never a render target's picture
+itemOutline.uniforms.ids.value=itemIds.texture; itemOutline.uniforms.depths.value=itemIds.depthTexture;   // a pass copies its uniforms, but never a render target's pictures
 function drawItemIds(){ const size=renderer.getDrawingBufferSize(new THREE.Vector2()); itemIds.setSize(size.x,size.y); itemOutline.uniforms.texel.value.set(1/size.x,1/size.y);
   const auto=renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate=false; scene.overrideMaterial=idMaterial; renderer.setRenderTarget(itemIds); renderer.clear();
   renderer.render(scene,camera); renderer.setRenderTarget(null); scene.overrideMaterial=null; renderer.shadowMap.autoUpdate=auto; }
@@ -7485,36 +7487,48 @@ const texLoader = new THREE.TextureLoader();
 const THEMES = Object.fromEntries(Object.entries(DATA.themes).map(([n,s])=>{ const t=texLoader.load("data:image/png;base64,"+s,()=>render());
   t.flipY=false; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; t.colorSpace=THREE.SRGBColorSpace; return [n,t]; }));
 const patternTex = texLoader.load("data:image/png;base64,"+DATA.patterns, ()=>render());
-patternTex.generateMipmaps=false; patternTex.minFilter=patternTex.magFilter=THREE.LinearFilter;
+patternTex.generateMipmaps=true; patternTex.minFilter=THREE.LinearMipmapLinearFilter; patternTex.magFilter=THREE.LinearFilter;   // smaller copies for far patterns
 // The pack's surface look, ported from its shader (ci_soft_body.gdshaderinc): vertex colour R = ambient occlusion, G = pattern slice / 15,
 // B = pattern strength, A = edge light (R, G, B as the pack's shader sees them: Godot's glTF import turns vertex colours from the file's
 // linear values to sRGB, so they are turned the same way here); UV1 = pattern position in metres; UV2 = second palette cell (fraction of x, and y) and, on wall
 // faces, the finish zone (whole part of x: 1 upper wall, 2 lower wall), where the wall finish rows replace slice, cells and strength.
 const AO_MIN = 0.55, EDGE_LIGHT = 0.10;                           // pack shader constants (ci_soft_common.gdshaderinc)
 const finish = {upper:new THREE.Vector4(), lower:new THREE.Vector4()};
+const FLOOR_PATTERN_SCALE = 4/3;                                 // owner 3 Dec: "make the texture be applied 1/3 bigger" on floors
 const MAT = {
-  solid:new THREE.MeshLambertMaterial(), patterned:new THREE.MeshLambertMaterial(),
+  solid:new THREE.MeshLambertMaterial(), patterned:new THREE.MeshLambertMaterial(), floor:new THREE.MeshLambertMaterial(),
   glass:new THREE.MeshLambertMaterial({transparent:true, opacity:0.35, depthWrite:false}),
   lamp:new THREE.MeshLambertMaterial({emissive:"#ffffff"})};
-MAT.patterned.onBeforeCompile = sh=>{
-  Object.assign(sh.uniforms,{patterns:{value:patternTex}, periods:{value:DATA.periods}, finUpper:{value:finish.upper}, finLower:{value:finish.lower}});
+// a pattern repeats inside its own slice of the pattern sheet: the four texels round a point are fetched wrapped within the slice and
+// blended (bilinear filtering by hand, the standard way to tile from an atlas), so no edge of a repeat shows as a seam; from the sheet's
+// smaller copy that matches how many texels fall on a pixel, blended with the next (trilinear), so fine patterns never shimmer into bands
+const patternedLook = scale=>sh=>{
+  Object.assign(sh.uniforms,{patterns:{value:patternTex}, periods:{value:DATA.periods}, finUpper:{value:finish.upper}, finLower:{value:finish.lower}, patternScale:{value:scale}});
   sh.vertexShader = sh.vertexShader.replace("#include <common>","#include <common>\nattribute vec2 uv1; attribute vec2 uv2; attribute vec4 color; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol;\n"+
       "vec3 toSRGB(vec3 c){ return mix(c*12.92, 1.055*pow(c,vec3(1.0/2.4))-0.055, step(0.0031308,c)); }")
     .replace("#include <uv_vertex>","#include <uv_vertex>\nvP1=uv1; vP2=uv2; vCol=vec4(toSRGB(color.rgb),color.a);");
   sh.fragmentShader = sh.fragmentShader.replace("#include <common>",`#include <common>
-      uniform sampler2D patterns; uniform float periods[16]; uniform vec4 finUpper; uniform vec4 finLower; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol;
-      vec2 cellSt(float c){ return vec2((mod(c,8.0)+0.5)/8.0, 1.0-(floor(c/8.0)+0.5)/8.0); }`)
+      uniform sampler2D patterns; uniform float periods[16]; uniform vec4 finUpper; uniform vec4 finLower; uniform float patternScale; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol;
+      vec2 cellSt(float c){ return vec2((mod(c,8.0)+0.5)/8.0, 1.0-(floor(c/8.0)+0.5)/8.0); }
+      float patternLevel(float slice, vec2 t, int L){ vec2 S=vec2(textureSize(patterns,L))/4.0, corner=vec2(mod(slice,4.0),3.0-floor(slice/4.0))*S, p=t*S-0.5, i=floor(p), f=p-i;
+        #define PX(d) texelFetch(patterns, ivec2(corner+mod(i+d,S)), L).r
+        return mix(mix(PX(vec2(0,0)),PX(vec2(1,0)),f.x), mix(PX(vec2(0,1)),PX(vec2(1,1)),f.x), f.y); }
+      float patternAt(float slice, vec2 t, vec2 repeats){ vec2 S=vec2(textureSize(patterns,0))/4.0, u=repeats*S;   // repeats: the pattern's position in repeats, unwrapped
+        float lod=clamp(log2(max(length(dFdx(u)),length(dFdy(u))))-0.5,0.0,6.0); int L=int(floor(lod));   /* half a level sharper: from the corner one direction is squeezed */
+        return mix(patternLevel(slice,t,L), patternLevel(slice,t,L+1), fract(lod)); }`)
     .replace("#include <map_fragment>",`
       float zone=floor(vP2.x); vec2 stA=vMapUv, stB=vec2(vP2.x-zone,vP2.y); float slice=floor(vCol.g*15.0+0.5), strength=vCol.b;
       if(zone>0.5){ vec4 r= zone<1.5? finUpper : finLower; slice=r.x; stA=cellSt(r.y); stB=cellSt(r.z); strength=r.w; }
-      float per=0.5; for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01);
-      vec2 t=fract(vec2(vP1.x, vP1.y-1.0)/per); t=clamp(vec2(t.x,1.0-t.y),0.002,0.998);
-      float pv=texture2D(patterns,(vec2(mod(slice,4.0),3.0-floor(slice/4.0))+t)/4.0).r;
+      float per=0.5; for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01)*patternScale;
+      vec2 r=vec2(vP1.x, vP1.y-1.0)/per, t=fract(r); t=vec2(t.x,1.0-t.y);
+      float pv=patternAt(slice,t,r);
       vec3 col=mix(texture2D(map,stA).rgb, texture2D(map,stB).rgb, pv*strength);
       float ao=vCol.r; col*=mix(${AO_MIN.toFixed(2)},1.0,ao*ao*(3.0-2.0*ao));
       float value=max(max(col.r,col.g),max(col.b,0.02)); col=clamp(col*(1.0+${EDGE_LIGHT.toFixed(2)}*vCol.a/value),0.0,1.0);
       diffuseColor.rgb=col;`);
 };
+MAT.patterned.onBeforeCompile=patternedLook(1); MAT.floor.onBeforeCompile=patternedLook(FLOOR_PATTERN_SCALE);
+MAT.floor.customProgramCacheKey=()=>"floor";
 const ghostMat = (rgba)=>new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(rgba[0],rgba[1],rgba[2],THREE.SRGBColorSpace), transparent:true, opacity:rgba[3], depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1});
 const GHOST_OK = ghostMat(B.GHOST_VALID), GHOST_NO = ghostMat(B.GHOST_BLOCKED), LANDING = ghostMat([1,1,1,0.35]);
 // palette cell of a uv: 8 x 8 cells, cell 0 bottom left (pack README); glTF v runs down. Cell 40 is glass, 41 to 43 lamp faces.
@@ -7546,6 +7560,7 @@ function wallTop(o){ const b=new THREE.Box3().setFromObject(o), size=b.getSize(n
   const cap=new THREE.Mesh(new THREE.PlaneGeometry(size.x,size.z), WALL_TOP); cap.rotation.x=-Math.PI/2; cap.position.set(centre.x,b.max.y+0.002,centre.z); cap.raycast=()=>{}; return cap; }
 function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.piece=id;
   if(id.startsWith("Wall_")) o.add(wallTop(o));
+  if(id.startsWith("Floor_")) o.traverse(m=>{ if(Array.isArray(m.material)) m.material=m.material.map(x=>x===MAT.patterned?MAT.floor:x); });   // its own list: the model keeps its own
   o.position.set(x,y,z); o.rotation.y=THREE.MathUtils.degToRad(rotDeg);
   if(id.startsWith("Wall_")){ o.scale.z=settings.walls; o.translateZ(IN*(1-settings.walls)); }   // thicker outwards: a wall's inner side is its +z, its inner face stays at IN
   room.add(o); return o; }
@@ -7590,7 +7605,7 @@ function addLampLights(it){ const L=C(it).lamp; if(!L||!it.obj) return; it.light
   const color=c=>new THREE.Color(c[0],c[1],c[2]);
   if(L.point){ const l=new THREE.PointLight(color(L.point.color),0,L.point.range,L.point.attenuation); l.position.fromArray(L.point.p); l.userData.energy=L.point.energy; l.userData.kind="point"; it.obj.add(l); it.lights.push(l); }
   if(L.spot){ const l=new THREE.SpotLight(color(L.spot.color),0,L.spot.range,THREE.MathUtils.degToRad(L.spot.angle),0.36,L.spot.attenuation); l.position.fromArray(L.spot.p);
-    l.target.position.fromArray(L.spot.p.map((v,i)=>v+L.spot.dir[i])); it.obj.add(l.target); l.castShadow=true; l.shadow.mapSize.set(512,512); l.shadow.bias=-0.002;
+    l.target.position.fromArray(L.spot.p.map((v,i)=>v+L.spot.dir[i])); it.obj.add(l.target); l.castShadow=true; l.shadow.mapSize.set(512,512); l.shadow.bias=-0.002; l.shadow.normalBias=0.02;
     l.userData.energy=L.spot.energy; l.userData.kind="spot"; it.obj.add(l); it.lights.push(l); } }
 // a lamp lights a room in two ways (owner 3 Dec: "normal light", not a thick pool):
 //  1. straight from the bulb: the pack's point and spot lights;
@@ -7832,8 +7847,9 @@ function drawBar(){
   gap(); add("all",fillRoom,{id:"b-all"}); add("clear",clearRoom,{id:"b-clear"});
   gap(); add("undo",undo,{id:"b-undo",disabled:!undoStack.length}); add("redo",redo,{id:"b-redo",disabled:!redoStack.length});
   gap(); add("save",keepRoom,{id:"b-save"}); add("load",toggleLibrary,{id:"b-load",className:libraryEl.hidden?"":"on"});
-  const themes=Object.keys(THEMES); gap(); add("theme",()=>changeLook({theme:themes[(themes.indexOf(look.theme)+1)%themes.length]}),{id:"b-theme"});   // the next colour, round and round
-  gap(); for(const n of Object.keys(DATA.presets)) add(n,()=>changeLook({light:n}),{id:"b-light-"+n,className:look.light===n?"on":""});
+  const themes=Object.keys(THEMES), lights=Object.keys(DATA.presets), next=(list,now)=>list[(list.indexOf(now)+1)%list.length];   // the next one, round and round
+  gap(); add("theme",()=>changeLook({theme:next(themes,look.theme)}),{id:"b-theme"});
+  add(look.light,()=>changeLook({light:next(lights,look.light)}),{id:"b-light"}).dataset.light=look.light;   // owner 3 Dec: one button, showing the light now
 }
 const themeSwatch={};                                     // the paint pot's colour: the theme's wall colour (palette cell 16, the Paint finish's upper wall), read from the palette
 function readSwatches(){ for(const [n,s] of Object.entries(DATA.themes)){ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=256;
@@ -7865,7 +7881,7 @@ function fromLayout(L){ const uids=L.items.map(()=>nextUid++);
     return it; }).filter(Boolean);
   return JSON.stringify({look:{theme:L.theme||"Honey",wall:L.wall||"Paint",floor:L.floor||"Planks",light:L.light||"Day"}, items:items.filter(it=>it.at!=="surface"||items.some(q=>q.uid===it.parent))}); }
 // SECTION: LIBRARY -- saved rooms (owner 3 Dec, his pick A): the floppy keeps the room (each room its own save, a new room a new one) and
-// the room shrinks into it; the folder fills the screen with them packed like a beehive (his hex-room picture), four a row, oldest first,
+// the room shrinks into it; the folder fills the screen with them packed like a beehive (his hex-room picture), three a row, oldest first,
 // after a tile that starts a new room; a tap on a room brings it back; a held room shows the colouring book's bin, two presses delete it.
 // The hive:
 //  1. a room seen from the corner is a hexagon: the outline of its box, filled exactly by its floor and two walls (roomHex);
@@ -7874,7 +7890,7 @@ function fromLayout(L){ const uids=L.items.map(()=>nextUid++);
 //     set on the grid whose steps are sums of two neighbouring corners, every other row shifted back half a step; as in his picture, each
 //     room sits in a light frame of even width (its hexagon's sides moved in by HEX_FRAME), on dark grey.
 const LIBRARY_KEY = "domatiakia-rooms", ROOM_KEY = "domatiakia-room", libraryEl = document.getElementById("library");
-const PICTURE_W = 560, HIVE_COLS = 4, HEX_FRAME = 5, HOLD_MS = 600, CONFIRM_MS = 6000;   // a kept picture (px), rooms a row, the frame (px), a hold, the bin's wait for its second press (the colouring book's)
+const PICTURE_W = 560, HIVE_COLS = 3, HEX_FRAME = 5, HOLD_MS = 600, CONFIRM_MS = 6000;   // a kept picture (px), rooms a row, the frame (px), a hold, the bin's wait for its second press (the colouring book's)
 const writeLibrary = rooms=>{ try{ localStorage.setItem(LIBRARY_KEY,JSON.stringify(rooms)); return true; }catch(e){ return false; } };
 const readLibrary = ()=>{ let rooms=[]; try{ rooms=JSON.parse(localStorage.getItem(LIBRARY_KEY))||[]; }catch(e){}
   if(rooms.some(r=>!r.id)){ rooms.forEach((r,i)=>{ r.id=r.id||"room-"+Date.now()+"-"+i; }); writeLibrary(rooms); } return rooms; };   // rooms kept before they had their own save
@@ -7911,7 +7927,7 @@ async function drawLibrary(){ const rooms=readLibrary(); libraryEl.innerHTML="";
   const back=document.createElement("button"); back.className="back"; back.innerHTML=barIcon("arrow_left"); back.onclick=closeLibrary; libraryEl.appendChild(back);
   const hex=roomHex(), unit=hex.pts.map(([x,y])=>[x/hex.w,y/hex.w]);              // the hexagon one wide, screen y down
   const sum=(i,j)=>[unit[i][0]+unit[j][0],unit[i][1]+unit[j][1]], A=sum(1,2), Dn=sum(2,3);   // to the room on the right, to the room below right
-  const side=16, top=108, size=(libraryEl.clientWidth-2*side)/(1+(HIVE_COLS-1)*A[0]+Dn[0]);   // four a row, odd rows half a step right
+  const side=16, top=108, size=(libraryEl.clientWidth-2*side)/(1+(HIVE_COLS-1)*A[0]+Dn[0]);   // HIVE_COLS a row, odd rows half a step right
   const P=unit.map(p=>[p[0]*size,p[1]*size]), bw=size, bh=Math.max(...P.map(p=>p[1]))*2, px=size/hex.w, inner=insetHex(P,HEX_FRAME);
   const tile=i=>{ const r=Math.floor(i/HIVE_COLS), k=i%HIVE_COLS-Math.floor(r/2), x=side+bw/2+(k*A[0]+r*Dn[0])*size, y=top+bh/2+(k*A[1]+r*Dn[1])*size;
     const c=document.createElement("div"); c.className="card"; Object.assign(c.style,{left:x-bw/2+"px",top:y-bh/2+"px",width:bw+"px",height:bh+"px",clipPath:polygon(P,bw,bh)});
@@ -7928,8 +7944,9 @@ async function drawLibrary(){ const rooms=readLibrary(); libraryEl.innerHTML="";
     Object.assign(im.style,{width:pw+"px",height:ph+"px",left:(bw-pw)/2+"px",top:(bh-ph)/2+"px",clipPath:polygon(inner,pw,ph)}); }); }
 function showBin(card,kept){ libraryEl.querySelectorAll(".bin").forEach(b=>b.remove()); sPick();
   const bin=document.createElement("button"), draw=()=>{ bin.innerHTML=barIcon(bin.classList.contains("warn")?"checkmark":"trash_can"); };
-  let timer=0; bin.className="bin"; draw(); card.appendChild(bin);
-  bin.onclick=ev=>{ ev.stopPropagation();
+  let timer=0, touched=false; bin.className="bin"; draw(); card.appendChild(bin);
+  bin.onpointerdown=()=>{ touched=true; };                         // it opens under the holding finger: only a new press counts
+  bin.onclick=ev=>{ ev.stopPropagation(); if(!touched) return;
     if(!bin.classList.contains("warn")){ bin.classList.add("warn"); draw(); timer=setTimeout(()=>{ bin.classList.remove("warn"); draw(); },CONFIRM_MS/GAME_SPEED); return; }   // first press: ready
     clearTimeout(timer); writeLibrary(readLibrary().filter(r=>r.id!==kept.id)); if(openRoom===kept.id) setOpenRoom(null); sDrop(); drawLibrary(); }; }   // second press: gone
 function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(toLayout())); }catch(e){} }

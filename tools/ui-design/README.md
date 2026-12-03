@@ -94,10 +94,22 @@ Based on Disney's twelve principles of animation, as applied to interfaces:
 - **Rounded and solid.** Rounded corners, filled shapes, clear silhouettes that read at a glance.
 - **Form follows function.** A thing's look tells what it does: a button looks pressable, a piece looks liftable, a jar looks breakable.
 
+## 9. Lessons from mistakes (owner 3 Dec)
+
+- Never ship a browser default: no built-in slider, scroll bar, focus ring or checkbox. Every control is drawn in the game's own style; lists scroll by finger with no bar.
+- Touch targets for him are at least 2 x 2 cm (NN/g, children under 9), about 76 px on this screen; a button that matters, such as a delete, is bigger and sits in the middle of what it acts on.
+- He taps and drags. A long press or a double tap is hard for a four-year-old, so they are kept for the owner's actions, never for his.
+- Prefer undo to "are you sure": act at once and let the action be undone. Confirm only a loss that cannot be undone.
+- One button that steps through a few states shows the state it is in, and each press visibly changes its picture.
+- Grown-up controls (the owner's settings) sit behind a grown-up gate, out of the child's way.
+- A seam, a gap, a line drawn inside a shape, a button off its centre: each is a bug, found by zooming in, not by looking at the whole screen.
+- Set what you made beside the owner's reference pictures and name every difference before sending it.
+
 ## How to design a screen
 
 1. Wireframe it first, in grey blocks: what he must see first, second and third, where his eyes are, and what he can touch. A screen that needs a complicated wireframe means the game may be too complicated; say so to the owner.
 2. Then draw it, then look at it: take a screenshot, look at it in grey (the squint test) and go through the checklist. Fix, and look again.
+3. Before sending: screenshot it at his screen size, zoom into every area the change touched (edges, joins, corners, centres), put it beside his reference pictures, and fix every difference first.
 
 ## Checklist for every screen
 
@@ -118,6 +130,12 @@ Based on Disney's twelve principles of animation, as applied to interfaces:
 15. Can every kind of thing be told apart by its filled shape alone, and do state changes change the shape?
 16. Is anything shrunk to fit, or anything touchable at the bottom edge?
 17. Is every routine animation short and every rare one allowed its time?
+18. Is any browser default still showing (slider, scroll bar, focus ring, checkbox)?
+19. Zoomed in on everything changed: any seam, gap, stray line, blur, shimmer, or anything off-centre?
+20. Side by side with the owner's references: what differs, and is each difference on purpose?
+21. Is every touch target at least 2 x 2 cm, and the important ones bigger and centred?
+22. Does the child need anything but tap and drag?
+23. Is every grown-up control out of the child's reach?
 
 ## Sources
 
@@ -134,5 +152,8 @@ Based on Disney's twelve principles of animation, as applied to interfaces:
 - Children and touch: [Sesame Workshop's guide, as reported by Gamezebo](https://www.gamezebo.com/news/sesame-street-creators-want-to-help-developers-create-apps-for-kids-count-to-17/) (register on touch, stray multi-touch); [Joan Ganz Cooney Center, touch tablets for preschoolers](https://joanganzcooneycenter.org/?p=19607) (wrists on the bottom edge, landscape).
 - Turn indicators: [Board Game Arena report 84391](https://sv.boardgamearena.com/bug?id=84391). Animation cost in board game adaptations: [How board games are being reimagined as video games](https://coopboardgames.com/blog/how-board-games-are-being-reimagined-as-video-games/).
 - Martin Jonasson and Petri Purho, "Juice it or lose it" (GDC 2012); [Juice overload](https://www.wayline.io/blog/juice-overload-sensory-feedback-hurts-gameplay); [Slime Road: nothing appears out of nowhere](https://www.gamedeveloper.com/design/3-game-juice-techniques-from-slime-road).
+- Children's gestures and target sizes: [NN/g, children's UX and physical development](https://www.nngroup.com/articles/children-ux-physical-development/) (2 x 2 cm targets; tap, swipe, drag under 9); Nacher et al., pre-kindergarten multi-touch gestures (long press and double tap need help at 2 to 3).
+- Undo over confirmation: [NN/g, confirmation dialogs](https://www.nngroup.com/articles/confirmation-dialog/); [Andy Matuschak, prefer undo to confirmation steps](https://notes.andymatuschak.org/zXH4ASvHNz488hCNgrBjQJK).
+- Grown-up gates: [Apple, parental gates in apps for kids](https://developer.apple.com/app-store/parental-gates/).
 - Adam Wathan and Steve Schoger, *Refactoring UI* (spacing scale, small palette, elevation shadows, fewer borders).
 - Audio: [Audiokinetic, UI audio from a UI design perspective](https://www.audiokinetic.com/en/approaching-ui-audio-ui-design-perspective-2), [Microsoft sound guidelines](https://learn.microsoft.com/en-ie/Windows/Win32/uxguide/vis-sound), [UI sound design for indie games](https://bugnet.io/blog/ui-sound-design-for-indie-games), [Material Design sound](https://m2.material.io/design/sound/about-sound.html).
