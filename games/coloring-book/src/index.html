@@ -388,7 +388,7 @@ function makeTools() { // the tools in one column, in his order, opened from one
     toolLayout.splice(j, 0, toolLayout.splice(toolLayout.indexOf(t), 1)[0]); saveLayout(); makeTools(); refresh(); })); }
 }
 makeTools();
-const toolsBtn = makeBtn(right, 'tools', (c) => TOOLS[st.tool](c), () => { closePop(); left.classList.toggle('hide'); }); // the chosen tool; a tap opens or closes the tools
+const toolsBtn = makeBtn(right, 'tools', (c) => TOOLS[st.tool](c), () => { closePop(); left.classList.toggle('hide'); for (const o of buttons) if (left.contains(o.b)) drawIcon(o); }); // the chosen tool; a tap opens or closes the tools, drawn now they are shown
 const corner = document.body.appendChild(document.createElement('div')); corner.id = 'corner'; corner.className = 'bar'; // owner 3 Dec: the settings at the top right
 const speedBtn = makeBtn(corner, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
   const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
@@ -471,7 +471,7 @@ const toolBtn = () => toolsBtn;
 function openBrushes(anchor = toolBtn()) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
   const t = toolOf(st.tool), chosen = presetOf(st.tool), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 8, bb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
   const n = Math.max(1, Math.min(PER_LINE, Math.max(...t.rows.map((r) => r.length)))), lines = t.rows.reduce((k, r) => k + Math.max(1, Math.ceil(r.length / PER_LINE)), 0);
-  const w = Math.floor(Math.min(2 * bb, (right.getBoundingClientRect().left - anchor.getBoundingClientRect().right - 8 * g - (n - 1) * g) / n, (innerHeight - 4 * g - (lines - 1) * g - t.rows.length * 1.4 * g) / lines)); // owner 3 Dec: twice a button's width (four times its area), less if the screen has no room
+  const w = Math.floor(Math.min(2 * bb, (anchor.getBoundingClientRect().left - 8 * g - (n - 1) * g) / n, (innerHeight - 4 * g - (lines - 1) * g - t.rows.length * 1.4 * g) / lines)); // owner 3 Dec: twice a button's width (four times its area), less if the screen has no room
   t.rows.forEach((ids, r) => { const line = box.appendChild(document.createElement('div')); line.className = 'brushrow'; line.dataset.row = r; line.style.maxWidth = (PER_LINE * w + (PER_LINE - 1) * g) + 'px'; line.style.minWidth = (n * w + (n - 1) * g) + 'px';
     ids.forEach((id) => { const p = PRESETS.get(id);
       const b = makeBtn(line, 'brush-' + t.rows.flat().indexOf(id), brushPicture(p), (e) => press(e, b, () => { st.brush[t.tool] = id; closePop(); chooseBrush().then(refresh); refresh(); }, (under) => moveBrush(t, id, under)), p === chosen ? 'on' : '');

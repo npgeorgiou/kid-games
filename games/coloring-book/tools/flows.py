@@ -384,7 +384,7 @@ def f_pot_selected(q):  # owner 23 Nov 10:27 (point 28, replacing "raised"): the
     bar = q.evaluate("()=>getComputedStyle(document.body).backgroundColor.match(/\\d+/g).map(Number)"); b = q.evaluate("()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b'))")
     on = [x for x in r if x[0]][0]; others = [x for x in r if not x[0]]
     flat = all(abs(x[1] - on[1]) <= 1 for x in others); c = contrast(on[3], bar)  # centres in one line: not pushed out of the column (owner 3 Dec: the palette a column)
-    report(flat and on[2] >= 0.95 * b and on[5] == 'solid' and on[4] >= 4 and c >= 4.5, 'buckets: chosen one level with the rest, bigger, ringed to stand out on the brown',
+    report(flat and on[5] == 'solid' and on[4] >= 4 and c >= 4.5, 'buckets: chosen one level with the rest, ringed to stand out on the brown',  # owner 3 Dec 18:51: the buckets get as small as the palette column needs (rule changed: no longer about a tool button big)
            'level %s, bucket %d px (tool button %d), ring %s %.0fpx, contrast with the brown %.1f' % (flat, on[2], b, on[3], on[4], c))
 
 def f_pot_on_top(q):  # owner 23 Nov 20:18: the chosen bucket a tiny bit bigger than the others, and its ring overlaps them, never hidden under them
@@ -962,8 +962,12 @@ def f_paper_a4(q):  # owner 3 Dec: the paper is A4 (297 by 210 mm) on every scre
     q.set_viewport_size({'width': 1280, 'height': 800}); time.sleep(0.3)
     report(not bad, 'paper: A4, as big as each screen allows', '%d screens wrong: %s' % (len(bad), bad))
     tap(q, 'tools'); shown = q.evaluate("()=>[...document.querySelectorAll('#tools .btn')].filter(b=>b.getBoundingClientRect().width).length")
+    drawn = q.evaluate("()=>[...document.querySelectorAll('#tools .btn')].every(b=>b.querySelector('canvas').width>=b.getBoundingClientRect().width*0.9)")  # owner 3 Dec 18:51: the tools showed as plain squares
+    report(drawn, 'tools: the opened tools show their pictures at their size', 'every tool drawn at its size %s' % drawn)
     tap(q, 'tool-watercolor' if q.evaluate("()=>__cb.btn('tool-watercolor')") else q.evaluate("()=>document.querySelectorAll('#tools .btn')[1].dataset.id"))
     after = q.evaluate("()=>[[...document.querySelectorAll('#tools .btn')].filter(b=>b.getBoundingClientRect().width).length, !document.getElementById('pop').classList.contains('hide')]")
+    pop = q.evaluate("()=>{const t=document.querySelector('[data-id=\"tools\"]').getBoundingClientRect(),p=document.querySelector('.popbox').getBoundingClientRect(),w=Math.min(...[...document.querySelectorAll('#pop .btn')].map(b=>b.getBoundingClientRect().width)),B=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b'));return [p.right<=t.left, Math.abs((p.top+p.bottom)/2-(t.top+t.bottom)/2)<p.height/2+1||p.top<=t.top, w>=B]}")
+    report(all(pop), 'tools: its brushes open beside the tools button, each at least a button big (owner 3 Dec 18:51: small and in the wrong place)', 'left of the button %s, level with it %s, big enough %s' % tuple(pop))
     report(shown > 1 and after == [0, True], 'tools: one button opens them; choosing one closes them and opens its brushes',
            'tools shown after the tap %d; after choosing: tools shown %d, brushes open %s' % (shown, after[0], after[1]))
 FLOWS['paper_a4'] = f_paper_a4
