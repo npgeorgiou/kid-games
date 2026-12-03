@@ -119,10 +119,11 @@ def f_whole_game(q):
     # themes, wall and floor finishes, lighting presets: the room takes the one he picks
     # owner 3 Dec: "make tapping on walls and floors rotate through their variations, and remove these options from the top bar"
     walls, floors_all = q.evaluate("()=>DATA.wallFinishes"), q.evaluate("()=>DATA.floorFinishes"); lk0 = q.evaluate("()=>__dm.look()")
-    tap(q, '#b-theme-Sage'); q.mouse.click(*scr(q, [0.5, 2.2, 0.09])); q.wait_for_timeout(300); q.mouse.click(*scr(q, [0.6, 0, 3.4])); q.wait_for_timeout(300)
+    themes = q.evaluate("()=>Object.keys(DATA.themes)"); want_t = themes[(themes.index(lk0['theme']) + 1) % len(themes)]
+    tap(q, '#b-theme'); q.mouse.click(*scr(q, [0.5, 2.2, 0.09])); q.wait_for_timeout(300); q.mouse.click(*scr(q, [0.6, 0, 3.4])); q.wait_for_timeout(300)
     lk = q.evaluate("()=>__dm.look()"); floors = set(q.evaluate("()=>__dm.floorPieces()")); nxt = lambda l, v: l[(l.index(v) + 1) % len(l)]
     want_w, want_f = nxt(walls, lk0['wall']), nxt(floors_all, lk0['floor']); in_bar = q.query_selector('[id^="b-wall"],[id^="b-floor"]')
-    report(lk['theme'] == 'Sage' and lk['wall'] == want_w and floors == {'Floor_%s_2m' % want_f} and not in_bar, 'theme; a tap on the wall or floor brings its next finish', (lk, floors, bool(in_bar)))
+    report(lk['theme'] == want_t and lk['wall'] == want_w and floors == {'Floor_%s_2m' % want_f} and not in_bar, 'the paint pot, a tap on the wall or floor: each brings its next one', (lk, floors, bool(in_bar)))
     # lamps light the room at night only (pack: lamp level 0 by day); a floor lamp is a lamp
     place(q, 'CI_Living_Lamp_Floor', [3.2, 0, 3.0]); tap(q, '#b-light-Night'); night = q.evaluate("()=>__dm.lampsOn()"); tap(q, '#b-light-Day'); day = q.evaluate("()=>__dm.lampsOn()")
     report(len(night) > 0 and len(day) == 0, 'lamps on at night, off by day', (night, day))
@@ -158,6 +159,12 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     # owner 3 Dec: "make cafe and bakery one category"
     q.click('#groups button[data-group="Cafe"]'); shown = {rooms[e] for e in q.evaluate("()=>[...document.querySelectorAll('#grid img')].map(i=>i.dataset.id)")}
     report(shown == {'Cafe', 'Bakery'}, 'cafe and bakery are one group', shown)
+    # owner 3 Dec: "for day evening night add icons, not words ... all buttons make icons": every button is a picture, no words,
+    # at least the guide's 75 px touch target (tools/ui-design/README.md, section 7)
+    btn = q.evaluate("""()=>[...document.querySelectorAll('#bar button, #groups button')].map(b=>{ const r=b.getBoundingClientRect();
+        return {id:b.id||b.dataset.group, text:b.textContent.trim(), w:r.width, h:r.height, pic:!!b.querySelector('img,svg')}; })""")
+    bad = [b for b in btn if b['text'] or not b['pic'] or min(b['w'], b['h']) < 75]
+    report(btn and not bad, 'every button is a big picture, no words', bad[:4])
     # owner 3 Dec: "sidebar must use all available vertical place"
     sh, vh = q.query_selector('#shelf').bounding_box(), q.viewport_size['height']
     report(vh - (sh['y'] + sh['height']) <= 16, 'the shelf reaches the bottom of the screen', (round(sh['y'] + sh['height']), vh))

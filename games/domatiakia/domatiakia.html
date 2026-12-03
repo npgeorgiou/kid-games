@@ -8,17 +8,19 @@
   html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
   body{background:linear-gradient(var(--sky-top,#78aadc),var(--sky-horizon,#dce6ec))}
   canvas{display:block;position:fixed;left:0;top:0}
-  #shelf{z-index:2;position:fixed;right:12px;top:12px;bottom:12px;background:#7a4b28;border-radius:18px;padding:6px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
-  #groups{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-  #groups button{height:72px;border-radius:10px;border:none;background:#d9c4a3;padding:3px;display:grid;grid-template-columns:1fr 1fr;place-items:center} #groups button.on{background:#f6ecd9} #groups img{height:31px;width:31px;object-fit:contain}
-  #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:2px;padding:6px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+  #shelf{z-index:2;position:fixed;right:8px;top:8px;bottom:8px;background:#7a4b28;border-radius:16px;padding:8px;display:flex;gap:8px;box-sizing:border-box;transition:transform .15s ease-out}
+  #groups{display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none}
+  #groups button{width:84px;height:84px;flex:none;border-radius:12px;border:none;background:#d9c4a3;padding:4px;display:grid;grid-template-columns:1fr 1fr;place-items:center;transition:transform .15s ease-out}
+  #groups button.on{background:#f6ecd9;transform:scale(1.06);box-shadow:0 4px 10px rgba(0,0,0,.35)} #groups img{width:36px;height:36px;object-fit:contain}
+  #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(2,1fr);align-content:start;gap:16px;padding:16px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
   #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
-  #shelf.drop{outline:5px solid #c0392b}
-  #bar{z-index:2;position:fixed;left:10px;top:10px;right:calc(var(--shelf-w) + 30px);display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
-  #bar>*{pointer-events:auto}
-  #bar button,#bar select{height:44px;border-radius:10px;border:2px solid #7a4b28;background:#f6ecd9;font:14px system-ui;color:#3a2412;padding:0 10px}
-  #bar button.on{background:#7a4b28;color:#f6ecd9} #bar button:disabled{opacity:.35}
-  #bar .swatch{width:44px;padding:0} #bar .sep{width:8px}
+  #shelf.drop{background:#c0392b;transform:scale(1.03)}
+  #bar{z-index:2;position:fixed;left:8px;top:8px;right:calc(var(--shelf-w) + 24px);display:flex;flex-wrap:wrap;gap:24px;pointer-events:none}
+  #bar .group{display:flex;gap:8px;pointer-events:auto}
+  #bar button{position:relative;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
+  #bar button svg,#bar button>img{width:64px;height:64px;display:block;object-fit:contain}
+  #bar button:active{transform:scale(.94)} #bar button.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
+  #bar button:disabled{filter:grayscale(1);opacity:.45}
   .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5}
 </style>
 </head>
@@ -4523,7 +4525,7 @@ for(const [id,top] of Object.entries(SEAT_TOPS)) CAT[id].surfaces.push(top);
 const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);   // the test page runs faster (harness)
 
 // SECTION: RENDERER -- camera, sun, ambient, outline
-const shelfW = ()=>Math.min(330, Math.max(240, innerWidth*0.23));
+const shelfW = ()=>Math.min(400, Math.max(330, innerWidth*0.28));   // the group column (84 px) beside 2 roomy item columns
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setPixelRatio(devicePixelRatio);
 document.body.appendChild(renderer.domElement);
@@ -4839,16 +4841,34 @@ function firstFree(it){ const c=C(it);
 
 // SECTION: BAR -- all items, clear, undo, redo, save, load, theme, wall and floor finish, lighting
 const bar=document.getElementById("bar"), fileInput=document.getElementById("file");
+// the bar's pictures (owner 3 Dec: "all buttons make icons", no words): things he knows; the light buttons show the sky they bring
+const svg = body=>`<svg viewBox="0 0 64 64" width="64" height="64">${body}</svg>`;
+const rays = [...Array(8)].map((_,k)=>{ const a=k*Math.PI/4; return `<line x1="${32+19*Math.cos(a)}" y1="${32+19*Math.sin(a)}" x2="${32+26*Math.cos(a)}" y2="${32+26*Math.sin(a)}"/>`; }).join("");
+const clock = back=>svg(`<circle cx="32" cy="34" r="22" fill="#fff" stroke="#7a4b28" stroke-width="4"/><path d="M32 34V20M32 34l9 6" stroke="#3a2412" stroke-width="4" stroke-linecap="round"/>
+  <path d="${back?"M18 10a26 26 0 0 0-10 12":"M46 10a26 26 0 0 1 10 12"}" fill="none" stroke="#e07a2f" stroke-width="5" stroke-linecap="round"/><path d="${back?"M4 18l4 8 7-5":"M60 18l-4 8-7-5"}" fill="#e07a2f"/>`);
+const PICS = {
+  all:()=>svg(`<path d="M32 4L60 18V44L32 60L4 44V18z" fill="#e9d2b0"/><path d="M4 18L32 32L60 18V44L32 60L4 44z" fill="#c79a6a"/><path d="M32 32V60" stroke="#a87a4e" stroke-width="2"/>
+    <image href="${icon("CI_Living_Sofa_ThreeSeat")}" x="6" y="22" width="34" height="34"/><image href="${icon("CI_Decor_Plant_Monstera")}" x="34" y="12" width="26" height="40"/>`),   // a room full of things
+  clear:()=>svg(`<path d="M50 4L30 40" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M22 34l16 9-8 17-22-12z" fill="#e8b83a" stroke="#a87a18" stroke-width="2"/><path d="M12 50l5-8M19 54l5-9M26 57l4-8" stroke="#a87a18" stroke-width="2"/>`),
+  undo:()=>clock(true), redo:()=>clock(false),
+  save:()=>`<img src="${icon("CI_Decor_Basket_Lidded")}">`, load:()=>`<img src="${icon("CI_Decor_Basket_Open")}">`,
+  theme:()=>svg(`<path d="M14 24h36l-4 34H18z" fill="#b9b9b9" stroke="#6d6d6d" stroke-width="3"/><ellipse cx="32" cy="24" rx="18" ry="6" fill="${themeSwatch[look.theme]||"#ccc"}" stroke="#6d6d6d" stroke-width="3"/>
+    <path d="M44 26v12a3 3 0 0 0 6 0V24" fill="${themeSwatch[look.theme]||"#ccc"}"/><path d="M14 24Q32 2 50 24" fill="none" stroke="#6d6d6d" stroke-width="3"/>`),
+  Day:()=>svg(`<rect width="64" height="64" rx="10" fill="#8fc3ec"/><g stroke="#f5b800" stroke-width="5" stroke-linecap="round">${rays}</g><circle cx="32" cy="32" r="13" fill="#ffd23f"/>`),
+  Evening:()=>svg(`<defs><linearGradient id="ev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5ca5"/><stop offset="1" stop-color="#f49a5b"/></linearGradient></defs>
+    <rect width="64" height="64" rx="10" fill="url(#ev)"/><circle cx="32" cy="44" r="15" fill="#ffb347"/><rect y="44" width="64" height="20" rx="0" fill="#5a3d2b"/><rect y="54" width="64" height="10" rx="10" fill="#5a3d2b"/>`),
+  Night:()=>svg(`<rect width="64" height="64" rx="10" fill="#1d2550"/><circle cx="30" cy="32" r="16" fill="#f3e6a0"/><circle cx="38" cy="26" r="14" fill="#1d2550"/>
+    <circle cx="48" cy="14" r="2.5" fill="#fff"/><circle cx="54" cy="40" r="2" fill="#fff"/><circle cx="14" cy="12" r="2" fill="#fff"/><circle cx="44" cy="54" r="1.8" fill="#fff"/>`)};
 function drawBar(){
-  bar.innerHTML=""; const add=(html,fn,attrs={})=>{ const b=document.createElement("button"); b.innerHTML=html; b.onclick=fn; Object.assign(b,attrs); bar.appendChild(b); return b; };
-  add("All items",fillRoom,{id:"b-all"}); add("Clear",clearRoom,{id:"b-clear"});
-  add("↶",undo,{id:"b-undo",disabled:!undoStack.length}); add("↷",redo,{id:"b-redo",disabled:!redoStack.length});
-  add("Save",saveFile,{id:"b-save"}); add("Load",()=>fileInput.click(),{id:"b-load"});
-  bar.appendChild(Object.assign(document.createElement("span"),{className:"sep"}));
-  for(const n of Object.keys(THEMES)){ const b=add("",()=>changeLook({theme:n}),{id:"b-theme-"+n,className:"swatch"+(look.theme===n?" on":"")}); b.style.background=themeSwatch[n]; b.title=n; }
-  for(const n of Object.keys(DATA.presets)) add(n,()=>changeLook({light:n}),{id:"b-light-"+n,className:look.light===n?"on":""});
+  bar.innerHTML=""; let group=null; const gap=()=>{ group=document.createElement("div"); group.className="group"; bar.appendChild(group); };
+  const add=(pic,fn,attrs={})=>{ const b=document.createElement("button"); b.innerHTML=PICS[pic](); b.onclick=fn; Object.assign(b,attrs); group.appendChild(b); return b; };
+  gap(); add("all",fillRoom,{id:"b-all"}); add("clear",clearRoom,{id:"b-clear"});
+  gap(); add("undo",undo,{id:"b-undo",disabled:!undoStack.length}); add("redo",redo,{id:"b-redo",disabled:!redoStack.length});
+  gap(); add("save",saveFile,{id:"b-save"}); add("load",()=>fileInput.click(),{id:"b-load"});
+  const themes=Object.keys(THEMES); gap(); add("theme",()=>changeLook({theme:themes[(themes.indexOf(look.theme)+1)%themes.length]}),{id:"b-theme"});   // the next colour, round and round
+  gap(); for(const n of Object.keys(DATA.presets)) add(n,()=>changeLook({light:n}),{id:"b-light-"+n,className:look.light===n?"on":""});
 }
-const themeSwatch={};                                     // the theme's wall colour (palette cell 16, the Paint finish's upper wall), read from the palette
+const themeSwatch={};                                     // the paint pot's colour: the theme's wall colour (palette cell 16, the Paint finish's upper wall), read from the palette
 function readSwatches(){ for(const [n,s] of Object.entries(DATA.themes)){ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=256;
   const g=c.getContext("2d"); g.drawImage(im,0,0); const st=[(16%8+0.5)/8,1-(Math.floor(16/8)+0.5)/8], px=g.getImageData(Math.floor(st[0]*256),Math.floor(st[1]*256),1,1).data;
   themeSwatch[n]=`rgb(${px[0]},${px[1]},${px[2]})`; drawBar(); }; im.src="data:image/png;base64,"+s; } }
@@ -4885,7 +4905,8 @@ function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fro
 // SECTION: RENDER -- fit the room, draw, ghosts
 function layout(){
   document.body.style.setProperty("--shelf-w",shelfW()+"px"); shelf.style.width=shelfW()+"px";
-  const w=innerWidth-shelfW()-24, h=innerHeight; renderer.setSize(w,h); composer.setSize(w,h);
+  const top=bar.getBoundingClientRect().bottom+8;                       // the room sits below the bar, never under it
+  const w=innerWidth-shelfW()-24, h=innerHeight-top; renderer.domElement.style.top=top+"px"; renderer.setSize(w,h); composer.setSize(w,h);
   const box=new THREE.Box3().setFromObject(room), v=[]; camera.updateMatrixWorld();
   for(const x of [box.min.x,box.max.x]) for(const y of [box.min.y,box.max.y]) for(const z of [box.min.z,box.max.z]) v.push(new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));
   const x0=Math.min(...v.map(p=>p.x)), x1=Math.max(...v.map(p=>p.x)), y0=Math.min(...v.map(p=>p.y)), y1=Math.max(...v.map(p=>p.y)), m=1.04;
@@ -4927,7 +4948,7 @@ window.__dm = {
 (async()=>{
   setTheme(look.theme); setLight(look.light); readSwatches();
   const saved=loadSaved(); if(saved) Object.assign(look,JSON.parse(saved).look);
-  setTheme(look.theme); await buildRoom(); setLight(look.light); layout(); drawShelf(); drawBar();
+  setTheme(look.theme); await buildRoom(); setLight(look.light); drawShelf(); drawBar(); layout();
   if(saved) await restore(saved);
   render(); window.__dm.ready=true;
 })();
