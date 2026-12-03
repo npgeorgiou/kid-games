@@ -10,9 +10,9 @@ def report(ok, name, seen): print('%-4s [%s] %-44s %s' % ('PASS' if ok else 'FAI
 
 # SECTION: HELPERS -- the page, the shelf, drags, what the room holds
 HIS_SCREEN = {'width': 1920, 'height': 980}  # the page's size on his screen (his screenshots, 3 Dec)
-def open_page(b, his_size=False, effects=False):  # his screen size; every screen effect on with his look settings (the game's defaults)
+def open_page(b, his_size=False, effects=False, speed=8):  # his screen size; every screen effect on with his look settings (the game's defaults)
     ctx = b.new_context(viewport=HIS_SCREEN if his_size else {'width': 1280, 'height': 800}, accept_downloads=True, has_touch=True)
-    q = ctx.new_page(); q.goto(GAME.as_uri() + ('?speed=8' if effects else '?speed=8&effects=off')); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
+    q = ctx.new_page(); q.goto(GAME.as_uri() + '?speed=%d' % speed + ('' if effects else '&effects=off')); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
 def items(q): return q.evaluate("()=>__dm.items()")
 def item(q, id): return next((i for i in items(q) if i['id'] == id), None)
 def builder(q): return q.evaluate("()=>DATA.builder")
@@ -386,11 +386,12 @@ def f_shelf_look(q):  # short look test, owner 3 Dec: "shelf: fixed size, flush 
 FLOWS = {'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look'}  # look tests of the page's layout at his screen size
+MOVES = {'save_look'}  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
         for n in (names or FLOWS):
-            NOW[0] = n; t0 = time.time(); q = open_page(b, n in AS_HE_SEES or n in HIS_SIZE, n in AS_HE_SEES)
+            NOW[0] = n; t0 = time.time(); q = open_page(b, n in AS_HE_SEES or n in HIS_SIZE, n in AS_HE_SEES, 2 if n in MOVES else 8)
             try: FLOWS[n](q)
             except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0][:140])
             print('     [%s] %.1f s' % (n, time.time() - t0)); q.context.close()
