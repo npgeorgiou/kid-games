@@ -13,37 +13,24 @@ A painting game for a curious four-year-old, on a touchscreen PC. Not a workshee
 
 ## Tools and brushes
 
-**Brush EDICTS (owner 1 Dec), unbreakable:** speed is pressure; the bucket is how much paint (solid to see-through, and fresh paint versus mixing on wet brushes); size buttons are size; one row of real Krita brushes per tool, no twin rows. Full text: `experiments/README.md`.
+**Brush EDICTS (owner 1 Dec), unbreakable:** speed is pressure; the bucket is how much paint (solid to see-through, and fresh paint versus mixing on wet brushes); size buttons and the mouse wheel are size; one row of real Krita brushes per tool. Full text: `experiments/README.md`.
 
-| Tool | Brushes | What it does |
-|---|---|---|
-| Acrylic | round, flat, filbert, fan, rigger; a second row: the same five with impasto paint (a fuller brush, a thicker coat, deeper ridges) | thick paint pushed by bristles, leaves streaks and leftover paint, mixes while wet, the brush runs dry; the bucket level is how much paint is on the brush |
-| Watercolour | round, flat, mop (wetter, softer), dry brush | see-through pigment in water: runs inside the wet area, dries with a darker rim, layers darken, granulates in the paper's dips |
-| Crayon (oil pastel) | tip, side | thick and opaque in the paper's raised grain; the bucket level is how hard it presses; passes build up, smear and blend, small lumps |
-| Marker | bullet, chisel | see-through ink: each layer darker, crossings and the edge darker |
-| Simple | round, square, each sharp or soft | plain digital paint: opacity is the bucket level, the soft row has blurred edges |
-| Spray | fine, coarse (droplet size) | an airbrush: puffs many times a second, so a fast hand leaves them further apart; droplets scattered over a round area, thinner at its edge, as far apart at every size |
-| Shapes | square, circle, triangle, star, heart, grass | as the Squares Brush: each shape twice as wide across as the hand moved in one frame (the square half that along the stroke, the others in their own proportions), touching the next, turned with the stroke, outlined, each a slightly different colour; a tap makes one shape of his usual speed's size |
-| Ink | round, nib | opaque ink of many fine strands, thinner the faster the hand; a quick hand throws splash drops |
-| Pencil | sharp, side; a second row: the same, soft | coloured lead only on the paper's raised grain; the bucket level is how hard it presses; each pass lays its mark at once and every new pass (crossing, going back) adds a layer; the soft row lays a thinner see-through layer so colours mix |
-
-Flat brushes are held at one fixed angle, unless the turn switch in the brush popup is on: then every brush turns with the stroke. The lift switch there (off at the start) makes a fast hand lift the brush: above about 55 cm/s it rises, the faster the quicker, and once off it stays off until a new touch. The brush popup shows real strokes of each brush on the chosen canvas (`lib/previews`).
+His final brush set (owner 3 Dec, `experiments/krita/candidates/list.json`, 136 brushes): 13 tools on the left, two a row (acrylic wet and dry, impasto, watercolour, crayon and chalk, pencil and charcoal, marker, ink, airbrush and spray, textures, basic wet and dry, effects) plus stickers; the brush popup shows each tool's brushes as Krita's own pictures. They paint on the shared Krita core (`experiments/src/brush-core.js`). The gear under the tools opens his speed settings (drop starts at, lowest reached at, lowest pressure, gentle start), kept on the PC. Plain paper: no paper textures (owner 3 Dec).
 
 ## Where things are
 
 | Path | What it is |
 |---|---|
-| `coloring-book.html` | **The game.** Built by `build.py`; never edit it by hand. |
+| `coloring-book.html` | **The game.** Built by `build.py` (`python3 build.py`); never edit it by hand; not kept in git (over GitHub's 100 MB limit with his brushes). |
 | `src/index.html` | The game's code, one file with `SECTION:` markers (`grep -n "SECTION:"`); its model in plain words is in the MODEL section. |
-| `build.py` | Inlines Mixbox, the icons, the palettes and the brush previews into the one game file; also builds `experiments/brushes.html`. |
-| `lib/mixbox/` | Mixbox pigment mixing (shader `mixbox.glsl`, lookup picture `mixbox_lut.png`, `LICENSE`: CC BY-NC 4.0, Secret Weapons). |
+| `build.py` | Inlines the icons, the palettes, the outline pictures and his brush set (presets, tips, textures, the Krita core, Mixbox's table) into the one game file; also builds the experiments pages. |
+| `lib/mixbox/` | Mixbox pigment mixing (lookup picture `mixbox_lut.png`, `LICENSE`: CC BY-NC 4.0, Secret Weapons). |
 | `lib/phosphor/` | Phosphor icons used on the buttons (`LICENSE`: MIT). |
 | `lib/palettes/palettes.txt` | The palettes shown in the four columns (the owner's own), with the divider marks. |
 | `lib/owner-palettes/` | The owner's palette files (22 Nov), the source of the four columns. |
 | `lib/pages/<folder>/<name>.png` | The outline pictures (black lines on white, 1-bit PNG), built into the game file. |
 | `lib/page-order.txt` | The pages from easy to hard (many small areas and busy lines are hard), made by `tools/page_order.py`; each folder shows them in this order. |
 | `tools/page_order.py` | Sorts the pages from easy to hard (needs opencv-python). |
-| `lib/previews/` | The brush popup's stroke pictures, one file per canvas; made by `tools/previews.py`. |
 | `design.md` | The design sheet approved at the start (20 Nov). |
 | `WARNINGS.md` | Traps found while working on this game. **Read first.** |
 | `owner-shots/` | The owner's pictures, named by date. |
@@ -51,9 +38,7 @@ Flat brushes are held at one fixed angle, unless the turn switch in the brush po
 | `tools/ci-checks.txt` | The list of every check of the game, run on GitHub when a push or pull request changes this game or something shared. |
 | `tools/flows.py` | Play-through tests (`SECTION:` markers): the real page, real clicks, keys, drags and touches, at a finger's speed. The whole-game run (`whole_game`, section WHOLE GAME) plus separate short tests of each tool. |
 | `tools/backdoors.txt` | What a shortcut through the game's insides looks like; a test containing one is refused. |
-| `tools/previews.py` | Paints the brush previews straight through the game's stroke code (under 2 minutes). |
 | `experiments/` | New brushes copied from Krita's presets, built here before they go into the game: the presets' settings, tips and textures, Krita's reference pictures, Spectral.js, tools, the shared brush core and its page `experiments/brushes.html`; its own `README.md`. |
-| `tools/looks.py`, `tools/looks/` | Saves every brush's normal stroke as a picture; the `brush_looks` test fails when a brush no longer looks like its picture. |
 
 Shared with other games, at the repo root: `.githooks/` (the commit gate), `docs/design-rules.md` (rules for every game).
 
@@ -78,8 +63,6 @@ How the tests are laid out (a sandbox with no levels):
 - **Separate short tests** (every other flow): how one drawing tool or brush looks or behaves (mixing, drying, lifting, splashes, widths, frame times, brush pictures). Each starts on its own fresh paper, often a small test paper, and needs many repeats or a precise start, so they stay out of the long run. They run at the same time as the whole-game run, split over machines on GitHub (`tools/ci-checks.txt`).
 - A new owner rule about what he sees in the game's screens goes into the whole-game run at its place; a rule about a tool's look or physics is a separate short test.
 - Tests only read the page (where things are drawn, what the paper shows, what is kept); time passes through the page's clock or real waiting, never by a call into the game (`tools/backdoors.txt`).
-- `python3 tools/previews.py` -- remake the brush previews after any change to how a tool, brush or canvas looks.
-- `python3 tools/looks.py` -- save the brush pictures again, only when a brush's look was meant to change.
 
 Each flow runs on a test paper (`coloring-book.html?paper=400x250@600,375`): that part of the full 1600x1000 paper, with the same canvas grain there, so a flow paints only the paper it needs. The flows that measure speed or the undo room keep the full paper.
 
@@ -89,7 +72,7 @@ Every check passes. A commit that changes the game must name its flow (`Flow: co
 
 ## Now
 
-Sandbox paper, paint engine on the graphics card, aiming at Rebelle's look. Words: "drawing tool" = acrylic, watercolour, crayon (oil pastel), marker, simple, spray, shapes, ink, pencil; "brush" = the brush shape inside one drawing tool; "colour button" = a paint bucket filled to the paint amount. Palettes are stripe bars in four columns of 12 with bold dark dividers, a palette that runs along the spectrum runs reddish first, the rest keep their own order; the extras include scene palettes from Coolors he chose: monochromes (Payne's grey between Blue and Purple) and a grey scale, a bit wider than his files, rainbows, then the extras by number of hues (one, two, three, more); no palette colour is ever dropped (a palette's own near-white or near-black is its white or black bucket, always first). The chosen bucket is a little bigger and ringed, and fits between the paper and the screen edge. Brushes and the pointer turn with the stroke (switch in the brush popup). Speed acts as pressure, and with the lift switch on a fast hand lifts the brush (numbers LIFT_FROM 2000, LIFT_FAST 4000, LIFT_TIME 0.17 in src K: paper dots a second, about 36 a cm); once off the paper it stays off until a new touch. Spray is an airbrush puffing on the clock; shapes are the Squares Brush; ink is fine strands that splash at quick (not lifting) speed. Tests include every brush's look (tools/looks) and every brush picture.
+His final Krita brush set is the game's brushes (3 Dec), on plain paper; every brush checked to paint. Wet paint is the Krita core's (no running watercolour).
 
 ## Open
 
@@ -101,6 +84,7 @@ Do next, in this order (his words are in the Task list):
 
 ## Task list
 
+- The game's tests are not yet updated to his brush set (old tool tests removed, new ones written in tools/flows.py but not run; the paper-size rule fails with two tool columns).
 - Tools page (1 Dec), `experiments/candidates.html`: his final brush set (136 brushes in 13 tools, BRUSHSET bbaa65d5, owner 3 Dec; full-bucket strengths in `list.json`): Acrylic and Basic each split into wet (the smudge engine, mixing with the paint under it) and dry, Impasto, Watercolour, Crayon/chalk, Pencil/charcoal, Marker, Ink, Airbrush/spray, Textures, Effects (Stamps and Shapes merged into these two by him); Basic only brushes copying no material; blenders sit with the paint they push; moves by hand in `moved.txt`), each set its own colour, dragging a brush onto another tool's button moves it there (named in the export as MOVED lines); tapping a brush marks its look-alikes and paints the six drawings (his zigzag crossed by yellow and a circle closing into a tail, speeding up through the speeds that lift the brush, and a wavy line and two short lines, in two rows: smallest and second size, then second-to-biggest and third size; the same line for every brush, squeezed to the paper, a brush wider than its drawing painted at its width) for it and each look-alike, named, each tap under the last (White paper starts again at the top), with room left to draw under them; pencil and ink black instead of blue (owner 2 Dec; look-alikes from those drawings, `experiments/tools/lookalikes.py`; taken out of Acrylic and Basic, marked in the others, compared across tools except Impasto, Stamps, Textures, Shapes and patterns, Effects); sizes fitted to the circle (strokes and taps); strength is the preset's own (as in Krita) times his "Full bucket strength" per brush, exported with the set. He picks with the X and pastes back the "Export final brush set" text (`BRUSHSET <list id>`, per tool the kept places and `| place=%` strengths); then those become the game's brushes.
   - Sizes: measure again (`brush_sheet.py` + `fit_brushes.py`, two rounds, ~30 min each) since every brush got the one shared pressure curve; kc_fit fails until then.
   - A wet brush that touched blue a little turned fully blue (brush unknown: he could not find it again).
@@ -110,8 +94,6 @@ Do next, in this order (his words are in the Task list):
   - The tools page tests that name a cut brush (kc_undo, kc_bucket, kc_wet, kc_glaze) need their brushes renamed before the next commit with the check on.
   - Packs he may add to "final brushes": David Revoy Speedpaintings, Soak Ink, CSP-like ink pen, Leafy Watercolor, Zedig, JShinn Smudge and Material and Veg, Raghukamath V2, hard-edge charcoals.
 - Krita brushes page (30 Nov): Acrylic (wet) takes up the paper's colour; Chalk details less flow and its texture; going over the same place darkens alike in one stroke and in two; Pencil-3 grain and Marker Dry streaks differ from Krita.
-- Next chat (owner 3 Dec): import the final brush set (`experiments/krita/candidates/list.json`, 13 tools, with his full-bucket strengths and size factors) into the drawing game, replacing its brushes: each tool's popup brushes, bucket level as paint, size on the size buttons and mouse wheel.
-- Next chat (owner 3 Dec): move the speed settings (drop starts at, lowest reached at, lowest pressure, gentle start; his values 8700 px/s, 15000 px/s, 0, 1.2) into a settings area on the game page, so he can keep changing them.
 
 Numbers are his points of 23 Nov; pictures in `owner-shots/2026-11-23-*`. Acrylic and impasto references of 25 Nov: `owner-shots/2026-11-25-acrylic-*`, `owner-shots/2026-11-25-impasto-*`.
 
