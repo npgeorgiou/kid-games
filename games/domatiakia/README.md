@@ -13,7 +13,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 
 ## Rules (all numbers from the pack's own files)
 - Floor items stand on a 0.25 m grid and turn in 90 degree steps. Wall-backed items (cabinets, cookers...) that come within 0.3 m of a wall turn their back to it, stand flush, slide in 0.05 m steps and line up with a neighbour or the corner within 0.1 m.
-- Surface items stand on the catalog's tops and shelves (or the floor), on a 0.05 m lattice. Test: the Stool's seat is a top too (the game's own, measured from its model; owner 3 Dec).
+- Surface items stand on the catalog's tops and shelves (or the floor), on a 0.05 m lattice. Every chair, stool, bench, footstool and pouf has its seat as a top too (the game's own, measured from each model; owner 3 and 4 Dec).
 - Wall items hang on the two back walls with their pivot between 0.3 and 2.4 m, 0.05 m clear of the window and door. Rugs lie under everything.
 - Lighting: the pack's Day, Evening and Night presets; Evening and Night moved a third of the way towards Day (owner 3 Dec); bright light is tone mapped (ACES filmic) so nothing turns white. Lamps carry their own lights and come on at the preset's lamp level; at Evening and Night the 2 lamps nearest the middle cast shadows.
 - No ceiling items (the room has no ceiling; owner 3 Dec 2026).
@@ -36,12 +36,10 @@ Prototype, playable: 288 items in 9 groups, the room flush left at full height a
 ## Open
 - Lamps: each lamp also fills the room with bounced light (reflectance 0.5).
 - The pack's own glow numbers are not ported; the look is the owner's picks.
-- Stool seat top is a test; Storage Jars (0.294 m) are wider than the seat (0.28 m).
 - Floor patterns: his screenshot already shows them 1/3 bigger; his pick is open (bigger still, stronger lines, or as is).
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
 - [ ] Wood planks easy to see: his pick (stronger planks pattern, wider boards, or joints drawn a pixel wide and darker); the pack's joints are 5 mm light lines, under a pixel at this size.
 - [ ] Buttons by the UI guide (his picks pending: the bottom-edge buttons, and a checklist gate on every change he sees).
-- [ ] Seats like the Stool's on other relevant surfaces (his yes to the Stool).
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.

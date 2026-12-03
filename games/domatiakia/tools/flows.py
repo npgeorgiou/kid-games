@@ -121,6 +121,10 @@ def f_whole_game(q):
     # own, measured from the model's flat seat), so the bottles stand on it
     place(q, 'CI_Bathroom_Bottle_Set', q.evaluate("(u)=>__dm.topOf(u,0)", s['uid'])); bt = item(q, 'CI_Bathroom_Bottle_Set')
     report(bool(bt) and bt['on'] == 'CI_Kitchen_Stool', 'bottles on the stool', bt and (bt['at'], bt['on']))
+    # owner 4 Dec: "stool seat is ok, apply it to other relevant surfaces too": a chair's seat is a top too, so a cup stands on it
+    place(q, 'CI_Kitchen_Chair', [3.0, 0, 3.0]); ch = item(q, 'CI_Kitchen_Chair')
+    seat = ch and q.evaluate("(u)=>__dm.topOf(u,0)", ch['uid']); place(q, 'CI_Cafe_Cup_Saucer', seat) if seat else None; cup = item(q, 'CI_Cafe_Cup_Saucer')
+    report(bool(cup) and cup['on'] == 'CI_Kitchen_Chair', 'a cup on the chair', cup and (cup['at'], cup['on']))
     # the kettle dragged onto the shelf goes back to the pile
     k = item(q, 'CI_Kitchen_Kettle'); r = q.query_selector('#grid').bounding_box(); drag(q, grab_point(q, k), (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)); q.wait_for_timeout(300)
     report(item(q, 'CI_Kitchen_Kettle') is None, 'kettle back to the pile', [i['id'] for i in items(q)])

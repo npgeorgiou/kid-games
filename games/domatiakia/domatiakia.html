@@ -7429,9 +7429,16 @@ const GROUP_PICTURES = {
   Kids:["Kids_TeddyBear","Kids_BunkBed","Kids_ToyChest","Kids_Ball"], Office:["Office_Desk_Pedestal","Office_Bookcase_Glazed","Office_Typewriter","Office_Telephone_Rotary"],
   Cafe:["Cafe_EspressoMachine","Cafe_PastryCase_Small","Cafe_Cup_Saucer","Bakery_Cake_Stand"], Decor:["Decor_Clock_Round","Decor_Frame_Medium","Decor_Plant_Cactus","Decor_Basket_Lidded"]};
 const CAT = Object.fromEntries(DATA.items.map(e=>[e.id,e]));
-// the game's own tops, added to the catalog (owner 3 Dec, a test on the Stool): the pack gives seats none; this one is the model's flat
-// seat, measured from its mesh (a 0.28 m disc at 0.622 m), as the rect around it in the catalog's form
-const SEAT_TOPS = {CI_Kitchen_Stool:{rect:[-0.14,-0.14,0.28,0.28],height:0.622}};
+// the game's own tops, added to the catalog (owner 3 Dec, a test on the Stool; owner 4 Dec: "stool seat is ok, apply it to other relevant
+// surfaces too"): the pack gives seats none; each chair's, stool's, bench's, footstool's and pouf's seat, measured from its model: the highest
+// flat upward level holding 30% or more of the model's biggest flat area (lower ones are bases and frames, higher small ones arm and back tops),
+// as the rect around it in the catalog's form (Unity axes); the bean bag has no flat seat
+const SEAT_TOPS = {
+  CI_Bathroom_BathStool:{rect:[-0.16,-0.166,0.32,0.332],height:0.425}, CI_Bathroom_StepStool:{rect:[-0.203,-0.145,0.406,0.28],height:0.28}, CI_Bedroom_Dresser_Stool:{rect:[-0.13,-0.13,0.26,0.26],height:0.46},
+  CI_Cafe_BarStool:{rect:[-0.12,-0.12,0.24,0.24],height:0.75}, CI_Cafe_BoothBench:{rect:[-0.64,-0.24,1.28,0.44],height:0.437}, CI_Cafe_Chair_Bistro:{rect:[-0.182,-0.217,0.363,0.363],height:0.458},
+  CI_Cafe_Chair_Lounge:{rect:[-0.21,-0.25,0.42,0.44],height:0.423}, CI_Kitchen_Chair:{rect:[-0.21,-0.225,0.42,0.4],height:0.451}, CI_Kitchen_Stool:{rect:[-0.14,-0.14,0.28,0.28],height:0.62},
+  CI_Living_Footstool:{rect:[-0.173,-0.173,0.347,0.347],height:0.395}, CI_Living_Piano_Stool:{rect:[-0.255,-0.135,0.51,0.27],height:0.55}, CI_Living_Pouf:{rect:[-0.193,-0.193,0.387,0.387],height:0.393},
+  CI_Living_RockingChair:{rect:[-0.18,-0.2,0.36,0.34],height:0.529}, CI_Office_Chair_Swivel:{rect:[-0.218,-0.218,0.436,0.416],height:0.445}, CI_Office_DraftingStool:{rect:[-0.12,-0.114,0.24,0.228],height:0.712}};
 for(const [id,top] of Object.entries(SEAT_TOPS)) CAT[id].surfaces.push(top);
 const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);
 const SCREEN_EFFECTS = new URLSearchParams(location.search).get("effects")!=="off";   // the test page draws without them (harness): tests check rules, not looks   // the test page runs faster (harness)
