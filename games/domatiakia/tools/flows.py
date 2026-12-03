@@ -58,6 +58,9 @@ def f_whole_game(q):
     # owner 3 Dec: all items of the pack on the shelf, but no ceiling lamps (the room has no ceiling)
     n = q.evaluate("()=>DATA.items.length"); ceil = q.evaluate("()=>DATA.items.filter(e=>e.placement==='Ceiling').length")
     report(n == 288 and ceil == 0, 'all items, no ceiling items', '%d items, %d ceiling' % (n, ceil))
+    # owner 3 Dec: "remove the auto-placement on click, only dragging": a tap on a shelf picture adds nothing
+    q.mouse.click(*shelf_icon(q, 'CI_Kitchen_Kettle')); q.wait_for_timeout(250)
+    report(len(items(q)) == 0, 'a tap on the shelf adds nothing', [i['id'] for i in items(q)])
     # a table from the shelf to the floor: it stands on the floor, on the pack's 0.25 m grid
     place(q, 'CI_Kitchen_Table', [2.0, 0, 2.6]); t = item(q, 'CI_Kitchen_Table')
     c = cat(q, 'CI_Kitchen_Table'); h = footprint(c, t['r']) if t else (0, 0)

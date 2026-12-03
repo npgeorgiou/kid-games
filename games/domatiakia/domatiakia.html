@@ -4795,8 +4795,7 @@ addEventListener("pointermove",ev=>{
 function endDrag(){
   if(!drag) return; const d=drag; drag=null; shelf.classList.remove("drop"); const it=d.it, fam=family(it);
   const remove=()=>{ fam.forEach(dropObj); placed=placed.filter(q=>!fam.includes(q)); };
-  if(d.isNew&&!d.moved){                                     // tap on the shelf: the item goes to a free spot in the room
-    const pl=firstFree(it); if(!pl){ sNo(); render(); return; } setPlace(it,pl); placed.push(it); makeObj(it); sDrop(); record(d.before); render(); return; }
+  if(d.isNew&&!d.moved){ render(); return; }                // a tap on the shelf adds nothing: items come in only by dragging (owner 3 Dec)
   if(!d.moved){ turnItem(it,d.before); render(); return; }
   if(d.over||(d.loose&&d.isNew)){ flyIcon(it.id,d.x,d.y); remove(); sAway(); if(!d.isNew) record(d.before); render(); return; }
   const goHome=()=>{ setPlace(it,d.home); sNo(); slideTo(it); render(); };

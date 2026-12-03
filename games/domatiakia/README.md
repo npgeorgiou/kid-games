@@ -3,7 +3,7 @@
 Decorate a small room in 3D. The player drags furniture and things from a shelf into a 4 x 4 m room seen from above at an angle, puts things on tables and shelves, hangs things on the walls, turns them with a tap and drags them back to the shelf to take them away. All models are from the pack **Cozy Interiors + Builder** by SENDU (itch.io; licence: use inside finished games, never given away on their own).
 
 ## How to play
-- **Add**: drag a picture from the shelf into the room, or tap it to drop it at a free spot. The nine buttons at the top of the shelf are the item groups (kitchen, living room, bedroom, bathroom, kids, office, café, bakery, decor); ▲ ▼ turn the pages.
+- **Add**: drag a picture from the shelf into the room. The nine buttons at the top of the shelf are the item groups (kitchen, living room, bedroom, bathroom, kids, office, café, bakery, decor); ▲ ▼ turn the pages.
 - **Move**: drag an item. While held it shows a green ghost where it fits and a red one where it does not, plus a faint copy where it will land if let go (the nearest free spot).
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
 - **Take away**: drag it onto the shelf.
