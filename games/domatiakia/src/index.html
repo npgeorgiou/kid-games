@@ -15,7 +15,7 @@
   #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;align-content:start;gap:8px;padding:8px;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:none}
   #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
   #bar{z-index:2;position:fixed;inset:0;pointer-events:none}   /* owner 3 Dec, his sketch: the buttons in the four corners, over the room */
-  #bar .group{position:absolute;display:flex;gap:8px;pointer-events:auto} #bar .tl{left:8px;top:8px} #b-exit{margin-right:24px} #bar .tr{top:8px;right:calc(var(--shelf-w) + 8px)}
+  #bar .group{position:absolute;display:flex;gap:8px;pointer-events:auto} #bar .tl{left:8px;top:8px} #b-exit{margin-right:24px} #bar svg[data-icon="at-icons/doorway_exit"]{transform:scaleX(-1)}   /* owner 4 Dec: its arrow the other way */ #bar .tr{top:8px;right:calc(var(--shelf-w) + 8px)}
   #bar .bl{left:8px;bottom:8px} #bar .br{bottom:8px;right:calc(var(--shelf-w) + 8px)}
   #bar button,#b-settings{position:relative;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
   #bar button svg,#bar button>img,#b-settings svg{width:64px;height:64px;display:block;object-fit:contain}
@@ -553,18 +553,12 @@ function slideTo(it,from=it.obj&&it.obj.position.clone()){ if(!it.obj||!from){ r
 function turnItem(it,before){ if(it.at==="wall"){ sNo(); return; }
   const step=it.at==="surface"?B.SURFACE_TURN:B.TURN, pl=nearestFree(it,{...it,r:(it.r+step)%360});
   if(!pl){ sNo(); return; } setPlace(it,pl); sTurn(); record(before); }
-function firstFree(it){ const c=C(it);
-  if(c.placement==="Wall") return nearestFree(it,{at:"wall",wall:"A",u:1.25,y:1.5,r:0})||nearestFree(it,{at:"wall",wall:"B",u:1.5,y:1.5,r:0});
-  if(c.placement==="Surface") for(const p of placed) for(let s=0;s<C(p).surfaces.length;s++){ const r=surfRect(C(p),s), pl=nearestFree(it,{at:"surface",parent:p.uid,s,x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2,r:0}); if(pl) return pl; }
-  return nearestFree(it,{at:"floor",x:W/2,z:D/2,r:0}); }
 
-// SECTION: BAR -- exit, save, load, all items, clear, undo, redo, theme, lighting; in the corners by the owner's sketch
+// SECTION: BAR -- exit, save, load, undo, redo, theme, lighting; in the corners by the owner's sketch
 const bar=document.getElementById("bar");
 // the bar's icons: AT Icons (tools/icons/at-icons/addons/at-icons/control/<name>.svg), recoloured to the button's colour; a name with
 // a "/" is drawn by hand here (owner's yes, 3 Dec: no library has a sunset)
 const BAR_ICONS = {
-  all:["couch", "0 0 16 16", "<path fill=\"currentColor\" d=\"M14 7a2 2 0 1 1 0 4v3H2v-3a2 2 0 1 1 2-2h8a2 2 0 0 1 2-2\"/><path fill=\"currentColor\" d=\"M12 2a2 2 0 0 1 2 2v2a3 3 0 0 0-2.826 2H4.826A3 3 0 0 0 2 6V4a2 2 0 0 1 2-2z\"/>"],
-  clear:["trash_can", "0 0 16 16", "<path fill=\"currentColor\" d=\"M12.099 14.11a1 1 0 0 1-.995.89H4.897a1 1 0 0 1-.995-.89L3 6h10zM10 1a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v1H2V4a1 1 0 0 1 1-1h2V2a1 1 0 0 1 1-1zm0 1H6v1h4z\"/>"],
   undo:["arrow_counterclockwise", "0 0 16 16", "<path fill=\"currentColor\" d=\"M8.458 1.014A7.001 7.001 0 1 1 1.938 11.5a1 1 0 0 1 1.732-1A5 5 0 1 0 3.419 6H5a1 1 0 0 1 0 2H1a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v1.397a7 7 0 0 1 6.458-3.383\"/>"],
   redo:["arrow_clockwise", "0 0 16 16", "<path fill=\"currentColor\" d=\"M7.542 1.014A7 7 0 0 1 14 4.397V3a1 1 0 0 1 2 0v4a1 1 0 0 1-1 1h-4a1 1 0 0 1 0-2h1.582a5 5 0 0 0-4.91-2.99 5 5 0 1 0 4.658 7.49 1 1 0 0 1 1.732 1 7.002 7.002 0 0 1-12.007.196 7 7 0 0 1 1.16-8.806 7 7 0 0 1 4.327-1.876\"/>"],
   save:["floppy_disk", "0 0 16 16", "<path fill=\"currentColor\" d=\"M7 3v3H5V3z\"/><path fill=\"currentColor\" d=\"M11.586 1a1 1 0 0 1 .707.293l2.414 2.414a1 1 0 0 1 .293.707V13a2 2 0 0 1-1.796 1.99L13 15v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4l-.204-.01A2 2 0 0 1 1 13V3a2 2 0 0 1 2-2zM5 2a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z\"/><path fill=\"currentColor\" d=\"M11 10a1 1 0 0 1 1 1v4H4v-4a1 1 0 0 1 1-1z\"/>"],
@@ -588,7 +582,6 @@ function drawBar(){
   bar.innerHTML=""; let group=null; const gap=corner=>{ group=document.createElement("div"); group.className="group "+corner; bar.appendChild(group); };
   const add=(pic,fn,attrs={})=>{ const b=document.createElement("button"); b.innerHTML=barIcon(pic); b.onclick=fn; Object.assign(b,attrs); b.classList.add("i-"+pic); group.appendChild(b); return b; };
   gap("tl"); add(exitAsks?"checkmark":"exit",exitPress,{id:"b-exit"}); add("save",keepRoom,{id:"b-save"}); add("load",toggleLibrary,{id:"b-load",className:libraryEl.hidden?"":"on"});
-  add("all",fillRoom,{id:"b-all"}); add("clear",clearRoom,{id:"b-clear"});   // not in his sketch: kept top left for now
   gap("tr"); add("undo",undo,{id:"b-undo",disabled:!undoStack.length}); add("redo",redo,{id:"b-redo",disabled:!redoStack.length});
   const themes=Object.keys(THEMES), lights=Object.keys(DATA.presets), next=(list,now)=>list[(list.indexOf(now)+1)%list.length];   // the next one, round and round
   gap("bl"); add("theme",()=>changeLook({theme:next(themes,look.theme)}),{id:"b-theme"});
@@ -599,17 +592,6 @@ function readSwatches(){ for(const [n,s] of Object.entries(DATA.themes)){ const 
   const g=c.getContext("2d"); g.drawImage(im,0,0); const st=[(16%8+0.5)/8,1-(Math.floor(16/8)+0.5)/8], px=g.getImageData(Math.floor(st[0]*256),Math.floor(st[1]*256),1,1).data;
   themeSwatch[n]=`rgb(${px[0]},${px[1]},${px[2]})`; drawBar(); }; im.src="data:image/png;base64,"+s; } }
 async function changeLook(l){ const before=snapshot(); await applyLook({...look,...l}); record(before); render(); }
-async function fillRoom(){                                 // every item once: rugs and floor things first (along the walls first), then wall things, then things on tops
-  const before=snapshot(); placed.forEach(dropObj); placed=[];
-  const order=[...DATA.items].sort((a,b)=>{ const k=c=>c.placement==="Rug"?0:c.placement==="Floor"?1:c.placement==="Wall"?2:3; return k(a)-k(b)||b.footprint[0]*b.footprint[1]-a.footprint[0]*a.footprint[1]; });
-  const spots=[]; for(let x=IN;x<=W;x+=B.GRID) for(let z=IN;z<=D;z+=B.GRID) spots.push({at:"floor",x,z,r:0});
-  spots.sort((a,b)=>Math.min(a.x,a.z)-Math.min(b.x,b.z)||(a.x+a.z)-(b.x+b.z));
-  for(const c of order){ const it={uid:nextUid++,id:c.id,r:0}; let pl=null;
-    if(c.placement==="Floor"||c.placement==="Rug"){ for(const s of spots){ const q=snapPlace(it,s); if(q&&free(it,q)){ pl=q; break; } } }
-    else pl=firstFree(it);
-    if(pl){ setPlace(it,pl); placed.push(it); } }
-  await Promise.all(placed.map(makeObj)); record(before); render();
-}
 function clearRoom(){ if(!placed.length) return; const before=snapshot(); placed.forEach(dropObj); placed=[]; record(before); render(); }
 
 // SECTION: FILES -- save and load a room as JSON in the pack's layout form (CozyRoom: id, p, r, on = index of the item it stands on, s = its surface)

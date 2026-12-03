@@ -87,7 +87,9 @@ def f_whole_game(q):
     pic = next(e for e in q.query_selector_all('#grid img') if e.get_attribute('data-id') in fl and e.bounding_box()['y'] > g['y'] and e.bounding_box()['y'] + e.bounding_box()['height'] < g['y'] + g['height'])
     r = pic.bounding_box(); finger(q, (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2), scr(q, [1.0, 0, 3.0])); got = [i['id'] for i in items(q)]
     report(got == [pic.get_attribute('data-id')], 'a finger drags an item out of the scrolled shelf', got)
-    tap(q, '#b-clear')
+    drag(q, grab_point(q, items(q)[0]), (g['x'] + g['width'] / 2, g['y'] + g['height'] / 2)); q.wait_for_timeout(300)   # taken away: back onto the shelf
+    # owner 4 Dec: "couch and bin button, remove them"
+    report(not q.query_selector('#b-all') and not q.query_selector('#b-clear') and not items(q), 'no couch or bin button', len(items(q)))
     # owner 3 Dec: "remove the auto-placement on click, only dragging": a tap on a shelf picture adds nothing
     q.mouse.click(*shelf_icon(q, 'CI_Kitchen_Kettle')); q.wait_for_timeout(250)
     report(len(items(q)) == 0, 'a tap on the shelf adds nothing', [i['id'] for i in items(q)])
@@ -249,6 +251,9 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
               and 0 < sl - at['b-redo']['right'] < 30 and at['b-settings']['left'] < 20 and abs(at['b-theme']['left'] - at['b-settings']['left']) < 2
               and at['b-settings']['bottom'] <= at['b-theme']['top'] and vh0 - at['b-theme']['bottom'] < 20 and vh0 - at['b-light']['bottom'] < 20 and 0 < sl - at['b-light']['right'] < 30)
     report(sketch, 'the buttons where his sketch puts them', at)
+    # owner 4 Dec: the exit picture's "arrow points the wrong way": the pack's picture, mirrored
+    flip = q.evaluate("()=>new DOMMatrix(getComputedStyle(document.querySelector('#b-exit svg')).transform).a")
+    report(flip == -1, 'the exit arrow points the other way', flip)
     sh, vh = q.query_selector('#shelf').bounding_box(), q.viewport_size['height']
     report(vh - (sh['y'] + sh['height']) <= 16, 'the shelf reaches the bottom of the screen', (round(sh['y'] + sh['height']), vh))
 

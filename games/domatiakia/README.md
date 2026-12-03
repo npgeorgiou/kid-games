@@ -8,7 +8,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
 - **Take away**: drag it onto the shelf; its picture flies back to its place there. A new item's picture follows the finger out of the shelf until the item stands in the room.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
-- **Buttons in the corners** (his sketch; AT Icons pictures, no words; the room at full height from the left edge, the shelf takes the rest of the width, 3 items a row): top left the door (Exit: the first press shows a check, a second press while it shows leaves the game), floppy disk (keep the room: each room has its own save, a new room a new one; the room gets a black outline, then a copy of it shrinks into the floppy while the room stays) and folder (the saved rooms fill the screen as hexagons in light frames, packed like a beehive on dark grey, three a row, oldest first, after a plus tile that starts a new room; tap one to go back into it, hold one for a big bin in its middle, press the bin twice to delete it, arrow to go back), couch (one of everything that fits), bin (clear); top right round arrows (undo, redo); bottom left palette (next colour theme) under the gear; bottom right one light button: each press the next of Day, Evening, Night, showing it (sun, half sun sinking behind a line hand-drawn, moon).
+- **Buttons in the corners** (his sketch; AT Icons pictures, no words; the room at full height from the left edge, the shelf takes the rest of the width, 3 items a row): top left the door (Exit: the first press shows a check, a second press while it shows leaves the game), floppy disk (keep the room: each room has its own save, a new room a new one; the room gets a black outline, then a copy of it shrinks into the floppy while the room stays) and folder (the saved rooms fill the screen as hexagons in light frames, packed like a beehive on dark grey, three a row, oldest first, after a plus tile that starts a new room; tap one to go back into it, hold one for a big bin in its middle, press the bin twice to delete it, arrow to go back); top right round arrows (undo, redo); bottom left palette (next colour theme) under the gear; bottom right one light button: each press the next of Day, Evening, Night, showing it (sun, half sun sinking behind a line hand-drawn, moon).
 - **Gear** (bottom left, above the palette, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness, outline, light wall tops, cool/warm. Starts at the owner's picks (3 Dec); a change is kept on this PC.
 
 ## Rules (all numbers from the pack's own files)
@@ -38,12 +38,11 @@ Prototype, playable: 288 items in 9 groups, the room flush left at full height a
 - The pack's own glow numbers are not ported; the look is the owner's picks.
 - Stool seat top is a test; Storage Jars (0.294 m) are wider than the seat (0.28 m).
 - Floor patterns: his screenshot already shows them 1/3 bigger; his pick is open (bigger still, stronger lines, or as is).
-- Couch and bin are not in his button sketch; kept top left after Load until he says.
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
 - [ ] Wood planks easy to see: his pick (stronger planks pattern, wider boards, or joints drawn a pixel wide and darker); the pack's joints are 5 mm light lines, under a pixel at this size.
-- [ ] Exit picture mirrored (arrow the other way); couch and bin buttons removed; then the buttons by the UI guide (his picks on the bottom edge and on a checklist gate pending).
+- [ ] Buttons by the UI guide (his picks pending: the bottom-edge buttons, and a checklist gate on every change he sees).
 - [ ] Shelf: group buttons fill the shelf's full height with space between them; the item list narrower so they grow.
 - [ ] Bedroom group picture: not two chests of drawers.
 - [ ] Shelf items ordered biggest to smallest within their own kinds (furniture together, and so on).
