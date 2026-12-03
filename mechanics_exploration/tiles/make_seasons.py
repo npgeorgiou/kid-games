@@ -48,16 +48,29 @@ def recolour(img,pack,season):
     return Image.fromarray((out*255+.5).astype('uint8'),'RGBA')
 
 def plain(img):
-    """A tile of only grass: everything inside the rim (trees, tufts, shadows) is painted over with the grass around it.
-    Standard technique: normalized convolution (blur the grass alone, divide by the blurred grass mask)."""
+    """A tile of only grass, in the pack's own painting: the trees, their trunks and their shadows are covered with
+    pieces of the same tile's grass taken from beside them (texture by copying patches, the standard inpainting idea),
+    so the painted light, the grass strokes and the rim stay as drawn."""
     from PIL import ImageFilter
     a=np.asarray(img.convert('RGBA')).astype(float)/255; h,s,v=rgb2hsv(a[...,:3])
-    alpha=Image.fromarray((a[...,3]*255).astype('uint8'))
-    inside=np.asarray(alpha.filter(ImageFilter.MinFilter(17))).astype(float)/255>.5    # the rim (8 px) stays as drawn
-    grass=(h>.15)&(h<.35)&(v>.62)&(s>.2)
-    def blur(x,r): return np.asarray(Image.fromarray((x*255).astype('uint8')).filter(ImageFilter.GaussianBlur(r))).astype(float)/255
-    w=blur(grass.astype(float),40)+1e-6; out=a.copy()
-    for c in range(3): out[...,c]=np.where(inside,blur(a[...,c]*grass,40)/w,a[...,c])
+    def grow(m,size): return np.asarray(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MaxFilter(size)))>127
+    tree=(h>=.35)&(h<.52)&(s>.2)
+    tree=grow(tree,15)
+    below=tree.copy()                                   # trunk and shadow hang below the crown
+    for k in range(1,26): below[k:]|=tree[:-k]
+    shade=below&(v<.62)|tree                           # what is under the crown and darker than the lit grass
+    hole=grow(shade,9)
+    inside=np.asarray(Image.fromarray((a[...,3]*255).astype('uint8')).filter(ImageFilter.MinFilter(25)))>127
+    hole&=inside
+    def blur(x,r): return np.asarray(Image.fromarray((np.clip(x,0,1)*255).astype('uint8')).filter(ImageFilter.GaussianBlur(r))).astype(float)/255
+    keep=(~hole)&inside&(v>.45); w=blur(keep.astype(float),22); fill=a.copy()  # the soft painted grass around flows in
+    for c in range(3): fill[...,c]=blur(a[...,c]*keep,22)/np.maximum(w,.05)
+    soft=blur(hole.astype(float),2)[...,None]; out=a*(1-soft)+fill*soft
+    # the pack's own grass strokes, copied from the drawn ones into the emptied places
+    tuft=(20,70,56,98)                                   # left, top, right, bottom of a drawn stroke group
+    x0,y0,x1,y1=tuft; patch=a[y0:y1,x0:x1]; m=blur((v[y0:y1,x0:x1]<.4).astype(float),.6)[...,None]  # only the strokes' ink
+    for px,py in [(100,128),(160,150),(50,140)]:
+        if hole[py:py+y1-y0,px:px+x1-x0].mean()>.5: out[py:py+y1-y0,px:px+x1-x0]=out[py:py+y1-y0,px:px+x1-x0]*(1-m)+patch*m
     return Image.fromarray((np.clip(out,0,1)*255+.5).astype('uint8'),'RGBA')
 
 if __name__=='__main__':
