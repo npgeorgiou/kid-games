@@ -8,7 +8,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #paper{box-shadow:0 0.6vh 2.5vh rgba(0,0,0,.45)}
 #stick,#lines{pointer-events:none}
 .bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:var(--g)}
-#left,#right{flex-direction:column;top:0;bottom:0}
+#left,#right,#bottom{flex-direction:column;top:0;bottom:0} /* owner 3 Dec: the palette is a column too, left of the right-hand buttons */
 .pair{display:flex;gap:var(--g)}
 #left .gap{height:calc(var(--g)*3)}
 #tools{display:flex;flex-direction:column;gap:var(--g)}
@@ -55,8 +55,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #pages .card.folder{aspect-ratio:1;background:none;box-shadow:none;border:0;overflow:visible} /* owner 30 Nov: square folders, three a row */
 #pages .card.folder::before{content:'';position:absolute;inset:12%;background:#d9c7a7;border:calc(var(--b)*0.06) solid #3a2a1a;border-radius:calc(var(--b)*0.08)} /* the brown folder, smaller than the sheets: their corners stick out (owner 30 Nov) */
 #pages .card .sheet{position:absolute;height:45%;width:auto;background:#fff;box-shadow:0 0.3vh 0.9vh rgba(0,0,0,.5);border-radius:2px} /* four sheets thrown on the folder as one pile: two by two, overlapping in the middle, corners past the folder's edge (owner 30 Nov - 1 Dec) */
-#pages .card .sheet.s0{left:19%;top:4%;transform:rotate(-12deg)}#pages .card .sheet.s1{left:48%;top:2%;transform:rotate(10deg);z-index:2} /* the top right sheet lies on the bottom ones (owner 30 Nov) */
-#pages .card .sheet.s2{left:20%;top:46%;transform:rotate(-5deg)}#pages .card .sheet.s3{left:47%;top:45%;transform:rotate(6deg)}
+#pages .card .sheet.s0{left:19%;top:11%;transform:rotate(-12deg)}#pages .card .sheet.s1{left:48%;top:9%;transform:rotate(10deg);z-index:2} /* the top right sheet lies on the bottom ones (owner 30 Nov) */
+#pages .card .sheet.s2{left:20%;top:35%;transform:rotate(-5deg)}#pages .card .sheet.s3{left:47%;top:34%;transform:rotate(6deg)} /* owner 3 Dec: the four sheets closer together up and down */
 #pages .card .sheet.of1{left:30%!important;top:20%!important;height:60%}
 #pages .card canvas.add{position:absolute;top:10%;height:80%;width:auto;aspect-ratio:1;left:50%;transform:translateX(-50%)}
 #pages .card .bin{position:absolute;top:calc(var(--g)*0.5);right:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
@@ -285,7 +285,8 @@ function paintDown(e) {
   if (st.picking) { painter = e.pointerId; view.setPointerCapture(e.pointerId); showPeek(e); return; } // the colour picker (as Procreate's eyedropper): touch, slide onto the colour, lift to pick (owner 24 Nov: a touch screen has no mouse to move)
   if (st.tool === 'sticker') { const i = hitSticker(p); if (i >= 0) startStickerDrag(e, i, p); return; }
   if (outline.id && outline.mode === 'bucket') { bucketFill(p); return; } // OUTLINE: a tap fills the area with the brush chosen
-  if (outline.id) lockArea(areaAt(p)); // OUTLINE: the stroke paints only the area it started in
+  if (outline.id && outline.mode === 'lock') lockArea(areaAt(p)); // OUTLINE: the stroke paints only the area it started in
+  else if (outline.pageMask) clip = outline.pageMask; // OUTLINE: paint anywhere, on the page that is the paper
   if (!startStroke(p, e.timeStamp)) { clip = null; return; }
   painter = e.pointerId; view.setPointerCapture(e.pointerId);
 }
@@ -427,7 +428,7 @@ document.addEventListener('pointerdown', (e) => { // touching anywhere else clos
 
 // A brush is shown as its own stroke (owner 3 Dec): his zigzag painted by the brush itself, slow at the top, speeding up to full speed at the bottom
 // (full: where his speed settings reach their lowest pressure); sizes as a dot of that size (owner 21 Nov)
-const PREVIEW = { box: 400, room: 700, size: 3, color: [28, 138, 40], slow: 300, every: 4, sprays: 3 }; // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger); his picture's green; the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
+const PREVIEW = { box: 400, room: 700, size: 3, color: [83, 104, 120], slow: 300, every: 4, sprays: 3 }; // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger); Payne's grey #536878 (owner 3 Dec, the standard swatch); the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
 const ZIGZAG = [[0.84, 0.1], [0.1, 0.5], [0.88, 0.32], [0.44, 0.74], [0.9, 0.6], [0.8, 0.9]]; // his zigzag (his picture of 3 Dec): its corners in the box
 const PREVIEWS = /*%PREVIEWS%*/{}; // each brush's picture, painted by paintPreview through tools/previews.py (lib/previews.json), inlined by build.py
 const previewImg = {};
@@ -503,7 +504,8 @@ const PAGE_ICON = (c) => { // an outline picture being coloured in: a white page
   const star = new Path2D(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 26; star[k ? 'lineTo' : 'moveTo'](50 + Math.cos(a) * r, 52 + Math.sin(a) * r); } star.closePath();
   c.save(); c.clip(star); c.fillStyle = '#f4b43a'; c.fillRect(20, 20, 30, 70); c.restore(); c.lineWidth = 4.5; c.lineJoin = 'round'; c.stroke(star); };
 makeBtn(right, 'pages', PAGE_ICON, () => openPages()); // outline pictures to colour in (OUTLINE)
-const fillBtn = makeBtn(right, 'fillmode', (c) => icon(outline.mode === 'bucket' ? 'paint-bucket' : 'lock-simple', '#3a2a1a')(c), () => { outline.mode = outline.mode === 'bucket' ? 'lock' : 'bucket'; closePop(); refresh(); }); // a tap fills an area, or a stroke stays inside the area it starts in
+const MODES = ['free', 'lock', 'bucket']; // owner 3 Dec: one button going round three: paint anywhere (the lines stay on top), a stroke stays in its area, a tap fills the area
+const fillBtn = makeBtn(right, 'fillmode', (c) => icon({ free: 'lock-simple-open', lock: 'lock-simple', bucket: 'paint-bucket' }[outline.mode], '#3a2a1a')(c), () => { outline.mode = MODES[(MODES.indexOf(outline.mode) + 1) % MODES.length]; closePop(); refresh(); });
 makeBtn(right, 'undo', icon('arrow-u-up-left', '#3a2a1a'), () => undo());
 makeBtn(right, 'new', icon('file-plus', '#3a2a1a'), () => newPicture());
 makeBtn(right, 'gallery', icon('images', '#3a2a1a'), () => openGallery());
@@ -595,8 +597,8 @@ function refresh() {
 }
 const RING = { off: 0.03, w: 0.07, up: 1.08 }; // the chosen bucket's ring (gap, width, in tool-button sizes) and how much bigger it is
 const POT_FIT = (1 + 2 * 0.09 - 2 * (RING.off + RING.w) * RING.up) / RING.up; // a bucket's size so the chosen one, ringed, takes the bar and most of the gaps (0.1 of a button) above and below it
-function sizePots() { // all the palette's colours fit in the bottom row
-  const w = bottom.getBoundingClientRect().width, n = pots.length + 2, b = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
+function sizePots() { // all the palette's colours fit in the palette column
+  const w = bottom.getBoundingClientRect().height, n = pots.length + 2, b = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
   const s = Math.min(POT_FIT * b, (w / n) * 0.84); // owner 23 Nov 22:37: the chosen bucket, grown and ringed, fits between the paper and the screen's edge
   for (const p of pots) Object.assign(p.style, { width: s + 'px', height: s + 'px' });
 }
@@ -606,10 +608,10 @@ function layout() {
   root.setProperty('--ro', RING.off * b + 'px'); root.setProperty('--rw', RING.w * b + 'px'); root.setProperty('--up', RING.up);
   const n = toolLayout.length, tb = Math.min(b, Math.floor((vh - (n + 1) * g) / n)); root.setProperty('--tb', tb + 'px'); // owner 3 Dec: the tools in one column, smaller if the screen is short
   left.style.left = g + 'px'; right.style.right = g + 'px'; Object.assign(corner.style, { right: g + 'px', top: g + 'px' });
-  Object.assign(bottom.style, { left: (2 * g + tb) + 'px', right: (2 * g + b) + 'px', bottom: g + 'px', height: pb + 'px' });
-  const x0 = 2 * g + tb, x1 = vw - 2 * g - b, y0 = g, y1 = vh - 2 * g - pb, s = Math.min((x1 - x0) / CW, (y1 - y0) / CH);
-  const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - w) / 2, T = y0 + (y1 - y0 - h) / 2;
-  for (const el of [view, document.getElementById('stick'), linesCv, guideImg]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px' });
+  Object.assign(bottom.style, { right: (2 * g + b) + 'px', top: g + 'px', bottom: g + 'px', width: pb + 'px' });
+  const x0 = 2 * g + tb, x1 = vw - 3 * g - b - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
+  const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - rw * s) / 2 - rx * s, T = y0 + (y1 - y0 - rh * s) / 2 - ry * s, cut = 'inset(' + [ry * s, (CW - rx - rw) * s, (CH - ry - rh) * s, rx * s].map((v) => v + 'px').join(' ') + ')';
+  for (const el of [view, document.getElementById('stick'), linesCv, guideImg]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut });
   closePop(); refresh();
 }
 addEventListener('resize', layout);
@@ -619,16 +621,20 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 // SECTION: OUTLINE -- outline pictures to colour in: the lines on top, each closed area numbered; a stroke stays inside the area it starts in, or a tap fills an area
 /* The outline model (owner 30 Nov), in plain words. It knows nothing about any one brush, so new brushes work with it unchanged:
  1. A page (lib/pages, black lines on white) is fitted into the paper; its dark pixels are the lines, drawn on top of the paint, never painted over.
- 2. Every closed white area gets its own number (standard technique: flood fill labelling); the page's own edge counts as a line, so an area never leaks round the page's side.
+ 2. Every closed white area gets its own number (standard technique: flood fill labelling). A page whose lines touch its edge is the paper (shown alone, as big as it fits;
+    its edge counts as a line); a page whose lines do not is one with the paper, its areas reaching past its edge.
  3. Paint is kept inside one area: whatever a stroke paints outside the mask is put back as it was (keepInside, STROKE).
     The mask is the area plus the line pixels next to it (so no white gap shows between paint and line).
- 4. Lock mode: a stroke locks the area it starts in. Bucket mode: a tap paints the whole area with the brush chosen, as a hand would:
-    strokes of the biggest size across the area, row under row, one undo step for all of them.
+ 4. Three modes (owner 3 Dec): free, a stroke paints anywhere under the lines; lock, a stroke locks the area it starts in; bucket, a tap paints the whole area
+    with the brush chosen, as a hand would: slanted strokes at the chosen size back and forth, none parallel to the last, each overlapping the last, one undo step for all of them.
  A new brush only has to be driven by startStroke / moveStroke / endStroke; nothing here changes. */
 const PAGES = /*%PAGES%*/[]; // { id: 'folder/name', cat: its folder, src: the page }, built into the game by build.py from lib/pages, easiest first in each folder
 const LINE_DARK = 200; // darker than this is line (a little generous, so a thin line scaled down stays closed)
+const FILL_SLANT = -35 * Math.PI / 180, FILL_GAP = 0.7, FILL_TURN = 8 * Math.PI / 180; // the fill's strokes: up to the right as a right hand colours (his picture owner-shots/2026-12-03-fill-natural.png), a band of 0.7 brush radii each, each turned up to 8 degrees off the slant
 const UNDER_LINE = 2; // paint reaches this many pixels under the lines next to its area
-const outline = { id: null, mode: 'lock', line: null, area: null, box: [], maskFor: -1 };
+const outline = { id: null, mode: 'lock', line: null, area: null, box: [], maskFor: -1, frame: null, pageMask: null }; // frame: the page's place on the paper when its lines touch its edge (the paper is then the page), else null
+const EDGE = 0.01; // lines this close to the page's edge (a share of its size) touch it
+const paperShown = () => { const f = outline.frame; if (!f) return [0, 0, CW, CH]; const x = Math.max(0, f[0]), y = Math.max(0, f[1]); return [x, y, Math.max(1, Math.min(CW, f[0] + f[2]) - x), Math.max(1, Math.min(CH, f[1] + f[3]) - y)]; }; // in this paper's pixels
 let filling = false; // an area is being filled (bucket): nothing else paints meanwhile
 const linesCv = document.getElementById('lines'); linesCv.width = CW; linesCv.height = CH;
 async function pageBitmap(id) {
@@ -636,14 +642,14 @@ async function pageBitmap(id) {
   const im = new Image(); im.src = pg.src; await im.decode(); return im;
 }
 async function setPage(id) { // id null: no outline picture
-  outline.id = null; outline.line = outline.area = null; outline.maskFor = -1; outline.mask = null; clip = null;
+  outline.id = null; outline.line = outline.area = null; outline.maskFor = -1; outline.mask = null; outline.frame = outline.pageMask = null; clip = null;
   linesCv.getContext('2d').clearRect(0, 0, CW, CH);
-  const bm = id && await pageBitmap(id); if (!bm) { refresh(); return; }
+  const bm = id && await pageBitmap(id); if (!bm) { layout(); return; }
   const c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d', { willReadFrequently: true });
   x.fillStyle = '#fff'; x.fillRect(0, 0, CW, CH);
   const s = Math.min(FW / bm.width, FH / bm.height), w = Math.round(bm.width * s), h = Math.round(bm.height * s), px = Math.round((FW - w) / 2) - (OX || 0), py = Math.round((FH - h) / 2) - (OY || 0); // fitted into the full paper; a test paper is its own part of it
   x.drawImage(bm, px, py, w, h);
-  const d = x.getImageData(0, 0, CW, CH).data, line = new Uint8Array(CW * CH), inPage = (X, Y) => X >= px && Y >= py && X < px + w && Y < py + h;
+  const touches = linesTouchEdge(bm), d = x.getImageData(0, 0, CW, CH).data, line = new Uint8Array(CW * CH), inPage = (X, Y) => !touches || (X >= px && Y >= py && X < px + w && Y < py + h); // owner 3 Dec: a page whose lines touch its edge is the paper; one whose lines do not is one with the paper
   const ov = x.createImageData(CW, CH);
   for (let k = 0; k < CW * CH; k++) if (d[k * 4] < LINE_DARK) { line[k] = 1; ov.data[k * 4 + 3] = 255; } // black, opaque, on top of the paint
   linesCv.getContext('2d').putImageData(ov, 0, 0);
@@ -657,7 +663,14 @@ async function setPage(id) { // id null: no outline picture
         if (!ok || line[q] || area[q]) continue; const qx = q % CW, qy = (q / CW) | 0; if (inPage(qx, qy) !== side) continue;
         area[q] = id2; stack[n++] = q; } }
     box.push(b); }
-  Object.assign(outline, { id, line, area, box }); refresh();
+  const frame = touches ? [px, py, w, h] : null, pageMask = touches ? new Uint8Array(CW * CH).map((_, k) => inPage(k % CW, (k / CW) | 0) ? 255 : 0) : null;
+  Object.assign(outline, { id, line, area, box, frame, pageMask }); layout();
+}
+function linesTouchEdge(bm) { // any line pixel in the band along the page's own edge
+  const W = bm.width, H = bm.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(bm, 0, 0); const d = x.getImageData(0, 0, W, H).data, e = Math.max(1, Math.round(Math.min(W, H) * EDGE));
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if ((X < e || Y < e || X >= W - e || Y >= H - e) && d[(Y * W + X) * 4] < LINE_DARK) return true;
+  return false;
 }
 function areaAt(p) { // the area under a point; on a line: the nearest area within a few pixels
   if (!outline.area) return 0; const X0 = Math.round(p.x), Y0 = Math.round(p.y);
@@ -681,23 +694,29 @@ function lockArea(a) { // part 3: the mask becomes area a (made only when a diff
   }
   clip = outline.mask;
 }
-function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole area, row under row, a few rows each frame so it shows as it goes
+function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole area as a hand colours it (owner 3 Dec: natural, not streaks across): slanted strokes back and forth, each overlapping the last, a few each frame so it shows as it goes
   const a = areaAt(p); if (!a || filling) return;
-  const b = outline.box[a], area = outline.area, R = SIZES[SIZES.length - 1], gap = R * 1.2, rows = [];
-  for (let y = b[1] + Math.min(gap / 2, (b[3] - b[1]) / 2); y <= b[3] + gap / 2; y += gap) { // each row covers a band of the area: its stretches across that band
-    const y0 = Math.max(b[1], Math.round(y - gap / 2)), y1 = Math.min(b[3], Math.round(y + gap / 2)), has = new Uint8Array(b[2] - b[0] + 1);
-    for (let Y = y0; Y <= y1; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) has[X - b[0]] = 1;
-    for (let i = 0; i < has.length;) { if (!has[i]) { i++; continue; } let j = i; while (j + 1 < has.length && has[j + 1]) j++; rows.push([b[0] + i, b[0] + j, Math.min(y, b[3])]); i = j + 1; } }
+  const b = outline.box[a], area = outline.area, R = SIZES[st.size], gap = R * FILL_GAP, rows = [];
+  const ux = Math.cos(FILL_SLANT), uy = Math.sin(FILL_SLANT), nx = -uy, ny = ux; // along the strokes, and across them
+  const bands = new Map(); let t0 = Infinity; // each band of the area across the strokes: where along the strokes it has area
+  for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) t0 = Math.min(t0, X * nx + Y * ny);
+  for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) { if (area[Y * CW + X] !== a) continue;
+    const i = Math.floor((X * nx + Y * ny - t0) / gap); let l = bands.get(i); if (!l) bands.set(i, l = new Set()); l.add(Math.round(X * ux + Y * uy)); }
+  for (const i of [...bands.keys()].sort((m, n) => m - n)) { // its stretches, as strokes along the band's middle
+    const at = [...bands.get(i)].sort((m, n) => m - n), t = t0 + (i + 0.5) * gap;
+    for (let j = 0; j < at.length;) { let k = j; while (k + 1 < at.length && at[k + 1] - at[k] <= 2) k++; rows.push([at[j], at[k], t]); j = k + 1; } }
+  const pt = (sAlong, t) => ({ x: sAlong * ux + t * nx, y: sAlong * uy + t * ny });
   if (!rows.length) return;
-  filling = true; const size = st.size; st.size = SIZES.length - 1; sizeBrush();
+  filling = true;
   const speed = 550, step = 4; let at = performance.now(), first = true, k = 0; // a finger's usual speed (speedPress), so pressure and spacing are as a hand makes them
   const next = () => {
     for (let n = 0; n < 2 && k < rows.length; n++, k++) {
-      const [x0, x1, y] = rows[k], dir = k % 2 ? -1 : 1, xa = dir > 0 ? x0 - R / 2 : x1 + R / 2, xb = dir > 0 ? x1 + R / 2 : x0 - R / 2; // back and forth, as a hand colours
-      lockArea(a); if (!startStroke({ x: xa, y }, at, !first)) { clip = null; continue; } first = false;
-      const len = Math.abs(xb - xa); for (let t = step; t <= len; t += step) { at += step / speed * 1000; moveStroke({ x: xa + dir * t, y }, at); }
+      const [s0, s1, t] = rows[k], dir = k % 2 ? -1 : 1, sa = dir > 0 ? s0 - R / 2 : s1 + R / 2, sb = dir > 0 ? s1 + R / 2 : s0 - R / 2; // back and forth, as a hand colours
+      const tilt = Math.tan((Math.random() * 2 - 1) * FILL_TURN) * Math.abs(sb - sa), A = pt(sa, t - tilt / 2), B = pt(sb, t + tilt / 2); // a hand's stroke is never parallel to the last (owner 3 Dec)
+      lockArea(a); if (!startStroke(A, at, !first)) { clip = null; continue; } first = false;
+      const len = Math.hypot(B.x - A.x, B.y - A.y); for (let d = step; d <= len; d += step) { at += step / speed * 1000; moveStroke({ x: A.x + (B.x - A.x) * d / len, y: A.y + (B.y - A.y) * d / len }, at); }
       endStroke(true); }
-    if (k < rows.length) requestAnimationFrame(next); else { st.size = size; sizeBrush(); filling = false; refresh(); }
+    if (k < rows.length) requestAnimationFrame(next); else { filling = false; refresh(); }
   };
   next();
 }
@@ -916,6 +935,7 @@ window.__cb = { CW, CH, st, undoStack, get stickers() { return stickers; }, get 
   palIndex(n) { return PALETTES.findIndex((p) => p.name === n); }, color() { return colorOf(st.color).map((v) => Math.round(v * 255)); }, pal(i) { return PALETTES[i] && PALETTES[i].colors; },
   tools: () => toolLayout.map((t) => [t.tool, t.rows.flat()]), toolId, brushReady, brushId: () => brushFor && brushFor.id, // the tools and brushes, and the brush ready to paint
   size: () => brush && KritaBrush.sizeOf(brush, assets), opacity: () => brush && brush.opacity.value, speedCurve: () => ({ ...KritaBrush.speedCurve }), // the chosen brush's size and opacity now; the speed settings
+  outline: () => ({ id: outline.id, mode: outline.mode, filling, frame: outline.frame }), area: (x, y) => outline.area ? outline.area[Math.round(y) * CW + Math.round(x)] : 0, paper: PAPER, // the outline picture, its mode and areas
   count: async () => ((await req('readonly', (s) => s.getAll())) || []).length };
 </script>
 </body></html>

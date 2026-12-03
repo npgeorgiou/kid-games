@@ -189,16 +189,16 @@ def f_pal_keep_colours(q):  # owner 23 Nov 22:37, point 2: no palette colour dis
     report(not bad, 'buckets: every palette colour shown, white and black first', '; '.join(bad))
 FLOWS['pal_keep_colours'] = f_pal_keep_colours
 
-def f_pot_ring_inside(q):  # owner 23 Nov 22:37, point 3: the chosen bucket's ring never goes off the screen at the bottom or under the paper at the top
+def f_pot_ring_inside(q):  # owner 23 Nov 22:37, point 3: the chosen bucket's ring never goes off the screen or under the paper; owner 3 Dec: the palette is a column right of the paper
     bad = []
     for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
         q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
         for c in pots_shown(q):
             tap(q, c); time.sleep(0.25)
-            r = q.evaluate("()=>{const e=document.querySelector('#bottom .pot.on'),k=e.getBoundingClientRect(),s=getComputedStyle(e),sc=k.width/e.offsetWidth,o=(parseFloat(s.outlineOffset)+parseFloat(s.outlineWidth))*sc,p=document.getElementById('paper').getBoundingClientRect();return [k.top-o,k.bottom+o,p.bottom,innerHeight]}")
-            if r[1] > r[3] or r[0] < r[2]: bad.append('%dx%d %s: ring %d..%d, paper ends %d, screen ends %d' % (w, h, c, r[0], r[1], r[2], r[3]))
+            r = q.evaluate("()=>{const e=document.querySelector('#bottom .pot.on'),k=e.getBoundingClientRect(),s=getComputedStyle(e),sc=k.width/e.offsetWidth,o=(parseFloat(s.outlineOffset)+parseFloat(s.outlineWidth))*sc,p=document.getElementById('paper').getBoundingClientRect(),b=document.getElementById('right').getBoundingClientRect();return [k.left-o,k.right+o,p.right,b.left,k.top-o,k.bottom+o,innerHeight]}")
+            if r[0] < r[2] or r[1] > r[3] or r[4] < 0 or r[5] > r[6]: bad.append('%dx%d %s: ring %d..%d (top %d bottom %d), paper ends %d, buttons start %d, screen %d' % (w, h, c, r[0], r[1], r[4], r[5], r[2], r[3], r[6]))
     q.set_viewport_size({'width': 1280, 'height': 800}); time.sleep(0.3)  # back to the screen the other steps are measured on
-    report(not bad, 'buckets: chosen ring stays between the paper and the screen edge', '%d wrong: %s' % (len(bad), bad[:3]))
+    report(not bad, 'buckets: chosen ring stays between the paper and the buttons, on the screen', '%d wrong: %s' % (len(bad), bad[:3]))
 FLOWS['pot_ring_inside'] = f_pot_ring_inside
 
 
@@ -377,10 +377,10 @@ def contrast(a, b):  # WCAG contrast ratio of two colours (r, g, b 0-255)
 
 def f_pot_selected(q):  # owner 23 Nov 10:27 (point 28, replacing "raised"): the chosen bucket is not raised; buckets a bit bigger; the chosen one ringed in a colour that stands out on the brown
     tap(q, 'color-3'); time.sleep(0.2)
-    r = q.evaluate("()=>[...document.querySelectorAll('#bottom .pot')].map(e=>{const k=e.getBoundingClientRect(),s=getComputedStyle(e);return [e.classList.contains('on'),k.top+k.height/2,k.height,s.outlineColor.match(/\\d+/g).map(Number),parseFloat(s.outlineWidth),s.outlineStyle]})")
+    r = q.evaluate("()=>[...document.querySelectorAll('#bottom .pot')].map(e=>{const k=e.getBoundingClientRect(),s=getComputedStyle(e);return [e.classList.contains('on'),k.left+k.width/2,k.height,s.outlineColor.match(/\\d+/g).map(Number),parseFloat(s.outlineWidth),s.outlineStyle]})")
     bar = q.evaluate("()=>getComputedStyle(document.body).backgroundColor.match(/\\d+/g).map(Number)"); b = q.evaluate("()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b'))")
     on = [x for x in r if x[0]][0]; others = [x for x in r if not x[0]]
-    flat = all(abs(x[1] - on[1]) <= 1 for x in others); c = contrast(on[3], bar)  # centres level: not raised
+    flat = all(abs(x[1] - on[1]) <= 1 for x in others); c = contrast(on[3], bar)  # centres in one line: not pushed out of the column (owner 3 Dec: the palette a column)
     report(flat and on[2] >= 0.95 * b and on[5] == 'solid' and on[4] >= 4 and c >= 4.5, 'buckets: chosen one level with the rest, bigger, ringed to stand out on the brown',
            'level %s, bucket %d px (tool button %d), ring %s %.0fpx, contrast with the brown %.1f' % (flat, on[2], b, on[3], on[4], c))
 
@@ -389,8 +389,8 @@ def f_pot_on_top(q):  # owner 23 Nov 20:18: the chosen bucket a tiny bit bigger 
     r = q.evaluate("()=>[...document.querySelectorAll('#bottom .pot')].map(e=>{const k=e.getBoundingClientRect();return [e.classList.contains('on'),k.left,k.right,k.top,k.bottom]})")
     on = [x for x in r if x[0]][0]; other = [x for x in r if not x[0]][0]
     from PIL import Image; import io
-    im = Image.open(io.BytesIO(q.screenshot())).convert('RGB'); my = int((on[3] + on[4]) / 2)
-    ring = [im.getpixel((int(on[2]) + dx, my)) for dx in range(1, 12)]  # just right of the chosen bucket, towards its neighbour
+    im = Image.open(io.BytesIO(q.screenshot())).convert('RGB'); mx = int((on[1] + on[2]) / 2)
+    ring = [im.getpixel((mx, int(on[4]) + dy)) for dy in range(1, 12)]  # just below the chosen bucket, towards its neighbour in the column (owner 3 Dec)
     shows = sum(1 for c in ring if min(c) > 225)
     bigger = (on[4] - on[3]) / (other[4] - other[3])
     report(1.04 <= bigger <= 1.15 and shows >= 3, 'buckets: chosen one a little bigger, its ring on top of the neighbours', 'size %.2f of the others, ring pixels showing %d' % (bigger, shows))
@@ -894,6 +894,83 @@ def f_speed_settings(q):  # owner 3 Dec: the speed settings in a settings area o
     report(now['low'] == 1 and kept == now and [now[k] for k in ('from', 'to', 'ease')] == [8700, 15000, 1.2], 'speed settings on the game page, kept after reload',
            'lowest pressure after sliding it %s; after reload %s' % (now, kept))
 FLOWS.update({'brush_set': f_brush_set, 'sizes': f_sizes, 'bucket': f_bucket, 'speed_settings': f_speed_settings})
+
+# SECTION: OUTLINE -- outline pictures (owner 3 Dec): one button going round three modes, each read from what a stroke or a tap paints
+def outline_page(q):  # as he does: the pictures button, the first folder, its first picture
+    tap(q, 'pages'); q.click('#pages .card.folder >> nth=0'); q.click('#pages .card[data-id^="page-"]:not([data-id="page-import"]) >> nth=0')
+    q.wait_for_function("()=>__cb.outline().id && document.getElementById('pages').classList.contains('hide')")
+
+def two_areas(q):  # a row on the test paper where one area meets a line and another area behind it: (area A's middle, a line pixel, area B's middle, y), full-paper points
+    at = q.evaluate("""()=>{for(let y=20;y<__cb.CH-20;y+=6){let run=[];for(let x=0;x<__cb.CW;x++){const a=__cb.area(x,y);
+      if(run.length&&run[run.length-1][0]===a)run[run.length-1][2]=x;else run.push([a,x,x]);}
+      for(let i=0;i+2<run.length;i++){const[A,a0,a1]=run[i],[L,l0,l1]=run[i+1],[B,b0,b1]=run[i+2];
+        if(A>0&&L===0&&B>0&&A!==B&&a1-a0>=60&&b1-b0>=60&&l1-l0<=12)return[(a0+a1)>>1,(l0+l1)>>1,(b0+b1)>>1,y];}}return null}""")
+    return at and [at[0] + q.ox, at[1] + q.ox, at[2] + q.ox, at[3] + q.oy]
+
+def painted(q, x, y): return sum(abs(a - b) for a, b in zip(shown(q, x, y), q.evaluate("()=>__cb.paper"))) > 60  # full-paper point
+
+def undone(q, xa, xb, y):  # undo, and wait until both areas show bare paper again
+    tap(q, 'undo'); q.wait_for_function("""([a,b,y])=>[a,b].every((x)=>{const c=S(x,y),p=__cb.paper;return Math.abs(c[0]-p[0])+Math.abs(c[1]-p[1])+Math.abs(c[2]-p[2])<=60})""", arg=[xa, xb, y], timeout=5000)
+
+def set_mode(q, m):
+    for _ in range(3):
+        if q.evaluate("()=>__cb.outline().mode") == m: return
+        tap(q, 'fillmode'); time.sleep(0.05)
+
+def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anywhere with the lines kept on top; a stroke stays in its area; fill the area (at the chosen brush size)
+    plain(q); tap(q, 'color-1'); outline_page(q); at = two_areas(q)
+    if not at: report(False, 'outline: a row with two areas on the test paper', 'none found'); return
+    xa, xl, xb, y = at; order = []
+    for _ in range(3): tap(q, 'fillmode'); time.sleep(0.05); order.append(q.evaluate("()=>__cb.outline().mode"))
+    k = order.index('free') if 'free' in order else 0
+    report(order[k:] + order[:k] == ['free', 'lock', 'bucket'], 'outline: the button goes round paint anywhere, stay in the area, fill', 'modes after each tap %s' % order)
+    line_on_top = "([x,y])=>document.getElementById('lines').getContext('2d').getImageData(x-%d,y-%d,1,1).data[3]" % (q.ox, q.oy)
+    set_mode(q, 'free'); drag(q, [(xa, y), (xb, y)])
+    report(painted(q, xa, y) and painted(q, xb, y) and q.evaluate(line_on_top, [xl, y]) == 255, 'outline, paint anywhere: a stroke crosses the line, the line stays on top',
+           'start area painted %s, other area painted %s, line shown %s' % (painted(q, xa, y), painted(q, xb, y), q.evaluate(line_on_top, [xl, y])))
+    undone(q, xa, xb, y)
+    set_mode(q, 'lock'); drag(q, [(xa, y), (xb, y)])
+    report(painted(q, xa, y) and not painted(q, xb, y), 'outline, stay in the area: a stroke paints only the area it starts in',
+           'start area painted %s, other area painted %s' % (painted(q, xa, y), painted(q, xb, y)))
+    undone(q, xa, xb, y)
+    tap(q, 'size-1'); chosen = q.evaluate("()=>__cb.size()"); set_mode(q, 'bucket')
+    q.evaluate("()=>{window.FILL=[];const look=()=>{if(__cb.outline().filling)FILL.push(Math.round(__cb.size()));else if(FILL.length)return;requestAnimationFrame(look)};look()}")  # the brush size every frame while it fills (the page is busy painting, so it is read from inside)
+    q.mouse.click(*scr(q, xa, y)); q.wait_for_function("()=>FILL.length&&!__cb.outline().filling", timeout=10000); sizes = set(q.evaluate("()=>FILL"))
+    area = lambda x, y: q.evaluate("([x,y])=>__cb.area(x,y)", [x - q.ox, y - q.oy])
+    pts = q.evaluate("([A,B,ox,oy])=>{const a=[],b=[];for(let y=0;y<__cb.CH;y+=5)for(let x=0;x<__cb.CW;x+=5){const k=__cb.area(x,y);if(k===A)a.push([x+ox,y+oy]);else if(k===B)b.push([x+ox,y+oy]);}return[a,b]}",
+                     [area(xa, y), area(xb, y), q.ox, q.oy])
+    cover = sum(painted(q, *c) for c in pts[0]) / max(1, len(pts[0])); spill = sum(painted(q, *c) for c in pts[1])
+    report(cover >= 0.97 and spill == 0 and sizes == {round(chosen)}, 'outline, fill: a tap fills its whole area at the chosen size, nothing outside',
+           'area covered %.0f%%, painted in the other area %d, brush sizes while filling %s (chosen %d)' % (cover * 100, spill, sorted(sizes), chosen))
+FLOWS['outline_modes'] = f_outline_modes
+PAPER['outline_modes'] = ('400x250', (600, 375))  # the middle of the paper, where a picture's areas are
+
+def paper_shown(q):  # the paper's part on screen: its box minus what is cut off, and the room between the tools and the palette column
+    return q.evaluate("""()=>{const e=document.getElementById('paper'),r=e.getBoundingClientRect(),c=getComputedStyle(e).clipPath,m=/inset\\(([^)]*)\\)/.exec(c),v=m?m[1].split(' ').map(parseFloat):[0],t=v[0],rt=v[1]??t,b=v[2]??t,l=v[3]??rt,
+      g=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')),L=document.getElementById('left').getBoundingClientRect().right,R=document.getElementById('bottom').getBoundingClientRect().left;
+      return {x:r.left+l,y:r.top+t,w:r.width-l-rt,h:r.height-t-b,room:[L,R],g,H:innerHeight}}""")
+
+def f_outline_page_paper(q):  # owner 3 Dec: a page whose lines touch its edge gets a paper shaped like the page, as big as it can be; a page whose lines do not becomes one with the standard paper
+    seen = {}
+    for cat, k in [(c, k) for c in ('nature', 'pets') for k in range(8)]:  # nature: mostly pictures to their edge; pets: mostly pictures inside the page
+        tap(q, 'pages'); q.click('[data-id="pagecat-%s"]' % cat); q.click('#pages .card[data-id^="page-"]:not([data-id="page-import"]) >> nth=%d' % k)
+        q.wait_for_function("()=>__cb.outline().id && document.getElementById('pages').classList.contains('hide')"); time.sleep(0.1)
+        o = q.evaluate("()=>__cb.outline()"); kind = 'edge' if o['frame'] else 'inside'
+        if kind in seen: continue
+        r = paper_shown(q)
+        if o['frame']:
+            f = o['frame']; aspect = abs(r['w'] / r['h'] - f[2] / f[3]) / (f[2] / f[3])
+            fills = r['h'] >= r['H'] - 3 * r['g'] or r['w'] >= r['room'][1] - r['room'][0] - 3 * r['g']
+            seen[kind] = (aspect < 0.01 and fills, '%s: paper %dx%d on screen, page %dx%d, fills the room %s' % (o['id'], r['w'], r['h'], f[2], f[3], fills))
+        else:
+            reaches = q.evaluate("""()=>{const W=__cb.CW,H=__cb.CH,A=__cb.area(2,2);if(!A)return false;for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x++)if(__cb.area(x,y)===A&&(!__cb.area(x+1,y)||!__cb.area(x,y+1)))return true;return false}""")
+            seen[kind] = (abs(r['w'] / r['h'] - 1.6) < 0.01 and reaches, '%s: paper %dx%d on screen, the paper round the page reaches its lines %s' % (o['id'], r['w'], r['h'], reaches))
+        if len(seen) == 2: break
+    for kind, name in (('edge', 'outline: a page touching its edge is the paper, as big as it fits'), ('inside', 'outline: a page not touching its edge is one with the paper')):
+        ok, what = seen.get(kind, (False, 'no such page among the first 8 of nature and pets'))
+        report(ok, name, what)
+FLOWS['outline_page_paper'] = f_outline_page_paper
+PAPER['outline_page_paper'] = ('1600x1000', (0, 0))  # the paper he paints on
 
 # SECTION: WHOLE GAME -- one run in the order the child meets the game: painting, drawing tools, brush popup, buckets, palettes, picker, undo, stickers, guide, canvas, gallery, delete
 # Every other flow is a short separate test of how a tool looks or behaves, each on its own fresh paper, run at the same time as this one (owner 25 Nov).
