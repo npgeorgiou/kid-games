@@ -446,8 +446,9 @@ function firstFree(it){ const c=C(it);
 
 // SECTION: BAR -- all items, clear, undo, redo, save, load, theme, wall and floor finish, lighting
 const bar=document.getElementById("bar");
-// the bar's icons: AT Icons (tools/icons/at-icons/addons/at-icons/control/<name>.svg), recoloured to the button's colour
-const AT_ICONS = {
+// the bar's icons: AT Icons (tools/icons/at-icons/addons/at-icons/control/<name>.svg), recoloured to the button's colour; a name with
+// a "/" is drawn by hand here (owner's yes, 3 Dec: no library has a sunset)
+const BAR_ICONS = {
   all:["couch", "0 0 16 16", "<path fill=\"currentColor\" d=\"M14 7a2 2 0 1 1 0 4v3H2v-3a2 2 0 1 1 2-2h8a2 2 0 0 1 2-2\"/><path fill=\"currentColor\" d=\"M12 2a2 2 0 0 1 2 2v2a3 3 0 0 0-2.826 2H4.826A3 3 0 0 0 2 6V4a2 2 0 0 1 2-2z\"/>"],
   clear:["trash_can", "0 0 16 16", "<path fill=\"currentColor\" d=\"M12.099 14.11a1 1 0 0 1-.995.89H4.897a1 1 0 0 1-.995-.89L3 6h10zM10 1a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v1H2V4a1 1 0 0 1 1-1h2V2a1 1 0 0 1 1-1zm0 1H6v1h4z\"/>"],
   undo:["arrow_counterclockwise", "0 0 16 16", "<path fill=\"currentColor\" d=\"M8.458 1.014A7.001 7.001 0 1 1 1.938 11.5a1 1 0 0 1 1.732-1A5 5 0 1 0 3.419 6H5a1 1 0 0 1 0 2H1a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v1.397a7 7 0 0 1 6.458-3.383\"/>"],
@@ -456,13 +457,13 @@ const AT_ICONS = {
   load:["folder_open", "0 0 16 16", "<path fill=\"currentColor\" d=\"M14.081 7a1 1 0 0 1 .942 1.336l-1.55 4.337A2 2 0 0 1 11.592 14H3a2 2 0 0 1-.923-.227l1.51-5.66A1.5 1.5 0 0 1 5.037 7z\"/><path fill=\"currentColor\" d=\"M4.586 2a1 1 0 0 1 .707.293L7 4h4a2 2 0 0 1 2 2H5.036a2.5 2.5 0 0 0-2.415 1.855l-1.366 5.12A2 2 0 0 1 1 12V4a2 2 0 0 1 2-2z\"/>"],
   theme:["palette", "0 0 16 16", "<path fill=\"currentColor\" d=\"M4.5 1.938a7 7 0 0 1 10.44 5.149c.523 3.972-2.42 4.694-5.37 3.642-.726-.258-1.57.233-1.57 1.003V14c0 .552-.45 1.007-.997.928a7 7 0 0 1-5.765-5.116A7 7 0 0 1 4.5 1.938M4 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2m1-3a1 1 0 1 0 0 2 1 1 0 0 0 0-2m6 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2M8 3a1 1 0 1 0 0 2 1 1 0 0 0 0-2\"/>"],
   Day:["sun", "0 0 16 16", "<path fill=\"currentColor\" d=\"M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8\"/><path fill=\"currentColor\" d=\"M10 3h3v3l2 2-2 2v3h-3l-2 2-2-2H3v-3L1 8l2-2V3h3l2-2zM8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3\"/>"],
-  Evening:["sun_cloud", "0 0 16 16", "<path fill=\"currentColor\" d=\"M10.5 6a4.5 4.5 0 1 1 0 9h-7a2.5 2.5 0 0 1 0-5h2.528A4.5 4.5 0 0 1 10.5 6\"/><path fill=\"currentColor\" d=\"M9 3h2v2h-.536a4 4 0 1 0-6.928 4H3L1 7l2-2V3h2l2-2z\"/><path fill=\"currentColor\" d=\"M7 4c.913 0 1.73.409 2.28 1.052A5 5 0 0 0 5.1 9H4.77A2.99 2.99 0 0 1 4 7a3 3 0 0 1 3-3\"/>"],
+  Evening:["hand/sunset", "0 0 16 16", "<path fill=\"currentColor\" d=\"M4.25 10.5a3.75 3.75 0 0 1 7.5 0z\"/><path stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" d=\"M1 11.75h14M4.5 14.25h7M8 2.25v1.5M2.7 4.9l1.1 1.1M13.3 4.9l-1.1 1.1M.9 8.6h1.5M13.6 8.6h1.5\"/>"],
   settings:["cog", "0 0 16 16", "<path fill=\"currentColor\" d=\"M9 3.1c.638.129 1.231.38 1.756.727l1.488-1.487 1.414 1.414L12.17 5.24c.347.524.6 1.117.73 1.754h2.105v2H12.9a5 5 0 0 1-.724 1.755l1.489 1.49-1.414 1.413-1.487-1.487A5 5 0 0 1 9 12.899V15H7v-2.1a5 5 0 0 1-1.759-.73L3.76 13.653 2.345 12.24l1.482-1.483a5 5 0 0 1-.727-1.76H1.005v-2H3.1c.13-.64.383-1.235.732-1.76L2.352 3.753 3.766 2.34l1.483 1.483A5 5 0 0 1 7 3.1V1h2zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4\"/>"],
   Night:["moon", "0 0 16 16", "<path fill=\"currentColor\" d=\"M9.571 1.18a7 7 0 1 1-8.39 8.391 6 6 0 1 0 8.39-8.39\"/>"]};
-const atIcon = k=>{ const [n,box,inner]=AT_ICONS[k]; return `<svg data-icon="at-icons/${n}" viewBox="${box}" width="64" height="64" fill="none">${inner}</svg>`; };
+const barIcon = k=>{ const [n,box,inner]=BAR_ICONS[k]; return `<svg data-icon="${n.includes("/")?n:"at-icons/"+n}" viewBox="${box}" width="64" height="64" fill="none">${inner}</svg>`; };
 function drawBar(){
   bar.innerHTML=""; let group=null; const gap=()=>{ group=document.createElement("div"); group.className="group"; bar.appendChild(group); };
-  const add=(pic,fn,attrs={})=>{ const b=document.createElement("button"); b.innerHTML=atIcon(pic); b.onclick=fn; Object.assign(b,attrs); b.classList.add("i-"+pic); group.appendChild(b); return b; };
+  const add=(pic,fn,attrs={})=>{ const b=document.createElement("button"); b.innerHTML=barIcon(pic); b.onclick=fn; Object.assign(b,attrs); b.classList.add("i-"+pic); group.appendChild(b); return b; };
   gap(); add("all",fillRoom,{id:"b-all"}); add("clear",clearRoom,{id:"b-clear"});
   gap(); add("undo",undo,{id:"b-undo",disabled:!undoStack.length}); add("redo",redo,{id:"b-redo",disabled:!redoStack.length});
   gap(); add("save",keepRoom,{id:"b-save"}); add("load",toggleLibrary,{id:"b-load",className:libraryEl.hidden?"":"on"});
@@ -524,7 +525,7 @@ function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fro
 
 // SECTION: SETTINGS -- the owner's look panel (owner 3 Dec: for him, not the child; words allowed), opened by the gear in the bottom corner: a slider per SETTINGS row, kept on this PC
 const settingsEl = document.getElementById("settings"), settingsButton = document.getElementById("b-settings");
-settingsButton.innerHTML=atIcon("settings"); settingsButton.onclick=toggleSettings;
+settingsButton.innerHTML=barIcon("settings"); settingsButton.onclick=toggleSettings;
 async function applySettings(){
   renderer.toneMappingExposure=settings.exposure; sun.shadow.radius=settings.softness;
   corners.enabled=settings.corners>0; corners.blendIntensity=settings.corners;

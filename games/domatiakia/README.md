@@ -8,7 +8,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
 - **Take away**: drag it onto the shelf.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
-- **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room in the saved rooms) and folder (the saved rooms as a stack of cards, edges showing; tap one to go back into that room), palette (next colour theme), sun, sun behind a cloud and moon (Day, Evening, Night).
+- **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room in the saved rooms) and folder (the saved rooms as a stack of cards, edges showing; tap one to go back into that room), palette (next colour theme), sun, half sun sinking behind a line (hand-drawn) and moon (Day, Evening, Night).
 - **Gear** (bottom left corner, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness. Kept on this PC.
 
 ## Rules (all numbers from the pack's own files)
@@ -41,7 +41,6 @@ Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snap
 
 ## Task list
 - [ ] Owner picks his look in the gear panel (bounced light now too strong: 3 lamps light the room like day); his picks become the game's defaults.
-- [ ] Evening icon: hand-drawn half sun sinking behind a line (owner yes; no sunset icon in tools/icons).
 - [ ] Saved rooms: restack the cards like the owner's reference picture (hexagon room tiles packed like a beehive, one beside and above the other).
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.
