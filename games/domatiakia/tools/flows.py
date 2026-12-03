@@ -9,9 +9,10 @@ NOW = ['']
 def report(ok, name, seen): print('%-4s [%s] %-44s %s' % ('PASS' if ok else 'FAIL', NOW[0], name, seen))
 
 # SECTION: HELPERS -- the page, the shelf, drags, what the room holds
-def open_page(b):
-    ctx = b.new_context(viewport={'width': 1280, 'height': 800}, accept_downloads=True, has_touch=True)
-    q = ctx.new_page(); q.goto(GAME.as_uri() + '?speed=8&effects=off'); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
+HIS_SCREEN = {'width': 1920, 'height': 980}  # the page's size on his screen (his screenshots, 3 Dec)
+def open_page(b, as_he_sees=False):  # as he sees: his screen size and every screen effect on, his look settings (the game's defaults)
+    ctx = b.new_context(viewport=HIS_SCREEN if as_he_sees else {'width': 1280, 'height': 800}, accept_downloads=True, has_touch=True)
+    q = ctx.new_page(); q.goto(GAME.as_uri() + ('?speed=8' if as_he_sees else '?speed=8&effects=off')); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
 def items(q): return q.evaluate("()=>__dm.items()")
 def item(q, id): return next((i for i in items(q) if i['id'] == id), None)
 def builder(q): return q.evaluate("()=>DATA.builder")
@@ -307,12 +308,26 @@ def f_walls_meet(q):  # short look test, owner 3 Dec (his picture of the back co
         const outer=Math.min(...walls.map(b=>b.min.x)), p=new THREE.Vector3(outer+0.01, 1, outer+0.01); return walls.some(b=>b.containsPoint(p)) ? null : outer; }""")
     report(hole is None, 'the walls meet at the outer corner', hole)
 
-FLOWS = {'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+def f_no_seams(q):  # short look test, owner 3 Dec: the seam where wall pieces meet still shows on his screen, with his look: where two room
+    # pieces meet (wall A at 2 m, wall B at 1 and 2 m, the floor at 2 m) the picture has no line darker than the plain surface either side
+    import io; from PIL import Image
+    joints = {'wall A at 2 m': [[2, y, 0.09] for y in (0.5, 1.3, 2.1)], 'wall B at 1 m': [[0.09, y, 3] for y in (2.3, 2.5)],
+              'wall B at 2 m': [[0.09, y, 2] for y in (0.5, 1.3, 2.1)], 'floor at x 2 m': [[2, 0.001, z] for z in (0.8, 3.2)]}
+    shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); lines = []
+    for name, pts in joints.items():
+        for pt in pts:
+            x, y = map(round, scr(q, pt)); row = [shot.getpixel((x + d, y)) for d in range(-12, 13)]
+            plain = sorted(row[:6] + row[-6:])[6]; dip = plain - min(row[9:16])  # the joint's darkest pixel against the surface 6 to 12 px either side
+            if dip > 3: lines.append('%s %s: %d' % (name, pt[1] or pt[2], dip))  # measured: a plain wall varies by 1 in 255; his seam dips 5
+    report(not lines, 'no line where room pieces meet', lines)
+
+FLOWS = {'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+AS_HE_SEES = {'no_seams'}  # look tests that need his screen and his look
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
         for n in (names or FLOWS):
-            NOW[0] = n; t0 = time.time(); q = open_page(b)
+            NOW[0] = n; t0 = time.time(); q = open_page(b, n in AS_HE_SEES)
             try: FLOWS[n](q)
             except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0][:140])
             print('     [%s] %.1f s' % (n, time.time() - t0)); q.context.close()

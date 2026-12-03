@@ -28,7 +28,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - `WARNINGS.md`: traps found in this game.
 
 ## Checks
-`python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive).
+`python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive; no seams, on his screen size with his look).
 
 ## Now
 Prototype, playable: 288 items in 9 groups, a left sidebar (one light button stepping Day, Evening, Night), themes, finishes, snapping with green/red ghosts, undo/redo, the owner's look settings (his picks as the start; outline round the outside of items, light wall tops, tint), seamless wall and floor patterns (floors 1/3 bigger), saved rooms: one save per room, the room shrinks into the floppy, a full-screen beehive three a row with a plus tile for a new room, hold for a big bin, two presses delete.
@@ -41,7 +41,6 @@ Prototype, playable: 288 items in 9 groups, a left sidebar (one light button ste
 - The owner's 3 Dec 22:41 batch (Task list, top) is not started.
 
 ## Task list
-- [ ] Seam where wall pieces meet still shows on the owner's screen (his look: shadow softness 12, corner darkening 0.85); find the real cause on his settings.
 - [ ] Floor patterns 1/3 bigger did not show on his screen: find why and make it show.
 - [ ] Strange line by the door (on the door wall's end, near the frame): find and remove.
 - [ ] Floor as thick as the walls.
@@ -52,6 +51,5 @@ Prototype, playable: 288 items in 9 groups, a left sidebar (one light button ste
 - [ ] Exit button with a check before leaving, as the other games have.
 - [ ] Room pushed fully to the left; the free space on the right lets the shelf grow to 3 items a row with bigger group icons; a proper page layout for different screen sizes.
 - [ ] Group icons: pick each group's 4 items so each fills its quarter of the icon and is clearly visible, never small.
-- [ ] Owner's yes/no on: A) the bin deletes at once with undo instead of two presses; B) the gear behind a grown-up gate (two-finger hold); C) hold-to-delete stays the owner's.
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.
