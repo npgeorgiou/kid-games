@@ -79,6 +79,9 @@ const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);   //
 // SECTION: RENDERER -- camera, sun, ambient, outline
 const shelfW = ()=>Math.min(360, Math.max(300, innerWidth*0.24));   // the group column (84 px) beside 2 item columns
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+// owner 3 Dec (his pick A): very bright light stops at a warm colour instead of turning white, as a camera does it: three.js's
+// tone mapping (ACES filmic, the film-camera curve; it keeps the room warmer by day than AgX) on the finished picture (OutputPass)
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setPixelRatio(devicePixelRatio);
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();

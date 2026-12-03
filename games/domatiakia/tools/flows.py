@@ -186,7 +186,15 @@ def f_floor_details(q):  # short look test, owner 3 Dec: "for some floors I cant
         q.mouse.click(*scr(q, [3.3, 0, 3.3])); q.wait_for_timeout(150)
     report(not flat and sorted(seen) == sorted(q.evaluate("()=>DATA.floorFinishes")), 'every floor finish shows its details', (flat, seen))
 
-FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details}
+def f_lamp_glow(q):  # short look test, owner 3 Dec: "does this look natural ... the lamps have very excessive light" (a table lamp on the
+    # floor burned a white circle into it); his pick A: the brightest light stops at a warm colour, nothing turns pure white
+    import io; from PIL import Image
+    place(q, 'CI_Living_Lamp_Table', [2.0, 0, 2.0]); tap(q, '#b-light-Night'); q.wait_for_timeout(300)
+    c = scr(q, [2.0, 0, 2.0]); shot = Image.open(io.BytesIO(q.screenshot(clip={'x': c[0] - 150, 'y': c[1] - 60, 'width': 300, 'height': 160}))).convert('RGB')
+    white = sum(1 for p in shot.getdata() if min(p) >= 250)
+    report(white == 0, 'no pure white around a lamp at night', '%d white pixels' % white)
+
+FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
