@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<svg id="svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet">
+<svg id="svg" viewBox="0 0 1780 1000" preserveAspectRatio="xMidYMid meet">
   <defs>
     <filter id="lift" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#3b2a10" flood-opacity=".35"/></filter>
     <filter id="flat" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#3b2a10" flood-opacity=".3"/></filter>
@@ -66,7 +66,7 @@ function thing(t,x,y,parent,look={}){const g=el('g',Object.assign({transform:`tr
   emoji(t.pic,0,0,fs,g);if(t.hot===true)emoji('🔥',-fs*.42,-fs*.38,fs*.5,g);if(t.hot===false)emoji('❄️',-fs*.42,-fs*.38,fs*.5,g);return g}
 
 // ---------- hex geometry (pointy-top axial coordinates, redblobgames.com) ----------
-const HEX=76,CX=797,CY=500,R=3;
+let HEX=76,CX=797,CY=500;const R=3;// set by layout()
 const key=(q,r)=>q+','+r,unkey=k=>k.split(',').map(Number);
 const center=k=>{const[q,r]=unkey(k);return{x:CX+HEX*Math.sqrt(3)*(q+r/2),y:CY+HEX*1.5*r}};
 const inMap=(q,r)=>Math.abs(q)<=R&&Math.abs(r)<=R&&Math.abs(q+r)<=R;
@@ -148,113 +148,119 @@ const SND={tap:()=>tone(520,.08,'triangle',.1),place:()=>tone(330,.12,'triangle'
   season:()=>{tone(392,.25,'sine',.12);tone(587,.35,'sine',.12,0,.15)}};
 
 // ---------- drawing ----------
-// Sizes, one set for the whole screen: every piece tile is PIECE wide wherever it lies; every picture inside a tile,
-// a person or a place's mark is ICON wide; a thing is as big as its size says (thingSize). Pictures are centred by their ink.
-const PIECE=.72,ICON=40,PERSON=30,GREY={filter:'url(#grey)'};// grey: does nothing now
+// ---------- layout: the screen's own shape, panels on both sides, the map as large as the space between allows ----------
+const PW=330,EDGE=24,GAP=20;let W=1780;
+const LEFT=()=>({x:EDGE,w:PW}),TRAY={y:200,w:PW,h:0,x:0},SIDE_X=()=>W-EDGE-PW;
+// Sizes, one set for the whole screen, from the hex size: every piece tile is PIECE() wide wherever it lies; every picture
+// in a tile, person or mark is ICON() wide; a thing is as big as its size says (thingSize). Pictures are centred by their ink.
+const PIECE=()=>HEX/88,ICON=()=>HEX*.58,PERSON=()=>HEX*.44,GREY={filter:'url(#grey)'};// grey: does nothing now
 const NOTHING={};
-function gearTile(type,x,y,parent,opts={}){const G=GEARS[type],gp=el('g',{transform:`translate(${x},${y}) scale(${PIECE}) rotate(${opts.tilt||0})`,filter:opts.lift?'url(#lift)':opts.grey?'url(#grey)':'url(#flat)'},parent);
+function layout(){W=Math.max(1600,Math.round(1000*innerWidth/Math.max(1,innerHeight)));svg.setAttribute('viewBox',`0 0 ${W} 1000`);
+  HEX=Math.min(88,(W-2*(EDGE+PW+GAP))/(7*Math.sqrt(3)),980/11);CX=W/2;CY=500;TRAY.x=SIDE_X()}
+function gearTile(type,x,y,parent,opts={}){const G=GEARS[type],k=opts.scale||PIECE(),gp=el('g',{transform:`translate(${x},${y}) scale(${k}) rotate(${opts.tilt||0})`,filter:opts.lift?'url(#lift)':opts.grey?'url(#grey)':'url(#flat)'},parent);
   el('rect',{x:-44,y:-44,width:88,height:88,rx:20,fill:'#fff8ea',stroke:COLOUR[G.colour],'stroke-width':7},gp);
-  emoji(G.pic,0,0,ICON/PIECE,gp);
+  emoji(G.pic,0,0,52,gp);
   if(G.size){const out=G.size>1;for(const[dx,dy]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const a=out?30:38,b=out?38:30;
     el('line',{x1:dx*a,y1:dy*a,x2:dx*b,y2:dy*b,stroke:COLOUR.blue,'stroke-width':6,'stroke-linecap':'round'},gp)}}
   return gp}
-// what a target wants: the thing, at its size, in a thought bubble beside it; a tick when a chain brings it
+// what a target wants: the thing, at its size, in a thought bubble beside it; a tick when it will be met
 function wish(n,x,y,met,parent){const b=el('g',{transform:`translate(${x},${y})`,filter:'url(#flat)'},parent),r=thingSize(n.size)/2+10;
   const cloud={fill:'#fff',stroke:'#c9b48c','stroke-width':2};el('circle',Object.assign({cx:-r-6,cy:r*.7,r:4},cloud),b);el('circle',Object.assign({cx:-r+2,cy:r*.45,r:7},cloud),b);el('circle',Object.assign({r},cloud),b);
-  thing(n,0,0,b);if(met)emoji('✅',r*.75,-r*.75,24,b);return b}
-function targetNeeds(){return[[HUT,S.year===1&&!S.hutWarm?NEEDS.hut:null],[WOLF,wolfHere()?NEEDS.wolf:null]].filter(([,n])=>n)}
+  thing(n,0,0,b);if(met)emoji('✅',r*.75,-r*.75,28,b);return b}
+// the targets and what each wants this season: in winter the camp's one shared fire (burning wood as big as the tribe),
+// the hut its burning wood, the wolf the fire that scares it
+function targetNeeds(){const winter=S.season===3&&S.phase!=='gems';
+  return[[CAMP,winter?{pic:'🪵',size:S.people.length,hot:true}:null],[HUT,S.year===1&&!S.hutWarm?NEEDS.hut:null],[WOLF,wolfHere()?NEEDS.wolf:null]].filter(([,n])=>n)}
+const needMet=(end,n)=>end!==CAMP?willMeet(end,n):S.warm!==undefined?S.warm:foresee().warmth>=n.size;
 function drawMap(){L.map.innerHTML='';L.marks.innerHTML='';const w=HEX*Math.sqrt(3),season=SEASON_NAMES[S.season];
   for(const k of ALL){const c=center(k);el('image',{href:TILES[season][tileOf(k)],x:c.x-w/2,y:c.y-HEX,width:w,height:2*HEX},L.map)}
   for(const id in LAND){const l=LAND[id],c=center(l.hex),on=active(id);
     if(on)el('polygon',{points:hexPoints(l.hex,HEX-9),fill:'none',stroke:'#fff','stroke-width':6},L.marks);
     // the one thing it gives, at the bottom of its hex, and the season it gives it in, at the top
     const tag=el('g',Object.assign({transform:`translate(${c.x},${c.y+HEX*.72})`},on?NOTHING:GREY),L.marks);
-    el('circle',{r:20,fill:'#fff8ea',stroke:'#b8935a','stroke-width':2},tag);emoji(l.item,0,0,26,tag);
-    if(l.seasons.length<4)l.seasons.forEach((si,j)=>{const b=el('g',Object.assign({transform:`translate(${c.x+(j-(l.seasons.length-1)/2)*44},${c.y-HEX*.72})`},on?NOTHING:GREY),L.marks);
-      el('circle',{r:20,fill:QUARTER[si],stroke:'#fff','stroke-width':3},b);emoji(SEASONS[si],0,0,24,b)})}
+    el('circle',{r:HEX*.27,fill:'#fff8ea',stroke:'#b8935a','stroke-width':2},tag);emoji(l.item,0,0,HEX*.35,tag);
+    if(l.seasons.length<4)l.seasons.forEach((si,j)=>{const b=el('g',Object.assign({transform:`translate(${c.x+(j-(l.seasons.length-1)/2)*HEX*.58},${c.y-HEX*.72})`},on?NOTHING:GREY),L.marks);
+      el('circle',{r:HEX*.27,fill:QUARTER[si],stroke:'#fff','stroke-width':3},b);emoji(SEASONS[si],0,0,HEX*.32,b)})}
   const needs=Object.fromEntries(targetNeeds());
   for(const[end,pic]of[[CAMP,'⛺'],[HUT,'🛖'],[WOLF,wolfHere()?'🐺':null]]){if(!pic)continue;const c=center(end),n=needs[end];
-    emoji(pic,c.x-(n?24:0),c.y,ICON*1.4,L.marks);
-    if(n)wish(n,c.x+30,c.y-6,willMeet(end,n),L.marks)}
-  if(S.hutWarm){const c=center(HUT);emoji('🔥',c.x+34,c.y+30,PERSON,L.marks)}}
+    emoji(pic,c.x-(n?HEX*.32:0),c.y,ICON()*1.4,L.marks);
+    if(n)wish(n,c.x+HEX*.4,c.y-6,needMet(end,n),L.marks)}
+  if(S.hutWarm){const c=center(HUT);emoji('🔥',c.x+HEX*.45,c.y+HEX*.4,PERSON(),L.marks)}}
 function drawRoads(){L.roads.innerHTML='';
   for(const id in S.roads){const hs=S.roads[id];if(hs.length<2)continue;const pts=hs.map(h=>{const c=center(h);return c.x+','+c.y}).join(' '),on=runs(id);
-    el('polyline',{points:pts,fill:'none',stroke:on?'#8a6a3a':'#8f8f8f','stroke-width':24,'stroke-linecap':'round','stroke-linejoin':'round'},L.roads);
-    el('polyline',{points:pts,fill:'none',stroke:on?'#efdcb2':'#d4d4d4','stroke-width':14,'stroke-linecap':'round','stroke-linejoin':'round'},L.roads)}}
+    el('polyline',{points:pts,fill:'none',stroke:on?'#8a6a3a':'#8f8f8f','stroke-width':HEX*.32,'stroke-linecap':'round','stroke-linejoin':'round'},L.roads);
+    el('polyline',{points:pts,fill:'none',stroke:on?'#efdcb2':'#d4d4d4','stroke-width':HEX*.19,'stroke-linecap':'round','stroke-linejoin':'round'},L.roads)}}
 // a piece on the map: in the middle of its hex, its person at the lower right
 function drawPlaced(){L.placed.innerHTML='';const on=activeHexes();
   for(const g of S.gears){if(!g.hex)continue;const c=center(g.hex),land=landAt(g.hex),idle=!works(g)||(land?!runs(land):!on.has(g.hex));
     gearTile(g.type,c.x,c.y,L.placed,{grey:idle});
-    emoji(S.people[g.person].pic,c.x+HEX*.5,c.y+HEX*.42,PERSON,L.placed,idle?GREY:NOTHING)}}
-function socket(x,y,colour,full,parent){el('circle',{cx:x,cy:y,r:12,fill:full?COLOUR[colour]:'#fff8ea',stroke:COLOUR[colour],'stroke-width':4},parent);if(full)el('circle',{cx:x-4,cy:y-4,r:3.5,fill:'#ffffffaa'},parent)}
-const ROW_Y=i=>205+i*84,NEEDS_Y=()=>ROW_Y(S.people.length)-24,SLOT_STEP=50,slotX=i=>72+i*SLOT_STEP;
-// a plate: empty, or with food on it (see-through while it is only foreseen); a fire place: wood, burning when warmed
-function slot(kind,x,y,pic,state,parent){const seen=state==='foreseen'?{opacity:.55}:NOTHING;
-  if(kind==='plate'){el('circle',{cx:x,cy:y,r:21,fill:'#fff',stroke:'#c9b48c','stroke-width':2,filter:'url(#flat)'},parent);el('circle',{cx:x,cy:y,r:13,fill:'none',stroke:'#e6dcc8','stroke-width':2},parent);if(pic)emoji(pic,x,y,26,parent,seen)}
-  else{emoji('🪵',x,y+6,28,parent,pic?NOTHING:GREY);if(pic)emoji('🔥',x,y-10,30,parent,seen)}}
-// the season's needs, under the people: a plate per person, a fire place per person in winter, and what each mission
-// target wants. Food and warmth are shared. Green card: met. Red: not yet.
-function needCards(){const f=S.phase==='arrange'?foresee():null,n=S.people.length,cards=[],winter=S.season===3&&S.phase!=='gems';
+    emoji(S.people[g.person].pic,c.x+HEX*.52,c.y+HEX*.44,PERSON(),L.placed,idle?GREY:NOTHING)}}
+// ---------- the left panel: the mission, the people, what the season needs, the store ----------
+const PX=x=>EDGE+x,P_IN=16;// panel-relative x; inner margin
+function socket(x,y,colour,full,parent){el('circle',{cx:x,cy:y,r:15,fill:full?COLOUR[colour]:'#fff8ea',stroke:COLOUR[colour],'stroke-width':4},parent);if(full)el('circle',{cx:x-5,cy:y-5,r:4,fill:'#ffffffaa'},parent)}
+const ROW_Y=i=>196+i*80,NEEDS_Y=()=>ROW_Y(S.people.length)-28,slotX=i=>PX(P_IN+34+i*60);
+// a plate: empty, or with food on it (see-through while it is only foreseen)
+function plate(x,y,pic,state,parent){el('circle',{cx:x,cy:y,r:26,fill:'#fff',stroke:'#c9b48c','stroke-width':2,filter:'url(#flat)'},parent);
+  el('circle',{cx:x,cy:y,r:16,fill:'none',stroke:'#e6dcc8','stroke-width':2},parent);if(pic)emoji(pic,x,y,32,parent,state==='foreseen'?{opacity:.55}:NOTHING)}
+// the season's needs, under the people: a plate per person (the food is shared), and what each target wants
+// (in winter the camp's shared fire). Green card: met. Red: not yet.
+function needCards(){const f=S.phase==='arrange'?foresee():null,n=S.people.length,cards=[];
   const plates=S.meal?S.meal.map(pic=>({pic,state:pic?'full':'missing'})):f?[...Array(n)].map((_,i)=>({pic:f.food[i],state:f.food[i]?'foreseen':'missing'})):null;
-  if(plates)cards.push({kind:'plate',slots:plates});
-  if(winter){const fires=S.fire?S.fire.map(w=>({pic:w,state:w?'full':'missing'})):f?[...Array(n)].map((_,i)=>({pic:i<f.warmth,state:i<f.warmth?'foreseen':'missing'})):null;
-    if(fires)cards.push({kind:'fire',slots:fires})}
-  for(const[end,need]of targetNeeds())cards.push({kind:'target',pic:end===HUT?'🛖':'🐺',need,met:willMeet(end,need)});
-  for(const c of cards)if(c.slots)c.met=c.slots.every(s=>s.pic);
+  if(plates)cards.push({kind:'plates',slots:plates,met:plates.every(s=>s.pic)});
+  for(const[end,need]of targetNeeds())cards.push({kind:'target',pic:{[CAMP]:'⛺',[HUT]:'🛖',[WOLF]:'🐺'}[end],need,met:needMet(end,need)});
   return cards}
-const CARD_H=c=>c.kind==='target'?96:64;
+const CARD_H=c=>c.kind==='target'?Math.max(92,thingSize(c.need.size)+30):72;
 function drawNeeds(){let y=NEEDS_Y();
   for(const c of needCards()){const h=CARD_H(c),b=el('g',{transform:`translate(0,${y})`},L.panel);
-    el('rect',{x:40,y:0,width:258,height:h,rx:16,fill:c.met?'#e6f3df':'#fbe3dc',stroke:c.met?'#4f9a43':'#c8553d','stroke-width':2},b);
-    if(c.slots)c.slots.forEach((s,i)=>slot(c.kind,slotX(i),h/2,s.pic,s.state,b));
-    else{emoji(c.pic,84,h/2+10,ICON*1.3,b);wish(c.need,190,h/2,c.met,b)}
+    el('rect',{x:PX(P_IN),y:0,width:PW-2*P_IN,height:h,rx:16,fill:c.met?'#e6f3df':'#fbe3dc',stroke:c.met?'#4f9a43':'#c8553d','stroke-width':2},b);
+    if(c.slots)c.slots.forEach((s,i)=>plate(slotX(i),h/2,s.pic,s.state,b));
+    else{emoji(c.pic,PX(P_IN+52),h/2+8,ICON()*1.3,b);wish(c.need,PX(P_IN+190),h/2,c.met,b)}
     y+=h+8}
   return y}
 function drawPanel(){L.panel.innerHTML='';
-  el('rect',{x:24,y:150,width:290,height:820,rx:28,fill:'url(#panelFill)',stroke:'#b8935a','stroke-width':3,filter:'url(#flat)'},L.panel);
+  el('rect',{x:EDGE,y:146,width:PW,height:830,rx:28,fill:'url(#panelFill)',stroke:'#b8935a','stroke-width':3,filter:'url(#flat)'},L.panel);
   // the year's mission: her hut warm and the wolf gone
-  if(S.phase==='gems')S.pendingGems.forEach((g,k)=>{const x=60+k*44;el('circle',{cx:x,cy:110,r:17,fill:'#fff',stroke:'#ffc400','stroke-width':5},L.panel);emoji('💎',x,110,26,L.panel)});
-  else if(S.year===1){el('rect',{x:24,y:40,width:290,height:96,rx:24,fill:'url(#panelFill)',stroke:S.missionDone?'#4f9a43':'#b8935a','stroke-width':S.missionDone?5:3,filter:'url(#flat)'},L.panel);
-    emoji('🤰',70,88,ICON,L.panel);emoji('🛖',140,88,ICON,L.panel);emoji('🔥',162,106,20,L.panel);if(S.hutWarm)emoji('✅',166,62,24,L.panel);
-    emoji('🐺',230,88,ICON,L.panel,S.wolf==='away'?GREY:NOTHING);if(S.wolf==='gone'){el('line',{x1:208,y1:110,x2:252,y2:66,stroke:'#c8553d','stroke-width':6,'stroke-linecap':'round'},L.panel);emoji('✅',258,62,24,L.panel)}
-    if(S.missionDone)emoji('⭐',294,52,30,L.panel)}
+  if(S.phase==='gems')S.pendingGems.forEach((g,k)=>{const x=PX(40+k*52);el('circle',{cx:x,cy:90,r:22,fill:'#fff',stroke:'#ffc400','stroke-width':5},L.panel);emoji('💎',x,90,32,L.panel)});
+  else if(S.year===1){el('rect',{x:EDGE,y:28,width:PW,height:104,rx:24,fill:'url(#panelFill)',stroke:S.missionDone?'#4f9a43':'#b8935a','stroke-width':S.missionDone?5:3,filter:'url(#flat)'},L.panel);
+    emoji('🤰',PX(56),80,52,L.panel);emoji('🛖',PX(140),80,52,L.panel);emoji('🔥',PX(168),102,24,L.panel);if(S.hutWarm)emoji('✅',PX(172),50,28,L.panel);
+    emoji('🐺',PX(250),80,52,L.panel,S.wolf==='away'?GREY:NOTHING);if(S.wolf==='gone'){el('line',{x1:PX(222),y1:108,x2:PX(278),y2:52,stroke:'#c8553d','stroke-width':7,'stroke-linecap':'round'},L.panel);emoji('✅',PX(286),50,28,L.panel)}
+    if(S.missionDone)emoji('⭐',PX(PW-20),40,34,L.panel)}
   const b=busy();
   S.people.forEach((p,i)=>{const y=ROW_Y(i);
-    el('rect',{x:40,y:y-36,width:258,height:72,rx:18,fill:b.has(i)?'#fff3d6':'#ffffff66',stroke:b.has(i)?'#b8935a':'none','stroke-width':2},L.panel);
-    emoji(p.pic,78,y,ICON*1.1,L.panel,p.sick?GREY:NOTHING);if(p.sick)emoji('🤒',112,y-20,26,L.panel);
-    ['red','green','blue'].forEach((c,j)=>{const x=210+j*32,open=S.phase==='gems'&&!p.gems[c]&&S.pendingGems.some(g=>g.who===null||g.who===i);
-      if(open)el('circle',{cx:x,cy:y,r:18,fill:'#ffe27a',stroke:'#ffc400','stroke-width':3},L.panel);socket(x,y,c,p.gems[c],L.panel);
-      if(open)el('circle',{cx:x,cy:y,r:22,fill:'transparent','data-socket':i+':'+c},L.panel)})});
+    el('rect',{x:PX(P_IN),y:y-34,width:PW-2*P_IN,height:68,rx:18,fill:b.has(i)?'#fff3d6':'#ffffff66',stroke:b.has(i)?'#b8935a':'none','stroke-width':2},L.panel);
+    emoji(p.pic,PX(P_IN+44),y,54,L.panel,p.sick?GREY:NOTHING);if(p.sick)emoji('🤒',PX(P_IN+84),y-18,30,L.panel);
+    ['red','green','blue'].forEach((c,j)=>{const x=PX(PW-P_IN-30-(2-j)*40),open=S.phase==='gems'&&!p.gems[c]&&S.pendingGems.some(g=>g.who===null||g.who===i);
+      if(open)el('circle',{cx:x,cy:y,r:21,fill:'#ffe27a',stroke:'#ffc400','stroke-width':3},L.panel);socket(x,y,c,p.gems[c],L.panel);
+      if(open)el('circle',{cx:x,cy:y,r:26,fill:'transparent','data-socket':i+':'+c},L.panel)})});
   const sy=(S.phase==='gems'?NEEDS_Y():drawNeeds())+8;
   // the store: everything kept, each thing at its size
-  el('rect',{x:40,y:sy,width:258,height:956-sy,rx:18,fill:'#fffdf6',stroke:'#b8935a','stroke-width':3},L.panel);
-  STORE.top=sy;let x=56,row=sy+16,rowH=0;
-  for(const t of S.store){const s=thingSize(t.size);if(x+s>290){x=56;row+=rowH+8;rowH=0}thing(t,x+s/2,row+s/2,L.panel);x+=s+8;rowH=Math.max(rowH,s)}}
-const STORE={top:0,at:()=>({x:169,y:STORE.top+40})};
-// the hand: one stack per kind of piece, grouped by colour; a kind nobody free can work, or whose effect is not decided, is grey
-const TRAY={x:1280,y:205,w:290,h:610};
-function drawTray(){L.tray.innerHTML='';
-  el('rect',{x:TRAY.x,y:TRAY.y,width:TRAY.w,height:TRAY.h,rx:28,fill:'url(#panelFill)',stroke:'#b8935a','stroke-width':3,filter:'url(#flat)'},L.tray);
-  let row=0,y=TRAY.y+50;
-  for(const c of['red','blue','green','open']){const kinds=Object.keys(GEARS).filter(t=>GEARS[t].colour===c);
-    kinds.forEach((t,i)=>{const x=1335+(i%3)*90,yy=y+Math.floor(i/3)*80,free=S.gears.filter(g=>!g.hex&&g.type===t),works=GEARS[t].does;
-      const ok=works&&free.length&&S.phase==='arrange'&&!!workerFor(t),n=works?free.length:1;
-      if(!n){el('rect',{x:x-32,y:yy-32,width:64,height:64,rx:15,fill:'none',stroke:'#b8935a','stroke-width':2,'stroke-dasharray':'6 6'},L.tray);return}// all of this kind are out
-      for(let k=n-1;k>=0;k--)gearTile(t,x+k*6,yy-k*6,L.tray,{grey:!ok});
-      const hit=el('rect',{x:x-36,y:yy-40,width:76,height:76,fill:'transparent','data-type':t},L.tray);if(ok)hit.setAttribute('data-gear',free[0].id)});
-    y+=Math.ceil(kinds.length/3)*80+8}
+  el('rect',{x:PX(P_IN),y:sy,width:PW-2*P_IN,height:960-sy,rx:18,fill:'#fffdf6',stroke:'#b8935a','stroke-width':3},L.panel);
+  STORE.top=sy;let x=PX(P_IN+16),row=sy+16,rowH=0;
+  for(const t of S.store){const s=thingSize(t.size);if(x+s>PX(PW-P_IN-8)){x=PX(P_IN+16);row+=rowH+8;rowH=0}thing(t,x+s/2,row+s/2,L.panel);x+=s+8;rowH=Math.max(rowH,s)}}
+const STORE={top:0,at:()=>({x:PX(PW/2),y:STORE.top+40})};
+// ---------- the right side: the go button, the hand, the season clock ----------
+// the hand: one stack per kind of piece, in colour order; a kind nobody free can work, or whose effect is not decided, is grey
+const HAND_COLS=4,HAND_STEP=78,HAND_SCALE=.8;
+function drawTray(){L.tray.innerHTML='';const kinds=['red','blue','green','open'].flatMap(c=>Object.keys(GEARS).filter(t=>GEARS[t].colour===c));
+  TRAY.h=Math.ceil(kinds.length/HAND_COLS)*HAND_STEP+40;const x0=TRAY.x+(PW-(HAND_COLS-1)*HAND_STEP)/2,y0=TRAY.y+20+HAND_STEP/2;
+  el('rect',{x:TRAY.x,y:TRAY.y,width:PW,height:TRAY.h,rx:28,fill:'url(#panelFill)',stroke:'#b8935a','stroke-width':3,filter:'url(#flat)'},L.tray);
+  kinds.forEach((t,i)=>{const x=x0+(i%HAND_COLS)*HAND_STEP,y=y0+Math.floor(i/HAND_COLS)*HAND_STEP,free=S.gears.filter(g=>!g.hex&&g.type===t),works=GEARS[t].does;
+    const ok=works&&free.length&&S.phase==='arrange'&&!!workerFor(t),n=works?free.length:1,half=44*HAND_SCALE;
+    if(!n){el('rect',{x:x-half,y:y-half,width:2*half,height:2*half,rx:15,fill:'none',stroke:'#b8935a','stroke-width':2,'stroke-dasharray':'6 6'},L.tray);return}// all of this kind are out
+    for(let k=n-1;k>=0;k--)gearTile(t,x+k*4,y-k*4,L.tray,{grey:!ok,scale:HAND_SCALE});
+    const hit=el('rect',{x:x-HAND_STEP/2,y:y-HAND_STEP/2,width:HAND_STEP,height:HAND_STEP,fill:'transparent','data-type':t},L.tray);if(ok)hit.setAttribute('data-gear',free[0].id)});
   const waiting=S.phase!=='arrange'&&!(S.phase==='gems'&&!S.pendingGems.length);
-  const go=el('g',{transform:'translate(1425,120)','data-go':1,filter:'url(#lift)'},L.tray);
-  el('circle',{r:72,fill:waiting?'#b9b0a0':'url(#go)','data-go':1,stroke:'#fff','stroke-width':5},go);
-  el('path',{d:'M-22,-34 L38,0 L-22,34 Z',fill:'#fff','data-go':1,'stroke-linejoin':'round',stroke:'#fff','stroke-width':6},go)}
-function drawClock(){L.clock.innerHTML='';const cx=1425,cy=908,R0=72;
+  const go=el('g',{transform:`translate(${TRAY.x+PW/2},108)`,'data-go':1,filter:'url(#lift)'},L.tray);
+  el('circle',{r:76,fill:waiting?'#b9b0a0':'url(#go)','data-go':1,stroke:'#fff','stroke-width':5},go);
+  el('path',{d:'M-24,-36 L40,0 L-24,36 Z',fill:'#fff','data-go':1,'stroke-linejoin':'round',stroke:'#fff','stroke-width':6},go)}
+function drawClock(){L.clock.innerHTML='';const R0=Math.min(110,(1000-TRAY.y-TRAY.h-40)/2-8),cx=TRAY.x+PW/2,cy=TRAY.y+TRAY.h+20+R0+8;
   el('circle',{cx,cy,r:R0+8,fill:'url(#panelFill)',stroke:'#b8935a','stroke-width':3,filter:'url(#flat)'},L.clock);
   SEASONS.forEach((s,i)=>{const now=i===S.season,r=now?R0+6:R0,a0=-Math.PI/2+i*Math.PI/2,a1=a0+Math.PI/2,mid=(a0+a1)/2;
     el('path',{d:`M${cx},${cy} L${cx+r*Math.cos(a0)},${cy+r*Math.sin(a0)} A${r},${r} 0 0 1 ${cx+r*Math.cos(a1)},${cy+r*Math.sin(a1)} Z`,
       fill:QUARTER[i],opacity:now?1:i<S.season?.35:.7,stroke:'#fff','stroke-width':4,filter:now?'url(#lift)':''},L.clock);
-    emoji(s,cx+r*.55*Math.cos(mid),cy+r*.55*Math.sin(mid),now?36:26,L.clock)});
+    emoji(s,cx+r*.55*Math.cos(mid),cy+r*.55*Math.sin(mid),R0*(now?.48:.36),L.clock)});
   const am=-Math.PI/2+(S.season+.5)*Math.PI/2;// the hand points at this season
-  el('line',{x1:cx,y1:cy,x2:cx+30*Math.cos(am),y2:cy+30*Math.sin(am),stroke:'#5b3b12','stroke-width':6,'stroke-linecap':'round'},L.clock);
+  el('line',{x1:cx,y1:cy,x2:cx+R0*.42*Math.cos(am),y2:cy+R0*.42*Math.sin(am),stroke:'#5b3b12','stroke-width':6,'stroke-linecap':'round'},L.clock);
   el('circle',{cx,cy,r:8,fill:'#5b3b12'},L.clock)}
 function drawAll(){drawMap();drawRoads();drawPlaced();drawPanel();drawTray();drawClock()}
 
@@ -284,7 +290,7 @@ function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const p=pt(e),d=drag;
   if(d.kind==='gear'){const h=hexAt(p.x,p.y),w=canPlace(d.g.type,h)&&(d.from?{i:d.person}:workerFor(d.g.type));
     if(w){d.g.hex=h;d.g.person=w.i;SND.place()}else SND.tap();// anywhere else: back to the hand
     dropStranded();drawAll();return}
-  const inHand=p.x>=TRAY.x&&p.y>=TRAY.y&&p.y<=TRAY.y+TRAY.h;
+  const inHand=p.x>=TRAY.x&&p.y>=TRAY.y&&p.y<=TRAY.y+TRAY.h;// dropped on the hand
   if(inHand){delete S.roads[d.land];d.g.hex=null;d.g.person=null;SND.tap()}// the basket back to the hand: its chain goes
   else if(!isTarget(S.roads[d.land].slice(-1)[0])){S.roads[d.land]=[];SND.bad()}else SND.place();
   dropStranded();drawAll()}
@@ -328,11 +334,11 @@ async function onGo(){
     if(first){const f=emoji(first.pic,0,0,24,L.fx);await tween(f,STORE.at(),{x:slotX(i),y:NEEDS_Y()+CARD_H({kind:'plate'})/2},380,60);f.remove();S.meal.push(first.pic);if(--first.size===0)S.store.shift();SND.store()}
     else{S.meal.push(null);SND.bad()}
     drawPanel();await sleep(120)}
-  if(S.season===3){S.fire=[...Array(n)].map((_,i)=>i<warmth);drawPanel()}
-  const short=S.meal.includes(null)||(S.fire||[]).includes(false);
+  if(S.season===3){S.warm=warmth>=n;drawAll()}// one fire for everyone: warm or cold all together
+  const short=S.meal.includes(null)||S.warm===false;
   S.people.forEach(p=>p.sick=0);if(short){S.people[Math.floor(Math.random()*n)].sick=1;SND.bad()}
   S.phase='result';drawAll();await sleep(1400);nextSeason()}
-function clearResults(){delete S.meal;delete S.fire}
+function clearResults(){delete S.meal;delete S.warm}
 function nextSeason(){L.fx.innerHTML='';
   if(S.season===3){// the year ends: the mission's reward, then growing up
     if(S.missionDone&&!S.babyBorn){S.babyBorn=true;S.people.push({pic:'👶',gems:{red:0,green:0,blue:0},child:true,sick:0});S.pendingGems.push({who:null})}
@@ -343,7 +349,7 @@ function nextSeason(){L.fx.innerHTML='';
   clearResults();S.phase='arrange';SND.season();drawAll()}
 function newYear(){S.year++;S.season=0;if(S.wolf==='gone')S.wolf='away';clearResults();S.phase='arrange';SND.season();drawAll()}
 
-drawAll();
+layout();drawAll();addEventListener('resize',()=>{layout();drawAll()});
 </script>
 </body>
 </html>

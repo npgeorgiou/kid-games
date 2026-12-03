@@ -28,7 +28,8 @@
 - Each season, chains and gears that do nothing are shown grey; every need of the season is shown.
 - First year mission: the pregnant woman needs warmth, comfort, and the scary wolf taken away.
 - Look (3 Dec): the hex terrain tiles (forest, desert, mountain, tundra), recoloured into four seasons: `tiles/<season>/<terrain>/`, made by `tiles/make_seasons.py` from `tiles/source/` (which also makes a plain grass tile, `forest_21_plain`); summer and spring grass green, checked by `tiles/test_seasons.py`.
-- Food (and, until the owner says otherwise, winter warmth) is shared; if it is short, one person picked at random is sick the next season: their pieces stay on the map but do not work (3 Dec). Pieces always stay on the map.
+- Food is shared; if it is short, one person picked at random is sick the next season: their pieces stay on the map but do not work (3 Dec). Pieces always stay on the map.
+- Winter warmth is one shared fire at the camp: the whole tribe is warm or cold together (3 Dec); cold has the same consequence as hunger (stand-in, not confirmed).
 - Stand-in content must make real-world sense; when nothing sensible exists, ask the owner instead of inventing.
 
 ## Proposed, not decided
@@ -42,3 +43,6 @@
 - The list of things on the land and the list of dangers per season.
 - What each piece does exactly (one line each).
 - Starting pieces and step limit.
+
+## Next
+- Prototype 4 (`tribe-prototype.html`, checks `tests/prototype_test.py`, `tiles/test_seasons.py`): open points: whether a basket on its place should be draggable (chains are drawn from it now); what the 14 undecided pieces do (chain spec in `game.json`, or the owner says).
