@@ -87,6 +87,11 @@ const FW = 1600, FH = 1000; // the picture's size
 // ?paper=400x250@600,375 gives the tests a smaller paper (owner 21 Nov: tests run in seconds): that part of the full paper
 const [CW, CH, OX, OY] = (/[?&]paper=(\d+)x(\d+)(?:@(\d+),(\d+))?/.exec(location.search) || [0, FW, FH]).slice(1).map((v) => +v || 0);
 const N = CW * CH;
+const hexCols = (hex) => hex.split(' ').map((h) => [0, 2, 4].map((k) => parseInt(h.substr(k, 2), 16) / 255));
+const SHOWN = /*%PALETTES%*/[]; // the palettes popup's columns (lib/palettes/palettes.txt), inlined by build.py; div: a divider line before it
+const PALETTES = SHOWN.map((p, i) => ({ name: p.name, by: '', grp: p.grp, div: p.div, at: i, colors: hexCols(p.hex) })); // the owner's palettes, 12 to a column (owner 23 Nov), each exactly 10 colours (owner 21 Nov)
+PALETTES.unshift(PALETTES.splice(PALETTES.findIndex((p) => p.name === 'Basic'), 1)[0]); // Basic, one of the extras in the popup, is the palette a new picture starts with
+const SIZES = [8, 16, 28, 48, 80]; // brush radius for each size dot, the same for every medium (owner 21 Nov: 5 sizes, the biggest a little over double the old biggest)
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const PAPER = [250, 248, 242]; // the paper's colour (owner 3 Dec: plain paper, no textures)
 
