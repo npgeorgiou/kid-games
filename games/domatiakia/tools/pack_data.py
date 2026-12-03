@@ -55,12 +55,12 @@ for n in godot_zip.namelist():
 for e in items:
     if e["id"] in lamps: e["lamp"] = lamps[e["id"]]
 
-# room pieces: walls, window, door, end caps, and the 2 m floor of every floor finish
+# room pieces: walls, window, door, and the 2 m floor of every floor finish
 settings = text(godot_zip, "ci_builder_settings.gd")
 def const(name): return re.search(r"const %s\b[^=\n]*=\s*(.+)" % name, settings).group(1)
 floor_finishes = re.findall(r'"(\w+)"', const("FLOOR_FINISHES"))
 wall_finishes = re.findall(r'"(\w+)"', const("WALL_FINISHES"))
-shell = ["Wall_1m", "Wall_2m", "Wall_Window_2m", "Wall_Door_1m", "Window_Casement", "Door_Panel", "Wall_EndCap", "Trim_Dado_2m", "Trim_Dado_1m"] + ["Floor_%s_2m" % f for f in floor_finishes]
+shell = ["Wall_1m", "Wall_2m", "Wall_Window_2m", "Wall_Door_1m", "Window_Casement", "Door_Panel", "Trim_Dado_2m", "Trim_Dado_1m"] + ["Floor_%s_2m" % f for f in floor_finishes]
 
 defaults = text(godot_zip, "themes/ci_defaults.gd")
 finish_rows = [nums(v) for v in re.findall(r"Vector4\(([^)]*)\)", defaults.split("const FINISHES")[1].split("= [")[1].split("]")[0])]

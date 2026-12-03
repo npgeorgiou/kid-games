@@ -233,7 +233,7 @@ function loadModel(id){ return LOADING[id] ||= new Promise((ok,bad)=>gltf.parse(
   g.scene.traverse(o=>{ if(o.isMesh) prepare(o); }); MODELS[id]=g.scene; ok(g.scene); },bad)); }
 const instance = id=>MODELS[id].clone(true);
 
-// SECTION: ROOM -- floor tiles of the floor finish, walls, window, door, end caps, dado rails for finishes that have them
+// SECTION: ROOM -- floor tiles of the floor finish, walls, window, door, dado rails for finishes that have them
 const room = new THREE.Group(); scene.add(room);
 const look = {theme:"Honey", wall:"Paint", floor:"Planks", light:"Day"};
 // a wall's light top (owner's walltops setting): a flat cap over the piece's own top, as the walls in his reference pictures: the cut
@@ -252,9 +252,9 @@ async function buildRoom(){
   room.clear();
   for(let x=0;x<W;x+=2) for(let z=0;z<D;z+=2) piece("Floor_"+look.floor+"_2m",x,z+2,0);          // a 2 m floor piece spans x..x+2, z-2..z
   piece("Wall_2m",0,0,0); piece("Wall_Window_2m",2,0,0); piece("Window_Casement",3,0,0,0.9-0.03);   // wall A along x, inner side +z; the 1.26 m window frame fits the 1.2 m hole from 0.9 m
-  piece("Wall_EndCap",W,0,0);
+  piece("Wall_1m",W,0,0).scale.x=IN;   // each wall runs on to the other wall's inner face: a 1 m piece, narrowed (a plain end: the pack's end cap leaves a groove)
   piece("Wall_Door_1m",0,D,90); piece("Door_Panel",0,D-0.5,90); piece("Wall_1m",0,D-1,90); piece("Wall_2m",0,D-2,90);   // wall B along z, inner side +x
-  piece("Wall_EndCap",0,D+IN,90);
+  piece("Wall_1m",0,D+IN,90).scale.x=IN;                          // it also covers the door frame, 12 mm past the door piece
   const outer=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m"&&o.rotation.y)).min.x;   // wall B's back
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall

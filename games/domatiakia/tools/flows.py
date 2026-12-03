@@ -272,7 +272,7 @@ def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stac
     lib = q.evaluate("()=>document.getElementById('library').getBoundingClientRect().width")
     top = [t for t in tiles if t[0] == min(x[0] for x in tiles)]
     row3 = len(top) == 3 and (max(t[2] for t in top) - min(t[1] for t in top)) >= 0.8 * lib
-    poly = lambda sel: q.eval_on_selector_all(sel, """cs=>cs.map(c=>{ const r=c.getBoundingClientRect(), m=getComputedStyle(c).clipPath.match(/[-\\d.]+%/g)||[];
+    poly = lambda sel: q.eval_on_selector_all(sel, """cs=>cs.map(c=>{ const r=c.getBoundingClientRect(), m=getComputedStyle(c).clipPath.match(/[-+\\d.e]+%/g)||[];
         const v=m.map(x=>parseFloat(x)/100); const pts=[]; for(let i=0;i+1<v.length;i+=2) pts.push([r.left+v[i]*r.width, r.top+v[i+1]*r.height]); return pts; })""")
     hexes, rooms, frame = poly('#library .card[data-room]'), poly('#library .card[data-room] img'), q.evaluate("()=>HEX_FRAME")
     def clip(P, Q):  # the part of convex polygon P inside convex polygon Q (Sutherland-Hodgman), Q counter-clockwise or clockwise
@@ -321,8 +321,25 @@ def f_no_seams(q):  # short look test, owner 3 Dec: the seam where wall pieces m
             if dip > 3: lines.append('%s %s: %d' % (name, pt[1] or pt[2], dip))  # measured: a plain wall varies by 1 in 255; his seam dips 5
     report(not lines, 'no line where room pieces meet', lines)
 
-FLOWS = {'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
-AS_HE_SEES = {'no_seams'}  # look tests that need his screen and his look
+def f_wall_ends(q):  # short look test, owner 3 Dec: "strange line by the door" on the door wall's end, near the frame: each wall's open end is
+    # one plain face, its top runs on without a line, and nothing pokes out of it (luminance along each, with his screen and look)
+    import io; from PIL import Image
+    back, top = q.evaluate("()=>{ const b=room.children.filter(o=>/^Wall_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o)); return [Math.min(...b.map(x=>x.min.x)), Math.max(...b.map(x=>x.max.y))]; }")
+    end = q.evaluate("()=>[W, D]"); IN = q.evaluate("()=>IN")
+    shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); bad = []
+    def run(name, a, b, inset=4, n=40):
+        pa, pb = scr(q, a), scr(q, b); L = max(abs(pb[0] - pa[0]), abs(pb[1] - pa[1])); t0 = inset / L
+        lum = [shot.getpixel((round(pa[0] + (pb[0] - pa[0]) * t), round(pa[1] + (pb[1] - pa[1]) * t))) for t in [t0 + (1 - 2 * t0) * k / n for k in range(n + 1)]]
+        if max(lum) - min(lum) > 6: bad.append('%s: %d..%d' % (name, min(lum), max(lum)))  # measured: a plain lit face varies by 1 to 2 in 255
+    mid = (back + IN) / 2
+    for y in (0.5, 1.3, 2.0): run('door wall end at %.1f m' % y, [back, y, end[1] + IN], [IN, y, end[1] + IN])
+    run('door wall top over its end', [mid, top, end[1] - 0.3], [mid, top, end[1] + IN])
+    for y in (0.5, 1.3, 2.0): run('window wall end at %.1f m' % y, [end[0] + IN, y, back], [end[0] + IN, y, IN])
+    run('window wall top over its end', [end[0] - 0.3, top, mid], [end[0] + IN, top, mid])
+    report(not bad, 'wall ends plain, no line by the door', bad)
+
+FLOWS = {'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+AS_HE_SEES = {'no_seams', 'wall_ends'}  # look tests that need his screen and his look
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)

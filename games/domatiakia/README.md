@@ -28,7 +28,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - `WARNINGS.md`: traps found in this game.
 
 ## Checks
-`python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive; no seams, on his screen size with his look).
+`python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive; no seams, plain wall ends; these two on his screen size with his look).
 
 ## Now
 Prototype, playable: 288 items in 9 groups, a left sidebar (one light button stepping Day, Evening, Night), themes, finishes, snapping with green/red ghosts, undo/redo, the owner's look settings (his picks as the start; outline round the outside of items, light wall tops, tint), seamless wall and floor patterns (floors 1/3 bigger), saved rooms: one save per room, the room shrinks into the floppy, a full-screen beehive three a row with a plus tile for a new room, hold for a big bin, two presses delete.
@@ -42,7 +42,6 @@ Prototype, playable: 288 items in 9 groups, a left sidebar (one light button ste
 
 ## Task list
 - [ ] Floor patterns 1/3 bigger did not show on his screen: find why and make it show.
-- [ ] Strange line by the door (on the door wall's end, near the frame): find and remove.
 - [ ] Floor as thick as the walls.
 - [ ] Saving: first a black outline round the room, then it shrinks into the floppy as now, and the room stays visible the whole time.
 - [ ] Items visibly fly from the shelf into the room and back to the shelf (now they just appear).
