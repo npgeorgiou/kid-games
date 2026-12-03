@@ -86,14 +86,7 @@ Do next, in this order (his words are in the Task list): GDquest Ink speed and e
 
 ## Task list
 
-- Sumi-e (3 Dec): at the small sizes it must paint something clearly visible.
-- Ink speed (3 Dec): its picture in the brush menu painted at the smallest size, so it is not too fat.
-- Outline button (3 Dec): one button, the star page; pressed as a bucket is, it goes round the 3 modes, shown as: a yellow stroke through the page and the star (free); the star as now, the stroke diagonal (lock); the star filled yellow (bucket). The lock button goes.
-- Menus (3 Dec): the chosen tool and brush have the selected border the chosen bucket has.
-- Stickers (3 Dec): remove the sticker tool.
-- Guide picture (3 Dec): shown at full strength, the paint on top of it; whatever is painted (even watercolour) replaces the picture where it touches it.
-- Eraser (3 Dec): a new tool, the eraser.
-- Brushes (3 Dec): every brush must paint as on `experiments/candidates.html` (where he chose them), only at its circle size. GDquest Ink speed is broken in the game (at size 2 its tip is made 302 px wide, against about 30 expected; check the size fit). Sumi-e is not imported well: in Krita it paints at small sizes without being faint; in the game it paints faintly, as sparse dots. Then check all 136 against the candidates page at every speed setting and every size.
+- Brushes (3 Dec): every brush must paint as on `experiments/candidates.html` (where he chose them), only at its circle size. Check all 136 against the candidates page at every speed setting and every size.
 - Markers (3 Dec): all 7 brushes of the marker tool paint wrongly; each must take the paper texture, darken when a stroke goes back over itself without lifting, have darker outer edges (coffee ring) and darken where it crosses dry earlier ink.
 - Fast strokes (3 Dec): the heaviest brushes (memileo knives, Fur Comb Blend, Clooms fine dry drawing) paint slower than a fast hand and finish after the lift; make the wet-brush painting faster.
 - The game's tests are not yet updated to his brush set (old tool tests removed, new ones written in tools/flows.py but not run; the paper-size rule fails with two tool columns).

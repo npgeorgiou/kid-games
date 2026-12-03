@@ -130,7 +130,11 @@ const radius = (size) => between(SIZES, size); // st.size is a place along the f
 const diameter = (p, size) => 2 * radius(size) * between(p.sizeFix, size); // the size button's size times what makes this brush's stroke that wide (measured, tools/fit_sizes.py)
 function makeBrush(p, size) { // a brush of his set, its tips read, at a size button's size
   const b = KritaBrush.fromPreset(p.text); p.opacity ??= b.opacity.value; b.dye = p.home === 'Marker'; b.glaze = p.home === 'Watercolour'; // markers darken over themselves; watercolour washes mix with the paint under them
-  KritaBrush.resize(b, diameter(p, size), assets); return b;
+  p.ownSize ??= KritaBrush.sizeOf(b, assets); if (b.hairy) p.spread ??= b.hairy.scale; resize(b, p, size); return b;
+}
+function resize(b, p, size) { // the brush at a size button's size; below the preset's own size a bristle brush keeps all its bristles, drawn closer together (Krita's bristle scale)
+  const d = diameter(p, size), keep = b.hairy && d < p.ownSize; KritaBrush.resize(b, keep ? p.ownSize : d, assets); // (owner 3 Dec: Sumi-e must paint something clearly visible at the small sizes:
+  if (b.hairy) b.hairy.scale = p.spread * (keep ? d / p.ownSize : 1); // a smaller tip left it a few bristles, scattered by its wobble, which the scale shrinks too)
 }
 async function chooseBrush() { // the chosen tool's chosen brush made ready: its tips read, its settings at his size
   const p = presetOf(st.tool); if (!p) return;
@@ -140,7 +144,7 @@ async function chooseBrush() { // the chosen tool's chosen brush made ready: its
 }
 function sizeBrush(made) {
   if (!brushFor || (sizeFor === st.size && !made)) return;
-  KritaBrush.resize(brush, diameter(brushFor, st.size), assets); sizeFor = st.size;
+  resize(brush, brushFor, st.size); sizeFor = st.size;
   if (made) KritaBrush.prepare(brush, assets); // its pictures at this size now, not in the middle of the first stroke
   const more = KritaBrush.warm(brush, assets), held = brush, size = st.size; // a big tip's other pictures, made in slices while nobody paints
   const step = () => { if (brush !== held || sizeFor !== size) return; if (stroke) { setTimeout(step, 50); return; } const t = performance.now(); while (performance.now() - t < 6) if (!more()) return; setTimeout(step, 0); };

@@ -904,6 +904,14 @@ def f_eraser(q):  # owner 3 Dec: "add another tool, the eraser": a stroke with i
     report(max(dark) < 80 and all(abs(v - paper) < 12 for v in after), 'eraser: a tool that takes paint away, back to the paper', 'painted %s, after the eraser %s (paper %d)' % ([round(v) for v in dark], [round(v) for v in after], paper))
 FLOWS['eraser'] = f_eraser
 
+def f_sumi_small(q):  # owner 3 Dec: "its not acceptable that at the small brush sizes I cant draw anything visible" (Sumi-e): at the two smallest sizes its line is clearly dark
+    k = [t[1] for t in q.evaluate("()=>__cb.tools()") if t[0] == 'Ink'][0].index('d)_Ink-8_Sumi-e'); dark = []
+    for size, y in ((0, 80), (1, 170)):
+        choose(q, 'Ink', k); tap(q, 'size-%d' % size); tap(q, 'color-1'); drag(q, [(40, y), (360, y)])
+        dark.append(min(sum(lum(shown(q, x, y + o)) for x in range(80, 330, 5)) / 50 for o in range(-12, 13)))  # the darkest row along the line, averaged along it
+    report(all(d < 128 for d in dark), 'Sumi-e: clearly visible at the smallest sizes', 'darkest row along the line at sizes 1 and 2: %s (paper 248, black 0)' % [round(d) for d in dark])
+FLOWS['sumi_small'] = f_sumi_small
+
 def f_brush_set(q):  # owner 3 Dec: his final brush set replaces the game's brushes: his tools, each with his brushes in his order (owner 3 Dec: in the layout's tools and rows)
     tools, seen = [t for t in q.evaluate("()=>__cb.tools()") if t[1]], []
     for name, ids in tools:

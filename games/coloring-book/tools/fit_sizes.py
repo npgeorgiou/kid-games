@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fits every brush's size factors (experiments/krita/candidates/list.json) so its stroke is as wide as the size button's circle
 (owner 3 Dec: every brush draws at the circle's size, no more, no less; measured across, down and on both diagonals, as not every brush is
-as wide in every direction). Run after build.py; build again after it.
+as wide in every direction). Run after build.py; build again after it. Names given: only those brushes.
 
 1. Each brush, as the game makes it (makeBrush), paints four straight lines at a finger's usual speed (550 px a second, a point every 8 ms,
    full pressure) at each size, straight through the game's stroke code: across, down, and the two diagonals.
@@ -42,8 +42,9 @@ tools = json.loads(LIST.read_text(encoding='utf-8'))
 with sync_playwright() as pw:
     br = pw.chromium.launch(); pg = br.new_page()
     pg.goto((here / 'coloring-book.html').as_uri()); pg.wait_for_function('window.__cb && __cb.ready', timeout=180000)
+    only = set(sys.argv[1:])  # brush names to fit again (default: every brush)
     for tool, presets in tools:
         for p in presets:
-            p[3] = pg.evaluate(FIT, p[2]); print(tool, '|', p[2], p[3], flush=True)
+            if not only or p[2] in only: p[3] = pg.evaluate(FIT, p[2]); print(tool, '|', p[2], p[3], flush=True)
     br.close()
 LIST.write_text(json.dumps(tools, ensure_ascii=False, indent=0))
