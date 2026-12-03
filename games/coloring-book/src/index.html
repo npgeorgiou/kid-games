@@ -6,7 +6,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:none;user-select:none;-webkit-user-select:none}
 .pic{position:absolute;touch-action:none}
 #paper{box-shadow:0 0.6vh 2.5vh rgba(0,0,0,.45)}
-#stick,#lines{pointer-events:none}
+#lines{pointer-events:none}
 .bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:var(--g)}
 #right,#bottom{flex-direction:column;top:0;bottom:0} /* owner 3 Dec: the palette is a column too, left of the right-hand buttons */
 .pair{display:flex;gap:var(--g)}
@@ -63,7 +63,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #gal .cur,#pages .cur{outline:calc(var(--b)*0.07) solid #f4b43a}
 </style></head><body>
 <canvas id="paper" class="pic"></canvas>
-<canvas id="stick" class="pic"></canvas>
 <canvas id="lines" class="pic"></canvas>
 
 <div id="right" class="bar"></div>
@@ -120,7 +119,7 @@ const toolLayout = (() => { let L = null; try { L = JSON.parse(localStorage.getI
   return tools.map((t) => ({ tool: t.tool, rows: t.rows.map((r) => r.filter((id) => PRESETS.has(id))) })); })();
 function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(toolLayout)); } catch (e) { /* not kept: this PC's storage is off */ } }
 const toolOf = (name) => toolLayout.find((t) => t.tool === name);
-const st = { tool: toolLayout.find((t) => t.tool !== 'sticker').tool, brush: {}, palette: 0, color: 4, load: 3, size: 1 }; // brush: the brush chosen in each tool, by name
+const st = { tool: toolLayout[0].tool, brush: {}, palette: 0, color: 4, load: 3, size: 1 }; // brush: the brush chosen in each tool, by name
 const colorOf = (i) => (i === 'pick' ? st.picked : colorsNow()[Math.min(i, colorsNow().length - 1)]); // 'pick': the colour taken from the painting
 const assets = {}, decoding = {};
 const named = (p) => [...p.text.matchAll(/filename="([^"]+)"/g)].map((m) => m[1]).concat([...p.text.matchAll(/^Texture\/Pattern\/Name = (.+)$/gm)].map((m) => m[1])); // the tips and textures a preset names
@@ -182,8 +181,8 @@ const presentAll = () => present(layer);
 const TS = 64, TX = Math.ceil(CW / TS), TY = Math.ceil(CH / TS), TILE = TS * TS * 6, RAW_STEPS = 8; // a tile: colour and cover (4 bytes a pixel), height (2); the newest RAW_STEPS steps stay unpacked
 const before = new Uint8ClampedArray(N * 4); let beforeH = null; // the layer as the steps so far left it
 const undoStack = []; let undoing = false, undoQueue = 0;
-function newEntry(stickersBefore) { // a new step (stickersBefore: the stickers before a sticker move)
-  undoStack.push({ tiles: new Map(), stickers: stickersBefore === undefined ? null : stickersBefore }); pack();
+function newEntry() { // a new step
+  undoStack.push({ tiles: new Map() }); pack();
 }
 function tileBox(ti) { const x = (ti % TX) * TS, y = ((ti / TX) | 0) * TS; return [x, y, Math.min(TS, CW - x), Math.min(TS, CH - y)]; }
 function readTile(D, H, ti) { // one tile of a layer (D: its pixels, H: its heights or null) as TILE bytes
@@ -224,7 +223,6 @@ async function undoOne() {
     if (high(t)) { layer.data.height ||= new Uint8Array(N * 2); beforeH ||= new Uint8Array(N * 2); }
     writeTile(layer.data, layer.data.height, ti, t); writeTile(before, beforeH, ti, t); present(layer, ...tileBox(ti));
   }
-  if (e.stickers !== null) { stickers = JSON.parse(e.stickers); stickDirty = true; }
   changed();
 }
 function resetUndo() { undoStack.length = 0; before.set(layer.data); beforeH = layer.data.height ? layer.data.height.slice() : null; }
@@ -283,7 +281,6 @@ function paintDown(e) {
   if (painter !== null || dragging || filling) return;
   const p = toPaper(e);
   if (st.picking) { painter = e.pointerId; view.setPointerCapture(e.pointerId); showPeek(e); return; } // the colour picker (as Procreate's eyedropper): touch, slide onto the colour, lift to pick (owner 24 Nov: a touch screen has no mouse to move)
-  if (st.tool === 'sticker') { const i = hitSticker(p); if (i >= 0) startStickerDrag(e, i, p); return; }
   if (outline.id && outline.mode === 'bucket') { bucketFill(p); return; } // OUTLINE: a tap fills the area with the brush chosen
   if (outline.id && outline.mode === 'lock') lockArea(areaAt(p)); // OUTLINE: the stroke paints only the area it started in
   else if (outline.pageMask) clip = outline.pageMask; // OUTLINE: paint anywhere, on the page that is the paper
@@ -291,7 +288,7 @@ function paintDown(e) {
   painter = e.pointerId; view.setPointerCapture(e.pointerId);
 }
 view.addEventListener('pointerdown', paintDown);
-document.addEventListener('pointerdown', (e) => { if ((e.target === document.body || e.target.classList.contains('bar')) && !st.picking && st.tool !== 'sticker') paintDown(e); }); // owner 23 Nov: a stroke can start beside the paper and come in
+document.addEventListener('pointerdown', (e) => { if ((e.target === document.body || e.target.classList.contains('bar')) && !st.picking) paintDown(e); }); // owner 23 Nov: a stroke can start beside the paper and come in
 view.addEventListener('pointermove', (e) => {
   peek.classList.toggle('hide', !st.picking);
   if (st.picking) showPeek(e);
@@ -306,44 +303,6 @@ function painterUp(e) {
 view.addEventListener('pointerup', painterUp); view.addEventListener('pointercancel', painterUp);
 addEventListener('keydown', (e) => { if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); } }); // Ctrl+Z takes back, like the back button (owner 21 Nov)
 view.addEventListener('wheel', (e) => { e.preventDefault(); const k = Math.min(SIZES.length - 1, Math.max(0, st.size - e.deltaY * (e.deltaMode ? 33 : 1) / WHEEL_STEP)); if (k !== st.size) { st.size = k; sizeBrush(); refresh(); } }, { passive: false }); // the mouse wheel changes the size smoothly (owner 3 Dec): a notch is a fifth of the way to the next size button
-
-// SECTION: STICKERS -- code-drawn stickers, dragged from the tray, they sit on top of the paint
-const sctx = document.getElementById('stick').getContext('2d');
-document.getElementById('stick').width = CW; document.getElementById('stick').height = CH;
-let stickers = [], stickDirty = true, dragging = null;
-const STICKER_R = 75;
-const SKIN = { // every sticker drawn round 0,0 within radius 1
-  sun(c) { c.fillStyle = '#f7b500'; for (let i = 0; i < 12; i++) { c.save(); c.rotate(i * Math.PI / 6); c.beginPath(); c.moveTo(-0.12, 0.6); c.lineTo(0, 1); c.lineTo(0.12, 0.6); c.fill(); c.restore(); } c.fillStyle = '#ffd23a'; c.beginPath(); c.arc(0, 0, 0.6, 0, 7); c.fill(); },
-  star(c) { c.fillStyle = '#ffcc1a'; c.strokeStyle = '#e08a00'; c.lineWidth = 0.08; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.42 : 1, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(r * Math.cos(a), r * Math.sin(a)); } c.closePath(); c.fill(); c.stroke(); },
-  flower(c) { c.fillStyle = '#f25c94'; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; c.beginPath(); c.arc(0.55 * Math.cos(a), 0.55 * Math.sin(a), 0.38, 0, 7); c.fill(); } c.fillStyle = '#ffd23a'; c.beginPath(); c.arc(0, 0, 0.34, 0, 7); c.fill(); },
-  fish(c) { c.fillStyle = '#2f8fd8'; c.beginPath(); c.moveTo(0.45, 0); c.lineTo(1, -0.45); c.lineTo(1, 0.45); c.fill(); c.beginPath(); c.ellipse(-0.15, 0, 0.7, 0.45, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-0.5, -0.1, 0.12, 0, 7); c.fill(); c.fillStyle = '#123'; c.beginPath(); c.arc(-0.52, -0.1, 0.06, 0, 7); c.fill(); },
-  boat(c) { c.fillStyle = '#8a4b1f'; c.beginPath(); c.moveTo(-0.95, 0.3); c.lineTo(0.95, 0.3); c.lineTo(0.6, 0.75); c.lineTo(-0.6, 0.75); c.fill(); c.fillStyle = '#5a3414'; c.fillRect(-0.04, -0.9, 0.08, 1.2); c.fillStyle = '#fff'; c.strokeStyle = '#bbb'; c.lineWidth = 0.04; c.beginPath(); c.moveTo(0.06, -0.85); c.lineTo(0.75, 0.2); c.lineTo(0.06, 0.2); c.closePath(); c.fill(); c.stroke(); },
-  heart(c) { c.fillStyle = '#e8243c'; c.beginPath(); c.moveTo(0, 0.85); c.bezierCurveTo(-1.2, 0, -0.6, -0.95, 0, -0.35); c.bezierCurveTo(0.6, -0.95, 1.2, 0, 0, 0.85); c.fill(); },
-};
-const STICKER_KINDS = Object.keys(SKIN);
-function drawStickers() {
-  sctx.clearRect(0, 0, CW, CH);
-  for (const s of stickers) { sctx.save(); sctx.translate(s.x, s.y); sctx.scale(STICKER_R, STICKER_R); sctx.shadowColor = 'rgba(0,0,0,.35)'; sctx.shadowBlur = 6; SKIN[s.kind](sctx); sctx.restore(); }
-  stickDirty = false;
-}
-function hitSticker(p) { for (let i = stickers.length - 1; i >= 0; i--) if (Math.hypot(stickers[i].x - p.x, stickers[i].y - p.y) < STICKER_R) return i; return -1; }
-function onPaper(p) { return p.x >= 0 && p.y >= 0 && p.x <= CW && p.y <= CH; }
-function startStickerDrag(e, i, p) {
-  dragging = { id: e.pointerId, i, before: JSON.stringify(stickers), dx: stickers[i].x - p.x, dy: stickers[i].y - p.y };
-  const top = stickers.splice(i, 1)[0]; stickers.push(top); dragging.i = stickers.length - 1; stickDirty = true;
-}
-function newStickerDrag(e, kind) {
-  const p = toPaper(e), before = JSON.stringify(stickers);
-  stickers.push({ kind, x: p.x, y: p.y }); dragging = { id: e.pointerId, i: stickers.length - 1, before, dx: 0, dy: 0 }; stickDirty = true;
-}
-window.addEventListener('pointermove', (e) => { if (!dragging || e.pointerId !== dragging.id) return; const p = toPaper(e), s = stickers[dragging.i]; s.x = p.x + dragging.dx; s.y = p.y + dragging.dy; stickDirty = true; });
-function dragUp(e) {
-  if (!dragging || e.pointerId !== dragging.id) return;
-  const s = stickers[dragging.i]; if (!onPaper(s)) stickers.splice(dragging.i, 1);
-  if (JSON.stringify(stickers) !== dragging.before) { newEntry(dragging.before); changed(); }
-  dragging = null; stickDirty = true;
-}
-window.addEventListener('pointerup', dragUp); window.addEventListener('pointercancel', dragUp);
 
 // SECTION: UI -- tools, brush, size, paint pots (hold for more paint), palettes, guide picture, undo, new, gallery, delete
 // Icons: Phosphor Icons (MIT), inlined by build.py. Brushes and sizes are drawn here. Brush, size and palette open a popup
@@ -365,7 +324,7 @@ const dotTinted = (c) => { c.fillStyle = rgbS(colorOf(st.color)); c.beginPath();
 const wet = (draw) => (c) => { draw(c); c.save(); c.translate(52, 52); c.scale(0.5, 0.5); icon('drop', '#2f7fd0')(c); c.restore(); }; // a wet tool: a blue drop in its corner
 const TOOLS = { Acrylic: tinted('paint-brush-broad'), Watercolour: tinted('drop'),
   'Crayon (oil pastel) and chalk': tinted('pencil-simple'), 'Pencil and charcoal': tinted('pencil-line'), Marker: tinted('highlighter'), Ink: tinted('pen-nib'),
-  'Airbrush and spray': tinted('spray-bottle'), Textures: tinted('grains'), Basic: dotTinted, Effects: tinted('sparkle'), sticker: icon('sticker', '#d98a00') }; // his tools' pictures
+  'Airbrush and spray': tinted('spray-bottle'), Textures: tinted('grains'), Basic: dotTinted, Effects: tinted('sparkle') }; // his tools' pictures
 const toolId = (t) => 'tool-' + t.toLowerCase().replace(/\W+/g, '-').replace(/-$/, '');
 // Dragging to rearrange (owner 3 Dec): a press that moves a few pixels picks the button up, it follows the finger, and it goes where it is let go;
 // a press that does not move is a tap
@@ -380,15 +339,13 @@ function press(e, el, tap, drop) {
     if (!moved) tap(); else drop(document.elementFromPoint(u.clientX, u.clientY)); };
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
-function makeTools(toolsBox) { // the tools in a small vertical popup beside the tools button, in his order (owner 3 Dec: like a computer's menu); a tap chooses the tool and opens its brushes, or the stickers, from the same button
-  for (const t of toolLayout) { const b = makeBtn(toolsBox, toolId(t.tool), TOOLS[t.tool], (e) => press(e, b, () => { st.tool = t.tool; chooseBrush().then(refresh); refresh(); if (t.tool === 'sticker') openStickers(b); else openBrushes(b); }, (under) => {
+function makeTools(toolsBox) { // the tools in a small vertical popup beside the tools button, in his order (owner 3 Dec: like a computer's menu); a tap chooses the tool and opens its brushes beside it, from the same button
+  for (const t of toolLayout) { const b = makeBtn(toolsBox, toolId(t.tool), TOOLS[t.tool], (e) => press(e, b, () => { st.tool = t.tool; chooseBrush().then(refresh); refresh(); openBrushes(b); }, (under) => {
     const to = under && under.closest('#tools .btn'), j = to ? toolLayout.findIndex((q) => toolId(q.tool) === to.dataset.id) : -1; if (j < 0 || to === b) return;
     toolLayout.splice(j, 0, toolLayout.splice(toolLayout.indexOf(t), 1)[0]); saveLayout(); closePop(); openTools(); })); }
 }
 const toolsBtn = makeBtn(right, 'tools', (c) => TOOLS[st.tool](c), () => openTools()); // the chosen tool; a tap opens or closes the tools
 const openTools = () => openPop(toolsBtn, (box) => { const col = box.appendChild(document.createElement('div')); col.id = 'tools'; makeTools(col); });
-const openStickers = (anchor) => openPop(anchor, (box) => { const row = box.appendChild(document.createElement('div')); row.className = 'brushrow'; // owner 3 Dec: the stickers open as the brushes do; one is dragged out onto the paper
-  for (const k of STICKER_KINDS) makeBtn(row, 'sticker-' + k, (c) => { c.save(); c.translate(50, 50); c.scale(38, 38); SKIN[k](c); c.restore(); }, (e) => { newStickerDrag(e, k); closePop(); }); });
 const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
   const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
   for (const [k, label, min, max, step] of KritaBrush.speedSettings) {
@@ -528,7 +485,7 @@ let potHold = null, potT0 = 0, pots = [];
 function makePots() {
   for (const b of pots) { b.remove(); const i = buttons.findIndex((o) => o.b === b); if (i >= 0) buttons.splice(i, 1); }
   pots = colorsNow().map((col, i) => makeBtn(bottom, 'color-' + i, (c) => { // a paint bucket, filled a third, two thirds or to the top (owner 21 Nov)
-    const lv = i === st.color && st.tool !== 'sticker' ? st.load : 3, col = rgbS(colorOf(i));
+    const lv = i === st.color ? st.load : 3, col = rgbS(colorOf(i));
     const body = () => { c.beginPath(); c.moveTo(20, 34); c.lineTo(80, 34); c.lineTo(72, 90); c.lineTo(28, 90); c.closePath(); };
     c.lineWidth = 4; c.strokeStyle = '#5a4a3a'; c.beginPath(); c.arc(50, 34, 26, Math.PI, 0); c.stroke(); // handle
     body(); c.fillStyle = '#f7f2e8'; c.fill();
@@ -572,7 +529,7 @@ const pickBtn = makeBtn(right, 'pick', (c) => { // owner 21 Nov: a colour picker
   if (st.picked) { c.fillStyle = rgbS(st.picked); c.beginPath(); c.arc(68, 68, 22, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = '#5a4a3a'; c.stroke(); }
   c.save(); c.translate(44, 52); c.rotate(Math.PI / 4); c.fillStyle = st.picking ? '#c0601a' : '#3a2a1a'; // a pipette: bulb, collar, glass tube, tip
   c.beginPath(); c.roundRect(-9, -40, 18, 22, 8); c.fill(); c.fillRect(-12, -19, 24, 6); c.beginPath(); c.moveTo(-6, -13); c.lineTo(6, -13); c.lineTo(4, 22); c.lineTo(0, 32); c.lineTo(-4, 22); c.closePath(); c.fill(); c.restore();
-}, () => { st.picking = !st.picking; if (!st.picking) peek.classList.add('hide'); if (st.tool === 'sticker') { st.tool = toolLayout.find((t) => t.tool !== 'sticker').tool; chooseBrush().then(refresh); } refresh(); });
+}, () => { st.picking = !st.picking; if (!st.picking) peek.classList.add('hide'); refresh(); });
 right.insertBefore(pickBtn, sizeBtn.nextSibling); // owner 3 Dec: the colour picker in the right-hand column, under the size, off the bottom edge
 makePots();
 function updateCursor() { // the pointer over the paper is the brush's size, in its colour (owner 21 Nov)
@@ -580,7 +537,6 @@ function updateCursor() { // the pointer over the paper is the brush's size, in 
     const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.translate(30, 10); x.rotate(Math.PI / 4); x.fillStyle = '#3a2a1a'; x.strokeStyle = '#fff'; x.lineWidth = 1.5;
     x.beginPath(); x.roundRect(-5, -2, 10, 12, 4); x.moveTo(-7, 10); x.lineTo(7, 10); x.lineTo(7, 13); x.lineTo(-7, 13); x.moveTo(-3, 13); x.lineTo(3, 13); x.lineTo(2, 32); x.lineTo(0, 37); x.lineTo(-2, 32); x.closePath(); x.fill(); x.stroke();
     view.style.cursor = 'url(' + c.toDataURL() + ') 4 36, crosshair'; return; }
-  if (st.tool === 'sticker') { view.style.cursor = 'default'; return; }
   const R = Math.max(3, radius(st.size) * view.getBoundingClientRect().width / CW), n = Math.min(128, Math.ceil(2 * R + 6)), R2 = Math.min(R, n / 2 - 3);
   const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.beginPath(); x.arc(n / 2, n / 2, R2, 0, 7);
   x.fillStyle = rgbS(colorOf(st.color)); x.globalAlpha = 0.5; x.fill(); x.globalAlpha = 1; x.lineWidth = 2; x.strokeStyle = 'rgba(0,0,0,.7)'; x.stroke(); x.lineWidth = 1; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke();
@@ -588,14 +544,12 @@ function updateCursor() { // the pointer over the paper is the brush's size, in 
 }
 function refresh() {
   updateCursor();
-  const t = st.tool, sticker = t === 'sticker';
+  const t = st.tool;
   for (const o of buttons) { if (o.inPop || o.inGal) continue; const id = o.b.dataset.id;
     o.b.classList.toggle('on', id === toolId(t) || id === 'color-' + st.color || (id === 'pick' && (st.color === 'pick' || st.picking)) || (id === 'guide' && guide.src && guide.on)); }
   for (let i = buttons.length - 1; i >= 0; i--) if (!buttons[i].b.isConnected) buttons.splice(i, 1); // gallery buttons gone with the gallery
   buttons.find((o) => o.b === sizeBtn).draw = sizeDraw(st.size);
-  for (const b of pots) b.classList.toggle('hide', sticker);
-  palBtn.classList.toggle('hide', sticker); pickBtn.classList.toggle('hide', sticker);
-  sizeBtn.classList.toggle('hide', sticker); fillBtn.classList.toggle('hide', !outline.id);
+  fillBtn.classList.toggle('hide', !outline.id);
   sizePots();
   for (const o of buttons) if (!o.inPop && !o.inGal && !o.b.classList.contains('hide')) drawIcon(o);
 }
@@ -615,7 +569,7 @@ function layout() {
   Object.assign(bottom.style, { right: (2 * g + b) + 'px', top: g + 'px', bottom: g + 'px', width: pb + 'px' });
   const x0 = g, x1 = vw - 3 * g - b - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
   const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - rw * s) / 2 - rx * s, T = y0 + (y1 - y0 - rh * s) / 2 - ry * s, cut = 'inset(' + [ry * s, (CW - rx - rw) * s, (CH - ry - rh) * s, rx * s].map((v) => v + 'px').join(' ') + ')';
-  for (const el of [view, document.getElementById('stick'), linesCv, guideImg]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut });
+  for (const el of [view, linesCv, guideImg]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut });
   closePop(); refresh();
 }
 addEventListener('resize', layout);
@@ -855,14 +809,14 @@ function db() { if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.
 function req(mode, fn, store = 'pictures') { return db().then((d) => new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); })); }
 async function gz(u8) { return await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); }
 async function gunz(b) { return new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
-function thumb() { if (stickDirty) drawStickers(); const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.drawImage(view, 0, 0, 320, 200); x.drawImage(linesCv, 0, 0, 320, 200); x.drawImage(document.getElementById('stick'), 0, 0, 320, 200); return c.toDataURL('image/jpeg', 0.8); }
+function thumb() { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.drawImage(view, 0, 0, 320, 200); x.drawImage(linesCv, 0, 0, 320, 200); return c.toDataURL('image/jpeg', 0.8); }
 let saving = Promise.resolve();
 function save() {
   saving = saving.then(async () => {
     if (!isChanged || stroke) return;
     clearTimeout(saveTimer); isChanged = false;
     const H = layer.data.height, hm = H && H.some((v) => v) ? await gz(H) : null;
-    const rec = { id: cur.id, time: Date.now(), thumb: thumb(), px: await gz(new Uint8Array(layer.data.buffer)), hm, st: JSON.stringify(stickers), guide: guide.src, page: outline.id };
+    const rec = { id: cur.id, time: Date.now(), thumb: thumb(), px: await gz(new Uint8Array(layer.data.buffer)), hm, guide: guide.src, page: outline.id };
     await req('readwrite', (s) => s.put(rec));
   }).catch((e) => console.error(e));
   return saving;
@@ -878,19 +832,19 @@ async function load(id) {
       layer.data[k * 4] = c[0] * 255; layer.data[k * 4 + 1] = c[1] * 255; layer.data[k * 4 + 2] = c[2] * 255; layer.data[k * 4 + 3] = 255; }
   }
   presentAll();
-  stickers = JSON.parse(rec.st); stickDirty = true; cur = { id }; isChanged = false; guide.src = rec.guide || null; guide.on = false; showGuide(); // owner 23 Nov: a kept picture opens with its guide hidden
+  cur = { id }; isChanged = false; guide.src = rec.guide || null; guide.on = false; showGuide(); // owner 23 Nov: a kept picture opens with its guide hidden
   await setPage(rec.page || null); resetUndo(); return true;
 }
 async function newPicture(page) { // a new picture; page: an outline picture to colour in (OUTLINE)
   if (stroke || filling) return; await save();
-  blank(); stickers = []; stickDirty = true; cur = { id: Date.now() }; isChanged = false; guide.src = null; showGuide(); await setPage(page || null); resetUndo(); refresh();
+  blank(); cur = { id: Date.now() }; isChanged = false; guide.src = null; showGuide(); await setPage(page || null); resetUndo(); refresh();
   if (page) changed();
 }
 async function deletePicture() { // the open picture is removed from the gallery; the newest other one opens, or a new page
   if (painter !== null) return; endStroke(true); clearTimeout(saveTimer); isChanged = false; await saving;
   await req('readwrite', (s) => s.delete(cur.id));
   const all = (await req('readonly', (s) => s.getAll())) || []; all.sort((a, b) => b.time - a.time);
-  if (all.length) await load(all[0].id); else { blank(); stickers = []; stickDirty = true; cur = { id: Date.now() }; guide.src = null; showGuide(); await setPage(null); resetUndo(); }
+  if (all.length) await load(all[0].id); else { blank(); cur = { id: Date.now() }; guide.src = null; showGuide(); await setPage(null); resetUndo(); }
   refresh();
 }
 const gal = document.getElementById('gal');
@@ -917,10 +871,9 @@ async function openGallery() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
 
-// SECTION: LOOP -- each frame: the stroke's airbrush and what it painted shown, the stickers drawn
+// SECTION: LOOP -- each frame: the stroke's airbrush and what it painted shown
 function frame() {
   if (stroke) { paintQueued(PAINT_SLICE); if (!queued.length && !lifted) stroke.tick(performance.now()); showStroke(); if (lifted && !queued.length) endStroke(true); } // the finger's points, the airbrush, and the end once all is painted
-  if (stickDirty) drawStickers();
   requestAnimationFrame(frame);
 }
 (async () => {
@@ -931,7 +884,7 @@ function frame() {
 requestAnimationFrame(frame);
 
 // SECTION: TEST HOOKS -- read-only views for the flow tests
-window.__cb = { CW, CH, st, undoStack, get stickers() { return stickers; }, get cur() { return cur; }, ready: false,
+window.__cb = { CW, CH, st, undoStack, get cur() { return cur; }, ready: false,
   screenOf(x, y) { const r = view.getBoundingClientRect(); return [r.left + x * r.width / CW, r.top + y * r.height / CH]; },
   btn(id) { const b = document.querySelector('[data-id="' + id + '"]'); const r = b && b.getBoundingClientRect(); if (!r || !r.width) return null; /* not shown: hidden, or in a closed column */ return [r.left + r.width / 2, r.top + r.height / 2]; },
   shown(x, y) { const X = Math.round(x), Y = Math.round(y); if (X < 0 || Y < 0 || X >= CW || Y >= CH) return [0, 0, 0]; const i = (Y * CW + X) * 4, d = screen.data; return [d[i], d[i + 1], d[i + 2]]; }, // what the paper shows there

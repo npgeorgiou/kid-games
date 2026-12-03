@@ -84,13 +84,9 @@ def f_two_fingers(q):
     first, second = shown(q, 350, 300), shown(q, 850, 700)
     report(lum(first) < 80 and lum(second) > 200, 'touch: first finger paints, second does nothing', 'under first %s, under second %s' % (first, second))
 
-def f_stickers(q):
-    tap(q, 'tool-sticker'); p = q.evaluate("()=>__cb.btn('sticker-star')"); s = scr(q, 800, 500)
-    q.mouse.move(*p); q.mouse.down()
-    for i in range(1, 21): q.mouse.move(p[0] + (s[0] - p[0]) * i / 20, p[1] + (s[1] - p[1]) * i / 20); time.sleep(0.016)
-    q.mouse.up(); time.sleep(0.1); placed = q.evaluate("()=>__cb.stickers.map(s=>[s.kind,Math.round(s.x),Math.round(s.y)])")
-    drag(q, [(800, 500), (800, q.oy + q.evaluate("()=>__cb.CH") + 40)]); gone = q.evaluate("()=>__cb.stickers.length")
-    report(len(placed) == 1 and abs(placed[0][1] + q.ox - 800) < 5 and gone == 0, 'stickers: drag on, drag off', 'placed %s, after dragging off %d' % (placed, gone))
+def f_stickers(q):  # owner 3 Dec (his rule changed): "remove the stickers tool": the tools menu has no sticker tool
+    tap(q, 'tools'); time.sleep(0.1); ids = popup_ids(q, 'tool-'); q.keyboard.press('Escape'); time.sleep(0.1)
+    report(ids and 'tool-sticker' not in ids, 'stickers: no sticker tool in the tools menu', 'tools %s' % ids)
 
 def f_gallery(q):
     plain(q); tap(q, 'color-5'); drag(q, [(200, 500), (450, 500)])  # simple paint never dries, so it shows the same before and after it is kept (acrylic's look changes as it dries)
@@ -857,13 +853,13 @@ def choose(q, tool, k):  # his tool, then its brush k in the brush popup; waits 
     tap(q, q.evaluate("(n)=>__cb.toolId(n)", tool)); tap(q, 'brush-%d' % k)  # tap opens the brush popup first
     q.wait_for_function("()=>__cb.brushReady()", timeout=30000)
 
-def f_cascading_menu(q):  # owner 3 Dec: "one cascading menu, like old Windows submenus": the tools open beside the tools button, to its left; a tool's brushes (or the stickers) open further left, beside that tool, the tools staying open; popups with arrows
+def f_cascading_menu(q):  # owner 3 Dec: "one cascading menu, like old Windows submenus": the tools open beside the tools button, to its left; a tool's brushes open further left, beside that tool, the tools staying open; popups with arrows
     box = "(id)=>{const b=document.querySelector('[data-id=\"'+id+'\"]');if(!b)return null;const p=b.closest('.popbox')||b,r=b.getBoundingClientRect(),k=p.getBoundingClientRect();return {b:[r.left,r.top,r.right,r.bottom],p:[k.left,k.top,k.right,k.bottom]}}"
     arrows = "()=>[...document.querySelectorAll('#pop .arrow')].map(e=>{const r=e.getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]})"
     q.keyboard.press('Escape'); time.sleep(0.1); t0 = q.evaluate(box, 'tools'); tap(q, 'tools'); time.sleep(0.1)
-    for tool in [q.evaluate("()=>__cb.toolId(__cb.tools()[1][0])"), 'tool-sticker']:
+    for tool in [q.evaluate("()=>__cb.toolId(__cb.tools()[1][0])"), q.evaluate("()=>__cb.toolId(__cb.tools()[2][0])")]:
         tools = q.evaluate(box, tool); tap(q, tool); time.sleep(0.2)
-        after, sub = q.evaluate(box, tool), q.evaluate(box, 'brush-0' if tool != 'tool-sticker' else 'sticker-star') or q.evaluate("()=>{const b=document.querySelector('#pop [data-id^=\"sticker-\"]');const k=b.closest('.popbox').getBoundingClientRect();return {p:[k.left,k.top,k.right,k.bottom]}}")
+        after, sub = q.evaluate(box, tool), q.evaluate(box, 'brush-0')
         ar = q.evaluate(arrows); mid = (after['b'][1] + after['b'][3]) / 2 if after else 0
         ok = (tools and after and tools['p'][2] < t0['b'][0] and after['p'] == tools['p'] and sub and sub['p'][2] < after['p'][0] and sub['p'][1] <= mid <= sub['p'][3]
               and any(abs(a[1] - mid) < 3 and sub['p'][2] <= a[0] <= after['p'][0] for a in ar) and any(tools['p'][2] <= a[0] <= t0['b'][0] for a in ar))
@@ -1027,7 +1023,7 @@ STORY = ['two_fingers', 'start_outside', 'brush_set', 'cascading_menu', 'sizes',
 STEPS = {n: FLOWS.pop(n) for n in STORY}
 
 def new_page(q):  # between parts, as he would: leave any popup or view (Esc), back to the Basic palette, and a new page
-    q.keyboard.press('Escape'); time.sleep(0.1); tap(q, q.evaluate("()=>__cb.toolId(__cb.tools()[0][0])"))  # the drawing tool the game starts with (stickers hide the buckets)
+    q.keyboard.press('Escape'); time.sleep(0.1); tap(q, q.evaluate("()=>__cb.toolId(__cb.tools()[0][0])"))  # the drawing tool the game starts with
     q.keyboard.press('Escape'); time.sleep(0.1)  # the menu stays open on the tool's brushes (cascading menu, owner 3 Dec): leave it
     if q.evaluate("()=>__cb.st.palette") != q.evaluate("()=>__cb.palIndex('Basic')"):
         tap(q, 'palette'); time.sleep(0.3); tap(q, 'pal-%d' % q.evaluate("()=>__cb.palIndex('Basic')")); time.sleep(0.1)
