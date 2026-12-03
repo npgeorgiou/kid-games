@@ -8,9 +8,9 @@
   html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
   body{background:linear-gradient(var(--sky-top,#78aadc),var(--sky-horizon,#dce6ec))}
   canvas{display:block;position:fixed;left:0;top:0}
-  #shelf{z-index:2;position:fixed;right:12px;top:12px;bottom:10vh;background:#7a4b28;border-radius:18px;padding:6px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
-  #groups{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-  #groups button{height:84px;border-radius:10px;border:none;background:#d9c4a3;padding:3px;display:grid;grid-template-columns:1fr 1fr;place-items:center} #groups button.on{background:#f6ecd9} #groups img{height:38px;width:38px;object-fit:contain}
+  #shelf{z-index:2;position:fixed;right:12px;top:12px;bottom:12px;background:#7a4b28;border-radius:18px;padding:6px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+  #groups{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  #groups button{height:72px;border-radius:10px;border:none;background:#d9c4a3;padding:3px;display:grid;grid-template-columns:1fr 1fr;place-items:center} #groups button.on{background:#f6ecd9} #groups img{height:31px;width:31px;object-fit:contain}
   #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:2px;padding:6px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
   #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
   #shelf.drop{outline:5px solid #c0392b}
@@ -18,7 +18,7 @@
   #bar>*{pointer-events:auto}
   #bar button,#bar select{height:44px;border-radius:10px;border:2px solid #7a4b28;background:#f6ecd9;font:14px system-ui;color:#3a2412;padding:0 10px}
   #bar button.on{background:#7a4b28;color:#f6ecd9} #bar button:disabled{opacity:.35}
-  #bar .swatch{width:44px;padding:0} #bar .finish{background-size:cover} #bar .finish.on{outline:4px solid #7a4b28;outline-offset:1px} #bar .sep{width:8px}
+  #bar .swatch{width:44px;padding:0} #bar .sep{width:8px}
   .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5}
 </style>
 </head>
@@ -4506,13 +4506,15 @@ const HOLES = [{wall:"A",u0:2.5,u1:3.5,y0:0.9,y1:2.1},{wall:"B",u0:3.05,u1:3.95,
 const LIFT = 0.04, FLIGHT_MS = 180;    // a held item floats this much; flights take this long (game)
 const SUN_SCALE = 1.0, AMBIENT_SCALE = 1.6, LAMP_SCALE = 2.5;   // light strengths for three.js, set by eye against the pack's look (game)
 const SAVE_KEY = "domatiakia-v1";
-const GROUPS = ["Kitchen","Living","Bedroom","Bathroom","Kids","Office","Cafe","Bakery","Decor"];
-const GROUP_PICTURES = {                   // the 4 items that stand for each group on its button (owner 3 Dec: "4 very representative items")
-  Kitchen:["RangeCooker","Fridge_Retro","Kettle","Saucepan"], Living:["Sofa_ThreeSeat","Armchair_Wingback","Fireplace_Mantel","Lamp_Floor"],
-  Bedroom:["Bed_Double","Wardrobe_Double","Lamp_Bedside","AlarmClock"], Bathroom:["Bathtub_Clawfoot","Toilet","Basin_Pedestal","RubberDuck"],
-  Kids:["RockingHorse","TeddyBear","BunkBed","Ball"], Office:["Desk_Writing","Chair_Swivel","Typewriter","Globe"],
-  Cafe:["EspressoMachine","Table_Bistro","Cup_Saucer","BarStool"], Bakery:["Baguette_Basket","Croissant_Tray","DeckOven","Cake_Stand"],
-  Decor:["Plant_Monstera","Rug_Round","Frame_Medium","Clock_Round"]};
+// the shelf's groups: the pack's rooms, Cafe and Bakery together (owner 3 Dec), and the 4 items that stand for each on its button
+// (owner 3 Dec: "4 very representative items")
+const GROUPS = {Kitchen:["Kitchen"], Living:["Living"], Bedroom:["Bedroom"], Bathroom:["Bathroom"], Kids:["Kids"], Office:["Office"], Cafe:["Cafe","Bakery"], Decor:["Decor"]};
+const groupOf = room=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(room));
+const GROUP_PICTURES = {
+  Kitchen:["Kitchen_RangeCooker","Kitchen_Fridge_Retro","Kitchen_Kettle","Kitchen_Saucepan"], Living:["Living_Sofa_ThreeSeat","Living_Armchair_Wingback","Living_Fireplace_Mantel","Living_Lamp_Floor"],
+  Bedroom:["Bedroom_Bed_Double","Bedroom_Wardrobe_Double","Bedroom_Lamp_Bedside","Bedroom_AlarmClock"], Bathroom:["Bathroom_Bathtub_Clawfoot","Bathroom_Toilet","Bathroom_Basin_Pedestal","Bathroom_RubberDuck"],
+  Kids:["Kids_RockingHorse","Kids_TeddyBear","Kids_BunkBed","Kids_Ball"], Office:["Office_Desk_Writing","Office_Chair_Swivel","Office_Typewriter","Office_Globe"],
+  Cafe:["Cafe_EspressoMachine","Cafe_Cup_Saucer","Bakery_Croissant_Tray","Bakery_Cake_Stand"], Decor:["Decor_Plant_Monstera","Decor_Rug_Round","Decor_Frame_Medium","Decor_Clock_Round"]};
 const CAT = Object.fromEntries(DATA.items.map(e=>[e.id,e]));
 // the game's own tops, added to the catalog (owner 3 Dec, a test on the Stool): the pack gives seats none; this one is the model's flat
 // seat, measured from its mesh (a 0.28 m disc at 0.622 m), as the rect around it in the catalog's form
@@ -4745,10 +4747,10 @@ let group="Kitchen";
 // cancels the pick-up); a finger moving sideways out to the room carries the item (standard technique for scroll lists with drag-out items)
 function drawShelf(){
   const gs=document.getElementById("groups"); gs.innerHTML="";
-  for(const g of GROUPS){ const b=document.createElement("button"); b.className=g===group?"on":""; b.dataset.group=g;
-    b.innerHTML=GROUP_PICTURES[g].map(n=>`<img src="${icon(`CI_${g}_${n}`)}" data-id="CI_${g}_${n}">`).join(""); b.onclick=()=>{ group=g; drawShelf(); }; gs.appendChild(b); }
+  for(const g of Object.keys(GROUPS)){ const b=document.createElement("button"); b.className=g===group?"on":""; b.dataset.group=g;
+    b.innerHTML=GROUP_PICTURES[g].map(n=>`<img src="${icon("CI_"+n)}" data-id="CI_${n}">`).join(""); b.onclick=()=>{ group=g; drawShelf(); }; gs.appendChild(b); }
   grid.innerHTML=""; grid.scrollTop=0;
-  for(const e of DATA.items.filter(e=>e.room===group)){ const im=document.createElement("img"); im.src=icon(e.id); im.draggable=false; im.dataset.id=e.id;
+  for(const e of DATA.items.filter(e=>GROUPS[group].includes(e.room))){ const im=document.createElement("img"); im.src=icon(e.id); im.draggable=false; im.dataset.id=e.id;
     im.addEventListener("pointerdown",ev=>startNew(e.id,ev)); grid.appendChild(im); }
 }
 const overShelf=(x,y)=>{ const r=shelf.getBoundingClientRect(); return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; };
@@ -4788,7 +4790,7 @@ function startNew(id,ev){
   loadModel(id);                                             // loads while the finger moves; drawn only once it is in the room (pointermove)
 }
 renderer.domElement.addEventListener("pointerdown",ev=>{
-  if(drag) return; const h=itemUnder(ev.clientX,ev.clientY); if(!h) return;
+  if(drag) return; const h=itemUnder(ev.clientX,ev.clientY); if(!h){ roomTap={x:ev.clientX,y:ev.clientY}; return; }
   const it=h.it, p=pose(it), s=new THREE.Vector3(p.x,p.y,p.z).project(camera), r=renderer.domElement.getBoundingClientRect();
   drag={it,isNew:false,before:snapshot(),home:JSON.parse(JSON.stringify({...it,obj:undefined,lights:undefined})),sx:ev.clientX,sy:ev.clientY,moved:false,loose:false,
         off:{x:(s.x+1)/2*r.width+r.left-ev.clientX, y:(1-s.y)/2*r.height+r.top-ev.clientY}};      // the finger keeps its spot on the item
@@ -4814,7 +4816,14 @@ function endDrag(){
   const pl=nearestFree(it,{...it}); if(!pl){ if(d.isNew){ flyIcon(it.id,d.x,d.y); remove(); sAway(); render(); return; } return goHome(); }
   const from=it.obj?it.obj.position.clone():null; setPlace(it,pl); sDrop(); record(d.before); slideTo(it,from);
 }
-addEventListener("pointerup",endDrag); addEventListener("pointercancel",endDrag);
+// a tap on an empty wall or the floor brings its next finish, round and round (owner 3 Dec); a moving finger is no tap
+let roomTap=null;
+function tapRoom(ev){ const t=roomTap; roomTap=null; if(!t||ev.type!=="pointerup"||Math.hypot(ev.clientX-t.x,ev.clientY-t.y)>8) return;
+  setRay(ev.clientX,ev.clientY); const hit=ray.intersectObjects(room.children,true)[0]; if(!hit) return;
+  let o=hit.object; while(o&&!o.userData.piece) o=o.parent; const id=o&&o.userData.piece;
+  const key=/^Floor_/.test(id)?"floor":/^(Wall_|Trim_)/.test(id)?"wall":null; if(!key) return;   // the window and the door are neither
+  const list=key==="floor"?DATA.floorFinishes:DATA.wallFinishes; sTurn(); changeLook({[key]:list[(list.indexOf(look[key])+1)%list.length]}); }
+addEventListener("pointerup",ev=>{ endDrag(); tapRoom(ev); }); addEventListener("pointercancel",ev=>{ endDrag(); tapRoom(ev); });
 const sliding=new Set();
 function slideTo(it,from=it.obj&&it.obj.position.clone()){ if(!it.obj||!from){ render(); return; } sliding.add(it); const to=(sync(it),it.obj.position.clone()), t0=performance.now();
   const step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/FLIGHT_MS), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
@@ -4837,42 +4846,12 @@ function drawBar(){
   add("Save",saveFile,{id:"b-save"}); add("Load",()=>fileInput.click(),{id:"b-load"});
   bar.appendChild(Object.assign(document.createElement("span"),{className:"sep"}));
   for(const n of Object.keys(THEMES)){ const b=add("",()=>changeLook({theme:n}),{id:"b-theme-"+n,className:"swatch"+(look.theme===n?" on":"")}); b.style.background=themeSwatch[n]; b.title=n; }
-  for(const [key,list] of [["wall",DATA.wallFinishes],["floor",DATA.floorFinishes]]){ bar.appendChild(Object.assign(document.createElement("span"),{className:"sep"}));
-    for(const f of list){ const b=add("",()=>changeLook({[key]:f}),{id:`b-${key}-${f}`,className:"swatch finish"+(look[key]===f?" on":"")}); b.title=f;
-      const pic=finishPicture(key,f); if(pic) b.style.backgroundImage=`url(${pic})`; } }
   for(const n of Object.keys(DATA.presets)) add(n,()=>changeLook({light:n}),{id:"b-light-"+n,className:look.light===n?"on":""});
 }
 const themeSwatch={};                                     // the theme's wall colour (palette cell 16, the Paint finish's upper wall), read from the palette
 function readSwatches(){ for(const [n,s] of Object.entries(DATA.themes)){ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=256;
   const g=c.getContext("2d"); g.drawImage(im,0,0); const st=[(16%8+0.5)/8,1-(Math.floor(16/8)+0.5)/8], px=g.getImageData(Math.floor(st[0]*256),Math.floor(st[1]*256),1,1).data;
   themeSwatch[n]=`rgb(${px[0]},${px[1]},${px[2]})`; drawBar(); }; im.src="data:image/png;base64,"+s; } }
-// a finish's picture (owner 3 Dec: "pics"): its pattern from the pack's atlas between its two palette cells of the current theme, as the
-// room's shader mixes them; a wall shows its lower zone below and its upper zone above, a floor 1 m of its top face
-const PIC = 48, PIC_M = {wall:1.8, floor:1}, pictureCache = {}, themePixels = {};
-let patternPixels = null;
-function loadPictureSources(){
-  const read=(src,size,done)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=size; const g=c.getContext("2d");
-    g.drawImage(im,0,0,size,size); done(g.getImageData(0,0,size,size).data); drawBar(); }; im.src="data:image/png;base64,"+src; };
-  read(DATA.patterns,512,d=>patternPixels=d); for(const [n,src] of Object.entries(DATA.themes)) read(src,256,d=>themePixels[n]=d); }
-const toSRGB = c=>c<=0.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-0.055;              // as the room's shader reads vertex colours
-function floorFace(f){ const m=MODELS["CI_Shell_Floor_"+f+"_2m"]; let face=null;            // the top face: the vertex with the most pattern
-  m&&m.traverse(o=>{ if(!o.isMesh) return; const a=o.geometry.attributes;
-    for(let i=0;i<a.color.count;i++){ const k=toSRGB(a.color.getZ(i)); if(!face||k>face.strength) face={slice:Math.round(toSRGB(a.color.getY(i))*15),strength:k,
-      a:[a.uv.getX(i),a.uv.getY(i)],b:[a.uv2.getX(i),a.uv2.getY(i)]}; } }); return face; }
-const cellXY = c=>[(c%8+0.5)/8,1-(Math.floor(c/8)+0.5)/8];                            // a palette cell's middle, image axes (as cellSt in the shader)
-function finishPicture(key,f){
-  const pal=themePixels[look.theme], id=[key,f,look.theme].join("/"); if(pictureCache[id]) return pictureCache[id]; if(!pal||!patternPixels) return null;
-  const zones=[]; if(key==="wall"){ const i=DATA.wallFinishes.indexOf(f), row=r=>({slice:r[0],a:cellXY(r[1]),b:cellXY(r[2]),strength:r[3]});
-    zones.push({...row(DATA.finishRows[i*2+1]),from:0},{...row(DATA.finishRows[i*2]),from:DADO_Y}); }   // lower zone, then upper
-  else { const face=floorFace(f); if(!face) return null; zones.push({...face,from:0}); }
-  const c=document.createElement("canvas"); c.width=c.height=PIC; const g=c.getContext("2d"), img=g.createImageData(PIC,PIC), m=PIC_M[key];
-  const at=(d,size,uv)=>4*(Math.min(size-1,Math.floor(uv[1]*size))*size+Math.min(size-1,Math.floor(uv[0]*size)));
-  for(let py=0;py<PIC;py++) for(let px=0;px<PIC;px++){
-    const x=px/PIC*m, y=(PIC-1-py)/PIC*m, z=zones.filter(z=>y>=z.from).pop(), per=Math.max(DATA.periods[z.slice],0.01);
-    const tx=((x/per)%1+1)%1, ty=((y/per)%1+1)%1, tile=[z.slice%4,Math.floor(z.slice/4)];
-    const pv=patternPixels[at(patternPixels,512,[(tile[0]+tx)/4,(tile[1]+1-ty)/4])]/255, A=at(pal,256,z.a), Bc=at(pal,256,z.b), k=pv*z.strength, o=4*(py*PIC+px);
-    for(let ch=0;ch<3;ch++) img.data[o+ch]=pal[A+ch]+(pal[Bc+ch]-pal[A+ch])*k; img.data[o+3]=255; }
-  g.putImageData(img,0,0); return pictureCache[id]=c.toDataURL(); }
 async function changeLook(l){ const before=snapshot(); await applyLook({...look,...l}); record(before); render(); }
 async function fillRoom(){                                 // every item once: rugs and floor things first (along the walls first), then wall things, then things on tops
   const before=snapshot(); placed.forEach(dropObj); placed=[];
@@ -4944,7 +4923,7 @@ window.__dm = {
 <script>
 // SECTION: START
 (async()=>{
-  setTheme(look.theme); setLight(look.light); readSwatches(); loadPictureSources();
+  setTheme(look.theme); setLight(look.light); readSwatches();
   const saved=loadSaved(); if(saved) Object.assign(look,JSON.parse(saved).look);
   setTheme(look.theme); await buildRoom(); setLight(look.light); layout(); drawShelf(); drawBar();
   if(saved) await restore(saved);

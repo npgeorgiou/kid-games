@@ -19,7 +19,7 @@ def cat(q, id): return q.evaluate("(id)=>DATA.items.find(e=>e.id===id)", id)
 def scr(q, p): return q.evaluate("(p)=>__dm.screenOf(p[0],p[1],p[2])", p)
 def settle(q, cond="()=>true"): q.wait_for_function(cond, timeout=8000, polling=20); q.wait_for_timeout(60)
 def shelf_icon(q, id):  # open the item's group and page on the shelf, as he would, and return the icon's middle
-    group = cat(q, id)['id'].split('_')[1]
+    group = q.evaluate("(id)=>groupOf(DATA.items.find(e=>e.id===id).room)", id)
     q.click('#groups button[data-group="%s"]' % group)
     g, el = q.query_selector('#grid').bounding_box(), q.query_selector('#grid img[data-id="%s"]' % id)
     for _ in range(40):  # scroll the shelf with the finger (wheel) until the picture is fully in view
@@ -117,9 +117,12 @@ def f_whole_game(q):
     tap(q, '#b-undo'); back = item(q, 'CI_Kitchen_Kettle'); tap(q, '#b-redo'); gone = item(q, 'CI_Kitchen_Kettle') is None
     report(back is not None and back['on'] == 'CI_Kitchen_Table' and gone, 'undo and redo', (back and back['on'], gone))
     # themes, wall and floor finishes, lighting presets: the room takes the one he picks
-    tap(q, '#b-theme-Sage'); tap(q, '#b-wall-Stripes'); q.wait_for_timeout(300); tap(q, '#b-floor-HexTile'); q.wait_for_timeout(300)
-    lk = q.evaluate("()=>__dm.look()"); floors = set(q.evaluate("()=>__dm.floorPieces()"))
-    report(lk['theme'] == 'Sage' and lk['wall'] == 'Stripes' and floors == {'Floor_HexTile_2m'}, 'theme, wall and floor finish', (lk, floors))
+    # owner 3 Dec: "make tapping on walls and floors rotate through their variations, and remove these options from the top bar"
+    walls, floors_all = q.evaluate("()=>DATA.wallFinishes"), q.evaluate("()=>DATA.floorFinishes"); lk0 = q.evaluate("()=>__dm.look()")
+    tap(q, '#b-theme-Sage'); q.mouse.click(*scr(q, [0.5, 2.2, 0.09])); q.wait_for_timeout(300); q.mouse.click(*scr(q, [0.6, 0, 3.4])); q.wait_for_timeout(300)
+    lk = q.evaluate("()=>__dm.look()"); floors = set(q.evaluate("()=>__dm.floorPieces()")); nxt = lambda l, v: l[(l.index(v) + 1) % len(l)]
+    want_w, want_f = nxt(walls, lk0['wall']), nxt(floors_all, lk0['floor']); in_bar = q.query_selector('[id^="b-wall"],[id^="b-floor"]')
+    report(lk['theme'] == 'Sage' and lk['wall'] == want_w and floors == {'Floor_%s_2m' % want_f} and not in_bar, 'theme; a tap on the wall or floor brings its next finish', (lk, floors, bool(in_bar)))
     # lamps light the room at night only (pack: lamp level 0 by day); a floor lamp is a lamp
     place(q, 'CI_Living_Lamp_Floor', [3.2, 0, 3.0]); tap(q, '#b-light-Night'); night = q.evaluate("()=>__dm.lampsOn()"); tap(q, '#b-light-Day'); day = q.evaluate("()=>__dm.lampsOn()")
     report(len(night) > 0 and len(day) == 0, 'lamps on at night, off by day', (night, day))
@@ -144,21 +147,25 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     seen = q.evaluate("""()=>[...document.querySelectorAll('#groups button')].map(b=>({g:b.dataset.group,
         ids:[...b.querySelectorAll('img')].map(i=>i.dataset.id), drawn:[...b.querySelectorAll('img')].every(i=>i.naturalWidth>0)}))""")
     rooms = dict(q.evaluate("()=>DATA.items.map(e=>[e.id,e.room])"))
-    bad = [b['g'] for b in seen if len(set(b['ids'])) != 4 or not b['drawn'] or any(rooms.get(i) != b['g'] for i in b['ids'])]
-    report(len(seen) == 9 and not bad, 'each group button shows 4 of its items', bad)
+    bad = [b['g'] for b in seen if len(set(b['ids'])) != 4 or not b['drawn'] or any(q.evaluate("(r)=>groupOf(r)", rooms.get(i)) != b['g'] for i in b['ids'])]
+    report(len(seen) == 8 and not bad, 'each group button shows 4 of its items', bad)
+    # owner 3 Dec: "make cafe and bakery one category"
+    q.click('#groups button[data-group="Cafe"]'); shown = {rooms[e] for e in q.evaluate("()=>[...document.querySelectorAll('#grid img')].map(i=>i.dataset.id)")}
+    report(shown == {'Cafe', 'Bakery'}, 'cafe and bakery are one group', shown)
+    # owner 3 Dec: "sidebar must use all available vertical place"
+    sh, vh = q.query_selector('#shelf').bounding_box(), q.viewport_size['height']
+    report(vh - (sh['y'] + sh['height']) <= 16, 'the shelf reaches the bottom of the screen', (round(sh['y'] + sh['height']), vh))
 
 def f_floor_details(q):  # short look test, owner 3 Dec: "for some floors I cant see their details": every floor finish shows its pattern
     import io, statistics; from PIL import Image
-    # owner 3 Dec: "yes, pics": every wall and floor finish is a picture button, no words
-    pics = q.evaluate("""()=>[...DATA.wallFinishes.map(f=>'wall-'+f),...DATA.floorFinishes.map(f=>'floor-'+f)].map(k=>{ const b=document.getElementById('b-'+k);
-        return [k, !!b && b.textContent.trim()==='' && getComputedStyle(b).backgroundImage.startsWith('url(')]; })""")
-    report(all(ok for _, ok in pics), 'wall and floor finishes are pictures', [k for k, ok in pics if not ok])
     mid = scr(q, [2.0, 0, 2.0]); box = {'x': mid[0] - 120, 'y': mid[1] - 60, 'width': 240, 'height': 120}; flat = []
-    for f in q.evaluate("()=>DATA.floorFinishes"):
-        tap(q, '#b-floor-' + f); q.wait_for_timeout(100)
+    seen = []
+    for _ in q.evaluate("()=>DATA.floorFinishes"):  # each finish in turn: look at it, then tap the floor for the next one
+        f = q.evaluate("()=>__dm.look().floor"); seen.append(f)
         lum = Image.open(io.BytesIO(q.screenshot(clip=box))).convert('L').getdata(); sd = statistics.pstdev(lum)
         if sd < 0.8: flat.append('%s %.1f' % (f, sd))  # measured here: a floor with no pattern varies by 0.1 in 255, the pack's faintest (Planks) by 1.3
-    report(not flat, 'every floor finish shows its details', flat)
+        q.mouse.click(*scr(q, [3.3, 0, 3.3])); q.wait_for_timeout(150)
+    report(not flat and sorted(seen) == sorted(q.evaluate("()=>DATA.floorFinishes")), 'every floor finish shows its details', (flat, seen))
 
 FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details}
 def run(names):
