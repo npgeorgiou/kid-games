@@ -28,7 +28,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - `WARNINGS.md`: traps found in this game.
 
 ## Checks
-`python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive; no seams, plain wall ends, floor thickness; the first two on his screen size with his look).
+`python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive; no seams, plain wall ends, floor thickness, floor joins, floor cover, planks sharp; no seams, wall ends and the floor ones on his screen size with his look).
 
 ## Now
 Prototype, playable: 288 items in 9 groups, the room flush left at full height and a shelf beside it (3 items a row, group pictures cut to their items), buttons in the corners by the owner's sketch (Exit asks first), items' pictures fly from and back to the shelf, themes, finishes, snapping with green/red ghosts, undo/redo, the owner's look settings (his picks as the start), a floor slab as thick as the walls, no seams, plain wall ends, saved rooms (outline, then the copy shrinks into the floppy; a full-screen beehive three a row).
@@ -42,6 +42,10 @@ Prototype, playable: 288 items in 9 groups, the room flush left at full height a
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
-- [ ] Floor patterns: his pick: bigger still, stronger lines, or as is (they are 1/3 bigger already on his screen).
-- [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
+- [ ] Wood planks easy to see: his pick (stronger planks pattern, wider boards, or joints drawn a pixel wide and darker); the pack's joints are 5 mm light lines, under a pixel at this size.
+- [ ] Exit picture mirrored (arrow the other way); couch and bin buttons removed; then the buttons by the UI guide (his picks on the bottom edge and on a checklist gate pending).
+- [ ] Shelf: group buttons fill the shelf's full height with space between them; the item list narrower so they grow.
+- [ ] Bedroom group picture: not two chests of drawers.
+- [ ] Shelf items ordered biggest to smallest within their own kinds (furniture together, and so on).
+- [ ] Seats like the Stool's on other relevant surfaces (his yes to the Stool).
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.
