@@ -165,6 +165,9 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
         return {id:b.id||b.dataset.group, text:b.textContent.trim(), w:r.width, h:r.height, pic:!!b.querySelector('img,svg')}; })""")
     bad = [b for b in btn if b['text'] or not b['pic'] or min(b['w'], b['h']) < 75]
     report(btn and not bad, 'every button is a big picture, no words', bad[:4])
+    # owner 3 Dec: "the playing area has space stolen by the topbar, and the right place is EMPTY": the bar is one row across the top
+    tops = q.evaluate("()=>[...document.querySelectorAll('#bar button')].map(b=>b.offsetTop+b.parentElement.offsetTop)")
+    report(len(set(tops)) == 1, 'the bar is one row', sorted(set(tops)))
     # owner 3 Dec: "sidebar must use all available vertical place"
     sh, vh = q.query_selector('#shelf').bounding_box(), q.viewport_size['height']
     report(vh - (sh['y'] + sh['height']) <= 16, 'the shelf reaches the bottom of the screen', (round(sh['y'] + sh['height']), vh))

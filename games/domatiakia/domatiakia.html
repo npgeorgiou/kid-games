@@ -12,12 +12,12 @@
   #groups{display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none}
   #groups button{width:84px;height:84px;flex:none;border-radius:12px;border:none;background:#d9c4a3;padding:4px;display:grid;grid-template-columns:1fr 1fr;place-items:center;transition:transform .15s ease-out}
   #groups button.on{background:#f6ecd9;transform:scale(1.06);box-shadow:0 4px 10px rgba(0,0,0,.35)} #groups img{width:36px;height:36px;object-fit:contain}
-  #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(2,1fr);align-content:start;gap:16px;padding:16px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+  #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(2,1fr);align-content:start;gap:8px;padding:8px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
   #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
   #shelf.drop{background:#c0392b;transform:scale(1.03)}
-  #bar{z-index:2;position:fixed;left:8px;top:8px;right:calc(var(--shelf-w) + 24px);display:flex;flex-wrap:wrap;gap:24px;pointer-events:none}
+  #bar{z-index:2;position:fixed;left:8px;top:8px;right:calc(var(--shelf-w) + 24px);display:flex;flex-wrap:wrap;gap:16px;pointer-events:none}
   #bar .group{display:flex;gap:8px;pointer-events:auto}
-  #bar button{position:relative;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
+  #bar button{position:relative;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
   #bar button svg,#bar button>img{width:64px;height:64px;display:block;object-fit:contain}
   #bar button:active{transform:scale(.94)} #bar button.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
   #bar button:disabled{filter:grayscale(1);opacity:.45}
@@ -4525,7 +4525,7 @@ for(const [id,top] of Object.entries(SEAT_TOPS)) CAT[id].surfaces.push(top);
 const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);   // the test page runs faster (harness)
 
 // SECTION: RENDERER -- camera, sun, ambient, outline
-const shelfW = ()=>Math.min(400, Math.max(330, innerWidth*0.28));   // the group column (84 px) beside 2 roomy item columns
+const shelfW = ()=>Math.min(360, Math.max(300, innerWidth*0.24));   // the group column (84 px) beside 2 item columns
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setPixelRatio(devicePixelRatio);
 document.body.appendChild(renderer.domElement);
@@ -4844,14 +4844,18 @@ const bar=document.getElementById("bar"), fileInput=document.getElementById("fil
 // the bar's pictures (owner 3 Dec: "all buttons make icons", no words): things he knows; the light buttons show the sky they bring
 const svg = body=>`<svg viewBox="0 0 64 64" width="64" height="64">${body}</svg>`;
 const rays = [...Array(8)].map((_,k)=>{ const a=k*Math.PI/4; return `<line x1="${32+19*Math.cos(a)}" y1="${32+19*Math.sin(a)}" x2="${32+26*Math.cos(a)}" y2="${32+26*Math.sin(a)}"/>`; }).join("");
-const clock = back=>svg(`<circle cx="32" cy="34" r="22" fill="#fff" stroke="#7a4b28" stroke-width="4"/><path d="M32 34V20M32 34l9 6" stroke="#3a2412" stroke-width="4" stroke-linecap="round"/>
-  <path d="${back?"M18 10a26 26 0 0 0-10 12":"M46 10a26 26 0 0 1 10 12"}" fill="none" stroke="#e07a2f" stroke-width="5" stroke-linecap="round"/><path d="${back?"M4 18l4 8 7-5":"M60 18l-4 8-7-5"}" fill="#e07a2f"/>`);
+// standard icons from tools/icons/game-icon-pack/no-padding (owner 3 Dec: "use standard load save ... redo undo buttons")
+const lib = (box,d)=>`<svg viewBox="${box}" width="64" height="64" fill="currentColor"><path d="${d}"/></svg>`;
+const LIB = {
+  save:["2.20 2.20 5.60 5.60","M5.475 2.348c.383 0 .575 0 .749.066q.038.014.075.032c.167.08.298.221.56.5l.426.453c.24.256.36.385.43.541q.016.035.028.07c.057.162.057.339.057.69v1.432c0 .677 0 1.016-.192 1.241a1 1 0 0 1-.088.089c-.225.192-.564.191-1.242.19l-2.56-.003c-.675 0-1.013-.001-1.238-.193a1 1 0 0 1-.088-.089C2.2 7.143 2.2 6.805 2.2 6.13V3.867c0-.676 0-1.015.192-1.24a1 1 0 0 1 .088-.088c.225-.192.563-.191 1.24-.191zM5 5.25a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6m-1.35-2a.55.55 0 1 0 0 1.1h1.8a.55.55 0 0 0 0-1.1z"],   // 8-ui/save.svg
+  load:["2.00 2.00 6.00 6.00","M8 6c0 .75 0 1.125-.19 1.388a1 1 0 0 1-.222.22C7.325 7.8 6.95 7.8 6.2 7.8H3.8c-.75 0-1.125 0-1.388-.192a1 1 0 0 1-.22-.22C2 7.125 2 6.75 2 6v-.18c0-.3 0-.45.076-.556a.4.4 0 0 1 .089-.088C2.27 5.1 2.42 5.1 2.72 5.1h4.56c.3 0 .45 0 .555.076a.4.4 0 0 1 .089.088C8 5.37 8 5.52 8 5.82zM3.767 2.2a1 1 0 0 1 .727.319l.006.005.006.007a1 1 0 0 0 .727.319H6.2c.75 0 1.125 0 1.388.191a1 1 0 0 1 .22.22 1 1 0 0 1 .068.114c.098.204.147.306.086.466a.5.5 0 0 1-.085.135c-.118.124-.286.124-.622.124H2.37A.37.37 0 0 1 2 3.73c0-.494 0-.741.086-.934a1 1 0 0 1 .51-.51c.193-.086.44-.086.934-.086z"],   // 9-media/folder.svg
+  undo:["2.00 2.03 5.94 5.94","M4.706 2.11c-.228-.106-.523.054-1.113.374l-.635.345c-.612.332-.917.498-.95.752a.5.5 0 0 0-.002.105c.021.256.32.435.917.792l.634.381c.602.361.902.541 1.138.439a.5.5 0 0 0 .092-.052c.098-.07.15-.185.177-.359.043-.272.064-.409.134-.478l.033-.028c.079-.059.196-.059.429-.059h.036a1.2 1.2 0 0 1 0 2.4h-2.1a.6.6 0 0 0 0 1.2h2.1a2.4 2.4 0 0 0 0-4.799h-.033c-.237 0-.356 0-.437-.061l-.032-.029c-.07-.072-.088-.207-.122-.477-.025-.193-.075-.318-.177-.394a.5.5 0 0 0-.09-.053"],   // 8-ui/rotate-left.svg
+  redo:["2.05 2.03 5.94 5.94","M5.294 2.11c.228-.106.523.054 1.113.374l.635.345c.612.332.917.498.95.752a.5.5 0 0 1 .002.105c-.021.255-.32.434-.917.793l-.634.38c-.602.361-.902.541-1.138.439a.5.5 0 0 1-.092-.052c-.098-.07-.15-.185-.177-.359-.043-.272-.064-.409-.134-.478L4.87 4.38c-.08-.059-.197-.059-.43-.059h-.036a1.2 1.2 0 0 0 0 2.4h2.1a.6.6 0 0 1 0 1.2h-2.1a2.4 2.4 0 0 1 0-4.799h.033c.237 0 .356 0 .437-.061l.032-.029c.07-.072.088-.207.122-.477.025-.193.075-.317.177-.394a.5.5 0 0 1 .09-.053"]};   // 8-ui/rotate-right.svg
 const PICS = {
   all:()=>svg(`<path d="M32 4L60 18V44L32 60L4 44V18z" fill="#e9d2b0"/><path d="M4 18L32 32L60 18V44L32 60L4 44z" fill="#c79a6a"/><path d="M32 32V60" stroke="#a87a4e" stroke-width="2"/>
     <image href="${icon("CI_Living_Sofa_ThreeSeat")}" x="6" y="22" width="34" height="34"/><image href="${icon("CI_Decor_Plant_Monstera")}" x="34" y="12" width="26" height="40"/>`),   // a room full of things
   clear:()=>svg(`<path d="M50 4L30 40" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M22 34l16 9-8 17-22-12z" fill="#e8b83a" stroke="#a87a18" stroke-width="2"/><path d="M12 50l5-8M19 54l5-9M26 57l4-8" stroke="#a87a18" stroke-width="2"/>`),
-  undo:()=>clock(true), redo:()=>clock(false),
-  save:()=>`<img src="${icon("CI_Decor_Basket_Lidded")}">`, load:()=>`<img src="${icon("CI_Decor_Basket_Open")}">`,
+  undo:()=>lib(...LIB.undo), redo:()=>lib(...LIB.redo), save:()=>lib(...LIB.save), load:()=>lib(...LIB.load),
   theme:()=>svg(`<path d="M14 24h36l-4 34H18z" fill="#b9b9b9" stroke="#6d6d6d" stroke-width="3"/><ellipse cx="32" cy="24" rx="18" ry="6" fill="${themeSwatch[look.theme]||"#ccc"}" stroke="#6d6d6d" stroke-width="3"/>
     <path d="M44 26v12a3 3 0 0 0 6 0V24" fill="${themeSwatch[look.theme]||"#ccc"}"/><path d="M14 24Q32 2 50 24" fill="none" stroke="#6d6d6d" stroke-width="3"/>`),
   Day:()=>svg(`<rect width="64" height="64" rx="10" fill="#8fc3ec"/><g stroke="#f5b800" stroke-width="5" stroke-linecap="round">${rays}</g><circle cx="32" cy="32" r="13" fill="#ffd23f"/>`),
