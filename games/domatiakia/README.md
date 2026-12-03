@@ -31,12 +31,13 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 `python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive; no seams, plain wall ends, floor thickness, floor joins, floor cover, planks sharp; no seams, wall ends and the floor ones on his screen size with his look).
 
 ## Now
-Prototype, playable: 288 items in 9 groups, the room flush left at full height and a shelf beside it (3 items a row, group pictures cut to their items), buttons in the corners by the owner's sketch (Exit asks first), items' pictures fly from and back to the shelf, themes, finishes, snapping with green/red ghosts, undo/redo, the owner's look settings (his picks as the start), a floor slab as thick as the walls, no seams, plain wall ends, saved rooms (outline, then the copy shrinks into the floppy; a full-screen beehive three a row).
+Prototype, playable: 288 items in 9 groups, the room flush left at full height and a shelf beside it (group buttons filling its height, items by kind and size, 3 a row), buttons in the corners by the owner's sketch (Exit asks first, mirrored), items' pictures fly from and back to the shelf, themes, finishes, snapping with green/red ghosts, undo/redo, the owner's look settings, a thick floor whose top third is its cover with one pattern across the room, seats on every chair, stool, bench, footstool and pouf, saved rooms (outline, then the copy shrinks into the floppy; a beehive three a row).
 
 ## Open
 - Lamps: each lamp also fills the room with bounced light (reflectance 0.5).
 - The pack's own glow numbers are not ported; the look is the owner's picks.
-- Floor patterns: his screenshot already shows them 1/3 bigger; his pick is open (bigger still, stronger lines, or as is).
+- Planks: the pack's joints are 5 mm light lines, under a pixel at this size; his pick is open.
+- Buttons: his picks open on the bottom-edge buttons and on a checklist gate for every change he sees.
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
