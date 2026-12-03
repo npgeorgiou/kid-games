@@ -229,6 +229,9 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
         const side=Math.max(w,h); return [i.dataset.id, Math.max(x1-x0+1,y1-y0+1)/side, n/(side*side)]; })""")
     small = [(i[3:], round(sp, 2), round(cv, 2)) for i, sp, cv in fill if sp < 0.97 or cv < 0.4]
     report(len(fill) == 32 and not small, 'every group picture fills its quarter', small)
+    # owner 4 Dec: "you have 2 drawers in the bedroom one": one tall cabinet (wardrobe or chest of drawers) among the bedroom's pictures
+    bed = [i for i in next(b['ids'] for b in seen if b['g'] == 'Bedroom') if any(k in i for k in ('Wardrobe', 'Chest_Tall', 'Drawer'))]
+    report(len(bed) == 1, 'the bedroom picture has one tall cabinet', bed)
     # owner 3 Dec: "make cafe and bakery one category"
     q.click('#groups button[data-group="Cafe"]'); shown = {rooms[e] for e in q.evaluate("()=>[...document.querySelectorAll('#grid img')].map(i=>i.dataset.id)")}
     report(shown == {'Cafe', 'Bakery'}, 'cafe and bakery are one group', shown)

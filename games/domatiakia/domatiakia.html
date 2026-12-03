@@ -7425,7 +7425,7 @@ const groupOf = room=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(room));
 // whose shape fills a square (their picture cut to the item covers 45% or more of it; a floor lamp covers 10%)
 const GROUP_PICTURES = {
   Kitchen:["Kitchen_RangeCooker","Kitchen_Fridge_Retro","Kitchen_Kettle","Kitchen_Toaster"], Living:["Living_Sofa_ThreeSeat","Living_Armchair_Wingback","Living_Fireplace_Mantel","Living_Piano_Upright"],
-  Bedroom:["Bedroom_Bed_Double","Bedroom_Wardrobe_Double","Bedroom_Chest_Tall","Bedroom_AlarmClock"], Bathroom:["Bathroom_Bathtub_Clawfoot","Bathroom_Toilet","Bathroom_Vanity_Basin","Bathroom_RubberDuck"],
+  Bedroom:["Bedroom_Bed_Double","Bedroom_Wardrobe_Double","Bedroom_PillowPile","Bedroom_AlarmClock"], Bathroom:["Bathroom_Bathtub_Clawfoot","Bathroom_Toilet","Bathroom_Vanity_Basin","Bathroom_RubberDuck"],
   Kids:["Kids_TeddyBear","Kids_BunkBed","Kids_ToyChest","Kids_Ball"], Office:["Office_Desk_Pedestal","Office_Bookcase_Glazed","Office_Typewriter","Office_Telephone_Rotary"],
   Cafe:["Cafe_EspressoMachine","Cafe_PastryCase_Small","Cafe_Cup_Saucer","Bakery_Cake_Stand"], Decor:["Decor_Clock_Round","Decor_Frame_Medium","Decor_Plant_Cactus","Decor_Basket_Lidded"]};
 const CAT = Object.fromEntries(DATA.items.map(e=>[e.id,e]));
