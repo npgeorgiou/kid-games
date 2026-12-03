@@ -868,6 +868,15 @@ def f_cascading_menu(q):  # owner 3 Dec: "one cascading menu, like old Windows s
     tap(q, q.evaluate("()=>__cb.toolId(__cb.tools()[1][0])")); time.sleep(0.2); tap(q, 'brush-0'); time.sleep(0.2)
     report(q.evaluate("()=>document.getElementById('pop').classList.contains('hide')"), 'cascading menu: choosing a brush closes the whole menu', 'menu open: %s' % q.evaluate("()=>!document.getElementById('pop').classList.contains('hide')"))
 
+def f_menu_chosen(q):  # owner 3 Dec: "in the tool/brush menus, the selected tool and brush should have a selected border, same as the bucket has"
+    ring = "(sel)=>{const e=document.querySelector(sel);if(!e)return null;const c=getComputedStyle(e);return [c.outlineStyle,c.outlineColor,c.outlineWidth,c.outlineOffset]}"
+    pot = q.evaluate(ring, '#bottom .pot.on'); tool = q.evaluate("()=>__cb.toolId(__cb.st.tool)"); tap(q, 'tools'); time.sleep(0.1)
+    t = q.evaluate(ring, '#pop [data-id="%s"]' % tool); others = q.evaluate("(id)=>[...document.querySelectorAll('#pop [data-id^=\"tool-\"]')].filter(e=>e.dataset.id!==id&&getComputedStyle(e).outlineStyle!=='none').length", tool)
+    tap(q, tool); time.sleep(0.2); k = q.evaluate("()=>[...document.querySelectorAll('#pop [data-id^=\"brush-\"]')].findIndex(e=>e.dataset.brush===__cb.st.brush[__cb.st.tool])"); k = max(k, 0)
+    b = q.evaluate(ring, '#pop [data-id="brush-%d"]' % k); q.keyboard.press('Escape'); time.sleep(0.1)
+    report(pot and t == pot and b == pot and others == 0, 'menus: the chosen tool and brush ringed as the chosen bucket', 'bucket %s, tool %s, brush %s, other tools ringed %s' % (pot, t, b, others))
+FLOWS['menu_chosen'] = f_menu_chosen
+
 def f_brush_set(q):  # owner 3 Dec: his final brush set replaces the game's brushes: his tools, each with his brushes in his order (owner 3 Dec: in the layout's tools and rows)
     tools, seen = [t for t in q.evaluate("()=>__cb.tools()") if t[1]], []
     for name, ids in tools:
