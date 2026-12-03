@@ -8,9 +8,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #paper{box-shadow:0 0.6vh 2.5vh rgba(0,0,0,.45)}
 #stick,#lines{pointer-events:none}
 .bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:var(--g)}
-#left,#right,#bottom{flex-direction:column;top:0;bottom:0} /* owner 3 Dec: the palette is a column too, left of the right-hand buttons */
+#right,#bottom{flex-direction:column;top:0;bottom:0} /* owner 3 Dec: the palette is a column too, left of the right-hand buttons */
 .pair{display:flex;gap:var(--g)}
-#left{z-index:4} /* owner 3 Dec: the tools open as a column beside the right-hand buttons, over the palette, from one button */
 #tools{display:flex;flex-direction:column;gap:var(--g)}
 #tools .btn{width:var(--tb);height:var(--tb)}
 #corner{top:0;flex-direction:column}
@@ -67,7 +66,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 <canvas id="paper" class="pic"></canvas>
 <canvas id="stick" class="pic"></canvas>
 <canvas id="lines" class="pic"></canvas>
-<div id="left" class="bar hide"></div>
+
 <div id="right" class="bar"></div>
 <img id="guide" class="pic hide" alt="">
 <div id="pickpeek" class="hide"></div>
@@ -80,7 +79,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 <script>
 'use strict';
 // SECTION: MODEL -- the paint model in plain words
-/* The paint model (owner's edicts 1 Dec; his final brush set 3 Dec). Words: a drawing tool is a button on the left (acrylic wet and dry, impasto,
+/* The paint model (owner's edicts 1 Dec; his final brush set 3 Dec). Words: a drawing tool is a button in the tools menu (acrylic wet and dry, impasto,
  watercolour, crayon and chalk, pencil and charcoal, marker, ink, airbrush and spray, basic wet and dry, textures, effects); a brush is one of that
  tool's brushes in the brush popup, each a real Krita brush; the bucket is how much paint is on the brush.
  1. The picture is one layer of paint over plain paper, as Krita's layer over its background: each pixel
@@ -114,7 +113,7 @@ const BRUSH_MIXBOX = /*%BRUSH_MIXBOX%*/''; // Mixbox's table (lib/mixbox, CC BY-
 const MARKER_INK = 0.6; // owner 1 Dec: marker ink is see-through even from a full pen, so strokes darken where they cross
 const LEVELS = [1 / 3, 2 / 3, 1]; // a bucket filled a third, two thirds, full
 const PRESETS = new Map(TOOLSET.flatMap((t) => t.presets.map((p) => [p.id, Object.assign(p, { home: t.name })]))); // every brush by its name; home: the tool of his set it came from (marker ink, watercolour wash)
-// The layout (owner 3 Dec): the drawing tools in the left bar's order, each with its brushes in rows, as he arranges them by dragging and
+// The layout (owner 3 Dec): the drawing tools in the tools menu's order, each with its brushes in rows, as he arranges them by dragging and
 // deletes them with the X; kept on this PC, and exported for the next version of the game (lib/layout.json, the layout a new PC starts with)
 const LAYOUT_START = /*%LAYOUT%*/[], LAYOUT_KEY = 'coloring-book-layout-2';
 const toolLayout = (() => { let L = null; try { L = JSON.parse(localStorage.getItem(LAYOUT_KEY)); } catch (e) { /* none kept */ }
@@ -349,7 +348,7 @@ window.addEventListener('pointerup', dragUp); window.addEventListener('pointerca
 // Icons: Phosphor Icons (MIT), inlined by build.py. Brushes and sizes are drawn here. Brush, size and palette open a popup
 // beside their button, with a small triangle pointing at it (owner 21 Nov).
 const ICONS = /*%ICONS%*/{};
-const left = document.getElementById('left'), right = document.getElementById('right'), bottom = document.getElementById('bottom'), pop = document.getElementById('pop');
+const right = document.getElementById('right'), bottom = document.getElementById('bottom'), pop = document.getElementById('pop');
 const buttons = [];
 function makeBtn(parent, id, draw, onDown, cls) {
   const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.dataset.id = id;
@@ -380,15 +379,15 @@ function press(e, el, tap, drop) {
     if (!moved) tap(); else drop(document.elementFromPoint(u.clientX, u.clientY)); };
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
-const toolsBox = left.appendChild(document.createElement('div')); toolsBox.id = 'tools';
-function makeTools() { // the tools in one column, in his order, opened from one button (owner 3 Dec); a tap chooses the tool, closes the column and opens its brushes
-  for (const b of [...toolsBox.children]) { b.remove(); buttons.splice(buttons.findIndex((o) => o.b === b), 1); }
-  for (const t of toolLayout) { const b = makeBtn(toolsBox, toolId(t.tool), TOOLS[t.tool], (e) => press(e, b, () => { st.tool = t.tool; left.classList.add('hide'); chooseBrush().then(refresh); refresh(); if (t.tool === 'sticker') closePop(); else openBrushes(); }, (under) => {
+function makeTools(toolsBox) { // the tools in a small vertical popup beside the tools button, in his order (owner 3 Dec: like a computer's menu); a tap chooses the tool and opens its brushes, or the stickers, from the same button
+  for (const t of toolLayout) { const b = makeBtn(toolsBox, toolId(t.tool), TOOLS[t.tool], (e) => press(e, b, () => { st.tool = t.tool; closePop(); chooseBrush().then(refresh); refresh(); if (t.tool === 'sticker') openStickers(); else openBrushes(); }, (under) => {
     const to = under && under.closest('#tools .btn'), j = to ? toolLayout.findIndex((q) => toolId(q.tool) === to.dataset.id) : -1; if (j < 0 || to === b) return;
-    toolLayout.splice(j, 0, toolLayout.splice(toolLayout.indexOf(t), 1)[0]); saveLayout(); makeTools(); refresh(); })); }
+    toolLayout.splice(j, 0, toolLayout.splice(toolLayout.indexOf(t), 1)[0]); saveLayout(); closePop(); openTools(); })); }
 }
-makeTools();
-const toolsBtn = makeBtn(right, 'tools', (c) => TOOLS[st.tool](c), () => { closePop(); left.classList.toggle('hide'); for (const o of buttons) if (left.contains(o.b)) drawIcon(o); }); // the chosen tool; a tap opens or closes the tools, drawn now they are shown
+const toolsBtn = makeBtn(right, 'tools', (c) => TOOLS[st.tool](c), () => openTools()); // the chosen tool; a tap opens or closes the tools
+const openTools = () => openPop(toolsBtn, (box) => { const col = box.appendChild(document.createElement('div')); col.id = 'tools'; makeTools(col); });
+const openStickers = () => openPop(toolsBtn, (box) => { const row = box.appendChild(document.createElement('div')); row.className = 'brushrow'; // owner 3 Dec: the stickers open as the brushes do; one is dragged out onto the paper
+  for (const k of STICKER_KINDS) makeBtn(row, 'sticker-' + k, (c) => { c.save(); c.translate(50, 50); c.scale(38, 38); SKIN[k](c); c.restore(); }, (e) => { newStickerDrag(e, k); closePop(); }); });
 const corner = document.body.appendChild(document.createElement('div')); corner.id = 'corner'; corner.className = 'bar'; // owner 3 Dec: the settings at the top right
 const speedBtn = makeBtn(corner, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
   const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
@@ -467,8 +466,7 @@ function brushPicture(p) { return (c) => { if (!p) return; const im = previewOf(
   if (isWet(p)) { c.save(); c.translate(6, 62); c.scale(0.42, 0.42); icon('drop', '#2f7fd0')(c); c.restore(); } }; } // owner 3 Dec: wet brushes marked with the drop
 const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, [6, 11, 17, 25, 36][size], 0, 7); c.fill(); };
 const PER_LINE = 10; // brushes a line in the popup at most; a longer row goes on in the next line
-const toolBtn = () => toolsBtn;
-function openBrushes(anchor = toolBtn()) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
+function openBrushes(anchor = toolsBtn) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
   const t = toolOf(st.tool), chosen = presetOf(st.tool), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 8, bb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
   const n = Math.max(1, Math.min(PER_LINE, Math.max(...t.rows.map((r) => r.length)))), lines = t.rows.reduce((k, r) => k + Math.max(1, Math.ceil(r.length / PER_LINE)), 0);
   const w = Math.floor(Math.min(2 * bb, (anchor.getBoundingClientRect().left - 8 * g - (n - 1) * g) / n, (innerHeight - 4 * g - (lines - 1) * g - t.rows.length * 1.4 * g) / lines)); // owner 3 Dec: twice a button's width (four times its area), less if the screen has no room
@@ -533,7 +531,7 @@ function makePots() {
     if (st.color === i) st.load = 3; st.color = i; refresh(); clearInterval(potHold); // owner 21 Nov: another colour keeps the paint amount; a tap on the chosen colour fills it
     potT0 = performance.now(); potHold = setInterval(holdLevel, 50);
   }, 'pot'));
-  bottom.appendChild(palBtn); bottom.appendChild(pickBtn); for (const b of trayBtns) bottom.appendChild(b);
+  bottom.appendChild(palBtn);
 }
 const WHITE = PALETTES[0].colors[0], BLACK = PALETTES[0].colors[1]; // Basic's white and black
 const colorsNow = () => { // owner 23 Nov 10:27: white and black always the first two; owner 23 Nov 22:37: no palette colour ever disappears, so a palette's own white or black (the colour nearest to it, if near) is that bucket
@@ -563,12 +561,12 @@ const palBtn = makeBtn(bottom, 'palette', icon('palette', '#3a2a1a'), () => open
     const col = document.createElement('div'); col.className = 'palcol'; col.style.gap = ROW + 'px'; cols.appendChild(col);
     inCol(grp).forEach(([p, i]) => { const b = col.appendChild(palBtnOf(p, i)); if (p.div) { b.style.position = 'relative'; b.appendChild(line(true)); } }); });
 }));
-const pickBtn = makeBtn(bottom, 'pick', (c) => { // owner 21 Nov: a colour picker, as in Photoshop: tap it, then tap the painting; the button then holds that colour
+const pickBtn = makeBtn(right, 'pick', (c) => { // owner 21 Nov: a colour picker, as in Photoshop: tap it, then tap the painting; the button then holds that colour
   if (st.picked) { c.fillStyle = rgbS(st.picked); c.beginPath(); c.arc(68, 68, 22, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = '#5a4a3a'; c.stroke(); }
   c.save(); c.translate(44, 52); c.rotate(Math.PI / 4); c.fillStyle = st.picking ? '#c0601a' : '#3a2a1a'; // a pipette: bulb, collar, glass tube, tip
   c.beginPath(); c.roundRect(-9, -40, 18, 22, 8); c.fill(); c.fillRect(-12, -19, 24, 6); c.beginPath(); c.moveTo(-6, -13); c.lineTo(6, -13); c.lineTo(4, 22); c.lineTo(0, 32); c.lineTo(-4, 22); c.closePath(); c.fill(); c.restore();
 }, () => { st.picking = !st.picking; if (!st.picking) peek.classList.add('hide'); if (st.tool === 'sticker') { st.tool = toolLayout.find((t) => t.tool !== 'sticker').tool; chooseBrush().then(refresh); } refresh(); });
-const trayBtns = STICKER_KINDS.map((k) => makeBtn(bottom, 'sticker-' + k, (c) => { c.save(); c.translate(50, 50); c.scale(38, 38); SKIN[k](c); c.restore(); }, (e) => newStickerDrag(e, k)));
+right.insertBefore(pickBtn, sizeBtn.nextSibling); // owner 3 Dec: the colour picker in the right-hand column, under the size, off the bottom edge
 makePots();
 function updateCursor() { // the pointer over the paper is the brush's size, in its colour (owner 21 Nov)
   if (st.picking) { // owner 21 Nov: the colour picker's own pointer, a pipette whose tip picks
@@ -590,7 +588,6 @@ function refresh() {
   buttons.find((o) => o.b === sizeBtn).draw = sizeDraw(st.size);
   for (const b of pots) b.classList.toggle('hide', sticker);
   palBtn.classList.toggle('hide', sticker); pickBtn.classList.toggle('hide', sticker);
-  for (const b of trayBtns) b.classList.toggle('hide', !sticker);
   sizeBtn.classList.toggle('hide', sticker); fillBtn.classList.toggle('hide', !outline.id);
   sizePots();
   for (const o of buttons) if (!o.inPop && !o.inGal && !o.b.classList.contains('hide')) drawIcon(o);
@@ -607,7 +604,7 @@ function layout() {
   const root = document.documentElement.style; root.setProperty('--b', b + 'px'); root.setProperty('--g', g + 'px'); root.setProperty('--pb', pb + 'px');
   root.setProperty('--ro', RING.off * b + 'px'); root.setProperty('--rw', RING.w * b + 'px'); root.setProperty('--up', RING.up);
   const n = toolLayout.length, tb = Math.min(b, Math.floor((vh - (n + 1) * g) / n)); root.setProperty('--tb', tb + 'px'); // owner 3 Dec: the tools in one column, smaller if the screen is short
-  left.style.right = (2 * g + b) + 'px'; right.style.right = g + 'px'; Object.assign(corner.style, { right: g + 'px', top: g + 'px' });
+  right.style.right = g + 'px'; Object.assign(corner.style, { right: g + 'px', top: g + 'px' });
   Object.assign(bottom.style, { right: (2 * g + b) + 'px', top: g + 'px', bottom: g + 'px', width: pb + 'px' });
   const x0 = g, x1 = vw - 3 * g - b - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
   const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - rw * s) / 2 - rx * s, T = y0 + (y1 - y0 - rh * s) / 2 - ry * s, cut = 'inset(' + [ry * s, (CW - rx - rw) * s, (CH - ry - rh) * s, rx * s].map((v) => v + 'px').join(' ') + ')';
@@ -934,6 +931,7 @@ window.__cb = { CW, CH, st, undoStack, get stickers() { return stickers; }, get 
   palIndex(n) { return PALETTES.findIndex((p) => p.name === n); }, color() { return colorOf(st.color).map((v) => Math.round(v * 255)); }, pal(i) { return PALETTES[i] && PALETTES[i].colors; },
   tools: () => toolLayout.map((t) => [t.tool, t.rows.flat()]), toolId, brushReady, brushId: () => brushFor && brushFor.id, // the tools and brushes, and the brush ready to paint
   size: () => brush && KritaBrush.sizeOf(brush, assets), opacity: () => brush && brush.opacity.value, speedCurve: () => ({ ...KritaBrush.speedCurve }), // the chosen brush's size and opacity now; the speed settings
+  brushValue: () => brush && { diameter: brush.tip.gen.diameter, ratio: brush.tip.gen.ratio, spacing: brush.tip.spacing, autoSpacingCoeff: brush.tip.autoSpacingCoeff, opacity: brush.opacity.value, flow: brush.flow.value, spray: !!brush.spray, scatter: !!(brush.scatter.on && (brush.scatterX || brush.scatterY)), density: brush.tip.density, randomness: brush.tip.randomness, dye: !!brush.dye, glaze: !!brush.glaze }, // the brush as made, to compare with the tools page it was chosen on
   outline: () => ({ id: outline.id, mode: outline.mode, filling, frame: outline.frame }), area: (x, y) => outline.area ? outline.area[Math.round(y) * CW + Math.round(x)] : 0, paper: PAPER, // the outline picture, its mode and areas
   count: async () => ((await req('readonly', (s) => s.getAll())) || []).length };
 </script>
