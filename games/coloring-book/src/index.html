@@ -55,8 +55,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #pages .card.folder{aspect-ratio:1;background:none;box-shadow:none;border:0;overflow:visible} /* owner 30 Nov: square folders, three a row */
 #pages .card.folder::before{content:'';position:absolute;inset:12%;background:#d9c7a7;border:calc(var(--b)*0.06) solid #3a2a1a;border-radius:calc(var(--b)*0.08)} /* the brown folder, smaller than the sheets: their corners stick out (owner 30 Nov) */
 #pages .card .sheet{position:absolute;height:45%;width:auto;background:#fff;box-shadow:0 0.3vh 0.9vh rgba(0,0,0,.5);border-radius:2px} /* four sheets thrown on the folder as one pile: two by two, overlapping in the middle, corners past the folder's edge (owner 30 Nov - 1 Dec) */
-#pages .card .sheet.s0{left:19%;top:11%;transform:rotate(-12deg)}#pages .card .sheet.s1{left:48%;top:9%;transform:rotate(10deg);z-index:2} /* the top right sheet lies on the bottom ones (owner 30 Nov) */
-#pages .card .sheet.s2{left:20%;top:35%;transform:rotate(-5deg)}#pages .card .sheet.s3{left:47%;top:34%;transform:rotate(6deg)} /* owner 3 Dec: the four sheets closer together up and down */
+#pages .card .sheet.s0{left:19%;top:8.3%;transform:rotate(-12deg)}#pages .card .sheet.s1{left:48%;top:6.3%;transform:rotate(10deg);z-index:2} /* the top right sheet lies on the bottom ones (owner 30 Nov) */
+#pages .card .sheet.s2{left:20%;top:46.7%;transform:rotate(-5deg)}#pages .card .sheet.s3{left:47%;top:45.7%;transform:rotate(6deg)} /* owner 3 Dec: rows a little closer (a fifth less apart than before) and the pile centred up and down, sticking out as much above as below */
 #pages .card .sheet.of1{left:30%!important;top:20%!important;height:60%}
 #pages .card canvas.add{position:absolute;top:10%;height:80%;width:auto;aspect-ratio:1;left:50%;transform:translateX(-50%)}
 #pages .card .bin{position:absolute;top:calc(var(--g)*0.5);right:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
@@ -626,11 +626,11 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
  3. Paint is kept inside one area: whatever a stroke paints outside the mask is put back as it was (keepInside, STROKE).
     The mask is the area plus the line pixels next to it (so no white gap shows between paint and line).
  4. Three modes (owner 3 Dec): free, a stroke paints anywhere under the lines; lock, a stroke locks the area it starts in; bucket, a tap paints the whole area
-    with the brush chosen, as a hand would: slanted strokes at the chosen size back and forth, none parallel to the last, each overlapping the last, one undo step for all of them.
+    with the brush chosen, as a hand would: one continuous irregular zigzag at the chosen size along the slant, each overlapping the last, one undo step for all of them.
  A new brush only has to be driven by startStroke / moveStroke / endStroke; nothing here changes. */
 const PAGES = /*%PAGES%*/[]; // { id: 'folder/name', cat: its folder, src: the page }, built into the game by build.py from lib/pages, easiest first in each folder
 const LINE_DARK = 200; // darker than this is line (a little generous, so a thin line scaled down stays closed)
-const FILL_SLANT = -35 * Math.PI / 180, FILL_GAP = 0.7, FILL_TURN = 8 * Math.PI / 180; // the fill's strokes: up to the right as a right hand colours (his picture owner-shots/2026-12-03-fill-natural.png), a band of 0.7 brush radii each, each turned up to 8 degrees off the slant
+const FILL_SLANT = -35 * Math.PI / 180, FILL_GAP = 0.7, FILL_OFF = 0.35; // the fill's zigzag: up to the right as a right hand colours (his picture owner-shots/2026-12-03-fill-natural.png), bands of 0.7 brush radii, each turn up to 0.35 of a band off its middle
 const UNDER_LINE = 2; // paint reaches this many pixels under the lines next to its area
 const outline = { id: null, mode: 'lock', line: null, area: null, box: [], maskFor: -1, frame: null, pageMask: null }; // frame: the page's place on the paper when its lines touch its edge (the paper is then the page), else null
 const EDGE = 0.01; // lines this close to the page's edge (a share of its size) touch it
@@ -694,29 +694,28 @@ function lockArea(a) { // part 3: the mask becomes area a (made only when a diff
   }
   clip = outline.mask;
 }
-function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole area as a hand colours it (owner 3 Dec: natural, not streaks across): slanted strokes back and forth, each overlapping the last, a few each frame so it shows as it goes
+function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole area as a hand colours it (owner 3 Dec: natural; one continuous zigzag, irregular): one stroke going up and down along the slant, band after band, each turn a little off, a stretch of it each frame so it shows as it goes
   const a = areaAt(p); if (!a || filling) return;
-  const b = outline.box[a], area = outline.area, R = SIZES[st.size], gap = R * FILL_GAP, rows = [];
+  const b = outline.box[a], area = outline.area, R = SIZES[st.size], gap = R * FILL_GAP;
   const ux = Math.cos(FILL_SLANT), uy = Math.sin(FILL_SLANT), nx = -uy, ny = ux; // along the strokes, and across them
-  const bands = new Map(); let t0 = Infinity; // each band of the area across the strokes: where along the strokes it has area
+  const bands = new Map(); let t0 = Infinity; // each band of the area across the strokes: from where to where along the strokes it has area
   for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) t0 = Math.min(t0, X * nx + Y * ny);
   for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) { if (area[Y * CW + X] !== a) continue;
-    const i = Math.floor((X * nx + Y * ny - t0) / gap); let l = bands.get(i); if (!l) bands.set(i, l = new Set()); l.add(Math.round(X * ux + Y * uy)); }
-  for (const i of [...bands.keys()].sort((m, n) => m - n)) { // its stretches, as strokes along the band's middle
-    const at = [...bands.get(i)].sort((m, n) => m - n), t = t0 + (i + 0.5) * gap;
-    for (let j = 0; j < at.length;) { let k = j; while (k + 1 < at.length && at[k + 1] - at[k] <= 2) k++; rows.push([at[j], at[k], t]); j = k + 1; } }
-  const pt = (sAlong, t) => ({ x: sAlong * ux + t * nx, y: sAlong * uy + t * ny });
-  if (!rows.length) return;
-  filling = true;
-  const speed = 550, step = 4; let at = performance.now(), first = true, k = 0; // a finger's usual speed (speedPress), so pressure and spacing are as a hand makes them
+    const i = Math.floor((X * nx + Y * ny - t0) / gap), s = X * ux + Y * uy, l = bands.get(i); if (l) { l[0] = Math.min(l[0], s); l[1] = Math.max(l[1], s); } else bands.set(i, [s, s]); }
+  const pt = (sAlong, t) => ({ x: sAlong * ux + t * nx, y: sAlong * uy + t * ny }), off = () => Math.random() * 2 - 1, path = [];
+  [...bands.keys()].sort((m, n) => m - n).forEach((i, k) => { // a hand's turn is never on the same spot: past the edge by a different amount, a little off the band's middle
+    const [s0, s1] = bands.get(i), t = t0 + (i + 0.5) * gap, over = () => R * (0.4 + 0.4 * Math.random()), ends = [pt(s0 - over(), t + off() * FILL_OFF * gap), pt(s1 + over(), t + off() * FILL_OFF * gap)];
+    if (k % 2) ends.reverse(); path.push(...ends); });
+  if (!path.length) return;
+  filling = true; lockArea(a);
+  const speed = 550, step = 4, perFrame = 1200; let at = performance.now(), j = 0, d = 0; // a finger's usual speed (speedPress), so pressure and spacing are as a hand makes them
   const next = () => {
-    for (let n = 0; n < 2 && k < rows.length; n++, k++) {
-      const [s0, s1, t] = rows[k], dir = k % 2 ? -1 : 1, sa = dir > 0 ? s0 - R / 2 : s1 + R / 2, sb = dir > 0 ? s1 + R / 2 : s0 - R / 2; // back and forth, as a hand colours
-      const tilt = Math.tan((Math.random() * 2 - 1) * FILL_TURN) * Math.abs(sb - sa), A = pt(sa, t - tilt / 2), B = pt(sb, t + tilt / 2); // a hand's stroke is never parallel to the last (owner 3 Dec)
-      lockArea(a); if (!startStroke(A, at, !first)) { clip = null; continue; } first = false;
-      const len = Math.hypot(B.x - A.x, B.y - A.y); for (let d = step; d <= len; d += step) { at += step / speed * 1000; moveStroke({ x: A.x + (B.x - A.x) * d / len, y: A.y + (B.y - A.y) * d / len }, at); }
-      endStroke(true); }
-    if (k < rows.length) requestAnimationFrame(next); else { filling = false; refresh(); }
+    for (let went = 0; went < perFrame && j + 1 < path.length;) {
+      if (j % 2 === 0 && d === 0) { if (stroke) endStroke(true); lockArea(a); startStroke(path[j], at, j > 0); } // a fresh brushful at the start of each pass, as a hand's brush would run dry (the zigzag goes on without a break)
+      const A = path[j], B = path[j + 1], len = Math.hypot(B.x - A.x, B.y - A.y);
+      if ((d += step) > len) { d -= len; j++; if (j % 2 === 0) d = 0; continue; }
+      at += step / speed * 1000; went += step; moveStroke({ x: A.x + (B.x - A.x) * d / len, y: A.y + (B.y - A.y) * d / len }, at); }
+    if (j + 1 < path.length) requestAnimationFrame(next); else { endStroke(true); filling = false; refresh(); }
   };
   next();
 }
