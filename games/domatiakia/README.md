@@ -8,7 +8,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
 - **Take away**: drag it onto the shelf.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
-- **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room in the saved rooms) and folder (the saved rooms as a stack of cards, edges showing; tap one to go back into that room), palette (next colour theme), sun, half sun sinking behind a line (hand-drawn) and moon (Day, Evening, Night).
+- **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room in the saved rooms) and folder (the saved rooms as hexagons packed like a beehive, oldest first; tap one to go back into that room), palette (next colour theme), sun, half sun sinking behind a line (hand-drawn) and moon (Day, Evening, Night).
 - **Gear** (bottom left corner, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness. Kept on this PC.
 
 ## Rules (all numbers from the pack's own files)
@@ -28,10 +28,10 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - `WARNINGS.md`: traps found in this game.
 
 ## Checks
-`python3 tools/harness.py flows` (both flows side by side, about 25 s): the whole game in its order (game logic) and a seeded random play that checks the placement rules after every move.
+`python3 tools/harness.py flows` (about 40 s): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive).
 
 ## Now
-Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snapping with green/red ghosts, undo/redo, save/load, Day/Evening/Night with lamp lights and lamp shadows, owner's look settings.
+Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snapping with green/red ghosts, undo/redo, save/load, Day/Evening/Night with lamp lights and lamp shadows, owner's look settings, saved rooms as a beehive.
 
 ## Open
 - Lamps: each lamp also fills the room with bounced light (reflectance 0.5); the pool right next to a lamp on the floor stays softer but visible.
@@ -41,6 +41,5 @@ Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snap
 
 ## Task list
 - [ ] Owner picks his look in the gear panel (bounced light now too strong: 3 lamps light the room like day); his picks become the game's defaults.
-- [ ] Saved rooms: restack the cards like the owner's reference picture (hexagon room tiles packed like a beehive, one beside and above the other).
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.

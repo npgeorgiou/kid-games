@@ -22,8 +22,8 @@
   #bar button:active,#b-settings:active{transform:scale(.94)} #bar button.on,#b-settings.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
   #bar button:disabled{filter:grayscale(1);opacity:.45}
   #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:8px;bottom:8px;z-index:2;color:#6b6b6b}   /* the owner's, out of the way in the corner */
-  #library{position:fixed;z-index:3;left:8px;top:100px;bottom:8px;right:calc(var(--shelf-w) + 24px);background:rgba(58,36,18,.35);border-radius:16px}
-  #library[hidden]{display:none} #library .card{position:absolute;left:50%;width:280px;border:8px solid #fff;border-radius:8px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+  #library{position:fixed;z-index:3;left:8px;top:100px;bottom:8px;right:calc(var(--shelf-w) + 24px);border-radius:16px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+  #library[hidden]{display:none} #library{overflow-y:auto;touch-action:pan-y;background:linear-gradient(var(--sky-top),var(--sky-horizon))} #library .card{position:absolute}
   #settings{position:fixed;z-index:4;left:8px;width:520px;overflow:auto;background:#f6ecd9;color:#3a2412;border-radius:16px;padding:12px 18px;box-sizing:border-box;box-shadow:0 6px 14px rgba(0,0,0,.35);touch-action:pan-y}
   #settings[hidden]{display:none} #settings>div{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:12px;min-height:48px;font-size:18px}
   #settings input{width:100%;height:44px;accent-color:#7a4b28;touch-action:none} #settings .value{text-align:right;font-variant-numeric:tabular-nums}
@@ -499,11 +499,15 @@ function fromLayout(L){ const uids=L.items.map(()=>nextUid++);
     else Object.assign(it,{at:"floor",x:e.p[0],z:e.p[2]});
     return it; }).filter(Boolean);
   return JSON.stringify({look:{theme:L.theme||"Honey",wall:L.wall||"Paint",floor:L.floor||"Planks",light:L.light||"Day"}, items:items.filter(it=>it.at!=="surface"||items.some(q=>q.uid===it.parent))}); }
-// SECTION: LIBRARY -- saved rooms (owner 3 Dec, his pick A): the floppy keeps the room and its picture; the folder shows them as a
-// stack of cards lying on each other with their edges showing, newest on top; a tap on a card brings its room back
-const LIBRARY_KEY = "domatiakia-rooms", libraryEl = document.getElementById("library"), CARD_W = 280, CARD_EDGE = 76;   // an edge as tall as a touch target (ui guide: 75 px)
+// SECTION: LIBRARY -- saved rooms (owner 3 Dec, his pick A): the floppy keeps the room and its picture; the folder shows them packed like a
+// beehive (owner 3 Dec, his hex-room picture), oldest first; a tap on a room brings it back. The hive:
+//  1. a room seen from the corner is a hexagon: the outline of its box, filled exactly by its floor and two walls (roomHex);
+//  2. a picture frames that box as layout() does, so the hexagon's place in any picture follows from the picture's shape alone;
+//  3. a hexagon whose opposite sides are parallel tiles the plane by sliding (the standard hex grid): each room is cut to its hexagon and
+//     set on the grid whose steps are sums of two neighbouring corners, every other row shifted back half a step.
+const LIBRARY_KEY = "domatiakia-rooms", libraryEl = document.getElementById("library"), CARD_W = 280, PICTURE_W = 560, HEX_W = 260;   // the flying card, a kept picture, a room in the hive (px)
 const readLibrary = ()=>{ try{ return JSON.parse(localStorage.getItem(LIBRARY_KEY))||[]; }catch(e){ return []; } };
-function roomPicture(){ composer.render(); const src=renderer.domElement, c=document.createElement("canvas"); c.width=CARD_W; c.height=Math.round(CARD_W*src.height/src.width);
+function roomPicture(){ composer.render(); const src=renderer.domElement, c=document.createElement("canvas"); c.width=PICTURE_W; c.height=Math.round(PICTURE_W*src.height/src.width);
   const g=c.getContext("2d"), sky=getComputedStyle(document.body), grad=g.createLinearGradient(0,0,0,c.height);
   grad.addColorStop(0,sky.getPropertyValue("--sky-top")||"#78aadc"); grad.addColorStop(1,sky.getPropertyValue("--sky-horizon")||"#dce6ec");
   g.fillStyle=grad; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.85); }
@@ -513,13 +517,27 @@ function keepRoom(){ const pic=roomPicture(), rooms=readLibrary(); rooms.push({l
   const t0=performance.now(), step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/600), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, s=1-0.75*e;   // from the room to the folder, on an arc
     im.style.left=(r.left+r.width/2+(to.left+to.width/2-r.left-r.width/2)*e-CARD_W*s/2)+"px"; im.style.top=(r.top+r.height/2+(to.top+to.height/2-r.top-r.height/2)*e-80*Math.sin(Math.PI*e)-CARD_W*0.33*s)+"px";
     im.style.width=CARD_W*s+"px"; if(t<1) requestAnimationFrame(step); else im.remove(); }; requestAnimationFrame(step); sDrop(); }
-function toggleLibrary(){ if(!libraryEl.hidden){ libraryEl.hidden=true; drawBar(); return; }
-  const rooms=readLibrary(); if(!rooms.length){ sNo(); return; } libraryEl.innerHTML=""; libraryEl.hidden=false; sPick();
-  const box=libraryEl.getBoundingClientRect(), cardH=CARD_W*0.66, step=Math.min(CARD_EDGE,(box.height-cardH-32)/Math.max(1,rooms.length-1));
-  rooms.forEach((room,i)=>{ const c=document.createElement("img"); c.className="card"; c.src=room.pic; c.style.top=16+i*step+"px"; c.style.transform=`translateX(-50%) rotate(${(i%2?1:-1)*1.5}deg)`;
-    c.onclick=async ev=>{ ev.stopPropagation(); libraryEl.hidden=true; const before=snapshot(); await restore(fromLayout(room.layout)); record(before); sDrop(); };
-    libraryEl.appendChild(c); });
-  libraryEl.onclick=()=>{ libraryEl.hidden=true; drawBar(); }; drawBar(); }
+function roomHex(){ const b=new THREE.Box3().setFromObject(room); camera.updateMatrixWorld();   // the box's outline from the corner: top, then round clockwise
+  const corners=[[b.min.x,b.max.y,b.min.z],[b.max.x,b.max.y,b.min.z],[b.max.x,b.min.y,b.min.z],[b.max.x,b.min.y,b.max.z],[b.min.x,b.min.y,b.max.z],[b.min.x,b.max.y,b.max.z]];
+  const v=corners.map(c=>new THREE.Vector3(...c).applyMatrix4(camera.matrixWorldInverse)), xs=v.map(p=>p.x), ys=v.map(p=>p.y);
+  const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys), cx=(x0+x1)/2, cy=(y0+y1)/2;
+  return {w:x1-x0, h:y1-y0, pts:v.map(p=>[p.x-cx,p.y-cy])}; }                     // around its middle, camera units, y up
+async function toggleLibrary(){ if(!libraryEl.hidden){ libraryEl.hidden=true; drawBar(); return; }
+  const rooms=readLibrary(); if(!rooms.length){ sNo(); return; } libraryEl.innerHTML=""; libraryEl.hidden=false; sPick(); drawBar();
+  const hex=roomHex(), px=HEX_W/hex.w, P=hex.pts.map(([x,y])=>[x*px,-y*px]);      // the hexagon in screen pixels, y down
+  const sum=(i,j)=>[P[i][0]+P[j][0],P[i][1]+P[j][1]], across=sum(1,2), down=sum(2,3);   // to the room on the right, to the room below right
+  const shift=rooms.length>1?down[0]:0, W=libraryEl.clientWidth-shift;             // odd rows stand half a step to the right
+  const cols=Math.max(1,Math.floor((W-HEX_W)/across[0])+1), x0=(W-(cols-1)*across[0])/2, y0=16-Math.min(...P.map(p=>p[1]));
+  const cards=rooms.map(room=>{ const c=document.createElement("img"); c.className="card"; c.src=room.pic;
+    c.onclick=async ev=>{ ev.stopPropagation(); libraryEl.hidden=true; drawBar(); const before=snapshot(); await restore(fromLayout(room.layout)); record(before); sDrop(); };
+    libraryEl.appendChild(c); return c; });
+  await Promise.all(cards.map(c=>c.decode().catch(()=>{})));
+  cards.forEach((c,i)=>{ const r=Math.floor(i/cols), k=i%cols-Math.floor(r/2), a=c.naturalWidth/c.naturalHeight;   // k: steps across, rows shifted back
+    let pw=hex.w*ROOM_MARGIN, ph=hex.h*ROOM_MARGIN; if(pw/ph<a) pw=ph*a; else ph=pw/a;   // the picture's frame around the box, as layout() makes it
+    const x=x0+k*across[0]+r*down[0], y=y0+k*across[1]+r*down[1];
+    Object.assign(c.style,{width:pw*px+"px",height:ph*px+"px",left:x-pw*px/2+"px",top:y-ph*px/2+"px",
+      clipPath:"polygon("+hex.pts.map(([hx,hy])=>`${(hx/pw+0.5)*100}% ${(0.5-hy/ph)*100}%`).join(",")+")"}); });
+  libraryEl.onclick=()=>{ libraryEl.hidden=true; drawBar(); }; }
 function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(toLayout())); }catch(e){} }
 function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fromLayout(JSON.parse(s)) : null; }catch(e){ return null; } }
 
@@ -551,13 +569,14 @@ function toggleSettings(){ settingsEl.hidden=!settingsEl.hidden; settingsButton.
   settingsEl.style.maxHeight=settingsButton.getBoundingClientRect().top-8-top+"px"; drawSettings(); }
 
 // SECTION: RENDER -- fit the room, draw, ghosts
+const ROOM_MARGIN = 1.04;                                 // the room fills the picture but for this margin (game)
 function layout(){
   document.body.style.setProperty("--shelf-w",shelfW()+"px"); shelf.style.width=shelfW()+"px";
   const top=bar.getBoundingClientRect().bottom+8;                       // the room sits below the bar, never under it
   const w=innerWidth-shelfW()-24, h=innerHeight-top; renderer.domElement.style.top=top+"px"; renderer.setSize(w,h); composer.setSize(w,h);
   const box=new THREE.Box3().setFromObject(room), v=[]; camera.updateMatrixWorld();
   for(const x of [box.min.x,box.max.x]) for(const y of [box.min.y,box.max.y]) for(const z of [box.min.z,box.max.z]) v.push(new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));
-  const x0=Math.min(...v.map(p=>p.x)), x1=Math.max(...v.map(p=>p.x)), y0=Math.min(...v.map(p=>p.y)), y1=Math.max(...v.map(p=>p.y)), m=1.04;
+  const x0=Math.min(...v.map(p=>p.x)), x1=Math.max(...v.map(p=>p.x)), y0=Math.min(...v.map(p=>p.y)), y1=Math.max(...v.map(p=>p.y)), m=ROOM_MARGIN;
   const cx=(x0+x1)/2, cy=(y0+y1)/2; let hw=(x1-x0)/2*m, hh=(y1-y0)/2*m; if(hw/hh<w/h) hw=hh*w/h; else hh=hw*h/w;
   Object.assign(camera,{left:cx-hw,right:cx+hw,top:cy+hh,bottom:cy-hh}); camera.updateProjectionMatrix();
 }

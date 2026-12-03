@@ -222,7 +222,31 @@ def f_lamp_glow(q):  # short look test, owner 3 Dec: "does this look natural ...
     near, far = lum([2.5, 0, 2.0]), lum([3.5, 0, 2.0])
     report(far >= near * 0.4, 'a lamp lights the whole room, not a pool', 'near %.0f, far %.0f' % (near, far))
 
-FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stacked "like the owner's hex-room picture": every room is a
+    # hexagon (its outline seen from the corner), packed like a beehive, one beside and above the other: no two overlap, each touches another
+    tap(q, '#b-save'); place(q, 'CI_Kitchen_Stool', [1.0, 0, 1.0]); tap(q, '#b-save'); tap(q, '#b-clear'); tap(q, '#b-save'); tap(q, '#b-load')
+    hexes = q.eval_on_selector_all('#library .card', """cs=>cs.map(c=>{ const r=c.getBoundingClientRect(), m=getComputedStyle(c).clipPath.match(/[-\\d.]+%/g)||[];
+        const v=m.map(x=>parseFloat(x)/100); const pts=[]; for(let i=0;i+1<v.length;i+=2) pts.push([r.left+v[i]*r.width, r.top+v[i+1]*r.height]); return pts; })""")
+    def clip(P, Q):  # the part of convex polygon P inside convex polygon Q (Sutherland-Hodgman), Q counter-clockwise or clockwise
+        sgn = 1 if area(Q) > 0 else -1
+        for i in range(len(Q)):
+            a, b = Q[i], Q[(i + 1) % len(Q)]; side = lambda p: sgn * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]))
+            out = []
+            for j in range(len(P)):
+                c, d = P[j], P[(j + 1) % len(P)]; sc, sd = side(c), side(d)
+                if sc >= 0: out.append(c)
+                if sc * sd < 0: t = sc / (sc - sd); out.append([c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t])
+            P = out
+            if not P: break
+        return P
+    def area(P): return sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P))) / 2 if len(P) > 2 else 0
+    six = all(len(h) == 6 for h in hexes)
+    overlap = max([abs(area(clip(hexes[i], hexes[j]))) / abs(area(hexes[i])) for i in range(len(hexes)) for j in range(i + 1, len(hexes))] or [1]) if six else 1
+    near = lambda h, g: sum(1 for p in h if any(abs(p[0] - o[0]) < 2 and abs(p[1] - o[1]) < 2 for o in g)) >= 2   # a shared edge: two corners in common
+    touch = six and all(any(near(h, g) for g in hexes if g is not h) for h in hexes)
+    report(len(hexes) == 3 and six and overlap < 0.01 and touch, 'saved rooms are hexagons packed like a beehive', (len(hexes), six, round(overlap, 3), touch))
+
+FLOWS = {'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
