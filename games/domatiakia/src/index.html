@@ -80,7 +80,11 @@ const SETTINGS = [
   {key:"colour", label:"Colour strength", min:0, max:2, step:0.05, def:1.2},         // saturation of the finished picture
   {key:"glow", label:"Glow", min:0, max:1, step:0.02, def:0.02},                      // bloom (three.js UnrealBloomPass), its strength
   {key:"background", label:"Background", choices:["Sky","Grey"], def:"Grey"},       // the preset's sky, or one calm grey
-  {key:"walls", label:"Wall thickness", min:1, max:4, step:0.25, def:2}];          // the pack's wall thickness times this, inner face kept
+  {key:"walls", label:"Wall thickness", min:1, max:4, step:0.25, def:2},           // the pack's wall thickness times this, inner face kept
+  // owner 3 Dec ("yes, add all suggestions"), each starting off
+  {key:"outline", label:"Outline (cm)", min:0, max:5, step:0.1, def:0},           // a black line round every item (inverted hull), its width
+  {key:"walltops", label:"Light wall tops", min:0, max:1, step:0.05, def:0},     // a light cap on the walls' tops, how strong
+  {key:"tint", label:"Cool / warm", min:-1, max:1, step:0.05, def:0}];             // the whole picture bluer (-) or warmer (+)
 const SETTINGS_KEY = "domatiakia-settings", CALM_GREY = "#d6d4d0";
 const settings = (()=>{ let kept={}; try{ kept=JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}; }catch(e){}
   return Object.fromEntries(SETTINGS.map(s=>[s.key, s.key in kept? kept[s.key] : s.def])); })();
@@ -124,9 +128,11 @@ outline.visibleEdgeColor.set("#ffffff"); outline.hiddenEdgeColor.set("#ffffff");
 // the owner's look passes (SETTINGS): ambient occlusion on screen, glow, then colour strength on the finished picture
 const corners = new THREE.GTAOPass(scene, camera, 1, 1); corners.output = THREE.GTAOPass.OUTPUT.Default;
 const glow = new THREE.UnrealBloomPass(new THREE.Vector2(1,1), 0, 0.2, 1.0);   // only light brighter than white (lamp bulbs, sunlit spots) glows
-const colourStrength = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},amount:{value:1}}, vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-  fragmentShader:"uniform sampler2D tDiffuse;uniform float amount;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float l=dot(c.rgb,vec3(0.2126,0.7152,0.0722));gl_FragColor=vec4(mix(vec3(l),c.rgb,amount),c.a);}"});   // saturation, Rec. 709 luminance
-composer.addPass(corners); composer.addPass(outline); composer.addPass(glow); composer.addPass(new THREE.OutputPass()); composer.addPass(colourStrength);
+const TINT_STEP = 0.08;                                    // the most a tint lifts red and lowers blue, or the other way (by eye)
+const colourGrade = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},amount:{value:1},tint:{value:0}}, vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float amount,tint;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float l=dot(c.rgb,vec3(0.2126,0.7152,0.0722));
+    gl_FragColor=vec4(mix(vec3(l),c.rgb,amount)*vec3(1.0+${TINT_STEP}*tint,1.0,1.0-${TINT_STEP}*tint),c.a);}`});   // saturation (Rec. 709 luminance), then warm or cool
+composer.addPass(corners); composer.addPass(outline); composer.addPass(glow); composer.addPass(new THREE.OutputPass()); composer.addPass(colourGrade);
 
 // SECTION: MATERIALS -- palette themes, the pack's surface look (patterns, wall finishes), glass, lamps, ghosts
 const texLoader = new THREE.TextureLoader();
@@ -187,7 +193,13 @@ const instance = id=>MODELS[id].clone(true);
 // SECTION: ROOM -- floor tiles of the floor finish, walls, window, door, end caps, dado rails for finishes that have them
 const room = new THREE.Group(); scene.add(room);
 const look = {theme:"Honey", wall:"Paint", floor:"Planks", light:"Day"};
-function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.piece=id; o.position.set(x,y,z); o.rotation.y=THREE.MathUtils.degToRad(rotDeg);
+// a wall's light top (owner's walltops setting): a flat cap over the piece's own top, as the walls in his reference pictures
+const WALL_TOP = new THREE.MeshStandardMaterial({color:"#f4f1ea", transparent:true});
+function wallTop(o){ const b=new THREE.Box3().setFromObject(o), size=b.getSize(new THREE.Vector3()), centre=b.getCenter(new THREE.Vector3());   // o still at the origin
+  const cap=new THREE.Mesh(new THREE.PlaneGeometry(size.x,size.z), WALL_TOP); cap.rotation.x=-Math.PI/2; cap.position.set(centre.x,b.max.y+0.002,centre.z); cap.raycast=()=>{}; return cap; }
+function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.piece=id;
+  if(id.startsWith("Wall_")) o.add(wallTop(o));
+  o.position.set(x,y,z); o.rotation.y=THREE.MathUtils.degToRad(rotDeg);
   if(id.startsWith("Wall_")){ o.scale.z=settings.walls; o.translateZ(IN*(1-settings.walls)); }   // thicker outwards: a wall's inner side is its +z, its inner face stays at IN
   room.add(o); return o; }
 async function buildRoom(){
@@ -267,8 +279,14 @@ function pose(it){
 const children = it=>placed.filter(c=>c.at==="surface"&&c.parent===it.uid);
 const family = it=>[it,...children(it).flatMap(family)];
 function sync(it,lift=0){ if(!it.obj) return; const p=pose(it); it.obj.position.set(p.x,p.y+lift,p.z); it.obj.rotation.y=rad(p.r); }
+// an item's outline (owner's outline setting): the inverted hull, the standard toon outline: each mesh drawn again in black, its back
+// faces only, pushed out along its normals by the outline's width, so a black rim shows round the item
+const OUTLINE = new THREE.MeshBasicMaterial({color:0x000000, side:THREE.BackSide}); OUTLINE.userData.width={value:0};
+OUTLINE.onBeforeCompile=sh=>{ sh.uniforms.width=OUTLINE.userData.width; sh.vertexShader="uniform float width;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ntransformed+=normalize(normal)*width;"); };
+function outlined(o){ const meshes=[]; o.traverse(m=>{ if(m.isMesh) meshes.push(m); });
+  for(const m of meshes){ const hull=new THREE.Mesh(m.geometry,OUTLINE); hull.raycast=()=>{}; m.add(hull); } return o; }
 async function makeObj(it){ await loadModel(it.id); if(it.obj||!placed.includes(it)) return;   // only items in the room are drawn
-  const o=instance(it.id); o.traverse(m=>{ m.userData.item=it; }); scene.add(o); it.obj=o; addLampLights(it); sync(it); updateLamps(); render(); }
+  const o=outlined(instance(it.id)); o.traverse(m=>{ m.userData.item=it; }); scene.add(o); it.obj=o; addLampLights(it); sync(it); updateLamps(); render(); }
 function dropObj(it){ if(it.obj){ scene.remove(it.obj); it.obj=null; it.lights=null; } }
 const surfRect = (c,s)=>{ const r=c.surfaces[s].rect; return {x0:r[0],x1:r[0]+r[2],z0:-(r[1]+r[3]),z1:-r[1]}; };
 
@@ -553,7 +571,8 @@ async function applySettings(){
   renderer.toneMappingExposure=settings.exposure; sun.shadow.radius=settings.softness;
   corners.enabled=settings.corners>0; corners.blendIntensity=settings.corners;
   glow.enabled=settings.glow>0; glow.strength=settings.glow;
-  colourStrength.enabled=settings.colour!==1; colourStrength.uniforms.amount.value=settings.colour;
+  colourGrade.enabled=settings.colour!==1||settings.tint!==0; colourGrade.uniforms.amount.value=settings.colour; colourGrade.uniforms.tint.value=settings.tint;
+  OUTLINE.visible=settings.outline>0; OUTLINE.userData.width.value=settings.outline/100; WALL_TOP.visible=settings.walltops>0; WALL_TOP.opacity=settings.walltops;
   if(room.children.some(o=>o.userData.piece&&o.userData.piece.startsWith("Wall_")&&o.scale.z!==settings.walls)){ await buildRoom(); layout(); }
   setLight(look.light);                                     // sun, sky fill, background, lamps, bounced light
 }

@@ -9,7 +9,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Take away**: drag it onto the shelf.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
 - **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room in the saved rooms) and folder (the saved rooms as hexagons in light frames packed like a beehive on dark grey, oldest first; tap one to go back into that room), palette (next colour theme), sun, half sun sinking behind a line (hand-drawn) and moon (Day, Evening, Night).
-- **Gear** (bottom left corner, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness. Starts at the owner's picks (3 Dec); a change is kept on this PC.
+- **Gear** (bottom left corner, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness, outline, light wall tops, cool/warm. Starts at the owner's picks (3 Dec); a change is kept on this PC.
 
 ## Rules (all numbers from the pack's own files)
 - Floor items stand on a 0.25 m grid and turn in 90 degree steps. Wall-backed items (cabinets, cookers...) that come within 0.3 m of a wall turn their back to it, stand flush, slide in 0.05 m steps and line up with a neighbour or the corner within 0.1 m.
@@ -40,7 +40,6 @@ Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snap
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
-- [ ] Look sliders: black outline on items, light wall tops, warm/cool tint (owner yes).
 - [ ] Tests take about 100 s each with the owner's look (ambient occlusion in software rendering): make them fast again.
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.

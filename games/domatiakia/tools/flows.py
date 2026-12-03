@@ -164,7 +164,8 @@ def f_whole_game(q):
     was = shown(); box = q.query_selector('#settings [data-setting=exposure] input').bounding_box(); y = box['y'] + box['height'] / 2
     finger(q, (box['x'] + 6, y), (box['x'] + box['width'] * 0.8, y)); slid = shown()
     q.reload(); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); tap(q, '#b-settings'); kept = shown()
-    want = ['sun', 'sky', 'lamp', 'bounce', 'corners', 'softness', 'exposure', 'colour', 'glow', 'background', 'walls']
+    # owner 3 Dec ("yes, add all suggestions"): sliders for a black outline on items, light wall tops and a warm or cool tint
+    want = ['sun', 'sky', 'lamp', 'bounce', 'corners', 'softness', 'exposure', 'colour', 'glow', 'background', 'walls', 'outline', 'walltops', 'tint']
     report(rows == want and slid != was and kept == slid, 'settings: the sliders, a picked look is kept', (rows, was, slid, kept))
 
 def f_random_play(q):  # seeded: items from random groups dropped at random spots, random taps; the rules hold after every move
