@@ -82,9 +82,7 @@ His final Krita brush set is the game's brushes, on plain paper, in tools and br
 
 - Outline pictures (30 Nov, no tests by his choice): lines on top, areas numbered when a page opens, lock and bucket modes (OUTLINE section); any brush that paints through pass() is kept inside the area. Wet watercolour that keeps running after a stroke is not kept inside the area. His 1259 pages are in 19 categories, sorted by their names; Ctrl+tap on a page (for him only) takes it out on this PC and logs `DELETE lib/pages/...` in the console, so it can be deleted from the repo; the game file is about 29 MB with them inside.
 
-Do next, in this order (his words are in the Task list):
-- Krita brushes page (on main): every Krita page test passes, the slowest brushes (Impasto, Rake) near 7 ms a frame, so a busy test machine can still push one over 8 ms. Next: his final brush set into the game, replacing its brushes, and the speed settings on the game page (Task list); then his 30 Nov list. The game's own tests rest until then (run by name). GitHub's test run is turned off on GitHub, so only the tests here run.
-- Watercolour brush library and look (his 25 Nov pages), then 17-21; crayon (22); marker (23); spray other shapes; slow separate tests; drying times; outline pictures later.
+Do next, in this order (his words are in the Task list): his yes on the brush picture colour; the page layout talk (A4, as big as every screen); the three outline modes and the natural fill; outline pages' canvas; folder pictures; faster wet brushes. Pull request 64 waits for his merge (GitHub's test run is off).
 
 ## Task list
 
