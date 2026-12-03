@@ -136,7 +136,14 @@ def f_random_play(q):  # seeded: items from random groups dropped at random spot
         worst += rule_breaks(q)
     report(not worst, 'random play keeps the placement rules', '%d items, %s' % (len(items(q)), worst[:3]))
 
-FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play}
+def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY REPRESENTATIVE items of each category"
+    seen = q.evaluate("""()=>[...document.querySelectorAll('#groups button')].map(b=>({g:b.dataset.group,
+        ids:[...b.querySelectorAll('img')].map(i=>i.dataset.id), drawn:[...b.querySelectorAll('img')].every(i=>i.naturalWidth>0)}))""")
+    rooms = dict(q.evaluate("()=>DATA.items.map(e=>[e.id,e.room])"))
+    bad = [b['g'] for b in seen if len(set(b['ids'])) != 4 or not b['drawn'] or any(rooms.get(i) != b['g'] for i in b['ids'])]
+    report(len(seen) == 9 and not bad, 'each group button shows 4 of its items', bad)
+
+FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)

@@ -10,7 +10,7 @@
   canvas{display:block;position:fixed;left:0;top:0}
   #shelf{z-index:2;position:fixed;right:12px;top:12px;bottom:10vh;background:#7a4b28;border-radius:18px;padding:6px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
   #groups{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-  #groups button{height:56px;border-radius:10px;border:none;background:#d9c4a3;padding:2px} #groups button.on{background:#f6ecd9} #groups img{height:50px}
+  #groups button{height:84px;border-radius:10px;border:none;background:#d9c4a3;padding:3px;display:grid;grid-template-columns:1fr 1fr;place-items:center} #groups button.on{background:#f6ecd9} #groups img{height:38px;width:38px;object-fit:contain}
   #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:2px;padding:6px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
   #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
   #shelf.drop{outline:5px solid #c0392b}
@@ -58,6 +58,12 @@ const LIFT = 0.04, FLIGHT_MS = 180;    // a held item floats this much; flights 
 const SUN_SCALE = 1.0, AMBIENT_SCALE = 1.6, LAMP_SCALE = 2.5;   // light strengths for three.js, set by eye against the pack's look (game)
 const SAVE_KEY = "domatiakia-v1";
 const GROUPS = ["Kitchen","Living","Bedroom","Bathroom","Kids","Office","Cafe","Bakery","Decor"];
+const GROUP_PICTURES = {                   // the 4 items that stand for each group on its button (owner 3 Dec: "4 very representative items")
+  Kitchen:["RangeCooker","Fridge_Retro","Kettle","Saucepan"], Living:["Sofa_ThreeSeat","Armchair_Wingback","Fireplace_Mantel","Lamp_Floor"],
+  Bedroom:["Bed_Double","Wardrobe_Double","Lamp_Bedside","AlarmClock"], Bathroom:["Bathtub_Clawfoot","Toilet","Basin_Pedestal","RubberDuck"],
+  Kids:["RockingHorse","TeddyBear","BunkBed","Ball"], Office:["Desk_Writing","Chair_Swivel","Typewriter","Globe"],
+  Cafe:["EspressoMachine","Table_Bistro","Cup_Saucer","BarStool"], Bakery:["Baguette_Basket","Croissant_Tray","DeckOven","Cake_Stand"],
+  Decor:["Plant_Monstera","Rug_Round","Frame_Medium","Clock_Round"]};
 const CAT = Object.fromEntries(DATA.items.map(e=>[e.id,e]));
 // the game's own tops, added to the catalog (owner 3 Dec, a test on the Stool): the pack gives seats none; this one is the model's flat
 // seat, measured from its mesh (a 0.28 m disc at 0.622 m), as the rect around it in the catalog's form
@@ -289,7 +295,7 @@ let group="Kitchen";
 function drawShelf(){
   const gs=document.getElementById("groups"); gs.innerHTML="";
   for(const g of GROUPS){ const b=document.createElement("button"); b.className=g===group?"on":""; b.dataset.group=g;
-    b.innerHTML=`<img src="${icon(DATA.items.find(e=>e.room===g).id)}">`; b.onclick=()=>{ group=g; drawShelf(); }; gs.appendChild(b); }
+    b.innerHTML=GROUP_PICTURES[g].map(n=>`<img src="${icon(`CI_${g}_${n}`)}" data-id="CI_${g}_${n}">`).join(""); b.onclick=()=>{ group=g; drawShelf(); }; gs.appendChild(b); }
   grid.innerHTML=""; grid.scrollTop=0;
   for(const e of DATA.items.filter(e=>e.room===group)){ const im=document.createElement("img"); im.src=icon(e.id); im.draggable=false; im.dataset.id=e.id;
     im.addEventListener("pointerdown",ev=>startNew(e.id,ev)); grid.appendChild(im); }
