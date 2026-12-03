@@ -196,6 +196,13 @@ def f_whole_game(q):
     # owner 3 Dec ("yes, add all suggestions"): sliders for a black outline on items, light wall tops and a warm or cool tint
     want = ['sun', 'sky', 'lamp', 'bounce', 'corners', 'softness', 'exposure', 'colour', 'glow', 'background', 'walls', 'outline', 'walltops', 'tint']
     report(rows == want and slid != was and kept == slid, 'settings: the sliders, a picked look is kept', (rows, was, slid, kept))
+    tap(q, '#b-settings')
+    # owner 3 Dec: "Exit button with a check before leaving, as the other games have": the first press asks (the button shows a check) and
+    # the game stays; unanswered, it goes back to the door; a second press while it asks leaves the game (the page starts again)
+    icon = lambda: q.eval_on_selector('#b-exit svg', 'e=>e.dataset.icon'); wait = q.evaluate("()=>CONFIRM_MS/GAME_SPEED")
+    door = icon(); tap(q, '#b-exit'); asks = icon(); stays = q.evaluate("()=>!!window.__dm"); q.wait_for_timeout(wait + 200); back = icon()
+    q.evaluate("()=>{ window.__still_here=true; }"); tap(q, '#b-exit'); q.click('#b-exit'); q.wait_for_function("()=>window.__dm&&__dm.ready&&!window.__still_here", timeout=20000)
+    report(door != asks and asks.endswith('checkmark') and stays and back == door, 'exit asks first, then leaves', (door, asks, back))
 
 def f_random_play(q):  # seeded: items from random groups dropped at random spots, random taps; the rules hold after every move
     rnd = random.Random(7); ids = q.evaluate("()=>DATA.items.filter(e=>e.placement!=='Wall').map(e=>e.id)"); worst = []
@@ -224,11 +231,15 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     lib = q.evaluate("()=>[...document.querySelectorAll('#bar button')].map(b=>[b.id,(b.querySelector('svg')||{dataset:{}}).dataset.icon||''])")
     odd = [k for k, i in lib if not i.startswith('at-icons/')]   # the light shows Day here; Evening's own picture: the light button step
     report(not odd, 'every bar button has an AT Icons icon', odd)
-    # owner 3 Dec (rule changed from "the bar is one row across the top"): "wtf is that you steal space from the room, put that on a left
-    # sidebar": the bar stands at the left edge, the room is drawn to its right, from the top of the screen
-    bar, room = q.evaluate("()=>[document.getElementById('bar').getBoundingClientRect().toJSON(), renderer.domElement.getBoundingClientRect().toJSON()]")
-    report(bar['left'] < 20 and bar['right'] <= room['left'] + 1 and room['top'] < 20, 'the bar is a left sidebar', (bar, room))
-    # owner 3 Dec: "sidebar must use all available vertical place"
+    # owner 3 Dec (rule changed from "a left sidebar", by his sketch): top left Exit, Save, Load; top right Undo, Redo; bottom left the
+    # settings gear with Palette below it; bottom right the light button; the right ones beside the shelf
+    at = q.evaluate("()=>Object.fromEntries(['b-exit','b-save','b-load','b-undo','b-redo','b-settings','b-theme','b-light'].map(i=>[i,document.getElementById(i).getBoundingClientRect().toJSON()]))")
+    vw, vh0, sl = q.viewport_size['width'], q.viewport_size['height'], q.query_selector('#shelf').bounding_box()['x']
+    row = lambda ids: all(abs(at[a]['top'] - at[b]['top']) < 2 and at[a]['right'] < at[b]['left'] for a, b in zip(ids, ids[1:]))
+    sketch = (row(['b-exit', 'b-save', 'b-load']) and at['b-exit']['left'] < 20 and at['b-exit']['top'] < 20 and row(['b-undo', 'b-redo']) and at['b-undo']['top'] < 20
+              and 0 < sl - at['b-redo']['right'] < 30 and at['b-settings']['left'] < 20 and abs(at['b-theme']['left'] - at['b-settings']['left']) < 2
+              and at['b-settings']['bottom'] <= at['b-theme']['top'] and vh0 - at['b-theme']['bottom'] < 20 and vh0 - at['b-light']['bottom'] < 20 and 0 < sl - at['b-light']['right'] < 30)
+    report(sketch, 'the buttons where his sketch puts them', at)
     sh, vh = q.query_selector('#shelf').bounding_box(), q.viewport_size['height']
     report(vh - (sh['y'] + sh['height']) <= 16, 'the shelf reaches the bottom of the screen', (round(sh['y'] + sh['height']), vh))
 
@@ -353,11 +364,16 @@ def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as th
     report(not off, 'the floor as thick as the walls', off)
 
 def f_save_look(q):  # short look test, owner 3 Dec: saving: "first a black outline round the room, then it shrinks into the floppy as now,
-    # and the room stays visible the whole time": every frame from the press until the copy is gone is read
+    # and the room stays visible the whole time": every frame from the press until the copy is gone is read; the page's clock is the
+    # test's (Playwright's clock), stepped a frame (16 ms) at a time, so a busy machine still sees every frame
+    q.clock.install()
     q.evaluate("""()=>{ window.__saw=[]; const cv=document.querySelector('canvas'); const look=()=>{ const f=document.querySelector('.flycard'), o=f&&f.querySelector('.outline');
         __saw.push([getComputedStyle(cv).opacity, !!f, !!o&&getComputedStyle(o).opacity>0.5, f? new DOMMatrix(getComputedStyle(f).transform).a : 0, f? f.getBoundingClientRect().toJSON() : null]);
         if(__saw.length<400) requestAnimationFrame(look); }; requestAnimationFrame(look); }""")
-    q.click('#b-save'); q.wait_for_function("()=>__saw.length>=400||(__saw.some(s=>s[1])&&!__saw[__saw.length-1][1])", timeout=10000)
+    q.click('#b-save')
+    for _ in range(400):
+        q.clock.run_for(16)
+        if q.evaluate("()=>__saw.length>=400||(__saw.some(s=>s[1])&&!__saw[__saw.length-1][1])"): break
     saw = q.evaluate("()=>__saw"); flying = [s for s in saw if s[1]]
     hidden = sum(1 for s in saw if float(s[0]) < 1)
     first_outline = next((k for k, s in enumerate(flying) if s[2]), None); first_shrink = next((k for k, s in enumerate(flying) if s[3] < 0.99), None)

@@ -14,13 +14,14 @@
   #groups button.on{background:#f6ecd9;transform:scale(1.06);box-shadow:0 4px 10px rgba(0,0,0,.35)} #groups img{width:36px;height:36px;object-fit:contain}
   #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(2,1fr);align-content:start;gap:8px;padding:8px;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:none}
   #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
-  #bar{z-index:2;position:fixed;left:8px;top:8px;width:160px;display:flex;flex-direction:column;gap:16px;pointer-events:none}   /* owner 3 Dec: a left sidebar, the room keeps the full height */
-  #bar .group{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
+  #bar{z-index:2;position:fixed;inset:0;pointer-events:none}   /* owner 3 Dec, his sketch: the buttons in the four corners, over the room */
+  #bar .group{position:absolute;display:flex;gap:8px;pointer-events:auto} #bar .tl{left:8px;top:8px} #b-exit{margin-right:24px} #bar .tr{top:8px;right:calc(var(--shelf-w) + 8px)}
+  #bar .bl{left:8px;bottom:8px} #bar .br{bottom:8px;right:calc(var(--shelf-w) + 8px)}
   #bar button,#b-settings{position:relative;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
   #bar button svg,#bar button>img,#b-settings svg{width:64px;height:64px;display:block;object-fit:contain}
   #bar button:active,#b-settings:active{transform:scale(.94)} #bar button.on,#b-settings.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
   #bar button:disabled{filter:grayscale(1);opacity:.45}
-  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:8px;bottom:8px;z-index:2;color:#6b6b6b}   /* the owner's, out of the way in the corner */
+  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:8px;bottom:92px;z-index:2;color:#6b6b6b}   /* the owner's, bottom left above the palette (his sketch; for now) */
   #library{position:fixed;z-index:3;inset:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;background:#3a3a3c}   /* the saved rooms alone on the screen */
   #library[hidden]{display:none} body.saved-rooms #bar,body.saved-rooms #shelf,body.saved-rooms #b-settings,body.saved-rooms #settings{display:none}
   #library .card{position:absolute;background:#eeece8} #library .card img{position:absolute;pointer-events:none}
@@ -7833,7 +7834,7 @@ function firstFree(it){ const c=C(it);
   if(c.placement==="Surface") for(const p of placed) for(let s=0;s<C(p).surfaces.length;s++){ const r=surfRect(C(p),s), pl=nearestFree(it,{at:"surface",parent:p.uid,s,x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2,r:0}); if(pl) return pl; }
   return nearestFree(it,{at:"floor",x:W/2,z:D/2,r:0}); }
 
-// SECTION: BAR -- all items, clear, undo, redo, save, load, theme, wall and floor finish, lighting
+// SECTION: BAR -- exit, save, load, all items, clear, undo, redo, theme, lighting; in the corners by the owner's sketch
 const bar=document.getElementById("bar");
 // the bar's icons: AT Icons (tools/icons/at-icons/addons/at-icons/control/<name>.svg), recoloured to the button's colour; a name with
 // a "/" is drawn by hand here (owner's yes, 3 Dec: no library has a sunset)
@@ -7850,19 +7851,24 @@ const BAR_ICONS = {
   settings:["cog", "0 0 16 16", "<path fill=\"currentColor\" d=\"M9 3.1c.638.129 1.231.38 1.756.727l1.488-1.487 1.414 1.414L12.17 5.24c.347.524.6 1.117.73 1.754h2.105v2H12.9a5 5 0 0 1-.724 1.755l1.489 1.49-1.414 1.413-1.487-1.487A5 5 0 0 1 9 12.899V15H7v-2.1a5 5 0 0 1-1.759-.73L3.76 13.653 2.345 12.24l1.482-1.483a5 5 0 0 1-.727-1.76H1.005v-2H3.1c.13-.64.383-1.235.732-1.76L2.352 3.753 3.766 2.34l1.483 1.483A5 5 0 0 1 7 3.1V1h2zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4\"/>"],
   plus:["plus", "0 0 16 16", "<path fill=\"currentColor\" d=\"M8 1a1 1 0 0 1 1 1v5h5a1 1 0 1 1 0 2H9v5a1 1 0 1 1-2 0V9H2a1 1 0 0 1 0-2h5V2a1 1 0 0 1 1-1\"/>"],
   trash_can:["trash_can", "0 0 16 16", "<path fill=\"currentColor\" d=\"M12.099 14.11a1 1 0 0 1-.995.89H4.897a1 1 0 0 1-.995-.89L3 6h10zM10 1a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v1H2V4a1 1 0 0 1 1-1h2V2a1 1 0 0 1 1-1zm0 1H6v1h4z\"/>"],
+  exit:["doorway_exit", "0 0 16 16", "<path fill=\"currentColor\" d=\"M6 1a5 5 0 0 1 5 5H9a3 3 0 0 0-6 0v9H1V6a5 5 0 0 1 5-5M11 15H9v-3h2z\"/><path fill=\"currentColor\" d=\"M11.293 6.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-2 2a1 1 0 1 1-1.414-1.414l.293-.293H6a1 1 0 0 1 0-2h5.586l-.293-.293a1 1 0 0 1 0-1.414\"/>"],
   checkmark:["checkmark", "0 0 16 16", "<path fill=\"currentColor\" d=\"M13.293 3.293a1 1 0 1 1 1.414 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L6 10.586z\"/>"],
   arrow_left:["arrow_left", "0 0 16 16", "<path fill=\"currentColor\" d=\"M7.293 1.293a1 1 0 1 1 1.414 1.414L4.414 7H14a1 1 0 0 1 0 2H4.414l4.293 4.293a1 1 0 0 1-1.414 1.414l-6-6a1 1 0 0 1 0-1.414z\"/>"],
   Night:["moon", "0 0 16 16", "<path fill=\"currentColor\" d=\"M9.571 1.18a7 7 0 1 1-8.39 8.391 6 6 0 1 0 8.39-8.39\"/>"]};
 const barIcon = k=>{ const [n,box,inner]=BAR_ICONS[k]; return `<svg data-icon="${n.includes("/")?n:"at-icons/"+n}" viewBox="${box}" width="64" height="64" fill="none">${inner}</svg>`; };
+// leaving (owner 3 Dec: "with a check before leaving, as the other games have"): the first press asks, the button showing a check, for
+// CONFIRM_MS; a second press then leaves: the library loads a game into its own page, so loading the page again shows the library
+let exitAsks=null;
+function exitPress(){ if(exitAsks){ location.reload(); return; } sPick(); exitAsks=setTimeout(()=>{ exitAsks=null; drawBar(); },CONFIRM_MS/GAME_SPEED); drawBar(); }
 function drawBar(){
-  bar.innerHTML=""; let group=null; const gap=()=>{ group=document.createElement("div"); group.className="group"; bar.appendChild(group); };
+  bar.innerHTML=""; let group=null; const gap=corner=>{ group=document.createElement("div"); group.className="group "+corner; bar.appendChild(group); };
   const add=(pic,fn,attrs={})=>{ const b=document.createElement("button"); b.innerHTML=barIcon(pic); b.onclick=fn; Object.assign(b,attrs); b.classList.add("i-"+pic); group.appendChild(b); return b; };
-  gap(); add("all",fillRoom,{id:"b-all"}); add("clear",clearRoom,{id:"b-clear"});
-  gap(); add("undo",undo,{id:"b-undo",disabled:!undoStack.length}); add("redo",redo,{id:"b-redo",disabled:!redoStack.length});
-  gap(); add("save",keepRoom,{id:"b-save"}); add("load",toggleLibrary,{id:"b-load",className:libraryEl.hidden?"":"on"});
+  gap("tl"); add(exitAsks?"checkmark":"exit",exitPress,{id:"b-exit"}); add("save",keepRoom,{id:"b-save"}); add("load",toggleLibrary,{id:"b-load",className:libraryEl.hidden?"":"on"});
+  add("all",fillRoom,{id:"b-all"}); add("clear",clearRoom,{id:"b-clear"});   // not in his sketch: kept top left for now
+  gap("tr"); add("undo",undo,{id:"b-undo",disabled:!undoStack.length}); add("redo",redo,{id:"b-redo",disabled:!redoStack.length});
   const themes=Object.keys(THEMES), lights=Object.keys(DATA.presets), next=(list,now)=>list[(list.indexOf(now)+1)%list.length];   // the next one, round and round
-  gap(); add("theme",()=>changeLook({theme:next(themes,look.theme)}),{id:"b-theme"});
-  add(look.light,()=>changeLook({light:next(lights,look.light)}),{id:"b-light"}).dataset.light=look.light;   // owner 3 Dec: one button, showing the light now
+  gap("bl"); add("theme",()=>changeLook({theme:next(themes,look.theme)}),{id:"b-theme"});
+  gap("br"); add(look.light,()=>changeLook({light:next(lights,look.light)}),{id:"b-light"}).dataset.light=look.light;   // owner 3 Dec: one button, showing the light now
 }
 const themeSwatch={};                                     // the paint pot's colour: the theme's wall colour (palette cell 16, the Paint finish's upper wall), read from the palette
 function readSwatches(){ for(const [n,s] of Object.entries(DATA.themes)){ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=256;
@@ -7904,7 +7910,7 @@ function fromLayout(L){ const uids=L.items.map(()=>nextUid++);
 //     room sits in a light frame of even width (its hexagon's sides moved in by HEX_FRAME), on dark grey.
 const LIBRARY_KEY = "domatiakia-rooms", ROOM_KEY = "domatiakia-room", libraryEl = document.getElementById("library");
 const SAVE_OUTLINE_PX = 6, SAVE_OUTLINE_MS = 300, SAVE_SHRINK_MS = 600;   // saving: the outline's width and how long it shows before the shrink (by eye)
-const PICTURE_W = 560, HIVE_COLS = 3, HEX_FRAME = 5, HOLD_MS = 600, CONFIRM_MS = 6000;   // a kept picture (px), rooms a row, the frame (px), a hold, the bin's wait for its second press (the colouring book's)
+const PICTURE_W = 560, HIVE_COLS = 3, HEX_FRAME = 5, HOLD_MS = 600, CONFIRM_MS = 6000;   // a kept picture (px), rooms a row, the frame (px), a hold, the wait for a second press of the bin or of Exit (the colouring book's)
 const writeLibrary = rooms=>{ try{ localStorage.setItem(LIBRARY_KEY,JSON.stringify(rooms)); return true; }catch(e){ return false; } };
 const readLibrary = ()=>{ let rooms=[]; try{ rooms=JSON.parse(localStorage.getItem(LIBRARY_KEY))||[]; }catch(e){}
   if(rooms.some(r=>!r.id)){ rooms.forEach((r,i)=>{ r.id=r.id||"room-"+Date.now()+"-"+i; }); writeLibrary(rooms); } return rooms; };   // rooms kept before they had their own save
@@ -7999,15 +8005,15 @@ function drawSettings(){ settingsEl.innerHTML="";
       input.onchange=()=>changeSetting(s.key,+input.value); row.append(input,value); }
     settingsEl.appendChild(row); } }
 function toggleSettings(){ settingsEl.hidden=!settingsEl.hidden; settingsButton.classList.toggle("on",!settingsEl.hidden); if(settingsEl.hidden) return;
-  settingsEl.style.left=bar.getBoundingClientRect().right+8+"px"; settingsEl.style.top="8px";   // beside the bar, over the room
+  settingsEl.style.left=settingsButton.getBoundingClientRect().right+8+"px"; settingsEl.style.top="8px";   // beside the gear, over the room
   settingsEl.style.maxHeight=innerHeight-16+"px"; drawSettings(); }
 
 // SECTION: RENDER -- fit the room, draw, ghosts
 const ROOM_MARGIN = 1.04;                                 // the room fills the picture but for this margin (game)
 function layout(){
   document.body.style.setProperty("--shelf-w",shelfW()+"px"); shelf.style.width=shelfW()+"px";
-  const left=bar.getBoundingClientRect().right+8;                       // the room sits right of the bar, never under it, the full height
-  const w=innerWidth-shelfW()-16-left, h=innerHeight; renderer.domElement.style.left=left+"px"; renderer.setSize(w,h); composer.setSize(w,h);
+  const left=0;                                                          // the room fills the screen left of the shelf; the buttons lie over its corners
+  const w=innerWidth-shelfW()-left, h=innerHeight; renderer.domElement.style.left=left+"px"; renderer.setSize(w,h); composer.setSize(w,h);
   const box=new THREE.Box3().setFromObject(room), v=[]; camera.updateMatrixWorld();
   for(const x of [box.min.x,box.max.x]) for(const y of [box.min.y,box.max.y]) for(const z of [box.min.z,box.max.z]) v.push(new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));
   const x0=Math.min(...v.map(p=>p.x)), x1=Math.max(...v.map(p=>p.x)), y0=Math.min(...v.map(p=>p.y)), y1=Math.max(...v.map(p=>p.y)), m=ROOM_MARGIN;
