@@ -19,9 +19,12 @@ def reload(q):  # S(x, y): what the paper shows at a full-paper point, for check
 def scr(q, x, y): return q.evaluate("([x,y])=>__cb.screenOf(x,y)", [x - q.ox, y - q.oy])
 
 def tap(q, bid):
-    opener = {'size': 'size', 'brush': 'brush', 'speed': 'speed'}.get(bid.split('-')[0]) if '-' in bid else None  # owner 21 Nov: sizes and brushes are chosen in a popup
-    if opener: p = q.evaluate("(id)=>__cb.btn(id)", opener); q.mouse.click(p[0], p[1]); time.sleep(0.1)
-    p = q.evaluate("(id)=>__cb.btn(id)", bid); q.mouse.click(p[0], p[1]); time.sleep(0.05)
+    opener = {'size': 'size', 'brush': 'tool', 'speed': 'speed'}.get(bid.split('-')[0]) if '-' in bid else None  # owner 21 Nov: sizes and brushes are chosen in a popup; owner 3 Dec: a tool's brushes open from the tool
+    if opener == 'tool': opener = q.evaluate("()=>__cb.toolId(__cb.st.tool)")
+    if opener and not q.evaluate("(id)=>__cb.btn(id)", bid): p = q.evaluate("(id)=>__cb.btn(id)", opener); q.mouse.click(p[0], p[1]); time.sleep(0.1)
+    p = q.evaluate("(id)=>__cb.btn(id)", bid)
+    if not p: raise RuntimeError('button %s not shown (tool %s, popup open: %s)' % (bid, q.evaluate("()=>__cb.st.tool"), q.evaluate("()=>!document.getElementById('pop').classList.contains('hide')")))
+    q.mouse.click(p[0], p[1]); time.sleep(0.05)
 
 def hold(q, bid, sec):
     p = q.evaluate("(id)=>__cb.btn(id)", bid); q.mouse.move(p[0], p[1]); q.mouse.down(); time.sleep(sec); q.mouse.up(); time.sleep(0.05)
@@ -60,13 +63,13 @@ def report(ok, name, seen): print('%-4s %-48s %s' % ('PASS' if ok else 'FAIL', n
 
 
 def f_undo(q):  # owner 21 Nov: undo takes back the last stroke exactly
-    tap(q, 'tool-basic-dry'); tap(q, 'color-2'); drag(q, [(200, 200), (600, 300)])
+    plain(q); tap(q, 'color-2'); drag(q, [(200, 200), (600, 300)])
     look = lambda: q.evaluate("()=>{const o=[];for(let y=80;y<520;y+=6)for(let x=180;x<620;x+=6)o.push(S(x,y));return o}")
     before = look(); tap(q, 'color-6'); drag(q, [(300, 100), (300, 500)]); crossed = look(); tap(q, 'undo'); time.sleep(0.2); after = look()
     report(after == before and crossed != before, 'undo takes back the last stroke exactly', 'pixels that differ from before the stroke: %d (the stroke changed %d)' % (sum(a != b for a, b in zip(after, before)), sum(a != b for a, b in zip(crossed, before))))
 
 def f_two_fingers(q):
-    tap(q, 'tool-basic-dry'); tap(q, 'color-1')
+    plain(q); tap(q, 'color-1')
     cdp = q.context.new_cdp_session(q)
     a = [(300, 300), (800, 700)]  # the fingers' paper points; each move is 8 screen pixels at his paper's scale (about 12 paper pixels)
     t = lambda typ, pts: cdp.send('Input.dispatchTouchEvent', {'type': typ, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in pts]})
@@ -87,7 +90,7 @@ def f_stickers(q):
     report(len(placed) == 1 and abs(placed[0][1] + q.ox - 800) < 5 and gone == 0, 'stickers: drag on, drag off', 'placed %s, after dragging off %d' % (placed, gone))
 
 def f_gallery(q):
-    tap(q, 'tool-basic-dry'); tap(q, 'color-5'); drag(q, [(200, 500), (450, 500)])  # simple paint never dries, so it shows the same before and after it is kept (acrylic's look changes as it dries)
+    plain(q); tap(q, 'color-5'); drag(q, [(200, 500), (450, 500)])  # simple paint never dries, so it shows the same before and after it is kept (acrylic's look changes as it dries)
     painted = shown(q, 400, 500); tap(q, 'new'); time.sleep(0.5)
     blank = shown(q, 400, 500); n = q.evaluate("()=>__cb.count()")
     tap(q, 'gallery'); time.sleep(0.4)
@@ -102,13 +105,13 @@ def f_gallery(q):
 
 
 def f_ctrl_z(q):  # owner 21 Nov: Ctrl+Z takes back; Ctrl+X does not
-    tap(q, 'tool-basic-dry'); tap(q, 'color-2'); drag(q, [(200, 300), (900, 300)]); painted = shown(q, 500, 300)
+    plain(q); tap(q, 'color-2'); drag(q, [(200, 300), (900, 300)]); painted = shown(q, 500, 300)
     q.keyboard.press('Control+x'); time.sleep(0.1); after_x = shown(q, 500, 300)
     q.keyboard.press('Control+z'); time.sleep(0.1); look = shown(q, 500, 300)
     report(lum(painted) < 150 and after_x == painted and lum(look) > 200, 'Ctrl+Z takes back the last stroke, Ctrl+X does nothing', 'painted %s, after Ctrl+X %s, after Ctrl+Z %s' % (painted, after_x, look))
 
 def f_load(q):  # owner 21 Nov: a tap gives a full brush; holding goes round a third, two thirds, full, a third...; a third looks washed out from the start
-    tap(q, 'tool-basic-dry'); levels = []
+    plain(q); levels = []
     for sec in (0.05, 0.6, 1.1, 1.6, 2.1): hold(q, 'color-6', sec); levels.append(q.evaluate("()=>__cb.st.load"))
     hold(q, 'color-6', 0.6); drag(q, [(200, 300), (500, 300)])
     hold(q, 'color-6', 0.05); drag(q, [(200, 600), (500, 600)])
@@ -135,7 +138,7 @@ def f_guide_menu(q):  # owner 21 Nov: the guide picture can be changed without a
     report(all(opts) and gone, 'guide picture: change, show or hide, remove', 'choices shown %s, removed %s' % (opts, gone))
 
 def f_undo_all(q):  # owner 21 Nov: undo goes all the way back (24 big strokes over a 640x384 paper: more changed tiles than the undo room on the graphics card holds, so old steps come back from memory)
-    tap(q, 'tool-basic-dry'); tap(q, 'size-4'); tap(q, 'color-1'); n = 24
+    plain(q); tap(q, 'size-4'); tap(q, 'color-1'); n = 24
     for k in range(n): drag(q, [(20, 40 + k * 13), (620, 60 + k * 13), (20, 80 + k * 13)], step=20)  # quick (1250 px/s) but below lifting off (owner 23 Nov: a flick lifts the brush)
     dark = lum(shown(q, 320, 50))
     for k in range(n): q.keyboard.press('Control+z'); time.sleep(0.15)
@@ -143,7 +146,7 @@ def f_undo_all(q):  # owner 21 Nov: undo goes all the way back (24 big strokes o
     report(dark < 80 and min(look) > 200, 'undo goes all the way back to the empty page', 'painted %d, after %d undos %s' % (dark, n, look))
 
 def f_delete(q):  # owner 21 Nov: delete the open picture, so a child cannot do it by accident (as the architects game's restart)
-    k = q.evaluate("()=>__cb.count()"); tap(q, 'tool-basic-dry'); tap(q, 'color-2'); drag(q, [(200, 300), (900, 300)]); saved(q, k + 1)  # the pictures kept before this one, then this one kept too
+    k = q.evaluate("()=>__cb.count()"); plain(q); tap(q, 'color-2'); drag(q, [(200, 300), (900, 300)]); saved(q, k + 1)  # the pictures kept before this one, then this one kept too
     n0 = q.evaluate("()=>__cb.count()"); tap(q, 'delete'); time.sleep(0.3); n1 = q.evaluate("()=>__cb.count()"); still = shown(q, 500, 300)
     time.sleep(6.3); tap(q, 'delete'); time.sleep(0.3); n2 = q.evaluate("()=>__cb.count()")
     tap(q, 'delete'); time.sleep(0.1); tap(q, 'delete'); time.sleep(0.6); n3 = q.evaluate("()=>__cb.count()"); look = shown(q, 500, 300)
@@ -151,19 +154,14 @@ def f_delete(q):  # owner 21 Nov: delete the open picture, so a child cannot do 
            'pictures before %d, after one press %d, after a press 6 s later %d, after two quick presses %d, the red line %s, page now %s' % (n0, n1, n2, n3, still, look))
 
 def f_delete_elsewhere(q):  # owner 21 Nov: after the first delete press, touching anywhere else takes the warning back
-    k = q.evaluate("()=>__cb.count()"); tap(q, 'tool-basic-dry'); tap(q, 'color-2'); drag(q, [(200, 300), (900, 300)]); saved(q, k + 1)
+    k = q.evaluate("()=>__cb.count()"); plain(q); tap(q, 'color-2'); drag(q, [(200, 300), (900, 300)]); saved(q, k + 1)
     tap(q, 'delete'); q.mouse.click(4, 4); time.sleep(0.1); tap(q, 'delete'); time.sleep(0.6); n = q.evaluate("()=>__cb.count()")
     report(n == k + 1, 'delete: a touch elsewhere takes the warning back', 'pictures before %d, after press, touch elsewhere, press: %d' % (k + 1, n))
 
 
-def f_canvas(q):  # owner 21 Nov: other canvases; the cotton canvas shows a woven surface (owner 21 Nov 17:26: linen removed)
-    tap(q, 'canvas'); tap(q, 'canvas-cotton'); time.sleep(0.5)
-    r = [lum(shown(q, 400 + x, 400)) for x in range(0, 40)]
-    report(q.evaluate("()=>__cb.st.canvas") == 'cotton' and max(r) - min(r) > 6, 'canvas: picking cotton gives a new page on cotton', 'canvas %s, light across 40 px %d..%d' % (q.evaluate("()=>__cb.st.canvas"), min(r), max(r)))
-
 
 FLOWS = {'undo': f_undo,
-         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'guide_menu': f_guide_menu, 'guide_place': f_guide_place, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere, 'canvas': f_canvas}
+         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'guide_menu': f_guide_menu, 'guide_place': f_guide_place, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere}
 
 # SECTION: PAPERS AND RUN -- each flow's test paper, the test-paper flow, the runner
 PAPER = {  # flow: (test paper, where it starts on the full paper); not named: 400x250 from the top left
@@ -171,10 +169,10 @@ PAPER = {  # flow: (test paper, where it starts on the full paper); not named: 4
     'stickers': ('400x250', (600, 375)), 'gallery': ('400x250', (100, 375)), 'ctrl_z': ('800x120', (150, 240)),
     'load': ('400x420', (150, 240)), 'undo_all': ('640x384', (0, 0)),
     'delete': ('800x250', (150, 175)), 'delete_elsewhere': ('800x250', (150, 175)),
-    'canvas': ('400x250', (200, 250)), 'picker': ('400x300', (250, 250)), 'picker_shows': ('500x200', (250, 200))}
+    'picker': ('400x300', (250, 250)), 'picker_shows': ('500x200', (250, 200))}
 
 def f_test_paper(q):  # owner 21 Nov: tests on a smaller paper: the page takes its size from the address, and a stroke lands where it is drawn
-    tap(q, 'tool-basic-dry'); tap(q, 'color-1'); drag(q, [(100, 125), (300, 125)])
+    plain(q); tap(q, 'color-1'); drag(q, [(100, 125), (300, 125)])
     size, on, off = q.evaluate("()=>[__cb.CW,__cb.CH]"), lum(shown(q, 200, 125)), lum(shown(q, 200, 40))
     report(size == [400, 250] and on < 80 and off > 200, 'test paper: 400x250 from the address, strokes land where drawn', 'paper %s, on the stroke %d, beside it %d' % (size, on, off))
 FLOWS['test_paper'] = f_test_paper
@@ -249,7 +247,7 @@ def run(names):  # owner 30 Nov: every test on every commit, all in under 60 s: 
 
 
 def f_picker(q):  # owner 21 Nov 17:26: a colour picker next to the palette: tap it, tap the painting, paint with that colour
-    tap(q, 'tool-basic-dry'); tap(q, 'size-2'); tap(q, 'color-2'); drag(q, [(300, 300), (600, 300)])
+    plain(q); tap(q, 'size-2'); tap(q, 'color-2'); drag(q, [(300, 300), (600, 300)])
     tap(q, 'color-6'); tap(q, 'pick'); s = scr(q, 450, 300); q.mouse.click(*s); time.sleep(0.1)
     drag(q, [(300, 450), (600, 450)]); a, b = shown(q, 450, 300), shown(q, 450, 450)
     report(max(abs(a[i] - b[i]) for i in range(3)) < 12, 'colour picker: the picked red paints red', 'picked from %s, painted %s' % (a, b))
@@ -261,7 +259,7 @@ def f_keep_amount(q):  # owner 21 Nov 17:26: with a paint amount chosen, choosin
 FLOWS.update({'picker': f_picker, 'keep_amount': f_keep_amount})
 
 def f_picker_shows(q):  # owner 21 Nov 18:29: the colour picker has its own pointer, and beside it a big swatch of the colour it would pick there
-    tap(q, 'tool-basic-dry'); tap(q, 'size-3'); tap(q, 'color-2'); drag(q, [(300, 300), (700, 300)])
+    plain(q); tap(q, 'size-3'); tap(q, 'color-2'); drag(q, [(300, 300), (700, 300)])
     brush = q.evaluate("()=>document.getElementById('paper').style.cursor")
     tap(q, 'pick'); s = scr(q, 500, 300); q.mouse.move(*s); time.sleep(0.2)
     own = q.evaluate("()=>document.getElementById('paper').style.cursor")
@@ -270,7 +268,7 @@ def f_picker_shows(q):  # owner 21 Nov 18:29: the colour picker has its own poin
 FLOWS['picker_shows'] = f_picker_shows
 
 def f_picker_touch(q):  # owner 24 Nov 16:56, point 1: the colour picker does not work on a touch screen (no mouse to move): a finger touches, slides onto the colour, lifts, and that colour paints
-    tap(q, 'tool-basic-dry'); tap(q, 'size-3'); tap(q, 'color-2'); drag(q, [(300, 300), (700, 300)]); tap(q, 'color-6'); tap(q, 'pick')
+    plain(q); tap(q, 'size-3'); tap(q, 'color-2'); drag(q, [(300, 300), (700, 300)]); tap(q, 'color-6'); tap(q, 'pick')
     cdp = q.context.new_cdp_session(q); t = lambda typ, pts: cdp.send('Input.dispatchTouchEvent', {'type': typ, 'touchPoints': [{'x': x, 'y': y, 'id': 0} for x, y in pts]})
     t('touchStart', [scr(q, 500, 150)]); time.sleep(0.05)
     for k in range(1, 11): t('touchMove', [scr(q, 500, 150 + k * 15)]); time.sleep(0.016)
@@ -415,7 +413,7 @@ def f_gallery_guide_hidden(q):  # owner 23 Nov: opening a kept picture that has 
     pt = q.evaluate("()=>__cb.btn('guide')")
     with q.expect_file_chooser(timeout=8000) as fc: q.mouse.move(*pt); q.mouse.down(); q.mouse.up()
     fc.value.set_files('owner-shots/2026-11-21-guide-yellow-building.jpg'); time.sleep(2)
-    tap(q, 'tool-basic-dry'); drag(q, [(50, 100), (300, 100)]); tap(q, 'new'); time.sleep(0.5)
+    plain(q); drag(q, [(50, 100), (300, 100)]); tap(q, 'new'); time.sleep(0.5)
     tap(q, 'gallery'); time.sleep(0.4)
     cards = q.evaluate("()=>[...document.querySelectorAll('#gal .card')].map(c=>{const r=c.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,c.classList.contains('cur')]})")
     old = [c for c in cards if not c[2]]; q.mouse.click(old[0][0], old[0][1]); time.sleep(0.8)
@@ -449,7 +447,7 @@ def drag_screen(q, s, step=9):  # screen points, at a finger's speed (step scree
     q.mouse.up(); time.sleep(0.1)
 
 def f_start_outside(q):  # owner 23 Nov: a stroke can start beside the paper and come in, painting from the edge on
-    tap(q, 'tool-basic-dry'); tap(q, 'color-6')
+    plain(q); tap(q, 'color-6')
     top = q.evaluate("()=>document.getElementById('paper').getBoundingClientRect().top"); x, _ = scr(q, 200, 0); _, y1 = scr(q, 200, 150)
     drag_screen(q, [(x, top - 5), (x, y1)])
     ys = [2, 20, 60, 120]; got = [round(lum(shown(q, 200, y))) for y in ys]
@@ -844,32 +842,34 @@ for tool, brushes in KC_TOOLS:
 
 # SECTION: HIS BRUSHES -- his final brush set in the game (owner 3 Dec): his tools and brushes (experiments/krita/candidates/list.json, his export), each
 # brush painting, the size buttons and mouse wheel as the size, the bucket as how much paint, and his speed settings on the game page
-BRUSHSET = json.loads((pathlib.Path(__file__).resolve().parent.parent / 'experiments' / 'krita' / 'candidates' / 'list.json').read_text(encoding='utf-8'))
+LAYOUT = [(t['tool'], [i for r in t['rows'] for i in r]) for t in json.loads((pathlib.Path(__file__).resolve().parent.parent / 'lib' / 'layout.json').read_text(encoding='utf-8')) if t['rows']]  # owner 3 Dec: his tools, each with its brushes in rows (acrylic and basic wet and dry, spray speckles and solid)
 def popup_ids(q, prefix): return q.evaluate("(p)=>[...document.querySelectorAll('#pop [data-id^=\"'+p+'\"]')].map(e=>e.dataset.id)", prefix)
+def plain(q):  # the plain digital brush: Basic's first brush (owner 3 Dec: Basic is one tool, a dry row then a wet row)
+    choose(q, 'Basic', 0)
 def choose(q, tool, k):  # his tool, then its brush k in the brush popup; waits until it can paint
-    tap(q, q.evaluate("(n)=>__cb.toolId(n)", tool)); tap(q, 'brush'); time.sleep(0.1); tap(q, 'brush-%d' % k)
+    tap(q, q.evaluate("(n)=>__cb.toolId(n)", tool)); tap(q, 'brush-%d' % k)  # tap opens the brush popup first
     q.wait_for_function("()=>__cb.brushReady()", timeout=30000)
 
-def f_brush_set(q):  # owner 3 Dec: his final brush set replaces the game's brushes: his tools, each with his brushes in his order
-    tools, seen = q.evaluate("()=>__cb.tools()"), []
+def f_brush_set(q):  # owner 3 Dec: his final brush set replaces the game's brushes: his tools, each with his brushes in his order (owner 3 Dec: in the layout's tools and rows)
+    tools, seen = [t for t in q.evaluate("()=>__cb.tools()") if t[1]], []
     for name, ids in tools:
-        tap(q, q.evaluate("(n)=>__cb.toolId(n)", name)); tap(q, 'brush'); time.sleep(0.1); seen.append(len(popup_ids(q, 'brush-'))); q.keyboard.press('Escape')
-    want = [(t, [p[2] for p in ps]) for t, ps in BRUSHSET]
+        tap(q, q.evaluate("(n)=>__cb.toolId(n)", name)); time.sleep(0.1); seen.append(len(popup_ids(q, 'brush-'))); q.keyboard.press('Escape')
+    want = LAYOUT
     report([(n, ids) for n, ids in tools] == [(t, ids) for t, ids in want] and seen == [len(ids) for _, ids in want], 'his brush set: his tools, each with his brushes in the brush popup',
            'tools %s, brushes in each popup %s (his %s)' % ([n for n, _ in tools], seen, [len(ids) for _, ids in want]))
 
 def brushes_paint(t):  # owner 3 Dec: every brush of his tool t paints where the finger goes, on bare paper, with a full bucket
     def f(q):
-        name, presets = BRUSHSET[t]; bare = []
+        name, presets = LAYOUT[t]; bare = []
         for k, p in enumerate(presets):
             x, y = 60 + (k % 9) * 170, 60 + (k // 9) * 140
             choose(q, name, k); tap(q, 'color-6')
             box = "([x,y])=>{const o=[];for(let i=-30;i<110;i+=3)for(let j=-30;j<=30;j+=3)o.push(S(x+i,y+j));return o}"
             b = q.evaluate(box, [x, y]); drag(q, [(x, y), (x + 80, y)]); a = q.evaluate(box, [x, y])
-            if sum(sum(abs(u - v) for u, v in zip(c, d)) > 12 for c, d in zip(a, b)) < 20: bare.append(p[2])
+            if sum(sum(abs(u - v) for u, v in zip(c, d)) > 12 for c, d in zip(a, b)) < 20: bare.append(p)
         report(not bare, 'his brushes paint: %s' % name, 'brushes that painted nothing %s of %d' % (bare, len(presets)))
     return f
-for t, (name, presets) in enumerate(BRUSHSET):
+for t, (name, presets) in enumerate(LAYOUT):
     FLOWS['brushes_%d' % t] = brushes_paint(t); PAPER['brushes_%d' % t] = ('1600x%d' % (140 * ((len(presets) + 8) // 9)), (0, 0))
 
 def f_sizes(q):  # owner 3 Dec: the size buttons are the brush's size; the mouse wheel goes a size up or down
@@ -901,7 +901,7 @@ STORY = ['two_fingers', 'start_outside', 'brush_set', 'sizes',                  
          'bucket', 'load', 'keep_amount', 'pot_selected', 'pot_on_top', 'pot_ring_inside', 'pots_bw', 'pots_bw_first', 'canvas_bigger',  # the colour buckets
          'palettes', 'pal_stripes', 'pal_dividers', 'pal_order', 'pal_spectrum', 'pal_keep_colours',  # the palette popup
          'picker', 'picker_shows', 'picker_touch',                                                     # the colour picker
-         'undo', 'ctrl_z', 'stickers', 'guide_place', 'guide_menu', 'pal_picture_only', 'esc', 'canvas',  # undo, stickers, guide picture, canvases
+         'undo', 'ctrl_z', 'stickers', 'guide_place', 'guide_menu', 'pal_picture_only', 'esc',  # undo, stickers, guide picture, canvases
          'gallery', 'gallery_guide_hidden', 'delete', 'delete_elsewhere', 'speed_settings']            # the gallery, deleting, keeping pictures, his speed settings
 STEPS = {n: FLOWS.pop(n) for n in STORY}
 
