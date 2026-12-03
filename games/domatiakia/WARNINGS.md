@@ -9,3 +9,4 @@
 - A ShaderPass copies its uniforms and drops render-target textures (they become null): set such a texture on the pass's own uniforms after making it.
 - Never put a // comment inside a GLSL line of a shader string: it hides the rest of that line from the compiler; use /* */.
 - Thin dark lines where wall or floor pieces meet are shadow acne from the pieces' hidden end faces: shadow normal bias cures them.
+- Never call a look fixed from a screenshot taken with default settings: check with the owner's own settings (his picks are the defaults) and at his screen size; the 3 Dec seam and floor-size claims were wrong on his screen.

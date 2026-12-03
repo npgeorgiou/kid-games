@@ -38,8 +38,20 @@ Prototype, playable: 288 items in 9 groups, a left sidebar (one light button ste
 - The pack's own glow numbers are not ported; the look is the owner's picks.
 - Stool seat top is a test; Storage Jars (0.294 m) are wider than the seat (0.28 m).
 - GitHub's tests never ran on PR #63; the owner merges it.
+- The owner's 3 Dec 22:41 batch (Task list, top) is not started.
 
 ## Task list
+- [ ] Seam where wall pieces meet still shows on the owner's screen (his look: shadow softness 12, corner darkening 0.85); find the real cause on his settings.
+- [ ] Floor patterns 1/3 bigger did not show on his screen: find why and make it show.
+- [ ] Strange line by the door (on the door wall's end, near the frame): find and remove.
+- [ ] Floor as thick as the walls.
+- [ ] Saving: first a black outline round the room, then it shrinks into the floppy as now, and the room stays visible the whole time.
+- [ ] Items visibly fly from the shelf into the room and back to the shelf (now they just appear).
+- [ ] Shelf: fixed size, flush to the right edge and top to bottom (no gaps), never grows or turns red when items are dragged onto it; no browser scroll bar.
+- [ ] Buttons in the screen corners (his sketch): top left Exit; top left after it Save, Load; top right Undo, Redo; bottom left the light (time) button, Palette above or beside it per sketch (P bottom left, sun above it); bottom right T = time? (check: his sketch has E, S, L top left; U, R top right; sun and P bottom left; T bottom right). The gear for the settings goes where the gear is now (temporary, to be deleted).
+- [ ] Exit button with a check before leaving, as the other games have.
+- [ ] Room pushed fully to the left; the free space on the right lets the shelf grow to 3 items a row with bigger group icons; a proper page layout for different screen sizes.
+- [ ] Group icons: pick each group's 4 items so each fills its quarter of the icon and is clearly visible, never small.
 - [ ] Owner's yes/no on: A) the bin deletes at once with undo instead of two presses; B) the gear behind a grown-up gate (two-finger hold); C) hold-to-delete stays the owner's.
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.
