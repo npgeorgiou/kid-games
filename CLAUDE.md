@@ -84,6 +84,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 ## Talking to the owner
 
 - **Never ask him about code, git or GitHub** (branches, conflicts, merges, pushes, access, checks): find the way that works, the one costing fewest tokens, and do it; tell him only what he will see (owner 30 Nov).
+- **Talk less (owner 3 Dec): every reply at most 5 short lines, under 60 words; a question is one line with its pick-one answers; no numbers, measurements, explanations or lists of what was checked unless he asks.**
 - English only. One short line per item, nothing else: what changed, the answer, or the yes/no question. No causes, explanations, how it was found or tested, reasoning, logs, recaps or offers unless he asks. The whole reply fits on a phone screen.
 - Game terms only: pieces, hand, button, test, map, what he sees. Never code names or internals.
 - Never contradict what he says he did or saw; an unknown cause is stated as unknown and found with a test.
