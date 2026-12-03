@@ -202,6 +202,12 @@ def f_lamp_glow(q):  # short look test, owner 3 Dec: "does this look natural ...
     c = scr(q, [2.0, 0, 2.0]); shot = Image.open(io.BytesIO(q.screenshot(clip={'x': c[0] - 150, 'y': c[1] - 60, 'width': 300, 'height': 160}))).convert('RGB')
     white = sum(1 for p in shot.getdata() if min(p) >= 250)
     report(white == 0, 'no pure white around a lamp at night', '%d white pixels' % white)
+    # owner 3 Dec: "the light is still too focused, as if it is thick light ... normal light": a shaded lamp lights the whole room
+    # (most of a room's lamp light is light bounced off its walls), so the floor 1.5 m away keeps a good part of the brightness at 0.5 m
+    # (measured here: 0.33 of it with the bulb's light alone, 0.46 with the bounced light)
+    lum = lambda w: (lambda c: sum(Image.open(io.BytesIO(q.screenshot(clip={'x': c[0] - 6, 'y': c[1] - 6, 'width': 12, 'height': 12}))).convert('L').getdata()) / 144)(scr(q, w))
+    near, far = lum([2.5, 0, 2.0]), lum([3.5, 0, 2.0])
+    report(far >= near * 0.4, 'a lamp lights the whole room, not a pool', 'near %.0f, far %.0f' % (near, far))
 
 FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 def run(names):

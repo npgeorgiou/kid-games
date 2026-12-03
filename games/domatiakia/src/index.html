@@ -91,10 +91,10 @@ const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1,1,1,-1,0.1,100);
 const CENTER = new THREE.Vector3(W/2, 1.0, D/2);
 camera.position.copy(CENTER).add(new THREE.Vector3(1, 0.82, 1).normalize().multiplyScalar(20)); camera.lookAt(CENTER);
-const hemi = new THREE.HemisphereLight(), ambient = new THREE.AmbientLight();
+const hemi = new THREE.HemisphereLight(), ambient = new THREE.AmbientLight(), bounce = new THREE.AmbientLight(0xffffff,0);   // bounce: lamp light off the walls
 const sun = new THREE.DirectionalLight(); sun.target.position.set(W/2,0,D/2);
 sun.castShadow = true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:0.5,far:30}); sun.shadow.bias=-0.0005;
-scene.add(hemi, ambient, sun, sun.target);
+scene.add(hemi, ambient, bounce, sun, sun.target);
 const composer = new THREE.EffectComposer(renderer);
 composer.addPass(new THREE.RenderPass(scene, camera));
 const outline = new THREE.OutlinePass(new THREE.Vector2(1,1), scene, camera);
@@ -200,6 +200,15 @@ function addLampLights(it){ const L=C(it).lamp; if(!L||!it.obj) return; it.light
   if(L.spot){ const l=new THREE.SpotLight(color(L.spot.color),0,L.spot.range,THREE.MathUtils.degToRad(L.spot.angle),0.36,L.spot.attenuation); l.position.fromArray(L.spot.p);
     l.target.position.fromArray(L.spot.p.map((v,i)=>v+L.spot.dir[i])); it.obj.add(l.target); l.castShadow=true; l.shadow.mapSize.set(512,512); l.shadow.bias=-0.002;
     l.userData.energy=L.spot.energy; l.userData.kind="spot"; it.obj.add(l); it.lights.push(l); } }
+// a lamp lights a room in two ways (owner 3 Dec: "normal light", not a thick pool):
+//  1. straight from the bulb: the pack's point and spot lights;
+//  2. bounced off the walls, ceiling and floor: the room's even fill, the standard lighting-design estimate for the light that has
+//     bounced at least once (flux x reflectance / (room surface x (1 - reflectance))), as a soft light everywhere in the room
+const ROOM_REFLECTANCE = 0.5;                   // the usual average for a living room (light ceiling, walls, darker floor)
+function bounceFill(lights){ const area=2*W*D+2*WALL_H*(W+D); let flux=0; const col=new THREE.Color(0,0,0);
+  for(const l of lights){ if(!l.visible) continue; const sr=l.isSpotLight? 2*Math.PI*(1-Math.cos(l.angle)) : 4*Math.PI, f=l.intensity*sr;
+    flux+=f; col.add(l.color.clone().multiplyScalar(f)); }
+  bounce.intensity=flux*ROOM_REFLECTANCE/(area*(1-ROOM_REFLECTANCE)); if(flux>0) bounce.color.copy(col.multiplyScalar(1/flux)); }
 function updateLamps(){
   const level=DATA.presets[look.light].lamp_level, lamps=placed.filter(p=>p.lights&&p.lights.length);
   const flat=p=>{ const q=pose(p); return (q.x-W/2)**2+(q.z-D/2)**2; };
@@ -207,6 +216,7 @@ function updateLamps(){
   for(const p of lamps) for(const l of p.lights){
     if(l.userData.kind==="point"){ l.intensity=l.userData.energy*level*LAMP_SCALE*(shaded.includes(p)?DATA.pointDim:1); l.visible=level>0; }
     else { l.visible=shaded.includes(p); l.intensity=l.userData.energy*level*LAMP_SCALE; } }
+  bounceFill(lamps.flatMap(p=>p.lights));
 }
 
 // SECTION: ITEMS -- where an item is, its footprint, the tops it carries
