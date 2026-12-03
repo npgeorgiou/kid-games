@@ -11,9 +11,8 @@
   #shelf{z-index:2;position:fixed;right:12px;top:12px;bottom:10vh;background:#7a4b28;border-radius:18px;padding:6px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
   #groups{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
   #groups button{height:56px;border-radius:10px;border:none;background:#d9c4a3;padding:2px} #groups button.on{background:#f6ecd9} #groups img{height:50px}
-  #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:6px;overflow:hidden;min-height:0}
-  #grid img{width:100%;height:100%;min-height:0;object-fit:contain;touch-action:none;-webkit-user-drag:none}
-  #pages{display:flex;gap:6px} #pages button{flex:1;height:52px;border-radius:12px;border:none;background:#f6ecd9;font-size:28px;color:#7a4b28} #pages button:disabled{opacity:.3}
+  #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:2px;padding:6px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+  #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
   #shelf.drop{outline:5px solid #c0392b}
   #bar{z-index:2;position:fixed;left:10px;top:10px;right:calc(var(--shelf-w) + 30px);display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
   #bar>*{pointer-events:auto}
@@ -25,7 +24,7 @@
 </head>
 <body>
 <div id="bar"></div>
-<div id="shelf"><div id="groups"></div><div id="grid"></div><div id="pages"><button id="up">▲</button><button id="down">▼</button></div></div>
+<div id="shelf"><div id="groups"></div><div id="grid"></div></div>
 <input id="file" type="file" accept=".json,application/json" hidden>
 <script>/*%THREE%*/</script>
 <script>window.DATA=/*%DATA%*/null;</script>
@@ -277,19 +276,19 @@ function placeAt(it,cx,cy){
   return snapPlace(it,{at:"floor",x:hp.x,z:hp.z,r:rr});
 }
 
-// SECTION: SHELF -- the item groups, pages, flying icons
+// SECTION: SHELF -- the item groups, one scrolling list per group, flying icons
 const shelf=document.getElementById("shelf"), grid=document.getElementById("grid");
 const icon = id=>"data:image/png;base64,"+DATA.icons[id];
-let group="Kitchen", page=0; const ROWS=4, PER_PAGE=3*ROWS;
+let group="Kitchen";
+// the shelf scrolls like a list (owner 3 Dec): a finger moving up or down scrolls it (the browser's own pan, touch-action: pan-y, which
+// cancels the pick-up); a finger moving sideways out to the room carries the item (standard technique for scroll lists with drag-out items)
 function drawShelf(){
   const gs=document.getElementById("groups"); gs.innerHTML="";
   for(const g of GROUPS){ const b=document.createElement("button"); b.className=g===group?"on":""; b.dataset.group=g;
-    b.innerHTML=`<img src="${icon(DATA.items.find(e=>e.room===g).id)}">`; b.onclick=()=>{ group=g; page=0; drawShelf(); }; gs.appendChild(b); }
-  const list=DATA.items.filter(e=>e.room===group), pages=Math.ceil(list.length/PER_PAGE); grid.innerHTML=""; grid.style.gridTemplateRows=`repeat(${ROWS},1fr)`;
-  for(const e of list.slice(page*PER_PAGE,(page+1)*PER_PAGE)){ const im=document.createElement("img"); im.src=icon(e.id); im.draggable=false; im.dataset.id=e.id;
+    b.innerHTML=`<img src="${icon(DATA.items.find(e=>e.room===g).id)}">`; b.onclick=()=>{ group=g; drawShelf(); }; gs.appendChild(b); }
+  grid.innerHTML=""; grid.scrollTop=0;
+  for(const e of DATA.items.filter(e=>e.room===group)){ const im=document.createElement("img"); im.src=icon(e.id); im.draggable=false; im.dataset.id=e.id;
     im.addEventListener("pointerdown",ev=>startNew(e.id,ev)); grid.appendChild(im); }
-  const up=document.getElementById("up"), down=document.getElementById("down");
-  up.disabled=page===0; down.disabled=page>=pages-1; up.onclick=()=>{ if(page>0){ page--; drawShelf(); } }; down.onclick=()=>{ if(page<pages-1){ page++; drawShelf(); } };
 }
 const overShelf=(x,y)=>{ const r=shelf.getBoundingClientRect(); return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; };
 function flyIcon(id,x0,y0){ const im=document.createElement("img"); im.className="fly"; im.src=icon(id); document.body.appendChild(im);

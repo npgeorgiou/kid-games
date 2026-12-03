@@ -10,7 +10,7 @@ def report(ok, name, seen): print('%-4s [%s] %-44s %s' % ('PASS' if ok else 'FAI
 
 # SECTION: HELPERS -- the page, the shelf, drags, what the room holds
 def open_page(b):
-    ctx = b.new_context(viewport={'width': 1280, 'height': 800}, accept_downloads=True)
+    ctx = b.new_context(viewport={'width': 1280, 'height': 800}, accept_downloads=True, has_touch=True)
     q = ctx.new_page(); q.goto(GAME.as_uri() + '?speed=8'); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
 def items(q): return q.evaluate("()=>__dm.items()")
 def item(q, id): return next((i for i in items(q) if i['id'] == id), None)
@@ -21,8 +21,12 @@ def settle(q, cond="()=>true"): q.wait_for_function(cond, timeout=8000, polling=
 def shelf_icon(q, id):  # open the item's group and page on the shelf, as he would, and return the icon's middle
     group = cat(q, id)['id'].split('_')[1]
     q.click('#groups button[data-group="%s"]' % group)
-    while not q.query_selector('#grid img[data-id="%s"]' % id): q.click('#down')
-    r = q.query_selector('#grid img[data-id="%s"]' % id).bounding_box(); return (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)
+    g, el = q.query_selector('#grid').bounding_box(), q.query_selector('#grid img[data-id="%s"]' % id)
+    for _ in range(40):  # scroll the shelf with the finger (wheel) until the picture is fully in view
+        r = el.bounding_box()
+        if r['y'] >= g['y'] and r['y'] + r['height'] <= g['y'] + g['height']: break
+        q.mouse.move(g['x'] + g['width'] / 2, g['y'] + g['height'] / 2); q.mouse.wheel(0, 120 if r['y'] > g['y'] else -120); q.wait_for_timeout(30)
+    return (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)
 def drag(q, a, b, steps=14):  # a finger drag: press, move in small steps, let go
     q.mouse.move(*a); q.mouse.down()
     for k in range(1, steps + 1): q.mouse.move(a[0] + (b[0] - a[0]) * k / steps, a[1] + (b[1] - a[1]) * k / steps)
@@ -31,6 +35,11 @@ def place(q, id, world):  # drag a new item from the shelf so its base lands on 
     drag(q, shelf_icon(q, id), scr(q, world)); q.wait_for_timeout(250)
 def grab_point(q, it):  # a point on the item itself: its base moved a little up into it
     p = it['pos']; return scr(q, [p['x'], p['y'] + min(0.3, cat(q, it['id'])['height'] / 2), p['z']])
+def finger(q, a, b, steps=16):  # a real finger stroke, as his touchscreen sends it: many close moves
+    cdp = q.context.new_cdp_session(q); t = lambda kind, pts: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': pts})
+    t('touchStart', [{'x': a[0], 'y': a[1]}])
+    for k in range(1, steps + 1): t('touchMove', [{'x': a[0] + (b[0] - a[0]) * k / steps, 'y': a[1] + (b[1] - a[1]) * k / steps}]); q.wait_for_timeout(16)
+    t('touchEnd', []); q.wait_for_timeout(250); cdp.detach()
 def tap_item(q, it): p = grab_point(q, it); q.mouse.click(*p); q.wait_for_timeout(150)
 def tap(q, sel): q.click(sel); q.wait_for_timeout(200)
 
@@ -58,6 +67,18 @@ def f_whole_game(q):
     # owner 3 Dec: all items of the pack on the shelf, but no ceiling lamps (the room has no ceiling)
     n = q.evaluate("()=>DATA.items.length"); ceil = q.evaluate("()=>DATA.items.filter(e=>e.placement==='Ceiling').length")
     report(n == 288 and ceil == 0, 'all items, no ceiling items', '%d items, %d ceiling' % (n, ceil))
+    # owner 3 Dec: "make sidebar scrollable, remove up/down arrows": the whole group is on one scrolling shelf, no arrows
+    q.click('#groups button[data-group="Kitchen"]'); shown = q.evaluate("()=>document.querySelectorAll('#grid img').length")
+    want = q.evaluate("()=>DATA.items.filter(e=>e.room==='Kitchen').length"); arrows = q.query_selector('#up') or q.query_selector('#down')
+    g = q.query_selector('#grid').bounding_box(); mid = (g['x'] + g['width'] / 2, g['y'] + g['height'] * 0.7)
+    finger(q, mid, (mid[0], mid[1] - 200)); scrolled = q.evaluate("()=>document.querySelector('#grid').scrollTop") > 0
+    report(shown == want and not arrows and scrolled and not items(q), 'the shelf scrolls with a finger, no arrows', (shown, want, bool(arrows), scrolled, len(items(q))))
+    # and a finger moving sideways out of the scrolled shelf still carries an item into the room (a floor item, so the floor takes it)
+    fl = q.evaluate("()=>DATA.items.filter(e=>e.room==='Kitchen'&&e.placement==='Floor').map(e=>e.id)")
+    pic = next(e for e in q.query_selector_all('#grid img') if e.get_attribute('data-id') in fl and e.bounding_box()['y'] > g['y'] and e.bounding_box()['y'] + e.bounding_box()['height'] < g['y'] + g['height'])
+    r = pic.bounding_box(); finger(q, (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2), scr(q, [1.0, 0, 3.0])); got = [i['id'] for i in items(q)]
+    report(got == [pic.get_attribute('data-id')], 'a finger drags an item out of the scrolled shelf', got)
+    tap(q, '#b-clear')
     # owner 3 Dec: "remove the auto-placement on click, only dragging": a tap on a shelf picture adds nothing
     q.mouse.click(*shelf_icon(q, 'CI_Kitchen_Kettle')); q.wait_for_timeout(250)
     report(len(items(q)) == 0, 'a tap on the shelf adds nothing', [i['id'] for i in items(q)])
