@@ -218,6 +218,15 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     rooms = dict(q.evaluate("()=>DATA.items.map(e=>[e.id,e.room])"))
     bad = [b['g'] for b in seen if len(set(b['ids'])) != 4 or not b['drawn'] or any(q.evaluate("(r)=>groupOf(r)", rooms.get(i)) != b['g'] for i in b['ids'])]
     report(len(seen) == 8 and not bad, 'each group button shows 4 of its items', bad)
+    # owner 3 Dec: "pick each group's 4 items so each fills its quarter of the icon and is clearly visible, never small": each picture is cut
+    # to its item (its long side spans the picture) and the item covers at least 40% of the square on that side (measured: a floor lamp
+    # covers 10%, a saucepan 31%, a cooker 74%)
+    q.wait_for_function("()=>[...document.querySelectorAll('#groups img')].every(i=>i.complete&&i.naturalWidth>0)", timeout=8000)
+    fill = q.evaluate("""()=>[...document.querySelectorAll('#groups img')].map(i=>{ const c=document.createElement('canvas'), w=c.width=i.naturalWidth, h=c.height=i.naturalHeight, g=c.getContext('2d');
+        g.drawImage(i,0,0); const a=g.getImageData(0,0,w,h).data; let n=0,x0=w,x1=-1,y0=h,y1=-1; for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(a[(y*w+x)*4+3]>40){ n++; x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }
+        const side=Math.max(w,h); return [i.dataset.id, Math.max(x1-x0+1,y1-y0+1)/side, n/(side*side)]; })""")
+    small = [(i[3:], round(sp, 2), round(cv, 2)) for i, sp, cv in fill if sp < 0.97 or cv < 0.4]
+    report(len(fill) == 32 and not small, 'every group picture fills its quarter', small)
     # owner 3 Dec: "make cafe and bakery one category"
     q.click('#groups button[data-group="Cafe"]'); shown = {rooms[e] for e in q.evaluate("()=>[...document.querySelectorAll('#grid img')].map(i=>i.dataset.id)")}
     report(shown == {'Cafe', 'Bakery'}, 'cafe and bakery are one group', shown)

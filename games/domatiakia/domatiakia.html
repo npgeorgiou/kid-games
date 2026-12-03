@@ -7421,11 +7421,13 @@ const SAVE_KEY = "domatiakia-v1";
 // (owner 3 Dec: "4 very representative items")
 const GROUPS = {Kitchen:["Kitchen"], Living:["Living"], Bedroom:["Bedroom"], Bathroom:["Bathroom"], Kids:["Kids"], Office:["Office"], Cafe:["Cafe","Bakery"], Decor:["Decor"]};
 const groupOf = room=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(room));
+// owner 3 Dec: "pick each group's 4 items so each fills its quarter of the icon and is clearly visible, never small": representative items
+// whose shape fills a square (their picture cut to the item covers 45% or more of it; a floor lamp covers 10%)
 const GROUP_PICTURES = {
-  Kitchen:["Kitchen_RangeCooker","Kitchen_Fridge_Retro","Kitchen_Kettle","Kitchen_Saucepan"], Living:["Living_Sofa_ThreeSeat","Living_Armchair_Wingback","Living_Fireplace_Mantel","Living_Lamp_Floor"],
-  Bedroom:["Bedroom_Bed_Double","Bedroom_Wardrobe_Double","Bedroom_Lamp_Bedside","Bedroom_AlarmClock"], Bathroom:["Bathroom_Bathtub_Clawfoot","Bathroom_Toilet","Bathroom_Basin_Pedestal","Bathroom_RubberDuck"],
-  Kids:["Kids_RockingHorse","Kids_TeddyBear","Kids_BunkBed","Kids_Ball"], Office:["Office_Desk_Writing","Office_Chair_Swivel","Office_Typewriter","Office_Globe"],
-  Cafe:["Cafe_EspressoMachine","Cafe_Cup_Saucer","Bakery_Croissant_Tray","Bakery_Cake_Stand"], Decor:["Decor_Plant_Monstera","Decor_Rug_Round","Decor_Frame_Medium","Decor_Clock_Round"]};
+  Kitchen:["Kitchen_RangeCooker","Kitchen_Fridge_Retro","Kitchen_Kettle","Kitchen_Toaster"], Living:["Living_Sofa_ThreeSeat","Living_Armchair_Wingback","Living_Fireplace_Mantel","Living_Piano_Upright"],
+  Bedroom:["Bedroom_Bed_Double","Bedroom_Wardrobe_Double","Bedroom_Chest_Tall","Bedroom_AlarmClock"], Bathroom:["Bathroom_Bathtub_Clawfoot","Bathroom_Toilet","Bathroom_Vanity_Basin","Bathroom_RubberDuck"],
+  Kids:["Kids_TeddyBear","Kids_BunkBed","Kids_ToyChest","Kids_Ball"], Office:["Office_Desk_Pedestal","Office_Bookcase_Glazed","Office_Typewriter","Office_Telephone_Rotary"],
+  Cafe:["Cafe_EspressoMachine","Cafe_PastryCase_Small","Cafe_Cup_Saucer","Bakery_Cake_Stand"], Decor:["Decor_Clock_Round","Decor_Frame_Medium","Decor_Plant_Cactus","Decor_Basket_Lidded"]};
 const CAT = Object.fromEntries(DATA.items.map(e=>[e.id,e]));
 // the game's own tops, added to the catalog (owner 3 Dec, a test on the Stool): the pack gives seats none; this one is the model's flat
 // seat, measured from its mesh (a 0.28 m disc at 0.622 m), as the rect around it in the catalog's form
@@ -7739,11 +7741,18 @@ let group="Kitchen";
 function drawShelf(){
   const gs=document.getElementById("groups"); gs.innerHTML="";
   for(const g of Object.keys(GROUPS)){ const b=document.createElement("button"); b.className=g===group?"on":""; b.dataset.group=g;
-    b.innerHTML=GROUP_PICTURES[g].map(n=>`<img src="${icon("CI_"+n)}" data-id="CI_${n}">`).join(""); b.onclick=()=>{ group=g; drawShelf(); }; gs.appendChild(b); }
+    for(const n of GROUP_PICTURES[g]){ const im=document.createElement("img"); im.dataset.id="CI_"+n; itemPicture("CI_"+n).then(src=>im.src=src); b.appendChild(im); }
+    b.onclick=()=>{ group=g; drawShelf(); }; gs.appendChild(b); }
   grid.innerHTML=""; grid.scrollTop=0;
   for(const e of DATA.items.filter(e=>GROUPS[group].includes(e.room))){ const im=document.createElement("img"); im.src=icon(e.id); im.draggable=false; im.dataset.id=e.id;
     im.addEventListener("pointerdown",ev=>startNew(e.id,ev)); grid.appendChild(im); }
 }
+// an item's picture cut to the item (the pack's pictures keep an empty margin round it), so a group button's quarter shows the item itself
+const cutPictures={};
+function itemPicture(id){ return cutPictures[id]||=new Promise(done=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"), w=c.width=im.width, h=c.height=im.height, g=c.getContext("2d");
+  g.drawImage(im,0,0); const a=g.getImageData(0,0,w,h).data; let x0=w,x1=0,y0=h,y1=0;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(a[(y*w+x)*4+3]>40){ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }
+  const cut=document.createElement("canvas"); cut.width=x1-x0+1; cut.height=y1-y0+1; cut.getContext("2d").drawImage(c,-x0,-y0); done(cut.toDataURL()); }; im.src=icon(id); }); }
 const overShelf=(x,y)=>{ const r=shelf.getBoundingClientRect(); return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; };
 // owner 3 Dec: "items visibly fly from the shelf into the room and back to the shelf": while a held item is not standing in the room its
 // picture is under the finger (holdPicture); let go on the shelf, the picture flies to the item's own picture there, or to its group's button

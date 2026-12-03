@@ -3,7 +3,7 @@
 Decorate a small room in 3D. The player drags furniture and things from a shelf into a 4 x 4 m room seen from above at an angle, puts things on tables and shelves, hangs things on the walls, turns them with a tap and drags them back to the shelf to take them away. All models are from the pack **Cozy Interiors + Builder** by SENDU (itch.io; licence: use inside finished games, never given away on their own).
 
 ## How to play
-- **Add**: drag a picture from the shelf into the room. The eight buttons down the shelf's left side are the item groups (kitchen, living room, bedroom, bathroom, kids, office, café and bakery, decor), each showing 4 of its items; slide the shelf up or down to see the rest.
+- **Add**: drag a picture from the shelf into the room. The eight buttons down the shelf's left side are the item groups (kitchen, living room, bedroom, bathroom, kids, office, café and bakery, decor), each showing 4 of its items, each cut to the item so it fills its quarter; slide the shelf up or down to see the rest.
 - **Move**: drag an item. While held it shows a green ghost where it fits and a red one where it does not, plus a faint copy where it will land if let go (the nearest free spot).
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
 - **Take away**: drag it onto the shelf; its picture flies back to its place there. A new item's picture follows the finger out of the shelf until the item stands in the room.
@@ -42,6 +42,5 @@ Prototype, playable: 288 items in 9 groups, a left sidebar (one light button ste
 
 ## Task list
 - [ ] Floor patterns 1/3 bigger did not show on his screen: find why and make it show.
-- [ ] Group icons: pick each group's 4 items so each fills its quarter of the icon and is clearly visible, never small.
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.
