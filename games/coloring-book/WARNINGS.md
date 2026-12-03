@@ -84,3 +84,5 @@
 - Marker dye: take the felt's heading from where it was a twelfth of its width away, not from the last dab: a finger shaking where it stops flips a per-dab heading and paints extra passes.
 - A play-through test that raises an error in its worker (StopIteration from next()) hangs the whole run instead of failing: give next() a default and report.
 - Tools page drawings: every band and box position must be whole pixels; a fractional row start makes present() draw the band shifted (lines looked missing until the paper was touched).
+- Lag at fast strokes cannot be seen with CDP mouse moves (each waits a frame) and shrinks at top speed (lowest pressure 0 makes dabs tiny): measure with synthetic PointerEvents carrying coalescedEvents, at about 6000 px a second (below the pressure drop).
+- The flows' tap('brush-N') opens the brush popup itself: tapping 'brush' before it closes the popup again.

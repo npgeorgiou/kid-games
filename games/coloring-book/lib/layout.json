@@ -1,0 +1,220 @@
+[
+ {
+  "tool": "Acrylic",
+  "rows": [
+   [
+    "C - RoughRake Blotch",
+    "D - Rough Grunge",
+    "Block_textured_1",
+    "Bristle_frottis",
+    "f)_Bristles-1_Details",
+    "f)_Bristles-4_Glaze",
+    "rbr) Roughbreeze",
+    "Rake_bristle_dry",
+    "g)_Dry_Bristles",
+    "f) Bristle Thick Textured - deevad 25"
+   ],
+   [
+    "GDquest_OilPaint",
+    "Bristles_textured",
+    "rbs) Havbris",
+    "i)_Wet_Bristles_Rough",
+    "Clooms dirty dry canvas brush",
+    "k) Blender Rake Smudge - deevad 25",
+    "Smudge_textured",
+    "k)_Blender_Textured_Soft",
+    "rbl) Rake",
+    "rbl) Rough"
+   ],
+   [
+    "m)_RGBA_03_Rake",
+    "memileo 01 Brush - Flat Tip",
+    "memileo 03 Knife - Grainy Grooves",
+    "memileo 04 Knife - Grainy Edge",
+    "memileo 05 Knife - Detail",
+    "memileo 06 Knife - Flow",
+    "memileo 10 Knife - Dabs",
+    "Clooms deep wet paint",
+    "Clooms dirty dry brush"
+   ]
+  ]
+ },
+ {
+  "tool": "Watercolour",
+  "rows": [
+   [
+    "PW5-07-dry-hairy",
+    "g) Water Edges - deevad 25",
+    "j)_Waterpaint_Hard_Edges",
+    "j)_WaterC_Basic_Lines-Wet-Pattern",
+    "j)_WaterC_Spread_WideArea",
+    "PW5-02-thin-sketchy",
+    "PW5-03-chinese-soft",
+    "PW5-11-cloudy",
+    "rwa) Aquapastel"
+   ]
+  ]
+ },
+ {
+  "tool": "Crayon (oil pastel) and chalk",
+  "rows": [
+   [
+    "h)_Chalk_Dirty_Area-Cover",
+    "Pastel_texture_large",
+    "Pastel_texture_thin",
+    "h)_Chalk_Grainy",
+    "h)_Chalk_Soft",
+    "rch) Smoothchalk",
+    "rch) Smudgechalk",
+    "d) Shape Blocker Textured - deevad 25"
+   ]
+  ]
+ },
+ {
+  "tool": "Pencil and charcoal",
+  "rows": [
+   [
+    "Clooms fine dry drawing",
+    "c2) Mechanical Pencil Detail - deevad 25",
+    "d) Charcoal Rock Soft - deevad 25",
+    "c)_Pencil-3_Large_4B",
+    "c)_Pencil-4_Soft",
+    "c)_Pencil-5_Tilted",
+    "c) SK3-08 B Tone",
+    "c) SK2-01 2B Details"
+   ]
+  ]
+ },
+ {
+  "tool": "Marker",
+  "rows": [
+   [
+    "inkP 15 Marker Medium",
+    "Block_tilt",
+    "e)_Marker_Chisel_Smooth",
+    "e)_Marker_Dry",
+    "Nylnook Poska Round",
+    "Nylnook Ink Large Charlie",
+    "Fill_block"
+   ]
+  ]
+ },
+ {
+  "tool": "Ink",
+  "rows": [
+   [
+    "c4) Bristles Lineart - deevad 25",
+    "deevad 1e inking gpen",
+    "GDquest_Ink_speed",
+    "Ink_ballpen",
+    "d)_Ink-8_Sumi-e",
+    "rin) Velvety Ink",
+    "Calligraphy_10degrees"
+   ]
+  ]
+ },
+ {
+  "tool": "Airbrush and spray",
+  "rows": [
+   [
+    "rbl) Speckles",
+    "Splatter_thin",
+    "Noise",
+    "y)_Spray_Dust-Dense",
+    "y)_Spray_Dust-Medium",
+    "rbl) Blur Noisy"
+   ],
+   [
+    "b)_Airbrush-Real",
+    "b)_Airbrush-Real_Grain",
+    "Rainbow airbrush",
+    "Clooms Overplash brush1"
+   ]
+  ]
+ },
+ {
+  "tool": "Textures",
+  "rows": [
+   [
+    "Rakurri_Blender_Frosty_backup_2020-06-05-212334",
+    "y) Textured Big Sponge - deevad 25",
+    "y) Textured Random Noise - deevad 25",
+    "GDquest_Rock_Texture_Details_Sharp",
+    "GDquest_texture_fabric",
+    "Splat_mix_cells",
+    "v)_Texture_Impressionism",
+    "y)_Texture_Large_Splat",
+    "y)_Texture_Reptile",
+    "rfr) Floof Stream Thin",
+    "rfr) Floofy Smudge",
+    "rfr) Fur Comb Blend",
+    "rfr) Fur Soft",
+    "rst) Dirt",
+    "rst) Grass Clover",
+    "rst) Grunge Cracks",
+    "rst) Leather",
+    "rst) Rock Cobble Flat",
+    "rst) Rock Cobble",
+    "y)_Screentone_Pressure",
+    "y)_Screentones_Regular",
+    "Textured_tilt",
+    "j)_Watercolor_Texture",
+    "j)_WaterC_Special_Splats",
+    "Rakurri_Blender_Branchy",
+    "Rakurri_Blender_Dirtysmooth"
+   ]
+  ]
+ },
+ {
+  "tool": "Basic",
+  "rows": [
+   [
+    "Basic_circle",
+    "Basic_tip_soft",
+    "b)_Basic-1",
+    "TheFlow_Concept_Gradient",
+    "Nylnook Basic Rotation",
+    "b3) Basic Oval Brush - deevad 25"
+   ],
+   [
+    "Blender_Blur",
+    "rbl) Blur",
+    "Smudge_soft"
+   ]
+  ]
+ },
+ {
+  "tool": "Effects",
+  "rows": [
+   [
+    "y) Squiggles - deevad 25",
+    "Gemstone refraction",
+    "key caps Copy",
+    "oct",
+    "t)_Shapes_Mecha",
+    "t)_Shapes_Rounded",
+    "t)_Shapes_Square",
+    "rbw) Abstractopolis",
+    "rbp) Squaredisplace",
+    "G - Foliage Scatter",
+    "deevad 6b stamp noise",
+    "deevad 6c stamp splat",
+    "GDquest_Special_Chains",
+    "GLITTER GEL PEN",
+    "Chromatic shards",
+    "Gemstone refraction rainbow",
+    "gemstone chunks",
+    "light burst",
+    "Texture_leaves_fuzzy",
+    "SFX_hearts",
+    "rbp) Diamondblend",
+    "rbp) Fyrverkeri",
+    "rbp) Vaskebjørn"
+   ]
+  ]
+ },
+ {
+  "tool": "sticker",
+  "rows": []
+ }
+]

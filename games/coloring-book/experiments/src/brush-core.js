@@ -1159,6 +1159,7 @@ const KritaBrush = (() => {
   const BAND = 16;  // rows a shown box spans at most
   const SPEED_REACH = 30;  // px of finger travel the speed is smoothed over
   const SPEED_CURVE = { from: 8700, to: 15000, low: 0, ease: 1.2 };  // his own settings (owner 2 Dec export)  // owner 1 Dec: full pressure up to `from` px/s, the lowest from `to` on, a smooth step between (smoothstep, flat at both ends), its way through bent by `ease` (t^ease: above 1 the drop starts more gently); he sets them on the tools page
+  const SPEED_SETTINGS = [['from', 'Drop starts at (px/s)', 0, 15000, 100], ['to', 'Lowest reached at (px/s)', 100, 15000, 100], ['low', 'Lowest pressure', 0, 1, 0.05], ['ease', 'Gentle start', 0.3, 4, 0.1]];  // his sliders for them: key, label, lowest, highest, step
   function stroke(layer, s, color, assets, pressure = 1, paintLoad = 1) {
     const W = layer.width, H = layer.height, L = layer.data, dirty = [W, H, -1, -1], dirtyRows = new Int32Array(H * 2).fill(-1);  // the box changed since last shown, and each row's changed [first, last] pixel
     const markRow = (y, x0, x1) => {
@@ -1294,5 +1295,27 @@ const KritaBrush = (() => {
     for (const b of [s, s.masking && s.masking.settings]) if (b && !b.marker && b.tip.type !== 'auto_brush') { const tip = brushOf(b, assets); if (tip.cells) for (const c of tip.cells) left.push(() => { c.pyr ||= pyramid(c.img); const own = c.pyr.nearest(tip.scale); c.pyr.level(own); for (let i = Math.max(0, own - 1); i < c.pyr.count; i++) left.push(() => c.pyr.level(i)); }); }  // one size up (a slow finger presses wider) and every smaller one
     return () => { const next = left.shift(); if (!next) return false; next(); return true; };
   }
-  return { fromPreset, stroke, prepare, warm, readGbr, readGih, useMixbox, modulateLightness, speedCurve: SPEED_CURVE };
+  // The everyday settings a player changes (owner's edicts 1 Dec): the size buttons are Krita's size; the bucket is how much paint.
+  const tipWidth = (s, assets) => { const a = assets[s.tip.file]; return a.gih ? a.gih.cells[0].w : (a.gbr || a.image).w; };  // a picture tip's own width in pixels
+  function sizeOf(s, assets) {  // Krita's size: the auto tip's diameter, the picture tip's scale times its width, the spray's or quick brush's diameter
+    return s.marker ? s.marker.diameter : s.spray ? s.spray.diameter : s.tip.type === 'auto_brush' ? s.tip.gen.diameter : tipWidth(s, assets) * s.tip.scale;
+  }
+  function resize(s, v, assets) {
+    if (s.marker) s.marker.diameter = v; else if (s.spray) { s.spray.diameter = v; s.sprayStep = v * 0.5 > 1 ? v * 0.5 * s.spray.spacing : 1; }  // KisSprayOpOption: the step follows the diameter
+    else if (s.tip.type === 'auto_brush') s.tip.gen.diameter = v; else s.tip.scale = v / tipWidth(s, assets);
+  }
+  function useBucket(s, opacity, level) {  // a bucket filled to level 0..1: the brush's opacity is that share of `opacity` (full is solid, a third see-through); a wet brush
+    s.opacity.value = opacity * level;     // also lays that share of fresh colour against mixing with what is under it (Krita's colour rate), and holds that much paint (stroke's paintLoad)
+    if (s.smudge) { s.smudge.colorRate.on = true; s.smudge.colorRate.value = level; s.smudge.rate.on = true; }
+  }
+  const unzip = async url => new Uint8Array(await new Response((await fetch(url)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  async function decodeAsset(name, url) {  // a tip or texture from its data URL: GIMP brushes (gbr, gih; gzipped) read by readGbr / readGih, pictures (png, svg) to pixels
+    if (/\.(gbr|gih)$/.test(name)) { const b = await unzip(url); return name.endsWith('.gih') ? { gih: readGih(b) } : { gbr: readGbr(b) }; }
+    const img = new Image(); img.src = url; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth || 256; c.height = img.naturalHeight || 256;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+    return { image: { w: c.width, h: c.height, px: x.getImageData(0, 0, c.width, c.height).data } };
+  }
+  const mixboxFrom = async b64 => useMixbox(await unzip('data:application/gzip;base64,' + b64));  // Mixbox's table as gzipped RGB bytes
+  return { fromPreset, stroke, prepare, warm, readGbr, readGih, useMixbox, mixboxFrom, modulateLightness, speedCurve: SPEED_CURVE, speedSettings: SPEED_SETTINGS, sizeOf, resize, useBucket, decodeAsset };
 })();

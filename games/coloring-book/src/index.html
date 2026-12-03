@@ -9,6 +9,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #stick,#lines{pointer-events:none}
 .bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:var(--g)}
 #left,#right{flex-direction:column;top:0;bottom:0}
+.pair{display:flex;gap:var(--g)}
+#left .gap{height:calc(var(--g)*3)}
+#tools{display:flex;flex-direction:column;gap:var(--g)}
+#tools .btn{width:var(--tb);height:var(--tb)}
+#corner{top:0;flex-direction:column}
+.lifted{pointer-events:none;z-index:9;opacity:.85}
+.export{width:calc(var(--b)*9);height:calc(var(--b)*5);font:calc(var(--b)*0.16) monospace}
+.copy{align-self:flex-start;font:600 calc(var(--b)*0.24) sans-serif;padding:calc(var(--g)*0.6) calc(var(--g)*1.5);border:0;border-radius:calc(var(--b)*0.12);background:#eadfcb}
+.brushrow{display:flex;flex-wrap:wrap;gap:var(--g);min-height:calc(var(--b)*0.6)}
+.brushrow+.brushrow{border-top:calc(var(--g)*0.4) solid #7a5a36;padding-top:var(--g)}
+.del{position:absolute;top:3%;right:3%;width:24%;height:24%;border-radius:50%;background:#b03020;color:#fff;font:700 calc(var(--b)*0.3)/1 sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.speed{display:grid;grid-template-columns:auto calc(var(--b)*4) calc(var(--b)*1.2);gap:var(--g);align-items:center;font:600 calc(var(--b)*0.22) sans-serif;color:#3a2a1a}
 #pop{position:fixed;inset:0;pointer-events:none;z-index:5}
 .popbox{position:fixed;pointer-events:auto;background:#f4ecdc;border-radius:calc(var(--b)*0.2);padding:var(--g);display:flex;flex-direction:column;gap:var(--g);box-shadow:0 0.6vh 2vh rgba(0,0,0,.5);overflow:hidden}
 .palwrap{display:flex;flex-direction:column;gap:calc(var(--g)*1.6)}.palpic{display:flex;align-items:center;padding-bottom:20px;border-bottom:2px solid #d8c8a8}.palpicg{display:flex;align-items:center;gap:12px;padding:6px;border-radius:12px;background:#e4d6bc}.palpicg img{border-radius:8px;display:block}.palcols{display:flex;gap:calc(var(--g)*1.6);align-items:flex-start}.palcol{display:flex;flex-direction:column;gap:calc(var(--g)*0.5)}
@@ -31,10 +43,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .pot.on{outline-color:#fffdf6;outline-width:var(--rw);outline-offset:var(--ro);background:#eadfcb;transform:scale(var(--up));z-index:2} /* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown */
 .hide{display:none!important}
 #pickpeek{position:fixed;width:96px;height:96px;border-radius:50%;border:5px solid #f4ecdc;box-shadow:0 0 0 2px #3a2a1a,0 4px 12px rgba(0,0,0,.4);pointer-events:none;z-index:6}
-#gal,#cv,#pages{position:fixed;inset:0;background:rgba(40,30,22,.94);overflow:auto;padding:calc(var(--b)*0.4);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:calc(var(--b)*0.4);align-content:flex-start;touch-action:pan-y}
-#gal .card,#cv .card,#pages .card{width:calc(var(--b)*3.2);height:calc(var(--b)*2);border-radius:calc(var(--b)*0.15);overflow:hidden;background:#f4efe4;position:relative;flex:none;box-shadow:0 0.4vh 1vh rgba(0,0,0,.5)}
+#gal,#pages{position:fixed;inset:0;background:rgba(40,30,22,.94);overflow:auto;padding:calc(var(--b)*0.4);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:calc(var(--b)*0.4);align-content:flex-start;touch-action:pan-y}
+#gal .card,#pages .card{width:calc(var(--b)*3.2);height:calc(var(--b)*2);border-radius:calc(var(--b)*0.15);overflow:hidden;background:#f4efe4;position:relative;flex:none;box-shadow:0 0.4vh 1vh rgba(0,0,0,.5)}
 #gal .card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-#gal .card canvas,#cv .card canvas{width:100%;height:100%;display:block;pointer-events:none}
+#gal .card canvas{width:100%;height:100%;display:block;pointer-events:none}
 #pages{padding-left:calc(var(--b)*1.6)!important}
 #pages [data-id="pages-close"]{position:fixed;left:calc(var(--b)*0.4);top:calc(var(--b)*0.4)}
 #pages .card{width:calc((100% - var(--b)*1.21)/4);height:auto;aspect-ratio:3/4} /* owner 30 Nov: four pages a row */
@@ -50,7 +62,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #pages .card .bin{position:absolute;top:calc(var(--g)*0.5);right:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
 #pages .card img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:#fff}
 #pages .card img.sheet{width:auto;object-fit:fill;display:block}
-#gal .cur,#cv .cur,#pages .cur{outline:calc(var(--b)*0.07) solid #f4b43a}
+#gal .cur,#pages .cur{outline:calc(var(--b)*0.07) solid #f4b43a}
 </style></head><body>
 <canvas id="paper" class="pic"></canvas>
 <canvas id="stick" class="pic"></canvas>
@@ -61,7 +73,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 <div id="pickpeek" class="hide"></div>
 <input id="guidefile" type="file" accept="image/*" class="hide">
 <input id="pagefile" type="file" accept="image/*" multiple class="hide">
-<div id="cv" class="hide"></div>
 <div id="pop" class="hide"></div>
 <div id="bottom" class="bar"></div>
 <div id="gal" class="hide"></div>
@@ -69,658 +80,201 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 <script>
 'use strict';
 // SECTION: MODEL -- the paint model in plain words
-/* The paint model (all of it runs on the graphics card, one small program per step). Words used: a medium is what
- you paint with, called a drawing tool (acrylic, watercolour, crayon (oil pastel), marker, simple brush, spray, shapes, ink, pencil); a brush shape is the shape of the brush or crayon
- tip (round, flat, filbert, fan, rigger, mop, dry brush; tip, side); paint load is how much paint the brush took (hold a colour longer).
- 1. The picture is a grid of pixels on a canvas (watercolour paper, smooth paper, cotton canvas; each has its
-    own surface grain). Each pixel holds how much light its paint swallows, per red/green/blue (absorbance,
-    A = -ln(reflectance)), and how thick the paint is (H). Wet paints mix with each other like real pigment (Mixbox
-    library, Kubelka-Munk based, by Secret Weapons, CC BY-NC 4.0); paint laid over paper or dry paint covers it
-    (standard technique: Kubelka-Munk). See-through watercolour layers add their absorbance on top
-    (standard technique: Beer-Lambert glazing).
- 2. Oil and acrylic (standard technique: two-way paint transfer, as ArtRage and Rebelle do it): the brush tip is a small
-    grid of paint that travels with the finger, shaped like the brush, turned across the stroke. At every dab each tip
-    pixel gives some of its paint to the picture and takes some of the picture's wet paint back, so the brush carries and
-    mixes colour and runs dry; with less paint it lays a thinner coat and runs out sooner. Only the
-    paint on the outside of the bristles mixes; the paint deep in them refills it with the brush's own colour, and
-    neighbouring bristles share a little paint. Across the tip the bristles are of uneven strength (streaks), and the
-    stroke's sides get a ridge. The bristles plough acrylic's wet paint: it moves from under the strong bristles into the gaps, so a stroke over
-    wet paint leaves its own grooves, not the old ones. Each pixel remembers when its paint was laid; paint dries (acrylic much faster than
-    oil), and only the wet part can be picked up, so new paint sits on top of dry paint. Acrylic is thinner, covers
-    better and is less glossy. Impasto is the same brush with heavier paint: laid thicker, more heaped at the sides, deeper ridges.
- 3. Watercolour (standard techniques: Curtis et al. 1997 for pigment in water; the virtual-pipes shallow-water model,
-    O'Brien and Hodgins 1995 / Mei et al. 2007, for the flow): the brush puts water and pigment on the paper and makes
-    it damp; the brush's water runs out along the stroke. Water flows to lower neighbours (deeper water, the paper's
-    dips) only into damp paper or pushed by deep water, and carries its pigment; pigment also spreads through the water.
-    Water dries faster at the edge of a wet patch, so pigment moves out to the edge (darker rim). Pigment settles out of
-    the water, a little more in the paper's dips (granulation), is lifted again while there is a lot of water, and is
-    fixed when the paper is dry.
- 4. Crayon is an oil pastel (owner 21 Nov, his reference pictures): a stick of soft, thick, opaque paint that never dries.
-    It uses the brush model of part 2 with a tip that does not run out: it lays paint and picks up the soft paint it passes
-    over (so it smears and blends), it touches the raised grain first, and pressing harder (the bucket level) reaches into
-    the dips; paint already laid fills the dips, so passes build up; small lumps break off and stay.
- 5. Simple brush: a dab with a shape, a size and a softness; one stroke is one even coat: each dab's soft edge adds
-    towards that coat, never past it (standard technique: Krita's wash mode), so a stroke crossing itself has round corners.
- 6. Marker: like the simple brush, one even coat per stroke, but the ink is see-through (its colour adds on top, so
-    crossing lines get darker) and gathers a little at the line's edge.
- 7. Spray and shape stamps (owner 23 Nov): each dab is laid over what is there. Spray is an airbrush: while pressed it puffs, many times a second (so a fast hand leaves the puffs further
-    apart), drops of different sizes scattered round its aim, most near the middle (a bell curve cut off at the edge), as many as its area holds (every size as far apart),
-    each a little see-through, so they build up the longer it stays.
-    Shapes (as the Squares Brush of av01d fabric-brushes): each shape (an outline) twice as wide across the stroke as the hand moved in one frame, the square half that along it,
-    the others in their own proportions, the next starting where it ends; turned with the stroke, outlined in the colour chosen, filled with a lighter tint of it (SHAPE_FILL),
-    each fill slightly different. The first shape comes with the first move; a tap is one shape at his usual speed's size.
- 8. Ink and pencil (owner 23 Nov). Ink (as the av01d fabric-brushes ink): many fine opaque strands, one per hair of the tip,
-    each drawn from where it was to where it is, thinner the faster the hand; a fast stroke throws drops off the tip, as
-    many as the splash setting says. Pencil leaves its colour only where the paper's raised grain
-    touches the lead; pressing harder (the bucket level; the hand's speed only a little) reaches lower into the grain, and the round lead presses
-    hardest at its middle. Each pass of the lead lays its mark at once over what shows there; each time the lead has
-    travelled more than its own width since its last pass over a place (crossing its own line, going back, turning) it adds another layer. The soft row lays a thinner see-through layer, so colours mix.
- Pressure: a pen's pressure, or for a finger or the mouse its speed (slower is harder), gives more paint and a wider mark.
- Lifting: a hand moving faster than a normal line lifts the brush, a little more each moment, the faster the sooner: the mark
-    narrows smoothly to a point (its dabs come closer as it narrows); slowing down sets it down again.
- Light: paint thickness and the canvas grain are lit from the top left (bump shading); damp paper looks a little darker. */
+/* The paint model (owner's edicts 1 Dec; his final brush set 3 Dec). Words: a drawing tool is a button on the left (acrylic wet and dry, impasto,
+ watercolour, crayon and chalk, pencil and charcoal, marker, ink, airbrush and spray, basic wet and dry, textures, effects); a brush is one of that
+ tool's brushes in the brush popup, each a real Krita brush; the bucket is how much paint is on the brush.
+ 1. The picture is one layer of paint over plain paper, as Krita's layer over its background: each pixel
+    holds a colour and how much of the paper it covers; impasto paint also holds a height that lights and shades it. Bare paper is plain (owner 3 Dec: no paper textures).
+ 2. Every brush is painted by the shared Krita core (experiments/src/brush-core.js, ported from Krita's code), with the brush's own settings, tips and
+    texture. Wet brushes (Krita's colour smudge) carry, pick up and mix paint as pigment (Mixbox).
+ 3. Speed is pressure: a faster finger presses lighter (his speed settings); each brush reacts to pressure as its Krita file says.
+ 4. The bucket: full is solid, a third see-through; on a wet brush it is also how much fresh colour goes on against mixing with what is there.
+    The size buttons and the mouse wheel are the brush's size. */
 
-// SECTION: SETUP -- picture size, canvases, colours, brush shapes, tuning
+// SECTION: SETUP -- picture size, colours, sizes
 const FW = 1600, FH = 1000; // the picture's size
-// ?paper=400x250@600,375 gives the tests a smaller paper (owner 21 Nov: tests run in seconds): that part of the full paper, with the same canvas grain there
+// ?paper=400x250@600,375 gives the tests a smaller paper (owner 21 Nov: tests run in seconds): that part of the full paper
 const [CW, CH, OX, OY] = (/[?&]paper=(\d+)x(\d+)(?:@(\d+),(\d+))?/.exec(location.search) || [0, FW, FH]).slice(1).map((v) => +v || 0);
-const N = CW * CH, TS = 64, TX = Math.ceil(CW / TS), TY = Math.ceil(CH / TS);
-const grain = new Float32Array(N);
-const ab = (c) => -Math.log(Math.max(0.02, c));
-const CANVASES = { // the canvas's colour and its surface (grain kind, how strongly it shows in the light)
-  wc: { paper: [0.975, 0.968, 0.945], kind: 'rough', bump: 0.35 }, // watercolour paper (owner 21 Nov: whiter)
-  smooth: { paper: [0.985, 0.982, 0.97], kind: 'smooth', bump: 0.12 },
-  cotton: { paper: [0.95, 0.94, 0.91], kind: 'cotton', bump: 0.45 },
-};
+const N = CW * CH;
 const hexCols = (hex) => hex.split(' ').map((h) => [0, 2, 4].map((k) => parseInt(h.substr(k, 2), 16) / 255));
 const SHOWN = /*%PALETTES%*/[]; // the palettes popup's columns (lib/palettes/palettes.txt), inlined by build.py; div: a divider line before it
 const PALETTES = SHOWN.map((p, i) => ({ name: p.name, by: '', grp: p.grp, div: p.div, at: i, colors: hexCols(p.hex) })); // the owner's palettes, 12 to a column (owner 23 Nov), each exactly 10 colours (owner 21 Nov)
 PALETTES.unshift(PALETTES.splice(PALETTES.findIndex((p) => p.name === 'Basic'), 1)[0]); // Basic, one of the extras in the popup, is the palette a new picture starts with
 const SIZES = [8, 16, 28, 48, 80]; // brush radius for each size dot, the same for every medium (owner 21 Nov: 5 sizes, the biggest a little over double the old biggest)
-const SOFT = [0.95, 0.05]; // sharp, blurred: how far out the dab stays full strength (owner 21 Nov: two rows, the brushes sharp and blurred)
-const LOADS = [0.12, 0.4, 1]; // paint in the brush for a third-, two-thirds- and full bucket (owner 21 Nov: the lowest even less)
-const FIXED = [Math.SQRT1_2, Math.SQRT1_2]; // brushes that are not round are held at one angle, a diagonal; they never turn by themselves (owner 21 Nov)
-const PAINT = [{ id: 'round', k: 0, al: 1 }, { id: 'flat', k: 1, al: 0.22, fixed: 1 }, { id: 'filbert', k: 2, al: 0.4, fixed: 1 }, { id: 'fan', k: 1, al: 0.1, sc: 1.3, fixed: 1, fan: 1 }, { id: 'rigger', k: 0, al: 1, sc: 0.35 }]; // owner 25 Nov: 5 basic real brushes: round, flat, filbert (a flat with a rounded end), fan (thin bristle clumps spread wide, gaps between), rigger (long thin liner)
-const ring = (n, rad) => [...Array(n).keys()].map((i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [rad(i) * Math.cos(a), rad(i) * Math.sin(a)]; }); // n points round the middle, the first at the top
-const heartPts = () => [...Array(28).keys()].map((i) => { const t = i * 2 * Math.PI / 28, x = 16 * Math.sin(t) ** 3, y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t); return [x / 20, -(y + 2) / 20]; }); // the usual heart curve, point down
-const SHAPES = { // brushes per tool (owner 21 Nov: all of them): kind (0 round, 1 flat, 2 oval), length along the stroke, size, edge softness, water, held at one angle
-  acrylic: PAINT, // and each again with impasto paint, in the brush popup's second row (owner 25 Nov)
-  water: [{ id: 'round', k: 0, al: 1 }, { id: 'flat', k: 1, al: 0.25, fixed: 1 }, { id: 'mop', k: 0, al: 1, soft: 0.1, water: 2.5, fringe: 1.6 }, { id: 'dry', k: 1, al: 0.35, fixed: 1, dry: 0.12 }], // owner 21 Nov: no sponge; dry brush: little water, full colour, breaks on the paper's tooth in streaks along the stroke,
-  crayon: [{ id: 'tip', k: 0, al: 1 }, { id: 'side', k: 1, al: 0.3, light: 0.75, fixed: 1 }],
-  marker: [{ id: 'bullet', k: 0, al: 1 }, { id: 'chisel', k: 1, al: 0.3, fixed: 1 }],
-  simple: [{ id: 'round', k: 0, al: 1 }, { id: 'square', k: 1, al: 1, fixed: 1, upright: 1 }], // owner 21 Nov: like painting apps, the square stands upright
-  spray: [{ id: 'fine', k: 0, al: 1, drop: 1 }, { id: 'coarse', k: 0, al: 1, drop: 2.5 }], // droplet size in pixels (owner 23 Nov)
-  shapes: [{ id: 'square', k: 0, al: 1, asp: 2, pts: [[-0.7, -0.7], [0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]] }, { id: 'circle', k: 0, al: 1, asp: 1, pts: ring(24, () => 0.8) },
-    { id: 'triangle', k: 0, al: 1, asp: 1, pts: [[0, -0.8], [0.75, 0.6], [-0.75, 0.6]] }, { id: 'star', k: 0, al: 1, asp: 1, pts: ring(10, (i) => (i % 2 ? 0.38 : 0.9)) },
-    { id: 'heart', k: 0, al: 1, asp: 1, pts: heartPts() }, { id: 'grass', k: 0, al: 1, asp: 1, pts: [[-0.7, 0.8], [-0.66, -0.3], [-0.52, 0.55], [-0.42, -0.9], [-0.28, 0.55], [-0.14, -0.5], [-0.02, 0.55], [0.14, -1], [0.26, 0.55], [0.4, -0.45], [0.52, 0.55], [0.68, -0.75], [0.7, 0.8]] }], // owner 23 Nov: squares and more; 24 Nov: a normal star and heart, and grass
-  // each shape an outline (pts: x along the stroke, y across it, in brush radii); asp 2: half as long along the stroke as across (the Squares Brush's squares), 1: its own proportions
-  ink: [{ id: 'round', k: 0, al: 1, sc: 0.6 }, { id: 'nib', k: 1, al: 0.25, fixed: 1 }],
-  pencil: [{ id: 'sharp', k: 0, al: 1, sc: 0.3 }, { id: 'side', k: 1, al: 0.35, fixed: 1 }], // owner 23 Nov: drawing pencils; the side of the lead shades; 24 Nov: size only by the size button
-};
-// tuning (the prototype answers these with the child)
-const K = {
-  OIL_LOAD: 10 * 2 / 3, OIL_GIVE: 1 / 700, OIL_TAKE: 0.07, OIL_SURF: 0.3, OIL_RIDGE: 0.4, OIL_PAPER: 0.05, OIL_DRY: 1e6, // the 'oil' paint is the oil pastel's (no oil tool since 21 Nov): it never dries
-  OIL_HIDE: 0.045, OIL_MIXW: 4, OIL_EDGE: 0.85, // a coat this thick hides about two thirds of what is under it; edge softness
-  ACR_PLOUGH: 0.05, ACR_GROOVE: 3, ACR_GIVE: 1.4 / 700, ACR_TAKE: 0.06, ACR_RIDGE: 1.2, ACR_HIDE: 0.035, ACR_EDGE: 0.95, ACR_DRY: 6, ACR_GLOSS: 0.35, ACR_LINES: 0.12, IMP_RIDGE: 4, IMP_GROOVE: 2.2, IMP_LOAD: 2, // impasto: the brush holds this many times more paint and lays it as fast (so a coat that much thicker, as long a stroke), its ridges and grooves deeper // acrylic, heavy body: thick paint that keeps the brush's lines (impasto), heaped at the sides, covers well, crisp edges, dries in about 15 s (owner 21 Nov: more leftover paint, in the brush's lines)
-  BUMP: 2.8, GLOSS: 30, WETDARK: 0.08,
-  LX: -0.45, LY: -0.55, LZ: 0.70, HX: -0.45 / 1.843, HY: -0.55 / 1.843, HZ: 1.7 / 1.843, // light from the top left; half-way vector between light and eye
-  W_ADD: 0.35, W_MAX: 1.5, PDIF: 25, W_DENS: 0.8, W_LEN: 30, // water per dab, most water a pixel holds, pigment spreading, pigment per water, stroke length (in brush radii) a full brush's water lasts
-  CF: 0.4, DEEP: 0.3, KP: 0.015, MAXF: 0.5, // flow: speed, how deep water pushes onto dry paper, pull of the paper's dips, most water leaving a pixel per step
-  EV: 0.15, EDGE: 25, W0: 0.02, SETTLE: 30, DEP0: 0.05, GRAN: 0.35, LIFT: 0.3, DAMPW: 2, DAMPE: 2, FIX: 4, // drying, edge drying, settling, granulation, lifting, damp paper, fixing
-  PASTEL_GIVE: 1 / 2500, PASTEL_TAKE: 0.06, PASTEL_STICK: 8, PASTEL_REACH: [0.45, 0.65, 0.82], PASTEL_FILL: 1.2, PASTEL_LUMP: 0.004, // oil pastel: lays thick, picks up and smears soft paint, a stick lasts (8 brushfuls); how far into the grain each bucket level (pressure) reaches; laid paint fills the dips; lumps
-  PENCIL_WAX: [0.7, 0.37], PENCIL_PRESS: [0.35, 0.6, 1], STAMP_LIGHT: 0.25, STAMP_HUE: 0.1, SHAPE_FILL: 0.45, SHAPE_FRAME: 1 / 60, SHAPE_TOP_V: 1000, SHAPE_TAP_V: 550, INK_AMOUNT: 7, INK_SPLASH: [0, 0.12, 0.25, 0.5], INK_SPLASH_V: 900, // ink (av01d fabric-brushes): how much ink the strands carry; splash drops: none, few, some, many (owner 24 Nov: a quarter of before)
-  SPRAY_DROPS: 24, SPRAY_HOLD: 200, // owner 23 Nov: pencil (lead pressure per bucket level), shapes (colour spread), spray
-  MARK_INK: 0.6, MARK_RIM: 1.5, // one layer of ink is lighter than the colour, so layers build up darker; owner 21 Nov: a real marker: see-through ink, crossing strokes darker, ink gathers at the edge
-  LIFT_FROM: 2000, LIFT_FAST: 4000, LIFT_TIME: 0.17, // owner 23 Nov: a fast hand lifts the brush (with the lift switch on). Paper pixels a second (his screen about 36 a cm): above LIFT_FROM (about 55 cm/s) it
-  // lifts, the faster the quicker; at LIFT_FAST (about 1.1 m/s) it goes from full to off in LIFT_TIME seconds; slower than LIFT_FROM it presses down again (owner 24 Nov: it lifted too early and too fast for long lifts)
-  SIMPLE_FLOW: 3, // simple brush: how much of its soft edge one dab adds over a brush width of dabs (owner 23 Nov: a stroke crossing itself has no crease)
-};
-const SIM_DT = 1 / 60, MAX_STEPS = 2, CHECK_EVERY = 6, W_EPS = 1e-4, DAMP_EPS = 0.01;
-
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function makeGrain(kind, W, H, out) { // the canvas surface, 0 (dip) .. 1 (raised), spread evenly over 0..1
-  const n = W * H, r = rng(7), f = new Float32Array(n), h = out || new Float32Array(n);
-  for (let i = 0; i < n; i++) f[i] = r();
-  const t = new Float32Array(n); // fine noise blurred once
-  for (let y = 0; y < H; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; t[k] = 0.25 * f[k - 1] + 0.5 * f[k] + 0.25 * f[k + 1]; } // owner 21 Nov: finer grain, a light blur only
-  for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) { const k = y * W + x; f[k] = 0.25 * t[k - W] + 0.5 * t[k] + 0.25 * t[k + W]; }
-  const G = 2, gw = Math.ceil(W / G) + 2, gh = Math.ceil(H / G) + 2, c = new Float32Array(gw * gh);
-  for (let i = 0; i < c.length; i++) c[i] = r();
-  const coarse = (x, y) => { const gx = x / G, gy = y / G, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy; return c[iy * gw + ix] * (1 - fx) * (1 - fy) + c[iy * gw + ix + 1] * fx * (1 - fy) + c[(iy + 1) * gw + ix] * (1 - fx) * fy + c[(iy + 1) * gw + ix + 1] * fx * fy; };
-  const P = kind === 'linen' ? 3 : 4, th = new Float32Array(Math.ceil(Math.max(W, H) / P) + 2).map(() => 0.65 + 0.6 * r()); // threads; linen's vary in thickness (slubs)
-  const S = Math.PI;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const k = y * W + x; let g;
-    if (kind === 'rough') g = 0.65 * f[k] + 0.35 * coarse(x, y);
-    else if (kind === 'smooth') g = 0.5 + 0.35 * (f[k] - 0.5);
-    else { // plain weave (standard: threads alternate over and under): warp runs down, weft across
-      const i = Math.floor(x / P), j = Math.floor(y / P), u = x / P - i, v = y / P - j;
-      const warp = Math.pow(Math.sin(S * u), th[i]) * (0.55 + 0.45 * Math.sin(S * v)), weft = Math.pow(Math.sin(S * v), th[j]) * (0.55 + 0.45 * Math.sin(S * u));
-      g = ((i + j) & 1 ? weft : warp) * 0.8 + (kind === 'linen' ? 0.3 : 0.15) * (f[k] - 0.5) + 0.1;
-    }
-    h[k] = g;
-  }
-  const hist = new Uint32Array(1024); let lo = 1e9, hi = -1e9;
-  for (let k = 0; k < n; k++) { lo = Math.min(lo, h[k]); hi = Math.max(hi, h[k]); }
-  for (let k = 0; k < n; k++) { h[k] = (h[k] - lo) / (hi - lo + 1e-9); hist[Math.min(1023, (h[k] * 1024) | 0)]++; }
-  const cdf = new Float32Array(1024); let s = 0; for (let i = 0; i < 1024; i++) { s += hist[i]; cdf[i] = s / n; }
-  for (let k = 0; k < n; k++) h[k] = cdf[Math.min(1023, (h[k] * 1024) | 0)];
-  if (kind === 'smooth') for (let k = 0; k < n; k++) h[k] = 0.55 + 0.4 * (h[k] - 0.5); // smooth paper: shallow grain
-  return h;
-}
+const PAPER = [250, 248, 242]; // the paper's colour (owner 3 Dec: plain paper, no textures)
 
-// SECTION: GL -- the graphics card: picture textures, one pass = one small program over a rectangle (standard technique: render to texture)
+// SECTION: BRUSHES -- his final brush set (owner 3 Dec, experiments/krita/candidates/list.json, inlined by build.py): per drawing tool its Krita brushes,
+// each with its own settings, tips and texture, his full-bucket strength and the size factors that make its stroke as wide as the size button;
+// painted by the shared Krita core (experiments/src/brush-core.js, inlined here)
+/*%BRUSH_CORE%*/
+const TOOLSET = /*%BRUSHSET%*/[]; // [{ name, presets: [{ id, text, sizeFix: [one per size], full: % }] }]
+const BRUSH_ASSETS = /*%BRUSH_ASSETS%*/{}; // the tips and textures the presets name: name -> data URL
+const BRUSH_MIXBOX = /*%BRUSH_MIXBOX%*/''; // Mixbox's table (lib/mixbox, CC BY-NC 4.0) for the wet brushes' mixing
+const MARKER_INK = 0.6; // owner 1 Dec: marker ink is see-through even from a full pen, so strokes darken where they cross
+const LEVELS = [1 / 3, 2 / 3, 1]; // a bucket filled a third, two thirds, full
+const PRESETS = new Map(TOOLSET.flatMap((t) => t.presets.map((p) => [p.id, Object.assign(p, { home: t.name })]))); // every brush by its name; home: the tool of his set it came from (marker ink, watercolour wash)
+// The layout (owner 3 Dec): the drawing tools in the left bar's order, each with its brushes in rows, as he arranges them by dragging and
+// deletes them with the X; kept on this PC, and exported for the next version of the game (lib/layout.json, the layout a new PC starts with)
+const LAYOUT_START = /*%LAYOUT%*/[], LAYOUT_KEY = 'coloring-book-layout-2';
+const toolLayout = (() => { let L = null; try { L = JSON.parse(localStorage.getItem(LAYOUT_KEY)); } catch (e) { /* none kept */ }
+  const known = (L || []).filter((t) => LAYOUT_START.some((d) => d.tool === t.tool)), tools = known.concat(LAYOUT_START.filter((d) => !known.some((t) => t.tool === d.tool)));
+  return tools.map((t) => ({ tool: t.tool, rows: t.rows.map((r) => r.filter((id) => PRESETS.has(id))) })); })();
+function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(toolLayout)); } catch (e) { /* not kept: this PC's storage is off */ } }
+const toolOf = (name) => toolLayout.find((t) => t.tool === name);
+const st = { tool: toolLayout.find((t) => t.tool !== 'sticker').tool, brush: {}, palette: 0, color: 4, load: 3, size: 1 }; // brush: the brush chosen in each tool, by name
+const colorOf = (i) => (i === 'pick' ? st.picked : colorsNow()[Math.min(i, colorsNow().length - 1)]); // 'pick': the colour taken from the painting
+const assets = {}, decoding = {};
+const named = (p) => [...p.text.matchAll(/filename="([^"]+)"/g)].map((m) => m[1]).concat([...p.text.matchAll(/^Texture\/Pattern\/Name = (.+)$/gm)].map((m) => m[1])); // the tips and textures a preset names
+const decode = (n) => (decoding[n] ||= BRUSH_ASSETS[n] ? KritaBrush.decodeAsset(n, BRUSH_ASSETS[n]).then((a) => { assets[n] = a; }) : Promise.resolve()); // each once, when a brush first needs it
+const presetOf = (tool) => { const t = toolOf(tool), ids = t ? t.rows.flat() : []; return PRESETS.get(ids.includes(st.brush[tool]) ? st.brush[tool] : ids[0]); };
+let brush = null, brushFor = null, sizeFor = null;
+const brushReady = () => !!brush && brushFor === presetOf(st.tool);
+const diameter = (p, size) => 2 * SIZES[size] * p.sizeFix[size]; // the size button's size times what makes this brush's stroke that wide (measured, tools/fit_sizes.py)
+function makeBrush(p, size) { // a brush of his set, its tips read, at a size button's size
+  const b = KritaBrush.fromPreset(p.text); p.opacity ??= b.opacity.value; b.dye = p.home === 'Marker'; b.glaze = p.home === 'Watercolour'; // markers darken over themselves; watercolour washes mix with the paint under them
+  KritaBrush.resize(b, diameter(p, size), assets); return b;
+}
+async function chooseBrush() { // the chosen tool's chosen brush made ready: its tips read, its settings at his size
+  const p = presetOf(st.tool); if (!p) return;
+  await Promise.all(named(p).map(decode)); if (p !== presetOf(st.tool)) return;
+  if (brushFor === p) { sizeBrush(); return; }
+  brush = makeBrush(p, st.size); brushFor = p; sizeFor = null; sizeBrush(true);
+}
+function sizeBrush(made) {
+  if (!brushFor || (sizeFor === st.size && !made)) return;
+  KritaBrush.resize(brush, diameter(brushFor, st.size), assets); sizeFor = st.size;
+  if (made) KritaBrush.prepare(brush, assets); // its pictures at this size now, not in the middle of the first stroke
+  const more = KritaBrush.warm(brush, assets), held = brush, size = st.size; // a big tip's other pictures, made in slices while nobody paints
+  const step = () => { if (brush !== held || sizeFor !== size) return; if (stroke) { setTimeout(step, 50); return; } const t = performance.now(); while (performance.now() - t < 6) if (!more()) return; setTimeout(step, 0); };
+  setTimeout(step, 0);
+}
+function useBucket(b = brush, p = brushFor, level = LEVELS[st.load - 1]) { // the bucket: the preset's own opacity times his full-bucket strength (and see-through marker ink), at the bucket's level
+  KritaBrush.useBucket(b, p.opacity * p.full / 100 * (p.home === 'Marker' ? MARKER_INK : 1), level);
+}
+const SPEED_KEY = 'coloring-book-speed'; // his speed settings, kept on this PC (owner 3 Dec: a settings area on the game page, to keep changing them)
+try { Object.assign(KritaBrush.speedCurve, JSON.parse(localStorage.getItem(SPEED_KEY)) || {}); } catch (e) { /* none kept yet */ }
+
+// SECTION: PAPER -- the layer of paint on plain paper, as they show (standard technique: an RGBA layer over the background, as Krita shows a layer)
 const view = document.getElementById('paper'); view.width = CW; view.height = CH;
-const gl = view.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
-if (!gl || !gl.getExtension('EXT_color_buffer_float')) { document.body.innerHTML = '<p style="color:#fff;font:4vh sans-serif;padding:4vh">WebGL2</p>'; throw new Error('WebGL2 with float textures is needed'); }
-gl.bindVertexArray(gl.createVertexArray());
-function fbFor(...ts) { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); ts.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); return f; }
-function tex(w, h, one, half) {
-  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-  for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
-  for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, one ? gl.R32F : half ? gl.RGBA16F : gl.RGBA32F, w, h);
-  return { t, w, h, fb: fbFor(t) };
+const vctx = view.getContext('2d', { desynchronized: true, alpha: false }); // opaque: a low-latency canvas showed see-through pixels black on his PC
+const layer = new ImageData(CW, CH); // the paint; layer.data.height: impasto's heights, made by the core when it first paints one
+const strokeView = new ImageData(CW, CH); // the layer with the stroke being painted on it (the core's shown)
+const screen = new ImageData(CW, CH); // what shows
+function overPaper(src, HM, out, p) { // pixel p of a layer of paint (src: its pixels, HM: its impasto heights or null) over the paper, into out
+  const i = p * 4, a = src[i + 3];
+  if (!a) { out[i] = PAPER[0]; out[i + 1] = PAPER[1]; out[i + 2] = PAPER[2]; out[i + 3] = 255; return; } // bare paper
+  const c = overC; c[0] = src[i]; c[1] = src[i + 1]; c[2] = src[i + 2];
+  if (HM && HM[p * 2 + 1]) KritaBrush.modulateLightness(c, HM[p * 2], HM[p * 2 + 1]); // impasto's ridges lit and shaded
+  for (let k = 0; k < 3; k++) out[i + k] = PAPER[k] + ((c[k] - PAPER[k]) * a + 127) / 255;
+  out[i + 3] = 255;
 }
-const PIC = tex(CW, CH), UNDER = tex(CW, CH), WAT = tex(CW, CH), DEP = tex(CW, CH), MISC = tex(CW, CH), B0 = tex(CW, CH), FLUX = tex(CW, CH, false, true), GRAIN = tex(CW, CH, true);
-// PIC: the colour of the top paint (absorbance rgb) + paint thickness. UNDER: what is under the wet oil or acrylic coat (rgb) + how thick that coat is (a); the coat hides it more the thicker it is. WAT: pigment in the water rgb + water depth. DEP: settled pigment rgb + damp paper.
-// MISC: r when the oil or acrylic was laid (seconds), g simple-brush, marker or crayon stroke mask, b which stroke that mask belongs to, a how much of the paint is acrylic. B0: the picture before this simple, marker or crayon stroke.
-const STATES = [PIC, WAT, DEP, MISC, UNDER];
-const SC = [tex(CW, CH), tex(CW, CH), tex(CW, CH), tex(CW, CH)];
-const scFB = [1, 2, 3, 4].map((k) => { const f = fbFor(...SC.slice(0, k).map((s) => s.t)); gl.drawBuffers([...Array(k).keys()].map((i) => gl.COLOR_ATTACHMENT0 + i)); return f; });
-const TIPN = 176, TIP = [tex(TIPN, TIPN), tex(TIPN, TIPN)], BTEX = tex(TIPN, 1, true), TILES = tex(TX, TY);
-const LUT = (() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR); for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE); return { t }; })();
-async function loadLut() { const im = new Image(); im.src = '%MIXBOX_LUT%'; await im.decode(); gl.bindTexture(gl.TEXTURE_2D, LUT.t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); }
-const pbo = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, TX * TY * 16, gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-const tileBuf = new Float32Array(TX * TY * 4);
-let version = 0; // grows whenever the picture changes (test hooks read the picture back only then)
+const overC = [0, 0, 0];
+function present(img, x = 0, y = 0, w = CW, h = CH) { // that part of img (the layer, or the layer with a stroke on it) over the paper, onto the screen
+  const src = img.data, out = screen.data, HM = layer.data.height;
+  for (let j = y; j < y + h; j++) for (let p = j * CW + x, e = p + w; p < e; p++) overPaper(src, HM, out, p);
+  vctx.putImageData(screen, 0, 0, x, y, w, h);
+}
+const presentAll = () => present(layer);
 
-const MIXBOX_GLSL = /*%MIXBOX_GLSL%*/'';
-const fl = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
-const VS = '#version 300 es\nvoid main(){vec2 p=vec2(float((gl_VertexID&1)<<2),float((gl_VertexID&2)<<1));gl_Position=vec4(p-1.0,0.0,1.0);}';
-const HEAD = `#version 300 es
-precision highp float; precision highp int; precision highp sampler2D;
-const int CW = ${CW}, CH = ${CH};
-${Object.entries(K).filter(([, v]) => typeof v === "number").map(([k, v]) => `const float ${k} = ${fl(v)};`).join('\n')}
-uniform sampler2D mixbox_lut;
-${MIXBOX_GLSL}
-float sm(float e0, float e1, float x) { float t = clamp((x - e0) / (e1 - e0), 0., 1.); return t * t * (3. - 2. * t); }
-vec3 rgbOf(vec3 a) { return exp(-a); } vec3 abOf(vec3 c) { return -log(clamp(c, .02, 1.)); }
-vec3 mb(vec3 a, vec3 b, float t) { return t <= 0. ? a : abOf(mixbox_lerp(rgbOf(a), rgbOf(b), min(t, 1.))); } // two wet paints mixed like real pigment (Mixbox)
-vec3 ks(vec3 a) { vec3 r = clamp(exp(-a), .02, .999); return (1. - r) * (1. - r) / (2. * r); }
-vec3 unks(vec3 k) { vec3 r = 1. + k - sqrt(k * k + 2. * k); return -log(clamp(r, .02, 1.)); }
-vec3 km(vec3 a, vec3 b, float t) { return t <= 0. ? a : unks(mix(ks(a), ks(b), min(t, 1.))); } // paint laid over paper or dry paint (Kubelka-Munk: the paper's white is not a pigment)
-vec3 visOf(vec4 pic, vec4 und, float mat) { return abOf(mix(rgbOf(und.rgb), rgbOf(pic.rgb), 1. - exp(-und.a / mix(OIL_HIDE, ACR_HIDE, mat)))); } // what shows: the paint coat over what is under it
-bool inside(ivec2 q) { return q.x >= 0 && q.y >= 0 && q.x < CW && q.y < CH; }
-ivec2 cl(ivec2 q) { return clamp(q, ivec2(0), ivec2(CW - 1, CH - 1)); }
-uniform vec2 D; uniform int SHK; uniform float SAL, SSC;
-vec2 brushUV(vec2 d, float R) { return vec2(dot(d, D), -d.x * D.y + d.y * D.x) / (R * SSC); } // along, across the stroke, in brush radii
-float foot(vec2 d, float R) { vec2 u = brushUV(d, R); // the brush shape: 1 at its edge
-  if (SHK == 0) return length(u);
-  if (SHK == 1) { vec2 a = abs(vec2(u.x / SAL, u.y)); return pow(pow(a.x, 6.) + pow(a.y, 6.), 1. / 6.); }
-  return length(vec2(u.x / SAL, u.y)); }
-float dryBrush(float load, float g) { float thr = .6 - 2. * load; return sm(thr - .2, thr + .2, g); } // a brush almost out of water touches only the raised grain
-`;
-function shader(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-function program(fs) {
-  const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, HEAD + fs)); gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = { loc: gl.getUniformLocation(p, a.name), type: a.type, size: a.size }; }
-  return { p, u };
+// SECTION: UNDO -- tiles kept the first time a step changes them (standard technique: tile-based undo): after each stroke the tiles it changed go into
+// its step as they were before it; older steps are packed (compressed) in memory, so undo goes all the way back (owner 21 Nov)
+const TS = 64, TX = Math.ceil(CW / TS), TY = Math.ceil(CH / TS), TILE = TS * TS * 6, RAW_STEPS = 8; // a tile: colour and cover (4 bytes a pixel), height (2); the newest RAW_STEPS steps stay unpacked
+const before = new Uint8ClampedArray(N * 4); let beforeH = null; // the layer as the steps so far left it
+const undoStack = []; let undoing = false, undoQueue = 0;
+function newEntry(stickersBefore) { // a new step (stickersBefore: the stickers before a sticker move)
+  undoStack.push({ tiles: new Map(), stickers: stickersBefore === undefined ? null : stickersBefore }); pack();
 }
-function use(pr, uni) {
-  gl.useProgram(pr.p); let unit = 0; uni = Object.assign({ mixbox_lut: LUT }, uni);
-  for (const k in uni) { const u = pr.u[k], v = uni[k]; if (!u) continue;
-    switch (u.type) {
-      case gl.SAMPLER_2D: gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v.t); gl.uniform1i(u.loc, unit++); break;
-      case gl.FLOAT: if (u.size > 1) gl.uniform1fv(u.loc, v); else gl.uniform1f(u.loc, v); break;
-      case gl.FLOAT_VEC2: gl.uniform2f(u.loc, v[0], v[1]); break;
-      case gl.FLOAT_VEC3: gl.uniform3f(u.loc, v[0], v[1], v[2]); break;
-      case gl.INT: gl.uniform1i(u.loc, v); break;
-      case gl.INT_VEC2: gl.uniform2i(u.loc, v[0], v[1]); break;
-    } }
+function tileBox(ti) { const x = (ti % TX) * TS, y = ((ti / TX) | 0) * TS; return [x, y, Math.min(TS, CW - x), Math.min(TS, CH - y)]; }
+function readTile(D, H, ti) { // one tile of a layer (D: its pixels, H: its heights or null) as TILE bytes
+  const [x, y, w, h] = tileBox(ti), t = new Uint8Array(TILE);
+  for (let j = 0; j < h; j++) { const k = (y + j) * CW + x; t.set(D.subarray(k * 4, (k + w) * 4), j * TS * 4); if (H) t.set(H.subarray(k * 2, (k + w) * 2), TS * TS * 4 + j * TS * 2); }
+  return t;
 }
-const clip = (r) => r && [Math.max(0, r[0] | 0), Math.max(0, r[1] | 0), Math.min(CW - 1, Math.ceil(r[2])), Math.min(CH - 1, Math.ceil(r[3]))];
-const grow = (r, d) => r && [r[0] - d, r[1] - d, r[2] + d, r[3] + d];
-const join = (a, b) => (!a ? b && b.slice() : !b ? a.slice() : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
-function scissor(r) { gl.enable(gl.SCISSOR_TEST); gl.scissor(r[0], r[1], r[2] - r[0] + 1, r[3] - r[1] + 1); }
-function blit(src, dst, sx, sy, w, h, dx, dy) {
-  gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, src.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, dst.fb);
-  gl.blitFramebuffer(sx, sy, sx + w, sy + h, dx, dy, dx + w, dy + h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-}
-function pass(pr, r, outs, uni) { // run a program over rectangle r of the picture, writing the listed picture textures
-  if (!r || r[2] < r[0] || r[3] < r[1]) return;
-  gl.bindFramebuffer(gl.FRAMEBUFFER, scFB[outs.length - 1]); gl.viewport(0, 0, CW, CH); scissor(r);
-  use(pr, uni); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  outs.forEach((T, i) => { // with an area locked (OUTLINE), only its pixels take the new values; every brush writes through here, so every brush is clipped
-    if (clipTo) { drawTo(KEEP, CW, CH, PR.clipKeep, { S: SC[i], O: T, MK: MASK }, r); blit(KEEP, T, r[0], r[1], r[2] - r[0] + 1, r[3] - r[1] + 1, r[0], r[1]); }
-    else blit(SC[i], T, r[0], r[1], r[2] - r[0] + 1, r[3] - r[1] + 1, r[0], r[1]); });
-  version++;
-}
-let clipTo = null; // the outline area that paint is kept inside now (OUTLINE), or none
-const KEEP = tex(CW, CH), MASK = (() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.NEAREST);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, CW, CH); return { t }; })(); // MASK: 1 where the locked area is (paper rows, like every picture texture)
-function drawTo(T, w, h, pr, uni, r) { gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.viewport(0, 0, w, h); if (r) scissor(r); else gl.disable(gl.SCISSOR_TEST); use(pr, uni); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-function clearTex(T, v) { gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.disable(gl.SCISSOR_TEST); gl.clearBufferfv(gl.COLOR, 0, v); }
-const OUT3 = 'layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2;\n';
-const OUT4 = 'layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2; layout(location=3) out vec4 o3;\n';
-const OUT2 = 'layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;\n';
-const OUT1 = 'out vec4 o0;\n';
-const OIL = `uniform sampler2D P, M, T, BT, G, U; uniform ivec2 C; uniform int R, NB; uniform float SP, NOW, PRES, UGIVE, UTAKE, URIDGE, UEDGE, MAT, REACH, LUMPS, UPLOUGH, UGROOVE, BMEAN; uniform vec3 RES;
-float hash1(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
-bool oilAt(int i, int j, out vec4 pic, out vec4 mis, out vec4 tip, out vec4 und) { // one tip pixel against the picture pixel under it (model part 2)
-  ivec2 cp = C + ivec2(i, j); pic = texelFetch(P, cl(cp), 0); mis = texelFetch(M, cl(cp), 0); und = texelFetch(U, cl(cp), 0); tip = texelFetch(T, ivec2(i + R, j + R), 0);
-  if (!inside(cp)) return false;
-  vec2 d = vec2(float(i), float(j)); float fR = float(R), g = texelFetch(G, cl(cp), 0).r, r = foot(d, fR) + (REACH > 0. ? (g - .5) * .25 : 0.); if (r >= 1.) return false; // a pastel's edge is ragged, by the grain
-  float across = brushUV(d, fR).y; int bi = clamp(int((across + 1.) * .5 * float(NB)), 0, NB - 1);
-  float L = tip.a, lf = min(1., L / OIL_LOAD * 1.5);
-  float m = (1. - sm(UEDGE, 1., r)) * pow(texelFetch(BT, ivec2(bi, 0), 0).r, 1. + 3. * (1. - lf)) * PRES; if (m <= 0.) return false; // as the brush empties the weaker bristles stop first: a streaky end
-  if (REACH > 0.) { float near = 0.; ivec2 o4[4] = ivec2[4](ivec2(2, 0), ivec2(-2, 0), ivec2(0, 2), ivec2(0, -2));
-    for (int k = 0; k < 4; k++) { ivec2 q = cl(cp + o4[k]); near += texelFetch(P, q, 0).a * sm(.2, .6, NOW - texelFetch(M, q, 0).r); } // paint from earlier passes, not the one being laid now
-    m *= sm(1. - REACH - .08, 1. - REACH + .08, g + PASTEL_FILL * .25 * near); } // a pastel touches the raised grain first; harder pressure, or paint already in the dips, reaches deeper
-  float h = pic.a, c = und.a, wet = exp(-max(0., NOW - mis.r) / mix(OIL_DRY, ACR_DRY, mis.a)), run = SP / SAL; // rates per pixel of travel, for the shape's length along the stroke
-  float dry = c * (1. - wet); // the dried part of the coat now counts as what is under the new paint
-  if (dry > 1e-4 * c) mis.r = NOW; // what is left is wet as of now (drying goes by time, never by how many dabs touch it)
-  und.rgb = abOf(mix(rgbOf(und.rgb), rgbOf(pic.rgb), 1. - exp(-dry / mix(OIL_HIDE, ACR_HIDE, mis.a)))); c -= dry;
-  float give = L * (1. - exp(-m * UGIVE * run * (1. + URIDGE * sm(.65, .95, abs(across))))) * (REACH > 0. && hash1(vec2(cp / 3) + LUMPS * .013) < PASTEL_LUMP * 40. * sm(.5, .9, r) ? 6. : 1.); // now and then a lump breaks off, mostly at the sides
-  float take = c * (1. - exp(-m * UTAKE * run)), cw = c - take;
-  float L2 = L - give + take, wt = take / (min(L2, OIL_SURF) + take + 1e-6);
-  vec3 a = pic.rgb, b = tip.rgb;
-  pic.rgb = cw + give > 1e-7 ? mb(a, b, give / (cw * OIL_MIXW + give)) : a; // wet paints mix like pigment (the wet paint there holds on: it weighs more than what the brush just laid); on paper or dry paint the new paint is its own colour
-  tip.rgb = mb(b, a, wt); pic.a = h - take + give; und.a = cw + give; tip.a = L2;
-  if (UPLOUGH > 0.) { // the bristles plough the wet paint: it moves from under the strong bristles to the gaps between them, so the old grooves give way to this stroke's; a strong bristle pushes away a share of the paint, never more than there is
-    float near = 0.; for (int k = 0; k < 16; k++) { float an = float(k) * 1.178; near += texelFetch(U, cl(cp + ivec2(round(fR * (k < 8 ? .15 : .3) * vec2(cos(an), sin(an))))), 0).a; } near /= 16.; // the wet paint round about, in every direction, wider than the old grooves
-    float b = texelFetch(BT, ivec2(bi, 0), 0).r, w = und.a, w2 = mix(w, max(0., near + give) * exp(UGROOVE * (BMEAN - b)), min(1., UPLOUGH * m * run));
-    pic.a += w2 - w; und.a = w2; }
-  if (L2 > OIL_SURF) tip.rgb = mb(tip.rgb, RES, min(1., give / (4. * OIL_SURF))); // paint from deep in the bristles refills the outside
-  if (cw + give > 1e-6) { float f = clamp(give / (cw + give), 0., 1.); mis.r = mix(mis.r, NOW, f); mis.a = mix(mis.a, MAT, f); }
-  return true;
-}
-`;
-const PR = {
-  oilPic: program(OIL + OUT3 + 'void main(){ ivec2 p = ivec2(gl_FragCoord.xy); vec4 a, m, t, u; oilAt(p.x - C.x, p.y - C.y, a, m, t, u); o0 = a; o1 = m; o2 = u; }'),
-  oilTip: program(OIL + OUT1 + 'void main(){ ivec2 t = ivec2(gl_FragCoord.xy); vec4 a, m, q, u; oilAt(t.x - R, t.y - R, a, m, q, u); o0 = q; }'),
-  tipBlend: program(`uniform sampler2D T; uniform int NB; ${OUT1} void main(){ // neighbouring bristles touch and share a little paint
-    ivec2 p = ivec2(gl_FragCoord.xy), n = ivec2(NB - 1); vec4 c = texelFetch(T, p, 0);
-    mixbox_latent z = .6 * mixbox_rgb_to_latent(rgbOf(c.rgb));
-    ivec2 o[4] = ivec2[4](ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1));
-    for (int k = 0; k < 4; k++) z += .1 * mixbox_rgb_to_latent(rgbOf(texelFetch(T, clamp(p + o[k], ivec2(0), n), 0).rgb));
-    o0 = vec4(abOf(mixbox_latent_to_rgb(z)), c.a); }`),
-  simple: program(`uniform sampler2D P, M, B, U, G; uniform ivec2 C; uniform float R, HD, ID, LO, GLAZE, LEAD, DIST, FL; uniform vec3 CA, PA; ${OUT4} void main(){
-    ivec2 p = ivec2(gl_FragCoord.xy); vec4 pic = texelFetch(P, p, 0), mis = texelFetch(M, p, 0), b0 = texelFetch(B, p, 0), u = texelFetch(U, p, 0); float g = texelFetch(G, p, 0).r;
-    bool mine = mis.b == ID; if (!mine) b0 = vec4(visOf(pic, u, mis.a), pic.a); float mo = mine ? mis.g : 0.;
-    float rr = foot(vec2(p - C), R);
-    float m = (rr > 1. ? 0. : rr <= HD ? 1. : 1. - sm(HD, 1., rr)) * LO;
-    if (LEAD > 0.) { // pencil (model part 8)
-      if (rr <= 1. && (!mine || DIST - b0.a > 2.2 * R * SSC)) { b0.rgb = visOf(pic, u, mis.a); b0.a = DIST; mo = 0.; mis.g = 0.; mis.b = ID; } // a new pass: the lead has travelled more than its own width since its last pass here (it came back, or turned over it), and lays over what shows now
-      vec2 bu = brushUV(vec2(p - C), R); float lines = fract(sin(floor(bu.y * R * SSC * .8) * 91.7 + ID * 3.1) * 43758.5453); // fine lines along the stroke where the lead is uneven
-      m = rr > 1. ? 0. : sm(1.05 - LEAD - .8, 1.05 - LEAD + .35, g + (lines - .5) * .2 - .8 * rr * rr) * LO; } // it touches the raised grain, deeper the harder it presses; the round lead presses hardest at its middle, so towards the edges only the highest grain
-    if (GLAZE > 0.) m *= 1. + MARK_RIM * sm(.6, .95, rr); // marker ink gathers a little at the edge of the line
-    if (FL > 0. && LO > mo) { float src = m / max(LO, 1e-4); m = mo + (LO - mo) * (src >= 1. ? 1. : 1. - pow(1. - src, FL)); } // simple brush: each dab adds its soft edge towards the coat (standard technique: Krita's wash mode, alpha darken),
-    if (m > mo) { mis.g = m; mis.b = ID; pic.rgb = GLAZE > 0. ? b0.rgb + max(CA - PA, 0.) * m : abOf(mix(rgbOf(b0.rgb), rgbOf(CA), m)); u.rgb = pic.rgb; } // marker: see-through ink, crossing lines get darker
-    o0 = pic; o1 = mis; o2 = b0; o3 = u; }`),
-  seg: program(`uniform sampler2D P, M, B, U; uniform float SG[160]; uniform int NS; uniform vec3 CA; ${OUT4} // ink strands: round-ended lines (x0, y0, x1, y1, half width)
-  void main(){ ivec2 p = ivec2(gl_FragCoord.xy); vec4 pic = texelFetch(P, p, 0), mis = texelFetch(M, p, 0), b0 = texelFetch(B, p, 0), u = texelFetch(U, p, 0);
-    vec2 x = vec2(p) + .5; float m = 0.;
-    for (int i = 0; i < 32; i++) { if (i >= NS) break; vec2 a = vec2(SG[i * 5], SG[i * 5 + 1]), ba = vec2(SG[i * 5 + 2], SG[i * 5 + 3]) - a, pa = x - a;
-      float e = length(pa - ba * clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0., 1.)) - SG[i * 5 + 4]; m = max(m, clamp(.5 - e, 0., 1.)); }
-    if (m > 0.) { vec3 v = mix(rgbOf(visOf(pic, u, mis.a)), rgbOf(CA), m); pic.rgb = abOf(v); u.rgb = pic.rgb; }
-    o0 = pic; o1 = mis; o2 = b0; o3 = u; }`),
-  stamp: program(`uniform sampler2D P, M, B, U; uniform ivec2 C; uniform float R, DA, DR[144], OW, PT[80], ASP; uniform int SK, ND, NP; uniform vec3 CA, CL; ${OUT4}
-  float h2(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
-  float shapeD(vec2 u) { // the shape's outline (NP points PT, in brush radii): below 0 inside, the distance to the outline (standard technique: polygon distance, Inigo Quilez)
-    vec2 v0 = vec2(PT[0], PT[1]), w0 = vec2(PT[NP * 2 - 2], PT[NP * 2 - 1]); float d = dot(u - v0, u - v0), sg = 1.;
-    vec2 vj = w0; for (int i = 0; i < 40; i++) { if (i >= NP) break; vec2 vi = vec2(PT[i * 2], PT[i * 2 + 1]), e = vj - vi, w = u - vi, b = w - e * clamp(dot(w, e) / dot(e, e), 0., 1.);
-      d = min(d, dot(b, b)); bvec3 c = bvec3(u.y >= vi.y, u.y < vj.y, e.x * w.y > e.y * w.x); if (all(c) || all(not(c))) sg = -sg; vj = vi; }
-    return sg * sqrt(d); }
-  void main(){
-    ivec2 p = ivec2(gl_FragCoord.xy); vec4 pic = texelFetch(P, p, 0), mis = texelFetch(M, p, 0), b0 = texelFetch(B, p, 0), u = texelFetch(U, p, 0);
-    vec2 d = vec2(p - C); float m = 0.;
-    if (SK < 0) { float keep = 1.; for (int i = 0; i < 48; i++) { if (i >= ND) break; vec3 dr = vec3(DR[i * 3], DR[i * 3 + 1], DR[i * 3 + 2]); // spray: this puff's droplets,
-        keep *= 1. - DA * clamp(dr.z - length(vec2(p) + .5 - dr.xy) + .5, 0., 1.); } m = 1. - keep; } // each a small round drop, partly see-through; drops on drops build up
-    vec3 col = CA; if (SK >= 0) { vec2 uv = vec2(ASP * dot(d, D), -d.x * D.y + d.y * D.x) / R; float e = shapeD(uv), aa = max(fwidth(e), 1e-4); m = clamp(.5 - e / aa, 0., 1.); // one shape (ASP 2: half as long as wide), smooth edged,
-      col = mix(CA, CL, clamp(.5 + e / aa + OW, 0., 1.)); } // outlined in the colour, OW pixels wide (as the Squares Brush)
-    if (m > 0.) { vec3 v = mix(rgbOf(visOf(pic, u, mis.a)), rgbOf(col), m); pic.rgb = abOf(v); u.rgb = pic.rgb; }
-    o0 = pic; o1 = mis; o2 = b0; o3 = u; }`),
-  water: program(`uniform sampler2D W, DP, G; uniform ivec2 C; uniform float R, ADDK, SOFTE, DRY, FRINGE; uniform vec2 MD; uniform vec3 PG; ${OUT2} void main(){
-    ivec2 p = ivec2(gl_FragCoord.xy); vec4 w = texelFetch(W, p, 0), d = texelFetch(DP, p, 0); float g = texelFetch(G, p, 0).r;
-    float r = foot(vec2(p - C), R) + (g - .5) * .06; // water soaks into the paper unevenly: a ragged edge
-    float ld = min(ADDK, 1.), gs = g;
-    if (DRY > 0.) { ld *= DRY; gs = 0.; for (int k = -3; k <= 3; k++) gs += texelFetch(G, cl(p + ivec2(round(MD * float(k) * 1.5))), 0).r; gs /= 7.; gs = clamp(.5 + (gs - .5) * 2.2, 0., 1.); } // dry brush: the bristles skip over the tooth, streaks along the stroke
-    float m = (r > 1. ? (FRINGE > 1. ? .4 * (1. - sm(1., FRINGE, r)) : 0.) : 1. - sm(SOFTE, 1., r) * (FRINGE > 1. ? .6 : 1.)) * dryBrush(ld, gs), room = max(0., 1. - w.a / W_MAX), add = m * W_ADD * ADDK * room * (DRY > 0. ? DRY : 1.);
-    o0 = vec4(w.rgb + PG * (r > 1. ? 0. : m) * W_ADD * ADDK * room * W_DENS, w.a + add); o1 = vec4(d.rgb, max(d.a, m)); }`), // a mop's soft, full belly also wets the paper around its mark thinly, so the wash fades out softly
-  flux: program(`uniform sampler2D W, DP, G; ${OUT1} void main(){ // water leaving this pixel to its 4 neighbours (left, right, down, up)
-    ivec2 p = ivec2(gl_FragCoord.xy); float w = texelFetch(W, p, 0).a; if (w <= 0.) { o0 = vec4(0); return; } // no water, nothing leaves (owner 21 Nov: watercolour laggy)
-    float h0 = w + KP * texelFetch(G, p, 0).r; vec4 f = vec4(0);
-    ivec2 n[4] = ivec2[4](p - ivec2(1, 0), p + ivec2(1, 0), p + ivec2(0, 1), p - ivec2(0, 1));
-    for (int k = 0; k < 4; k++) { ivec2 q = n[k]; if (!inside(q)) continue;
-      float gq = texelFetch(G, q, 0).r, dh = h0 - texelFetch(W, q, 0).a - KP * gq, cond = clamp(texelFetch(DP, q, 0).a + w * w * DEEP * (.1 + 1.8 * gq * gq), 0., 1.); // into damp paper, or pushed by deep water where the paper lets it
-      f[k] = max(0., dh) * CF * cond; }
-    float s = f.x + f.y + f.z + f.w; if (s > MAXF * w) f *= MAXF * w / max(s, 1e-12); o0 = f; }`),
-  upd: program(`uniform sampler2D W, DP, F, G; uniform float DT; ${OUT2} void main(){ // model part 3, one step (fixing into the picture is its own, less frequent pass: fixp)
-    ivec2 p = ivec2(gl_FragCoord.xy); vec4 wa = texelFetch(W, p, 0), dp = texelFetch(DP, p, 0); float g = texelFetch(G, p, 0).r;
-    ivec2 q[4] = ivec2[4](p - ivec2(1, 0), p + ivec2(1, 0), p + ivec2(0, 1), p - ivec2(0, 1)); int c[4] = int[4](1, 0, 3, 2); vec4 wn[4]; float any = wa.a;
-    for (int k = 0; k < 4; k++) { wn[k] = inside(q[k]) ? texelFetch(W, q[k], 0) : vec4(0); any += wn[k].a; }
-    if (any <= 0.) { o0 = vec4(0); o1 = vec4(dp.rgb + wa.rgb, dp.a * max(0., 1. - DT * DAMPE)); return; } // dry here and around: only the damp paper dries (the same as the full step gives; owner 21 Nov: watercolour laggy)
-    vec4 f = texelFetch(F, p, 0); float w = wa.a, outs = f.x + f.y + f.z + f.w; vec3 pg = wa.rgb * (1. - outs / max(w, 1e-9)); float win = 0.;
-    float c0 = wa.a > 1e-6 ? 1. / wa.a : 0.; vec3 dif = vec3(0); // pigment spreads through the water it is in (diffusion between wet neighbours)
-    for (int k = 0; k < 4; k++) { if (!inside(q[k])) continue; vec4 wq = wn[k];
-      if (wq.a > 0.) { float fl = texelFetch(F, q[k], 0)[c[k]]; win += fl; pg += wq.rgb * fl / max(wq.a, 1e-9); }
-      if (wq.a > 1e-6 && wa.a > 1e-6) dif += (wq.rgb / wq.a - wa.rgb * c0) * min(wq.a, wa.a); }
-    w = w - outs + win;
-    pg = max(pg + min(.1, DT * PDIF * (.85 + .3 * g)) * dif, 0.); // a little faster along the paper's raised fibres (capped so, with the flow, no pixel can give away more pigment than it has)
-    float ring = 0.; ivec2 o[4] = ivec2[4](ivec2(4, 0), ivec2(-4, 0), ivec2(0, 4), ivec2(0, -4)); // (owner 21 Nov: faster watercolour: four around, not eight)
-    for (int k = 0; k < 4; k++) ring += texelFetch(DP, cl(p + o[k]), 0).a; ring /= 4.;
-    w = max(0., w - DT * EV * (1. + EDGE * clamp(dp.a - ring, 0., 1.) * .3 / (w + .3))); // the thin water at the edge of a wet patch dries first
-    float wf = w / (w + W0);
-    vec3 lift = dp.rgb * min(1., DT * LIFT * wf * (.9 + .2 * g)), d = dp.rgb - lift; pg += lift;
-    float sw = W0 / (w + W0), fdep = w <= 0. ? 1. : 1. - exp(-DT * (DEP0 * (1. + GRAN * (1. - g)) + SETTLE * sw * sw)); // settles faster as the water gets shallow
-    vec3 dep = pg * fdep; pg -= dep; d += dep;
-    float damp = max(dp.a * (1. - DT * DAMPE * (1. - wf)), min(1., w * DAMPW)); // water wets the paper it reaches; the paper stays damp under water and dries after it
-    o0 = vec4(pg, w); o1 = vec4(d, damp); }`),
-  fixp: program(`uniform sampler2D DP, P, U; uniform float DT; ${OUT3} void main(){ // laid pigment fixes into the picture as the paper dries, a see-through layer on top of everything (what shows is the same: the screen adds the laid pigment)
-    ivec2 p = ivec2(gl_FragCoord.xy); vec4 dp = texelFetch(DP, p, 0), pic = texelFetch(P, p, 0), u = texelFetch(U, p, 0);
-    vec3 fx = dp.rgb * min(1., DT * FIX * (1. - dp.a) * (1. - dp.a)); o0 = vec4(dp.rgb - fx, dp.a); o1 = vec4(pic.rgb + fx, pic.a); o2 = vec4(u.rgb + fx, u.a); }`),
-  fin: program(`uniform sampler2D W, DP, P, U; ${OUT4} void main(){ ivec2 p = ivec2(gl_FragCoord.xy); vec4 pic = texelFetch(P, p, 0), u = texelFetch(U, p, 0); vec3 a = texelFetch(DP, p, 0).rgb + texelFetch(W, p, 0).rgb;
-    o0 = vec4(0); o1 = vec4(0); o2 = vec4(pic.rgb + a, pic.a); o3 = vec4(u.rgb + a, u.a); }`),
-  tiles: program(`uniform sampler2D W, DP; ${OUT1} void main(){ ivec2 t = ivec2(gl_FragCoord.xy) * ${TS}; float mw = 0., md = 0.;
-    for (int y = 0; y < ${TS}; y++) for (int x = 0; x < ${TS}; x++) { ivec2 q = t + ivec2(x, y); if (!inside(q)) continue; mw = max(mw, texelFetch(W, q, 0).a); md = max(md, texelFetch(DP, q, 0).a); }
-    o0 = vec4(mw, md, 0, 0); }`),
-  clipKeep: program(`uniform sampler2D S, O, MK; ${OUT1} void main(){ ivec2 p = ivec2(gl_FragCoord.xy); o0 = texelFetch(MK, p, 0).r > .5 ? texelFetch(S, p, 0) : texelFetch(O, p, 0); }`), // the new value inside the locked area, the old one outside
-  show: program(`uniform sampler2D P, W, DP, G, M, U; uniform float PB; ${OUT1}
-    float hh(ivec2 q) { return texelFetch(P, cl(q), 0).a; } float gg(ivec2 q) { return texelFetch(G, cl(q), 0).r; }
-    void main(){ ivec2 p = ivec2(int(gl_FragCoord.x), CH - 1 - int(gl_FragCoord.y));
-    vec4 pic = texelFetch(P, p, 0), dp = texelFetch(DP, p, 0); vec3 A = visOf(pic, texelFetch(U, p, 0), texelFetch(M, p, 0).a) + dp.rgb + texelFetch(W, p, 0).rgb;
-    ivec2 X = ivec2(1, 0), Y = ivec2(0, 1);
-    float gx = hh(p - Y + X) + 2. * hh(p + X) + hh(p + Y + X) - hh(p - Y - X) - 2. * hh(p - X) - hh(p + Y - X);
-    float gy = hh(p + Y - X) + 2. * hh(p + Y) + hh(p + Y + X) - hh(p - Y - X) - 2. * hh(p - Y) - hh(p - Y + X);
-    float px = gg(p + X) - gg(p - X), py = gg(p + Y) - gg(p - Y), h = pic.a, paper = 1. - sm(0., .08, h);
-    float nx = -(gx * BUMP + px * PB * paper), ny = -(gy * BUMP + py * PB * paper), nl = inversesqrt(nx * nx + ny * ny + 1.);
-    float dif = (nx * LX + ny * LY + LZ) * nl / LZ, sh = .8 + .2 * dif;
-    float hd = (nx * HX + ny * HY + HZ) * nl, spec = GLOSS * mix(1., ACR_GLOSS, texelFetch(M, p, 0).a) * min(1., h * 3.) * sm(.01, .04, h) * pow(max(0., hd), 16.);
-    o0 = vec4((exp(-A) * sh * (1. - WETDARK * dp.a) * 255. + spec) / 255., 1.); }`),
-};
-
-// SECTION: RENDER -- picture textures to the screen, only where something changed
-let dirty = null;
-function markDirty(r) { dirty = join(dirty, r); }
-function render() {
-  const rs = (water.moved ? waterRuns() : []).concat(dirty ? [clip(dirty)] : []); dirty = null; water.moved = false; if (!rs.length) return;
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, CW, CH); gl.enable(gl.SCISSOR_TEST);
-  use(PR.show, { P: PIC, W: WAT, DP: DEP, G: GRAIN, M: MISC, U: UNDER, PB: CANVASES[st.canvas].bump });
-  for (const r of rs) { gl.scissor(r[0], CH - 1 - r[3], r[2] - r[0] + 1, r[3] - r[1] + 1); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-}
-const renderAll = () => { markDirty([0, 0, CW - 1, CH - 1]); render(); };
-let rb = { v: -1 };
-function readPic() { // the picture read back from the graphics card (saving and the flow tests)
-  if (rb.v === version) return rb;
-  const f = new Float32Array(N * 4); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, PIC.fb); gl.readPixels(0, 0, CW, CH, gl.RGBA, gl.FLOAT, f);
-  const A = new Float32Array(N * 3), H = new Float32Array(N);
-  for (let k = 0; k < N; k++) { A[k * 3] = f[k * 4]; A[k * 3 + 1] = f[k * 4 + 1]; A[k * 3 + 2] = f[k * 4 + 2]; H[k] = f[k * 4 + 3]; }
-  rb = { v: version, A, H }; return rb;
-}
-function readVisible() { // what shows (the paint coat over what is under it), for saving
-  const { A, H } = readPic(), u = new Float32Array(N * 4), m = new Float32Array(N * 4), V = new Float32Array(N * 3);
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, UNDER.fb); gl.readPixels(0, 0, CW, CH, gl.RGBA, gl.FLOAT, u);
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, MISC.fb); gl.readPixels(0, 0, CW, CH, gl.RGBA, gl.FLOAT, m);
-  for (let k = 0; k < N; k++) { const cv = 1 - Math.exp(-u[k * 4 + 3] / (K.OIL_HIDE + (K.ACR_HIDE - K.OIL_HIDE) * m[k * 4 + 3]));
-    for (let ch = 0; ch < 3; ch++) V[k * 3 + ch] = -Math.log(Math.max(0.02, Math.exp(-u[k * 4 + ch]) * (1 - cv) + Math.exp(-A[k * 3 + ch]) * cv)); }
-  return { A: V, H };
-}
-
-// SECTION: UNDO -- tiles copied the first time anything changes them (standard technique: tile-based undo); recent ones kept on the graphics card, older ones moved to the PC's memory, compressed, so undo goes all the way back (owner 21 Nov)
-const PCOL = 32, PROW = 20, POOL = STATES.map(() => tex(PCOL * TS, PROW * TS)), freeSlots = [...Array(PCOL * PROW).keys()];
-let strokeNo = 0, open = null, undoing = false; // open: the entry that gets the tiles changed now (the latest one; the wet paint keeps changing after a stroke)
-const undoStack = [];
-const slotXY = (slot) => [(slot % PCOL) * TS, ((slot / PCOL) | 0) * TS];
-function release(e) { if (spill && spill.e === e) spillDrop(); for (const t of e.tiles) if (t.slot !== undefined) freeSlots.push(t.slot); e.tiles = []; e.parts = []; e.seen.clear(); }
-function newEntry(before) {
-  const e = { tiles: [], seen: new Set(), stickers: before === undefined ? null : before };
-  undoStack.push(e); open = e; return e;
-}
-// Moving a step to the PC's memory reads it back from the graphics card without waiting (standard technique: pixel-buffer readback with a fence),
-// ahead of time while nobody paints, so there is always room for a whole page of tiles (owner 21 Nov: after a few strokes new strokes lagged).
-const SPARE = TX * TY;
-let spill = null;
-function spillStart() { // begin moving the oldest step still on the graphics card
-  if (spill) return;
-  const e = undoStack.find((q) => q !== open && q.tiles.some((t) => t.slot !== undefined)); if (!e) return;
-  const on = e.tiles.filter((t) => t.slot !== undefined), NS = STATES.length, bytes = on.length * TS * TS * 4 * NS * 4, buf = gl.createBuffer();
-  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, bytes, gl.STREAM_READ);
-  on.forEach((t, n) => { const [x, y] = slotXY(t.slot); STATES.forEach((T, k) => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, POOL[k].fb); gl.readPixels(x, y, TS, TS, gl.RGBA, gl.FLOAT, (n * NS + k) * TS * TS * 16); }); });
-  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-  spill = { e, on, buf, bytes, sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) }; gl.flush();
-}
-function spillDrop() { if (spill) { gl.deleteSync(spill.sync); gl.deleteBuffer(spill.buf); spill = null; } }
-function spillFinish() { // the readback is there: the step's tiles leave the graphics card, compressed when the PC has a moment
-  if (!spill || gl.clientWaitSync(spill.sync, 0, 0) === gl.TIMEOUT_EXPIRED) return;
-  const { e, on, buf, bytes } = spill, all = new Float32Array(bytes / 4), part = { data: all };
-  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, all); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); spillDrop();
-  (e.parts = e.parts || []).push(part);
-  on.forEach((t, n) => { freeSlots.push(t.slot); delete t.slot; t.part = part; t.n = n; });
-  gz(new Uint8Array(all.buffer)).then((b) => { if (part.data === all) part.data = b; });
-}
-function keepRoom() { spillFinish(); if (!stroke && !filling && freeSlots.length < SPARE) spillStart(); } // every frame
-function capture(r) {
-  if (!open || !r) return;
-  for (let ty = (r[1] / TS) | 0; ty <= Math.min(TY - 1, (r[3] / TS) | 0); ty++) for (let tx = (r[0] / TS) | 0; tx <= Math.min(TX - 1, (r[2] / TS) | 0); tx++) {
-    const ti = ty * TX + tx; if (open.seen.has(ti)) continue;
-    if (!freeSlots.length) { spillDrop(); spillStart(); gl.finish(); spillFinish(); } // the spare room ran out: wait for it (only if one step covers more than the spare room)
-    const slot = freeSlots.pop(), bx = tx * TS, by = ty * TS, w = Math.min(TS, CW - bx), h = Math.min(TS, CH - by), [px, py] = slotXY(slot);
-    open.seen.add(ti); open.tiles.push({ ti, slot });
-    STATES.forEach((T, k) => blit(T, POOL[k], bx, by, w, h, px, py));
+function writeTile(D, H, ti, t) { const [x, y, w, h] = tileBox(ti); for (let j = 0; j < h; j++) { const k = (y + j) * CW + x; D.set(t.subarray(j * TS * 4, j * TS * 4 + w * 4), k * 4); if (H) H.set(t.subarray(TS * TS * 4 + j * TS * 2, TS * TS * 4 + j * TS * 2 + w * 2), k * 2); } }
+function settle() { // a stroke is done: each tile it changed goes into the newest step as it was before (once per step), and `before` catches up
+  const e = undoStack[undoStack.length - 1], L = layer.data, H = L.height, L32 = new Uint32Array(L.buffer), B32 = new Uint32Array(before.buffer);
+  if (H && !beforeH) beforeH = new Uint8Array(N * 2);
+  for (let ti = 0; ti < TX * TY; ti++) {
+    const [x, y, w, h] = tileBox(ti); let diff = false;
+    for (let j = 0; j < h && !diff; j++) { const k = (y + j) * CW + x; for (let p = k; p < k + w; p++) if (L32[p] !== B32[p] || (H && (H[p * 2] !== beforeH[p * 2] || H[p * 2 + 1] !== beforeH[p * 2 + 1]))) { diff = true; break; } }
+    if (!diff) continue;
+    if (e && !e.tiles.has(ti)) e.tiles.set(ti, readTile(before, beforeH, ti));
+    writeTile(before, beforeH, ti, readTile(L, H, ti));
   }
 }
-let undoQueue = 0;
+function pack() { // the step RAW_STEPS back is compressed while nobody waits for it
+  const e = undoStack[undoStack.length - 1 - RAW_STEPS]; if (!e || !e.tiles || e.packing || !e.tiles.size) return;
+  const tis = [...e.tiles.keys()], all = new Uint8Array(tis.length * TILE); tis.forEach((ti, n) => all.set(e.tiles.get(ti), n * TILE));
+  e.packing = gz(all).then((blob) => { e.packed = { tis, blob }; e.tiles = null; });
+}
 async function undo() { // presses made while an older step is still coming back are each done, in turn
-  if (stroke) return;
+  if (painter !== null) return; endStroke(true);
   undoQueue++; if (undoing) return;
   undoing = true;
   try { while (undoQueue > 0) { undoQueue--; await undoOne(); } } finally { undoing = false; }
 }
 async function undoOne() {
   const e = undoStack[undoStack.length - 1]; if (!e) return;
-  {
-    await Promise.all((e.parts || []).map(async (pt) => { if (pt.data instanceof Blob) pt.data = new Float32Array((await gunz(pt.data)).buffer); })); // older steps come back from the PC's memory
-    undoStack.pop();
-    let box = null;
-    for (const t of e.tiles) {
-      const bx = (t.ti % TX) * TS, by = ((t.ti / TX) | 0) * TS, w = Math.min(TS, CW - bx), h = Math.min(TS, CH - by);
-      if (t.slot !== undefined) { const [px, py] = slotXY(t.slot); STATES.forEach((T, k) => blit(POOL[k], T, px, py, w, h, bx, by)); }
-      else { gl.pixelStorei(gl.UNPACK_ROW_LENGTH, TS); STATES.forEach((T, k) => { const o = (t.n * STATES.length + k) * TS * TS * 4; gl.bindTexture(gl.TEXTURE_2D, T.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, bx, by, w, h, gl.RGBA, gl.FLOAT, t.part.data.subarray(o, o + TS * TS * 4)); }); gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0); }
-      box = join(box, [bx, by, bx + w - 1, by + h - 1]);
-    }
-    release(e); version++;
-    if (e.stickers !== null) { stickers = JSON.parse(e.stickers); stickDirty = true; }
-    open = undoStack[undoStack.length - 1] || null;
-    if (box) { markDirty(box); if (e.wet) wakeWater(box); } // the restored tiles may hold paint that was still wet then
-    changed();
+  if (e.packing) await e.packing;
+  let tiles = e.tiles; if (!tiles) { const all = await gunz(e.packed.blob); tiles = new Map(e.packed.tis.map((ti, n) => [ti, all.subarray(n * TILE, (n + 1) * TILE)])); }
+  undoStack.pop();
+  const high = (t) => t.subarray(TS * TS * 4).some((v) => v); // a tile with impasto heights
+  for (const [ti, t] of tiles) {
+    if (high(t)) { layer.data.height ||= new Uint8Array(N * 2); beforeH ||= new Uint8Array(N * 2); }
+    writeTile(layer.data, layer.data.height, ti, t); writeTile(before, beforeH, ti, t); present(layer, ...tileBox(ti));
   }
+  if (e.stickers !== null) { stickers = JSON.parse(e.stickers); stickDirty = true; }
+  changed();
 }
+function resetUndo() { undoStack.length = 0; before.set(layer.data); beforeH = layer.data.height ? layer.data.height.slice() : null; }
 
-// SECTION: TOOLS -- one dab of each medium (the model's parts 2-5)
-const st = { tool: 'acrylic', palette: 0, color: 4, load: 3, size: 1, soft: { simple: 0, pencil: 0, acrylic: 0 }, turn: false, lift: false, splash: 1, shape: { oil: 0, acrylic: 0, water: 0, crayon: 1, marker: 0, simple: 0, spray: 0, shapes: 0, ink: 0, pencil: 0 }, canvas: 'wc' };
-const colorOf = (i) => (i === 'pick' ? st.picked : colorsNow()[Math.min(i, colorsNow().length - 1)]); // 'pick': the colour taken from the painting
-let stroke = null, clockShift = 0;
-const paintNow = () => performance.now() / 1000 + clockShift;
-const water = { steps: 0, active: false, rect: null, mask: new Uint8Array(TX * TY), recent: null, stroking: false, pend: null, dabNo: 0, frames: 0, acc: 0 };
-const MED = { // acrylic and oil pastel: same brush model, different paint (model parts 2 and 4)
-  crayon: { UGIVE: K.PASTEL_GIVE, UTAKE: K.PASTEL_TAKE, URIDGE: 0, UEDGE: 0.7, MAT: 0, UPLOUGH: 0, UGROOVE: 0 }, // oil pastel (model part 4)
-  acrylic: { UGIVE: K.ACR_GIVE, UTAKE: K.ACR_TAKE, URIDGE: K.ACR_RIDGE, UEDGE: K.ACR_EDGE, MAT: 1, UPLOUGH: K.ACR_PLOUGH, UGROOVE: K.ACR_GROOVE },
-};
-const heldDir = (shape, dir) => (st.turn ? dir : shape.upright ? [1, 0] : shape.fixed ? FIXED : dir); // which way the brush is held: turned with the stroke, or at its one angle
-function shapeUni(s) { return { D: heldDir(s.shape, s.dir), SHK: s.shape.k, SAL: s.shape.al, SSC: (s.shape.sc || 1) * tipWide(s) }; } // a lighter touch makes a narrower mark
-function bristles(s, n, lo, seed) { // strengths across the tip: soft grooves (oil, acrylic) or the crayon's uneven tip
-  const r = rng(seed), b = new Float32Array(n);
-  for (let i = 0; i < n; i++) b[i] = r() * r();
-  let sm = b; for (let pass = 0; pass < 3; pass++) { const t = sm; sm = t.map((v, i) => (t[Math.max(0, i - 2)] + 4 * t[Math.max(0, i - 1)] + 6 * v + 4 * t[Math.min(n - 1, i + 1)] + t[Math.min(n - 1, i + 2)]) / 16); }
-  let a = 1, z = 0; for (const v of sm) { a = Math.min(a, v); z = Math.max(z, v); }
-  s.bristle = sm.map((v) => lo + (1 - lo) * (v - a) / (z - a + 1e-6)); s.nb = n; s.rnd = r;
-}
-function uploadBristles(s) { gl.bindTexture(gl.TEXTURE_2D, BTEX.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, s.nb, 1, gl.RED, gl.FLOAT, s.bristle); }
-function oilStart(s) {
-  const R = s.r, n = 2 * R + 1, ca = s.ca, pastel = s.tool === 'crayon', L = K.OIL_LOAD * (pastel ? K.PASTEL_STICK : s.load * (s.impasto ? K.IMP_LOAD : 1)); // a pastel stick does not run out in a stroke
-  s.n = n; s.res = ca; s.impasto = !pastel && st.soft.acrylic === 1;
-  const d = new Float32Array(n * n * 4); for (let t = 0; t < n * n; t++) { d[t * 4] = ca[0]; d[t * 4 + 1] = ca[1]; d[t * 4 + 2] = ca[2]; d[t * 4 + 3] = L; }
-  gl.bindTexture(gl.TEXTURE_2D, TIP[0].t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, n, n, gl.RGBA, gl.FLOAT, d);
-  const nb = 2 * Math.round(R * (s.shape.sc || 1)) + 1; bristles(s, nb, pastel ? 0.75 : K.ACR_LINES, (Math.random() * 1e9) | 0); // one bristle per pixel across the mark: the brush's lines (a pastel's tip is only a little uneven)
-  if (s.shape.fan) { const r = rng(31); let on = true, left = 0; for (let i = 0; i < nb; i++) { if (left <= 0) { on = !on; left = Math.max(1, Math.round(nb * (on ? 0.06 : 0.05) * (0.6 + 0.8 * r()))); } if (!on) s.bristle[i] = 0; left--; } } // fan: thin clumps of bristles spread apart, gaps between them; the same clumps every stroke (one brush)
-}
-function oilDab(s, cx, cy) {
-  const R = s.r, n = s.n, X = Math.round(cx), Y = Math.round(cy), r = clip([X - R, Y - R, X + R, Y + R]);
-  for (let i = 0; i < s.nb; i++) if (s.bristle[i] > 0) s.bristle[i] = Math.min(1, Math.max(0.2, s.bristle[i] + (s.rnd() - 0.5) * 0.02)); // each bristle wanders (a fan's gaps stay gaps)
-  uploadBristles(s); capture(r);
-  const med = MED[s.tool], imp = s.impasto ? { URIDGE: med.URIDGE * K.IMP_RIDGE, UGROOVE: med.UGROOVE * K.IMP_GROOVE } : {}; // impasto: more heaped at the sides, deeper bristle ridges (thicker from the fuller brush, oilStart)
-  const uni = Object.assign({ P: PIC, M: MISC, U: UNDER, T: TIP[0], BT: BTEX, G: GRAIN, C: [X, Y], R, BMEAN: s.bristle.reduce((a, v) => a + v, 0) / Math.max(1, s.bristle.filter((v) => v > 0).length) /* over the bristles that touch: a fan's gaps do not */, NB: s.nb, SP: s.sp, NOW: paintNow(), PRES: s.pres * liftPaint(s), RES: s.res, REACH: s.tool === 'crayon' ? K.PASTEL_REACH[st.load - 1] * (s.shape.light || 1) : 0, LUMPS: s.tool === 'crayon' ? (s.lumps = (s.lumps || 0) + 1) : 0 }, med, imp, shapeUni(s));
-  drawTo(TIP[1], n, n, PR.oilTip, uni); // the tip's new paint, from the tip and picture before this dab
-  pass(PR.oilPic, r, [PIC, MISC, UNDER], uni); // the picture's new paint, from the same
-  drawTo(TIP[0], n, n, PR.tipBlend, { T: TIP[1], NB: n });
-  markDirty(r);
-}
-function waterDab(s, cx, cy) {
-  const R = s.r, X = Math.round(cx), Y = Math.round(cy), F = s.shape.fringe || 1, r = clip([X - R * F, Y - R * F, X + R * F, Y + R * F]);
-  s.wl *= Math.exp(-s.sp / (K.W_LEN * R)); // the brush's water runs out along the stroke
-  capture(r); pass(PR.water, r, [WAT, DEP], Object.assign({ W: WAT, DP: DEP, G: GRAIN, C: [X, Y], R, PG: s.ca, ADDK: s.wl * (s.shape.water || 1) * Math.min(1.2, s.pres) * liftPaint(s), SOFTE: s.shape.soft || 0.85, DRY: s.shape.dry || 0, MD: s.dir, FRINGE: F }, shapeUni(s)));
-  wakeWater(r); markDirty(r);
-}
-const liftPaint = (s) => 0.5 + 0.5 * s.lift; // a lifting brush leaves a little less paint
-const liftWide = (s) => 1 - (1 - s.lift) ** 2; // how wide a lifting brush still touches: it narrows gently at first, then to a point
-const leadPress = (s) => 0.6 + 0.4 * Math.min(1, s.pres); // a pencil hand presses about as hard fast as slow: speed lightens the lead a little (owner 24 Nov: no fading after the start; a faster hand a bit lighter)
-const tipWide = (s) => (0.7 + 0.3 * Math.min(1, s.pres)) * liftWide(s); // how wide the tip touches: less pressed, and lifting, it is narrower
-function simpleDab(s, cx, cy) { // the simple brush, the marker (see-through ink, model part 6), ink and pencil (part 8)
-  const R = s.r, X = Math.round(cx), Y = Math.round(cy), r = clip([X - R, Y - R, X + R, Y + R]), t = s.tool, mk = t === 'marker', sharp = mk;
-  const lo = t === 'simple' ? [1 / 3, 2 / 3, 1][st.load - 1] : mk ? s.load * K.MARK_INK : K.PENCIL_WAX[st.soft.pencil];
-  capture(r); pass(PR.simple, r, [PIC, MISC, B0, UNDER], Object.assign({ P: PIC, M: MISC, B: B0, U: UNDER, G: GRAIN, C: [X, Y], R, HD: sharp ? 1 - 1.5 / (R * (s.shape.sc || 1)) : t === 'pencil' ? 0.8 : SOFT[st.soft.simple], ID: s.id,
-    LO: lo * (t === 'pencil' ? leadPress(s) : Math.min(1, s.pres)) * liftPaint(s), CA: s.ca, GLAZE: mk ? 1 : 0, PA: CANVASES[st.canvas].paper.map(ab),
-    LEAD: t === 'pencil' ? K.PENCIL_PRESS[st.load - 1] * leadPress(s) : 0, DIST: s.dist, FL: t === 'simple' ? K.SIMPLE_FLOW * s.sp / (2 * R) : 0 }, shapeUni(s))); markDirty(r);
-}
-const shapeLen = (s) => (s.pen ? s.r * 0.6 * (0.45 + 0.55 * Math.min(1.2, s.pres)) : Math.max(1.5, Math.min(K.SHAPE_TOP_V, s.v) * K.SHAPE_FRAME) * s.r / SIZES[1]) * tipWide(s); // owner 23 Nov 22:37: as the Squares Brush
-// (av01d fabric-brushes): each shape is as long along the stroke as the hand moved in one frame of his screen (a pen: by its pressure), twice that across, and the next one starts where it ends
-const SPRAY_R = SIZES[3]; // the size whose puff holds SPRAY_DROPS * 2.5 fine drops; other sizes as many for their area
-const shapeStep = (sh) => (Math.max(...sh.pts.map((p) => p[0])) - Math.min(...sh.pts.map((p) => p[0]))) / (0.7 * sh.asp); // how far apart shapes follow each other, in shape lengths: edge to edge
-function stampDab(s, cx, cy) { // spray droplets, or one shape stamp (model part 7)
-  const spray = s.tool === 'spray', R = spray ? s.r * liftWide(s) : shapeLen(s) / 0.7, X = Math.round(cx), Y = Math.round(cy), r = clip([X - R - 2, Y - R - 2, X + R + 2, Y + R + 2]);
-  let ca = s.ca; if (!spray) { s.stamped = true; const c = ca.map((a) => Math.exp(-a * K.SHAPE_FILL)), l = 1 + (Math.random() - 0.5) * K.STAMP_LIGHT; ca = c.map((v) => ab(Math.min(1, Math.max(0.01, v * l + (Math.random() - 0.5) * K.STAMP_HUE)))); } // each shape a slightly different colour
-  const drops = []; if (spray) { const n = Math.floor(Math.random() + K.SPRAY_DROPS * 2.5 / (s.shape.drop || 1) * (R / SPRAY_R) ** 2 * s.load / 3 * Math.min(1.2, s.pres) * liftPaint(s)); // finer drops, more of them; as many as the area holds, so every size puts them equally far apart (owner 24 Nov) // a puff: droplets scattered round the nozzle's aim,
-    for (let i = 0; i < n; i++) { const a = Math.random() * 2 * Math.PI; let g; do g = Math.sqrt(-2 * Math.log(1 - Math.random() * 0.999)) * 0.42; while (g > 1); const d = g * R; // most near the middle (a bell curve), none past the edge (owner 23 Nov 22:37: cut off at the edge, drops piled there made a ring)
-      drops.push(cx + Math.cos(a) * d, cy + Math.sin(a) * d, (s.shape.drop || 1) * (0.35 + 1.3 * Math.random() ** 3)); } } // mostly fine drops, a few big ones
-  if (spray) return dropsPass(s, drops, r);
-  capture(r); pass(PR.stamp, r, [PIC, MISC, B0, UNDER], { P: PIC, M: MISC, B: B0, U: UNDER, C: [X, Y], R, CA: ca, CL: s.ca, OW: Math.max(1.2, 0.1 * R * 0.7), SK: spray ? -1 : 0, NP: spray ? 1 : s.shape.pts.length, PT: Float32Array.from(spray ? new Array(80).fill(0) : s.shape.pts.flat().concat(new Array(80 - 2 * s.shape.pts.length).fill(0))), ASP: s.shape.asp || 2, ND: spray ? drops.length / 3 : 0, DR: spray ? Float32Array.from(drops.concat(new Array(144 - drops.length).fill(0))) : new Float32Array(144),
-    D: s.dir, SHK: 0, SAL: 1, SSC: 1 }); markDirty(r);
-}
-function dropsPass(s, drops, r) { // round drops (x, y, radius), at most 48 a pass, laid over what is there
-  for (let k = 0; k < drops.length; k += 144) { const d = drops.slice(k, k + 144);
-    capture(r); pass(PR.stamp, r, [PIC, MISC, B0, UNDER], { P: PIC, M: MISC, B: B0, U: UNDER, C: [0, 0], R: 1, CA: s.ca, SK: -1, DA: s.tool === 'ink' ? 1 : 0.8, CL: s.ca, OW: 0, ND: d.length / 3, DR: Float32Array.from(d.concat(new Array(144 - d.length).fill(0))), D: s.dir, SHK: 0, SAL: 1, SSC: 1 }); markDirty(r); } }
-function inkStart(s) { // owner 23 Nov 10:27: ink as the av01d fabric-brushes ink: many fine strands, each where one hair of the tip touches, spread round the tip (a flat nib: in a thin line)
-  const n = Math.round(12 + s.r * 0.5), rg = s.r * 0.55, flat = s.shape.fixed; s.strands = [];
-  for (let i = 0; i < n; i++) { const rx = Math.random() * rg, c0 = Math.random() * 2 * Math.PI, x0 = rx * Math.sin(c0), y0 = rx * (flat ? 0.12 : 0.5) * Math.cos(c0), c = Math.random() * 2 * Math.PI;
-    s.strands.push(flat ? [y0, x0] : [x0 * Math.cos(c) - y0 * Math.sin(c), x0 * Math.sin(c) + y0 * Math.cos(c)]); } } // a flat nib's hairs: along and across the way it is held (they turn with it); a round tip's: on the paper
-function inkLines(s, a, b) { // every strand draws from where it was to where it is now: thinner the faster the hand (less ink reaches the paper), thinner as it lifts
-  if (s.lift <= LIFTED) return; const step = s.v * 0.016, w = s.r * Math.min(0.2, K.INK_AMOUNT / (step + 1)) * liftWide(s) / 2, segs = [];
-  const k0 = s.inkSpread ?? tipWide(s), k1 = tipWide(s); s.inkSpread = k1; // a lighter or lifting tip draws its hairs together
-  const D1 = s.shape.fixed ? heldDir(s.shape, s.dir) : [1, 0], D0 = s.inkD || D1; s.inkD = D1; // owner 23 Nov: with the turn switch, a flat nib turns with the stroke
-  const at = (D, o) => (s.shape.fixed ? [o[0] * D[0] + o[1] * D[1], o[0] * D[1] - o[1] * D[0]] : o);
-  for (const o of s.strands) { const [x0, y0] = at(D0, o), [x1, y1] = at(D1, o); segs.push(a.x + x0 * k0, a.y + y0 * k0, b.x + x1 * k1, b.y + y1 * k1, Math.max(0.35, w)); }
-  const pad = s.r * 0.6 + w + 2, r = clip([Math.floor(Math.min(a.x, b.x) - pad), Math.floor(Math.min(a.y, b.y) - pad), Math.ceil(Math.max(a.x, b.x) + pad), Math.ceil(Math.max(a.y, b.y) + pad)]);
-  for (let k = 0; k < segs.length; k += 160) { const g = segs.slice(k, k + 160);
-    capture(r); pass(PR.seg, r, [PIC, MISC, B0, UNDER], { P: PIC, M: MISC, B: B0, U: UNDER, SG: Float32Array.from(g.concat(new Array(160 - g.length).fill(0))), NS: g.length / 5, CA: s.ca }); markDirty(r); }
-  const lv = K.INK_SPLASH[st.splash], dist = Math.hypot(b.x - a.x, b.y - a.y); if (s.v > K.INK_SPLASH_V && lv > 0) { // a quick hand throws drops off the tip (owner 23 Nov 22:37: while it still paints, below lifting speed)
-    const n = Math.floor(Math.random() * 12 * lv * dist / 30), reach = K.INK_AMOUNT * 10 * s.r / 15, drops = [];
-    for (let i = 0; i < n; i++) { const d = 1 + Math.random() * reach, c = Math.random() * 2 * Math.PI; drops.push(b.x + d * Math.sin(c), b.y + d * Math.cos(c), Math.max(0.6, Math.random() * K.INK_AMOUNT * s.r / 15 / 2)); }
-    if (drops.length) dropsPass(s, drops, clip([Math.floor(b.x - reach - 8), Math.floor(b.y - reach - 8), Math.ceil(b.x + reach + 8), Math.ceil(b.y + reach + 8)])); } }
-function inkDab(s, x, y) { inkLines(s, { x, y }, { x, y }); } // touching down: a dot for every strand
-const DAB = { acrylic: oilDab, water: waterDab, crayon: oilDab, marker: simpleDab, simple: simpleDab, ink: inkDab, pencil: simpleDab, spray: stampDab, shapes: stampDab };
-const SPACING = { acrylic: 0.1, water: 0.2, crayon: 0.1, marker: 0.1, simple: 0.1, ink: 0.1, pencil: 0.1, spray: 0.12, shapes: 1.7 };
-
-// SECTION: WATER -- wet paint keeps moving after the stroke, only inside the wet area; it is checked now and then, and fixed when dry
-function markTiles(mask, r) { if (r) for (let ty = (r[1] / TS) | 0; ty <= Math.min(TY - 1, (r[3] / TS) | 0); ty++) for (let tx = (r[0] / TS) | 0; tx <= Math.min(TX - 1, (r[2] / TS) | 0); tx++) mask[ty * TX + tx] = 1; }
-function waterRuns() { // owner 21 Nov (watercolour laggy): only the tiles that hold water are worked, as runs of tiles along each row, not the box around all wet places
-  const out = []; for (let ty = 0; ty < TY; ty++) for (let tx = 0; tx < TX; tx++) { if (!water.mask[ty * TX + tx]) continue; let e = tx; while (e + 1 < TX && water.mask[ty * TX + e + 1]) e++;
-    out.push(clip([tx * TS, ty * TS, e * TS + TS - 1, ty * TS + TS - 1])); tx = e; }
-  return out; }
-function wakeWater(r) { if (open) open.wet = true; const m = clip(grow(r, TS)); water.rect = join(water.rect, m); markTiles(water.mask, m); water.recent = join(water.recent, m); water.active = true; water.dabNo++; }
-function simStep(dt) {
-  const rs = waterRuns(); if (open) open.wet = true; water.moved = true;
-  for (const r of rs) { capture(r); drawTo(FLUX, CW, CH, PR.flux, { W: WAT, DP: DEP, G: GRAIN }, clip(grow(r, 1))); } // the flow one pixel past each run, so a run's edge never reads an old flow
-  for (const r of rs) pass(PR.upd, r, [WAT, DEP], { W: WAT, DP: DEP, F: FLUX, G: GRAIN, DT: dt });
-  if (++water.steps % CHECK_EVERY === 0) for (const r of rs) pass(PR.fixp, r, [DEP, PIC, UNDER], { DP: DEP, P: PIC, U: UNDER, DT: dt * CHECK_EVERY });
-}
-function checkWater() { // which tiles still hold water or damp paper (read back without waiting: standard technique, fenced pixel-buffer readback)
-  const p = water.pend;
-  if (p) {
-    if (gl.clientWaitSync(p.sync, 0, 0) === gl.TIMEOUT_EXPIRED) return;
-    gl.deleteSync(p.sync); water.pend = null;
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, tileBuf); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-    let box = null; const mask = new Uint8Array(TX * TY);
-    for (let ty = p.t[1]; ty <= p.t[3]; ty++) for (let tx = p.t[0]; tx <= p.t[2]; tx++) { const o = (ty * TX + tx) * 4;
-      if (tileBuf[o] > W_EPS || tileBuf[o + 1] > DAMP_EPS) { const t = [tx * TS, ty * TS, tx * TS + TS - 1, ty * TS + TS - 1]; box = join(box, t); markTiles(mask, clip(grow(t, TS))); } } // a wet tile and its neighbours, where its water can go
-    if (!box && !water.recent && !water.stroking && water.dabNo === p.dabNo) { finishWater(); return; }
-    markTiles(mask, water.recent); const r = join(box && clip(grow(box, TS)), water.recent); if (r) { water.rect = r; water.mask = mask; }
-    return;
-  }
-  if (++water.frames % CHECK_EVERY) return;
-  const r = water.rect, t = [(r[0] / TS) | 0, (r[1] / TS) | 0, Math.min(TX - 1, (r[2] / TS) | 0), Math.min(TY - 1, (r[3] / TS) | 0)];
-  drawTo(TILES, TX, TY, PR.tiles, { W: WAT, DP: DEP }, t);
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, TILES.fb); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); gl.readPixels(0, 0, TX, TY, gl.RGBA, gl.FLOAT, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-  water.pend = { sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t, dabNo: water.dabNo }; water.recent = null; gl.flush();
-}
-function stopWater() { if (water.pend) gl.deleteSync(water.pend.sync); Object.assign(water, { active: false, rect: null, mask: new Uint8Array(TX * TY), recent: null, pend: null }); }
-function finishWater() {
-  if (!water.active) return;
-  const r = water.rect; capture(r); pass(PR.fin, r, [WAT, DEP, PIC, UNDER], { W: WAT, DP: DEP, P: PIC, U: UNDER }); markDirty(r);
-  stopWater(); changed();
-}
-
-// SECTION: STROKE -- finger on or around the paper: one finger paints, others are ignored; pressure from a pen, or from how fast the finger moves
-function pressureOf(e) { // a pen's own pressure; a finger or the mouse: none (owner 23 Nov: from its speed, in moveStroke)
-  return e.pointerType === 'pen' ? Math.min(1.2, Math.max(0.3, e.pressure * 1.6)) : null;
-}
-const speedPress = (v) => 0.5 + 0.7 * Math.exp(-v / 1500); // paper pixels a second to pressure: still 1.2, a finger's usual 550 about 1, very fast 0.6 (as painting apps do for a mouse)
-function liftBy(s, dt) { // how much the brush lifts (minus: lands again) over dt seconds at the hand's speed now; none with the lift switch off (owner 24 Nov)
-  const v = s.v; return !st.lift ? 0 : dt * (v > K.LIFT_FROM ? -(v - K.LIFT_FROM) / (K.LIFT_FAST - K.LIFT_FROM) : (K.LIFT_FROM - v) / K.LIFT_FROM) / K.LIFT_TIME; }
-function startStroke(p, pr, at, sameStep) { // sameStep: one undo step with the stroke before (an area filled row by row, OUTLINE)
-  if (undoing) return;
-  const r = SIZES[st.size], t = st.tool;
-  const sh0 = SHAPES[t] ? SHAPES[t][st.shape[t]] : { al: 1 }; // a thin brush steps closer, so its mark is smooth
-  stroke = { tool: t, r, run: 0, dist: 0, sp: Math.max(1, r * SPACING[t] * Math.min(1, Math.max(0.4, 2 * sh0.al))), last: p, next: 0, dir: [1, 0], ca: colorOf(st.color).map(ab), id: ++strokeNo,
-    shape: SHAPES[t][st.shape[t]], load: LOADS[st.load - 1], pres: pr ?? 1, lift: 1, v: 0, hist: [{ p, at }], at };
+// SECTION: STROKE -- finger on or around the paper: one finger paints, others are ignored; its speed is the pressure (owner's edict 1 Dec)
+let stroke = null, clip = null, strokeBox = null; // clip: where paint may go while an outline area is locked (OUTLINE), else null; strokeBox: what the stroke showed so far
+// The finger's points are painted a frame's share at a time (owner 3 Dec: fast strokes lagged and came in jumps), the standard technique of drawing
+// programs (Krita's stroke queue): a point is queued as it comes; each frame paints the queued points for at most PAINT_SLICE ms, then shows them;
+// a brush slower than the hand catches up after, and a lifted finger's stroke ends once its last point is painted.
+const PAINT_SLICE = 10; // ms of painting a frame, so the screen still shows every frame
+let queued = [], lifted = false;
+function paintQueued(ms) { const t = performance.now(); while (queued.length && performance.now() - t < ms) { const [x, y, at] = queued.shift(); stroke.move(x, y, at); } }
+function startStroke(p, at, sameStep) { // sameStep: one undo step with the stroke before (an area filled row by row, OUTLINE)
+  endStroke(true); // the last stroke's points still queued are painted first
+  if (undoing || !brushReady()) return false;
   if (!sameStep) newEntry();
-  if (t === 'water') { water.stroking = true; stroke.wl = stroke.load; }
-  else if (t === 'acrylic' || t === 'crayon') oilStart(stroke);
-  else if (t === 'ink') inkStart(stroke);
-  else if (t === 'spray') { const s = stroke; s.puffAt = at; s.puffWall = performance.now(); s.hold = setInterval(() => { // an airbrush puffs SPRAY_HOLD times a second as long as it is pressed (owner 23 Nov 22:37: so a faster hand leaves its puffs further apart)
-    const gap = 1000 / K.SPRAY_HOLD; while (stroke === s && performance.now() - s.puffWall >= gap) { s.puffWall += gap; if (s.puffAt != null) s.puffAt += gap; dab(s, s.last.x, s.last.y); } }, 1000 / K.SPRAY_HOLD / 2); } // held still: one puff for every 1/SPRAY_HOLD s held, missed ones caught up (a busy page fires the timer late)
-  if (t === 'shapes') stroke.next = 1; else dab(stroke, p.x, p.y); // shapes: the first one where the hand first moves, as big as that move (owner 24 Nov: it can start small); a tap: see endStroke
+  useBucket(); strokeBox = null;
+  stroke = KritaBrush.stroke(layer, brush, colorOf(st.color).map((v) => Math.round(v * 255)), assets, 'speed', LEVELS[st.load - 1]);
+  stroke.down(p.x, p.y, at, null); queued = []; lifted = false; lastQueued = [p.x, p.y, at]; return true;
 }
-const LIFTED = 0.02; // a brush lifted this far is off the paper
-function dab(s, x, y) { const R = s.r * 2; if (s.lift > LIFTED && x > -R && y > -R && x < CW + R && y < CH + R) DAB[s.tool](s, x, y); } // lifted off the paper: nothing // owner 23 Nov: off the paper the brush moves on, touching nothing
-function moveStroke(p, pr, at) { // at: the event's time in ms, for the speed
-  const s = stroke, dx = p.x - s.last.x, dy = p.y - s.last.y, d = Math.hypot(dx, dy); if (d < 0.01) return;
-  let l1 = s.lift; if (pr != null) s.pen = true; if (pr == null && at != null) { // a finger or the mouse: speed over the last 24 ms (one move alone is too noisy), then lifting over this move's time
-    const h = s.hist; h.push({ p, at }); while (h.length > 2 && at - h[1].at >= 24) h.shift();
-    if (at > h[0].at) s.v = Math.hypot(p.x - h[0].p.x, p.y - h[0].p.y) / ((at - h[0].at) / 1000);
-    if (s.at != null && at > s.at) l1 = s.lift <= LIFTED ? 0 : Math.min(1, Math.max(0, s.lift + liftBy(s, (at - s.at) / 1000))); // owner 23 Nov 22:37: once off the paper it stays off until a new touch
-    pr = speedPress(s.v); s.at = at; } else if (pr == null) pr = s.pres;
-  const ux = dx / d, uy = dy / d;
-  const turnBy = 1 - Math.exp(-d / Math.max(4, s.r * 0.5)); // the brush follows the stroke over a short distance, the same however often the finger is read
-  const p0 = s.pres, p1 = p0 + (pr - p0) * turnBy, l0 = s.lift; // pressure changes over the same short distance; pressure, lifting and the brush's turn go evenly along the move, dab by dab
-  const d0 = s.dir, turnTo = (f) => { const vx = d0[0] * (1 - f) + ux * f, vy = d0[1] * (1 - f) + uy * f, vl = Math.hypot(vx, vy) || 1; return [vx / vl, vy / vl]; }; s.dir = turnTo(turnBy); if (Math.abs(Math.atan2(s.dir[0] * cursorDir[1] - s.dir[1] * cursorDir[0], s.dir[0] * cursorDir[0] + s.dir[1] * cursorDir[1])) > 0.07) { cursorDir = s.dir; updateCursor(); } // the pointer redrawn every 4 degrees it turns
-  const sp = s.sp;
-  if (s.tool === 'ink') { s.lift = l1; s.pres = p1; inkLines(s, s.last, p); s.last = p; return; } // ink's strands follow the hand move by move
-  if (s.tool === 'spray' && at != null && s.puffAt != null && at > s.puffAt) { const a0 = s.at0 ?? s.puffAt, gap = 1000 / K.SPRAY_HOLD; // moving, the puffs fall along the path at the times they happen
-    while (s.puffAt + gap <= at) { s.puffAt += gap; const f = Math.min(1, Math.max(0, (s.puffAt - a0) / (at - a0))); s.lift = l0 + (l1 - l0) * f; s.pres = p0 + (p1 - p0) * f; dab(s, s.last.x + dx * f, s.last.y + dy * f); s.puffWall = performance.now(); }
-    s.at0 = at; s.lift = l1; s.pres = p1; s.last = p; return; }
-  let t = s.next || sp; // the next dab's distance; a lifting brush is smaller, so its dabs come closer, and the mark stays smooth
-  const d1 = s.dir; while (t <= d) { s.lift = l0 + (l1 - l0) * t / d; s.pres = p0 + (p1 - p0) * t / d; s.dir = turnTo(1 - Math.exp(-t / Math.max(4, s.r * 0.5))); s.dist = s.run + t; dab(s, s.last.x + ux * t, s.last.y + uy * t); t += s.tool === 'shapes' ? Math.max(1, shapeLen(s) * shapeStep(s.shape)) : sp * Math.max(0.1, liftWide(s)); } // never a step of nothing, even lifted off // shapes follow each other edge to edge, whatever their size
-  s.lift = l1; s.pres = p1; s.dir = d1; s.next = t - d; s.last = p; s.run += d;
+const PIECE = 8; // px: a finger move longer than this is queued as pieces along it (same line, same speed), so no frame waits for one long move
+let lastQueued = null;
+function moveStroke(p, at) {
+  const [x0, y0, t0] = lastQueued || [p.x, p.y, at], n = Math.max(1, Math.ceil(Math.hypot(p.x - x0, p.y - y0) / PIECE));
+  for (let k = 1; k <= n; k++) queued.push([x0 + (p.x - x0) * k / n, y0 + (p.y - y0) * k / n, t0 + (at - t0) * k / n]);
+  lastQueued = [p.x, p.y, at];
 }
-function endStroke() {
+function keepInside(img, x, y, w, h) { // paint outside the locked area put back as it was (OUTLINE part 3)
+  const D = img.data, H = layer.data.height;
+  for (let j = y; j < y + h; j++) for (let k = j * CW + x, e = k + w; k < e; k++) if (!clip[k]) {
+    D[k * 4] = before[k * 4]; D[k * 4 + 1] = before[k * 4 + 1]; D[k * 4 + 2] = before[k * 4 + 2]; D[k * 4 + 3] = before[k * 4 + 3];
+    if (img === layer && H) { H[k * 2] = beforeH ? beforeH[k * 2] : 0; H[k * 2 + 1] = beforeH ? beforeH[k * 2 + 1] : 0; }
+  }
+}
+function showStroke() { // what the stroke changed since the last frame, shown
+  for (const [x, y, w, h] of stroke.shown(strokeView)) {
+    if (clip) { keepInside(layer, x, y, w, h); keepInside(strokeView, x, y, w, h); }
+    present(strokeView, x, y, w, h); strokeBox = join(strokeBox, [x, y, x + w - 1, y + h - 1]);
+  }
+}
+function endStroke(now) { // the finger lifted: the stroke ends when its queued points are painted (at once if now)
   if (!stroke) return;
-  if (stroke.tool === 'shapes' && !stroke.stamped) { stroke.v = K.SHAPE_TAP_V; dab(stroke, stroke.last.x, stroke.last.y); } // a tap with shapes: one shape the size his usual speed makes (owner 24 Nov)
-  clearInterval(stroke.hold); water.stroking = false; stroke = null; clipTo = null; changed();
+  lifted = true; if (!now) return;
+  paintQueued(Infinity); showStroke(); stroke.end(); stroke = null; // a wash stroke goes onto the layer now
+  if (strokeBox) { const [x0, y0, x1, y1] = strokeBox; if (clip) keepInside(layer, x0, y0, x1 - x0 + 1, y1 - y0 + 1); present(layer, x0, y0, x1 - x0 + 1, y1 - y0 + 1); }
+  clip = null; settle(); changed();
 }
+const join = (a, b) => (!a ? b : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
 const peek = document.getElementById('pickpeek');
-function shownAt(p) { render(); const d = new Uint8Array(4); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.readPixels(Math.round(p.x), CH - 1 - Math.round(p.y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, d); return [d[0] / 255, d[1] / 255, d[2] / 255]; } // the colour as it shows there
+function shownAt(p) { const X = Math.min(CW - 1, Math.max(0, Math.round(p.x))), Y = Math.min(CH - 1, Math.max(0, Math.round(p.y))), i = (Y * CW + X) * 4, d = screen.data; return [d[i] / 255, d[i + 1] / 255, d[i + 2] / 255]; } // the colour as it shows there
 view.addEventListener('pointerleave', () => peek.classList.add('hide'));
 let painter = null; // the one pointer that paints
 function toPaper(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height }; }
@@ -732,7 +286,8 @@ function paintDown(e) {
   if (st.tool === 'sticker') { const i = hitSticker(p); if (i >= 0) startStickerDrag(e, i, p); return; }
   if (outline.id && outline.mode === 'bucket') { bucketFill(p); return; } // OUTLINE: a tap fills the area with the brush chosen
   if (outline.id) lockArea(areaAt(p)); // OUTLINE: the stroke paints only the area it started in
-  painter = e.pointerId; view.setPointerCapture(e.pointerId); startStroke(p, pressureOf(e), e.timeStamp);
+  if (!startStroke(p, e.timeStamp)) { clip = null; return; }
+  painter = e.pointerId; view.setPointerCapture(e.pointerId);
 }
 view.addEventListener('pointerdown', paintDown);
 document.addEventListener('pointerdown', (e) => { if ((e.target === document.body || e.target.classList.contains('bar')) && !st.picking && st.tool !== 'sticker') paintDown(e); }); // owner 23 Nov: a stroke can start beside the paper and come in
@@ -740,8 +295,7 @@ view.addEventListener('pointermove', (e) => {
   peek.classList.toggle('hide', !st.picking);
   if (st.picking) showPeek(e);
   if (e.pointerId !== painter || !stroke) return;
-  const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-  for (const q of (list.length ? list : [e])) moveStroke(toPaper(q), pressureOf(q), q.timeStamp);
+  for (const q of e.getCoalescedEvents?.() || [e]) moveStroke(toPaper(q), q.timeStamp); // painted in the next frames
 });
 function showPeek(e) { peek.classList.remove('hide'); Object.assign(peek.style, { left: (e.clientX + 24) + 'px', top: (e.clientY - 120) + 'px', background: rgbS(shownAt(toPaper(e))) }); } // the colour it would pick, big, beside the pointer
 function painterUp(e) {
@@ -750,6 +304,7 @@ function painterUp(e) {
   endStroke(); }
 view.addEventListener('pointerup', painterUp); view.addEventListener('pointercancel', painterUp);
 addEventListener('keydown', (e) => { if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); } }); // Ctrl+Z takes back, like the back button (owner 21 Nov)
+view.addEventListener('wheel', (e) => { e.preventDefault(); const k = Math.min(SIZES.length - 1, Math.max(0, st.size + (e.deltaY < 0 ? 1 : -1))); if (k !== st.size) { st.size = k; sizeBrush(); refresh(); } }, { passive: false }); // the mouse wheel: a size up or down
 
 // SECTION: STICKERS -- code-drawn stickers, dragged from the tray, they sit on top of the paint
 const sctx = document.getElementById('stick').getContext('2d');
@@ -789,7 +344,7 @@ function dragUp(e) {
 }
 window.addEventListener('pointerup', dragUp); window.addEventListener('pointercancel', dragUp);
 
-// SECTION: UI -- tools, brush, size, paint pots (hold for more paint), palettes, canvas, guide picture, undo, new, gallery, delete
+// SECTION: UI -- tools, brush, size, paint pots (hold for more paint), palettes, guide picture, undo, new, gallery, delete
 // Icons: Phosphor Icons (MIT), inlined by build.py. Brushes and sizes are drawn here. Brush, size and palette open a popup
 // beside their button, with a small triangle pointing at it (owner 21 Nov).
 const ICONS = /*%ICONS%*/{};
@@ -806,8 +361,47 @@ const rgbS = (col) => 'rgb(' + col.map((v) => Math.round(v * 255)).join(',') + '
 const icon = (name, color) => (c) => { const p = ICONS[name]; if (!p) return; c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = color; c.fill(new Path2D(p)); c.restore(); };
 const tinted = (name) => (c) => { const p = ICONS[name]; if (!p) return; const P = new Path2D(p); c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = rgbS(colorOf(st.color)); c.fill(P); c.lineWidth = 7; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(P); c.restore(); }; // tools take the chosen colour (owner 21 Nov)
 const dotTinted = (c) => { c.fillStyle = rgbS(colorOf(st.color)); c.beginPath(); c.arc(50, 50, 30, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(); }; // the simple tool: a plain dot, not a brush
-const TOOLS = { acrylic: tinted('paint-brush-broad'), water: tinted('drop'), crayon: tinted('pencil-simple'), marker: tinted('highlighter'), simple: dotTinted, spray: tinted('spray-bottle'), shapes: tinted('shapes'), ink: tinted('pen-nib'), pencil: tinted('pencil-line'), sticker: icon('sticker', '#d98a00') };
-for (const t of Object.keys(TOOLS)) makeBtn(left, 'tool-' + t, TOOLS[t], () => { st.tool = t; closePop(); refresh(); });
+const wet = (draw) => (c) => { draw(c); c.save(); c.translate(52, 52); c.scale(0.5, 0.5); icon('drop', '#2f7fd0')(c); c.restore(); }; // a wet tool: a blue drop in its corner
+const TOOLS = { Acrylic: tinted('paint-brush-broad'), Watercolour: tinted('drop'),
+  'Crayon (oil pastel) and chalk': tinted('pencil-simple'), 'Pencil and charcoal': tinted('pencil-line'), Marker: tinted('highlighter'), Ink: tinted('pen-nib'),
+  'Airbrush and spray': tinted('spray-bottle'), Textures: tinted('grains'), Basic: dotTinted, Effects: tinted('sparkle'), sticker: icon('sticker', '#d98a00') }; // his tools' pictures
+const toolId = (t) => 'tool-' + t.toLowerCase().replace(/\W+/g, '-').replace(/-$/, '');
+// Dragging to rearrange (owner 3 Dec): a press that moves a few pixels picks the button up, it follows the finger, and it goes where it is let go;
+// a press that does not move is a tap
+const LIFT = 10; // px a press moves before it is a drag
+function press(e, el, tap, drop) {
+  const x0 = e.clientX, y0 = e.clientY, id = e.pointerId; let moved = false;
+  const move = (m) => { if (m.pointerId !== id || (!moved && Math.hypot(m.clientX - x0, m.clientY - y0) < LIFT)) return;
+    moved = true; el.classList.add('lifted'); el.style.transform = 'translate(' + (m.clientX - x0) + 'px,' + (m.clientY - y0) + 'px)'; };
+  const up = (u) => { if (u.pointerId !== id) return; removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    el.classList.remove('lifted'); el.style.transform = '';
+    if (u.type !== 'pointerup') return;
+    if (!moved) tap(); else drop(document.elementFromPoint(u.clientX, u.clientY)); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
+const toolsBox = left.appendChild(document.createElement('div')); toolsBox.id = 'tools';
+function makeTools() { // the tools in one column, in his order; a tap chooses the tool and opens its brushes beside it (owner 3 Dec), a second tap closes them
+  for (const b of [...toolsBox.children]) { b.remove(); buttons.splice(buttons.findIndex((o) => o.b === b), 1); }
+  for (const t of toolLayout) { const b = makeBtn(toolsBox, toolId(t.tool), TOOLS[t.tool], (e) => press(e, b, () => { st.tool = t.tool; chooseBrush().then(refresh); refresh(); if (t.tool === 'sticker') closePop(); else openBrushes(b); }, (under) => {
+    const to = under && under.closest('#tools .btn'), j = to ? toolLayout.findIndex((q) => toolId(q.tool) === to.dataset.id) : -1; if (j < 0 || to === b) return;
+    toolLayout.splice(j, 0, toolLayout.splice(toolLayout.indexOf(t), 1)[0]); saveLayout(); makeTools(); refresh(); })); }
+}
+makeTools();
+const corner = document.body.appendChild(document.createElement('div')); corner.id = 'corner'; corner.className = 'bar'; // owner 3 Dec: the settings at the top right
+const speedBtn = makeBtn(corner, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
+  const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
+  for (const [k, label, min, max, step] of KritaBrush.speedSettings) {
+    const l = document.createElement('span'), r = document.createElement('input'), v = document.createElement('span'); l.textContent = label; r.type = 'range'; r.dataset.id = 'speed-' + k; Object.assign(r, { min, max, step, value: sc[k] }); v.textContent = sc[k];
+    r.oninput = () => { sc[k] = +r.value; v.textContent = r.value; try { localStorage.setItem(SPEED_KEY, JSON.stringify(sc)); } catch (e) { /* not kept: this PC's storage is off */ } };
+    grid.append(l, r, v);
+  }
+  const exp = box.appendChild(document.createElement('button')); exp.className = 'copy'; exp.dataset.id = 'export'; exp.textContent = 'Export tools and brushes'; // owner 3 Dec: the tools and brushes as he arranged them, to paste back
+  exp.addEventListener('pointerdown', (e) => { e.preventDefault(); if (box.querySelector('.export')) return;
+    const text = 'LAYOUT ' + JSON.stringify(toolLayout.map((t) => ({ tool: t.tool, rows: t.rows }))).replace(/\{"tool"/g, '\n{"tool"');
+    const area = box.appendChild(document.createElement('textarea')); area.className = 'export'; area.readOnly = true; area.value = text;
+    const copy = box.appendChild(document.createElement('button')); copy.className = 'copy'; copy.textContent = 'Copy';
+    copy.addEventListener('pointerdown', (c) => { c.preventDefault(); area.select(); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).catch(() => document.execCommand('copy')).then(() => { copy.textContent = 'Copied'; }); }); });
+}));
 
 // the popup: one at a time, beside its button, closed by choosing or by touching anywhere else
 let popFor = null;
@@ -820,7 +414,8 @@ function openPop(anchor, fill) {
   const a = anchor.getBoundingClientRect(), p = box.getBoundingClientRect(), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 10;
   let x, y; const arrow = document.createElement('div'); arrow.className = 'arrow'; pop.appendChild(arrow);
   if (a.top > innerHeight * 0.75) { x = Math.min(innerWidth - p.width - g, Math.max(g, a.left + a.width / 2 - p.width / 2)); y = a.top - p.height - g * 1.6; arrow.className = 'arrow down'; Object.assign(arrow.style, { left: (a.left + a.width / 2) + 'px', top: (a.top - g * 1.6) + 'px' }); }
-  else { x = a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); arrow.className = 'arrow right'; Object.assign(arrow.style, { left: (a.left - g * 1.6) + 'px', top: (a.top + a.height / 2) + 'px' }); }
+  else { const toRight = a.left < innerWidth / 2; x = toRight ? a.right + g * 1.6 : a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); // a button on the left opens its popup to its right
+    arrow.className = 'arrow ' + (toRight ? 'left' : 'right'); Object.assign(arrow.style, { left: (toRight ? a.right + g * 1.6 : a.left - g * 1.6) + 'px', top: (a.top + a.height / 2) + 'px' }); }
   Object.assign(box.style, { left: x + 'px', top: y + 'px' });
   for (let i = n0; i < buttons.length; i++) drawIcon(buttons[i]);
 }
@@ -830,34 +425,70 @@ document.addEventListener('pointerdown', (e) => { // touching anywhere else clos
   if (delArmed && !(delArmed.contains(e.target))) disarmDelete();
 }, true);
 
-// Brushes are shown as the mark they make, in the chosen colour; sizes as the brush's tip at that size (owner 21 Nov).
-function tipShape(c, s, R, d = s.fixed && !s.upright ? FIXED : [1, 0]) { c.save(); c.rotate(Math.atan2(d[1], d[0])); c.beginPath(); // the brush's tip, held as it paints (d: the way it is held)
-  if (s.pts) { const k = R / Math.max(...s.pts.map(([x, y]) => Math.max(Math.abs(x) / s.asp, Math.abs(y)))); s.pts.forEach(([x, y]) => c.lineTo(x * k / s.asp, y * k)); c.closePath(); } // a shape: its outline as it paints, along the stroke 1/asp as long, as the stamp does (owner 24 Nov: not a dot, not squashed)
-  else if (s.k === 0) c.arc(0, 0, R, 0, 7); else if (s.k === 1) c.rect(-Math.max(2, R * s.al), -R, 2 * Math.max(2, R * s.al), 2 * R); else c.ellipse(0, 0, R * s.al, R, 0, 0, 7);
-  c.restore(); }
-function tipDraw(t, i, size) { return (c) => { const s = SHAPES[t] ? SHAPES[t][st.shape[t]] : { k: 0, al: 1 }; c.save(); c.translate(50, 50); c.fillStyle = '#3a2a1a'; tipShape(c, s, [6, 11, 17, 25, 36][size]); c.fill(); c.restore(); }; }
-const PREVIEWS = /*%PREVIEWS%*/{}, previewImg = {}; // owner 21 Nov: each brush's mark is a real stroke, painted by tools/previews.py as he would, on each canvas (lib/previews), inlined by build.py
-function preview(t, i, soft) { const name = t + '-' + i + (soft ? '-soft' : ''), key = st.canvas + ':' + name, src = PREVIEWS[st.canvas] && PREVIEWS[st.canvas][name];
-  if (!src) return null; let im = previewImg[key]; if (!im) { im = previewImg[key] = new Image(); im.onload = () => buttons.forEach(drawIcon); im.src = src; } return im.complete && im.naturalWidth ? im : null; }
-function brushDraw(t, i, soft) { return (c) => { // both: the tip's shape (top left) and the mark it makes (below) (owner 21 Nov)
-  const s = SHAPES[t][i], im = preview(t, i, soft);
-  if (im) { c.save(); c.beginPath(); c.roundRect(4, 30, 92, 62, 8); c.clip(); c.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, -4, 22, 108, 74); c.restore(); }
-  c.save(); c.translate(24, 24); c.fillStyle = '#3a2a1a'; tipShape(c, s, 13); c.fill(); c.restore(); }; }
-const brushBtn = makeBtn(right, 'brush', (c) => { if (SHAPES[st.tool]) brushDraw(st.tool, st.shape[st.tool], st.soft[st.tool])(c); }, () => openPop(brushBtn, (box) => {
-  const t = st.tool, two = t in st.soft;
-  for (const soft of two ? [0, 1] : [0]) { // simple, pencil, acrylic: the brushes, then the same brushes again (simple: blurred; pencil: a thinner layer, owner 24 Nov; acrylic: impasto, owner 25 Nov); one choice at a time
-    const r = row(box);
-    SHAPES[t].forEach((s, i) => makeBtn(r, (soft ? ({ simple: 'blur-', acrylic: 'impasto-' }[t] || 'soft-') : 'shape-') + i, brushDraw(t, i, soft), () => { st.shape[t] = i; if (two) st.soft[t] = soft; closePop(); refresh(); },
-      i === st.shape[t] && (!two || st.soft[t] === soft) ? 'on' : ''));
+// A brush is shown as its own stroke (owner 3 Dec): his zigzag painted by the brush itself, slow at the top, speeding up to full speed at the bottom
+// (full: where his speed settings reach their lowest pressure); sizes as a dot of that size (owner 21 Nov)
+const PREVIEW = { box: 400, room: 700, size: 3, color: [28, 138, 40], slow: 300, every: 4, sprays: 3 }; // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger); his picture's green; the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
+const ZIGZAG = [[0.84, 0.1], [0.1, 0.5], [0.88, 0.32], [0.44, 0.74], [0.9, 0.6], [0.8, 0.9]]; // his zigzag (his picture of 3 Dec): its corners in the box
+const PREVIEWS = /*%PREVIEWS%*/{}; // each brush's picture, painted by paintPreview through tools/previews.py (lib/previews.json), inlined by build.py
+const previewImg = {};
+function previewOf(p) { // the brush's picture, once it has loaded
+  let im = previewImg[p.id]; if (!im && PREVIEWS[p.id]) { im = previewImg[p.id] = new Image(); im.onload = () => buttons.forEach((o) => { if (o.b.isConnected && o.b.dataset.brush === p.id) drawIcon(o); }); im.src = PREVIEWS[p.id]; }
+  return im && im.complete && im.naturalWidth ? im : null;
+}
+function paintPreview(p, side) { // (tools/previews.py; its tips read first) the zigzag through the game's own stroke, as a finger sends it: a point every few ms,
+  // its speed going up evenly along the way; then everything it painted, and no more paper than needed, fitted into a square of `side` px (owner 3 Dec: the whole stroke inside, little white)
+  const R = PREVIEW.room, o = (R - PREVIEW.box) / 2, img = new ImageData(R, R), b = makeBrush(p, PREVIEW.size); KritaBrush.prepare(b, assets);
+  let path = ZIGZAG.map(([x, y]) => [o + x * PREVIEW.box, o + y * PREVIEW.box]);
+  for (let k = 0; k < 3; k++) path = [path[0], ...path.slice(0, -1).flatMap((q, i) => { const r = path[i + 1]; return [[0.75 * q[0] + 0.25 * r[0], 0.75 * q[1] + 0.25 * r[1]], [0.25 * q[0] + 0.75 * r[0], 0.25 * q[1] + 0.75 * r[1]]]; }), path[path.length - 1]]; // a hand's zigzag turns round (Chaikin's corner cutting)
+  const fine = [path[0]]; for (let i = 1; i < path.length; i++) { const n = Math.ceil(Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); for (let k = 1; k <= n; k++) fine.push([path[i - 1][0] + (path[i][0] - path[i - 1][0]) * k / n, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * k / n]); }
+  let len = 0; const at = fine.map((q, i) => (len += i ? Math.hypot(q[0] - fine[i - 1][0], q[1] - fine[i - 1][1]) : 0)), fast = KritaBrush.speedCurve.to;
+  for (let pass = 0; pass < (p.home === 'Airbrush and spray' ? PREVIEW.sprays : 1); pass++) {
+    useBucket(b, p, 1); const s = KritaBrush.stroke(img, b, PREVIEW.color, assets, 'speed', 1);
+    s.down(fine[0][0], fine[0][1], 0, null); let t = 0, sent = 0;
+    for (let i = 1; i < fine.length; i++) {
+      t += (at[i] - at[i - 1]) / (PREVIEW.slow + (fast - PREVIEW.slow) * at[i] / len) * 1000;
+      if (t - sent >= PREVIEW.every || i === fine.length - 1) { s.move(fine[i][0], fine[i][1], t); sent = t; }
+    }
+    s.end();
   }
-  if (t === 'ink') { const r = row(box); K.INK_SPLASH.forEach((v, i) => makeBtn(r, 'splash-' + i, (c) => { c.fillStyle = '#3a2a1a'; // owner 23 Nov 10:27: how many drops a fast ink stroke throws
-    for (let k = 0; k < [0, 3, 6, 12][i]; k++) { const a = k * 2.4, d = 12 + (k * 13) % 30; c.beginPath(); c.arc(50 + Math.cos(a) * d, 50 + Math.sin(a) * d, 2 + (k % 3), 0, 2 * Math.PI); c.fill(); }
-    c.beginPath(); c.arc(50, 50, 8, 0, 2 * Math.PI); c.fill(); }, () => { st.splash = i; closePop(); refresh(); }, i === st.splash ? 'on' : '')); }
-  const sw = row(box); makeBtn(sw, 'lift', icon('gauge', '#3a2a1a'), () => { st.lift = !st.lift; closePop(); refresh(); }, st.lift ? 'on' : ''); // owner 24 Nov: whether speed lifts the brush, off at the start
-  makeBtn(sw, 'turn', icon('arrows-clockwise', '#3a2a1a'), () => { st.turn = !st.turn; closePop(); refresh(); }, st.turn ? 'on' : ''); // owner 23 Nov: brushes turn with the stroke, or stay at one angle
-}));
-const sizeBtn = makeBtn(right, 'size', tipDraw(st.tool, 0, 1), () => openPop(sizeBtn, (box) => { // the same 5 sizes for every brush (owner 21 Nov)
-  const r = row(box); SIZES.forEach((v, i) => makeBtn(r, 'size-' + i, tipDraw(st.tool, st.shape[st.tool], i), () => { st.size = i; closePop(); refresh(); }, i === st.size ? 'on' : ''));
+  let x0 = R, y0 = R, x1 = -1, y1 = -1; // what it painted
+  for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (img.data[(y * R + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) { x0 = y0 = o; x1 = y1 = o + PREVIEW.box; }
+  const out = new ImageData(R, R); for (let q = 0; q < R * R; q++) overPaper(img.data, img.data.height, out.data, q);
+  const all = document.createElement('canvas'); all.width = all.height = R; all.getContext('2d').putImageData(out, 0, 0);
+  const span = Math.max(x1 - x0, y1 - y0) * 1.04 + 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, c = document.createElement('canvas'); c.width = c.height = side;
+  const g = c.getContext('2d'); g.fillStyle = 'rgb(' + PAPER + ')'; g.fillRect(0, 0, side, side); g.imageSmoothingQuality = 'high';
+  g.drawImage(all, cx - span / 2, cy - span / 2, span, span, 0, 0, side, side); return c;
+}
+const isWet = (p) => (p.wet ??= !!KritaBrush.fromPreset(p.text).smudge); // a wet brush: Krita's colour smudge, it mixes with the paint under it
+function brushPicture(p) { return (c) => { if (!p) return; const im = previewOf(p);
+  c.save(); c.beginPath(); c.roundRect(4, 4, 92, 92, 10); c.clip(); c.fillStyle = 'rgb(' + PAPER + ')'; c.fill(); if (im) c.drawImage(im, 4, 4, 92, 92); c.restore();
+  if (isWet(p)) { c.save(); c.translate(6, 62); c.scale(0.42, 0.42); icon('drop', '#2f7fd0')(c); c.restore(); } }; } // owner 3 Dec: wet brushes marked with the drop
+const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, [6, 11, 17, 25, 36][size], 0, 7); c.fill(); };
+const PER_LINE = 10; // brushes a line in the popup at most; a longer row goes on in the next line
+const toolBtn = () => document.querySelector('#tools [data-id="' + toolId(st.tool) + '"]');
+function openBrushes(anchor = toolBtn()) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
+  const t = toolOf(st.tool), chosen = presetOf(st.tool), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 8, bb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
+  const n = Math.max(1, Math.min(PER_LINE, Math.max(...t.rows.map((r) => r.length)))), lines = t.rows.reduce((k, r) => k + Math.max(1, Math.ceil(r.length / PER_LINE)), 0);
+  const w = Math.floor(Math.min(2 * bb, (right.getBoundingClientRect().left - anchor.getBoundingClientRect().right - 8 * g - (n - 1) * g) / n, (innerHeight - 4 * g - (lines - 1) * g - t.rows.length * 1.4 * g) / lines)); // owner 3 Dec: twice a button's width (four times its area), less if the screen has no room
+  t.rows.forEach((ids, r) => { const line = box.appendChild(document.createElement('div')); line.className = 'brushrow'; line.dataset.row = r; line.style.maxWidth = (PER_LINE * w + (PER_LINE - 1) * g) + 'px'; line.style.minWidth = (n * w + (n - 1) * g) + 'px';
+    ids.forEach((id) => { const p = PRESETS.get(id);
+      const b = makeBtn(line, 'brush-' + t.rows.flat().indexOf(id), brushPicture(p), (e) => press(e, b, () => { st.brush[t.tool] = id; closePop(); chooseBrush().then(refresh); refresh(); }, (under) => moveBrush(t, id, under)), p === chosen ? 'on' : '');
+      b.dataset.brush = id; Object.assign(b.style, { width: w + 'px', height: w + 'px' });
+      const x = b.appendChild(document.createElement('span')); x.className = 'del'; x.textContent = '×'; x.dataset.id = 'del-' + id;
+      x.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); for (const row of t.rows) if (row.includes(id)) row.splice(row.indexOf(id), 1); saveLayout(); reopenBrushes(); });
+    }); });
+}); }
+function moveBrush(t, id, under) { // a brush let go on another brush takes its place; let go on a row's empty part, goes to that row's end
+  const to = under && under.closest('#pop .btn'), line = under && under.closest('#pop .brushrow'); if (!line || (to && to.dataset.brush === id)) return;
+  const row = t.rows[+line.dataset.row], k = to ? row.indexOf(to.dataset.brush) : row.length; // the place it takes, as the tools do
+  for (const r of t.rows) if (r.includes(id)) r.splice(r.indexOf(id), 1);
+  row.splice(k, 0, id);
+  saveLayout(); reopenBrushes();
+}
+function reopenBrushes() { closePop(); openBrushes(); chooseBrush().then(refresh); refresh(); }
+const sizeBtn = makeBtn(right, 'size', sizeDraw(1), () => openPop(sizeBtn, (box) => { // the same 5 sizes for every brush (owner 21 Nov)
+  const r = row(box); SIZES.forEach((v, i) => makeBtn(r, 'size-' + i, sizeDraw(i), () => { st.size = i; sizeBrush(); closePop(); refresh(); }, i === st.size ? 'on' : ''));
 }));
 const guideBtn = makeBtn(right, 'guide', (c) => icon(guide.src && !guide.on ? 'eye-slash' : 'image', '#3a2a1a')(c), () => { // a picture to follow, see-through on top
   if (!guide.src) { pickGuide(); return; }
@@ -867,7 +498,6 @@ const guideBtn = makeBtn(right, 'guide', (c) => icon(guide.src && !guide.on ? 'e
     makeBtn(r, 'guide-remove', icon('x-circle', '#b03020'), () => { guide.src = null; showGuide(); closePop(); refresh(); isChanged = true; changed(); });
   });
 });
-makeBtn(right, 'canvas', (c) => { c.fillStyle = '#d8cfbf'; c.fillRect(18, 22, 64, 56); c.strokeStyle = '#8a7a64'; c.lineWidth = 2; for (let i = 22; i < 82; i += 6) { c.beginPath(); c.moveTo(i, 22); c.lineTo(i, 78); c.stroke(); } for (let j = 24; j < 78; j += 6) { c.beginPath(); c.moveTo(18, j); c.lineTo(82, j); c.stroke(); } }, () => openCanvases());
 const PAGE_ICON = (c) => { // an outline picture being coloured in: a white page, a star in black outline, its left half filled
   c.fillStyle = '#fff'; c.fillRect(20, 12, 60, 76); c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.strokeRect(20, 12, 60, 76);
   const star = new Path2D(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 26; star[k ? 'lineTo' : 'moveTo'](50 + Math.cos(a) * r, 52 + Math.sin(a) * r); } star.closePath();
@@ -887,7 +517,7 @@ function redraw(b) { const o = buttons.find((q) => q.b === b); if (o) drawIcon(o
 const binDraw = (b) => (c) => (delArmed === b ? icon('check-fat', '#fff') : icon('trash', '#b03020'))(c);
 const delBtn = makeBtn(right, 'delete', (c) => binDraw(delBtn)(c), () => { if (delArmed === delBtn) { disarmDelete(); deletePicture(); } else armDelete(delBtn); });
 // Paint pots: a tap picks the colour and keeps the dots; holding sets 1, 2, 3 dots of paint, one more each half second (owner 21 Nov).
-let potHold = null, pots = [];
+let potHold = null, potT0 = 0, pots = [];
 function makePots() {
   for (const b of pots) { b.remove(); const i = buttons.findIndex((o) => o.b === b); if (i >= 0) buttons.splice(i, 1); }
   pots = colorsNow().map((col, i) => makeBtn(bottom, 'color-' + i, (c) => { // a paint bucket, filled a third, two thirds or to the top (owner 21 Nov)
@@ -899,8 +529,7 @@ function makePots() {
     body(); c.lineWidth = 4; c.strokeStyle = '#5a4a3a'; c.stroke();
   }, () => { // owner 21 Nov: a tap gives a full brush; holding on goes round: a third, two thirds, full, a third, ... one step each half second
     if (st.color === i) st.load = 3; st.color = i; refresh(); clearInterval(potHold); // owner 21 Nov: another colour keeps the paint amount; a tap on the chosen colour fills it
-    const t0 = performance.now();
-    potHold = setInterval(() => { const n = Math.floor((performance.now() - t0) / 500); if (n < 1) return; const lv = ((n - 1) % 3) + 1; if (lv !== st.load) { st.load = lv; refresh(); } }, 50);
+    potT0 = performance.now(); potHold = setInterval(holdLevel, 50);
   }, 'pot'));
   bottom.appendChild(palBtn); bottom.appendChild(pickBtn); for (const b of trayBtns) bottom.appendChild(b);
 }
@@ -909,7 +538,8 @@ const colorsNow = () => { // owner 23 Nov 10:27: white and black always the firs
   const own = PALETTES[st.palette].colors, gap = (k, w) => Math.hypot(...k.map((v, i) => v - w[i]));
   const nearest = (w) => { const k = own.reduce((a, c) => (gap(c, w) < gap(a, w) ? c : a)); return gap(k, w) < 0.08 ? k : null; }, w = nearest(WHITE), b = nearest(BLACK);
   return [w || WHITE, b || BLACK].concat(own.filter((k) => k !== w && k !== b)); };
-addEventListener('pointerup', () => { clearInterval(potHold); potHold = null; });
+function holdLevel() { const n = Math.floor((performance.now() - potT0) / 500); if (n < 1) return; const lv = ((n - 1) % 3) + 1; if (lv !== st.load) { st.load = lv; refresh(); } } // the level for how long the bucket is held
+addEventListener('pointerup', () => { if (potHold) holdLevel(); clearInterval(potHold); potHold = null; }); // also when the page was too busy to look while it was held
 addEventListener('pointercancel', () => { clearInterval(potHold); potHold = null; });
 const palBtn = makeBtn(bottom, 'palette', icon('palette', '#3a2a1a'), () => openPop(palBtn, (box) => { // on top only a guide picture's palette, beside a copy of the picture; below four columns of 12, his own palettes (owner 22 Nov, 23 Nov 10:27)
   // owner 23 Nov: each palette one long bar of colour stripes, the bars big and close together, as much of the screen as there is; a line after column 1 and where the list says
@@ -935,33 +565,31 @@ const pickBtn = makeBtn(bottom, 'pick', (c) => { // owner 21 Nov: a colour picke
   if (st.picked) { c.fillStyle = rgbS(st.picked); c.beginPath(); c.arc(68, 68, 22, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = '#5a4a3a'; c.stroke(); }
   c.save(); c.translate(44, 52); c.rotate(Math.PI / 4); c.fillStyle = st.picking ? '#c0601a' : '#3a2a1a'; // a pipette: bulb, collar, glass tube, tip
   c.beginPath(); c.roundRect(-9, -40, 18, 22, 8); c.fill(); c.fillRect(-12, -19, 24, 6); c.beginPath(); c.moveTo(-6, -13); c.lineTo(6, -13); c.lineTo(4, 22); c.lineTo(0, 32); c.lineTo(-4, 22); c.closePath(); c.fill(); c.restore();
-}, () => { st.picking = !st.picking; if (!st.picking) peek.classList.add('hide'); if (st.tool === 'sticker') st.tool = 'acrylic'; refresh(); });
+}, () => { st.picking = !st.picking; if (!st.picking) peek.classList.add('hide'); if (st.tool === 'sticker') { st.tool = toolLayout.find((t) => t.tool !== 'sticker').tool; chooseBrush().then(refresh); } refresh(); });
 const trayBtns = STICKER_KINDS.map((k) => makeBtn(bottom, 'sticker-' + k, (c) => { c.save(); c.translate(50, 50); c.scale(38, 38); SKIN[k](c); c.restore(); }, (e) => newStickerDrag(e, k)));
 makePots();
-let cursorDir = [1, 0]; // the way the brush was going when the pointer was last drawn (owner 23 Nov 22:37: going round, the pointer turns with the brush)
-function updateCursor() { // the pointer over the paper is the chosen brush, at its size, in its colour (owner 21 Nov)
+function updateCursor() { // the pointer over the paper is the brush's size, in its colour (owner 21 Nov)
   if (st.picking) { // owner 21 Nov: the colour picker's own pointer, a pipette whose tip picks
     const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.translate(30, 10); x.rotate(Math.PI / 4); x.fillStyle = '#3a2a1a'; x.strokeStyle = '#fff'; x.lineWidth = 1.5;
     x.beginPath(); x.roundRect(-5, -2, 10, 12, 4); x.moveTo(-7, 10); x.lineTo(7, 10); x.lineTo(7, 13); x.lineTo(-7, 13); x.moveTo(-3, 13); x.lineTo(3, 13); x.lineTo(2, 32); x.lineTo(0, 37); x.lineTo(-2, 32); x.closePath(); x.fill(); x.stroke();
     view.style.cursor = 'url(' + c.toDataURL() + ') 4 36, crosshair'; return; }
-  if (st.tool === 'sticker' || !SHAPES[st.tool]) { view.style.cursor = 'default'; return; }
-  const s = SHAPES[st.tool][st.shape[st.tool]], sc = view.getBoundingClientRect().width / CW, R = Math.max(3, SIZES[st.size] * (s.sc || 1) * sc), n = Math.min(128, Math.ceil(2 * R + 6)), R2 = Math.min(R, n / 2 - 3);
-  const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.translate(n / 2, n / 2);
-  const soft = st.tool === 'simple' && st.soft.simple; const d = heldDir(s, cursorDir); tipShape(x, s, soft ? R2 * 0.75 : R2, d); x.fillStyle = rgbS(colorOf(st.color)); x.globalAlpha = 0.5; if (soft) x.filter = 'blur(' + (R2 * 0.25) + 'px)'; x.fill(); x.filter = 'none'; x.globalAlpha = 1; tipShape(x, s, R2, d); // owner 21 Nov: the pointer shows what the brush covers, its soft edge too
-   x.lineWidth = 2; x.strokeStyle = 'rgba(0,0,0,.7)'; x.stroke(); x.lineWidth = 1; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke();
+  if (st.tool === 'sticker') { view.style.cursor = 'default'; return; }
+  const R = Math.max(3, SIZES[st.size] * view.getBoundingClientRect().width / CW), n = Math.min(128, Math.ceil(2 * R + 6)), R2 = Math.min(R, n / 2 - 3);
+  const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.beginPath(); x.arc(n / 2, n / 2, R2, 0, 7);
+  x.fillStyle = rgbS(colorOf(st.color)); x.globalAlpha = 0.5; x.fill(); x.globalAlpha = 1; x.lineWidth = 2; x.strokeStyle = 'rgba(0,0,0,.7)'; x.stroke(); x.lineWidth = 1; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke();
   view.style.cursor = 'url(' + c.toDataURL() + ') ' + (n / 2) + ' ' + (n / 2) + ', crosshair';
 }
 function refresh() {
   updateCursor();
   const t = st.tool, sticker = t === 'sticker';
   for (const o of buttons) { if (o.inPop || o.inGal) continue; const id = o.b.dataset.id;
-    o.b.classList.toggle('on', id === 'tool-' + t || id === 'color-' + st.color || (id === 'pick' && (st.color === 'pick' || st.picking)) || (id === 'guide' && guide.src && guide.on)); }
+    o.b.classList.toggle('on', id === toolId(t) || id === 'color-' + st.color || (id === 'pick' && (st.color === 'pick' || st.picking)) || (id === 'guide' && guide.src && guide.on)); }
   for (let i = buttons.length - 1; i >= 0; i--) if (!buttons[i].b.isConnected) buttons.splice(i, 1); // gallery buttons gone with the gallery
-  buttons.find((o) => o.b === sizeBtn).draw = tipDraw(st.tool, st.shape[st.tool], st.size);
+  buttons.find((o) => o.b === sizeBtn).draw = sizeDraw(st.size);
   for (const b of pots) b.classList.toggle('hide', sticker);
   palBtn.classList.toggle('hide', sticker); pickBtn.classList.toggle('hide', sticker);
   for (const b of trayBtns) b.classList.toggle('hide', !sticker);
-  brushBtn.classList.toggle('hide', sticker); sizeBtn.classList.toggle('hide', sticker); fillBtn.classList.toggle('hide', !outline.id);
+  sizeBtn.classList.toggle('hide', sticker); fillBtn.classList.toggle('hide', !outline.id);
   sizePots();
   for (const o of buttons) if (!o.inPop && !o.inGal && !o.b.classList.contains('hide')) drawIcon(o);
 }
@@ -976,26 +604,27 @@ function layout() {
   const vw = innerWidth, vh = innerHeight, b = Math.round(Math.min(vh * 0.085, vw * 0.06)), g = Math.round(b * 0.1), pb = b; // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed
   const root = document.documentElement.style; root.setProperty('--b', b + 'px'); root.setProperty('--g', g + 'px'); root.setProperty('--pb', pb + 'px');
   root.setProperty('--ro', RING.off * b + 'px'); root.setProperty('--rw', RING.w * b + 'px'); root.setProperty('--up', RING.up);
-  left.style.left = g + 'px'; right.style.right = g + 'px';
-  Object.assign(bottom.style, { left: (2 * g + b) + 'px', right: (2 * g + b) + 'px', bottom: g + 'px', height: pb + 'px' });
-  const x0 = 2 * g + b, x1 = vw - 2 * g - b, y0 = g, y1 = vh - 2 * g - pb, s = Math.min((x1 - x0) / CW, (y1 - y0) / CH);
+  const n = toolLayout.length, tb = Math.min(b, Math.floor((vh - (n + 1) * g) / n)); root.setProperty('--tb', tb + 'px'); // owner 3 Dec: the tools in one column, smaller if the screen is short
+  left.style.left = g + 'px'; right.style.right = g + 'px'; Object.assign(corner.style, { right: g + 'px', top: g + 'px' });
+  Object.assign(bottom.style, { left: (2 * g + tb) + 'px', right: (2 * g + b) + 'px', bottom: g + 'px', height: pb + 'px' });
+  const x0 = 2 * g + tb, x1 = vw - 2 * g - b, y0 = g, y1 = vh - 2 * g - pb, s = Math.min((x1 - x0) / CW, (y1 - y0) / CH);
   const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - w) / 2, T = y0 + (y1 - y0 - h) / 2;
   for (const el of [view, document.getElementById('stick'), linesCv, guideImg]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px' });
   closePop(); refresh();
 }
 addEventListener('resize', layout);
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePop(); disarmDelete(); gal.classList.add('hide'); cvBox.classList.add('hide'); pagesBox.classList.add('hide'); } }); // Esc leaves popups, the gallery and the canvases (owner 21 Nov)
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePop(); disarmDelete(); gal.classList.add('hide'); pagesBox.classList.add('hide'); } }); // Esc leaves popups, the gallery and the canvases (owner 21 Nov)
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // SECTION: OUTLINE -- outline pictures to colour in: the lines on top, each closed area numbered; a stroke stays inside the area it starts in, or a tap fills an area
 /* The outline model (owner 30 Nov), in plain words. It knows nothing about any one brush, so new brushes work with it unchanged:
  1. A page (lib/pages, black lines on white) is fitted into the paper; its dark pixels are the lines, drawn on top of the paint, never painted over.
  2. Every closed white area gets its own number (standard technique: flood fill labelling); the page's own edge counts as a line, so an area never leaks round the page's side.
- 3. Paint is kept inside one area: every brush writes the picture only through pass() (GL), which keeps the new paint only where MASK is on.
-    MASK is the area plus the line pixels next to it (so no white gap shows between paint and line).
+ 3. Paint is kept inside one area: whatever a stroke paints outside the mask is put back as it was (keepInside, STROKE).
+    The mask is the area plus the line pixels next to it (so no white gap shows between paint and line).
  4. Lock mode: a stroke locks the area it starts in. Bucket mode: a tap paints the whole area with the brush chosen, as a hand would:
     strokes of the biggest size across the area, row under row, one undo step for all of them.
- A new brush only has to paint through pass() and be driven by startStroke / moveStroke / endStroke; nothing here changes. */
+ A new brush only has to be driven by startStroke / moveStroke / endStroke; nothing here changes. */
 const PAGES = /*%PAGES%*/[]; // { id: 'folder/name', cat: its folder, src: the page }, built into the game by build.py from lib/pages, easiest first in each folder
 const LINE_DARK = 200; // darker than this is line (a little generous, so a thin line scaled down stays closed)
 const UNDER_LINE = 2; // paint reaches this many pixels under the lines next to its area
@@ -1007,7 +636,7 @@ async function pageBitmap(id) {
   const im = new Image(); im.src = pg.src; await im.decode(); return im;
 }
 async function setPage(id) { // id null: no outline picture
-  outline.id = null; outline.line = outline.area = null; outline.maskFor = -1; clipTo = null;
+  outline.id = null; outline.line = outline.area = null; outline.maskFor = -1; outline.mask = null; clip = null;
   linesCv.getContext('2d').clearRect(0, 0, CW, CH);
   const bm = id && await pageBitmap(id); if (!bm) { refresh(); return; }
   const c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d', { willReadFrequently: true });
@@ -1037,18 +666,20 @@ function areaAt(p) { // the area under a point; on a line: the nearest area with
     if (a > 0) return a; }
   return 0;
 }
-function lockArea(a) { // part 3: MASK becomes area a (made only when a different area is locked)
-  if (!a) { clipTo = -1; if (outline.maskFor !== -1) { gl.bindTexture(gl.TEXTURE_2D, MASK.t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CW, CH, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(CW * CH)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); outline.maskFor = -1; } return; } // on no area: paints nothing
-  clipTo = a; if (outline.maskFor === a) return;
-  const { area, line, box } = outline, m = new Uint8Array(CW * CH), b = box[a];
-  for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) m[Y * CW + X] = 255;
-  for (let g = 0; g < UNDER_LINE; g++) { const add = []; // reach under the lines next to the area
-    for (let Y = Math.max(0, b[1] - g - 1); Y <= Math.min(CH - 1, b[3] + g + 1); Y++) for (let X = Math.max(0, b[0] - g - 1); X <= Math.min(CW - 1, b[2] + g + 1); X++) {
-      const k = Y * CW + X; if (m[k] || !line[k]) continue;
-      if ((X > 0 && m[k - 1]) || (X < CW - 1 && m[k + 1]) || (Y > 0 && m[k - CW]) || (Y < CH - 1 && m[k + CW])) add.push(k); }
-    for (const k of add) m[k] = 255; }
-  gl.bindTexture(gl.TEXTURE_2D, MASK.t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CW, CH, gl.RED, gl.UNSIGNED_BYTE, m); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-  outline.maskFor = a;
+function lockArea(a) { // part 3: the mask becomes area a (made only when a different area is locked); on no area it paints nothing
+  if (outline.maskFor !== a) {
+    const { area, line, box } = outline, m = new Uint8Array(CW * CH), b = box[a];
+    if (a) {
+      for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) m[Y * CW + X] = 255;
+      for (let g = 0; g < UNDER_LINE; g++) { const add = []; // reach under the lines next to the area
+        for (let Y = Math.max(0, b[1] - g - 1); Y <= Math.min(CH - 1, b[3] + g + 1); Y++) for (let X = Math.max(0, b[0] - g - 1); X <= Math.min(CW - 1, b[2] + g + 1); X++) {
+          const k = Y * CW + X; if (m[k] || !line[k]) continue;
+          if ((X > 0 && m[k - 1]) || (X < CW - 1 && m[k + 1]) || (Y > 0 && m[k - CW]) || (Y < CH - 1 && m[k + CW])) add.push(k); }
+        for (const k of add) m[k] = 255; }
+    }
+    outline.mask = m; outline.maskFor = a;
+  }
+  clip = outline.mask;
 }
 function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole area, row under row, a few rows each frame so it shows as it goes
   const a = areaAt(p); if (!a || filling) return;
@@ -1058,15 +689,15 @@ function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole ar
     for (let Y = y0; Y <= y1; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) has[X - b[0]] = 1;
     for (let i = 0; i < has.length;) { if (!has[i]) { i++; continue; } let j = i; while (j + 1 < has.length && has[j + 1]) j++; rows.push([b[0] + i, b[0] + j, Math.min(y, b[3])]); i = j + 1; } }
   if (!rows.length) return;
-  filling = true; const size = st.size; st.size = SIZES.length - 1;
+  filling = true; const size = st.size; st.size = SIZES.length - 1; sizeBrush();
   const speed = 550, step = 4; let at = performance.now(), first = true, k = 0; // a finger's usual speed (speedPress), so pressure and spacing are as a hand makes them
   const next = () => {
     for (let n = 0; n < 2 && k < rows.length; n++, k++) {
       const [x0, x1, y] = rows[k], dir = k % 2 ? -1 : 1, xa = dir > 0 ? x0 - R / 2 : x1 + R / 2, xb = dir > 0 ? x1 + R / 2 : x0 - R / 2; // back and forth, as a hand colours
-      lockArea(a); startStroke({ x: xa, y }, null, at, !first); first = false;
-      const len = Math.abs(xb - xa); for (let t = step; t <= len; t += step) { at += step / speed * 1000; moveStroke({ x: xa + dir * t, y }, null, at); }
-      endStroke(); }
-    if (k < rows.length) requestAnimationFrame(next); else { st.size = size; filling = false; refresh(); }
+      lockArea(a); if (!startStroke({ x: xa, y }, at, !first)) { clip = null; continue; } first = false;
+      const len = Math.abs(xb - xa); for (let t = step; t <= len; t += step) { at += step / speed * 1000; moveStroke({ x: xa + dir * t, y }, at); }
+      endStroke(true); }
+    if (k < rows.length) requestAnimationFrame(next); else { st.size = size; sizeBrush(); filling = false; refresh(); }
   };
   next();
 }
@@ -1104,7 +735,7 @@ async function openPages() {
 }
 async function openCategory(cat) {
   pagesView(true);
-  const pick = (id) => async () => { pagesBox.classList.add('hide'); await newPicture(null, id); };
+  const pick = (id) => async () => { pagesBox.classList.add('hide'); await newPicture(id); };
   if (cat === 'my') { pageCard(null, 'page-import', () => { pageFile.value = ''; pageFile.click(); });
     for (const pg of await myPages()) { const card = pageCard(pg.src, 'page-' + pg.id, pick(pg.id));
       const bin = makeBtn(card, 'pagedel-' + pg.id, (c) => binDraw(bin)(c), async () => { // delete his picture: the same two presses as the gallery
@@ -1191,37 +822,6 @@ function palettesFor(cnv) {
   PALETTES.push(...keep); st.palette = Math.min(PALETTES.length - 1, st.palette + 1); makePots();
 }
 
-// SECTION: CANVASES -- pick what to paint on: a new picture on that canvas
-const cvBox = document.getElementById('cv');
-function paperGrain(kind) { // the canvas grain of the full paper; a test paper takes its own part of it
-  if (CW === FW && CH === FH) return makeGrain(kind, CW, CH, grain);
-  const full = makeGrain(kind, FW, FH); for (let y = 0; y < CH; y++) grain.set(full.subarray((OY + y) * FW + OX, (OY + y) * FW + OX + CW), y * CW);
-}
-function useCanvas(id) {
-  st.canvas = CANVASES[id] ? id : 'wc'; paperGrain(CANVASES[st.canvas].kind);
-  gl.bindTexture(gl.TEXTURE_2D, GRAIN.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CW, CH, gl.RED, gl.FLOAT, grain);
-}
-function canvasSwatch(id) { // a small lit patch of the canvas
-  const W = 240, H = 150, g = makeGrain(CANVASES[id].kind, W, H), c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d'), im = x.createImageData(W, H), P = CANVASES[id].paper, pb = CANVASES[id].bump;
-  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) { const k = y * W + X, gx = g[Math.min(W * H - 1, k + 1)] - g[Math.max(0, k - 1)], gy = g[Math.min(W * H - 1, k + W)] - g[Math.max(0, k - W)];
-    const nx = -gx * pb, ny = -gy * pb, nl = 1 / Math.hypot(nx, ny, 1), sh = 0.8 + 0.2 * (nx * K.LX + ny * K.LY + K.LZ) * nl / K.LZ;
-    for (let ch = 0; ch < 3; ch++) im.data[k * 4 + ch] = Math.min(255, P[ch] * sh * 255); im.data[k * 4 + 3] = 255; }
-  x.putImageData(im, 0, 0); return c;
-}
-function openCanvases() {
-  if (stroke) return;
-  cvBox.innerHTML = '';
-  const close = document.createElement('button'); close.className = 'btn'; close.dataset.id = 'canvas-close'; cvBox.appendChild(close);
-  const cc = document.createElement('canvas'); close.appendChild(cc);
-  close.addEventListener('pointerdown', (e) => { e.preventDefault(); cvBox.classList.add('hide'); });
-  cvBox.classList.remove('hide'); drawIcon({ b: close, c: cc, draw: ICON_CLOSE });
-  for (const id of Object.keys(CANVASES)) {
-    const card = document.createElement('button'); card.className = 'card' + (id === st.canvas ? ' cur' : ''); card.dataset.id = 'canvas-' + id;
-    card.appendChild(canvasSwatch(id)); cvBox.appendChild(card);
-    card.addEventListener('click', async () => { cvBox.classList.add('hide'); await newPicture(id); });
-  }
-}
 const ICON_CLOSE = (c) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(28, 28); c.lineTo(72, 72); c.moveTo(72, 28); c.lineTo(28, 72); c.stroke(); };
 
 // SECTION: GALLERY -- every picture kept on this PC (IndexedDB), the newest opens at start
@@ -1233,49 +833,47 @@ function db() { if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.
 function req(mode, fn, store = 'pictures') { return db().then((d) => new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); })); }
 async function gz(u8) { return await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); }
 async function gunz(b) { return new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
-function thumb() { render(); if (stickDirty) drawStickers(); const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.drawImage(view, 0, 0, 320, 200); x.drawImage(linesCv, 0, 0, 320, 200); x.drawImage(document.getElementById('stick'), 0, 0, 320, 200); return c.toDataURL('image/jpeg', 0.8); }
+function thumb() { if (stickDirty) drawStickers(); const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.drawImage(view, 0, 0, 320, 200); x.drawImage(linesCv, 0, 0, 320, 200); x.drawImage(document.getElementById('stick'), 0, 0, 320, 200); return c.toDataURL('image/jpeg', 0.8); }
 let saving = Promise.resolve();
 function save() {
   saving = saving.then(async () => {
     if (!isChanged || stroke) return;
-    if (water.active) { changed(); return; } // kept once the wet paint is dry
     clearTimeout(saveTimer); isChanged = false;
-    const { A, H } = readVisible(), qa = new Uint8Array(N * 3), qh = new Uint8Array(N);
-    for (let i = 0; i < N * 3; i++) qa[i] = Math.min(255, Math.round(A[i] * 64));
-    for (let i = 0; i < N; i++) qh[i] = Math.min(255, Math.round(H[i] * 127.5));
-    const rec = { id: cur.id, time: Date.now(), thumb: thumb(), a: await gz(qa), h: await gz(qh), st: JSON.stringify(stickers), canvas: st.canvas, guide: guide.src, page: outline.id };
+    const H = layer.data.height, hm = H && H.some((v) => v) ? await gz(H) : null;
+    const rec = { id: cur.id, time: Date.now(), thumb: thumb(), px: await gz(new Uint8Array(layer.data.buffer)), hm, st: JSON.stringify(stickers), guide: guide.src, page: outline.id };
     await req('readwrite', (s) => s.put(rec));
   }).catch((e) => console.error(e));
   return saving;
 }
-function resetUndo() { for (const e of undoStack) release(e); undoStack.length = 0; open = null; }
-function blank() {
-  stopWater(); clearTex(PIC, [...CANVASES[st.canvas].paper.map(ab), 0]); clearTex(UNDER, [...CANVASES[st.canvas].paper.map(ab), 0]); clearTex(WAT, [0, 0, 0, 0]); clearTex(DEP, [0, 0, 0, 0]); clearTex(MISC, [-1e6, 0, 0, 0]); version++;
-}
+function blank() { layer.data.fill(0); delete layer.data.height; presentAll(); } // no paint: bare paper
 async function load(id) {
   const rec = await req('readonly', (s) => s.get(id)); if (!rec) return false;
-  const qa = await gunz(rec.a), qh = await gunz(rec.h), f = new Float32Array(N * 4);
-  for (let k = 0; k < N; k++) { f[k * 4] = qa[k * 3] / 64; f[k * 4 + 1] = qa[k * 3 + 1] / 64; f[k * 4 + 2] = qa[k * 3 + 2] / 64; f[k * 4 + 3] = qh[k] / 127.5; }
-  useCanvas(rec.canvas || 'wc'); blank(); for (const T of [PIC, UNDER]) { gl.bindTexture(gl.TEXTURE_2D, T.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CW, CH, gl.RGBA, gl.FLOAT, f); } version++; // saved pictures are dry: what shows becomes what is under
+  blank();
+  if (rec.px) { layer.data.set(await gunz(rec.px)); if (rec.hm) layer.data.height = await gunz(rec.hm); }
+  else { // a picture kept by the paint model before 3 Dec (how much light each colour's paint swallows): its colours as they showed; bare canvas stays bare
+    const qa = await gunz(rec.a);
+    for (let k = 0; k < N; k++) { const c = [0, 1, 2].map((ch) => Math.exp(-qa[k * 3 + ch] / 64)); if (c.every((v, ch) => Math.abs(v * 255 - PAPER[ch]) < 6)) continue;
+      layer.data[k * 4] = c[0] * 255; layer.data[k * 4 + 1] = c[1] * 255; layer.data[k * 4 + 2] = c[2] * 255; layer.data[k * 4 + 3] = 255; }
+  }
+  presentAll();
   stickers = JSON.parse(rec.st); stickDirty = true; cur = { id }; isChanged = false; guide.src = rec.guide || null; guide.on = false; showGuide(); // owner 23 Nov: a kept picture opens with its guide hidden
-  await setPage(rec.page || null); resetUndo(); renderAll(); return true;
+  await setPage(rec.page || null); resetUndo(); return true;
 }
-async function newPicture(canvas, page) { // a new picture on the same canvas, or on the one picked; page: an outline picture to colour in (OUTLINE)
-  if (stroke || filling) return; finishWater(); await save();
-  if (canvas) useCanvas(canvas);
-  blank(); stickers = []; stickDirty = true; cur = { id: Date.now() }; isChanged = false; guide.src = null; showGuide(); await setPage(page || null); resetUndo(); renderAll(); refresh();
+async function newPicture(page) { // a new picture; page: an outline picture to colour in (OUTLINE)
+  if (stroke || filling) return; await save();
+  blank(); stickers = []; stickDirty = true; cur = { id: Date.now() }; isChanged = false; guide.src = null; showGuide(); await setPage(page || null); resetUndo(); refresh();
   if (page) changed();
 }
 async function deletePicture() { // the open picture is removed from the gallery; the newest other one opens, or a new page
-  if (stroke) return; finishWater(); clearTimeout(saveTimer); isChanged = false; await saving;
+  if (painter !== null) return; endStroke(true); clearTimeout(saveTimer); isChanged = false; await saving;
   await req('readwrite', (s) => s.delete(cur.id));
   const all = (await req('readonly', (s) => s.getAll())) || []; all.sort((a, b) => b.time - a.time);
-  if (all.length) await load(all[0].id); else { blank(); stickers = []; stickDirty = true; cur = { id: Date.now() }; guide.src = null; showGuide(); await setPage(null); resetUndo(); renderAll(); }
+  if (all.length) await load(all[0].id); else { blank(); stickers = []; stickDirty = true; cur = { id: Date.now() }; guide.src = null; showGuide(); await setPage(null); resetUndo(); }
   refresh();
 }
 const gal = document.getElementById('gal');
 async function openGallery() {
-  if (stroke) return; finishWater(); await save();
+  if (painter !== null) return; endStroke(true); await save();
   const all = (await req('readonly', (s) => s.getAll())) || [];
   all.sort((a, b) => b.time - a.time);
   gal.innerHTML = '';
@@ -1295,37 +893,29 @@ async function openGallery() {
     bin.addEventListener('click', (e) => e.stopPropagation()); buttons[buttons.length - 1].inGal = true; drawIcon(buttons[buttons.length - 1]);
   }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (!stroke) finishWater(); save(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
 
-// SECTION: LOOP -- wet paint moves, changed parts drawn once per frame
-let lastT = 0;
-function frame(t) {
-  const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 1 / 60; lastT = t;
-  if (water.active) { water.acc = Math.min(water.acc + dt, MAX_STEPS * SIM_DT); while (water.acc >= SIM_DT) { simStep(SIM_DT); water.acc -= SIM_DT; } checkWater(); } // fixed steps: wet paint behaves the same at any frame rate
-  keepRoom(); render();
+// SECTION: LOOP -- each frame: the stroke's airbrush and what it painted shown, the stickers drawn
+function frame() {
+  if (stroke) { paintQueued(PAINT_SLICE); if (!queued.length && !lifted) stroke.tick(performance.now()); showStroke(); if (lifted && !queued.length) endStroke(true); } // the finger's points, the airbrush, and the end once all is painted
   if (stickDirty) drawStickers();
   requestAnimationFrame(frame);
 }
 (async () => {
-  await loadLut(); useCanvas('wc'); blank(); layout(); renderAll();
+  await KritaBrush.mixboxFrom(BRUSH_MIXBOX); blank(); layout(); resetUndo(); await chooseBrush(); refresh();
   try { const all = (await req('readonly', (s) => s.getAll())) || []; if (all.length) { all.sort((a, b) => b.time - a.time); await load(all[0].id); } } catch (e) { console.error(e); }
   window.__cb.ready = true;
 })();
 requestAnimationFrame(frame);
 
-// SECTION: TEST HOOKS -- read-only views for the flow tests (age: let time pass for the oil paint)
-let shot = null; // the paper as shown, for the checks below
-window.__cb = { CW, CH, st, shapes: SHAPES, get freeTiles() { return freeSlots.length; }, get grain() { return grain; }, undoStack, water, get A() { return readPic().A; }, get Ht() { return readPic().H; }, get stickers() { return stickers; }, get cur() { return cur; }, ready: false,
+// SECTION: TEST HOOKS -- read-only views for the flow tests
+window.__cb = { CW, CH, st, undoStack, get stickers() { return stickers; }, get cur() { return cur; }, ready: false,
   screenOf(x, y) { const r = view.getBoundingClientRect(); return [r.left + x * r.width / CW, r.top + y * r.height / CH]; },
   btn(id) { const b = document.querySelector('[data-id="' + id + '"]'); if (!b || b.classList.contains('hide')) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
-  shown(x, y) { if (!shot) { render(); shot = new Uint8Array(CW * CH * 4); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.readPixels(0, 0, CW, CH, gl.RGBA, gl.UNSIGNED_BYTE, shot); Promise.resolve().then(() => { shot = null; }); } // the whole paper read once per check (one read a pixel stalled the graphics card each time), kept until the check's script ends
-    const X = Math.round(x), Y = CH - 1 - Math.round(y); if (X < 0 || Y < 0 || X >= CW || Y >= CH) return [0, 0, 0]; const i = (Y * CW + X) * 4; return [shot[i], shot[i + 1], shot[i + 2]]; },
-  cell(x, y, w, h) { render(); const d = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.readPixels(x, CH - y - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); const c = document.createElement('canvas'); c.width = w; c.height = h; const x2 = c.getContext('2d'), im = x2.createImageData(w, h); for (let j = 0; j < h; j++) im.data.set(d.subarray((h - 1 - j) * w * 4, (h - j) * w * 4), j * w * 4); x2.putImageData(im, 0, 0); return c.toDataURL('image/png'); }, // tools/previews.py: a part of the picture as it shows
-  paint(pts) { startStroke({ x: pts[0][0], y: pts[0][1] }, 1); for (let k = 1; k < pts.length; k++) { const [a, b] = [pts[k - 1], pts[k]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4); for (let i = 1; i <= n; i++) moveStroke({ x: a[0] + (b[0] - a[0]) * i / n, y: a[1] + (b[1] - a[1]) * i / n }, 1); } endStroke(); }, // tools/previews.py: a stroke without waiting for a finger
-  age(s) { clockShift += s; }, previews: PREVIEWS, palIndex(n) { return PALETTES.findIndex((p) => p.name === n); }, color() { return colorOf(st.color).map((v) => Math.round(v * 255)); }, pal(i) { return PALETTES[i] && PALETTES[i].colors; },
-  fast(sec) { for (let i = 0; i < sec / SIM_DT && water.active; i++) { simStep(SIM_DT); if (i % 24 === 0) { water.frames = CHECK_EVERY - 1; checkWater(); gl.finish(); checkWater(); } } render(); }, // debug: let the wet paint run on
-
-  sum(T, r) { const t = { W: WAT, D: DEP, P: PIC }[T], w = r[2] - r[0], h = r[3] - r[1], f = new Float32Array(w * h * 4); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, t.fb); gl.readPixels(r[0], r[1], w, h, gl.RGBA, gl.FLOAT, f); const s = [0, 0, 0, 0]; for (let i = 0; i < f.length; i++) s[i & 3] += f[i]; return s.map((v) => +v.toFixed(1)); },
-  probe(pts) { const f = new Float32Array(4), o = []; for (const [x, y] of pts) { const v = []; for (const T of [WAT, DEP]) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.fb); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.FLOAT, f); v.push(+f[3].toFixed(3)); } o.push(v); } return o; }, save: () => save(), count: async () => ((await req('readonly', (s) => s.getAll())) || []).length };
+  shown(x, y) { const X = Math.round(x), Y = Math.round(y); if (X < 0 || Y < 0 || X >= CW || Y >= CH) return [0, 0, 0]; const i = (Y * CW + X) * 4, d = screen.data; return [d[i], d[i + 1], d[i + 2]]; }, // what the paper shows there
+  palIndex(n) { return PALETTES.findIndex((p) => p.name === n); }, color() { return colorOf(st.color).map((v) => Math.round(v * 255)); }, pal(i) { return PALETTES[i] && PALETTES[i].colors; },
+  tools: () => toolLayout.map((t) => [t.tool, t.rows.flat()]), toolId, brushReady, brushId: () => brushFor && brushFor.id, // the tools and brushes, and the brush ready to paint
+  size: () => brush && KritaBrush.sizeOf(brush, assets), opacity: () => brush && brush.opacity.value, speedCurve: () => ({ ...KritaBrush.speedCurve }), // the chosen brush's size and opacity now; the speed settings
+  count: async () => ((await req('readonly', (s) => s.getAll())) || []).length };
 </script>
 </body></html>
