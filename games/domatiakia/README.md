@@ -43,7 +43,6 @@ Prototype, playable: 288 items in 9 groups, the room flush left at full height a
 ## Task list
 - [ ] Wood planks easy to see: his pick (stronger planks pattern, wider boards, or joints drawn a pixel wide and darker); the pack's joints are 5 mm light lines, under a pixel at this size.
 - [ ] Buttons by the UI guide (his picks pending: the bottom-edge buttons, and a checklist gate on every change he sees).
-- [ ] Shelf: group buttons fill the shelf's full height with space between them; the item list narrower so they grow.
 - [ ] Bedroom group picture: not two chests of drawers.
 - [ ] Shelf items ordered biggest to smallest within their own kinds (furniture together, and so on).
 - [ ] Seats like the Stool's on other relevant surfaces (his yes to the Stool).

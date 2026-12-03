@@ -9,7 +9,7 @@
   body{background:linear-gradient(var(--sky-top,#78aadc),var(--sky-horizon,#dce6ec))}
   canvas{display:block;position:fixed;left:0;top:0;transition:opacity .25s}
   #shelf{z-index:2;position:fixed;right:0;top:0;bottom:0;background:#7a4b28;border-radius:16px 0 0 16px;padding:8px;display:flex;gap:8px;box-sizing:border-box}
-  #groups{display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none}
+  #groups{display:flex;flex-direction:column;gap:var(--group-gap,16px);overflow-y:auto;scrollbar-width:none}
   #groups button{width:var(--group,84px);height:var(--group,84px);flex:none;border-radius:12px;border:none;background:#d9c4a3;padding:4px;display:grid;grid-template-columns:1fr 1fr;place-items:center;transition:transform .15s ease-out}
   #groups button.on{background:#f6ecd9;transform:scale(1.06);box-shadow:0 4px 10px rgba(0,0,0,.35)} #groups img{width:calc(var(--group,84px)/2 - 6px);height:calc(var(--group,84px)/2 - 6px);object-fit:contain}
   #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;align-content:start;gap:8px;padding:8px;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:none}
@@ -7437,8 +7437,8 @@ const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);
 const SCREEN_EFFECTS = new URLSearchParams(location.search).get("effects")!=="off";   // the test page draws without them (harness): tests check rules, not looks   // the test page runs faster (harness)
 
 // SECTION: RENDERER -- camera, sun, ambient, outline
-const SHELF_MIN = 300, GROUP_MAX = 120, ITEM_MIN = 76, BUTTON_BAND = 92;   // px: the narrowest shelf, the biggest group button, the smallest item
-// picture (the guide's touch target), the top buttons' band (game)
+const SHELF_MIN = 300, GROUP_GAP = 16, ITEM_MIN = 76, BUTTON_BAND = 92;   // px: the narrowest shelf, the space between group buttons (the guide's
+// spacing step), the smallest item picture (the guide's touch target), the top buttons' band (game)
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
 // owner 3 Dec (his pick A): very bright light stops at a warm colour instead of turning white, as a camera does it: three.js's
 // tone mapping (ACES filmic, the film-camera curve; it keeps the room warmer by day than AgX) on the finished picture (OutputPass)
@@ -8037,15 +8037,15 @@ const ROOM_MARGIN = 1.04;                                 // the room fills the 
 // the page (owner 3 Dec: "room pushed fully to the left; the free space on the right lets the shelf grow"): 1. the room is drawn at the
 // screen's full height from its left edge, as wide as that makes it; 2. the shelf takes all the width beside it, at least SHELF_MIN (on a
 // narrow screen the room fits the rest) with 3 items a row, fewer where they would be under ITEM_MIN; 3. the group buttons share the
-// shelf's height, up to GROUP_MAX; 4. the room lies below the top buttons where the screen has the height for it, else they lie over its corners
+// shelf's whole height, GROUP_GAP apart (owner 4 Dec); 4. the room lies below the top buttons where the screen has the height for it, else they lie over its corners
 function layout(){
   const box=new THREE.Box3().setFromObject(room), v=[]; camera.updateMatrixWorld();
   for(const x of [box.min.x,box.max.x]) for(const y of [box.min.y,box.max.y]) for(const z of [box.min.z,box.max.z]) v.push(new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));
   const x0=Math.min(...v.map(p=>p.x)), x1=Math.max(...v.map(p=>p.x)), y0=Math.min(...v.map(p=>p.y)), y1=Math.max(...v.map(p=>p.y)), m=ROOM_MARGIN;
   const h=innerHeight, w=Math.round(Math.min(innerWidth-SHELF_MIN, h*(x1-x0)/(y1-y0))), shelfW=innerWidth-w, groups=Object.keys(GROUPS).length;
   document.body.style.setProperty("--shelf-w",shelfW+"px"); shelf.style.width=shelfW+"px";
-  const group=Math.min(GROUP_MAX,Math.floor((h-16-8*(groups-1))/groups)), gridW=shelfW-16-group-8-16;   // the shelf's and the list's padding, the gaps
-  document.body.style.setProperty("--group",group+"px"); grid.style.gridTemplateColumns=`repeat(${Math.max(1,Math.min(3,Math.floor((gridW+8)/(ITEM_MIN+8))))},1fr)`;
+  const group=(h-16-GROUP_GAP*(groups-1))/groups, gridW=shelfW-16-group-8-16;   // the shelf's and the list's padding, the gaps
+  document.body.style.setProperty("--group",group+"px"); document.body.style.setProperty("--group-gap",GROUP_GAP+"px"); grid.style.gridTemplateColumns=`repeat(${Math.max(1,Math.min(3,Math.floor((gridW+8)/(ITEM_MIN+8))))},1fr)`;
   renderer.domElement.style.left="0px"; renderer.setSize(w,h); composer.setSize(w,h);
   const cx=(x0+x1)/2, cy=(y0+y1)/2; let hw=(x1-x0)/2*m, hh=(y1-y0)/2*m; if(hw/hh<w/h) hw=hh*w/h; else hh=hw*h/w;
   const k=h/(2*hh), tall=(y1-y0)*m*k, top=Math.min(Math.max((h-tall)/2,BUTTON_BAND),h-tall);   // px: the room's height, its top edge

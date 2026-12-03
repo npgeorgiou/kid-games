@@ -437,17 +437,20 @@ def f_page_layout(q):  # short look test, owner 3 Dec: "room pushed fully to the
     # a row with bigger group icons; a proper page layout for different screen sizes": at his size and at other screens the room's picture
     # starts at the left edge, the shelf takes the rest beside it (never over it), 3 items a row, group buttons bigger than before (84 px)
     bad = []
-    for size in [HIS_SCREEN, {'width': 1280, 'height': 800}, {'width': 1366, 'height': 768}, {'width': 1024, 'height': 768}]:
+    for size in [HIS_SCREEN, {'width': 1920, 'height': 1200}, {'width': 1280, 'height': 800}, {'width': 1366, 'height': 768}, {'width': 1024, 'height': 768}]:
         q.set_viewport_size(size); q.wait_for_timeout(300)
         v = q.evaluate("""()=>{ const b=new THREE.Box3().setFromObject(room), xs=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]) xs.push(__dm.screenOf(x,y,z)[0]);
             const imgs=[...document.querySelectorAll('#grid img')].slice(0,6).map(i=>Math.round(i.getBoundingClientRect().top)), g=document.querySelectorAll('#groups button')[1].getBoundingClientRect();
             const ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]) ys.push(__dm.screenOf(x,y,z)[1]);
             const it=document.querySelector('#grid img').getBoundingClientRect(), tb=Math.max(...[...document.querySelectorAll('#bar .tl button')].map(b=>b.getBoundingClientRect().bottom));
-            return {top:Math.min(...ys), bottom:Math.max(...ys), buttons:tb, item:it.width, left:Math.min(...xs), right:Math.max(...xs), shelf:document.getElementById('shelf').getBoundingClientRect().left, row:imgs.filter(t=>t===imgs[0]).length, group:g.width}; }""")
+            const gb=[...document.querySelectorAll('#groups button')].map(b=>{ const r=b.getBoundingClientRect(), k=new DOMMatrix(getComputedStyle(b).transform).a; return [r.top+r.height*(1-1/k)/2, r.bottom-r.height*(1-1/k)/2]; }), sr=document.getElementById('shelf').getBoundingClientRect();
+            const fills=gb[0][0]-sr.top<=9 && sr.bottom-gb[gb.length-1][1]<=9, gaps=Math.min(...gb.slice(1).map((g,i)=>g[0]-gb[i][1]));
+            return {fills, gaps, top:Math.min(...ys), bottom:Math.max(...ys), buttons:tb, item:it.width, left:Math.min(...xs), right:Math.max(...xs), shelf:document.getElementById('shelf').getBoundingClientRect().left, row:imgs.filter(t=>t===imgs[0]).length, group:g.width}; }""")
         # 3 a row on his screen; elsewhere as many as keep each item a 76 px touch target (tools/ui-design/README.md); where the screen is
         # taller than the room needs, the room lies below the top buttons
         free = size['height'] - (v['bottom'] - v['top']) >= v['buttons'] + 8
-        ok = (v['left'] < 40 and v['right'] <= v['shelf'] and (v['row'] == 3 if size == HIS_SCREEN else v['row'] >= 2) and v['item'] >= 76 and v['group'] > 84
+        # owner 4 Dec: "make the category buttons big enough to cover all the sidebar height ... give them some padding in between" (16 px, the guide's spacing step)
+        ok = (v['fills'] and v['gaps'] >= 15.5 and v['left'] < 40 and v['right'] <= v['shelf'] and (v['row'] == 3 if size == HIS_SCREEN else v['row'] >= 2) and v['item'] >= 76 and v['group'] >= (85 if size == HIS_SCREEN else 76)
               and size['width'] - v['shelf'] >= 300 and (not free or v['top'] >= v['buttons']))
         if not ok: bad.append((size['width'], size['height'], v))
     report(not bad, 'room at the left, shelf beside it, 3 a row, bigger group icons, at every screen size', bad)
