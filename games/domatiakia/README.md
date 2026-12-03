@@ -31,16 +31,17 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 `python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive; no seams, plain wall ends, floor thickness; the first two on his screen size with his look).
 
 ## Now
-Prototype, playable: 288 items in 9 groups, a left sidebar (one light button stepping Day, Evening, Night), themes, finishes, snapping with green/red ghosts, undo/redo, the owner's look settings (his picks as the start; outline round the outside of items, light wall tops, tint), seamless wall and floor patterns (floors 1/3 bigger), saved rooms: one save per room, the room shrinks into the floppy, a full-screen beehive three a row with a plus tile for a new room, hold for a big bin, two presses delete.
+Prototype, playable: 288 items in 9 groups, the room flush left at full height and a shelf beside it (3 items a row, group pictures cut to their items), buttons in the corners by the owner's sketch (Exit asks first), items' pictures fly from and back to the shelf, themes, finishes, snapping with green/red ghosts, undo/redo, the owner's look settings (his picks as the start), a floor slab as thick as the walls, no seams, plain wall ends, saved rooms (outline, then the copy shrinks into the floppy; a full-screen beehive three a row).
 
 ## Open
 - Lamps: each lamp also fills the room with bounced light (reflectance 0.5).
 - The pack's own glow numbers are not ported; the look is the owner's picks.
 - Stool seat top is a test; Storage Jars (0.294 m) are wider than the seat (0.28 m).
+- Floor patterns: his screenshot already shows them 1/3 bigger; his pick is open (bigger still, stronger lines, or as is).
+- Couch and bin are not in his button sketch; kept top left after Load until he says.
 - GitHub's tests never ran on PR #63; the owner merges it.
-- The owner's 3 Dec 22:41 batch (Task list, top) is not started.
 
 ## Task list
-- [ ] Floor patterns 1/3 bigger did not show on his screen: find why and make it show.
+- [ ] Floor patterns: his pick: bigger still, stronger lines, or as is (they are 1/3 bigger already on his screen).
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.
