@@ -22,13 +22,16 @@
   #bar button:active{transform:scale(.94)} #bar button.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
   #bar button:disabled{filter:grayscale(1);opacity:.45}
   #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f}
+  #library{position:fixed;z-index:3;left:8px;top:100px;bottom:8px;right:calc(var(--shelf-w) + 24px);background:rgba(58,36,18,.35);border-radius:16px}
+  #library[hidden]{display:none} #library .card{position:absolute;left:50%;width:280px;border:8px solid #fff;border-radius:8px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+  .flycard{position:fixed;z-index:5;pointer-events:none;border:6px solid #fff;border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
   .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5}
 </style>
 </head>
 <body>
 <div id="bar"></div>
 <div id="shelf"><div id="groups"></div><div id="grid"></div></div>
-<input id="file" type="file" accept=".json,application/json" hidden>
+<div id="library" hidden></div>
 <script>/*%THREE%*/</script>
 <script>window.DATA=/*%DATA%*/null;</script>
 <script>
@@ -401,7 +404,7 @@ function firstFree(it){ const c=C(it);
   return nearestFree(it,{at:"floor",x:W/2,z:D/2,r:0}); }
 
 // SECTION: BAR -- all items, clear, undo, redo, save, load, theme, wall and floor finish, lighting
-const bar=document.getElementById("bar"), fileInput=document.getElementById("file");
+const bar=document.getElementById("bar");
 // the bar's icons: AT Icons (tools/icons/at-icons/addons/at-icons/control/<name>.svg), recoloured to the button's colour
 const AT_ICONS = {
   all:["couch", "0 0 16 16", "<path fill=\"currentColor\" d=\"M14 7a2 2 0 1 1 0 4v3H2v-3a2 2 0 1 1 2-2h8a2 2 0 0 1 2-2\"/><path fill=\"currentColor\" d=\"M12 2a2 2 0 0 1 2 2v2a3 3 0 0 0-2.826 2H4.826A3 3 0 0 0 2 6V4a2 2 0 0 1 2-2z\"/>"],
@@ -420,7 +423,7 @@ function drawBar(){
   const add=(pic,fn,attrs={})=>{ const b=document.createElement("button"); b.innerHTML=atIcon(pic); b.onclick=fn; Object.assign(b,attrs); b.classList.add("i-"+pic); group.appendChild(b); return b; };
   gap(); add("all",fillRoom,{id:"b-all"}); add("clear",clearRoom,{id:"b-clear"});
   gap(); add("undo",undo,{id:"b-undo",disabled:!undoStack.length}); add("redo",redo,{id:"b-redo",disabled:!redoStack.length});
-  gap(); add("save",saveFile,{id:"b-save"}); add("load",()=>fileInput.click(),{id:"b-load"});
+  gap(); add("save",keepRoom,{id:"b-save"}); add("load",toggleLibrary,{id:"b-load",className:libraryEl.hidden?"":"on"});
   const themes=Object.keys(THEMES); gap(); add("theme",()=>changeLook({theme:themes[(themes.indexOf(look.theme)+1)%themes.length]}),{id:"b-theme"});   // the next colour, round and round
   gap(); for(const n of Object.keys(DATA.presets)) add(n,()=>changeLook({light:n}),{id:"b-light-"+n,className:look.light===n?"on":""});
 }
@@ -453,8 +456,27 @@ function fromLayout(L){ const uids=L.items.map(()=>nextUid++);
     else Object.assign(it,{at:"floor",x:e.p[0],z:e.p[2]});
     return it; }).filter(Boolean);
   return JSON.stringify({look:{theme:L.theme||"Honey",wall:L.wall||"Paint",floor:L.floor||"Planks",light:L.light||"Day"}, items:items.filter(it=>it.at!=="surface"||items.some(q=>q.uid===it.parent))}); }
-function saveFile(){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(toLayout(),null,1)],{type:"application/json"})); a.download="domatiakia-room.json"; a.click(); }
-fileInput.onchange=async()=>{ const f=fileInput.files[0]; if(!f) return; fileInput.value=""; try{ const before=snapshot(); await restore(fromLayout(JSON.parse(await f.text()))); record(before); }catch(e){ sNo(); } };
+// SECTION: LIBRARY -- saved rooms (owner 3 Dec, his pick A): the floppy keeps the room and its picture; the folder shows them as a
+// stack of cards lying on each other with their edges showing, newest on top; a tap on a card brings its room back
+const LIBRARY_KEY = "domatiakia-rooms", libraryEl = document.getElementById("library"), CARD_W = 280, CARD_EDGE = 76;   // an edge as tall as a touch target (ui guide: 75 px)
+const readLibrary = ()=>{ try{ return JSON.parse(localStorage.getItem(LIBRARY_KEY))||[]; }catch(e){ return []; } };
+function roomPicture(){ composer.render(); const src=renderer.domElement, c=document.createElement("canvas"); c.width=CARD_W; c.height=Math.round(CARD_W*src.height/src.width);
+  const g=c.getContext("2d"), sky=getComputedStyle(document.body), grad=g.createLinearGradient(0,0,0,c.height);
+  grad.addColorStop(0,sky.getPropertyValue("--sky-top")||"#78aadc"); grad.addColorStop(1,sky.getPropertyValue("--sky-horizon")||"#dce6ec");
+  g.fillStyle=grad; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.85); }
+function keepRoom(){ const pic=roomPicture(), rooms=readLibrary(); rooms.push({layout:toLayout(),pic});
+  try{ localStorage.setItem(LIBRARY_KEY,JSON.stringify(rooms)); }catch(e){ sNo(); return; }
+  const r=renderer.domElement.getBoundingClientRect(), to=document.getElementById("b-load").getBoundingClientRect(), im=new Image(); im.src=pic; im.className="flycard"; document.body.appendChild(im);
+  const t0=performance.now(), step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/600), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, s=1-0.75*e;   // from the room to the folder, on an arc
+    im.style.left=(r.left+r.width/2+(to.left+to.width/2-r.left-r.width/2)*e-CARD_W*s/2)+"px"; im.style.top=(r.top+r.height/2+(to.top+to.height/2-r.top-r.height/2)*e-80*Math.sin(Math.PI*e)-CARD_W*0.33*s)+"px";
+    im.style.width=CARD_W*s+"px"; if(t<1) requestAnimationFrame(step); else im.remove(); }; requestAnimationFrame(step); sDrop(); }
+function toggleLibrary(){ if(!libraryEl.hidden){ libraryEl.hidden=true; drawBar(); return; }
+  const rooms=readLibrary(); if(!rooms.length){ sNo(); return; } libraryEl.innerHTML=""; libraryEl.hidden=false; sPick();
+  const box=libraryEl.getBoundingClientRect(), cardH=CARD_W*0.66, step=Math.min(CARD_EDGE,(box.height-cardH-32)/Math.max(1,rooms.length-1));
+  rooms.forEach((room,i)=>{ const c=document.createElement("img"); c.className="card"; c.src=room.pic; c.style.top=16+i*step+"px"; c.style.transform=`translateX(-50%) rotate(${(i%2?1:-1)*1.5}deg)`;
+    c.onclick=async ev=>{ ev.stopPropagation(); libraryEl.hidden=true; const before=snapshot(); await restore(fromLayout(room.layout)); record(before); sDrop(); };
+    libraryEl.appendChild(c); });
+  libraryEl.onclick=()=>{ libraryEl.hidden=true; drawBar(); }; drawBar(); }
 function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(toLayout())); }catch(e){} }
 function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fromLayout(JSON.parse(s)) : null; }catch(e){ return null; } }
 

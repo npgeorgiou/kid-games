@@ -141,14 +141,15 @@ def f_whole_game(q):
     L = {l['kind']: l for l in q.evaluate("()=>__dm.lampLights('CI_Living_Lamp_Floor')")}; import math
     ok = abs(L['point']['y'] - 1.36) < 1e-3 and L['point']['energy'] == 2 and L['spot']['dirY'] < -0.99 and abs(math.degrees(L['spot']['angle']) - 52.1) < 0.1 and L['point']['decay'] == L['spot']['decay'] == 2
     report(ok, "the floor lamp's lights are the pack's", L)
-    # save to a file, clear, load the file: the same room comes back
-    before = sorted((i['id'], i['at'], round(i['pos']['x'], 3), round(i['pos']['z'], 3)) for i in items(q))
-    with q.expect_download() as dl: tap(q, '#b-save')
-    path = dl.value.path(); tap(q, '#b-clear'); empty = len(items(q)) == 0
-    with q.expect_file_chooser() as fc: q.click('#b-load')
-    fc.value.set_files(path); q.wait_for_timeout(600)
-    after = sorted((i['id'], i['at'], round(i['pos']['x'], 3), round(i['pos']['z'], 3)) for i in items(q))
-    report(empty and after == before, 'save, clear, load', '%d items back' % len(after))
+    # owner 3 Dec: "add button to see library of saved rooms, where you can re-enter rooms ... they get stacked on each other, nicely,
+    # in their edges" (his pick A: the floppy keeps the room in the library, the folder shows the stack): save, clear, open, tap it
+    snap = lambda: sorted((i['id'], i['at'], round(i['pos']['x'], 3), round(i['pos']['z'], 3)) for i in items(q))
+    before = snap(); tap(q, '#b-save'); tap(q, '#b-clear'); empty = len(items(q)) == 0
+    place(q, 'CI_Kitchen_Stool', [1.0, 0, 1.0]); tap(q, '#b-save'); tap(q, '#b-load')
+    cards = q.query_selector_all('#library .card'); n = len(cards)
+    first = cards[0].bounding_box(); q.mouse.click(first['x'] + first['width'] / 2, first['y'] + 12); q.wait_for_timeout(600)
+    after, shut = snap(), not q.is_visible('#library')
+    report(empty and n == 2 and after == before and shut, 'saved rooms: keep, see the stack, tap one to go back in', (empty, n, len(after), shut))
 
 def f_random_play(q):  # seeded: items from random groups dropped at random spots, random taps; the rules hold after every move
     rnd = random.Random(7); ids = q.evaluate("()=>DATA.items.filter(e=>e.placement!=='Wall').map(e=>e.id)"); worst = []

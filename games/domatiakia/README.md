@@ -8,7 +8,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
 - **Take away**: drag it onto the shelf.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
-- **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk and folder (save and load a JSON file in the pack's layout form), palette (next colour theme), sun, sun behind a cloud and moon (Day, Evening, Night).
+- **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room in the saved rooms) and folder (the saved rooms as a stack of cards, edges showing; tap one to go back into that room), palette (next colour theme), sun, sun behind a cloud and moon (Day, Evening, Night).
 
 ## Rules (all numbers from the pack's own files)
 - Floor items stand on a 0.25 m grid and turn in 90 degree steps. Wall-backed items (cabinets, cookers...) that come within 0.3 m of a wall turn their back to it, stand flush, slide in 0.05 m steps and line up with a neighbour or the corner within 0.1 m.
