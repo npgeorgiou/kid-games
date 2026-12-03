@@ -7,7 +7,7 @@
 <style>
   html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
   body{background:linear-gradient(var(--sky-top,#78aadc),var(--sky-horizon,#dce6ec))}
-  canvas{display:block;position:fixed;left:0;top:0}
+  canvas{display:block;position:fixed;left:0;top:0;transition:opacity .25s}
   #shelf{z-index:2;position:fixed;right:8px;top:8px;bottom:8px;background:#7a4b28;border-radius:16px;padding:8px;display:flex;gap:8px;box-sizing:border-box;transition:transform .15s ease-out}
   #groups{display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none}
   #groups button{width:84px;height:84px;flex:none;border-radius:12px;border:none;background:#d9c4a3;padding:4px;display:grid;grid-template-columns:1fr 1fr;place-items:center;transition:transform .15s ease-out}
@@ -15,20 +15,28 @@
   #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(2,1fr);align-content:start;gap:8px;padding:8px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
   #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
   #shelf.drop{background:#c0392b;transform:scale(1.03)}
-  #bar{z-index:2;position:fixed;left:8px;top:8px;right:calc(var(--shelf-w) + 24px);display:flex;flex-wrap:wrap;gap:16px;pointer-events:none}
-  #bar .group{display:flex;gap:8px;pointer-events:auto}
+  #bar{z-index:2;position:fixed;left:8px;top:8px;width:160px;display:flex;flex-direction:column;gap:16px;pointer-events:none}   /* owner 3 Dec: a left sidebar, the room keeps the full height */
+  #bar .group{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
   #bar button,#b-settings{position:relative;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
   #bar button svg,#bar button>img,#b-settings svg{width:64px;height:64px;display:block;object-fit:contain}
   #bar button:active,#b-settings:active{transform:scale(.94)} #bar button.on,#b-settings.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
   #bar button:disabled{filter:grayscale(1);opacity:.45}
   #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:8px;bottom:8px;z-index:2;color:#6b6b6b}   /* the owner's, out of the way in the corner */
-  #library{position:fixed;z-index:3;left:8px;top:100px;bottom:8px;right:calc(var(--shelf-w) + 24px);border-radius:16px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
-  #library[hidden]{display:none} #library{overflow-y:auto;touch-action:pan-y;background:#3a3a3c} #library .card{position:absolute;background:#eeece8} #library .card img{position:absolute}
-  #settings{position:fixed;z-index:4;left:8px;width:520px;overflow:auto;background:#f6ecd9;color:#3a2412;border-radius:16px;padding:12px 18px;box-sizing:border-box;box-shadow:0 6px 14px rgba(0,0,0,.35);touch-action:pan-y}
+  #library{position:fixed;z-index:3;inset:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;background:#3a3a3c}   /* the saved rooms alone on the screen */
+  #library[hidden]{display:none} body.saved-rooms #bar,body.saved-rooms #shelf,body.saved-rooms #b-settings,body.saved-rooms #settings{display:none}
+  #library .card{position:absolute;background:#eeece8} #library .card img{position:absolute;pointer-events:none}
+  #library .newroom{display:grid;place-items:center;color:#7a4b28} #library .newroom svg{width:30%;height:30%}
+  #library .back,#library .bin{position:absolute;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+  #library .back{position:fixed;left:16px;top:16px;z-index:1} #library .back svg,#library .bin svg{width:64px;height:64px;display:block}
+  #library .bin{left:50%;top:28%;transform:translate(-50%,-50%);color:#b03020}   /* above the middle, away from the holding finger */ #library .bin.warn{background:#c0392b;color:#fff;animation:pulse .6s ease-in-out infinite alternate}
+  @keyframes pulse{to{transform:translate(-50%,-50%) scale(1.12)}}
+  #settings{position:fixed;z-index:4;width:520px;overflow:auto;scrollbar-width:none;background:#f6ecd9;color:#3a2412;border-radius:16px;padding:12px 18px;box-sizing:border-box;box-shadow:0 6px 14px rgba(0,0,0,.35);touch-action:pan-y}
   #settings[hidden]{display:none} #settings>div{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:12px;min-height:48px;font-size:18px}
-  #settings input{width:100%;height:44px;accent-color:#7a4b28;touch-action:none} #settings .value{text-align:right;font-variant-numeric:tabular-nums}
+  #settings input{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
+  #settings input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:#d9c4a3}
+  #settings input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-14px;border-radius:50%;background:#f6ecd9;border:5px solid #7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.3)} #settings .value{text-align:right;font-variant-numeric:tabular-nums}
   #settings button{height:48px;border-radius:12px;border:3px solid #7a4b28;background:#fff;color:#3a2412;font-size:18px} #settings button.on{background:#7a4b28;color:#f6ecd9}
-  .flycard{position:fixed;z-index:5;pointer-events:none;border:6px solid #fff;border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+  .flycard{position:fixed;z-index:5;pointer-events:none}
   .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5}
 </style>
 </head>
@@ -7400,7 +7408,7 @@ const SETTINGS = [
   {key:"background", label:"Background", choices:["Sky","Grey"], def:"Grey"},       // the preset's sky, or one calm grey
   {key:"walls", label:"Wall thickness", min:1, max:4, step:0.25, def:2},           // the pack's wall thickness times this, inner face kept
   // owner 3 Dec ("yes, add all suggestions"), each starting off
-  {key:"outline", label:"Outline (cm)", min:0, max:5, step:0.1, def:0},           // a black line round every item (inverted hull), its width
+  {key:"outline", label:"Outline (px)", min:0, max:6, step:0.5, def:0},           // a black line round the outside of every item, its width
   {key:"walltops", label:"Light wall tops", min:0, max:1, step:0.05, def:0},     // a light cap on the walls' tops, how strong
   {key:"tint", label:"Cool / warm", min:-1, max:1, step:0.05, def:0}];             // the whole picture bluer (-) or warmer (+)
 const SETTINGS_KEY = "domatiakia-settings", CALM_GREY = "#d6d4d0";
@@ -7421,7 +7429,8 @@ const CAT = Object.fromEntries(DATA.items.map(e=>[e.id,e]));
 // seat, measured from its mesh (a 0.28 m disc at 0.622 m), as the rect around it in the catalog's form
 const SEAT_TOPS = {CI_Kitchen_Stool:{rect:[-0.14,-0.14,0.28,0.28],height:0.622}};
 for(const [id,top] of Object.entries(SEAT_TOPS)) CAT[id].surfaces.push(top);
-const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);   // the test page runs faster (harness)
+const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);
+const SCREEN_EFFECTS = new URLSearchParams(location.search).get("effects")!=="off";   // the test page draws without them (harness): tests check rules, not looks   // the test page runs faster (harness)
 
 // SECTION: RENDERER -- camera, sun, ambient, outline
 const shelfW = ()=>Math.min(360, Math.max(300, innerWidth*0.24));   // the group column (84 px) beside 2 item columns
@@ -7450,7 +7459,26 @@ const TINT_STEP = 0.08;                                    // the most a tint li
 const colourGrade = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},amount:{value:1},tint:{value:0}}, vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
   fragmentShader:`uniform sampler2D tDiffuse;uniform float amount,tint;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float l=dot(c.rgb,vec3(0.2126,0.7152,0.0722));
     gl_FragColor=vec4(mix(vec3(l),c.rgb,amount)*vec3(1.0+${TINT_STEP}*tint,1.0,1.0-${TINT_STEP}*tint),c.a);}`});   // saturation (Rec. 709 luminance), then warm or cool
-composer.addPass(corners); composer.addPass(outline); composer.addPass(glow); composer.addPass(new THREE.OutputPass()); composer.addPass(colourGrade);
+// an item's outline (owner's outline setting; owner 3 Dec: "only the outside of the objects, not the inside"): the standard screen-space
+// outline from an object-ID buffer: 1. every item is drawn in its own flat colour, all else in none (drawItemIds); 2. a pixel whose
+// neighbours at the outline's width show another item, or none, lies on an item's outer edge and turns black
+const itemIds = new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+const idMaterial = new THREE.ShaderMaterial({uniforms:{id:{value:new THREE.Vector3()}}, vertexShader:"void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+  fragmentShader:"uniform vec3 id;void main(){gl_FragColor=vec4(id,1.0);}"});
+idMaterial.onBeforeRender=(r,sc,c,g,o)=>{ const it=o.userData.item, h=it?Math.imul(it.uid+1,2654435761)>>>8:0;   // the item's colour from its number
+  idMaterial.uniforms.id.value.set((h&255)/255,(h>>8&255)/255,(h>>16&255)/255); idMaterial.uniformsNeedUpdate=true; };
+const itemOutline = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},ids:{value:itemIds.texture},texel:{value:new THREE.Vector2()},width:{value:1}},
+  vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+  fragmentShader:`uniform sampler2D tDiffuse,ids;uniform vec2 texel;uniform float width;varying vec2 vUv;
+    void main(){ vec4 c=texture2D(tDiffuse,vUv); vec3 me=texture2D(ids,vUv).rgb; float edge=0.0;
+      for(int i=0;i<8;i++){ float a=float(i)*0.7853982; vec3 o=texture2D(ids,vUv+vec2(cos(a),sin(a))*width*texel).rgb; edge=max(edge,step(0.002,distance(o,me))); }
+      gl_FragColor=vec4(mix(c.rgb,vec3(0.0),edge),c.a); }`});
+itemOutline.uniforms.ids.value=itemIds.texture;                     // a pass copies its uniforms, but never a render target's picture
+function drawItemIds(){ const size=renderer.getDrawingBufferSize(new THREE.Vector2()); itemIds.setSize(size.x,size.y); itemOutline.uniforms.texel.value.set(1/size.x,1/size.y);
+  const auto=renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate=false; scene.overrideMaterial=idMaterial; renderer.setRenderTarget(itemIds); renderer.clear();
+  renderer.render(scene,camera); renderer.setRenderTarget(null); scene.overrideMaterial=null; renderer.shadowMap.autoUpdate=auto; }
+function drawFrame(){ if(itemOutline.enabled) drawItemIds(); composer.render(); }
+composer.addPass(corners); composer.addPass(outline); composer.addPass(itemOutline); composer.addPass(glow); composer.addPass(new THREE.OutputPass()); composer.addPass(colourGrade);
 
 // SECTION: MATERIALS -- palette themes, the pack's surface look (patterns, wall finishes), glass, lamps, ghosts
 const texLoader = new THREE.TextureLoader();
@@ -7511,8 +7539,9 @@ const instance = id=>MODELS[id].clone(true);
 // SECTION: ROOM -- floor tiles of the floor finish, walls, window, door, end caps, dado rails for finishes that have them
 const room = new THREE.Group(); scene.add(room);
 const look = {theme:"Honey", wall:"Paint", floor:"Planks", light:"Day"};
-// a wall's light top (owner's walltops setting): a flat cap over the piece's own top, as the walls in his reference pictures
-const WALL_TOP = new THREE.MeshStandardMaterial({color:"#f4f1ea", transparent:true});
+// a wall's light top (owner's walltops setting): a flat cap over the piece's own top, as the walls in his reference pictures: the cut
+// through the wall, one light colour in every light (unlit), never brighter than white so it never glows
+const WALL_TOP = new THREE.MeshBasicMaterial({color:"#f4f1ea", transparent:true});
 function wallTop(o){ const b=new THREE.Box3().setFromObject(o), size=b.getSize(new THREE.Vector3()), centre=b.getCenter(new THREE.Vector3());   // o still at the origin
   const cap=new THREE.Mesh(new THREE.PlaneGeometry(size.x,size.z), WALL_TOP); cap.rotation.x=-Math.PI/2; cap.position.set(centre.x,b.max.y+0.002,centre.z); cap.raycast=()=>{}; return cap; }
 function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.piece=id;
@@ -7528,6 +7557,8 @@ async function buildRoom(){
   piece("Wall_EndCap",W,0,0);
   piece("Wall_Door_1m",0,D,90); piece("Door_Panel",0,D-0.5,90); piece("Wall_1m",0,D-1,90); piece("Wall_2m",0,D-2,90);   // wall B along z, inner side +x
   piece("Wall_EndCap",0,D+IN,90);
+  const outer=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m"&&o.rotation.y)).min.x;   // wall B's back
+  piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
     for(let x=1;x<W;x+=2) piece("Trim_Dado_2m",x,IN,0,DADO_Y);
     piece("Trim_Dado_2m",IN,1,90,DADO_Y); piece("Trim_Dado_1m",IN,2.5,90,DADO_Y); }          // not across the door (3..4 m)
@@ -7597,14 +7628,8 @@ function pose(it){
 const children = it=>placed.filter(c=>c.at==="surface"&&c.parent===it.uid);
 const family = it=>[it,...children(it).flatMap(family)];
 function sync(it,lift=0){ if(!it.obj) return; const p=pose(it); it.obj.position.set(p.x,p.y+lift,p.z); it.obj.rotation.y=rad(p.r); }
-// an item's outline (owner's outline setting): the inverted hull, the standard toon outline: each mesh drawn again in black, its back
-// faces only, pushed out along its normals by the outline's width, so a black rim shows round the item
-const OUTLINE = new THREE.MeshBasicMaterial({color:0x000000, side:THREE.BackSide}); OUTLINE.userData.width={value:0};
-OUTLINE.onBeforeCompile=sh=>{ sh.uniforms.width=OUTLINE.userData.width; sh.vertexShader="uniform float width;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ntransformed+=normalize(normal)*width;"); };
-function outlined(o){ const meshes=[]; o.traverse(m=>{ if(m.isMesh) meshes.push(m); });
-  for(const m of meshes){ const hull=new THREE.Mesh(m.geometry,OUTLINE); hull.raycast=()=>{}; m.add(hull); } return o; }
 async function makeObj(it){ await loadModel(it.id); if(it.obj||!placed.includes(it)) return;   // only items in the room are drawn
-  const o=outlined(instance(it.id)); o.traverse(m=>{ m.userData.item=it; }); scene.add(o); it.obj=o; addLampLights(it); sync(it); updateLamps(); render(); }
+  const o=instance(it.id); o.traverse(m=>{ m.userData.item=it; }); scene.add(o); it.obj=o; addLampLights(it); sync(it); updateLamps(); render(); }
 function dropObj(it){ if(it.obj){ scene.remove(it.obj); it.obj=null; it.lights=null; } }
 const surfRect = (c,s)=>{ const r=c.surfaces[s].rect; return {x0:r[0],x1:r[0]+r[2],z0:-(r[1]+r[3]),z1:-r[1]}; };
 
@@ -7795,6 +7820,10 @@ const BAR_ICONS = {
   Day:["sun", "0 0 16 16", "<path fill=\"currentColor\" d=\"M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8\"/><path fill=\"currentColor\" d=\"M10 3h3v3l2 2-2 2v3h-3l-2 2-2-2H3v-3L1 8l2-2V3h3l2-2zM8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3\"/>"],
   Evening:["hand/sunset", "0 0 16 16", "<path fill=\"currentColor\" d=\"M4.25 10.5a3.75 3.75 0 0 1 7.5 0z\"/><path stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" d=\"M1 11.75h14M4.5 14.25h7M8 2.25v1.5M2.7 4.9l1.1 1.1M13.3 4.9l-1.1 1.1M.9 8.6h1.5M13.6 8.6h1.5\"/>"],
   settings:["cog", "0 0 16 16", "<path fill=\"currentColor\" d=\"M9 3.1c.638.129 1.231.38 1.756.727l1.488-1.487 1.414 1.414L12.17 5.24c.347.524.6 1.117.73 1.754h2.105v2H12.9a5 5 0 0 1-.724 1.755l1.489 1.49-1.414 1.413-1.487-1.487A5 5 0 0 1 9 12.899V15H7v-2.1a5 5 0 0 1-1.759-.73L3.76 13.653 2.345 12.24l1.482-1.483a5 5 0 0 1-.727-1.76H1.005v-2H3.1c.13-.64.383-1.235.732-1.76L2.352 3.753 3.766 2.34l1.483 1.483A5 5 0 0 1 7 3.1V1h2zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4\"/>"],
+  plus:["plus", "0 0 16 16", "<path fill=\"currentColor\" d=\"M8 1a1 1 0 0 1 1 1v5h5a1 1 0 1 1 0 2H9v5a1 1 0 1 1-2 0V9H2a1 1 0 0 1 0-2h5V2a1 1 0 0 1 1-1\"/>"],
+  trash_can:["trash_can", "0 0 16 16", "<path fill=\"currentColor\" d=\"M12.099 14.11a1 1 0 0 1-.995.89H4.897a1 1 0 0 1-.995-.89L3 6h10zM10 1a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v1H2V4a1 1 0 0 1 1-1h2V2a1 1 0 0 1 1-1zm0 1H6v1h4z\"/>"],
+  checkmark:["checkmark", "0 0 16 16", "<path fill=\"currentColor\" d=\"M13.293 3.293a1 1 0 1 1 1.414 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L6 10.586z\"/>"],
+  arrow_left:["arrow_left", "0 0 16 16", "<path fill=\"currentColor\" d=\"M7.293 1.293a1 1 0 1 1 1.414 1.414L4.414 7H14a1 1 0 0 1 0 2H4.414l4.293 4.293a1 1 0 0 1-1.414 1.414l-6-6a1 1 0 0 1 0-1.414z\"/>"],
   Night:["moon", "0 0 16 16", "<path fill=\"currentColor\" d=\"M9.571 1.18a7 7 0 1 1-8.39 8.391 6 6 0 1 0 8.39-8.39\"/>"]};
 const barIcon = k=>{ const [n,box,inner]=BAR_ICONS[k]; return `<svg data-icon="${n.includes("/")?n:"at-icons/"+n}" viewBox="${box}" width="64" height="64" fill="none">${inner}</svg>`; };
 function drawBar(){
@@ -7835,50 +7864,74 @@ function fromLayout(L){ const uids=L.items.map(()=>nextUid++);
     else Object.assign(it,{at:"floor",x:e.p[0],z:e.p[2]});
     return it; }).filter(Boolean);
   return JSON.stringify({look:{theme:L.theme||"Honey",wall:L.wall||"Paint",floor:L.floor||"Planks",light:L.light||"Day"}, items:items.filter(it=>it.at!=="surface"||items.some(q=>q.uid===it.parent))}); }
-// SECTION: LIBRARY -- saved rooms (owner 3 Dec, his pick A): the floppy keeps the room and its picture; the folder shows them packed like a
-// beehive (owner 3 Dec, his hex-room picture), oldest first; a tap on a room brings it back. The hive:
+// SECTION: LIBRARY -- saved rooms (owner 3 Dec, his pick A): the floppy keeps the room (each room its own save, a new room a new one) and
+// the room shrinks into it; the folder fills the screen with them packed like a beehive (his hex-room picture), four a row, oldest first,
+// after a tile that starts a new room; a tap on a room brings it back; a held room shows the colouring book's bin, two presses delete it.
+// The hive:
 //  1. a room seen from the corner is a hexagon: the outline of its box, filled exactly by its floor and two walls (roomHex);
 //  2. a picture frames that box as layout() does, so the hexagon's place in any picture follows from the picture's shape alone;
 //  3. a hexagon whose opposite sides are parallel tiles the plane by sliding (the standard hex grid): each room is cut to its hexagon and
 //     set on the grid whose steps are sums of two neighbouring corners, every other row shifted back half a step; as in his picture, each
 //     room sits in a light frame of even width (its hexagon's sides moved in by HEX_FRAME), on dark grey.
-const LIBRARY_KEY = "domatiakia-rooms", libraryEl = document.getElementById("library"), CARD_W = 280, PICTURE_W = 560, HEX_W = 260, HEX_FRAME = 5;   // the flying card, a kept picture, a room in the hive, its light frame (px)
-const readLibrary = ()=>{ try{ return JSON.parse(localStorage.getItem(LIBRARY_KEY))||[]; }catch(e){ return []; } };
-function roomPicture(){ composer.render(); const src=renderer.domElement, c=document.createElement("canvas"); c.width=PICTURE_W; c.height=Math.round(PICTURE_W*src.height/src.width);
+const LIBRARY_KEY = "domatiakia-rooms", ROOM_KEY = "domatiakia-room", libraryEl = document.getElementById("library");
+const PICTURE_W = 560, HIVE_COLS = 4, HEX_FRAME = 5, HOLD_MS = 600, CONFIRM_MS = 6000;   // a kept picture (px), rooms a row, the frame (px), a hold, the bin's wait for its second press (the colouring book's)
+const writeLibrary = rooms=>{ try{ localStorage.setItem(LIBRARY_KEY,JSON.stringify(rooms)); return true; }catch(e){ return false; } };
+const readLibrary = ()=>{ let rooms=[]; try{ rooms=JSON.parse(localStorage.getItem(LIBRARY_KEY))||[]; }catch(e){}
+  if(rooms.some(r=>!r.id)){ rooms.forEach((r,i)=>{ r.id=r.id||"room-"+Date.now()+"-"+i; }); writeLibrary(rooms); } return rooms; };   // rooms kept before they had their own save
+let openRoom = (()=>{ try{ return localStorage.getItem(ROOM_KEY); }catch(e){ return null; } })();   // the kept room being played; null: a new room
+function setOpenRoom(id){ openRoom=id; try{ if(id) localStorage.setItem(ROOM_KEY,id); else localStorage.removeItem(ROOM_KEY); }catch(e){} }
+function roomPicture(){ drawFrame(); const src=renderer.domElement, c=document.createElement("canvas"); c.width=PICTURE_W; c.height=Math.round(PICTURE_W*src.height/src.width);
   const g=c.getContext("2d"), sky=getComputedStyle(document.body), grad=g.createLinearGradient(0,0,0,c.height);
   grad.addColorStop(0,sky.getPropertyValue("--sky-top")||"#78aadc"); grad.addColorStop(1,sky.getPropertyValue("--sky-horizon")||"#dce6ec");
   g.fillStyle=grad; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.85); }
-function keepRoom(){ const pic=roomPicture(), rooms=readLibrary(); rooms.push({layout:toLayout(),pic});
-  try{ localStorage.setItem(LIBRARY_KEY,JSON.stringify(rooms)); }catch(e){ sNo(); return; }
-  const r=renderer.domElement.getBoundingClientRect(), to=document.getElementById("b-load").getBoundingClientRect(), im=new Image(); im.src=pic; im.className="flycard"; document.body.appendChild(im);
-  const t0=performance.now(), step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/600), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, s=1-0.75*e;   // from the room to the folder, on an arc
-    im.style.left=(r.left+r.width/2+(to.left+to.width/2-r.left-r.width/2)*e-CARD_W*s/2)+"px"; im.style.top=(r.top+r.height/2+(to.top+to.height/2-r.top-r.height/2)*e-80*Math.sin(Math.PI*e)-CARD_W*0.33*s)+"px";
-    im.style.width=CARD_W*s+"px"; if(t<1) requestAnimationFrame(step); else im.remove(); }; requestAnimationFrame(step); sDrop(); }
 function roomHex(){ const b=new THREE.Box3().setFromObject(room); camera.updateMatrixWorld();   // the box's outline from the corner: top, then round clockwise
   const corners=[[b.min.x,b.max.y,b.min.z],[b.max.x,b.max.y,b.min.z],[b.max.x,b.min.y,b.min.z],[b.max.x,b.min.y,b.max.z],[b.min.x,b.min.y,b.max.z],[b.min.x,b.max.y,b.max.z]];
   const v=corners.map(c=>new THREE.Vector3(...c).applyMatrix4(camera.matrixWorldInverse)), xs=v.map(p=>p.x), ys=v.map(p=>p.y);
   const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys), cx=(x0+x1)/2, cy=(y0+y1)/2;
-  return {w:x1-x0, h:y1-y0, pts:v.map(p=>[p.x-cx,p.y-cy])}; }                     // around its middle, camera units, y up
+  return {w:x1-x0, h:y1-y0, pts:v.map(p=>[p.x-cx,cy-p.y])}; }                     // around its middle, camera units, y down
 function insetHex(P,f){ const line=i=>{ const a=P[i], b=P[(i+1)%6], l=Math.hypot(b[0]-a[0],b[1]-a[1]); let n=[(a[1]-b[1])/l,(b[0]-a[0])/l];   // each side moved f towards the middle
     if(n[0]*-a[0]+n[1]*-a[1]<0) n=[-n[0],-n[1]]; return [[a[0]+n[0]*f,a[1]+n[1]*f],[b[0]-a[0],b[1]-a[1]]]; };
   return P.map((_,i)=>{ const [p,d]=line((i+5)%6), [q,e]=line(i), t=((q[0]-p[0])*e[1]-(q[1]-p[1])*e[0])/(d[0]*e[1]-d[1]*e[0]); return [p[0]+d[0]*t,p[1]+d[1]*t]; }); }
-async function toggleLibrary(){ if(!libraryEl.hidden){ libraryEl.hidden=true; drawBar(); return; }
-  const rooms=readLibrary(); if(!rooms.length){ sNo(); return; } libraryEl.innerHTML=""; libraryEl.hidden=false; sPick(); drawBar();
-  const hex=roomHex(), px=HEX_W/hex.w, P=hex.pts.map(([x,y])=>[x*px,-y*px]);      // the hexagon in screen pixels, y down
-  const sum=(i,j)=>[P[i][0]+P[j][0],P[i][1]+P[j][1]], across=sum(1,2), down=sum(2,3);   // to the room on the right, to the room below right
-  const shift=rooms.length>1?down[0]:0, W=libraryEl.clientWidth-shift;             // odd rows stand half a step to the right
-  const cols=Math.max(1,Math.floor((W-HEX_W)/across[0])+1), x0=(W-(cols-1)*across[0])/2, y0=16-Math.min(...P.map(p=>p[1]));
-  const bw=Math.max(...P.map(p=>p[0]))*2, bh=Math.max(...P.map(p=>p[1]))*2, pct=(p,w,h)=>`${(p[0]/w+0.5)*100}% ${(p[1]/h+0.5)*100}%`;   // the hexagon's box
-  const cards=rooms.map((room,i)=>{ const c=document.createElement("div"), im=document.createElement("img"); c.className="card"; im.src=room.pic; c.appendChild(im);
-    const r=Math.floor(i/cols), k=i%cols-Math.floor(r/2), x=x0+k*across[0]+r*down[0], y=y0+k*across[1]+r*down[1];   // k: steps across, rows shifted back
-    Object.assign(c.style,{left:x-bw/2+"px",top:y-bh/2+"px",width:bw+"px",height:bh+"px",clipPath:"polygon("+P.map(p=>pct(p,bw,bh)).join(",")+")"});
-    c.onclick=async ev=>{ ev.stopPropagation(); libraryEl.hidden=true; drawBar(); const before=snapshot(); await restore(fromLayout(room.layout)); record(before); sDrop(); };
-    libraryEl.appendChild(c); return im; });
+const polygon = (P,w,h)=>"polygon("+P.map(p=>`${(p[0]/w+0.5)*100}% ${(p[1]/h+0.5)*100}%`).join(",")+")";   // points around the middle of a w x h box
+function pictureFrame(hex,aspect){ let pw=hex.w*ROOM_MARGIN, ph=hex.h*ROOM_MARGIN; if(pw/ph<aspect) pw=ph*aspect; else ph=pw/aspect; return [pw,ph]; }   // as layout() frames the room
+function keepRoom(){ const pic=roomPicture(), rooms=readLibrary(), kept={id:openRoom||"room-"+Date.now(), layout:toLayout(), pic};
+  const at=rooms.findIndex(r=>r.id===kept.id); if(at>=0) rooms[at]=kept; else rooms.push(kept);
+  if(!writeLibrary(rooms)){ sNo(); return; } setOpenRoom(kept.id); shrinkRoom(pic); sDrop(); }
+function shrinkRoom(pic){ const cv=renderer.domElement, r=cv.getBoundingClientRect(), to=document.getElementById("b-save").getBoundingClientRect(), hex=roomHex();
+  const im=new Image(); im.src=pic; im.className="flycard"; document.body.appendChild(im); cv.style.opacity=0;   // the room itself, cut to its hexagon, shrinks into the floppy
+  Object.assign(im.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",clipPath:polygon(hex.pts,camera.right-camera.left,camera.top-camera.bottom)});
+  const end=to.width/(hex.w*r.width/(camera.right-camera.left)), dx=to.left+to.width/2-r.left-r.width/2, dy=to.top+to.height/2-r.top-r.height/2;
+  const t0=performance.now(), step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/600), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    im.style.transform=`translate(${dx*e}px,${dy*e}px) scale(${1+(end-1)*e})`; if(t<1) requestAnimationFrame(step); else { im.remove(); cv.style.opacity=1; } };
+  requestAnimationFrame(step); }
+function newRoom(){ closeLibrary(); clearRoom(); setOpenRoom(null); }
+function closeLibrary(){ libraryEl.hidden=true; document.body.classList.remove("saved-rooms"); drawBar(); }
+function toggleLibrary(){ if(!libraryEl.hidden){ closeLibrary(); return; } libraryEl.hidden=false; document.body.classList.add("saved-rooms"); sPick(); drawLibrary(); }
+async function drawLibrary(){ const rooms=readLibrary(); libraryEl.innerHTML="";
+  const back=document.createElement("button"); back.className="back"; back.innerHTML=barIcon("arrow_left"); back.onclick=closeLibrary; libraryEl.appendChild(back);
+  const hex=roomHex(), unit=hex.pts.map(([x,y])=>[x/hex.w,y/hex.w]);              // the hexagon one wide, screen y down
+  const sum=(i,j)=>[unit[i][0]+unit[j][0],unit[i][1]+unit[j][1]], A=sum(1,2), Dn=sum(2,3);   // to the room on the right, to the room below right
+  const side=16, top=108, size=(libraryEl.clientWidth-2*side)/(1+(HIVE_COLS-1)*A[0]+Dn[0]);   // four a row, odd rows half a step right
+  const P=unit.map(p=>[p[0]*size,p[1]*size]), bw=size, bh=Math.max(...P.map(p=>p[1]))*2, px=size/hex.w, inner=insetHex(P,HEX_FRAME);
+  const tile=i=>{ const r=Math.floor(i/HIVE_COLS), k=i%HIVE_COLS-Math.floor(r/2), x=side+bw/2+(k*A[0]+r*Dn[0])*size, y=top+bh/2+(k*A[1]+r*Dn[1])*size;
+    const c=document.createElement("div"); c.className="card"; Object.assign(c.style,{left:x-bw/2+"px",top:y-bh/2+"px",width:bw+"px",height:bh+"px",clipPath:polygon(P,bw,bh)});
+    libraryEl.appendChild(c); return c; };
+  const fresh=tile(0); fresh.classList.add("newroom"); fresh.innerHTML=barIcon("plus"); fresh.onclick=newRoom;
+  const cards=rooms.map((kept,i)=>{ const c=tile(i+1), im=document.createElement("img"); c.dataset.room=kept.id; im.src=kept.pic; c.appendChild(im);
+    let held=false, timer=0; const letGo=()=>clearTimeout(timer);
+    c.onpointerdown=()=>{ held=false; timer=setTimeout(()=>{ held=true; showBin(c,kept); },HOLD_MS/GAME_SPEED); }; c.onpointerup=c.onpointerleave=c.onpointercancel=letGo;
+    c.oncontextmenu=ev=>ev.preventDefault();
+    c.onclick=async()=>{ if(held) return; closeLibrary(); const before=snapshot(); await restore(fromLayout(kept.layout)); record(before); setOpenRoom(kept.id); sDrop(); };
+    return im; });
   await Promise.all(cards.map(im=>im.decode().catch(()=>{})));
-  const inner=insetHex(P,HEX_FRAME);
-  cards.forEach(im=>{ const a=im.naturalWidth/im.naturalHeight; let pw=hex.w*ROOM_MARGIN*px, ph=hex.h*ROOM_MARGIN*px; if(pw/ph<a) pw=ph*a; else ph=pw/a;   // the picture's frame around the box, as layout() makes it
-    Object.assign(im.style,{width:pw+"px",height:ph+"px",left:(bw-pw)/2+"px",top:(bh-ph)/2+"px",clipPath:"polygon("+inner.map(p=>pct(p,pw,ph)).join(",")+")"}); });
-  libraryEl.onclick=()=>{ libraryEl.hidden=true; drawBar(); }; }
+  cards.forEach(im=>{ const [pw,ph]=pictureFrame(hex,im.naturalWidth/im.naturalHeight).map(v=>v*px);
+    Object.assign(im.style,{width:pw+"px",height:ph+"px",left:(bw-pw)/2+"px",top:(bh-ph)/2+"px",clipPath:polygon(inner,pw,ph)}); }); }
+function showBin(card,kept){ libraryEl.querySelectorAll(".bin").forEach(b=>b.remove()); sPick();
+  const bin=document.createElement("button"), draw=()=>{ bin.innerHTML=barIcon(bin.classList.contains("warn")?"checkmark":"trash_can"); };
+  let timer=0; bin.className="bin"; draw(); card.appendChild(bin);
+  bin.onclick=ev=>{ ev.stopPropagation();
+    if(!bin.classList.contains("warn")){ bin.classList.add("warn"); draw(); timer=setTimeout(()=>{ bin.classList.remove("warn"); draw(); },CONFIRM_MS/GAME_SPEED); return; }   // first press: ready
+    clearTimeout(timer); writeLibrary(readLibrary().filter(r=>r.id!==kept.id)); if(openRoom===kept.id) setOpenRoom(null); sDrop(); drawLibrary(); }; }   // second press: gone
 function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(toLayout())); }catch(e){} }
 function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fromLayout(JSON.parse(s)) : null; }catch(e){ return null; } }
 
@@ -7887,10 +7940,11 @@ const settingsEl = document.getElementById("settings"), settingsButton = documen
 settingsButton.innerHTML=barIcon("settings"); settingsButton.onclick=toggleSettings;
 async function applySettings(){
   renderer.toneMappingExposure=settings.exposure; sun.shadow.radius=settings.softness;
-  corners.enabled=settings.corners>0; corners.blendIntensity=settings.corners;
-  glow.enabled=settings.glow>0; glow.strength=settings.glow;
+  corners.enabled=SCREEN_EFFECTS&&settings.corners>0; corners.blendIntensity=settings.corners;
+  glow.enabled=SCREEN_EFFECTS&&settings.glow>0; glow.strength=settings.glow;
+  itemOutline.enabled=SCREEN_EFFECTS&&settings.outline>0; itemOutline.uniforms.width.value=settings.outline*renderer.getPixelRatio();
   colourGrade.enabled=settings.colour!==1||settings.tint!==0; colourGrade.uniforms.amount.value=settings.colour; colourGrade.uniforms.tint.value=settings.tint;
-  OUTLINE.visible=settings.outline>0; OUTLINE.userData.width.value=settings.outline/100; WALL_TOP.visible=settings.walltops>0; WALL_TOP.opacity=settings.walltops;
+  WALL_TOP.visible=settings.walltops>0; WALL_TOP.opacity=settings.walltops;
   if(room.children.some(o=>o.userData.piece&&o.userData.piece.startsWith("Wall_")&&o.scale.z!==settings.walls)){ await buildRoom(); layout(); }
   setLight(look.light);                                     // sun, sky fill, background, lamps, bounced light
 }
@@ -7907,15 +7961,15 @@ function drawSettings(){ settingsEl.innerHTML="";
       input.onchange=()=>changeSetting(s.key,+input.value); row.append(input,value); }
     settingsEl.appendChild(row); } }
 function toggleSettings(){ settingsEl.hidden=!settingsEl.hidden; settingsButton.classList.toggle("on",!settingsEl.hidden); if(settingsEl.hidden) return;
-  const top=bar.getBoundingClientRect().bottom+8; settingsEl.style.top=top+"px";                 // between the bar and the gear
-  settingsEl.style.maxHeight=settingsButton.getBoundingClientRect().top-8-top+"px"; drawSettings(); }
+  settingsEl.style.left=bar.getBoundingClientRect().right+8+"px"; settingsEl.style.top="8px";   // beside the bar, over the room
+  settingsEl.style.maxHeight=innerHeight-16+"px"; drawSettings(); }
 
 // SECTION: RENDER -- fit the room, draw, ghosts
 const ROOM_MARGIN = 1.04;                                 // the room fills the picture but for this margin (game)
 function layout(){
   document.body.style.setProperty("--shelf-w",shelfW()+"px"); shelf.style.width=shelfW()+"px";
-  const top=bar.getBoundingClientRect().bottom+8;                       // the room sits below the bar, never under it
-  const w=innerWidth-shelfW()-24, h=innerHeight-top; renderer.domElement.style.top=top+"px"; renderer.setSize(w,h); composer.setSize(w,h);
+  const left=bar.getBoundingClientRect().right+8;                       // the room sits right of the bar, never under it, the full height
+  const w=innerWidth-shelfW()-16-left, h=innerHeight; renderer.domElement.style.left=left+"px"; renderer.setSize(w,h); composer.setSize(w,h);
   const box=new THREE.Box3().setFromObject(room), v=[]; camera.updateMatrixWorld();
   for(const x of [box.min.x,box.max.x]) for(const y of [box.min.y,box.max.y]) for(const z of [box.min.z,box.max.z]) v.push(new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));
   const x0=Math.min(...v.map(p=>p.x)), x1=Math.max(...v.map(p=>p.x)), y0=Math.min(...v.map(p=>p.y)), y1=Math.max(...v.map(p=>p.y)), m=ROOM_MARGIN;
@@ -7934,7 +7988,7 @@ function render(){
     if(!fits){ const pl=nearestFree(it,{...it});                   // where it lands if let go now
       if(pl&&!(pl.at==="surface"&&!byUid(pl.parent))){ const g={...it}; setPlace(g,pl); const q=pose(g); landing.at=ghostOf(it,LANDING); landing.at.position.set(q.x,q.y,q.z); landing.at.rotation.y=rad(q.r); scene.add(landing.at); } } }
   else if(hover&&hover.obj&&placed.includes(hover)) outline.selectedObjects=[hover.obj];
-  composer.render();
+  drawFrame();
 }
 addEventListener("resize",()=>{ layout(); render(); });
 

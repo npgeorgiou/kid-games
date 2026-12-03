@@ -8,7 +8,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
 - **Take away**: drag it onto the shelf.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
-- **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room in the saved rooms) and folder (the saved rooms as hexagons in light frames packed like a beehive on dark grey, oldest first; tap one to go back into that room), palette (next colour theme), sun, half sun sinking behind a line (hand-drawn) and moon (Day, Evening, Night).
+- **Bar on the left** (AT Icons pictures, no words; the room has the full height): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room: each room has its own save, a new room a new one; the room shrinks into the floppy) and folder (the saved rooms fill the screen as hexagons in light frames, packed like a beehive on dark grey, four a row, oldest first, after a plus tile that starts a new room; tap one to go back into it, hold one for a bin, press the bin twice to delete it, arrow to go back), palette (next colour theme), sun, half sun sinking behind a line (hand-drawn) and moon (Day, Evening, Night).
 - **Gear** (bottom left corner, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness, outline, light wall tops, cool/warm. Starts at the owner's picks (3 Dec); a change is kept on this PC.
 
 ## Rules (all numbers from the pack's own files)
@@ -28,7 +28,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - `WARNINGS.md`: traps found in this game.
 
 ## Checks
-`python3 tools/harness.py flows` (about 40 s): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive).
+`python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive).
 
 ## Now
 Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snapping with green/red ghosts, undo/redo, save/load, Day/Evening/Night with lamp lights and lamp shadows, owner's look settings, saved rooms as a beehive.
@@ -40,6 +40,5 @@ Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snap
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
-- [ ] Tests take about 100 s each with the owner's look (ambient occlusion in software rendering): make them fast again.
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.

@@ -67,7 +67,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 
 **Done means passing everywhere**
 - **A push runs the tests of the games it changes** (`.githooks/changed_games.py`): GitHub runs every check of each changed game (listed in its `tools/ci-checks.txt`), on machines that run at once, and the parts a change touches run before its commit. A change in `games/<game>/` runs that game's tests only; a change to anything shared outside `games/` (shared code, test tools, GitHub setup) runs every game's tests; a change only to text files (`.md`) outside `games/` runs none. One FAIL refuses it. No failing tests, ever.
-- **A new or changed test is done only when it has passed three runs in a row here and one run on GitHub.** A test that passes here but fails on GitHub is a failure, found by checking GitHub's result after every push.
+- **A new or changed test is done when it has passed one run here and one run on GitHub (owner 3 Dec: test once).** A test that passes here but fails on GitHub is a failure, found by checking GitHub's result after every push.
 - Tests that guard owner rules are never loosened or deleted to fit a change. When the owner changes a rule, its step changes in the same commit and the commit message names the rule he changed. A failing old step is a found conflict.
 - Never change the game to make a test pass. If a step fails, first decide from the failure detail whether the game or the test is wrong; if only the owner can decide, ask him.
 - **One owner point per commit**: its step, its code, the run, commit, push, GitHub's result.

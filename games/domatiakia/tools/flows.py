@@ -11,7 +11,7 @@ def report(ok, name, seen): print('%-4s [%s] %-44s %s' % ('PASS' if ok else 'FAI
 # SECTION: HELPERS -- the page, the shelf, drags, what the room holds
 def open_page(b):
     ctx = b.new_context(viewport={'width': 1280, 'height': 800}, accept_downloads=True, has_touch=True)
-    q = ctx.new_page(); q.goto(GAME.as_uri() + '?speed=8'); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
+    q = ctx.new_page(); q.goto(GAME.as_uri() + '?speed=8&effects=off'); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
 def items(q): return q.evaluate("()=>__dm.items()")
 def item(q, id): return next((i for i in items(q) if i['id'] == id), None)
 def builder(q): return q.evaluate("()=>DATA.builder")
@@ -42,6 +42,10 @@ def finger(q, a, b, steps=16):  # a real finger stroke, as his touchscreen sends
     t('touchEnd', []); q.wait_for_timeout(250); cdp.detach()
 def tap_item(q, it): p = grab_point(q, it); q.mouse.click(*p); q.wait_for_timeout(150)
 def tap(q, sel): q.click(sel); q.wait_for_timeout(200)
+def hold(q, el):  # a finger pressed and held on an element for the game's own hold time, then lifted
+    r = el.bounding_box(); x, y = r['x'] + r['width'] / 2, r['y'] + r['height'] / 2; ms = q.evaluate("()=>HOLD_MS")
+    cdp = q.context.new_cdp_session(q); cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+    q.wait_for_timeout(ms / 8 + 150); cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); q.wait_for_timeout(150); cdp.detach()
 
 # SECTION: RULES -- what the room must always hold (pack builder rules, read from the game's own data)
 def footprint(c, r):
@@ -141,15 +145,27 @@ def f_whole_game(q):
     L = {l['kind']: l for l in q.evaluate("()=>__dm.lampLights('CI_Living_Lamp_Floor')")}; import math
     ok = abs(L['point']['y'] - 1.36) < 1e-3 and L['point']['energy'] == 2 and L['spot']['dirY'] < -0.99 and abs(math.degrees(L['spot']['angle']) - 52.1) < 0.1 and L['point']['decay'] == L['spot']['decay'] == 2
     report(ok, "the floor lamp's lights are the pack's", L)
-    # owner 3 Dec: "add button to see library of saved rooms, where you can re-enter rooms ... they get stacked on each other, nicely,
-    # in their edges" (his pick A: the floppy keeps the room in the library, the folder shows the stack): save, clear, open, tap it
+    # owner 3 Dec: "add button to see library of saved rooms, where you can re-enter rooms" (his pick A: the floppy keeps the room, the folder
+    # shows them); "you shouldnt be able to save the same room as 2 saves, each room gets its own save, new rooms get a new save";
+    # "there is no way to start a new room"; "wtf is the sidebar and the topbar also at the saved games screen"
     snap = lambda: sorted((i['id'], i['at'], round(i['pos']['x'], 3), round(i['pos']['z'], 3)) for i in items(q))
-    before = snap(); tap(q, '#b-save'); tap(q, '#b-clear'); empty = len(items(q)) == 0
-    place(q, 'CI_Kitchen_Stool', [1.0, 0, 1.0]); tap(q, '#b-save'); tap(q, '#b-load')
-    cards = q.query_selector_all('#library .card'); n = len(cards)
-    first = cards[0].bounding_box(); q.mouse.click(first['x'] + first['width'] / 2, first['y'] + 12); q.wait_for_timeout(600)
-    after, shut = snap(), not q.is_visible('#library')
-    report(empty and n == 2 and after == before and shut, 'saved rooms: keep, see the stack, tap one to go back in', (empty, n, len(after), shut))
+    rooms = lambda: q.query_selector_all('#library .card[data-room]')
+    before = snap(); tap(q, '#b-save'); tap(q, '#b-save'); tap(q, '#b-load'); once = len(rooms()) == 1
+    bare = not q.is_visible('#bar') and not q.is_visible('#shelf')
+    tap(q, '#library .newroom'); fresh = len(items(q)) == 0 and not q.is_visible('#library')
+    place(q, 'CI_Kitchen_Stool', [1.0, 0, 1.0]); tap(q, '#b-save'); tap(q, '#b-load'); two = len(rooms()) == 2
+    first = rooms()[0].bounding_box(); q.mouse.click(first['x'] + first['width'] / 2, first['y'] + first['height'] / 2); q.wait_for_timeout(600)
+    back, shut = snap() == before, not q.is_visible('#library')
+    report(once and bare and fresh and two and back and shut, 'saved rooms: one save per room, a new room, tap one to go back in, nothing else on that screen',
+           (once, bare, fresh, two, back, shut))
+    # owner 3 Dec: "pressing and holding on a room should give option to delete it, see other game delete icons" (the colouring book's bin:
+    # a first press arms it, a second deletes)
+    tap(q, '#b-load'); hold(q, rooms()[1]); bins = q.query_selector_all('#library .bin'); tap(q, '#library .bin'); armed = len(rooms()) == 2
+    r = q.query_selector('#library .bin').bounding_box(); q.mouse.click(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2); q.wait_for_timeout(300)   # it pulses: a finger just presses it
+    left = len(rooms())
+    report(len(bins) == 1 and armed and left == 1, 'saved rooms: hold one, its bin, two presses delete it', (len(bins), armed, left))
+    tap(q, '#library .back'); shut = not q.is_visible('#library') and q.is_visible('#bar')
+    report(shut, 'saved rooms: the back button goes back to the room', shut)
     # owner 3 Dec: "a settings panel with sliders for the owner (sun, sky fill, lamp, bounce, corner darkening, shadow softness, exposure,
     # color strength, glow, background, wall thickness)"; "his picks become the defaults": the gear opens them, a slid exposure is kept
     # when the game is opened again
@@ -197,9 +213,10 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     drawn = {'b-light-Evening': 'hand/sunset'}
     odd = [k for k, i in lib if i != drawn.get(k) and not (k not in drawn and i.startswith('at-icons/'))]
     report(not odd, 'every bar button has an AT Icons icon, Evening hand-drawn', odd)
-    # owner 3 Dec: "the playing area has space stolen by the topbar, and the right place is EMPTY": the bar is one row across the top
-    tops = q.evaluate("()=>[...document.querySelectorAll('#bar button')].map(b=>b.offsetTop+b.parentElement.offsetTop)")
-    report(len(set(tops)) == 1, 'the bar is one row', sorted(set(tops)))
+    # owner 3 Dec (rule changed from "the bar is one row across the top"): "wtf is that you steal space from the room, put that on a left
+    # sidebar": the bar stands at the left edge, the room is drawn to its right, from the top of the screen
+    bar, room = q.evaluate("()=>[document.getElementById('bar').getBoundingClientRect().toJSON(), renderer.domElement.getBoundingClientRect().toJSON()]")
+    report(bar['left'] < 20 and bar['right'] <= room['left'] + 1 and room['top'] < 20, 'the bar is a left sidebar', (bar, room))
     # owner 3 Dec: "sidebar must use all available vertical place"
     sh, vh = q.query_selector('#shelf').bounding_box(), q.viewport_size['height']
     report(vh - (sh['y'] + sh['height']) <= 16, 'the shelf reaches the bottom of the screen', (round(sh['y'] + sh['height']), vh))
@@ -231,11 +248,19 @@ def f_lamp_glow(q):  # short look test, owner 3 Dec: "does this look natural ...
 
 def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stacked "like the owner's hex-room picture": every room is a
     # hexagon (its outline seen from the corner), packed like a beehive, one beside and above the other; his picture: each room sits in an
-    # even light frame (the game's own width) and neighbouring frames touch: no two overlap, each shares an edge with another
-    tap(q, '#b-save'); place(q, 'CI_Kitchen_Stool', [1.0, 0, 1.0]); tap(q, '#b-save'); tap(q, '#b-clear'); tap(q, '#b-save'); tap(q, '#b-load')
+    # even light frame (the game's own width) and neighbouring frames touch: no two overlap, each shares an edge with another;
+    # "only 4 per row at the saved screen, so increase size of cells": the top row holds four and spans the screen
+    tap(q, '#b-save')
+    for k in range(2):
+        tap(q, '#b-load'); tap(q, '#library .newroom'); place(q, 'CI_Kitchen_Stool', [1.0 + k, 0, 1.0]); tap(q, '#b-save')
+    tap(q, '#b-load')
+    tiles = q.eval_on_selector_all('#library .card', "cs=>cs.map(c=>{const r=c.getBoundingClientRect(); return [Math.round(r.top), r.left, r.right]})")
+    lib = q.evaluate("()=>document.getElementById('library').getBoundingClientRect().width")
+    top = [t for t in tiles if t[0] == min(x[0] for x in tiles)]
+    row4 = len(top) == 4 and (max(t[2] for t in top) - min(t[1] for t in top)) >= 0.8 * lib
     poly = lambda sel: q.eval_on_selector_all(sel, """cs=>cs.map(c=>{ const r=c.getBoundingClientRect(), m=getComputedStyle(c).clipPath.match(/[-\\d.]+%/g)||[];
         const v=m.map(x=>parseFloat(x)/100); const pts=[]; for(let i=0;i+1<v.length;i+=2) pts.push([r.left+v[i]*r.width, r.top+v[i+1]*r.height]); return pts; })""")
-    hexes, rooms, frame = poly('#library .card'), poly('#library .card img'), q.evaluate("()=>HEX_FRAME")
+    hexes, rooms, frame = poly('#library .card[data-room]'), poly('#library .card[data-room] img'), q.evaluate("()=>HEX_FRAME")
     def clip(P, Q):  # the part of convex polygon P inside convex polygon Q (Sutherland-Hodgman), Q counter-clockwise or clockwise
         sgn = 1 if area(Q) > 0 else -1
         for i in range(len(Q)):
@@ -255,9 +280,16 @@ def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stac
     def to_line(p, a, b): return abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
     even = frame > 0 and len(rooms) == len(hexes) and all(len(r) == 6 and all(abs(to_line(r[i], h[i], h[(i + 1) % 6]) - frame) < 1 and abs(to_line(r[i], h[i - 1], h[i]) - frame) < 1 for i in range(6)) for r, h in zip(rooms, hexes))
     touch = six and all(any(near(h, g) for g in hexes if g is not h) for h in hexes)
-    report(len(hexes) == 3 and six and overlap < 0.01 and touch and even, 'saved rooms: hexagons in a beehive, each in an even frame', (len(hexes), six, round(overlap, 3), touch, even))
+    report(len(hexes) == 3 and six and overlap < 0.01 and touch and even and row4, 'saved rooms: hexagons in a beehive, each in an even frame, four a row',
+           (len(hexes), six, round(overlap, 3), touch, even, len(top)))
 
-FLOWS = {'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+def f_walls_meet(q):  # short look test, owner 3 Dec (his picture of the back corner, a notch between the wall tops): the two walls meet at
+    # the outer corner too, at any thickness: some wall piece fills the corner square behind both walls
+    hole = q.evaluate("""()=>{ const walls=room.children.filter(o=>/^Wall_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
+        const outer=Math.min(...walls.map(b=>b.min.x)), p=new THREE.Vector3(outer+0.01, 1, outer+0.01); return walls.some(b=>b.containsPoint(p)) ? null : outer; }""")
+    report(hole is None, 'the walls meet at the outer corner', hole)
+
+FLOWS = {'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
