@@ -9,6 +9,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Take away**: drag it onto the shelf.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
 - **Bar at the top** (AT Icons pictures, no words): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room in the saved rooms) and folder (the saved rooms as a stack of cards, edges showing; tap one to go back into that room), palette (next colour theme), sun, sun behind a cloud and moon (Day, Evening, Night).
+- **Gear** (bottom left corner, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness. Kept on this PC.
 
 ## Rules (all numbers from the pack's own files)
 - Floor items stand on a 0.25 m grid and turn in 90 degree steps. Wall-backed items (cabinets, cookers...) that come within 0.3 m of a wall turn their back to it, stand flush, slide in 0.05 m steps and line up with a neighbour or the corner within 0.1 m.
@@ -21,7 +22,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - `src/index.html`: the game (one page, `SECTION:` markers).
 - `build.py`: makes `domatiakia.html` (the game in one file). With the pack's two zips as arguments it also remakes the pack data; without them it keeps the data of the last built `domatiakia.html` (the pack's models live only inside the finished game).
 - `domatiakia.html`: the built game, opens by double-click, works offline (about 17 MB).
-- `lib/three.min.js`: three.js and the add-ons used (MIT), version in `lib/three-version.txt`; remade by `tools/make_three.sh`.
+- `lib/three.min.js`: three.js and the add-ons used (MIT; loaders, outline, ambient occlusion, bloom, shader pass), version in `lib/three-version.txt`; remade by `tools/make_three.sh`.
 - `tools/pack_data.py`: reads the pack's zips and writes the game's data (which pack file holds what is in its header).
 - `tools/flows.py`, `tools/harness.py`: the tests; `tools/ci-checks.txt`, `tools/backdoors.txt`, `tools/time-limit.txt`: their settings.
 - `WARNINGS.md`: traps found in this game.
@@ -30,16 +31,16 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 `python3 tools/harness.py flows` (both flows side by side, about 25 s): the whole game in its order (game logic) and a seeded random play that checks the placement rules after every move.
 
 ## Now
-Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snapping with green/red ghosts, undo/redo, save/load, Day/Evening/Night with lamp lights and lamp shadows.
+Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snapping with green/red ghosts, undo/redo, save/load, Day/Evening/Night with lamp lights and lamp shadows, owner's look settings.
 
 ## Open
 - Lamps: each lamp also fills the room with bounced light (reflectance 0.5); the pool right next to a lamp on the floor stays softer but visible.
-- Lighting strengths for three.js (`SUN_SCALE`, `AMBIENT_SCALE`, `LAMP_SCALE`) are set by eye; the pack's glow (bloom) is not ported.
+- The look settings start at the old look (set by eye); the pack's own glow numbers are not ported.
 - Stool seat top is a test; Storage Jars (0.294 m) are wider than the seat (0.28 m).
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
-- [ ] Settings panel for the owner (not the child) with sliders to try and pick the look: sun, sky fill, lamp strength, bounced light (now too strong: 3 lamps light the room like day), corner darkening (ambient occlusion), shadow softness, exposure, colour strength, glow (bloom), background (sky or calm grey), wall thickness; his picks become the defaults.
+- [ ] Owner picks his look in the gear panel (bounced light now too strong: 3 lamps light the room like day); his picks become the game's defaults.
 - [ ] Evening icon: hand-drawn half sun sinking behind a line (owner yes; no sunset icon in tools/icons).
 - [ ] Saved rooms: restack the cards like the owner's reference picture (hexagon room tiles packed like a beehive, one beside and above the other).
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.

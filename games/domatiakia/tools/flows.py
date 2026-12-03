@@ -129,7 +129,7 @@ def f_whole_game(q):
     report(len(night) > 0 and len(day) == 0, 'lamps on at night, off by day', (night, day))
     # owner 3 Dec: "make night less dark and evening less eveningy": their sun, sky light and sky colours are moved part of the way
     # (the game's TOWARD_DAY) from the pack's preset to its Day; the lamps keep the preset's level
-    k, P, S = q.evaluate("()=>TOWARD_DAY"), q.evaluate("()=>DATA.presets"), q.evaluate("()=>SUN_SCALE"); seen = {}
+    k, P, S = q.evaluate("()=>TOWARD_DAY"), q.evaluate("()=>DATA.presets"), q.evaluate("()=>settings.sun"); seen = {}
     for n in ('Evening', 'Night'):
         tap(q, '#b-light-' + n); seen[n] = q.evaluate("()=>__dm.sunIntensity()")
     want = {n: (P[n]['sun_intensity'] + (P['Day']['sun_intensity'] - P[n]['sun_intensity']) * k) * S for n in seen}
@@ -150,6 +150,16 @@ def f_whole_game(q):
     first = cards[0].bounding_box(); q.mouse.click(first['x'] + first['width'] / 2, first['y'] + 12); q.wait_for_timeout(600)
     after, shut = snap(), not q.is_visible('#library')
     report(empty and n == 2 and after == before and shut, 'saved rooms: keep, see the stack, tap one to go back in', (empty, n, len(after), shut))
+    # owner 3 Dec: "a settings panel with sliders for the owner (sun, sky fill, lamp, bounce, corner darkening, shadow softness, exposure,
+    # color strength, glow, background, wall thickness)"; "his picks become the defaults": the gear opens them, a slid exposure is kept
+    # when the game is opened again
+    tap(q, '#b-settings'); rows = q.eval_on_selector_all('#settings [data-setting]', 'e=>e.map(x=>x.dataset.setting)')
+    shown = lambda: q.inner_text('#settings [data-setting=exposure] .value')
+    was = shown(); box = q.query_selector('#settings [data-setting=exposure] input').bounding_box(); y = box['y'] + box['height'] / 2
+    finger(q, (box['x'] + 6, y), (box['x'] + box['width'] * 0.8, y)); slid = shown()
+    q.reload(); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); tap(q, '#b-settings'); kept = shown()
+    want = ['sun', 'sky', 'lamp', 'bounce', 'corners', 'softness', 'exposure', 'colour', 'glow', 'background', 'walls']
+    report(rows == want and slid != was and kept == slid, 'settings: the sliders, a picked look is kept', (rows, was, slid, kept))
 
 def f_random_play(q):  # seeded: items from random groups dropped at random spots, random taps; the rules hold after every move
     rnd = random.Random(7); ids = q.evaluate("()=>DATA.items.filter(e=>e.placement!=='Wall').map(e=>e.id)"); worst = []

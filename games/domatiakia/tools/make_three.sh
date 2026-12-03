@@ -11,6 +11,9 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutlinePass } from "three/addons/postprocessing/OutlinePass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-window.THREE = { ...THREE_CORE, GLTFLoader, EffectComposer, RenderPass, OutlinePass, OutputPass };
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+window.THREE = { ...THREE_CORE, GLTFLoader, EffectComposer, RenderPass, OutlinePass, OutputPass, ShaderPass, UnrealBloomPass, GTAOPass };
 JS
 npx esbuild entry.js --bundle --format=iife --minify --legal-comments=none --outfile="$OLDPWD/lib/three.min.js"
