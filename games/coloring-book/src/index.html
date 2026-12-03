@@ -381,13 +381,13 @@ function press(e, el, tap, drop) {
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 function makeTools(toolsBox) { // the tools in a small vertical popup beside the tools button, in his order (owner 3 Dec: like a computer's menu); a tap chooses the tool and opens its brushes, or the stickers, from the same button
-  for (const t of toolLayout) { const b = makeBtn(toolsBox, toolId(t.tool), TOOLS[t.tool], (e) => press(e, b, () => { st.tool = t.tool; closePop(); chooseBrush().then(refresh); refresh(); if (t.tool === 'sticker') openStickers(); else openBrushes(); }, (under) => {
+  for (const t of toolLayout) { const b = makeBtn(toolsBox, toolId(t.tool), TOOLS[t.tool], (e) => press(e, b, () => { st.tool = t.tool; chooseBrush().then(refresh); refresh(); if (t.tool === 'sticker') openStickers(b); else openBrushes(b); }, (under) => {
     const to = under && under.closest('#tools .btn'), j = to ? toolLayout.findIndex((q) => toolId(q.tool) === to.dataset.id) : -1; if (j < 0 || to === b) return;
     toolLayout.splice(j, 0, toolLayout.splice(toolLayout.indexOf(t), 1)[0]); saveLayout(); closePop(); openTools(); })); }
 }
 const toolsBtn = makeBtn(right, 'tools', (c) => TOOLS[st.tool](c), () => openTools()); // the chosen tool; a tap opens or closes the tools
 const openTools = () => openPop(toolsBtn, (box) => { const col = box.appendChild(document.createElement('div')); col.id = 'tools'; makeTools(col); });
-const openStickers = () => openPop(toolsBtn, (box) => { const row = box.appendChild(document.createElement('div')); row.className = 'brushrow'; // owner 3 Dec: the stickers open as the brushes do; one is dragged out onto the paper
+const openStickers = (anchor) => openPop(anchor, (box) => { const row = box.appendChild(document.createElement('div')); row.className = 'brushrow'; // owner 3 Dec: the stickers open as the brushes do; one is dragged out onto the paper
   for (const k of STICKER_KINDS) makeBtn(row, 'sticker-' + k, (c) => { c.save(); c.translate(50, 50); c.scale(38, 38); SKIN[k](c); c.restore(); }, (e) => { newStickerDrag(e, k); closePop(); }); });
 const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
   const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
@@ -405,17 +405,23 @@ const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => open
 }));
 right.prepend(speedBtn); // owner 3 Dec: the settings at the top right, the first button of the right-hand column (alone in the corner it covered the column's top button)
 
-// the popup: one at a time, beside its button, closed by choosing or by touching anywhere else
-let popFor = null;
-function closePop() { pop.classList.add('hide'); pop.innerHTML = ''; popFor = null; for (let i = buttons.length - 1; i >= 0; i--) if (buttons[i].inPop) buttons.splice(i, 1); }
+// The menu (owner 3 Dec: one cascading menu, like old Windows submenus): a popup beside its button; a button inside a popup opens the next level
+// beside it, further out, the levels before it staying open; one menu at a time, closed by choosing or by touching anywhere else
+let popFor = null; const levels = []; // the button the menu opened from; levels[k]: the button popup level k opened beside
+function closePop(from = 0) { // popup level `from` and every level after it (0: the whole menu)
+  for (const el of [...pop.children]) if (+el.dataset.level >= from) el.remove();
+  levels.length = Math.min(levels.length, from); if (!from) { pop.classList.add('hide'); popFor = null; }
+  for (let i = buttons.length - 1; i >= 0; i--) if (buttons[i].inPop && !buttons[i].b.isConnected) buttons.splice(i, 1);
+}
 function openPop(anchor, fill) {
-  if (popFor === anchor) { closePop(); return; }
-  closePop(); popFor = anchor; pop.classList.remove('hide');
-  const box = document.createElement('div'); box.className = 'popbox'; pop.appendChild(box);
+  const parent = anchor.closest('.popbox'), k = parent ? +parent.dataset.level + 1 : 0;
+  if (levels[k] === anchor) { closePop(k); return; } // a second tap on its button closes a level
+  closePop(k); if (!k) popFor = anchor; levels[k] = anchor; pop.classList.remove('hide');
+  const box = document.createElement('div'); box.className = 'popbox'; box.dataset.level = k; pop.appendChild(box);
   const n0 = buttons.length; fill(box); for (let i = n0; i < buttons.length; i++) buttons[i].inPop = true;
-  const a = anchor.getBoundingClientRect(), p = box.getBoundingClientRect(), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 10;
-  let x, y; const arrow = document.createElement('div'); arrow.className = 'arrow'; pop.appendChild(arrow);
-  { const toRight = a.left < innerWidth / 2; // every button sits in a column (owner 3 Dec: the palette a column too), so its popup opens to its side x = toRight ? a.right + g * 1.6 : a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); // a button on the left opens its popup to its right
+  const r = anchor.getBoundingClientRect(), side = (parent || anchor).getBoundingClientRect(), a = { left: side.left, right: side.right, top: r.top, height: r.height }, p = box.getBoundingClientRect(), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 10; // a popup sits beside its parent popup's edge, level with its button
+  let x, y; const arrow = document.createElement('div'); arrow.className = 'arrow'; arrow.dataset.level = k; pop.appendChild(arrow);
+  { const toRight = a.left < innerWidth / 2; x = toRight ? a.right + g * 1.6 : a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); // every button sits in a column (owner 3 Dec: the palette a column too), so its popup opens to its side; a button on the left opens its popup to its right
     arrow.className = 'arrow ' + (toRight ? 'left' : 'right'); Object.assign(arrow.style, { left: (toRight ? a.right + g * 1.6 : a.left - g * 1.6) + 'px', top: (a.top + a.height / 2) + 'px' }); }
   Object.assign(box.style, { left: x + 'px', top: y + 'px' });
   for (let i = n0; i < buttons.length; i++) drawIcon(buttons[i]);
@@ -467,10 +473,10 @@ function brushPicture(p) { return (c) => { if (!p) return; const im = previewOf(
   if (isWet(p)) { c.save(); c.translate(6, 62); c.scale(0.42, 0.42); icon('drop', '#2f7fd0')(c); c.restore(); } }; } // owner 3 Dec: wet brushes marked with the drop
 const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, between([6, 11, 17, 25, 36], size), 0, 7); c.fill(); };
 const PER_LINE = 10; // brushes a line in the popup at most; a longer row goes on in the next line
-function openBrushes(anchor = toolsBtn) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
+function openBrushes(anchor) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
   const t = toolOf(st.tool), chosen = presetOf(st.tool), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 8, bb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
   const n = Math.max(1, Math.min(PER_LINE, Math.max(...t.rows.map((r) => r.length)))), lines = t.rows.reduce((k, r) => k + Math.max(1, Math.ceil(r.length / PER_LINE)), 0);
-  const w = Math.floor(Math.min(2 * bb, (anchor.getBoundingClientRect().left - 8 * g - (n - 1) * g) / n, (innerHeight - 4 * g - (lines - 1) * g - t.rows.length * 1.4 * g) / lines)); // owner 3 Dec: twice a button's width (four times its area), less if the screen has no room
+  const w = Math.floor(Math.min(2 * bb, ((anchor.closest('.popbox') || anchor).getBoundingClientRect().left - 8 * g - (n - 1) * g) / n, (innerHeight - 4 * g - (lines - 1) * g - t.rows.length * 1.4 * g) / lines)); // owner 3 Dec: twice a button's width (four times its area), less if the screen has no room
   t.rows.forEach((ids, r) => { const line = box.appendChild(document.createElement('div')); line.className = 'brushrow'; line.dataset.row = r; line.style.maxWidth = (PER_LINE * w + (PER_LINE - 1) * g) + 'px'; line.style.minWidth = (n * w + (n - 1) * g) + 'px';
     ids.forEach((id) => { const p = PRESETS.get(id);
       const b = makeBtn(line, 'brush-' + t.rows.flat().indexOf(id), brushPicture(p), (e) => press(e, b, () => { st.brush[t.tool] = id; closePop(); chooseBrush().then(refresh); refresh(); }, (under) => moveBrush(t, id, under)), p === chosen ? 'on' : '');
@@ -486,7 +492,7 @@ function moveBrush(t, id, under) { // a brush let go on another brush takes its 
   row.splice(k, 0, id);
   saveLayout(); reopenBrushes();
 }
-function reopenBrushes() { closePop(); openBrushes(); chooseBrush().then(refresh); refresh(); }
+function reopenBrushes() { const a = levels[1]; closePop(1); openBrushes(a); chooseBrush().then(refresh); refresh(); } // the brushes again, beside the same tool
 const sizeBtn = makeBtn(right, 'size', sizeDraw(1), () => openPop(sizeBtn, (box) => { // the same 5 sizes for every brush (owner 21 Nov)
   const r = row(box); SIZES.forEach((v, i) => makeBtn(r, 'size-' + i, sizeDraw(i), () => { st.size = i; sizeBrush(); closePop(); refresh(); }, i === st.size ? 'on' : ''));
 }));
@@ -604,7 +610,7 @@ function layout() {
   const vw = innerWidth, vh = innerHeight, n0 = right.children.length, b = Math.floor(Math.min(vh * 0.085, vw * 0.06, vh / (n0 + 0.1 * (n0 + 1)))), g = Math.round(b * 0.1), pb = b; // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed; the right-hand column fits the screen with all its buttons and gaps (owner 3 Dec).
   const root = document.documentElement.style; root.setProperty('--b', b + 'px'); root.setProperty('--g', g + 'px'); root.setProperty('--pb', pb + 'px');
   root.setProperty('--ro', RING.off * b + 'px'); root.setProperty('--rw', RING.w * b + 'px'); root.setProperty('--up', RING.up);
-  const n = toolLayout.length, tb = Math.min(b, Math.floor((vh - (n + 1) * g) / n)); root.setProperty('--tb', tb + 'px'); // owner 3 Dec: the tools in one column, smaller if the screen is short
+  const n = toolLayout.length, tb = Math.min(b, Math.floor((vh - (n + 3) * g) / n)); root.setProperty('--tb', tb + 'px'); // owner 3 Dec: the tools in one column, smaller if the screen is short (its popup, gaps and edge included)
   right.style.right = g + 'px';
   Object.assign(bottom.style, { right: (2 * g + b) + 'px', top: g + 'px', bottom: g + 'px', width: pb + 'px' });
   const x0 = g, x1 = vw - 3 * g - b - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
