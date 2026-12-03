@@ -119,9 +119,30 @@ def f_load(q):  # owner 21 Nov: a tap gives a full brush; holding goes round a t
            'after a tap, then holding 0.6, 1.1, 1.6, 2.1 s: %s; brightness near the start with a third %d, full %d' % (levels, little, full))
 
 
-def f_guide_place(q):  # owner 21 Nov: the guide picture sits exactly on the paper
-    r = q.evaluate("""()=>{const g=document.getElementById('guide'),p=document.getElementById('paper');g.classList.remove('hide');const a=g.getBoundingClientRect(),b=p.getBoundingClientRect();g.classList.add('hide');return [a.left-b.left,a.top-b.top,a.width-b.width,a.height-b.height]}""")
-    report(all(abs(v) < 1 for v in r), 'guide picture lies exactly on the paper', 'offset and size difference %s' % r)
+GUIDE_FILE = 'owner-shots/2026-11-21-guide-yellow-building.jpg'
+def load_guide(q):  # as he does: the guide button opens the PC's pictures, he picks one
+    pt = q.evaluate("()=>__cb.btn('guide')")
+    with q.expect_file_chooser(timeout=8000) as fc: q.mouse.move(*pt); q.mouse.down(); q.mouse.up()
+    fc.value.set_files(GUIDE_FILE); time.sleep(2)
+def guide_px(q, x, y):  # the guide picture's colour at a full-paper point: the picture fitted whole onto the paper, on white (as the game fits it)
+    from PIL import Image
+    W, H = q.evaluate("()=>[__cb.CW, __cb.CH]"); im = Image.open(GUIDE_FILE).convert('RGB'); sc = min(W / im.width, H / im.height)
+    w, h = round(im.width * sc), round(im.height * sc); X, Y = x - q.ox - (W - w) / 2, y - q.oy - (H - h) / 2
+    return im.resize((w, h)).getpixel((int(X), int(Y))) if 0 <= X < w and 0 <= Y < h else (255, 255, 255)
+def guide_seen(q, pts):  # how many of the points show the guide picture at full strength (only points where the picture differs from the paper)
+    paper = q.evaluate("()=>__cb.paper"); pts = [p for p in pts if sum(abs(a - b) for a, b in zip(guide_px(q, *p), paper)) > 90]
+    return sum(sum(abs(a - b) for a, b in zip(shown(q, *p), guide_px(q, *p))) < 60 for p in pts), len(pts)
+def full_strength(seen, n): return n > 0 and seen >= 0.75 * n  # the rest differ by resampling at the picture's fine edges; a see-through picture matches almost nowhere
+GRID = [(x, y) for x in range(620, 1000, 23) for y in range(390, 620, 19)]
+
+def f_guide_place(q):  # owner 3 Dec (his rule changed): "the loaded picture is shown in full opacity, and the paint goes on top of it, like whatever i paint, even with watercolor, replaces the picture where it touches it"
+    choose(q, 'Watercolour', 0); tap(q, 'color-6'); drag(q, [(640, 420), (980, 420)])  # first on bare paper: what the stroke looks like there
+    load_guide(q); seen, n = guide_seen(q, [p for p in GRID if abs(p[1] - 420) > 30])
+    choose(q, 'Watercolour', 0); tap(q, 'color-6'); drag(q, [(640, 560), (980, 560)])  # the same stroke over the picture
+    bare, over = [[across(q, x, y, 4) for x in range(680, 950, 30)] for y in (420, 560)]
+    diff = sum(sum(abs(a - b) for a, b in zip(u, v)) for u, v in zip(bare, over)) / len(bare)
+    report(full_strength(seen, n) and diff < 45, 'guide picture: shown at full strength, the paint (watercolour) replaces it where it touches',
+           'picture shown at full strength at %d of %d points; the stroke over it differs from the same stroke on bare paper by %d' % (seen, n, diff))
 
 def f_esc(q):  # owner 21 Nov: Esc leaves other views
     tap(q, 'gallery'); time.sleep(0.4); shown_gal = q.evaluate("()=>!document.getElementById('gal').classList.contains('hide')")
@@ -129,11 +150,9 @@ def f_esc(q):  # owner 21 Nov: Esc leaves other views
     report(shown_gal and gone, 'Esc closes the gallery', 'gallery open %s, closed after Esc %s' % (shown_gal, gone))
 
 def f_guide_menu(q):  # owner 21 Nov: the guide picture can be changed without a new page
-    pt = q.evaluate("()=>__cb.btn('guide')")
-    with q.expect_file_chooser(timeout=8000) as fc: q.mouse.move(*pt); q.mouse.down(); q.mouse.up()
-    fc.value.set_files('owner-shots/2026-11-21-guide-yellow-building.jpg'); time.sleep(2)
+    load_guide(q)
     tap(q, 'guide'); time.sleep(0.2); opts = [q.evaluate("(i)=>!!__cb.btn(i)", i) for i in ('guide-pick', 'guide-show', 'guide-remove')]
-    tap(q, 'guide-remove'); time.sleep(0.2); gone = q.evaluate("()=>document.getElementById('guide').classList.contains('hide')")
+    tap(q, 'guide-remove'); time.sleep(0.2); gone = guide_seen(q, GRID)[0] == 0
     report(all(opts) and gone, 'guide picture: change, show or hide, remove', 'choices shown %s, removed %s' % (opts, gone))
 
 def f_undo_all(q):  # owner 21 Nov: undo goes all the way back (24 big strokes over a 640x384 paper: more changed tiles than the undo room on the graphics card holds, so old steps come back from memory)
@@ -277,6 +296,7 @@ def f_picker_touch(q):  # owner 24 Nov 16:56, point 1: the colour picker does no
     report(sw is not None and 'rgb(2' in sw and max(abs(a[i] - b[i]) for i in range(3)) < 12, 'colour picker by touch: slide onto a colour, lift, it paints that colour', 'swatch while touching %s, picked from %s, painted %s' % (sw, a, b))
 FLOWS['picker_touch'] = f_picker_touch
 PAPER['picker_touch'] = ('800x600', (0, 0))
+for n in ('guide_place', 'guide_menu', 'gallery_guide_hidden'): PAPER[n] = ('400x250', (600, 375))  # the middle of the paper, where the picture is
 
 def f_palettes(q):  # owner 22 Nov 00:21, changed by him 23 Nov 10:27 and 22:37: four columns of 12; column 1 his monochromes with Payne's grey (his hex) between Blue and Purple, then a grey scale
     # in the same steps; column 2 the 5 rainbows, then extras; no row above the columns (Basic is one of the extras); the popup most of the screen
@@ -413,16 +433,14 @@ def f_pots_bw_first(q):  # owner 23 Nov 10:27, point 29: white and black are alw
 FLOWS.update({'pots_bw_first': f_pots_bw_first})
 
 def f_gallery_guide_hidden(q):  # owner 23 Nov: opening a kept picture that has a guide picture keeps the guide, hidden (the eye shows it)
-    pt = q.evaluate("()=>__cb.btn('guide')")
-    with q.expect_file_chooser(timeout=8000) as fc: q.mouse.move(*pt); q.mouse.down(); q.mouse.up()
-    fc.value.set_files('owner-shots/2026-11-21-guide-yellow-building.jpg'); time.sleep(2)
+    load_guide(q)
     plain(q); drag(q, [(50, 100), (300, 100)]); tap(q, 'new'); time.sleep(0.5)
     tap(q, 'gallery'); time.sleep(0.4)
     cards = q.evaluate("()=>[...document.querySelectorAll('#gal .card')].map(c=>{const r=c.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,c.classList.contains('cur')]})")
     old = [c for c in cards if not c[2]]; q.mouse.click(old[0][0], old[0][1]); time.sleep(0.8)
-    hidden = q.evaluate("()=>document.getElementById('guide').classList.contains('hide')")
-    tap(q, 'guide'); time.sleep(0.2); tap(q, 'guide-show'); time.sleep(0.2)
-    shows = q.evaluate("()=>!document.getElementById('guide').classList.contains('hide')")
+    hidden = guide_seen(q, GRID)[0] == 0
+    tap(q, 'guide'); time.sleep(0.2); tap(q, 'guide-show'); time.sleep(0.5)
+    shows = full_strength(*guide_seen(q, GRID))
     report(hidden and shows, 'gallery: a kept picture opens with its guide picture hidden, the eye shows it', 'hidden on open %s, shown after the eye %s' % (hidden, shows))
 def shifted_hue(k):  # a colour's place on the spectrum, red to violet (crimson and pinkish reds from 330 degrees count as red, before 0); None for greys, near whites and near blacks
     if max(k) - min(k) <= 25 or max(k) <= 45: return None
@@ -876,6 +894,15 @@ def f_menu_chosen(q):  # owner 3 Dec: "in the tool/brush menus, the selected too
     b = q.evaluate(ring, '#pop [data-id="brush-%d"]' % k); q.keyboard.press('Escape'); time.sleep(0.1)
     report(pot and t == pot and b == pot and others == 0, 'menus: the chosen tool and brush ringed as the chosen bucket', 'bucket %s, tool %s, brush %s, other tools ringed %s' % (pot, t, b, others))
 FLOWS['menu_chosen'] = f_menu_chosen
+
+def f_eraser(q):  # owner 3 Dec: "add another tool, the eraser": a stroke with it takes the paint away, back to the bare paper
+    plain(q); tap(q, 'color-1'); drag(q, [(40, 100), (360, 100)]); dark = [lum(shown(q, x, 100)) for x in range(80, 330, 25)]
+    tap(q, 'tools'); time.sleep(0.1); ids = popup_ids(q, 'tool-'); q.keyboard.press('Escape'); time.sleep(0.1)
+    if 'tool-eraser' not in ids: report(False, 'eraser: a tool that takes paint away', 'tools %s' % ids); return
+    choose(q, 'Eraser', 0); drag(q, [(40, 100), (360, 100)]); time.sleep(0.3); paper = lum(q.evaluate("()=>__cb.paper"))
+    after = [lum(shown(q, x, 100)) for x in range(80, 330, 25)]
+    report(max(dark) < 80 and all(abs(v - paper) < 12 for v in after), 'eraser: a tool that takes paint away, back to the paper', 'painted %s, after the eraser %s (paper %d)' % ([round(v) for v in dark], [round(v) for v in after], paper))
+FLOWS['eraser'] = f_eraser
 
 def f_brush_set(q):  # owner 3 Dec: his final brush set replaces the game's brushes: his tools, each with his brushes in his order (owner 3 Dec: in the layout's tools and rows)
     tools, seen = [t for t in q.evaluate("()=>__cb.tools()") if t[1]], []

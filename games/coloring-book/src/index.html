@@ -30,7 +30,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .pal u{display:block;flex:1}.paldiv{background:#7a5a36;border-radius:2px}
 .pal.on{outline:calc(var(--b)*0.06) solid #f4b43a}
 #gal .card .bin{position:absolute;top:calc(var(--g)*0.5);right:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
-#guide{pointer-events:none;opacity:.4;object-fit:fill}
 .btn.warn{background:#c0392b;animation:pulse .6s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.12)}}
 .btn{width:var(--b);height:var(--b);border-radius:20%;background:#eadfcb;border:0;padding:0;position:relative;touch-action:none;flex:none;box-shadow:0 0.3vh 0.6vh rgba(0,0,0,.35)}
@@ -66,7 +65,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 <canvas id="lines" class="pic"></canvas>
 
 <div id="right" class="bar"></div>
-<img id="guide" class="pic hide" alt="">
 <div id="pickpeek" class="hide"></div>
 <input id="guidefile" type="file" accept="image/*" class="hide">
 <input id="pagefile" type="file" accept="image/*" multiple class="hide">
@@ -154,24 +152,25 @@ function useBucket(b = brush, p = brushFor, level = LEVELS[st.load - 1]) { // th
 const SPEED_KEY = 'coloring-book-speed'; // his speed settings, kept on this PC (owner 3 Dec: a settings area on the game page, to keep changing them)
 try { Object.assign(KritaBrush.speedCurve, JSON.parse(localStorage.getItem(SPEED_KEY)) || {}); } catch (e) { /* none kept yet */ }
 
-// SECTION: PAPER -- the layer of paint on plain paper, as they show (standard technique: an RGBA layer over the background, as Krita shows a layer)
+// SECTION: PAPER -- the layer of paint on plain paper, or on the guide picture, as they show (standard technique: an RGBA layer over the background, as Krita shows a layer)
 const view = document.getElementById('paper'); view.width = CW; view.height = CH;
 const vctx = view.getContext('2d', { desynchronized: true, alpha: false }); // opaque: a low-latency canvas showed see-through pixels black on his PC
 const layer = new ImageData(CW, CH); // the paint; layer.data.height: impasto's heights, made by the core when it first paints one
 const strokeView = new ImageData(CW, CH); // the layer with the stroke being painted on it (the core's shown)
 const screen = new ImageData(CW, CH); // what shows
-function overPaper(src, HM, out, p) { // pixel p of a layer of paint (src: its pixels, HM: its impasto heights or null) over the paper, into out
+function overPaper(src, HM, out, p, under) { // pixel p of a layer of paint (src: its pixels, HM: its impasto heights or null) over the paper, into out (under: the guide picture's pixels, or null)
   const i = p * 4, a = src[i + 3];
-  if (!a) { out[i] = PAPER[0]; out[i + 1] = PAPER[1]; out[i + 2] = PAPER[2]; out[i + 3] = 255; return; } // bare paper
+  if (!a) { const u = under || PAPER, k = under ? i : 0; out[i] = u[k]; out[i + 1] = u[k + 1]; out[i + 2] = u[k + 2]; out[i + 3] = 255; return; } // bare paper, or the guide picture where nothing is painted
   const c = overC; c[0] = src[i]; c[1] = src[i + 1]; c[2] = src[i + 2];
   if (HM && HM[p * 2 + 1]) KritaBrush.modulateLightness(c, HM[p * 2], HM[p * 2 + 1]); // impasto's ridges lit and shaded
   for (let k = 0; k < 3; k++) out[i + k] = PAPER[k] + ((c[k] - PAPER[k]) * a + 127) / 255;
   out[i + 3] = 255;
 }
 const overC = [0, 0, 0];
+let underPx = null; // the guide picture's pixels while it is shown (GUIDE): paint goes on top and replaces it where it touches (owner 3 Dec)
 function present(img, x = 0, y = 0, w = CW, h = CH) { // that part of img (the layer, or the layer with a stroke on it) over the paper, onto the screen
   const src = img.data, out = screen.data, HM = layer.data.height;
-  for (let j = y; j < y + h; j++) for (let p = j * CW + x, e = p + w; p < e; p++) overPaper(src, HM, out, p);
+  for (let j = y; j < y + h; j++) for (let p = j * CW + x, e = p + w; p < e; p++) overPaper(src, HM, out, p, underPx);
   vctx.putImageData(screen, 0, 0, x, y, w, h);
 }
 const presentAll = () => present(layer);
@@ -320,11 +319,13 @@ function drawIcon(o) { const r = o.b.getBoundingClientRect(), d = devicePixelRat
 const rgbS = (col) => 'rgb(' + col.map((v) => Math.round(v * 255)).join(',') + ')';
 const icon = (name, color) => (c) => { const p = ICONS[name]; if (!p) return; c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = color; c.fill(new Path2D(p)); c.restore(); };
 const tinted = (name) => (c) => { const p = ICONS[name]; if (!p) return; const P = new Path2D(p); c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = rgbS(colorOf(st.color)); c.fill(P); c.lineWidth = 7; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(P); c.restore(); }; // tools take the chosen colour (owner 21 Nov)
+const ERASER_ICON = (c) => { c.save(); c.translate(50, 50); c.rotate(-Math.PI / 4); c.lineWidth = 3.5; c.strokeStyle = '#3a2a1a'; c.lineJoin = 'round'; // owner 3 Dec: the eraser, a rubber block: pink, its sleeve blue
+  c.fillStyle = '#f29bb0'; c.beginPath(); c.roundRect(-34, -15, 30, 30, 5); c.fill(); c.stroke(); c.fillStyle = '#3d6fd8'; c.beginPath(); c.roundRect(-4, -15, 38, 30, 5); c.fill(); c.stroke(); c.restore(); };
 const dotTinted = (c) => { c.fillStyle = rgbS(colorOf(st.color)); c.beginPath(); c.arc(50, 50, 30, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(); }; // the simple tool: a plain dot, not a brush
 const wet = (draw) => (c) => { draw(c); c.save(); c.translate(52, 52); c.scale(0.5, 0.5); icon('drop', '#2f7fd0')(c); c.restore(); }; // a wet tool: a blue drop in its corner
 const TOOLS = { Acrylic: tinted('paint-brush-broad'), Watercolour: tinted('drop'),
   'Crayon (oil pastel) and chalk': tinted('pencil-simple'), 'Pencil and charcoal': tinted('pencil-line'), Marker: tinted('highlighter'), Ink: tinted('pen-nib'),
-  'Airbrush and spray': tinted('spray-bottle'), Textures: tinted('grains'), Basic: dotTinted, Effects: tinted('sparkle') }; // his tools' pictures
+  'Airbrush and spray': tinted('spray-bottle'), Textures: tinted('grains'), Basic: dotTinted, Effects: tinted('sparkle'), Eraser: ERASER_ICON }; // his tools' pictures
 const toolId = (t) => 'tool-' + t.toLowerCase().replace(/\W+/g, '-').replace(/-$/, '');
 // Dragging to rearrange (owner 3 Dec): a press that moves a few pixels picks the button up, it follows the finger, and it goes where it is let go;
 // a press that does not move is a tap
@@ -391,7 +392,7 @@ document.addEventListener('pointerdown', (e) => { // touching anywhere else clos
 
 // A brush is shown as its own stroke (owner 3 Dec): his zigzag painted by the brush itself, slow at the top, speeding up to full speed at the bottom
 // (full: where his speed settings reach their lowest pressure); sizes as a dot of that size (owner 21 Nov)
-const PREVIEW = { box: 400, room: 700, size: 3, color: [83, 104, 120], slow: 300, every: 4, sprays: 3 }; // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger); Payne's grey #536878 (owner 3 Dec, the standard swatch); the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
+const PREVIEW = { box: 400, room: 700, size: 3, sizeOf: { GDquest_Ink_speed: 0 }, color: [83, 104, 120], slow: 300, every: 4, sprays: 3 }; // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger; Ink speed at the smallest, owner 3 Dec: not too fat); Payne's grey #536878 (owner 3 Dec, the standard swatch); the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
 const ZIGZAG = [[0.84, 0.1], [0.1, 0.5], [0.88, 0.32], [0.44, 0.74], [0.9, 0.6], [0.8, 0.9]]; // his zigzag (his picture of 3 Dec): its corners in the box
 const PREVIEWS = /*%PREVIEWS%*/{}; // each brush's picture, painted by paintPreview through tools/previews.py (lib/previews.json), inlined by build.py
 const previewImg = {};
@@ -401,7 +402,8 @@ function previewOf(p) { // the brush's picture, once it has loaded
 }
 function paintPreview(p, side) { // (tools/previews.py; its tips read first) the zigzag through the game's own stroke, as a finger sends it: a point every few ms,
   // its speed going up evenly along the way; then everything it painted, and no more paper than needed, fitted into a square of `side` px (owner 3 Dec: the whole stroke inside, little white)
-  const R = PREVIEW.room, o = (R - PREVIEW.box) / 2, img = new ImageData(R, R), b = makeBrush(p, PREVIEW.size); KritaBrush.prepare(b, assets);
+  const R = PREVIEW.room, o = (R - PREVIEW.box) / 2, img = new ImageData(R, R), b = makeBrush(p, PREVIEW.sizeOf[p.id] ?? PREVIEW.size); KritaBrush.prepare(b, assets);
+  if (b.compositeOp === 'erase') for (let y = o; y < o + PREVIEW.box; y++) for (let x = o; x < o + PREVIEW.box; x++) img.data.set([...PREVIEW.color, 255], (y * R + x) * 4); // an eraser takes its zigzag out of a block of paint
   let path = ZIGZAG.map(([x, y]) => [o + x * PREVIEW.box, o + y * PREVIEW.box]);
   for (let k = 0; k < 3; k++) path = [path[0], ...path.slice(0, -1).flatMap((q, i) => { const r = path[i + 1]; return [[0.75 * q[0] + 0.25 * r[0], 0.75 * q[1] + 0.25 * r[1]], [0.25 * q[0] + 0.75 * r[0], 0.25 * q[1] + 0.75 * r[1]]]; }), path[path.length - 1]]; // a hand's zigzag turns round (Chaikin's corner cutting)
   const fine = [path[0]]; for (let i = 1; i < path.length; i++) { const n = Math.ceil(Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); for (let k = 1; k <= n; k++) fine.push([path[i - 1][0] + (path[i][0] - path[i - 1][0]) * k / n, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * k / n]); }
@@ -418,7 +420,7 @@ function paintPreview(p, side) { // (tools/previews.py; its tips read first) the
   let x0 = R, y0 = R, x1 = -1, y1 = -1; // what it painted
   for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (img.data[(y * R + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < 0) { x0 = y0 = o; x1 = y1 = o + PREVIEW.box; }
-  const out = new ImageData(R, R); for (let q = 0; q < R * R; q++) overPaper(img.data, img.data.height, out.data, q);
+  const out = new ImageData(R, R); for (let q = 0; q < R * R; q++) overPaper(img.data, img.data.height, out.data, q, null);
   const all = document.createElement('canvas'); all.width = all.height = R; all.getContext('2d').putImageData(out, 0, 0);
   const span = Math.max(x1 - x0, y1 - y0) * 1.04 + 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, c = document.createElement('canvas'); c.width = c.height = side;
   const g = c.getContext('2d'); g.fillStyle = 'rgb(' + PAPER + ')'; g.fillRect(0, 0, side, side); g.imageSmoothingQuality = 'high';
@@ -573,7 +575,7 @@ function layout() {
   Object.assign(bottom.style, { right: (2 * g + b) + 'px', top: g + 'px', bottom: g + 'px', width: pb + 'px' });
   const x0 = g, x1 = vw - 3 * g - b - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
   const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - rw * s) / 2 - rx * s, T = y0 + (y1 - y0 - rh * s) / 2 - ry * s, cut = 'inset(' + [ry * s, (CW - rx - rw) * s, (CH - ry - rh) * s, rx * s].map((v) => v + 'px').join(' ') + ')';
-  for (const el of [view, linesCv, guideImg]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut });
+  for (const el of [view, linesCv]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut });
   closePop(); refresh();
 }
 addEventListener('resize', layout);
@@ -740,9 +742,13 @@ pageFile.addEventListener('change', async () => { // his own pictures become out
   openCategory('my');
 });
 
-// SECTION: GUIDE -- another picture to follow, see-through on top of the paint (the paint never covers it)
-const guide = { src: null, on: true }, guideImg = document.getElementById('guide'), guideFile = document.getElementById('guidefile');
-function showGuide() { guideImg.classList.toggle('hide', !guide.src || !guide.on); if (guide.src) guideImg.src = guide.src; }
+// SECTION: GUIDE -- another picture to follow, shown at full strength under the paint (owner 3 Dec): whatever is painted replaces it where it touches it (PAPER)
+const guide = { src: null, on: true }, guideFile = document.getElementById('guidefile');
+async function showGuide() { // the picture under the paint while shown, else the plain paper
+  let px = null; const want = () => (guide.on && guide.src) || null, src = want();
+  if (src) { const im = new Image(); im.src = src; await im.decode(); if (want() !== src) return; const c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d'); x.drawImage(im, 0, 0, CW, CH); px = x.getImageData(0, 0, CW, CH).data; } // a newer call may show another picture meanwhile
+  underPx = px; presentAll();
+}
 function pickGuide() { guideFile.value = ''; guideFile.click(); }
 guideFile.addEventListener('change', async () => {
   const f = guideFile.files[0]; if (!f) return;
