@@ -4546,7 +4546,8 @@ const THEMES = Object.fromEntries(Object.entries(DATA.themes).map(([n,s])=>{ con
 const patternTex = texLoader.load("data:image/png;base64,"+DATA.patterns, ()=>render());
 patternTex.generateMipmaps=false; patternTex.minFilter=patternTex.magFilter=THREE.LinearFilter;
 // The pack's surface look, ported from its shader (ci_soft_body.gdshaderinc): vertex colour R = ambient occlusion, G = pattern slice / 15,
-// B = pattern strength, A = edge light; UV1 = pattern position in metres; UV2 = second palette cell (fraction of x, and y) and, on wall
+// B = pattern strength, A = edge light (R, G, B as the pack's shader sees them: Godot's glTF import turns vertex colours from the file's
+// linear values to sRGB, so they are turned the same way here); UV1 = pattern position in metres; UV2 = second palette cell (fraction of x, and y) and, on wall
 // faces, the finish zone (whole part of x: 1 upper wall, 2 lower wall), where the wall finish rows replace slice, cells and strength.
 const AO_MIN = 0.55, EDGE_LIGHT = 0.10;                           // pack shader constants (ci_soft_common.gdshaderinc)
 const finish = {upper:new THREE.Vector4(), lower:new THREE.Vector4()};
@@ -4556,8 +4557,9 @@ const MAT = {
   lamp:new THREE.MeshLambertMaterial({emissive:"#ffffff"})};
 MAT.patterned.onBeforeCompile = sh=>{
   Object.assign(sh.uniforms,{patterns:{value:patternTex}, periods:{value:DATA.periods}, finUpper:{value:finish.upper}, finLower:{value:finish.lower}});
-  sh.vertexShader = sh.vertexShader.replace("#include <common>","#include <common>\nattribute vec2 uv1; attribute vec2 uv2; attribute vec4 color; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol;")
-    .replace("#include <uv_vertex>","#include <uv_vertex>\nvP1=uv1; vP2=uv2; vCol=color;");
+  sh.vertexShader = sh.vertexShader.replace("#include <common>","#include <common>\nattribute vec2 uv1; attribute vec2 uv2; attribute vec4 color; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol;\n"+
+      "vec3 toSRGB(vec3 c){ return mix(c*12.92, 1.055*pow(c,vec3(1.0/2.4))-0.055, step(0.0031308,c)); }")
+    .replace("#include <uv_vertex>","#include <uv_vertex>\nvP1=uv1; vP2=uv2; vCol=vec4(toSRGB(color.rgb),color.a);");
   sh.fragmentShader = sh.fragmentShader.replace("#include <common>",`#include <common>
       uniform sampler2D patterns; uniform float periods[16]; uniform vec4 finUpper; uniform vec4 finLower; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol;
       vec2 cellSt(float c){ return vec2((mod(c,8.0)+0.5)/8.0, 1.0-(floor(c/8.0)+0.5)/8.0); }`)

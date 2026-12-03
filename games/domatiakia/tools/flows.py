@@ -143,7 +143,16 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     bad = [b['g'] for b in seen if len(set(b['ids'])) != 4 or not b['drawn'] or any(rooms.get(i) != b['g'] for i in b['ids'])]
     report(len(seen) == 9 and not bad, 'each group button shows 4 of its items', bad)
 
-FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons}
+def f_floor_details(q):  # short look test, owner 3 Dec: "for some floors I cant see their details": every floor finish shows its pattern
+    import io, statistics; from PIL import Image
+    mid = scr(q, [2.0, 0, 2.0]); box = {'x': mid[0] - 120, 'y': mid[1] - 60, 'width': 240, 'height': 120}; flat = []
+    for f in q.evaluate("()=>DATA.floorFinishes"):
+        q.select_option('#b-floor', f); q.wait_for_timeout(300)
+        lum = Image.open(io.BytesIO(q.screenshot(clip=box))).convert('L').getdata(); sd = statistics.pstdev(lum)
+        if sd < 0.8: flat.append('%s %.1f' % (f, sd))  # measured here: a floor with no pattern varies by 0.1 in 255, the pack's faintest (Planks) by 1.3
+    report(not flat, 'every floor finish shows its details', flat)
+
+FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
