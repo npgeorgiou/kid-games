@@ -419,9 +419,28 @@ def f_items_fly(q):  # short look test, owner 3 Dec: "items visibly fly from the
     mids = [(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2) for r in after]; tm = (t['x'] + t['width'] / 2, t['y'] + t['height'] / 2)
     report(len(mids) >= 3 and abs(mids[-1][0] - tm[0]) < 6 and abs(mids[-1][1] - tm[1]) < 6 and not items(q), 'back on the shelf it flies to its own picture', (len(mids), mids[-1:] , tm))
 
-FLOWS = {'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+def f_page_layout(q):  # short look test, owner 3 Dec: "room pushed fully to the left; the free space on the right lets the shelf grow to 3 items
+    # a row with bigger group icons; a proper page layout for different screen sizes": at his size and at other screens the room's picture
+    # starts at the left edge, the shelf takes the rest beside it (never over it), 3 items a row, group buttons bigger than before (84 px)
+    bad = []
+    for size in [HIS_SCREEN, {'width': 1280, 'height': 800}, {'width': 1366, 'height': 768}, {'width': 1024, 'height': 768}]:
+        q.set_viewport_size(size); q.wait_for_timeout(300)
+        v = q.evaluate("""()=>{ const b=new THREE.Box3().setFromObject(room), xs=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]) xs.push(__dm.screenOf(x,y,z)[0]);
+            const imgs=[...document.querySelectorAll('#grid img')].slice(0,6).map(i=>Math.round(i.getBoundingClientRect().top)), g=document.querySelectorAll('#groups button')[1].getBoundingClientRect();
+            const ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]) ys.push(__dm.screenOf(x,y,z)[1]);
+            const it=document.querySelector('#grid img').getBoundingClientRect(), tb=Math.max(...[...document.querySelectorAll('#bar .tl button')].map(b=>b.getBoundingClientRect().bottom));
+            return {top:Math.min(...ys), bottom:Math.max(...ys), buttons:tb, item:it.width, left:Math.min(...xs), right:Math.max(...xs), shelf:document.getElementById('shelf').getBoundingClientRect().left, row:imgs.filter(t=>t===imgs[0]).length, group:g.width}; }""")
+        # 3 a row on his screen; elsewhere as many as keep each item a 76 px touch target (tools/ui-design/README.md); where the screen is
+        # taller than the room needs, the room lies below the top buttons
+        free = size['height'] - (v['bottom'] - v['top']) >= v['buttons'] + 8
+        ok = (v['left'] < 40 and v['right'] <= v['shelf'] and (v['row'] == 3 if size == HIS_SCREEN else v['row'] >= 2) and v['item'] >= 76 and v['group'] > 84
+              and size['width'] - v['shelf'] >= 300 and (not free or v['top'] >= v['buttons']))
+        if not ok: bad.append((size['width'], size['height'], v))
+    report(not bad, 'room at the left, shelf beside it, 3 a row, bigger group icons, at every screen size', bad)
+
+FLOWS = {'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends'}  # look tests that need his screen and his look
-HIS_SIZE = {'shelf_look'}  # look tests of the page's layout at his screen size
+HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
 MOVES = {'save_look', 'items_fly'}  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
 def run(names):
     with sync_playwright() as p:
