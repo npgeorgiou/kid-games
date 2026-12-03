@@ -10,9 +10,9 @@ def report(ok, name, seen): print('%-4s [%s] %-44s %s' % ('PASS' if ok else 'FAI
 
 # SECTION: HELPERS -- the page, the shelf, drags, what the room holds
 HIS_SCREEN = {'width': 1920, 'height': 980}  # the page's size on his screen (his screenshots, 3 Dec)
-def open_page(b, as_he_sees=False):  # as he sees: his screen size and every screen effect on, his look settings (the game's defaults)
-    ctx = b.new_context(viewport=HIS_SCREEN if as_he_sees else {'width': 1280, 'height': 800}, accept_downloads=True, has_touch=True)
-    q = ctx.new_page(); q.goto(GAME.as_uri() + ('?speed=8' if as_he_sees else '?speed=8&effects=off')); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
+def open_page(b, his_size=False, effects=False):  # his screen size; every screen effect on with his look settings (the game's defaults)
+    ctx = b.new_context(viewport=HIS_SCREEN if his_size else {'width': 1280, 'height': 800}, accept_downloads=True, has_touch=True)
+    q = ctx.new_page(); q.goto(GAME.as_uri() + ('?speed=8' if effects else '?speed=8&effects=off')); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
 def items(q): return q.evaluate("()=>__dm.items()")
 def item(q, id): return next((i for i in items(q) if i['id'] == id), None)
 def builder(q): return q.evaluate("()=>DATA.builder")
@@ -371,13 +371,26 @@ def f_save_look(q):  # short look test, owner 3 Dec: saving: "first a black outl
     off = abs((p1[0] - p0[0]) * (b[1] - p0[1]) - (p1[1] - p0[1]) * (b[0] - p0[0])) / max(1e-9, ((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2) ** 0.5)
     report(len(flying) > 1 and off < 8 and d(p1) < d(p0) and flying[-1][3] < flying[0][3], 'saving: it shrinks into the floppy', (p0, p1, b, round(off, 1)))
 
-FLOWS = {'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+def f_shelf_look(q):  # short look test, owner 3 Dec: "shelf: fixed size, flush to the right edge and top to bottom (no gaps), never grows or
+    # turns red when items are dragged onto it; no browser scroll bar" (the test browser draws no scroll bars, so the shelf's list is read for none)
+    look = lambda: q.evaluate("()=>{ const s=document.getElementById('shelf'), g=document.getElementById('grid'), r=s.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, getComputedStyle(s).backgroundColor, getComputedStyle(g).scrollbarWidth, innerWidth, innerHeight]; }")
+    rest = look()
+    report(rest[2] == rest[6] and rest[1] == 0 and rest[3] == rest[7] and rest[5] == 'none', 'the shelf flush right, top to bottom, no scroll bar', rest)
+    place(q, 'CI_Kitchen_Stool', [2.0, 0, 2.0]); it = items(q)[0]; a = grab_point(q, it); g = q.query_selector('#grid').bounding_box()
+    q.mouse.move(*a); q.mouse.down(); seen = []
+    for k in range(1, 13):
+        q.mouse.move(a[0] + (g['x'] + g['width'] / 2 - a[0]) * k / 12, a[1] + (g['y'] + g['height'] / 2 - a[1]) * k / 12); q.wait_for_timeout(30); seen.append(look())
+    q.mouse.up()
+    report(all(v[:5] == rest[:5] for v in seen), 'the shelf never grows or turns red under a dragged item', [v[:5] for v in seen if v[:5] != rest[:5]][:2])
+
+FLOWS = {'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends'}  # look tests that need his screen and his look
+HIS_SIZE = {'shelf_look'}  # look tests of the page's layout at his screen size
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
         for n in (names or FLOWS):
-            NOW[0] = n; t0 = time.time(); q = open_page(b, n in AS_HE_SEES)
+            NOW[0] = n; t0 = time.time(); q = open_page(b, n in AS_HE_SEES or n in HIS_SIZE, n in AS_HE_SEES)
             try: FLOWS[n](q)
             except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0][:140])
             print('     [%s] %.1f s' % (n, time.time() - t0)); q.context.close()

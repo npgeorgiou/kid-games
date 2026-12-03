@@ -8,13 +8,12 @@
   html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
   body{background:linear-gradient(var(--sky-top,#78aadc),var(--sky-horizon,#dce6ec))}
   canvas{display:block;position:fixed;left:0;top:0;transition:opacity .25s}
-  #shelf{z-index:2;position:fixed;right:8px;top:8px;bottom:8px;background:#7a4b28;border-radius:16px;padding:8px;display:flex;gap:8px;box-sizing:border-box;transition:transform .15s ease-out}
+  #shelf{z-index:2;position:fixed;right:0;top:0;bottom:0;background:#7a4b28;border-radius:16px 0 0 16px;padding:8px;display:flex;gap:8px;box-sizing:border-box}
   #groups{display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none}
   #groups button{width:84px;height:84px;flex:none;border-radius:12px;border:none;background:#d9c4a3;padding:4px;display:grid;grid-template-columns:1fr 1fr;place-items:center;transition:transform .15s ease-out}
   #groups button.on{background:#f6ecd9;transform:scale(1.06);box-shadow:0 4px 10px rgba(0,0,0,.35)} #groups img{width:36px;height:36px;object-fit:contain}
-  #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(2,1fr);align-content:start;gap:8px;padding:8px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+  #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;grid-template-columns:repeat(2,1fr);align-content:start;gap:8px;padding:8px;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:none}
   #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
-  #shelf.drop{background:#c0392b;transform:scale(1.03)}
   #bar{z-index:2;position:fixed;left:8px;top:8px;width:160px;display:flex;flex-direction:column;gap:16px;pointer-events:none}   /* owner 3 Dec: a left sidebar, the room keeps the full height */
   #bar .group{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
   #bar button,#b-settings{position:relative;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
@@ -7788,14 +7787,14 @@ renderer.domElement.addEventListener("pointerdown",ev=>{
 addEventListener("pointermove",ev=>{
   if(!drag){ if(ev.pointerType==="mouse"){ const h=itemUnder(ev.clientX,ev.clientY), n=h?h.it:null; if(n!==hover){ hover=n; render(); } } return; }
   if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>8) drag.moved=true; if(!drag.moved) return;
-  drag.x=ev.clientX; drag.y=ev.clientY; drag.over=overShelf(ev.clientX,ev.clientY); shelf.classList.toggle("drop",!!drag.over&&!drag.isNew);
+  drag.x=ev.clientX; drag.y=ev.clientY; drag.over=overShelf(ev.clientX,ev.clientY);
   const pl=drag.over?null:placeAt(drag.it,ev.clientX+drag.off.x,ev.clientY+drag.off.y);
   if(pl){ setPlace(drag.it,pl); if(!placed.includes(drag.it)){ placed.push(drag.it); makeObj(drag.it); } drag.loose=false; }
   else { drag.loose=true; if(drag.isNew){ placed=placed.filter(q=>q!==drag.it); dropObj(drag.it); } }
   render();
 });
 function endDrag(){
-  if(!drag) return; const d=drag; drag=null; shelf.classList.remove("drop"); const it=d.it, fam=family(it);
+  if(!drag) return; const d=drag; drag=null; const it=d.it, fam=family(it);
   const remove=()=>{ fam.forEach(dropObj); placed=placed.filter(q=>!fam.includes(q)); };
   if(d.isNew&&!d.moved) return;                              // a tap on the shelf adds nothing: items come in only by dragging (owner 3 Dec)
   if(!d.moved){ turnItem(it,d.before); render(); return; }

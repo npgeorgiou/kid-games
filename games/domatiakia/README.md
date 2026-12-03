@@ -43,7 +43,6 @@ Prototype, playable: 288 items in 9 groups, a left sidebar (one light button ste
 ## Task list
 - [ ] Floor patterns 1/3 bigger did not show on his screen: find why and make it show.
 - [ ] Items visibly fly from the shelf into the room and back to the shelf (now they just appear).
-- [ ] Shelf: fixed size, flush to the right edge and top to bottom (no gaps), never grows or turns red when items are dragged onto it; no browser scroll bar.
 - [ ] Buttons by his sketch: top left Exit, Save, Load; top right Undo, Redo; bottom left the settings gear (where he drew it, temporary) with Palette below it; bottom right the light (time) button.
 - [ ] Exit button with a check before leaving, as the other games have.
 - [ ] Room pushed fully to the left; the free space on the right lets the shelf grow to 3 items a row with bigger group icons; a proper page layout for different screen sizes.
