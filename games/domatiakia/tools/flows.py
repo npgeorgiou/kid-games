@@ -113,7 +113,7 @@ def f_whole_game(q):
     tap(q, '#b-undo'); back = item(q, 'CI_Kitchen_Kettle'); tap(q, '#b-redo'); gone = item(q, 'CI_Kitchen_Kettle') is None
     report(back is not None and back['on'] == 'CI_Kitchen_Table' and gone, 'undo and redo', (back and back['on'], gone))
     # themes, wall and floor finishes, lighting presets: the room takes the one he picks
-    tap(q, '#b-theme-Sage'); q.select_option('#b-wall', 'Stripes'); q.wait_for_timeout(300); q.select_option('#b-floor', 'HexTile'); q.wait_for_timeout(300)
+    tap(q, '#b-theme-Sage'); tap(q, '#b-wall-Stripes'); q.wait_for_timeout(300); tap(q, '#b-floor-HexTile'); q.wait_for_timeout(300)
     lk = q.evaluate("()=>__dm.look()"); floors = set(q.evaluate("()=>__dm.floorPieces()"))
     report(lk['theme'] == 'Sage' and lk['wall'] == 'Stripes' and floors == {'Floor_HexTile_2m'}, 'theme, wall and floor finish', (lk, floors))
     # lamps light the room at night only (pack: lamp level 0 by day); a floor lamp is a lamp
@@ -145,9 +145,13 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
 
 def f_floor_details(q):  # short look test, owner 3 Dec: "for some floors I cant see their details": every floor finish shows its pattern
     import io, statistics; from PIL import Image
+    # owner 3 Dec: "yes, pics": every wall and floor finish is a picture button, no words
+    pics = q.evaluate("""()=>[...DATA.wallFinishes.map(f=>'wall-'+f),...DATA.floorFinishes.map(f=>'floor-'+f)].map(k=>{ const b=document.getElementById('b-'+k);
+        return [k, !!b && b.textContent.trim()==='' && getComputedStyle(b).backgroundImage.startsWith('url(')]; })""")
+    report(all(ok for _, ok in pics), 'wall and floor finishes are pictures', [k for k, ok in pics if not ok])
     mid = scr(q, [2.0, 0, 2.0]); box = {'x': mid[0] - 120, 'y': mid[1] - 60, 'width': 240, 'height': 120}; flat = []
     for f in q.evaluate("()=>DATA.floorFinishes"):
-        q.select_option('#b-floor', f); q.wait_for_timeout(300)
+        tap(q, '#b-floor-' + f); q.wait_for_timeout(100)
         lum = Image.open(io.BytesIO(q.screenshot(clip=box))).convert('L').getdata(); sd = statistics.pstdev(lum)
         if sd < 0.8: flat.append('%s %.1f' % (f, sd))  # measured here: a floor with no pattern varies by 0.1 in 255, the pack's faintest (Planks) by 1.3
     report(not flat, 'every floor finish shows its details', flat)
