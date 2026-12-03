@@ -365,6 +365,10 @@ def f_canvas_bigger(q):  # owner 23 Nov: a bigger paper: smaller buckets and gap
     over = q.evaluate("([l,t,r,b])=>[...document.querySelectorAll('.bar .btn')].filter(e=>!e.classList.contains('hide')).filter(e=>{const k=e.getBoundingClientRect();return k.left<r&&k.right>l&&k.top<b&&k.bottom>t}).length", p)
     report(p[2] - p[0] >= 1111 and over == 0, 'screen: the paper at least 2.5% wider than before (1084 on 1280x800), nothing over it', 'paper %dx%d, buttons over it %d' % (p[2] - p[0], p[3] - p[1], over))
 
+def f_buttons_apart(q):  # owner 3 Dec: the settings button sat in the wrong place, over the column's top button: no button covers another
+    over = q.evaluate("()=>{const k=[...document.querySelectorAll('.bar .btn')].filter(e=>e.offsetParent).map(e=>[e.dataset.id,e.getBoundingClientRect()]),o=[];for(const [a,r] of k)for(const [b,t] of k)if(a<b&&r.left<t.right&&t.left<r.right&&r.top<t.bottom&&t.top<r.bottom)o.push(a+'/'+b);return o}")
+    report(not over, 'no button covers another', 'overlapping buttons %s' % over)
+
 def pots_shown(q): return q.evaluate("()=>[...document.querySelectorAll('#bottom .pot')].filter(e=>!e.classList.contains('hide')).map(e=>e.dataset.id)")
 def f_pots_bw(q):  # owner 23 Nov: white and black buckets always in the bottom bar, unless the palette has them (then 10 buckets, else up to 12)
     basic = len(pots_shown(q))
@@ -439,7 +443,7 @@ def f_pal_spectrum(q):  # owner 24 Nov 13:31, point 4: a palette that runs along
         if along(p['cols'][::-1]) and not along(p['cols']): bad.append('%02X%02X%02X' % tuple(p['cols'][0]))
     report(not bad, 'palettes: colours inside each palette in spectrum order', 'out of order (first colour) %s' % bad)
 
-FLOWS.update({'pal_spectrum': f_pal_spectrum, 'pal_dividers': f_pal_dividers, 'pal_order': f_pal_order, 'pal_picture_only': f_pal_picture_only, 'pal_stripes': f_pal_stripes, 'canvas_bigger': f_canvas_bigger,
+FLOWS.update({'pal_spectrum': f_pal_spectrum, 'pal_dividers': f_pal_dividers, 'pal_order': f_pal_order, 'pal_picture_only': f_pal_picture_only, 'pal_stripes': f_pal_stripes, 'canvas_bigger': f_canvas_bigger, 'buttons_apart': f_buttons_apart,
               'pots_bw': f_pots_bw, 'pot_selected': f_pot_selected, 'gallery_guide_hidden': f_gallery_guide_hidden})
 
 def drag_screen(q, s, step=9):  # screen points, at a finger's speed (step screen pixels per 16 ms)
@@ -875,13 +879,14 @@ def brushes_paint(t):  # owner 3 Dec: every brush of his tool t paints where the
 for t, (name, presets) in enumerate(LAYOUT):
     FLOWS['brushes_%d' % t] = brushes_paint(t); PAPER['brushes_%d' % t] = ('1600x%d' % (140 * ((len(presets) + 8) // 9)), (0, 0))
 
-def f_sizes(q):  # owner 3 Dec: the size buttons are the brush's size; the mouse wheel goes a size up or down
+def f_sizes(q):  # owner 3 Dec: the size buttons are the brush's size; on a PC with a mouse the wheel changes the size smoothly, not in the circle sizes
     sizes = []
     for k in range(5): tap(q, 'size-%d' % k); sizes.append(q.evaluate("()=>__cb.size()"))
-    p = scr(q, 600, 400); q.mouse.move(*p); q.mouse.wheel(0, 100); time.sleep(0.1); down = [q.evaluate("()=>__cb.st.size"), q.evaluate("()=>__cb.size()")]
-    q.mouse.wheel(0, -100); time.sleep(0.1); up = [q.evaluate("()=>__cb.st.size"), q.evaluate("()=>__cb.size()")]
-    report(all(a < b for a, b in zip(sizes, sizes[1:])) and down == [3, sizes[3]] and up == [4, sizes[4]], 'size buttons and mouse wheel set the brush size',
-           'brush size at the five buttons %s, wheel down %s, wheel up %s' % ([round(v) for v in sizes], down, up))
+    p = q.evaluate("()=>{const r=document.getElementById('paper').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}"); q.mouse.move(*p); wheel = []  # the middle of the paper, on any test paper
+    for dy in (100, 100, -100, -100): q.mouse.wheel(0, dy); time.sleep(0.1); wheel.append(q.evaluate("()=>__cb.size()"))
+    report(all(a < b for a, b in zip(sizes, sizes[1:])) and sizes[3] < wheel[1] < wheel[0] < sizes[4] and wheel[1] < wheel[2] and abs(wheel[3] - sizes[4]) < 0.5,
+           'size buttons set the brush size; the mouse wheel changes it smoothly between them',
+           'brush size at the five buttons %s, wheel down, down, up, up %s' % ([round(v) for v in sizes], [round(v, 1) for v in wheel]))
 
 def f_bucket(q):  # owner's edict (1 Dec): the bucket is how much paint: a third of a bucket lays a third of a full bucket's paint
     tap(q, 'color-6'); drag(q, [(200, 300), (400, 300)]); full = q.evaluate("()=>__cb.opacity()")
@@ -999,7 +1004,7 @@ PAPER['outline_page_paper'] = ('1414x1000', (0, 0))  # the paper he paints on
 # SECTION: WHOLE GAME -- one run in the order the child meets the game: painting, drawing tools, brush popup, buckets, palettes, picker, undo, stickers, guide, canvas, gallery, delete
 # Every other flow is a short separate test of how a tool looks or behaves, each on its own fresh paper, run at the same time as this one (owner 25 Nov).
 STORY = ['two_fingers', 'start_outside', 'brush_set', 'sizes',                                    # painting on the paper, his tools and brushes, sizes
-         'bucket', 'load', 'keep_amount', 'pot_selected', 'pot_on_top', 'pot_ring_inside', 'pots_bw', 'pots_bw_first', 'canvas_bigger',  # the colour buckets
+         'bucket', 'load', 'keep_amount', 'pot_selected', 'pot_on_top', 'pot_ring_inside', 'pots_bw', 'pots_bw_first', 'canvas_bigger', 'buttons_apart',  # the colour buckets
          'palettes', 'pal_stripes', 'pal_dividers', 'pal_order', 'pal_spectrum', 'pal_keep_colours',  # the palette popup
          'picker', 'picker_shows', 'picker_touch',                                                     # the colour picker
          'undo', 'ctrl_z', 'stickers', 'guide_place', 'guide_menu', 'pal_picture_only', 'esc',  # undo, stickers, guide picture, canvases

@@ -12,7 +12,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .pair{display:flex;gap:var(--g)}
 #tools{display:flex;flex-direction:column;gap:var(--g)}
 #tools .btn{width:var(--tb);height:var(--tb)}
-#corner{top:0;flex-direction:column}
 .lifted{pointer-events:none;z-index:9;opacity:.85}
 .export{width:calc(var(--b)*9);height:calc(var(--b)*5);font:calc(var(--b)*0.16) monospace}
 .copy{align-self:flex-start;font:600 calc(var(--b)*0.24) sans-serif;padding:calc(var(--g)*0.6) calc(var(--g)*1.5);border:0;border-radius:calc(var(--b)*0.12);background:#eadfcb}
@@ -99,7 +98,7 @@ const hexCols = (hex) => hex.split(' ').map((h) => [0, 2, 4].map((k) => parseInt
 const SHOWN = /*%PALETTES%*/[]; // the palettes popup's columns (lib/palettes/palettes.txt), inlined by build.py; div: a divider line before it
 const PALETTES = SHOWN.map((p, i) => ({ name: p.name, by: '', grp: p.grp, div: p.div, at: i, colors: hexCols(p.hex) })); // the owner's palettes, 12 to a column (owner 23 Nov), each exactly 10 colours (owner 21 Nov)
 PALETTES.unshift(PALETTES.splice(PALETTES.findIndex((p) => p.name === 'Basic'), 1)[0]); // Basic, one of the extras in the popup, is the palette a new picture starts with
-const SIZES = [8, 16, 28, 48, 80]; // brush radius for each size dot, the same for every medium (owner 21 Nov: 5 sizes, the biggest a little over double the old biggest)
+const SIZES = [8, 16, 28, 48, 80], WHEEL_STEP = 500; // brush radius for each size dot, the same for every medium (owner 21 Nov: 5 sizes, the biggest a little over double the old biggest)
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const PAPER = [250, 248, 242]; // the paper's colour (owner 3 Dec: plain paper, no textures)
 
@@ -129,7 +128,9 @@ const decode = (n) => (decoding[n] ||= BRUSH_ASSETS[n] ? KritaBrush.decodeAsset(
 const presetOf = (tool) => { const t = toolOf(tool), ids = t ? t.rows.flat() : []; return PRESETS.get(ids.includes(st.brush[tool]) ? st.brush[tool] : ids[0]); };
 let brush = null, brushFor = null, sizeFor = null;
 const brushReady = () => !!brush && brushFor === presetOf(st.tool);
-const diameter = (p, size) => 2 * SIZES[size] * p.sizeFix[size]; // the size button's size times what makes this brush's stroke that wide (measured, tools/fit_sizes.py)
+const between = (list, size) => { const i = Math.min(list.length - 2, Math.floor(size)), f = size - i; return list[i] * (list[i + 1] / list[i]) ** f; }; // a list's value at a size between two size buttons, growing evenly in steps of the same ratio (the wheel's smooth sizes, owner 3 Dec)
+const radius = (size) => between(SIZES, size); // st.size is a place along the five size buttons, 0 to 4: whole at a button, anywhere between with the mouse wheel
+const diameter = (p, size) => 2 * radius(size) * between(p.sizeFix, size); // the size button's size times what makes this brush's stroke that wide (measured, tools/fit_sizes.py)
 function makeBrush(p, size) { // a brush of his set, its tips read, at a size button's size
   const b = KritaBrush.fromPreset(p.text); p.opacity ??= b.opacity.value; b.dye = p.home === 'Marker'; b.glaze = p.home === 'Watercolour'; // markers darken over themselves; watercolour washes mix with the paint under them
   KritaBrush.resize(b, diameter(p, size), assets); return b;
@@ -304,7 +305,7 @@ function painterUp(e) {
   endStroke(); }
 view.addEventListener('pointerup', painterUp); view.addEventListener('pointercancel', painterUp);
 addEventListener('keydown', (e) => { if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); } }); // Ctrl+Z takes back, like the back button (owner 21 Nov)
-view.addEventListener('wheel', (e) => { e.preventDefault(); const k = Math.min(SIZES.length - 1, Math.max(0, st.size + (e.deltaY < 0 ? 1 : -1))); if (k !== st.size) { st.size = k; sizeBrush(); refresh(); } }, { passive: false }); // the mouse wheel: a size up or down
+view.addEventListener('wheel', (e) => { e.preventDefault(); const k = Math.min(SIZES.length - 1, Math.max(0, st.size - e.deltaY * (e.deltaMode ? 33 : 1) / WHEEL_STEP)); if (k !== st.size) { st.size = k; sizeBrush(); refresh(); } }, { passive: false }); // the mouse wheel changes the size smoothly (owner 3 Dec): a notch is a fifth of the way to the next size button
 
 // SECTION: STICKERS -- code-drawn stickers, dragged from the tray, they sit on top of the paint
 const sctx = document.getElementById('stick').getContext('2d');
@@ -388,8 +389,7 @@ const toolsBtn = makeBtn(right, 'tools', (c) => TOOLS[st.tool](c), () => openToo
 const openTools = () => openPop(toolsBtn, (box) => { const col = box.appendChild(document.createElement('div')); col.id = 'tools'; makeTools(col); });
 const openStickers = () => openPop(toolsBtn, (box) => { const row = box.appendChild(document.createElement('div')); row.className = 'brushrow'; // owner 3 Dec: the stickers open as the brushes do; one is dragged out onto the paper
   for (const k of STICKER_KINDS) makeBtn(row, 'sticker-' + k, (c) => { c.save(); c.translate(50, 50); c.scale(38, 38); SKIN[k](c); c.restore(); }, (e) => { newStickerDrag(e, k); closePop(); }); });
-const corner = document.body.appendChild(document.createElement('div')); corner.id = 'corner'; corner.className = 'bar'; // owner 3 Dec: the settings at the top right
-const speedBtn = makeBtn(corner, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
+const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
   const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
   for (const [k, label, min, max, step] of KritaBrush.speedSettings) {
     const l = document.createElement('span'), r = document.createElement('input'), v = document.createElement('span'); l.textContent = label; r.type = 'range'; r.dataset.id = 'speed-' + k; Object.assign(r, { min, max, step, value: sc[k] }); v.textContent = sc[k];
@@ -403,6 +403,7 @@ const speedBtn = makeBtn(corner, 'speed', icon('gear-six', '#3a2a1a'), () => ope
     const copy = box.appendChild(document.createElement('button')); copy.className = 'copy'; copy.textContent = 'Copy';
     copy.addEventListener('pointerdown', (c) => { c.preventDefault(); area.select(); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).catch(() => document.execCommand('copy')).then(() => { copy.textContent = 'Copied'; }); }); });
 }));
+right.prepend(speedBtn); // owner 3 Dec: the settings at the top right, the first button of the right-hand column (alone in the corner it covered the column's top button)
 
 // the popup: one at a time, beside its button, closed by choosing or by touching anywhere else
 let popFor = null;
@@ -464,7 +465,7 @@ const isWet = (p) => (p.wet ??= !!KritaBrush.fromPreset(p.text).smudge); // a we
 function brushPicture(p) { return (c) => { if (!p) return; const im = previewOf(p);
   c.save(); c.beginPath(); c.roundRect(4, 4, 92, 92, 10); c.clip(); c.fillStyle = 'rgb(' + PAPER + ')'; c.fill(); if (im) c.drawImage(im, 4, 4, 92, 92); c.restore();
   if (isWet(p)) { c.save(); c.translate(6, 62); c.scale(0.42, 0.42); icon('drop', '#2f7fd0')(c); c.restore(); } }; } // owner 3 Dec: wet brushes marked with the drop
-const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, [6, 11, 17, 25, 36][size], 0, 7); c.fill(); };
+const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, between([6, 11, 17, 25, 36], size), 0, 7); c.fill(); };
 const PER_LINE = 10; // brushes a line in the popup at most; a longer row goes on in the next line
 function openBrushes(anchor = toolsBtn) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
   const t = toolOf(st.tool), chosen = presetOf(st.tool), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 8, bb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
@@ -574,7 +575,7 @@ function updateCursor() { // the pointer over the paper is the brush's size, in 
     x.beginPath(); x.roundRect(-5, -2, 10, 12, 4); x.moveTo(-7, 10); x.lineTo(7, 10); x.lineTo(7, 13); x.lineTo(-7, 13); x.moveTo(-3, 13); x.lineTo(3, 13); x.lineTo(2, 32); x.lineTo(0, 37); x.lineTo(-2, 32); x.closePath(); x.fill(); x.stroke();
     view.style.cursor = 'url(' + c.toDataURL() + ') 4 36, crosshair'; return; }
   if (st.tool === 'sticker') { view.style.cursor = 'default'; return; }
-  const R = Math.max(3, SIZES[st.size] * view.getBoundingClientRect().width / CW), n = Math.min(128, Math.ceil(2 * R + 6)), R2 = Math.min(R, n / 2 - 3);
+  const R = Math.max(3, radius(st.size) * view.getBoundingClientRect().width / CW), n = Math.min(128, Math.ceil(2 * R + 6)), R2 = Math.min(R, n / 2 - 3);
   const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.beginPath(); x.arc(n / 2, n / 2, R2, 0, 7);
   x.fillStyle = rgbS(colorOf(st.color)); x.globalAlpha = 0.5; x.fill(); x.globalAlpha = 1; x.lineWidth = 2; x.strokeStyle = 'rgba(0,0,0,.7)'; x.stroke(); x.lineWidth = 1; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke();
   view.style.cursor = 'url(' + c.toDataURL() + ') ' + (n / 2) + ' ' + (n / 2) + ', crosshair';
@@ -600,11 +601,11 @@ function sizePots() { // all the palette's colours fit in the palette column
   for (const p of pots) Object.assign(p.style, { width: s + 'px', height: s + 'px' });
 }
 function layout() {
-  const vw = innerWidth, vh = innerHeight, b = Math.round(Math.min(vh * 0.085, vw * 0.06)), g = Math.round(b * 0.1), pb = b; // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed
+  const vw = innerWidth, vh = innerHeight, n0 = right.children.length, b = Math.floor(Math.min(vh * 0.085, vw * 0.06, vh / (n0 + 0.1 * (n0 + 1)))), g = Math.round(b * 0.1), pb = b; // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed; the right-hand column fits the screen with all its buttons and gaps (owner 3 Dec).
   const root = document.documentElement.style; root.setProperty('--b', b + 'px'); root.setProperty('--g', g + 'px'); root.setProperty('--pb', pb + 'px');
   root.setProperty('--ro', RING.off * b + 'px'); root.setProperty('--rw', RING.w * b + 'px'); root.setProperty('--up', RING.up);
   const n = toolLayout.length, tb = Math.min(b, Math.floor((vh - (n + 1) * g) / n)); root.setProperty('--tb', tb + 'px'); // owner 3 Dec: the tools in one column, smaller if the screen is short
-  right.style.right = g + 'px'; Object.assign(corner.style, { right: g + 'px', top: g + 'px' });
+  right.style.right = g + 'px';
   Object.assign(bottom.style, { right: (2 * g + b) + 'px', top: g + 'px', bottom: g + 'px', width: pb + 'px' });
   const x0 = g, x1 = vw - 3 * g - b - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
   const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - rw * s) / 2 - rx * s, T = y0 + (y1 - y0 - rh * s) / 2 - ry * s, cut = 'inset(' + [ry * s, (CW - rx - rw) * s, (CH - ry - rh) * s, rx * s].map((v) => v + 'px').join(' ') + ')';
@@ -693,7 +694,7 @@ function lockArea(a) { // part 3: the mask becomes area a (made only when a diff
 }
 function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole area as a hand colours it (owner 3 Dec: natural; one continuous zigzag, irregular): one stroke going up and down along the slant, band after band, each turn a little off, a stretch of it each frame so it shows as it goes
   const a = areaAt(p); if (!a || filling) return;
-  const b = outline.box[a], area = outline.area, R = SIZES[st.size], gap = R * FILL_GAP;
+  const b = outline.box[a], area = outline.area, R = radius(st.size), gap = R * FILL_GAP;
   const ux = Math.cos(FILL_SLANT), uy = Math.sin(FILL_SLANT), nx = -uy, ny = ux; // along the strokes, and across them
   const bands = new Map(); let t0 = Infinity; // each band of the area across the strokes: from where to where along the strokes it has area
   for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) t0 = Math.min(t0, X * nx + Y * ny);
