@@ -383,10 +383,30 @@ def f_shelf_look(q):  # short look test, owner 3 Dec: "shelf: fixed size, flush 
     q.mouse.up()
     report(all(v[:5] == rest[:5] for v in seen), 'the shelf never grows or turns red under a dragged item', [v[:5] for v in seen if v[:5] != rest[:5]][:2])
 
-FLOWS = {'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+def f_items_fly(q):  # short look test, owner 3 Dec: "items visibly fly from the shelf into the room and back to the shelf (now they just
+    # appear)": every frame is read; out of the shelf the item's picture is under the finger until the item stands in the room; dragged
+    # back onto the shelf and let go, its picture flies from the finger to its own picture on the shelf, seen on the way, and lands there
+    q.evaluate("""()=>{ window.__saw=[]; const look=()=>{ const f=[...document.querySelectorAll('.fly')].find(f=>getComputedStyle(f).display!=='none'&&+getComputedStyle(f).opacity>0.9); __saw.push(f? f.getBoundingClientRect().toJSON() : null);
+        requestAnimationFrame(look); }; requestAnimationFrame(look); }""")
+    a = shelf_icon(q, 'CI_Kitchen_Stool'); b = scr(q, [2.0, 0, 2.0]); g = q.query_selector('#grid').bounding_box()
+    q.mouse.move(*a); q.mouse.down(); out = []
+    for k in range(1, 15):  # a finger drag out of the shelf to the room; where it is still over the shelf's edge or beside it, his picture is under the finger
+        x, y = a[0] + (b[0] - a[0]) * k / 14, a[1] + (b[1] - a[1]) * k / 14; q.mouse.move(x, y); q.wait_for_timeout(40)
+        r = q.evaluate("()=>__saw[__saw.length-1]"); held = r and abs(r['x'] + r['width'] / 2 - x) < 3 and abs(r['y'] + r['height'] / 2 - y) < 3
+        inroom = q.evaluate("()=>__dm.items().length") > 0; out.append((k, bool(held), inroom))
+    q.mouse.up(); q.wait_for_timeout(300)
+    report(all(h != i for _, h, i in out) and any(h for _, h, _ in out) and out[-1][2], 'the picture follows the finger out of the shelf until the item is in the room', out)
+    it = items(q)[0]; c = grab_point(q, it); t = q.query_selector('#grid img[data-id="CI_Kitchen_Stool"]').bounding_box()
+    q.evaluate("()=>{ __saw.length=0; }"); drag(q, c, (t['x'] + t['width'] / 2, t['y'] + t['height'] / 2 + 30)); q.wait_for_timeout(100)
+    q.wait_for_function("()=>document.querySelectorAll('.fly').length===1&&!__saw[__saw.length-1]", timeout=5000)  # only the finger's own picture left, hidden
+    after = q.evaluate("()=>{ const k=__saw.length-1-[...__saw].reverse().findIndex(r=>r); return __saw.slice(Math.max(0,k-60),k+1).filter(r=>r); }")
+    mids = [(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2) for r in after]; tm = (t['x'] + t['width'] / 2, t['y'] + t['height'] / 2)
+    report(len(mids) >= 3 and abs(mids[-1][0] - tm[0]) < 6 and abs(mids[-1][1] - tm[1]) < 6 and not items(q), 'back on the shelf it flies to its own picture', (len(mids), mids[-1:] , tm))
+
+FLOWS = {'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look'}  # look tests of the page's layout at his screen size
-MOVES = {'save_look'}  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
+MOVES = {'save_look', 'items_fly'}  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)

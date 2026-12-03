@@ -6,7 +6,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Add**: drag a picture from the shelf into the room. The eight buttons down the shelf's left side are the item groups (kitchen, living room, bedroom, bathroom, kids, office, café and bakery, decor), each showing 4 of its items; slide the shelf up or down to see the rest.
 - **Move**: drag an item. While held it shows a green ghost where it fits and a red one where it does not, plus a faint copy where it will land if let go (the nearest free spot).
 - **Turn**: tap an item (90 degrees; on a table or shelf 15 degrees). What stands on it turns and moves with it.
-- **Take away**: drag it onto the shelf.
+- **Take away**: drag it onto the shelf; its picture flies back to its place there. A new item's picture follows the finger out of the shelf until the item stands in the room.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
 - **Bar on the left** (AT Icons pictures, no words; the room has the full height): couch (one of everything that fits), bin (clear), round arrows (undo, redo), floppy disk (keep the room: each room has its own save, a new room a new one; the room gets a black outline, then a copy of it shrinks into the floppy while the room stays) and folder (the saved rooms fill the screen as hexagons in light frames, packed like a beehive on dark grey, three a row, oldest first, after a plus tile that starts a new room; tap one to go back into it, hold one for a big bin in its middle, press the bin twice to delete it, arrow to go back), palette (next colour theme), one light button: each press the next of Day, Evening, Night, showing it (sun, half sun sinking behind a line hand-drawn, moon).
 - **Gear** (bottom left corner, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness, outline, light wall tops, cool/warm. Starts at the owner's picks (3 Dec); a change is kept on this PC.
@@ -42,7 +42,6 @@ Prototype, playable: 288 items in 9 groups, a left sidebar (one light button ste
 
 ## Task list
 - [ ] Floor patterns 1/3 bigger did not show on his screen: find why and make it show.
-- [ ] Items visibly fly from the shelf into the room and back to the shelf (now they just appear).
 - [ ] Buttons by his sketch: top left Exit, Save, Load; top right Undo, Redo; bottom left the settings gear (where he drew it, temporary) with Palette below it; bottom right the light (time) button.
 - [ ] Exit button with a check before leaving, as the other games have.
 - [ ] Room pushed fully to the left; the free space on the right lets the shelf grow to 3 items a row with bigger group icons; a proper page layout for different screen sizes.

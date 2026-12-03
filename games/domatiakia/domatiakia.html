@@ -7393,6 +7393,7 @@ const WALL_H = 2.7;                    // wall height (pack)
 const DADO_Y = 0.9;                    // the dado rail height: the lower wall finish zone is below 0.9 m (pack README)
 const HOLES = [{wall:"A",u0:2.5,u1:3.5,y0:0.9,y1:2.1},{wall:"B",u0:3.05,u1:3.95,y0:0,y1:2.1}];   // window and door holes (pack shell code)
 const LIFT = 0.04, FLIGHT_MS = 180;    // a held item floats this much; flights take this long (game)
+const SHELF_FLIGHT_MS = 450;           // an item's picture flying back to the shelf (by eye: seen on its way)
 // the owner's look settings (owner 3 Dec: "sliders to try and pick the look; his picks become the defaults"): each one's range and its
 // default (his picks, 3 Dec); a change on the panel is kept on this PC (SETTINGS_KEY)
 const SETTINGS = [
@@ -7742,11 +7743,17 @@ function drawShelf(){
     im.addEventListener("pointerdown",ev=>startNew(e.id,ev)); grid.appendChild(im); }
 }
 const overShelf=(x,y)=>{ const r=shelf.getBoundingClientRect(); return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; };
-function flyIcon(id,x0,y0){ const im=document.createElement("img"); im.className="fly"; im.src=icon(id); document.body.appendChild(im);
-  const r=shelf.getBoundingClientRect(), t0=performance.now();
-  const step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/FLIGHT_MS), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-    im.style.left=(x0+(r.left+r.width/2-x0)*e-40)+"px"; im.style.top=(y0+(r.top+r.height/2-y0)*e-40)+"px"; im.style.opacity=1-0.7*e;
-    if(t<1) requestAnimationFrame(step); else im.remove(); }; requestAnimationFrame(step); }
+// owner 3 Dec: "items visibly fly from the shelf into the room and back to the shelf": while a held item is not standing in the room its
+// picture is under the finger (holdPicture); let go on the shelf, the picture flies to the item's own picture there, or to its group's button
+const held=Object.assign(document.createElement("img"),{className:"fly",hidden:true}); document.body.appendChild(held);
+function holdPicture(id,x,y){ if(id===null){ held.hidden=true; return; } held.src=icon(id); held.style.left=x-40+"px"; held.style.top=y-40+"px"; held.hidden=false; }
+function shelfSpot(id){ const g=grid.getBoundingClientRect(), own=grid.querySelector(`img[data-id="${id}"]`), r=own&&own.getBoundingClientRect();
+  return r&&r.top>=g.top&&r.bottom<=g.bottom? r : document.querySelector(`#groups button[data-group="${groupOf(CAT[id].room)}"]`).getBoundingClientRect(); }
+function flyIcon(id,x0,y0){ const im=Object.assign(document.createElement("img"),{className:"fly",src:icon(id)}); document.body.appendChild(im);
+  const r=shelfSpot(id), x1=r.left+r.width/2, y1=r.top+r.height/2, t0=performance.now();
+  const step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/SHELF_FLIGHT_MS), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, size=80+(r.width-80)*e;
+    Object.assign(im.style,{left:x0+(x1-x0)*e-size/2+"px", top:y0+(y1-y0)*e-size/2+"px", width:size+"px", height:size+"px"});
+    requestAnimationFrame(t<1? step : ()=>im.remove()); }; requestAnimationFrame(step); }   // it lands: its last place is drawn once
 
 // SECTION: SOUND
 let ac=null;
@@ -7791,10 +7798,11 @@ addEventListener("pointermove",ev=>{
   const pl=drag.over?null:placeAt(drag.it,ev.clientX+drag.off.x,ev.clientY+drag.off.y);
   if(pl){ setPlace(drag.it,pl); if(!placed.includes(drag.it)){ placed.push(drag.it); makeObj(drag.it); } drag.loose=false; }
   else { drag.loose=true; if(drag.isNew){ placed=placed.filter(q=>q!==drag.it); dropObj(drag.it); } }
+  holdPicture(drag.loose? drag.it.id : null, ev.clientX, ev.clientY);
   render();
 });
 function endDrag(){
-  if(!drag) return; const d=drag; drag=null; const it=d.it, fam=family(it);
+  if(!drag) return; const d=drag; drag=null; holdPicture(null); const it=d.it, fam=family(it);
   const remove=()=>{ fam.forEach(dropObj); placed=placed.filter(q=>!fam.includes(q)); };
   if(d.isNew&&!d.moved) return;                              // a tap on the shelf adds nothing: items come in only by dragging (owner 3 Dec)
   if(!d.moved){ turnItem(it,d.before); render(); return; }
