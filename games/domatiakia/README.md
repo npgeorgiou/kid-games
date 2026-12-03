@@ -48,7 +48,7 @@ Prototype, playable: 288 items in 9 groups, a left sidebar (one light button ste
 - [ ] Saving: first a black outline round the room, then it shrinks into the floppy as now, and the room stays visible the whole time.
 - [ ] Items visibly fly from the shelf into the room and back to the shelf (now they just appear).
 - [ ] Shelf: fixed size, flush to the right edge and top to bottom (no gaps), never grows or turns red when items are dragged onto it; no browser scroll bar.
-- [ ] Buttons in the screen corners (his sketch): top left Exit; top left after it Save, Load; top right Undo, Redo; bottom left the light (time) button, Palette above or beside it per sketch (P bottom left, sun above it); bottom right T = time? (check: his sketch has E, S, L top left; U, R top right; sun and P bottom left; T bottom right). The gear for the settings goes where the gear is now (temporary, to be deleted).
+- [ ] Buttons by his sketch: top left Exit, Save, Load; top right Undo, Redo; bottom left the settings gear (where he drew it, temporary) with Palette below it; bottom right the light (time) button.
 - [ ] Exit button with a check before leaving, as the other games have.
 - [ ] Room pushed fully to the left; the free space on the right lets the shelf grow to 3 items a row with bigger group icons; a proper page layout for different screen sizes.
 - [ ] Group icons: pick each group's 4 items so each fills its quarter of the icon and is clearly visible, never small.
