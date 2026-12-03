@@ -39,8 +39,8 @@ Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snap
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
-- [ ] Saved rooms: restack the cards as in the owner's reference picture ("like a beehive", one on top of the others); he must attach the picture (ui8.net blocks the browser).
-- [ ] Evening icon: owner to say yes/no to a hand-drawn half sun behind a line (no sunset icon in tools/icons).
-- [ ] Easier-on-the-eye room, owner to pick any of: A calm light grey ground with the room's soft shadow instead of the blue sky; B soft corner and under-furniture darkening (ambient occlusion); C softer, wider shadows, less contrast; D off-white walls by default; E thick walls and floor slab with clean cut edges.
+- [ ] Settings panel for the owner (not the child) with sliders to try and pick the look: sun, sky fill, lamp strength, bounced light (now too strong: 3 lamps light the room like day), corner darkening (ambient occlusion), shadow softness, exposure, colour strength, glow (bloom), background (sky or calm grey), wall thickness; his picks become the defaults.
+- [ ] Evening icon: hand-drawn half sun sinking behind a line (owner yes; no sunset icon in tools/icons).
+- [ ] Saved rooms: restack the cards like the owner's reference picture (hexagon room tiles packed like a beehive, one beside and above the other).
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.
