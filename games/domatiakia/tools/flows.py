@@ -352,7 +352,26 @@ def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as th
         q.fill('#settings [data-setting="walls"] input', '3'); q.dispatch_event('#settings [data-setting="walls"] input', 'change'); q.wait_for_timeout(400); q.click('#b-settings')
     report(not off, 'the floor as thick as the walls', off)
 
-FLOWS = {'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+def f_save_look(q):  # short look test, owner 3 Dec: saving: "first a black outline round the room, then it shrinks into the floppy as now,
+    # and the room stays visible the whole time": every frame from the press until the copy is gone is read
+    q.evaluate("""()=>{ window.__saw=[]; const cv=document.querySelector('canvas'); const look=()=>{ const f=document.querySelector('.flycard'), o=f&&f.querySelector('.outline');
+        __saw.push([getComputedStyle(cv).opacity, !!f, !!o&&getComputedStyle(o).opacity>0.5, f? new DOMMatrix(getComputedStyle(f).transform).a : 0, f? f.getBoundingClientRect().toJSON() : null]);
+        if(__saw.length<400) requestAnimationFrame(look); }; requestAnimationFrame(look); }""")
+    q.click('#b-save'); q.wait_for_function("()=>__saw.length>=400||(__saw.some(s=>s[1])&&!__saw[__saw.length-1][1])", timeout=10000)
+    saw = q.evaluate("()=>__saw"); flying = [s for s in saw if s[1]]
+    hidden = sum(1 for s in saw if float(s[0]) < 1)
+    first_outline = next((k for k, s in enumerate(flying) if s[2]), None); first_shrink = next((k for k, s in enumerate(flying) if s[3] < 0.99), None)
+    report(hidden == 0, 'saving: the room stays visible the whole time', hidden)
+    report(first_outline is not None and first_shrink is not None and first_outline < first_shrink and all(s[2] for s in flying[first_outline:first_shrink]),
+           'saving: first a black outline round the room, then it shrinks', (first_outline, first_shrink, len(flying)))
+    # into the floppy: frames come as the machine draws them, so the copy's middle is followed: it heads straight for the floppy's middle
+    # (on the line from its first to its last middle seen) and gets nearer and smaller
+    c = lambda r: (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2); b = c(q.query_selector('#b-save').bounding_box())
+    p0, p1 = (c(flying[0][4]), c(flying[-1][4])) if flying else ((0, 0), (0, 0)); d = lambda p: ((p[0] - b[0]) ** 2 + (p[1] - b[1]) ** 2) ** 0.5
+    off = abs((p1[0] - p0[0]) * (b[1] - p0[1]) - (p1[1] - p0[1]) * (b[0] - p0[0])) / max(1e-9, ((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2) ** 0.5)
+    report(len(flying) > 1 and off < 8 and d(p1) < d(p0) and flying[-1][3] < flying[0][3], 'saving: it shrinks into the floppy', (p0, p1, b, round(off, 1)))
+
+FLOWS = {'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends'}  # look tests that need his screen and his look
 def run(names):
     with sync_playwright() as p:
