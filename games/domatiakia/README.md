@@ -33,12 +33,14 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 Prototype, playable: 288 items in 9 groups, themes, finishes, grid and wall snapping with green/red ghosts, undo/redo, save/load, Day/Evening/Night with lamp lights and lamp shadows.
 
 ## Open
-- Lamps: their lights are now the pack's own; a wall lamp still makes a bright patch on its wall (pack: energy 1.2 at 10 cm from the wall, Godot also clips at 1).
+- Lamps: each lamp also fills the room with bounced light (reflectance 0.5); the pool right next to a lamp on the floor stays softer but visible.
 - Lighting strengths for three.js (`SUN_SCALE`, `AMBIENT_SCALE`, `LAMP_SCALE`) are set by eye; the pack's glow (bloom) is not ported.
 - Stool seat top is a test; Storage Jars (0.294 m) are wider than the seat (0.28 m).
+- GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
-- [ ] Lamps: owner to say whether to dim them further.
+- [ ] Saved rooms: restack the cards as in the owner's reference picture ("like a beehive", one on top of the others); he must attach the picture (ui8.net blocks the browser).
+- [ ] Evening icon: owner to say yes/no to a hand-drawn half sun behind a line (no sunset icon in tools/icons).
+- [ ] Easier-on-the-eye room, owner to pick any of: A calm light grey ground with the room's soft shadow instead of the blue sky; B soft corner and under-furniture darkening (ambient occlusion); C softer, wider shadows, less contrast; D off-white walls by default; E thick walls and floor slab with clean cut edges.
 - [ ] Owner verdict on the Stool seat test; then seats for other stools and chairs or not.
-- [ ] Owner try on the touchscreen; then decide the bar for a child (pictures instead of words).
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.
