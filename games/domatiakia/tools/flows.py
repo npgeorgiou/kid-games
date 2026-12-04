@@ -125,6 +125,10 @@ def f_whole_game(q):
     place(q, 'CI_Kitchen_Chair', [3.0, 0, 3.0]); ch = item(q, 'CI_Kitchen_Chair')
     seat = ch and q.evaluate("(u)=>__dm.topOf(u,0)", ch['uid']); place(q, 'CI_Cafe_Cup_Saucer', seat) if seat else None; cup = item(q, 'CI_Cafe_Cup_Saucer')
     report(bool(cup) and cup['on'] == 'CI_Kitchen_Chair', 'a cup on the chair', cup and (cup['at'], cup['on']))
+    # owner 4 Dec: "i cant put the ball on top of any of these": a small floor thing (the ball) goes onto a seat it fits, a pouf's
+    place(q, 'CI_Living_Pouf', [3.2, 0, 1.6]); pf = item(q, 'CI_Living_Pouf')
+    place(q, 'CI_Kids_Ball', q.evaluate("(u)=>__dm.topOf(u,0)", pf['uid'])) if pf else None; ball = item(q, 'CI_Kids_Ball')
+    report(bool(ball) and ball['on'] == 'CI_Living_Pouf', 'the ball on the pouf', ball and (ball['at'], ball['on'], pf and pf['pos']))
     # the kettle dragged onto the shelf goes back to the pile
     k = item(q, 'CI_Kitchen_Kettle'); r = q.query_selector('#grid').bounding_box(); drag(q, grab_point(q, k), (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)); q.wait_for_timeout(300)
     report(item(q, 'CI_Kitchen_Kettle') is None, 'kettle back to the pile', [i['id'] for i in items(q)])

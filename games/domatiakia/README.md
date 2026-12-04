@@ -13,7 +13,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 
 ## Rules (all numbers from the pack's own files)
 - Floor items stand on a 0.25 m grid and turn in 90 degree steps. Wall-backed items (cabinets, cookers...) that come within 0.3 m of a wall turn their back to it, stand flush, slide in 0.05 m steps and line up with a neighbour or the corner within 0.1 m.
-- Surface items stand on the catalog's tops and shelves (or the floor), on a 0.05 m lattice. Every chair, stool, bench, footstool and pouf has its seat as a top too (the game's own, measured from each model; owner 3 and 4 Dec).
+- Surface items stand on the catalog's tops and shelves (or the floor), on a 0.05 m lattice. Every chair, stool, bench, footstool and pouf has its seat as a top too (the game's own, measured from each model; owner 3 and 4 Dec); small floor things that need no wall (a ball, a teddy) go on any top they fit.
 - Wall items hang on the two back walls with their pivot between 0.3 and 2.4 m, 0.05 m clear of the window and door. Rugs lie under everything.
 - Lighting: the pack's Day, Evening and Night presets; Evening and Night moved a third of the way towards Day (owner 3 Dec); bright light is tone mapped (ACES filmic) so nothing turns white. Lamps carry their own lights and come on at the preset's lamp level; at Evening and Night the 2 lamps nearest the middle cast shadows.
 - No ceiling items (the room has no ceiling; owner 3 Dec 2026).

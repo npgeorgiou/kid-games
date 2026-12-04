@@ -7377,7 +7377,8 @@ Object.assign(window.THREE,{ShaderPass:M.ShaderPass,UnrealBloomPass:M.UnrealBloo
    2. Every item has the catalog's placement, and stands at a free spot found the pack builder's way:
       Floor  on the floor, on the 0.25 m grid, turning 90 degrees; "wall backed" items within 0.3 m of a wall go flush to it, slide in
              0.05 m steps and line their sides up with a neighbour or the corner within 0.1 m.
-      Surface on a catalog top or shelf of another item (on the 0.05 m lattice, turning 15 degrees), or on the floor.
+      Surface on a catalog top or shelf of another item (on the 0.05 m lattice, turning 15 degrees), or on the floor; a Floor item
+             that needs no wall may stand on a top it fits too (owner 4 Dec).
       Wall   on a back wall, on the 0.25 m grid, pivot between 0.3 and 2.4 m, 0.05 m clear of the window and door.
       Rug    on the floor, under everything, overlapping anything.
       While dragged, the finger's ray is cut with the tops you can see, the walls or the floor; the item shows a green ghost where it
@@ -7701,6 +7702,9 @@ let nextUid = 1;
 const C = it=>CAT[it.id];
 const byUid = uid=>placed.find(p=>p.uid===uid);
 const isRug = c=>c.placement==="Rug";
+// what may stand on a top: Surface things, and (owner 4 Dec: "i cant put the ball on top of any of these") any floor thing that needs no
+// wall; whether it fits the top is the top's own check (snapPlace)
+const onTops = c=>c.placement==="Surface"||c.placement==="Floor"&&!c.wall_backed;
 const rad = THREE.MathUtils.degToRad;
 const turnXZ = (x,z,r)=>{ const a=rad(r), c=Math.cos(a), s=Math.sin(a); return {x:x*c+z*s, z:-x*s+z*c}; };   // three.js turn about y
 function half(c,r){ const a=rad(r), w=c.footprint[0]/2, d=c.footprint[1]/2; return {x:Math.abs(w*Math.cos(a))+Math.abs(d*Math.sin(a)), z:Math.abs(w*Math.sin(a))+Math.abs(d*Math.cos(a))}; }
@@ -7778,7 +7782,7 @@ function placeAt(it,cx,cy){
     if(a&&a.x>=0&&a.x<=W+0.3&&a.y>=-0.3&&a.y<=WALL_H+0.3) hits.push({at:"wall",wall:"A",u:a.x,y:a.y,t:a.distanceTo(ray.ray.origin)});
     if(b&&b.z>=0&&b.z<=D+0.3&&b.y>=-0.3&&b.y<=WALL_H+0.3) hits.push({at:"wall",wall:"B",u:b.z,y:b.y,t:b.distanceTo(ray.ray.origin)});
     hits.sort((p,q)=>p.t-q.t); return hits[0]? snapPlace(it,{at:"wall",wall:hits[0].wall,u:hits[0].u,y:hits[0].y,r:0}):null; }
-  if(c.placement==="Surface"){ let best=null;                        // the nearest top under the finger that is not hidden behind something
+  if(onTops(c)){ let best=null;                                      // the nearest top under the finger that is not hidden behind something
     for(const p of placed){ if(skip.includes(p)||!p.obj||!C(p).surfaces.length) continue;
       C(p).surfaces.forEach((s,si)=>{ const hp=planeHit(UP,pose(p).y+s.height); if(!hp) return;
         const local=p.obj.worldToLocal(hp.clone()), rr=surfRect(C(p),si);
