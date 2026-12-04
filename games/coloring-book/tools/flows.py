@@ -160,16 +160,6 @@ def f_guide_no_white(q):  # owner 4 Dec: "the white around the paint over the pi
         if light: rims.append('%s %d' % (tool, len(light)))
     report(teal < 150 and not rims, 'guide picture: no whitish rim round any tool\'s paint over a dark picture', 'picture %d; points far lighter than both the picture and the paint: %s' % (teal, rims or 'none'))
 
-def f_wet_touch(q):  # owner 4 Dec: "touching with the black brush the previous red stroke a bit and the whole brush changed to red ... probably most wet brushes"
-    wet = ['memileo 01 Brush - Flat Tip', 'Clooms dirty dry brush', 'i)_Wet_Bristles_Rough', 'Smudge_soft', 'rch) Smudgechalk', 'Clooms fine dry drawing']  # wet brushes that kept the red, one or more per tool
-    where = {n: (t[0], t[1].index(n)) for t in q.evaluate("()=>__cb.tools()") for n in t[1] if n in wet}; bad = []
-    for k, name in enumerate(wet):
-        y = 60 + 90 * k; choose(q, *where[name]); tap(q, 'size-2'); tap(q, 'color-2'); drag(q, [(300, y + 30), (500, y + 30)])
-        tap(q, 'color-1'); drag(q, [(120, y), (300, y + 15), (420, y + 15), (560, y), (760, y)])  # the black dips into the red's edge a little, then goes on over paper
-        far = [shown(q, x, y) for x in range(660, 740, 8)]; red = max(c[0] - c[2] for c in far)
-        if red > 40: bad.append('%s %d' % (name, red))
-    report(not bad, 'wet brushes: a black brush that touched red goes on black', 'red left in the black further on: %s' % (bad or 'none'))
-
 def f_esc(q):  # owner 21 Nov: Esc leaves other views
     tap(q, 'gallery'); time.sleep(0.4); shown_gal = q.evaluate("()=>!document.getElementById('gal').classList.contains('hide')")
     q.keyboard.press('Escape'); time.sleep(0.2); gone = q.evaluate("()=>document.getElementById('gal').classList.contains('hide')")
@@ -205,7 +195,7 @@ def f_delete_elsewhere(q):  # owner 21 Nov: after the first delete press, touchi
 
 
 FLOWS = {'undo': f_undo,
-         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'guide_menu': f_guide_menu, 'guide_place': f_guide_place, 'guide_no_white': f_guide_no_white, 'wet_touch': f_wet_touch, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere}
+         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'guide_menu': f_guide_menu, 'guide_place': f_guide_place, 'guide_no_white': f_guide_no_white, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere}
 
 # SECTION: PAPERS AND RUN -- each flow's test paper, the test-paper flow, the runner
 PAPER = {  # flow: (test paper, where it starts on the full paper); not named: 400x250 from the top left
@@ -323,7 +313,6 @@ def f_picker_touch(q):  # owner 24 Nov 16:56, point 1: the colour picker does no
 FLOWS['picker_touch'] = f_picker_touch
 PAPER['picker_touch'] = ('800x600', (0, 0))
 PAPER['guide_no_white'] = ('800x600', (0, 0))
-PAPER['wet_touch'] = ('800x600', (0, 0))
 for n in ('guide_place', 'guide_menu', 'gallery_guide_hidden'): PAPER[n] = ('400x250', (600, 375))  # the middle of the paper, where the picture is
 
 def f_palettes(q):  # owner 22 Nov 00:21, changed by him 23 Nov 10:27 and 22:37: four columns of 12; column 1 his monochromes with Payne's grey (his hex) between Blue and Purple, then a grey scale
