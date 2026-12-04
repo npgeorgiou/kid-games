@@ -409,6 +409,16 @@ def f_canvas_bigger(q):  # owner 23 Nov: a bigger paper: smaller buckets and gap
     over = q.evaluate("([l,t,r,b])=>[...document.querySelectorAll('.bar .btn')].filter(e=>!e.classList.contains('hide')).filter(e=>{const k=e.getBoundingClientRect();return k.left<r&&k.right>l&&k.top<b&&k.bottom>t}).length", p)
     report(p[2] - p[0] >= 1111 and over == 0, 'screen: the paper at least 2.5% wider than before (1084 on 1280x800), nothing over it', 'paper %dx%d, buttons over it %d' % (p[2] - p[0], p[3] - p[1], over))
 
+def f_columns(q):  # owner 4 Dec: "you have more space for the palette icons, and also reorder better the other icons": buckets as big as their column's height allows; the right-hand buttons in groups, set apart by a bigger gap
+    pots = q.evaluate("()=>[...document.querySelectorAll('#bottom .btn')].map(e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom]})")
+    used = (pots[-1][1] - pots[0][0]) / q.evaluate("()=>innerHeight") if pots else 0
+    col = q.evaluate("()=>[...document.querySelectorAll('#right .btn')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return [e.dataset.id,r.top,r.bottom]})")
+    gaps = [round(b[1] - a[2]) for a, b in zip(col, col[1:])]; small = min(gaps) if gaps else 0
+    groups = [[col[0][0]]]
+    for (a, g) in zip(col[1:], gaps): groups[-1].append(a[0]) if g <= small + 1 else groups.append([a[0]])
+    report(used > 0.9 and len(groups) >= 3 and ['tools', 'size', 'pick'] in groups and ['new', 'gallery', 'delete'] in groups,
+           'columns: buckets fill their column; the buttons in groups', 'buckets use %d%% of the height; groups %s' % (used * 100, groups))
+
 def f_buttons_apart(q):  # owner 3 Dec: the settings button sat in the wrong place, over the column's top button: no button covers another
     over = q.evaluate("()=>{const k=[...document.querySelectorAll('.bar .btn')].filter(e=>e.offsetParent).map(e=>[e.dataset.id,e.getBoundingClientRect()]),o=[];for(const [a,r] of k)for(const [b,t] of k)if(a<b&&r.left<t.right&&t.left<r.right&&r.top<t.bottom&&t.top<r.bottom)o.push(a+'/'+b);return o}")
     report(not over, 'no button covers another', 'overlapping buttons %s' % over)
@@ -485,7 +495,7 @@ def f_pal_spectrum(q):  # owner 24 Nov 13:31, point 4: a palette that runs along
         if along(p['cols'][::-1]) and not along(p['cols']): bad.append('%02X%02X%02X' % tuple(p['cols'][0]))
     report(not bad, 'palettes: colours inside each palette in spectrum order', 'out of order (first colour) %s' % bad)
 
-FLOWS.update({'pal_spectrum': f_pal_spectrum, 'pal_dividers': f_pal_dividers, 'pal_order': f_pal_order, 'pal_picture_only': f_pal_picture_only, 'pal_stripes': f_pal_stripes, 'canvas_bigger': f_canvas_bigger, 'buttons_apart': f_buttons_apart,
+FLOWS.update({'pal_spectrum': f_pal_spectrum, 'pal_dividers': f_pal_dividers, 'pal_order': f_pal_order, 'pal_picture_only': f_pal_picture_only, 'pal_stripes': f_pal_stripes, 'canvas_bigger': f_canvas_bigger, 'buttons_apart': f_buttons_apart, 'columns': f_columns,
               'pots_bw': f_pots_bw, 'pot_selected': f_pot_selected, 'gallery_guide_hidden': f_gallery_guide_hidden})
 
 def drag_screen(q, s, step=9):  # screen points, at a finger's speed (step screen pixels per 16 ms)
@@ -914,13 +924,16 @@ def f_cascading_menu(q):  # owner 3 Dec: "one cascading menu, like old Windows s
     tap(q, q.evaluate("()=>__cb.toolId(__cb.tools()[1][0])")); time.sleep(0.2); tap(q, 'brush-0'); time.sleep(0.2)
     report(q.evaluate("()=>document.getElementById('pop').classList.contains('hide')"), 'cascading menu: choosing a brush closes the whole menu', 'menu open: %s' % q.evaluate("()=>!document.getElementById('pop').classList.contains('hide')"))
 
-def f_menu_chosen(q):  # owner 3 Dec: "in the tool/brush menus, the selected tool and brush should have a selected border, same as the bucket has"
-    ring = "(sel)=>{const e=document.querySelector(sel);if(!e)return null;const c=getComputedStyle(e);return [c.outlineStyle,c.outlineColor,c.outlineWidth,c.outlineOffset]}"
-    pot = q.evaluate(ring, '#bottom .pot.on'); tool = q.evaluate("()=>__cb.toolId(__cb.st.tool)"); tap(q, 'tools'); time.sleep(0.1)
+def f_menu_chosen(q):  # owner 3 Dec: the chosen tool and brush in the menus have a selected border; owner 4 Dec: "when I click the tool menu again, have the current brush preselected, and its brush tooltip expanded"; the border is the yellow of the chosen buttons
+    ring = "(sel)=>{const e=document.querySelector(sel);if(!e)return null;const c=getComputedStyle(e);return [c.outlineStyle,c.outlineColor]}"
+    tap(q, 'pick'); time.sleep(0.1); on = q.evaluate(ring, '[data-id="pick"]'); tap(q, 'pick'); time.sleep(0.1)  # the yellow of a chosen button (the picker while on)
+    tool = q.evaluate("()=>__cb.toolId(__cb.st.tool)"); tap(q, 'tools'); time.sleep(0.2)
     t = q.evaluate(ring, '#pop [data-id="%s"]' % tool); others = q.evaluate("(id)=>[...document.querySelectorAll('#pop [data-id^=\"tool-\"]')].filter(e=>e.dataset.id!==id&&getComputedStyle(e).outlineStyle!=='none').length", tool)
-    tap(q, tool); time.sleep(0.2); k = q.evaluate("()=>[...document.querySelectorAll('#pop [data-id^=\"brush-\"]')].findIndex(e=>e.dataset.brush===__cb.st.brush[__cb.st.tool])"); k = max(k, 0)
-    b = q.evaluate(ring, '#pop [data-id="brush-%d"]' % k); q.keyboard.press('Escape'); time.sleep(0.1)
-    report(pot and t == pot and b == pot and others == 0, 'menus: the chosen tool and brush ringed as the chosen bucket', 'bucket %s, tool %s, brush %s, other tools ringed %s' % (pot, t, b, others))
+    k = q.evaluate("()=>[...document.querySelectorAll('#pop [data-id^=\"brush-\"]')].findIndex(e=>getComputedStyle(e).outlineStyle!=='none')")
+    shown_now = q.evaluate("()=>document.querySelectorAll('#pop [data-id^=\"brush-\"]').length")
+    b = q.evaluate(ring, '#pop [data-id="brush-%d"]' % k) if k >= 0 else None; q.keyboard.press('Escape'); time.sleep(0.1)
+    report(on and on[0] != 'none' and t == on and b == on and others == 0 and shown_now > 0, 'menus: opened again, the current tool\'s brushes open with its brush chosen; chosen ringed in the chosen buttons\' yellow',
+           'chosen button %s, tool %s, brushes open %d, brush %s, other tools ringed %s' % (on, t, shown_now, b, others))
 FLOWS['menu_chosen'] = f_menu_chosen
 
 def f_eraser(q):  # owner 3 Dec: "add another tool, the eraser": a stroke with it takes the paint away, back to the bare paper

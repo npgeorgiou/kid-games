@@ -87,8 +87,6 @@ Do next, in this order (his words are in the Task list): GDquest Ink speed and e
 ## Task list
 
 - Undo (4 Dec): after the first undo, every stroke shows odd marks along it while it is painted, gone when it ends.
-- Menus (4 Dec): opening the tools again shows the current tool's brushes already open, its brush chosen; the chosen ring is the yellow of the chosen buttons.
-- Columns (4 Dec): bigger buckets (there is room), and the right-hand buttons in a better order.
 - Brushes (3 Dec): every brush must paint as on `experiments/candidates.html` (where he chose them), only at its circle size. Check all 136 against the candidates page at every speed setting and every size.
 - Markers (3 Dec; 4 Dec: still no marker right): all 7 brushes of the marker tool paint wrongly; each must take the paper texture, darken when a stroke goes back over itself without lifting, have darker outer edges (coffee ring) and darken where it crosses dry earlier ink.
 - Fast strokes (3 Dec): the heaviest brushes (memileo knives, Fur Comb Blend, Clooms fine dry drawing) paint slower than a fast hand and finish after the lift; make the wet-brush painting faster.

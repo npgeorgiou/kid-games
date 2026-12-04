@@ -36,8 +36,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .btn canvas{width:100%;height:100%;display:block;pointer-events:none}
 .btn.on{background:#fff8ea;outline:calc(var(--b)*0.07) solid #f4b43a}
 .pot{border-radius:50%}
-#bottom .btn{width:var(--pb);height:var(--pb)}
-.pot.on,.btn.chosen{outline:var(--rw) solid #fffdf6;outline-offset:var(--ro)}.pot.on{background:#eadfcb;transform:scale(var(--up));z-index:2} /* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown; owner 3 Dec: the chosen tool and brush in the menus ringed the same */
+#bottom .btn{width:var(--pb);height:var(--pb)}#right .btn.group{margin-top:var(--g)}
+.pot.on{outline:var(--rw) solid #fffdf6;outline-offset:var(--ro)}.btn.chosen{outline:calc(var(--b)*0.07) solid #f4b43a}.pot.on{background:#eadfcb;transform:scale(var(--up));z-index:2} /* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown; owner 4 Dec: the chosen tool and brush in the menus ringed in the chosen buttons' yellow (.btn.on) */
 .hide{display:none!important}
 #pickpeek{position:fixed;width:96px;height:96px;border-radius:50%;border:5px solid #f4ecdc;box-shadow:0 0 0 2px #3a2a1a,0 4px 12px rgba(0,0,0,.4);pointer-events:none;z-index:6}
 #gal,#pages{position:fixed;inset:0;background:rgba(40,30,22,.94);overflow:auto;padding:calc(var(--b)*0.4);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:calc(var(--b)*0.4);align-content:flex-start;touch-action:pan-y}
@@ -361,7 +361,8 @@ function makeTools(toolsBox) { // the tools in a small vertical popup beside the
     toolLayout.splice(j, 0, toolLayout.splice(toolLayout.indexOf(t), 1)[0]); saveLayout(); closePop(); openTools(); })); b.classList.toggle('chosen', t.tool === st.tool); }
 }
 const toolsBtn = makeBtn(right, 'tools', (c) => TOOLS[st.tool](c), () => openTools()); // the chosen tool; a tap opens or closes the tools
-const openTools = () => openPop(toolsBtn, (box) => { const col = box.appendChild(document.createElement('div')); col.id = 'tools'; makeTools(col); });
+const openTools = () => { openPop(toolsBtn, (box) => { const col = box.appendChild(document.createElement('div')); col.id = 'tools'; makeTools(col); }); // owner 4 Dec: opened again, the current tool's brushes open beside it
+  const b = levels[0] === toolsBtn && document.querySelector(`#tools [data-id="${toolId(st.tool)}"]`); if (b) openBrushes(b); };
 const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
   const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
   for (const [k, label, min, max, step] of KritaBrush.speedSettings) {
@@ -376,7 +377,6 @@ const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => open
     const copy = box.appendChild(document.createElement('button')); copy.className = 'copy'; copy.textContent = 'Copy';
     copy.addEventListener('pointerdown', (c) => { c.preventDefault(); area.select(); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).catch(() => document.execCommand('copy')).then(() => { copy.textContent = 'Copied'; }); }); });
 }));
-right.prepend(speedBtn); // owner 3 Dec: the settings at the top right, the first button of the right-hand column (alone in the corner it covered the column's top button)
 
 // The menu (owner 3 Dec: one cascading menu, like old Windows submenus): a popup beside its button; a button inside a popup opens the next level
 // beside it, further out, the levels before it staying open; one menu at a time, closed by choosing or by touching anywhere else
@@ -388,7 +388,7 @@ function closePop(from = 0) { // popup level `from` and every level after it (0:
 }
 function openPop(anchor, fill) {
   const parent = anchor.closest('.popbox'), k = parent ? +parent.dataset.level + 1 : 0;
-  if (levels[k] === anchor) { closePop(k); return; } // a second tap on its button closes a level
+  if (levels[k] === anchor) { if (!k) closePop(); return; } // a second tap on the menu's own button closes it; on a button inside, what it opened stays open (as Windows submenus)
   closePop(k); if (!k) popFor = anchor; levels[k] = anchor; pop.classList.remove('hide');
   const box = document.createElement('div'); box.className = 'popbox'; box.dataset.level = k; pop.appendChild(box);
   const n0 = buttons.length; fill(box); for (let i = n0; i < buttons.length; i++) buttons[i].inPop = true;
@@ -577,12 +577,15 @@ function refresh() {
 const RING = { off: 0.03, w: 0.07, up: 1.08 }; // the chosen bucket's ring (gap, width, in tool-button sizes) and how much bigger it is
 const POT_FIT = (1 + 2 * 0.09 - 2 * (RING.off + RING.w) * RING.up) / RING.up; // a bucket's size so the chosen one, ringed, takes the bar and most of the gaps (0.1 of a button) above and below it
 function sizePots() { // all the palette's colours fit in the palette column
-  const w = bottom.getBoundingClientRect().height, n = pots.length + 2, b = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
-  const s = Math.min(POT_FIT * b, (w / n) * 0.84); // owner 23 Nov 22:37: the chosen bucket, grown and ringed, fits between the paper and the screen's edge
+  const css = (k) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(k)) || 60, w = bottom.getBoundingClientRect().height, n = pots.length, pb = css('--pb'), g = css('--g');
+  const b = css('--b'), s = Math.min(POT_FIT * pb, (w - pb - n * g - 2 * (RING.off + RING.w) * b * RING.up) / (n + RING.up - 1)); // the end buckets' rings stay on the screen // owner 23 Nov 22:37: the chosen bucket, grown and ringed, fits between the paper and the screen's edge; owner 4 Dec: as big as the column's height allows
   for (const p of pots) Object.assign(p.style, { width: s + 'px', height: s + 'px' });
 }
+// The right-hand column in groups, a bigger gap between them (owner 4 Dec: a better order): the settings at the top right (owner 3 Dec); painting; the page; undo; the pictures
+const COLUMN = [['speed'], ['tools', 'size', 'pick'], ['pages', 'guide'], ['undo'], ['new', 'gallery', 'delete']];
+COLUMN.forEach((group, k) => group.forEach((id, i) => { const b = right.querySelector(`[data-id="${id}"]`); b.classList.toggle('group', k > 0 && i === 0); right.appendChild(b); }));
 function layout() {
-  const vw = innerWidth, vh = innerHeight, n0 = right.children.length, b = Math.floor(Math.min(vh * 0.085, vw * 0.06, vh / (n0 + 0.1 * (n0 + 1)))), g = Math.round(b * 0.1), pb = b; // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed; the right-hand column fits the screen with all its buttons and gaps (owner 3 Dec).
+  const vw = innerWidth, vh = innerHeight, n0 = right.children.length, b = Math.floor(Math.min(vh * 0.085, vw * 0.06, vh / (n0 + 0.1 * (n0 + COLUMN.length)))), g = Math.round(b * 0.1), np = pots.length, pb = Math.min(Math.round(b * 1.25), Math.max(b, Math.ceil((vh - 2 * g - b - np * g) / np / POT_FIT))); // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed; the right-hand column fits the screen with all its buttons and gaps (owner 3 Dec); the buckets' column as wide as their height allows them to grow, up to a quarter wider (owner 4 Dec).
   const root = document.documentElement.style; root.setProperty('--b', b + 'px'); root.setProperty('--g', g + 'px'); root.setProperty('--pb', pb + 'px');
   root.setProperty('--ro', RING.off * b + 'px'); root.setProperty('--rw', RING.w * b + 'px'); root.setProperty('--up', RING.up);
   const n = toolLayout.length, tb = Math.min(b, Math.floor((vh - (n + 3) * g) / n)); root.setProperty('--tb', tb + 'px'); // owner 3 Dec: the tools in one column, smaller if the screen is short (its popup, gaps and edge included)
