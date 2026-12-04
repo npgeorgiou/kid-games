@@ -13,3 +13,4 @@
 - A computed clip-path can write a tiny number with an exponent (5.5e-15%): read CSS numbers with exponents, or a polygon falls apart.
 - Playwright's clock.install() still lets time run with the machine's: pause it (clock.pause_at) before stepping frames, or a busy machine skips the animation.
 - This machine (2 cores, 8 GB) crashes pages with more than 4 test browsers at once (pages stop loading); the harness runs 4 side by side.
+- Several test pages at once can starve one page's load past 2 minutes here; rerun that flow alone to confirm before calling it failed.

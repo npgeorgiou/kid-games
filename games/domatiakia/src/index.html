@@ -160,6 +160,9 @@ const colourGrade = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},amount
 // an item's outline (owner's outline setting; owner 3 Dec: "only the outside of the objects, not the inside"): the standard screen-space
 // outline from an object-ID buffer: 1. every item is drawn in its own flat colour, all else in none, with its depth (drawItemIds);
 // 2. a pixel turns black when a neighbour at the outline's width shows another item nearer than it: the line lies outside that item;
+// 4. (owner 4 Dec: "objects sink on the floor"; "the rug cut is the object") only where the other item is nearer by OUTLINE_STEP or more:
+// a rug under a thing touches it, no step to outline (the camera's depth is linear: metres over its 0.1..100 range)
+const OUTLINE_STEP = 0.05;
 // 3. (owner 4 Dec: "the black outline ... its pixelated") the ID picture is drawn at twice the size and each pixel is tested at its 4 quarter
 // points in 16 directions: its blackness is the share of them on the line (supersampling, the standard smooth mask edge)
 const itemIds = new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthTexture:new THREE.DepthTexture(1,1)});
@@ -167,13 +170,13 @@ const idMaterial = new THREE.ShaderMaterial({uniforms:{id:{value:new THREE.Vecto
   fragmentShader:"uniform vec3 id;void main(){gl_FragColor=vec4(id,1.0);}"});
 idMaterial.onBeforeRender=(r,sc,c,g,o)=>{ const it=o.userData.item, h=it?Math.imul(it.uid+1,2654435761)>>>8:0;   // the item's colour from its number
   idMaterial.uniforms.id.value.set((h&255)/255,(h>>8&255)/255,(h>>16&255)/255); idMaterial.uniformsNeedUpdate=true; };
-const itemOutline = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},ids:{value:null},depths:{value:null},texel:{value:new THREE.Vector2()},width:{value:1}},
+const itemOutline = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},ids:{value:null},depths:{value:null},texel:{value:new THREE.Vector2()},width:{value:1},step_:{value:OUTLINE_STEP/(100-0.1)}},
   vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-  fragmentShader:`uniform sampler2D tDiffuse,ids,depths;uniform vec2 texel;uniform float width;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse,ids,depths;uniform vec2 texel;uniform float width,step_;varying vec2 vUv;
     void main(){ vec4 c=texture2D(tDiffuse,vUv); float cover=0.0;
       for(int k=0;k<4;k++){ vec2 p=vUv+(vec2(float(k-k/2*2),float(k/2))-0.5)*0.5*texel; vec3 me=texture2D(ids,p).rgb; float near=texture2D(depths,p).r, edge=0.0;
         for(int i=0;i<16;i++){ vec2 at=p+vec2(cos(float(i)*0.3926991),sin(float(i)*0.3926991))*width*texel; vec3 o=texture2D(ids,at).rgb;
-          edge=max(edge, step(0.002,length(o))*step(0.002,distance(o,me))*step(texture2D(depths,at).r,near-0.00001)); }
+          edge=max(edge, step(0.002,length(o))*step(0.002,distance(o,me))*step(texture2D(depths,at).r,near-step_)); }
         cover+=edge*0.25; }
       gl_FragColor=vec4(mix(c.rgb,vec3(0.0),cover),c.a); }`});
 itemOutline.uniforms.ids.value=itemIds.texture; itemOutline.uniforms.depths.value=itemIds.depthTexture;   // a pass copies its uniforms, but never a render target's pictures
@@ -463,14 +466,14 @@ function flushToWall(it,pl){
   const c=C(it); if(!c.wall_backed) return null;
   const w=c.footprint[0]/2, d=c.footprint[1]/2, toA=pl.z-d-IN, toB=pl.x-d-IN;
   if(Math.min(toA,toB)>B.FLUSH_DISTANCE) return null;
-  // the wall its back already faces, while within reach (owner 4 Dec: "they should be able to be positioned in a corner": slid along one
-  // wall into the corner it stays turned to it), else the nearer one
-  const facing=pl.r===90?"B":pl.r===0?"A":null, reach={A:toA<=B.FLUSH_DISTANCE,B:toB<=B.FLUSH_DISTANCE};
-  const wall=facing&&reach[facing]? facing : toA<=toB?"A":"B", along=wall==="A"?"x":"z", len=wall==="A"?W:D;
-  let a=clamp(snap(pl[along]-w,B.WALL_STEP,IN)+w,IN+w,len-w);
-  const edges=[IN,len]; for(const q of placed) if(q!==it&&q.at==="floor"&&!isRug(C(q))&&C(q).wall_backed){ const k=half(C(q),q.r); edges.push(q[along]-k[along],q[along]+k[along]); }
-  for(const e of edges){ if(Math.abs(a-w-e)<B.EDGE_SNAP){ a=e+w; break; } if(Math.abs(a+w-e)<B.EDGE_SNAP){ a=e-w; break; } }
-  return wall==="A"? {...pl,r:0,x:a,z:IN+d} : {...pl,r:90,z:a,x:IN+d};
+  // against each wall in reach, the flush place nearest the finger wins (owner 4 Dec: a corner reachable turned to either wall, and a drag
+  // from one wall to the other turns it, with no turning by hand)
+  const along=(wall)=>{ const k=wall==="A"?"x":"z", len=wall==="A"?W:D; let a=clamp(snap(pl[k]-w,B.WALL_STEP,IN)+w,IN+w,len-w);
+    const edges=[IN,len]; for(const q of placed) if(q!==it&&q.at==="floor"&&!isRug(C(q))&&C(q).wall_backed){ const h=half(C(q),q.r); edges.push(q[k]-h[k],q[k]+h[k]); }
+    for(const e of edges){ if(Math.abs(a-w-e)<B.EDGE_SNAP){ a=e+w; break; } if(Math.abs(a+w-e)<B.EDGE_SNAP){ a=e-w; break; } }
+    return wall==="A"? {...pl,r:0,x:a,z:IN+d} : {...pl,r:90,z:a,x:IN+d}; };
+  const near=[toA<=B.FLUSH_DISTANCE&&along("A"), toB<=B.FLUSH_DISTANCE&&along("B")].filter(Boolean), dist=c=>Math.hypot(c.x-pl.x,c.z-pl.z);
+  return near.sort((p,q)=>dist(p)-dist(q))[0];
 }
 function nearestFree(it,pl){
   pl=snapPlace(it,pl); if(!pl) return null; if(free(it,pl)) return pl;

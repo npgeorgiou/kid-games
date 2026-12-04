@@ -612,6 +612,16 @@ def f_black_outline(q):  # short look test, owner 4 Dec: "the black outline ... 
         for x in range(W_):
             if da[x, y] > 40 and db[x, y] < da[x, y] - 20: part += 1 if db[x, y] > 15 else 0; full += 1
     report(full > 50 and part / full > 0.3, 'the black outline is smooth', (full, round(part / max(1, full), 2)))  # measured: stepped 0.1, smooth 0.5
+    # owner 4 Dec: "some (all?) objects sink on the floor"; "now the rug cut is the object": a box standing on a rug looks as on the bare
+    # floor: no more black pixels on and round it (the rug touches it: no step in depth to outline)
+    def blacks():
+        box = q.evaluate("()=>{ const o=placed.find(p=>p.id==='CI_Kids_ToyChest').obj, b=new THREE.Box3().setFromObject(o), xs=[], ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]){ const s=__dm.screenOf(x,y,z); xs.push(s[0]); ys.push(s[1]); } return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]; }")
+        q.mouse.move(5, 500); q.wait_for_timeout(300); im = Image.open(io.BytesIO(q.screenshot())).convert('L'); px = im.load(); x0, y0, x1, y1 = box
+        return sum(1 for y in range(int(y0), int(y1) + 6) for x in range(int(x0) - 6, int(x1) + 6) if px[x, y] < 25)
+    place(q, 'CI_Kids_ToyChest', [1.2, 0, 2.6]); bare = blacks(); ch = item(q, 'CI_Kids_ToyChest'); g = q.query_selector('#grid').bounding_box()
+    drag(q, grab_point(q, ch), (g['x'] + g['width'] / 2, g['y'] + g['height'] / 2)); q.wait_for_timeout(250)
+    place(q, 'CI_Decor_Rug_Round', [1.2, 0, 2.6]); place(q, 'CI_Kids_ToyChest', [1.2, 0, 2.6]); rugged = blacks()
+    report(rugged <= bare * 1.05 + 5, 'no black line where a box meets the rug under it', (bare, rugged))
 
 def f_corner_fit(q):  # short test, owner 4 Dec: "this bed position is not possible ... they should be able to be positioned in a corner":
     # a bed set against the door wall and slid along it into the corner stays turned to that wall and reaches the corner; the same along
@@ -623,6 +633,12 @@ def f_corner_fit(q):  # short test, owner 4 Dec: "this bed position is not possi
         bed = item(q, 'CI_Bedroom_Bed_Single'); got.append((bed['r'], round(bed['pos'][key], 3)))
         g = q.query_selector('#grid').bounding_box(); drag(q, grab_point(q, bed), (g['x'] + g['width'] / 2, g['y'] + g['height'] / 2)); q.wait_for_timeout(250)   # back to the shelf
     report(got == [(90, round(IN_ + w, 3)), (0, round(IN_ + w, 3))], 'a bed slides along a wall into the corner', (got, round(IN_ + w, 3)))
+    # owner 4 Dec: "now when the bed is like that i cant drag it on the wall, have to do rotation and juggling first": a bed against the
+    # window wall in the corner, dragged to where it would lie against the door wall in that corner, turns its back to the door wall
+    d = cat(q, 'CI_Bedroom_Bed_Single')['footprint'][1] / 2; hh = min(0.3, cat(q, 'CI_Bedroom_Bed_Single')['height'] / 2)
+    place(q, 'CI_Bedroom_Bed_Single', [IN_ + w, 0, IN_ + d]); bed = item(q, 'CI_Bedroom_Bed_Single'); was = bed['r']
+    drag(q, grab_point(q, bed), scr(q, [IN_ + d, hh, IN_ + w])); q.wait_for_timeout(250); bed = item(q, 'CI_Bedroom_Bed_Single')
+    report(was == 0 and bed['r'] == 90 and abs(bed['pos']['x'] - (IN_ + d)) < 0.001, 'a bed dragged from one wall to the other turns to it', (was, bed['r'], bed['pos']))
 
 def f_stacking(q):  # short test, owner 4 Dec: "I should be able to position these stools on top of each other, I noticed other inabilities
     # to position stuff on top of other stuff too": a stool goes on a stool's seat (wider than the seat: it stands over it), and a wall-backed
