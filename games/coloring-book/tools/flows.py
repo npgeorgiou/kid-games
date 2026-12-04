@@ -29,8 +29,9 @@ def tap(q, bid):
     if not p: raise RuntimeError('button %s not shown (tool %s, popup open: %s)' % (bid, q.evaluate("()=>__cb.st.tool"), q.evaluate("()=>!document.getElementById('pop').classList.contains('hide')")))
     q.mouse.click(p[0], p[1]); time.sleep(0.05)
 
-def hold(q, bid, sec):
-    p = q.evaluate("(id)=>__cb.btn(id)", bid); q.mouse.move(p[0], p[1]); q.mouse.down(); time.sleep(sec); q.mouse.up(); time.sleep(0.05)
+def hold(q, bid, steps):  # holds a button for that many of the game's hold steps (0: a tap)
+    p = q.evaluate("(id)=>__cb.btn(id)", bid); sec = (steps + 0.3) * q.evaluate("()=>__cb.holdStep") / 1000 if steps else 0.05
+    q.mouse.move(p[0], p[1]); q.mouse.down(); time.sleep(sec); q.mouse.up(); time.sleep(0.05)
 
 def drag(q, pts, step=9, per_move=False):  # paper points at a finger's speed: step paper pixels per 16 ms (9: about 550 a second, as on his screen); the pointer is where the finger
     s = [scr(q, *p) for p in pts]                                       # would be by now, so a slow test machine sends fewer moves but the stroke takes the real time.
@@ -109,14 +110,16 @@ def f_ctrl_z(q):  # owner 21 Nov: Ctrl+Z takes back; Ctrl+X does not
     q.keyboard.press('Control+z'); time.sleep(0.1); look = shown(q, 500, 300)
     report(lum(painted) < 150 and after_x == painted and lum(look) > 200, 'Ctrl+Z takes back the last stroke, Ctrl+X does nothing', 'painted %s, after Ctrl+X %s, after Ctrl+Z %s' % (painted, after_x, look))
 
-def f_load(q):  # owner 21 Nov: a tap gives a full brush; holding goes round a third, two thirds, full, a third...; a third looks washed out from the start
+def f_load(q):  # owner 21 Nov: a tap gives a full brush; holding goes round a third, two thirds, full, a third...; a third looks washed out from the start; owner 4 Dec (his rule changed): it goes round slower than every half second
     plain(q); levels = []
-    for sec in (0.05, 0.6, 1.1, 1.6, 2.1): hold(q, 'color-6', sec); levels.append(q.evaluate("()=>__cb.st.load"))
-    hold(q, 'color-6', 0.6); drag(q, [(200, 300), (500, 300)])
-    hold(q, 'color-6', 0.05); drag(q, [(200, 600), (500, 600)])
+    for n in range(5): hold(q, 'color-6', n); levels.append(q.evaluate("()=>__cb.st.load"))
+    p = q.evaluate("(id)=>__cb.btn(id)", 'color-6'); q.mouse.move(*p); q.mouse.down(); time.sleep(0.6); early = q.evaluate("()=>__cb.st.load"); q.mouse.up(); time.sleep(0.05)  # half a second and a little: the old step
+    levels.append(early)
+    hold(q, 'color-6', 1); drag(q, [(200, 300), (500, 300)])
+    hold(q, 'color-6', 0); drag(q, [(200, 600), (500, 600)])
     little, full = lum(shown(q, 300, 300)), lum(shown(q, 300, 600))
-    report(levels == [3, 1, 2, 3, 1] and little > full + 30, 'paint amount: a tap is full, holding goes round; little paint is washed out',
-           'after a tap, then holding 0.6, 1.1, 1.6, 2.1 s: %s; brightness near the start with a third %d, full %d' % (levels, little, full))
+    report(levels == [3, 1, 2, 3, 1, 3] and little > full + 30, 'paint amount: a tap is full, holding goes round; little paint is washed out',
+           'after a tap, then holding 1, 2, 3, 4 steps, then half a second: %s; brightness near the start with a third %d, full %d' % (levels, little, full))
 
 
 GUIDE_FILE = 'owner-shots/2026-11-21-guide-yellow-building.jpg'
@@ -141,8 +144,11 @@ def f_guide_place(q):  # owner 3 Dec (his rule changed): "the loaded picture is 
     choose(q, 'Watercolour', 0); tap(q, 'color-6'); drag(q, [(640, 560), (980, 560)])  # the same stroke over the picture
     bare, over = [[across(q, x, y, 4) for x in range(680, 950, 30)] for y in (420, 560)]
     diff = sum(sum(abs(a - b) for a, b in zip(u, v)) for u, v in zip(bare, over)) / len(bare)
-    report(full_strength(seen, n) and diff < 45, 'guide picture: shown at full strength, the paint (watercolour) replaces it where it touches',
-           'picture shown at full strength at %d of %d points; the stroke over it differs from the same stroke on bare paper by %d' % (seen, n, diff))
+    edge = [(x, 560 + o) for x in range(680, 950, 10) for o in list(range(-40, -6, 2)) + list(range(8, 42, 2))]  # owner 4 Dec: "there are white gaps at the edges": no paper white along the stroke's edges where the picture is not white
+    paper = q.evaluate("()=>__cb.paper"); near = lambda c, d: sum(abs(a - b) for a, b in zip(c, d))
+    halo = [p for p in edge if near(shown(q, *p), paper) < 40 and near(guide_px(q, *p), paper) > 90]  # bare paper showing where neither paint nor the picture is white
+    report(full_strength(seen, n) and diff < 45 and not halo, 'guide picture: shown at full strength, the paint (watercolour) replaces it where it touches',
+           'picture shown at full strength at %d of %d points; the stroke over it differs from the same stroke on bare paper by %d; paper white at its edges: %d of %d points' % (seen, n, diff, len(halo), len(edge)))
 
 def f_esc(q):  # owner 21 Nov: Esc leaves other views
     tap(q, 'gallery'); time.sleep(0.4); shown_gal = q.evaluate("()=>!document.getElementById('gal').classList.contains('hide')")
@@ -271,7 +277,7 @@ def f_picker(q):  # owner 21 Nov 17:26: a colour picker next to the palette: tap
     report(max(abs(a[i] - b[i]) for i in range(3)) < 12, 'colour picker: the picked red paints red', 'picked from %s, painted %s' % (a, b))
 
 def f_keep_amount(q):  # owner 21 Nov 17:26: with a paint amount chosen, choosing another colour keeps it
-    hold(q, 'color-2', 0.6); lv = q.evaluate("()=>__cb.st.load"); tap(q, 'color-6')
+    hold(q, 'color-2', 1); lv = q.evaluate("()=>__cb.st.load"); tap(q, 'color-6')
     report(lv == 1 and q.evaluate("()=>__cb.st.load") == 1, 'another colour keeps the paint amount', 'a third chosen (%s), after another colour %s' % (lv, q.evaluate("()=>__cb.st.load")))
 
 FLOWS.update({'picker': f_picker, 'keep_amount': f_keep_amount})
@@ -945,7 +951,7 @@ def f_sizes(q):  # owner 3 Dec: the size buttons are the brush's size; on a PC w
 
 def f_bucket(q):  # owner's edict (1 Dec): the bucket is how much paint: a third of a bucket lays a third of a full bucket's paint
     tap(q, 'color-6'); drag(q, [(200, 300), (400, 300)]); full = q.evaluate("()=>__cb.opacity()")
-    hold(q, 'color-6', 0.6); drag(q, [(200, 500), (400, 500)]); third = q.evaluate("()=>__cb.opacity()")
+    hold(q, 'color-6', 1); drag(q, [(200, 500), (400, 500)]); third = q.evaluate("()=>__cb.opacity()")
     report(abs(third - full / 3) < 0.01, 'bucket: a third of a bucket is a third of the paint', 'opacity with a full bucket %.3f, a third %.3f' % (full, third))
 
 def f_speed_settings(q):  # owner 3 Dec: the speed settings in a settings area on the game page, kept on this PC so he can keep changing them
@@ -978,7 +984,7 @@ def undone(q, xa, xb, y):  # undo, and wait until both areas show bare paper aga
 def set_mode(q, m):
     for _ in range(3):
         if q.evaluate("()=>__cb.outline().mode") == m: return
-        hold(q, 'pages', 0.6); time.sleep(0.05)  # owner 3 Dec: holding the star page goes round the modes, as a bucket goes round its amounts
+        hold(q, 'pages', 1); time.sleep(0.05)  # owner 3 Dec: holding the star page goes round the modes, as a bucket goes round its amounts
 
 def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anywhere with the lines kept on top; a stroke stays in its area; fill the area (at the chosen brush size)
     plain(q); tap(q, 'color-1'); outline_page(q); at = two_areas(q)
@@ -986,7 +992,7 @@ def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anyw
     xa, xl, xb, y = at; order = []
     pic = "()=>{const c=document.querySelector('[data-id=\"pages\"] canvas');return c.toDataURL().length+':'+c.toDataURL().slice(-40)}"; pics, opened = [], []
     for _ in range(3):  # owner 3 Dec: "only one is needed, the star one. pressing it as one presses the buckets, rotates through the 3 states", each shown by its own picture
-        hold(q, 'pages', 0.6); time.sleep(0.05); order.append(q.evaluate("()=>__cb.outline().mode")); pics.append(q.evaluate(pic)); opened.append(q.evaluate("()=>!document.getElementById('pages').classList.contains('hide')"))
+        hold(q, 'pages', 1); time.sleep(0.05); order.append(q.evaluate("()=>__cb.outline().mode")); pics.append(q.evaluate(pic)); opened.append(q.evaluate("()=>!document.getElementById('pages').classList.contains('hide')"))
     k = order.index('free') if 'free' in order else 0
     report(order[k:] + order[:k] == ['free', 'lock', 'bucket'] and len(set(pics)) == 3 and not any(opened) and not q.evaluate("(id)=>__cb.btn(id)", 'fillmode'),
            'outline: holding the star page goes round paint anywhere, stay in the area, fill, each its own picture; one button', 'modes after each hold %s, pictures differ %s, pictures opened %s' % (order, len(set(pics)) == 3, opened))
@@ -1008,6 +1014,19 @@ def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anyw
     cover = sum(painted(q, *c) for c in pts[0]) / max(1, len(pts[0])); spill = sum(painted(q, *c) for c in pts[1])
     report(cover >= 0.97 and spill == 0 and sizes == {round(chosen)}, 'outline, fill: a tap fills its whole area at the chosen size, nothing outside',
            'area covered %.0f%%, painted in the other area %d, brush sizes while filling %s (chosen %d)' % (cover * 100, spill, sorted(sizes), chosen))
+    # owner 4 Dec: "your color fill strokes are too regular and parallel ... continuous zig zag motions, that are also a bit irregular, not a mechanical zig zag with always same corner radius and line curve (curve, not straight zig zag lines)"
+    f = q.evaluate("()=>__cb.lastFill"); P = f['path']
+    import math
+    head = [math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]) for i in range(len(P) - 1)]
+    turn = [abs((h2 - h1 + math.pi) % (2 * math.pi) - math.pi) for h1, h2 in zip(head, head[1:])]  # how sharply it turns at each step of the hand
+    straight = max((sum(1 for _ in g) for k, g in __import__('itertools').groupby(t < 0.0035 for t in turn) if k), default=0)  # the longest run of steps on a straight line
+    corners, run = [], 0
+    for t in turn:  # each turn's tightness: how many steps it takes to come round
+        if t > 0.05: run += 1
+        elif run: corners.append(run); run = 0
+    step = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(P, P[1:])) / (len(P) - 1); round_turn = step / (f['gap'] / 2)  # a smooth U-turn as wide as a band turns this much a step
+    report(f['strokes'] == 1 and max(turn) < 2 * round_turn and straight < 20 and len(set(corners)) > 3, 'outline, fill: one continuous zigzag, curved, its turns all different',
+           'strokes %d, sharpest turn %.2f rad per step (a round U-turn %.2f), longest straight run %d steps, turn lengths %s' % (f['strokes'], max(turn), round_turn, straight, sorted(set(corners))[:12]))
 FLOWS['outline_modes'] = f_outline_modes
 PAPER['outline_modes'] = ('400x250', (600, 375))  # the middle of the paper, where a picture's areas are
 

@@ -167,9 +167,11 @@ function overPaper(src, HM, out, p, under) { // pixel p of a layer of paint (src
   if (!a) { const u = under || PAPER, k = under ? i : 0; out[i] = u[k]; out[i + 1] = u[k + 1]; out[i + 2] = u[k + 2]; out[i + 3] = 255; return; } // bare paper, or the guide picture where nothing is painted
   const c = overC; c[0] = src[i]; c[1] = src[i + 1]; c[2] = src[i + 2];
   if (HM && HM[p * 2 + 1]) KritaBrush.modulateLightness(c, HM[p * 2], HM[p * 2 + 1]); // impasto's ridges lit and shaded
-  for (let k = 0; k < 3; k++) out[i + k] = PAPER[k] + ((c[k] - PAPER[k]) * a + 127) / 255;
+  const r = under ? Math.min(1, a / COVERS) : 1; // how far the paint has replaced the guide picture under it: fully once it covers a quarter (owner 4 Dec: no white gaps at a stroke's soft edges)
+  for (let k = 0; k < 3; k++) { const g = r === 1 ? PAPER[k] : under[i + k] + (PAPER[k] - under[i + k]) * r; out[i + k] = g + ((c[k] - g) * a + 127) / 255; }
   out[i + 3] = 255;
 }
+const COVERS = 64;
 const overC = [0, 0, 0];
 let underPx = null; // the guide picture's pixels while it is shown (GUIDE): paint goes on top and replaces it where it touches (owner 3 Dec)
 function present(img, x = 0, y = 0, w = CW, h = CH) { // that part of img (the layer, or the layer with a stroke on it) over the paper, onto the screen
@@ -471,10 +473,10 @@ const MODES = ['free', 'lock', 'bucket']; // owner 3 Dec: one button going round
 const PAGE_ICON = (c) => { // owner 3 Dec: the star page shows the mode: a yellow stroke through the page and the star (paint anywhere), the stroke kept inside the star (stay in the area), the star filled (fill)
   c.fillStyle = '#fff'; c.fillRect(20, 12, 60, 76); c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.strokeRect(20, 12, 60, 76);
   const star = new Path2D(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 26; star[k ? 'lineTo' : 'moveTo'](50 + Math.cos(a) * r, 52 + Math.sin(a) * r); } star.closePath();
-  const band = () => { c.beginPath(); c.moveTo(14, 78); c.lineTo(28, 92); c.lineTo(86, 34); c.lineTo(72, 20); c.closePath(); }; // a diagonal stroke, corner to corner
+  const band = () => { c.lineWidth = 26; c.lineCap = 'round'; c.strokeStyle = '#f4b43a'; c.beginPath(); c.moveTo(6, 54); c.quadraticCurveTo(46, 50, 94, 18); c.stroke(); }; // a brushstroke, lifted (owner 4 Dec): over the star's upper half, from its top to its middle
   c.save(); c.beginPath(); c.rect(20, 12, 60, 76); c.clip(); c.fillStyle = '#f4b43a';
-  if (outline.mode === 'free') { band(); c.fill(); } else { c.clip(star); if (outline.mode === 'bucket') c.fillRect(0, 0, 100, 100); else { band(); c.fill(); } }
-  c.restore(); c.lineWidth = 4.5; c.lineJoin = 'round'; c.stroke(star); };
+  if (outline.mode === 'free') band(); else { c.clip(star); if (outline.mode === 'bucket') c.fillRect(0, 0, 100, 100); else band(); }
+  c.restore(); c.lineWidth = 4.5; c.lineJoin = 'round'; c.strokeStyle = '#3a2a1a'; c.stroke(star); };
 makeBtn(right, 'pages', PAGE_ICON, () => startHold((n) => { outline.mode = MODES[(MODES.indexOf(outline.mode) + 1) % MODES.length]; refresh(); }, () => openPages())); // a tap: the outline pictures (OUTLINE); holding goes round the modes
 makeBtn(right, 'undo', icon('arrow-u-up-left', '#3a2a1a'), () => undo());
 makeBtn(right, 'new', icon('file-plus', '#3a2a1a'), () => newPicture());
@@ -489,8 +491,8 @@ function redraw(b) { const o = buttons.find((q) => q.b === b); if (o) drawIcon(o
 const binDraw = (b) => (c) => (delArmed === b ? icon('check-fat', '#fff') : icon('trash', '#b03020'))(c);
 const delBtn = makeBtn(right, 'delete', (c) => binDraw(delBtn)(c), () => { if (delArmed === delBtn) { disarmDelete(); deletePicture(); } else armDelete(delBtn); });
 // Paint pots: a tap picks the colour and keeps the dots; holding sets 1, 2, 3 dots of paint, one more each half second (owner 21 Nov).
-// Holding a button goes round its states, one step each HOLD_STEP ms (owner 21 Nov: the buckets' amounts; owner 3 Dec: the outline modes); a press let go before the first step is a tap
-const HOLD_STEP = 500; let hold = null, pots = [];
+// Holding a button goes round its states, one step each HOLD_STEP ms (owner 21 Nov: the buckets' amounts; owner 3 Dec: the outline modes; owner 4 Dec: slower); a press let go before the first step is a tap
+const HOLD_STEP = 1000; let hold = null, pots = [];
 function startHold(step, tap) { stopHold(); hold = { t0: performance.now(), n: 0, step, tap }; hold.timer = setInterval(holdTick, 50); }
 function holdTick() { if (!hold) return; const n = Math.floor((performance.now() - hold.t0) / HOLD_STEP); while (hold.n < n) hold.step(++hold.n); }
 function stopHold() { if (hold) clearInterval(hold.timer); hold = null; }
@@ -662,7 +664,9 @@ function lockArea(a) { // part 3: the mask becomes area a (made only when a diff
   }
   clip = outline.mask;
 }
-function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole area as a hand colours it (owner 3 Dec: natural; one continuous zigzag, irregular): one stroke going up and down along the slant, band after band, each turn a little off, a stretch of it each frame so it shows as it goes
+function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole area as a hand colours it (owner 3 Dec: natural; owner 4 Dec: one continuous zigzag, a little irregular, curved,
+  // not mechanical): band after band along the slant, one stroke; the hand's way is a smooth curve (standard technique: a Catmull-Rom spline) through points that wander a little:
+  // each band bowed off its middle, each turn past the edge by a different amount, so no two turns come round alike; a stretch of it each frame so it shows as it goes
   const a = areaAt(p); if (!a || filling) return;
   const b = outline.box[a], area = outline.area, R = radius(st.size), gap = R * FILL_GAP;
   const ux = Math.cos(FILL_SLANT), uy = Math.sin(FILL_SLANT), nx = -uy, ny = ux; // along the strokes, and across them
@@ -670,23 +674,39 @@ function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole ar
   for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) t0 = Math.min(t0, X * nx + Y * ny);
   for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) { if (area[Y * CW + X] !== a) continue;
     const i = Math.floor((X * nx + Y * ny - t0) / gap), s = X * ux + Y * uy, l = bands.get(i); if (l) { l[0] = Math.min(l[0], s); l[1] = Math.max(l[1], s); } else bands.set(i, [s, s]); }
-  const pt = (sAlong, t) => ({ x: sAlong * ux + t * nx, y: sAlong * uy + t * ny }), off = () => Math.random() * 2 - 1, path = [];
-  [...bands.keys()].sort((m, n) => m - n).forEach((i, k) => { // a hand's turn is never on the same spot: past the edge by a different amount, a little off the band's middle
-    const [s0, s1] = bands.get(i), t = t0 + (i + 0.5) * gap, over = () => R * (0.4 + 0.4 * Math.random()), ends = [pt(s0 - over(), t + off() * FILL_OFF * gap), pt(s1 + over(), t + off() * FILL_OFF * gap)];
-    if (k % 2) ends.reverse(); path.push(...ends); });
-  if (!path.length) return;
-  filling = true; lockArea(a);
-  const speed = 550, step = 4, perFrame = 1200; let at = performance.now(), j = 0, d = 0; // a finger's usual speed (speedPress), so pressure and spacing are as a hand makes them
+  const pt = (sAlong, t) => ({ x: sAlong * ux + t * nx, y: sAlong * uy + t * ny }), off = () => Math.random() * 2 - 1, bandsWay = [];
+  [...bands.keys()].sort((m, n) => m - n).forEach((i, k) => { // each band: in from past one edge, bowed a little off its middle, out past the other edge, each end past it by a different amount
+    const [s0, s1] = bands.get(i), t = t0 + (i + 0.5) * gap, over = () => R * (0.3 + 0.6 * Math.random()), bow = Math.sign(off()) * (0.3 + 0.3 * Math.random()) * gap; // each band bowed one way or the other, as a hand's stroke curves round the wrist
+    const band = [[s0 - over(), t + off() * 0.1 * gap], ...[0.25, 0.5, 0.75].map((f) => [s0 + (s1 - s0) * (f + 0.05 * off()), t + bow * Math.sin(Math.PI * f) * (1 + 0.3 * off())]), [s1 + over(), t + off() * 0.1 * gap]]; // [along, across]; the ends near the band's middle, so no turn is cramped
+    bandsWay.push(k % 2 ? band.reverse() : band); });
+  if (!bandsWay.length) return;
+  const path = [pt(...bandsWay[0][0])];
+  bandsWay.forEach((band, k) => {
+    const c = [band[0], ...band, band[band.length - 1]].map((q) => pt(...q)); // along the band: a smooth curve through its points (standard technique: centripetal Catmull-Rom, which never loops)
+    for (let m = 1; m + 2 < c.length; m++) {
+      const P = [c[m - 1], c[m], c[m + 1], c[m + 2]], T = [0]; for (let e = 1; e < 4; e++) T.push(T[e - 1] + Math.max(1e-3, Math.hypot(P[e].x - P[e - 1].x, P[e].y - P[e - 1].y) ** 0.5));
+      const lerp = (A, B, ta, tb, t) => ({ x: (A.x * (tb - t) + B.x * (t - ta)) / (tb - ta), y: (A.y * (tb - t) + B.y * (t - ta)) / (tb - ta) });
+      const n = Math.max(1, Math.ceil(Math.hypot(P[2].x - P[1].x, P[2].y - P[1].y) / 3));
+      for (let e = 1; e <= n; e++) { const t = T[1] + (T[2] - T[1]) * e / n, A1 = lerp(P[0], P[1], T[0], T[1], t), A2 = lerp(P[1], P[2], T[1], T[2], t), A3 = lerp(P[2], P[3], T[2], T[3], t);
+        path.push(lerp(lerp(A1, A2, T[0], T[2], t), lerp(A2, A3, T[1], T[3], t), T[1], T[2], t)); }
+    }
+    const next = bandsWay[k + 1]; if (!next) return;
+    const [sE, tE] = band[band.length - 1], [sS, tS] = next[0], o = k % 2 ? -1 : 1, w = Math.abs(tS - tE) / 2 * (0.85 + 0.6 * Math.random());
+    const sA = o > 0 ? Math.max(sE, sS) + w : Math.min(sE, sS) - w, tA = (tE + tS) / 2; // the turn: out past the edge to its outermost point A, and back, as two quarter ellipses
+    const n = Math.max(2, Math.ceil(Math.PI * Math.max(Math.abs(sA - sE), Math.abs(tA - tE)) / 6)); // that leave and join the bands along them: wider or rounder each time
+    for (let e = 1; e <= n; e++) { const f = Math.PI / 2 * e / n; path.push(pt(sE + (sA - sE) * Math.sin(f), tA - (tA - tE) * Math.cos(f))); }
+    for (let e = 1; e <= n; e++) { const f = Math.PI / 2 * e / n; path.push(pt(sS + (sA - sS) * Math.cos(f), tA + (tS - tA) * Math.sin(f))); }
+  });
+  filling = true; lockArea(a); lastFill = { path: path.filter((q, k) => k % 2 === 0).map((q) => [q.x, q.y]), gap, strokes: 0 };
+  const speed = 550, perFrame = 1200; let at = performance.now(), j = 0; // a finger's usual speed (speedPress), so pressure and spacing are as a hand makes them
   const next = () => {
-    for (let went = 0; went < perFrame && j + 1 < path.length;) {
-      if (j % 2 === 0 && d === 0) { if (stroke) endStroke(true); lockArea(a); startStroke(path[j], at, j > 0); } // a fresh brushful at the start of each pass, as a hand's brush would run dry (the zigzag goes on without a break)
-      const A = path[j], B = path[j + 1], len = Math.hypot(B.x - A.x, B.y - A.y);
-      if ((d += step) > len) { d -= len; j++; if (j % 2 === 0) d = 0; continue; }
-      at += step / speed * 1000; went += step; moveStroke({ x: A.x + (B.x - A.x) * d / len, y: A.y + (B.y - A.y) * d / len }, at); }
-    if (j + 1 < path.length) requestAnimationFrame(next); else { endStroke(true); filling = false; refresh(); }
+    if (j === 0) { startStroke(path[0], at, false); lastFill.strokes++; j = 1; }
+    for (let went = 0; went < perFrame && j < path.length; j++) { const d = Math.hypot(path[j].x - path[j - 1].x, path[j].y - path[j - 1].y); at += d / speed * 1000; went += d; moveStroke(path[j], at); }
+    if (j < path.length) requestAnimationFrame(next); else { endStroke(true); filling = false; refresh(); }
   };
   next();
 }
+let lastFill = null; // the last fill's way, its bands' spacing and how many strokes it took (read by the tests)
 // The outline pictures view: the categories first, each shown by one of its pictures; a category shows its pictures; one starts a new picture with it.
 const CATS = ['princesses', 'frozen', 'unicorns', 'mario', 'spongebob', 'starwars', 'pets', 'farm', 'wild', 'sea', 'garden', 'nature', 'food', 'holidays', 'vehicles', 'space', 'heroes', 'play', 'kids', 'my']; // folders in lib/pages, in this order; my: his own (owner 30 Nov: no names, four of its pictures)
 const HIDDEN = 'coloring-book-hidden-pages'; // pages the owner took out with Ctrl+tap, until they are deleted from lib/pages
@@ -898,7 +918,7 @@ function frame() {
 requestAnimationFrame(frame);
 
 // SECTION: TEST HOOKS -- read-only views for the flow tests
-window.__cb = { CW, CH, st, undoStack, get cur() { return cur; }, ready: false,
+window.__cb = { get lastFill() { return lastFill; }, holdStep: HOLD_STEP, CW, CH, st, undoStack, get cur() { return cur; }, ready: false,
   screenOf(x, y) { const r = view.getBoundingClientRect(); return [r.left + x * r.width / CW, r.top + y * r.height / CH]; },
   btn(id) { const b = document.querySelector('[data-id="' + id + '"]'); const r = b && b.getBoundingClientRect(); if (!r || !r.width) return null; /* not shown: hidden, or in a closed column */ return [r.left + r.width / 2, r.top + r.height / 2]; },
   shown(x, y) { const X = Math.round(x), Y = Math.round(y); if (X < 0 || Y < 0 || X >= CW || Y >= CH) return [0, 0, 0]; const i = (Y * CW + X) * 4, d = screen.data; return [d[i], d[i + 1], d[i + 2]]; }, // what the paper shows there
