@@ -9,7 +9,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - **Take away**: drag it onto the shelf; its picture flies back to its place there. A new item's picture follows the finger out of the shelf until the item stands in the room.
 - **Finishes**: tap an empty spot on a wall or the floor for its next finish (six each, round and round).
 - **Buttons in the corners** (his sketch; AT Icons pictures, no words; the room at full height from the left edge, the shelf takes the rest of the width, 3 items a row): top left the door (Exit: the first press shows a check, a second press while it shows leaves the game), floppy disk (keep the room: each room has its own save, a new room a new one; the room gets a black outline, then a copy of it shrinks into the floppy while the room stays) and folder (the saved rooms fill the screen as hexagons in light frames, packed like a beehive on dark grey, three a row, oldest first, after a plus tile that starts a new room; tap one to go back into it, hold one for a big bin in its middle, press the bin twice to delete it, arrow to go back); top right round arrows (undo, redo); bottom left palette (next colour theme) under the gear; bottom right one light button: each press the next of Day, Evening, Night, showing it (sun, half sun sinking behind a line hand-drawn, moon).
-- **Gear** (bottom left, above the palette, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness, outline, light wall tops, cool/warm. Starts at the owner's picks (3 Dec); a change is kept on this PC.
+- **Gear** (bottom left, above the palette, for the owner): the look settings, with words and sliders: sun, sky fill, lamp, bounced light, corner darkening, shadow softness, exposure, colour strength, glow, background (sky or grey), wall thickness, planks (A a stronger pattern, B boards twice as wide, C joints drawn dark), outline, light wall tops, cool/warm. Starts at the owner's picks (3 Dec); a change is kept on this PC.
 
 ## Rules (all numbers from the pack's own files)
 - Floor items stand on a 0.25 m grid and turn in 90 degree steps. Wall-backed items (cabinets, cookers...) that come within 0.3 m of a wall turn their back to it, stand flush, slide in 0.05 m steps and line up with a neighbour or the corner within 0.1 m.
@@ -36,11 +36,9 @@ Prototype, playable: 288 items in 9 groups, the room flush left at full height a
 ## Open
 - Lamps: each lamp also fills the room with bounced light (reflectance 0.5).
 - The pack's own glow numbers are not ported; the look is the owner's picks.
-- Planks: the pack's joints are 5 mm light lines, under a pixel at this size; his pick is open.
 - Buttons: his picks open on the bottom-edge buttons and on a checklist gate for every change he sees.
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
-- [ ] Wood planks easy to see: his pick (stronger planks pattern, wider boards, or joints drawn a pixel wide and darker); the pack's joints are 5 mm light lines, under a pixel at this size.
 - [ ] Buttons by the UI guide (his picks pending: the bottom-edge buttons, and a checklist gate on every change he sees).
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.

@@ -200,7 +200,8 @@ def f_whole_game(q):
     finger(q, (box['x'] + 6, y), (box['x'] + box['width'] * 0.8, y)); slid = shown()
     q.reload(); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); tap(q, '#b-settings'); kept = shown()
     # owner 3 Dec ("yes, add all suggestions"): sliders for a black outline on items, light wall tops and a warm or cool tint
-    want = ['sun', 'sky', 'lamp', 'bounce', 'corners', 'softness', 'exposure', 'colour', 'glow', 'background', 'walls', 'outline', 'walltops', 'tint']
+    # owner 4 Dec: "make a setting with A, B, C" for the planks
+    want = ['sun', 'sky', 'lamp', 'bounce', 'corners', 'softness', 'exposure', 'colour', 'glow', 'background', 'walls', 'planks', 'outline', 'walltops', 'tint']
     report(rows == want and slid != was and kept == slid, 'settings: the sliders, a picked look is kept', (rows, was, slid, kept))
     tap(q, '#b-settings')
     # owner 3 Dec: "Exit button with a check before leaving, as the other games have": the first press asks (the button shows a check) and
@@ -508,14 +509,19 @@ def f_floor_cover(q):  # short look test, owner 4 Dec: "make 1/3 of the floor th
     wall = px([(back + 0.0) / 2, 1.5, end]); base = px([1.5, -thick * 0.8, end])
     report(sum(abs(a - b) for a, b in zip(wall, base)) < 24, 'the slab below the cover has the wall thickness colour', (wall, base))
 
-def f_planks_seen(q):  # short look test, owner 4 Dec: "wood floor its not easy to see planks": on the planks floor the joints between boards
-    # show: luminance across the boards, lined up on the board width (a quarter of the pattern's repeat, the pack's planks picture), stands out
+def f_planks_seen(q):  # short look test, owner 4 Dec: "in the wooden floor the planks are not visible ... make a setting with A, B, C": with
+    # each pick in the settings, the joints between boards stand out on the planks floor: luminance across the boards, lined up on the board
+    # width (a quarter of the pattern's repeat, the pack's planks picture), against the floor's mean
     import io; from PIL import Image
-    shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); board = q.evaluate("()=>__dm.floorRepeat()") / 4
-    lum = lambda z: shot.getpixel(tuple(round(v) for v in scr(q, [2.2, 0, z])))
-    zs = [1.0 + 2.0 * k / 400 for k in range(401)]; mean = sum(lum(z) for z in zs) / len(zs)
-    best = max(abs(sum(lum(1.0 + ph + board * k) for k in range(int(2.0 / board))) / int(2.0 / board) - mean) for ph in [board * i / 40 for i in range(40)])
-    report(best > 3.4, 'the planks joints stay sharp far away', round(best, 1))  # measured: plain far copies 2.8, filtered along the slant 3.8
+    res = {}
+    for pick in ('A', 'B', 'C'):
+        tap(q, '#b-settings'); q.click('#settings [data-setting=planks] button:text-is("%s")' % pick); tap(q, '#b-settings'); q.wait_for_timeout(300)
+        shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); board = q.evaluate("()=>__dm.floorRepeat()") / 4
+        lum = lambda z: shot.getpixel(tuple(round(v) for v in scr(q, [2.2, 0, z])))
+        n = int(2.0 / board); zs = [1.0 + 2.0 * k / 400 for k in range(401)]; mean = sum(lum(z) for z in zs) / len(zs)
+        res[pick] = (round(board, 3), round(max(abs(sum(lum(1.0 + ph + board * k) for k in range(n)) / n - mean) for ph in [board * i / 40 for i in range(40)]), 1))
+    # A: a stronger pattern, its joints stand out; B: boards twice as wide; C: joints drawn dark (measured: the pack's look 2.8)
+    report(res['A'][1] > 6 and abs(res['B'][0] - 2 * res['C'][0]) < 0.003 and res['B'][1] > 3 and res['C'][1] > 6, 'the planks setting A, B, C', res)
 
 def f_cover_pattern(q):  # short look test, owner 4 Dec: the slab's side "is wrong, continue the pattern": on the cover band of the front
     # side, each tile or board meeting the edge carries straight down: across the side, light and dark are the same high and low in the band

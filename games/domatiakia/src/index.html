@@ -91,6 +91,7 @@ const SETTINGS = [
   {key:"glow", label:"Glow", min:0, max:1, step:0.02, def:0.02},                      // bloom (three.js UnrealBloomPass), its strength
   {key:"background", label:"Background", choices:["Sky","Grey"], def:"Grey"},       // the preset's sky, or one calm grey
   {key:"walls", label:"Wall thickness", min:1, max:4, step:0.25, def:2},           // the pack's wall thickness times this, inner face kept
+  {key:"planks", label:"Planks", choices:["A","B","C"], def:"C"},   // owner 4 Dec, the planks floor: A a stronger pattern, B boards twice as wide, C joints drawn dark
   // owner 3 Dec ("yes, add all suggestions"), each starting off
   {key:"outline", label:"Outline (px)", min:0, max:6, step:0.5, def:0},           // a black line round the outside of every item, its width
   {key:"walltops", label:"Light wall tops", min:0, max:1, step:0.05, def:0},     // a light cap on the walls' tops, how strong
@@ -203,7 +204,7 @@ const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
     .replace("#include <uv_vertex>","#include <uv_vertex>\nvP1=uv1; vP2=uv2; vCol=vec4(toSRGB(color.rgb),color.a); vW=(modelMatrix*vec4(position,1.0)).xyz;");
   sh.fragmentShader = sh.fragmentShader.replace("#include <common>",`#include <common>
       uniform sampler2D patterns; uniform float periods[16]; uniform vec4 finUpper; uniform vec4 finLower; uniform float patternScale; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol; varying vec3 vW;
-      uniform float coverSlice, coverStrength, coverDepth;
+      uniform float coverSlice, coverStrength, coverDepth, coverScale, coverJoints;
       vec2 cellSt(float c){ return vec2((mod(c,8.0)+0.5)/8.0, 1.0-(floor(c/8.0)+0.5)/8.0); }
       float patternLevel(float slice, vec2 t, int L){ vec2 S=vec2(textureSize(patterns,L))/4.0, corner=vec2(mod(slice,4.0),3.0-floor(slice/4.0))*S, p=t*S-0.5, i=floor(p), f=p-i;
         #define PX(d) texelFetch(patterns, ivec2(corner+mod(i+d,S)), L).r
@@ -228,11 +229,15 @@ const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
       vec2 at=vec2(vP1.x, vP1.y-1.0);
       #ifdef FLOOR
       if(vW.y>-coverDepth-0.001){ slice=coverSlice; strength=coverStrength; at=vW.xz;   /* by place on the floor: on the sides each tile or board carries straight down */
-        for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01)*patternScale; }
+        for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01)*patternScale*coverScale; }
       #endif
       vec2 r=at/per, t=fract(r); t=vec2(t.x,1.0-t.y);
       float pv=patternAt(slice,t,r);
       vec3 col=mix(texture2D(map,stA).rgb, texture2D(map,stB).rgb, pv*strength);
+      #ifdef FLOOR
+      if(coverJoints>0.5&&vW.y>-0.001){ float b=r.y*4.0, q=abs(fract(b+0.5)-0.5), w=fwidth(b), h=max(${(PLANKS_JOINT/2).toFixed(4)},w*${(PLANKS_JOINT_PX/2).toFixed(2)});
+        col*=mix(1.0,${PLANKS_JOINT_DARK.toFixed(2)},1.0-smoothstep(h-w*0.5,h+w*0.5,q)); }
+      #endif
       float ao=vCol.r; col*=mix(${AO_MIN.toFixed(2)},1.0,ao*ao*(3.0-2.0*ao));
       float value=max(max(col.r,col.g),max(col.b,0.02)); col=clamp(col*(1.0+${EDGE_LIGHT.toFixed(2)}*vCol.a/value),0.0,1.0);
       diffuseColor.rgb=col;`);
@@ -243,7 +248,15 @@ const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
 // with no edge ring at each piece; 3. the cover is the top COVER_PART of the floor's depth, the pack's dark base below it
 const ANISO = 4;   // points averaged along a floor pixel's long side (the floor's pattern filtering)
 const COVER_PART = 1/3;
-const FLOOR_COVER = {coverSlice:{value:0}, coverStrength:{value:0}, coverDepth:{value:0}};
+const FLOOR_COVER = {coverSlice:{value:0}, coverStrength:{value:0}, coverDepth:{value:0}, coverScale:{value:1}, coverJoints:{value:0}};
+// the planks floor (owner 4 Dec: "the planks are not visible ... make a setting with A, B, C"): its joints are the pack picture's 6 of 512 rows
+// at each quarter, under a pixel here; A: its pattern PLANKS_A times stronger; B: boards twice as wide; C: each joint drawn PLANKS_JOINT_DARK
+// darker and at least PLANKS_JOINT_PX wide on screen (its line coverage from the pixel's own size, the standard smooth line)
+const PLANKS_A = 3, PLANKS_JOINT_DARK = 0.6, PLANKS_JOINT_PX = 1.5, PLANKS_JOINT = 6/512*4;   // the last: the pack's joint width, in boards
+let floorCover=null;   // the floor finish's cover (coverOf), set with the room
+function applyCover(){ const pl=look.floor==="Planks"? settings.planks : null;
+  FLOOR_COVER.coverSlice.value=floorCover.slice; FLOOR_COVER.coverStrength.value=Math.min(1,floorCover.strength*(pl==="A"?PLANKS_A:1));
+  FLOOR_COVER.coverScale.value=pl==="B"?2:1; FLOOR_COVER.coverJoints.value=pl==="C"?1:0; }
 MAT.patterned.onBeforeCompile=patternedLook({value:1}); MAT.floor.onBeforeCompile=patternedLook({value:FLOOR_PATTERN_SCALE}); MAT.floor.defines={FLOOR:""};
 MAT.floor.customProgramCacheKey=()=>"floor";
 const ghostMat = (rgba)=>new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(rgba[0],rgba[1],rgba[2],THREE.SRGBColorSpace), transparent:true, opacity:rgba[3], depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1});
@@ -308,7 +321,7 @@ async function buildRoom(){
   const thick=IN-outer, stretch=(W+IN-outer)/W; FLOOR_COVER.coverDepth.value=thick*COVER_PART;
   for(let x=0;x<W;x+=2) for(let z=0;z<D;z+=2) piece("Floor_"+look.floor+"_2m",outer+x*stretch,outer+(z+2)*stretch,0).scale.set(stretch,1,stretch);
   const cover=coverOf(room.children[room.children.length-1]), wall=wallBodyCell(), e=0.0005, lo=outer-e, hi=W+IN+e;   // the boxes' sides just outside the pieces'
-  FLOOR_COVER.coverSlice.value=cover.slice; FLOOR_COVER.coverStrength.value=cover.strength;
+  floorCover=cover; applyCover();
   slabBox("Slab_Cover",lo,hi,lo,hi,-thick*COVER_PART,-e,cover.uv,cover.uv2); slabBox("Slab_Base",lo,hi,lo,hi,-thick,-thick*COVER_PART,wall,wall);   // owner 4 Dec: "the black
   // subfloor ... has to have the same color as the wall thickness"
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
@@ -712,7 +725,7 @@ async function applySettings(){
   glow.enabled=SCREEN_EFFECTS&&settings.glow>0; glow.strength=settings.glow;
   itemOutline.enabled=SCREEN_EFFECTS&&settings.outline>0; itemOutline.uniforms.width.value=settings.outline*renderer.getPixelRatio();
   colourGrade.enabled=settings.colour!==1||settings.tint!==0; colourGrade.uniforms.amount.value=settings.colour; colourGrade.uniforms.tint.value=settings.tint;
-  WALL_TOP.visible=settings.walltops>0; WALL_TOP.opacity=settings.walltops;
+  WALL_TOP.visible=settings.walltops>0; WALL_TOP.opacity=settings.walltops; if(floorCover) applyCover();
   if(room.children.some(o=>o.userData.piece&&o.userData.piece.startsWith("Wall_")&&o.scale.z!==settings.walls)){ await buildRoom(); layout(); }
   setLight(look.light);                                     // sun, sky fill, background, lamps, bounced light
 }
@@ -772,7 +785,7 @@ addEventListener("resize",()=>{ layout(); render(); });
 window.__dm = {
   ready:false,
   items:()=>placed.map(p=>({uid:p.uid,id:p.id,at:p.at,on:p.at==="surface"?byUid(p.parent).id:null,wall:p.wall||null,r:p.r,pos:pose(p),shown:!!p.obj})),
-  look:()=>({...look}), floorRepeat:()=>DATA.periods[FLOOR_COVER.coverSlice.value]*FLOOR_PATTERN_SCALE, floorCover:()=>FLOOR_COVER.coverDepth.value, canUndo:()=>undoStack.length>0, canRedo:()=>redoStack.length>0,
+  look:()=>({...look}), floorRepeat:()=>DATA.periods[FLOOR_COVER.coverSlice.value]*FLOOR_PATTERN_SCALE*FLOOR_COVER.coverScale.value, floorCover:()=>FLOOR_COVER.coverDepth.value, canUndo:()=>undoStack.length>0, canRedo:()=>redoStack.length>0,
   screenOf:(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).project(camera), r=renderer.domElement.getBoundingClientRect(); return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]; },
   topOf:(uid,s=0)=>{ const p=byUid(uid), c=C(p), q=pose(p), rr=surfRect(c,s), o=turnXZ((rr.x0+rr.x1)/2,(rr.z0+rr.z1)/2,q.r); return [q.x+o.x,q.y+c.surfaces[s].height,q.z+o.z]; },
   drawnItems:()=>scene.children.filter(o=>o.children.length&&(()=>{ let f=false; o.traverse(m=>{ if(m.userData.item) f=true; }); return f; })()).length,
