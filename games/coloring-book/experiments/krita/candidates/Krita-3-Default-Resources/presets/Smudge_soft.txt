@@ -1,7 +1,7 @@
 engine = colorsmudge
 ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
 ColorRateUseCurve = true
-ColorRateValue = 0.5
+ColorRateValue = 1
 CompositeOp = normal
 GradientSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
 GradientUseCurve = true
@@ -16,7 +16,7 @@ OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;8.07527e-31,
 OpacityUseCurve = true
 OpacityValue = 1
 OpacityVersion = 2
-PressureColorRate = false
+PressureColorRate = true
 PressureGradient = false
 PressureMirror = false
 PressureOpacity = false

@@ -77,28 +77,16 @@ Every check passes. A commit that changes the game must name its flow (`Flow: co
 
 ## Now
 
-His final Krita brush set is the game's brushes, on plain paper, in tools and brush rows he arranges; every brush paints the size circle's width. Wet paint is the Krita core's (no running watercolour).
+His final Krita brush set is the game's brushes, on plain paper, in tools and brush rows he arranges; every brush paints the size circle's width. Wet brushes are Krita's own colour smudge: the bucket is the whole stroke's opacity, pressure is the finger's speed, a brush never runs dry; every smudge brush of his set lays its own colour (blenders' colour switched on in their presets, 4 Dec).
 
 ## Open
 
 - Outline pictures (30 Nov, no tests by his choice): lines on top, areas numbered when a page opens, lock and bucket modes (OUTLINE section); any brush that paints through pass() is kept inside the area. Wet watercolour that keeps running after a stroke is not kept inside the area. His 1259 pages are in 19 categories, sorted by their names; Ctrl+tap on a page (for him only) takes it out on this PC and logs `DELETE lib/pages/...` in the console, so it can be deleted from the repo; the game file is about 29 MB with them inside.
 
-Do next, in this order (his words are in the Task list): wet paint (the 4 Dec items, first); the 7 markers, modelled from scratch (none is right yet); the marks after undo (cause unknown: not reproduced with any tool's first brush, with or without a guide picture; his shot shows specks at a fill's edge); every brush as on the candidates page; faster wet brushes. Asked of him, no answer yet: which brush showed the undo marks.
+Do next, in this order (his words are in the Task list): the 7 markers, modelled from scratch (none is right yet); every brush as on the candidates page; faster wet brushes.
 
 ## Task list
 
-- Wet paint (4 Dec). Kept as "kind of OK": the paint supply (bucket = how much the brush holds; it lays less as it empties), picked-up colour mixes into the tips without adding paint, the tips go back to the brush's own colour halfway in 200 px while the brush holds more than its tips. Test on the wet-brushes page (map above). Still wrong, all his points:
-  - Mix and carry per brush: proposed pickup from each brush's Krita Smudge Length and carry from its Color Rate; waiting for his yes.
-  - A full bucket seems to have endless paint (it halves only every 1500 px, never empties); a low bucket that picks up colour then also seems endless.
-  - Paint amount: a full bucket at the biggest size must cover the whole page (an A4 page of the game); smaller sizes hold less, in proportion to size. Running out must start earlier and fade over a longer distance, never stop suddenly, and never turn into see-through pale circles.
-  - A brush entering other paint must not push that colour out behind itself (blue came out on the white behind the brush): each bristle carries only what it touched.
-  - Bare paper is not paint: a brush must never pick up white or take paint off (a black bubble brush going from black onto white painted white).
-  - Picking up must be real: the brush picks up any wet paint, its own included, and what it picks up leaves the paper (so no paint from nothing).
-  - Black over blue barely shows; mixes over blue (black bubbles over blue) look wrong.
-  - Splat mix cells: dragging out of its own blob left square chunks of paint (cause: scattered dabs counted as distance moved; a fix tried in this chat).
-  - The wet_touch test fails on this version for Clooms dirty dry brush and Clooms fine dry drawing (red picked up stays as strong further on); committed with the check off.
-  - The brush of his first picture (black brush that grazed red then painted red on bare paper) was most likely GDquest OilPaint.
-- Undo (4 Dec): after the first undo, every stroke shows odd marks along it while it is painted, gone when it ends.
 - Brushes (3 Dec): every brush must paint as on `experiments/candidates.html` (where he chose them), only at its circle size. Check all 136 against the candidates page at every speed setting and every size.
 - Markers (3 Dec; 4 Dec: still no marker right): all 7 brushes of the marker tool paint wrongly; each must take the paper texture, darken when a stroke goes back over itself without lifting, have darker outer edges (coffee ring) and darken where it crosses dry earlier ink.
 - Fast strokes (3 Dec): the heaviest brushes (memileo knives, Fur Comb Blend, Clooms fine dry drawing) paint slower than a fast hand and finish after the lift; make the wet-brush painting faster.

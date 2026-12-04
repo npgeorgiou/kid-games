@@ -923,7 +923,6 @@ const KritaBrush = (() => {
       },
     };
   }
-  const LOAD = { GIVE: 4.6e-4, TAKE: 0.004, SURF: 0.3, CARRY: 0.0035 };  // per pixel the brush moves: a full load halves in 1500 px; a band of other paint 75 px wide turns its colour about halfway (by eye); the outer 0.3 of a load mixes; the tips are renewed from inside so a mixed colour fades halfway in 200 px (owner 4 Dec: it travelled too far)
   function smudgeOp(s, target, assets, stroke) {  // KisColorSmudgeOp with KisColorSmudgeStrategyMaskLegacy, worked in a precise (float) copy of the layer
     // The precise copy holds each pixel as Mixbox's latent (its pigments, what they miss) and alpha, made the first time the stroke touches the pixel:
     // every blend below is then a straight blend of latents, which is how Mixbox mixes, and a pixel goes back to 8-bit colour once per dab that changes it.
@@ -931,17 +930,13 @@ const KritaBrush = (() => {
     const LP = stroke.latent ||= new Float32Array(W * H * 7), made = stroke.made ||= new Uint8Array(W * H);  // KisOverlayPaintDeviceWrapper: the layer in a precise colour space
     const before = stroke.before ||= new Float32Array(W * H * 7);  // the paint that was there when the stroke began: what the brush can take up (not the paint it just laid)
     const RGB = [0, 0, 0], latentOf = (rgb, a, out, o) => { toLatent(rgb, out, o); out[o + 6] = a; };
-    // The paint on the brush (owner 27 Nov, in place of Krita's fresh paint at every dab, which covers whatever was mixed; the game's two-way paint transfer,
-    // as ArtRage and Rebelle do it, ../src/index.html MODEL part 2):
-    // 1. The brush holds a load of paint (the bucket level), its colour first the chosen one.
-    // 2. Each dab gives some of the load to the paper (Krita's colour rate is how much of the dab is the brush's paint), less as the load runs low.
-    // 3. The tips (the outer SURF of the load) take some of the paint they smear, mixed as pigment, so the brush's colour turns with what it passed
-    //    through; taking colour never adds paint (owner 4 Dec: an empty brush got endless paint from the blue). While the brush holds more than its
-    //    tips, the paint inside, its own colour, renews them, so a mixed colour fades back (owner 4 Dec: a black brush that touched red kept painting red).
-    // 4. Over clean paper the brush lays the paint it holds (below, in paintAt).
-    const PL = stroke.brushPaint ||= (() => { const l = new Float32Array(7); latentOf(target.color.map(v => v / 255), 1, l, 0); return l; })();  // the load's colour
-    const own = stroke.ownPaint ||= Float32Array.from(PL);  // the paint inside the brush: the chosen colour
-    stroke.load ??= stroke.paintLoad;
+    // Krita's own colour smudge (owner 4 Dec: "don't deviate from Krita"), with the chosen colour as its fresh paint; pressure is the finger's speed, acting
+    // through each preset's own settings, and:
+    // 1. The opacity (the bucket) is the whole stroke's, as Krita's opacity slider gives a stroke (owner 4 Dec: "not per dab"): the stroke is worked at full
+    //    opacity and laid over the paint before it at the most opacity it reached at each pixel.
+    // 2. Over clean paper the brush lays its colour (owner 1 Dec: wet brushes painted nothing).
+    const PL = stroke.brushPaint ||= (() => { const l = new Float32Array(7); latentOf(target.color.map(v => v / 255), 1, l, 0); return l; })();  // the brush's colour
+    const cover = stroke.cover ||= new Float32Array(W * H), shownP = new Float32Array(7);  // 1. the most opacity the stroke reached at each pixel
     let lastCenter = null;
     const latents = stroke.latents ||= new Map();
     const at = (X, Y) => {  // the pixel's place in the precise copy, made from the layer when first needed
@@ -976,22 +971,6 @@ const KritaBrush = (() => {
       mixed(); const prev = Float32Array.from(out); let left = n - minSamples;
       while (left > 0) { const batch = Math.min(left, 16); for (let i = 0; i < batch; i++) sample(); mixed(); let diff = 0; for (let k = 0; k < 7; k++) { diff = Math.max(diff, Math.abs(out[k] - prev[k])); prev[k] = out[k]; } if (diff * 255 <= 2) break; left -= batch; }
     }
-    function take(x, y, dab, run) {  // part 3: the load takes the paint that was under the dab before this stroke (masked), as the game's oil and acrylic do (tip.rgb = mix(tip, picture, wt))
-      const sum = new Float64Array(7); let w = 0;
-      for (let j = 0; j < dab.h; j++) for (let i = 0; i < dab.w; i++) {
-        const a = dab.a[j * dab.w + i], X = x + i, Y = y + j; if (!a || X < 0 || Y < 0 || X >= W || Y >= H) continue; const q = at(X, Y), m = a / 255 * before[q + 6]; if (!m) continue;
-        for (let k = 0; k < 6; k++) sum[k] += before[q + k] * m; w += m;
-      }
-      if (!w) return;
-      const got = Math.min(1, w / (dab.w * dab.h)) * (1 - Math.exp(-LOAD.TAKE * run)), share = got / (Math.min(stroke.load, LOAD.SURF) + got);  // only the paint on the outside of the bristles mixes
-      for (let k = 0; k < 6; k++) PL[k] += (sum[k] / w - PL[k]) * share;
-    }
-    function give(run) {  // part 2: the share of the dab that is the brush's paint, scaled by how full the brush is; the load goes down by what it gave
-      const full = Math.min(1, stroke.load / LOAD.SURF), gave = stroke.load * (1 - Math.exp(-LOAD.GIVE * run));
-      const back = stroke.load > LOAD.SURF ? 1 - Math.exp(-LOAD.CARRY * run) : 0;  // part 3: the inside, while it has paint, renews the tips
-      for (let k = 0; k < 6; k++) PL[k] += (own[k] - PL[k]) * back;
-      stroke.load -= gave; return full;
-    }
     let blend = new Float32Array(0);
     return {
       spacing(info) { return spacingOf(s, brush, checked(s.size, info), rotationOf(s.rotation, info), info); },
@@ -1009,23 +988,20 @@ const KritaBrush = (() => {
         const { x, y, dab } = fetch(d, pos, info, 1), center = [x + dab.w / 2, y + dab.h / 2], n = dab.w * dab.h;
         if (!lastCenter) { lastCenter = center; return spacing; }
         const src = { x: x + Math.round(lastCenter[0] - center[0]), y: y + Math.round(lastCenter[1] - center[1]) };
-        const run = Math.hypot(center[0] - lastCenter[0], center[1] - lastCenter[1]) + 1e-6; lastCenter = center;  // how far the brush moved since the last dab
+        lastCenter = center;
         const colorRate = sm.colorRate.on ? sizeLike(sm.colorRate, info) : 0, smudgeRate = sm.rate.on ? sizeLike(sm.rate, info) : 1, maxSmudge = sm.rate.value, opacity = sizeLike(s.opacity, info);
         // Krita 5's new engine (SmudgeRateUseNewEngine, KisColorSmudgeStrategyBase::blendBrush): the paint under the dab, the smeared paint over it at the smudge
         // rate, the fresh paint over that at the colour rate squared, all copied through the mask; the legacy engine copies at the smudge rate instead
         const fresh = sm.newEngine, clamp1 = v => Math.min(1, Math.max(0, v));
-        const crOpacity = clamp1(fresh ? colorRate * colorRate * opacity : Math.max(1 - maxSmudge, 0.2) * colorRate * opacity), finalOpacity = fresh ? 1 : clamp1(smudgeRate * opacity);
-        const smear = clamp1((sm.dulling ? 0.8 : 1) * smudgeRate * opacity);
-        take(x, y, dab, run);
-        // 4. (owner 1 Dec: wet brushes painted nothing) The paper is clean paper, not a hole: where the brush passes over nothing it still lays the paint
-        //    it holds, as full as the brush is; the paint it smears lies over that, and the fresh paint (colour rate) over both.
-        const full = give(run), mixIn = crOpacity * full, under = new Float32Array(7);
+        const crOpacity = clamp1(fresh ? colorRate * colorRate : Math.max(1 - maxSmudge, 0.2) * colorRate), finalOpacity = fresh ? 1 : clamp1(smudgeRate);  // opacity: the stroke's (1)  // opacity: once per stroke (3)
+        const smear = clamp1((sm.dulling ? 0.8 : 1) * smudgeRate);
+        // 2. The paper is clean paper, not a hole: where the brush passes over nothing it lays its colour; the smear lies over that, and the fresh paint (colour rate) over both.
+        const mixIn = crOpacity, under = new Float32Array(7);
         const onBrush = (out, o, src, so) => {
-          if (full >= 1) { const t = src[so + 6] * (1 - mixIn); for (let k = 0; k < 6; k++) out[o + k] = PL[k] + (src[so + k] - PL[k]) * t; out[o + 6] = 1; return; }  // a full brush: the same two overs in one step
-          for (let k = 0; k < 6; k++) out[o + k] = PL[k]; out[o + 6] = full; overF(out, o, src, so, src[so + 6]); overF(out, o, PL, 0, mixIn); };
+          const t = src[so + 6] * (1 - mixIn); for (let k = 0; k < 6; k++) out[o + k] = PL[k] + (src[so + k] - PL[k]) * t; out[o + 6] = 1; };  // a full brush: the same two overs in one step
         const here = new Float32Array(7);
         const onPaper = (out, o, X, Y, src, so) => {  // the new engine: the paper's paint (on the brush's own over clean paper), then the smear, then fresh paint
-          read(X, Y, here, 0); for (let k = 0; k < 6; k++) out[o + k] = PL[k]; out[o + 6] = full;
+          read(X, Y, here, 0); for (let k = 0; k < 6; k++) out[o + k] = PL[k]; out[o + 6] = 1;
           overF(out, o, here, 0, here[6]); overF(out, o, src, so, src[so + 6] * smear); overF(out, o, PL, 0, mixIn); };
         const dc = sm.dulling ? new Float32Array(7) : null;
         if (dc && !fresh) { dullingColor({ ...src, w: dab.w, h: dab.h }, radius, under); onBrush(dc, 0, under, 0); }
@@ -1044,15 +1020,16 @@ const KritaBrush = (() => {
           const [i0, i1] = span(j), Y = y + j;
           for (let i = i0, k = j * dab.w + i0; i < i1; i++, k++) {
             const m = dab.a[k] / 255 * finalOpacity; if (m <= 0) continue;
-            const X = x + i, o = at(X, Y), B = dc && !fresh ? dc : blend, b = dc && !fresh ? 0 : k * 7;
+            const X = x + i, o = at(X, Y), B = dc && !fresh ? dc : blend, b = dc && !fresh ? 0 : k * 7, q = Y * W + X; cover[q] = Math.max(cover[q], opacity);
             if (sm.smearAlpha) {  // KoCompositeOpCopy2: a premultiplied blend, its colour share taken as pigment
               const da = LP[o + 6], ba = B[b + 6], na = da + (ba - da) * m;
               if (m >= 1) for (let c = 0; c < 7; c++) LP[o + c] = B[b + c];
               else if (na > 0) { lerp(LP, o, B, b, ba * m / na); LP[o + 6] = na; }
               else LP[o + 6] = 0;
             } else overF(LP, o, B, b, B[b + 6] * m);
-            poly(LP[o], LP[o + 1], LP[o + 2], RGB); const p = (Y * W + X) * 4;  // back to the layer's 8-bit colour
-            for (let c = 0; c < 3; c++) D[p + c] = Math.round(255 * Math.min(1, Math.max(0, RGB[c] + LP[o + 3 + c]))); D[p + 3] = Math.round(255 * LP[o + 6]);
+            for (let c = 0; c < 7; c++) shownP[c] = before[o + c]; overF(shownP, 0, LP, o, LP[o + 6] * cover[q]);  // 1. the stroke at its opacity over the paint before it
+            poly(shownP[0], shownP[1], shownP[2], RGB); const p = q * 4;  // back to the layer's 8-bit colour
+            for (let c = 0; c < 3; c++) D[p + c] = Math.round(255 * Math.min(1, Math.max(0, RGB[c] + shownP[3 + c]))); D[p + 3] = Math.round(255 * shownP[6]);
           }
         }
         if (s.tip.lightnessMap && dab.light) {  // KisColorSmudgeStrategyLightness: the dab's own grey goes over the layer's height map (impasto)
@@ -1085,6 +1062,7 @@ const KritaBrush = (() => {
     let n = 0, d = 1;
     return max => { const x = d - n; if (x === 1) { n = 1; d *= base; } else { let y = Math.floor(d / base); while (x <= y) y = Math.floor(y / base); n = (base + 1) * y - x; } return Math.floor((n * max + Math.floor(d / 2)) / d); };
   }
+
 
   // SECTION: STROKE -- KisToolFreehandHelper (no smoothing, airbrush timer), KisPaintOpUtils::paintLine and paintFan, KisDistanceInformation
   function painterOf(s, target, assets, stroke) {  // one paint op with its own distance information (KisFreehandStrokeInfo)
@@ -1157,14 +1135,13 @@ const KritaBrush = (() => {
   }
   // A stroke: layer is the paper's ImageData; s the brush; color [r, g, b]; assets the decoded tips and textures; pressure 0..1 for the whole stroke;
   // pressure 'speed': each point's pressure is the finger's speed (owner's edict 1 Dec: slower presses harder), as the game's speedPress, smoothed
-  // over distance. paintLoad 0..1 how much paint a wet (smudge) brush holds (the game's bucket level).
   // down(x, y, t, from) starts it (from: where the mouse hovered before, for the first dab's angle), move(x, y, t) for each finger move,
   // tick(t) each frame (the airbrush), shown(view) draws what changed, end() finishes it.
   const BAND = 16;  // rows a shown box spans at most
   const SPEED_REACH = 30;  // px of finger travel the speed is smoothed over
   const SPEED_CURVE = { from: 8700, to: 15000, low: 0, ease: 1.2 };  // his own settings (owner 2 Dec export)  // owner 1 Dec: full pressure up to `from` px/s, the lowest from `to` on, a smooth step between (smoothstep, flat at both ends), its way through bent by `ease` (t^ease: above 1 the drop starts more gently); he sets them on the tools page
   const SPEED_SETTINGS = [['from', 'Drop starts at (px/s)', 0, 15000, 100], ['to', 'Lowest reached at (px/s)', 100, 15000, 100], ['low', 'Lowest pressure', 0, 1, 0.05], ['ease', 'Gentle start', 0.3, 4, 0.1]];  // his sliders for them: key, label, lowest, highest, step
-  function stroke(layer, s, color, assets, pressure = 1, paintLoad = 1) {
+  function stroke(layer, s, color, assets, pressure = 1) {
     const W = layer.width, H = layer.height, L = layer.data, dirty = [W, H, -1, -1], dirtyRows = new Int32Array(H * 2).fill(-1);  // the box changed since last shown, and each row's changed [first, last] pixel
     const markRow = (y, x0, x1) => {
       if (y < 0 || y >= H || x1 < x0) return; const r = y * 2;
@@ -1177,7 +1154,7 @@ const KritaBrush = (() => {
     const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_REACH)); }
       const t = Math.min(1, Math.max(0, ((speed || 0) - SPEED_CURVE.from) / Math.max(1, SPEED_CURVE.to - SPEED_CURVE.from))) ** SPEED_CURVE.ease;
       return 1 - (1 - SPEED_CURVE.low) * t * t * (3 - 2 * t); };  // owner 1 Dec (the sudden-drop number was "unnatural": it moved which speeds drop): each number now moves one thing
-    const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad, bySpeed };
+    const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed };
     const wash = (s.wash || s.dye) && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer; dye always (its passes are counted there: owner 2 Dec, every marker)
     const strokeLayer = wash ? new Uint8ClampedArray(W * H * 4) : null, maskLayer = wash && s.masking ? new Uint8Array(W * H) : null;  // the mask: alpha only (KisMaskingBrushRenderer's Alpha8 device)
     const passes = wash && s.dye ? dyePasses(W, H, u8(s.opacity.value)) : null;
@@ -1185,7 +1162,7 @@ const KritaBrush = (() => {
     const layerOpacity = u8(s.opacity.value);  // the stroke layer goes on the layer at the preset's opacity
     const painters = [painterOf(s, { data: wash ? strokeLayer : L, W, H, color, mode: wash ? 'wash' : s.compositeOp, indirect: wash, passes, dirty: markDirty }, assets, shared)];
     if (maskLayer) {  // the masking brush: its own preset, white dabs in wash mode on the mask, sized from the main brush (createMaskingSettings)
-      const ms = s.masking.settings, mshared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, paintLoad, bySpeed };
+      const ms = s.masking.settings, mshared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed };
       if (s.masking.useMasterSize) {
         const main = s.tip.type === 'auto_brush' ? s.tip.gen.diameter : (assets[s.tip.file].gih ? assets[s.tip.file].gih.cells[0].w : (assets[s.tip.file].gbr || assets[s.tip.file].image).w) * s.tip.scale;
         const size = Math.min(1000, s.masking.coeff * main);
@@ -1226,13 +1203,16 @@ const KritaBrush = (() => {
         dirty[0] = W; dirty[1] = H; dirty[2] = dirty[3] = -1;
         for (let band = y0; band <= y1; band += BAND) {  // a band's box is only as wide as its rows changed: a turned tip's corners are not drawn again
           let bx0 = W, bx1 = -1, by0 = -1, by1 = -1;
-          for (let y = band; y <= Math.min(y1, band + BAND - 1); y++) {  // each changed row: the layer's pixels copied at once, then the stroke layer merged where it has paint
+          for (let y = band; y <= Math.min(y1, band + BAND - 1); y++) {  // the band's box: as wide as its rows changed
             const a = Math.max(0, dirtyRows[y * 2]), b = Math.min(W - 1, dirtyRows[y * 2 + 1]); dirtyRows[y * 2] = dirtyRows[y * 2 + 1] = -1; if (b < a) continue;
-            const r0 = (y * W + a) * 4, r1 = (y * W + b + 1) * 4; V.set(L.subarray(r0, r1), r0);
-            if (wash) for (let i = r0; i < r1; i += 4) if (strokeLayer[i + 3] || (passes && passes.layered(i >> 2))) mergePixel(V, i);
             bx0 = Math.min(bx0, a); bx1 = Math.max(bx1, b); if (by0 < 0) by0 = y; by1 = y;
           }
-          if (bx1 >= bx0) boxes.push([bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1]);
+          if (bx1 < bx0) continue;
+          for (let y = by0; y <= by1; y++) {  // every pixel of the box is made fresh from the layer, then the stroke layer merged where it has paint (owner 4 Dec: after an undo,
+            const r0 = (y * W + bx0) * 4, r1 = (y * W + bx1 + 1) * 4; V.set(L.subarray(r0, r1), r0);  // the box's unchanged corners showed the undone paint while painting)
+            if (wash) for (let i = r0; i < r1; i += 4) if (strokeLayer[i + 3] || (passes && passes.layered(i >> 2))) mergePixel(V, i);
+          }
+          boxes.push([bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1]);
         }
         return boxes;
       },
@@ -1299,7 +1279,7 @@ const KritaBrush = (() => {
     for (const b of [s, s.masking && s.masking.settings]) if (b && !b.marker && b.tip.type !== 'auto_brush') { const tip = brushOf(b, assets); if (tip.cells) for (const c of tip.cells) left.push(() => { c.pyr ||= pyramid(c.img); const own = c.pyr.nearest(tip.scale); c.pyr.level(own); for (let i = Math.max(0, own - 1); i < c.pyr.count; i++) left.push(() => c.pyr.level(i)); }); }  // one size up (a slow finger presses wider) and every smaller one
     return () => { const next = left.shift(); if (!next) return false; next(); return true; };
   }
-  // The everyday settings a player changes (owner's edicts 1 Dec): the size buttons are Krita's size; the bucket is how much paint.
+  // The everyday settings a player changes (owner's edicts 1 Dec): the size buttons are Krita's size; the bucket is the stroke's opacity.
   const tipWidth = (s, assets) => { const a = assets[s.tip.file]; return a.gih ? a.gih.cells[0].w : (a.gbr || a.image).w; };  // a picture tip's own width in pixels
   function sizeOf(s, assets) {  // Krita's size: the auto tip's diameter, the picture tip's scale times its width, the spray's or quick brush's diameter
     return s.marker ? s.marker.diameter : s.spray ? s.spray.diameter : s.tip.type === 'auto_brush' ? s.tip.gen.diameter : tipWidth(s, assets) * s.tip.scale;
@@ -1308,9 +1288,8 @@ const KritaBrush = (() => {
     if (s.marker) s.marker.diameter = v; else if (s.spray) { s.spray.diameter = v; s.sprayStep = v * 0.5 > 1 ? v * 0.5 * s.spray.spacing : 1; }  // KisSprayOpOption: the step follows the diameter
     else if (s.tip.type === 'auto_brush') s.tip.gen.diameter = v; else s.tip.scale = v / tipWidth(s, assets);
   }
-  function useBucket(s, opacity, level) {  // a bucket filled to level 0..1: the brush's opacity is that share of `opacity` (full is solid, a third see-through); a wet brush
-    s.opacity.value = opacity * level;     // also lays that share of fresh colour against mixing with what is under it (Krita's colour rate), and holds that much paint (stroke's paintLoad)
-    if (s.smudge) { s.smudge.colorRate.on = true; s.smudge.colorRate.value = level; s.smudge.rate.on = true; }
+  function useStrength(s, opacity) {  // the brush's opacity: its preset's times his full strength times the bucket's level (owner 4 Dec: the bucket is only opacity)
+    s.opacity.value = opacity;
   }
   const unzip = async url => new Uint8Array(await new Response((await fetch(url)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   async function decodeAsset(name, url) {  // a tip or texture from its data URL: GIMP brushes (gbr, gih; gzipped) read by readGbr / readGih, pictures (png, svg) to pixels
@@ -1321,5 +1300,5 @@ const KritaBrush = (() => {
     return { image: { w: c.width, h: c.height, px: x.getImageData(0, 0, c.width, c.height).data } };
   }
   const mixboxFrom = async b64 => useMixbox(await unzip('data:application/gzip;base64,' + b64));  // Mixbox's table as gzipped RGB bytes
-  return { fromPreset, stroke, prepare, warm, readGbr, readGih, useMixbox, mixboxFrom, modulateLightness, speedCurve: SPEED_CURVE, speedSettings: SPEED_SETTINGS, sizeOf, resize, useBucket, decodeAsset };
+  return { fromPreset, stroke, prepare, warm, readGbr, readGih, useMixbox, mixboxFrom, modulateLightness, speedCurve: SPEED_CURVE, speedSettings: SPEED_SETTINGS, sizeOf, resize, useStrength, decodeAsset };
 })();

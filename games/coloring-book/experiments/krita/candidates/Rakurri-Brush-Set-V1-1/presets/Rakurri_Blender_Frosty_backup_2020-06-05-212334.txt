@@ -2,7 +2,7 @@ engine = colorsmudge
 ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.124372,0.150251;0.75,0.9;1,1;</curve> </params>
 ColorRateUseCurve = true
 ColorRateUseSameCurve = true
-ColorRateValue = 0
+ColorRateValue = 1
 ColorRatecommonCurve = 0,0;0.124372,0.150251;0.75,0.9;1,1;
 ColorRatecurveMode = 0
 CompositeOp = normal
@@ -34,7 +34,7 @@ PaintOpSettings/ignoreSpacing = false
 PaintOpSettings/isAirbrushing = false
 PaintOpSettings/rate = 20
 PaintOpSettings/updateSpacingBetweenDabs = false
-PressureColorRate = false
+PressureColorRate = true
 PressureGradient = false
 PressureMirror = false
 PressureRate = false

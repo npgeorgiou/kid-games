@@ -117,7 +117,7 @@ Shared event system in `tools/cues/` (engine `engine.js`, pattern `README.md`, d
 ## Status
 
 - Αρχιτέκτονες του αρχαίου κόσμου, was Tower Builder (`games/arxitektones-tou-arxaiou-kosmou`): done (owner, 18 Nov 2026; cue and tutorial fixes, framework separation, 21 Nov 2026; test button, headpiece line, map edges, 23 Nov 2026); what it is: its `README.md`. Open (25 Nov): on GitHub 3 of its flows fail (the first-site build turning the button green; the test running and passing; the test button grey/green/red) with no change to the game.
-- Coloring Book (`games/coloring-book`): sheet approved 20 Nov 2026; his final Krita brush set (136 brushes) in 10 tools he arranges, outline pictures with lock and fill, palettes, gallery; open: A4 page layout, outline modes, faster wet brushes.
+- Coloring Book (`games/coloring-book`): sheet approved 20 Nov 2026; his final Krita brush set (136 brushes) in 10 tools he arranges, outline pictures with lock and fill, palettes, gallery; wet brushes as Krita's colour smudge with the bucket as stroke opacity; open: markers, A4 page layout, outline modes, faster wet brushes.
 - Δύο Νήσοι (`games/dyo-nisoi`), Dragomino-like: playable against the PC or by two people on a sea board in isometric view (6 lands, 28 tiles; connections give jars and light their land for materials; extra tiles and a land changer kept and used for free; the end on two stone slabs with a stone play button). Done (owner 30 Nov). Tests: one whole-game run of the game logic plus short tests, about 18 s. Task list: future features only (settings with tutorial on/off; a tutorial).
 
 ## Decided

@@ -19,7 +19,7 @@ FIT = r"""async (id) => {
   for (let k = 0; k < SIZES.length; k++) {
     const want = 2 * SIZES[k];
     for (let round = 0; round < %d; round++) {
-      p.sizeFix[k] = fix[k]; const b = makeBrush(p, k); KritaBrush.prepare(b, assets); useBucket(b, p, 1);
+      p.sizeFix[k] = fix[k]; const b = makeBrush(p, k); KritaBrush.prepare(b, assets); useStrength(b, p, 1);
       const D = Math.ceil(diameter(p, k)), S = 700 + 4 * D, L = new ImageData(S, S), c = S / 2, widths = [];
       for (const [dx, dy] of [[1, 0], [0, 1], [Math.SQRT1_2, Math.SQRT1_2], [Math.SQRT1_2, -Math.SQRT1_2]]) {  // across, down, the diagonals
         L.data.fill(0); if (L.data.height) L.data.height.fill(0);

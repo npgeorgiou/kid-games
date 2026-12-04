@@ -60,7 +60,7 @@ const DYE = ['Markers'];  // families whose ink is dye: a stroke darkens where i
 const LAYER_GREY = [150, 150, 150];  // what the erasers take away: an even grey, so the checkerboard shows where the paper is erased
 const cv = document.getElementById('paper'), g = cv.getContext('2d', { desynchronized: true, alpha: false });  // opaque: a low-latency canvas with see-through
 // pixels shows them black on Windows (owner 1 Dec: the white paper was black), so the page lays the layer on the paper's colour itself (present)
-let layer, view, brush, chosen, strength = 1, paintLoad = 1, assets = {};
+let layer, view, brush, chosen, strength = 1, assets = {};
 
 // SECTION: ASSETS -- tips and textures decoded once: pictures (png, svg) to pixels, GIMP brushes (gbr, gih) read by the core
 async function loadAssets() {
@@ -115,7 +115,7 @@ function choose(p) {  // the preset with its own numbers, at the strength its pi
     warmUp();
     for (const b of document.querySelectorAll('#presets .tile')) b.classList.toggle('on', b.id === 'p-' + p.id); return; }
   KritaBrush.prepare(brush, assets); for (const more = KritaBrush.warm(brush, assets); more(););  // the brushes page makes every picture now
-  strength = p.strength; paintLoad = 1; showSettings();
+  strength = p.strength; showSettings();
   for (const b of document.querySelectorAll('#presets .tile')) b.classList.toggle('on', b.id === 'p-' + p.id);
   for (const b of document.querySelectorAll('#strong .tile, #soft .tile')) b.classList.remove('on');
   const sat = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v); };
@@ -142,7 +142,6 @@ const SETTINGS = [
   { id: 'opacity', label: 'Opacity', min: 0, max: 100, unit: '%', get: () => 100 * brush.opacity.value, set: v => { brush.opacity.value = v / 100; } },
   { id: 'flow', label: 'Flow', min: 0, max: 100, unit: '%', on: () => !brush.smudge && !brush.marker && !brush.hairy, get: () => 100 * brush.flow.value, set: v => { brush.flow.value = v / 100; } },  // the smudge engine has no flow
   { id: 'strength', label: 'Strength', min: 0, max: 100, unit: '%', get: () => 100 * strength, set: v => { strength = v / 100; } },
-  { id: 'load', label: 'Paint', min: 0, max: 100, unit: '%', on: () => !!brush.smudge, get: () => 100 * paintLoad, set: v => { paintLoad = v / 100; } },  // how much paint a wet brush holds (the game's bucket)
 ];
 for (const o of SETTINGS) {
   const l = document.createElement('label'), r = document.createElement('input'), n = document.createElement('span');
@@ -208,7 +207,7 @@ function fromBucket() {  // the chosen bucket's level: a wet brush's paint, any 
   if (CANDIDATES) return asTool();
   if (!gameBrush) return;
   const b = document.querySelector('.pal .on'), level = b ? +b.dataset.level : 1;
-  if (brush.smudge) paintLoad = level; else strength = level;
+  strength = level;  // the bucket is a pressure (owner 4 Dec)
   showSettings();
 }
 function mode(game) {  // the game's brushes, or every Krita brush
@@ -231,8 +230,7 @@ function asTool(k = sizeAt, level, most = Infinity) {  // the chosen brush at th
   const fix = chosen.sizeFix || 1; SETTINGS[0].set(Math.min(most, SIZES[k] * (Array.isArray(fix) ? fix[k] : fix)));  // sizeFix: what makes this brush's stroke as wide as the chosen size (measured, tools/brush_sheet.py)
   ring.style.width = ring.style.height = SIZES[sizeAt] * view2screen() + 'px';
   const b = document.querySelector('.pal .on'); level ??= b ? +b.dataset.level : 1;
-  KritaBrush.useBucket(brush, chosen.opacity * fullOf(chosen) * (chosen.family === 'Marker' ? MARKER_INK : 1), level); strength = 'speed';  // the preset's own strength (owner 1 Dec: as in Krita), times his full bucket for it
-  if (brush.smudge) paintLoad = level;
+  KritaBrush.useStrength(brush, chosen.opacity * fullOf(chosen) * (chosen.family === 'Marker' ? MARKER_INK : 1) * level); strength = 'speed';  // the bucket: the stroke's opacity (owner 4 Dec)  // the preset's own strength (owner 1 Dec: as in Krita), times his full bucket for it
 }
 function sizeButtons() {
   document.getElementById('size-box').hidden = false; for (const id of ['settings', 'settings-head']) document.getElementById(id).hidden = true;
@@ -320,7 +318,7 @@ function lengthen(h) {  // the paper made h tall, everything on it kept
 function drawStroke(s) {  // one stroke along the points, a move every 4 px, at a finger's speed or speeding up (RAMP); the airbrush puffs once a 16.7 ms frame
   const pts = [];
   s.points.slice(1).forEach(([x1, y1], k) => { const [x0, y0] = s.points[k], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 4)); for (let i = k ? 1 : 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); });
-  const st = KritaBrush.stroke(layer, brush, BLACK_TOOLS.includes(toolOf(chosen)) && s.rgb === BLUE ? BLACK : s.rgb, assets, strength, paintLoad); let t = performance.now(), frame = t;
+  const st = KritaBrush.stroke(layer, brush, BLACK_TOOLS.includes(toolOf(chosen)) && s.rgb === BLUE ? BLACK : s.rgb, assets, strength); let t = performance.now(), frame = t;
   st.down(...pts[0], t, null);
   const sc = KritaBrush.speedCurve, speed = f => !s.ramp ? FINGER : f < RAMP_START ? FINGER + (sc.from - FINGER) * f / RAMP_START : sc.from + (sc.to - sc.from) * (f - RAMP_START) / (1 - RAMP_START);
   pts.slice(1).forEach((p, k) => { t += 4000 / speed((k + 1) / (pts.length - 1)); st.move(...p, t); if (t - frame >= 16.7) { frame = t; st.tick(t); } });
@@ -388,7 +386,7 @@ cv.onpointerdown = e => {
   if (stroke || loading) return;
   keep(); cv.setPointerCapture(e.pointerId);
   const p = at(e); if (e.pointerType !== 'mouse') hover.first = hover.second = p;
-  stroke = KritaBrush.stroke(layer, brush, hex(), assets, strength, paintLoad); stroke.id = e.pointerId; stroke.down(...p, e.timeStamp, hover.push(p));
+  stroke = KritaBrush.stroke(layer, brush, hex(), assets, strength); stroke.id = e.pointerId; stroke.down(...p, e.timeStamp, hover.push(p));
   const held = stroke, frame = t => { if (stroke !== held) return; stroke.tick(performance.now()); show(); requestAnimationFrame(frame); };  // the airbrush and the pause that ends a curve
   requestAnimationFrame(frame);
 };
@@ -465,7 +463,7 @@ window.__kb = {
   drawing: () => !!drawingJob, drawn: () => lastDrawn,  // the six drawings: still being painted; the bands last painted  // a brush's near-duplicates (tools/pick_brushes.py), as its tap marks them
   ready: false, loading: () => !!loading, warming: () => warming, btn: id => { const e = document.getElementById(id); e.scrollIntoView({ block: 'nearest' }); return centre(e); }, refShown: () => chosen.id,  // btn: a tile scrolled out of its menu is scrolled in, as he would
   value: k => ({ diameter: brush.tip.gen.diameter, ratio: brush.tip.gen.ratio, hfade: brush.tip.gen.hfade, vfade: brush.tip.gen.vfade, spacing: brush.tip.spacing,
-    autoSpacingCoeff: brush.tip.autoSpacingCoeff, opacity: brush.opacity.value, flow: brush.flow.value, strength, paintLoad, pictureStrength: chosen.strength, randomReach: brush.scatter.on && (brush.scatterX || brush.scatterY) || (g => !!g && g.cells.length > 1 && g.selection === 'random')(assets[brush.tip.file]?.gih) || brush.tip.density < 1 || brush.tip.randomness > 0 || !!brush.spray })[k],  // scatter, a tip of several pictures picked at random, a tip of random pixels, or spray particles
+    autoSpacingCoeff: brush.tip.autoSpacingCoeff, opacity: brush.opacity.value, flow: brush.flow.value, strength, pictureStrength: chosen.strength, randomReach: brush.scatter.on && (brush.scatterX || brush.scatterY) || (g => !!g && g.cells.length > 1 && g.selection === 'random')(assets[brush.tip.file]?.gih) || brush.tip.density < 1 || brush.tip.randomness > 0 || !!brush.spray })[k],  // scatter, a tip of several pictures picked at random, a tip of random pixels, or spray particles
   box: id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; },
   curve: n => brush[n].raw[0].curve.split(';').filter(Boolean).map(p => p.split(',').map(Number)),
   screenOf: (x, y) => { const r = cv.getBoundingClientRect(); return [r.left + x, r.top + y]; },

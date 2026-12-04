@@ -150,8 +150,8 @@ function sizeBrush(made) {
   const step = () => { if (brush !== held || sizeFor !== size) return; if (stroke) { setTimeout(step, 50); return; } const t = performance.now(); while (performance.now() - t < 6) if (!more()) return; setTimeout(step, 0); };
   setTimeout(step, 0);
 }
-function useBucket(b = brush, p = brushFor, level = LEVELS[st.load - 1]) { // the bucket: the preset's own opacity times his full-bucket strength (and see-through marker ink), at the bucket's level
-  KritaBrush.useBucket(b, p.opacity * p.full / 100 * (p.home === 'Marker' ? MARKER_INK : 1), level);
+function useStrength(b = brush, p = brushFor, level = LEVELS[st.load - 1]) { // the preset's own opacity times his full strength (and see-through marker ink), at the bucket's level: the stroke's opacity (owner 4 Dec)
+  KritaBrush.useStrength(b, p.opacity * p.full / 100 * (p.home === 'Marker' ? MARKER_INK : 1) * level);
 }
 const SPEED_KEY = 'coloring-book-speed'; // his speed settings, kept on this PC (owner 3 Dec: a settings area on the game page, to keep changing them)
 try { Object.assign(KritaBrush.speedCurve, JSON.parse(localStorage.getItem(SPEED_KEY)) || {}); } catch (e) { /* none kept yet */ }
@@ -253,8 +253,8 @@ function startStroke(p, at, sameStep) { // sameStep: one undo step with the stro
   endStroke(true); // the last stroke's points still queued are painted first
   if (undoing || !brushReady()) return false;
   if (!sameStep) newEntry();
-  useBucket(); strokeBox = null;
-  stroke = KritaBrush.stroke(layer, brush, colorOf(st.color).map((v) => Math.round(v * 255)), assets, 'speed', LEVELS[st.load - 1]);
+  useStrength(); strokeBox = null;
+  stroke = KritaBrush.stroke(layer, brush, colorOf(st.color).map((v) => Math.round(v * 255)), assets, 'speed');
   stroke.down(p.x, p.y, at, null); queued = []; lifted = false; lastQueued = [p.x, p.y, at]; return true;
 }
 const PIECE = 8; // px: a finger move longer than this is queued as pieces along it (same line, same speed), so no frame waits for one long move
@@ -396,7 +396,9 @@ function openPop(anchor, fill) {
   let x, y; const arrow = document.createElement('div'); arrow.className = 'arrow'; arrow.dataset.level = k; pop.appendChild(arrow);
   { const toRight = a.left < innerWidth / 2; x = toRight ? a.right + g * 1.6 : a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); // every button sits in a column (owner 3 Dec: the palette a column too), so its popup opens to its side; a button on the left opens its popup to its right
     arrow.className = 'arrow ' + (toRight ? 'left' : 'right'); Object.assign(arrow.style, { left: (toRight ? a.right + g * 1.6 : a.left - g * 1.6) + 'px', top: (a.top + a.height / 2) + 'px' }); }
-  Object.assign(box.style, { left: x + 'px', top: y + 'px' });
+  const fit = Math.min(1, (innerWidth - 2 * g) / p.width, (innerHeight - 2 * g) / p.height); // owner 4 Dec: the palettes popup went past the screen's left edge: every popup stays on screen, shrunk if bigger than it
+  x = Math.min(innerWidth - p.width * fit - g, Math.max(g, x)); y = Math.min(innerHeight - p.height * fit - g, Math.max(g, y));
+  Object.assign(box.style, { left: x + 'px', top: y + 'px', transform: fit < 1 ? 'scale(' + fit + ')' : '', transformOrigin: 'left top' });
   for (let i = n0; i < buttons.length; i++) drawIcon(buttons[i]);
 }
 function row(box) { const r = document.createElement('div'); r.className = 'poprow'; box.appendChild(r); return r; }
@@ -424,7 +426,7 @@ function paintPreview(p, side) { // (tools/previews.py; its tips read first) the
   const fine = [path[0]]; for (let i = 1; i < path.length; i++) { const n = Math.ceil(Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); for (let k = 1; k <= n; k++) fine.push([path[i - 1][0] + (path[i][0] - path[i - 1][0]) * k / n, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * k / n]); }
   let len = 0; const at = fine.map((q, i) => (len += i ? Math.hypot(q[0] - fine[i - 1][0], q[1] - fine[i - 1][1]) : 0)), fast = KritaBrush.speedCurve.to;
   for (let pass = 0; pass < (p.home === 'Airbrush and spray' ? PREVIEW.sprays : 1); pass++) {
-    useBucket(b, p, 1); const s = KritaBrush.stroke(img, b, PREVIEW.color, assets, 'speed', 1);
+    useStrength(b, p, 1); const s = KritaBrush.stroke(img, b, PREVIEW.color, assets, 'speed');
     s.down(fine[0][0], fine[0][1], 0, null); let t = 0, sent = 0;
     for (let i = 1; i < fine.length; i++) {
       t += (at[i] - at[i - 1]) / (PREVIEW.slow + (fast - PREVIEW.slow) * at[i] / len) * 1000;
