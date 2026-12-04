@@ -344,9 +344,8 @@ def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as th
     report(abs(t[1] - t[0]) < 0.005 and max(abs(v) for v in t[2:]) < 0.005, 'the floor as thick as the walls, under them to their ends', [round(v, 3) for v in t])
 
 def f_new_look(q):  # short look test, owner 4 Dec, his picks from the two pictures he sent: "rounded edges on walls, wall tops and the floor's
-    # edge" (the floor's and the caps' edges have slanted normals; owner 4 Dec "walls and caps should look like ONE piece": the walls' feet
-    # none), "light caps on the wall tops" (a cap as thick as the Wall caps slider; "the caps should extrude over the walls": past the walls
-    # on every side), "a background in the room's own tone with a soft glow" (lighter at the room's middle than at the screen's edge; another
+    # edge" (rule changed, owner 4 Dec: "walls and caps should look like ONE piece", "no cap extrusion": the caps' top edges have slanted
+    # normals, the floor and the walls' feet none, the cap flush with the walls), "light caps on the wall tops" (as thick as the Wall caps slider), "a background in the room's own tone with a soft glow" (lighter at the room's middle than at the screen's edge; another
     # theme gives another tone), "a soft shadow of the whole room on the background" (darker just under the room than far from it; "smaller
     # ... small and tight": 40 px below it as far away), "a light beam from the window" (the floor under the window's light is brighter than
     # with the Window light slider at 0; "NOT gone at night": at night the slider changes nothing), "your window light comes from DARK
@@ -367,7 +366,7 @@ def f_new_look(q):  # short look test, owner 4 Dec, his picks from the two pictu
     day = shot(); lit, pane_day = patch(day), pane(day); light(q, 'Night'); q.wait_for_timeout(200); night = shot(); night_on, pane_night = patch(night), pane(night)
     tap(q, '#b-settings'); y = beam_box['y'] + beam_box['height'] / 2; finger(q, (beam_box['x'] + beam_box['width'] * 0.5, y), (beam_box['x'] - 20, y)); tap(q, '#b-settings'); q.wait_for_timeout(200)
     night_off = patch(shot()); light(q, 'Day'); q.wait_for_timeout(200); unlit = patch(shot())
-    report(geo[0] > 0 and geo[1] > 0 and geo[3] == 0 and abs(geo[2] - want_caps) < 0.002 and geo[4] > 0.01, 'rounded edges, square wall feet, caps over the walls as thick as his slider', (geo, want_caps))
+    report(geo[0] == 0 and geo[1] > 0 and geo[3] == 0 and abs(geo[2] - want_caps) < 0.002 and abs(geo[4]) < 0.002, 'caps flush with the walls, their tops rounded, as thick as his slider', (geo, want_caps))
     report(mid > edge and tone0 != tone1, 'a background in the room\'s tone, lighter behind it, by theme', (mid, edge, tone0 != tone1))
     report(under < far and abs(near - far) <= 3, 'a small tight shadow under the room', (under, near, far))
     report(lit > unlit and night_on == night_off, 'light from the window on the floor, none at night', (lit, unlit, night_on, night_off))

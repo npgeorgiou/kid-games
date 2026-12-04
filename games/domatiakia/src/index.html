@@ -98,7 +98,7 @@ const OWNER_LOOK = {
 const SETTINGS = [
   {key:"exposure", label:"Exposure", min:0.3, max:2.5, step:0.05, def:0.7},          // the camera's exposure before tone mapping
   {key:"colour", label:"Saturation", min:0, max:2, step:0.05, def:1},               // saturation of the finished picture (owner 4 Dec: "reduce saturation to 1")
-  {key:"round", label:"Round edges (cm)", min:0, max:6, step:0.5, def:2},          // the radius of the floor's and the wall caps' edges
+  {key:"round", label:"Round edges (cm)", min:0, max:6, step:0.5, def:2},          // the radius of the wall caps' top edges
   {key:"caps", label:"Wall caps (cm)", min:0, max:15, step:1, def:6},             // the light caps on the walls' tops, their thickness
   {key:"backGlow", label:"Background glow", min:0, max:1, step:0.05, def:0.5},     // how much lighter the background is behind the room
   {key:"roomShadow", label:"Room shadow", min:0, max:1, step:0.05, def:0.5},       // the soft shadow under the room, its darkness
@@ -295,7 +295,7 @@ MAT.patterned.onBeforeCompile=patternedLook({value:1}); MAT.floor.onBeforeCompil
 MAT.floor.customProgramCacheKey=()=>"floor";
 MAT.wall.onBeforeCompile=patternedLook({value:1}); MAT.wall.defines={WALL:""}; MAT.wall.customProgramCacheKey=()=>"wall";
 const ghostMat = (rgba)=>new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(rgba[0],rgba[1],rgba[2],THREE.SRGBColorSpace), transparent:true, opacity:rgba[3], depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1});
-const CAP = new THREE.MeshLambertMaterial(), CAP_OVER = 0.03;   // the wall caps (buildRoom), coloured with the theme (paintBackground); their overhang, m (by eye, his picture)
+const CAP = new THREE.MeshLambertMaterial();   // the wall caps (buildRoom), coloured with the theme (paintBackground)
 // owner 4 Dec: "your window light comes from DARK windows, add a glow, like in one of the pics, but not a glow that is annoying": the window's
 // panes show the daylight outside, unlit and never past WINDOW_WHITE (no glow round them), as much as the light's daylight (updateGlows)
 const WINDOW_WHITE = 0.92, WINDOW_LIGHT = new THREE.MeshBasicMaterial({transparent:true, opacity:0.9, toneMapped:false});
@@ -368,22 +368,23 @@ async function buildRoom(){
   // deep as a wall is thick, its edges rounded: its top the floor finish's cover (its pattern by place, so through the doorway too), its
   // sides the cover's band (COVER_PART of the straight side, the floor's colours, its pattern carried down) over the base in the wall's
   // colour; under the walls (outside the inner faces) all of its side is the wall's colour
-  const thick=IN-outer, r=Math.min(settings.round/100,thick/3), e=0.0005, hx=W+IN+e, hz=D+IN+e;   // its ends just past the walls'
+  const thick=IN-outer, e=0.0005, hx=W+IN+e, hz=D+IN+e;   // its ends just past the walls'
   const cover=coverOf(instance("CI_Shell_Floor_"+look.floor+"_2m")), wall=wallBodyCell(); floorCover=cover; WALL_CELL=wall;
-  FLOOR_COVER.coverDepth.value=r+(thick-2*r)*COVER_PART; applyCover();
+  FLOOR_COVER.coverDepth.value=thick*COVER_PART; applyCover();
   const coverDepth=FLOOR_COVER.coverDepth.value+0.001, top=[cover.uv,cover.uv2], body=[wall,wall], door=HOLES.find(h=>h.wall==="B");
-  // owner 4 Dec ("walls and caps should look like ONE piece"): under the walls the floor is square, flush with them (their feet, the wall's
-  // colour); only the room's floor is rounded, its rounded back edges under the walls (it starts r inside them); in the door's hole the
+  // owner 4 Dec ("walls and caps should look like ONE piece"; his pictures of the notch where a rounded floor met a square wall): the floor
+  // is square like the walls, flush with them: the room's floor, under the walls their feet (the wall's colour); in the door's hole the
   // floor's top runs through the wall
   const cells=(x,y,z)=>y>-0.001||(y>-coverDepth&&x>IN-0.001&&z>IN-0.001)? top : body;
-  solid("Floor_"+look.floor, paint(roundedSolid([[IN-r,IN-r],[hx,IN-r],[hx,hz],[IN-r,hz]],-thick,0,r,Math.round(1/COVER_PART)),cells), MAT.floor);
+  solid("Floor_"+look.floor, paint(roundedSolid([[IN,IN],[hx,IN],[hx,hz],[IN,hz]],-thick,0,0,Math.round(1/COVER_PART)),cells), MAT.floor);
   for(const plan of [[[outer,outer],[hx,outer],[hx,IN],[outer,IN]], [[outer,IN],[IN,IN],[IN,door.u0],[outer,door.u0]], [[outer,door.u1],[IN,door.u1],[IN,hz],[outer,hz]]])
     solid("Wall_Foot", paint(roundedSolid(plan,-thick,0,0),()=>body), MAT.floor);
   solid("Floor_"+look.floor, paint(roundedSolid([[outer,door.u0],[IN,door.u0],[IN,door.u1],[outer,door.u1]],-thick,0,0),cells), MAT.floor);
-  // owner 4 Dec ("light caps on the wall tops"; "the caps should extrude over the walls"): a cap over both walls' tops, as thick as the
-  // Wall caps setting, CAP_OVER past the walls on every side, its edges rounded, in the theme's wall colour made light (paintBackground)
-  const wallTop=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m")).max.y, o=CAP_OVER;
-  if(settings.caps>0) solid("Wall_Cap", roundedSolid([[outer-o,outer-o],[hx+o,outer-o],[hx+o,IN+o],[IN+o,IN+o],[IN+o,hz+o],[outer-o,hz+o]],wallTop,wallTop+settings.caps/100,Math.min(r,settings.caps/200)), CAP);
+  // owner 4 Dec ("light caps on the wall tops"; "no cap extrusion"; "walls and caps should look like ONE piece"): a cap over both walls'
+  // tops, flush with them, as thick as the Wall caps setting, its top edges rounded by the Round edges setting (its bottom's rounding lies
+  // inside the wall, so wall and cap meet flat), in the theme's wall colour made light (paintBackground)
+  const wallTop=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m")).max.y, r=Math.min(settings.round,settings.caps)/100;
+  if(settings.caps>0) solid("Wall_Cap", roundedSolid([[outer,outer],[hx,outer],[hx,IN],[IN,IN],[IN,hz],[outer,hz]],wallTop-r,wallTop+settings.caps/100,r), CAP);
   buildGlows(outer,hx,hz,thick);
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
