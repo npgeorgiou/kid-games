@@ -548,8 +548,27 @@ def f_cover_pattern(q):  # short look test, owner 4 Dec: the slab's side "is wro
     r = cov / max(1e-9, (sum((a - mt) ** 2 for a in top) * sum((b - ms) ** 2 for b in side)) ** 0.5)
     report(r > 0.5, 'the floor pattern carries on down its side', round(r, 2))  # measured: a pattern drawn sideways about 0, carried down near 1
 
-FLOWS = {'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
-AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen', 'cover_pattern'}  # look tests that need his screen and his look
+def f_hover_outline(q):  # short look test, owner 4 Dec: "make the outline not pixelated" (a white jagged line across a lamp): the white line round
+    # an item under the finger lies only round what is seen of it: none of it is drawn over a thing in front (hidden edges), and it is drawn
+    # at the screen's own pixels (half-size drawing doubles every pixel: its pixels come in aligned 2 x 2 blocks)
+    import io; from PIL import Image, ImageChops
+    place(q, 'CI_Living_Lamp_Floor', [1.6, 0, 1.6]); place(q, 'CI_Living_Armchair_Wingback', [2.2, 0, 2.2])
+    lamp, chair = item(q, 'CI_Living_Lamp_Floor'), item(q, 'CI_Living_Armchair_Wingback')
+    q.mouse.move(5, 500); q.wait_for_timeout(200); a = Image.open(io.BytesIO(q.screenshot())).convert('L')
+    q.mouse.move(*scr(q, [1.6, 1.4, 1.6])); q.wait_for_timeout(200); b = Image.open(io.BytesIO(q.screenshot())).convert('L')
+    d = ImageChops.difference(a, b).point(lambda v: 255 if v > 30 else 0); px = d.load()
+    box = q.evaluate("(u)=>{ const o=placed.find(p=>p.uid===u).obj, b=new THREE.Box3().setFromObject(o), xs=[], ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]){ const s=__dm.screenOf(x,y,z); xs.push(s[0]); ys.push(s[1]); } return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]; }", chair['uid'])
+    cx0, cy0, cx1, cy1 = box; mx, my = (cx1 - cx0) * 0.25, (cy1 - cy0) * 0.3
+    over = sum(1 for y in range(int(cy0 + my), int(cy1 - my)) for x in range(int(cx0 + mx), int(cx1 - mx)) if px[x, y])
+    W_, H_ = d.size; blocks = same = 0
+    for y in range(0, H_ - 1, 2):
+        for x in range(0, W_ - 1, 2):
+            v = [px[x, y], px[x + 1, y], px[x, y + 1], px[x + 1, y + 1]]
+            if any(v): blocks += 1; same += all(v)
+    report(over == 0 and blocks > 20 and same / blocks < 0.35, 'the outline only round what is seen, at full sharpness', (over, blocks, round(same / max(1, blocks), 2)))
+
+FLOWS = {'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen', 'cover_pattern', 'hover_outline'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
 MOVES = {'save_look', 'items_fly'}
 HIS_SIZE |= {'items_fly'}  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames

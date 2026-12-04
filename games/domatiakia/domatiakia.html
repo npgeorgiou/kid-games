@@ -7466,7 +7466,7 @@ scene.add(hemi, ambient, bounce, sun, sun.target);
 const composer = new THREE.EffectComposer(renderer);
 composer.addPass(new THREE.RenderPass(scene, camera));
 const outline = new THREE.OutlinePass(new THREE.Vector2(1,1), scene, camera);
-outline.visibleEdgeColor.set("#ffffff"); outline.hiddenEdgeColor.set("#ffffff"); outline.edgeStrength=4; outline.edgeThickness=1; outline.edgeGlow=0;
+outline.visibleEdgeColor.set("#ffffff"); outline.hiddenEdgeColor.set("#000000"); outline.downSampleRatio=1;   // owner 4 Dec: "make the outline not pixelated": no line where a thing in front hides it (black adds nothing), drawn at full size outline.edgeStrength=4; outline.edgeThickness=2; outline.edgeGlow=0;
 // the owner's look passes (SETTINGS): ambient occlusion on screen, glow, then colour strength on the finished picture
 const corners = new THREE.GTAOPass(scene, camera, 1, 1); corners.output = THREE.GTAOPass.OUTPUT.Default;
 const glow = new THREE.UnrealBloomPass(new THREE.Vector2(1,1), 0, 0.2, 1.0);   // only light brighter than white (lamp bulbs, sunlit spots) glows
