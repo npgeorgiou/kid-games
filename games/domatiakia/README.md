@@ -21,6 +21,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - `src/index.html`: the game (one page, `SECTION:` markers).
 - `build.py`: makes `domatiakia.html` (the game in one file). With the pack's two zips as arguments it also remakes the pack data; without them it keeps the data of the last built `domatiakia.html` (the pack's models live only inside the finished game).
 - `domatiakia.html`: the built game, opens by double-click, works offline (about 17 MB).
+- `sounds/shutter.mp3`: the save sound (the owner's camera click recording), put into the game by `build.py`.
 - `lib/three.min.js`: three.js and the add-ons used (MIT; loaders, outline, ambient occlusion, bloom, shader pass), version in `lib/three-version.txt`; remade by `tools/make_three.sh`.
 - `tools/pack_data.py`: reads the pack's zips and writes the game's data (which pack file holds what is in its header).
 - `tools/flows.py`, `tools/harness.py`: the tests; `tools/ci-checks.txt`, `tools/backdoors.txt`, `tools/time-limit.txt`: their settings.
