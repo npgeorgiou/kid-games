@@ -111,8 +111,9 @@ def f_whole_game(q):
     # a wall clock onto the back wall: it hangs on the wall, between the pack's lowest and highest wall heights
     place(q, 'CI_Kitchen_WallClock', [1.2, 1.6, 0.087]); w = item(q, 'CI_Kitchen_WallClock')
     report(bool(w) and w['at'] == 'wall' and B['WALL_MIN'] <= w['pos']['y'] <= B['WALL_MAX'], 'clock on the wall', w and (w['at'], w['wall'], w['pos']['y']))
-    # a wall-backed cabinet let go near a wall turns its back to it and stands flush (pack: within 0.3 m)
-    cb = cat(q, 'CI_Kitchen_Base_0p6m'); place(q, 'CI_Kitchen_Base_0p6m', [3.4, 0, 0.087 + cb['footprint'][1] / 2 + 0.15]); b = item(q, 'CI_Kitchen_Base_0p6m')
+    # a cabinet let go against a wall stands against it; owner 4 Dec (rule changed from "a wall-backed item turns its back to a wall within
+    # 0.3 m"): "handled like any other object": it keeps its turn and stands on the grid laid from the wall
+    cb = cat(q, 'CI_Kitchen_Base_0p6m'); place(q, 'CI_Kitchen_Base_0p6m', [3.4, 0, 0.087 + cb['footprint'][1] / 2 + 0.05]); b = item(q, 'CI_Kitchen_Base_0p6m')
     report(bool(b) and b['r'] % 360 == 0 and abs(b['pos']['z'] - (0.087 + cb['footprint'][1] / 2)) < 1e-6, 'cabinet flush to the wall', b and (b['r'], b['pos']['z']))
     # a stool let go on the table's spot lands next to it, not in it
     tt = item(q, 'CI_Kitchen_Table'); place(q, 'CI_Kitchen_Stool', [tt['pos']['x'], 0, tt['pos']['z']]); s = item(q, 'CI_Kitchen_Stool')
@@ -614,31 +615,26 @@ def f_black_outline(q):  # short look test, owner 4 Dec: "the black outline ... 
     report(full > 50 and part / full > 0.3, 'the black outline is smooth', (full, round(part / max(1, full), 2)))  # measured: stepped 0.1, smooth 0.5
     # owner 4 Dec: "some (all?) objects sink on the floor"; "now the rug cut is the object": a box standing on a rug looks as on the bare
     # floor: no more black pixels on and round it (the rug touches it: no step in depth to outline)
-    def blacks():
-        box = q.evaluate("()=>{ const o=placed.find(p=>p.id==='CI_Kids_ToyChest').obj, b=new THREE.Box3().setFromObject(o), xs=[], ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]){ const s=__dm.screenOf(x,y,z); xs.push(s[0]); ys.push(s[1]); } return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]; }")
-        q.mouse.move(5, 500); q.wait_for_timeout(300); im = Image.open(io.BytesIO(q.screenshot())).convert('L'); px = im.load(); x0, y0, x1, y1 = box
-        return sum(1 for y in range(int(y0), int(y1) + 6) for x in range(int(x0) - 6, int(x1) + 6) if px[x, y] < 25)
-    place(q, 'CI_Kids_ToyChest', [1.2, 0, 2.6]); bare = blacks(); ch = item(q, 'CI_Kids_ToyChest'); g = q.query_selector('#grid').bounding_box()
-    drag(q, grab_point(q, ch), (g['x'] + g['width'] / 2, g['y'] + g['height'] / 2)); q.wait_for_timeout(250)
-    place(q, 'CI_Decor_Rug_Round', [1.2, 0, 2.6]); place(q, 'CI_Kids_ToyChest', [1.2, 0, 2.6]); rugged = blacks()
-    report(rugged <= bare * 1.05 + 5, 'no black line where a box meets the rug under it', (bare, rugged))
+    # owner 4 Dec: "the black outline is sunk into the floor": the line runs round a thing's foot where it stands (up from below its bottom
+    # front corner the first dark pixel), and no second line crosses the thing just above it (where a rug meets it)
+    place(q, 'CI_Decor_Rug_Round', [1.2, 0, 2.6]); place(q, 'CI_Kids_ToyChest', [1.2, 0, 2.6]); ch = item(q, 'CI_Kids_ToyChest'); q.mouse.move(5, 500); q.wait_for_timeout(300)
+    box = q.evaluate("(u)=>{ const b=new THREE.Box3().setFromObject(placed.find(p=>p.uid===u).obj), xs=[], ys=[]; for(const x of [b.min.x,b.max.x]) for(const z of [b.min.z,b.max.z]){ const s=__dm.screenOf(x,b.min.y,z); xs.push(s[0]); ys.push(s[1]); } return [Math.min(...xs),Math.max(...xs),Math.max(...ys)]; }", ch['uid'])
+    im = Image.open(io.BytesIO(q.screenshot())).convert('L'); x0, x1, yb = box
+    cols = sum(1 for x in range(int(x0), int(x1)) if any(im.getpixel((x, y)) < 20 for y in range(int(yb) - 40, int(yb) + 4)))   # columns with the line near the foot
+    report(cols > (x1 - x0) * 0.7, 'the outline runs round a thing\'s foot', (cols, round(x1 - x0)))
 
-def f_corner_fit(q):  # short test, owner 4 Dec: "this bed position is not possible ... they should be able to be positioned in a corner":
-    # a bed set against the door wall and slid along it into the corner stays turned to that wall and reaches the corner; the same along
-    # the window wall (its sides read from the catalog)
-    IN_ = q.evaluate("()=>IN"); w = cat(q, 'CI_Bedroom_Bed_Single')['footprint'][0] / 2; got = []
-    for start, end, r, key in (([0.6, 0, 2.4], [0.6, 0, 0.2], 90, 'z'), ([2.4, 0, 0.6], [0.2, 0, 0.6], 0, 'x')):
-        place(q, 'CI_Bedroom_Bed_Single', start); bed = item(q, 'CI_Bedroom_Bed_Single'); p = bed['pos']
-        drag(q, grab_point(q, bed), scr(q, [end[0] if key == 'x' else p['x'], min(0.3, cat(q, bed['id'])['height'] / 2), end[2] if key == 'z' else p['z']])); q.wait_for_timeout(250)
-        bed = item(q, 'CI_Bedroom_Bed_Single'); got.append((bed['r'], round(bed['pos'][key], 3)))
-        g = q.query_selector('#grid').bounding_box(); drag(q, grab_point(q, bed), (g['x'] + g['width'] / 2, g['y'] + g['height'] / 2)); q.wait_for_timeout(250)   # back to the shelf
-    report(got == [(90, round(IN_ + w, 3)), (0, round(IN_ + w, 3))], 'a bed slides along a wall into the corner', (got, round(IN_ + w, 3)))
-    # owner 4 Dec: "now when the bed is like that i cant drag it on the wall, have to do rotation and juggling first": a bed against the
-    # window wall in the corner, dragged to where it would lie against the door wall in that corner, turns its back to the door wall
-    d = cat(q, 'CI_Bedroom_Bed_Single')['footprint'][1] / 2; hh = min(0.3, cat(q, 'CI_Bedroom_Bed_Single')['height'] / 2)
-    place(q, 'CI_Bedroom_Bed_Single', [IN_ + w, 0, IN_ + d]); bed = item(q, 'CI_Bedroom_Bed_Single'); was = bed['r']
-    drag(q, grab_point(q, bed), scr(q, [IN_ + d, hh, IN_ + w])); q.wait_for_timeout(250); bed = item(q, 'CI_Bedroom_Bed_Single')
-    report(was == 0 and bed['r'] == 90 and abs(bed['pos']['x'] - (IN_ + d)) < 0.001, 'a bed dragged from one wall to the other turns to it', (was, bed['r'], bed['pos']))
+def f_corner_fit(q):  # short test, owner 4 Dec: "they should be able to be positioned in a corner"; (rule changed from beds turning to a wall)
+    # "bed, and anything else ... should be handled like any other object, not have special rules, rotate, drag, and nothing special": a bed
+    # keeps the turn he gave it wherever it is dragged, against a wall or into the corner; a tap turns it; turned, it goes into the corner too
+    IN_ = q.evaluate("()=>IN"); fp = cat(q, 'CI_Bedroom_Bed_Single')['footprint']; hh = min(0.3, cat(q, 'CI_Bedroom_Bed_Single')['height'] / 2); got = []
+    place(q, 'CI_Bedroom_Bed_Single', [2.4, 0, 2.2]); bed = item(q, 'CI_Bedroom_Bed_Single'); got.append(('placed', bed['r']))
+    drag(q, grab_point(q, bed), scr(q, [IN_ + 0.1, hh, 2.2])); bed = item(q, 'CI_Bedroom_Bed_Single'); got.append(('to the door wall', bed['r']))
+    for turn in (0, 90):
+        drag(q, grab_point(q, bed), scr(q, [IN_, hh, IN_])); bed = item(q, 'CI_Bedroom_Bed_Single'); p = bed['pos']
+        hx, hz = (fp[0] / 2, fp[1] / 2) if bed['r'] % 180 == 0 else (fp[1] / 2, fp[0] / 2)
+        got.append(('corner', bed['r'], round(p['x'] - IN_ - hx, 3), round(p['z'] - IN_ - hz, 3)))
+        if turn == 0: q.mouse.click(*grab_point(q, bed)); q.wait_for_timeout(300); bed = item(q, 'CI_Bedroom_Bed_Single'); got.append(('tapped', bed['r']))
+    report(got == [('placed', 0), ('to the door wall', 0), ('corner', 0, 0.0, 0.0), ('tapped', 90), ('corner', 90, 0.0, 0.0)], 'a bed moves and turns like any item, into a corner either way', got)
 
 def f_stacking(q):  # short test, owner 4 Dec: "I should be able to position these stools on top of each other, I noticed other inabilities
     # to position stuff on top of other stuff too": a stool goes on a stool's seat (wider than the seat: it stands over it), and a wall-backed

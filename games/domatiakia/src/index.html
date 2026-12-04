@@ -57,8 +57,8 @@
    Model:
    1. The room is built from the pack's room pieces: a 4 x 4 m floor of one floor finish, two back walls (window, door) of one wall finish.
    2. Every item has the catalog's placement, and stands at a free spot found the pack builder's way:
-      Floor  on the floor, on the 0.25 m grid, turning 90 degrees; "wall backed" items within 0.3 m of a wall go flush to it, slide in
-             0.05 m steps and line their sides up with a neighbour or the corner within 0.1 m.
+      Floor  on the floor, on the 0.25 m grid, turning 90 degrees, every one alike (owner 4 Dec: "handled like any other object, not
+             have special rules"), so each reaches walls and corners in the turn he gave it.
       Surface on a catalog top or shelf of another item (on the 0.05 m lattice, turning 15 degrees), or on the floor; a Floor item
              that needs no wall may stand on a top it fits too (owner 4 Dec).
       Wall   on a back wall, on the 0.25 m grid, pivot between 0.3 and 2.4 m, 0.05 m clear of the window and door.
@@ -160,15 +160,16 @@ const colourGrade = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},amount
 // an item's outline (owner's outline setting; owner 3 Dec: "only the outside of the objects, not the inside"): the standard screen-space
 // outline from an object-ID buffer: 1. every item is drawn in its own flat colour, all else in none, with its depth (drawItemIds);
 // 2. a pixel turns black when a neighbour at the outline's width shows another item nearer than it: the line lies outside that item;
-// 4. (owner 4 Dec: "objects sink on the floor"; "the rug cut is the object") only where the other item is nearer by OUTLINE_STEP or more:
-// a rug under a thing touches it, no step to outline (the camera's depth is linear: metres over its 0.1..100 range)
+// 4. (owner 4 Dec: "objects sink on the floor"; "the rug cut is the object"; "the black outline is sunk into the floor") the ground (floor,
+// walls, rugs: no colour) takes the line of any item touching it or in front of it, so a thing's foot is outlined where it stands; on an
+// item the line of another item only where that one is nearer by OUTLINE_STEP or more (the camera's depth is linear: metres over 0.1..100)
 const OUTLINE_STEP = 0.05;
 // 3. (owner 4 Dec: "the black outline ... its pixelated") the ID picture is drawn at twice the size and each pixel is tested at its 4 quarter
 // points in 16 directions: its blackness is the share of them on the line (supersampling, the standard smooth mask edge)
 const itemIds = new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthTexture:new THREE.DepthTexture(1,1)});
 const idMaterial = new THREE.ShaderMaterial({uniforms:{id:{value:new THREE.Vector3()}}, vertexShader:"void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
   fragmentShader:"uniform vec3 id;void main(){gl_FragColor=vec4(id,1.0);}"});
-idMaterial.onBeforeRender=(r,sc,c,g,o)=>{ const it=o.userData.item, h=it?Math.imul(it.uid+1,2654435761)>>>8:0;   // the item's colour from its number
+idMaterial.onBeforeRender=(r,sc,c,g,o)=>{ const it=o.userData.item, h=it&&!isRug(C(it))?Math.imul(it.uid+1,2654435761)>>>8:0;   // the item's colour from its number; a rug is ground
   idMaterial.uniforms.id.value.set((h&255)/255,(h>>8&255)/255,(h>>16&255)/255); idMaterial.uniformsNeedUpdate=true; };
 const itemOutline = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},ids:{value:null},depths:{value:null},texel:{value:new THREE.Vector2()},width:{value:1},step_:{value:OUTLINE_STEP/(100-0.1)}},
   vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
@@ -176,7 +177,8 @@ const itemOutline = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},ids:{v
     void main(){ vec4 c=texture2D(tDiffuse,vUv); float cover=0.0;
       for(int k=0;k<4;k++){ vec2 p=vUv+(vec2(float(k-k/2*2),float(k/2))-0.5)*0.5*texel; vec3 me=texture2D(ids,p).rgb; float near=texture2D(depths,p).r, edge=0.0;
         for(int i=0;i<16;i++){ vec2 at=p+vec2(cos(float(i)*0.3926991),sin(float(i)*0.3926991))*width*texel; vec3 o=texture2D(ids,at).rgb;
-          edge=max(edge, step(0.002,length(o))*step(0.002,distance(o,me))*step(texture2D(depths,at).r,near-step_)); }
+          float other=step(0.002,length(o))*step(0.002,distance(o,me)), d=texture2D(depths,at).r;
+          edge=max(edge, other*(length(me)<0.002? step(d,near+step_) : step(d,near-step_))); }
         cover+=edge*0.25; }
       gl_FragColor=vec4(mix(c.rgb,vec3(0.0),cover),c.a); }`});
 itemOutline.uniforms.ids.value=itemIds.texture; itemOutline.uniforms.depths.value=itemIds.depthTexture;   // a pass copies its uniforms, but never a render target's pictures
@@ -456,24 +458,8 @@ function snapPlace(it,pl){
     // within its top; one wider than the top stands over it, covering it on that side (owner 4 Dec: "these stools on top of each other")
     const within=(v,a0,a1,k)=>clamp(snap(v,B.SURFACE_STEP),Math.min(a0+k,a1-k),Math.max(a0+k,a1-k));
     return {...pl,x:within(pl.x,r.x0,r.x1,h.x),z:within(pl.z,r.z0,r.z1,h.z)}; }
-  const flush=flushToWall(it,pl); if(flush) return flush;
   const h=half(c,pl.r);
   return {...pl,x:clamp(snap(pl.x-h.x,B.GRID,IN)+h.x,IN+h.x,W-h.x),z:clamp(snap(pl.z-h.z,B.GRID,IN)+h.z,IN+h.z,D-h.z)};
-}
-// a wall-backed floor item whose back comes within FLUSH_DISTANCE of a wall turns its back to it, sits flush, slides in WALL_STEP steps
-// and lines its sides up with a neighbour's side or the corner within EDGE_SNAP
-function flushToWall(it,pl){
-  const c=C(it); if(!c.wall_backed) return null;
-  const w=c.footprint[0]/2, d=c.footprint[1]/2, toA=pl.z-d-IN, toB=pl.x-d-IN;
-  if(Math.min(toA,toB)>B.FLUSH_DISTANCE) return null;
-  // against each wall in reach, the flush place nearest the finger wins (owner 4 Dec: a corner reachable turned to either wall, and a drag
-  // from one wall to the other turns it, with no turning by hand)
-  const along=(wall)=>{ const k=wall==="A"?"x":"z", len=wall==="A"?W:D; let a=clamp(snap(pl[k]-w,B.WALL_STEP,IN)+w,IN+w,len-w);
-    const edges=[IN,len]; for(const q of placed) if(q!==it&&q.at==="floor"&&!isRug(C(q))&&C(q).wall_backed){ const h=half(C(q),q.r); edges.push(q[k]-h[k],q[k]+h[k]); }
-    for(const e of edges){ if(Math.abs(a-w-e)<B.EDGE_SNAP){ a=e+w; break; } if(Math.abs(a+w-e)<B.EDGE_SNAP){ a=e-w; break; } }
-    return wall==="A"? {...pl,r:0,x:a,z:IN+d} : {...pl,r:90,z:a,x:IN+d}; };
-  const near=[toA<=B.FLUSH_DISTANCE&&along("A"), toB<=B.FLUSH_DISTANCE&&along("B")].filter(Boolean), dist=c=>Math.hypot(c.x-pl.x,c.z-pl.z);
-  return near.sort((p,q)=>dist(p)-dist(q))[0];
 }
 function nearestFree(it,pl){
   pl=snapPlace(it,pl); if(!pl) return null; if(free(it,pl)) return pl;
