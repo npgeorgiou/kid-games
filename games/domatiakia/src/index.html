@@ -17,13 +17,13 @@
   #bar{z-index:2;position:fixed;inset:0;pointer-events:none}   /* owner 3 Dec, his sketch: the buttons in the four corners, over the room */
   #bar .group{position:absolute;display:flex;gap:8px;pointer-events:auto} #bar .tl{left:24px;top:24px} #b-exit{margin-right:24px} #bar svg[data-icon="at-icons/doorway_exit"]{transform:scaleX(-1)}   /* owner 4 Dec: its arrow the other way */ #bar .tr{top:24px;right:calc(var(--shelf-w) + 24px)}   /* owner 4 Dec: a bit more margin, 24 px (the guide's step) */
   #bar .br{bottom:24px;right:calc(var(--shelf-w) + 24px)}
-  #bar button,#b-settings{position:relative;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
-  #bar button svg,#bar button>img,#b-settings svg{width:85px;height:85px;display:block;object-fit:contain}
-  #bar button:active,#b-settings:active{transform:scale(.94)} #bar button.on,#b-settings.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
+  #bar button{position:relative;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
+  #bar button svg,#bar button>img{width:85px;height:85px;display:block;object-fit:contain}
+  #bar button:active{transform:scale(.94)} #bar button.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
   #bar button:disabled{filter:grayscale(1);opacity:.45}
-  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:24px;bottom:24px;z-index:2;color:#6b6b6b}   /* the owner's, bottom left (his sketch; for now) */
+  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f}
   #library{position:fixed;z-index:3;inset:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;background:#3a3a3c}   /* the saved rooms alone on the screen */
-  #library[hidden]{display:none} body.saved-rooms #bar,body.saved-rooms #shelf,body.saved-rooms #b-settings,body.saved-rooms #settings{display:none}
+  #library[hidden]{display:none} body.saved-rooms #bar,body.saved-rooms #shelf{display:none}
   #library .card{position:absolute;background:#eeece8} #library .card img{position:absolute;pointer-events:none}
   #library .newroom{display:grid;place-items:center;color:#7a4b28} #library .newroom svg{width:30%;height:30%}
   #library .back,#library .bin{position:absolute;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25)}
@@ -31,12 +31,6 @@
   #library .bin{left:50%;top:50%;width:36%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);color:#b03020;border-radius:22%}   /* owner 3 Dec: big, in the middle */
   #library .bin svg{width:70%;height:70%;margin:auto} #library .bin.warn{background:#c0392b;color:#fff;animation:pulse .6s ease-in-out infinite alternate}
   @keyframes pulse{to{transform:translate(-50%,-50%) scale(1.12)}}
-  #settings{position:fixed;z-index:4;width:520px;overflow:auto;scrollbar-width:none;background:#f6ecd9;color:#3a2412;border-radius:16px;padding:12px 18px;box-sizing:border-box;box-shadow:0 6px 14px rgba(0,0,0,.35);touch-action:pan-y}
-  #settings[hidden]{display:none} #settings>div{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:12px;min-height:48px;font-size:18px}
-  #settings input{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
-  #settings input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:#d9c4a3}
-  #settings input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-14px;border-radius:50%;background:#f6ecd9;border:5px solid #7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.3)} #settings .value{text-align:right;font-variant-numeric:tabular-nums}
-  #settings button{height:48px;border-radius:12px;border:3px solid #7a4b28;background:#fff;color:#3a2412;font-size:18px} #settings button.on{background:#7a4b28;color:#f6ecd9}
   .flycard{position:fixed;z-index:5;pointer-events:none}
   .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5;object-fit:contain;object-position:50% 100%}
 </style>
@@ -45,8 +39,6 @@
 <div id="bar"></div>
 <div id="shelf"><div id="groups"></div><div id="grid"></div></div>
 <div id="library" hidden></div>
-<div id="settings" hidden></div>
-<button id="b-settings"></button>
 <script>/*%THREE%*/</script>
 <script>window.DATA=/*%DATA%*/null;</script>
 <script>
@@ -78,29 +70,24 @@ const DADO_Y = 0.9;                    // the dado rail height: the lower wall f
 const HOLES = [{wall:"A",u0:2.5,u1:3.5,y0:0.9,y1:2.1},{wall:"B",u0:3.05,u1:3.95,y0:0,y1:2.1}];   // window and door holes (pack shell code)
 const LIFT = 0.04, FLIGHT_MS = 180;    // a held item floats this much; flights take this long (game)
 const SHELF_FLIGHT_MS = 450;           // an item's picture flying back to the shelf (by eye: seen on its way)
-// the owner's look settings (owner 3 Dec: "sliders to try and pick the look; his picks become the defaults"): each one's range and its
-// default (his picks, 3 Dec); a change on the panel is kept on this PC (SETTINGS_KEY)
-const SETTINGS = [
-  {key:"sun", label:"Sun", min:0, max:3, step:0.05, def:2},                      // the pack's sun strength times this (three.js units, by eye)
-  {key:"sky", label:"Sky fill", min:0, max:4, step:0.05, def:2.9},                 // the pack's sky light times this
-  {key:"lamp", label:"Lamp", min:0, max:6, step:0.1, def:1.8},                     // the pack's lamp energies times this
-  {key:"bounce", label:"Bounced light", min:0, max:2, step:0.05, def:0.05},           // the lamps' bounced light (LIGHTING) times this
-  {key:"corners", label:"Corner darkening", min:0, max:1, step:0.05, def:0.85},       // ambient occlusion on screen (three.js GTAOPass), its blend
-  {key:"softness", label:"Shadow softness", min:1, max:12, step:0.5, def:12},       // shadow edge blur, in shadow-map pixels
-  {key:"exposure", label:"Exposure", min:0.3, max:2.5, step:0.05, def:0.7},          // the camera's exposure before tone mapping
-  {key:"colour", label:"Colour strength", min:0, max:2, step:0.05, def:1.2},         // saturation of the finished picture
-  {key:"glow", label:"Glow", min:0, max:1, step:0.02, def:0.02},                      // bloom (three.js UnrealBloomPass), its strength
-  {key:"background", label:"Background", choices:["Sky","Grey"], def:"Grey"},       // the preset's sky, or one calm grey
-  {key:"walls", label:"Wall thickness", min:1, max:4, step:0.25, def:2},           // the pack's wall thickness times this, inner face kept
-  {key:"plankWidth", label:"Plank width", min:1, max:4, step:0.25, def:2},       // owner 4 Dec: "making planks more WIDE and more CONTRASTED": the boards' width,
-  {key:"plankContrast", label:"Plank contrast", min:0, max:1, step:0.05, def:0.5},  // times the pack's; how much boards differ in tone and how dark their joints
-  // owner 3 Dec ("yes, add all suggestions"), each starting off
-  {key:"outline", label:"Outline (px)", min:0, max:6, step:0.5, def:0},           // a black line round the outside of every item, its width
-  {key:"walltops", label:"Light wall tops", min:0, max:1, step:0.05, def:0},     // a light cap on the walls' tops, how strong
-  {key:"tint", label:"Cool / warm", min:-1, max:1, step:0.05, def:0}];             // the whole picture bluer (-) or warmer (+)
-const SETTINGS_KEY = "domatiakia-settings", CALM_GREY = "#d6d4d0";
-const settings = (()=>{ let kept={}; try{ kept=JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}; }catch(e){}
-  return Object.fromEntries(SETTINGS.map(s=>[s.key, s.key in kept? kept[s.key] : s.def])); })();
+// the owner's look (owner 3 Dec: "sliders to try and pick the look"; owner 4 Dec: his final picks, "hardcode them and remove settings button")
+const OWNER_LOOK = {
+  sun:2,                // the pack's sun strength times this (three.js units)
+  sky:1.7,              // the pack's sky light times this
+  lamp:1.4,             // the pack's lamp energies times this
+  bounce:0.9,           // the lamps' bounced light (LIGHTING) times this
+  corners:0.9,          // ambient occlusion on screen (three.js GTAOPass), its blend
+  softness:3.5,         // shadow edge blur, in shadow-map pixels
+  exposure:0.7,         // the camera's exposure before tone mapping
+  colour:1.2,           // saturation of the finished picture
+  glow:0.02,            // bloom (three.js UnrealBloomPass), its strength
+  background:"Grey",    // the preset's sky ("Sky"), or one calm grey
+  walls:2,              // the pack's wall thickness times this, inner face kept
+  plankWidth:2,         // the planks floor's boards, times the pack's width
+  plankContrast:0.5,    // how much boards differ in tone and how dark their joints (0..1)
+  outline:3,            // the black line round the outside of every item, its width in pixels
+  tint:0.3};            // the whole picture bluer (-) or warmer (+), -1..1
+const CALM_GREY = "#d6d4d0";
 const SAVE_KEY = "domatiakia-v1";
 // the shelf's groups: the pack's rooms, Cafe and Bakery together (owner 3 Dec), and the 4 items that stand for each on its button
 // (owner 3 Dec: "4 very representative items")
@@ -144,13 +131,13 @@ camera.position.copy(CENTER).add(new THREE.Vector3(1, 0.82, 1).normalize().multi
 const hemi = new THREE.HemisphereLight(), ambient = new THREE.AmbientLight(), bounce = new THREE.AmbientLight(0xffffff,0);   // bounce: lamp light off the walls
 const sun = new THREE.DirectionalLight(); sun.target.position.set(W/2,0,D/2);
 sun.castShadow = true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:0.5,far:30}); sun.shadow.bias=-0.0005;
-const SHADOW_TEXEL=(sun.shadow.camera.right-sun.shadow.camera.left)/sun.shadow.mapSize.x;   // one shadow-map texel in metres; normal bias (applySettings), the standard cure for shadow acne: no dark seam where wall or floor pieces meet
+const SHADOW_TEXEL=(sun.shadow.camera.right-sun.shadow.camera.left)/sun.shadow.mapSize.x;   // one shadow-map texel in metres; normal bias (applyOwnerLook), the standard cure for shadow acne: no dark seam where wall or floor pieces meet
 scene.add(hemi, ambient, bounce, sun, sun.target);
 const composer = new THREE.EffectComposer(renderer);
 composer.addPass(new THREE.RenderPass(scene, camera));
 const outline = new THREE.OutlinePass(new THREE.Vector2(1,1), scene, camera);
 outline.visibleEdgeColor.set("#ffffff"); outline.hiddenEdgeColor.set("#000000"); outline.downSampleRatio=1;   // owner 4 Dec: "make the outline not pixelated": no line where a thing in front hides it (black adds nothing), drawn at full size outline.edgeStrength=4; outline.edgeThickness=2; outline.edgeGlow=0;
-// the owner's look passes (SETTINGS): ambient occlusion on screen, glow, then colour strength on the finished picture
+// the owner's look passes (OWNER_LOOK): ambient occlusion on screen, glow, then colour strength on the finished picture
 const corners = new THREE.GTAOPass(scene, camera, 1, 1); corners.output = THREE.GTAOPass.OUTPUT.Default;
 const glow = new THREE.UnrealBloomPass(new THREE.Vector2(1,1), 0, 0.2, 1.0);   // only light brighter than white (lamp bulbs, sunlit spots) glows
 const TINT_STEP = 0.08;                                    // the most a tint lifts red and lowers blue, or the other way (by eye)
@@ -273,8 +260,8 @@ function applyCover(){ const planks=look.floor==="Planks";
   FLOOR_COVER.coverSlice.value=floorCover.slice; FLOOR_COVER.coverStrength.value=floorCover.strength;
   // owner 4 Dec: "planks and tile should have size so that half patterns dont appear at the edge of the floor": the repeat is made the
   // nearest that fits the floor (inner face to the walls' ends) a whole number of times, and is laid from the inner corner (shader)
-  const per=Math.max(DATA.periods[floorCover.slice],0.01)*FLOOR_PATTERN_SCALE, wish=per*(planks?settings.plankWidth:1);
-  FLOOR_COVER.coverScale.value=W/Math.max(1,Math.round(W/wish))/per; FLOOR_COVER.coverPlanks.value=planks?settings.plankContrast:0;
+  const per=Math.max(DATA.periods[floorCover.slice],0.01)*FLOOR_PATTERN_SCALE, wish=per*(planks?OWNER_LOOK.plankWidth:1);
+  FLOOR_COVER.coverScale.value=W/Math.max(1,Math.round(W/wish))/per; FLOOR_COVER.coverPlanks.value=planks?OWNER_LOOK.plankContrast:0;
   FLOOR_COVER.coverCut.value=LAID_FLOORS.includes(look.floor)?1:0; }
 const LAID_FLOORS = ["Planks","Herringbone","SquareTile","HexTile"];   // laid in tiles or boards: their joints carry down the cover's side; the others are poured or woven
 MAT.patterned.onBeforeCompile=patternedLook({value:1}); MAT.floor.onBeforeCompile=patternedLook({value:FLOOR_PATTERN_SCALE}); MAT.floor.defines={FLOOR:""};
@@ -304,17 +291,11 @@ const instance = id=>MODELS[id].clone(true);
 // SECTION: ROOM -- floor tiles of the floor finish, walls, window, door, dado rails for finishes that have them
 const room = new THREE.Group(); scene.add(room);
 const look = {theme:"Honey", wall:"Paint", floor:"Planks", light:"Day"};
-// a wall's light top (owner's walltops setting): a flat cap over the piece's own top, as the walls in his reference pictures: the cut
-// through the wall, one light colour in every light (unlit), never brighter than white so it never glows
-const WALL_TOP = new THREE.MeshBasicMaterial({color:"#f4f1ea", transparent:true});
-function wallTop(o){ const b=new THREE.Box3().setFromObject(o), size=b.getSize(new THREE.Vector3()), centre=b.getCenter(new THREE.Vector3());   // o still at the origin
-  const cap=new THREE.Mesh(new THREE.PlaneGeometry(size.x,size.z), WALL_TOP); cap.rotation.x=-Math.PI/2; cap.position.set(centre.x,b.max.y+0.002,centre.z); cap.raycast=()=>{}; return cap; }
 function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.piece=id;
-  if(id.startsWith("Wall_")) o.add(wallTop(o));
   const own=id.startsWith("Floor_")?MAT.floor:id.startsWith("Wall_")?MAT.wall:null;   // floors and walls lay their pattern by place in the room
   if(own) o.traverse(m=>{ if(Array.isArray(m.material)) m.material=m.material.map(x=>x===MAT.patterned?own:x); });   // its own list: the model keeps its own
   o.position.set(x,y,z); o.rotation.y=THREE.MathUtils.degToRad(rotDeg);
-  if(id.startsWith("Wall_")){ o.scale.z=settings.walls; o.translateZ(IN*(1-settings.walls)); }   // thicker outwards: a wall's inner side is its +z, its inner face stays at IN
+  if(id.startsWith("Wall_")){ o.scale.z=OWNER_LOOK.walls; o.translateZ(IN*(1-OWNER_LOOK.walls)); }   // thicker outwards: a wall's inner side is its +z, its inner face stays at IN
   room.add(o); return o; }
 // the wall body's palette cell: the colour of its thickness (its ends and top), read from a plain wall piece's end face above the skirting
 function wallBodyCell(){ let cell=null; instance("CI_Shell_Wall_1m").traverse(m=>{ if(!m.isMesh||cell) return; const a=m.geometry.attributes;
@@ -370,12 +351,12 @@ function setLight(n){
   look.light=n; const p=preset(n);
   const e=THREE.MathUtils.degToRad(p.sun_elevation), a=THREE.MathUtils.degToRad(p.sun_azimuth);   // azimuth from +z towards +x (game: the pack's own north is not given)
   sun.position.set(W/2+Math.sin(a)*Math.cos(e)*12, Math.sin(e)*12, D/2+Math.cos(a)*Math.cos(e)*12);
-  sun.color=rgb(p.sun_color); sun.intensity=p.sun_intensity*settings.sun;
-  hemi.color=rgb(p.ambient_sky); hemi.groundColor=rgb(p.ambient_ground); hemi.intensity=settings.sky*0.8; ambient.color=rgb(p.ambient_equator); ambient.intensity=settings.sky*0.2;
+  sun.color=rgb(p.sun_color); sun.intensity=p.sun_intensity*OWNER_LOOK.sun;
+  hemi.color=rgb(p.ambient_sky); hemi.groundColor=rgb(p.ambient_ground); hemi.intensity=OWNER_LOOK.sky*0.8; ambient.color=rgb(p.ambient_equator); ambient.intensity=OWNER_LOOK.sky*0.2;
   paintBackground();
   MAT.lamp.emissiveIntensity=p.lamp_level; updateLamps();
 }
-function paintBackground(){ const p=preset(look.light), hex=c=>"#"+rgb(c).getHexString(THREE.SRGBColorSpace), grey=settings.background==="Grey";
+function paintBackground(){ const p=preset(look.light), hex=c=>"#"+rgb(c).getHexString(THREE.SRGBColorSpace), grey=OWNER_LOOK.background==="Grey";
   document.body.style.setProperty("--sky-top",grey?CALM_GREY:hex(p.sky_top)); document.body.style.setProperty("--sky-horizon",grey?CALM_GREY:hex(p.sky_horizon)); }
 // every lamp item carries its point light; the spot (shadow) lights go to the lamps nearest the middle of the room (pack: 2, others dimmed by 0.6 then)
 function addLampLights(it){ const L=C(it).lamp; if(!L||!it.obj) return; it.lights=[];
@@ -392,14 +373,14 @@ const ROOM_REFLECTANCE = 0.5;                   // the usual average for a livin
 function bounceFill(lights){ const area=2*W*D+2*WALL_H*(W+D); let flux=0; const col=new THREE.Color(0,0,0);
   for(const l of lights){ if(!l.visible) continue; const sr=l.isSpotLight? 2*Math.PI*(1-Math.cos(l.angle)) : 4*Math.PI, f=l.intensity*sr;
     flux+=f; col.add(l.color.clone().multiplyScalar(f)); }
-  bounce.intensity=settings.bounce*flux*ROOM_REFLECTANCE/(area*(1-ROOM_REFLECTANCE)); if(flux>0) bounce.color.copy(col.multiplyScalar(1/flux)); }
+  bounce.intensity=OWNER_LOOK.bounce*flux*ROOM_REFLECTANCE/(area*(1-ROOM_REFLECTANCE)); if(flux>0) bounce.color.copy(col.multiplyScalar(1/flux)); }
 function updateLamps(){
   const level=DATA.presets[look.light].lamp_level, lamps=placed.filter(p=>p.lights&&p.lights.length);
   const flat=p=>{ const q=pose(p); return (q.x-W/2)**2+(q.z-D/2)**2; };
   const shaded=look.light==="Day"||level<=0? [] : lamps.filter(p=>p.lights.some(l=>l.userData.kind==="spot")).sort((a,b)=>flat(a)-flat(b)).slice(0,DATA.shadowLamps);
   for(const p of lamps) for(const l of p.lights){
-    if(l.userData.kind==="point"){ l.intensity=l.userData.energy*level*settings.lamp*(shaded.includes(p)?DATA.pointDim:1); l.visible=level>0; }
-    else { l.visible=shaded.includes(p); l.intensity=l.userData.energy*level*settings.lamp; l.shadow.radius=settings.softness; } }
+    if(l.userData.kind==="point"){ l.intensity=l.userData.energy*level*OWNER_LOOK.lamp*(shaded.includes(p)?DATA.pointDim:1); l.visible=level>0; }
+    else { l.visible=shaded.includes(p); l.intensity=l.userData.energy*level*OWNER_LOOK.lamp; l.shadow.radius=OWNER_LOOK.softness; } }
   bounceFill(lamps.flatMap(p=>p.lights));
 }
 
@@ -627,7 +608,6 @@ const BAR_ICONS = {
   theme:["palette", "0 0 16 16", "<path fill=\"currentColor\" d=\"M4.5 1.938a7 7 0 0 1 10.44 5.149c.523 3.972-2.42 4.694-5.37 3.642-.726-.258-1.57.233-1.57 1.003V14c0 .552-.45 1.007-.997.928a7 7 0 0 1-5.765-5.116A7 7 0 0 1 4.5 1.938M4 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2m1-3a1 1 0 1 0 0 2 1 1 0 0 0 0-2m6 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2M8 3a1 1 0 1 0 0 2 1 1 0 0 0 0-2\"/>"],
   Day:["sun", "0 0 16 16", "<path fill=\"currentColor\" d=\"M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8\"/><path fill=\"currentColor\" d=\"M10 3h3v3l2 2-2 2v3h-3l-2 2-2-2H3v-3L1 8l2-2V3h3l2-2zM8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3\"/>"],
   Evening:["hand/sunset", "0 0 16 16", "<path fill=\"currentColor\" d=\"M4.25 10.5a3.75 3.75 0 0 1 7.5 0z\"/><path stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" d=\"M1 11.75h14M4.5 14.25h7M8 2.25v1.5M2.7 4.9l1.1 1.1M13.3 4.9l-1.1 1.1M.9 8.6h1.5M13.6 8.6h1.5\"/>"],
-  settings:["cog", "0 0 16 16", "<path fill=\"currentColor\" d=\"M9 3.1c.638.129 1.231.38 1.756.727l1.488-1.487 1.414 1.414L12.17 5.24c.347.524.6 1.117.73 1.754h2.105v2H12.9a5 5 0 0 1-.724 1.755l1.489 1.49-1.414 1.413-1.487-1.487A5 5 0 0 1 9 12.899V15H7v-2.1a5 5 0 0 1-1.759-.73L3.76 13.653 2.345 12.24l1.482-1.483a5 5 0 0 1-.727-1.76H1.005v-2H3.1c.13-.64.383-1.235.732-1.76L2.352 3.753 3.766 2.34l1.483 1.483A5 5 0 0 1 7 3.1V1h2zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4\"/>"],
   plus:["plus", "0 0 16 16", "<path fill=\"currentColor\" d=\"M8 1a1 1 0 0 1 1 1v5h5a1 1 0 1 1 0 2H9v5a1 1 0 1 1-2 0V9H2a1 1 0 0 1 0-2h5V2a1 1 0 0 1 1-1\"/>"],
   trash_can:["trash_can", "0 0 16 16", "<path fill=\"currentColor\" d=\"M12.099 14.11a1 1 0 0 1-.995.89H4.897a1 1 0 0 1-.995-.89L3 6h10zM10 1a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v1H2V4a1 1 0 0 1 1-1h2V2a1 1 0 0 1 1-1zm0 1H6v1h4z\"/>"],
   exit:["doorway_exit", "0 0 16 16", "<path fill=\"currentColor\" d=\"M6 1a5 5 0 0 1 5 5H9a3 3 0 0 0-6 0v9H1V6a5 5 0 0 1 5-5M11 15H9v-3h2z\"/><path fill=\"currentColor\" d=\"M11.293 6.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-2 2a1 1 0 1 1-1.414-1.414l.293-.293H6a1 1 0 0 1 0-2h5.586l-.293-.293a1 1 0 0 1 0-1.414\"/>"],
@@ -744,35 +724,15 @@ function showBin(card,kept){ libraryEl.querySelectorAll(".bin").forEach(b=>b.rem
 function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(toLayout())); }catch(e){} }
 function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fromLayout(JSON.parse(s)) : null; }catch(e){ return null; } }
 
-// SECTION: SETTINGS -- the owner's look panel (owner 3 Dec: for him, not the child; words allowed), opened by the gear in the bottom corner: a slider per SETTINGS row, kept on this PC
-const settingsEl = document.getElementById("settings"), settingsButton = document.getElementById("b-settings");
-settingsButton.innerHTML=barIcon("settings"); settingsButton.onclick=toggleSettings;
-async function applySettings(){
-  renderer.toneMappingExposure=settings.exposure; sun.shadow.radius=settings.softness;
-  sun.shadow.normalBias=SHADOW_TEXEL*(5+settings.softness);   // past the blur's reach (softness texels) plus the 5 texels that cure it unblurred
-  corners.enabled=SCREEN_EFFECTS&&settings.corners>0; corners.blendIntensity=settings.corners;
-  glow.enabled=SCREEN_EFFECTS&&settings.glow>0; glow.strength=settings.glow;
-  itemOutline.enabled=SCREEN_EFFECTS&&settings.outline>0; itemOutline.uniforms.width.value=settings.outline*renderer.getPixelRatio();
-  colourGrade.enabled=settings.colour!==1||settings.tint!==0; colourGrade.uniforms.amount.value=settings.colour; colourGrade.uniforms.tint.value=settings.tint;
-  WALL_TOP.visible=settings.walltops>0; WALL_TOP.opacity=settings.walltops; if(floorCover) applyCover();
-  if(room.children.some(o=>o.userData.piece&&o.userData.piece.startsWith("Wall_")&&o.scale.z!==settings.walls)){ await buildRoom(); layout(); }
-  setLight(look.light);                                     // sun, sky fill, background, lamps, bounced light
-}
-function changeSetting(key,value){ settings[key]=value; try{ localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings)); }catch(e){}
-  applySettings().then(render); drawSettings(); }
-function drawSettings(){ settingsEl.innerHTML="";
-  for(const s of SETTINGS){ const row=document.createElement("div"); row.dataset.setting=s.key; row.innerHTML=`<span>${s.label}</span>`;
-    if(s.choices){ const pick=document.createElement("div"); pick.style.cssText="display:flex;gap:8px;grid-column:span 2";
-      for(const c of s.choices){ const b=document.createElement("button"); b.textContent=c; b.style.flex="1"; b.className=settings[s.key]===c?"on":""; b.onclick=()=>changeSetting(s.key,c); pick.appendChild(b); }
-      row.appendChild(pick); }
-    else { const shown=v=>(+v).toFixed(s.step<0.1?2:s.step<1?1:0), input=Object.assign(document.createElement("input"),{type:"range",min:s.min,max:s.max,step:s.step,value:settings[s.key]}),
-        value=Object.assign(document.createElement("span"),{className:"value",textContent:shown(settings[s.key])});
-      input.oninput=()=>{ value.textContent=shown(input.value); settings[s.key]=+input.value; applySettings().then(render); };
-      input.onchange=()=>changeSetting(s.key,+input.value); row.append(input,value); }
-    settingsEl.appendChild(row); } }
-function toggleSettings(){ settingsEl.hidden=!settingsEl.hidden; settingsButton.classList.toggle("on",!settingsEl.hidden); if(settingsEl.hidden) return;
-  settingsEl.style.left=settingsButton.getBoundingClientRect().right+8+"px"; settingsEl.style.top="8px";   // beside the gear, over the room
-  settingsEl.style.maxHeight=innerHeight-16+"px"; drawSettings(); }
+// SECTION: LOOK -- the owner's look (OWNER_LOOK) on the renderer, its passes and the lights
+function applyOwnerLook(){
+  renderer.toneMappingExposure=OWNER_LOOK.exposure; sun.shadow.radius=OWNER_LOOK.softness;
+  sun.shadow.normalBias=SHADOW_TEXEL*(5+OWNER_LOOK.softness);   // past the blur's reach (softness texels) plus the 5 texels that cure it unblurred
+  corners.enabled=SCREEN_EFFECTS; corners.blendIntensity=OWNER_LOOK.corners;
+  glow.enabled=SCREEN_EFFECTS; glow.strength=OWNER_LOOK.glow;
+  itemOutline.enabled=SCREEN_EFFECTS; itemOutline.uniforms.width.value=OWNER_LOOK.outline*renderer.getPixelRatio();
+  colourGrade.uniforms.amount.value=OWNER_LOOK.colour; colourGrade.uniforms.tint.value=OWNER_LOOK.tint;
+  setLight(look.light); }                                    // sun, sky fill, background, lamps, bounced light
 
 // SECTION: RENDER -- fit the room, draw, ghosts
 const ROOM_MARGIN = 1.04;                                 // the room fills the picture but for this margin (game)
@@ -829,7 +789,7 @@ window.__dm = {
 (async()=>{
   setTheme(look.theme); setLight(look.light); readSwatches();
   const saved=loadSaved(); if(saved) Object.assign(look,JSON.parse(saved).look);
-  setTheme(look.theme); await buildRoom(); await applySettings(); drawShelf(); drawBar(); layout();
+  setTheme(look.theme); await buildRoom(); applyOwnerLook(); drawShelf(); drawBar(); layout();
   if(saved) await restore(saved);
   render(); window.__dm.ready=true;
 })();
