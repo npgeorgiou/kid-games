@@ -6,6 +6,8 @@ Game design rules (product rules, quantities, periods, tech, design sheet, game 
 
 UI design guidelines: `tools/ui-design/README.md`. Read them and follow them, checklist included, before designing or changing anything a player sees or hears.
 
+Icon libraries: `tools/icons/` (three packs, see its README). Button icons come from them (owner 3 Dec).
+
 ## Start of every chat
 
 1. Attach the repo with `add_repo` (push access). If it or a push is refused, retry once before saying anything about access. Then turn on the commit gate: `git config core.hooksPath .githooks`.
@@ -23,7 +25,7 @@ UI design guidelines: `tools/ui-design/README.md`. Read them and follow them, ch
 ## The two gates (they come before everything else)
 
 1. **A question is answered first.** If the owner's message contains a question, the first thing sent is the answer (SendUserMessage), before any tool call that changes or tests anything. If an answer could change what gets built, stop after answering and wait.
-2. **Name the owner of the behaviour before any edit.** Before changing code, send one short line: "this is decided by X; X does it like this now; I will change X like this." X is the existing thing that already owns the behaviour: the cue table and its engine, the level spec, the shared physics, the hand model. If the change does not go into X, it is a workaround: do not build it, say so.
+2. **Name the owner of the behaviour before any edit.** Before changing code, write one short line in the commit message (never sent to the owner): "this is decided by X; X does it like this now; I will change X like this." X is the existing thing that already owns the behaviour: the cue table and its engine, the level spec, the shared physics, the hand model. If the change does not go into X, it is a workaround: do not build it, say so.
 
 ## How to think about any change (first principles)
 
@@ -65,10 +67,10 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 
 **Done means passing everywhere**
 - **A push runs the tests of the games it changes** (`.githooks/changed_games.py`): GitHub runs every check of each changed game (listed in its `tools/ci-checks.txt`), on machines that run at once, and the parts a change touches run before its commit. A change in `games/<game>/` runs that game's tests only; a change to anything shared outside `games/` (shared code, test tools, GitHub setup) runs every game's tests; a change only to text files (`.md`) outside `games/` runs none. One FAIL refuses it. No failing tests, ever.
-- **A new or changed test is done only when it has passed three runs in a row here and one run on GitHub.** A test that passes here but fails on GitHub is a failure, found by checking GitHub's result after every push.
+- **A new or changed test is done when it has passed one run here and one run on GitHub (owner 3 Dec: test once).** A test that passes here but fails on GitHub is a failure, found by checking GitHub's result after every push.
 - Tests that guard owner rules are never loosened or deleted to fit a change. When the owner changes a rule, its step changes in the same commit and the commit message names the rule he changed. A failing old step is a found conflict.
 - Never change the game to make a test pass. If a step fails, first decide from the failure detail whether the game or the test is wrong; if only the owner can decide, ask him.
-- **One owner point per commit**: its step, its code, the run, commit, push, GitHub's result.
+- **One commit per owner message (owner 4 Dec)**: every point's step and code, one run of the whole test set, one commit, one push, GitHub's result.
 
 ## Debugging (read before touching any bug)
 
@@ -84,6 +86,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 ## Talking to the owner
 
 - **Never ask him about code, git or GitHub** (branches, conflicts, merges, pushes, access, checks): find the way that works, the one costing fewest tokens, and do it; tell him only what he will see (owner 30 Nov).
+- **Silent while working (owner 4 Dec).** Between his message and the end of the work, send him nothing but the answers to his questions (gate 1) and a yes/no that blocks the work; no plans, no "doing X now", no progress lines. One reply at the end.
 - English only. One short line per item, nothing else: what changed, the answer, or the yes/no question. No causes, explanations, how it was found or tested, reasoning, logs, recaps or offers unless he asks. The whole reply fits on a phone screen.
 - Game terms only: pieces, hand, button, test, map, what he sees. Never code names or internals.
 - Never contradict what he says he did or saw; an unknown cause is stated as unknown and found with a test.
@@ -99,6 +102,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 - **His time first (owner 26 Nov).** Test with his real input before anything else: touch moves as his screen sends them (many, close together, a little shaky), long and fast strokes; tidy mouse moves prove nothing. A likely cause of something he can hit is fixed, never dropped as unlikely. When a fix works, send him the page to try at once and finish the checks after, saying so in one line. A check not reliable within 20 minutes: tell him in one line, send the fix, go on.
 - Be mindful of tokens: read only the sections a task needs. Each `src/index.html` and every other file over 500 lines has `SECTION: NAME -- what's here` markers; `grep -n "SECTION:"`, then read around the exact function. A file that grows past 500 lines gets them; a marker is updated in the same change as the code it names.
 - Commands print only what is needed: counts, PASS/FAIL lines, the few lines asked for. Never print whole files, data or long logs (filter with `grep`, `grep -c`, `cut`). Never cut test results with `head` or `tail`: count every FAIL and read them all.
+- **Look before sending (owner 3 Dec).** Before sending anything he will see, screenshot it at his screen size, zoom into every area the change touched, compare it with the UI checklist (`tools/ui-design/README.md`) and his reference pictures, and fix what differs. Name what was looked at in the commit message.
 - Do what was asked, all of it, nothing more. No unasked refactors, features or suggestions.
 - **The owner never waits for a commit or a push** (owner 30 Nov): send him the changed HTML file first, then commit and push in the background.
 - **After every push, check the pull request can merge** (`gh api repos/npgeorgiou/kid-games/pulls/<n> --jq .mergeable_state`): if it has conflicts with `main`, merge `main` into the branch, fix them and push again before saying anything is ready (owner 1 Dec).
