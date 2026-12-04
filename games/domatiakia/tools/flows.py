@@ -260,14 +260,16 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     odd = [k for k, i in lib if not i.startswith('at-icons/')]   # the light shows Day here; Evening's own picture: the light button step
     report(not odd, 'every bar button has an AT Icons icon', odd)
     # owner 3 Dec (rule changed from "a left sidebar", by his sketch): top left Exit, Save, Load; top right Undo, Redo; bottom left the
-    # settings gear with Palette below it; bottom right the light button; the right ones beside the shelf
+    # settings gear; bottom right the light button; the right ones beside the shelf. Owner 4 Dec (rule changed): "move palette next to the
+    # daytime button", "make all buttons 1/3 bigger" (from 76 px: 101 px)
     at = q.evaluate("()=>Object.fromEntries(['b-exit','b-save','b-load','b-undo','b-redo','b-settings','b-theme','b-light'].map(i=>[i,document.getElementById(i).getBoundingClientRect().toJSON()]))")
     vw, vh0, sl = q.viewport_size['width'], q.viewport_size['height'], q.query_selector('#shelf').bounding_box()['x']
     row = lambda ids: all(abs(at[a]['top'] - at[b]['top']) < 2 and at[a]['right'] < at[b]['left'] for a, b in zip(ids, ids[1:]))
     sketch = (row(['b-exit', 'b-save', 'b-load']) and at['b-exit']['left'] < 20 and at['b-exit']['top'] < 20 and row(['b-undo', 'b-redo']) and at['b-undo']['top'] < 20
-              and 0 < sl - at['b-redo']['right'] < 30 and at['b-settings']['left'] < 20 and abs(at['b-theme']['left'] - at['b-settings']['left']) < 2
-              and at['b-settings']['bottom'] <= at['b-theme']['top'] and vh0 - at['b-theme']['bottom'] < 20 and vh0 - at['b-light']['bottom'] < 20 and 0 < sl - at['b-light']['right'] < 30)
-    report(sketch, 'the buttons where his sketch puts them', at)
+              and 0 < sl - at['b-redo']['right'] < 30 and at['b-settings']['left'] < 20 and vh0 - at['b-settings']['bottom'] < 20
+              and row(['b-theme', 'b-light']) and vh0 - at['b-light']['bottom'] < 20 and 0 < sl - at['b-light']['right'] < 30
+              and all(round(r['width']) == 101 and round(r['height']) == 101 for r in at.values()))
+    report(sketch, 'the buttons where his sketch puts them, the palette by the light, 1/3 bigger', at)
     # owner 4 Dec: the exit picture's "arrow points the wrong way": the pack's picture, mirrored
     flip = q.evaluate("()=>new DOMMatrix(getComputedStyle(document.querySelector('#b-exit svg')).transform).a")
     report(flip == -1, 'the exit arrow points the other way', flip)
@@ -465,7 +467,7 @@ def f_page_layout(q):  # short look test, owner 3 Dec: "room pushed fully to the
             return {fills, gaps, top:Math.min(...ys), bottom:Math.max(...ys), buttons:tb, item:it.width, left:Math.min(...xs), right:Math.max(...xs), shelf:document.getElementById('shelf').getBoundingClientRect().left, row:imgs.filter(t=>t===imgs[0]).length, group:g.width}; }""")
         # 3 a row on his screen; elsewhere as many as keep each item a 76 px touch target (tools/ui-design/README.md); where the screen is
         # taller than the room needs, the room lies below the top buttons
-        free = size['height'] - (v['bottom'] - v['top']) >= v['buttons'] + 8
+        free = size['height'] - (v['bottom'] - v['top']) * q.evaluate('()=>ROOM_MARGIN') >= v['buttons'] + 8  # the room's own margin round it
         # owner 4 Dec: "make the category buttons big enough to cover all the sidebar height ... give them some padding in between" (16 px, the guide's spacing step)
         ok = (v['fills'] and v['gaps'] >= 15.5 and v['left'] < 40 and v['right'] <= v['shelf'] and (v['row'] == 3 if size == HIS_SCREEN else v['row'] >= 2) and v['item'] >= 76 and v['group'] >= (85 if size == HIS_SCREEN else 76)
               and size['width'] - v['shelf'] >= 300 and (not free or v['top'] >= v['buttons']))

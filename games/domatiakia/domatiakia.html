@@ -16,18 +16,18 @@
   #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
   #bar{z-index:2;position:fixed;inset:0;pointer-events:none}   /* owner 3 Dec, his sketch: the buttons in the four corners, over the room */
   #bar .group{position:absolute;display:flex;gap:8px;pointer-events:auto} #bar .tl{left:8px;top:8px} #b-exit{margin-right:24px} #bar svg[data-icon="at-icons/doorway_exit"]{transform:scaleX(-1)}   /* owner 4 Dec: its arrow the other way */ #bar .tr{top:8px;right:calc(var(--shelf-w) + 8px)}
-  #bar .bl{left:8px;bottom:8px} #bar .br{bottom:8px;right:calc(var(--shelf-w) + 8px)}
-  #bar button,#b-settings{position:relative;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
-  #bar button svg,#bar button>img,#b-settings svg{width:64px;height:64px;display:block;object-fit:contain}
+  #bar .br{bottom:8px;right:calc(var(--shelf-w) + 8px)}
+  #bar button,#b-settings{position:relative;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
+  #bar button svg,#bar button>img,#b-settings svg{width:85px;height:85px;display:block;object-fit:contain}
   #bar button:active,#b-settings:active{transform:scale(.94)} #bar button.on,#b-settings.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
   #bar button:disabled{filter:grayscale(1);opacity:.45}
-  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:8px;bottom:92px;z-index:2;color:#6b6b6b}   /* the owner's, bottom left above the palette (his sketch; for now) */
+  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:8px;bottom:8px;z-index:2;color:#6b6b6b}   /* the owner's, bottom left (his sketch; for now) */
   #library{position:fixed;z-index:3;inset:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;background:#3a3a3c}   /* the saved rooms alone on the screen */
   #library[hidden]{display:none} body.saved-rooms #bar,body.saved-rooms #shelf,body.saved-rooms #b-settings,body.saved-rooms #settings{display:none}
   #library .card{position:absolute;background:#eeece8} #library .card img{position:absolute;pointer-events:none}
   #library .newroom{display:grid;place-items:center;color:#7a4b28} #library .newroom svg{width:30%;height:30%}
-  #library .back,#library .bin{position:absolute;width:76px;height:76px;padding:6px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25)}
-  #library .back{position:fixed;left:16px;top:16px;z-index:1} #library .back svg,#library .bin svg{width:64px;height:64px;display:block}
+  #library .back,#library .bin{position:absolute;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+  #library .back{position:fixed;left:16px;top:16px;z-index:1} #library .back svg,#library .bin svg{width:85px;height:85px;display:block}
   #library .bin{left:50%;top:50%;width:36%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);color:#b03020;border-radius:22%}   /* owner 3 Dec: big, in the middle */
   #library .bin svg{width:70%;height:70%;margin:auto} #library .bin.warn{background:#c0392b;color:#fff;animation:pulse .6s ease-in-out infinite alternate}
   @keyframes pulse{to{transform:translate(-50%,-50%) scale(1.12)}}
@@ -7445,7 +7445,7 @@ const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);
 const SCREEN_EFFECTS = new URLSearchParams(location.search).get("effects")!=="off";   // the test page draws without them (harness): tests check rules, not looks   // the test page runs faster (harness)
 
 // SECTION: RENDERER -- camera, sun, ambient, outline
-const SHELF_MIN = 300, GROUP_GAP = 16, ITEM_MIN = 76, BUTTON_BAND = 92;   // px: the narrowest shelf, the space between group buttons (the guide's
+const SHELF_MIN = 300, GROUP_GAP = 16, ITEM_MIN = 76, BUTTON_BAND = 117;   // px: the narrowest shelf, the space between group buttons (the guide's
 // spacing step), the smallest item picture (the guide's touch target), the top buttons' band (game)
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
 // owner 3 Dec (his pick A): very bright light stops at a warm colour instead of turning white, as a camera does it: three.js's
@@ -7933,8 +7933,7 @@ function drawBar(){
   gap("tl"); add(exitAsks?"checkmark":"exit",exitPress,{id:"b-exit"}); add("save",keepRoom,{id:"b-save"}); add("load",toggleLibrary,{id:"b-load",className:libraryEl.hidden?"":"on"});
   gap("tr"); add("undo",undo,{id:"b-undo",disabled:!undoStack.length}); add("redo",redo,{id:"b-redo",disabled:!redoStack.length});
   const themes=Object.keys(THEMES), lights=Object.keys(DATA.presets), next=(list,now)=>list[(list.indexOf(now)+1)%list.length];   // the next one, round and round
-  gap("bl"); add("theme",()=>changeLook({theme:next(themes,look.theme)}),{id:"b-theme"});
-  gap("br"); add(look.light,()=>changeLook({light:next(lights,look.light)}),{id:"b-light"}).dataset.light=look.light;   // owner 3 Dec: one button, showing the light now
+  gap("br"); add("theme",()=>changeLook({theme:next(themes,look.theme)}),{id:"b-theme"}); add(look.light,()=>changeLook({light:next(lights,look.light)}),{id:"b-light"}).dataset.light=look.light;   // owner 3 Dec: one button, showing the light now
 }
 const themeSwatch={};                                     // the paint pot's colour: the theme's wall colour (palette cell 16, the Paint finish's upper wall), read from the palette
 function readSwatches(){ for(const [n,s] of Object.entries(DATA.themes)){ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=256;
