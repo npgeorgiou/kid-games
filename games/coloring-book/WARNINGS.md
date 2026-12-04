@@ -88,3 +88,4 @@
 - The flows' tap('brush-N') opens the brush popup itself: tapping 'brush' before it closes the popup again.
 - Removing a part of the game: grep every name it declared (stickers' `dragging` stayed in paintDown and stopped all painting), and run the whole-game run before sending.
 - Paint over the guide picture: check it over a dark picture (tools/teal-picture.png) with every tool; a light picture hides a whitish rim.
+- Wet paint: before sending any change, paint his pictures' cases on the wet-brushes page for every wet brush at several sizes and bucket levels, look at the pictures yourself next to his, and check them against what he expects (full page per bucket, gentle fade, no colour behind the brush, no white, mixes that look like real paint); a number passing is not enough.
