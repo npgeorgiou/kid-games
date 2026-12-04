@@ -424,30 +424,42 @@ def f_shelf_look(q):  # short look test, owner 3 Dec: "shelf: fixed size, flush 
     q.mouse.up()
     report(all(v[:5] == rest[:5] for v in seen), 'the shelf never grows or turns red under a dragged item', [v[:5] for v in seen if v[:5] != rest[:5]][:2])
 
+def drag_out(q, id, at):  # a finger drag of a new item out of the shelf to a room point: where it is still over the shelf's edge or beside
+    # it, is his picture under the finger with its base (pivot) there? Then the last such picture's size less the placed item's drawn box
+    a = shelf_icon(q, id); b = scr(q, at); q.mouse.move(*a); q.mouse.down(); out = []
+    for k in range(1, 15):
+        x, y = a[0] + (b[0] - a[0]) * k / 14, a[1] + (b[1] - a[1]) * k / 14; q.mouse.move(x, y); q.wait_for_timeout(40)
+        r = q.evaluate("()=>__saw[__saw.length-1]"); inroom = item(q, id) is not None; out.append((k, r, (x, y), inroom))
+    q.mouse.up(); q.wait_for_timeout(300)
+    box = q.evaluate("(id)=>{ const o=placed.find(p=>p.id===id).obj, b=new THREE.Box3().setFromObject(o), xs=[], ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]){ const s=__dm.screenOf(x,y,z); xs.push(s[0]); ys.push(s[1]); } const p=__dm.screenOf(o.position.x,o.position.y,o.position.z); return [p[0]-Math.min(...xs), p[1]-Math.min(...ys), Math.max(...xs)-Math.min(...xs), Math.max(...ys)-Math.min(...ys)]; }", id)
+    held = [(k, bool(r) and abs(r['x'] + box[0] - f[0]) < 3 and abs(r['y'] + box[1] - f[1]) < 3, i) for k, r, f, i in out]
+    last = [r for _, r, _, i in out if r and not i][-1]; return held, (round(last['width'] - box[2], 1), round(last['height'] - box[3], 1))
+
 def f_items_fly(q):  # short look test, owner 3 Dec: "items visibly fly from the shelf into the room and back to the shelf (now they just
     # appear)": every frame is read; out of the shelf the item's picture is under the finger until the item stands in the room; dragged
     # back onto the shelf and let go, its picture flies from the finger to its own picture on the shelf, seen on the way, and lands there
     q.evaluate("""()=>{ window.__saw=[]; const look=()=>{ const f=[...document.querySelectorAll('.fly')].find(f=>getComputedStyle(f).display!=='none'&&+getComputedStyle(f).opacity>0.9); __saw.push(f? f.getBoundingClientRect().toJSON() : null);
         requestAnimationFrame(look); }; requestAnimationFrame(look); }""")
-    a = shelf_icon(q, 'CI_Kitchen_Stool'); b = scr(q, [2.0, 0, 2.0]); g = q.query_selector('#grid').bounding_box()
-    q.mouse.move(*a); q.mouse.down(); out = []
-    for k in range(1, 15):  # a finger drag out of the shelf to the room; where it is still over the shelf's edge or beside it, his picture is under the finger
-        x, y = a[0] + (b[0] - a[0]) * k / 14, a[1] + (b[1] - a[1]) * k / 14; q.mouse.move(x, y); q.wait_for_timeout(40)
-        r = q.evaluate("()=>__saw[__saw.length-1]"); held = r and abs(r['x'] + r['width'] / 2 - x) < 3 and abs(r['y'] + r['height'] - y) < 3   # the finger holds its base
-        inroom = q.evaluate("()=>__dm.items().length") > 0; out.append((k, bool(held), inroom))
-        if held: last = r
-    q.mouse.up(); q.wait_for_timeout(300)
-    report(all(h != i for _, h, i in out) and any(h for _, h, _ in out) and out[-1][2], 'the picture follows the finger out of the shelf until the item is in the room', out)
-    # owner 4 Dec: "wtf do you change the size of objects when I drag them??": the picture under the finger is the item's size in the room
-    # (the height of its box as drawn)
-    box = q.evaluate("()=>{ const o=placed[0].obj, b=new THREE.Box3().setFromObject(o), ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]) ys.push(__dm.screenOf(x,y,z)[1]); return Math.max(...ys)-Math.min(...ys); }")
-    report(abs(last['height'] - box) / box < 0.15, 'the dragged picture is the item\'s room size', (round(last['height']), round(box)))
-    it = items(q)[0]; c = grab_point(q, it); t = q.query_selector('#grid img[data-id="CI_Kitchen_Stool"]').bounding_box()
+    # owner 4 Dec: "wtf do you change the size of objects when I drag them??"; "some object, when dragged FROM the pile, get a size that is
+    # not their real, placed size": the picture under the finger is the item as placed: its box as drawn, the finger at its base (pivot);
+    # the stool, and the train set (its shelf picture's shape the most unlike its placed shape, measured over every floor item)
+    for id, at in (('CI_Kids_TrainSet', [1.0, 0, 3.0]), ('CI_Kitchen_Stool', [2.0, 0, 2.0])):
+        held, size = drag_out(q, id, at)
+        report(all(h != i for _, h, i in held) and any(h for _, h, _ in held) and held[-1][2], 'the picture follows the finger out of the shelf until the item is in the room', (id, held))
+        report(all(abs(v) < 3 for v in size), 'the dragged picture is the item\'s placed size', (id, size))
+    it = item(q, 'CI_Kitchen_Stool'); c = grab_point(q, it); t = q.query_selector('#grid img[data-id="CI_Kitchen_Stool"]').bounding_box()
     q.evaluate("()=>{ __saw.length=0; }"); drag(q, c, (t['x'] + t['width'] / 2, t['y'] + t['height'] / 2 + 30)); q.wait_for_timeout(100)
     q.wait_for_function("()=>document.querySelectorAll('.fly').length===1&&!__saw[__saw.length-1]", timeout=5000)  # only the finger's own picture left, hidden
     after = q.evaluate("()=>{ const k=__saw.length-1-[...__saw].reverse().findIndex(r=>r); return __saw.slice(Math.max(0,k-60),k+1).filter(r=>r); }")
     mids = [(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2) for r in after]; tm = (t['x'] + t['width'] / 2, t['y'] + t['height'] / 2)
-    report(len(mids) >= 3 and abs(mids[-1][0] - tm[0]) < 6 and abs(mids[-1][1] - tm[1]) < 6 and not items(q), 'back on the shelf it flies to its own picture', (len(mids), mids[-1:] , tm))
+    # owner 4 Dec: "when objects are left to go back to the pile they do some weird size expanding and the disappearing ... sometimes on the
+    # pile object, sometimes around it": the flight changes size one way only (no swelling, then shrinking) and ends exactly on the shelf
+    # picture's drawn part
+    pic = q.evaluate("()=>{ const el=document.querySelector('#grid img[data-id=\"CI_Kitchen_Stool\"]'), r=el.getBoundingClientRect(), k=Math.min(r.width/el.naturalWidth,r.height/el.naturalHeight); return [r.left+r.width/2, r.top+r.height/2, el.naturalWidth*k, el.naturalHeight*k]; }")
+    steps = lambda k: [b_[k] - a_[k] for a_, b_ in zip(after, after[1:])]; e = after[-1]
+    swells = [k for k in ('width', 'height') if not (all(v >= -1 for v in steps(k)) or all(v <= 1 for v in steps(k)))]
+    lands = abs(mids[-1][0] - pic[0]) < 3 and abs(mids[-1][1] - pic[1]) < 3 and abs(e['width'] - pic[2]) < 3 and abs(e['height'] - pic[3]) < 3
+    report(len(mids) >= 3 and lands and not swells and item(q, 'CI_Kitchen_Stool') is None, 'back on the shelf it flies to its own picture, one way in size', (len(mids), swells, mids[-1:], (round(e['width']), round(e['height'])), [round(v) for v in pic]))
 
 def f_page_layout(q):  # short look test, owner 3 Dec: "room pushed fully to the left; the free space on the right lets the shelf grow to 3 items
     # a row with bigger group icons; a proper page layout for different screen sizes": at his size and at other screens the room's picture

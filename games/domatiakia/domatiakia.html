@@ -32,7 +32,7 @@
   #library .bin svg{width:70%;height:70%;margin:auto} #library .bin.warn{background:#c0392b;color:#fff;animation:pulse .6s ease-in-out infinite alternate}
   @keyframes pulse{to{transform:translate(-50%,-50%) scale(1.12)}}
   .flycard{position:fixed;z-index:5;pointer-events:none}
-  .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5;object-fit:contain;object-position:50% 100%}
+  .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5;object-fit:contain}
 </style>
 </head>
 <body>
@@ -7405,7 +7405,7 @@ const OWNER_LOOK = {
   plankContrast:0.5,    // how much boards differ in tone and how dark their joints (0..1)
   outline:3,            // the black line round the outside of every item, its width in pixels
   tint:0.3};            // the whole picture bluer (-) or warmer (+), -1..1
-const CALM_GREY = "#d6d4d0";
+const CALM_GREY = "#bdbcba";   // owner 4 Dec: "make the grey background a bit more grey"
 const SAVE_KEY = "domatiakia-v1";
 // the shelf's groups: the pack's rooms, Cafe and Bakery together (owner 3 Dec), and the 4 items that stand for each on its button
 // (owner 3 Dec: "4 very representative items")
@@ -7837,18 +7837,41 @@ const overShelf=(x,y)=>{ const r=shelf.getBoundingClientRect(); return x>=r.left
 // owner 3 Dec: "items visibly fly from the shelf into the room and back to the shelf": while a held item is not standing in the room its
 // picture is under the finger (holdPicture); let go on the shelf, the picture flies to the item's own picture there, or to its group's button
 const held=Object.assign(document.createElement("img"),{className:"fly",hidden:true}); document.body.appendChild(held);
-// owner 4 Dec: "wtf do you change the size of objects when I drag them??": the picture is the item's size in the room, its base at the finger
-function roomSize(id){ const c=CAT[id], w=c.footprint[0]/2, d=c.footprint[1]/2, r=renderer.domElement.getBoundingClientRect(), xs=[], ys=[];
-  for(const x of [-w,w]) for(const y of [0,c.height]) for(const z of [-d,d]){ const v=new THREE.Vector3(x,y,z).project(camera); xs.push(v.x*r.width/2); ys.push(-v.y*r.height/2); }
-  return {w:Math.max(...xs)-Math.min(...xs), h:Math.max(...ys)-Math.min(...ys)}; }   // its catalog box as the camera draws it, px
-function holdPicture(id,x,y){ if(id===null){ held.hidden=true; return; } const s=roomSize(id);
-  if(held.dataset.id!==id){ held.dataset.id=id; held.src=icon(id); itemPicture(id).then(src=>{ if(held.dataset.id===id) held.src=src; }); }
-  Object.assign(held.style,{left:x-s.w/2+"px", top:y-s.h+"px", width:s.w+"px", height:s.h+"px"}); held.hidden=false; }
-function shelfSpot(id){ const g=grid.getBoundingClientRect(), own=grid.querySelector(`img[data-id="${id}"]`), r=own&&own.getBoundingClientRect();
-  return r&&r.top>=g.top&&r.bottom<=g.bottom? r : document.querySelector(`#groups button[data-group="${groupOf(CAT[id].room)}"]`).getBoundingClientRect(); }
-function flyIcon(id,x0,y0){ const im=Object.assign(document.createElement("img"),{className:"fly",src:icon(id)}); document.body.appendChild(im);
-  itemPicture(id).then(src=>im.src=src); const r=shelfSpot(id), s=roomSize(id), a={l:x0-s.w/2, t:y0-s.h, w:s.w, h:s.h}, t0=performance.now();   // from its room size under the finger to its shelf picture
-  const step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/SHELF_FLIGHT_MS), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, m=(p,q)=>p+(q-p)*e+"px";
+// owner 4 Dec: "wtf do you change the size of objects when I drag them??"; "some object, when dragged FROM the pile, get a size that is not
+// their real, placed size": the picture is the item itself drawn by the room's camera, in the room's light, at its room size (a snapshot:
+// 1. the item alone in its own scene with copies of the room's lights; 2. a camera turned as the room's, its view cut to the item's box;
+// 3. drawn on the screen canvas's corner, copied out, the room drawn again); its base (pivot) at the finger
+const shotScene = new THREE.Scene(), shotLights = [new THREE.HemisphereLight(), new THREE.AmbientLight(), new THREE.DirectionalLight()];
+shotScene.add(...shotLights);
+async function itemShot(id){ await loadModel(id); const o=instance(id), cam=camera.clone(), cv=renderer.domElement, r=cv.getBoundingClientRect();
+  const [h,a,s]=shotLights; h.copy(hemi); a.copy(ambient); s.copy(sun); s.castShadow=false; s.position.copy(sun.position).sub(sun.target.position);
+  shotScene.add(o); cam.updateMatrixWorld(); const b=new THREE.Box3().setFromObject(o), xs=[], ys=[], v=new THREE.Vector3();
+  for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]){ v.set(x,y,z).applyMatrix4(cam.matrixWorldInverse); xs.push(v.x); ys.push(v.y); }
+  const pivot=new THREE.Vector3().applyMatrix4(cam.matrixWorldInverse), perM=r.width/(camera.right-camera.left);   // css px per metre
+  Object.assign(cam,{left:Math.min(...xs),right:Math.max(...xs),top:Math.max(...ys),bottom:Math.min(...ys)}); cam.updateProjectionMatrix();
+  const w=(cam.right-cam.left)*perM, hgt=(cam.top-cam.bottom)*perM, k=renderer.getPixelRatio(), pw=Math.ceil(w*k), ph=Math.ceil(hgt*k);
+  renderer.setViewport(0,0,pw/k,ph/k); renderer.setScissor(0,0,pw/k,ph/k); renderer.setScissorTest(true); const alpha=renderer.getClearAlpha(); renderer.setClearAlpha(0); renderer.clear(); renderer.render(shotScene,cam);
+  const c=Object.assign(document.createElement("canvas"),{width:pw,height:ph}); c.getContext("2d").drawImage(cv,0,cv.height-ph,pw,ph,0,0,pw,ph);
+  renderer.setScissorTest(false); renderer.setClearAlpha(alpha); renderer.setViewport(0,0,r.width,r.height); shotScene.remove(o); render();
+  return {src:c.toDataURL(), w, h:hgt, ax:(pivot.x-cam.left)*perM, ay:(cam.top-pivot.y)*perM}; }
+function holdPicture(id,x,y){ if(id===null){ held.hidden=true; return; } held.dataset.at=JSON.stringify([x,y]);
+  if(held.dataset.id!==id){ held.dataset.id=id; held.hidden=true; itemShot(id).then(p=>{ if(held.dataset.id!==id) return; held.shot=p; held.src=p.src; placeHeld(); }); return; }
+  placeHeld(); }
+function placeHeld(){ const p=held.shot, [x,y]=JSON.parse(held.dataset.at); if(!p) return;
+  Object.assign(held.style,{left:x-p.ax+"px", top:y-p.ay+"px", width:p.w+"px", height:p.h+"px"}); held.hidden=false; }
+function shelfSpot(id){ const g=grid.getBoundingClientRect(), own=grid.querySelector(`img[data-id="${id}"]`), r=own&&own.getBoundingClientRect();   // its picture, or its group's button
+  return r&&r.top>=g.top&&r.bottom<=g.bottom? own : document.querySelector(`#groups button[data-group="${groupOf(CAT[id].room)}"]`); }
+// a flight's progress t (0..1) and its ease (in-out quad); owner 4 Dec ("weird size expanding"): a frame's time can come before the flight's
+// start (requestAnimationFrame gives the frame's start), so t is held at 0 there, never below
+const flight=(now,t0,ms)=>{ const t=Math.min(1,Math.max(0,(now-t0)*GAME_SPEED/ms)); return [t, t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2]; };
+function drawnRect(el){ const r=el.getBoundingClientRect(); if(!el.naturalWidth) return r;   // what an object-fit: contain picture fills of its box
+  const k=Math.min(r.width/el.naturalWidth,r.height/el.naturalHeight), w=el.naturalWidth*k, h=el.naturalHeight*k; return {left:r.left+(r.width-w)/2, top:r.top+(r.height-h)/2, width:w, height:h}; }
+// owner 4 Dec: "when objects are left to go back to the pile they do some weird size expanding and the disappearing ... sometimes on the pile
+// object, sometimes around it": the item's picture flies from where it is under the finger to exactly the shelf picture's drawn part
+async function flyIcon(id,x0,y0){ const p=await itemShot(id), im=Object.assign(document.createElement("img"),{className:"fly",src:p.src});
+  const own=shelfSpot(id), r=own.tagName==="IMG"? drawnRect(own) : own.getBoundingClientRect(), a={l:x0-p.ax, t:y0-p.ay, w:p.w, h:p.h}, t0=performance.now();
+  Object.assign(im.style,{left:a.l+"px", top:a.t+"px", width:a.w+"px", height:a.h+"px"}); document.body.appendChild(im);   // never seen at the picture's default size
+  const step=now=>{ const [t,e]=flight(now,t0,SHELF_FLIGHT_MS), m=(p,q)=>p+(q-p)*e+"px";
     Object.assign(im.style,{left:m(a.l,r.left), top:m(a.t,r.top), width:m(a.w,r.width), height:m(a.h,r.height)});
     requestAnimationFrame(t<1? step : ()=>im.remove()); }; requestAnimationFrame(step); }   // it lands: its last place is drawn once
 
@@ -7858,6 +7881,12 @@ function tone(f0,f1,dur,vol){ try{ ac=ac||new (window.AudioContext||window.webki
   o.type="sine"; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02);}catch(e){} }
+// owner 4 Dec: "change the save sound to a photo camera click sound": a shutter, two short clicks of filtered noise (the standard synthesis of a click)
+function click(at,vol){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const n=ac.sampleRate*0.03, buf=ac.createBuffer(1,n,ac.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+  const src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(), t=ac.currentTime+at; src.buffer=buf; f.type="bandpass"; f.frequency.value=2500; f.Q.value=0.8; g.gain.value=vol;
+  src.connect(f).connect(g).connect(ac.destination); src.start(t); }catch(e){} }
+const sShutter=()=>{ click(0,0.9); click(0.07,0.6); };
 const sPick=()=>tone(520,780,0.12,0.18), sDrop=()=>tone(420,260,0.14,0.22), sAway=()=>tone(600,300,0.18,0.15), sTurn=()=>tone(700,900,0.08,0.12), sNo=()=>tone(220,180,0.15,0.15);
 
 // SECTION: HISTORY -- undo and redo of every change to the room (items and looks), up to the pack's undo depth
@@ -7919,7 +7948,7 @@ function tapRoom(ev){ const t=roomTap; roomTap=null; if(!t||ev.type!=="pointerup
 addEventListener("pointerup",ev=>{ endDrag(); tapRoom(ev); }); addEventListener("pointercancel",ev=>{ endDrag(); tapRoom(ev); });
 const sliding=new Set();
 function slideTo(it,from=it.obj&&it.obj.position.clone()){ if(!it.obj||!from){ render(); return; } sliding.add(it); const to=(sync(it),it.obj.position.clone()), t0=performance.now();
-  const step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/FLIGHT_MS), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const step=now=>{ const [t,e]=flight(now,t0,FLIGHT_MS);
     it.obj.position.lerpVectors(from,to,e); render(); if(t<1) requestAnimationFrame(step); else { sliding.delete(it); render(); } }; requestAnimationFrame(step); }
 // a tap turns an item: on a top in the pack's 15 degree steps, elsewhere in 90 degree steps; wall items do not turn
 function turnItem(it,before){ if(it.at==="wall"){ sNo(); return; }
@@ -8008,7 +8037,7 @@ const polygon = (P,w,h)=>"polygon("+P.map(p=>`${(p[0]/w+0.5)*100}% ${(p[1]/h+0.5
 function pictureFrame(hex,aspect){ let pw=hex.w*ROOM_MARGIN, ph=hex.h*ROOM_MARGIN; if(pw/ph<aspect) pw=ph*aspect; else ph=pw/aspect; return [pw,ph]; }   // as layout() frames the room
 function keepRoom(){ const pic=roomPicture(), rooms=readLibrary(), kept={id:openRoom||"room-"+Date.now(), layout:toLayout(), pic};
   const at=rooms.findIndex(r=>r.id===kept.id); if(at>=0) rooms[at]=kept; else rooms.push(kept);
-  if(!writeLibrary(rooms)){ sNo(); return; } setOpenRoom(kept.id); shrinkRoom(pic); sDrop(); }
+  if(!writeLibrary(rooms)){ sNo(); return; } setOpenRoom(kept.id); shrinkRoom(pic); sShutter(); }
 function shrinkRoom(pic){ const cv=renderer.domElement, r=cv.getBoundingClientRect(), to=document.getElementById("b-save").getBoundingClientRect(), hex=roomHex();
   // owner 3 Dec: "first a black outline round the room, then it shrinks into the floppy as now, and the room stays visible the whole time":
   // a copy of the room cut to its hexagon, over the room, first gets the outline (its hexagon grown by SAVE_OUTLINE_PX, black), then shrinks
