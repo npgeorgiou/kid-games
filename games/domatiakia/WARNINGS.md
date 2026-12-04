@@ -1,0 +1,20 @@
+# Warnings (traps found in this game, as instructions)
+- Catalog surface rectangles and pivots are in Unity axes: a catalog (x, z) is glTF (x, -z). Never use a catalog rect without that flip.
+- Never commit the pack's models, icons or palettes as separate files (licence): they live only inside `domatiakia.html`; `build.py` keeps them from the last build.
+- Models are parsed on first use (`loadModel`); anything that needs `it.obj` must wait for `makeObj`, or the item is not drawn yet.
+- Headless test browsers need `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` for WebGL (in `tools/flows.py`).
+- Vertex colours (AO, pattern slice, pattern strength) are stored linear in the pack's glTF; Godot turns them to sRGB on import and the pack's shader reads those. Always read them through sRGB, never raw.
+- Only items in `placed` are ever drawn (`makeObj` checks it): never create a model for a held item before it is in the room, or a drag that ends without placing leaves an item drawn that Clear and drags cannot reach.
+- A Godot .tscn writes a Transform3D's basis by rows: a node's z axis is (t[2], t[5], t[8]), never t[6:9]; and a node's lines end at the next [section], blank lines included.
+- A ShaderPass copies its uniforms and drops render-target textures (they become null): set such a texture on the pass's own uniforms after making it.
+- Never put a // comment inside a GLSL line of a shader string: it hides the rest of that line from the compiler; use /* */.
+- Thin dark lines where wall or floor pieces meet are shadow acne from the pieces' hidden end faces: shadow normal bias cures them.
+- Never call a look fixed from a screenshot taken with default settings: check with the owner's own settings (his picks are the defaults) and at his screen size; the 3 Dec seam and floor-size claims were wrong on his screen.
+- A computed clip-path can write a tiny number with an exponent (5.5e-15%): read CSS numbers with exponents, or a polygon falls apart.
+- Playwright's clock.install() still lets time run with the machine's: pause it (clock.pause_at) before stepping frames, or a busy machine skips the animation.
+- This machine (2 cores, 8 GB) crashes pages with more than 4 test browsers at once (pages stop loading); the harness runs 4 side by side.
+- Several test pages at once can starve one page's load past 2 minutes here; rerun that flow alone to confirm before calling it failed.
+- Never let two builds run at once: a test run's side-by-side flows share one build (a half-written page breaks the next build).
+- A requestAnimationFrame time can be earlier than a performance.now() taken just before: clamp an animation's progress at 0 (flight()), or an eased flight overshoots wildly.
+- Never put a // comment inside a JavaScript string a test evaluates: on one line it hides the rest of that line.
+- A solid whose faces span two palette cells blends them into stripes: give each palette cell its own solid (the floor's cover and base).
