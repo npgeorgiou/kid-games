@@ -20,6 +20,13 @@ for f in files:  # owner 23 Nov 20:11: a README's "Now" says what the game is no
     hits = re.findall(r'\b(?:done|fixed|finished|added|batch \d+|\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}|\d{4}-\d{2}-\d{2})\b', m.group(1), re.I)
     if hits: sys.exit('commit refused: %s "Now" reads like a log (%s); say what the game is now, no done lists or dates' % (f, ', '.join(sorted(set(hits))[:5])))
 if not games: sys.exit(0)
+# owner 4 Dec ("why do you skip the instruction? This must be fixed"): a change to a game's code is a change to what he sees, so its message
+# answers every point of the UI guide's checklist (tools/ui-design/README.md), one line each: "UI <n>: <answer>"
+guide = open(os.path.join(root, 'tools', 'ui-design', 'README.md'), encoding='utf-8').read()
+points = re.findall(r'^(\d+)\. ', guide[guide.index('## Checklist for every screen'):].split('\n## ')[0], re.M)
+answered = {n for n, a in re.findall(r'^UI (\d+):(.*\S.*)$', msg, re.M)}
+unanswered = [n for n in points if n not in answered]
+if unanswered: sys.exit('commit refused: code of %s changed; answer the UI checklist (tools/ui-design/README.md) in the message, one line each "UI <n>: <answer>"; missing: %s' % (', '.join(games), ' '.join(unanswered)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_checks  # games on the strict rules: test first, no back-door moves, the whole test set within 20 s (owner 24 Nov)
 strict = [g for g in games if g in game_checks.strict_games()]

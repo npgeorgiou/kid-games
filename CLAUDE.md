@@ -25,7 +25,7 @@ Icon libraries: `tools/icons/` (three packs, see its README). Button icons come 
 ## The two gates (they come before everything else)
 
 1. **A question is answered first.** If the owner's message contains a question, the first thing sent is the answer (SendUserMessage), before any tool call that changes or tests anything. If an answer could change what gets built, stop after answering and wait.
-2. **Name the owner of the behaviour before any edit.** Before changing code, send one short line: "this is decided by X; X does it like this now; I will change X like this." X is the existing thing that already owns the behaviour: the cue table and its engine, the level spec, the shared physics, the hand model. If the change does not go into X, it is a workaround: do not build it, say so.
+2. **Name the owner of the behaviour before any edit.** Before changing code, write one short line in the commit message (never sent to the owner): "this is decided by X; X does it like this now; I will change X like this." X is the existing thing that already owns the behaviour: the cue table and its engine, the level spec, the shared physics, the hand model. If the change does not go into X, it is a workaround: do not build it, say so.
 
 ## How to think about any change (first principles)
 
@@ -86,6 +86,8 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 ## Talking to the owner
 
 - **Never ask him about code, git or GitHub** (branches, conflicts, merges, pushes, access, checks): find the way that works, the one costing fewest tokens, and do it; tell him only what he will see (owner 30 Nov).
+- **Silent while working (owner 4 Dec).** Between his message and the end of the work, send him nothing but the answers to his questions (gate 1) and a yes/no that blocks the work; no plans, no "doing X now", no progress lines. One reply at the end.
+- **The UI guide is a gate (owner 4 Dec).** Read `tools/ui-design/README.md` before touching anything he sees; the commit check refuses a game code change whose message does not answer its checklist, one line each: `UI <n>: <answer>`.
 - English only. One short line per item, nothing else: what changed, the answer, or the yes/no question. No causes, explanations, how it was found or tested, reasoning, logs, recaps or offers unless he asks. The whole reply fits on a phone screen.
 - Game terms only: pieces, hand, button, test, map, what he sees. Never code names or internals.
 - Never contradict what he says he did or saw; an unknown cause is stated as unknown and found with a test.
