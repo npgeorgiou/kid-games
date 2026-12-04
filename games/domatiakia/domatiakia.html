@@ -38,7 +38,7 @@
   #settings input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-14px;border-radius:50%;background:#f6ecd9;border:5px solid #7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.3)} #settings .value{text-align:right;font-variant-numeric:tabular-nums}
   #settings button{height:48px;border-radius:12px;border:3px solid #7a4b28;background:#fff;color:#3a2412;font-size:18px} #settings button.on{background:#7a4b28;color:#f6ecd9}
   .flycard{position:fixed;z-index:5;pointer-events:none}
-  .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5}
+  .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5;object-fit:contain;object-position:50% 100%}
 </style>
 </head>
 <body>
@@ -7824,13 +7824,19 @@ const overShelf=(x,y)=>{ const r=shelf.getBoundingClientRect(); return x>=r.left
 // owner 3 Dec: "items visibly fly from the shelf into the room and back to the shelf": while a held item is not standing in the room its
 // picture is under the finger (holdPicture); let go on the shelf, the picture flies to the item's own picture there, or to its group's button
 const held=Object.assign(document.createElement("img"),{className:"fly",hidden:true}); document.body.appendChild(held);
-function holdPicture(id,x,y){ if(id===null){ held.hidden=true; return; } held.src=icon(id); held.style.left=x-40+"px"; held.style.top=y-40+"px"; held.hidden=false; }
+// owner 4 Dec: "wtf do you change the size of objects when I drag them??": the picture is the item's size in the room, its base at the finger
+function roomSize(id){ const c=CAT[id], w=c.footprint[0]/2, d=c.footprint[1]/2, r=renderer.domElement.getBoundingClientRect(), xs=[], ys=[];
+  for(const x of [-w,w]) for(const y of [0,c.height]) for(const z of [-d,d]){ const v=new THREE.Vector3(x,y,z).project(camera); xs.push(v.x*r.width/2); ys.push(-v.y*r.height/2); }
+  return {w:Math.max(...xs)-Math.min(...xs), h:Math.max(...ys)-Math.min(...ys)}; }   // its catalog box as the camera draws it, px
+function holdPicture(id,x,y){ if(id===null){ held.hidden=true; return; } const s=roomSize(id);
+  if(held.dataset.id!==id){ held.dataset.id=id; held.src=icon(id); itemPicture(id).then(src=>{ if(held.dataset.id===id) held.src=src; }); }
+  Object.assign(held.style,{left:x-s.w/2+"px", top:y-s.h+"px", width:s.w+"px", height:s.h+"px"}); held.hidden=false; }
 function shelfSpot(id){ const g=grid.getBoundingClientRect(), own=grid.querySelector(`img[data-id="${id}"]`), r=own&&own.getBoundingClientRect();
   return r&&r.top>=g.top&&r.bottom<=g.bottom? r : document.querySelector(`#groups button[data-group="${groupOf(CAT[id].room)}"]`).getBoundingClientRect(); }
 function flyIcon(id,x0,y0){ const im=Object.assign(document.createElement("img"),{className:"fly",src:icon(id)}); document.body.appendChild(im);
-  const r=shelfSpot(id), x1=r.left+r.width/2, y1=r.top+r.height/2, t0=performance.now();
-  const step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/SHELF_FLIGHT_MS), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, size=80+(r.width-80)*e;
-    Object.assign(im.style,{left:x0+(x1-x0)*e-size/2+"px", top:y0+(y1-y0)*e-size/2+"px", width:size+"px", height:size+"px"});
+  itemPicture(id).then(src=>im.src=src); const r=shelfSpot(id), s=roomSize(id), a={l:x0-s.w/2, t:y0-s.h, w:s.w, h:s.h}, t0=performance.now();   // from its room size under the finger to its shelf picture
+  const step=now=>{ const t=Math.min(1,(now-t0)*GAME_SPEED/SHELF_FLIGHT_MS), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, m=(p,q)=>p+(q-p)*e+"px";
+    Object.assign(im.style,{left:m(a.l,r.left), top:m(a.t,r.top), width:m(a.w,r.width), height:m(a.h,r.height)});
     requestAnimationFrame(t<1? step : ()=>im.remove()); }; requestAnimationFrame(step); }   // it lands: its last place is drawn once
 
 // SECTION: SOUND

@@ -445,10 +445,15 @@ def f_items_fly(q):  # short look test, owner 3 Dec: "items visibly fly from the
     q.mouse.move(*a); q.mouse.down(); out = []
     for k in range(1, 15):  # a finger drag out of the shelf to the room; where it is still over the shelf's edge or beside it, his picture is under the finger
         x, y = a[0] + (b[0] - a[0]) * k / 14, a[1] + (b[1] - a[1]) * k / 14; q.mouse.move(x, y); q.wait_for_timeout(40)
-        r = q.evaluate("()=>__saw[__saw.length-1]"); held = r and abs(r['x'] + r['width'] / 2 - x) < 3 and abs(r['y'] + r['height'] / 2 - y) < 3
+        r = q.evaluate("()=>__saw[__saw.length-1]"); held = r and abs(r['x'] + r['width'] / 2 - x) < 3 and abs(r['y'] + r['height'] - y) < 3   # the finger holds its base
         inroom = q.evaluate("()=>__dm.items().length") > 0; out.append((k, bool(held), inroom))
+        if held: last = r
     q.mouse.up(); q.wait_for_timeout(300)
     report(all(h != i for _, h, i in out) and any(h for _, h, _ in out) and out[-1][2], 'the picture follows the finger out of the shelf until the item is in the room', out)
+    # owner 4 Dec: "wtf do you change the size of objects when I drag them??": the picture under the finger is the item's size in the room
+    # (the height of its box as drawn)
+    box = q.evaluate("()=>{ const o=placed[0].obj, b=new THREE.Box3().setFromObject(o), ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]) ys.push(__dm.screenOf(x,y,z)[1]); return Math.max(...ys)-Math.min(...ys); }")
+    report(abs(last['height'] - box) / box < 0.15, 'the dragged picture is the item\'s room size', (round(last['height']), round(box)))
     it = items(q)[0]; c = grab_point(q, it); t = q.query_selector('#grid img[data-id="CI_Kitchen_Stool"]').bounding_box()
     q.evaluate("()=>{ __saw.length=0; }"); drag(q, c, (t['x'] + t['width'] / 2, t['y'] + t['height'] / 2 + 30)); q.wait_for_timeout(100)
     q.wait_for_function("()=>document.querySelectorAll('.fly').length===1&&!__saw[__saw.length-1]", timeout=5000)  # only the finger's own picture left, hidden
@@ -546,7 +551,8 @@ def f_cover_pattern(q):  # short look test, owner 4 Dec: the slab's side "is wro
 FLOWS = {'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen', 'cover_pattern'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
-MOVES = {'save_look', 'items_fly'}  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
+MOVES = {'save_look', 'items_fly'}
+HIS_SIZE |= {'items_fly'}  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
