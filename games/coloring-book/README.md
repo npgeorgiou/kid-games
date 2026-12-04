@@ -82,7 +82,7 @@ His final Krita brush set is the game's brushes, on plain paper, in tools and br
 
 - Outline pictures (30 Nov, no tests by his choice): lines on top, areas numbered when a page opens, lock and bucket modes (OUTLINE section); any brush that paints through pass() is kept inside the area. Wet watercolour that keeps running after a stroke is not kept inside the area. His 1259 pages are in 19 categories, sorted by their names; Ctrl+tap on a page (for him only) takes it out on this PC and logs `DELETE lib/pages/...` in the console, so it can be deleted from the repo; the game file is about 29 MB with them inside.
 
-Do next, in this order (his words are in the Task list): GDquest Ink speed and every brush as on the candidates page; the 7 markers; faster wet brushes.
+Do next, in this order (his words are in the Task list): the 7 markers, modelled from scratch (none is right yet); the marks after undo (cause unknown: not reproduced with any tool's first brush, with or without a guide picture; his shot shows specks at a fill's edge); every brush as on the candidates page; faster wet brushes. Asked of him, no answer yet: which brush showed the undo marks.
 
 ## Task list
 
