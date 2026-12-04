@@ -332,41 +332,46 @@ def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stac
 
 def f_walls_meet(q):  # short look test, owner 3 Dec (his picture of the back corner, a notch between the wall tops): the two walls meet at
     # the outer corner too, at any thickness: some wall piece fills the corner square behind both walls
-    hole = q.evaluate("""()=>{ const walls=room.children.filter(o=>/^Wall_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
+    hole = q.evaluate("""()=>{ const walls=room.children.filter(o=>/^Wall_(?!Cap|Foot)/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
         const outer=Math.min(...walls.map(b=>b.min.x)), p=new THREE.Vector3(outer+0.01, 1, outer+0.01); return walls.some(b=>b.containsPoint(p)) ? null : outer; }""")
     report(hole is None, 'the walls meet at the outer corner', hole)
 
 def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as the walls"; owner 4 Dec: "the floor goes UNDER THE WALL": the
-    # floor is one solid as deep as a wall is thick, its top where things stand (y 0), from the walls' backs to the walls' ends
+    # floor with the walls' feet is as deep as a wall is thick, its top where things stand (y 0), from the walls' backs to the walls' ends
     t = q.evaluate("""()=>{ const box=f=>room.children.filter(o=>f.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
-        const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^Floor_/), wa=box(/^Wall_[0-9]/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
-        return [fl.length, w.max.z-w.min.z, -fl[0].min.y, fl[0].max.y, fl[0].min.x-e(Math.min,'min','x',wa), fl[0].min.z-e(Math.min,'min','z',wa),
-          fl[0].max.x-e(Math.max,'max','x',wa), fl[0].max.z-e(Math.max,'max','z',wa)]; }""")
-    ok = t[0] == 1 and abs(t[2] - t[1]) < 0.005 and max(abs(v) for v in t[3:]) < 0.005
-    report(ok, 'the floor one solid, as thick as the walls, under them to their ends', [round(v, 3) for v in t])
+        const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^(Floor_|Wall_Foot)/).reduce((a,b)=>a.union(b)), wa=box(/^Wall_(?!Cap|Foot)/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
+        return [w.max.z-w.min.z, -fl.min.y, fl.max.y, fl.min.x-e(Math.min,'min','x',wa), fl.min.z-e(Math.min,'min','z',wa), fl.max.x-e(Math.max,'max','x',wa), fl.max.z-e(Math.max,'max','z',wa)]; }""")
+    report(abs(t[1] - t[0]) < 0.005 and max(abs(v) for v in t[2:]) < 0.005, 'the floor as thick as the walls, under them to their ends', [round(v, 3) for v in t])
 
 def f_new_look(q):  # short look test, owner 4 Dec, his picks from the two pictures he sent: "rounded edges on walls, wall tops and the floor's
-    # edge" (the floor's and the caps' edges have slanted normals, the Round edges slider's radius), "light caps on the wall tops" (a cap over
-    # the walls as thick as the Wall caps slider, lighter than the walls' colour), "a background in the room's own tone with a soft glow"
-    # (lighter at the room's middle than at the screen's edge; another theme gives another tone), "a soft shadow of the whole room on the
-    # background" (darker just under the room than far from it), "a light beam from the window" (the floor under the window's light is
-    # brighter than with the Window light slider at 0)
+    # edge" (the floor's and the caps' edges have slanted normals; owner 4 Dec "walls and caps should look like ONE piece": the walls' feet
+    # none), "light caps on the wall tops" (a cap as thick as the Wall caps slider; "the caps should extrude over the walls": past the walls
+    # on every side), "a background in the room's own tone with a soft glow" (lighter at the room's middle than at the screen's edge; another
+    # theme gives another tone), "a soft shadow of the whole room on the background" (darker just under the room than far from it; "smaller
+    # ... small and tight": 40 px below it as far away), "a light beam from the window" (the floor under the window's light is brighter than
+    # with the Window light slider at 0; "NOT gone at night": at night the slider changes nothing), "your window light comes from DARK
+    # windows, add a glow" (the window's panes much lighter by day than at night)
     import io; from PIL import Image
     geo = q.evaluate("""()=>{ const slant=name=>{ const o=room.children.find(o=>o.userData.piece&&o.userData.piece.startsWith(name)); let n=0; o.traverse(m=>{ if(m.isMesh){ const a=m.geometry.attributes.normal; for(let i=0;i<a.count;i++) if(Math.abs(a.getY(i))>0.3&&Math.abs(a.getY(i))<0.95) n++; } }); return n; };
         const cap=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==='Wall_Cap')), wall=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==='Wall_2m'));
-        return [slant('Floor_'), slant('Wall_Cap'), cap.max.y-wall.max.y]; }""")
+        const walls=room.children.filter(o=>/^Wall_(?!Cap|Foot)/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o)).reduce((a,b)=>a.union(b));
+        return [slant('Floor_'), slant('Wall_Cap'), cap.max.y-wall.max.y, slant('Wall_Foot'), Math.min(walls.min.x-cap.min.x, walls.min.z-cap.min.z, cap.max.x-walls.max.x, cap.max.z-walls.max.z)]; }""")
     tap(q, '#b-settings'); want_caps = float(q.inner_text('#settings [data-setting=caps] .value')) / 100; beam_box = q.query_selector('#settings [data-setting=beam] input').bounding_box(); tap(q, '#b-settings')
     shot = lambda: Image.open(io.BytesIO(q.screenshot())).convert('L')
-    a = shot(); W_, H_ = a.size; fl = q.evaluate("()=>{ const b=new THREE.Box3().setFromObject(room); return [__dm.screenOf((b.min.x+b.max.x)/2,b.min.y,b.max.z), __dm.screenOf(b.max.x,b.min.y,b.max.z)]; }")
-    under = a.getpixel((round(fl[1][0]), min(H_ - 1, round(fl[1][1]) + 12))); far = a.getpixel((round(fl[1][0]), H_ - 2)); edge = a.getpixel((2, H_ // 2))
+    a = shot(); W_, H_ = a.size; fl = q.evaluate("()=>{ const b=new THREE.Box3().setFromObject(room), f=new THREE.Box3().setFromObject(room.children.find(o=>/^Floor_/.test(o.userData.piece))); return [__dm.screenOf((b.min.x+b.max.x)/2,b.min.y,b.max.z), __dm.screenOf(f.max.x,f.min.y,f.max.z)]; }")   # the floor's bottom front corner
+    under = a.getpixel((round(fl[1][0]), min(H_ - 1, round(fl[1][1]) + 4))); near = a.getpixel((round(fl[1][0]), min(H_ - 1, round(fl[1][1]) + 40))); far = a.getpixel((round(fl[1][0]), H_ - 2)); edge = a.getpixel((2, H_ // 2))
     mid = a.getpixel((round(fl[0][0]), 30))
     tone0 = q.evaluate("()=>getComputedStyle(document.body).getPropertyValue('--backdrop')"); tap(q, '#b-theme'); tone1 = q.evaluate("()=>getComputedStyle(document.body).getPropertyValue('--backdrop')")
     patch = lambda im: im.getpixel(tuple(round(v) for v in scr(q, [3.0, 0, 2.0])))
-    lit = patch(shot()); tap(q, '#b-settings'); y = beam_box['y'] + beam_box['height'] / 2; finger(q, (beam_box['x'] + beam_box['width'] * 0.5, y), (beam_box['x'] - 20, y)); tap(q, '#b-settings'); q.wait_for_timeout(200); unlit = patch(shot())
-    report(geo[0] > 0 and geo[1] > 0 and abs(geo[2] - want_caps) < 0.002, 'rounded edges, caps as thick as his slider', (geo, want_caps))
+    pane = lambda im: im.getpixel(tuple(round(v) for v in scr(q, [3.0, 1.5, q.evaluate("()=>IN")])))
+    day = shot(); lit, pane_day = patch(day), pane(day); light(q, 'Night'); q.wait_for_timeout(200); night = shot(); night_on, pane_night = patch(night), pane(night)
+    tap(q, '#b-settings'); y = beam_box['y'] + beam_box['height'] / 2; finger(q, (beam_box['x'] + beam_box['width'] * 0.5, y), (beam_box['x'] - 20, y)); tap(q, '#b-settings'); q.wait_for_timeout(200)
+    night_off = patch(shot()); light(q, 'Day'); q.wait_for_timeout(200); unlit = patch(shot())
+    report(geo[0] > 0 and geo[1] > 0 and geo[3] == 0 and abs(geo[2] - want_caps) < 0.002 and geo[4] > 0.01, 'rounded edges, square wall feet, caps over the walls as thick as his slider', (geo, want_caps))
     report(mid > edge and tone0 != tone1, 'a background in the room\'s tone, lighter behind it, by theme', (mid, edge, tone0 != tone1))
-    report(under < far, 'a soft shadow under the room', (under, far))
-    report(lit > unlit, 'light from the window on the floor', (lit, unlit))
+    report(under < far and abs(near - far) <= 3, 'a small tight shadow under the room', (under, near, far))
+    report(lit > unlit and night_on == night_off, 'light from the window on the floor, none at night', (lit, unlit, night_on, night_off))
+    report(pane_day > pane_night + 50, 'the window bright by day', (pane_day, pane_night))
 
 def f_save_look(q):  # short look test, owner 3 Dec: saving: "first a black outline round the room, then it shrinks into the floppy as now,
     # and the room stays visible the whole time": every frame from the press until the copy is gone is read; the page's clock is the

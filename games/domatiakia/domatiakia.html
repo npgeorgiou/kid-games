@@ -7419,7 +7419,7 @@ const SETTINGS = [
   {key:"round", label:"Round edges (cm)", min:0, max:6, step:0.5, def:2},          // the radius of the floor's and the wall caps' edges
   {key:"caps", label:"Wall caps (cm)", min:0, max:15, step:1, def:6},             // the light caps on the walls' tops, their thickness
   {key:"backGlow", label:"Background glow", min:0, max:1, step:0.05, def:0.5},     // how much lighter the background is behind the room
-  {key:"roomShadow", label:"Room shadow", min:0, max:1, step:0.05, def:0.35},       // the soft shadow under the room, its darkness
+  {key:"roomShadow", label:"Room shadow", min:0, max:1, step:0.05, def:0.5},       // the soft shadow under the room, its darkness
   {key:"beam", label:"Window light", min:0, max:1, step:0.05, def:0.5}];           // the light falling from the window, its strength
 const SETTINGS_KEY = "domatiakia-settings";
 const settings = (()=>{ let kept={}; try{ kept=JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}; }catch(e){}
@@ -7613,7 +7613,10 @@ MAT.patterned.onBeforeCompile=patternedLook({value:1}); MAT.floor.onBeforeCompil
 MAT.floor.customProgramCacheKey=()=>"floor";
 MAT.wall.onBeforeCompile=patternedLook({value:1}); MAT.wall.defines={WALL:""}; MAT.wall.customProgramCacheKey=()=>"wall";
 const ghostMat = (rgba)=>new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(rgba[0],rgba[1],rgba[2],THREE.SRGBColorSpace), transparent:true, opacity:rgba[3], depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1});
-const CAP = new THREE.MeshLambertMaterial();   // the wall caps (buildRoom), coloured with the theme (paintBackground)
+const CAP = new THREE.MeshLambertMaterial(), CAP_OVER = 0.03;   // the wall caps (buildRoom), coloured with the theme (paintBackground); their overhang, m (by eye, his picture)
+// owner 4 Dec: "your window light comes from DARK windows, add a glow, like in one of the pics, but not a glow that is annoying": the window's
+// panes show the daylight outside, unlit and never past WINDOW_WHITE (no glow round them), as much as the light's daylight (updateGlows)
+const WINDOW_WHITE = 0.92, WINDOW_LIGHT = new THREE.MeshBasicMaterial({transparent:true, opacity:0.9, toneMapped:false});
 const GHOST_OK = ghostMat(B.GHOST_VALID), GHOST_NO = ghostMat(B.GHOST_BLOCKED), LANDING = ghostMat([1,1,1,0.35]);
 // palette cell of a uv: 8 x 8 cells, cell 0 bottom left (pack README); glTF v runs down. Cell 40 is glass, 41 to 43 lamp faces.
 const cellOf = (u,v)=>Math.floor((1-v)*8)*8+Math.floor(u*8);
@@ -7653,7 +7656,7 @@ function coverOf(o){ let c=null; o.traverse(m=>{ if(!m.isMesh||c) return; const 
   c={uv:[a.uv.getX(top),a.uv.getY(top)], uv2:[a.uv2.getX(top),a.uv2.getY(top)], slice:Math.floor(srgb(a.color.getY(top))*15+0.5), strength:srgb(a.color.getZ(top))}; }); return c; }
 // a solid with rounded edges (owner 4 Dec: "rounded edges on walls, wall tops and the floor's edge"): the standard technique, a floor plan
 // (x, z points) extruded upright with a bevel (three.js ExtrudeGeometry): 1. the bevel's radius is the Round edges setting, its outline kept
-// (bevel offset back by the radius); 2. normals are averaged where faces meet at less than SMOOTH_DEG, so the bevel reads as one curve;
+// (bevel offset back by the radius); 2. the bevel's normals are averaged where faces meet at less than SMOOTH_DEG, so it reads as one curve;
 // 3. its sides are cut into 'steps' rows (a band of the floor's cover, COVER_PART of its height)
 const SMOOTH_DEG = 50;
 function roundedSolid(plan,y0,y1,r,steps=1){ const shape=new THREE.Shape(plan.map(([x,z])=>new THREE.Vector2(x,-z)));
@@ -7661,7 +7664,7 @@ function roundedSolid(plan,y0,y1,r,steps=1){ const shape=new THREE.Shape(plan.ma
   g.rotateX(-Math.PI/2); g.translate(0,y0+r,0);   // the plan's (x, -z) and the extrusion upwards: world x, z and y
   const pos=g.attributes.position, nor=g.attributes.normal, at=new Map(), out=new Float32Array(nor.count*3), n=new THREE.Vector3(), m=new THREE.Vector3(), cos=Math.cos(THREE.MathUtils.degToRad(SMOOTH_DEG));
   for(let i=0;i<pos.count;i++){ const k=[pos.getX(i),pos.getY(i),pos.getZ(i)].map(v=>Math.round(v*1e4)).join(); (at.get(k)||at.set(k,[]).get(k)).push(i); }
-  for(const list of at.values()) for(const i of list){ n.fromBufferAttribute(nor,i); const sum=new THREE.Vector3();
+  for(const list of at.values()) for(const i of list){ n.fromBufferAttribute(nor,i); const sum=new THREE.Vector3(); if(Math.abs(n.y)<0.001||Math.abs(n.y)>0.999){ n.toArray(out,i*3); continue; }   // flat faces keep theirs (one big triangle would take a slant across it)
     for(const j of list){ m.fromBufferAttribute(nor,j); if(m.dot(n)>cos) sum.add(m); } sum.normalize().toArray(out,i*3); }
   g.setAttribute("normal",new THREE.BufferAttribute(out,3)); return g; }
 // the palette cells of every point of a solid: cells(x, y, z) gives [uv, uv2]; full light, no pattern, the pack's edge light
@@ -7673,7 +7676,7 @@ function solid(name,g,mat){ const m=new THREE.Mesh(g,mat); m.castShadow=m.receiv
 async function buildRoom(){
   await Promise.all(Object.keys(DATA.models).filter(k=>k.startsWith("CI_Shell_")).map(loadModel));
   room.clear();
-  piece("Wall_2m",0,0,0); piece("Wall_Window_2m",2,0,0); piece("Window_Casement",3,0,0,0.9-0.03);   // wall A along x, inner side +z; the 1.26 m window frame fits the 1.2 m hole from 0.9 m
+  piece("Wall_2m",0,0,0); piece("Wall_Window_2m",2,0,0); piece("Window_Casement",3,0,0,0.9-0.03).traverse(m=>{ if(m.isMesh&&!Array.isArray(m.material)&&m.material===MAT.glass) m.material=WINDOW_LIGHT; if(m.isMesh&&Array.isArray(m.material)) m.material=m.material.map(x=>x===MAT.glass?WINDOW_LIGHT:x); });   // its panes show the daylight   // wall A along x, inner side +z; the 1.26 m window frame fits the 1.2 m hole from 0.9 m
   piece("Wall_1m",W,0,0).scale.x=IN;   // each wall runs on to the other wall's inner face: a 1 m piece, narrowed (a plain end: the pack's end cap leaves a groove)
   piece("Wall_Door_1m",0,D,90); piece("Door_Panel",0,D-0.5,90); piece("Wall_1m",0,D-1,90); piece("Wall_2m",0,D-2,90);   // wall B along z, inner side +x
   piece("Wall_1m",0,D+IN,90).scale.x=IN;                          // it also covers the door frame, 12 mm past the door piece
@@ -7686,14 +7689,20 @@ async function buildRoom(){
   const thick=IN-outer, r=Math.min(settings.round/100,thick/3), e=0.0005, hx=W+IN+e, hz=D+IN+e;   // its ends just past the walls'
   const cover=coverOf(instance("CI_Shell_Floor_"+look.floor+"_2m")), wall=wallBodyCell(); floorCover=cover; WALL_CELL=wall;
   FLOOR_COVER.coverDepth.value=r+(thick-2*r)*COVER_PART; applyCover();
-  const coverDepth=FLOOR_COVER.coverDepth.value+0.001, top=[cover.uv,cover.uv2], body=[wall,wall];
-  solid("Floor_"+look.floor, paint(roundedSolid([[outer,outer],[hx,outer],[hx,IN],[hx,hz],[IN,hz],[outer,hz]],-thick,0,r,Math.round(1/COVER_PART)),
-    (x,y,z)=>y>-0.001||(y>-coverDepth&&x>IN-0.001&&z>IN-0.001)? top : body), MAT.floor);
-  // owner 4 Dec ("light caps on the wall tops", "rounded edges"): a cap over both walls' tops, as thick as the Wall caps setting, its
-  // edges rounded, in the theme's wall colour made light (CAP_LIGHT towards white; paintBackground)
-  const wallTop=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m")).max.y;
+  const coverDepth=FLOOR_COVER.coverDepth.value+0.001, top=[cover.uv,cover.uv2], body=[wall,wall], door=HOLES.find(h=>h.wall==="B");
+  // owner 4 Dec ("walls and caps should look like ONE piece"): under the walls the floor is square, flush with them (their feet, the wall's
+  // colour); only the room's floor is rounded, its rounded back edges under the walls (it starts r inside them); in the door's hole the
+  // floor's top runs through the wall
+  const cells=(x,y,z)=>y>-0.001||(y>-coverDepth&&x>IN-0.001&&z>IN-0.001)? top : body;
+  solid("Floor_"+look.floor, paint(roundedSolid([[IN-r,IN-r],[hx,IN-r],[hx,hz],[IN-r,hz]],-thick,0,r,Math.round(1/COVER_PART)),cells), MAT.floor);
+  for(const plan of [[[outer,outer],[hx,outer],[hx,IN],[outer,IN]], [[outer,IN],[IN,IN],[IN,door.u0],[outer,door.u0]], [[outer,door.u1],[IN,door.u1],[IN,hz],[outer,hz]]])
+    solid("Wall_Foot", paint(roundedSolid(plan,-thick,0,0),()=>body), MAT.floor);
+  solid("Floor_"+look.floor, paint(roundedSolid([[outer,door.u0],[IN,door.u0],[IN,door.u1],[outer,door.u1]],-thick,0,0),cells), MAT.floor);
+  // owner 4 Dec ("light caps on the wall tops"; "the caps should extrude over the walls"): a cap over both walls' tops, as thick as the
+  // Wall caps setting, CAP_OVER past the walls on every side, its edges rounded, in the theme's wall colour made light (paintBackground)
+  const wallTop=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m")).max.y, o=CAP_OVER;
+  if(settings.caps>0) solid("Wall_Cap", roundedSolid([[outer-o,outer-o],[hx+o,outer-o],[hx+o,IN+o],[IN+o,IN+o],[IN+o,hz+o],[outer-o,hz+o]],wallTop,wallTop+settings.caps/100,Math.min(r,settings.caps/200)), CAP);
   buildGlows(outer,hx,hz,thick);
-  if(settings.caps>0) solid("Wall_Cap", roundedSolid([[outer,outer],[hx,outer],[hx,IN],[IN,IN],[IN,hz],[outer,hz]],wallTop,wallTop+settings.caps/100,Math.min(r,settings.caps/200)), CAP);
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
     for(let x=1;x<W;x+=2) piece("Trim_Dado_2m",x,IN,0,DADO_Y);
@@ -7773,12 +7782,12 @@ function softPicture(w,h,blur,shape){ const c=Object.assign(document.createEleme
 function flat(geometry,material){ const m=new THREE.Mesh(geometry,material); m.raycast=()=>{}; extras.add(m); return m; }
 // owner 4 Dec ("a soft shadow of the whole room on the background under it"): a blob under the slab, ROOM_SHADOW_SPREAD wider each side,
 // as dark as the Room shadow setting
-const ROOM_SHADOW_SPREAD = 0.4, SHADOW_PX = 256;
+const ROOM_SHADOW_SPREAD = 0.12, SHADOW_PX = 256;   // owner 4 Dec: "make room shadow smaller ... small and tight"
 const roomShadowMat = new THREE.MeshBasicMaterial({color:0x000000, transparent:true, depthWrite:false});   // black, its picture's alpha the shade
-roomShadowMat.map = softPicture(SHADOW_PX,SHADOW_PX,SHADOW_PX/12,g=>{ const m=SHADOW_PX*ROOM_SHADOW_SPREAD/(4+2*ROOM_SHADOW_SPREAD); g.fillRect(m,m,SHADOW_PX-2*m,SHADOW_PX-2*m); });
+roomShadowMat.map = softPicture(SHADOW_PX,SHADOW_PX,SHADOW_PX/60,g=>{ const m=SHADOW_PX*ROOM_SHADOW_SPREAD/(4+2*ROOM_SHADOW_SPREAD); g.fillRect(m,m,SHADOW_PX-2*m,SHADOW_PX-2*m); });
 // owner 4 Dec ("a light beam from the window falling on the floor"): the standard fake light shaft: the window's opening swept along
 // BEAM_DIR down to the floor, drawn added to the picture (strongest at the window, BEAM_FADE of it at the floor), and the window's patch of
-// light on the floor; both in the sun's colour, as strong as the Window light setting times how strong the sun is against the day's
+// light on the floor; both in the sun's colour, as strong as the Window light setting times the light's daylight
 const BEAM_DIR = new THREE.Vector3(0,-1,1).normalize(), BEAM_ALPHA = 0.25, BEAM_FADE = 0.3, PATCH_ALPHA = 0.5;
 const beamMat = new THREE.ShaderMaterial({uniforms:{colour:{value:new THREE.Color()},strength:{value:0}}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
   vertexShader:"attribute float along;varying float vAlong;void main(){vAlong=along;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
@@ -7791,7 +7800,11 @@ function buildGlows(outer,hx,hz,thick){ extras.clear();
   const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); g.setAttribute("along",new THREE.Float32BufferAttribute(along,1)); flat(g,beamMat);
   const z0=Math.min(...down.map(p=>p.z)), z1=Math.max(...down.map(p=>p.z)), patch=flat(new THREE.PlaneGeometry(h.u1-h.u0,z1-z0),patchMat);
   patch.rotation.x=-Math.PI/2; patch.position.set((h.u0+h.u1)/2,0.003,(z0+z1)/2); }
-function updateGlows(){ roomShadowMat.opacity=settings.roomShadow; const k=settings.beam*Math.min(1,sun.intensity/(preset("Day").sun_intensity*OWNER_LOOK.sun));
+// the daylight of a light: what the pack's lamps do not make up for (1 - its lamp level: Day 1, Evening 0.4, Night 0; owner 4 Dec: "your
+// window light is NOT gone at night")
+const daylight = ()=>1-DATA.presets[look.light].lamp_level;
+function updateGlows(){ roomShadowMat.opacity=settings.roomShadow; const k=settings.beam*daylight();
+  WINDOW_LIGHT.color.copy(MAT.glass.color).multiplyScalar(0.35).lerp(new THREE.Color(1,0.97,0.9).multiplyScalar(WINDOW_WHITE),daylight());
   beamMat.uniforms.colour.value.copy(sun.color); beamMat.uniforms.strength.value=k; patchMat.color.copy(sun.color).multiplyScalar(k*PATCH_ALPHA); }
 
 // SECTION: ITEMS -- where an item is, its footprint, the tops it carries
