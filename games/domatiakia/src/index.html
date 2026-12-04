@@ -18,13 +18,13 @@
   #bar{z-index:2;position:fixed;inset:0;pointer-events:none}   /* owner 3 Dec, his sketch: the buttons in the four corners, over the room */
   #bar .group{position:absolute;display:flex;gap:8px;pointer-events:auto} #bar .tl{left:24px;top:24px} #b-exit{margin-right:24px} #bar svg[data-icon="at-icons/doorway_exit"]{transform:scaleX(-1)}   /* owner 4 Dec: its arrow the other way */ #bar .tr{top:24px;right:calc(var(--shelf-w) + 24px)}   /* owner 4 Dec: a bit more margin, 24 px (the guide's step) */
   #bar .br{bottom:24px;right:calc(var(--shelf-w) + 24px)}
-  #bar button,#b-settings{position:relative;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
-  #bar button svg,#bar button>img,#b-settings svg{width:85px;height:85px;display:block;object-fit:contain}
-  #bar button:active,#b-settings:active{transform:scale(.94)} #bar button.on,#b-settings.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
+  #bar button{position:relative;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
+  #bar button svg,#bar button>img{width:85px;height:85px;display:block;object-fit:contain}
+  #bar button:active{transform:scale(.94)} #bar button.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
   #bar button:disabled{filter:grayscale(1);opacity:.45}
-  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:24px;bottom:24px;z-index:2;color:#6b6b6b}   /* the owner's, bottom left (his sketch) */
+  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f}
   #library{position:fixed;z-index:3;inset:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;background:#3a3a3c}   /* the saved rooms alone on the screen */
-  #library[hidden]{display:none} body.saved-rooms #bar,body.saved-rooms #shelf,body.saved-rooms #b-settings,body.saved-rooms #settings{display:none}
+  #library[hidden]{display:none} body.saved-rooms #bar,body.saved-rooms #shelf{display:none}
   #library .card{position:absolute;background:#eeece8} #library .card img{position:absolute;pointer-events:none}
   #library .newroom{display:grid;place-items:center;color:#7a4b28} #library .newroom svg{width:30%;height:30%}
   #library .back,#library .bin{position:absolute;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25)}
@@ -34,17 +34,9 @@
   @keyframes pulse{to{transform:translate(-50%,-50%) scale(1.12)}}
   .flycard{position:fixed;z-index:5;pointer-events:none}
   .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5;object-fit:contain}
-  #settings{position:fixed;z-index:4;width:520px;overflow:auto;scrollbar-width:none;background:#f6ecd9;color:#3a2412;border-radius:16px;padding:12px 18px;box-sizing:border-box;box-shadow:0 6px 14px rgba(0,0,0,.35);touch-action:pan-y}
-  #settings[hidden]{display:none} #settings>div{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:12px;min-height:48px;font-size:18px}
-  #settings input{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
-  #settings input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:#d9c4a3}
-  #settings input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-14px;border-radius:50%;background:#f6ecd9;border:5px solid #7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.3)} #settings .value{text-align:right;font-variant-numeric:tabular-nums}
-  #settings button{height:48px;border-radius:12px;border:3px solid #7a4b28;background:#fff;color:#3a2412;font-size:18px} #settings button.on{background:#7a4b28;color:#f6ecd9}
 </style>
 </head>
 <body>
-<div id="settings" hidden></div>
-<button id="b-settings"></button>
 <div id="bar"></div>
 <div id="shelf"><div id="groups"></div><div id="grid"></div></div>
 <div id="library" hidden></div>
@@ -92,21 +84,15 @@ const OWNER_LOOK = {
   plankWidth:2,         // the planks floor's boards, times the pack's width
   plankContrast:0.5,    // how much boards differ in tone and how dark their joints (0..1)
   outline:3,            // the black line round the outside of every item, its width in pixels
-  tint:0.3};            // the whole picture bluer (-) or warmer (+), -1..1
-// the owner's sliders (owner 4 Dec: "add settings sliders for the new stuff ... and readd saturation and exposure sliders"; for him, not
-// the child: words allowed): each one's range and its start (exposure and saturation his picks, the rest by eye); a change is kept on this PC
-const SETTINGS = [
-  {key:"exposure", label:"Exposure", min:0.3, max:2.5, step:0.05, def:0.7},          // the camera's exposure before tone mapping
-  {key:"colour", label:"Saturation", min:0, max:2, step:0.05, def:1},               // saturation of the finished picture (owner 4 Dec: "reduce saturation to 1")
-  {key:"round", label:"Round edges (cm)", min:0, max:6, step:0.5, def:2},          // the radius of the wall caps' top edges
-  {key:"caps", label:"Wall caps (cm)", min:0, max:15, step:1, def:6},             // the light caps on the walls' tops, their thickness
-  {key:"backGlow", label:"Background glow", min:0, max:1, step:0.05, def:0.5},     // how much lighter the background is behind the room
-  {key:"roomShadow", label:"Room shadow", min:0, max:1, step:0.05, def:0.5},       // the soft shadow under the room, its darkness
-  {key:"beam", label:"Window light", min:0, max:1, step:0.05, def:0.5},            // the light falling from the window, its strength
-  ...Object.keys(DATA.themes).map(n=>({key:"theme"+n, label:n+" colours", min:0, max:1.5, step:0.05, def:1}))];   // each theme's colour strength (themeStrength)
-const SETTINGS_KEY = "domatiakia-settings";
-const settings = (()=>{ let kept={}; try{ kept=JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}; }catch(e){}
-  return Object.fromEntries(SETTINGS.map(s=>[s.key, s.key in kept? kept[s.key] : s.def])); })();
+  tint:0.3,             // the whole picture bluer (-) or warmer (+), -1..1
+  // owner 4 Dec, his final slider picks ("hardcode them and remove setting button"):
+  exposure:1,           // the camera's exposure before tone mapping
+  colour:0.75,          // saturation of the finished picture
+  round:6,              // the wall caps' top edges, their radius in cm
+  caps:15,              // the light caps on the walls' tops, their thickness in cm
+  roomShadow:0.6,       // the soft shadow under the room, its darkness
+  beam:0.5,             // the light falling from the window, its strength
+  themes:{Honey:1.15, Sage:1.3, Walnut:1.1, Linen:1.4}};   // each palette theme's colour strength (themeStrength)
 const CALM_GREY = getComputedStyle(document.documentElement).getPropertyValue("--calm-grey").trim();   // the page's own grey (CSS)
 const SAVE_KEY = "domatiakia-v1";
 // the shelf's groups: the pack's rooms, Cafe and Bakery together (owner 3 Dec), and the 4 items that stand for each on its button
@@ -206,12 +192,12 @@ composer.addPass(corners); composer.addPass(itemOutline); composer.addPass(glow)
 // SECTION: MATERIALS -- palette themes, the pack's surface look (patterns, wall finishes), glass, lamps, ghosts
 const texLoader = new THREE.TextureLoader();
 // the palette themes (owner 4 Dec: "some of the 4 themes are too intense, any way you can give me sliders to adjust them"): each theme's
-// palette picture redrawn with its colour strength (saturation about Rec. 709 luminance) from the owner's slider for it (themeStrength)
+// palette picture redrawn with its colour strength (saturation about Rec. 709 luminance), his pick (OWNER_LOOK.themes)
 const THEMES = Object.fromEntries(Object.keys(DATA.themes).map(n=>{ const c=document.createElement("canvas"), t=new THREE.CanvasTexture(c);
   t.flipY=false; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; t.colorSpace=THREE.SRGBColorSpace;
   t.userData.picture=Object.assign(new Image(),{src:"data:image/png;base64,"+DATA.themes[n], onload:()=>{ themeStrength(n); paintBackground(); render(); }}); return [n,t]; }));
 function themeStrength(n){ const t=THEMES[n], im=t.userData.picture, c=t.image; if(!im.complete||!im.width) return;
-  c.width=im.width; c.height=im.height; const g=c.getContext("2d"); g.drawImage(im,0,0); const px=g.getImageData(0,0,c.width,c.height), d=px.data, k=settings["theme"+n];
+  c.width=im.width; c.height=im.height; const g=c.getContext("2d"); g.drawImage(im,0,0); const px=g.getImageData(0,0,c.width,c.height), d=px.data, k=OWNER_LOOK.themes[n];
   for(let i=0;i<d.length;i+=4){ const l=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]; for(let j=0;j<3;j++) d[i+j]=l+(d[i+j]-l)*k; }
   g.putImageData(px,0,0); t.needsUpdate=true; }
 const patternTex = texLoader.load("data:image/png;base64,"+DATA.patterns, ()=>render());
@@ -399,8 +385,8 @@ async function buildRoom(){
   // owner 4 Dec ("light caps on the wall tops"; "no cap extrusion"; "walls and caps should look like ONE piece"): a cap over both walls'
   // tops, flush with them, as thick as the Wall caps setting, its top edges rounded by the Round edges setting (its bottom's rounding lies
   // inside the wall, so wall and cap meet flat), in the theme's wall colour made light (paintBackground)
-  const wallTop=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m")).max.y, r=Math.min(settings.round,settings.caps)/100;
-  if(settings.caps>0) solid("Wall_Cap", roundedSolid([[outer,outer],[hx,outer],[hx,IN],[IN,IN],[IN,hz],[outer,hz]],wallTop-r,wallTop+settings.caps/100,r), CAP);
+  const wallTop=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m")).max.y, r=Math.min(OWNER_LOOK.round,OWNER_LOOK.caps)/100;
+  if(OWNER_LOOK.caps>0) solid("Wall_Cap", roundedSolid([[outer,outer],[hx,outer],[hx,IN],[IN,IN],[IN,hz],[outer,hz]],wallTop-r,wallTop+OWNER_LOOK.caps/100,r), CAP);
   buildGlows(outer,hx,hz,thick);
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
@@ -432,19 +418,17 @@ function setLight(n){
 }
 // owner 4 Dec ("a background in the room's own warm tone with a soft glow behind the room", "be mindful of the 4 themes"): the theme's wall
 // colour (its palette at the wall body's cell) made light (BACK_LIGHT towards white) and dimmed with the light's sun (by eye: down to
-// BACK_NIGHT of it with no sun), lighter behind the room's middle by the Background glow setting; the wall caps are that colour made lighter
-const BACK_LIGHT = 0.45, BACK_NIGHT = 0.55, CAP_LIGHT = 0.6, BACK_GLOW_MAX = 0.6, GLOW_REACH = 0.75;
-let WALL_CELL=null, backdrop=null;
+// BACK_NIGHT of it with no sun; his background glow pick is none); the wall caps are that colour made lighter
+const BACK_LIGHT = 0.45, BACK_NIGHT = 0.55, CAP_LIGHT = 0.6;
+let WALL_CELL=null, backdrop=CALM_GREY;   // the background's colour
 function themeColour(cell){ const c=THEMES[look.theme].image; if(!cell||!c.width) return null;
   const px=c.getContext("2d").getImageData(0,0,c.width,c.height);
   const i=(Math.min(px.height-1,Math.floor(cell[1]*px.height))*px.width+Math.min(px.width-1,Math.floor(cell[0]*px.width)))*4;
   return new THREE.Color().setRGB(px.data[i]/255,px.data[i+1]/255,px.data[i+2]/255,THREE.SRGBColorSpace); }
 function paintBackground(){ const c=themeColour(WALL_CELL); if(!c) return; const white=new THREE.Color(1,1,1), day=preset("Day").sun_intensity;
   CAP.color.copy(c).lerp(white,CAP_LIGHT);
-  const tone=c.clone().lerp(white,BACK_LIGHT).multiplyScalar(BACK_NIGHT+(1-BACK_NIGHT)*Math.min(1,preset(look.light).sun_intensity/day)), glowC=tone.clone().lerp(white,settings.backGlow*BACK_GLOW_MAX);
-  const b=new THREE.Box3().setFromObject(room), mid=b.getCenter(new THREE.Vector3()).project(camera), r=renderer.domElement.getBoundingClientRect();
-  backdrop={x:r.left+(mid.x+1)/2*r.width, y:r.top+(1-mid.y)/2*r.height, reach:r.height*GLOW_REACH, glow:"#"+glowC.getHexString(THREE.SRGBColorSpace), tone:"#"+tone.getHexString(THREE.SRGBColorSpace)};
-  document.body.style.setProperty("--backdrop",`radial-gradient(circle at ${backdrop.x}px ${backdrop.y}px, ${backdrop.glow} 0px, ${backdrop.tone} ${backdrop.reach}px)`); }
+  const tone=c.clone().lerp(white,BACK_LIGHT).multiplyScalar(BACK_NIGHT+(1-BACK_NIGHT)*Math.min(1,preset(look.light).sun_intensity/day));
+  backdrop="#"+tone.getHexString(THREE.SRGBColorSpace); document.body.style.setProperty("--backdrop",backdrop); }
 // every lamp item carries its point light; the spot (shadow) lights go to the lamps nearest the middle of the room (pack: 2, others dimmed by 0.6 then)
 function addLampLights(it){ const L=C(it).lamp; if(!L||!it.obj) return; it.lights=[];
   const color=c=>new THREE.Color(c[0],c[1],c[2]);
@@ -502,7 +486,7 @@ function buildGlows(outer,hx,hz,thick){ extras.clear();
 // the daylight of a light: what the pack's lamps do not make up for (1 - its lamp level: Day 1, Evening 0.4, Night 0; owner 4 Dec: "your
 // window light is NOT gone at night")
 const daylight = ()=>1-DATA.presets[look.light].lamp_level;
-function updateGlows(){ roomShadowMat.opacity=settings.roomShadow; const k=settings.beam*daylight();
+function updateGlows(){ roomShadowMat.opacity=OWNER_LOOK.roomShadow; const k=OWNER_LOOK.beam*daylight();
   WINDOW_LIGHT.color.copy(MAT.glass.color).multiplyScalar(0.35).lerp(new THREE.Color(1,0.97,0.9).multiplyScalar(WINDOW_WHITE),daylight());
   const gold=sun.color.clone().lerp(SUN_GOLD,BEAM_GOLD); beamMat.uniforms.colour.value.copy(gold); beamMat.uniforms.strength.value=k; patchMat.color.copy(gold).multiplyScalar(k*PATCH_ALPHA); }
 
@@ -749,7 +733,6 @@ const bar=document.getElementById("bar");
 // the bar's icons: AT Icons (tools/icons/at-icons/addons/at-icons/control/<name>.svg), recoloured to the button's colour; a name with
 // a "/" is drawn by hand here (owner's yes, 3 Dec: no library has a sunset)
 const BAR_ICONS = {
-  settings:["cog", "0 0 16 16", "<path fill=\"currentColor\" d=\"M9 3.1c.638.129 1.231.38 1.756.727l1.488-1.487 1.414 1.414L12.17 5.24c.347.524.6 1.117.73 1.754h2.105v2H12.9a5 5 0 0 1-.724 1.755l1.489 1.49-1.414 1.413-1.487-1.487A5 5 0 0 1 9 12.899V15H7v-2.1a5 5 0 0 1-1.759-.73L3.76 13.653 2.345 12.24l1.482-1.483a5 5 0 0 1-.727-1.76H1.005v-2H3.1c.13-.64.383-1.235.732-1.76L2.352 3.753 3.766 2.34l1.483 1.483A5 5 0 0 1 7 3.1V1h2zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4\"/>"],
   undo:["arrow_counterclockwise", "0 0 16 16", "<path fill=\"currentColor\" d=\"M8.458 1.014A7.001 7.001 0 1 1 1.938 11.5a1 1 0 0 1 1.732-1A5 5 0 1 0 3.419 6H5a1 1 0 0 1 0 2H1a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v1.397a7 7 0 0 1 6.458-3.383\"/>"],
   redo:["arrow_clockwise", "0 0 16 16", "<path fill=\"currentColor\" d=\"M7.542 1.014A7 7 0 0 1 14 4.397V3a1 1 0 0 1 2 0v4a1 1 0 0 1-1 1h-4a1 1 0 0 1 0-2h1.582a5 5 0 0 0-4.91-2.99 5 5 0 1 0 4.658 7.49 1 1 0 0 1 1.732 1 7.002 7.002 0 0 1-12.007.196 7 7 0 0 1 1.16-8.806 7 7 0 0 1 4.327-1.876\"/>"],
   save:["floppy_disk", "0 0 16 16", "<path fill=\"currentColor\" d=\"M7 3v3H5V3z\"/><path fill=\"currentColor\" d=\"M11.586 1a1 1 0 0 1 .707.293l2.414 2.414a1 1 0 0 1 .293.707V13a2 2 0 0 1-1.796 1.99L13 15v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4l-.204-.01A2 2 0 0 1 1 13V3a2 2 0 0 1 2-2zM5 2a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z\"/><path fill=\"currentColor\" d=\"M11 10a1 1 0 0 1 1 1v4H4v-4a1 1 0 0 1 1-1z\"/>"],
@@ -812,9 +795,7 @@ const readLibrary = ()=>{ let rooms=[]; try{ rooms=JSON.parse(localStorage.getIt
 let openRoom = (()=>{ try{ return localStorage.getItem(ROOM_KEY); }catch(e){ return null; } })();   // the kept room being played; null: a new room
 function setOpenRoom(id){ openRoom=id; try{ if(id) localStorage.setItem(ROOM_KEY,id); else localStorage.removeItem(ROOM_KEY); }catch(e){} }
 function roomPicture(){ drawFrame(); const src=renderer.domElement, c=document.createElement("canvas"); c.width=PICTURE_W; c.height=Math.round(PICTURE_W*src.height/src.width);
-  const g=c.getContext("2d"), k=c.width/src.getBoundingClientRect().width, b=backdrop||{x:0,y:0,reach:1,glow:CALM_GREY,tone:CALM_GREY}, grad=g.createRadialGradient(b.x*k,b.y*k,0,b.x*k,b.y*k,b.reach*k);   // the background behind the room
-  grad.addColorStop(0,b.glow); grad.addColorStop(1,b.tone);
-  g.fillStyle=grad; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.85); }
+  const g=c.getContext("2d"); g.fillStyle=backdrop; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.85); }
 function roomHex(){ const b=new THREE.Box3().setFromObject(room); camera.updateMatrixWorld();   // the box's outline from the corner: top, then round clockwise
   const corners=[[b.min.x,b.max.y,b.min.z],[b.max.x,b.max.y,b.min.z],[b.max.x,b.min.y,b.min.z],[b.max.x,b.min.y,b.max.z],[b.min.x,b.min.y,b.max.z],[b.min.x,b.max.y,b.max.z]];
   const v=corners.map(c=>new THREE.Vector3(...c).applyMatrix4(camera.matrixWorldInverse)), xs=v.map(p=>p.x), ys=v.map(p=>p.y);
@@ -873,30 +854,14 @@ function showBin(card,kept){ libraryEl.querySelectorAll(".bin").forEach(b=>b.rem
 function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(toLayout())); }catch(e){} }
 function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fromLayout(JSON.parse(s)) : null; }catch(e){ return null; } }
 
-// SECTION: LOOK -- the owner's look (OWNER_LOOK and his sliders, settings) on the renderer, its passes and the lights; his slider panel,
-// opened by the gear in the bottom corner (owner 4 Dec: "add settings sliders ... readd saturation and exposure sliders")
-const settingsEl = document.getElementById("settings"), settingsButton = document.getElementById("b-settings");
-settingsButton.innerHTML=barIcon("settings"); settingsButton.onclick=toggleSettings;
-const SHAPE_SETTINGS = ["round","caps"];                     // these change the room's solids: it is built again
-async function changeSetting(key,value){ settings[key]=value; try{ localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings)); }catch(e){}
-  if(key.startsWith("theme")) themeStrength(key.slice(5));
-  if(SHAPE_SETTINGS.includes(key)){ await buildRoom(); layout(); } applyOwnerLook(); render(); }
-function drawSettings(){ settingsEl.innerHTML="";
-  for(const s of SETTINGS){ const row=document.createElement("div"); row.dataset.setting=s.key; row.innerHTML=`<span>${s.label}</span>`;
-    const shown=v=>(+v).toFixed(s.step<0.1?2:s.step<1?1:0), input=Object.assign(document.createElement("input"),{type:"range",min:s.min,max:s.max,step:s.step,value:settings[s.key]}),
-      value=Object.assign(document.createElement("span"),{className:"value",textContent:shown(settings[s.key])});
-    input.oninput=()=>{ value.textContent=shown(input.value); if(!SHAPE_SETTINGS.includes(s.key)){ settings[s.key]=+input.value; if(s.key.startsWith("theme")) themeStrength(s.key.slice(5)); applyOwnerLook(); render(); } };
-    input.onchange=()=>changeSetting(s.key,+input.value); row.append(input,value); settingsEl.appendChild(row); } }
-function toggleSettings(){ settingsEl.hidden=!settingsEl.hidden; settingsButton.classList.toggle("on",!settingsEl.hidden); if(settingsEl.hidden) return;
-  settingsEl.style.left=settingsButton.getBoundingClientRect().right+8+"px"; settingsEl.style.top="8px";   // beside the gear, over the room
-  settingsEl.style.maxHeight=innerHeight-16+"px"; drawSettings(); }
+// SECTION: LOOK -- the owner's look (OWNER_LOOK) on the renderer, its passes and the lights
 function applyOwnerLook(){
-  renderer.toneMappingExposure=settings.exposure; sun.shadow.radius=OWNER_LOOK.softness;
+  renderer.toneMappingExposure=OWNER_LOOK.exposure; sun.shadow.radius=OWNER_LOOK.softness;
   sun.shadow.normalBias=SHADOW_TEXEL*(5+OWNER_LOOK.softness);   // past the blur's reach (softness texels) plus the 5 texels that cure it unblurred
   corners.enabled=SCREEN_EFFECTS; corners.blendIntensity=OWNER_LOOK.corners;
   glow.enabled=SCREEN_EFFECTS; glow.strength=OWNER_LOOK.glow;
   itemOutline.enabled=SCREEN_EFFECTS; itemOutline.uniforms.width.value=OWNER_LOOK.outline*renderer.getPixelRatio();
-  colourGrade.uniforms.amount.value=settings.colour; colourGrade.uniforms.tint.value=OWNER_LOOK.tint;
+  colourGrade.uniforms.amount.value=OWNER_LOOK.colour; colourGrade.uniforms.tint.value=OWNER_LOOK.tint;
   setLight(look.light); }                                    // sun, sky fill, background, lamps, bounced light
 
 // SECTION: RENDER -- fit the room, draw, ghosts
@@ -917,7 +882,7 @@ function layout(){
   const cx=(x0+x1)/2, cy=(y0+y1)/2; let hw=(x1-x0)/2*m, hh=(y1-y0)/2*m; if(hw/hh<w/h) hw=hh*w/h; else hh=hw*h/w;
   const k=h/(2*hh), tall=(y1-y0)*m*k, top=Math.min(Math.max((h-tall)/2,BUTTON_BAND),h-tall);   // px: the room's height, its top edge
   const ty=y1+(m-1)/2*(y1-y0)+top/k;
-  Object.assign(camera,{left:cx-hw,right:cx+hw,top:ty,bottom:ty-2*hh}); camera.updateProjectionMatrix(); paintBackground();
+  Object.assign(camera,{left:cx-hw,right:cx+hw,top:ty,bottom:ty-2*hh}); camera.updateProjectionMatrix();
 }
 function ghostOf(it,mat){ const g=instance(it.id); g.traverse(m=>{ if(m.isMesh){ m.material=mat; m.castShadow=false; m.raycast=()=>{}; } }); return g; }
 function render(){

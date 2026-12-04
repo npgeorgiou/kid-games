@@ -190,18 +190,12 @@ def f_whole_game(q):
     report(len(bins) == 1 and armed and left == 1, 'saved rooms: hold one, its bin, two presses delete it', (len(bins), armed, left))
     tap(q, '#library .back'); shut = not q.is_visible('#library') and q.is_visible('#bar')
     report(shut, 'saved rooms: the back button goes back to the room', shut)
-    # owner 4 Dec: "these are the settings {...}, hardcode them" (his "walltops":0, "background":"Grey" replaced by the caps and the room's
-    # tone, same day); (rule changed, same day) "add settings sliders for the new stuff you will add, and readd saturation and exposure
-    # sliders": the gear opens his sliders, starting at his exposure 0.7 and saturation 1 ("reduce saturation to 1"); a slid one is kept
-    picks = {"sun":2,"sky":1.7,"lamp":1.4,"bounce":0.9,"corners":0.9,"softness":3.5,"glow":0.02,"walls":2,"plankWidth":2,"plankContrast":0.5,"outline":3,"tint":0.3}
-    seen = q.evaluate("()=>({...OWNER_LOOK})"); tap(q, '#b-settings'); rows = q.eval_on_selector_all('#settings [data-setting]', 'e=>e.map(x=>x.dataset.setting)')
-    shown = lambda k: q.inner_text('#settings [data-setting=%s] .value' % k); start = (shown('exposure'), shown('colour'))
-    box = q.query_selector('#settings [data-setting=exposure] input').bounding_box(); y = box['y'] + box['height'] / 2
-    finger(q, (box['x'] + 6, y), (box['x'] + box['width'] * 0.8, y)); slid = shown('exposure')
-    q.reload(); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); tap(q, '#b-settings'); kept = shown('exposure')
-    want = ['exposure', 'colour', 'round', 'caps', 'backGlow', 'roomShadow', 'beam'] + ['theme' + n for n in q.evaluate('()=>Object.keys(DATA.themes)')]
-    report(seen == picks and rows == want and start == ('0.70', '1.00') and slid != start[0] and kept == slid, "the owner's look; his sliders, a slid one kept", (rows, start, slid, kept))
-    tap(q, '#b-settings')
+    # owner 4 Dec (rule changed from his sliders, same day): "these are the settings {...} hardcode them and remove setting button": the game
+    # has his look and no gear (his "backGlow":0 is no glow behind the room)
+    picks = {"sun":2,"sky":1.7,"lamp":1.4,"bounce":0.9,"corners":0.9,"softness":3.5,"glow":0.02,"walls":2,"plankWidth":2,"plankContrast":0.5,"outline":3,"tint":0.3,
+             "exposure":1,"colour":0.75,"round":6,"caps":15,"roomShadow":0.6,"beam":0.5,"themes":{"Honey":1.15,"Sage":1.3,"Walnut":1.1,"Linen":1.4}}
+    seen = q.evaluate("()=>JSON.parse(JSON.stringify(OWNER_LOOK))"); gear = q.query_selector('#b-settings')
+    report(seen == picks and gear is None, "the game has the owner's look, no settings button", (seen, gear))
     # owner 3 Dec: "Exit button with a check before leaving, as the other games have": the first press asks (the button shows a check) and
     # the game stays; unanswered, it goes back to the door; a second press while it asks leaves the game (the page starts again)
     icon = lambda: q.eval_on_selector('#b-exit svg', 'e=>e.dataset.icon'); wait = q.evaluate("()=>CONFIRM_MS/GAME_SPEED")
@@ -258,14 +252,14 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     odd = [k for k, i in lib if not i.startswith('at-icons/')]   # the light shows Day here; Evening's own picture: the light button step
     report(not odd, 'every bar button has an AT Icons icon', odd)
     # owner 3 Dec (rule changed from "a left sidebar", by his sketch): top left Exit, Save, Load; top right Undo, Redo; bottom left the
-    # settings gear (owner 4 Dec: removed, then back for his sliders); bottom right the light button; the right ones beside the shelf. Owner 4 Dec (rule changed): "move palette next to the
+    # settings gear (owner 4 Dec: removed); bottom right the light button; the right ones beside the shelf. Owner 4 Dec (rule changed): "move palette next to the
     # daytime button", "make all buttons 1/3 bigger" (from 76 px: 101 px)
-    at = q.evaluate("()=>Object.fromEntries(['b-exit','b-save','b-load','b-undo','b-redo','b-settings','b-theme','b-light'].map(i=>[i,document.getElementById(i).getBoundingClientRect().toJSON()]))")
+    at = q.evaluate("()=>Object.fromEntries(['b-exit','b-save','b-load','b-undo','b-redo','b-theme','b-light'].map(i=>[i,document.getElementById(i).getBoundingClientRect().toJSON()]))")
     vw, vh0, sl = q.viewport_size['width'], q.viewport_size['height'], q.query_selector('#shelf').bounding_box()['x']
     row = lambda ids: all(abs(at[a]['top'] - at[b]['top']) < 2 and at[a]['right'] < at[b]['left'] for a, b in zip(ids, ids[1:]))
     m24 = lambda v: abs(v - 24) < 2   # owner 4 Dec (rule changed): "give them a bit more margin" from the screen's ends: 24 px, the guide's step
     sketch = (row(['b-exit', 'b-save', 'b-load']) and m24(at['b-exit']['left']) and m24(at['b-exit']['top']) and row(['b-undo', 'b-redo']) and m24(at['b-undo']['top'])
-              and m24(sl - at['b-redo']['right']) and m24(at['b-settings']['left']) and m24(vh0 - at['b-settings']['bottom'])
+              and m24(sl - at['b-redo']['right'])
               and row(['b-theme', 'b-light']) and m24(vh0 - at['b-light']['bottom']) and m24(sl - at['b-light']['right'])
               and all(round(r['width']) == 101 and round(r['height']) == 101 for r in at.values()))
     report(sketch, 'the buttons where his sketch puts them, the palette by the light, 1/3 bigger', at)
@@ -343,48 +337,33 @@ def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as th
         return [w.max.z-w.min.z, -fl.min.y, fl.max.y, fl.min.x-e(Math.min,'min','x',wa), fl.min.z-e(Math.min,'min','z',wa), fl.max.x-e(Math.max,'max','x',wa), fl.max.z-e(Math.max,'max','z',wa)]; }""")
     report(abs(t[1] - t[0]) < 0.005 and max(abs(v) for v in t[2:]) < 0.005, 'the floor as thick as the walls, under them to their ends', [round(v, 3) for v in t])
 
-def f_new_look(q):  # short look test, owner 4 Dec, his picks from the two pictures he sent: "rounded edges on walls, wall tops and the floor's
-    # edge" (rule changed, owner 4 Dec: "walls and caps should look like ONE piece", "no cap extrusion": the caps' top edges have slanted
-    # normals, the floor and the walls' feet none, the cap flush with the walls), "light caps on the wall tops" (as thick as the Wall caps slider), "a background in the room's own tone with a soft glow" (lighter at the room's middle than at the screen's edge; another
-    # theme gives another tone), "a soft shadow of the whole room on the background" (darker just under the room than far from it; "smaller
-    # ... small and tight": 40 px below it as far away), "a light beam from the window" (the floor under the window's light is brighter than
-    # with the Window light slider at 0; "NOT gone at night": at night the slider changes nothing), "your window light comes from DARK
-    # windows, add a glow" (the window's panes much lighter by day than at night)
+def f_new_look(q):  # short look test, owner 4 Dec, his picks from the two pictures he sent, with his final look: "light caps on the wall tops"
+    # ("no cap extrusion", "walls and caps should look like ONE piece": a cap flush with the walls, as thick as his caps, its top edges
+    # rounded; the floor and the walls' feet square), "a background in the room's own tone" (another theme gives another tone), "a soft
+    # shadow of the whole room" ("small and tight": darker just under the room, 40 px below it as far away), "a light beam from the window"
+    # (the floor under it brighter by day than at night; "NOT gone at night": none then; "a bit golden, like a sun": its colour's blue well
+    # under its red), "your window light comes from DARK windows" (its panes much lighter by day than at night), "solid colors on the floor
+    # edge" (every solid of the floor has one palette cell throughout), "get rid of that wall seal" (no skirting standing out of the walls)
     import io; from PIL import Image
     geo = q.evaluate("""()=>{ const slant=name=>{ const o=room.children.find(o=>o.userData.piece&&o.userData.piece.startsWith(name)); let n=0; o.traverse(m=>{ if(m.isMesh){ const a=m.geometry.attributes.normal; for(let i=0;i<a.count;i++) if(Math.abs(a.getY(i))>0.3&&Math.abs(a.getY(i))<0.95) n++; } }); return n; };
-        const cap=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==='Wall_Cap')), wall=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==='Wall_2m'));
-        const walls=room.children.filter(o=>/^Wall_(?!Cap|Foot)/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o)).reduce((a,b)=>a.union(b));
-        return [slant('Floor_'), slant('Wall_Cap'), cap.max.y-wall.max.y, slant('Wall_Foot'), Math.min(walls.min.x-cap.min.x, walls.min.z-cap.min.z, cap.max.x-walls.max.x, cap.max.z-walls.max.z)]; }""")
-    tap(q, '#b-settings'); want_caps = float(q.inner_text('#settings [data-setting=caps] .value')) / 100; beam_box = q.query_selector('#settings [data-setting=beam] input').bounding_box(); tap(q, '#b-settings')
-    shot = lambda: Image.open(io.BytesIO(q.screenshot())).convert('L')
-    a = shot(); W_, H_ = a.size; fl = q.evaluate("()=>{ const b=new THREE.Box3().setFromObject(room), f=new THREE.Box3().setFromObject(room.children.find(o=>/^Floor_/.test(o.userData.piece))); return [__dm.screenOf((b.min.x+b.max.x)/2,b.min.y,b.max.z), __dm.screenOf(f.max.x,f.min.y,f.max.z)]; }")   # the floor's bottom front corner
-    under = a.getpixel((round(fl[1][0]), min(H_ - 1, round(fl[1][1]) + 4))); near = a.getpixel((round(fl[1][0]), min(H_ - 1, round(fl[1][1]) + 40))); far = a.getpixel((round(fl[1][0]), H_ - 2)); edge = a.getpixel((2, H_ // 2))
-    mid = a.getpixel((round(fl[0][0]), 30))
-    tone0 = q.evaluate("()=>getComputedStyle(document.body).getPropertyValue('--backdrop')"); tap(q, '#b-theme'); tone1 = q.evaluate("()=>getComputedStyle(document.body).getPropertyValue('--backdrop')")
-    patch = lambda im: im.getpixel(tuple(round(v) for v in scr(q, [3.0, 0, 2.0])))
-    pane = lambda im: im.getpixel(tuple(round(v) for v in scr(q, [3.0, 1.5, q.evaluate("()=>IN")])))
-    day = shot(); lit, pane_day = patch(day), pane(day); light(q, 'Night'); q.wait_for_timeout(200); night = shot(); night_on, pane_night = patch(night), pane(night)
-    tap(q, '#b-settings'); y = beam_box['y'] + beam_box['height'] / 2; finger(q, (beam_box['x'] + beam_box['width'] * 0.5, y), (beam_box['x'] - 20, y)); tap(q, '#b-settings'); q.wait_for_timeout(200)
-    night_off = patch(shot()); light(q, 'Day'); q.wait_for_timeout(200); unlit = patch(shot())
-    report(geo[0] == 0 and geo[1] > 0 and geo[3] == 0 and abs(geo[2] - want_caps) < 0.002 and abs(geo[4]) < 0.002, 'caps flush with the walls, their tops rounded, as thick as his slider', (geo, want_caps))
-    report(mid > edge and tone0 != tone1, 'a background in the room\'s tone, lighter behind it, by theme', (mid, edge, tone0 != tone1))
-    report(under < far and abs(near - far) <= 3, 'a small tight shadow under the room', (under, near, far))
-    report(lit > unlit and night_on == night_off, 'light from the window on the floor, none at night', (lit, unlit, night_on, night_off))
-    report(pane_day > pane_night + 50, 'the window bright by day', (pane_day, pane_night))
-    # owner 4 Dec: "make the window light a bit golden, like a sun": the window light's colour (read from the page) is golden: its blue
-    # well under its red
-    gold = q.evaluate("()=>beamMat.uniforms.colour.value.toArray()")
-    report(gold[2] < gold[0] * 0.6, 'the window light is golden', [round(v, 2) for v in gold])
-    # owner 4 Dec: "wtf are these solid colors on the floor edge" (a side face blending the cover's and the base's colours): every solid of
-    # the floor has one palette cell throughout; "get rid of that wall seal": the walls' inner side is one plane, no skirting standing out
+        const cap=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==='Wall_Cap')), walls=room.children.filter(o=>/^Wall_(?!Cap|Foot)/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o)).reduce((a,b)=>a.union(b));
+        return [slant('Floor_'), slant('Wall_Cap'), slant('Wall_Foot'), cap.max.y-walls.max.y, Math.max(walls.min.x-cap.min.x, walls.min.z-cap.min.z, cap.max.x-walls.max.x, cap.max.z-walls.max.z), OWNER_LOOK.caps/100]; }""")
+    report(geo[0] == 0 and geo[1] > 0 and geo[2] == 0 and abs(geo[3] - geo[5]) < 0.002 and geo[4] < 0.002, 'caps flush with the walls, their tops rounded, as thick as his pick', geo)
     one = q.evaluate("""()=>room.children.filter(o=>/^(Floor_|Slab_|Wall_Foot)/.test(o.userData.piece)).every(o=>{ const u=o.children[0].geometry.attributes.uv; for(let i=1;i<u.count;i++) if(u.getX(i)!==u.getX(0)||u.getY(i)!==u.getY(0)) return false; return true; })""")
     skirt = q.evaluate("""()=>{ let n=0; room.children.filter(o=>/^Wall_(?!Cap|Foot)/.test(o.userData.piece)).forEach(o=>o.traverse(m=>{ if(m.isMesh){ const P=m.geometry.attributes.position; for(let i=0;i<P.count;i++){ const z=P.getZ(i); if(z>IN-0.015&&z<IN-1e-6) n++; } } })); return n; }""")
     report(one and skirt == 0, 'floor sides in one colour each, no skirting', (one, skirt))
-    # owner 4 Dec: "the wall caps should not extrude ... they do when I set round edges": at the largest round edges the cap is flush
-    tap(q, '#b-settings'); rb = q.query_selector('#settings [data-setting=round] input').bounding_box(); ry = rb['y'] + rb['height'] / 2
-    finger(q, (rb['x'] + 4, ry), (rb['x'] + rb['width'] + 30, ry)); tap(q, '#b-settings'); q.wait_for_timeout(400)
-    flush = q.evaluate("""()=>{ const cap=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==='Wall_Cap')), walls=room.children.filter(o=>/^Wall_(?!Cap|Foot)/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o)).reduce((a,b)=>a.union(b)); return [settings.round, Math.max(walls.min.x-cap.min.x, walls.min.z-cap.min.z, cap.max.x-walls.max.x, cap.max.z-walls.max.z)]; }""")
-    report(flush[1] < 0.002, 'the caps flush at the largest round edges', flush)
+    shot = lambda: Image.open(io.BytesIO(q.screenshot())).convert('L')
+    a = shot(); W_, H_ = a.size; fl = q.evaluate("()=>{ const f=new THREE.Box3().setFromObject(room.children.find(o=>/^Floor_/.test(o.userData.piece))); return __dm.screenOf(f.max.x,f.min.y,f.max.z); }")
+    under = a.getpixel((round(fl[0]), min(H_ - 1, round(fl[1]) + 4))); near = a.getpixel((round(fl[0]), min(H_ - 1, round(fl[1]) + 40))); far = a.getpixel((round(fl[0]), H_ - 2))
+    report(under < far and abs(near - far) <= 3, 'a small tight shadow under the room', (under, near, far))
+    tone0 = q.evaluate("()=>getComputedStyle(document.body).getPropertyValue('--backdrop')"); tap(q, '#b-theme'); tone1 = q.evaluate("()=>getComputedStyle(document.body).getPropertyValue('--backdrop')")
+    report(tone0 != tone1, 'a background in the room\'s tone, by theme', (tone0, tone1))
+    patch = lambda im: im.getpixel(tuple(round(v) for v in scr(q, [3.0, 0, 2.0]))); pane = lambda im: im.getpixel(tuple(round(v) for v in scr(q, [3.0, 1.5, q.evaluate("()=>IN")])))
+    day = shot(); light(q, 'Night'); q.wait_for_timeout(200); night = shot(); beam_night = q.evaluate("()=>beamMat.uniforms.strength.value+patchMat.color.r")
+    report(patch(day) > patch(night) and beam_night == 0, 'light from the window on the floor, none at night', (patch(day), patch(night), beam_night))
+    report(pane(day) > pane(night) + 50, 'the window bright by day', (pane(day), pane(night)))
+    light(q, 'Day'); gold = q.evaluate("()=>beamMat.uniforms.colour.value.toArray()")
+    report(gold[2] < gold[0] * 0.6, 'the window light is golden', [round(v, 2) for v in gold])
 
 def f_save_look(q):  # short look test, owner 3 Dec: saving: "first a black outline round the room, then it shrinks into the floppy as now,
     # and the room stays visible the whole time": every frame from the press until the copy is gone is read; the page's clock is the
