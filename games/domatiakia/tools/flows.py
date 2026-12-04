@@ -12,7 +12,7 @@ def report(ok, name, seen): print('%-4s [%s] %-44s %s' % ('PASS' if ok else 'FAI
 HIS_SCREEN = {'width': 1920, 'height': 980}  # the page's size on his screen (his screenshots, 3 Dec)
 def open_page(b, his_size=False, effects=False, speed=8):  # his screen size; every screen effect on with his look settings (the game's defaults)
     ctx = b.new_context(viewport=HIS_SCREEN if his_size else {'width': 1280, 'height': 800}, accept_downloads=True, has_touch=True)
-    q = ctx.new_page(); q.goto(GAME.as_uri() + '?speed=%d' % speed + ('' if effects else '&effects=off')); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=60000); return q   # loading is slow with many pages at once
+    q = ctx.new_page(); q.goto(GAME.as_uri() + '?speed=%d' % speed + ('' if effects else '&effects=off')); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=120000); return q   # loading is slow with many pages at once
 def items(q): return q.evaluate("()=>__dm.items()")
 def item(q, id): return next((i for i in items(q) if i['id'] == id), None)
 def builder(q): return q.evaluate("()=>DATA.builder")
@@ -212,7 +212,7 @@ def f_whole_game(q):
     # the game stays; unanswered, it goes back to the door; a second press while it asks leaves the game (the page starts again)
     icon = lambda: q.eval_on_selector('#b-exit svg', 'e=>e.dataset.icon'); wait = q.evaluate("()=>CONFIRM_MS/GAME_SPEED")
     door = icon(); tap(q, '#b-exit'); asks = icon(); stays = q.evaluate("()=>!!window.__dm"); q.wait_for_timeout(wait + 200); back = icon()
-    q.evaluate("()=>{ window.__still_here=true; }"); tap(q, '#b-exit'); q.click('#b-exit'); q.wait_for_function("()=>window.__dm&&__dm.ready&&!window.__still_here", timeout=20000)
+    q.evaluate("()=>{ window.__still_here=true; }"); tap(q, '#b-exit'); q.click('#b-exit'); q.wait_for_function("()=>window.__dm&&__dm.ready&&!window.__still_here", timeout=60000)   # a fresh load is slow with many pages at once
     report(door != asks and asks.endswith('checkmark') and stays and back == door, 'exit asks first, then leaves', (door, asks, back))
 
 def f_random_play(q):  # seeded: items from random groups dropped at random spots, random taps; the rules hold after every move
@@ -502,6 +502,14 @@ def f_floor_joins(q):  # short look test, owner 4 Dec: "tiles have a seam" (squa
         if m > 6: bad.append('%s %.1f' % (f, m))  # measured: a continuous pattern differs by about 2 to 3 in 255 (pixel rounding); a seam by 10 or more
         q.mouse.click(*scr(q, [3.3, 0, 3.3])); q.wait_for_timeout(300)
     report(not bad, 'every floor is one pattern where its pieces meet', bad)
+    # owner 4 Dec: "planks and tile should have size so that half patterns dont appear at the edge of the floor": the floor (inner face to the
+    # walls' ends) holds a whole number of repeats, laid from the inner corner
+    whole = []
+    for _ in q.evaluate("()=>DATA.floorFinishes"):
+        f = q.evaluate("()=>__dm.look().floor"); per = q.evaluate("()=>__dm.floorRepeat()"); n = q.evaluate("()=>W") / per
+        if f in ('Planks', 'SquareTile') and abs(n - round(n)) > 0.001: whole.append((f, round(n, 3)))
+        q.mouse.click(*scr(q, [3.3, 0, 3.3])); q.wait_for_timeout(300)
+    report(not whole, 'planks and tiles fill the floor in whole ones', whole)
 
 def f_floor_cover(q):  # short look test, owner 4 Dec: "make 1/3 of the floor thickness be the floor cover ... as if the floor material is thick":
     # down the slab's front side, the top third shows the floor's own colour, the rest the slab's base, with the step at a third
@@ -536,6 +544,8 @@ def f_planks_seen(q):  # short look test, owner 4 Dec: "the planks are not visib
     pack = q.evaluate("()=>DATA.periods[__dm.floorSlice()]*FLOOR_PATTERN_SCALE/4")
     b0, s0 = boards(); set_('plankContrast', 1); b1, s1 = boards(); set_('plankContrast', 0); b2, s2 = boards()
     width = q.evaluate("()=>settings.plankWidth")
+    set_('plankWidth', 2.25); n = q.evaluate("()=>W/__dm.floorRepeat()")   # owner 4 Dec: whole boards at any width he sets ("half patterns dont appear")
+    report(abs(n - round(n)) < 0.001, 'the planks fill the floor in whole boards at any width', round(n, 3))
     report(abs(b0 - pack * width) < 0.002 and width > 1 and s1 > s0 > s2 and s0 > 4, 'planks wide and contrasted, by his sliders', (round(b0, 3), round(pack, 3), round(s0, 1), round(s1, 1), round(s2, 1)))
 
 def f_cover_pattern(q):  # short look test, owner 4 Dec: the slab's side "is wrong, continue the pattern": on the cover band of the front
@@ -603,7 +613,44 @@ def f_black_outline(q):  # short look test, owner 4 Dec: "the black outline ... 
             if da[x, y] > 40 and db[x, y] < da[x, y] - 20: part += 1 if db[x, y] > 15 else 0; full += 1
     report(full > 50 and part / full > 0.3, 'the black outline is smooth', (full, round(part / max(1, full), 2)))  # measured: stepped 0.1, smooth 0.5
 
-FLOWS = {'wall_finish_end': f_wall_finish_end, 'black_outline': f_black_outline, 'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+def f_corner_fit(q):  # short test, owner 4 Dec: "this bed position is not possible ... they should be able to be positioned in a corner":
+    # a bed set against the door wall and slid along it into the corner stays turned to that wall and reaches the corner; the same along
+    # the window wall (its sides read from the catalog)
+    IN_ = q.evaluate("()=>IN"); w = cat(q, 'CI_Bedroom_Bed_Single')['footprint'][0] / 2; got = []
+    for start, end, r, key in (([0.6, 0, 2.4], [0.6, 0, 0.2], 90, 'z'), ([2.4, 0, 0.6], [0.2, 0, 0.6], 0, 'x')):
+        place(q, 'CI_Bedroom_Bed_Single', start); bed = item(q, 'CI_Bedroom_Bed_Single'); p = bed['pos']
+        drag(q, grab_point(q, bed), scr(q, [end[0] if key == 'x' else p['x'], min(0.3, cat(q, bed['id'])['height'] / 2), end[2] if key == 'z' else p['z']])); q.wait_for_timeout(250)
+        bed = item(q, 'CI_Bedroom_Bed_Single'); got.append((bed['r'], round(bed['pos'][key], 3)))
+        g = q.query_selector('#grid').bounding_box(); drag(q, grab_point(q, bed), (g['x'] + g['width'] / 2, g['y'] + g['height'] / 2)); q.wait_for_timeout(250)   # back to the shelf
+    report(got == [(90, round(IN_ + w, 3)), (0, round(IN_ + w, 3))], 'a bed slides along a wall into the corner', (got, round(IN_ + w, 3)))
+
+def f_stacking(q):  # short test, owner 4 Dec: "I should be able to position these stools on top of each other, I noticed other inabilities
+    # to position stuff on top of other stuff too": a stool goes on a stool's seat (wider than the seat: it stands over it), and a wall-backed
+    # floor thing (a bedside table) on a table
+    place(q, 'CI_Kitchen_Stool', [2.0, 0, 2.0]); s1 = items(q)[0]
+    place(q, 'CI_Kitchen_Stool', q.evaluate("(u)=>__dm.topOf(u,0)", s1['uid'])); s2 = [i for i in items(q) if i['uid'] != s1['uid']]
+    place(q, 'CI_Kitchen_Table', [2.6, 0, 3.2]); t = item(q, 'CI_Kitchen_Table')
+    small = q.evaluate("()=>Object.keys(CAT).filter(k=>CAT[k].wall_backed&&CAT[k].placement==='Floor').sort((a,b)=>CAT[a].footprint[0]*CAT[a].footprint[1]-CAT[b].footprint[0]*CAT[b].footprint[1])[0]")
+    place(q, small, q.evaluate("(u)=>__dm.topOf(u,0)", t['uid'])) if t else None; r = item(q, small)
+    report(bool(s2) and s2[0]['on'] == 'CI_Kitchen_Stool' and bool(r) and r['on'] == 'CI_Kitchen_Table', 'a stool on a stool, a wall-backed thing on a table',
+           (s2 and s2[0]['on'], small, r and r['on']))
+
+def f_rug_under(q):  # short test, owner 4 Dec: "objects are as if they sink on the floor a bit" (a box on a rug): a floor thing over a rug
+    # stands on the rug: raised by the rug's height (the catalog's)
+    place(q, 'CI_Decor_Rug_Round', [2.0, 0, 2.0]); rug = item(q, 'CI_Decor_Rug_Round'); place(q, 'CI_Kids_ToyChest', [2.0, 0, 2.0]); box = item(q, 'CI_Kids_ToyChest')
+    h = cat(q, 'CI_Decor_Rug_Round')['height']
+    report(bool(rug) and bool(box) and abs(box['pos']['y'] - h) < 0.001, 'a box on a rug stands on it', (box and box['pos']['y'], h))
+
+def f_rail_front(q):  # short look test, owner 4 Dec: "the wall horizontal decoration is making this black line at objects": a picture hung over
+    # the dado rail hangs in front of it (its back at the rail's front), one away from the rail stays on the wall
+    while q.evaluate("()=>__dm.look().wall") != 'PaintDado': q.mouse.click(*scr(q, [1.0, 1.8, 0.09])); q.wait_for_timeout(300)
+    rail = q.evaluate("()=>{ const b=room.children.filter(o=>/^Trim_Dado/.test(o.userData.piece)&&!o.rotation.y).map(o=>new THREE.Box3().setFromObject(o)); return [Math.max(...b.map(x=>x.max.z)), Math.min(...b.map(x=>x.min.y)), Math.max(...b.map(x=>x.max.y))]; }")
+    place(q, 'CI_Decor_Frame_Medium', [2.3, (rail[1] + rail[2]) / 2, 0.09]); place(q, 'CI_Decor_Frame_Small', [1.0, 2.2, 0.09])
+    back = lambda id: q.evaluate("(i)=>new THREE.Box3().setFromObject(placed.find(p=>p.id===i).obj).min.z", id)
+    report(back('CI_Decor_Frame_Medium') >= rail[0] - 0.001 and back('CI_Decor_Frame_Small') < rail[0] - 0.005, 'a picture over the rail hangs in front of it',
+           (round(back('CI_Decor_Frame_Medium'), 3), round(back('CI_Decor_Frame_Small'), 3), round(rail[0], 3)))
+
+FLOWS = {'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'black_outline': f_black_outline, 'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen', 'cover_pattern', 'hover_outline'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
 MOVES = {'save_look', 'items_fly'}

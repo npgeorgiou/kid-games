@@ -235,7 +235,7 @@ const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
       float per=0.5; for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01)*patternScale;
       vec2 at=vec2(vP1.x, vP1.y-1.0);
       #ifdef FLOOR
-      if(vW.y>-coverDepth-0.001){ slice=coverSlice; strength=coverStrength; at=vW.xz;   /* by place on the floor: on the sides each tile or board carries straight down; a poured or woven cover shows its own grain there */
+      if(vW.y>-coverDepth-0.001){ slice=coverSlice; strength=coverStrength; at=vW.xz-${IN.toFixed(4)};   /* by place on the floor, from the inner corner: on the sides each tile or board carries straight down; a poured or woven cover shows its own grain there */
         vec3 n=abs(vWN); if(coverCut<0.5&&n.y<0.5) at=vec2(n.x>n.z? vW.z : vW.x, -vW.y);
         for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01)*patternScale*coverScale; }
       #endif
@@ -266,7 +266,10 @@ const PLANKS_TONE = 0.3, PLANKS_JOINT_DARK = 0.8, PLANKS_JOINT_PX = 1.5, PLANKS_
 let floorCover=null;   // the floor finish's cover (coverOf), set with the room
 function applyCover(){ const planks=look.floor==="Planks";
   FLOOR_COVER.coverSlice.value=floorCover.slice; FLOOR_COVER.coverStrength.value=floorCover.strength;
-  FLOOR_COVER.coverScale.value=planks?settings.plankWidth:1; FLOOR_COVER.coverPlanks.value=planks?settings.plankContrast:0;
+  // owner 4 Dec: "planks and tile should have size so that half patterns dont appear at the edge of the floor": the repeat is made the
+  // nearest that fits the floor (inner face to the walls' ends) a whole number of times, and is laid from the inner corner (shader)
+  const per=Math.max(DATA.periods[floorCover.slice],0.01)*FLOOR_PATTERN_SCALE, wish=per*(planks?settings.plankWidth:1);
+  FLOOR_COVER.coverScale.value=W/Math.max(1,Math.round(W/wish))/per; FLOOR_COVER.coverPlanks.value=planks?settings.plankContrast:0;
   FLOOR_COVER.coverCut.value=LAID_FLOORS.includes(look.floor)?1:0; }
 const LAID_FLOORS = ["Planks","Herringbone","SquareTile","HexTile"];   // laid in tiles or boards: their joints carry down the cover's side; the others are poured or woven
 MAT.patterned.onBeforeCompile=patternedLook({value:1}); MAT.floor.onBeforeCompile=patternedLook({value:FLOOR_PATTERN_SCALE}); MAT.floor.defines={FLOOR:""};
@@ -345,6 +348,8 @@ async function buildRoom(){
     piece("Trim_Dado_1m",W+IN/2,IN,0,DADO_Y).scale.x=IN;            // on to the wall's end (a 1 m piece, narrowed)
     piece("Trim_Dado_2m",IN,1,90,DADO_Y); piece("Trim_Dado_1m",IN,2.5,90,DADO_Y); }          // not across the door (3..4 m)
   const f=DATA.wallFinishes.indexOf(look.wall); finish.upper.fromArray(DATA.finishRows[f*2]); finish.lower.fromArray(DATA.finishRows[f*2+1]);
+  const rails=room.children.filter(o=>/^Trim_Dado/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o)).filter(b=>b.max.x-b.min.x>b.max.z-b.min.z);
+  RAIL=rails.length? {y0:Math.min(...rails.map(b=>b.min.y)), y1:Math.max(...rails.map(b=>b.max.y)), depth:Math.max(...rails.map(b=>b.max.z))-IN} : null;   // wall A's
 }
 function setTheme(n){ look.theme=n; for(const m of Object.values(MAT)){ m.map=THEMES[n]; if(m===MAT.lamp) m.emissiveMap=THEMES[n]; m.needsUpdate=true; } }
 
@@ -399,17 +404,24 @@ let nextUid = 1;
 const C = it=>CAT[it.id];
 const byUid = uid=>placed.find(p=>p.uid===uid);
 const isRug = c=>c.placement==="Rug";
-// what may stand on a top: Surface things, and (owner 4 Dec: "i cant put the ball on top of any of these") any floor thing that needs no
-// wall; whether it fits the top is the top's own check (snapPlace)
-const onTops = c=>c.placement==="Surface"||c.placement==="Floor"&&!c.wall_backed;
+// what may stand on a top: Surface things and any floor thing (owner 4 Dec: "i cant put the ball on top of any of these"; "I noticed other
+// inabilities to position stuff on top of other stuff too"); where on the top is the top's own rule (snapPlace)
+const onTops = c=>c.placement==="Surface"||c.placement==="Floor";
 const rad = THREE.MathUtils.degToRad;
 const turnXZ = (x,z,r)=>{ const a=rad(r), c=Math.cos(a), s=Math.sin(a); return {x:x*c+z*s, z:-x*s+z*c}; };   // three.js turn about y
 function half(c,r){ const a=rad(r), w=c.footprint[0]/2, d=c.footprint[1]/2; return {x:Math.abs(w*Math.cos(a))+Math.abs(d*Math.sin(a)), z:Math.abs(w*Math.sin(a))+Math.abs(d*Math.cos(a))}; }
 function pose(it){
-  if(it.at==="wall") return it.wall==="A"? {x:it.u,y:it.y,z:IN,r:0} : {x:IN,y:it.y,z:it.u,r:90};
+  if(it.at==="wall"){ const f=IN+overRail(it); return it.wall==="A"? {x:it.u,y:it.y,z:f,r:0} : {x:f,y:it.y,z:it.u,r:90}; }
   if(it.at==="surface"){ const p=byUid(it.parent), pp=pose(p), s=C(p).surfaces[it.s], o=turnXZ(it.x,it.z,pp.r); return {x:pp.x+o.x,y:pp.y+s.height,z:pp.z+o.z,r:pp.r+it.r}; }
-  return {x:it.x,y:0,z:it.z,r:it.r};
+  return {x:it.x,y:onRug(it),z:it.z,r:it.r};
 }
+// a floor thing over a rug stands on it (owner 4 Dec: "objects are as if they sink on the floor"): raised by the highest rug under it
+// a wall thing over the dado rail hangs in front of it (owner 4 Dec: "the wall horizontal decoration is making this black line at objects"):
+// out from the wall by the rail's depth when its height spans the rail (RAIL, measured from the room's rail pieces), else on the wall
+let RAIL=null;
+function overRail(it){ const h=C(it).height/2; return RAIL&&it.y-h<RAIL.y1&&it.y+h>RAIL.y0? RAIL.depth : 0; }
+function onRug(it){ const c=C(it); if(isRug(c)) return 0; const h=half(c,it.r);
+  return Math.max(0,...placed.filter(q=>q.at==="floor"&&isRug(C(q))).filter(q=>{ const k=half(C(q),q.r); return overlap(it.x-h.x,it.x+h.x,q.x-k.x,q.x+k.x)&&overlap(it.z-h.z,it.z+h.z,q.z-k.z,q.z+k.z); }).map(q=>C(q).height)); }
 const children = it=>placed.filter(c=>c.at==="surface"&&c.parent===it.uid);
 const family = it=>[it,...children(it).flatMap(family)];
 function sync(it,lift=0){ if(!it.obj) return; const p=pose(it); it.obj.position.set(p.x,p.y+lift,p.z); it.obj.rotation.y=rad(p.r); }
@@ -438,8 +450,9 @@ function snapPlace(it,pl){
   if(pl.at==="wall"){ const w=c.footprint[0]/2, h=c.height/2, len=pl.wall==="A"?W:D;
     return {...pl,u:clamp(snap(pl.u,B.GRID),IN+w,len-w),y:clamp(snap(pl.y,B.GRID),Math.max(B.WALL_MIN,h),Math.min(B.WALL_MAX,WALL_H-h))}; }
   if(pl.at==="surface"){ const r=surfRect(C(byUid(pl.parent)),pl.s), h=half(c,pl.r);
-    if(h.x*2>r.x1-r.x0+TOL||h.z*2>r.z1-r.z0+TOL) return null;
-    return {...pl,x:clamp(snap(pl.x,B.SURFACE_STEP),r.x0+h.x,r.x1-h.x),z:clamp(snap(pl.z,B.SURFACE_STEP),r.z0+h.z,r.z1-h.z)}; }
+    // within its top; one wider than the top stands over it, covering it on that side (owner 4 Dec: "these stools on top of each other")
+    const within=(v,a0,a1,k)=>clamp(snap(v,B.SURFACE_STEP),Math.min(a0+k,a1-k),Math.max(a0+k,a1-k));
+    return {...pl,x:within(pl.x,r.x0,r.x1,h.x),z:within(pl.z,r.z0,r.z1,h.z)}; }
   const flush=flushToWall(it,pl); if(flush) return flush;
   const h=half(c,pl.r);
   return {...pl,x:clamp(snap(pl.x-h.x,B.GRID,IN)+h.x,IN+h.x,W-h.x),z:clamp(snap(pl.z-h.z,B.GRID,IN)+h.z,IN+h.z,D-h.z)};
@@ -450,7 +463,10 @@ function flushToWall(it,pl){
   const c=C(it); if(!c.wall_backed) return null;
   const w=c.footprint[0]/2, d=c.footprint[1]/2, toA=pl.z-d-IN, toB=pl.x-d-IN;
   if(Math.min(toA,toB)>B.FLUSH_DISTANCE) return null;
-  const wall=toA<=toB?"A":"B", along=wall==="A"?"x":"z", len=wall==="A"?W:D;
+  // the wall its back already faces, while within reach (owner 4 Dec: "they should be able to be positioned in a corner": slid along one
+  // wall into the corner it stays turned to it), else the nearer one
+  const facing=pl.r===90?"B":pl.r===0?"A":null, reach={A:toA<=B.FLUSH_DISTANCE,B:toB<=B.FLUSH_DISTANCE};
+  const wall=facing&&reach[facing]? facing : toA<=toB?"A":"B", along=wall==="A"?"x":"z", len=wall==="A"?W:D;
   let a=clamp(snap(pl[along]-w,B.WALL_STEP,IN)+w,IN+w,len-w);
   const edges=[IN,len]; for(const q of placed) if(q!==it&&q.at==="floor"&&!isRug(C(q))&&C(q).wall_backed){ const k=half(C(q),q.r); edges.push(q[along]-k[along],q[along]+k[along]); }
   for(const e of edges){ if(Math.abs(a-w-e)<B.EDGE_SNAP){ a=e+w; break; } if(Math.abs(a+w-e)<B.EDGE_SNAP){ a=e-w; break; } }
