@@ -83,10 +83,11 @@ His final Krita brush set is the game's brushes, on plain paper, in tools and br
 
 - Outline pictures (30 Nov, no tests by his choice): lines on top, areas numbered when a page opens, lock and bucket modes (OUTLINE section); any brush that paints through pass() is kept inside the area. Wet watercolour that keeps running after a stroke is not kept inside the area. His 1259 pages are in 19 categories, sorted by their names; Ctrl+tap on a page (for him only) takes it out on this PC and logs `DELETE lib/pages/...` in the console, so it can be deleted from the repo; the game file is about 29 MB with them inside.
 
-Do next, in this order (his words are in the Task list): the 7 markers, modelled from scratch (none is right yet); every brush as on the candidates page; faster wet brushes.
+Do next, in this order (his words are in the Task list): his colour values per wet brush (he sends the export's COLOUR lines from the wet-brushes page); the 7 markers, modelled from scratch (none is right yet); every brush as on the candidates page; faster wet brushes.
 
 ## Task list
 
+- Wet brushes' colour (5 Dec): with colour switched on (4 Dec), Squaredisplace and Fyrverkeri stopped smudging, the Rakurri textures lose their sharpness when they blend, the Basic wets do not mix at full opacity. The wet-brushes page (`experiments/wet_brushes_page.py`) has a Colour slider per brush; he sends the values (export: `COLOUR <percent>% | <brush>`), then they go into the brush set.
 - Brushes (3 Dec): every brush must paint as on `experiments/candidates.html` (where he chose them), only at its circle size. Check all 136 against the candidates page at every speed setting and every size.
 - Markers (3 Dec; 4 Dec: still no marker right): all 7 brushes of the marker tool paint wrongly; each must take the paper texture, darken when a stroke goes back over itself without lifting, have darker outer edges (coffee ring) and darken where it crosses dry earlier ink.
 - Fast strokes (3 Dec): the heaviest brushes (memileo knives, Fur Comb Blend, Clooms fine dry drawing) paint slower than a fast hand and finish after the lift; make the wet-brush painting faster.
