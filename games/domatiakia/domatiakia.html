@@ -7420,7 +7420,8 @@ const SETTINGS = [
   {key:"caps", label:"Wall caps (cm)", min:0, max:15, step:1, def:6},             // the light caps on the walls' tops, their thickness
   {key:"backGlow", label:"Background glow", min:0, max:1, step:0.05, def:0.5},     // how much lighter the background is behind the room
   {key:"roomShadow", label:"Room shadow", min:0, max:1, step:0.05, def:0.5},       // the soft shadow under the room, its darkness
-  {key:"beam", label:"Window light", min:0, max:1, step:0.05, def:0.5}];           // the light falling from the window, its strength
+  {key:"beam", label:"Window light", min:0, max:1, step:0.05, def:0.5},            // the light falling from the window, its strength
+  ...Object.keys(DATA.themes).map(n=>({key:"theme"+n, label:n+" colours", min:0, max:1.5, step:0.05, def:1}))];   // each theme's colour strength (themeStrength)
 const SETTINGS_KEY = "domatiakia-settings";
 const settings = (()=>{ let kept={}; try{ kept=JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}; }catch(e){}
   return Object.fromEntries(SETTINGS.map(s=>[s.key, s.key in kept? kept[s.key] : s.def])); })();
@@ -7522,8 +7523,15 @@ composer.addPass(corners); composer.addPass(itemOutline); composer.addPass(glow)
 
 // SECTION: MATERIALS -- palette themes, the pack's surface look (patterns, wall finishes), glass, lamps, ghosts
 const texLoader = new THREE.TextureLoader();
-const THEMES = Object.fromEntries(Object.entries(DATA.themes).map(([n,s])=>{ const t=texLoader.load("data:image/png;base64,"+s,()=>{ paintBackground(); render(); });
-  t.flipY=false; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; t.colorSpace=THREE.SRGBColorSpace; return [n,t]; }));
+// the palette themes (owner 4 Dec: "some of the 4 themes are too intense, any way you can give me sliders to adjust them"): each theme's
+// palette picture redrawn with its colour strength (saturation about Rec. 709 luminance) from the owner's slider for it (themeStrength)
+const THEMES = Object.fromEntries(Object.keys(DATA.themes).map(n=>{ const c=document.createElement("canvas"), t=new THREE.CanvasTexture(c);
+  t.flipY=false; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; t.colorSpace=THREE.SRGBColorSpace;
+  t.userData.picture=Object.assign(new Image(),{src:"data:image/png;base64,"+DATA.themes[n], onload:()=>{ themeStrength(n); paintBackground(); render(); }}); return [n,t]; }));
+function themeStrength(n){ const t=THEMES[n], im=t.userData.picture, c=t.image; if(!im.complete||!im.width) return;
+  c.width=im.width; c.height=im.height; const g=c.getContext("2d"); g.drawImage(im,0,0); const px=g.getImageData(0,0,c.width,c.height), d=px.data, k=settings["theme"+n];
+  for(let i=0;i<d.length;i+=4){ const l=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]; for(let j=0;j<3;j++) d[i+j]=l+(d[i+j]-l)*k; }
+  g.putImageData(px,0,0); t.needsUpdate=true; }
 const patternTex = texLoader.load("data:image/png;base64,"+DATA.patterns, ()=>render());
 patternTex.generateMipmaps=true; patternTex.minFilter=THREE.LinearMipmapLinearFilter; patternTex.magFilter=THREE.LinearFilter;   // smaller copies for far patterns
 // The pack's surface look, ported from its shader (ci_soft_body.gdshaderinc): vertex colour R = ambient occlusion, G = pattern slice / 15,
@@ -7643,12 +7651,19 @@ const look = {theme:"Honey", wall:"Paint", floor:"Planks", light:"Day"};
 function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.piece=id;
   const own=id.startsWith("Floor_")?MAT.floor:id.startsWith("Wall_")?MAT.wall:null;   // floors and walls lay their pattern by place in the room
   if(own) o.traverse(m=>{ if(Array.isArray(m.material)) m.material=m.material.map(x=>x===MAT.patterned?own:x); });   // its own list: the model keeps its own
+  if(id.startsWith("Wall_")) o.traverse(m=>{ if(m.isMesh) flattenSkirting(m.geometry); });
   o.position.set(x,y,z); o.rotation.y=THREE.MathUtils.degToRad(rotDeg);
   if(id.startsWith("Wall_")){ o.scale.z=OWNER_LOOK.walls; o.translateZ(IN*(1-OWNER_LOOK.walls)); }   // thicker outwards: a wall's inner side is its +z, its inner face stays at IN
   room.add(o); return o; }
+// owner 4 Dec ("get rid of that wall seal"): a wall piece's skirting (standing out of its inner face to IN) is made flat: every point of the
+// wall's inner side within SKIRTING_DEPTH of IN moves to IN, so the side is one plane at IN (a piece's own coordinates: inner side +z)
+const SKIRTING_DEPTH = 0.015;
+function flattenSkirting(g){ const P=g.attributes.position; if(g.userData.flat) return; g.userData.flat=true;
+  for(let i=0;i<P.count;i++){ const z=P.getZ(i); if(z>IN-SKIRTING_DEPTH&&z<IN) P.setZ(i,IN); } P.needsUpdate=true; g.computeBoundingBox(); g.computeBoundingSphere(); }
 // the wall body's palette cell: the colour of its thickness (its ends and top), read from a plain wall piece's end face above the skirting
-function wallBodyCell(){ let cell=null; instance("CI_Shell_Wall_1m").traverse(m=>{ if(!m.isMesh||cell) return; const a=m.geometry.attributes;
-  for(let i=0;i<a.position.count&&!cell;i++) if(Math.abs(a.normal.getX(i))>0.9&&a.position.getY(i)>1) cell=[a.uv.getX(i),a.uv.getY(i)]; }); return cell; }
+// and its vertex colour (its light, pattern and edge light), so the walls' feet below look as the wall's end (owner 4 Dec: "get rid of that wall seal")
+function wallBody(){ let body=null; instance("CI_Shell_Wall_1m").traverse(m=>{ if(!m.isMesh||body) return; const a=m.geometry.attributes;
+  for(let i=0;i<a.position.count&&!body;i++) if(Math.abs(a.normal.getX(i))>0.9&&a.position.getY(i)>1) body={cell:[a.uv.getX(i),a.uv.getY(i)], light:[a.color.getX(i),a.color.getY(i),a.color.getZ(i),a.color.getW(i)]}; }); return body; }
 // the floor finish's cover, read from a floor piece's top (its patterned middle): its palette cells, pattern and strength
 function coverOf(o){ let c=null; o.traverse(m=>{ if(!m.isMesh||c) return; const a=m.geometry.attributes; let top=-1;
   for(let i=0;i<a.position.count;i++) if(a.normal.getY(i)>0.5&&(top<0||a.color.getY(i)>a.color.getY(top))) top=i;
@@ -7657,21 +7672,20 @@ function coverOf(o){ let c=null; o.traverse(m=>{ if(!m.isMesh||c) return; const 
 // a solid with rounded edges (owner 4 Dec: "rounded edges on walls, wall tops and the floor's edge"): the standard technique, a floor plan
 // (x, z points) extruded upright with a bevel (three.js ExtrudeGeometry): 1. the bevel's radius is the Round edges setting, its outline kept
 // (bevel offset back by the radius); 2. the bevel's normals are averaged where faces meet at less than SMOOTH_DEG, so it reads as one curve;
-// 3. its sides are cut into 'steps' rows (a band of the floor's cover, COVER_PART of its height)
 const SMOOTH_DEG = 50;
-function roundedSolid(plan,y0,y1,r,steps=1){ const shape=new THREE.Shape(plan.map(([x,z])=>new THREE.Vector2(x,-z)));
-  const g=new THREE.ExtrudeGeometry(shape,{depth:y1-y0-2*r, steps, curveSegments:1, bevelEnabled:r>0, bevelThickness:r, bevelSize:r, bevelOffset:-r, bevelSegments:4});
+function roundedSolid(plan,y0,y1,r){ const shape=new THREE.Shape(plan.map(([x,z])=>new THREE.Vector2(x,-z)));
+  const g=new THREE.ExtrudeGeometry(shape,{depth:y1-y0-2*r, curveSegments:1, bevelEnabled:r>0, bevelThickness:r, bevelSize:r, bevelOffset:-r, bevelSegments:4});
   g.rotateX(-Math.PI/2); g.translate(0,y0+r,0);   // the plan's (x, -z) and the extrusion upwards: world x, z and y
   const pos=g.attributes.position, nor=g.attributes.normal, at=new Map(), out=new Float32Array(nor.count*3), n=new THREE.Vector3(), m=new THREE.Vector3(), cos=Math.cos(THREE.MathUtils.degToRad(SMOOTH_DEG));
   for(let i=0;i<pos.count;i++){ const k=[pos.getX(i),pos.getY(i),pos.getZ(i)].map(v=>Math.round(v*1e4)).join(); (at.get(k)||at.set(k,[]).get(k)).push(i); }
   for(const list of at.values()) for(const i of list){ n.fromBufferAttribute(nor,i); const sum=new THREE.Vector3(); if(Math.abs(n.y)<0.001||Math.abs(n.y)>0.999){ n.toArray(out,i*3); continue; }   // flat faces keep theirs (one big triangle would take a slant across it)
     for(const j of list){ m.fromBufferAttribute(nor,j); if(m.dot(n)>cos) sum.add(m); } sum.normalize().toArray(out,i*3); }
   g.setAttribute("normal",new THREE.BufferAttribute(out,3)); return g; }
-// the palette cells of every point of a solid: cells(x, y, z) gives [uv, uv2]; full light, no pattern, the pack's edge light
-function paint(g,cells){ const pos=g.attributes.position, uv=[], uv2=[];
+// the palette cells of every point of a solid: cells(x, y, z) gives [uv, uv2]; its vertex colour light (default: full light, no pattern, the pack's edge light)
+function paint(g,cells,light=[1,0,0,0.2]){ const pos=g.attributes.position, uv=[], uv2=[];
   for(let i=0;i<pos.count;i++){ const [a,b]=cells(pos.getX(i),pos.getY(i),pos.getZ(i)); uv.push(...a); uv2.push(...b); }
   g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2)); g.setAttribute("uv1",new THREE.Float32BufferAttribute(uv,2)); g.setAttribute("uv2",new THREE.Float32BufferAttribute(uv2,2));
-  g.setAttribute("color",new THREE.Float32BufferAttribute(Array.from({length:pos.count},()=>[1,0,0,0.2]).flat(),4)); return g; }
+  g.setAttribute("color",new THREE.Float32BufferAttribute(Array.from({length:pos.count},()=>light).flat(),4)); return g; }
 function solid(name,g,mat){ const m=new THREE.Mesh(g,mat); m.castShadow=m.receiveShadow=true; const o=new THREE.Group(); o.userData.piece=name; o.add(m); room.add(o); return o; }
 async function buildRoom(){
   await Promise.all(Object.keys(DATA.models).filter(k=>k.startsWith("CI_Shell_")).map(loadModel));
@@ -7687,17 +7701,19 @@ async function buildRoom(){
   // sides the cover's band (COVER_PART of the straight side, the floor's colours, its pattern carried down) over the base in the wall's
   // colour; under the walls (outside the inner faces) all of its side is the wall's colour
   const thick=IN-outer, e=0.0005, hx=W+IN+e, hz=D+IN+e;   // its ends just past the walls'
-  const cover=coverOf(instance("CI_Shell_Floor_"+look.floor+"_2m")), wall=wallBodyCell(); floorCover=cover; WALL_CELL=wall;
+  const cover=coverOf(instance("CI_Shell_Floor_"+look.floor+"_2m")), {cell:wall,light:wallLight}=wallBody(); floorCover=cover; WALL_CELL=wall;
   FLOOR_COVER.coverDepth.value=thick*COVER_PART; applyCover();
-  const coverDepth=FLOOR_COVER.coverDepth.value+0.001, top=[cover.uv,cover.uv2], body=[wall,wall], door=HOLES.find(h=>h.wall==="B");
+  const top=[cover.uv,cover.uv2], body=[wall,wall], door=HOLES.find(h=>h.wall==="B");
   // owner 4 Dec ("walls and caps should look like ONE piece"; his pictures of the notch where a rounded floor met a square wall): the floor
   // is square like the walls, flush with them: the room's floor, under the walls their feet (the wall's colour); in the door's hole the
   // floor's top runs through the wall
-  const cells=(x,y,z)=>y>-0.001||(y>-coverDepth&&x>IN-0.001&&z>IN-0.001)? top : body;
-  solid("Floor_"+look.floor, paint(roundedSolid([[IN,IN],[hx,IN],[hx,hz],[IN,hz]],-thick,0,0,Math.round(1/COVER_PART)),cells), MAT.floor);
+  // (owner 4 Dec: "wtf are these solid colors on the floor edge"): the cover and the base are separate solids, so no face blends their
+  // palette cells; each tile or board carries down the cover's side (the floor shader)
+  const cut=-FLOOR_COVER.coverDepth.value, floorPlan=[[IN,IN],[hx,IN],[hx,hz],[IN,hz]], doorPlan=[[outer,door.u0],[IN,door.u0],[IN,door.u1],[outer,door.u1]];
+  solid("Floor_"+look.floor, paint(roundedSolid(floorPlan,cut,0,0),()=>top), MAT.floor); solid("Slab_Base", paint(roundedSolid(floorPlan,-thick,cut,0),()=>body,wallLight), MAT.floor);
   for(const plan of [[[outer,outer],[hx,outer],[hx,IN],[outer,IN]], [[outer,IN],[IN,IN],[IN,door.u0],[outer,door.u0]], [[outer,door.u1],[IN,door.u1],[IN,hz],[outer,hz]]])
-    solid("Wall_Foot", paint(roundedSolid(plan,-thick,0,0),()=>body), MAT.floor);
-  solid("Floor_"+look.floor, paint(roundedSolid([[outer,door.u0],[IN,door.u0],[IN,door.u1],[outer,door.u1]],-thick,0,0),cells), MAT.floor);
+    solid("Wall_Foot", paint(roundedSolid(plan,-thick,0,0),()=>body,wallLight), MAT.floor);
+  solid("Floor_"+look.floor, paint(roundedSolid(doorPlan,cut,0,0),()=>top), MAT.floor); solid("Wall_Foot", paint(roundedSolid(doorPlan,-thick,cut,0),()=>body,wallLight), MAT.floor);
   // owner 4 Dec ("light caps on the wall tops"; "no cap extrusion"; "walls and caps should look like ONE piece"): a cap over both walls'
   // tops, flush with them, as thick as the Wall caps setting, its top edges rounded by the Round edges setting (its bottom's rounding lies
   // inside the wall, so wall and cap meet flat), in the theme's wall colour made light (paintBackground)
@@ -7737,9 +7753,8 @@ function setLight(n){
 // BACK_NIGHT of it with no sun), lighter behind the room's middle by the Background glow setting; the wall caps are that colour made lighter
 const BACK_LIGHT = 0.45, BACK_NIGHT = 0.55, CAP_LIGHT = 0.6, BACK_GLOW_MAX = 0.6, GLOW_REACH = 0.75;
 let WALL_CELL=null, backdrop=null;
-const themePixels = {};
-function themeColour(cell){ const t=THEMES[look.theme], im=t.image; if(!cell||!im||!im.complete||!im.width) return null;
-  const px=themePixels[look.theme]||=(()=>{ const c=Object.assign(document.createElement("canvas"),{width:im.width,height:im.height}), g=c.getContext("2d"); g.drawImage(im,0,0); return g.getImageData(0,0,im.width,im.height); })();
+function themeColour(cell){ const c=THEMES[look.theme].image; if(!cell||!c.width) return null;
+  const px=c.getContext("2d").getImageData(0,0,c.width,c.height);
   const i=(Math.min(px.height-1,Math.floor(cell[1]*px.height))*px.width+Math.min(px.width-1,Math.floor(cell[0]*px.width)))*4;
   return new THREE.Color().setRGB(px.data[i]/255,px.data[i+1]/255,px.data[i+2]/255,THREE.SRGBColorSpace); }
 function paintBackground(){ const c=themeColour(WALL_CELL); if(!c) return; const white=new THREE.Color(1,1,1), day=preset("Day").sun_intensity;
@@ -7788,8 +7803,9 @@ const roomShadowMat = new THREE.MeshBasicMaterial({color:0x000000, transparent:t
 roomShadowMat.map = softPicture(SHADOW_PX,SHADOW_PX,SHADOW_PX/60,g=>{ const m=SHADOW_PX*ROOM_SHADOW_SPREAD/(4+2*ROOM_SHADOW_SPREAD); g.fillRect(m,m,SHADOW_PX-2*m,SHADOW_PX-2*m); });
 // owner 4 Dec ("a light beam from the window falling on the floor"): the standard fake light shaft: the window's opening swept along
 // BEAM_DIR down to the floor, drawn added to the picture (strongest at the window, BEAM_FADE of it at the floor), and the window's patch of
-// light on the floor; both in the sun's colour, as strong as the Window light setting times the light's daylight
+// light on the floor; both in the sun's colour made golden, as strong as the Window light setting times the light's daylight
 const BEAM_DIR = new THREE.Vector3(0,-1,1).normalize(), BEAM_ALPHA = 0.25, BEAM_FADE = 0.3, PATCH_ALPHA = 0.5;
+const SUN_GOLD = new THREE.Color(1,0.72,0.35), BEAM_GOLD = 0.85;   // owner 4 Dec: "make the window light a bit golden, like a sun": the sun's colour this far to gold (by eye)
 const beamMat = new THREE.ShaderMaterial({uniforms:{colour:{value:new THREE.Color()},strength:{value:0}}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
   vertexShader:"attribute float along;varying float vAlong;void main(){vAlong=along;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
   fragmentShader:`uniform vec3 colour;uniform float strength;varying float vAlong;void main(){gl_FragColor=vec4(colour*strength*${BEAM_ALPHA}*(1.0-${(1-BEAM_FADE).toFixed(2)}*vAlong),1.0);}`});
@@ -7806,7 +7822,7 @@ function buildGlows(outer,hx,hz,thick){ extras.clear();
 const daylight = ()=>1-DATA.presets[look.light].lamp_level;
 function updateGlows(){ roomShadowMat.opacity=settings.roomShadow; const k=settings.beam*daylight();
   WINDOW_LIGHT.color.copy(MAT.glass.color).multiplyScalar(0.35).lerp(new THREE.Color(1,0.97,0.9).multiplyScalar(WINDOW_WHITE),daylight());
-  beamMat.uniforms.colour.value.copy(sun.color); beamMat.uniforms.strength.value=k; patchMat.color.copy(sun.color).multiplyScalar(k*PATCH_ALPHA); }
+  const gold=sun.color.clone().lerp(SUN_GOLD,BEAM_GOLD); beamMat.uniforms.colour.value.copy(gold); beamMat.uniforms.strength.value=k; patchMat.color.copy(gold).multiplyScalar(k*PATCH_ALPHA); }
 
 // SECTION: ITEMS -- where an item is, its footprint, the tops it carries
 let placed = [];          // {uid, id, r (degrees), at:"floor"|"surface"|"wall", x,z | parent,s,x,z (in the parent's frame) | wall,u,y ; obj, lights}
@@ -8181,12 +8197,13 @@ const settingsEl = document.getElementById("settings"), settingsButton = documen
 settingsButton.innerHTML=barIcon("settings"); settingsButton.onclick=toggleSettings;
 const SHAPE_SETTINGS = ["round","caps"];                     // these change the room's solids: it is built again
 async function changeSetting(key,value){ settings[key]=value; try{ localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings)); }catch(e){}
+  if(key.startsWith("theme")) themeStrength(key.slice(5));
   if(SHAPE_SETTINGS.includes(key)){ await buildRoom(); layout(); } applyOwnerLook(); render(); }
 function drawSettings(){ settingsEl.innerHTML="";
   for(const s of SETTINGS){ const row=document.createElement("div"); row.dataset.setting=s.key; row.innerHTML=`<span>${s.label}</span>`;
     const shown=v=>(+v).toFixed(s.step<0.1?2:s.step<1?1:0), input=Object.assign(document.createElement("input"),{type:"range",min:s.min,max:s.max,step:s.step,value:settings[s.key]}),
       value=Object.assign(document.createElement("span"),{className:"value",textContent:shown(settings[s.key])});
-    input.oninput=()=>{ value.textContent=shown(input.value); if(!SHAPE_SETTINGS.includes(s.key)){ settings[s.key]=+input.value; applyOwnerLook(); render(); } };
+    input.oninput=()=>{ value.textContent=shown(input.value); if(!SHAPE_SETTINGS.includes(s.key)){ settings[s.key]=+input.value; if(s.key.startsWith("theme")) themeStrength(s.key.slice(5)); applyOwnerLook(); render(); } };
     input.onchange=()=>changeSetting(s.key,+input.value); row.append(input,value); settingsEl.appendChild(row); } }
 function toggleSettings(){ settingsEl.hidden=!settingsEl.hidden; settingsButton.classList.toggle("on",!settingsEl.hidden); if(settingsEl.hidden) return;
   settingsEl.style.left=settingsButton.getBoundingClientRect().right+8+"px"; settingsEl.style.top="8px";   // beside the gear, over the room

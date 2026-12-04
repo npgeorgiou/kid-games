@@ -199,7 +199,7 @@ def f_whole_game(q):
     box = q.query_selector('#settings [data-setting=exposure] input').bounding_box(); y = box['y'] + box['height'] / 2
     finger(q, (box['x'] + 6, y), (box['x'] + box['width'] * 0.8, y)); slid = shown('exposure')
     q.reload(); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); tap(q, '#b-settings'); kept = shown('exposure')
-    want = ['exposure', 'colour', 'round', 'caps', 'backGlow', 'roomShadow', 'beam']
+    want = ['exposure', 'colour', 'round', 'caps', 'backGlow', 'roomShadow', 'beam'] + ['theme' + n for n in q.evaluate('()=>Object.keys(DATA.themes)')]
     report(seen == picks and rows == want and start == ('0.70', '1.00') and slid != start[0] and kept == slid, "the owner's look; his sliders, a slid one kept", (rows, start, slid, kept))
     tap(q, '#b-settings')
     # owner 3 Dec: "Exit button with a check before leaving, as the other games have": the first press asks (the button shows a check) and
@@ -339,7 +339,7 @@ def f_walls_meet(q):  # short look test, owner 3 Dec (his picture of the back co
 def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as the walls"; owner 4 Dec: "the floor goes UNDER THE WALL": the
     # floor with the walls' feet is as deep as a wall is thick, its top where things stand (y 0), from the walls' backs to the walls' ends
     t = q.evaluate("""()=>{ const box=f=>room.children.filter(o=>f.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
-        const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^(Floor_|Wall_Foot)/).reduce((a,b)=>a.union(b)), wa=box(/^Wall_(?!Cap|Foot)/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
+        const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^(Floor_|Slab_|Wall_Foot)/).reduce((a,b)=>a.union(b)), wa=box(/^Wall_(?!Cap|Foot)/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
         return [w.max.z-w.min.z, -fl.min.y, fl.max.y, fl.min.x-e(Math.min,'min','x',wa), fl.min.z-e(Math.min,'min','z',wa), fl.max.x-e(Math.max,'max','x',wa), fl.max.z-e(Math.max,'max','z',wa)]; }""")
     report(abs(t[1] - t[0]) < 0.005 and max(abs(v) for v in t[2:]) < 0.005, 'the floor as thick as the walls, under them to their ends', [round(v, 3) for v in t])
 
@@ -371,6 +371,20 @@ def f_new_look(q):  # short look test, owner 4 Dec, his picks from the two pictu
     report(under < far and abs(near - far) <= 3, 'a small tight shadow under the room', (under, near, far))
     report(lit > unlit and night_on == night_off, 'light from the window on the floor, none at night', (lit, unlit, night_on, night_off))
     report(pane_day > pane_night + 50, 'the window bright by day', (pane_day, pane_night))
+    # owner 4 Dec: "make the window light a bit golden, like a sun": the window light's colour (read from the page) is golden: its blue
+    # well under its red
+    gold = q.evaluate("()=>beamMat.uniforms.colour.value.toArray()")
+    report(gold[2] < gold[0] * 0.6, 'the window light is golden', [round(v, 2) for v in gold])
+    # owner 4 Dec: "wtf are these solid colors on the floor edge" (a side face blending the cover's and the base's colours): every solid of
+    # the floor has one palette cell throughout; "get rid of that wall seal": the walls' inner side is one plane, no skirting standing out
+    one = q.evaluate("""()=>room.children.filter(o=>/^(Floor_|Slab_|Wall_Foot)/.test(o.userData.piece)).every(o=>{ const u=o.children[0].geometry.attributes.uv; for(let i=1;i<u.count;i++) if(u.getX(i)!==u.getX(0)||u.getY(i)!==u.getY(0)) return false; return true; })""")
+    skirt = q.evaluate("""()=>{ let n=0; room.children.filter(o=>/^Wall_(?!Cap|Foot)/.test(o.userData.piece)).forEach(o=>o.traverse(m=>{ if(m.isMesh){ const P=m.geometry.attributes.position; for(let i=0;i<P.count;i++){ const z=P.getZ(i); if(z>IN-0.015&&z<IN-1e-6) n++; } } })); return n; }""")
+    report(one and skirt == 0, 'floor sides in one colour each, no skirting', (one, skirt))
+    # owner 4 Dec: "the wall caps should not extrude ... they do when I set round edges": at the largest round edges the cap is flush
+    tap(q, '#b-settings'); rb = q.query_selector('#settings [data-setting=round] input').bounding_box(); ry = rb['y'] + rb['height'] / 2
+    finger(q, (rb['x'] + 4, ry), (rb['x'] + rb['width'] + 30, ry)); tap(q, '#b-settings'); q.wait_for_timeout(400)
+    flush = q.evaluate("""()=>{ const cap=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==='Wall_Cap')), walls=room.children.filter(o=>/^Wall_(?!Cap|Foot)/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o)).reduce((a,b)=>a.union(b)); return [settings.round, Math.max(walls.min.x-cap.min.x, walls.min.z-cap.min.z, cap.max.x-walls.max.x, cap.max.z-walls.max.z)]; }""")
+    report(flush[1] < 0.002, 'the caps flush at the largest round edges', flush)
 
 def f_save_look(q):  # short look test, owner 3 Dec: saving: "first a black outline round the room, then it shrinks into the floppy as now,
     # and the room stays visible the whole time": every frame from the press until the copy is gone is read; the page's clock is the

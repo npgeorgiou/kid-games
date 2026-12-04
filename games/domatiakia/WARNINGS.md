@@ -17,3 +17,4 @@
 - Never let two builds run at once: a test run's side-by-side flows share one build (a half-written page breaks the next build).
 - A requestAnimationFrame time can be earlier than a performance.now() taken just before: clamp an animation's progress at 0 (flight()), or an eased flight overshoots wildly.
 - Never put a // comment inside a JavaScript string a test evaluates: on one line it hides the rest of that line.
+- A solid whose faces span two palette cells blends them into stripes: give each palette cell its own solid (the floor's cover and base).
