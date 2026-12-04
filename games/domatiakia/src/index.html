@@ -334,7 +334,12 @@ async function buildRoom(){
   const cover=coverOf(room.children[room.children.length-1]), wall=wallBodyCell(), e=0.0005, hx=W+IN+e, hz=D+IN+e;   // the boxes' sides just outside the pieces'
   floorCover=cover; applyCover();
   slabBox("Slab_Cover",IN,hx,IN,hz,-thick*COVER_PART,-e,cover.uv,cover.uv2); slabBox("Slab_Base",IN,hx,IN,hz,-thick,-thick*COVER_PART,wall,wall);
-  slabBox("Wall_Foot",outer-e,hx,outer-e,IN,-thick,0,wall,wall); slabBox("Wall_Foot",outer-e,IN,IN,hz,-thick,0,wall,wall);   // wall A's, wall B's
+  // owner 4 Dec: "fix weird shit under the door, floor should continue there normally": in the door's hole the floor's cover runs on
+  // through the wall to its back, the wall's foot under it
+  const door=HOLES.find(h=>h.wall==="B"), cut=-thick*COVER_PART;
+  slabBox("Wall_Foot",outer-e,hx,outer-e,IN,-thick,0,wall,wall);                                   // wall A's
+  slabBox("Wall_Foot",outer-e,IN,IN,door.u0,-thick,0,wall,wall); slabBox("Wall_Foot",outer-e,IN,door.u1,hz,-thick,0,wall,wall);   // wall B's, beside the door
+  slabBox("Wall_Foot",outer-e,IN,door.u0,door.u1,-thick,cut,wall,wall); slabBox("Floor_Doorway",outer-e,IN,door.u0,door.u1,cut,0,cover.uv,cover.uv2);
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
     for(let x=1;x<W;x+=2) piece("Trim_Dado_2m",x,IN,0,DADO_Y);

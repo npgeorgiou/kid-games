@@ -379,9 +379,10 @@ def f_wall_ends(q):  # short look test, owner 3 Dec: "strange line by the door" 
 def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as the walls"; owner 4 Dec (rule changed from "under the whole
     # room"): "the floor goes UNDER THE WALL": the floor's slab is as deep as a wall is thick, its top where things
     # stand (y 0), between the walls' inner faces and on to the walls' ends; each wall runs down to the slab's bottom
+    # (owner 4 Dec: in the doorway the floor runs on through the wall: f_doorway_floor)
     off = []
     t = q.evaluate("""()=>{ const box=f=>room.children.filter(o=>f.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
-        const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^(Floor|Slab)_/), wa=box(/^Wall_/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
+        const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^(Floor_(?!Doorway)|Slab_)/), wa=box(/^Wall_/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
         return [w.max.z-w.min.z, e(Math.min,'min','y',fl), e(Math.max,'max','y',fl), e(Math.min,'min','x',fl)-IN, e(Math.min,'min','z',fl)-IN,
           e(Math.max,'max','x',fl)-e(Math.max,'max','x',wa), e(Math.max,'max','z',fl)-e(Math.max,'max','z',wa), e(Math.min,'min','y',wa)-e(Math.min,'min','y',fl)]; }""")
     if abs(-t[1] - t[0]) > 0.005 or max(abs(v) for v in t[2:]) > 0.005: off.append([round(v, 3) for v in t])
@@ -618,6 +619,14 @@ def f_on_top_outline(q):  # short look test, owner 4 Dec: "some object black out
     cols, wide = foot_line(q, d, 8) if d and d['on'] == 'CI_Kitchen_Table' else (0, 1)   # 8 px: below the small duck's own top line
     report(cols > wide * 0.4, 'the outline runs round a thing\'s foot on a top', (d and d['on'], cols, round(wide)))
 
+def f_doorway_floor(q):  # short look test, owner 4 Dec: "fix weird shit under the door, floor should continue there normally": across the
+    # doorway (the wall's back to its inner face, the hole's middle; not where the door itself stands) the first thing seen from above is the
+    # floor at the floor's height
+    seen = q.evaluate("""()=>{ const h=HOLES.find(h=>h.wall==='B'), back=new THREE.Box3().setFromObject(room).min.x, rc=new THREE.Raycaster(), out=[];
+        for(const x of [back+0.01, back/2, -0.05, 0.05, IN-0.005]){ rc.set(new THREE.Vector3(x,1.5,(h.u0+h.u1)/2),new THREE.Vector3(0,-1,0)); const hit=rc.intersectObject(room,true)[0];
+          let o=hit&&hit.object; while(o&&!o.userData.piece) o=o.parent; out.push([+x.toFixed(3), o&&o.userData.piece, !!hit&&/Floor/.test(o.userData.piece)&&Math.abs(hit.point.y)<0.002]); } return out; }""")
+    report(all(ok for _, _, ok in seen), 'the floor runs on under the door', seen)
+
 def f_corner_fit(q):  # short test, owner 4 Dec: "they should be able to be positioned in a corner"; (rule changed from beds turning to a wall)
     # "bed, and anything else ... should be handled like any other object, not have special rules, rotate, drag, and nothing special": a bed
     # keeps the turn he gave it wherever it is dragged, against a wall or into the corner; a tap turns it; turned, it goes into the corner too
@@ -657,7 +666,7 @@ def f_rail_front(q):  # short look test, owner 4 Dec: "the wall horizontal decor
     report(back('CI_Decor_Frame_Medium') >= rail[0] - 0.001 and back('CI_Decor_Frame_Small') < rail[0] - 0.005, 'a picture over the rail hangs in front of it',
            (round(back('CI_Decor_Frame_Medium'), 3), round(back('CI_Decor_Frame_Small'), 3), round(rail[0], 3)))
 
-FLOWS = {'on_top_outline': f_on_top_outline, 'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'black_outline': f_black_outline, 'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+FLOWS = {'doorway_floor': f_doorway_floor, 'on_top_outline': f_on_top_outline, 'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'black_outline': f_black_outline, 'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen', 'cover_pattern', 'hover_outline'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
 MOVES = {'save_look', 'items_fly'}
