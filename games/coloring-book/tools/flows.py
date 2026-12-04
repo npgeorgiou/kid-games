@@ -3,7 +3,7 @@
 # PAPER names the size and where that part starts (ox, oy), and the page gives it that part's canvas grain; flows keep full-paper coordinates and the helpers shift them. Speed and undo-room flows keep the full paper.
 # Colours are picked by their place in the Basic palette: 0 white, 1 black, 2 red, 3 orange, 4 yellow, 5 green, 6 blue, 7 purple, 8 pink, 9 brown (owner 21 Nov: every palette 10 colours).
 # Each flow starts from a fresh page with no saved pictures and prints PASS or FAIL, its name, and what was seen.
-import colorsys, time, json, pathlib, math, random, re
+import colorsys, os, time, json, pathlib, math, random, re
 from playwright.sync_api import sync_playwright
 GAME = pathlib.Path(__file__).resolve().parent.parent / 'coloring-book.html'  # this copy's own build, so old and new code can be tested at once
 
@@ -313,6 +313,20 @@ def f_picker_touch(q):  # owner 24 Nov 16:56, point 1: the colour picker does no
 FLOWS['picker_touch'] = f_picker_touch
 PAPER['picker_touch'] = ('800x600', (0, 0))
 PAPER['guide_no_white'] = ('800x600', (0, 0))
+def f_wet_touch(q):  # owner 4 Dec: "touching with the black brush the previous red stroke a bit and the whole brush changed to red ... probably most wet brushes"
+    wet = ['memileo 01 Brush - Flat Tip', 'Clooms dirty dry brush', 'i)_Wet_Bristles_Rough', 'Smudge_soft', 'rch) Smudgechalk', 'Clooms fine dry drawing']  # wet brushes that kept the red, one or more per tool
+    where = {n: (t[0], t[1].index(n)) for t in q.evaluate("()=>__cb.tools()") for n in t[1] if n in wet}; bad = []
+    for k, name in enumerate(wet):
+        y = 60 + 90 * k; choose(q, *where[name]); tap(q, 'size-2'); tap(q, 'color-2'); drag(q, [(300, y + 30), (500, y + 30)])
+        tap(q, 'color-1'); drag(q, [(120, y), (300, y + 15), (420, y + 15), (560, y), (760, y)])  # the black dips into the red's edge a little, then goes on over paper
+        red = lambda xs: max(c[0] - c[2] for c in (shown(q, x, y) for x in xs))  # red over blue along the black stroke
+        near, far = red(range(570, 610, 8)), red(range(720, 760, 8))  # just past the dip into the red, and 150 px further over bare paper
+        if far > near * 2 / 3: bad.append('%s %d->%d' % (name, near, far))
+    if SHOT: open(SHOT, 'wb').write(q.screenshot())  # the picture he asked for, before and after (owner 4 Dec)
+    report(not bad, 'wet brushes: red picked up runs out as it is laid', 'red kept as strong further on: %s' % (bad or 'none'))
+SHOT = os.environ.get('WET_TOUCH_SHOT')
+FLOWS['wet_touch'] = f_wet_touch
+PAPER['wet_touch'] = ('800x600', (0, 0))
 for n in ('guide_place', 'guide_menu', 'gallery_guide_hidden'): PAPER[n] = ('400x250', (600, 375))  # the middle of the paper, where the picture is
 
 def f_palettes(q):  # owner 22 Nov 00:21, changed by him 23 Nov 10:27 and 22:37: four columns of 12; column 1 his monochromes with Payne's grey (his hex) between Blue and Purple, then a grey scale

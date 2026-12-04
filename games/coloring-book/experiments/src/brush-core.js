@@ -935,9 +935,12 @@ const KritaBrush = (() => {
     // as ArtRage and Rebelle do it, ../src/index.html MODEL part 2):
     // 1. The brush holds a load of paint (the bucket level), its colour first the chosen one.
     // 2. Each dab gives some of the load to the paper (Krita's colour rate is how much of the dab is the brush's paint), less as the load runs low.
-    // 3. Each dab takes some of the paint it smears into the load, mixed as pigment, so the brush's colour turns with what it passed through.
+    // 3. Each dab takes some of the paint it smears into the tips, mixed as pigment, so the brush's colour turns with what it passed through;
+    //    the paint inside the brush flows back into the tips at the same rate, so what it picked up runs out as it is laid (owner 4 Dec: a black brush
+    //    that touched red kept painting red on bare paper, as if it held endless red).
     // 4. Over clean paper the brush lays the paint it holds (below, in paintAt).
     const PL = stroke.brushPaint ||= (() => { const l = new Float32Array(7); latentOf(target.color.map(v => v / 255), 1, l, 0); return l; })();  // the load's colour
+    const own = stroke.ownPaint ||= Float32Array.from(PL);  // the paint inside the brush: the chosen colour
     stroke.load ??= stroke.paintLoad;
     let lastCenter = null;
     const latents = stroke.latents ||= new Map();
@@ -986,6 +989,8 @@ const KritaBrush = (() => {
     }
     function give(run) {  // part 2: the share of the dab that is the brush's paint, scaled by how full the brush is; the load goes down by what it gave
       const full = Math.min(1, stroke.load / LOAD.SURF), gave = stroke.load * (1 - Math.exp(-LOAD.GIVE * run));
+      const back = full * (1 - Math.exp(-LOAD.TAKE * run)), share = back / (Math.min(stroke.load, LOAD.SURF) + back);  // part 3: the inside paint refills the tips
+      for (let k = 0; k < 6; k++) PL[k] += (own[k] - PL[k]) * share;
       stroke.load -= gave; return full;
     }
     let blend = new Float32Array(0);
