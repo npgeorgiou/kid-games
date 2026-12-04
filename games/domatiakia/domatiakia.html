@@ -7453,8 +7453,6 @@ const SHADOW_TEXEL=(sun.shadow.camera.right-sun.shadow.camera.left)/sun.shadow.m
 scene.add(hemi, ambient, bounce, sun, sun.target);
 const composer = new THREE.EffectComposer(renderer);
 composer.addPass(new THREE.RenderPass(scene, camera));
-const outline = new THREE.OutlinePass(new THREE.Vector2(1,1), scene, camera);
-outline.visibleEdgeColor.set("#ffffff"); outline.hiddenEdgeColor.set("#000000"); outline.downSampleRatio=1;   // owner 4 Dec: "make the outline not pixelated": no line where a thing in front hides it (black adds nothing), drawn at full size outline.edgeStrength=4; outline.edgeThickness=2; outline.edgeGlow=0;
 // the owner's look passes (OWNER_LOOK): ambient occlusion on screen, glow, then colour strength on the finished picture
 const corners = new THREE.GTAOPass(scene, camera, 1, 1); corners.output = THREE.GTAOPass.OUTPUT.Default;
 const glow = new THREE.UnrealBloomPass(new THREE.Vector2(1,1), 0, 0.2, 1.0);   // only light brighter than white (lamp bulbs, sunlit spots) glows
@@ -7467,31 +7465,40 @@ const colourGrade = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},amount
 // 2. a pixel turns black when a neighbour at the outline's width shows another item nearer than it: the line lies outside that item;
 // 4. (owner 4 Dec: "objects sink on the floor"; "the rug cut is the object"; "the black outline is sunk into the floor") the ground (floor,
 // walls, rugs: no colour) takes the line of any item touching it or in front of it, so a thing's foot is outlined where it stands; on an
-// item the line of another item only where that one is nearer by OUTLINE_STEP or more (the camera's depth is linear: metres over 0.1..100)
+// item the line of another item only where that one is nearer by OUTLINE_STEP or more (the camera's depth is linear: metres over 0.1..100);
+// 5. (owner 4 Dec: "some object black outlines are hidden by the surface under them") a top is ground to what stands on it: an item takes
+// the line of an item standing higher in its stack (its level: 0 on the floor or a wall, one more for each top under it) as the floor does;
+// 6. (owner 4 Dec: "hover give 2 borders, an inner white of the same thickness as the black one, and outside the white one, the black one")
+// the item under the mouse: its line is white, and a black line of the same width lies round that one
 const OUTLINE_STEP = 0.05;
 // 3. (owner 4 Dec: "the black outline ... its pixelated") the ID picture is drawn at twice the size and each pixel is tested at its 4 quarter
 // points in 16 directions: its blackness is the share of them on the line (supersampling, the standard smooth mask edge)
 const itemIds = new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthTexture:new THREE.DepthTexture(1,1)});
-const idMaterial = new THREE.ShaderMaterial({uniforms:{id:{value:new THREE.Vector3()}}, vertexShader:"void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-  fragmentShader:"uniform vec3 id;void main(){gl_FragColor=vec4(id,1.0);}"});
-idMaterial.onBeforeRender=(r,sc,c,g,o)=>{ const it=o.userData.item, h=it&&!isRug(C(it))?Math.imul(it.uid+1,2654435761)>>>8:0;   // the item's colour from its number; a rug is ground
-  idMaterial.uniforms.id.value.set((h&255)/255,(h>>8&255)/255,(h>>16&255)/255); idMaterial.uniformsNeedUpdate=true; };
-const itemOutline = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},ids:{value:null},depths:{value:null},texel:{value:new THREE.Vector2()},width:{value:1},step_:{value:OUTLINE_STEP/(100-0.1)}},
+const idMaterial = new THREE.ShaderMaterial({uniforms:{id:{value:new THREE.Vector4()}}, vertexShader:"void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+  fragmentShader:"uniform vec4 id;void main(){gl_FragColor=id;}"});
+const MAX_LEVEL = 15;                                      // levels kept apart in the ID picture's alpha (a stack is never this high)
+const level = it=>{ const under=it.at==="surface"&&byUid(it.parent); return under? level(under)+1 : 0; };
+function itemId(it,out){ const h=it&&!isRug(C(it))?Math.imul(it.uid+1,2654435761)>>>8:0;   // the item's colour from its number, its level in alpha; a rug is ground
+  return out.set((h&255)/255,(h>>8&255)/255,(h>>16&255)/255,h?(level(it)+1)/(MAX_LEVEL+1):0); }
+idMaterial.onBeforeRender=(r,sc,c,g,o)=>{ itemId(o.userData.item,idMaterial.uniforms.id.value); idMaterial.uniformsNeedUpdate=true; };
+const itemOutline = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},ids:{value:null},depths:{value:null},texel:{value:new THREE.Vector2()},width:{value:1},step_:{value:OUTLINE_STEP/(100-0.1)},hover:{value:new THREE.Vector4()}},
   vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-  fragmentShader:`uniform sampler2D tDiffuse,ids,depths;uniform vec2 texel;uniform float width,step_;varying vec2 vUv;
-    void main(){ vec4 c=texture2D(tDiffuse,vUv); float cover=0.0;
-      for(int k=0;k<4;k++){ vec2 p=vUv+(vec2(float(k-k/2*2),float(k/2))-0.5)*0.5*texel; vec3 me=texture2D(ids,p).rgb; float near=texture2D(depths,p).r, edge=0.0;
-        for(int i=0;i<16;i++){ vec2 at=p+vec2(cos(float(i)*0.3926991),sin(float(i)*0.3926991))*width*texel; vec3 o=texture2D(ids,at).rgb;
-          float other=step(0.002,length(o))*step(0.002,distance(o,me)), d=texture2D(depths,at).r;
-          edge=max(edge, other*(length(me)<0.002? step(d,near+step_) : step(d,near-step_))); }
-        cover+=edge*0.25; }
-      gl_FragColor=vec4(mix(c.rgb,vec3(0.0),cover),c.a); }`});
+  fragmentShader:`uniform sampler2D tDiffuse,ids,depths;uniform vec2 texel;uniform float width,step_;uniform vec4 hover;varying vec2 vUv;
+    float lineAt(vec2 p,vec4 me,float near,vec2 at,bool hovered){   /* 1 where the item seen at 'at' draws its line on p (parts 2, 4, 5) */
+      vec4 o=texture2D(ids,at); if(length(o.rgb)<0.002||distance(o.rgb,me.rgb)<0.002||(distance(o,hover)<0.002)!=hovered) return 0.0;
+      float d=texture2D(depths,at).r; return o.a>me.a+0.001? step(d,near+step_) : step(d,near-step_); }
+    void main(){ vec4 c=texture2D(tDiffuse,vUv); float black=0.0, white=0.0;
+      for(int k=0;k<4;k++){ vec2 p=vUv+(vec2(float(k-k/2*2),float(k/2))-0.5)*0.5*texel; vec4 me=texture2D(ids,p); float near=texture2D(depths,p).r, b=0.0, w=0.0, b2=0.0;
+        for(int i=0;i<16;i++){ vec2 dir=vec2(cos(float(i)*0.3926991),sin(float(i)*0.3926991))*width*texel;
+          b=max(b,lineAt(p,me,near,p+dir,false)); w=max(w,lineAt(p,me,near,p+dir,true)); b2=max(b2,lineAt(p,me,near,p+2.0*dir,true)); }
+        black+=max(b,b2*(1.0-w))*0.25; white+=w*0.25; }
+      gl_FragColor=vec4(mix(mix(c.rgb,vec3(1.0),white),vec3(0.0),black),c.a); }`});
 itemOutline.uniforms.ids.value=itemIds.texture; itemOutline.uniforms.depths.value=itemIds.depthTexture;   // a pass copies its uniforms, but never a render target's pictures
 function drawItemIds(){ const size=renderer.getDrawingBufferSize(new THREE.Vector2()); itemIds.setSize(size.x*2,size.y*2); itemOutline.uniforms.texel.value.set(1/size.x,1/size.y);   // twice the size: 4 samples a pixel
   const auto=renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate=false; scene.overrideMaterial=idMaterial; renderer.setRenderTarget(itemIds); renderer.clear();
   renderer.render(scene,camera); renderer.setRenderTarget(null); scene.overrideMaterial=null; renderer.shadowMap.autoUpdate=auto; }
 function drawFrame(){ if(itemOutline.enabled) drawItemIds(); composer.render(); }
-composer.addPass(corners); composer.addPass(outline); composer.addPass(itemOutline); composer.addPass(glow); composer.addPass(new THREE.OutputPass()); composer.addPass(colourGrade);
+composer.addPass(corners); composer.addPass(itemOutline); composer.addPass(glow); composer.addPass(new THREE.OutputPass()); composer.addPass(colourGrade);
 
 // SECTION: MATERIALS -- palette themes, the pack's surface look (patterns, wall finishes), glass, lamps, ghosts
 const texLoader = new THREE.TextureLoader();
@@ -8077,13 +8084,13 @@ function render(){
   const held=drag?family(drag.it):[];
   for(const p of placed){ if(!p.obj||sliding.has(p)) continue; sync(p, held.includes(p)&&!drag.loose?LIFT:0); p.obj.visible=!(drag&&drag.loose&&held.includes(p)); }
   if(landing){ scene.remove(landing.ok,landing.no,landing.at); landing=null; }
-  outline.selectedObjects=[];
+  itemOutline.uniforms.hover.value.setScalar(0);                                  // no item under the mouse
   if(drag&&drag.moved&&!drag.loose&&drag.it.obj){ const it=drag.it, fits=free(it,it);
     landing={ok:null,no:null,at:null}; const p=pose(it);
     const tint=ghostOf(it,fits?GHOST_OK:GHOST_NO); tint.position.set(p.x,p.y+LIFT,p.z); tint.rotation.y=rad(p.r); scene.add(tint); landing[fits?"ok":"no"]=tint;
     if(!fits){ const pl=nearestFree(it,{...it});                   // where it lands if let go now
       if(pl&&!(pl.at==="surface"&&!byUid(pl.parent))){ const g={...it}; setPlace(g,pl); const q=pose(g); landing.at=ghostOf(it,LANDING); landing.at.position.set(q.x,q.y,q.z); landing.at.rotation.y=rad(q.r); scene.add(landing.at); } } }
-  else if(hover&&hover.obj&&placed.includes(hover)) outline.selectedObjects=[hover.obj];
+  else if(hover&&hover.obj&&placed.includes(hover)) itemId(hover,itemOutline.uniforms.hover.value);
   drawFrame();
 }
 addEventListener("resize",()=>{ layout(); render(); });

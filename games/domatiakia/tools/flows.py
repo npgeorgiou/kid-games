@@ -549,24 +549,29 @@ def f_cover_pattern(q):  # short look test, owner 4 Dec: the slab's side "is wro
     r2 = cov / max(1e-9, (sum((a - mt) ** 2 for a in top) * sum((b - ms) ** 2 for b in side)) ** 0.5)
     report(r2 < 0.4, 'a poured floor shows its own specks down its side', round(r2, 2))  # measured: streaks 0.9, own specks about 0
 
-def f_hover_outline(q):  # short look test, owner 4 Dec: "make the outline not pixelated" (a white jagged line across a lamp): the white line round
-    # an item under the finger lies only round what is seen of it: none of it is drawn over a thing in front (hidden edges), and it is drawn
-    # at the screen's own pixels (half-size drawing doubles every pixel: its pixels come in aligned 2 x 2 blocks)
+def f_hover_outline(q):  # short look test, owner 4 Dec: "make the outline not pixelated" (a white jagged line across a lamp): the line round
+    # an item under the mouse lies only round what is seen of it: none of it is drawn over a thing in front (it is drawn by the black line's
+    # own smooth drawing, checked in f_black_outline); owner 4 Dec: "hover makes these stupid
+    # white dashes, make hover give 2 borders, an inner white of the same thickness as the black one, and outside the white one, the black
+    # one": the black line turns white (pixels black before, white now) and a black one lies round it (pixels light before, black now, about
+    # as many as the white ones: the outer ring is a little longer), and nothing clearly light before turns white
     import io; from PIL import Image, ImageChops
     place(q, 'CI_Living_Lamp_Floor', [1.6, 0, 1.6]); place(q, 'CI_Living_Armchair_Wingback', [2.2, 0, 2.2])
     lamp, chair = item(q, 'CI_Living_Lamp_Floor'), item(q, 'CI_Living_Armchair_Wingback')
     q.mouse.move(5, 500); q.wait_for_timeout(200); a = Image.open(io.BytesIO(q.screenshot())).convert('L')
     q.mouse.move(*scr(q, [1.6, 1.4, 1.6])); q.wait_for_timeout(200); b = Image.open(io.BytesIO(q.screenshot())).convert('L')
-    d = ImageChops.difference(a, b).point(lambda v: 255 if v > 30 else 0); px = d.load()
+    d = ImageChops.difference(a, b).point(lambda v: 255 if v > 30 else 0); px, pa, pb = d.load(), a.load(), b.load()
     box = q.evaluate("(u)=>{ const o=placed.find(p=>p.uid===u).obj, b=new THREE.Box3().setFromObject(o), xs=[], ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]){ const s=__dm.screenOf(x,y,z); xs.push(s[0]); ys.push(s[1]); } return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]; }", chair['uid'])
     cx0, cy0, cx1, cy1 = box; mx, my = (cx1 - cx0) * 0.25, (cy1 - cy0) * 0.3
     over = sum(1 for y in range(int(cy0 + my), int(cy1 - my)) for x in range(int(cx0 + mx), int(cx1 - mx)) if px[x, y])
-    W_, H_ = d.size; blocks = same = 0
-    for y in range(0, H_ - 1, 2):
-        for x in range(0, W_ - 1, 2):
-            v = [px[x, y], px[x + 1, y], px[x, y + 1], px[x + 1, y + 1]]
-            if any(v): blocks += 1; same += all(v)
-    report(over == 0 and blocks > 20 and same / blocks < 0.35, 'the outline only round what is seen, at full sharpness', (over, blocks, round(same / max(1, blocks), 2)))
+    W_, H_ = d.size; white = black = stray = 0
+    for y in range(H_):
+        for x in range(W_):
+            if pb[x, y] > 200 and pa[x, y] < 40: white += 1
+            elif pb[x, y] < 25 and pa[x, y] > 60: black += 1
+            elif pb[x, y] > pa[x, y] + 60 and pa[x, y] > 120: stray += 1
+    report(over == 0, 'the hover line only round what is seen', over)
+    report(white > 50 and 0.8 < black / max(1, white) < 2.5 and stray < white * 0.1, 'hover: a white line inside a black one', (white, black, stray))
 
 def f_wall_finish_end(q):  # short look test, owner 4 Dec: "why is the wall texture/details stopping before the end of the wall": the window
     # wall's finish (Stripes) varies on its last strip as on the rest, and its dado rail (PaintDado) runs to the wall's end
@@ -598,10 +603,20 @@ def f_black_outline(q):  # short look test, owner 4 Dec: "the black outline ... 
     # owner 4 Dec: "the black outline is sunk into the floor": the line runs round a thing's foot where it stands (up from below its bottom
     # front corner the first dark pixel), and no second line crosses the thing just above it (where a rug meets it)
     place(q, 'CI_Decor_Rug_Round', [1.2, 0, 2.6]); place(q, 'CI_Kids_ToyChest', [1.2, 0, 2.6]); ch = item(q, 'CI_Kids_ToyChest'); q.mouse.move(5, 500); q.wait_for_timeout(300)
-    box = q.evaluate("(u)=>{ const b=new THREE.Box3().setFromObject(placed.find(p=>p.uid===u).obj), xs=[], ys=[]; for(const x of [b.min.x,b.max.x]) for(const z of [b.min.z,b.max.z]){ const s=__dm.screenOf(x,b.min.y,z); xs.push(s[0]); ys.push(s[1]); } return [Math.min(...xs),Math.max(...xs),Math.max(...ys)]; }", ch['uid'])
+    cols, wide = foot_line(q, ch, 40); report(cols > wide * 0.7, 'the outline runs round a thing\'s foot', (cols, round(wide)))
+
+def foot_line(q, it, up):  # columns across a thing's foot (its base's screen width) with the black line from up px above its lowest front point
+    import io; from PIL import Image
+    box = q.evaluate("(u)=>{ const b=new THREE.Box3().setFromObject(placed.find(p=>p.uid===u).obj), xs=[], ys=[]; for(const x of [b.min.x,b.max.x]) for(const z of [b.min.z,b.max.z]){ const s=__dm.screenOf(x,b.min.y,z); xs.push(s[0]); ys.push(s[1]); } return [Math.min(...xs),Math.max(...xs),Math.max(...ys)]; }", it['uid'])
     im = Image.open(io.BytesIO(q.screenshot())).convert('L'); x0, x1, yb = box
-    cols = sum(1 for x in range(int(x0), int(x1)) if any(im.getpixel((x, y)) < 20 for y in range(int(yb) - 40, int(yb) + 4)))   # columns with the line near the foot
-    report(cols > (x1 - x0) * 0.7, 'the outline runs round a thing\'s foot', (cols, round(x1 - x0)))
+    return sum(1 for x in range(int(x0), int(x1)) if any(im.getpixel((x, y)) < 20 for y in range(int(yb) - up, int(yb) + 4))), x1 - x0
+
+def f_on_top_outline(q):  # short look test, owner 4 Dec: "some object black outlines are hidden by the surface under them" (a duck on a
+    # table): a thing standing on a top has its line round its foot there, as on the floor (measured: hidden 0 columns, seen 20 of 34)
+    place(q, 'CI_Kitchen_Table', [2.0, 0, 2.0]); t = item(q, 'CI_Kitchen_Table')
+    place(q, 'CI_Bathroom_RubberDuck', q.evaluate("(u)=>__dm.topOf(u,0)", t['uid'])); d = item(q, 'CI_Bathroom_RubberDuck'); q.mouse.move(5, 500); q.wait_for_timeout(300)
+    cols, wide = foot_line(q, d, 8) if d and d['on'] == 'CI_Kitchen_Table' else (0, 1)   # 8 px: below the small duck's own top line
+    report(cols > wide * 0.4, 'the outline runs round a thing\'s foot on a top', (d and d['on'], cols, round(wide)))
 
 def f_corner_fit(q):  # short test, owner 4 Dec: "they should be able to be positioned in a corner"; (rule changed from beds turning to a wall)
     # "bed, and anything else ... should be handled like any other object, not have special rules, rotate, drag, and nothing special": a bed
@@ -642,12 +657,12 @@ def f_rail_front(q):  # short look test, owner 4 Dec: "the wall horizontal decor
     report(back('CI_Decor_Frame_Medium') >= rail[0] - 0.001 and back('CI_Decor_Frame_Small') < rail[0] - 0.005, 'a picture over the rail hangs in front of it',
            (round(back('CI_Decor_Frame_Medium'), 3), round(back('CI_Decor_Frame_Small'), 3), round(rail[0], 3)))
 
-FLOWS = {'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'black_outline': f_black_outline, 'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+FLOWS = {'on_top_outline': f_on_top_outline, 'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'black_outline': f_black_outline, 'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen', 'cover_pattern', 'hover_outline'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
 MOVES = {'save_look', 'items_fly'}
 HIS_SIZE |= {'items_fly', 'wall_finish_end'}
-AS_HE_SEES |= {'black_outline'}   # his outline is drawn only with the screen effects on  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
+AS_HE_SEES |= {'black_outline', 'on_top_outline'}   # his outline is drawn only with the screen effects on  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
