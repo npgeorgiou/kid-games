@@ -923,7 +923,7 @@ const KritaBrush = (() => {
       },
     };
   }
-  const LOAD = { GIVE: 4.6e-4, TAKE: 0.004, SURF: 0.3 };  // per pixel the brush moves: a full load halves in 1500 px; a band of other paint 75 px wide turns its colour about halfway (by eye); the outer 0.3 of a load mixes
+  const LOAD = { GIVE: 4.6e-4, TAKE: 0.004, SURF: 0.3, WIPE: 0.02 };  // per pixel the brush moves: a full load halves in 1500 px; a band of other paint 75 px wide turns its colour about halfway (by eye); the outer 0.3 of a load mixes; paint taken up wipes off the bristles' outside by half in 35 px (by eye)
   function smudgeOp(s, target, assets, stroke) {  // KisColorSmudgeOp with KisColorSmudgeStrategyMaskLegacy, worked in a precise (float) copy of the layer
     // The precise copy holds each pixel as Mixbox's latent (its pigments, what they miss) and alpha, made the first time the stroke touches the pixel:
     // every blend below is then a straight blend of latents, which is how Mixbox mixes, and a pixel goes back to 8-bit colour once per dab that changes it.
@@ -935,10 +935,14 @@ const KritaBrush = (() => {
     // as ArtRage and Rebelle do it, ../src/index.html MODEL part 2):
     // 1. The brush holds a load of paint (the bucket level), its colour first the chosen one.
     // 2. Each dab gives some of the load to the paper (Krita's colour rate is how much of the dab is the brush's paint), less as the load runs low.
-    // 3. Each dab takes some of the paint it smears into the load, mixed as pigment, so the brush's colour turns with what it passed through.
+    // 3. Each dab takes some of the paint it smears onto the outside of the bristles, mixed as pigment, so the brush's colour turns with what it passed through;
+    //    that outside paint is the first to go back onto the paper, so a brush that only touched other paint turns back to its own (owner 4 Dec: a black brush
+    //    touching a red stroke a little turned red for good).
     // 4. Over clean paper the brush lays the paint it holds (below, in paintAt).
     const PL = stroke.brushPaint ||= (() => { const l = new Float32Array(7); latentOf(target.color.map(v => v / 255), 1, l, 0); return l; })();  // the load's colour
     stroke.load ??= stroke.paintLoad;
+    const own = stroke.ownPaint ||= Float32Array.from(PL), outside = stroke.outside ||= { amount: 0, paint: new Float32Array(7) };  // the brush's own paint; what it took up, on the outside
+    const mixPaint = () => { const share = outside.amount / (outside.amount + Math.min(stroke.load, LOAD.SURF) + 1e-9); for (let k = 0; k < 6; k++) PL[k] = own[k] + (outside.paint[k] - own[k]) * share; };
     let lastCenter = null;
     const latents = stroke.latents ||= new Map();
     const at = (X, Y) => {  // the pixel's place in the precise copy, made from the layer when first needed
@@ -980,13 +984,13 @@ const KritaBrush = (() => {
         for (let k = 0; k < 6; k++) sum[k] += before[q + k] * m; w += m;
       }
       if (!w) return;
-      const got = Math.min(1, w / (dab.w * dab.h)) * (1 - Math.exp(-LOAD.TAKE * run)), share = got / (Math.min(stroke.load, LOAD.SURF) + got);  // only the paint on the outside of the bristles mixes
-      for (let k = 0; k < 6; k++) PL[k] += (sum[k] / w - PL[k]) * share;
-      stroke.load += got;
+      const got = Math.min(1, w / (dab.w * dab.h)) * (1 - Math.exp(-LOAD.TAKE * run)), share = got / (outside.amount + got);
+      for (let k = 0; k < 6; k++) outside.paint[k] += (sum[k] / w - outside.paint[k]) * share;
+      outside.amount += got; mixPaint();
     }
     function give(run) {  // part 2: the share of the dab that is the brush's paint, scaled by how full the brush is; the load goes down by what it gave
       const full = Math.min(1, stroke.load / LOAD.SURF), gave = stroke.load * (1 - Math.exp(-LOAD.GIVE * run));
-      stroke.load -= gave; return full;
+      stroke.load -= gave; outside.amount *= Math.exp(-LOAD.WIPE * run); mixPaint(); return full;
     }
     let blend = new Float32Array(0);
     return {
