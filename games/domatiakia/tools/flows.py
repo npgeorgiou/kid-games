@@ -386,7 +386,7 @@ def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as th
     off = []
     for _ in range(2):
         t = q.evaluate("""()=>{ const box=f=>room.children.filter(o=>f.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
-            const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^Floor_/), wa=box(/^Wall_/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
+            const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^(Floor|Slab)_/), wa=box(/^Wall_/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
             return [w.max.z-w.min.z, e(Math.min,'min','y',fl), e(Math.max,'max','y',fl), ...['x','z'].flatMap(a=>[e(Math.min,'min',a,fl)-e(Math.min,'min',a,wa), e(Math.max,'max',a,fl)-e(Math.max,'max',a,wa)])]; }""")
         if abs(-t[1] - t[0]) > 0.005 or max(abs(v) for v in t[2:]) > 0.005: off.append([round(v, 3) for v in t])
         q.click('#b-settings'); q.wait_for_timeout(100)  # then a thicker wall, by his slider, as he would set it
@@ -492,7 +492,7 @@ def f_floor_cover(q):  # short look test, owner 4 Dec: "make 1/3 of the floor th
     # down the slab's front side, the top third shows the floor's own colour, the rest the slab's base, with the step at a third
     import io; from PIL import Image
     thick = q.evaluate("()=>IN-Math.min(...room.children.filter(o=>/^Wall_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).min.x))")
-    end = q.evaluate("()=>Math.max(...room.children.filter(o=>/^Floor_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).max.z))")
+    end = q.evaluate("()=>Math.max(...room.children.filter(o=>/^(Floor|Slab)_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).max.z))")
     shot = Image.open(io.BytesIO(q.screenshot())).convert('RGB'); bad = []
     lum = lambda p: sum(shot.getpixel((round(p[0]), round(p[1])))) / 3
     for x in (1.0, 2.0, 3.0):
@@ -501,6 +501,12 @@ def f_floor_cover(q):  # short look test, owner 4 Dec: "make 1/3 of the floor th
         step = max(range(1, 28), key=lambda k: abs(col[k] - col[k - 1])) + 1  # where the colour changes most, in thirtieths
         if abs(step - 10) > 1 or abs(sum(base) / len(base) - sum(cover) / len(cover)) < 15: bad.append((x, step, round(sum(cover) / 6), round(sum(base) / 16), round(top)))
     report(not bad, 'the top third of the floor is its cover', bad)
+    # owner 4 Dec: "the black subfloor ... has to have the same color as the wall thickness": the slab below its cover, on the front side,
+    # has the colour of the door wall's end (the same side, the same light)
+    back = q.evaluate("()=>Math.min(...room.children.filter(o=>/^Wall_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).min.x))")
+    px = lambda p: shot.getpixel(tuple(round(v) for v in scr(q, p)))
+    wall = px([(back + 0.0) / 2, 1.5, end]); base = px([1.5, -thick * 0.8, end])
+    report(sum(abs(a - b) for a, b in zip(wall, base)) < 24, 'the slab below the cover has the wall thickness colour', (wall, base))
 
 def f_planks_seen(q):  # short look test, owner 4 Dec: "wood floor its not easy to see planks": on the planks floor the joints between boards
     # show: luminance across the boards, lined up on the board width (a quarter of the pattern's repeat, the pack's planks picture), stands out
@@ -511,8 +517,22 @@ def f_planks_seen(q):  # short look test, owner 4 Dec: "wood floor its not easy 
     best = max(abs(sum(lum(1.0 + ph + board * k) for k in range(int(2.0 / board))) / int(2.0 / board) - mean) for ph in [board * i / 40 for i in range(40)])
     report(best > 3.4, 'the planks joints stay sharp far away', round(best, 1))  # measured: plain far copies 2.8, filtered along the slant 3.8
 
-FLOWS = {'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
-AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen'}  # look tests that need his screen and his look
+def f_cover_pattern(q):  # short look test, owner 4 Dec: the slab's side "is wrong, continue the pattern": on the cover band of the front
+    # side, each tile or board meeting the edge carries straight down: across the side, light and dark are the same high and low in the band
+    # (correlation of two rows, a quarter and three quarters down)
+    import io; from PIL import Image
+    tap_floor = lambda: (q.mouse.click(*scr(q, [3.3, 0, 3.3])), q.wait_for_timeout(300))
+    while q.evaluate("()=>__dm.look().floor") != 'HexTile': tap_floor()
+    end = q.evaluate("()=>Math.max(...room.children.filter(o=>/^(Floor|Slab)_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).max.z))")
+    cover = q.evaluate("()=>__dm.floorCover()"); shot = Image.open(io.BytesIO(q.screenshot())).convert('L')
+    lum = lambda p: shot.getpixel(tuple(round(v) for v in scr(q, p)))
+    xs = [1.0 + 2.0 * k / 120 for k in range(121)]; top = [lum([x, -cover * 0.25, end]) for x in xs]; side = [lum([x, -cover * 0.75, end]) for x in xs]
+    mt, ms = sum(top) / len(top), sum(side) / len(side); cov = sum((a - mt) * (b - ms) for a, b in zip(top, side))
+    r = cov / max(1e-9, (sum((a - mt) ** 2 for a in top) * sum((b - ms) ** 2 for b in side)) ** 0.5)
+    report(r > 0.5, 'the floor pattern carries on down its side', round(r, 2))  # measured: a pattern drawn sideways about 0, carried down near 1
+
+FLOWS = {'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen', 'cover_pattern'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
 MOVES = {'save_look', 'items_fly'}  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
 def run(names):

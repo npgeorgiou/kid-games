@@ -7516,11 +7516,11 @@ const MAT = {
 // smaller copy that matches how many texels fall on a pixel, blended with the next (trilinear), so fine patterns never shimmer into bands
 const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
   Object.assign(sh.uniforms,{patterns:{value:patternTex}, periods:{value:DATA.periods}, finUpper:{value:finish.upper}, finLower:{value:finish.lower}, patternScale:scale}, FLOOR_COVER);
-  sh.vertexShader = sh.vertexShader.replace("#include <common>","#include <common>\nattribute vec2 uv1; attribute vec2 uv2; attribute vec4 color; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol; varying vec3 vW; varying vec3 vWN;\n"+
+  sh.vertexShader = sh.vertexShader.replace("#include <common>","#include <common>\nattribute vec2 uv1; attribute vec2 uv2; attribute vec4 color; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol; varying vec3 vW;\n"+
       "vec3 toSRGB(vec3 c){ return mix(c*12.92, 1.055*pow(c,vec3(1.0/2.4))-0.055, step(0.0031308,c)); }")
-    .replace("#include <uv_vertex>","#include <uv_vertex>\nvP1=uv1; vP2=uv2; vCol=vec4(toSRGB(color.rgb),color.a); vW=(modelMatrix*vec4(position,1.0)).xyz; vWN=mat3(modelMatrix)*normal;");
+    .replace("#include <uv_vertex>","#include <uv_vertex>\nvP1=uv1; vP2=uv2; vCol=vec4(toSRGB(color.rgb),color.a); vW=(modelMatrix*vec4(position,1.0)).xyz;");
   sh.fragmentShader = sh.fragmentShader.replace("#include <common>",`#include <common>
-      uniform sampler2D patterns; uniform float periods[16]; uniform vec4 finUpper; uniform vec4 finLower; uniform float patternScale; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol; varying vec3 vW; varying vec3 vWN;
+      uniform sampler2D patterns; uniform float periods[16]; uniform vec4 finUpper; uniform vec4 finLower; uniform float patternScale; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol; varying vec3 vW;
       uniform float coverSlice, coverStrength, coverDepth;
       vec2 cellSt(float c){ return vec2((mod(c,8.0)+0.5)/8.0, 1.0-(floor(c/8.0)+0.5)/8.0); }
       float patternLevel(float slice, vec2 t, int L){ vec2 S=vec2(textureSize(patterns,L))/4.0, corner=vec2(mod(slice,4.0),3.0-floor(slice/4.0))*S, p=t*S-0.5, i=floor(p), f=p-i;
@@ -7545,7 +7545,7 @@ const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
       float per=0.5; for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01)*patternScale;
       vec2 at=vec2(vP1.x, vP1.y-1.0);
       #ifdef FLOOR
-      if(vW.y>-coverDepth-0.001){ vec3 n=abs(vWN); slice=coverSlice; strength=coverStrength; at= n.y>0.5? vW.xz : n.x>n.z? vec2(vW.z,-vW.y) : vec2(vW.x,-vW.y);
+      if(vW.y>-coverDepth-0.001){ slice=coverSlice; strength=coverStrength; at=vW.xz;   /* by place on the floor: on the sides each tile or board carries straight down */
         for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01)*patternScale; }
       #endif
       vec2 r=at/per, t=fract(r); t=vec2(t.x,1.0-t.y);
@@ -7556,11 +7556,11 @@ const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
       diffuseColor.rgb=col;`);
 };
 // the floor is one cover over the whole room (owner 4 Dec: "tiles have a seam"; "make 1/3 of the floor thickness be the floor cover ... as if
-// the floor material is thick"): 1. its pattern is laid by place in the room, so it runs on across the floor pieces; on the slab's sides it
-// runs on down, as the side of a thick cover; 2. the cover's pattern and strength are the floor finish's own (its piece's middle, buildRoom),
+// the floor material is thick"; "continue the pattern"): 1. its pattern is laid by place in the room, so it runs on across the floor pieces;
+// on the slab's sides each tile or board meeting the edge carries straight down, as the side of a thick cover; 2. the cover's pattern and strength are the floor finish's own (its piece's middle, buildRoom),
 // with no edge ring at each piece; 3. the cover is the top COVER_PART of the floor's depth, the pack's dark base below it
 const ANISO = 4;   // points averaged along a floor pixel's long side (the floor's pattern filtering)
-const COVER_PART = 1/3, COVER_Y = -0.04;   // the pack's floor pieces: their material band ends 0.04 m down (their model)
+const COVER_PART = 1/3;
 const FLOOR_COVER = {coverSlice:{value:0}, coverStrength:{value:0}, coverDepth:{value:0}};
 MAT.patterned.onBeforeCompile=patternedLook({value:1}); MAT.floor.onBeforeCompile=patternedLook({value:FLOOR_PATTERN_SCALE}); MAT.floor.defines={FLOOR:""};
 MAT.floor.customProgramCacheKey=()=>"floor";
@@ -7599,15 +7599,19 @@ function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.
   o.position.set(x,y,z); o.rotation.y=THREE.MathUtils.degToRad(rotDeg);
   if(id.startsWith("Wall_")){ o.scale.z=settings.walls; o.translateZ(IN*(1-settings.walls)); }   // thicker outwards: a wall's inner side is its +z, its inner face stays at IN
   room.add(o); return o; }
-// a floor piece made thick: the pack's piece is a material band (its top's colours, to y COVER_Y) over a dark base; each vertex's depth is
-// stretched band by band to the new depth; the cover's pattern and strength are read from the piece's middle (the top's patterned vertex)
-function thickFloor(o,thick){ o.traverse(m=>{ if(!m.isMesh) return; const g=m.geometry=m.geometry.clone(), p=g.attributes.position, c=g.attributes.color, n=g.attributes.normal;
-  let y0=0, top=-1; for(let i=0;i<p.count;i++){ y0=Math.min(y0,p.getY(i)); if(n.getY(i)>0.5&&(top<0||c.getY(i)>c.getY(top))) top=i; }
-  const band=COVER_Y, cover=thick*COVER_PART;
-  for(let i=0;i<p.count;i++){ const y=p.getY(i); p.setY(i, y>=band-1e-4? y*cover/-band : -cover-(band-y)*(thick-cover)/(band-y0)); }
-  p.needsUpdate=true; g.computeBoundingBox(); g.computeBoundingSphere();
+// the wall body's palette cell: the colour of its thickness (its ends and top), read from a plain wall piece's end face above the skirting
+function wallBodyCell(){ let cell=null; instance("CI_Shell_Wall_1m").traverse(m=>{ if(!m.isMesh||cell) return; const a=m.geometry.attributes;
+  for(let i=0;i<a.position.count&&!cell;i++) if(Math.abs(a.normal.getX(i))>0.9&&a.position.getY(i)>1) cell=[a.uv.getX(i),a.uv.getY(i)]; }); return cell; }
+// the floor finish's cover, read from a floor piece's top (its patterned middle): its palette cells, pattern and strength
+function coverOf(o){ let c=null; o.traverse(m=>{ if(!m.isMesh||c) return; const a=m.geometry.attributes; let top=-1;
+  for(let i=0;i<a.position.count;i++) if(a.normal.getY(i)>0.5&&(top<0||a.color.getY(i)>a.color.getY(top))) top=i;
   const srgb=v=>v<=0.0031308? v*12.92 : 1.055*Math.pow(v,1/2.4)-0.055;
-  FLOOR_COVER.coverSlice.value=Math.floor(srgb(c.getY(top))*15+0.5); FLOOR_COVER.coverStrength.value=srgb(c.getZ(top)); }); }
+  c={uv:[a.uv.getX(top),a.uv.getY(top)], uv2:[a.uv2.getX(top),a.uv2.getY(top)], slice:Math.floor(srgb(a.color.getY(top))*15+0.5), strength:srgb(a.color.getZ(top))}; }); return c; }
+// one box of the floor's slab, a whole side each (no joints): its palette cells for every corner, no pattern of its own
+function slabBox(name,x0,x1,z0,z1,y0,y1,uv,uv2){ const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0), n=g.attributes.position.count, fill=(v,k)=>new THREE.Float32BufferAttribute(Array.from({length:n},()=>v).flat(),k);
+  g.setAttribute("uv",fill(uv,2)); g.setAttribute("uv1",fill(uv,2)); g.setAttribute("uv2",fill(uv2,2)); g.setAttribute("color",fill([1,0,0,0.2],4));   // full light, no pattern, the pack's edge light
+  const m=new THREE.Mesh(g,MAT.floor); m.castShadow=m.receiveShadow=true; m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+  const o=new THREE.Group(); o.userData.piece=name; o.add(m); room.add(o); }
 async function buildRoom(){
   await Promise.all(Object.keys(DATA.models).filter(k=>k.startsWith("CI_Shell_")).map(loadModel));
   room.clear();
@@ -7618,10 +7622,13 @@ async function buildRoom(){
   const outer=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m"&&o.rotation.y)).min.x;   // wall B's back
   // owner 3 Dec: "floor as thick as the walls": the floor is a slab under the whole room, walls included (outer back to the walls' ends),
   // as deep as a wall is thick, its top where things stand: the 2 m floor pieces (each spans x..x+2, z-2..z) stretched to fit, their
-  // material band made COVER_PART of the depth and their dark base the rest (thickFloor)
+  // top on a slab of two boxes: the cover (COVER_PART of the depth, the floor's colours, its pattern carried down) and the base below it
   const thick=IN-outer, stretch=(W+IN-outer)/W; FLOOR_COVER.coverDepth.value=thick*COVER_PART;
-  for(let x=0;x<W;x+=2) for(let z=0;z<D;z+=2){ const o=piece("Floor_"+look.floor+"_2m",outer+x*stretch,outer+(z+2)*stretch,0);
-    o.scale.set(stretch,1,stretch); thickFloor(o,thick); }
+  for(let x=0;x<W;x+=2) for(let z=0;z<D;z+=2) piece("Floor_"+look.floor+"_2m",outer+x*stretch,outer+(z+2)*stretch,0).scale.set(stretch,1,stretch);
+  const cover=coverOf(room.children[room.children.length-1]), wall=wallBodyCell(), e=0.0005, lo=outer-e, hi=W+IN+e;   // the boxes' sides just outside the pieces'
+  FLOOR_COVER.coverSlice.value=cover.slice; FLOOR_COVER.coverStrength.value=cover.strength;
+  slabBox("Slab_Cover",lo,hi,lo,hi,-thick*COVER_PART,-e,cover.uv,cover.uv2); slabBox("Slab_Base",lo,hi,lo,hi,-thick,-thick*COVER_PART,wall,wall);   // owner 4 Dec: "the black
+  // subfloor ... has to have the same color as the wall thickness"
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
     for(let x=1;x<W;x+=2) piece("Trim_Dado_2m",x,IN,0,DADO_Y);
@@ -8083,7 +8090,7 @@ addEventListener("resize",()=>{ layout(); render(); });
 window.__dm = {
   ready:false,
   items:()=>placed.map(p=>({uid:p.uid,id:p.id,at:p.at,on:p.at==="surface"?byUid(p.parent).id:null,wall:p.wall||null,r:p.r,pos:pose(p),shown:!!p.obj})),
-  look:()=>({...look}), floorRepeat:()=>DATA.periods[FLOOR_COVER.coverSlice.value]*FLOOR_PATTERN_SCALE, canUndo:()=>undoStack.length>0, canRedo:()=>redoStack.length>0,
+  look:()=>({...look}), floorRepeat:()=>DATA.periods[FLOOR_COVER.coverSlice.value]*FLOOR_PATTERN_SCALE, floorCover:()=>FLOOR_COVER.coverDepth.value, canUndo:()=>undoStack.length>0, canRedo:()=>redoStack.length>0,
   screenOf:(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).project(camera), r=renderer.domElement.getBoundingClientRect(); return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]; },
   topOf:(uid,s=0)=>{ const p=byUid(uid), c=C(p), q=pose(p), rr=surfRect(c,s), o=turnXZ((rr.x0+rr.x1)/2,(rr.z0+rr.z1)/2,q.r); return [q.x+o.x,q.y+c.surfaces[s].height,q.z+o.z]; },
   drawnItems:()=>scene.children.filter(o=>o.children.length&&(()=>{ let f=false; o.traverse(m=>{ if(m.userData.item) f=true; }); return f; })()).length,
