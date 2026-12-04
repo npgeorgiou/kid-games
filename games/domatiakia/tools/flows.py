@@ -382,7 +382,7 @@ def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as th
     # (owner 4 Dec: in the doorway the floor runs on through the wall: f_doorway_floor)
     off = []
     t = q.evaluate("""()=>{ const box=f=>room.children.filter(o=>f.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
-        const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^(Floor_(?!Doorway)|Slab_)/), wa=box(/^Wall_/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
+        const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^(Floor|Slab)_/), wa=box(/^Wall_/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
         return [w.max.z-w.min.z, e(Math.min,'min','y',fl), e(Math.max,'max','y',fl), e(Math.min,'min','x',fl)-IN, e(Math.min,'min','z',fl)-IN,
           e(Math.max,'max','x',fl)-e(Math.max,'max','x',wa), e(Math.max,'max','z',fl)-e(Math.max,'max','z',wa), e(Math.min,'min','y',wa)-e(Math.min,'min','y',fl)]; }""")
     if abs(-t[1] - t[0]) > 0.005 or max(abs(v) for v in t[2:]) > 0.005: off.append([round(v, 3) for v in t])

@@ -339,7 +339,7 @@ async function buildRoom(){
   const door=HOLES.find(h=>h.wall==="B"), cut=-thick*COVER_PART;
   slabBox("Wall_Foot",outer-e,hx,outer-e,IN,-thick,0,wall,wall);                                   // wall A's
   slabBox("Wall_Foot",outer-e,IN,IN,door.u0,-thick,0,wall,wall); slabBox("Wall_Foot",outer-e,IN,door.u1,hz,-thick,0,wall,wall);   // wall B's, beside the door
-  slabBox("Wall_Foot",outer-e,IN,door.u0,door.u1,-thick,cut,wall,wall); slabBox("Floor_Doorway",outer-e,IN,door.u0,door.u1,cut,0,cover.uv,cover.uv2);
+  slabBox("Wall_Foot",outer-e,IN,door.u0,door.u1,-thick,cut,wall,wall); slabBox("Doorway_Floor",outer-e,IN,door.u0,door.u1,cut,0,cover.uv,cover.uv2);
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
     for(let x=1;x<W;x+=2) piece("Trim_Dado_2m",x,IN,0,DADO_Y);
