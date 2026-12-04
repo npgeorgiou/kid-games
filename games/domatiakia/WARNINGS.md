@@ -16,3 +16,4 @@
 - Several test pages at once can starve one page's load past 2 minutes here; rerun that flow alone to confirm before calling it failed.
 - Never let two builds run at once: a test run's side-by-side flows share one build (a half-written page breaks the next build).
 - A requestAnimationFrame time can be earlier than a performance.now() taken just before: clamp an animation's progress at 0 (flight()), or an eased flight overshoots wildly.
+- Never put a // comment inside a JavaScript string a test evaluates: on one line it hides the rest of that line.

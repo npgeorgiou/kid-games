@@ -7,7 +7,7 @@
 <style>
   html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
   :root{--calm-grey:#bdbcba}   /* owner 4 Dec: "make the grey background a bit more grey"; the page opens on it */
-  body{background:linear-gradient(var(--sky-top,var(--calm-grey)),var(--sky-horizon,var(--calm-grey)))}
+  body{background:var(--backdrop,var(--calm-grey))}
   canvas{display:block;position:fixed;left:0;top:0;transition:opacity .25s}
   #shelf{z-index:2;position:fixed;right:0;top:0;bottom:0;background:#7a4b28;border-radius:16px 0 0 16px;padding:8px;display:flex;gap:8px;box-sizing:border-box}
   #groups{display:flex;flex-direction:column;gap:var(--group-gap,16px);overflow-y:auto;scrollbar-width:none}
@@ -18,13 +18,13 @@
   #bar{z-index:2;position:fixed;inset:0;pointer-events:none}   /* owner 3 Dec, his sketch: the buttons in the four corners, over the room */
   #bar .group{position:absolute;display:flex;gap:8px;pointer-events:auto} #bar .tl{left:24px;top:24px} #b-exit{margin-right:24px} #bar svg[data-icon="at-icons/doorway_exit"]{transform:scaleX(-1)}   /* owner 4 Dec: its arrow the other way */ #bar .tr{top:24px;right:calc(var(--shelf-w) + 24px)}   /* owner 4 Dec: a bit more margin, 24 px (the guide's step) */
   #bar .br{bottom:24px;right:calc(var(--shelf-w) + 24px)}
-  #bar button{position:relative;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
-  #bar button svg,#bar button>img{width:85px;height:85px;display:block;object-fit:contain}
-  #bar button:active{transform:scale(.94)} #bar button.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
+  #bar button,#b-settings{position:relative;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
+  #bar button svg,#bar button>img,#b-settings svg{width:85px;height:85px;display:block;object-fit:contain}
+  #bar button:active,#b-settings:active{transform:scale(.94)} #bar button.on,#b-settings.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
   #bar button:disabled{filter:grayscale(1);opacity:.45}
-  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f}
+  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:24px;bottom:24px;z-index:2;color:#6b6b6b}   /* the owner's, bottom left (his sketch) */
   #library{position:fixed;z-index:3;inset:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;background:#3a3a3c}   /* the saved rooms alone on the screen */
-  #library[hidden]{display:none} body.saved-rooms #bar,body.saved-rooms #shelf{display:none}
+  #library[hidden]{display:none} body.saved-rooms #bar,body.saved-rooms #shelf,body.saved-rooms #b-settings,body.saved-rooms #settings{display:none}
   #library .card{position:absolute;background:#eeece8} #library .card img{position:absolute;pointer-events:none}
   #library .newroom{display:grid;place-items:center;color:#7a4b28} #library .newroom svg{width:30%;height:30%}
   #library .back,#library .bin{position:absolute;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25)}
@@ -34,9 +34,17 @@
   @keyframes pulse{to{transform:translate(-50%,-50%) scale(1.12)}}
   .flycard{position:fixed;z-index:5;pointer-events:none}
   .fly{position:fixed;pointer-events:none;width:80px;height:80px;z-index:5;object-fit:contain}
+  #settings{position:fixed;z-index:4;width:520px;overflow:auto;scrollbar-width:none;background:#f6ecd9;color:#3a2412;border-radius:16px;padding:12px 18px;box-sizing:border-box;box-shadow:0 6px 14px rgba(0,0,0,.35);touch-action:pan-y}
+  #settings[hidden]{display:none} #settings>div{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:12px;min-height:48px;font-size:18px}
+  #settings input{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
+  #settings input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:#d9c4a3}
+  #settings input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-14px;border-radius:50%;background:#f6ecd9;border:5px solid #7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.3)} #settings .value{text-align:right;font-variant-numeric:tabular-nums}
+  #settings button{height:48px;border-radius:12px;border:3px solid #7a4b28;background:#fff;color:#3a2412;font-size:18px} #settings button.on{background:#7a4b28;color:#f6ecd9}
 </style>
 </head>
 <body>
+<div id="settings" hidden></div>
+<button id="b-settings"></button>
 <div id="bar"></div>
 <div id="shelf"><div id="groups"></div><div id="grid"></div></div>
 <div id="library" hidden></div>
@@ -7397,15 +7405,25 @@ const OWNER_LOOK = {
   bounce:0.9,           // the lamps' bounced light (LIGHTING) times this
   corners:0.9,          // ambient occlusion on screen (three.js GTAOPass), its blend
   softness:3.5,         // shadow edge blur, in shadow-map pixels
-  exposure:0.7,         // the camera's exposure before tone mapping
-  colour:1,             // saturation of the finished picture (owner 4 Dec: "reduce saturation to 1")
   glow:0.02,            // bloom (three.js UnrealBloomPass), its strength
-  background:"Grey",    // the preset's sky ("Sky"), or one calm grey
   walls:2,              // the pack's wall thickness times this, inner face kept
   plankWidth:2,         // the planks floor's boards, times the pack's width
   plankContrast:0.5,    // how much boards differ in tone and how dark their joints (0..1)
   outline:3,            // the black line round the outside of every item, its width in pixels
   tint:0.3};            // the whole picture bluer (-) or warmer (+), -1..1
+// the owner's sliders (owner 4 Dec: "add settings sliders for the new stuff ... and readd saturation and exposure sliders"; for him, not
+// the child: words allowed): each one's range and its start (exposure and saturation his picks, the rest by eye); a change is kept on this PC
+const SETTINGS = [
+  {key:"exposure", label:"Exposure", min:0.3, max:2.5, step:0.05, def:0.7},          // the camera's exposure before tone mapping
+  {key:"colour", label:"Saturation", min:0, max:2, step:0.05, def:1},               // saturation of the finished picture (owner 4 Dec: "reduce saturation to 1")
+  {key:"round", label:"Round edges (cm)", min:0, max:6, step:0.5, def:2},          // the radius of the floor's and the wall caps' edges
+  {key:"caps", label:"Wall caps (cm)", min:0, max:15, step:1, def:6},             // the light caps on the walls' tops, their thickness
+  {key:"backGlow", label:"Background glow", min:0, max:1, step:0.05, def:0.5},     // how much lighter the background is behind the room
+  {key:"roomShadow", label:"Room shadow", min:0, max:1, step:0.05, def:0.35},       // the soft shadow under the room, its darkness
+  {key:"beam", label:"Window light", min:0, max:1, step:0.05, def:0.5}];           // the light falling from the window, its strength
+const SETTINGS_KEY = "domatiakia-settings";
+const settings = (()=>{ let kept={}; try{ kept=JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}; }catch(e){}
+  return Object.fromEntries(SETTINGS.map(s=>[s.key, s.key in kept? kept[s.key] : s.def])); })();
 const CALM_GREY = getComputedStyle(document.documentElement).getPropertyValue("--calm-grey").trim();   // the page's own grey (CSS)
 const SAVE_KEY = "domatiakia-v1";
 // the shelf's groups: the pack's rooms, Cafe and Bakery together (owner 3 Dec), and the 4 items that stand for each on its button
@@ -7498,12 +7516,13 @@ itemOutline.uniforms.ids.value=itemIds.texture; itemOutline.uniforms.depths.valu
 function drawItemIds(){ const size=renderer.getDrawingBufferSize(new THREE.Vector2()); itemIds.setSize(size.x*2,size.y*2); itemOutline.uniforms.texel.value.set(1/size.x,1/size.y);   // twice the size: 4 samples a pixel
   const auto=renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate=false; scene.overrideMaterial=idMaterial; renderer.setRenderTarget(itemIds); renderer.clear();
   renderer.render(scene,camera); renderer.setRenderTarget(null); scene.overrideMaterial=null; renderer.shadowMap.autoUpdate=auto; }
-function drawFrame(){ if(itemOutline.enabled) drawItemIds(); composer.render(); }
+function drawFrame(){ extras.visible=false; if(itemOutline.enabled) drawItemIds(); extras.visible=true; composer.render(); }
+const drawCorners=corners.render.bind(corners); corners.render=(...a)=>{ extras.visible=false; drawCorners(...a); extras.visible=true; };   // corner darkening sees no glows
 composer.addPass(corners); composer.addPass(itemOutline); composer.addPass(glow); composer.addPass(new THREE.OutputPass()); composer.addPass(colourGrade);
 
 // SECTION: MATERIALS -- palette themes, the pack's surface look (patterns, wall finishes), glass, lamps, ghosts
 const texLoader = new THREE.TextureLoader();
-const THEMES = Object.fromEntries(Object.entries(DATA.themes).map(([n,s])=>{ const t=texLoader.load("data:image/png;base64,"+s,()=>render());
+const THEMES = Object.fromEntries(Object.entries(DATA.themes).map(([n,s])=>{ const t=texLoader.load("data:image/png;base64,"+s,()=>{ paintBackground(); render(); });
   t.flipY=false; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; t.colorSpace=THREE.SRGBColorSpace; return [n,t]; }));
 const patternTex = texLoader.load("data:image/png;base64,"+DATA.patterns, ()=>render());
 patternTex.generateMipmaps=true; patternTex.minFilter=THREE.LinearMipmapLinearFilter; patternTex.magFilter=THREE.LinearFilter;   // smaller copies for far patterns
@@ -7594,6 +7613,7 @@ MAT.patterned.onBeforeCompile=patternedLook({value:1}); MAT.floor.onBeforeCompil
 MAT.floor.customProgramCacheKey=()=>"floor";
 MAT.wall.onBeforeCompile=patternedLook({value:1}); MAT.wall.defines={WALL:""}; MAT.wall.customProgramCacheKey=()=>"wall";
 const ghostMat = (rgba)=>new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(rgba[0],rgba[1],rgba[2],THREE.SRGBColorSpace), transparent:true, opacity:rgba[3], depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1});
+const CAP = new THREE.MeshLambertMaterial();   // the wall caps (buildRoom), coloured with the theme (paintBackground)
 const GHOST_OK = ghostMat(B.GHOST_VALID), GHOST_NO = ghostMat(B.GHOST_BLOCKED), LANDING = ghostMat([1,1,1,0.35]);
 // palette cell of a uv: 8 x 8 cells, cell 0 bottom left (pack README); glTF v runs down. Cell 40 is glass, 41 to 43 lamp faces.
 const cellOf = (u,v)=>Math.floor((1-v)*8)*8+Math.floor(u*8);
@@ -7631,11 +7651,25 @@ function coverOf(o){ let c=null; o.traverse(m=>{ if(!m.isMesh||c) return; const 
   for(let i=0;i<a.position.count;i++) if(a.normal.getY(i)>0.5&&(top<0||a.color.getY(i)>a.color.getY(top))) top=i;
   const srgb=v=>v<=0.0031308? v*12.92 : 1.055*Math.pow(v,1/2.4)-0.055;
   c={uv:[a.uv.getX(top),a.uv.getY(top)], uv2:[a.uv2.getX(top),a.uv2.getY(top)], slice:Math.floor(srgb(a.color.getY(top))*15+0.5), strength:srgb(a.color.getZ(top))}; }); return c; }
-// one box of the floor's slab, a whole side each (no joints): its palette cells for every corner, no pattern of its own
-function slabBox(name,x0,x1,z0,z1,y0,y1,uv,uv2){ const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0), n=g.attributes.position.count, fill=(v,k)=>new THREE.Float32BufferAttribute(Array.from({length:n},()=>v).flat(),k);
-  g.setAttribute("uv",fill(uv,2)); g.setAttribute("uv1",fill(uv,2)); g.setAttribute("uv2",fill(uv2,2)); g.setAttribute("color",fill([1,0,0,0.2],4));   // full light, no pattern, the pack's edge light
-  const m=new THREE.Mesh(g,MAT.floor); m.castShadow=m.receiveShadow=true; m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
-  const o=new THREE.Group(); o.userData.piece=name; o.add(m); room.add(o); }
+// a solid with rounded edges (owner 4 Dec: "rounded edges on walls, wall tops and the floor's edge"): the standard technique, a floor plan
+// (x, z points) extruded upright with a bevel (three.js ExtrudeGeometry): 1. the bevel's radius is the Round edges setting, its outline kept
+// (bevel offset back by the radius); 2. normals are averaged where faces meet at less than SMOOTH_DEG, so the bevel reads as one curve;
+// 3. its sides are cut into 'steps' rows (a band of the floor's cover, COVER_PART of its height)
+const SMOOTH_DEG = 50;
+function roundedSolid(plan,y0,y1,r,steps=1){ const shape=new THREE.Shape(plan.map(([x,z])=>new THREE.Vector2(x,-z)));
+  const g=new THREE.ExtrudeGeometry(shape,{depth:y1-y0-2*r, steps, curveSegments:1, bevelEnabled:r>0, bevelThickness:r, bevelSize:r, bevelOffset:-r, bevelSegments:4});
+  g.rotateX(-Math.PI/2); g.translate(0,y0+r,0);   // the plan's (x, -z) and the extrusion upwards: world x, z and y
+  const pos=g.attributes.position, nor=g.attributes.normal, at=new Map(), out=new Float32Array(nor.count*3), n=new THREE.Vector3(), m=new THREE.Vector3(), cos=Math.cos(THREE.MathUtils.degToRad(SMOOTH_DEG));
+  for(let i=0;i<pos.count;i++){ const k=[pos.getX(i),pos.getY(i),pos.getZ(i)].map(v=>Math.round(v*1e4)).join(); (at.get(k)||at.set(k,[]).get(k)).push(i); }
+  for(const list of at.values()) for(const i of list){ n.fromBufferAttribute(nor,i); const sum=new THREE.Vector3();
+    for(const j of list){ m.fromBufferAttribute(nor,j); if(m.dot(n)>cos) sum.add(m); } sum.normalize().toArray(out,i*3); }
+  g.setAttribute("normal",new THREE.BufferAttribute(out,3)); return g; }
+// the palette cells of every point of a solid: cells(x, y, z) gives [uv, uv2]; full light, no pattern, the pack's edge light
+function paint(g,cells){ const pos=g.attributes.position, uv=[], uv2=[];
+  for(let i=0;i<pos.count;i++){ const [a,b]=cells(pos.getX(i),pos.getY(i),pos.getZ(i)); uv.push(...a); uv2.push(...b); }
+  g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2)); g.setAttribute("uv1",new THREE.Float32BufferAttribute(uv,2)); g.setAttribute("uv2",new THREE.Float32BufferAttribute(uv2,2));
+  g.setAttribute("color",new THREE.Float32BufferAttribute(Array.from({length:pos.count},()=>[1,0,0,0.2]).flat(),4)); return g; }
+function solid(name,g,mat){ const m=new THREE.Mesh(g,mat); m.castShadow=m.receiveShadow=true; const o=new THREE.Group(); o.userData.piece=name; o.add(m); room.add(o); return o; }
 async function buildRoom(){
   await Promise.all(Object.keys(DATA.models).filter(k=>k.startsWith("CI_Shell_")).map(loadModel));
   room.clear();
@@ -7644,21 +7678,22 @@ async function buildRoom(){
   piece("Wall_Door_1m",0,D,90); piece("Door_Panel",0,D-0.5,90); piece("Wall_1m",0,D-1,90); piece("Wall_2m",0,D-2,90);   // wall B along z, inner side +x
   piece("Wall_1m",0,D+IN,90).scale.x=IN;                          // it also covers the door frame, 12 mm past the door piece
   const outer=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m"&&o.rotation.y)).min.x;   // wall B's back
-  // the floor (owner 3 Dec: "floor as thick as the walls"; owner 4 Dec: "the floor goes UNDER THE WALL"): a slab between the walls' inner
-  // faces, from them to the walls' ends, as deep as a wall is thick: the 2 m floor pieces (each spans x..x+2, z-2..z) on top, under them two
-  // boxes, the cover (COVER_PART of the depth, the floor's colours, its pattern carried down) and the base in the wall's colour; each wall
-  // runs down to the slab's bottom (a box under it, the wall's colour), so the floor never shows under a wall
-  const thick=IN-outer; FLOOR_COVER.coverDepth.value=thick*COVER_PART;
-  for(let x=0;x<W;x+=2) for(let z=0;z<D;z+=2) piece("Floor_"+look.floor+"_2m",IN+x,IN+z+2,0);
-  const cover=coverOf(room.children[room.children.length-1]), wall=wallBodyCell(), e=0.0005, hx=W+IN+e, hz=D+IN+e;   // the boxes' sides just outside the pieces'
-  floorCover=cover; applyCover();
-  slabBox("Slab_Cover",IN,hx,IN,hz,-thick*COVER_PART,-e,cover.uv,cover.uv2); slabBox("Slab_Base",IN,hx,IN,hz,-thick,-thick*COVER_PART,wall,wall);
-  // owner 4 Dec: "fix weird shit under the door, floor should continue there normally": in the door's hole the floor's cover runs on
-  // through the wall to its back, the wall's foot under it
-  const door=HOLES.find(h=>h.wall==="B"), cut=-thick*COVER_PART;
-  slabBox("Wall_Foot",outer-e,hx,outer-e,IN,-thick,0,wall,wall);                                   // wall A's
-  slabBox("Wall_Foot",outer-e,IN,IN,door.u0,-thick,0,wall,wall); slabBox("Wall_Foot",outer-e,IN,door.u1,hz,-thick,0,wall,wall);   // wall B's, beside the door
-  slabBox("Wall_Foot",outer-e,IN,door.u0,door.u1,-thick,cut,wall,wall); slabBox("Doorway_Floor",outer-e,IN,door.u0,door.u1,cut,0,cover.uv,cover.uv2);
+  // the floor (owner 3 Dec: "floor as thick as the walls"; owner 4 Dec: "the floor goes UNDER THE WALL"; "fix weird shit under the door,
+  // floor should continue there normally"; "rounded edges"): one solid under the room and its walls, from the walls' backs to their ends, as
+  // deep as a wall is thick, its edges rounded: its top the floor finish's cover (its pattern by place, so through the doorway too), its
+  // sides the cover's band (COVER_PART of the straight side, the floor's colours, its pattern carried down) over the base in the wall's
+  // colour; under the walls (outside the inner faces) all of its side is the wall's colour
+  const thick=IN-outer, r=Math.min(settings.round/100,thick/3), e=0.0005, hx=W+IN+e, hz=D+IN+e;   // its ends just past the walls'
+  const cover=coverOf(instance("CI_Shell_Floor_"+look.floor+"_2m")), wall=wallBodyCell(); floorCover=cover; WALL_CELL=wall;
+  FLOOR_COVER.coverDepth.value=r+(thick-2*r)*COVER_PART; applyCover();
+  const coverDepth=FLOOR_COVER.coverDepth.value+0.001, top=[cover.uv,cover.uv2], body=[wall,wall];
+  solid("Floor_"+look.floor, paint(roundedSolid([[outer,outer],[hx,outer],[hx,IN],[hx,hz],[IN,hz],[outer,hz]],-thick,0,r,Math.round(1/COVER_PART)),
+    (x,y,z)=>y>-0.001||(y>-coverDepth&&x>IN-0.001&&z>IN-0.001)? top : body), MAT.floor);
+  // owner 4 Dec ("light caps on the wall tops", "rounded edges"): a cap over both walls' tops, as thick as the Wall caps setting, its
+  // edges rounded, in the theme's wall colour made light (CAP_LIGHT towards white; paintBackground)
+  const wallTop=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m")).max.y;
+  buildGlows(outer,hx,hz,thick);
+  if(settings.caps>0) solid("Wall_Cap", roundedSolid([[outer,outer],[hx,outer],[hx,IN],[IN,IN],[IN,hz],[outer,hz]],wallTop,wallTop+settings.caps/100,Math.min(r,settings.caps/200)), CAP);
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
     for(let x=1;x<W;x+=2) piece("Trim_Dado_2m",x,IN,0,DADO_Y);
@@ -7668,7 +7703,7 @@ async function buildRoom(){
   const rails=room.children.filter(o=>/^Trim_Dado/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o)).filter(b=>b.max.x-b.min.x>b.max.z-b.min.z);
   RAIL=rails.length? {y0:Math.min(...rails.map(b=>b.min.y)), y1:Math.max(...rails.map(b=>b.max.y)), depth:Math.max(...rails.map(b=>b.max.z))-IN} : null;   // wall A's
 }
-function setTheme(n){ look.theme=n; for(const m of Object.values(MAT)){ m.map=THEMES[n]; if(m===MAT.lamp) m.emissiveMap=THEMES[n]; m.needsUpdate=true; } }
+function setTheme(n){ look.theme=n; for(const m of Object.values(MAT)){ m.map=THEMES[n]; if(m===MAT.lamp) m.emissiveMap=THEMES[n]; m.needsUpdate=true; } paintBackground(); }
 
 // SECTION: LIGHTING -- the pack's Day, Evening and Night; lamp lights
 const rgb = c=>new THREE.Color().setRGB(c[0]/255,c[1]/255,c[2]/255,THREE.SRGBColorSpace);
@@ -7685,10 +7720,24 @@ function setLight(n){
   sun.color=rgb(p.sun_color); sun.intensity=p.sun_intensity*OWNER_LOOK.sun;
   hemi.color=rgb(p.ambient_sky); hemi.groundColor=rgb(p.ambient_ground); hemi.intensity=OWNER_LOOK.sky*0.8; ambient.color=rgb(p.ambient_equator); ambient.intensity=OWNER_LOOK.sky*0.2;
   paintBackground();
-  MAT.lamp.emissiveIntensity=p.lamp_level; updateLamps();
+  MAT.lamp.emissiveIntensity=p.lamp_level; updateLamps(); updateGlows();
 }
-function paintBackground(){ const p=preset(look.light), hex=c=>"#"+rgb(c).getHexString(THREE.SRGBColorSpace), grey=OWNER_LOOK.background==="Grey";
-  document.body.style.setProperty("--sky-top",grey?CALM_GREY:hex(p.sky_top)); document.body.style.setProperty("--sky-horizon",grey?CALM_GREY:hex(p.sky_horizon)); }
+// owner 4 Dec ("a background in the room's own warm tone with a soft glow behind the room", "be mindful of the 4 themes"): the theme's wall
+// colour (its palette at the wall body's cell) made light (BACK_LIGHT towards white) and dimmed with the light's sun (by eye: down to
+// BACK_NIGHT of it with no sun), lighter behind the room's middle by the Background glow setting; the wall caps are that colour made lighter
+const BACK_LIGHT = 0.45, BACK_NIGHT = 0.55, CAP_LIGHT = 0.6, BACK_GLOW_MAX = 0.6, GLOW_REACH = 0.75;
+let WALL_CELL=null, backdrop=null;
+const themePixels = {};
+function themeColour(cell){ const t=THEMES[look.theme], im=t.image; if(!cell||!im||!im.complete||!im.width) return null;
+  const px=themePixels[look.theme]||=(()=>{ const c=Object.assign(document.createElement("canvas"),{width:im.width,height:im.height}), g=c.getContext("2d"); g.drawImage(im,0,0); return g.getImageData(0,0,im.width,im.height); })();
+  const i=(Math.min(px.height-1,Math.floor(cell[1]*px.height))*px.width+Math.min(px.width-1,Math.floor(cell[0]*px.width)))*4;
+  return new THREE.Color().setRGB(px.data[i]/255,px.data[i+1]/255,px.data[i+2]/255,THREE.SRGBColorSpace); }
+function paintBackground(){ const c=themeColour(WALL_CELL); if(!c) return; const white=new THREE.Color(1,1,1), day=preset("Day").sun_intensity;
+  CAP.color.copy(c).lerp(white,CAP_LIGHT);
+  const tone=c.clone().lerp(white,BACK_LIGHT).multiplyScalar(BACK_NIGHT+(1-BACK_NIGHT)*Math.min(1,preset(look.light).sun_intensity/day)), glowC=tone.clone().lerp(white,settings.backGlow*BACK_GLOW_MAX);
+  const b=new THREE.Box3().setFromObject(room), mid=b.getCenter(new THREE.Vector3()).project(camera), r=renderer.domElement.getBoundingClientRect();
+  backdrop={x:r.left+(mid.x+1)/2*r.width, y:r.top+(1-mid.y)/2*r.height, reach:r.height*GLOW_REACH, glow:"#"+glowC.getHexString(THREE.SRGBColorSpace), tone:"#"+tone.getHexString(THREE.SRGBColorSpace)};
+  document.body.style.setProperty("--backdrop",`radial-gradient(circle at ${backdrop.x}px ${backdrop.y}px, ${backdrop.glow} 0px, ${backdrop.tone} ${backdrop.reach}px)`); }
 // every lamp item carries its point light; the spot (shadow) lights go to the lamps nearest the middle of the room (pack: 2, others dimmed by 0.6 then)
 function addLampLights(it){ const L=C(it).lamp; if(!L||!it.obj) return; it.lights=[];
   const color=c=>new THREE.Color(c[0],c[1],c[2]);
@@ -7714,6 +7763,36 @@ function updateLamps(){
     else { l.visible=shaded.includes(p); l.intensity=l.userData.energy*level*OWNER_LOOK.lamp; l.shadow.radius=OWNER_LOOK.softness; } }
   bounceFill(lamps.flatMap(p=>p.lights));
 }
+
+// SECTION: GLOWS -- the room's shadow on the background, the window's light: light and shade drawn over the scene, never surfaces (they
+// take no part in outlines or corner darkening: hidden while those are drawn, drawFrame)
+const extras = new THREE.Group(); scene.add(extras);
+// a soft picture: a filled shape blurred on a canvas (the standard blob-shadow technique), white on clear, for a material's map
+function softPicture(w,h,blur,shape){ const c=Object.assign(document.createElement("canvas"),{width:w,height:h}), g=c.getContext("2d");
+  g.filter=`blur(${blur}px)`; g.fillStyle="#fff"; shape(g); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function flat(geometry,material){ const m=new THREE.Mesh(geometry,material); m.raycast=()=>{}; extras.add(m); return m; }
+// owner 4 Dec ("a soft shadow of the whole room on the background under it"): a blob under the slab, ROOM_SHADOW_SPREAD wider each side,
+// as dark as the Room shadow setting
+const ROOM_SHADOW_SPREAD = 0.4, SHADOW_PX = 256;
+const roomShadowMat = new THREE.MeshBasicMaterial({color:0x000000, transparent:true, depthWrite:false});   // black, its picture's alpha the shade
+roomShadowMat.map = softPicture(SHADOW_PX,SHADOW_PX,SHADOW_PX/12,g=>{ const m=SHADOW_PX*ROOM_SHADOW_SPREAD/(4+2*ROOM_SHADOW_SPREAD); g.fillRect(m,m,SHADOW_PX-2*m,SHADOW_PX-2*m); });
+// owner 4 Dec ("a light beam from the window falling on the floor"): the standard fake light shaft: the window's opening swept along
+// BEAM_DIR down to the floor, drawn added to the picture (strongest at the window, BEAM_FADE of it at the floor), and the window's patch of
+// light on the floor; both in the sun's colour, as strong as the Window light setting times how strong the sun is against the day's
+const BEAM_DIR = new THREE.Vector3(0,-1,1).normalize(), BEAM_ALPHA = 0.25, BEAM_FADE = 0.3, PATCH_ALPHA = 0.5;
+const beamMat = new THREE.ShaderMaterial({uniforms:{colour:{value:new THREE.Color()},strength:{value:0}}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+  vertexShader:"attribute float along;varying float vAlong;void main(){vAlong=along;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+  fragmentShader:`uniform vec3 colour;uniform float strength;varying float vAlong;void main(){gl_FragColor=vec4(colour*strength*${BEAM_ALPHA}*(1.0-${(1-BEAM_FADE).toFixed(2)}*vAlong),1.0);}`});
+const patchMat = new THREE.MeshBasicMaterial({transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, map:softPicture(128,128,6,g=>g.fillRect(12,12,104,104))});
+function buildGlows(outer,hx,hz,thick){ extras.clear();
+  const shadow=flat(new THREE.PlaneGeometry(hx-outer+2*ROOM_SHADOW_SPREAD,hz-outer+2*ROOM_SHADOW_SPREAD),roomShadowMat); shadow.rotation.x=-Math.PI/2; shadow.position.set((outer+hx)/2,-thick-0.002,(outer+hz)/2);
+  const h=HOLES.find(h=>h.wall==="A"), win=[[h.u0,h.y0],[h.u1,h.y0],[h.u1,h.y1],[h.u0,h.y1]].map(([x,y])=>new THREE.Vector3(x,y,IN+0.01)), down=win.map(p=>p.clone().addScaledVector(BEAM_DIR,p.y/-BEAM_DIR.y));
+  const pos=[], along=[]; for(let i=0;i<4;i++){ const j=(i+1)%4; for(const [p,a] of [[win[i],0],[win[j],0],[down[j],1],[win[i],0],[down[j],1],[down[i],1]]){ pos.push(p.x,p.y,p.z); along.push(a); } }
+  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); g.setAttribute("along",new THREE.Float32BufferAttribute(along,1)); flat(g,beamMat);
+  const z0=Math.min(...down.map(p=>p.z)), z1=Math.max(...down.map(p=>p.z)), patch=flat(new THREE.PlaneGeometry(h.u1-h.u0,z1-z0),patchMat);
+  patch.rotation.x=-Math.PI/2; patch.position.set((h.u0+h.u1)/2,0.003,(z0+z1)/2); }
+function updateGlows(){ roomShadowMat.opacity=settings.roomShadow; const k=settings.beam*Math.min(1,sun.intensity/(preset("Day").sun_intensity*OWNER_LOOK.sun));
+  beamMat.uniforms.colour.value.copy(sun.color); beamMat.uniforms.strength.value=k; patchMat.color.copy(sun.color).multiplyScalar(k*PATCH_ALPHA); }
 
 // SECTION: ITEMS -- where an item is, its footprint, the tops it carries
 let placed = [];          // {uid, id, r (degrees), at:"floor"|"surface"|"wall", x,z | parent,s,x,z (in the parent's frame) | wall,u,y ; obj, lights}
@@ -7958,6 +8037,7 @@ const bar=document.getElementById("bar");
 // the bar's icons: AT Icons (tools/icons/at-icons/addons/at-icons/control/<name>.svg), recoloured to the button's colour; a name with
 // a "/" is drawn by hand here (owner's yes, 3 Dec: no library has a sunset)
 const BAR_ICONS = {
+  settings:["cog", "0 0 16 16", "<path fill=\"currentColor\" d=\"M9 3.1c.638.129 1.231.38 1.756.727l1.488-1.487 1.414 1.414L12.17 5.24c.347.524.6 1.117.73 1.754h2.105v2H12.9a5 5 0 0 1-.724 1.755l1.489 1.49-1.414 1.413-1.487-1.487A5 5 0 0 1 9 12.899V15H7v-2.1a5 5 0 0 1-1.759-.73L3.76 13.653 2.345 12.24l1.482-1.483a5 5 0 0 1-.727-1.76H1.005v-2H3.1c.13-.64.383-1.235.732-1.76L2.352 3.753 3.766 2.34l1.483 1.483A5 5 0 0 1 7 3.1V1h2zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4\"/>"],
   undo:["arrow_counterclockwise", "0 0 16 16", "<path fill=\"currentColor\" d=\"M8.458 1.014A7.001 7.001 0 1 1 1.938 11.5a1 1 0 0 1 1.732-1A5 5 0 1 0 3.419 6H5a1 1 0 0 1 0 2H1a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v1.397a7 7 0 0 1 6.458-3.383\"/>"],
   redo:["arrow_clockwise", "0 0 16 16", "<path fill=\"currentColor\" d=\"M7.542 1.014A7 7 0 0 1 14 4.397V3a1 1 0 0 1 2 0v4a1 1 0 0 1-1 1h-4a1 1 0 0 1 0-2h1.582a5 5 0 0 0-4.91-2.99 5 5 0 1 0 4.658 7.49 1 1 0 0 1 1.732 1 7.002 7.002 0 0 1-12.007.196 7 7 0 0 1 1.16-8.806 7 7 0 0 1 4.327-1.876\"/>"],
   save:["floppy_disk", "0 0 16 16", "<path fill=\"currentColor\" d=\"M7 3v3H5V3z\"/><path fill=\"currentColor\" d=\"M11.586 1a1 1 0 0 1 .707.293l2.414 2.414a1 1 0 0 1 .293.707V13a2 2 0 0 1-1.796 1.99L13 15v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4l-.204-.01A2 2 0 0 1 1 13V3a2 2 0 0 1 2-2zM5 2a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z\"/><path fill=\"currentColor\" d=\"M11 10a1 1 0 0 1 1 1v4H4v-4a1 1 0 0 1 1-1z\"/>"],
@@ -8020,8 +8100,8 @@ const readLibrary = ()=>{ let rooms=[]; try{ rooms=JSON.parse(localStorage.getIt
 let openRoom = (()=>{ try{ return localStorage.getItem(ROOM_KEY); }catch(e){ return null; } })();   // the kept room being played; null: a new room
 function setOpenRoom(id){ openRoom=id; try{ if(id) localStorage.setItem(ROOM_KEY,id); else localStorage.removeItem(ROOM_KEY); }catch(e){} }
 function roomPicture(){ drawFrame(); const src=renderer.domElement, c=document.createElement("canvas"); c.width=PICTURE_W; c.height=Math.round(PICTURE_W*src.height/src.width);
-  const g=c.getContext("2d"), sky=getComputedStyle(document.body), grad=g.createLinearGradient(0,0,0,c.height);
-  grad.addColorStop(0,sky.getPropertyValue("--sky-top")||CALM_GREY); grad.addColorStop(1,sky.getPropertyValue("--sky-horizon")||CALM_GREY);
+  const g=c.getContext("2d"), k=c.width/src.getBoundingClientRect().width, b=backdrop||{x:0,y:0,reach:1,glow:CALM_GREY,tone:CALM_GREY}, grad=g.createRadialGradient(b.x*k,b.y*k,0,b.x*k,b.y*k,b.reach*k);   // the background behind the room
+  grad.addColorStop(0,b.glow); grad.addColorStop(1,b.tone);
   g.fillStyle=grad; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.85); }
 function roomHex(){ const b=new THREE.Box3().setFromObject(room); camera.updateMatrixWorld();   // the box's outline from the corner: top, then round clockwise
   const corners=[[b.min.x,b.max.y,b.min.z],[b.max.x,b.max.y,b.min.z],[b.max.x,b.min.y,b.min.z],[b.max.x,b.min.y,b.max.z],[b.min.x,b.min.y,b.max.z],[b.min.x,b.max.y,b.max.z]];
@@ -8081,14 +8161,29 @@ function showBin(card,kept){ libraryEl.querySelectorAll(".bin").forEach(b=>b.rem
 function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(toLayout())); }catch(e){} }
 function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fromLayout(JSON.parse(s)) : null; }catch(e){ return null; } }
 
-// SECTION: LOOK -- the owner's look (OWNER_LOOK) on the renderer, its passes and the lights
+// SECTION: LOOK -- the owner's look (OWNER_LOOK and his sliders, settings) on the renderer, its passes and the lights; his slider panel,
+// opened by the gear in the bottom corner (owner 4 Dec: "add settings sliders ... readd saturation and exposure sliders")
+const settingsEl = document.getElementById("settings"), settingsButton = document.getElementById("b-settings");
+settingsButton.innerHTML=barIcon("settings"); settingsButton.onclick=toggleSettings;
+const SHAPE_SETTINGS = ["round","caps"];                     // these change the room's solids: it is built again
+async function changeSetting(key,value){ settings[key]=value; try{ localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings)); }catch(e){}
+  if(SHAPE_SETTINGS.includes(key)){ await buildRoom(); layout(); } applyOwnerLook(); render(); }
+function drawSettings(){ settingsEl.innerHTML="";
+  for(const s of SETTINGS){ const row=document.createElement("div"); row.dataset.setting=s.key; row.innerHTML=`<span>${s.label}</span>`;
+    const shown=v=>(+v).toFixed(s.step<0.1?2:s.step<1?1:0), input=Object.assign(document.createElement("input"),{type:"range",min:s.min,max:s.max,step:s.step,value:settings[s.key]}),
+      value=Object.assign(document.createElement("span"),{className:"value",textContent:shown(settings[s.key])});
+    input.oninput=()=>{ value.textContent=shown(input.value); if(!SHAPE_SETTINGS.includes(s.key)){ settings[s.key]=+input.value; applyOwnerLook(); render(); } };
+    input.onchange=()=>changeSetting(s.key,+input.value); row.append(input,value); settingsEl.appendChild(row); } }
+function toggleSettings(){ settingsEl.hidden=!settingsEl.hidden; settingsButton.classList.toggle("on",!settingsEl.hidden); if(settingsEl.hidden) return;
+  settingsEl.style.left=settingsButton.getBoundingClientRect().right+8+"px"; settingsEl.style.top="8px";   // beside the gear, over the room
+  settingsEl.style.maxHeight=innerHeight-16+"px"; drawSettings(); }
 function applyOwnerLook(){
-  renderer.toneMappingExposure=OWNER_LOOK.exposure; sun.shadow.radius=OWNER_LOOK.softness;
+  renderer.toneMappingExposure=settings.exposure; sun.shadow.radius=OWNER_LOOK.softness;
   sun.shadow.normalBias=SHADOW_TEXEL*(5+OWNER_LOOK.softness);   // past the blur's reach (softness texels) plus the 5 texels that cure it unblurred
   corners.enabled=SCREEN_EFFECTS; corners.blendIntensity=OWNER_LOOK.corners;
   glow.enabled=SCREEN_EFFECTS; glow.strength=OWNER_LOOK.glow;
   itemOutline.enabled=SCREEN_EFFECTS; itemOutline.uniforms.width.value=OWNER_LOOK.outline*renderer.getPixelRatio();
-  colourGrade.uniforms.amount.value=OWNER_LOOK.colour; colourGrade.uniforms.tint.value=OWNER_LOOK.tint;
+  colourGrade.uniforms.amount.value=settings.colour; colourGrade.uniforms.tint.value=OWNER_LOOK.tint;
   setLight(look.light); }                                    // sun, sky fill, background, lamps, bounced light
 
 // SECTION: RENDER -- fit the room, draw, ghosts
@@ -8098,7 +8193,7 @@ const ROOM_MARGIN = 1.04;                                 // the room fills the 
 // narrow screen the room fits the rest) with 3 items a row, fewer where they would be under ITEM_MIN; 3. the group buttons share the
 // shelf's whole height, GROUP_GAP apart (owner 4 Dec); 4. the room lies below the top buttons where the screen has the height for it, else they lie over its corners
 function layout(){
-  const box=new THREE.Box3().setFromObject(room), v=[]; camera.updateMatrixWorld();
+  const box=new THREE.Box3().setFromObject(room).union(new THREE.Box3().setFromObject(extras)), v=[]; camera.updateMatrixWorld();   // the room and its shadow
   for(const x of [box.min.x,box.max.x]) for(const y of [box.min.y,box.max.y]) for(const z of [box.min.z,box.max.z]) v.push(new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));
   const x0=Math.min(...v.map(p=>p.x)), x1=Math.max(...v.map(p=>p.x)), y0=Math.min(...v.map(p=>p.y)), y1=Math.max(...v.map(p=>p.y)), m=ROOM_MARGIN;
   const h=innerHeight, w=Math.round(Math.min(innerWidth-SHELF_MIN, h*(x1-x0)/(y1-y0))), shelfW=innerWidth-w, groups=Object.keys(GROUPS).length;
@@ -8109,7 +8204,7 @@ function layout(){
   const cx=(x0+x1)/2, cy=(y0+y1)/2; let hw=(x1-x0)/2*m, hh=(y1-y0)/2*m; if(hw/hh<w/h) hw=hh*w/h; else hh=hw*h/w;
   const k=h/(2*hh), tall=(y1-y0)*m*k, top=Math.min(Math.max((h-tall)/2,BUTTON_BAND),h-tall);   // px: the room's height, its top edge
   const ty=y1+(m-1)/2*(y1-y0)+top/k;
-  Object.assign(camera,{left:cx-hw,right:cx+hw,top:ty,bottom:ty-2*hh}); camera.updateProjectionMatrix();
+  Object.assign(camera,{left:cx-hw,right:cx+hw,top:ty,bottom:ty-2*hh}); camera.updateProjectionMatrix(); paintBackground();
 }
 function ghostOf(it,mat){ const g=instance(it.id); g.traverse(m=>{ if(m.isMesh){ m.material=mat; m.castShadow=false; m.raycast=()=>{}; } }); return g; }
 function render(){

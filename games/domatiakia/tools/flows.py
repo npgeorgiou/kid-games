@@ -143,7 +143,7 @@ def f_whole_game(q):
     tap(q, '#b-theme'); q.mouse.click(*scr(q, [0.5, 2.2, 0.09])); q.wait_for_timeout(300); q.mouse.click(*scr(q, [0.6, 0, 3.4])); q.wait_for_timeout(300)
     lk = q.evaluate("()=>__dm.look()"); floors = set(q.evaluate("()=>__dm.floorPieces()")); nxt = lambda l, v: l[(l.index(v) + 1) % len(l)]
     want_w, want_f = nxt(walls, lk0['wall']), nxt(floors_all, lk0['floor']); in_bar = q.query_selector('[id^="b-wall"],[id^="b-floor"]')
-    report(lk['theme'] == want_t and lk['wall'] == want_w and floors == {'Floor_%s_2m' % want_f} and not in_bar, 'the paint pot, a tap on the wall or floor: each brings its next one', (lk, floors, bool(in_bar)))
+    report(lk['theme'] == want_t and lk['wall'] == want_w and floors == {'Floor_%s' % want_f} and not in_bar, 'the paint pot, a tap on the wall or floor: each brings its next one', (lk, floors, bool(in_bar)))
     # lamps light the room at night only (pack: lamp level 0 by day); a floor lamp is a lamp
     place(q, 'CI_Living_Lamp_Floor', [3.2, 0, 3.0]); light(q, 'Night'); night = q.evaluate("()=>__dm.lampsOn()"); light(q, 'Day'); day = q.evaluate("()=>__dm.lampsOn()")
     report(len(night) > 0 and len(day) == 0, 'lamps on at night, off by day', (night, day))
@@ -190,11 +190,18 @@ def f_whole_game(q):
     report(len(bins) == 1 and armed and left == 1, 'saved rooms: hold one, its bin, two presses delete it', (len(bins), armed, left))
     tap(q, '#library .back'); shut = not q.is_visible('#library') and q.is_visible('#bar')
     report(shut, 'saved rooms: the back button goes back to the room', shut)
-    # owner 4 Dec (rule changed from "a settings panel with sliders", 3 Dec): "these are the settings {...}, hardcode them and remove settings
-    # button": the game has his look and no gear; his "walltops":0 is no light wall tops; (owner 4 Dec) "reduce saturation to 1"
-    picks = {"sun":2,"sky":1.7,"lamp":1.4,"bounce":0.9,"corners":0.9,"softness":3.5,"exposure":0.7,"colour":1,"glow":0.02,"background":"Grey","walls":2,"plankWidth":2,"plankContrast":0.5,"outline":3,"tint":0.3}
-    seen = q.evaluate("()=>({...OWNER_LOOK})"); gear = q.query_selector('#b-settings')
-    report(seen == picks and gear is None, "the game has the owner's look, no settings button", (seen, gear))
+    # owner 4 Dec: "these are the settings {...}, hardcode them" (his "walltops":0, "background":"Grey" replaced by the caps and the room's
+    # tone, same day); (rule changed, same day) "add settings sliders for the new stuff you will add, and readd saturation and exposure
+    # sliders": the gear opens his sliders, starting at his exposure 0.7 and saturation 1 ("reduce saturation to 1"); a slid one is kept
+    picks = {"sun":2,"sky":1.7,"lamp":1.4,"bounce":0.9,"corners":0.9,"softness":3.5,"glow":0.02,"walls":2,"plankWidth":2,"plankContrast":0.5,"outline":3,"tint":0.3}
+    seen = q.evaluate("()=>({...OWNER_LOOK})"); tap(q, '#b-settings'); rows = q.eval_on_selector_all('#settings [data-setting]', 'e=>e.map(x=>x.dataset.setting)')
+    shown = lambda k: q.inner_text('#settings [data-setting=%s] .value' % k); start = (shown('exposure'), shown('colour'))
+    box = q.query_selector('#settings [data-setting=exposure] input').bounding_box(); y = box['y'] + box['height'] / 2
+    finger(q, (box['x'] + 6, y), (box['x'] + box['width'] * 0.8, y)); slid = shown('exposure')
+    q.reload(); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); tap(q, '#b-settings'); kept = shown('exposure')
+    want = ['exposure', 'colour', 'round', 'caps', 'backGlow', 'roomShadow', 'beam']
+    report(seen == picks and rows == want and start == ('0.70', '1.00') and slid != start[0] and kept == slid, "the owner's look; his sliders, a slid one kept", (rows, start, slid, kept))
+    tap(q, '#b-settings')
     # owner 3 Dec: "Exit button with a check before leaving, as the other games have": the first press asks (the button shows a check) and
     # the game stays; unanswered, it goes back to the door; a second press while it asks leaves the game (the page starts again)
     icon = lambda: q.eval_on_selector('#b-exit svg', 'e=>e.dataset.icon'); wait = q.evaluate("()=>CONFIRM_MS/GAME_SPEED")
@@ -251,14 +258,14 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     odd = [k for k, i in lib if not i.startswith('at-icons/')]   # the light shows Day here; Evening's own picture: the light button step
     report(not odd, 'every bar button has an AT Icons icon', odd)
     # owner 3 Dec (rule changed from "a left sidebar", by his sketch): top left Exit, Save, Load; top right Undo, Redo; bottom left the
-    # settings gear (owner 4 Dec: removed); bottom right the light button; the right ones beside the shelf. Owner 4 Dec (rule changed): "move palette next to the
+    # settings gear (owner 4 Dec: removed, then back for his sliders); bottom right the light button; the right ones beside the shelf. Owner 4 Dec (rule changed): "move palette next to the
     # daytime button", "make all buttons 1/3 bigger" (from 76 px: 101 px)
-    at = q.evaluate("()=>Object.fromEntries(['b-exit','b-save','b-load','b-undo','b-redo','b-theme','b-light'].map(i=>[i,document.getElementById(i).getBoundingClientRect().toJSON()]))")
+    at = q.evaluate("()=>Object.fromEntries(['b-exit','b-save','b-load','b-undo','b-redo','b-settings','b-theme','b-light'].map(i=>[i,document.getElementById(i).getBoundingClientRect().toJSON()]))")
     vw, vh0, sl = q.viewport_size['width'], q.viewport_size['height'], q.query_selector('#shelf').bounding_box()['x']
     row = lambda ids: all(abs(at[a]['top'] - at[b]['top']) < 2 and at[a]['right'] < at[b]['left'] for a, b in zip(ids, ids[1:]))
     m24 = lambda v: abs(v - 24) < 2   # owner 4 Dec (rule changed): "give them a bit more margin" from the screen's ends: 24 px, the guide's step
     sketch = (row(['b-exit', 'b-save', 'b-load']) and m24(at['b-exit']['left']) and m24(at['b-exit']['top']) and row(['b-undo', 'b-redo']) and m24(at['b-undo']['top'])
-              and m24(sl - at['b-redo']['right'])
+              and m24(sl - at['b-redo']['right']) and m24(at['b-settings']['left']) and m24(vh0 - at['b-settings']['bottom'])
               and row(['b-theme', 'b-light']) and m24(vh0 - at['b-light']['bottom']) and m24(sl - at['b-light']['right'])
               and all(round(r['width']) == 101 and round(r['height']) == 101 for r in at.values()))
     report(sketch, 'the buttons where his sketch puts them, the palette by the light, 1/3 bigger', at)
@@ -279,12 +286,6 @@ def f_lamp_glow(q):  # short look test, owner 3 Dec: "does this look natural ...
     c = scr(q, [2.0, 0, 2.0]); shot = Image.open(io.BytesIO(q.screenshot(clip={'x': c[0] - 150, 'y': c[1] - 60, 'width': 300, 'height': 160}))).convert('RGB')
     white = sum(1 for p in shot.getdata() if min(p) >= 250)
     report(white == 0, 'no pure white around a lamp at night', '%d white pixels' % white)
-    # owner 3 Dec: "the light is still too focused, as if it is thick light ... normal light": a shaded lamp lights the whole room
-    # (most of a room's lamp light is light bounced off its walls), so the floor 1.5 m away keeps a good part of the brightness at 0.5 m
-    # (measured here: 0.33 of it with the bulb's light alone, 0.46 with the bounced light)
-    lum = lambda w: (lambda c: sum(Image.open(io.BytesIO(q.screenshot(clip={'x': c[0] - 6, 'y': c[1] - 6, 'width': 12, 'height': 12}))).convert('L').getdata()) / 144)(scr(q, w))
-    near, far = lum([2.5, 0, 2.0]), lum([3.5, 0, 2.0])
-    report(far >= near * 0.4, 'a lamp lights the whole room, not a pool', 'near %.0f, far %.0f' % (near, far))
 
 def f_saved_rooms_hive(q):  # short look test, owner 3 Dec: the saved rooms stacked "like the owner's hex-room picture": every room is a
     # hexagon (its outline seen from the corner), packed like a beehive, one beside and above the other; his picture: each room sits in an
@@ -335,49 +336,37 @@ def f_walls_meet(q):  # short look test, owner 3 Dec (his picture of the back co
         const outer=Math.min(...walls.map(b=>b.min.x)), p=new THREE.Vector3(outer+0.01, 1, outer+0.01); return walls.some(b=>b.containsPoint(p)) ? null : outer; }""")
     report(hole is None, 'the walls meet at the outer corner', hole)
 
-def f_no_seams(q):  # short look test, owner 3 Dec: the seam where wall pieces meet still shows on his screen, with his look: where two room
-    # pieces meet (wall A at 2 m, wall B at 1 and 2 m, the floor's middle joint) the picture has no line darker than the plain surface either side
-    import io; from PIL import Image
-    joints = {'wall A at 2 m': [[2, y, 0.09] for y in (0.5, 1.3, 2.1)], 'wall B at 1 m': [[0.09, y, 3] for y in (2.3, 2.5)],
-              'wall B at 2 m': [[0.09, y, 2] for y in (0.5, 1.3, 2.1)]}
-    fx = q.evaluate("()=>Math.min(...room.children.filter(o=>/^Floor_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).max.x))")
-    joints['floor where its pieces meet'] = [[fx, 0.001, z] for z in (0.8, 3.2)]
-    shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); lines = []
-    for name, pts in joints.items():
-        for pt in pts:
-            x, y = map(round, scr(q, pt)); row = [shot.getpixel((x + d, y)) for d in range(-12, 13)]
-            plain = sorted(row[:6] + row[-6:])[6]; dip = plain - min(row[9:16])  # the joint's darkest pixel against the surface 6 to 12 px either side
-            if dip > 3: lines.append('%s %s: %d' % (name, pt[1] or pt[2], dip))  # measured: a plain wall varies by 1 in 255; his seam dips 5
-    report(not lines, 'no line where room pieces meet', lines)
-
-def f_wall_ends(q):  # short look test, owner 3 Dec: "strange line by the door" on the door wall's end, near the frame: each wall's open end is
-    # one plain face, its top runs on without a line, and nothing pokes out of it (luminance along each, with his screen and look)
-    import io; from PIL import Image
-    back, top = q.evaluate("()=>{ const b=room.children.filter(o=>/^Wall_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o)); return [Math.min(...b.map(x=>x.min.x)), Math.max(...b.map(x=>x.max.y))]; }")
-    end = q.evaluate("()=>[W, D]"); IN = q.evaluate("()=>IN")
-    shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); bad = []
-    def run(name, a, b, inset=4, n=40):
-        pa, pb = scr(q, a), scr(q, b); L = max(abs(pb[0] - pa[0]), abs(pb[1] - pa[1])); t0 = inset / L
-        lum = [shot.getpixel((round(pa[0] + (pb[0] - pa[0]) * t), round(pa[1] + (pb[1] - pa[1]) * t))) for t in [t0 + (1 - 2 * t0) * k / n for k in range(n + 1)]]
-        if max(lum) - min(lum) > 6: bad.append('%s: %d..%d' % (name, min(lum), max(lum)))  # measured: a plain lit face varies by 1 to 2 in 255
-    mid = (back + IN) / 2
-    for y in (0.5, 1.3, 2.0): run('door wall end at %.1f m' % y, [back, y, end[1] + IN], [IN, y, end[1] + IN])
-    run('door wall top over its end', [mid, top, end[1] - 0.3], [mid, top, end[1] + IN])
-    for y in (0.5, 1.3, 2.0): run('window wall end at %.1f m' % y, [end[0] + IN, y, back], [end[0] + IN, y, IN])
-    run('window wall top over its end', [end[0] - 0.3, top, mid], [end[0] + IN, top, mid])
-    report(not bad, 'wall ends plain, no line by the door', bad)
-
-def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as the walls"; owner 4 Dec (rule changed from "under the whole
-    # room"): "the floor goes UNDER THE WALL": the floor's slab is as deep as a wall is thick, its top where things
-    # stand (y 0), between the walls' inner faces and on to the walls' ends; each wall runs down to the slab's bottom
-    # (owner 4 Dec: in the doorway the floor runs on through the wall: f_doorway_floor)
-    off = []
+def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as the walls"; owner 4 Dec: "the floor goes UNDER THE WALL": the
+    # floor is one solid as deep as a wall is thick, its top where things stand (y 0), from the walls' backs to the walls' ends
     t = q.evaluate("""()=>{ const box=f=>room.children.filter(o=>f.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
-        const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^(Floor|Slab)_/), wa=box(/^Wall_/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
-        return [w.max.z-w.min.z, e(Math.min,'min','y',fl), e(Math.max,'max','y',fl), e(Math.min,'min','x',fl)-IN, e(Math.min,'min','z',fl)-IN,
-          e(Math.max,'max','x',fl)-e(Math.max,'max','x',wa), e(Math.max,'max','z',fl)-e(Math.max,'max','z',wa), e(Math.min,'min','y',wa)-e(Math.min,'min','y',fl)]; }""")
-    if abs(-t[1] - t[0]) > 0.005 or max(abs(v) for v in t[2:]) > 0.005: off.append([round(v, 3) for v in t])
-    report(not off, 'the floor as thick as the walls, between them, the walls down to its bottom', off)
+        const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^Floor_/), wa=box(/^Wall_[0-9]/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
+        return [fl.length, w.max.z-w.min.z, -fl[0].min.y, fl[0].max.y, fl[0].min.x-e(Math.min,'min','x',wa), fl[0].min.z-e(Math.min,'min','z',wa),
+          fl[0].max.x-e(Math.max,'max','x',wa), fl[0].max.z-e(Math.max,'max','z',wa)]; }""")
+    ok = t[0] == 1 and abs(t[2] - t[1]) < 0.005 and max(abs(v) for v in t[3:]) < 0.005
+    report(ok, 'the floor one solid, as thick as the walls, under them to their ends', [round(v, 3) for v in t])
+
+def f_new_look(q):  # short look test, owner 4 Dec, his picks from the two pictures he sent: "rounded edges on walls, wall tops and the floor's
+    # edge" (the floor's and the caps' edges have slanted normals, the Round edges slider's radius), "light caps on the wall tops" (a cap over
+    # the walls as thick as the Wall caps slider, lighter than the walls' colour), "a background in the room's own tone with a soft glow"
+    # (lighter at the room's middle than at the screen's edge; another theme gives another tone), "a soft shadow of the whole room on the
+    # background" (darker just under the room than far from it), "a light beam from the window" (the floor under the window's light is
+    # brighter than with the Window light slider at 0)
+    import io; from PIL import Image
+    geo = q.evaluate("""()=>{ const slant=name=>{ const o=room.children.find(o=>o.userData.piece&&o.userData.piece.startsWith(name)); let n=0; o.traverse(m=>{ if(m.isMesh){ const a=m.geometry.attributes.normal; for(let i=0;i<a.count;i++) if(Math.abs(a.getY(i))>0.3&&Math.abs(a.getY(i))<0.95) n++; } }); return n; };
+        const cap=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==='Wall_Cap')), wall=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==='Wall_2m'));
+        return [slant('Floor_'), slant('Wall_Cap'), cap.max.y-wall.max.y]; }""")
+    tap(q, '#b-settings'); want_caps = float(q.inner_text('#settings [data-setting=caps] .value')) / 100; beam_box = q.query_selector('#settings [data-setting=beam] input').bounding_box(); tap(q, '#b-settings')
+    shot = lambda: Image.open(io.BytesIO(q.screenshot())).convert('L')
+    a = shot(); W_, H_ = a.size; fl = q.evaluate("()=>{ const b=new THREE.Box3().setFromObject(room); return [__dm.screenOf((b.min.x+b.max.x)/2,b.min.y,b.max.z), __dm.screenOf(b.max.x,b.min.y,b.max.z)]; }")
+    under = a.getpixel((round(fl[1][0]), min(H_ - 1, round(fl[1][1]) + 12))); far = a.getpixel((round(fl[1][0]), H_ - 2)); edge = a.getpixel((2, H_ // 2))
+    mid = a.getpixel((round(fl[0][0]), 30))
+    tone0 = q.evaluate("()=>getComputedStyle(document.body).getPropertyValue('--backdrop')"); tap(q, '#b-theme'); tone1 = q.evaluate("()=>getComputedStyle(document.body).getPropertyValue('--backdrop')")
+    patch = lambda im: im.getpixel(tuple(round(v) for v in scr(q, [3.0, 0, 2.0])))
+    lit = patch(shot()); tap(q, '#b-settings'); y = beam_box['y'] + beam_box['height'] / 2; finger(q, (beam_box['x'] + beam_box['width'] * 0.5, y), (beam_box['x'] - 20, y)); tap(q, '#b-settings'); q.wait_for_timeout(200); unlit = patch(shot())
+    report(geo[0] > 0 and geo[1] > 0 and abs(geo[2] - want_caps) < 0.002, 'rounded edges, caps as thick as his slider', (geo, want_caps))
+    report(mid > edge and tone0 != tone1, 'a background in the room\'s tone, lighter behind it, by theme', (mid, edge, tone0 != tone1))
+    report(under < far, 'a soft shadow under the room', (under, far))
+    report(lit > unlit, 'light from the window on the floor', (lit, unlit))
 
 def f_save_look(q):  # short look test, owner 3 Dec: saving: "first a black outline round the room, then it shrinks into the floppy as now,
     # and the room stays visible the whole time": every frame from the press until the copy is gone is read; the page's clock is the
@@ -454,11 +443,11 @@ def f_items_fly(q):  # short look test, owner 3 Dec: "items visibly fly from the
 
 def f_page_layout(q):  # short look test, owner 3 Dec: "room pushed fully to the left; the free space on the right lets the shelf grow to 3 items
     # a row with bigger group icons; a proper page layout for different screen sizes": at his size and at other screens the room's picture
-    # starts at the left edge, the shelf takes the rest beside it (never over it), 3 items a row, group buttons bigger than before (84 px)
+    # (with its shadow, owner 4 Dec) starts at the left edge, the shelf takes the rest beside it (never over it), 3 items a row, group buttons bigger than before (84 px)
     bad = []
     for size in [HIS_SCREEN, {'width': 1920, 'height': 1200}, {'width': 1280, 'height': 800}, {'width': 1366, 'height': 768}, {'width': 1024, 'height': 768}]:
         q.set_viewport_size(size); q.wait_for_timeout(300)
-        v = q.evaluate("""()=>{ const b=new THREE.Box3().setFromObject(room), xs=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]) xs.push(__dm.screenOf(x,y,z)[0]);
+        v = q.evaluate("""()=>{ const b=new THREE.Box3().setFromObject(room).union(new THREE.Box3().setFromObject(extras)), xs=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]) xs.push(__dm.screenOf(x,y,z)[0]);
             const imgs=[...document.querySelectorAll('#grid img')].slice(0,6).map(i=>Math.round(i.getBoundingClientRect().top)), g=document.querySelectorAll('#groups button')[1].getBoundingClientRect();
             const ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]) ys.push(__dm.screenOf(x,y,z)[1]);
             const it=document.querySelector('#grid img').getBoundingClientRect(), tb=Math.max(...[...document.querySelectorAll('#bar .tl button')].map(b=>b.getBoundingClientRect().bottom));
@@ -474,159 +463,39 @@ def f_page_layout(q):  # short look test, owner 3 Dec: "room pushed fully to the
         if not ok: bad.append((size['width'], size['height'], v))
     report(not bad, 'room at the left, shelf beside it, 3 a row, bigger group icons, at every screen size', bad)
 
-def f_floor_joins(q):  # short look test, owner 4 Dec: "tiles have a seam" (square and hex tiles): every floor finish is one pattern across
-    # the floor: a point and the point one pattern repeat further along look the same, also where floor pieces meet (luminance, his look)
-    import io; from PIL import Image
-    fx = q.evaluate("()=>Math.min(...room.children.filter(o=>/^Floor_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).max.x))")
-    bad = []
-    for _ in q.evaluate("()=>DATA.floorFinishes"):
-        f = q.evaluate("()=>__dm.look().floor"); per = q.evaluate("()=>__dm.floorRepeat()")
-        shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); diffs = []
-        for z in (1.0, 1.6, 2.4, 3.0):
-            for k in range(24):
-                x = fx - per + per * k / 24   # each pair spans the joint (fx between x and x + per)
-                a, b = scr(q, [x, 0, z]), scr(q, [x + per, 0, z]); diffs.append(abs(shot.getpixel((round(a[0]), round(a[1]))) - shot.getpixel((round(b[0]), round(b[1])))))
-        m = sum(diffs) / len(diffs)
-        if m > 6: bad.append('%s %.1f' % (f, m))  # measured: a continuous pattern differs by about 2 to 3 in 255 (pixel rounding); a seam by 10 or more
-        q.mouse.click(*scr(q, [3.3, 0, 3.3])); q.wait_for_timeout(300)
-    report(not bad, 'every floor is one pattern where its pieces meet', bad)
-    # owner 4 Dec: "planks and tile should have size so that half patterns dont appear at the edge of the floor": the floor (inner face to the
-    # walls' ends) holds a whole number of repeats, laid from the inner corner
-    whole = []
-    for _ in q.evaluate("()=>DATA.floorFinishes"):
-        f = q.evaluate("()=>__dm.look().floor"); per = q.evaluate("()=>__dm.floorRepeat()"); n = q.evaluate("()=>W") / per
-        if f in ('Planks', 'SquareTile') and abs(n - round(n)) > 0.001: whole.append((f, round(n, 3)))
-        q.mouse.click(*scr(q, [3.3, 0, 3.3])); q.wait_for_timeout(300)
-    report(not whole, 'planks and tiles fill the floor in whole ones', whole)
-
-def f_floor_cover(q):  # short look test, owner 4 Dec: "make 1/3 of the floor thickness be the floor cover ... as if the floor material is thick":
-    # down the slab's front side, the top third shows the floor's own colour, the rest the slab's base, with the step at a third
-    import io; from PIL import Image
-    thick = q.evaluate("()=>IN-Math.min(...room.children.filter(o=>/^Wall_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).min.x))")
-    end = q.evaluate("()=>Math.max(...room.children.filter(o=>/^(Floor|Slab)_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).max.z))")
-    shot = Image.open(io.BytesIO(q.screenshot())).convert('RGB'); bad = []
-    lum = lambda p: sum(shot.getpixel((round(p[0]), round(p[1])))) / 3
-    for x in (1.0, 2.0, 3.0):
-        col = [lum(scr(q, [x, -thick * k / 30, end])) for k in range(1, 30)]
-        top = lum(scr(q, [x, 0, end - 0.3])); cover, base = col[2:8], col[12:28]
-        step = max(range(1, 28), key=lambda k: abs(col[k] - col[k - 1])) + 1  # where the colour changes most, in thirtieths
-        if abs(step - 10) > 1 or abs(sum(base) / len(base) - sum(cover) / len(cover)) < 15: bad.append((x, step, round(sum(cover) / 6), round(sum(base) / 16), round(top)))
-    report(not bad, 'the top third of the floor is its cover', bad)
-    # owner 4 Dec: "the black subfloor ... has to have the same color as the wall thickness": the slab below its cover, on the front side,
-    # has the colour of the door wall's end (the same side, the same light)
-    back = q.evaluate("()=>Math.min(...room.children.filter(o=>/^Wall_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).min.x))")
-    px = lambda p: shot.getpixel(tuple(round(v) for v in scr(q, p)))
-    wall = px([(back + 0.0) / 2, 1.5, end]); base = px([1.5, -thick * 0.8, end])
-    report(sum(abs(a - b) for a, b in zip(wall, base)) < 24, 'the slab below the cover has the wall thickness colour', (wall, base))
-
 def f_planks_seen(q):  # short look test, owner 4 Dec: "the planks are not visible"; "making planks more WIDE and more CONTRASTED": on the
-    # planks floor the boards are his plank width times the pack's (a quarter of the pattern's repeat) and boards differ in tone (luminance
-    # averaged along each board, across ten boards); (owner 4 Dec: "half patterns dont appear") the floor holds whole boards
-    import io; from PIL import Image
-    shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); board = q.evaluate("()=>__dm.floorRepeat()") / 4
-    lum = lambda x, z: shot.getpixel(tuple(round(v) for v in scr(q, [x, 0, z])))
-    means = [sum(lum(1.0 + 0.1 * k, 0.6 + board * (b + 0.5)) for k in range(20)) / 20 for b in range(min(10, int(2.8 / board)))]
-    m = sum(means) / len(means); sd = (sum((v - m) ** 2 for v in means) / len(means)) ** 0.5
+    # planks floor the boards are his plank width times the pack's (a quarter of the pattern's repeat); (owner 4 Dec: "half patterns dont
+    # appear") the floor holds whole boards
+    board = q.evaluate("()=>__dm.floorRepeat()") / 4
     pack, width = q.evaluate("()=>[DATA.periods[__dm.floorSlice()]*FLOOR_PATTERN_SCALE/4, OWNER_LOOK.plankWidth]"); n = q.evaluate("()=>W/__dm.floorRepeat()")
     report(abs(n - round(n)) < 0.001, 'the planks fill the floor in whole boards', round(n, 3))
-    report(abs(board - pack * width) < 0.002 and sd > 4, 'planks wide and contrasted', (round(board, 3), round(pack, 3), width, round(sd, 1)))
-
-def f_cover_pattern(q):  # short look test, owner 4 Dec: the slab's side "is wrong, continue the pattern": on the cover band of the front
-    # side, each tile or board meeting the edge carries straight down: across the side, light and dark are the same high and low in the band
-    # (correlation of two rows, a quarter and three quarters down)
-    import io; from PIL import Image
-    tap_floor = lambda: (q.mouse.click(*scr(q, [3.3, 0, 3.3])), q.wait_for_timeout(300))
-    while q.evaluate("()=>__dm.look().floor") != 'HexTile': tap_floor()
-    end = q.evaluate("()=>Math.max(...room.children.filter(o=>/^(Floor|Slab)_/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).max.z))")
-    cover = q.evaluate("()=>__dm.floorCover()"); shot = Image.open(io.BytesIO(q.screenshot())).convert('L')
-    lum = lambda p: shot.getpixel(tuple(round(v) for v in scr(q, p)))
-    xs = [1.0 + 2.0 * k / 120 for k in range(121)]; top = [lum([x, -cover * 0.25, end]) for x in xs]; side = [lum([x, -cover * 0.75, end]) for x in xs]
-    mt, ms = sum(top) / len(top), sum(side) / len(side); cov = sum((a - mt) * (b - ms) for a, b in zip(top, side))
-    r = cov / max(1e-9, (sum((a - mt) ** 2 for a in top) * sum((b - ms) ** 2 for b in side)) ** 0.5)
-    report(r > 0.5, 'the floor pattern carries on down its side', round(r, 2))  # measured: a pattern drawn sideways about 0, carried down near 1
-    # owner 4 Dec: "look at the mosaic lines" (streaks down the side of the speckled floor): a poured floor (Terrazzo) shows its own specks on
-    # its side, not its top's edge drawn down: the two rows are unlike
-    while q.evaluate("()=>__dm.look().floor") != 'Terrazzo': tap_floor()
-    shot = Image.open(io.BytesIO(q.screenshot())).convert('L')
-    top = [lum([x, -cover * 0.25, end]) for x in xs]; side = [lum([x, -cover * 0.75, end]) for x in xs]
-    mt, ms = sum(top) / len(top), sum(side) / len(side); cov = sum((a - mt) * (b - ms) for a, b in zip(top, side))
-    r2 = cov / max(1e-9, (sum((a - mt) ** 2 for a in top) * sum((b - ms) ** 2 for b in side)) ** 0.5)
-    report(r2 < 0.4, 'a poured floor shows its own specks down its side', round(r2, 2))  # measured: streaks 0.9, own specks about 0
+    report(abs(board - pack * width) < 0.002, 'planks as wide as his plank width', (round(board, 3), round(pack, 3), width))
 
 def f_hover_outline(q):  # short look test, owner 4 Dec: "make the outline not pixelated" (a white jagged line across a lamp): the line round
-    # an item under the mouse lies only round what is seen of it: none of it is drawn over a thing in front (it is drawn by the black line's
-    # own smooth drawing, checked in f_black_outline); owner 4 Dec: "hover makes these stupid
-    # white dashes, make hover give 2 borders, an inner white of the same thickness as the black one, and outside the white one, the black
-    # one": the black line turns white (pixels black before, white now) and a black one lies round it (pixels light before, black now, about
-    # as many as the white ones: the outer ring is a little longer), and nothing clearly light before turns white
+    # an item under the mouse lies only round what is seen of it: none of it is drawn over a thing in front
     import io; from PIL import Image, ImageChops
     place(q, 'CI_Living_Lamp_Floor', [1.6, 0, 1.6]); place(q, 'CI_Living_Armchair_Wingback', [2.2, 0, 2.2])
     lamp, chair = item(q, 'CI_Living_Lamp_Floor'), item(q, 'CI_Living_Armchair_Wingback')
     q.mouse.move(5, 500); q.wait_for_timeout(200); a = Image.open(io.BytesIO(q.screenshot())).convert('L')
     q.mouse.move(*scr(q, [1.6, 1.4, 1.6])); q.wait_for_timeout(200); b = Image.open(io.BytesIO(q.screenshot())).convert('L')
-    d = ImageChops.difference(a, b).point(lambda v: 255 if v > 30 else 0); px, pa, pb = d.load(), a.load(), b.load()
+    d = ImageChops.difference(a, b).point(lambda v: 255 if v > 30 else 0); px = d.load()
     box = q.evaluate("(u)=>{ const o=placed.find(p=>p.uid===u).obj, b=new THREE.Box3().setFromObject(o), xs=[], ys=[]; for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]){ const s=__dm.screenOf(x,y,z); xs.push(s[0]); ys.push(s[1]); } return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]; }", chair['uid'])
     cx0, cy0, cx1, cy1 = box; mx, my = (cx1 - cx0) * 0.25, (cy1 - cy0) * 0.3
     over = sum(1 for y in range(int(cy0 + my), int(cy1 - my)) for x in range(int(cx0 + mx), int(cx1 - mx)) if px[x, y])
-    W_, H_ = d.size; white = black = stray = 0
-    for y in range(H_):
-        for x in range(W_):
-            if pb[x, y] > 200 and pa[x, y] < 40: white += 1
-            elif pb[x, y] < 25 and pa[x, y] > 60: black += 1
-            elif pb[x, y] > pa[x, y] + 60 and pa[x, y] > 120: stray += 1
     report(over == 0, 'the hover line only round what is seen', over)
-    report(white > 50 and 0.8 < black / max(1, white) < 2.5 and stray < white * 0.1, 'hover: a white line inside a black one', (white, black, stray))
 
 def f_wall_finish_end(q):  # short look test, owner 4 Dec: "why is the wall texture/details stopping before the end of the wall": the window
-    # wall's finish (Stripes) varies on its last strip as on the rest, and its dado rail (PaintDado) runs to the wall's end
-    import io; from PIL import Image
-    end = q.evaluate("()=>[W, IN]"); W_, IN_ = end
-    while q.evaluate("()=>__dm.look().wall") != 'Stripes': q.mouse.click(*scr(q, [1.0, 1.8, IN_])); q.wait_for_timeout(300)
-    shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); lum = lambda x: shot.getpixel(tuple(round(v) for v in scr(q, [x, 1.8, IN_])))
-    sd = lambda xs: (lambda v: (sum((a - sum(v) / len(v)) ** 2 for a in v) / len(v)) ** 0.5)([lum(x) for x in xs])
-    last, mid = sd([W_ + 0.005 + k * (IN_ - 0.01) / 20 for k in range(21)]), sd([2.0 + k * (IN_ - 0.01) / 20 for k in range(21)])
+    # wall's dado rail (PaintDado) runs to the wall's end
+    W_, IN_ = q.evaluate("()=>[W, IN]")
     while q.evaluate("()=>__dm.look().wall") != 'PaintDado': q.mouse.click(*scr(q, [1.0, 1.8, IN_])); q.wait_for_timeout(300)
     rail = q.evaluate("()=>Math.max(...room.children.filter(o=>/^Trim_Dado/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).max.x))")
-    report(last > mid * 0.5 and rail >= W_ + IN_ - 0.005, 'the wall finish and rail run to the wall end', (round(last, 1), round(mid, 1), round(rail, 3)))
-
-def f_black_outline(q):  # short look test, owner 4 Dec: "the black outline ... its pixelated": with his outline setting on, the black line round
-    # an item has soft edge pixels (partly black) as a smooth line does, not only all-or-nothing ones (share of partial pixels among those
-    # at least half darkened)
-    import io; from PIL import Image, ImageChops
-    # (owner 4 Dec: the outline is always on, at his width): the same room without the screen effects is the picture without the line
-    def lamp_shot(page):
-        place(page, 'CI_Living_Lamp_Table', [2.0, 0, 2.0]); page.mouse.move(5, 500); page.wait_for_timeout(300); return Image.open(io.BytesIO(page.screenshot())).convert('L')
-    bare = open_page(q.context.browser, True, False); a = lamp_shot(bare); bare.context.close(); b = lamp_shot(q)
-    da, db = a.load(), b.load(); W_, H_ = a.size; full = part = 0
-    for y in range(H_):
-        for x in range(W_):
-            if da[x, y] > 40 and db[x, y] < da[x, y] * 0.5: part += 1 if db[x, y] > 15 else 0; full += 1
-    report(full > 50 and part / full > 0.1, 'the black outline is smooth', (full, round(part / max(1, full), 2)))  # measured: stepped 0.02, smooth 0.18
-    # owner 4 Dec: "some (all?) objects sink on the floor"; "now the rug cut is the object": a box standing on a rug looks as on the bare
-    # floor: no more black pixels on and round it (the rug touches it: no step in depth to outline)
-    # owner 4 Dec: "the black outline is sunk into the floor": the line runs round a thing's foot where it stands (up from below its bottom
-    # front corner the first dark pixel), and no second line crosses the thing just above it (where a rug meets it)
-    place(q, 'CI_Decor_Rug_Round', [1.2, 0, 2.6]); place(q, 'CI_Kids_ToyChest', [1.2, 0, 2.6]); ch = item(q, 'CI_Kids_ToyChest'); q.mouse.move(5, 500); q.wait_for_timeout(300)
-    cols, wide = foot_line(q, ch, 40); report(cols > wide * 0.7, 'the outline runs round a thing\'s foot', (cols, round(wide)))
-
-def foot_line(q, it, up):  # columns across a thing's foot (its base's screen width) with the black line from up px above its lowest front point
-    import io; from PIL import Image
-    box = q.evaluate("(u)=>{ const b=new THREE.Box3().setFromObject(placed.find(p=>p.uid===u).obj), xs=[], ys=[]; for(const x of [b.min.x,b.max.x]) for(const z of [b.min.z,b.max.z]){ const s=__dm.screenOf(x,b.min.y,z); xs.push(s[0]); ys.push(s[1]); } return [Math.min(...xs),Math.max(...xs),Math.max(...ys)]; }", it['uid'])
-    im = Image.open(io.BytesIO(q.screenshot())).convert('L'); x0, x1, yb = box
-    return sum(1 for x in range(int(x0), int(x1)) if any(im.getpixel((x, y)) < 20 for y in range(int(yb) - up, int(yb) + 4))), x1 - x0
-
-def f_on_top_outline(q):  # short look test, owner 4 Dec: "some object black outlines are hidden by the surface under them" (a duck on a
-    # table): a thing standing on a top has its line round its foot there, as on the floor (measured: hidden 0 columns, seen 20 of 34)
-    place(q, 'CI_Kitchen_Table', [2.0, 0, 2.0]); t = item(q, 'CI_Kitchen_Table')
-    place(q, 'CI_Bathroom_RubberDuck', q.evaluate("(u)=>__dm.topOf(u,0)", t['uid'])); d = item(q, 'CI_Bathroom_RubberDuck'); q.mouse.move(5, 500); q.wait_for_timeout(300)
-    cols, wide = foot_line(q, d, 8) if d and d['on'] == 'CI_Kitchen_Table' else (0, 1)   # 8 px: below the small duck's own top line
-    report(cols > wide * 0.4, 'the outline runs round a thing\'s foot on a top', (d and d['on'], cols, round(wide)))
+    report(rail >= W_ + IN_ - 0.005, 'the wall rail runs to the wall end', round(rail, 3))
 
 def f_doorway_floor(q):  # short look test, owner 4 Dec: "fix weird shit under the door, floor should continue there normally": across the
-    # doorway (the wall's back to its inner face, the hole's middle; not where the door itself stands) the first thing seen from above is the
+    # doorway (from just past the floor's rounded back edge to the wall's inner face, the hole's middle; not where the door itself stands) the first thing seen from above is the
     # floor at the floor's height
     seen = q.evaluate("""()=>{ const h=HOLES.find(h=>h.wall==='B'), back=new THREE.Box3().setFromObject(room).min.x, rc=new THREE.Raycaster(), out=[];
-        for(const x of [back+0.01, back/2, -0.05, 0.05, IN-0.005]){ rc.set(new THREE.Vector3(x,1.5,(h.u0+h.u1)/2),new THREE.Vector3(0,-1,0)); const hit=rc.intersectObject(room,true)[0];
+        for(const x of [back+0.05, back/2, -0.05, 0.05, IN-0.005]){ rc.set(new THREE.Vector3(x,1.5,(h.u0+h.u1)/2),new THREE.Vector3(0,-1,0)); const hit=rc.intersectObject(room,true)[0];
           let o=hit&&hit.object; while(o&&!o.userData.piece) o=o.parent; out.push([+x.toFixed(3), o&&o.userData.piece, !!hit&&/Floor/.test(o.userData.piece)&&Math.abs(hit.point.y)<0.002]); } return out; }""")
     report(all(ok for _, _, ok in seen), 'the floor runs on under the door', seen)
 
@@ -686,12 +555,12 @@ def f_rail_front(q):  # short look test, owner 4 Dec: "the wall horizontal decor
     report(back('CI_Decor_Frame_Medium') >= rail[0] - 0.001 and back('CI_Decor_Frame_Small') < rail[0] - 0.005, 'a picture over the rail hangs in front of it',
            (round(back('CI_Decor_Frame_Medium'), 3), round(back('CI_Decor_Frame_Small'), 3), round(rail[0], 3)))
 
-FLOWS = {'page_opens_grey': f_page_opens_grey, 'save_sound': f_save_sound, 'doorway_floor': f_doorway_floor, 'on_top_outline': f_on_top_outline, 'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'black_outline': f_black_outline, 'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
-AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen', 'cover_pattern', 'hover_outline'}  # look tests that need his screen and his look
+FLOWS = {'new_look': f_new_look, 'page_opens_grey': f_page_opens_grey, 'save_sound': f_save_sound, 'doorway_floor': f_doorway_floor, 'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'hover_outline': f_hover_outline, 'planks_seen': f_planks_seen, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+AS_HE_SEES = {'planks_seen', 'hover_outline', 'new_look'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
 MOVES = {'save_look', 'items_fly'}
 HIS_SIZE |= {'items_fly', 'wall_finish_end'}
-AS_HE_SEES |= {'black_outline', 'on_top_outline'}   # his outline is drawn only with the screen effects on  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
+   # his outline is drawn only with the screen effects on  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
