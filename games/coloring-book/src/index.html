@@ -162,24 +162,33 @@ const vctx = view.getContext('2d', { desynchronized: true, alpha: false }); // o
 const layer = new ImageData(CW, CH); // the paint; layer.data.height: impasto's heights, made by the core when it first paints one
 const strokeView = new ImageData(CW, CH); // the layer with the stroke being painted on it (the core's shown)
 const screen = new ImageData(CW, CH); // what shows
-function overPaper(src, HM, out, p, under) { // pixel p of a layer of paint (src: its pixels, HM: its impasto heights or null) over the paper, into out (under: the guide picture's pixels, or null)
+function overPaper(src, HM, out, p, under, full) { // pixel p of a layer of paint (src: its pixels, HM: its impasto heights or null) over the paper, into out (under: the guide picture's pixels, or null; full: the thickest paint near it)
   const i = p * 4, a = src[i + 3];
   if (!a) { const u = under || PAPER, k = under ? i : 0; out[i] = u[k]; out[i + 1] = u[k + 1]; out[i + 2] = u[k + 2]; out[i + 3] = 255; return; } // bare paper, or the guide picture where nothing is painted
   const c = overC; c[0] = src[i]; c[1] = src[i + 1]; c[2] = src[i + 2];
   if (HM && HM[p * 2 + 1]) KritaBrush.modulateLightness(c, HM[p * 2], HM[p * 2 + 1]); // impasto's ridges lit and shaded
-  const r = under ? Math.min(1, a / COVERS) : 1; // how far the paint has replaced the guide picture under it: fully once it covers a quarter (owner 4 Dec: no white gaps at a stroke's soft edges)
-  for (let k = 0; k < 3; k++) { const g = r === 1 ? PAPER[k] : under[i + k] + (PAPER[k] - under[i + k]) * r; out[i + k] = g + ((c[k] - g) * a + 127) / 255; }
+  // over the guide picture the paint replaces it, showing as on the paper (owner 3 Dec); toward a stroke's soft edge, where it thins out against its own thickest
+  // nearby, the picture comes back smoothly, so no paper white shows round the paint (owner 4 Dec)
+  const r = under ? a / Math.max(a, full) : 1;
+  for (let k = 0; k < 3; k++) { const onPaper = PAPER[k] + ((c[k] - PAPER[k]) * a + 127) / 255; out[i + k] = r === 1 ? onPaper : (under[i + k] + ((c[k] - under[i + k]) * a + 127) / 255) * (1 - r) + onPaper * r; }
   out[i + 3] = 255;
 }
-const COVERS = 64;
 const overC = [0, 0, 0];
 let underPx = null; // the guide picture's pixels while it is shown (GUIDE): paint goes on top and replaces it where it touches (owner 3 Dec)
 function present(img, x = 0, y = 0, w = CW, h = CH) { // that part of img (the layer, or the layer with a stroke on it) over the paper, onto the screen
-  const src = img.data, out = screen.data, HM = layer.data.height;
-  for (let j = y; j < y + h; j++) for (let p = j * CW + x, e = p + w; p < e; p++) overPaper(src, HM, out, p, underPx);
+  const src = img.data, out = screen.data, HM = layer.data.height, full = underPx ? thickest(src, x, y, w, h) : null;
+  for (let j = y; j < y + h; j++) for (let p = j * CW + x, e = p + w, q = (j - y) * w; p < e; p++, q++) overPaper(src, HM, out, p, underPx, full && full[q]);
   vctx.putImageData(screen, 0, 0, x, y, w, h);
 }
 const presentAll = () => present(layer);
+const REACH = 14; // px: how far round a pixel the paint's own thickness is looked for
+function thickest(src, x, y, w, h) { // the thickest paint within REACH of each pixel of that part (standard technique: a separable running maximum, rows then columns)
+  const x0 = Math.max(0, x - REACH), y0 = Math.max(0, y - REACH), W = Math.min(CW, x + w + REACH) - x0, H = Math.min(CH, y + h + REACH) - y0;
+  const rows = new Uint8Array(W * H), out = new Uint8Array(w * h);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let m = 0; for (let k = Math.max(0, i - REACH), e = Math.min(W - 1, i + REACH); k <= e; k++) m = Math.max(m, src[((y0 + j) * CW + x0 + k) * 4 + 3]); rows[j * W + i] = m; }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let m = 0; const ci = x + i - x0, cj = y + j - y0; for (let k = Math.max(0, cj - REACH), e = Math.min(H - 1, cj + REACH); k <= e; k++) m = Math.max(m, rows[k * W + ci]); out[j * w + i] = m; }
+  return out;
+}
 
 // SECTION: UNDO -- tiles kept the first time a step changes them (standard technique: tile-based undo): after each stroke the tiles it changed go into
 // its step as they were before it; older steps are packed (compressed) in memory, so undo goes all the way back (owner 21 Nov)

@@ -123,10 +123,10 @@ def f_load(q):  # owner 21 Nov: a tap gives a full brush; holding goes round a t
 
 
 GUIDE_FILE = 'owner-shots/2026-11-21-guide-yellow-building.jpg'
-def load_guide(q):  # as he does: the guide button opens the PC's pictures, he picks one
+def load_guide(q, path=GUIDE_FILE):  # as he does: the guide button opens the PC's pictures, he picks one
     pt = q.evaluate("()=>__cb.btn('guide')")
     with q.expect_file_chooser(timeout=8000) as fc: q.mouse.move(*pt); q.mouse.down(); q.mouse.up()
-    fc.value.set_files(GUIDE_FILE); time.sleep(2)
+    fc.value.set_files(path); time.sleep(2)
 def guide_px(q, x, y):  # the guide picture's colour at a full-paper point: the picture fitted whole onto the paper, on white (as the game fits it)
     from PIL import Image
     W, H = q.evaluate("()=>[__cb.CW, __cb.CH]"); im = Image.open(GUIDE_FILE).convert('RGB'); sc = min(W / im.width, H / im.height)
@@ -149,6 +149,16 @@ def f_guide_place(q):  # owner 3 Dec (his rule changed): "the loaded picture is 
     halo = [p for p in edge if near(shown(q, *p), paper) < 40 and near(guide_px(q, *p), paper) > 90]  # bare paper showing where neither paint nor the picture is white
     report(full_strength(seen, n) and diff < 45 and not halo, 'guide picture: shown at full strength, the paint (watercolour) replaces it where it touches',
            'picture shown at full strength at %d of %d points; the stroke over it differs from the same stroke on bare paper by %d; paper white at its edges: %d of %d points' % (seen, n, diff, len(halo), len(edge)))
+
+def f_guide_no_white(q):  # owner 4 Dec: "the white around the paint over the pic, not fixed" (his shot: dark red over a teal picture): every tool's brush over a dark picture, no light rim
+    load_guide(q, 'tools/teal-picture.png'); teal = lum(shown(q, 400, 300)); paper = q.evaluate("()=>__cb.paper"); rims = []
+    tools = [t[0] for t in q.evaluate("()=>__cb.tools()") if t[0] not in ('Eraser', 'Effects')]  # effects paint light on purpose
+    for k, tool in enumerate(tools):
+        y = 45 + 48 * k; choose(q, tool, 0); tap(q, 'color-2'); drag(q, [(60, y), (700, y)]); time.sleep(0.2)
+        body = sum(lum(shown(q, x, y)) for x in range(100, 660, 10)) / 56  # the paint itself, along the stroke's middle (thin paint, as watercolour, may be lighter than a dark picture)
+        light = [x for x in range(80, 680, 4) for o in range(-30, 31, 2) if lum(shown(q, x, y + o)) > max(teal, body) + 60]  # a whitish rim: far lighter than both the picture and the paint
+        if light: rims.append('%s %d' % (tool, len(light)))
+    report(teal < 150 and not rims, 'guide picture: no whitish rim round any tool\'s paint over a dark picture', 'picture %d; points far lighter than both the picture and the paint: %s' % (teal, rims or 'none'))
 
 def f_esc(q):  # owner 21 Nov: Esc leaves other views
     tap(q, 'gallery'); time.sleep(0.4); shown_gal = q.evaluate("()=>!document.getElementById('gal').classList.contains('hide')")
@@ -185,7 +195,7 @@ def f_delete_elsewhere(q):  # owner 21 Nov: after the first delete press, touchi
 
 
 FLOWS = {'undo': f_undo,
-         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'guide_menu': f_guide_menu, 'guide_place': f_guide_place, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere}
+         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'guide_menu': f_guide_menu, 'guide_place': f_guide_place, 'guide_no_white': f_guide_no_white, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere}
 
 # SECTION: PAPERS AND RUN -- each flow's test paper, the test-paper flow, the runner
 PAPER = {  # flow: (test paper, where it starts on the full paper); not named: 400x250 from the top left
@@ -302,6 +312,7 @@ def f_picker_touch(q):  # owner 24 Nov 16:56, point 1: the colour picker does no
     report(sw is not None and 'rgb(2' in sw and max(abs(a[i] - b[i]) for i in range(3)) < 12, 'colour picker by touch: slide onto a colour, lift, it paints that colour', 'swatch while touching %s, picked from %s, painted %s' % (sw, a, b))
 FLOWS['picker_touch'] = f_picker_touch
 PAPER['picker_touch'] = ('800x600', (0, 0))
+PAPER['guide_no_white'] = ('800x600', (0, 0))
 for n in ('guide_place', 'guide_menu', 'gallery_guide_hidden'): PAPER[n] = ('400x250', (600, 375))  # the middle of the paper, where the picture is
 
 def f_palettes(q):  # owner 22 Nov 00:21, changed by him 23 Nov 10:27 and 22:37: four columns of 12; column 1 his monochromes with Payne's grey (his hex) between Blue and Purple, then a grey scale

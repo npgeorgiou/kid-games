@@ -87,3 +87,4 @@
 - Lag at fast strokes cannot be seen with CDP mouse moves (each waits a frame) and shrinks at top speed (lowest pressure 0 makes dabs tiny): measure with synthetic PointerEvents carrying coalescedEvents, at about 6000 px a second (below the pressure drop).
 - The flows' tap('brush-N') opens the brush popup itself: tapping 'brush' before it closes the popup again.
 - Removing a part of the game: grep every name it declared (stickers' `dragging` stayed in paintDown and stopped all painting), and run the whole-game run before sending.
+- Paint over the guide picture: check it over a dark picture (tools/teal-picture.png) with every tool; a light picture hides a whitish rim.
