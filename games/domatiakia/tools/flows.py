@@ -12,7 +12,7 @@ def report(ok, name, seen): print('%-4s [%s] %-44s %s' % ('PASS' if ok else 'FAI
 HIS_SCREEN = {'width': 1920, 'height': 980}  # the page's size on his screen (his screenshots, 3 Dec)
 def open_page(b, his_size=False, effects=False, speed=8):  # his screen size; every screen effect on with his look settings (the game's defaults)
     ctx = b.new_context(viewport=HIS_SCREEN if his_size else {'width': 1280, 'height': 800}, accept_downloads=True, has_touch=True)
-    q = ctx.new_page(); q.goto(GAME.as_uri() + '?speed=%d' % speed + ('' if effects else '&effects=off')); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); return q
+    q = ctx.new_page(); q.goto(GAME.as_uri() + '?speed=%d' % speed + ('' if effects else '&effects=off')); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=60000); return q   # loading is slow with many pages at once
 def items(q): return q.evaluate("()=>__dm.items()")
 def item(q, id): return next((i for i in items(q) if i['id'] == id), None)
 def builder(q): return q.evaluate("()=>DATA.builder")
@@ -205,7 +205,7 @@ def f_whole_game(q):
     q.reload(); q.wait_for_function("()=>window.__dm&&__dm.ready", timeout=20000); tap(q, '#b-settings'); kept = shown()
     # owner 3 Dec ("yes, add all suggestions"): sliders for a black outline on items, light wall tops and a warm or cool tint
     # owner 4 Dec: "make a setting with A, B, C" for the planks
-    want = ['sun', 'sky', 'lamp', 'bounce', 'corners', 'softness', 'exposure', 'colour', 'glow', 'background', 'walls', 'planks', 'outline', 'walltops', 'tint']
+    want = ['sun', 'sky', 'lamp', 'bounce', 'corners', 'softness', 'exposure', 'colour', 'glow', 'background', 'walls', 'plankWidth', 'plankContrast', 'outline', 'walltops', 'tint']
     report(rows == want and slid != was and kept == slid, 'settings: the sliders, a picked look is kept', (rows, was, slid, kept))
     tap(q, '#b-settings')
     # owner 3 Dec: "Exit button with a check before leaving, as the other games have": the first press asks (the button shows a check) and
@@ -269,9 +269,10 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     at = q.evaluate("()=>Object.fromEntries(['b-exit','b-save','b-load','b-undo','b-redo','b-settings','b-theme','b-light'].map(i=>[i,document.getElementById(i).getBoundingClientRect().toJSON()]))")
     vw, vh0, sl = q.viewport_size['width'], q.viewport_size['height'], q.query_selector('#shelf').bounding_box()['x']
     row = lambda ids: all(abs(at[a]['top'] - at[b]['top']) < 2 and at[a]['right'] < at[b]['left'] for a, b in zip(ids, ids[1:]))
-    sketch = (row(['b-exit', 'b-save', 'b-load']) and at['b-exit']['left'] < 20 and at['b-exit']['top'] < 20 and row(['b-undo', 'b-redo']) and at['b-undo']['top'] < 20
-              and 0 < sl - at['b-redo']['right'] < 30 and at['b-settings']['left'] < 20 and vh0 - at['b-settings']['bottom'] < 20
-              and row(['b-theme', 'b-light']) and vh0 - at['b-light']['bottom'] < 20 and 0 < sl - at['b-light']['right'] < 30
+    m24 = lambda v: abs(v - 24) < 2   # owner 4 Dec (rule changed): "give them a bit more margin" from the screen's ends: 24 px, the guide's step
+    sketch = (row(['b-exit', 'b-save', 'b-load']) and m24(at['b-exit']['left']) and m24(at['b-exit']['top']) and row(['b-undo', 'b-redo']) and m24(at['b-undo']['top'])
+              and m24(sl - at['b-redo']['right']) and m24(at['b-settings']['left']) and m24(vh0 - at['b-settings']['bottom'])
+              and row(['b-theme', 'b-light']) and m24(vh0 - at['b-light']['bottom']) and m24(sl - at['b-light']['right'])
               and all(round(r['width']) == 101 and round(r['height']) == 101 for r in at.values()))
     report(sketch, 'the buttons where his sketch puts them, the palette by the light, 1/3 bigger', at)
     # owner 4 Dec: the exit picture's "arrow points the wrong way": the pack's picture, mirrored
@@ -388,17 +389,19 @@ def f_wall_ends(q):  # short look test, owner 3 Dec: "strange line by the door" 
     run('window wall top over its end', [end[0] - 0.3, top, mid], [end[0] + IN, top, mid])
     report(not bad, 'wall ends plain, no line by the door', bad)
 
-def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as the walls": at every wall thickness setting the floor's
-    # slab is as deep as a wall is thick, its top where things stand (y 0), and under the whole room: no wall stands past its edge
+def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as the walls"; owner 4 Dec (rule changed from "under the whole
+    # room"): "the floor goes UNDER THE WALL": at every wall thickness setting the floor's slab is as deep as a wall is thick, its top where things
+    # stand (y 0), between the walls' inner faces and on to the walls' ends; each wall runs down to the slab's bottom
     off = []
     for _ in range(2):
         t = q.evaluate("""()=>{ const box=f=>room.children.filter(o=>f.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o));
             const w=box(/^Wall_2m$/).find(b=>b.max.z-b.min.z<1), fl=box(/^(Floor|Slab)_/), wa=box(/^Wall_/), e=(f,k,a,s)=>f(...s.map(b=>b[k][a]));
-            return [w.max.z-w.min.z, e(Math.min,'min','y',fl), e(Math.max,'max','y',fl), ...['x','z'].flatMap(a=>[e(Math.min,'min',a,fl)-e(Math.min,'min',a,wa), e(Math.max,'max',a,fl)-e(Math.max,'max',a,wa)])]; }""")
+            return [w.max.z-w.min.z, e(Math.min,'min','y',fl), e(Math.max,'max','y',fl), e(Math.min,'min','x',fl)-IN, e(Math.min,'min','z',fl)-IN,
+              e(Math.max,'max','x',fl)-e(Math.max,'max','x',wa), e(Math.max,'max','z',fl)-e(Math.max,'max','z',wa), e(Math.min,'min','y',wa)-e(Math.min,'min','y',fl)]; }""")
         if abs(-t[1] - t[0]) > 0.005 or max(abs(v) for v in t[2:]) > 0.005: off.append([round(v, 3) for v in t])
         q.click('#b-settings'); q.wait_for_timeout(100)  # then a thicker wall, by his slider, as he would set it
         q.fill('#settings [data-setting="walls"] input', '3'); q.dispatch_event('#settings [data-setting="walls"] input', 'change'); q.wait_for_timeout(400); q.click('#b-settings')
-    report(not off, 'the floor as thick as the walls', off)
+    report(not off, 'the floor as thick as the walls, between them, the walls down to its bottom', off)
 
 def f_save_look(q):  # short look test, owner 3 Dec: saving: "first a black outline round the room, then it shrinks into the floppy as now,
     # and the room stays visible the whole time": every frame from the press until the copy is gone is read; the page's clock is the
@@ -493,7 +496,7 @@ def f_floor_joins(q):  # short look test, owner 4 Dec: "tiles have a seam" (squa
         shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); diffs = []
         for z in (1.0, 1.6, 2.4, 3.0):
             for k in range(24):
-                x = fx - per + 2 * per * k / 24
+                x = fx - per + per * k / 24   # each pair spans the joint (fx between x and x + per)
                 a, b = scr(q, [x, 0, z]), scr(q, [x + per, 0, z]); diffs.append(abs(shot.getpixel((round(a[0]), round(a[1]))) - shot.getpixel((round(b[0]), round(b[1])))))
         m = sum(diffs) / len(diffs)
         if m > 6: bad.append('%s %.1f' % (f, m))  # measured: a continuous pattern differs by about 2 to 3 in 255 (pixel rounding); a seam by 10 or more
@@ -520,19 +523,20 @@ def f_floor_cover(q):  # short look test, owner 4 Dec: "make 1/3 of the floor th
     wall = px([(back + 0.0) / 2, 1.5, end]); base = px([1.5, -thick * 0.8, end])
     report(sum(abs(a - b) for a, b in zip(wall, base)) < 24, 'the slab below the cover has the wall thickness colour', (wall, base))
 
-def f_planks_seen(q):  # short look test, owner 4 Dec: "in the wooden floor the planks are not visible ... make a setting with A, B, C": with
-    # each pick in the settings, the joints between boards stand out on the planks floor: luminance across the boards, lined up on the board
-    # width (a quarter of the pattern's repeat, the pack's planks picture), against the floor's mean
+def f_planks_seen(q):  # short look test, owner 4 Dec: "the planks are not visible"; "making planks more WIDE and more CONTRASTED": on the
+    # planks floor the boards are the Plank width setting times the pack's (a quarter of the pattern's repeat), and boards differ in tone
+    # (luminance averaged along each board, across ten boards) more the higher the Plank contrast setting
     import io; from PIL import Image
-    res = {}
-    for pick in ('A', 'B', 'C'):
-        tap(q, '#b-settings'); q.click('#settings [data-setting=planks] button:text-is("%s")' % pick); tap(q, '#b-settings'); q.wait_for_timeout(300)
+    def boards():
         shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); board = q.evaluate("()=>__dm.floorRepeat()") / 4
-        lum = lambda z: shot.getpixel(tuple(round(v) for v in scr(q, [2.2, 0, z])))
-        n = int(2.0 / board); zs = [1.0 + 2.0 * k / 400 for k in range(401)]; mean = sum(lum(z) for z in zs) / len(zs)
-        res[pick] = (round(board, 3), round(max(abs(sum(lum(1.0 + ph + board * k) for k in range(n)) / n - mean) for ph in [board * i / 40 for i in range(40)]), 1))
-    # A: a stronger pattern, its joints stand out; B: boards twice as wide; C: joints drawn dark (measured: the pack's look 2.8)
-    report(res['A'][1] > 6 and abs(res['B'][0] - 2 * res['C'][0]) < 0.003 and res['B'][1] > 3 and res['C'][1] > 6, 'the planks setting A, B, C', res)
+        lum = lambda x, z: shot.getpixel(tuple(round(v) for v in scr(q, [x, 0, z])))
+        means = [sum(lum(1.0 + 0.1 * k, 0.6 + board * (b + 0.5)) for k in range(20)) / 20 for b in range(min(10, int(2.8 / board)))]
+        m = sum(means) / len(means); return board, (sum((v - m) ** 2 for v in means) / len(means)) ** 0.5
+    set_ = lambda k, v: (tap(q, '#b-settings'), q.fill('#settings [data-setting="%s"] input' % k, str(v)), q.dispatch_event('#settings [data-setting="%s"] input' % k, 'change'), tap(q, '#b-settings'), q.wait_for_timeout(300))
+    pack = q.evaluate("()=>DATA.periods[__dm.floorSlice()]*FLOOR_PATTERN_SCALE/4")
+    b0, s0 = boards(); set_('plankContrast', 1); b1, s1 = boards(); set_('plankContrast', 0); b2, s2 = boards()
+    width = q.evaluate("()=>settings.plankWidth")
+    report(abs(b0 - pack * width) < 0.002 and width > 1 and s1 > s0 > s2 and s0 > 4, 'planks wide and contrasted, by his sliders', (round(b0, 3), round(pack, 3), round(s0, 1), round(s1, 1), round(s2, 1)))
 
 def f_cover_pattern(q):  # short look test, owner 4 Dec: the slab's side "is wrong, continue the pattern": on the cover band of the front
     # side, each tile or board meeting the edge carries straight down: across the side, light and dark are the same high and low in the band
@@ -547,6 +551,14 @@ def f_cover_pattern(q):  # short look test, owner 4 Dec: the slab's side "is wro
     mt, ms = sum(top) / len(top), sum(side) / len(side); cov = sum((a - mt) * (b - ms) for a, b in zip(top, side))
     r = cov / max(1e-9, (sum((a - mt) ** 2 for a in top) * sum((b - ms) ** 2 for b in side)) ** 0.5)
     report(r > 0.5, 'the floor pattern carries on down its side', round(r, 2))  # measured: a pattern drawn sideways about 0, carried down near 1
+    # owner 4 Dec: "look at the mosaic lines" (streaks down the side of the speckled floor): a poured floor (Terrazzo) shows its own specks on
+    # its side, not its top's edge drawn down: the two rows are unlike
+    while q.evaluate("()=>__dm.look().floor") != 'Terrazzo': tap_floor()
+    shot = Image.open(io.BytesIO(q.screenshot())).convert('L')
+    top = [lum([x, -cover * 0.25, end]) for x in xs]; side = [lum([x, -cover * 0.75, end]) for x in xs]
+    mt, ms = sum(top) / len(top), sum(side) / len(side); cov = sum((a - mt) * (b - ms) for a, b in zip(top, side))
+    r2 = cov / max(1e-9, (sum((a - mt) ** 2 for a in top) * sum((b - ms) ** 2 for b in side)) ** 0.5)
+    report(r2 < 0.4, 'a poured floor shows its own specks down its side', round(r2, 2))  # measured: streaks 0.9, own specks about 0
 
 def f_hover_outline(q):  # short look test, owner 4 Dec: "make the outline not pixelated" (a white jagged line across a lamp): the white line round
     # an item under the finger lies only round what is seen of it: none of it is drawn over a thing in front (hidden edges), and it is drawn
@@ -567,11 +579,36 @@ def f_hover_outline(q):  # short look test, owner 4 Dec: "make the outline not p
             if any(v): blocks += 1; same += all(v)
     report(over == 0 and blocks > 20 and same / blocks < 0.35, 'the outline only round what is seen, at full sharpness', (over, blocks, round(same / max(1, blocks), 2)))
 
-FLOWS = {'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+def f_wall_finish_end(q):  # short look test, owner 4 Dec: "why is the wall texture/details stopping before the end of the wall": the window
+    # wall's finish (Stripes) varies on its last strip as on the rest, and its dado rail (PaintDado) runs to the wall's end
+    import io; from PIL import Image
+    end = q.evaluate("()=>[W, IN]"); W_, IN_ = end
+    while q.evaluate("()=>__dm.look().wall") != 'Stripes': q.mouse.click(*scr(q, [1.0, 1.8, IN_])); q.wait_for_timeout(300)
+    shot = Image.open(io.BytesIO(q.screenshot())).convert('L'); lum = lambda x: shot.getpixel(tuple(round(v) for v in scr(q, [x, 1.8, IN_])))
+    sd = lambda xs: (lambda v: (sum((a - sum(v) / len(v)) ** 2 for a in v) / len(v)) ** 0.5)([lum(x) for x in xs])
+    last, mid = sd([W_ + 0.005 + k * (IN_ - 0.01) / 20 for k in range(21)]), sd([2.0 + k * (IN_ - 0.01) / 20 for k in range(21)])
+    while q.evaluate("()=>__dm.look().wall") != 'PaintDado': q.mouse.click(*scr(q, [1.0, 1.8, IN_])); q.wait_for_timeout(300)
+    rail = q.evaluate("()=>Math.max(...room.children.filter(o=>/^Trim_Dado/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o).max.x))")
+    report(last > mid * 0.5 and rail >= W_ + IN_ - 0.005, 'the wall finish and rail run to the wall end', (round(last, 1), round(mid, 1), round(rail, 3)))
+
+def f_black_outline(q):  # short look test, owner 4 Dec: "the black outline ... its pixelated": with his outline setting on, the black line round
+    # an item has soft edge pixels (partly black) as a smooth line does, not only all-or-nothing ones (share of partial pixels in the line)
+    import io; from PIL import Image, ImageChops
+    place(q, 'CI_Living_Lamp_Table', [2.0, 0, 2.0]); q.mouse.move(5, 500)
+    a = Image.open(io.BytesIO(q.screenshot())).convert('L')
+    tap(q, '#b-settings'); q.fill('#settings [data-setting="outline"] input', '2'); q.dispatch_event('#settings [data-setting="outline"] input', 'change'); tap(q, '#b-settings'); q.mouse.move(5, 500); q.wait_for_timeout(300)
+    b = Image.open(io.BytesIO(q.screenshot())).convert('L'); da, db = a.load(), b.load(); W_, H_ = a.size; full = part = 0
+    for y in range(H_):
+        for x in range(W_):
+            if da[x, y] > 40 and db[x, y] < da[x, y] - 20: part += 1 if db[x, y] > 15 else 0; full += 1
+    report(full > 50 and part / full > 0.3, 'the black outline is smooth', (full, round(part / max(1, full), 2)))  # measured: stepped 0.1, smooth 0.5
+
+FLOWS = {'wall_finish_end': f_wall_finish_end, 'black_outline': f_black_outline, 'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen', 'cover_pattern', 'hover_outline'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
 MOVES = {'save_look', 'items_fly'}
-HIS_SIZE |= {'items_fly'}  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
+HIS_SIZE |= {'items_fly', 'wall_finish_end'}
+AS_HE_SEES |= {'black_outline'}   # his outline is drawn only with the screen effects on  # look tests of a movement, read frame by frame: a slower game (still above 1) so a busy machine still draws enough frames
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)

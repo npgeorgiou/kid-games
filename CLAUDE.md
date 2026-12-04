@@ -70,7 +70,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 - **A new or changed test is done when it has passed one run here and one run on GitHub (owner 3 Dec: test once).** A test that passes here but fails on GitHub is a failure, found by checking GitHub's result after every push.
 - Tests that guard owner rules are never loosened or deleted to fit a change. When the owner changes a rule, its step changes in the same commit and the commit message names the rule he changed. A failing old step is a found conflict.
 - Never change the game to make a test pass. If a step fails, first decide from the failure detail whether the game or the test is wrong; if only the owner can decide, ask him.
-- **One owner point per commit**: its step, its code, the run, commit, push, GitHub's result.
+- **One commit per owner message (owner 4 Dec)**: every point's step and code, one run of the whole test set, one commit, one push, GitHub's result.
 
 ## Debugging (read before touching any bug)
 
@@ -87,7 +87,6 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 
 - **Never ask him about code, git or GitHub** (branches, conflicts, merges, pushes, access, checks): find the way that works, the one costing fewest tokens, and do it; tell him only what he will see (owner 30 Nov).
 - **Silent while working (owner 4 Dec).** Between his message and the end of the work, send him nothing but the answers to his questions (gate 1) and a yes/no that blocks the work; no plans, no "doing X now", no progress lines. One reply at the end.
-- **The UI guide is a gate (owner 4 Dec).** Read `tools/ui-design/README.md` before touching anything he sees; the commit check refuses a game code change whose message does not answer its checklist, one line each: `UI <n>: <answer>`.
 - English only. One short line per item, nothing else: what changed, the answer, or the yes/no question. No causes, explanations, how it was found or tested, reasoning, logs, recaps or offers unless he asks. The whole reply fits on a phone screen.
 - Game terms only: pieces, hand, button, test, map, what he sees. Never code names or internals.
 - Never contradict what he says he did or saw; an unknown cause is stated as unknown and found with a test.

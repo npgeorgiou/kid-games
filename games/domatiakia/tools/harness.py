@@ -9,6 +9,10 @@ if len(sys.argv) > 1 and sys.argv[1] == "flows":
     import flows
     names = sys.argv[2:]
     if names: flows.run(names)
-    else:  # the whole set: one process per flow, side by side, so the run stays short
-        procs = [subprocess.Popen([sys.executable, __file__, 'flows', n], stdout=subprocess.PIPE, text=True) for n in flows.FLOWS]
-        for pr in procs: sys.stdout.write(pr.communicate()[0])
+    else:  # the whole set: one process per flow, side by side, so the run stays short; at most SIDE_BY_SIDE browsers at once, as many more crash
+        from concurrent.futures import ThreadPoolExecutor   # the machine (each loads the whole game)
+        SIDE_BY_SIDE = 4
+        run = lambda n: subprocess.run([sys.executable, __file__, 'flows', n], stdout=subprocess.PIPE, text=True).stdout
+        names = sorted(flows.FLOWS, key=lambda n: n != 'whole_game')   # the longest first
+        with ThreadPoolExecutor(SIDE_BY_SIDE) as pool:
+            for out in pool.map(run, names): sys.stdout.write(out)

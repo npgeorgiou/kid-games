@@ -12,3 +12,4 @@
 - Never call a look fixed from a screenshot taken with default settings: check with the owner's own settings (his picks are the defaults) and at his screen size; the 3 Dec seam and floor-size claims were wrong on his screen.
 - A computed clip-path can write a tiny number with an exponent (5.5e-15%): read CSS numbers with exponents, or a polygon falls apart.
 - Playwright's clock.install() still lets time run with the machine's: pause it (clock.pause_at) before stepping frames, or a busy machine skips the animation.
+- This machine (2 cores, 8 GB) crashes pages with more than 4 test browsers at once (pages stop loading); the harness runs 4 side by side.

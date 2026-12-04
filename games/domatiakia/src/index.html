@@ -15,13 +15,13 @@
   #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;align-content:start;gap:8px;padding:8px;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:none}
   #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
   #bar{z-index:2;position:fixed;inset:0;pointer-events:none}   /* owner 3 Dec, his sketch: the buttons in the four corners, over the room */
-  #bar .group{position:absolute;display:flex;gap:8px;pointer-events:auto} #bar .tl{left:8px;top:8px} #b-exit{margin-right:24px} #bar svg[data-icon="at-icons/doorway_exit"]{transform:scaleX(-1)}   /* owner 4 Dec: its arrow the other way */ #bar .tr{top:8px;right:calc(var(--shelf-w) + 8px)}
-  #bar .br{bottom:8px;right:calc(var(--shelf-w) + 8px)}
+  #bar .group{position:absolute;display:flex;gap:8px;pointer-events:auto} #bar .tl{left:24px;top:24px} #b-exit{margin-right:24px} #bar svg[data-icon="at-icons/doorway_exit"]{transform:scaleX(-1)}   /* owner 4 Dec: its arrow the other way */ #bar .tr{top:24px;right:calc(var(--shelf-w) + 24px)}   /* owner 4 Dec: a bit more margin, 24 px (the guide's step) */
+  #bar .br{bottom:24px;right:calc(var(--shelf-w) + 24px)}
   #bar button,#b-settings{position:relative;width:101px;height:101px;padding:8px;border-radius:14px;border:none;background:#f6ecd9;color:#7a4b28;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s ease-out;overflow:hidden}
   #bar button svg,#bar button>img,#b-settings svg{width:85px;height:85px;display:block;object-fit:contain}
   #bar button:active,#b-settings:active{transform:scale(.94)} #bar button.on,#b-settings.on{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 14px rgba(0,0,0,.35);outline:4px solid #7a4b28}
   #bar button:disabled{filter:grayscale(1);opacity:.45}
-  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:8px;bottom:8px;z-index:2;color:#6b6b6b}   /* the owner's, bottom left (his sketch; for now) */
+  #bar .i-Day{color:#e8a500} #bar .i-Evening{color:#d9692b} #bar .i-Night{color:#34407a} #bar .i-theme{color:#b5532f} #b-settings{position:fixed;left:24px;bottom:24px;z-index:2;color:#6b6b6b}   /* the owner's, bottom left (his sketch; for now) */
   #library{position:fixed;z-index:3;inset:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;background:#3a3a3c}   /* the saved rooms alone on the screen */
   #library[hidden]{display:none} body.saved-rooms #bar,body.saved-rooms #shelf,body.saved-rooms #b-settings,body.saved-rooms #settings{display:none}
   #library .card{position:absolute;background:#eeece8} #library .card img{position:absolute;pointer-events:none}
@@ -92,7 +92,8 @@ const SETTINGS = [
   {key:"glow", label:"Glow", min:0, max:1, step:0.02, def:0.02},                      // bloom (three.js UnrealBloomPass), its strength
   {key:"background", label:"Background", choices:["Sky","Grey"], def:"Grey"},       // the preset's sky, or one calm grey
   {key:"walls", label:"Wall thickness", min:1, max:4, step:0.25, def:2},           // the pack's wall thickness times this, inner face kept
-  {key:"planks", label:"Planks", choices:["A","B","C"], def:"C"},   // owner 4 Dec, the planks floor: A a stronger pattern, B boards twice as wide, C joints drawn dark
+  {key:"plankWidth", label:"Plank width", min:1, max:4, step:0.25, def:2},       // owner 4 Dec: "making planks more WIDE and more CONTRASTED": the boards' width,
+  {key:"plankContrast", label:"Plank contrast", min:0, max:1, step:0.05, def:0.5},  // times the pack's; how much boards differ in tone and how dark their joints
   // owner 3 Dec ("yes, add all suggestions"), each starting off
   {key:"outline", label:"Outline (px)", min:0, max:6, step:0.5, def:0},           // a black line round the outside of every item, its width
   {key:"walltops", label:"Light wall tops", min:0, max:1, step:0.05, def:0},     // a light cap on the walls' tops, how strong
@@ -128,7 +129,7 @@ const GAME_SPEED = +(new URLSearchParams(location.search).get("speed")||1);
 const SCREEN_EFFECTS = new URLSearchParams(location.search).get("effects")!=="off";   // the test page draws without them (harness): tests check rules, not looks   // the test page runs faster (harness)
 
 // SECTION: RENDERER -- camera, sun, ambient, outline
-const SHELF_MIN = 300, GROUP_GAP = 16, ITEM_MIN = 76, BUTTON_BAND = 117;   // px: the narrowest shelf, the space between group buttons (the guide's
+const SHELF_MIN = 300, GROUP_GAP = 16, ITEM_MIN = 76, BUTTON_BAND = 141;   // px: the narrowest shelf, the space between group buttons (the guide's
 // spacing step), the smallest item picture (the guide's touch target), the top buttons' band (game)
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
 // owner 3 Dec (his pick A): very bright light stops at a warm colour instead of turning white, as a camera does it: three.js's
@@ -158,7 +159,9 @@ const colourGrade = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},amount
     gl_FragColor=vec4(mix(vec3(l),c.rgb,amount)*vec3(1.0+${TINT_STEP}*tint,1.0,1.0-${TINT_STEP}*tint),c.a);}`});   // saturation (Rec. 709 luminance), then warm or cool
 // an item's outline (owner's outline setting; owner 3 Dec: "only the outside of the objects, not the inside"): the standard screen-space
 // outline from an object-ID buffer: 1. every item is drawn in its own flat colour, all else in none, with its depth (drawItemIds);
-// 2. a pixel turns black when a neighbour at the outline's width shows another item nearer than it: the line lies outside that item
+// 2. a pixel turns black when a neighbour at the outline's width shows another item nearer than it: the line lies outside that item;
+// 3. (owner 4 Dec: "the black outline ... its pixelated") the ID picture is drawn at twice the size and each pixel is tested at its 4 quarter
+// points in 16 directions: its blackness is the share of them on the line (supersampling, the standard smooth mask edge)
 const itemIds = new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthTexture:new THREE.DepthTexture(1,1)});
 const idMaterial = new THREE.ShaderMaterial({uniforms:{id:{value:new THREE.Vector3()}}, vertexShader:"void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
   fragmentShader:"uniform vec3 id;void main(){gl_FragColor=vec4(id,1.0);}"});
@@ -167,12 +170,14 @@ idMaterial.onBeforeRender=(r,sc,c,g,o)=>{ const it=o.userData.item, h=it?Math.im
 const itemOutline = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},ids:{value:null},depths:{value:null},texel:{value:new THREE.Vector2()},width:{value:1}},
   vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
   fragmentShader:`uniform sampler2D tDiffuse,ids,depths;uniform vec2 texel;uniform float width;varying vec2 vUv;
-    void main(){ vec4 c=texture2D(tDiffuse,vUv); vec3 me=texture2D(ids,vUv).rgb; float near=texture2D(depths,vUv).r, edge=0.0;
-      for(int i=0;i<8;i++){ vec2 at=vUv+vec2(cos(float(i)*0.7853982),sin(float(i)*0.7853982))*width*texel; vec3 o=texture2D(ids,at).rgb;
-        edge=max(edge, step(0.002,length(o))*step(0.002,distance(o,me))*step(texture2D(depths,at).r,near-0.00001)); }
-      gl_FragColor=vec4(mix(c.rgb,vec3(0.0),edge),c.a); }`});
+    void main(){ vec4 c=texture2D(tDiffuse,vUv); float cover=0.0;
+      for(int k=0;k<4;k++){ vec2 p=vUv+(vec2(float(k-k/2*2),float(k/2))-0.5)*0.5*texel; vec3 me=texture2D(ids,p).rgb; float near=texture2D(depths,p).r, edge=0.0;
+        for(int i=0;i<16;i++){ vec2 at=p+vec2(cos(float(i)*0.3926991),sin(float(i)*0.3926991))*width*texel; vec3 o=texture2D(ids,at).rgb;
+          edge=max(edge, step(0.002,length(o))*step(0.002,distance(o,me))*step(texture2D(depths,at).r,near-0.00001)); }
+        cover+=edge*0.25; }
+      gl_FragColor=vec4(mix(c.rgb,vec3(0.0),cover),c.a); }`});
 itemOutline.uniforms.ids.value=itemIds.texture; itemOutline.uniforms.depths.value=itemIds.depthTexture;   // a pass copies its uniforms, but never a render target's pictures
-function drawItemIds(){ const size=renderer.getDrawingBufferSize(new THREE.Vector2()); itemIds.setSize(size.x,size.y); itemOutline.uniforms.texel.value.set(1/size.x,1/size.y);
+function drawItemIds(){ const size=renderer.getDrawingBufferSize(new THREE.Vector2()); itemIds.setSize(size.x*2,size.y*2); itemOutline.uniforms.texel.value.set(1/size.x,1/size.y);   // twice the size: 4 samples a pixel
   const auto=renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate=false; scene.overrideMaterial=idMaterial; renderer.setRenderTarget(itemIds); renderer.clear();
   renderer.render(scene,camera); renderer.setRenderTarget(null); scene.overrideMaterial=null; renderer.shadowMap.autoUpdate=auto; }
 function drawFrame(){ if(itemOutline.enabled) drawItemIds(); composer.render(); }
@@ -192,7 +197,7 @@ const AO_MIN = 0.55, EDGE_LIGHT = 0.10;                           // pack shader
 const finish = {upper:new THREE.Vector4(), lower:new THREE.Vector4()};
 const FLOOR_PATTERN_SCALE = 4/3;                                 // owner 3 Dec: "make the texture be applied 1/3 bigger" on floors
 const MAT = {
-  solid:new THREE.MeshLambertMaterial(), patterned:new THREE.MeshLambertMaterial(), floor:new THREE.MeshLambertMaterial(),
+  solid:new THREE.MeshLambertMaterial(), patterned:new THREE.MeshLambertMaterial(), floor:new THREE.MeshLambertMaterial(), wall:new THREE.MeshLambertMaterial(),
   glass:new THREE.MeshLambertMaterial({transparent:true, opacity:0.35, depthWrite:false}),
   lamp:new THREE.MeshLambertMaterial({emissive:"#ffffff"})};
 // a pattern repeats inside its own slice of the pattern sheet: the four texels round a point are fetched wrapped within the slice and
@@ -200,12 +205,13 @@ const MAT = {
 // smaller copy that matches how many texels fall on a pixel, blended with the next (trilinear), so fine patterns never shimmer into bands
 const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
   Object.assign(sh.uniforms,{patterns:{value:patternTex}, periods:{value:DATA.periods}, finUpper:{value:finish.upper}, finLower:{value:finish.lower}, patternScale:scale}, FLOOR_COVER);
-  sh.vertexShader = sh.vertexShader.replace("#include <common>","#include <common>\nattribute vec2 uv1; attribute vec2 uv2; attribute vec4 color; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol; varying vec3 vW;\n"+
+  sh.vertexShader = sh.vertexShader.replace("#include <common>","#include <common>\nattribute vec2 uv1; attribute vec2 uv2; attribute vec4 color; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol; varying vec3 vW; varying vec3 vWN;\n"+
       "vec3 toSRGB(vec3 c){ return mix(c*12.92, 1.055*pow(c,vec3(1.0/2.4))-0.055, step(0.0031308,c)); }")
-    .replace("#include <uv_vertex>","#include <uv_vertex>\nvP1=uv1; vP2=uv2; vCol=vec4(toSRGB(color.rgb),color.a); vW=(modelMatrix*vec4(position,1.0)).xyz;");
+    .replace("#include <uv_vertex>","#include <uv_vertex>\nvP1=uv1; vP2=uv2; vCol=vec4(toSRGB(color.rgb),color.a); vW=(modelMatrix*vec4(position,1.0)).xyz; vWN=mat3(modelMatrix)*normal;\n"+
+      "#ifdef WALL\nvP1.x=dot(vW,normalize(vec3(modelMatrix[0])));\n#endif");   // a wall's pattern by place along it (owner 4 Dec: the narrowed end piece squeezed it)
   sh.fragmentShader = sh.fragmentShader.replace("#include <common>",`#include <common>
-      uniform sampler2D patterns; uniform float periods[16]; uniform vec4 finUpper; uniform vec4 finLower; uniform float patternScale; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol; varying vec3 vW;
-      uniform float coverSlice, coverStrength, coverDepth, coverScale, coverJoints;
+      uniform sampler2D patterns; uniform float periods[16]; uniform vec4 finUpper; uniform vec4 finLower; uniform float patternScale; varying vec2 vP1; varying vec2 vP2; varying vec4 vCol; varying vec3 vW; varying vec3 vWN;
+      uniform float coverSlice, coverStrength, coverDepth, coverScale, coverPlanks, coverCut;
       vec2 cellSt(float c){ return vec2((mod(c,8.0)+0.5)/8.0, 1.0-(floor(c/8.0)+0.5)/8.0); }
       float patternLevel(float slice, vec2 t, int L){ vec2 S=vec2(textureSize(patterns,L))/4.0, corner=vec2(mod(slice,4.0),3.0-floor(slice/4.0))*S, p=t*S-0.5, i=floor(p), f=p-i;
         #define PX(d) texelFetch(patterns, ivec2(corner+mod(i+d,S)), L).r
@@ -215,7 +221,7 @@ const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
         /* the floor, seen slanting (owner 4 Dec: "wood floor its not easy to see planks"): anisotropic filtering by hand, the standard way:
            the copy that matches the footprint's short side, averaged over ANISO points along its long side, so thin joints stay sharp */
         vec2 dx=dFdx(u), dy=dFdy(u); float lx=length(dx), ly=length(dy); vec2 along=(lx>ly? dx : dy)/S;
-        float lod=clamp(log2(min(lx,ly))-0.5,0.0,6.0); int L=int(floor(lod)); float sum=0.0;
+        float lod=clamp(log2(max(min(lx,ly),max(lx,ly)/${ANISO}.0))-0.5,0.0,6.0);   /* at most ANISO times sharper across than along (as GPUs cap it): on the slab's sides, where one direction does not change, the pattern is no sharper than on top */ int L=int(floor(lod)); float sum=0.0;
         for(int k=0;k<${ANISO};k++){ vec2 tk=fract(t+along*((float(k)+0.5)/${ANISO}.0-0.5)); sum+=mix(patternLevel(slice,tk,L), patternLevel(slice,tk,L+1), fract(lod)); }
         return sum/${ANISO}.0;
         #else
@@ -229,15 +235,17 @@ const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
       float per=0.5; for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01)*patternScale;
       vec2 at=vec2(vP1.x, vP1.y-1.0);
       #ifdef FLOOR
-      if(vW.y>-coverDepth-0.001){ slice=coverSlice; strength=coverStrength; at=vW.xz;   /* by place on the floor: on the sides each tile or board carries straight down */
+      if(vW.y>-coverDepth-0.001){ slice=coverSlice; strength=coverStrength; at=vW.xz;   /* by place on the floor: on the sides each tile or board carries straight down; a poured or woven cover shows its own grain there */
+        vec3 n=abs(vWN); if(coverCut<0.5&&n.y<0.5) at=vec2(n.x>n.z? vW.z : vW.x, -vW.y);
         for(int i=0;i<16;i++) if(float(i)==slice) per=max(periods[i],0.01)*patternScale*coverScale; }
       #endif
       vec2 r=at/per, t=fract(r); t=vec2(t.x,1.0-t.y);
       float pv=patternAt(slice,t,r);
       vec3 col=mix(texture2D(map,stA).rgb, texture2D(map,stB).rgb, pv*strength);
       #ifdef FLOOR
-      if(coverJoints>0.5&&vW.y>-0.001){ float b=r.y*4.0, q=abs(fract(b+0.5)-0.5), w=fwidth(b), h=max(${(PLANKS_JOINT/2).toFixed(4)},w*${(PLANKS_JOINT_PX/2).toFixed(2)});
-        col*=mix(1.0,${PLANKS_JOINT_DARK.toFixed(2)},1.0-smoothstep(h-w*0.5,h+w*0.5,q)); }
+      if(coverPlanks>0.0&&vW.y>-0.001){ float b=r.y*4.0, q=abs(fract(b+0.5)-0.5), w=fwidth(b), h=max(${(PLANKS_JOINT/2).toFixed(4)},w*${(PLANKS_JOINT_PX/2).toFixed(2)});
+        float tone=fract(sin(floor(b)*12.9898)*43758.5453)*2.0-1.0;   /* each board its own tone */
+        col*=(1.0+tone*${PLANKS_TONE.toFixed(2)}*coverPlanks)*mix(1.0,1.0-${PLANKS_JOINT_DARK.toFixed(2)}*coverPlanks,1.0-smoothstep(h-w*0.5,h+w*0.5,q)); }
       #endif
       float ao=vCol.r; col*=mix(${AO_MIN.toFixed(2)},1.0,ao*ao*(3.0-2.0*ao));
       float value=max(max(col.r,col.g),max(col.b,0.02)); col=clamp(col*(1.0+${EDGE_LIGHT.toFixed(2)}*vCol.a/value),0.0,1.0);
@@ -249,17 +257,21 @@ const patternedLook = scale=>sh=>{   // scale: a uniform, the pattern's size
 // with no edge ring at each piece; 3. the cover is the top COVER_PART of the floor's depth, the pack's dark base below it
 const ANISO = 4;   // points averaged along a floor pixel's long side (the floor's pattern filtering)
 const COVER_PART = 1/3;
-const FLOOR_COVER = {coverSlice:{value:0}, coverStrength:{value:0}, coverDepth:{value:0}, coverScale:{value:1}, coverJoints:{value:0}};
-// the planks floor (owner 4 Dec: "the planks are not visible ... make a setting with A, B, C"): its joints are the pack picture's 6 of 512 rows
-// at each quarter, under a pixel here; A: its pattern PLANKS_A times stronger; B: boards twice as wide; C: each joint drawn PLANKS_JOINT_DARK
-// darker and at least PLANKS_JOINT_PX wide on screen (its line coverage from the pixel's own size, the standard smooth line)
-const PLANKS_A = 3, PLANKS_JOINT_DARK = 0.6, PLANKS_JOINT_PX = 1.5, PLANKS_JOINT = 6/512*4;   // the last: the pack's joint width, in boards
+const FLOOR_COVER = {coverSlice:{value:0}, coverStrength:{value:0}, coverDepth:{value:0}, coverScale:{value:1}, coverPlanks:{value:0}, coverCut:{value:1}};
+// the planks floor (owner 4 Dec: "the planks are not visible"; "making planks more WIDE and more CONTRASTED"): its boards are the pack
+// picture's quarters, its joints that picture's 6 of 512 rows, under a pixel here: the boards are made the Plank width setting times as wide,
+// each board takes its own tone (up to PLANKS_TONE lighter or darker) and each joint is drawn up to PLANKS_JOINT_DARK darker and at least
+// PLANKS_JOINT_PX wide on screen (its line coverage from the pixel's own size, the standard smooth line), both times the Plank contrast setting
+const PLANKS_TONE = 0.3, PLANKS_JOINT_DARK = 0.8, PLANKS_JOINT_PX = 1.5, PLANKS_JOINT = 6/512*4;   // the last: the pack's joint width, in boards
 let floorCover=null;   // the floor finish's cover (coverOf), set with the room
-function applyCover(){ const pl=look.floor==="Planks"? settings.planks : null;
-  FLOOR_COVER.coverSlice.value=floorCover.slice; FLOOR_COVER.coverStrength.value=Math.min(1,floorCover.strength*(pl==="A"?PLANKS_A:1));
-  FLOOR_COVER.coverScale.value=pl==="B"?2:1; FLOOR_COVER.coverJoints.value=pl==="C"?1:0; }
+function applyCover(){ const planks=look.floor==="Planks";
+  FLOOR_COVER.coverSlice.value=floorCover.slice; FLOOR_COVER.coverStrength.value=floorCover.strength;
+  FLOOR_COVER.coverScale.value=planks?settings.plankWidth:1; FLOOR_COVER.coverPlanks.value=planks?settings.plankContrast:0;
+  FLOOR_COVER.coverCut.value=LAID_FLOORS.includes(look.floor)?1:0; }
+const LAID_FLOORS = ["Planks","Herringbone","SquareTile","HexTile"];   // laid in tiles or boards: their joints carry down the cover's side; the others are poured or woven
 MAT.patterned.onBeforeCompile=patternedLook({value:1}); MAT.floor.onBeforeCompile=patternedLook({value:FLOOR_PATTERN_SCALE}); MAT.floor.defines={FLOOR:""};
 MAT.floor.customProgramCacheKey=()=>"floor";
+MAT.wall.onBeforeCompile=patternedLook({value:1}); MAT.wall.defines={WALL:""}; MAT.wall.customProgramCacheKey=()=>"wall";
 const ghostMat = (rgba)=>new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(rgba[0],rgba[1],rgba[2],THREE.SRGBColorSpace), transparent:true, opacity:rgba[3], depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1});
 const GHOST_OK = ghostMat(B.GHOST_VALID), GHOST_NO = ghostMat(B.GHOST_BLOCKED), LANDING = ghostMat([1,1,1,0.35]);
 // palette cell of a uv: 8 x 8 cells, cell 0 bottom left (pack README); glTF v runs down. Cell 40 is glass, 41 to 43 lamp faces.
@@ -291,7 +303,8 @@ function wallTop(o){ const b=new THREE.Box3().setFromObject(o), size=b.getSize(n
   const cap=new THREE.Mesh(new THREE.PlaneGeometry(size.x,size.z), WALL_TOP); cap.rotation.x=-Math.PI/2; cap.position.set(centre.x,b.max.y+0.002,centre.z); cap.raycast=()=>{}; return cap; }
 function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.piece=id;
   if(id.startsWith("Wall_")) o.add(wallTop(o));
-  if(id.startsWith("Floor_")) o.traverse(m=>{ if(Array.isArray(m.material)) m.material=m.material.map(x=>x===MAT.patterned?MAT.floor:x); });   // its own list: the model keeps its own
+  const own=id.startsWith("Floor_")?MAT.floor:id.startsWith("Wall_")?MAT.wall:null;   // floors and walls lay their pattern by place in the room
+  if(own) o.traverse(m=>{ if(Array.isArray(m.material)) m.material=m.material.map(x=>x===MAT.patterned?own:x); });   // its own list: the model keeps its own
   o.position.set(x,y,z); o.rotation.y=THREE.MathUtils.degToRad(rotDeg);
   if(id.startsWith("Wall_")){ o.scale.z=settings.walls; o.translateZ(IN*(1-settings.walls)); }   // thicker outwards: a wall's inner side is its +z, its inner face stays at IN
   room.add(o); return o; }
@@ -316,18 +329,20 @@ async function buildRoom(){
   piece("Wall_Door_1m",0,D,90); piece("Door_Panel",0,D-0.5,90); piece("Wall_1m",0,D-1,90); piece("Wall_2m",0,D-2,90);   // wall B along z, inner side +x
   piece("Wall_1m",0,D+IN,90).scale.x=IN;                          // it also covers the door frame, 12 mm past the door piece
   const outer=new THREE.Box3().setFromObject(room.children.find(o=>o.userData.piece==="Wall_2m"&&o.rotation.y)).min.x;   // wall B's back
-  // owner 3 Dec: "floor as thick as the walls": the floor is a slab under the whole room, walls included (outer back to the walls' ends),
-  // as deep as a wall is thick, its top where things stand: the 2 m floor pieces (each spans x..x+2, z-2..z) stretched to fit, their
-  // top on a slab of two boxes: the cover (COVER_PART of the depth, the floor's colours, its pattern carried down) and the base below it
-  const thick=IN-outer, stretch=(W+IN-outer)/W; FLOOR_COVER.coverDepth.value=thick*COVER_PART;
-  for(let x=0;x<W;x+=2) for(let z=0;z<D;z+=2) piece("Floor_"+look.floor+"_2m",outer+x*stretch,outer+(z+2)*stretch,0).scale.set(stretch,1,stretch);
-  const cover=coverOf(room.children[room.children.length-1]), wall=wallBodyCell(), e=0.0005, lo=outer-e, hi=W+IN+e;   // the boxes' sides just outside the pieces'
+  // the floor (owner 3 Dec: "floor as thick as the walls"; owner 4 Dec: "the floor goes UNDER THE WALL"): a slab between the walls' inner
+  // faces, from them to the walls' ends, as deep as a wall is thick: the 2 m floor pieces (each spans x..x+2, z-2..z) on top, under them two
+  // boxes, the cover (COVER_PART of the depth, the floor's colours, its pattern carried down) and the base in the wall's colour; each wall
+  // runs down to the slab's bottom (a box under it, the wall's colour), so the floor never shows under a wall
+  const thick=IN-outer; FLOOR_COVER.coverDepth.value=thick*COVER_PART;
+  for(let x=0;x<W;x+=2) for(let z=0;z<D;z+=2) piece("Floor_"+look.floor+"_2m",IN+x,IN+z+2,0);
+  const cover=coverOf(room.children[room.children.length-1]), wall=wallBodyCell(), e=0.0005, hx=W+IN+e, hz=D+IN+e;   // the boxes' sides just outside the pieces'
   floorCover=cover; applyCover();
-  slabBox("Slab_Cover",lo,hi,lo,hi,-thick*COVER_PART,-e,cover.uv,cover.uv2); slabBox("Slab_Base",lo,hi,lo,hi,-thick,-thick*COVER_PART,wall,wall);   // owner 4 Dec: "the black
-  // subfloor ... has to have the same color as the wall thickness"
+  slabBox("Slab_Cover",IN,hx,IN,hz,-thick*COVER_PART,-e,cover.uv,cover.uv2); slabBox("Slab_Base",IN,hx,IN,hz,-thick,-thick*COVER_PART,wall,wall);
+  slabBox("Wall_Foot",outer-e,hx,outer-e,IN,-thick,0,wall,wall); slabBox("Wall_Foot",outer-e,IN,IN,hz,-thick,0,wall,wall);   // wall A's, wall B's
   piece("Wall_1m",outer,0,0).scale.x=-outer;                       // the outer corner, where the two walls' backs meet (a 1 m piece, narrowed)
   if(DATA.dadoFinishes.includes(look.wall)){                       // a dado rail piece is centred on its pivot, its back on the wall
     for(let x=1;x<W;x+=2) piece("Trim_Dado_2m",x,IN,0,DADO_Y);
+    piece("Trim_Dado_1m",W+IN/2,IN,0,DADO_Y).scale.x=IN;            // on to the wall's end (a 1 m piece, narrowed)
     piece("Trim_Dado_2m",IN,1,90,DADO_Y); piece("Trim_Dado_1m",IN,2.5,90,DADO_Y); }          // not across the door (3..4 m)
   const f=DATA.wallFinishes.indexOf(look.wall); finish.upper.fromArray(DATA.finishRows[f*2]); finish.lower.fromArray(DATA.finishRows[f*2+1]);
 }
@@ -794,7 +809,7 @@ addEventListener("resize",()=>{ layout(); render(); });
 window.__dm = {
   ready:false,
   items:()=>placed.map(p=>({uid:p.uid,id:p.id,at:p.at,on:p.at==="surface"?byUid(p.parent).id:null,wall:p.wall||null,r:p.r,pos:pose(p),shown:!!p.obj})),
-  look:()=>({...look}), floorRepeat:()=>DATA.periods[FLOOR_COVER.coverSlice.value]*FLOOR_PATTERN_SCALE*FLOOR_COVER.coverScale.value, floorCover:()=>FLOOR_COVER.coverDepth.value, canUndo:()=>undoStack.length>0, canRedo:()=>redoStack.length>0,
+  look:()=>({...look}), floorRepeat:()=>DATA.periods[FLOOR_COVER.coverSlice.value]*FLOOR_PATTERN_SCALE*FLOOR_COVER.coverScale.value, floorCover:()=>FLOOR_COVER.coverDepth.value, floorSlice:()=>FLOOR_COVER.coverSlice.value, canUndo:()=>undoStack.length>0, canRedo:()=>redoStack.length>0,
   screenOf:(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).project(camera), r=renderer.domElement.getBoundingClientRect(); return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]; },
   topOf:(uid,s=0)=>{ const p=byUid(uid), c=C(p), q=pose(p), rr=surfRect(c,s), o=turnXZ((rr.x0+rr.x1)/2,(rr.z0+rr.z1)/2,q.r); return [q.x+o.x,q.y+c.surfaces[s].height,q.z+o.z]; },
   drawnItems:()=>scene.children.filter(o=>o.children.length&&(()=>{ let f=false; o.traverse(m=>{ if(m.userData.item) f=true; }); return f; })()).length,
