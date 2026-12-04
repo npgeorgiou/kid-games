@@ -31,14 +31,12 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 `python3 tools/harness.py flows` (about 40 s, the flows side by side; the test page draws without the screen effects): the whole game in its order (game logic), a seeded random play that checks the placement rules after every move, and short look tests (group buttons, floor details, lamp glow, the saved-rooms beehive; no seams, plain wall ends, floor thickness, floor joins, floor cover, planks sharp; no seams, wall ends and the floor ones on his screen size with his look).
 
 ## Now
-Prototype, playable: 288 items in 9 groups, the room flush left at full height and a shelf beside it (group buttons filling its height, items by kind and size, 3 a row), buttons in the corners by the owner's sketch (Exit asks first, mirrored), items' pictures fly from and back to the shelf, themes, finishes, snapping with green/red ghosts, undo/redo, the owner's look settings, a thick floor whose top third is its cover with one pattern across the room, seats on every chair, stool, bench, footstool and pouf, saved rooms (outline, then the copy shrinks into the floppy; a beehive three a row).
+Prototype, playable: 288 items in 9 groups, the room flush left at full height and a shelf beside it (group buttons filling its height, items by kind and size, 3 a row), 101 px buttons in the corners (Exit asks first; palette beside the light), dragged items' pictures at their room size flying from and back to the shelf, themes, finishes, snapping with green/red ghosts, undo/redo, the owner's look settings (planks A/B/C among them), a thick floor (its cover the top third, pattern carried down its sides, the base in the wall's colour), seats on every chair, stool, bench, footstool and pouf, small floor things on any top they fit, saved rooms (outline, then the copy shrinks into the floppy; a beehive three a row).
 
 ## Open
 - Lamps: each lamp also fills the room with bounced light (reflectance 0.5).
 - The pack's own glow numbers are not ported; the look is the owner's picks.
-- Buttons: his picks open on the bottom-edge buttons and on a checklist gate for every change he sees.
 - GitHub's tests never ran on PR #63; the owner merges it.
 
 ## Task list
-- [ ] Buttons by the UI guide (his picks pending: the bottom-edge buttons, and a checklist gate on every change he sees).
 - [ ] Design sheet (`design.md`) per `docs/design-rules.md`, once he says what the game should become.
