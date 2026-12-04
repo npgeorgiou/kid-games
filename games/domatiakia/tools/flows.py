@@ -403,7 +403,7 @@ def f_floor_thickness(q):  # short look test, owner 3 Dec: "floor as thick as th
 def f_save_look(q):  # short look test, owner 3 Dec: saving: "first a black outline round the room, then it shrinks into the floppy as now,
     # and the room stays visible the whole time": every frame from the press until the copy is gone is read; the page's clock is the
     # test's (Playwright's clock), stepped a frame (16 ms) at a time, so a busy machine still sees every frame
-    q.clock.install()
+    q.clock.install(); q.clock.pause_at(q.evaluate("()=>Date.now()") + 1000)   # installed time still runs with the machine's; paused, only the steps move it
     q.evaluate("""()=>{ window.__saw=[]; const cv=document.querySelector('canvas'); const look=()=>{ const f=document.querySelector('.flycard'), o=f&&f.querySelector('.outline');
         __saw.push([getComputedStyle(cv).opacity, !!f, !!o&&getComputedStyle(o).opacity>0.5, f? new DOMMatrix(getComputedStyle(f).transform).a : 0, f? f.getBoundingClientRect().toJSON() : null]);
         if(__saw.length<400) requestAnimationFrame(look); }; requestAnimationFrame(look); }""")
