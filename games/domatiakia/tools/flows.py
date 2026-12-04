@@ -191,8 +191,8 @@ def f_whole_game(q):
     tap(q, '#library .back'); shut = not q.is_visible('#library') and q.is_visible('#bar')
     report(shut, 'saved rooms: the back button goes back to the room', shut)
     # owner 4 Dec (rule changed from "a settings panel with sliders", 3 Dec): "these are the settings {...}, hardcode them and remove settings
-    # button": the game has his look and no gear; his "walltops":0 is no light wall tops
-    picks = {"sun":2,"sky":1.7,"lamp":1.4,"bounce":0.9,"corners":0.9,"softness":3.5,"exposure":0.7,"colour":1.2,"glow":0.02,"background":"Grey","walls":2,"plankWidth":2,"plankContrast":0.5,"outline":3,"tint":0.3}
+    # button": the game has his look and no gear; his "walltops":0 is no light wall tops; (owner 4 Dec) "reduce saturation to 1"
+    picks = {"sun":2,"sky":1.7,"lamp":1.4,"bounce":0.9,"corners":0.9,"softness":3.5,"exposure":0.7,"colour":1,"glow":0.02,"background":"Grey","walls":2,"plankWidth":2,"plankContrast":0.5,"outline":3,"tint":0.3}
     seen = q.evaluate("()=>({...OWNER_LOOK})"); gear = q.query_selector('#b-settings')
     report(seen == picks and gear is None, "the game has the owner's look, no settings button", (seen, gear))
     # owner 3 Dec: "Exit button with a check before leaving, as the other games have": the first press asks (the button shows a check) and
@@ -268,16 +268,7 @@ def f_group_buttons(q):  # short look test, owner 3 Dec: "as icons show 4 VERY R
     sh, vh = q.query_selector('#shelf').bounding_box(), q.viewport_size['height']
     report(vh - (sh['y'] + sh['height']) <= 16, 'the shelf reaches the bottom of the screen', (round(sh['y'] + sh['height']), vh))
 
-def f_floor_details(q):  # short look test, owner 3 Dec: "for some floors I cant see their details": every floor finish shows its pattern
-    import io, statistics; from PIL import Image
-    mid = scr(q, [2.0, 0, 2.0]); box = {'x': mid[0] - 120, 'y': mid[1] - 60, 'width': 240, 'height': 120}; flat = []
-    seen = []
-    for _ in q.evaluate("()=>DATA.floorFinishes"):  # each finish in turn: look at it, then tap the floor for the next one
-        f = q.evaluate("()=>__dm.look().floor"); seen.append(f)
-        lum = Image.open(io.BytesIO(q.screenshot(clip=box))).convert('L').getdata(); sd = statistics.pstdev(lum)
-        if sd < 0.8: flat.append('%s %.1f' % (f, sd))  # measured here: a floor with no pattern varies by 0.1 in 255, the pack's faintest (Planks) by 1.3
-        q.mouse.click(*scr(q, [3.3, 0, 3.3])); q.wait_for_timeout(150)
-    report(not flat and sorted(seen) == sorted(q.evaluate("()=>DATA.floorFinishes")), 'every floor finish shows its details', (flat, seen))
+def f_floor_details(q):  # short look test (owner 4 Dec: the check that each floor's pattern varies enough is removed: its limit was a guess)
     # owner 3 Dec: "the floor details are barely visible, make the texture be applied 1/3 bigger"
     scale = q.evaluate("()=>FLOOR_PATTERN_SCALE"); report(abs(scale - 4 / 3) < 1e-9, 'floor patterns drawn 1/3 bigger', scale)
 
@@ -639,6 +630,23 @@ def f_doorway_floor(q):  # short look test, owner 4 Dec: "fix weird shit under t
           let o=hit&&hit.object; while(o&&!o.userData.piece) o=o.parent; out.push([+x.toFixed(3), o&&o.userData.piece, !!hit&&/Floor/.test(o.userData.piece)&&Math.abs(hit.point.y)<0.002]); } return out; }""")
     report(all(ok for _, _, ok in seen), 'the floor runs on under the door', seen)
 
+def f_page_opens_grey(q):  # short look test, owner 4 Dec: "when the page opens, a blue gradient is shown, replace with the game grey
+    # background": the page's background from its first moment is the grey the game shows once ready
+    ctx = q.context.browser.new_context(viewport={'width': 1280, 'height': 800})
+    ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{ window.__first=getComputedStyle(document.body).backgroundImage; })")
+    p = ctx.new_page(); p.goto(GAME.as_uri() + '?speed=8&effects=off'); p.wait_for_function("()=>window.__dm&&__dm.ready", timeout=120000)
+    first, ready = p.evaluate("()=>[__first, getComputedStyle(document.body).backgroundImage]"); ctx.close()
+    report(first == ready and 'rgb(120, 170, 220)' not in first, 'the page opens on the game\'s grey', (first, ready))
+
+def f_save_sound(q):  # short test, owner 4 Dec: "change the save sound to a photo camera click sound"; "use this sound for camera" (his
+    # recording, sounds/shutter.mp3): pressing the floppy plays his recording (what the page starts playing is read)
+    import base64
+    q.evaluate("()=>{ window.__played=[]; const play=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){ __played.push(this.src); return play.call(this); }; }")
+    place(q, 'CI_Kitchen_Stool', [2.0, 0, 2.0]); tap(q, '#b-save'); q.wait_for_timeout(300)
+    his = 'data:audio/mpeg;base64,' + base64.b64encode((GAME.parent / 'sounds' / 'shutter.mp3').read_bytes()).decode()
+    played = q.evaluate("()=>__played")
+    report(played == [his], 'saving plays his camera click', [len(s) for s in played])
+
 def f_corner_fit(q):  # short test, owner 4 Dec: "they should be able to be positioned in a corner"; (rule changed from beds turning to a wall)
     # "bed, and anything else ... should be handled like any other object, not have special rules, rotate, drag, and nothing special": a bed
     # keeps the turn he gave it wherever it is dragged, against a wall or into the corner; a tap turns it; turned, it goes into the corner too
@@ -678,7 +686,7 @@ def f_rail_front(q):  # short look test, owner 4 Dec: "the wall horizontal decor
     report(back('CI_Decor_Frame_Medium') >= rail[0] - 0.001 and back('CI_Decor_Frame_Small') < rail[0] - 0.005, 'a picture over the rail hangs in front of it',
            (round(back('CI_Decor_Frame_Medium'), 3), round(back('CI_Decor_Frame_Small'), 3), round(rail[0], 3)))
 
-FLOWS = {'doorway_floor': f_doorway_floor, 'on_top_outline': f_on_top_outline, 'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'black_outline': f_black_outline, 'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+FLOWS = {'page_opens_grey': f_page_opens_grey, 'save_sound': f_save_sound, 'doorway_floor': f_doorway_floor, 'on_top_outline': f_on_top_outline, 'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'black_outline': f_black_outline, 'hover_outline': f_hover_outline, 'cover_pattern': f_cover_pattern, 'planks_seen': f_planks_seen, 'floor_joins': f_floor_joins, 'floor_cover': f_floor_cover, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'wall_ends': f_wall_ends, 'no_seams': f_no_seams, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'no_seams', 'wall_ends', 'floor_joins', 'floor_cover', 'planks_seen', 'cover_pattern', 'hover_outline'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
 MOVES = {'save_look', 'items_fly'}

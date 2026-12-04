@@ -6,7 +6,8 @@
 <title>Δωματιάκια</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
-  body{background:linear-gradient(var(--sky-top,#78aadc),var(--sky-horizon,#dce6ec))}
+  :root{--calm-grey:#bdbcba}   /* owner 4 Dec: "make the grey background a bit more grey"; the page opens on it */
+  body{background:linear-gradient(var(--sky-top,var(--calm-grey)),var(--sky-horizon,var(--calm-grey)))}
   canvas{display:block;position:fixed;left:0;top:0;transition:opacity .25s}
   #shelf{z-index:2;position:fixed;right:0;top:0;bottom:0;background:#7a4b28;border-radius:16px 0 0 16px;padding:8px;display:flex;gap:8px;box-sizing:border-box}
   #groups{display:flex;flex-direction:column;gap:var(--group-gap,16px);overflow-y:auto;scrollbar-width:none}
@@ -79,7 +80,7 @@ const OWNER_LOOK = {
   corners:0.9,          // ambient occlusion on screen (three.js GTAOPass), its blend
   softness:3.5,         // shadow edge blur, in shadow-map pixels
   exposure:0.7,         // the camera's exposure before tone mapping
-  colour:1.2,           // saturation of the finished picture
+  colour:1,             // saturation of the finished picture (owner 4 Dec: "reduce saturation to 1")
   glow:0.02,            // bloom (three.js UnrealBloomPass), its strength
   background:"Grey",    // the preset's sky ("Sky"), or one calm grey
   walls:2,              // the pack's wall thickness times this, inner face kept
@@ -87,7 +88,7 @@ const OWNER_LOOK = {
   plankContrast:0.5,    // how much boards differ in tone and how dark their joints (0..1)
   outline:3,            // the black line round the outside of every item, its width in pixels
   tint:0.3};            // the whole picture bluer (-) or warmer (+), -1..1
-const CALM_GREY = "#bdbcba";   // owner 4 Dec: "make the grey background a bit more grey"
+const CALM_GREY = getComputedStyle(document.documentElement).getPropertyValue("--calm-grey").trim();   // the page's own grey (CSS)
 const SAVE_KEY = "domatiakia-v1";
 // the shelf's groups: the pack's rooms, Cafe and Bakery together (owner 3 Dec), and the 4 items that stand for each on its button
 // (owner 3 Dec: "4 very representative items")
@@ -563,12 +564,9 @@ function tone(f0,f1,dur,vol){ try{ ac=ac||new (window.AudioContext||window.webki
   o.type="sine"; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02);}catch(e){} }
-// owner 4 Dec: "change the save sound to a photo camera click sound": a shutter, two short clicks of filtered noise (the standard synthesis of a click)
-function click(at,vol){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const n=ac.sampleRate*0.03, buf=ac.createBuffer(1,n,ac.sampleRate), d=buf.getChannelData(0);
-  for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
-  const src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(), t=ac.currentTime+at; src.buffer=buf; f.type="bandpass"; f.frequency.value=2500; f.Q.value=0.8; g.gain.value=vol;
-  src.connect(f).connect(g).connect(ac.destination); src.start(t); }catch(e){} }
-const sShutter=()=>{ click(0,0.9); click(0.07,0.6); };
+// owner 4 Dec: "change the save sound to a photo camera click sound"; "use this sound for camera": his recording (sounds/shutter.mp3, put in by the build)
+const SHUTTER = "/*%SHUTTER%*/";
+const sShutter=()=>{ new Audio(SHUTTER).play().catch(()=>{}); };
 const sPick=()=>tone(520,780,0.12,0.18), sDrop=()=>tone(420,260,0.14,0.22), sAway=()=>tone(600,300,0.18,0.15), sTurn=()=>tone(700,900,0.08,0.12), sNo=()=>tone(220,180,0.15,0.15);
 
 // SECTION: HISTORY -- undo and redo of every change to the room (items and looks), up to the pack's undo depth
@@ -705,7 +703,7 @@ let openRoom = (()=>{ try{ return localStorage.getItem(ROOM_KEY); }catch(e){ ret
 function setOpenRoom(id){ openRoom=id; try{ if(id) localStorage.setItem(ROOM_KEY,id); else localStorage.removeItem(ROOM_KEY); }catch(e){} }
 function roomPicture(){ drawFrame(); const src=renderer.domElement, c=document.createElement("canvas"); c.width=PICTURE_W; c.height=Math.round(PICTURE_W*src.height/src.width);
   const g=c.getContext("2d"), sky=getComputedStyle(document.body), grad=g.createLinearGradient(0,0,0,c.height);
-  grad.addColorStop(0,sky.getPropertyValue("--sky-top")||"#78aadc"); grad.addColorStop(1,sky.getPropertyValue("--sky-horizon")||"#dce6ec");
+  grad.addColorStop(0,sky.getPropertyValue("--sky-top")||CALM_GREY); grad.addColorStop(1,sky.getPropertyValue("--sky-horizon")||CALM_GREY);
   g.fillStyle=grad; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.85); }
 function roomHex(){ const b=new THREE.Box3().setFromObject(room); camera.updateMatrixWorld();   // the box's outline from the corner: top, then round clockwise
   const corners=[[b.min.x,b.max.y,b.min.z],[b.max.x,b.max.y,b.min.z],[b.max.x,b.min.y,b.min.z],[b.max.x,b.min.y,b.max.z],[b.min.x,b.min.y,b.max.z],[b.min.x,b.max.y,b.max.z]];
