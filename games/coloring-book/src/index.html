@@ -338,12 +338,13 @@ function makeBtn(parent, id, draw, onDown, cls) {
 function drawIcon(o) { const r = o.b.getBoundingClientRect(), d = devicePixelRatio || 1; o.c.width = Math.max(1, r.width * d); o.c.height = Math.max(1, r.height * d); const c = o.c.getContext('2d'); c.scale(o.c.width / 100, o.c.height / 100); o.draw(c); }
 const rgbS = (col) => 'rgb(' + col.map((v) => Math.round(v * 255)).join(',') + ')';
 const icon = (name, color) => (c) => { const p = ICONS[name]; if (!p) return; c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = color; c.fill(new Path2D(p)); c.restore(); };
-const tinted = (name) => (c) => { const p = ICONS[name]; if (!p) return; const P = new Path2D(p); c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = rgbS(colorOf(st.color)); c.fill(P); c.lineWidth = 7; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(P); c.restore(); }; // tools take the chosen colour (owner 21 Nov)
+const TOOL_LINE = 3.5; // the tools' outline, in a button's hundredths (owner 5 Dec: all as strong as the crayon's)
+const tinted = (name) => (c) => { const p = ICONS[name]; if (!p) return; const P = new Path2D(p); c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = rgbS(colorOf(st.color)); c.fill(P); c.lineWidth = TOOL_LINE * 256 / 68; c.lineJoin = 'round'; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(P); c.restore(); }; // tools take the chosen colour (owner 21 Nov)
 const ERASER_ICON = (c) => { c.save(); c.translate(50, 50); c.rotate(-Math.PI / 4); c.lineWidth = 3.5; c.strokeStyle = '#3a2a1a'; c.lineJoin = 'round'; // owner 3 Dec: the eraser, a rubber block: pink, its sleeve blue; owner 5 Dec: one block, one outline
   const block = new Path2D(); block.roundRect(-34, -15, 68, 30, 6); c.save(); c.clip(block); c.fillStyle = '#f29bb0'; c.fillRect(-34, -15, 30, 30); c.fillStyle = '#3d6fd8'; c.fillRect(-4, -15, 38, 30); c.restore(); c.stroke(block); c.restore(); };
-const svgTinted = (d, side) => (c) => { const P = new Path2D(d); c.save(); c.translate(16, 16); c.scale(68 / side, 68 / side); c.fillStyle = rgbS(colorOf(st.color)); c.fill(P); c.lineWidth = 7 * side / 256; c.lineJoin = 'round'; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(P); c.restore(); }; // an icon of another pack (16 px) taking the chosen colour
+const svgTinted = (d, side) => (c) => { const P = new Path2D(d); c.save(); c.translate(16, 16); c.scale(68 / side, 68 / side); c.fillStyle = rgbS(colorOf(st.color)); c.fill(P); c.lineWidth = TOOL_LINE * side / 68; c.lineJoin = 'round'; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(P); c.restore(); }; // an icon of another pack (16 px) taking the chosen colour
 const SPRAY_ICON = svgTinted('M13.895 8.447A2 2 0 0 1 15 10.237V15H8v-4.764a2 2 0 0 1 1.105-1.789L10 8h3zM2 9a1 1 0 1 1 0 2 1 1 0 0 1 0-2M5 7a1 1 0 1 1 0 2 1 1 0 0 1 0-2M2 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2M8 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2M12 5a1 1 0 0 1 1 1v1h-3V6a1 1 0 0 1 1-1zM5 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2M2 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2', 16); // owner 5 Dec: a spray can (at-icons spray), not a cleaning bottle
-const CRAYON_ICON = (c) => { c.save(); c.translate(50, 50); c.rotate(-Math.PI / 4); c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = 'rgba(40,28,18,.85)'; // owner 5 Dec: a crayon, thick and round-ended, its paper sleeve, not a pencil
+const CRAYON_ICON = (c) => { c.save(); c.translate(50, 50); c.rotate(Math.PI * 3 / 4); c.lineWidth = TOOL_LINE; c.lineJoin = 'round'; c.strokeStyle = 'rgba(40,28,18,.85)'; // owner 5 Dec: a crayon, thick and round-ended, its paper sleeve, not a pencil
   const body = new Path2D(); body.moveTo(-36, -13); body.lineTo(16, -13); body.lineTo(24, -7); body.lineTo(37, -4); body.quadraticCurveTo(41, 0, 37, 4); body.lineTo(24, 7); body.lineTo(16, 13); body.lineTo(-36, 13); body.quadraticCurveTo(-40, 0, -36, -13); body.closePath();
   c.fillStyle = rgbS(colorOf(st.color)); c.fill(body); c.save(); c.clip(body); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-30, -14, 40, 28); c.fillStyle = rgbS(colorOf(st.color)); c.fillRect(-24, -14, 4, 28); c.fillRect(0, -14, 4, 28); c.restore(); c.stroke(body); c.restore(); };
 const wet = (draw) => (c) => { draw(c); c.save(); c.translate(52, 52); c.scale(0.5, 0.5); icon('drop', '#2f7fd0')(c); c.restore(); }; // a wet tool: a blue drop in its corner
@@ -422,8 +423,8 @@ document.addEventListener('pointerdown', (e) => { // touching anywhere else clos
 
 // A brush is shown as its own stroke (owner 3 Dec): his zigzag painted by the brush itself, slow at the top, speeding up to full speed at the bottom
 // (full: where his speed settings reach their lowest pressure); sizes as a dot of that size (owner 21 Nov)
-const PREVIEW = { box: 400, room: 700, size: 4, sizeOf: { GDquest_Ink_speed: 1 }, color: [0x42, 0x58, 0x6d], slow: 300, every: 4, sprays: 3, crop: [0.12, 0.45], button: 120, mark: 6, band: 1.3, lineOut: 0.1, lineFill: 0.3 }; // owner 5 Dec: the colour one shade darker than Payne's grey #536878, his palette's 42586D; textures and effects that are not a line: their marks at least 6 px wide on a 120 px button, between 0.12 and 0.45 of the box shown; a line: at most 0.1 of its paint outside 1.3 times its radius from the stroke, and 0.3 of that band painted // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger; Ink speed at the smallest, owner 3 Dec: not too fat); Payne's grey #536878 (owner 3 Dec, the standard swatch); the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
-const COVER_ROWS = [0.08, 0.3, 0.52, 0.74, 0.96].flatMap((y, i) => (i % 2 ? [[1.08, y], [-0.08, y]] : [[-0.08, y], [1.08, y]])); // back and forth across the box, row under row
+const PREVIEW = { box: 400, room: 700, size: 4, sizeOf: { GDquest_Ink_speed: 1 }, color: [0x42, 0x58, 0x6d], slow: 300, every: 4, sprays: 3, button: 120, mark: 6, band: 1.3, lineOut: 0.1, lineFill: 0.3 }; // owner 5 Dec: the colour one shade darker than Payne's grey #536878, his palette's 42586D; textures and effects that are not a line: a patch, its edges shown, at the biggest size whose pattern's stretches show at least 6 px on a 120 px button; a line: at most 0.1 of its paint outside 1.3 times its radius from the stroke, and 0.3 of that band painted // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger; Ink speed at the smallest, owner 3 Dec: not too fat); Payne's grey #536878 (owner 3 Dec, the standard swatch); the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
+const PATCH_ROWS = [-1.5, -0.5, 0.5, 1.5].map((y, i) => (i % 2 ? [2, -2, y] : [-2, 2, y])); // a patch: four rows back and forth, a radius apart, four radii long (in brush radii from the middle)
 const ZIGZAG = [[0.84, 0.1], [0.1, 0.5], [0.88, 0.32], [0.44, 0.74], [0.9, 0.6], [0.8, 0.9]]; // his zigzag (his picture of 3 Dec): its corners in the box
 const PREVIEWS = /*%PREVIEWS%*/{}; // each brush's picture, painted by paintPreview through tools/previews.py (lib/previews.json), inlined by build.py
 const previewImg = {};
@@ -433,8 +434,7 @@ function previewOf(p) { // the brush's picture, once it has loaded
 }
 function paintPreview(p, side) { // (tools/previews.py; its tips read first) the zigzag through the game's own stroke, as a finger sends it: a point every few ms,
   // its speed going up evenly along the way; then everything it painted, and no more paper than needed, fitted into a square of `side` px (owner 3 Dec: the whole stroke inside, little white)
-  // Textures, and effects that are not a line (owner 5 Dec): rows of strokes cover the whole picture; textures at the biggest size, shown close up
-  // so their pattern reads at the button's size; an effect at the smallest size that covers its picture well
+  // Textures, and effects that are not a line (owner 5 Dec): a patch of rows, its edges seen, at a size whose pattern reads at the button's size
   const R = PREVIEW.room, o = (R - PREVIEW.box) / 2, size0 = PREVIEW.sizeOf[p.id] ?? PREVIEW.size;
   const strokeOf = (corners) => { let path = corners.map(([x, y]) => [o + x * PREVIEW.box, o + y * PREVIEW.box]);
     for (let k = 0; k < 3; k++) path = [path[0], ...path.slice(0, -1).flatMap((q, i) => { const r = path[i + 1]; return [[0.75 * q[0] + 0.25 * r[0], 0.75 * q[1] + 0.25 * r[1]], [0.25 * q[0] + 0.75 * r[0], 0.25 * q[1] + 0.75 * r[1]]]; }), path[path.length - 1]]; // a hand's zigzag turns round (Chaikin's corner cutting)
@@ -454,21 +454,25 @@ function paintPreview(p, side) { // (tools/previews.py; its tips read first) the
     }
     return img; };
   const painted = (img, q) => img.data[q * 4 + 3] > 8;
-  const zig = strokeOf(ZIGZAG); let img = paint(zig, size0), crop = 0; // crop: the share of the box shown, centred (0: everything painted)
+  const zig = strokeOf(ZIGZAG); let img = paint(zig, size0);
   const isLine = () => { // most of what it painted lies along the stroke, and fills a good part of the band the stroke went through
     const r = diameter(p, size0) / 2 * PREVIEW.band, band = new Uint8Array(R * R);
     for (let i = 0; i < zig.length; i += 3) { const [cx, cy] = zig[i]; for (let y = Math.max(0, cy - r | 0); y < Math.min(R, cy + r + 1); y++) for (let x = Math.max(0, cx - r | 0); x < Math.min(R, cx + r + 1); x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) band[y * R + x] = 1; }
     let inB = 0, out = 0, area = 0; for (let q = 0; q < R * R; q++) { area += band[q]; if (painted(img, q)) band[q] ? inB++ : out++; }
     return out <= PREVIEW.lineOut * (inB + out) && inB >= PREVIEW.lineFill * area; };
-  if (p.home === 'Textures' || (p.home === 'Effects' && !isLine())) { img = paint(strokeOf(COVER_ROWS), SIZES.length - 1); // close enough that its pattern reads: its mean stretch across (in paper px) shows as PREVIEW.mark button px
-    let run = 0, runs = 0; for (let y = o; y < o + PREVIEW.box; y += 8) { let n = 0, was = null; for (let x = o; x < o + PREVIEW.box; x++) { const on = img.data[(y * R + x) * 4 + 3] > 128; if (on !== was && n) { run += n; runs++; n = 0; } was = on; n++; } } // the mean stretch of paint or of paper along rows: half the pattern's period (an outline's whole shape, not its thin line)
-    crop = Math.min(PREVIEW.crop[1], Math.max(PREVIEW.crop[0], (runs ? run / runs : PREVIEW.box) * PREVIEW.button / PREVIEW.mark / PREVIEW.box)); }
-  let x0 = R, y0 = R, x1 = -1, y1 = -1; // what it painted
-  for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (painted(img, y * R + x)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (x1 < 0) { x0 = y0 = o; x1 = y1 = o + PREVIEW.box; }
+  const bounds = () => { let x0 = R, y0 = R, x1 = -1, y1 = -1; // what it painted
+    for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (painted(img, y * R + x)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    return x1 < 0 ? [o, o, o + PREVIEW.box, o + PREVIEW.box] : [x0, y0, x1, y1]; };
+  if (p.home === 'Textures' || (p.home === 'Effects' && !isLine())) // a patch of rows, its edges in the picture; the biggest size whose pattern reads at the button's size
+    for (let k = SIZES.length - 1; k >= 0; k--) { const r = diameter(p, k) / 2, c = R / 2, u = (v) => (v - o) / PREVIEW.box;
+      img = paint(strokeOf(PATCH_ROWS.flatMap(([a, b, y]) => [[u(c + a * r), u(c + y * r)], [u(c + b * r), u(c + y * r)]])), k);
+      const [x0, y0, x1, y1] = bounds(); let run = 0, runs = 0;
+      for (let y = y0; y <= y1; y += 4) { let n = 0, was = null; for (let x = x0; x <= x1; x++) { const on = img.data[(y * R + x) * 4 + 3] > 128; if (on !== was && n) { run += n; runs++; n = 0; } was = on; n++; } } // the mean stretch of paint or of paper along rows: half the pattern's period
+      if ((runs ? run / runs : R) * PREVIEW.button / Math.max(x1 - x0, y1 - y0) >= PREVIEW.mark) break; }
+  const [x0, y0, x1, y1] = bounds();
   const out = new ImageData(R, R); for (let q = 0; q < R * R; q++) overPaper(img.data, img.data.height, out.data, q, null);
   const all = document.createElement('canvas'); all.width = all.height = R; all.getContext('2d').putImageData(out, 0, 0);
-  const span = crop ? PREVIEW.box * crop : Math.max(x1 - x0, y1 - y0) * 1.04 + 2, cx = crop ? R / 2 : (x0 + x1) / 2, cy = crop ? R / 2 : (y0 + y1) / 2, c = document.createElement('canvas'); c.width = c.height = side;
+  const span = Math.max(x1 - x0, y1 - y0) * 1.04 + 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, c = document.createElement('canvas'); c.width = c.height = side;
   const g = c.getContext('2d'); g.fillStyle = 'rgb(' + PAPER + ')'; g.fillRect(0, 0, side, side); g.imageSmoothingQuality = 'high';
   g.drawImage(all, cx - span / 2, cy - span / 2, span, span, 0, 0, side, side); return c;
 }
