@@ -14,6 +14,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #tools{display:flex;flex-direction:column;gap:var(--g)}
 #tools .btn{width:var(--tb);height:var(--tb)}
 #corner{top:0;flex-direction:column}
+#right{top:calc(var(--b) + var(--g)*4)!important} /* owner 5 Dec: the exit set apart from the other buttons */
 .lifted{pointer-events:none;z-index:9;opacity:.85}
 .export{width:calc(var(--b)*9);height:calc(var(--b)*5);font:calc(var(--b)*0.16) monospace}
 .copy{align-self:flex-start;font:600 calc(var(--b)*0.24) sans-serif;padding:calc(var(--g)*0.6) calc(var(--g)*1.5);border:0;border-radius:calc(var(--b)*0.12);background:#eadfcb}
@@ -21,7 +22,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .brushrow+.brushrow{border-top:calc(var(--g)*0.4) solid #7a5a36;padding-top:var(--g)}
 .del{position:absolute;top:3%;right:3%;width:24%;height:24%;border-radius:50%;background:#b03020;color:#fff;font:700 calc(var(--b)*0.3)/1 sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .speed{display:grid;grid-template-columns:auto calc(var(--b)*4) calc(var(--b)*1.2);gap:var(--g);align-items:center;font:600 calc(var(--b)*0.22) sans-serif;color:#3a2a1a}
-#pop{position:fixed;inset:0;pointer-events:none;z-index:5}
+#pop{position:fixed;inset:0;pointer-events:none;z-index:5;background:rgba(40,30,22,.35)}#pop.dark{background:rgba(40,30,22,.94)} /* owner 5 Dec: the screen below a popup dimmed; the palettes' as dark as the gallery's */
 .popbox{position:fixed;pointer-events:auto;background:#f4ecdc;border-radius:calc(var(--b)*0.2);padding:var(--g);display:flex;flex-direction:column;gap:var(--g);box-shadow:0 0.6vh 2vh rgba(0,0,0,.5);overflow:hidden}
 .palwrap{display:flex;flex-direction:column;gap:calc(var(--g)*1.6)}.palpic{display:flex;align-items:center;padding-bottom:20px;border-bottom:2px solid #d8c8a8}.palpicg{display:flex;align-items:center;gap:12px;padding:6px;border-radius:12px;background:#e4d6bc}.palpicg img{border-radius:8px;display:block}.palcols{display:flex;gap:calc(var(--g)*1.6);align-items:flex-start}.palcol{display:flex;flex-direction:column;gap:calc(var(--g)*0.5)}
 .poprow{display:flex;gap:var(--g)}
@@ -31,6 +32,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .pal b{display:flex;border-radius:calc(var(--b)*0.1);overflow:hidden}
 .pal u{display:block;flex:1}.paldiv{background:#7a5a36;border-radius:2px}
 .pal.on{outline:calc(var(--b)*0.06) solid #f4b43a}
+#gal .card .dl{position:absolute;top:calc(var(--g)*0.5);left:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
 #gal .card .bin{position:absolute;top:calc(var(--g)*0.5);right:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
 #guide{pointer-events:none;opacity:.4;object-fit:fill}
 .btn.warn{background:#c0392b;animation:pulse .6s ease-in-out infinite alternate}
@@ -100,7 +102,8 @@ const hexCols = (hex) => hex.split(' ').map((h) => [0, 2, 4].map((k) => parseInt
 const SHOWN = /*%PALETTES%*/[]; // the palettes popup's columns (lib/palettes/palettes.txt), inlined by build.py; div: a divider line before it
 const PALETTES = SHOWN.map((p, i) => ({ name: p.name, by: '', grp: p.grp, div: p.div, at: i, colors: hexCols(p.hex) })); // the owner's palettes, 12 to a column (owner 23 Nov), each exactly 10 colours (owner 21 Nov)
 PALETTES.unshift(PALETTES.splice(PALETTES.findIndex((p) => p.name === 'Basic'), 1)[0]); // Basic, one of the extras in the popup, is the palette a new picture starts with
-const SIZES = [8, 16, 28, 48, 80]; // brush radius for each size dot, the same for every medium (owner 21 Nov: 5 sizes, the biggest a little over double the old biggest)
+const SIZES = [4, 7, 13, 24, 44, 80]; // brush radius for each size dot, the same for every medium (owner 5 Dec: 6 sizes, the smallest half the old smallest, evenly up to the biggest)
+const FIT_RADII = [8, 16, 28, 48, 80]; // the radii each brush's sizeFix was measured at (tools/fit_sizes.py)
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const PAPER = [250, 248, 242]; // the paper's colour (owner 3 Dec: plain paper, no textures)
 
@@ -122,7 +125,7 @@ const toolLayout = (() => { let L = null; try { L = JSON.parse(localStorage.getI
   return tools.map((t) => ({ tool: t.tool, rows: t.rows.map((r) => r.filter((id) => PRESETS.has(id))) })); })();
 function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(toolLayout)); } catch (e) { /* not kept: this PC's storage is off */ } }
 const toolOf = (name) => toolLayout.find((t) => t.tool === name);
-const st = { tool: toolLayout.find((t) => t.tool !== 'sticker').tool, brush: {}, palette: 0, color: 4, load: 3, size: 1 }; // brush: the brush chosen in each tool, by name
+const st = { tool: toolLayout.find((t) => t.tool !== 'sticker').tool, brush: {}, palette: 0, color: 4, load: 3, size: 2 }; // brush: the brush chosen in each tool, by name
 const colorOf = (i) => (i === 'pick' ? st.picked : colorsNow()[Math.min(i, colorsNow().length - 1)]); // 'pick': the colour taken from the painting
 const assets = {}, decoding = {};
 const named = (p) => [...p.text.matchAll(/filename="([^"]+)"/g)].map((m) => m[1]).concat([...p.text.matchAll(/^Texture\/Pattern\/Name = (.+)$/gm)].map((m) => m[1])); // the tips and textures a preset names
@@ -130,7 +133,8 @@ const decode = (n) => (decoding[n] ||= BRUSH_ASSETS[n] ? KritaBrush.decodeAsset(
 const presetOf = (tool) => { const t = toolOf(tool), ids = t ? t.rows.flat() : []; return PRESETS.get(ids.includes(st.brush[tool]) ? st.brush[tool] : ids[0]); };
 let brush = null, brushFor = null, sizeFor = null;
 const brushReady = () => !!brush && brushFor === presetOf(st.tool);
-const diameter = (p, size) => 2 * SIZES[size] * p.sizeFix[size]; // the size button's size times what makes this brush's stroke that wide (measured, tools/fit_sizes.py)
+const fixAt = (p, r) => { const f = p.sizeFix, k = FIT_RADII.findIndex((v) => v >= r); if (k <= 0) return f[k < 0 ? f.length - 1 : 0]; const a = Math.log(r / FIT_RADII[k - 1]) / Math.log(FIT_RADII[k] / FIT_RADII[k - 1]); return f[k - 1] + (f[k] - f[k - 1]) * a; }; // its measured fix, between the radii it was measured at
+const diameter = (p, size) => 2 * SIZES[size] * fixAt(p, SIZES[size]); // the size button's size times what makes this brush's stroke that wide (measured, tools/fit_sizes.py)
 function makeBrush(p, size) { // a brush of his set, its tips read, at a size button's size
   const b = KritaBrush.fromPreset(p.text); p.opacity ??= b.opacity.value; b.dye = p.home === 'Marker'; b.glaze = p.home === 'Watercolour'; // markers darken over themselves; watercolour washes mix with the paint under them
   KritaBrush.resize(b, diameter(p, size), assets); return b;
@@ -280,7 +284,7 @@ let painter = null; // the one pointer that paints
 function toPaper(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height }; }
 function paintDown(e) {
   e.preventDefault();
-  if (painter !== null || dragging || filling) return;
+  if (painter !== null || dragging || filling || pinch) return; // two fingers zoom (UI)
   const p = toPaper(e);
   if (st.picking) { painter = e.pointerId; view.setPointerCapture(e.pointerId); showPeek(e); return; } // the colour picker (as Procreate's eyedropper): touch, slide onto the colour, lift to pick (owner 24 Nov: a touch screen has no mouse to move)
   if (st.tool === 'sticker') { const i = hitSticker(p); if (i >= 0) startStickerDrag(e, i, p); return; }
@@ -304,7 +308,7 @@ function painterUp(e) {
   endStroke(); }
 view.addEventListener('pointerup', painterUp); view.addEventListener('pointercancel', painterUp);
 addEventListener('keydown', (e) => { if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); } }); // Ctrl+Z takes back, like the back button (owner 21 Nov)
-view.addEventListener('wheel', (e) => { e.preventDefault(); const k = Math.min(SIZES.length - 1, Math.max(0, st.size + (e.deltaY < 0 ? 1 : -1))); if (k !== st.size) { st.size = k; sizeBrush(); refresh(); } }, { passive: false }); // the mouse wheel: a size up or down
+view.addEventListener('wheel', (e) => { e.preventDefault(); if (e.ctrlKey) return; const k = Math.min(SIZES.length - 1, Math.max(0, st.size + (e.deltaY < 0 ? 1 : -1))); if (k !== st.size) { st.size = k; sizeBrush(); refresh(); } }, { passive: false }); // the mouse wheel: a size up or down
 
 // SECTION: STICKERS -- code-drawn stickers, dragged from the tray, they sit on top of the paint
 const sctx = document.getElementById('stick').getContext('2d');
@@ -360,11 +364,13 @@ function drawIcon(o) { const r = o.b.getBoundingClientRect(), d = devicePixelRat
 const rgbS = (col) => 'rgb(' + col.map((v) => Math.round(v * 255)).join(',') + ')';
 const icon = (name, color) => (c) => { const p = ICONS[name]; if (!p) return; c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = color; c.fill(new Path2D(p)); c.restore(); };
 const tinted = (name) => (c) => { const p = ICONS[name]; if (!p) return; const P = new Path2D(p); c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = rgbS(colorOf(st.color)); c.fill(P); c.lineWidth = 7; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(P); c.restore(); }; // tools take the chosen colour (owner 21 Nov)
-const dotTinted = (c) => { c.fillStyle = rgbS(colorOf(st.color)); c.beginPath(); c.arc(50, 50, 30, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(); }; // the simple tool: a plain dot, not a brush
 const wet = (draw) => (c) => { draw(c); c.save(); c.translate(52, 52); c.scale(0.5, 0.5); icon('drop', '#2f7fd0')(c); c.restore(); }; // a wet tool: a blue drop in its corner
 const TOOLS = { Acrylic: tinted('paint-brush-broad'), Watercolour: tinted('drop'),
   'Crayon (oil pastel) and chalk': tinted('pencil-simple'), 'Pencil and charcoal': tinted('pencil-line'), Marker: tinted('highlighter'), Ink: tinted('pen-nib'),
-  'Airbrush and spray': tinted('spray-bottle'), Textures: tinted('grains'), Basic: dotTinted, Effects: tinted('sparkle'), sticker: icon('sticker', '#d98a00') }; // his tools' pictures
+  'Airbrush and spray': tinted('spray-bottle'), Textures: tinted('grains'), Basic: tinted('paint-brush'), Effects: tinted('sparkle'), sticker: icon('sticker', '#d98a00') }; // his tools' pictures
+const svgIcon = (d, x0, y0, side, color, flip) => (c) => { c.save(); c.translate(16, 16); c.scale(68 / side, 68 / side); if (flip) { c.translate(side, 0); c.scale(-1, 1); } c.translate(-x0, -y0); c.fillStyle = color; c.fill(new Path2D(d)); c.restore(); };
+const EXIT_ICON = svgIcon('M6 1a5 5 0 0 1 5 5H9a3 3 0 0 0-6 0v9H1V6a5 5 0 0 1 5-5M11 15H9v-3h2zM11.293 6.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-2 2a1 1 0 1 1-1.414-1.414l.293-.293H6a1 1 0 0 1 0-2h5.586l-.293-.293a1 1 0 0 1 0-1.414', 0, 0, 16, '#3a2a1a', true); // at-icons doorway_exit, its arrow the other way, as the rooms game's
+const DOWNLOAD_ICON = svgIcon('M7.35 7.05a.65.65 0 0 1 0 1.3h-4.7a.65.65 0 0 1 0-1.3zm-2.153-5.4a.6.6 0 0 1 .6.6v.119c0 .317 0 .476.083.583a.4.4 0 0 0 .039.044c.098.095.277.115.637.156.189.02.315.062.397.139a.6.6 0 0 1 .189.411c.01.238-.233.517-.716 1.075l-.568.656c-.378.436-.567.655-.81.676a1 1 0 0 1-.103 0c-.242-.02-.431-.24-.81-.676l-.567-.656c-.483-.558-.725-.837-.714-1.075a.6.6 0 0 1 .187-.411c.082-.077.209-.118.398-.14.359-.04.538-.06.636-.155a.4.4 0 0 0 .04-.044c.082-.107.082-.266.082-.583V2.25a.6.6 0 0 1 .6-.6z', 1.65, 1.65, 6.7, '#3a2a1a'); // game-icon-pack download
 const toolId = (t) => 'tool-' + t.toLowerCase().replace(/\W+/g, '-').replace(/-$/, '');
 // Dragging to rearrange (owner 3 Dec): a press that moves a few pixels picks the button up, it follows the finger, and it goes where it is let go;
 // a press that does not move is a tap
@@ -388,27 +394,14 @@ function makeTools() { // the tools in one column, in his order; a tap chooses t
 }
 makeTools();
 const corner = document.body.appendChild(document.createElement('div')); corner.id = 'corner'; corner.className = 'bar'; // owner 3 Dec: the settings at the top right
-const speedBtn = makeBtn(corner, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
-  const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
-  for (const [k, label, min, max, step] of KritaBrush.speedSettings) {
-    const l = document.createElement('span'), r = document.createElement('input'), v = document.createElement('span'); l.textContent = label; r.type = 'range'; r.dataset.id = 'speed-' + k; Object.assign(r, { min, max, step, value: sc[k] }); v.textContent = sc[k];
-    r.oninput = () => { sc[k] = +r.value; v.textContent = r.value; try { localStorage.setItem(SPEED_KEY, JSON.stringify(sc)); } catch (e) { /* not kept: this PC's storage is off */ } };
-    grid.append(l, r, v);
-  }
-  const exp = box.appendChild(document.createElement('button')); exp.className = 'copy'; exp.dataset.id = 'export'; exp.textContent = 'Export tools and brushes'; // owner 3 Dec: the tools and brushes as he arranged them, to paste back
-  exp.addEventListener('pointerdown', (e) => { e.preventDefault(); if (box.querySelector('.export')) return;
-    const text = 'LAYOUT ' + JSON.stringify(toolLayout.map((t) => ({ tool: t.tool, rows: t.rows }))).replace(/\{"tool"/g, '\n{"tool"');
-    const area = box.appendChild(document.createElement('textarea')); area.className = 'export'; area.readOnly = true; area.value = text;
-    const copy = box.appendChild(document.createElement('button')); copy.className = 'copy'; copy.textContent = 'Copy';
-    copy.addEventListener('pointerdown', (c) => { c.preventDefault(); area.select(); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).catch(() => document.execCommand('copy')).then(() => { copy.textContent = 'Copied'; }); }); });
-}));
+const exitBtn = makeBtn(corner, 'exit', (c) => (delArmed === exitBtn ? icon('check-fat', '#fff') : EXIT_ICON)(c), () => { if (delArmed === exitBtn) location.reload(); else armDelete(exitBtn); }); // owner 5 Dec: leave the game, the second press within the time confirms, as the other games' exit (the library loads the game into its own page)
 
 // the popup: one at a time, beside its button, closed by choosing or by touching anywhere else
 let popFor = null;
-function closePop() { pop.classList.add('hide'); pop.innerHTML = ''; popFor = null; for (let i = buttons.length - 1; i >= 0; i--) if (buttons[i].inPop) buttons.splice(i, 1); }
-function openPop(anchor, fill) {
+function closePop() { pop.classList.add('hide'); pop.classList.remove('dark'); pop.innerHTML = ''; popFor = null; for (let i = buttons.length - 1; i >= 0; i--) if (buttons[i].inPop) buttons.splice(i, 1); }
+function openPop(anchor, fill, dark) {
   if (popFor === anchor) { closePop(); return; }
-  closePop(); popFor = anchor; pop.classList.remove('hide');
+  closePop(); popFor = anchor; pop.classList.remove('hide'); pop.classList.toggle('dark', !!dark);
   const box = document.createElement('div'); box.className = 'popbox'; pop.appendChild(box);
   const n0 = buttons.length; fill(box); for (let i = n0; i < buttons.length; i++) buttons[i].inPop = true;
   const a = anchor.getBoundingClientRect(), p = box.getBoundingClientRect(), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 10;
@@ -427,7 +420,8 @@ document.addEventListener('pointerdown', (e) => { // touching anywhere else clos
 
 // A brush is shown as its own stroke (owner 3 Dec): his zigzag painted by the brush itself, slow at the top, speeding up to full speed at the bottom
 // (full: where his speed settings reach their lowest pressure); sizes as a dot of that size (owner 21 Nov)
-const PREVIEW = { box: 400, room: 700, size: 3, color: [28, 138, 40], slow: 300, every: 4, sprays: 3 }; // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger); his picture's green; the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
+const PREVIEW = { box: 400, room: 700, size: 4, color: [28, 138, 40], slow: 300, every: 4, sprays: 3, cover: ['Textures', 'Effects'] }; // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger); his picture's green; the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
+const COVER_ROWS = [0.08, 0.3, 0.52, 0.74, 0.96].flatMap((y, i) => (i % 2 ? [[1.08, y], [-0.08, y]] : [[-0.08, y], [1.08, y]])); // back and forth across the box, row under row
 const ZIGZAG = [[0.84, 0.1], [0.1, 0.5], [0.88, 0.32], [0.44, 0.74], [0.9, 0.6], [0.8, 0.9]]; // his zigzag (his picture of 3 Dec): its corners in the box
 const PREVIEWS = /*%PREVIEWS%*/{}; // each brush's picture, painted by paintPreview through tools/previews.py (lib/previews.json), inlined by build.py
 const previewImg = {};
@@ -437,8 +431,9 @@ function previewOf(p) { // the brush's picture, once it has loaded
 }
 function paintPreview(p, side) { // (tools/previews.py; its tips read first) the zigzag through the game's own stroke, as a finger sends it: a point every few ms,
   // its speed going up evenly along the way; then everything it painted, and no more paper than needed, fitted into a square of `side` px (owner 3 Dec: the whole stroke inside, little white)
-  const R = PREVIEW.room, o = (R - PREVIEW.box) / 2, img = new ImageData(R, R), b = makeBrush(p, PREVIEW.size); KritaBrush.prepare(b, assets);
-  let path = ZIGZAG.map(([x, y]) => [o + x * PREVIEW.box, o + y * PREVIEW.box]);
+  const cover = PREVIEW.cover.includes(p.home); // owner 5 Dec: textures and effects fill their whole picture, painted by the biggest size row under row
+  const R = PREVIEW.room, o = (R - PREVIEW.box) / 2, img = new ImageData(R, R), b = makeBrush(p, cover ? SIZES.length - 1 : PREVIEW.size); KritaBrush.prepare(b, assets);
+  let path = (cover ? COVER_ROWS : ZIGZAG).map(([x, y]) => [o + x * PREVIEW.box, o + y * PREVIEW.box]);
   for (let k = 0; k < 3; k++) path = [path[0], ...path.slice(0, -1).flatMap((q, i) => { const r = path[i + 1]; return [[0.75 * q[0] + 0.25 * r[0], 0.75 * q[1] + 0.25 * r[1]], [0.25 * q[0] + 0.75 * r[0], 0.25 * q[1] + 0.75 * r[1]]]; }), path[path.length - 1]]; // a hand's zigzag turns round (Chaikin's corner cutting)
   const fine = [path[0]]; for (let i = 1; i < path.length; i++) { const n = Math.ceil(Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); for (let k = 1; k <= n; k++) fine.push([path[i - 1][0] + (path[i][0] - path[i - 1][0]) * k / n, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * k / n]); }
   let len = 0; const at = fine.map((q, i) => (len += i ? Math.hypot(q[0] - fine[i - 1][0], q[1] - fine[i - 1][1]) : 0)), fast = KritaBrush.speedCurve.to;
@@ -453,10 +448,10 @@ function paintPreview(p, side) { // (tools/previews.py; its tips read first) the
   }
   let x0 = R, y0 = R, x1 = -1, y1 = -1; // what it painted
   for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (img.data[(y * R + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (x1 < 0) { x0 = y0 = o; x1 = y1 = o + PREVIEW.box; }
+  if (x1 < 0 || cover) { x0 = y0 = o; x1 = y1 = o + PREVIEW.box; } // a covered picture shows the box itself
   const out = new ImageData(R, R); for (let q = 0; q < R * R; q++) overPaper(img.data, img.data.height, out.data, q);
   const all = document.createElement('canvas'); all.width = all.height = R; all.getContext('2d').putImageData(out, 0, 0);
-  const span = Math.max(x1 - x0, y1 - y0) * 1.04 + 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, c = document.createElement('canvas'); c.width = c.height = side;
+  const span = cover ? x1 - x0 : Math.max(x1 - x0, y1 - y0) * 1.04 + 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, c = document.createElement('canvas'); c.width = c.height = side;
   const g = c.getContext('2d'); g.fillStyle = 'rgb(' + PAPER + ')'; g.fillRect(0, 0, side, side); g.imageSmoothingQuality = 'high';
   g.drawImage(all, cx - span / 2, cy - span / 2, span, span, 0, 0, side, side); return c;
 }
@@ -464,7 +459,7 @@ const isWet = (p) => (p.wet ??= !!KritaBrush.fromPreset(p.text).smudge); // a we
 function brushPicture(p) { return (c) => { if (!p) return; const im = previewOf(p);
   c.save(); c.beginPath(); c.roundRect(4, 4, 92, 92, 10); c.clip(); c.fillStyle = 'rgb(' + PAPER + ')'; c.fill(); if (im) c.drawImage(im, 4, 4, 92, 92); c.restore();
   if (isWet(p)) { c.save(); c.translate(6, 62); c.scale(0.42, 0.42); icon('drop', '#2f7fd0')(c); c.restore(); } }; } // owner 3 Dec: wet brushes marked with the drop
-const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, [6, 11, 17, 25, 36][size], 0, 7); c.fill(); };
+const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, [4, 7, 11, 17, 25, 36][size], 0, 7); c.fill(); };
 const PER_LINE = 10; // brushes a line in the popup at most; a longer row goes on in the next line
 const toolBtn = () => document.querySelector('#tools [data-id="' + toolId(st.tool) + '"]');
 function openBrushes(anchor = toolBtn()) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
@@ -487,7 +482,7 @@ function moveBrush(t, id, under) { // a brush let go on another brush takes its 
   saveLayout(); reopenBrushes();
 }
 function reopenBrushes() { closePop(); openBrushes(); chooseBrush().then(refresh); refresh(); }
-const sizeBtn = makeBtn(right, 'size', sizeDraw(1), () => openPop(sizeBtn, (box) => { // the same 5 sizes for every brush (owner 21 Nov)
+const sizeBtn = makeBtn(right, 'size', sizeDraw(2), () => openPop(sizeBtn, (box) => { // the same 6 sizes for every brush (owner 21 Nov)
   const r = row(box); SIZES.forEach((v, i) => makeBtn(r, 'size-' + i, sizeDraw(i), () => { st.size = i; sizeBrush(); closePop(); refresh(); }, i === st.size ? 'on' : ''));
 }));
 const guideBtn = makeBtn(right, 'guide', (c) => icon(guide.src && !guide.on ? 'eye-slash' : 'image', '#3a2a1a')(c), () => { // a picture to follow, see-through on top
@@ -498,6 +493,7 @@ const guideBtn = makeBtn(right, 'guide', (c) => icon(guide.src && !guide.on ? 'e
     makeBtn(r, 'guide-remove', icon('x-circle', '#b03020'), () => { guide.src = null; showGuide(); closePop(); refresh(); isChanged = true; changed(); });
   });
 });
+guideBtn.classList.add('hide'); // owner 5 Dec: the add-picture button hidden, its room to the others
 const PAGE_ICON = (c) => { // an outline picture being coloured in: a white page, a star in black outline, its left half filled
   c.fillStyle = '#fff'; c.fillRect(20, 12, 60, 76); c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.strokeRect(20, 12, 60, 76);
   const star = new Path2D(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 26; star[k ? 'lineTo' : 'moveTo'](50 + Math.cos(a) * r, 52 + Math.sin(a) * r); } star.closePath();
@@ -560,7 +556,7 @@ const palBtn = makeBtn(bottom, 'palette', icon('palette', '#3a2a1a'), () => open
   groups.forEach((grp, k) => { if (k === 1) cols.appendChild(line(false)); // owner 23 Nov: column 1 (the monochromes) set apart
     const col = document.createElement('div'); col.className = 'palcol'; col.style.gap = ROW + 'px'; cols.appendChild(col);
     inCol(grp).forEach(([p, i]) => { const b = col.appendChild(palBtnOf(p, i)); if (p.div) { b.style.position = 'relative'; b.appendChild(line(true)); } }); });
-}));
+}, true));
 const pickBtn = makeBtn(bottom, 'pick', (c) => { // owner 21 Nov: a colour picker, as in Photoshop: tap it, then tap the painting; the button then holds that colour
   if (st.picked) { c.fillStyle = rgbS(st.picked); c.beginPath(); c.arc(68, 68, 22, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = '#5a4a3a'; c.stroke(); }
   c.save(); c.translate(44, 52); c.rotate(Math.PI / 4); c.fillStyle = st.picking ? '#c0601a' : '#3a2a1a'; // a pipette: bulb, collar, glass tube, tip
@@ -610,9 +606,29 @@ function layout() {
   const x0 = 2 * g + tb, x1 = vw - 2 * g - b, y0 = g, y1 = vh - 2 * g - pb, s = Math.min((x1 - x0) / CW, (y1 - y0) / CH);
   const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - w) / 2, T = y0 + (y1 - y0 - h) / 2;
   for (const el of [view, document.getElementById('stick'), linesCv, guideImg]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px' });
+  Object.assign(zoom, { L, T, w, h, s: 1, x: 0, y: 0 }); showZoom();
   closePop(); refresh();
 }
 addEventListener('resize', layout);
+// Zoom (owner 5 Dec): Ctrl + mouse wheel, or two fingers spreading and pinching, as image viewers do: the point under the pointer
+// (or between the fingers) stays put, the paper never smaller than its place nor moved off it
+const zoom = { L: 0, T: 0, w: 1, h: 1, s: 1, x: 0, y: 0 }, ZOOM_MAX = 8;
+function showZoom() { zoom.s = Math.min(ZOOM_MAX, Math.max(1, zoom.s)); zoom.x = Math.min(0, Math.max(zoom.w * (1 - zoom.s), zoom.x)); zoom.y = Math.min(0, Math.max(zoom.h * (1 - zoom.s), zoom.y));
+  for (const el of [view, document.getElementById('stick'), linesCv, guideImg]) Object.assign(el.style, { transformOrigin: '0 0', transform: 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + zoom.s + ')' }); updateCursor(); }
+function zoomAt(mx, my, s, tx = mx, ty = my) { const u = (mx - zoom.L - zoom.x) / zoom.s, v = (my - zoom.T - zoom.y) / zoom.s; zoom.s = Math.min(ZOOM_MAX, Math.max(1, s)); zoom.x = tx - zoom.L - u * zoom.s; zoom.y = ty - zoom.T - v * zoom.s; showZoom(); } // (mx, my) goes to (tx, ty)
+addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); zoomAt(e.clientX, e.clientY, zoom.s * Math.exp(-e.deltaY * 0.002)); }, { passive: false });
+addEventListener('keydown', (e) => { if (!e.ctrlKey || !['+', '=', '-', '0'].includes(e.key)) return; e.preventDefault(); zoomAt(zoom.L + zoom.w / 2, zoom.T + zoom.h / 2, e.key === '0' ? 1 : zoom.s * (e.key === '-' ? 0.8 : 1.25)); });
+const touches = new Map(); let pinch = null;
+document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch' || e.target.closest('.btn,#pop,#gal,#pages')) return; touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size !== 2) return;
+  if (painter !== null) { const had = !!stroke; painter = null; endStroke(true); if (had) undo(); } // two fingers: the first one's stroke was the start of a pinch, not paint
+  const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s: zoom.s, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], x: zoom.x, y: zoom.y };
+}, true);
+document.addEventListener('pointermove', (e) => { if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, [e.clientX, e.clientY]); if (!pinch || touches.size !== 2) return;
+  const [a, b] = [...touches.values()]; Object.assign(zoom, { x: pinch.x, y: pinch.y, s: pinch.s });
+  zoomAt(pinch.m[0], pinch.m[1], pinch.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }, true);
+const untouch = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+document.addEventListener('pointerup', untouch, true); document.addEventListener('pointercancel', untouch, true);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePop(); disarmDelete(); gal.classList.add('hide'); pagesBox.classList.add('hide'); } }); // Esc leaves popups, the gallery and the canvases (owner 21 Nov)
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -872,6 +888,11 @@ async function deletePicture() { // the open picture is removed from the gallery
   refresh();
 }
 const gal = document.getElementById('gal');
+function downloadPicture() { // the open picture as he sees it, at full size: paint, outline, stickers
+  if (stickDirty) drawStickers(); const c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d');
+  for (const el of [view, linesCv, document.getElementById('stick')]) x.drawImage(el, 0, 0, CW, CH);
+  c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'zografiki-' + new Date(cur.id).toISOString().slice(0, 19).replace(/[T:]/g, '-') + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/png');
+}
 async function openGallery() {
   if (painter !== null) return; endStroke(true); await save();
   const all = (await req('readonly', (s) => s.getAll())) || [];
@@ -891,6 +912,12 @@ async function openGallery() {
       if (r.id === cur.id) deletePicture(); else req('readwrite', (s) => s.delete(r.id));
     }, 'bin');
     bin.addEventListener('click', (e) => e.stopPropagation()); buttons[buttons.length - 1].inGal = true; drawIcon(buttons[buttons.length - 1]);
+    let done = false; // owner 5 Dec: download the painted page, left of the bin; a green tick for a second after
+    const dl = makeBtn(card, 'picdl-' + r.id, (c) => (done ? icon('check-fat', '#2a9d3a') : DOWNLOAD_ICON)(c), async () => {
+      if (r.id !== cur.id) { await load(r.id); refresh(); for (const k of gal.querySelectorAll('.card')) k.classList.toggle('cur', k === card); }
+      downloadPicture(); done = true; drawIcon(dlo); setTimeout(() => { done = false; if (dl.isConnected) drawIcon(dlo); }, 1000);
+    }, 'dl');
+    const dlo = buttons[buttons.length - 1]; dl.addEventListener('click', (e) => e.stopPropagation()); dlo.inGal = true; drawIcon(dlo);
   }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
