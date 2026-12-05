@@ -100,7 +100,7 @@ const SHOWN = /*%PALETTES%*/[]; // the palettes popup's columns (lib/palettes/pa
 const PALETTES = SHOWN.map((p, i) => ({ name: p.name, by: '', grp: p.grp, div: p.div, at: i, colors: hexCols(p.hex) })); // the owner's palettes, 12 to a column (owner 23 Nov), each exactly 10 colours (owner 21 Nov)
 PALETTES.unshift(PALETTES.splice(PALETTES.findIndex((p) => p.name === 'Basic'), 1)[0]); // Basic, one of the extras in the popup, is the palette a new picture starts with
 const SIZES = [4, 7, 13, 24, 44, 80], WHEEL_STEP = 500; // brush radius for each size dot, the same for every medium (owner 5 Dec: 6 sizes, the smallest half the old smallest, evenly up to the biggest)
-const FIT_RADII = [8, 16, 28, 48, 80]; // the radii each brush's sizeFix was measured at (tools/fit_sizes.py)
+const FIT_RADII = [8, 16, 28, 48, 80]; // the radii a brush's five sizeFix were measured at before the six sizes (tools/fit_sizes.py now fits one per size)
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const PAPER = [250, 248, 242]; // the paper's colour (owner 3 Dec: plain paper, no textures)
 
@@ -119,7 +119,6 @@ const LAYOUT_START = /*%LAYOUT%*/[], LAYOUT_KEY = 'coloring-book-layout-2'; // t
 const toolLayout = (() => { let L = null; try { L = JSON.parse(localStorage.getItem(LAYOUT_KEY)); } catch (e) { /* none kept */ }
   const known = (L || []).filter((t) => LAYOUT_START.some((d) => d.tool === t.tool)), tools = known.concat(LAYOUT_START.filter((d) => !known.some((t) => t.tool === d.tool)));
   return tools.map((t) => ({ tool: t.tool, rows: t.rows.map((r) => r.filter((id) => PRESETS.has(id))) })); })();
-try { if (!localStorage.getItem('coloring-book-basic-third')) { const i = toolLayout.findIndex((t) => t.tool === 'Basic'); if (i >= 0) toolLayout.splice(2, 0, ...toolLayout.splice(i, 1)); localStorage.setItem(LAYOUT_KEY, JSON.stringify(toolLayout)); localStorage.setItem('coloring-book-basic-third', '1'); } } catch (e) { /* storage off */ } // owner 5 Dec: Basic third, on a PC that kept its own order too
 function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(toolLayout)); } catch (e) { /* not kept: this PC's storage is off */ } }
 const toolOf = (name) => toolLayout.find((t) => t.tool === name);
 const st = { tool: toolLayout[0].tool, brush: {}, palette: 0, color: 4, load: 3, size: 2 }; // brush: the brush chosen in each tool, by name
@@ -132,7 +131,7 @@ let brush = null, brushFor = null, sizeFor = null;
 const brushReady = () => !!brush && brushFor === presetOf(st.tool);
 const between = (list, size) => { const i = Math.min(list.length - 2, Math.floor(size)), f = size - i; return list[i] * (list[i + 1] / list[i]) ** f; }; // a list's value at a size between two size buttons, growing evenly in steps of the same ratio (the wheel's smooth sizes, owner 3 Dec)
 const radius = (size) => between(SIZES, size); // st.size is a place along the six size buttons, 0 to 5: whole at a button, anywhere between with the mouse wheel
-const fixAt = (p, r) => { const f = p.sizeFix, k = FIT_RADII.findIndex((v) => v >= r); if (k <= 0) return f[k < 0 ? f.length - 1 : 0]; return f[k - 1] + (f[k] - f[k - 1]) * Math.log(r / FIT_RADII[k - 1]) / Math.log(FIT_RADII[k] / FIT_RADII[k - 1]); }; // its measured fix, between the radii it was measured at
+const fixAt = (p, r) => { const f = p.sizeFix, at = f.length === SIZES.length ? SIZES : FIT_RADII, k = at.findIndex((v) => v >= r); if (k <= 0) return f[k < 0 ? f.length - 1 : 0]; return f[k - 1] + (f[k] - f[k - 1]) * Math.log(r / at[k - 1]) / Math.log(at[k] / at[k - 1]); }; // measured at the old five radii, or (fitted again) at the six sizes // its measured fix, between the radii it was measured at
 const diameter = (p, size) => 2 * radius(size) * fixAt(p, radius(size)); // the size button's size times what makes this brush's stroke that wide (measured, tools/fit_sizes.py)
 function makeBrush(p, size) { // a brush of his set, its tips read, at a size button's size
   const b = KritaBrush.fromPreset(p.text); p.opacity ??= b.opacity.value; b.glaze = p.home === 'Watercolour'; // markers as Krita paints them (owner 5 Dec); watercolour washes mix with the paint under them

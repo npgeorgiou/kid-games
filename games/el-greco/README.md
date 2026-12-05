@@ -32,7 +32,7 @@ His final brush set (owner 3 Dec, `experiments/krita/candidates/list.json`, 136 
 | `lib/pages/<folder>/<name>.png` | The outline pictures (black lines on white, 1-bit PNG), built into the game file. |
 | `lib/page-order.txt` | The pages from easy to hard (many small areas and busy lines are hard), made by `tools/page_order.py`; each folder shows them in this order. |
 | `lib/layout.json` | His tools' order and each tool's brush rows (by brush name), the layout a new PC starts with; his export replaces it. |
-| `tools/fit_sizes.py` | Fits every brush's size factors (in `list.json`) so its stroke, across, down and diagonally, is as wide as the size circle (about 15 minutes; build before and after, then `tools/previews.py`). |
+| `tools/fit_sizes.py` | Fits every brush's size factors (in `list.json`, one per size) so its stroke, across, down and diagonally, is as wide as the size circle; `--widest` with brush names: never wider in any direction (about 15 minutes; build before and after, then `tools/previews.py`). |
 | `tools/previews.py`, `lib/previews.json` | The brush popup's pictures, painted by the game's own stroke (a few minutes; build before and after). |
 | `lib/my-previews.json` | His own brush pictures (settings, Make brush pictures, Export my pictures), put in the game over the painted ones by `build.py`. |
 
