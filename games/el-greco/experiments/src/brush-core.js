@@ -1295,8 +1295,18 @@ const KritaBrush = (() => {
     s.opacity.value = opacity;
   }
   const unzip = async url => new Uint8Array(await new Response((await fetch(url)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  async function fromAtlas(url) {  // a GIMP brush or hose put back together from its headers and its one lossless picture (experiments/build.py gimp_atlas)
+    const all = Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (ch) => ch.charCodeAt(0)), n = new DataView(all.buffer).getUint32(0), meta = JSON.parse(new TextDecoder().decode(all.subarray(4, 4 + n)));
+    const bmp = await createImageBitmap(new Blob([all.subarray(4 + n)], { type: 'image/webp' }), { colorSpaceConversion: 'none' });
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0); const px = x.getImageData(0, 0, c.width, c.height).data;
+    const head = Uint8Array.from(meta.head, (ch) => ch.charCodeAt(0)), parts = [head];
+    meta.frames.forEach(([hd, w, h, bpp], k) => { parts.push(Uint8Array.from(atob(hd), (ch) => ch.charCodeAt(0))); const out = new Uint8Array(w * h * bpp), x0 = (k % meta.cols) * meta.cw, y0 = Math.floor(k / meta.cols) * meta.ch;
+      for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { const i = ((y0 + y) * c.width + x0 + xx) * 4, o = (y * w + xx) * bpp; if (bpp === 1) out[o] = px[i]; else { out[o] = px[i]; out[o + 1] = px[i + 1]; out[o + 2] = px[i + 2]; out[o + 3] = px[i + meta.ch * meta.rows * c.width * 4]; } } // a colour frame's alpha: the grey below it
+      parts.push(out); });
+    const total = parts.reduce((m, q) => m + q.length, 0), b = new Uint8Array(total); let at = 0; for (const q of parts) { b.set(q, at); at += q.length; } return b;
+  }
   async function decodeAsset(name, url) {  // a tip or texture from its data URL: GIMP brushes (gbr, gih; gzipped) read by readGbr / readGih, pictures (png, svg) to pixels
-    if (/\.(gbr|gih)$/.test(name)) { const b = await unzip(url); return name.endsWith('.gih') ? { gih: readGih(b) } : { gbr: readGbr(b) }; }
+    if (/\.(gbr|gih)$/.test(name)) { const b = url.startsWith('data:application/x-gimp-atlas') ? await fromAtlas(url) : await unzip(url); return name.endsWith('.gih') ? { gih: readGih(b) } : { gbr: readGbr(b) }; }
     const img = new Image(); img.src = url; await img.decode();
     const c = document.createElement('canvas'); c.width = img.naturalWidth || 256; c.height = img.naturalHeight || 256;
     const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);

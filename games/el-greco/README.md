@@ -22,7 +22,7 @@ His final brush set (owner 3 Dec, `experiments/krita/candidates/list.json`, 136 
 
 | Path | What it is |
 |---|---|
-| `el-greco.html` | **The game.** Built by `build.py` (`python3 build.py`); never edit it by hand; not kept in git (over GitHub's 100 MB limit with his brushes). |
+| `el-greco.html` | **The game.** Built by `build.py` (`python3 build.py`); never edit it by hand; kept in git for the library page, so it must stay under GitHub's 100 MB limit (brush tips and pictures are stored lossless as WebP for that). |
 | `src/index.html` | The game's code, one file with `SECTION:` markers (`grep -n "SECTION:"`); its model in plain words is in the MODEL section. |
 | `build.py` | Inlines the icons, the palettes, the outline pictures and his brush set (presets, tips, textures, the Krita core, Mixbox's table) into the one game file; also builds the experiments pages. |
 | `lib/mixbox/` | Mixbox pigment mixing (lookup picture `mixbox_lut.png`, `LICENSE`: CC BY-NC 4.0, Secret Weapons). |
@@ -85,7 +85,7 @@ His final Krita brush set in tools and brush rows he arranges, on plain paper; e
 
 ## Open
 
-- Not in the library page yet: the game file is over GitHub's 100 MB limit.
+- (none)
 
 ## Task list
 

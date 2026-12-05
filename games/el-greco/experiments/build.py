@@ -22,14 +22,37 @@ FAMILIES = [  # every family ported, in Krita's own order (the letter of its pre
     ('Stamps', 'z-stamps.png', 900 / 403, ['z)_Stamp_Bokeh', 'z)_Stamp_Floor', 'z)_Stamp_Grass', 'z)_Stamp_Grass_Patch', 'z)_Stamp_Hearts', 'z)_Stamp_Herbals', 'z)_Stamp_Leaves',
         'z)_Stamp_Mountains_Distant', 'z)_Stamp_Shoujo_Bubbles', 'z)_Stamp_Sparkles', 'z)_Stamp_Stylised_Tree', 'z)_Stamp_Vegetal', 'z)_Stamp_Water'], (4, 4), 992 / 13),
 ]
-MIME = {'.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg'}
+MIME = {'.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg'}
 def gimp_pattern_png(b):  # a GIMP pattern (.pat: header, then 8-bit grey, grey+alpha, RGB or RGBA rows) as a PNG, so the page reads it as a picture
     head, _, w, h, n = struct.unpack('>5I', b[:20]); px = b[head:head + w * h * n]
     mode = {1: 'L', 2: 'LA', 3: 'RGB', 4: 'RGBA'}[n]; buf = io.BytesIO(); Image.frombytes(mode, (w, h), px).save(buf, 'PNG'); return buf.getvalue()
+def webp_lossless(png):  # the same picture, lossless, in less room (owner 5 Dec: the game must fit in GitHub's 100 MB); the page reads it through a canvas as before
+    im = Image.open(io.BytesIO(png)); im.load()
+    if im.mode not in ('L', 'LA', 'RGB', 'RGBA'): return None  # 16-bit, palette and other kinds stay PNG
+    buf = io.BytesIO(); im.save(buf, 'WEBP', lossless=True, quality=100, method=4, exact=True); back = Image.open(io.BytesIO(buf.getvalue())).convert('RGBA')
+    return buf.getvalue() if back.tobytes() == im.convert('RGBA').tobytes() else None  # only when it gives back the same pixels
+def gimp_atlas(raw, hose):  # a GIMP brush (gbr) or hose (gih, many brushes) as its headers and one lossless opaque picture of all its pixels, side by side
+    # (the page puts the file back together and reads it as before): [4 bytes: length of the JSON] JSON {head, frames: [[header base64, w, h, bpp]], cols, cw, ch} [WebP]
+    p = 0; head = b''
+    if hose: i = raw.index(b'\n'); p = raw.index(b'\n', i + 1) + 1; head = raw[:p]
+    frames = []
+    while p < len(raw):
+        hs, _, w, h, bpp = struct.unpack('>5I', raw[p:p + 20]); frames.append((raw[p:p + hs], w, h, bpp, raw[p + hs:p + hs + w * h * bpp])); p += hs + w * h * bpp
+    cw, ch = max(f[1] for f in frames), max(f[2] for f in frames); cols = max(1, min(len(frames), 16000 // cw)); rows = -(-len(frames) // cols)
+    img = Image.new('RGB', (cw * cols, 2 * ch * rows))  # all opaque, so a canvas gives every value back exactly: colour (or grey) on top, a colour frame's alpha as grey in the bottom half
+    for k, (_, w, h, bpp, px) in enumerate(frames):
+        at = ((k % cols) * cw, (k // cols) * ch)
+        if bpp == 1: img.paste(Image.frombytes('L', (w, h), px).convert('RGB'), at)
+        else: f4 = Image.frombytes('RGBA', (w, h), px); img.paste(f4.convert('RGB'), at); img.paste(f4.getchannel('A').convert('RGB'), (at[0], at[1] + ch * rows))
+    buf = io.BytesIO(); img.save(buf, 'WEBP', lossless=True, quality=100, method=4, exact=True)
+    meta = json.dumps({'head': head.decode('latin-1'), 'frames': [[base64.b64encode(hd).decode(), w, h, bpp] for hd, w, h, bpp, _ in frames], 'cols': cols, 'cw': cw, 'ch': ch, 'rows': rows}).encode()
+    return struct.pack('>I', len(meta)) + meta + buf.getvalue()
 def data_url(f):  # pictures as they are (a GIMP pattern made a PNG); GIMP brushes are raw pixels: gzipped (the page unzips them)
     raw, suffix = f.read_bytes(), f.suffix.lower()
     if raw[:8] == b'\x89PNG\r\n\x1a\n': suffix = '.png'  # a picture saved without its ending, or with another
     elif suffix == '.pat': raw, suffix = gimp_pattern_png(raw), '.png'
+    if suffix in ('.gih', '.gbr'): return 'data:application/x-gimp-atlas;base64,' + base64.b64encode(gimp_atlas(raw, suffix == '.gih')).decode()
+    if suffix == '.png' and (w := webp_lossless(raw)): raw, suffix = w, '.webp'
     if suffix not in MIME: raw = gzip.compress(raw, 9)
     return 'data:%s;base64,%s' % (MIME.get(suffix, 'application/gzip'), base64.b64encode(raw).decode())
 STRENGTH = dict(l.split(' = ') for l in (here / 'krita' / 'picture-strength.txt').read_text(encoding='utf-8').splitlines() if ' = ' in l and not l.startswith('#'))  # the pen pressure each preset's picture shows
