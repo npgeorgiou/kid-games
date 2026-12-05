@@ -256,7 +256,7 @@ try { fulls = JSON.parse(localStorage.getItem('kb-full') || '{}'); } catch (e) {
 const fullOf = p => (fulls[p.key] ?? p.full ?? 100) / 100;  // what he set here, else what he exported (list.json)
 let colourRates = {};  // his colour rate per wet brush, in % (owner 5 Dec: "a slider PER BRUSH"), kept in this browser and exported
 try { colourRates = JSON.parse(localStorage.getItem('kb-colour') || '{}'); } catch (e) {}
-const colourRateOf = p => (colourRates[p.key] ?? 100) / 100;  // the share of fresh colour each dab lays against mixing (Krita's colour rate); 100: the preset files' own
+const colourRateOf = p => (colourRates[p.key] ?? p.colour ?? 100) / 100;  // the share of fresh colour each dab lays against mixing (Krita's colour rate); 100: the preset files' own
 function setColourRate(v) { if (+v === 100) delete colourRates[chosen.key]; else colourRates[chosen.key] = +v; try { localStorage.setItem('kb-colour', JSON.stringify(colourRates)); } catch (e) {} asTool(); }
 function setFull(v) { if (+v === (chosen.full ?? 100)) delete fulls[chosen.key]; else fulls[chosen.key] = +v; try { localStorage.setItem('kb-full', JSON.stringify(fulls)); } catch (e) {} asTool(); }
 function exportSet() {

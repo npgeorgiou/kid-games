@@ -83,7 +83,8 @@ def f_two_fingers(q):
         t('touchMove', [(i, scr(q, a[i][0] + k * 11.8, a[i][1])) for i in (0, 1)]); time.sleep(0.016)
     t('touchEnd', []); time.sleep(0.15)
     first, second = shown(q, 350, 300), shown(q, 850, 700)
-    report(lum(first) < 80 and lum(second) > 200, 'touch: first finger paints, second does nothing', 'under first %s, under second %s' % (first, second))
+    report(lum(first) > 200 and lum(second) > 200, 'touch: two fingers zoom, neither paints'  # owner 5 Dec: two fingers spreading and pinching zoom (was: the first paints)
+           , 'under first %s, under second %s' % (first, second))
 
 def f_stickers(q):  # owner 3 Dec (his rule changed): "remove the stickers tool": the tools menu has no sticker tool
     tap(q, 'tools'); time.sleep(0.1); ids = popup_ids(q, 'tool-'); q.keyboard.press('Escape'); time.sleep(0.1)

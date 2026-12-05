@@ -19,7 +19,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .brushrow+.brushrow{border-top:calc(var(--g)*0.4) solid #7a5a36;padding-top:var(--g)}
 .del{position:absolute;top:3%;right:3%;width:24%;height:24%;border-radius:50%;background:#b03020;color:#fff;font:700 calc(var(--b)*0.3)/1 sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .speed{display:grid;grid-template-columns:auto calc(var(--b)*4) calc(var(--b)*1.2);gap:var(--g);align-items:center;font:600 calc(var(--b)*0.22) sans-serif;color:#3a2a1a}
-#pop{position:fixed;inset:0;pointer-events:none;z-index:5}
+#pop{position:fixed;inset:0;pointer-events:none;z-index:5;background:rgba(40,30,22,.35)}#pop.dark{background:rgba(40,30,22,.94)} /* owner 5 Dec: the screen below a popup dimmed; the palettes' as dark as the gallery's */
+#gal{z-index:7}
 .popbox{position:fixed;pointer-events:auto;background:#f4ecdc;border-radius:calc(var(--b)*0.2);padding:var(--g);display:flex;flex-direction:column;gap:var(--g);box-shadow:0 0.6vh 2vh rgba(0,0,0,.5);overflow:hidden}
 .palwrap{display:flex;flex-direction:column;gap:calc(var(--g)*1.6)}.palpic{display:flex;align-items:center;padding-bottom:20px;border-bottom:2px solid #d8c8a8}.palpicg{display:flex;align-items:center;gap:12px;padding:6px;border-radius:12px;background:#e4d6bc}.palpicg img{border-radius:8px;display:block}.palcols{display:flex;gap:calc(var(--g)*1.6);align-items:flex-start}.palcol{display:flex;flex-direction:column;gap:calc(var(--g)*0.5)}
 .poprow{display:flex;gap:var(--g)}
@@ -29,6 +30,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .pal b{display:flex;border-radius:calc(var(--b)*0.1);overflow:hidden}
 .pal u{display:block;flex:1}.paldiv{background:#7a5a36;border-radius:2px}
 .pal.on{outline:calc(var(--b)*0.06) solid #f4b43a}
+#gal .card .dl{position:absolute;top:calc(var(--g)*0.5);left:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
 #gal .card .bin{position:absolute;top:calc(var(--g)*0.5);right:calc(var(--g)*0.5);width:calc(var(--b)*0.8);height:calc(var(--b)*0.8)}
 .btn.warn{background:#c0392b;animation:pulse .6s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.12)}}
@@ -36,7 +38,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .btn canvas{width:100%;height:100%;display:block;pointer-events:none}
 .btn.on{background:#fff8ea;outline:calc(var(--b)*0.07) solid #f4b43a}
 .pot{border-radius:50%}
-#bottom .btn{width:var(--pb);height:var(--pb)}#right .btn.group{margin-top:var(--g)}
+#bottom .btn{width:var(--pb);height:var(--pb)}#right .btn.group{margin-top:var(--g)}#right [data-id="speed"]{margin-top:calc(var(--g)*4)!important} /* owner 5 Dec: the exit set apart (3 gaps more, counted in layout) */
 .pot.on{outline:var(--rw) solid #fffdf6;outline-offset:var(--ro)}.btn.chosen{outline:calc(var(--b)*0.07) solid #f4b43a}.pot.on{background:#eadfcb;transform:scale(var(--up));z-index:2} /* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown; owner 4 Dec: the chosen tool and brush in the menus ringed in the chosen buttons' yellow (.btn.on) */
 .hide{display:none!important}
 #pickpeek{position:fixed;width:96px;height:96px;border-radius:50%;border:5px solid #f4ecdc;box-shadow:0 0 0 2px #3a2a1a,0 4px 12px rgba(0,0,0,.4);pointer-events:none;z-index:6}
@@ -95,7 +97,8 @@ const hexCols = (hex) => hex.split(' ').map((h) => [0, 2, 4].map((k) => parseInt
 const SHOWN = /*%PALETTES%*/[]; // the palettes popup's columns (lib/palettes/palettes.txt), inlined by build.py; div: a divider line before it
 const PALETTES = SHOWN.map((p, i) => ({ name: p.name, by: '', grp: p.grp, div: p.div, at: i, colors: hexCols(p.hex) })); // the owner's palettes, 12 to a column (owner 23 Nov), each exactly 10 colours (owner 21 Nov)
 PALETTES.unshift(PALETTES.splice(PALETTES.findIndex((p) => p.name === 'Basic'), 1)[0]); // Basic, one of the extras in the popup, is the palette a new picture starts with
-const SIZES = [8, 16, 28, 48, 80], WHEEL_STEP = 500; // brush radius for each size dot, the same for every medium (owner 21 Nov: 5 sizes, the biggest a little over double the old biggest)
+const SIZES = [4, 7, 13, 24, 44, 80], WHEEL_STEP = 500; // brush radius for each size dot, the same for every medium (owner 5 Dec: 6 sizes, the smallest half the old smallest, evenly up to the biggest)
+const FIT_RADII = [8, 16, 28, 48, 80]; // the radii each brush's sizeFix was measured at (tools/fit_sizes.py)
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const PAPER = [250, 248, 242]; // the paper's colour (owner 3 Dec: plain paper, no textures)
 
@@ -103,7 +106,7 @@ const PAPER = [250, 248, 242]; // the paper's colour (owner 3 Dec: plain paper, 
 // each with its own settings, tips and texture, his full-bucket strength and the size factors that make its stroke as wide as the size button;
 // painted by the shared Krita core (experiments/src/brush-core.js, inlined here)
 /*%BRUSH_CORE%*/
-const TOOLSET = /*%BRUSHSET%*/[]; // [{ name, presets: [{ id, text, sizeFix: [one per size], full: % }] }]
+const TOOLSET = /*%BRUSHSET%*/[]; // [{ name, presets: [{ id, text, sizeFix: [one per size], full: %, colour: % }] }]
 const BRUSH_ASSETS = /*%BRUSH_ASSETS%*/{}; // the tips and textures the presets name: name -> data URL
 const BRUSH_MIXBOX = /*%BRUSH_MIXBOX%*/''; // Mixbox's table (lib/mixbox, CC BY-NC 4.0) for the wet brushes' mixing
 const MARKER_INK = 0.6; // owner 1 Dec: marker ink is see-through even from a full pen, so strokes darken where they cross
@@ -115,9 +118,10 @@ const LAYOUT_START = /*%LAYOUT%*/[], LAYOUT_KEY = 'coloring-book-layout-2';
 const toolLayout = (() => { let L = null; try { L = JSON.parse(localStorage.getItem(LAYOUT_KEY)); } catch (e) { /* none kept */ }
   const known = (L || []).filter((t) => LAYOUT_START.some((d) => d.tool === t.tool)), tools = known.concat(LAYOUT_START.filter((d) => !known.some((t) => t.tool === d.tool)));
   return tools.map((t) => ({ tool: t.tool, rows: t.rows.map((r) => r.filter((id) => PRESETS.has(id))) })); })();
+try { if (!localStorage.getItem('coloring-book-basic-moved')) { const i = toolLayout.findIndex((t) => t.tool === 'Basic'); if (i >= 0) toolLayout.splice(toolLayout.length - 3, 0, ...toolLayout.splice(i, 1)); localStorage.setItem(LAYOUT_KEY, JSON.stringify(toolLayout)); localStorage.setItem('coloring-book-basic-moved', '1'); } } catch (e) { /* storage off */ } // owner 5 Dec: Basic third from last, on a PC that kept its own order too
 function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(toolLayout)); } catch (e) { /* not kept: this PC's storage is off */ } }
 const toolOf = (name) => toolLayout.find((t) => t.tool === name);
-const st = { tool: toolLayout[0].tool, brush: {}, palette: 0, color: 4, load: 3, size: 1 }; // brush: the brush chosen in each tool, by name
+const st = { tool: toolLayout[0].tool, brush: {}, palette: 0, color: 4, load: 3, size: 2 }; // brush: the brush chosen in each tool, by name
 const colorOf = (i) => (i === 'pick' ? st.picked : colorsNow()[Math.min(i, colorsNow().length - 1)]); // 'pick': the colour taken from the painting
 const assets = {}, decoding = {};
 const named = (p) => [...p.text.matchAll(/filename="([^"]+)"/g)].map((m) => m[1]).concat([...p.text.matchAll(/^Texture\/Pattern\/Name = (.+)$/gm)].map((m) => m[1])); // the tips and textures a preset names
@@ -126,8 +130,9 @@ const presetOf = (tool) => { const t = toolOf(tool), ids = t ? t.rows.flat() : [
 let brush = null, brushFor = null, sizeFor = null;
 const brushReady = () => !!brush && brushFor === presetOf(st.tool);
 const between = (list, size) => { const i = Math.min(list.length - 2, Math.floor(size)), f = size - i; return list[i] * (list[i + 1] / list[i]) ** f; }; // a list's value at a size between two size buttons, growing evenly in steps of the same ratio (the wheel's smooth sizes, owner 3 Dec)
-const radius = (size) => between(SIZES, size); // st.size is a place along the five size buttons, 0 to 4: whole at a button, anywhere between with the mouse wheel
-const diameter = (p, size) => 2 * radius(size) * between(p.sizeFix, size); // the size button's size times what makes this brush's stroke that wide (measured, tools/fit_sizes.py)
+const radius = (size) => between(SIZES, size); // st.size is a place along the six size buttons, 0 to 5: whole at a button, anywhere between with the mouse wheel
+const fixAt = (p, r) => { const f = p.sizeFix, k = FIT_RADII.findIndex((v) => v >= r); if (k <= 0) return f[k < 0 ? f.length - 1 : 0]; return f[k - 1] + (f[k] - f[k - 1]) * Math.log(r / FIT_RADII[k - 1]) / Math.log(FIT_RADII[k] / FIT_RADII[k - 1]); }; // its measured fix, between the radii it was measured at
+const diameter = (p, size) => 2 * radius(size) * fixAt(p, radius(size)); // the size button's size times what makes this brush's stroke that wide (measured, tools/fit_sizes.py)
 function makeBrush(p, size) { // a brush of his set, its tips read, at a size button's size
   const b = KritaBrush.fromPreset(p.text); p.opacity ??= b.opacity.value; b.dye = p.home === 'Marker'; b.glaze = p.home === 'Watercolour'; // markers darken over themselves; watercolour washes mix with the paint under them
   p.ownSize ??= KritaBrush.sizeOf(b, assets); if (b.hairy) p.spread ??= b.hairy.scale; resize(b, p, size); return b;
@@ -151,7 +156,7 @@ function sizeBrush(made) {
   setTimeout(step, 0);
 }
 function useStrength(b = brush, p = brushFor, level = LEVELS[st.load - 1]) { // the preset's own opacity times his full strength (and see-through marker ink), at the bucket's level: the stroke's opacity (owner 4 Dec)
-  KritaBrush.useStrength(b, p.opacity * p.full / 100 * (p.home === 'Marker' ? MARKER_INK : 1) * level);
+  KritaBrush.useStrength(b, p.opacity * p.full / 100 * (p.home === 'Marker' ? MARKER_INK : 1) * level); if (b.smudge) b.smudge.colorRate.value = p.colour / 100; // his colour rate per wet brush (owner 5 Dec)
 }
 const SPEED_KEY = 'coloring-book-speed'; // his speed settings, kept on this PC (owner 3 Dec: a settings area on the game page, to keep changing them)
 try { Object.assign(KritaBrush.speedCurve, JSON.parse(localStorage.getItem(SPEED_KEY)) || {}); } catch (e) { /* none kept yet */ }
@@ -292,7 +297,7 @@ let painter = null; // the one pointer that paints
 function toPaper(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height }; }
 function paintDown(e) {
   e.preventDefault();
-  if (painter !== null || filling) return;
+  if (painter !== null || filling || pinch) return; // two fingers zoom (UI)
   const p = toPaper(e);
   if (st.picking) { painter = e.pointerId; view.setPointerCapture(e.pointerId); showPeek(e); return; } // the colour picker (as Procreate's eyedropper): touch, slide onto the colour, lift to pick (owner 24 Nov: a touch screen has no mouse to move)
   if (outline.id && outline.mode === 'bucket') { bucketFill(p); return; } // OUTLINE: a tap fills the area with the brush chosen
@@ -316,7 +321,7 @@ function painterUp(e) {
   endStroke(); }
 view.addEventListener('pointerup', painterUp); view.addEventListener('pointercancel', painterUp);
 addEventListener('keydown', (e) => { if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); } }); // Ctrl+Z takes back, like the back button (owner 21 Nov)
-view.addEventListener('wheel', (e) => { e.preventDefault(); const k = Math.min(SIZES.length - 1, Math.max(0, st.size - e.deltaY * (e.deltaMode ? 33 : 1) / WHEEL_STEP)); if (k !== st.size) { st.size = k; sizeBrush(); refresh(); } }, { passive: false }); // the mouse wheel changes the size smoothly (owner 3 Dec): a notch is a fifth of the way to the next size button
+view.addEventListener('wheel', (e) => { e.preventDefault(); if (e.ctrlKey) return; const k = Math.min(SIZES.length - 1, Math.max(0, st.size - e.deltaY * (e.deltaMode ? 33 : 1) / WHEEL_STEP)); if (k !== st.size) { st.size = k; sizeBrush(); refresh(); } }, { passive: false }); // the mouse wheel changes the size smoothly (owner 3 Dec): a notch is a fifth of the way to the next size button
 
 // SECTION: UI -- tools, brush, size, paint pots (hold for more paint), palettes, guide picture, undo, new, gallery, delete
 // Icons: Phosphor Icons (MIT), inlined by build.py. Brushes and sizes are drawn here. Brush, size and palette open a popup
@@ -334,13 +339,20 @@ function drawIcon(o) { const r = o.b.getBoundingClientRect(), d = devicePixelRat
 const rgbS = (col) => 'rgb(' + col.map((v) => Math.round(v * 255)).join(',') + ')';
 const icon = (name, color) => (c) => { const p = ICONS[name]; if (!p) return; c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = color; c.fill(new Path2D(p)); c.restore(); };
 const tinted = (name) => (c) => { const p = ICONS[name]; if (!p) return; const P = new Path2D(p); c.save(); c.translate(16, 16); c.scale(68 / 256, 68 / 256); c.fillStyle = rgbS(colorOf(st.color)); c.fill(P); c.lineWidth = 7; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(P); c.restore(); }; // tools take the chosen colour (owner 21 Nov)
-const ERASER_ICON = (c) => { c.save(); c.translate(50, 50); c.rotate(-Math.PI / 4); c.lineWidth = 3.5; c.strokeStyle = '#3a2a1a'; c.lineJoin = 'round'; // owner 3 Dec: the eraser, a rubber block: pink, its sleeve blue
-  c.fillStyle = '#f29bb0'; c.beginPath(); c.roundRect(-34, -15, 30, 30, 5); c.fill(); c.stroke(); c.fillStyle = '#3d6fd8'; c.beginPath(); c.roundRect(-4, -15, 38, 30, 5); c.fill(); c.stroke(); c.restore(); };
-const dotTinted = (c) => { c.fillStyle = rgbS(colorOf(st.color)); c.beginPath(); c.arc(50, 50, 30, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(); }; // the simple tool: a plain dot, not a brush
+const ERASER_ICON = (c) => { c.save(); c.translate(50, 50); c.rotate(-Math.PI / 4); c.lineWidth = 3.5; c.strokeStyle = '#3a2a1a'; c.lineJoin = 'round'; // owner 3 Dec: the eraser, a rubber block: pink, its sleeve blue; owner 5 Dec: one block, one outline
+  const block = new Path2D(); block.roundRect(-34, -15, 68, 30, 6); c.save(); c.clip(block); c.fillStyle = '#f29bb0'; c.fillRect(-34, -15, 30, 30); c.fillStyle = '#3d6fd8'; c.fillRect(-4, -15, 38, 30); c.restore(); c.stroke(block); c.restore(); };
+const svgTinted = (d, side) => (c) => { const P = new Path2D(d); c.save(); c.translate(16, 16); c.scale(68 / side, 68 / side); c.fillStyle = rgbS(colorOf(st.color)); c.fill(P); c.lineWidth = 7 * side / 256; c.lineJoin = 'round'; c.strokeStyle = 'rgba(40,28,18,.85)'; c.stroke(P); c.restore(); }; // an icon of another pack (16 px) taking the chosen colour
+const SPRAY_ICON = svgTinted('M13.895 8.447A2 2 0 0 1 15 10.237V15H8v-4.764a2 2 0 0 1 1.105-1.789L10 8h3zM2 9a1 1 0 1 1 0 2 1 1 0 0 1 0-2M5 7a1 1 0 1 1 0 2 1 1 0 0 1 0-2M2 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2M8 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2M12 5a1 1 0 0 1 1 1v1h-3V6a1 1 0 0 1 1-1zM5 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2M2 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2', 16); // owner 5 Dec: a spray can (at-icons spray), not a cleaning bottle
+const CRAYON_ICON = (c) => { c.save(); c.translate(50, 50); c.rotate(-Math.PI / 4); c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = 'rgba(40,28,18,.85)'; // owner 5 Dec: a crayon, thick and round-ended, its paper sleeve, not a pencil
+  const body = new Path2D(); body.moveTo(-36, -13); body.lineTo(16, -13); body.lineTo(24, -7); body.lineTo(37, -4); body.quadraticCurveTo(41, 0, 37, 4); body.lineTo(24, 7); body.lineTo(16, 13); body.lineTo(-36, 13); body.quadraticCurveTo(-40, 0, -36, -13); body.closePath();
+  c.fillStyle = rgbS(colorOf(st.color)); c.fill(body); c.save(); c.clip(body); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-30, -14, 40, 28); c.fillStyle = rgbS(colorOf(st.color)); c.fillRect(-24, -14, 4, 28); c.fillRect(0, -14, 4, 28); c.restore(); c.stroke(body); c.restore(); };
 const wet = (draw) => (c) => { draw(c); c.save(); c.translate(52, 52); c.scale(0.5, 0.5); icon('drop', '#2f7fd0')(c); c.restore(); }; // a wet tool: a blue drop in its corner
 const TOOLS = { Acrylic: tinted('paint-brush-broad'), Watercolour: tinted('drop'),
-  'Crayon (oil pastel) and chalk': tinted('pencil-simple'), 'Pencil and charcoal': tinted('pencil-line'), Marker: tinted('highlighter'), Ink: tinted('pen-nib'),
-  'Airbrush and spray': tinted('spray-bottle'), Textures: tinted('grains'), Basic: dotTinted, Effects: tinted('sparkle'), Eraser: ERASER_ICON }; // his tools' pictures
+  'Crayon (oil pastel) and chalk': CRAYON_ICON, 'Pencil and charcoal': tinted('pencil-line'), Marker: tinted('highlighter'), Ink: tinted('pen-nib'),
+  'Airbrush and spray': SPRAY_ICON, Textures: tinted('grains'), Basic: tinted('paint-brush'), Effects: tinted('sparkle'), Eraser: ERASER_ICON }; // his tools' pictures
+const svgIcon = (d, x0, y0, side, color, flip) => (c) => { c.save(); c.translate(16, 16); c.scale(68 / side, 68 / side); if (flip) { c.translate(side, 0); c.scale(-1, 1); } c.translate(-x0, -y0); c.fillStyle = color; c.fill(new Path2D(d)); c.restore(); };
+const EXIT_ICON = svgIcon('M6 1a5 5 0 0 1 5 5H9a3 3 0 0 0-6 0v9H1V6a5 5 0 0 1 5-5M11 15H9v-3h2zM11.293 6.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-2 2a1 1 0 1 1-1.414-1.414l.293-.293H6a1 1 0 0 1 0-2h5.586l-.293-.293a1 1 0 0 1 0-1.414', 0, 0, 16, '#3a2a1a', true); // at-icons doorway_exit, its arrow the other way, as the rooms game's
+const DOWNLOAD_ICON = svgIcon('M7.35 7.05a.65.65 0 0 1 0 1.3h-4.7a.65.65 0 0 1 0-1.3zm-2.153-5.4a.6.6 0 0 1 .6.6v.119c0 .317 0 .476.083.583a.4.4 0 0 0 .039.044c.098.095.277.115.637.156.189.02.315.062.397.139a.6.6 0 0 1 .189.411c.01.238-.233.517-.716 1.075l-.568.656c-.378.436-.567.655-.81.676a1 1 0 0 1-.103 0c-.242-.02-.431-.24-.81-.676l-.567-.656c-.483-.558-.725-.837-.714-1.075a.6.6 0 0 1 .187-.411c.082-.077.209-.118.398-.14.359-.04.538-.06.636-.155a.4.4 0 0 0 .04-.044c.082-.107.082-.266.082-.583V2.25a.6.6 0 0 1 .6-.6z', 1.65, 1.65, 6.7, '#3a2a1a'); // game-icon-pack download
 const toolId = (t) => 'tool-' + t.toLowerCase().replace(/\W+/g, '-').replace(/-$/, '');
 // Dragging to rearrange (owner 3 Dec): a press that moves a few pixels picks the button up, it follows the finger, and it goes where it is let go;
 // a press that does not move is a tap
@@ -363,6 +375,7 @@ function makeTools(toolsBox) { // the tools in a small vertical popup beside the
 const toolsBtn = makeBtn(right, 'tools', (c) => TOOLS[st.tool](c), () => openTools()); // the chosen tool; a tap opens or closes the tools
 const openTools = () => { openPop(toolsBtn, (box) => { const col = box.appendChild(document.createElement('div')); col.id = 'tools'; makeTools(col); }); // owner 4 Dec: opened again, the current tool's brushes open beside it
   const b = levels[0] === toolsBtn && document.querySelector(`#tools [data-id="${toolId(st.tool)}"]`); if (b) openBrushes(b); };
+const exitBtn = makeBtn(right, 'exit', (c) => (delArmed === exitBtn ? icon('check-fat', '#fff') : EXIT_ICON)(c), () => { if (delArmed === exitBtn) location.reload(); else armDelete(exitBtn); }); // owner 5 Dec: leave the game, a second press within the time confirms, as the other games' exit (the library loads the game into its own page)
 const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
   const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
   for (const [k, label, min, max, step] of KritaBrush.speedSettings) {
@@ -383,13 +396,13 @@ const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => open
 let popFor = null; const levels = []; // the button the menu opened from; levels[k]: the button popup level k opened beside
 function closePop(from = 0) { // popup level `from` and every level after it (0: the whole menu)
   for (const el of [...pop.children]) if (+el.dataset.level >= from) el.remove();
-  levels.length = Math.min(levels.length, from); if (!from) { pop.classList.add('hide'); popFor = null; }
+  levels.length = Math.min(levels.length, from); if (!from) { pop.classList.add('hide'); pop.classList.remove('dark'); popFor = null; }
   for (let i = buttons.length - 1; i >= 0; i--) if (buttons[i].inPop && !buttons[i].b.isConnected) buttons.splice(i, 1);
 }
-function openPop(anchor, fill) {
+function openPop(anchor, fill, dark) {
   const parent = anchor.closest('.popbox'), k = parent ? +parent.dataset.level + 1 : 0;
   if (levels[k] === anchor) { if (!k) closePop(); return; } // a second tap on the menu's own button closes it; on a button inside, what it opened stays open (as Windows submenus)
-  closePop(k); if (!k) popFor = anchor; levels[k] = anchor; pop.classList.remove('hide');
+  closePop(k); if (!k) { popFor = anchor; pop.classList.toggle('dark', !!dark); } levels[k] = anchor; pop.classList.remove('hide');
   const box = document.createElement('div'); box.className = 'popbox'; box.dataset.level = k; pop.appendChild(box);
   const n0 = buttons.length; fill(box); for (let i = n0; i < buttons.length; i++) buttons[i].inPop = true;
   const r = anchor.getBoundingClientRect(), side = (parent || anchor).getBoundingClientRect(), a = { left: side.left, right: side.right, top: r.top, height: r.height }, p = box.getBoundingClientRect(), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 10; // a popup sits beside its parent popup's edge, level with its button
@@ -409,7 +422,8 @@ document.addEventListener('pointerdown', (e) => { // touching anywhere else clos
 
 // A brush is shown as its own stroke (owner 3 Dec): his zigzag painted by the brush itself, slow at the top, speeding up to full speed at the bottom
 // (full: where his speed settings reach their lowest pressure); sizes as a dot of that size (owner 21 Nov)
-const PREVIEW = { box: 400, room: 700, size: 3, sizeOf: { GDquest_Ink_speed: 0 }, color: [83, 104, 120], slow: 300, every: 4, sprays: 3 }; // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger; Ink speed at the smallest, owner 3 Dec: not too fat); Payne's grey #536878 (owner 3 Dec, the standard swatch); the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
+const PREVIEW = { box: 400, room: 700, size: 4, sizeOf: { GDquest_Ink_speed: 1 }, color: [0x42, 0x58, 0x6d], slow: 300, every: 4, sprays: 3, crop: [0.12, 0.45], button: 120, mark: 6, band: 1.3, lineOut: 0.1, lineFill: 0.3 }; // owner 5 Dec: the colour one shade darker than Payne's grey #536878, his palette's 42586D; textures and effects that are not a line: their marks at least 6 px wide on a 120 px button, between 0.12 and 0.45 of the box shown; a line: at most 0.1 of its paint outside 1.3 times its radius from the stroke, and 0.3 of that band painted // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger; Ink speed at the smallest, owner 3 Dec: not too fat); Payne's grey #536878 (owner 3 Dec, the standard swatch); the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
+const COVER_ROWS = [0.08, 0.3, 0.52, 0.74, 0.96].flatMap((y, i) => (i % 2 ? [[1.08, y], [-0.08, y]] : [[-0.08, y], [1.08, y]])); // back and forth across the box, row under row
 const ZIGZAG = [[0.84, 0.1], [0.1, 0.5], [0.88, 0.32], [0.44, 0.74], [0.9, 0.6], [0.8, 0.9]]; // his zigzag (his picture of 3 Dec): its corners in the box
 const PREVIEWS = /*%PREVIEWS%*/{}; // each brush's picture, painted by paintPreview through tools/previews.py (lib/previews.json), inlined by build.py
 const previewImg = {};
@@ -419,35 +433,50 @@ function previewOf(p) { // the brush's picture, once it has loaded
 }
 function paintPreview(p, side) { // (tools/previews.py; its tips read first) the zigzag through the game's own stroke, as a finger sends it: a point every few ms,
   // its speed going up evenly along the way; then everything it painted, and no more paper than needed, fitted into a square of `side` px (owner 3 Dec: the whole stroke inside, little white)
-  const R = PREVIEW.room, o = (R - PREVIEW.box) / 2, img = new ImageData(R, R), b = makeBrush(p, PREVIEW.sizeOf[p.id] ?? PREVIEW.size); KritaBrush.prepare(b, assets);
-  if (b.compositeOp === 'erase') for (let y = o; y < o + PREVIEW.box; y++) for (let x = o; x < o + PREVIEW.box; x++) img.data.set([...PREVIEW.color, 255], (y * R + x) * 4); // an eraser takes its zigzag out of a block of paint
-  let path = ZIGZAG.map(([x, y]) => [o + x * PREVIEW.box, o + y * PREVIEW.box]);
-  for (let k = 0; k < 3; k++) path = [path[0], ...path.slice(0, -1).flatMap((q, i) => { const r = path[i + 1]; return [[0.75 * q[0] + 0.25 * r[0], 0.75 * q[1] + 0.25 * r[1]], [0.25 * q[0] + 0.75 * r[0], 0.25 * q[1] + 0.75 * r[1]]]; }), path[path.length - 1]]; // a hand's zigzag turns round (Chaikin's corner cutting)
-  const fine = [path[0]]; for (let i = 1; i < path.length; i++) { const n = Math.ceil(Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); for (let k = 1; k <= n; k++) fine.push([path[i - 1][0] + (path[i][0] - path[i - 1][0]) * k / n, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * k / n]); }
-  let len = 0; const at = fine.map((q, i) => (len += i ? Math.hypot(q[0] - fine[i - 1][0], q[1] - fine[i - 1][1]) : 0)), fast = KritaBrush.speedCurve.to;
-  for (let pass = 0; pass < (p.home === 'Airbrush and spray' ? PREVIEW.sprays : 1); pass++) {
-    useStrength(b, p, 1); const s = KritaBrush.stroke(img, b, PREVIEW.color, assets, 'speed');
-    s.down(fine[0][0], fine[0][1], 0, null); let t = 0, sent = 0;
-    for (let i = 1; i < fine.length; i++) {
-      t += (at[i] - at[i - 1]) / (PREVIEW.slow + (fast - PREVIEW.slow) * at[i] / len) * 1000;
-      if (t - sent >= PREVIEW.every || i === fine.length - 1) { s.move(fine[i][0], fine[i][1], t); sent = t; }
+  // Textures, and effects that are not a line (owner 5 Dec): rows of strokes cover the whole picture; textures at the biggest size, shown close up
+  // so their pattern reads at the button's size; an effect at the smallest size that covers its picture well
+  const R = PREVIEW.room, o = (R - PREVIEW.box) / 2, size0 = PREVIEW.sizeOf[p.id] ?? PREVIEW.size;
+  const strokeOf = (corners) => { let path = corners.map(([x, y]) => [o + x * PREVIEW.box, o + y * PREVIEW.box]);
+    for (let k = 0; k < 3; k++) path = [path[0], ...path.slice(0, -1).flatMap((q, i) => { const r = path[i + 1]; return [[0.75 * q[0] + 0.25 * r[0], 0.75 * q[1] + 0.25 * r[1]], [0.25 * q[0] + 0.75 * r[0], 0.25 * q[1] + 0.75 * r[1]]]; }), path[path.length - 1]]; // a hand's zigzag turns round (Chaikin's corner cutting)
+    const fine = [path[0]]; for (let i = 1; i < path.length; i++) { const n = Math.ceil(Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); for (let k = 1; k <= n; k++) fine.push([path[i - 1][0] + (path[i][0] - path[i - 1][0]) * k / n, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * k / n]); }
+    return fine; };
+  const paint = (fine, size) => { const img = new ImageData(R, R), b = makeBrush(p, size); KritaBrush.prepare(b, assets);
+    if (b.compositeOp === 'erase') for (let y = o; y < o + PREVIEW.box; y++) for (let x = o; x < o + PREVIEW.box; x++) img.data.set([...PREVIEW.color, 255], (y * R + x) * 4); // an eraser takes its zigzag out of a block of paint
+    let len = 0; const at = fine.map((q, i) => (len += i ? Math.hypot(q[0] - fine[i - 1][0], q[1] - fine[i - 1][1]) : 0)), fast = KritaBrush.speedCurve.to;
+    for (let pass = 0; pass < (p.home === 'Airbrush and spray' ? PREVIEW.sprays : 1); pass++) {
+      const own = b.smudge && b.smudge.colorRate.value; useStrength(b, p, 1); if (b.smudge) b.smudge.colorRate.value = own; const s = KritaBrush.stroke(img, b, PREVIEW.color, assets, 'speed');
+      s.down(fine[0][0], fine[0][1], 0, null); let t = 0, sent = 0;
+      for (let i = 1; i < fine.length; i++) {
+        t += (at[i] - at[i - 1]) / (PREVIEW.slow + (fast - PREVIEW.slow) * at[i] / len) * 1000;
+        if (t - sent >= PREVIEW.every || i === fine.length - 1) { s.move(fine[i][0], fine[i][1], t); sent = t; }
+      }
+      s.end();
     }
-    s.end();
-  }
+    return img; };
+  const painted = (img, q) => img.data[q * 4 + 3] > 8;
+  const zig = strokeOf(ZIGZAG); let img = paint(zig, size0), crop = 0; // crop: the share of the box shown, centred (0: everything painted)
+  const isLine = () => { // most of what it painted lies along the stroke, and fills a good part of the band the stroke went through
+    const r = diameter(p, size0) / 2 * PREVIEW.band, band = new Uint8Array(R * R);
+    for (let i = 0; i < zig.length; i += 3) { const [cx, cy] = zig[i]; for (let y = Math.max(0, cy - r | 0); y < Math.min(R, cy + r + 1); y++) for (let x = Math.max(0, cx - r | 0); x < Math.min(R, cx + r + 1); x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) band[y * R + x] = 1; }
+    let inB = 0, out = 0, area = 0; for (let q = 0; q < R * R; q++) { area += band[q]; if (painted(img, q)) band[q] ? inB++ : out++; }
+    return out <= PREVIEW.lineOut * (inB + out) && inB >= PREVIEW.lineFill * area; };
+  if (p.home === 'Textures' || (p.home === 'Effects' && !isLine())) { img = paint(strokeOf(COVER_ROWS), SIZES.length - 1); // close enough that its pattern reads: its mean stretch across (in paper px) shows as PREVIEW.mark button px
+    let run = 0, runs = 0; for (let y = o; y < o + PREVIEW.box; y += 8) { let n = 0, was = null; for (let x = o; x < o + PREVIEW.box; x++) { const on = img.data[(y * R + x) * 4 + 3] > 128; if (on !== was && n) { run += n; runs++; n = 0; } was = on; n++; } } // the mean stretch of paint or of paper along rows: half the pattern's period (an outline's whole shape, not its thin line)
+    crop = Math.min(PREVIEW.crop[1], Math.max(PREVIEW.crop[0], (runs ? run / runs : PREVIEW.box) * PREVIEW.button / PREVIEW.mark / PREVIEW.box)); }
   let x0 = R, y0 = R, x1 = -1, y1 = -1; // what it painted
-  for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (img.data[(y * R + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (painted(img, y * R + x)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < 0) { x0 = y0 = o; x1 = y1 = o + PREVIEW.box; }
   const out = new ImageData(R, R); for (let q = 0; q < R * R; q++) overPaper(img.data, img.data.height, out.data, q, null);
   const all = document.createElement('canvas'); all.width = all.height = R; all.getContext('2d').putImageData(out, 0, 0);
-  const span = Math.max(x1 - x0, y1 - y0) * 1.04 + 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, c = document.createElement('canvas'); c.width = c.height = side;
+  const span = crop ? PREVIEW.box * crop : Math.max(x1 - x0, y1 - y0) * 1.04 + 2, cx = crop ? R / 2 : (x0 + x1) / 2, cy = crop ? R / 2 : (y0 + y1) / 2, c = document.createElement('canvas'); c.width = c.height = side;
   const g = c.getContext('2d'); g.fillStyle = 'rgb(' + PAPER + ')'; g.fillRect(0, 0, side, side); g.imageSmoothingQuality = 'high';
   g.drawImage(all, cx - span / 2, cy - span / 2, span, span, 0, 0, side, side); return c;
 }
-const isWet = (p) => (p.wet ??= !!KritaBrush.fromPreset(p.text).smudge); // a wet brush: Krita's colour smudge, it mixes with the paint under it
+const isWet = (p) => (p.wet ??= !!KritaBrush.fromPreset(p.text).smudge || p.home === 'Watercolour'); // a wet brush: it mixes with the paint under it (Krita's colour smudge, or a watercolour wash)
 function brushPicture(p) { return (c) => { if (!p) return; const im = previewOf(p);
   c.save(); c.beginPath(); c.roundRect(4, 4, 92, 92, 10); c.clip(); c.fillStyle = 'rgb(' + PAPER + ')'; c.fill(); if (im) c.drawImage(im, 4, 4, 92, 92); c.restore();
   if (isWet(p)) { c.save(); c.translate(6, 62); c.scale(0.42, 0.42); icon('drop', '#2f7fd0')(c); c.restore(); } }; } // owner 3 Dec: wet brushes marked with the drop
-const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, between([6, 11, 17, 25, 36], size), 0, 7); c.fill(); };
+const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, between([4, 7, 11, 17, 25, 36], size), 0, 7); c.fill(); };
 const PER_LINE = 10; // brushes a line in the popup at most; a longer row goes on in the next line
 function openBrushes(anchor) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
   const t = toolOf(st.tool), chosen = presetOf(st.tool), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 8, bb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
@@ -469,7 +498,7 @@ function moveBrush(t, id, under) { // a brush let go on another brush takes its 
   saveLayout(); reopenBrushes();
 }
 function reopenBrushes() { const a = levels[1]; closePop(1); openBrushes(a); chooseBrush().then(refresh); refresh(); } // the brushes again, beside the same tool
-const sizeBtn = makeBtn(right, 'size', sizeDraw(1), () => openPop(sizeBtn, (box) => { // the same 5 sizes for every brush (owner 21 Nov)
+const sizeBtn = makeBtn(right, 'size', sizeDraw(2), () => openPop(sizeBtn, (box) => { // the same 6 sizes for every brush (owner 21 Nov)
   const r = row(box); SIZES.forEach((v, i) => makeBtn(r, 'size-' + i, sizeDraw(i), () => { st.size = i; sizeBrush(); closePop(); refresh(); }, i === st.size ? 'on' : ''));
 }));
 const guideBtn = makeBtn(right, 'guide', (c) => icon(guide.src && !guide.on ? 'eye-slash' : 'image', '#3a2a1a')(c), () => { // a picture to follow, see-through on top
@@ -548,7 +577,7 @@ const palBtn = makeBtn(bottom, 'palette', icon('palette', '#3a2a1a'), () => open
   groups.forEach((grp, k) => { if (k === 1) cols.appendChild(line(false)); // owner 23 Nov: column 1 (the monochromes) set apart
     const col = document.createElement('div'); col.className = 'palcol'; col.style.gap = ROW + 'px'; cols.appendChild(col);
     inCol(grp).forEach(([p, i]) => { const b = col.appendChild(palBtnOf(p, i)); if (p.div) { b.style.position = 'relative'; b.appendChild(line(true)); } }); });
-}));
+}, true)); // dark below it (owner 5 Dec)
 const pickBtn = makeBtn(right, 'pick', (c) => { // owner 21 Nov: a colour picker, as in Photoshop: tap it, then tap the painting; the button then holds that colour
   if (st.picked) { c.fillStyle = rgbS(st.picked); c.beginPath(); c.arc(68, 68, 22, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = '#5a4a3a'; c.stroke(); }
   c.save(); c.translate(44, 52); c.rotate(Math.PI / 4); c.fillStyle = st.picking ? '#c0601a' : '#3a2a1a'; // a pipette: bulb, collar, glass tube, tip
@@ -584,21 +613,46 @@ function sizePots() { // all the palette's colours fit in the palette column
   for (const p of pots) Object.assign(p.style, { width: s + 'px', height: s + 'px' });
 }
 // The right-hand column in groups, a bigger gap between them (owner 4 Dec: a better order): the settings at the top right (owner 3 Dec); painting; the page; undo; the pictures
-const COLUMN = [['speed'], ['tools', 'size', 'pick'], ['pages', 'guide'], ['undo'], ['new', 'gallery', 'delete']];
+guideBtn.classList.add('hide'); // owner 5 Dec: the add-picture button hidden, its room to the others
+const COLUMN = [['exit'], ['speed'], ['tools', 'size', 'pick'], ['pages', 'guide'], ['undo'], ['new', 'gallery', 'delete']];
 COLUMN.forEach((group, k) => group.forEach((id, i) => { const b = right.querySelector(`[data-id="${id}"]`); b.classList.toggle('group', k > 0 && i === 0); right.appendChild(b); }));
 function layout() {
-  const vw = innerWidth, vh = innerHeight, n0 = right.children.length, b = Math.floor(Math.min(vh * 0.085, vw * 0.06, vh / (n0 + 0.1 * (n0 + COLUMN.length)))), g = Math.round(b * 0.1), np = pots.length, pb = Math.min(Math.round(b * 1.25), Math.max(b, Math.ceil((vh - 2 * g - b - np * g) / np / POT_FIT))); // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed; the right-hand column fits the screen with all its buttons and gaps (owner 3 Dec); the buckets' column as wide as their height allows them to grow, up to a quarter wider (owner 4 Dec).
+  const vw = innerWidth, vh = innerHeight, n0 = [...right.children].filter((x) => !x.classList.contains('hide')).length, b = Math.floor(Math.min(vh * 0.085, vw * 0.06, vh / (n0 + 0.1 * (n0 + COLUMN.length + 3 + 2)))), g = Math.round(b * 0.1), np = pots.length, pb = Math.min(Math.round(b * 1.25), Math.max(b, Math.ceil((vh - 2 * g - b - np * g) / np / POT_FIT))); // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed; the right-hand column fits the screen with all its buttons and gaps (owner 3 Dec); the buckets' column as wide as their height allows them to grow, up to a quarter wider (owner 4 Dec).
   const root = document.documentElement.style; root.setProperty('--b', b + 'px'); root.setProperty('--g', g + 'px'); root.setProperty('--pb', pb + 'px');
   root.setProperty('--ro', RING.off * b + 'px'); root.setProperty('--rw', RING.w * b + 'px'); root.setProperty('--up', RING.up);
   const n = toolLayout.length, tb = Math.min(b, Math.floor((vh - (n + 3) * g) / n)); root.setProperty('--tb', tb + 'px'); // owner 3 Dec: the tools in one column, smaller if the screen is short (its popup, gaps and edge included)
   right.style.right = g + 'px';
   Object.assign(bottom.style, { right: (2 * g + b) + 'px', top: g + 'px', bottom: g + 'px', width: pb + 'px' });
   const x0 = g, x1 = vw - 3 * g - b - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
-  const w = CW * s, h = CH * s, L = x0 + (x1 - x0 - rw * s) / 2 - rx * s, T = y0 + (y1 - y0 - rh * s) / 2 - ry * s, cut = 'inset(' + [ry * s, (CW - rx - rw) * s, (CH - ry - rh) * s, rx * s].map((v) => v + 'px').join(' ') + ')';
-  for (const el of [view, linesCv]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut });
+  const ax = x0 + (x1 - x0 - rw * s) / 2, ay = y0 + (y1 - y0 - rh * s) / 2; // the shown part's top left on screen
+  Object.assign(zoom, { ax, ay, aw: rw * s, ah: rh * s, rx, ry, s, z: 1, x: 0, y: 0 }); placePaper();
   closePop(); refresh();
 }
 addEventListener('resize', layout);
+// Zoom (owner 5 Dec): Ctrl + mouse wheel, or two fingers spreading and pinching, as image viewers do: the point under the pointer (or between
+// the fingers) stays put; the paper grows inside its own place on the screen, never smaller than it and never moved off it
+const zoom = { ax: 0, ay: 0, aw: 1, ah: 1, rx: 0, ry: 0, s: 1, z: 1, x: 0, y: 0 }, ZOOM_MAX = 8;
+function placePaper() {
+  const Z = zoom; Z.z = Math.min(ZOOM_MAX, Math.max(1, Z.z)); Z.x = Math.min(0, Math.max(Z.aw * (1 - Z.z), Z.x)); Z.y = Math.min(0, Math.max(Z.ah * (1 - Z.z), Z.y));
+  const k = Z.s * Z.z, L = Z.ax + Z.x - Z.rx * k, T = Z.ay + Z.y - Z.ry * k, w = CW * k, h = CH * k; // the whole paper at this zoom
+  const cut = 'inset(' + [Z.ay - T, L + w - Z.ax - Z.aw, T + h - Z.ay - Z.ah, Z.ax - L].map((v) => v + 'px').join(' ') + ')'; // only its place on the screen shows
+  for (const el of [view, linesCv]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut });
+  updateCursor();
+}
+function zoomAt(mx, my, z, tx = mx, ty = my) { const Z = zoom, u = (mx - Z.ax - Z.x) / Z.z, v = (my - Z.ay - Z.y) / Z.z; Z.z = Math.min(ZOOM_MAX, Math.max(1, z)); Z.x = tx - Z.ax - u * Z.z; Z.y = ty - Z.ay - v * Z.z; placePaper(); } // the point at (mx, my) goes to (tx, ty)
+addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); zoomAt(e.clientX, e.clientY, zoom.z * Math.exp(-e.deltaY * 0.002)); }, { passive: false });
+addEventListener('keydown', (e) => { if (!e.ctrlKey || !['+', '=', '-', '0'].includes(e.key)) return; e.preventDefault(); zoomAt(zoom.ax + zoom.aw / 2, zoom.ay + zoom.ah / 2, e.key === '0' ? 1 : zoom.z * (e.key === '-' ? 0.8 : 1.25)); });
+const touches = new Map(); let pinch = null;
+document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch' || e.target.closest('.btn,#pop,#gal,#pages')) return; touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size !== 2) return;
+  if (painter !== null) { const had = !!stroke; painter = null; endStroke(true); if (had) undo(); } // two fingers: the first one's stroke was the start of a pinch, not paint
+  const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: zoom.z, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], x: zoom.x, y: zoom.y };
+}, true);
+document.addEventListener('pointermove', (e) => { if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, [e.clientX, e.clientY]); if (!pinch || touches.size !== 2) return;
+  const [a, b] = [...touches.values()]; Object.assign(zoom, { x: pinch.x, y: pinch.y, z: pinch.z });
+  zoomAt(pinch.m[0], pinch.m[1], pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }, true);
+const untouch = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+document.addEventListener('pointerup', untouch, true); document.addEventListener('pointercancel', untouch, true);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePop(); disarmDelete(); gal.classList.add('hide'); pagesBox.classList.add('hide'); } }); // Esc leaves popups, the gallery and the canvases (owner 21 Nov)
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -896,6 +950,10 @@ async function deletePicture() { // the open picture is removed from the gallery
   refresh();
 }
 const gal = document.getElementById('gal');
+function downloadPicture() { // the open picture as he sees it, at full size: the paint and the outline
+  const c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d'); x.drawImage(view, 0, 0, CW, CH); x.drawImage(linesCv, 0, 0, CW, CH);
+  c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'zografiki-' + new Date(cur.id).toISOString().slice(0, 19).replace(/[T:]/g, '-') + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/png');
+}
 async function openGallery() {
   if (painter !== null) return; endStroke(true); await save();
   const all = (await req('readonly', (s) => s.getAll())) || [];
@@ -915,6 +973,12 @@ async function openGallery() {
       if (r.id === cur.id) deletePicture(); else req('readwrite', (s) => s.delete(r.id));
     }, 'bin');
     bin.addEventListener('click', (e) => e.stopPropagation()); buttons[buttons.length - 1].inGal = true; drawIcon(buttons[buttons.length - 1]);
+    let done = false; // owner 5 Dec: download the painted page, left of the bin; a green tick for a second after
+    const dl = makeBtn(card, 'picdl-' + r.id, (c) => (done ? icon('check-fat', '#2a9d3a') : DOWNLOAD_ICON)(c), async () => {
+      if (r.id !== cur.id) { await load(r.id); refresh(); for (const k of gal.querySelectorAll('.card')) k.classList.toggle('cur', k === card); }
+      downloadPicture(); done = true; drawIcon(dlo); setTimeout(() => { done = false; if (dl.isConnected) drawIcon(dlo); }, 1000);
+    }, 'dl');
+    const dlo = buttons[buttons.length - 1]; dl.addEventListener('click', (e) => e.stopPropagation()); dlo.inGal = true; drawIcon(dlo);
   }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });

@@ -9,7 +9,7 @@ A painting game for a curious four-year-old, on a touchscreen PC. Not a workshee
 - **Left side, drawing tools:** his tools (see Tools and brushes) and stickers, one column. A tap chooses the tool and opens its brushes beside it; drag one to move it. The buttons take the colour chosen.
 - **Top right:** the settings: his speed settings and the export of his tools and brushes.
 - **Bottom, colours:** the colour buttons are paint buckets. A tap fills the bucket (a full brush); holding goes round a third, two thirds, full, every half second. Choosing another colour keeps the amount. The palette button opens the palettes (Basic and a guide picture's own palette on top, then four columns of 10, each palette a bar of stripes: monochromes, a line, rainbows, a line, then the rest from simple to busy); white and black buckets are added when a palette has none; the pipette picks a colour from the painting: touch, slide onto the colour (a big swatch shows it), lift to pick. With the sticker tool the bottom shows the stickers: drag one onto the paper, drag it off to remove it.
-- **Right side:** brush (the brush shape, shown as the brush and as a real stroke of it), size (5 sizes, the same for every brush), canvas (a new picture on watercolour paper, smooth paper or cotton), guide picture (choose, show or hide, remove), outline pictures (a page with a half-coloured star: the categories as folders without names, each showing four of its pictures like thrown sheets; a category shows its pictures; one starts a new picture with it; My pictures: the + imports his own pictures from the PC, made pure black and white and kept on the PC), fill mode (only with an outline picture: the lock, a stroke paints only the area it starts in; the bucket, a tap paints the whole area with the drawing tool chosen, as strokes of the biggest size, one undo step), undo (all the way back), new picture, gallery (every kept picture, with delete), delete (press twice within a few seconds; a touch anywhere else takes the first press back).
+- **Right side:** brush (the brush shape, shown as the brush and as a real stroke of it), size (6 sizes, the same for every brush), canvas (a new picture on watercolour paper, smooth paper or cotton), guide picture (choose, show or hide, remove), outline pictures (a page with a half-coloured star: the categories as folders without names, each showing four of its pictures like thrown sheets; a category shows its pictures; one starts a new picture with it; My pictures: the + imports his own pictures from the PC, made pure black and white and kept on the PC), fill mode (only with an outline picture: the lock, a stroke paints only the area it starts in; the bucket, a tap paints the whole area with the drawing tool chosen, as strokes of the biggest size, one undo step), undo (all the way back), new picture, gallery (every kept picture, with delete), delete (press twice within a few seconds; a touch anywhere else takes the first press back).
 - **Esc** closes the gallery and other views.
 
 ## Tools and brushes
@@ -33,7 +33,10 @@ His final brush set (owner 3 Dec, `experiments/krita/candidates/list.json`, 136 
 | `lib/page-order.txt` | The pages from easy to hard (many small areas and busy lines are hard), made by `tools/page_order.py`; each folder shows them in this order. |
 | `lib/layout.json` | His tools' order and each tool's brush rows (by brush name), the layout a new PC starts with; his export replaces it. |
 | `tools/fit_sizes.py` | Fits every brush's size factors (in `list.json`) so its stroke, across, down and diagonally, is as wide as the size circle (about 15 minutes; build before and after, then `tools/previews.py`). |
-| `tools/previews.py`, `lib/previews.json` | The brush popup's pictures, painted by the game's own stroke (about a minute; build before and after). |
+| `tools/previews.py`, `lib/previews.json` | The brush popup's pictures, painted by the game's own stroke (a few minutes; build before and after). |
+
+**Brush pictures, rule (owner 5 Dec):** every brush picture is painted in one colour, his Payne's grey palette's 42586D (one shade darker than the Payne's grey swatch #536878), on plain paper. Textures, and effects that are not a line, fill their whole picture with rows of the biggest size, shown close enough that the pattern reads at the button's size; every other brush shows his zigzag. A picture is checked at the button's size: a person must see its details there.
+
 | `tools/page_order.py` | Sorts the pages from easy to hard (needs opencv-python). |
 | `design.md` | The design sheet approved at the start (20 Nov). |
 | `WARNINGS.md` | Traps found while working on this game. **Read first.** |
@@ -77,7 +80,7 @@ Every check passes. A commit that changes the game must name its flow (`Flow: co
 
 ## Now
 
-His final Krita brush set is the game's brushes, on plain paper, in tools and brush rows he arranges; every brush paints the size circle's width. Wet brushes are Krita's own colour smudge: the bucket is the whole stroke's opacity, pressure is the finger's speed, a brush never runs dry; every smudge brush of his set lays its own colour (blenders' colour switched on in their presets, 4 Dec).
+His final Krita brush set is the game's brushes, on plain paper, in tools and brush rows he arranges; every brush paints the size circle's width. Wet brushes are Krita's own colour smudge: the bucket is the whole stroke's opacity, pressure is the finger's speed, a brush never runs dry; every smudge brush of his set lays its own colour, each at his colour rate (fresh colour against mixing).
 
 ## Open
 
