@@ -1,10 +1,10 @@
-# Coloring Book
+# El Greco (Ελ Γκρέκο)
 
 A painting game for a curious four-year-old, on a touchscreen PC. Not a worksheet: a real paint box. The child paints on a sandbox paper with five tools that behave like the real materials (acrylic, watercolour, oil pastel, marker, and a simple digital brush), each with its own brushes, on three kinds of paper. Wet paint mixes like pigment and dries with time; watercolour runs and dries with darker rims; the pastel smears and blends. Stickers, palettes, a colour picker and a see-through guide picture help. Every picture is kept on the PC and can be opened again. Outline pictures to colour in: the lines stay on top, and paint stays inside one area.
 
 ## How to play
 
-- **Start:** open `coloring-book.html` in a browser (one self-contained file). The newest picture opens.
+- **Start:** open `el-greco.html` in a browser (one self-contained file). The newest picture opens.
 - **Paint:** one finger (or the mouse, or a pen with pressure) paints; other fingers are ignored. A finger or the mouse presses harder the slower it moves. A stroke may start beside the paper and come in. Ctrl+Z takes back the last stroke.
 - **Left side, drawing tools:** his tools (see Tools and brushes) and stickers, one column. A tap chooses the tool and opens its brushes beside it; drag one to move it. The buttons take the colour chosen.
 - **Top right:** the settings: his speed settings and the export of his tools and brushes.
@@ -22,7 +22,7 @@ His final brush set (owner 3 Dec, `experiments/krita/candidates/list.json`, 136 
 
 | Path | What it is |
 |---|---|
-| `coloring-book.html` | **The game.** Built by `build.py` (`python3 build.py`); never edit it by hand; not kept in git (over GitHub's 100 MB limit with his brushes). |
+| `el-greco.html` | **The game.** Built by `build.py` (`python3 build.py`); never edit it by hand; not kept in git (over GitHub's 100 MB limit with his brushes). |
 | `src/index.html` | The game's code, one file with `SECTION:` markers (`grep -n "SECTION:"`); its model in plain words is in the MODEL section. |
 | `build.py` | Inlines the icons, the palettes, the outline pictures and his brush set (presets, tips, textures, the Krita core, Mixbox's table) into the one game file; also builds the experiments pages. |
 | `lib/mixbox/` | Mixbox pigment mixing (lookup picture `mixbox_lut.png`, `LICENSE`: CC BY-NC 4.0, Secret Weapons). |
@@ -35,7 +35,7 @@ His final brush set (owner 3 Dec, `experiments/krita/candidates/list.json`, 136 
 | `tools/fit_sizes.py` | Fits every brush's size factors (in `list.json`) so its stroke, across, down and diagonally, is as wide as the size circle (about 15 minutes; build before and after, then `tools/previews.py`). |
 | `tools/previews.py`, `lib/previews.json` | The brush popup's pictures, painted by the game's own stroke (a few minutes; build before and after). |
 
-**Brush pictures, rule (owner 5 Dec):** every brush picture is painted in one colour, his Payne's grey palette's 42586D (one shade darker than the Payne's grey swatch #536878), on plain paper. Textures show his zigzag at the biggest size that still leaves it a zigzag, its whole stroke and edges seen; effects that are not a line show a patch of rows with its edges in the picture; every other brush shows his zigzag. Pictures are never zoomed in past what was painted. A picture is checked at the button's size: a person must see its details there.
+**Brush pictures, rule (owner 5 Dec):** every brush picture is painted in one colour, his Payne's grey palette's 42586D (one shade darker than the Payne's grey swatch #536878), on plain paper. Textures fill their picture with rows back and forth, each stroke's edges seen; effects that are not a line show a patch of rows with its edges in the picture; every other brush shows his zigzag. Pictures are never zoomed in past what was painted. A picture is checked at the button's size: a person must see its details there.
 
 | `tools/page_order.py` | Sorts the pages from easy to hard (needs opencv-python). |
 | `design.md` | The design sheet approved at the start (20 Nov). |
@@ -72,11 +72,11 @@ How the tests are laid out (a sandbox with no levels):
 - A new owner rule about what he sees in the game's screens goes into the whole-game run at its place; a rule about a tool's look or physics is a separate short test.
 - Tests only read the page (where things are drawn, what the paper shows, what is kept); time passes through the page's clock or real waiting, never by a call into the game (`tools/backdoors.txt`).
 
-Each flow runs on a test paper (`coloring-book.html?paper=400x250@600,375`): that part of the full 1600x1000 paper, with the same canvas grain there, so a flow paints only the paper it needs. The flows that measure speed or the undo room keep the full paper.
+Each flow runs on a test paper (`el-greco.html?paper=400x250@600,375`): that part of the full 1600x1000 paper, with the same canvas grain there, so a flow paints only the paper it needs. The flows that measure speed or the undo room keep the full paper.
 
 How to work on the look: try numbers with direct measurements (strokes painted straight through the game's stroke code, as `tools/previews.py` does, no finger-speed drags); run the real-speed flow only once at the end. After the first version of anything visual, take one full-size screenshot and look at it before tuning anything.
 
-Every check passes. A commit that changes the game must name its flow (`Flow: coloring-book <flow>`); the commit gate runs it and refuses the commit if it does not pass.
+Every check passes. A commit that changes the game must name its flow (`Flow: el-greco <flow>`); the commit gate runs it and refuses the commit if it does not pass.
 
 ## Now
 

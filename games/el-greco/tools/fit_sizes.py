@@ -41,7 +41,7 @@ FIT = r"""async (id) => {
 tools = json.loads(LIST.read_text(encoding='utf-8'))
 with sync_playwright() as pw:
     br = pw.chromium.launch(); pg = br.new_page()
-    pg.goto((here / 'coloring-book.html').as_uri()); pg.wait_for_function('window.__cb && __cb.ready', timeout=180000)
+    pg.goto((here / 'el-greco.html').as_uri()); pg.wait_for_function('window.__cb && __cb.ready', timeout=180000)
     only = set(sys.argv[1:])  # brush names to fit again (default: every brush)
     for tool, presets in tools:
         for p in presets:

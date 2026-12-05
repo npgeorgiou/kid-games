@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build src/index.html into one self-contained coloring-book.html.
+"""Build src/index.html into one self-contained el-greco.html.
 Inlines the lib/phosphor icons (MIT, Phosphor Icons), the lib/palettes palettes, the outline pictures (lib/pages) and his final brush set
 (experiments/krita/candidates/list.json: the presets, their tips and textures, the shared Krita core experiments/src/brush-core.js and Mixbox's table,
 lib/mixbox, CC BY-NC 4.0, Secret Weapons), as experiments/build.py reads them; it also builds the experiments pages."""
@@ -32,5 +32,5 @@ for f in sorted((here / "lib" / "pages").rglob("*.png")):
     pages.append({"id": pid, "cat": pid.split("/")[0], "src": "data:image/png;base64," + base64.b64encode(f.read_bytes()).decode()})
 pages.sort(key=lambda q: order.get(q["id"], len(order)))
 out = out.replace("/*%PAGES%*/[]", json.dumps(pages))
-(here / "coloring-book.html").write_text(out, encoding="utf-8")
-print("wrote coloring-book.html", len(out), "bytes")
+(here / "el-greco.html").write_text(out, encoding="utf-8")
+print("wrote el-greco.html", len(out), "bytes")

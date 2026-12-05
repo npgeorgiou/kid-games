@@ -5,7 +5,7 @@
 # Each flow starts from a fresh page with no saved pictures and prints PASS or FAIL, its name, and what was seen.
 import colorsys, os, time, json, pathlib, math, random, re
 from playwright.sync_api import sync_playwright
-GAME = pathlib.Path(__file__).resolve().parent.parent / 'coloring-book.html'  # this copy's own build, so old and new code can be tested at once
+GAME = pathlib.Path(__file__).resolve().parent.parent / 'el-greco.html'  # this copy's own build, so old and new code can be tested at once
 
 # SECTION: HELPERS -- the page on its test paper, taps, holds, drags at a finger's speed, what the paper shows
 def page(b, paper='400x250', off=(0, 0)):

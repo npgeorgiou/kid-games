@@ -12,7 +12,7 @@ PAINT = r"""async ([id, side]) => {
 }"""
 with sync_playwright() as pw:
     br = pw.chromium.launch(); pg = br.new_page()
-    pg.goto((here / 'coloring-book.html').as_uri()); pg.wait_for_function('window.__cb && __cb.ready', timeout=180000)
+    pg.goto((here / 'el-greco.html').as_uri()); pg.wait_for_function('window.__cb && __cb.ready', timeout=180000)
     out = {i: pg.evaluate(PAINT, [i, SIDE]) for i in pg.evaluate('[...PRESETS.keys()]')}
     br.close()
 (here / 'lib' / 'previews.json').write_text(json.dumps(out, ensure_ascii=False))

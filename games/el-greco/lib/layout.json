@@ -56,6 +56,24 @@
   ]
  },
  {
+  "tool": "Basic",
+  "rows": [
+   [
+    "Basic_circle",
+    "Basic_tip_soft",
+    "b)_Basic-1",
+    "TheFlow_Concept_Gradient",
+    "Nylnook Basic Rotation",
+    "b3) Basic Oval Brush - deevad 25"
+   ],
+   [
+    "Blender_Blur",
+    "rbl) Blur",
+    "Smudge_soft"
+   ]
+  ]
+ },
+ {
   "tool": "Crayon (oil pastel) and chalk",
   "rows": [
    [
@@ -162,24 +180,6 @@
     "j)_WaterC_Special_Splats",
     "Rakurri_Blender_Branchy",
     "Rakurri_Blender_Dirtysmooth"
-   ]
-  ]
- },
- {
-  "tool": "Basic",
-  "rows": [
-   [
-    "Basic_circle",
-    "Basic_tip_soft",
-    "b)_Basic-1",
-    "TheFlow_Concept_Gradient",
-    "Nylnook Basic Rotation",
-    "b3) Basic Oval Brush - deevad 25"
-   ],
-   [
-    "Blender_Blur",
-    "rbl) Blur",
-    "Smudge_soft"
    ]
   ]
  },
