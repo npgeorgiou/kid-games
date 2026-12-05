@@ -19,6 +19,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .brushrow+.brushrow{border-top:calc(var(--g)*0.4) solid #7a5a36;padding-top:var(--g)}
 .del{position:absolute;top:3%;right:3%;width:24%;height:24%;border-radius:50%;background:#b03020;color:#fff;font:700 calc(var(--b)*0.3)/1 sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .speed{display:grid;grid-template-columns:auto calc(var(--b)*4) calc(var(--b)*1.2);gap:var(--g);align-items:center;font:600 calc(var(--b)*0.22) sans-serif;color:#3a2a1a}
+#pvframe{position:fixed;border:3px dashed #f4b43a;box-shadow:0 0 0 1px #3a2a1a;pointer-events:none;z-index:4}#pvframe .grip{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:#f4b43a;border:2px solid #3a2a1a;pointer-events:auto;cursor:move}#pvframe .grip.size{left:auto;top:auto;right:-14px;bottom:-14px;cursor:nwse-resize}
+#pvbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
 #pop{position:fixed;inset:0;pointer-events:none;z-index:5;background:rgba(40,30,22,.35)}#pop.dark{background:rgba(40,30,22,.94)} /* owner 5 Dec: the screen below a popup dimmed; the palettes' as dark as the gallery's */
 #gal{z-index:7}
 .popbox{position:fixed;pointer-events:auto;background:#f4ecdc;border-radius:calc(var(--b)*0.2);padding:var(--g);display:flex;flex-direction:column;gap:var(--g);box-shadow:0 0.6vh 2vh rgba(0,0,0,.5);overflow:hidden}
@@ -109,7 +111,6 @@ const PAPER = [250, 248, 242]; // the paper's colour (owner 3 Dec: plain paper, 
 const TOOLSET = /*%BRUSHSET%*/[]; // [{ name, presets: [{ id, text, sizeFix: [one per size], full: %, colour: % }] }]
 const BRUSH_ASSETS = /*%BRUSH_ASSETS%*/{}; // the tips and textures the presets name: name -> data URL
 const BRUSH_MIXBOX = /*%BRUSH_MIXBOX%*/''; // Mixbox's table (lib/mixbox, CC BY-NC 4.0) for the wet brushes' mixing
-const MARKER_INK = 0.6; // owner 1 Dec: marker ink is see-through even from a full pen, so strokes darken where they cross
 const LEVELS = [1 / 3, 2 / 3, 1]; // a bucket filled a third, two thirds, full
 const PRESETS = new Map(TOOLSET.flatMap((t) => t.presets.map((p) => [p.id, Object.assign(p, { home: t.name })]))); // every brush by its name; home: the tool of his set it came from (marker ink, watercolour wash)
 // The layout (owner 3 Dec): the drawing tools in the tools menu's order, each with its brushes in rows, as he arranges them by dragging and
@@ -134,7 +135,7 @@ const radius = (size) => between(SIZES, size); // st.size is a place along the s
 const fixAt = (p, r) => { const f = p.sizeFix, k = FIT_RADII.findIndex((v) => v >= r); if (k <= 0) return f[k < 0 ? f.length - 1 : 0]; return f[k - 1] + (f[k] - f[k - 1]) * Math.log(r / FIT_RADII[k - 1]) / Math.log(FIT_RADII[k] / FIT_RADII[k - 1]); }; // its measured fix, between the radii it was measured at
 const diameter = (p, size) => 2 * radius(size) * fixAt(p, radius(size)); // the size button's size times what makes this brush's stroke that wide (measured, tools/fit_sizes.py)
 function makeBrush(p, size) { // a brush of his set, its tips read, at a size button's size
-  const b = KritaBrush.fromPreset(p.text); p.opacity ??= b.opacity.value; b.dye = p.home === 'Marker'; b.glaze = p.home === 'Watercolour'; // markers darken over themselves; watercolour washes mix with the paint under them
+  const b = KritaBrush.fromPreset(p.text); p.opacity ??= b.opacity.value; b.glaze = p.home === 'Watercolour'; // markers as Krita paints them (owner 5 Dec); watercolour washes mix with the paint under them
   p.ownSize ??= KritaBrush.sizeOf(b, assets); if (b.hairy) p.spread ??= b.hairy.scale; resize(b, p, size); return b;
 }
 function resize(b, p, size) { // the brush at a size button's size; below the preset's own size a bristle brush keeps all its bristles, drawn closer together (Krita's bristle scale)
@@ -155,8 +156,8 @@ function sizeBrush(made) {
   const step = () => { if (brush !== held || sizeFor !== size) return; if (stroke) { setTimeout(step, 50); return; } const t = performance.now(); while (performance.now() - t < 6) if (!more()) return; setTimeout(step, 0); };
   setTimeout(step, 0);
 }
-function useStrength(b = brush, p = brushFor, level = LEVELS[st.load - 1]) { // the preset's own opacity times his full strength (and see-through marker ink), at the bucket's level: the stroke's opacity (owner 4 Dec)
-  KritaBrush.useStrength(b, p.opacity * p.full / 100 * (p.home === 'Marker' ? MARKER_INK : 1) * level); if (b.smudge) b.smudge.colorRate.value = p.colour / 100; // his colour rate per wet brush (owner 5 Dec)
+function useStrength(b = brush, p = brushFor, level = LEVELS[st.load - 1]) { // the preset's own opacity times his full strength, at the bucket's level: the stroke's opacity (owner 4 Dec)
+  KritaBrush.useStrength(b, p.opacity * p.full / 100 * level); if (b.smudge) b.smudge.colorRate.value = p.colour / 100; // his colour rate per wet brush (owner 5 Dec)
 }
 const SPEED_KEY = 'coloring-book-speed'; // his speed settings, kept on this PC (owner 3 Dec: a settings area on the game page, to keep changing them)
 try { Object.assign(KritaBrush.speedCurve, JSON.parse(localStorage.getItem(SPEED_KEY)) || {}); } catch (e) { /* none kept yet */ }
@@ -389,6 +390,7 @@ const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => open
     r.oninput = () => { sc[k] = +r.value; v.textContent = r.value; try { localStorage.setItem(SPEED_KEY, JSON.stringify(sc)); } catch (e) { /* not kept: this PC's storage is off */ } };
     grid.append(l, r, v);
   }
+  const mk = box.appendChild(document.createElement('button')); mk.className = 'copy'; mk.dataset.id = 'make-pictures'; mk.textContent = 'Make brush pictures'; mk.addEventListener('pointerdown', (e) => { e.preventDefault(); closePop(); makePictures(); }); // owner 5 Dec: he makes the brush pictures himself
   const exp = box.appendChild(document.createElement('button')); exp.className = 'copy'; exp.dataset.id = 'export'; exp.textContent = 'Export tools and brushes'; // owner 3 Dec: the tools and brushes as he arranged them, to paste back
   exp.addEventListener('pointerdown', (e) => { e.preventDefault(); if (box.querySelector('.export')) return;
     const text = 'LAYOUT ' + JSON.stringify(toolLayout.map((t) => ({ tool: t.tool, rows: t.rows }))).replace(/\{"tool"/g, '\n{"tool"');
@@ -428,13 +430,37 @@ document.addEventListener('pointerdown', (e) => { // touching anywhere else clos
 
 // A brush is shown as its own stroke (owner 3 Dec): his zigzag painted by the brush itself, slow at the top, speeding up to full speed at the bottom
 // (full: where his speed settings reach their lowest pressure); sizes as a dot of that size (owner 21 Nov)
-const PREVIEW = { box: 400, room: 700, size: 4, sizeOf: { GDquest_Ink_speed: 1 }, color: [0x42, 0x58, 0x6d], slow: 300, every: 4, sprays: 3, button: 120, mark: 6, rows: 4, rowStep: 0.9, rowLong: 0.65, smallest: 120, band: 1.3, lineOut: 0.1, lineFill: 0.3 }; // owner 5 Dec: the colour one shade darker than Payne's grey #536878, his palette's 42586D; a texture: 4 rows, each 0.9 of a stroke's width below the last, running 0.65 of the picture past its middle each way, the picture at least 120 paper px, its pattern's stretches at least 6 px on a 120 px button; effects that are not a line: a patch, its edges shown, at the biggest size whose pattern's stretches show at least 6 px on a 120 px button; a line: at most 0.1 of its paint outside 1.3 times its radius from the stroke, and 0.3 of that band painted // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger; Ink speed at the smallest, owner 3 Dec: not too fat); Payne's grey #536878 (owner 3 Dec, the standard swatch); the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
+const PREVIEW = { box: 400, room: 960, size: 4, sizeOf: { GDquest_Ink_speed: 1 }, color: [0x42, 0x58, 0x6d], slow: 300, every: 4, sprays: 3, button: 120, mark: 6, hatchSize: 0.3, hatchStep: 0.85, smallest: 120, band: 1.3, lineOut: 0.1, lineFill: 0.3 }; // owner 5 Dec: the colour one shade darker than Payne's grey #536878, his palette's 42586D; a texture: a diagonal zigzag of strokes 0.3 of the picture wide, neighbouring legs at most 0.85 of a stroke's width apart where they open, the picture at least 120 paper px, its pattern's stretches at least 6 px on a 120 px button; effects that are not a line: a patch, its edges shown, at the biggest size whose pattern's stretches show at least 6 px on a 120 px button; a line: at most 0.1 of its paint outside 1.3 times its radius from the stroke, and 0.3 of that band painted // the zigzag's box (paper px) on a bigger paper (room); the size button it paints at (owner 3 Dec: bigger; Ink speed at the smallest, owner 3 Dec: not too fat); Payne's grey #536878 (owner 3 Dec, the standard swatch); the slowest speed (px/s); ms between finger points; spray passes over the zigzag (owner 3 Dec: spray more)
 const PATCH_ROWS = [-1.5, -0.5, 0.5, 1.5].map((y, i) => (i % 2 ? [2, -2, y] : [-2, 2, y])); // a patch: four rows back and forth, a radius apart, four radii long (in brush radii from the middle)
 const ZIGZAG = [[0.84, 0.1], [0.1, 0.5], [0.88, 0.32], [0.44, 0.74], [0.9, 0.6], [0.8, 0.9]]; // his zigzag (his picture of 3 Dec): its corners in the box
+// Make brush pictures (owner 5 Dec): he paints on the paper as usual; a square frame on the paper (moved by its top left grip, sized by its bottom right
+// one) marks what becomes the chosen brush's picture; Save keeps it on this PC, Export downloads all of his as my-previews.json for lib/ (build.py puts them in the game)
+const MY_KEY = 'coloring-book-my-previews'; let MY_PICTURES = {}; try { MY_PICTURES = JSON.parse(localStorage.getItem(MY_KEY)) || {}; } catch (e) { /* none kept */ }
+function makePictures() {
+  if (document.getElementById('pvbar')) return;
+  const frame = document.body.appendChild(document.createElement('div')), bar = document.body.appendChild(document.createElement('div')); frame.id = 'pvframe'; bar.id = 'pvbar';
+  const v = view.getBoundingClientRect(), side = Math.min(v.width, v.height) * 0.4; Object.assign(frame.style, { left: v.left + v.width / 2 - side / 2 + 'px', top: v.top + v.height / 2 - side / 2 + 'px', width: side + 'px', height: side + 'px' });
+  for (const [cls, act] of [['grip', 'move'], ['grip size', 'size']]) { const g = frame.appendChild(document.createElement('div')); g.className = cls;
+    g.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const r = frame.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+      const mv = (m) => { const dx = m.clientX - x0, dy = m.clientY - y0; if (act === 'move') Object.assign(frame.style, { left: r.left + dx + 'px', top: r.top + dy + 'px' }); else { const s = Math.max(40, r.width + Math.max(dx, dy)); Object.assign(frame.style, { width: s + 'px', height: s + 'px' }); } };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); }); }
+  const btn = (text, fn) => { const b = bar.appendChild(document.createElement('button')); b.className = 'copy'; b.textContent = text; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(b); }); return b; };
+  const save = btn('', (b) => { const p = presetOf(st.tool); if (!p) return; const r = frame.getBoundingClientRect(), a = toPaper({ clientX: r.left, clientY: r.top }), z = toPaper({ clientX: r.right, clientY: r.bottom });
+    const c = document.createElement('canvas'); c.width = c.height = PICTURE_SIDE; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    for (const el of [view, linesCv]) x.drawImage(el, a.x, a.y, z.x - a.x, z.y - a.y, 0, 0, PICTURE_SIDE, PICTURE_SIDE);
+    MY_PICTURES[p.id] = c.toDataURL('image/webp', 0.85); delete previewImg[p.id]; try { localStorage.setItem(MY_KEY, JSON.stringify(MY_PICTURES)); } catch (e) { /* not kept */ }
+    b.textContent = 'Saved'; setTimeout(name, 1000); });
+  const name = () => { const p = presetOf(st.tool); save.textContent = 'Save as picture of ' + (p ? p.id : '-'); }; name();
+  btn('Export my pictures', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(MY_PICTURES)], { type: 'application/json' })); a.download = 'my-previews.json'; a.click(); });
+  btn('Done', () => { frame.remove(); bar.remove(); clearInterval(watch); });
+  const watch = setInterval(name, 500); // the brush he chooses meanwhile
+}
+const PICTURE_SIDE = 280; // px a brush picture is kept at (as tools/previews.py)
 const PREVIEWS = /*%PREVIEWS%*/{}; // each brush's picture, painted by paintPreview through tools/previews.py (lib/previews.json), inlined by build.py
 const previewImg = {};
-function previewOf(p) { // the brush's picture, once it has loaded
-  let im = previewImg[p.id]; if (!im && PREVIEWS[p.id]) { im = previewImg[p.id] = new Image(); im.onload = () => buttons.forEach((o) => { if (o.b.isConnected && o.b.dataset.brush === p.id) drawIcon(o); }); im.src = PREVIEWS[p.id]; }
+function previewOf(p) { // the brush's picture, once it has loaded: his own (made with Make brush pictures) before the painted one
+  const src = MY_PICTURES[p.id] || PREVIEWS[p.id];
+  let im = previewImg[p.id]; if (!im && src) { im = previewImg[p.id] = new Image(); im.onload = () => buttons.forEach((o) => { if (o.b.isConnected && o.b.dataset.brush === p.id) drawIcon(o); }); im.src = src; }
   return im && im.complete && im.naturalWidth ? im : null;
 }
 function paintPreview(p, side) { // (tools/previews.py; its tips read first) the zigzag through the game's own stroke, as a finger sends it: a point every few ms,
@@ -445,14 +471,14 @@ function paintPreview(p, side) { // (tools/previews.py; its tips read first) the
     for (let k = 0; k < 3; k++) path = [path[0], ...path.slice(0, -1).flatMap((q, i) => { const r = path[i + 1]; return [[0.75 * q[0] + 0.25 * r[0], 0.75 * q[1] + 0.25 * r[1]], [0.25 * q[0] + 0.75 * r[0], 0.25 * q[1] + 0.75 * r[1]]]; }), path[path.length - 1]]; // a hand's zigzag turns round (Chaikin's corner cutting)
     const fine = [path[0]]; for (let i = 1; i < path.length; i++) { const n = Math.ceil(Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); for (let k = 1; k <= n; k++) fine.push([path[i - 1][0] + (path[i][0] - path[i - 1][0]) * k / n, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * k / n]); }
     return fine; };
-  const paint = (fine, size) => { const img = new ImageData(R, R), b = makeBrush(p, size); KritaBrush.prepare(b, assets);
+  const paint = (fine, size, steady) => { const img = new ImageData(R, R), b = makeBrush(p, size); KritaBrush.prepare(b, assets); // steady: the whole stroke at the slowest speed (full pressure)
     if (b.compositeOp === 'erase') for (let y = o; y < o + PREVIEW.box; y++) for (let x = o; x < o + PREVIEW.box; x++) img.data.set([...PREVIEW.color, 255], (y * R + x) * 4); // an eraser takes its zigzag out of a block of paint
     let len = 0; const at = fine.map((q, i) => (len += i ? Math.hypot(q[0] - fine[i - 1][0], q[1] - fine[i - 1][1]) : 0)), fast = KritaBrush.speedCurve.to;
     for (let pass = 0; pass < (p.home === 'Airbrush and spray' ? PREVIEW.sprays : 1); pass++) {
       const own = b.smudge && b.smudge.colorRate.value; useStrength(b, p, 1); if (b.smudge) b.smudge.colorRate.value = own; const s = KritaBrush.stroke(img, b, PREVIEW.color, assets, 'speed');
       s.down(fine[0][0], fine[0][1], 0, null); let t = 0, sent = 0;
       for (let i = 1; i < fine.length; i++) {
-        t += (at[i] - at[i - 1]) / (PREVIEW.slow + (fast - PREVIEW.slow) * at[i] / len) * 1000;
+        t += (at[i] - at[i - 1]) / (steady ? PREVIEW.slow : PREVIEW.slow + (fast - PREVIEW.slow) * at[i] / len) * 1000;
         if (t - sent >= PREVIEW.every || i === fine.length - 1) { s.move(fine[i][0], fine[i][1], t); sent = t; }
       }
       s.end();
@@ -471,15 +497,16 @@ function paintPreview(p, side) { // (tools/previews.py; its tips read first) the
     for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) if (painted(img, y * R + x)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     return x1 < 0 ? [o, o, o + PREVIEW.box, o + PREVIEW.box] : [x0, y0, x1, y1]; };
   let square = 0; // a texture's picture: this many paper px square, round the middle
-  if (p.home === 'Textures') { // owner 5 Dec: rows back and forth fill the whole picture, each row's edge still seen over the next, ends and turns outside it;
-    // the picture as small as its pattern needs to read at the button's size, the brush's size what fits PREVIEW.rows rows in it
-    const c = R / 2, u = (v) => (v - o) / PREVIEW.box, rowsIn = (S, d) => { const ys = Array.from({ length: PREVIEW.rows }, (_, i) => c + (i - (PREVIEW.rows - 1) / 2) * d * PREVIEW.rowStep);
-      return strokeOf(ys.flatMap((y, i) => (i % 2 ? [[u(c + PREVIEW.rowLong * S), u(y)], [u(c - PREVIEW.rowLong * S), u(y)]] : [[u(c - PREVIEW.rowLong * S), u(y)], [u(c + PREVIEW.rowLong * S), u(y)]]))); };
-    const fit = (S) => { const d = S / ((PREVIEW.rows - 1) * PREVIEW.rowStep + 1); let a = 0, b = SIZES.length - 1; for (let t = 0; t < 20; t++) { const m = (a + b) / 2; if (diameter(p, m) < d) a = m; else b = m; } return [a, diameter(p, a)]; }; // the size whose stroke is d wide
-    const [k0, d0] = fit(PREVIEW.box); img = paint(rowsIn(PREVIEW.box, d0), k0); let run = 0, runs = 0; // its pattern, painted as big as the picture can be
+  if (p.home === 'Textures') { // owner 5 Dec: a diagonal zigzag, as a hand hatches an area, covering the whole picture, each stroke's edge still seen over the next,
+    // its turns outside the picture; the picture as small as its pattern needs to read at the button's size, the brush's size a set share of it
+    const c = R / 2, u = (v) => (v - o) / PREVIEW.box, hatch = (S, d) => { const step = d * PREVIEW.hatchStep / Math.SQRT2, h = S / 2 + d, pts = []; // legs at 45 degrees from a stroke width below the picture to one above it: up to the right, then back down to the left, each point a step further right
+      for (let k = 0, x = c - 2 * h - S / 2; x <= c + S / 2; k++, x += step) pts.push(k % 2 ? [u(x + 2 * h), u(c - h)] : [u(x), u(c + h)]);
+      return strokeOf(pts); };
+    const fit = (S) => { const d = S * PREVIEW.hatchSize; let a = 0, b = SIZES.length - 1; for (let t = 0; t < 20; t++) { const m = (a + b) / 2; if (diameter(p, m) < d) a = m; else b = m; } return [a, diameter(p, a)]; }; // the size whose stroke is d wide
+    const [k0, d0] = fit(PREVIEW.box); img = paint(hatch(PREVIEW.box, d0), k0, true); let run = 0, runs = 0; // its pattern, painted as big as the picture can be
     for (let y = c - PREVIEW.box / 4; y <= c + PREVIEW.box / 4; y += 4) { let n = 0, was = null; for (let x = c - PREVIEW.box / 4; x <= c + PREVIEW.box / 4; x++) { const on = img.data[((y | 0) * R + x) * 4 + 3] > 128; if (on !== was && n) { run += n; runs++; n = 0; } was = on; n++; } } // the mean stretch of paint or of paper
     square = Math.min(PREVIEW.box, Math.max(PREVIEW.smallest, (runs ? run / runs : PREVIEW.box) * PREVIEW.button / PREVIEW.mark));
-    if (square < PREVIEW.box) { const [k, d] = fit(square); img = paint(rowsIn(square, d), k); } }
+    if (square < PREVIEW.box) { const [k, d] = fit(square); img = paint(hatch(square, d), k, true); } }
   if (p.home === 'Effects' && !isLine()) // a patch of rows, its edges in the picture; the biggest size whose pattern reads at the button's size
     for (let k = SIZES.length - 1; k >= 0; k--) { const r = diameter(p, k) / 2, c = R / 2, u = (v) => (v - o) / PREVIEW.box;
       img = paint(strokeOf(PATCH_ROWS.flatMap(([a, b, y]) => [[u(c + a * r), u(c + y * r)], [u(c + b * r), u(c + y * r)]])), k);
@@ -489,8 +516,7 @@ function paintPreview(p, side) { // (tools/previews.py; its tips read first) the
   const [x0, y0, x1, y1] = bounds();
   const out = new ImageData(R, R); for (let q = 0; q < R * R; q++) overPaper(img.data, img.data.height, out.data, q, null);
   const all = document.createElement('canvas'); all.width = all.height = R; all.getContext('2d').putImageData(out, 0, 0);
-  if (square) square = Math.min(square, y1 - y0); // the rows' own height: thinner rows at speed leave no paper below them
-  const span = square || Math.max(x1 - x0, y1 - y0) * 1.04 + 2, cx = square ? R / 2 : (x0 + x1) / 2, cy = (y0 + y1) / 2, c = document.createElement('canvas'); c.width = c.height = side;
+  const span = square || Math.max(x1 - x0, y1 - y0) * 1.04 + 2, cx = square ? R / 2 : (x0 + x1) / 2, cy = square ? R / 2 : (y0 + y1) / 2, c = document.createElement('canvas'); c.width = c.height = side;
   const g = c.getContext('2d'); g.fillStyle = 'rgb(' + PAPER + ')'; g.fillRect(0, 0, side, side); g.imageSmoothingQuality = 'high';
   g.drawImage(all, cx - span / 2, cy - span / 2, span, span, 0, 0, side, side); return c;
 }

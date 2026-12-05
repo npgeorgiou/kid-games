@@ -34,8 +34,9 @@ His final brush set (owner 3 Dec, `experiments/krita/candidates/list.json`, 136 
 | `lib/layout.json` | His tools' order and each tool's brush rows (by brush name), the layout a new PC starts with; his export replaces it. |
 | `tools/fit_sizes.py` | Fits every brush's size factors (in `list.json`) so its stroke, across, down and diagonally, is as wide as the size circle (about 15 minutes; build before and after, then `tools/previews.py`). |
 | `tools/previews.py`, `lib/previews.json` | The brush popup's pictures, painted by the game's own stroke (a few minutes; build before and after). |
+| `lib/my-previews.json` | His own brush pictures (settings, Make brush pictures, Export my pictures), put in the game over the painted ones by `build.py`. |
 
-**Brush pictures, rule (owner 5 Dec):** every brush picture is painted in one colour, his Payne's grey palette's 42586D (one shade darker than the Payne's grey swatch #536878), on plain paper. Textures fill their whole picture with rows back and forth, each row's edge seen over the next, at the size their pattern reads; effects that are not a line show a patch of rows with its edges in the picture; every other brush shows his zigzag. Pictures are never zoomed in past what was painted. A picture is checked at the button's size: a person must see its details there.
+**Brush pictures, rule (owner 5 Dec):** his own pictures come first; every brush picture is painted in one colour, his Payne's grey palette's 42586D (one shade darker than the Payne's grey swatch #536878), on plain paper. Textures fill their whole picture with a diagonal zigzag, each stroke's edge seen over the next, at the size their pattern reads; effects that are not a line show a patch of rows with its edges in the picture; every other brush shows his zigzag. Pictures are never zoomed in past what was painted. A picture is checked at the button's size: a person must see its details there.
 
 | `tools/page_order.py` | Sorts the pages from easy to hard (needs opencv-python). |
 | `design.md` | The design sheet approved at the start (20 Nov). |
@@ -80,40 +81,12 @@ Every check passes. A commit that changes the game must name its flow (`Flow: el
 
 ## Now
 
-His final Krita brush set is the game's brushes, on plain paper, in tools and brush rows he arranges; every brush paints the size circle's width. Wet brushes are Krita's own colour smudge: the bucket is the whole stroke's opacity, pressure is the finger's speed, a brush never runs dry; every smudge brush of his set lays its own colour, each at his colour rate (fresh colour against mixing).
+His final Krita brush set in tools and brush rows he arranges, on plain paper; every brush paints the size circle's width, in six sizes. Wet brushes are Krita's colour smudge at his colour rate per brush; markers paint as Krita's. Pressure is the finger's speed, in steps a finger can hold; a finger fast enough to press nothing ends the stroke. Outline pictures with lock and fill, palettes, gallery with download and delete, zoom (Ctrl + wheel, two fingers). Brush pictures are painted by the game, or made by him (settings, Make brush pictures).
 
 ## Open
 
-- Outline pictures (30 Nov, no tests by his choice): lines on top, areas numbered when a page opens, lock and bucket modes (OUTLINE section); any brush that paints through pass() is kept inside the area. Wet watercolour that keeps running after a stroke is not kept inside the area. His 1259 pages are in 19 categories, sorted by their names; Ctrl+tap on a page (for him only) takes it out on this PC and logs `DELETE lib/pages/...` in the console, so it can be deleted from the repo; the game file is about 29 MB with them inside.
-
-Do next, in this order (his words are in the Task list): his colour values per wet brush (he sends the export's COLOUR lines from the wet-brushes page); the 7 markers, modelled from scratch (none is right yet); every brush as on the candidates page; faster wet brushes.
+- Not in the library page yet: the game file is over GitHub's 100 MB limit.
 
 ## Task list
 
-- Wet brushes' colour (5 Dec): with colour switched on (4 Dec), Squaredisplace and Fyrverkeri stopped smudging, the Rakurri textures lose their sharpness when they blend, the Basic wets do not mix at full opacity. The wet-brushes page (`experiments/wet_brushes_page.py`) has a Colour slider per brush; he sends the values (export: `COLOUR <percent>% | <brush>`), then they go into the brush set.
-- Brushes (3 Dec): every brush must paint as on `experiments/candidates.html` (where he chose them), only at its circle size. Check all 136 against the candidates page at every speed setting and every size.
-- Markers (3 Dec; 4 Dec: still no marker right): all 7 brushes of the marker tool paint wrongly; each must take the paper texture, darken when a stroke goes back over itself without lifting, have darker outer edges (coffee ring) and darken where it crosses dry earlier ink.
-- Fast strokes (3 Dec): the heaviest brushes (memileo knives, Fur Comb Blend, Clooms fine dry drawing) paint slower than a fast hand and finish after the lift; make the wet-brush painting faster.
-- The game's tests are not yet updated to his brush set (old tool tests removed, new ones written in tools/flows.py but not run; the paper-size rule fails with two tool columns).
-- Tools page (1 Dec), `experiments/candidates.html`: his final brush set (136 brushes in 13 tools, BRUSHSET bbaa65d5, owner 3 Dec; full-bucket strengths in `list.json`): Acrylic and Basic each split into wet (the smudge engine, mixing with the paint under it) and dry, Impasto, Watercolour, Crayon/chalk, Pencil/charcoal, Marker, Ink, Airbrush/spray, Textures, Effects (Stamps and Shapes merged into these two by him); Basic only brushes copying no material; blenders sit with the paint they push; moves by hand in `moved.txt`), each set its own colour, dragging a brush onto another tool's button moves it there (named in the export as MOVED lines); tapping a brush marks its look-alikes and paints the six drawings (his zigzag crossed by yellow and a circle closing into a tail, speeding up through the speeds that lift the brush, and a wavy line and two short lines, in two rows: smallest and second size, then second-to-biggest and third size; the same line for every brush, squeezed to the paper, a brush wider than its drawing painted at its width) for it and each look-alike, named, each tap under the last (White paper starts again at the top), with room left to draw under them; pencil and ink black instead of blue (owner 2 Dec; look-alikes from those drawings, `experiments/tools/lookalikes.py`; taken out of Acrylic and Basic, marked in the others, compared across tools except Impasto, Stamps, Textures, Shapes and patterns, Effects); sizes fitted to the circle (strokes and taps); strength is the preset's own (as in Krita) times his "Full bucket strength" per brush, exported with the set. He picks with the X and pastes back the "Export final brush set" text (`BRUSHSET <list id>`, per tool the kept places and `| place=%` strengths); then those become the game's brushes.
-  - The kc_ tests time out together (the page is ~240 MB): make them faster so the commit check can run.
-  - Unknown: orange bits around a stroke that vanish when it ends (he saw it; brush not named, not reproduced here).
-  - Unknown: Memileo dabs too far apart.
-  - The tools page tests that name a cut brush (kc_undo, kc_bucket, kc_wet, kc_glaze) need their brushes renamed before the next commit with the check on.
-  - Packs he may add to "final brushes": David Revoy Speedpaintings, Soak Ink, CSP-like ink pen, Leafy Watercolor, Zedig, JShinn Smudge and Material and Veg, Raghukamath V2, hard-edge charcoals.
-- Krita brushes page (30 Nov): Acrylic (wet) takes up the paper's colour; Chalk details less flow and its texture; going over the same place darkens alike in one stroke and in two; Pencil-3 grain and Marker Dry streaks differ from Krita.
-
-Numbers are his points of 23 Nov; pictures in `owner-shots/2026-11-23-*`. Acrylic and impasto references of 25 Nov: `owner-shots/2026-11-25-acrylic-*`, `owner-shots/2026-11-25-impasto-*`.
-
-- Acrylic (25 Nov): strokes like his acrylic pictures (`owner-shots/2026-11-25-acrylic-*`): flat opaque paint, scratchy broken dry-brush edges and ends, strokes on top of strokes keep their colour, wet paints mix like fluids (blue and yellow make a rich green), a full brush lasts long but does run out, no outlines when it runs out; then 5 basic brushes, each also as impasto (`owner-shots/2026-11-25-impasto-*`).
-- Acrylic 11: more impasto, like the side-by-side picture (https://m.media-amazon.com/images/I/71K2vrgLFRL.jpg).
-- Acrylic 12: passes over earlier acrylic make fish scales; must look natural.
-- Watercolour brush library (25 Nov): real brushes, and strokes that look like these pages and their "Similar images": https://www.shutterstock.com/image-vector/green-watercolor-splash-stain-paint-brush-2501995219, https://www.shutterstock.com/image-vector/watercolor-paint-textures-set-water-color-2819536941.
-- Acrylic 25: brushes by behaviour, not only tip shape (e.g. speckles, many thin lines like pine needles): bristles that move when dragged.
-- Watercolour 17: the 3rd brush mixes more.
-- Watercolour 18: the second row is the first row's shapes with more water, for softer colour-to-colour mixing.
-- Watercolour 19: stroke edges a bit irregular, as a real brush makes them (side-by-side picture).
-- Watercolour 20: the dried look (speckles and everything else drying makes) more real and more intense.
-- Watercolour 21: the 4th brush is bad.
-- Crayon 22: the oil pastel looks like bad 3D; match his oil pastel pictures.
-- Spray: spray other shapes too, such as stars and other icons.
+- (none)

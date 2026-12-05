@@ -1139,8 +1139,8 @@ const KritaBrush = (() => {
   // tick(t) each frame (the airbrush), shown(view) draws what changed, end() finishes it.
   const BAND = 16;  // rows a shown box spans at most
   const SPEED_REACH = 30;  // px of finger travel the speed is smoothed over
-  const SPEED_CURVE = { from: 8700, to: 15000, low: 0, ease: 1.2 };  // his own settings (owner 2 Dec export)  // owner 1 Dec: full pressure up to `from` px/s, the lowest from `to` on, a smooth step between (smoothstep, flat at both ends), its way through bent by `ease` (t^ease: above 1 the drop starts more gently); he sets them on the tools page
-  const SPEED_SETTINGS = [['from', 'Drop starts at (px/s)', 0, 15000, 100], ['to', 'Lowest reached at (px/s)', 100, 15000, 100], ['low', 'Lowest pressure', 0, 1, 0.05], ['ease', 'Gentle start', 0.3, 4, 0.1]];  // his sliders for them: key, label, lowest, highest, step
+  const SPEED_CURVE = { from: 8700, to: 15000, low: 0, ease: 1.2, steps: 4 };  // his own settings (owner 2 Dec export)  // owner 1 Dec: full pressure up to `from` px/s, the lowest from `to` on, a smooth step between (smoothstep, flat at both ends), its way through bent by `ease` (t^ease: above 1 the drop starts more gently); he sets them on the tools page
+  const SPEED_SETTINGS = [['from', 'Drop starts at (px/s)', 0, 15000, 100], ['to', 'Lowest reached at (px/s)', 100, 15000, 100], ['low', 'Lowest pressure', 0, 1, 0.05], ['ease', 'Gentle start', 0.3, 4, 0.1], ['steps', 'Pressure steps (0: smooth)', 0, 8, 1]];  // his sliders for them: key, label, lowest, highest, step
   function stroke(layer, s, color, assets, pressure = 1) {
     const W = layer.width, H = layer.height, L = layer.data, dirty = [W, H, -1, -1], dirtyRows = new Int32Array(H * 2).fill(-1);  // the box changed since last shown, and each row's changed [first, last] pixel
     const markRow = (y, x0, x1) => {
@@ -1152,7 +1152,8 @@ const KritaBrush = (() => {
     const bySpeed = pressure === 'speed'; if (bySpeed) pressure = 1;
     let speed = null;  // px a second, smoothed over the last SPEED_REACH px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
     const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_REACH)); }
-      const t = Math.min(1, Math.max(0, ((speed || 0) - SPEED_CURVE.from) / Math.max(1, SPEED_CURVE.to - SPEED_CURVE.from))) ** SPEED_CURVE.ease;
+      let t = Math.min(1, Math.max(0, ((speed || 0) - SPEED_CURVE.from) / Math.max(1, SPEED_CURVE.to - SPEED_CURVE.from))) ** SPEED_CURVE.ease;
+      const n = Math.round(SPEED_CURVE.steps || 0); if (n > 0 && t < 1) { const i = Math.floor(t * n), f = t * n - i, g = f * f * (3 - 2 * f); t = (i + g * g * (3 - 2 * g)) / n; } // owner 5 Dec: steps a finger can hold: each a flat stretch of speeds at one pressure, a quick rise to the next
       return 1 - (1 - SPEED_CURVE.low) * t * t * (3 - 2 * t); };  // owner 1 Dec (the sudden-drop number was "unnatural": it moved which speeds drop): each number now moves one thing
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed };
     const wash = (s.wash || s.dye) && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer; dye always (its passes are counted there: owner 2 Dec, every marker)
@@ -1176,12 +1177,12 @@ const KritaBrush = (() => {
     // Start delay (owner 1 Dec, Krita's stabilizer "delay distance"): with pressure from speed, nothing is painted until the finger has gone START_DELAY px;
     // then the held points are painted at the pressure measured by then, so a fast stroke does not start fat while the finger speeds up.
     const START_DELAY = 20;
-    let t0 = null, previous = null, last = null, held = null, paintedOnce = false, lastTime = 0;
+    let t0 = null, previous = null, last = null, held = null, paintedOnce = false, lastTime = 0, lifted = false;
     function paint(info) { paintedOnce = true; each(p => p.paintLine(previous, info)); previous = info; }  // KisToolFreehandHelper::paint, NO_SMOOTHING
     function release(pressure) { previous.pressure = pressure; for (const h of held) { h.pressure = pressure; paint(h); } held = null; }
     return {
       down(x, y, t, from) {
-        t0 = t; lastTime = 0; previous = last = { pos: [x, y], time: 0, stroke: shared, speed: 0, distance: 0 }; held = bySpeed ? [] : null; if (bySpeed) previous.pressure = speedPressure(0, 0);
+        t0 = t; lastTime = 0; lifted = false; previous = last = { pos: [x, y], time: 0, stroke: shared, speed: 0, distance: 0 }; held = bySpeed ? [] : null; if (bySpeed) previous.pressure = speedPressure(0, 0);
         const start = direction(from || [x, y], [x, y], 0);
         each(p => { p.begin(previous); p.startAngle(start); });
       },
@@ -1191,12 +1192,14 @@ const KritaBrush = (() => {
         const pressureNow = speedPressure(d, now - last.time); info.speed = Math.min(1, (speed || 0) / 30000);
         if (bySpeed) info.pressure = pressureNow;
         lastTime = now; last = info;
+        if (bySpeed && pressureNow <= 0) lifted = true; // owner 5 Dec: a finger fast enough to press nothing has lifted the brush: the stroke paints no more until the finger is lifted
+        if (lifted) return;
         if (held) { held.push(info); if (info.distance >= START_DELAY) release(pressureNow); return; }
         paint(info);
       },
       tick(t) {
         const now = t - t0;
-        if (s.airbrush && previous && now > lastTime) { lastTime = now; paint({ pos: previous.pos, time: now, stroke: shared }); }  // doAirbrushing
+        if (s.airbrush && previous && !lifted && now > lastTime) { lastTime = now; paint({ pos: previous.pos, time: now, stroke: shared }); }  // doAirbrushing
       },
       shown(view) {  // what the paper shows changed since last time: the layer with the stroke layer on it; returns the changed boxes, one per band of rows
         const y0 = Math.max(0, dirty[1]), y1 = Math.min(H - 1, dirty[3]), V = view.data, boxes = [];

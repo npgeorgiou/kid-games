@@ -12,7 +12,8 @@ for f in sorted((here / "lib" / "phosphor").glob("*-fill.svg")):
     icons[f.name[:-len("-fill.svg")]] = re.search(r'<path d="([^"]+)"', f.read_text()).group(1)
 out = out.replace("/*%ICONS%*/{}", json.dumps(icons))
 pv = here / "lib" / "previews.json"
-out = out.replace("/*%PREVIEWS%*/{}", pv.read_text(encoding="utf-8").strip() if pv.exists() else "{}")  # the brushes' pictures (tools/previews.py)
+mine = here / "lib" / "my-previews.json"  # his own pictures (Make brush pictures, Export), over the painted ones
+out = out.replace("/*%PREVIEWS%*/{}", json.dumps({**(json.loads(pv.read_text(encoding="utf-8")) if pv.exists() else {}), **(json.loads(mine.read_text(encoding="utf-8")) if mine.exists() else {})}))  # the brushes' pictures (tools/previews.py)
 out = out.replace("/*%LAYOUT%*/[]", (here / "lib" / "layout.json").read_text(encoding="utf-8").strip())  # his tools and brush rows (lib/layout.json: the layout a new PC starts with)
 toolset = [{"name": t["name"], "presets": [{k: p[k] for k in ("id", "text", "sizeFix", "full", "colour")} for p in t["presets"]]} for t in kb["cands"]]  # per tool its brushes: settings, size factors, his full-bucket %
 out = out.replace("/*%BRUSH_CORE%*/", (here / "experiments" / "src" / "brush-core.js").read_text(encoding="utf-8")).replace("/*%BRUSHSET%*/[]", json.dumps(toolset))
