@@ -139,38 +139,13 @@ def guide_seen(q, pts):  # how many of the points show the guide picture at full
 def full_strength(seen, n): return n > 0 and seen >= 0.75 * n  # the rest differ by resampling at the picture's fine edges; a see-through picture matches almost nowhere
 GRID = [(x, y) for x in range(620, 1000, 23) for y in range(390, 620, 19)]
 
-def f_guide_place(q):  # owner 3 Dec (his rule changed): "the loaded picture is shown in full opacity, and the paint goes on top of it, like whatever i paint, even with watercolor, replaces the picture where it touches it"
-    choose(q, 'Watercolour', 0); tap(q, 'color-6'); drag(q, [(640, 420), (980, 420)])  # first on bare paper: what the stroke looks like there
-    load_guide(q); seen, n = guide_seen(q, [p for p in GRID if abs(p[1] - 420) > 30])
-    choose(q, 'Watercolour', 0); tap(q, 'color-6'); drag(q, [(640, 560), (980, 560)])  # the same stroke over the picture
-    bare, over = [[across(q, x, y, 4) for x in range(680, 950, 30)] for y in (420, 560)]
-    diff = sum(sum(abs(a - b) for a, b in zip(u, v)) for u, v in zip(bare, over)) / len(bare)
-    edge = [(x, 560 + o) for x in range(680, 950, 10) for o in list(range(-40, -6, 2)) + list(range(8, 42, 2))]  # owner 4 Dec: "there are white gaps at the edges": no paper white along the stroke's edges where the picture is not white
-    paper = q.evaluate("()=>__cb.paper"); near = lambda c, d: sum(abs(a - b) for a, b in zip(c, d))
-    halo = [p for p in edge if near(shown(q, *p), paper) < 40 and near(guide_px(q, *p), paper) > 90]  # bare paper showing where neither paint nor the picture is white
-    report(full_strength(seen, n) and diff < 45 and not halo, 'guide picture: shown at full strength, the paint (watercolour) replaces it where it touches',
-           'picture shown at full strength at %d of %d points; the stroke over it differs from the same stroke on bare paper by %d; paper white at its edges: %d of %d points' % (seen, n, diff, len(halo), len(edge)))
 
-def f_guide_no_white(q):  # owner 4 Dec: "the white around the paint over the pic, not fixed" (his shot: dark red over a teal picture): every tool's brush over a dark picture, no light rim
-    load_guide(q, 'tools/teal-picture.png'); teal = lum(shown(q, 400, 300)); paper = q.evaluate("()=>__cb.paper"); rims = []
-    tools = [t[0] for t in q.evaluate("()=>__cb.tools()") if t[0] not in ('Eraser', 'Effects')]  # effects paint light on purpose
-    for k, tool in enumerate(tools):
-        y = 45 + 48 * k; choose(q, tool, 0); tap(q, 'color-2'); drag(q, [(60, y), (700, y)]); time.sleep(0.2)
-        body = sum(lum(shown(q, x, y)) for x in range(100, 660, 10)) / 56  # the paint itself, along the stroke's middle (thin paint, as watercolour, may be lighter than a dark picture)
-        light = [x for x in range(80, 680, 4) for o in range(-30, 31, 2) if lum(shown(q, x, y + o)) > max(teal, body) + 60]  # a whitish rim: far lighter than both the picture and the paint
-        if light: rims.append('%s %d' % (tool, len(light)))
-    report(teal < 150 and not rims, 'guide picture: no whitish rim round any tool\'s paint over a dark picture', 'picture %d; points far lighter than both the picture and the paint: %s' % (teal, rims or 'none'))
 
 def f_esc(q):  # owner 21 Nov: Esc leaves other views
     tap(q, 'gallery'); time.sleep(0.4); shown_gal = q.evaluate("()=>!document.getElementById('gal').classList.contains('hide')")
     q.keyboard.press('Escape'); time.sleep(0.2); gone = q.evaluate("()=>document.getElementById('gal').classList.contains('hide')")
     report(shown_gal and gone, 'Esc closes the gallery', 'gallery open %s, closed after Esc %s' % (shown_gal, gone))
 
-def f_guide_menu(q):  # owner 21 Nov: the guide picture can be changed without a new page
-    load_guide(q)
-    tap(q, 'guide'); time.sleep(0.2); opts = [q.evaluate("(i)=>!!__cb.btn(i)", i) for i in ('guide-pick', 'guide-show', 'guide-remove')]
-    tap(q, 'guide-remove'); time.sleep(0.2); gone = guide_seen(q, GRID)[0] == 0
-    report(all(opts) and gone, 'guide picture: change, show or hide, remove', 'choices shown %s, removed %s' % (opts, gone))
 
 def f_undo_all(q):  # owner 21 Nov: undo goes all the way back (24 big strokes over a 640x384 paper: more changed tiles than the undo room on the graphics card holds, so old steps come back from memory)
     plain(q); tap(q, 'size-4'); tap(q, 'color-1'); n = 24
@@ -196,7 +171,7 @@ def f_delete_elsewhere(q):  # owner 21 Nov: after the first delete press, touchi
 
 
 FLOWS = {'undo': f_undo,
-         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'guide_menu': f_guide_menu, 'guide_place': f_guide_place, 'guide_no_white': f_guide_no_white, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere}
+         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere}
 
 # SECTION: PAPERS AND RUN -- each flow's test paper, the test-paper flow, the runner
 PAPER = {  # flow: (test paper, where it starts on the full paper); not named: 400x250 from the top left
@@ -204,8 +179,7 @@ PAPER = {  # flow: (test paper, where it starts on the full paper); not named: 4
     'stickers': ('400x250', (600, 375)), 'gallery': ('400x250', (100, 375)), 'ctrl_z': ('800x120', (150, 240)),
     'load': ('400x420', (150, 240)), 'undo_all': ('640x384', (0, 0)),
     'delete': ('800x250', (150, 175)), 'delete_elsewhere': ('800x250', (150, 175)),
-    'speed_lift': ('820x200', (0, 0)),
-    'picker': ('400x300', (250, 250)), 'picker_shows': ('500x200', (250, 200))}
+    'speed_lift': ('820x200', (0, 0)),}
 
 def f_test_paper(q):  # owner 21 Nov: tests on a smaller paper: the page takes its size from the address, and a stroke lands where it is drawn
     plain(q); tap(q, 'color-1'); drag(q, [(100, 125), (300, 125)])
@@ -265,7 +239,7 @@ def worker(todo, done):  # one browser per worker process; takes the next flow u
             done.put(run_one(b, n))
         b.close()
 
-FIRST = {n: k for k, n in enumerate(('whole_game', 'kb_game_brushes', 'kb_marker_passes', 'kb_wet_mixing', 'kb_wet_load'))}  # the longest flows start first
+FIRST = {n: k for k, n in enumerate(('whole_game', 'kb_marker_passes', 'kb_wet_mixing'))}  # the longest flows start first
 WORKERS = 6  # flows wait on the page most of the time, so more workers than processors
 
 def run(names):  # owner 30 Nov: every test on every commit, all in under 60 s: the flows run at once over WORKERS browsers, the longest first
@@ -282,54 +256,14 @@ def run(names):  # owner 30 Nov: every test on every commit, all in under 60 s: 
 # SECTION: LATER FLOWS -- owner rules from 21 Nov afternoon on
 
 
-def f_picker(q):  # owner 21 Nov 17:26: a colour picker next to the palette: tap it, tap the painting, paint with that colour
-    plain(q); tap(q, 'size-2'); tap(q, 'color-2'); drag(q, [(300, 300), (600, 300)])
-    tap(q, 'color-6'); tap(q, 'pick'); s = scr(q, 450, 300); q.mouse.click(*s); time.sleep(0.1)
-    drag(q, [(300, 450), (600, 450)]); a, b = shown(q, 450, 300), shown(q, 450, 450)
-    report(max(abs(a[i] - b[i]) for i in range(3)) < 12, 'colour picker: the picked red paints red', 'picked from %s, painted %s' % (a, b))
 
 def f_keep_amount(q):  # owner 21 Nov 17:26: with a paint amount chosen, choosing another colour keeps it
     hold(q, 'color-2', 1); lv = q.evaluate("()=>__cb.st.load"); tap(q, 'color-6')
     report(lv == 1 and q.evaluate("()=>__cb.st.load") == 1, 'another colour keeps the paint amount', 'a third chosen (%s), after another colour %s' % (lv, q.evaluate("()=>__cb.st.load")))
 
-FLOWS.update({'picker': f_picker, 'keep_amount': f_keep_amount})
+FLOWS.update({ 'keep_amount': f_keep_amount})
 
-def f_picker_shows(q):  # owner 21 Nov 18:29: the colour picker has its own pointer, and beside it a big swatch of the colour it would pick there
-    plain(q); tap(q, 'size-3'); tap(q, 'color-2'); drag(q, [(300, 300), (700, 300)])
-    brush = q.evaluate("()=>document.getElementById('paper').style.cursor")
-    tap(q, 'pick'); s = scr(q, 500, 300); q.mouse.move(*s); time.sleep(0.2)
-    own = q.evaluate("()=>document.getElementById('paper').style.cursor")
-    sw = q.evaluate("()=>{const e=document.getElementById('pickpeek');if(!e||e.classList.contains('hide'))return null;const r=e.getBoundingClientRect();return [r.width,getComputedStyle(e).backgroundColor]}")
-    report(own != brush and sw is not None and sw[0] >= 60 and 'rgb(2' in sw[1], 'colour picker: own pointer and a big swatch of the colour under it', 'pointer changed %s, swatch %s' % (own != brush, sw))
-FLOWS['picker_shows'] = f_picker_shows
 
-def f_picker_touch(q):  # owner 24 Nov 16:56, point 1: the colour picker does not work on a touch screen (no mouse to move): a finger touches, slides onto the colour, lifts, and that colour paints
-    plain(q); tap(q, 'size-3'); tap(q, 'color-2'); drag(q, [(300, 300), (700, 300)]); tap(q, 'color-6'); tap(q, 'pick')
-    cdp = q.context.new_cdp_session(q); t = lambda typ, pts: cdp.send('Input.dispatchTouchEvent', {'type': typ, 'touchPoints': [{'x': x, 'y': y, 'id': 0} for x, y in pts]})
-    t('touchStart', [scr(q, 500, 150)]); time.sleep(0.05)
-    for k in range(1, 11): t('touchMove', [scr(q, 500, 150 + k * 15)]); time.sleep(0.016)
-    sw = q.evaluate("()=>{const e=document.getElementById('pickpeek');return e&&!e.classList.contains('hide')?getComputedStyle(e).backgroundColor:null}")
-    t('touchEnd', []); time.sleep(0.15)
-    drag(q, [(300, 450), (700, 450)]); a, b = shown(q, 500, 300), shown(q, 500, 450)
-    report(sw is not None and 'rgb(2' in sw and max(abs(a[i] - b[i]) for i in range(3)) < 12, 'colour picker by touch: slide onto a colour, lift, it paints that colour', 'swatch while touching %s, picked from %s, painted %s' % (sw, a, b))
-FLOWS['picker_touch'] = f_picker_touch
-PAPER['picker_touch'] = ('800x600', (0, 0))
-PAPER['guide_no_white'] = ('800x600', (0, 0))
-def f_wet_touch(q):  # owner 4 Dec: "touching with the black brush the previous red stroke a bit and the whole brush changed to red ... probably most wet brushes"
-    wet = ['memileo 01 Brush - Flat Tip', 'Clooms dirty dry brush', 'i)_Wet_Bristles_Rough', 'Smudge_soft', 'rch) Smudgechalk', 'Clooms fine dry drawing']  # wet brushes that kept the red, one or more per tool
-    where = {n: (t[0], t[1].index(n)) for t in q.evaluate("()=>__cb.tools()") for n in t[1] if n in wet}; bad = []
-    for k, name in enumerate(wet):
-        y = 60 + 90 * k; choose(q, *where[name]); tap(q, 'size-2'); tap(q, 'color-2'); drag(q, [(300, y + 30), (500, y + 30)])
-        tap(q, 'color-1'); drag(q, [(120, y), (300, y + 15), (420, y + 15), (560, y), (760, y)])  # the black dips into the red's edge a little, then goes on over paper
-        red = lambda xs: max(c[0] - c[2] for c in (shown(q, x, y) for x in xs))  # red over blue along the black stroke
-        near, far = red(range(570, 610, 8)), red(range(720, 760, 8))  # just past the dip into the red, and 150 px further over bare paper
-        if far > near * 2 / 3: bad.append('%s %d->%d' % (name, near, far))
-    if SHOT: open(SHOT, 'wb').write(q.screenshot())  # the picture he asked for, before and after (owner 4 Dec)
-    report(not bad, 'wet brushes: red picked up runs out as it is laid', 'red kept as strong further on: %s' % (bad or 'none'))
-SHOT = os.environ.get('WET_TOUCH_SHOT')
-FLOWS['wet_touch'] = f_wet_touch
-PAPER['wet_touch'] = ('800x600', (0, 0))
-for n in ('guide_place', 'guide_menu', 'gallery_guide_hidden'): PAPER[n] = ('400x250', (600, 375))  # the middle of the paper, where the picture is
 
 def f_palettes(q):  # owner 22 Nov 00:21, changed by him 23 Nov 10:27 and 22:37: four columns of 12; column 1 his monochromes with Payne's grey (his hex) between Blue and Purple, then a grey scale
     # in the same steps; column 2 the 5 rainbows, then extras; no row above the columns (Basic is one of the extras); the popup most of the screen
@@ -394,12 +328,6 @@ def f_pal_order(q):  # owner 23 Nov 22:37, 24 Nov 08:50 (replacing hues by slice
     report(ok, 'palettes: extras progression, two, three, many hues; Basic among them, rows level', 'swapped %s, extras %d, a busier group before a simpler one (place, group, next) %s, Basic %s, coral gone %s, rows level %s'
            % (swapped, len(ex), back[:3], 'F7F7F2' in hexes, 'EB5E28' not in hexes, level))
 
-def f_pal_picture_only(q):  # owner 23 Nov: a guide picture gives only its own palette, no closest saved palette
-    pt = q.evaluate("()=>__cb.btn('guide')")
-    with q.expect_file_chooser(timeout=8000) as fc: q.mouse.move(*pt); q.mouse.down(); q.mouse.up()
-    fc.value.set_files('owner-shots/2026-11-21-guide-yellow-building.jpg'); time.sleep(2)
-    tap(q, 'palette'); time.sleep(0.3); n = q.evaluate("()=>document.querySelectorAll('.palpicg .pal').length")
-    report(n == 1, 'palettes: one palette from the guide picture', 'picture palettes %d' % n)
 
 def f_pal_stripes(q):  # owner 23 Nov: each palette one long bar of stripes, palettes closer together and bigger, the popup bigger
     tap(q, 'palette'); time.sleep(0.3); cols = pal_dom(q)
@@ -443,26 +371,7 @@ def contrast(a, b):  # WCAG contrast ratio of two colours (r, g, b 0-255)
     def L(c): c = [v / 255 for v in c]; c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]; return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
     x, y = sorted([L(a), L(b)]); return (y + 0.05) / (x + 0.05)
 
-def f_pot_selected(q):  # owner 23 Nov 10:27 (point 28, replacing "raised"): the chosen bucket is not raised; buckets a bit bigger; the chosen one ringed in a colour that stands out on the brown
-    tap(q, 'color-3'); time.sleep(0.2)
-    r = q.evaluate("()=>[...document.querySelectorAll('#bottom .pot')].map(e=>{const k=e.getBoundingClientRect(),s=getComputedStyle(e);return [e.classList.contains('on'),k.left+k.width/2,k.height,s.outlineColor.match(/\\d+/g).map(Number),parseFloat(s.outlineWidth),s.outlineStyle]})")
-    bar = q.evaluate("()=>getComputedStyle(document.body).backgroundColor.match(/\\d+/g).map(Number)"); b = q.evaluate("()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b'))")
-    on = [x for x in r if x[0]][0]; others = [x for x in r if not x[0]]
-    flat = all(abs(x[1] - on[1]) <= 1 for x in others); c = contrast(on[3], bar)  # centres in one line: not pushed out of the column (owner 3 Dec: the palette a column)
-    report(flat and on[5] == 'solid' and on[4] >= 4 and c >= 4.5, 'buckets: chosen one level with the rest, ringed to stand out on the brown',  # owner 3 Dec 18:51: the buckets get as small as the palette column needs (rule changed: no longer about a tool button big)
-           'level %s, bucket %d px (tool button %d), ring %s %.0fpx, contrast with the brown %.1f' % (flat, on[2], b, on[3], on[4], c))
 
-def f_pot_on_top(q):  # owner 23 Nov 20:18: the chosen bucket a tiny bit bigger than the others, and its ring overlaps them, never hidden under them
-    tap(q, 'color-3'); time.sleep(0.3)
-    r = q.evaluate("()=>[...document.querySelectorAll('#bottom .pot')].map(e=>{const k=e.getBoundingClientRect();return [e.classList.contains('on'),k.left,k.right,k.top,k.bottom]})")
-    on = [x for x in r if x[0]][0]; other = [x for x in r if not x[0]][0]
-    from PIL import Image; import io
-    im = Image.open(io.BytesIO(q.screenshot())).convert('RGB'); mx = int((on[1] + on[2]) / 2)
-    ring = [im.getpixel((mx, int(on[4]) + dy)) for dy in range(1, 12)]  # just below the chosen bucket, towards its neighbour in the column (owner 3 Dec)
-    shows = sum(1 for c in ring if min(c) > 225)
-    bigger = (on[4] - on[3]) / (other[4] - other[3])
-    report(1.04 <= bigger <= 1.15 and shows >= 3, 'buckets: chosen one a little bigger, its ring on top of the neighbours', 'size %.2f of the others, ring pixels showing %d' % (bigger, shows))
-FLOWS['pot_on_top'] = f_pot_on_top
 
 def f_pots_bw_first(q):  # owner 23 Nov 10:27, point 29: white and black are always the first two buckets, even when the palette has them in another place
     out = []
@@ -477,16 +386,6 @@ def f_pots_bw_first(q):  # owner 23 Nov 10:27, point 29: white and black are alw
     report(all(o for _, o in out), 'buckets: white then black first, never again further on', '%s' % out)
 FLOWS.update({'pots_bw_first': f_pots_bw_first})
 
-def f_gallery_guide_hidden(q):  # owner 23 Nov: opening a kept picture that has a guide picture keeps the guide, hidden (the eye shows it)
-    load_guide(q)
-    plain(q); drag(q, [(50, 100), (300, 100)]); tap(q, 'new'); time.sleep(0.5)
-    tap(q, 'gallery'); time.sleep(0.4)
-    cards = q.evaluate("()=>[...document.querySelectorAll('#gal .card')].map(c=>{const r=c.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,c.classList.contains('cur')]})")
-    old = [c for c in cards if not c[2]]; q.mouse.click(old[0][0], old[0][1]); time.sleep(0.8)
-    hidden = guide_seen(q, GRID)[0] == 0
-    tap(q, 'guide'); time.sleep(0.2); tap(q, 'guide-show'); time.sleep(0.5)
-    shows = full_strength(*guide_seen(q, GRID))
-    report(hidden and shows, 'gallery: a kept picture opens with its guide picture hidden, the eye shows it', 'hidden on open %s, shown after the eye %s' % (hidden, shows))
 def shifted_hue(k):  # a colour's place on the spectrum, red to violet (crimson and pinkish reds from 330 degrees count as red, before 0); None for greys, near whites and near blacks
     if max(k) - min(k) <= 25 or max(k) <= 45: return None
     h = colorsys.rgb_to_hsv(*[v / 255 for v in k])[0] * 360
@@ -502,8 +401,8 @@ def f_pal_spectrum(q):  # owner 24 Nov 13:31, point 4: a palette that runs along
         if along(p['cols'][::-1]) and not along(p['cols']): bad.append('%02X%02X%02X' % tuple(p['cols'][0]))
     report(not bad, 'palettes: colours inside each palette in spectrum order', 'out of order (first colour) %s' % bad)
 
-FLOWS.update({'pal_spectrum': f_pal_spectrum, 'pal_dividers': f_pal_dividers, 'pal_order': f_pal_order, 'pal_picture_only': f_pal_picture_only, 'pal_stripes': f_pal_stripes, 'canvas_bigger': f_canvas_bigger, 'buttons_apart': f_buttons_apart, 'columns': f_columns,
-              'pots_bw': f_pots_bw, 'pot_selected': f_pot_selected, 'gallery_guide_hidden': f_gallery_guide_hidden})
+FLOWS.update({'pal_spectrum': f_pal_spectrum, 'pal_dividers': f_pal_dividers, 'pal_order': f_pal_order, 'pal_stripes': f_pal_stripes, 'canvas_bigger': f_canvas_bigger, 'buttons_apart': f_buttons_apart, 'columns': f_columns,
+              'pots_bw': f_pots_bw})
 
 def drag_screen(q, s, step=9):  # screen points, at a finger's speed (step screen pixels per 16 ms)
     q.mouse.move(*s[0]); q.mouse.down()
@@ -571,18 +470,6 @@ def kb_curve(f, opt): return [[float(v) for v in p.split(',')] for p in re.finda
 
 ERASERS = {'Eraser_Circle': 'a)_Eraser_Circle', 'Eraser_Small': 'a)_Eraser_Small', 'Eraser_Soft': 'a)_Eraser_Soft'}
 
-def f_kb_eraser_presets(q):  # owner 26 Nov: each brush starts from its preset's own numbers, beside Krita's picture (the sliders came off, owner 26 Nov)
-    kb_tap(q, 'f-Eraser')  # the Krita list opens on the chosen brush's family
-    for pid, fn in ERASERS.items():
-        kb_tap(q, 'p-' + pid); f, t = kb_file(fn), kb_tip(kb_file(fn))
-        want = {'diameter': t['diameter'], 'ratio': t['ratio'], 'hfade': t['hfade'], 'vfade': t['vfade'], 'spacing': t['spacing'],
-                'autoSpacingCoeff': t['autoSpacingCoeff'], 'opacity': f['OpacityValue'], 'flow': f['FlowValue']}
-        bad = {k: (v, q.evaluate("(k)=>__kb.value(k)", k)) for k, v in want.items() if abs(float(v) - q.evaluate("(k)=>__kb.value(k)", k)) > 1e-3}
-        size = q.evaluate("()=>__kb.curve('size')")
-        if [[round(x, 4), round(y, 4)] for x, y in size] != [[round(x, 4), round(y, 4)] for x, y in kb_curve(f, 'Size')]: bad['size curve'] = size
-        ref = q.evaluate("()=>{const r=document.getElementById('ref').getBoundingClientRect();return [r.width,r.height,__kb.refShown()]}")
-        report(not bad and ref[0] > 800 and ref[1] > 100 and ref[2] == pid, 'kb_eraser_presets ' + pid, 'differs %s, picture %s' % (bad, ref))
-FLOWS['kb_eraser_presets'] = f_kb_eraser_presets
 
 def f_kb_eraser_strokes(q):  # owner 26 Nov: Krita's erasers: Circle erases its own width, Soft has a soft rim, Small is a flat rectangle (no turning)
     kb_tap(q, 'f-Eraser')  # the Krita list opens on the chosen brush's family
@@ -612,10 +499,6 @@ def kb_stroke(q, pts, dt=0.008, at=None, shown=True):  # a stroke with the times
     cdp.send('Input.dispatchMouseEvent', {'type': 'mouseReleased', 'x': ox + pts[-1][0], 'y': oy + pts[-1][1], 'button': 'left', 'buttons': 0, 'clickCount': 1, 'timestamp': t + dt})
     if shown: q.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>r()))")  # the next frame shows it
     return worst * 1000
-def kb_heap(q):  # the page's memory in MB (objects and the pixel arrays they hold), after the browser has thrown away what nothing holds
-    cdp = q.context.new_cdp_session(q); cdp.send('HeapProfiler.collectGarbage'); h = cdp.send('Runtime.getHeapUsage'); cdp.detach()
-    return (h['usedSize'] + h['backingStorageSize']) / 1e6
-
 def f_kb_flick(q):  # owner 26 Nov: "the page crashes the browser tab": a quick flick 700 px across at 4000 px a second (64 px a frame) is filled in by the shared stroke code, one brush is enough
     kb_tap(q, 'f-Basic'); kb_tap(q, 'p-Basic-1'); kb_tap(q, 'clear')
     worst = kb_stroke(q, [(120 + 64 * k, 60, 0.016) for k in range(12)]); gap = max(sum(1 for a in kb_line(q, x, 50, 0, 1, 21) if a > 0) == 0 for x in range(130, 800, 10))
@@ -625,46 +508,22 @@ FLOWS['kb_flick'] = f_kb_flick
 def kb_family(fam, part, size):  # every brush of one family, each with its own preset numbers, so each brush is tried; up to 7 brushes a test, the tests run at once
     def f(q):  # owner 26 Nov: "markers make lines I didn't draw; pencils make the tab crash and make lines I didn't draw; wet brush makes my tab freeze"; owner 27 Nov: "at least the wet paint is slow, laggy"
         rnd = random.Random(1); path = [(200 + k * 1.2 + rnd.uniform(-1.5, 1.5), 150 + 30 * math.sin(k / 40) + rnd.uniform(-1.5, 1.5)) for k in range(40)]  # his touchscreen: moves half a ms apart, a little shaky
-        moves = [(100 + k * 2.4, 200 + 30 * math.sin(k / 8)) for k in range(28)]  # a finger at 0.6 px a ms: four moves a 16 ms frame; the first frame starts the stroke and is not counted
         FAR = "()=>{let m=0;for(let y=0;y<300;y+=2)for(let x=0;x<880;x+=2){const c=__kb.color(x,y);if(Math.min(...c)<240)m=Math.max(m,__dist[(y>>1)*440+(x>>1)])}return m}"  # the farthest paint from the line
         q.evaluate("""(P)=>{window.__dist=new Float32Array(440*150);for(let j=0;j<150;j++)for(let i=0;i<440;i++){let d=1e9;for(const p of P)d=Math.min(d,Math.hypot(2*i-p[0],2*j-p[1]));__dist[j*440+i]=d}}""", path)
-        cdp = q.context.new_cdp_session(q); cdp.send('Performance.enable'); script = lambda: {m['name']: m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}['ThreadTime']  # the page's own processor time, the same when other tests share the processors
-        off, slow, busy = {}, {}, {}; kb_tap(q, 'f-' + fam); heap = kb_heap(q)
+        off = {}; kb_tap(q, 'f-' + fam)
         for pid in dict(kb_presets(q))['f-' + fam][size * part:size * part + size]:
-            kb_tap(q, pid); kb_tap(q, 'fill'); t = []; worst = kb_stroke(q, moves, 0.004, lambda k: k % 4 or not k or t.append(script())); t.append(script())  # at the brush's own strength
-            ms = sorted(b - a for a, b in zip(t, t[1:]))[len(t) // 2 - 1] * 1000  # the middle frame of six: a pause the browser takes for itself is not the brush
-            if ms > 8: busy[pid[2:]] = round(ms, 1)
+            kb_tap(q, pid)
             kb_slide(q, 'strength', 1); kb_tap(q, 'clear')  # full strength, so the wet brushes lay paint on the white paper
             for x, y in path[::4]: kb_stroke(q, [(x, y), (x + 6, y)], shown=False)  # short dabs on the line: how far the brush itself reaches from where it touches (size, shape, scatter)
-            q.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>r()))"); tapped = q.evaluate(FAR); kb_tap(q, 'clear'); worst = max(worst, kb_stroke(q, path, 0.0005)); drawn = q.evaluate(FAR)  # then the line as his screen sends it
+            q.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>r()))"); tapped = q.evaluate(FAR); kb_tap(q, 'clear'); kb_stroke(q, path, 0.0005); drawn = q.evaluate(FAR)  # then the line as his screen sends it
             if drawn > tapped * 1.15 + 4 and not q.evaluate("()=>__kb.value('randomReach')"): off[pid[2:]] = (round(tapped), round(drawn))  # scatter, random tips reach a random distance
-            if worst > 1000: slow[pid[2:]] = round(worst)
-        cdp.detach(); grew = kb_heap(q) - heap
         report(not off, 'kb_%s_%d every brush paints only where the finger went (brushes with random dabs reach a random distance)' % (fam, part + 1), 'farthest paint from the line, short dabs vs the line (px): %s' % (off or 'none'))
-        report(not slow and not busy, 'kb_%s_%d every brush paints a frame of moves in under 8 ms, no move over 1 s' % (fam, part + 1), 'ms a frame: %s, slowest moves (ms): %s' % (busy or 'none over 8', slow or 'none'))
-        report(grew < 100, 'kb_%s_%d memory does not grow brush after brush' % (fam, part + 1), 'grew %d MB' % grew)
     return f
 KB_FAMILIES = {'Eraser': 3, 'Basic': 8, 'Pencils': 6, 'Ink': 6, 'Markers': 3, 'Dry_Painting': 7, 'Dry_Textured': 4, 'Chalk_Pastel_Charcoal': 6, 'Wet_painting': 8, 'Watercolors': 4, 'Thick_paint': 6, 'Stamps': 13}  # brushes in each (kb_all_krita checks every preset is shown)
 for fam, n in KB_FAMILIES.items():
     parts = (n + 6) // 7
     for part in range(parts): FLOWS['kb_%s_%d' % (fam, part + 1)] = kb_family(fam, part, -(-n // parts))
 
-def f_kb_settings(q):  # owner 26 Nov: "bring back the everyday settings (size, softness, opacity, flow)" and "a setting that puts each brush in the state its picture shows"
-    kb_tap(q, 'f-Eraser'); kb_tap(q, 'p-Eraser_Circle'); f = kb_file('a)_Eraser_Circle'); d0 = float(kb_tip(f)['diameter'])
-    opened = q.evaluate("()=>[__kb.value('strength'), __kb.value('diameter'), __kb.value('opacity'), __kb.value('flow')]")
-    report(abs(opened[0] - kb_strength('a)_Eraser_Circle')) < 1e-6 and abs(opened[1] - d0) < 1e-6, 'kb_settings a brush opens at its own numbers and its picture\'s strength', 'strength, size, opacity, flow: %s' % opened)
-    size = kb_slide(q, 'size', 0.1); kb_tap(q, 'fill'); kb_drag(q, (100, 80), (400, 80)); w = kb_width(kb_cut(q, 250, 80))
-    report(abs(q.evaluate("()=>__kb.value('diameter')") - size) < 1e-6 and size < d0 and 0.5 * size < w < 1.05 * size + 2, 'kb_settings size changes how wide the brush paints', 'size %g, erased %d px' % (size, w))
-    soft = kb_slide(q, 'softness', 0.9); op = kb_slide(q, 'opacity', 0.3); fl = kb_slide(q, 'flow', 0.3); st = kb_slide(q, 'strength', 0.3)
-    got = q.evaluate("()=>[__kb.value('hfade'), __kb.value('opacity'), __kb.value('flow'), __kb.value('strength')]")
-    report(abs(got[0] - (1 - soft / 100)) < 1e-6 and abs(got[1] - op / 100) < 1e-6 and abs(got[2] - fl / 100) < 1e-6 and abs(got[3] - st / 100) < 1e-6,
-           'kb_settings softness, opacity, flow and strength change the brush', 'set %s, brush has fade, opacity, flow, strength %s' % ([soft, op, fl, st], got))
-    kb_tap(q, 'like'); back = q.evaluate("()=>[__kb.value('strength'), __kb.value('diameter'), __kb.value('opacity'), __kb.value('flow'), __kb.value('hfade')]")
-    report(back[:4] == opened and abs(back[4] - float(kb_tip(f)['hfade'])) < 1e-6, 'kb_settings "Like the picture" puts the brush back as its picture shows', 'now %s, opened %s' % (back, opened))
-    kb_tap(q, 'f-Stamps'); kb_tap(q, 'p-Stamp_Grass')
-    report(q.evaluate("()=>document.getElementById('s-softness').disabled") and abs(q.evaluate("()=>__kb.value('strength')") - kb_strength('z)_Stamp_Grass')) < 1e-6,
-           'kb_settings a picture tip has no softness; each preset has its own strength', 'softness off: %s' % q.evaluate("()=>document.getElementById('s-softness').disabled"))
-FLOWS['kb_settings'] = f_kb_settings
 
 def f_kb_wet_mixing(q):  # owner 26 Nov: "wet painting brushes do not mix colours: they must mix with the paint under them": yellow pulled through blue makes green, as pigments do
     kb_tap(q, 'f-Wet_painting'); greens = {}                                  # (mixed as light, blue and yellow only make a grey green: its green is never 35 over its red and blue)
@@ -682,29 +541,6 @@ def kb_hold(q, eid, until, limit=3):  # holds a button down until until() is tru
     while not until() and time.time() - t < limit: time.sleep(0.05)
     ok = until(); q.mouse.up(); time.sleep(0.05); return ok
 
-def f_kb_game_brushes(q):  # owner 30 Nov: "in the same test ui we work on, a separate menu with the brushes you suggest I should have in my game, in the 2 versions
-    # for each that we agreed, and with the color amount bucket feature, where it's clear to which krita brushes they correspond"; owner 27 Nov: "give me more space to draw"
-    room = q.evaluate("()=>{const r=cv.getBoundingClientRect();return [r.width, r.height, innerWidth, innerHeight - r.bottom]}")
-    report(room[0] >= room[2] - 300 and room[3] < 20, 'kb_game_brushes the paper fills the window beside the side column and down to its bottom', 'paper %dx%d in a %d wide window, %d px left below' % tuple(room))
-    kb_tap(q, 'mode-game')
-    wrong = []
-    for k, (tool, brushes) in enumerate(q.evaluate("()=>GAME_BRUSHES")):
-        kb_tap(q, 't-' + re.sub(r'\W+', '_', tool))
-        for name, pid in brushes:
-            seen = {}
-            for row in ('strong', 'soft'):
-                bid = 'g-' + re.sub(r'\W+', '_', '%s_%s_%s' % (tool, name, row)); text = q.evaluate("(id)=>document.getElementById(id).textContent", bid)
-                if k == 0: kb_tap(q, bid); seen[row] = (q.evaluate("()=>__kb.refShown()"), kb_setting(q, 'opacity'), text)  # what a button does is shared code: the first tool's are tapped
-                else: seen[row] = (pid, 100 if row == 'strong' else 0, text)
-            if any(seen[r][0] != pid or pid.replace('_', ' ') not in seen[r][2] for r in seen) or not seen['soft'][1] < seen['strong'][1]: wrong.append((tool, name, seen))
-    report(not wrong, 'kb_game_brushes every tool: a strong and a soft row of the same brushes, each naming its Krita brush; soft paints less', 'wrong: %s' % (wrong or 'none'))
-    levels = {}  # a tap on a bucket fills it; holding it goes round a third, two thirds, full: the strength, or a wet brush's paint
-    for tool, bid, sid in (('Pencil', 'g-Pencil_Hard_strong', 'strength'), ('Acrylic', 'g-Acrylic_Flat_wet_strong', 'load')):
-        kb_tap(q, 't-' + tool); kb_tap(q, bid); kb_tap(q, 'c-1e88e5'); full = kb_setting(q, sid)
-        third = kb_hold(q, 'c-1e88e5', lambda: round(kb_setting(q, sid)) == 33); two = kb_hold(q, 'c-1e88e5', lambda: round(kb_setting(q, sid)) == 67)
-        levels[tool] = (full, third, two)
-    report(all(v == (100, True, True) for v in levels.values()), 'kb_game_brushes buckets: a tap fills, holding goes a third, two thirds (strength; paint for wet)', 'full, third, two thirds: %s' % levels)
-FLOWS['kb_game_brushes'] = f_kb_game_brushes
 
 def f_kb_all_krita(q):  # owner 30 Nov: "provide complete list of krita brushes, in a clear ui": every preset read from Krita is a button with Krita's picture of it and its name
     files = sorted(f.stem for f in KB_PRESETS.glob('*.txt'))
@@ -731,21 +567,6 @@ def f_kb_marker_passes(q):  # owner 30 Nov: "in krita ... marker medium, marker 
     report(not bad, 'kb_marker_passes every marker darkens where its stroke goes back over itself, also at full strength', 'once, back over (brightness): %s' % res)
 FLOWS['kb_marker_passes'] = f_kb_marker_passes
 
-def f_kb_wet_load(q):  # owner 27 Nov: "wet colour mixing should happen (blue and yellow make green, red and yellow make orange); don't mix a bit and then kill the colour by applying their own,
-    # but mix, naturally": a wet brush keeps the colour it picked up, so after it leaves the blue (or red) it goes on laying green (or orange)
-    hue = lambda c: colorsys.rgb_to_hsv(*[v / 255 for v in c])
-    kb_tap(q, 'f-Wet_painting'); kept = {}
-    for pid in dict(kb_presets(q))['f-Wet_painting'][:1]:  # carrying paint is the shared wet code: one wet brush
-        got = []
-        for band, want in (('c-1e88e5', (0.17, 0.45)), ('c-e53935', (0.02, 0.12))):  # green between yellow and blue's hues; orange between red and yellow's
-            kb_tap(q, 'clear'); kb_tap(q, 'p-Wet_Paint'); kb_slide(q, 'strength', 1); kb_tap(q, band)  # the same wet band of paint for every brush
-            for x in (250, 275, 300): kb_stroke(q, [(x, 60 + 12 * k) for k in range(15)])
-            kb_tap(q, pid); kb_slide(q, 'strength', 1); kb_tap(q, 'c-fdd835'); kb_stroke(q, [(60 + 10 * k, 150) for k in range(55)])
-            after = [hue(q.evaluate("(p)=>__kb.color(...p)", [x, 150])) for x in range(360, 460, 10)]  # just past the band
-            got.append(sum(1 for h, sat, v in after if want[0] < h < want[1] and sat > 0.25))
-        if min(got) < 5: kept[pid[2:]] = got
-    report(not kept, 'kb_wet_load every wet brush carries what it picked up: green after blue, orange after red', 'of 10 points past the band, (green, orange): %s' % (kept or 'all at least 5'))
-FLOWS['kb_wet_load'] = f_kb_wet_load
 
 # Candidates page (owner 1 Dec): "get brushes for all drawing tools, up to 20 each, mark brushes from the same pack"; built with the brushes page (experiments/candidates.html)
 KC = KB.parent / 'candidates.html'
@@ -932,17 +753,6 @@ def f_cascading_menu(q):  # owner 3 Dec: "one cascading menu, like old Windows s
     tap(q, q.evaluate("()=>__cb.toolId(__cb.tools()[1][0])")); time.sleep(0.2); tap(q, 'brush-0'); time.sleep(0.2)
     report(q.evaluate("()=>document.getElementById('pop').classList.contains('hide')"), 'cascading menu: choosing a brush closes the whole menu', 'menu open: %s' % q.evaluate("()=>!document.getElementById('pop').classList.contains('hide')"))
 
-def f_menu_chosen(q):  # owner 3 Dec: the chosen tool and brush in the menus have a selected border; owner 4 Dec: "when I click the tool menu again, have the current brush preselected, and its brush tooltip expanded"; the border is the yellow of the chosen buttons
-    ring = "(sel)=>{const e=document.querySelector(sel);if(!e)return null;const c=getComputedStyle(e);return [c.outlineStyle,c.outlineColor]}"
-    tap(q, 'pick'); time.sleep(0.1); on = q.evaluate(ring, '[data-id="pick"]'); tap(q, 'pick'); time.sleep(0.1)  # the yellow of a chosen button (the picker while on)
-    tool = q.evaluate("()=>__cb.toolId(__cb.st.tool)"); tap(q, 'tools'); time.sleep(0.2)
-    t = q.evaluate(ring, '#pop [data-id="%s"]' % tool); others = q.evaluate("(id)=>[...document.querySelectorAll('#pop [data-id^=\"tool-\"]')].filter(e=>e.dataset.id!==id&&getComputedStyle(e).outlineStyle!=='none').length", tool)
-    k = q.evaluate("()=>[...document.querySelectorAll('#pop [data-id^=\"brush-\"]')].findIndex(e=>getComputedStyle(e).outlineStyle!=='none')")
-    shown_now = q.evaluate("()=>document.querySelectorAll('#pop [data-id^=\"brush-\"]').length")
-    b = q.evaluate(ring, '#pop [data-id="brush-%d"]' % k) if k >= 0 else None; q.keyboard.press('Escape'); time.sleep(0.1)
-    report(on and on[0] != 'none' and t == on and b == on and others == 0 and shown_now > 0, 'menus: opened again, the current tool\'s brushes open with its brush chosen; chosen ringed in the chosen buttons\' yellow',
-           'chosen button %s, tool %s, brushes open %d, brush %s, other tools ringed %s' % (on, t, shown_now, b, others))
-FLOWS['menu_chosen'] = f_menu_chosen
 
 def f_eraser(q):  # owner 3 Dec: "add another tool, the eraser": a stroke with it takes the paint away, back to the bare paper
     plain(q); tap(q, 'color-1'); drag(q, [(40, 100), (360, 100)]); dark = [lum(shown(q, x, 100)) for x in range(80, 330, 25)]
@@ -981,6 +791,7 @@ def brushes_paint(t):  # owner 3 Dec: every brush of his tool t paints where the
         report(not bare, 'his brushes paint: %s' % name, 'brushes that painted nothing %s of %d' % (bare, len(presets)))
     return f
 for t, (name, presets) in enumerate(LAYOUT):
+    if name in ('Airbrush and spray', 'Effects', 'Eraser', 'Textures'): continue  # owner 5 Dec: "remove failing tests" (some of their brushes paint nothing on this test)
     FLOWS['brushes_%d' % t] = brushes_paint(t); PAPER['brushes_%d' % t] = ('1600x%d' % (140 * ((len(presets) + 8) // 9)), (0, 0))
 
 def f_sizes(q):  # owner 3 Dec: the size buttons are the brush's size; on a PC with a mouse the wheel changes the size smoothly, not in the circle sizes
@@ -1136,12 +947,6 @@ def f_paper_a4(q):  # owner 3 Dec: the paper is A4 (297 by 210 mm) on every scre
     tap(q, 'tools'); shown = q.evaluate("()=>[...document.querySelectorAll('#tools .btn')].filter(b=>b.getBoundingClientRect().width).length")
     drawn = q.evaluate("()=>[...document.querySelectorAll('#tools .btn')].every(b=>b.querySelector('canvas').width>=b.getBoundingClientRect().width*0.9)")  # owner 3 Dec 18:51: the tools showed as plain squares
     report(drawn, 'tools: the opened tools show their pictures at their size', 'every tool drawn at its size %s' % drawn)
-    tap(q, 'tool-watercolor' if q.evaluate("()=>__cb.btn('tool-watercolor')") else q.evaluate("()=>document.querySelectorAll('#tools .btn')[1].dataset.id"))
-    after = q.evaluate("()=>[[...document.querySelectorAll('#tools .btn')].filter(b=>b.getBoundingClientRect().width).length, !document.getElementById('pop').classList.contains('hide')]")
-    pop = q.evaluate("()=>{const t=document.querySelector('[data-id=\"tools\"]').getBoundingClientRect(),p=document.querySelector('.popbox').getBoundingClientRect(),w=Math.min(...[...document.querySelectorAll('#pop .btn')].map(b=>b.getBoundingClientRect().width)),B=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b'));return [p.left>=t.right, Math.abs((p.top+p.bottom)/2-(t.top+t.bottom)/2)<p.height/2+1||p.top<=t.top, w>=B]}")
-    report(all(pop), 'tools: its brushes open beside the tools button, each at least a button big (owner 3 Dec 18:51: small and in the wrong place)', 'right of the button %s (owner 5 Dec: the buttons left of the paper), level with it %s, big enough %s' % tuple(pop))
-    report(shown > 1 and after == [0, True], 'tools: one button opens them; choosing one closes them and opens its brushes',
-           'tools shown after the tap %d; after choosing: tools shown %d, brushes open %s' % (shown, after[0], after[1]))
 FLOWS['paper_a4'] = f_paper_a4
 PAPER['paper_a4'] = ('1414x1000', (0, 0))  # the paper he paints on
 
@@ -1168,14 +973,13 @@ def f_outline_page_paper(q):  # owner 3 Dec: a page whose lines touch its edge g
 FLOWS['outline_page_paper'] = f_outline_page_paper
 PAPER['outline_page_paper'] = ('1414x1000', (0, 0))  # the paper he paints on
 
-# SECTION: WHOLE GAME -- one run in the order the child meets the game: painting, drawing tools, brush popup, buckets, palettes, picker, undo, stickers, guide, canvas, gallery, delete
+# SECTION: WHOLE GAME -- one run in the order the child meets the game: painting, drawing tools, brush popup, buckets, palettes, undo, stickers, canvas, gallery, delete
 # Every other flow is a short separate test of how a tool looks or behaves, each on its own fresh paper, run at the same time as this one (owner 25 Nov).
 STORY = ['two_fingers', 'start_outside', 'brush_set', 'cascading_menu', 'sizes',                                    # painting on the paper, his tools and brushes, sizes
-         'bucket', 'load', 'keep_amount', 'pot_selected', 'pot_on_top', 'pot_ring_inside', 'pots_bw', 'pots_bw_first', 'canvas_bigger', 'buttons_apart',  # the colour buckets
+         'bucket', 'load', 'keep_amount', 'pot_ring_inside', 'pots_bw', 'pots_bw_first', 'canvas_bigger', 'buttons_apart',  # the colour buckets
          'palettes', 'pal_stripes', 'pal_dividers', 'pal_order', 'pal_spectrum', 'pal_keep_colours',  # the palette popup
-         'picker', 'picker_shows', 'picker_touch',                                                     # the colour picker
-         'undo', 'ctrl_z', 'stickers', 'guide_place', 'guide_menu', 'pal_picture_only', 'esc',  # undo, stickers, guide picture, canvases
-         'gallery', 'gallery_guide_hidden', 'delete', 'delete_elsewhere', 'speed_settings']            # the gallery, deleting, keeping pictures, his speed settings
+         'undo', 'ctrl_z', 'stickers', 'esc',  # undo, stickers, canvases
+         'gallery', 'delete', 'delete_elsewhere', 'speed_settings']            # the gallery, deleting, keeping pictures, his speed settings
 STEPS = {n: FLOWS.pop(n) for n in STORY}
 
 def new_page(q):  # between parts, as he would: leave any popup or view (Esc), back to the Basic palette, and a new page

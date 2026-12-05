@@ -123,6 +123,10 @@ def f_whole_game(q):
         c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); q.wait_for_timeout(250); c.detach(); return src
     before = copy_of(pic); tap(q, '#b-theme'); q.mouse.click(*scr(q, [0.5, 2.2, 0.09])); q.wait_for_timeout(300); q.keyboard.press('Escape'); after = copy_of(pic)
     report(before != after, 'after another theme a shelf item\'s copy is in that theme', 'copy changed %s' % (before != after))
+    # owner 5 Dec: "the dragged items are darker than they should" (at night): the copy is drawn in the day's light whatever the room's light
+    shade = "(src)=>new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let s=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200){s+=d[i]+d[i+1]+d[i+2];n++;}ok(s/n/3)};im.src=src})"
+    light(q, 'Day'); day = q.evaluate(shade, copy_of(pic)); light(q, 'Night'); night = q.evaluate(shade, copy_of(pic)); light(q, 'Day')
+    report(abs(day - night) < 2, 'a shelf item\'s copy is as bright at night as by day', 'mean brightness by day %.1f, at night %.1f' % (day, night))
     drag(q, grab_point(q, items(q)[0]), (g['x'] + g['width'] / 2, g['y'] + g['height'] / 2)); q.wait_for_timeout(300)   # taken away: back onto the shelf
     # owner 4 Dec: "couch and bin button, remove them"
     report(not q.query_selector('#b-all') and not q.query_selector('#b-clear') and not items(q), 'no couch or bin button', len(items(q)))

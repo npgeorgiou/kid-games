@@ -7729,12 +7729,13 @@ const TOWARD_DAY = 1/3, DAY_BLEND_KEYS = ["sun_color","sun_intensity","ambient_s
 function preset(n){ const p={...DATA.presets[n]}, d=DATA.presets.Day; if(n==="Day") return p;
   const mix=(a,b)=>Array.isArray(a)? a.map((v,i)=>v+(b[i]-v)*TOWARD_DAY) : a+(b-a)*TOWARD_DAY;
   for(const k of DAY_BLEND_KEYS) p[k]=mix(p[k],d[k]); return p; }
-function setLight(n){
-  look.light=n; const p=preset(n);
+function skyAndSun(p,s,h,am){   // a preset's sun (its direction from the target, 12 m out) and sky light on these lights
   const e=THREE.MathUtils.degToRad(p.sun_elevation), a=THREE.MathUtils.degToRad(p.sun_azimuth);   // azimuth from +z towards +x (game: the pack's own north is not given)
-  sun.position.set(W/2+Math.sin(a)*Math.cos(e)*12, Math.sin(e)*12, D/2+Math.cos(a)*Math.cos(e)*12);
-  sun.color=rgb(p.sun_color); sun.intensity=p.sun_intensity*OWNER_LOOK.sun;
-  hemi.color=rgb(p.ambient_sky); hemi.groundColor=rgb(p.ambient_ground); hemi.intensity=OWNER_LOOK.sky*0.8; ambient.color=rgb(p.ambient_equator); ambient.intensity=OWNER_LOOK.sky*0.2;
+  s.position.set(Math.sin(a)*Math.cos(e)*12, Math.sin(e)*12, Math.cos(a)*Math.cos(e)*12);
+  s.color=rgb(p.sun_color); s.intensity=p.sun_intensity*OWNER_LOOK.sun;
+  h.color=rgb(p.ambient_sky); h.groundColor=rgb(p.ambient_ground); h.intensity=OWNER_LOOK.sky*0.8; am.color=rgb(p.ambient_equator); am.intensity=OWNER_LOOK.sky*0.2; }
+function setLight(n){
+  look.light=n; const p=preset(n); skyAndSun(p,sun,hemi,ambient); sun.position.add(new THREE.Vector3(W/2,0,D/2));
   paintBackground();
   MAT.lamp.emissiveIntensity=p.lamp_level; updateLamps(); updateGlows();
 }
@@ -7944,12 +7945,12 @@ const overShelf=(x,y)=>{ const r=shelf.getBoundingClientRect(); return x>=r.left
 const held=Object.assign(document.createElement("img"),{className:"fly",hidden:true}); document.body.appendChild(held);
 // owner 4 Dec: "wtf do you change the size of objects when I drag them??"; "some object, when dragged FROM the pile, get a size that is not
 // their real, placed size": the picture is the item itself drawn by the room's camera, in the room's light, at its room size (a snapshot:
-// 1. the item alone in its own scene with copies of the room's lights; 2. a camera turned as the room's, its view cut to the item's box;
+// 1. the item alone in its own scene in the day's sun and sky light; 2. a camera turned as the room's, its view cut to the item's box;
 // 3. drawn on the screen canvas's corner, copied out, the room drawn again); its base (pivot) at the finger
 const shotScene = new THREE.Scene(), shotLights = [new THREE.HemisphereLight(), new THREE.AmbientLight(), new THREE.DirectionalLight()];
 shotScene.add(...shotLights);
 async function itemShot(id){ await loadModel(id); const o=instance(id), cam=camera.clone(), cv=renderer.domElement, r=cv.getBoundingClientRect();
-  const [h,a,s]=shotLights; h.copy(hemi); a.copy(ambient); s.copy(sun); s.castShadow=false; s.position.copy(sun.position).sub(sun.target.position);
+  const [h,a,s]=shotLights; h.copy(hemi); a.copy(ambient); s.copy(sun); s.castShadow=false; skyAndSun(preset("Day"),s,h,a);   // the day's light, whatever the room's (owner 5 Dec: darker than it should at night)
   shotScene.add(o); cam.updateMatrixWorld(); const b=new THREE.Box3().setFromObject(o), xs=[], ys=[], v=new THREE.Vector3();
   for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]){ v.set(x,y,z).applyMatrix4(cam.matrixWorldInverse); xs.push(v.x); ys.push(v.y); }
   const pivot=new THREE.Vector3().applyMatrix4(cam.matrixWorldInverse), perM=r.width/(camera.right-camera.left);   // css px per metre
@@ -7960,8 +7961,7 @@ async function itemShot(id){ await loadModel(id); const o=instance(id), cam=came
   renderer.setScissorTest(false); renderer.setClearAlpha(alpha); renderer.setViewport(0,0,r.width,r.height); shotScene.remove(o); render();
   return {src:c.toDataURL(), w, h:hgt, ax:(pivot.x-cam.left)*perM, ay:(cam.top-pivot.y)*perM}; }
 function holdPicture(id,x,y){ if(id===null){ held.hidden=true; return; } held.dataset.at=JSON.stringify([x,y]);
-  const key=id+" "+look.theme;   // the copy is drawn in the room's theme now (owner 5 Dec), again when either changes
-  if(held.dataset.key!==key){ held.dataset.key=key; held.dataset.id=id; held.hidden=true; itemShot(id).then(p=>{ if(held.dataset.key!==key) return; held.shot=p; held.src=p.src; placeHeld(); }); return; }
+  if(held.dataset.id!==id){ held.dataset.id=id; held.hidden=true; itemShot(id).then(p=>{ if(held.dataset.id!==id) return; held.shot=p; held.src=p.src; placeHeld(); }); return; }
   placeHeld(); }
 function placeHeld(){ const p=held.shot, [x,y]=JSON.parse(held.dataset.at); if(!p) return;
   Object.assign(held.style,{left:x-p.ax+"px", top:y-p.ay+"px", width:p.w+"px", height:p.h+"px"}); held.hidden=false; }
@@ -8010,7 +8010,7 @@ let drag=null, hover=null, landing=null;
 function startNew(id,ev){
   if(drag) return; ev.preventDefault();
   const it={uid:nextUid++,id,r:0}; setPlace(it,C(it).placement==="Wall"?{at:"wall",wall:"A",u:W/2,y:1.5}:{at:"floor",x:W/2,z:D/2,r:0});
-  drag={it,isNew:true,before:snapshot(),home:null,sx:ev.clientX,sy:ev.clientY,moved:false,loose:true,off:{x:0,y:0}}; sPick(); holdPicture(id,ev.clientX,ev.clientY);
+  drag={it,isNew:true,before:snapshot(),home:null,sx:ev.clientX,sy:ev.clientY,moved:false,loose:true,off:{x:0,y:0}}; sPick(); delete held.dataset.id; holdPicture(id,ev.clientX,ev.clientY);   // each pick-up draws its copy anew, in the room's theme now (owner 5 Dec)
   loadModel(id);                                             // loads while the finger moves; drawn only once it is in the room (pointermove)
 }
 renderer.domElement.addEventListener("pointerdown",ev=>{
