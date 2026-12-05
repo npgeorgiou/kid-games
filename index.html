@@ -71,7 +71,7 @@
   }
   .bar > div { height: 100%; width: 0; border-radius: 8px; background: var(--sand); transition: width 120ms linear; }
   /* exit (owner 5 Dec: "an exit-confirmation button as other games have it, top left"): the games' Exit button; a first press turns it
-     into a tick for CONFIRM_MS, a second press closes the browser */
+     into a tick for CONFIRM_MS, a second press closes the browser through tools/kiosk/kidgames-exit.reg */
   #exit { position: fixed; left: 24px; top: 24px; z-index: 2; width: 101px; height: 101px; padding: 8px; border-radius: 14px; border: none;
           background: #f6ecd9; color: #7a4b28; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: transform .15s ease-out; }
   #exit svg { width: 85px; height: 85px; display: block; }
@@ -92,7 +92,7 @@
   const CONFIRM_MS = 6000;   // the wait for a second press of Exit (the games')
   const exitButton = document.getElementById('exit'); let exitAsks = null;
   exitButton.addEventListener('click', () => {
-    if (exitAsks) { window.close(); return; }
+    if (exitAsks) { location.href = 'kidgames-exit:close'; return; }   // closes the game browser (tools/kiosk/kidgames-exit.reg, run once)
     exitButton.classList.add('asks'); exitAsks = setTimeout(() => { exitAsks = null; exitButton.classList.remove('asks'); }, CONFIRM_MS);
   });
   // 1. A tap answers on touch, not on release (children hold the finger down); a second touch does nothing.

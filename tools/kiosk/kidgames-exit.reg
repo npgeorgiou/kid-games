@@ -1,0 +1,15 @@
+Windows Registry Editor Version 5.00
+
+; The main page's Exit button (owner 5 Dec): a kidgames-exit: link closes the game browser (Chrome started with ChromeGameProfile) only.
+; Run once: double-click it and answer Yes.
+
+[HKEY_CURRENT_USER\Software\Classes\kidgames-exit]
+@="URL:kidgames-exit"
+"URL Protocol"=""
+
+[HKEY_CURRENT_USER\Software\Classes\kidgames-exit\shell\open\command]
+@="powershell.exe -NoProfile -WindowStyle Hidden -Command \"Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*ChromeGameProfile*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }\""
+
+; Chrome opens the link without asking
+[HKEY_CURRENT_USER\Software\Policies\Google\Chrome]
+"AutoLaunchProtocolsFromOrigins"="[{\"protocol\":\"kidgames-exit\",\"allowed_origins\":[\"*\"]}]"
