@@ -1,0 +1,95 @@
+engine = colorsmudge
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.0562249;1,1;</curve> </params>
+ColorRateUseCurve = false
+ColorRateUseSameCurve = true
+ColorRateValue = 1
+CompositeOp = normal
+GradientSensor = <!DOCTYPE params> <params id="pressure"/>
+GradientUseCurve = true
+GradientUseSameCurve = true
+GradientValue = 1
+HorizontalMirrorEnabled = false
+KisPrecisionOption/AutoPrecisionEnabled = false
+KisPrecisionOption/DeltaValue = 15
+KisPrecisionOption/SizeToStartFrom = 0
+KisPrecisionOption/precisionLevel = 5
+KisPresisionOption/precisionLevel = 5
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorUseSameCurve = true
+MirrorValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+OpacityUseCurve = false
+OpacityUseSameCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PressureColorRate = true
+PressureGradient = false
+PressureMirror = false
+PressureRotation = false
+PressureScatter = false
+PressureSize = false
+PressureSmudgeRadius = false
+PressureSmudgeRate = true
+PressureSpacing = false
+PressureTexture/Strength/ = true
+RotationSensor = <!DOCTYPE params> <params fanCornersStep="30" fanCornersEnabled="0" angleOffset="0" id="drawingangle"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationUseSameCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.674699,0.344444;1,1;</curve> </params>
+ScatterUseCurve = true
+ScatterUseSameCurve = true
+ScatterValue = 0.51
+Scattering/Amount = 0.51
+Scattering/AxisX = true
+Scattering/AxisY = true
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.60241,0.374999;1,1;</curve> </params>
+SizeUseCurve = true
+SizeUseSameCurve = true
+SizeValue = 1
+SmudgeRadiusSensor = <!DOCTYPE params> <params id="pressure"/>
+SmudgeRadiusUseCurve = true
+SmudgeRadiusUseSameCurve = true
+SmudgeRadiusValue = 3
+SmudgeRateMode = 1
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.0803213;1,1;</curve> </params>
+SmudgeRateUseCurve = true
+SmudgeRateUseSameCurve = true
+SmudgeRateValue = 1
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"/>
+SpacingUseCurve = true
+SpacingUseSameCurve = true
+SpacingValue = 1
+Texture/Pattern/CutoffLeft = 0
+Texture/Pattern/CutoffPolicy = 2
+Texture/Pattern/CutoffRight = 255
+Texture/Pattern/Enabled = true
+Texture/Pattern/Invert = true
+Texture/Pattern/MaximumOffsetX = 256
+Texture/Pattern/MaximumOffsetY = 256
+Texture/Pattern/Name = 3-rock-smooth.png
+Texture/Pattern/OffsetX = 0
+Texture/Pattern/OffsetY = 0
+Texture/Pattern/Pattern = <embedded: patterns/3-rock-smooth.png>
+Texture/Pattern/PatternFileName = /home/timo/.kde4/share/apps/krita/patterns/3-rock-smooth.png
+Texture/Pattern/PatternMD5 = Q3WqpHwchODr+J/XH8+kww==
+Texture/Pattern/Scale = 1.2
+Texture/Pattern/Strength = 1
+Texture/Pattern/TexturingMode = 0
+Texture/Pattern/isRandomOffsetX = false
+Texture/Pattern/isRandomOffsetY = false
+Texture/Strength/Sensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.120482;1,1;</curve> </params>
+Texture/Strength/StrengthVersion = 2
+Texture/Strength/UseCurve = true
+Texture/Strength/UseSameCurve = true
+Texture/Strength/Value = 1
+VerticalMirrorEnabled = false
+brush_definition = <Brush scale="1" type="gbr_brush" useAutoSpacing="1" autoSpacingCoeff="0.2" ColorAsMask="0" BrushVersion="2" filename="3_eroded.gih" spacing="0.1" angle="0"/>
+paintop = colorsmudge
+requiredBrushFile = 3_eroded.gih
+runtimeCanvasMirroredX = false
+runtimeCanvasMirroredY = false
+runtimeCanvasRotation = 0

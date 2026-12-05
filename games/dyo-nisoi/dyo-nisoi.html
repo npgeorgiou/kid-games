@@ -1248,7 +1248,7 @@ function buttonFace({ x, y: by0, half, kind }) {  // a button's face on its ston
     if (kind === 'gear') { cx.arc(x, by, 9 * u, 0, 7); for (let a = 0; a < 8; a++) { cx.moveTo(x + Math.cos(a * Math.PI / 4) * 11 * u, by + Math.sin(a * Math.PI / 4) * 11 * u); cx.lineTo(x + Math.cos(a * Math.PI / 4) * 15 * u, by + Math.sin(a * Math.PI / 4) * 15 * u); } }
     else if (armed) { cx.lineWidth = 6 * u; cx.lineJoin = 'round'; cx.moveTo(x - 11 * u, by); cx.lineTo(x - 3 * u, by + 9 * u); cx.lineTo(x + 12 * u, by - 10 * u); }  // the tick: yes, leave
     else if (kind === 'again') { cx.fillStyle = '#6b5a44'; cx.moveTo(x - 7 * u, by - 11 * u); cx.lineTo(x + 12 * u, by); cx.lineTo(x - 7 * u, by + 11 * u); cx.closePath(); cx.fill(); }  // owner 28 Nov: play again
-    else { cx.rect(x - 9 * u, by - 12 * u, 13 * u, 24 * u); cx.moveTo(x + 2 * u, by); cx.lineTo(x + 14 * u, by); cx.moveTo(x + 9 * u, by - 5 * u); cx.lineTo(x + 14 * u, by); cx.lineTo(x + 9 * u, by + 5 * u); }
+    else { cx.rect(x - 4 * u, by - 12 * u, 13 * u, 24 * u); cx.moveTo(x - 2 * u, by); cx.lineTo(x - 14 * u, by); cx.moveTo(x - 9 * u, by - 5 * u); cx.lineTo(x - 14 * u, by); cx.lineTo(x - 9 * u, by + 5 * u); } // owner 5 Dec: the door, its arrow pointing left
     cx.stroke(); cx.lineCap = 'butt'; cx.lineJoin = 'miter'; drawn.push({ k: 'button', kind, x, y: by, shadow: !down, armed, edge: half + STONE_ROOM / 2 * UI(), ui: UI() });
 }
 function drawDraft() {

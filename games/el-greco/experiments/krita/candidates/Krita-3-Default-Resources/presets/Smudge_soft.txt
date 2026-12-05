@@ -1,0 +1,54 @@
+engine = colorsmudge
+ColorRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+ColorRateUseCurve = true
+ColorRateValue = 1
+CompositeOp = normal
+GradientSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;1,1;</curve> </params>
+GradientUseCurve = true
+GradientValue = 1
+HorizontalMirrorEnabled = false
+KisPresisionOption/precisionLevel = 5
+MergedPaint = false
+MirrorSensor = <!DOCTYPE params> <params id="pressure"/>
+MirrorUseCurve = true
+MirrorValue = 1
+OpacitySensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;8.07527e-31,1;</curve> </params>
+OpacityUseCurve = true
+OpacityValue = 1
+OpacityVersion = 2
+PressureColorRate = true
+PressureGradient = false
+PressureMirror = false
+PressureOpacity = false
+PressureRotation = false
+PressureScatter = false
+PressureSize = false
+PressureSmudgeRate = true
+PressureSpacing = false
+PressureTexture/Strength/ = false
+RotationSensor = <!DOCTYPE params> <params fanCornersStep="30" fanCornersEnabled="0" id="drawingangle"> <curve>0,0;1,1;</curve> </params>
+RotationUseCurve = true
+RotationValue = 1
+ScatterSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.674699,0.344444;1,1;</curve> </params>
+ScatterUseCurve = true
+ScatterValue = 0.51
+Scattering/Amount = 0.51
+Scattering/AxisX = true
+Scattering/AxisY = true
+SizeSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.598394,0.427884;1,1;</curve> </params>
+SizeUseCurve = true
+SizeValue = 1
+SmudgeRateMode = 0
+SmudgeRateSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0;0.518072,0.279744;1,1;</curve> </params>
+SmudgeRateUseCurve = true
+SmudgeRateValue = 0.65
+Spacing/Isotropic = false
+SpacingSensor = <!DOCTYPE params> <params id="pressure"> <curve>0,0.746193;1,1;</curve> </params>
+SpacingUseCurve = true
+SpacingValue = 1
+Texture/Pattern/Enabled = false
+VerticalMirrorEnabled = false
+brush_definition = <Brush type="auto_brush" randomness="0" density="1" BrushVersion="2" spacing="0.04" angle="0"> <MaskGenerator ratio="1" type="circle" vfade="0.9" id="default" spikes="2" hfade="0.9" diameter="67.63"/> </Brush>
+paintop = colorsmudge
+requiredBrushFile = A_eroded-cercle-anim.gih
+runtimeCanvasRotation = 0

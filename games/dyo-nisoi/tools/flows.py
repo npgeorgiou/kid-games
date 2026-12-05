@@ -298,6 +298,11 @@ def f_exit(q):  # owner 30 Nov: "exit with validation": a first press turns the 
     def exit_btn(): return [d for d in drawn(q, 'button') if d['kind'] == 'exit'][0]
     def press():
         b = exit_btn(); q.mouse.click(b['x'], b['y']); settle(q)
+    # owner 5 Dec: "the exit game icon should be so that the exit arrow points TO THE LEFT": on the icon's middle row its line reaches further left than right
+    import io; from PIL import Image
+    b = exit_btn(); r = max(20, b.get('half', 0) or 30); im = Image.open(io.BytesIO(q.screenshot(clip={'x': b['x'] - r, 'y': b['y'] - 2, 'width': 2 * r, 'height': 5}))).convert('L')
+    dark = [x for x in range(im.width) for y in range(im.height) if im.getpixel((x, y)) < 140]
+    report(bool(dark) and r - min(dark) > max(dark) - r + 2, 'the exit icon\'s arrow points left', 'icon line from %s to %s px of its middle' % (dark and min(dark) - r, dark and max(dark) - r))
     left = []; q.once('framenavigated', lambda f: left.append(f.url))
     press(); one = exit_btn().get('armed') and not left
     b = exit_btn(); q.mouse.click(b['x'] - 4 * b['edge'], b['y'] + 4 * b['edge']); settle(q); back = not exit_btn().get('armed') and not left  # a touch elsewhere

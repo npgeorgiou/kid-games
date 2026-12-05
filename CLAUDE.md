@@ -86,6 +86,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 ## Talking to the owner
 
 - **Never ask him about code, git or GitHub** (branches, conflicts, merges, pushes, access, checks): find the way that works, the one costing fewest tokens, and do it; tell him only what he will see (owner 30 Nov).
+- **Talk less (owner 3 Dec): every reply at most 5 short lines, under 60 words; a question is one line with its pick-one answers; no numbers, measurements, explanations or lists of what was checked unless he asks.**
 - **Silent while working (owner 4 Dec).** Between his message and the end of the work, send him nothing but the answers to his questions (gate 1) and a yes/no that blocks the work; no plans, no "doing X now", no progress lines. One reply at the end.
 - English only. One short line per item, nothing else: what changed, the answer, or the yes/no question. No causes, explanations, how it was found or tested, reasoning, logs, recaps or offers unless he asks. The whole reply fits on a phone screen.
 - Game terms only: pieces, hand, button, test, map, what he sees. Never code names or internals.
@@ -104,7 +105,7 @@ Rules a machine can check are checked by the commit check (`.githooks/commit-msg
 - Commands print only what is needed: counts, PASS/FAIL lines, the few lines asked for. Never print whole files, data or long logs (filter with `grep`, `grep -c`, `cut`). Never cut test results with `head` or `tail`: count every FAIL and read them all.
 - **Look before sending (owner 3 Dec).** Before sending anything he will see, screenshot it at his screen size, zoom into every area the change touched, compare it with the UI checklist (`tools/ui-design/README.md`) and his reference pictures, and fix what differs. Name what was looked at in the commit message.
 - Do what was asked, all of it, nothing more. No unasked refactors, features or suggestions.
-- **The owner never waits for a commit or a push** (owner 30 Nov): send him the changed HTML file first, then commit and push in the background.
+- **The owner never waits for a commit, a push or GitHub** (owner 30 Nov, 3 Dec): first send him the reply and the changed HTML files; only then commit, push and get the pull request merged, taking all the time GitHub needs (tests that do not start, conflicts, waits), without stopping to report it unless he must act.
 - **After every push, check the pull request can merge** (`gh api repos/npgeorgiou/kid-games/pulls/<n> --jq .mergeable_state`): if it has conflicts with `main`, merge `main` into the branch, fix them and push again before saying anything is ready (owner 1 Dec).
 - **When you cannot merge a pull request yourself** (GitHub's tests never ran, or the commit check refuses work he asked for): leave it as a pull request, give him its link and tell him in one line to merge it himself; never leave his work only in a file you sent him (owner 1 Dec).
 - After every change: build, run the whole test set, commit, push. `main` is protected: work on a branch and open one pull request per batch of work (`gh api repos/npgeorgiou/kid-games/pulls -f title=... -f head=<branch> -f base=main -f body=...`); later commits go on the same branch.

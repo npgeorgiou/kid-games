@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PAGE = 'file://' + os.path.join(ROOT, 'index.html')
-DONE_GAMES = ['arxitektones-tou-arxaiou-kosmou', 'dyo-nisoi']  # owner 30 Nov: "only these 2 for now"
+DONE_GAMES = ['arxitektones-tou-arxaiou-kosmou', 'dyo-nisoi', 'domatiakia', 'el-greco']  # owner 30 Nov: "only these 2 for now"
 fails = 0
 
 def step(name, ok, detail=''):

@@ -1,0 +1,96 @@
+# Coloring Book: warnings
+
+- Oil rates are per pixel of finger travel (times the dab spacing), never per dab, or the brush runs dry at a different length for every size.
+- Oil looks like pinstripes or corrugated tubes when bristle strength changes pixel to pixel or shadows go dark; streaks must be soft (blurred bristles) and lit mostly by highlights, checked on a full-resolution crop, not a scaled screenshot.
+- Watercolour pigment moves by flow and by diffusion in the same step; their combined outflow must stay under what a pixel holds (diffusion capped at 0.1 per neighbour), or clamping negatives creates pigment and the picture turns black.
+- Water must never make paper damp in proportion to a thin film while thin films can also push onto dry paper: the wet area then creeps without end and evaporates in seconds.
+- The headless test browser draws with the processor at about 8 frames a second, so wet paint runs in slow motion there; judge the look with __cb.fast(seconds), and give watercolour tests long waits.
+- Never mix paint with the paper's white through Mixbox: Mixbox treats white as a pigment, so thin paint turns pastel (red goes pink). Paint over paper or dry paint uses Kubelka-Munk; Mixbox only between wet paints.
+- Brush rates per dab must use 1 - exp(-rate): with the big brush sizes a linear rate exceeds 1 and takes more paint than there is.
+- A tap on a colour gives a full brush; holding goes round a third, two thirds, full (0.5 s steps); hold(q, 'color-N', 1.6) is also full. Sizes, brushes and softness are in popups: the flows' tap() opens the popup first.
+- Undo of old steps is asynchronous (they come back from compressed memory); undo presses are queued, never dropped. Waking the water simulation after an undo only when that step had wet paint, or undo crawls.
+- Acrylic and the oil pastel (crayon) keep the paint's own colour (PIC) and what is under it (UNDER, with the coat's thickness in its alpha); everything else (simple, marker, watercolour) must write the same colour into both, or the coat shows old colours.
+- The undo store and its spill to memory cover every state texture (STATES); adding a picture texture means adding it there.
+- Coolors pages are drawn by script: read them through the cloud browser's page snapshot, not WebFetch.
+- Never put a // comment in the middle of a one-line object literal when patching: it silently comments out the rest of the line (a stroke lost its colour and nothing painted).
+- A picture's palette from plain cluster averages comes out beige and misses small bright parts: use the more colourful half of each group and weigh colourfulness.
+
+- Brush popup marks are real strokes painted by tools/previews.py (lib/previews, under 2 minutes): rerun it after any change to how a tool, brush or canvas looks, or the popup shows the old look.
+- Wet paint is worked only on runs of wet tiles (waterRuns), never the box around all wet places; any new water pass goes over those runs, and the flow is computed one pixel past each run.
+- Only number entries of K become shader constants; lists (like CRAY_PRESS) stay in the script.
+- Marker and simple lay one coverage per stroke over the colour from before the stroke (MISC g/b, B0). The crayon is an oil pastel on the acrylic brush model (MED.crayon, REACH for the grain); the OIL_ constants are the pastel's (no oil tool). Look at crayon strokes at full size before sending: numbers passed while it painted fish scales.
+- Flows pick colours by their place in the Basic palette (6 is blue); if the Basic palette changes, change the places in the flows, never what they check.
+- The undo room spills old steps to memory ahead of time while nobody paints (keepRoom); a step read back while he paints made strokes lag and show late.
+- Never put a // comment inside a GLSL template line either: it comments out the rest of the shader line and the page never becomes ready.
+- Acrylic bristles are new for every stroke (random), so a streak can sit on any one pixel: check a brush stroke's colour across it (across()), never on one pixel.
+- A test paper must differ from the full paper only in size: its canvas grain is the full paper's grain at that place (paperGrain). If a flow's numbers change on its test paper, run it on the full paper to compare.
+- The test browser stalls each mouse move while heavy paint is drawn: drags put the pointer where the finger would be by now (drag); only frame-time flows send one fixed move after another (per_move).
+- The commit gate runs the old code outside the repo and at the same time as the new: harnesses and flows use only their own folder and tempfile.gettempdir(), never fixed /tmp paths.
+- The test browser sends far fewer pointer moves than his screen: anything smoothed over moves (direction, pressure) must be smoothed over distance, never per move.
+- Anything read from the finger's speed must be tested with moves that carry their own times (flick in flows.py, CDP timestamps): the test browser sends few, late moves, so wall-clock drags give it wrong speeds.
+- A stroke's state that changes with speed (lifting) changes evenly along each move, dab by dab; set once per move, a long move paints all of it with the end value.
+- The test browser reads back black past the paper's edge: anything that paints test strokes (previews, looks) must keep them on the paper.
+- Random marks (spray drops, ink hairs) differ every stroke: a test on them measures many places or a band, never one row.
+- Ink splash drops fly far (about 4 brush widths): keep them off other test rows (splash-0).
+- A check piped through cut always exits 0: commit only after grepping the results for FAIL.
+- Every step along a stroke needs a floor: a step size that shrinks to 0 when the brush lifts off loops forever and hangs the page (shapes did).
+- When a size or spacing grows with speed (shapes), check it against lifting: the flick flow needs the mark narrower half-way (shapes stop growing at SHAPE_TOP_V).
+- The full flow run is long (about 30 minutes): run it in the background with PYTHONUNBUFFERED=1 and a long timeout, never in the foreground.
+- water_speed can fail when the one-spot frame lands on 17 ms (headless frames come in 16.7 ms steps, so the ratio jumps): rerun it once before looking for a cause.
+- Palettes: never make, sample or reshuffle one; offer published 10-colour palettes (Coolors, Lospec, ColorBrewer) as a picture of current vs new, each with why, and change only what he picks.
+- A check on spray drops must average a band of rows (new_tools did one row and passed or failed by chance).
+- Ink widths differ stroke to stroke by up to about a quarter: a width check on ink averages many places along the line (turn_every), and is still near its limit.
+- Pencil's grain contact: an edge term must move the grain value, never one smoothstep edge, or the edges cross near the rim and paint full-colour rings.
+- Ink line widths differ stroke to stroke: a width check on ink turns splashes off and averages two lines each way (turn_every).
+- A width check along a line judges the width averaged over half a brush: the oil pastel's edge wanders a few pixels at random, and a raw step-to-step check fails by chance (jerk_tail).
+- Tests: the whole-game run steps reset by Esc, Basic palette and New; a step that changes the screen size or the tool (stickers hide the buckets) leaves it as he started, or the next steps measure the wrong screen.
+- Anything that dries or decays inside a dab must go by time since it was last counted (reset the clock after counting), never be applied again at every dab: wet acrylic dried within one pass and could not be pushed.
+- tools/previews.py writes lib/previews but the game file is built from them only by build.py: build again after it, before committing.
+- The brush's direction, like pressure, must change dab by dab along each finger move; set once per move, all its dabs share one angle and curves show angled bristle lines.
+- Anything that moves paint (the bristles' plough) must move a share of what is there, never subtract a fixed amount: thickness went below zero and left a bare line along strokes.
+- Judge a look only beside his reference pictures, at the same scale and close up, and on his own cases (long stroke until empty, scribbles, strokes over wet and dry paint); number tests passed while every brush looked wrong (25 Nov).
+- The Mixbox table's alpha is not part of it: read its RGB bytes raw; through a 2D canvas the colours are spoiled where alpha is low and blue + yellow came out grey.
+- A brush that picks up wet paint must not pick up its own fresh paint, and can hold only so much: otherwise its paint grows without end.
+- A brush is an axis, not an arrow: going back the same way must not flip which bristle is on which side, or back-and-forth strokes bend the paint.
+- A bristle's emptying goes per pixel of travel, not per pixel touched: rim bristles touch fewer pixels per dab, kept their paint and left outlines.
+- The Krita brushes page: he cannot test it, so every change is checked here for what he would see: wet brushes mixing two colours, long strokes with every brush without the tab crashing (time and memory per stroke), and each preset beside its Krita picture at the strength its picture shows (flows kb_wet_mixing, kb_long_strokes; the look by eye).
+- Krita brushes page: test strokes as his touchscreen sends them (moves half a ms apart, a little shaky); tidy mouse moves 8 ms apart hid lines painted off the finger's path.
+- Krita brushes page: CDP mouse moves wait for a frame each (16.7 ms), so time painting with the page's script time (Performance.getMetrics ScriptDuration), never with how long a move call took.
+- Krita brushes page: the paper is an empty layer over the paper's colour; painted white paper would be taken up by wet brushes as white paint and turn every colour pastel.
+- Krita brushes page: headless Chrome does not move a range slider on a click; drag its knob (kb_slide). Its strength slider runs 0..100, not 0..1.
+- Krita brushes page: tapping a family, preset or tool can change the rows above the paper and so move the paper: read its place again (__kb.screenOf) after every such tap.
+- Krita brushes page: a check of how far paint lands from the line cannot hold for brushes with random dabs (scatter, tips picked at random, tips of random pixels); the family tests (kb_<family>_<n>) leave those out by reading the brush's own settings.
+- Krita brushes page: newer Krita presets name their texture by its place in the bundle (bundle://...:patterns/<file>); tools/kpp.py keeps only the file name, or the build looks for a file that is not there.
+- Krita brushes page: the menus switch (game brushes, all Krita brushes) and both keep the game menu's height; a menu that changes height moves the paper and leaves a gap under it.
+- Krita brushes page: the tests open the page and tap "All Krita brushes" (kb_page); a test of the game brushes taps "Game brushes" first.
+- Krita brushes page: big picture tips (Thick paint) blow the frame time: no array made per pixel in the paint and merge loops, the redraw copies rows at once and merges only where the stroke has paint; profile with the page's own stroke (no input) before guessing.
+- Krita brushes page: tests run 6 at once on 2 processors; a time check reads the page's own processor time (ThreadTime) and the middle of several frames, never the clock or one frame.
+- Krita brushes page: the paper's canvas is desynchronized (low latency, as drawing apps use); without it every CDP move waits a frame and every frame commits the whole canvas, which doubled the frame times.
+- Krita brushes page: picture tips are drawn as Krita does, 8-bit premultiplied with fixed-point bilinear (Qt); a grey picture as a mask is read from its coverage plane, and a cell must carry its own colour flag or a colour picture used as a mask is read as grey.
+- Krita brushes page: in the hot pixel loops, profile lines are attributed to the calling line (inlining): time variants with the page's own stroke (no input), never trust one line's share.
+- Tools page: presets' pressure curves were made for pens: test strokes at a finger's usual speed (kc_line, 550 px a second); the test browser's quick moves press at about half, where many colour-rate curves give no paint.
+- Krita's speed sensor is the speed over 30 px a ms, so nearly 0 for a hand; reading it as 1 made the fineliners paint nothing.
+- Picture tips make each pyramid level when a dab first needs it: making every level of a 200-picture tip when it was chosen took 90 s and froze the page.
+- A 4-byte picture tip is Krita's image brush even when grey: Krita 5's lightness map (brushApplication 2) works on it.
+- Tools page: a canvas made with desynchronized shows see-through pixels black on his PC; the page's canvas is opaque and the paper's colour is laid under the layer by the page (present).
+- Never end a patched line with a // comment when more of the line follows the patch point: it comments out the rest (a test hook and a whole return line were lost that way).
+- Krita 5 wet presets (SmudgeRateUseNewEngine) lay their colour at the colour rate squared even when the smudge rate is 0; read as the old engine (everything at the smudge rate) a whole pack (Clooms) painted nothing.
+- Presets use Krita's distance sensor (smudge or colour over the first few hundred pixels of a stroke): a sensor the core does not know reads as 1, the end of its curve, which is often 0.
+- Brush sorting: a pack's name can mislead (InkkSUNA is not ink); a preset's own name, then the pack's known kind or prefix (Rakurri's 'rch) '), decide first.
+- Brush sheet: paint and measure each size, and each tap, on clean paper: a measuring window reaches the neighbouring rows, and sizes 56 to 160 measured about twice their width.
+- Brush sheet strokes go at a finger's speed (550 px a second, as kc_line): brushes' widths and paint change with speed, and a sheet at 300 px a second fitted brushes the tests then found off.
+- Strokes sent by CDP carry real times (time.time()): a made-up clock (from 1000 s) reads as a standing finger to the speed sensors, and the brush sheet fitted widths the tests then found off.
+- Marker dye counts a new pass when the felt comes back after leaving, or touches a place going the other way: counting only by travel since the last touch left the turn of a back-and-forth stroke painted once.
+- Marker dye: take the felt's heading from where it was a twelfth of its width away, not from the last dab: a finger shaking where it stops flips a per-dab heading and paints extra passes.
+- A play-through test that raises an error in its worker (StopIteration from next()) hangs the whole run instead of failing: give next() a default and report.
+- Tools page drawings: every band and box position must be whole pixels; a fractional row start makes present() draw the band shifted (lines looked missing until the paper was touched).
+- Lag at fast strokes cannot be seen with CDP mouse moves (each waits a frame) and shrinks at top speed (lowest pressure 0 makes dabs tiny): measure with synthetic PointerEvents carrying coalescedEvents, at about 6000 px a second (below the pressure drop).
+- The flows' tap('brush-N') opens the brush popup itself: tapping 'brush' before it closes the popup again.
+- Removing a part of the game: grep every name it declared (stickers' `dragging` stayed in paintDown and stopped all painting), and run the whole-game run before sending.
+- Paint over the guide picture: check it over a dark picture (tools/teal-picture.png) with every tool; a light picture hides a whitish rim.
+- Wet paint: before sending any change, paint his pictures' cases on the wet-brushes page for every wet brush at several sizes and bucket levels, look at the pictures yourself next to his, and check them against what he expects (full page per bucket, gentle fade, no colour behind the brush, no white, mixes that look like real paint); a number passing is not enough.
+- Wet brushes are Krita's own colour smudge (owner 4 Dec: "don't deviate from Krita"): the bucket is the stroke's opacity, laid once over the whole stroke; pressure is only the finger's speed; no paint supply, running dry or mixing model of our own.
+- A smudge preset with its colour rate off is a blender: over paint it lays no colour. Every smudge brush of his set has PressureColorRate = true and ColorRateValue = 1 in its preset file; a new one needs the same.
+- Anything measured along a stroke goes by the finger's path (info.pos), never the dab box's centre: rotating, scattered and picture tips jump up to 50 times further.
+- Before sending a wet-paint change, paint his cases (yellow into blue, back and forth over paint, the three buckets) with every wet brush and look at them; one or two brushes hide what the others do.
+- Every popup is kept on screen by openPop (shrunk if bigger than the screen); never place a popup anywhere else.
