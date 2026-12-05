@@ -8,7 +8,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 #paper{box-shadow:0 0.6vh 2.5vh rgba(0,0,0,.45)}
 #lines{pointer-events:none}
 .bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:var(--g)}
-#right,#bottom{flex-direction:column;top:0;bottom:0} /* owner 3 Dec: the palette is a column too, left of the right-hand buttons */
+#right,#bottom{flex-direction:column;top:0;bottom:0} /* owner 3 Dec: the palette is a column too; owner 5 Dec: the buttons left of the paper, the palette right of it */
 .pair{display:flex;gap:var(--g)}
 #tools{display:flex;flex-direction:column;gap:var(--g)}
 #tools .btn{width:var(--tb);height:var(--tb)}
@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .btn canvas{width:100%;height:100%;display:block;pointer-events:none}
 .btn.on{background:#fff8ea;outline:calc(var(--b)*0.07) solid #f4b43a}
 .pot{border-radius:50%}
-#bottom .btn{width:var(--pb);height:var(--pb)}#right .btn.group{margin-top:var(--g)}#right [data-id="speed"]{margin-top:calc(var(--g)*4)!important} /* owner 5 Dec: the exit set apart (3 gaps more, counted in layout) */
+#bottom .btn{width:var(--pb);height:var(--pb)}#right .btn.group{margin-top:calc(var(--g)*3)} /* owner 5 Dec: groups set apart by GROUP_GAP gaps (the column's own gap and 3 more, counted in layout) */
 .pot.on{outline:var(--rw) solid #f4b43a;outline-offset:var(--ro)}.btn.chosen{outline:calc(var(--b)*0.07) solid #f4b43a}.pot.on{background:#eadfcb;transform:scale(var(--up));z-index:2} /* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown; owner 4 Dec: the chosen tool and brush in the menus ringed in the chosen buttons' yellow (.btn.on) */
 .hide{display:none!important}
 #pickpeek{position:fixed;width:96px;height:96px;border-radius:50%;border:5px solid #f4ecdc;box-shadow:0 0 0 2px #3a2a1a,0 4px 12px rgba(0,0,0,.4);pointer-events:none;z-index:6}
@@ -159,6 +159,7 @@ function useStrength(b = brush, p = brushFor, level = LEVELS[st.load - 1]) { // 
   KritaBrush.useStrength(b, p.opacity * p.full / 100 * level); if (b.smudge) b.smudge.colorRate.value = p.colour / 100; // his colour rate per wet brush (owner 5 Dec)
 }
 const SPEED_KEY = 'coloring-book-speed'; // his speed settings, kept on this PC (owner 3 Dec: a settings area on the game page, to keep changing them)
+const SPEED_DEFAULT = { ...KritaBrush.speedCurve }; // owner 5 Dec: his settings are the defaults, the reset button returns to them
 try { Object.assign(KritaBrush.speedCurve, JSON.parse(localStorage.getItem(SPEED_KEY)) || {}); } catch (e) { /* none kept yet */ }
 
 // SECTION: PAPER -- the layer of paint on plain paper, or on the guide picture, as they show (standard technique: an RGBA layer over the background, as Krita shows a layer)
@@ -384,11 +385,15 @@ const openTools = () => { openPop(toolsBtn, (box) => { const col = box.appendChi
 const exitBtn = makeBtn(right, 'exit', (c) => (delArmed === exitBtn ? icon('check-fat', '#fff') : EXIT_ICON)(c), () => { if (delArmed === exitBtn) location.reload(); else armDelete(exitBtn); }); // owner 5 Dec: leave the game, a second press within the time confirms, as the other games' exit (the library loads the game into its own page)
 const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
   const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
-  for (const [k, label, min, max, step] of KritaBrush.speedSettings) {
-    const l = document.createElement('span'), r = document.createElement('input'), v = document.createElement('span'); l.textContent = label; r.type = 'range'; r.dataset.id = 'speed-' + k; Object.assign(r, { min, max, step, value: sc[k] }); v.textContent = sc[k];
-    r.oninput = () => { sc[k] = +r.value; v.textContent = r.value; try { localStorage.setItem(SPEED_KEY, JSON.stringify(sc)); } catch (e) { /* not kept: this PC's storage is off */ } };
-    grid.append(l, r, v);
-  }
+  const sliders = () => { grid.replaceChildren();
+    for (const [k, label, min, max, step] of KritaBrush.speedSettings) {
+      const l = document.createElement('span'), r = document.createElement('input'), v = document.createElement('span'); l.textContent = label; r.type = 'range'; r.dataset.id = 'speed-' + k; Object.assign(r, { min, max, step, value: sc[k] }); v.textContent = sc[k];
+      r.oninput = () => { sc[k] = +r.value; v.textContent = r.value; try { localStorage.setItem(SPEED_KEY, JSON.stringify(sc)); } catch (e) { /* not kept: this PC's storage is off */ } };
+      grid.append(l, r, v);
+    } };
+  sliders();
+  const reset = box.appendChild(document.createElement('button')); reset.className = 'copy'; reset.dataset.id = 'speed-reset'; reset.textContent = 'Return to default'; // owner 5 Dec
+  reset.addEventListener('pointerdown', (e) => { e.preventDefault(); Object.assign(sc, SPEED_DEFAULT); try { localStorage.removeItem(SPEED_KEY); } catch (err) { /* this PC's storage is off */ } sliders(); });
   const mk = box.appendChild(document.createElement('button')); mk.className = 'copy'; mk.dataset.id = 'make-pictures'; mk.textContent = 'Make brush pictures'; mk.addEventListener('pointerdown', (e) => { e.preventDefault(); closePop(); makePictures(); }); // owner 5 Dec: he makes the brush pictures himself
   const exp = box.appendChild(document.createElement('button')); exp.className = 'copy'; exp.dataset.id = 'export'; exp.textContent = 'Export tools and brushes'; // owner 3 Dec: the tools and brushes as he arranged them, to paste back
   exp.addEventListener('pointerdown', (e) => { e.preventDefault(); if (box.querySelector('.export')) return;
@@ -406,6 +411,8 @@ function closePop(from = 0) { // popup level `from` and every level after it (0:
   levels.length = Math.min(levels.length, from); if (!from) { pop.classList.add('hide'); pop.classList.remove('dark'); popFor = null; }
   for (let i = buttons.length - 1; i >= 0; i--) if (buttons[i].inPop && !buttons[i].b.isConnected) buttons.splice(i, 1);
 }
+const opensRight = (r) => r.left < innerWidth / 2; // a popup opens on the side of its button with the most screen (owner 5 Dec: the buttons left of the paper open to the right)
+const roomBeside = (el) => { const r = (el.closest('.popbox') || el).getBoundingClientRect(); return opensRight(r) ? innerWidth - r.right : r.left; }; // the screen's width on the side a popup opens
 function openPop(anchor, fill, dark) {
   const parent = anchor.closest('.popbox'), k = parent ? +parent.dataset.level + 1 : 0;
   if (levels[k] === anchor) { if (!k) closePop(); return; } // a second tap on the menu's own button closes it; on a button inside, what it opened stays open (as Windows submenus)
@@ -414,7 +421,7 @@ function openPop(anchor, fill, dark) {
   const n0 = buttons.length; fill(box); for (let i = n0; i < buttons.length; i++) buttons[i].inPop = true;
   const r = anchor.getBoundingClientRect(), side = (parent || anchor).getBoundingClientRect(), a = { left: side.left, right: side.right, top: r.top, height: r.height }, p = box.getBoundingClientRect(), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 10; // a popup sits beside its parent popup's edge, level with its button
   let x, y; const arrow = document.createElement('div'); arrow.className = 'arrow'; arrow.dataset.level = k; pop.appendChild(arrow);
-  { const toRight = a.left < innerWidth / 2; x = toRight ? a.right + g * 1.6 : a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); // every button sits in a column (owner 3 Dec: the palette a column too), so its popup opens to its side; a button on the left opens its popup to its right
+  { const toRight = opensRight(a); x = toRight ? a.right + g * 1.6 : a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); // every button sits in a column (owner 3 Dec: the palette a column too), so its popup opens to its side; a button on the left opens its popup to its right
     arrow.className = 'arrow ' + (toRight ? 'left' : 'right'); Object.assign(arrow.style, { left: (toRight ? a.right + g * 1.6 : a.left - g * 1.6) + 'px', top: (a.top + a.height / 2) + 'px' }); }
   const fit = Math.min(1, (innerWidth - 2 * g) / p.width, (innerHeight - 2 * g) / p.height); // owner 4 Dec: the palettes popup went past the screen's left edge: every popup stays on screen, shrunk if bigger than it
   x = Math.min(innerWidth - p.width * fit - g, Math.max(g, x)); y = Math.min(innerHeight - p.height * fit - g, Math.max(g, y));
@@ -528,7 +535,7 @@ const PER_LINE = 10; // brushes a line in the popup at most; a longer row goes o
 function openBrushes(anchor) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
   const t = toolOf(st.tool), chosen = presetOf(st.tool), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 8, bb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
   const n = Math.max(1, Math.min(PER_LINE, Math.max(...t.rows.map((r) => r.length)))), lines = t.rows.reduce((k, r) => k + Math.max(1, Math.ceil(r.length / PER_LINE)), 0);
-  const w = Math.floor(Math.min(2 * bb, ((anchor.closest('.popbox') || anchor).getBoundingClientRect().left - 8 * g - (n - 1) * g) / n, (innerHeight - 4 * g - (lines - 1) * g - t.rows.length * 1.4 * g) / lines)); // owner 3 Dec: twice a button's width (four times its area), less if the screen has no room
+  const w = Math.floor(Math.min(2 * bb, (roomBeside(anchor) - 8 * g - (n - 1) * g) / n, (innerHeight - 4 * g - (lines - 1) * g - t.rows.length * 1.4 * g) / lines)); // owner 3 Dec: twice a button's width (four times its area), less if the screen has no room
   t.rows.forEach((ids, r) => { const line = box.appendChild(document.createElement('div')); line.className = 'brushrow'; line.dataset.row = r; line.style.maxWidth = (PER_LINE * w + (PER_LINE - 1) * g) + 'px'; line.style.minWidth = (n * w + (n - 1) * g) + 'px';
     ids.forEach((id) => { const p = PRESETS.get(id);
       const b = makeBtn(line, 'brush-' + t.rows.flat().indexOf(id), brushPicture(p), (e) => press(e, b, () => { st.brush[t.tool] = id; closePop(); chooseBrush().then(refresh); refresh(); }, (under) => moveBrush(t, id, under)), p === chosen ? 'chosen' : '');
@@ -661,16 +668,16 @@ function sizePots() { // all the palette's colours fit in the palette column
 }
 // The right-hand column in groups, a bigger gap between them (owner 4 Dec: a better order): the settings at the top right (owner 3 Dec); painting; the page; undo; the pictures
 guideBtn.classList.add('hide'); // owner 5 Dec: the add-picture button hidden, its room to the others
-const COLUMN = [['exit'], ['speed'], ['tools', 'size', 'pick'], ['pages', 'guide'], ['undo'], ['new', 'gallery', 'delete']];
+const COLUMN = [['exit', 'speed'], ['tools', 'size', 'pick', 'undo'], ['pages', 'guide', 'gallery'], ['new', 'delete']], GROUP_GAP = 4; // owner 5 Dec: the left buttons in these groups, set apart by GROUP_GAP gaps
 COLUMN.forEach((group, k) => group.forEach((id, i) => { const b = right.querySelector(`[data-id="${id}"]`); b.classList.toggle('group', k > 0 && i === 0); right.appendChild(b); }));
 function layout() {
-  const vw = innerWidth, vh = innerHeight, n0 = [...right.children].filter((x) => !x.classList.contains('hide')).length, b = Math.floor(Math.min(vh * 0.085, vw * 0.06, vh / (n0 + 0.1 * (n0 + COLUMN.length + 3 + 2)))), g = Math.round(b * 0.1), np = pots.length, pb = Math.min(Math.round(b * 1.25), Math.max(b, Math.ceil((vh - 2 * g - b - np * g) / np / POT_FIT))); // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed; the right-hand column fits the screen with all its buttons and gaps (owner 3 Dec); the buckets' column as wide as their height allows them to grow, up to a quarter wider (owner 4 Dec).
+  const vw = innerWidth, vh = innerHeight, n0 = [...right.children].filter((x) => !x.classList.contains('hide')).length, b = Math.floor(Math.min(vh * 0.085, vw * 0.06, vh / (n0 + 0.1 * (n0 + (COLUMN.length - 1) * (GROUP_GAP - 1) + 2)))), g = Math.round(b * 0.1), np = pots.length, pb = Math.min(Math.round(b * 1.25), Math.max(b, Math.ceil((vh - 2 * g - b - np * g) / np / POT_FIT))); // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed; the right-hand column fits the screen with all its buttons and gaps (owner 3 Dec); the buckets' column as wide as their height allows them to grow, up to a quarter wider (owner 4 Dec).
   const root = document.documentElement.style; root.setProperty('--b', b + 'px'); root.setProperty('--g', g + 'px'); root.setProperty('--pb', pb + 'px');
   root.setProperty('--ro', RING.off * b + 'px'); root.setProperty('--rw', RING.w * b + 'px'); root.setProperty('--up', RING.up);
   const n = toolLayout.length, tb = Math.min(b, Math.floor((vh - (n + 3) * g) / n)); root.setProperty('--tb', tb + 'px'); // owner 3 Dec: the tools in one column, smaller if the screen is short (its popup, gaps and edge included)
-  right.style.right = g + 'px';
-  Object.assign(bottom.style, { right: (2 * g + b) + 'px', top: g + 'px', bottom: g + 'px', width: pb + 'px' });
-  const x0 = g, x1 = vw - 3 * g - b - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
+  right.style.left = g + 'px'; // owner 5 Dec: the buttons left of the paper, only the palette on its right
+  Object.assign(bottom.style, { right: g + 'px', top: g + 'px', bottom: g + 'px', width: pb + 'px' });
+  const x0 = 2 * g + b, x1 = vw - 2 * g - pb, y0 = g, y1 = vh - g, [rx, ry, rw, rh] = paperShown(), s = Math.min((x1 - x0) / rw, (y1 - y0) / rh); // the part of the paper shown, as big as the room allows
   const ax = x0 + (x1 - x0 - rw * s) / 2, ay = y0 + (y1 - y0 - rh * s) / 2; // the shown part's top left on screen
   Object.assign(zoom, { ax, ay, aw: rw * s, ah: rh * s, rx, ry, s, z: 1, x: 0, y: 0 }); placePaper();
   closePop(); refresh();
@@ -1049,7 +1056,7 @@ window.__cb = { get lastFill() { return lastFill; }, holdStep: HOLD_STEP, CW, CH
   shown(x, y) { const X = Math.round(x), Y = Math.round(y); if (X < 0 || Y < 0 || X >= CW || Y >= CH) return [0, 0, 0]; const i = (Y * CW + X) * 4, d = screen.data; return [d[i], d[i + 1], d[i + 2]]; }, // what the paper shows there
   palIndex(n) { return PALETTES.findIndex((p) => p.name === n); }, color() { return colorOf(st.color).map((v) => Math.round(v * 255)); }, pal(i) { return PALETTES[i] && PALETTES[i].colors; },
   tools: () => toolLayout.map((t) => [t.tool, t.rows.flat()]), toolId, brushReady, brushId: () => brushFor && brushFor.id, // the tools and brushes, and the brush ready to paint
-  size: () => brush && KritaBrush.sizeOf(brush, assets), opacity: () => brush && brush.opacity.value, speedCurve: () => ({ ...KritaBrush.speedCurve }), // the chosen brush's size and opacity now; the speed settings
+  size: () => brush && KritaBrush.sizeOf(brush, assets), opacity: () => brush && brush.opacity.value, speedCurve: () => ({ ...KritaBrush.speedCurve }), speedSettings: () => KritaBrush.speedSettings.map((x) => [...x]), pressureAt: (v) => KritaBrush.pressureAt(v), // the chosen brush's size and opacity now; the speed settings
   brushValue: () => brush && { diameter: brush.tip.gen.diameter, ratio: brush.tip.gen.ratio, spacing: brush.tip.spacing, autoSpacingCoeff: brush.tip.autoSpacingCoeff, opacity: brush.opacity.value, flow: brush.flow.value, spray: !!brush.spray, scatter: !!(brush.scatter.on && (brush.scatterX || brush.scatterY)), density: brush.tip.density, randomness: brush.tip.randomness, dye: !!brush.dye, glaze: !!brush.glaze }, // the brush as made, to compare with the tools page it was chosen on
   outline: () => ({ id: outline.id, mode: outline.mode, filling, frame: outline.frame }), area: (x, y) => outline.area ? outline.area[Math.round(y) * CW + Math.round(x)] : 0, paper: PAPER, // the outline picture, its mode and areas
   count: async () => ((await req('readonly', (s) => s.getAll())) || []).length };

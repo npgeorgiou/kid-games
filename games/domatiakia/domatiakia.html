@@ -14,7 +14,7 @@
   #groups button{width:var(--group,84px);height:var(--group,84px);flex:none;border-radius:12px;border:none;background:#d9c4a3;padding:4px;display:grid;grid-template-columns:1fr 1fr;place-items:center;transition:transform .15s ease-out}
   #groups button.on{background:#f6ecd9;transform:scale(1.06);box-shadow:0 4px 10px rgba(0,0,0,.35)} #groups img{width:calc(var(--group,84px)/2 - 6px);height:calc(var(--group,84px)/2 - 6px);object-fit:contain}
   #grid{flex:1;background:#f6ecd9;border-radius:12px;display:grid;align-content:start;gap:8px;padding:8px;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:none}
-  #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:pan-y;-webkit-user-drag:none}
+  #grid img{width:100%;aspect-ratio:1;object-fit:contain;touch-action:none;-webkit-user-drag:none}
   #bar{z-index:2;position:fixed;inset:0;pointer-events:none}   /* owner 3 Dec, his sketch: the buttons in the four corners, over the room */
   #bar .group{position:absolute;display:flex;gap:8px;pointer-events:auto} #bar .tl{left:24px;top:24px} #b-exit{margin-right:24px} #bar svg[data-icon="at-icons/doorway_exit"]{transform:scaleX(-1)}   /* owner 4 Dec: its arrow the other way */ #bar .tr{top:24px;right:calc(var(--shelf-w) + 24px)}   /* owner 4 Dec: a bit more margin, 24 px (the guide's step) */
   #bar .br{bottom:24px;right:calc(var(--shelf-w) + 24px)}
@@ -7387,6 +7387,7 @@ const IN = 0.087;                      // inner face of the wall pieces, from th
 const WALL_H = 2.7;                    // wall height (pack)
 const DADO_Y = 0.9;                    // the dado rail height: the lower wall finish zone is below 0.9 m (pack README)
 const HOLES = [{wall:"A",u0:2.5,u1:3.5,y0:0.9,y1:2.1},{wall:"B",u0:3.05,u1:3.95,y0:0,y1:2.1}];   // window and door holes (pack shell code)
+const TAP_SLOP = 8;   // px a finger may move and still tap (turn an item) or not yet choose between scrolling the shelf and carrying
 const LIFT = 0.04, FLIGHT_MS = 180;    // a held item floats this much; flights take this long (game)
 const SHELF_FLIGHT_MS = 450;           // an item's picture flying back to the shelf (by eye: seen on its way)
 // the owner's look (owner 3 Dec: "sliders to try and pick the look"; owner 4 Dec: his final picks, "hardcode them and remove settings button")
@@ -7846,16 +7847,21 @@ const surfRect = (c,s)=>{ const r=c.surfaces[s].rect; return {x0:r[0],x1:r[0]+r[
 // SECTION: PLACES -- free spots, snapping (the pack builder's rules), nearest free spot
 const TOL = 0.001, overlap=(a0,a1,b0,b1)=>a0<b1-TOL&&b0<a1-TOL, clamp=THREE.MathUtils.clamp;
 const snap = (v,step,origin=0)=>origin+Math.round((v-origin)/step)*step;
+// a thing's box in the room: the pack's width, depth and height around its base (a wall thing from the wall out)
+function boxOf(it,pl){ const t={uid:it.uid,id:it.id,...pl}, c=C(t), p=pose(t);
+  if(t.at==="wall"){ const w=c.footprint[0]/2, d=c.footprint[1], h=c.height/2; return t.wall==="A"? [[p.x-w,p.x+w],[p.y-h,p.y+h],[p.z,p.z+d]] : [[p.x,p.x+d],[p.y-h,p.y+h],[p.z-w,p.z+w]]; }
+  const k=half(c,p.r); return [[p.x-k.x,p.x+k.x],[p.y,p.y+c.height],[p.z-k.z,p.z+k.z]]; }
+function carriersOf(pl){ const out=[]; for(let p=pl.at==="surface"?byUid(pl.parent):null; p; p=p.at==="surface"?byUid(p.parent):null) out.push(p); return out; }
+// a place is free when no other thing shares its space, whatever each stands on or hangs from (owner 5 Dec: "I am able to put some objects
+// inside each other"), and a wall thing keeps clear of the window and door; rugs lie under everything; a thing and what carries it or what it
+// carries are never compared (it stands on their top)
 function free(it,pl){
   const c=C(it);
   if(pl.at==="wall"){ const w=c.footprint[0]/2, h=c.height/2, m=B.OPENING_MARGIN;
-    if(HOLES.some(o=>o.wall===pl.wall&&overlap(pl.u-w,pl.u+w,o.u0-m,o.u1+m)&&overlap(pl.y-h,pl.y+h,o.y0-m,o.y1+m))) return false;
-    return placed.every(q=>q===it||q.at!=="wall"||q.wall!==pl.wall||!(overlap(pl.u-w,pl.u+w,q.u-C(q).footprint[0]/2,q.u+C(q).footprint[0]/2)&&overlap(pl.y-h,pl.y+h,q.y-C(q).height/2,q.y+C(q).height/2))); }
+    if(HOLES.some(o=>o.wall===pl.wall&&overlap(pl.u-w,pl.u+w,o.u0-m,o.u1+m)&&overlap(pl.y-h,pl.y+h,o.y0-m,o.y1+m))) return false; }
   if(isRug(c)) return true;
-  const h=half(c,pl.r);
-  return placed.every(q=>{ if(q===it||q.at!==pl.at||isRug(C(q))) return true;
-    if(pl.at==="surface"&&(q.parent!==pl.parent||q.s!==pl.s)) return true;
-    const k=half(C(q),q.r); return !(overlap(pl.x-h.x,pl.x+h.x,q.x-k.x,q.x+k.x)&&overlap(pl.z-h.z,pl.z+h.z,q.z-k.z,q.z+k.z)); });
+  const mine=boxOf(it,pl), skip=[...family(it),...carriersOf(pl)];
+  return placed.every(q=>skip.includes(q)||isRug(C(q))||!boxOf(q,q).every(([a0,a1],k)=>overlap(a0,a1,mine[k][0],mine[k][1])));
 }
 // snap a wished-for place the pack builder's way and keep it inside its floor, top or wall; null when it cannot be there
 function snapPlace(it,pl){
@@ -7909,8 +7915,10 @@ function placeAt(it,cx,cy){
 const shelf=document.getElementById("shelf"), grid=document.getElementById("grid");
 const icon = id=>"data:image/png;base64,"+DATA.icons[id];
 let group="Kitchen";
-// the shelf scrolls like a list (owner 3 Dec): a finger moving up or down scrolls it (the browser's own pan, touch-action: pan-y, which
-// cancels the pick-up); a finger moving sideways out to the room carries the item (standard technique for scroll lists with drag-out items)
+// the shelf scrolls like a list (owner 3 Dec), and a finger on an item holds its copy at once (owner 5 Dec). Standard technique for scroll lists
+// with drag-out items (a touch slop, then the direction decides, as Android's list views do):
+// 1. a finger on an item shows the item's copy under it at once;
+// 2. once it has gone TAP_SLOP px, mostly up or down (owner 5 Dec: "kind of vertical") it scrolls the shelf and the copy goes; mostly sideways it carries the copy.
 // the shelf's order (owner 4 Dec: "order them from biggest to smallest, inside their own sub categories"): by the pack's placement kind
 // (furniture on the floor, rugs, wall things, things for tops), then by size (the catalog's box: footprint times height), biggest first
 const SHELF_KINDS = ["Floor","Rug","Wall","Surface"], itemSize = e=>e.footprint[0]*e.footprint[1]*e.height;
@@ -7952,7 +7960,8 @@ async function itemShot(id){ await loadModel(id); const o=instance(id), cam=came
   renderer.setScissorTest(false); renderer.setClearAlpha(alpha); renderer.setViewport(0,0,r.width,r.height); shotScene.remove(o); render();
   return {src:c.toDataURL(), w, h:hgt, ax:(pivot.x-cam.left)*perM, ay:(cam.top-pivot.y)*perM}; }
 function holdPicture(id,x,y){ if(id===null){ held.hidden=true; return; } held.dataset.at=JSON.stringify([x,y]);
-  if(held.dataset.id!==id){ held.dataset.id=id; held.hidden=true; itemShot(id).then(p=>{ if(held.dataset.id!==id) return; held.shot=p; held.src=p.src; placeHeld(); }); return; }
+  const key=id+" "+look.theme;   // the copy is drawn in the room's theme now (owner 5 Dec), again when either changes
+  if(held.dataset.key!==key){ held.dataset.key=key; held.dataset.id=id; held.hidden=true; itemShot(id).then(p=>{ if(held.dataset.key!==key) return; held.shot=p; held.src=p.src; placeHeld(); }); return; }
   placeHeld(); }
 function placeHeld(){ const p=held.shot, [x,y]=JSON.parse(held.dataset.at); if(!p) return;
   Object.assign(held.style,{left:x-p.ax+"px", top:y-p.ay+"px", width:p.w+"px", height:p.h+"px"}); held.hidden=false; }
@@ -8001,7 +8010,7 @@ let drag=null, hover=null, landing=null;
 function startNew(id,ev){
   if(drag) return; ev.preventDefault();
   const it={uid:nextUid++,id,r:0}; setPlace(it,C(it).placement==="Wall"?{at:"wall",wall:"A",u:W/2,y:1.5}:{at:"floor",x:W/2,z:D/2,r:0});
-  drag={it,isNew:true,before:snapshot(),home:null,sx:ev.clientX,sy:ev.clientY,moved:false,loose:true,off:{x:0,y:0}}; sPick();
+  drag={it,isNew:true,before:snapshot(),home:null,sx:ev.clientX,sy:ev.clientY,moved:false,loose:true,off:{x:0,y:0}}; sPick(); holdPicture(id,ev.clientX,ev.clientY);
   loadModel(id);                                             // loads while the finger moves; drawn only once it is in the room (pointermove)
 }
 renderer.domElement.addEventListener("pointerdown",ev=>{
@@ -8011,9 +8020,14 @@ renderer.domElement.addEventListener("pointerdown",ev=>{
         off:{x:(s.x+1)/2*r.width+r.left-ev.clientX, y:(1-s.y)/2*r.height+r.top-ev.clientY}};      // the finger keeps its spot on the item
   sPick(); render();
 });
+let shelfScroll=null;   // a finger scrolling the shelf: where it started and the shelf's scroll then
 addEventListener("pointermove",ev=>{
+  if(shelfScroll){ grid.scrollTop=shelfScroll.top-(ev.clientY-shelfScroll.y); return; }
   if(!drag){ if(ev.pointerType==="mouse"){ const h=itemUnder(ev.clientX,ev.clientY), n=h?h.it:null; if(n!==hover){ hover=n; render(); } } return; }
-  if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>8) drag.moved=true; if(!drag.moved) return;
+  if(!drag.moved){ const dx=ev.clientX-drag.sx, dy=ev.clientY-drag.sy;
+    if(Math.hypot(dx,dy)<=TAP_SLOP){ if(drag.isNew) holdPicture(drag.it.id,ev.clientX,ev.clientY); return; }
+    if(drag.isNew&&Math.abs(dy)>Math.abs(dx)){ shelfScroll={y:drag.sy,top:grid.scrollTop}; drag=null; holdPicture(null); grid.scrollTop=shelfScroll.top-dy; return; }
+    drag.moved=true; }
   drag.x=ev.clientX; drag.y=ev.clientY; drag.over=overShelf(ev.clientX,ev.clientY);
   const pl=drag.over?null:placeAt(drag.it,ev.clientX+drag.off.x,ev.clientY+drag.off.y);
   if(pl){ setPlace(drag.it,pl); if(!placed.includes(drag.it)){ placed.push(drag.it); makeObj(drag.it); } drag.loose=false; }
@@ -8034,12 +8048,12 @@ function endDrag(){
 }
 // a tap on an empty wall or the floor brings its next finish, round and round (owner 3 Dec); a moving finger is no tap
 let roomTap=null;
-function tapRoom(ev){ const t=roomTap; roomTap=null; if(!t||ev.type!=="pointerup"||Math.hypot(ev.clientX-t.x,ev.clientY-t.y)>8) return;
+function tapRoom(ev){ const t=roomTap; roomTap=null; if(!t||ev.type!=="pointerup"||Math.hypot(ev.clientX-t.x,ev.clientY-t.y)>TAP_SLOP) return;
   setRay(ev.clientX,ev.clientY); const hit=ray.intersectObjects(room.children,true)[0]; if(!hit) return;
   let o=hit.object; while(o&&!o.userData.piece) o=o.parent; const id=o&&o.userData.piece;
   const key=/^Floor_/.test(id)?"floor":/^(Wall_|Trim_)/.test(id)?"wall":null; if(!key) return;   // the window and the door are neither
   const list=key==="floor"?DATA.floorFinishes:DATA.wallFinishes; sTurn(); changeLook({[key]:list[(list.indexOf(look[key])+1)%list.length]}); }
-addEventListener("pointerup",ev=>{ endDrag(); tapRoom(ev); }); addEventListener("pointercancel",ev=>{ endDrag(); tapRoom(ev); });
+addEventListener("pointerup",ev=>{ shelfScroll=null; endDrag(); tapRoom(ev); }); addEventListener("pointercancel",ev=>{ shelfScroll=null; endDrag(); tapRoom(ev); });
 const sliding=new Set();
 function slideTo(it,from=it.obj&&it.obj.position.clone()){ if(!it.obj||!from){ render(); return; } sliding.add(it); const to=(sync(it),it.obj.position.clone()), t0=performance.now();
   const step=now=>{ const [t,e]=flight(now,t0,FLIGHT_MS);
@@ -8223,7 +8237,7 @@ addEventListener("resize",()=>{ layout(); render(); });
 // SECTION: TEST VIEW -- read-only answers for the tests: where things are on screen and what the room holds
 window.__dm = {
   ready:false,
-  items:()=>placed.map(p=>({uid:p.uid,id:p.id,at:p.at,on:p.at==="surface"?byUid(p.parent).id:null,wall:p.wall||null,r:p.r,pos:pose(p),shown:!!p.obj})),
+  items:()=>placed.map(p=>({uid:p.uid,id:p.id,at:p.at,on:p.at==="surface"?byUid(p.parent).id:null,parent:p.at==="surface"?p.parent:null,wall:p.wall||null,r:p.r,pos:pose(p),shown:!!p.obj})),
   look:()=>({...look}), floorRepeat:()=>DATA.periods[FLOOR_COVER.coverSlice.value]*FLOOR_PATTERN_SCALE*FLOOR_COVER.coverScale.value, floorCover:()=>FLOOR_COVER.coverDepth.value, floorSlice:()=>FLOOR_COVER.coverSlice.value, canUndo:()=>undoStack.length>0, canRedo:()=>redoStack.length>0,
   screenOf:(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).project(camera), r=renderer.domElement.getBoundingClientRect(); return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]; },
   topOf:(uid,s=0)=>{ const p=byUid(uid), c=C(p), q=pose(p), rr=surfRect(c,s), o=turnXZ((rr.x0+rr.x1)/2,(rr.z0+rr.z1)/2,q.r); return [q.x+o.x,q.y+c.surfaces[s].height,q.z+o.z]; },

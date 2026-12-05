@@ -81,7 +81,7 @@ Every check passes. A commit that changes the game must name its flow (`Flow: el
 
 ## Now
 
-His final Krita brush set in tools and brush rows he arranges, on plain paper; every brush paints the size circle's width, in six sizes. Wet brushes are Krita's colour smudge at his colour rate per brush; markers paint as Krita's. Pressure is the finger's speed, in steps a finger can hold; a finger fast enough to press nothing ends the stroke. Outline pictures with lock and fill, palettes, gallery with download and delete, zoom (Ctrl + wheel, two fingers). Brush pictures are painted by the game, or made by him (settings, Make brush pictures).
+His final Krita brush set in tools and brush rows he arranges, on plain paper; every brush paints the size circle's width, in six sizes. Wet brushes are Krita's colour smudge at his colour rate per brush; markers paint as Krita's. Pressure is the finger's speed, in his six equal stairs (his settings are the defaults; Return to default in the settings brings them back); a finger past "Lowest reached at" lifts the brush until it is lifted. Buttons left of the paper in his groups, the palette on its right. Outline pictures with lock and fill, palettes, gallery with download and delete, zoom (Ctrl + wheel, two fingers). Brush pictures are painted by the game, or made by him (settings, Make brush pictures).
 
 ## Open
 

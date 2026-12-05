@@ -68,6 +68,25 @@ def rule_breaks(q):  # floor things never overlap (rugs may), everything stays i
             if abs(pa['x'] - pb['x']) < ha[0] + hb[0] - 0.002 and abs(pa['z'] - pb['z']) < ha[1] + hb[1] - 0.002: bad.append('%s overlaps %s' % (a['id'], b2['id']))
     for i in its:
         if i['at'] == 'wall' and not (0.3 - 1e-6 <= i['pos']['y'] <= 2.4 + 1e-6): bad.append('%s hangs at %.2f m' % (i['id'], i['pos']['y']))
+    # owner 5 Dec: "I am able to put some objects inside each other": no two things share space, whatever they stand on or hang from
+    # (a thing on a top stands on its own carrier, so a carrier and what it carries are never compared; boxes from the pack's catalog: width,
+    # depth and height around the base, a wall thing from the wall out)
+    by = {i['uid']: i for i in its}
+    def carriers(i):
+        out = set()
+        while i.get('parent') is not None: out.add(i['parent']); i = by[i['parent']]
+        return out
+    def box(i):
+        c, p = cats[i['id']], i['pos']
+        if i['at'] == 'wall':
+            w, d, h = c['footprint'][0] / 2, c['footprint'][1], c['height'] / 2
+            return ((p['x'] - w, p['x'] + w), (p['y'] - h, p['y'] + h), (p['z'], p['z'] + d)) if i['wall'] == 'A' else ((p['x'], p['x'] + d), (p['y'] - h, p['y'] + h), (p['z'] - w, p['z'] + w))
+        hx, hz = footprint(c, p['r']); return ((p['x'] - hx, p['x'] + hx), (p['y'], p['y'] + c['height']), (p['z'] - hz, p['z'] + hz))
+    solid = [i for i in its if cats[i['id']]['placement'] != 'Rug']
+    for k, a in enumerate(solid):
+        for b2 in solid[k + 1:]:
+            if b2['uid'] in carriers(a) or a['uid'] in carriers(b2): continue
+            if all(x0 < y1 - 0.002 and y0 < x1 - 0.002 for (x0, x1), (y0, y1) in zip(box(a), box(b2))): bad.append('%s is inside %s' % (a['id'], b2['id']))
     return bad
 
 # SECTION: FLOWS
@@ -87,6 +106,23 @@ def f_whole_game(q):
     pic = next(e for e in q.query_selector_all('#grid img') if e.get_attribute('data-id') in fl and e.bounding_box()['y'] > g['y'] and e.bounding_box()['y'] + e.bounding_box()['height'] < g['y'] + g['height'])
     r = pic.bounding_box(); finger(q, (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2), scr(q, [1.0, 0, 3.0])); got = [i['id'] for i in items(q)]
     report(got == [pic.get_attribute('data-id')], 'a finger drags an item out of the scrolled shelf', got)
+    # owner 5 Dec: "make it that vertical (kind of vertical) moves scroll, and horizontal (kind of horizontal) drag": a finger mostly up, drifting a little sideways, scrolls and takes nothing
+    top0 = q.evaluate("()=>document.querySelector('#grid').scrollTop"); finger(q, (mid[0] - 60, mid[1]), (mid[0] + 60, mid[1] - 160)); top1 = q.evaluate("()=>document.querySelector('#grid').scrollTop")
+    report(top1 - top0 > 100 and len(items(q)) == 1, 'a kind-of-vertical finger on the shelf scrolls it, takes nothing', 'scrolled %d px, items in the room %d' % (top1 - top0, len(items(q))))
+    # owner 5 Dec: "dragging starts a dragged object copy immediately, not after some distance": the copy is under the finger as soon as it touches
+    pic = next(e for e in q.query_selector_all('#grid img') if e.bounding_box()['y'] > g['y'] and e.bounding_box()['y'] + e.bounding_box()['height'] < g['y'] + g['height'])
+    r = pic.bounding_box(); cdp = q.context.new_cdp_session(q); cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': r['x'] + r['width'] / 2, 'y': r['y'] + r['height'] / 2}]})
+    q.wait_for_timeout(150); copy = q.evaluate("(id)=>[...document.querySelectorAll('img.fly')].some(e=>!e.hidden&&e.dataset.id===id)", pic.get_attribute('data-id'))
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); q.wait_for_timeout(250); cdp.detach()
+    report(copy and len(items(q)) == 1, 'a finger on a shelf item shows its copy at once, before moving', 'copy shown %s, items in the room %d' % (copy, len(items(q))))
+    # owner 5 Dec: "the dragged items dont have the current theme in the drag preview": after another theme, the same item's copy is drawn again in it
+    def copy_of(el):
+        r = el.bounding_box(); c = q.context.new_cdp_session(q); c.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': r['x'] + r['width'] / 2, 'y': r['y'] + r['height'] / 2}]})
+        q.wait_for_function("(id)=>[...document.querySelectorAll('img.fly')].some(e=>!e.hidden&&e.dataset.id===id)", arg=el.get_attribute('data-id'), timeout=3000)
+        src = q.evaluate("(id)=>[...document.querySelectorAll('img.fly')].find(e=>!e.hidden&&e.dataset.id===id).src", el.get_attribute('data-id'))
+        c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); q.wait_for_timeout(250); c.detach(); return src
+    before = copy_of(pic); tap(q, '#b-theme'); q.mouse.click(*scr(q, [0.5, 2.2, 0.09])); q.wait_for_timeout(300); q.keyboard.press('Escape'); after = copy_of(pic)
+    report(before != after, 'after another theme a shelf item\'s copy is in that theme', 'copy changed %s' % (before != after))
     drag(q, grab_point(q, items(q)[0]), (g['x'] + g['width'] / 2, g['y'] + g['height'] / 2)); q.wait_for_timeout(300)   # taken away: back onto the shelf
     # owner 4 Dec: "couch and bin button, remove them"
     report(not q.query_selector('#b-all') and not q.query_selector('#b-clear') and not items(q), 'no couch or bin button', len(items(q)))
@@ -205,8 +241,10 @@ def f_whole_game(q):
 
 def f_random_play(q):  # seeded: items from random groups dropped at random spots, random taps; the rules hold after every move
     rnd = random.Random(7); ids = q.evaluate("()=>DATA.items.filter(e=>e.placement!=='Wall').map(e=>e.id)"); worst = []
+    hung = q.evaluate("()=>DATA.items.filter(e=>e.placement==='Wall').map(e=>e.id)"); IN = q.evaluate("()=>IN")
     for m in range(14):
-        if rnd.random() < 0.7 or not items(q): place(q, rnd.choice(ids), [rnd.uniform(0.3, 3.7), 0, rnd.uniform(0.3, 3.7)])
+        if rnd.random() < 0.25: place(q, rnd.choice(hung), rnd.choice([[rnd.uniform(0.5, 3.5), rnd.uniform(0.3, 1.2), IN], [IN, rnd.uniform(0.3, 1.2), rnd.uniform(0.5, 3.5)]]))  # owner 5 Dec: wall things low, over what stands below
+        elif rnd.random() < 0.7 or not items(q): place(q, rnd.choice(ids), [rnd.uniform(0.3, 3.7), 0, rnd.choice([rnd.uniform(0.3, 1.2), rnd.uniform(0.3, 3.7)])])
         else: tap_item(q, rnd.choice(items(q)))
         worst += rule_breaks(q)
     report(not worst, 'random play keeps the placement rules', '%d items, %s' % (len(items(q)), worst[:3]))

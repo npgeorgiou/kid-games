@@ -1139,8 +1139,21 @@ const KritaBrush = (() => {
   // tick(t) each frame (the airbrush), shown(view) draws what changed, end() finishes it.
   const BAND = 16;  // rows a shown box spans at most
   const SPEED_REACH = 30;  // px of finger travel the speed is smoothed over
-  const SPEED_CURVE = { from: 8700, to: 15000, low: 0, ease: 1.2, steps: 4 };  // his own settings (owner 2 Dec export)  // owner 1 Dec: full pressure up to `from` px/s, the lowest from `to` on, a smooth step between (smoothstep, flat at both ends), its way through bent by `ease` (t^ease: above 1 the drop starts more gently); he sets them on the tools page
-  const SPEED_SETTINGS = [['from', 'Drop starts at (px/s)', 0, 15000, 100], ['to', 'Lowest reached at (px/s)', 100, 15000, 100], ['low', 'Lowest pressure', 0, 1, 0.05], ['ease', 'Gentle start', 0.3, 4, 0.1], ['steps', 'Pressure steps (0: smooth)', 0, 8, 1]];  // his sliders for them: key, label, lowest, highest, step
+  // Pressure from speed, in four parts (owner 1 Dec; stairs and lift owner 5 Dec):
+  // 1. reach: how far the speed is from `from` (full pressure) to `to` (the lowest), 0 to 1, bent by `ease` (t^ease: above 1 the drop starts more gently).
+  // 2. stairs: `steps` equal stairs a finger can hold (0: smooth), each a smooth climb flat at both ends.
+  // 3. pressure: from full to `low` along a smoothstep of the stairs.
+  // 4. lift: a finger at `to` or faster has lifted the brush; the stroke paints no more until the finger is lifted, whatever `low` is.
+  const SPEED_CURVE = { from: 1700, to: 10100, low: 0, ease: 1, steps: 6 };  // his settings (owner 5 Dec), the defaults his reset button returns to
+  const SPEED_SETTINGS = [['from', 'Drop starts at (px/s)', 0, 15000, 100], ['to', 'Lowest reached at (px/s): faster lifts the brush', 100, 15000, 100], ['low', 'Lowest pressure', 0, 1, 0.05], ['ease', 'Gentle start', 0.3, 4, 0.1],
+    ['steps', 'Pressure stairs (0: smooth)', 0, 8, 1]];  // his sliders for them: key, label, lowest, highest, step
+  const speedReach = (v) => Math.min(1, Math.max(0, (v - SPEED_CURVE.from) / Math.max(1, SPEED_CURVE.to - SPEED_CURVE.from))) ** SPEED_CURVE.ease;
+  const smooth = (t) => t * t * (3 - 2 * t);
+  function pressureAt(v) {  // the pressure a finger moving at v px a second gives (parts 1 to 3)
+    let t = speedReach(v); const n = Math.round(SPEED_CURVE.steps || 0);
+    if (n > 0 && t < 1) { const i = Math.floor(t * n); t = (i + smooth(t * n - i)) / n; }
+    return 1 - (1 - SPEED_CURVE.low) * smooth(t);
+  }
   function stroke(layer, s, color, assets, pressure = 1) {
     const W = layer.width, H = layer.height, L = layer.data, dirty = [W, H, -1, -1], dirtyRows = new Int32Array(H * 2).fill(-1);  // the box changed since last shown, and each row's changed [first, last] pixel
     const markRow = (y, x0, x1) => {
@@ -1152,9 +1165,7 @@ const KritaBrush = (() => {
     const bySpeed = pressure === 'speed'; if (bySpeed) pressure = 1;
     let speed = null;  // px a second, smoothed over the last SPEED_REACH px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
     const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_REACH)); }
-      let t = Math.min(1, Math.max(0, ((speed || 0) - SPEED_CURVE.from) / Math.max(1, SPEED_CURVE.to - SPEED_CURVE.from))) ** SPEED_CURVE.ease;
-      const n = Math.round(SPEED_CURVE.steps || 0); if (n > 0 && t < 1) { const i = Math.floor(t * n), f = t * n - i, g = f * f * (3 - 2 * f); t = (i + g * g * (3 - 2 * g)) / n; } // owner 5 Dec: steps a finger can hold: each a flat stretch of speeds at one pressure, a quick rise to the next
-      return 1 - (1 - SPEED_CURVE.low) * t * t * (3 - 2 * t); };  // owner 1 Dec (the sudden-drop number was "unnatural": it moved which speeds drop): each number now moves one thing
+      return pressureAt(speed || 0); };
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed };
     const wash = (s.wash || s.dye) && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer; dye always (its passes are counted there: owner 2 Dec, every marker)
     const strokeLayer = wash ? new Uint8ClampedArray(W * H * 4) : null, maskLayer = wash && s.masking ? new Uint8Array(W * H) : null;  // the mask: alpha only (KisMaskingBrushRenderer's Alpha8 device)
@@ -1192,7 +1203,7 @@ const KritaBrush = (() => {
         const pressureNow = speedPressure(d, now - last.time); info.speed = Math.min(1, (speed || 0) / 30000);
         if (bySpeed) info.pressure = pressureNow;
         lastTime = now; last = info;
-        if (bySpeed && pressureNow <= 0) lifted = true; // owner 5 Dec: a finger fast enough to press nothing has lifted the brush: the stroke paints no more until the finger is lifted
+        if (bySpeed && speedReach(speed || 0) >= 1) lifted = true; // part 4
         if (lifted) return;
         if (held) { held.push(info); if (info.distance >= START_DELAY) release(pressureNow); return; }
         paint(info);
@@ -1313,5 +1324,5 @@ const KritaBrush = (() => {
     return { image: { w: c.width, h: c.height, px: x.getImageData(0, 0, c.width, c.height).data } };
   }
   const mixboxFrom = async b64 => useMixbox(await unzip('data:application/gzip;base64,' + b64));  // Mixbox's table as gzipped RGB bytes
-  return { fromPreset, stroke, prepare, warm, readGbr, readGih, useMixbox, mixboxFrom, modulateLightness, speedCurve: SPEED_CURVE, speedSettings: SPEED_SETTINGS, sizeOf, resize, useStrength, decodeAsset };
+  return { fromPreset, stroke, prepare, warm, readGbr, readGih, useMixbox, mixboxFrom, modulateLightness, speedCurve: SPEED_CURVE, speedSettings: SPEED_SETTINGS, pressureAt, sizeOf, resize, useStrength, decodeAsset };
 })();

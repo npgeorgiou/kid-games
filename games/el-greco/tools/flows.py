@@ -204,6 +204,7 @@ PAPER = {  # flow: (test paper, where it starts on the full paper); not named: 4
     'stickers': ('400x250', (600, 375)), 'gallery': ('400x250', (100, 375)), 'ctrl_z': ('800x120', (150, 240)),
     'load': ('400x420', (150, 240)), 'undo_all': ('640x384', (0, 0)),
     'delete': ('800x250', (150, 175)), 'delete_elsewhere': ('800x250', (150, 175)),
+    'speed_lift': ('820x200', (0, 0)),
     'picker': ('400x300', (250, 250)), 'picker_shows': ('500x200', (250, 200))}
 
 def f_test_paper(q):  # owner 21 Nov: tests on a smaller paper: the page takes its size from the address, and a stroke lands where it is drawn
@@ -224,16 +225,16 @@ def f_pal_keep_colours(q):  # owner 23 Nov 22:37, point 2: no palette colour dis
     report(not bad, 'buckets: every palette colour shown, white and black first', '; '.join(bad))
 FLOWS['pal_keep_colours'] = f_pal_keep_colours
 
-def f_pot_ring_inside(q):  # owner 23 Nov 22:37, point 3: the chosen bucket's ring never goes off the screen or under the paper; owner 3 Dec: the palette is a column right of the paper
+def f_pot_ring_inside(q):  # owner 23 Nov 22:37, point 3: the chosen bucket's ring never goes off the screen or under the paper; owner 3 Dec: the palette is a column right of the paper; owner 5 Dec: the buttons left of the paper, the palette alone on its right
     bad = []
     for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
         q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
         for c in pots_shown(q):
             tap(q, c); time.sleep(0.25)
-            r = q.evaluate("()=>{const e=document.querySelector('#bottom .pot.on'),k=e.getBoundingClientRect(),s=getComputedStyle(e),sc=k.width/e.offsetWidth,o=(parseFloat(s.outlineOffset)+parseFloat(s.outlineWidth))*sc,p=document.getElementById('paper').getBoundingClientRect(),b=document.getElementById('right').getBoundingClientRect();return [k.left-o,k.right+o,p.right,b.left,k.top-o,k.bottom+o,innerHeight]}")
-            if r[0] < r[2] or r[1] > r[3] or r[4] < 0 or r[5] > r[6]: bad.append('%dx%d %s: ring %d..%d (top %d bottom %d), paper ends %d, buttons start %d, screen %d' % (w, h, c, r[0], r[1], r[4], r[5], r[2], r[3], r[6]))
+            r = q.evaluate("()=>{const e=document.querySelector('#bottom .pot.on'),k=e.getBoundingClientRect(),s=getComputedStyle(e),sc=k.width/e.offsetWidth,o=(parseFloat(s.outlineOffset)+parseFloat(s.outlineWidth))*sc,p=document.getElementById('paper').getBoundingClientRect(),b=innerWidth;return [k.left-o,k.right+o,p.right,b,k.top-o,k.bottom+o,innerHeight]}")
+            if r[0] < r[2] or r[1] > r[3] or r[4] < 0 or r[5] > r[6]: bad.append('%dx%d %s: ring %d..%d (top %d bottom %d), paper ends %d, screen ends %d, screen %d' % (w, h, c, r[0], r[1], r[4], r[5], r[2], r[3], r[6]))
     q.set_viewport_size({'width': 1280, 'height': 800}); time.sleep(0.3)  # back to the screen the other steps are measured on
-    report(not bad, 'buckets: chosen ring stays between the paper and the buttons, on the screen', '%d wrong: %s' % (len(bad), bad[:3]))
+    report(not bad, 'buckets: chosen ring stays between the paper and the screen edge, on the screen', '%d wrong: %s' % (len(bad), bad[:3]))
 FLOWS['pot_ring_inside'] = f_pot_ring_inside
 
 
@@ -420,8 +421,10 @@ def f_columns(q):  # owner 4 Dec: "you have more space for the palette icons, an
     gaps = [round(b[1] - a[2]) for a, b in zip(col, col[1:])]; small = min(gaps) if gaps else 0
     groups = [[col[0][0]]]
     for (a, g) in zip(col[1:], gaps): groups[-1].append(a[0]) if g <= small + 1 else groups.append([a[0]])
-    report(used > 0.9 and len(groups) >= 3 and ['tools', 'size', 'pick'] in groups and ['new', 'gallery', 'delete'] in groups,
-           'columns: buckets fill their column; the buttons in groups', 'buckets use %d%% of the height; groups %s' % (used * 100, groups))
+    # owner 5 Dec: the left buttons in groups (exit, settings) (brush, size, undo) (pick drawing page, gallery) (new, delete), with bigger margins between them
+    big = min([g for g in gaps if g > small + 1] or [0])
+    report(used > 0.9 and groups == [['exit', 'speed'], ['tools', 'size', 'undo'], ['pages', 'gallery'], ['new', 'delete']] and big >= 3 * small,
+           'columns: buckets fill their column; the buttons in groups', 'buckets use %d%% of the height; groups %s, gaps %s' % (used * 100, groups, gaps))
 
 def f_buttons_apart(q):  # owner 3 Dec: the settings button sat in the wrong place, over the column's top button: no button covers another
     over = q.evaluate("()=>{const k=[...document.querySelectorAll('.bar .btn')].filter(e=>e.offsetParent).map(e=>[e.dataset.id,e.getBoundingClientRect()]),o=[];for(const [a,r] of k)for(const [b,t] of k)if(a<b&&r.left<t.right&&t.left<r.right&&r.top<t.bottom&&t.top<r.bottom)o.push(a+'/'+b);return o}")
@@ -913,7 +916,8 @@ def choose(q, tool, k):  # his tool, then its brush k in the brush popup; waits 
     tap(q, q.evaluate("(n)=>__cb.toolId(n)", tool)); tap(q, 'brush-%d' % k)  # tap opens the brush popup first
     q.wait_for_function("()=>__cb.brushReady()", timeout=30000)
 
-def f_cascading_menu(q):  # owner 3 Dec: "one cascading menu, like old Windows submenus": the tools open beside the tools button, to its left; a tool's brushes open further left, beside that tool, the tools staying open; popups with arrows
+def f_cascading_menu(q):  # owner 3 Dec: "one cascading menu, like old Windows submenus": the tools open beside the tools button; a tool's brushes open further out, beside that tool, the tools staying open; popups with arrows
+    # owner 5 Dec: the buttons left of the paper, so the menus open to the right
     box = "(id)=>{const b=document.querySelector('[data-id=\"'+id+'\"]');if(!b)return null;const p=b.closest('.popbox')||b,r=b.getBoundingClientRect(),k=p.getBoundingClientRect();return {b:[r.left,r.top,r.right,r.bottom],p:[k.left,k.top,k.right,k.bottom]}}"
     arrows = "()=>[...document.querySelectorAll('#pop .arrow')].map(e=>{const r=e.getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]})"
     q.keyboard.press('Escape'); time.sleep(0.1); t0 = q.evaluate(box, 'tools'); tap(q, 'tools'); time.sleep(0.1)
@@ -921,8 +925,8 @@ def f_cascading_menu(q):  # owner 3 Dec: "one cascading menu, like old Windows s
         tools = q.evaluate(box, tool); tap(q, tool); time.sleep(0.2)
         after, sub = q.evaluate(box, tool), q.evaluate(box, 'brush-0')
         ar = q.evaluate(arrows); mid = (after['b'][1] + after['b'][3]) / 2 if after else 0
-        ok = (tools and after and tools['p'][2] < t0['b'][0] and after['p'] == tools['p'] and sub and sub['p'][2] < after['p'][0] and sub['p'][1] <= mid <= sub['p'][3]
-              and any(abs(a[1] - mid) < 3 and sub['p'][2] <= a[0] <= after['p'][0] for a in ar) and any(tools['p'][2] <= a[0] <= t0['b'][0] for a in ar))
+        ok = (tools and after and tools['p'][0] > t0['b'][2] and after['p'] == tools['p'] and sub and sub['p'][0] > after['p'][2] and sub['p'][1] <= mid <= sub['p'][3]
+              and any(abs(a[1] - mid) < 3 and after['p'][2] <= a[0] <= sub['p'][0] for a in ar) and any(t0['b'][2] <= a[0] <= tools['p'][0] for a in ar))
         report(ok, 'cascading menu: %s opens beside its tool, the tools stay open' % tool.split('-', 1)[1], 'tools button %s, tools %s then %s, its popup %s, arrows %s' % (t0 and [round(v) for v in t0['b']], tools and [round(v) for v in tools['p']], after and [round(v) for v in after['p']], sub and [round(v) for v in sub['p']], [[round(v) for v in a] for a in ar]))
     q.keyboard.press('Escape'); time.sleep(0.1)
     tap(q, q.evaluate("()=>__cb.toolId(__cb.tools()[1][0])")); time.sleep(0.2); tap(q, 'brush-0'); time.sleep(0.2)
@@ -999,9 +1003,56 @@ def f_speed_settings(q):  # owner 3 Dec: the speed settings in a settings area o
     for i in range(1, 11): q.mouse.move(r[0] + 2 + (r[2] + 10) * i / 10, r[1]); time.sleep(0.016)
     q.mouse.up(); time.sleep(0.1); now = q.evaluate("()=>__cb.speedCurve()"); q.keyboard.press('Escape')
     reload(q); kept = q.evaluate("()=>__cb.speedCurve()")
-    report(now['low'] == 1 and kept == now and [now[k] for k in ('from', 'to', 'ease')] == [8700, 15000, 1.2], 'speed settings on the game page, kept after reload',
+    report(now['low'] == 1 and kept == now and [now[k] for k in ('from', 'to', 'ease')] == [1700, 10100, 1], 'speed settings on the game page, kept after reload',
            'lowest pressure after sliding it %s; after reload %s' % (now, kept))
 FLOWS.update({'brush_set': f_brush_set, 'cascading_menu': f_cascading_menu, 'sizes': f_sizes, 'bucket': f_bucket, 'speed_settings': f_speed_settings})
+
+
+def slide(q, key, frac):  # opens the settings and slides one of his speed sliders to that fraction of its track, as a finger would
+    tap(q, 'speed'); time.sleep(0.2); r = q.evaluate("(k)=>{const e=document.querySelector('[data-id=\"speed-'+k+'\"]').getBoundingClientRect();return [e.left,e.top+e.height/2,e.width]}", key)
+    q.mouse.move(r[0] + 2, r[1]); q.mouse.down()
+    for i in range(1, 11): q.mouse.move(r[0] + 2 + (r[2] * frac - 2) * i / 10, r[1]); time.sleep(0.016)
+    q.mouse.up(); time.sleep(0.1); q.keyboard.press('Escape'); time.sleep(0.1)
+
+
+def timed(q, y, x0, segs):  # one stroke along y: each (x, v, dt) goes on to x at v paper pixels a second, moves dt seconds apart, each with its own time
+    cdp = q.context.new_cdp_session(q); t0 = time.time(); t = 0; x = x0
+    def ev(typ, extra={}):
+        X, Y = scr(q, x, y); cdp.send('Input.dispatchMouseEvent', dict({'type': typ, 'x': X, 'y': Y, 'button': 'left', 'buttons': 1, 'timestamp': t0 + t}, **extra))
+    ev('mousePressed', {'clickCount': 1})
+    for x1, v, dt in segs:
+        while x < x1: x = min(x1, x + v * dt); t += dt; ev('mouseMoved')
+    ev('mouseReleased', {'clickCount': 1}); cdp.detach(); time.sleep(0.15)
+
+
+def f_speed_lift(q):  # owner 5 Dec: "when a brush's speed becomes so much that pressure becomes 0, the brush doesn't touch the paper again with the same stroke, even if it slows down";
+    # owner 5 Dec (A): it lifts once the finger passes "Lowest reached at", whatever the lowest pressure is set to (here slid to about a third)
+    plain(q); tap(q, 'color-6'); slide(q, 'low', 0.3); top = q.evaluate("()=>__cb.speedCurve().to") * 1.3   # past the lowest, read from his settings
+    timed(q, 100, 20, [(120, 550, 0.016), (560, top, 0.008), (780, 550, 0.016)])                           # slow, a flick past the lowest, slow again to the end
+    before = lum(shown(q, 70, 100)); after = [round(lum(shown(q, x, 100))) for x in range(640, 781, 20)]
+    report(before < 200 and min(after) > 245, 'speed_lift a flick past the lowest lifts the brush for the rest of the stroke',
+           'slow start %d; slowed down again after the flick %s' % (before, after))
+
+
+def f_speed_stairs(q):  # owner 5 Dec: pressure in stairs a finger can hold between the drop's start and the lowest, all equal wide (his settings: 6 stairs, none wider, no flat part)
+    c = q.evaluate("()=>__cb.speedCurve()")
+    v = [c['from'] + (c['to'] - c['from']) * k / 600 for k in range(601)]; p = q.evaluate("(vs)=>vs.map(v=>__cb.pressureAt(v))", v)
+    d = [abs(b - a) for a, b in zip(p, p[1:])]                                   # how much the pressure changes from one speed to the next
+    flats = [round(v[i]) for i in range(1, len(d) - 1) if d[i] < d[i - 1] and d[i] <= d[i + 1] and d[i] < max(d) / 20]  # the middle of each flat stretch between climbs
+    gaps = [b - a for a, b in zip(flats, flats[1:])] or [0, 99999]
+    report(c['steps'] == 6 and len(flats) == c['steps'] - 1 and max(gaps) - min(gaps) <= 2 * (c['to'] - c['from']) / 600 and p[-1] == c['low'],
+           'speed_stairs his stairs, all equal wide', 'settings %s; flattest speeds between climbs %s' % (c, flats))
+
+
+def f_speed_reset(q):  # owner 5 Dec: his settings hardcoded, and a "return to default" button
+    start = q.evaluate("()=>__cb.speedCurve()"); slide(q, 'from', 0.9); moved = q.evaluate("()=>__cb.speedCurve()")
+    tap(q, 'speed-reset'); time.sleep(0.1); q.keyboard.press('Escape'); back = q.evaluate("()=>__cb.speedCurve()")
+    reload(q); kept = q.evaluate("()=>__cb.speedCurve()")
+    report(start == {'from': 1700, 'to': 10100, 'low': 0, 'ease': 1, 'steps': 6} and moved != start and back == start and kept == start,
+           'speed_reset his settings by default; Return to default brings them back, after reload too', 'start %s, slid %s, after the button %s, after reload %s' % (start, moved['from'], back, kept))
+
+
+FLOWS.update({'speed_lift': f_speed_lift, 'speed_stairs': f_speed_stairs, 'speed_reset': f_speed_reset})
 
 # SECTION: OUTLINE -- outline pictures (owner 3 Dec): one button going round three modes, each read from what a stroke or a tap paints
 def outline_page(q):  # as he does: the pictures button, the first folder, its first picture
@@ -1071,7 +1122,7 @@ PAPER['outline_modes'] = ('400x250', (600, 375))  # the middle of the paper, whe
 
 def paper_shown(q):  # the paper's part on screen: its box minus what is cut off, and the room between the tools and the palette column
     return q.evaluate("""()=>{const e=document.getElementById('paper'),r=e.getBoundingClientRect(),c=getComputedStyle(e).clipPath,m=/inset\\(([^)]*)\\)/.exec(c),v=m?m[1].split(' ').map(parseFloat):[0],t=v[0],rt=v[1]??t,b=v[2]??t,l=v[3]??rt,
-      g=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')),L=g,R=document.getElementById('bottom').getBoundingClientRect().left;
+      g=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')),L=document.getElementById('right').getBoundingClientRect().right,R=document.getElementById('bottom').getBoundingClientRect().left;
       return {x:r.left+l,y:r.top+t,w:r.width-l-rt,h:r.height-t-b,room:[L,R],g,H:innerHeight}}""")
 
 def f_paper_a4(q):  # owner 3 Dec: the paper is A4 (297 by 210 mm) on every screen, as big as the screen allows; the tools open from one button, so no column on the left
@@ -1087,8 +1138,8 @@ def f_paper_a4(q):  # owner 3 Dec: the paper is A4 (297 by 210 mm) on every scre
     report(drawn, 'tools: the opened tools show their pictures at their size', 'every tool drawn at its size %s' % drawn)
     tap(q, 'tool-watercolor' if q.evaluate("()=>__cb.btn('tool-watercolor')") else q.evaluate("()=>document.querySelectorAll('#tools .btn')[1].dataset.id"))
     after = q.evaluate("()=>[[...document.querySelectorAll('#tools .btn')].filter(b=>b.getBoundingClientRect().width).length, !document.getElementById('pop').classList.contains('hide')]")
-    pop = q.evaluate("()=>{const t=document.querySelector('[data-id=\"tools\"]').getBoundingClientRect(),p=document.querySelector('.popbox').getBoundingClientRect(),w=Math.min(...[...document.querySelectorAll('#pop .btn')].map(b=>b.getBoundingClientRect().width)),B=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b'));return [p.right<=t.left, Math.abs((p.top+p.bottom)/2-(t.top+t.bottom)/2)<p.height/2+1||p.top<=t.top, w>=B]}")
-    report(all(pop), 'tools: its brushes open beside the tools button, each at least a button big (owner 3 Dec 18:51: small and in the wrong place)', 'left of the button %s, level with it %s, big enough %s' % tuple(pop))
+    pop = q.evaluate("()=>{const t=document.querySelector('[data-id=\"tools\"]').getBoundingClientRect(),p=document.querySelector('.popbox').getBoundingClientRect(),w=Math.min(...[...document.querySelectorAll('#pop .btn')].map(b=>b.getBoundingClientRect().width)),B=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b'));return [p.left>=t.right, Math.abs((p.top+p.bottom)/2-(t.top+t.bottom)/2)<p.height/2+1||p.top<=t.top, w>=B]}")
+    report(all(pop), 'tools: its brushes open beside the tools button, each at least a button big (owner 3 Dec 18:51: small and in the wrong place)', 'right of the button %s (owner 5 Dec: the buttons left of the paper), level with it %s, big enough %s' % tuple(pop))
     report(shown > 1 and after == [0, True], 'tools: one button opens them; choosing one closes them and opens its brushes',
            'tools shown after the tap %d; after choosing: tools shown %d, brushes open %s' % (shown, after[0], after[1]))
 FLOWS['paper_a4'] = f_paper_a4

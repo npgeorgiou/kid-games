@@ -635,6 +635,11 @@ def exit_to_library(q, R):
     click(q, 'home') if mode(q) == 'build' else None; until(q, "()=>__tb.mode==='map'", 3)
     left = []; q.once('framenavigated', lambda f: left.append(f.url))
     ex, rs = button(q, 'exit'), button(q, 'restart')
+    # owner 5 Dec: "the exit game icon should be so that the exit arrow points TO THE LEFT": on the icon's middle row its light line reaches further left than right
+    import io; from PIL import Image
+    r = 30; im = Image.open(io.BytesIO(q.screenshot(clip={'x': ex[0] - r, 'y': ex[1] - 2, 'width': 2 * r, 'height': 5}))).convert('L')
+    lit = [x for x in range(im.width) for y in range(im.height) if im.getpixel((x, y)) > 200]
+    R.step('the exit icon\'s arrow points left', bool(lit) and r - min(lit) > max(lit) - r + 2, 'icon line from %s to %s px of its middle' % (lit and min(lit) - r, lit and max(lit) - r))
     click(q, 'exit'); one = q.evaluate("()=>!!(__tb.screenButtons().find((x)=>x.id==='exit')||{}).armed") and not left
     p = button(q, 'exit')
     with q.expect_navigation(timeout=3000): q.mouse.click(p[0], p[1])
