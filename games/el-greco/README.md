@@ -35,7 +35,7 @@ His final brush set (owner 3 Dec, `experiments/krita/candidates/list.json`, 136 
 | `tools/fit_sizes.py` | Fits every brush's size factors (in `list.json`) so its stroke, across, down and diagonally, is as wide as the size circle (about 15 minutes; build before and after, then `tools/previews.py`). |
 | `tools/previews.py`, `lib/previews.json` | The brush popup's pictures, painted by the game's own stroke (a few minutes; build before and after). |
 
-**Brush pictures, rule (owner 5 Dec):** every brush picture is painted in one colour, his Payne's grey palette's 42586D (one shade darker than the Payne's grey swatch #536878), on plain paper. Textures fill their picture with rows back and forth, each stroke's edges seen; effects that are not a line show a patch of rows with its edges in the picture; every other brush shows his zigzag. Pictures are never zoomed in past what was painted. A picture is checked at the button's size: a person must see its details there.
+**Brush pictures, rule (owner 5 Dec):** every brush picture is painted in one colour, his Payne's grey palette's 42586D (one shade darker than the Payne's grey swatch #536878), on plain paper. Textures fill their whole picture with rows back and forth, each row's edge seen over the next, at the size their pattern reads; effects that are not a line show a patch of rows with its edges in the picture; every other brush shows his zigzag. Pictures are never zoomed in past what was painted. A picture is checked at the button's size: a person must see its details there.
 
 | `tools/page_order.py` | Sorts the pages from easy to hard (needs opencv-python). |
 | `design.md` | The design sheet approved at the start (20 Nov). |

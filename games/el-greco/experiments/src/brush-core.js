@@ -743,7 +743,7 @@ const KritaBrush = (() => {
         const { x, y, dab } = fetch(d, pos, info, softness);
         average = blendAverage(opacity, average);
         const D = target.data, W = target.W, H = target.H, p = { opacity: u8(opacity), flow: u8(flow), flowOne: flow === 1, average: u8(Math.abs(opacity - average) <= 1e-5 * Math.max(opacity, average) ? opacity : average) };
-        const color = dabColor(s, info, target.color), passes = target.passes && target.passes.dab(info.pos, Math.max(dab.w, dab.h), Math.min(dab.w, dab.h));
+        const color = dabColor(s, info, target.color), passes = target.passes && target.passes.dab(info.pos, Math.max(dab.w, dab.h));
         if (dab.light && lightKey !== color.join()) { lightKey = color.join(); lightTable = lightnessColors(color); }
         const wash = target.mode === 'wash', empty = wash && p.average > p.opacity, rows = !empty && dab.rows;  // alpha darken with no mask changes nothing unless the average opacity is above the opacity
         const A = dab.a, light = dab.light, rgb = dab.rgb, dw = dab.w;
@@ -1232,29 +1232,29 @@ const KritaBrush = (() => {
       else if (a) layOn(D, i, c, a, layerOpacity, s.compositeOp, s.glaze);
     }
   }
-  function dyePasses(W, H, opacity) {  // the game's dye (owner 30 Nov: every marker darkens where it goes back over itself): a place the felt left and comes
-    // back to is a new pass (owner 5 Dec: every place the zigzag goes over twice, all of it; a corner the felt never left stays one pass, as a real felt).
-    // The felt left a place when it went on further than its own steps from it without touching it: under a dab is the inner disc of the tip (so a tip's
-    // holes do not count as leaving) and every place the dab paints. Ink is a colour filter: each pass lets through its colour's share of the light
-    // (1 - coverage + coverage x colour), and the passes' filters multiply.
-    const last = new Float32Array(W * H).fill(-1), filter = new Uint8Array(W * H * 3).fill(255), layers = new Uint8Array(W * H);
-    let travel = 0, at = null, leave = 2;
+  function dyePasses(W, H, opacity) {  // the game's dye (owner 30 Nov: every marker darkens where it goes back over itself): a place the felt comes back to,
+    // after the stroke has gone on more than the felt's width since it last touched it, is a new pass; so is a place the felt touches going the other way
+    // than when it last touched it (owner 2 Dec: where a back-and-forth stroke turns, the felt sweeps it twice). Ink is a colour filter: each pass lets
+    // through its colour's share of the light (1 - coverage + coverage x colour), and the passes' filters multiply.
+    const last = new Float32Array(W * H).fill(-1), heading = new Float32Array(W * H), filter = new Uint8Array(W * H * 3).fill(255), layers = new Uint8Array(W * H);
+    let travel = 0, at = null, gap = 0, dx = 0, dy = 0; const trail = [];  // the felt's last places: [travel, x, y]
     const C = [0, 0, 0];  // the passes' colour at one pixel, filled in place (over)
     return {
-      dab(pos, width, inner = width) {
-        const step = at ? Math.hypot(pos[0] - at[0], pos[1] - at[1]) : 0; travel += step; at = pos; leave = Math.max(2, 2 * step);
-        const r = inner / 2, x0 = Math.max(0, Math.ceil(pos[0] - r)), x1 = Math.min(W - 1, Math.floor(pos[0] + r)), y0 = Math.max(0, Math.ceil(pos[1] - r)), y1 = Math.min(H - 1, Math.floor(pos[1] + r));
-        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ((x - pos[0]) ** 2 + (y - pos[1]) ** 2 <= r * r) { const q = y * W + x; if (last[q] < 0 || travel - last[q] <= leave) last[q] = travel; } // still under the felt; a place it comes back to waits for its touch
-        return this;
+      dab(pos, width) {  // the stroke's heading: from the last place the felt was a twelfth of its width away from here, so a finger shaking where it stops does not turn it (owner 2 Dec)
+        if (at) travel += Math.hypot(pos[0] - at[0], pos[1] - at[1]);
+        trail.push([travel, pos[0], pos[1]]); while (trail.length > 2 && trail[0][0] < travel - 2 * width) trail.shift();
+        let k = trail.length - 1; while (k > 0 && Math.hypot(pos[0] - trail[k][1], pos[1] - trail[k][2]) < width / 12) k--;
+        dx = pos[0] - trail[k][1]; dy = pos[1] - trail[k][2]; at = pos; gap = width; return this;
       },
-      touch(D, o) {  // the felt paints this place of the stroke layer
+      touch(D, o) {  // the felt on this place of the stroke layer
         const q = o >> 2, seen = last[q];
-        if (seen >= 0 && D[o + 3] && travel - seen > leave) {  // a new pass: the ink so far goes into the place's filter, the new pass starts clean
+        const back = Math.cos(heading[q]) * dx + Math.sin(heading[q]) * dy < 0;  // going the other way than at its last touch
+        if (seen >= 0 && D[o + 3] && (travel - seen > gap || back)) {  // a new pass: the ink so far goes into the place's filter, the new pass starts clean
           const m = mul(D[o + 3], opacity);  // one pass's filter: each colour's share of the light, 1 - coverage + coverage x colour
           for (let k = 0; k < 3; k++) filter[q * 3 + k] = mul(filter[q * 3 + k], lerp8(255, D[o + k], m));
           layers[q] = 1; D[o + 3] = 0;
         }
-        last[q] = travel;
+        last[q] = travel; heading[q] = Math.atan2(dy, dx);
       },
       layered: q => layers[q] === 1,
       over(q, c, a) {  // all passes as paint on the paper layer: exact on white paper (what it shows is the filters' product); returns the alpha, the colour in colour
