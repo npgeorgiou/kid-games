@@ -7395,7 +7395,6 @@ const OWNER_LOOK = {
   sky:1.7,              // the pack's sky light times this
   lamp:1.4,             // the pack's lamp energies times this
   bounce:0.9,           // the lamps' bounced light (LIGHTING) times this
-  corners:0.9,          // ambient occlusion on screen (three.js GTAOPass), its blend
   softness:3.5,         // shadow edge blur, in shadow-map pixels
   glow:0.02,            // bloom (three.js UnrealBloomPass), its strength
   walls:2,              // the pack's wall thickness times this, inner face kept
@@ -7459,8 +7458,7 @@ const SHADOW_TEXEL=(sun.shadow.camera.right-sun.shadow.camera.left)/sun.shadow.m
 scene.add(hemi, ambient, bounce, sun, sun.target);
 const composer = new THREE.EffectComposer(renderer);
 composer.addPass(new THREE.RenderPass(scene, camera));
-// the owner's look passes (OWNER_LOOK): ambient occlusion on screen, glow, then colour strength on the finished picture
-const corners = new THREE.GTAOPass(scene, camera, 1, 1); corners.output = THREE.GTAOPass.OUTPUT.Default;
+// the owner's look passes (OWNER_LOOK): glow, then colour strength on the finished picture
 const glow = new THREE.UnrealBloomPass(new THREE.Vector2(1,1), 0, 0.2, 1.0);   // only light brighter than white (lamp bulbs, sunlit spots) glows
 const TINT_STEP = 0.08;                                    // the most a tint lifts red and lowers blue, or the other way (by eye)
 const colourGrade = new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},amount:{value:1},tint:{value:0}}, vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
@@ -7504,8 +7502,7 @@ function drawItemIds(){ const size=renderer.getDrawingBufferSize(new THREE.Vecto
   const auto=renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate=false; scene.overrideMaterial=idMaterial; renderer.setRenderTarget(itemIds); renderer.clear();
   renderer.render(scene,camera); renderer.setRenderTarget(null); scene.overrideMaterial=null; renderer.shadowMap.autoUpdate=auto; }
 function drawFrame(){ extras.visible=false; if(itemOutline.enabled) drawItemIds(); extras.visible=true; composer.render(); }
-const drawCorners=corners.render.bind(corners); corners.render=(...a)=>{ extras.visible=false; drawCorners(...a); extras.visible=true; };   // corner darkening sees no glows
-composer.addPass(corners); composer.addPass(itemOutline); composer.addPass(glow); composer.addPass(new THREE.OutputPass()); composer.addPass(colourGrade);
+composer.addPass(itemOutline); composer.addPass(glow); composer.addPass(new THREE.OutputPass()); composer.addPass(colourGrade);
 
 // SECTION: MATERIALS -- palette themes, the pack's surface look (patterns, wall finishes), glass, lamps, ghosts
 const texLoader = new THREE.TextureLoader();
@@ -7513,7 +7510,10 @@ const texLoader = new THREE.TextureLoader();
 // palette picture redrawn with its colour strength (saturation about Rec. 709 luminance), his pick (OWNER_LOOK.themes)
 const THEMES = Object.fromEntries(Object.keys(DATA.themes).map(n=>{ const c=document.createElement("canvas"), t=new THREE.CanvasTexture(c);
   t.flipY=false; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; t.colorSpace=THREE.SRGBColorSpace;
-  t.userData.picture=Object.assign(new Image(),{src:"data:image/png;base64,"+DATA.themes[n], onload:()=>{ themeStrength(n); paintBackground(); render(); }}); return [n,t]; }));
+  t.userData.picture=new Image(); t.userData.ready=new Promise(ok=>{ t.userData.picture.onload=()=>{ themeStrength(n); ok(); }; }); t.userData.picture.src="data:image/png;base64,"+DATA.themes[n]; return [n,t]; }));
+// (owner 5 Dec: a theme black when the game is opened from the main page) a texture keeps the size of its first upload, so the game
+// starts only once every theme's picture is in its canvas (START awaits themesReady)
+const themesReady = Promise.all(Object.values(THEMES).map(t=>t.userData.ready));
 function themeStrength(n){ const t=THEMES[n], im=t.userData.picture, c=t.image; if(!im.complete||!im.width) return;
   c.width=im.width; c.height=im.height; const g=c.getContext("2d"); g.drawImage(im,0,0); const px=g.getImageData(0,0,c.width,c.height), d=px.data, k=OWNER_LOOK.themes[n];
   for(let i=0;i<d.length;i+=4){ const l=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]; for(let j=0;j<3;j++) d[i+j]=l+(d[i+j]-l)*k; }
@@ -7633,7 +7633,7 @@ const instance = id=>MODELS[id].clone(true);
 
 // SECTION: ROOM -- floor tiles of the floor finish, walls, window, door, dado rails for finishes that have them
 const room = new THREE.Group(); scene.add(room);
-const look = {theme:"Honey", wall:"Paint", floor:"Planks", light:"Day"};
+const look = {theme:"Linen", wall:"Paint", floor:"Planks", light:"Day"};
 function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.piece=id;
   const own=id.startsWith("Floor_")?MAT.floor:id.startsWith("Wall_")?MAT.wall:null;   // floors and walls lay their pattern by place in the room
   if(own) o.traverse(m=>{ if(Array.isArray(m.material)) m.material=m.material.map(x=>x===MAT.patterned?own:x); });   // its own list: the model keeps its own
@@ -7644,8 +7644,11 @@ function piece(id,x,z,rotDeg,y=0){ const o=instance("CI_Shell_"+id); o.userData.
 // owner 4 Dec ("get rid of that wall seal"): a wall piece's skirting (standing out of its inner face to IN) is made flat: every point of the
 // wall's inner side within SKIRTING_DEPTH of IN moves to IN, so the side is one plane at IN (a piece's own coordinates: inner side +z)
 const SKIRTING_DEPTH = 0.015;
+// (owner 5 Dec: "fix these black weird 3d spots") the skirting's own front, once at IN, lay in the same plane as the moved wall face and the
+// two flickered in dots: it goes SKIRTING_BACK behind it, as deep in as the skirting stood out, so the wall face alone is seen; SKIRTING_TOP: the skirting's top (the pack's pieces)
+const SKIRTING_BACK = SKIRTING_DEPTH, SKIRTING_TOP = 0.15;   // a front within 1e-5 of IN is at IN (the pack stores it as float32)
 function flattenSkirting(g){ const P=g.attributes.position; if(g.userData.flat) return; g.userData.flat=true;
-  for(let i=0;i<P.count;i++){ const z=P.getZ(i); if(z>IN-SKIRTING_DEPTH&&z<IN) P.setZ(i,IN); } P.needsUpdate=true; g.computeBoundingBox(); g.computeBoundingSphere(); }
+  for(let i=0;i<P.count;i++){ const z=P.getZ(i); if(z>IN-1e-5){ if(P.getY(i)<SKIRTING_TOP) P.setZ(i,IN-SKIRTING_BACK); } else if(z>IN-SKIRTING_DEPTH) P.setZ(i,IN); } P.needsUpdate=true; g.computeBoundingBox(); g.computeBoundingSphere(); }
 // the wall body's palette cell: the colour of its thickness (its ends and top), read from a plain wall piece's end face above the skirting
 // and its vertex colour (its light, pattern and edge light), so the walls' feet below look as the wall's end (owner 4 Dec: "get rid of that wall seal")
 function wallBody(){ let body=null; instance("CI_Shell_Wall_1m").traverse(m=>{ if(!m.isMesh||body) return; const a=m.geometry.attributes;
@@ -8176,7 +8179,6 @@ function loadSaved(){ try{ const s=localStorage.getItem(SAVE_KEY); return s? fro
 function applyOwnerLook(){
   renderer.toneMappingExposure=OWNER_LOOK.exposure; sun.shadow.radius=OWNER_LOOK.softness;
   sun.shadow.normalBias=SHADOW_TEXEL*(5+OWNER_LOOK.softness);   // past the blur's reach (softness texels) plus the 5 texels that cure it unblurred
-  corners.enabled=SCREEN_EFFECTS; corners.blendIntensity=OWNER_LOOK.corners;
   glow.enabled=SCREEN_EFFECTS; glow.strength=OWNER_LOOK.glow;
   itemOutline.enabled=SCREEN_EFFECTS; itemOutline.uniforms.width.value=OWNER_LOOK.outline*renderer.getPixelRatio();
   colourGrade.uniforms.amount.value=OWNER_LOOK.colour; colourGrade.uniforms.tint.value=OWNER_LOOK.tint;
@@ -8235,6 +8237,7 @@ window.__dm = {
 <script>
 // SECTION: START
 (async()=>{
+  await themesReady;
   setTheme(look.theme); setLight(look.light); readSwatches();
   const saved=loadSaved(); if(saved) Object.assign(look,JSON.parse(saved).look);
   setTheme(look.theme); await buildRoom(); applyOwnerLook(); drawShelf(); drawBar(); layout();
