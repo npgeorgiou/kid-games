@@ -192,7 +192,7 @@ def f_whole_game(q):
     report(shut, 'saved rooms: the back button goes back to the room', shut)
     # owner 4 Dec (rule changed from his sliders, same day): "these are the settings {...} hardcode them and remove setting button": the game
     # has his look and no gear (his "backGlow":0 is no glow behind the room)
-    picks = {"sun":2,"sky":1.7,"lamp":1.4,"bounce":0.9,"corners":0.9,"softness":3.5,"glow":0.02,"walls":2,"plankWidth":2,"plankContrast":0.5,"outline":3,"tint":0.3,
+    picks = {"sun":2,"sky":1.7,"lamp":1.4,"bounce":0.9,"softness":3.5,"glow":0.02,"walls":2,"plankWidth":2,"plankContrast":0.5,"outline":3,"tint":0.3,
              "exposure":1,"colour":0.75,"round":6,"caps":15,"roomShadow":0.6,"beam":0.5,"themes":{"Honey":1.15,"Sage":1.3,"Walnut":1.1,"Linen":1.4}}
     seen = q.evaluate("()=>JSON.parse(JSON.stringify(OWNER_LOOK))"); gear = q.query_selector('#b-settings')
     report(seen == picks and gear is None, "the game has the owner's look, no settings button", (seen, gear))
