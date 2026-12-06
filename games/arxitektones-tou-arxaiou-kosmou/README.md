@@ -85,6 +85,7 @@ The game is complete and playable. The tutorial never stops, whatever the child 
 
 - The whole-game test takes about 6 minutes here; the commit check allows 10. The slowest steps are the ones built by hand (the owner's first-site build, the wooden-top building).
 - The drag-back lesson's "piece put in before / after the line" variants are played once, as "during"; the random cue check (cuetest) covers other orders.
+- Three flows were seen failing on GitHub with no change to the game (the first-site build turning the button green; the test running and passing; the test button grey/green/red); not confirmed since.
 - Sites 2-10 are finished with the quick build (owner 24 Nov); building them by hand is not tested.
 
 ## Task list

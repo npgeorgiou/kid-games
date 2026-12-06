@@ -28,7 +28,7 @@ Authoritative brief: `docs/brief.txt`. Read only the section a task needs:
 - Failure is informative, retry is immediate, unrelated progress is never erased.
 - Things of one kind behave alike: one model, one drawing, one set of numbers for all map alerts, all pieces, all voice lines, all impact sounds. A difference needs the owner's reason. Equal quantities by the owner's measure (weight in blocks, size, strength) behave equally everywhere they are used.
 - Introduce one new rule at a time; difficulty comes from combining known rules, not from unfair controls.
-- Sounds (owner 6 Dec), the same in every game and on the main page:
+- Sounds, the same in every game and on the main page:
   - The owner supplies voice and sound files; code provides hooks. Every file goes through `tools/normalize-sounds.php` (-16 LUFS, peaks at most -1.5 dBTP) before it goes into a game, voice included; trim silence first. Each game's tests check that every one of its files is at -16 LUFS.
   - Fine-tuning by ear happens only in the game's code: one volume per sound, never by editing the file. A file brought to -16 LUFS later gets its volume changed so it sounds as before.
   - Background music plays at the Architects' map music level (their master volume 0.5 x music 0.144 = 0.072) in every game and on the main page, so switching never changes how loud the music is. Button clicks play at one level shared by every game, the Architects' button click (0.5 x 0.512). A game's own music or click level is a copy of that number in its own code, its tests compare it with the Architects' number.
@@ -70,7 +70,7 @@ Kept as written in the brief: Lost Mine (Byzantine mine with carts on rails) and
 - Each game independently playable and testable, launched from one library page.
 - Landscape screens of any size: layouts scale, nothing assumes a fixed resolution.
 - Art is replaceable: every visible thing is drawn through a named skin entry with a simple code-drawn default. Gameplay shapes and sizes do not depend on the art.
-- Light on the graphics card (learned in Δύο Νήσοι, 30 Nov): cap the frame rate (30 a second when nothing is held or flying, the screen's own rate only while something is dragged or flies); draw what does not change into cached layer canvases, remade only when what they show changes; size every scratch canvas to what it holds, never a whole-screen canvas cleared and composited each frame for a few small things (that alone was over half the frame's cost); no blur filters, shadows or full-screen gradients per frame: bake them into cached pictures. Measure before guessing: time `render()` and wrap its drawing functions to find the costliest.
+- Light on the graphics card: cap the frame rate (30 a second when nothing is held or flying, the screen's own rate only while something is dragged or flies); draw what does not change into cached layer canvases, remade only when what they show changes; size every scratch canvas to what it holds, never a whole-screen canvas cleared and composited each frame for a few small things (that alone was over half the frame's cost); no blur filters, shadows or full-screen gradients per frame: bake them into cached pictures. Measure before guessing: time `render()` and wrap its drawing functions to find the costliest.
 
 ## Design sheet
 
@@ -120,10 +120,12 @@ Shared event system in `tools/cues/` (engine `engine.js`, pattern `README.md`, d
 
 ## Status
 
-- Αρχιτέκτονες του αρχαίου κόσμου, was Tower Builder (`games/arxitektones-tou-arxaiou-kosmou`): done (owner, 18 Nov 2026; cue and tutorial fixes, framework separation, 21 Nov 2026; test button, headpiece line, map edges, 23 Nov 2026); what it is: its `README.md`. Open (25 Nov): on GitHub 3 of its flows fail (the first-site build turning the button green; the test running and passing; the test button grey/green/red) with no change to the game.
-- El Greco (`games/el-greco`): done (owner 5 Dec 2026), on the main page; what it is: its `README.md`.
-- Δύο Νήσοι (`games/dyo-nisoi`), Dragomino-like: playable against the PC or by two people on a sea board in isometric view (6 lands, 28 tiles; connections give jars and light their land for materials; extra tiles and a land changer kept and used for free; the end on two stone slabs with a stone play button). Done (owner 30 Nov). Tests: one whole-game run of the game logic plus short tests, about 18 s. Task list: future features only (settings with tutorial on/off; a tutorial).
-- Δωματιάκια (`games/domatiakia`): 3D room decorating with the Cozy Interiors + Builder pack (owner 3 Dec 2026): done (owner 4 Dec 2026), on the main page: 288 items in 9 groups, drag-only placement, buttons in the corners by his sketch, room flush left with a wide shelf, owner look settings, saved rooms as a beehive; PR #63 for the owner to merge.
+- Αρχιτέκτονες του αρχαίου κόσμου (`games/arxitektones-tou-arxaiou-kosmou`), was Tower Builder: done, on the main page.
+- Δύο Νήσοι (`games/dyo-nisoi`), Dragomino-like island tile game against the PC or two people: done, on the main page.
+- Δωματιάκια (`games/domatiakia`), 3D room decorating with the Cozy Interiors + Builder pack: done, on the main page.
+- El Greco (`games/el-greco`): done, on the main page.
+
+What each game is now and what is open: its `README.md`.
 
 ## Decided
 
