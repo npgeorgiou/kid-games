@@ -1,0 +1,13 @@
+# Every check of this game, run by the push check (.githooks/pre-push) before every push that changes it: a harness mode and its arguments per line.
+cuetest
+flows
+owner
+spec 0 1
+spec 2 3
+spec 4 5
+spec 6 7
+spec 8 9
+real
+map
+loudness
+sandbox

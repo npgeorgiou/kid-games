@@ -43,13 +43,13 @@ His final brush set (owner 3 Dec, `experiments/krita/candidates/list.json`, 136 
 | `WARNINGS.md` | Traps found while working on this game. **Read first.** |
 | `owner-shots/` | The owner's pictures, named by date. |
 | `tools/harness.py` | Builds the game and runs its play-through tests. |
-| `tools/ci-checks.txt` | The list of every check of the game, run on GitHub when a push or pull request changes this game or something shared. |
+| `tools/checks.txt` | Every check of the game, run by the push check before a push that changes this game or something shared. |
 | `tools/flows.py` | Play-through tests (`SECTION:` markers): the real page, real clicks, keys, drags and touches, at a finger's speed. The whole-game run (`whole_game`, section WHOLE GAME) plus separate short tests of each tool. |
 | `tools/backdoors.txt` | What a shortcut through the game's insides looks like; a test containing one is refused. |
 | `experiments/` | New brushes copied from Krita's presets, built here before they go into the game: the presets' settings, tips and textures, Krita's reference pictures, Spectral.js, tools, the shared brush core and its page `experiments/brushes.html`; its own `README.md`. |
 | `experiments/wet_brushes_page.py` | Builds the wet-brushes test page (only the wet brushes, nothing painted on tapping a brush, left half of the paper blue): `python3 experiments/wet_brushes_page.py /tmp/wet-brushes.html`. |
 
-Shared with other games, at the repo root: `.githooks/` (the commit gate), `docs/design-rules.md` (rules for every game).
+Shared with other games, at the repo root: `.githooks/` (the commit and push checks), `docs/design-rules.md` (rules for every game).
 
 ## Adding outline pictures
 
@@ -69,7 +69,7 @@ How the tests are laid out (a sandbox with no levels):
 - **Now (owner 30 Nov):** `python3 tools/harness.py flows` runs only the Krita brushes page's tests (`kb_`), all at once over 6 browsers, in under 60 s. The game's own tests rest until the Krita brushes go into the game; each still runs by name (`harness.py flows whole_game`).
 - **Krita page tests:** one test per family (up to 7 brushes) tries every brush: paints only where the finger went, a frame of moves in under 8 ms, no stuck move, no growing memory. What depends on shared code (mixing, carrying wet paint, a marker going back over itself, a flick, the game-brush buttons) is tried with one brush.
 - **The whole-game run** (`whole_game`, about 2.5 minutes) plays the game on the full paper in the order the child meets it: painting, every drawing tool, the brush popup, the buckets, the palette popup, the colour picker, undo and Ctrl+Z, stickers, the guide picture, canvases, the gallery, deleting, keeping pictures. Each part is checked once, at its place; between parts it does what he would: Esc, back to the Basic palette, a new page. UI and order rules go here.
-- **Separate short tests** (every other flow): how one drawing tool or brush looks or behaves (mixing, drying, lifting, splashes, widths, frame times, brush pictures). Each starts on its own fresh paper, often a small test paper, and needs many repeats or a precise start, so they stay out of the long run. They run at the same time as the whole-game run, split over machines on GitHub (`tools/ci-checks.txt`).
+- **Separate short tests** (every other flow): how one drawing tool or brush looks or behaves (mixing, drying, lifting, splashes, widths, frame times, brush pictures). Each starts on its own fresh paper, often a small test paper, and needs many repeats or a precise start, so they stay out of the long run. They run at the same time as the whole-game run, and the push check runs all of them (`tools/checks.txt`).
 - A new owner rule about what he sees in the game's screens goes into the whole-game run at its place; a rule about a tool's look or physics is a separate short test.
 - Tests only read the page (where things are drawn, what the paper shows, what is kept); time passes through the page's clock or real waiting, never by a call into the game (`tools/backdoors.txt`).
 
@@ -77,7 +77,7 @@ Each flow runs on a test paper (`el-greco.html?paper=400x250@600,375`): that par
 
 How to work on the look: try numbers with direct measurements (strokes painted straight through the game's stroke code, as `tools/previews.py` does, no finger-speed drags); run the real-speed flow only once at the end. After the first version of anything visual, take one full-size screenshot and look at it before tuning anything.
 
-Every check passes. A commit that changes the game must name its flow (`Flow: el-greco <flow>`); the commit gate runs it and refuses the commit if it does not pass.
+Every check passes. The push check (`.githooks/pre-push`) runs every flow before a push that changes the game.
 
 ## Now
 

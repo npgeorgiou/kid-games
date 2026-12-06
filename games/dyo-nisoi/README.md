@@ -38,8 +38,8 @@ A two-player tile-drafting game built on the loop of the board game Dragomino: e
 - `tools/sim.py`: the simulation: plays seeded games through the screen and reports, per player, jars and where they came from, coins (lowest, highest, mean) and what the jars held (`python3 tools/sim.py [games] [random|best]`, the kid playing at random or for the most connections). Run it before every rule change and tell the owner the numbers.
 - `tools/test-settings.json`: the test games' settings (`deck`: how many tiles the pile holds, a short game).
 - `tools/time-limit.txt`: the most seconds the full test run may take (owner 25 Nov: 30).
-- `tools/ci-checks.txt`: the list of every check of the game, run on GitHub when a push or pull request changes this game or something shared.
-- `tools/backdoors.txt`: what a flow may never contain (moves through the game's insides); the commit check refuses it.
+- `tools/checks.txt`: every check of the game, run by the push check before a push that changes this game or something shared.
+- `tools/backdoors.txt`: what a flow may never contain (moves through the game's insides); the commit and push checks refuse it.
 
 ## Running the checks
 

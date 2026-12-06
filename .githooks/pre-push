@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+# Push check: before every push, runs every check of each game the push changes; any failure refuses the push. Never skip it (no --no-verify).
+# 1. Which games: changed_games.py (its own test, test_changed_games.py, runs first).
+# 2. A game's checks: the lines of its tools/checks.txt (a harness mode and its arguments), else "flows" (every flow by name; a strict game: the harness's own set); flows never play through the game's insides (backdoors.txt).
+# 3. The pushed commit must be the checked-out one with no uncommitted changes, before and after the game builds (a built page that differs from the committed one refuses the push).
+import os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import changed_games, game_checks
+ROOT = game_checks.ROOT
+def git(*a): return subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True).stdout.strip()
+def clean(): return subprocess.run(['git', 'diff', '--quiet', 'HEAD'], cwd=ROOT).returncode == 0
+refs = [l.split() for l in sys.stdin.read().splitlines() if l.strip()]
+refs = [r for r in refs if set(r[1]) != {'0'}]  # branch deletions push no code
+if not refs: sys.exit(0)
+head = git('rev-parse', 'HEAD')
+if any(r[1] != head for r in refs): sys.exit('push refused: push the checked-out commit only (its tests run on the files here)')
+if not clean(): sys.exit('push refused: uncommitted changes; commit them first so the tests run on what is pushed')
+if subprocess.run([sys.executable, os.path.join(game_checks.HERE, 'test_changed_games.py')], cwd=ROOT).returncode: sys.exit('push refused: the rule that picks games failed')
+games = sorted({g for r in refs for g in changed_games.touched_games(r[3])})
+bad = []
+for g in games:
+    gd = os.path.join(ROOT, 'games', g)
+    bad += game_checks.backdoors(g, open(os.path.join(gd, 'tools', 'flows.py'), encoding='utf-8').read() if os.path.exists(os.path.join(gd, 'tools', 'flows.py')) else '')
+    if os.path.exists(os.path.join(gd, 'build.py')): subprocess.run([sys.executable, 'build.py'], cwd=gd, check=True, stdout=subprocess.DEVNULL)
+    if not clean(): bad.append('%s: building the game changed committed files; commit the built page' % g); continue
+    p = os.path.join(gd, 'tools', 'checks.txt')
+    checks = [l.split() for l in open(p, encoding='utf-8') if l.strip() and not l.startswith('#')] if os.path.exists(p) else [['flows']]
+    for args in checks:
+        if args == ['flows'] and g not in game_checks.strict_games():  # every flow by name, not only the harness's default set
+            sys.path.insert(0, os.path.join(gd, 'tools')); sys.modules.pop('flows', None)
+            import flows; args = ['flows'] + list(flows.FLOWS); sys.path.pop(0)
+        ok, dt, lines = game_checks.run_check(g, args)
+        if ok and args == ['flows'] and g in game_checks.strict_games() and dt > game_checks.time_limit(g):
+            ok, lines = False, ['the whole flow set took %.1f s; the limit is %g s' % (dt, game_checks.time_limit(g))]
+        print('%s %s %s (%.0f s)' % ('PASS' if ok else 'FAIL', g, ' '.join(args[:3]), dt), flush=True)
+        if not ok: bad.append('%s %s:\n  %s' % (g, ' '.join(args[:3]), '\n  '.join(lines)))
+if bad: sys.exit('push refused:\n' + '\n'.join(bad))

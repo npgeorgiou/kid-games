@@ -15,7 +15,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 
 ## Start of every chat
 
-1. Attach the repo with `add_repo` (push access); on refusal retry once before mentioning it. Then `git config core.hooksPath .githooks` (the commit check).
+1. Attach the repo with `add_repo` (push access); on refusal retry once before mentioning it. Then `git config core.hooksPath .githooks` (the commit and push checks).
 2. Read the game's `WARNINGS.md` and `README.md`. Nothing else until the task needs it.
 
 ## Gates (before anything else)
@@ -38,7 +38,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - Clean code: one owner per behaviour, no dead code or leftovers, names that say what things are, no duplication. Files over 500 lines carry `SECTION: NAME -- what's here` markers: `grep -n "SECTION:"` and read only around the function.
 - Test first: a failing step that repeats his exact actions on screen, then the code, then clean up. Details in `docs/testing.md`.
 - No failing tests, ever. Never change the game to make a test pass, never loosen a test that guards his rule.
-- Before a commit run the tests the change touches; GitHub runs all of a changed game's tests. The commit check enforces the rest; never bypass it, with one exception: when it refuses work he asked for (too slow here, tests not updated yet), commit with the check off, push, open a pull request and leave the merge to him.
+- Before a commit run the tests the change touches. The push check runs every check of each changed game before every push. Never bypass either check (no `--no-verify`, no hooks off); if one blocks his request, stop and tell him.
 - Do what was asked, all of it, nothing more.
 - Commands print only what is needed (counts, PASS/FAIL lines). Never cut test results with `head` or `tail`; read every FAIL.
 
@@ -46,9 +46,8 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 
 1. Look first: screenshot what changed at his screen size and check it against the UI checklist.
 2. Send him the reply and the changed HTML files. He never waits for git.
-3. Then on a branch: one commit per message of his, push, one pull request per batch (`main` is protected). If it has conflicts with `main`, merge `main` in and push again.
-4. When GitHub's `tests` check passes on the last commit, merge it yourself (squash) and check `main` has it. If it fails, read the log, fix, push.
-5. Never ask him about code, git or GitHub; find the cheapest way that works.
+3. Then one commit per message of his, pushed straight to `main`. If the push check refuses, fix and push again.
+4. Never ask him about code or git; find the cheapest way that works.
 
 ## Talking to him
 

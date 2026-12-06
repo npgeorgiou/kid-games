@@ -1,13 +1,11 @@
 # Testing and debugging
 
-Read before writing or changing a test, or fixing a bug. The commit check (`.githooks/commit-msg`) and GitHub (`.github/workflows/tests.yml`) enforce what a machine can check; he reviews every change to either.
+Read before writing or changing a test, or fixing a bug. The commit check (`.githooks/commit-msg`) and the push check (`.githooks/pre-push`) enforce what a machine can check; he reviews every change to either.
 
 ## What is checked where
 
-- **Strict games** (`.githooks/strict-games.txt`): every commit runs the game's whole test set within its time limit (`tools/time-limit.txt`, else 20 s), refuses code changes without test changes, and refuses back-door moves.
-- **Other games**: a commit that changes the game's page, `src/` or `lib/` names the flows it touched (`Flow: <game> <flow> ...`); each must pass. A game joins the strict list once its whole set is fast enough.
-- **GitHub**: every push runs every check (`tools/ci-checks.txt`) of each changed game, on machines at once. A change in `games/<game>/` runs that game; a change outside `games/` runs every game; only `.md` outside `games/` runs none.
-- A new or changed test is done when it has passed here once and on GitHub once.
+- **Commit check** (quick, no test runs): a strict game's (`.githooks/strict-games.txt`) code change must come with a test change, and no test may make back-door moves.
+- **Push check**: before every push, every check (`tools/checks.txt`, else `flows`) of each changed game must pass, and no test may make back-door moves; a strict game's whole flow set must also pass within its time limit (`tools/time-limit.txt`, else 20 s). Text files (`.md`, `.txt`) and `.githooks/`, `.github/` run no game; any other change in `games/<game>/` runs that game; anywhere else, every game. Never skip it.
 
 ## The one rule: logic in the game run, looks in short tests
 

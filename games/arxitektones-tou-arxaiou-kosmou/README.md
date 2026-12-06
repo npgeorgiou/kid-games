@@ -52,9 +52,9 @@ Each site also has one tempting wrong piece in its pile that makes the test fail
 | `WARNINGS.md` | Traps found while working on this game. **Read first.** |
 | `owner-shots/` | The owner's screenshots and recordings, named by date. |
 | `tools/harness.py` | Runs every check: `python3 tools/harness.py <mode>` (modes below). |
-| `tools/ci-checks.txt` | The list of every check of the game, run on GitHub when a push or pull request changes this game or something shared. |
+| `tools/checks.txt` | Every check of the game, run by the push check before a push that changes this game or something shared. |
 | `tools/flows.py` | The whole-game test: one run from a fresh game to the last site, played as the child plays (the first site by hand with every lesson, the others with the quick build), every owner rule and bug report a checked step at its place. |
-| `tools/backdoors.txt` | What a shortcut through the game's insides looks like; GitHub refuses a test containing one. |
+| `tools/backdoors.txt` | What a shortcut through the game's insides looks like; the push check refuses a test containing one. |
 | `tools/cue-tests.js` | The cue rules as pass/fail checks. |
 | `tools/owner-tests.js` | Checks from the owner's lists: hand, pieces, levels, sounds, map, boats. |
 | `tools/motion-ref.json` | The hand's approved feel (timings), recorded with `harness.py owner motion record` after the owner's yes. |
@@ -75,7 +75,7 @@ From this folder, after `python3 build.py` (and once per clone: `git config core
 - `python3 tools/harness.py spec [level numbers]` -- every level: the suggested build passes, every wrong piece fails, the pile (about 10 min for all).
 - `python3 tools/harness.py map | real | sandbox | loudness | sizes | realwave | realintro | mapbuttons` -- the map on 14 screen sizes, the real game loop, free play, sound loudness, sizes, real taps, the intro, the map buttons.
 
-Every check passes; a commit that changes the game must name its play-through test, which must pass (the commit gate in `.githooks/`).
+Every check passes; the push check (`.githooks/pre-push`) runs them all before a push that changes the game.
 
 ## Now
 
@@ -83,9 +83,8 @@ The game is complete and playable. The tutorial never stops, whatever the child 
 
 ## Open
 
-- The whole-game test takes about 6 minutes here; the commit check allows 10. The slowest steps are the ones built by hand (the owner's first-site build, the wooden-top building).
+- The whole-game test takes about 6 minutes here; the push check allows 30. The slowest steps are the ones built by hand (the owner's first-site build, the wooden-top building).
 - The drag-back lesson's "piece put in before / after the line" variants are played once, as "during"; the random cue check (cuetest) covers other orders.
-- Three flows were seen failing on GitHub with no change to the game (the first-site build turning the button green; the test running and passing; the test button grey/green/red); not confirmed since.
 - Sites 2-10 are finished with the quick build (owner 24 Nov); building them by hand is not tested.
 
 ## Task list

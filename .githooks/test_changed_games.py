@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Checks the rule that picks which games' tests run (changed_games.py). Run by ci_check.py on every push.
+# Checks the rule that picks which games' tests run (changed_games.py). Run by the push check (pre-push) before every push.
 # Owner 24 Nov 22:14: a new branch's first push ("nothing came before") ran every game's tests; it must run only the games it changes.
 import os, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -1,0 +1,2 @@
+# Every check of this game, run by the push check (.githooks/pre-push) before every push that changes it: a harness mode and its arguments per line.
+flows

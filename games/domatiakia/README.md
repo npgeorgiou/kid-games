@@ -24,7 +24,7 @@ Decorate a small room in 3D. The player drags furniture and things from a shelf 
 - `sounds/shutter.mp3`, `sounds/music.mp3`: the save sound (the owner's camera click recording) and the background music (his file, looping, as loud as the Architects' map music), both at the sounds' common loudness (`tools/normalize-sounds.php`), put into the game by `build.py`.
 - `lib/three.min.js`: three.js and the add-ons used (MIT; loaders, outline, ambient occlusion, bloom, shader pass), version in `lib/three-version.txt`; remade by `tools/make_three.sh`.
 - `tools/pack_data.py`: reads the pack's zips and writes the game's data (which pack file holds what is in its header).
-- `tools/flows.py`, `tools/harness.py`: the tests; `tools/ci-checks.txt`, `tools/backdoors.txt`, `tools/time-limit.txt`: their settings.
+- `tools/flows.py`, `tools/harness.py`: the tests; `tools/checks.txt`, `tools/backdoors.txt`, `tools/time-limit.txt`: their settings.
 - `WARNINGS.md`: traps found in this game.
 
 ## Checks
