@@ -401,7 +401,7 @@ async function buildRoom(){
   const rails=room.children.filter(o=>/^Trim_Dado/.test(o.userData.piece)).map(o=>new THREE.Box3().setFromObject(o)).filter(b=>b.max.x-b.min.x>b.max.z-b.min.z);
   RAIL=rails.length? {y0:Math.min(...rails.map(b=>b.min.y)), y1:Math.max(...rails.map(b=>b.max.y)), depth:Math.max(...rails.map(b=>b.max.z))-IN} : null;   // wall A's
 }
-function setTheme(n){ look.theme=n; for(const m of Object.values(MAT)){ m.map=THEMES[n]; if(m===MAT.lamp) m.emissiveMap=THEMES[n]; m.needsUpdate=true; } paintBackground(); }
+function setTheme(n){ look.theme=n; for(const m of Object.values(MAT)){ m.map=THEMES[n]; if(m===MAT.lamp) m.emissiveMap=THEMES[n]; m.needsUpdate=true; } paintBackground(); paintShelf(); }
 
 // SECTION: LIGHTING -- the pack's Day, Evening and Night; lamp lights
 const rgb = c=>new THREE.Color().setRGB(c[0]/255,c[1]/255,c[2]/255,THREE.SRGBColorSpace);
@@ -596,7 +596,6 @@ function placeAt(it,cx,cy){
 
 // SECTION: SHELF -- the item groups, one scrolling list per group, flying icons
 const shelf=document.getElementById("shelf"), grid=document.getElementById("grid");
-const icon = id=>"data:image/png;base64,"+DATA.icons[id];
 let group="Kitchen";
 // the shelf scrolls like a list (owner 3 Dec), and a finger on an item holds its copy at once (owner 5 Dec). Standard technique for scroll lists
 // with drag-out items (a touch slop, then the direction decides, as Android's list views do):
@@ -609,18 +608,17 @@ const shelfOrder = (a,b)=>SHELF_KINDS.indexOf(a.placement)-SHELF_KINDS.indexOf(b
 function drawShelf(){
   const gs=document.getElementById("groups"); gs.innerHTML="";
   for(const g of Object.keys(GROUPS)){ const b=document.createElement("button"); b.className=g===group?"on":""; b.dataset.group=g;
-    for(const n of GROUP_PICTURES[g]){ const im=document.createElement("img"); im.dataset.id="CI_"+n; itemPicture("CI_"+n).then(src=>im.src=src); b.appendChild(im); }
+    for(const n of GROUP_PICTURES[g]){ const im=document.createElement("img"); im.dataset.id="CI_"+n; b.appendChild(im); }
     b.onclick=()=>{ group=g; drawShelf(); }; gs.appendChild(b); }
   grid.innerHTML=""; grid.scrollTop=0;
-  for(const e of DATA.items.filter(e=>GROUPS[group].includes(e.room)).sort(shelfOrder)){ const im=document.createElement("img"); im.src=icon(e.id); im.draggable=false; im.dataset.id=e.id;
+  for(const e of DATA.items.filter(e=>GROUPS[group].includes(e.room)).sort(shelfOrder)){ const im=document.createElement("img"); im.draggable=false; im.dataset.id=e.id;
     im.addEventListener("pointerdown",ev=>startNew(e.id,ev)); grid.appendChild(im); }
+  paintShelf();
 }
-// an item's picture cut to the item (the pack's pictures keep an empty margin round it), so a group button's quarter shows the item itself
-const cutPictures={};
-function itemPicture(id){ return cutPictures[id]||=new Promise(done=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"), w=c.width=im.width, h=c.height=im.height, g=c.getContext("2d");
-  g.drawImage(im,0,0); const a=g.getImageData(0,0,w,h).data; let x0=w,x1=0,y0=h,y1=0;
-  for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(a[(y*w+x)*4+3]>40){ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }
-  const cut=document.createElement("canvas"); cut.width=x1-x0+1; cut.height=y1-y0+1; cut.getContext("2d").drawImage(c,-x0,-y0); done(cut.toDataURL()); }; im.src=icon(id); }); }
+// owner 6 Dec: "the items in the stockpile have the selected theme, when the theme changes they should change too": every shelf picture is
+// the item drawn in the room's theme (shelfPictures), the list's with an even margin round it, a group button's cut to the item itself
+function paintShelf(){ const theme=look.theme;
+  for(const im of document.querySelectorAll("#groups img, #grid img")) shelfPictures(im.dataset.id).then(p=>{ if(look.theme===theme) im.src=im.closest("#grid")? p.square : p.tight; }); }
 const overShelf=(x,y)=>{ const r=shelf.getBoundingClientRect(); return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; };
 // owner 3 Dec: "items visibly fly from the shelf into the room and back to the shelf": while a held item is not standing in the room its
 // picture is under the finger (holdPicture); let go on the shelf, the picture flies to the item's own picture there, or to its group's button
@@ -631,17 +629,34 @@ const held=Object.assign(document.createElement("img"),{className:"fly",hidden:t
 // 3. drawn on the screen canvas's corner, copied out, the room drawn again); its base (pivot) at the finger
 const shotScene = new THREE.Scene(), shotLights = [new THREE.HemisphereLight(), new THREE.AmbientLight(), new THREE.DirectionalLight()];
 shotScene.add(...shotLights);
-async function itemShot(id){ await loadModel(id); const o=instance(id), cam=camera.clone(), cv=renderer.domElement, r=cv.getBoundingClientRect();
+// shoot(id, pxPerM, view): the item drawn this way at pxPerM device px per metre (pxPerM(cam) gets the camera cut to the item's box), seen
+// as the room's camera sees it or from the view direction given; the room is drawn again on the next frame. Returns the picture's canvas and the camera.
+let redraw=0;
+async function shoot(id, pxPerM, view){ await loadModel(id); const o=instance(id), cam=camera.clone(), cv=renderer.domElement, r=cv.getBoundingClientRect();
+  if(view){ cam.position.copy(view).multiplyScalar(20); cam.lookAt(0,0,0); }
   const [h,a,s]=shotLights; h.copy(hemi); a.copy(ambient); s.copy(sun); s.castShadow=false; skyAndSun(preset("Day"),s,h,a);   // the day's light, whatever the room's (owner 5 Dec: darker than it should at night)
   shotScene.add(o); cam.updateMatrixWorld(); const b=new THREE.Box3().setFromObject(o), xs=[], ys=[], v=new THREE.Vector3();
   for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]){ v.set(x,y,z).applyMatrix4(cam.matrixWorldInverse); xs.push(v.x); ys.push(v.y); }
-  const pivot=new THREE.Vector3().applyMatrix4(cam.matrixWorldInverse), perM=r.width/(camera.right-camera.left);   // css px per metre
   Object.assign(cam,{left:Math.min(...xs),right:Math.max(...xs),top:Math.max(...ys),bottom:Math.min(...ys)}); cam.updateProjectionMatrix();
-  const w=(cam.right-cam.left)*perM, hgt=(cam.top-cam.bottom)*perM, k=renderer.getPixelRatio(), pw=Math.ceil(w*k), ph=Math.ceil(hgt*k);
+  const m=pxPerM(cam), k=renderer.getPixelRatio(), pw=Math.ceil((cam.right-cam.left)*m), ph=Math.ceil((cam.top-cam.bottom)*m);
   renderer.setViewport(0,0,pw/k,ph/k); renderer.setScissor(0,0,pw/k,ph/k); renderer.setScissorTest(true); const alpha=renderer.getClearAlpha(); renderer.setClearAlpha(0); renderer.clear(); renderer.render(shotScene,cam);
   const c=Object.assign(document.createElement("canvas"),{width:pw,height:ph}); c.getContext("2d").drawImage(cv,0,cv.height-ph,pw,ph,0,0,pw,ph);
-  renderer.setScissorTest(false); renderer.setClearAlpha(alpha); renderer.setViewport(0,0,r.width,r.height); shotScene.remove(o); render();
-  return {src:c.toDataURL(), w, h:hgt, ax:(pivot.x-cam.left)*perM, ay:(cam.top-pivot.y)*perM}; }
+  renderer.setScissorTest(false); renderer.setClearAlpha(alpha); renderer.setViewport(0,0,r.width,r.height); shotScene.remove(o);
+  redraw||=requestAnimationFrame(()=>{ redraw=0; render(); });
+  return {c, cam}; }
+async function itemShot(id){ const perM=renderer.domElement.getBoundingClientRect().width/(camera.right-camera.left);   // css px per metre
+  const {c,cam}=await shoot(id, ()=>perM*renderer.getPixelRatio()), pivot=new THREE.Vector3().applyMatrix4(cam.matrixWorldInverse);
+  return {src:c.toDataURL(), w:(cam.right-cam.left)*perM, h:(cam.top-cam.bottom)*perM, ax:(pivot.x-cam.left)*perM, ay:(cam.top-pivot.y)*perM}; }
+// an item's shelf pictures in the room's theme, made once per theme: tight (cut to the item's own pixels: its box's corners stick out past
+// it) and square (SHELF_PICTURE px, the item's longest side SHELF_FILL of it, in the middle); seen as the pack's own pictures show items
+// (SHELF_VIEW: from the front, a little to the right and above), so wall things face the player
+const SHELF_PICTURE = 192, SHELF_FILL = 0.84, SHELF_VIEW = new THREE.Vector3(Math.sin(0.5), 0.36, Math.cos(0.5)).normalize(), shelfShots={};
+function cutToItem(src){ const w=src.width, h=src.height, a=src.getContext("2d").getImageData(0,0,w,h).data; let x0=w,x1=0,y0=h,y1=0;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(a[(y*w+x)*4+3]>40){ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }
+  const c=Object.assign(document.createElement("canvas"),{width:x1-x0+1,height:y1-y0+1}); c.getContext("2d").drawImage(src,-x0,-y0); return c; }
+function shelfPictures(id){ const t=(shelfShots[look.theme]||={}); return t[id]||=shoot(id, cam=>SHELF_PICTURE/Math.max(cam.right-cam.left, cam.top-cam.bottom), SHELF_VIEW).then(({c:shot})=>{
+  const c=cutToItem(shot), sq=Object.assign(document.createElement("canvas"),{width:SHELF_PICTURE,height:SHELF_PICTURE}), f=SHELF_FILL*SHELF_PICTURE/Math.max(c.width,c.height), w=c.width*f, h=c.height*f;
+  sq.getContext("2d").drawImage(c,(SHELF_PICTURE-w)/2,(SHELF_PICTURE-h)/2,w,h); return {tight:c.toDataURL(), square:sq.toDataURL()}; }); }
 function holdPicture(id,x,y){ if(id===null){ held.hidden=true; return; } held.dataset.at=JSON.stringify([x,y]);
   if(held.dataset.id!==id){ held.dataset.id=id; held.hidden=true; itemShot(id).then(p=>{ if(held.dataset.id!==id) return; held.shot=p; held.src=p.src; placeHeld(); }); return; }
   placeHeld(); }
@@ -663,15 +678,25 @@ async function flyIcon(id,x0,y0){ const p=await itemShot(id), im=Object.assign(d
     Object.assign(im.style,{left:m(a.l,r.left), top:m(a.t,r.top), width:m(a.w,r.width), height:m(a.h,r.height)});
     requestAnimationFrame(t<1? step : ()=>im.remove()); }; requestAnimationFrame(step); }   // it lands: its last place is drawn once
 
-// SECTION: SOUND
+// SECTION: SOUND -- the sound tones, his recordings (every file at the sounds' common loudness, tools/normalize-sounds.php), the music
 let ac=null;
-function tone(f0,f1,dur,vol){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+const audio=()=>ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+function tone(f0,f1,dur,vol){ try{ audio(); const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
   o.type="sine"; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02);}catch(e){} }
 // owner 4 Dec: "change the save sound to a photo camera click sound"; "use this sound for camera": his recording (sounds/shutter.mp3, put in by the build)
-const SHUTTER = "/*%SHUTTER%*/";
-const sShutter=()=>{ new Audio(SHUTTER).play().catch(()=>{}); };
+const SHUTTER = "/*%SHUTTER%*/", SHUTTER_VOLUME = 0.676;   // as loud as his recording was before it was brought to the common loudness (3.4 dB lower)
+const sShutter=()=>{ const a=new Audio(SHUTTER); a.volume=SHUTTER_VOLUME; a.play().catch(()=>{}); };
+// owner 6 Dec: "add soft background music", "normalized to the same level" as the Architects' music: one loop from the start, at their map
+// music's level (their MASTER_VOLUME 0.5 x music-map 0.144), so switching games never changes how loud the music is
+const MUSIC = "/*%MUSIC%*/", MUSIC_VOLUME = 0.072;
+function startMusic(){ try{ audio();
+  fetch(MUSIC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(buf=>{ const src=ac.createBufferSource(), g=ac.createGain();
+    src.buffer=buf; src.loop=true; g.gain.value=MUSIC_VOLUME; src.connect(g).connect(ac.destination); src.start(); }).catch(()=>{});
+  // a browser lets sound start only after a first touch on the page (opened from the library, that touch was the tap on its icon)
+  const wake=()=>{ if(ac.state!=="suspended") removeEventListener("pointerdown",wake,true); else ac.resume(); };
+  addEventListener("pointerdown",wake,true); wake(); }catch(e){} }
 const sPick=()=>tone(520,780,0.12,0.18), sDrop=()=>tone(420,260,0.14,0.22), sAway=()=>tone(600,300,0.18,0.15), sTurn=()=>tone(700,900,0.08,0.12), sNo=()=>tone(220,180,0.15,0.15);
 
 // SECTION: HISTORY -- undo and redo of every change to the room (items and looks), up to the pack's undo depth
@@ -938,7 +963,7 @@ window.__dm = {
   const saved=loadSaved(); if(saved) Object.assign(look,JSON.parse(saved).look);
   setTheme(look.theme); await buildRoom(); applyOwnerLook(); drawShelf(); drawBar(); layout();
   if(saved) await restore(saved);
-  render(); window.__dm.ready=true;
+  render(); startMusic(); window.__dm.ready=true;
 })();
 </script>
 </body>

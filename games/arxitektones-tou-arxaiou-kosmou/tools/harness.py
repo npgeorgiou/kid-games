@@ -327,9 +327,10 @@ with sync_playwright() as p:
         res=pg.evaluate('(n)=>__cueTests(n)',names)
         for r in res: print(('PASS ' if r[1] else 'FAIL ')+r[0]+(': '+r[2] if r[2] else ''))
         print('  errors', errs[:3]); b.close(); sys.exit(0)
-    if 'loudness' in sys.argv:  # owner 17 Nov: material sounds (hits, breaking, sliding) and map taps equally loud, -16 LUFS (tools/normalize-sounds.php)
+    if 'loudness' in sys.argv:  # owner 17 Nov: material sounds (hits, breaking, sliding) and map taps equally loud, -16 LUFS (tools/normalize-sounds.php);
+        # owner 6 Dec: "the sounds should all have the same volume normalization" (every game, so switching games never changes how loud they are): every file, voices too
         import subprocess, glob, re as _re
-        for f in sorted(glob.glob(os.path.join(HERE,'..','src','sounds','hit-*.mp3'))+[os.path.join(HERE,'..','src','sounds',n+'.mp3') for n in ['crumble','snap','drag-stone','drag-wood','map-tap-water','map-tap-sand','map-tap-green','map-tap-rock']]):
+        for f in sorted(glob.glob(os.path.join(HERE,'..','src','sounds','*.mp3'))+glob.glob(os.path.join(HERE,'..','src','sounds','voice','*.mp3'))):
             log=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',f,'-af','apad=pad_dur=1,ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr
             i=float(_re.findall(r'I:\s*(-?[\d.]+) LUFS',log)[-1])
             print('%-4s %-50s %.1f LUFS'%('PASS' if abs(i+16)<=0.4 else 'FAIL',os.path.basename(f),i))
