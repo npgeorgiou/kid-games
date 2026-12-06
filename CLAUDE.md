@@ -9,8 +9,9 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 | Every chat | This file; the game's `WARNINGS.md` and `README.md` |
 | Writing or changing a test, or fixing a bug | `docs/testing.md` |
 | Changing anything a player sees or hears | `tools/ui-design/README.md`: its Checklist; the rest when designing a new screen |
-| Sounds and music | `docs/design-rules.md`, Sounds |
-| Designing a game or its rules | `docs/design-rules.md` |
+| Sounds and music | `docs/sounds.md` |
+| Writing game code (tech, graphics speed, shared code, physics) | `docs/tech.md` |
+| Designing a new game, or changing a game's rules | `docs/design-rules.md`, all of it; then its Design process, every step in order |
 | Button icons | `tools/icons/README.md` (icons come only from its packs) |
 
 ## Start of every chat
@@ -62,5 +63,5 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - A game's `README.md`: what it is, how to play, its file map, how to run its checks, "Now", "Open", "Task list". A file added, moved or removed changes the map in the same commit. His requests go to the Task list as short todos (his messages never go into the repo); a done todo is deleted.
 - A game's `WARNINGS.md`: a trap that cost time, as a one-line instruction. Delete a line once a test guards it, so the file stays short.
 - Rules are one plain line saying what to do: no dates, quotes or history (history lives in git commit messages only; no log or changelog files).
-- At the end of a chat, rewrite the game's "Now" and "Open" and its Status line in `docs/design-rules.md`.
+- At the end of a chat, rewrite the game's "Now" and "Open".
 - Hand off when going on costs more than a new chat (very long chat, or rules slipping): make every open request a todo, give one line to paste into the next chat.

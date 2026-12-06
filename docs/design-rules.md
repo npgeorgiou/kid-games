@@ -1,18 +1,6 @@
 # Game design rules
 
-What the games must be and how a game is designed. How Claude works is in `CLAUDE.md`.
-
-Authoritative brief: `docs/brief.txt`. Read only the section a task needs:
-
-| Lines | Section |
-|---|---|
-| 10-60 | 1. Project brief (setting, authenticity, language, platform) |
-| 61-98 | 2. What every game design must specify |
-| 99-130 | 3. Global design principles |
-| 131-1311 | 4. Ranked catalogue; find a game with `grep -n "^<N>\. " docs/brief.txt` |
-| 1312-1345 | 5. Overlaps: how similar games stay distinct |
-| 1346-1421 | 6. Development order, GDD contents, shared library, tech foundation |
-| 1422-1458 | 7. Instructions for design work |
+What every game must be, and the process for designing one. Sounds: `docs/sounds.md`. Code: `docs/tech.md`. How Claude works: `CLAUDE.md`.
 
 ## Product rules
 
@@ -28,11 +16,7 @@ Authoritative brief: `docs/brief.txt`. Read only the section a task needs:
 - Failure is informative, retry is immediate, unrelated progress is never erased.
 - Things of one kind behave alike: one model, one drawing, one set of numbers for all map alerts, all pieces, all voice lines, all impact sounds. A difference needs the owner's reason. Equal quantities by the owner's measure (weight in blocks, size, strength) behave equally everywhere they are used.
 - Introduce one new rule at a time; difficulty comes from combining known rules, not from unfair controls.
-- Sounds, the same in every game and on the main page:
-  - The owner supplies voice and sound files; code provides hooks. Every file goes through `tools/normalize-sounds.php` (-16 LUFS, peaks at most -1.5 dBTP) before it goes into a game, voice included; trim silence first. Each game's tests check that every one of its files is at -16 LUFS.
-  - Fine-tuning by ear happens only in the game's code: one volume per sound, never by editing the file. A file brought to -16 LUFS later gets its volume changed so it sounds as before.
-  - Background music plays at the Architects' map music level (their master volume 0.5 x music 0.144 = 0.072) in every game and on the main page, so switching never changes how loud the music is. Button clicks play at one level shared by every game, the Architects' button click (0.5 x 0.512). A game's own music or click level is a copy of that number in its own code, its tests compare it with the Architects' number.
-  - The main page's music stops when a game opens; the game starts its own.
+- Sounds follow `docs/sounds.md`.
 
 ## Quantities without numbers
 
@@ -45,11 +29,11 @@ Amounts, prices, capacities and strengths are shown as things to see and compare
 - Comparison by placing side by side or pairing off, so "more" is seen, not calculated.
 - Change shown as objects moving: coins leave the purse and goods arrive.
 
-Exact representations per game are set in its GDD. A numeral may appear only as a secondary label.
+Exact representations per game are set in its design doc. A numeral may appear only as a secondary label.
 
-## Period coverage
+## Periods
 
-The brief's period list also includes the Greco-Italian War of 1940-1941 (Women of Pindus). These settings replace the brief's, so that 1821 and the Balkan Wars are covered. Mechanics are unchanged; historical details are researched at GDD time.
+The brief's period list also includes the Greco-Italian War of 1940-1941 (Women of Pindus). These settings replace the brief's, so that 1821 and the Balkan Wars are covered. Mechanics are unchanged; historical details are researched in step 2 of the design process.
 
 | Game | Setting |
 |---|---|
@@ -58,30 +42,31 @@ The brief's period list also includes the Greco-Italian War of 1940-1941 (Women 
 | 39. Treasure Hunt | First scenario: 1821-era historic house |
 | 10. Cargo Train Routing | Balkan Wars, 1912-1913: supply railway |
 | 6. Bridge Builder | Second campaign: Balkan Wars, 1912-1913, army engineers |
-| 7. Little Fighters | Open; not tied to a historical sport (for example an all-heroes roster). Decided in its GDD |
+| 7. Little Fighters | Open; not tied to a historical sport (for example an all-heroes roster). Decided in its design doc |
 
 Kept as written in the brief: Lost Mine (Byzantine mine with carts on rails) and Women of Pindus content. Siege Engineer: check which throwing machines fit which period before use.
 
-## Tech
+Exception: the Architects of the Ancient World campaign spans the ancient Mediterranean and Middle East up to late Roman Constantinople, ten famous buildings in time order (owner decision).
 
-- HTML, CSS, JavaScript. Canvas for game scenes, physics, animation; DOM for menus and UI.
-- LocalStorage or IndexedDB for progress and settings; Web Audio API; fullscreen support.
-- No backend. Runs locally on the PC.
-- Each game independently playable and testable, launched from one library page.
-- Landscape screens of any size: layouts scale, nothing assumes a fixed resolution.
-- Art is replaceable: every visible thing is drawn through a named skin entry with a simple code-drawn default. Gameplay shapes and sizes do not depend on the art.
-- Light on the graphics card: cap the frame rate (30 a second when nothing is held or flying, the screen's own rate only while something is dragged or flies); draw what does not change into cached layer canvases, remade only when what they show changes; size every scratch canvas to what it holds, never a whole-screen canvas cleared and composited each frame for a few small things (that alone was over half the frame's cost); no blur filters, shadows or full-screen gradients per frame: bake them into cached pictures. Measure before guessing: time `render()` and wrap its drawing functions to find the costliest.
+## Design process
 
-## Design sheet
+Every new game, and every change to a game's rules, goes through these steps in order; they override the brief where they differ. A step is done only when its check is met; nothing is skipped or merged.
 
-Describe a game first as one concrete paragraph: who you are, what your hands do, the goal, what gets in the way. Tables come after it.
+1. **Read.** All of this file; `docs/brief.txt` parts 1 (project brief), 2 (game design expectations), 3 (global design principles), 5 (overlaps), 7 (instructions for design work) and the game's catalogue entry in part 4 (`grep -n "^<N>\. " docs/brief.txt`); in `docs/proposals.md` "What Tower Builder taught" and the game's entry; `docs/sounds.md`; `tools/ui-design/README.md`. Check: the design doc lists what was read.
+2. **Research.** The period, places, objects, machines and people the game shows, from real sources. Check: every historical detail in the design doc names its source; nothing invented.
+3. **Write the design doc** at `games/<game>/design.md` in the shape below, as a draft. Check: every row and part is filled in concrete terms; anything not from the brief or the owner is marked "new"; open questions are listed, never guessed.
+4. **Owner review.** He marks each row and part keep, change or cut; changes go back to step 3. Check: he says it is approved; then its Status line reads "approved".
+5. **Prototype.** A rough build of the core mechanic only, made to answer "Prototype must answer", tested by the owner with the child. Check: each question has an answer from that test, written into the design doc; a design change goes back to step 4.
+6. **Build.** Only what the approved design doc says. A rule found missing or wrong while building is added to the design doc and approved before it is built.
 
+## The design doc
 
-Every game starts as a one-page sheet at `games/<game>/design.md` with exactly these rows. The owner marks each row keep, change or cut; nothing is built that is not on an approved sheet. The prototype exists only to answer the last row. Anything not from the brief is marked "new".
+`games/<game>/design.md`. Starts with `Status: draft` or `Status: approved`, then a list of the sources read and researched, then three parts.
+
+**1. Sheet.** First one concrete paragraph: who you are, what your hands do, the goal, what gets in the way. Then this table:
 
 | Row | Content |
 |---|---|
-| Pitch | One plain paragraph a non-designer understands at once: who you are, what you do, the goal, what gets in the way |
 | Fantasy | One sentence: who the player is and what they achieve |
 | Toy | What is fun to do with no goal at all |
 | Seconds loop | What the player repeats every few seconds |
@@ -97,39 +82,18 @@ Every game starts as a one-page sheet at `games/<game>/design.md` with exactly t
 | What would kill the fun | The specific risks |
 | Prototype must answer | The questions the prototype is built to test with the child |
 
-Sources: MDA for the middle rows, nested loops for the loop rows, self-determination theory for competence, autonomy and relatedness.
+Sources: MDA for mechanics and dynamics, nested loops for the loop rows, self-determination theory for competence, autonomy and relatedness.
 
-## Game folders
+**2. Full design.** The ten parts of the brief's part 2, each in concrete terms: player role and fantasy; core loop; core mechanics (every action and its exact result); objective and success; level structure (with example levels); difficulty curve (one new rule at a time); game elements; player feedback; failure, retry and recovery; session length and replayability. Plus: how quantities are shown (see above), every screen and button, the cues and voice lines, the sounds, and the period and place.
 
-Each game has `games/<game>/` holding everything a chat needs: `design.md` (approved sheet), `README.md` (what the game is and how to play it, where every file is, how to run its checks, "Now", "Open" and "Task list"), `WARNINGS.md` (the game's traps as instructions), `src/`, `lib/`, `tools/` and the built single HTML file. A chat on a game reads nothing outside its folder unless a file there says so.
+**3. Completeness check.** The ten questions of the brief's part 7, each answered in one or two lines pointing to where the doc says it. A question that cannot be answered means the design is not done.
 
-## Process
-
-These override the brief where they differ.
-
-- Per game: design sheet, then a rough prototype of the core mechanic tested with the child, then the full GDD at `games/<game>/gdd.md` (brief lines 1367-1385), then the full build.
-- Build one game to a genuinely playable standard before starting others. Shared code is extracted from finished games, not built in advance.
-- First game: Tower Builder.
-- Priority after it: Waterworks, Mechanical Workshop, Siege Engineer, Cargo Train Routing and Robot Programming move up; the trade and conquest games (Donkey Caravan Trader, Merchant Shipping, Castle Conquest, Island Conquest) move down.
-- Games that need on-screen run and jump buttons (Women of Pindus, Adventure Platformer, Beat-'em-up, Little Fighters) get a control prototype before any commitment.
-- Tiers C and D are a backlog, not a commitment. Nothing is discarded.
+**4. Prototype results.** Each "Prototype must answer" question with what the test showed.
 
 ## Cues (voice, glows, the ghost hand, teaching)
 
 Shared event system in `tools/cues/` (engine `engine.js`, pattern `README.md`, doc tool `cues_doc.py`). Each game's cues live in one table, `games/<game>/cues.json`; the readable `cues.md` is written from it, never by hand. Every cue, and every ordering between cues and game events, is in the table, never in code only. The owner records from `games/<game>/voice-lines.md`, written by the build from the table; when a line is added or reworded, send him that file with the new numbers, and delete a changed line's old recording.
 
-## Status
+## Game folders
 
-- Αρχιτέκτονες του αρχαίου κόσμου (`games/arxitektones-tou-arxaiou-kosmou`), was Tower Builder: done, on the main page.
-- Δύο Νήσοι (`games/dyo-nisoi`), Dragomino-like island tile game against the PC or two people: done, on the main page.
-- Δωματιάκια (`games/domatiakia`), 3D room decorating with the Cozy Interiors + Builder pack: done, on the main page.
-- El Greco (`games/el-greco`): done, on the main page.
-
-What each game is now and what is open: its `README.md`.
-
-## Decided
-
-- File layout: one self-contained HTML file per game (opens by double-click) plus a library page. Shared code lives once in the repo; a build script copies it into each game file. Test saved progress on the target PC early.
-- Tower Builder campaign (owner decision, an exception to the one-period rule): ancient Mediterranean and Middle East up to late Roman Constantinople, ten famous buildings in chronological order (list in its design.md).
-- Shared code: `tools/physics/` (steady clock, the hand, contacts and weight, what rests on what, breaking; `tools/physics/README.md`) and `tools/cues/` are included in each game's script by its build (`// @include ../../../tools/...` lines in `src/index.html`). A game never copies them; changes go into the shared file and every game using it is checked.
-- Physics: Planck.js 1.4.2 (MIT) embedded in the game file; Matter.js only if stacking proves unstable in play.
+Each game has `games/<game>/` holding everything a chat needs: `design.md` (the design doc), `README.md` (what the game is and how to play it, where every file is, how to run its checks, "Now", "Open" and "Task list"), `WARNINGS.md` (the game's traps as instructions), `src/`, `lib/`, `tools/` and the built single HTML file. A chat on a game reads nothing outside its folder unless a file there says so.
