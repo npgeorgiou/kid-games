@@ -555,6 +555,41 @@ def f_save_sound(q):  # short test, owner 4 Dec: "change the save sound to a pho
     played = q.evaluate("()=>__played")
     report(played == [his], 'saving plays his camera click', [len(s) for s in played])
 
+def f_music(q):  # short test, owner 6 Dec: "Domatiakia: add soft background music" (his file, sounds/music.mp3), "normalized to the same level" as
+    # the Architects' music, so switching games never changes how loud it is: the file is at the sounds' common loudness (tools/normalize-sounds.php,
+    # its TARGET_I), it plays in a loop from the start, at the Architects' map music level (their MASTER_VOLUME x their music-map volume)
+    import re as _re, subprocess
+    root = GAME.parent.parent.parent
+    target = float(_re.search(r"TARGET_I = (-?[\d.]+)", (root / 'tools' / 'normalize-sounds.php').read_text()).group(1))
+    log = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(GAME.parent / 'sounds' / 'music.mp3'), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    lufs = float(_re.search(r"Summary:.*?I:\s*(-?[\d.]+) LUFS", log, _re.S).group(1))
+    report(abs(lufs - target) <= 0.3, 'his music file is at the sounds\' common loudness', (lufs, target))
+    arch = (root / 'games' / 'arxitektones-tou-arxaiou-kosmou' / 'src' / 'index.html').read_text(encoding='utf-8')
+    level = float(_re.search(r"MASTER_VOLUME = ([\d.]+)", arch).group(1)) * float(_re.search(r'"music-map": \[\["sounds/music-map.mp3", ([\d.]+)\]\]', arch).group(1))
+    dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(GAME.parent / 'sounds' / 'music.mp3')], capture_output=True, text=True).stdout)
+    ctx = q.context.browser.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True)
+    ctx.add_init_script("""window.__sources=[]; const st=AudioBufferSourceNode.prototype.start, cn=AudioNode.prototype.connect;
+      AudioNode.prototype.connect=function(d){ if(this instanceof AudioBufferSourceNode) this.__to=d; return cn.apply(this, arguments); };
+      AudioBufferSourceNode.prototype.start=function(){ __sources.push(this); return st.apply(this, arguments); };""")
+    p = ctx.new_page(); p.goto(GAME.as_uri() + '?speed=8&effects=off'); p.wait_for_function("()=>window.__dm&&__dm.ready", timeout=120000)
+    p.mouse.click(4, 4)   # his first touch on the page (a corner with nothing on it), for a browser that waits for one before sound
+    seen = None
+    try: p.wait_for_function("(d)=>__sources.some(s=>s.buffer&&Math.abs(s.buffer.duration-d)<0.1&&s.context.state==='running')", arg=dur, timeout=10000)
+    except Exception: pass
+    seen = p.evaluate("(d)=>__sources.filter(s=>s.buffer&&Math.abs(s.buffer.duration-d)<0.1).map(s=>({loop:s.loop, level:s.__to&&s.__to.gain?s.__to.gain.value:null, running:s.context.state}))", dur)
+    ctx.close()
+    report(len(seen) == 1 and seen[0]['loop'] and seen[0]['running'] == 'running', 'his music plays in a loop from the start', seen)
+    report(len(seen) == 1 and seen[0]['level'] is not None and abs(seen[0]['level'] - level) < 1e-3, 'it plays at the Architects\' music level', (seen, level))
+
+def f_shelf_theme(q):  # short look test, owner 6 Dec: "the items in the stockpile have the selected theme, when the theme changes they should
+    # change too": pressing the palette changes every shelf picture (the list's and the group buttons'), and the room's theme with it
+    PICS = "()=>[...document.querySelectorAll('#grid img, #groups img')].map(i=>i.src)"
+    q.wait_for_function(PICS + ".every(s=>s.startsWith('data:'))", timeout=60000, polling=100); before = q.evaluate(PICS)
+    tap(q, '#b-theme')
+    q.wait_for_function("(b)=>{ const a=(" + PICS + ")(); return a.every((s,i)=>s.startsWith('data:')&&s!==b[i]); }", arg=before, timeout=60000, polling=100)
+    after = q.evaluate(PICS)
+    report(len(after) == len(before) and all(a != b for a, b in zip(after, before)), 'the palette repaints every shelf picture', sum(a != b for a, b in zip(after, before)))
+
 def f_corner_fit(q):  # short test, owner 4 Dec: "they should be able to be positioned in a corner"; (rule changed from beds turning to a wall)
     # "bed, and anything else ... should be handled like any other object, not have special rules, rotate, drag, and nothing special": a bed
     # keeps the turn he gave it wherever it is dragged, against a wall or into the corner; a tap turns it; turned, it goes into the corner too
@@ -594,7 +629,7 @@ def f_rail_front(q):  # short look test, owner 4 Dec: "the wall horizontal decor
     report(back('CI_Decor_Frame_Medium') >= rail[0] - 0.001 and back('CI_Decor_Frame_Small') < rail[0] - 0.005, 'a picture over the rail hangs in front of it',
            (round(back('CI_Decor_Frame_Medium'), 3), round(back('CI_Decor_Frame_Small'), 3), round(rail[0], 3)))
 
-FLOWS = {'new_look': f_new_look, 'page_opens_grey': f_page_opens_grey, 'save_sound': f_save_sound, 'doorway_floor': f_doorway_floor, 'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'hover_outline': f_hover_outline, 'planks_seen': f_planks_seen, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
+FLOWS = {'new_look': f_new_look, 'page_opens_grey': f_page_opens_grey, 'save_sound': f_save_sound, 'music': f_music, 'shelf_theme': f_shelf_theme, 'doorway_floor': f_doorway_floor, 'corner_fit': f_corner_fit, 'stacking': f_stacking, 'rug_under': f_rug_under, 'rail_front': f_rail_front, 'wall_finish_end': f_wall_finish_end, 'hover_outline': f_hover_outline, 'planks_seen': f_planks_seen, 'page_layout': f_page_layout, 'items_fly': f_items_fly, 'shelf_look': f_shelf_look, 'save_look': f_save_look, 'floor_thickness': f_floor_thickness, 'walls_meet': f_walls_meet, 'saved_rooms_hive': f_saved_rooms_hive, 'whole_game': f_whole_game, 'random_play': f_random_play, 'group_buttons': f_group_buttons, 'floor_details': f_floor_details, 'lamp_glow': f_lamp_glow}
 AS_HE_SEES = {'planks_seen', 'hover_outline', 'new_look'}  # look tests that need his screen and his look
 HIS_SIZE = {'shelf_look', 'page_layout'}  # look tests of the page's layout at his screen size
 MOVES = {'save_look', 'items_fly'}

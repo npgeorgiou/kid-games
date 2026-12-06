@@ -70,15 +70,43 @@
     border-radius: 8px; background: #2a170acc; overflow: hidden;
   }
   .bar > div { height: 100%; width: 0; border-radius: 8px; background: var(--sand); transition: width 120ms linear; }
+  /* exit (owner 5 Dec: "an exit-confirmation button as other games have it, top left"): the games' Exit button; a first press turns it
+     into a tick for CONFIRM_MS, a second press closes the browser through tools/kiosk/kidgames-exit.reg */
+  #exit { position: fixed; left: 24px; top: 24px; z-index: 2; width: 101px; height: 101px; padding: 8px; border-radius: 14px; border: none;
+          background: #f6ecd9; color: #7a4b28; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: transform .15s ease-out; }
+  #exit svg { width: 85px; height: 85px; display: block; }
+  #exit:active { transform: scale(.94); }
+  #exit .tick, #exit.asks .door { display: none; } #exit.asks .tick { display: block; }
 </style>
 </head>
 <body>
+<button id="exit" aria-label="Exit"><svg class="door" viewBox="0 0 100 100"><rect x="44" y="14" width="38" height="72" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><path d="M66 50H30" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M14 50L32 36V64Z" fill="currentColor"/></svg><svg class="tick" viewBox="0 0 16 16"><path fill="currentColor" d="M13.293 3.293a1 1 0 1 1 1.414 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L6 10.586z"/></svg></button>
 <main class="games">
   <!-- Done games only (docs/design-rules.md, Status). Each is downloaded from GitHub and opens in this same tab. -->
   <a class="game" data-game="arxitektones-tou-arxaiou-kosmou" data-size="@size arxitektones-tou-arxaiou-kosmou"><img alt="Αρχιτέκτονες του αρχαίου κόσμου" src="@icon arxitektones-tou-arxaiou-kosmou"></a>
   <a class="game" data-game="dyo-nisoi" data-size="@size dyo-nisoi"><img alt="Δύο Νήσοι" src="@icon dyo-nisoi"></a>
+  <a class="game" data-game="domatiakia" data-size="@size domatiakia"><img alt="Δωματιάκια" src="@icon domatiakia"></a>
+  <a class="game" data-game="el-greco" data-size="@size el-greco"><img alt="Ελ Γκρέκο" src="@icon el-greco"></a>
 </main>
 <script>
+{ // one block: names declared here stay out of the global scope, which the game written into this same page keeps (a game declaring the same name would fail to start)
+  const CONFIRM_MS = 6000;   // the wait for a second press of Exit (the games')
+  const exitButton = document.getElementById('exit'); let exitAsks = null;
+  exitButton.addEventListener('click', () => {
+    if (exitAsks) { location.href = 'kidgames-exit:close'; return; }   // closes the game browser (tools/kiosk/kidgames-exit.reg, run once)
+    exitButton.classList.add('asks'); exitAsks = setTimeout(() => { exitAsks = null; exitButton.classList.remove('asks'); }, CONFIRM_MS);
+  });
+  // Music (owner 6 Dec: "add soft background music", "normalized to the same level" as the Architects' music): one loop from the start, at
+  // their map music's level (their MASTER_VOLUME 0.5 x music-map 0.144), so going between this page and a game never changes how loud it is.
+  // A game written into this page keeps its audio running, so opening one closes this page's.
+  const MUSIC = '@sound music', MUSIC_VOLUME = 0.072;
+  const music = new (window.AudioContext || window.webkitAudioContext)();
+  fetch(MUSIC).then(r => r.arrayBuffer()).then(b => music.decodeAudioData(b)).then(buf => {
+    const src = music.createBufferSource(), gain = music.createGain();
+    src.buffer = buf; src.loop = true; gain.gain.value = MUSIC_VOLUME; src.connect(gain).connect(music.destination); src.start();
+  }).catch(() => {});
+  const wake = () => { if (music.state === 'suspended') music.resume(); else removeEventListener('pointerdown', wake, true); };  // a browser lets sound start only after a first touch
+  addEventListener('pointerdown', wake, true); wake();
   // 1. A tap answers on touch, not on release (children hold the finger down); a second touch does nothing.
   // 2. The game's file is downloaded from the repo on GitHub, so this page works as a single file on its own.
   // 3. The downloaded game replaces this page in the same tab (document.write).
@@ -105,6 +133,7 @@
           fill.style.width = Math.min(100, 100 * got / size) + '%';
         }
         const html = await new Blob(parts).text();
+        removeEventListener('pointerdown', wake, true); music.close();
         document.open();
         document.write(html);
         document.close();
@@ -114,6 +143,7 @@
       }
     });
   });
+}
 </script>
 </body>
 </html>
