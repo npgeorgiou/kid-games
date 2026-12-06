@@ -47,13 +47,15 @@ A two-player tile-drafting game built on the loop of the board game Dragomino: e
 
 ## Now
 
-Done. A person against the PC, or two people, on one shared sea board in isometric view (16 x 16 squares): 6 lands, 28 tiles; connections give jars and light land for materials; jars hold coins, the bee, another jar, materials, an extra tile or a land changer, both kept and used for free; animal stickers whose faces follow the game; the coin leader's ruby; the end on two stone slabs. Rules and look choices are in `design.md`.
+A person against the PC, or two people, on one shared sea board in isometric view (16 x 16 squares): 6 lands, 28 tiles; connections give jars and light land for materials; jars hold coins, the bee, another jar, materials, an extra tile or a land changer, both kept and used for free; animal stickers whose faces follow the game; the coin leader's ruby; the end on two stone slabs. Rules and look choices are in `design.md`.
 
 ## Open
 
 - The owner's own sound files, when they come, replace the built-in sounds (names in `SOUNDS.md`).
 
 ## Task list
+
+- [ ] Sound files to the common loudness, played as loud as now (`docs/design-rules.md`, Sounds); button clicks at the shared click level.
 
 Future features:
 - Settings: tutorial on/off.
