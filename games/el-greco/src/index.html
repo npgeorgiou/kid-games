@@ -326,7 +326,7 @@ view.addEventListener('pointermove', (e) => {
 function showPeek(e) { peek.classList.remove('hide'); Object.assign(peek.style, { left: (e.clientX + 24) + 'px', top: (e.clientY - 120) + 'px', background: rgbS(shownAt(toPaper(e))) }); } // the colour it would pick, big, beside the pointer
 function painterUp(e) {
   if (!painters.delete(e.pointerId)) return;
-  if (e.pointerId === picker) { picker = null; peek.classList.add('hide'); if (e.type === 'pointerup') { st.picked = shownAt(toPaper(e)); st.color = 'pick'; st.picking = false; refresh(); } return; } // the colour as it shows where the finger lifts
+  if (e.pointerId === picker) { picker = null; peek.classList.add('hide'); if (e.type === 'pointerup') { st.picked = shownAt(toPaper(e)); newMaster(st.picked); st.color = 'pick'; st.picking = false; refresh(); } return; } // the colour as it shows where the finger lifts
   liftStroke(e.pointerId); }
 view.addEventListener('pointerup', painterUp); view.addEventListener('pointercancel', painterUp);
 addEventListener('keydown', (e) => { if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); } }); // Ctrl+Z takes back, like the back button (owner 21 Nov)
@@ -603,7 +603,7 @@ let pots = [];
 function makePots() {
   for (const b of pots) { b.remove(); const i = buttons.findIndex((o) => o.b === b); if (i >= 0) buttons.splice(i, 1); }
   pots = colorsNow().map((col, i) => makeBtn(bottom, 'color-' + i, rectDraw(() => rgbS(colorOf(i)), () => (i === st.color ? st.load : 3) / 3), () => { // a plain rectangle of the colour, filled sideways a third, two thirds or full (owner 7 Dec, was a bucket filled upwards, owner 21 Nov)
-    if (st.color === i) st.load = st.load % 3 + 1; st.color = i; refresh(); // owner 7 Dec: a tap on the chosen colour goes round its amounts (no holding); owner 21 Nov: another colour keeps the paint amount
+    if (st.color === i) st.load = st.load % 3 + 1; st.color = i; newMaster(colorOf(i)); refresh(); // owner 7 Dec: a tap on the chosen colour goes round its amounts (no holding); owner 21 Nov: another colour keeps the paint amount
   }, 'pot'));
   for (const b of pots) bottom.insertBefore(b, palBtn);
 }
@@ -652,7 +652,7 @@ function updateCursor() { // the pointer over the paper is the brush's size, in 
 function refresh() {
   updateCursor();
   if (modeBtn.classList.contains('hide') === !!outline.id) { modeBtn.classList.toggle('hide', !outline.id); layout(); return; } // the modes button only on a picture with an outline page (layout refreshes again)
-  if (st.color !== 'pick') related = relatedTo(colorOf(st.color)); else related.splice(0, 4, ...shadesOf(st.picked)); // owner 7 Dec: the four steps always start from the chosen colour; the harmonies only a palette colour
+  if (st.color !== 'pick') { related = relatedTo(colorOf(st.color)); if (master !== colorOf(st.color)) newMaster(colorOf(st.color)); } // owner 7 Dec: a palette colour is the master and sets the harmonies
   const extraAt = st.color === 'pick' ? related.indexOf(st.picked) : -1; // the chosen related colour, if the chosen colour is one of them
   const t = st.tool;
   for (const o of buttons) { if (o.inPop || o.inGal) continue; const id = o.b.dataset.id;
@@ -663,26 +663,29 @@ function refresh() {
   for (const o of buttons) if (!o.inPop && !o.inGal && !o.b.classList.contains('hide')) drawIcon(o);
 }
 function sizePots() { // palette colours, the palette button and the related colours: touching rectangles filling the column's height exactly; the palette button is taller
-  const pb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pb')) || 60, all = [...bottom.children], H = Math.round(bottom.getBoundingClientRect().height), weight = (e) => (e === palBtn ? 1.7 : 1);
+  const pb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pb')) || 60, all = [...bottom.children], H = Math.round(bottom.getBoundingClientRect().height), weight = (e) => (e === palBtn ? 1.7 : e.dataset.id.startsWith('steps-') ? 1.6 : 1);
   const total = all.reduce((t, e) => t + weight(e), 0); let used = 0, acc = 0;
   for (const e of all) { acc += weight(e); const end = Math.round(H * acc / total); Object.assign(e.style, { width: pb + 'px', height: end - used + 'px' }); used = end; }
 }
-// Related colours (owner 7 Dec): beside the palette, 13 colours made from the chosen one, nearest on the colour wheel first (standard technique: HSL harmonies, as colour wheels give them).
-// 1. Four steps of its hue, lighter to darker: far and near on the monochromatic scale (more white; less brightness and 0.55 of the saturation, as the colour-wheel site's strip does), and up and down a shade (mixed with white or black); a tap makes the chosen colour that step, and the four are made again from it.
-// 2. Harmonies: the same saturation and lightness at turned hues: analogous (-30, +30), tetradic (+90, +270), triadic (+120, +240), split complementary (+150, +210), complementary (+180); of these nine two are left out so 7 show: where two share a colour name (red, orange, yellow, lime, green, cyan, blue, violet, pink) the one nearest the chosen colour goes, the most crowded name first; the complementary is always kept.
-// 3. A tap on one makes it the chosen colour (as the pipette does); they change only when a palette colour is chosen. They sit in the palette's own column, under its colours.
-const EXTRA_COUNT = 11; // 4 shades and 7 harmonies
+// Related colours (owner 7 Dec), under the palette (standard technique: HSL harmonies, as colour wheels give them; the shade and monochromatic scales of a colour-wheel site).
+// 1. Two step boxes, one per scale, each split in two: its upper half is one step lighter, its lower half one step darker; a tap moves that scale one step and the chosen colour becomes that step of the master colour.
+//    The master is the colour chosen from the palette, a harmony or the pipette; each scale keeps its own place on it, so the two never change each other, and a new master sets both back to the start.
+// 2. Seven harmonies, the same saturation and lightness at turned hues: analogous (-30, +30), tetradic (+90, +270), triadic (+120, +240), split complementary (+150, +210), complementary (+180); of these nine two are left out: where two share a colour name (red, orange, yellow, lime, green, cyan, blue, violet, pink) the one nearest the master goes, the most crowded name first; the complementary always stays.
+// 3. A tap on a harmony makes it the master and the chosen colour; the harmonies change only when a palette colour is chosen.
+const EXTRA_COUNT = 7; // the harmonies shown
 const EXTRA_HUES = [-30, 30, 90, 270, 120, 240, 150, 210, 180]; // hue turns in degrees
 function toHsl([r, g, b]) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l];
   const s = d / (1 - Math.abs(2 * l - 1)), h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l]; }
 function fromHsl([h, s, l]) { const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; }
 function toHsv([r, g, b]) { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); return [toHsl([r, g, b])[0], mx ? d / mx : 0, mx]; }
 function fromHsv([h, s, v]) { const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; }
-function shadesOf(base) { // the four steps, two groups of two that do not affect each other, a lighter above and a darker below in each: a shade (mixed with white or black) and the monochromatic scale (more or less brightness and half the saturation); a plus and a minus on each: a tap makes the chosen colour that step (the colour-wheel site's scales: a shade is mixed with black or white, the monochromatic scale also lowers the saturation)
-  const white = (t) => base.map((v) => v + (1 - v) * t), [h, s, v] = toHsv(base);
-  const four = [white(0.15), base.map((c) => c * 0.86), fromHsv([h, s * 0.55, Math.min(1, v + 0.2)]), fromHsv([h, s * 0.55, Math.max(0.04, v - 0.2)])];
-  return four;
-}
+const STEP_LIMIT = 4, KINK = [0.55, 0.36, 0.8, 1.29]; // steps either way on a scale; the monochromatic scale's saturation, as a share of the master's, step by step darker (read from the site's strip: it dips, then climbs)
+const shadeAt = (base, n) => (n > 0 ? base.map((v) => v + (1 - v) * Math.min(1, 0.15 * n)) : base.map((v) => v * Math.max(0.04, 1 - 0.14 * -n))); // a shade: mixed with white or black
+function monoAt(base, n) { const [h, s, v] = toHsv(base), k = Math.abs(n); if (!k) return base;
+  return fromHsv([h, Math.min(1, s * (n > 0 ? 0.55 ** k : KINK[k - 1])), n > 0 ? Math.min(1, v + 0.2 * k) : Math.max(0.04, v - 0.2 * k)]); } // the monochromatic scale: brighter or darker, with its saturation kink
+const SCALES = [shadeAt, monoAt], scaleAt = [0, 0]; let master = colorOf(st.color);
+function newMaster(c) { master = c; scaleAt[0] = scaleAt[1] = 0; }
+function stepBy(k, dir) { scaleAt[k] = Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scaleAt[k] + dir)); st.picked = SCALES[k](master, scaleAt[k]); st.color = 'pick'; refresh(); }
 function redmean(a, b) { // standard technique: the "redmean" colour difference for screens (Riemersma): RGB distance weighted by how much red there is; it sees two greens as further apart than two reds, as he and his daughter do
   const r = (a[0] + b[0]) / 2 * 255, d = [0, 1, 2].map((k) => (a[k] - b[k]) * 255);
   return Math.sqrt((2 + r / 256) * d[0] * d[0] + 4 * d[1] * d[1] + (2 + (255 - r) / 256) * d[2] * d[2]);
@@ -701,13 +704,16 @@ function relatedTo(base) {
     else { let least = Infinity; for (const i of keep) if (i < 8) { const d = Math.min(redmean(all[i], base), ...keep.filter((j) => j !== i).map((j) => redmean(all[i], all[j]))); if (d < least) { least = d; out = i; } } } // no two share a name: the one most like the others
     keep = keep.filter((i) => i !== out);
   }
-  return shadesOf(base).concat(keep.map((i) => wheel[i]));
+  return keep.map((i) => wheel[i]);
 }
-let related = relatedTo(colorOf(st.color)); // owner 7 Dec: the related colours change only when a palette colour is chosen (or the palette changes), never by tapping one of them or the pipette
-{ // a tap on the chosen related colour goes round its amounts, as a palette colour does
-  for (let at = 0; at < EXTRA_COUNT; at++) { makeBtn(bottom, 'extra-' + at, rectDraw(() => rgbS(related[at]), () => (at < 4 || related[at] === st.picked ? st.load : 3) / 3), // the four steps always show the chosen colour's amount, as a harmony does when it is chosen
- 
-  () => { if (at >= 4 && st.color === 'pick' && st.picked === related[at]) st.load = st.load % 3 + 1; st.picked = related[at]; st.color = 'pick'; refresh(); }, 'swatch'); } }
+let related = relatedTo(colorOf(st.color));
+for (const k of [0, 1]) makeBtn(bottom, 'steps-' + k, (c) => { // a scale's box, its upper half one step lighter, its lower half one step darker; both show the chosen amount
+  const w = c.canvas.width, h = c.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0);
+  [1, -1].forEach((dir, half) => { c.fillStyle = '#8c8c8c'; c.fillRect(0, half * h / 2, w, h / 2); c.fillStyle = rgbS(SCALES[k](master, Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scaleAt[k] + dir)))); c.fillRect(0, half * h / 2, w * st.load / 3, h / 2); });
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(0, h / 2 - 1, w, 2);
+}, (e) => { const r = e.currentTarget.getBoundingClientRect(); stepBy(k, e.clientY < r.top + r.height / 2 ? 1 : -1); }, 'swatch');
+for (let at = 0; at < EXTRA_COUNT; at++) makeBtn(bottom, 'extra-' + at, rectDraw(() => rgbS(related[at]), () => (related[at] === st.picked ? st.load : 3) / 3), () => { // a tap on the chosen harmony goes round its amounts, as a palette colour does
+  if (st.color === 'pick' && st.picked === related[at]) st.load = st.load % 3 + 1; newMaster(related[at]); st.picked = related[at]; st.color = 'pick'; refresh(); }, 'swatch');
 // The right-hand column in groups, a bigger gap between them (owner 4 Dec: a better order): the settings at the top right (owner 3 Dec); painting; the page; undo; the pictures
 guideBtn.classList.add('hide'); modeBtn.classList.add('hide'); // owner 5 Dec: the add-picture button hidden, its room to the others; the modes button shows with an outline page
 const COLUMN = [['exit', 'speed'], ['tools', 'size', 'pick', 'undo'], ['pages', 'mode', 'guide', 'gallery'], ['new', 'delete']], GROUP_GAP = 4; // owner 5 Dec: the left buttons in these groups, set apart by GROUP_GAP gaps
