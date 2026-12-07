@@ -183,7 +183,7 @@ def hsl_of(c):
     import colorsys
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c]); return h * 360, s, l
 
-def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colours, 11 colours made from the chosen one: 4 steps (lighter and darker on the monochromatic scale, up and down a shade), then 7 of the 9 harmonies (analogous, tetradic, triadic, split complementary, complementary), the two left out by colour name (the most crowded name loses the colour nearest the chosen one), the complementary always shown; a tap on one chooses it and rings it; the shades follow every colour chosen, the harmonies only a palette colour
+def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colours, 11 colours made from the chosen one: 4 steps (a lighter and a darker shade, a lighter and a darker on the monochromatic scale), then 7 of the 9 harmonies (analogous, tetradic, triadic, split complementary, complementary), the two left out by colour name (the most crowded name loses the colour nearest the chosen one), the complementary always shown; a tap on one chooses it and rings it; the shades follow every colour chosen, the harmonies only a palette colour
     bad = []
     for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
         q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
@@ -197,11 +197,11 @@ def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colo
     tap(q, 'color-4'); time.sleep(0.2)
     base = q.evaluate("()=>__cb.color()"); h0, s0, l0 = hsl_of(base); sw = [a['c'] for a in extras_dom(q)]
     hs = [hsl_of(c) for c in sw]; dh = lambda a, b: (a - b + 540) % 360 - 180
-    if not (hs[0][2] > hs[1][2] > l0 > hs[2][2] > hs[3][2]): bad.append('shades not light to dark around the chosen: %s' % [round(x[2], 2) for x in hs[:4]])
-    if any(abs(dh(x[0], h0)) > 4 for x in hs[:4]): bad.append('shades change the hue')
+    if not (hs[0][2] > l0 > hs[1][2] and hs[2][2] > l0 > hs[3][2]): bad.append('each pair has a lighter above and a darker below: %s' % [round(x[2], 2) for x in hs[:4]])
+    if any(abs(dh(x[0], h0)) > 4 for x in hs[:4]): bad.append('the steps change the hue')
     import colorsys
-    v0 = [colorsys.rgb_to_hsv(*[u / 255 for u in c]) for c in (base, sw[2], sw[3])]
-    if not (abs(v0[1][1] - v0[0][1]) < 0.04 and abs(v0[2][1] - 0.55 * v0[0][1]) < 0.05): bad.append('the shade keeps the saturation and the monochromatic step lowers it to 0.55: %s' % [round(x[1], 2) for x in v0])
+    v0 = [colorsys.rgb_to_hsv(*[u / 255 for u in c]) for c in (base, sw[1], sw[2], sw[3])]
+    if not (abs(v0[1][1] - v0[0][1]) < 0.04 and abs(v0[2][1] - 0.55 * v0[0][1]) < 0.05 and abs(v0[3][1] - 0.55 * v0[0][1]) < 0.05): bad.append('the shade keeps the saturation and the monochromatic steps lower it to 0.55: %s' % [round(x[1], 2) for x in v0])
     turns = [round(dh(x[0], h0)) for x in hs[4:]]
     if any(min(abs(t - d) for d in (-30, 30, 90, -90, 120, -120, 150, -150, 180)) > 6 for t in turns): bad.append('a harmony is not at a harmony hue: %s' % turns)
     if abs(abs(turns[-1]) - 180) > 6: bad.append('the complementary is not last: %s' % turns)
