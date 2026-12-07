@@ -663,7 +663,7 @@ function refresh() {
   for (const o of buttons) if (!o.inPop && !o.inGal && !o.b.classList.contains('hide')) drawIcon(o);
 }
 function sizePots() { // palette colours, the palette button and the related colours: touching rectangles filling the column's height exactly; the palette button is taller
-  const pb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pb')) || 60, all = [...bottom.children], H = Math.round(bottom.getBoundingClientRect().height), weight = (e) => (e === palBtn ? 1.7 : e.dataset.id.startsWith('steps-') ? 1.6 : 1);
+  const pb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pb')) || 60, all = [...bottom.children], H = Math.round(bottom.getBoundingClientRect().height), weight = (e) => (e === palBtn ? 1.7 : 1);
   const total = all.reduce((t, e) => t + weight(e), 0); let used = 0, acc = 0;
   for (const e of all) { acc += weight(e); const end = Math.round(H * acc / total); Object.assign(e.style, { width: pb + 'px', height: end - used + 'px' }); used = end; }
 }
@@ -679,10 +679,10 @@ function toHsl([r, g, b]) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b)
 function fromHsl([h, s, l]) { const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; }
 function toHsv([r, g, b]) { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); return [toHsl([r, g, b])[0], mx ? d / mx : 0, mx]; }
 function fromHsv([h, s, v]) { const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; }
-const STEP_LIMIT = 4, KINK = [0.55, 0.36, 0.8, 1.29]; // steps either way on a scale; the monochromatic scale's saturation, as a share of the master's, step by step darker (read from the site's strip: it dips, then climbs)
+const STEP_LIMIT = 4; // steps either way on a scale
 const shadeAt = (base, n) => (n > 0 ? base.map((v) => v + (1 - v) * Math.min(1, 0.15 * n)) : base.map((v) => v * Math.max(0.04, 1 - 0.14 * -n))); // a shade: mixed with white or black
-function monoAt(base, n) { const [h, s, v] = toHsv(base), k = Math.abs(n); if (!k) return base;
-  return fromHsv([h, Math.min(1, s * (n > 0 ? 0.55 ** k : KINK[k - 1])), n > 0 ? Math.min(1, v + 0.2 * k) : Math.max(0.04, v - 0.2 * k)]); } // the monochromatic scale: brighter or darker, with its saturation kink
+function monoAt(base, n) { const [h, s, v] = toHsv(base), f = n / STEP_LIMIT; // the monochromatic scale, one smooth line through the master: lighter = brighter and less saturated, darker = dimmer and a little more saturated
+  return fromHsv([h, Math.min(1, s * (f > 0 ? 1 - 0.6 * f : 1 - 0.3 * f)), f > 0 ? v + (1 - v) * f : v * (1 + 0.8 * f)]); }
 const SCALES = [shadeAt, monoAt], scaleAt = [0, 0]; let master = colorOf(st.color);
 function newMaster(c) { master = c; scaleAt[0] = scaleAt[1] = 0; }
 function stepBy(k, dir) { scaleAt[k] = Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scaleAt[k] + dir)); st.picked = SCALES[k](master, scaleAt[k]); st.color = 'pick'; refresh(); }
@@ -707,9 +707,9 @@ function relatedTo(base) {
   return keep.map((i) => wheel[i]);
 }
 let related = relatedTo(colorOf(st.color));
-for (const k of [0, 1]) makeBtn(bottom, 'steps-' + k, (c) => { // a scale's box split by a vertical line, its left half one step lighter, its right half one step darker; both show the chosen amount
+for (const k of [0, 1]) makeBtn(bottom, 'steps-' + k, (c) => { // a scale's box split by a vertical line, its left half one step lighter, its right half one step darker; adjustment buttons, no amount
   const w = c.canvas.width, h = c.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0);
-  [1, -1].forEach((dir, half) => { c.fillStyle = '#8c8c8c'; c.fillRect(half * w / 2, 0, w / 2, h); c.fillStyle = rgbS(SCALES[k](master, Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scaleAt[k] + dir)))); c.fillRect(half * w / 2, 0, w / 2 * st.load / 3, h); });
+  [1, -1].forEach((dir, half) => { c.fillStyle = rgbS(SCALES[k](master, Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scaleAt[k] + dir)))); c.fillRect(half * w / 2, 0, w / 2, h); });
   c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(w / 2 - 1, 0, 2, h);
 }, (e) => { const r = e.currentTarget.getBoundingClientRect(); stepBy(k, e.clientX < r.left + r.width / 2 ? 1 : -1); }, 'swatch');
 for (let at = 0; at < EXTRA_COUNT; at++) makeBtn(bottom, 'extra-' + at, rectDraw(() => rgbS(related[at]), () => (related[at] === st.picked ? st.load : 3) / 3), () => { // a tap on the chosen harmony goes round its amounts, as a palette colour does

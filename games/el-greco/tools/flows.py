@@ -227,7 +227,7 @@ def f_related_colours(q):  # owner 7 Dec: under the palette button, two step box
     if after[0]['up'] == sw[0]['up']: bad.append('the shade scale did not move a step')
     tap_half(q, 'steps-1', False)
     mono = q.evaluate("()=>__cb.color()")
-    if not (vof(mono) < vof(base) and satof(mono) < satof(base)): bad.append('a tap on the lower monochromatic half did not go darker and less saturated than the master: %s' % mono)
+    if not (vof(mono) < vof(base)): bad.append('a tap on the lower monochromatic half did not go darker than the master: %s' % mono)
     if extras_dom(q)[0] != after[0]: bad.append('the monochromatic box changed the shade box')
     tap(q, 'extra-3'); time.sleep(0.2)
     now = q.evaluate("()=>__cb.color()")
