@@ -2264,11 +2264,11 @@ function relatedTo(base) {
   return keep.map((i) => wheel[i]);
 }
 let related = relatedTo(colorOf(st.color));
-for (const k of [0, 1]) makeBtn(bottom, 'steps-' + k, (c) => { // a scale's box, its upper half one step lighter, its lower half one step darker; both show the chosen amount
+for (const k of [0, 1]) makeBtn(bottom, 'steps-' + k, (c) => { // a scale's box split by a vertical line, its left half one step lighter, its right half one step darker; both show the chosen amount
   const w = c.canvas.width, h = c.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0);
-  [1, -1].forEach((dir, half) => { c.fillStyle = '#8c8c8c'; c.fillRect(0, half * h / 2, w, h / 2); c.fillStyle = rgbS(SCALES[k](master, Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scaleAt[k] + dir)))); c.fillRect(0, half * h / 2, w * st.load / 3, h / 2); });
-  c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(0, h / 2 - 1, w, 2);
-}, (e) => { const r = e.currentTarget.getBoundingClientRect(); stepBy(k, e.clientY < r.top + r.height / 2 ? 1 : -1); }, 'swatch');
+  [1, -1].forEach((dir, half) => { c.fillStyle = '#8c8c8c'; c.fillRect(half * w / 2, 0, w / 2, h); c.fillStyle = rgbS(SCALES[k](master, Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scaleAt[k] + dir)))); c.fillRect(half * w / 2, 0, w / 2 * st.load / 3, h); });
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(w / 2 - 1, 0, 2, h);
+}, (e) => { const r = e.currentTarget.getBoundingClientRect(); stepBy(k, e.clientX < r.left + r.width / 2 ? 1 : -1); }, 'swatch');
 for (let at = 0; at < EXTRA_COUNT; at++) makeBtn(bottom, 'extra-' + at, rectDraw(() => rgbS(related[at]), () => (related[at] === st.picked ? st.load : 3) / 3), () => { // a tap on the chosen harmony goes round its amounts, as a palette colour does
   if (st.color === 'pick' && st.picked === related[at]) st.load = st.load % 3 + 1; newMaster(related[at]); st.picked = related[at]; st.color = 'pick'; refresh(); }, 'swatch');
 // The right-hand column in groups, a bigger gap between them (owner 4 Dec: a better order): the settings at the top right (owner 3 Dec); painting; the page; undo; the pictures

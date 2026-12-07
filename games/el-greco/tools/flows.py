@@ -177,7 +177,7 @@ FLOWS = {'undo': f_undo,
          'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere}
 
 def extras_dom(q):  # the boxes of the colour column under the palette button: per box its colours (r,g,b 0-255; a step box gives its upper and lower half) and its place
-    return q.evaluate("()=>[...document.querySelectorAll('#bottom .swatch')].map(e=>{const k=e.getBoundingClientRect(),c=e.querySelector('canvas'),g=(f)=>[...c.getContext('2d').getImageData(2,Math.floor(c.height*f),1,1).data].slice(0,3);return {c:g(0.5),up:g(0.25),lo:g(0.75),l:k.left,t:k.top,r:k.right,b:k.bottom}})")
+    return q.evaluate("()=>[...document.querySelectorAll('#bottom .swatch')].map(e=>{const k=e.getBoundingClientRect(),c=e.querySelector('canvas'),g=(x)=>[...c.getContext('2d').getImageData(x,c.height>>1,1,1).data].slice(0,3);return {c:g(2),up:g(2),lo:g((c.width>>1)+2),l:k.left,t:k.top,r:k.right,b:k.bottom}})")
 
 def hsl_of(c):
     import colorsys
@@ -191,9 +191,9 @@ def satof(c):
 
 def tap_half(q, box_id, upper):
     r = q.evaluate("(id)=>{const k=document.querySelector('[data-id='+id+']').getBoundingClientRect();return [k.left,k.top,k.width,k.height]}", box_id)
-    q.mouse.click(r[0] + r[2] / 2, r[1] + r[3] * (0.25 if upper else 0.75)); time.sleep(0.2)
+    q.mouse.click(r[0] + r[2] * (0.25 if upper else 0.75), r[1] + r[3] / 2); time.sleep(0.2)
 
-def f_related_colours(q):  # owner 7 Dec: under the palette button, two step boxes (shade scale, monochromatic scale; each split: upper half one step lighter, lower half one step darker) then 7 of the 9 harmonies; the scales move independently from the master colour (palette colour, harmony or pipette); a tap on a half or a harmony chooses it
+def f_related_colours(q):  # owner 7 Dec: under the palette button, two step boxes (shade scale, monochromatic scale; each split: left half one step lighter, right half one step darker) then 7 of the 9 harmonies; the scales move independently from the master colour (palette colour, harmony or pipette); a tap on a half or a harmony chooses it
     bad = []
     for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
         q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
@@ -209,7 +209,7 @@ def f_related_colours(q):  # owner 7 Dec: under the palette button, two step box
     dh = lambda a, b: (a - b + 540) % 360 - 180
     for k in (0, 1):
         u, d = hsl_of(sw[k]['up']), hsl_of(sw[k]['lo'])
-        if not (u[2] > l0 > d[2] if k == 0 else u[2] > l0 and vof(sw[k]['lo']) < vof(base)): bad.append('step box %d: lighter above, darker below, got %s %s %s' % (k, sw[k]['up'], base, sw[k]['lo']))
+        if not (u[2] > l0 > d[2] if k == 0 else u[2] > l0 and vof(sw[k]['lo']) < vof(base)): bad.append('step box %d: lighter left, darker right, got %s %s %s' % (k, sw[k]['up'], base, sw[k]['lo']))
         if abs(dh(u[0], h0)) > 4 or abs(dh(d[0], h0)) > 4: bad.append('step box %d changes the hue' % k)
     hs = [hsl_of(a['c']) for a in sw[2:]]
     turns = [round(dh(x[0], h0)) for x in hs]
