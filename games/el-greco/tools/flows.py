@@ -158,23 +158,17 @@ def f_undo_all(q):  # owner 21 Nov: undo goes all the way back, also past the ne
     time.sleep(1.0); look = [lum(shown(q, 90, 30 + k * 30)) for k in range(n)]
     report(dark < 80 and min(look) > 200, 'undo goes all the way back to the empty page', 'painted %d, after %d undos %s' % (dark, n, [round(v) for v in look]))
 
-def f_delete(q):  # owner 21 Nov: delete the open picture, so a child cannot do it by accident (as the architects game's restart)
+def f_delete(q):  # owner 21 Nov: delete the open picture, so a child cannot do it by accident (as the architects game's restart): one press only warns; a touch elsewhere takes the warning back; the warning runs out by itself; a second press soon after deletes
     k = q.evaluate("()=>__cb.count()"); plain(q); tap(q, 'color-2'); drag(q, [(200, 300), (900, 300)]); saved(q, k + 1)  # the pictures kept before this one, then this one kept too
     n0 = q.evaluate("()=>__cb.count()"); tap(q, 'delete'); time.sleep(0.3); n1 = q.evaluate("()=>__cb.count()"); still = shown(q, 500, 300)
-    time.sleep(6.3); tap(q, 'delete'); time.sleep(0.3); n2 = q.evaluate("()=>__cb.count()")
-    tap(q, 'delete'); time.sleep(0.1); tap(q, 'delete'); time.sleep(0.6); n3 = q.evaluate("()=>__cb.count()"); look = shown(q, 500, 300)
-    report(n0 == k + 1 and n1 == n0 and lum(still) < 150 and n2 == n0 and n3 == k and sum(abs(a - b) for a, b in zip(look, still)) > 90, 'delete: one press only warns, a second press soon after deletes',  # then the newest other picture opens, or a new page
-           'pictures before %d, after one press %d, after a press 6 s later %d, after two quick presses %d, the red line %s, page now %s' % (n0, n1, n2, n3, still, look))
-
-def f_delete_elsewhere(q):  # owner 21 Nov: after the first delete press, touching anywhere else takes the warning back
-    k = q.evaluate("()=>__cb.count()"); plain(q); tap(q, 'color-2'); drag(q, [(200, 300), (900, 300)]); saved(q, k + 1)
-    tap(q, 'delete'); q.mouse.click(4, 4); time.sleep(0.1); tap(q, 'delete'); time.sleep(0.6); n = q.evaluate("()=>__cb.count()")
-    report(n == k + 1, 'delete: a touch elsewhere takes the warning back', 'pictures before %d, after press, touch elsewhere, press: %d' % (k + 1, n))
-
-
+    q.mouse.click(4, 4); time.sleep(0.1); tap(q, 'delete'); time.sleep(0.3); n2 = q.evaluate("()=>__cb.count()")  # the warning taken back by a touch elsewhere, so this press only warns again
+    time.sleep(6.3); tap(q, 'delete'); time.sleep(0.3); n3 = q.evaluate("()=>__cb.count()")  # the warning ran out, so this press only warns
+    tap(q, 'delete'); time.sleep(0.6); n4 = q.evaluate("()=>__cb.count()"); look = shown(q, 500, 300)
+    report(n0 == k + 1 and n1 == n0 and lum(still) < 150 and n2 == n0 and n3 == n0 and n4 == k and sum(abs(a - b) for a, b in zip(look, still)) > 90, 'delete: one press only warns, a touch elsewhere or a wait takes the warning back, a second press soon after deletes',  # then the newest other picture opens, or a new page
+           'pictures before %d, after one press %d, after a touch elsewhere and a press %d, after a wait and a press %d, after the second press %d, the red line %s, page now %s' % (n0, n1, n2, n3, n4, still, look))
 
 FLOWS = {'undo': f_undo,
-         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere}
+         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'undo_all': f_undo_all, 'delete': f_delete}
 
 def extras_dom(q):  # the boxes of the colour column under the palette button: per box its colours (r,g,b 0-255; a step box gives its upper and lower half) and its place
     return q.evaluate("()=>[...document.querySelectorAll('#bottom .swatch')].map(e=>{const k=e.getBoundingClientRect(),c=e.querySelector('canvas'),g=(x)=>[...c.getContext('2d').getImageData(x,c.height>>1,1,1).data].slice(0,3);return {c:g(2),up:g(2),lo:g((c.width>>1)+2),l:k.left,t:k.top,r:k.right,b:k.bottom}})")
@@ -231,7 +225,7 @@ PAPER = {  # flow: (test paper, where it starts on the full paper); not named: 4
     'undo': ('520x500', (140, 50)), 'two_fingers': ('820x500', (250, 250)),
     'stickers': ('400x250', (600, 375)), 'gallery': ('400x250', (100, 375)), 'ctrl_z': ('800x120', (150, 240)),
     'load': ('400x420', (150, 240)), 'undo_all': ('640x384', (0, 0)),
-    'delete': ('800x250', (150, 175)), 'delete_elsewhere': ('800x250', (150, 175)),
+    'delete': ('800x250', (150, 175)), 
     'speed_lift': ('820x200', (0, 0)),}
 
 def f_test_paper(q):  # owner 21 Nov: tests on a smaller paper: the page takes its size from the address, and a stroke lands where it is drawn
@@ -965,7 +959,7 @@ STORY = ['two_fingers', 'start_outside', 'brush_set', 'cascading_menu', 'sizes',
          'bucket', 'load', 'keep_amount', 'pot_ring_inside', 'pots_bw', 'canvas_bigger', 'buttons_apart', 'related_colours',  # the colour buckets
          'palettes', 'pal_stripes', 'pal_dividers', 'pal_order', 'pal_spectrum', 'pal_keep_colours',  # the palette popup
          'undo', 'ctrl_z', 'stickers', 'esc',  # undo, stickers, canvases
-         'gallery', 'delete', 'delete_elsewhere', 'speed_settings']            # the gallery, deleting, keeping pictures, his speed settings
+         'gallery', 'delete', 'speed_settings']            # the gallery, deleting, keeping pictures, his speed settings
 STEPS = {n: FLOWS.pop(n) for n in STORY}
 
 def new_page(q):  # between parts, as he would: leave any popup or view (Esc), back to the Basic palette, and a new page
