@@ -963,11 +963,10 @@ STORY = ['two_fingers', 'start_outside', 'brush_set', 'cascading_menu', 'sizes',
 STEPS = {n: FLOWS.pop(n) for n in STORY}
 
 def new_page(q):  # between parts, as he would: leave any popup or view (Esc), back to the Basic palette, and a new page
-    q.keyboard.press('Escape'); time.sleep(0.1); tap(q, q.evaluate("()=>__cb.toolId(__cb.tools()[0][0])"))  # the drawing tool the game starts with
-    q.keyboard.press('Escape'); time.sleep(0.1)  # the menu stays open on the tool's brushes (cascading menu, owner 3 Dec): leave it
+    q.keyboard.press('Escape'); time.sleep(0.1)
     if q.evaluate("()=>__cb.st.palette") != q.evaluate("()=>__cb.palIndex('Basic')"):
         tap(q, 'palette'); time.sleep(0.3); tap(q, 'pal-%d' % q.evaluate("()=>__cb.palIndex('Basic')")); time.sleep(0.1)
-    tap(q, 'new'); time.sleep(0.5)
+    tap(q, 'new'); time.sleep(0.3)
 
 def f_whole_game(q):
     for k, n in enumerate(STORY):
