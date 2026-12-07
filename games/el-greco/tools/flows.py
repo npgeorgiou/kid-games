@@ -183,7 +183,7 @@ def hsl_of(c):
     import colorsys
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c]); return h * 360, s, l
 
-def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colours, 11 colours made from the chosen one: 4 shades (two lighter, two darker and greyer), then 7 of the 9 harmonies (analogous, tetradic, triadic, split complementary, complementary), the two that leave the others furthest apart to the eye left out, the complementary always shown; a tap on one chooses it and rings it; the shades follow every colour chosen, the harmonies only a palette colour
+def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colours, 11 colours made from the chosen one: 4 shades (two lighter, two darker and greyer), then 7 of the 9 harmonies (analogous, tetradic, triadic, split complementary, complementary), the two left out by colour name (the most crowded name loses the colour nearest the chosen one), the complementary always shown; a tap on one chooses it and rings it; the shades follow every colour chosen, the harmonies only a palette colour
     bad = []
     for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
         q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)

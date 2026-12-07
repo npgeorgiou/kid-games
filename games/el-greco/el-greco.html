@@ -2225,7 +2225,7 @@ function sizePots() { // palette colours, the palette button and the related col
 }
 // Related colours (owner 7 Dec): beside the palette, 13 colours made from the chosen one, nearest on the colour wheel first (standard technique: HSL harmonies, as colour wheels give them).
 // 1. Shades: its hue, two lighter and two darker (a share of the way to near-white or near-black); the darker ones also greyer (monochromatic and shades merged).
-// 2. Harmonies: the same saturation and lightness at turned hues: analogous (-30, +30), tetradic (+90, +270), triadic (+120, +240), split complementary (+150, +210), complementary (+180); of these nine the two that leave the others furthest apart to the eye (redmean distance, complementary always kept) are left out, so 7 are shown.
+// 2. Harmonies: the same saturation and lightness at turned hues: analogous (-30, +30), tetradic (+90, +270), triadic (+120, +240), split complementary (+150, +210), complementary (+180); of these nine two are left out so 7 show: where two share a colour name (red, orange, yellow, lime, green, cyan, blue, violet, pink) the one nearest the chosen colour goes, the most crowded name first; the complementary is always kept.
 // 3. A tap on one makes it the chosen colour (as the pipette does); they change only when a palette colour is chosen. They sit in the palette's own column, under its colours.
 const EXTRA_COUNT = 11; // 4 shades and 7 harmonies
 const EXTRA_HUES = [-30, 30, 90, 270, 120, 240, 150, 210, 180], EXTRA_SHADES = [[0.6, 1], [0.3, 1], [-0.3, 0.85], [-0.6, 0.65]]; // hue turns in degrees; lighter (+) or darker (-) by this share of the way to near-white (0.94) or near-black (0.08), and the saturation kept
@@ -2241,14 +2241,20 @@ function redmean(a, b) { // standard technique: the "redmean" colour difference 
   const r = (a[0] + b[0]) / 2 * 255, d = [0, 1, 2].map((k) => (a[k] - b[k]) * 255);
   return Math.sqrt((2 + r / 256) * d[0] * d[0] + 4 * d[1] * d[1] + (2 + (255 - r) / 256) * d[2] * d[2]);
 }
+const FAMILY_FROM = [15, 45, 70, 100, 165, 195, 255, 290]; // where a colour's name changes on the hue wheel: red, orange, yellow, lime, green, cyan, blue, violet, pink (red again from 345)
+const familyOf = (hue) => { const h = ((hue % 360) + 360) % 360; return h >= 345 || h < 15 ? 0 : 1 + FAMILY_FROM.filter((f) => f <= h).length; };
+const hueGap = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 function relatedTo(base) {
   const [h, s, l] = toHsl(base), wheel = EXTRA_HUES.map((d) => fromHsl([(h + d + 360) % 360, s, l])), all = wheel.concat([base]);
-  const far = (a, b) => redmean(all[a], all[b]);
-  let keep = null, gap = -1; // the two left out: the pair that leaves the largest smallest distance between what is shown and the chosen colour; the complementary (last) stays
-  for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) {
-    const k = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => i !== a && i !== b); let least = Infinity;
-    for (let x = 0; x < k.length; x++) { least = Math.min(least, far(k[x], 9)); for (let y = x + 1; y < k.length; y++) least = Math.min(least, far(k[x], k[y])); }
-    if (least > gap) { gap = least; keep = k; } }
+  let keep = [0, 1, 2, 3, 4, 5, 6, 7, 8]; // the complementary (8) stays; twice, the crowded name loses the colour nearest the chosen one
+  for (let n = 0; n < 2; n++) {
+    const names = new Map(); for (const i of keep) if (i < 8) { const f = familyOf(h + EXTRA_HUES[i]); names.set(f, (names.get(f) || []).concat(i)); }
+    const near = (g) => Math.min(...g.map((i) => hueGap(h + EXTRA_HUES[i], h))), crowded = [...names.values()].filter((g) => g.length > 1).sort((x, y) => y.length - x.length || near(x) - near(y));
+    let out = -1;
+    if (crowded.length) out = crowded[0].reduce((x, y) => (hueGap(h + EXTRA_HUES[x], h) <= hueGap(h + EXTRA_HUES[y], h) ? x : y));
+    else { let least = Infinity; for (const i of keep) if (i < 8) { const d = Math.min(redmean(all[i], base), ...keep.filter((j) => j !== i).map((j) => redmean(all[i], all[j]))); if (d < least) { least = d; out = i; } } } // no two share a name: the one most like the others
+    keep = keep.filter((i) => i !== out);
+  }
   return shadesOf(base, -1).concat(keep.map((i) => wheel[i]));
 }
 let related = relatedTo(colorOf(st.color)); // owner 7 Dec: the related colours change only when a palette colour is chosen (or the palette changes), never by tapping one of them or the pipette
