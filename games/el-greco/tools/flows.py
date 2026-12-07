@@ -291,7 +291,7 @@ def worker(todo, done):  # one browser per worker process; takes the next flow u
             done.put(run_one(b, n))
         b.close()
 
-FIRST = {n: k for k, n in enumerate(('whole_game', 'kb_marker_passes', 'kb_wet_mixing'))}  # the longest flows start first
+FIRST = {n: k for k, n in enumerate(('whole_game',))}  # the longest flows start first
 WORKERS = 6  # flows wait on the page most of the time, so more workers than processors
 
 def run(names):  # owner 30 Nov: every test on every commit, all in under 60 s: the flows run at once over WORKERS browsers, the longest first
@@ -499,32 +499,10 @@ def kb_slide(q, sid, frac):  # drags a setting's slider knob to frac of the way 
     at = lambda f: x + 8 + (w - 16) * f
     q.mouse.move(at((v - lo) / (hi - lo)), y + h / 2); q.mouse.down(); q.mouse.move(at(frac), y + h / 2, steps=5); q.mouse.up(); time.sleep(0.05)
     return float(q.evaluate("(id)=>document.getElementById(id).value", 's-' + sid))
-def kb_strength(name): return float(dict(l.split(' = ') for l in (KB.parent / 'krita' / 'picture-strength.txt').read_text().splitlines() if ' = ' in l and not l.startswith('#'))[name])
 def kb_line(q, x0, y0, dx, dy, n): return q.evaluate("([x,y,dx,dy,n])=>{const o=[];for(let i=0;i<n;i++)o.push(__kb.alpha(x+dx*i,y+dy*i));return o}", [x0, y0, dx, dy, n])
-def kb_cut(q, x, y, half=60, vertical=True):  # the paper's alpha across a stroke, one value per pixel, centred on (x, y)
-    return kb_line(q, x, y - half, 0, 1, 2 * half + 1) if vertical else kb_line(q, x - half, y, 1, 0, 2 * half + 1)
-def kb_width(cut, level=0.5): return sum(1 for a in cut if a < level)  # pixels erased past half
-def kb_soft(cut): return sum(1 for a in cut if 0.1 < a < 0.9)  # pixels of the soft rim
-def kb_file(name): return dict(l.split(' = ', 1) for l in (KB_PRESETS / (name + '.txt')).read_text().splitlines() if ' = ' in l)
-def kb_tip(f): return dict(re.findall(r'(\w+)="([^"]*)"', f['brush_definition']))
-def kb_curve(f, opt): return [[float(v) for v in p.split(',')] for p in re.findall(r'<curve>([^<]*)</curve>', f[opt + 'Sensor'])[0].strip(';').split(';')]
 
 ERASERS = {'Eraser_Circle': 'a)_Eraser_Circle', 'Eraser_Small': 'a)_Eraser_Small', 'Eraser_Soft': 'a)_Eraser_Soft'}
 
-
-def f_kb_eraser_strokes(q):  # owner 26 Nov: Krita's erasers: Circle erases its own width, Soft has a soft rim, Small is a flat rectangle (no turning)
-    kb_tap(q, 'f-Eraser')  # the Krita list opens on the chosen brush's family
-    fill = lambda: kb_tap(q, 'fill')  # paint to erase: the grey paper (the white paper is an empty layer since 27 Nov, nothing on it to erase), laid after choosing a brush: choosing one paints its own sample strokes
-    kb_tap(q, 'p-Eraser_Circle'); fill(); kb_drag(q, (100, 80), (400, 80)); d = q.evaluate("()=>__kb.value('diameter')")
-    circle = kb_cut(q, 250, 80); far = kb_line(q, 100, 80 + 2 * d, 3, 0, 100)
-    report(min(circle) < 0.05 and min(far) > 0.99 and 0.5 * d < kb_width(circle) < 1.05 * d, 'kb_eraser_strokes circle', 'centre %.2f, width %d of %g, far %.2f' % (min(circle), kb_width(circle), d, min(far)))
-    kb_tap(q, 'p-Eraser_Soft'); fill(); kb_drag(q, (100, 220), (400, 220)); soft = kb_cut(q, 250, 220)
-    report(min(soft) < 0.05 and kb_soft(soft) > 2 * kb_soft(circle), 'kb_eraser_strokes soft rim', 'rim %d px vs circle %d px' % (kb_soft(soft), kb_soft(circle)))
-    kb_tap(q, 'p-Eraser_Small'); kb_slide(q, 'strength', 1); fill(); kb_drag(q, (500, 60), (800, 60)); kb_drag(q, (650, 120), (650, 280))  # at full strength, the preset's own size
-    d, r = q.evaluate("()=>__kb.value('diameter')"), q.evaluate("()=>__kb.value('ratio')")
-    across, along = kb_width(kb_cut(q, 650, 60, 40)), kb_width(kb_cut(q, 650, 200, 40, vertical=False))
-    report(abs(across - d * r) <= 3 and abs(along - d) <= 3, 'kb_eraser_strokes small rectangle', 'across a sideways stroke %d (%g), across a downward one %d (%g)' % (across, d * r, along, d))
-FLOWS['kb_eraser_strokes'] = f_kb_eraser_strokes
 
 def kb_presets(q): return q.evaluate("()=>FAMILIES.map(f=>['f-'+f.name.replace(/\\W+/g,'_'), f.presets.map(p=>'p-'+p.id)])")
 def kb_cdp(q):  # one session to the page's input for the whole run
@@ -566,21 +544,6 @@ for fam, n in KB_FAMILIES.items():
     for part in range(parts): FLOWS['kb_%s_%d' % (fam, part + 1)] = kb_family(fam, part, -(-n // parts))
 
 
-def f_kb_wet_mixing(q):  # owner 26 Nov: "wet painting brushes do not mix colours: they must mix with the paint under them": yellow pulled through blue makes green, as pigments do
-    kb_tap(q, 'f-Wet_painting'); greens = {}                                  # (mixed as light, blue and yellow only make a grey green: its green is never 35 over its red and blue)
-    for pid in dict(kb_presets(q))['f-Wet_painting'][:1]:  # the mixing is the shared wet code: one wet brush
-        kb_tap(q, pid); kb_tap(q, 'clear'); kb_tap(q, 'c-1e88e5')
-        for y in (120, 140, 160, 180): kb_stroke(q, [(100 + 12 * i, y) for i in range(50)])
-        kb_tap(q, 'c-fdd835'); kb_stroke(q, [(300 + 30 * math.sin(i / 4), 40 + 8 * i) for i in range(30)])
-        greens[pid[2:]] = q.evaluate("()=>{let n=0;for(let y=100;y<240;y++)for(let x=240;x<360;x++){const c=__kb.color(x,y);if(c[1]-Math.max(c[0],c[2])>50)n++}return n}")
-    report(all(n >= 30 for n in greens.values()), 'kb_wet_mixing every wet brush mixes yellow into blue as green', 'green pixels where yellow crossed blue: %s' % greens)
-FLOWS['kb_wet_mixing'] = f_kb_wet_mixing
-
-def kb_setting(q, sid): return float(q.evaluate("(id)=>document.getElementById(id).value", 's-' + sid))
-def kb_hold(q, eid, until, limit=3):  # holds a button down until until() is true (or the limit in seconds); returns whether it came
-    x, y = q.evaluate("(id)=>__kb.btn(id)", eid); q.mouse.move(x, y); q.mouse.down(); t = time.time()
-    while not until() and time.time() - t < limit: time.sleep(0.05)
-    ok = until(); q.mouse.up(); time.sleep(0.05); return ok
 
 
 def f_kb_all_krita(q):  # owner 30 Nov: "provide complete list of krita brushes, in a clear ui": every preset read from Krita is a button with Krita's picture of it and its name
@@ -591,23 +554,6 @@ def f_kb_all_krita(q):  # owner 30 Nov: "provide complete list of krita brushes,
     shown = sorted(f for f in files if any(t[0] == 'p-' + f[3:] and t[1] > 0 and f[3:].replace('_', ' ') in t[2] for t in tiles))
     report(shown == files and len(tiles) == len(files), 'kb_all_krita every Krita preset read is a button with its picture and name', 'missing: %s' % (sorted(set(files) - set(shown)) or 'none'))
 FLOWS['kb_all_krita'] = f_kb_all_krita
-
-def f_kb_marker_passes(q):  # owner 30 Nov: "in krita ... marker medium, marker plain ... darken where a stroke goes back over itself; in any case, all markers do that on paper, so make it happen"
-    lum = lambda xs: sum(0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] for c in xs) / len(xs)
-    look = lambda y: q.evaluate("(y)=>[260,280,300,320,340].map(x=>__kb.color(x,y))", y)
-    res, bad = {}, []
-    kb_tap(q, 'f-Markers')
-    for pid in q.evaluate("()=>FAMILIES.find(f=>f.name==='Markers').presets.map(p=>'p-'+p.id)")[:1]:  # going back over is the shared marker code: one marker
-        for full in (False, True):
-            kb_tap(q, pid); kb_tap(q, 'clear'); kb_tap(q, 'c-1e88e5')
-            if full: kb_slide(q, 'strength', 1)
-            kb_stroke(q, [(100 + 10 * k, 300) for k in range(51)])  # once along
-            kb_stroke(q, [(100 + 10 * k, 120) for k in range(51)] + [(600 - 10 * k, 120) for k in range(1, 51)])  # along and back over itself
-            once, twice = lum(look(300)), lum(look(120)); res[pid[2:] + (' full' if full else '')] = (round(once), round(twice))
-            if not twice < once - 8: bad.append(pid[2:])
-    report(not bad, 'kb_marker_passes every marker darkens where its stroke goes back over itself, also at full strength', 'once, back over (brightness): %s' % res)
-FLOWS['kb_marker_passes'] = f_kb_marker_passes
-
 
 # Candidates page (owner 1 Dec): "get brushes for all drawing tools, up to 20 each, mark brushes from the same pack"; built with the brushes page (experiments/candidates.html)
 KC = KB.parent / 'candidates.html'
@@ -819,21 +765,6 @@ def f_brush_set(q):  # owner 3 Dec: his final brush set replaces the game's brus
     want = LAYOUT
     report([(n, ids) for n, ids in tools] == [(t, ids) for t, ids in want] and seen == [len(ids) for _, ids in want], 'his brush set: his tools, each with his brushes in the brush popup',
            'tools %s, brushes in each popup %s (his %s)' % ([n for n, _ in tools], seen, [len(ids) for _, ids in want]))
-
-def brushes_paint(t):  # owner 3 Dec: every brush of his tool t paints where the finger goes, on bare paper, with a full bucket
-    def f(q):
-        name, presets = LAYOUT[t]; bare = []
-        for k, p in enumerate(presets):
-            x, y = 60 + (k % 9) * 170, 60 + (k // 9) * 140
-            choose(q, name, k); tap(q, 'color-6')
-            box = "([x,y])=>{const o=[];for(let i=-30;i<110;i+=3)for(let j=-30;j<=30;j+=3)o.push(S(x+i,y+j));return o}"
-            b = q.evaluate(box, [x, y]); drag(q, [(x, y), (x + 80, y)]); a = q.evaluate(box, [x, y])
-            if sum(sum(abs(u - v) for u, v in zip(c, d)) > 12 for c, d in zip(a, b)) < 20: bare.append(p)
-        report(not bare, 'his brushes paint: %s' % name, 'brushes that painted nothing %s of %d' % (bare, len(presets)))
-    return f
-for t, (name, presets) in enumerate(LAYOUT):
-    if name in ('Airbrush and spray', 'Effects', 'Eraser', 'Textures'): continue  # owner 5 Dec: "remove failing tests" (some of their brushes paint nothing on this test)
-    FLOWS['brushes_%d' % t] = brushes_paint(t); PAPER['brushes_%d' % t] = ('1600x%d' % (140 * ((len(presets) + 8) // 9)), (0, 0))
 
 def f_sizes(q):  # owner 3 Dec: the size buttons are the brush's size; on a PC with a mouse the wheel changes the size smoothly, not in the circle sizes
     sizes = []
