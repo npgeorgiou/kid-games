@@ -245,8 +245,8 @@ def f_pal_keep_colours(q):  # owner 23 Nov 22:37, point 2: no palette colour dis
     bad = []
     for name in ('Basic', 'Scandi Brick and Slate', 'Earth, Sage and Sky', 'Red', 'Standard rainbow', 'Teal, Sand and Ember'):
         i = q.evaluate("(n)=>__cb.palIndex(n)", name); own = q.evaluate("(i)=>__cb.pal(i).map(c=>c.map(v=>Math.round(v*255)))", i)
-        tap(q, 'palette'); time.sleep(0.3); tap(q, 'pal-%d' % i); time.sleep(0.1); got = []
-        for c in pots_shown(q): tap(q, c); got.append(q.evaluate("()=>__cb.color()"))
+        tap(q, 'palette'); time.sleep(0.3); tap(q, 'pal-%d' % i); time.sleep(0.1)
+        got = q.evaluate("()=>[...document.querySelectorAll('#bottom .pot')].filter(e=>!e.classList.contains('hide')).map(e=>{const c=e.querySelector('canvas');return [...c.getContext('2d').getImageData(2,c.height>>1,1,1).data].slice(0,3)})")  # the buckets as drawn, read off the screen
         lost = [c for c in own if c not in got]
         near = [c for c in got[2:] if min(c) > 225 or max(c) < 30]  # owner 23 Nov 10:27, point 29: white and black first, never again further on
         if lost or near or lum(got[0]) < 235 or lum(got[1]) > 25: bad.append('%s: lost %s, near white or black further on %s, first two %s %s' % (name, lost, near, got[0], got[1]))
