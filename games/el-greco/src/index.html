@@ -652,7 +652,7 @@ function updateCursor() { // the pointer over the paper is the brush's size, in 
 function refresh() {
   updateCursor();
   if (modeBtn.classList.contains('hide') === !!outline.id) { modeBtn.classList.toggle('hide', !outline.id); layout(); return; } // the modes button only on a picture with an outline page (layout refreshes again)
-  if (st.color !== 'pick') related = relatedTo(colorOf(st.color)); else related.splice(0, 4, ...relatedTo(st.picked).slice(0, 4)); // owner 7 Dec: the shades follow every colour chosen; the harmonies only a palette colour
+  if (st.color !== 'pick') related = relatedTo(colorOf(st.color)); else { const k = related.indexOf(st.picked); related.splice(0, 4, ...shadesOf(st.picked, k < 4 ? k : -1)); if (k >= 0 && k < 4) related[k] = st.picked; } // owner 7 Dec: the shades follow every colour chosen (a chosen shade keeps its place, the others turn round it); the harmonies only a palette colour
   const extraAt = st.color === 'pick' ? related.indexOf(st.picked) : -1; // the chosen related colour, if the chosen colour is one of them
   const t = st.tool;
   for (const o of buttons) { if (o.inPop || o.inGal) continue; const id = o.b.dataset.id;
@@ -675,10 +675,14 @@ const EXTRA_HUES = [-30, 30, 90, 270, 120, 240, 150, 210, 180], EXTRA_SHADES = [
 function toHsl([r, g, b]) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l];
   const s = d / (1 - Math.abs(2 * l - 1)), h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l]; }
 function fromHsl([h, s, l]) { const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; }
-function relatedTo(base) {
+function shadesOf(base, at) { // four shades; with a shade chosen (at: its place 0 to 3) the others are the steps lighter above it and darker below it
   const [h, s, l] = toHsl(base), hi = Math.max(l, 0.94), lo = Math.min(l, 0.08);
-  const shades = EXTRA_SHADES.map(([k, keep]) => fromHsl([h, s * keep, k > 0 ? l + (hi - l) * k : l + (l - lo) * k]));
-  return shades.concat(EXTRA_HUES.map((d) => fromHsl([(h + d + 360) % 360, s, l])));
+  const steps = at < 0 ? EXTRA_SHADES : [0, 1, 2, 3].map((j) => { const n = j - at; return n < 0 ? [-n * 0.3, 1] : [-n * 0.3, [1, 0.85, 0.65, 0.45][n]]; });
+  return steps.map(([k, keep]) => fromHsl([h, s * keep, k > 0 ? l + (hi - l) * k : l + (l - lo) * k]));
+}
+function relatedTo(base) {
+  const [h, s, l] = toHsl(base);
+  return shadesOf(base, -1).concat(EXTRA_HUES.map((d) => fromHsl([(h + d + 360) % 360, s, l])));
 }
 let related = relatedTo(colorOf(st.color)); // owner 7 Dec: the related colours change only when a palette colour is chosen (or the palette changes), never by tapping one of them or the pipette
 { let k = 0; // a tap on the chosen related colour goes round its amounts, as a palette colour does
