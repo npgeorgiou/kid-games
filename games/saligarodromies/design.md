@@ -45,7 +45,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 - Let go with 2 or more tiles: the tiles melt, a colour line moves the snail 1 step per tile, a picture line 2 steps per tile; a line matching both colour and picture counts as both, 3 steps per tile (owner). Let go with 1 tile: nothing happens.
 - Tiles above fall into the holes; new tiles fall in from the top to fill the board (owner).
 - If a board has no line of 2, it shuffles itself (new).
-- The track is 60 steps long (new; about 12 lines; checked by prototype question 3).
+- The track is 120 steps long (owner: races must last longer).
 - First snail whose head crosses the finish line wins.
 
 **Objective and success.** Get your snail over the finish line first.
