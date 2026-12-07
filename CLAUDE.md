@@ -54,6 +54,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 ## Talking to him
 
 - English, game terms only (pieces, hand, button, map, what he sees), never code names.
+- Finish in the same reply: when you find why your own proposal is wrong, send the fixed proposal with it, not the analysis alone. Never make him send another message for work you could already do; send results, not findings or reasoning.
 - Short: one line per item (what changed, the answer, or the question). No causes, explanations, logs, recaps or offers unless he asks. Answer every point of his message, in his numbering, each in a line.
 - Silent while working: nothing between his message and the end except answers to his questions and a question that blocks the work.
 - Questions are yes/no or pick-one and say what each answer changes.
