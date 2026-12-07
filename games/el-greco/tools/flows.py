@@ -183,15 +183,15 @@ def hsl_of(c):
     import colorsys
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c]); return h * 360, s, l
 
-def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colours, 13 colours made from the chosen one: shades (two lighter, two darker and greyer), then analogous, tetradic, triadic, split complementary, complementary; a tap on one chooses it
+def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colours, 11 colours made from the chosen one: 4 shades (two lighter, two darker and greyer), then 7 of the 9 harmonies (analogous, tetradic, triadic, split complementary, complementary), the two that leave the others furthest apart to the eye left out, the complementary always shown; a tap on one chooses it and rings it; the shades follow every colour chosen, the harmonies only a palette colour
     bad = []
     for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
         q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
         tap(q, 'color-4'); time.sleep(0.2)
         sw = extras_dom(q)
-        if len(sw) != 13: bad.append('%dx%d: %d colours, not 13' % (w, h, len(sw))); continue
+        if len(sw) != 11: bad.append('%dx%d: %d colours, not 11' % (w, h, len(sw))); continue
         if any(a['t'] < 0 or a['b'] > h or a['r'] > w for a in sw): bad.append('%dx%d: a colour is off the screen' % (w, h))
-        if any(sw[i]['b'] > sw[i + 1]['t'] + 0.5 for i in range(12)): bad.append('%dx%d: colours overlap' % (w, h))
+        if any(abs(sw[i]['b'] - sw[i + 1]['t']) > 1 for i in range(10)): bad.append('%dx%d: the rectangles do not touch' % (w, h))
         if any(a['r'] - a['l'] < 2 * (a['b'] - a['t']) for a in sw[:1]): bad.append('%dx%d: the colours are not wide rectangles' % (w, h))
     q.set_viewport_size({'width': 1280, 'height': 800}); time.sleep(0.3)
     tap(q, 'color-4'); time.sleep(0.2)
@@ -200,20 +200,20 @@ def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colo
     if not (hs[0][2] > hs[1][2] > l0 > hs[2][2] > hs[3][2]): bad.append('shades not light to dark around the chosen: %s' % [round(x[2], 2) for x in hs[:4]])
     if any(abs(dh(x[0], h0)) > 4 for x in hs[:4]): bad.append('shades change the hue')
     if not (hs[2][1] <= s0 + 0.02 and hs[3][1] < hs[2][1]): bad.append('darker shades not greyer')
-    for k, d in enumerate((-30, 30, 90, -90, 120, -120, 150, -150, 180)):
-        x = hs[4 + k]
-        if abs(dh(x[0], h0) - d) > 6 and abs(abs(dh(x[0], h0)) - abs(d)) > 6: bad.append('colour %d is %d degrees from the chosen, not %d' % (5 + k, round(dh(x[0], h0)), d))
-        elif abs(x[1] - s0) > 0.05 or abs(x[2] - l0) > 0.05: bad.append('colour %d changes the saturation or lightness' % (5 + k))
-    tap(q, 'extra-12'); time.sleep(0.2)
+    turns = [round(dh(x[0], h0)) for x in hs[4:]]
+    if any(min(abs(t - d) for d in (-30, 30, 90, -90, 120, -120, 150, -150, 180)) > 6 for t in turns): bad.append('a harmony is not at a harmony hue: %s' % turns)
+    if abs(abs(turns[-1]) - 180) > 6: bad.append('the complementary is not last: %s' % turns)
+    if any(abs(x[1] - s0) > 0.05 or abs(x[2] - l0) > 0.05 for x in hs[4:]): bad.append('a harmony changes the saturation or lightness')
+    tap(q, 'extra-10'); time.sleep(0.2)
     now = q.evaluate("()=>__cb.color()")
-    if max(abs(a - b) for a, b in zip(now, sw[12])) > 2: bad.append('a tap did not choose the colour: %s, not %s' % (now, sw[12]))
+    if max(abs(a - b) for a, b in zip(now, sw[10])) > 2: bad.append('a tap did not choose the colour: %s, not %s' % (now, sw[10]))
     if [a['c'] for a in extras_dom(q)][4:] != sw[4:]: bad.append('the harmony colours changed after a tap on one of them')
-    if 'on' not in q.evaluate("()=>document.querySelector('[data-id=extra-12]').className").split(): bad.append('the chosen related colour has no ring')
+    if 'on' not in q.evaluate("()=>document.querySelector('[data-id=extra-10]').className").split(): bad.append('the chosen related colour has no ring')
     tap(q, 'color-2'); time.sleep(0.2)
     if [a['c'] for a in extras_dom(q)] == sw: bad.append('the colours did not change with a palette colour')
     gaps = q.evaluate("()=>{const k=[...document.querySelectorAll('#bottom .btn')].map(e=>e.getBoundingClientRect());return k.slice(1).map((r,i)=>Math.round(r.top-k[i].bottom))}")
     if any(abs(g) > 1 for g in gaps): bad.append('the rectangles do not touch: gaps %s' % gaps[:5])
-    report(not bad, 'related colours: 13 under the palette colours, shades then harmonies, a tap chooses, only a palette colour changes them, rectangles touch', '%d wrong: %s' % (len(bad), bad[:3]))
+    report(not bad, 'related colours: 11 under the palette colours, shades then harmonies, a tap chooses, only a palette colour changes the harmonies, rectangles touch', '%d wrong: %s' % (len(bad), bad[:3]))
 FLOWS['related_colours'] = f_related_colours
 
 
