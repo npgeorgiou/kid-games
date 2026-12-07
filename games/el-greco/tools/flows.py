@@ -183,7 +183,7 @@ def hsl_of(c):
     import colorsys
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c]); return h * 360, s, l
 
-def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colours, 11 colours made from the chosen one: 4 shades (two lighter, two darker and greyer), then 7 of the 9 harmonies (analogous, tetradic, triadic, split complementary, complementary), the two left out by colour name (the most crowded name loses the colour nearest the chosen one), the complementary always shown; a tap on one chooses it and rings it; the shades follow every colour chosen, the harmonies only a palette colour
+def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colours, 11 colours made from the chosen one: 4 shades (a lighter and a darker at its saturation, then a lighter and a darker with less saturation), then 7 of the 9 harmonies (analogous, tetradic, triadic, split complementary, complementary), the two left out by colour name (the most crowded name loses the colour nearest the chosen one), the complementary always shown; a tap on one chooses it and rings it; the shades follow every colour chosen, the harmonies only a palette colour
     bad = []
     for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
         q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
@@ -199,7 +199,7 @@ def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colo
     hs = [hsl_of(c) for c in sw]; dh = lambda a, b: (a - b + 540) % 360 - 180
     if not (hs[0][2] > hs[1][2] > l0 > hs[2][2] > hs[3][2]): bad.append('shades not light to dark around the chosen: %s' % [round(x[2], 2) for x in hs[:4]])
     if any(abs(dh(x[0], h0)) > 4 for x in hs[:4]): bad.append('shades change the hue')
-    if not (hs[2][1] <= s0 + 0.02 and hs[3][1] < hs[2][1]): bad.append('darker shades not greyer')
+    if not (abs(hs[1][1] - s0) < 0.03 and abs(hs[2][1] - s0) < 0.03 and hs[0][1] < hs[1][1] and hs[3][1] < hs[2][1]): bad.append('the outer shades do not lower the saturation: %s' % [round(x[1], 2) for x in hs[:4]]) 
     turns = [round(dh(x[0], h0)) for x in hs[4:]]
     if any(min(abs(t - d) for d in (-30, 30, 90, -90, 120, -120, 150, -150, 180)) > 6 for t in turns): bad.append('a harmony is not at a harmony hue: %s' % turns)
     if abs(abs(turns[-1]) - 180) > 6: bad.append('the complementary is not last: %s' % turns)
