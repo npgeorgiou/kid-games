@@ -14,19 +14,25 @@ Read before writing or changing a test, or fixing a bug. The commit check (`.git
 - In doubt whether a check is a rule or a look: it is a look.
 - Every game also has a seeded random-play test checking, after every move, the rules the player can see.
 - Parts the change is about are played fully by hand; parts only on the way may use the game's own shortcuts.
+- Test his rules, never a library's or a tool's own behaviour (a brush engine, a physics library, a file format); test only what he asked of it.
 
 ## How tests play
 
 - Only what the player does: taps, drags, multi-finger touches, keys on what is drawn. Never a call or write into the game's state, never a line cut off from inside (`tools/backdoors.txt` lists the forbidden patterns). The page is only read.
 - Check what he sees and hears; if he reports a gap, delay or order, the step measures it.
-- Act like a person: wait for the result before the next action, aim with a little room, retry an action that did not take, follow moving things. Use his real input: many close, slightly shaky touch moves, long and fast strokes.
 - Read the game's own numbers from the game, never a copy typed into the test. Each test says where its expected result comes from (his rule, a measurement).
+- Real-time input (finger speed, shaky moves, long strokes) only in a test whose rule is about input; every other test makes its move with the fewest, shortest actions that still reach the state.
+- Read what is drawn from the page in one call (all buttons, all colours, a row of pixels) instead of tapping through every item; tap one item only when its tap is the rule.
 
 ## Fast by design
 
+- One scenario, many checks: a step reuses the state the step before left (the open picture, the chosen colour, the strokes already drawn) and checks several rules in it; a step builds its own scene only when its rule needs a precise start. Merge tests that differ only in setup into one with one setup.
+- One screen size, the one he plays on; the game is never resized while it runs, so a test never resizes it. A rule about other screens is one short test of its own.
+- A wait is the length the game's own timer needs, no longer; a timer that makes a test slow is a number to change in the game with his yes, never a reason for a long wait in every test.
 - The harness injects a game speed above 1 and a short silent sound for every sound and voice line; everything is measured in game time, pauses wait for something shown.
-- Time every step; make the slowest faster, never shorter or skipped. One browser, one page per run. A game's whole set should run in under 60 s.
-- A slow test is a problem to fix, never a reason to run fewer tests.
+- Time every step (the run prints each); a step over 5 s is rewritten before anything else is added: fewer actions, one read instead of many taps, merged into a neighbour. A game's whole set runs in under 60 s alone on one browser; when the parallel run is slower, the most expensive flows are rewritten first.
+- Measure before and after any speed work and say both numbers.
+- A slow test is a problem to fix, never a reason to run fewer rules.
 
 ## Debugging
 
