@@ -668,7 +668,7 @@ function sizePots() { // palette colours, the palette button and the related col
 }
 // Related colours (owner 7 Dec): beside the palette, 13 colours made from the chosen one, nearest on the colour wheel first (standard technique: HSL harmonies, as colour wheels give them).
 // 1. Shades: its hue, two lighter and two darker (a share of the way to near-white or near-black); the darker ones also greyer (monochromatic and shades merged).
-// 2. Harmonies: the same saturation and lightness at turned hues: analogous (-30, +30), tetradic (+90, +270), triadic (+120, +240), split complementary (+150, +210), complementary (+180); of these nine the two that leave the others furthest apart to the eye (OKLab distance, complementary always kept) are left out, so 7 are shown.
+// 2. Harmonies: the same saturation and lightness at turned hues: analogous (-30, +30), tetradic (+90, +270), triadic (+120, +240), split complementary (+150, +210), complementary (+180); of these nine the two that leave the others furthest apart to the eye (redmean distance, complementary always kept) are left out, so 7 are shown.
 // 3. A tap on one makes it the chosen colour (as the pipette does); they change only when a palette colour is chosen. They sit in the palette's own column, under its colours.
 const EXTRA_COUNT = 11; // 4 shades and 7 harmonies
 const EXTRA_HUES = [-30, 30, 90, 270, 120, 240, 150, 210, 180], EXTRA_SHADES = [[0.6, 1], [0.3, 1], [-0.3, 0.85], [-0.6, 0.65]]; // hue turns in degrees; lighter (+) or darker (-) by this share of the way to near-white (0.94) or near-black (0.08), and the saturation kept
@@ -680,14 +680,13 @@ function shadesOf(base, at) { // four shades; with a shade chosen (at: its place
   const steps = at < 0 ? EXTRA_SHADES : [0, 1, 2, 3].map((j) => { const n = j - at; return n < 0 ? [-n * 0.3, 1] : [-n * 0.3, [1, 0.85, 0.65, 0.45][n]]; });
   return steps.map(([k, keep]) => fromHsl([h, s * keep, k > 0 ? l + (hi - l) * k : l + (l - lo) * k]));
 }
-function toOklab([r, g, b]) { // standard technique: OKLab, where equal distances look equally different
-  const f = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), [R, G, B] = [r, g, b].map(f);
-  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B), m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B), q = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
-  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * q, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * q];
+function redmean(a, b) { // standard technique: the "redmean" colour difference for screens (Riemersma): RGB distance weighted by how much red there is; it sees two greens as further apart than two reds, as he and his daughter do
+  const r = (a[0] + b[0]) / 2 * 255, d = [0, 1, 2].map((k) => (a[k] - b[k]) * 255);
+  return Math.sqrt((2 + r / 256) * d[0] * d[0] + 4 * d[1] * d[1] + (2 + (255 - r) / 256) * d[2] * d[2]);
 }
 function relatedTo(base) {
-  const [h, s, l] = toHsl(base), wheel = EXTRA_HUES.map((d) => fromHsl([(h + d + 360) % 360, s, l])), lab = wheel.concat([base]).map(toOklab);
-  const far = (a, b) => Math.hypot(lab[a][0] - lab[b][0], lab[a][1] - lab[b][1], lab[a][2] - lab[b][2]);
+  const [h, s, l] = toHsl(base), wheel = EXTRA_HUES.map((d) => fromHsl([(h + d + 360) % 360, s, l])), all = wheel.concat([base]);
+  const far = (a, b) => redmean(all[a], all[b]);
   let keep = null, gap = -1; // the two left out: the pair that leaves the largest smallest distance between what is shown and the chosen colour; the complementary (last) stays
   for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) {
     const k = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => i !== a && i !== b); let least = Infinity;
