@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .btn.on{background:#fff8ea;outline:calc(var(--b)*0.07) solid #f4b43a}
 .pot,.swatch{border-radius:0;box-shadow:none}
 #bottom{gap:0}#right .btn.group{margin-top:calc(var(--g)*3)} /* owner 5 Dec: groups set apart by GROUP_GAP gaps (the column's own gap and 3 more, counted in layout) */
-.pot.on{outline:calc(var(--g)*0.5) solid #f4b43a;outline-offset:calc(var(--g)*-0.5);z-index:2}.btn.chosen{outline:calc(var(--b)*0.07) solid #f4b43a}/* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown; owner 4 Dec: the chosen tool and brush in the menus ringed in the chosen buttons' yellow (.btn.on) */
+.pot.on,.swatch.on{outline:calc(var(--g)*0.5) solid #f4b43a;outline-offset:calc(var(--g)*-0.5);z-index:2}.btn.chosen{outline:calc(var(--b)*0.07) solid #f4b43a}/* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown; owner 4 Dec: the chosen tool and brush in the menus ringed in the chosen buttons' yellow (.btn.on) */
 .hide{display:none!important}
 #pickpeek{position:fixed;width:96px;height:96px;border-radius:50%;border:5px solid #f4ecdc;box-shadow:0 0 0 2px #3a2a1a,0 4px 12px rgba(0,0,0,.4);pointer-events:none;z-index:6}
 #gal,#pages{position:fixed;inset:0;background:rgba(40,30,22,.94);overflow:auto;padding:calc(var(--b)*0.4);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:calc(var(--b)*0.4);align-content:flex-start;touch-action:pan-y}
@@ -2209,12 +2209,14 @@ function updateCursor() { // the pointer over the paper is the brush's size, in 
 function refresh() {
   updateCursor();
   if (modeBtn.classList.contains('hide') === !!outline.id) { modeBtn.classList.toggle('hide', !outline.id); layout(); return; } // the modes button only on a picture with an outline page (layout refreshes again)
+  if (st.color !== 'pick') related = relatedTo(colorOf(st.color)); else related.splice(0, 4, ...relatedTo(st.picked).slice(0, 4)); // owner 7 Dec: the shades follow every colour chosen; the harmonies only a palette colour
+  const extraAt = st.color === 'pick' ? related.indexOf(st.picked) : -1; // the chosen related colour, if the chosen colour is one of them
   const t = st.tool;
   for (const o of buttons) { if (o.inPop || o.inGal) continue; const id = o.b.dataset.id;
-    o.b.classList.toggle('on', id === toolId(t) || id === 'color-' + st.color || (id === 'pick' && (st.color === 'pick' || st.picking)) || (id === 'guide' && guide.src && guide.on)); }
+    o.b.classList.toggle('on', id === toolId(t) || id === 'color-' + st.color || id === 'extra-' + extraAt || (id === 'pick' && (st.color === 'pick' || st.picking)) || (id === 'guide' && guide.src && guide.on)); }
   for (let i = buttons.length - 1; i >= 0; i--) if (!buttons[i].b.isConnected) buttons.splice(i, 1); // gallery buttons gone with the gallery
   buttons.find((o) => o.b === sizeBtn).draw = sizeDraw(st.size);
-  sizePots(); if (st.color !== 'pick') related = relatedTo(colorOf(st.color));
+  sizePots();
   for (const o of buttons) if (!o.inPop && !o.inGal && !o.b.classList.contains('hide')) drawIcon(o);
 }
 function sizePots() { // palette colours, the palette button and the related colours: equal rectangles filling the column's height, touching
@@ -2236,8 +2238,9 @@ function relatedTo(base) {
   return shades.concat(EXTRA_HUES.map((d) => fromHsl([(h + d + 360) % 360, s, l])));
 }
 let related = relatedTo(colorOf(st.color)); // owner 7 Dec: the related colours change only when a palette colour is chosen (or the palette changes), never by tapping one of them or the pipette
-{ let k = 0; for (const n of EXTRA_GROUPS) for (let i = 0; i < n; i++, k++) { const at = k, b = makeBtn(bottom, 'extra-' + at, rectDraw(() => rgbS(related[at]), () => 1),
-  () => { st.picked = related[at]; st.color = 'pick'; refresh(); }, 'swatch'); } }
+{ let k = 0; // a tap on the chosen related colour goes round its amounts, as a palette colour does
+  for (const n of EXTRA_GROUPS) for (let i = 0; i < n; i++, k++) { const at = k, b = makeBtn(bottom, 'extra-' + at, rectDraw(() => rgbS(related[at]), () => (related[at] === st.picked ? st.load : 3) / 3),
+  () => { if (st.color === 'pick' && st.picked === related[at]) st.load = st.load % 3 + 1; st.picked = related[at]; st.color = 'pick'; refresh(); }, 'swatch'); } }
 // The right-hand column in groups, a bigger gap between them (owner 4 Dec: a better order): the settings at the top right (owner 3 Dec); painting; the page; undo; the pictures
 guideBtn.classList.add('hide'); modeBtn.classList.add('hide'); // owner 5 Dec: the add-picture button hidden, its room to the others; the modes button shows with an outline page
 const COLUMN = [['exit', 'speed'], ['tools', 'size', 'pick', 'undo'], ['pages', 'mode', 'guide', 'gallery'], ['new', 'delete']], GROUP_GAP = 4; // owner 5 Dec: the left buttons in these groups, set apart by GROUP_GAP gaps
