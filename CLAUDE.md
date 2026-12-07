@@ -49,6 +49,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 2. Send him the reply and the changed HTML files. He never waits for git.
 3. Then one commit per message of his, pushed straight to `main`. If the push check refuses, fix and push again.
 4. Never ask him about code or git; find the cheapest way that works.
+5. Scheduled tasks you create must be able to push. Their prompt must say: attach npgeorgiou/kid-games with `add_repo` using push access (on refusal, clone and still push), run `git config core.hooksPath .githooks`, commit, and push straight to `main` with `git -c push.negotiate=true push origin main`. Never write "read access is enough" or "do not push" unless he asks for that.
 
 ## Talking to him
 
