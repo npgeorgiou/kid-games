@@ -476,13 +476,13 @@ ERASERS = {'Eraser_Circle': 'a)_Eraser_Circle', 'Eraser_Small': 'a)_Eraser_Small
 
 def f_kb_eraser_strokes(q):  # owner 26 Nov: Krita's erasers: Circle erases its own width, Soft has a soft rim, Small is a flat rectangle (no turning)
     kb_tap(q, 'f-Eraser')  # the Krita list opens on the chosen brush's family
-    kb_tap(q, 'fill')  # paint to erase: the grey paper (the white paper is an empty layer since 27 Nov, nothing on it to erase)
-    kb_tap(q, 'p-Eraser_Circle'); kb_drag(q, (100, 80), (400, 80)); d = q.evaluate("()=>__kb.value('diameter')")
+    fill = lambda: kb_tap(q, 'fill')  # paint to erase: the grey paper (the white paper is an empty layer since 27 Nov, nothing on it to erase), laid after choosing a brush: choosing one paints its own sample strokes
+    kb_tap(q, 'p-Eraser_Circle'); fill(); kb_drag(q, (100, 80), (400, 80)); d = q.evaluate("()=>__kb.value('diameter')")
     circle = kb_cut(q, 250, 80); far = kb_line(q, 100, 80 + 2 * d, 3, 0, 100)
     report(min(circle) < 0.05 and min(far) > 0.99 and 0.5 * d < kb_width(circle) < 1.05 * d, 'kb_eraser_strokes circle', 'centre %.2f, width %d of %g, far %.2f' % (min(circle), kb_width(circle), d, min(far)))
-    kb_tap(q, 'p-Eraser_Soft'); kb_drag(q, (100, 220), (400, 220)); soft = kb_cut(q, 250, 220)
+    kb_tap(q, 'p-Eraser_Soft'); fill(); kb_drag(q, (100, 220), (400, 220)); soft = kb_cut(q, 250, 220)
     report(min(soft) < 0.05 and kb_soft(soft) > 2 * kb_soft(circle), 'kb_eraser_strokes soft rim', 'rim %d px vs circle %d px' % (kb_soft(soft), kb_soft(circle)))
-    kb_tap(q, 'p-Eraser_Small'); kb_slide(q, 'strength', 1); kb_drag(q, (500, 60), (800, 60)); kb_drag(q, (650, 120), (650, 280))  # at full strength, the preset's own size
+    kb_tap(q, 'p-Eraser_Small'); kb_slide(q, 'strength', 1); fill(); kb_drag(q, (500, 60), (800, 60)); kb_drag(q, (650, 120), (650, 280))  # at full strength, the preset's own size
     d, r = q.evaluate("()=>__kb.value('diameter')"), q.evaluate("()=>__kb.value('ratio')")
     across, along = kb_width(kb_cut(q, 650, 60, 40)), kb_width(kb_cut(q, 650, 200, 40, vertical=False))
     report(abs(across - d * r) <= 3 and abs(along - d) <= 3, 'kb_eraser_strokes small rectangle', 'across a sideways stroke %d (%g), across a downward one %d (%g)' % (across, d * r, along, d))
@@ -806,9 +806,9 @@ def f_sizes(q):  # owner 3 Dec: the size buttons are the brush's size; on a PC w
            'size buttons set the brush size; the mouse wheel changes it smoothly between them',
            'brush size at the five buttons %s, wheel down, down, up, up %s' % ([round(v) for v in sizes], [round(v, 1) for v in wheel]))
 
-def f_bucket(q):  # owner's edict (1 Dec): the bucket is how much paint: a third of a bucket lays a third of a full bucket's paint
-    amount(q, 'color-6', 3); drag(q, [(200, 300), (400, 300)]); full = q.evaluate("()=>__cb.opacity()")
-    amount(q, 'color-6', 1); drag(q, [(200, 500), (400, 500)]); third = q.evaluate("()=>__cb.opacity()")
+def f_bucket(q):  # owner's edict (1 Dec): the bucket is how much paint: a third of a bucket lays a third of a full bucket's paint (strokes on the 400x250 test paper)
+    amount(q, 'color-6', 3); drag(q, [(100, 80), (300, 80)]); full = q.evaluate("()=>__cb.opacity()")
+    amount(q, 'color-6', 1); drag(q, [(100, 180), (300, 180)]); third = q.evaluate("()=>__cb.opacity()")
     report(abs(third - full / 3) < 0.01, 'bucket: a third of a bucket is a third of the paint', 'opacity with a full bucket %.3f, a third %.3f' % (full, third))
 
 def f_arrange(q):  # owner 7 Dec: brushes are not moved or deleted, unless Move and delete brushes is on in the settings
