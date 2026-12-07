@@ -1,0 +1,99 @@
+Status: approved
+
+# Σαλιγκαροδρομίες (Saligarodromies)
+
+## Read
+- `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 2, 3, 5, 7 and entry 35 Match-3 (closest catalogue entry; this game is new, from the owner); `docs/proposals.md` "What Tower Builder taught" and 35 Match-3; `docs/sounds.md`; `tools/ui-design/README.md`.
+- Owner's reference picture: a "Snail Sprint" screen (two snails on a lane track above two 6x6 boards, 4 colours x 4 shapes, "drag through touching tiles sharing a COLOR or SYMBOL").
+
+## Researched
+- Garden snails are active after rain, on cloudy days and at night, and hide on sunny days; they leave a slime trail; they like lettuce, basil, strawberries, daffodils. Source: UC Marin Master Gardeners, "Brown garden snail".
+- In dry weather a snail seals its shell and stays still. Source: Canadian Food Inspection Agency, *Cornu aspersum* fact sheet.
+
+## 1. Sheet
+
+You are a snail racer in a Cretan village garden after the first autumn rain. Your snail races another snail along a wet stone path. Your hand draws lines on your own board of tiles: you drag through touching tiles that share a colour or a picture, and when you let go those tiles melt away and your snail slides forward: one step per tile for a colour line, two for a picture line, three when the line matches both. New tiles fall in from the top. What gets in the way: the other player (your parent or the computer) is drawing lines on their board at the same time, and their snail is racing yours.
+
+| Row | Content |
+|---|---|
+| Fantasy | You make your snail win the race by finding long lines fast. |
+| Toy | Free board: draw lines, watch tiles melt and new ones fall, no race. |
+| Seconds loop | Look at the board, find a run of touching same-colour or same-picture tiles, drag through it, let go, watch tiles melt and the snail slide. |
+| Minutes loop | One race of about a minute: start signal, both draw lines, first snail over the finish line wins, finish moment, replay button. Losing a race costs nothing; the next race starts at once. |
+| Days loop | One garden for now; races won are shown as snails beside the garden (new). |
+| Mechanics | See part 2, core mechanics. |
+| Dynamics | Long lines move further but take longer to find; short quick lines vs searching for a long one; a quick colour line vs hunting a picture line worth double. |
+| Kinds of fun | Aims at: challenge, sensation (melting, falling, sliding), fellowship (two players, one screen). Not: narrative, expression. |
+| Competence | Each melted tile sends a spark from the tile to his snail, and the snail slides exactly that many steps. |
+| Autonomy | Which line, how long, colour or picture. |
+| Relatedness | Racing a parent side by side. |
+| Mastery | Beat the faster computer snail; win a race with one very long line (new). |
+| What would kill the fun | Boards where the winner is luck; the computer always winning or always losing; swiping short 2-tile lines with no thought; two hands bumping in the middle of the screen; lines lost because the finger slipped diagonally. |
+| Prototype must answer | 1. Does he draw edge-only lines without frustration? 2. Does he hunt for longer lines or only swipe 2-tile ones? 3. Is a race of about a minute the right length? 4. Does he see that picture lines move his snail further? 5. Which computer speed gives close races? |
+
+## 2. Full design
+
+**Player role and fantasy.** A child racing his snail in a Cretan garden after the first rain (sources above).
+
+**Core loop.** Watch the start → find a line → drag → let go → tiles melt, sparks fly to the snail, snail slides, tiles fall and refill → find the next line → first snail to the finish wins.
+
+**Core mechanics.**
+- Each player has their own 6x6 board (owner; reference picture). Every tile has one of 4 colours and one of 4 pictures; as many pictures as colours (owner). Pictures are real things from a garden, each a different filled shape: leaf, flower, strawberry, mushroom (owner asked for natural ones).
+- Touch a tile to start a line. Dragging into a tile that shares an edge (not a corner) with the last tile adds it, if it shares the line's colour or picture (owner).
+- A line is all one colour or all one picture; it can't switch half-way (owner).
+- Dragging back onto the previous tile removes the last tile (new, standard in line-drawing games such as Two Dots). A tile cannot be used twice in one line.
+- Let go with 2 or more tiles: the tiles melt, a colour line moves the snail 1 step per tile, a picture line 2 steps per tile; a line matching both colour and picture counts as both, 3 steps per tile (owner). Let go with 1 tile: nothing happens.
+- Tiles above fall into the holes; new tiles fall in from the top to fill the board (owner).
+- If a board has no line of 2, it shuffles itself (new).
+- The track is 60 steps long (new; about 12 lines; checked by prototype question 3).
+- First snail whose head crosses the finish line wins.
+
+**Objective and success.** Get your snail over the finish line first.
+
+**Level structure.** One garden for now (owner).
+
+**Difficulty curve.** Computer opponent has three speeds (new): slow = a line every 6 s, at most 3 tiles; middle = every 4.5 s, at most 4; fast = every 3 s, at most 6. Gardens do not change the computer's speed; the player picks the opponent snail.
+
+**Game elements.** Two snails (one per player colour), the stone path with a finish line, two boards, tiles, sparks, the pause button, the exit button.
+
+**Player feedback.** The line glows and each added tile pops up with a rising tick; tiles that could continue the line glow faintly (new); on release tiles melt into sparks that fly on arcs to the snail; the snail slides with ease-in/ease-out, leaving a shiny slime trail (research).
+
+**Failure, retry, recovery.** Losing shows both snails at the finish; a big replay button. Nothing is lost.
+
+**Session length and replayability.** One race about a minute; random boards each race; faster computer.
+
+**Quantities.** Distance on the path is the only amount; no numbers.
+
+**Screens and buttons.**
+- Start: two big choices, "two players" (two hands) and "against the computer" (snail with a gear icon, from `tools/icons/`), then the computer's speed as three snails of growing size.
+- Race: path across the top, the two boards below, each in its player's colour tint (reference picture layout). Pause in the top centre (design rule: real-time games offer pause). Exit with validation. Nothing touchable at the bottom edge.
+- Finish: a short finish moment at the line, then the replay button.
+
+**Cues and voice lines.** Garden 1: the ghost hand draws one line on his board. Voice lines: start ("Έτοιμοι... φύγατε!"), win, lose; owner records.
+
+**Sounds.** Hooks only (owner supplies): tile tick (rising), melt, spark landing, snail slide, start, finish, button click at the shared level.
+
+**Period and place.** Modern Crete, a village garden after the first autumn rain: wet stone path, wild greens, olive trees, stone walls (sources above).
+
+**Two players on one screen.** Each player touches only their own board; touches on the other board are ignored. Needs the touchscreen's multi-touch; on the PC with a mouse it is played against the computer.
+
+## 3. Completeness check
+1. First minute: ghost hand draws a line; he draws lines and his snail slides (core mechanics).
+2. Actions: start, extend, back up, release a line; pause; exit (core mechanics, screens).
+3. Rules: core mechanics.
+4. Objective: first over the finish line.
+5. Interesting decisions: long vs quick lines, colour vs picture (dynamics).
+6. What goes wrong: losing a race; replay at once.
+7. Later levels: one garden for now.
+8. Communication: sparks from tiles to snail, slime trail, finish moment.
+9. Another attempt: random boards, new gardens, faster computer.
+10. To build: boards, line drawing, falling and refilling, track and snails, computer player, screens, cues; art for 4 pictures x 4 colours, two snails, garden background.
+
+## Board size and counts (new, recommended)
+4 colours, 4 pictures, 6x6 board. Simulated 150 random boards each: the longest line on a board averages about 8 tiles with 3 of each (too easy), 6 with 4, 5 with 5 (too few long lines). 6x6 also keeps every tile above the 2 cm minimum with the path above the boards on his screen.
+
+## Picture effect ideas the owner liked (not in the rules)
+1. Lettuce: double steps.
+2. Wind: each tile pushes the other snail back 1 step.
+3. Strawberry: each tile leaves a strawberry in its place that joins any line.
+

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Σαλιγκαροδρομίες</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd16a; touch-action: none; user-select: none; -webkit-user-select: none; font-family: sans-serif; }
+  canvas { display: block; position: absolute; inset: 0; }
+  .btn { position: absolute; border: none; border-radius: 50%; background: #fffaf0; box-shadow: 0 4px 0 #b9a985, 0 6px 14px rgba(0,0,0,.18); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; outline: none; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b9a985; }
+  .btn svg { width: 55%; height: 55%; }
+  .btn.confirm { background: #e0574f; box-shadow: 0 4px 0 #9b3029; }
+  .screen { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 6vh; background: rgba(60, 110, 50, .45); }
+  .screen.on { display: flex; }
+  .choice { position: relative; width: 26vh; height: 26vh; border-radius: 6vh; }
+  .choice canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<button class="btn" id="pauseBtn"></button>
+<button class="btn" id="exitBtn"></button>
+<div class="screen" id="menu"></div>
+<div class="screen" id="paused"></div>
+<div class="screen" id="finished"></div>
+<script>
+'use strict';
+/* Σαλιγκαροδρομίες: two snails race; each player draws lines on their own board.
+   Model (design.md, Core mechanics):
+   1. Board: 6x6 tiles, each a colour and a picture. A line goes through edge-touching tiles that share
+      the line's colour or picture; it keeps whatever all its tiles still share (colour, picture or both).
+   2. Release with 2+ tiles: each tile gives steps (colour 1, picture 2, both 3), flies to the snail as a spark;
+      tiles melt, the ones above fall, new ones fall in from the top (standard match-3 gravity refill).
+   3. Race: the first snail to reach the end of the path (STEPS) wins. The computer player draws lines on a timer. */
+
+// SECTION: SETTINGS -- numbers from design.md
+const N = 6, KINDS = 4, STEPS = 60, MIN_LINE = 2;
+const STEP_VALUE = { colour: 1, picture: 2, both: 3 };
+const COMPUTER = { slow: { every: 6000, longest: 3 }, middle: { every: 4500, longest: 4 }, fast: { every: 3000, longest: 6 } };
+const COLOURS = ['#e8595a', '#f2b632', '#3d9ee6', '#9b64d8'];
+const PLAYER = [{ snail: '#ff8a3d', tint: '#fff1df' }, { snail: '#3fb7b0', tint: '#e3f4f7' }];
+const FALL_MS = 320, MELT_MS = 260, SPARK_MS = 650;
+
+// SECTION: ICONS -- copied from tools/icons/at-icons/addons/at-icons/control/<name>.svg
+const ICON = {
+  pause: 'M5 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM13 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z',
+  play: 'M3 2.803a1 1 0 0 1 1.5-.865l9 5.195a1 1 0 0 1 0 1.733l-9 5.196a1 1 0 0 1-1.5-.866z',
+  house: 'M7.316 1.14a1 1 0 0 1 1.368 0l6.394 5.995a.5.5 0 0 1-.342.865H13v7h-3v-3a2 2 0 0 0-4 0v3H3V8H1.264a.5.5 0 0 1-.341-.865z',
+  checkmark: 'M13.293 3.293a1 1 0 1 1 1.414 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L6 10.586z',
+  rotate: 'M7.055 1.065A7 7 0 0 1 14 4.397V4a1 1 0 0 1 2 0v3a1 1 0 0 1-1 1h-3a1 1 0 0 1 0-2h.581a4.999 4.999 0 1 0-8.9 4.52 5 5 0 0 0 8.3.506 1 1 0 0 1 1.592 1.21A7.001 7.001 0 1 1 3.027 3.073a7 7 0 0 1 4.028-2.008M8 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4',
+  people: 'M8 11a3 3 0 0 1 3 3v1H1v-1a3 3 0 0 1 3-3zM12 8a3 3 0 0 1 3 3v1h-3.537a4 4 0 0 0-2.611-1.908A3.5 3.5 0 0 0 9.962 8zM6.5 4A2.5 2.5 0 0 1 9 6.5v1A2.5 2.5 0 0 1 6.5 10h-1A2.5 2.5 0 0 1 3 7.5v-1A2.5 2.5 0 0 1 5.5 4zM10.5 1A2.5 2.5 0 0 1 13 3.5v1A2.5 2.5 0 0 1 10.5 7H10v-.5a3.5 3.5 0 0 0-2.957-3.459A2.5 2.5 0 0 1 9.5 1z',
+  desktop: 'M9 3a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H6v1h1.5a.5.5 0 0 1 0 1h-4a.5.5 0 0 1 0-1H5v-1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm-7 7h7V4H2zM14 3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm-1.5 1a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1z',
+};
+const svg = (name, colour = '#5a4a32') => `<svg viewBox="0 0 16 16"><path fill="${colour}" d="${ICON[name]}"/></svg>`;
+
+// SECTION: SOUND HOOKS -- the owner supplies files (docs/sounds.md); silent until then
+const SOUNDS = {};
+function play(name) { if (SOUNDS[name]) new Audio(SOUNDS[name]).play().catch(() => {}); }
+
+// SECTION: SKIN -- every picture drawn here, replaceable by art later
+const SKIN = {
+  tile(ctx, x, y, s, colour, picture, lifted) {
+    const r = s * 0.2, m = s * 0.06;
+    ctx.save();
+    ctx.translate(x + s / 2, y + s / 2);
+    if (lifted) ctx.scale(1.08, 1.08);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; roundRect(ctx, -s / 2 + m, -s / 2 + m + s * 0.04, s - 2 * m, s - 2 * m, r); ctx.fill();
+    ctx.fillStyle = COLOURS[colour]; roundRect(ctx, -s / 2 + m, -s / 2 + m, s - 2 * m, s - 2 * m, r); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; roundRect(ctx, -s / 2 + m * 2, -s / 2 + m * 2, s - 4 * m, s * 0.3, r * 0.7); ctx.fill();
+    SKIN.picture[picture](ctx, s * 0.3, COLOURS[colour]);
+    ctx.restore();
+  },
+  picture: [
+    function leaf(ctx, k, back) {
+      ctx.save(); ctx.rotate(-0.6); ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(0, -k * 1.15); ctx.quadraticCurveTo(k * 0.95, 0, 0, k * 1.15); ctx.quadraticCurveTo(-k * 0.95, 0, 0, -k * 1.15); ctx.fill();
+      ctx.strokeStyle = back; ctx.lineWidth = k * 0.1; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, -k * 0.8); ctx.lineTo(0, k * 1.0); ctx.stroke();
+      ctx.restore();
+    },
+    function flower(ctx, k, back) {
+      ctx.fillStyle = '#fff';
+      for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 - Math.PI / 2; ctx.beginPath(); ctx.arc(Math.cos(a) * k * 0.6, Math.sin(a) * k * 0.6, k * 0.45, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = back; ctx.beginPath(); ctx.arc(0, 0, k * 0.3, 0, Math.PI * 2); ctx.fill();
+    },
+    function strawberry(ctx, k, back) {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(0, k * 1.15);
+      ctx.bezierCurveTo(-k * 1.25, k * 0.2, -k * 0.95, -k * 0.75, 0, -k * 0.55);
+      ctx.bezierCurveTo(k * 0.95, -k * 0.75, k * 1.25, k * 0.2, 0, k * 1.15); ctx.fill();
+      ctx.beginPath(); for (const a of [-1.2, -0.4, 0.4, 1.2]) { ctx.moveTo(0, -k * 0.6); ctx.lineTo(Math.sin(a) * k * 0.6, -k * 0.6 - Math.cos(a) * k * 0.45); }
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = k * 0.2; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.fillStyle = back;
+      for (const [sx, sy] of [[-0.35, -0.1], [0.35, -0.1], [0, 0.2], [-0.25, 0.5], [0.25, 0.5]]) { ctx.beginPath(); ctx.ellipse(sx * k, sy * k, k * 0.07, k * 0.11, 0, 0, Math.PI * 2); ctx.fill(); }
+    },
+    function mushroom(ctx, k, back) {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.ellipse(0, -k * 0.05, k * 1.1, k * 0.8, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+      roundRect(ctx, -k * 0.35, -k * 0.1, k * 0.7, k * 1.1, k * 0.2); ctx.fill();
+      ctx.fillStyle = back;
+      for (const [sx, sy, sr] of [[-0.5, -0.4, 0.17], [0.2, -0.6, 0.15], [0.6, -0.25, 0.12]]) { ctx.beginPath(); ctx.arc(sx * k, sy * k, sr * k, 0, Math.PI * 2); ctx.fill(); }
+    },
+  ],
+  snail(ctx, x, y, s, colour, wiggle) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(-s * 0.1, s * 0.05, s * 0.75, s * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+    const stretch = 1 + Math.sin(wiggle) * 0.04;
+    ctx.fillStyle = '#f3d98a'; ctx.strokeStyle = '#c9a84f'; ctx.lineWidth = s * 0.04;
+    ctx.beginPath(); ctx.moveTo(-s * 0.75 * stretch, 0);
+    ctx.quadraticCurveTo(-s * 0.2, -s * 0.12, s * 0.35, -s * 0.2);
+    ctx.quadraticCurveTo(s * 0.62, -s * 0.55, s * 0.68, -s * 0.2);
+    ctx.quadraticCurveTo(s * 0.72, 0, s * 0.5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = s * 0.05; ctx.lineCap = 'round';
+    for (const dx of [0.5, 0.62]) {
+      ctx.beginPath(); ctx.moveTo(s * dx, -s * 0.38); ctx.lineTo(s * (dx + 0.08), -s * 0.68); ctx.stroke();
+      ctx.fillStyle = '#3a2d1a'; ctx.beginPath(); ctx.arc(s * (dx + 0.08), -s * 0.7, s * 0.06, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#3a2d1a'; ctx.beginPath(); ctx.arc(s * 0.6, -s * 0.24, s * 0.035, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = colour; ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = s * 0.04;
+    ctx.beginPath(); ctx.arc(-s * 0.12, -s * 0.42, s * 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = s * 0.06;
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 4.2; a += 0.15) { const rr = s * 0.34 * (1 - a / (Math.PI * 4.6)); const px = -s * 0.12 + Math.cos(a) * rr, py = -s * 0.42 + Math.sin(a) * rr; a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+    ctx.stroke();
+    ctx.restore();
+  },
+};
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOutBack = t => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+
+// SECTION: BOARD -- tiles, lines, melting, falling
+const randomTile = () => ({ colour: Math.floor(Math.random() * KINDS), picture: Math.floor(Math.random() * KINDS), fall: 0, fallStart: 0 });
+function newBoard() {
+  const grid = Array.from({ length: N }, () => Array.from({ length: N }, randomTile));
+  return { grid, line: [], shared: [], busyUntil: 0, pointer: null };
+}
+const matches = (a, b, kind) => kind === 'colour' ? a.colour === b.colour : a.picture === b.picture;
+function sharedKinds(line, grid) {
+  // what every tile of the line still shares: 'colour', 'picture' or both
+  const [r0, c0] = line[0], first = grid[r0][c0];
+  return ['colour', 'picture'].filter(k => line.every(([r, c]) => matches(grid[r][c], first, k)));
+}
+function canAdd(board, r, c) {
+  const { line, grid } = board, [lr, lc] = line[line.length - 1];
+  if (Math.abs(lr - r) + Math.abs(lc - c) !== 1) return false;          // only edge neighbours
+  if (line.some(([a, b]) => a === r && b === c)) return false;
+  return sharedKinds([...line, [r, c]], grid).length > 0;
+}
+function lineValue(board) {
+  const kinds = sharedKinds(board.line, board.grid);
+  return STEP_VALUE[kinds.length === 2 ? 'both' : kinds[0]];
+}
+function hasAnyLine(grid) {
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (c + 1 < N && (matches(grid[r][c], grid[r][c + 1], 'colour') || matches(grid[r][c], grid[r][c + 1], 'picture'))) return true;
+    if (r + 1 < N && (matches(grid[r][c], grid[r + 1][c], 'colour') || matches(grid[r][c], grid[r + 1][c], 'picture'))) return true;
+  }
+  return false;
+}
+function releaseLine(p, now) {
+  const board = game.boards[p];
+  const line = board.line; board.line = [];
+  if (line.length < MIN_LINE) return;
+  const value = lineValue({ line, grid: board.grid });
+  play('melt');
+  line.forEach(([r, c], i) => {
+    const t = board.grid[r][c], at = tileCentre(p, r, c);
+    game.melting.push({ p, x: at.x, y: at.y, colour: t.colour, picture: t.picture, start: now });
+    game.sparks.push({ p, x0: at.x, y0: at.y, start: now + i * 90, steps: value });
+    board.grid[r][c] = null;
+  });
+  // gravity: every column packs down; new tiles drop in from above the board
+  for (let c = 0; c < N; c++) {
+    const stay = [];
+    for (let r = N - 1; r >= 0; r--) if (board.grid[r][c]) stay.push({ tile: board.grid[r][c], from: r });
+    let r = N - 1;
+    for (const { tile, from } of stay) { tile.fall = r - from; tile.fallStart = now + MELT_MS; board.grid[r][c] = tile; r--; }
+    for (let k = 0; r >= 0; r--, k++) { const t = randomTile(); t.fall = r + 1 + k; t.fallStart = now + MELT_MS; board.grid[r][c] = t; }
+  }
+  if (!hasAnyLine(board.grid)) board.grid = newBoard().grid;   // never stuck
+  board.busyUntil = now + MELT_MS + FALL_MS;
+}
+
+// SECTION: COMPUTER PLAYER -- finds the line worth most steps, up to its longest
+function bestLine(grid, longest) {
+  let best = null, bestValue = 0;
+  const walk = (line) => {
+    const kinds = sharedKinds(line, grid);
+    if (line.length >= MIN_LINE) {
+      const v = line.length * STEP_VALUE[kinds.length === 2 ? 'both' : kinds[0]] + Math.random() * 0.5;
+      if (v > bestValue) { bestValue = v; best = line.slice(); }
+    }
+    if (line.length === longest) return;
+    const [r, c] = line[line.length - 1];
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const R = r + dr, C = c + dc;
+      if (R < 0 || R >= N || C < 0 || C >= N || line.some(([a, b]) => a === R && b === C)) continue;
+      const next = [...line, [R, C]];
+      if (sharedKinds(next, grid).length) walk(next);
+    }
+  };
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) walk([[r, c]]);
+  return best;
+}
+function runComputer(now) {
+  const cpu = game.computer, board = game.boards[1];
+  if (!cpu || now < board.busyUntil) return;
+  if (!cpu.plan && now >= cpu.nextAt) { cpu.plan = bestLine(board.grid, cpu.longest); cpu.stepAt = now; }
+  if (cpu.plan && now >= cpu.stepAt) {
+    if (board.line.length < cpu.plan.length) { board.line.push(cpu.plan[board.line.length]); play('tick'); cpu.stepAt = now + 220; }
+    else { releaseLine(1, now); cpu.plan = null; cpu.nextAt = now + cpu.every; }
+  }
+}
+
+// SECTION: LAYOUT
+let W, H, L;
+const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+function layout() {
+  const dpr = window.devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pad = H * 0.025, pathH = H * 0.27, bottom = H * 0.06;
+  const tile = Math.min((H - pathH - pad * 3 - bottom) / N, (W / 2 - pad * 4) / N), B = tile * N;
+  const top = pathH + pad * 2;
+  L = { pad, pathH, tile, B, top, boardX: [W / 4 - B / 2, W * 3 / 4 - B / 2], start: W * 0.13, finish: W * 0.9,
+        lane: [pad + pathH * 0.42, pad + pathH * 0.88], snail: pathH * 0.3 };
+  const b = Math.max(H * 0.085, 76);
+  place('pauseBtn', W / 2 - b / 2, pad * 0.6, b);
+  place('exitBtn', pad, pad * 0.6, b);
+}
+function place(id, x, y, s) { const e = document.getElementById(id); Object.assign(e.style, { left: x + 'px', top: y + 'px', width: s + 'px', height: s + 'px' }); }
+const tileCentre = (p, r, c) => ({ x: L.boardX[p] + (c + 0.5) * L.tile, y: L.top + (r + 0.5) * L.tile });
+function tileAt(p, x, y) {
+  const c = Math.floor((x - L.boardX[p]) / L.tile), r = Math.floor((y - L.top) / L.tile);
+  if (r < 0 || r >= N || c < 0 || c >= N) return null;
+  const at = tileCentre(p, r, c);
+  return { r, c, near: Math.hypot(x - at.x, y - at.y) < L.tile * 0.42 };   // corner area ignored: no diagonal slips
+}
+
+// SECTION: INPUT -- each board owns one finger; touches on the other board, or extra fingers, do nothing
+canvas.addEventListener('pointerdown', e => {
+  if (game.state !== 'race') return;
+  for (const p of game.humans) {
+    const hit = tileAt(p, e.clientX, e.clientY), board = game.boards[p];
+    if (!hit || board.pointer !== null || performance.now() < board.busyUntil) continue;
+    board.pointer = e.pointerId; board.line = [[hit.r, hit.c]]; play('tick');
+    canvas.setPointerCapture(e.pointerId);
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  for (const p of game.humans) {
+    const board = game.boards[p];
+    if (board.pointer !== e.pointerId || game.state !== 'race') continue;
+    const hit = tileAt(p, e.clientX, e.clientY);
+    if (!hit || !hit.near) continue;
+    const prev = board.line[board.line.length - 2];
+    if (prev && prev[0] === hit.r && prev[1] === hit.c) { board.line.pop(); continue; }   // back up
+    if (canAdd(board, hit.r, hit.c)) { board.line.push([hit.r, hit.c]); play('tick'); }
+  }
+});
+function endPointer(e) {
+  for (const p of game.humans) {
+    const board = game.boards[p];
+    if (board.pointer !== e.pointerId) continue;
+    board.pointer = null;
+    if (game.state === 'race') releaseLine(p, performance.now()); else board.line = [];
+  }
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+// SECTION: GAME STATE
+let game = { state: 'menu', boards: [], humans: [], computer: null, melting: [], sparks: [], snails: [] };
+function startRace(mode, speed) {
+  const now = performance.now();
+  game = { state: 'ready', readyAt: now, boards: [newBoard(), newBoard()], humans: mode === 'two' ? [0, 1] : [0],
+           computer: mode === 'two' ? null : { ...COMPUTER[speed], nextAt: 0, plan: null }, melting: [], sparks: [],
+           snails: [{ steps: 0, shown: 0 }, { steps: 0, shown: 0 }], mode, speed, winner: null };
+  for (const b of game.boards) for (const row of b.grid) for (const t of row) { t.fall = N; t.fallStart = now + Math.random() * 200; }
+  show(null);
+  play('start');
+}
+
+// SECTION: DRAW
+function drawPath(now) {
+  const g = ctx.createLinearGradient(0, 0, 0, L.pathH + L.pad);
+  g.addColorStop(0, '#8fd3f5'); g.addColorStop(1, '#c9ecf9');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, L.pathH + L.pad * 1.5);
+  for (let p = 0; p < 2; p++) {
+    const y = L.lane[p];
+    ctx.fillStyle = '#b5a48a'; roundRect(ctx, L.start - L.snail, y - L.snail * 0.25, L.finish - L.start + L.snail * 2, L.snail * 0.5, L.snail * 0.25); ctx.fill();
+    ctx.fillStyle = PLAYER[p].tint; ctx.globalAlpha = 0.5; roundRect(ctx, L.start - L.snail, y - L.snail * 0.25, L.finish - L.start + L.snail * 2, L.snail * 0.18, L.snail * 0.09); ctx.fill(); ctx.globalAlpha = 1;
+    const s = game.snails[p], x = L.start + (L.finish - L.start) * Math.min(s.shown, STEPS) / STEPS;
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = L.snail * 0.12; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(L.start - L.snail * 0.5, y); ctx.lineTo(x - L.snail * 0.6, y); ctx.stroke();
+  }
+  const fy0 = L.lane[0] - L.snail * 0.7, fy1 = L.lane[1] + L.snail * 0.35, sq = (fy1 - fy0) / 10;
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? '#222' : '#fff'; ctx.fillRect(L.finish + L.snail * 0.8 + j * sq, fy0 + i * sq, sq, sq); }
+  for (let p = 0; p < 2; p++) {
+    const s = game.snails[p], x = L.start + (L.finish - L.start) * Math.min(s.shown, STEPS) / STEPS;
+    const moving = Math.abs(s.steps - s.shown) > 0.05;
+    SKIN.snail(ctx, x, L.lane[p], L.snail, PLAYER[p].snail, moving ? now / 90 : 0);
+  }
+}
+function drawBoard(p, now) {
+  const board = game.boards[p], x0 = L.boardX[p], y0 = L.top, B = L.B;
+  const active = game.humans.includes(p) || game.computer;
+  ctx.fillStyle = 'rgba(0,0,0,.12)'; roundRect(ctx, x0 - L.pad, y0 - L.pad + 6, B + L.pad * 2, B + L.pad * 2, L.pad * 1.5); ctx.fill();
+  ctx.fillStyle = PLAYER[p].tint; roundRect(ctx, x0 - L.pad, y0 - L.pad, B + L.pad * 2, B + L.pad * 2, L.pad * 1.5); ctx.fill();
+  ctx.fillStyle = PLAYER[p].snail; ctx.globalAlpha = 0.35; roundRect(ctx, x0 - L.pad, y0 - L.pad, B + L.pad * 2, B + L.pad * 2, L.pad * 1.5); ctx.lineWidth = L.pad * 0.35; ctx.strokeStyle = PLAYER[p].snail; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0 - L.pad, y0, B + L.pad * 2, B); ctx.clip();
+  const inLine = new Set(board.line.map(([r, c]) => r * N + c));
+  let hint = new Set();
+  if (board.line.length && game.humans.includes(p)) {
+    const [lr, lc] = board.line[board.line.length - 1];
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const r = lr + dr, c = lc + dc; if (r >= 0 && r < N && c >= 0 && c < N && canAdd(board, r, c)) hint.add(r * N + c); }
+  }
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const t = board.grid[r][c]; if (!t) continue;
+    const k = Math.min(1, Math.max(0, (now - t.fallStart) / FALL_MS));
+    const dy = -t.fall * L.tile * (1 - easeInOut(k));
+    if (k >= 1) t.fall = 0;
+    const tx = x0 + c * L.tile, ty = y0 + r * L.tile + dy;
+    if (hint.has(r * N + c)) { ctx.fillStyle = 'rgba(255,255,255,.75)'; roundRect(ctx, tx, ty, L.tile, L.tile, L.tile * 0.24); ctx.fill(); }
+    SKIN.tile(ctx, tx, ty, L.tile, t.colour, t.picture, inLine.has(r * N + c));
+  }
+  ctx.restore();
+  if (board.line.length > 1) {
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = L.tile * 0.16; ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath(); board.line.forEach(([r, c], i) => { const a = tileCentre(p, r, c); i ? ctx.lineTo(a.x, a.y) : ctx.moveTo(a.x, a.y); }); ctx.stroke();
+  }
+  if (!active) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x0 - L.pad, y0 - L.pad, B + L.pad * 2, B + L.pad * 2); }
+}
+function drawEffects(now) {
+  game.melting = game.melting.filter(m => {
+    const k = (now - m.start) / MELT_MS; if (k >= 1) return false;
+    ctx.save(); ctx.globalAlpha = 1 - k; const s = L.tile * (1 - k * 0.6);
+    SKIN.tile(ctx, m.x - s / 2, m.y - s / 2, s, m.colour, m.picture, false); ctx.restore(); return true;
+  });
+  game.sparks = game.sparks.filter(sp => {
+    const k = (now - sp.start) / SPARK_MS; if (k < 0) return true;
+    const s = game.snails[sp.p];
+    if (k >= 1) { s.steps = Math.min(STEPS, s.steps + sp.steps); play('spark'); return false; }
+    const tx = L.start + (L.finish - L.start) * Math.min(s.shown, STEPS) / STEPS - L.snail * 0.1, ty = L.lane[sp.p] - L.snail * 0.4;
+    const e = easeInOut(k), x = sp.x0 + (tx - sp.x0) * e, y = sp.y0 + (ty - sp.y0) * e - Math.sin(Math.PI * k) * H * 0.12;
+    const size = L.tile * (0.14 + 0.04 * sp.steps);
+    ctx.fillStyle = '#fff6b0'; ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PLAYER[sp.p].snail; ctx.beginPath(); ctx.arc(x, y, size * 0.55, 0, Math.PI * 2); ctx.fill();
+    return true;
+  });
+}
+function drawReady(now) {
+  const k = (now - game.readyAt) / 1800;
+  const lights = Math.min(3, Math.floor(k * 3) + 1), x = W / 2, y = L.top + L.B / 2, r = L.tile * 0.45;
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; roundRect(ctx, x - r * 4.2, y - r * 1.5, r * 8.4, r * 3, r * 1.5); ctx.fill();
+  for (let i = 0; i < 3; i++) { ctx.fillStyle = i < lights ? (lights === 3 && k > 0.95 ? '#5bd36a' : '#ffcf3a') : '#555'; ctx.beginPath(); ctx.arc(x + (i - 1) * r * 2.6, y, r, 0, Math.PI * 2); ctx.fill(); }
+}
+
+// SECTION: LOOP
+let lastFrame = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const animating = game.snails.some(s => s.steps - s.shown > 0.01) || game.sparks.length || game.melting.length || game.boards.some(b => b.line.length || now < b.busyUntil) || game.state === 'ready';
+  if (!animating && now - lastFrame < 33) return;       // 30 a second when nothing moves
+  lastFrame = now;
+  if (!game.boards.length) { ctx.fillStyle = '#8fd16a'; ctx.fillRect(0, 0, W, H); return; }
+  if (game.state === 'ready' && now - game.readyAt > 1800) { game.state = 'race'; if (game.computer) game.computer.nextAt = now + game.computer.every * 0.6; }
+  if (game.state === 'race') runComputer(now);
+  for (const s of game.snails) s.shown = Math.min(s.steps, s.shown + Math.max((s.steps - s.shown) * 0.08, 0.02));
+  if (game.state === 'race') {
+    const done = game.snails.findIndex(s => s.shown >= STEPS);
+    if (done >= 0) finish(done);
+  }
+  ctx.fillStyle = '#8fd16a'; ctx.fillRect(0, 0, W, H);
+  drawPath(now); drawBoard(0, now); drawBoard(1, now); drawEffects(now);
+  if (game.state === 'ready') drawReady(now);
+}
+function finish(p) {
+  game.state = 'finished'; game.winner = p;
+  for (const b of game.boards) { b.line = []; b.pointer = null; }
+  play(p === 0 || game.mode === 'two' ? 'win' : 'lose');
+  setTimeout(() => {
+    const screen = document.getElementById('finished'); screen.innerHTML = '';
+    const winner = choiceButton(screen, (c, s) => SKIN.snail(c, s * 0.5, s * 0.68, s * 0.3, PLAYER[p].snail, 0), () => {});
+    Object.assign(winner.style, { pointerEvents: 'none', boxShadow: 'none', background: 'transparent' });   // a picture, not a button
+    iconButton(screen, 'rotate', () => startRace(game.mode, game.speed));
+    show('finished');
+  }, 900);
+}
+
+// SECTION: SCREENS AND BUTTONS
+function show(id) {
+  for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
+  document.getElementById('pauseBtn').style.visibility = id === null ? 'visible' : 'hidden';
+}
+function choiceButton(parent, draw, onTap) {
+  const b = document.createElement('button'); b.className = 'btn choice';
+  const c = document.createElement('canvas'); b.appendChild(c); parent.appendChild(b);
+  requestAnimationFrame(() => { const s = b.clientWidth * 2; c.width = c.height = s; draw(c.getContext('2d'), s); });
+  b.addEventListener('pointerdown', e => { e.stopPropagation(); play('click'); onTap(); });
+  return b;
+}
+function iconButton(parent, name, onTap) {
+  const b = document.createElement('button'); b.className = 'btn choice'; b.innerHTML = svg(name); parent.appendChild(b);
+  b.addEventListener('pointerdown', e => { e.stopPropagation(); play('click'); onTap(); });
+}
+function buildMenu() {
+  const menu = document.getElementById('menu'); menu.innerHTML = '';
+  choiceButton(menu, (c, s) => { SKIN.snail(c, s * 0.32, s * 0.62, s * 0.22, PLAYER[0].snail, 0); SKIN.snail(c, s * 0.7, s * 0.62, s * 0.22, PLAYER[1].snail, 0); }, () => startRace('two'));
+  choiceButton(menu, (c, s) => {
+    SKIN.snail(c, s * 0.3, s * 0.66, s * 0.2, PLAYER[0].snail, 0);
+    c.save(); c.translate(s * 0.55, s * 0.28); c.scale(s * 0.024, s * 0.024); c.fillStyle = '#5a4a32'; c.fill(new Path2D(ICON.desktop)); c.restore();
+  }, buildSpeeds);
+  show('menu');
+}
+function buildSpeeds() {
+  const menu = document.getElementById('menu'); menu.innerHTML = '';
+  [['slow', 0.13], ['middle', 0.19], ['fast', 0.26]].forEach(([speed, size]) =>
+    choiceButton(menu, (c, s) => SKIN.snail(c, s * 0.52, s * 0.66, s * size, PLAYER[1].snail, 0), () => startRace('computer', speed)));
+}
+function buildScreens() {
+  const paused = document.getElementById('paused');
+  iconButton(paused, 'play', () => { game.state = game.pausedFrom; shiftTimes(performance.now() - game.pausedAt); show(null); });
+
+  const pauseBtn = document.getElementById('pauseBtn'), exitBtn = document.getElementById('exitBtn');
+  pauseBtn.innerHTML = svg('pause'); exitBtn.innerHTML = svg('house');
+  pauseBtn.addEventListener('pointerdown', () => {
+    if (game.state !== 'race' && game.state !== 'ready') return;
+    play('click'); game.pausedFrom = game.state; game.pausedAt = performance.now(); game.state = 'paused';
+    for (const b of game.boards) { b.line = []; b.pointer = null; } show('paused');
+  });
+  let armed = false;   // exit with validation: first press turns it into a red tick, the second leaves
+  exitBtn.addEventListener('pointerdown', () => {
+    play('click');
+    if (!armed) { armed = true; exitBtn.classList.add('confirm'); exitBtn.innerHTML = svg('checkmark', '#fff'); setTimeout(() => { armed = false; exitBtn.classList.remove('confirm'); exitBtn.innerHTML = svg('house'); }, 2500); return; }
+    if (history.length > 1) history.back(); else buildMenu();
+  });
+}
+function shiftTimes(d) {   // a pause freezes every running timer
+  game.readyAt += d;
+  for (const b of game.boards) { b.busyUntil += d; for (const row of b.grid) for (const t of row) if (t) t.fallStart += d; }
+  for (const m of game.melting) m.start += d;
+  for (const s of game.sparks) s.start += d;
+  if (game.computer) { game.computer.nextAt += d; game.computer.stepAt += d; }
+}
+addEventListener('resize', layout);
+layout(); buildScreens(); buildMenu(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
