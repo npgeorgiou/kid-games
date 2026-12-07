@@ -39,8 +39,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .btn{width:var(--b);height:var(--b);border-radius:20%;background:#eadfcb;border:0;padding:0;position:relative;touch-action:none;flex:none;box-shadow:0 0.3vh 0.6vh rgba(0,0,0,.35)}
 .btn canvas{width:100%;height:100%;display:block;pointer-events:none}
 .btn.on{background:#fff8ea;outline:calc(var(--b)*0.07) solid #f4b43a}
-.pot,.swatch{border-radius:4px}
-#bottom .btn.group{margin-top:calc(var(--g)*2)}#right .btn.group{margin-top:calc(var(--g)*3)} /* owner 5 Dec: groups set apart by GROUP_GAP gaps (the column's own gap and 3 more, counted in layout) */
+.pot,.swatch{border-radius:0;box-shadow:none}
+#bottom{gap:0}#right .btn.group{margin-top:calc(var(--g)*3)} /* owner 5 Dec: groups set apart by GROUP_GAP gaps (the column's own gap and 3 more, counted in layout) */
 .pot.on{outline:calc(var(--g)*0.5) solid #f4b43a;outline-offset:calc(var(--g)*-0.5);z-index:2}.btn.chosen{outline:calc(var(--b)*0.07) solid #f4b43a}/* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown; owner 4 Dec: the chosen tool and brush in the menus ringed in the chosen buttons' yellow (.btn.on) */
 .hide{display:none!important}
 #pickpeek{position:fixed;width:96px;height:96px;border-radius:50%;border:5px solid #f4ecdc;box-shadow:0 0 0 2px #3a2a1a,0 4px 12px rgba(0,0,0,.4);pointer-events:none;z-index:6}
@@ -598,7 +598,7 @@ function redraw(b) { const o = buttons.find((q) => q.b === b); if (o) drawIcon(o
 const binDraw = (b) => (c) => (delArmed === b ? icon('check-fat', '#fff') : icon('trash', '#b03020'))(c);
 const delBtn = makeBtn(right, 'delete', (c) => binDraw(delBtn)(c), () => { if (delArmed === delBtn) { disarmDelete(); deletePicture(); } else armDelete(delBtn); });
 // Paint pots: a tap picks the colour; a tap on the chosen one goes round its amounts (owner 7 Dec).
-const rectDraw = (colour, share) => (c) => { const w = c.canvas.width, h = c.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#f7f2e8'; c.fillRect(0, 0, w, h); c.fillStyle = colour(); c.fillRect(0, 0, w * share(), h); c.lineWidth = Math.max(1, h * 0.06); c.strokeStyle = 'rgba(58,42,26,.6)'; c.strokeRect(c.lineWidth / 2, c.lineWidth / 2, w - c.lineWidth, h - c.lineWidth); }; // a colour rectangle filling sideways by share (0 to 1)
+const rectDraw = (colour, share) => (c) => { const w = c.canvas.width, h = c.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#8c8c8c'; c.fillRect(0, 0, w, h); c.fillStyle = colour(); c.fillRect(0, 0, w * share(), h); c.lineWidth = Math.max(1, h * 0.06); c.strokeStyle = 'rgba(58,42,26,.6)'; c.strokeRect(c.lineWidth / 2, c.lineWidth / 2, w - c.lineWidth, h - c.lineWidth); }; // a colour rectangle filling sideways by share (0 to 1)
 let pots = [];
 function makePots() {
   for (const b of pots) { b.remove(); const i = buttons.findIndex((o) => o.b === b); if (i >= 0) buttons.splice(i, 1); }
@@ -657,18 +657,17 @@ function refresh() {
     o.b.classList.toggle('on', id === toolId(t) || id === 'color-' + st.color || (id === 'pick' && (st.color === 'pick' || st.picking)) || (id === 'guide' && guide.src && guide.on)); }
   for (let i = buttons.length - 1; i >= 0; i--) if (!buttons[i].b.isConnected) buttons.splice(i, 1); // gallery buttons gone with the gallery
   buttons.find((o) => o.b === sizeBtn).draw = sizeDraw(st.size);
-  sizePots(); related = relatedTo(colorOf(st.color));
+  sizePots(); if (st.color !== 'pick') related = relatedTo(colorOf(st.color));
   for (const o of buttons) if (!o.inPop && !o.inGal && !o.b.classList.contains('hide')) drawIcon(o);
 }
-function sizePots() { // palette colours, the palette button and the related colours: equal rectangles filling the column's height
-  const css = (k) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(k)) || 60, g = css('--g'), pb = css('--pb'), all = [...bottom.children], groups = all.filter((e) => e.classList.contains('group')).length;
-  const h = Math.floor((bottom.getBoundingClientRect().height - (all.length - 1) * g - groups * 2 * g) / all.length);
-  for (const e of all) Object.assign(e.style, { width: pb + 'px', height: Math.max(8, Math.min(h, pb)) + 'px' });
+function sizePots() { // palette colours, the palette button and the related colours: equal rectangles filling the column's height, touching
+  const pb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pb')) || 60, all = [...bottom.children], h = Math.floor(bottom.getBoundingClientRect().height / all.length); // touching, as the palettes in the popup
+  for (const e of all) Object.assign(e.style, { width: pb + 'px', height: h + 'px' });
 }
 // Related colours (owner 7 Dec): beside the palette, 13 colours made from the chosen one, nearest on the colour wheel first (standard technique: HSL harmonies, as colour wheels give them).
 // 1. Shades: its hue, two lighter and two darker (a share of the way to near-white or near-black); the darker ones also greyer (monochromatic and shades merged).
 // 2. Harmonies: the same saturation and lightness at turned hues: analogous (-30, +30), tetradic (+90, +270), triadic (+120, +240), split complementary (+150, +210), complementary (+180).
-// 3. A tap on one makes it the chosen colour (as the pipette does), and the column is made again around it. They sit in the palette's own column, under its colours.
+// 3. A tap on one makes it the chosen colour (as the pipette does); they change only when a palette colour is chosen. They sit in the palette's own column, under its colours.
 const EXTRA_GROUPS = [4, 2, 2, 2, 2, 1]; // the colours in each group, set apart by a gap
 const EXTRA_HUES = [-30, 30, 90, 270, 120, 240, 150, 210, 180], EXTRA_SHADES = [[0.6, 1], [0.3, 1], [-0.3, 0.85], [-0.6, 0.65]]; // hue turns in degrees; lighter (+) or darker (-) by this share of the way to near-white (0.94) or near-black (0.08), and the saturation kept
 function toHsl([r, g, b]) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l];
@@ -679,10 +678,9 @@ function relatedTo(base) {
   const shades = EXTRA_SHADES.map(([k, keep]) => fromHsl([h, s * keep, k > 0 ? l + (hi - l) * k : l + (l - lo) * k]));
   return shades.concat(EXTRA_HUES.map((d) => fromHsl([(h + d + 360) % 360, s, l])));
 }
-let related = relatedTo(colorOf(st.color));
+let related = relatedTo(colorOf(st.color)); // owner 7 Dec: the related colours change only when a palette colour is chosen (or the palette changes), never by tapping one of them or the pipette
 { let k = 0; for (const n of EXTRA_GROUPS) for (let i = 0; i < n; i++, k++) { const at = k, b = makeBtn(bottom, 'extra-' + at, rectDraw(() => rgbS(related[at]), () => 1),
-  () => { st.picked = related[at]; st.color = 'pick'; refresh(); }, 'swatch'); if (i === 0 && k > 0) b.classList.add('group'); } }
-palBtn.classList.add('group');
+  () => { st.picked = related[at]; st.color = 'pick'; refresh(); }, 'swatch'); } }
 // The right-hand column in groups, a bigger gap between them (owner 4 Dec: a better order): the settings at the top right (owner 3 Dec); painting; the page; undo; the pictures
 guideBtn.classList.add('hide'); modeBtn.classList.add('hide'); // owner 5 Dec: the add-picture button hidden, its room to the others; the modes button shows with an outline page
 const COLUMN = [['exit', 'speed'], ['tools', 'size', 'pick', 'undo'], ['pages', 'mode', 'guide', 'gallery'], ['new', 'delete']], GROUP_GAP = 4; // owner 5 Dec: the left buttons in these groups, set apart by GROUP_GAP gaps

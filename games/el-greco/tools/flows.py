@@ -207,9 +207,12 @@ def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colo
     tap(q, 'extra-12'); time.sleep(0.2)
     now = q.evaluate("()=>__cb.color()")
     if max(abs(a - b) for a, b in zip(now, sw[12])) > 2: bad.append('a tap did not choose the colour: %s, not %s' % (now, sw[12]))
-    back = [a['c'] for a in extras_dom(q)][12]
-    if max(abs(a - b) for a, b in zip(back, base)) > 6: bad.append('the column was not made again around the new colour: its complement %s, not %s' % (back, base))
-    report(not bad, 'related colours: 13 under the palette colours, shades then harmonies, a tap chooses', '%d wrong: %s' % (len(bad), bad[:3]))
+    if [a['c'] for a in extras_dom(q)] != sw: bad.append('the colours changed after a tap on one of them')
+    tap(q, 'color-2'); time.sleep(0.2)
+    if [a['c'] for a in extras_dom(q)] == sw: bad.append('the colours did not change with a palette colour')
+    gaps = q.evaluate("()=>{const k=[...document.querySelectorAll('#bottom .btn')].map(e=>e.getBoundingClientRect());return k.slice(1).map((r,i)=>Math.round(r.top-k[i].bottom))}")
+    if any(abs(g) > 1 for g in gaps): bad.append('the rectangles do not touch: gaps %s' % gaps[:5])
+    report(not bad, 'related colours: 13 under the palette colours, shades then harmonies, a tap chooses, only a palette colour changes them, rectangles touch', '%d wrong: %s' % (len(bad), bad[:3]))
 FLOWS['related_colours'] = f_related_colours
 
 
