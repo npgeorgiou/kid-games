@@ -41,6 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .btn.on{background:#fff8ea;outline:calc(var(--b)*0.07) solid #f4b43a}
 .pot,.swatch{border-radius:0;box-shadow:none}
 #bottom{gap:0}#right .btn.group{margin-top:calc(var(--g)*3)} /* owner 5 Dec: groups set apart by GROUP_GAP gaps (the column's own gap and 3 more, counted in layout) */
+[data-id=extra-0]::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--g)*0.8);background:#6e5a48;z-index:3;pointer-events:none}
 .pot.on,.swatch.on{outline:none;background:none;z-index:2}.pot.on::after,.swatch.on::after{content:'';position:absolute;inset:0;border:calc(var(--g)*0.7) solid #f4b43a;pointer-events:none} /* the chosen colour's ring, inside its own box */.btn.chosen{outline:calc(var(--b)*0.07) solid #f4b43a}/* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown; owner 4 Dec: the chosen tool and brush in the menus ringed in the chosen buttons' yellow (.btn.on) */
 .hide{display:none!important}
 #pickpeek{position:fixed;width:96px;height:96px;border-radius:50%;border:5px solid #f4ecdc;box-shadow:0 0 0 2px #3a2a1a,0 4px 12px rgba(0,0,0,.4);pointer-events:none;z-index:6}
@@ -2222,11 +2223,12 @@ function refresh() {
 function sizePots() { // palette colours, the palette button and the related colours: touching rectangles filling the column's height exactly; the palette button is taller
   const pb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pb')) || 60, all = [...bottom.children], H = Math.round(bottom.getBoundingClientRect().height), weight = (e) => (e === palBtn ? 1.7 : 1);
   const total = all.reduce((t, e) => t + weight(e), 0); let used = 0, acc = 0;
-  for (const e of all) { acc += weight(e); const end = Math.round(H * acc / total); Object.assign(e.style, { width: pb + 'px', height: end - used + 'px' }); used = end; }
+  const room = Math.round(pb * 0.14); // the margin above and below the palette button, taken from its own height
+  for (const e of all) { acc += weight(e); const end = Math.round(H * acc / total), m = e === palBtn ? room : 0; Object.assign(e.style, { width: pb + 'px', height: end - used - 2 * m + 'px', margin: m + 'px 0' }); used = end; }
 }
 // Related colours (owner 7 Dec), under the palette (standard technique: HSL harmonies, as colour wheels give them; the shade and monochromatic scales of a colour-wheel site).
-// 1. Two step boxes, one per scale, each split in two: its upper half is one step lighter, its lower half one step darker; a tap moves that scale one step and the chosen colour becomes that step of the master colour.
-//    The master is the colour chosen from the palette, a harmony or the pipette; each scale keeps its own place on it, so the two never change each other, and a new master sets both back to the start.
+// 1. One lightness box split in two: its left half is one step lighter, its right half one step darker; a tap moves the scale one step and the chosen colour becomes that step of the master colour; a line divides it from the harmonies.
+//    The master is the colour chosen from the palette, a harmony or the pipette; a new master sets the scale back to the start.
 // 2. Seven harmonies, the same saturation and lightness at turned hues: analogous (-30, +30), tetradic (+90, +270), triadic (+120, +240), split complementary (+150, +210), complementary (+180); of these nine two are left out: where two share a colour name (red, orange, yellow, lime, green, cyan, blue, violet, pink) the one nearest the master goes, the most crowded name first; the complementary always stays.
 // 3. A tap on a harmony makes it the master and the chosen colour; the harmonies change only when a palette colour is chosen.
 const EXTRA_COUNT = 7; // the harmonies shown
@@ -2237,12 +2239,17 @@ function fromHsl([h, s, l]) { const a = s * Math.min(l, 1 - l), f = (n) => { con
 function toHsv([r, g, b]) { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); return [toHsl([r, g, b])[0], mx ? d / mx : 0, mx]; }
 function fromHsv([h, s, v]) { const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; }
 const STEP_LIMIT = 4; // steps either way on a scale
-const shadeAt = (base, n) => (n > 0 ? base.map((v) => v + (1 - v) * Math.min(1, 0.15 * n)) : base.map((v) => v * Math.max(0.04, 1 - 0.14 * -n))); // a shade: mixed with white or black
-function monoAt(base, n) { const [h, s, v] = toHsv(base), f = n / STEP_LIMIT; // the monochromatic scale, one smooth line through the master: lighter = brighter and less saturated, darker = dimmer and a little more saturated
-  return fromHsv([h, Math.min(1, s * (f > 0 ? 1 - 0.6 * f : 1 - 0.3 * f)), f > 0 ? v + (1 - v) * f : v * (1 + 0.8 * f)]); }
-const SCALES = [shadeAt, monoAt], scaleAt = [0, 0]; let master = colorOf(st.color);
-function newMaster(c) { master = c; scaleAt[0] = scaleAt[1] = 0; }
-function stepBy(k, dir) { scaleAt[k] = Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scaleAt[k] + dir)); st.picked = SCALES[k](master, scaleAt[k]); st.color = 'pick'; refresh(); }
+// The lightness scale (owner 7 Dec): from the master to a darkest (OKLab lightness 0.2) and a lightest (0.85, or the master's own if lighter), in equal steps of how light the eye sees them; the hue and the colourfulness stay (as far as the screen's colours allow).
+const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), unlin = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+function toLch([r, g, b]) { [r, g, b] = [r, g, b].map(lin); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b), a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q; return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * q, Math.hypot(a, bb), Math.atan2(bb, a)]; }
+function fromLch([L, C, h]) { const a = C * Math.cos(h), b = C * Math.sin(h), l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, q = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3; return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * q]; }
+const inGamut = (c) => c.every((v) => v >= -0.0005 && v <= 1.0005);
+function scaleAt(base, n) { if (!n) return base; const [L, C, h] = toLch(base), t = Math.abs(n) / STEP_LIMIT, L2 = n > 0 ? L + (Math.max(L, 0.85) - L) * t : L + (Math.min(L, 0.2) - L) * t; let C2 = C;
+  while (!inGamut(fromLch([L2, C2, h])) && C2 > 0.001) C2 *= 0.97;
+  return fromLch([L2, C2, h]).map((v) => unlin(Math.max(0, Math.min(1, v)))); }
+let scalePlace = 0, master = colorOf(st.color);
+function newMaster(c) { master = c; scalePlace = 0; }
+function stepBy(dir) { scalePlace = Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scalePlace + dir)); st.picked = scaleAt(master, scalePlace); st.color = 'pick'; refresh(); }
 function redmean(a, b) { // standard technique: the "redmean" colour difference for screens (Riemersma): RGB distance weighted by how much red there is; it sees two greens as further apart than two reds, as he and his daughter do
   const r = (a[0] + b[0]) / 2 * 255, d = [0, 1, 2].map((k) => (a[k] - b[k]) * 255);
   return Math.sqrt((2 + r / 256) * d[0] * d[0] + 4 * d[1] * d[1] + (2 + (255 - r) / 256) * d[2] * d[2]);
@@ -2264,11 +2271,11 @@ function relatedTo(base) {
   return keep.map((i) => wheel[i]);
 }
 let related = relatedTo(colorOf(st.color));
-for (const k of [0, 1]) makeBtn(bottom, 'steps-' + k, (c) => { // a scale's box split by a vertical line, its left half one step lighter, its right half one step darker; adjustment buttons, no amount
+makeBtn(bottom, 'steps', (c) => { // the lightness box split by a vertical line, its left half one step lighter, its right half one step darker; an adjustment button, no amount
   const w = c.canvas.width, h = c.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0);
-  [1, -1].forEach((dir, half) => { c.fillStyle = rgbS(SCALES[k](master, Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scaleAt[k] + dir)))); c.fillRect(half * w / 2, 0, w / 2, h); });
+  [1, -1].forEach((dir, half) => { c.fillStyle = rgbS(scaleAt(master, Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scalePlace + dir)))); c.fillRect(half * w / 2, 0, w / 2, h); });
   c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(w / 2 - 1, 0, 2, h);
-}, (e) => { const r = e.currentTarget.getBoundingClientRect(); stepBy(k, e.clientX < r.left + r.width / 2 ? 1 : -1); }, 'swatch');
+}, (e) => { const r = e.currentTarget.getBoundingClientRect(); stepBy(e.clientX < r.left + r.width / 2 ? 1 : -1); }, 'swatch');
 for (let at = 0; at < EXTRA_COUNT; at++) makeBtn(bottom, 'extra-' + at, rectDraw(() => rgbS(related[at]), () => (related[at] === st.picked ? st.load : 3) / 3), () => { // a tap on the chosen harmony goes round its amounts, as a palette colour does
   if (st.color === 'pick' && st.picked === related[at]) st.load = st.load % 3 + 1; newMaster(related[at]); st.picked = related[at]; st.color = 'pick'; refresh(); }, 'swatch');
 // The right-hand column in groups, a bigger gap between them (owner 4 Dec: a better order): the settings at the top right (owner 3 Dec); painting; the page; undo; the pictures

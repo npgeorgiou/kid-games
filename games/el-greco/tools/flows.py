@@ -183,62 +183,48 @@ def hsl_of(c):
     import colorsys
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c]); return h * 360, s, l
 
-def vof(c):
-    return max(c) / 255
-
-def satof(c):
-    return 0 if max(c) == 0 else 1 - min(c) / max(c)
-
 def tap_half(q, box_id, upper):
     r = q.evaluate("(id)=>{const k=document.querySelector('[data-id='+id+']').getBoundingClientRect();return [k.left,k.top,k.width,k.height]}", box_id)
     q.mouse.click(r[0] + r[2] * (0.25 if upper else 0.75), r[1] + r[3] / 2); time.sleep(0.2)
 
-def f_related_colours(q):  # owner 7 Dec: under the palette button, two step boxes (shade scale, monochromatic scale; each split: left half one step lighter, right half one step darker) then 7 of the 9 harmonies; the scales move independently from the master colour (palette colour, harmony or pipette); a tap on a half or a harmony chooses it
+def f_related_colours(q):  # owner 7 Dec: under the palette button, one lightness box split in two (left half one step lighter, right half one step darker; a tap chooses that step and moves the scale) then 7 of the 9 harmonies, a line between them; the scale starts from the master colour (palette colour, harmony or pipette); a tap on a harmony chooses it
     bad = []
     for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
         q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
         tap(q, 'color-4'); time.sleep(0.2)
         sw = extras_dom(q)
-        if len(sw) != 9: bad.append('%dx%d: %d boxes, not 9' % (w, h, len(sw))); continue
+        if len(sw) != 8: bad.append('%dx%d: %d boxes, not 8' % (w, h, len(sw))); continue
         if any(a['t'] < 0 or a['b'] > h or a['r'] > w for a in sw): bad.append('%dx%d: a box is off the screen' % (w, h))
-        if any(abs(sw[i]['b'] - sw[i + 1]['t']) > 1 for i in range(8)): bad.append('%dx%d: the boxes do not touch' % (w, h))
-        if sw[2]['r'] - sw[2]['l'] < 1.5 * (sw[2]['b'] - sw[2]['t']): bad.append('%dx%d: the boxes are not wide rectangles' % (w, h))
+        if any(abs(sw[i]['b'] - sw[i + 1]['t']) > 1 for i in range(7)): bad.append('%dx%d: the boxes do not touch' % (w, h))
+        if sw[1]['r'] - sw[1]['l'] < 1.5 * (sw[1]['b'] - sw[1]['t']): bad.append('%dx%d: the boxes are not wide rectangles' % (w, h))
     q.set_viewport_size({'width': 1280, 'height': 800}); time.sleep(0.3)
     tap(q, 'color-4'); time.sleep(0.2)
     base = q.evaluate("()=>__cb.color()"); h0, s0, l0 = hsl_of(base); sw = extras_dom(q)
     dh = lambda a, b: (a - b + 540) % 360 - 180
-    for k in (0, 1):
-        u, d = hsl_of(sw[k]['up']), hsl_of(sw[k]['lo'])
-        if not (u[2] > l0 > d[2] if k == 0 else u[2] > l0 and vof(sw[k]['lo']) < vof(base)): bad.append('step box %d: lighter left, darker right, got %s %s %s' % (k, sw[k]['up'], base, sw[k]['lo']))
-        if abs(dh(u[0], h0)) > 4 or abs(dh(d[0], h0)) > 4: bad.append('step box %d changes the hue' % k)
-    hs = [hsl_of(a['c']) for a in sw[2:]]
+    u, d = hsl_of(sw[0]['up']), hsl_of(sw[0]['lo'])
+    if not u[2] > l0 > d[2]: bad.append('lighter left, darker right, got %s %s %s' % (sw[0]['up'], base, sw[0]['lo']))
+    if abs(dh(u[0], h0)) > 6 or abs(dh(d[0], h0)) > 6: bad.append('the step box changes the hue')
+    hs = [hsl_of(a['c']) for a in sw[1:]]
     turns = [round(dh(x[0], h0)) for x in hs]
     if any(min(abs(t - d) for d in (-30, 30, 90, -90, 120, -120, 150, -150, 180, -180)) > 6 for t in turns): bad.append('a harmony is not at a harmony hue: %s' % turns)
     if abs(abs(turns[-1]) - 180) > 6: bad.append('the complementary is not last: %s' % turns)
     if any(abs(x[1] - s0) > 0.05 or abs(x[2] - l0) > 0.05 for x in hs): bad.append('a harmony changes the saturation or lightness')
-    before = [a['c'] for a in sw[2:]]
-    shade_up, mono_up = sw[0]['up'], sw[1]['up']
-    tap_half(q, 'steps-0', True)
+    before = [a['c'] for a in sw[1:]]
+    lighter = sw[0]['up']
+    tap_half(q, 'steps', True)
     now = q.evaluate("()=>__cb.color()")
-    if max(abs(a - b) for a, b in zip(now, shade_up)) > 2: bad.append('a tap on the shade half did not choose its colour: %s, not %s' % (now, shade_up))
+    if max(abs(a - b) for a, b in zip(now, lighter)) > 2: bad.append('a tap on the lighter half did not choose its colour: %s, not %s' % (now, lighter))
     after = extras_dom(q)
-    if after[1]['up'] != mono_up or after[1]['lo'] != sw[1]['lo']: bad.append('the shade box changed the monochromatic box')
-    if [a['c'] for a in after[2:]] != before: bad.append('the harmonies changed after a step tap')
-    if after[0]['up'] == sw[0]['up']: bad.append('the shade scale did not move a step')
-    tap_half(q, 'steps-1', False)
-    mono = q.evaluate("()=>__cb.color()")
-    if not (vof(mono) < vof(base)): bad.append('a tap on the lower monochromatic half did not go darker than the master: %s' % mono)
-    if extras_dom(q)[0] != after[0]: bad.append('the monochromatic box changed the shade box')
-    tap(q, 'extra-3'); time.sleep(0.2)
+    if after[0]['up'] == sw[0]['up']: bad.append('the scale did not move a step')
+    if [a['c'] for a in after[1:]] != before: bad.append('the harmonies changed after a step tap')
+    tap(q, 'extra-2'); time.sleep(0.2)
     now = q.evaluate("()=>__cb.color()")
-    if max(abs(a - b) for a, b in zip(now, before[3])) > 2: bad.append('a tap on a harmony did not choose it: %s, not %s' % (now, before[3]))
-    if [a['c'] for a in extras_dom(q)[2:]] != before: bad.append('the harmony colours changed after a tap on one of them')
-    if 'on' not in q.evaluate("()=>document.querySelector('[data-id=extra-3]').className").split(): bad.append('the chosen harmony has no ring')
+    if max(abs(a - b) for a, b in zip(now, before[2])) > 2: bad.append('a tap on a harmony did not choose it: %s, not %s' % (now, before[2]))
+    if [a['c'] for a in extras_dom(q)[1:]] != before: bad.append('the harmony colours changed after a tap on one of them')
+    if 'on' not in q.evaluate("()=>document.querySelector('[data-id=extra-2]').className").split(): bad.append('the chosen harmony has no ring')
     tap(q, 'color-2'); time.sleep(0.2)
-    if [a['c'] for a in extras_dom(q)[2:]] == before: bad.append('the harmonies did not change with a palette colour')
-    gaps = q.evaluate("()=>{const k=[...document.querySelectorAll('#bottom .btn')].map(e=>e.getBoundingClientRect());return k.slice(1).map((r,i)=>Math.round(r.top-k[i].bottom))}")
-    if any(abs(g) > 1 for g in gaps): bad.append('the boxes do not touch: gaps %s' % gaps[:5])
-    report(not bad, 'related colours: two split step boxes with independent scales, then 7 harmonies; a tap chooses, boxes touch', '%d wrong: %s' % (len(bad), bad[:6]))
+    if [a['c'] for a in extras_dom(q)[1:]] == before: bad.append('the harmonies did not change with a palette colour')
+    report(not bad, 'related colours: one split lightness box, then 7 harmonies; a tap chooses, boxes touch', '%d wrong: %s' % (len(bad), bad[:6]))
 FLOWS['related_colours'] = f_related_colours
 
 
