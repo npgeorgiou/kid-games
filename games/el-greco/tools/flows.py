@@ -191,14 +191,14 @@ def f_related_colours(q):  # owner 7 Dec: under the palette button, one lightnes
     bad = []
     for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
         q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
-        tap(q, 'color-4'); time.sleep(0.2)
+        tap(q, 'color-6'); time.sleep(0.2)
         sw = extras_dom(q)
         if len(sw) != 8: bad.append('%dx%d: %d boxes, not 8' % (w, h, len(sw))); continue
         if any(a['t'] < 0 or a['b'] > h or a['r'] > w for a in sw): bad.append('%dx%d: a box is off the screen' % (w, h))
         if any(abs(sw[i]['b'] - sw[i + 1]['t']) > 1 for i in range(7)): bad.append('%dx%d: the boxes do not touch' % (w, h))
         if sw[1]['r'] - sw[1]['l'] < 1.5 * (sw[1]['b'] - sw[1]['t']): bad.append('%dx%d: the boxes are not wide rectangles' % (w, h))
     q.set_viewport_size({'width': 1280, 'height': 800}); time.sleep(0.3)
-    tap(q, 'color-4'); time.sleep(0.2)
+    tap(q, 'color-6'); time.sleep(0.2)
     base = q.evaluate("()=>__cb.color()"); h0, s0, l0 = hsl_of(base); sw = extras_dom(q)
     dh = lambda a, b: (a - b + 540) % 360 - 180
     u, d = hsl_of(sw[0]['up']), hsl_of(sw[0]['lo'])
@@ -399,15 +399,15 @@ def f_canvas_bigger(q):  # owner 23 Nov: a bigger paper: smaller buckets and gap
 
 def f_columns(q):  # owner 4 Dec: "you have more space for the palette icons, and also reorder better the other icons": buckets as big as their column's height allows; the right-hand buttons in groups, set apart by a bigger gap
     pots = q.evaluate("()=>[...document.querySelectorAll('#bottom .btn')].map(e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom]})")
-    used = (pots[-1][1] - pots[0][0]) / q.evaluate("()=>innerHeight") if pots else 0
+    used = (pots[-1][1] - pots[0][0]) / q.evaluate("()=>document.getElementById('paper').getBoundingClientRect().height") if pots else 0  # owner 7 Dec: the colour column is as tall as the paper
     col = q.evaluate("()=>[...document.querySelectorAll('#right .btn')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return [e.dataset.id,r.top,r.bottom]})")
     gaps = [round(b[1] - a[2]) for a, b in zip(col, col[1:])]; small = min(gaps) if gaps else 0
     groups = [[col[0][0]]]
     for (a, g) in zip(col[1:], gaps): groups[-1].append(a[0]) if g <= small + 1 else groups.append([a[0]])
     # owner 5 Dec: the left buttons in groups (exit, settings) (brush, size, undo) (pick drawing page, gallery) (new, delete), with bigger margins between them
     big = min([g for g in gaps if g > small + 1] or [0])
-    report(used > 0.9 and groups == [['exit', 'speed'], ['tools', 'size', 'undo'], ['pages', 'gallery'], ['new', 'delete']] and big >= 3 * small,
-           'columns: buckets fill their column; the buttons in groups', 'buckets use %d%% of the height; groups %s, gaps %s' % (used * 100, groups, gaps))
+    report(used > 0.97 and groups == [['exit', 'speed'], ['tools', 'size', 'undo'], ['pages', 'gallery'], ['new', 'delete']] and big >= 3 * small,
+           'columns: buckets fill their column; the buttons in groups', 'buckets use %d%% of the paper height; groups %s, gaps %s' % (used * 100, groups, gaps))
 
 def f_buttons_apart(q):  # owner 3 Dec: the settings button sat in the wrong place, over the column's top button: no button covers another
     over = q.evaluate("()=>{const k=[...document.querySelectorAll('.bar .btn')].filter(e=>e.offsetParent).map(e=>[e.dataset.id,e.getBoundingClientRect()]),o=[];for(const [a,r] of k)for(const [b,t] of k)if(a<b&&r.left<t.right&&t.left<r.right&&r.top<t.bottom&&t.top<r.bottom)o.push(a+'/'+b);return o}")
