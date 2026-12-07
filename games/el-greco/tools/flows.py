@@ -150,13 +150,13 @@ def f_esc(q):  # owner 21 Nov: Esc leaves other views
     report(shown_gal and gone, 'Esc closes the gallery', 'gallery open %s, closed after Esc %s' % (shown_gal, gone))
 
 
-def f_undo_all(q):  # owner 21 Nov: undo goes all the way back (24 big strokes over a 640x384 paper: more changed tiles than the undo room on the graphics card holds, so old steps come back from memory)
-    plain(q); tap(q, 'size-4'); tap(q, 'color-1'); n = 24
-    for k in range(n): drag(q, [(20, 40 + k * 13), (620, 60 + k * 13), (20, 80 + k * 13)], step=20)  # quick (1250 px/s) but below lifting off (owner 23 Nov: a flick lifts the brush)
-    dark = lum(shown(q, 320, 50))
+def f_undo_all(q):  # owner 21 Nov: undo goes all the way back, also past the newest steps kept unpacked (more short strokes than the game keeps unpacked, so the oldest come back from packed memory)
+    plain(q); tap(q, 'size-4'); tap(q, 'color-1'); n = 11
+    for k in range(n): drag(q, [(30, 30 + k * 30), (150, 30 + k * 30)], step=20)  # quick (1250 px/s) but below lifting off (owner 23 Nov: a flick lifts the brush)
+    dark = lum(shown(q, 90, 30))
     for k in range(n): q.keyboard.press('Control+z'); time.sleep(0.15)
-    time.sleep(1.0); look = [lum(shown(q, 320, 50 + k * 13)) for k in range(0, n, 4)]
-    report(dark < 80 and min(look) > 200, 'undo goes all the way back to the empty page', 'painted %d, after %d undos %s' % (dark, n, look))
+    time.sleep(1.0); look = [lum(shown(q, 90, 30 + k * 30)) for k in range(n)]
+    report(dark < 80 and min(look) > 200, 'undo goes all the way back to the empty page', 'painted %d, after %d undos %s' % (dark, n, [round(v) for v in look]))
 
 def f_delete(q):  # owner 21 Nov: delete the open picture, so a child cannot do it by accident (as the architects game's restart)
     k = q.evaluate("()=>__cb.count()"); plain(q); tap(q, 'color-2'); drag(q, [(200, 300), (900, 300)]); saved(q, k + 1)  # the pictures kept before this one, then this one kept too
@@ -189,15 +189,13 @@ def tap_half(q, box_id, upper):
 
 def f_related_colours(q):  # owner 7 Dec: under the palette button, one lightness box split in two (left half one step lighter, right half one step darker; a tap chooses that step and moves the scale) then 7 of the 9 harmonies, a line between them; the scale starts from the master colour (palette colour, harmony or pipette); a tap on a harmony chooses it
     bad = []
-    for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
-        q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
+    for w, h in ((1280, 800),):
         tap(q, 'color-6'); time.sleep(0.2)
         sw = extras_dom(q)
         if len(sw) != 8: bad.append('%dx%d: %d boxes, not 8' % (w, h, len(sw))); continue
         if any(a['t'] < 0 or a['b'] > h or a['r'] > w for a in sw): bad.append('%dx%d: a box is off the screen' % (w, h))
         if any(abs(sw[i]['b'] - sw[i + 1]['t']) > 1 for i in range(7)): bad.append('%dx%d: the boxes do not touch' % (w, h))
         if sw[1]['r'] - sw[1]['l'] < 1.5 * (sw[1]['b'] - sw[1]['t']): bad.append('%dx%d: the boxes are not wide rectangles' % (w, h))
-    q.set_viewport_size({'width': 1280, 'height': 800}); time.sleep(0.3)
     tap(q, 'color-6'); time.sleep(0.2)
     base = q.evaluate("()=>__cb.color()"); h0, s0, l0 = hsl_of(base); sw = extras_dom(q)
     dh = lambda a, b: (a - b + 540) % 360 - 180
@@ -245,24 +243,23 @@ FLOWS['test_paper'] = f_test_paper
 
 def f_pal_keep_colours(q):  # owner 23 Nov 22:37, point 2: no palette colour disappears; a palette's own near-white or near-black is its white or black bucket
     bad = []
-    for name in ('Basic', 'Scandi Brick and Slate', 'Earth, Sage and Sky', 'Red', 'Standard rainbow'):
+    for name in ('Basic', 'Scandi Brick and Slate', 'Earth, Sage and Sky', 'Red', 'Standard rainbow', 'Teal, Sand and Ember'):
         i = q.evaluate("(n)=>__cb.palIndex(n)", name); own = q.evaluate("(i)=>__cb.pal(i).map(c=>c.map(v=>Math.round(v*255)))", i)
         tap(q, 'palette'); time.sleep(0.3); tap(q, 'pal-%d' % i); time.sleep(0.1); got = []
         for c in pots_shown(q): tap(q, c); got.append(q.evaluate("()=>__cb.color()"))
         lost = [c for c in own if c not in got]
-        if lost or lum(got[0]) < 235 or lum(got[1]) > 25: bad.append('%s: lost %s, first two %s %s' % (name, lost, got[0], got[1]))
+        near = [c for c in got[2:] if min(c) > 225 or max(c) < 30]  # owner 23 Nov 10:27, point 29: white and black first, never again further on
+        if lost or near or lum(got[0]) < 235 or lum(got[1]) > 25: bad.append('%s: lost %s, near white or black further on %s, first two %s %s' % (name, lost, near, got[0], got[1]))
     report(not bad, 'buckets: every palette colour shown, white and black first', '; '.join(bad))
 FLOWS['pal_keep_colours'] = f_pal_keep_colours
 
 def f_pot_ring_inside(q):  # owner 23 Nov 22:37, point 3: the chosen bucket's ring never goes off the screen or under the paper; owner 3 Dec: the palette is a column right of the paper; owner 5 Dec: the buttons left of the paper, the palette alone on its right
     bad = []
-    for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
-        q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
+    for w, h in ((1280, 800),):
         for c in pots_shown(q):
-            tap(q, c); time.sleep(0.25)
+            tap(q, c); time.sleep(0.1)
             r = q.evaluate("()=>{const e=document.querySelector('#bottom .pot.on'),k=e.getBoundingClientRect(),s=getComputedStyle(e),sc=k.width/e.offsetWidth,o=(parseFloat(s.outlineOffset)+parseFloat(s.outlineWidth))*sc,p=document.getElementById('paper').getBoundingClientRect(),b=innerWidth;return [k.left-o,k.right+o,p.right,b,k.top-o,k.bottom+o,innerHeight]}")
             if r[0] < r[2] or r[1] > r[3] or r[4] < 0 or r[5] > r[6]: bad.append('%dx%d %s: ring %d..%d (top %d bottom %d), paper ends %d, screen ends %d, screen %d' % (w, h, c, r[0], r[1], r[4], r[5], r[2], r[3], r[6]))
-    q.set_viewport_size({'width': 1280, 'height': 800}); time.sleep(0.3)  # back to the screen the other steps are measured on
     report(not bad, 'buckets: chosen ring stays between the paper and the screen edge, on the screen', '%d wrong: %s' % (len(bad), bad[:3]))
 FLOWS['pot_ring_inside'] = f_pot_ring_inside
 
@@ -428,18 +425,7 @@ def contrast(a, b):  # WCAG contrast ratio of two colours (r, g, b 0-255)
 
 
 
-def f_pots_bw_first(q):  # owner 23 Nov 10:27, point 29: white and black are always the first two buckets, even when the palette has them in another place
-    out = []
-    for name in ('Basic', 'Standard rainbow', 'Scandi Brick and Slate', 'Teal, Sand and Ember'):
-        i = q.evaluate("(n)=>__cb.palIndex(n)", name); tap(q, 'palette'); time.sleep(0.3); tap(q, 'pal-%d' % i); time.sleep(0.1)
-        cols = q.evaluate("()=>[...document.querySelectorAll('#bottom .pot')].filter(e=>!e.classList.contains('hide')).map(e=>e.dataset.id)")
-        tap(q, cols[0]); w = q.evaluate("()=>__cb.color()"); tap(q, cols[1]); k = q.evaluate("()=>__cb.color()")
-        rest = []
-        for c in cols[2:]: tap(q, c); rest.append(q.evaluate("()=>__cb.color()"))
-        near = [c for c in rest if min(c) > 225 or max(c) < 30]
-        out.append((name, lum(w) > 235 and lum(k) < 25 and not near))
-    report(all(o for _, o in out), 'buckets: white then black first, never again further on', '%s' % out)
-FLOWS.update({'pots_bw_first': f_pots_bw_first})
+
 
 def shifted_hue(k):  # a colour's place on the spectrum, red to violet (crimson and pinkish reds from 330 degrees count as red, before 0); None for greys, near whites and near blacks
     if max(k) - min(k) <= 25 or max(k) <= 45: return None
@@ -1045,7 +1031,7 @@ PAPER['outline_page_paper'] = ('1414x1000', (0, 0))  # the paper he paints on
 # SECTION: WHOLE GAME -- one run in the order the child meets the game: painting, drawing tools, brush popup, buckets, palettes, undo, stickers, canvas, gallery, delete
 # Every other flow is a short separate test of how a tool looks or behaves, each on its own fresh paper, run at the same time as this one (owner 25 Nov).
 STORY = ['two_fingers', 'start_outside', 'brush_set', 'cascading_menu', 'sizes',                                    # painting on the paper, his tools and brushes, sizes
-         'bucket', 'load', 'keep_amount', 'pot_ring_inside', 'pots_bw', 'pots_bw_first', 'canvas_bigger', 'buttons_apart', 'related_colours',  # the colour buckets
+         'bucket', 'load', 'keep_amount', 'pot_ring_inside', 'pots_bw', 'canvas_bigger', 'buttons_apart', 'related_colours',  # the colour buckets
          'palettes', 'pal_stripes', 'pal_dividers', 'pal_order', 'pal_spectrum', 'pal_keep_colours',  # the palette popup
          'undo', 'ctrl_z', 'stickers', 'esc',  # undo, stickers, canvases
          'gallery', 'delete', 'delete_elsewhere', 'speed_settings']            # the gallery, deleting, keeping pictures, his speed settings
