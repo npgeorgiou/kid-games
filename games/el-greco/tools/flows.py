@@ -176,6 +176,43 @@ def f_delete_elsewhere(q):  # owner 21 Nov: after the first delete press, touchi
 FLOWS = {'undo': f_undo,
          'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'undo_all': f_undo_all, 'delete': f_delete, 'delete_elsewhere': f_delete_elsewhere}
 
+def extras_dom(q):  # the related colours as drawn: per swatch its colour (r,g,b 0-255) and box
+    return q.evaluate("()=>[...document.querySelectorAll('#bottom .swatch')].map(e=>{const k=e.getBoundingClientRect(),c=e.querySelector('canvas'),d=c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data;return {c:[d[0],d[1],d[2]],l:k.left,t:k.top,r:k.right,b:k.bottom}})")
+
+def hsl_of(c):
+    import colorsys
+    h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c]); return h * 360, s, l
+
+def f_related_colours(q):  # owner 7 Dec: in the palette's column under its colours, 13 colours made from the chosen one: shades (two lighter, two darker and greyer), then analogous, tetradic, triadic, split complementary, complementary; a tap on one chooses it
+    bad = []
+    for w, h in ((1280, 800), (1920, 1080), (1366, 768)):
+        q.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
+        tap(q, 'color-4'); time.sleep(0.2)
+        sw = extras_dom(q)
+        if len(sw) != 13: bad.append('%dx%d: %d colours, not 13' % (w, h, len(sw))); continue
+        if any(a['t'] < 0 or a['b'] > h or a['r'] > w for a in sw): bad.append('%dx%d: a colour is off the screen' % (w, h))
+        if any(sw[i]['b'] > sw[i + 1]['t'] + 0.5 for i in range(12)): bad.append('%dx%d: colours overlap' % (w, h))
+        if any(a['r'] - a['l'] < 2 * (a['b'] - a['t']) for a in sw[:1]): bad.append('%dx%d: the colours are not wide rectangles' % (w, h))
+    q.set_viewport_size({'width': 1280, 'height': 800}); time.sleep(0.3)
+    tap(q, 'color-4'); time.sleep(0.2)
+    base = q.evaluate("()=>__cb.color()"); h0, s0, l0 = hsl_of(base); sw = [a['c'] for a in extras_dom(q)]
+    hs = [hsl_of(c) for c in sw]; dh = lambda a, b: (a - b + 540) % 360 - 180
+    if not (hs[0][2] > hs[1][2] > l0 > hs[2][2] > hs[3][2]): bad.append('shades not light to dark around the chosen: %s' % [round(x[2], 2) for x in hs[:4]])
+    if any(abs(dh(x[0], h0)) > 4 for x in hs[:4]): bad.append('shades change the hue')
+    if not (hs[2][1] <= s0 + 0.02 and hs[3][1] < hs[2][1]): bad.append('darker shades not greyer')
+    for k, d in enumerate((-30, 30, 90, -90, 120, -120, 150, -150, 180)):
+        x = hs[4 + k]
+        if abs(dh(x[0], h0) - d) > 6 and abs(abs(dh(x[0], h0)) - abs(d)) > 6: bad.append('colour %d is %d degrees from the chosen, not %d' % (5 + k, round(dh(x[0], h0)), d))
+        elif abs(x[1] - s0) > 0.05 or abs(x[2] - l0) > 0.05: bad.append('colour %d changes the saturation or lightness' % (5 + k))
+    tap(q, 'extra-12'); time.sleep(0.2)
+    now = q.evaluate("()=>__cb.color()")
+    if max(abs(a - b) for a, b in zip(now, sw[12])) > 2: bad.append('a tap did not choose the colour: %s, not %s' % (now, sw[12]))
+    back = [a['c'] for a in extras_dom(q)][12]
+    if max(abs(a - b) for a, b in zip(back, base)) > 6: bad.append('the column was not made again around the new colour: its complement %s, not %s' % (back, base))
+    report(not bad, 'related colours: 13 under the palette colours, shades then harmonies, a tap chooses', '%d wrong: %s' % (len(bad), bad[:3]))
+FLOWS['related_colours'] = f_related_colours
+
+
 # SECTION: PAPERS AND RUN -- each flow's test paper, the test-paper flow, the runner
 PAPER = {  # flow: (test paper, where it starts on the full paper); not named: 400x250 from the top left
     'undo': ('520x500', (140, 50)), 'two_fingers': ('820x500', (250, 250)),
@@ -993,7 +1030,7 @@ PAPER['outline_page_paper'] = ('1414x1000', (0, 0))  # the paper he paints on
 # SECTION: WHOLE GAME -- one run in the order the child meets the game: painting, drawing tools, brush popup, buckets, palettes, undo, stickers, canvas, gallery, delete
 # Every other flow is a short separate test of how a tool looks or behaves, each on its own fresh paper, run at the same time as this one (owner 25 Nov).
 STORY = ['two_fingers', 'start_outside', 'brush_set', 'cascading_menu', 'sizes',                                    # painting on the paper, his tools and brushes, sizes
-         'bucket', 'load', 'keep_amount', 'pot_ring_inside', 'pots_bw', 'pots_bw_first', 'canvas_bigger', 'buttons_apart',  # the colour buckets
+         'bucket', 'load', 'keep_amount', 'pot_ring_inside', 'pots_bw', 'pots_bw_first', 'canvas_bigger', 'buttons_apart', 'related_colours',  # the colour buckets
          'palettes', 'pal_stripes', 'pal_dividers', 'pal_order', 'pal_spectrum', 'pal_keep_colours',  # the palette popup
          'undo', 'ctrl_z', 'stickers', 'esc',  # undo, stickers, canvases
          'gallery', 'delete', 'delete_elsewhere', 'speed_settings']            # the gallery, deleting, keeping pictures, his speed settings
