@@ -1278,6 +1278,10 @@ const KritaBrush = (() => {
         }
         return boxes;
       },
+      over(view, [x, y, w, h], inside) {  // this stroke's paint not yet on the layer, laid on view in that box (another stroke showed it); inside: where it may show (null: anywhere)
+        if (!wash) return; const V = view.data;
+        for (let j = y; j < y + h; j++) for (let i = (j * W + x) * 4, e = i + w * 4; i < e; i += 4) if ((strokeLayer[i + 3] || (passes && passes.layered(i >> 2))) && (!inside || inside[i >> 2])) mergePixel(V, i);
+      },
       end() {
         if (held && held.length) release(speedPressure(0, 0));  // a short stroke ended inside the start delay
         if (!paintedOnce) each(p => p.paintAt(previous));  // a tap: one dab where the finger was

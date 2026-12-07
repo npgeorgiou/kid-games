@@ -29,9 +29,10 @@ def tap(q, bid):
     if not p: raise RuntimeError('button %s not shown (tool %s, popup open: %s)' % (bid, q.evaluate("()=>__cb.st.tool"), q.evaluate("()=>!document.getElementById('pop').classList.contains('hide')")))
     q.mouse.click(p[0], p[1]); time.sleep(0.05)
 
-def hold(q, bid, steps):  # holds a button for that many of the game's hold steps (0: a tap)
-    p = q.evaluate("(id)=>__cb.btn(id)", bid); sec = (steps + 0.3) * q.evaluate("()=>__cb.holdStep") / 1000 if steps else 0.05
-    q.mouse.move(p[0], p[1]); q.mouse.down(); time.sleep(sec); q.mouse.up(); time.sleep(0.05)
+def amount(q, bid, lv):  # owner 7 Dec: taps a bucket until it is chosen with that much paint (1: a third ... 3: full); a tap on the chosen bucket goes round
+    for _ in range(4):
+        if q.evaluate("(i)=>__cb.st.color===i&&__cb.st.load", int(bid.split('-')[1])) == lv: return
+        tap(q, bid)
 
 def drag(q, pts, step=9, per_move=False):  # paper points at a finger's speed: step paper pixels per 16 ms (9: about 550 a second, as on his screen); the pointer is where the finger
     s = [scr(q, *p) for p in pts]                                       # would be by now, so a slow test machine sends fewer moves but the stroke takes the real time.
@@ -82,9 +83,10 @@ def f_two_fingers(q):
     for k in range(1, 20):
         t('touchMove', [(i, scr(q, a[i][0] + k * 11.8, a[i][1])) for i in (0, 1)]); time.sleep(0.016)
     t('touchEnd', []); time.sleep(0.15)
-    first, second = shown(q, 350, 300), shown(q, 850, 700)
-    report(lum(first) > 200 and lum(second) > 200, 'touch: two fingers zoom, neither paints'  # owner 5 Dec: two fingers spreading and pinching zoom (was: the first paints)
-           , 'under first %s, under second %s' % (first, second))
+    first, second = shown(q, 400, 300), shown(q, 900, 700)
+    tap(q, 'undo'); time.sleep(0.3); back = [shown(q, 400, 300), shown(q, 900, 700)]
+    report(lum(first) < 150 and lum(second) < 150 and all(lum(c) > 200 for c in back), 'touch: every finger paints at once; one undo takes them back'  # owner 7 Dec (was 5 Dec: two fingers zoom)
+           , 'under first %s, under second %s, after undo %s' % (first, second, back))
 
 def f_stickers(q):  # owner 3 Dec (his rule changed): "remove the stickers tool": the tools menu has no sticker tool
     tap(q, 'tools'); time.sleep(0.1); ids = popup_ids(q, 'tool-'); q.keyboard.press('Escape'); time.sleep(0.1)
@@ -111,16 +113,17 @@ def f_ctrl_z(q):  # owner 21 Nov: Ctrl+Z takes back; Ctrl+X does not
     q.keyboard.press('Control+z'); time.sleep(0.1); look = shown(q, 500, 300)
     report(lum(painted) < 150 and after_x == painted and lum(look) > 200, 'Ctrl+Z takes back the last stroke, Ctrl+X does nothing', 'painted %s, after Ctrl+X %s, after Ctrl+Z %s' % (painted, after_x, look))
 
-def f_load(q):  # owner 21 Nov: a tap gives a full brush; holding goes round a third, two thirds, full, a third...; a third looks washed out from the start; owner 4 Dec (his rule changed): it goes round slower than every half second
+def f_load(q):  # owner 7 Dec (was 21 Nov, holding): a tap on the chosen bucket goes round a third, two thirds, full; holding does not go round; a third looks washed out from the start
     plain(q); levels = []
-    for n in range(5): hold(q, 'color-6', n); levels.append(q.evaluate("()=>__cb.st.load"))
-    p = q.evaluate("(id)=>__cb.btn(id)", 'color-6'); q.mouse.move(*p); q.mouse.down(); time.sleep(0.6); early = q.evaluate("()=>__cb.st.load"); q.mouse.up(); time.sleep(0.05)  # half a second and a little: the old step
+    amount(q, 'color-6', 3); levels.append(3)
+    for n in range(4): tap(q, 'color-6'); levels.append(q.evaluate("()=>__cb.st.load"))
+    p = q.evaluate("(id)=>__cb.btn(id)", 'color-6'); q.mouse.move(*p); q.mouse.down(); time.sleep(1.6); early = q.evaluate("()=>__cb.st.load"); q.mouse.up(); time.sleep(0.05)  # held a second and a half: one press, one step
     levels.append(early)
-    hold(q, 'color-6', 1); drag(q, [(200, 300), (500, 300)])
-    hold(q, 'color-6', 0); drag(q, [(200, 600), (500, 600)])
+    amount(q, 'color-6', 1); drag(q, [(200, 300), (500, 300)])
+    amount(q, 'color-6', 3); drag(q, [(200, 600), (500, 600)])
     little, full = lum(shown(q, 300, 300)), lum(shown(q, 300, 600))
-    report(levels == [3, 1, 2, 3, 1, 3] and little > full + 30, 'paint amount: a tap is full, holding goes round; little paint is washed out',
-           'after a tap, then holding 1, 2, 3, 4 steps, then half a second: %s; brightness near the start with a third %d, full %d' % (levels, little, full))
+    report(levels == [3, 1, 2, 3, 1, 2] and little > full + 30, 'paint amount: a tap on the chosen bucket goes round, holding does not; little paint is washed out',
+           'full, then after 4 taps, then held 1.6 s: %s; brightness near the start with a third %d, full %d' % (levels, little, full))
 
 
 GUIDE_FILE = 'owner-shots/2026-11-21-guide-yellow-building.jpg'
@@ -258,7 +261,7 @@ def run(names):  # owner 30 Nov: every test on every commit, all in under 60 s: 
 
 
 def f_keep_amount(q):  # owner 21 Nov 17:26: with a paint amount chosen, choosing another colour keeps it
-    hold(q, 'color-2', 1); lv = q.evaluate("()=>__cb.st.load"); tap(q, 'color-6')
+    amount(q, 'color-2', 1); lv = q.evaluate("()=>__cb.st.load"); tap(q, 'color-6')
     report(lv == 1 and q.evaluate("()=>__cb.st.load") == 1, 'another colour keeps the paint amount', 'a third chosen (%s), after another colour %s' % (lv, q.evaluate("()=>__cb.st.load")))
 
 FLOWS.update({ 'keep_amount': f_keep_amount})
@@ -766,7 +769,7 @@ FLOWS['eraser'] = f_eraser
 def f_sumi_small(q):  # owner 3 Dec: "its not acceptable that at the small brush sizes I cant draw anything visible" (Sumi-e): at the two smallest sizes its line is clearly dark
     k = [t[1] for t in q.evaluate("()=>__cb.tools()") if t[0] == 'Ink'][0].index('d)_Ink-8_Sumi-e'); dark = []
     for size, y in ((0, 80), (1, 170)):
-        choose(q, 'Ink', k); tap(q, 'size-%d' % size); tap(q, 'color-1'); drag(q, [(40, y), (360, y)])
+        choose(q, 'Ink', k); tap(q, 'size-%d' % size); amount(q, 'color-1', 3); drag(q, [(40, y), (360, y)])
         dark.append(min(sum(lum(shown(q, x, y + o)) for x in range(80, 330, 5)) / 50 for o in range(-12, 13)))  # the darkest row along the line, averaged along it
     report(all(d < 128 for d in dark), 'Sumi-e: clearly visible at the smallest sizes', 'darkest row along the line at sizes 1 and 2: %s (paper 248, black 0)' % [round(d) for d in dark])
 FLOWS['sumi_small'] = f_sumi_small
@@ -804,9 +807,23 @@ def f_sizes(q):  # owner 3 Dec: the size buttons are the brush's size; on a PC w
            'brush size at the five buttons %s, wheel down, down, up, up %s' % ([round(v) for v in sizes], [round(v, 1) for v in wheel]))
 
 def f_bucket(q):  # owner's edict (1 Dec): the bucket is how much paint: a third of a bucket lays a third of a full bucket's paint
-    tap(q, 'color-6'); drag(q, [(200, 300), (400, 300)]); full = q.evaluate("()=>__cb.opacity()")
-    hold(q, 'color-6', 1); drag(q, [(200, 500), (400, 500)]); third = q.evaluate("()=>__cb.opacity()")
+    amount(q, 'color-6', 3); drag(q, [(200, 300), (400, 300)]); full = q.evaluate("()=>__cb.opacity()")
+    amount(q, 'color-6', 1); drag(q, [(200, 500), (400, 500)]); third = q.evaluate("()=>__cb.opacity()")
     report(abs(third - full / 3) < 0.01, 'bucket: a third of a bucket is a third of the paint', 'opacity with a full bucket %.3f, a third %.3f' % (full, third))
+
+def f_arrange(q):  # owner 7 Dec: brushes are not moved or deleted, unless Move and delete brushes is on in the settings
+    def brushes():  # the chosen tool's brushes popup, opened as he does
+        q.keyboard.press('Escape'); time.sleep(0.1); tap(q, 'tools'); time.sleep(0.1); tap(q, q.evaluate("()=>__cb.toolId(__cb.st.tool)")); time.sleep(0.1)
+    def move():  # brush 0 dragged onto brush 1; the tool's brushes after it
+        a, b = q.evaluate("(id)=>__cb.btn(id)", 'brush-0'), q.evaluate("(id)=>__cb.btn(id)", 'brush-1'); q.mouse.move(*a); q.mouse.down()
+        for k in range(1, 11): q.mouse.move(a[0] + (b[0] - a[0]) * k / 10, a[1] + (b[1] - a[1]) * k / 10); time.sleep(0.016)
+        q.mouse.up(); time.sleep(0.2); return q.evaluate("()=>JSON.stringify(__cb.tools())")
+    start = q.evaluate("()=>JSON.stringify(__cb.tools())"); brushes()
+    x_off = q.evaluate("()=>!!document.querySelector('#pop [data-id^=\"del-\"]')"); off = move()
+    tap(q, 'speed'); time.sleep(0.1); p = q.evaluate("(id)=>__cb.btn(id)", 'arrange'); q.mouse.click(*p); time.sleep(0.1); brushes()
+    x_on = q.evaluate("()=>!!document.querySelector('#pop [data-id^=\"del-\"]')"); on = move()
+    report(not x_off and off == start and x_on and on != start, 'brushes: moved and deleted only with Move and delete brushes on',
+           'off: X shown %s, a drag moved it %s; on: X shown %s, a drag moved it %s' % (x_off, off != start, x_on, on != start))
 
 def f_speed_settings(q):  # owner 3 Dec: the speed settings in a settings area on the game page, kept on this PC so he can keep changing them
     tap(q, 'speed'); time.sleep(0.2); r = q.evaluate("()=>{const e=document.querySelector('[data-id=\"speed-low\"]').getBoundingClientRect();return [e.left,e.top+e.height/2,e.width]}")
@@ -816,7 +833,7 @@ def f_speed_settings(q):  # owner 3 Dec: the speed settings in a settings area o
     reload(q); kept = q.evaluate("()=>__cb.speedCurve()")
     report(now['low'] == 1 and kept == now and [now[k] for k in ('from', 'to', 'ease')] == [1700, 10100, 1], 'speed settings on the game page, kept after reload',
            'lowest pressure after sliding it %s; after reload %s' % (now, kept))
-FLOWS.update({'brush_set': f_brush_set, 'cascading_menu': f_cascading_menu, 'sizes': f_sizes, 'bucket': f_bucket, 'speed_settings': f_speed_settings})
+FLOWS.update({'brush_set': f_brush_set, 'cascading_menu': f_cascading_menu, 'sizes': f_sizes, 'bucket': f_bucket, 'arrange': f_arrange, 'speed_settings': f_speed_settings})
 
 
 def slide(q, key, frac):  # opens the settings and slides one of his speed sliders to that fraction of its track, as a finger would
@@ -885,18 +902,18 @@ def undone(q, xa, xb, y):  # undo, and wait until both areas show bare paper aga
 def set_mode(q, m):
     for _ in range(3):
         if q.evaluate("()=>__cb.outline().mode") == m: return
-        hold(q, 'pages', 1); time.sleep(0.05)  # owner 3 Dec: holding the star page goes round the modes, as a bucket goes round its amounts
+        tap(q, 'mode'); time.sleep(0.05)  # owner 7 Dec: a tap on the modes button goes round the modes
 
 def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anywhere with the lines kept on top; a stroke stays in its area; fill the area (at the chosen brush size)
-    plain(q); tap(q, 'color-1'); outline_page(q); at = two_areas(q)
+    plain(q); tap(q, 'color-1'); before = q.evaluate("(id)=>__cb.btn(id)", 'mode'); outline_page(q); at = two_areas(q)
     if not at: report(False, 'outline: a row with two areas on the test paper', 'none found'); return
     xa, xl, xb, y = at; order = []
-    pic = "()=>{const c=document.querySelector('[data-id=\"pages\"] canvas');return c.toDataURL().length+':'+c.toDataURL().slice(-40)}"; pics, opened = [], []
+    pic = "()=>{const c=document.querySelector('[data-id=\"mode\"] canvas');return c.toDataURL().length+':'+c.toDataURL().slice(-40)}"; pics, opened = [], []
     for _ in range(3):  # owner 3 Dec: "only one is needed, the star one. pressing it as one presses the buckets, rotates through the 3 states", each shown by its own picture
-        hold(q, 'pages', 1); time.sleep(0.05); order.append(q.evaluate("()=>__cb.outline().mode")); pics.append(q.evaluate(pic)); opened.append(q.evaluate("()=>!document.getElementById('pages').classList.contains('hide')"))
+        tap(q, 'mode'); time.sleep(0.05); order.append(q.evaluate("()=>__cb.outline().mode")); pics.append(q.evaluate(pic)); opened.append(q.evaluate("()=>!document.getElementById('pages').classList.contains('hide')"))
     k = order.index('free') if 'free' in order else 0
-    report(order[k:] + order[:k] == ['free', 'lock', 'bucket'] and len(set(pics)) == 3 and not any(opened) and not q.evaluate("(id)=>__cb.btn(id)", 'fillmode'),
-           'outline: holding the star page goes round paint anywhere, stay in the area, fill, each its own picture; one button', 'modes after each hold %s, pictures differ %s, pictures opened %s' % (order, len(set(pics)) == 3, opened))
+    report(order[k:] + order[:k] == ['free', 'lock', 'bucket'] and len(set(pics)) == 3 and not any(opened) and not before,
+           'outline: the modes button (only with an outline page) goes round paint anywhere, stay in the area, fill, each its own picture', 'shown before the page %s, modes after each tap %s, pictures differ %s, pictures opened %s' % (bool(before), order, len(set(pics)) == 3, opened))
     line_on_top = "([x,y])=>document.getElementById('lines').getContext('2d').getImageData(x-%d,y-%d,1,1).data[3]" % (q.ox, q.oy)
     set_mode(q, 'free'); drag(q, [(xa, y), (xb, y)])
     report(painted(q, xa, y) and painted(q, xb, y) and q.evaluate(line_on_top, [xl, y]) == 255, 'outline, paint anywhere: a stroke crosses the line, the line stays on top',

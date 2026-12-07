@@ -1339,6 +1339,10 @@ const KritaBrush = (() => {
         }
         return boxes;
       },
+      over(view, [x, y, w, h], inside) {  // this stroke's paint not yet on the layer, laid on view in that box (another stroke showed it); inside: where it may show (null: anywhere)
+        if (!wash) return; const V = view.data;
+        for (let j = y; j < y + h; j++) for (let i = (j * W + x) * 4, e = i + w * 4; i < e; i += 4) if ((strokeLayer[i + 3] || (passes && passes.layered(i >> 2))) && (!inside || inside[i >> 2])) mergePixel(V, i);
+      },
       end() {
         if (held && held.length) release(speedPressure(0, 0));  // a short stroke ended inside the start delay
         if (!paintedOnce) each(p => p.paintAt(previous));  // a tap: one dab where the finger was
@@ -1705,7 +1709,7 @@ function sizeBrush(made) {
   resize(brush, brushFor, st.size); sizeFor = st.size;
   if (made) KritaBrush.prepare(brush, assets); // its pictures at this size now, not in the middle of the first stroke
   const more = KritaBrush.warm(brush, assets), held = brush, size = st.size; // a big tip's other pictures, made in slices while nobody paints
-  const step = () => { if (brush !== held || sizeFor !== size) return; if (stroke) { setTimeout(step, 50); return; } const t = performance.now(); while (performance.now() - t < 6) if (!more()) return; setTimeout(step, 0); };
+  const step = () => { if (brush !== held || sizeFor !== size) return; if (strokes.size) { setTimeout(step, 50); return; } const t = performance.now(); while (performance.now() - t < 6) if (!more()) return; setTimeout(step, 0); };
   setTimeout(step, 0);
 }
 function useStrength(b = brush, p = brushFor, level = LEVELS[st.load - 1]) { // the preset's own opacity times his full strength, at the bucket's level: the stroke's opacity (owner 4 Dec)
@@ -1781,7 +1785,7 @@ function pack() { // the step RAW_STEPS back is compressed while nobody waits fo
   e.packing = gz(all).then((blob) => { e.packed = { tis, blob }; e.tiles = null; });
 }
 async function undo() { // presses made while an older step is still coming back are each done, in turn
-  if (painter !== null) return; endStroke(true);
+  if (painters.size) return; endStroke();
   undoQueue++; if (undoing) return;
   undoing = true;
   try { while (undoQueue > 0) { undoQueue--; await undoOne(); } } finally { undoing = false; }
@@ -1800,84 +1804,92 @@ async function undoOne() {
 }
 function resetUndo() { undoStack.length = 0; before.set(layer.data); beforeH = layer.data.height ? layer.data.height.slice() : null; }
 
-// SECTION: STROKE -- finger on or around the paper: one finger paints, others are ignored; its speed is the pressure (owner's edict 1 Dec)
-let stroke = null, clip = null, strokeBox = null; // clip: where paint may go while an outline area is locked (OUTLINE), else null; strokeBox: what the stroke showed so far
+// SECTION: STROKE -- fingers on or around the paper: every finger paints its own stroke at once (owner 7 Dec); its speed is the pressure (owner's edict 1 Dec)
+// Many fingers (owner 7 Dec), the standard multi-touch of drawing apps: 1. each finger (pointer) has its own stroke, queue and area; 2. the paper shows the layer
+// with every stroke's paint not yet on it; 3. strokes started while another is on the paper make one undo step with it.
+let clip = null; // where the next stroke may paint while an outline area is locked (OUTLINE), else null
+const strokes = new Map(); // each finger's stroke: { s: the core's stroke, queued, last, lifted, clip, box: what it showed so far }
+const kept = new Uint8ClampedArray(N * 4); let keptH = null; // the layer as the strokes left it, each kept inside its own area: paint outside an area is put back from here
 // The finger's points are painted a frame's share at a time (owner 3 Dec: fast strokes lagged and came in jumps), the standard technique of drawing
-// programs (Krita's stroke queue): a point is queued as it comes; each frame paints the queued points for at most PAINT_SLICE ms, then shows them;
+// programs (Krita's stroke queue): a point is queued as it comes; each frame paints the queued points for at most PAINT_SLICE ms (shared by the fingers), then shows them;
 // a brush slower than the hand catches up after, and a lifted finger's stroke ends once its last point is painted.
 const PAINT_SLICE = 10; // ms of painting a frame, so the screen still shows every frame
-let queued = [], lifted = false;
-function paintQueued(ms) { const t = performance.now(); while (queued.length && performance.now() - t < ms) { const [x, y, at] = queued.shift(); stroke.move(x, y, at); } }
-function startStroke(p, at, sameStep) { // sameStep: one undo step with the stroke before (an area filled row by row, OUTLINE)
-  endStroke(true); // the last stroke's points still queued are painted first
+function paintQueued(k, ms) { const t = performance.now(); while (k.queued.length && performance.now() - t < ms) { const [x, y, at] = k.queued.shift(); k.s.move(x, y, at); } }
+function startStroke(p, at, sameStep, id = 'fill') { // sameStep: one undo step with the stroke before (an area filled row by row, OUTLINE); id: the finger
+  endStroke(id);
   if (undoing || !brushReady()) return false;
-  if (!sameStep) newEntry();
-  useStrength(); strokeBox = null;
-  stroke = KritaBrush.stroke(layer, brush, colorOf(st.color).map((v) => Math.round(v * 255)), assets, 'speed');
-  stroke.down(p.x, p.y, at, null); queued = []; lifted = false; lastQueued = [p.x, p.y, at]; return true;
+  if (!strokes.size) { if (!sameStep) newEntry(); kept.set(layer.data); keptH = layer.data.height ? layer.data.height.slice() : null; } // part 3
+  useStrength();
+  const s = KritaBrush.stroke(layer, brush, colorOf(st.color).map((v) => Math.round(v * 255)), assets, 'speed');
+  s.down(p.x, p.y, at, null); strokes.set(id, { s, queued: [], last: [p.x, p.y, at], lifted: false, clip, box: null }); clip = null; return true;
 }
 const PIECE = 8; // px: a finger move longer than this is queued as pieces along it (same line, same speed), so no frame waits for one long move
-let lastQueued = null;
-function moveStroke(p, at) {
-  const [x0, y0, t0] = lastQueued || [p.x, p.y, at], n = Math.max(1, Math.ceil(Math.hypot(p.x - x0, p.y - y0) / PIECE));
-  for (let k = 1; k <= n; k++) queued.push([x0 + (p.x - x0) * k / n, y0 + (p.y - y0) * k / n, t0 + (at - t0) * k / n]);
-  lastQueued = [p.x, p.y, at];
+function moveStroke(p, at, id = 'fill') {
+  const k = strokes.get(id); if (!k || k.lifted) return;
+  const [x0, y0, t0] = k.last, n = Math.max(1, Math.ceil(Math.hypot(p.x - x0, p.y - y0) / PIECE));
+  for (let j = 1; j <= n; j++) k.queued.push([x0 + (p.x - x0) * j / n, y0 + (p.y - y0) * j / n, t0 + (at - t0) * j / n]);
+  k.last = [p.x, p.y, at];
 }
-function keepInside(img, x, y, w, h) { // paint outside the locked area put back as it was (OUTLINE part 3)
-  const D = img.data, H = layer.data.height;
-  for (let j = y; j < y + h; j++) for (let k = j * CW + x, e = k + w; k < e; k++) if (!clip[k]) {
-    D[k * 4] = before[k * 4]; D[k * 4 + 1] = before[k * 4 + 1]; D[k * 4 + 2] = before[k * 4 + 2]; D[k * 4 + 3] = before[k * 4 + 3];
-    if (img === layer && H) { H[k * 2] = beforeH ? beforeH[k * 2] : 0; H[k * 2 + 1] = beforeH ? beforeH[k * 2 + 1] : 0; }
+function keepInside(c, x, y, w, h) { // paint outside the area c put back as the strokes left it (OUTLINE part 3)
+  const D = layer.data, H = D.height;
+  for (let j = y; j < y + h; j++) for (let k = j * CW + x, e = k + w; k < e; k++) if (!c[k]) {
+    D[k * 4] = kept[k * 4]; D[k * 4 + 1] = kept[k * 4 + 1]; D[k * 4 + 2] = kept[k * 4 + 2]; D[k * 4 + 3] = kept[k * 4 + 3];
+    if (H) { H[k * 2] = keptH ? keptH[k * 2] : 0; H[k * 2 + 1] = keptH ? keptH[k * 2 + 1] : 0; }
   }
 }
-function showStroke() { // what the stroke changed since the last frame, shown
-  for (const [x, y, w, h] of stroke.shown(strokeView)) {
-    if (clip) { keepInside(layer, x, y, w, h); keepInside(strokeView, x, y, w, h); }
-    present(strokeView, x, y, w, h); strokeBox = join(strokeBox, [x, y, x + w - 1, y + h - 1]);
-  }
+function settleBox(k, [x, y, w, h]) { // a box a stroke changed: its paint kept inside its area, kept as the strokes left it, shown with every stroke's paint (part 2)
+  if (k.clip) keepInside(k.clip, x, y, w, h);
+  const D = layer.data, H = D.height, V = strokeView.data; if (H && !keptH) keptH = new Uint8Array(N * 2);
+  for (let j = y; j < y + h; j++) { const a = (j * CW + x) * 4, b = a + w * 4; kept.set(D.subarray(a, b), a); V.set(D.subarray(a, b), a); if (H) keptH.set(H.subarray(a / 2, b / 2), a / 2); }
+  for (const o of strokes.values()) o.s.over(strokeView, [x, y, w, h], o.clip);
+  present(strokeView, x, y, w, h); k.box = join(k.box, [x, y, x + w - 1, y + h - 1]);
 }
-function endStroke(now) { // the finger lifted: the stroke ends when its queued points are painted (at once if now)
-  if (!stroke) return;
-  lifted = true; if (!now) return;
-  paintQueued(Infinity); showStroke(); stroke.end(); stroke = null; // a wash stroke goes onto the layer now
-  if (strokeBox) { const [x0, y0, x1, y1] = strokeBox; if (clip) keepInside(layer, x0, y0, x1 - x0 + 1, y1 - y0 + 1); present(layer, x0, y0, x1 - x0 + 1, y1 - y0 + 1); }
-  clip = null; settle(); changed();
+function showStroke(k) { for (const b of k.s.shown(strokeView)) settleBox(k, b); } // what the stroke changed since the last frame
+function endStroke(id) { // that finger's stroke ends now, its queued points painted first (no id: every stroke)
+  if (id === undefined) { for (const i of [...strokes.keys()]) endStroke(i); return; }
+  const k = strokes.get(id); if (!k) return;
+  paintQueued(k, Infinity); showStroke(k); k.s.end(); strokes.delete(id); // a wash stroke goes onto the layer now
+  for (const b of k.s.shown(strokeView)) k.box = join(k.box, [b[0], b[1], b[0] + b[2] - 1, b[1] + b[3] - 1]); // what its end painted (a tap's dab)
+  if (k.box) { const [x0, y0, x1, y1] = k.box; settleBox(k, [x0, y0, x1 - x0 + 1, y1 - y0 + 1]); }
+  if (!strokes.size) { settle(); changed(); }
 }
+function liftStroke(id) { const k = strokes.get(id); if (k) k.lifted = true; } // the finger lifted: its stroke ends once its queued points are painted
 const join = (a, b) => (!a ? b : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
 const peek = document.getElementById('pickpeek');
 function shownAt(p) { const X = Math.min(CW - 1, Math.max(0, Math.round(p.x))), Y = Math.min(CH - 1, Math.max(0, Math.round(p.y))), i = (Y * CW + X) * 4, d = screen.data; return [d[i] / 255, d[i + 1] / 255, d[i + 2] / 255]; } // the colour as it shows there
 view.addEventListener('pointerleave', () => peek.classList.add('hide'));
-let painter = null; // the one pointer that paints
+let picker = null; // the pointer picking a colour
+const painters = new Set(); // the fingers on the paper (painting, or picking)
 function toPaper(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height }; }
 function paintDown(e) {
   e.preventDefault();
-  if (painter !== null || filling || pinch) return; // two fingers zoom (UI)
+  if (painters.has(e.pointerId) || filling) return;
   const p = toPaper(e);
-  if (st.picking) { painter = e.pointerId; view.setPointerCapture(e.pointerId); showPeek(e); return; } // the colour picker (as Procreate's eyedropper): touch, slide onto the colour, lift to pick (owner 24 Nov: a touch screen has no mouse to move)
-  if (outline.id && outline.mode === 'bucket') { bucketFill(p); return; } // OUTLINE: a tap fills the area with the brush chosen
+  if (st.picking) { if (picker !== null) return; picker = e.pointerId; painters.add(e.pointerId); view.setPointerCapture(e.pointerId); showPeek(e); return; } // the colour picker (as Procreate's eyedropper): touch, slide onto the colour, lift to pick (owner 24 Nov: a touch screen has no mouse to move)
+  if (outline.id && outline.mode === 'bucket') { if (!strokes.size) bucketFill(p); return; } // OUTLINE: a tap fills the area with the brush chosen
   if (outline.id && outline.mode === 'lock') lockArea(areaAt(p)); // OUTLINE: the stroke paints only the area it started in
   else if (outline.pageMask) clip = outline.pageMask; // OUTLINE: paint anywhere, on the page that is the paper
-  if (!startStroke(p, e.timeStamp)) { clip = null; return; }
-  painter = e.pointerId; view.setPointerCapture(e.pointerId);
+  if (!startStroke(p, e.timeStamp, strokes.size > 0, e.pointerId)) { clip = null; return; }
+  painters.add(e.pointerId); view.setPointerCapture(e.pointerId);
 }
 view.addEventListener('pointerdown', paintDown);
 document.addEventListener('pointerdown', (e) => { if ((e.target === document.body || e.target.classList.contains('bar')) && !st.picking) paintDown(e); }); // owner 23 Nov: a stroke can start beside the paper and come in
 view.addEventListener('pointermove', (e) => {
   peek.classList.toggle('hide', !st.picking);
   if (st.picking) showPeek(e);
-  if (e.pointerId !== painter || !stroke) return;
-  for (const q of e.getCoalescedEvents?.() || [e]) moveStroke(toPaper(q), q.timeStamp); // painted in the next frames
+  if (!strokes.has(e.pointerId)) return;
+  for (const q of e.getCoalescedEvents?.() || [e]) moveStroke(toPaper(q), q.timeStamp, e.pointerId); // painted in the next frames
 });
 function showPeek(e) { peek.classList.remove('hide'); Object.assign(peek.style, { left: (e.clientX + 24) + 'px', top: (e.clientY - 120) + 'px', background: rgbS(shownAt(toPaper(e))) }); } // the colour it would pick, big, beside the pointer
 function painterUp(e) {
-  if (e.pointerId !== painter) return; painter = null;
-  if (st.picking) { peek.classList.add('hide'); if (e.type === 'pointerup') { st.picked = shownAt(toPaper(e)); st.color = 'pick'; st.picking = false; refresh(); } return; } // the colour as it shows where the finger lifts
-  endStroke(); }
+  if (!painters.delete(e.pointerId)) return;
+  if (e.pointerId === picker) { picker = null; peek.classList.add('hide'); if (e.type === 'pointerup') { st.picked = shownAt(toPaper(e)); st.color = 'pick'; st.picking = false; refresh(); } return; } // the colour as it shows where the finger lifts
+  liftStroke(e.pointerId); }
 view.addEventListener('pointerup', painterUp); view.addEventListener('pointercancel', painterUp);
 addEventListener('keydown', (e) => { if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); } }); // Ctrl+Z takes back, like the back button (owner 21 Nov)
 view.addEventListener('wheel', (e) => { e.preventDefault(); if (e.ctrlKey) return; const k = Math.min(SIZES.length - 1, Math.max(0, st.size - e.deltaY * (e.deltaMode ? 33 : 1) / WHEEL_STEP)); if (k !== st.size) { st.size = k; sizeBrush(); refresh(); } }, { passive: false }); // the mouse wheel changes the size smoothly (owner 3 Dec): a notch is a fifth of the way to the next size button
 
-// SECTION: UI -- tools, brush, size, paint pots (hold for more paint), palettes, guide picture, undo, new, gallery, delete
+// SECTION: UI -- tools, brush, size, paint pots (tap again for more paint), palettes, guide picture, undo, new, gallery, delete
 // Icons: Phosphor Icons (MIT), inlined by build.py. Brushes and sizes are drawn here. Brush, size and palette open a popup
 // beside their button, with a small triangle pointing at it (owner 21 Nov).
 const ICONS = {"arrow-u-up-left": "M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H88v40a8,8,0,0,1-13.66,5.66l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,88,40V80h80A64.07,64.07,0,0,1,232,144Z", "check-fat": "M243.31,90.91l-128.4,128.4a16,16,0,0,1-22.62,0l-71.62-72a16,16,0,0,1,0-22.61l20-20a16,16,0,0,1,22.58,0L104,144.22l96.76-95.57a16,16,0,0,1,22.59,0l19.95,19.54A16,16,0,0,1,243.31,90.91Z", "drop": "M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75Zm9.85,105.59a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z", "eye": "M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z", "eye-slash": "M96.68,57.87a4,4,0,0,1,2.08-6.6A130.13,130.13,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41a8,8,0,0,1,0,6.5c-.35.79-8.82,19.57-27.65,38.4q-4.28,4.26-8.79,8.07a4,4,0,0,1-5.55-.36ZM213.92,210.62a8,8,0,1,1-11.84,10.76L180,197.13A127.21,127.21,0,0,1,128,208c-34.88,0-66.57-13.26-91.66-38.34C17.51,150.83,9,132.05,8.69,131.26a8,8,0,0,1,0-6.5C9,124,17.51,105.18,36.34,86.35a135,135,0,0,1,25-19.78L42.08,45.38A8,8,0,1,1,53.92,34.62Zm-65.49-48.25-52.69-58a40,40,0,0,0,52.69,58Z", "file-plus": "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM152,160H136v16a8,8,0,0,1-16,0V160H104a8,8,0,0,1,0-16h16V128a8,8,0,0,1,16,0v16h16a8,8,0,0,1,0,16Zm0-72V43.31L196.69,88Z", "gear-six": "M237.94,107.21a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z", "grains": "M208,56a87.52,87.52,0,0,0-31.84,6c-14.32-29.7-43.25-44.46-44.57-45.13a8,8,0,0,0-7.16,0C123.1,17.51,94.17,32.27,79.85,62A87.52,87.52,0,0,0,48,56a8,8,0,0,0-8,8v80a88.12,88.12,0,0,0,75.48,87.1,4,4,0,0,0,4.52-4V176.27a8.18,8.18,0,0,1,7.47-8.25,8,8,0,0,1,8.53,8v51.14a4,4,0,0,0,4.52,4A88.12,88.12,0,0,0,216,144V64A8,8,0,0,0,208,56Zm-88,93.46a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144Zm8-42.1A88.61,88.61,0,0,0,94.16,69.11c9.21-19.21,26.4-31.33,33.84-35.9,7.45,4.58,24.63,16.7,33.84,35.9A88.61,88.61,0,0,0,128,107.36Zm72,5a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z", "hand-pointing": "M224,104v50.93c0,46.2-36.85,84.55-83,85.06A83.71,83.71,0,0,1,80.6,215.4C58.79,192.33,34.15,136,34.15,136a16,16,0,0,1,6.53-22.23c7.66-4,17.1-.84,21.4,6.62l21,36.44a6.09,6.09,0,0,0,6,3.09l.12,0A8.19,8.19,0,0,0,96,151.74V32a16,16,0,0,1,16.77-16c8.61.4,15.23,7.82,15.23,16.43V104a8,8,0,0,0,8.53,8,8.17,8.17,0,0,0,7.47-8.25V88a16,16,0,0,1,16.77-16c8.61.4,15.23,7.82,15.23,16.43V112a8,8,0,0,0,8.53,8,8.17,8.17,0,0,0,7.47-8.25v-7.28c0-8.61,6.62-16,15.23-16.43A16,16,0,0,1,224,104Z", "highlighter": "M253.66,106.34a8,8,0,0,0-11.32,0L192,156.69,107.31,72l50.35-50.34a8,8,0,1,0-11.32-11.32L96,60.69A16,16,0,0,0,93.18,79.5L72,100.69a16,16,0,0,0,0,22.62L76.69,128,18.34,186.34a8,8,0,0,0,3.13,13.25l72,24A7.88,7.88,0,0,0,96,224a8,8,0,0,0,5.66-2.34L136,187.31l4.69,4.69a16,16,0,0,0,22.62,0l21.18-21.18A16,16,0,0,0,203.31,168l50.35-50.34A8,8,0,0,0,253.66,106.34ZM152,180.69,83.31,112,104,91.31,172.69,160Z", "image": "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM156,88a12,12,0,1,1-12,12A12,12,0,0,1,156,88Zm60,112H40V160.69l46.34-46.35a8,8,0,0,1,11.32,0h0L165,181.66a8,8,0,0,0,11.32-11.32l-17.66-17.65L173,138.34a8,8,0,0,1,11.31,0L216,170.07V200Z", "image-square": "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM48,48H208v77.38l-24.69-24.7a16,16,0,0,0-22.62,0L53.37,208H48ZM80,96a16,16,0,1,1,16,16A16,16,0,0,1,80,96Z", "images": "M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM172,72a12,12,0,1,1-12,12A12,12,0,0,1,172,72Zm12,128H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V120.69l30.34-30.35a8,8,0,0,1,11.32,0L163.31,140,189,114.34a8,8,0,0,1,11.31,0L216,130.07V168Z", "lock-simple": "M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Z", "lock-simple-open": "M208,80H96V56a32,32,0,0,1,32-32c15.37,0,29.2,11,32.16,25.59a8,8,0,0,0,15.68-3.18C171.32,24.15,151.2,8,128,8A48.05,48.05,0,0,0,80,56V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Z", "paint-brush-broad": "M216,24H72A40,40,0,0,0,32,64v72a24,24,0,0,0,24,24h48l-7.89,46.67A8.42,8.42,0,0,0,96,208a32,32,0,0,0,64,0,8.42,8.42,0,0,0-.11-1.33L152,160h48a24,24,0,0,0,24-24V32A8,8,0,0,0,216,24ZM72,40H176V80a8,8,0,0,0,16,0V40h16v72H48V64A24,24,0,0,1,72,40Z", "paint-brush": "M232,32a8,8,0,0,0-8-8c-44.08,0-89.31,49.71-114.43,82.63A60,60,0,0,0,32,164c0,30.88-19.54,44.73-20.47,45.37A8,8,0,0,0,16,224H92a60,60,0,0,0,57.37-77.57C182.3,121.31,232,76.08,232,32ZM124.42,113.55q5.14-6.66,10.09-12.55A76.23,76.23,0,0,1,155,121.49q-5.9,4.94-12.55,10.09A60.54,60.54,0,0,0,124.42,113.55Zm42.7-2.68a92.57,92.57,0,0,0-22-22c31.78-34.53,55.75-45,69.9-47.91C212.17,55.12,201.65,79.09,167.12,110.87Z", "paint-brush-household": "M230.64,25.36a32,32,0,0,0-45.26,0q-.21.21-.42.45L131.55,88.22,121,77.64a24,24,0,0,0-33.95,0l-76.69,76.7a8,8,0,0,0,0,11.31l80,80a8,8,0,0,0,11.31,0L178.36,169a24,24,0,0,0,0-33.95l-10.58-10.57L230.19,71c.15-.14.31-.28.45-.43A32,32,0,0,0,230.64,25.36ZM96,228.69,79.32,212l22.34-22.35a8,8,0,0,0-11.31-11.31L68,200.68,55.32,188l22.34-22.35a8,8,0,0,0-11.31-11.31L44,176.68,27.31,160l50.35-50.34,68.69,68.69Z", "paint-bucket": "M256,208a24,24,0,0,1-48,0c0-17.91,15.57-41.77,17.34-44.44a8,8,0,0,1,13.32,0C240.43,166.23,256,190.09,256,208ZM132.49,124.49a12,12,0,0,0-17-17l0,0s0,0,0,0a12,12,0,0,0,17,16.94ZM37.65,18.34A8,8,0,0,0,26.34,29.66l32.6,32.6L70.25,51ZM234.53,139.07a8,8,0,0,0,3.13-13.24L122.17,10.34a8,8,0,0,0-11.31,0L70.25,51l40.43,40.42a28,28,0,1,1-11.31,11.32L58.94,62.26,15,106.17a24,24,0,0,0,0,33.94L99.89,225a24,24,0,0,0,33.94,0l78.49-78.49Z", "palette": "M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89ZM84,168a12,12,0,1,1,12-12A12,12,0,0,1,84,168Zm0-56a12,12,0,1,1,12-12A12,12,0,0,1,84,112Zm44-24a12,12,0,1,1,12-12A12,12,0,0,1,128,88Zm44,24a12,12,0,1,1,12-12A12,12,0,0,1,172,112Z", "pen-nib": "M243.31,81.36,174.63,12.68a16,16,0,0,0-22.63,0L123.56,41.12l-58,21.76A16,16,0,0,0,55.36,75.23L34.59,199.83a4,4,0,0,0,6.77,3.49l57-57a23.85,23.85,0,0,1-2.29-12.08,24,24,0,1,1,13.6,23.4l-57,57a4,4,0,0,0,3.49,6.77l124.61-20.77a16,16,0,0,0,12.35-10.16l21.77-58.07L243.31,104a16,16,0,0,0,0-22.63ZM208,116.68,139.32,48l24-24L232,92.68Z", "pencil-line": "M227.32,73.37,182.63,28.69a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H216a8,8,0,0,0,0-16H115.32l112-112A16,16,0,0,0,227.32,73.37ZM79.32,188l90.34-90.34,16.69,16.68L96,204.69Zm79-101.66h0L68,176.69,51.31,160l90.35-90.34ZM48,179.31,76.69,208H48Z", "pencil-simple": "M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM192,108.68,147.31,64l24-24L216,84.68Z", "sparkle": "M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z", "spray-bottle": "M200,80a8,8,0,0,0,8-8,56.06,56.06,0,0,0-56-56H80A16,16,0,0,0,64,32V80a24,24,0,0,1-24,24,8,8,0,0,0,0,16A40,40,0,0,0,80,80h32v24.62a23.87,23.87,0,0,1-9,18.74L87,136.15a39.79,39.79,0,0,0-15,31.23V224a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V211.47A270.88,270.88,0,0,0,174,80ZM80,32h72a40.08,40.08,0,0,1,39.2,32H80Z", "sticker": "M168,32H88A56.06,56.06,0,0,0,32,88v80a56.06,56.06,0,0,0,56,56h48a8.07,8.07,0,0,0,2.53-.41c26.23-8.75,76.31-58.83,85.06-85.06A8.07,8.07,0,0,0,224,136V88A56.06,56.06,0,0,0,168,32ZM136,207.42V176a40,40,0,0,1,40-40h31.42C198.16,157.55,157.55,198.16,136,207.42Z", "trash": "M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z", "x-circle": "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"};
@@ -1917,9 +1929,9 @@ const toolId = (t) => 'tool-' + t.toLowerCase().replace(/\W+/g, '-').replace(/-$
 // Dragging to rearrange (owner 3 Dec): a press that moves a few pixels picks the button up, it follows the finger, and it goes where it is let go;
 // a press that does not move is a tap
 const LIFT = 10; // px a press moves before it is a drag
-function press(e, el, tap, drop) {
+function press(e, el, tap, drop) { // drop null: it cannot be moved, any press is a tap
   const x0 = e.clientX, y0 = e.clientY, id = e.pointerId; let moved = false;
-  const move = (m) => { if (m.pointerId !== id || (!moved && Math.hypot(m.clientX - x0, m.clientY - y0) < LIFT)) return;
+  const move = (m) => { if (!drop || m.pointerId !== id || (!moved && Math.hypot(m.clientX - x0, m.clientY - y0) < LIFT)) return;
     moved = true; el.classList.add('lifted'); el.style.transform = 'translate(' + (m.clientX - x0) + 'px,' + (m.clientY - y0) + 'px)'; };
   const up = (u) => { if (u.pointerId !== id) return; removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     el.classList.remove('lifted'); el.style.transform = '';
@@ -1947,6 +1959,8 @@ const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => open
   sliders();
   const reset = box.appendChild(document.createElement('button')); reset.className = 'copy'; reset.dataset.id = 'speed-reset'; reset.textContent = 'Return to default'; // owner 5 Dec
   reset.addEventListener('pointerdown', (e) => { e.preventDefault(); Object.assign(sc, SPEED_DEFAULT); try { localStorage.removeItem(SPEED_KEY); } catch (err) { /* this PC's storage is off */ } sliders(); });
+  const arr = box.appendChild(document.createElement('button')); arr.className = 'copy'; arr.dataset.id = 'arrange'; const arrText = () => { arr.textContent = 'Move and delete brushes: ' + (arranging ? 'on' : 'off'); }; arrText(); // owner 7 Dec
+  arr.addEventListener('pointerdown', (e) => { e.preventDefault(); arranging = !arranging; try { localStorage.setItem(ARRANGE_KEY, arranging ? '1' : '0'); } catch (err) { /* this PC's storage is off */ } arrText(); });
   const mk = box.appendChild(document.createElement('button')); mk.className = 'copy'; mk.dataset.id = 'make-pictures'; mk.textContent = 'Make brush pictures'; mk.addEventListener('pointerdown', (e) => { e.preventDefault(); closePop(); makePictures(); }); // owner 5 Dec: he makes the brush pictures himself
   const exp = box.appendChild(document.createElement('button')); exp.className = 'copy'; exp.dataset.id = 'export'; exp.textContent = 'Export tools and brushes'; // owner 3 Dec: the tools and brushes as he arranged them, to paste back
   exp.addEventListener('pointerdown', (e) => { e.preventDefault(); if (box.querySelector('.export')) return;
@@ -2085,14 +2099,16 @@ function brushPicture(p) { return (c) => { if (!p) return; const im = previewOf(
   if (isWet(p)) { c.save(); c.translate(6, 62); c.scale(0.42, 0.42); icon('drop', '#2f7fd0')(c); c.restore(); } }; } // owner 3 Dec: wet brushes marked with the drop
 const sizeDraw = (size) => (c) => { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(50, 50, between([4, 7, 11, 17, 25, 36], size), 0, 7); c.fill(); };
 const PER_LINE = 10; // brushes a line in the popup at most; a longer row goes on in the next line
-function openBrushes(anchor) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose, drag to move, X to delete
+// Arranging brushes (owner 7 Dec): off, a brush is only chosen; on (in the settings, kept on this PC), a brush can be dragged to move it and has an X to delete it
+const ARRANGE_KEY = 'coloring-book-arrange'; let arranging = false; try { arranging = localStorage.getItem(ARRANGE_KEY) === '1'; } catch (e) { /* this PC's storage is off */ }
+function openBrushes(anchor) { openPop(anchor, (box) => { // the tool's brushes in his rows (owner 3 Dec): tap to choose; while arranging, drag to move, X to delete
   const t = toolOf(st.tool), chosen = presetOf(st.tool), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 8, bb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 60;
   const n = Math.max(1, Math.min(PER_LINE, Math.max(...t.rows.map((r) => r.length)))), lines = t.rows.reduce((k, r) => k + Math.max(1, Math.ceil(r.length / PER_LINE)), 0);
   const w = Math.floor(Math.min(2 * bb, (roomBeside(anchor) - 8 * g - (n - 1) * g) / n, (innerHeight - 4 * g - (lines - 1) * g - t.rows.length * 1.4 * g) / lines)); // owner 3 Dec: twice a button's width (four times its area), less if the screen has no room
   t.rows.forEach((ids, r) => { const line = box.appendChild(document.createElement('div')); line.className = 'brushrow'; line.dataset.row = r; line.style.maxWidth = (PER_LINE * w + (PER_LINE - 1) * g) + 'px'; line.style.minWidth = (n * w + (n - 1) * g) + 'px';
     ids.forEach((id) => { const p = PRESETS.get(id);
-      const b = makeBtn(line, 'brush-' + t.rows.flat().indexOf(id), brushPicture(p), (e) => press(e, b, () => { st.brush[t.tool] = id; closePop(); chooseBrush().then(refresh); refresh(); }, (under) => moveBrush(t, id, under)), p === chosen ? 'chosen' : '');
-      b.dataset.brush = id; Object.assign(b.style, { width: w + 'px', height: w + 'px' });
+      const b = makeBtn(line, 'brush-' + t.rows.flat().indexOf(id), brushPicture(p), (e) => press(e, b, () => { st.brush[t.tool] = id; closePop(); chooseBrush().then(refresh); refresh(); }, arranging ? (under) => moveBrush(t, id, under) : null), p === chosen ? 'chosen' : '');
+      b.dataset.brush = id; Object.assign(b.style, { width: w + 'px', height: w + 'px' }); if (!arranging) return;
       const x = b.appendChild(document.createElement('span')); x.className = 'del'; x.textContent = '×'; x.dataset.id = 'del-' + id;
       x.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); for (const row of t.rows) if (row.includes(id)) row.splice(row.indexOf(id), 1); saveLayout(); reopenBrushes(); });
     }); });
@@ -2117,14 +2133,15 @@ const guideBtn = makeBtn(right, 'guide', (c) => icon(guide.src && !guide.on ? 'e
   });
 });
 const MODES = ['free', 'lock', 'bucket']; // owner 3 Dec: one button going round three: paint anywhere (the lines stay on top), a stroke stays in its area, a tap fills the area
-const PAGE_ICON = (c) => { // owner 3 Dec: the star page shows the mode: a yellow stroke through the page and the star (paint anywhere), the stroke kept inside the star (stay in the area), the star filled (fill)
+const pageIcon = (mode) => (c) => { // owner 3 Dec: the star page shows the mode (null: none, the pictures button's plain star page, owner 7 Dec): a yellow stroke through the page and the star (paint anywhere), the stroke kept inside the star (stay in the area), the star filled (fill)
   c.fillStyle = '#fff'; c.fillRect(20, 12, 60, 76); c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.strokeRect(20, 12, 60, 76);
   const star = new Path2D(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 26; star[k ? 'lineTo' : 'moveTo'](50 + Math.cos(a) * r, 52 + Math.sin(a) * r); } star.closePath();
   const band = () => { c.lineWidth = 26; c.lineCap = 'round'; c.strokeStyle = '#f4b43a'; c.beginPath(); c.moveTo(6, 54); c.quadraticCurveTo(46, 50, 94, 18); c.stroke(); }; // a brushstroke, lifted (owner 4 Dec): over the star's upper half, from its top to its middle
   c.save(); c.beginPath(); c.rect(20, 12, 60, 76); c.clip(); c.fillStyle = '#f4b43a';
-  if (outline.mode === 'free') band(); else { c.clip(star); if (outline.mode === 'bucket') c.fillRect(0, 0, 100, 100); else band(); }
+  const m = mode && mode(); if (m === 'free') band(); else if (m) { c.clip(star); if (m === 'bucket') c.fillRect(0, 0, 100, 100); else band(); }
   c.restore(); c.lineWidth = 4.5; c.lineJoin = 'round'; c.strokeStyle = '#3a2a1a'; c.stroke(star); };
-makeBtn(right, 'pages', PAGE_ICON, () => startHold((n) => { outline.mode = MODES[(MODES.indexOf(outline.mode) + 1) % MODES.length]; refresh(); }, () => openPages())); // a tap: the outline pictures (OUTLINE); holding goes round the modes
+makeBtn(right, 'pages', pageIcon(null), () => openPages()); // the outline pictures (OUTLINE)
+const modeBtn = makeBtn(right, 'mode', pageIcon(() => outline.mode), () => { outline.mode = MODES[(MODES.indexOf(outline.mode) + 1) % MODES.length]; refresh(); }); // owner 7 Dec: its own button, shown only on a picture with an outline page: a tap goes round the modes
 makeBtn(right, 'undo', icon('arrow-u-up-left', '#3a2a1a'), () => undo());
 makeBtn(right, 'new', icon('file-plus', '#3a2a1a'), () => newPicture());
 makeBtn(right, 'gallery', icon('images', '#3a2a1a'), () => openGallery());
@@ -2137,14 +2154,8 @@ function disarmDelete() { clearTimeout(delTimer); const b = delArmed; delArmed =
 function redraw(b) { const o = buttons.find((q) => q.b === b); if (o) drawIcon(o); }
 const binDraw = (b) => (c) => (delArmed === b ? icon('check-fat', '#fff') : icon('trash', '#b03020'))(c);
 const delBtn = makeBtn(right, 'delete', (c) => binDraw(delBtn)(c), () => { if (delArmed === delBtn) { disarmDelete(); deletePicture(); } else armDelete(delBtn); });
-// Paint pots: a tap picks the colour and keeps the dots; holding sets 1, 2, 3 dots of paint, one more each half second (owner 21 Nov).
-// Holding a button goes round its states, one step each HOLD_STEP ms (owner 21 Nov: the buckets' amounts; owner 3 Dec: the outline modes; owner 4 Dec: slower); a press let go before the first step is a tap
-const HOLD_STEP = 1000; let hold = null, pots = [];
-function startHold(step, tap) { stopHold(); hold = { t0: performance.now(), n: 0, step, tap }; hold.timer = setInterval(holdTick, 50); }
-function holdTick() { if (!hold) return; const n = Math.floor((performance.now() - hold.t0) / HOLD_STEP); while (hold.n < n) hold.step(++hold.n); }
-function stopHold() { if (hold) clearInterval(hold.timer); hold = null; }
-addEventListener('pointerup', () => { if (!hold) return; holdTick(); const tap = hold.n === 0 && hold.tap; stopHold(); if (tap) tap(); }); // also when the page was too busy to look while it was held
-addEventListener('pointercancel', stopHold);
+// Paint pots: a tap picks the colour; a tap on the chosen one goes round its amounts (owner 7 Dec).
+let pots = [];
 function makePots() {
   for (const b of pots) { b.remove(); const i = buttons.findIndex((o) => o.b === b); if (i >= 0) buttons.splice(i, 1); }
   pots = colorsNow().map((col, i) => makeBtn(bottom, 'color-' + i, (c) => { // a paint bucket, filled a third, two thirds or to the top (owner 21 Nov)
@@ -2154,9 +2165,8 @@ function makePots() {
     body(); c.fillStyle = '#f7f2e8'; c.fill();
     c.save(); body(); c.clip(); const top = 90 - 56 * lv / 3; c.fillStyle = col; c.fillRect(0, top, 100, 100); c.restore();
     body(); c.lineWidth = 4; c.strokeStyle = '#5a4a3a'; c.stroke();
-  }, () => { // owner 21 Nov: a tap gives a full brush; holding on goes round: a third, two thirds, full, a third, ... one step each half second
-    if (st.color === i) st.load = 3; st.color = i; refresh(); // owner 21 Nov: another colour keeps the paint amount; a tap on the chosen colour fills it
-    startHold((n) => { st.load = ((n - 1) % 3) + 1; refresh(); });
+  }, () => { // owner 7 Dec: a tap on the chosen colour goes round its amounts, a third, two thirds, full (no holding)
+    if (st.color === i) st.load = st.load % 3 + 1; st.color = i; refresh(); // owner 21 Nov: another colour keeps the paint amount
   }, 'pot'));
   bottom.appendChild(palBtn);
 }
@@ -2204,6 +2214,7 @@ function updateCursor() { // the pointer over the paper is the brush's size, in 
 }
 function refresh() {
   updateCursor();
+  if (modeBtn.classList.contains('hide') === !!outline.id) { modeBtn.classList.toggle('hide', !outline.id); layout(); return; } // the modes button only on a picture with an outline page (layout refreshes again)
   const t = st.tool;
   for (const o of buttons) { if (o.inPop || o.inGal) continue; const id = o.b.dataset.id;
     o.b.classList.toggle('on', id === toolId(t) || id === 'color-' + st.color || (id === 'pick' && (st.color === 'pick' || st.picking)) || (id === 'guide' && guide.src && guide.on)); }
@@ -2220,8 +2231,8 @@ function sizePots() { // all the palette's colours fit in the palette column
   for (const p of pots) Object.assign(p.style, { width: s + 'px', height: s + 'px' });
 }
 // The right-hand column in groups, a bigger gap between them (owner 4 Dec: a better order): the settings at the top right (owner 3 Dec); painting; the page; undo; the pictures
-guideBtn.classList.add('hide'); // owner 5 Dec: the add-picture button hidden, its room to the others
-const COLUMN = [['exit', 'speed'], ['tools', 'size', 'pick', 'undo'], ['pages', 'guide', 'gallery'], ['new', 'delete']], GROUP_GAP = 4; // owner 5 Dec: the left buttons in these groups, set apart by GROUP_GAP gaps
+guideBtn.classList.add('hide'); modeBtn.classList.add('hide'); // owner 5 Dec: the add-picture button hidden, its room to the others; the modes button shows with an outline page
+const COLUMN = [['exit', 'speed'], ['tools', 'size', 'pick', 'undo'], ['pages', 'mode', 'guide', 'gallery'], ['new', 'delete']], GROUP_GAP = 4; // owner 5 Dec: the left buttons in these groups, set apart by GROUP_GAP gaps
 COLUMN.forEach((group, k) => group.forEach((id, i) => { const b = right.querySelector(`[data-id="${id}"]`); b.classList.toggle('group', k > 0 && i === 0); right.appendChild(b); }));
 function layout() {
   const vw = innerWidth, vh = innerHeight, n0 = [...right.children].filter((x) => !x.classList.contains('hide')).length, b = Math.floor(Math.min(vh * 0.085, vw * 0.06, vh / (n0 + 0.1 * (n0 + (COLUMN.length - 1) * (GROUP_GAP - 1) + 2)))), g = Math.round(b * 0.1), np = pots.length, pb = Math.min(Math.round(b * 1.25), Math.max(b, Math.ceil((vh - 2 * g - b - np * g) / np / POT_FIT))); // owner 23 Nov: smaller gaps, a bigger paper; 10:27: buckets level, as big as the room the raised one needed; the right-hand column fits the screen with all its buttons and gaps (owner 3 Dec); the buckets' column as wide as their height allows them to grow, up to a quarter wider (owner 4 Dec).
@@ -2236,8 +2247,8 @@ function layout() {
   closePop(); refresh();
 }
 addEventListener('resize', layout);
-// Zoom (owner 5 Dec): Ctrl + mouse wheel, or two fingers spreading and pinching, as image viewers do: the point under the pointer (or between
-// the fingers) stays put; the paper grows inside its own place on the screen, never smaller than it and never moved off it
+// Zoom (owner 5 Dec): Ctrl + mouse wheel, as image viewers do (owner 7 Dec: fingers paint, so two fingers no longer zoom): the point under the pointer
+// stays put; the paper grows inside its own place on the screen, never smaller than it and never moved off it
 const zoom = { ax: 0, ay: 0, aw: 1, ah: 1, rx: 0, ry: 0, s: 1, z: 1, x: 0, y: 0 }, ZOOM_MAX = 8;
 function placePaper() {
   const Z = zoom; Z.z = Math.min(ZOOM_MAX, Math.max(1, Z.z)); Z.x = Math.min(0, Math.max(Z.aw * (1 - Z.z), Z.x)); Z.y = Math.min(0, Math.max(Z.ah * (1 - Z.z), Z.y));
@@ -2249,17 +2260,6 @@ function placePaper() {
 function zoomAt(mx, my, z, tx = mx, ty = my) { const Z = zoom, u = (mx - Z.ax - Z.x) / Z.z, v = (my - Z.ay - Z.y) / Z.z; Z.z = Math.min(ZOOM_MAX, Math.max(1, z)); Z.x = tx - Z.ax - u * Z.z; Z.y = ty - Z.ay - v * Z.z; placePaper(); } // the point at (mx, my) goes to (tx, ty)
 addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); zoomAt(e.clientX, e.clientY, zoom.z * Math.exp(-e.deltaY * 0.002)); }, { passive: false });
 addEventListener('keydown', (e) => { if (!e.ctrlKey || !['+', '=', '-', '0'].includes(e.key)) return; e.preventDefault(); zoomAt(zoom.ax + zoom.aw / 2, zoom.ay + zoom.ah / 2, e.key === '0' ? 1 : zoom.z * (e.key === '-' ? 0.8 : 1.25)); });
-const touches = new Map(); let pinch = null;
-document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch' || e.target.closest('.btn,#pop,#gal,#pages')) return; touches.set(e.pointerId, [e.clientX, e.clientY]);
-  if (touches.size !== 2) return;
-  if (painter !== null) { const had = !!stroke; painter = null; endStroke(true); if (had) undo(); } // two fingers: the first one's stroke was the start of a pinch, not paint
-  const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: zoom.z, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], x: zoom.x, y: zoom.y };
-}, true);
-document.addEventListener('pointermove', (e) => { if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, [e.clientX, e.clientY]); if (!pinch || touches.size !== 2) return;
-  const [a, b] = [...touches.values()]; Object.assign(zoom, { x: pinch.x, y: pinch.y, z: pinch.z });
-  zoomAt(pinch.m[0], pinch.m[1], pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }, true);
-const untouch = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
-document.addEventListener('pointerup', untouch, true); document.addEventListener('pointercancel', untouch, true);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePop(); disarmDelete(); gal.classList.add('hide'); pagesBox.classList.add('hide'); } }); // Esc leaves popups, the gallery and the canvases (owner 21 Nov)
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -2377,7 +2377,7 @@ function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole ar
   const next = () => {
     if (j === 0) { startStroke(path[0], at, false); lastFill.strokes++; j = 1; }
     for (let went = 0; went < perFrame && j < path.length; j++) { const d = Math.hypot(path[j].x - path[j - 1].x, path[j].y - path[j - 1].y); at += d / speed * 1000; went += d; moveStroke(path[j], at); }
-    if (j < path.length) requestAnimationFrame(next); else { endStroke(true); filling = false; refresh(); }
+    if (j < path.length) requestAnimationFrame(next); else { endStroke('fill'); filling = false; refresh(); }
   };
   next();
 }
@@ -2406,7 +2406,7 @@ function pageCard(th, id, onTap, cls) { // th: one small picture, a list of up t
 const ICON_ADD = (c) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(50, 25); c.lineTo(50, 75); c.moveTo(25, 50); c.lineTo(75, 50); c.stroke(); }; // import a picture (drawn on a square canvas, so it stays round and centred)
 const myPages = async () => ((await req('readonly', (s) => s.getAll(), 'mypages')) || []).sort((a, b) => a.time - b.time);
 async function openPages() {
-  if (stroke || filling) return; closePop(); pagesView(false);
+  if (strokes.size || filling) return; closePop(); pagesView(false);
   const mine = await myPages();
   const at = new Map(PAGES.map((q, i) => [q.id, i])), mean = (c) => { const l = shownPages(c); return l.length ? l.reduce((t, q) => t + at.get(q.id), 0) / l.length : 1e9; }; // PAGES runs easiest first
   for (const cat of CATS.filter((c) => c !== 'my').sort((a, b) => mean(a) - mean(b)).concat('my')) { // owner 30 Nov: folders easiest first too, his own last
@@ -2522,7 +2522,7 @@ function thumb() { const c = document.createElement('canvas'); c.width = 320; c.
 let saving = Promise.resolve();
 function save() {
   saving = saving.then(async () => {
-    if (!isChanged || stroke) return;
+    if (!isChanged || strokes.size) return;
     clearTimeout(saveTimer); isChanged = false;
     const H = layer.data.height, hm = H && H.some((v) => v) ? await gz(H) : null;
     const rec = { id: cur.id, time: Date.now(), thumb: thumb(), px: await gz(new Uint8Array(layer.data.buffer)), hm, guide: guide.src, page: outline.id };
@@ -2545,12 +2545,12 @@ async function load(id) {
   await setPage(rec.page || null); resetUndo(); return true;
 }
 async function newPicture(page) { // a new picture; page: an outline picture to colour in (OUTLINE)
-  if (stroke || filling) return; await save();
+  if (strokes.size || filling) return; await save();
   blank(); cur = { id: Date.now() }; isChanged = false; guide.src = null; showGuide(); await setPage(page || null); resetUndo(); refresh();
   if (page) changed();
 }
 async function deletePicture() { // the open picture is removed from the gallery; the newest other one opens, or a new page
-  if (painter !== null) return; endStroke(true); clearTimeout(saveTimer); isChanged = false; await saving;
+  if (painters.size) return; endStroke(); clearTimeout(saveTimer); isChanged = false; await saving;
   await req('readwrite', (s) => s.delete(cur.id));
   const all = (await req('readonly', (s) => s.getAll())) || []; all.sort((a, b) => b.time - a.time);
   if (all.length) await load(all[0].id); else { blank(); cur = { id: Date.now() }; guide.src = null; showGuide(); await setPage(null); resetUndo(); }
@@ -2562,7 +2562,7 @@ function downloadPicture() { // the open picture as he sees it, at full size: th
   c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'zografiki-' + new Date(cur.id).toISOString().slice(0, 19).replace(/[T:]/g, '-') + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/png');
 }
 async function openGallery() {
-  if (painter !== null) return; endStroke(true); await save();
+  if (painters.size) return; endStroke(); await save();
   const all = (await req('readonly', (s) => s.getAll())) || [];
   all.sort((a, b) => b.time - a.time);
   gal.innerHTML = '';
@@ -2592,7 +2592,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // SECTION: LOOP -- each frame: the stroke's airbrush and what it painted shown
 function frame() {
-  if (stroke) { paintQueued(PAINT_SLICE); if (!queued.length && !lifted) stroke.tick(performance.now()); showStroke(); if (lifted && !queued.length) endStroke(true); } // the finger's points, the airbrush, and the end once all is painted
+  for (const [id, k] of [...strokes]) { paintQueued(k, PAINT_SLICE / strokes.size); if (!k.queued.length && !k.lifted) k.s.tick(performance.now()); showStroke(k); if (k.lifted && !k.queued.length) endStroke(id); } // each finger's points, the airbrush, and the end once all is painted
   requestAnimationFrame(frame);
 }
 (async () => {
@@ -2603,7 +2603,7 @@ function frame() {
 requestAnimationFrame(frame);
 
 // SECTION: TEST HOOKS -- read-only views for the flow tests
-window.__cb = { get lastFill() { return lastFill; }, holdStep: HOLD_STEP, CW, CH, st, undoStack, get cur() { return cur; }, ready: false,
+window.__cb = { get lastFill() { return lastFill; }, CW, CH, st, undoStack, get cur() { return cur; }, ready: false,
   screenOf(x, y) { const r = view.getBoundingClientRect(); return [r.left + x * r.width / CW, r.top + y * r.height / CH]; },
   btn(id) { const b = document.querySelector('[data-id="' + id + '"]'); const r = b && b.getBoundingClientRect(); if (!r || !r.width) return null; /* not shown: hidden, or in a closed column */ return [r.left + r.width / 2, r.top + r.height / 2]; },
   shown(x, y) { const X = Math.round(x), Y = Math.round(y); if (X < 0 || Y < 0 || X >= CW || Y >= CH) return [0, 0, 0]; const i = (Y * CW + X) * 4, d = screen.data; return [d[i], d[i + 1], d[i + 2]]; }, // what the paper shows there

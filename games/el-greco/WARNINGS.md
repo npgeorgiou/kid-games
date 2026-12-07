@@ -7,7 +7,7 @@
 - The headless test browser draws with the processor at about 8 frames a second, so wet paint runs in slow motion there; judge the look with __cb.fast(seconds), and give watercolour tests long waits.
 - Never mix paint with the paper's white through Mixbox: Mixbox treats white as a pigment, so thin paint turns pastel (red goes pink). Paint over paper or dry paint uses Kubelka-Munk; Mixbox only between wet paints.
 - Brush rates per dab must use 1 - exp(-rate): with the big brush sizes a linear rate exceeds 1 and takes more paint than there is.
-- A tap on a colour gives a full brush; holding goes round a third, two thirds, full (0.5 s steps); hold(q, 'color-N', 1.6) is also full. Sizes, brushes and softness are in popups: the flows' tap() opens the popup first.
+- A tap on the chosen colour goes round its amount (a third, two thirds, full): flows set an amount with amount(q, 'color-N', lv), never by tapping a colour again (sumi_small turned washed out that way). Sizes, brushes and softness are in popups: the flows' tap() opens the popup first.
 - Undo of old steps is asynchronous (they come back from compressed memory); undo presses are queued, never dropped. Waking the water simulation after an undo only when that step had wet paint, or undo crawls.
 - Acrylic and the oil pastel (crayon) keep the paint's own colour (PIC) and what is under it (UNDER, with the coat's thickness in its alpha); everything else (simple, marker, watercolour) must write the same colour into both, or the coat shows old colours.
 - The undo store and its spill to memory cover every state texture (STATES); adding a picture texture means adding it there.

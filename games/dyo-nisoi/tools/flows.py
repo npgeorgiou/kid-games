@@ -378,6 +378,11 @@ def f_glow_light(q):  # owner 28 Nov: "you have forgotten to give glow to the ch
 
 # SECTION: RUN -- one browser, one page (with a fake clock that runs normally until a flow pauses it), every flow on a new game
 # The browser does not wait for the screen's refresh: each step of a finger drag otherwise waits a whole frame (16 ms); the game's own time is the fake clock either way.
+def f_still_parts_once(q):  # owner 7 Dec: the game overheated his graphics card: what stands still is drawn once, not again every frame (his coin stacks, the land icons over his goods)
+    count = "()=>{const P=CanvasRenderingContext2D.prototype,f=P.drawImage;let n=0;P.drawImage=function(...a){n++;return f.apply(this,a)};try{__dg.render()}finally{P.drawImage=f}return n}"
+    table(q, coins=[0, 0]); settle(q); bare = q.evaluate(count)  # a frame with no coins
+    table(q, coins=[40, 40]); settle(q); full = q.evaluate(count)  # the same frame with 80 coins (a tie: no ruby), drawn once already
+    report(full - bare <= 2 and len(drawn(q, 'coin')) == 80 and len(drawn(q, 'icon')) == 12, 'still parts drawn once: 80 coins cost a frame at most 2 copies', '%d drawings more than with no coins' % (full - bare))
 FLOWS = {n[2:]: f for n, f in list(globals().items()) if n.startswith('f_')}
 def run(names):
     with sync_playwright() as p:

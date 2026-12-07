@@ -32,3 +32,4 @@
 - Stickers differ by animal and face: a layout check loops over every animal with resting faces; one random pair made a check pass or fail by chance.
 - In-page test taps wait a tick between pointerdown and pointerup: the game answers a press asynchronously, and a lift before it lands is lost (the land changer stayed in hand).
 - Two harvests or prizes of one colour at once can each think they fill the row: goods a jar already waits for (toJar) are never counted again.
+- A layer's box is cut to whole screen pixels at the pixel ratio (not whole CSS pixels): at 1.5 a box on whole CSS pixels was copied half a pixel off and blurred.
