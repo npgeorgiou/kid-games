@@ -2430,7 +2430,7 @@ function bucketFill(p, slant) { // part 4, bucket: the brush chosen paints the w
   if (turns.length < 2) turns.push([turns[0][0] + R, turns[0][1]]);
   const path = [], pt = (sA, t, at) => [sA * ux + t * nx, sA * uy + t * ny, at]; let at = 0;
   turns.forEach(([sA, tA], k) => { const next = turns[k + 1]; if (!next) { path.push(pt(sA, tA, at)); return; }
-    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = 100 + len / 2, bow = len * 0.05 * (0.7 + 0.6 * Math.random()); // ms: a leg's time, a longer leg a little faster
+    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = 80 + len / 3, bow = len * 0.05 * (0.7 + 0.6 * Math.random()); // ms: a leg's time, a longer leg a little faster
     for (let e = 0; e < T; e += 4) { const u = (1 - Math.cos(Math.PI * e / T)) / 2; // slow at the turns, fastest in the middle
       path.push(pt(sA + (sB - sA) * u, tA + (tB - tA) * u - bow * Math.sin(Math.PI * u), at + e)); } // every leg bowed up and to the left, round a right wrist below and right of it (owner 8 Dec, his picture): a curved zigzag, sharp turns, no loops
     at += T; });
