@@ -89,4 +89,4 @@ His final Krita brush set in tools and brush rows he arranges, on plain paper; e
 
 ## Task list
 
-- Another colour slider: he picks from the sliders picture (warm/cool, white/black paint, complement mix).
+- (none)

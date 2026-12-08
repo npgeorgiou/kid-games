@@ -4,7 +4,7 @@
 <title>Ελ Γκρέκο</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:none;user-select:none;-webkit-user-select:none}
-.pic{position:absolute;touch-action:none}
+.pic{position:absolute;touch-action:none;visibility:hidden} /* shown once placePaper gives it its place (the page starting showed a bare 300x150 canvas) */
 #paper{box-shadow:0 0.6vh 2.5vh rgba(0,0,0,.45)}
 #lines{pointer-events:none}
 .bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:var(--g)}
@@ -431,7 +431,7 @@ function openPop(anchor, fill, dark) {
   const box = document.createElement('div'); box.className = 'popbox'; box.dataset.level = k; pop.appendChild(box);
   const n0 = buttons.length; fill(box); for (let i = n0; i < buttons.length; i++) buttons[i].inPop = true;
   const r = anchor.getBoundingClientRect(), side = (parent || anchor).getBoundingClientRect(), a = { left: side.left, right: side.right, top: r.top, height: r.height }, p = box.getBoundingClientRect(), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 10; // a popup sits beside its parent popup's edge, level with its button
-  let x, y; const arrow = document.createElement('div'); arrow.className = 'arrow'; arrow.dataset.level = k; pop.appendChild(arrow);
+  let x, y; const arrow = document.createElement('div'); arrow.className = 'arrow'; arrow.dataset.level = k; pop.insertBefore(arrow, box); // under its popup: only the part sticking out of the popup's edge shows, so a popup moved over its button (kept on screen) hides it
   { const toRight = opensRight(a); x = toRight ? a.right + g * 1.6 : a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); // every button sits in a column (owner 3 Dec: the palette a column too), so its popup opens to its side; a button on the left opens its popup to its right
     arrow.className = 'arrow ' + (toRight ? 'left' : 'right'); Object.assign(arrow.style, { left: (toRight ? a.right + g * 1.6 : a.left - g * 1.6) + 'px', top: (a.top + a.height / 2) + 'px' }); }
   const fit = Math.min(1, (innerWidth - 2 * g) / p.width, (innerHeight - 2 * g) / p.height); // owner 4 Dec: the palettes popup went past the screen's left edge: every popup stays on screen, shrunk if bigger than it
@@ -745,7 +745,7 @@ function placePaper() {
   const Z = zoom; Z.z = Math.min(ZOOM_MAX, Math.max(1, Z.z)); Z.x = Math.min(0, Math.max(Z.aw * (1 - Z.z), Z.x)); Z.y = Math.min(0, Math.max(Z.ah * (1 - Z.z), Z.y));
   const k = Z.s * Z.z, L = Z.ax + Z.x - Z.rx * k, T = Z.ay + Z.y - Z.ry * k, w = CW * k, h = CH * k; // the whole paper at this zoom
   const cut = 'inset(' + [Z.ay - T, L + w - Z.ax - Z.aw, T + h - Z.ay - Z.ah, Z.ax - L].map((v) => v + 'px').join(' ') + ')'; // only its place on the screen shows
-  for (const el of [view, linesCv]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut });
+  for (const el of [view, linesCv]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut, visibility: 'visible' });
   updateCursor();
 }
 function zoomAt(mx, my, z, tx = mx, ty = my) { const Z = zoom, u = (mx - Z.ax - Z.x) / Z.z, v = (my - Z.ay - Z.y) / Z.z; Z.z = Math.min(ZOOM_MAX, Math.max(1, z)); Z.x = tx - Z.ax - u * Z.z; Z.y = ty - Z.ay - v * Z.z; placePaper(); } // the point at (mx, my) goes to (tx, ty)

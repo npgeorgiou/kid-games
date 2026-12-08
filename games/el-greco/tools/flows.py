@@ -841,9 +841,9 @@ def f_speed_stairs(q):  # owner 5 Dec: pressure in stairs a finger can hold betw
     c = q.evaluate("()=>__cb.speedCurve()")
     v = [c['from'] + (c['to'] - c['from']) * k / 600 for k in range(601)]; p = q.evaluate("(vs)=>vs.map(v=>__cb.pressureAt(v))", v)
     d = [abs(b - a) for a, b in zip(p, p[1:])]                                   # how much the pressure changes from one speed to the next
-    flats = [round(v[i]) for i in range(1, len(d) - 1) if d[i] < d[i - 1] and d[i] <= d[i + 1] and d[i] < max(d) / 20]  # the middle of each flat stretch between climbs
+    flats = [round(v[i]) for i in range(1, len(d) - 1) if d[i] < d[i - 1] and d[i] <= d[i + 1] and d[i] < max(d) / 20]  # where each climb ends on a flat stair (owner 7 Dec: each stair flat but for its climb)
     gaps = [b - a for a, b in zip(flats, flats[1:])] or [0, 99999]
-    report(c['steps'] == 6 and len(flats) == c['steps'] - 1 and max(gaps) - min(gaps) <= 2 * (c['to'] - c['from']) / 600 and p[-1] == c['low'],
+    report(c['steps'] == 6 and len(flats) == c['steps'] and max(gaps) - min(gaps) <= 2 * (c['to'] - c['from']) / 600 and p[-1] == c['low'],
            'speed_stairs his stairs, all equal wide', 'settings %s; flattest speeds between climbs %s' % (c, flats))
 
 
@@ -851,7 +851,7 @@ def f_speed_reset(q):  # owner 5 Dec: his settings hardcoded, and a "return to d
     start = q.evaluate("()=>__cb.speedCurve()"); slide(q, 'from', 0.9); moved = q.evaluate("()=>__cb.speedCurve()")
     tap(q, 'speed-reset'); time.sleep(0.1); q.keyboard.press('Escape'); back = q.evaluate("()=>__cb.speedCurve()")
     reload(q); kept = q.evaluate("()=>__cb.speedCurve()")
-    report(start == {'from': 1700, 'to': 10100, 'low': 0, 'ease': 1, 'steps': 6} and moved != start and back == start and kept == start,
+    report(start == {'from': 1700, 'to': 10100, 'low': 0, 'ease': 1, 'steps': 6, 'climb': 0.2, 'reach': 30} and moved != start and back == start and kept == start,
            'speed_reset his settings by default; Return to default brings them back, after reload too', 'start %s, slid %s, after the button %s, after reload %s' % (start, moved['from'], back, kept))
 
 
