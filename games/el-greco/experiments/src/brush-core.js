@@ -314,9 +314,9 @@ const KritaBrush = (() => {
     for (sc = 0.5; ; sc *= 0.5) { const w = Math.round(img.w * sc), h = Math.round(img.h * sc); if (!w || !h) break; sizes.push([w, h]); }
     const made = [];
     const level = i => made[i] ||= (l => {  // as Krita keeps them: 8-bit premultiplied (QImage ARGB32_Premultiplied); opaque when no pixel shows through
-      l = { ...l }; l.u8 = Uint8Array.from(l.px, v => Math.min(255, Math.round(v))); l.opaque = true;
-      l.dark = new Uint8Array(l.w * l.h); for (let i = 0; i < l.dark.length; i++) l.dark[i] = l.u8[i * 4 + 3] - l.u8[i * 4];  // a grey picture as a mask: how much it covers, (255 - grey) x alpha
-      for (let i = 3; i < l.u8.length; i += 4) if (l.u8[i] !== 255) { l.opaque = false; break; }
+      l = { ...l }; const n = l.w * l.h, px = l.px, u8 = l.u8 = new Uint8Array(n * 4), dark = l.dark = new Uint8Array(n); l.opaque = true;  // plain loops: this runs for every level of every picture
+      for (let i = 0; i < n * 4; i++) { const v = Math.round(px[i]); u8[i] = v > 255 ? 255 : v; }
+      for (let i = 0; i < n; i++) { dark[i] = u8[i * 4 + 3] - u8[i * 4]; if (u8[i * 4 + 3] !== 255) l.opaque = false; }  // a grey picture as a mask: how much it covers, (255 - grey) x alpha
       return l;
     })(sizes[i] ? scaleImage(img, ...sizes[i]) : img);
     const nearest = scale => { let i = 0, ls = baseScale; while ((0.5 * ls > scale || Math.abs(0.5 * ls - scale) < 1e-6) && i < sizes.length - 1) { ls *= 0.5; i++; } return i; };  // the level a dab of this scale is drawn from
@@ -925,7 +925,7 @@ const KritaBrush = (() => {
   }
   function smudgeOp(s, target, assets, stroke) {  // KisColorSmudgeOp with KisColorSmudgeStrategyMaskLegacy, worked in a precise (float) copy of the layer
     // The precise copy holds each pixel as Mixbox's latent (its pigments, what they miss) and alpha, made the first time the stroke touches the pixel:
-    // every blend below is then a straight blend of latents, which is how Mixbox mixes, and a pixel goes back to 8-bit colour once per dab that changes it.
+    // every blend below is then a straight blend of latents, which is how Mixbox mixes, and a changed pixel goes back to 8-bit colour once each time the paper is shown (flush).
     const sm = s.smudge, brush = brushOf(s, assets), fetch = dabCache(s, brush, assets, stroke, !sm.dulling), W = target.W, H = target.H, D = target.data;
     const LP = stroke.latent ||= new Float32Array(W * H * 7), made = stroke.made ||= new Uint8Array(W * H);  // KisOverlayPaintDeviceWrapper: the layer in a precise colour space
     const before = stroke.before ||= new Float32Array(W * H * 7);  // the paint that was there when the stroke began: what the brush can take up (not the paint it just laid)
@@ -938,6 +938,14 @@ const KritaBrush = (() => {
     const PL = stroke.brushPaint ||= (() => { const l = new Float32Array(7); latentOf(target.color.map(v => v / 255), 1, l, 0); return l; })();  // the brush's colour
     const cover = stroke.cover ||= new Float32Array(W * H), shownP = new Float32Array(7);  // 1. the most opacity the stroke reached at each pixel
     let lastCenter = null;
+    const pend = stroke.pend ||= new Uint8Array(W * H), pending = stroke.pending ||= [];  // pixels changed since they were last turned back into the layer's 8-bit colour
+    function flush() {  // each changed pixel back to 8-bit colour once, when the paper is next shown, not once per dab over it (a big dab covers a pixel many times)
+      for (const q of pending) { const o = q * 7; pend[q] = 0;
+        for (let c = 0; c < 7; c++) shownP[c] = before[o + c]; overF(shownP, 0, LP, o, LP[o + 6] * cover[q]);  // 1. the stroke at its opacity over the paint before it
+        poly(shownP[0], shownP[1], shownP[2], RGB); const p = q * 4;
+        for (let c = 0; c < 3; c++) D[p + c] = Math.round(255 * Math.min(1, Math.max(0, RGB[c] + shownP[3 + c]))); D[p + 3] = Math.round(255 * shownP[6]); }
+      pending.length = 0;
+    }
     const latents = stroke.latents ||= new Map();
     const at = (X, Y) => {  // the pixel's place in the precise copy, made from the layer when first needed
       const p = Y * W + X;
@@ -973,6 +981,7 @@ const KritaBrush = (() => {
     }
     let blend = new Float32Array(0);
     return {
+      flush,
       spacing(info) { return spacingOf(s, brush, checked(s.size, info), rotationOf(s.rotation, info), info); },
       paintAt(info) {
         const scale = checked(s.size, info), rot = rotationOf(s.rotation, info);
@@ -1027,9 +1036,7 @@ const KritaBrush = (() => {
               else if (na > 0) { lerp(LP, o, B, b, ba * m / na); LP[o + 6] = na; }
               else LP[o + 6] = 0;
             } else overF(LP, o, B, b, B[b + 6] * m);
-            for (let c = 0; c < 7; c++) shownP[c] = before[o + c]; overF(shownP, 0, LP, o, LP[o + 6] * cover[q]);  // 1. the stroke at its opacity over the paint before it
-            poly(shownP[0], shownP[1], shownP[2], RGB); const p = q * 4;  // back to the layer's 8-bit colour
-            for (let c = 0; c < 3; c++) D[p + c] = Math.round(255 * Math.min(1, Math.max(0, RGB[c] + shownP[3 + c]))); D[p + 3] = Math.round(255 * shownP[6]);
+            if (!pend[q]) { pend[q] = 1; pending.push(q); }  // back to 8-bit colour when it is next shown (flush)
           }
         }
         if (s.tip.lightnessMap && dab.light) {  // KisColorSmudgeStrategyLightness: the dab's own grey goes over the layer's height map (impasto)
@@ -1131,7 +1138,7 @@ const KritaBrush = (() => {
       if (dist.sinceSpacing >= dist.spacingInterval) { dist.spacing = op.spacing({ ...pi2, drawingAngle: direction(dist.last, pi2.pos, dist.lastAngle) }); dist.sinceSpacing = 0; }
       if (dist.sinceTiming >= dist.timingInterval) { dist.timing = timingOf(s, pi2); dist.sinceTiming = 0; }
     }
-    return { paintAt, paintLine, startAngle: a => { dist.lastAngle = a; } , begin: pi => { dist.last = pi.pos; } };
+    return { paintAt, paintLine, startAngle: a => { dist.lastAngle = a; } , begin: pi => { dist.last = pi.pos; }, flush: () => op.flush && op.flush() };
   }
   // A stroke: layer is the paper's ImageData; s the brush; color [r, g, b]; assets the decoded tips and textures; pressure 0..1 for the whole stroke;
   // pressure 'speed': each point's pressure is the finger's speed (owner's edict 1 Dec: slower presses harder), as the game's speedPress, smoothed
@@ -1212,6 +1219,7 @@ const KritaBrush = (() => {
         if (s.airbrush && previous && !lifted && now > lastTime) { lastTime = now; paint({ pos: previous.pos, time: now, stroke: shared }); }  // doAirbrushing
       },
       shown(view) {  // what the paper shows changed since last time: the layer with the stroke layer on it; returns the changed boxes, one per band of rows
+        each(p => p.flush());
         const y0 = Math.max(0, dirty[1]), y1 = Math.min(H - 1, dirty[3]), V = view.data, boxes = [];
         dirty[0] = W; dirty[1] = H; dirty[2] = dirty[3] = -1;
         for (let band = y0; band <= y1; band += BAND) {  // a band's box is only as wide as its rows changed: a turned tip's corners are not drawn again
@@ -1236,6 +1244,7 @@ const KritaBrush = (() => {
       end() {
         if (held && held.length) release(speedPressure(0, 0));  // a short stroke ended inside the start delay
         if (!paintedOnce) each(p => p.paintAt(previous));  // a tap: one dab where the finger was
+        each(p => p.flush());
         if (wash) for (let i = 0; i < W * H * 4; i += 4) if (strokeLayer[i + 3] || (passes && passes.layered(i >> 2))) mergePixel(L, i);
       },
     };

@@ -40,8 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .btn canvas{width:100%;height:100%;display:block;pointer-events:none}
 .btn.on{background:#fff8ea;outline:calc(var(--b)*0.07) solid #f4b43a}
 .pot,.swatch{border-radius:0;box-shadow:none}
-#bottom{gap:0}#right .btn.group{margin-top:calc(var(--g)*3)} /* owner 5 Dec: groups set apart by GROUP_GAP gaps (the column's own gap and 3 more, counted in layout) */
-[data-id=extra-0]::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--g)*0.8);background:#6e5a48;z-index:3;pointer-events:none}
+#bottom{gap:0}#right .btn.group{margin-top:var(--gm)} /* owner 5 Dec: groups set apart by a bigger gap (owner 8 Dec: what is left of the paper's height, set in layout) */
 .pot.on,.swatch.on{outline:none;background:none;z-index:2}.pot.on::after,.swatch.on::after{content:'';position:absolute;inset:0;border:calc(var(--g)*0.7) solid #f4b43a;pointer-events:none} /* the chosen colour's ring, inside its own box */.btn.chosen{outline:calc(var(--b)*0.07) solid #f4b43a}/* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown; owner 4 Dec: the chosen tool and brush in the menus ringed in the chosen buttons' yellow (.btn.on) */
 .hide{display:none!important}
 #pickpeek{position:fixed;width:96px;height:96px;border-radius:50%;border:5px solid #f4ecdc;box-shadow:0 0 0 2px #3a2a1a,0 4px 12px rgba(0,0,0,.4);pointer-events:none;z-index:6}
@@ -252,7 +251,7 @@ function resetUndo() { undoStack.length = 0; before.set(layer.data); beforeH = l
 // Many fingers (owner 7 Dec), the standard multi-touch of drawing apps: 1. each finger (pointer) has its own stroke, queue and area; 2. the paper shows the layer
 // with every stroke's paint not yet on it; 3. strokes started while another is on the paper make one undo step with it.
 let clip = null; // where the next stroke may paint while an outline area is locked (OUTLINE), else null
-const strokes = new Map(); // each finger's stroke: { s: the core's stroke, queued, last, lifted, clip, box: what it showed so far }
+const strokes = new Map(); // each finger's stroke: { s: the core's stroke, queued, pts: its last finger points, lifted, clip, box: what it showed so far }
 const kept = new Uint8ClampedArray(N * 4); let keptH = null; // the layer as the strokes left it, each kept inside its own area: paint outside an area is put back from here
 // The finger's points are painted a frame's share at a time (owner 3 Dec: fast strokes lagged and came in jumps), the standard technique of drawing
 // programs (Krita's stroke queue): a point is queued as it comes; each frame paints the queued points for at most PAINT_SLICE ms (shared by the fingers), then shows them;
@@ -265,15 +264,26 @@ function startStroke(p, at, sameStep, id = 'fill') { // sameStep: one undo step 
   if (!strokes.size) { if (!sameStep) newEntry(); kept.set(layer.data); keptH = layer.data.height ? layer.data.height.slice() : null; } // part 3
   useStrength();
   const s = KritaBrush.stroke(layer, brush, colorOf(st.color).map((v) => Math.round(v * 255)), assets, 'speed');
-  s.down(p.x, p.y, at, null); strokes.set(id, { s, queued: [], last: [p.x, p.y, at], lifted: false, clip, box: null }); clip = null; return true;
+  s.down(p.x, p.y, at, null); strokes.set(id, { s, queued: [], pts: [[p.x, p.y, at]], lifted: false, clip, box: null }); clip = null; return true;
 }
-const PIECE = 8; // px: a finger move longer than this is queued as pieces along it (same line, same speed), so no frame waits for one long move
+// Between the finger's points the stroke follows a smooth curve through every one of them, not straight lines (owner 8 Dec: circles came out as polygons),
+// the standard technique of drawing programs: a centripetal Catmull-Rom spline, which never overshoots or loops when points come close together. A piece is
+// queued once the point after it is known; the last piece when the finger lifts.
+const PIECE = 8; // px: the curve is queued as pieces this long at most (at the finger's speed along it), so no frame waits for one long move
+function queueCurve(k, P0, P1, P2, P3) { // the curve from P1 to P2 ([x, y, t]), P0 and P3 the points around it
+  const d = (A, B) => Math.max(1e-3, Math.hypot(B[0] - A[0], B[1] - A[1]) ** 0.5), T1 = d(P0, P1), T2 = T1 + d(P1, P2), T3 = T2 + d(P2, P3);
+  const L = (A, B, a, b, t) => [0, 1].map((c) => (A[c] * (b - t) + B[c] * (t - a)) / (b - a)), n = Math.max(1, Math.ceil(Math.hypot(P2[0] - P1[0], P2[1] - P1[1]) / PIECE));
+  for (let j = 1; j <= n; j++) { const t = T1 + (T2 - T1) * j / n, A1 = L(P0, P1, 0, T1, t), A2 = L(P1, P2, T1, T2, t), A3 = L(P2, P3, T2, T3, t), [x, y] = L(L(A1, A2, 0, T2, t), L(A2, A3, T1, T3, t), T1, T2, t);
+    k.queued.push([x, y, P1[2] + (P2[2] - P1[2]) * j / n]); }
+}
+const beyond = (A, B) => [2 * B[0] - A[0], 2 * B[1] - A[1], B[2]]; // a point as far past B as A is before it: the curve's way in at the start and out at the end
 function moveStroke(p, at, id = 'fill') {
   const k = strokes.get(id); if (!k || k.lifted) return;
-  const [x0, y0, t0] = k.last, n = Math.max(1, Math.ceil(Math.hypot(p.x - x0, p.y - y0) / PIECE));
-  for (let j = 1; j <= n; j++) k.queued.push([x0 + (p.x - x0) * j / n, y0 + (p.y - y0) * j / n, t0 + (at - t0) * j / n]);
-  k.last = [p.x, p.y, at];
+  const P = [p.x, p.y, at], q = k.pts, last = q[q.length - 1]; if (P[0] === last[0] && P[1] === last[1]) return;
+  if (q.length >= 2) queueCurve(k, q.length === 3 ? q[0] : beyond(q[1], q[0]), q[q.length - 2], last, P);
+  k.pts = q.concat([P]).slice(-3);
 }
+function finishCurve(k) { const q = k.pts, last = q[q.length - 1]; if (q.length >= 2) queueCurve(k, q.length === 3 ? q[0] : beyond(q[1], q[0]), q[q.length - 2], last, beyond(q[q.length - 2], last)); k.pts = [last]; } // the last piece, out the way it was going
 function keepInside(c, x, y, w, h) { // paint outside the area c put back as the strokes left it (OUTLINE part 3)
   const D = layer.data, H = D.height;
   for (let j = y; j < y + h; j++) for (let k = j * CW + x, e = k + w; k < e; k++) if (!c[k]) {
@@ -292,12 +302,12 @@ function showStroke(k) { for (const b of k.s.shown(strokeView)) settleBox(k, b);
 function endStroke(id) { // that finger's stroke ends now, its queued points painted first (no id: every stroke)
   if (id === undefined) { for (const i of [...strokes.keys()]) endStroke(i); return; }
   const k = strokes.get(id); if (!k) return;
-  paintQueued(k, Infinity); showStroke(k); k.s.end(); strokes.delete(id); // a wash stroke goes onto the layer now
+  finishCurve(k); paintQueued(k, Infinity); showStroke(k); k.s.end(); strokes.delete(id); // a wash stroke goes onto the layer now
   for (const b of k.s.shown(strokeView)) k.box = join(k.box, [b[0], b[1], b[0] + b[2] - 1, b[1] + b[3] - 1]); // what its end painted (a tap's dab)
   if (k.box) { const [x0, y0, x1, y1] = k.box; settleBox(k, [x0, y0, x1 - x0 + 1, y1 - y0 + 1]); }
   if (!strokes.size) { settle(); changed(); }
 }
-function liftStroke(id) { const k = strokes.get(id); if (k) k.lifted = true; } // the finger lifted: its stroke ends once its queued points are painted
+function liftStroke(id) { const k = strokes.get(id); if (k) { finishCurve(k); k.lifted = true; } } // the finger lifted: its stroke ends once its queued points are painted
 const join = (a, b) => (!a ? b : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
 const peek = document.getElementById('pickpeek');
 function shownAt(p) { const X = Math.min(CW - 1, Math.max(0, Math.round(p.x))), Y = Math.min(CH - 1, Math.max(0, Math.round(p.y))), i = (Y * CW + X) * 4, d = screen.data; return [d[i] / 255, d[i + 1] / 255, d[i + 2] / 255]; } // the colour as it shows there
@@ -307,10 +317,10 @@ const painters = new Set(); // the fingers on the paper (painting, or picking)
 function toPaper(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height }; }
 function paintDown(e) {
   e.preventDefault();
-  if (painters.has(e.pointerId) || filling) return;
+  if (painters.has(e.pointerId) || filling()) return;
   const p = toPaper(e);
   if (st.picking) { if (picker !== null) return; picker = e.pointerId; painters.add(e.pointerId); view.setPointerCapture(e.pointerId); showPeek(e); return; } // the colour picker (as Procreate's eyedropper): touch, slide onto the colour, lift to pick (owner 24 Nov: a touch screen has no mouse to move)
-  if (outline.id && outline.mode === 'bucket') { if (!strokes.size) bucketFill(p); return; } // OUTLINE: a tap fills the area with the brush chosen
+  if (outline.id && outline.mode === 'bucket') { if (!strokes.size) { aim = { id: e.pointerId, p }; painters.add(e.pointerId); view.setPointerCapture(e.pointerId); } return; } // OUTLINE: a tap fills the area with the brush chosen, a drag also gives the legs' way (fills on lifting)
   if (outline.id && outline.mode === 'lock') lockArea(areaAt(p)); // OUTLINE: the stroke paints only the area it started in
   else if (outline.pageMask) clip = outline.pageMask; // OUTLINE: paint anywhere, on the page that is the paper
   if (!startStroke(p, e.timeStamp, strokes.size > 0, e.pointerId)) { clip = null; return; }
@@ -327,6 +337,7 @@ view.addEventListener('pointermove', (e) => {
 function showPeek(e) { peek.classList.remove('hide'); Object.assign(peek.style, { left: (e.clientX + 24) + 'px', top: (e.clientY - 120) + 'px', background: rgbS(shownAt(toPaper(e))) }); } // the colour it would pick, big, beside the pointer
 function painterUp(e) {
   if (!painters.delete(e.pointerId)) return;
+  if (aim && e.pointerId === aim.id) { const p = aim.p, q = toPaper(e); aim = null; if (e.type === 'pointerup') bucketFill(p, fillSlant({ x: q.x - p.x, y: q.y - p.y })); return; } // OUTLINE: the fill, its legs along the drag
   if (e.pointerId === picker) { picker = null; peek.classList.add('hide'); if (e.type === 'pointerup') { st.picked = shownAt(toPaper(e)); newMaster(st.picked); st.color = 'pick'; st.picking = false; refresh(); } return; } // the colour as it shows where the finger lifts
   liftStroke(e.pointerId); }
 view.addEventListener('pointerup', painterUp); view.addEventListener('pointercancel', painterUp);
@@ -599,7 +610,7 @@ function redraw(b) { const o = buttons.find((q) => q.b === b); if (o) drawIcon(o
 const binDraw = (b) => (c) => (delArmed === b ? icon('check-fat', '#fff') : icon('trash', '#b03020'))(c);
 const delBtn = makeBtn(right, 'delete', (c) => binDraw(delBtn)(c), () => { if (delArmed === delBtn) { disarmDelete(); deletePicture(); } else armDelete(delBtn); });
 // Paint pots: a tap picks the colour; a tap on the chosen one goes round its amounts (owner 7 Dec).
-const rectDraw = (colour, share) => (c) => { const w = c.canvas.width, h = c.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#8c8c8c'; c.fillRect(0, 0, w, h); c.fillStyle = colour(); c.fillRect(0, 0, w * share(), h); }; // a colour rectangle filling sideways by share (0 to 1)
+const rectDraw = (colour, share) => (c) => { const w = c.canvas.width, h = c.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#5a4839'; c.fillRect(0, 0, w, h); c.fillStyle = colour(); c.fillRect(0, 0, w * share(), h); }; // a colour rectangle filling sideways by share (0 to 1); the empty part a few shades darker than the background brown, an empty well (owner 8 Dec)
 let pots = [];
 function makePots() {
   for (const b of pots) { b.remove(); const i = buttons.findIndex((o) => o.b === b); if (i >= 0) buttons.splice(i, 1); }
@@ -666,8 +677,9 @@ function refresh() {
 function sizePots() { // palette colours, the palette button and the related colours: touching rectangles filling the column's height exactly; the palette button is taller
   const pb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pb')) || 60, all = [...bottom.children], H = Math.round(bottom.getBoundingClientRect().height), weight = (e) => (e === palBtn ? 1.7 : 1);
   const total = all.reduce((t, e) => t + weight(e), 0); let used = 0, acc = 0;
-  const room = Math.round(pb * 0.14); // the margin above and below the palette button, taken from its own height
-  for (const e of all) { acc += weight(e); const end = Math.round(H * acc / total), m = e === palBtn ? room : 0; Object.assign(e.style, { width: pb + 'px', height: end - used - 2 * m + 'px', margin: m + 'px 0' }); used = end; }
+  const room = Math.round(pb * 0.14), line = Math.round(pb * 0.08); // the margin above and below the palette button, and the line above the harmonies (the background showing), each taken from its own box's height
+  for (const e of all) { acc += weight(e); const end = Math.round(H * acc / total), m = e === palBtn ? room : 0, top = e.dataset.id === 'extra-0' ? line : m;
+    Object.assign(e.style, { width: pb + 'px', height: end - used - m - top + 'px', margin: top + 'px 0 ' + m + 'px' }); used = end; }
 }
 // Related colours (owner 7 Dec), under the palette (standard technique: HSL harmonies, as colour wheels give them; the shade and monochromatic scales of a colour-wheel site).
 // 1. One lightness box split in two: its left half is one step lighter, its right half one step darker; a tap moves the scale one step and the chosen colour becomes that step of the master colour; a line divides it from the harmonies.
@@ -682,12 +694,13 @@ function fromHsl([h, s, l]) { const a = s * Math.min(l, 1 - l), f = (n) => { con
 function toHsv([r, g, b]) { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); return [toHsl([r, g, b])[0], mx ? d / mx : 0, mx]; }
 function fromHsv([h, s, v]) { const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; }
 const STEP_LIMIT = 4; // steps either way on a scale
-// The lightness scale (owner 7 Dec): tints and shades, the master mixed towards white and towards black (standard technique: tints and shades), in equal steps of how light the eye sees them (OKLab lightness), never reaching white or black, so every colour has its steps both ways; the hue and the colourfulness stay (as far as the screen's colours allow).
+// The lightness scale (owner 7 Dec): tints and shades, the master mixed towards white and towards black (standard technique: tints and shades), in equal steps of how light the eye sees them (OKLab lightness), the same size both ways, never reaching white or black, so every colour has its steps both ways; the hue and the colourfulness stay (as far as the screen's colours allow).
 const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), unlin = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
 function toLch([r, g, b]) { [r, g, b] = [r, g, b].map(lin); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b), a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q; return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * q, Math.hypot(a, bb), Math.atan2(bb, a)]; }
 function fromLch([L, C, h]) { const a = C * Math.cos(h), b = C * Math.sin(h), l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, q = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3; return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * q]; }
 const inGamut = (c) => c.every((v) => v >= -0.0005 && v <= 1.0005);
-function scaleAt(base, n) { if (!n) return base; const [L, C, h] = toLch(base), t = Math.abs(n) / (STEP_LIMIT + 1), L2 = n > 0 ? L + (1 - L) * t : L * (1 - t); let C2 = C;
+const STEP_L = 0.08; // a step's change of lightness (OKLab), the same both ways (owner 8 Dec: darker steps were bigger), smaller on a side with too little room for its steps before white or black
+function scaleAt(base, n) { if (!n) return base; const [L, C, h] = toLch(base), room = n > 0 ? 1 - L : L, L2 = L + Math.sign(n) * Math.abs(n) * Math.min(STEP_L, room / (STEP_LIMIT + 1)); let C2 = C;
   while (!inGamut(fromLch([L2, C2, h])) && C2 > 0.001) C2 *= 0.97;
   return fromLch([L2, C2, h]).map((v) => unlin(Math.max(0, Math.min(1, v)))); }
 let scalePlace = 0, master = colorOf(st.color);
@@ -735,6 +748,10 @@ function layout() {
   const ax = x0 + (x1 - x0 - rw * s) / 2, ay = y0 + (y1 - y0 - rh * s) / 2; // the shown part's top left on screen
   Object.assign(zoom, { ax, ay, aw: rw * s, ah: rh * s, rx, ry, s, z: 1, x: 0, y: 0 }); placePaper();
   Object.assign(bottom.style, { top: Math.round(ay) + 'px', bottom: vh - Math.round(ay + rh * s) + 'px' });
+  const shown = [...right.children].filter((x) => !x.classList.contains('hide')), groups = shown.filter((x) => x.classList.contains('group')).length; // owner 8 Dec: the buttons as tall as the paper, as the colours are:
+  const between = groups ? (rh * s - shown.length * b - (shown.length - 1) * g) / groups : 0; // the first at its top, the last at its bottom, the room left shared by the gaps between the groups
+  if (between >= 0) { Object.assign(right.style, { top: Math.round(ay) + 'px', bottom: vh - Math.round(ay + rh * s) + 'px' }); root.setProperty('--gm', between + 'px'); }
+  else { Object.assign(right.style, { top: '0', bottom: '0' }); root.setProperty('--gm', 3 * g + 'px'); } // a paper too low for them: in the screen's middle, as before
   closePop(); refresh();
 }
 addEventListener('resize', layout);
@@ -762,16 +779,15 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
  3. Paint is kept inside one area: whatever a stroke paints outside the mask is put back as it was (keepInside, STROKE).
     The mask is the area plus the line pixels next to it (so no white gap shows between paint and line).
  4. Three modes (owner 3 Dec): free, a stroke paints anywhere under the lines; lock, a stroke locks the area it starts in; bucket, a tap paints the whole area
-    with the brush chosen, as a hand would: one continuous irregular zigzag at the chosen size along the slant, each overlapping the last, one undo step for all of them.
+    with the brush chosen, as a right hand would: one zigzag at the chosen size, its legs along the slant (or the way he drags), not solid, one undo step.
  A new brush only has to be driven by startStroke / moveStroke / endStroke; nothing here changes. */
 const PAGES = /*%PAGES%*/[]; // { id: 'folder/name', cat: its folder, src: the page }, built into the game by build.py from lib/pages, easiest first in each folder
 const LINE_DARK = 200; // darker than this is line (a little generous, so a thin line scaled down stays closed)
-const FILL_SLANT = -35 * Math.PI / 180, FILL_GAP = 0.7, FILL_OFF = 0.35; // the fill's zigzag: up to the right as a right hand colours (his picture owner-shots/2026-12-03-fill-natural.png), bands of 0.7 brush radii, each turn up to 0.35 of a band off its middle
+const FILL_SLANT = -65 * Math.PI / 180; // the fill's legs on a tap: steeply up to the right, as a right hand colours (his picture owner-shots/2026-12-08-fill-hand.png)
 const UNDER_LINE = 2; // paint reaches this many pixels under the lines next to its area
 const outline = { id: null, mode: 'lock', line: null, area: null, box: [], maskFor: -1, frame: null, pageMask: null }; // frame: the page's place on the paper when its lines touch its edge (the paper is then the page), else null
 const EDGE = 0.01; // lines this close to the page's edge (a share of its size) touch it
 const paperShown = () => { const f = outline.frame; if (!f) return [0, 0, CW, CH]; const x = Math.max(0, f[0]), y = Math.max(0, f[1]); return [x, y, Math.max(1, Math.min(CW, f[0] + f[2]) - x), Math.max(1, Math.min(CH, f[1] + f[3]) - y)]; }; // in this paper's pixels
-let filling = false; // an area is being filled (bucket): nothing else paints meanwhile
 const linesCv = document.getElementById('lines'); linesCv.width = CW; linesCv.height = CH;
 async function pageBitmap(id) {
   const pg = id.startsWith('my/') ? await req('readonly', (s) => s.get(id), 'mypages') : PAGES.find((q) => q.id === id); if (!pg) return null;
@@ -830,48 +846,43 @@ function lockArea(a) { // part 3: the mask becomes area a (made only when a diff
   }
   clip = outline.mask;
 }
-function bucketFill(p) { // part 4, bucket: the brush chosen paints the whole area as a hand colours it (owner 3 Dec: natural; owner 4 Dec: one continuous zigzag, a little irregular, curved,
-  // not mechanical): band after band along the slant, one stroke; the hand's way is a smooth curve (standard technique: a Catmull-Rom spline) through points that wander a little:
-  // each band bowed off its middle, each turn past the edge by a different amount, so no two turns come round alike; a stretch of it each frame so it shows as it goes
-  const a = areaAt(p); if (!a || filling) return;
-  const b = outline.box[a], area = outline.area, R = radius(st.size), gap = R * FILL_GAP;
-  const ux = Math.cos(FILL_SLANT), uy = Math.sin(FILL_SLANT), nx = -uy, ny = ux; // along the strokes, and across them
-  const bands = new Map(); let t0 = Infinity; // each band of the area across the strokes: from where to where along the strokes it has area
-  for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) t0 = Math.min(t0, X * nx + Y * ny);
+function bucketFill(p, slant) { // part 4, bucket: the brush chosen paints the whole area as a right hand colours it (owner 8 Dec, his picture owner-shots/2026-12-08-fill-hand.png):
+  // one zigzag stroke moving across the area, its legs along the slant from edge to edge, each a little off the last, so the paint is not solid; along each leg the hand
+  // speeds up to the middle and slows to a stop at each turn (standard technique: a minimum-jerk-like ease, 1 - cos); legs bow a little, as round the wrist.
+  const a = areaAt(p); if (!a || filling()) return;
+  const b = outline.box[a], area = outline.area, R = radius(st.size), BW = Math.max(1, R / 2);
+  const ux = Math.cos(slant), uy = Math.sin(slant), nx = -uy, ny = ux; // along the legs, and across them (the way the zigzag moves)
+  const bands = new Map(); let t0 = Infinity, t1 = -Infinity; // the area across the legs in bands BW wide: from where to where along the legs each has area
+  for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) { const t = X * nx + Y * ny; t0 = Math.min(t0, t); t1 = Math.max(t1, t); }
   for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) { if (area[Y * CW + X] !== a) continue;
-    const i = Math.floor((X * nx + Y * ny - t0) / gap), s = X * ux + Y * uy, l = bands.get(i); if (l) { l[0] = Math.min(l[0], s); l[1] = Math.max(l[1], s); } else bands.set(i, [s, s]); }
-  const pt = (sAlong, t) => ({ x: sAlong * ux + t * nx, y: sAlong * uy + t * ny }), off = () => Math.random() * 2 - 1, bandsWay = [];
-  [...bands.keys()].sort((m, n) => m - n).forEach((i, k) => { // each band: in from past one edge, bowed a little off its middle, out past the other edge, each end past it by a different amount
-    const [s0, s1] = bands.get(i), t = t0 + (i + 0.5) * gap, over = () => R * (0.3 + 0.6 * Math.random()), bow = Math.sign(off()) * (0.3 + 0.3 * Math.random()) * gap; // each band bowed one way or the other, as a hand's stroke curves round the wrist
-    const band = [[s0 - over(), t + off() * 0.1 * gap], ...[0.25, 0.5, 0.75].map((f) => [s0 + (s1 - s0) * (f + 0.05 * off()), t + bow * Math.sin(Math.PI * f) * (1 + 0.3 * off())]), [s1 + over(), t + off() * 0.1 * gap]]; // [along, across]; the ends near the band's middle, so no turn is cramped
-    bandsWay.push(k % 2 ? band.reverse() : band); });
-  if (!bandsWay.length) return;
-  const path = [pt(...bandsWay[0][0])];
-  bandsWay.forEach((band, k) => {
-    const c = [band[0], ...band, band[band.length - 1]].map((q) => pt(...q)); // along the band: a smooth curve through its points (standard technique: centripetal Catmull-Rom, which never loops)
-    for (let m = 1; m + 2 < c.length; m++) {
-      const P = [c[m - 1], c[m], c[m + 1], c[m + 2]], T = [0]; for (let e = 1; e < 4; e++) T.push(T[e - 1] + Math.max(1e-3, Math.hypot(P[e].x - P[e - 1].x, P[e].y - P[e - 1].y) ** 0.5));
-      const lerp = (A, B, ta, tb, t) => ({ x: (A.x * (tb - t) + B.x * (t - ta)) / (tb - ta), y: (A.y * (tb - t) + B.y * (t - ta)) / (tb - ta) });
-      const n = Math.max(1, Math.ceil(Math.hypot(P[2].x - P[1].x, P[2].y - P[1].y) / 3));
-      for (let e = 1; e <= n; e++) { const t = T[1] + (T[2] - T[1]) * e / n, A1 = lerp(P[0], P[1], T[0], T[1], t), A2 = lerp(P[1], P[2], T[1], T[2], t), A3 = lerp(P[2], P[3], T[2], T[3], t);
-        path.push(lerp(lerp(A1, A2, T[0], T[2], t), lerp(A2, A3, T[1], T[3], t), T[1], T[2], t)); }
-    }
-    const next = bandsWay[k + 1]; if (!next) return;
-    const [sE, tE] = band[band.length - 1], [sS, tS] = next[0], o = k % 2 ? -1 : 1, w = Math.abs(tS - tE) / 2 * (0.85 + 0.6 * Math.random());
-    const sA = o > 0 ? Math.max(sE, sS) + w : Math.min(sE, sS) - w, tA = (tE + tS) / 2; // the turn: out past the edge to its outermost point A, and back, as two quarter ellipses
-    const n = Math.max(2, Math.ceil(Math.PI * Math.max(Math.abs(sA - sE), Math.abs(tA - tE)) / 6)); // that leave and join the bands along them: wider or rounder each time
-    for (let e = 1; e <= n; e++) { const f = Math.PI / 2 * e / n; path.push(pt(sE + (sA - sE) * Math.sin(f), tA - (tA - tE) * Math.cos(f))); }
-    for (let e = 1; e <= n; e++) { const f = Math.PI / 2 * e / n; path.push(pt(sS + (sA - sS) * Math.cos(f), tA + (tS - tA) * Math.sin(f))); }
-  });
-  filling = true; lockArea(a); lastFill = { path: path.filter((q, k) => k % 2 === 0).map((q) => [q.x, q.y]), gap, strokes: 0 };
-  const speed = 550, perFrame = 1200; let at = performance.now(), j = 0; // a finger's usual speed (speedPress), so pressure and spacing are as a hand makes them
-  const next = () => {
-    if (j === 0) { startStroke(path[0], at, false); lastFill.strokes++; j = 1; }
-    for (let went = 0; went < perFrame && j < path.length; j++) { const d = Math.hypot(path[j].x - path[j - 1].x, path[j].y - path[j - 1].y); at += d / speed * 1000; went += d; moveStroke(path[j], at); }
-    if (j < path.length) requestAnimationFrame(next); else { endStroke('fill'); filling = false; refresh(); }
-  };
-  next();
+    const i = Math.floor((X * nx + Y * ny - t0) / BW), s = X * ux + Y * uy, l = bands.get(i); if (l) { l[0] = Math.min(l[0], s); l[1] = Math.max(l[1], s); } else bands.set(i, [s, s]); }
+  const extent = (t) => { let i = Math.floor((t - t0) / BW); for (let k = 0; !bands.has(i) && k < 4 * bands.size; k++) i += k % 2 ? k : -k; return bands.get(i) || [0, 0]; }; // the nearest band with area
+  const turns = []; // where the hand turns: at one edge, then the other, each a little further across
+  for (let t = t0 + R * 0.5, k = 0; ; k++) { const [s0, s1] = extent(Math.min(t, t1)), past = R * (-0.2 + 0.7 * Math.random()); turns.push([k % 2 ? s1 + past : s0 - past, Math.min(t, t1)]);
+    if (t >= t1 - R * 0.3) break; t += R * (1 + 0.4 * Math.random()); } // owner 8 Dec: not solid, a gap now and then between the legs
+  if (turns.length < 2) turns.push([turns[0][0] + R, turns[0][1]]);
+  const path = [], pt = (sA, t, at) => [sA * ux + t * nx, sA * uy + t * ny, at], bowWay = 1; let at = 0;
+  turns.forEach(([sA, tA], k) => { const next = turns[k + 1]; if (!next) { path.push(pt(sA, tA, at)); return; }
+    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = 100 + len / 2.5, bow = bowWay * len * 0.04 * (0.6 + 0.8 * Math.random()); // ms: a leg's time, a longer leg a little faster
+    for (let e = 0; e < T; e += 4) { const u = (1 - Math.cos(Math.PI * e / T)) / 2, off = bow * Math.sin(Math.PI * u); // slow at the turns, fastest in the middle
+      path.push(pt(sA + (sB - sA) * u + off * (tB - tA) / len, tA + (tB - tA) * u - off * (sB - sA) / len, at + e)); }
+    at += T; });
+  lockArea(a); fill = { path, j: 1, at: performance.now() }; lastFill = { path: path.map(([x, y]) => [x, y]), gap: R, strokes: 1 };
+  startStroke({ x: path[0][0], y: path[0][1] }, fill.at, false);
 }
+const FILL_AHEAD = 32; // pieces queued ahead of the painting: the fill goes as fast as the brush paints, showing as it goes (owner 8 Dec: it waited, then came all at once)
+function feedFill() { // each frame: more of the fill's way, while the brush keeps up
+  const k = strokes.get('fill'); if (!k) { fill = null; return; }
+  while (k.queued.length < FILL_AHEAD && fill.j < fill.path.length) { const [x, y, t] = fill.path[fill.j++]; moveStroke({ x, y }, fill.at + t); }
+  if (fill.j >= fill.path.length) { liftStroke('fill'); fill = null; }
+}
+const FILL_AIM = 12; // paper px: a drag this long turns the legs half way from the slant to its own way; a tap keeps the slant (no jump between tap and drag)
+function fillSlant(v) { // the legs' way: the slant and the drag's way added as lines (doubled angles), the drag counting more the longer it is
+  const L = Math.hypot(v.x, v.y), d = Math.atan2(v.y, v.x), X = FILL_AIM * Math.cos(2 * FILL_SLANT) + L * Math.cos(2 * d), Y = FILL_AIM * Math.sin(2 * FILL_SLANT) + L * Math.sin(2 * d);
+  return Math.atan2(Y, X) / 2;
+}
+let fill = null, aim = null; // the fill being painted ({ path, j: the next point, at }); the finger choosing a fill's way ({ id, p })
+const filling = () => fill !== null || strokes.has('fill') || aim !== null; // an area is being filled: nothing else paints meanwhile
 let lastFill = null; // the last fill's way, its bands' spacing and how many strokes it took (read by the tests)
 // The outline pictures view: the categories first, each shown by one of its pictures; a category shows its pictures; one starts a new picture with it.
 const CATS = ['princesses', 'frozen', 'unicorns', 'mario', 'spongebob', 'starwars', 'pets', 'farm', 'wild', 'sea', 'garden', 'nature', 'food', 'holidays', 'vehicles', 'space', 'heroes', 'play', 'kids', 'my']; // folders in lib/pages, in this order; my: his own (owner 30 Nov: no names, four of its pictures)
@@ -897,7 +908,7 @@ function pageCard(th, id, onTap, cls) { // th: one small picture, a list of up t
 const ICON_ADD = (c) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(50, 25); c.lineTo(50, 75); c.moveTo(25, 50); c.lineTo(75, 50); c.stroke(); }; // import a picture (drawn on a square canvas, so it stays round and centred)
 const myPages = async () => ((await req('readonly', (s) => s.getAll(), 'mypages')) || []).sort((a, b) => a.time - b.time);
 async function openPages() {
-  if (strokes.size || filling) return; closePop(); pagesView(false);
+  if (strokes.size || filling()) return; closePop(); pagesView(false);
   const mine = await myPages();
   const at = new Map(PAGES.map((q, i) => [q.id, i])), mean = (c) => { const l = shownPages(c); return l.length ? l.reduce((t, q) => t + at.get(q.id), 0) / l.length : 1e9; }; // PAGES runs easiest first
   for (const cat of CATS.filter((c) => c !== 'my').sort((a, b) => mean(a) - mean(b)).concat('my')) { // owner 30 Nov: folders easiest first too, his own last
@@ -1036,7 +1047,7 @@ async function load(id) {
   await setPage(rec.page || null); resetUndo(); return true;
 }
 async function newPicture(page) { // a new picture; page: an outline picture to colour in (OUTLINE)
-  if (strokes.size || filling) return; await save();
+  if (strokes.size || filling()) return; await save();
   blank(); cur = { id: Date.now() }; isChanged = false; guide.src = null; showGuide(); await setPage(page || null); resetUndo(); refresh();
   if (page) changed();
 }
@@ -1083,7 +1094,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // SECTION: LOOP -- each frame: the stroke's airbrush and what it painted shown
 function frame() {
-  for (const [id, k] of [...strokes]) { paintQueued(k, PAINT_SLICE / strokes.size); if (!k.queued.length && !k.lifted) k.s.tick(performance.now()); showStroke(k); if (k.lifted && !k.queued.length) endStroke(id); } // each finger's points, the airbrush, and the end once all is painted
+  if (fill) feedFill();
+  for (const [id, k] of [...strokes]) { paintQueued(k, PAINT_SLICE / strokes.size); if (!k.queued.length && !k.lifted && id !== 'fill') k.s.tick(performance.now()); showStroke(k); if (k.lifted && !k.queued.length) { endStroke(id); if (id === 'fill') refresh(); } } // each finger's points, the airbrush, and the end once all is painted
   requestAnimationFrame(frame);
 }
 (async () => {
@@ -1102,7 +1114,7 @@ window.__cb = { get lastFill() { return lastFill; }, CW, CH, st, undoStack, get 
   tools: () => toolLayout.map((t) => [t.tool, t.rows.flat()]), toolId, brushReady, brushId: () => brushFor && brushFor.id, // the tools and brushes, and the brush ready to paint
   size: () => brush && KritaBrush.sizeOf(brush, assets), opacity: () => brush && brush.opacity.value, speedCurve: () => ({ ...KritaBrush.speedCurve }), speedSettings: () => KritaBrush.speedSettings.map((x) => [...x]), pressureAt: (v) => KritaBrush.pressureAt(v), // the chosen brush's size and opacity now; the speed settings
   brushValue: () => brush && { diameter: brush.tip.gen.diameter, ratio: brush.tip.gen.ratio, spacing: brush.tip.spacing, autoSpacingCoeff: brush.tip.autoSpacingCoeff, opacity: brush.opacity.value, flow: brush.flow.value, spray: !!brush.spray, scatter: !!(brush.scatter.on && (brush.scatterX || brush.scatterY)), density: brush.tip.density, randomness: brush.tip.randomness, dye: !!brush.dye, glaze: !!brush.glaze }, // the brush as made, to compare with the tools page it was chosen on
-  outline: () => ({ id: outline.id, mode: outline.mode, filling, frame: outline.frame }), area: (x, y) => outline.area ? outline.area[Math.round(y) * CW + Math.round(x)] : 0, paper: PAPER, // the outline picture, its mode and areas
+  outline: () => ({ id: outline.id, mode: outline.mode, filling: filling(), frame: outline.frame }), area: (x, y) => outline.area ? outline.area[Math.round(y) * CW + Math.round(x)] : 0, paper: PAPER, // the outline picture, its mode and areas
   count: async () => ((await req('readonly', (s) => s.getAll())) || []).length };
 </script>
 </body></html>
