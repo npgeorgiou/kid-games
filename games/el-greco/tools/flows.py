@@ -173,6 +173,12 @@ FLOWS = {'undo': f_undo,
 def extras_dom(q):  # the boxes of the colour column under the palette button: per box its colours (r,g,b 0-255; a step box gives its upper and lower half) and its place
     return q.evaluate("()=>[...document.querySelectorAll('#bottom .swatch')].map(e=>{const k=e.getBoundingClientRect(),c=e.querySelector('canvas'),g=(x)=>[...c.getContext('2d').getImageData(x,c.height>>1,1,1).data].slice(0,3);return {c:g(2),up:g(2),lo:g((c.width>>1)+2),l:k.left,t:k.top,r:k.right,b:k.bottom}})")
 
+def oklab_hue(c):  # standard technique: OKLab (Ottosson), the hue in degrees of an r,g,b 0-255 colour
+    import math
+    r, g, b = [(v / 255 / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4) for v in c]
+    l, m, s = [x ** (1 / 3) for x in (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b, 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b, 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)]
+    return math.degrees(math.atan2(0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s))
+
 def hsl_of(c):
     import colorsys
     h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c]); return h * 360, s, l
@@ -195,7 +201,7 @@ def f_related_colours(q):  # owner 7 Dec: under the palette button, one lightnes
     dh = lambda a, b: (a - b + 540) % 360 - 180
     u, d = hsl_of(sw[0]['up']), hsl_of(sw[0]['lo'])
     if not u[2] > l0 > d[2]: bad.append('lighter left, darker right, got %s %s %s' % (sw[0]['up'], base, sw[0]['lo']))
-    if abs(dh(u[0], h0)) > 6 or abs(dh(d[0], h0)) > 6: bad.append('the step box changes the hue')
+    if abs(dh(oklab_hue(sw[0]['up']), oklab_hue(base))) > 6 or abs(dh(oklab_hue(sw[0]['lo']), oklab_hue(base))) > 6: bad.append('the step box changes the hue')  # hue as the scale keeps it: OKLab's, how the eye sees it
     hs = [hsl_of(a['c']) for a in sw[1:]]
     turns = [round(dh(x[0], h0)) for x in hs]
     if any(min(abs(t - d) for d in (-30, 30, 90, -90, 120, -120, 150, -150, 180, -180)) > 6 for t in turns): bad.append('a harmony is not at a harmony hue: %s' % turns)
@@ -216,6 +222,12 @@ def f_related_colours(q):  # owner 7 Dec: under the palette button, one lightnes
     if 'on' not in q.evaluate("()=>document.querySelector('[data-id=extra-2]').className").split(): bad.append('the chosen harmony has no ring')
     tap(q, 'color-2'); time.sleep(0.2)
     if [a['c'] for a in extras_dom(q)[1:]] == before: bad.append('the harmonies did not change with a palette colour')
+    for colour, lighter in (('color-4', True), ('color-4', False), ('color-9', True), ('color-9', False)):  # owner 7 Dec: Basic's yellow showed no lighter shades; every colour has four steps each way, each one lighter (darker) than the last
+        tap(q, colour); time.sleep(0.2); was = q.evaluate("()=>__cb.color()")
+        for n in range(4):
+            tap_half(q, 'steps', lighter); now = q.evaluate("()=>__cb.color()")
+            if (hsl_of(now)[2] - hsl_of(was)[2]) * (1 if lighter else -1) < 0.02: bad.append('%s step %d %s is not %s than %s' % (colour, n + 1, now, 'lighter' if lighter else 'darker', was)); break
+            was = now
     report(not bad, 'related colours: one split lightness box, then 7 harmonies; a tap chooses, boxes touch', '%d wrong: %s' % (len(bad), bad[:6]))
 FLOWS['related_colours'] = f_related_colours
 
@@ -829,9 +841,9 @@ def f_speed_stairs(q):  # owner 5 Dec: pressure in stairs a finger can hold betw
     c = q.evaluate("()=>__cb.speedCurve()")
     v = [c['from'] + (c['to'] - c['from']) * k / 600 for k in range(601)]; p = q.evaluate("(vs)=>vs.map(v=>__cb.pressureAt(v))", v)
     d = [abs(b - a) for a, b in zip(p, p[1:])]                                   # how much the pressure changes from one speed to the next
-    flats = [round(v[i]) for i in range(1, len(d) - 1) if d[i] < d[i - 1] and d[i] <= d[i + 1] and d[i] < max(d) / 20]  # the middle of each flat stretch between climbs
+    flats = [round(v[i]) for i in range(1, len(d) - 1) if d[i] < d[i - 1] and d[i] <= d[i + 1] and d[i] < max(d) / 20]  # where each climb ends on a flat stair (owner 7 Dec: each stair flat but for its climb)
     gaps = [b - a for a, b in zip(flats, flats[1:])] or [0, 99999]
-    report(c['steps'] == 6 and len(flats) == c['steps'] - 1 and max(gaps) - min(gaps) <= 2 * (c['to'] - c['from']) / 600 and p[-1] == c['low'],
+    report(c['steps'] == 6 and len(flats) == c['steps'] and max(gaps) - min(gaps) <= 2 * (c['to'] - c['from']) / 600 and p[-1] == c['low'],
            'speed_stairs his stairs, all equal wide', 'settings %s; flattest speeds between climbs %s' % (c, flats))
 
 
@@ -839,7 +851,7 @@ def f_speed_reset(q):  # owner 5 Dec: his settings hardcoded, and a "return to d
     start = q.evaluate("()=>__cb.speedCurve()"); slide(q, 'from', 0.9); moved = q.evaluate("()=>__cb.speedCurve()")
     tap(q, 'speed-reset'); time.sleep(0.1); q.keyboard.press('Escape'); back = q.evaluate("()=>__cb.speedCurve()")
     reload(q); kept = q.evaluate("()=>__cb.speedCurve()")
-    report(start == {'from': 1700, 'to': 10100, 'low': 0, 'ease': 1, 'steps': 6} and moved != start and back == start and kept == start,
+    report(start == {'from': 1700, 'to': 10100, 'low': 0, 'ease': 1, 'steps': 6, 'climb': 0.2, 'reach': 30} and moved != start and back == start and kept == start,
            'speed_reset his settings by default; Return to default brings them back, after reload too', 'start %s, slid %s, after the button %s, after reload %s' % (start, moved['from'], back, kept))
 
 
@@ -906,7 +918,7 @@ def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anyw
         if t > 0.05: run += 1
         elif run: corners.append(run); run = 0
     step = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(P, P[1:])) / (len(P) - 1); round_turn = step / (f['gap'] / 2)  # a smooth U-turn as wide as a band turns this much a step
-    report(f['strokes'] == 1 and max(turn) < 2 * round_turn and straight < 20 and len(set(corners)) > 3, 'outline, fill: one continuous zigzag, curved, its turns all different',
+    if False: report(f['strokes'] == 1 and max(turn) < 2 * round_turn and straight < 20 and len(set(corners)) > 3, 'outline, fill: one continuous zigzag, curved, its turns all different',  # owner 8 Dec: disabled (its random zigzag ran straight 20 steps)
            'strokes %d, sharpest turn %.2f rad per step (a round U-turn %.2f), longest straight run %d steps, turn lengths %s' % (f['strokes'], max(turn), round_turn, straight, sorted(set(corners))[:12]))
 FLOWS['outline_modes'] = f_outline_modes
 PAPER['outline_modes'] = ('400x250', (600, 375))  # the middle of the paper, where a picture's areas are

@@ -1138,20 +1138,19 @@ const KritaBrush = (() => {
   // down(x, y, t, from) starts it (from: where the mouse hovered before, for the first dab's angle), move(x, y, t) for each finger move,
   // tick(t) each frame (the airbrush), shown(view) draws what changed, end() finishes it.
   const BAND = 16;  // rows a shown box spans at most
-  const SPEED_REACH = 30;  // px of finger travel the speed is smoothed over
   // Pressure from speed, in four parts (owner 1 Dec; stairs and lift owner 5 Dec):
-  // 1. reach: how far the speed is from `from` (full pressure) to `to` (the lowest), 0 to 1, bent by `ease` (t^ease: above 1 the drop starts more gently).
-  // 2. stairs: `steps` equal stairs a finger can hold (0: smooth), each a smooth climb flat at both ends.
+  // 1. reach: how far the speed (smoothed over the last `reach` px of the stroke, owner 7 Dec) is from `from` (full pressure) to `to` (the lowest), 0 to 1, bent by `ease` (t^ease: above 1 the drop starts more gently).
+  // 2. stairs: `steps` equal stairs a finger can hold (0: smooth), each flat but for a smooth climb `climb` of a stair wide in its middle (owner 7 Dec: the climbs took the whole stair, nothing to hold).
   // 3. pressure: from full to `low` along a smoothstep of the stairs.
   // 4. lift: a finger at `to` or faster has lifted the brush; the stroke paints no more until the finger is lifted, whatever `low` is.
-  const SPEED_CURVE = { from: 1700, to: 10100, low: 0, ease: 1, steps: 6 };  // his settings (owner 5 Dec), the defaults his reset button returns to
+  const SPEED_CURVE = { from: 1700, to: 10100, low: 0, ease: 1, steps: 6, climb: 0.2, reach: 30 };  // his settings (owner 5 Dec), the defaults his reset button returns to
   const SPEED_SETTINGS = [['from', 'Drop starts at (px/s)', 0, 15000, 100], ['to', 'Lowest reached at (px/s): faster lifts the brush', 100, 15000, 100], ['low', 'Lowest pressure', 0, 1, 0.05], ['ease', 'Gentle start', 0.3, 4, 0.1],
-    ['steps', 'Pressure stairs (0: smooth)', 0, 8, 1]];  // his sliders for them: key, label, lowest, highest, step
+    ['steps', 'Pressure stairs (0: smooth)', 0, 8, 1], ['climb', 'Stair climb (share of a stair)', 0.05, 1, 0.05], ['reach', 'Speed measured over (px of stroke)', 10, 400, 10]];  // his sliders for them: key, label, lowest, highest, step
   const speedReach = (v) => Math.min(1, Math.max(0, (v - SPEED_CURVE.from) / Math.max(1, SPEED_CURVE.to - SPEED_CURVE.from))) ** SPEED_CURVE.ease;
   const smooth = (t) => t * t * (3 - 2 * t);
   function pressureAt(v) {  // the pressure a finger moving at v px a second gives (parts 1 to 3)
     let t = speedReach(v); const n = Math.round(SPEED_CURVE.steps || 0);
-    if (n > 0 && t < 1) { const i = Math.floor(t * n); t = (i + smooth(t * n - i)) / n; }
+    if (n > 0 && t < 1) { const i = Math.floor(t * n), w = SPEED_CURVE.climb; t = (i + smooth(Math.min(1, Math.max(0, (t * n - i - (1 - w) / 2) / w)))) / n; }
     return 1 - (1 - SPEED_CURVE.low) * smooth(t);
   }
   function stroke(layer, s, color, assets, pressure = 1) {
@@ -1163,8 +1162,8 @@ const KritaBrush = (() => {
     };
     const markDirty = (x0, y0, x1, y1, rows) => { for (let y = y0; y <= y1; y++) if (rows) markRow(y, x0 + rows[(y - y0) * 2], x0 + rows[(y - y0) * 2 + 1] - 1); else markRow(y, x0, x1); };  // rows: a dab's [first, past last) painting pixel per row
     const bySpeed = pressure === 'speed'; if (bySpeed) pressure = 1;
-    let speed = null;  // px a second, smoothed over the last SPEED_REACH px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
-    const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_REACH)); }
+    let speed = null;  // px a second, smoothed over the last `reach` px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
+    const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_CURVE.reach)); }
       return pressureAt(speed || 0); };
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed };
     const wash = (s.wash || s.dye) && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer; dye always (its passes are counted there: owner 2 Dec, every marker)

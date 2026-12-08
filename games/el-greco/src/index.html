@@ -4,7 +4,7 @@
 <title>Ελ Γκρέκο</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:none;user-select:none;-webkit-user-select:none}
-.pic{position:absolute;touch-action:none}
+.pic{position:absolute;touch-action:none;visibility:hidden} /* shown once placePaper gives it its place (the page starting showed a bare 300x150 canvas) */
 #paper{box-shadow:0 0.6vh 2.5vh rgba(0,0,0,.45)}
 #lines{pointer-events:none}
 .bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:var(--g)}
@@ -431,7 +431,7 @@ function openPop(anchor, fill, dark) {
   const box = document.createElement('div'); box.className = 'popbox'; box.dataset.level = k; pop.appendChild(box);
   const n0 = buttons.length; fill(box); for (let i = n0; i < buttons.length; i++) buttons[i].inPop = true;
   const r = anchor.getBoundingClientRect(), side = (parent || anchor).getBoundingClientRect(), a = { left: side.left, right: side.right, top: r.top, height: r.height }, p = box.getBoundingClientRect(), g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 10; // a popup sits beside its parent popup's edge, level with its button
-  let x, y; const arrow = document.createElement('div'); arrow.className = 'arrow'; arrow.dataset.level = k; pop.appendChild(arrow);
+  let x, y; const arrow = document.createElement('div'); arrow.className = 'arrow'; arrow.dataset.level = k; pop.insertBefore(arrow, box); // under its popup: only the part sticking out of the popup's edge shows, so a popup moved over its button (kept on screen) hides it
   { const toRight = opensRight(a); x = toRight ? a.right + g * 1.6 : a.left - p.width - g * 1.6; y = Math.min(innerHeight - p.height - g, Math.max(g, a.top + a.height / 2 - p.height / 2)); // every button sits in a column (owner 3 Dec: the palette a column too), so its popup opens to its side; a button on the left opens its popup to its right
     arrow.className = 'arrow ' + (toRight ? 'left' : 'right'); Object.assign(arrow.style, { left: (toRight ? a.right + g * 1.6 : a.left - g * 1.6) + 'px', top: (a.top + a.height / 2) + 'px' }); }
   const fit = Math.min(1, (innerWidth - 2 * g) / p.width, (innerHeight - 2 * g) / p.height); // owner 4 Dec: the palettes popup went past the screen's left edge: every popup stays on screen, shrunk if bigger than it
@@ -682,12 +682,12 @@ function fromHsl([h, s, l]) { const a = s * Math.min(l, 1 - l), f = (n) => { con
 function toHsv([r, g, b]) { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); return [toHsl([r, g, b])[0], mx ? d / mx : 0, mx]; }
 function fromHsv([h, s, v]) { const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; }
 const STEP_LIMIT = 4; // steps either way on a scale
-// The lightness scale (owner 7 Dec): from the master to a darkest (OKLab lightness 0.2) and a lightest (0.85, or the master's own if lighter), in equal steps of how light the eye sees them; the hue and the colourfulness stay (as far as the screen's colours allow).
+// The lightness scale (owner 7 Dec): tints and shades, the master mixed towards white and towards black (standard technique: tints and shades), in equal steps of how light the eye sees them (OKLab lightness), never reaching white or black, so every colour has its steps both ways; the hue and the colourfulness stay (as far as the screen's colours allow).
 const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), unlin = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
 function toLch([r, g, b]) { [r, g, b] = [r, g, b].map(lin); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b), a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q; return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * q, Math.hypot(a, bb), Math.atan2(bb, a)]; }
 function fromLch([L, C, h]) { const a = C * Math.cos(h), b = C * Math.sin(h), l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, q = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3; return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * q]; }
 const inGamut = (c) => c.every((v) => v >= -0.0005 && v <= 1.0005);
-function scaleAt(base, n) { if (!n) return base; const [L, C, h] = toLch(base), t = Math.abs(n) / STEP_LIMIT, L2 = n > 0 ? L + (Math.max(L, 0.85) - L) * t : L + (Math.min(L, 0.2) - L) * t; let C2 = C;
+function scaleAt(base, n) { if (!n) return base; const [L, C, h] = toLch(base), t = Math.abs(n) / (STEP_LIMIT + 1), L2 = n > 0 ? L + (1 - L) * t : L * (1 - t); let C2 = C;
   while (!inGamut(fromLch([L2, C2, h])) && C2 > 0.001) C2 *= 0.97;
   return fromLch([L2, C2, h]).map((v) => unlin(Math.max(0, Math.min(1, v)))); }
 let scalePlace = 0, master = colorOf(st.color);
@@ -745,7 +745,7 @@ function placePaper() {
   const Z = zoom; Z.z = Math.min(ZOOM_MAX, Math.max(1, Z.z)); Z.x = Math.min(0, Math.max(Z.aw * (1 - Z.z), Z.x)); Z.y = Math.min(0, Math.max(Z.ah * (1 - Z.z), Z.y));
   const k = Z.s * Z.z, L = Z.ax + Z.x - Z.rx * k, T = Z.ay + Z.y - Z.ry * k, w = CW * k, h = CH * k; // the whole paper at this zoom
   const cut = 'inset(' + [Z.ay - T, L + w - Z.ax - Z.aw, T + h - Z.ay - Z.ah, Z.ax - L].map((v) => v + 'px').join(' ') + ')'; // only its place on the screen shows
-  for (const el of [view, linesCv]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut });
+  for (const el of [view, linesCv]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', clipPath: cut, visibility: 'visible' });
   updateCursor();
 }
 function zoomAt(mx, my, z, tx = mx, ty = my) { const Z = zoom, u = (mx - Z.ax - Z.x) / Z.z, v = (my - Z.ay - Z.y) / Z.z; Z.z = Math.min(ZOOM_MAX, Math.max(1, z)); Z.x = tx - Z.ax - u * Z.z; Z.y = ty - Z.ay - v * Z.z; placePaper(); } // the point at (mx, my) goes to (tx, ty)
