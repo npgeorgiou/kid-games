@@ -2424,13 +2424,13 @@ function bucketFill(p, slant) { // part 4, bucket: the brush chosen paints the w
     const i = Math.floor((X * nx + Y * ny - t0) / BW), s = X * ux + Y * uy, l = bands.get(i); if (l) { l[0] = Math.min(l[0], s); l[1] = Math.max(l[1], s); } else bands.set(i, [s, s]); }
   const extent = (t) => { let i = Math.floor((t - t0) / BW); for (let k = 0; !bands.has(i) && k < 4 * bands.size; k++) i += k % 2 ? k : -k; return bands.get(i) || [0, 0]; }; // the nearest band with area
   const across = []; // where the hand turns, across: each turn this far on, so the legs overlap and the area is covered (owner 8 Dec: a fill fills)
-  for (let t = t0 + R * 0.5; ; t += R * (0.4 + 0.1 * Math.random())) { across.push(Math.min(t, t1)); if (t >= t1 - R * 0.3) break; }
+  for (let t = t0 + R * 0.5; ; t += R * (0.65 + 0.15 * Math.random())) { across.push(Math.min(t, t1)); if (t >= t1 - R * 0.3) break; }
   const reach = (ta, tb) => { let lo = Infinity, hi = -Infinity; for (let t = ta; t <= tb + 1e-6; t += BW / 2) { const [s0, s1] = extent(t); lo = Math.min(lo, s0); hi = Math.max(hi, s1); } return [lo, hi]; }; // the area's ends along the legs that meet there
   const turns = across.map((t, k) => { const [s0, s1] = reach(across[Math.max(0, k - 1)], across[Math.min(across.length - 1, k + 1)]), past = R * (0.2 + 0.4 * Math.random()); return [k % 2 ? s1 + past : s0 - past, t]; }); // each turn past the edge, by a little more or less
   if (turns.length < 2) turns.push([turns[0][0] + R, turns[0][1]]);
   const path = [], pt = (sA, t, at) => [sA * ux + t * nx, sA * uy + t * ny, at]; let at = 0;
   turns.forEach(([sA, tA], k) => { const next = turns[k + 1]; if (!next) { path.push(pt(sA, tA, at)); return; }
-    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = 120 + len / 1.5, bow = len * 0.05 * (0.7 + 0.6 * Math.random()); // ms: a leg's time, a longer leg a little faster
+    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = 100 + len / 2, bow = len * 0.05 * (0.7 + 0.6 * Math.random()); // ms: a leg's time, a longer leg a little faster
     for (let e = 0; e < T; e += 4) { const u = (1 - Math.cos(Math.PI * e / T)) / 2; // slow at the turns, fastest in the middle
       path.push(pt(sA + (sB - sA) * u, tA + (tB - tA) * u - bow * Math.sin(Math.PI * u), at + e)); } // every leg bowed up and to the left, round a right wrist below and right of it (owner 8 Dec, his picture): a curved zigzag, sharp turns, no loops
     at += T; });
