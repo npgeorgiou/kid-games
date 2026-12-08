@@ -162,11 +162,11 @@ const SPEED_KEY = 'coloring-book-speed'; // his speed settings, kept on this PC 
 const SPEED_DEFAULT = { ...KritaBrush.speedCurve }; // owner 5 Dec: his settings are the defaults, the reset button returns to them
 try { Object.assign(KritaBrush.speedCurve, JSON.parse(localStorage.getItem(SPEED_KEY)) || {}); } catch (e) { /* none kept yet */ }
 const FILL_KEY = 'coloring-book-fill'; // his fill settings, kept on this PC (owner 8 Dec: settings to set the fill himself)
-const FILL = { slant: 65, gap: 0.65, gapVary: 0.15, time: 80, perPx: 0.33, bow: 0.05, past: 0.2, pastVary: 0.4 }, FILL_DEFAULT = { ...FILL };
-const FILL_SETTINGS = [['slant', 'Fill: legs up from flat (degrees)', 0, 180, 5], ['gap', 'Fill: legs apart (brush radii)', 0.1, 2, 0.05], ['gapVary', 'Fill: legs apart varies by (radii)', 0, 1, 0.05],
+const HAND = { slant: 65, gap: 0.65, gapVary: 0.15, time: 80, perPx: 0.33, bow: 0.05, past: 0.2, pastVary: 0.4 }, FILL_DEFAULT = { ...HAND };
+const FILL_SETTINGS = [['slant', 'Fill: legs up from flat (degrees)', 0, 180, 5], ['gap', 'Fill: zigzag turns apart, from one turn to the next across (brush radii)', 0.1, 2, 0.05], ['gapVary', 'Fill: turns apart varies by (radii)', 0, 1, 0.05],
   ['time', 'Fill: leg time (ms)', 20, 500, 10], ['perPx', 'Fill: more leg time per px of leg (ms)', 0, 2, 0.05], ['bow', 'Fill: leg bow (share of its length, minus bows the other way)', -0.2, 0.2, 0.01],
   ['past', 'Fill: turns past the edge (brush radii)', -0.5, 1.5, 0.05], ['pastVary', 'Fill: turns past the edge vary by (radii)', 0, 1, 0.05]]; // key, label, lowest, highest, step
-try { Object.assign(FILL, JSON.parse(localStorage.getItem(FILL_KEY)) || {}); } catch (e) { /* none kept yet */ }
+try { Object.assign(HAND, JSON.parse(localStorage.getItem(FILL_KEY)) || {}); } catch (e) { /* none kept yet */ }
 
 // SECTION: PAPER -- the layer of paint on plain paper, or on the guide picture, as they show (standard technique: an RGBA layer over the background, as Krita shows a layer)
 const view = document.getElementById('paper'); view.width = CW; view.height = CH;
@@ -412,14 +412,14 @@ const exitBtn = makeBtn(right, 'exit', (c) => (delArmed === exitBtn ? icon('chec
 const speedBtn = makeBtn(right, 'speed', icon('gear-six', '#3a2a1a'), () => openPop(speedBtn, (box) => { // his speed settings, kept on this PC (owner 3 Dec), and the export
   const sc = KritaBrush.speedCurve, grid = document.createElement('div'); grid.className = 'speed'; box.appendChild(grid);
   const sliders = () => { grid.replaceChildren();
-    for (const [list, o, key, pre] of [[KritaBrush.speedSettings, sc, SPEED_KEY, 'speed-'], [FILL_SETTINGS, FILL, FILL_KEY, 'fill-']]) for (const [k, label, min, max, step] of list) {
+    for (const [list, o, key, pre] of [[KritaBrush.speedSettings, sc, SPEED_KEY, 'speed-'], [FILL_SETTINGS, HAND, FILL_KEY, 'fill-']]) for (const [k, label, min, max, step] of list) {
       const l = document.createElement('span'), r = document.createElement('input'), v = document.createElement('span'); l.textContent = label; r.type = 'range'; r.dataset.id = pre + k; Object.assign(r, { min, max, step, value: o[k] }); v.textContent = o[k];
       r.oninput = () => { o[k] = +r.value; v.textContent = r.value; try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) { /* not kept: this PC's storage is off */ } };
       grid.append(l, r, v);
     } };
   sliders();
   const reset = box.appendChild(document.createElement('button')); reset.className = 'copy'; reset.dataset.id = 'speed-reset'; reset.textContent = 'Return to default'; // owner 5 Dec
-  reset.addEventListener('pointerdown', (e) => { e.preventDefault(); Object.assign(sc, SPEED_DEFAULT); Object.assign(FILL, FILL_DEFAULT); try { localStorage.removeItem(SPEED_KEY); localStorage.removeItem(FILL_KEY); } catch (err) { /* this PC's storage is off */ } sliders(); });
+  reset.addEventListener('pointerdown', (e) => { e.preventDefault(); Object.assign(sc, SPEED_DEFAULT); Object.assign(HAND, FILL_DEFAULT); try { localStorage.removeItem(SPEED_KEY); localStorage.removeItem(FILL_KEY); } catch (err) { /* this PC's storage is off */ } sliders(); });
   const arr = box.appendChild(document.createElement('button')); arr.className = 'copy'; arr.dataset.id = 'arrange'; const arrText = () => { arr.textContent = 'Move and delete brushes: ' + (arranging ? 'on' : 'off'); }; arrText(); // owner 7 Dec
   arr.addEventListener('pointerdown', (e) => { e.preventDefault(); arranging = !arranging; try { localStorage.setItem(ARRANGE_KEY, arranging ? '1' : '0'); } catch (err) { /* this PC's storage is off */ } arrText(); });
   const mk = box.appendChild(document.createElement('button')); mk.className = 'copy'; mk.dataset.id = 'make-pictures'; mk.textContent = 'Make brush pictures'; mk.addEventListener('pointerdown', (e) => { e.preventDefault(); closePop(); makePictures(); }); // owner 5 Dec: he makes the brush pictures himself
@@ -864,28 +864,27 @@ function bucketFill(p, slant) { // part 4, bucket: the brush chosen paints the w
     const i = Math.floor((X * nx + Y * ny - t0) / BW), s = X * ux + Y * uy, l = bands.get(i); if (l) { l[0] = Math.min(l[0], s); l[1] = Math.max(l[1], s); } else bands.set(i, [s, s]); }
   const extent = (t) => { let i = Math.floor((t - t0) / BW); for (let k = 0; !bands.has(i) && k < 4 * bands.size; k++) i += k % 2 ? k : -k; return bands.get(i) || [0, 0]; }; // the nearest band with area
   const across = []; // where the hand turns, across: each turn this far on, so the legs overlap and the area is covered (owner 8 Dec: a fill fills)
-  for (let t = t0 + R * 0.5; ; t += R * Math.max(0.05, FILL.gap + FILL.gapVary * Math.random())) { across.push(Math.min(t, t1)); if (t >= t1 - R * 0.3) break; }
+  for (let t = t0 + R * 0.5; ; t += R * Math.max(0.05, HAND.gap + HAND.gapVary * Math.random())) { across.push(Math.min(t, t1)); if (t >= t1 - R * 0.3) break; }
   const reach = (ta, tb) => { let lo = Infinity, hi = -Infinity; for (let t = ta; t <= tb + 1e-6; t += BW / 2) { const [s0, s1] = extent(t); lo = Math.min(lo, s0); hi = Math.max(hi, s1); } return [lo, hi]; }; // the area's ends along the legs that meet there
-  const turns = across.map((t, k) => { const [s0, s1] = reach(across[Math.max(0, k - 1)], across[Math.min(across.length - 1, k + 1)]), past = R * (FILL.past + FILL.pastVary * Math.random()); return [k % 2 ? s1 + past : s0 - past, t]; }); // each turn past the edge, by a little more or less
+  const turns = across.map((t, k) => { const [s0, s1] = reach(across[Math.max(0, k - 1)], across[Math.min(across.length - 1, k + 1)]), past = R * (HAND.past + HAND.pastVary * Math.random()); return [k % 2 ? s1 + past : s0 - past, t]; }); // each turn past the edge, by a little more or less
   if (turns.length < 2) turns.push([turns[0][0] + R, turns[0][1]]);
   const path = [], pt = (sA, t, at) => [sA * ux + t * nx, sA * uy + t * ny, at]; let at = 0;
   turns.forEach(([sA, tA], k) => { const next = turns[k + 1]; if (!next) { path.push(pt(sA, tA, at)); return; }
-    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = FILL.time + len * FILL.perPx, bow = len * FILL.bow * (0.7 + 0.6 * Math.random()); // ms: a leg's time, a longer leg a little faster
+    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = HAND.time + len * HAND.perPx, bow = len * HAND.bow * (0.7 + 0.6 * Math.random()); // ms: a leg's time, a longer leg a little faster
     for (let e = 0; e < T; e += 4) { const u = (1 - Math.cos(Math.PI * e / T)) / 2; // slow at the turns, fastest in the middle
       path.push(pt(sA + (sB - sA) * u, tA + (tB - tA) * u - bow * Math.sin(Math.PI * u), at + e)); } // every leg bowed up and to the left, round a right wrist below and right of it (owner 8 Dec, his picture): a curved zigzag, sharp turns, no loops
     at += T; });
   lockArea(a); fill = { path, j: 1, at: performance.now() }; lastFill = { path: path.map(([x, y]) => [x, y]), gap: R, strokes: 1 };
   startStroke({ x: path[0][0], y: path[0][1] }, fill.at, false);
 }
-const FILL_AHEAD = 32; // pieces queued ahead of the painting: the fill goes as fast as the brush paints, showing as it goes (owner 8 Dec: it waited, then came all at once)
-function feedFill() { // each frame: more of the fill's way, while the brush keeps up
+function feedFill() { // each frame: the fill's way as far as the hand has got by now, so it moves as a hand does: still at each turn, fastest mid-leg (owner 8 Dec)
   const k = strokes.get('fill'); if (!k) { fill = null; return; }
-  while (k.queued.length < FILL_AHEAD && fill.j < fill.path.length) { const [x, y, t] = fill.path[fill.j++]; moveStroke({ x, y }, fill.at + t); }
+  const now = performance.now() - fill.at; while (fill.j < fill.path.length && fill.path[fill.j][2] <= now) { const [x, y, t] = fill.path[fill.j++]; moveStroke({ x, y }, fill.at + t); }
   if (fill.j >= fill.path.length) { liftStroke('fill'); fill = null; }
 }
 const FILL_AIM = 12; // paper px: a drag this long turns the legs half way from the slant to its own way; a tap keeps the slant (no jump between tap and drag)
 function fillSlant(v) { // the legs' way: the slant and the drag's way added as lines (doubled angles), the drag counting more the longer it is
-  const L = Math.hypot(v.x, v.y), d = Math.atan2(v.y, v.x), a = -FILL.slant * Math.PI / 180, X = FILL_AIM * Math.cos(2 * a) + L * Math.cos(2 * d), Y = FILL_AIM * Math.sin(2 * a) + L * Math.sin(2 * d); // the slant from his settings (up to the right)
+  const L = Math.hypot(v.x, v.y), d = Math.atan2(v.y, v.x), a = -HAND.slant * Math.PI / 180, X = FILL_AIM * Math.cos(2 * a) + L * Math.cos(2 * d), Y = FILL_AIM * Math.sin(2 * a) + L * Math.sin(2 * d); // the slant from his settings (up to the right)
   return Math.atan2(Y, X) / 2;
 }
 let fill = null, aim = null; // the fill being painted ({ path, j: the next point, at }); the finger choosing a fill's way ({ id, p })
