@@ -1,6 +1,6 @@
 # Σαλιγκαροδρομίες
 
-Two snails race along a garden path. Each player draws lines on their own board through edge-touching tiles that share a colour or a picture; on release the tiles melt and the snail moves (colour 1 step per tile, picture 2, both 3). Every line uses a pencil; you start with one and a new one drops in every second, up to 3. First snail to the finish wins. Two players on one touchscreen, or one player against the computer (three speeds). Rules: `design.md`.
+Two snails race along a garden path. Each player draws lines on their own board through edge-touching tiles that share a colour or a picture; on release the tiles melt and the snail moves (colour 1 step per tile, picture 2, both 3). Every line uses a pencil; you start with one and a new one drops in every 2 seconds, up to 3. First snail to the finish wins. Two players on one touchscreen, or one player against the computer (three speeds). Rules: `design.md`.
 
 ## Files
 - `design.md`: the design doc.
@@ -13,7 +13,7 @@ Two snails race along a garden path. Each player draws lines on their own board 
 `python3 tools/harness.py flows` (the push check runs it).
 
 ## Now
-Prototype of the core race: boards, lines (also while tiles fall), melting and refilling, sparks, snails, computer player (3 speeds) with a pointing hand, pencils (start 1, +1 a second, up to 3), pause, exit, replay. Race is 120 steps.
+Prototype of the core race: boards, lines (also while tiles fall), melting and refilling, sparks, snails, computer player (3 speeds) with a pointing hand, pencils (start 1, +1 every 2 seconds, up to 3), pause, exit, replay. Race is 120 steps.
 
 ## Open
 - Owner to pick rewards for long lines and for a line spanning a full row or column (ideas given in chat).

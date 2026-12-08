@@ -45,7 +45,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 - Let go with 2 or more tiles: the tiles melt, a colour line moves the snail 1 step per tile, a picture line 2 steps per tile; a line matching both colour and picture counts as both, 3 steps per tile (owner). Let go with 1 tile: nothing happens.
 - Tiles above fall into the holes; new tiles fall in from the top to fill the board (owner).
 - If a board has no line of 2, it shuffles itself (new).
-- Pencils (owner): each player starts with 1 pencil; a new one drops in every second, up to 3 slots beside the board. Every line uses one pencil. With no pencils the board does not take lines and the pencils shake.
+- Pencils (owner): each player starts with 1 pencil; a new one drops in every 2 seconds, up to 3 slots beside the board. Every line uses one pencil. With no pencils the board does not take lines and the pencils shake.
 - Lines can be drawn while tiles fall (owner): falling tiles can't be touched until they land.
 - The computer's finger is a pointing hand on its board (owner).
 - The track is 120 steps long (owner: races must last longer).

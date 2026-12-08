@@ -34,12 +34,12 @@
       tiles melt, the ones above fall, new ones fall in from the top (standard match-3 gravity refill).
       Lines can be drawn while tiles fall, through the tiles that have landed.
    3. Race: the first snail to reach the end of the path (STEPS) wins. Each line uses a pencil; a player starts with one
-      and a new one drops in every second, up to the slots beside the board (energy refill, as in mobile games).
+      and a new one drops in every 2 seconds, up to the slots beside the board (energy refill, as in mobile games).
       The computer player draws lines on a timer, by the same pencil rule. */
 
 // SECTION: SETTINGS -- numbers from design.md
 const N = 6, KINDS = 4, STEPS = 120, MIN_LINE = 2;
-const PENCILS = 3, PENCIL_START = 1, PENCIL_EVERY_MS = 1000, PENCIL_DROP_MS = 350;   // every line uses a pencil; start with one, a new one drops in every second, at most PENCILS
+const PENCILS = 3, PENCIL_START = 1, PENCIL_EVERY_MS = 2000, PENCIL_DROP_MS = 350;   // every line uses a pencil; start with one, a new one drops in every second, at most PENCILS
 const STEP_VALUE = { colour: 1, picture: 2, both: 3 };
 const COMPUTER = { slow: { every: 6000, longest: 3 }, middle: { every: 4500, longest: 4 }, fast: { every: 3000, longest: 6 } };
 const COLOURS = ['#e8595a', '#f2b632', '#3d9ee6', '#9b64d8'];
