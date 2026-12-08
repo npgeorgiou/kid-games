@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6e5a48;touch-action:n
 .btn canvas{width:100%;height:100%;display:block;pointer-events:none}
 .btn.on{background:#fff8ea;outline:calc(var(--b)*0.07) solid #f4b43a}
 .pot,.swatch{border-radius:0;box-shadow:none}
-#bottom{gap:0}#right .btn.group{margin-top:var(--gm)} /* owner 5 Dec: groups set apart by a bigger gap (owner 8 Dec: what is left of the paper's height, set in layout) */
+#bottom{gap:0}#right .btn{width:var(--lb);height:var(--lb)}#right .btn.group{margin-top:var(--gm)} /* owner 5 Dec: groups set apart by a bigger gap (owner 8 Dec: what is left of the paper's height, set in layout) */
 .pot.on,.swatch.on{outline:none;background:none;z-index:2}.pot.on::after,.swatch.on::after{content:'';position:absolute;inset:0;border:calc(var(--g)*0.7) solid #f4b43a;pointer-events:none} /* the chosen colour's ring, inside its own box */.btn.chosen{outline:calc(var(--b)*0.07) solid #f4b43a}/* owner 23 Nov 10:27: the chosen bucket stays level, ringed in near-white, which stands out on the brown; owner 4 Dec: the chosen tool and brush in the menus ringed in the chosen buttons' yellow (.btn.on) */
 .hide{display:none!important}
 #pickpeek{position:fixed;width:96px;height:96px;border-radius:50%;border:5px solid #f4ecdc;box-shadow:0 0 0 2px #3a2a1a,0 4px 12px rgba(0,0,0,.4);pointer-events:none;z-index:6}
@@ -614,7 +614,7 @@ const rectDraw = (colour, share) => (c) => { const w = c.canvas.width, h = c.can
 let pots = [];
 function makePots() {
   for (const b of pots) { b.remove(); const i = buttons.findIndex((o) => o.b === b); if (i >= 0) buttons.splice(i, 1); }
-  pots = colorsNow().map((col, i) => makeBtn(bottom, 'color-' + i, rectDraw(() => rgbS(colorOf(i)), () => (i === st.color ? st.load : 3) / 3), () => { // a plain rectangle of the colour, filled sideways a third, two thirds or full (owner 7 Dec, was a bucket filled upwards, owner 21 Nov)
+  pots = colorsNow().map((col, i) => makeBtn(bottom, 'color-' + i, rectDraw(() => rgbS(colorOf(i)), () => (colorOf(i) === master ? st.load : 3) / 3), () => { // a plain rectangle of the colour, filled sideways a third, two thirds or full (owner 7 Dec, was a bucket filled upwards, owner 21 Nov)
     if (st.color === i) st.load = st.load % 3 + 1; st.color = i; newMaster(colorOf(i)); refresh(); // owner 7 Dec: a tap on the chosen colour goes round its amounts (no holding); owner 21 Nov: another colour keeps the paint amount
   }, 'pot'));
   for (const b of pots) bottom.insertBefore(b, palBtn);
@@ -732,7 +732,7 @@ makeBtn(bottom, 'steps', (c) => { // the lightness box split by a vertical line,
   [1, -1].forEach((dir, half) => { c.fillStyle = rgbS(scaleAt(master, Math.max(-STEP_LIMIT, Math.min(STEP_LIMIT, scalePlace + dir)))); c.fillRect(half * w / 2, 0, w / 2, h); });
   c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(w / 2 - 1, 0, 2, h);
 }, (e) => { const r = e.currentTarget.getBoundingClientRect(); stepBy(e.clientX < r.left + r.width / 2 ? 1 : -1); }, 'swatch');
-for (let at = 0; at < EXTRA_COUNT; at++) makeBtn(bottom, 'extra-' + at, rectDraw(() => rgbS(related[at]), () => (related[at] === st.picked ? st.load : 3) / 3), () => { // a tap on the chosen harmony goes round its amounts, as a palette colour does
+for (let at = 0; at < EXTRA_COUNT; at++) makeBtn(bottom, 'extra-' + at, rectDraw(() => rgbS(related[at]), () => (related[at] === master ? st.load : 3) / 3), () => { // a tap on the chosen harmony goes round its amounts, as a palette colour does
   if (st.color === 'pick' && st.picked === related[at]) st.load = st.load % 3 + 1; newMaster(related[at]); st.picked = related[at]; st.color = 'pick'; refresh(); }, 'swatch');
 // The right-hand column in groups, a bigger gap between them (owner 4 Dec: a better order): the settings at the top right (owner 3 Dec); painting; the page; undo; the pictures
 guideBtn.classList.add('hide'); modeBtn.classList.add('hide'); // owner 5 Dec: the add-picture button hidden, its room to the others; the modes button shows with an outline page
@@ -749,9 +749,10 @@ function layout() {
   Object.assign(zoom, { ax, ay, aw: rw * s, ah: rh * s, rx, ry, s, z: 1, x: 0, y: 0 }); placePaper();
   Object.assign(bottom.style, { top: Math.round(ay) + 'px', bottom: vh - Math.round(ay + rh * s) + 'px' });
   const shown = [...right.children].filter((x) => !x.classList.contains('hide')), groups = shown.filter((x) => x.classList.contains('group')).length; // owner 8 Dec: the buttons as tall as the paper, as the colours are:
-  const between = groups ? (rh * s - shown.length * b - (shown.length - 1) * g) / groups : 0; // the first at its top, the last at its bottom, the room left shared by the gaps between the groups
-  if (between >= 0) { Object.assign(right.style, { top: Math.round(ay) + 'px', bottom: vh - Math.round(ay + rh * s) + 'px' }); root.setProperty('--gm', between + 'px'); }
-  else { Object.assign(right.style, { top: '0', bottom: '0' }); root.setProperty('--gm', 3 * g + 'px'); } // a paper too low for them: in the screen's middle, as before
+  const m = shown.length, room = rh * s - (m - 1) * g; let lb = b, between = groups ? (room - m * b) / groups : 0; // the first at its top, the last at its bottom, the room left shared by the gaps between the groups
+  if (between < 3 * g) { lb = Math.floor((room - groups * 3 * g) / m); between = groups ? (room - m * lb) / groups : 0; } // too little room for the groups' gaps: the buttons a little smaller
+  if (lb >= 0.6 * b) { Object.assign(right.style, { top: Math.round(ay) + 'px', bottom: vh - Math.round(ay + rh * s) + 'px' }); root.setProperty('--gm', between + 'px'); root.setProperty('--lb', lb + 'px'); }
+  else { Object.assign(right.style, { top: '0', bottom: '0' }); root.setProperty('--gm', 3 * g + 'px'); root.setProperty('--lb', b + 'px'); } // a paper far too low for them: in the screen's middle, as before
   closePop(); refresh();
 }
 addEventListener('resize', layout);
@@ -779,7 +780,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
  3. Paint is kept inside one area: whatever a stroke paints outside the mask is put back as it was (keepInside, STROKE).
     The mask is the area plus the line pixels next to it (so no white gap shows between paint and line).
  4. Three modes (owner 3 Dec): free, a stroke paints anywhere under the lines; lock, a stroke locks the area it starts in; bucket, a tap paints the whole area
-    with the brush chosen, as a right hand would: one zigzag at the chosen size, its legs along the slant (or the way he drags), not solid, one undo step.
+    with the brush chosen, as a right hand would: one curved zigzag at the chosen size covering it, its legs along the slant (or the way he drags), one undo step.
  A new brush only has to be driven by startStroke / moveStroke / endStroke; nothing here changes. */
 const PAGES = /*%PAGES%*/[]; // { id: 'folder/name', cat: its folder, src: the page }, built into the game by build.py from lib/pages, easiest first in each folder
 const LINE_DARK = 200; // darker than this is line (a little generous, so a thin line scaled down stays closed)
@@ -847,8 +848,8 @@ function lockArea(a) { // part 3: the mask becomes area a (made only when a diff
   clip = outline.mask;
 }
 function bucketFill(p, slant) { // part 4, bucket: the brush chosen paints the whole area as a right hand colours it (owner 8 Dec, his picture owner-shots/2026-12-08-fill-hand.png):
-  // one zigzag stroke moving across the area, its legs along the slant from edge to edge, each a little off the last, so the paint is not solid; along each leg the hand
-  // speeds up to the middle and slows to a stop at each turn (standard technique: a minimum-jerk-like ease, 1 - cos); legs bow a little, as round the wrist.
+  // one zigzag stroke moving across the area, its legs along the slant from edge to edge, overlapping so the whole area is covered; along each leg the hand
+  // speeds up to the middle and slows to a stop at each turn (standard technique: a minimum-jerk-like ease, 1 - cos); every leg bows the same way, as round the wrist.
   const a = areaAt(p); if (!a || filling()) return;
   const b = outline.box[a], area = outline.area, R = radius(st.size), BW = Math.max(1, R / 2);
   const ux = Math.cos(slant), uy = Math.sin(slant), nx = -uy, ny = ux; // along the legs, and across them (the way the zigzag moves)
@@ -857,15 +858,16 @@ function bucketFill(p, slant) { // part 4, bucket: the brush chosen paints the w
   for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) { if (area[Y * CW + X] !== a) continue;
     const i = Math.floor((X * nx + Y * ny - t0) / BW), s = X * ux + Y * uy, l = bands.get(i); if (l) { l[0] = Math.min(l[0], s); l[1] = Math.max(l[1], s); } else bands.set(i, [s, s]); }
   const extent = (t) => { let i = Math.floor((t - t0) / BW); for (let k = 0; !bands.has(i) && k < 4 * bands.size; k++) i += k % 2 ? k : -k; return bands.get(i) || [0, 0]; }; // the nearest band with area
-  const turns = []; // where the hand turns: at one edge, then the other, each a little further across
-  for (let t = t0 + R * 0.5, k = 0; ; k++) { const [s0, s1] = extent(Math.min(t, t1)), past = R * (-0.2 + 0.7 * Math.random()); turns.push([k % 2 ? s1 + past : s0 - past, Math.min(t, t1)]);
-    if (t >= t1 - R * 0.3) break; t += R * (1 + 0.4 * Math.random()); } // owner 8 Dec: not solid, a gap now and then between the legs
+  const across = []; // where the hand turns, across: each turn this far on, so the legs overlap and the area is covered (owner 8 Dec: a fill fills)
+  for (let t = t0 + R * 0.5; ; t += R * (0.4 + 0.1 * Math.random())) { across.push(Math.min(t, t1)); if (t >= t1 - R * 0.3) break; }
+  const reach = (ta, tb) => { let lo = Infinity, hi = -Infinity; for (let t = ta; t <= tb + 1e-6; t += BW / 2) { const [s0, s1] = extent(t); lo = Math.min(lo, s0); hi = Math.max(hi, s1); } return [lo, hi]; }; // the area's ends along the legs that meet there
+  const turns = across.map((t, k) => { const [s0, s1] = reach(across[Math.max(0, k - 1)], across[Math.min(across.length - 1, k + 1)]), past = R * (0.2 + 0.4 * Math.random()); return [k % 2 ? s1 + past : s0 - past, t]; }); // each turn past the edge, by a little more or less
   if (turns.length < 2) turns.push([turns[0][0] + R, turns[0][1]]);
-  const path = [], pt = (sA, t, at) => [sA * ux + t * nx, sA * uy + t * ny, at], bowWay = 1; let at = 0;
+  const path = [], pt = (sA, t, at) => [sA * ux + t * nx, sA * uy + t * ny, at]; let at = 0;
   turns.forEach(([sA, tA], k) => { const next = turns[k + 1]; if (!next) { path.push(pt(sA, tA, at)); return; }
-    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = 100 + len / 2.5, bow = bowWay * len * 0.04 * (0.6 + 0.8 * Math.random()); // ms: a leg's time, a longer leg a little faster
-    for (let e = 0; e < T; e += 4) { const u = (1 - Math.cos(Math.PI * e / T)) / 2, off = bow * Math.sin(Math.PI * u); // slow at the turns, fastest in the middle
-      path.push(pt(sA + (sB - sA) * u + off * (tB - tA) / len, tA + (tB - tA) * u - off * (sB - sA) / len, at + e)); }
+    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = 120 + len / 1.5, bow = len * 0.05 * (0.7 + 0.6 * Math.random()); // ms: a leg's time, a longer leg a little faster
+    for (let e = 0; e < T; e += 4) { const u = (1 - Math.cos(Math.PI * e / T)) / 2; // slow at the turns, fastest in the middle
+      path.push(pt(sA + (sB - sA) * u, tA + (tB - tA) * u - bow * Math.sin(Math.PI * u), at + e)); } // every leg bowed up and to the left, round a right wrist below and right of it (owner 8 Dec, his picture): a curved zigzag, sharp turns, no loops
     at += T; });
   lockArea(a); fill = { path, j: 1, at: performance.now() }; lastFill = { path: path.map(([x, y]) => [x, y]), gap: R, strokes: 1 };
   startStroke({ x: path[0][0], y: path[0][1] }, fill.at, false);

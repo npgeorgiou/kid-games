@@ -194,7 +194,7 @@ def f_related_colours(q):  # owner 7 Dec: under the palette button, one lightnes
         sw = extras_dom(q)
         if len(sw) != 8: bad.append('%dx%d: %d boxes, not 8' % (w, h, len(sw))); continue
         if any(a['t'] < 0 or a['b'] > h or a['r'] > w for a in sw): bad.append('%dx%d: a box is off the screen' % (w, h))
-        if any(abs(sw[i]['b'] - sw[i + 1]['t']) > 1 for i in range(7)): bad.append('%dx%d: the boxes do not touch' % (w, h))
+        if any(abs(sw[i]['b'] - sw[i + 1]['t']) > 1 for i in range(1, 7)) or not 1 < sw[1]['t'] - sw[0]['b'] < 12: bad.append('%dx%d: the harmonies do not touch, or no line under the lightness box' % (w, h))
         if sw[1]['r'] - sw[1]['l'] < 1.5 * (sw[1]['b'] - sw[1]['t']): bad.append('%dx%d: the boxes are not wide rectangles' % (w, h))
     tap(q, 'color-6'); time.sleep(0.2)
     base = q.evaluate("()=>__cb.color()"); h0, s0, l0 = hsl_of(base); sw = extras_dom(q)
@@ -905,7 +905,7 @@ def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anyw
     pts = q.evaluate("([A,B,ox,oy])=>{const a=[],b=[];for(let y=0;y<__cb.CH;y+=5)for(let x=0;x<__cb.CW;x+=5){const k=__cb.area(x,y);if(k===A)a.push([x+ox,y+oy]);else if(k===B)b.push([x+ox,y+oy]);}return[a,b]}",
                      [area(xa, y), area(xb, y), q.ox, q.oy])
     cover = sum(painted(q, *c) for c in pts[0]) / max(1, len(pts[0])); spill = sum(painted(q, *c) for c in pts[1])
-    report(cover >= 0.6 and spill == 0 and sizes == {round(chosen)}, 'outline, fill: a tap colours its area at the chosen size as a hand does (owner 8 Dec: not solid), nothing outside',
+    report(cover >= 0.97 and spill == 0 and sizes == {round(chosen)}, 'outline, fill: a tap fills its whole area at the chosen size, nothing outside',
            'area covered %.0f%%, painted in the other area %d, brush sizes while filling %s (chosen %d)' % (cover * 100, spill, sorted(sizes), chosen))
     # owner 4 Dec: "your color fill strokes are too regular and parallel ... continuous zig zag motions, that are also a bit irregular, not a mechanical zig zag with always same corner radius and line curve (curve, not straight zig zag lines)"
     f = q.evaluate("()=>__cb.lastFill"); P = f['path']
