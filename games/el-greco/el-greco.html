@@ -1727,9 +1727,9 @@ const SPEED_KEY = 'coloring-book-speed'; // his speed settings, kept on this PC 
 const SPEED_DEFAULT = { ...KritaBrush.speedCurve }; // owner 5 Dec: his settings are the defaults, the reset button returns to them
 try { Object.assign(KritaBrush.speedCurve, JSON.parse(localStorage.getItem(SPEED_KEY)) || {}); } catch (e) { /* none kept yet */ }
 const FILL_KEY = 'coloring-book-fill'; // his fill settings, kept on this PC (owner 8 Dec: settings to set the fill himself)
-const HAND = { slant: 65, gap: 0.65, gapVary: 0.15, time: 80, perPx: 0.33, bow: 0.05, past: 0.2, pastVary: 0.4 }, FILL_DEFAULT = { ...HAND };
+const HAND = { slant: 65, gap: 0.65, gapVary: 0.15, time: 150, bow: 0.05, past: 0.2, pastVary: 0.4 }, FILL_DEFAULT = { ...HAND };
 const FILL_SETTINGS = [['slant', 'Fill: legs up from flat (degrees)', 0, 180, 5], ['gap', 'Fill: zigzag turns apart, from one turn to the next across (brush radii)', 0.1, 2, 0.05], ['gapVary', 'Fill: turns apart varies by (radii)', 0, 1, 0.05],
-  ['time', 'Fill: leg time (ms)', 20, 500, 10], ['perPx', 'Fill: more leg time per px of leg (ms)', 0, 2, 0.05], ['bow', 'Fill: leg bow (share of its length, minus bows the other way)', -0.2, 0.2, 0.01],
+  ['time', 'Fill: time for one leg, edge to edge (ms): less is faster, so lighter in its middle', 20, 1000, 10], ['bow', 'Fill: leg bow (share of its length, minus bows the other way)', -0.2, 0.2, 0.01],
   ['past', 'Fill: turns past the edge (brush radii)', -0.5, 1.5, 0.05], ['pastVary', 'Fill: turns past the edge vary by (radii)', 0, 1, 0.05]]; // key, label, lowest, highest, step
 try { Object.assign(HAND, JSON.parse(localStorage.getItem(FILL_KEY)) || {}); } catch (e) { /* none kept yet */ }
 
@@ -2435,7 +2435,7 @@ function bucketFill(p, slant) { // part 4, bucket: the brush chosen paints the w
   if (turns.length < 2) turns.push([turns[0][0] + R, turns[0][1]]);
   const path = [], pt = (sA, t, at) => [sA * ux + t * nx, sA * uy + t * ny, at]; let at = 0;
   turns.forEach(([sA, tA], k) => { const next = turns[k + 1]; if (!next) { path.push(pt(sA, tA, at)); return; }
-    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = HAND.time + len * HAND.perPx, bow = len * HAND.bow * (0.7 + 0.6 * Math.random()); // ms: a leg's time, a longer leg a little faster
+    const [sB, tB] = next, len = Math.hypot(sB - sA, tB - tA), T = HAND.time, bow = len * HAND.bow * (0.7 + 0.6 * Math.random()); // ms: a leg's time, a longer leg a little faster
     for (let e = 0; e < T; e += 4) { const u = (1 - Math.cos(Math.PI * e / T)) / 2; // slow at the turns, fastest in the middle
       path.push(pt(sA + (sB - sA) * u, tA + (tB - tA) * u - bow * Math.sin(Math.PI * u), at + e)); } // every leg bowed up and to the left, round a right wrist below and right of it (owner 8 Dec, his picture): a curved zigzag, sharp turns, no loops
     at += T; });
