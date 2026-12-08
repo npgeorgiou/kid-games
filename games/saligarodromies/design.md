@@ -22,14 +22,14 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 | Minutes loop | One race of about a minute: start signal, both draw lines, first snail over the finish line wins, finish moment, replay button. Losing a race costs nothing; the next race starts at once. |
 | Days loop | One garden for now; races won are shown as snails beside the garden (new). |
 | Mechanics | See part 2, core mechanics. |
-| Dynamics | Long lines move further but take longer to find; short quick lines vs searching for a long one; a quick colour line vs hunting a picture line worth double. |
+| Dynamics | Long lines move further but take longer to find; 2-tile lines cost a pencil, longer lines don't; short quick lines vs searching for a long one; a quick colour line vs hunting a picture line worth double. |
 | Kinds of fun | Aims at: challenge, sensation (melting, falling, sliding), fellowship (two players, one screen). Not: narrative, expression. |
 | Competence | Each melted tile sends a spark from the tile to his snail, and the snail slides exactly that many steps. |
 | Autonomy | Which line, how long, colour or picture. |
 | Relatedness | Racing a parent side by side. |
 | Mastery | Beat the faster computer snail; win a race with one very long line (new). |
 | What would kill the fun | Boards where the winner is luck; the computer always winning or always losing; swiping short 2-tile lines with no thought; two hands bumping in the middle of the screen; lines lost because the finger slipped diagonally. |
-| Prototype must answer | 1. Does he draw edge-only lines without frustration? 2. Does he hunt for longer lines or only swipe 2-tile ones? 3. Is a race of about a minute the right length? 4. Does he see that picture lines move his snail further? 5. Which computer speed gives close races? |
+| Prototype must answer | 1. Does he draw edge-only lines without frustration? 2. Does he hunt for longer lines or only swipe 2-tile ones? 3. Is a race of 120 steps the right length? 4. Does he see that picture lines move his snail further? 5. Which computer speed gives close races? |
 
 ## 2. Full design
 
@@ -45,6 +45,8 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 - Let go with 2 or more tiles: the tiles melt, a colour line moves the snail 1 step per tile, a picture line 2 steps per tile; a line matching both colour and picture counts as both, 3 steps per tile (owner). Let go with 1 tile: nothing happens.
 - Tiles above fall into the holes; new tiles fall in from the top to fill the board (owner).
 - If a board has no line of 2, it shuffles itself (new).
+- Pencils (owner): each player starts with 3 pencils beside their board. Every line uses one pencil; a line of 3 or more tiles gives one back (at most 3). With no pencils the board does not take lines and the pencils shake.
+- With no pencils left, one pencil comes back after 3 s (placeholder so a player is never stuck; owner to decide).
 - The track is 120 steps long (owner: races must last longer).
 - First snail whose head crosses the finish line wins.
 

@@ -1,6 +1,6 @@
 # Σαλιγκαροδρομίες
 
-Two snails race along a garden path. Each player draws lines on their own board through edge-touching tiles that share a colour or a picture; on release the tiles melt and the snail moves (colour 1 step per tile, picture 2, both 3). First snail to the finish wins. Two players on one touchscreen, or one player against the computer (three speeds). Rules: `design.md`.
+Two snails race along a garden path. Each player draws lines on their own board through edge-touching tiles that share a colour or a picture; on release the tiles melt and the snail moves (colour 1 step per tile, picture 2, both 3). Every line uses one of 3 pencils; a line of 3+ tiles gives one back. First snail to the finish wins. Two players on one touchscreen, or one player against the computer (three speeds). Rules: `design.md`.
 
 ## Files
 - `design.md`: the design doc.
@@ -12,9 +12,11 @@ Two snails race along a garden path. Each player draws lines on their own board 
 None yet (prototype).
 
 ## Now
-Prototype of the core race: boards, lines, melting and refilling, sparks, snails, computer player, pause, exit, replay.
+Prototype of the core race: boards, lines, melting and refilling, sparks, snails, computer player (3 speeds), pencils, pause, exit, replay. Race is 120 steps.
 
 ## Open
+- Owner to decide what happens when a player has no pencils (now: one comes back after 3 s).
+- Check with the child whether the medium computer is still too easy now that pencils exist.
 - Prototype questions in `design.md` to answer with the child.
 
 ## Task list
