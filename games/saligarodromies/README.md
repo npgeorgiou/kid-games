@@ -21,5 +21,4 @@ Prototype of the core race: boards, lines, melting and refilling, sparks, snails
 - Prototype questions in `design.md` to answer with the child.
 
 ## Task list
-- Ghost hand showing the first line.
 - Sounds (owner supplies files).
