@@ -89,4 +89,4 @@ His final Krita brush set in tools and brush rows he arranges, on plain paper; e
 
 ## Task list
 
-- (none)
+- The settings button is hidden: the tests that open it (speed settings, arrange, export) must reach it another way before the next push.
