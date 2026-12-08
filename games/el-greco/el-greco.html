@@ -1727,7 +1727,7 @@ const SPEED_KEY = 'coloring-book-speed'; // his speed settings, kept on this PC 
 const SPEED_DEFAULT = { ...KritaBrush.speedCurve }; // owner 5 Dec: his settings are the defaults, the reset button returns to them
 try { Object.assign(KritaBrush.speedCurve, JSON.parse(localStorage.getItem(SPEED_KEY)) || {}); } catch (e) { /* none kept yet */ }
 const FILL_KEY = 'coloring-book-fill'; // his fill settings, kept on this PC (owner 8 Dec: settings to set the fill himself)
-const HAND = { slant: 60, gap: 0.85, gapVary: 0.4, speed: 6000, bow: 0.03, past: -0.5, pastVary: 1, reach: 10 }, FILL_DEFAULT = { ...HAND };
+const HAND = { slant: 60, gap: 0.65, gapVary: 0.4, speed: 6000, bow: 0.03, past: -0.5, pastVary: 1, reach: 10 }, FILL_DEFAULT = { ...HAND };
 const FILL_SETTINGS = [['slant', 'Fill: legs up from flat (degrees)', 0, 180, 5], ['gap', 'Fill: zigzag turns apart, from one turn to the next across (brush radii)', 0.1, 2, 0.05], ['gapVary', 'Fill: turns apart varies by (radii)', 0, 1, 0.05],
   ['speed', 'Fill: fastest speed, mid-leg (px/s, as the speed settings; past Lowest reached at it lifts the brush)', 100, 20000, 100], ['bow', 'Fill: leg bow (share of its length, minus bows the other way)', -0.2, 0.2, 0.01],
   ['reach', 'Fill: speed measured over (px of stroke): less shows each slowing, darker at the turns', 5, 400, 5], ['past', 'Fill: turns past the edge (brush radii)', -0.5, 1.5, 0.05], ['pastVary', 'Fill: turns past the edge vary by (radii)', 0, 1, 0.05]]; // key, label, lowest, highest, step

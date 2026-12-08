@@ -81,7 +81,7 @@ Every check passes. The push check (`.githooks/pre-push`) runs every flow before
 
 ## Now
 
-His final Krita brush set in tools and brush rows he arranges, on plain paper, six sizes. Strokes follow a smooth curve through the finger's points; pressure is the finger's speed. Buttons left of the paper in his groups, as tall as the paper; the settings button hidden. The colour column: palette colours, palette button, a lightness box with equal steps both ways, 7 harmonies; the amount stays shown while stepping lighter or darker. Outline pictures with lock and fill; the fill is a right hand's curved zigzag at his settings (slant 60, turns 0.85 radii apart, 6000 px/s mid-leg, speed measured over 10 px). Wet brushes turn paint back to screen colour once a frame. Palettes, gallery, zoom.
+His final Krita brush set in tools and brush rows he arranges, on plain paper, six sizes. Strokes follow a smooth curve through the finger's points; pressure is the finger's speed. Buttons left of the paper in his groups, as tall as the paper; the settings button hidden. The colour column: palette colours, palette button, a lightness box with equal steps both ways, 7 harmonies; the amount stays shown while stepping lighter or darker. Outline pictures with lock and fill; the fill is a right hand's curved zigzag at his settings (slant 60, turns 0.65 radii apart, 6000 px/s mid-leg, speed measured over 10 px). Wet brushes turn paint back to screen colour once a frame. Palettes, gallery, zoom.
 
 ## Open
 
