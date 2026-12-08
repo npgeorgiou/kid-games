@@ -1160,7 +1160,7 @@ const KritaBrush = (() => {
     if (n > 0 && t < 1) { const i = Math.floor(t * n), w = SPEED_CURVE.climb; t = (i + smooth(Math.min(1, Math.max(0, (t * n - i - (1 - w) / 2) / w)))) / n; }
     return 1 - (1 - SPEED_CURVE.low) * smooth(t);
   }
-  function stroke(layer, s, color, assets, pressure = 1) {
+  function stroke(layer, s, color, assets, pressure = 1, reach = null) {  // reach: px the speed is measured over, if not the speed settings' (the game's fill has its own)
     const W = layer.width, H = layer.height, L = layer.data, dirty = [W, H, -1, -1], dirtyRows = new Int32Array(H * 2).fill(-1);  // the box changed since last shown, and each row's changed [first, last] pixel
     const markRow = (y, x0, x1) => {
       if (y < 0 || y >= H || x1 < x0) return; const r = y * 2;
@@ -1170,7 +1170,7 @@ const KritaBrush = (() => {
     const markDirty = (x0, y0, x1, y1, rows) => { for (let y = y0; y <= y1; y++) if (rows) markRow(y, x0 + rows[(y - y0) * 2], x0 + rows[(y - y0) * 2 + 1] - 1); else markRow(y, x0, x1); };  // rows: a dab's [first, past last) painting pixel per row
     const bySpeed = pressure === 'speed'; if (bySpeed) pressure = 1;
     let speed = null;  // px a second, smoothed over the last `reach` px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
-    const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_CURVE.reach)); }
+    const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / (reach || SPEED_CURVE.reach))); }
       return pressureAt(speed || 0); };
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed };
     const wash = (s.wash || s.dye) && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer; dye always (its passes are counted there: owner 2 Dec, every marker)

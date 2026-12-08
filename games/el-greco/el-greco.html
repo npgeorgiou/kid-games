@@ -1269,7 +1269,7 @@ const KritaBrush = (() => {
     if (n > 0 && t < 1) { const i = Math.floor(t * n), w = SPEED_CURVE.climb; t = (i + smooth(Math.min(1, Math.max(0, (t * n - i - (1 - w) / 2) / w)))) / n; }
     return 1 - (1 - SPEED_CURVE.low) * smooth(t);
   }
-  function stroke(layer, s, color, assets, pressure = 1) {
+  function stroke(layer, s, color, assets, pressure = 1, reach = null) {  // reach: px the speed is measured over, if not the speed settings' (the game's fill has its own)
     const W = layer.width, H = layer.height, L = layer.data, dirty = [W, H, -1, -1], dirtyRows = new Int32Array(H * 2).fill(-1);  // the box changed since last shown, and each row's changed [first, last] pixel
     const markRow = (y, x0, x1) => {
       if (y < 0 || y >= H || x1 < x0) return; const r = y * 2;
@@ -1279,7 +1279,7 @@ const KritaBrush = (() => {
     const markDirty = (x0, y0, x1, y1, rows) => { for (let y = y0; y <= y1; y++) if (rows) markRow(y, x0 + rows[(y - y0) * 2], x0 + rows[(y - y0) * 2 + 1] - 1); else markRow(y, x0, x1); };  // rows: a dab's [first, past last) painting pixel per row
     const bySpeed = pressure === 'speed'; if (bySpeed) pressure = 1;
     let speed = null;  // px a second, smoothed over the last `reach` px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
-    const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / SPEED_CURVE.reach)); }
+    const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / (reach || SPEED_CURVE.reach))); }
       return pressureAt(speed || 0); };
     const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed };
     const wash = (s.wash || s.dye) && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer; dye always (its passes are counted there: owner 2 Dec, every marker)
@@ -1727,10 +1727,10 @@ const SPEED_KEY = 'coloring-book-speed'; // his speed settings, kept on this PC 
 const SPEED_DEFAULT = { ...KritaBrush.speedCurve }; // owner 5 Dec: his settings are the defaults, the reset button returns to them
 try { Object.assign(KritaBrush.speedCurve, JSON.parse(localStorage.getItem(SPEED_KEY)) || {}); } catch (e) { /* none kept yet */ }
 const FILL_KEY = 'coloring-book-fill'; // his fill settings, kept on this PC (owner 8 Dec: settings to set the fill himself)
-const HAND = { slant: 65, gap: 0.65, gapVary: 0.15, speed: 6000, bow: 0.05, past: 0.2, pastVary: 0.4 }, FILL_DEFAULT = { ...HAND };
+const HAND = { slant: 60, gap: 0.35, gapVary: 0.35, speed: 8000, bow: 0.03, past: -0.5, pastVary: 1, reach: 10 }, FILL_DEFAULT = { ...HAND };
 const FILL_SETTINGS = [['slant', 'Fill: legs up from flat (degrees)', 0, 180, 5], ['gap', 'Fill: zigzag turns apart, from one turn to the next across (brush radii)', 0.1, 2, 0.05], ['gapVary', 'Fill: turns apart varies by (radii)', 0, 1, 0.05],
   ['speed', 'Fill: fastest speed, mid-leg (px/s, as the speed settings; past Lowest reached at it lifts the brush)', 100, 20000, 100], ['bow', 'Fill: leg bow (share of its length, minus bows the other way)', -0.2, 0.2, 0.01],
-  ['past', 'Fill: turns past the edge (brush radii)', -0.5, 1.5, 0.05], ['pastVary', 'Fill: turns past the edge vary by (radii)', 0, 1, 0.05]]; // key, label, lowest, highest, step
+  ['reach', 'Fill: speed measured over (px of stroke): less shows each slowing, darker at the turns', 5, 400, 5], ['past', 'Fill: turns past the edge (brush radii)', -0.5, 1.5, 0.05], ['pastVary', 'Fill: turns past the edge vary by (radii)', 0, 1, 0.05]]; // key, label, lowest, highest, step
 try { Object.assign(HAND, JSON.parse(localStorage.getItem(FILL_KEY)) || {}); } catch (e) { /* none kept yet */ }
 
 // SECTION: PAPER -- the layer of paint on plain paper, or on the guide picture, as they show (standard technique: an RGBA layer over the background, as Krita shows a layer)
@@ -1834,7 +1834,7 @@ function startStroke(p, at, sameStep, id = 'fill') { // sameStep: one undo step 
   if (undoing || !brushReady()) return false;
   if (!strokes.size) { if (!sameStep) newEntry(); kept.set(layer.data); keptH = layer.data.height ? layer.data.height.slice() : null; } // part 3
   useStrength();
-  const s = KritaBrush.stroke(layer, brush, colorOf(st.color).map((v) => Math.round(v * 255)), assets, 'speed');
+  const s = KritaBrush.stroke(layer, brush, colorOf(st.color).map((v) => Math.round(v * 255)), assets, 'speed', id === 'fill' ? HAND.reach : null); // the fill measures its speed over its own short stretch, so it presses harder at each turn
   s.down(p.x, p.y, at, null); strokes.set(id, { s, queued: [], pts: [[p.x, p.y, at]], lifted: false, clip, box: null }); clip = null; return true;
 }
 // Between the finger's points the stroke follows a smooth curve through every one of them, not straight lines (owner 8 Dec: circles came out as polygons),
