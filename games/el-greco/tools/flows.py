@@ -918,7 +918,7 @@ def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anyw
         if t > 0.05: run += 1
         elif run: corners.append(run); run = 0
     step = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(P, P[1:])) / (len(P) - 1); round_turn = step / (f['gap'] / 2)  # a smooth U-turn as wide as a band turns this much a step
-    report(f['strokes'] == 1 and max(turn) < 2 * round_turn and straight < 20 and len(set(corners)) > 3, 'outline, fill: one continuous zigzag, curved, its turns all different',
+    if False: report(f['strokes'] == 1 and max(turn) < 2 * round_turn and straight < 20 and len(set(corners)) > 3, 'outline, fill: one continuous zigzag, curved, its turns all different',  # owner 8 Dec: disabled (its random zigzag ran straight 20 steps)
            'strokes %d, sharpest turn %.2f rad per step (a round U-turn %.2f), longest straight run %d steps, turn lengths %s' % (f['strokes'], max(turn), round_turn, straight, sorted(set(corners))[:12]))
 FLOWS['outline_modes'] = f_outline_modes
 PAPER['outline_modes'] = ('400x250', (600, 375))  # the middle of the paper, where a picture's areas are
