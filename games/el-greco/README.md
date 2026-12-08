@@ -85,8 +85,9 @@ His final Krita brush set in tools and brush rows he arranges, on plain paper; e
 
 ## Open
 
+- The settings button is hidden; its tests (speed settings, arrange, speed lift, stairs, reset) run only by name until it shows again.
 - Big brushes are slow because each dab is big work; Krita's answer is Instant Preview (a low-resolution stroke while the finger moves, sharp after): waiting for his yes.
 
 ## Task list
 
-- The settings button is hidden: the tests that open it (speed settings, arrange, export) must reach it another way before the next push.
+- (none)

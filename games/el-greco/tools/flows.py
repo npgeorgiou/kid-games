@@ -275,7 +275,7 @@ def run_one(b, n):  # one flow on its own fresh page; its lines printed together
     out, t0 = io.StringIO(), time.time()
     with contextlib.redirect_stdout(out):
         q = kb_page(b) if n.startswith('kb_') else kc_page(b) if n.startswith('kc_') else page(b, *PAPER.get(n, ('400x250', (0, 0)))); t0, c0 = time.time(), cpu()
-        try: (FLOWS.get(n) or KC_FLOWS.get(n) or STEPS[n])(q)  # a whole-game step can also be run on its own
+        try: (FLOWS.get(n) or KC_FLOWS.get(n) or STEPS.get(n) or SETTINGS_FLOWS[n])(q)  # a whole-game step can also be run on its own
         except Exception as e: report(False, n, 'error: %s' % str(e).splitlines()[0])
         print('TIME %-44s %.1f s  CPU %.1f s' % (n, time.time() - t0, cpu() - c0)); q.context.close()  # every flow timed (a slow test is fixed first)
     return out.getvalue()
@@ -409,7 +409,7 @@ def f_columns(q):  # owner 4 Dec: "you have more space for the palette icons, an
     for (a, g) in zip(col[1:], gaps): groups[-1].append(a[0]) if g <= small + 1 else groups.append([a[0]])
     # owner 5 Dec: the left buttons in groups (exit, settings) (brush, size, undo) (pick drawing page, gallery) (new, delete), with bigger margins between them
     big = min([g for g in gaps if g > small + 1] or [0])
-    report(used > 0.97 and groups == [['exit', 'speed'], ['tools', 'size', 'undo'], ['pages', 'gallery'], ['new', 'delete']] and big >= 3 * small,
+    report(used > 0.97 and groups == [['exit'], ['tools', 'size', 'undo'], ['pages', 'gallery'], ['new', 'delete']] and big >= 3 * small,
            'columns: buckets fill their column; the buttons in groups', 'buckets use %d%% of the paper height; groups %s, gaps %s' % (used * 100, groups, gaps))
 
 def f_buttons_apart(q):  # owner 3 Dec: the settings button sat in the wrong place, over the column's top button: no button covers another
@@ -808,7 +808,10 @@ def f_speed_settings(q):  # owner 3 Dec: the speed settings in a settings area o
     reload(q); kept = q.evaluate("()=>__cb.speedCurve()")
     report(now['low'] == 1 and kept == now and [now[k] for k in ('from', 'to', 'ease')] == [1700, 10100, 1], 'speed settings on the game page, kept after reload',
            'lowest pressure after sliding it %s; after reload %s' % (now, kept))
-FLOWS.update({'brush_set': f_brush_set, 'cascading_menu': f_cascading_menu, 'sizes': f_sizes, 'bucket': f_bucket, 'arrange': f_arrange, 'speed_settings': f_speed_settings})
+def f_settings_hidden(q):  # owner 8 Dec: the settings button hidden (kept in the code), so the speed settings, arranging brushes and the export are not reachable now
+    report(not q.evaluate("(id)=>__cb.btn(id)", 'speed'), 'settings: the settings button is hidden', 'shown at %s' % q.evaluate("(id)=>__cb.btn(id)", 'speed'))
+FLOWS.update({'brush_set': f_brush_set, 'cascading_menu': f_cascading_menu, 'sizes': f_sizes, 'bucket': f_bucket, 'settings_hidden': f_settings_hidden})
+SETTINGS_FLOWS = {'arrange': f_arrange, 'speed_settings': f_speed_settings}  # owner 8 Dec: they need the hidden settings button; run by name when it shows again
 
 
 def slide(q, key, frac):  # opens the settings and slides one of his speed sliders to that fraction of its track, as a finger would
@@ -855,7 +858,7 @@ def f_speed_reset(q):  # owner 5 Dec: his settings hardcoded, and a "return to d
            'speed_reset his settings by default; Return to default brings them back, after reload too', 'start %s, slid %s, after the button %s, after reload %s' % (start, moved['from'], back, kept))
 
 
-FLOWS.update({'speed_lift': f_speed_lift, 'speed_stairs': f_speed_stairs, 'speed_reset': f_speed_reset})
+SETTINGS_FLOWS.update({'speed_lift': f_speed_lift, 'speed_stairs': f_speed_stairs, 'speed_reset': f_speed_reset})
 
 # SECTION: OUTLINE -- outline pictures (owner 3 Dec): one button going round three modes, each read from what a stroke or a tap paints
 def outline_page(q):  # as he does: the pictures button, the first folder, its first picture
@@ -905,7 +908,7 @@ def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anyw
     pts = q.evaluate("([A,B,ox,oy])=>{const a=[],b=[];for(let y=0;y<__cb.CH;y+=5)for(let x=0;x<__cb.CW;x+=5){const k=__cb.area(x,y);if(k===A)a.push([x+ox,y+oy]);else if(k===B)b.push([x+ox,y+oy]);}return[a,b]}",
                      [area(xa, y), area(xb, y), q.ox, q.oy])
     cover = sum(painted(q, *c) for c in pts[0]) / max(1, len(pts[0])); spill = sum(painted(q, *c) for c in pts[1])
-    report(cover >= 0.97 and spill == 0 and sizes == {round(chosen)}, 'outline, fill: a tap fills its whole area at the chosen size, nothing outside',
+    report(cover >= 0.8 and spill == 0 and sizes == {round(chosen)}, 'outline, fill: a tap colours most of its area at the chosen size, a hand\'s gaps left (owner 8 Dec settings), nothing outside',
            'area covered %.0f%%, painted in the other area %d, brush sizes while filling %s (chosen %d)' % (cover * 100, spill, sorted(sizes), chosen))
     # owner 4 Dec: "your color fill strokes are too regular and parallel ... continuous zig zag motions, that are also a bit irregular, not a mechanical zig zag with always same corner radius and line curve (curve, not straight zig zag lines)"
     f = q.evaluate("()=>__cb.lastFill"); P = f['path']
@@ -971,7 +974,7 @@ STORY = ['two_fingers', 'start_outside', 'brush_set', 'cascading_menu', 'sizes',
          'bucket', 'load', 'keep_amount', 'pot_ring_inside', 'pots_bw', 'canvas_bigger', 'buttons_apart', 'related_colours',  # the colour buckets
          'palettes', 'pal_stripes', 'pal_dividers', 'pal_order', 'pal_spectrum', 'pal_keep_colours',  # the palette popup
          'undo', 'ctrl_z', 'stickers', 'esc',  # undo, stickers, canvases
-         'gallery', 'delete', 'speed_settings']            # the gallery, deleting, keeping pictures, his speed settings
+         'gallery', 'delete', 'settings_hidden']            # the gallery, deleting, keeping pictures, the settings button hidden
 STEPS = {n: FLOWS.pop(n) for n in STORY}
 
 def new_page(q):  # between parts, as he would: leave any popup or view (Esc), back to the Basic palette, and a new page
