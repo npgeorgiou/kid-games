@@ -7,9 +7,10 @@ Two snails race along a garden path. Each player draws lines on their own board 
 - `src/index.html`: the game source.
 - `build.py`: builds `saligarodromies.html` (puts the sounds from `art/sounds/` in).
 - `saligarodromies.html`: the built game.
+- `tools/harness.py`, `tools/flows.py`, `tools/checks.txt`: the game's tests and the list the push check runs.
 
 ## Checks
-None yet (prototype).
+`python3 tools/harness.py flows` (the push check runs it).
 
 ## Now
 Prototype of the core race: boards, lines, melting and refilling, sparks, snails, computer player (3 speeds), pencils, pause, exit, replay. Race is 120 steps.
