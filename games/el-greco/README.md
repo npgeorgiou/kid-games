@@ -81,7 +81,7 @@ Every check passes. The push check (`.githooks/pre-push`) runs every flow before
 
 ## Now
 
-His final Krita brush set in tools and brush rows he arranges, on plain paper; every brush paints the size circle's width, in six sizes. Wet brushes are Krita's colour smudge at his colour rate per brush; markers paint as Krita's. Pressure is the finger's speed, in his six equal stairs (his settings are the defaults; Return to default in the settings brings them back); a finger past "Lowest reached at" lifts the brush until it is lifted. Buttons left of the paper in his groups, as tall as the paper, the colours (palette and related) in one column on its right. Outline pictures with lock and fill, palettes, gallery with download and delete, zoom (Ctrl + wheel). Brush pictures are painted by the game, or made by him (settings, Make brush pictures).
+His final Krita brush set in tools and brush rows he arranges, on plain paper, six sizes. Strokes follow a smooth curve through the finger's points; pressure is the finger's speed. Buttons left of the paper in his groups, as tall as the paper; the settings button hidden. The colour column: palette colours, palette button, a lightness box with equal steps both ways, 7 harmonies; the amount stays shown while stepping lighter or darker. Outline pictures with lock and fill; the fill is a right hand's curved zigzag at his settings (slant 60, turns 0.85 radii apart, 6000 px/s mid-leg, speed measured over 10 px). Wet brushes turn paint back to screen colour once a frame. Palettes, gallery, zoom.
 
 ## Open
 

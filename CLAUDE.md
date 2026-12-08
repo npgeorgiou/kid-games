@@ -38,8 +38,8 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 
 - Clean code: one owner per behaviour, no dead code or leftovers, names that say what things are, no duplication. Files over 500 lines carry `SECTION: NAME -- what's here` markers: `grep -n "SECTION:"` and read only around the function.
 - Test first: a failing step that repeats his exact actions on screen, then the code, then clean up. Details in `docs/testing.md`.
-- No failing tests, ever. Never change the game to make a test pass, never loosen a test that guards his rule.
-- The push check runs every test of each changed game before every push; never run those tests yourself first, not before a commit and not before a push (running them twice wastes his time). Run one test by name only to find out why it failed, or to write a new test first. Never bypass the check (no `--no-verify`, no hooks off); if it blocks his request, stop and tell him.
+- No failing tests, ever. Never change the game to make a test pass. When he changes how the game works, change the tests to check the game as it now is, without asking him.
+- The push check runs every test of each changed game before every push; never run those tests yourself first, not before a commit and not before a push (running them twice wastes his time). Run one test by name only to find out why it failed, or to write a new test first. Never bypass the check (no `--no-verify`, no hooks off); if it refuses, fix the game or the tests and push again, without asking him.
 - Do what was asked, all of it, nothing more.
 - Commands print only what is needed (counts, PASS/FAIL lines). Never cut test results with `head` or `tail`; read every FAIL.
 
