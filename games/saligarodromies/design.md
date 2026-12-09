@@ -12,24 +12,24 @@ Status: approved
 
 ## 1. Sheet
 
-You are a snail racer in a Cretan village garden after the first autumn rain. Your snail races another snail along a wet stone path. Your hand draws lines on your own board of tiles: you drag through touching tiles that share a colour or a picture, and when you let go those tiles melt away and your snail slides forward: one step per tile for a colour line, two for a picture line, three when the line matches both. New tiles fall in from the top. What gets in the way: the other player (your parent or the computer) is drawing lines on their board at the same time, and their snail is racing yours.
+You are a snail racer in a Cretan village garden after the first autumn rain. Your snail races another snail along a wet stone path. Your hand draws lines on your own board of tiles: you drag through touching tiles that share a colour or a picture, and when you let go those tiles pop away and your snail slides forward one step per tile. A picture line also collects that picture (leaf, worm, strawberry, stick), which you give to what blocks the path: a stream, a bird, a gap, a frog. New tiles fall in from the top. What gets in the way: those obstacles, the gardener's hoe, and the other player (your parent or the computer) racing their snail at the same time.
 
 | Row | Content |
 |---|---|
 | Fantasy | You make your snail win the race by finding long lines fast. |
-| Toy | Free board: draw lines, watch tiles melt and new ones fall, no race. |
-| Seconds loop | Look at the board, find a run of touching same-colour or same-picture tiles, drag through it, let go, watch tiles melt and the snail slide. |
+| Toy | Free board: draw lines, watch tiles pop and new ones fall, no race. |
+| Seconds loop | Look at the board, find a run of touching same-colour or same-picture tiles, drag through it, let go, watch tiles pop and the snail slide. |
 | Minutes loop | One race of about a minute: start signal, both draw lines, first snail over the finish line wins, finish moment, replay button. Losing a race costs nothing; the next race starts at once. |
-| Days loop | One garden for now; races won are shown as snails beside the garden (new). |
+| Days loop | One garden for now; races won are kept on the computer and shown as small snails in each player's colour between the boards (new). |
 | Mechanics | See part 2, core mechanics. |
 | Dynamics | Long lines take longer to find; a line filling a whole row or column leaves gems that join any line; a short quick line vs searching for a long one. |
-| Kinds of fun | Aims at: challenge, sensation (melting, falling, sliding), fellowship (two players, one screen). Not: narrative, expression. |
+| Kinds of fun | Aims at: challenge, sensation (popping, falling, sliding), fellowship (two players, one screen). Not: narrative, expression. |
 | Competence | The snail slides one step for each tile of the line. |
-| Autonomy | Which line, how long, colour or picture. |
+| Autonomy | Which line, how long, which picture to collect for the next obstacle. |
 | Relatedness | Racing a parent side by side. |
 | Mastery | Beat the faster computer snail; win a race with one very long line (new). |
 | What would kill the fun | Boards where the winner is luck; the computer always winning or always losing; swiping short 2-tile lines with no thought; two hands bumping in the middle of the screen; lines lost because the finger slipped diagonally. |
-| Prototype must answer | 1. Does he draw edge-only lines without frustration? 2. Does he hunt for longer lines or only swipe 2-tile ones? 3. Is a race of 120 steps the right length? 4. Does he see that picture lines move his snail further? 5. Which computer speed gives close races? |
+| Prototype must answer | 1. Does he draw edge-only lines without frustration? 2. Does he hunt for longer lines or only swipe 2-tile ones? 3. Is a race of 120 steps the right length? 4. Does he collect the picture the next obstacle wants? 5. Which computer speed gives close races? |
 
 ## 2. Full design
 
@@ -67,23 +67,23 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 
 **Session length and replayability.** One race about a minute; random boards each race; faster computer.
 
-**Quantities.** Distance on the path is the only amount; no numbers.
+**Quantities.** No numbers: distance on the path; resources as that many discs in the tray (at most 4 each); what an obstacle wants as that many places stacked above it, filled as they are given.
 
 **Screens and buttons.**
 - Start: two big choices, "two players" (two hands) and "against the computer" (snail with a gear icon, from `tools/icons/`), then the computer's speed as three snails of growing size.
-- Race: path across the top, the two boards below, each in its player's colour tint (reference picture layout). Pause in the top centre (design rule: real-time games offer pause). Exit with validation. Nothing touchable at the bottom edge.
+- Race: the garden path across the top 40% of the screen (big snails and obstacles); the two boards below, close to the middle, with a narrow strip between them for the races won; each board's tray and reset button on its outer side (owner: use the screen). Each board in its player's colour tint. Pause in the top centre (design rule: real-time games offer pause). Exit with validation. Nothing touchable at the bottom edge.
 - Finish: a short finish moment at the line, then the replay button.
 
-**Cues and voice lines.** Garden 1: the ghost hand draws one line on his board. Voice lines: start ("Έτοιμοι... φύγατε!"), win, lose; owner records.
+**Cues and voice lines.** No ghost hand (owner). Voice lines: start ("Έτοιμοι... φύγατε!"), win, lose; owner records.
 
 **Sounds.** Soft sounds made by `tools/make-sounds.py` (owner: pleasant): a marimba tick per tile rising up a pentatonic scale, a pop with soda fizz as tiles dissolve, a golden run of bells for a whole row, a crystal ting as gems appear, a whoosh and chime for the board reset, start lights and go, win and lose tunes; the button click at the shared level. No sound for the snail moving (owner).
 
-**Period and place.** Modern Crete, a village garden after the first autumn rain: wet stone path, wild greens, olive trees, stone walls (sources above).
+**Period and place.** Modern Crete, a village garden after the first autumn rain: wet stone path, wild greens, olive trees, stone walls (sources above). Drawn as: sky, hills with olive trees, a dry-stone wall, two wet stone paths with the player's colour along the edge, grass with wild greens.
 
 **Two players on one screen.** Each player touches only their own board; touches on the other board are ignored. Needs the touchscreen's multi-touch; on the PC with a mouse it is played against the computer.
 
 ## 3. Completeness check
-1. First minute: ghost hand draws a line; he draws lines and his snail slides (core mechanics).
+1. First minute: he draws lines and his snail slides (core mechanics).
 2. Actions: start, extend, back up, release a line; pause; exit (core mechanics, screens).
 3. Rules: core mechanics.
 4. Objective: first over the finish line.
@@ -95,18 +95,18 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 10. To build: boards, line drawing, falling and refilling, track and snails, computer player, screens, cues; art for 4 pictures x 4 colours, two snails, garden background.
 
 ## Resources, obstacles and gardens
-- The tile pictures are resources: leaf, worm (drawn curled in a ring), strawberry, stick (owner). A line sharing a picture moves the snail like any line and also collects that resource, one per tile (owner). Collected resources show as that many small discs in a tray under the board (no numbers).
+- The tile pictures are resources: leaf, worm (an earthworm curled one and a half times, with rings and a band), strawberry, stick (owner). A line sharing a picture moves the snail like any line and also collects that resource, one per tile (owner). Collected resources show as that many small discs in a tray under the board (no numbers).
 - Obstacles on each lane, each paid with its own resource (owner): a stream crossed on a leaf raft (leaves), a bird that eats strawberries and flies off, a gap bridged with sticks, a frog that eats worms and hops off. What an obstacle wants is drawn above it.
 - A player keeps at most 4 of each resource (owner). When the snail arrives at an obstacle, the obstacle takes what it has; if it wants more, the player collects it there and it goes straight to the obstacle (owner). Steps past an obstacle that stops the snail are lost (new).
-- When it has all it wants: the leaf raft or the stick bridge takes the snail across at once, not slowly (owner; a stream and a gap are 12 steps long); the bird flies away and the frog hops away, then the snail goes on (owner).
-- What an obstacle wants is stacked above it in rows of 3; given ones are full, missing ones faint (owner: stacked, not a long line).
-- The gardener's hoe (owner: one thing that periodically falls and lifts): it rises and drops across both lanes; while down the snail stops in front of it, so the player times the line for when it is up. It shakes just before it drops (new).
-- Placeholders, owner to set: each obstacle wants 5; along the 120-step path: stream 22, bird 44, hoe 62, gap 80, frog 102; hoe up 2.6 s, down 1.8 s.
+- When it has all it wants: the leaf raft or the stick bridge takes the snail across at once, not slowly (owner; a stream and a gap are 24 steps long); the bird flies away and the frog hops away, then the snail goes on (owner).
+- What an obstacle wants is stacked above it in rows of 3: given ones as brown discs, missing ones as white places with a dashed ring (owner: stacked, not a long line).
+- The gardener's hoe (owner: one thing that periodically falls and lifts): one blade on each lane, rising and dropping together; while down the snail stops in front of it, so the player times the line for when it is up. It shakes just before it drops (new).
+- Placeholders, owner to set: each obstacle wants 5; along the 120-step path: stream 16, bird 52, hoe 64, gap 74, frog 108; hoe up 2.6 s, down 1.8 s.
 - Chase gardens (owner kept all): a thrush hops behind both snails, reach the hole in the wall; a chicken pecks along the row, reach the olive tree's shade; a hedgehog comes out at dusk, reach home first.
 - Team gardens, where both snails work together (owner): drag a strawberry home with both players' steps; both bring sticks to one bridge; push a pebble off the path; both reach the shade; feed the baby snails from one pile.
 
-## Board size and counts (new, recommended)
-4 colours, 4 pictures, 6x6 board. Simulated 150 random boards each: the longest line on a board averages about 8 tiles with 3 of each (too easy), 6 with 4, 5 with 5 (too few long lines). 6x6 also keeps every tile above the 2 cm minimum with the path above the boards on his screen.
+## Board size
+5x5 (owner), drawn at 90% of the space it could fill.
 
 ## Picture effect ideas the owner liked (not in the rules)
 1. Lettuce: double steps.

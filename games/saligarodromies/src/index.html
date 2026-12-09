@@ -50,14 +50,14 @@ const GOLD_MS = 450;
 const RESOURCES = ['leaf', 'worm', 'strawberry', 'stick'];   // each tile picture is a resource (owner)
 const WANTS = 5;   // how many of its resource an obstacle wants (placeholder, owner to set)
 const RES_MAX = 4;  // a player keeps at most 4 of each resource (owner)
-const CROSS = 12;  // steps a stream or a gap is long: the raft or the bridge takes the snail across at once (owner)
+const CROSS = 24;  // steps a stream or a gap is long: the raft or the bridge takes the snail across at once (owner)
 const OBSTACLES = [   // on each lane, in order along the path (owner: each takes its own resource)
-  { kind: 'stream', at: 22, wants: 'leaf' },        // a leaf raft carries the snail across (CROSS steps)
-  { kind: 'bird', at: 44, wants: 'strawberry' },   // the bird eats strawberries and flies off
-  { kind: 'gap', at: 80, wants: 'stick' },          // sticks make a bridge (CROSS steps)
-  { kind: 'frog', at: 102, wants: 'worm' },         // the frog eats worms and hops off
+  { kind: 'stream', at: 16, wants: 'leaf' },        // a leaf raft carries the snail across (CROSS steps)
+  { kind: 'bird', at: 52, wants: 'strawberry' },   // the bird eats strawberries and flies off
+  { kind: 'gap', at: 74, wants: 'stick' },          // sticks make a bridge (CROSS steps)
+  { kind: 'frog', at: 108, wants: 'worm' },         // the frog eats worms and hops off
 ];
-const HOE = { at: 62, up: 2600, down: 1800, warn: 500 };   // the gardener's hoe rises and drops across both lanes (owner: something that falls and lifts)
+const HOE = { at: 64, up: 2600, down: 1800, warn: 500 };   // the gardener's hoe rises and drops across both lanes (owner: something that falls and lifts)
 const PAY_MS = 700;       // a whole row or column glows golden this long before it dissolves into gems
 const COMPUTER = { slow: { every: 6000, longest: 3 }, middle: { every: 4500, longest: 4 }, fast: { every: 3000, longest: 6 } };
 const COLOURS = ['#e8595a', '#f2b632', '#3d9ee6', '#9b64d8'];
@@ -111,13 +111,17 @@ const SKIN = {
       ctx.beginPath(); ctx.moveTo(0, -k * 0.8); ctx.lineTo(0, k * 1.0); ctx.stroke();
       ctx.restore();
     },
-    function worm(ctx, k, back) {   // a worm curled in a ring (owner)
-      ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; ctx.lineWidth = k * 0.42;
-      ctx.beginPath(); ctx.arc(0, 0, k * 0.7, -Math.PI * 0.35, Math.PI * 1.55); ctx.stroke();
-      ctx.fillStyle = '#fff'; const hx = Math.cos(-Math.PI * 0.35) * k * 0.7, hy = Math.sin(-Math.PI * 0.35) * k * 0.7;
-      ctx.beginPath(); ctx.arc(hx, hy, k * 0.27, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = back; ctx.lineWidth = k * 0.07;
-      for (const a of [0.5, 1.2, 1.9, 2.6, 3.3, 4.0]) { ctx.beginPath(); ctx.arc(0, 0, k * 0.7, a - 0.05, a + 0.05); ctx.lineTo(Math.cos(a) * k * 0.9, Math.sin(a) * k * 0.9); ctx.stroke(); }
+    function worm(ctx, k, back) {   // an earthworm curled up (owner): a tapering body coiled one and a half times, round head, a band, rings
+      const pts = []; for (let t = 0; t <= 1; t += 0.02) { const a = -0.6 + t * Math.PI * 3, r = k * (1.0 - t * 0.62); pts.push([Math.cos(a) * r, Math.sin(a) * r * 0.9, t]); }
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#fff';
+      for (let i = 1; i < pts.length; i++) { ctx.lineWidth = k * (0.34 - pts[i][2] * 0.16); ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); }
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], k * 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = back; ctx.lineWidth = k * 0.05;
+      for (let i = 4; i < pts.length - 4; i += 4) {   // the rings of its body
+        const [x, y] = pts[i], [nx, ny] = pts[i + 1], dx = nx - x, dy = ny - y, d = Math.hypot(dx, dy), w = k * (0.15 - pts[i][2] * 0.07);
+        ctx.beginPath(); ctx.moveTo(x - dy / d * w, y + dx / d * w); ctx.lineTo(x + dy / d * w, y - dx / d * w); ctx.stroke();
+      }
+      ctx.fillStyle = back; const [bx, by] = pts[7]; ctx.beginPath(); ctx.arc(bx, by, k * 0.12, 0, Math.PI * 2); ctx.fill();   // the band (clitellum)
     },
     function strawberry(ctx, k, back) {
       ctx.fillStyle = '#fff';
@@ -137,15 +141,67 @@ const SKIN = {
       ctx.restore();
     },
   ],
+  garden(g, W, H, L) {
+    // a Cretan village garden after the first autumn rain (design.md): sky, hills with olive trees, a dry-stone wall,
+    // two wet stone paths, wild greens in the grass. Its own random numbers, so the game's are untouched.
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const sky = g.createLinearGradient(0, 0, 0, L.pathH * 0.45); sky.addColorStop(0, '#a7d8ef'); sky.addColorStop(1, '#e4f2f4');
+    g.fillStyle = sky; g.fillRect(0, 0, W, L.pathH * 0.45);
+    for (const [y0, col, amp] of [[0.2, '#b9ccb0', 0.06], [0.28, '#9fbb8e', 0.05]]) {   // hills
+      g.fillStyle = col; g.beginPath(); g.moveTo(0, L.pathH * 0.45);
+      for (let x = 0; x <= W; x += W / 40) g.lineTo(x, L.pathH * (y0 + amp * Math.sin(x / W * 7 + y0 * 20)));
+      g.lineTo(W, L.pathH * 0.45); g.fill();
+    }
+    for (let i = 0; i < 9; i++) {   // olive trees: a twisted trunk, silver-green crown
+      const x = W * (0.05 + i * 0.115 + rnd() * 0.04), y = L.pathH * (0.3 + rnd() * 0.04), k = L.pathH * (0.07 + rnd() * 0.03);
+      g.strokeStyle = '#6e5a45'; g.lineWidth = k * 0.25; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y + k * 0.9); g.quadraticCurveTo(x - k * 0.3, y + k * 0.4, x + k * 0.1, y); g.stroke();
+      for (let j = 0; j < 6; j++) { g.fillStyle = j % 2 ? '#93a77a' : '#a9b98f'; g.beginPath(); g.ellipse(x + (rnd() - 0.5) * k * 1.6, y - k * 0.2 + (rnd() - 0.5) * k * 0.8, k * 0.55, k * 0.38, 0, 0, Math.PI * 2); g.fill(); }
+    }
+    g.fillStyle = '#8f8574'; g.fillRect(0, L.pathH * 0.36, W, L.pathH * 0.09);   // dry-stone wall
+    for (let y = L.pathH * 0.36; y < L.pathH * 0.45; y += L.pathH * 0.03) for (let x = -rnd() * 40; x < W; x += L.pathH * (0.05 + rnd() * 0.04)) {
+      g.fillStyle = ['#bdb3a0', '#a89e8a', '#c9c0ae', '#b0a690'][Math.floor(rnd() * 4)];
+      roundRect(g, x, y + 1, L.pathH * (0.045 + rnd() * 0.03), L.pathH * 0.027, L.pathH * 0.01); g.fill();
+    }
+    g.fillStyle = '#8a7a62'; g.fillRect(0, L.pathH * 0.45, W, H);   // wet earth under the paths
+    const grass = g.createLinearGradient(0, L.pathH, 0, H); grass.addColorStop(0, '#86c45e'); grass.addColorStop(1, '#79b853');
+    g.fillStyle = grass; g.fillRect(0, L.pathH + L.pad * 0.5, W, H);
+    for (let i = 0; i < 70; i++) {   // wild greens
+      const x = rnd() * W, y = L.pathH + L.pad + rnd() * (H - L.pathH - L.pad), k = H * (0.008 + rnd() * 0.01);
+      g.fillStyle = rnd() < 0.5 ? '#5f9e3f' : '#6fb04b';
+      for (let j = 0; j < 4; j++) { g.save(); g.translate(x, y); g.rotate(-1.2 + j * 0.8); g.beginPath(); g.ellipse(0, -k, k * 0.35, k, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+    }
+    for (let p = 0; p < 2; p++) {   // the two wet stone paths
+      const y = L.lane[p], h = L.snail * 0.5;
+      g.fillStyle = '#7d705c'; roundRect(g, L.start - L.snail, y - h / 2, L.finish - L.start + L.snail * 2, h, h * 0.3); g.fill();
+      for (let x = L.start - L.snail; x < L.finish + L.snail; x += h * (0.7 + rnd() * 0.4)) for (const row of [0, 1]) {
+        g.fillStyle = ['#b3a891', '#a59a83', '#bfb59e'][Math.floor(rnd() * 3)];
+        roundRect(g, x + row * h * 0.3, y - h / 2 + row * h * 0.5 + h * 0.04, h * (0.6 + rnd() * 0.25), h * 0.42, h * 0.1); g.fill();
+      }
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(L.start - L.snail, y - h * 0.1, L.finish - L.start + L.snail * 2, h * 0.08);   // wet sheen
+      g.fillStyle = PLAYER[p].snail; g.globalAlpha = 0.25; g.fillRect(L.start - L.snail, y + h / 2 - h * 0.08, L.finish - L.start + L.snail * 2, h * 0.08); g.globalAlpha = 1;   // the player's colour along the edge
+    }
+  },
   obstacle(ctx, kind, a, b, y, s, gone) {   // on the lane at y (s: snail size): a stream or a gap from a to b, an animal at a; gone 0..1 once paid
     ctx.save(); const w = b - a, x = a;
-    if (kind === 'stream') {
-      ctx.fillStyle = '#5fb6ea'; roundRect(ctx, a, y - s * 0.3, w, s * 0.6, s * 0.12); ctx.fill();
-      ctx.strokeStyle = '#d4efff'; ctx.lineWidth = s * 0.04; ctx.lineCap = 'round';
-      for (const dy of [-0.15, 0.05, 0.2]) { ctx.beginPath(); ctx.moveTo(a + w * 0.15, y + dy * s); ctx.quadraticCurveTo(a + w * 0.35, y + (dy - 0.06) * s, a + w * 0.5, y + dy * s); ctx.quadraticCurveTo(a + w * 0.65, y + (dy + 0.06) * s, a + w * 0.85, y + dy * s); ctx.stroke(); }
-    } else if (kind === 'gap') {
-      ctx.fillStyle = '#3c3023'; ctx.fillRect(a, y - s * 0.3, w, s * 0.6);
-      if (gone > 0) { ctx.globalAlpha = gone; ctx.strokeStyle = '#a7773f'; ctx.lineWidth = s * 0.07; ctx.lineCap = 'round'; for (const dy of [-0.18, -0.06, 0.06, 0.18]) { ctx.beginPath(); ctx.moveTo(a - s * 0.1, y + dy * s); ctx.lineTo(b + s * 0.1, y + dy * s); ctx.stroke(); } }   // the stick bridge
+    if (kind === 'stream') {   // water running across the path between muddy banks, ripples moving
+      const h = s * 0.9, t = performance.now() / 600;
+      ctx.fillStyle = '#6b5a43'; roundRect(ctx, a - s * 0.08, y - h / 2, w + s * 0.16, h, s * 0.15); ctx.fill();
+      const water = ctx.createLinearGradient(a, 0, b, 0); water.addColorStop(0, '#4aa3dc'); water.addColorStop(0.5, '#6fc1ef'); water.addColorStop(1, '#4aa3dc');
+      ctx.fillStyle = water; roundRect(ctx, a, y - h / 2 + s * 0.04, w, h - s * 0.08, s * 0.12); ctx.fill();
+      ctx.strokeStyle = 'rgba(235,248,255,.85)'; ctx.lineWidth = s * 0.035; ctx.lineCap = 'round';
+      for (let k = 0; k < 5; k++) {
+        const yy = y - h * 0.32 + k * h * 0.16, off = ((t + k * 0.37) % 1) * h * 0.3;
+        ctx.beginPath(); ctx.moveTo(a + w * 0.2, yy + off - h * 0.1); ctx.quadraticCurveTo(a + w * 0.5, yy + off - h * 0.16, a + w * 0.8, yy + off - h * 0.1); ctx.stroke();
+      }
+    } else if (kind === 'gap') {   // a chasm: broken stone edges, dark and deep
+      const h = s * 0.9, depth = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2);
+      depth.addColorStop(0, '#1d150e'); depth.addColorStop(1, '#3a2b1d');
+      ctx.fillStyle = depth; ctx.beginPath(); ctx.moveTo(a, y - h / 2);
+      for (let k = 0; k <= 6; k++) ctx.lineTo(a + (k % 2 ? s * 0.12 : 0), y - h / 2 + k * h / 6);
+      for (let k = 6; k >= 0; k--) ctx.lineTo(b - (k % 2 ? 0 : s * 0.12), y - h / 2 + k * h / 6);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#5c4a36'; ctx.lineWidth = s * 0.04; ctx.stroke();
+      if (gone > 0) { ctx.globalAlpha = gone; ctx.strokeStyle = '#a7773f'; ctx.lineWidth = s * 0.09; ctx.lineCap = 'round'; for (const dy of [-0.2, -0.07, 0.07, 0.2]) { ctx.beginPath(); ctx.moveTo(a - s * 0.15, y + dy * s); ctx.lineTo(b + s * 0.15, y + dy * s); ctx.stroke(); } }   // the stick bridge
     } else {   // an animal on the path: once paid the bird flies off up and away, the frog hops off the path
       ctx.globalAlpha = Math.min(1, 2 - gone * 2);
       if (kind === 'bird') ctx.translate(x + gone * s * 2.5, y - gone * s * 2.2); else ctx.translate(x + gone * s * 0.6, y + gone * s * 1.4 - Math.sin(Math.PI * Math.min(1, gone * 1.5)) * s * 0.9);
@@ -171,13 +227,13 @@ const SKIN = {
     ctx.save(); ctx.translate(x, y + s * 0.12); ctx.fillStyle = '#6cbf4a'; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.62, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#3f8f2c'; ctx.lineWidth = s * 0.03; ctx.beginPath(); ctx.moveTo(-s * 0.55, 0); ctx.lineTo(s * 0.55, 0); ctx.stroke(); ctx.restore();
   },
-  hoe(ctx, x, yTop, yBottom, down, s) {   // a broad metal blade across both lanes on a wooden handle; down 0 (raised) .. 1 (on the path)
-    const lift = (1 - down) * (yBottom - yTop + s * 0.6), top = yTop - lift, bottom = yBottom - lift;
-    ctx.save(); ctx.strokeStyle = '#a7773f'; ctx.lineWidth = s * 0.14; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, top + s * 0.1); ctx.lineTo(x + s * 0.9, top - s * 0.8); ctx.stroke();
-    const g = ctx.createLinearGradient(x - s * 0.16, 0, x + s * 0.16, 0); g.addColorStop(0, '#c8cfd5'); g.addColorStop(1, '#7d868e');
-    ctx.fillStyle = g; ctx.strokeStyle = '#5f676e'; ctx.lineWidth = s * 0.03;
-    roundRect(ctx, x - s * 0.16, top, s * 0.32, bottom - top, s * 0.08); ctx.fill(); ctx.stroke();
+  hoe(ctx, x, y, down, s) {   // a gardener's hoe chopping onto one lane at y; down 0 (raised, in view) .. 1 (blade on the path)
+    const lift = (1 - down) * s * 0.65, bottom = y + s * 0.28 - lift, top = bottom - s * 0.5;
+    ctx.save(); ctx.strokeStyle = '#a7773f'; ctx.lineWidth = s * 0.11; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, top + s * 0.05); ctx.lineTo(x + s * 0.55, top - s * 0.55); ctx.stroke();
+    const metal = ctx.createLinearGradient(x - s * 0.2, 0, x + s * 0.2, 0); metal.addColorStop(0, '#d1d7dc'); metal.addColorStop(1, '#7d868e');
+    ctx.fillStyle = metal; ctx.strokeStyle = '#5f676e'; ctx.lineWidth = s * 0.03;
+    ctx.beginPath(); ctx.moveTo(x - s * 0.08, top); ctx.lineTo(x + s * 0.08, top); ctx.lineTo(x + s * 0.2, bottom); ctx.lineTo(x - s * 0.2, bottom); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
   },
   hand(ctx, x, y, size, colour) {   // pointing hand, fingertip at x,y: tools/icons/at-icons/addons/at-icons/control/pointer.svg
@@ -374,8 +430,8 @@ function moveSnail(p, steps, now) {
   }
 }
 const pathX = steps => L.start + (L.finish - L.start) * Math.min(steps, STEPS) / STEPS;
-const aheadX = steps => pathX(steps) + L.snail * 0.75;   // where an animal or the hoe that stops the snail at these steps stands
-const spanX = o => [pathX(o.at) + L.snail * 0.55, pathX(o.at + CROSS) - L.snail * 0.55];   // where a stream or a gap lies
+const aheadX = steps => pathX(steps) + L.snail * 1.05;   // where an animal or the hoe that stops the snail at these steps stands
+const spanX = o => [pathX(o.at) + L.snail * 0.7, pathX(o.at + CROSS) - L.snail * 0.6];   // where a stream or a gap lies
 
 function resetBoard(p) {   // one use per race: the board's tiles are swept away and new ones fall in
   const board = game.boards[p], now = performance.now();
@@ -436,21 +492,22 @@ function runComputer(now) {
 let W, H, L;
 const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
 function layout() {
+  // the path gets the top 40% (big snails and obstacles); the boards sit either side of a narrow middle strip (wins);
+  // each board's tray and reset button use the space on its outer side
   const dpr = window.devicePixelRatio || 1;
   W = innerWidth; H = innerHeight;
   canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const pad = H * 0.025, pathH = H * 0.27, bottom = H * 0.06;
-  const room = H - pathH - pad * 3 - bottom, tile = 0.8 * Math.min(room / N, (W / 2 - pad * 4) / N), B = tile * N;   // owner: boards smaller than the space allows
-  const top = pathH + pad * 2;   // the resource trays use the space under the boards
-  L = { pad, pathH, tile, B, top, boardX: [W / 4 - B / 2, W * 3 / 4 - B / 2], start: W * 0.13, finish: W * 0.9,
-        lane: [pad + pathH * 0.42, pad + pathH * 0.88], snail: pathH * 0.3 };
+  const pad = H * 0.025, pathH = H * 0.4, middle = Math.max(W * 0.08, 110);
+  const room = H - pathH - pad * 3, tile = 0.9 * Math.min(room / N, (W / 2 - middle / 2 - pad * 6) / N / 1.3), B = tile * N;   // owner: boards a little smaller than the space allows
+  const top = pathH + pad * 2 + (room - B) / 2;
+  L = { pad, pathH, tile, B, top, middle, boardX: [W / 2 - middle / 2 - B, W / 2 + middle / 2], start: W * 0.12, finish: W * 0.9,
+        lane: [pathH * 0.5, pathH * 0.86], snail: pathH * 0.26 };
   const b = Math.max(H * 0.085, 76);
   place('pauseBtn', W / 2 - b / 2, pad * 0.6, b);
   place('exitBtn', pad, pad * 0.6, b);
-  const side = L.boardX[0] - pad, rb = Math.min(b, side * 0.8);   // the reset buttons: beside each board, on its outer side
-  place('reset0', L.boardX[0] - pad - side / 2 - rb / 2, top + B / 2 - rb / 2, rb);
-  place('reset1', L.boardX[1] + B + pad + side / 2 - rb / 2, top + B / 2 - rb / 2, rb);
+  for (const p of [0, 1]) { const t = trayAt(p, 0); place('reset' + p, t.x + t.w / 2 - b / 2, top + B - b, b); }   // under the tray, beside the board's bottom
+  paintBackground();
 }
 function place(id, x, y, s) { const e = document.getElementById(id); Object.assign(e.style, { left: x + 'px', top: y + 'px', width: s + 'px', height: s + 'px' }); }
 const tileCentre = (p, r, c) => ({ x: L.boardX[p] + (c + 0.5) * L.tile, y: L.top + (r + 0.5) * L.tile });
@@ -508,15 +565,15 @@ function startRace(mode, speed) {
 }
 
 // SECTION: DRAW
+const background = document.createElement('canvas');
+function paintBackground() {   // what never moves, painted once per screen size (docs/tech.md: cached layer)
+  const dpr = window.devicePixelRatio || 1; background.width = W * dpr; background.height = H * dpr;
+  const g = background.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); SKIN.garden(g, W, H, L);
+}
 function drawPath(now) {
-  const g = ctx.createLinearGradient(0, 0, 0, L.pathH + L.pad);
-  g.addColorStop(0, '#8fd3f5'); g.addColorStop(1, '#c9ecf9');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, L.pathH + L.pad * 1.5);
+  ctx.drawImage(background, 0, 0, W, H);
   for (let p = 0; p < 2; p++) {
-    const y = L.lane[p];
-    ctx.fillStyle = '#b5a48a'; roundRect(ctx, L.start - L.snail, y - L.snail * 0.25, L.finish - L.start + L.snail * 2, L.snail * 0.5, L.snail * 0.25); ctx.fill();
-    ctx.fillStyle = PLAYER[p].tint; ctx.globalAlpha = 0.5; roundRect(ctx, L.start - L.snail, y - L.snail * 0.25, L.finish - L.start + L.snail * 2, L.snail * 0.18, L.snail * 0.09); ctx.fill(); ctx.globalAlpha = 1;
-    const s = game.snails[p], x = L.start + (L.finish - L.start) * Math.min(s.shown, STEPS) / STEPS;
+    const y = L.lane[p], s = game.snails[p], x = L.start + (L.finish - L.start) * Math.min(s.shown, STEPS) / STEPS;   // the slime trail
     ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = L.snail * 0.12; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(L.start - L.snail * 0.5, y); ctx.lineTo(x - L.snail * 0.6, y); ctx.stroke();
   }
@@ -527,7 +584,8 @@ function drawPath(now) {
       const size = L.snail * 0.26, cx = (a + b) / 2, rows = Math.ceil(WANTS / 3);
       for (let i = 0; i < WANTS; i++) {
         const row = Math.floor(i / 3), inRow = Math.min(3, WANTS - row * 3), x = cx + (i % 3 - (inRow - 1) / 2) * size, y = L.lane[p] - L.snail * 0.42 - (rows - row - 0.5) * size;
-        ctx.globalAlpha = i < o.got ? 1 : 0.4; drawResource(RESOURCES.indexOf(o.wants), x, y, size * 0.92); ctx.globalAlpha = 1;
+        if (i < o.got) drawResource(RESOURCES.indexOf(o.wants), x, y, size * 0.92);
+        else drawWanted(RESOURCES.indexOf(o.wants), x, y, size * 0.92);
       }
     }
   }
@@ -540,20 +598,26 @@ function drawPath(now) {
     SKIN.snail(ctx, x, L.lane[p], L.snail, PLAYER[p].snail, moving && !s.carried ? now / 90 : 0);
   }
   const warn = (now - game.hoeStart) % hoeCycle(), wobble = warn > HOE.up - HOE.warn && warn < HOE.up ? Math.sin(now / 25) * 0.04 : 0;   // it shakes just before it drops
-  SKIN.hoe(ctx, aheadX(HOE.at), L.lane[0] - L.snail * 0.3, L.lane[1] + L.snail * 0.3, game.state === 'race' ? Math.min(1, hoeDown(now) + wobble) : 0, L.snail);
+  for (const y of L.lane) SKIN.hoe(ctx, aheadX(HOE.at), y, game.state === 'race' ? Math.min(1, Math.max(0, hoeDown(now) + wobble)) : 0, L.snail);
+}
+function drawWanted(i, x, y, size) {   // a resource still wanted: an empty white place with a dashed brown ring and a small faint one inside
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#8a6d4b'; ctx.lineWidth = size * 0.08; ctx.setLineDash([size * 0.14, size * 0.1]);
+  ctx.beginPath(); ctx.arc(0, 0, size / 2 - size * 0.04, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.45; drawResource(i, x, y, size * 0.62); ctx.restore();
 }
 function drawResource(i, x, y, size) {   // a resource as a small brown disc with its white picture
   ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#8a6d4b'; ctx.beginPath(); ctx.arc(0, 0, size / 2, 0, Math.PI * 2); ctx.fill();
   SKIN.picture[i](ctx, size * 0.27, '#8a6d4b'); ctx.restore();
 }
-function trayAt(p, i) {   // each resource's place in the tray under the board
-  const w = L.B / RESOURCES.length, y = L.top + L.B + L.pad * 1.4;
-  return { x: L.boardX[p] + w * i + w * 0.12, y, w: w * 0.8, h: H - y - L.pad * 0.4 };
+function trayAt(p, i) {   // each resource's place in the tray beside the board, on its outer side: a 2 x 2 for each, one under the other
+  const size = L.tile * 0.42, w = size * 2, h = size * 2, gap = size * 0.25;
+  const x = p === 0 ? L.boardX[0] - L.pad * 2.5 - w : L.boardX[1] + L.B + L.pad * 2.5;
+  return { x, y: L.top + i * (h + gap), w, h, size };
 }
 function drawTrays(now) {
   // what each player keeps, drawn as that many resources (no numbers), at most RES_MAX each
   for (let p = 0; p < 2; p++) RESOURCES.forEach((r, i) => {
-    const n = game.lanes[p].res[r], at = trayAt(p, i), size = Math.min(at.w / 2, at.h / 2);   // room for RES_MAX: 2 x 2
+    const n = game.lanes[p].res[r], at = trayAt(p, i), size = at.size;   // room for RES_MAX: 2 x 2
     ctx.globalAlpha = 0.35; drawResource(i, at.x + size / 2, at.y + size / 2, size * 0.9); ctx.globalAlpha = 1;   // an empty place shows faintly
     for (let k = 0; k < n; k++) drawResource(i, at.x + (k % 2 + 0.5) * size, at.y + (Math.floor(k / 2) + 0.5) * size, size * 0.9);
   });
@@ -618,7 +682,7 @@ function frame(now) {
   const animating = game.state === 'race' || game.boards.some(b => b.grid.some(row => row.some(t => t && now - t.goldAt < GOLD_MS + POP_MS))) || game.snails.some(s => s.steps - s.shown > 0.01) || game.melting.length || game.boards.some(b => b.line.length || b.grid.some(row => row.some(t => fallLeft(t, now) > 0))) || game.state === 'ready';
   if (!animating && now - lastFrame < 33) return;       // 30 a second when nothing moves
   lastFrame = now;
-  if (!game.boards.length) { ctx.fillStyle = '#8fd16a'; ctx.fillRect(0, 0, W, H); return; }
+  if (!game.boards.length) { ctx.drawImage(background, 0, 0, W, H); return; }
   if (game.state === 'ready' && now - game.readyAt > 1800) { game.state = 'race'; if (game.computer) game.computer.nextAt = now + game.computer.every * 0.6; }
   if (game.state === 'race') runComputer(now);
   if (game.state === 'race' && now >= game.hoeThudAt) { play('thud'); game.hoeThudAt += hoeCycle(); }
@@ -628,12 +692,21 @@ function frame(now) {
     const done = game.snails.findIndex(s => s.shown >= STEPS);
     if (done >= 0) finish(done);
   }
-  ctx.fillStyle = '#8fd16a'; ctx.fillRect(0, 0, W, H);
-  drawPath(now); drawBoard(0, now); drawBoard(1, now); drawTrays(now); drawEffects(now); drawComputerHand();
+  drawPath(now); drawWins(); drawBoard(0, now); drawBoard(1, now); drawTrays(now); drawEffects(now); drawComputerHand();
   if (game.state === 'ready') drawReady(now);
 }
+const WINS_KEY = 'saligarodromies-wins';   // races won, kept on this computer
+function loadWins() { try { return JSON.parse(localStorage.getItem(WINS_KEY)) || [0, 0]; } catch (e) { return [0, 0]; } }
+function addWin(p) { const w = loadWins(); w[p] += 1; try { localStorage.setItem(WINS_KEY, JSON.stringify(w)); } catch (e) {} }
+function drawWins() {   // races won, as small snails in each player's colour, stacked in the strip between the boards
+  const w = loadWins(), s = Math.min(L.middle * 0.24, L.tile * 0.35), x = [W / 2 - L.middle * 0.18, W / 2 + L.middle * 0.2];
+  for (const p of [0, 1]) for (let k = 0; k < w[p]; k++) {
+    const per = Math.max(1, Math.floor(L.B / (s * 1.1))), col = Math.floor(k / per), row = k % per;
+    SKIN.snail(ctx, x[p] + (p ? 1 : -1) * col * s * 0.7, L.top + s * 0.6 + row * s * 1.1, s, PLAYER[p].snail, 0);
+  }
+}
 function finish(p) {
-  game.state = 'finished'; game.winner = p;
+  game.state = 'finished'; game.winner = p; addWin(p);
   for (const b of game.boards) { b.line = []; b.pointer = null; }
   showResetButtons();
   play(p === 0 || game.mode === 'two' ? 'win' : 'lose');
