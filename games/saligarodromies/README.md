@@ -21,4 +21,12 @@ Prototype of the core race: boards, lines (also while tiles fall), melting and r
 - Prototype questions in `design.md` to answer with the child.
 
 ## Task list
-- Sounds (owner supplies files).
+- Board 5x5.
+- Remove pencils.
+- Sounds.
+- Melted tiles dissolve.
+- A line filling a whole row or column turns golden, then dissolves, leaving gems that match anything (how many gems: owner to pick).
+- One-use button that resets the player's board.
+- Pictures become resource symbols; a symbol line moves the snail like a colour line and collects that resource.
+- Four track obstacles, each paid with a resource (ideas given in chat, owner to pick).
+- Gardens where something chases the snails, and coop gardens where both work together (ideas given in chat, owner to pick).
