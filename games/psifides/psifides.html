@@ -82,7 +82,7 @@ function clampBoard(){bv.x=Math.max(BW-BW*bv.z,Math.min(0,bv.x));bv.y=Math.max(B
 function panZone(zone,dx,dy){const v=zone==='board'?bv:sv;v.x+=dx;v.y+=dy;if(zone==='board')clampBoard()}
 
 // ---- pieces
-const spawn=(k,c,x,y)=>{if(k==='g')return{k,c,p:[[x-5,y-5],[x+5,y-5],[x+5,y+5],[x-5,y+5]],ax:x,ay:y,ox:310,oy:310+Math.random()*257,r:0};
+const spawn=(k,c,x,y)=>{if(k==='g')return{k,c,p:[[x-2.5,y-2.5],[x+2.5,y-2.5],[x+2.5,y+2.5],[x-2.5,y+2.5]],ax:x,ay:y,ox:155+Math.random()*310,oy:155+Math.random()*567,r:0};
  const w=2+Math.random()*.1,h=1+Math.random()*.08,j=()=>(Math.random()-.5)*.06;
  return{k,c,p:[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([a,b])=>[x+a+j(),y+b+j()]),ax:x,ay:y,r:0,ox:110+Math.random()*180,oy:128*Math.floor(Math.random()*4)+64}};
 function rotatePiece(pc,a){const[cx,cy]=centroid(pc.p),c=Math.cos(a),s=Math.sin(a),R=q=>[cx+(q[0]-cx)*c-(q[1]-cy)*s,cy+(q[0]-cx)*s+(q[1]-cy)*c];pc.p=pc.p.map(R);const q=R([pc.ax,pc.ay]);pc.ax=q[0];pc.ay=q[1];pc.r+=a}
@@ -96,7 +96,11 @@ function splitBy(pc,P,ang,off){const nx=Math.cos(ang),ny=Math.sin(ang),c=nx*P[0]
  if(Math.abs(area(L))<.25||Math.abs(area(Rr))<.25)return[pc];return[{...pc,p:L},{...pc,p:Rr}]}
 function breakTap(pc,P){const A=Math.abs(area(pc.p));let out=[pc];
  if(pc.k==='s'){if(A<.8)return;const q=pc.p,e0=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),e1=Math.hypot(q[2][0]-q[1][0],q[2][1]-q[1][1]),a=e0>=e1?Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]):Math.atan2(q[2][1]-q[1][1],q[2][0]-q[1][0]);out=splitBy(pc,P,a+(Math.random()-.5)*.3,0)}
- else{if(A<1.5)return;const s=Math.sqrt(A),cuts=Math.min(5,2+Math.floor(A/15));for(let i=0;i<cuts;i++){const a=Math.random()*3.1416,off=(Math.random()-.5)*s*.45,nx=[];for(const p of out){nx.push(...splitBy(p,P,a,off))}out=nx}}
+ else{if(A<1.2)return;const s=Math.sqrt(A),N=A>9?6:A>3?5:4,a0=Math.random()*6.283,ang=[];for(let i=0;i<N;i++)ang.push(a0+(i+(Math.random()-.5)*.5)*6.283/N);out=[];
+  for(let i=0;i<N;i++){const d1=[Math.cos(ang[i]),Math.sin(ang[i])],d2=[Math.cos(ang[(i+1)%N]),Math.sin(ang[(i+1)%N])];let q=clipPlane(pc.p,d1[1],-d1[0],d1[1]*P[0]-d1[0]*P[1]);q=clipPlane(q,-d2[1],d2[0],-d2[1]*P[0]+d2[0]*P[1]);if(q.length<3||Math.abs(area(q))<.2)continue;
+   const bm=ang[i]+((ang[(i+1)%N]-ang[i]+12.566)%6.283)/2,u=[Math.cos(bm),Math.sin(bm)],r=s*(.18+Math.random()*.22),w={...pc,p:q};
+   if(Math.random()<.65){const inn=clipPlane(q,u[0],u[1],u[0]*P[0]+u[1]*P[1]+r),oth=clipPlane(q,-u[0],-u[1],-(u[0]*P[0]+u[1]*P[1]+r));if(Math.abs(area(inn))>.2&&Math.abs(area(oth))>.2){out.push({...pc,p:inn},{...pc,p:oth});continue}}
+   out.push(w)}}
  if(out.length<2)return;const oc=centroid(pc.p);for(const f of out){const c=centroid(f.p),dx=c[0]-oc[0],dy=c[1]-oc[1],m=Math.hypot(dx,dy)||1,sp=Math.sqrt(Math.abs(area(f.p)))*.01+.02;f.vx=dx/m*sp;f.vy=dy/m*sp}snap();pieces.splice(pieces.indexOf(pc),1,...out);kick()}
 function cutLine(zone,a,b){const hit=pieces.filter(p=>p.zone===zone&&shown(p)&&segTouches(p.p,a,b));if(!hit.length)return;snap();
  const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1,nx=-dy/m,ny=dx/m,c=nx*a[0]+ny*a[1];
@@ -135,21 +139,21 @@ function load(s){const d=JSON.parse(s);pieces=d.pieces;strokes=d.strokes;rebuild
 // ---- tiles in the drawer, the shelf strip and the material buttons (look follows the material)
 let seedN=1;const rnd=()=>{seedN=(seedN*16807)%2147483647;return seedN/2147483647};
 function hashN(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function tile(k,hex,sc){const e=document.createElement('div');e.className='t';const w=(k==='g'?10:2)*sc,h=(k==='g'?10:1)*sc;e.style.width=w+'px';e.style.height=h+'px';let r=hashN(k+hex)||1;const rn=()=>{r=Math.imul(r,1103515245)+12345>>>0;return r/4294967296};
+function tile(k,hex,sc){const e=document.createElement('div');e.className='t';const w=(k==='g'?5:2)*sc,h=(k==='g'?5:1)*sc;e.style.width=w+'px';e.style.height=h+'px';let r=hashN(k+hex)||1;const rn=()=>{r=Math.imul(r,1103515245)+12345>>>0;return r/4294967296};
  if(k==='s'){const j=()=>Math.round(rn()*6);e.style.clipPath=`polygon(${j()}% ${j()}%,${100-j()}% ${j()}%,${100-j()}% ${100-j()}%,${j()}% ${100-j()}%)`}
  e.style.backgroundColor=hex;e.style.backgroundBlendMode='overlay';e.style.backgroundRepeat='no-repeat';
  if(k==='g'){e.style.backgroundImage=`url(${TEX_SRC})`;const bw=TEXW*sc/TEXPERCM,bh=TEXH*sc/TEXPERCM;e.style.backgroundSize=bw+'px '+bh+'px';e.style.backgroundPosition=`${-Math.round(rn()*(bw-w))}px ${-Math.round(rn()*(bh-h))}px`}
  else{e.style.backgroundImage=`url(${SM_URL})`;const f=sc/SMPERCM,bw=SMW*f,bh=SMH*f,row=Math.floor(rn()*4);e.style.backgroundSize=bw+'px '+bh+'px';e.style.backgroundPosition=`${-Math.round(rn()*(bw-w))}px ${-Math.round(row*128*f+(128*f-h)/2)}px`}return e}
-function buildMaterials(){for(const[id,k]of[['mg','g'],['ms','s']]){const el=$(id);el.innerHTML='';el.appendChild(tile(k,'#4A7BA8',k==='g'?3.6:16));el.classList.toggle('on',kind===k);el.onclick=()=>{kind=k;buildMaterials();buildFamilies();if(family)openFamily(family,true)}}}
+function buildMaterials(){for(const[id,k]of[['mg','g'],['ms','s']]){const el=$(id);el.innerHTML='';el.appendChild(tile(k,'#4A7BA8',k==='g'?7:16));el.classList.toggle('on',kind===k);el.onclick=()=>{kind=k;buildMaterials();buildFamilies();if(family)openFamily(family,true)}}}
 function buildFamilies(){const box=$('rights');box.querySelectorAll('.fam').forEach(x=>x.remove());
- Object.keys(PAL).forEach(n=>{const r=PAL[n][0],hex=r[Math.min(5,r.length-1)],f=document.createElement('div');f.className='fam';f.dataset.n=n;f.appendChild(tile(kind,hex,kind==='g'?3.6:16));box.appendChild(f);
+ Object.keys(PAL).forEach(n=>{const r=PAL[n][0],hex=r[Math.min(5,r.length-1)],f=document.createElement('div');f.className='fam';f.dataset.n=n;f.appendChild(tile(kind,hex,kind==='g'?7:16));box.appendChild(f);
   f.addEventListener('pointerdown',e=>{f.setPointerCapture(e.pointerId);famDrag={n,x0:e.clientX,moved:false,id:e.pointerId}})})}
 let famDrag=null;
 function openFamily(n,keep){family=n;const d=$('drawer'),inner=$('dinner');inner.innerHTML='';
- PAL[n].forEach(row=>{const c=document.createElement('div');c.className='c';row.forEach(hex=>{const t=tile(kind,hex,kind==='g'?5:22);t.dataset.hex=hex;t.addEventListener('pointerdown',e=>{t.setPointerCapture(e.pointerId);tileDrag={src:'drawer',k:kind,hex,x0:e.clientX,y0:e.clientY,id:e.pointerId}});c.appendChild(t)});inner.appendChild(c)});
+ PAL[n].forEach(row=>{const c=document.createElement('div');c.className='c';row.forEach(hex=>{const t=tile(kind,hex,kind==='g'?10:22);t.dataset.hex=hex;t.addEventListener('pointerdown',e=>{t.setPointerCapture(e.pointerId);tileDrag={src:'drawer',k:kind,hex,x0:e.clientX,y0:e.clientY,id:e.pointerId}});c.appendChild(t)});inner.appendChild(c)});
  d.style.display='block';const cw=kind==='g'?50:44,ch=kind==='g'?50:22;d.style.height=(Math.max(...PAL[n].map(r=>r.length))*(ch+6)+28)+'px';if(!keep)d.style.width='0px';d.dataset.full=(PAL[n].length*(cw+6)+28)}
 function closeDrawer(){family=null;const d=$('drawer');d.style.display='none';d.style.width='0px'}
-function buildStrip(){const s=$('strip');s.querySelectorAll('.t').forEach(x=>x.remove());strip.forEach(it=>{const t=tile(it.k,it.hex,it.k==='g'?4.4:20);t.addEventListener('pointerdown',e=>{t.setPointerCapture(e.pointerId);tileDrag={src:'strip',k:it.k,hex:it.hex,x0:e.clientX,y0:e.clientY,id:e.pointerId}});s.insertBefore(t,$('bin'))})}
+function buildStrip(){const s=$('strip');s.querySelectorAll('.t').forEach(x=>x.remove());strip.forEach(it=>{const t=tile(it.k,it.hex,it.k==='g'?8.8:20);t.addEventListener('pointerdown',e=>{t.setPointerCapture(e.pointerId);tileDrag={src:'strip',k:it.k,hex:it.hex,x0:e.clientX,y0:e.clientY,id:e.pointerId}});s.insertBefore(t,$('bin'))})}
 function remember(k,hex){if(!strip.some(i=>i.k===k&&i.hex===hex)){strip.push({k,hex});if(strip.length>8)strip.shift()}buildStrip()}
 let shelfT=0,shelfAnim=false;
 const shelfOff=()=>-(1-shelfT)*(shW+LEFTW);
