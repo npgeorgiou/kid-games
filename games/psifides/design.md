@@ -1,6 +1,6 @@
 # Psifides: design doc
 
-Status: draft
+Status: approved
 
 Sources: `docs/design-rules.md`, `docs/brief.txt` parts 1, 2, 3, 5, 7 (no catalogue entry: owner's game), `docs/proposals.md` (Tower Builder lessons), `docs/sounds.md`, `tools/ui-design/README.md`, El Greco's README and `lib/layout.json`, the owner's paper-mosaics script and palettes. Researched: glass is scored then snapped ([Bullseye](https://www.bullseyeglass.com/glass-cutting-basics/)); impact makes radial and concentric cracks ([NIST C1256](https://www.nist.gov/document/glassfracturespdf)); smalti are cut with hammer and hardy and set at angles to catch light ([Ravenna](https://www.ravennacittadelmosaico.it/en/story/the-words-of-mosaic/)); Middle Byzantine mosaics at Hosios Loukas, Nea Moni, Daphni, 11th century ([UNESCO 537](https://whc.unesco.org/en/list/537)).
 
