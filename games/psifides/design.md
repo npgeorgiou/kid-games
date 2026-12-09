@@ -66,7 +66,7 @@ Owner exceptions to the rules: two-finger gestures (`design-rules.md` says no mu
 (none yet)
 
 ## 5 Redesign (owner change)
-- Art area: 30 cm tall, full screen height, from the shelf edge to the right bar; glass tile 20 x 20 mm, smalti about 18 x 10 mm, all drawn at true relative size.
+- Art area: 30 cm tall, full screen height, from the shelf edge to the right bar; glass sheet 10 x 10 cm, smalti 2 x 1 cm (owner photos), all drawn at true relative size.
 - Right side: one master icon per colour family; drag left opens the drawer of its colours, looking like the chosen material (glass or smalti).
 - Materials are dragged from the drawer; the first drag opens the left 1/3-screen shelf (separate work surface) with a memory strip of used colours.
 - Break and cut happen only on the shelf; pieces show 2.5x bigger there and take real size on the board; the shelf closes when a piece is dragged out.
