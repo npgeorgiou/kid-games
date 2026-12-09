@@ -105,6 +105,16 @@ Based on Disney's twelve principles of animation, as applied to interfaces:
 - A seam, a gap, a line drawn inside a shape, a button off its centre: each is a bug, found by zooming in, not by looking at the whole screen.
 - Set what you made beside the owner's reference pictures and name every difference before sending it.
 
+## 10. Lessons from mistakes (owner 9 Dec, Σαλιγκαροδρομίες)
+
+- Two players on one touch screen: each player's board, collected things and buttons sit at his own edge of the screen; the middle stays clear, so hands never cross. Players' hands overlapping is the first complaint about shared-screen controls (itch.io feedback on a two-player game); shared-device games give each player his own corner (Badland, Pocket Gamer).
+- Use the screen: no big empty areas; the play area and the things he must read get the space, decoration gets none.
+- The background is quiet: no textures, walls, paving or busy patterns behind play; it must not compete with anything he touches or reads (checklist 6 and 14).
+- An effect stays the size of its cause: a cleared tile's effect stays within about one tile; a routine effect is small and short, only a rare event may be big.
+- Anything he must read (what he has, what something wants) is drawn big enough to name at a glance, at least half a tile, each kind in its own colour as well as its own shape.
+- A sound that repeats with every move (each tile, each line) is soft or absent; never a breaking or crashing sound for a routine action.
+- Before sending, look at the whole screen at his size and ask of every region: does it help him play? If not, remove or shrink it.
+
 ## How to design a screen
 
 1. Wireframe it first, in grey blocks: what he must see first, second and third, where his eyes are, and what he can touch. A screen that needs a complicated wireframe means the game may be too complicated; say so to the owner.
@@ -136,6 +146,11 @@ Based on Disney's twelve principles of animation, as applied to interfaces:
 21. Is every touch target at least 2 x 2 cm, and the important ones bigger and centred?
 22. Does the child need anything but tap and drag?
 23. Is every grown-up control out of the child's reach?
+24. With two players on one screen, is each player's board, tray and buttons at his own edge, the middle clear?
+25. Is any part of the screen empty or decorative while play is cramped?
+26. Is the background quiet enough that nothing in it is mistaken for a game piece?
+27. Does every routine effect stay within its cause's size?
+28. Can he read what he has and what each thing wants from his seat, each kind told by colour and shape?
 
 ## Sources
 

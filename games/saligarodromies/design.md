@@ -42,7 +42,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 - Touch a tile to start a line. Dragging into a tile that shares an edge (not a corner) with the last tile adds it, if it shares the line's colour or picture (owner).
 - A line is all one colour or all one picture; it can't switch half-way (owner).
 - Dragging back onto the previous tile removes the last tile (new, standard in line-drawing games such as Two Dots). A tile cannot be used twice in one line.
-- Let go with 2 or more tiles: every tile moves the snail 1 step, colour, picture or both alike (owner). Matched tiles pop and fizz away (owner: glimmering particles, fizzy and funny, not annoying): the standard match-3 "juice" of Candy Crush and Bejeweled, where cleared pieces animate and burst into particles. Made with GSAP (the tile squashes wide, stretches tall and shrinks away with a spin and a white flash) and canvas-confetti (glimmering stars in its colour and white burst out; a few bubbles float up) (owner picked both). The snail moves at once; nothing flies to it (owner). Let go with 1 tile: nothing happens.
+- Let go with 2 or more tiles: every tile moves the snail 1 step, colour, picture or both alike (owner). Matched tiles pop and fizz away (owner: glimmering particles, fizzy and funny, not annoying): the standard match-3 "juice" of Candy Crush and Bejeweled, where cleared pieces animate and burst into particles. Made with GSAP (the tile squashes a little, stretches a little and shrinks away with a spin and a white flash) and canvas-confetti (a few small glimmering stars in its colour and white; a few small bubbles float up) (owner picked both). All of it stays within about a tile (owner: much smaller). The snail moves at once; nothing flies to it (owner). Let go with 1 tile: nothing happens.
 - Tiles above fall into the holes; new tiles fall in from the top to fill the board (owner).
 - If a board has no line of 2, it shuffles itself (new).
 - Tiles of a whole row or column in the line turn golden, then dissolve and leave a gem in each place; a gem joins any line (owner). A gem used in a line dissolves like a tile (new: otherwise a row of gems would make gems again forever).
@@ -71,14 +71,14 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 
 **Screens and buttons.**
 - Start: two big choices, "two players" (two hands) and "against the computer" (snail with a gear icon, from `tools/icons/`), then the computer's speed as three snails of growing size.
-- Race: the garden path across the top 40% of the screen (big snails and obstacles); the two boards below, close to the middle, with a narrow strip between them for the races won; each board's tray and reset button on its outer side (owner: use the screen). Each board in its player's colour tint. Pause in the top centre (design rule: real-time games offer pause). Exit with validation. Nothing touchable at the bottom edge.
+- Race: the garden path across the top 40% of the screen (big snails and obstacles). Each player's board sits at his own edge of the screen, his tray and reset button just inside it (owner: two people on one touch screen, each on his own side); the middle stays clear but for the races won. Each board in its player's colour tint. Pause in the top centre (design rule: real-time games offer pause). Exit with validation. Nothing touchable at the bottom edge.
 - Finish: a short finish moment at the line, then the replay button.
 
 **Cues and voice lines.** No ghost hand (owner). Voice lines: start ("Έτοιμοι... φύγατε!"), win, lose; owner records.
 
-**Sounds.** Soft sounds made by `tools/make-sounds.py` (owner: pleasant): a marimba tick per tile rising up a pentatonic scale, a pop with soda fizz as tiles dissolve, a golden run of bells for a whole row, a crystal ting as gems appear, a whoosh and chime for the board reset, start lights and go, win and lose tunes; the button click at the shared level. No sound for the snail moving (owner).
+**Sounds.** Soft sounds made by `tools/make-sounds.py` (owner: pleasant): a marimba tick per tile rising up a pentatonic scale, a golden run of bells for a whole row, a crystal ting as gems appear, a whoosh and chime for the board reset, start lights and go, win and lose tunes; the button click at the shared level. No sound for tiles breaking and none for the snail moving (owner). A soft chime when an obstacle is given what it wants; a soft knock when the hoe drops.
 
-**Period and place.** Modern Crete, a village garden after the first autumn rain: wet stone path, wild greens, olive trees, stone walls (sources above). Drawn as: sky, hills with olive trees, a dry-stone wall, two wet stone paths with the player's colour along the edge, grass with wild greens.
+**Period and place.** Modern Crete, a village garden after the first autumn rain: wet stone path, wild greens, olive trees, stone walls (sources above). Drawn quietly so the game stands out (owner: no stone roads, no walls): sky, hills with olive trees, two plain lanes with the player's colour along the edge, grass with a few wild greens. The owner will supply art later.
 
 **Two players on one screen.** Each player touches only their own board; touches on the other board are ignored. Needs the touchscreen's multi-touch; on the PC with a mouse it is played against the computer.
 
@@ -95,13 +95,13 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 10. To build: boards, line drawing, falling and refilling, track and snails, computer player, screens, cues; art for 4 pictures x 4 colours, two snails, garden background.
 
 ## Resources, obstacles and gardens
-- The tile pictures are resources: leaf, worm (an earthworm curled one and a half times, with rings and a band), strawberry, stick (owner). A line sharing a picture moves the snail like any line and also collects that resource, one per tile (owner). Collected resources show as that many small discs in a tray under the board (no numbers).
+- The tile pictures are resources: leaf, worm (an earthworm curled one and a half times, with rings and a band), strawberry, stick (owner). A line sharing a picture moves the snail like any line and also collects that resource, one per tile (owner). Each resource is a disc in its own colour (leaf green, worm pink, strawberry red, stick brown) with its white picture. Collected resources show as that many discs, 2 x 2 for each, in the tray just inside the board (no numbers), big enough to name at a glance (owner).
 - Obstacles on each lane, each paid with its own resource (owner): a stream crossed on a leaf raft (leaves), a bird that eats strawberries and flies off, a gap bridged with sticks, a frog that eats worms and hops off. What an obstacle wants is drawn above it.
 - A player keeps at most 4 of each resource (owner). When the snail arrives at an obstacle, the obstacle takes what it has; if it wants more, the player collects it there and it goes straight to the obstacle (owner). Steps past an obstacle that stops the snail are lost (new).
 - When it has all it wants: the leaf raft or the stick bridge takes the snail across at once, not slowly (owner; a stream and a gap are 24 steps long); the bird flies away and the frog hops away, then the snail goes on (owner).
-- What an obstacle wants is stacked above it in rows of 3: given ones as brown discs, missing ones as white places with a dashed ring (owner: stacked, not a long line).
+- What an obstacle wants is stacked right beside it in 2 columns, centred on its lane: given ones as full discs, missing ones as pale discs in a dashed ring of their colour (owner: stacked, big, easy to see).
 - The gardener's hoe (owner: one thing that periodically falls and lifts): one blade on each lane, rising and dropping together; while down the snail stops in front of it, so the player times the line for when it is up. It shakes just before it drops (new).
-- Placeholders, owner to set: each obstacle wants 5; along the 120-step path: stream 16, bird 52, hoe 64, gap 74, frog 108; hoe up 2.6 s, down 1.8 s.
+- Placeholders, owner to set: each obstacle wants 5; along the 120-step path: stream 16, bird 46, hoe 64, gap 74, frog 102; hoe up 2.6 s, down 1.8 s.
 - Chase gardens (owner kept all): a thrush hops behind both snails, reach the hole in the wall; a chicken pecks along the row, reach the olive tree's shade; a hedgehog comes out at dusk, reach home first.
 - Team gardens, where both snails work together (owner): drag a strawberry home with both players' steps; both bring sticks to one bridge; push a pebble off the path; both reach the shade; feed the baby snails from one pile.
 

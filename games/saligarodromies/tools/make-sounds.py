@@ -34,14 +34,8 @@ def blip(f0, f1, sec):   # one bubble pop: a quick upward sine chirp (the classi
     x = t(sec); f = f0 * (f1 / f0) ** (x / sec)
     return np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-x * 30) * np.minimum(1, x / 0.002)
 
-def fizz():   # a cheerful pop, then soda fizz: little bubble pops of random pitch over a soft sparkle
-    rng = np.random.default_rng(7)
-    pops = [(rng.uniform(0.05, 0.5), blip(rng.uniform(900, 1600), rng.uniform(2200, 3600), 0.06) * rng.uniform(0.15, 0.35)) for _ in range(14)]
-    return mix((0, blip(500, 1400, 0.09)), (0.02, bell(note(91), 0.5, 7) * 0.25), *pops)
-
 SOUNDS = {
     'tick':  marimba(note(72)),                                                         # a tile joins the line (pitch rises in the game)
-    'melt':  fizz(),                                                                     # tiles pop and fizz away
     'gold':  mix(*[(i * 0.07, bell(note(n), 0.9, 3) * 0.6) for i, n in enumerate((79, 83, 86, 91, 95))]),   # a whole row turns golden
     'gem':   mix((0, bell(note(100), 0.8, 4, ((1, 1), (2.76, 0.4), (5.4, 0.15)))), (0.05, bell(note(103), 0.8, 4) * 0.5)),        # gems appear
     'reset': mix((0, whoosh(0.6, 800, 4000) * 0.6), (0.35, bell(note(88), 0.7, 4) * 0.5), (0.45, bell(note(93), 0.7, 4) * 0.4)),  # a new board falls in
