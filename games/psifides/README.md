@@ -1,23 +1,18 @@
 # Psifides
 
-Mosaic game: lay stained-glass shards and smalti tiles on a ready-made drawing or your own pencil drawing.
+Mosaic game: take stained glass or smalti from a colour shelf, break it, turn it and lay it on a drawing.
 
 ## How to play
-- Pick a colour group and shade at the bottom.
-- Glass: tap to place a big square sheet. Smalti: tap or drag to lay tiles.
-- Cut: tap a glass piece to break it; drag a line across glass to cut along it.
-- Move: drag any piece. The turn buttons rotate the last touched piece. Delete: tap a piece.
-- Pencil draws a guide; Drawings (Σχέδια) picks a ready-made one.
+Not built yet; see `design.md`.
 
 ## Files
-- `psifides.html`: the whole game (palette, glass texture and 6 drawings embedded).
-- `tools/checks.txt`: no checks yet (prototype).
+- `design.md`: the design doc (draft).
 
 ## Now
-Prototype: all tools work; no tests.
+Design doc written (draft), waiting for the owner's review. No game code.
 
 ## Open
-- Smalti shape and glass look to be judged on his screen.
+- The seven open questions at the end of `design.md`.
 
 ## Task list
-- Tests.
+- Owner review of `design.md`, then the prototype.
