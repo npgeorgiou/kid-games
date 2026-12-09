@@ -77,23 +77,24 @@ def any_line(g, ok):
         got = find_line(g, n, ok)
         if got: return got
 def f_obstacles(q):
-    """The stream stops the snail until it gives leaves; then it crosses and the leaves are gone."""
+    """A player keeps at most 4 of each resource; at the stream the snail gives the leaves it has and waits; leaves
+    collected there go to the stream; with all it wants, the leaf raft takes the snail across at once."""
     q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
-    at, wants, leaf = q.evaluate("()=>[OBSTACLES[0].at, WANTS, RESOURCES.indexOf(OBSTACLES[0].wants)]")
-    state = lambda: q.evaluate("()=>[game.snails[0].steps, game.lanes[0].res[OBSTACLES[0].wants]]")
-    for _ in range(30):   # lines that collect no leaves, until the snail stands at the stream
-        steps, leaves = state()
-        if steps >= at: break
-        g = grid(q); draw(q, any_line(g, lambda l: collects(g, l) != leaf)); settled(q)
-    steps, leaves = state()
-    report('f_obstacles', steps == at and leaves < wants, 'the snail stops at the stream without leaves', [steps, leaves])
-    for _ in range(30):   # leaf lines until it has enough
+    at, wants, most, cross, leaf = q.evaluate("()=>[OBSTACLES[0].at, WANTS, RES_MAX, CROSS, RESOURCES.indexOf(OBSTACLES[0].wants)]")
+    state = lambda: q.evaluate("()=>({steps: game.snails[0].steps, leaves: game.lanes[0].res.leaf, got: game.lanes[0].obstacles[0].got, most: Math.max(...Object.values(game.lanes[0].res))})")
+    kept = 0
+    for _ in range(30):   # lines until the snail stands at the stream
+        st = state(); kept = max(kept, st['most'])
+        if st['steps'] >= at: break
+        g = grid(q); draw(q, any_line(g, lambda l: True)); settled(q)
+    report('f_obstacles', kept <= most, 'no more than %d of a resource is kept' % most, kept)
+    st = state()
+    report('f_obstacles', st['steps'] == at and st['leaves'] == 0 and st['got'] < wants, 'at the stream the snail gives the leaves it has and waits', st)
+    for _ in range(30):   # leaf lines at the stream until it has all it wants
         g = grid(q); line = any_line(g, lambda l: collects(g, l) == leaf) or any_line(g, lambda l: True)
-        draw(q, line); settled(q)
-        steps, leaves = state()
-        if steps > at: break
-    paid = q.evaluate("()=>game.lanes[0].obstacles[0].paidAt !== null")
-    report('f_obstacles', steps > at and paid, 'with enough leaves it gives them and crosses', [steps, leaves, paid])
+        draw(q, line); settled(q); st = state()
+        if st['steps'] > at: break
+    report('f_obstacles', st['steps'] >= at + cross, 'with all the leaves the raft takes the snail across the stream at once', st)
 
 FLOWS = {'f_lines': f_lines, 'f_obstacles': f_obstacles, 'f_sound_levels': f_sound_levels}
 def run(names):
