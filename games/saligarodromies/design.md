@@ -38,7 +38,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 **Core loop.** Watch the start → find a line → drag → let go → tiles pop and fizz away, the snail slides, tiles fall and refill → find the next line → first snail to the finish wins.
 
 **Core mechanics.**
-- Each player has their own 5x5 board (owner). Every tile has one of 4 colours and one of 4 pictures; as many pictures as colours (owner). Pictures are real things from a garden, each a different filled shape: leaf, flower, strawberry, mushroom (owner asked for natural ones).
+- Each player has their own 5x5 board (owner). Every tile has one of 4 colours and one of 4 pictures; as many pictures as colours (owner). Pictures are the resources: leaf, worm, strawberry, stick (owner).
 - Touch a tile to start a line. Dragging into a tile that shares an edge (not a corner) with the last tile adds it, if it shares the line's colour or picture (owner).
 - A line is all one colour or all one picture; it can't switch half-way (owner).
 - Dragging back onto the previous tile removes the last tile (new, standard in line-drawing games such as Two Dots). A tile cannot be used twice in one line.
@@ -94,13 +94,14 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 9. Another attempt: random boards, new gardens, faster computer.
 10. To build: boards, line drawing, falling and refilling, track and snails, computer player, screens, cues; art for 4 pictures x 4 colours, two snails, garden background.
 
-## Resources, obstacles and gardens (draft, owner to approve)
-- Pictures become resource symbols; a symbol line moves the snail like a colour line and collects that resource, one per tile (owner).
-- Obstacles on the path, each paid with a resource (owner: four kinds): a hungry bird wants seeds (owner); a gap needs sticks for a bridge (owner); a stream needs leaves for a raft (new); the fourth is open, to come from real snail behaviour (owner rejected hot stones, a wall, ants and thistles; snails climb walls themselves).
+## Resources, obstacles and gardens
+- The tile pictures are resources: leaf, worm (drawn curled in a ring), strawberry, stick (owner). A line sharing a picture moves the snail like any line and also collects that resource, one per tile (owner). Collected resources show as that many small discs in a tray under the board (no numbers).
+- Obstacles on each lane, each paid with its own resource (owner): a stream crossed on a leaf raft (leaves), a bird that eats strawberries and flies off, a gap bridged with sticks, a frog that eats worms and hops off. What an obstacle wants is drawn above it.
+- An obstacle stops the snail; it pays at once when it has enough and goes on; steps past it are lost (new).
+- The gardener's hoe (owner: one thing that periodically falls and lifts): it rises and drops across both lanes; while down the snail stops in front of it, so the player times the line for when it is up. It shakes just before it drops (new).
+- Placeholders, owner to set: each obstacle wants 5; along the 120-step path: stream 22, bird 44, hoe 62, gap 82, frog 102; hoe up 2.6 s, down 1.8 s.
 - Chase gardens (owner kept all): a thrush hops behind both snails, reach the hole in the wall; a chicken pecks along the row, reach the olive tree's shade; a hedgehog comes out at dusk, reach home first.
 - Team gardens, where both snails work together (owner): drag a strawberry home with both players' steps; both bring sticks to one bridge; push a pebble off the path; both reach the shade; feed the baby snails from one pile.
-- Every obstacle is paid with its own symbol; no two obstacles take the same one (owner).
-- Open: how many of a resource each obstacle wants; whether a snail at an obstacle pays by itself when it has enough; the fourth obstacle and its symbol.
 
 ## Board size and counts (new, recommended)
 4 colours, 4 pictures, 6x6 board. Simulated 150 random boards each: the longest line on a board averages about 8 tiles with 3 of each (too easy), 6 with 4, 5 with 5 (too few long lines). 6x6 also keeps every tile above the 2 cm minimum with the path above the boards on his screen.

@@ -12,9 +12,9 @@ def grid(q): return q.evaluate("()=>{const n=performance.now();return game.board
 def shared(g, line):  # gems join any line
     tiles = [g[r][c] for r, c in line if not g[r][c][3]]
     return [k for i, k in ((0, 'colour'), (1, 'picture')) if all(t[i] == tiles[0][i] for t in tiles)] if tiles else ['colour', 'picture']
-def find_line(g, n):  # a line of exactly n edge-touching landed tiles that share a colour or a picture
+def find_line(g, n, ok=lambda line: True):  # a line of exactly n edge-touching landed tiles that share a colour or a picture
     def walk(line):
-        if len(line) == n: return line
+        if len(line) == n: return line if ok(line) else None
         r, c = line[-1]
         for R, C in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
             if 0 <= R < N and 0 <= C < N and g[R][C][2] and (R, C) not in line and shared(g, line + [(R, C)]):
@@ -69,7 +69,33 @@ def f_sound_levels(q):
         i = float(re.findall(r'I:\s*(-?[\d.]+) LUFS', log)[-1])
         report('f_sound_levels', abs(i + 16) <= 0.4, '%s at -16 LUFS' % f.name, i)
 
-FLOWS = {'f_lines': f_lines, 'f_sound_levels': f_sound_levels}
+def collects(g, line):  # the resource a line collects: its shared picture, or None
+    tiles = [g[r][c] for r, c in line if not g[r][c][3]]
+    return tiles[0][1] if tiles and 'picture' in shared(g, line) else None
+def any_line(g, ok):
+    for n in (4, 3, 2):
+        got = find_line(g, n, ok)
+        if got: return got
+def f_obstacles(q):
+    """The stream stops the snail until it gives leaves; then it crosses and the leaves are gone."""
+    q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
+    at, wants, leaf = q.evaluate("()=>[OBSTACLES[0].at, WANTS, RESOURCES.indexOf(OBSTACLES[0].wants)]")
+    state = lambda: q.evaluate("()=>[game.snails[0].steps, game.lanes[0].res[OBSTACLES[0].wants]]")
+    for _ in range(30):   # lines that collect no leaves, until the snail stands at the stream
+        steps, leaves = state()
+        if steps >= at: break
+        g = grid(q); draw(q, any_line(g, lambda l: collects(g, l) != leaf)); settled(q)
+    steps, leaves = state()
+    report('f_obstacles', steps == at and leaves < wants, 'the snail stops at the stream without leaves', [steps, leaves])
+    for _ in range(30):   # leaf lines until it has enough
+        g = grid(q); line = any_line(g, lambda l: collects(g, l) == leaf) or any_line(g, lambda l: True)
+        draw(q, line); settled(q)
+        steps, leaves = state()
+        if steps > at: break
+    paid = q.evaluate("()=>game.lanes[0].obstacles[0].paidAt !== null")
+    report('f_obstacles', steps > at and paid, 'with enough leaves it gives them and crosses', [steps, leaves, paid])
+
+FLOWS = {'f_lines': f_lines, 'f_obstacles': f_obstacles, 'f_sound_levels': f_sound_levels}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})

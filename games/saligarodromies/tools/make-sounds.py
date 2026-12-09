@@ -47,6 +47,8 @@ SOUNDS = {
     'reset': mix((0, whoosh(0.6, 800, 4000) * 0.6), (0.35, bell(note(88), 0.7, 4) * 0.5), (0.45, bell(note(93), 0.7, 4) * 0.4)),  # a new board falls in
     'light': bell(note(76), 0.4, 6, ((1, 1), (2, 0.2))),                                # a start light
     'go':    mix((0, bell(note(83), 0.8, 3)), (0, bell(note(88), 0.8, 3) * 0.6)),      # the race starts
+    'pay':   mix((0, marimba(note(79))), (0.1, marimba(note(84))), (0.2, bell(note(91), 0.6, 5) * 0.6)),   # an obstacle is given what it wants
+    'thud':  mix((0, blip(160, 70, 0.25) * 0.9), (0, marimba(note(48), 0.3) * 0.5)),       # the hoe drops onto the path (a soft knock)
     'win':   mix(*[(i * 0.13, bell(note(n), 1.2, 2.5) * 0.7) for i, n in enumerate((72, 76, 79, 84, 88))], (0.65, bell(note(91), 1.4, 2) * 0.5)),
     'lose':  mix((0, marimba(note(67), 0.6)), (0.22, marimba(note(64), 0.8))),
 }
