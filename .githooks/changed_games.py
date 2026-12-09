@@ -2,7 +2,8 @@
 # Which games a change touches, so the push check (pre-push) runs only their tests (owner 24 Nov: a push in one game runs only that game's tests).
 # 1. Text files (.md, .txt), everything in tools/ except the code games load (tools/physics, tools/cues, tools/icons) and the checks themselves (.githooks/, .github/) touch no game (owner 6 Dec).
 # 2. Any other changed file in games/<game>/ touches that game; anywhere else (shared code) it touches every game.
-# 3. An unknown starting commit (a new branch, a first push) touches every game.
+# 3. A games/ folder without its built page is not a game yet and is never checked.
+# 4. An unknown starting commit (a new branch, a first push) touches every game.
 import os, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -12,7 +13,8 @@ SHARED_TOOLS = ('physics', 'cues', 'icons')  # the only tools/ folders the games
 
 
 def all_games():
-    return sorted(g for g in os.listdir(os.path.join(ROOT, 'games')) if os.path.isdir(os.path.join(ROOT, 'games', g)))
+    # A game is a games/<game>/ folder holding its built page (<game>.html); a folder with only a design doc is not a game yet.
+    return sorted(g for g in os.listdir(os.path.join(ROOT, 'games')) if os.path.exists(os.path.join(ROOT, 'games', g, g + '.html')))
 
 
 def start_commit(base):

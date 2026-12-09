@@ -15,15 +15,15 @@ Researched (step 2):
 
 ## 1. Sheet
 
-You are a mosaic maker in a Middle Byzantine workshop in Greece. You take a piece of coloured material from the colour shelf: either a big sheet of stained glass or a smalti (a small glass tile). You break the glass, by tapping it so it shatters the way real glass does, or by drawing a line to split it exactly where you want. You pick up each piece, turn it and lay it on a drawing, until the drawing is filled with colour. Nothing is lost when you do it wrong: pieces can be moved again or put away. What gets in the way is only your own eye: the shards come out in shapes you did not plan, and you have to make them fit.
+You are a mosaic maker in a Middle Byzantine workshop in Greece. You take a piece of coloured material from the colour shelf: either a big sheet of stained glass or a smalti (a small glass tile). You break it, by tapping it so it shatters the way real glass does, or by drawing a line to split it exactly where you want. You keep the pieces in drawers, one per colour, take them out again, magnify them, cut them further, throw some away, and turn and lay the others on a drawing, until the drawing is filled with colour; the drawing stays in view the whole time. Nothing is lost when you do it wrong: pieces can be moved again or put away. What gets in the way is only your own eye: the shards come out in shapes you did not plan, and you have to make them fit.
 
 | Row | Content |
 |---|---|
 | Fantasy | A mosaic maker of the 11th century who turns coloured glass into a picture. (period: new) |
 | Toy | Tapping glass and watching it shatter; drawing a line and seeing the sheet split along it; sliding and turning the shards on the table. |
-| Seconds loop | Choose a colour, take the material, break it, drag a piece, turn it, drop it. |
+| Seconds loop | Choose a colour, take the material, break it, drag a piece, turn it, drop it on the mosaic (or in a drawer or the bin). |
 | Minutes loop | Choose a drawing (ready-made or drawn with the pencil), fill it with pieces, look at it finished. No failing: he stops when he is happy. Retry is undo or moving pieces. (new) |
-| Days loop | Finished mosaics are kept and shown again. (new; open question 6) |
+| Days loop | Finished mosaics are kept and shown again. (no gallery: Claude's guess, owner asked for a guess; the mosaic stays on its drawing until he starts another) |
 | Mechanics | See part 2, core mechanics. |
 | Dynamics | Big shards cover fast but fit badly; small shards fit well but take many tries; a colour choice changes the whole picture; the glass swirl runs on from one shard to the next if he keeps neighbours together. |
 | Kinds of fun | Aims at: sensation (breaking, light in the glass), expression (colour and arrangement), discovery (how glass breaks), fantasy (the mosaic maker). Not: challenge, narrative, fellowship. Pastime: yes. |
@@ -32,7 +32,7 @@ You are a mosaic maker in a Middle Byzantine workshop in Greece. You take a piec
 | Relatedness | He shows the finished mosaic to someone. (new; nothing else planned) |
 | Mastery | Optional: cover a drawing leaving only thin gaps between pieces; use shards cut from one sheet so the swirl continues. (new) |
 | What would kill the fun | Pieces too small to grab; breaks that look random or all the same; rotation fighting the drag; a screen cluttered with palette and buttons; pieces piling up with no way to tidy them; lag with hundreds of pieces. |
-| Prototype must answer | (1) Is the tap break fun, and are the shards big enough for his fingers? (2) Does he turn pieces with two fingers (touch) and the wheel (PC)? (3) Does he understand drawing a line to cut? (4) Does he fill a whole drawing, or stop early? (5) Is the Move button understood, or does he try to drag in Break mode? |
+| Prototype must answer | (1) Is the tap break fun, and are the shards big enough for his fingers? (2) Does he turn pieces with two fingers (touch) and the wheel (PC)? (3) Does he understand drawing a line to cut? (4) Does he fill a whole drawing, or stop early? (5) Is the Move button understood, or does he try to drag in Break mode? (6) Does he find the drawers and take pieces out again? (7) Is the dark work surface over the mosaic clear, or does he think the mosaic is gone? |
 
 ## 2. Full design
 
@@ -42,16 +42,20 @@ You are a mosaic maker in a Middle Byzantine workshop in Greece. You take a piec
 
 **Core mechanics (every action and its result).**
 1. *Colour shelf.* The 12 colour groups of the owner's palette; tapping a group shows its families and shades as swatches; tapping a swatch makes it the current colour. (Palette: owner's.)
-2. *Material.* Two kinds, chosen by a button: **glass** and **smalti**. Tapping the table with a kind and colour chosen puts down: a big square sheet of glass (about as wide as a third of the drawing; exact size set in the prototype), or one smalti at its usual shape (a small irregular chunky square; no break unless open question 3 says yes). Material is unlimited. (unlimited: new)
-3. *Glass look.* The sheet is the flat colour with the owner's photographed glass texture blended over it in Overlay mode (the same as the paper mosaics). A shard keeps the part of the texture it was cut from, so the swirl continues across neighbours. Smalti are solid colour with a lit edge and a small gleam. (smalti look: new)
-4. *Break mode (tap).* A tap on glass is an impact at that point: radial cracks run from the tap to the edge, evenly spread with small random differences, and straight concentric crack segments join them at one or two distances from the tap. Every closed area between cracks becomes its own shard. (sources: NIST; Phys. Rev. Lett. Counts and distances are set in the prototype: new.) Shards move a little apart and settle with a clink.
-5. *Break mode (line).* Dragging a finger or mouse across glass draws a score line; on release the line is extended to the edges of every sheet and shard it crosses, and each splits in two along it. (source: scoring; extension: new, so he need not hit edges exactly)
-6. *Move mode.* A Move button switches the table to dragging: touching a piece lifts it; it follows the finger and drops where released. Every tap or drag in Break mode breaks; in Move mode nothing breaks. (owner)
-7. *Turn.* A piece turns by two fingers twisting on it (touch) or by the mouse wheel over it (PC). Also see open question 1 for a one-finger way.
-8. *Placing.* A piece lies where dropped, on top of those below; a lifted piece casts a bigger shadow, a placed one a small one. Pieces never snap or reject. A picked-up piece can be put back or dropped off the drawing; nothing is erased by a wrong drop. (snap: no; owner said position it)
-9. *Drawing.* A ready-made outline drawing is faint guide lines under the pieces, as in El Greco's coloring pages; or he draws his own with the pencil: El Greco's "Pencil and charcoal" tool, 4th brush (`c)_Pencil-3_Large_4B`). How the pencil code is shared: open question 2.
-10. *Undo.* One undo button steps back any action (a break, a move, a placement, a pencil stroke).
-11. *Clear.* A grown-up control, behind the grown-up gate. Not in his reach. (UI rules)
+2. *Material.* Two kinds, chosen by a button: **glass** and **smalti**. Taking one puts it on the work surface (mechanic 8): a big sheet of glass (about a third of the drawing's width; exact size set in the prototype), or one smalti at its usual shape (a small chunky irregular square). Material is unlimited. (unlimited: new)
+3. *Look.* Glass is the flat colour with the owner's photographed glass texture blended over it in Overlay mode (as in the paper mosaics); a shard keeps the part of the texture it was cut from, so the swirl continues across neighbours. Smalti are solid colour with a lit edge and a small gleam. (smalti look: new)
+4. *Break by tap.* A tap on glass or smalti is an impact at that point: radial cracks run from the tap to the edge, evenly spread with small random differences, and straight concentric crack segments join them at one or two distances from the tap; every closed area between cracks becomes its own piece. (sources: NIST; Phys. Rev. Lett. Counts and distances are set in the prototype: new. Glass and smalti break by the same model: owner said he breaks both; the real smalti is cut by hammer and hardy, so a straight cut is the line break below.)
+5. *Break by line.* Dragging across a piece draws a score line; on release the line is extended to the edges of every piece it crosses and each splits in two along it. (source: scoring; extension: new)
+6. *Move button.* Break mode: a tap breaks, a drag draws a line. Move mode: a drag moves a piece. One button switches; it shows the mode it is in. (owner)
+7. *Drawers.* There is one drawer per colour, on the left edge. A piece is put away by dropping it on its colour's drawer (a piece dropped on a drawer of another colour goes back where it was). Tapping a drawer opens it: its pieces lie out on the work surface; tapping it again, or the drawer-closed picture, shuts it. Pieces are taken out by dragging them. Drawers keep their pieces from one session to the next. (kept: new)
+8. *Work surface.* Whenever a drawer is open or a sheet or piece is loose, a slight dark overlay lies over the mosaic, so the mosaic stays visible underneath while he works on pieces: taking, breaking, magnifying, cutting, moving. Dropping a piece on the mosaic area places it in the mosaic; with no loose pieces and no drawer open the overlay goes away. (owner: for now; there is no other screen)
+9. *Magnify.* Two fingers moving apart or together (touch) or the mouse wheel (PC) zoom the work surface in and out around the fingers or the cursor, so small pieces can be seen, cut and placed. Whether the wheel zooms or turns: open question 1.
+10. *Turn.* A piece turns by two fingers twisting on it (touch); on PC see open question 1. No other way to turn. (owner: no one-finger handle; this goes against the rules "no multi-touch-only gestures" and "tap and drag only" in `docs/design-rules.md` and the UI README; the owner decided.)
+11. *Throw away.* Dropping a piece on the bin puts it away for good: it dissolves into specks. The bin is a picture of a bin. Undo brings it back. (bin: new)
+12. *Placing.* A piece lies where dropped, on top of those below; there is no snapping and no rejecting (owner). A placed piece can be picked up again. A lifted piece casts a bigger shadow, a placed one a small one.
+13. *Drawing.* A ready-made outline drawing is faint guide lines under the pieces, as in El Greco's coloring pages; or he draws his own with the pencil: El Greco's "Pencil and charcoal" tool, 4th brush (`c)_Pencil-3_Large_4B`), copied alone into Psifides. (pencil copy: Claude's guess, owner asked for a guess; change if wrong)
+14. *Undo.* One undo button steps back any action (a break, a move, a placement, a drawer drop, a throw, a pencil stroke).
+15. *Clear.* A grown-up control, behind the grown-up gate. Not in his reach. (UI rules)
 
 **Objective and success.** No required goal: free creation. Optional goal: cover the drawing. A picture is "finished" when he says so by tapping the done button, which shows the finished mosaic alone for a moment with a glimmer. (done: new)
 
@@ -59,17 +63,17 @@ You are a mosaic maker in a Middle Byzantine workshop in Greece. You take a piec
 
 **Difficulty curve.** Introduced one rule at a time through the drawings: (1) first drawings only use whole sheets and smalti; (2) tap break; (3) line cut; (4) turning. Never forced; all tools are available from the start, and the ghost hand shows the next one. (cue plan: new)
 
-**Game elements.** Glass sheets and shards; smalti; the table; the drawing; the colour shelf; the tool buttons (Break, Move, Pencil, Drawings, Undo, Done); the ghost hand; the finished-mosaic view.
+**Game elements.** Glass sheets and shards; smalti; the work surface; the mosaic and its drawing; the colour shelf; the drawers; the bin; the tool buttons (Move, Pencil, Drawings, Undo, Done); the ghost hand; the finished-mosaic view.
 
 **Player feedback.** The sheet drops in with a soft glass sound; tapping shows the cracks spreading outward quickly (about 0.3 s) before the shards separate; the cut line shows as a bright score line that opens; a lifted piece lifts with a shadow; a placed piece settles with a small clink; turning shows the piece turning under the fingers. Every sound starts with its picture.
 
-**Failure, retry and recovery.** There is nothing to fail. A bad break: undo. A bad place: move again. Pieces too small to grab: a tap in Move mode selects the nearest piece within a finger's width. (nearest-piece: new)
+**Failure, retry and recovery.** There is nothing to fail. A bad break: undo. A bad place: move again. A piece thrown by mistake: undo. Pieces too small to grab: magnify, or a touch within a finger's width takes the nearest piece. (nearest-piece: new)
 
 **Session length and replayability.** A natural stop at "done". New drawings and new colour combinations make a new picture each time; his own pencil drawings make it endless.
 
 **How quantities are shown.** No numbers: the amount of material is unlimited; how much of a drawing is covered is seen on the drawing itself.
 
-**Screens and buttons.** One screen (wireframe in grey blocks): the table fills the middle; the colour shelf sits on the left edge (groups as colour dots, shades beside it); the tool buttons sit on the right edge (Break, Move, Pencil, Drawings, Undo, Done), each at least 2 x 2 cm, with no button at the bottom edge. The Drawings screen is a wall of pictures to tap. Icons come from `tools/icons/` packs; where none fits, the owner is asked. No text. (Icons: to be chosen.)
+**Screens and buttons.** One screen (wireframe in grey blocks): the mosaic with its drawing fills the middle; the colour shelf and the drawers sit on the left edge; the tool buttons (Move, Pencil, Drawings, Undo, Done) and the bin sit on the right edge, each at least 2 x 2 cm, nothing touchable at the bottom edge. The slight dark work surface covers the mosaic while pieces are out. The Drawings screen is a wall of pictures to tap. Icons come from `tools/icons/` packs; where none fits, the owner is asked. No text.
 
 **Cues and voice lines.** Cues (in `cues.json`, written at build): colour chosen, sheet appears, break, line cut, piece lifted, piece placed, piece turned, drawing chosen, done. Voice lines: none are needed to understand the game. (new)
 
@@ -90,16 +94,14 @@ You are a mosaic maker in a Middle Byzantine workshop in Greece. You take a piec
 9. Another attempt: a new drawing or colours; the pencil (Session length and replayability).
 10. To build: the table with glass breaking and piece handling, the colour shelf, the pencil, the drawings, the cues, the sounds and the icons (Core mechanics; Screens and buttons; Sounds).
 
+## Owner answers so far (9 Dec)
+
+1. Turning: two fingers on touch; no turn handle. 2. Pencil: copy the one brush (Claude's guess). 3. Smalti breaks too (owner: break glass and tesserae). 4. Ready-made drawings: traced from Byzantine pictures and cleaned up; a trace test is made (see Prototype results). 5. Period: 11th-century Byzantine. 6. No gallery (Claude's guess). 7. No snapping.
+
 ## Open questions (for the owner)
 
-1. Turning: your two fingers and the wheel conflict with `docs/design-rules.md` ("no multi-touch-only gestures") and the UI README ("tap and drag only"). Proposal: keep both, plus a one-finger way, such as a round handle on the lifted piece that he drags to turn it. Yes or other?
-2. Pencil: El Greco's brush code is large. Proposal: Psifides gets a copy of only the pencil brush (`c)_Pencil-3_Large_4B`) in its own folder. Yes?
-3. Does smalti break too (a tap splits it), or only glass?
-4. The ready-made drawings: El Greco's are modern cartoons (apple, robot), which do not fit an 11th-century setting. Proposal: new outline drawings of Byzantine subjects (fish, bird, vine, lamb, ship), made in El Greco's page style. Yes, or use El Greco's pages anyway?
-5. Is the 11th-century Byzantine period right, or do you want another, or none?
-6. Do finished mosaics stay (a gallery), or is each drawing started fresh each time?
-7. Does a placed piece clip to the drawing's outline, or may pieces lie over the lines?
+1. The mouse wheel is asked to turn and also to magnify. Proposal: the wheel magnifies, Shift + wheel turns the piece under the cursor; on touch, the same two fingers pinch to magnify and twist to turn. Yes?
 
 ## 4. Prototype results
 
-(none yet: the prototype starts after approval)
+Tracing test (9 Dec, before approval): a modern painted icon turned into a line drawing by grouping the picture into 9 colour regions and drawing their borders gives clean thin lines but wobbly regions and no face detail; simple flat pictures should trace better. Prototype questions: not yet answered; the prototype starts after approval.
