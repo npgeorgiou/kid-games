@@ -11,6 +11,7 @@ button{border:0;padding:0;outline:none;-webkit-tap-highlight-color:transparent;c
 .b.on{background:#e0a030}
 .b{color:#fff}
 .b svg{width:34px;height:34px}
+#fill::after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:6px;border-radius:3px;background:#111}
 .dot{width:56px;height:40px;border-radius:12px;background:#3a332d}
 .dot.on{background:#6b5d50;outline:3px solid #fff}
 .dot i{display:block;border-radius:50%;background:#e9dfc9}
@@ -41,6 +42,7 @@ button{border:0;padding:0;outline:none;-webkit-tap-highlight-color:transparent;c
 <button class="b" id="ers"><!--tools/icons/at-icons/addons/at-icons/control/eraser.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="m8.147 13.854-.854.853a1 1 0 0 1-.707.293H3.414c-.265 0-.52-.106-.707-.293l-1.293-1.293a2 2 0 0 1 0-2.828l1.733-1.732zM14.5 14a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1zM9.586 2.414a2 2 0 0 1 2.828 0l2.172 2.172a2 2 0 0 1 0 2.828l-5.732 5.733-5-5z"/></svg></button>
 <div id="opts"></div>
 <button class="b" id="fill"><!--tools/icons/at-icons/addons/at-icons/control/magic_wand.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M11.647 6.354 3 15l-2-2 8.646-8.646zM13.269 10.308 15 11l-1.731.691L12.5 14l-.77-2.309L10 11l1.73-.692L12.5 8zM4 5h1v1H4v1H3V6H2V5h1V4h1zM15 3l-2.646 2.646-2-2L13 1zM7 2h1v1H7v1H6V3H5V2h1V1h1z"/></svg></button>
+<button class="b" id="seam"><!--tools/icons/at-icons/addons/at-icons/control/magic_wand.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M11.647 6.354 3 15l-2-2 8.646-8.646zM13.269 10.308 15 11l-1.731.691L12.5 14l-.77-2.309L10 11l1.73-.692L12.5 8zM4 5h1v1H4v1H3V6H2V5h1V4h1zM15 3l-2.646 2.646-2-2L13 1zM7 2h1v1H7v1H6V3H5V2h1V1h1z"/></svg></button>
 <button class="b" id="pg"><!--tools/icons/at-icons/addons/at-icons/control/image.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M13 1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM3 11v2h10v-2l-2-2-2 2-3-3zm8-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg></button>
 <button class="b" id="undo"><!--tools/icons/at-icons/addons/at-icons/control/arrow_counterclockwise.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M8.458 1.014A7.001 7.001 0 1 1 1.938 11.5a1 1 0 0 1 1.732-1A5 5 0 1 0 3.419 6H5a1 1 0 0 1 0 2H1a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v1.397a7 7 0 0 1 6.458-3.383"/></svg></button>
 <button class="b" id="clear"><!--tools/icons/at-icons/addons/at-icons/control/cross.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M12.293 2.293a1 1 0 0 1 1.414 1.414L9.414 8l4.293 4.293a1 1 0 1 1-1.414 1.414L8 9.414l-4.293 4.293a1 1 0 1 1-1.414-1.414L6.586 8 2.293 3.707a1 1 0 1 1 1.414-1.414L8 6.586z"/></svg></button>
@@ -1425,16 +1427,14 @@ function edgeDist(p,x,y){let m=1e9;for(let i=0;i<p.length;i++){const a=p[i],b=p[
 function segHit(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return(o(a,b,c)>0)!==(o(a,b,d)>0)&&(o(c,d,a)>0)!==(o(c,d,b)>0)}
 function segTouches(p,a,b){if(inside(p,a[0],a[1])||inside(p,b[0],b[1]))return true;for(let i=0;i<p.length;i++)if(segHit(a,b,p[i],p[(i+1)%p.length]))return true;return false}
 function clipPlane(poly,nx,ny,c){const d=p=>c-(nx*p[0]+ny*p[1]),out=[];for(let i=0;i<poly.length;i++){const P=poly[i],Q=poly[(i+1)%poly.length],dp=d(P),dq=d(Q);if(dp>=0)out.push(P);if((dp>=0)!==(dq>=0)){const t=dp/(dp-dq);out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])])}}return out}
-// pieces do not overlap: separating-axis test on convex hulls, touching allowed
-function hullOf(p){const pts=p.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
- for(const q of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
- for(let i=pts.length-1;i>=0;i--){const q=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}lo.pop();up.pop();return lo.concat(up)}
-function overlapHull(A,B,eps){for(const P of[A,B])for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],nx=b[1]-a[1],ny=a[0]-b[0],l=Math.hypot(nx,ny)||1;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
-  for(const q of A){const d=(q[0]*nx+q[1]*ny)/l;a0=Math.min(a0,d);a1=Math.max(a1,d)}for(const q of B){const d=(q[0]*nx+q[1]*ny)/l;b0=Math.min(b0,d);b1=Math.max(b1,d)}
-  if(a1<=b0+eps||b1<=a0+eps)return false}return true}
+// pieces do not overlap: edges that cross, or a point of one inside the other; touching is allowed
+const side=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+const dips=(A,B)=>A.some((q,i)=>{const n=A[(i+1)%A.length];return[q,[(q[0]+n[0])/2,(q[1]+n[1])/2]].some(v=>inside(B,v[0],v[1])&&edgeDist(B,v[0],v[1])>1e-3)});
+function touching(A,B){for(let i=0;i<A.length;i++){const a=A[i],b=A[(i+1)%A.length];for(let j=0;j<B.length;j++){const c=B[j],d=B[(j+1)%B.length];if(side(a,b,c)*side(a,b,d)<-1e-9&&side(c,d,a)*side(c,d,b)<-1e-9)return true}}
+  const m=centroid(A);return dips(A,B)||dips(B,A)||(inside(A,m[0],m[1])&&inside(B,m[0],m[1]))}
 const boxOf=p=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of p){if(q[0]<a)a=q[0];if(q[0]>c)c=q[0];if(q[1]<b)b=q[1];if(q[1]>d)d=q[1]}return[a,b,c,d]};
-function valid(pc){if(pc.zone==='store')return true;const[a,b,c,d]=boxOf(pc.p);let A=null;for(const o of pieces){if(o===pc||o.zone!==pc.zone)continue;const q=o.p;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const v of q){if(v[0]<x0)x0=v[0];if(v[0]>x1)x1=v[0];if(v[1]<y0)y0=v[1];if(v[1]>y1)y1=v[1]}
-  if(x0>=c||x1<=a||y0>=d||y1<=b)continue;A=A||hullOf(pc.p);if(overlapHull(A,hullOf(q),1e-4))return false}return true}
+function valid(pc){if(pc.zone==='store')return true;const[a,b,c,d]=boxOf(pc.p);for(const o of pieces){if(o===pc||o.zone!==pc.zone)continue;const q=o.p;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const v of q){if(v[0]<x0)x0=v[0];if(v[0]>x1)x1=v[0];if(v[1]<y0)y0=v[1];if(v[1]>y1)y1=v[1]}
+  if(x0>=c||x1<=a||y0>=d||y1<=b)continue;if(touching(pc.p,q))return false}return true}
 
 // ---- layout and the zones
 function layout(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;BH=H;pxB=BH/BOARD_H;bx=LEFTW;by=0;BW=W-LEFTW-RIGHTW;BWcm=BW/pxB;xR=W-RIGHTW;if(!shW)shW=Math.round(W/3);shW=Math.max(300,Math.min(shW,W-LEFTW-RIGHTW-60));
@@ -1491,13 +1491,14 @@ function step(){let any=false;for(const p of pieces)if(p.vx){const ox=p.p.map(q=
 
 // ---- pencil and eraser: El Greco's 4B pencil on the Krita core (finger speed is pressure); graphite draws the lines, a
 // colour taken from the palette marks the area it is drawn in for the autofill
-const PLP=1000/BOARD_H,PW=2000,PH=1000,ERASERS=[.2,.45,1,2];
+const PLP=1000/BOARD_H,PW=2000,PH=1000,ERASERS=[.2,.45,1,2],PENCILS=[4,7,13,24]; // pencil radii in paper px: El Greco's first four dots
 const sheet=()=>{const cvs=document.createElement('canvas');cvs.width=PW;cvs.height=PH;return{cv:cvs,x:cvs.getContext('2d'),img:new ImageData(PW,PH)}};
-const PEN={lines:sheet(),marks:sheet(),color:null,erase:.45,brush:null,assets:{},live:null};
+const PEN={lines:sheet(),marks:sheet(),color:null,size:13,erase:.45,brush:null,assets:{},live:null};
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 try{Object.assign(KritaBrush.speedCurve,JSON.parse(localStorage.getItem('coloring-book-speed'))||{})}catch(e){}
 async function readyPencil(){await Promise.all(Object.entries(PENCIL.assets).map(async([n,u])=>{PEN.assets[n]=await KritaBrush.decodeAsset(n,u)}));
-  const b=KritaBrush.fromPreset(PENCIL.text);KritaBrush.resize(b,26*PENCIL.sizeFix[2],PEN.assets);KritaBrush.useStrength(b,b.opacity.value*PENCIL.full/100);KritaBrush.prepare(b,PEN.assets);PEN.brush=b}
+  const b=KritaBrush.fromPreset(PENCIL.text);KritaBrush.useStrength(b,b.opacity.value*PENCIL.full/100);PEN.brush=b;sizePencil(PEN.size)}
+function sizePencil(r){PEN.size=r;const b=PEN.brush;if(!b)return;KritaBrush.resize(b,2*r*PENCIL.sizeFix[PENCILS.indexOf(r)],PEN.assets);KritaBrush.prepare(b,PEN.assets)}
 function show(S,view,boxes){for(const[x,y,w,h]of boxes)S.x.putImageData(view,0,0,x,y,w,h)}
 function eraseAt(x,y){const r=PEN.erase*PLP,cx=x*PLP,cy=y*PLP,x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(PW-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(PH-1,Math.ceil(cy+r));if(x1<x0||y1<y0)return;
   for(const S of[PEN.lines,PEN.marks]){const D=S.img.data;for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-cx,j-cy)/r;if(d<1){const o=(j*PW+i)*4+3;D[o]=D[o]*Math.max(0,(d-.8)*5)}}S.x.putImageData(S.img,0,0,x0,y0,x1-x0+1,y1-y0+1)}}
@@ -1509,72 +1510,119 @@ function openLive(rec){const S=rec.c?PEN.marks:PEN.lines,view=new ImageData(new 
   s.down(P[0],P[1],P[2],null);return{s,S,view,q:[P]}}
 function liveTo(l,pt){const P=[pt[0]*PLP,pt[1]*PLP,pt[2]],q=l.q,last=q[q.length-1];if(P[0]===last[0]&&P[1]===last[1])return;if(q.length>=2)curve(l,q.length===3?q[0]:beyond(q[1],q[0]),q[q.length-2],last,P);l.q=q.concat([P]).slice(-3)}
 function closeLive(l){const q=l.q,last=q[q.length-1];if(q.length>=2)curve(l,q.length===3?q[0]:beyond(q[1],q[0]),q[q.length-2],last,beyond(q[q.length-2],last));l.s.shown(l.view);l.s.end();l.S.x.putImageData(l.S.img,0,0)}
-function startStroke(x,y){if(tool==='pen'&&!PEN.brush)return false;snap();const rec={e:tool==='ers',c:tool==='pen'?PEN.color:null,fam:null,r:PEN.erase,pts:[[x,y,performance.now()]]};strokes.push(rec);
+function startStroke(x,y){if(tool==='pen'&&!PEN.brush)return false;snap();const rec={e:tool==='ers',c:tool==='pen'?PEN.color:null,fam:null,r:PEN.erase,s:PEN.size,pts:[[x,y,performance.now()]]};strokes.push(rec);
   if(rec.e)eraseAt(x,y);else PEN.live=openLive(rec);return true}
 function moveStroke(x,y){const rec=strokes[strokes.length-1],last=rec.pts[rec.pts.length-1],pt=[x,y,performance.now()];rec.pts.push(pt);
   if(rec.e){const n=Math.ceil(Math.hypot(x-last[0],y-last[1])/(rec.r/3))||1;for(let i=1;i<=n;i++)eraseAt(last[0]+(x-last[0])*i/n,last[1]+(y-last[1])*i/n);return}
   if(PEN.live){liveTo(PEN.live,pt);show(PEN.live.S,PEN.live.view,PEN.live.s.shown(PEN.live.view))}}
 function endStroke(){if(PEN.live){closeLive(PEN.live);PEN.live=null}}
-function rebuildLayer(){for(const S of[PEN.lines,PEN.marks]){S.img.data.fill(0);S.x.clearRect(0,0,PW,PH)}if(!PEN.brush)return;const keep=PEN.erase;
+function rebuildLayer(){for(const S of[PEN.lines,PEN.marks]){S.img.data.fill(0);S.x.clearRect(0,0,PW,PH)}if(!PEN.brush)return;const keep=PEN.erase,size=PEN.size;
   for(const rec of strokes){if(rec.e){PEN.erase=rec.r||.45;const p=rec.pts;eraseAt(p[0][0],p[0][1]);for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(PEN.erase/3))||1;for(let j=1;j<=n;j++)eraseAt(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n)}}
-    else{const l=openLive(rec);for(let i=1;i<rec.pts.length;i++)liveTo(l,rec.pts[i]);closeLive(l)}}PEN.erase=keep}
+    else{sizePencil(rec.s||13);const l=openLive(rec);for(let i=1;i<rec.pts.length;i++)liveTo(l,rec.pts[i]);closeLive(l)}}PEN.erase=keep;sizePencil(size)}
 
-// ---- autofill: the areas of the drawing are filled with cut tesserae (1 cm) in rows that follow each outline (the old
-// "opus vermiculatum"); an area takes the colour pencilled in it, else the game picks one unlike its neighbours
-const RES=16,TESS=.85,GAP=.06;
-function areas(){const w=Math.ceil(BWcm*RES),h=BOARD_H*RES,cvs=document.createElement('canvas');cvs.width=w;cvs.height=h;const x=cvs.getContext('2d');x.scale(RES,RES);
-  if(guide)x.drawImage(guide,grect[0],grect[1],grect[2],grect[3]);x.drawImage(PEN.lines.cv,0,0,PW/PLP,BOARD_H);const A=x.getImageData(0,0,w,h).data,N=w*h,wall=new Uint8Array(N);
-  for(let i=0;i<N;i++)if(A[i*4+3]>50){wall[i]=1;wall[i-1]=1;wall[i+1]=1;wall[i-w]=1;wall[i+w]=1}
-  if(guide)for(let j=0;j<h;j++)for(let i=0;i<w;i++){const cx=i/RES,cy=j/RES;if(cx<grect[0]||cx>grect[0]+grect[2]||cy<grect[1]||cy>grect[1]+grect[3])wall[j*w+i]=1}
-  for(let i=0;i<w;i++)wall[i]=wall[(h-1)*w+i]=1;for(let j=0;j<h;j++)wall[j*w]=wall[j*w+w-1]=1;
-  const d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=wall[i]?0:1e6;
-  for(let i=w+1;i<N-w-1;i++)if(!wall[i])d[i]=Math.min(d[i],d[i-1]+1,d[i-w]+1,d[i-w-1]+1.414,d[i-w+1]+1.414);
-  for(let i=N-w-2;i>w;i--)if(!wall[i])d[i]=Math.min(d[i],d[i+1]+1,d[i+w]+1,d[i+w+1]+1.414,d[i+w-1]+1.414);
-  const label=new Int32Array(N),list=[],frame=guide?[grect[0]*RES+4,grect[1]*RES+4,(grect[0]+grect[2])*RES-4,(grect[1]+grect[3])*RES-4]:[3,3,w-4,h-4];for(let s=0;s<N;s++){if(wall[s]||label[s])continue;const id=list.length+1,px=[s];label[s]=id;let open=false;
-    for(let n=0;n<px.length;n++){const i=px[n],cx=i%w,cy=(i/w)|0;if(cx<frame[0]||cy<frame[1]||cx>frame[2]||cy>frame[3])open=true;for(const j of[i-1,i+1,i-w,i+w])if(!wall[j]&&!label[j]){label[j]=id;px.push(j)}}
+// ---- autofill, laid as a mosaicist lays it: 1. an area is cut into courses (rows) that follow its outline, the background
+// into two courses round the figures and then level courses; 2. each course is cut across into tesserae, so every piece
+// touches its neighbours with a thin joint; 3. a drawn line gets its own course of black pieces, or the areas on its two
+// sides grow to its middle. The tesserae are cut from the material in hand and laid one after another, quickly.
+const RES=32,CUT={g:[1.5,1.5],s:[1,1.25],b:[2.5,2.5]},BLACK='#1d1b1a'; // CUT: course height, piece length (cm)
+let fillRun=0;
+function areas(){const w=Math.ceil(BWcm*RES),h=BOARD_H*RES,N=w*h,cvs=document.createElement('canvas');cvs.width=w;cvs.height=h;const x=cvs.getContext('2d');x.scale(RES,RES);
+  if(guide)x.drawImage(guide,grect[0],grect[1],grect[2],grect[3]);x.drawImage(PEN.lines.cv,0,0,PW/PLP,BOARD_H);const A=x.getImageData(0,0,w,h).data;
+  const box=guide?[Math.round(grect[0]*RES),Math.round(grect[1]*RES),Math.round((grect[0]+grect[2])*RES),Math.round((grect[1]+grect[3])*RES)]:[0,0,w,h];
+  const line=new Uint8Array(N),wall=new Uint8Array(N);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=j*w+i,out=i<=box[0]||j<=box[1]||i>=box[2]-1||j>=box[3]-1;line[o]=!out&&A[o*4+3]>70?1:0;wall[o]=out||line[o]?1:0}
+  const label=new Int32Array(N),list=[];for(let s=0;s<N;s++){if(wall[s]||label[s])continue;const id=list.length+1,px=[s];label[s]=id;let open=false;
+    for(let n=0;n<px.length;n++){const i=px[n],cx=i%w,cy=(i/w)|0;if(cx<box[0]+8||cy<box[1]+8||cx>box[2]-9||cy>box[3]-9)open=true;for(const j of[i-1,i+1,i-w,i+w])if(!wall[j]&&!label[j]){label[j]=id;px.push(j)}}
     list.push({id,px,open,near:new Set(),votes:{}})}
-  for(let i=0;i<N;i++)if(label[i])for(const o of[7,7*w])if(i+o<N&&label[i+o]&&label[i+o]!==label[i]){list[label[i]-1].near.add(label[i+o]);list[label[i+o]-1].near.add(label[i])}
-  return{w,h,d,label,list}}
-function readMarks(m){const M=PEN.marks.img.data;for(const rec of strokes){if(rec.e||!rec.c)continue;const hits={};let total=0;
-    for(let i=1;i<=rec.pts.length;i++){const a=rec.pts[i-1],b=rec.pts[i]||a,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*RES)||1;for(let j=0;j<n;j++){const cx=a[0]+(b[0]-a[0])*j/n,cy=a[1]+(b[1]-a[1])*j/n,X=Math.round(cx*RES),Y=Math.round(cy*RES);if(X<0||Y<0||X>=m.w||Y>=m.h)continue;const id=m.label[Y*m.w+X];
-      const o=(Math.min(PH-1,Math.round(cy*PLP))*PW+Math.min(PW-1,Math.round(cx*PLP)))*4+3;if(!id||(PEN.brush&&!M[o]))continue;hits[id]=(hits[id]||0)+1;total++}}
+  return{w,h,N,line,label,list}}
+function readMarks(m){for(const rec of strokes){if(rec.e||!rec.c)continue;const hits={};let total=0;
+    for(let i=1;i<=rec.pts.length;i++){const a=rec.pts[i-1],b=rec.pts[i]||a,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*RES/2)||1;for(let j=0;j<n;j++){const X=Math.round((a[0]+(b[0]-a[0])*j/n)*RES),Y=Math.round((a[1]+(b[1]-a[1])*j/n)*RES);if(X<0||Y<0||X>=m.w||Y>=m.h)continue;const id=m.label[Y*m.w+X];if(id){hits[id]=(hits[id]||0)+1;total++}}}
     for(const id in hits)if(hits[id]>=Math.min(16,total*.2))m.list[id-1].votes={[rec.c]:true}}}
 const familyOf=hex=>FAMS.find(n=>PAL[n].some(r=>r.includes(hex)));
+// areas meet across a line: the label spreads into the line pixels from both sides at the same pace
+function spread(m,from){const{w,N,line,label}=m;let front=[];for(let i=0;i<N;i++)if(label[i]&&from.has(label[i]))front.push(i);
+  while(front.length){const next=[];for(const i of front)for(const j of[i-1,i+1,i-w,i+w])if(line[j]&&!label[j]){label[j]=label[i];next.push(j)}front=next}}
 function chooseColours(m){const warm=c=>{const[r,g,b]=rgb(c);return Math.hypot(r-212,g-160,b-40)},gold=FAMS.flatMap(n=>PAL[n].flat()).reduce((x,y)=>warm(y)<warm(x)?y:x),others=FAMS.map(n=>REP[n]).filter(c=>c!==gold);let turn=0;
+  const{w,N,label}=m;for(let i=0;i<N;i++){const a=label[i];if(a)for(const o of[16,16*w]){const b=label[i+o];if(b&&b!==a){m.list[a-1].near.add(b);m.list[b-1].near.add(a)}}}
   for(const a of m.list)a.c=Object.keys(a.votes)[0]||null;
   for(const a of m.list.slice().sort((p,q)=>q.px.length-p.px.length)){if(a.c)continue;const used=new Set([...a.near].map(id=>m.list[id-1].c));
     if(a.open&&!used.has(gold)){a.c=gold;continue}for(let i=0;i<others.length;i++){const c=others[(turn+i*5)%others.length];if(!used.has(c)){a.c=c;break}}a.c=a.c||others[turn%others.length];turn+=5}}
-function rows(m,a){let max=0;for(const i of a.px)max=Math.max(max,m.d[i]);
-  const tess=Math.max(.4,Math.min(TESS,max*2.2/RES)),T=tess*RES,cells=new Map(),pts=[],key=(x,y)=>Math.floor(x/T)+','+Math.floor(y/T);
-  const near=(x,y,r)=>{const out=[],gx=Math.floor(x/T),gy=Math.floor(y/T),s=Math.ceil(r/T);for(let i=-s;i<=s;i++)for(let j=-s;j<=s;j++)for(const p of cells.get((gx+i)+','+(gy+j))||[])if(Math.hypot(p.x-x,p.y-y)<r)out.push(p);return out};
-  const add=i=>{const x=i%m.w,y=(i/m.w)|0,p={i,x,y},k=key(x,y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(p);pts.push(p)};
-  for(let lv=Math.min(T/2,max*.8);lv<=max;lv+=T){const ring=a.px.filter(i=>Math.abs(m.d[i]-lv)<.8);const grid=new Map();for(const i of ring){const k=key(i%m.w,(i/m.w)|0);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(i)}
-    const free=i=>!near(i%m.w,(i/m.w)|0,T*.9).length;
-    for(const s of ring){if(!free(s))continue;add(s);let cur=s;for(;;){const x=cur%m.w,y=(cur/m.w)|0,gx=Math.floor(x/T),gy=Math.floor(y/T);let best=-1,bd=T*1.6;
-          for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(const c of grid.get((gx+i)+','+(gy+j))||[]){const r=Math.hypot(c%m.w-x,((c/m.w)|0)-y);if(r>=T*.98&&r<bd&&free(c)){bd=r;best=c}}if(best<0)break;add(best);cur=best}}}
-  for(const i of a.px)if(m.d[i]>=Math.min(T*.22,max)&&!near(i%m.w,(i/m.w)|0,T*.68).length)add(i);
-  return{pts,near,tess}}
-function autofill(){if(!guide&&!strokes.length)return;endStroke();snap();pieces=pieces.filter(p=>!p.auto);sel=[];hideSend();const m=areas();readMarks(m);chooseColours(m);const k=kind==='g'?'g':'s';
-  for(const a of m.list){if(a.px.length<.15*RES*RES||(!guide&&a.open&&!Object.keys(a.votes).length))continue;const{pts,near,tess}=rows(m,a),fam=familyOf(a.c);
-    for(const p of pts){const D=(dx,dy)=>m.d[p.i+dx+dy*m.w]||0;let gx=0,gy=0;for(let j=-3;j<=3;j+=3){gx+=D(3,j)-D(-3,j);gy+=D(j,3)-D(j,-3)}const l=Math.hypot(gx,gy),nx=l?gx/l:0,ny=l?gy/l:1,ux=-ny,uy=nx,cx=p.x/RES,cy=p.y/RES,U=tess*.66,V=tess*.5-GAP/2;
-      let poly=[[-U,-V],[U,-V],[U,V],[-U,V]].map(([u,v])=>[cx+ux*u+nx*v,cy+uy*u+ny*v]);
-      for(const q of near(p.x,p.y,tess*RES*2)){if(q===p)continue;const qx=q.x/RES-cx,qy=q.y/RES-cy,L=Math.hypot(qx,qy),mx=qx/L,my=qy/L;poly=clipPlane(poly,mx,my,mx*cx+my*cy+L/2-GAP/2);if(poly.length<3)break}
-      const edge=m.d[p.i]/RES;if(poly.length>=3&&edge<tess)poly=clipPlane(poly,-nx,-ny,-(nx*cx+ny*cy)+edge);
-      if(guide){const[x0,y0,w0,h0]=grect;for(const[ex,ey,c]of[[-1,0,-x0],[1,0,x0+w0],[0,-1,-y0],[0,1,y0+h0]])if(poly.length>=3)poly=clipPlane(poly,ex,ey,c)}
-      if(poly.length<3||Math.abs(area(poly))<.05)continue;
-      const pc={k,c:a.c,fam,p:poly,ax:cx,ay:cy,r:Math.atan2(uy,ux),ox:k==='g'?150+Math.random()*300:Math.random()*400,oy:k==='g'?150+Math.random()*500:Math.random()*512,zone:'board',auto:true};if(valid(pc))pieces.push(pc)}}
-  render();save()}
+// distance of every pixel of a group from the edge of the group (two-pass chamfer)
+function depth(m,group){const{w,N}=m,d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=group[i]?1e6:0;
+  for(let i=w+1;i<N-w-1;i++)if(d[i]){const g=group[i],v=j=>group[j]===g?d[j]:0;d[i]=Math.min(d[i],v(i-1)+1,v(i-w)+1,v(i-w-1)+1.414,v(i-w+1)+1.414)}
+  for(let i=N-w-2;i>w;i--)if(d[i]){const g=group[i],v=j=>group[j]===g?d[j]:0;d[i]=Math.min(d[i],v(i+1)+1,v(i+w)+1,v(i+w+1)+1.414,v(i+w-1)+1.414)}return d}
+// points spaced one piece apart, walking along a course
+function walk(w,px,gap,sites=[]){const T=gap,grid=new Map(),done=new Map(),key=(x,y)=>Math.floor(x/T)+','+Math.floor(y/T),at=(map,x,y,v)=>{const k=key(x,y);if(!map.has(k))map.set(k,[]);map.get(k).push(v)};
+  for(const i of px)at(grid,i%w,(i/w)|0,i);
+  const free=(x,y)=>{const gx=Math.floor(x/T),gy=Math.floor(y/T);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of done.get((gx+a)+','+(gy+b))||[])if(Math.hypot(s[0]-x,s[1]-y)<T*.85)return false;return true};
+  const add=(x,y)=>{sites.push([x,y]);at(done,x,y,[x,y])};
+  for(const[x,y]of sites)at(done,x,y,[x,y]);
+  for(const s of px){let x=s%w,y=(s/w)|0;if(!free(x,y))continue;add(x,y);for(;;){const gx=Math.floor(x/T),gy=Math.floor(y/T);let best=null,bd=T*1.7;
+        for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(const c of grid.get((gx+a)+','+(gy+b))||[]){const X=c%w,Y=(c/w)|0,r=Math.hypot(X-x,Y-y);if(r>=T&&r<bd&&free(X,Y)){bd=r;best=[X,Y]}}if(!best)break;[x,y]=best;add(x,y)}}
+  return sites}
+// every pixel of every group gets the number of its tessera
+function cut(m,group,groups,kd){const{w,N}=m,d=depth(m,group),T=CUT[kd][0]*RES,L=CUT[kd][1]*RES,cell=new Int32Array(N),cells=[];
+  for(const g of groups){const courses=new Map();let max=0;for(const i of g.px)max=Math.max(max,d[i]);
+    for(const i of g.px){let n=Math.floor((d[i]-.5)/T);if(g.level&&n>=2)n=2+Math.floor(((i/w)|0)/T);else if(n>0&&max-n*T<T*.45)n--;if(!courses.has(n))courses.set(n,[]);courses.get(n).push(i)}
+    for(const[n,px]of[...courses].sort((a,b)=>a[0]-b[0])){const mid=px.filter(i=>Math.abs((g.level&&n>=2?((i/w)|0)/T:(d[i]-.5)/T)%1-.5)*T<1.5);
+      const sites=walk(w,px,L,walk(w,mid,L)),grid=new Map(),first=cells.length;
+      sites.forEach((s,k)=>{const q=Math.floor(s[0]/L)+','+Math.floor(s[1]/L);if(!grid.has(q))grid.set(q,[]);grid.get(q).push(k);cells.push({g,px:[]})});
+      for(const i of px){const x=i%w,y=(i/w)|0,gx=Math.floor(x/L),gy=Math.floor(y/L);let best=-1,bd=1e18;for(let r=1;best<0&&r<40;r*=2)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(const k of grid.get((gx+a)+','+(gy+b))||[]){const dd=(sites[k][0]-x)**2+(sites[k][1]-y)**2;if(dd<bd){bd=dd;best=k}}
+        if(best>=0){cell[i]=first+best+1;cells[first+best].px.push(i)}}}}
+  // a cell in two parts is two pieces; a crumb joins the neighbour it shares most edge with
+  const seen=new Uint8Array(N),parts=[];for(let c=0;c<cells.length;c++)for(const s of cells[c].px){if(seen[s])continue;const px=[s];seen[s]=1;for(let n=0;n<px.length;n++)for(const j of[px[n]-1,px[n]+1,px[n]-w,px[n]+w])if(!seen[j]&&cell[j]===c+1){seen[j]=1;px.push(j)}parts.push({g:cells[c].g,px})}
+  parts.forEach((p,k)=>{for(const i of p.px)cell[i]=k+1});
+  for(const k of parts.map((p,k)=>k).sort((a,b)=>parts[a].px.length-parts[b].px.length)){const p=parts[k];if(p.px.length>=T*L*.3)continue;const share=new Map();
+    for(const i of p.px)for(const j of[i-1,i+1,i-w,i+w]){const o=cell[j]-1;if(o>=0&&o!==k&&parts[o].g===p.g)share.set(o,(share.get(o)||0)+1)}
+    let best=-1,n=0;for(const[o,c]of share)if(c>n){n=c;best=o}if(best<0)continue;for(const i of p.px){cell[i]=best+1;parts[best].px.push(i)}p.px=[]}
+  // no tessera is longer than two pieces or goes round a hole: such a one is cut again across its longer side
+  const holed=(px,x0,y0,W,H)=>{const B=W+2,G=new Uint8Array(B*(H+2));for(const i of px)G[(((i/w)|0)-y0+1)*B+i%w-x0+1]=1;const q=[0];G[0]=2;for(let n=0;n<q.length;n++){const i=q[n];for(const j of[i%B?i-1:-1,i%B<B-1?i+1:-1,i-B,i+B])if(G[j]===0){G[j]=2;q.push(j)}}return G.length-q.length-px.length>12};
+  const again=(g,px,out)=>{let x0=1e9,y0=1e9,x1=0,y1=0;for(const i of px){const x=i%w,y=(i/w)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    const W=x1-x0+1,H=y1-y0+1;if((Math.max(W,H)<=L*2||(Math.max(W,H)<=L*2.6&&px.length>W*H*.6))&&!holed(px,x0,y0,W,H)){out.push({g,px});return}
+    const wide=W>=H,mid=wide?(x0+x1)/2:(y0+y1)/2,half=[new Set(),new Set()];for(const i of px)half[(wide?i%w:(i/w)|0)>mid?1:0].add(i);
+    for(const set of half)for(const s of set){const q=[s];set.delete(s);for(let n=0;n<q.length;n++)for(const j of[q[n]-1,q[n]+1,q[n]-w,q[n]+w])if(set.delete(j))q.push(j);again(g,q,out)}};
+  const whole=parts.splice(0);for(const p of whole)if(p.px.length)again(p.g,p.px,parts);
+  parts.forEach((p,k)=>{for(const i of p.px)cell[i]=k+1});
+  return{cell,parts}}
+// the outline of a tessera: its pixel border, straightened, drawn in by half a joint
+function outline(w,cell,id,px){const W=w+1,next=new Map(),edge=(a,b)=>{if(!next.has(a))next.set(a,[]);next.get(a).push(b)};
+  for(const i of px){const x=i%w,y=(i/w)|0,a=y*W+x;if(cell[i-w]!==id)edge(a,a+1);if(cell[i+1]!==id)edge(a+1,a+W+1);if(cell[i+w]!==id)edge(a+W+1,a+W);if(cell[i-1]!==id)edge(a+W,a)}
+  let loop=[];for(const[s]of next){if(!next.get(s).length)continue;const l=[];let v=s;while(next.get(v)&&next.get(v).length){l.push(v);v=next.get(v).pop()}if(l.length>loop.length)loop=l}
+  const P=loop.map(v=>[v%W,(v/W)|0]);if(P.length<4)return null;
+  const slim=(a,b)=>{const A=P[a],B=P[b%P.length],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;let far=-1,m=1.45;for(let i=a+1;i<b;i++){const q=P[i%P.length],e=Math.abs((q[0]-A[0])*dy-(q[1]-A[1])*dx)/l;if(e>m){m=e;far=i}}return far<0?[P[a]]:[...slim(a,far),...slim(far,b)]};
+  let half=0,m=-1;P.forEach((q,i)=>{const e=Math.hypot(q[0]-P[0][0],q[1]-P[0][1]);if(e>m){m=e;half=i}});
+  const S=[...slim(0,half),...slim(half,P.length)];if(S.length<3)return null;const s=Math.sign(area(S)),J=1.65;
+  return S.map((q,i)=>{const a=S[(i+S.length-1)%S.length],b=S[(i+1)%S.length],n=(p,r)=>{const dx=r[0]-p[0],dy=r[1]-p[1],l=Math.hypot(dx,dy)||1;return[-s*dy/l,s*dx/l]},u=n(a,q),v=n(q,b),k=J/Math.max(.4,1+u[0]*v[0]+u[1]*v[1]);return[(q[0]+(u[0]+v[0])*k)/RES,(q[1]+(u[1]+v[1])*k)/RES]})}
+function tessera(k,c,poly){const[cx,cy]=centroid(poly);let long=0,an=0;poly.forEach((q,i)=>{const r=poly[(i+1)%poly.length],l=Math.hypot(r[0]-q[0],r[1]-q[1]);if(l>long){long=l;an=Math.atan2(r[1]-q[1],r[0]-q[0])}});
+  let u=0,v=0;for(const q of poly){const dx=q[0]-cx,dy=q[1]-cy;u=Math.max(u,Math.abs(dx*Math.cos(an)+dy*Math.sin(an)));v=Math.max(v,Math.abs(dy*Math.cos(an)-dx*Math.sin(an)))}
+  return{k,c,fam:familyOf(c)||'Greys',p:poly,ax:cx,ay:cy,r:an,ox:k==='g'?150+Math.random()*300:Math.random()*400,oy:k==='g'?150+Math.random()*500:Math.random()*512,zone:'board',auto:true,t:[u*2.15,v*2.15]}}
+function plan(black){const m=areas();readMarks(m);const kd=kind,{N,line,label}=m;
+  const filled=m.list.filter(a=>a.px.length>=40&&(guide||!a.open||Object.keys(a.votes).length)),ids=new Set(filled.map(a=>a.id));
+  if(!black)spread(m,ids);chooseColours(m);
+  const out=[],lay=(group,groups)=>{const{cell,parts}=cut(m,group,groups,kd);parts.forEach((p,k)=>{if(p.px.length<20)return;const poly=outline(m.w,cell,k+1,p.px);if(poly&&Math.abs(area(poly))>.03)out.push(tessera(kd,p.g.c,poly))})};
+  const dark=new Int32Array(N),darkPx=[];for(let i=0;i<N;i++)if(line[i]&&(black||!label[i])){dark[i]=1;darkPx.push(i)}
+  if(darkPx.length)lay(dark,[{px:darkPx,c:BLACK}]);
+  const group=new Int32Array(N),groups=filled.map(a=>({px:[],c:a.c,level:a.open,id:a.id})),of=new Map(groups.map(g=>[g.id,g]));
+  for(let i=0;i<N;i++)if(of.has(label[i])&&!dark[i]){group[i]=label[i];of.get(label[i]).px.push(i)}
+  lay(group,groups.filter(g=>g.px.length));return out}
+// a new tessera that still dips into a neighbour is trimmed a little; one that lands on a piece laid by hand is left out
+function settled(cut,hand){const laid=hand.map(o=>[boxOf(o.p),o.p]),out=[],hit=p=>{const[a,b,c,d]=boxOf(p);return laid.some(([q,o])=>q[0]<c&&q[2]>a&&q[1]<d&&q[3]>b&&touching(p,o))};
+  for(const pc of cut){let n=0;while(hit(pc.p)&&n++<4)pc.p=pc.p.map(v=>[pc.ax+(v[0]-pc.ax)*.94,pc.ay+(v[1]-pc.ay)*.94]);if(n<5){laid.push([boxOf(pc.p),pc.p]);out.push(pc)}}return out}
+function autofill(black){if(!guide&&!strokes.length)return;endStroke();snap();const run=++fillRun;pieces=pieces.filter(p=>!p.auto);sel=[];hideSend();
+  const hand=pieces.slice(),queue=settled(plan(black),hand.filter(o=>o.zone==='board')),per=Math.max(4,Math.ceil(queue.length/90));let at=0;
+  // only the new pieces are painted on each frame, so the laying keeps its speed
+  const lay=()=>{if(run!==fillRun)return;const next=queue.slice(at,at+=per);pieces.push(...next);inZone('board',k=>{drawSides(next);for(const pc of next)drawPiece(pc,k)});if(at<queue.length)requestAnimationFrame(lay);else{render();save()}};render();lay()}
 
 // ---- drawing
 function path(p){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath()}
 // A smalto is thick cast glass: a photographed face (pits, cuts, streaks) tinted with the colour, facet glints, a lit and a
 // shaded edge; the see-through ones bend the light, so it gathers on the side away from the lamp (top left)
-const faceOf=pc=>{const h=Math.abs(Math.floor(pc.ox*97.13+pc.oy*31.7));return h%4===0?OPAQUE_FACES+(h>>3)%CLEAR_FACES:(h>>2)%OPAQUE_FACES};
+const faceOf=pc=>{const h=Math.abs(Math.floor(pc.ox*97.13+pc.oy*31.7));return h%(pc.auto?12:4)===0?OPAQUE_FACES+(h>>3)%CLEAR_FACES:(h>>2)%OPAQUE_FACES};
 function paintPiece(x,pc,k){const trace=()=>{x.beginPath();pc.p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath()};
   trace();x.fillStyle=pc.c;x.fill();x.save();x.clip();
   if(pc.k==='g'){x.globalCompositeOperation='overlay';x.translate(pc.ax,pc.ay);x.rotate(pc.r);x.scale(1/TEXPERCM,1/TEXPERCM);x.drawImage(tex,-pc.ox,-pc.oy);x.restore();
     trace();x.lineJoin='round';x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=3/k;x.stroke();x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1.2/k;x.stroke();return}
-  const i=faceOf(pc),clear=i>=OPAQUE_FACES,[w,h]=pc.auto?[1.6,1]:[SIZE[pc.k][0]*1.08,Math.max(SIZE[pc.k][1],SIZE[pc.k][0]/2)*1.08];
+  const i=faceOf(pc),clear=i>=OPAQUE_FACES,[w,h]=pc.t||[SIZE[pc.k][0]*1.08,Math.max(SIZE[pc.k][1],SIZE[pc.k][0]/2)*1.08];
   x.save();x.translate(pc.ax,pc.ay);x.rotate(pc.r);if(Math.floor(pc.ox)&1)x.scale(-1,1);
   x.globalCompositeOperation='hard-light';x.drawImage(FACES,0,i*FACE_H,FACE_W,FACE_H,-w/2,-h/2,w,h);
   x.globalCompositeOperation='screen';x.globalAlpha=.8;x.drawImage(GLINTS,0,i*FACE_H,FACE_W,FACE_H,-w/2,-h/2,w,h);x.restore();
@@ -1616,7 +1664,7 @@ function placeGuide(){if(!guide)return;const s=Math.min((BWcm-2)/guide.width,(BO
 function state(){return JSON.stringify({pieces:pieces.map(p=>({...p,vx:0,vy:0})),strokes,guideIdx,shW})}
 function snap(){undoStack.push(state());if(undoStack.length>60)undoStack.shift()}
 function save(){try{localStorage.setItem('psifides3',state())}catch(e){}}
-function load(s){const d=JSON.parse(s);pieces=d.pieces;strokes=d.strokes;shW=d.shW||shW;rebuildLayer();sel=[];hideSend();setGuide(d.guideIdx)}
+function load(s){fillRun++;const d=JSON.parse(s);pieces=d.pieces;strokes=d.strokes;shW=d.shW||shW;rebuildLayer();sel=[];hideSend();setGuide(d.guideIdx)}
 function undo(){if(undoStack.length){load(undoStack.pop());render();save()}}
 addEventListener('keydown',e=>{if(e.ctrlKey&&(e.key==='z'||e.key==='Z')){e.preventDefault();undo()}});
 
@@ -1721,10 +1769,11 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const zone=zoneAt(e.clientX,e
 function setTool(t){tool=t;$('pen').classList.toggle('on',t==='pen');$('ers').classList.toggle('on',t==='ers');$('pen').style.background=PEN.color||'';
   const box=$('opts');box.innerHTML='';const dot=(on,d,col,f)=>{const b=document.createElement('button');b.className='b dot'+(on?' on':'');const i=document.createElement('i');i.style.width=i.style.height=d+'px';if(col)i.style.background=col;b.appendChild(i);b.onclick=f;box.appendChild(b)};
   if(t==='ers')ERASERS.forEach((r,i)=>dot(r===PEN.erase,8+i*8,null,()=>{PEN.erase=r;setTool('ers')}));
-  if(t==='pen'){dot(!PEN.color,22,'#8a8a92',()=>{PEN.color=null;setTool('pen')});if(PEN.color)dot(true,22,PEN.color,()=>{})}}
+  if(t==='pen'){dot(!PEN.color,22,'#8a8a92',()=>{PEN.color=null;setTool('pen')});if(PEN.color)dot(true,22,PEN.color,()=>{});PENCILS.forEach((r,i)=>dot(r===PEN.size,6+i*7,null,()=>{sizePencil(r);setTool('pen')}))}}
 $('pen').onclick=()=>setTool(tool==='pen'?'none':'pen');
 $('ers').onclick=()=>setTool(tool==='ers'?'none':'ers');
-$('fill').onclick=autofill;
+$('fill').onclick=()=>autofill(true);
+$('seam').onclick=()=>autofill(false);
 $('undo').onclick=undo;
 $('clear').onclick=()=>{snap();pieces=pieces.filter(p=>p.zone!=='board');sel=[];hideSend();render();save()};
 function setGuide(i){guideIdx=i;if(i<0){guide=null;render();return}const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let k=0;k<a.length;k+=4){const l=(a[k]+a[k+1]+a[k+2])/3;a[k]=58;a[k+1]=47;a[k+2]=42;a[k+3]=255-l}x.putImageData(d,0,0);guide=c;placeGuide();render()};im.src='data:image/png;base64,'+PAGES[i]}

@@ -44,7 +44,7 @@ between('BRUSH', '\n' + core + '\nconst PENCIL=' + json.dumps({'text': p['text']
         'assets': {n: kb['cand_assets'][n] for n in names if n in kb['cand_assets']}}) + ';\n')
 
 AT = 'at-icons/addons/at-icons/control/'
-ICONS = {'pen': AT + 'pencil.svg', 'ers': AT + 'eraser.svg', 'pg': AT + 'image.svg', 'fill': AT + 'magic_wand.svg',
+ICONS = {'pen': AT + 'pencil.svg', 'ers': AT + 'eraser.svg', 'pg': AT + 'image.svg', 'fill': AT + 'magic_wand.svg', 'seam': AT + 'magic_wand.svg',
          'undo': AT + 'arrow_counterclockwise.svg', 'clear': AT + 'cross.svg', 'bin': AT + 'trash_can.svg',
          'send': AT + 'arrow_right_to_line.svg', 'hand': AT + 'archive.svg'}
 for ident, f in ICONS.items():

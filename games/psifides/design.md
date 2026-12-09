@@ -41,7 +41,7 @@ You are a mosaic maker. You take coloured glass or smalti, break it, keep the sp
    - Bin (work area): empties it; undo brings it back.
    - Placing: no snapping; a placed piece can be picked up again.
    - Pencil: El Greco's 4B pencil, speed is pressure. A colour tapped in a drawer while the pencil is on marks areas; eraser in four sizes.
-   - Autofill: fills every area of the drawing with 1 cm tesserae in rows that follow the outlines; a pencilled colour marks its area, the others are chosen unlike their neighbours, the background gold.
+   - Autofill (two buttons): lines laid in black pieces, or the areas grown to each line's middle. Courses follow the outlines, the background has two courses round the figures and then level ones; pieces fit tight, are cut from the material in hand (course x length: glass 1.5 x 1.5, small smalti 1 x 1.25, big smalti 2.5 x 2.5 cm, to be confirmed) and appear one after another. A pencilled colour marks its area.
    - Undo; Clear is a grown-up control.
 4. **Objective.** Free creation; optional: cover the drawing.
 5. **Levels.** The drawings, easy to hard as in El Greco's `page-order.txt`; his own drawings.
