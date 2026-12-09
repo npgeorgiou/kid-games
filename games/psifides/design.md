@@ -64,3 +64,10 @@ Owner exceptions to the rules: two-finger gestures (`design-rules.md` says no mu
 ## 4. Prototype results
 
 (none yet)
+
+## 5 Redesign (owner change)
+- Board: square frame, 20 cm wide; glass tile 20 x 20 mm (standard 3/4 inch mosaic tile); smalti hand-cut, about 18 x 10 mm.
+- Right side: one master icon per colour family; drag left opens the drawer of its colours, looking like the chosen material (glass or smalti).
+- Materials are dragged from the drawer; the first drag opens the left 1/3-screen shelf (separate work surface) with a memory strip of used colours.
+- Break and cut happen only on the shelf; pieces show 2.5x bigger there and take real size on the board; the shelf closes when a piece is dragged out.
+- Glass breaks as irregular shards, smaller near the tap. Clear-all button (undoable). Replaces per-colour drawers and the dark overlay.
