@@ -33,6 +33,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - When the real world gives another result than he wants, tell him and let him choose.
 - A new instruction changes only the case he names. If it conflicts with an earlier one, ask one pick-one question.
 - Never invent rules, stats, mechanics or history; research historical details.
+- Every real-world size or look comes from his number or photo; if missing, ask him before building.
 
 ## Code and tests
 
