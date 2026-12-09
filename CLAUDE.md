@@ -46,7 +46,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 ## Delivering
 
 1. Look first: screenshot what changed at his screen size and check it against the UI checklist.
-2. Send him the reply and the changed HTML files. He never waits for git.
+2. Send him the reply and the changed HTML files first, before any commit or push. He never waits for git: a push (its check can take 20+ minutes) is started in the background (`nohup git push > /tmp/push.log 2>&1 &`), never watched, polled or mentioned unless it fails; his answer never depends on it.
 3. Then one commit per message of his, pushed straight to `main`. If the push check refuses, fix and push again.
 4. Never ask him about code or git; find the cheapest way that works.
 5. Scheduled tasks you create must be able to push. Their prompt must say: attach npgeorgiou/kid-games with `add_repo` using push access (on refusal, clone and still push), run `git config core.hooksPath .githooks`, commit, and push straight to `main` with `git -c push.negotiate=true push origin main`. Never write "read access is enough" or "do not push" unless he asks for that.
