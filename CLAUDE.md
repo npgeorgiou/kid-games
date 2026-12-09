@@ -57,6 +57,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - Finish in the same reply: when you find why your own proposal is wrong, send the fixed proposal with it, not the analysis alone. Never make him send another message for work you could already do; send results, not findings or reasoning.
 - Short: one line per item (what changed, the answer, or the question). No causes, explanations, logs, recaps or offers unless he asks. Answer every point of his message, in his numbering, each in a line.
 - Silent while working: nothing between his message and the end except answers to his questions and a question that blocks the work.
+- A design doc for his review is sent as a one-screen summary, one line per row, never the full doc; the full doc stays in the repo.
 - Questions are yes/no or pick-one and say what each answer changes.
 - Never contradict what he says he did or saw; an unknown cause is said to be unknown. Nothing is agreed or done until he says so.
 
