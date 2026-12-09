@@ -21,6 +21,8 @@
 <canvas id="scene"></canvas>
 <button class="btn" id="pauseBtn"></button>
 <button class="btn" id="exitBtn"></button>
+<button class="btn" id="reset0"></button>
+<button class="btn" id="reset1"></button>
 <div class="screen" id="menu"></div>
 <div class="screen" id="paused"></div>
 <div class="screen" id="finished"></div>
@@ -28,26 +30,26 @@
 'use strict';
 /* Σαλιγκαροδρομίες: two snails race; each player draws lines on their own board.
    Model (design.md, Core mechanics):
-   1. Board: 6x6 tiles, each a colour and a picture. A line goes through edge-touching tiles that share
-      the line's colour or picture; it keeps whatever all its tiles still share (colour, picture or both).
-   2. Release with 2+ tiles: each tile gives steps (colour 1, picture 2, both 3), flies to the snail as a spark;
-      tiles melt, the ones above fall, new ones fall in from the top (standard match-3 gravity refill).
-      Lines can be drawn while tiles fall, through the tiles that have landed.
-   3. Race: the first snail to reach the end of the path (STEPS) wins. Each line uses a pencil; a player starts with one
-      and a new one drops in every 2 seconds, up to the slots beside the board (energy refill, as in mobile games).
-      The computer player draws lines on a timer, by the same pencil rule. */
+   1. Board: 5x5 tiles, each a colour and a picture, or a gem that matches anything. A line goes through edge-touching
+      landed tiles that share the line's colour or picture (gems join any line).
+   2. Release with 2+ tiles: every tile moves the snail 1 step, flying to it as a spark. The tiles dissolve, the ones
+      above fall, new ones fall in from the top (standard match-3 gravity refill). Tiles of a whole row or column in the
+      line first turn golden, then dissolve and leave a gem in their place (a gem used in a line just dissolves).
+   3. Race: the first snail to reach the end of the path (STEPS) wins. Each player has one board reset per race.
+      The computer player draws lines on a timer. */
 
 // SECTION: SETTINGS -- numbers from design.md
-const N = 6, KINDS = 4, STEPS = 120, MIN_LINE = 2;
-const PENCILS = 3, PENCIL_START = 1, PENCIL_EVERY_MS = 2000, PENCIL_DROP_MS = 350;   // every line uses a pencil; start with one, a new one drops in every second, at most PENCILS
-const STEP_VALUE = { colour: 1, picture: 2, both: 3 };
+const N = 5, KINDS = 4, STEPS = 120, MIN_LINE = 2;
+const STEP_PER_TILE = 1;   // owner: colour and picture lines move the snail the same
+const GOLD_MS = 450;       // a whole row or column glows golden this long before it dissolves into gems
 const COMPUTER = { slow: { every: 6000, longest: 3 }, middle: { every: 4500, longest: 4 }, fast: { every: 3000, longest: 6 } };
 const COLOURS = ['#e8595a', '#f2b632', '#3d9ee6', '#9b64d8'];
 const PLAYER = [{ snail: '#ff8a3d', tint: '#fff1df' }, { snail: '#3fb7b0', tint: '#e3f4f7' }];
-const FALL_MS = 320, MELT_MS = 260, SPARK_MS = 650;
+const FALL_MS = 320, MELT_MS = 420, SPARK_MS = 650;
 
 // SECTION: ICONS -- copied from tools/icons/at-icons/addons/at-icons/control/<name>.svg
 const ICON = {
+  shuffle: 'M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-2 2a1 1 0 0 1-1.414-1.414L11.586 5H9.554L7.679 8l1.875 3h2.032l-.293-.293a1 1 0 1 1 1.414-1.414l2 2a1 1 0 0 1 0 1.414l-2 2a1 1 0 1 1-1.414-1.414l.293-.293H9a1 1 0 0 1-.848-.47L6.5 9.886 4.848 12.53A1 1 0 0 1 4 13H2a1 1 0 0 1 0-2h1.446L5.32 8 3.446 5H2a1 1 0 0 1 0-2h2l.128.008a1 1 0 0 1 .72.462L6.5 6.113 8.152 3.47l.075-.104A1 1 0 0 1 9 3h2.586l-.293-.293a1 1 0 0 1 0-1.414',
   pause: 'M5 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM13 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z',
   play: 'M3 2.803a1 1 0 0 1 1.5-.865l9 5.195a1 1 0 0 1 0 1.733l-9 5.196a1 1 0 0 1-1.5-.866z',
   house: 'M7.316 1.14a1 1 0 0 1 1.368 0l6.394 5.995a.5.5 0 0 1-.342.865H13v7h-3v-3a2 2 0 0 0-4 0v3H3V8H1.264a.5.5 0 0 1-.341-.865z',
@@ -59,9 +61,14 @@ const ICON = {
 const HAND_PATH = new Path2D('M6.5 1A1.5 1.5 0 0 1 8 2.5v2.499l4.633 1.545A2 2 0 0 1 14 8.44V11a4 4 0 0 1-4 4H5.952q-.025-.001-.05-.005a1.5 1.5 0 0 1-.963-.434l-3.5-3.5a1.5 1.5 0 1 1 2.122-2.122l1.481 1.482L5 10V2.5A1.5 1.5 0 0 1 6.5 1');   // control/pointer.svg
 const svg = (name, colour = '#5a4a32') => `<svg viewBox="0 0 16 16"><path fill="${colour}" d="${ICON[name]}"/></svg>`;
 
-// SECTION: SOUND HOOKS -- the owner supplies files (docs/sounds.md); silent until then
+// SECTION: SOUND HOOKS -- the owner's files in art/sounds/ (docs/sounds.md), copied from the Architects with their levels
 const SOUNDS = /*SOUNDS*/{};
-function play(name) { if (SOUNDS[name]) new Audio(SOUNDS[name]).play().catch(() => {}); }
+const MASTER_VOLUME = 0.5;   // the Architects' master volume
+const SOUND_VOLUME = { tick: 0.512, melt: 0.72, spark: 0.72, win: 0.8, lose: 0.73, click: 0.512 };   // click: the shared button level (Architects 0.5 x 0.512)
+function play(name) {
+  if (!SOUNDS[name]) return;
+  const a = new Audio(SOUNDS[name]); a.volume = MASTER_VOLUME * SOUND_VOLUME[name]; a.play().catch(() => {});
+}
 
 // SECTION: SKIN -- every picture drawn here, replaceable by art later
 const SKIN = {
@@ -113,15 +120,25 @@ const SKIN = {
     ctx.lineJoin = 'round'; ctx.lineWidth = 1.6; ctx.strokeStyle = '#fff'; ctx.stroke(HAND_PATH); ctx.fillStyle = colour; ctx.fill(HAND_PATH);
     ctx.restore();
   },
-  pencil(ctx, len, w) {   // a yellow pencil pointing right, centred at 0,0
-    const tip = w * 1.1, body = len - tip;
-    ctx.fillStyle = 'rgba(0,0,0,.15)'; roundRect(ctx, -len / 2, -w / 2 + w * 0.15, len, w, w * 0.3); ctx.fill();
-    ctx.fillStyle = '#f19aa0'; roundRect(ctx, -len / 2, -w / 2, w * 0.7, w, w * 0.3); ctx.fill();
-    ctx.fillStyle = '#c9c9c9'; ctx.fillRect(-len / 2 + w * 0.55, -w / 2, w * 0.35, w);
-    ctx.fillStyle = '#f7c234'; ctx.fillRect(-len / 2 + w * 0.9, -w / 2, body - w * 0.9, w);
-    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-len / 2 + w * 0.9, -w / 2, body - w * 0.9, w * 0.3);
-    ctx.fillStyle = '#f2d3a6'; ctx.beginPath(); ctx.moveTo(len / 2 - tip, -w / 2); ctx.lineTo(len / 2, 0); ctx.lineTo(len / 2 - tip, w / 2); ctx.fill();
-    ctx.fillStyle = '#3a2d1a'; ctx.beginPath(); ctx.moveTo(len / 2 - tip * 0.35, -w * 0.18); ctx.lineTo(len / 2, 0); ctx.lineTo(len / 2 - tip * 0.35, w * 0.18); ctx.fill();
+  gem(ctx, x, y, s) {   // a gem that matches anything: a faceted golden-white stone on a pale tile
+    const m = s * 0.06, r = s * 0.2, k = s * 0.32;
+    ctx.save(); ctx.translate(x + s / 2, y + s / 2);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; roundRect(ctx, -s / 2 + m, -s / 2 + m + s * 0.04, s - 2 * m, s - 2 * m, r); ctx.fill();
+    ctx.fillStyle = '#fff4cf'; roundRect(ctx, -s / 2 + m, -s / 2 + m, s - 2 * m, s - 2 * m, r); ctx.fill();
+    ctx.fillStyle = '#f5b82e'; ctx.beginPath(); ctx.moveTo(0, -k); ctx.lineTo(k, -k * 0.2); ctx.lineTo(0, k); ctx.lineTo(-k, -k * 0.2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffe17a'; ctx.beginPath(); ctx.moveTo(0, -k); ctx.lineTo(k * 0.45, -k * 0.2); ctx.lineTo(0, k * 0.35); ctx.lineTo(-k * 0.45, -k * 0.2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.moveTo(-k * 0.2, -k * 0.7); ctx.lineTo(0, -k * 0.85); ctx.lineTo(-k * 0.05, -k * 0.35); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  },
+  golden(ctx, x, y, s, picture) {   // a tile of a whole row or column, turned golden
+    const m = s * 0.06, r = s * 0.2;
+    ctx.save(); ctx.translate(x + s / 2, y + s / 2);
+    const g = ctx.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2);   // shiny metal gold, unlike the yellow tiles
+    g.addColorStop(0, '#fff3b0'); g.addColorStop(0.45, '#ffc928'); g.addColorStop(1, '#c98a00');
+    ctx.fillStyle = g; roundRect(ctx, -s / 2 + m, -s / 2 + m, s - 2 * m, s - 2 * m, r); ctx.fill();
+    ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = s * 0.06; ctx.stroke();
+    SKIN.picture[picture](ctx, s * 0.3, '#e0a500');
+    ctx.restore();
   },
   snail(ctx, x, y, s, colour, wiggle) {
     ctx.save(); ctx.translate(x, y);
@@ -151,22 +168,19 @@ function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); 
 const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 const easeOutBack = t => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
 
-// SECTION: BOARD -- tiles, lines, melting, falling
-const randomTile = () => ({ colour: Math.floor(Math.random() * KINDS), picture: Math.floor(Math.random() * KINDS), fall: 0, fallStart: 0 });
-function newBoard() {
-  const grid = Array.from({ length: N }, () => Array.from({ length: N }, randomTile));
-  return { grid, line: [], shared: [], pointer: null, pencils: PENCIL_START, pencilFx: [], nextPencilAt: 0, shakeAt: -1e9, pencilAt: -1e9 };
-}
+// SECTION: BOARD -- tiles, lines, dissolving, falling
+const randomTile = () => ({ colour: Math.floor(Math.random() * KINDS), picture: Math.floor(Math.random() * KINDS), gem: false, goldAt: -1e9, fall: 0, fallStart: 0 });
+const newGrid = () => Array.from({ length: N }, () => Array.from({ length: N }, randomTile));
+function newBoard() { return { grid: newGrid(), line: [], pointer: null, resetUsed: false }; }
 function fallLeft(t, now) {   // how many tiles a tile still has to fall (0: landed)
   const k = Math.min(1, Math.max(0, (now - t.fallStart) / FALL_MS));
   return t.fall * (1 - easeInOut(k));
 }
 const landed = (board, r, c, now) => fallLeft(board.grid[r][c], now) === 0;
-const matches = (a, b, kind) => kind === 'colour' ? a.colour === b.colour : a.picture === b.picture;
 function sharedKinds(line, grid) {
-  // what every tile of the line still shares: 'colour', 'picture' or both
-  const [r0, c0] = line[0], first = grid[r0][c0];
-  return ['colour', 'picture'].filter(k => line.every(([r, c]) => matches(grid[r][c], first, k)));
+  // what every tile of the line shares: 'colour', 'picture' or both; gems share everything
+  const tiles = line.map(([r, c]) => grid[r][c]).filter(t => !t.gem);
+  return ['colour', 'picture'].filter(k => tiles.every(t => t[k] === tiles[0][k]));
 }
 function canAdd(board, r, c, now) {
   const { line, grid } = board, [lr, lc] = line[line.length - 1];
@@ -175,42 +189,61 @@ function canAdd(board, r, c, now) {
   if (line.some(([a, b]) => a === r && b === c)) return false;
   return sharedKinds([...line, [r, c]], grid).length > 0;
 }
-function lineValue(board) {
-  const kinds = sharedKinds(board.line, board.grid);
-  return STEP_VALUE[kinds.length === 2 ? 'both' : kinds[0]];
-}
 function hasAnyLine(grid) {
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    if (c + 1 < N && (matches(grid[r][c], grid[r][c + 1], 'colour') || matches(grid[r][c], grid[r][c + 1], 'picture'))) return true;
-    if (r + 1 < N && (matches(grid[r][c], grid[r + 1][c], 'colour') || matches(grid[r][c], grid[r + 1][c], 'picture'))) return true;
+    if (c + 1 < N && sharedKinds([[r, c], [r, c + 1]], grid).length) return true;
+    if (r + 1 < N && sharedKinds([[r, c], [r + 1, c]], grid).length) return true;
   }
   return false;
+}
+function wholeRowsAndColumns(line) {   // the cells of every row and column the line fills end to end
+  const has = (r, c) => line.some(([a, b]) => a === r && b === c), cells = new Set();
+  for (let k = 0; k < N; k++) {
+    if ([...Array(N).keys()].every(c => has(k, c))) for (let c = 0; c < N; c++) cells.add(k * N + c);
+    if ([...Array(N).keys()].every(r => has(r, k))) for (let r = 0; r < N; r++) cells.add(r * N + k);
+  }
+  return cells;
+}
+function dropTiles(board, now, delay) {
+  // gravity: every column packs down; new tiles drop in from above the board; a tile still falling goes on from where it is
+  for (let c = 0; c < N; c++) {
+    const stay = [];
+    for (let r = N - 1; r >= 0; r--) if (board.grid[r][c]) stay.push({ tile: board.grid[r][c], from: r });
+    let r = N - 1;
+    for (const { tile, from } of stay) { tile.fall = r - from + fallLeft(tile, now); tile.fallStart = now + delay; board.grid[r][c] = tile; r--; }
+    for (let k = 0; r >= 0; r--, k++) { const t = randomTile(); t.fall = r + 1 + k; t.fallStart = now + delay; board.grid[r][c] = t; }
+  }
 }
 function releaseLine(p, now) {
   const board = game.boards[p];
   const line = board.line; board.line = [];
   if (line.length < MIN_LINE) return;
-  if (board.pencils === PENCILS) board.nextPencilAt = now + PENCIL_EVERY_MS;
-  board.pencils -= 1;
-  board.pencilFx = board.pencilFx.filter(fx => !(fx.kind === 'new' && fx.slot === board.pencils));
-  board.pencilFx.push({ kind: 'use', slot: board.pencils, start: now });
-  const value = lineValue({ line, grid: board.grid });
   play('melt');
+  const toGems = wholeRowsAndColumns(line);
   line.forEach(([r, c], i) => {
     const t = board.grid[r][c], at = tileCentre(p, r, c);
-    game.melting.push({ p, x: at.x, y: at.y, colour: t.colour, picture: t.picture, start: now });
-    game.sparks.push({ p, x0: at.x, y0: at.y, start: now + i * 90, steps: value });
+    game.sparks.push({ p, x0: at.x, y0: at.y, start: now + i * 90, steps: STEP_PER_TILE });
+    if (toGems.has(r * N + c) && !t.gem) { t.gem = true; t.goldAt = now; return; }   // golden, then dissolves into a gem (drawBoard)
+    game.melting.push({ p, x: at.x, y: at.y, colour: t.colour, picture: t.picture, gem: t.gem, start: now, bits: dissolveBits() });
     board.grid[r][c] = null;
   });
-  // gravity: every column packs down; new tiles drop in from above the board
-  for (let c = 0; c < N; c++) {
-    const stay = [];
-    for (let r = N - 1; r >= 0; r--) if (board.grid[r][c]) stay.push({ tile: board.grid[r][c], from: r });
-    let r = N - 1;
-    for (const { tile, from } of stay) { tile.fall = r - from + fallLeft(tile, now); tile.fallStart = now + MELT_MS; board.grid[r][c] = tile; r--; }   // a tile still falling goes on from where it is
-    for (let k = 0; r >= 0; r--, k++) { const t = randomTile(); t.fall = r + 1 + k; t.fallStart = now + MELT_MS; board.grid[r][c] = t; }
+  dropTiles(board, now, MELT_MS * 0.5);
+  if (!hasAnyLine(board.grid)) board.grid = newGrid();   // never stuck
+}
+function dissolveBits() {   // a tile dissolves as a 4x4 of crumbs that each fade and sink at their own moment
+  return Array.from({ length: 16 }, () => ({ at: Math.random() * 0.5, dx: (Math.random() - 0.5) * 0.4, dy: 0.2 + Math.random() * 0.5 }));
+}
+function resetBoard(p) {   // one use per race: the board's tiles are swept away and new ones fall in
+  const board = game.boards[p], now = performance.now();
+  if (board.resetUsed || game.state !== 'race') return;
+  board.resetUsed = true; board.line = []; board.pointer = null;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const t = board.grid[r][c], at = tileCentre(p, r, c);
+    if (t) game.melting.push({ p, x: at.x, y: at.y, colour: t.colour, picture: t.picture, gem: t.gem, start: now, bits: dissolveBits() });
+    board.grid[r][c] = null;
   }
-  if (!hasAnyLine(board.grid)) board.grid = newBoard().grid;   // never stuck
+  dropTiles(board, now, MELT_MS * 0.5);
+  play('melt'); showResetButtons();
 }
 
 // SECTION: COMPUTER PLAYER -- finds the line worth most steps, up to its longest
@@ -218,9 +251,8 @@ function bestLine(board, longest, now) {   // only through tiles that have lande
   const grid = board.grid;
   let best = null, bestValue = 0;
   const walk = (line) => {
-    const kinds = sharedKinds(line, grid);
     if (line.length >= MIN_LINE) {
-      const v = line.length * STEP_VALUE[kinds.length === 2 ? 'both' : kinds[0]] + Math.random() * 0.5;
+      const v = line.length * STEP_PER_TILE + Math.random() * 0.5;
       if (v > bestValue) { bestValue = v; best = line.slice(); }
     }
     if (line.length === longest) return;
@@ -246,7 +278,7 @@ function drawComputerHand() {   // the computer's finger: eases to the tile its 
 }
 function runComputer(now) {
   const cpu = game.computer, board = game.boards[1];
-  if (!cpu || (board.pencils === 0 && !board.line.length)) return;
+  if (!cpu) return;
   if (!cpu.plan && now >= cpu.nextAt) { cpu.plan = bestLine(board, cpu.longest, now); cpu.stepAt = now; }
   if (cpu.plan && now >= cpu.stepAt) {
     if (board.line.length < cpu.plan.length) { board.line.push(cpu.plan[board.line.length]); play('tick'); cpu.stepAt = now + 220; }
@@ -270,6 +302,9 @@ function layout() {
   const b = Math.max(H * 0.085, 76);
   place('pauseBtn', W / 2 - b / 2, pad * 0.6, b);
   place('exitBtn', pad, pad * 0.6, b);
+  const side = L.boardX[0] - pad, rb = Math.min(b, side * 0.8);   // the reset buttons: beside each board, on its outer side
+  place('reset0', L.boardX[0] - pad - side / 2 - rb / 2, top + B / 2 - rb / 2, rb);
+  place('reset1', L.boardX[1] + B + pad + side / 2 - rb / 2, top + B / 2 - rb / 2, rb);
 }
 function place(id, x, y, s) { const e = document.getElementById(id); Object.assign(e.style, { left: x + 'px', top: y + 'px', width: s + 'px', height: s + 'px' }); }
 const tileCentre = (p, r, c) => ({ x: L.boardX[p] + (c + 0.5) * L.tile, y: L.top + (r + 0.5) * L.tile });
@@ -286,7 +321,6 @@ canvas.addEventListener('pointerdown', e => {
   for (const p of game.humans) {
     const hit = tileAt(p, e.clientX, e.clientY), board = game.boards[p];
     if (!hit || board.pointer !== null || !landed(board, hit.r, hit.c, performance.now())) continue;
-    if (board.pencils === 0) { board.shakeAt = performance.now(); play('empty'); continue; }
     board.pointer = e.pointerId; board.line = [[hit.r, hit.c]]; play('tick');
     canvas.setPointerCapture(e.pointerId);
   }
@@ -363,7 +397,13 @@ function drawBoard(p, now) {
     const t = board.grid[r][c]; if (!t) continue;
     const tx = x0 + c * L.tile, ty = y0 + (r - fallLeft(t, now)) * L.tile;
     if (hint.has(r * N + c)) { ctx.fillStyle = 'rgba(255,255,255,.75)'; roundRect(ctx, tx, ty, L.tile, L.tile, L.tile * 0.24); ctx.fill(); }
-    SKIN.tile(ctx, tx, ty, L.tile, t.colour, t.picture, inLine.has(r * N + c));
+    const golden = now - t.goldAt;
+    if (!t.gem) SKIN.tile(ctx, tx, ty, L.tile, t.colour, t.picture, inLine.has(r * N + c));
+    else if (golden < GOLD_MS) SKIN.golden(ctx, tx, ty, L.tile, t.picture);
+    else {
+      SKIN.gem(ctx, tx, ty, L.tile * (inLine.has(r * N + c) ? 1.08 : 1));
+      if (golden < GOLD_MS + MELT_MS) drawDissolving(tx, ty, (golden - GOLD_MS) / MELT_MS, t.bits || (t.bits = dissolveBits()), (x, y, s) => SKIN.golden(ctx, x, y, s, t.picture));
+    }
   }
   ctx.restore();
   if (board.line.length > 1) {
@@ -372,39 +412,23 @@ function drawBoard(p, now) {
   }
   if (!active) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x0 - L.pad, y0 - L.pad, B + L.pad * 2, B + L.pad * 2); }
 }
-function pencilSlot(p, i) {
-  const side = L.boardX[0] - L.pad, len = Math.min(side * 0.8, L.tile * 1.15), w = len * 0.22;
-  const x = p === 0 ? L.boardX[0] - L.pad - side / 2 : L.boardX[1] + L.B + L.pad + side / 2;
-  return { x, y: L.top + L.B / 2 + (i - 1) * w * 2.4, len, w };
-}
-function drawPencil(p, x, y, len, w, scale, alpha) {
-  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(p === 1 ? -scale : scale, scale); SKIN.pencil(ctx, len, w); ctx.restore();
-}
-function drawPencils(p, now) {
-  // pencils beside the board, on its outer side; an empty slot shows a dashed outline.
-  // A used pencil drops out of its slot; a new pencil drops into its slot from above.
-  const board = game.boards[p], shake = Math.max(0, 1 - (now - board.shakeAt) / 500), pop = Math.max(0, 1 - (now - board.pencilAt) / 300);
-  for (let i = 0; i < PENCILS; i++) {
-    const at = pencilSlot(p, i), x = at.x + Math.sin(now / 30) * shake * at.w * 0.4;
-    const arriving = board.pencilFx.some(fx => fx.kind === 'new' && fx.slot === i);
-    if (i < board.pencils && !arriving) drawPencil(p, x, at.y, at.len, at.w, i === board.pencils - 1 ? 1 + pop * 0.15 : 1, 1);
-    else { ctx.save(); ctx.strokeStyle = 'rgba(90,74,50,.35)'; ctx.lineWidth = at.w * 0.12; ctx.setLineDash([at.w * 0.3, at.w * 0.25]); roundRect(ctx, at.x - at.len / 2, at.y - at.w / 2, at.len, at.w, at.w * 0.3); ctx.stroke(); ctx.restore(); }
-  }
-  for (const fx of board.pencilFx) {
-    if (fx.kind === 'use') {
-      const k = (now - fx.start) / PENCIL_DROP_MS, at = pencilSlot(p, fx.slot);
-      if (k >= 0 && k < 1) drawPencil(p, at.x, at.y + easeInOut(k) * at.w * 3, at.len, at.w, 1 - k * 0.3, 1 - k);
-    } else {
-      const k = Math.min(1, (now - fx.start) / PENCIL_DROP_MS), at = pencilSlot(p, fx.slot);
-      drawPencil(p, at.x, at.y - (1 - easeInOut(k)) * at.w * 3, at.len, at.w, 1, k);
-    }
-  }
+function drawDissolving(x, y, k, bits, drawTile) {
+  // dissolve: the tile is cut in a 4x4 of crumbs; each fades, shrinks and sinks from its own moment (k: 0..1)
+  const s = L.tile, q = s / 4;
+  bits.forEach((b, i) => {
+    const e = Math.min(1, Math.max(0, (k - b.at) / (1 - b.at))); if (e >= 1) return;
+    const cx = (i % 4) * q, cy = Math.floor(i / 4) * q;
+    ctx.save(); ctx.globalAlpha = 1 - e;
+    ctx.beginPath(); ctx.rect(x + cx + b.dx * e * s, y + cy + b.dy * e * s, q * (1 - e * 0.5), q * (1 - e * 0.5)); ctx.clip();
+    ctx.translate(b.dx * e * s, b.dy * e * s); drawTile(x, y, s);
+    ctx.restore();
+  });
 }
 function drawEffects(now) {
   game.melting = game.melting.filter(m => {
     const k = (now - m.start) / MELT_MS; if (k >= 1) return false;
-    ctx.save(); ctx.globalAlpha = 1 - k; const s = L.tile * (1 - k * 0.6);
-    SKIN.tile(ctx, m.x - s / 2, m.y - s / 2, s, m.colour, m.picture, false); ctx.restore(); return true;
+    drawDissolving(m.x - L.tile / 2, m.y - L.tile / 2, k, m.bits, (x, y, s) => m.gem ? SKIN.gem(ctx, x, y, s) : SKIN.tile(ctx, x, y, s, m.colour, m.picture, false));
+    return true;
   });
   game.sparks = game.sparks.filter(sp => {
     const k = (now - sp.start) / SPARK_MS; if (k < 0) return true;
@@ -429,33 +453,25 @@ function drawReady(now) {
 let lastFrame = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const animating = game.boards.some(b => b.pencilFx.length) || game.snails.some(s => s.steps - s.shown > 0.01) || game.sparks.length || game.melting.length || game.boards.some(b => b.line.length || b.grid.some(row => row.some(t => fallLeft(t, now) > 0))) || game.state === 'ready';
+  const animating = game.boards.some(b => b.grid.some(row => row.some(t => t && now - t.goldAt < GOLD_MS + MELT_MS))) || game.snails.some(s => s.steps - s.shown > 0.01) || game.sparks.length || game.melting.length || game.boards.some(b => b.line.length || b.grid.some(row => row.some(t => fallLeft(t, now) > 0))) || game.state === 'ready';
   if (!animating && now - lastFrame < 33) return;       // 30 a second when nothing moves
   lastFrame = now;
   if (!game.boards.length) { ctx.fillStyle = '#8fd16a'; ctx.fillRect(0, 0, W, H); return; }
   if (game.state === 'ready' && now - game.readyAt > 1800) { game.state = 'race'; if (game.computer) game.computer.nextAt = now + game.computer.every * 0.6; }
   if (game.state === 'race') runComputer(now);
-  for (const b of game.boards) {
-    b.pencilFx = b.pencilFx.filter(fx => {
-      if (now < fx.start + PENCIL_DROP_MS) return true;
-      if (fx.kind === 'new') b.pencilAt = now;
-      return false;
-    });
-    if (game.state !== 'race' || b.pencils === PENCILS) b.nextPencilAt = now + PENCIL_EVERY_MS;
-    else if (now >= b.nextPencilAt) { b.pencilFx.push({ kind: 'new', slot: b.pencils, start: now }); b.pencils += 1; b.nextPencilAt += PENCIL_EVERY_MS; }
-  }
   for (const s of game.snails) s.shown = Math.min(s.steps, s.shown + Math.max((s.steps - s.shown) * 0.08, 0.02));
   if (game.state === 'race') {
     const done = game.snails.findIndex(s => s.shown >= STEPS);
     if (done >= 0) finish(done);
   }
   ctx.fillStyle = '#8fd16a'; ctx.fillRect(0, 0, W, H);
-  drawPath(now); drawBoard(0, now); drawBoard(1, now); drawPencils(0, now); drawPencils(1, now); drawEffects(now); drawComputerHand();
+  drawPath(now); drawBoard(0, now); drawBoard(1, now); drawEffects(now); drawComputerHand();
   if (game.state === 'ready') drawReady(now);
 }
 function finish(p) {
   game.state = 'finished'; game.winner = p;
   for (const b of game.boards) { b.line = []; b.pointer = null; }
+  showResetButtons();
   play(p === 0 || game.mode === 'two' ? 'win' : 'lose');
   setTimeout(() => {
     const screen = document.getElementById('finished'); screen.innerHTML = '';
@@ -470,6 +486,11 @@ function finish(p) {
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
   document.getElementById('pauseBtn').style.visibility = id === null ? 'visible' : 'hidden';
+  showResetButtons();
+}
+function showResetButtons() {   // a human player's reset button, until it is used; never on a screen or after the finish
+  const racing = (game.state === 'race' || game.state === 'ready') && !document.querySelector('.screen.on');
+  for (const p of [0, 1]) document.getElementById('reset' + p).style.visibility = racing && game.humans.includes(p) && !game.boards[p].resetUsed ? 'visible' : 'hidden';
 }
 function choiceButton(parent, draw, onTap) {
   const b = document.createElement('button'); b.className = 'btn choice';
@@ -502,6 +523,10 @@ function buildScreens() {
 
   const pauseBtn = document.getElementById('pauseBtn'), exitBtn = document.getElementById('exitBtn');
   pauseBtn.innerHTML = svg('pause'); exitBtn.innerHTML = svg('house');
+  for (const p of [0, 1]) {
+    const b = document.getElementById('reset' + p); b.innerHTML = svg('shuffle');
+    b.addEventListener('pointerdown', e => { e.stopPropagation(); play('click'); resetBoard(p); });
+  }
   pauseBtn.addEventListener('pointerdown', () => {
     if (game.state !== 'race' && game.state !== 'ready') return;
     play('click'); game.pausedFrom = game.state; game.pausedAt = performance.now(); game.state = 'paused';
@@ -516,7 +541,7 @@ function buildScreens() {
 }
 function shiftTimes(d) {   // a pause freezes every running timer
   game.readyAt += d;
-  for (const b of game.boards) { b.nextPencilAt += d; for (const fx of b.pencilFx) fx.start += d; for (const row of b.grid) for (const t of row) if (t) t.fallStart += d; }
+  for (const b of game.boards) for (const row of b.grid) for (const t of row) if (t) { t.fallStart += d; t.goldAt += d; }
   for (const m of game.melting) m.start += d;
   for (const s of game.sparks) s.start += d;
   if (game.computer) { game.computer.nextAt += d; game.computer.stepAt += d; }

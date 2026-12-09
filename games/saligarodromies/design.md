@@ -22,7 +22,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 | Minutes loop | One race of about a minute: start signal, both draw lines, first snail over the finish line wins, finish moment, replay button. Losing a race costs nothing; the next race starts at once. |
 | Days loop | One garden for now; races won are shown as snails beside the garden (new). |
 | Mechanics | See part 2, core mechanics. |
-| Dynamics | Long lines move further but take longer to find; 2-tile lines cost a pencil, longer lines don't; short quick lines vs searching for a long one; a quick colour line vs hunting a picture line worth double. |
+| Dynamics | Long lines take longer to find; a line filling a whole row or column leaves gems that join any line; a short quick line vs searching for a long one. |
 | Kinds of fun | Aims at: challenge, sensation (melting, falling, sliding), fellowship (two players, one screen). Not: narrative, expression. |
 | Competence | Each melted tile sends a spark from the tile to his snail, and the snail slides exactly that many steps. |
 | Autonomy | Which line, how long, colour or picture. |
@@ -38,14 +38,15 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 **Core loop.** Watch the start → find a line → drag → let go → tiles melt, sparks fly to the snail, snail slides, tiles fall and refill → find the next line → first snail to the finish wins.
 
 **Core mechanics.**
-- Each player has their own 6x6 board (owner; reference picture). Every tile has one of 4 colours and one of 4 pictures; as many pictures as colours (owner). Pictures are real things from a garden, each a different filled shape: leaf, flower, strawberry, mushroom (owner asked for natural ones).
+- Each player has their own 5x5 board (owner). Every tile has one of 4 colours and one of 4 pictures; as many pictures as colours (owner). Pictures are real things from a garden, each a different filled shape: leaf, flower, strawberry, mushroom (owner asked for natural ones).
 - Touch a tile to start a line. Dragging into a tile that shares an edge (not a corner) with the last tile adds it, if it shares the line's colour or picture (owner).
 - A line is all one colour or all one picture; it can't switch half-way (owner).
 - Dragging back onto the previous tile removes the last tile (new, standard in line-drawing games such as Two Dots). A tile cannot be used twice in one line.
-- Let go with 2 or more tiles: the tiles melt, a colour line moves the snail 1 step per tile, a picture line 2 steps per tile; a line matching both colour and picture counts as both, 3 steps per tile (owner). Let go with 1 tile: nothing happens.
+- Let go with 2 or more tiles: every tile moves the snail 1 step, colour, picture or both alike (owner). Matched tiles dissolve (owner). Let go with 1 tile: nothing happens.
 - Tiles above fall into the holes; new tiles fall in from the top to fill the board (owner).
 - If a board has no line of 2, it shuffles itself (new).
-- Pencils (owner): each player starts with 1 pencil; a new one drops in every 2 seconds, up to 3 slots beside the board. Every line uses one pencil. With no pencils the board does not take lines and the pencils shake.
+- Tiles of a whole row or column in the line turn golden, then dissolve and leave a gem in each place; a gem joins any line (owner). A gem used in a line dissolves like a tile (new: otherwise a row of gems would make gems again forever).
+- Each player has one board reset per race: a button beside the board sweeps its tiles away and new ones fall in (owner).
 - Lines can be drawn while tiles fall (owner): falling tiles can't be touched until they land.
 - The computer's finger is a pointing hand on its board (owner).
 - The track is 120 steps long (owner: races must last longer).
@@ -74,7 +75,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 
 **Cues and voice lines.** Garden 1: the ghost hand draws one line on his board. Voice lines: start ("Έτοιμοι... φύγατε!"), win, lose; owner records.
 
-**Sounds.** Hooks only (owner supplies): tile tick (rising), melt, spark landing, snail slide, start, finish, button click at the shared level.
+**Sounds.** The owner's files from the Architects, at their levels: tile tick (map tap), dissolve (crumble), spark landing (snap), win (victory), lose (loss), button click at the shared level. Start: none yet.
 
 **Period and place.** Modern Crete, a village garden after the first autumn rain: wet stone path, wild greens, olive trees, stone walls (sources above).
 
@@ -91,6 +92,13 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 8. Communication: sparks from tiles to snail, slime trail, finish moment.
 9. Another attempt: random boards, new gardens, faster computer.
 10. To build: boards, line drawing, falling and refilling, track and snails, computer player, screens, cues; art for 4 pictures x 4 colours, two snails, garden background.
+
+## Resources, obstacles and gardens (draft, owner to approve)
+- Pictures become resource symbols; a symbol line moves the snail like a colour line and collects that resource, one per tile (owner).
+- Obstacles on the path, each paid with a resource (owner: four kinds): a hungry bird wants seeds (owner); a gap needs sticks for a bridge (owner); a stream needs leaves for a raft (new); the fourth is open (owner rejected hot stones and water drops).
+- Chase gardens (owner kept all): a thrush hops behind both snails, reach the hole in the wall; a chicken pecks along the row, reach the olive tree's shade; a hedgehog comes out at dusk, reach home first.
+- Gardens where both snails work together (owner: needs a better name than "coop"): drag a strawberry home with both players' steps; both bring sticks to one bridge; push a pebble off the path; both reach the shade; feed the baby snails from one pile.
+- Open: how many of a resource each obstacle wants; whether a snail at an obstacle pays by itself when it has enough; the fourth obstacle and its symbol.
 
 ## Board size and counts (new, recommended)
 4 colours, 4 pictures, 6x6 board. Simulated 150 random boards each: the longest line on a board averages about 8 tiles with 3 of each (too easy), 6 with 4, 5 with 5 (too few long lines). 6x6 also keeps every tile above the 2 cm minimum with the path above the boards on his screen.
