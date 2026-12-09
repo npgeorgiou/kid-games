@@ -1537,8 +1537,10 @@ function areas(){const w=Math.ceil(BWcm*RES),h=BOARD_H*RES,N=w*h,cvs=document.cr
   return{w,h,N,line,label,list}}
 function readMarks(m){for(const rec of strokes){if(rec.e||!rec.c)continue;const hits={};let total=0;
     for(let i=1;i<=rec.pts.length;i++){const a=rec.pts[i-1],b=rec.pts[i]||a,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*RES/2)||1;for(let j=0;j<n;j++){const X=Math.round((a[0]+(b[0]-a[0])*j/n)*RES),Y=Math.round((a[1]+(b[1]-a[1])*j/n)*RES);if(X<0||Y<0||X>=m.w||Y>=m.h)continue;const id=m.label[Y*m.w+X];if(id){hits[id]=(hits[id]||0)+1;total++}}}
-    for(const id in hits)if(hits[id]>=Math.min(16,total*.2))m.list[id-1].votes={[rec.c]:true}}}
+    let len=0;for(let i=1;i<rec.pts.length;i++)len+=Math.hypot(rec.pts[i][0]-rec.pts[i-1][0],rec.pts[i][1]-rec.pts[i-1][1]);
+    for(const id in hits)if(hits[id]>=Math.min(16,total*.2)){const a=m.list[id-1];a.votes={[rec.c]:true};if(len>=1.5)a.flow=rec.pts.map(p=>[p[0]*RES,p[1]*RES])}}}
 const familyOf=hex=>FAMS.find(n=>PAL[n].some(r=>r.includes(hex)));
+function shade(hex){const col=(PAL[familyOf(hex)]||[]).find(r=>r.includes(hex)),r=Math.random();return col&&r<.5?col[Math.max(0,Math.min(col.length-1,col.indexOf(hex)+(r<.25?-1:1)))]:hex}
 // areas meet across a line: the label spreads into the line pixels from both sides at the same pace
 function spread(m,from){const{w,N,line,label}=m;let front=[];for(let i=0;i<N;i++)if(label[i]&&from.has(label[i]))front.push(i);
   while(front.length){const next=[];for(const i of front)for(const j of[i-1,i+1,i-w,i+w])if(line[j]&&!label[j]){label[j]=label[i];next.push(j)}front=next}}
@@ -1551,39 +1553,63 @@ function chooseColours(m){const warm=c=>{const[r,g,b]=rgb(c);return Math.hypot(r
 function depth(m,group){const{w,N}=m,d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=group[i]?1e6:0;
   for(let i=w+1;i<N-w-1;i++)if(d[i]){const g=group[i],v=j=>group[j]===g?d[j]:0;d[i]=Math.min(d[i],v(i-1)+1,v(i-w)+1,v(i-w-1)+1.414,v(i-w+1)+1.414)}
   for(let i=N-w-2;i>w;i--)if(d[i]){const g=group[i],v=j=>group[j]===g?d[j]:0;d[i]=Math.min(d[i],v(i+1)+1,v(i+w)+1,v(i+w+1)+1.414,v(i+w-1)+1.414)}return d}
-// points spaced one piece apart, walking along a course
-function walk(w,px,gap,sites=[]){const T=gap,grid=new Map(),done=new Map(),key=(x,y)=>Math.floor(x/T)+','+Math.floor(y/T),at=(map,x,y,v)=>{const k=key(x,y);if(!map.has(k))map.set(k,[]);map.get(k).push(v)};
-  for(const i of px)at(grid,i%w,(i/w)|0,i);
-  const free=(x,y)=>{const gx=Math.floor(x/T),gy=Math.floor(y/T);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of done.get((gx+a)+','+(gy+b))||[])if(Math.hypot(s[0]-x,s[1]-y)<T*.85)return false;return true};
-  const add=(x,y)=>{sites.push([x,y]);at(done,x,y,[x,y])};
-  for(const[x,y]of sites)at(done,x,y,[x,y]);
-  for(const s of px){let x=s%w,y=(s/w)|0;if(!free(x,y))continue;add(x,y);for(;;){const gx=Math.floor(x/T),gy=Math.floor(y/T);let best=null,bd=T*1.7;
-        for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(const c of grid.get((gx+a)+','+(gy+b))||[]){const X=c%w,Y=(c/w)|0,r=Math.hypot(X-x,Y-y);if(r>=T&&r<bd&&free(X,Y)){bd=r;best=[X,Y]}}if(!best)break;[x,y]=best;add(x,y)}}
-  return sites}
+// walking a strip outwards from some pixels (10 a pixel, 14 slantwise): how far each pixel is and which it is nearest
+function reach(w,strip,from){const dist=new Map(from.map(i=>[i,0])),near=new Map(from.map(i=>[i,i])),queue=[from];let end=from[0];
+  for(let q=0;q<queue.length;q++)for(const i of queue[q]||[]){if(dist.get(i)!==q)continue;end=i;
+    for(const[j,s]of[[i-1,10],[i+1,10],[i-w,10],[i+w,10],[i-w-1,14],[i-w+1,14],[i+w-1,14],[i+w+1,14]])if(strip.has(j)&&!(dist.get(j)<=q+s)){dist.set(j,q+s);near.set(j,near.get(i));(queue[q+s]||(queue[q+s]=[])).push(j)}}
+  return{dist,near,end}}
+// how an area is laid, by its shape: a ring takes short pieces across it; a long narrow shape long ones along it; a round
+// one rings; a long wide one (leaf) a middle row and rows slanting from it to the tip; any other figure an outline row
+// and then straight rows along its length; the background two rows round the figures and then level rows. A line drawn
+// with a coloured pencil turns the rows of its area its own way
+function shape(m,g,d,T,L){const{w}=m;let max=0,sx=0,sy=0,x0=1e9,y0=1e9,x1=0,y1=0;for(const i of g.px){const x=i%w,y=(i/w)|0;max=Math.max(max,d[i]);sx+=x;sy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const cx=sx/g.px.length,cy=sy/g.px.length;let a=0,b=0,c=0;for(const i of g.px){const x=i%w-cx,y=((i/w)|0)-cy;a+=x*x;b+=x*y;c+=y*y}
+  const t=Math.atan2(2*b,a-c)/2,r=Math.hypot(a-c,2*b),long=Math.sqrt((a+c+r)/Math.max(1,a+c-r)),round=g.px.length/(Math.PI*max*max),narrow=2*max<=T*3.2,ring=holed(m,g.px,x0,y0,x1-x0+1,y1-y0+1);
+  const axis=long<1.15?0:t,along=(x,y)=>[(x-cx)*Math.cos(axis)+(y-cy)*Math.sin(axis),(y-cy)*Math.cos(axis)-(x-cx)*Math.sin(axis)];
+  if(g.level)return{max,rim:2,field:g.flow?stroked(g.flow):(x,y)=>[x,y],L};
+  if(narrow&&ring)return{max,rim:99,L:T*.8};
+  if(narrow)return{max,rim:99,L:round>2.2?L*1.9:L};
+  if(g.flow)return{max,rim:1,field:stroked(g.flow),L};
+  if(round<=1.7)return{max,rim:99,L};
+  if(long>=2)return{max,rim:0,L,field:(x,y)=>{const[u,v]=along(x,y);return Math.abs(v)<T/2?[u,0]:[Math.abs(v)*.8+u*.6,u*.8-Math.abs(v)*.6]}};
+  return{max,rim:1,field:along,L}}
+// how far along a drawn line a pixel is and how far to its side; the line is taken in 1 cm stretches, its ends running on
+function stroked(pts){const P=[pts[0]];for(const p of pts){const q=P[P.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>=RES)P.push(p)}
+  const end=pts[pts.length-1];if(P.length<2)P.push(end);else P[P.length-1]=end;
+  let s=0;const S=P.slice(1).map((b,i)=>{const a=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,seg={a,s,l,x:(b[0]-a[0])/l,y:(b[1]-a[1])/l,lo:i?0:-1e9,hi:i<P.length-2?l:1e9};s+=l;return seg});
+  return(x,y)=>{let bd=1e18,u=0,v=0;for(const g of S){const dx=x-g.a[0],dy=y-g.a[1],t=Math.max(g.lo,Math.min(g.hi,dx*g.x+dy*g.y)),ex=dx-g.x*t,ey=dy-g.y*t,d=ex*ex+ey*ey;if(d<bd){bd=d;u=g.s+t;v=Math.sqrt(d)*(g.x*ey-g.y*ex<0?-1:1)}}return[u,v]}}
+function holed(m,px,x0,y0,W,H){const{w}=m,B=W+2,G=new Uint8Array(B*(H+2));for(const i of px)G[(((i/w)|0)-y0+1)*B+i%w-x0+1]=1;const q=[0];G[0]=2;for(let n=0;n<q.length;n++){const i=q[n];for(const j of[i%B?i-1:-1,i%B<B-1?i+1:-1,i-B,i+B])if(G[j]===0){G[j]=2;q.push(j)}}return G.length-q.length-px.length>40}
 // every pixel of every group gets the number of its tessera
 function cut(m,group,groups,kd){const{w,N}=m,d=depth(m,group),T=CUT[kd][0]*RES,L=CUT[kd][1]*RES,cell=new Int32Array(N),cells=[];
-  for(const g of groups){const courses=new Map();let max=0;for(const i of g.px)max=Math.max(max,d[i]);
-    for(const i of g.px){let n=Math.floor((d[i]-.5)/T);if(g.level&&n>=2)n=2+Math.floor(((i/w)|0)/T);else if(n>0&&max-n*T<T*.45)n--;if(!courses.has(n))courses.set(n,[]);courses.get(n).push(i)}
-    for(const[n,px]of[...courses].sort((a,b)=>a[0]-b[0])){const mid=px.filter(i=>Math.abs((g.level&&n>=2?((i/w)|0)/T:(d[i]-.5)/T)%1-.5)*T<1.5);
-      const sites=walk(w,px,L,walk(w,mid,L)),grid=new Map(),first=cells.length;
-      sites.forEach((s,k)=>{const q=Math.floor(s[0]/L)+','+Math.floor(s[1]/L);if(!grid.has(q))grid.set(q,[]);grid.get(q).push(k);cells.push({g,px:[]})});
-      for(const i of px){const x=i%w,y=(i/w)|0,gx=Math.floor(x/L),gy=Math.floor(y/L);let best=-1,bd=1e18;for(let r=1;best<0&&r<40;r*=2)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(const k of grid.get((gx+a)+','+(gy+b))||[]){const dd=(sites[k][0]-x)**2+(sites[k][1]-y)**2;if(dd<bd){bd=dd;best=k}}
-        if(best>=0){cell[i]=first+best+1;cells[first+best].px.push(i)}}}}
-  // a cell in two parts is two pieces; a crumb joins the neighbour it shares most edge with
-  const seen=new Uint8Array(N),parts=[];for(let c=0;c<cells.length;c++)for(const s of cells[c].px){if(seen[s])continue;const px=[s];seen[s]=1;for(let n=0;n<px.length;n++)for(const j of[px[n]-1,px[n]+1,px[n]-w,px[n]+w])if(!seen[j]&&cell[j]===c+1){seen[j]=1;px.push(j)}parts.push({g:cells[c].g,px})}
+  for(const g of groups){const S=shape(m,g,d,T,L),courses=new Map(),put=(n,i,uv)=>{if(!courses.has(n))courses.set(n,{px:[],uv:[]});const c=courses.get(n);c.px.push(i);c.uv.push(uv)};
+    for(const i of g.px){let n=Math.floor((d[i]-.5)/T);if(n<S.rim){if(n>0&&S.rim===99&&S.max-n*T<T*.45)n--;put(n,i,null)}else{const uv=S.field(i%w,(i/w)|0);put(1000+Math.floor(uv[1]/T+.5),i,uv)}}
+    // a row is cut across into pieces: a little off square, of unequal lengths
+    const rows=(px,uv,half,mid)=>{const cuts=new Map(),made=new Map(),at=k=>{if(!cuts.has(k))cuts.set(k,[(k+half/2+(Math.random()-.5)*.45)*S.L,(Math.random()-.5)*.35]);return cuts.get(k)};
+      px.forEach((i,j)=>{const[u,v]=uv[j],past=k=>{const[b,s]=at(k);return u>=b+s*(v-mid)};let k=Math.floor(u/S.L-half/2);while(!past(k))k--;while(past(k+1))k++;
+        if(!made.has(k)){made.set(k,cells.length);cells.push({g,L:S.L,px:[]})}const id=made.get(k);cell[i]=id+1;cells[id].px.push(i)})};
+    for(const[n,c]of[...courses].sort((a,b)=>a[0]-b[0])){
+      if(n>=1000)rows(c.px,c.uv,n&1,(n-1000)*T); // straight or guided rows
+      else{ // a row that bends with the outline: measured along its middle, each pixel taking the measure of the nearest middle one
+        const strip=new Set(c.px),mid=c.px.filter(i=>Math.abs((d[i]-.5)/T%1-.5)*T<1.5||(S.max<T&&d[i]>S.max*.6)),met=reach(w,strip,mid).near;for(const i of c.px)if(!met.has(i))mid.push(i); // a part with no middle is its own
+        const left=new Set(mid),u=new Map();let base=0;
+        for(const first of mid){if(!left.delete(first))continue;const run=[first];for(let q=0;q<run.length;q++)for(const o of[-1,1,-w,w,-w-1,-w+1,w-1,w+1])if(left.delete(run[q]+o))run.push(run[q]+o);
+          const part=new Set(run),{dist}=reach(w,part,[reach(w,part,[first]).end]),len=run.reduce((s,i)=>Math.max(s,dist.get(i)),0)/10,fit=len/Math.max(1,Math.round(len/S.L))/S.L||1;
+          for(const i of run)u.set(i,base+dist.get(i)/10/fit);base+=(Math.ceil(len/fit/S.L)+3)*S.L}
+        const{near}=reach(w,strip,mid);rows(c.px,c.px.map(i=>[u.get(near.get(i)),0]),0,0)}}}
+  // a cell in two parts is two pieces; a crumb joins the neighbour it shares most edge with, so tips end in a pointed cut
+  const seen=new Uint8Array(N),parts=[];for(let c=0;c<cells.length;c++)for(const s of cells[c].px){if(seen[s])continue;const px=[s];seen[s]=1;for(let n=0;n<px.length;n++)for(const j of[px[n]-1,px[n]+1,px[n]-w,px[n]+w])if(!seen[j]&&cell[j]===c+1){seen[j]=1;px.push(j)}parts.push({g:cells[c].g,L:cells[c].L,px})}
   parts.forEach((p,k)=>{for(const i of p.px)cell[i]=k+1});
-  for(const k of parts.map((p,k)=>k).sort((a,b)=>parts[a].px.length-parts[b].px.length)){const p=parts[k];if(p.px.length>=T*L*.3)continue;const share=new Map();
+  for(const k of parts.map((p,k)=>k).sort((a,b)=>parts[a].px.length-parts[b].px.length)){const p=parts[k];if(p.px.length>=T*L*.4)continue;const share=new Map();
     for(const i of p.px)for(const j of[i-1,i+1,i-w,i+w]){const o=cell[j]-1;if(o>=0&&o!==k&&parts[o].g===p.g)share.set(o,(share.get(o)||0)+1)}
     let best=-1,n=0;for(const[o,c]of share)if(c>n){n=c;best=o}if(best<0)continue;for(const i of p.px){cell[i]=best+1;parts[best].px.push(i)}p.px=[]}
   // no tessera is longer than two pieces or goes round a hole: such a one is cut again across its longer side
-  const holed=(px,x0,y0,W,H)=>{const B=W+2,G=new Uint8Array(B*(H+2));for(const i of px)G[(((i/w)|0)-y0+1)*B+i%w-x0+1]=1;const q=[0];G[0]=2;for(let n=0;n<q.length;n++){const i=q[n];for(const j of[i%B?i-1:-1,i%B<B-1?i+1:-1,i-B,i+B])if(G[j]===0){G[j]=2;q.push(j)}}return G.length-q.length-px.length>12};
-  const again=(g,px,out)=>{let x0=1e9,y0=1e9,x1=0,y1=0;for(const i of px){const x=i%w,y=(i/w)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-    const W=x1-x0+1,H=y1-y0+1;if((Math.max(W,H)<=L*2||(Math.max(W,H)<=L*2.6&&px.length>W*H*.6))&&!holed(px,x0,y0,W,H)){out.push({g,px});return}
+  const again=(p,px,out)=>{let x0=1e9,y0=1e9,x1=0,y1=0;for(const i of px){const x=i%w,y=(i/w)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    const W=x1-x0+1,H=y1-y0+1,B=p.L*2;if((Math.max(W,H)<=B||(Math.max(W,H)<=B*1.3&&px.length>W*H*.6))&&!holed(m,px,x0,y0,W,H)){out.push({g:p.g,px});return}
     const wide=W>=H,mid=wide?(x0+x1)/2:(y0+y1)/2,half=[new Set(),new Set()];for(const i of px)half[(wide?i%w:(i/w)|0)>mid?1:0].add(i);
-    for(const set of half)for(const s of set){const q=[s];set.delete(s);for(let n=0;n<q.length;n++)for(const j of[q[n]-1,q[n]+1,q[n]-w,q[n]+w])if(set.delete(j))q.push(j);again(g,q,out)}};
-  const whole=parts.splice(0);for(const p of whole)if(p.px.length)again(p.g,p.px,parts);
-  parts.forEach((p,k)=>{for(const i of p.px)cell[i]=k+1});
-  return{cell,parts}}
+    for(const set of half)for(const s of set){const q=[s];set.delete(s);for(let n=0;n<q.length;n++)for(const j of[q[n]-1,q[n]+1,q[n]-w,q[n]+w])if(set.delete(j))q.push(j);again(p,q,out)}};
+  const done=[];for(const p of parts)if(p.px.length)again(p,p.px,done);
+  done.forEach((p,k)=>{for(const i of p.px)cell[i]=k+1});
+  return{cell,parts:done}}
 // the outline of a tessera: its pixel border, straightened, drawn in by half a joint
 function outline(w,cell,id,px){const W=w+1,next=new Map(),edge=(a,b)=>{if(!next.has(a))next.set(a,[]);next.get(a).push(b)};
   for(const i of px){const x=i%w,y=(i/w)|0,a=y*W+x;if(cell[i-w]!==id)edge(a,a+1);if(cell[i+1]!==id)edge(a+1,a+W+1);if(cell[i+w]!==id)edge(a+W+1,a+W);if(cell[i-1]!==id)edge(a+W,a)}
@@ -1595,14 +1621,14 @@ function outline(w,cell,id,px){const W=w+1,next=new Map(),edge=(a,b)=>{if(!next.
   return S.map((q,i)=>{const a=S[(i+S.length-1)%S.length],b=S[(i+1)%S.length],n=(p,r)=>{const dx=r[0]-p[0],dy=r[1]-p[1],l=Math.hypot(dx,dy)||1;return[-s*dy/l,s*dx/l]},u=n(a,q),v=n(q,b),k=J/Math.max(.4,1+u[0]*v[0]+u[1]*v[1]);return[(q[0]+(u[0]+v[0])*k)/RES,(q[1]+(u[1]+v[1])*k)/RES]})}
 function tessera(k,c,poly){const[cx,cy]=centroid(poly);let long=0,an=0;poly.forEach((q,i)=>{const r=poly[(i+1)%poly.length],l=Math.hypot(r[0]-q[0],r[1]-q[1]);if(l>long){long=l;an=Math.atan2(r[1]-q[1],r[0]-q[0])}});
   let u=0,v=0;for(const q of poly){const dx=q[0]-cx,dy=q[1]-cy;u=Math.max(u,Math.abs(dx*Math.cos(an)+dy*Math.sin(an)));v=Math.max(v,Math.abs(dy*Math.cos(an)-dx*Math.sin(an)))}
-  return{k,c,fam:familyOf(c)||'Greys',p:poly,ax:cx,ay:cy,r:an,ox:k==='g'?150+Math.random()*300:Math.random()*400,oy:k==='g'?150+Math.random()*500:Math.random()*512,zone:'board',auto:true,t:[u*2.15,v*2.15]}}
+  return{k,c:c===BLACK?c:shade(c),fam:familyOf(c)||'Greys',tilt:(Math.random()-.5)*.22,p:poly,ax:cx,ay:cy,r:an,ox:k==='g'?150+Math.random()*300:Math.random()*400,oy:k==='g'?150+Math.random()*500:Math.random()*512,zone:'board',auto:true,t:[u*2.15,v*2.15]}}
 function plan(black){const m=areas();readMarks(m);const kd=kind,{N,line,label}=m;
   const filled=m.list.filter(a=>a.px.length>=40&&(guide||!a.open||Object.keys(a.votes).length)),ids=new Set(filled.map(a=>a.id));
   if(!black)spread(m,ids);chooseColours(m);
   const out=[],lay=(group,groups)=>{const{cell,parts}=cut(m,group,groups,kd);parts.forEach((p,k)=>{if(p.px.length<20)return;const poly=outline(m.w,cell,k+1,p.px);if(poly&&Math.abs(area(poly))>.03)out.push(tessera(kd,p.g.c,poly))})};
   const dark=new Int32Array(N),darkPx=[];for(let i=0;i<N;i++)if(line[i]&&(black||!label[i])){dark[i]=1;darkPx.push(i)}
   if(darkPx.length)lay(dark,[{px:darkPx,c:BLACK}]);
-  const group=new Int32Array(N),groups=filled.map(a=>({px:[],c:a.c,level:a.open,id:a.id})),of=new Map(groups.map(g=>[g.id,g]));
+  const group=new Int32Array(N),groups=filled.map(a=>({px:[],c:a.c,level:a.open,flow:a.flow,id:a.id})),of=new Map(groups.map(g=>[g.id,g]));
   for(let i=0;i<N;i++)if(of.has(label[i])&&!dark[i]){group[i]=label[i];of.get(label[i]).px.push(i)}
   lay(group,groups.filter(g=>g.px.length));return out}
 // a new tessera that still dips into a neighbour is trimmed a little; one that lands on a piece laid by hand is left out
@@ -1617,7 +1643,7 @@ function autofill(black){if(!guide&&!strokes.length)return;endStroke();snap();co
 function path(p){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath()}
 // A smalto is thick cast glass: a photographed face (pits, cuts, streaks) tinted with the colour, facet glints, a lit and a
 // shaded edge; the see-through ones bend the light, so it gathers on the side away from the lamp (top left)
-const faceOf=pc=>{const h=Math.abs(Math.floor(pc.ox*97.13+pc.oy*31.7));return h%(pc.auto?12:4)===0?OPAQUE_FACES+(h>>3)%CLEAR_FACES:(h>>2)%OPAQUE_FACES};
+const faceOf=pc=>{const h=Math.abs(Math.floor(pc.ox*97.13+pc.oy*31.7));return!pc.auto&&h%4===0?OPAQUE_FACES+(h>>3)%CLEAR_FACES:(h>>2)%OPAQUE_FACES};
 function paintPiece(x,pc,k){const trace=()=>{x.beginPath();pc.p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath()};
   trace();x.fillStyle=pc.c;x.fill();x.save();x.clip();
   if(pc.k==='g'){x.globalCompositeOperation='overlay';x.translate(pc.ax,pc.ay);x.rotate(pc.r);x.scale(1/TEXPERCM,1/TEXPERCM);x.drawImage(tex,-pc.ox,-pc.oy);x.restore();
@@ -1625,8 +1651,9 @@ function paintPiece(x,pc,k){const trace=()=>{x.beginPath();pc.p.forEach((q,i)=>i
   const i=faceOf(pc),clear=i>=OPAQUE_FACES,[w,h]=pc.t||[SIZE[pc.k][0]*1.08,Math.max(SIZE[pc.k][1],SIZE[pc.k][0]/2)*1.08];
   x.save();x.translate(pc.ax,pc.ay);x.rotate(pc.r);if(Math.floor(pc.ox)&1)x.scale(-1,1);
   x.globalCompositeOperation='hard-light';x.drawImage(FACES,0,i*FACE_H,FACE_W,FACE_H,-w/2,-h/2,w,h);
-  x.globalCompositeOperation='screen';x.globalAlpha=.8;x.drawImage(GLINTS,0,i*FACE_H,FACE_W,FACE_H,-w/2,-h/2,w,h);x.restore();
+  x.globalCompositeOperation='screen';x.globalAlpha=pc.auto?.3:.8;x.drawImage(GLINTS,0,i*FACE_H,FACE_W,FACE_H,-w/2,-h/2,w,h);x.restore();
   const[a,b,c,d]=boxOf(pc.p),R=Math.hypot(c-a,d-b);
+  if(pc.tilt){x.fillStyle=pc.tilt>0?'rgba(255,255,255,'+pc.tilt+')':'rgba(0,0,0,'+(-pc.tilt)+')';x.fillRect(a,b,c-a,d-b)}
   if(clear){const lit=x.createRadialGradient(a+(c-a)*.72,b+(d-b)*.72,0,a+(c-a)*.72,b+(d-b)*.72,R*.6);lit.addColorStop(0,pc.c);lit.addColorStop(1,'rgba(0,0,0,0)');
     x.globalCompositeOperation='screen';x.fillStyle=lit;x.fillRect(a,b,c-a,d-b);x.globalAlpha=.55;x.fillRect(a,b,c-a,d-b);x.globalAlpha=1;
     const dim=x.createLinearGradient(a,b,c,d);dim.addColorStop(0,'rgba(0,0,0,.45)');dim.addColorStop(.55,'rgba(0,0,0,0)');x.globalCompositeOperation='multiply';x.fillStyle=dim;x.fillRect(a,b,c-a,d-b)}
