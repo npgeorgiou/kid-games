@@ -32,7 +32,7 @@
    Model (design.md, Core mechanics):
    1. Board: 5x5 tiles, each a colour and a picture, or a gem that matches anything. A line goes through edge-touching
       landed tiles that share the line's colour or picture (gems join any line).
-   2. Release with 2+ tiles: every tile moves the snail 1 step, flying to it as a spark. The tiles dissolve, the ones
+   2. Release with 2+ tiles: every tile moves the snail 1 step at once. The tiles pop and fizz away in glimmering particles, the ones
       above fall, new ones fall in from the top (standard match-3 gravity refill). Tiles of a whole row or column in the
       line first turn golden, then dissolve and leave a gem in their place (a gem used in a line just dissolves).
    3. Race: the first snail to reach the end of the path (STEPS) wins. Each player has one board reset per race.
@@ -45,7 +45,7 @@ const GOLD_MS = 450;       // a whole row or column glows golden this long befor
 const COMPUTER = { slow: { every: 6000, longest: 3 }, middle: { every: 4500, longest: 4 }, fast: { every: 3000, longest: 6 } };
 const COLOURS = ['#e8595a', '#f2b632', '#3d9ee6', '#9b64d8'];
 const PLAYER = [{ snail: '#ff8a3d', tint: '#fff1df' }, { snail: '#3fb7b0', tint: '#e3f4f7' }];
-const FALL_MS = 320, MELT_MS = 520, SPARK_MS = 650;
+const FALL_MS = 320, POP_MS = 260, FIZZ_MS = 900;   // a dissolving tile pops (squash and stretch) in POP_MS; its particles glimmer and fizz for FIZZ_MS
 
 // SECTION: ICONS -- copied from tools/icons/at-icons/addons/at-icons/control/<name>.svg
 const ICON = {
@@ -64,7 +64,7 @@ const svg = (name, colour = '#5a4a32') => `<svg viewBox="0 0 16 16"><path fill="
 // SECTION: SOUND HOOKS -- soft bells and marimba made by tools/make-sounds.py into art/sounds/, all at -16 LUFS (docs/sounds.md)
 const SOUNDS = /*SOUNDS*/{};
 const MASTER_VOLUME = 0.5;   // the Architects' master volume
-const SOUND_VOLUME = { tick: 0.4, melt: 0.5, spark: 0.25, gold: 0.6, gem: 0.5, reset: 0.55, light: 0.5, go: 0.6, win: 0.7, lose: 0.6, click: 0.512 };   // click: the shared button level (Architects 0.5 x 0.512)
+const SOUND_VOLUME = { tick: 0.4, melt: 0.5, gold: 0.6, gem: 0.5, reset: 0.55, light: 0.5, go: 0.6, win: 0.7, lose: 0.6, click: 0.512 };   // click: the shared button level (Architects 0.5 x 0.512)
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];   // pentatonic steps: each tile of a line ticks one step higher
 function play(name, step = 0) {
   if (!SOUNDS[name]) return;
@@ -233,18 +233,23 @@ function releaseLine(p, now) {
   play('melt');
   const toGems = wholeRowsAndColumns(line);
   if (toGems.size) { play('gold'); playAt('gem', now + GOLD_MS); }
-  line.forEach(([r, c], i) => {
+  game.snails[p].steps = Math.min(STEPS, game.snails[p].steps + line.length * STEP_PER_TILE);   // the snail just moves
+  line.forEach(([r, c]) => {
     const t = board.grid[r][c], at = tileCentre(p, r, c);
-    game.sparks.push({ p, x0: at.x, y0: at.y, start: now + i * 90, steps: STEP_PER_TILE });
     if (toGems.has(r * N + c) && !t.gem) { t.gem = true; t.goldAt = now; return; }   // golden, then dissolves into a gem (drawBoard)
-    game.melting.push({ p, x: at.x, y: at.y, colour: t.colour, picture: t.picture, gem: t.gem, start: now, bits: dissolveBits() });
+    game.melting.push({ p, x: at.x, y: at.y, colour: t.colour, picture: t.picture, gem: t.gem, start: now, bits: dissolveBits(t.gem ? null : COLOURS[t.colour]) });
     board.grid[r][c] = null;
   });
-  dropTiles(board, now, MELT_MS * 0.5);
+  dropTiles(board, now, POP_MS);
   if (!hasAnyLine(board.grid)) board.grid = newGrid();   // never stuck
 }
-function dissolveBits() {   // where the little sparkles of a dissolving tile rise from
-  return Array.from({ length: 6 }, () => ({ x: Math.random() - 0.5, y: Math.random() * 0.4 - 0.2, rise: 0.4 + Math.random() * 0.5, at: Math.random() * 0.35 }));
+function dissolveBits(colour) {
+  // the particles a tile bursts into (the match-3 "juice" of Candy Crush and Bejeweled): twinkling stars in the tile's
+  // colour and white, fizzy bubbles that wobble up and pop, one ring of light. colour null: a gem's rainbow
+  const tint = () => colour || ['#7fd3ff', '#e6c8ff', '#8ee6d8', '#ffd9f0'][Math.floor(Math.random() * 4)];
+  const stars = Array.from({ length: 14 }, () => ({ kind: 'star', a: Math.random() * Math.PI * 2, v: 0.7 + Math.random() * 0.9, size: 0.09 + Math.random() * 0.09, spin: (Math.random() - 0.5) * 8, phase: Math.random() * 6, colour: Math.random() < 0.4 ? '#ffffff' : tint() }));
+  const bubbles = Array.from({ length: 8 }, () => ({ kind: 'bubble', x: (Math.random() - 0.5) * 0.7, rise: 0.8 + Math.random() * 0.9, size: 0.06 + Math.random() * 0.06, phase: Math.random() * 6, at: Math.random() * 0.35, colour: tint() }));
+  return [...stars, ...bubbles, { kind: 'ring', colour: tint() }];
 }
 function resetBoard(p) {   // one use per race: the board's tiles are swept away and new ones fall in
   const board = game.boards[p], now = performance.now();
@@ -252,10 +257,10 @@ function resetBoard(p) {   // one use per race: the board's tiles are swept away
   board.resetUsed = true; board.line = []; board.pointer = null;
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const t = board.grid[r][c], at = tileCentre(p, r, c);
-    if (t) game.melting.push({ p, x: at.x, y: at.y, colour: t.colour, picture: t.picture, gem: t.gem, start: now, bits: dissolveBits() });
+    if (t) game.melting.push({ p, x: at.x, y: at.y, colour: t.colour, picture: t.picture, gem: t.gem, start: now, bits: dissolveBits(t.gem ? null : COLOURS[t.colour]) });
     board.grid[r][c] = null;
   }
-  dropTiles(board, now, MELT_MS * 0.5);
+  dropTiles(board, now, POP_MS);
   play('reset'); showResetButtons();
 }
 
@@ -361,11 +366,11 @@ canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 
 // SECTION: GAME STATE
-let game = { state: 'menu', boards: [], humans: [], computer: null, melting: [], sparks: [], snails: [], soundsAt: [] };
+let game = { state: 'menu', boards: [], humans: [], computer: null, melting: [], snails: [], soundsAt: [] };
 function startRace(mode, speed) {
   const now = performance.now();
   game = { state: 'ready', readyAt: now, boards: [newBoard(), newBoard()], humans: mode === 'two' ? [0, 1] : [0],
-           computer: mode === 'two' ? null : { ...COMPUTER[speed], nextAt: 0, plan: null, rest: [N - 1, Math.floor(N / 2)], hand: null }, melting: [], sparks: [],
+           computer: mode === 'two' ? null : { ...COMPUTER[speed], nextAt: 0, plan: null, rest: [N - 1, Math.floor(N / 2)], hand: null }, melting: [],
            snails: [{ steps: 0, shown: 0 }, { steps: 0, shown: 0 }], mode, speed, winner: null, soundsAt: [] };
   [0, 1, 2].forEach(i => playAt('light', now + i * 600)); playAt('go', now + 1800);   // the three start lights, then go (drawReady)
   for (const b of game.boards) for (const row of b.grid) for (const t of row) { t.fall = N; t.fallStart = now + Math.random() * 200; }
@@ -415,7 +420,7 @@ function drawBoard(p, now) {
     else if (golden < GOLD_MS) SKIN.golden(ctx, tx, ty, L.tile, t.picture);
     else {
       SKIN.gem(ctx, tx, ty, L.tile * (inLine.has(r * N + c) ? 1.08 : 1));
-      if (golden < GOLD_MS + MELT_MS) drawDissolving(tx, ty, (golden - GOLD_MS) / MELT_MS, t.bits || (t.bits = dissolveBits()), (x, y, s) => SKIN.golden(ctx, x, y, s, t.picture));
+      if (golden < GOLD_MS + FIZZ_MS) drawDissolving(tx, ty, golden - GOLD_MS, t.bits || (t.bits = dissolveBits('#ffc928')), (x, y, s) => SKIN.golden(ctx, x, y, s, t.picture));
     }
   }
   ctx.restore();
@@ -425,36 +430,43 @@ function drawBoard(p, now) {
   }
   if (!active) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x0 - L.pad, y0 - L.pad, B + L.pad * 2, B + L.pad * 2); }
 }
-function drawDissolving(x, y, k, bits, drawTile) {
-  // dissolve into light: the tile swells a little, turns pale and fades while small sparkles float up from it (k: 0..1)
-  const s = L.tile, e = easeInOut(Math.min(1, k)), grow = 1 + 0.15 * e, cx = x + s / 2, cy = y + s / 2;
-  ctx.save(); ctx.globalAlpha = Math.pow(1 - k, 1.5);
-  ctx.translate(cx, cy); ctx.scale(grow, grow); ctx.translate(-cx, -cy); drawTile(x, y, s);
-  ctx.globalAlpha *= Math.sin(Math.PI * Math.min(1, k * 1.4)) * 0.7; ctx.fillStyle = '#fffdf2'; roundRect(ctx, x + s * 0.06, y + s * 0.06, s * 0.88, s * 0.88, s * 0.2); ctx.fill();
-  ctx.restore();
+function drawDissolving(x, y, ms, bits, drawTile) {
+  // 1. pop: the tile squashes wide, stretches tall and shrinks away with a little spin (squash and stretch), flashing white
+  // 2. burst: stars fly out, slow down, twinkle and fade; a ring of light spreads
+  // 3. fizz: bubbles wobble up like soda and pop
+  const s = L.tile, cx = x + s / 2, cy = y + s / 2, k = ms / POP_MS;
+  if (k < 1) {
+    const sx = k < 0.35 ? 1 + 0.3 * Math.sin(Math.PI * k / 0.35) : 1 - easeInOut((k - 0.35) / 0.65);
+    const sy = k < 0.35 ? 1 - 0.2 * Math.sin(Math.PI * k / 0.35) : (1 + 0.25 * Math.sin(Math.PI * (k - 0.35) / 0.65)) * (1 - easeInOut((k - 0.35) / 0.65));
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(k * k * 0.6); ctx.scale(sx, sy); ctx.translate(-cx, -cy); drawTile(x, y, s);
+    ctx.globalAlpha = Math.sin(Math.PI * k) * 0.6; ctx.fillStyle = '#fff'; roundRect(ctx, x + s * 0.06, y + s * 0.06, s * 0.88, s * 0.88, s * 0.2); ctx.fill();
+    ctx.restore();
+  }
+  const q = ms / FIZZ_MS; if (q >= 1) return;
   for (const b of bits) {
-    const q = (k - b.at) / (1 - b.at); if (q <= 0 || q >= 1) continue;
-    const px = cx + b.x * s * 0.8, py = cy + b.y * s - q * b.rise * s, r = s * 0.07 * Math.sin(Math.PI * q);
-    ctx.save(); ctx.globalAlpha = 1 - q; ctx.fillStyle = '#fff6c8'; ctx.translate(px, py); ctx.rotate(q * 2);
-    ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * 0.35 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.fillStyle = ctx.strokeStyle = b.colour;
+    if (b.kind === 'star') {
+      const d = s * b.v * (1 - Math.pow(1 - q, 3)), twinkle = 0.55 + 0.45 * Math.sin(b.phase + ms / 45), r = s * b.size * twinkle * (1 - q * 0.6);
+      ctx.globalAlpha = (1 - q) * (0.5 + 0.5 * twinkle); ctx.translate(cx + Math.cos(b.a) * d, cy + Math.sin(b.a) * d - q * q * s * 0.3); ctx.rotate(b.spin * q);
+      ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * 0.32 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();   // a bright core: glimmer
+    } else if (b.kind === 'bubble') {
+      const e = (q - b.at) / (1 - b.at); if (e <= 0) { ctx.restore(); continue; }
+      const px = cx + b.x * s + Math.sin(b.phase + e * 9) * s * 0.06, py = cy - e * b.rise * s, r = s * b.size * (e > 0.85 ? 1 + (e - 0.85) * 6 : 1);
+      ctx.globalAlpha = e > 0.85 ? (1 - e) / 0.15 : 0.9; ctx.lineWidth = s * 0.02;
+      ctx.globalAlpha *= 0.3; ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha /= 0.3; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px - r * 0.35, py - r * 0.35, r * 0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (q < 0.45) {
+      const e = q / 0.45; ctx.globalAlpha = (1 - e) * 0.8; ctx.lineWidth = s * 0.05 * (1 - e) + 1;
+      ctx.beginPath(); ctx.arc(cx, cy, s * (0.2 + 0.6 * easeInOut(e)), 0, Math.PI * 2); ctx.stroke();
+    }
     ctx.restore();
   }
 }
 function drawEffects(now) {
   game.melting = game.melting.filter(m => {
-    const k = (now - m.start) / MELT_MS; if (k >= 1) return false;
-    drawDissolving(m.x - L.tile / 2, m.y - L.tile / 2, k, m.bits, (x, y, s) => m.gem ? SKIN.gem(ctx, x, y, s) : SKIN.tile(ctx, x, y, s, m.colour, m.picture, false));
-    return true;
-  });
-  game.sparks = game.sparks.filter(sp => {
-    const k = (now - sp.start) / SPARK_MS; if (k < 0) return true;
-    const s = game.snails[sp.p];
-    if (k >= 1) { s.steps = Math.min(STEPS, s.steps + sp.steps); play('spark'); return false; }
-    const tx = L.start + (L.finish - L.start) * Math.min(s.shown, STEPS) / STEPS - L.snail * 0.1, ty = L.lane[sp.p] - L.snail * 0.4;
-    const e = easeInOut(k), x = sp.x0 + (tx - sp.x0) * e, y = sp.y0 + (ty - sp.y0) * e - Math.sin(Math.PI * k) * H * 0.12;
-    const size = L.tile * (0.14 + 0.04 * sp.steps);
-    ctx.fillStyle = '#fff6b0'; ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = PLAYER[sp.p].snail; ctx.beginPath(); ctx.arc(x, y, size * 0.55, 0, Math.PI * 2); ctx.fill();
+    const ms = now - m.start; if (ms >= FIZZ_MS) return false;
+    drawDissolving(m.x - L.tile / 2, m.y - L.tile / 2, ms, m.bits, (x, y, s) => m.gem ? SKIN.gem(ctx, x, y, s) : SKIN.tile(ctx, x, y, s, m.colour, m.picture, false));
     return true;
   });
 }
@@ -469,7 +481,7 @@ function drawReady(now) {
 let lastFrame = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const animating = game.boards.some(b => b.grid.some(row => row.some(t => t && now - t.goldAt < GOLD_MS + MELT_MS))) || game.snails.some(s => s.steps - s.shown > 0.01) || game.sparks.length || game.melting.length || game.boards.some(b => b.line.length || b.grid.some(row => row.some(t => fallLeft(t, now) > 0))) || game.state === 'ready';
+  const animating = game.boards.some(b => b.grid.some(row => row.some(t => t && now - t.goldAt < GOLD_MS + FIZZ_MS))) || game.snails.some(s => s.steps - s.shown > 0.01) || game.melting.length || game.boards.some(b => b.line.length || b.grid.some(row => row.some(t => fallLeft(t, now) > 0))) || game.state === 'ready';
   if (!animating && now - lastFrame < 33) return;       // 30 a second when nothing moves
   lastFrame = now;
   if (!game.boards.length) { ctx.fillStyle = '#8fd16a'; ctx.fillRect(0, 0, W, H); return; }
@@ -561,7 +573,6 @@ function shiftTimes(d) {   // a pause freezes every running timer
   for (const b of game.boards) for (const row of b.grid) for (const t of row) if (t) { t.fallStart += d; t.goldAt += d; }
   for (const m of game.melting) m.start += d;
   for (const x of game.soundsAt) x.at += d;
-  for (const s of game.sparks) s.start += d;
   if (game.computer) { game.computer.nextAt += d; game.computer.stepAt += d; }
 }
 addEventListener('resize', layout);

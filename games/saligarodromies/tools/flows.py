@@ -33,7 +33,7 @@ def draw(q, line):
     q.mouse.move(pts[0]['x'], pts[0]['y']); q.mouse.down()
     for p in pts[1:]: q.mouse.move(p['x'], p['y'], steps=5)
     q.mouse.up()
-def settled(q): q.wait_for_function("()=>{const n=performance.now();return !game.sparks.length && game.boards[0].grid.every(r=>r.every(t=>fallLeft(t,n)===0))}", timeout=5000, polling=50)
+def settled(q): q.wait_for_function("()=>{const n=performance.now();return !game.melting.length && game.boards[0].grid.every(r=>r.every(t=>fallLeft(t,n)===0))}", timeout=5000, polling=50)
 def start_two_players(q, hash=''):
     q.goto(GAME.as_uri() + hash); q.wait_for_timeout(300)
     q.locator('#menu .choice').first.dispatch_event('pointerdown')

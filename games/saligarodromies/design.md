@@ -24,7 +24,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 | Mechanics | See part 2, core mechanics. |
 | Dynamics | Long lines take longer to find; a line filling a whole row or column leaves gems that join any line; a short quick line vs searching for a long one. |
 | Kinds of fun | Aims at: challenge, sensation (melting, falling, sliding), fellowship (two players, one screen). Not: narrative, expression. |
-| Competence | Each melted tile sends a spark from the tile to his snail, and the snail slides exactly that many steps. |
+| Competence | The snail slides one step for each tile of the line. |
 | Autonomy | Which line, how long, colour or picture. |
 | Relatedness | Racing a parent side by side. |
 | Mastery | Beat the faster computer snail; win a race with one very long line (new). |
@@ -35,14 +35,14 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 
 **Player role and fantasy.** A child racing his snail in a Cretan garden after the first rain (sources above).
 
-**Core loop.** Watch the start → find a line → drag → let go → tiles melt, sparks fly to the snail, snail slides, tiles fall and refill → find the next line → first snail to the finish wins.
+**Core loop.** Watch the start → find a line → drag → let go → tiles pop and fizz away, the snail slides, tiles fall and refill → find the next line → first snail to the finish wins.
 
 **Core mechanics.**
 - Each player has their own 5x5 board (owner). Every tile has one of 4 colours and one of 4 pictures; as many pictures as colours (owner). Pictures are real things from a garden, each a different filled shape: leaf, flower, strawberry, mushroom (owner asked for natural ones).
 - Touch a tile to start a line. Dragging into a tile that shares an edge (not a corner) with the last tile adds it, if it shares the line's colour or picture (owner).
 - A line is all one colour or all one picture; it can't switch half-way (owner).
 - Dragging back onto the previous tile removes the last tile (new, standard in line-drawing games such as Two Dots). A tile cannot be used twice in one line.
-- Let go with 2 or more tiles: every tile moves the snail 1 step, colour, picture or both alike (owner). Matched tiles dissolve into light: swell a little, turn pale and fade while small sparkles float up (owner). Let go with 1 tile: nothing happens.
+- Let go with 2 or more tiles: every tile moves the snail 1 step, colour, picture or both alike (owner). Matched tiles pop and fizz away (owner: glimmering particles, fizzy and funny, not annoying): the standard match-3 "juice" of Candy Crush and Bejeweled, where cleared pieces animate and burst into particles. Here: the tile squashes wide, stretches tall and shrinks away with a little spin and a white flash; twinkling stars in its colour and white fly out and fade; a ring of light spreads; soda bubbles wobble up and pop. The snail moves at once; nothing flies to it (owner). Let go with 1 tile: nothing happens.
 - Tiles above fall into the holes; new tiles fall in from the top to fill the board (owner).
 - If a board has no line of 2, it shuffles itself (new).
 - Tiles of a whole row or column in the line turn golden, then dissolve and leave a gem in each place; a gem joins any line (owner). A gem used in a line dissolves like a tile (new: otherwise a row of gems would make gems again forever).
@@ -59,9 +59,9 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 
 **Difficulty curve.** Computer opponent has three speeds (new): slow = a line every 6 s, at most 3 tiles; middle = every 4.5 s, at most 4; fast = every 3 s, at most 6. Gardens do not change the computer's speed; the player picks the opponent snail.
 
-**Game elements.** Two snails (one per player colour), the stone path with a finish line, two boards, tiles, sparks, the pause button, the exit button.
+**Game elements.** Two snails (one per player colour), the stone path with a finish line, two boards, tiles, gems, the pause button, the exit button.
 
-**Player feedback.** The line glows and each added tile pops up with a rising tick; tiles that could continue the line glow faintly (new); on release tiles melt into sparks that fly on arcs to the snail; the snail slides with ease-in/ease-out, leaving a shiny slime trail (research).
+**Player feedback.** The line glows and each added tile pops up with a rising tick; tiles that could continue the line glow faintly (new); on release tiles pop and fizz away and the snail slides with ease-in/ease-out, leaving a shiny slime trail (research).
 
 **Failure, retry, recovery.** Losing shows both snails at the finish; a big replay button. Nothing is lost.
 
@@ -76,7 +76,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 
 **Cues and voice lines.** Garden 1: the ghost hand draws one line on his board. Voice lines: start ("Έτοιμοι... φύγατε!"), win, lose; owner records.
 
-**Sounds.** Soft bells and marimba made by `tools/make-sounds.py` (owner: pleasant, not breaking stones): a tick per tile rising up a pentatonic scale, a soft chime as tiles dissolve, a tiny ting per spark, a golden arpeggio for a whole row, a crystal ting as gems appear, a whoosh and chime for the board reset, start lights and go, win and lose tunes; the button click at the shared level.
+**Sounds.** Soft sounds made by `tools/make-sounds.py` (owner: pleasant): a marimba tick per tile rising up a pentatonic scale, a pop with soda fizz as tiles dissolve, a golden run of bells for a whole row, a crystal ting as gems appear, a whoosh and chime for the board reset, start lights and go, win and lose tunes; the button click at the shared level. No sound for the snail moving (owner).
 
 **Period and place.** Modern Crete, a village garden after the first autumn rain: wet stone path, wild greens, olive trees, stone walls (sources above).
 
@@ -90,7 +90,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 5. Interesting decisions: long vs quick lines, colour vs picture (dynamics).
 6. What goes wrong: losing a race; replay at once.
 7. Later levels: one garden for now.
-8. Communication: sparks from tiles to snail, slime trail, finish moment.
+8. Communication: tiles popping and fizzing, the snail sliding, slime trail, finish moment.
 9. Another attempt: random boards, new gardens, faster computer.
 10. To build: boards, line drawing, falling and refilling, track and snails, computer player, screens, cues; art for 4 pictures x 4 colours, two snails, garden background.
 
@@ -99,6 +99,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 - Obstacles on the path, each paid with a resource (owner: four kinds): a hungry bird wants seeds (owner); a gap needs sticks for a bridge (owner); a stream needs leaves for a raft (new); the fourth is open, to come from real snail behaviour (owner rejected hot stones, a wall, ants and thistles; snails climb walls themselves).
 - Chase gardens (owner kept all): a thrush hops behind both snails, reach the hole in the wall; a chicken pecks along the row, reach the olive tree's shade; a hedgehog comes out at dusk, reach home first.
 - Team gardens, where both snails work together (owner): drag a strawberry home with both players' steps; both bring sticks to one bridge; push a pebble off the path; both reach the shade; feed the baby snails from one pile.
+- Every obstacle is paid with its own symbol; no two obstacles take the same one (owner).
 - Open: how many of a resource each obstacle wants; whether a snail at an obstacle pays by itself when it has enough; the fourth obstacle and its symbol.
 
 ## Board size and counts (new, recommended)

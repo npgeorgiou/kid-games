@@ -15,7 +15,7 @@ Two snails race along a garden path. Each player draws lines on their own 5x5 bo
 `python3 tools/harness.py flows` (the push check runs it).
 
 ## Now
-Prototype of the core race on 5x5 boards: lines (also while tiles fall), 1 step per tile, dissolving and refilling, golden rows and columns that leave gems, dissolving into light, one board reset per race (magic wand), full screen on first touch, sparks, snails, computer player (3 speeds) with a pointing hand, sounds, pause, exit, replay. Race is 120 steps.
+Prototype of the core race on 5x5 boards: lines (also while tiles fall), 1 step per tile, tiles popping and fizzing away, refilling, golden rows and columns that leave gems, one board reset per race (magic wand), full screen on first touch, snails that just move, computer player (3 speeds) with a pointing hand, sounds, pause, exit, replay. Race is 120 steps.
 
 ## Open
 - Owner to approve the resources, obstacles and gardens draft in `design.md` (fourth obstacle, amounts).
