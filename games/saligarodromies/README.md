@@ -5,7 +5,8 @@ Two snails race along a garden path. Each player draws lines on their own 5x5 bo
 ## Files
 - `design.md`: the design doc.
 - `src/index.html`: the game source.
-- `art/sounds/`: the game's sounds (the owner's files, copied from the Architects).
+- `tools/make-sounds.py`: makes the game's sounds into `art/sounds/` and brings them to -16 LUFS.
+- `art/sounds/`: the game's sounds.
 - `build.py`: builds `saligarodromies.html` (puts the sounds from `art/sounds/` in).
 - `saligarodromies.html`: the built game.
 - `tools/harness.py`, `tools/flows.py`, `tools/checks.txt`: the game's tests and the list the push check runs.
@@ -14,14 +15,14 @@ Two snails race along a garden path. Each player draws lines on their own 5x5 bo
 `python3 tools/harness.py flows` (the push check runs it).
 
 ## Now
-Prototype of the core race on 5x5 boards: lines (also while tiles fall), 1 step per tile, dissolving and refilling, golden rows and columns that leave gems, one board reset per race, sparks, snails, computer player (3 speeds) with a pointing hand, sounds, pause, exit, replay. Race is 120 steps.
+Prototype of the core race on 5x5 boards: lines (also while tiles fall), 1 step per tile, dissolving and refilling, golden rows and columns that leave gems, dissolving into light, one board reset per race (magic wand), full screen on first touch, sparks, snails, computer player (3 speeds) with a pointing hand, sounds, pause, exit, replay. Race is 120 steps.
 
 ## Open
-- Owner to approve the resources, obstacles and gardens draft in `design.md` (fourth obstacle, amounts, a name for the together gardens).
+- Owner to approve the resources, obstacles and gardens draft in `design.md` (fourth obstacle, amounts).
 - Check with the child whether the computer speeds still give close races without pencils.
 - Prototype questions in `design.md` to answer with the child.
 
 ## Task list
 - Pictures become resource symbols; a symbol line moves the snail like a colour line and collects that resource.
 - Track obstacles, each paid with a resource (after the owner approves the draft).
-- Chase gardens and together gardens (after the owner approves the draft).
+- Chase gardens and team gardens (after the owner approves the draft).

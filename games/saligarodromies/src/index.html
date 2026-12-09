@@ -45,11 +45,11 @@ const GOLD_MS = 450;       // a whole row or column glows golden this long befor
 const COMPUTER = { slow: { every: 6000, longest: 3 }, middle: { every: 4500, longest: 4 }, fast: { every: 3000, longest: 6 } };
 const COLOURS = ['#e8595a', '#f2b632', '#3d9ee6', '#9b64d8'];
 const PLAYER = [{ snail: '#ff8a3d', tint: '#fff1df' }, { snail: '#3fb7b0', tint: '#e3f4f7' }];
-const FALL_MS = 320, MELT_MS = 420, SPARK_MS = 650;
+const FALL_MS = 320, MELT_MS = 520, SPARK_MS = 650;
 
 // SECTION: ICONS -- copied from tools/icons/at-icons/addons/at-icons/control/<name>.svg
 const ICON = {
-  shuffle: 'M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-2 2a1 1 0 0 1-1.414-1.414L11.586 5H9.554L7.679 8l1.875 3h2.032l-.293-.293a1 1 0 1 1 1.414-1.414l2 2a1 1 0 0 1 0 1.414l-2 2a1 1 0 1 1-1.414-1.414l.293-.293H9a1 1 0 0 1-.848-.47L6.5 9.886 4.848 12.53A1 1 0 0 1 4 13H2a1 1 0 0 1 0-2h1.446L5.32 8 3.446 5H2a1 1 0 0 1 0-2h2l.128.008a1 1 0 0 1 .72.462L6.5 6.113 8.152 3.47l.075-.104A1 1 0 0 1 9 3h2.586l-.293-.293a1 1 0 0 1 0-1.414',
+  wand: 'M11.647 6.354 3 15l-2-2 8.646-8.646zM13.269 10.308 15 11l-1.731.691L12.5 14l-.77-2.309L10 11l1.73-.692L12.5 8zM4 5h1v1H4v1H3V6H2V5h1V4h1zM15 3l-2.646 2.646-2-2L13 1zM7 2h1v1H7v1H6V3H5V2h1V1h1z',
   pause: 'M5 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM13 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z',
   play: 'M3 2.803a1 1 0 0 1 1.5-.865l9 5.195a1 1 0 0 1 0 1.733l-9 5.196a1 1 0 0 1-1.5-.866z',
   house: 'M7.316 1.14a1 1 0 0 1 1.368 0l6.394 5.995a.5.5 0 0 1-.342.865H13v7h-3v-3a2 2 0 0 0-4 0v3H3V8H1.264a.5.5 0 0 1-.341-.865z',
@@ -61,14 +61,18 @@ const ICON = {
 const HAND_PATH = new Path2D('M6.5 1A1.5 1.5 0 0 1 8 2.5v2.499l4.633 1.545A2 2 0 0 1 14 8.44V11a4 4 0 0 1-4 4H5.952q-.025-.001-.05-.005a1.5 1.5 0 0 1-.963-.434l-3.5-3.5a1.5 1.5 0 1 1 2.122-2.122l1.481 1.482L5 10V2.5A1.5 1.5 0 0 1 6.5 1');   // control/pointer.svg
 const svg = (name, colour = '#5a4a32') => `<svg viewBox="0 0 16 16"><path fill="${colour}" d="${ICON[name]}"/></svg>`;
 
-// SECTION: SOUND HOOKS -- the owner's files in art/sounds/ (docs/sounds.md), copied from the Architects with their levels
+// SECTION: SOUND HOOKS -- soft bells and marimba made by tools/make-sounds.py into art/sounds/, all at -16 LUFS (docs/sounds.md)
 const SOUNDS = /*SOUNDS*/{};
 const MASTER_VOLUME = 0.5;   // the Architects' master volume
-const SOUND_VOLUME = { tick: 0.512, melt: 0.72, spark: 0.72, win: 0.8, lose: 0.73, click: 0.512 };   // click: the shared button level (Architects 0.5 x 0.512)
-function play(name) {
+const SOUND_VOLUME = { tick: 0.4, melt: 0.5, spark: 0.25, gold: 0.6, gem: 0.5, reset: 0.55, light: 0.5, go: 0.6, win: 0.7, lose: 0.6, click: 0.512 };   // click: the shared button level (Architects 0.5 x 0.512)
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];   // pentatonic steps: each tile of a line ticks one step higher
+function play(name, step = 0) {
   if (!SOUNDS[name]) return;
-  const a = new Audio(SOUNDS[name]); a.volume = MASTER_VOLUME * SOUND_VOLUME[name]; a.play().catch(() => {});
+  const a = new Audio(SOUNDS[name]); a.volume = MASTER_VOLUME * SOUND_VOLUME[name];
+  a.preservesPitch = false; a.playbackRate = Math.pow(2, SCALE[Math.min(step, SCALE.length - 1)] / 12);
+  a.play().catch(() => {});
 }
+function playAt(name, at) { game.soundsAt.push({ name, at }); }   // a sound at a moment of game time (frozen by pause)
 
 // SECTION: SKIN -- every picture drawn here, replaceable by art later
 const SKIN = {
@@ -120,15 +124,23 @@ const SKIN = {
     ctx.lineJoin = 'round'; ctx.lineWidth = 1.6; ctx.strokeStyle = '#fff'; ctx.stroke(HAND_PATH); ctx.fillStyle = colour; ctx.fill(HAND_PATH);
     ctx.restore();
   },
-  gem(ctx, x, y, s) {   // a gem that matches anything: a faceted golden-white stone on a pale tile
-    const m = s * 0.06, r = s * 0.2, k = s * 0.32;
-    ctx.save(); ctx.translate(x + s / 2, y + s / 2);
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; roundRect(ctx, -s / 2 + m, -s / 2 + m + s * 0.04, s - 2 * m, s - 2 * m, r); ctx.fill();
-    ctx.fillStyle = '#fff4cf'; roundRect(ctx, -s / 2 + m, -s / 2 + m, s - 2 * m, s - 2 * m, r); ctx.fill();
-    ctx.fillStyle = '#f5b82e'; ctx.beginPath(); ctx.moveTo(0, -k); ctx.lineTo(k, -k * 0.2); ctx.lineTo(0, k); ctx.lineTo(-k, -k * 0.2); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffe17a'; ctx.beginPath(); ctx.moveTo(0, -k); ctx.lineTo(k * 0.45, -k * 0.2); ctx.lineTo(0, k * 0.35); ctx.lineTo(-k * 0.45, -k * 0.2); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.moveTo(-k * 0.2, -k * 0.7); ctx.lineTo(0, -k * 0.85); ctx.lineTo(-k * 0.05, -k * 0.35); ctx.closePath(); ctx.fill();
-    ctx.restore();
+  gem(ctx, x, y, s) {   // a cut gemstone seen from above (a brilliant: octagonal table, facets around), on a soft glow
+    const R = s * 0.4, T = R * 0.5, cx = x + s / 2, cy = y + s / 2, pts = (r, off) => Array.from({ length: 8 }, (_, i) => [cx + r * Math.cos((i + off) * Math.PI / 4), cy + r * Math.sin((i + off) * Math.PI / 4)]);
+    const outer = pts(R, 0.5), table = pts(T, 0.5);
+    const glow = ctx.createRadialGradient(cx, cy, R * 0.3, cx, cy, s * 0.55); glow.addColorStop(0, 'rgba(255,255,255,.85)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow; ctx.fillRect(x, y, s, s);
+    const tones = ['#7fd3ff', '#c9f0ff', '#5ab8f0', '#e6c8ff', '#8ee6d8', '#ffffff', '#6fc4f7', '#ffd9f0'];   // light breaking into colours on each facet
+    for (let i = 0; i < 8; i++) {
+      const a = outer[i], b = outer[(i + 1) % 8], c = table[(i + 1) % 8], d = table[i];
+      ctx.fillStyle = tones[i]; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...c); ctx.lineTo(...d); ctx.closePath(); ctx.fill();
+    }
+    const tg = ctx.createLinearGradient(cx - T, cy - T, cx + T, cy + T); tg.addColorStop(0, '#ffffff'); tg.addColorStop(1, '#9fdcff');
+    ctx.fillStyle = tg; ctx.beginPath(); table.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,110,170,.45)'; ctx.lineWidth = s * 0.015; ctx.lineJoin = 'round';
+    ctx.beginPath(); outer.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.stroke();
+    for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo(...outer[i]); ctx.lineTo(...table[i]); ctx.stroke(); }
+    ctx.fillStyle = '#fff'; ctx.save(); ctx.translate(cx - T * 0.45, cy - T * 0.5);   // the glint
+    ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? s * 0.025 : s * 0.09; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.restore();
   },
   golden(ctx, x, y, s, picture) {   // a tile of a whole row or column, turned golden
     const m = s * 0.06, r = s * 0.2;
@@ -220,6 +232,7 @@ function releaseLine(p, now) {
   if (line.length < MIN_LINE) return;
   play('melt');
   const toGems = wholeRowsAndColumns(line);
+  if (toGems.size) { play('gold'); playAt('gem', now + GOLD_MS); }
   line.forEach(([r, c], i) => {
     const t = board.grid[r][c], at = tileCentre(p, r, c);
     game.sparks.push({ p, x0: at.x, y0: at.y, start: now + i * 90, steps: STEP_PER_TILE });
@@ -230,8 +243,8 @@ function releaseLine(p, now) {
   dropTiles(board, now, MELT_MS * 0.5);
   if (!hasAnyLine(board.grid)) board.grid = newGrid();   // never stuck
 }
-function dissolveBits() {   // a tile dissolves as a 4x4 of crumbs that each fade and sink at their own moment
-  return Array.from({ length: 16 }, () => ({ at: Math.random() * 0.5, dx: (Math.random() - 0.5) * 0.4, dy: 0.2 + Math.random() * 0.5 }));
+function dissolveBits() {   // where the little sparkles of a dissolving tile rise from
+  return Array.from({ length: 6 }, () => ({ x: Math.random() - 0.5, y: Math.random() * 0.4 - 0.2, rise: 0.4 + Math.random() * 0.5, at: Math.random() * 0.35 }));
 }
 function resetBoard(p) {   // one use per race: the board's tiles are swept away and new ones fall in
   const board = game.boards[p], now = performance.now();
@@ -243,7 +256,7 @@ function resetBoard(p) {   // one use per race: the board's tiles are swept away
     board.grid[r][c] = null;
   }
   dropTiles(board, now, MELT_MS * 0.5);
-  play('melt'); showResetButtons();
+  play('reset'); showResetButtons();
 }
 
 // SECTION: COMPUTER PLAYER -- finds the line worth most steps, up to its longest
@@ -281,7 +294,7 @@ function runComputer(now) {
   if (!cpu) return;
   if (!cpu.plan && now >= cpu.nextAt) { cpu.plan = bestLine(board, cpu.longest, now); cpu.stepAt = now; }
   if (cpu.plan && now >= cpu.stepAt) {
-    if (board.line.length < cpu.plan.length) { board.line.push(cpu.plan[board.line.length]); play('tick'); cpu.stepAt = now + 220; }
+    if (board.line.length < cpu.plan.length) { board.line.push(cpu.plan[board.line.length]); play('tick', board.line.length - 1); cpu.stepAt = now + 220; }
     else { cpu.rest = board.line[board.line.length - 1]; releaseLine(1, now); cpu.plan = null; cpu.nextAt = now + cpu.every; }
   }
 }
@@ -295,8 +308,8 @@ function layout() {
   canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const pad = H * 0.025, pathH = H * 0.27, bottom = H * 0.06;
-  const tile = Math.min((H - pathH - pad * 3 - bottom) / N, (W / 2 - pad * 4) / N), B = tile * N;
-  const top = pathH + pad * 2;
+  const room = H - pathH - pad * 3 - bottom, tile = 0.8 * Math.min(room / N, (W / 2 - pad * 4) / N), B = tile * N;   // owner: boards smaller than the space allows
+  const top = pathH + pad * 2 + (room - B) / 2;   // centred in the space below the path
   L = { pad, pathH, tile, B, top, boardX: [W / 4 - B / 2, W * 3 / 4 - B / 2], start: W * 0.13, finish: W * 0.9,
         lane: [pad + pathH * 0.42, pad + pathH * 0.88], snail: pathH * 0.3 };
   const b = Math.max(H * 0.085, 76);
@@ -321,7 +334,7 @@ canvas.addEventListener('pointerdown', e => {
   for (const p of game.humans) {
     const hit = tileAt(p, e.clientX, e.clientY), board = game.boards[p];
     if (!hit || board.pointer !== null || !landed(board, hit.r, hit.c, performance.now())) continue;
-    board.pointer = e.pointerId; board.line = [[hit.r, hit.c]]; play('tick');
+    board.pointer = e.pointerId; board.line = [[hit.r, hit.c]]; play('tick', 0);
     canvas.setPointerCapture(e.pointerId);
   }
 });
@@ -332,8 +345,8 @@ canvas.addEventListener('pointermove', e => {
     const hit = tileAt(p, e.clientX, e.clientY);
     if (!hit || !hit.near) continue;
     const prev = board.line[board.line.length - 2];
-    if (prev && prev[0] === hit.r && prev[1] === hit.c) { board.line.pop(); continue; }   // back up
-    if (canAdd(board, hit.r, hit.c, performance.now())) { board.line.push([hit.r, hit.c]); play('tick'); }
+    if (prev && prev[0] === hit.r && prev[1] === hit.c) { board.line.pop(); play('tick', board.line.length - 1); continue; }   // back up
+    if (canAdd(board, hit.r, hit.c, performance.now())) { board.line.push([hit.r, hit.c]); play('tick', board.line.length - 1); }
   }
 });
 function endPointer(e) {
@@ -348,15 +361,15 @@ canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 
 // SECTION: GAME STATE
-let game = { state: 'menu', boards: [], humans: [], computer: null, melting: [], sparks: [], snails: [] };
+let game = { state: 'menu', boards: [], humans: [], computer: null, melting: [], sparks: [], snails: [], soundsAt: [] };
 function startRace(mode, speed) {
   const now = performance.now();
   game = { state: 'ready', readyAt: now, boards: [newBoard(), newBoard()], humans: mode === 'two' ? [0, 1] : [0],
            computer: mode === 'two' ? null : { ...COMPUTER[speed], nextAt: 0, plan: null, rest: [N - 1, Math.floor(N / 2)], hand: null }, melting: [], sparks: [],
-           snails: [{ steps: 0, shown: 0 }, { steps: 0, shown: 0 }], mode, speed, winner: null };
+           snails: [{ steps: 0, shown: 0 }, { steps: 0, shown: 0 }], mode, speed, winner: null, soundsAt: [] };
+  [0, 1, 2].forEach(i => playAt('light', now + i * 600)); playAt('go', now + 1800);   // the three start lights, then go (drawReady)
   for (const b of game.boards) for (const row of b.grid) for (const t of row) { t.fall = N; t.fallStart = now + Math.random() * 200; }
   show(null);
-  play('start');
 }
 
 // SECTION: DRAW
@@ -413,16 +426,19 @@ function drawBoard(p, now) {
   if (!active) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x0 - L.pad, y0 - L.pad, B + L.pad * 2, B + L.pad * 2); }
 }
 function drawDissolving(x, y, k, bits, drawTile) {
-  // dissolve: the tile is cut in a 4x4 of crumbs; each fades, shrinks and sinks from its own moment (k: 0..1)
-  const s = L.tile, q = s / 4;
-  bits.forEach((b, i) => {
-    const e = Math.min(1, Math.max(0, (k - b.at) / (1 - b.at))); if (e >= 1) return;
-    const cx = (i % 4) * q, cy = Math.floor(i / 4) * q;
-    ctx.save(); ctx.globalAlpha = 1 - e;
-    ctx.beginPath(); ctx.rect(x + cx + b.dx * e * s, y + cy + b.dy * e * s, q * (1 - e * 0.5), q * (1 - e * 0.5)); ctx.clip();
-    ctx.translate(b.dx * e * s, b.dy * e * s); drawTile(x, y, s);
+  // dissolve into light: the tile swells a little, turns pale and fades while small sparkles float up from it (k: 0..1)
+  const s = L.tile, e = easeInOut(Math.min(1, k)), grow = 1 + 0.15 * e, cx = x + s / 2, cy = y + s / 2;
+  ctx.save(); ctx.globalAlpha = Math.pow(1 - k, 1.5);
+  ctx.translate(cx, cy); ctx.scale(grow, grow); ctx.translate(-cx, -cy); drawTile(x, y, s);
+  ctx.globalAlpha *= Math.sin(Math.PI * Math.min(1, k * 1.4)) * 0.7; ctx.fillStyle = '#fffdf2'; roundRect(ctx, x + s * 0.06, y + s * 0.06, s * 0.88, s * 0.88, s * 0.2); ctx.fill();
+  ctx.restore();
+  for (const b of bits) {
+    const q = (k - b.at) / (1 - b.at); if (q <= 0 || q >= 1) continue;
+    const px = cx + b.x * s * 0.8, py = cy + b.y * s - q * b.rise * s, r = s * 0.07 * Math.sin(Math.PI * q);
+    ctx.save(); ctx.globalAlpha = 1 - q; ctx.fillStyle = '#fff6c8'; ctx.translate(px, py); ctx.rotate(q * 2);
+    ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * 0.35 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
     ctx.restore();
-  });
+  }
 }
 function drawEffects(now) {
   game.melting = game.melting.filter(m => {
@@ -459,6 +475,7 @@ function frame(now) {
   if (!game.boards.length) { ctx.fillStyle = '#8fd16a'; ctx.fillRect(0, 0, W, H); return; }
   if (game.state === 'ready' && now - game.readyAt > 1800) { game.state = 'race'; if (game.computer) game.computer.nextAt = now + game.computer.every * 0.6; }
   if (game.state === 'race') runComputer(now);
+  if (game.state === 'race' || game.state === 'ready') game.soundsAt = game.soundsAt.filter(x => now < x.at || (play(x.name), false));
   for (const s of game.snails) s.shown = Math.min(s.steps, s.shown + Math.max((s.steps - s.shown) * 0.08, 0.02));
   if (game.state === 'race') {
     const done = game.snails.findIndex(s => s.shown >= STEPS);
@@ -524,7 +541,7 @@ function buildScreens() {
   const pauseBtn = document.getElementById('pauseBtn'), exitBtn = document.getElementById('exitBtn');
   pauseBtn.innerHTML = svg('pause'); exitBtn.innerHTML = svg('house');
   for (const p of [0, 1]) {
-    const b = document.getElementById('reset' + p); b.innerHTML = svg('shuffle');
+    const b = document.getElementById('reset' + p); b.innerHTML = svg('wand');
     b.addEventListener('pointerdown', e => { e.stopPropagation(); play('click'); resetBoard(p); });
   }
   pauseBtn.addEventListener('pointerdown', () => {
@@ -543,10 +560,15 @@ function shiftTimes(d) {   // a pause freezes every running timer
   game.readyAt += d;
   for (const b of game.boards) for (const row of b.grid) for (const t of row) if (t) { t.fallStart += d; t.goldAt += d; }
   for (const m of game.melting) m.start += d;
+  for (const x of game.soundsAt) x.at += d;
   for (const s of game.sparks) s.start += d;
   if (game.computer) { game.computer.nextAt += d; game.computer.stepAt += d; }
 }
 addEventListener('resize', layout);
+// full screen: browsers allow it only from a touch, so the first touch anywhere turns it on (and again after leaving it)
+const fullScreen = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); };
+addEventListener('pointerdown', fullScreen, true);
+fullScreen();
 layout(); buildScreens(); buildMenu(); requestAnimationFrame(frame);
 </script>
 </body>

@@ -42,11 +42,12 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 - Touch a tile to start a line. Dragging into a tile that shares an edge (not a corner) with the last tile adds it, if it shares the line's colour or picture (owner).
 - A line is all one colour or all one picture; it can't switch half-way (owner).
 - Dragging back onto the previous tile removes the last tile (new, standard in line-drawing games such as Two Dots). A tile cannot be used twice in one line.
-- Let go with 2 or more tiles: every tile moves the snail 1 step, colour, picture or both alike (owner). Matched tiles dissolve (owner). Let go with 1 tile: nothing happens.
+- Let go with 2 or more tiles: every tile moves the snail 1 step, colour, picture or both alike (owner). Matched tiles dissolve into light: swell a little, turn pale and fade while small sparkles float up (owner). Let go with 1 tile: nothing happens.
 - Tiles above fall into the holes; new tiles fall in from the top to fill the board (owner).
 - If a board has no line of 2, it shuffles itself (new).
 - Tiles of a whole row or column in the line turn golden, then dissolve and leave a gem in each place; a gem joins any line (owner). A gem used in a line dissolves like a tile (new: otherwise a row of gems would make gems again forever).
-- Each player has one board reset per race: a button beside the board sweeps its tiles away and new ones fall in (owner).
+- Boards are drawn smaller than the space allows (owner). The game goes full screen on the first touch (owner; browsers need a touch for it).
+- Each player has one board reset per race: a magic wand button beside the board sweeps its tiles away and new ones fall in (owner).
 - Lines can be drawn while tiles fall (owner): falling tiles can't be touched until they land.
 - The computer's finger is a pointing hand on its board (owner).
 - The track is 120 steps long (owner: races must last longer).
@@ -75,7 +76,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 
 **Cues and voice lines.** Garden 1: the ghost hand draws one line on his board. Voice lines: start ("Έτοιμοι... φύγατε!"), win, lose; owner records.
 
-**Sounds.** The owner's files from the Architects, at their levels: tile tick (map tap), dissolve (crumble), spark landing (snap), win (victory), lose (loss), button click at the shared level. Start: none yet.
+**Sounds.** Soft bells and marimba made by `tools/make-sounds.py` (owner: pleasant, not breaking stones): a tick per tile rising up a pentatonic scale, a soft chime as tiles dissolve, a tiny ting per spark, a golden arpeggio for a whole row, a crystal ting as gems appear, a whoosh and chime for the board reset, start lights and go, win and lose tunes; the button click at the shared level.
 
 **Period and place.** Modern Crete, a village garden after the first autumn rain: wet stone path, wild greens, olive trees, stone walls (sources above).
 
@@ -95,9 +96,9 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 
 ## Resources, obstacles and gardens (draft, owner to approve)
 - Pictures become resource symbols; a symbol line moves the snail like a colour line and collects that resource, one per tile (owner).
-- Obstacles on the path, each paid with a resource (owner: four kinds): a hungry bird wants seeds (owner); a gap needs sticks for a bridge (owner); a stream needs leaves for a raft (new); the fourth is open (owner rejected hot stones and water drops).
+- Obstacles on the path, each paid with a resource (owner: four kinds): a hungry bird wants seeds (owner); a gap needs sticks for a bridge (owner); a stream needs leaves for a raft (new); the fourth is open, to come from real snail behaviour (owner rejected hot stones, a wall, ants and thistles; snails climb walls themselves).
 - Chase gardens (owner kept all): a thrush hops behind both snails, reach the hole in the wall; a chicken pecks along the row, reach the olive tree's shade; a hedgehog comes out at dusk, reach home first.
-- Gardens where both snails work together (owner: needs a better name than "coop"): drag a strawberry home with both players' steps; both bring sticks to one bridge; push a pebble off the path; both reach the shade; feed the baby snails from one pile.
+- Team gardens, where both snails work together (owner): drag a strawberry home with both players' steps; both bring sticks to one bridge; push a pebble off the path; both reach the shade; feed the baby snails from one pile.
 - Open: how many of a resource each obstacle wants; whether a snail at an obstacle pays by itself when it has enough; the fourth obstacle and its symbol.
 
 ## Board size and counts (new, recommended)
