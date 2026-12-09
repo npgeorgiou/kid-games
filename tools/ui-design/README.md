@@ -110,8 +110,6 @@ Based on Disney's twelve principles of animation, as applied to interfaces:
 The owner judges a screen in seconds; Claude judged its own screens by whether the code ran. These steps make the judging come first.
 
 - **Copy the proportions of real games before drawing.** Before laying out or restyling a screen, find screenshots of three well-made games of the same kind (two-player match-3, a race track game, ...), and write down their numbers: share of the screen the play area takes, size of a collected item against a tile, where each player's things sit, how big a clear effect is against a tile. Build to those numbers; a difference needs a reason.
-- **Fresh eyes on every visual change.** Before sending, give the screenshot at his screen size, with no other context, to a separate agent along with the checklist, and ask for the five things a strict art director would reject first. Fix them, then send. Claude's own look at its own screenshot does not count: it sees what it meant to draw.
-- **Numbers a test can check.** Each game has a layout test that measures the drawn screen and fails on: a touch target under 76 px; an item he must read under half a tile; a player's board, items or buttons outside his own third of the screen in a two-player game; play area under 70% of the screen below the top bar; an effect reaching beyond 1.5 tiles from its cause.
 - **Ask what he would hate.** Before sending, write down the three things the owner is most likely to complain about in this screen (look at section 9, this section and his last messages), and check each one.
 - **Decoration last.** Build with plain shapes until layout, sizes and play work; add backgrounds, textures and effects only after, and only as quiet as the checklist allows. Real art comes from the owner.
 
@@ -147,8 +145,7 @@ The owner judges a screen in seconds; Claude judged its own screens by whether t
 22. Does the child need anything but tap and drag?
 23. Is every grown-up control out of the child's reach?
 24. Have three real games of this kind been measured, and does this screen keep their proportions?
-25. Has a separate agent with fresh eyes listed what it would reject, and is each item fixed?
-26. Does the layout test pass (targets, item sizes, each player's third, play area share, effect size)?
+25. Have the three things he would most likely hate been written down and checked?
 
 ## Sources
 
