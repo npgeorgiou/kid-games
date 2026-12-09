@@ -49,11 +49,11 @@ You are a mosaic maker in a Middle Byzantine workshop in Greece. You take a piec
 6. *Move button.* Break mode: a tap breaks, a drag draws a line. Move mode: a drag moves a piece. One button switches; it shows the mode it is in. (owner)
 7. *Drawers.* There is one drawer per colour, on the left edge. A piece is put away by dropping it on its colour's drawer (a piece dropped on a drawer of another colour goes back where it was). Tapping a drawer opens it: its pieces lie out on the work surface; tapping it again, or the drawer-closed picture, shuts it. Pieces are taken out by dragging them. Drawers keep their pieces from one session to the next. (kept: new)
 8. *Work surface.* Whenever a drawer is open or a sheet or piece is loose, a slight dark overlay lies over the mosaic, so the mosaic stays visible underneath while he works on pieces: taking, breaking, magnifying, cutting, moving. Dropping a piece on the mosaic area places it in the mosaic; with no loose pieces and no drawer open the overlay goes away. (owner: for now; there is no other screen)
-9. *Magnify.* Two fingers moving apart or together (touch) or the mouse wheel (PC) zoom the work surface in and out around the fingers or the cursor, so small pieces can be seen, cut and placed. Whether the wheel zooms or turns: open question 1.
-10. *Turn.* A piece turns by two fingers twisting on it (touch); on PC see open question 1. No other way to turn. (owner: no one-finger handle; this goes against the rules "no multi-touch-only gestures" and "tap and drag only" in `docs/design-rules.md` and the UI README; the owner decided.)
+9. *Magnify.* Two fingers moving apart or together (touch), or Ctrl + mouse wheel (PC), magnify: over a piece, that piece; over the board, the board. (owner)
+10. *Turn.* A piece turns by two fingers twisting on it (touch) or by the mouse wheel over it (PC). No other way to turn. (owner: no one-finger handle; this goes against the rules "no multi-touch-only gestures" and "tap and drag only" in `docs/design-rules.md` and the UI README; the owner decided.)
 11. *Throw away.* Dropping a piece on the bin puts it away for good: it dissolves into specks. The bin is a picture of a bin. Undo brings it back. (bin: new)
 12. *Placing.* A piece lies where dropped, on top of those below; there is no snapping and no rejecting (owner). A placed piece can be picked up again. A lifted piece casts a bigger shadow, a placed one a small one.
-13. *Drawing.* A ready-made outline drawing is faint guide lines under the pieces, as in El Greco's coloring pages; or he draws his own with the pencil: El Greco's "Pencil and charcoal" tool, 4th brush (`c)_Pencil-3_Large_4B`), copied alone into Psifides. (pencil copy: Claude's guess, owner asked for a guess; change if wrong)
+13. *Drawing.* A ready-made outline drawing is El Greco's existing outline pages (`games/el-greco/lib/pages`), as faint guide lines under the pieces (owner: use what we have); or he draws his own with the pencil: El Greco's "Pencil and charcoal" tool, 4th brush (`c)_Pencil-3_Large_4B`), copied alone into Psifides. (pencil copy: Claude's guess, owner asked for a guess; change if wrong)
 14. *Undo.* One undo button steps back any action (a break, a move, a placement, a drawer drop, a throw, a pencil stroke).
 15. *Clear.* A grown-up control, behind the grown-up gate. Not in his reach. (UI rules)
 
@@ -79,7 +79,7 @@ You are a mosaic maker in a Middle Byzantine workshop in Greece. You take a piec
 
 **Sounds.** Glass touch, glass break (crack, then shards clink), score line (a scratch), smalti tap, piece placed, done. The owner supplies and normalises them; code hooks only. (as `docs/sounds.md`)
 
-**Period and place.** Middle Byzantine Greece, 11th century, with the mosaics of Hosios Loukas, Nea Moni of Chios and Daphni as the model; the drawings should come from that world (open question 4). The colours are the owner's palette; gold and silver glass shades fit the sources. No historical detail beyond the sources above.
+**Period and place.** Middle Byzantine Greece, 11th century, with the mosaics of Hosios Loukas, Nea Moni of Chios and Daphni as the model; the drawings are El Greco's existing pages and are not from that world (owner's decision). The colours are the owner's palette; gold and silver glass shades fit the sources. No historical detail beyond the sources above.
 
 ## 3. Completeness check (brief part 7)
 
@@ -96,12 +96,12 @@ You are a mosaic maker in a Middle Byzantine workshop in Greece. You take a piec
 
 ## Owner answers so far (9 Dec)
 
-1. Turning: two fingers on touch; no turn handle. 2. Pencil: copy the one brush (Claude's guess). 3. Smalti breaks too (owner: break glass and tesserae). 4. Ready-made drawings: traced from Byzantine pictures and cleaned up; a trace test is made (see Prototype results). 5. Period: 11th-century Byzantine. 6. No gallery (Claude's guess). 7. No snapping.
+1. Turning: two fingers on touch; no turn handle. 2. Pencil: copy the one brush (Claude's guess). 3. Smalti breaks too (owner: break glass and tesserae). 4. Ready-made drawings: El Greco's existing pages; no tracing. 5. Period: 11th-century Byzantine. 6. No gallery (Claude's guess). 7. No snapping.
 
 ## Open questions (for the owner)
 
-1. The mouse wheel is asked to turn and also to magnify. Proposal: the wheel magnifies, Shift + wheel turns the piece under the cursor; on touch, the same two fingers pinch to magnify and twist to turn. Yes?
+None.
 
 ## 4. Prototype results
 
-Tracing test (9 Dec, before approval): a modern painted icon turned into a line drawing by grouping the picture into 9 colour regions and drawing their borders gives clean thin lines but wobbly regions and no face detail; simple flat pictures should trace better. Prototype questions: not yet answered; the prototype starts after approval.
+(none yet: the prototype starts after approval)
