@@ -11,7 +11,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         git(d, 'init', '-q', '-b', 'main'); git(d, 'config', 'user.email', 't@t'); git(d, 'config', 'user.name', 't')
         for g in ('a', 'b'):
-            os.makedirs(os.path.join(d, 'games', g)); open(os.path.join(d, 'games', g, 'x.js'), 'w').write('1')
+            os.makedirs(os.path.join(d, 'games', g)); open(os.path.join(d, 'games', g, 'x.js'), 'w').write('1'); open(os.path.join(d, 'games', g, g + '.html'), 'w').write('')
         git(d, 'add', '-A'); git(d, 'commit', '-qm', 'start'); git(d, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
         git(d, 'checkout', '-qb', 'work'); open(os.path.join(d, 'games', 'a', 'x.js'), 'w').write('2'); git(d, 'commit', '-qam', 'a')
         changed_games.ROOT = d
