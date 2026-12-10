@@ -9,7 +9,7 @@ Mosaic game: take glass or smalti from the colour column, break and cut it on th
 - Shelf: pull the strip left to open it as wide as wanted. Top: 15 storage boxes, one per colour family; drag down or tap a box to see its pieces in the air, pick one to the work area. Bottom: work area, same loop works.
 - Wheel over a piece turns it; Ctrl + wheel or pinch magnifies its surface. Ctrl+Z undoes.
 - Pencil (speed is pressure; four sizes; the grey dot returns it to graphite), eraser with four sizes.
-- Magic wand with a black bar: autofill with the lines in black pieces. Plain wand: the areas meet in the middle of each line. The button under them picks the look: long sticks with dark grout (`refs/art/blocks-and-stripes.jpg`) or small squares in wavy rows with pale grout (`refs/art/colour-bands.jpg`). Areas marked with a coloured pencil take that colour; a longer coloured line sets the direction.
+- Magic wand with a black bar: autofill with the lines in black pieces. Plain wand: the areas meet in the middle of each line. Smalti are laid in rows of whole stones that follow the shapes. Areas marked with a coloured pencil take that colour; a longer coloured line sets the direction.
 
 ## Files
 - `psifides.html`: the game (palette, textures, 6 drawings, smalti faces, El Greco's brush core and pencil embedded).
@@ -22,12 +22,11 @@ Mosaic game: take glass or smalti from the colour column, break and cut it on th
 - `tools/embed.py`: puts the smalti faces, the pencil and the icons into the game.
 
 ## Now
-Real-size pieces without overlap, shelf, loop selection, undo, eraser, El Greco pencil, autofill in two looks with grout (tuned on the apple), smalti faces from the photos.
+Real-size pieces without overlap, shelf, loop selection, undo, eraser, El Greco pencil, autofill with grout (tuned on the apple), smalti faces from the photos.
 
 ## Open
-- The owner judges the two looks on the apple; the other drawings are not tuned.
+- Smalti autofill is frozen as approved on the apple (do not change how it looks); the other drawings are not tuned.
 - Smalti look waits for his judgement; no sounds.
 
 ## Task list
-- Agree with him the names and rules of the two autofill looks from `refs/art/`, then build them one at a time on the apple.
 - Tests.

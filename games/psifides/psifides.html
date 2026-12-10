@@ -43,7 +43,6 @@ button{border:0;padding:0;outline:none;-webkit-tap-highlight-color:transparent;c
 <div id="opts"></div>
 <button class="b" id="fill"><!--tools/icons/at-icons/addons/at-icons/control/magic_wand.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M11.647 6.354 3 15l-2-2 8.646-8.646zM13.269 10.308 15 11l-1.731.691L12.5 14l-.77-2.309L10 11l1.73-.692L12.5 8zM4 5h1v1H4v1H3V6H2V5h1V4h1zM15 3l-2.646 2.646-2-2L13 1zM7 2h1v1H7v1H6V3H5V2h1V1h1z"/></svg></button>
 <button class="b" id="seam"><!--tools/icons/at-icons/addons/at-icons/control/magic_wand.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M11.647 6.354 3 15l-2-2 8.646-8.646zM13.269 10.308 15 11l-1.731.691L12.5 14l-.77-2.309L10 11l1.73-.692L12.5 8zM4 5h1v1H4v1H3V6H2V5h1V4h1zM15 3l-2.646 2.646-2-2L13 1zM7 2h1v1H7v1H6V3H5V2h1V1h1z"/></svg></button>
-<button class="b" id="look"><!--tools/icons/at-icons/addons/at-icons/control/brick_wall.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M4 11v4H2a1 1 0 0 1-1-1v-3zM8 10H1V6h7zM15 10H9V6h6zM4 5H1V2a1 1 0 0 1 1-1h2zM11 5H5V1h6zM14 1a1 1 0 0 1 1 1v3h-3V1zM11 11v4H5v-4zM15 14a1 1 0 0 1-1 1h-2v-4h3z"/></svg><!--tools/icons/at-icons/addons/at-icons/control/grid_coarse.svg--><svg style="display:none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M13 1a2 2 0 0 1 2 2v10a2 2 0 0 1-1.796 1.99L13 15H3l-.204-.01a2 2 0 0 1-1.785-1.786L1 13V3a2 2 0 0 1 2-2zM3 9v4h4V9zm6 0v4h4V9zM3 7h4V3H3zm6 0h4V3H9z"/></svg></button>
 <button class="b" id="pg"><!--tools/icons/at-icons/addons/at-icons/control/image.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M13 1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM3 11v2h10v-2l-2-2-2 2-3-3zm8-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg></button>
 <button class="b" id="undo"><!--tools/icons/at-icons/addons/at-icons/control/arrow_counterclockwise.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M8.458 1.014A7.001 7.001 0 1 1 1.938 11.5a1 1 0 0 1 1.732-1A5 5 0 1 0 3.419 6H5a1 1 0 0 1 0 2H1a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v1.397a7 7 0 0 1 6.458-3.383"/></svg></button>
 <button class="b" id="clear"><!--tools/icons/at-icons/addons/at-icons/control/cross.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M12.293 2.293a1 1 0 0 1 1.414 1.414L9.414 8l4.293 4.293a1 1 0 1 1-1.414 1.414L8 9.414l-4.293 4.293a1 1 0 1 1-1.414-1.414L6.586 8 2.293 3.707a1 1 0 1 1 1.414-1.414L8 6.586z"/></svg></button>
@@ -1521,17 +1520,15 @@ function rebuildLayer(){for(const S of[PEN.lines,PEN.marks]){S.img.data.fill(0);
   for(const rec of strokes){if(rec.e){PEN.erase=rec.r||.45;const p=rec.pts;eraseAt(p[0][0],p[0][1]);for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(PEN.erase/3))||1;for(let j=1;j<=n;j++)eraseAt(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n)}}
     else{sizePencil(rec.s||13);const l=openLive(rec);for(let i=1;i<rec.pts.length;i++)liveTo(l,rec.pts[i]);closeLive(l)}}PEN.erase=keep;sizePencil(size)}
 
-// ---- autofill, in one of two looks, each copied from the owner's pictures and never mixed. Smalti are laid by layRows below; glass and ceramic as follows.
+// ---- autofill. Smalti are laid by layA below; glass and ceramic as follows.
 // Standard technique: andamento (courses of tesserae that follow the shape) with a grouted joint. The model:
 // 1. a field per shape gives each point a course (v) and a place along it (u); 2. the field is cut into tesserae, crumbs
 // joined to a neighbour, each a straight-cut convex piece; 3. the joints are grouted.
-// Look 0 (refs/art/blocks-and-stripes.jpg): long sticks, dark grout, every shape its own direction and size, colour varying piece by piece.
-// Look 1 (refs/art/colour-bands.jpg): small hand-cut squares in wavy rows, pale grout, colour flowing across a shape.
 const RES=32,BLACK='#1d1b1a',SCALE={s:1,g:1.5,b:2}; // SCALE: how much larger the cut is for the material in hand
-const LOOKS=[{grout:'#2b231d',J:1.3,jit:.05,slant:.09},{grout:'#8d877c',J:1.6,jit:.17,slant:.16}];
+const CUT={grout:'#2b231d',J:1.3,jit:.05,slant:.09};
 // colours a drawing comes with: a point of the drawing (as parts of its width and height) and the colour of that area
 const PAGE_COLOURS={3:[[.05,.05,'#D9C593'],[.5,.72,'#CC1C36'],[.34,.12,'#BBDD1D'],[.26,.21,'#1DAD4A'],[.53,.29,'#73461B']]};
-let fillRun=0,look=0;
+let fillRun=0;
 function areas(){const w=Math.ceil(BWcm*RES),h=BOARD_H*RES,N=w*h,cvs=document.createElement('canvas');cvs.width=w;cvs.height=h;const x=cvs.getContext('2d');x.scale(RES,RES);
   if(guide)x.drawImage(guide,grect[0],grect[1],grect[2],grect[3]);x.drawImage(PEN.lines.cv,0,0,PW/PLP,BOARD_H);const A=x.getImageData(0,0,w,h).data;
   const box=guide?[Math.round(grect[0]*RES),Math.round(grect[1]*RES),Math.round((grect[0]+grect[2])*RES),Math.round((grect[1]+grect[3])*RES)]:[0,0,w,h];
@@ -1597,33 +1594,32 @@ function courses(uv,W,L,st){return(x,y)=>{const[u,v]=uv(x,y),n=Math.floor(v/W),t
 // the field of a shape, by what the shape is: the background lies flat, a long shape (a leaf) is a stack of pieces lying
 // across it, a thin one one course along it, a round one courses that bow with its sides; a coloured pencil line stacks
 // its area along the line
-function field(m,g,st,k,which){const{w}=m,S=SCALE[which]*RES;let sx=0,sy=0,x0=1e9,y0=1e9,x1=0,y1=0,max=0;const d=m.d;
+function field(m,g,st,which){const{w}=m,S=SCALE[which]*RES;let sx=0,sy=0,x0=1e9,y0=1e9,x1=0,y1=0,max=0;const d=m.d;
   for(const i of g.px){const x=i%w,y=(i/w)|0;sx+=x;sy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);max=Math.max(max,d[i])}
   const cx=sx/g.px.length,cy=sy/g.px.length;let a=0,b=0,c=0;for(const i of g.px){const x=i%w-cx,y=((i/w)|0)-cy;a+=x*x;b+=x*y;c+=y*y}
   const t=Math.atan2(2*b,a-c)/2,r=Math.hypot(a-c,2*b),long=Math.sqrt((a+c+r)/Math.max(1,a+c-r)),C=Math.cos(t),N=Math.sin(t),axis=(x,y)=>[(x-cx)*C+(y-cy)*N,(y-cy)*C-(x-cx)*N];
-  const W=(k?.95:.8)*S,L=(k?.98:1.7)*S,wave=(u,v)=>k?v+Math.sin(u/(1.7*RES)+v/(4*RES))*.22*S:v;
+  const W=.8*S,L=1.7*S;
   if(g.flow){const f=stroked(g.flow);return{W,L,key:courses((x,y)=>{const[u,v]=f(x,y);return[v,u]},W*.8,L,st)}}
-  if(g.level){if(k)return{W,L,key:courses((x,y)=>[x,wave(x,y)],W,L,st)};
+  if(g.level){
     // basketweave, as in the first picture: squares of two sticks, lying and standing by turns
     const B=1.8*S;return{W:B/2,L:B,key:(x,y)=>{const i=Math.floor(x/B),j=Math.floor(y/B),flat=(i+j)&1,h=flat?(y/B-j):(x/B-i),n=h<.5+(noise(i,j,5)-.5)*.16?0:1;return[i+','+j+','+n,j*2+n]}}}
-  if(2*max<=W*1.6)return{W,L,key:courses(axis,Math.max(2*max+4,W*.8),L*(k?1:.8),st)};
-  if(long>=1.7){const wide=2*max+4;return k?{W:W*.85,L,key:courses((x,y)=>{const[u,v]=axis(x,y);return[u,wave(u,v)]},W*.85,L,st)}:{W:W*.75,L:wide,key:courses((x,y)=>{const[u,v]=axis(x,y);return[v+wide/2,u]},W*.75,wide*1.2,{jit:0,slant:.12})}}
+  if(2*max<=W*1.6)return{W,L,key:courses(axis,Math.max(2*max+4,W*.8),L*.8,st)};
+  if(long>=1.7){const wide=2*max+4;return{W:W*.75,L:wide,key:courses((x,y)=>{const[u,v]=axis(x,y);return[v+wide/2,u]},W*.75,wide*1.2,{jit:0,slant:.12})}}
   // round: how wide the shape is at each height, smoothed, gives courses that follow both sides and meet no seam
   const lo=new Array(y1-y0+1).fill(1e9),hi=new Array(y1-y0+1).fill(-1e9);for(const i of g.px){const x=i%w,y=((i/w)|0)-y0;lo[y]=Math.min(lo[y],x);hi[y]=Math.max(hi[y],x)}
   const smooth=(f,y)=>{let s=0,n=0;for(let j=Math.max(0,y-48);j<=Math.min(y1-y0,y+48);j++)if(f(j)===f(j)){s+=f(j);n++}return s/n};
   const mid=lo.map((q,y)=>smooth(j=>lo[j]<1e8?(lo[j]+hi[j])/2:NaN,y)),half=lo.map((q,y)=>smooth(j=>lo[j]<1e8?(hi[j]-lo[j])/2:NaN,y)),H=Math.max(...half);
   const bow=(x,y)=>{const j=Math.max(0,Math.min(y1-y0,y-y0));return[(x-mid[j])/(H*.12+half[j]*.88),(y-y0)/(y1-y0)]};
-  if(k)return{W,L,key:courses((x,y)=>{const[s,q]=bow(x,y);return[x,y-(y1-y0)*.27*(1-Math.min(1,s*s))*(.4+q*.6)]},W,L,st)};
   return{W,L,key:courses((x,y)=>{const[s]=bow(x,y);return[y,s*H]},W,L,st)}}
 // the line itself, thinned to one pixel (Zhang-Suen), walked, and cut into pieces across it: one course along every line
-function lineField(m,dark,px,k,which){const{w,N}=m,S=SCALE[which]*RES,on=new Uint8Array(N);for(const i of px)on[i]=1;const ring=i=>[on[i-w],on[i-w+1],on[i+1],on[i+w+1],on[i+w],on[i+w-1],on[i-1],on[i-w-1]];
+function lineField(m,dark,px,which){const{w,N}=m,S=SCALE[which]*RES,on=new Uint8Array(N);for(const i of px)on[i]=1;const ring=i=>[on[i-w],on[i-w+1],on[i+1],on[i+w+1],on[i+w],on[i+w-1],on[i-1],on[i-w-1]];
   for(let changed=true;changed;){changed=false;for(const step of[0,1]){const gone=[];for(const i of px){if(!on[i])continue;const p=ring(i);let B=0,A=0;for(let j=0;j<8;j++){B+=p[j];if(!p[j]&&p[(j+1)%8])A++}
         if(B>1&&B<7&&A===1&&!(p[0]&&p[2]&&p[step?6:4])&&!(p[step?0:2]&&p[4]&&p[6]))gone.push(i)}for(const i of gone)on[i]=0;changed=changed||gone.length>0}}
   const around=[-1,1,-w,w,-w-1,-w+1,w-1,w+1],bones=px.filter(i=>on[i]),next=i=>around.map(o=>i+o).filter(j=>on[j]&&!seen[j]),seen=new Uint8Array(N),paths=[];
   const walk=s=>{const path=[s];seen[s]=1;for(let i=s;;){const c=next(i);if(!c.length)break;const b=path[Math.max(0,path.length-8)],dx=i%w-b%w,dy=((i/w)|0)-((b/w)|0),on2=j=>((j%w-i%w)*dx+(((j/w)|0)-((i/w)|0))*dy)/Math.hypot(j%w-i%w,((j/w)|0)-((i/w)|0));
       i=c.sort((p,q)=>on2(q)-on2(p))[0];for(const j of c)if(around.some(o=>i+o===j)&&j!==i&&next(j).length<2)seen[j]=1;path.push(i);seen[i]=1}if(path.length>6)paths.push(path)};
   for(const i of bones)if(!seen[i]&&next(i).length===1)walk(i);for(const i of bones)if(!seen[i])walk(i);
-  const L=(k?.7:1.15)*S,key=new Array(N),at=new Int32Array(N);let front=[];
+  const L=1.15*S,key=new Array(N),at=new Int32Array(N);let front=[];
   paths.forEach((p,n)=>{const len=p.length*1.12,count=Math.max(1,Math.round(len/L));p.forEach((i,j)=>{key[i]=n+','+Math.min(count-1,Math.floor(j/p.length*count+(count>1?(noise(n,Math.floor(j/p.length*count),6)-.5)*.2:0)));at[i]=n+1;front.push(i)})});
   while(front.length){const nx=[];for(const i of front)for(const j of[i-1,i+1,i-w,i+w])if(dark[j]&&!key[j]){key[j]=key[i];at[j]=at[i];nx.push(j)}front=nx}
   return{W:.7*S,L,key:(x,y)=>{const i=y*w+x;return[key[i]||'x',at[i]]}}}
@@ -1647,25 +1643,24 @@ function lay(m,group,g,F,st,occ,put){const{w,N}=m,keys=new Map(),band=[];for(con
   for(let pass=0;pass<2;pass++){const seen=new Set();for(const s of g.px){if(!free(s)||seen.has(s))continue;const px=[s];seen.add(s);for(let q=0;q<px.length;q++)for(const j of[px[q]-1,px[q]+1,px[q]-w,px[q]+w])if(free(j)&&!seen.has(j)){seen.add(j);px.push(j)}if(px.length>=110)take(px)}}}
 function tessera(k,c,poly){const[cx,cy]=centroid(poly);let long=0,an=0;poly.forEach((q,i)=>{const r=poly[(i+1)%poly.length],l=Math.hypot(r[0]-q[0],r[1]-q[1]);if(l>long){long=l;an=Math.atan2(r[1]-q[1],r[0]-q[0])}});
   let u=0,v=0;for(const q of poly){const dx=q[0]-cx,dy=q[1]-cy;u=Math.max(u,Math.abs(dx*Math.cos(an)+dy*Math.sin(an)));v=Math.max(v,Math.abs(dy*Math.cos(an)-dx*Math.sin(an)))}
-  return{k,c,fam:familyOf(c)||'Greys',tilt:(Math.random()-.5)*.2,p:poly,ax:cx,ay:cy,r:an,ox:k==='g'?150+Math.random()*300:Math.random()*400,oy:k==='g'?150+Math.random()*500:Math.random()*512,zone:'board',auto:true,t:[u*2.15,v*2.15],gr:LOOKS[look].grout}}
-function plan(black,hand){if(kind==='s'&&!look){const keep=pieces;pieces=hand.slice();layA();const all=pieces.slice(hand.length);pieces=keep;return all}
-  const m=areas();readMarks(m);const kd=kind,k=look,st=LOOKS[k],{w,N,line,label}=m;
+  return{k,c,fam:familyOf(c)||'Greys',tilt:(Math.random()-.5)*.2,p:poly,ax:cx,ay:cy,r:an,ox:k==='g'?150+Math.random()*300:Math.random()*400,oy:k==='g'?150+Math.random()*500:Math.random()*512,zone:'board',auto:true,t:[u*2.15,v*2.15],gr:CUT.grout}}
+function plan(black,hand){if(kind==='s'){const keep=pieces;pieces=hand.slice();layA();const all=pieces.slice(hand.length);pieces=keep;return all}
+  const m=areas();readMarks(m);const kd=kind,st=CUT,{w,N,line,label}=m;
   const filled=m.list.filter(a=>a.px.length>=40&&(guide||!a.open||Object.keys(a.votes).length)),ids=new Set(filled.map(a=>a.id));
-  if(!black)spread(m,kd==='s'?new Set(filled.filter(a=>!a.open).map(a=>a.id)):ids);chooseColours(m);
+  if(!black)spread(m,ids);chooseColours(m);
   const out=[],occ=new Uint8Array(N),put=(g,P)=>{const Q=P.map(v=>[v[0]/RES,v[1]/RES]);let c=g.c;
-    if(c!==BLACK){const[x,y]=centroid(P);c=shade(c,k?Math.round((x-g.cx+y-g.cy)/g.size*2+(Math.random()-.5)*2.1):Math.floor(Math.random()*3)-1)}out.push(tessera(kd,c,Q))};
+    if(c!==BLACK){c=shade(c,Math.floor(Math.random()*3)-1)}out.push(tessera(kd,c,Q))};
   for(const o of hand)covered(m,o.p.map(v=>[v[0]*RES,v[1]*RES]),st.J*1.5,(x,y)=>occ[y*w+x]=1);
   const dark=new Int32Array(N),darkPx=[];for(let i=0;i<N;i++)if(line[i]&&(black||!label[i]))dark[i]=1;
   for(let pass=0;pass<2;pass++){const rim=[];for(let i=w;i<N-w;i++)if(!dark[i]&&(dark[i-1]||dark[i+1]||dark[i-w]||dark[i+w]))rim.push(i);for(const i of rim)dark[i]=1}
   for(let i=0;i<N;i++)if(dark[i])darkPx.push(i);
-  if(darkPx.length)lay(m,dark,{px:darkPx,c:BLACK,id:1},lineField(m,dark,darkPx,k,kd),st,occ,put);
-  if(kd==='s'){const keep=pieces;pieces=hand.concat(out);layRows(m);const all=pieces.slice(hand.length);pieces=keep;return all}
+  if(darkPx.length)lay(m,dark,{px:darkPx,c:BLACK,id:1},lineField(m,dark,darkPx,kd),st,occ,put);
   const group=new Int32Array(N),groups=filled.map(a=>({px:[],c:a.c,level:a.open,flow:a.flow,id:a.id})),of=new Map(groups.map(g=>[g.id,g]));
   for(let i=0;i<N;i++)if(of.has(label[i])&&!dark[i]){group[i]=label[i];of.get(label[i]).px.push(i)}
   m.d=depth(m,group);
-  for(const g of groups.filter(g=>g.px.length)){let x=0,y=0;for(const i of g.px){x+=i%w;y+=(i/w)|0}g.cx=x/g.px.length;g.cy=y/g.px.length;g.size=Math.sqrt(g.px.length);lay(m,group,g,field(m,g,st,k,kd),st,occ,put)}
+  for(const g of groups.filter(g=>g.px.length)){lay(m,group,g,field(m,g,st,kd),st,occ,put)}
   return out}
-// SECTION: SMALTI A -- the first look for smalti: shapes followed with whole 2 x 1 cm stones
+// SECTION: SMALTI -- the autofill for smalti: shapes followed with whole 2 x 1 cm stones
 function layA(){
   const m=areas();readMarks(m);spread(m,new Set(m.list.filter(a=>a.px.length>200&&!a.open).map(a=>a.id)));
   const{w,h,N,line,label}=m,cm=RES,J=2.2,G=J/2;for(const a of m.list)a.px=[];for(let i=0;i<N;i++)if(label[i])m.list[label[i]-1].px.push(i);
@@ -1705,10 +1700,11 @@ function layA(){
       i=j+1}};
   // rows between two sides of a shape, along the axis u: they share their lines, and where the shape narrows two rows become one
   const sides=(own,u)=>{const v=[-u[1],u[0]],px=[];let s0=1e9,s1=-1e9;for(let i=0;i<N;i++)if(own(i)){const x=i%w+.5,y=((i/w)|0)+.5,p=x*u[0]+y*u[1];px.push([p,x*v[0]+y*v[1]]);s0=Math.min(s0,p);s1=Math.max(s1,p)}
+    if(!px.length)return null;
     const B=Math.ceil((s1-s0)/4)+1,lo=Array(B).fill(1e9),hi=Array(B).fill(-1e9);for(const[p,q]of px){const b=((p-s0)/4)|0;lo[b]=Math.min(lo[b],q-.5);hi[b]=Math.max(hi[b],q+.5)}
     const at=(a,p)=>{const f=Math.max(0,Math.min(B-1.001,(p-s0)/4-.5)),i=f|0,x=Math.abs(a[i])<1e8?a[i]:a[i+1],y=Math.abs(a[i+1])<1e8?a[i+1]:x;return x+(y-x)*(f-i)};
     return{s0,s1,L:p=>at(lo,p),R:p=>at(hi,p),pt:(p,q)=>[u[0]*p+v[0]*q,u[1]*p+v[1]*q]}};
-  const curved=(own,u,colour)=>{const S=sides(own,u);let widest=0;for(let p=S.s0;p<=S.s1;p+=4)widest=Math.max(widest,S.R(p)-S.L(p));
+  const curved=(own,u,colour)=>{const S=sides(own,u);if(!S)return;let widest=0;for(let p=S.s0;p<=S.s1;p+=4)widest=Math.max(widest,S.R(p)-S.L(p));
     const count=Math.max(1,Math.round(widest/(cm+J))),f=[...Array(count+1)].map((_,k)=>k/count);
     const n=count,edge=(k,p)=>S.L(p)+f[k]*(S.R(p)-S.L(p));
     for(let k=0;k<n;k++){let cut=[];const flush=()=>{if(cut.length>6)band(cut,own,colour,k%2?1:2);cut=[]};
@@ -1763,98 +1759,6 @@ function layA(){
     const{u}=longAxis({px}),t=j=>(j%w)*u[0]+((j/w)|0)*u[1];let lo=1e9,hi=-1e9;for(const j of px){lo=Math.min(lo,t(j));hi=Math.max(hi,t(j))}const n=Math.max(1,Math.ceil((hi-lo)/(2*cm+J))),bins=[...Array(n)].map(()=>[]);for(const j of px)bins[Math.min(n-1,((t(j)-lo)/(hi-lo+1)*n)|0)].push(j);
     for(const q of bins)fill(q,own,base,0)}
 }
-// SECTION: SMALTI B -- the second look: stonework of halved stones
-// smalti autofill. Standard technique: andamento (rows of tesserae following the shapes) with a grouted joint. The model:
-// 1. a row is a band between two cutting lines it shares with its neighbours, so stones fit by construction;
-// 2. a stone is the next length of its row, laid once and cut back to its own drawn area;
-// 3. a gap left over gets a stone cut to it.
-// Stonework: halved smalti bedded on each other (refs/art/frog.jpg, oranges.jpg).
-function layRows(m){const{w,h,N,label}=m,cm=SIZE.s[1]*RES,J=2.2,G=J/2,SL=(SIZE.s[0]+.05)*RES,SW=(SIZE.s[1]+.05)*RES,occ=new Uint8Array(N);
-  for(const a of m.list)a.px=[];for(let i=0;i<N;i++)if(label[i])m.list[label[i]-1].px.push(i);
-  for(const o of pieces)covered(m,o.p.map(v=>[v[0]*RES,v[1]*RES]),J,(x,y)=>occ[y*w+x]=1);
-  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,between=(a,b)=>a+rnd()*(b-a);
-  const box=guide?[grect[0],grect[1],grect[0]+grect[2],grect[1]+grect[3]]:[0,0,w/RES,h/RES],EX=[Math.round(box[0]*RES)+1,Math.round(box[2]*RES)-1],EY=[Math.round(box[1]*RES)+1,Math.round(box[3]*RES)-1];
-  const add=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],gap=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),near=[[0,0],[2,0],[-2,0],[0,2],[0,-2]];
-  const hull=pts=>{const p=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=l=>{const H=[];for(const q of l){while(H.length>1&&side(H[H.length-2],H[H.length-1],q)<=0)H.pop();H.push(q)}H.pop();return H};return[...half(p),...half(p.reverse())]};
-  const fitSmalto=(P,keep)=>{let best=null;P.forEach((p,i)=>{const q=P[(i+1)%P.length],l=gap(p,q);if(l<2)return;for(const[ux,uy]of[[(q[0]-p[0])/l,(q[1]-p[1])/l],[-(q[1]-p[1])/l,(q[0]-p[0])/l]]){const A=P.map(v=>v[0]*ux+v[1]*uy),B=P.map(v=>v[1]*ux-v[0]*uy),over=Math.max(0,Math.max(...A)-Math.min(...A)-SL)+Math.max(0,Math.max(...B)-Math.min(...B)-SW);if(!best||over<best.over)best={over,ux,uy,A,B}}});
-    if(!best||!best.over)return P;const{ux,uy,A,B}=best;
-    for(const[nx,ny,V,S]of[[ux,uy,A,SL],[-uy,ux,B,SW]]){const lo=Math.min(...V),hi=Math.max(...V);if(hi-lo<=S)continue;const from=Math.max(lo,Math.min(hi-S,keep[0]*nx+keep[1]*ny-S/2));P=clipPlane(P,nx,ny,from+S);P=clipPlane(P,-nx,-ny,-from)}return P};
-  // no stone crosses a drawn line: the side that costs least is cut back to its own area (of)
-  const within=(P,of)=>{const out=[];covered(m,P,0,(x,y)=>{if(!near.some(([dx,dy])=>of((y+dy)*w+x+dx)))out.push([x+.5,y+.5])});if(!out.length)return P;
-    const s=Math.sign(area(P));let best=null,cost=1e18;P.forEach((p,k)=>{const q=P[(k+1)%P.length],l=gap(p,q);if(l<1)return;const nx=s*(q[1]-p[1])/l,ny=-s*(q[0]-p[0])/l,c=Math.min(...out.map(v=>nx*v[0]+ny*v[1]))-.5,lost=(nx*p[0]+ny*p[1]-c)*l;if(lost<cost){cost=lost;best=[nx,ny,c]}});
-    return best?clipPlane(P,...best):P};
-  const put=(P,colour,free,of)=>{if(P.length>2)P=within(fitSmalto(P,centroid(P)),of);if(P.length<3||Math.abs(area(P))<.12*cm*cm)return false;
-    const make=Q=>{const pc=tessera('s',colour,Q.map(q=>[q[0]/RES,q[1]/RES]));pc.gr='#6d655a';return pc};
-    let pc=make(P);if(!valid(pc)){P=trim(m,P,centroid(P),free);if(!P||P.length<3)return false;pc=make(P);if(!valid(pc))return false}
-    pieces.push(pc);covered(m,P,J-1,(x,y)=>occ[y*w+x]=1);return true};
-  // one row: cross sections [a,b] along it. A stone is a whole length, shorter only where the row ends or a neighbour is; first halves every other row to stagger the joints
-  const long=()=>between(1,1.4)*cm;
-  const band=(S,own,colour,first=1)=>{const free=i=>own(i)&&!occ[i],is=p=>p[0]>=EX[0]&&p[0]<=EX[1]&&p[1]>=EY[0]&&p[1]<=EY[1]&&free((p[1]|0)*w+(p[0]|0));
-    const A=[],B=[],okA=[],okB=[];for(const[a,b]of S){const l=gap(a,b)||1;A.push(add(a,b,G/l));B.push(add(b,a,G/l));okA.push(l>.3*cm&&is(add(a,b,(G+1)/l)));okB.push(l>.3*cm&&is(add(b,a,(G+1)/l)))}
-    const len=[0];for(let i=1;i<S.length;i++)len.push(len[i-1]+gap(add(S[i-1][0],S[i-1][1],.5),add(S[i][0],S[i][1],.5)));
-    for(let i=0;i<S.length;){if(!okA[i]&&!okB[i]){i++;continue}let j=i;while(j+1<S.length&&(okA[j+1]||okB[j+1]))j++;
-      const run=len[j]-len[i],ls=[];for(let left=run,l=first*long();left>cm*.04;l=long()){if(left<=l){ls.push(left);break}ls.push(l);left-=l}
-      // a left-over too short to lay is shared with the stone before it
-      if(ls.length>1&&ls[ls.length-1]<.6*cm){const t=(ls.pop()+ls.pop())/2;ls.push(t,t)}
-      let k=i,done=0;for(let t=0;t<ls.length;t++){done+=ls[t];let e=k;while(e<j&&len[e]-len[i]<done)e++;
-        const ends=ok=>{let f=k,l=e;while(f<=e&&!ok[f])f++;while(l>=k&&!ok[l])l--;return f<l?[f,l]:null},ea=ends(okA),eb=ends(okB);
-        if(ea||eb){const[a0,a1]=ea||eb,[b0,b1]=eb||ea,s0=t&&okA[k]&&okB[k],s1=t<ls.length-1&&okA[e]&&okB[e],back=(X,i0,d)=>{const q=X[i0],r=X[Math.max(0,Math.min(X.length-1,i0+d*3))];return add(q,r,G/(gap(q,r)||1))};
-          const pts=[s0?back(A,a0,1):A[a0],s1?back(A,a1,-1):A[a1],s1?back(B,b1,-1):B[b1],s0?back(B,b0,1):B[b0]];
-          for(const[X,i0,i1]of[[A,a0,a1],[B,b0,b1]]){const mid=X[(i0+i1)>>1];if(gap(mid,add(X[i0],X[i1],.5))>2.5)pts.push(mid)}
-          const clamp=p=>[Math.max(EX[0],Math.min(EX[1],p[0])),Math.max(EY[0],Math.min(EY[1],p[1]))];let P=hull(pts.map(clamp));if(P.length>5)P=hull(pts.slice(0,4).map(clamp));put(P,colour(),free,own)}
-        k=e}
-      i=j+1}};
-  // the two sides of a shape along the axis u, and rows between them: they share their lines, and where the shape narrows two rows become one
-  const sides=(own,u)=>{const v=[-u[1],u[0]],px=[];let s0=1e9,s1=-1e9;for(let i=0;i<N;i++)if(own(i)){const x=i%w+.5,y=((i/w)|0)+.5,p=x*u[0]+y*u[1];px.push([p,x*v[0]+y*v[1]]);s0=Math.min(s0,p);s1=Math.max(s1,p)}
-    const B=Math.ceil((s1-s0)/4)+1,lo=Array(B).fill(1e9),hi=Array(B).fill(-1e9);for(const[p,q]of px){const b=((p-s0)/4)|0;lo[b]=Math.min(lo[b],q-.5);hi[b]=Math.max(hi[b],q+.5)}
-    const at=(a,p)=>{const f=Math.max(0,Math.min(B-1.001,(p-s0)/4-.5)),i=f|0,x=Math.abs(a[i])<1e8?a[i]:a[i+1],y=Math.abs(a[i+1])<1e8?a[i+1]:x;return x+(y-x)*(f-i)};
-    return{s0,s1,L:p=>at(lo,p),R:p=>at(hi,p),pt:(p,q)=>[u[0]*p+v[0]*q,u[1]*p+v[1]*q]}};
-  const curved=(own,u,colour)=>{const S=sides(own,u);let widest=0;for(let p=S.s0;p<=S.s1;p+=4)widest=Math.max(widest,S.R(p)-S.L(p));
-    const n=Math.max(1,Math.round(widest/(cm+J))),edge=(k,p)=>S.L(p)+k/n*(S.R(p)-S.L(p));
-    for(let k=0;k<n;k++){let cut=[];const flush=()=>{if(cut.length>6)band(cut,own,colour,k%2?.5:1);cut=[]};
-      for(let p=S.s0;p<=S.s1;p++){const one=(S.R(p)-S.L(p))/n,join=Math.max(1,Math.min(n,Math.ceil(.5*cm/(one||1))));
-        if(k%join){flush();continue}const to=k+2*join>n?n:k+join;cut.push([S.pt(p,edge(k,p)),S.pt(p,edge(to,p))])}flush()}};
-  // the long axis of an area, pointing up
-  const longAxis=px=>{let x=0,y=0,A=0,B=0,C=0;for(const i of px){x+=i%w;y+=(i/w)|0}x/=px.length;y/=px.length;for(const i of px){const X=i%w-x,Y=((i/w)|0)-y;A+=X*X;B+=X*Y;C+=Y*Y}const t=Math.atan2(2*B,A-C)/2;let u=[Math.cos(t),Math.sin(t)];if(u[1]>0)u=[-u[0],-u[1]];return{u,mid:[x,y]}};
-  // one stone cut to a patch; a patch one stone cannot take is split in two
-  const fill=(q,own,colour,deep)=>{if(q.length<.14*cm*cm)return;const P=shape(m,q,0);if(P){const c=centroid(P),R=P.length>5?hull(P).slice(0,5):P;for(let f=1;f>.65;f-=.07)if(put(R.map(p=>[c[0]+(p[0]-c[0])*f,c[1]+(p[1]-c[1])*f]),colour(),own,own))return}
-    if(deep<2){const{u}=longAxis(q),t=q.map(j=>(j%w)*u[0]+((j/w)|0)*u[1]),mid=[...t].sort((a,b)=>a-b)[q.length>>1];fill(q.filter((_,k)=>t[k]<mid),own,colour,deep+1);fill(q.filter((_,k)=>t[k]>=mid),own,colour,deep+1)}};
-  // a narrow area (the stem): one row, long side of the stones along it; what is wider than a stone goes to the ground
-  const stem=(a,own,u,colour,ground)=>{const S=sides(own,u),cut=[];for(let p=S.s0;p<=S.s1;p++){const md=(S.L(p)+S.R(p))/2,half=Math.min(S.R(p)-S.L(p),SW)/2;cut.push([S.pt(p,md-half),S.pt(p,md+half)])}band(cut,own,colour);
-    if(ground)for(const i of a.px)if(!occ[i])label[i]=ground.id};
-  // level rows over an area, bottom up, each sharing its line with the next; the line rises and falls stone by stone
-  const courses=(own,colour)=>{let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9;for(let i=0;i<N;i++)if(own(i)&&!occ[i]){const x=i%w,y=(i/w)|0;x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1)}
-    if(x1<x0)return;x0=Math.max(EX[0],x0-G)-G;x1=Math.min(EX[1],x1+G)+G;y0=Math.max(EY[0],y0-G);y1=Math.min(EY[1],y1+G);
-    const flat=[];for(let x=x0;x<=x1;x++)flat.push(x);let y=y1+G,low=flat.map(()=>y),k=0;
-    while(y>y0){y-=between(.85,.95)*(cm+J);let from=0,to=between(-.12,.12)*cm,next=0;
-      const last=y<=y0+.4*cm,top=flat.map((x,n)=>{if(n>=next){from=to;to=between(-.12,.12)*cm;next=n+Math.round(1.2*cm)}return last?y0-G:y+from+(to-from)*(1-(next-n)/(1.2*cm))});
-      band(flat.map((x,n)=>[[x,top[n]],[x,low[n]]]),own,colour,k++%2?.5:1);low=top;if(last)break}};
-  // stonework on a round area: rows one inside the other, following its outline, sharing their lines; the heart is laid in level rows
-  const rings=(own,px,colour)=>{let cx=0,cy=0;for(const i of px){cx+=i%w;cy+=(i/w)|0}cx/=px.length;cy/=px.length;
-    const T=720,R=[...Array(T)].map((_,t)=>{const a=t/T*2*Math.PI,c=Math.cos(a),s=Math.sin(a);let r=0;while(own((Math.round(cy+s*(r+1)))*w+Math.round(cx+c*(r+1))))r++;return r});
-    // each line further in is rounder, so a notch in the outline dies away inwards
-    const line=k=>R.map((_,t)=>{const q=9*k;let sum=0;for(let j=-q;j<=q;j++)sum+=R[(t+j+T)%T];return sum/(2*q+1)+G-k*(cm+J)});
-    for(let k=0,out=line(0);;k++){const inn=line(k+1),S=[];if(k&&Math.min(...inn)<.8*cm)break;for(let t=0;t<=T;t++){const a=t/T*2*Math.PI,at=r=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];S.push([at(out[t%T]),at(inn[t%T])])}band(S,own,colour,k%2?.5:1);out=inn}
-    courses(own,colour)};
-  const ink=a=>()=>shade(a.c,Math.floor(rnd()*3)-1),opens=m.list.filter(a=>a.open&&a.px.length>200&&(guide||Object.keys(a.votes).length));
-  const shapes=m.list.filter(a=>!a.open&&a.px.length>200).sort((a,b)=>b.px.length-a.px.length);
-  for(const a of shapes){const own=i=>label[i]===a.id,colour=ink(a),axis=longAxis(a.px),u=axis.u,v=[-u[1],u[0]];
-    let s0=1e9,s1=-1e9;for(const i of a.px){const p=(i%w)*u[0]+((i/w)|0)*u[1];s0=Math.min(s0,p);s1=Math.max(s1,p)}
-    const across=[];for(let k=0;k<20;k++){let lo=1e9,hi=-1e9;for(const i of a.px)if(Math.abs((i%w)*u[0]+((i/w)|0)*u[1]-s0-(k+.5)*(s1-s0)/20)<2){const q=(i%w)*v[0]+((i/w)|0)*v[1];lo=Math.min(lo,q);hi=Math.max(hi,q)}if(hi>lo)across.push(hi-lo)}
-    across.sort((x,y)=>x-y);const T=across[across.length>>1];
-    if(T<=Math.min(SL,guide?.09*grect[2]*RES:1.6*RES)&&s1-s0>=2*T)stem(a,own,u,colour,opens[0]);
-    // a coloured line drawn in the area sets the way its rows run
-    else if(a.flow){const p=a.flow[0],q=a.flow[a.flow.length-1],l=gap(p,q)||1;curved(own,[(q[0]-p[0])/l,(q[1]-p[1])/l],colour)}
-    else if(s1-s0>=1.7*T)curved(own,u,colour);
-    else rings(own,a.px,colour)}
-  for(const a of opens){const own=i=>label[i]===a.id,colour=ink(a);
-    courses(own,colour)}
-  // a pocket still open gets stones cut to it
-  const done=new Uint8Array(N),all=new Map([...shapes,...opens].map(a=>[a.id,a]));
-  for(let i=0;i<N;i++){const a=all.get(label[i]);if(!a||occ[i]||done[i])continue;const px=[i];done[i]=1;for(let n=0;n<px.length;n++)for(const j of[px[n]-1,px[n]+1,px[n]-w,px[n]+w])if(!done[j]&&!occ[j]&&label[j]===a.id){done[j]=1;px.push(j)}
-    if(px.length<.14*cm*cm)continue;const{u}=longAxis(px),t=j=>(j%w)*u[0]+((j/w)|0)*u[1];let lo=1e9,hi=-1e9;for(const j of px){lo=Math.min(lo,t(j));hi=Math.max(hi,t(j))}
-    const n=Math.max(1,Math.ceil((hi-lo)/(SL+J))),bins=[...Array(n)].map(()=>[]);for(const j of px)bins[Math.min(n-1,((t(j)-lo)/(hi-lo+1)*n)|0)].push(j);
-    for(const q of bins)fill(q,j=>label[j]===a.id,ink(a),0)}}
 function autofill(black){if(!guide&&!strokes.length)return;endStroke();snap();const run=++fillRun;pieces=pieces.filter(p=>!p.auto);sel=[];hideSend();
   const hand=pieces.slice(),queue=plan(black,hand.filter(o=>o.zone==='board')),per=Math.max(4,Math.ceil(queue.length/90));let at=0;
   // only the new pieces are painted on each frame, so the laying keeps its speed
@@ -1910,10 +1814,10 @@ addEventListener('resize',layout);
 function placeGuide(){if(!guide)return;const s=Math.min((BWcm-2)/guide.width,(BOARD_H-2)/guide.height),w=guide.width*s,h=guide.height*s;grect=[(BWcm-w)/2,(BOARD_H-h)/2,w,h]}
 
 // ---- undo and save
-function state(){return JSON.stringify({pieces:pieces.map(p=>({...p,vx:0,vy:0})),strokes,guideIdx,shW,look})}
+function state(){return JSON.stringify({pieces:pieces.map(p=>({...p,vx:0,vy:0})),strokes,guideIdx,shW})}
 function snap(){undoStack.push(state());if(undoStack.length>60)undoStack.shift()}
 function save(){try{localStorage.setItem('psifides3',state())}catch(e){}}
-function load(s){fillRun++;const d=JSON.parse(s);pieces=d.pieces;strokes=d.strokes;shW=d.shW||shW;setLook(d.look||0);rebuildLayer();sel=[];hideSend();setGuide(d.guideIdx)}
+function load(s){fillRun++;const d=JSON.parse(s);pieces=d.pieces;strokes=d.strokes;shW=d.shW||shW;rebuildLayer();sel=[];hideSend();setGuide(d.guideIdx)}
 function undo(){if(undoStack.length){load(undoStack.pop());render();save()}}
 addEventListener('keydown',e=>{if(e.ctrlKey&&(e.key==='z'||e.key==='Z')){e.preventDefault();undo()}});
 
@@ -2021,8 +1925,6 @@ function setTool(t){tool=t;$('pen').classList.toggle('on',t==='pen');$('ers').cl
   if(t==='pen'){dot(!PEN.color,22,'#8a8a92',()=>{PEN.color=null;setTool('pen')});if(PEN.color)dot(true,22,PEN.color,()=>{});PENCILS.forEach((r,i)=>dot(r===PEN.size,6+i*7,null,()=>{sizePencil(r);setTool('pen')}))}}
 $('pen').onclick=()=>setTool(tool==='pen'?'none':'pen');
 $('ers').onclick=()=>setTool(tool==='ers'?'none':'ers');
-function setLook(i){look=i;$('look').children[0].style.display=i?'none':'';$('look').children[1].style.display=i?'':'none'}
-$('look').onclick=()=>{setLook(1-look);save()};
 $('fill').onclick=()=>autofill(true);
 $('seam').onclick=()=>autofill(false);
 $('undo').onclick=undo;
