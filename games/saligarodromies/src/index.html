@@ -145,18 +145,15 @@ const SKIN = {
     },
   ],
   garden(g, W, H, L) {
-    // a garden (design.md): sky, two plain lanes, the owner's garden pictures around them, never under a button or board
-    const sky = g.createLinearGradient(0, 0, 0, L.pathH * 0.45); sky.addColorStop(0, '#a7d8ef'); sky.addColorStop(1, '#e4f2f4');
-    g.fillStyle = sky; g.fillRect(0, 0, W, L.pathH * 0.45);
-    g.fillStyle = '#a99a7f'; g.fillRect(0, L.pathH * 0.45, W, H);   // wet earth under the paths, plain (owner: no stone roads, no walls)
-    const grass = g.createLinearGradient(0, L.pathH, 0, H); grass.addColorStop(0, '#86c45e'); grass.addColorStop(1, '#79b853');
-    g.fillStyle = grass; g.fillRect(0, L.pathH + L.pad * 0.5, W, H);
+    // one garden (design.md): grass over the whole screen, two plain lanes, the owner's plants and small animals along the top
+    const grass = g.createLinearGradient(0, 0, 0, H); grass.addColorStop(0, '#8cc963'); grass.addColorStop(1, '#79b853');
+    g.fillStyle = grass; g.fillRect(0, 0, W, H);
     for (let p = 0; p < 2; p++) {   // the two lanes: plain, a little darker, the player's colour along the edge
       const y = L.lane[p], h = L.snail * 0.5;
       g.fillStyle = '#958668'; roundRect(g, L.start - L.snail, y - h / 2, L.finish - L.start + L.snail * 2, h, h * 0.5); g.fill();
       g.fillStyle = PLAYER[p].snail; g.globalAlpha = 0.35; g.fillRect(L.start - L.snail * 0.8, y + h / 2 - h * 0.1, L.finish - L.start + L.snail * 1.6, h * 0.1); g.globalAlpha = 1;
     }
-    decorate(g, W, H, L);
+    decorate(g, W, L);
   },
   obstacle(ctx, kind, a, b, y, s, gone) {   // on the lane at y (s: snail size): a stream or a gap from a to b, an animal at a; gone 0..1 once paid
     ctx.save(); const w = b - a, x = a;
@@ -470,7 +467,7 @@ let W, H, L;
 const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
 function layout() {
   // the path gets the top 40% (big snails and obstacles); each player's board sits at his own edge of the screen, his
-  // tray and reset button just inside it; the middle holds only garden (two players' hands never cross)
+  // tray and reset button just inside it; the middle stays clear (two players' hands never cross)
   const dpr = window.devicePixelRatio || 1;
   W = innerWidth; H = innerHeight;
   canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
@@ -542,27 +539,20 @@ function startRace(mode, speed) {
 }
 
 // SECTION: DRAW
-// the garden: tall plants behind the lanes, fliers in the sky, a patch of fruit, vegetables and small animals between the boards
+// the garden: tall plants behind the lanes, small animals where they live: fliers above the plants, crawlers between them
 const PLANTS = ['sunflower', 'tomato-plant', 'basil', 'apple-sapling', 'lettuce', 'lavender', 'broccoli-plant', 'pea-plant', 'strawberry-plant'];
 const PLANT_AT = [0.11, 0.2, 0.29, 0.38, 0.58, 0.67, 0.76, 0.85, 0.95], FLIERS = [['butterfly', 0.245], ['bee', 0.425], ['dragonfly', 0.715]];
-const PATCH = [   // loose rows, so it never reads as a board of tiles
-  ['apple', 'carrot', 'ladybug', 'grapes', 'cabbage'], ['pear', 'eggplant', 'bananas', 'radish', 'cherries'], ['grasshopper', 'watermelon', 'corn', 'peach'],
-  ['pepper', 'orange', 'snail', 'kiwi', 'onion'], ['mango', 'broccoli', 'caterpillar', 'lemon'], ['pomegranate', 'peas', 'pineapple', 'beetle', 'avocado'],
-  ['blueberries', 'tomato', 'mantis', 'strawberry', 'coconut']];
-function stamp(g, name, x, y, size, turn = 0) {   // a garden picture fitted into size, centred at x, y
+const CRAWLERS = [['ladybug', 0.245], ['grasshopper', 0.34], ['caterpillar', 0.71], ['mantis', 0.805], ['beetle', 0.905]];
+function stamp(g, name, x, y, size) {   // a garden picture fitted into size, centred at x, y
   const picture = PICTURES[name]; if (!picture || !picture.naturalWidth) return;
   const k = size / Math.max(picture.naturalWidth, picture.naturalHeight), w = picture.naturalWidth * k, h = picture.naturalHeight * k;
-  g.save(); g.translate(x, y); g.rotate(turn); g.drawImage(picture, -w / 2, -h / 2, w, h); g.restore();
+  g.drawImage(picture, x - w / 2, y - h / 2, w, h);
 }
-function decorate(g, W, H, L) {
-  const plant = L.pathH * 0.32;
-  PLANTS.forEach((name, i) => stamp(g, name, W * PLANT_AT[i], L.pathH * 0.45 - plant * 0.45, plant));
+function decorate(g, W, L) {
+  const plant = L.pathH * 0.32, ground = L.pathH * 0.45;
+  PLANTS.forEach((name, i) => stamp(g, name, W * PLANT_AT[i], ground - plant * 0.45, plant));
   for (const [name, x] of FLIERS) stamp(g, name, W * x, plant * 0.4, plant * 0.5);
-  const tray = trayAt(0, 0), left = tray.x + tray.w + L.pad, width = W - left * 2, top = L.pathH + L.pad, row = (H - top - L.pad * 0.5) / PATCH.length, column = width / 5;
-  PATCH.forEach((names, r) => names.forEach((name, c) => {
-    const wobble = ((r * 5 + c) * 7 % 11 - 5) / 5;   // -1 .. 1, the same every time
-    stamp(g, name, W / 2 + (c - (names.length - 1) / 2) * column + wobble * column * 0.07, top + (r + 0.5) * row + wobble * row * 0.08, Math.min(row, column) * 0.82, wobble * 0.12);
-  }));
+  for (const [name, x] of CRAWLERS) stamp(g, name, W * x, plant * 0.9, plant * 0.4);
 }
 const background = document.createElement('canvas');
 function paintBackground() {   // what never moves, painted once per screen size (docs/tech.md: cached layer)

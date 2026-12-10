@@ -78,7 +78,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 
 **Sounds.** Soft sounds made by `tools/make-sounds.py` (owner: pleasant): a marimba tick per tile rising up a pentatonic scale, a golden run of bells for a whole row, a crystal ting as gems appear, a whoosh and chime for the board reset, start lights and go, win and lose tunes; the button click at the shared level. No sound for tiles breaking and none for the snail moving (owner). A soft chime when an obstacle is given what it wants; a soft knock when the hoe drops.
 
-**Place.** A garden (owner): sky, two plain lanes, the owner's garden pictures as decoration (plants behind the lanes, fliers in the sky, fruit, vegetables and small animals between the boards).
+**Place.** One garden (owner): grass over the whole screen, two plain lanes, the owner's plants and small animals along the top; no sky, nothing between the boards.
 
 **Two players on one screen.** Each player touches only their own board; touches on the other board are ignored. Needs the touchscreen's multi-touch; on the PC with a mouse it is played against the computer.
 
