@@ -1745,7 +1745,7 @@ function layA(){
     const across=[];for(let k=0;k<20;k++){let lo=1e9,hi=-1e9;for(const i of a.px){if(Math.abs((i%w)*u[0]+((i/w)|0)*u[1]-s0-(k+.5)*(s1-s0)/20)<2){const q=(i%w)*v[0]+((i/w)|0)*v[1];lo=Math.min(lo,q);hi=Math.max(hi,q)}}if(hi>lo)across.push(hi-lo)}
     across.sort((x,y)=>x-y);const T=across[across.length>>1];
     // a narrow area (the stem): one row of stones, long side along it
-    if(T<=SL&&s1-s0>=2*T){const S=sides(own,u),cut=[];for(let p=S.s0;p<=S.s1;p++){const md=(S.L(p)+S.R(p))/2,half=Math.min(S.R(p)-S.L(p),SW)/2;cut.push([S.pt(p,md-half),S.pt(p,md+half)])}band(cut,own,colour);
+    if(T<=Math.min(SL,guide?.09*grect[2]*RES:1.6*RES)&&s1-s0>=2*T){const S=sides(own,u),cut=[];for(let p=S.s0;p<=S.s1;p++){const md=(S.L(p)+S.R(p))/2,half=Math.min(S.R(p)-S.L(p),SW)/2;cut.push([S.pt(p,md-half),S.pt(p,md+half)])}band(cut,own,colour);
       const bg=m.list.find(o=>o.open).id;for(const i of a.px)if(!occ[i])label[i]=bg}
     else if(s1-s0>=1.7*T)strips(a,own,u,mid,colour);
     else{for(const pts of trace(i=>d[i]>0,own))row(pts,own,own,colour);
@@ -1842,7 +1842,7 @@ function layRows(m){const{w,h,N,label}=m,cm=SIZE.s[1]*RES,J=2.2,G=J/2,SL=(SIZE.s
     let s0=1e9,s1=-1e9;for(const i of a.px){const p=(i%w)*u[0]+((i/w)|0)*u[1];s0=Math.min(s0,p);s1=Math.max(s1,p)}
     const across=[];for(let k=0;k<20;k++){let lo=1e9,hi=-1e9;for(const i of a.px)if(Math.abs((i%w)*u[0]+((i/w)|0)*u[1]-s0-(k+.5)*(s1-s0)/20)<2){const q=(i%w)*v[0]+((i/w)|0)*v[1];lo=Math.min(lo,q);hi=Math.max(hi,q)}if(hi>lo)across.push(hi-lo)}
     across.sort((x,y)=>x-y);const T=across[across.length>>1];
-    if(T<=SL&&s1-s0>=2*T)stem(a,own,u,colour,opens[0]);
+    if(T<=Math.min(SL,guide?.09*grect[2]*RES:1.6*RES)&&s1-s0>=2*T)stem(a,own,u,colour,opens[0]);
     // a coloured line drawn in the area sets the way its rows run
     else if(a.flow){const p=a.flow[0],q=a.flow[a.flow.length-1],l=gap(p,q)||1;curved(own,[(q[0]-p[0])/l,(q[1]-p[1])/l],colour)}
     else if(s1-s0>=1.7*T)curved(own,u,colour);
