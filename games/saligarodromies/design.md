@@ -12,7 +12,7 @@ Status: approved
 
 ## 1. Sheet
 
-You are a snail racer in a Cretan village garden after the first autumn rain. Your snail races another snail along a wet stone path. Your hand draws lines on your own board of tiles: you drag through touching tiles that share a colour or a picture, and when you let go those tiles pop away and your snail slides forward one step per tile. A picture line also collects that picture (leaf, worm, strawberry, stick), which you give to what blocks the path: a stream, a bird, a gap, a frog. New tiles fall in from the top. What gets in the way: those obstacles, the gardener's hoe, and the other player (your parent or the computer) racing their snail at the same time.
+You are a snail racer in a garden. Your snail races another snail along a garden path. Your hand draws lines on your own board of tiles: you drag through touching tiles that share a colour or a picture, and when you let go those tiles pop away and your snail slides forward one step per tile. A picture line also collects that picture (leaf, worm, strawberry, stick), which you give to what blocks the path: a stream, a bird, a gap, a frog. New tiles fall in from the top. What gets in the way: those obstacles, the gardener's hoe, and the other player (your parent or the computer) racing their snail at the same time.
 
 | Row | Content |
 |---|---|
@@ -33,7 +33,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 
 ## 2. Full design
 
-**Player role and fantasy.** A child racing his snail in a Cretan garden after the first rain (sources above).
+**Player role and fantasy.** A child racing his snail in a garden.
 
 **Core loop.** Watch the start → find a line → drag → let go → tiles pop and fizz away, the snail slides, tiles fall and refill → find the next line → first snail to the finish wins.
 
@@ -78,7 +78,7 @@ You are a snail racer in a Cretan village garden after the first autumn rain. Yo
 
 **Sounds.** Soft sounds made by `tools/make-sounds.py` (owner: pleasant): a marimba tick per tile rising up a pentatonic scale, a golden run of bells for a whole row, a crystal ting as gems appear, a whoosh and chime for the board reset, start lights and go, win and lose tunes; the button click at the shared level. No sound for tiles breaking and none for the snail moving (owner). A soft chime when an obstacle is given what it wants; a soft knock when the hoe drops.
 
-**Period and place.** Modern Crete, a village garden after the first autumn rain: wet stone path, wild greens, olive trees, stone walls (sources above). Drawn quietly so the game stands out (owner: no stone roads, no walls): sky, hills with olive trees, two plain lanes with the player's colour along the edge, grass with a few wild greens. The owner will supply art later.
+**Place.** A garden (owner): sky, two plain lanes, the owner's garden pictures as decoration (plants behind the lanes, fliers in the sky, fruit, vegetables and small animals between the boards).
 
 **Two players on one screen.** Each player touches only their own board; touches on the other board are ignored. Needs the touchscreen's multi-touch; on the PC with a mouse it is played against the computer.
 
