@@ -14,6 +14,9 @@ refs = [r for r in refs if set(r[1]) != {'0'}]  # branch deletions push no code
 if not refs: sys.exit(0)
 head = git('rev-parse', 'HEAD')
 if any(r[1] != head for r in refs): sys.exit('push refused: push the checked-out commit only (its tests run on the files here)')
+# a push the server must reject (the remote has commits this checkout lacks) is refused at once: testing it wastes minutes
+if any(set(r[3]) != {'0'} and subprocess.run(['git', 'merge-base', '--is-ancestor', r[3], 'HEAD'], cwd=ROOT, capture_output=True).returncode for r in refs):
+    sys.exit('push refused: the remote has new commits; run git pull --rebase, then push')
 if not clean(): sys.exit('push refused: uncommitted changes; commit them first so the tests run on what is pushed')
 if subprocess.run([sys.executable, os.path.join(game_checks.HERE, 'test_changed_games.py')], cwd=ROOT).returncode: sys.exit('push refused: the rule that picks games failed')
 games = sorted({g for r in refs for g in changed_games.touched_games(r[3])})
