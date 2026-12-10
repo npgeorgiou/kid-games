@@ -9,7 +9,7 @@ Mosaic game: take glass or smalti from the colour column, break and cut it on th
 - Shelf: pull the strip left to open it as wide as wanted. Top: 15 storage boxes, one per colour family; drag down or tap a box to see its pieces in the air, pick one to the work area. Bottom: work area, same loop works.
 - Wheel over a piece turns it; Ctrl + wheel or pinch magnifies its surface. Ctrl+Z undoes.
 - Pencil (speed is pressure; four sizes; the grey dot returns it to graphite), eraser with four sizes.
-- Magic wand with a black bar: autofill with the lines in black pieces. Plain wand: the areas meet in the middle of each line. Both cut tight pieces of the material in hand and lay them one by one; areas marked with a coloured pencil take that colour, and a longer coloured line turns their rows its way.
+- Magic wand with a black bar: autofill with the lines in black pieces. Plain wand: the areas meet in the middle of each line. Both cut tight pieces of the material in hand and lay them one by one; areas marked with a coloured pencil take that colour, and a longer coloured line stacks the pieces along it, lying across it.
 
 ## Files
 - `psifides.html`: the game (palette, textures, 6 drawings, smalti faces, El Greco's brush core and pencil embedded).

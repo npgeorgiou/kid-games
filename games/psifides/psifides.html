@@ -1553,26 +1553,28 @@ function chooseColours(m){const warm=c=>{const[r,g,b]=rgb(c);return Math.hypot(r
 function depth(m,group){const{w,N}=m,d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=group[i]?1e6:0;
   for(let i=w+1;i<N-w-1;i++)if(d[i]){const g=group[i],v=j=>group[j]===g?d[j]:0;d[i]=Math.min(d[i],v(i-1)+1,v(i-w)+1,v(i-w-1)+1.414,v(i-w+1)+1.414)}
   for(let i=N-w-2;i>w;i--)if(d[i]){const g=group[i],v=j=>group[j]===g?d[j]:0;d[i]=Math.min(d[i],v(i+1)+1,v(i+w)+1,v(i+w+1)+1.414,v(i+w-1)+1.414)}return d}
-// how an area is laid, by its shape: a ring takes short pieces across it; a long narrow shape long ones along it; a round
-// one rings; a long wide one (leaf) a middle row and rows slanting from it to the tip; any other figure an outline row
-// and then straight rows along its length; the background two rows round the figures and then level rows. A line drawn
-// with a coloured pencil turns the rows of its area its own way
-function shape(m,g,d,T,L){const{w}=m;let max=0,sx=0,sy=0,x0=1e9,y0=1e9,x1=0,y1=0;for(const i of g.px){const x=i%w,y=(i/w)|0;max=Math.max(max,d[i]);sx+=x;sy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+// how an area is laid, by its shape: rows round its outline (rim of them), then straight strips, each W wide of tiles P
+// long. A narrow shape or small round one is all outline rows (a ring takes short pieces). A long shape (a leaf) is one
+// stack, whole tiles lying across it side by side from end to end; a coloured pencil line stacks its area along the line. Any
+// other figure takes an outline row and rows along its length; the background two rows round the figures, then level rows
+function shape(m,g,d,T,full){const{w}=m;let max=0,sx=0,sy=0,x0=1e9,y0=1e9,x1=0,y1=0;for(const i of g.px){const x=i%w,y=(i/w)|0;max=Math.max(max,d[i]);sx+=x;sy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   const cx=sx/g.px.length,cy=sy/g.px.length;let a=0,b=0,c=0;for(const i of g.px){const x=i%w-cx,y=((i/w)|0)-cy;a+=x*x;b+=x*y;c+=y*y}
   const t=Math.atan2(2*b,a-c)/2,r=Math.hypot(a-c,2*b),long=Math.sqrt((a+c+r)/Math.max(1,a+c-r)),round=g.px.length/(Math.PI*max*max),narrow=2*max<=T*3.2,ring=holed(m,g.px,x0,y0,x1-x0+1,y1-y0+1);
-  const axis=long<1.15?0:t,along=(x,y)=>[(x-cx)*Math.cos(axis)+(y-cy)*Math.sin(axis),(y-cy)*Math.cos(axis)-(x-cx)*Math.sin(axis)];
-  if(g.level)return{max,rim:2,field:g.flow?stroked(g.flow):(x,y)=>[x,y],L};
-  if(narrow&&ring)return{max,rim:99,L:L/2};
-  if(narrow)return{max,rim:99,L};
-  if(g.flow)return{max,rim:1,field:stroked(g.flow),L};
-  if(round<=1.15)return{max,rim:99,L};
-  if(long>=2)return{max,rim:0,L,field:(x,y)=>{const[u,v]=along(x,y);return Math.abs(v)<T/2?[u,0]:[Math.abs(v)*.8+u*.6,u*.8-Math.abs(v)*.6]}};
-  return{max,rim:1,field:along,L}}
-// how far along a drawn line a pixel is and how far to its side; the line is taken in 1 cm stretches, its ends running on
+  const rows=(rim,field)=>({max,rim,field,L:full,W:T,P:full}),stack=f=>({max,rim:2*max<=full*1.6?0:1,field:{uv:(x,y)=>f.uv(x,y).reverse(),xy:(a,b)=>f.xy(b,a)},L:full,W:T,P:full,whole:true}),outline={max,rim:99,L:full};
+  if(g.level)return rows(2,g.flow?stroked(g.flow):straight(0,0,0));
+  if(g.flow)return stack(stroked(g.flow));
+  if(long>=1.8&&!ring&&2*max>T*1.6)return stack(straight(cx,cy,t));
+  if(narrow)return ring?{...outline,L:full/2}:outline;
+  if(round<=1.15&&max<T*3)return outline;
+  return rows(1,straight(cx,cy,long<1.15?0:t))}
+// strips are measured along (u) and across (v): from a point at an angle, or from a drawn line
+function straight(cx,cy,a){const c=Math.cos(a),s=Math.sin(a);return{uv:(x,y)=>[(x-cx)*c+(y-cy)*s,(y-cy)*c-(x-cx)*s],xy:(u,v)=>[cx+u*c-v*s,cy+u*s+v*c]}}
+// the drawn line is taken in 1 cm stretches, its ends running on
 function stroked(pts){const P=[pts[0]];for(const p of pts){const q=P[P.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>=RES)P.push(p)}
   const end=pts[pts.length-1];if(P.length<2)P.push(end);else P[P.length-1]=end;
   let s=0;const S=P.slice(1).map((b,i)=>{const a=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,seg={a,s,l,x:(b[0]-a[0])/l,y:(b[1]-a[1])/l,lo:i?0:-1e9,hi:i<P.length-2?l:1e9};s+=l;return seg});
-  return(x,y)=>{let bd=1e18,u=0,v=0;for(const g of S){const dx=x-g.a[0],dy=y-g.a[1],t=Math.max(g.lo,Math.min(g.hi,dx*g.x+dy*g.y)),ex=dx-g.x*t,ey=dy-g.y*t,d=ex*ex+ey*ey;if(d<bd){bd=d;u=g.s+t;v=Math.sqrt(d)*(g.x*ey-g.y*ex<0?-1:1)}}return[u,v]}}
+  return{uv:(x,y)=>{let bd=1e18,u=0,v=0;for(const g of S){const dx=x-g.a[0],dy=y-g.a[1],t=Math.max(g.lo,Math.min(g.hi,dx*g.x+dy*g.y)),ex=dx-g.x*t,ey=dy-g.y*t,d=ex*ex+ey*ey;if(d<bd){bd=d;u=g.s+t;v=Math.sqrt(d)*(g.x*ey-g.y*ex<0?-1:1)}}return[u,v]},
+    xy:(u,v)=>{const g=S.find(g=>u<g.s+g.l)||S[S.length-1],t=u-g.s;return[g.a[0]+g.x*t-g.y*v,g.a[1]+g.y*t+g.x*v]}}}
 function holed(m,px,x0,y0,W,H){const{w}=m,B=W+2,G=new Uint8Array(B*(H+2));for(const i of px)G[(((i/w)|0)-y0+1)*B+i%w-x0+1]=1;const q=[0];G[0]=2;for(let n=0;n<q.length;n++){const i=q[n];for(const j of[i%B?i-1:-1,i%B<B-1?i+1:-1,i-B,i+B])if(G[j]===0){G[j]=2;q.push(j)}}return G.length-q.length-px.length>40}
 // laying as by hand: take a whole tile (or one cut from it), set it along its row, and trim it with straight cuts, as the
 // line tool does, until it lies clear of the area's edge and of the pieces already down. Raster of RES px a cm.
@@ -1604,27 +1606,39 @@ function lay(m,group,groups,kd,occ,put){const{w,N}=m,d=depth(m,group),T=CUT[kd][
     const inner=Math.floor(y+uy*L*.3)*w+Math.floor(x+ux*L*.3),[kx,ky]=!gap&&free(inner)?[x+ux*L*.3,y+uy*L*.3]:[x,y];
     const rect=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[cx+ux*a*L/2-uy*b*(T-1)/2,cy+uy*a*L/2+ux*b*(T-1)/2]),P=trim(m,rect,[kx,ky],free);if(!P)return null;const far=Math.max(...P.map(p=>(p[0]-x)*ux+(p[1]-y)*uy));return{g,P,end:[x+ux*(far+J),y+uy*(far+J)]}};
   const take=c=>{covered(m,c.P,J,(a,b)=>occ[b*w+a]=1);put(c.g,c.P);return c.end};
-  for(const g of groups){const S=shape(m,g,d,T,full),courses=new Map();
-    for(const i of g.px){let n=Math.floor((d[i]-.5)/T),mid;
-      if(n<S.rim){if(n>0&&S.rim===99&&S.max-n*T<T*.45)n--;mid=Math.abs(d[i]-(n+.5)*T)<2;
-        if(!mid&&d[i]>=4&&d[i]-n*T<T/2&&[1,w,w-1,w+1].some(o=>d[i]>=d[i-3*o]&&d[i]>=d[i+3*o])){const k=5000+n;if(!courses.has(k))courses.set(k,[]);courses.get(k).push(i)}} // a ridge too thin for a row of full width: laid after the rows
-      else{const v=S.field(i%w,(i/w)|0)[1],r=Math.floor(v/T+.5);n=1000+r;mid=Math.abs(v-r*T)<2}
-      course[i]=n+1000;if(mid){if(!courses.has(n))courses.set(n,[]);courses.get(n).push(i)}}
+  // a strip is cut across into equal slots no longer than a tile; each takes one tile, trimmed only where it must be
+  const strips=(g,S,rest)=>{const left=new Set(rest.filter(i=>!occ[i]));
+    for(const first of rest){if(!left.delete(first))continue;const part=[first];for(let q=0;q<part.length;q++)for(const j of[part[q]-1,part[q]+1,part[q]-w,part[q]+w])if(left.delete(j))part.push(j);
+      const px=part.map(i=>{const[u,v]=S.field.uv(i%w+.5,((i/w)|0)+.5);return{i,u,v}});let v0=1e9,v1=-1e9;for(const p of px){v0=Math.min(v0,p.v);v1=Math.max(v1,p.v)}
+      const n=Math.max(1,Math.ceil((v1-v0)/S.W-.05)),W=Math.max(8,(v1-v0)/n),strip=Array.from({length:n},()=>[]);for(const p of px)strip[Math.min(n-1,Math.floor((p.v-v0)/W))].push(p);
+      strip.forEach((s,k)=>{s.sort((a,b)=>a.u-b.u);const vm=v0+(k+.5)*W,wide=Math.min(W,S.W)/2-1;
+        const bins=new Map();for(const p of s){const b=Math.floor(p.u/2);bins.set(b,(bins.get(b)||0)+1)}
+        const runs=[];for(const[b,c]of bins){if(c<W*.4)continue;const r=runs[runs.length-1];if(r&&b*2-r[1]<=2)r[1]=b*2+2;else runs.push([b*2,b*2+2])}
+        // a stack takes whole tiles and cuts only the last one; elsewhere the slots are equal
+        for(const[a,b]of runs){const full=S.whole&&(b-a)%S.P>T*.5,count=Math.ceil((b-a)/(S.P*(S.whole?1:.9))),step=(b-a)/count,at=j=>j===count?b:full?a+j*S.P:a+j*step+(j&&!S.whole?(Math.random()-.5)*step*.15:0);let u0=a;
+          for(let j=0;j<count;j++){const u1=at(j+1),um=(u0+u1)/2;let keep=null,bd=1e18;for(const p of s)if(!occ[p.i]&&p.u>u0&&p.u<u1){const q=(p.u-um)**2+(p.v-vm)**2;if(q<bd){bd=q;keep=p.i}}
+            if(keep!==null){const P=trim(m,[[u0+1,-wide],[u1-1,-wide],[u1-1,wide],[u0+1,wide]].map(([u,v])=>S.field.xy(u,vm+v)),[keep%w+.5,((keep/w)|0)+.5],j=>group[j]===g.id&&!occ[j]);if(P)take({g,P})}u0=u1}}})}};
+  for(const g of groups){const S=shape(m,g,d,T,full),courses=new Map(),rest=[];
+    for(const i of g.px){let n=Math.floor((d[i]-.5)/T);if(n>=S.rim){rest.push(i);continue}
+      if(n>0&&S.rim===99&&S.max-n*T<T*.45)n--;course[i]=n+1000;
+      if(Math.abs(d[i]-(n+.5)*T)<2){if(!courses.has(n))courses.set(n,[]);courses.get(n).push(i)}
+      else if(d[i]>=4&&d[i]-n*T<T/2&&[1,w,w-1,w+1].some(o=>d[i]>=d[i-3*o]&&d[i]>=d[i+3*o])){const k=5000+n;if(!courses.has(k))courses.set(k,[]);courses.get(k).push(i)}} // a ridge too thin for a row of full width: laid after the rows
     // along each row, one tile after the other
     for(const[n,mids]of[...courses].sort((a,b)=>a[0]-b[0])){const row=j=>group[j]===g.id&&course[j]===(n>=5000?n-5000:n)+1000,tried=new Set(),open=i=>!occ[i]&&!tried.has(i);let end=null,t0=0,from=0;
-      // a row runs along the level lines of what lays it out (the outline's distance, or the field); on a ridge, along the ridge
-      const key=n>=5000?n-5000:n,at=key>=1000?(x,y)=>S.field(x,y)[1]:(x,y)=>x<0||x>=w||y<0||group[y*w+x]!==g.id?0:d[y*w+x];
+      // a row runs along the level lines of the outline's distance; on a ridge, along the ridge
+      const at=(x,y)=>x<0||x>=w||y<0||group[y*w+x]!==g.id?0:d[y*w+x];
       const way=(j,on)=>{const x=j%w,y=(j/w)|0,r=14,gx=at(x+r,y)-at(x-r,y)+at(x+r,y+r/2)-at(x-r,y+r/2)+at(x+r,y-r/2)-at(x-r,y-r/2),gy=at(x,y+r)-at(x,y-r)+at(x+r/2,y+r)-at(x+r/2,y-r)+at(x-r/2,y+r)-at(x-r/2,y-r),t=n<5000&&Math.hypot(gx,gy)>24?Math.atan2(gx,-gy):lie(m,j,T,row).t;return Math.cos(t-on)<0?t+Math.PI:t};
       for(;;){let i=-1;if(end){let bd=(S.L*1.2)**2;for(const j of mids){if(!open(j))continue;const q=(j%w-end[0])**2+(((j/w)|0)-end[1])**2;if(q<bd){bd=q;i=j}}}
         if(i<0){end=null;while(from<mids.length&&!open(mids[from]))from++;if(from>=mids.length)break;i=mids[from]}
-        tried.add(i);let L=(g.level&&n<S.rim?Math.min(S.L,T*1.4):S.L)*(.75+Math.random()*.25), // the rows round the figures bend, so their tiles are cut shorter
+        tried.add(i);let L=(g.level?Math.min(S.L,T*1.4):S.L)*(.75+Math.random()*.25), // the rows round the figures bend, so their tiles are cut shorter
           t=way(i,end?t0:.785);const step=(s,a)=>{const x=Math.round(i%w+Math.cos(a)*s),y=Math.round(((i/w)|0)+Math.sin(a)*s),j=y*w+x;return x>=0&&x<w&&j>=0&&j<N&&row(j)?j:-1};
         if(!end){const j=step(T/2,t);if(j<0||occ[j])t+=Math.PI} // a new row sets off towards its free side
         const ahead=step(L,t);if(ahead>=0&&Math.abs(Math.sin(way(ahead,t)-t))>.28)L=Math.max(L/2,T*.8); // a tight bend takes a half
         const middle=step(L/2,t);if(middle>=0)t=way(middle,t);
-        const c=fit(g,i,L,t,false);end=c&&Math.abs(area(c.P))>=T*Math.min(T,2*d[i])*.4?take(c):null;t0=t}}} // small leftovers wait for the holes
+        const c=fit(g,i,L,t,false);end=c&&Math.abs(area(c.P))>=T*Math.min(T,2*d[i])*.4?take(c):null;t0=t}}
+    if(rest.length)strips(g,S,rest)} // small leftovers wait for the holes
   // what is left between the rows is filled with pieces cut to it, the widest holes first
-  for(const least of[6,4,3]){const id=new Map(groups.map(g=>[g.id,g])),left=new Int32Array(N);for(let i=0;i<N;i++)if(!occ[i]&&id.has(group[i]))left[i]=group[i];
+  for(const least of[7,5]){const id=new Map(groups.map(g=>[g.id,g])),left=new Int32Array(N);for(let i=0;i<N;i++)if(!occ[i]&&id.has(group[i]))left[i]=group[i];
     const room=depth(m,left),holes=[];for(let i=0;i<N;i++)if(room[i]>=least)holes.push(i);holes.sort((a,b)=>room[b]-room[a]);
     for(const i of holes){if(occ[i])continue;const g=id.get(group[i]),here=lie(m,i,Math.round(T*.8),j=>group[j]===g.id&&!occ[j]);let best=null; // turned the way that covers most of the hole
       for(const turn of[0,1.5708,.7854,-.7854]){const c=fit(g,i,full*(.7+Math.random()*.3),here.t+turn,true);if(c&&(!best||Math.abs(area(c.P))>Math.abs(area(best.P))))best=c}if(best)take(best)}}}
