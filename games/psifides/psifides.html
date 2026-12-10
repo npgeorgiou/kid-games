@@ -1527,7 +1527,7 @@ function rebuildLayer(){for(const S of[PEN.lines,PEN.marks]){S.img.data.fill(0);
 const RES=32,BLACK='#1d1b1a',SCALE={s:1,g:1.5,b:2}; // SCALE: how much larger the cut is for the material in hand
 const CUT={grout:'#2b231d',J:1.3,jit:.05,slant:.09};
 // colours a drawing comes with: a point of the drawing (as parts of its width and height) and the colour of that area
-const PAGE_COLOURS={3:[[.05,.05,'#D9C593'],[.5,.72,'#CC1C36'],[.34,.12,'#BBDD1D'],[.26,.21,'#1DAD4A'],[.53,.29,'#73461B']]};
+const PAGE_COLOURS={5:[[0.74,0.283,'#9CD0EE'],[0.134,0.07,'#F4F4F2'],[0.843,0.064,'#F4F4F2'],[0.355,0.078,'#F4F4F2'],[0.085,0.32,'#F4F4F2'],[0.868,0.416,'#F4F4F2'],[0.606,0.319,'#F4F4F2'],[0.125,0.699,'#F4F4F2'],[0.17,0.714,'#F4F4F2'],[0.912,0.73,'#F4F4F2'],[0.098,0.734,'#F4F4F2'],[0.857,0.743,'#F4F4F2'],[0.174,0.751,'#F4F4F2'],[0.131,0.761,'#F4F4F2'],[0.928,0.772,'#F4F4F2'],[0.847,0.781,'#F4F4F2'],[0.889,0.797,'#F4F4F2'],[0.803,0.944,'#F4F4F2'],[0.447,0.828,'#A8C94A'],[0.25,0.979,'#A8C94A'],[0.063,0.775,'#1F6B2D'],[0.215,0.934,'#3E8E41'],[0.957,0.823,'#1F6B2D'],[0.93,0.942,'#3E8E41'],[0.036,0.915,'#3E8E41'],[0.016,0.134,'#C8222E'],[0.963,0.162,'#C8222E'],[0.332,0.547,'#C8222E'],[0.401,0.548,'#C8222E'],[0.329,0.603,'#C8222E'],[0.407,0.607,'#C8222E'],[0.569,0.119,'#EE8420'],[0.947,0.189,'#EE8420'],[0.03,0.176,'#EE8420'],[0.345,0.419,'#EE8420'],[0.312,0.771,'#EE8420'],[0.388,0.778,'#EE8420'],[0.648,0.828,'#EE8420'],[0.618,0.589,'#F7D23E'],[.58,.318,'#F7D23E'],[0.138,0.729,'#F7D23E'],[0.886,0.762,'#F7D23E'],[0.606,0.158,'#F08CA8'],[0.498,0.3,'#F08CA8'],[0.616,0.372,'#F08CA8'],[0.059,0.513,'#F08CA8'],[0.524,0.265,'#C2456E'],[0.312,0.278,'#C2456E'],[0.587,0.401,'#C2456E'],[0.345,0.454,'#C2456E'],[0.33,0.526,'#C2456E'],[0.423,0.529,'#C2456E'],[0.556,0.158,'#8A4FB0'],[0.089,0.479,'#8A4FB0'],[0.102,0.512,'#8A5A2B']],3:[[.05,.05,'#D9C593'],[.5,.72,'#CC1C36'],[.34,.12,'#BBDD1D'],[.26,.21,'#1DAD4A'],[.53,.29,'#73461B']]};
 let fillRun=0;
 function areas(){const w=Math.ceil(BWcm*RES),h=BOARD_H*RES,N=w*h,cvs=document.createElement('canvas');cvs.width=w;cvs.height=h;const x=cvs.getContext('2d');x.scale(RES,RES);
   if(guide)x.drawImage(guide,grect[0],grect[1],grect[2],grect[3]);x.drawImage(PEN.lines.cv,0,0,PW/PLP,BOARD_H);const A=x.getImageData(0,0,w,h).data;
@@ -1611,14 +1611,18 @@ function field(m,g,st,which){const{w}=m,S=SCALE[which]*RES;let sx=0,sy=0,x0=1e9,
   const mid=lo.map((q,y)=>smooth(j=>lo[j]<1e8?(lo[j]+hi[j])/2:NaN,y)),half=lo.map((q,y)=>smooth(j=>lo[j]<1e8?(hi[j]-lo[j])/2:NaN,y)),H=Math.max(...half);
   const bow=(x,y)=>{const j=Math.max(0,Math.min(y1-y0,y-y0));return[(x-mid[j])/(H*.12+half[j]*.88),(y-y0)/(y1-y0)]};
   return{W,L,key:courses((x,y)=>{const[s]=bow(x,y);return[y,s*H]},W,L,st)}}
-// the line itself, thinned to one pixel (Zhang-Suen), walked, and cut into pieces across it: one course along every line
-function lineField(m,dark,px,which){const{w,N}=m,S=SCALE[which]*RES,on=new Uint8Array(N);for(const i of px)on[i]=1;const ring=i=>[on[i-w],on[i-w+1],on[i+1],on[i+w+1],on[i+w],on[i+w-1],on[i-1],on[i-w-1]];
+// the line itself, cut into pieces across it: one course along every line
+// a drawn line thinned to one pixel (Zhang-Suen) and walked: paths of pixels along it
+function bones(m,px){const{w,N}=m,on=new Uint8Array(N);for(const i of px)on[i]=1;const ring=i=>[on[i-w],on[i-w+1],on[i+1],on[i+w+1],on[i+w],on[i+w-1],on[i-1],on[i-w-1]];
   for(let changed=true;changed;){changed=false;for(const step of[0,1]){const gone=[];for(const i of px){if(!on[i])continue;const p=ring(i);let B=0,A=0;for(let j=0;j<8;j++){B+=p[j];if(!p[j]&&p[(j+1)%8])A++}
         if(B>1&&B<7&&A===1&&!(p[0]&&p[2]&&p[step?6:4])&&!(p[step?0:2]&&p[4]&&p[6]))gone.push(i)}for(const i of gone)on[i]=0;changed=changed||gone.length>0}}
   const around=[-1,1,-w,w,-w-1,-w+1,w-1,w+1],bones=px.filter(i=>on[i]),next=i=>around.map(o=>i+o).filter(j=>on[j]&&!seen[j]),seen=new Uint8Array(N),paths=[];
   const walk=s=>{const path=[s];seen[s]=1;for(let i=s;;){const c=next(i);if(!c.length)break;const b=path[Math.max(0,path.length-8)],dx=i%w-b%w,dy=((i/w)|0)-((b/w)|0),on2=j=>((j%w-i%w)*dx+(((j/w)|0)-((i/w)|0))*dy)/Math.hypot(j%w-i%w,((j/w)|0)-((i/w)|0));
       i=c.sort((p,q)=>on2(q)-on2(p))[0];for(const j of c)if(around.some(o=>i+o===j)&&j!==i&&next(j).length<2)seen[j]=1;path.push(i);seen[i]=1}if(path.length>6)paths.push(path)};
   for(const i of bones)if(!seen[i]&&next(i).length===1)walk(i);for(const i of bones)if(!seen[i])walk(i);
+  return paths}
+function lineField(m,dark,px,which){const{w,N}=m,S=SCALE[which]*RES;
+  const paths=bones(m,px);
   const L=1.15*S,key=new Array(N),at=new Int32Array(N);let front=[];
   paths.forEach((p,n)=>{const len=p.length*1.12,count=Math.max(1,Math.round(len/L));p.forEach((i,j)=>{key[i]=n+','+Math.min(count-1,Math.floor(j/p.length*count+(count>1?(noise(n,Math.floor(j/p.length*count),6)-.5)*.2:0)));at[i]=n+1;front.push(i)})});
   while(front.length){const nx=[];for(const i of front)for(const j of[i-1,i+1,i-w,i+w])if(dark[j]&&!key[j]){key[j]=key[i];at[j]=at[i];nx.push(j)}front=nx}
@@ -1644,7 +1648,7 @@ function lay(m,group,g,F,st,occ,put){const{w,N}=m,keys=new Map(),band=[];for(con
 function tessera(k,c,poly){const[cx,cy]=centroid(poly);let long=0,an=0;poly.forEach((q,i)=>{const r=poly[(i+1)%poly.length],l=Math.hypot(r[0]-q[0],r[1]-q[1]);if(l>long){long=l;an=Math.atan2(r[1]-q[1],r[0]-q[0])}});
   let u=0,v=0;for(const q of poly){const dx=q[0]-cx,dy=q[1]-cy;u=Math.max(u,Math.abs(dx*Math.cos(an)+dy*Math.sin(an)));v=Math.max(v,Math.abs(dy*Math.cos(an)-dx*Math.sin(an)))}
   return{k,c,fam:familyOf(c)||'Greys',tilt:(Math.random()-.5)*.2,p:poly,ax:cx,ay:cy,r:an,ox:k==='g'?150+Math.random()*300:Math.random()*400,oy:k==='g'?150+Math.random()*500:Math.random()*512,zone:'board',auto:true,t:[u*2.15,v*2.15],gr:CUT.grout}}
-function plan(black,hand){if(kind==='s'){const keep=pieces;pieces=hand.slice();layA();const all=pieces.slice(hand.length);pieces=keep;return all}
+function plan(black,hand){if(kind==='s'){const keep=pieces;pieces=hand.slice();layA(black);const all=pieces.slice(hand.length);pieces=keep;return all}
   const m=areas();readMarks(m);const kd=kind,st=CUT,{w,N,line,label}=m;
   const filled=m.list.filter(a=>a.px.length>=40&&(guide||!a.open||Object.keys(a.votes).length)),ids=new Set(filled.map(a=>a.id));
   if(!black)spread(m,ids);chooseColours(m);
@@ -1661,8 +1665,8 @@ function plan(black,hand){if(kind==='s'){const keep=pieces;pieces=hand.slice();l
   for(const g of groups.filter(g=>g.px.length)){lay(m,group,g,field(m,g,st,kd),st,occ,put)}
   return out}
 // SECTION: SMALTI -- the autofill for smalti: shapes followed with whole 2 x 1 cm stones
-function layA(){
-  const m=areas();readMarks(m);spread(m,new Set(m.list.filter(a=>a.px.length>200&&!a.open).map(a=>a.id)));
+function layA(black){
+  const m=areas();readMarks(m);spread(m,new Set(m.list.filter(a=>a.px.length>100&&!a.open).map(a=>a.id)));chooseColours(m);
   const{w,h,N,line,label}=m,cm=RES,J=2.2,G=J/2;for(const a of m.list)a.px=[];for(let i=0;i<N;i++)if(label[i])m.list[label[i]-1].px.push(i);
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,between=(a,b)=>a+rnd()*(b-a);
   const occ=new Uint8Array(N);for(const o of pieces)covered(m,o.p.map(v=>[v[0]*cm,v[1]*cm]),J,(x,y)=>occ[y*w+x]=1);
@@ -1683,11 +1687,11 @@ function layA(){
     let pc=make(P);if(!valid(pc)){const c=centroid(P);P=trim(m,P,c,free);if(!P||P.length<3)return false;pc=make(P);if(!valid(pc))return false}
     pieces.push(pc);covered(m,P,J-1,(x,y)=>occ[y*w+x]=1);return true};
   // one band: cross sections [a,b] along it; a stone is a whole smalto, shorter only where the band ends or a neighbour is; first halves every other row to stagger the joints
-  const band=(S,own,colour,first=2)=>{const free=i=>own(i)&&!occ[i],is=p=>p[0]>=EX[0]&&p[0]<=EX[1]&&p[1]>=EY[0]&&p[1]<=EY[1]&&free((p[1]|0)*w+(p[0]|0));
+  const band=(S,own,colour,first=2,whole=2)=>{const free=i=>own(i)&&!occ[i],is=p=>p[0]>=EX[0]&&p[0]<=EX[1]&&p[1]>=EY[0]&&p[1]<=EY[1]&&free((p[1]|0)*w+(p[0]|0));
     const A=[],B=[],okA=[],okB=[];for(const[a,b]of S){const l=gap(a,b)||1;A.push(add(a,b,G/l));B.push(add(b,a,G/l));okA.push(l>.3*cm&&is(add(a,b,(G+1)/l)));okB.push(l>.3*cm&&is(add(b,a,(G+1)/l)))}
     const len=[0];for(let i=1;i<S.length;i++)len.push(len[i-1]+gap(add(S[i-1][0],S[i-1][1],.5),add(S[i][0],S[i][1],.5)));
     for(let i=0;i<S.length;){if(!okA[i]&&!okB[i]){i++;continue}let j=i;while(j+1<S.length&&(okA[j+1]||okB[j+1]))j++;
-      const run=len[j]-len[i],full=2*cm,ls=[];let left=run;for(let l=first*cm;left>full*.02;l=full){if(left<=l){ls.push(left);break}ls.push(l);left-=l}
+      const run=len[j]-len[i],full=whole*cm,ls=[];let left=run;for(let l=first*cm;left>full*.02;l=full){if(left<=l){ls.push(left);break}ls.push(l);left-=l}
       // a left-over too short to lay is shared with the stone before it
       if(ls.length>1&&ls[ls.length-1]<.6*cm){const t=(ls.pop()+ls.pop())/2;ls.push(t,t)}
       const n=ls.length;let k=i,kb=i,done=0;for(let t=0;t<n;t++){done+=ls[t];let e=k;while(e<j&&len[e]-len[i]<done)e++;let eb_=e;
@@ -1727,37 +1731,64 @@ function layA(){
   const longAxis=a=>{let x=0,y=0,A=0,B=0,C=0;for(const i of a.px){x+=i%w;y+=(i/w)|0}x/=a.px.length;y/=a.px.length;for(const i of a.px){const X=i%w-x,Y=((i/w)|0)-y;A+=X*X;B+=X*Y;C+=Y*Y}const t=Math.atan2(2*B,A-C)/2;let u=[Math.cos(t),Math.sin(t)];if(u[1]>0)u=[-u[0],-u[1]];return{u,mid:[x,y]}};
   // one stone cut to a patch; a patch one stone cannot take is split in two
   const fill=(q,own,base,d)=>{if(q.length<.14*cm*cm)return;const P=shape(m,q,0);if(P){const c=centroid(P),R=P.length>5?hull(P).slice(0,5):P;for(let f=1;f>.65;f-=.07)if(put(R.map(p=>[c[0]+(p[0]-c[0])*f,c[1]+(p[1]-c[1])*f]),shade(base,0),own,j=>label[j]===label[q[0]]))return}
-    if(d<2){const{u}=longAxis({px:q}),t=q.map(j=>(j%w)*u[0]+((j/w)|0)*u[1]),mid=[...t].sort((a,b)=>a-b)[q.length>>1];fill(q.filter((_,k)=>t[k]<mid),own,base,d+1);fill(q.filter((_,k)=>t[k]>=mid),own,base,d+1)}};
+    if(d<(guide&&guideIdx===3?2:5)){const{u}=longAxis({px:q}),t=q.map(j=>(j%w)*u[0]+((j/w)|0)*u[1]),mid=[...t].sort((a,b)=>a-b)[q.length>>1];fill(q.filter((_,k)=>t[k]<mid),own,base,d+1);fill(q.filter((_,k)=>t[k]>=mid),own,base,d+1)}};
+  // a patch longer than a smalto takes whole smalti along its length
+  const patch=(px,own,base)=>{if(!px.length)return;const{u}=longAxis({px}),t=j=>(j%w)*u[0]+((j/w)|0)*u[1];let lo=1e9,hi=-1e9;for(const j of px){lo=Math.min(lo,t(j));hi=Math.max(hi,t(j))}const n=Math.max(1,Math.ceil((hi-lo)/(2*cm+J))),bins=[...Array(n)].map(()=>[]);for(const j of px)bins[Math.min(n-1,((t(j)-lo)/(hi-lo+1)*n)|0)].push(j);
+    for(const q of bins)fill(q,own,base,0)};
   const laid=[];
   const strips=(a,own,u,mid,colour)=>{const v=[-u[1],u[0]];let s0=1e9,s1=-1e9,q0=1e9,q1=-1e9;for(const i of a.px){const x=i%w+.5,y=((i/w)|0)+.5,p=x*u[0]+y*u[1],q=x*v[0]+y*v[1];s0=Math.min(s0,p);s1=Math.max(s1,p);q0=Math.min(q0,q);q1=Math.max(q1,q)}
     const near=laid.filter(o=>a.px.some(i=>[i-6,i+6,i-6*w,i+6*w].some(j=>label[j]===o.id)));const th0=near.length?-near[0].th:.6;laid.push({id:a.id,th:th0});
     const c=mid[0]*v[0]+mid[1]*v[1],reach=(q1-q0),cuts=[];for(let p=s0-reach*.6;p<s1+reach*.6;p+=cm+J){const t=Math.max(0,Math.min(1,(p-s0)/(s1-s0)))-.5;cuts.push([p,Math.tan(th0+t*.15)])}
     const at=(p,q)=>[u[0]*p+v[0]*q,u[1]*p+v[1]*q];
     for(let k=0;k+1<cuts.length;k++){const[a0,ta]=cuts[k],[b0,tb]=cuts[k+1],S=[];for(let q=q0-2;q<=q1+2;q++)S.push([at(a0+(q-c)*ta,q),at(b0+(q-c)*tb,q)]);band(S,own,colour)}};
-  const hex={};for(const a of m.list){const c=Object.keys(a.votes)[0];if(c)hex[a.id]=c}
-  const regions=m.list.filter(a=>a.px.length>200&&!a.open).sort((a,b)=>b.px.length-a.px.length);
-  for(const a of regions){const own=i=>label[i]===a.id,d=dist(own),base=hex[a.id]||'#73461B',colour=()=>shade(base,Math.floor(rnd()*3)-1),{u,mid}=longAxis(a),v=[-u[1],u[0]];
+  const dark=P=>{const pc=tessera('s',BLACK,P.map(q=>[q[0]/cm,q[1]/cm]));pc.gr='#6d655a';if(!valid(pc))return;pieces.push(pc);covered(m,P,J-1,(x,y)=>occ[y*w+x]=1)};
+  const blobs=(inside,visit)=>{const seen=new Uint8Array(N);for(let s=0;s<N;s++){if(seen[s]||!inside(s))continue;const px=[s];seen[s]=1;for(let n=0;n<px.length;n++)for(const d of[-1,1,-w,w,-w-1,-w+1,w-1,w+1]){const j=px[n]+d;if(j>=0&&j<N&&!seen[j]&&inside(j)){seen[j]=1;px.push(j)}}visit(px)}};
+  const corners=px=>{const pts=[];for(const i of px){const x=i%w,y=(i/w)|0;pts.push([x,y],[x+1,y],[x,y+1],[x+1,y+1])}const P=hull(pts);
+    while(P.length>5){let drop=0,least=1e9;P.forEach((p,j)=>{const l=Math.abs(area([P[(j+P.length-1)%P.length],p,P[(j+1)%P.length]]));if(l<least){least=l;drop=j}});P.splice(drop,1)}return P};
+  // eyes, dots and inner lines are stones of their own; not on the apple, frozen as approved without them
+  if(!(guide&&guideIdx===3)){
+  const deep=dist(i=>line[i]),spot=new Uint8Array(N),R=6;
+  blobs(i=>deep[i]>R,core=>{const px=[],seen=new Set();for(const i of core)for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const j=i+x+y*w;if(x*x+y*y<=R*R&&line[j]&&!seen.has(j)){seen.add(j);px.push(j);spot[j]=1}}const xs=core.map(i=>i%w),ys=core.map(i=>(i/w)|0),bw=Math.max(...xs)-Math.min(...xs)+1,bh=Math.max(...ys)-Math.min(...ys)+1;if(Math.max(bw,bh)>1.2*cm||core.length<.5*bw*bh){for(const j of px)spot[j]=0;return}dark(corners(px))});
+  blobs(i=>line[i]&&!spot[i],px=>{if(px.length>150||px.length<8)return;let x=0,y=0;for(const i of px){x+=i%w+.5;y+=((i/w)|0)+.5;spot[i]=1}x/=px.length;y/=px.length;const r=.21*cm;dark([[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r]])});
+  const strokes_=[];for(let i=w+1;i<N-w-1;i++)if(line[i]&&!spot[i])strokes_.push(i);
+  for(const path of bones(m,strokes_)){const P=path.map(i=>[i%w+.5,((i/w)|0)+.5]),sm=P.map((_,i)=>{let x=0,y=0,n=0;for(let j=-4;j<=4;j++){const q=P[i+j];if(q){x+=q[0];y+=q[1];n++}}return[x/n,y/n]});
+    const nor=sm.map((p,i)=>{const a=sm[Math.max(0,i-6)],b=sm[Math.min(sm.length-1,i+6)],l=gap(a,b)||1;return[-(b[1]-a[1])/l,(b[0]-a[0])/l]});
+    // without black lines only a stroke with the same area on both sides is laid: nothing else would show it
+    if(!black){const at=(p,n,e)=>{for(let d=3;d<40;d++){const j=((p[1]+n[1]*d*e)|0)*w+((p[0]+n[0]*d*e)|0);if(!line[j]&&label[j])return label[j]}return 0};let same=0;sm.forEach((p,i)=>{const l=at(p,nor[i],1);if(l&&l===at(p,nor[i],-1))same++});if(same<sm.length*.7)continue}
+    const hw=.19*cm,own=i=>deep[i]>0||line[i];band(sm.map((p,i)=>[[p[0]-nor[i][0]*hw,p[1]-nor[i][1]*hw],[p[0]+nor[i][0]*hw,p[1]+nor[i][1]*hw]]),()=>true,()=>BLACK,.9,.9)}
+  }
+  const centroidOf=px=>{let x=0,y=0;for(const i of px){x+=i%w;y+=(i/w)|0}return[x/px.length,y/px.length]};
+  const regions=m.list.filter(a=>a.px.length>100&&!a.open).sort((a,b)=>b.px.length-a.px.length);
+  for(const a of regions){const own=i=>label[i]===a.id,d=dist(own),base=a.c,colour=()=>shade(base,Math.floor(rnd()*3)-1),{u,mid}=longAxis(a),v=[-u[1],u[0]];
     let s0=1e9,s1=-1e9;for(const i of a.px){const p=(i%w)*u[0]+((i/w)|0)*u[1];s0=Math.min(s0,p);s1=Math.max(s1,p)}
     const across=[];for(let k=0;k<20;k++){let lo=1e9,hi=-1e9;for(const i of a.px){if(Math.abs((i%w)*u[0]+((i/w)|0)*u[1]-s0-(k+.5)*(s1-s0)/20)<2){const q=(i%w)*v[0]+((i/w)|0)*v[1];lo=Math.min(lo,q);hi=Math.max(hi,q)}}if(hi>lo)across.push(hi-lo)}
     across.sort((x,y)=>x-y);const T=across[across.length>>1];
+    // a small ring round another part (a flower round its centre): one stone to each petal, cut at the notches
+    const[ox,oy]=centroidOf(a.px),hole=label[(oy|0)*w+(ox|0)];
+    if(a.px.length<12*cm*cm&&hole&&hole!==a.id&&m.list[hole-1].px.length<a.px.length/3){const turn=i=>((Math.atan2(((i/w)|0)-oy,i%w-ox)/(2*Math.PI)+1)%1*72)|0,r=Array(72).fill(0);for(const i of a.px){const t=turn(i);r[t]=Math.max(r[t],Math.hypot(i%w-ox,((i/w)|0)-oy))}
+      const cuts=r.map((_,t)=>t).filter(t=>r[t]<.9*Math.max(...r)&&[-5,-4,-3,-2,-1,1,2,3,4,5].every(d=>d<0?r[t]<r[(t+d+72)%72]:r[t]<=r[(t+d+72)%72]));
+      if(cuts.length>=3){cuts.forEach((c,k)=>{const span=(cuts[(k+1)%cuts.length]-c+72)%72,px=a.px.filter(i=>(turn(i)-c+72)%72<span);if(px.length>.14*cm*cm)put(corners(px),colour(),j=>own(j)&&!occ[j],own)});continue}}
+    // a small part takes a stone or two cut to it
+    if(a.px.length<6*cm*cm){patch(a.px.filter(i=>!occ[i]),j=>own(j)&&!occ[j],base);continue}
     // a narrow area (the stem): one row of stones, long side along it
     if(T<=Math.min(SL,guide?.09*grect[2]*RES:1.6*RES)&&s1-s0>=2*T){const S=sides(own,u),cut=[];for(let p=S.s0;p<=S.s1;p++){const md=(S.L(p)+S.R(p))/2,half=Math.min(S.R(p)-S.L(p),SW)/2;cut.push([S.pt(p,md-half),S.pt(p,md+half)])}band(cut,own,colour);
       const bg=m.list.find(o=>o.open).id;for(const i of a.px)if(!occ[i])label[i]=bg}
     else if(s1-s0>=1.7*T)strips(a,own,u,mid,colour);
     else{for(const pts of trace(i=>d[i]>0,own))row(pts,own,own,colour);
       const inner=i=>own(i)&&!occ[i]&&d[i]>cm+1;curved(inner,[0,1],colour)}}
-  const open=new Set(m.list.filter(a=>a.open).map(a=>a.id)),bg=i=>open.has(label[i]),ground=()=>shade('#D9C593',Math.floor(rnd()*3)-1);
-  const free=i=>bg(i)&&!occ[i];
-  const df=dist(i=>open.has(label[i])||!label[i]);for(const pts of trace(i=>df[i]>=3,free))row(pts,i=>df[i]>=3,bg,ground);
-  // level rows, bottom up, each sharing its lines with the next
-  const rows=Math.round((EY[1]-EY[0])/(cm+J)),H=(EY[1]-EY[0])/rows;
-  for(let n=0;n<rows;n++){const y1=EY[1]-n*H,y0=y1-H,S=[];for(let x=EX[0]-G;x<=EX[1]+G;x++)S.push([[x,y0-(n===rows-1?G:0)],[x,y1+(n?0:G)]]);band(S,bg,ground,n%2?1:2)}
-  // a pocket still open gets one stone cut to it
-  const done=new Uint8Array(N);for(let i=0;i<N;i++){if(!label[i]||occ[i]||done[i])continue;const px=[i];done[i]=1;for(let n=0;n<px.length;n++)for(const j of[px[n]-1,px[n]+1,px[n]-w,px[n]+w])if(!done[j]&&!occ[j]&&label[j]===label[i]){done[j]=1;px.push(j)}
-    if(px.length<.14*cm*cm)continue;const own=j=>label[j]===label[i]&&!occ[j],base=open.has(label[i])?'#D9C593':hex[label[i]]||'#73461B';
-    // a gap longer than a smalto takes whole smalti along its length
-    const{u}=longAxis({px}),t=j=>(j%w)*u[0]+((j/w)|0)*u[1];let lo=1e9,hi=-1e9;for(const j of px){lo=Math.min(lo,t(j));hi=Math.max(hi,t(j))}const n=Math.max(1,Math.ceil((hi-lo)/(2*cm+J))),bins=[...Array(n)].map(()=>[]);for(const j of px)bins[Math.min(n-1,((t(j)-lo)/(hi-lo+1)*n)|0)].push(j);
-    for(const q of bins)fill(q,own,base,0)}
+  const open=new Set(m.list.filter(a=>a.open).map(a=>a.id)),opens=m.list.filter(a=>a.open&&a.px.length>100&&(guide||Object.keys(a.votes).length));
+  // the row round a figure only for a big one (5% of the picture); round small things it would drown them
+  const small=new Uint8Array(N);blobs(i=>label[i]&&!open.has(label[i]),px=>{if(px.length<.05*(EX[1]-EX[0])*(EY[1]-EY[0]))for(const i of px)small[i]=1});
+  const df=dist(i=>open.has(label[i])||!label[i]||small[i]);
+  for(const a of opens){const bg=i=>label[i]===a.id,ground=()=>shade(a.c,Math.floor(rnd()*3)-1);
+    for(const pts of trace(i=>df[i]>=3,i=>bg(i)&&!occ[i]))row(pts,i=>df[i]>=3,bg,ground);
+    // level rows, bottom up, each sharing its lines with the next
+    const rows=Math.round((EY[1]-EY[0])/(cm+J)),H=(EY[1]-EY[0])/rows;
+    for(let n=0;n<rows;n++){const y1=EY[1]-n*H,y0=y1-H,S=[];for(let x=EX[0]-G;x<=EX[1]+G;x++)S.push([[x,y0-(n===rows-1?G:0)],[x,y1+(n?0:G)]]);band(S,bg,ground,n%2?1:2)}}
+  // a pocket still open gets stones cut to it, until what is left is a joint
+  for(let pass=0;pass<(guide&&guideIdx===3?1:5);pass++){const done=new Uint8Array(N);for(let i=0;i<N;i++){if(!label[i]||occ[i]||done[i])continue;const px=[i];done[i]=1;for(let n=0;n<px.length;n++)for(const j of[px[n]-1,px[n]+1,px[n]-w,px[n]+w])if(!done[j]&&!occ[j]&&label[j]===label[i]){done[j]=1;px.push(j)}
+    if(px.length<.14*cm*cm)continue;const own=j=>label[j]===label[i]&&!occ[j],base=m.list[label[i]-1].c;
+    patch(px,own,base)}}
 }
 function autofill(black){if(!guide&&!strokes.length)return;endStroke();snap();const run=++fillRun;pieces=pieces.filter(p=>!p.auto);sel=[];hideSend();
   const hand=pieces.slice(),queue=plan(black,hand.filter(o=>o.zone==='board')),per=Math.max(4,Math.ceil(queue.length/90));let at=0;
