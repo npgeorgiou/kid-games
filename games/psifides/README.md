@@ -14,15 +14,21 @@ Mosaic game: take glass or smalti from the colour column, break and cut it on th
 ## Files
 - `psifides.html`: the game (palette, textures, 6 drawings, smalti faces, El Greco's brush core and pencil embedded).
 - `design.md`: the design doc.
-- `refs/`: photos of real mosaics and smalti with ruler.
+- `refs/`: photos of real mosaics and smalti with ruler, the owner's pencil-line example, `links.md` (examples still to save).
+- `WARNINGS.md`: traps.
 - `tools/checks.txt`: no checks yet.
 - `tools/embed.py`: puts the smalti faces, the pencil and the icons into the game.
 
 ## Now
-Real-size pieces without overlap, shelf, loop selection, undo, eraser, El Greco pencil, autofill, smalti faces from the photos.
+Real-size pieces without overlap, shelf, loop selection, undo, eraser, El Greco pencil, autofill (whole tiles trimmed with straight cuts), smalti faces from the photos.
 
 ## Open
-- Smalti look and autofill wait for the owner's judgement; no sounds.
+- The owner judges the autofill bad; only its outline rows work reasonably.
+- Smalti look waits for his judgement; no sounds.
 
 ## Task list
+- Autofill: lay one tile at a time, with a fit check that decides whether it stays or is cut, and how; no needless fragments or wide gaps; compare with `refs/`.
+- Pencil line gives the general direction of placement: a leaf is parallel pieces stacked from top to bottom, one stack each side (`refs/pencil-line-leaf.png`).
+- Save the smalti tiling examples in `refs/links.md` as pictures once he attaches them.
+- Ask him the cut sizes for glass (now 1.5 cm) and big smalti (now 2.5 cm).
 - Tests.

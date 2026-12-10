@@ -1,0 +1,2 @@
+- Autofill pieces are tiles trimmed with straight cuts; never trace pixel patches (zig-zag edges, oversized pieces).
+- Never lay rings into the middle of a large shape (crumbs and wide gaps).
