@@ -1524,7 +1524,7 @@ function rebuildLayer(){for(const S of[PEN.lines,PEN.marks]){S.img.data.fill(0);
 // into two courses round the figures and then level courses; 2. each course is cut across into tesserae, so every piece
 // touches its neighbours with a thin joint; 3. a drawn line gets its own course of black pieces, or the areas on its two
 // sides grow to its middle. The tesserae are cut from the material in hand and laid one after another, quickly.
-const RES=32,CUT={g:[1.5,1.5],s:[1,1.25],b:[2.5,2.5]},BLACK='#1d1b1a'; // CUT: course height, piece length (cm)
+const RES=32,CUT={g:[1.5,1.5],s:[1,2],b:[2.5,2.5]},BLACK='#1d1b1a'; // CUT: course height, piece length (cm)
 let fillRun=0;
 function areas(){const w=Math.ceil(BWcm*RES),h=BOARD_H*RES,N=w*h,cvs=document.createElement('canvas');cvs.width=w;cvs.height=h;const x=cvs.getContext('2d');x.scale(RES,RES);
   if(guide)x.drawImage(guide,grect[0],grect[1],grect[2],grect[3]);x.drawImage(PEN.lines.cv,0,0,PW/PLP,BOARD_H);const A=x.getImageData(0,0,w,h).data;
@@ -1553,11 +1553,6 @@ function chooseColours(m){const warm=c=>{const[r,g,b]=rgb(c);return Math.hypot(r
 function depth(m,group){const{w,N}=m,d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=group[i]?1e6:0;
   for(let i=w+1;i<N-w-1;i++)if(d[i]){const g=group[i],v=j=>group[j]===g?d[j]:0;d[i]=Math.min(d[i],v(i-1)+1,v(i-w)+1,v(i-w-1)+1.414,v(i-w+1)+1.414)}
   for(let i=N-w-2;i>w;i--)if(d[i]){const g=group[i],v=j=>group[j]===g?d[j]:0;d[i]=Math.min(d[i],v(i+1)+1,v(i+w)+1,v(i+w+1)+1.414,v(i+w-1)+1.414)}return d}
-// walking a strip outwards from some pixels (10 a pixel, 14 slantwise): how far each pixel is and which it is nearest
-function reach(w,strip,from){const dist=new Map(from.map(i=>[i,0])),near=new Map(from.map(i=>[i,i])),queue=[from];let end=from[0];
-  for(let q=0;q<queue.length;q++)for(const i of queue[q]||[]){if(dist.get(i)!==q)continue;end=i;
-    for(const[j,s]of[[i-1,10],[i+1,10],[i-w,10],[i+w,10],[i-w-1,14],[i-w+1,14],[i+w-1,14],[i+w+1,14]])if(strip.has(j)&&!(dist.get(j)<=q+s)){dist.set(j,q+s);near.set(j,near.get(i));(queue[q+s]||(queue[q+s]=[])).push(j)}}
-  return{dist,near,end}}
 // how an area is laid, by its shape: a ring takes short pieces across it; a long narrow shape long ones along it; a round
 // one rings; a long wide one (leaf) a middle row and rows slanting from it to the tip; any other figure an outline row
 // and then straight rows along its length; the background two rows round the figures and then level rows. A line drawn
@@ -1567,10 +1562,10 @@ function shape(m,g,d,T,L){const{w}=m;let max=0,sx=0,sy=0,x0=1e9,y0=1e9,x1=0,y1=0
   const t=Math.atan2(2*b,a-c)/2,r=Math.hypot(a-c,2*b),long=Math.sqrt((a+c+r)/Math.max(1,a+c-r)),round=g.px.length/(Math.PI*max*max),narrow=2*max<=T*3.2,ring=holed(m,g.px,x0,y0,x1-x0+1,y1-y0+1);
   const axis=long<1.15?0:t,along=(x,y)=>[(x-cx)*Math.cos(axis)+(y-cy)*Math.sin(axis),(y-cy)*Math.cos(axis)-(x-cx)*Math.sin(axis)];
   if(g.level)return{max,rim:2,field:g.flow?stroked(g.flow):(x,y)=>[x,y],L};
-  if(narrow&&ring)return{max,rim:99,L:T*.8};
-  if(narrow)return{max,rim:99,L:round>2.2?L*1.9:L};
+  if(narrow&&ring)return{max,rim:99,L:L/2};
+  if(narrow)return{max,rim:99,L};
   if(g.flow)return{max,rim:1,field:stroked(g.flow),L};
-  if(round<=1.7)return{max,rim:99,L};
+  if(round<=1.15)return{max,rim:99,L};
   if(long>=2)return{max,rim:0,L,field:(x,y)=>{const[u,v]=along(x,y);return Math.abs(v)<T/2?[u,0]:[Math.abs(v)*.8+u*.6,u*.8-Math.abs(v)*.6]}};
   return{max,rim:1,field:along,L}}
 // how far along a drawn line a pixel is and how far to its side; the line is taken in 1 cm stretches, its ends running on
@@ -1579,63 +1574,77 @@ function stroked(pts){const P=[pts[0]];for(const p of pts){const q=P[P.length-1]
   let s=0;const S=P.slice(1).map((b,i)=>{const a=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,seg={a,s,l,x:(b[0]-a[0])/l,y:(b[1]-a[1])/l,lo:i?0:-1e9,hi:i<P.length-2?l:1e9};s+=l;return seg});
   return(x,y)=>{let bd=1e18,u=0,v=0;for(const g of S){const dx=x-g.a[0],dy=y-g.a[1],t=Math.max(g.lo,Math.min(g.hi,dx*g.x+dy*g.y)),ex=dx-g.x*t,ey=dy-g.y*t,d=ex*ex+ey*ey;if(d<bd){bd=d;u=g.s+t;v=Math.sqrt(d)*(g.x*ey-g.y*ex<0?-1:1)}}return[u,v]}}
 function holed(m,px,x0,y0,W,H){const{w}=m,B=W+2,G=new Uint8Array(B*(H+2));for(const i of px)G[(((i/w)|0)-y0+1)*B+i%w-x0+1]=1;const q=[0];G[0]=2;for(let n=0;n<q.length;n++){const i=q[n];for(const j of[i%B?i-1:-1,i%B<B-1?i+1:-1,i-B,i+B])if(G[j]===0){G[j]=2;q.push(j)}}return G.length-q.length-px.length>40}
-// every pixel of every group gets the number of its tessera
-function cut(m,group,groups,kd){const{w,N}=m,d=depth(m,group),T=CUT[kd][0]*RES,L=CUT[kd][1]*RES,cell=new Int32Array(N),cells=[];
-  for(const g of groups){const S=shape(m,g,d,T,L),courses=new Map(),put=(n,i,uv)=>{if(!courses.has(n))courses.set(n,{px:[],uv:[]});const c=courses.get(n);c.px.push(i);c.uv.push(uv)};
-    for(const i of g.px){let n=Math.floor((d[i]-.5)/T);if(n<S.rim){if(n>0&&S.rim===99&&S.max-n*T<T*.45)n--;put(n,i,null)}else{const uv=S.field(i%w,(i/w)|0);put(1000+Math.floor(uv[1]/T+.5),i,uv)}}
-    // a row is cut across into pieces: a little off square, of unequal lengths
-    const rows=(px,uv,half,mid)=>{const cuts=new Map(),made=new Map(),at=k=>{if(!cuts.has(k))cuts.set(k,[(k+half/2+(Math.random()-.5)*.45)*S.L,(Math.random()-.5)*.35]);return cuts.get(k)};
-      px.forEach((i,j)=>{const[u,v]=uv[j],past=k=>{const[b,s]=at(k);return u>=b+s*(v-mid)};let k=Math.floor(u/S.L-half/2);while(!past(k))k--;while(past(k+1))k++;
-        if(!made.has(k)){made.set(k,cells.length);cells.push({g,L:S.L,px:[]})}const id=made.get(k);cell[i]=id+1;cells[id].px.push(i)})};
-    for(const[n,c]of[...courses].sort((a,b)=>a[0]-b[0])){
-      if(n>=1000)rows(c.px,c.uv,n&1,(n-1000)*T); // straight or guided rows
-      else{ // a row that bends with the outline: measured along its middle, each pixel taking the measure of the nearest middle one
-        const strip=new Set(c.px),mid=c.px.filter(i=>Math.abs((d[i]-.5)/T%1-.5)*T<1.5||(S.max<T&&d[i]>S.max*.6)),met=reach(w,strip,mid).near;for(const i of c.px)if(!met.has(i))mid.push(i); // a part with no middle is its own
-        const left=new Set(mid),u=new Map();let base=0;
-        for(const first of mid){if(!left.delete(first))continue;const run=[first];for(let q=0;q<run.length;q++)for(const o of[-1,1,-w,w,-w-1,-w+1,w-1,w+1])if(left.delete(run[q]+o))run.push(run[q]+o);
-          const part=new Set(run),{dist}=reach(w,part,[reach(w,part,[first]).end]),len=run.reduce((s,i)=>Math.max(s,dist.get(i)),0)/10,fit=len/Math.max(1,Math.round(len/S.L))/S.L||1;
-          for(const i of run)u.set(i,base+dist.get(i)/10/fit);base+=(Math.ceil(len/fit/S.L)+3)*S.L}
-        const{near}=reach(w,strip,mid);rows(c.px,c.px.map(i=>[u.get(near.get(i)),0]),0,0)}}}
-  // a cell in two parts is two pieces; a crumb joins the neighbour it shares most edge with, so tips end in a pointed cut
-  const seen=new Uint8Array(N),parts=[];for(let c=0;c<cells.length;c++)for(const s of cells[c].px){if(seen[s])continue;const px=[s];seen[s]=1;for(let n=0;n<px.length;n++)for(const j of[px[n]-1,px[n]+1,px[n]-w,px[n]+w])if(!seen[j]&&cell[j]===c+1){seen[j]=1;px.push(j)}parts.push({g:cells[c].g,L:cells[c].L,px})}
-  parts.forEach((p,k)=>{for(const i of p.px)cell[i]=k+1});
-  for(const k of parts.map((p,k)=>k).sort((a,b)=>parts[a].px.length-parts[b].px.length)){const p=parts[k];if(p.px.length>=T*L*.4)continue;const share=new Map();
-    for(const i of p.px)for(const j of[i-1,i+1,i-w,i+w]){const o=cell[j]-1;if(o>=0&&o!==k&&parts[o].g===p.g)share.set(o,(share.get(o)||0)+1)}
-    let best=-1,n=0;for(const[o,c]of share)if(c>n){n=c;best=o}if(best<0)continue;for(const i of p.px){cell[i]=best+1;parts[best].px.push(i)}p.px=[]}
-  // no tessera is longer than two pieces or goes round a hole: such a one is cut again across its longer side
-  const again=(p,px,out)=>{let x0=1e9,y0=1e9,x1=0,y1=0;for(const i of px){const x=i%w,y=(i/w)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-    const W=x1-x0+1,H=y1-y0+1,B=p.L*2;if((Math.max(W,H)<=B||(Math.max(W,H)<=B*1.3&&px.length>W*H*.6))&&!holed(m,px,x0,y0,W,H)){out.push({g:p.g,px});return}
-    const wide=W>=H,mid=wide?(x0+x1)/2:(y0+y1)/2,half=[new Set(),new Set()];for(const i of px)half[(wide?i%w:(i/w)|0)>mid?1:0].add(i);
-    for(const set of half)for(const s of set){const q=[s];set.delete(s);for(let n=0;n<q.length;n++)for(const j of[q[n]-1,q[n]+1,q[n]-w,q[n]+w])if(set.delete(j))q.push(j);again(p,q,out)}};
-  const done=[];for(const p of parts)if(p.px.length)again(p,p.px,done);
-  done.forEach((p,k)=>{for(const i of p.px)cell[i]=k+1});
-  return{cell,parts:done}}
-// the outline of a tessera: its pixel border, straightened, drawn in by half a joint
-function outline(w,cell,id,px){const W=w+1,next=new Map(),edge=(a,b)=>{if(!next.has(a))next.set(a,[]);next.get(a).push(b)};
-  for(const i of px){const x=i%w,y=(i/w)|0,a=y*W+x;if(cell[i-w]!==id)edge(a,a+1);if(cell[i+1]!==id)edge(a+1,a+W+1);if(cell[i+w]!==id)edge(a+W+1,a+W);if(cell[i-1]!==id)edge(a+W,a)}
-  let loop=[];for(const[s]of next){if(!next.get(s).length)continue;const l=[];let v=s;while(next.get(v)&&next.get(v).length){l.push(v);v=next.get(v).pop()}if(l.length>loop.length)loop=l}
-  const P=loop.map(v=>[v%W,(v/W)|0]);if(P.length<4)return null;
-  const slim=(a,b)=>{const A=P[a],B=P[b%P.length],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;let far=-1,m=1.45;for(let i=a+1;i<b;i++){const q=P[i%P.length],e=Math.abs((q[0]-A[0])*dy-(q[1]-A[1])*dx)/l;if(e>m){m=e;far=i}}return far<0?[P[a]]:[...slim(a,far),...slim(far,b)]};
-  let half=0,m=-1;P.forEach((q,i)=>{const e=Math.hypot(q[0]-P[0][0],q[1]-P[0][1]);if(e>m){m=e;half=i}});
-  const S=[...slim(0,half),...slim(half,P.length)];if(S.length<3)return null;const s=Math.sign(area(S)),J=1.65;
-  return S.map((q,i)=>{const a=S[(i+S.length-1)%S.length],b=S[(i+1)%S.length],n=(p,r)=>{const dx=r[0]-p[0],dy=r[1]-p[1],l=Math.hypot(dx,dy)||1;return[-s*dy/l,s*dx/l]},u=n(a,q),v=n(q,b),k=J/Math.max(.4,1+u[0]*v[0]+u[1]*v[1]);return[(q[0]+(u[0]+v[0])*k)/RES,(q[1]+(u[1]+v[1])*k)/RES]})}
+// laying as by hand: take a whole tile (or one cut from it), set it along its row, and trim it with straight cuts, as the
+// line tool does, until it lies clear of the area's edge and of the pieces already down. Raster of RES px a cm.
+const J=2; // the joint, px
+// the pixels of a convex piece, grown by some pixels
+function covered(m,P,grow,visit){const{w,h}=m,s=Math.sign(area(P)),H=[];let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9;
+  P.forEach((a,i)=>{const b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1]);x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);if(l>1e-6){const nx=s*(b[1]-a[1])/l,ny=-s*(b[0]-a[0])/l;H.push([nx,ny,nx*a[0]+ny*a[1]+grow])}});
+  for(let y=Math.max(0,Math.floor(y0-grow));y<=Math.min(h-1,Math.ceil(y1+grow));y++){let lo=Math.max(0,Math.floor(x0-grow)),hi=Math.min(w-1,Math.ceil(x1+grow));
+    for(const[nx,ny,c]of H){const r=c-ny*(y+.5);if(nx>1e-9)hi=Math.min(hi,Math.floor(r/nx-.5));else if(nx<-1e-9)lo=Math.max(lo,Math.ceil(r/nx-.5));else if(r<0){hi=-1;break}}
+    for(let x=lo;x<=hi;x++)visit(x,y)}}
+// straight cuts, one at a time past the nearest thing in the way, each the one that leaves most of the piece
+function trim(m,P,keep,free){let good=[],bad=[];covered(m,P,0,(x,y)=>(free(y*m.w+x)?good:bad).push([x+.5,y+.5]));
+  for(const[x,y]of P)if(x<0||y<0||x>m.w||y>m.h)bad.push([Math.max(-1,Math.min(m.w+1,x)),Math.max(-1,Math.min(m.h+1,y))]);
+  for(let n=0;bad.length&&n<14;n++){let q=null,qd=1e18;for(const p of bad){const d=(p[0]-keep[0])**2+(p[1]-keep[1])**2;if(d<qd){qd=d;q=p}}
+    let best=null,most=-1;for(let a=0;a<32;a++){const nx=Math.cos(a*Math.PI/16),ny=Math.sin(a*Math.PI/16);if(nx*(q[0]-keep[0])+ny*(q[1]-keep[1])<.7)continue;const c=nx*q[0]+ny*q[1]-.6;let left=0;for(let i=0;i<good.length;i+=3)if(nx*good[i][0]+ny*good[i][1]<=c)left++;if(left>most){most=left;best=[nx,ny,c]}}
+    if(!best)return null;const[nx,ny,c]=best,stays=p=>nx*p[0]+ny*p[1]<=c;P=clipPlane(P,nx,ny,c);good=good.filter(stays);bad=bad.filter(stays);if(P.length<3)return null}
+  // no crumbs and no splinters
+  if(bad.length||Math.abs(area(P))<110)return null;
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>1&&Math.max(...P.map(p=>Math.abs((p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]))/l))<5.5)return null}
+  return P}
+// which way the stretch of pixels round one runs, and where its middle is
+function lie(m,i,R,member){const{w,N}=m,x=i%w,y=(i/w)|0;let n=0,sx=0,sy=0,xx=0,yy=0,xy=0;
+  for(let b=-R;b<=R;b+=4)for(let a=-R;a<=R;a+=4){const j=i+b*w+a;if(a*a+b*b>R*R||x+a<0||x+a>=w||j<0||j>=N||!member(j))continue;n++;sx+=a;sy+=b;xx+=a*a;yy+=b*b;xy+=a*b}
+  if(!n)return{t:0,x,y};const mx=sx/n,my=sy/n;return{t:Math.atan2(2*(xy/n-mx*my),xx/n-mx*mx-(yy/n-my*my))/2,x:x+mx,y:y+my}}
+// the tesserae of every group, in the order they are laid; occ holds what is already down
+function lay(m,group,groups,kd,occ,put){const{w,N}=m,d=depth(m,group),T=CUT[kd][0]*RES,full=CUT[kd][1]*RES,course=new Int32Array(N);
+  // the piece a tile of length L gives with its back end at pixel i (or its middle there), running the way t
+  const fit=(g,i,L,t,gap)=>{const free=j=>group[j]===g.id&&!occ[j],x=i%w+.5,y=((i/w)|0)+.5,ux=Math.cos(t),uy=Math.sin(t),back=gap?L/2:2,cx=x+ux*(L/2-back),cy=y+uy*(L/2-back);
+    const inner=Math.floor(y+uy*L*.3)*w+Math.floor(x+ux*L*.3),[kx,ky]=!gap&&free(inner)?[x+ux*L*.3,y+uy*L*.3]:[x,y];
+    const rect=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[cx+ux*a*L/2-uy*b*(T-1)/2,cy+uy*a*L/2+ux*b*(T-1)/2]),P=trim(m,rect,[kx,ky],free);if(!P)return null;const far=Math.max(...P.map(p=>(p[0]-x)*ux+(p[1]-y)*uy));return{g,P,end:[x+ux*(far+J),y+uy*(far+J)]}};
+  const take=c=>{covered(m,c.P,J,(a,b)=>occ[b*w+a]=1);put(c.g,c.P);return c.end};
+  for(const g of groups){const S=shape(m,g,d,T,full),courses=new Map();
+    for(const i of g.px){let n=Math.floor((d[i]-.5)/T),mid;
+      if(n<S.rim){if(n>0&&S.rim===99&&S.max-n*T<T*.45)n--;mid=Math.abs(d[i]-(n+.5)*T)<2;
+        if(!mid&&d[i]>=4&&d[i]-n*T<T/2&&[1,w,w-1,w+1].some(o=>d[i]>=d[i-3*o]&&d[i]>=d[i+3*o])){const k=5000+n;if(!courses.has(k))courses.set(k,[]);courses.get(k).push(i)}} // a ridge too thin for a row of full width: laid after the rows
+      else{const v=S.field(i%w,(i/w)|0)[1],r=Math.floor(v/T+.5);n=1000+r;mid=Math.abs(v-r*T)<2}
+      course[i]=n+1000;if(mid){if(!courses.has(n))courses.set(n,[]);courses.get(n).push(i)}}
+    // along each row, one tile after the other
+    for(const[n,mids]of[...courses].sort((a,b)=>a[0]-b[0])){const row=j=>group[j]===g.id&&course[j]===(n>=5000?n-5000:n)+1000,tried=new Set(),open=i=>!occ[i]&&!tried.has(i);let end=null,t0=0,from=0;
+      // a row runs along the level lines of what lays it out (the outline's distance, or the field); on a ridge, along the ridge
+      const key=n>=5000?n-5000:n,at=key>=1000?(x,y)=>S.field(x,y)[1]:(x,y)=>x<0||x>=w||y<0||group[y*w+x]!==g.id?0:d[y*w+x];
+      const way=(j,on)=>{const x=j%w,y=(j/w)|0,r=14,gx=at(x+r,y)-at(x-r,y)+at(x+r,y+r/2)-at(x-r,y+r/2)+at(x+r,y-r/2)-at(x-r,y-r/2),gy=at(x,y+r)-at(x,y-r)+at(x+r/2,y+r)-at(x+r/2,y-r)+at(x-r/2,y+r)-at(x-r/2,y-r),t=n<5000&&Math.hypot(gx,gy)>24?Math.atan2(gx,-gy):lie(m,j,T,row).t;return Math.cos(t-on)<0?t+Math.PI:t};
+      for(;;){let i=-1;if(end){let bd=(S.L*1.2)**2;for(const j of mids){if(!open(j))continue;const q=(j%w-end[0])**2+(((j/w)|0)-end[1])**2;if(q<bd){bd=q;i=j}}}
+        if(i<0){end=null;while(from<mids.length&&!open(mids[from]))from++;if(from>=mids.length)break;i=mids[from]}
+        tried.add(i);let L=(g.level&&n<S.rim?Math.min(S.L,T*1.4):S.L)*(.75+Math.random()*.25), // the rows round the figures bend, so their tiles are cut shorter
+          t=way(i,end?t0:.785);const step=(s,a)=>{const x=Math.round(i%w+Math.cos(a)*s),y=Math.round(((i/w)|0)+Math.sin(a)*s),j=y*w+x;return x>=0&&x<w&&j>=0&&j<N&&row(j)?j:-1};
+        if(!end){const j=step(T/2,t);if(j<0||occ[j])t+=Math.PI} // a new row sets off towards its free side
+        const ahead=step(L,t);if(ahead>=0&&Math.abs(Math.sin(way(ahead,t)-t))>.28)L=Math.max(L/2,T*.8); // a tight bend takes a half
+        const middle=step(L/2,t);if(middle>=0)t=way(middle,t);
+        const c=fit(g,i,L,t,false);end=c&&Math.abs(area(c.P))>=T*Math.min(T,2*d[i])*.4?take(c):null;t0=t}}} // small leftovers wait for the holes
+  // what is left between the rows is filled with pieces cut to it, the widest holes first
+  for(const least of[6,4,3]){const id=new Map(groups.map(g=>[g.id,g])),left=new Int32Array(N);for(let i=0;i<N;i++)if(!occ[i]&&id.has(group[i]))left[i]=group[i];
+    const room=depth(m,left),holes=[];for(let i=0;i<N;i++)if(room[i]>=least)holes.push(i);holes.sort((a,b)=>room[b]-room[a]);
+    for(const i of holes){if(occ[i])continue;const g=id.get(group[i]),here=lie(m,i,Math.round(T*.8),j=>group[j]===g.id&&!occ[j]);let best=null; // turned the way that covers most of the hole
+      for(const turn of[0,1.5708,.7854,-.7854]){const c=fit(g,i,full*(.7+Math.random()*.3),here.t+turn,true);if(c&&(!best||Math.abs(area(c.P))>Math.abs(area(best.P))))best=c}if(best)take(best)}}}
 function tessera(k,c,poly){const[cx,cy]=centroid(poly);let long=0,an=0;poly.forEach((q,i)=>{const r=poly[(i+1)%poly.length],l=Math.hypot(r[0]-q[0],r[1]-q[1]);if(l>long){long=l;an=Math.atan2(r[1]-q[1],r[0]-q[0])}});
   let u=0,v=0;for(const q of poly){const dx=q[0]-cx,dy=q[1]-cy;u=Math.max(u,Math.abs(dx*Math.cos(an)+dy*Math.sin(an)));v=Math.max(v,Math.abs(dy*Math.cos(an)-dx*Math.sin(an)))}
   return{k,c:c===BLACK?c:shade(c),fam:familyOf(c)||'Greys',tilt:(Math.random()-.5)*.22,p:poly,ax:cx,ay:cy,r:an,ox:k==='g'?150+Math.random()*300:Math.random()*400,oy:k==='g'?150+Math.random()*500:Math.random()*512,zone:'board',auto:true,t:[u*2.15,v*2.15]}}
-function plan(black){const m=areas();readMarks(m);const kd=kind,{N,line,label}=m;
+function plan(black,hand){const m=areas();readMarks(m);const kd=kind,{N,line,label}=m;
   const filled=m.list.filter(a=>a.px.length>=40&&(guide||!a.open||Object.keys(a.votes).length)),ids=new Set(filled.map(a=>a.id));
   if(!black)spread(m,ids);chooseColours(m);
-  const out=[],lay=(group,groups)=>{const{cell,parts}=cut(m,group,groups,kd);parts.forEach((p,k)=>{if(p.px.length<20)return;const poly=outline(m.w,cell,k+1,p.px);if(poly&&Math.abs(area(poly))>.03)out.push(tessera(kd,p.g.c,poly))})};
-  const dark=new Int32Array(N),darkPx=[];for(let i=0;i<N;i++)if(line[i]&&(black||!label[i])){dark[i]=1;darkPx.push(i)}
-  if(darkPx.length)lay(dark,[{px:darkPx,c:BLACK}]);
+  const out=[],occ=new Uint8Array(N),put=(g,P)=>out.push(tessera(kd,g.c,P.map(v=>[v[0]/RES,v[1]/RES])));
+  for(const o of hand)covered(m,o.p.map(v=>[v[0]*RES,v[1]*RES]),J,(x,y)=>occ[y*m.w+x]=1);
+  const dark=new Int32Array(N),darkPx=[];for(let i=0;i<N;i++)if(line[i]&&(black||!label[i]))dark[i]=1;
+  for(let pass=0;pass<2;pass++){const rim=[];for(let i=m.w;i<N-m.w;i++)if(!dark[i]&&(dark[i-1]||dark[i+1]||dark[i-m.w]||dark[i+m.w]))rim.push(i);for(const i of rim)dark[i]=1}
+  for(let i=0;i<N;i++)if(dark[i])darkPx.push(i);
+  if(darkPx.length)lay(m,dark,[{px:darkPx,c:BLACK,id:1}],kd,occ,put);
   const group=new Int32Array(N),groups=filled.map(a=>({px:[],c:a.c,level:a.open,flow:a.flow,id:a.id})),of=new Map(groups.map(g=>[g.id,g]));
   for(let i=0;i<N;i++)if(of.has(label[i])&&!dark[i]){group[i]=label[i];of.get(label[i]).px.push(i)}
-  lay(group,groups.filter(g=>g.px.length));return out}
-// a new tessera that still dips into a neighbour is trimmed a little; one that lands on a piece laid by hand is left out
-function settled(cut,hand){const laid=hand.map(o=>[boxOf(o.p),o.p]),out=[],hit=p=>{const[a,b,c,d]=boxOf(p);return laid.some(([q,o])=>q[0]<c&&q[2]>a&&q[1]<d&&q[3]>b&&touching(p,o))};
-  for(const pc of cut){let n=0;while(hit(pc.p)&&n++<4)pc.p=pc.p.map(v=>[pc.ax+(v[0]-pc.ax)*.94,pc.ay+(v[1]-pc.ay)*.94]);if(n<5){laid.push([boxOf(pc.p),pc.p]);out.push(pc)}}return out}
+  lay(m,group,groups.filter(g=>g.px.length),kd,occ,put);return out}
 function autofill(black){if(!guide&&!strokes.length)return;endStroke();snap();const run=++fillRun;pieces=pieces.filter(p=>!p.auto);sel=[];hideSend();
-  const hand=pieces.slice(),queue=settled(plan(black),hand.filter(o=>o.zone==='board')),per=Math.max(4,Math.ceil(queue.length/90));let at=0;
+  const hand=pieces.slice(),queue=plan(black,hand.filter(o=>o.zone==='board')),per=Math.max(4,Math.ceil(queue.length/90));let at=0;
   // only the new pieces are painted on each frame, so the laying keeps its speed
   const lay=()=>{if(run!==fillRun)return;const next=queue.slice(at,at+=per);pieces.push(...next);inZone('board',k=>{drawSides(next);for(const pc of next)drawPiece(pc,k)});if(at<queue.length)requestAnimationFrame(lay);else{render();save()}};render();lay()}
 
