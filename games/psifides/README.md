@@ -9,7 +9,7 @@ Mosaic game: take glass or smalti from the colour column, break and cut it on th
 - Shelf: pull the strip left to open it as wide as wanted. Top: 15 storage boxes, one per colour family; drag down or tap a box to see its pieces in the air, pick one to the work area. Bottom: work area, same loop works.
 - Wheel over a piece turns it; Ctrl + wheel or pinch magnifies its surface. Ctrl+Z undoes.
 - Pencil (speed is pressure; four sizes; the grey dot returns it to graphite), eraser with four sizes.
-- Magic wand with a black bar: autofill with the lines in black pieces. Plain wand: the areas meet in the middle of each line. Both cut tight pieces of the material in hand and lay them one by one; areas marked with a coloured pencil take that colour, and a longer coloured line stacks the pieces along it, lying across it.
+- Magic wand with a black bar: autofill with the lines in black pieces. Plain wand: the areas meet in the middle of each line. The button under them picks the look: long sticks with dark grout (`refs/art/blocks-and-stripes.jpg`) or small squares in wavy rows with pale grout (`refs/art/colour-bands.jpg`). Areas marked with a coloured pencil take that colour; a longer coloured line sets the direction.
 
 ## Files
 - `psifides.html`: the game (palette, textures, 6 drawings, smalti faces, El Greco's brush core and pencil embedded).
@@ -22,14 +22,11 @@ Mosaic game: take glass or smalti from the colour column, break and cut it on th
 - `tools/embed.py`: puts the smalti faces, the pencil and the icons into the game.
 
 ## Now
-Real-size pieces without overlap, shelf, loop selection, undo, eraser, El Greco pencil, autofill (whole tiles trimmed with straight cuts), smalti faces from the photos.
+Real-size pieces without overlap, shelf, loop selection, undo, eraser, El Greco pencil, autofill in two looks with grout (tuned on the apple), smalti faces from the photos.
 
 ## Open
-- The owner judges the autofill bad; only its outline rows work reasonably.
+- The owner judges the two looks on the apple; the other drawings are not tuned.
 - Smalti look waits for his judgement; no sounds.
 
 ## Task list
-- Autofill: lay one tile at a time, with a fit check that decides whether it stays or is cut, and how; no needless fragments or wide gaps; compare with `refs/art/`.
-- Pencil line gives the general direction of placement: a leaf is parallel pieces stacked from top to bottom, one stack each side (`refs/pencil-line-leaf.png`).
-- Ask him the cut sizes for glass (now 1.5 cm) and big smalti (now 2.5 cm).
 - Tests.

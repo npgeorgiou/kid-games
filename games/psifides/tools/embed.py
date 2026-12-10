@@ -53,5 +53,12 @@ for ident, f in ICONS.items():
     tag = 'div' if ident == 'hand' else 'button'
     html, n = re.subn(rf'(<{tag}[^>]*id="{ident}"[^>]*>)(?:<!--[^>]*-->)?<svg.*?</svg>', lambda m: f'{m[1]}<!--tools/icons/{f}-->{svg}', html, flags=re.S)
     assert n == 1, ident
+# the look button shows the look in use: long sticks or small squares
+def icon(f):
+    s = (root / 'tools' / 'icons' / f).read_text().strip().replace('#8eef97', 'currentColor')
+    return f'<!--tools/icons/{f}-->' + re.sub(r' (width|height)="16"', '', s)
+two = icon(AT + 'brick_wall.svg') + icon(AT + 'grid_coarse.svg').replace('<svg', '<svg style="display:none"', 1)
+html, n = re.subn(r'(<button[^>]*id="look"[^>]*>).*?(</button>)', lambda m: m[1] + two + m[2], html, flags=re.S)
+assert n == 1, 'look'
 (game / 'psifides.html').write_text(html, encoding='utf-8')
 print('embedded', len(html))

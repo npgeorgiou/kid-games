@@ -43,6 +43,7 @@ button{border:0;padding:0;outline:none;-webkit-tap-highlight-color:transparent;c
 <div id="opts"></div>
 <button class="b" id="fill"><!--tools/icons/at-icons/addons/at-icons/control/magic_wand.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M11.647 6.354 3 15l-2-2 8.646-8.646zM13.269 10.308 15 11l-1.731.691L12.5 14l-.77-2.309L10 11l1.73-.692L12.5 8zM4 5h1v1H4v1H3V6H2V5h1V4h1zM15 3l-2.646 2.646-2-2L13 1zM7 2h1v1H7v1H6V3H5V2h1V1h1z"/></svg></button>
 <button class="b" id="seam"><!--tools/icons/at-icons/addons/at-icons/control/magic_wand.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M11.647 6.354 3 15l-2-2 8.646-8.646zM13.269 10.308 15 11l-1.731.691L12.5 14l-.77-2.309L10 11l1.73-.692L12.5 8zM4 5h1v1H4v1H3V6H2V5h1V4h1zM15 3l-2.646 2.646-2-2L13 1zM7 2h1v1H7v1H6V3H5V2h1V1h1z"/></svg></button>
+<button class="b" id="look"><!--tools/icons/at-icons/addons/at-icons/control/brick_wall.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M4 11v4H2a1 1 0 0 1-1-1v-3zM8 10H1V6h7zM15 10H9V6h6zM4 5H1V2a1 1 0 0 1 1-1h2zM11 5H5V1h6zM14 1a1 1 0 0 1 1 1v3h-3V1zM11 11v4H5v-4zM15 14a1 1 0 0 1-1 1h-2v-4h3z"/></svg><!--tools/icons/at-icons/addons/at-icons/control/grid_coarse.svg--><svg style="display:none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M13 1a2 2 0 0 1 2 2v10a2 2 0 0 1-1.796 1.99L13 15H3l-.204-.01a2 2 0 0 1-1.785-1.786L1 13V3a2 2 0 0 1 2-2zM3 9v4h4V9zm6 0v4h4V9zM3 7h4V3H3zm6 0h4V3H9z"/></svg></button>
 <button class="b" id="pg"><!--tools/icons/at-icons/addons/at-icons/control/image.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M13 1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM3 11v2h10v-2l-2-2-2 2-3-3zm8-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg></button>
 <button class="b" id="undo"><!--tools/icons/at-icons/addons/at-icons/control/arrow_counterclockwise.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M8.458 1.014A7.001 7.001 0 1 1 1.938 11.5a1 1 0 0 1 1.732-1A5 5 0 1 0 3.419 6H5a1 1 0 0 1 0 2H1a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v1.397a7 7 0 0 1 6.458-3.383"/></svg></button>
 <button class="b" id="clear"><!--tools/icons/at-icons/addons/at-icons/control/cross.svg--><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" d="M12.293 2.293a1 1 0 0 1 1.414 1.414L9.414 8l4.293 4.293a1 1 0 1 1-1.414 1.414L8 9.414l-4.293 4.293a1 1 0 1 1-1.414-1.414L6.586 8 2.293 3.707a1 1 0 1 1 1.414-1.414L8 6.586z"/></svg></button>
@@ -1520,12 +1521,17 @@ function rebuildLayer(){for(const S of[PEN.lines,PEN.marks]){S.img.data.fill(0);
   for(const rec of strokes){if(rec.e){PEN.erase=rec.r||.45;const p=rec.pts;eraseAt(p[0][0],p[0][1]);for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(PEN.erase/3))||1;for(let j=1;j<=n;j++)eraseAt(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n)}}
     else{sizePencil(rec.s||13);const l=openLive(rec);for(let i=1;i<rec.pts.length;i++)liveTo(l,rec.pts[i]);closeLive(l)}}PEN.erase=keep;sizePencil(size)}
 
-// ---- autofill, laid as a mosaicist lays it: 1. an area is cut into courses (rows) that follow its outline, the background
-// into two courses round the figures and then level courses; 2. each course is cut across into tesserae, so every piece
-// touches its neighbours with a thin joint; 3. a drawn line gets its own course of black pieces, or the areas on its two
-// sides grow to its middle. The tesserae are cut from the material in hand and laid one after another, quickly.
-const RES=32,CUT={g:[1.5,1.5],s:[1,2],b:[2.5,2.5]},BLACK='#1d1b1a'; // CUT: course height, piece length (cm)
-let fillRun=0;
+// ---- autofill, in one of two looks, each copied from one of the owner's pictures and never mixed.
+// Standard technique: andamento (courses of tesserae that follow the shape) with a grouted joint. The model:
+// 1. a field per shape gives each point a course (v) and a place along it (u); 2. the field is cut into tesserae, crumbs
+// joined to a neighbour, each a straight-cut convex piece; 3. the joints are grouted.
+// Look 0 (refs/art/blocks-and-stripes.jpg): long sticks, dark grout, every shape its own direction and size, colour varying piece by piece.
+// Look 1 (refs/art/colour-bands.jpg): small hand-cut squares in wavy rows, pale grout, colour flowing across a shape.
+const RES=32,BLACK='#1d1b1a',SCALE={s:1,g:1.5,b:2}; // SCALE: how much larger the cut is for the material in hand
+const LOOKS=[{grout:'#2b231d',J:1.3,jit:.05,slant:.09},{grout:'#8d877c',J:1.6,jit:.17,slant:.16}];
+// colours a drawing comes with: a point of the drawing (as parts of its width and height) and the colour of that area
+const PAGE_COLOURS={3:[[.5,.72,'#CC1C36'],[.34,.12,'#BBDD1D'],[.26,.21,'#1DAD4A'],[.575,.265,'#73461B']]};
+let fillRun=0,look=0;
 function areas(){const w=Math.ceil(BWcm*RES),h=BOARD_H*RES,N=w*h,cvs=document.createElement('canvas');cvs.width=w;cvs.height=h;const x=cvs.getContext('2d');x.scale(RES,RES);
   if(guide)x.drawImage(guide,grect[0],grect[1],grect[2],grect[3]);x.drawImage(PEN.lines.cv,0,0,PW/PLP,BOARD_H);const A=x.getImageData(0,0,w,h).data;
   const box=guide?[Math.round(grect[0]*RES),Math.round(grect[1]*RES),Math.round((grect[0]+grect[2])*RES),Math.round((grect[1]+grect[3])*RES)]:[0,0,w,h];
@@ -1535,12 +1541,14 @@ function areas(){const w=Math.ceil(BWcm*RES),h=BOARD_H*RES,N=w*h,cvs=document.cr
     for(let n=0;n<px.length;n++){const i=px[n],cx=i%w,cy=(i/w)|0;if(cx<box[0]+8||cy<box[1]+8||cx>box[2]-9||cy>box[3]-9)open=true;for(const j of[i-1,i+1,i-w,i+w])if(!wall[j]&&!label[j]){label[j]=id;px.push(j)}}
     list.push({id,px,open,near:new Set(),votes:{}})}
   return{w,h,N,line,label,list}}
-function readMarks(m){for(const rec of strokes){if(rec.e||!rec.c)continue;const hits={};let total=0;
+function readMarks(m){if(guide)for(const[u,v,c]of PAGE_COLOURS[guideIdx]||[]){const id=m.label[Math.round((grect[1]+grect[3]*v)*RES)*m.w+Math.round((grect[0]+grect[2]*u)*RES)];if(id)m.list[id-1].votes={[c]:true}}
+  for(const rec of strokes){if(rec.e||!rec.c)continue;const hits={};let total=0;
     for(let i=1;i<=rec.pts.length;i++){const a=rec.pts[i-1],b=rec.pts[i]||a,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*RES/2)||1;for(let j=0;j<n;j++){const X=Math.round((a[0]+(b[0]-a[0])*j/n)*RES),Y=Math.round((a[1]+(b[1]-a[1])*j/n)*RES);if(X<0||Y<0||X>=m.w||Y>=m.h)continue;const id=m.label[Y*m.w+X];if(id){hits[id]=(hits[id]||0)+1;total++}}}
     let len=0;for(let i=1;i<rec.pts.length;i++)len+=Math.hypot(rec.pts[i][0]-rec.pts[i-1][0],rec.pts[i][1]-rec.pts[i-1][1]);
     for(const id in hits)if(hits[id]>=Math.min(16,total*.2)){const a=m.list[id-1];a.votes={[rec.c]:true};if(len>=1.5)a.flow=rec.pts.map(p=>[p[0]*RES,p[1]*RES])}}}
 const familyOf=hex=>FAMS.find(n=>PAL[n].some(r=>r.includes(hex)));
-function shade(hex){const col=(PAL[familyOf(hex)]||[]).find(r=>r.includes(hex)),r=Math.random();return col&&r<.5?col[Math.max(0,Math.min(col.length-1,col.indexOf(hex)+(r<.25?-1:1)))]:hex}
+// the shade some steps along the palette's own ramp from a colour
+function shade(hex,steps){const col=(PAL[familyOf(hex)]||[]).find(r=>r.includes(hex));return col?col[Math.max(0,Math.min(col.length-1,col.indexOf(hex)+steps))]:hex}
 // areas meet across a line: the label spreads into the line pixels from both sides at the same pace
 function spread(m,from){const{w,N,line,label}=m;let front=[];for(let i=0;i<N;i++)if(label[i]&&from.has(label[i]))front.push(i);
   while(front.length){const next=[];for(const i of front)for(const j of[i-1,i+1,i-w,i+w])if(line[j]&&!label[j]){label[j]=label[i];next.push(j)}front=next}}
@@ -1553,32 +1561,11 @@ function chooseColours(m){const warm=c=>{const[r,g,b]=rgb(c);return Math.hypot(r
 function depth(m,group){const{w,N}=m,d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=group[i]?1e6:0;
   for(let i=w+1;i<N-w-1;i++)if(d[i]){const g=group[i],v=j=>group[j]===g?d[j]:0;d[i]=Math.min(d[i],v(i-1)+1,v(i-w)+1,v(i-w-1)+1.414,v(i-w+1)+1.414)}
   for(let i=N-w-2;i>w;i--)if(d[i]){const g=group[i],v=j=>group[j]===g?d[j]:0;d[i]=Math.min(d[i],v(i+1)+1,v(i+w)+1,v(i+w+1)+1.414,v(i+w-1)+1.414)}return d}
-// how an area is laid, by its shape: rows round its outline (rim of them), then straight strips, each W wide of tiles P
-// long. A narrow shape or small round one is all outline rows (a ring takes short pieces). A long shape (a leaf) is one
-// stack, whole tiles lying across it side by side from end to end; a coloured pencil line stacks its area along the line. Any
-// other figure takes an outline row and rows along its length; the background two rows round the figures, then level rows
-function shape(m,g,d,T,full){const{w}=m;let max=0,sx=0,sy=0,x0=1e9,y0=1e9,x1=0,y1=0;for(const i of g.px){const x=i%w,y=(i/w)|0;max=Math.max(max,d[i]);sx+=x;sy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-  const cx=sx/g.px.length,cy=sy/g.px.length;let a=0,b=0,c=0;for(const i of g.px){const x=i%w-cx,y=((i/w)|0)-cy;a+=x*x;b+=x*y;c+=y*y}
-  const t=Math.atan2(2*b,a-c)/2,r=Math.hypot(a-c,2*b),long=Math.sqrt((a+c+r)/Math.max(1,a+c-r)),round=g.px.length/(Math.PI*max*max),narrow=2*max<=T*3.2,ring=holed(m,g.px,x0,y0,x1-x0+1,y1-y0+1);
-  const rows=(rim,field)=>({max,rim,field,L:full,W:T,P:full}),stack=f=>({max,rim:2*max<=full*1.6?0:1,field:{uv:(x,y)=>f.uv(x,y).reverse(),xy:(a,b)=>f.xy(b,a)},L:full,W:T,P:full,whole:true}),outline={max,rim:99,L:full};
-  if(g.level)return rows(2,g.flow?stroked(g.flow):straight(0,0,0));
-  if(g.flow)return stack(stroked(g.flow));
-  if(long>=1.8&&!ring&&2*max>T*1.6)return stack(straight(cx,cy,t));
-  if(narrow)return ring?{...outline,L:full/2}:outline;
-  if(round<=1.15&&max<T*3)return outline;
-  return rows(1,straight(cx,cy,long<1.15?0:t))}
-// strips are measured along (u) and across (v): from a point at an angle, or from a drawn line
-function straight(cx,cy,a){const c=Math.cos(a),s=Math.sin(a);return{uv:(x,y)=>[(x-cx)*c+(y-cy)*s,(y-cy)*c-(x-cx)*s],xy:(u,v)=>[cx+u*c-v*s,cy+u*s+v*c]}}
-// the drawn line is taken in 1 cm stretches, its ends running on
+// a drawn line, taken in 1 cm stretches with its ends running on: [along it, off it] of any point
 function stroked(pts){const P=[pts[0]];for(const p of pts){const q=P[P.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>=RES)P.push(p)}
   const end=pts[pts.length-1];if(P.length<2)P.push(end);else P[P.length-1]=end;
   let s=0;const S=P.slice(1).map((b,i)=>{const a=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,seg={a,s,l,x:(b[0]-a[0])/l,y:(b[1]-a[1])/l,lo:i?0:-1e9,hi:i<P.length-2?l:1e9};s+=l;return seg});
-  return{uv:(x,y)=>{let bd=1e18,u=0,v=0;for(const g of S){const dx=x-g.a[0],dy=y-g.a[1],t=Math.max(g.lo,Math.min(g.hi,dx*g.x+dy*g.y)),ex=dx-g.x*t,ey=dy-g.y*t,d=ex*ex+ey*ey;if(d<bd){bd=d;u=g.s+t;v=Math.sqrt(d)*(g.x*ey-g.y*ex<0?-1:1)}}return[u,v]},
-    xy:(u,v)=>{const g=S.find(g=>u<g.s+g.l)||S[S.length-1],t=u-g.s;return[g.a[0]+g.x*t-g.y*v,g.a[1]+g.y*t+g.x*v]}}}
-function holed(m,px,x0,y0,W,H){const{w}=m,B=W+2,G=new Uint8Array(B*(H+2));for(const i of px)G[(((i/w)|0)-y0+1)*B+i%w-x0+1]=1;const q=[0];G[0]=2;for(let n=0;n<q.length;n++){const i=q[n];for(const j of[i%B?i-1:-1,i%B<B-1?i+1:-1,i-B,i+B])if(G[j]===0){G[j]=2;q.push(j)}}return G.length-q.length-px.length>40}
-// laying as by hand: take a whole tile (or one cut from it), set it along its row, and trim it with straight cuts, as the
-// line tool does, until it lies clear of the area's edge and of the pieces already down. Raster of RES px a cm.
-const J=2; // the joint, px
+  return(x,y)=>{let bd=1e18,u=0,v=0;for(const g of S){const dx=x-g.a[0],dy=y-g.a[1],t=Math.max(g.lo,Math.min(g.hi,dx*g.x+dy*g.y)),ex=dx-g.x*t,ey=dy-g.y*t,d=ex*ex+ey*ey;if(d<bd){bd=d;u=g.s+t;v=Math.sqrt(d)*(g.x*ey-g.y*ex<0?-1:1)}}return[u,v]}}
 // the pixels of a convex piece, grown by some pixels
 function covered(m,P,grow,visit){const{w,h}=m,s=Math.sign(area(P)),H=[];let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9;
   P.forEach((a,i)=>{const b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1]);x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);if(l>1e-6){const nx=s*(b[1]-a[1])/l,ny=-s*(b[0]-a[0])/l;H.push([nx,ny,nx*a[0]+ny*a[1]+grow])}});
@@ -1587,80 +1574,99 @@ function covered(m,P,grow,visit){const{w,h}=m,s=Math.sign(area(P)),H=[];let y0=1
     for(let x=lo;x<=hi;x++)visit(x,y)}}
 // straight cuts, one at a time past the nearest thing in the way, each the one that leaves most of the piece
 function trim(m,P,keep,free){let good=[],bad=[];covered(m,P,0,(x,y)=>(free(y*m.w+x)?good:bad).push([x+.5,y+.5]));
-  for(const[x,y]of P)if(x<0||y<0||x>m.w||y>m.h)bad.push([Math.max(-1,Math.min(m.w+1,x)),Math.max(-1,Math.min(m.h+1,y))]);
   for(let n=0;bad.length&&n<14;n++){let q=null,qd=1e18;for(const p of bad){const d=(p[0]-keep[0])**2+(p[1]-keep[1])**2;if(d<qd){qd=d;q=p}}
     let best=null,most=-1;for(let a=0;a<32;a++){const nx=Math.cos(a*Math.PI/16),ny=Math.sin(a*Math.PI/16);if(nx*(q[0]-keep[0])+ny*(q[1]-keep[1])<.7)continue;const c=nx*q[0]+ny*q[1]-.6;let left=0;for(let i=0;i<good.length;i+=3)if(nx*good[i][0]+ny*good[i][1]<=c)left++;if(left>most){most=left;best=[nx,ny,c]}}
     if(!best)return null;const[nx,ny,c]=best,stays=p=>nx*p[0]+ny*p[1]<=c;P=clipPlane(P,nx,ny,c);good=good.filter(stays);bad=bad.filter(stays);if(P.length<3)return null}
   // no crumbs and no splinters
-  if(bad.length||Math.abs(area(P))<110)return null;
+  if(bad.length||Math.abs(area(P))<90)return null;
   for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>1&&Math.max(...P.map(p=>Math.abs((p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]))/l))<5.5)return null}
   return P}
-// which way the stretch of pixels round one runs, and where its middle is
-function lie(m,i,R,member){const{w,N}=m,x=i%w,y=(i/w)|0;let n=0,sx=0,sy=0,xx=0,yy=0,xy=0;
-  for(let b=-R;b<=R;b+=4)for(let a=-R;a<=R;a+=4){const j=i+b*w+a;if(a*a+b*b>R*R||x+a<0||x+a>=w||j<0||j>=N||!member(j))continue;n++;sx+=a;sy+=b;xx+=a*a;yy+=b*b;xy+=a*b}
-  if(!n)return{t:0,x,y};const mx=sx/n,my=sy/n;return{t:Math.atan2(2*(xy/n-mx*my),xx/n-mx*mx-(yy/n-my*my))/2,x:x+mx,y:y+my}}
-// the tesserae of every group, in the order they are laid; occ holds what is already down
-function lay(m,group,groups,kd,occ,put){const{w,N}=m,d=depth(m,group),T=CUT[kd][0]*RES,full=CUT[kd][1]*RES,course=new Int32Array(N);
-  // the piece a tile of length L gives with its back end at pixel i (or its middle there), running the way t
-  const fit=(g,i,L,t,gap)=>{const free=j=>group[j]===g.id&&!occ[j],x=i%w+.5,y=((i/w)|0)+.5,ux=Math.cos(t),uy=Math.sin(t),back=gap?L/2:2,cx=x+ux*(L/2-back),cy=y+uy*(L/2-back);
-    const inner=Math.floor(y+uy*L*.3)*w+Math.floor(x+ux*L*.3),[kx,ky]=!gap&&free(inner)?[x+ux*L*.3,y+uy*L*.3]:[x,y];
-    const rect=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[cx+ux*a*L/2-uy*b*(T-1)/2,cy+uy*a*L/2+ux*b*(T-1)/2]),P=trim(m,rect,[kx,ky],free);if(!P)return null;const far=Math.max(...P.map(p=>(p[0]-x)*ux+(p[1]-y)*uy));return{g,P,end:[x+ux*(far+J),y+uy*(far+J)]}};
-  const take=c=>{covered(m,c.P,J,(a,b)=>occ[b*w+a]=1);put(c.g,c.P);return c.end};
-  // a strip is cut across into equal slots no longer than a tile; each takes one tile, trimmed only where it must be
-  const strips=(g,S,rest)=>{const left=new Set(rest.filter(i=>!occ[i]));
-    for(const first of rest){if(!left.delete(first))continue;const part=[first];for(let q=0;q<part.length;q++)for(const j of[part[q]-1,part[q]+1,part[q]-w,part[q]+w])if(left.delete(j))part.push(j);
-      const px=part.map(i=>{const[u,v]=S.field.uv(i%w+.5,((i/w)|0)+.5);return{i,u,v}});let v0=1e9,v1=-1e9;for(const p of px){v0=Math.min(v0,p.v);v1=Math.max(v1,p.v)}
-      const n=Math.max(1,Math.ceil((v1-v0)/S.W-.05)),W=Math.max(8,(v1-v0)/n),strip=Array.from({length:n},()=>[]);for(const p of px)strip[Math.min(n-1,Math.floor((p.v-v0)/W))].push(p);
-      strip.forEach((s,k)=>{s.sort((a,b)=>a.u-b.u);const vm=v0+(k+.5)*W,wide=Math.min(W,S.W)/2-1;
-        const bins=new Map();for(const p of s){const b=Math.floor(p.u/2);bins.set(b,(bins.get(b)||0)+1)}
-        const runs=[];for(const[b,c]of bins){if(c<W*.4)continue;const r=runs[runs.length-1];if(r&&b*2-r[1]<=2)r[1]=b*2+2;else runs.push([b*2,b*2+2])}
-        // a stack takes whole tiles and cuts only the last one; elsewhere the slots are equal
-        for(const[a,b]of runs){const full=S.whole&&(b-a)%S.P>T*.5,count=Math.ceil((b-a)/(S.P*(S.whole?1:.9))),step=(b-a)/count,at=j=>j===count?b:full?a+j*S.P:a+j*step+(j&&!S.whole?(Math.random()-.5)*step*.15:0);let u0=a;
-          for(let j=0;j<count;j++){const u1=at(j+1),um=(u0+u1)/2;let keep=null,bd=1e18;for(const p of s)if(!occ[p.i]&&p.u>u0&&p.u<u1){const q=(p.u-um)**2+(p.v-vm)**2;if(q<bd){bd=q;keep=p.i}}
-            if(keep!==null){const P=trim(m,[[u0+1,-wide],[u1-1,-wide],[u1-1,wide],[u0+1,wide]].map(([u,v])=>S.field.xy(u,vm+v)),[keep%w+.5,((keep/w)|0)+.5],j=>group[j]===g.id&&!occ[j]);if(P)take({g,P})}u0=u1}}})}};
-  for(const g of groups){const S=shape(m,g,d,T,full),courses=new Map(),rest=[];
-    for(const i of g.px){let n=Math.floor((d[i]-.5)/T);if(n>=S.rim){rest.push(i);continue}
-      if(n>0&&S.rim===99&&S.max-n*T<T*.45)n--;course[i]=n+1000;
-      if(Math.abs(d[i]-(n+.5)*T)<2){if(!courses.has(n))courses.set(n,[]);courses.get(n).push(i)}
-      else if(d[i]>=4&&d[i]-n*T<T/2&&[1,w,w-1,w+1].some(o=>d[i]>=d[i-3*o]&&d[i]>=d[i+3*o])){const k=5000+n;if(!courses.has(k))courses.set(k,[]);courses.get(k).push(i)}} // a ridge too thin for a row of full width: laid after the rows
-    // along each row, one tile after the other
-    for(const[n,mids]of[...courses].sort((a,b)=>a[0]-b[0])){const row=j=>group[j]===g.id&&course[j]===(n>=5000?n-5000:n)+1000,tried=new Set(),open=i=>!occ[i]&&!tried.has(i);let end=null,t0=0,from=0;
-      // a row runs along the level lines of the outline's distance; on a ridge, along the ridge
-      const at=(x,y)=>x<0||x>=w||y<0||group[y*w+x]!==g.id?0:d[y*w+x];
-      const way=(j,on)=>{const x=j%w,y=(j/w)|0,r=14,gx=at(x+r,y)-at(x-r,y)+at(x+r,y+r/2)-at(x-r,y+r/2)+at(x+r,y-r/2)-at(x-r,y-r/2),gy=at(x,y+r)-at(x,y-r)+at(x+r/2,y+r)-at(x+r/2,y-r)+at(x-r/2,y+r)-at(x-r/2,y-r),t=n<5000&&Math.hypot(gx,gy)>24?Math.atan2(gx,-gy):lie(m,j,T,row).t;return Math.cos(t-on)<0?t+Math.PI:t};
-      for(;;){let i=-1;if(end){let bd=(S.L*1.2)**2;for(const j of mids){if(!open(j))continue;const q=(j%w-end[0])**2+(((j/w)|0)-end[1])**2;if(q<bd){bd=q;i=j}}}
-        if(i<0){end=null;while(from<mids.length&&!open(mids[from]))from++;if(from>=mids.length)break;i=mids[from]}
-        tried.add(i);let L=(g.level?Math.min(S.L,T*1.4):S.L)*(.75+Math.random()*.25), // the rows round the figures bend, so their tiles are cut shorter
-          t=way(i,end?t0:.785);const step=(s,a)=>{const x=Math.round(i%w+Math.cos(a)*s),y=Math.round(((i/w)|0)+Math.sin(a)*s),j=y*w+x;return x>=0&&x<w&&j>=0&&j<N&&row(j)?j:-1};
-        if(!end){const j=step(T/2,t);if(j<0||occ[j])t+=Math.PI} // a new row sets off towards its free side
-        const ahead=step(L,t);if(ahead>=0&&Math.abs(Math.sin(way(ahead,t)-t))>.28)L=Math.max(L/2,T*.8); // a tight bend takes a half
-        const middle=step(L/2,t);if(middle>=0)t=way(middle,t);
-        const c=fit(g,i,L,t,false);end=c&&Math.abs(area(c.P))>=T*Math.min(T,2*d[i])*.4?take(c):null;t0=t}}
-    if(rest.length)strips(g,S,rest)} // small leftovers wait for the holes
-  // what is left between the rows is filled with pieces cut to it, the widest holes first
-  for(const least of[7,5]){const id=new Map(groups.map(g=>[g.id,g])),left=new Int32Array(N);for(let i=0;i<N;i++)if(!occ[i]&&id.has(group[i]))left[i]=group[i];
-    const room=depth(m,left),holes=[];for(let i=0;i<N;i++)if(room[i]>=least)holes.push(i);holes.sort((a,b)=>room[b]-room[a]);
-    for(const i of holes){if(occ[i])continue;const g=id.get(group[i]),here=lie(m,i,Math.round(T*.8),j=>group[j]===g.id&&!occ[j]);let best=null; // turned the way that covers most of the hole
-      for(const turn of[0,1.5708,.7854,-.7854]){const c=fit(g,i,full*(.7+Math.random()*.3),here.t+turn,true);if(c&&(!best||Math.abs(area(c.P))>Math.abs(area(best.P))))best=c}if(best)take(best)}}}
+// the straight-cut piece round a set of pixels: its hull, with corners that hardly stick out nipped off, drawn in by the joint
+function shape(m,px,J){const pts=[],rows=new Map();for(const i of px){const x=i%m.w,y=(i/m.w)|0,r=rows.get(y);if(!r)rows.set(y,[x,x+1]);else{r[0]=Math.min(r[0],x);r[1]=Math.max(r[1],x+1)}}
+  for(const[y,[a,b]]of rows)pts.push([a,y],[a,y+1],[b,y],[b,y+1]);pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+  const half=list=>{const h=[];for(const p of list){while(h.length>1&&side(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}h.pop();return h};
+  let P=[...half(pts),...half(pts.slice().reverse())];
+  while(P.length>4){let k=-1,least=1e9;P.forEach((q,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length],off=Math.abs(side(a,b,q))/(Math.hypot(b[0]-a[0],b[1]-a[1])||1);if(off<least){least=off;k=i}});if(least>(P.length>6?2.4:1.3))break;P.splice(k,1)}
+  const s=Math.sign(area(P));for(let i=0,Q=P.slice();i<Q.length&&P.length>2;i++){const a=Q[i],b=Q[(i+1)%Q.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;const nx=s*(b[1]-a[1])/l,ny=-s*(b[0]-a[0])/l;P=clipPlane(P,nx,ny,nx*a[0]+ny*a[1]-J)}
+  return P.length>2?P:null}
+// numbers that stay the same for the same course and place, 0 to 1
+const noise=(a,b,c)=>{const t=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return t-Math.floor(t)};
+// a field laid in courses W wide of tesserae L long: the course and the place in it of a pixel, as [key, course]
+function courses(uv,W,L,st){return(x,y)=>{const[u,v]=uv(x,y),n=Math.floor(v/W),t=u/L+noise(n,1,0)+(v/W-n-.5)*st.slant*Math.min(1,W/L)*2*(noise(n,2,0)-.5);
+  let k=Math.floor(t);const cut=j=>j+(noise(n,j,3)-.5)*st.jit*2.4+(v/W-n-.5)*(noise(n,j,4)-.5)*st.slant*2;if(t<cut(k))k--;else if(t>=cut(k+1))k++;return[n+','+k,n]}}
+// the field of a shape, by what the shape is: the background lies flat, a long shape (a leaf) is a stack of pieces lying
+// across it, a thin one one course along it, a round one courses that bow with its sides; a coloured pencil line stacks
+// its area along the line
+function field(m,g,st,k,which){const{w}=m,S=SCALE[which]*RES;let sx=0,sy=0,x0=1e9,y0=1e9,x1=0,y1=0,max=0;const d=m.d;
+  for(const i of g.px){const x=i%w,y=(i/w)|0;sx+=x;sy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);max=Math.max(max,d[i])}
+  const cx=sx/g.px.length,cy=sy/g.px.length;let a=0,b=0,c=0;for(const i of g.px){const x=i%w-cx,y=((i/w)|0)-cy;a+=x*x;b+=x*y;c+=y*y}
+  const t=Math.atan2(2*b,a-c)/2,r=Math.hypot(a-c,2*b),long=Math.sqrt((a+c+r)/Math.max(1,a+c-r)),C=Math.cos(t),N=Math.sin(t),axis=(x,y)=>[(x-cx)*C+(y-cy)*N,(y-cy)*C-(x-cx)*N];
+  const W=(k?.95:.8)*S,L=(k?.98:1.7)*S,wave=(u,v)=>k?v+Math.sin(u/(1.7*RES)+v/(4*RES))*.22*S:v;
+  if(g.flow){const f=stroked(g.flow);return{W,L,key:courses((x,y)=>{const[u,v]=f(x,y);return[v,u]},W*.8,L,st)}}
+  if(g.level){if(k)return{W,L,key:courses((x,y)=>[x,wave(x,y)],W,L,st)};
+    // basketweave, as in the first picture: squares of two sticks, lying and standing by turns
+    const B=1.8*S;return{W:B/2,L:B,key:(x,y)=>{const i=Math.floor(x/B),j=Math.floor(y/B),flat=(i+j)&1,h=flat?(y/B-j):(x/B-i),n=h<.5+(noise(i,j,5)-.5)*.16?0:1;return[i+','+j+','+n,j*2+n]}}}
+  if(2*max<=W*1.6)return{W,L,key:courses(axis,Math.max(2*max+4,W*.8),L*(k?1:.8),st)};
+  if(long>=1.7){const wide=2*max+4;return k?{W:W*.85,L,key:courses((x,y)=>{const[u,v]=axis(x,y);return[u,wave(u,v)]},W*.85,L,st)}:{W:W*.75,L:wide,key:courses((x,y)=>{const[u,v]=axis(x,y);return[v+wide/2,u]},W*.75,wide*1.2,{jit:0,slant:.12})}}
+  // round: how wide the shape is at each height, smoothed, gives courses that follow both sides and meet no seam
+  const lo=new Array(y1-y0+1).fill(1e9),hi=new Array(y1-y0+1).fill(-1e9);for(const i of g.px){const x=i%w,y=((i/w)|0)-y0;lo[y]=Math.min(lo[y],x);hi[y]=Math.max(hi[y],x)}
+  const smooth=(f,y)=>{let s=0,n=0;for(let j=Math.max(0,y-48);j<=Math.min(y1-y0,y+48);j++)if(f(j)===f(j)){s+=f(j);n++}return s/n};
+  const mid=lo.map((q,y)=>smooth(j=>lo[j]<1e8?(lo[j]+hi[j])/2:NaN,y)),half=lo.map((q,y)=>smooth(j=>lo[j]<1e8?(hi[j]-lo[j])/2:NaN,y)),H=Math.max(...half);
+  const bow=(x,y)=>{const j=Math.max(0,Math.min(y1-y0,y-y0));return[(x-mid[j])/(H*.12+half[j]*.88),(y-y0)/(y1-y0)]};
+  if(k)return{W,L,key:courses((x,y)=>{const[s,q]=bow(x,y);return[x,y-(y1-y0)*.27*(1-Math.min(1,s*s))*(.4+q*.6)]},W,L,st)};
+  return{W,L,key:courses((x,y)=>{const[s]=bow(x,y);return[y,s*H]},W,L,st)}}
+// the line itself, thinned to one pixel (Zhang-Suen), walked, and cut into pieces across it: one course along every line
+function lineField(m,dark,px,k,which){const{w,N}=m,S=SCALE[which]*RES,on=new Uint8Array(N);for(const i of px)on[i]=1;const ring=i=>[on[i-w],on[i-w+1],on[i+1],on[i+w+1],on[i+w],on[i+w-1],on[i-1],on[i-w-1]];
+  for(let changed=true;changed;){changed=false;for(const step of[0,1]){const gone=[];for(const i of px){if(!on[i])continue;const p=ring(i);let B=0,A=0;for(let j=0;j<8;j++){B+=p[j];if(!p[j]&&p[(j+1)%8])A++}
+        if(B>1&&B<7&&A===1&&!(p[0]&&p[2]&&p[step?6:4])&&!(p[step?0:2]&&p[4]&&p[6]))gone.push(i)}for(const i of gone)on[i]=0;changed=changed||gone.length>0}}
+  const around=[-1,1,-w,w,-w-1,-w+1,w-1,w+1],bones=px.filter(i=>on[i]),next=i=>around.map(o=>i+o).filter(j=>on[j]&&!seen[j]),seen=new Uint8Array(N),paths=[];
+  const walk=s=>{const path=[s];seen[s]=1;for(let i=s;;){const c=next(i);if(!c.length)break;const b=path[Math.max(0,path.length-8)],dx=i%w-b%w,dy=((i/w)|0)-((b/w)|0),on2=j=>((j%w-i%w)*dx+(((j/w)|0)-((i/w)|0))*dy)/Math.hypot(j%w-i%w,((j/w)|0)-((i/w)|0));
+      i=c.sort((p,q)=>on2(q)-on2(p))[0];for(const j of c)if(around.some(o=>i+o===j)&&j!==i&&next(j).length<2)seen[j]=1;path.push(i);seen[i]=1}if(path.length>6)paths.push(path)};
+  for(const i of bones)if(!seen[i]&&next(i).length===1)walk(i);for(const i of bones)if(!seen[i])walk(i);
+  const L=(k?.7:1.15)*S,key=new Array(N),at=new Int32Array(N);let front=[];
+  paths.forEach((p,n)=>{const len=p.length*1.12,count=Math.max(1,Math.round(len/L));p.forEach((i,j)=>{key[i]=n+','+Math.min(count-1,Math.floor(j/p.length*count+(count>1?(noise(n,Math.floor(j/p.length*count),6)-.5)*.2:0)));at[i]=n+1;front.push(i)})});
+  while(front.length){const nx=[];for(const i of front)for(const j of[i-1,i+1,i-w,i+w])if(dark[j]&&!key[j]){key[j]=key[i];at[j]=at[i];nx.push(j)}front=nx}
+  return{W:.7*S,L,key:(x,y)=>{const i=y*w+x;return[key[i]||'x',at[i]]}}}
+// one group cut into its tesserae: the field's cells, each in one piece, crumbs joined to the neighbour they share most with
+function lay(m,group,g,F,st,occ,put){const{w,N}=m,keys=new Map(),band=[];for(const i of g.px){const[k,v]=F.key(i%w,(i/w)|0);keys.set(i,k);band[i]=v}
+  const cell=new Map(),cells=[];for(const s of g.px){if(cell.has(s))continue;const id=cells.length,px=[s],k=keys.get(s);cell.set(s,id);
+    for(let q=0;q<px.length;q++){const i=px[q];for(const j of[i-1,i+1,i-w,i+w])if(group[j]===g.id&&!cell.has(j)&&keys.get(j)===k){cell.set(j,id);px.push(j)}}cells.push({px,band:band[s]})}
+  const full=F.W*F.L;
+  for(const small of[.28,.55])for(const c of cells.map((c,i)=>[c,i]).sort((a,b)=>a[0].px.length-b[0].px.length)){const[a,id]=c;if(!a.px.length||a.px.length>=full*small)continue;
+    const share=new Map();for(const i of a.px)for(const j of[i-1,i+1,i-w,i+w]){const o=cell.get(j);if(o!==undefined&&o!==id&&group[j]===g.id)share.set(o,(share.get(o)||0)+1)}
+    let best=null,most=0;for(const[o,n]of share){const score=n*(cells[o].band===a.band?3:1);if(a.px.length+cells[o].px.length<=full*1.4&&score>most){most=score;best=o}}
+    if(best===null)continue;for(const i of a.px){cell.set(i,best);cells[best].px.push(i)}a.px=[]}
+  const free=i=>group[i]===g.id&&!occ[i];
+  // where one straight-cut piece cannot lie (round a notch of the outline), two halves do
+  const halve=(px,deep)=>{if(deep>2||px.length<220)return;const xs=px.map(i=>i%w),ys=px.map(i=>(i/w)|0),wide=xs.reduce((a,b)=>Math.max(a,b))-xs.reduce((a,b)=>Math.min(a,b))>ys.reduce((a,b)=>Math.max(a,b))-ys.reduce((a,b)=>Math.min(a,b)),at=i=>wide?i%w:(i/w)|0,s=px.slice().sort((a,b)=>at(a)-at(b));take(s.slice(0,s.length>>1),deep+1);take(s.slice(s.length>>1),deep+1)};
+  const take=(px,deep=0)=>{const left=px.filter(free);if(left.length<90)return;let P=shape(m,left,st.J);if(!P)return;let sx=0,sy=0;for(const i of left){sx+=i%w+.5;sy+=((i/w)|0)+.5}
+    let keep=[sx/left.length,sy/left.length];if(!free((keep[1]|0)*w+(keep[0]|0))){const i=left[left.length>>1];keep=[i%w+.5,((i/w)|0)+.5]}
+    P=trim(m,P,keep,free);if(!P||Math.abs(area(P))<left.length*.4){halve(left,deep);return}covered(m,P,st.J*1.5,(x,y)=>occ[y*w+x]=1);put(g,P)};
+  for(const c of cells)if(c.px.length)take(c.px);
+  // holes left where a cut took much away get pieces of their own
+  for(let pass=0;pass<2;pass++){const seen=new Set();for(const s of g.px){if(!free(s)||seen.has(s))continue;const px=[s];seen.add(s);for(let q=0;q<px.length;q++)for(const j of[px[q]-1,px[q]+1,px[q]-w,px[q]+w])if(free(j)&&!seen.has(j)){seen.add(j);px.push(j)}if(px.length>=110)take(px)}}}
 function tessera(k,c,poly){const[cx,cy]=centroid(poly);let long=0,an=0;poly.forEach((q,i)=>{const r=poly[(i+1)%poly.length],l=Math.hypot(r[0]-q[0],r[1]-q[1]);if(l>long){long=l;an=Math.atan2(r[1]-q[1],r[0]-q[0])}});
   let u=0,v=0;for(const q of poly){const dx=q[0]-cx,dy=q[1]-cy;u=Math.max(u,Math.abs(dx*Math.cos(an)+dy*Math.sin(an)));v=Math.max(v,Math.abs(dy*Math.cos(an)-dx*Math.sin(an)))}
-  return{k,c:c===BLACK?c:shade(c),fam:familyOf(c)||'Greys',tilt:(Math.random()-.5)*.22,p:poly,ax:cx,ay:cy,r:an,ox:k==='g'?150+Math.random()*300:Math.random()*400,oy:k==='g'?150+Math.random()*500:Math.random()*512,zone:'board',auto:true,t:[u*2.15,v*2.15]}}
-function plan(black,hand){const m=areas();readMarks(m);const kd=kind,{N,line,label}=m;
+  return{k,c,fam:familyOf(c)||'Greys',tilt:(Math.random()-.5)*.2,p:poly,ax:cx,ay:cy,r:an,ox:k==='g'?150+Math.random()*300:Math.random()*400,oy:k==='g'?150+Math.random()*500:Math.random()*512,zone:'board',auto:true,t:[u*2.15,v*2.15],gr:LOOKS[look].grout}}
+function plan(black,hand){const m=areas();readMarks(m);const kd=kind,k=look,st=LOOKS[k],{w,N,line,label}=m;
   const filled=m.list.filter(a=>a.px.length>=40&&(guide||!a.open||Object.keys(a.votes).length)),ids=new Set(filled.map(a=>a.id));
   if(!black)spread(m,ids);chooseColours(m);
-  const out=[],occ=new Uint8Array(N),put=(g,P)=>out.push(tessera(kd,g.c,P.map(v=>[v[0]/RES,v[1]/RES])));
-  for(const o of hand)covered(m,o.p.map(v=>[v[0]*RES,v[1]*RES]),J,(x,y)=>occ[y*m.w+x]=1);
+  const out=[],occ=new Uint8Array(N),put=(g,P)=>{const Q=P.map(v=>[v[0]/RES,v[1]/RES]);let c=g.c;
+    if(c!==BLACK){const[x,y]=centroid(P);c=shade(c,k?Math.round((x-g.cx+y-g.cy)/g.size*2+(Math.random()-.5)*2.1):Math.floor(Math.random()*3)-1)}out.push(tessera(kd,c,Q))};
+  for(const o of hand)covered(m,o.p.map(v=>[v[0]*RES,v[1]*RES]),st.J*1.5,(x,y)=>occ[y*w+x]=1);
   const dark=new Int32Array(N),darkPx=[];for(let i=0;i<N;i++)if(line[i]&&(black||!label[i]))dark[i]=1;
-  for(let pass=0;pass<2;pass++){const rim=[];for(let i=m.w;i<N-m.w;i++)if(!dark[i]&&(dark[i-1]||dark[i+1]||dark[i-m.w]||dark[i+m.w]))rim.push(i);for(const i of rim)dark[i]=1}
+  for(let pass=0;pass<2;pass++){const rim=[];for(let i=w;i<N-w;i++)if(!dark[i]&&(dark[i-1]||dark[i+1]||dark[i-w]||dark[i+w]))rim.push(i);for(const i of rim)dark[i]=1}
   for(let i=0;i<N;i++)if(dark[i])darkPx.push(i);
-  if(darkPx.length)lay(m,dark,[{px:darkPx,c:BLACK,id:1}],kd,occ,put);
+  if(darkPx.length)lay(m,dark,{px:darkPx,c:BLACK,id:1},lineField(m,dark,darkPx,k,kd),st,occ,put);
   const group=new Int32Array(N),groups=filled.map(a=>({px:[],c:a.c,level:a.open,flow:a.flow,id:a.id})),of=new Map(groups.map(g=>[g.id,g]));
   for(let i=0;i<N;i++)if(of.has(label[i])&&!dark[i]){group[i]=label[i];of.get(label[i]).px.push(i)}
-  lay(m,group,groups.filter(g=>g.px.length),kd,occ,put);return out}
+  m.d=depth(m,group);
+  for(const g of groups.filter(g=>g.px.length)){let x=0,y=0;for(const i of g.px){x+=i%w;y+=(i/w)|0}g.cx=x/g.px.length;g.cy=y/g.px.length;g.size=Math.sqrt(g.px.length);lay(m,group,g,field(m,g,st,k,kd),st,occ,put)}
+  return out}
 function autofill(black){if(!guide&&!strokes.length)return;endStroke();snap();const run=++fillRun;pieces=pieces.filter(p=>!p.auto);sel=[];hideSend();
   const hand=pieces.slice(),queue=plan(black,hand.filter(o=>o.zone==='board')),per=Math.max(4,Math.ceil(queue.length/90));let at=0;
   // only the new pieces are painted on each frame, so the laying keeps its speed
-  const lay=()=>{if(run!==fillRun)return;const next=queue.slice(at,at+=per);pieces.push(...next);inZone('board',k=>{drawSides(next);for(const pc of next)drawPiece(pc,k)});if(at<queue.length)requestAnimationFrame(lay);else{render();save()}};render();lay()}
+  const lay=()=>{if(run!==fillRun)return;const next=queue.slice(at,at+=per);pieces.push(...next);inZone('board',k=>{for(const pc of next)drawPiece(pc,k)});if(at<queue.length)requestAnimationFrame(lay);else{render();save()}};render();lay()}
 
 // ---- drawing
 function path(p){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath()}
@@ -1690,7 +1696,8 @@ function drawPiece(pc,k){const res=Math.min(220,k*dpr);let s=sprites.get(pc.p);
     const x=cvs.getContext('2d');x.scale(res,res);x.translate(pad-a,pad-b);paintPiece(x,pc,res/dpr);s={res,c:pc.c,cv:cvs,dx:a-pad-pc.p[0][0],dy:b-pad-pc.p[0][1]};sprites.set(pc.p,s)}
   ctx.drawImage(s.cv,pc.p[0][0]+s.dx,pc.p[0][1]+s.dy,s.cv.width/res,s.cv.height/res)}
 // the thickness of the smalti, drawn under all faces so it never lies on a neighbour
-function drawSides(list){ctx.fillStyle='rgba(30,20,10,.55)';for(const pc of list)if(pc.k!=='g'){ctx.save();ctx.translate(.06,.1);path(pc.p);ctx.fill();ctx.restore()}}
+function drawSides(list){ctx.lineJoin='round';ctx.lineWidth=.3;for(const pc of list)if(pc.gr){path(pc.p);ctx.fillStyle=ctx.strokeStyle=pc.gr;ctx.fill();ctx.stroke()}
+  ctx.fillStyle='rgba(30,20,10,.55)';for(const pc of list)if(pc.k!=='g'){ctx.save();ctx.translate(.06,.1);path(pc.p);ctx.fill();ctx.restore()}}
 function inZone(zone,fn){const t=Z(zone);ctx.save();ctx.setTransform(dpr*t.k,0,0,dpr*t.k,dpr*t.ox,dpr*t.oy);fn(t.k);ctx.restore()}
 function thumbs(list,x,y,w,h,umax){let mx=0;for(const p of list){const xs=p.p.map(q=>q[0]),ys=p.p.map(q=>q[1]);mx=Math.max(mx,Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))}const cols=Math.min(4,Math.max(1,list.length)),cw=w/cols,u=Math.min(umax,cw*.85/mx);
  list.slice(0,12).forEach((p,i)=>{const c=centroid(p.p),px=x+(i%cols+.5)*cw,py=y+(Math.floor(i/cols)+.5)*cw;if(py>y+h)return;ctx.save();ctx.setTransform(dpr*u,0,0,dpr*u,dpr*(px-c[0]*u),dpr*(py-c[1]*u));drawPiece(p,u);ctx.restore()})}
@@ -1711,10 +1718,10 @@ addEventListener('resize',layout);
 function placeGuide(){if(!guide)return;const s=Math.min((BWcm-2)/guide.width,(BOARD_H-2)/guide.height),w=guide.width*s,h=guide.height*s;grect=[(BWcm-w)/2,(BOARD_H-h)/2,w,h]}
 
 // ---- undo and save
-function state(){return JSON.stringify({pieces:pieces.map(p=>({...p,vx:0,vy:0})),strokes,guideIdx,shW})}
+function state(){return JSON.stringify({pieces:pieces.map(p=>({...p,vx:0,vy:0})),strokes,guideIdx,shW,look})}
 function snap(){undoStack.push(state());if(undoStack.length>60)undoStack.shift()}
 function save(){try{localStorage.setItem('psifides3',state())}catch(e){}}
-function load(s){fillRun++;const d=JSON.parse(s);pieces=d.pieces;strokes=d.strokes;shW=d.shW||shW;rebuildLayer();sel=[];hideSend();setGuide(d.guideIdx)}
+function load(s){fillRun++;const d=JSON.parse(s);pieces=d.pieces;strokes=d.strokes;shW=d.shW||shW;setLook(d.look||0);rebuildLayer();sel=[];hideSend();setGuide(d.guideIdx)}
 function undo(){if(undoStack.length){load(undoStack.pop());render();save()}}
 addEventListener('keydown',e=>{if(e.ctrlKey&&(e.key==='z'||e.key==='Z')){e.preventDefault();undo()}});
 
@@ -1771,7 +1778,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
 function compAt(x,y){const gap=6,cw=(SR.w-gap*4)/5,rh=(SR.h-gap*2)/3;for(let i=0;i<FAMS.length;i++){const cx=SR.x+(i%5)*(cw+gap),cy=SR.y+Math.floor(i/5)*(rh+gap);if(x>=cx&&x<cx+cw&&y>=cy&&y<cy+rh)return i}return-1}
 function openAir(i){const fam=FAMS[i],items=pieces.filter(p=>p.zone==='store'&&p.fam===fam);if(!items.length)return;const cell=150,cols=Math.min(items.length,Math.max(1,Math.floor((W-300)/cell))),rows=Math.ceil(items.length/cols),x0=(W-cols*cell)/2,y0=(H-rows*cell)/2;
  air={fam,rects:items.map((pc,j)=>{const xs=pc.p.map(q=>q[0]),ys=pc.p.map(q=>q[1]),m=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)),u=Math.min(pxB,(cell-30)/m),c=centroid(pc.p),x=x0+(j%cols+.5)*cell,y=y0+(Math.floor(j/cols)+.5)*cell;return{pc,u,c,x,y,hull:pc.p.map(q=>[x+(q[0]-c[0])*u,y+(q[1]-c[1])*u])}})};render()}
-function startDrag(pc,off,orig){snap();const i=pieces.indexOf(pc);if(i>=0)pieces.splice(i,1);pieces.push(pc);drag={pc,off,orig,free:!valid(pc),toStore:false}}
+function startDrag(pc,off,orig){snap();delete pc.gr;const i=pieces.indexOf(pc);if(i>=0)pieces.splice(i,1);pieces.push(pc);drag={pc,off,orig,free:!valid(pc),toStore:false}}
 addEventListener('pointermove',e=>{const pt=ptrs.get(e.pointerId);if(pt){pt.x=e.clientX;pt.y=e.clientY}
  if(famDrag&&e.pointerId===famDrag.id){const dx=famDrag.x0-e.clientX;if(dx>8&&!famDrag.moved){famDrag.moved=true;openFamily(famDrag.n,false)}if(famDrag.moved)$('drawer').style.width=Math.max(0,Math.min(+$('drawer').dataset.full,dx))+'px';return}
  if(tileDrag&&e.pointerId===tileDrag.id&&!drag&&Math.hypot(e.clientX-tileDrag.x0,e.clientY-tileDrag.y0)>8){const td=tileDrag;closeDrawer();const zone=zoneAt(e.clientX,e.clientY),z=zone==='work'||zone==='store'?'work':'board',[x,y]=toCm(z,e.clientX,e.clientY),pc=spawn(td.k,td.hex,td.fam,x,y);pc.zone=z;startDrag(pc,[0,0],null)}
@@ -1822,6 +1829,8 @@ function setTool(t){tool=t;$('pen').classList.toggle('on',t==='pen');$('ers').cl
   if(t==='pen'){dot(!PEN.color,22,'#8a8a92',()=>{PEN.color=null;setTool('pen')});if(PEN.color)dot(true,22,PEN.color,()=>{});PENCILS.forEach((r,i)=>dot(r===PEN.size,6+i*7,null,()=>{sizePencil(r);setTool('pen')}))}}
 $('pen').onclick=()=>setTool(tool==='pen'?'none':'pen');
 $('ers').onclick=()=>setTool(tool==='ers'?'none':'ers');
+function setLook(i){look=i;$('look').children[0].style.display=i?'none':'';$('look').children[1].style.display=i?'':'none'}
+$('look').onclick=()=>{setLook(1-look);save()};
 $('fill').onclick=()=>autofill(true);
 $('seam').onclick=()=>autofill(false);
 $('undo').onclick=undo;

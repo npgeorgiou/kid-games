@@ -1,2 +1,2 @@
-- Autofill pieces are tiles trimmed with straight cuts; never trace pixel patches (zig-zag edges, oversized pieces).
-- Never lay rings into the middle of a large shape (crumbs and wide gaps).
+- Autofill pieces are straight-cut convex pieces; never trace pixel patches (zig-zag edges).
+- Each look keeps its own rows, sizes and grout; never mix them.
