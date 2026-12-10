@@ -29,4 +29,5 @@ Real-size pieces without overlap, shelf, loop selection, undo, eraser, El Greco 
 - Smalti look waits for his judgement; no sounds.
 
 ## Task list
+- Agree with him the names and rules of the two autofill looks from `refs/art/`, then build them one at a time on the apple.
 - Tests.
