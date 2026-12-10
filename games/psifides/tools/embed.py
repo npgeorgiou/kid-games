@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Embed into psifides.html: the smalti faces cut from the owner's ruler photos (refs/), El Greco's Krita brush core and
+"""Embed into psifides.html: the smalti faces cut from the owner's ruler photos (refs/tesserae/), El Greco's Krita brush core and
 its 4B pencil, and the button icons from tools/icons. Run after changing any of these."""
 import base64, io, json, pathlib, re, runpy, subprocess
 from PIL import Image, ImageFilter, ImageStat, ImageOps
@@ -19,7 +19,7 @@ OPAQUE = [('blue', 450, 24, 560, 90), ('blue', 614, 350, 740, 412), ('blue', 524
 CLEAR = [('blue', 538, 480, 654, 554), ('green', 540, 776, 646, 836), ('green', 117, 192, 168, 283), ('green', 588, 364, 648, 494),
          ('green', 92, 294, 196, 346), ('blue', 44, 440, 180, 500)]
 FW, FH = 220, 110
-photos = {n: Image.open(game / 'refs' / f'smalti-{n}-ruler.webp').convert('L') for n in ('blue', 'green')}
+photos = {n: Image.open(game / 'refs' / 'tesserae' / f'smalti-{n}-ruler.webp').convert('L') for n in ('blue', 'green')}
 faces, glints = Image.new('L', (FW, FH * len(OPAQUE + CLEAR))), Image.new('L', (FW, FH * len(OPAQUE + CLEAR)))
 for i, (n, *box) in enumerate(OPAQUE + CLEAR):
     k = photos[n].width / 1000
