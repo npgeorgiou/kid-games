@@ -47,7 +47,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 ## Delivering
 
 1. Look first: screenshot what changed at his screen size and check it against the UI checklist.
-2. Send him the reply and the changed HTML files first, before any commit or push. He never waits for git: a push (its check can take 20+ minutes) is started in the background (`nohup git push > /tmp/push.log 2>&1 &`), never watched, polled or mentioned unless it fails; his answer never depends on it.
+2. Send him the reply and the changed HTML files first, before any commit or push. He never waits for git: a push (its check can take 20+ minutes) is started after that, and the last message of every reply says whether it was pushed (yes, no, or still running).
 3. Then one commit per message of his, pushed straight to `main`. If the push check refuses, fix and push again.
 4. Never ask him about code or git; find the cheapest way that works.
 5. Scheduled tasks you create must be able to push. Their prompt must say: attach npgeorgiou/kid-games with `add_repo` using push access (on refusal, clone and still push), run `git config core.hooksPath .githooks`, commit, and push straight to `main` with `git -c push.negotiate=true push origin main`. Never write "read access is enough" or "do not push" unless he asks for that.
@@ -56,6 +56,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 
 - English, game terms only (pieces, hand, button, map, what he sees), never code names.
 - Finish in the same reply: when you find why your own proposal is wrong, send the fixed proposal with it, not the analysis alone. Never make him send another message for work you could already do; send results, not findings or reasoning.
+- Always say whether you pushed.
 - Short: one line per item (what changed, the answer, or the question). No causes, explanations, logs, recaps or offers unless he asks. Answer every point of his message, in his numbering, each in a line.
 - Silent while working: nothing between his message and the end except answers to his questions and a question that blocks the work.
 - A design doc for his review is sent as a one-screen summary, one line per row, never the full doc; the full doc stays in the repo.
