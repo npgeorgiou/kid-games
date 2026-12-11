@@ -671,10 +671,9 @@ function refresh() {
   updateCursor();
   if (modeBtn.classList.contains('hide') === !!outline.id) { modeBtn.classList.toggle('hide', !outline.id); layout(); return; } // the modes button only on a picture with an outline page (layout refreshes again)
   if (st.color !== 'pick') { related = relatedTo(colorOf(st.color)); if (master !== colorOf(st.color)) newMaster(colorOf(st.color)); } // owner 7 Dec: a palette colour is the master and sets the harmonies
-  const extraAt = st.color === 'pick' ? related.indexOf(st.picked) : -1; // the chosen related colour, if the chosen colour is one of them
-  const t = st.tool;
+  const t = st.tool; // the colour column's ring is on the box of the master colour, so it stays through lighter and darker steps
   for (const o of buttons) { if (o.inPop || o.inGal) continue; const id = o.b.dataset.id;
-    o.b.classList.toggle('on', id === toolId(t) || id === 'color-' + st.color || id === 'extra-' + extraAt || (id === 'pick' && (st.color === 'pick' || st.picking)) || (id === 'guide' && guide.src && guide.on)); }
+    o.b.classList.toggle('on', id === toolId(t) || (o.b.parentNode === bottom && (id.startsWith('color-') ? colorOf(+id.slice(6)) : related[+id.slice(6)]) === master) || (id === 'pick' && (st.color === 'pick' || st.picking)) || (id === 'guide' && guide.src && guide.on)); }
   for (let i = buttons.length - 1; i >= 0; i--) if (!buttons[i].b.isConnected) buttons.splice(i, 1); // gallery buttons gone with the gallery
   buttons.find((o) => o.b === sizeBtn).draw = sizeDraw(st.size);
   sizePots();

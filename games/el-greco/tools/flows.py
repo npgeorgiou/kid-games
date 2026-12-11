@@ -210,6 +210,8 @@ def f_related_colours(q):  # owner 7 Dec: under the palette button, one lightnes
     before = [a['c'] for a in sw[1:]]
     lighter = sw[0]['up']
     tap_half(q, 'steps', True)
+    ringed = lambda: q.evaluate("()=>[...document.querySelectorAll('[data-id^=color-].on,[data-id^=extra-].on')].map(e=>e.dataset.id)")
+    if ringed() != ['color-6']: bad.append('after a step the ring is on %s, not the palette colour tapped' % ringed())  # owner 11 Dec: the clicked box keeps its ring through lighter and darker
     now = q.evaluate("()=>__cb.color()")
     if max(abs(a - b) for a, b in zip(now, lighter)) > 2: bad.append('a tap on the lighter half did not choose its colour: %s, not %s' % (now, lighter))
     after = extras_dom(q)
@@ -220,6 +222,8 @@ def f_related_colours(q):  # owner 7 Dec: under the palette button, one lightnes
     if max(abs(a - b) for a, b in zip(now, before[2])) > 2: bad.append('a tap on a harmony did not choose it: %s, not %s' % (now, before[2]))
     if [a['c'] for a in extras_dom(q)[1:]] != before: bad.append('the harmony colours changed after a tap on one of them')
     if 'on' not in q.evaluate("()=>document.querySelector('[data-id=extra-2]').className").split(): bad.append('the chosen harmony has no ring')
+    tap_half(q, 'steps', False)
+    if ringed() != ['extra-2']: bad.append('after a step the ring is on %s, not the harmony tapped' % ringed())
     tap(q, 'color-2'); time.sleep(0.2)
     if [a['c'] for a in extras_dom(q)[1:]] == before: bad.append('the harmonies did not change with a palette colour')
     for colour, lighter in (('color-4', True), ('color-4', False), ('color-9', True), ('color-9', False)):  # owner 7 Dec: Basic's yellow showed no lighter shades; every colour has four steps each way, each one lighter (darker) than the last
