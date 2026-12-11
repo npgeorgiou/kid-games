@@ -1032,6 +1032,7 @@ const KritaBrush = (() => {
       },
     };
   }
+  const TAKE = { RATE: 0.004, SURFACE: 0.3 };  // per pixel the brush moves; a band of other paint 75 px wide turns its colour about halfway (by eye); the outer 0.3 of its paint mixes
   function smudgeOp(s, target, assets, stroke) {  // KisColorSmudgeOp with KisColorSmudgeStrategyMaskLegacy, worked in a precise (float) copy of the layer
     // The precise copy holds each pixel as Mixbox's latent (its pigments, what they miss) and alpha, made the first time the stroke touches the pixel:
     // every blend below is then a straight blend of latents, which is how Mixbox mixes, and a changed pixel goes back to 8-bit colour once each time the paper is shown (flush).
@@ -1044,6 +1045,8 @@ const KritaBrush = (() => {
     // 1. The opacity (the bucket) is the whole stroke's, as Krita's opacity slider gives a stroke (owner 4 Dec: "not per dab"): the stroke is worked at full
     //    opacity and laid over the paint before it at the most opacity it reached at each pixel.
     // 2. Over clean paper the brush lays its colour (owner 1 Dec: wet brushes painted nothing).
+    // 3. The brush takes up the paint it passes through, mixed as pigment, so its colour turns with it (two-way paint transfer, as ArtRage and Rebelle do it).
+    // The brush reaches only paint inside the stroke's area (stroke.within, a locked outline area): paint of another area is never smeared or taken up.
     const PL = stroke.brushPaint ||= (() => { const l = new Float32Array(7); latentOf(target.color.map(v => v / 255), 1, l, 0); return l; })();  // the brush's colour
     const cover = stroke.cover ||= new Float32Array(W * H), shownP = new Float32Array(7);  // 1. the most opacity the stroke reached at each pixel
     let lastCenter = null;
@@ -1067,7 +1070,8 @@ const KritaBrush = (() => {
       }
       return p * 7;
     };
-    const read = (X, Y, out, o) => { if (X < 0 || Y < 0 || X >= W || Y >= H) { out.fill(0, o, o + 7); return; } const q = at(X, Y); for (let k = 0; k < 7; k++) out[o + k] = LP[q + k]; };
+    const within = stroke.within;
+    const read = (X, Y, out, o) => { if (X < 0 || Y < 0 || X >= W || Y >= H || (within && !within[Y * W + X])) { out.fill(0, o, o + 7); return; } const q = at(X, Y); for (let k = 0; k < 7; k++) out[o + k] = LP[q + k]; };
     const lerp = (A, a, B, b, t) => { for (let k = 0; k < 6; k++) A[a + k] += (B[b + k] - A[a + k]) * t; };
     const overF = (A, a, B, b, sa) => {  // KoCompositeOpOver in float: B over A at sa
       if (sa <= 0) return; const da = A[a + 6];
@@ -1088,6 +1092,17 @@ const KritaBrush = (() => {
       mixed(); const prev = Float32Array.from(out); let left = n - minSamples;
       while (left > 0) { const batch = Math.min(left, 16); for (let i = 0; i < batch; i++) sample(); mixed(); let diff = 0; for (let k = 0; k < 7; k++) { diff = Math.max(diff, Math.abs(out[k] - prev[k])); prev[k] = out[k]; } if (diff * 255 <= 2) break; left -= batch; }
     }
+    function take(x, y, dab, run) {  // part 3: the brush takes up the paint that was under the dab before this stroke
+      const sum = new Float64Array(7); let w = 0;
+      for (let j = 0; j < dab.h; j++) for (let i = 0; i < dab.w; i++) {
+        const a = dab.a[j * dab.w + i], X = x + i, Y = y + j; if (!a || X < 0 || Y < 0 || X >= W || Y >= H || (within && !within[Y * W + X])) continue;
+        const q = at(X, Y), m = a / 255 * before[q + 6]; if (!m) continue;
+        for (let k = 0; k < 6; k++) sum[k] += before[q + k] * m; w += m;
+      }
+      if (!w) return;
+      const got = Math.min(1, w / (dab.w * dab.h)) * (1 - Math.exp(-TAKE.RATE * run)), share = got / (TAKE.SURFACE + got);
+      for (let k = 0; k < 6; k++) PL[k] += (sum[k] / w - PL[k]) * share;
+    }
     let blend = new Float32Array(0);
     return {
       flush,
@@ -1106,13 +1121,14 @@ const KritaBrush = (() => {
         const { x, y, dab } = fetch(d, pos, info, 1), center = [x + dab.w / 2, y + dab.h / 2], n = dab.w * dab.h;
         if (!lastCenter) { lastCenter = center; return spacing; }
         const src = { x: x + Math.round(lastCenter[0] - center[0]), y: y + Math.round(lastCenter[1] - center[1]) };
-        lastCenter = center;
+        const run = Math.hypot(center[0] - lastCenter[0], center[1] - lastCenter[1]) + 1e-6; lastCenter = center;  // how far the brush moved since the last dab
         const colorRate = sm.colorRate.on ? sizeLike(sm.colorRate, info) : 0, smudgeRate = sm.rate.on ? sizeLike(sm.rate, info) : 1, maxSmudge = sm.rate.value, opacity = sizeLike(s.opacity, info);
         // Krita 5's new engine (SmudgeRateUseNewEngine, KisColorSmudgeStrategyBase::blendBrush): the paint under the dab, the smeared paint over it at the smudge
         // rate, the fresh paint over that at the colour rate squared, all copied through the mask; the legacy engine copies at the smudge rate instead
         const fresh = sm.newEngine, clamp1 = v => Math.min(1, Math.max(0, v));
         const crOpacity = clamp1(fresh ? colorRate * colorRate : Math.max(1 - maxSmudge, 0.2) * colorRate), finalOpacity = fresh ? 1 : clamp1(smudgeRate);  // opacity: the stroke's (1)  // opacity: once per stroke (3)
         const smear = clamp1((sm.dulling ? 0.8 : 1) * smudgeRate);
+        take(x, y, dab, run);
         // 2. The paper is clean paper, not a hole: where the brush passes over nothing it lays its colour; the smear lies over that, and the fresh paint (colour rate) over both.
         const mixIn = crOpacity, under = new Float32Array(7);
         const onBrush = (out, o, src, so) => {
@@ -1269,7 +1285,7 @@ const KritaBrush = (() => {
     if (n > 0 && t < 1) { const i = Math.floor(t * n), w = SPEED_CURVE.climb; t = (i + smooth(Math.min(1, Math.max(0, (t * n - i - (1 - w) / 2) / w)))) / n; }
     return 1 - (1 - SPEED_CURVE.low) * smooth(t);
   }
-  function stroke(layer, s, color, assets, pressure = 1, reach = null) {  // reach: px the speed is measured over, if not the speed settings' (the game's fill has its own)
+  function stroke(layer, s, color, assets, pressure = 1, reach = null, within = null) {  // reach: px the speed is measured over, if not the speed settings' (the game's fill has its own)
     const W = layer.width, H = layer.height, L = layer.data, dirty = [W, H, -1, -1], dirtyRows = new Int32Array(H * 2).fill(-1);  // the box changed since last shown, and each row's changed [first, last] pixel
     const markRow = (y, x0, x1) => {
       if (y < 0 || y >= H || x1 < x0) return; const r = y * 2;
@@ -1281,7 +1297,7 @@ const KritaBrush = (() => {
     let speed = null;  // px a second, smoothed over the last `reach` px the finger went (the test browser and a touchscreen send very different numbers of moves); the first move sets it, so a stroke does not start as a still finger
     const speedPressure = (d, dt) => { if (d && dt > 0) { const v = Math.min(d / dt * 1000, 20000); speed = speed === null ? v : speed + (v - speed) * (1 - Math.exp(-d / (reach || SPEED_CURVE.reach))); }
       return pressureAt(speed || 0); };
-    const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed };
+    const shared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed, within };
     const wash = (s.wash || s.dye) && !s.spray;  // a wash stroke paints on a stroke layer first (indirect painting); spray and smudge paint on the layer; dye always (its passes are counted there: owner 2 Dec, every marker)
     const strokeLayer = wash ? new Uint8ClampedArray(W * H * 4) : null, maskLayer = wash && s.masking ? new Uint8Array(W * H) : null;  // the mask: alpha only (KisMaskingBrushRenderer's Alpha8 device)
     const passes = wash && s.dye ? dyePasses(W, H, u8(s.opacity.value)) : null;
@@ -1289,7 +1305,7 @@ const KritaBrush = (() => {
     const layerOpacity = u8(s.opacity.value);  // the stroke layer goes on the layer at the preset's opacity
     const painters = [painterOf(s, { data: wash ? strokeLayer : L, W, H, color, mode: wash ? 'wash' : s.compositeOp, indirect: wash, passes, dirty: markDirty }, assets, shared)];
     if (maskLayer) {  // the masking brush: its own preset, white dabs in wash mode on the mask, sized from the main brush (createMaskingSettings)
-      const ms = s.masking.settings, mshared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed };
+      const ms = s.masking.settings, mshared = { random: {}, texOff: [], latent: null, made: null, before: null, pressure, bySpeed, within };
       if (s.masking.useMasterSize) {
         const main = s.tip.type === 'auto_brush' ? s.tip.gen.diameter : (assets[s.tip.file].gih ? assets[s.tip.file].gih.cells[0].w : (assets[s.tip.file].gbr || assets[s.tip.file].image).w) * s.tip.scale;
         const size = Math.min(1000, s.masking.coeff * main);
@@ -1834,7 +1850,7 @@ function startStroke(p, at, sameStep, id = 'fill') { // sameStep: one undo step 
   if (undoing || !brushReady()) return false;
   if (!strokes.size) { if (!sameStep) newEntry(); kept.set(layer.data); keptH = layer.data.height ? layer.data.height.slice() : null; } // part 3
   useStrength();
-  const s = KritaBrush.stroke(layer, brush, colorOf(st.color).map((v) => Math.round(v * 255)), assets, 'speed', id === 'fill' ? HAND.reach : null); // the fill measures its speed over its own short stretch, so it presses harder at each turn
+  const s = KritaBrush.stroke(layer, brush, colorOf(st.color).map((v) => Math.round(v * 255)), assets, 'speed', id === 'fill' ? HAND.reach : null, clip && clip === outline.mask ? outline.own : clip); // the fill measures its speed over its own short stretch, so it presses harder at each turn
   s.down(p.x, p.y, at, null); strokes.set(id, { s, queued: [], pts: [[p.x, p.y, at]], lifted: false, clip, box: null }); clip = null; return true;
 }
 // Between the finger's points the stroke follows a smooth curve through every one of them, not straight lines (owner 8 Dec: circles came out as polygons),
@@ -2405,8 +2421,10 @@ function areaAt(p) { // the area under a point; on a line: the nearest area with
 function lockArea(a) { // part 3: the mask becomes area a (made only when a different area is locked); on no area it paints nothing
   if (outline.maskFor !== a) {
     const { area, line, box } = outline, m = new Uint8Array(CW * CH), b = box[a];
+    outline.own = m;
     if (a) {
       for (let Y = b[1]; Y <= b[3]; Y++) for (let X = b[0]; X <= b[2]; X++) if (area[Y * CW + X] === a) m[Y * CW + X] = 255;
+      outline.own = m.slice(); // the area without the pixels under its lines: all a wet brush may take paint from (the next area's paint lies under the same lines)
       for (let g = 0; g < UNDER_LINE; g++) { const add = []; // reach under the lines next to the area
         for (let Y = Math.max(0, b[1] - g - 1); Y <= Math.min(CH - 1, b[3] + g + 1); Y++) for (let X = Math.max(0, b[0] - g - 1); X <= Math.min(CW - 1, b[2] + g + 1); X++) {
           const k = Y * CW + X; if (m[k] || !line[k]) continue;

@@ -901,6 +901,13 @@ def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anyw
     report(painted(q, xa, y) and not painted(q, xb, y), 'outline, stay in the area: a stroke paints only the area it starts in',
            'start area painted %s, other area painted %s' % (painted(q, xa, y), painted(q, xb, y)))
     undone(q, xa, xb, y)
+    tap(q, 'size-3'); q.keyboard.press('Escape'); choose(q, 'Acrylic', 21)  # owner 11 Dec: inside the lines, a wet brush takes no colour from the next area
+    beside = lambda: [sum(v) / 5 for v in zip(*[shown(q, xl - 7, y + d)[:3] for d in (-4, -2, 0, 2, 4)])]
+    def clean(): q.keyboard.press('Control+z'); q.wait_for_function("()=>!__cb.undoStack.length")
+    tap(q, 'color-4'); drag(q, [(xa, y), (xl - 3, y)]); alone = beside(); clean()
+    tap(q, 'color-6'); drag(q, [(xl + 14, y - 14), (xl + 14, y + 14)]); tap(q, 'color-4'); drag(q, [(xa, y), (xl - 3, y)]); with_next = beside()
+    report(max(abs(a - b) for a, b in zip(with_next, alone)) <= 10, 'outline, stay in the area: no colour is taken from the next area', 'beside the line %s with paint next door, %s without' % (with_next, alone))
+    q.keyboard.press("Control+z"); clean(); plain(q); tap(q, "color-1")
     tap(q, 'size-1'); chosen = q.evaluate("()=>__cb.size()"); set_mode(q, 'bucket')
     q.evaluate("()=>{window.FILL=[];const look=()=>{if(__cb.outline().filling)FILL.push(Math.round(__cb.size()));else if(FILL.length)return;requestAnimationFrame(look)};look()}")  # the brush size every frame while it fills (the page is busy painting, so it is read from inside)
     q.mouse.click(*scr(q, xa, y)); q.wait_for_function("()=>FILL.length&&!__cb.outline().filling", timeout=10000); sizes = set(q.evaluate("()=>FILL"))
@@ -925,6 +932,15 @@ def f_outline_modes(q):  # owner 3 Dec: one button going round three: paint anyw
            'strokes %d, sharpest turn %.2f rad per step (a round U-turn %.2f), longest straight run %d steps, turn lengths %s' % (f['strokes'], max(turn), round_turn, straight, sorted(set(corners))[:12]))
 FLOWS['outline_modes'] = f_outline_modes
 PAPER['outline_modes'] = ('400x250', (600, 375))  # the middle of the paper, where a picture's areas are
+
+def f_wet_carry(q):  # owner 11 Dec: wet brushes mix: a stroke across wet paint carries that colour on past it
+    x, y = q.ox + 200, q.oy + 125; choose(q, 'Acrylic', 21); tap(q, 'size-3')
+    past = lambda: [sum(v) / 5 for v in zip(*[shown(q, x + d, y + 60)[:3] for d in (-4, -2, 0, 2, 4)])]
+    tap(q, 'color-4'); drag(q, [(x, y - 80), (x, y + 90)]); clean = past()
+    q.keyboard.press('Control+z'); q.wait_for_function("()=>!__cb.undoStack.length")
+    tap(q, 'color-6'); drag(q, [(x - 120, y), (x + 120, y)]); tap(q, 'color-4'); drag(q, [(x, y - 80), (x, y + 90)]); crossed = past()
+    report(max(abs(a - b) for a, b in zip(clean, crossed)) > 10, 'wet brush: it carries the paint it passed through', 'past the crossing %s, on clean paper %s' % (crossed, clean))
+FLOWS['wet_carry'] = f_wet_carry
 
 def paper_shown(q):  # the paper's part on screen: its box minus what is cut off, and the room between the tools and the palette column
     return q.evaluate("""()=>{const e=document.getElementById('paper'),r=e.getBoundingClientRect(),c=getComputedStyle(e).clipPath,m=/inset\\(([^)]*)\\)/.exec(c),v=m?m[1].split(' ').map(parseFloat):[0],t=v[0],rt=v[1]??t,b=v[2]??t,l=v[3]??rt,
