@@ -55,7 +55,10 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 
 **Objective and success.** Get your snail over the finish line first.
 
-**Level structure.** One garden for now (owner).
+**Level structure.** One garden for now (owner). Three levels; a race starts at level 1, and at its end the player replays the level or goes to the next one (owner).
+1. Colours only: no pictures, no obstacles, no hoe (owner: only colours).
+2. The bird and the strawberry picture that pays it (owner); only strawberries are drawn, as often as before.
+3. Everything: four pictures, four obstacles, the hoe.
 
 **Difficulty curve.** Computer opponent has three speeds (new): slow = a line every 6 s, at most 3 tiles; middle = every 4.5 s, at most 4; fast = every 3 s, at most 6. Gardens do not change the computer's speed; the player picks the opponent snail.
 
@@ -89,7 +92,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 4. Objective: first over the finish line.
 5. Interesting decisions: long vs quick lines, colour vs picture (dynamics).
 6. What goes wrong: losing a race; replay at once.
-7. Later levels: one garden for now.
+7. Later levels: level structure, one garden.
 8. Communication: tiles popping and fizzing, the snail sliding, slime trail, finish moment.
 9. Another attempt: random boards, new gardens, faster computer.
 10. To build: boards, line drawing, falling and refilling, track and snails, computer player, screens, cues; art for 4 pictures x 4 colours, two snails, garden background.
