@@ -59,7 +59,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 1. Colours only: no pictures, no obstacles (owner: only colours).
 2. Two birds and the strawberry picture that pays them (owner); only strawberries are drawn, as often as before.
 
-**Counts.** Shown as the spots of a die made of the resource itself, no die (owner): 1, 2, 3, 4, 5; more is fives stacked with the rest on top. An obstacle's missing places are pale. Each player's collected things are between the boards, one row for each of the four resources.
+**Counts.** Shown as the spots of a die made of the resource itself, no die (owner): 1, 2, 3, 4, 5; more is fives stacked with the rest on top. An obstacle's missing places are pale. Each player's collected things are between the boards, as tall as the board, one column for each of the four resources, with room for two fives (at most 10 kept). What the next obstacle still wants is there greyed; inside a five the spots colour: bottom left, with top right, with the middle, the four corners, all (owner).
 
 **Difficulty curve.** Computer opponent has three speeds (new): slow = a line every 6 s, at most 3 tiles; middle = every 4.5 s, at most 4; fast = every 3 s, at most 6. Gardens do not change the computer's speed; the player picks the opponent snail.
 
@@ -101,7 +101,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 ## Resources, obstacles and gardens
 - The tile pictures are resources: leaf, worm (an earthworm curled one and a half times, with rings and a band), strawberry, stick (owner). A line sharing a picture moves the snail like any line and also collects that resource, one per tile (owner). Each resource is a disc in its own colour (leaf green, worm pink, strawberry red, stick brown) with its white picture. Collected resources show as that many discs, 2 x 2 for each, in the tray just inside the board (no numbers), big enough to name at a glance (owner).
 - Obstacles on each lane, each paid with its own resource (owner): a stream crossed on a leaf raft (leaves), a bird that eats strawberries and flies off, a gap bridged with sticks, a frog that eats worms and hops off. What an obstacle wants is drawn above it.
-- A player keeps at most 4 of each resource (owner). When the snail arrives at an obstacle, the obstacle takes what it has; if it wants more, the player collects it there and it goes straight to the obstacle (owner). Steps past an obstacle that stops the snail are lost (new).
+- A player keeps at most 10 of each resource (owner). When the snail arrives at an obstacle, the obstacle takes what it has; if it wants more, the player collects it there and it goes straight to the obstacle (owner). Steps past an obstacle that stops the snail are lost (new).
 - When it has all it wants: the leaf raft or the stick bridge takes the snail across at once, not slowly (owner; a stream and a gap are 24 steps long); the bird flies away and the frog hops away, then the snail goes on (owner).
 - What an obstacle wants is stacked right beside it in 2 columns, centred on its lane: given ones as full discs, missing ones as pale discs in a dashed ring of their colour (owner: stacked, big, easy to see).
 - The gardener's hoe (owner: one thing that periodically falls and lifts): one blade on each lane, rising and dropping together; while down the snail stops in front of it, so the player times the line for when it is up. It shakes just before it drops (new).

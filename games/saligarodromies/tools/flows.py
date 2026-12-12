@@ -77,6 +77,13 @@ def tap(q, i):
     q.locator('#finished .choice').nth(i).dispatch_event('pointerdown')
     q.wait_for_function("()=>game.state!=='finished'", timeout=5000, polling=50)
 
+def f_dev(q):
+    """The dev buttons at the top jump to a level."""
+    q.goto(GAME.as_uri()); q.wait_for_timeout(300); q.locator('#menu .choice').first.dispatch_event('pointerdown')
+    for n, want in ((1, [['strawberry'], ['bird', 'bird']]), (0, [[], []])):
+        q.locator('#dev button').nth(n).dispatch_event('pointerdown'); q.wait_for_timeout(200); seen = brought(q)
+        report('f_dev', seen == want, 'jumps to level %d' % (n + 1), seen)
+
 def f_levels(q):
     """Level 1 has colours only; level 2 brings the bird and strawberries. At the end of a race: replay the level or
     go to the next; the last level has replay only. In the speedrun the computer plays both snails."""
@@ -90,7 +97,7 @@ def f_levels(q):
     n = finished(q); passed = q.evaluate("()=>game.lanes[game.winner].obstacles.every(o=>o.paidAt!==null)")
     report('f_levels', n == 1 and passed, 'the winner fed both birds; the last level has replay only', [n, passed])
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_sound_levels': f_sound_levels}
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})
