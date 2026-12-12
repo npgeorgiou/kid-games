@@ -8,7 +8,7 @@ from PIL import Image
 
 here = pathlib.Path(__file__).resolve().parent.parent
 SIZE, SS, ELEVATION = 192, 4, math.radians(30)
-CLIPS = {'idle': (12, math.radians(-60)), 'fly': (16, math.radians(70))}   # frames, turn: 0 looks at the camera, - left, + right
+CLIPS = {'idle': (12, math.radians(-60)), 'fly': (16, math.radians(-70))}   # frames, turn: 0 looks at the camera, - left, + right
 SECOND = 46186158000
 
 def parse(path):

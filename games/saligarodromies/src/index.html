@@ -53,6 +53,7 @@ const FIRST = [1, 0];   // the column of each lane's first tile: the two snails 
 const GOLD_MS = 450;
 const RESOURCES = ['leaf', 'worm', 'strawberry', 'stick'];   // each tile picture is a resource (owner)
 const RESOURCE_COLOURS = ['#4f9a3a', '#d27088', '#d64545', '#8a5a2b'];   // each resource drawn in its own colour, so what is wanted reads at a glance
+const BIRD_SIZE = 2.9;   // the bird picture's side, in snail sizes: a bird as tall as a snail
 const WANTS = 5;   // how many of its resource an obstacle wants (placeholder, owner to set)
 const RES_MAX = 10;  // a player keeps at most two fives of each resource (owner: room for them)
 const CROSS = 24;  // steps a stream or a gap is long: the raft or the bridge takes the snail across at once (owner)
@@ -195,12 +196,12 @@ const SKIN = {
       ctx.strokeStyle = '#5c4a36'; ctx.lineWidth = s * 0.04; ctx.stroke();
       if (gone > 0) { ctx.globalAlpha = gone; ctx.strokeStyle = '#a7773f'; ctx.lineWidth = s * 0.09; ctx.lineCap = 'round'; for (const dy of [-0.2, -0.07, 0.07, 0.2]) { ctx.beginPath(); ctx.moveTo(a - s * 0.15, y + dy * s); ctx.lineTo(b + s * 0.15, y + dy * s); ctx.stroke(); } }   // the stick bridge
     } else {   // an animal on the path: once paid the bird flies off up and away, the frog hops off the path
-      ctx.globalAlpha = Math.min(1, 2 - gone * 2);
-      if (kind === 'bird') ctx.translate(x + gone * s * 3, y - gone * s * 2.2); else ctx.translate(x + gone * s * 0.6, y + gone * s * 1.4 - Math.sin(Math.PI * Math.min(1, gone * 1.5)) * s * 0.9);
+      if (kind !== 'bird') ctx.globalAlpha = Math.min(1, 2 - gone * 2);
+      if (kind === 'bird') ctx.translate(x - gone * (x + s * BIRD_SIZE), y - gone * (y + s * BIRD_SIZE * 0.5)); else ctx.translate(x + gone * s * 0.6, y + gone * s * 1.4 - Math.sin(Math.PI * Math.min(1, gone * 1.5)) * s * 0.9);
       if (kind === 'bird') {   // the owner's animated bird (art/bird/): it stands and looks about; fed, it flaps away
         const t = clock(), name = gone > 0 ? 'bird-fly-' + String(Math.floor(t / 50) % 16).padStart(2, '0') : 'bird-idle-' + String(Math.floor(t / 280) % 12).padStart(2, '0');
-        const picture = PICTURES[name], size = s * 1.75;
-        if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, s * 0.1 - size * 0.81, size, size);
+        const picture = PICTURES[name], size = s * BIRD_SIZE;
+        if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, s * 0.1 - size * 0.79, size, size);
       } else {   // frog
         ctx.fillStyle = '#5cae3e'; ctx.beginPath(); ctx.ellipse(0, -s * 0.05, s * 0.3, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
         for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * s * 0.14, -s * 0.24, s * 0.09, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(sx * s * 0.26, s * 0.1, s * 0.12, s * 0.06, 0, 0, Math.PI * 2); ctx.fill(); }
@@ -388,7 +389,8 @@ function pass(p, o, now) {
     gsap.fromTo(snail, { shown: o.at }, { shown: o.at + CROSS, duration: 0.6, delay: PAY_MS / 1000 + 0.3, ease: 'power2.inOut', onComplete: () => { snail.carried = null; } });
   } else {
     snail.held = true;
-    gsap.to(o, { gone: 1, duration: 0.9, delay: PAY_MS / 1000, ease: 'power1.in', onComplete: () => { snail.held = false; } });
+    gsap.to(o, { gone: 1, duration: 1.6, delay: PAY_MS / 1000, ease: 'power1.in' });
+    gsap.delayedCall(PAY_MS / 1000 + 0.8, () => { snail.held = false; });   // on as soon as it is clear of the lane
   }
 }
 function moveSnail(p, steps, now) {
@@ -408,7 +410,7 @@ function moveSnail(p, steps, now) {
   }
 }
 const pathX = (steps, p) => L.x0 + ((p === undefined ? 0.5 : FIRST[p]) + (Math.min(steps, STEPS) + 0.5) / SPOTS) * L.cell / 2;   // that spot, on a player's lane
-const aheadX = (steps, p) => pathX(steps, p) + L.snail * 1.05;   // where an animal or the hoe that stops the snail at these steps stands
+const aheadX = (steps, p) => pathX(steps, p) + L.snail * 1.8;   // where an animal or the hoe that stops the snail at these steps stands
 const spanX = o => [pathX(o.at) + L.snail * 0.7, pathX(o.at + CROSS) - L.snail * 0.6];   // where a stream or a gap lies
 
 function resetBoard(p) {   // one use per race: the board's tiles are swept away and new ones fall in
@@ -475,21 +477,18 @@ function layout() {
   W = innerWidth; H = innerHeight;
   canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const pad = H * 0.025, pathH = H * 0.5, middle = Math.max(W * 0.08, 110);
-  const room = H - pathH - pad * 3, tile = 0.9 * Math.min(room / N, (W / 2 - middle / 2 - pad * 6) / N / 1.3), B = tile * N;   // owner: boards a little smaller than the space allows
-  const top = pathH + pad * 2 + (room - B) / 2;
-  L = { pad, pathH, tile, B, top, middle, boardX: [pad * 2, W - pad * 2 - B], start: W * 0.12, finish: W * 0.9,
-        cell: Math.min(W / (TILES / 2 + 1.5), pathH * 0.36) };
-  // cell: width of an isometric tile; x0: where the first tile starts; high: the highest the far lane's middle gets
-  L.snail = L.cell * 0.38; L.x0 = (W - (TILES + 1) * L.cell / 2) / 2; 
-  L.high = (pathH - L.cell * 1.75) / 2 + L.cell * 0.35;
-  const b = Math.max(H * 0.085, 76);
-  const w = (L.boardX[1] - L.boardX[0] - B - pad * 5) / 2;   // the space between the boards, halved
-  L.piles = { w, x: [L.boardX[0] + B + pad * 2, L.boardX[1] - pad * 2 - w] };
+  const pad = H * 0.012, b = Math.max(H * 0.07, 72);
+  const cell = Math.min(W / (TILES / 2 + 1.5), H * 0.18), h = cell / 2;   // width and height of an isometric tile
+  const pathH = 5.5 * h;   // the track is 3.5 tiles high, with one whole tile above and below it (owner)
+  const B = Math.min(H - pathH - pad * 4, W * 0.3), tile = B / N, top = pathH + pad * 2;   // boards as big as the space under the track
+  L = { pad, pathH, tile, B, top, boardX: [pad * 2, W - pad * 2 - B], cell, snail: cell * 0.38, x0: (W - (TILES + 1) * h) / 2, high: 1.5 * h };
+  // x0: where the first tile starts; high: the middle of the highest tile
+  const from = L.boardX[0] + B + pad * 2, w = (L.boardX[1] - pad * 2 - from - pad) / 2;   // the space between the boards, halved
+  L.piles = { w, x: [from, from + w + pad], top: top + b + pad };   // the four quarters start under the reset button
   place('pauseBtn', W / 2 - b / 2, pad * 0.6, b);
   place('exitBtn', pad, pad * 0.6, b);
-  for (const p of [0, 1]) place('reset' + p, L.piles.x[p] + w / 2 - b / 2, L.top, b);   // at the top of his own collected things
-  Object.assign(document.getElementById('dev').style, { left: W / 2 + b + 'px', top: pad * 0.6 + 'px', height: b + 'px' });
+  for (const p of [0, 1]) place('reset' + p, L.piles.x[p] + L.piles.w / 2 - b / 2, L.top, b);   // at the top of his own collected things
+  Object.assign(document.getElementById('dev').style, { left: W / 2 - b / 2 - 140 + 'px', top: pad * 0.6 + 'px', height: b + 'px' });
   paintBackground();
 }
 function place(id, x, y, s) { const e = document.getElementById(id); Object.assign(e.style, { left: x + 'px', top: y + 'px', width: s + 'px', height: s + 'px' }); }
@@ -563,14 +562,7 @@ function paintBackground() {   // what never moves, painted once per screen size
 }
 function drawPath(now) {
   ctx.drawImage(background, 0, 0, W, H);
-  for (let p = 0; p < 2; p++) for (const o of game.lanes[p].obstacles) {
-    const crossing = o.kind === 'stream' || o.kind === 'gap', [a, b] = crossing ? spanX(o) : [aheadX(o.at, p), aheadX(o.at, p)];
-    SKIN.obstacle(ctx, o.kind, a, b, laneY(p, a), L.snail, o.gone);
-    if (o.paidAt === null) {   // what it wants, right beside it on its lane: the places still missing are pale
-      const box = L.cell * 0.48, x0 = b + L.snail * (crossing ? 0.15 : 0.5) + box / 2;
-      drawCount(RESOURCES.indexOf(o.wants), x0, laneY(p, x0) + (p === 0 ? 0.3 : -0.3) * box, box, WANTS, o.got);   // clear of the other lane's bird
-    }
-  }
+  drawObstacles(false);
   for (const p of [1, 0]) {   // the far snail first
     const s = game.snails[p], x = pathX(s.shown, p), y = laneY(p, x), d = L.cell / 12;
     const lean = (laneY(p, x + d) - laneY(p, x - d)) / (2 * d);   // -0.5 up-right .. 0.5 down-right
@@ -578,63 +570,75 @@ function drawPath(now) {
     if (s.carried === 'stream') SKIN.raft(ctx, x, y, L.snail);
     SKIN.snail(ctx, x, y, L.snail, PLAYER[p].snail, moving && !s.carried ? now / 90 : 0, Math.round((lean + 0.5) * (HEADINGS - 1)));
   }
+  drawObstacles(true);   // one that is leaving passes over the snails
+  drawWants();
   const warn = (now - game.hoeStart) % hoeCycle(), wobble = warn > HOE.up - HOE.warn && warn < HOE.up ? Math.sin(now / 25) * 0.04 : 0;   // it shakes just before it drops
   if (HOE.on) SKIN.hoe(ctx, aheadX(HOE.at), roadY(aheadX(HOE.at)), game.state === 'race' ? Math.min(1, Math.max(0, hoeDown(now) + wobble)) : 0, L.snail);
 }
-function drawWanted(i, x, y, size) {   // a resource still wanted: the same disc, pale, in a dashed ring of its colour
-  ctx.save(); ctx.globalAlpha = 0.4; drawResource(i, x, y, size); ctx.restore();
-  ctx.save(); ctx.strokeStyle = RESOURCE_COLOURS[i]; ctx.lineWidth = size * 0.07; ctx.setLineDash([size * 0.13, size * 0.09]);
-  ctx.beginPath(); ctx.arc(x, y, size / 2 - size * 0.035, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-}
-function drawResource(i, x, y, size) {   // a resource as a disc in its own colour with a white rim and its white picture, big enough to name at a glance
-  ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(0, 0, size / 2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = RESOURCE_COLOURS[i]; ctx.beginPath(); ctx.arc(0, 0, size * 0.44, 0, Math.PI * 2); ctx.fill();
-  SKIN.picture[i](ctx, size * 0.3, RESOURCE_COLOURS[i]); ctx.restore();
-}
-// a count is shown as the spots of a die (owner: the spots only, no die): fives, with what is left over on top
-const SPOT_PLACES = [[[0, 0]], [[1, -1], [-1, 1]], [[1, -1], [0, 0], [-1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]];
-function drawCount(res, x, y, box, n, full) {   // n of a resource in fives stacked upwards, centred at x, y; those past `full` are pale
-  const groups = Math.ceil(n / 5);
-  for (let g = 0; g < groups; g++) {
-    const cy = y + ((groups - 1) / 2 - g) * box;
-    SPOT_PLACES[Math.min(5, n - g * 5) - 1].forEach(([dx, dy], i) => {
-      const draw = g * 5 + i < full ? drawResource : drawWanted;
-      draw(res, x + dx * box * 0.27, cy + dy * box * 0.27, box * 0.36);
-    });
+function drawObstacles(leaving) {   // the far lane first
+  for (const p of [1, 0]) for (const o of game.lanes[p].obstacles) {
+    if ((o.gone > 0) !== leaving) continue;
+    const crossing = o.kind === 'stream' || o.kind === 'gap', [a, b] = crossing ? spanX(o) : [aheadX(o.at, p), aheadX(o.at, p)];
+    SKIN.obstacle(ctx, o.kind, a, b, laneY(p, a), L.snail, o.gone);
   }
 }
-function trayAt(p, i) {   // a player's collected things, between the boards beside his own, as tall as the board: one column for each resource
-  const w = L.piles.w / RESOURCES.length;
-  return { x: L.piles.x[p] + i * w, y: L.top - L.pad, w, h: L.B + L.pad * 2 };
-}
-// a column has room for two fives, filled from the bottom; inside a five the spots colour in this order (owner):
-// bottom left; with top right; with the middle; the four corners; all five
-const FILL_PLACES = [[[-1, 1]], ...SPOT_PLACES.slice(1)];
-const fiveAt = (at, g) => ({ x: at.x + at.w / 2, y: at.y + at.h - L.pad - at.w * (g + 0.5) });   // the g-th five from the bottom
-function drawColumn(res, at, held, need) {   // what is held, in colour, on the greyed places of what is wanted next
-  const box = at.w * 0.9;
-  for (let g = 0; g < 2; g++) {
-    const c = fiveAt(at, g), mine = Math.min(5, Math.max(0, held - g * 5)), next = Math.min(5, Math.max(0, need - g * 5));
-    const spot = ([dx, dy], draw) => draw(res, c.x + dx * box * 0.27, c.y + dy * box * 0.27, box * 0.34);
-    if (next) SPOT_PLACES[next - 1].forEach(place => spot(place, drawGrey));
-    if (mine) FILL_PLACES[mine - 1].forEach(place => spot(place, drawResource));
+function drawWants() {   // what an obstacle wants, on a small card close beside it: greyed places colour as they are given
+  for (const p of [1, 0]) for (const o of game.lanes[p].obstacles) {
+    if (o.paidAt !== null) continue;
+    const x = aheadX(o.at, p), y = laneY(p, x), size = L.snail * BIRD_SIZE, box = L.cell * 0.5;
+    const cx = x + size * (p ? 0.55 : 0.2), cy = y + size * (p ? -0.3 : 0.26);   // far lane: up and right; near lane: under it
+    ctx.fillStyle = '#fffaf0'; roundRect(ctx, cx - box / 2, cy - box / 2, box, box, box * 0.22); ctx.fill();
+    drawFive(RESOURCES.indexOf(o.wants), cx, cy, box, o.got, WANTS);
   }
-  if (!held && !need) { const c = fiveAt(at, 0); ctx.globalAlpha = 0.25; drawResource(res, c.x, c.y, box * 0.42); ctx.globalAlpha = 1; }
 }
-function drawGrey(res, x, y, size) { ctx.save(); ctx.filter = 'grayscale(1)'; ctx.globalAlpha = 0.45; drawResource(res, x, y, size); ctx.restore(); }
+const discs = new Map();   // each resource disc is painted once per size and then copied (docs/tech.md: cached layer)
+function disc(i, size, grey) {
+  const dpr = window.devicePixelRatio || 1, px = Math.ceil(size * dpr), key = i + ':' + px + ':' + grey;
+  let c = discs.get(key);
+  if (!c) {
+    c = document.createElement('canvas'); c.width = c.height = px; discs.set(key, c);
+    const g = c.getContext('2d'); g.translate(px / 2, px / 2);
+    if (grey) { g.filter = 'grayscale(1)'; g.globalAlpha = 0.45; }
+    g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(0, 0, px / 2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = RESOURCE_COLOURS[i]; g.beginPath(); g.arc(0, 0, px * 0.44, 0, Math.PI * 2); g.fill();
+    SKIN.picture[i](g, px * 0.3, RESOURCE_COLOURS[i]);
+  }
+  return c;
+}
+function drawResource(i, x, y, size, grey = false) {   // a disc in the resource's colour with a white rim and its white picture
+  ctx.drawImage(disc(i, size, grey), x - size / 2, y - size / 2, size, size);
+}
+// a count is shown as the spots of a die (owner: the spots only, no die), in fives. Inside a five the spots colour in
+// this order (owner): bottom left; with top right; with the middle; the four corners; all five
+const SPOT_PLACES = [[[-1, 1]], [[1, -1], [-1, 1]], [[1, -1], [0, 0], [-1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]];
+function drawFive(res, x, y, box, held, need) {   // held in colour, on the greyed places of what is wanted
+  const spots = (n, grey) => { if (n > 0) for (const [dx, dy] of SPOT_PLACES[Math.min(5, n) - 1]) drawResource(res, x + dx * box * 0.27, y + dy * box * 0.27, box * 0.36, grey); };
+  spots(need, true); spots(held, false);
+}
+function trayAt(p, i) {   // a player's collected things, beside his board: one quarter for each resource
+  const w = L.piles.w / 2, h = (L.top + L.B - L.piles.top) / 2;
+  return { x: L.piles.x[p] + (i % 2) * w, y: L.piles.top + Math.floor(i / 2) * h, w, h };
+}
+// a quarter has room for two fives, one stacked on the other, filled from the bottom one
+const fiveBox = at => Math.min(at.w * 0.92, at.h / 2 * 0.98);
+const fiveAt = (at, g) => ({ x: at.x + at.w / 2, y: at.y + at.h / 2 + fiveBox(at) * (0.5 - g) });
 function drawTrays(now) {
-  // what each player keeps, counted in die spots (no numbers), and greyed: what the next obstacle for it still wants
+  // what each player keeps (no numbers), and greyed: what the next obstacle for it still wants
   for (let p = 0; p < 2; p++) {
-    ctx.fillStyle = PLAYER[p].tint; roundRect(ctx, L.piles.x[p], L.top - L.pad, L.piles.w, L.B + L.pad * 2, L.pad * 1.5); ctx.fill();
+    const x = L.piles.x[p], w = L.piles.w, y0 = L.piles.top, height = L.top + L.B - y0;
+    ctx.fillStyle = PLAYER[p].tint; roundRect(ctx, x, L.top - L.pad, w, L.B + L.pad * 2, L.pad * 1.5); ctx.fill();
+    ctx.fillStyle = 'rgba(90,74,50,.18)';
+    ctx.fillRect(x + w / 2 - 1.5, y0, 3, height); ctx.fillRect(x + L.pad, y0 + height / 2 - 1.5, w - L.pad * 2, 3);
     RESOURCES.forEach((r, i) => {
       const lane = game.lanes[p], next = lane.obstacles.find(o => o.paidAt === null && o.wants === r), at = trayAt(p, i);
-      if (i) { ctx.fillStyle = 'rgba(90,74,50,.18)'; ctx.fillRect(at.x - 1, at.y + at.h - L.pad - at.w * 2, 2, at.w * 2); }
-      drawColumn(i, at, lane.res[r], next ? WANTS - next.got : 0);
+      const held = lane.res[r], need = next ? WANTS - next.got : 0;
+      for (let g = 0; g < 2; g++) drawFive(i, fiveAt(at, g).x, fiveAt(at, g).y, fiveBox(at), Math.max(0, held - g * 5), Math.max(0, need - g * 5));
+      if (!held && !need) { ctx.globalAlpha = 0.25; drawResource(i, at.x + at.w / 2, at.y + at.h / 2, fiveBox(at) * 0.42); ctx.globalAlpha = 1; }
     });
   }
   game.flying = game.flying.filter(f => {   // what was given flies to the obstacle: from the tray, or straight from the line
     const k = (now - f.start) / PAY_MS; if (k >= 1) return false;
-    from = f.from || fiveAt(trayAt(f.p, f.res), 0), e = easeInOut(k), tx = aheadX(f.to.at, f.p), ty = laneY(f.p, tx);
+    const from = f.from || fiveAt(trayAt(f.p, f.res), 0), e = easeInOut(k), tx = aheadX(f.to.at, f.p), ty = laneY(f.p, tx);
     for (let i = 0; i < f.n; i++) {
       const d = Math.min(1, Math.max(0, e * 1.3 - i * 0.07)), sx = from.x, sy = from.y;
       drawResource(f.res, sx + (tx - sx) * d, sy + (ty - sy) * d - Math.sin(Math.PI * d) * H * 0.1, L.snail * 0.18);

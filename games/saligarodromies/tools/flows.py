@@ -101,5 +101,7 @@ FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_leve
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})
+        errors = []; q.on('pageerror', lambda e: errors.append(str(e)))
         for n in names: FLOWS[n](q)
+        report('errors', not errors, 'the game throws no error in any flow', sorted(set(errors)))
         b.close()

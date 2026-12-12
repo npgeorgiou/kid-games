@@ -59,7 +59,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 1. Colours only: no pictures, no obstacles (owner: only colours).
 2. Two birds and the strawberry picture that pays them (owner); only strawberries are drawn, as often as before.
 
-**Counts.** Shown as the spots of a die made of the resource itself, no die (owner): 1, 2, 3, 4, 5; more is fives stacked with the rest on top. An obstacle's missing places are pale. Each player's collected things are between the boards, as tall as the board, one column for each of the four resources, with room for two fives (at most 10 kept). What the next obstacle still wants is there greyed; inside a five the spots colour: bottom left, with top right, with the middle, the four corners, all (owner).
+**Counts.** Shown as the spots of a die made of the resource itself, no die (owner): 1, 2, 3, 4, 5; more is fives stacked with the rest on top. An obstacle's missing places are pale. Each player's collected things are between the boards, as tall as the board, one quarter for each of the four resources, each with room for two stacked fives (at most 10 kept). What the next obstacle still wants is there greyed; inside a five the spots colour: bottom left, with top right, with the middle, the four corners, all (owner).
 
 **Difficulty curve.** Computer opponent has three speeds (new): slow = a line every 6 s, at most 3 tiles; middle = every 4.5 s, at most 4; fast = every 3 s, at most 6. Gardens do not change the computer's speed; the player picks the opponent snail.
 
