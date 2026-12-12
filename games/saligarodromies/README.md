@@ -1,6 +1,6 @@
 # Σαλιγκαροδρομίες
 
-Two snails race along a zig-zag isometric track. Each player draws lines on their own 5x5 board through edge-touching tiles that share a colour or a picture; on release the tiles dissolve and the snail moves 1 spot per tile, twice that when they share both. A whole row or column in a line turns golden and leaves gems that join any line. Two levels: colours only; the bird and strawberries (a strawberry line collects strawberries, which pay the bird). At the end of a race: replay, or next level. Two players on one touchscreen, one player against the computer (three speeds), or the speedrun (the computer plays both snails, fast). Rules: `design.md`.
+Two snails race along a zig-zag isometric track. Each player draws lines on their own 5x5 board through edge-touching tiles that share a colour or a picture; on release the tiles dissolve and the snail moves 1 spot per tile, twice that when they share both. A whole row or column in a line turns golden and leaves gems that join any line. Two levels: colours only; two birds and strawberries (a strawberry line collects strawberries, which pay a bird). At the end of a race: replay, or next level. Two players on one touchscreen, one player against the computer (three speeds), or the speedrun (the computer plays both snails, fast). Rules: `design.md`.
 
 ## Files
 - `design.md`: the design doc.
@@ -9,6 +9,7 @@ Two snails race along a zig-zag isometric track. Each player draws lines on thei
 - `art/sounds/`: the game's sounds.
 - `art/garden/`: the garden pictures, one file each.
 - `art/snail/`: the snail pictures, one per colour and heading.
+- `art/model/bird.fbx`: the owner's animated bird; `tools/render-bird.py` renders it into `art/bird/`.
 - `lib/`: GSAP (`gsap.min.js`) and canvas-confetti (`canvas-confetti.js`), put into the game by the build.
 - `build.py`: builds `saligarodromies.html` (puts the sounds from `art/sounds/` and the libraries from `lib/` in).
 - `saligarodromies.html`: the built game.
@@ -18,7 +19,7 @@ Two snails race along a zig-zag isometric track. Each player draws lines on thei
 `python3 tools/harness.py flows` (the push check runs it).
 
 ## Now
-Two levels on the 3D isometric track: snails turning with the track, resource piles between the boards, one board reset per race, pause, exit, speedrun.
+Two levels on the 3D isometric track: snails turning with the track, the owner's animated bird, counts as die spots, collected things in rows between the boards, one board reset per race, pause, exit, speedrun.
 
 ## Open
 - Owner to set the placeholders in `design.md` (how much each obstacle wants, where they stand, hoe timing).
