@@ -55,10 +55,9 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 
 **Objective and success.** Get your snail over the finish line first.
 
-**Level structure.** One garden for now (owner). Three levels; a race starts at level 1, and at its end the player replays the level or goes to the next one (owner).
-1. Colours only: no pictures, no obstacles, no hoe (owner: only colours).
+**Level structure.** One garden for now (owner). Two levels; a race starts at level 1, and at its end the player replays the level or goes to the next one (owner).
+1. Colours only: no pictures, no obstacles (owner: only colours).
 2. The bird and the strawberry picture that pays it (owner); only strawberries are drawn, as often as before.
-3. Everything: four pictures, four obstacles, the hoe.
 
 **Difficulty curve.** Computer opponent has three speeds (new): slow = a line every 6 s, at most 3 tiles; middle = every 4.5 s, at most 4; fast = every 3 s, at most 6. Gardens do not change the computer's speed; the player picks the opponent snail.
 

@@ -39,17 +39,6 @@ def start_two_players(q, hash=''):
     q.locator('#menu .choice').first.dispatch_event('pointerdown')
     q.wait_for_function("()=>game.state==='race'", timeout=5000, polling=50)
 
-def finish_race(q):   # player 1 draws long lines until the race is over and its buttons are up
-    while q.evaluate("()=>game.state") == 'race':   # the push check's time limit ends a race that never does
-        need = q.evaluate("()=>{const o=game.lanes[0].obstacles.find(o=>o.paidAt===null); return o ? RESOURCES.indexOf(o.wants) : null}")
-        g = grid(q); line = next((l for ok in (lambda l: need is not None and collects(g, l) == need, lambda l: True) for n in (6, 5, 4, 3, 2) if (l := find_line(g, n, ok))), None)
-        if line: draw(q, line)
-        else: q.wait_for_timeout(100)
-    q.wait_for_selector('#finished.on', timeout=8000)
-def buttons(q): return q.locator('#finished .choice').count()
-def tap(q, i):
-    q.locator('#finished .choice').nth(i).dispatch_event('pointerdown')
-    q.wait_for_function("()=>game.state==='race'", timeout=5000, polling=50)
 def brought(q):   # what the level on screen brings: tile pictures, obstacles
     return q.evaluate("()=>[[...new Set(game.boards[0].grid.flat().map(t=>t.picture).filter(i=>i>=0).map(i=>RESOURCES[i]))], game.lanes[0].obstacles.map(o=>o.kind)]")
 
@@ -58,7 +47,7 @@ def f_lines(q):
     drawn while tiles still fall; the reset button gives a new board once."""
     global N
     q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
-    N, per = q.evaluate("()=>[N, STEP_PER_TILE]")
+    N, per = q.evaluate("()=>[N, spotsFor([[0,0]], game.boards[0].grid)]")
     row = whole_row(grid(q))
     draw(q, row); settled(q)
     g = grid(q); s = q.evaluate("()=>game.snails[0].steps")
@@ -83,45 +72,25 @@ def f_sound_levels(q):
         i = float(re.findall(r'I:\s*(-?[\d.]+) LUFS', log)[-1])
         report('f_sound_levels', abs(i + 16) <= 0.4, '%s at -16 LUFS' % f.name, i)
 
-def collects(g, line):  # the resource a line collects: its shared picture, or None
-    tiles = [g[r][c] for r, c in line if not g[r][c][3]]
-    return tiles[0][1] if tiles and 'picture' in shared(g, line) else None
-def any_line(g, ok):
-    for n in (4, 3, 2):
-        got = find_line(g, n, ok)
-        if got: return got
+def finished(q): q.wait_for_selector('#finished.on', timeout=60000); return q.locator('#finished .choice').count()
+def tap(q, i):
+    q.locator('#finished .choice').nth(i).dispatch_event('pointerdown')
+    q.wait_for_function("()=>game.state!=='finished'", timeout=5000, polling=50)
+
 def f_levels(q):
-    """Level 1 has colours only; level 2 brings the bird and strawberries; level 3 everything. At the end of a race:
-    replay the level or go to the next; the last level has replay only."""
-    q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
+    """Level 1 has colours only; level 2 brings the bird and strawberries. At the end of a race: replay the level or
+    go to the next; the last level has replay only. In the speedrun the computer plays both snails."""
+    q.goto(GAME.as_uri()); q.wait_for_timeout(300)
+    q.locator('#menu .choice').nth(2).dispatch_event('pointerdown')   # the speedrun button
     seen = brought(q); report('f_levels', seen == [[], []], 'level 1: no pictures, no obstacles', seen)
-    finish_race(q); report('f_levels', buttons(q) == 3, 'winner picture, replay and next', buttons(q))
+    n = finished(q); report('f_levels', n == 3, 'winner picture, replay and next', n)
     tap(q, 1); seen = brought(q); report('f_levels', seen == [[], []], 'replay stays on level 1', seen)
-    finish_race(q); tap(q, 2); seen = brought(q)
+    finished(q); tap(q, 2); seen = brought(q)
     report('f_levels', seen == [['strawberry'], ['bird']], 'next: the bird and strawberries', seen)
-    finish_race(q); tap(q, 2); seen = brought(q)
-    report('f_levels', len(seen[0]) == 4 and len(seen[1]) == 4, 'level 3: everything', seen)
+    n = finished(q); passed = q.evaluate("()=>game.lanes[game.winner].obstacles[0].paidAt!==null")
+    report('f_levels', n == 2 and passed, 'the winner fed the bird; the last level has replay only', [n, passed])
 
-def f_obstacles(q):   # goes on at level 3, where f_levels leaves the game
-    """A player keeps at most 4 of each resource; at the stream the snail gives the leaves it has and waits; leaves
-    collected there go to the stream; with all it wants, the leaf raft takes the snail across at once."""
-    at, wants, most, cross, leaf = q.evaluate("()=>[OBSTACLES[0].at, WANTS, RES_MAX, CROSS, RESOURCES.indexOf(OBSTACLES[0].wants)]")
-    state = lambda: q.evaluate("()=>({steps: game.snails[0].steps, leaves: game.lanes[0].res.leaf, got: game.lanes[0].obstacles[0].got, most: Math.max(...Object.values(game.lanes[0].res))})")
-    kept = 0
-    for _ in range(30):   # lines until the snail stands at the stream
-        st = state(); kept = max(kept, st['most'])
-        if st['steps'] >= at: break
-        g = grid(q); draw(q, any_line(g, lambda l: True)); settled(q)
-    report('f_obstacles', kept <= most, 'no more than %d of a resource is kept' % most, kept)
-    st = state()
-    report('f_obstacles', st['steps'] == at and st['leaves'] == 0 and st['got'] < wants, 'at the stream the snail gives the leaves it has and waits', st)
-    for _ in range(30):   # leaf lines at the stream until it has all it wants
-        g = grid(q); line = any_line(g, lambda l: collects(g, l) == leaf) or any_line(g, lambda l: True)
-        draw(q, line); settled(q); st = state()
-        if st['steps'] > at: break
-    report('f_obstacles', st['steps'] >= at + cross, 'with all the leaves the raft takes the snail across the stream at once', st)
-
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_obstacles': f_obstacles, 'f_sound_levels': f_sound_levels}
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_sound_levels': f_sound_levels}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})

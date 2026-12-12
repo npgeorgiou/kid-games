@@ -1,6 +1,6 @@
 # Σαλιγκαροδρομίες
 
-Two snails race along a garden path. Each player draws lines on their own 5x5 board through edge-touching tiles that share a colour or a picture; on release the tiles dissolve and the snail moves 1 step per tile. A whole row or column in a line turns golden and leaves gems that join any line. Picture lines collect resources (leaf, worm, strawberry, stick) that pay the obstacles on the path (stream, bird, gap, frog); the gardener's hoe drops across the path now and then. Each player has one board reset per race. First snail to the finish wins. Three levels (colours only; the bird and strawberries; everything), replay or next at the end of a race. Two players on one touchscreen, or one player against the computer (three speeds). Rules: `design.md`.
+Two snails race along a zig-zag isometric track. Each player draws lines on their own 5x5 board through edge-touching tiles that share a colour or a picture; on release the tiles dissolve and the snail moves 1 spot per tile, twice that when they share both. A whole row or column in a line turns golden and leaves gems that join any line. Two levels: colours only; the bird and strawberries (a strawberry line collects strawberries, which pay the bird). At the end of a race: replay, or next level. Two players on one touchscreen, one player against the computer (three speeds), or the speedrun (the computer plays both snails, fast). Rules: `design.md`.
 
 ## Files
 - `design.md`: the design doc.
@@ -8,6 +8,7 @@ Two snails race along a garden path. Each player draws lines on their own 5x5 bo
 - `tools/make-sounds.py`: makes the game's sounds into `art/sounds/` and brings them to -16 LUFS.
 - `art/sounds/`: the game's sounds.
 - `art/garden/`: the garden pictures, one file each.
+- `art/snail/`: the snail pictures, one per colour and heading.
 - `lib/`: GSAP (`gsap.min.js`) and canvas-confetti (`canvas-confetti.js`), put into the game by the build.
 - `build.py`: builds `saligarodromies.html` (puts the sounds from `art/sounds/` and the libraries from `lib/` in).
 - `saligarodromies.html`: the built game.
@@ -17,11 +18,13 @@ Two snails race along a garden path. Each player draws lines on their own 5x5 bo
 `python3 tools/harness.py flows` (the push check runs it).
 
 ## Now
-Three levels. Race in one garden (grass, plain lanes, plants and small animals along the top), big path on top, each board at its player's edge with tray and reset button inside it; 5x5 boards: lines (also while tiles fall), 1 step per tile, tiles popping and fizzing away, golden rows and columns that leave gems, resources collected into trays, four obstacles paid with resources, the hoe, one board reset per race, at most 4 of each resource, raft and bridge carry the snail across, full screen on first touch, computer player (3 speeds, goes for the resource it needs) with a pointing hand, made sounds, pause, exit, replay. Race is 120 steps.
+Two levels on the 3D isometric track: snails turning with the track, resource piles between the boards, one board reset per race, pause, exit, speedrun.
 
 ## Open
 - Owner to set the placeholders in `design.md` (how much each obstacle wants, where they stand, hoe timing).
-- Owner will supply art for snails, obstacles and tiles.
+- Owner will supply art for obstacles and tiles.
+- The script and model that render the snail pictures are not in the repo.
+- `art/garden/` is unused by the 3D race.
 - Check with the child whether the computer speeds give close races.
 - Prototype questions in `design.md` to answer with the child.
 
