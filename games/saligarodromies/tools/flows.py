@@ -43,8 +43,8 @@ def brought(q):   # what the level on screen brings: tile pictures, obstacles
     return q.evaluate("()=>[[...new Set(game.boards[0].grid.flat().map(t=>t.picture).filter(i=>i>=0).map(i=>RESOURCES[i]))].sort(), game.lanes[0].obstacles.map(o=>o.kind)]")
 
 def wanted(level):   # tile pictures and obstacles of level 0..4
-    kinds = [['bird', 'bird'], ['stream'], ['gap'], ['frog', 'frog']][:level]
-    return [sorted(['strawberry', 'leaf', 'stick', 'worm'][:level]), [k for group in kinds for k in group]]
+    kinds = [[], ['bird', 'bird'], ['bird', 'stream'], ['bird', 'stream', 'gap'], ['bird', 'stream', 'gap', 'frog']][level]
+    return [sorted({{'bird': 'strawberry', 'stream': 'leaf', 'gap': 'stick', 'frog': 'worm'}[k] for k in kinds}), kinds]
 
 def f_lines(q):
     """Every tile moves the snail one step; a whole row turns into gems in place; a gem joins any line; a line can be
