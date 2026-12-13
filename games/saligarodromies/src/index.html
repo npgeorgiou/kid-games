@@ -48,7 +48,7 @@
 
 // SECTION: SETTINGS -- numbers from design.md
 const N = 5, KINDS = 4, MIN_LINE = 2;
-const TILES = 15, SPOTS = 8, STEPS = TILES * SPOTS - 1;   // each lane is TILES tiles with SPOTS spots on every one; a snail starts on the first spot, wins on the last
+const TILES = 21, SPOTS = 6, STEPS = TILES * SPOTS - 1;   // each lane is TILES tiles with SPOTS spots on every one; a snail starts on the first spot, wins on the last
 const FIRST = [1, 0];   // the column of each lane's first tile: the two snails start, and finish, in the same grid row
 const GOLD_MS = 450;
 const RESOURCES = ['leaf', 'worm', 'strawberry', 'stick'];   // each tile picture is a resource (owner)
@@ -60,17 +60,18 @@ const CROSS = SPOTS + 1;  // a puddle or a gap is one tile: the raft or the brid
 const WANTED = { bird: 'strawberry', stream: 'leaf', gap: 'stick', frog: 'worm' };   // what each obstacle takes (owner)
 const onTile = kind => kind === 'stream' || kind === 'gap';   // the obstacle is the tile itself: water, or ground that is missing
 // each level's obstacles with the tile of the lane they are on, the same for both lanes (owner): level 2 has two bird
-// obstacles, each later one one bird and one more kind than the level before, last on the path. Only tiles where the
-// track climbs: there the two lanes' tiles of one number lie side by side.
+// obstacles, each later one one bird and one more kind than the level before, last on the path. Only tiles 1, 7, 13
+// and 19: the middle of a straight stretch, never a turn (owner), where the track climbs, so the two lanes' tiles of one
+// number lie side by side.
 const LEVELS = [
   [],
-  [['bird', 2], ['bird', 8]],
-  [['bird', 2], ['stream', 8]],
-  [['bird', 2], ['stream', 7], ['gap', 12]],
-  [['bird', 2], ['stream', 6], ['gap', 8], ['frog', 12]],
+  [['bird', 7], ['bird', 13]],
+  [['bird', 7], ['stream', 13]],
+  [['bird', 7], ['stream', 13], ['gap', 19]],
+  [['bird', 1], ['stream', 7], ['gap', 13], ['frog', 19]],
 ].map(list => ({
   pictures: [...new Set(list.map(([kind]) => WANTED[kind]))],
-  obstacles: list.map(([kind, tile]) => ({ kind, tile, wants: WANTED[kind], at: tile * SPOTS + (onTile(kind) ? -1 : -8) })),   // an animal is drawn ahead of its stop, on its tile
+  obstacles: list.map(([kind, tile]) => ({ kind, tile, wants: WANTED[kind], at: tile * SPOTS + (onTile(kind) ? -1 : -SPOTS) })),   // an animal is drawn ahead of its stop, on its tile
 }));
 let level = LEVELS[0];   // the level being played
 const HOE = { on: false, at: 64, up: 2600, down: 1800, warn: 500 };   // the gardener's hoe rises and drops across both lanes (owner: something that falls and lifts)
@@ -495,7 +496,7 @@ function layout() {
   canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const pad = H * 0.012, b = Math.max(H * 0.07, 72);
-  const cell = Math.min(W / (TILES / 2 + 1.5), H * 0.18), h = cell / 2;   // width and height of an isometric tile
+  const cell = Math.min(W / (TILES / 2 + 1.25), H * 0.18), h = cell / 2;   // width and height of an isometric tile
   const pathH = 5.5 * h;   // the track is 3.5 tiles high, with one whole tile above and below it (owner)
   const B = Math.min(H - pathH - pad * 4, W * 0.3), tile = B / N, top = pathH + pad * 2;   // boards as big as the space under the track
   L = { pad, pathH, tile, B, top, boardX: [pad * 2, W - pad * 2 - B], cell, snail: cell * 0.38, x0: (W - (TILES + 1) * h) / 2, high: 1.5 * h };
