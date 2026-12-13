@@ -54,7 +54,7 @@ const RESOURCES = ['leaf', 'worm', 'strawberry', 'stick'];   // each tile pictur
 const RESOURCE_COLOURS = ['#4f9a3a', '#d27088', '#d64545', '#8a5a2b'];   // each resource drawn in its own colour, so what is wanted reads at a glance
 const BIRD_SIZE = 2.9;   // the bird picture's side, in snail sizes: a bird as tall as a snail
 const WANTS = 5;   // how many of its resource an obstacle wants (placeholder, owner to set)
-const RES_MAX = 10;  // a player keeps at most two fives of each resource (owner: room for them)
+const HOLDS = 10;    // the places a player has for what he keeps (owner); what comes when they are full pushes the oldest out
 const CROSS = SPOTS + 1;  // a puddle or a gap is one tile: the raft or the bridge takes the snail from the spot before it to the spot after (owner)
 const WANTED = { bird: 'strawberry', stream: 'leaf', gap: 'stick', frog: 'worm' };   // what each obstacle takes (owner)
 const onTile = kind => kind === 'stream' || kind === 'gap';   // the obstacle is the tile itself: water, or ground that is missing
@@ -187,7 +187,7 @@ const SKIN = {
     g.restore();
   },
   bridge(ctx, x, y, h, laid, down) {   // the owner's planks (art/bridge/) over one lane's part of the gap, along the lane
-    const picture = PICTURES.planks, size = h * 1.67;
+    const picture = PICTURES.planks, size = h * 2.4;
     ctx.save(); ctx.translate(x, y); if (down) ctx.scale(-1, 1); ctx.globalAlpha = laid;
     if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, -size / 2, size, size);
     ctx.restore();
@@ -223,7 +223,8 @@ const SKIN = {
         const picture = PICTURES[name], size = s * BIRD_SIZE;
         if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, s * 0.1 - size * 0.79, size, size);
       } else {   // the owner's frog (art/frog/)
-        const picture = PICTURES.frog, size = s * 1.5;
+        // it faces the coming snail; as it leaps its legs kick out, once a hop
+        const picture = PICTURES['frog-' + (down ? 'up' : 'down') + '-' + Math.round(Math.abs(Math.sin(Math.PI * 3 * gone)) * 5)], size = s * 1.9;
         if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, s * 0.3 - size * 0.9, size, size);
       }
     }
@@ -378,10 +379,11 @@ function hoeDown(now) {   // 0 raised .. 1 on the path; it drops quickly at the 
   return t > hoeCycle() - drop ? (hoeCycle() - t) / drop : 1;
 }
 function collect(p, res, n, from, now) {
-  // collected resources go first to the obstacle the snail waits at, if it wants them; the rest to the tray (at most RES_MAX)
+  // collected resources go first to the obstacle the snail waits at, if it wants them; the rest to his places (HOLDS of them)
   const lane = game.lanes[p], o = waitingAt(p);
   if (o && o.wants === res) { const give = Math.min(n, WANTS - o.got); n -= give; if (give) giveTo(p, o, give, from, now); }
-  lane.res[res] = Math.min(RES_MAX, lane.res[res] + n);
+  for (let i = 0; i < n; i++) lane.held.push(RESOURCES.includes(res) ? res : RESOURCES[res]);
+  lane.held.splice(0, lane.held.length - HOLDS > 0 ? lane.held.length - HOLDS : 0);
 }
 const waitingAt = p => game.lanes[p].obstacles.find(o => o.paidAt === null && o.at === game.snails[p].steps) || null;
 function giveTo(p, o, n, from, now) {   // n resources fly to the obstacle; when it has all it wants, it lets the snail pass
@@ -413,14 +415,18 @@ function moveSnail(p, steps, now) {
     if (snail.steps <= HOE.at && to > HOE.at && hoeDown(now) > 0) to = HOE.at;
     if (!next || next.at > to) { left = 0; snail.steps = Math.max(snail.steps, to); break; }
     left -= next.at - snail.steps; snail.steps = next.at;
-    const give = Math.min(lane.res[next.wants], WANTS - next.got);
-    if (give) { lane.res[next.wants] -= give; giveTo(p, next, give, null, now); }
+    const give = Math.min(countHeld(p, next.wants), WANTS - next.got);
+    if (give) {
+      let from;
+      for (let i = 0; i < give; i++) { const k = lane.held.lastIndexOf(next.wants); from = slotAt(p, k); lane.held.splice(k, 1); }
+      giveTo(p, next, give, from, now);
+    }
     if (next.paidAt === null) break;   // it waits here; the rest is lost
   }
 }
 const pathX = (steps, p) => L.x0 + (laneCol((Math.min(steps, STEPS) + 0.5) / SPOTS, p) + 0.5) * L.cell / 2;   // that spot, on a player's lane
 const aheadX = (steps, p) => pathX(steps, p) + L.snail * 1.8;   // where the hoe that stops the snail at these steps stands
-const obstacleX = (o, p) => L.x0 + (cellCol(o.tile, p) + 0.5) * L.cell / 2;   // the middle of its tile on a lane
+const obstacleX = (o, p) => L.x0 + (cellCol(o.tile + (onTile(o.kind) ? 0 : 1), p) + 0.5) * L.cell / 2;   // the middle of its tile on a lane; an animal sits one tile behind its sign
 
 function resetBoard(p) {   // one use per race: the board's tiles are swept away and new ones fall in
   const board = game.boards[p], now = clock();
@@ -438,7 +444,7 @@ function resetBoard(p) {   // one use per race: the board's tiles are swept away
 // SECTION: COMPUTER PLAYER -- finds the line worth most steps, up to its longest
 function bestLine(p, longest, now) {   // only through tiles that have landed; lines of the resource it next needs count double
   const board = game.boards[p], grid = board.grid, lane = game.lanes[p], next = lane.obstacles.find(o => o.paidAt === null);
-  const need = next && lane.res[next.wants] < Math.min(RES_MAX, WANTS - next.got) ? next.wants : null;
+  const need = next && countHeld(p, next.wants) < WANTS - next.got ? next.wants : null;
   let best = null, bestValue = 0;
   const walk = (line) => {
     if (line.length >= MIN_LINE) {
@@ -490,13 +496,12 @@ function layout() {
   const cell = Math.min(W / (TILES / 2 + 1.25), H * 0.18), h = cell / 2;   // width and height of an isometric tile
   const pathH = Math.max(5.5 * h, H - W * 0.3 - pad * 4);   // the field above the boards, at least one whole tile higher than the track on both sides (owner)
   const B = Math.min(H - pathH - pad * 4, W * 0.3), tile = B / N, top = pathH + pad * 2;   // boards as big as the space under the track
-  L = { pad, pathH, tile, B, top, boardX: [pad * 2, W - pad * 2 - B], cell, snail: cell * 0.44, x0: (W - (TILES + 1) * h) / 2, high: (pathH - 4 * h) / 2 };
+  L = { pad, pathH, tile, B, top, boardX: [pad * 2, W - pad * 2 - B], cell, snail: cell * 0.44, x0: (W - (TILES + 1) * h) / 2, high: (pathH - 4 * h) / 2 + 0.35 * h };
   // x0: where the first tile starts; high: the middle of the highest tile
-  const from = L.boardX[0] + B + pad * 1.5, w = (L.boardX[1] - pad * 1.5 - from - pad / 2) / 2;   // the space between the boards, halved
-  L.piles = { w, x: [from, from + w + pad / 2], top: top - pad, h: B + pad * 2 };   // the four quarters take all of it, as tall as the board
+  L.piles = { x: [L.boardX[0] + B + pad * 2, L.boardX[1] - pad * 2 - tile * 2] };   // each player's places, beside his board
   place('pauseBtn', W / 2 - b / 2, pad * 0.6, b);
   place('exitBtn', pad, pad * 0.6, b);
-  for (const p of [0, 1]) place('reset' + p, L.piles.x[p] + L.piles.w / 2 - b / 2, pathH - b - pad / 2, b);   // in the field, right above his own collected things
+  for (const p of [0, 1]) place('reset' + p, L.piles.x[p] + tile - b / 2, pathH - b - pad / 2, b);   // in the field, right above his own collected things
   Object.assign(document.getElementById('dev').style, { right: pad + 'px', top: pad * 0.6 + 'px', height: b + 'px' });
   paintBackground();
 }
@@ -551,7 +556,7 @@ function startRace(mode, speed, n) {
   game = { rate, state: 'ready', readyAt: now, boards: [newBoard(), newBoard()], humans: { two: [0, 1], computer: [0], speedrun: [] }[mode],
            computers: { two: [], computer: [1], speedrun: [0, 1] }[mode].map(p => ({ p, ...COMPUTER[speed], nextAt: 0, plan: null, rest: [N - 1, Math.floor(N / 2)], hand: null })), melting: [],
            snails: [0, 1].map(() => ({ steps: 0, shown: 0, carried: null, held: false })), mode, speed, n, winner: null, soundsAt: [], flying: [],
-           lanes: [0, 1].map(() => ({ res: Object.fromEntries(RESOURCES.map(r => [r, 0])), obstacles: level.obstacles.map(o => ({ ...o, got: 0, paidAt: null, gone: 0 })) })),
+           lanes: [0, 1].map(() => ({ held: [], obstacles: level.obstacles.map(o => ({ ...o, got: 0, paidAt: null, gone: 0 })) })),
            hoeStart: now + 1800, hoeThudAt: now + 1800 + HOE.up };
   if (level.gemRow) for (const b of game.boards) for (const t of b.grid[N - 1]) t.gem = true;
   [0, 1, 2].forEach(i => playAt('light', now + i * 600)); playAt('go', now + 1800);   // the three start lights, then go (drawReady)
@@ -581,52 +586,64 @@ function paintBackground() {   // what never moves, painted once per screen size
 }
 function drawPath(now) {
   ctx.drawImage(background, 0, 0, W, H);
-  drawObstacles(false);
-  drawSigns();
-  for (const p of [1, 0]) {   // the far snail first
-    const s = game.snails[p], x = pathX(s.shown, p), y = laneY(p, x), d = L.cell / 12;
+  drawFlat();
+  // farther things first: where the track climbs the animals are behind their sign, where it comes down in front of it
+  [...animals(false).filter(a => !a.down), ...signsUp(), ...animals(false).filter(a => a.down), ...[0, 1].map(p => snailDrawing(p, now))].forEach(thing => thing.draw());
+  animals(true).forEach(thing => thing.draw());   // one that is leaving passes over everything
+  const warn = (now - game.hoeStart) % hoeCycle(), wobble = warn > HOE.up - HOE.warn && warn < HOE.up ? Math.sin(now / 25) * 0.04 : 0;   // it shakes just before it drops
+  if (HOE.on) SKIN.hoe(ctx, aheadX(HOE.at), roadY(aheadX(HOE.at)), game.state === 'race' ? Math.min(1, Math.max(0, hoeDown(now) + wobble)) : 0, L.snail);
+}
+const comesDown = o => zig(o.tile + 1) > zig(o.tile);   // which way an obstacle's straight runs
+function drawFlat() {   // water, gaps and their bridges lie under everything that stands
+  for (const p of [1, 0]) for (const o of game.lanes[p].obstacles) {
+    if (!onTile(o.kind)) continue;
+    const x = obstacleX(o, p), y = laneY(p, x);
+    if (p === 1) SKIN.obstacle(ctx, o.kind, x, y, L.snail, o.gone, comesDown(o));   // water and a gap are drawn once, across both lanes
+    if (o.kind === 'gap' && o.gone > 0) SKIN.bridge(ctx, x, y, L.cell / 2, o.gone, comesDown(o));
+  }
+}
+function animals(leaving) {
+  return [1, 0].flatMap(p => game.lanes[p].obstacles.filter(o => !onTile(o.kind) && (o.gone > 0) === leaving).map(o => {
+    const x = obstacleX(o, p), y = laneY(p, x);
+    return { down: comesDown(o), draw: () => SKIN.obstacle(ctx, o.kind, x, y, L.snail, o.gone, comesDown(o)) };
+  }));
+}
+function snailDrawing(p, now) {
+  const s = game.snails[p], x = pathX(s.shown, p), y = laneY(p, x), d = L.cell / 12;
+  return { draw: () => {
     const lean = (laneY(p, x + d) - laneY(p, x - d)) / (2 * d);   // -0.5 up-right .. 0.5 down-right
     const moving = Math.abs(s.steps - s.shown) > 0.05;
     if (s.carried === 'stream') SKIN.raft(ctx, x, y, L.snail);
     SKIN.snail(ctx, x, y, L.snail, PLAYER[p].snail, moving && !s.carried ? now / 90 : 0, Math.round((lean + 0.5) * (HEADINGS - 1)));
-  }
-  drawObstacles(true);   // one that is leaving passes over the snails
-  const warn = (now - game.hoeStart) % hoeCycle(), wobble = warn > HOE.up - HOE.warn && warn < HOE.up ? Math.sin(now / 25) * 0.04 : 0;   // it shakes just before it drops
-  if (HOE.on) SKIN.hoe(ctx, aheadX(HOE.at), roadY(aheadX(HOE.at)), game.state === 'race' ? Math.min(1, Math.max(0, hoeDown(now) + wobble)) : 0, L.snail);
+  } };
 }
-function drawObstacles(leaving) {   // the far lane first
-  for (const p of [1, 0]) for (const o of game.lanes[p].obstacles) {
-    if ((o.gone > 0 && !onTile(o.kind)) !== leaving) continue;   // water and gaps stay under the snails
-    const x = obstacleX(o, p), y = laneY(p, x);
-    const down = zig(o.tile + 1) > zig(o.tile);   // which way its straight runs
-    if (!onTile(o.kind) || p === 1) SKIN.obstacle(ctx, o.kind, x, y, L.snail, o.gone, down);   // water and a gap are drawn once, across both lanes
-    if (o.kind === 'gap' && o.gone > 0) SKIN.bridge(ctx, x, y, L.cell / 2, o.gone, down);
-  }
+// The sign of an obstacle (owner): one wooden board for both players, standing across the track on the crossing of the
+// seams just before the obstacle, turned as the grid is (seen from the side). Each half is above its lane and shows that
+// player's five of what is wanted, filled by what he has; its border is green when that is enough to pass, else red.
+function signAt(o) {   // its foot on the crossing, the slope of its board and where each player's half is
+  const h = L.cell / 2, x = L.x0 + (cellCol(o.tile, 1) + 0.5) * h, y = laneY(1, x), down = comesDown(o);
+  const foot = down ? { x: x - h, y } : { x, y: y + h / 2 };   // beside the far lane's tile, where it meets the near lane
+  const half = h * 1.05, post = h * 0.55, slope = down ? -0.5 : 0.5;
+  const halves = [0, 1].map(p => { const lx = (p ? -1 : 1) * (down ? -1 : 1) * half / 2; return { lx, x: foot.x + lx, y: foot.y - post - half / 2 + slope * lx }; });
+  return { foot, half, post, slope, halves };
 }
-// The sign of an obstacle: one wooden board for both players, on a post at the start of the obstacle's tile, in front of
-// the track (behind it the animals would hide it). Left half: the left board's player, right half: the right board's (their colours). Each half is his
-// five, its greyed places colouring as he gives them.
-function signAt(o) {   // the foot of its post and the middle of each half
-  const h = L.cell / 2, x = obstacleX(o, 0), y = laneY(0, x), down = zig(o.tile + 1) > zig(o.tile);
-  const corner = down ? { x: x - h, y } : { x, y: y + h / 2 }, box = h * 0.95, top = corner.y + h * 0.08;   // the near lane tile's corner there
-  const foot = { x: corner.x, y: top + box + 8 + h * 0.28 }, halves = [-1, 1].map(side => ({ x: foot.x + side * (box / 2 + 2), y: top + box / 2 + 4 }));
-  return { foot, box, top, halves };
+function signsUp() {
+  return game.lanes[0].obstacles.map((left, k) => [left, game.lanes[1].obstacles[k]]).filter(both => !both.every(o => o.gone >= 1))
+    .map(both => ({ draw: () => drawSign(both) }));
 }
-function drawSigns() {
-  game.lanes[0].obstacles.forEach((left, k) => {
-    const both = [left, game.lanes[1].obstacles[k]];
-    if (both.every(o => o.gone >= 1)) return;   // both have passed it
-    const { foot, box, top, halves } = signAt(left), w = box * 2 + 16;
-    ctx.fillStyle = '#8a5a2b'; ctx.fillRect(foot.x - 5, top + box, 10, foot.y - top - box);   // the post, into the grass
-    ctx.fillStyle = '#b9854a'; roundRect(ctx, foot.x - w / 2, top, w, box + 8, 10); ctx.fill();
-    ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 3; ctx.stroke();
-    both.forEach((o, p) => {
-      const at = halves[p];
-      ctx.fillStyle = PLAYER[p].tint; roundRect(ctx, at.x - box / 2, at.y - box / 2, box, box, box * 0.16); ctx.fill();
-      ctx.strokeStyle = PLAYER[p].snail; ctx.lineWidth = 3; ctx.stroke();
-      drawFive(RESOURCES.indexOf(o.wants), at.x, at.y, box * 0.94, o.got, WANTS);
-    });
+function drawSign(both) {
+  const { foot, half, post, slope, halves } = signAt(both[0]), top = -post - half;
+  ctx.save(); ctx.translate(foot.x, foot.y);
+  ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-6, -post, 12, post);
+  ctx.transform(1, slope, 0, 1, 0, 0);   // the board stands across the track
+  ctx.fillStyle = '#8a5a2b'; roundRect(ctx, -half - 7, top - 7, half * 2 + 14, half + 14, 8); ctx.fill();
+  both.forEach((o, p) => {
+    const have = o.paidAt !== null ? WANTS : Math.min(WANTS, o.got + countHeld(p, o.wants)), x = halves[p].lx;
+    ctx.fillStyle = '#fffaf0'; roundRect(ctx, x - half / 2 + 3, top + 3, half - 6, half - 6, 8); ctx.fill();
+    ctx.strokeStyle = have >= WANTS ? '#2fa53a' : '#e0413b'; ctx.lineWidth = 6; ctx.stroke();
+    drawFive(RESOURCES.indexOf(o.wants), x, top + half / 2, half * 0.95, have, WANTS);
   });
+  ctx.restore();
 }
 const discs = new Map();   // each resource disc is painted once per size and then copied (docs/tech.md: cached layer)
 function disc(i, size, grey) {
@@ -652,30 +669,21 @@ function drawFive(res, x, y, box, held, need) {   // held in colour, on the grey
   const spots = (n, grey) => { if (n > 0) for (const [dx, dy] of SPOT_PLACES[Math.min(5, n) - 1]) drawResource(res, x + dx * box * 0.27, y + dy * box * 0.27, box * 0.36, grey); };
   spots(need, true); spots(held, false);
 }
-function trayAt(p, i) {   // a player's collected things, beside his board: one quarter for each resource
-  const w = L.piles.w / 2, h = L.piles.h / 2;
-  return { x: L.piles.x[p] + (i % 2) * w, y: L.piles.top + Math.floor(i / 2) * h, w, h };
-}
-// a quarter has room for two fives, one stacked on the other, filled from the bottom one
-const fiveBox = at => Math.min(at.w * 1.02, at.h / 1.98);   // a five's discs reach 0.9 of its box
-const fiveAt = (at, g) => ({ x: at.x + at.w / 2, y: at.y + at.h / 2 + fiveBox(at) * (0.5 - g) });
+// what a player holds: ten places the size of a board's tiles, two wide, beside his board, filled from the bottom (owner)
+const countHeld = (p, res) => game.lanes[p].held.filter(r => r === res).length;
+const slotAt = (p, k) => ({ x: L.piles.x[p] + (k % 2 + 0.5) * L.tile, y: L.top + (4.5 - Math.floor(k / 2)) * L.tile });
 function drawTrays(now) {
-  // what each player keeps (no numbers), and greyed: what the next obstacle for it still wants
   for (let p = 0; p < 2; p++) {
-    const x = L.piles.x[p], w = L.piles.w, y0 = L.piles.top, height = L.piles.h;
-    ctx.fillStyle = PLAYER[p].tint; roundRect(ctx, x, y0, w, height, L.pad * 1.5); ctx.fill();
-    ctx.fillStyle = 'rgba(90,74,50,.18)';
-    ctx.fillRect(x + w / 2 - 1.5, y0 + L.pad, 3, height - L.pad * 2); ctx.fillRect(x + L.pad, y0 + height / 2 - 1.5, w - L.pad * 2, 3);
-    RESOURCES.forEach((r, i) => {
-      const lane = game.lanes[p], next = lane.obstacles.find(o => o.paidAt === null && o.wants === r), at = trayAt(p, i);
-      const held = lane.res[r], need = next ? WANTS - next.got : 0;
-      for (let g = 0; g < 2; g++) drawFive(i, fiveAt(at, g).x, fiveAt(at, g).y, fiveBox(at), Math.max(0, held - g * 5), Math.max(0, need - g * 5));
-      if (!held && !need) { ctx.globalAlpha = 0.25; drawResource(i, at.x + at.w / 2, at.y + at.h / 2, fiveBox(at) * 0.42); ctx.globalAlpha = 1; }
-    });
+    ctx.fillStyle = '#f4eee0'; roundRect(ctx, L.piles.x[p] - L.pad / 2, L.top - L.pad, L.tile * 2 + L.pad, L.B + L.pad * 2, L.pad * 1.5); ctx.fill();
+    for (let k = 0; k < HOLDS; k++) {
+      const { x, y } = slotAt(p, k), s = L.tile * 0.88, res = game.lanes[p].held[k];
+      ctx.fillStyle = 'rgba(90,74,50,.13)'; roundRect(ctx, x - s / 2, y - s / 2, s, s, L.tile * 0.2); ctx.fill();
+      if (res) drawResource(RESOURCES.indexOf(res), x, y, s * 0.94);
+    }
   }
   game.flying = game.flying.filter(f => {   // what was given flies to the obstacle: from the tray, or straight from the line
     const k = (now - f.start) / PAY_MS; if (k >= 1) return false;
-    const from = f.from || fiveAt(trayAt(f.p, f.res), 0), e = easeInOut(k), { x: tx, y: ty } = signAt(f.to).halves[f.p];   // to his half of its sign
+    const from = f.from, e = easeInOut(k), { x: tx, y: ty } = signAt(f.to).halves[f.p];   // to his half of its sign
     for (let i = 0; i < f.n; i++) {
       const d = Math.min(1, Math.max(0, e * 1.3 - i * 0.07)), sx = from.x, sy = from.y;
       drawResource(f.res, sx + (tx - sx) * d, sy + (ty - sy) * d - Math.sin(Math.PI * d) * H * 0.1, L.snail * 0.18);

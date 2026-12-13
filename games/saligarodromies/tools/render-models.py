@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Renders the owner's still models (art/model/) into the game's pictures: art/frog/frog.webp (facing the coming snail),
+"""Renders the owner's still models (art/model/) into the game's pictures: art/frog/frog-{down,up}-N.webp (facing the coming
+snail, legs from sitting to stretched),
 art/bridge/planks.webp (lying along a lane that climbs) and art/gem/gem-NN.webp (one turn of the gem, in green).
 Needs numpy and Pillow."""
 import math, pathlib, re, sys
@@ -32,8 +33,16 @@ def frog():
         if words[:1] == ['usemtl']: colour = materials[words[1]]
         if words[:1] == ['f']:
             for tri in fan([int(w.split('/')[0]) - 1 for w in words[1:]]): triangles.append(list(tri)); colours.append(colour)
-    v = view(np.array(points, float), math.radians(-140), math.radians(30))
-    save(render(v, triangles, colours, *fit([v], 192), 192), 'frog', 'frog')
+    sitting = np.array(points, float)   # it faces +x, its sides are +-z
+    x, y, z = sitting.T
+    side = np.clip((np.abs(z) - 3) / 2, 0, 1) * np.clip((7 - y) / 3, 0, 1)
+    hind, fore = side * np.clip((2 - x) / 3, 0, 1), side * np.clip((x - 2) / 2, 0, 1)
+    def leaping(k):   # k 0 sitting .. 1: hind legs stretched back, fore legs reaching forward
+        return sitting + k * (hind[:, None] * np.array([-7.0, -2.5, 0]) + fore[:, None] * np.array([2.5, 1.0, 0]))
+    for facing, turn in (('down', -155), ('up', -178)):   # towards the side the snail comes from, its face still showing
+        views = [view(leaping(k / 5), math.radians(turn), math.radians(30)) for k in range(6)]
+        scale, centre = fit(views, 224)
+        for k, v in enumerate(views): save(render(v, triangles, colours, scale, centre, 224), 'frog', 'frog-%s-%d' % (facing, k))
 
 def planks():
     objects = parse(model / 'planks.fbx')['Objects']

@@ -114,7 +114,13 @@ def f_dots(q):
     off = [round(a - b, 1) for a, b in zip(xs, want) if abs(a - b) > 0.5]
     report('f_dots', len(xs) == len(want) and not off, 'the same dots in every tile', [len(xs), len(want), off[:3]])
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots}
+def f_stock(q):
+    """A player's stock has ten places; what comes after that pushes the oldest out."""
+    q.goto(GAME.as_uri()); q.wait_for_timeout(300); q.evaluate("()=>startRace('two',undefined,4)")
+    held = q.evaluate("()=>{ collect(0,'leaf',8,{x:0,y:0},clock()); collect(0,'worm',4,{x:0,y:0},clock()); return game.lanes[0].held; }")
+    report('f_stock', held == ['leaf'] * 6 + ['worm'] * 4, 'ten places, the oldest leaves first', held)
+
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_stock': f_stock}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})
