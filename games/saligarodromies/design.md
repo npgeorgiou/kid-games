@@ -29,7 +29,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 | Relatedness | Racing a parent side by side. |
 | Mastery | Beat the faster computer snail; win a race with one very long line (new). |
 | What would kill the fun | Boards where the winner is luck; the computer always winning or always losing; swiping short 2-tile lines with no thought; two hands bumping in the middle of the screen; lines lost because the finger slipped diagonally. |
-| Prototype must answer | 1. Does he draw edge-only lines without frustration? 2. Does he hunt for longer lines or only swipe 2-tile ones? 3. Is a race of 132 steps the right length? 4. Does he collect the picture the next obstacle wants? 5. Which computer speed gives close races? |
+| Prototype must answer | 1. Does he draw edge-only lines without frustration? 2. Does he hunt for longer lines or only swipe 2-tile ones? 3. Is a race of 110 steps the right length? 4. Does he collect the picture the next obstacle wants? 5. Which computer speed gives close races? |
 
 ## 2. Full design
 
@@ -55,7 +55,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 
 **Objective and success.** Get your snail over the finish line first.
 
-**Level structure.** One garden for now (owner). Five levels; a race starts at level 1, and at its end the player replays the level or goes to the next one (owner). Level 1 has colours only. Level 2 has two bird obstacles. Levels 3, 4 and 5 have one bird obstacle and add, one per level and always last on the path: water (leaves), gap (sticks), frog (worms). Birds take strawberries. An obstacle is on both lanes, the same distance from the start and side by side, in the middle of a straight stretch, never at a turn, and well apart from each other, the start and the finish (owner). The track is four long straights, up, down, up and down, 22 tiles with 6 spots a tile, across the screen, with one obstacle on each straight (owner). Water and the gap are one patch across both lanes; in the gap the ground is missing and a lower level shows. A level draws only the pictures its obstacles want.
+**Level structure.** One garden for now (owner). Five levels; a race starts at level 1, and at its end the player replays the level or goes to the next one (owner). Level 1 has colours only. Level 2 has two bird obstacles. Levels 3, 4 and 5 have one bird obstacle and add, one per level and always last on the path: water (leaves), gap (sticks), frog (worms). Birds take strawberries. An obstacle is on both lanes, the same distance from the start and side by side, in the middle of a straight stretch, never at a turn, and well apart from each other, the start and the finish (owner). The track is four long straights, up, down, up and down, 22 tiles with 5 spots a tile, across the screen, with one obstacle on each straight (owner). Water and the gap are one patch across both lanes; in the gap the ground is missing and a lower level shows. A level draws only the pictures its obstacles want.
 
 **Counts.** Shown as the spots of a die made of the resource itself, no die (owner): 1, 2, 3, 4, 5; more is fives stacked with the rest on top. An obstacle's missing places are pale. Each player's collected things are between the boards, as tall as the board, one quarter for each of the four resources, each with room for two stacked fives (at most 10 kept). What the next obstacle still wants is there greyed; inside a five the spots colour: bottom left, with top right, with the middle, the four corners, all (owner).
 
