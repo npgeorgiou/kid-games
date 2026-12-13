@@ -949,7 +949,7 @@
 
 // SECTION: SETTINGS -- numbers from design.md
 const N = 5, KINDS = 4, MIN_LINE = 2;
-const TILES = 21, SPOTS = 6, STEPS = TILES * SPOTS - 1;   // each lane is TILES tiles with SPOTS spots on every one; a snail starts on the first spot, wins on the last
+const TILES = 27, SPOTS = 5, STEPS = TILES * SPOTS - 1;   // each lane is TILES tiles with SPOTS spots on every one; a snail starts on the first spot, wins on the last
 const FIRST = [1, 0];   // the column of each lane's first tile: the two snails start, and finish, in the same grid row
 const GOLD_MS = 450;
 const RESOURCES = ['leaf', 'worm', 'strawberry', 'stick'];   // each tile picture is a resource (owner)
@@ -961,15 +961,15 @@ const CROSS = SPOTS + 1;  // a puddle or a gap is one tile: the raft or the brid
 const WANTED = { bird: 'strawberry', stream: 'leaf', gap: 'stick', frog: 'worm' };   // what each obstacle takes (owner)
 const onTile = kind => kind === 'stream' || kind === 'gap';   // the obstacle is the tile itself: water, or ground that is missing
 // each level's obstacles with the tile of the lane they are on, the same for both lanes (owner): level 2 has two bird
-// obstacles, each later one one bird and one more kind than the level before, last on the path. Only tiles 1, 7, 13
-// and 19: the middle of a straight stretch, never a turn (owner), where the track climbs, so the two lanes' tiles of one
-// number lie side by side.
+// obstacles, each later one one bird and one more kind than the level before, last on the path. Only tiles 6, 11, 16
+// and 21 (owner): well apart from each other, the start and the finish, each in the middle of a straight stretch where
+// the track climbs, so the two lanes' tiles of one number lie side by side.
 const LEVELS = [
   [],
-  [['bird', 7], ['bird', 13]],
-  [['bird', 7], ['stream', 13]],
-  [['bird', 7], ['stream', 13], ['gap', 19]],
-  [['bird', 1], ['stream', 7], ['gap', 13], ['frog', 19]],
+  [['bird', 11], ['bird', 16]],
+  [['bird', 11], ['stream', 16]],
+  [['bird', 11], ['stream', 16], ['gap', 21]],
+  [['bird', 6], ['stream', 11], ['gap', 16], ['frog', 21]],
 ].map(list => ({
   pictures: [...new Set(list.map(([kind]) => WANTED[kind]))],
   obstacles: list.map(([kind, tile]) => ({ kind, tile, wants: WANTED[kind], at: tile * SPOTS + (onTile(kind) ? -1 : -SPOTS) })),   // an animal is drawn ahead of its stop, on its tile
@@ -1398,9 +1398,9 @@ function layout() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const pad = H * 0.012, b = Math.max(H * 0.07, 72);
   const cell = Math.min(W / (TILES / 2 + 1.25), H * 0.18), h = cell / 2;   // width and height of an isometric tile
-  const pathH = 5.5 * h;   // the track is 3.5 tiles high, with one whole tile above and below it (owner)
+  const pathH = Math.max(5.5 * h, H - W * 0.3 - pad * 4);   // the field above the boards, at least one whole tile higher than the track on both sides (owner)
   const B = Math.min(H - pathH - pad * 4, W * 0.3), tile = B / N, top = pathH + pad * 2;   // boards as big as the space under the track
-  L = { pad, pathH, tile, B, top, boardX: [pad * 2, W - pad * 2 - B], cell, snail: cell * 0.38, x0: (W - (TILES + 1) * h) / 2, high: 1.5 * h };
+  L = { pad, pathH, tile, B, top, boardX: [pad * 2, W - pad * 2 - B], cell, snail: cell * 0.47, x0: (W - (TILES + 1) * h) / 2, high: (pathH - 4.5 * h) / 2 + 0.4 * h };
   // x0: where the first tile starts; high: the middle of the highest tile
   const from = L.boardX[0] + B + pad * 2, w = (L.boardX[1] - pad * 2 - from - pad) / 2;   // the space between the boards, halved
   L.piles = { w, x: [from, from + w + pad], top: top + b + pad };   // the four quarters start under the reset button
@@ -1469,9 +1469,14 @@ function startRace(mode, speed, n) {
 }
 
 // SECTION: DRAW
-// the track zig-zags along the two isometric directions, 3 tiles each way. zig(n): how many half tiles down column n is.
-// It runs straight past both ends, so the first and last tiles are crossed like any other.
-const zig = n => n < 0 ? 3 - n : n > TILES ? TILES - n : Math.abs(n % 6 - 3);
+// the track runs along the two isometric directions, from bottom left to top right: it climbs 3 tiles and comes down 2,
+// and it climbs at the start, at the finish and where the obstacles are. zig(n): how many half tiles down column n is,
+// straight between the turns [column, half tiles down] and past both ends.
+const TURNS = [[0, 7], [3, 4], [5, 6], [8, 3], [10, 5], [13, 2], [15, 4], [18, 1], [20, 3], [23, 0], [25, 2], [27, 0]];
+const zig = n => {
+  const i = TURNS.findIndex(([col], k) => k && n <= col), [[c0, z0], [c1, z1]] = TURNS.slice(i < 0 ? -2 : i - 1);
+  return z0 + (n - c0) * Math.sign(z1 - z0);
+};
 const roadY = x => L.high + (zig((x - L.x0) / (L.cell / 2) - 0.5) + 1) * L.cell / 4;   // between the two lanes
 const laneY = (p, x) => roadY(x) + (p === 0 ? 1 : -1) * L.cell / 4;   // the first player's lane is the near one
 const background = document.createElement('canvas');
@@ -1505,7 +1510,7 @@ function drawObstacles(leaving) {   // the far lane first
 function drawWants() {   // what an obstacle wants, on a small card close beside it: greyed places colour as they are given
   for (const p of [1, 0]) for (const o of game.lanes[p].obstacles) {
     if (o.paidAt !== null) continue;
-    const x = obstacleX(o, p), y = laneY(p, x), size = L.snail * BIRD_SIZE, box = L.cell * 0.44;
+    const x = obstacleX(o, p), y = laneY(p, x), size = L.snail * BIRD_SIZE, box = L.cell * 0.55;
     const cx = x + (p && !onTile(o.kind) ? size * 0.4 : 0), cy = y + L.cell * (p ? -0.4 : 0.42);   // far lane: above (beside an animal's back); near lane: below   // far lane: up and right; near lane: under it
     ctx.fillStyle = '#fffaf0'; roundRect(ctx, cx - box / 2, cy - box / 2, box, box, box * 0.22); ctx.fill();
     drawFive(RESOURCES.indexOf(o.wants), cx, cy, box, o.got, WANTS);
