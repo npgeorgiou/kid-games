@@ -1483,6 +1483,7 @@ function paintBackground() {   // what never moves, painted once per screen size
 function drawPath(now) {
   ctx.drawImage(background, 0, 0, W, H);
   drawObstacles(false);
+  drawSigns();
   for (const p of [1, 0]) {   // the far snail first
     const s = game.snails[p], x = pathX(s.shown, p), y = laneY(p, x), d = L.cell / 12;
     const lean = (laneY(p, x + d) - laneY(p, x - d)) / (2 * d);   // -0.5 up-right .. 0.5 down-right
@@ -1491,7 +1492,6 @@ function drawPath(now) {
     SKIN.snail(ctx, x, y, L.snail, PLAYER[p].snail, moving && !s.carried ? now / 90 : 0, Math.round((lean + 0.5) * (HEADINGS - 1)));
   }
   drawObstacles(true);   // one that is leaving passes over the snails
-  drawWants();
   const warn = (now - game.hoeStart) % hoeCycle(), wobble = warn > HOE.up - HOE.warn && warn < HOE.up ? Math.sin(now / 25) * 0.04 : 0;   // it shakes just before it drops
   if (HOE.on) SKIN.hoe(ctx, aheadX(HOE.at), roadY(aheadX(HOE.at)), game.state === 'race' ? Math.min(1, Math.max(0, hoeDown(now) + wobble)) : 0, L.snail);
 }
@@ -1504,14 +1504,30 @@ function drawObstacles(leaving) {   // the far lane first
     if (o.kind === 'gap' && o.gone > 0) SKIN.bridge(ctx, x, y, L.cell / 2, o.gone, down);
   }
 }
-function drawWants() {   // what an obstacle wants, on a small card close beside it: greyed places colour as they are given
-  for (const p of [1, 0]) for (const o of game.lanes[p].obstacles) {
-    if (o.paidAt !== null) continue;
-    const x = obstacleX(o, p), y = laneY(p, x), size = L.snail * BIRD_SIZE, box = L.cell * 0.55;
-    const cx = x + (p && !onTile(o.kind) ? size * 0.4 : 0), cy = y + L.cell * (p ? -0.4 : 0.42);   // far lane: above (beside an animal's back); near lane: below   // far lane: up and right; near lane: under it
-    ctx.fillStyle = '#fffaf0'; roundRect(ctx, cx - box / 2, cy - box / 2, box, box, box * 0.22); ctx.fill();
-    drawFive(RESOURCES.indexOf(o.wants), cx, cy, box, o.got, WANTS);
-  }
+// The sign of an obstacle: one wooden board for both players, on a post at the start of the obstacle's tile, in front of
+// the track (behind it the animals would hide it). Left half: the left board's player, right half: the right board's (their colours). Each half is his
+// five, its greyed places colouring as he gives them.
+function signAt(o) {   // the foot of its post and the middle of each half
+  const h = L.cell / 2, x = obstacleX(o, 0), y = laneY(0, x), down = zig(o.tile + 1) > zig(o.tile);
+  const corner = down ? { x: x - h, y } : { x, y: y + h / 2 }, box = h * 0.95, top = corner.y + h * 0.08;   // the near lane tile's corner there
+  const foot = { x: corner.x, y: top + box + 8 + h * 0.28 }, halves = [-1, 1].map(side => ({ x: foot.x + side * (box / 2 + 2), y: top + box / 2 + 4 }));
+  return { foot, box, top, halves };
+}
+function drawSigns() {
+  game.lanes[0].obstacles.forEach((left, k) => {
+    const both = [left, game.lanes[1].obstacles[k]];
+    if (both.every(o => o.gone >= 1)) return;   // both have passed it
+    const { foot, box, top, halves } = signAt(left), w = box * 2 + 16;
+    ctx.fillStyle = '#8a5a2b'; ctx.fillRect(foot.x - 5, top + box, 10, foot.y - top - box);   // the post, into the grass
+    ctx.fillStyle = '#b9854a'; roundRect(ctx, foot.x - w / 2, top, w, box + 8, 10); ctx.fill();
+    ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 3; ctx.stroke();
+    both.forEach((o, p) => {
+      const at = halves[p];
+      ctx.fillStyle = PLAYER[p].tint; roundRect(ctx, at.x - box / 2, at.y - box / 2, box, box, box * 0.16); ctx.fill();
+      ctx.strokeStyle = PLAYER[p].snail; ctx.lineWidth = 3; ctx.stroke();
+      drawFive(RESOURCES.indexOf(o.wants), at.x, at.y, box * 0.94, o.got, WANTS);
+    });
+  });
 }
 const discs = new Map();   // each resource disc is painted once per size and then copied (docs/tech.md: cached layer)
 function disc(i, size, grey) {
@@ -1560,7 +1576,7 @@ function drawTrays(now) {
   }
   game.flying = game.flying.filter(f => {   // what was given flies to the obstacle: from the tray, or straight from the line
     const k = (now - f.start) / PAY_MS; if (k >= 1) return false;
-    const from = f.from || fiveAt(trayAt(f.p, f.res), 0), e = easeInOut(k), tx = obstacleX(f.to, f.p), ty = laneY(f.p, tx);
+    const from = f.from || fiveAt(trayAt(f.p, f.res), 0), e = easeInOut(k), { x: tx, y: ty } = signAt(f.to).halves[f.p];   // to his half of its sign
     for (let i = 0; i < f.n; i++) {
       const d = Math.min(1, Math.max(0, e * 1.3 - i * 0.07)), sx = from.x, sy = from.y;
       drawResource(f.res, sx + (tx - sx) * d, sy + (ty - sy) * d - Math.sin(Math.PI * d) * H * 0.1, L.snail * 0.18);
