@@ -102,15 +102,15 @@ def f_levels(q):
         report('f_levels', passed and n == (1 if level == 4 else 2), 'level %d: the winner got past everything' % (level + 1), [n, passed])
 
 def f_dots(q):
-    """The dotted line of each lane is evenly spaced from start to finish, turns included."""
+    """Every tile of a lane, from its first to its last, has the same dots in the same places between its dividers."""
     q.goto(GAME.as_uri()); q.wait_for_timeout(300); q.locator('#menu .choice').first.dispatch_event('pointerdown'); q.wait_for_timeout(200)
-    xs = q.evaluate("""()=>{ const c = CanvasRenderingContext2D.prototype, real = c.ellipse, xs = [];
+    xs, want = q.evaluate("""()=>{ const c = CanvasRenderingContext2D.prototype, real = c.ellipse, xs = [], h = L.cell / 2, want = [];
         c.ellipse = function (x, y, rx) { if (Math.abs(rx - L.cell * 0.018) < 1e-6) xs.push(x); return real.apply(this, arguments); };
-        paintBackground(); c.ellipse = real; return xs; }""")
-    half = len(xs) // 2
-    for lane in (xs[:half], xs[half:]):
-        gaps = [b - a for a, b in zip(lane, lane[1:])]
-        report('f_dots', bool(gaps) and max(gaps) - min(gaps) < 0.5, 'even dots', [round(min(gaps), 1), round(max(gaps), 1)] if gaps else gaps)
+        paintBackground(); c.ellipse = real;
+        for (let p = 0; p < 2; p++) for (let col = cellCol(0, p); col <= cellCol(TILES - 1, p); col++) for (let k = 0; k < SPOTS; k++) want.push(L.x0 + (col + (k + 0.5) / SPOTS) * h);
+        return [xs, want]; }""")
+    off = [round(a - b, 1) for a, b in zip(xs, want) if abs(a - b) > 0.5]
+    report('f_dots', len(xs) == len(want) and not off, 'the same dots in every tile', [len(xs), len(want), off[:3]])
 
 FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots}
 def run(names):

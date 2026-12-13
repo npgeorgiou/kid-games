@@ -178,8 +178,8 @@ const SKIN = {
       if (track && c === cellCol(TILES - 1, lane)) for (const [dx, dy, dark] of [[0, -h / 4, 1], [w / 4, 0, 0], [0, h / 4, 1], [-w / 4, 0, 0]]) { diamond(x + dx, y + dy, 0.5); g.fillStyle = dark ? '#222' : '#fff'; g.fill(); }   // the finish
       diamond(x, y, 1); g.strokeStyle = track ? '#8d6f3f' : '#6f9c3a'; g.lineWidth = track ? 3 : 2; g.stroke();
     }
-    for (let p = 0; p < 2; p++) for (let i = 0; i <= STEPS; i++) {
-      const x = pathX(0, p) + (pathX(STEPS, p) - pathX(0, p)) * i / STEPS;   // evenly along the lane: its turns don't bunch them
+    for (let p = 0; p < 2; p++) for (let i = 0; i < (cellCol(TILES - 1, p) - cellCol(0, p) + 1) * SPOTS; i++) {
+      const x = L.x0 + (cellCol(0, p) + (i + 0.5) / SPOTS) * h;   // SPOTS in every tile of the lane, in the same places between its dividers
       g.fillStyle = 'rgba(110,80,35,.45)'; g.beginPath(); g.ellipse(x, laneY(p, x), w * 0.018, w * 0.01, 0, 0, Math.PI * 2); g.fill();
     }
     g.fillStyle = '#6f9c3a'; g.fillRect(0, L.pathH - 6, W, 6);
