@@ -55,9 +55,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 
 **Objective and success.** Get your snail over the finish line first.
 
-**Level structure.** One garden for now (owner). Two levels; a race starts at level 1, and at its end the player replays the level or goes to the next one (owner).
-1. Colours only: no pictures, no obstacles (owner: only colours).
-2. Two birds and the strawberry picture that pays them (owner); only strawberries are drawn, as often as before.
+**Level structure.** One garden for now (owner). Five levels; a race starts at level 1, and at its end the player replays the level or goes to the next one (owner). Level 1 has colours only. Each next level adds one obstacle, always last on the path, and keeps the earlier ones once each (owner): 2 birds (strawberries), 3 water tile (leaves), 4 gap (sticks), 5 frogs (worms). A bird and a frog obstacle are two animals each. The gap: the lane's tile is missing and a lower level shows (owner). A level draws only the pictures its obstacles want.
 
 **Counts.** Shown as the spots of a die made of the resource itself, no die (owner): 1, 2, 3, 4, 5; more is fives stacked with the rest on top. An obstacle's missing places are pale. Each player's collected things are between the boards, as tall as the board, one quarter for each of the four resources, each with room for two stacked fives (at most 10 kept). What the next obstacle still wants is there greyed; inside a five the spots colour: bottom left, with top right, with the middle, the four corners, all (owner).
 

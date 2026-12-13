@@ -40,7 +40,11 @@ def start_two_players(q, hash=''):
     q.wait_for_function("()=>game.state==='race'", timeout=5000, polling=50)
 
 def brought(q):   # what the level on screen brings: tile pictures, obstacles
-    return q.evaluate("()=>[[...new Set(game.boards[0].grid.flat().map(t=>t.picture).filter(i=>i>=0).map(i=>RESOURCES[i]))], game.lanes[0].obstacles.map(o=>o.kind)]")
+    return q.evaluate("()=>[[...new Set(game.boards[0].grid.flat().map(t=>t.picture).filter(i=>i>=0).map(i=>RESOURCES[i]))].sort(), game.lanes[0].obstacles.map(o=>o.kind)]")
+
+def wanted(level):   # tile pictures and obstacles of level 0..4
+    kinds = [['bird', 'bird'], ['stream'], ['gap'], ['frog', 'frog']][:level]
+    return [sorted(['strawberry', 'leaf', 'stick', 'worm'][:level]), [k for group in kinds for k in group]]
 
 def f_lines(q):
     """Every tile moves the snail one step; a whole row turns into gems in place; a gem joins any line; a line can be
@@ -80,22 +84,22 @@ def tap(q, i):
 def f_dev(q):
     """The dev buttons at the top jump to a level."""
     q.goto(GAME.as_uri()); q.wait_for_timeout(300); q.locator('#menu .choice').first.dispatch_event('pointerdown')
-    for n, want in ((1, [['strawberry'], ['bird', 'bird']]), (0, [[], []])):
+    for n in (4, 3, 2, 1, 0):
         q.locator('#dev button').nth(n).dispatch_event('pointerdown'); q.wait_for_timeout(200); seen = brought(q)
-        report('f_dev', seen == want, 'jumps to level %d' % (n + 1), seen)
+        report('f_dev', seen == wanted(n), 'jumps to level %d' % (n + 1), seen)
 
 def f_levels(q):
-    """Level 1 has colours only; level 2 brings the bird and strawberries. At the end of a race: replay the level or
-    go to the next; the last level has replay only. In the speedrun the computer plays both snails."""
+    """Level 1 has colours only; each next one adds an obstacle, last on the path. At the end of a race: replay or go
+    to the next; the last level has replay only. In the speedrun the computer plays both snails, through every level."""
     q.goto(GAME.as_uri()); q.wait_for_timeout(300)
     q.locator('#menu .choice').nth(2).dispatch_event('pointerdown')   # the speedrun button
-    seen = brought(q); report('f_levels', seen == [[], []], 'level 1: no pictures, no obstacles', seen)
+    seen = brought(q); report('f_levels', seen == wanted(0), 'level 1: no pictures, no obstacles', seen)
     n = finished(q); report('f_levels', n == 2, 'replay and next only', n)
-    tap(q, 0); seen = brought(q); report('f_levels', seen == [[], []], 'replay stays on level 1', seen)
-    finished(q); tap(q, 1); seen = brought(q)
-    report('f_levels', seen == [['strawberry'], ['bird', 'bird']], 'next: two birds and strawberries', seen)
-    n = finished(q); passed = q.evaluate("()=>game.lanes[game.winner].obstacles.every(o=>o.paidAt!==null)")
-    report('f_levels', n == 1 and passed, 'the winner fed both birds; the last level has replay only', [n, passed])
+    tap(q, 0); seen = brought(q); report('f_levels', seen == wanted(0), 'replay stays on level 1', seen)
+    for level in range(1, 5):
+        finished(q); tap(q, 1); seen = brought(q); report('f_levels', seen == wanted(level), 'next: level %d' % (level + 1), seen)
+        n = finished(q); passed = q.evaluate("()=>game.lanes[game.winner].obstacles.every(o=>o.paidAt!==null)")
+        report('f_levels', passed and n == (1 if level == 4 else 2), 'level %d: the winner got past everything' % (level + 1), [n, passed])
 
 FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels}
 def run(names):
