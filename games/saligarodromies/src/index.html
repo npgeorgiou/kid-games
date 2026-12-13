@@ -179,7 +179,7 @@ const SKIN = {
       diamond(x, y, 1); g.strokeStyle = track ? '#8d6f3f' : '#6f9c3a'; g.lineWidth = track ? 3 : 2; g.stroke();
     }
     for (let p = 0; p < 2; p++) for (let i = 0; i <= STEPS; i++) {
-      const x = pathX(i, p);
+      const x = pathX(0, p) + (pathX(STEPS, p) - pathX(0, p)) * i / STEPS;   // evenly along the lane: its turns don't bunch them
       g.fillStyle = 'rgba(110,80,35,.45)'; g.beginPath(); g.ellipse(x, laneY(p, x), w * 0.018, w * 0.01, 0, 0, Math.PI * 2); g.fill();
     }
     g.fillStyle = '#6f9c3a'; g.fillRect(0, L.pathH - 6, W, 6);
@@ -501,11 +501,11 @@ function layout() {
   const B = Math.min(H - pathH - pad * 4, W * 0.3), tile = B / N, top = pathH + pad * 2;   // boards as big as the space under the track
   L = { pad, pathH, tile, B, top, boardX: [pad * 2, W - pad * 2 - B], cell, snail: cell * 0.44, x0: (W - (TILES + 1) * h) / 2, high: (pathH - 4 * h) / 2 };
   // x0: where the first tile starts; high: the middle of the highest tile
-  const from = L.boardX[0] + B + pad * 2, w = (L.boardX[1] - pad * 2 - from - pad) / 2;   // the space between the boards, halved
-  L.piles = { w, x: [from, from + w + pad], top: top + b + pad };   // the four quarters start under the reset button
+  const from = L.boardX[0] + B + pad * 1.5, w = (L.boardX[1] - pad * 1.5 - from - pad / 2) / 2;   // the space between the boards, halved
+  L.piles = { w, x: [from, from + w + pad / 2], top: top - pad, h: B + pad * 2 };   // the four quarters take all of it, as tall as the board
   place('pauseBtn', W / 2 - b / 2, pad * 0.6, b);
   place('exitBtn', pad, pad * 0.6, b);
-  for (const p of [0, 1]) place('reset' + p, L.piles.x[p] + L.piles.w / 2 - b / 2, L.top, b);   // at the top of his own collected things
+  for (const p of [0, 1]) place('reset' + p, L.piles.x[p] + L.piles.w / 2 - b / 2, pathH - b - pad / 2, b);   // in the field, right above his own collected things
   Object.assign(document.getElementById('dev').style, { right: pad + 'px', top: pad * 0.6 + 'px', height: b + 'px' });
   paintBackground();
 }
@@ -645,19 +645,19 @@ function drawFive(res, x, y, box, held, need) {   // held in colour, on the grey
   spots(need, true); spots(held, false);
 }
 function trayAt(p, i) {   // a player's collected things, beside his board: one quarter for each resource
-  const w = L.piles.w / 2, h = (L.top + L.B - L.piles.top) / 2;
+  const w = L.piles.w / 2, h = L.piles.h / 2;
   return { x: L.piles.x[p] + (i % 2) * w, y: L.piles.top + Math.floor(i / 2) * h, w, h };
 }
 // a quarter has room for two fives, one stacked on the other, filled from the bottom one
-const fiveBox = at => Math.min(at.w * 0.92, at.h / 2 * 0.98);
+const fiveBox = at => Math.min(at.w * 1.02, at.h / 1.98);   // a five's discs reach 0.9 of its box
 const fiveAt = (at, g) => ({ x: at.x + at.w / 2, y: at.y + at.h / 2 + fiveBox(at) * (0.5 - g) });
 function drawTrays(now) {
   // what each player keeps (no numbers), and greyed: what the next obstacle for it still wants
   for (let p = 0; p < 2; p++) {
-    const x = L.piles.x[p], w = L.piles.w, y0 = L.piles.top, height = L.top + L.B - y0;
-    ctx.fillStyle = PLAYER[p].tint; roundRect(ctx, x, L.top - L.pad, w, L.B + L.pad * 2, L.pad * 1.5); ctx.fill();
+    const x = L.piles.x[p], w = L.piles.w, y0 = L.piles.top, height = L.piles.h;
+    ctx.fillStyle = PLAYER[p].tint; roundRect(ctx, x, y0, w, height, L.pad * 1.5); ctx.fill();
     ctx.fillStyle = 'rgba(90,74,50,.18)';
-    ctx.fillRect(x + w / 2 - 1.5, y0, 3, height); ctx.fillRect(x + L.pad, y0 + height / 2 - 1.5, w - L.pad * 2, 3);
+    ctx.fillRect(x + w / 2 - 1.5, y0 + L.pad, 3, height - L.pad * 2); ctx.fillRect(x + L.pad, y0 + height / 2 - 1.5, w - L.pad * 2, 3);
     RESOURCES.forEach((r, i) => {
       const lane = game.lanes[p], next = lane.obstacles.find(o => o.paidAt === null && o.wants === r), at = trayAt(p, i);
       const held = lane.res[r], need = next ? WANTS - next.got : 0;

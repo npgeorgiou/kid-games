@@ -101,7 +101,18 @@ def f_levels(q):
         n = finished(q); passed = q.evaluate("()=>game.lanes[game.winner].obstacles.every(o=>o.paidAt!==null)")
         report('f_levels', passed and n == (1 if level == 4 else 2), 'level %d: the winner got past everything' % (level + 1), [n, passed])
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels}
+def f_dots(q):
+    """The dotted line of each lane is evenly spaced from start to finish, turns included."""
+    q.goto(GAME.as_uri()); q.wait_for_timeout(300); q.locator('#menu .choice').first.dispatch_event('pointerdown'); q.wait_for_timeout(200)
+    xs = q.evaluate("""()=>{ const c = CanvasRenderingContext2D.prototype, real = c.ellipse, xs = [];
+        c.ellipse = function (x, y, rx) { if (Math.abs(rx - L.cell * 0.018) < 1e-6) xs.push(x); return real.apply(this, arguments); };
+        paintBackground(); c.ellipse = real; return xs; }""")
+    half = len(xs) // 2
+    for lane in (xs[:half], xs[half:]):
+        gaps = [b - a for a, b in zip(lane, lane[1:])]
+        report('f_dots', bool(gaps) and max(gaps) - min(gaps) < 0.5, 'even dots', [round(min(gaps), 1), round(max(gaps), 1)] if gaps else gaps)
+
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})
