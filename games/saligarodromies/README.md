@@ -9,7 +9,7 @@ Two snails race along a zig-zag isometric track. Each player draws lines on thei
 - `art/sounds/`: the game's sounds.
 - `art/garden/`: the garden pictures, one file each.
 - `art/snail/`: the snail pictures, one per colour and heading.
-- `art/model/bird.fbx`: the owner's animated bird; `tools/render-bird.py` renders it into `art/bird/`.
+- `art/model/`: the owner's models. `tools/render-bird.py` renders the animated bird into `art/bird/`; `tools/render-models.py` renders the frog, the bridge planks and the green turning gem into `art/frog/`, `art/bridge/` and `art/gem/` (both use `tools/raster.py` and `tools/fbx.py`).
 - `lib/`: GSAP (`gsap.min.js`) and canvas-confetti (`canvas-confetti.js`), put into the game by the build.
 - `build.py`: builds `saligarodromies.html` (puts the sounds from `art/sounds/` and the libraries from `lib/` in).
 - `saligarodromies.html`: the built game.

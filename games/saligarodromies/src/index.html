@@ -185,9 +185,10 @@ const SKIN = {
     g.fillStyle = '#6f9c3a'; g.fillRect(0, L.pathH - 6, W, 6);
     g.restore();
   },
-  bridge(ctx, x, y, h, laid, down) {   // sticks over one lane's part of the gap, along the lane
-    ctx.save(); if (down) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); } ctx.globalAlpha = laid; ctx.strokeStyle = '#a7773f'; ctx.lineWidth = h * 0.07; ctx.lineCap = 'round';
-    for (const k of [-0.18, -0.06, 0.06, 0.18]) { ctx.beginPath(); ctx.moveTo(x - h * 0.5, y + h * (k + 0.25)); ctx.lineTo(x + h * 0.5, y + h * (k - 0.25)); ctx.stroke(); }
+  bridge(ctx, x, y, h, laid, down) {   // the owner's planks (art/bridge/) over one lane's part of the gap, along the lane
+    const picture = PICTURES.planks, size = h * 1.67;
+    ctx.save(); ctx.translate(x, y); if (down) ctx.scale(-1, 1); ctx.globalAlpha = laid;
+    if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, -size / 2, size, size);
     ctx.restore();
   },
   obstacle(ctx, kind, a, y, s, gone, down) {   // at a, y on a lane (s: snail size): a water tile or a missing tile, or an animal; gone 0..1 once paid
@@ -215,17 +216,14 @@ const SKIN = {
       }
       ctx.restore();
     } else {   // an animal on the path: once paid the bird flies off up and away, the frog hops off the path
-      if (kind === 'bird') ctx.translate(x - gone * (x + s * BIRD_SIZE), y - gone * (y + s * BIRD_SIZE * 0.5)); else { ctx.translate(x - gone * s * 5, y - gone * (y + s * BIRD_SIZE) - Math.abs(Math.sin(Math.PI * 3 * gone)) * s); ctx.scale(1.7, 1.7); }   // the frog leaps off the screen
+      if (kind === 'bird') ctx.translate(x - gone * (x + s * BIRD_SIZE), y - gone * (y + s * BIRD_SIZE * 0.5)); else ctx.translate(x - gone * s * 5, y - gone * (y + s * BIRD_SIZE) - Math.abs(Math.sin(Math.PI * 3 * gone)) * s);   // the frog leaps off the screen
       if (kind === 'bird') {   // the owner's animated bird (art/bird/): it stands and looks about; fed, it flaps away
         const t = clock(), name = gone > 0 ? 'bird-fly-' + String(Math.floor(t / 50) % 16).padStart(2, '0') : 'bird-idle-' + String(Math.floor(t / 280) % 12).padStart(2, '0');
         const picture = PICTURES[name], size = s * BIRD_SIZE;
         if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, s * 0.1 - size * 0.79, size, size);
-      } else {   // frog
-        ctx.fillStyle = '#5cae3e'; ctx.beginPath(); ctx.ellipse(0, -s * 0.05, s * 0.3, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
-        for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * s * 0.14, -s * 0.24, s * 0.09, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(sx * s * 0.26, s * 0.1, s * 0.12, s * 0.06, 0, 0, Math.PI * 2); ctx.fill(); }
-        ctx.fillStyle = '#fff'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * s * 0.14, -s * 0.25, s * 0.05, 0, Math.PI * 2); ctx.fill(); }
-        ctx.fillStyle = '#222'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * s * 0.14, -s * 0.25, s * 0.025, 0, Math.PI * 2); ctx.fill(); }
-        ctx.strokeStyle = '#2f6d22'; ctx.lineWidth = s * 0.025; ctx.beginPath(); ctx.arc(0, -s * 0.06, s * 0.12, 0.2, Math.PI - 0.2); ctx.stroke();
+      } else {   // the owner's frog (art/frog/)
+        const picture = PICTURES.frog, size = s * 1.5;
+        if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, s * 0.3 - size * 0.9, size, size);
       }
     }
     ctx.restore();
@@ -249,23 +247,11 @@ const SKIN = {
     ctx.lineJoin = 'round'; ctx.lineWidth = 1.6; ctx.strokeStyle = '#fff'; ctx.stroke(HAND_PATH); ctx.fillStyle = colour; ctx.fill(HAND_PATH);
     ctx.restore();
   },
-  gem(ctx, x, y, s) {   // a cut gemstone seen from above (a brilliant: octagonal table, facets around), on a soft glow
-    const R = s * 0.4, T = R * 0.5, cx = x + s / 2, cy = y + s / 2, pts = (r, off) => Array.from({ length: 8 }, (_, i) => [cx + r * Math.cos((i + off) * Math.PI / 4), cy + r * Math.sin((i + off) * Math.PI / 4)]);
-    const outer = pts(R, 0.5), table = pts(T, 0.5);
-    const glow = ctx.createRadialGradient(cx, cy, R * 0.3, cx, cy, s * 0.55); glow.addColorStop(0, 'rgba(255,255,255,.85)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+  gem(ctx, x, y, s) {   // the owner's gem, green (art/gem/), on a soft glow; every gem turns together
+    const cx = x + s / 2, cy = y + s / 2, picture = PICTURES['gem-' + String(Math.floor(clock() / 100) % 36).padStart(2, '0')];
+    const glow = ctx.createRadialGradient(cx, cy, s * 0.12, cx, cy, s * 0.55); glow.addColorStop(0, 'rgba(255,255,255,.85)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = glow; ctx.fillRect(x, y, s, s);
-    const tones = ['#7fd3ff', '#c9f0ff', '#5ab8f0', '#e6c8ff', '#8ee6d8', '#ffffff', '#6fc4f7', '#ffd9f0'];   // light breaking into colours on each facet
-    for (let i = 0; i < 8; i++) {
-      const a = outer[i], b = outer[(i + 1) % 8], c = table[(i + 1) % 8], d = table[i];
-      ctx.fillStyle = tones[i]; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...c); ctx.lineTo(...d); ctx.closePath(); ctx.fill();
-    }
-    const tg = ctx.createLinearGradient(cx - T, cy - T, cx + T, cy + T); tg.addColorStop(0, '#ffffff'); tg.addColorStop(1, '#9fdcff');
-    ctx.fillStyle = tg; ctx.beginPath(); table.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(40,110,170,.45)'; ctx.lineWidth = s * 0.015; ctx.lineJoin = 'round';
-    ctx.beginPath(); outer.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.stroke();
-    for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo(...outer[i]); ctx.lineTo(...table[i]); ctx.stroke(); }
-    ctx.fillStyle = '#fff'; ctx.save(); ctx.translate(cx - T * 0.45, cy - T * 0.5);   // the glint
-    ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? s * 0.025 : s * 0.09; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.restore();
+    if (picture.naturalWidth) ctx.drawImage(picture, x + s * 0.03, y + s * 0.03, s * 0.94, s * 0.94);
   },
   golden(ctx, x, y, s, picture) {   // a tile of a whole row or column, turned golden
     const m = s * 0.06, r = s * 0.2;
@@ -373,7 +359,7 @@ function popTile(m) {
     .to(m, { sx: 1.1, sy: 0.88, flash: 0.6, duration: POP_MS * 0.25 / 1000, ease: 'power2.out' })
     .to(m, { sx: 0.92, sy: 1.1, duration: POP_MS * 0.25 / 1000, ease: 'power2.inOut' })
     .to(m, { sx: 0, sy: 0, rot: 0.7, alpha: 0, flash: 0, duration: POP_MS * 0.5 / 1000, ease: 'back.in(2)' });
-  const colours = m.golden ? ['#ffc928', '#fff3b0', '#ffffff'] : m.gem ? ['#7fd3ff', '#e6c8ff', '#8ee6d8', '#ffffff'] : [COLOURS[m.colour], '#ffffff', '#fff3b0'];
+  const colours = m.golden ? ['#ffc928', '#fff3b0', '#ffffff'] : m.gem ? ['#3fd47a', '#a6f0c0', '#1f9e55', '#ffffff'] : [COLOURS[m.colour], '#ffffff', '#fff3b0'];
   const origin = { x: m.x / innerWidth, y: m.y / innerHeight };
   burst({ particleCount: 10, spread: 360, startVelocity: 6, gravity: 0.4, decay: 0.86, ticks: Math.ceil(40 / game.rate), scalar: 0.55, shapes: ['star'], colors: colours, origin });
   burst({ particleCount: 3, spread: 40, angle: 90, startVelocity: 3, gravity: -0.15, decay: 0.92, ticks: Math.ceil(45 / game.rate), scalar: 0.35, shapes: ['circle'], colors: ['#ffffff', colours[0]], origin, flat: true });
