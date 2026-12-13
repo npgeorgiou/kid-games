@@ -1327,7 +1327,7 @@ function moveSnail(p, steps, now) {
 }
 const pathX = (steps, p) => L.x0 + (laneCol((Math.min(steps, STEPS) + 0.5) / SPOTS, p) + 0.5) * L.cell / 2;   // that spot, on a player's lane
 const aheadX = (steps, p) => pathX(steps, p) + L.snail * 1.8;   // where the hoe that stops the snail at these steps stands
-const obstacleX = (o, p) => L.x0 + (cellCol(o.tile + (onTile(o.kind) ? 0 : 1), p) + 0.5) * L.cell / 2;   // the middle of its tile on a lane; an animal sits one tile behind its sign
+const obstacleX = (o, p) => L.x0 + (cellCol(o.tile, p) + 0.5) * L.cell / 2;   // the middle of its tile on a lane
 
 function resetBoard(p) {   // one use per race: the board's tiles are swept away and new ones fall in
   const board = game.boards[p], now = clock();
@@ -1397,7 +1397,7 @@ function layout() {
   const cell = Math.min(W / (TILES / 2 + 1.25), H * 0.18), h = cell / 2;   // width and height of an isometric tile
   const pathH = Math.max(5.5 * h, H - W * 0.3 - pad * 4);   // the field above the boards, at least one whole tile higher than the track on both sides (owner)
   const B = Math.min(H - pathH - pad * 4, W * 0.3), tile = B / N, top = pathH + pad * 2;   // boards as big as the space under the track
-  L = { pad, pathH, tile, B, top, boardX: [pad * 2, W - pad * 2 - B], cell, snail: cell * 0.44, x0: (W - (TILES + 1) * h) / 2, high: (pathH - 4 * h) / 2 + 0.35 * h };
+  L = { pad, pathH, tile, B, top, boardX: [pad * 2, W - pad * 2 - B], cell, snail: cell * 0.44, x0: (W - (TILES + 1) * h) / 2, high: (pathH - 4 * h) / 2 + 0.65 * h };
   // x0: where the first tile starts; high: the middle of the highest tile
   L.piles = { x: [L.boardX[0] + B + pad * 2, L.boardX[1] - pad * 2 - tile * 2] };   // each player's places, beside his board
   place('pauseBtn', W / 2 - b / 2, pad * 0.6, b);
@@ -1518,32 +1518,40 @@ function snailDrawing(p, now) {
     SKIN.snail(ctx, x, y, L.snail, PLAYER[p].snail, moving && !s.carried ? now / 90 : 0, Math.round((lean + 0.5) * (HEADINGS - 1)));
   } };
 }
-// The sign of an obstacle (owner): one wooden board for both players, standing across the track on the crossing of the
-// seams just before the obstacle, turned as the grid is (seen from the side). Each half is above its lane and shows that
-// player's five of what is wanted, filled by what he has; its border is green when that is enough to pass, else red.
+// The sign of an obstacle (owner): one post for both players on the crossing of the seams just before the obstacle,
+// holding high above it two panels turned as the grid is (seen from the side). Each panel is above its lane and shows that
+// player's five of what is wanted, filled by what he has; its border is green when that is enough to pass, else red,
+// and a second after it turns green the panel leaves.
+const READY_MS = 1000, LEAVE_MS = 250;
 function signAt(o) {   // its foot on the crossing, the slope of its board and where each player's half is
   const h = L.cell / 2, x = L.x0 + (cellCol(o.tile, 1) + 0.5) * h, y = laneY(1, x), down = comesDown(o);
   const foot = down ? { x: x - h, y } : { x, y: y + h / 2 };   // beside the far lane's tile, where it meets the near lane
-  const half = h * 1.05, post = h * 0.55, slope = down ? -0.5 : 0.5;
+  const half = h * 1.2, post = h * (down ? 1.18 : 1.68), slope = down ? -0.5 : 0.5;
   const halves = [0, 1].map(p => { const lx = (p ? -1 : 1) * (down ? -1 : 1) * half / 2; return { lx, x: foot.x + lx, y: foot.y - post - half / 2 + slope * lx }; });
   return { foot, half, post, slope, halves };
 }
 function signsUp() {
   return game.lanes[0].obstacles.map((left, k) => [left, game.lanes[1].obstacles[k]]).filter(both => !both.every(o => o.gone >= 1))
-    .map(both => ({ draw: () => drawSign(both) }));
+    .map(both => ({ draw: () => drawSign(both, clock()) }));
 }
-function drawSign(both) {
+function drawSign(both, now) {
   const { foot, half, post, slope, halves } = signAt(both[0]), top = -post - half;
+  const panels = both.map((o, p) => {
+    const have = o.paidAt !== null ? WANTS : Math.min(WANTS, o.got + countHeld(p, o.wants));
+    o.readySince = have < WANTS ? null : o.readySince ?? now;
+    const shows = o.readySince === null ? 1 : Math.min(1, 1 - (now - o.readySince - READY_MS) / LEAVE_MS);
+    return { o, have, shows, x: halves[p].lx };
+  }).filter(panel => panel.shows > 0);
+  if (!panels.length) return;
   ctx.save(); ctx.translate(foot.x, foot.y);
-  ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-6, -post, 12, post);
-  ctx.transform(1, slope, 0, 1, 0, 0);   // the board stands across the track
-  ctx.fillStyle = '#8a5a2b'; roundRect(ctx, -half - 7, top - 7, half * 2 + 14, half + 14, 8); ctx.fill();
-  both.forEach((o, p) => {
-    const have = o.paidAt !== null ? WANTS : Math.min(WANTS, o.got + countHeld(p, o.wants)), x = halves[p].lx;
-    ctx.fillStyle = '#fffaf0'; roundRect(ctx, x - half / 2 + 3, top + 3, half - 6, half - 6, 8); ctx.fill();
-    ctx.strokeStyle = have >= WANTS ? '#2fa53a' : '#e0413b'; ctx.lineWidth = 6; ctx.stroke();
-    drawFive(RESOURCES.indexOf(o.wants), x, top + half / 2, half * 0.95, have, WANTS);
-  });
+  ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-4, -post, 8, post);
+  ctx.transform(1, slope, 0, 1, 0, 0);   // the panels stand across the track
+  for (const { o, have, shows, x } of panels) {
+    ctx.globalAlpha = shows;
+    ctx.fillStyle = '#fffaf0'; roundRect(ctx, x - half / 2 + 2, top, half - 4, half, 10); ctx.fill();
+    ctx.strokeStyle = have >= WANTS ? '#2fa53a' : '#e0413b'; ctx.lineWidth = 5; ctx.stroke();
+    drawFive(RESOURCES.indexOf(o.wants), x, top + half / 2, half, have, WANTS);
+  }
   ctx.restore();
 }
 const discs = new Map();   // each resource disc is painted once per size and then copied (docs/tech.md: cached layer)
@@ -1567,7 +1575,7 @@ function drawResource(i, x, y, size, grey = false) {   // a disc in the resource
 // this order (owner): bottom left; with top right; with the middle; the four corners; all five
 const SPOT_PLACES = [[[-1, 1]], [[1, -1], [-1, 1]], [[1, -1], [0, 0], [-1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]];
 function drawFive(res, x, y, box, held, need) {   // held in colour, on the greyed places of what is wanted
-  const spots = (n, grey) => { if (n > 0) for (const [dx, dy] of SPOT_PLACES[Math.min(5, n) - 1]) drawResource(res, x + dx * box * 0.27, y + dy * box * 0.27, box * 0.36, grey); };
+  const spots = (n, grey) => { if (n > 0) for (const [dx, dy] of SPOT_PLACES[Math.min(5, n) - 1]) drawResource(res, x + dx * box * 0.28, y + dy * box * 0.28, box * 0.44, grey); };
   spots(need, true); spots(held, false);
 }
 // what a player holds: ten places the size of a board's tiles, two wide, beside his board, filled from the bottom (owner)

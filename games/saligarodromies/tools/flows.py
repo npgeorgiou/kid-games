@@ -120,7 +120,13 @@ def f_stock(q):
     held = q.evaluate("()=>{ collect(0,'leaf',8,{x:0,y:0},clock()); collect(0,'worm',4,{x:0,y:0},clock()); return game.lanes[0].held; }")
     report('f_stock', held == ['leaf'] * 6 + ['worm'] * 4, 'ten places, the oldest leaves first', held)
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_stock': f_stock}
+def f_signs(q):   # his half of a sign leaves a second after he can pass; the other player's stays
+    q.goto(GAME.as_uri()); q.wait_for_timeout(300); q.evaluate("()=>startRace('two',undefined,4)"); q.wait_for_timeout(4200)
+    cream = "()=>game.lanes[0].obstacles.length&&[0,1].map(p=>{const {half,halves}=signAt(game.lanes[0].obstacles[0]);const d=ctx.getImageData(halves[p].x,halves[p].y-half/2+10,1,1).data;return d[0]>250&&d[1]>245&&d[2]>235})"
+    before = q.evaluate(cream); q.evaluate("()=>{game.lanes[0].held=Array(5).fill(game.lanes[0].obstacles[0].wants)}"); q.wait_for_timeout(1800); after = q.evaluate(cream)
+    report('signs', before == [True, True] and after == [False, True], 'the half he can pass leaves the sign', (before, after))
+
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_stock': f_stock, 'f_signs': f_signs}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})
