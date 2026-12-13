@@ -11,7 +11,7 @@ from raster import LIGHT, SS, render, view
 
 here = pathlib.Path(__file__).resolve().parent.parent
 model = here / 'art' / 'model'
-GEM_FRAMES = 72   # a tenth of a second each in the game: a slow turn
+GEM_FRAMES = 144   # a tenth of a second each in the game: a slow turn
 
 def fan(corners): return [(corners[0], corners[k], corners[k + 1]) for k in range(1, len(corners) - 1)]
 

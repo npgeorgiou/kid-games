@@ -249,7 +249,7 @@ const SKIN = {
     ctx.restore();
   },
   gem(ctx, x, y, s, lifted) {   // the owner's gem, green (art/gem/), inside a square like the symbols; every gem turns together
-    const r = s * 0.2, m = s * 0.06, picture = PICTURES['gem-' + String(Math.floor(clock() / 100) % 72).padStart(2, '0')];
+    const r = s * 0.2, m = s * 0.06, picture = PICTURES['gem-' + String(Math.floor(clock() / 100) % 144).padStart(2, '0')];
     ctx.save();
     ctx.translate(x + s / 2, y + s / 2);
     if (lifted) ctx.scale(1.08, 1.08);
