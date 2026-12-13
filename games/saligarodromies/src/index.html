@@ -69,6 +69,7 @@ const LEVELS = [
   [['bird', 8], ['stream', 13], ['gap', 18]],
   [['bird', 3], ['stream', 8], ['gap', 13], ['frog', 18]],
 ].map(list => ({
+  gemRow: !list.length,   // level 1: each board starts with its bottom row of gems (owner)
   pictures: [...new Set(list.map(([kind]) => WANTED[kind]))],
   obstacles: list.map(([kind, tile]) => ({ kind, tile, wants: WANTED[kind], at: tile * SPOTS + (onTile(kind) ? -1 : -SPOTS) })),   // an animal is drawn ahead of its stop, on its tile
 }));
@@ -247,11 +248,15 @@ const SKIN = {
     ctx.lineJoin = 'round'; ctx.lineWidth = 1.6; ctx.strokeStyle = '#fff'; ctx.stroke(HAND_PATH); ctx.fillStyle = colour; ctx.fill(HAND_PATH);
     ctx.restore();
   },
-  gem(ctx, x, y, s) {   // the owner's gem, green (art/gem/), on a soft glow; every gem turns together
-    const cx = x + s / 2, cy = y + s / 2, picture = PICTURES['gem-' + String(Math.floor(clock() / 100) % 36).padStart(2, '0')];
-    const glow = ctx.createRadialGradient(cx, cy, s * 0.12, cx, cy, s * 0.55); glow.addColorStop(0, 'rgba(255,255,255,.85)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = glow; ctx.fillRect(x, y, s, s);
-    if (picture.naturalWidth) ctx.drawImage(picture, x + s * 0.03, y + s * 0.03, s * 0.94, s * 0.94);
+  gem(ctx, x, y, s, lifted) {   // the owner's gem, green (art/gem/), inside a square like the symbols; every gem turns together
+    const r = s * 0.2, m = s * 0.06, picture = PICTURES['gem-' + String(Math.floor(clock() / 100) % 72).padStart(2, '0')];
+    ctx.save();
+    ctx.translate(x + s / 2, y + s / 2);
+    if (lifted) ctx.scale(1.08, 1.08);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; roundRect(ctx, -s / 2 + m, -s / 2 + m + s * 0.04, s - 2 * m, s - 2 * m, r); ctx.fill();
+    ctx.fillStyle = '#e4f8ea'; roundRect(ctx, -s / 2 + m, -s / 2 + m, s - 2 * m, s - 2 * m, r); ctx.fill();
+    if (picture.naturalWidth) ctx.drawImage(picture, -s * 0.37, -s * 0.37, s * 0.74, s * 0.74);
+    ctx.restore();
   },
   golden(ctx, x, y, s, picture) {   // a tile of a whole row or column, turned golden
     const m = s * 0.06, r = s * 0.2;
@@ -548,6 +553,7 @@ function startRace(mode, speed, n) {
            snails: [0, 1].map(() => ({ steps: 0, shown: 0, carried: null, held: false })), mode, speed, n, winner: null, soundsAt: [], flying: [],
            lanes: [0, 1].map(() => ({ res: Object.fromEntries(RESOURCES.map(r => [r, 0])), obstacles: level.obstacles.map(o => ({ ...o, got: 0, paidAt: null, gone: 0 })) })),
            hoeStart: now + 1800, hoeThudAt: now + 1800 + HOE.up };
+  if (level.gemRow) for (const b of game.boards) for (const t of b.grid[N - 1]) t.gem = true;
   [0, 1, 2].forEach(i => playAt('light', now + i * 600)); playAt('go', now + 1800);   // the three start lights, then go (drawReady)
   for (const b of game.boards) for (const row of b.grid) for (const t of row) { t.fall = N; t.fallStart = now + Math.random() * 200; }
   show(null);
@@ -681,7 +687,7 @@ function drawBoard(p, now) {
     const golden = now - t.goldAt;
     if (!t.gem) SKIN.tile(ctx, tx, ty, L.tile, t.colour, t.picture, inLine.has(r * N + c));
     else if (golden < GOLD_MS) SKIN.golden(ctx, tx, ty, L.tile, t.picture);
-    else SKIN.gem(ctx, tx, ty, L.tile * (inLine.has(r * N + c) ? 1.08 : 1));
+    else SKIN.gem(ctx, tx, ty, L.tile, inLine.has(r * N + c));
   }
   ctx.restore();
   if (board.line.length > 1) {

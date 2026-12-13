@@ -27,7 +27,7 @@ def find_line(g, n, ok=lambda line: True):  # a line of exactly n edge-touching 
 def whole_row(g):  # a whole row whose tiles share a colour or a picture
     for r in range(N):
         line = [(r, c) for c in range(N)]
-        if all(g[r][c][2] for c in range(N)) and shared(g, line): return line
+        if all(g[r][c][2] and not g[r][c][3] for c in range(N)) and shared(g, line): return line
 def draw(q, line):
     pts = [q.evaluate("([r,c])=>tileCentre(0,r,c)", [r, c]) for r, c in line]
     q.mouse.move(pts[0]['x'], pts[0]['y']); q.mouse.down()
@@ -94,6 +94,8 @@ def f_levels(q):
     q.goto(GAME.as_uri()); q.wait_for_timeout(300)
     q.locator('#menu .choice').nth(2).dispatch_event('pointerdown')   # the speedrun button
     seen = brought(q); report('f_levels', seen == wanted(0), 'level 1: no pictures, no obstacles', seen)
+    gems = q.evaluate("()=>game.boards.map(b=>b.grid.map(row=>row.filter(t=>t.gem).length))")
+    report('f_levels', gems == [[0, 0, 0, 0, 5]] * 2, 'level 1: each board starts with a row of gems', gems)
     n = finished(q); report('f_levels', n == 2, 'replay and next only', n)
     tap(q, 0); seen = brought(q); report('f_levels', seen == wanted(0), 'replay stays on level 1', seen)
     for level in range(1, 5):

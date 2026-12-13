@@ -11,7 +11,7 @@ from raster import LIGHT, SS, render, view
 
 here = pathlib.Path(__file__).resolve().parent.parent
 model = here / 'art' / 'model'
-GEM_FRAMES = 36
+GEM_FRAMES = 72   # a tenth of a second each in the game: a slow turn
 
 def fan(corners): return [(corners[0], corners[k], corners[k + 1]) for k in range(1, len(corners) - 1)]
 
@@ -56,6 +56,15 @@ def gem():
     text = (model / 'gem.dae').read_text()
     def numbers(pattern, kind=float): return np.array(re.search(pattern, text, re.S).group(1).split(), kind)
     points = numbers(r'positions-array"[^>]*>([^<]*)<').reshape(-1, 3)
+    points -= points.mean(axis=0)
+    up = np.linalg.svd(points)[2][0]; up *= np.sign(up[1])   # roughly its long way
+    for _ in range(20):   # stood up so its tip is straight above the middle of its foot; it turns about that line
+        side = np.cross(up, [0, 0, 1]); side /= np.linalg.norm(side)
+        points = points @ np.array([side, up, np.cross(side, up)]).T
+        low, high = points[:, 1].min(), points[:, 1].max()
+        foot = points[points[:, 1] < low + 0.12 * (high - low)].mean(axis=0)
+        points -= [foot[0], 0, foot[2]]
+        up = points[points[:, 1].argmax()] - [0, foot[1], 0]; up /= np.linalg.norm(up)
     uv = numbers(r'tex0-array"[^>]*>([^<]*)<').reshape(-1, 2)
     list_ = re.search(r'<polylist.*?</polylist>', text, re.S).group(0)
     offsets = {name: int(at) for at, name in re.findall(r'<input offset="(\d+)" semantic="(\w+)"', list_)}
