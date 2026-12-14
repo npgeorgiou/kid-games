@@ -42,13 +42,14 @@ def start_two_players(q, hash=''):
 def brought(q):   # what the level on screen brings: tile pictures, obstacles
     return q.evaluate("()=>[[...new Set(game.boards[0].grid.flat().map(t=>t.picture).filter(i=>i>=0).map(i=>RESOURCES[i]))].sort(), game.lanes[0].obstacles.map(o=>o.kind)]")
 
-def wanted(level):   # tile pictures and obstacles of level 0..4
+def wanted(level):   # tile pictures and obstacles of level 0..5 (level 6, the chase: every picture, no obstacles)
+    if level == 5: return [['leaf', 'stick', 'strawberry', 'worm'], []]
     kinds = [[], ['bird', 'bird'], ['bird', 'stream'], ['bird', 'stream', 'gap'], ['bird', 'stream', 'gap', 'frog']][level]
     return [sorted({{'bird': 'strawberry', 'stream': 'leaf', 'gap': 'stick', 'frog': 'worm'}[k] for k in kinds}), kinds]
 
 def f_lines(q):
     """Every tile moves the snail one step; a whole row turns into gems in place; a gem joins any line; a line can be
-    drawn while tiles still fall; the reset button gives a new board once."""
+    drawn while tiles still fall."""
     global N
     q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
     N, per = q.evaluate("()=>[N, spotsFor([[0,0]], game.boards[0].grid)]")
@@ -64,9 +65,6 @@ def f_lines(q):
     draw(q, line); settled(q)
     s = q.evaluate("()=>game.snails[0].steps"); want = per * (N + 2 + len(line))
     report('f_lines', falling and s == want, 'a gem joins any tile; a line drawn while tiles fall counts too: %d steps in all' % want, {'falling': falling, 'steps': s})
-    before = grid(q); q.locator('#reset0').dispatch_event('pointerdown'); settled(q)
-    shown = q.evaluate("()=>getComputedStyle(document.getElementById('reset0')).visibility")
-    report('f_lines', grid(q) != before and shown == 'hidden', 'the reset button gives a new board, then goes away', shown)
 
 def f_sound_levels(q):
     """Every sound file is at -16 LUFS (docs/sounds.md)."""
@@ -98,10 +96,10 @@ def f_levels(q):
     report('f_levels', gems == [[0, 0, 0, 0, 5]] * 2, 'level 1: each board starts with a row of gems', gems)
     n = finished(q); report('f_levels', n == 2, 'replay and next only', n)
     tap(q, 0); seen = brought(q); report('f_levels', seen == wanted(0), 'replay stays on level 1', seen)
-    for level in range(1, 5):
+    for level in range(1, 6):
         finished(q); tap(q, 1); seen = brought(q); report('f_levels', seen == wanted(level), 'next: level %d' % (level + 1), seen)
         n = finished(q); passed = q.evaluate("()=>game.lanes[game.winner].obstacles.every(o=>o.paidAt!==null)")
-        report('f_levels', passed and n == (1 if level == 4 else 2), 'level %d: the winner got past everything' % (level + 1), [n, passed])
+        report('f_levels', passed and n == (1 if level == 5 else 2), 'level %d: the winner got past everything' % (level + 1), [n, passed])
 
 def f_dots(q):
     """Every tile of a lane, from its first to its last, has the same dots in the same places between its dividers."""
@@ -149,7 +147,18 @@ def f_marks(q):
     draw(q, line); settled(q)
     report('f_marks', q.evaluate("()=>game.lanes[0].obstacles.map(o=>o.got)") == got, 'a colour line gives nothing', None)
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_marks': f_marks}
+def f_chase(q):
+    """Level 6: a bird follows the track from the start; the snail it reaches first is eaten and that player loses."""
+    q.add_init_script(SEED); start_two_players(q)
+    q.locator('#dev button').nth(5).dispatch_event('pointerdown')
+    q.wait_for_function("()=>game.state==='race'", timeout=5000, polling=50); settled(q)
+    pictures = q.evaluate("()=>new Set(game.boards[0].grid.flat().map(t=>t.picture)).size")
+    for _ in range(3):
+        G[0] = grid(q); draw(q, find_line(G[0], 2, lambda line: True)); settled(q)
+    q.wait_for_function("()=>game.state==='finished'", timeout=20000, polling=100)
+    report('f_chase', q.evaluate("()=>[game.eaten, game.winner]") == [1, 0] and pictures == 4, 'the bird eats the snail that stayed behind; its player loses', q.evaluate("()=>[game.eaten, game.winner, game.chaser]"))
+
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_marks': f_marks}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})

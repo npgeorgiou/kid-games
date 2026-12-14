@@ -19,7 +19,7 @@ Two snails race along a zig-zag isometric track. Each player draws lines on thei
 `python3 tools/harness.py flows` (the push check runs it).
 
 ## Now
-Five levels on the 3D isometric track: snails turning with the track, the owner's animated bird, counts as die spots, what obstacles want marked on the tile beside them, a nitro column beside each board, a dev level jump at the top (to be removed), one board reset per race, pause, exit, speedrun.
+Six levels on the 3D isometric track (the sixth: a bird chases the snails): snails turning with the track, the owner's animated bird, counts as die spots, what obstacles want marked on the tile beside them, a nitro column beside each board, a dev level jump at the top (to be removed), pause, exit, speedrun.
 
 ## Open
 - Owner to set the placeholders in `design.md` (how much each obstacle wants, where they stand, hoe timing).

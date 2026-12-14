@@ -25,8 +25,6 @@
 <button class="btn" id="pauseBtn"></button>
 <div id="dev"></div>   <!-- dev only, to be removed: jump to a level -->
 <button class="btn" id="exitBtn"></button>
-<button class="btn" id="reset0"></button>
-<button class="btn" id="reset1"></button>
 <div class="screen" id="menu"></div>
 <div class="screen" id="paused"></div>
 <div class="screen" id="finished"></div>
@@ -947,7 +945,8 @@
       obstacle stops the snail until its marks are full; the hoe stops it while down. Steps that would go past what
       stops the snail are lost. Every line also drops a tile of what it shared into the player's nitro column (first in,
       first out); five that share a colour or a picture turn its border golden, and a tap sends the snail NITRO spots at
-      once. One board reset per race each. The computer player draws lines on a timer. */
+      once. On a chase level a bird follows the snails from the start at a steady pace; the snail it reaches loses.
+      The computer player draws lines on a timer. */
 
 // SECTION: SETTINGS -- numbers from design.md
 const N = 5, KINDS = 4, MIN_LINE = 2;
@@ -966,19 +965,25 @@ const onTile = kind => kind === 'stream' || kind === 'gap';   // the obstacle is
 // obstacles, each later one one bird and one more kind than the level before, last on the path. Only tiles 3, 8, 13
 // and 18 (owner): one on each long straight of the track, never at a turn, well apart from each other, the start and
 // the finish.
+// Level 6 (owner): no obstacles, every colour and every picture on the boards, and a bird chasing the snails.
 const LEVELS = [
-  [],
-  [['bird', 8], ['bird', 13]],
-  [['bird', 8], ['stream', 13]],
-  [['bird', 8], ['stream', 13], ['gap', 18]],
-  [['bird', 3], ['stream', 8], ['gap', 13], ['frog', 18]],
-].map(list => ({
-  gemRow: !list.length,   // level 1: each board starts with its bottom row of gems (owner)
-  pictures: [...new Set(list.map(([kind]) => WANTED[kind]))],
+  { obstacles: [] },
+  { obstacles: [['bird', 8], ['bird', 13]] },
+  { obstacles: [['bird', 8], ['stream', 13]] },
+  { obstacles: [['bird', 8], ['stream', 13], ['gap', 18]] },
+  { obstacles: [['bird', 3], ['stream', 8], ['gap', 13], ['frog', 18]] },
+  { obstacles: [], pictures: RESOURCES, chase: true },
+].map(({ obstacles: list, pictures, chase = false }) => ({
+  gemRow: !list.length && !chase,   // level 1: each board starts with its bottom row of gems (owner)
+  pictures: pictures || [...new Set(list.map(([kind]) => WANTED[kind]))],
+  chase,
   obstacles: list.map(([kind, tile]) => ({ kind, tile, wants: WANTED[kind], at: tile * SPOTS + (onTile(kind) ? -1 : -SPOTS) })),   // an animal is drawn ahead of its stop, on its tile
 }));
 let level = LEVELS[0];   // the level being played
 const HOE = { on: false, at: 64, up: 2600, down: 1800, warn: 500 };   // the gardener's hoe rises and drops across both lanes (owner: something that falls and lifts)
+// the chasing bird: it sets off from one tile before the start this long after go, then follows the track at this many
+// spots a second, the middle computer's pace (a line of up to 4 every 4.5 s); placeholders, owner to set
+const CHASE = { wait: 5000, pace: 0.9 };
 const PAY_MS = 700;       // a whole row or column glows golden this long before it dissolves into gems
 const COMPUTER = { slow: { every: 6000, longest: 3 }, middle: { every: 4500, longest: 4 }, fast: { every: 3000, longest: 6 } };
 const SPEEDRUN_RATE = 60;   // speedrun: the computer plays both snails and the whole game runs this many times faster
@@ -1149,6 +1154,12 @@ const SKIN = {
     ctx.save(); ctx.translate(x, y + s * 0.12); ctx.fillStyle = '#6cbf4a'; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.62, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#3f8f2c'; ctx.lineWidth = s * 0.03; ctx.beginPath(); ctx.moveTo(-s * 0.55, 0); ctx.lineTo(s * 0.55, 0); ctx.stroke(); ctx.restore();
   },
+  chaser(ctx, x, y, s, flying) {   // the owner's bird (art/bird/) chasing the snails: it faces along the track, flapping low while it follows
+    const t = clock(), picture = PICTURES[flying ? 'bird-fly-' + String(Math.floor(t / 50) % 16).padStart(2, '0') : 'bird-idle-' + String(Math.floor(t / 280) % 12).padStart(2, '0')], size = s * BIRD_SIZE;
+    if (!picture.naturalWidth) return;
+    ctx.save(); ctx.translate(x, y - (flying ? s * 0.35 : 0)); ctx.scale(-1, 1);
+    ctx.drawImage(picture, -size / 2, s * 0.1 - size * 0.79, size, size); ctx.restore();
+  },
   nitroFlame(ctx, x, y, bx, by, s, now) {   // the nitro dash (owner: like a race car with nitro): a flame and speed lines behind the snail
     const dx = bx - x, dy = by - y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, flicker = 1 + Math.sin(now / 30) * 0.12;
     const sx = x + dx * 0.2, cy = y + dy * 0.2 - s * 0.3, fx = x + dx * 0.95 * flicker, fy = y + dy * 0.95 * flicker - s * 0.3, w = s * 0.42;   // from the shell's back
@@ -1211,7 +1222,7 @@ function randomTile() {   // a picture the level doesn't have leaves the tile pl
   return { colour, picture: level.pictures.includes(RESOURCES[picture]) ? picture : -1, gem: false, goldAt: -1e9, fall: 0, fallStart: 0 };
 }
 const newGrid = () => Array.from({ length: N }, () => Array.from({ length: N }, randomTile));
-function newBoard() { return { grid: newGrid(), line: [], pointer: null, resetUsed: false }; }
+function newBoard() { return { grid: newGrid(), line: [], pointer: null }; }
 function fallLeft(t, now) {   // how many tiles a tile still has to fall (0: landed)
   const k = Math.min(1, Math.max(0, (now - t.fallStart) / FALL_MS));
   return t.fall * (1 - easeInOut(k));
@@ -1375,19 +1386,6 @@ const pathX = (steps, p) => L.x0 + (laneCol((Math.min(steps, STEPS) + 0.5) / SPO
 const aheadX = (steps, p) => pathX(steps, p) + L.snail * 1.8;   // where the hoe that stops the snail at these steps stands
 const obstacleX = (o, p) => L.x0 + (cellCol(o.tile, p) + 0.5) * L.cell / 2;   // the middle of its tile on a lane
 
-function resetBoard(p) {   // one use per race: the board's tiles are swept away and new ones fall in
-  const board = game.boards[p], now = clock();
-  if (board.resetUsed || game.state !== 'race') return;
-  board.resetUsed = true; board.line = []; board.pointer = null;
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    const t = board.grid[r][c], at = tileCentre(p, r, c);
-    if (t) popTile({ x: at.x, y: at.y, colour: t.colour, picture: t.picture, gem: t.gem });
-    board.grid[r][c] = null;
-  }
-  dropTiles(board, now, POP_MS);
-  play('reset'); showResetButtons();
-}
-
 // SECTION: COMPUTER PLAYER -- finds the line worth most steps, up to its longest
 function bestLine(p, longest, now) {   // only through tiles that have landed; lines of the resource it next needs count double
   const board = game.boards[p], grid = board.grid, next = game.lanes[p].obstacles.find(o => o.paidAt === null && o.got < WANTS);
@@ -1435,7 +1433,6 @@ let W, H, L;
 const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
 function layout() {
   // the scene gets the top; each player's board sits at his own edge of the screen, his nitro column just inside it
-  // with his reset button above it
   const dpr = window.devicePixelRatio || 1;
   W = innerWidth; H = innerHeight;
   canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
@@ -1449,7 +1446,6 @@ function layout() {
   L.nitroX = [L.boardX[0] + B + pad * 3, L.boardX[1] - pad * 3 - tile];   // each player's nitro column, beside his board
   place('pauseBtn', W / 2 - b / 2, pad * 0.6, b);
   place('exitBtn', pad, pad * 0.6, b);
-  for (const p of [0, 1]) place('reset' + p, L.nitroX[p] + tile / 2 - b / 2, pathH - b - pad / 2, b);   // in the field, right above his nitro column
   Object.assign(document.getElementById('dev').style, { right: pad + 'px', top: pad * 0.6 + 'px', height: b + 'px' });
   paintBackground();
 }
@@ -1508,7 +1504,7 @@ function startRace(mode, speed, n) {
            computers: { two: [], computer: [1], speedrun: [0, 1] }[mode].map(p => ({ p, ...COMPUTER[speed], nextAt: 0, plan: null, rest: [N - 1, Math.floor(N / 2)], hand: null })), melting: [],
            snails: [0, 1].map(() => ({ steps: 0, shown: 0, carried: null, held: false, nitro: false })), mode, speed, n, winner: null, soundsAt: [], flying: [],
            lanes: [0, 1].map(() => ({ nitro: [], obstacles: level.obstacles.map(o => ({ ...o, got: 0, fullAt: 0, paidAt: null, gone: 0 })) })),
-           hoeStart: now + 1800, hoeThudAt: now + 1800 + HOE.up };
+           hoeStart: now + 1800, hoeThudAt: now + 1800 + HOE.up, chaseFrom: now + 1800 + CHASE.wait, chaser: -SPOTS, eaten: null };
   if (level.gemRow) for (const b of game.boards) for (const t of b.grid[N - 1]) t.gem = true;
   [0, 1, 2].forEach(i => playAt('light', now + i * 600)); playAt('go', now + 1800);   // the three start lights, then go (drawReady)
   for (const b of game.boards) for (const row of b.grid) for (const t of row) { t.fall = N; t.fallStart = now + Math.random() * 200; }
@@ -1538,7 +1534,8 @@ function paintBackground() {   // what never moves, painted once per screen size
 function drawPath(now) {
   ctx.drawImage(background, 0, 0, W, H);
   drawFlat();
-  [...animals(false), ...[0, 1].map(p => snailDrawing(p, now))].forEach(thing => thing.draw());
+  [...animals(false), ...[0, 1].filter(p => p !== game.eaten).map(p => snailDrawing(p, now))].forEach(thing => thing.draw());
+  if (level.chase) { const x = pathX(game.chaser); SKIN.chaser(ctx, x, roadY(x), L.snail, game.state === 'race' && now > game.chaseFrom); }
   animals(true).forEach(thing => thing.draw());   // one that is leaving passes over everything
   const warn = (now - game.hoeStart) % hoeCycle(), wobble = warn > HOE.up - HOE.warn && warn < HOE.up ? Math.sin(now / 25) * 0.04 : 0;   // it shakes just before it drops
   if (HOE.on) SKIN.hoe(ctx, aheadX(HOE.at), roadY(aheadX(HOE.at)), game.state === 'race' ? Math.min(1, Math.max(0, hoeDown(now) + wobble)) : 0, L.snail);
@@ -1693,6 +1690,11 @@ function update(now) {   // one game frame
     const done = game.snails.findIndex(s => s.shown >= STEPS);
     if (done >= 0) finish(done);
   }
+  if (game.state === 'race' && level.chase) {   // the bird reaches the snail farther back first; that player loses
+    game.chaser = -SPOTS + Math.max(0, now - game.chaseFrom) / 1000 * CHASE.pace;
+    const last = game.snails[0].steps <= game.snails[1].steps ? 0 : 1;
+    if (game.chaser >= game.snails[last].steps) { game.eaten = last; finish(1 - last); }
+  }
 }
 function frame(real) {
   requestAnimationFrame(frame);
@@ -1710,7 +1712,6 @@ function frame(real) {
 function finish(p) {
   game.state = 'finished'; game.winner = p;
   for (const b of game.boards) { b.line = []; b.pointer = null; }
-  showResetButtons();
   play(p === 0 || game.mode !== 'computer' ? 'win' : 'lose');
   setTimeout(() => {
     const screen = document.getElementById('finished'); screen.innerHTML = '';
@@ -1724,11 +1725,6 @@ function finish(p) {
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
   document.getElementById('pauseBtn').style.visibility = document.getElementById('dev').style.visibility = id === null ? 'visible' : 'hidden';
-  showResetButtons();
-}
-function showResetButtons() {   // a human player's reset button, until it is used; never on a screen or after the finish
-  const racing = (game.state === 'race' || game.state === 'ready') && !document.querySelector('.screen.on');
-  for (const p of [0, 1]) document.getElementById('reset' + p).style.visibility = racing && game.humans.includes(p) && !game.boards[p].resetUsed ? 'visible' : 'hidden';
 }
 function choiceButton(parent, draw, onTap) {
   const b = document.createElement('button'); b.className = 'btn choice';
@@ -1769,11 +1765,6 @@ function buildScreens() {
     const b = document.createElement('button'); b.textContent = n + 1; document.getElementById('dev').appendChild(b);
     b.addEventListener('pointerdown', e => { e.stopPropagation(); startRace(game.mode, game.speed, n); });
   });
-  for (const p of [0, 1]) {
-    const b = document.getElementById('reset' + p); b.innerHTML = '<canvas></canvas>';
-    requestAnimationFrame(() => drawResetIcon(b.firstChild, b.clientWidth * 2));
-    b.addEventListener('pointerdown', e => { e.stopPropagation(); play('click'); resetBoard(p); });
-  }
   pauseBtn.addEventListener('pointerdown', () => {
     if (game.state !== 'race' && game.state !== 'ready') return;
     play('click'); game.pausedFrom = game.state; game.pausedAt = clock(); game.state = 'paused'; gsap.globalTimeline.pause();
@@ -1786,21 +1777,12 @@ function buildScreens() {
     if (history.length > 1) history.back(); else buildMenu();
   });
 }
-function drawResetIcon(c, size) {
-  // the button shows what it does: a small board of tiles with a round arrow over it (at-icons control/rotate.svg)
-  c.width = c.height = size; Object.assign(c.style, { position: 'absolute', inset: '0', width: '100%', height: '100%' });
-  const g = c.getContext('2d'), t = size * 0.16, x0 = size / 2 - t * 1.5;
-  [[0, 2, 1], [3, 0, 2], [1, 3, 0]].forEach((row, r) => row.forEach((k, col) => { g.fillStyle = COLOURS[k]; roundRect(g, x0 + col * t + t * 0.08, x0 + r * t + t * 0.08, t * 0.84, t * 0.84, t * 0.2); g.fill(); }));
-  g.save(); g.translate(size * 0.22, size * 0.22); g.scale(size * 0.035, size * 0.035);
-  g.strokeStyle = '#fffaf0'; g.lineWidth = 2.2; g.lineJoin = 'round'; const arrow = new Path2D(ICON.rotate); g.stroke(arrow);
-  g.fillStyle = '#5a4a32'; g.fill(arrow); g.restore();
-}
 function shiftTimes(d) {   // a pause freezes every running timer
   game.readyAt += d;
   for (const b of game.boards) for (const row of b.grid) for (const t of row) if (t) { t.fallStart += d; t.goldAt += d; }
   for (const m of game.melting) m.start += d;
   for (const x of game.soundsAt) x.at += d;
-  game.hoeStart += d; game.hoeThudAt += d;
+  game.hoeStart += d; game.hoeThudAt += d; game.chaseFrom += d;
   for (const lane of game.lanes) for (const t of lane.nitro) t.fallStart += d;
   for (const f of game.flying) f.start += d;
   for (const c of game.computers) { c.nextAt += d; c.stepAt += d; }
