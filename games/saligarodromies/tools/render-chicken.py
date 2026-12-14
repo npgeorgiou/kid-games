@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Renders the owner's low poly chicken (art/model/chicken.blend) walking into art/chicken/chicken-walk-NN.webp: the
-chaser of the chase levels, walking along the track to the right, flat-shaded and seen from the track's isometric
+"""Renders the owner's low poly chicken (art/model/chicken.blend) walking into art/chicken/chicken-H-NN.webp (H: its
+heading, NN: the frame): the chaser of the chase levels, walking along the track, flat-shaded and seen from the track's isometric
 height. The model has no colours or animation, so both are made here. Needs numpy and Pillow.
 Standard technique: a procedural walk cycle (legs swing about the hips, body bobs, head thrusts), then the z-buffer
 rasteriser, supersampled."""
@@ -11,7 +11,9 @@ from raster import SS, render, view
 from blend import mesh
 
 here = pathlib.Path(__file__).resolve().parent.parent
-SIZE, ELEVATION, TURN, FRAMES = 192, math.radians(30), math.radians(65), 12   # TURN: its front turned to the right
+SIZE, ELEVATION, FRAMES, HEADINGS = 192, math.radians(30), 12, 5
+# owner: it looks straight where it goes. It faces +z; turn 135 looks up-right and 45 down-right along the isometric
+# track: HEADINGS pictures from up-right (0) through right to down-right (HEADINGS - 1), as the snails have
 HIP, NECK = 4.6, 10.6   # model heights: below HIP are the legs, above NECK and forward is the head
 SWING, LIFT, BOB, THRUST = math.radians(28), 0.45, 0.18, 0.45   # leg swing, foot lift, body bob, head thrust
 
@@ -45,10 +47,12 @@ def walk(k):   # the pose at k (0..1) of one walk cycle: two steps
     q[:, 2] += head * THRUST * math.sin(2 * a)   # the head thrusts forward once a step
     return q
 
-frames = [view(walk(k / FRAMES), TURN, ELEVATION) for k in range(FRAMES)]
-lo, hi = np.min([f.min(0) for f in frames], axis=0), np.max([f.max(0) for f in frames], axis=0)
-scale, centre = SIZE * SS * 0.96 / (hi - lo)[:2].max(), (lo + hi) / 2
+poses = [walk(k / FRAMES) for k in range(FRAMES)]
+frames = {h: [view(q, math.radians(135 - 90 * h / (HEADINGS - 1)), ELEVATION) for q in poses] for h in range(HEADINGS)}
+every = [f for fs in frames.values() for f in fs]
+lo, hi = np.min([f.min(0) for f in every], axis=0), np.max([f.max(0) for f in every], axis=0)
+scale = SIZE * SS * 0.96 / (hi - lo)[:2].max(); centre = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, 0)   # one frame for all: its feet always at the same place
 (here / 'art' / 'chicken').mkdir(exist_ok=True)
-for k, f in enumerate(frames):
-    render(f, triangles, colours, scale, centre, SIZE).save(here / 'art' / 'chicken' / ('chicken-walk-%02d.webp' % k), quality=90)
-print(FRAMES, 'frames; bottom at', round(float((hi[1] - centre[1]) * scale / (SIZE * SS)), 3))
+for h, fs in frames.items():
+    for k, f in enumerate(fs): render(f, triangles, colours, scale, centre, SIZE).save(here / 'art' / 'chicken' / ('chicken-%d-%02d.webp' % (h, k)), quality=90)
+print(HEADINGS * FRAMES, 'frames; bottom at', round(float((hi[1] - centre[1]) * scale / (SIZE * SS)), 3))

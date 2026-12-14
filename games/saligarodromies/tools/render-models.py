@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Renders the owner's still models (art/model/) into the game's pictures: art/frog/frog-{down,up}-N.webp (facing the coming
-snail, legs from sitting to stretched),
+"""Renders the owner's still models (art/model/) into the game's pictures: art/frog/frog-{up,down}-sit.webp (on a straight that climbs or comes down, facing the coming
+snail) and frog-{up,down}-leap-N.webp (leaping off, legs from sitting to stretched),
 art/bridge/planks.webp (lying along a lane that climbs) and art/gem/gem-NN.webp (one turn of the gem, in green).
 Needs numpy and Pillow."""
 import math, pathlib, re, sys
@@ -39,10 +39,14 @@ def frog():
     hind, fore = side * np.clip((2 - x) / 3, 0, 1), side * np.clip((x - 2) / 2, 0, 1)
     def leaping(k):   # k 0 sitting .. 1: hind legs stretched back, fore legs reaching forward
         return sitting + k * (hind[:, None] * np.array([-7.0, -2.5, 0]) + fore[:, None] * np.array([2.5, 1.0, 0]))
-    for facing, turn in (('down', -155), ('up', -178)):   # towards the side the snail comes from, its face still showing
-        views = [view(leaping(k / 5), math.radians(turn), math.radians(30)) for k in range(6)]
+    # owner: animals look straight along the isometric track. Facing +x, turn -135 looks down-left, 135 up-left and 45
+    # up-right. It sits facing the coming snail (down-left on a straight that climbs, up-left on one that comes down)
+    # and leaps off the path at a right angle to the track, away from the screen's bottom, looking where it goes.
+    for straight, sit, leap in (('up', -135, 135), ('down', 135, 45)):
+        views = [view(sitting, math.radians(sit), math.radians(30))] + [view(leaping(k / 5), math.radians(leap), math.radians(30)) for k in range(6)]
         scale, centre = fit(views, 224)
-        for k, v in enumerate(views): save(render(v, triangles, colours, scale, centre, 224), 'frog', 'frog-%s-%d' % (facing, k))
+        save(render(views[0], triangles, colours, scale, centre, 224), 'frog', 'frog-%s-sit' % straight)
+        for k, v in enumerate(views[1:]): save(render(v, triangles, colours, scale, centre, 224), 'frog', 'frog-%s-leap-%d' % (straight, k))
 
 def planks():
     objects = parse(model / 'planks.fbx')['Objects']

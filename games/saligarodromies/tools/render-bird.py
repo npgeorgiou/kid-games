@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Renders the owner's animated bird (art/model/bird.fbx) into art/bird/: bird-idle-NN.webp (facing the coming snail) and
-bird-fly-NN.webp (flying off), flat-shaded low poly seen from the track's isometric height. Needs numpy and Pillow.
+"""Renders the owner's animated bird (art/model/bird.fbx) into art/bird/: bird-idle-up-NN.webp and bird-idle-down-NN.webp
+(facing the coming snail on a straight that climbs or comes down) and bird-fly-NN.webp (flying off), flat-shaded low poly seen from the track's isometric height. Needs numpy and Pillow.
 Standard technique: linear blend skinning, then a z-buffer rasteriser, supersampled."""
 import pathlib, sys, math
 import numpy as np
@@ -11,7 +11,10 @@ from fbx import parse
 
 here = pathlib.Path(__file__).resolve().parent.parent
 SIZE, ELEVATION = 192, math.radians(30)
-CLIPS = {'idle': (12, math.radians(-60)), 'fly': (16, math.radians(-70))}   # frames, turn: 0 looks at the camera, - left, + right
+# the bird faces +z; turn 0 looks at the camera, -45 down-left and -135 up-left along the isometric track (owner: animals
+# look straight along the track): it stands facing the coming snail, down-left on a straight that climbs, up-left on one
+# that comes down, and flies off up-left, looking where it goes
+CLIPS = {'idle-up': ('idle', 12, math.radians(-45)), 'idle-down': ('idle', 12, math.radians(-135)), 'fly': ('fly', 16, math.radians(-135))}   # picture: clip, frames, turn
 SECOND = 46186158000
 
 top = parse(here / 'art' / 'model' / 'bird.fbx')
@@ -84,9 +87,9 @@ def skin(world):
     return out[:, :3] / total[:, None]
 
 frames = {}
-for clip, (count, turn) in CLIPS.items():
+for name, (clip, count, turn) in CLIPS.items():
     anim, length = curves(clip)
-    frames[clip] = [view(skin(pose(anim, length * k / count)), turn, ELEVATION) for k in range(count)]
+    frames[name] = [view(skin(pose(anim, length * k / count)), turn, ELEVATION) for k in range(count)]
 # one scale for every frame; each clip is centred on its own frames, the standing bird's feet at the same height
 spans = {clip: (np.min([f.min(0) for f in fs], axis=0), np.max([f.max(0) for f in fs], axis=0)) for clip, fs in frames.items()}
 scale = SIZE * SS * 0.96 / max((hi - lo)[:2].max() for lo, hi in spans.values())

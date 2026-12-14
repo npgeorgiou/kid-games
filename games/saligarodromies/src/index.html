@@ -240,14 +240,15 @@ const SKIN = {
       }
       ctx.restore();
     } else {   // an animal on the path: once paid the bird flies off up and away, the frog hops off the path
-      if (kind === 'bird') ctx.translate(x - gone * (x + s * BIRD_SIZE), y - gone * (y + s * BIRD_SIZE * 0.5)); else ctx.translate(x - gone * s * 5, y - gone * (y + s * BIRD_SIZE) - Math.abs(Math.sin(Math.PI * 3 * gone)) * s);   // the frog leaps off the screen
+      // both face the coming snail along the track and leave the way they look, along the grid (2 across for 1 up):
+      // the bird flies off up-left; the frog leaps off the path at a right angle to it, up-left or up-right
+      const straight = down ? 'down' : 'up', away = (y + s * BIRD_SIZE) * gone, side = kind === 'bird' || !down ? -1 : 1;
+      ctx.translate(x + side * 2 * away, y - away - (kind === 'bird' ? 0 : Math.abs(Math.sin(Math.PI * 3 * gone)) * s));
       if (kind === 'bird') {   // the owner's animated bird (art/bird/): it stands and looks about; fed, it flaps away
-        const t = clock(), name = gone > 0 ? 'bird-fly-' + String(Math.floor(t / 50) % 16).padStart(2, '0') : 'bird-idle-' + String(Math.floor(t / 280) % 12).padStart(2, '0');
-        const picture = PICTURES[name], size = s * BIRD_SIZE;
-        if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, s * 0.1 - size * 0.79, size, size);
-      } else {   // the owner's frog (art/frog/)
-        // it faces the coming snail; as it leaps its legs kick out, once a hop
-        const picture = PICTURES['frog-' + (down ? 'up' : 'down') + '-' + Math.round(Math.abs(Math.sin(Math.PI * 3 * gone)) * 5)], size = s * 1.9;
+        const t = clock(), fly = gone > 0, picture = PICTURES[fly ? 'bird-fly-' + String(Math.floor(t / 50) % 16).padStart(2, '0') : 'bird-idle-' + straight + '-' + String(Math.floor(t / 280) % 12).padStart(2, '0')], size = s * BIRD_SIZE;
+        if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, s * 0.1 - size * (fly ? 0.98 : 0.867), size, size);   // its feet on the lane (their place in each set of pictures)
+      } else {   // the owner's frog (art/frog/): as it leaps its legs kick out, once a hop
+        const picture = PICTURES['frog-' + straight + (gone > 0 ? '-leap-' + Math.round(Math.abs(Math.sin(Math.PI * 3 * gone)) * 5) : '-sit')], size = s * 1.9;
         if (picture.naturalWidth) ctx.drawImage(picture, -size / 2, s * 0.3 - size * 0.9, size, size);
       }
     }
@@ -257,8 +258,8 @@ const SKIN = {
     ctx.save(); ctx.translate(x, y + s * 0.12); ctx.fillStyle = '#6cbf4a'; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.62, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#3f8f2c'; ctx.lineWidth = s * 0.03; ctx.beginPath(); ctx.moveTo(-s * 0.55, 0); ctx.lineTo(s * 0.55, 0); ctx.stroke(); ctx.restore();
   },
-  chaser(ctx, x, y, s, walking) {   // the owner's chicken (art/chicken/) chasing the snails, walking along the track; still before it sets off
-    const picture = PICTURES['chicken-walk-' + String(walking ? Math.floor(clock() / 80) % 12 : 0).padStart(2, '0')], size = s * BIRD_SIZE;
+  chaser(ctx, x, y, s, walking, heading) {   // the owner's chicken (art/chicken/) chasing the snails, walking along the track; still before it sets off
+    const picture = PICTURES['chicken-' + heading + '-' + String(walking ? Math.floor(clock() / 80) % 12 : 0).padStart(2, '0')], size = s * BIRD_SIZE;
     if (picture.naturalWidth) ctx.drawImage(picture, x - size / 2, y + s * 0.1 - size * 0.98, size, size);   // its feet (0.48 below the picture's middle) on the track
   },
   nitroFlame(ctx, x, y, bx, by, s, now) {   // the nitro dash (owner: like a race car with nitro): a flame and speed lines behind the snail
@@ -636,7 +637,10 @@ function drawPath(now) {
   ctx.drawImage(background, 0, 0, W, H);
   drawFlat();
   [...animals(false), ...[0, 1].filter(p => p !== game.eaten).map(p => snailDrawing(p, now))].forEach(thing => thing.draw());
-  if (level.chase) { const x = pathX(game.chaser); SKIN.chaser(ctx, x, roadY(x), L.snail, game.state === 'race' && now > game.chaseFrom); }
+  if (level.chase) {   // the chicken turns with the track as the snails do (5 headings: up-right .. down-right)
+    const x = pathX(game.chaser), d = L.cell / 12, lean = (roadY(x + d) - roadY(x - d)) / (2 * d);
+    SKIN.chaser(ctx, x, roadY(x), L.snail, game.state === 'race' && now > game.chaseFrom, Math.round((lean + 0.5) * 4));
+  }
   animals(true).forEach(thing => thing.draw());   // one that is leaving passes over everything
   const warn = (now - game.hoeStart) % hoeCycle(), wobble = warn > HOE.up - HOE.warn && warn < HOE.up ? Math.sin(now / 25) * 0.04 : 0;   // it shakes just before it drops
   if (HOE.on) SKIN.hoe(ctx, aheadX(HOE.at), roadY(aheadX(HOE.at)), game.state === 'race' ? Math.min(1, Math.max(0, hoeDown(now) + wobble)) : 0, L.snail);
