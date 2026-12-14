@@ -1,6 +1,6 @@
 # Σαλιγκαροδρομίες
 
-Two snails race along a zig-zag isometric track. Each player draws lines on their own 5x5 board through edge-touching tiles that share a colour or a picture; on release the tiles dissolve and the snail moves 1 spot per tile, twice that when they share both. A whole row or column in a line turns golden and leaves gems that join any line. Five levels: colours only; then one obstacle is added per level: two bird obstacles (strawberries) at level 2, then one bird obstacle plus water (leaves), a gap in the ground (sticks), a frog (worms). A line with a picture collects it, and it pays the obstacle. At the end of a race: replay, or next level. Two players on one touchscreen, one player against the computer (three speeds), or the speedrun (the computer plays both snails, fast). Rules: `design.md`.
+Two snails race along a zig-zag isometric track. Each player draws lines on their own 5x5 board through edge-touching tiles that share a colour or a picture; on release the tiles dissolve and the snail moves 1 spot per tile, twice that when they share both. A whole row or column in a line turns golden and leaves gems that join any line. Five levels: colours only; then one obstacle is added per level: two bird obstacles (strawberries) at level 2, then one bird obstacle plus water (leaves), a gap in the ground (sticks), a frog (worms). A line with a picture sends it to the marks beside the next obstacle that wants it; full marks let the snail pass. Every line drops a tile into the player's nitro column; five alike turn it golden, and a tap dashes the snail 10 spots. At the end of a race: replay, or next level. Two players on one touchscreen, one player against the computer (three speeds), or the speedrun (the computer plays both snails, fast). Rules: `design.md`.
 
 ## Files
 - `design.md`: the design doc.
@@ -19,7 +19,7 @@ Two snails race along a zig-zag isometric track. Each player draws lines on thei
 `python3 tools/harness.py flows` (the push check runs it).
 
 ## Now
-Five levels on the 3D isometric track: snails turning with the track, the owner's animated bird, counts as die spots, collected things in quarters between the boards, a dev level jump at the top (to be removed), one board reset per race, pause, exit, speedrun.
+Five levels on the 3D isometric track: snails turning with the track, the owner's animated bird, counts as die spots, what obstacles want marked on the tile beside them, a nitro column beside each board, a dev level jump at the top (to be removed), one board reset per race, pause, exit, speedrun.
 
 ## Open
 - Owner to set the placeholders in `design.md` (how much each obstacle wants, where they stand, hoe timing).

@@ -114,19 +114,42 @@ def f_dots(q):
     off = [round(a - b, 1) for a, b in zip(xs, want) if abs(a - b) > 0.5]
     report('f_dots', len(xs) == len(want) and not off, 'the same dots in every tile', [len(xs), len(want), off[:3]])
 
-def f_stock(q):
-    """A player's stock has ten places; what comes after that pushes the oldest out."""
-    q.goto(GAME.as_uri()); q.wait_for_timeout(300); q.evaluate("()=>startRace('two',undefined,4)")
-    held = q.evaluate("()=>{ collect(0,'leaf',8,{x:0,y:0},clock()); collect(0,'worm',4,{x:0,y:0},clock()); return game.lanes[0].held; }")
-    report('f_stock', held == ['leaf'] * 6 + ['worm'] * 4, 'ten places, the oldest leaves first', held)
+G = [None]
+def f_nitro(q):
+    """Every line drops a tile of what it shared into the nitro column at the top; the bottom one leaves when it is
+    full. Five that share a colour turn its border golden; a tap sends the snail NITRO spots and spends the column."""
+    q.add_init_script(SEED); start_two_players(q)
+    drawn = []   # the colour of each line drawn (-1: gems only); a line of the last colour is drawn whenever there is one
+    while not q.evaluate("()=>nitroFull(0)") and len(drawn) < 40:
+        G[0] = grid(q); g = G[0]
+        plain = lambda line: [g[r][c][0] for r, c in line if not g[r][c][3]]
+        line = drawn and find_line(g, 2, lambda line: plain(line)[:1] == [drawn[-1]]) or find_line(g, 2, lambda line: len(plain(line)) == 2)
+        draw(q, line); settled(q); drawn.append(plain(line)[0])
+    column = q.evaluate("()=>game.lanes[0].nitro.map(t=>t.gem?-1:t.colour)")
+    report('f_nitro', len(drawn) > 5 and column == drawn[-5:] and len(set(column)) == 1, 'each line drops its colour in at the top, the oldest leaves at the bottom; five of one colour turn it golden', [drawn, column])
+    steps, nitro, at = q.evaluate("()=>[game.snails[0].steps, NITRO, nitroCentre(0, 2)]")
+    q.mouse.click(at['x'], at['y']); q.wait_for_timeout(100)
+    after, left = q.evaluate("()=>[game.snails[0].steps, game.lanes[0].nitro.length]")
+    report('f_nitro', after == steps + nitro and left == 0, 'a tap on the golden column: %d spots at once, the column spent' % nitro, [steps, after, left])
 
-def f_signs(q):   # his half of a sign leaves a second after he can pass; the other player's stays
-    q.goto(GAME.as_uri()); q.wait_for_timeout(300); q.evaluate("()=>startRace('two',undefined,4)"); q.wait_for_timeout(4200)
-    cream = "()=>game.lanes[0].obstacles.length&&[0,1].map(p=>{const {half,halves}=signAt(game.lanes[0].obstacles[0]);const d=ctx.getImageData(halves[p].x,halves[p].y-half/2+10,1,1).data;return d[0]>250&&d[1]>245&&d[2]>235})"
-    before = q.evaluate(cream); q.evaluate("()=>{game.lanes[0].held=Array(5).fill(game.lanes[0].obstacles[0].wants)}"); q.wait_for_timeout(1800); after = q.evaluate(cream)
-    report('signs', before == [True, True] and after == [False, True], 'the half he can pass leaves the sign', (before, after))
+def f_marks(q):
+    """A picture line's resources fly to the marks beside the next obstacle that wants them; a colour line gives none."""
+    q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
+    q.locator('#dev button').nth(4).dispatch_event('pointerdown')
+    q.wait_for_function("()=>game.state==='race'", timeout=5000, polling=50); settled(q)
+    G[0] = grid(q); res = q.evaluate("()=>RESOURCES")
+    line = find_line(G[0], 2, lambda line: shared(G[0], line) == ['picture'])
+    before = q.evaluate("()=>game.lanes[0].obstacles.map(o=>o.got)")
+    draw(q, line); settled(q)
+    pic = res[[G[0][r][c][1] for r, c in line if not G[0][r][c][3]][0]]
+    got, wants = q.evaluate("()=>[game.lanes[0].obstacles.map(o=>o.got), game.lanes[0].obstacles.map(o=>o.wants)]")
+    want = [b + (2 if w == pic and k == wants.index(pic) else 0) for k, (b, w) in enumerate(zip(before, wants))]
+    report('f_marks', got == want, 'two %s on the marks of the first obstacle that wants them' % pic, got)
+    G[0] = grid(q); line = find_line(G[0], 2, lambda line: shared(G[0], line) == ['colour'])
+    draw(q, line); settled(q)
+    report('f_marks', q.evaluate("()=>game.lanes[0].obstacles.map(o=>o.got)") == got, 'a colour line gives nothing', None)
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_stock': f_stock, 'f_signs': f_signs}
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_marks': f_marks}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})
