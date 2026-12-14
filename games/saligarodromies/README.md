@@ -9,7 +9,7 @@ Two snails race along a zig-zag isometric track. Each player draws lines on thei
 - `art/sounds/`: the game's sounds.
 - `art/garden/`: the garden pictures, one file each.
 - `art/snail/`: the snail pictures, one per colour and heading.
-- `art/model/`: the owner's models. `tools/render-bird.py` renders the animated bird into `art/bird/`; `tools/render-models.py` renders the frog, the bridge planks and the green turning gem into `art/frog/`, `art/bridge/` and `art/gem/` (both use `tools/raster.py` and `tools/fbx.py`).
+- `art/model/`: the owner's models. `tools/render-bird.py` renders the animated bird into `art/bird/`; `tools/render-models.py` renders the frog, the bridge planks and the green turning gem into `art/frog/`, `art/bridge/` and `art/gem/` (both use `tools/raster.py` and `tools/fbx.py`); `tools/render-chicken.py` renders the chicken walking (`art/model/chicken.blend`, read by `tools/blend.py`) into `art/chicken/`.
 - `lib/`: GSAP (`gsap.min.js`) and canvas-confetti (`canvas-confetti.js`), put into the game by the build.
 - `build.py`: builds `saligarodromies.html` (puts the sounds from `art/sounds/` and the libraries from `lib/` in).
 - `saligarodromies.html`: the built game.
@@ -19,7 +19,7 @@ Two snails race along a zig-zag isometric track. Each player draws lines on thei
 `python3 tools/harness.py flows` (the push check runs it).
 
 ## Now
-Six levels on the 3D isometric track (the sixth: a bird chases the snails): snails turning with the track, the owner's animated bird, counts as die spots, what obstacles want marked on the tile beside them, a nitro column beside each board, a dev level jump at the top (to be removed), pause, exit, speedrun.
+Eight levels on the 3D isometric track (6 to 8: the two players are a team, chased by a walking chicken): snails turning with the track, the owner's animated bird, counts as die spots, what obstacles want marked on the tile beside them, a nitro column beside each board, a dev level jump at the top (to be removed), pause, exit, speedrun.
 
 ## Open
 - Owner to set the placeholders in `design.md` (how much each obstacle wants, where they stand, hoe timing).
@@ -31,3 +31,5 @@ Six levels on the 3D isometric track (the sixth: a bird chases the snails): snai
 
 ## Task list
 - Chase gardens and team gardens (gardens to choose from).
+- A way for team players to help each other (levels 6 to 8).
+- A level whose track also goes up onto a higher level (snails climbing), for variety.

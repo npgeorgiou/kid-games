@@ -39,12 +39,13 @@
    2. Release with 2+ tiles: every tile moves the snail 1 spot at once (2 when all share both colour and picture). The tiles pop and fizz away in glimmering particles, the ones
       above fall, new ones fall in from the top (standard match-3 gravity refill). Tiles of a whole row or column in the
       line first turn golden, then dissolve and leave a gem in their place (a gem used in a line just dissolves).
-   3. Race: the first snail to reach the end of the path (STEPS) wins. A line sharing a picture also collects that
+   3. Race: the first snail to reach the end of the path (STEPS) wins; on a team level both win when both get there. A line sharing a picture also collects that
       resource, one per tile; it flies to the marks beside the next obstacle that still wants it (the rest is lost). An
       obstacle stops the snail until its marks are full; the hoe stops it while down. Steps that would go past what
       stops the snail are lost. Every line also drops a tile of what it shared into the player's nitro column (first in,
       first out); five that share a colour or a picture turn its border golden, and a tap sends the snail NITRO spots at
-      once. On a chase level a bird follows the snails from the start at a steady pace; the snail it reaches loses.
+      once. On a chase level a chicken follows the snails from the start at a steady pace; when it reaches a snail,
+      that player loses (on a team level both do).
       The computer player draws lines on a timer. */
 
 // SECTION: SETTINGS -- numbers from design.md
@@ -64,23 +65,26 @@ const onTile = kind => kind === 'stream' || kind === 'gap';   // the obstacle is
 // obstacles, each later one one bird and one more kind than the level before, last on the path. Only tiles 3, 8, 13
 // and 18 (owner): one on each long straight of the track, never at a turn, well apart from each other, the start and
 // the finish.
-// Level 6 (owner): no obstacles, every colour and every picture on the boards, and a bird chasing the snails.
+// Levels 6, 7 and 8 (owner): the two players are a team, every colour and every picture on the boards, and a chicken
+// chasing the snails; level 6 has no obstacles, level 7 two, level 8 all four.
 const LEVELS = [
   { obstacles: [] },
   { obstacles: [['bird', 8], ['bird', 13]] },
   { obstacles: [['bird', 8], ['stream', 13]] },
   { obstacles: [['bird', 8], ['stream', 13], ['gap', 18]] },
   { obstacles: [['bird', 3], ['stream', 8], ['gap', 13], ['frog', 18]] },
-  { obstacles: [], pictures: RESOURCES, chase: true },
-].map(({ obstacles: list, pictures, chase = false }) => ({
+  { obstacles: [], pictures: RESOURCES, chase: true, team: true },
+  { obstacles: [['bird', 8], ['stream', 13]], pictures: RESOURCES, chase: true, team: true },
+  { obstacles: [['bird', 3], ['stream', 8], ['gap', 13], ['frog', 18]], pictures: RESOURCES, chase: true, team: true },
+].map(({ obstacles: list, pictures, chase = false, team = false }) => ({
   gemRow: !list.length && !chase,   // level 1: each board starts with its bottom row of gems (owner)
   pictures: pictures || [...new Set(list.map(([kind]) => WANTED[kind]))],
-  chase,
+  chase, team,
   obstacles: list.map(([kind, tile]) => ({ kind, tile, wants: WANTED[kind], at: tile * SPOTS + (onTile(kind) ? -1 : -SPOTS) })),   // an animal is drawn ahead of its stop, on its tile
 }));
 let level = LEVELS[0];   // the level being played
 const HOE = { on: false, at: 64, up: 2600, down: 1800, warn: 500 };   // the gardener's hoe rises and drops across both lanes (owner: something that falls and lifts)
-// the chasing bird: it sets off from one tile before the start this long after go, then follows the track at this many
+// the chasing chicken: it sets off from one tile before the start this long after go, then follows the track at this many
 // spots a second, the middle computer's pace (a line of up to 4 every 4.5 s); placeholders, owner to set
 const CHASE = { wait: 5000, pace: 0.9 };
 const PAY_MS = 700;       // a whole row or column glows golden this long before it dissolves into gems
@@ -253,11 +257,9 @@ const SKIN = {
     ctx.save(); ctx.translate(x, y + s * 0.12); ctx.fillStyle = '#6cbf4a'; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.62, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#3f8f2c'; ctx.lineWidth = s * 0.03; ctx.beginPath(); ctx.moveTo(-s * 0.55, 0); ctx.lineTo(s * 0.55, 0); ctx.stroke(); ctx.restore();
   },
-  chaser(ctx, x, y, s, flying) {   // the owner's bird (art/bird/) chasing the snails: it faces along the track, flapping low while it follows
-    const t = clock(), picture = PICTURES[flying ? 'bird-fly-' + String(Math.floor(t / 50) % 16).padStart(2, '0') : 'bird-idle-' + String(Math.floor(t / 280) % 12).padStart(2, '0')], size = s * BIRD_SIZE;
-    if (!picture.naturalWidth) return;
-    ctx.save(); ctx.translate(x, y - (flying ? s * 0.35 : 0)); ctx.scale(-1, 1);
-    ctx.drawImage(picture, -size / 2, s * 0.1 - size * 0.79, size, size); ctx.restore();
+  chaser(ctx, x, y, s, walking) {   // the owner's chicken (art/chicken/) chasing the snails, walking along the track; still before it sets off
+    const picture = PICTURES['chicken-walk-' + String(walking ? Math.floor(clock() / 80) % 12 : 0).padStart(2, '0')], size = s * BIRD_SIZE;
+    if (picture.naturalWidth) ctx.drawImage(picture, x - size / 2, y + s * 0.1 - size * 0.98, size, size);   // its feet (0.48 below the picture's middle) on the track
   },
   nitroFlame(ctx, x, y, bx, by, s, now) {   // the nitro dash (owner: like a race car with nitro): a flame and speed lines behind the snail
     const dx = bx - x, dy = by - y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, flicker = 1 + Math.sin(now / 30) * 0.12;
@@ -601,7 +603,7 @@ function startRace(mode, speed, n) {
   gsap.globalTimeline.timeScale(rate);
   game = { rate, state: 'ready', readyAt: now, boards: [newBoard(), newBoard()], humans: { two: [0, 1], computer: [0], speedrun: [] }[mode],
            computers: { two: [], computer: [1], speedrun: [0, 1] }[mode].map(p => ({ p, ...COMPUTER[speed], nextAt: 0, plan: null, rest: [N - 1, Math.floor(N / 2)], hand: null })), melting: [],
-           snails: [0, 1].map(() => ({ steps: 0, shown: 0, carried: null, held: false, nitro: false })), mode, speed, n, winner: null, soundsAt: [], flying: [],
+           snails: [0, 1].map(() => ({ steps: 0, shown: 0, carried: null, held: false, nitro: false })), mode, speed, n, winners: null, soundsAt: [], flying: [],
            lanes: [0, 1].map(() => ({ nitro: [], obstacles: level.obstacles.map(o => ({ ...o, got: 0, fullAt: 0, paidAt: null, gone: 0 })) })),
            hoeStart: now + 1800, hoeThudAt: now + 1800 + HOE.up, chaseFrom: now + 1800 + CHASE.wait, chaser: -SPOTS, eaten: null };
   if (level.gemRow) for (const b of game.boards) for (const t of b.grid[N - 1]) t.gem = true;
@@ -785,14 +787,14 @@ function update(now) {   // one game frame
   if (HOE.on && game.state === 'race' && now >= game.hoeThudAt) { play('thud'); game.hoeThudAt += hoeCycle(); }
   if (game.state === 'race' || game.state === 'ready') game.soundsAt = game.soundsAt.filter(x => now < x.at || (play(x.name), false));
   for (const s of game.snails) if (!s.carried && !s.held && !s.nitro) s.shown = Math.min(s.steps, s.shown + Math.max((s.steps - s.shown) * 0.08, 0.02));
-  if (game.state === 'race') {
-    const done = game.snails.findIndex(s => s.shown >= STEPS);
-    if (done >= 0) finish(done);
+  if (game.state === 'race') {   // a race is won by the first snail home; a team's by both
+    const home = [0, 1].filter(p => game.snails[p].shown >= STEPS);
+    if (level.team ? home.length === 2 : home.length) finish(level.team ? home : home.slice(0, 1));
   }
-  if (game.state === 'race' && level.chase) {   // the bird reaches the snail farther back first; that player loses
+  if (game.state === 'race' && level.chase) {   // the chicken reaches the snail farther back first; that player loses, a team loses together
     game.chaser = -SPOTS + Math.max(0, now - game.chaseFrom) / 1000 * CHASE.pace;
     const last = game.snails[0].steps <= game.snails[1].steps ? 0 : 1;
-    if (game.chaser >= game.snails[last].steps) { game.eaten = last; finish(1 - last); }
+    if (game.chaser >= game.snails[last].steps) { game.eaten = last; finish(level.team ? [] : [1 - last]); }
   }
 }
 function frame(real) {
@@ -808,10 +810,10 @@ function frame(real) {
   drawPath(now); drawBoard(0, now); drawBoard(1, now); drawNitro(now); drawEffects(now); drawFlying(now); game.computers.forEach(drawComputerHand);
   if (game.state === 'ready') drawReady(now);
 }
-function finish(p) {
-  game.state = 'finished'; game.winner = p;
+function finish(winners) {   // the players who won: one, both (a team) or none (a team eaten)
+  game.state = 'finished'; game.winners = winners;
   for (const b of game.boards) { b.line = []; b.pointer = null; }
-  play(p === 0 || game.mode !== 'computer' ? 'win' : 'lose');
+  play(winners.includes(0) || (game.mode !== 'computer' && winners.length) ? 'win' : 'lose');
   setTimeout(() => {
     const screen = document.getElementById('finished'); screen.innerHTML = '';
     iconButton(screen, 'rotate', () => startRace(game.mode, game.speed, game.n));
