@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Soldier body lab</title>
+<style>
+html,body{margin:0;height:100%;background:#e9e4d6;color:#222;font:14px sans-serif;overflow:hidden}
+#ui{position:absolute;left:0;top:0;bottom:0;width:250px;overflow:auto;background:#262626;color:#eee;padding:10px;box-sizing:border-box}
+#ui h4{margin:14px 0 4px;color:#9bc}
+#ui label{display:block;margin:6px 0 0}
+#ui input[type=range]{width:100%}
+#ui .v{float:right;color:#aaa}
+#ui .pick{display:flex;align-items:center;justify-content:space-between;margin:3px 0}
+#ui .pick input{width:60px;height:26px;padding:0;border:1px solid #666}
+button,select{display:block;width:100%;margin:3px 0;padding:7px;background:#3a3a3a;color:#eee;border:1px solid #666;cursor:pointer;text-align:left;font:inherit}
+#views{display:flex;gap:4px}#views button{text-align:center}
+#c{position:absolute;left:250px;top:0;right:0;bottom:0}
+</style></head><body>
+<div id="ui"></div><div id="c"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+// Model: a new body drawn from simple solids (tapered tubes, ellipsoids, lofted rings) in the rest pose of the old skeleton.
+// 1. Every solid is skinned to the old bones with weights that change smoothly along its length, so the 15 old clips play unchanged.
+// 2. Colours are per vertex (one colour per named part), drawn with toon shading and an ink outline.
+// 3. The old shield and weapons are kept (same bones) and drawn in flat colours; the old body, belt and shoulder pads are dropped.
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const GLB=b64('__GLB__');
+const PAL={tunic:['Tunic','#31476e'],limbs:['Arms and legs','#27344e'],skin:['Hands and neck','#c9a27e'],helmet:['Helmet','#e6e8ee'],face:['Face','#1b1d27'],eyes:['Eyes','#ffffff'],cloak:['Cloak','#9c2f2f'],belt:['Belt','#4a3426'],boots:['Boots','#2a2220'],shield:['Shield','#f0a03c'],weapon:['Spear and sword','#7a5a3a']};
+const GROUPS=Object.keys(PAL),colour={};GROUPS.forEach(k=>colour[k]=PAL[k][1]);
+const style={outline:0.02,bands:3};
+const host=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9e4d6);
+const cam=new THREE.PerspectiveCamera(35,1,0.05,100);
+scene.add(new THREE.AmbientLight(0xffffff,0.8));
+const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-2,4,-3);scene.add(sun);
+const disc=new THREE.Mesh(new THREE.CircleGeometry(3.2,48),new THREE.MeshBasicMaterial({color:0xd8d2bf}));disc.rotation.x=-Math.PI/2;disc.position.y=-0.002;scene.add(disc);
+const controls=new OrbitControls(cam,renderer.domElement);controls.target.set(0,0.95,0);
+function view(x,z){cam.position.set(x,1.5,z);controls.update();}view(-3.2,-5.2);
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+
+// ---- toon look ----
+const uOutline={value:0},rampData=new Uint8Array(256*4),ramp=new THREE.DataTexture(rampData,256,1,THREE.RGBAFormat);ramp.minFilter=ramp.magFilter=THREE.NearestFilter;
+function updateRamp(){const n=style.bands;for(let i=0;i<256;i++){const t=i/255,lv=n===0?t:Math.min(Math.floor(t*n),n-1)/Math.max(n-1,1),v=Math.round(255*(0.5+0.5*(n===1?1:lv)));rampData.set([v,v,v,255],i*4);}ramp.needsUpdate=true;}
+const toon=o=>new THREE.MeshToonMaterial({gradientMap:ramp,side:THREE.DoubleSide,...o});
+function outlineMaterial(){const m=new THREE.MeshBasicMaterial({color:0x1d1611,side:THREE.BackSide});
+  m.onBeforeCompile=sh=>{sh.uniforms.uOutline=uOutline;sh.vertexShader='uniform float uOutline;\n'+sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed+=normalize(objectNormal)*uOutline;');};return m;}
+
+// ---- body built from solids ----
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+function makeBody(bi){
+  const pos=[],grp=[],ski=[],skw=[],ind=[];
+  const add=(p,g,w)=>{pos.push(p.x,p.y,p.z);grp.push(GROUPS.indexOf(g));const ws=w.filter(e=>e[1]>1e-4).sort((a,b)=>b[1]-a[1]).slice(0,4),s=ws.reduce((t,e)=>t+e[1],0);
+    for(let k=0;k<4;k++){ski.push(ws[k]?ws[k][0]:0);skw.push(ws[k]?ws[k][1]/s:0);}};
+  const rings=(rs,around,point)=>{const base=pos.length/3;
+    rs.forEach((r,k)=>{for(let j=0;j<around;j++){const q=point(r,j/around*Math.PI*2);add(q.p,q.g,q.w);}});
+    for(let k=0;k<rs.length-1;k++)for(let j=0;j<around;j++){const a=base+k*around+j,b=base+k*around+(j+1)%around,c=a+around,d=b+around;ind.push(a,c,b,b,c,d);}};
+  // tapered tube from A to B; weights(t) gives [[bone,weight],...] along the tube; depth squashes the second axis
+  function tube(A,B,rA,rB,g,weights,depth=1){const d=B.clone().sub(A),len=d.length();d.normalize();
+    const ref=Math.abs(d.z)<0.9?V(0,0,1):V(1,0,0),u=new THREE.Vector3().crossVectors(ref,d).normalize(),v=new THREE.Vector3().crossVectors(u,d);
+    const rs=[];for(const a of [90,60,30])rs.push({c:A.clone().addScaledVector(d,-rA*Math.sin(a*Math.PI/180)),r:rA*Math.cos(a*Math.PI/180),t:0});
+    for(let m=0;m<=6;m++){const t=m/6;rs.push({c:A.clone().addScaledVector(d,len*t),r:rA+(rB-rA)*t,t});}
+    for(const a of [30,60,90])rs.push({c:B.clone().addScaledVector(d,rB*Math.sin(a*Math.PI/180)),r:rB*Math.cos(a*Math.PI/180),t:1});
+    rings(rs,12,(r,th)=>({p:r.c.clone().addScaledVector(u,Math.cos(th)*r.r).addScaledVector(v,Math.sin(th)*r.r*depth),g,w:weights(r.t)}));}
+  // lofted rings along y; sections {y,rx,rz,cx,cz}; closed at both ends
+  function loft(sections,g,weights,closeEnds=true){const rs=sections.map(s=>({...s}));
+    if(closeEnds){rs.unshift({...rs[0],rx:0,rz:0,y:rs[0].y-0.01});rs.push({...rs[rs.length-1],rx:0,rz:0,y:rs[rs.length-1].y+0.01});}
+    rings(rs,16,(s,th)=>({p:V((s.cx||0)+Math.cos(th)*s.rx,s.y,(s.cz||0)+Math.sin(th)*s.rz),g,w:weights(s.y)}));}
+  function ellipsoid(c,rx,ry,rz,g,w){const secs=[];for(let i=0;i<=8;i++){const a=Math.PI*i/8;secs.push({y:c.y-ry*Math.cos(a),rx:rx*Math.sin(a),rz:rz*Math.sin(a),cx:c.x,cz:c.z});}loft(secs,g,()=>w,false);}
+  const B_=n=>bi.get('bone_'+n),P=B_('pelvis'),AB=B_('abs'),T=B_('torso'),H=B_('head');
+  // torso, belt, tunic skirt
+  const wTorso=y=>{const pa=1-ss(-0.04,0.12,y),to=ss(0.14,0.32,y),hd=ss(0.6,0.68,y);return [[P,pa],[AB,1-pa-to],[T,to*(1-hd)],[H,to*hd]];};
+  loft([{y:-0.13,rx:.15,rz:.11},{y:-.02,rx:.2,rz:.14},{y:.12,rx:.2,rz:.145},{y:.3,rx:.235,rz:.16},{y:.46,rx:.3,rz:.165},{y:.55,rx:.24,rz:.14},{y:.62,rx:.09,rz:.09},{y:.68,rx:.075,rz:.075}],'tunic',wTorso);
+  loft([{y:.03,rx:.222,rz:.158},{y:.1,rx:.222,rz:.158}],'belt',wTorso);
+  loft([{y:.04,rx:.215,rz:.155},{y:-.1,rx:.25,rz:.19},{y:-.3,rx:.3,rz:.23}],'tunic',()=>[[P,1]],false);
+  // arms and legs, both sides (R is +x)
+  for(const [s,n] of [[1,'R'],[-1,'L']]){
+    const sh=V(s*.178,.502,-.024),el=V(s*.481,.513,-.038),ha=V(s*.764,.51,-.011),hip=V(s*.095,0,0),kn=V(s*.119,-.464,-.005),an=V(s*.142,-.864,-.017);
+    const w2=(a,b)=>t=>{const k=ss(0.35,0.65,t);return [[a,1-k],[b,k]];};
+    ellipsoid(V(s*.2,.5,-.01),.115,.115,.115,'tunic',[[B_(n+'upperarm'),0.6],[T,0.4]]);
+    tube(sh,el,.085,.07,'limbs',w2(B_(n+'upperarm'),B_(n+'elbow')),1);
+    tube(el,ha,.07,.06,'limbs',w2(B_(n+'elbow'),B_(n+'hand')),1);
+    ellipsoid(V(s*.8,.51,-.011),.075,.075,.075,'skin',[[B_(n+'hand'),1]]);
+    tube(hip,kn,.115,.088,'limbs',w2(B_(n+'Thigh'),B_(n+'lowerleg')),1);
+    tube(kn,an,.085,.065,'limbs',w2(B_(n+'lowerleg'),B_(n+'foot')),1);
+    ellipsoid(V(s*.142,-.925,-.07),.075,.065,.14,'boots',[[B_(n+'foot'),1]]);
+  }
+  // head: neck, skull helmet, dark face window, eyes
+  tube(V(0,.55,0),V(0,.7,0),.075,.07,'skin',t=>[[T,1-ss(0.2,0.8,t)],[H,ss(0.2,0.8,t)]]);
+  ellipsoid(V(0,.84,0),.2,.19,.2,'helmet',[[H,1]]);
+  ellipsoid(V(0,.8,-.15),.115,.09,.085,'face',[[H,1]]);
+  for(const s of [1,-1])ellipsoid(V(s*.05,.815,-.225),.024,.03,.012,'eyes',[[H,1]]);
+  // cloak panel hanging from the shoulders on the cloak bones
+  const CT=B_('cloak_top'),CM=B_('cloak_mid'),CB=B_('cloak_bottom'),cloakY=[.56,.4,.2,0,-.2,-.34],cloakZ=[.12,.19,.25,.31,.36,.39];
+  const wCloak=y=>{const a=ss(.56,.34,y),b=ss(.34,.08,y),c=ss(.08,-.18,y);return [[T,1-a],[CT,a*(1-b)],[CM,b*(1-c)],[CB,c]];};
+  const cols=9,base=pos.length/3;
+  for(let r=0;r<cloakY.length;r++)for(let c=0;c<cols;c++){const x=(c/(cols-1)*2-1)*.25;add(V(x,cloakY[r],cloakZ[r]-.05*(x/.25)**2),'cloak',wCloak(cloakY[r]));}
+  for(let r=0;r<cloakY.length-1;r++)for(let c=0;c<cols-1;c++){const a=base+r*cols+c,b=a+1,cc=a+cols,d=cc+1;ind.push(a,b,cc,b,d,cc);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(ski,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(skw,4));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(pos.length),3));g.setIndex(ind);g.computeVertexNormals();g.userData.groups=grp;return g;}
+function paintBody(g){const grp=g.userData.groups,col=g.attributes.color,c=new THREE.Color();grp.forEach((k,i)=>{c.set(colour[GROUPS[k]]);col.setXYZ(i,c.r,c.g,c.b);});col.needsUpdate=true;}
+
+// ---- page ----
+const ui=document.getElementById('ui'),sel=document.createElement('select');
+let model,body,mixer,actions={},cur=null,weaponMats=[],clips,demo=false,demoTimer=null;
+const FADE=0.25,SEQ=[['stand idle',2],['stand to march',1],['march',2],['march to run',1],['run',2],['run to stand',1],['stand ready',1],['stab attack',1],['stand ready',1],['stand ready to charge',1],['charge attack',1],['stand idle',1],['die forwards',1]];
+function play(name,fade=FADE){if(name===cur)return;const a=actions[name];for(const k in actions){const o=actions[k];if(o!==a&&o.isRunning())o.fadeOut(fade);}a.reset();a.enabled=true;a.setLoop(THREE.LoopRepeat,Infinity);if(fade)a.fadeIn(fade);a.play();cur=name;sel.value=name;}
+function runDemo(i=0){if(!demo)return;const [n,t]=SEQ[i%SEQ.length];play(n);demoTimer=setTimeout(()=>runDemo(i+1),Math.max(100,(actions[n].getClip().duration*t-FADE)*1000)+(i%SEQ.length===SEQ.length-1?800:0));}
+function head(t){const h=document.createElement('h4');h.textContent=t;ui.append(h);}
+function button(t,f,parent=ui){const b=document.createElement('button');b.textContent=t;b.onclick=f;parent.append(b);return b;}
+function slider(label,key,mn,mx,st,onChange){const l=document.createElement('label'),v=document.createElement('span'),i=document.createElement('input');v.className='v';i.type='range';i.min=mn;i.max=mx;i.step=st;i.value=style[key];
+  const upd=()=>{v.textContent=(+style[key]).toFixed(st<0.01?3:0);};upd();i.oninput=()=>{style[key]=+i.value;upd();onChange();};l.append(label,v,i);ui.append(l);}
+function applyStyle(){uOutline.value=style.outline;updateRamp();}
+function applyColours(){paintBody(body.geometry);weaponMats.forEach(([m,k])=>m.color.set(colour[k]));}
+new GLTFLoader().parseAsync(GLB.buffer,'').then(gltf=>{
+  model=gltf.scene;clips=gltf.animations;scene.add(model);model.updateMatrixWorld(true);
+  const old=[];model.traverse(o=>{if(o.isSkinnedMesh)old.push(o);});
+  const arm=old[0].parent,skel=old[0].skeleton,bi=new Map(skel.bones.map((b,i)=>[b.name,i]));
+  old.forEach(o=>{if(/shield|weapon/.test(o.name)){const k=o.name==='shield'?'shield':'weapon',m=toon({color:colour[k]});weaponMats.push([m,k]);o.material=m;o.frustumCulled=false;
+      const ol=new THREE.SkinnedMesh(o.geometry,outlineMaterial());o.parent.add(ol);ol.position.copy(o.position);ol.bind(o.skeleton,o.bindMatrix);ol.frustumCulled=false;ol.userData.outline=true;}
+    else o.parent.remove(o);});
+  const g=makeBody(bi);body=new THREE.SkinnedMesh(g,toon({vertexColors:true}));body.name='body';body.frustumCulled=false;
+  arm.add(body);body.bind(skel,new THREE.Matrix4());
+  const ol=new THREE.SkinnedMesh(g,outlineMaterial());body.parent.add(ol);ol.bind(skel,new THREE.Matrix4());ol.frustumCulled=false;ol.userData.outline=true;
+  mixer=new THREE.AnimationMixer(model);clips.forEach(c=>{actions[c.name]=mixer.clipAction(c);});
+  applyStyle();applyColours();
+  head('Animation');ui.append(sel);clips.forEach(c=>{const o=document.createElement('option');o.textContent=c.name;sel.append(o);});sel.onchange=()=>{demo=false;clearTimeout(demoTimer);play(sel.value);};
+  const dbtn=button('Auto cycle',()=>{demo=!demo;dbtn.style.background=demo?'#2f7a4f':'';clearTimeout(demoTimer);if(demo)runDemo(0);});
+  head('View');const vw=document.createElement('div');vw.id='views';ui.append(vw);button('Front',()=>view(0,-5.5),vw);button('Side',()=>view(5.5,0),vw);button('Back',()=>view(0,5.5),vw);button('3/4',()=>view(-3.2,-5.2),vw);
+  head('Drawing style');slider('Outline width','outline',0,0.05,0.001,applyStyle);slider('Shading bands (0 = smooth)','bands',0,6,1,applyStyle);
+  head('Colours');GROUPS.forEach(k=>{const d=document.createElement('div');d.className='pick';const i=document.createElement('input');i.type='color';i.value=colour[k];i.oninput=()=>{colour[k]=i.value;applyColours();};d.append(PAL[k][0],i);ui.append(d);});
+  head('Save');button('Download model (.glb)',exportGlb);
+  play('stand idle',0);
+});
+function exportGlb(){const outs=[];model.traverse(o=>{if(o.userData.outline){outs.push(o);o.visible=false;}});const meshes=[];model.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.outline)meshes.push([o,o.material]);});
+  meshes.forEach(([o,m])=>{o.material=new THREE.MeshStandardMaterial({vertexColors:o===body,color:m.color,roughness:1,metalness:0,side:THREE.DoubleSide});});
+  const restore=()=>{meshes.forEach(([o,m])=>o.material=m);outs.forEach(o=>o.visible=true);};
+  new GLTFExporter().parse(model,res=>{restore();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([res],{type:'model/gltf-binary'}));a.download='soldier_new_body.glb';a.click();},err=>{restore();console.error(err);},{binary:true,animations:clips});}
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{if(mixer)mixer.update(clock.getDelta());controls.update();renderer.render(scene,cam);});
+</script></body></html>
