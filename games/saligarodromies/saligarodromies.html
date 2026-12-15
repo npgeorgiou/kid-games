@@ -1056,8 +1056,8 @@ function standAt(ctx, picture, set, band, x, y, size) {   // an animal's picture
 }
 const HEADINGS = 9;   // pictures of each snail from heading up-right (0) through right to down-right (8)
 const SKIN = {
-  tile(ctx, x, y, s, colour, picture, lifted) {   // colour -1: a picture only, white on a soft black tile (owner: a picture reads the same on every tile)
-    const r = s * 0.2, m = s * 0.06, back = colour >= 0 ? COLOURS[colour] : '#2a2a2f';
+  tile(ctx, x, y, s, colour, picture, lifted) {   // colour -1: a picture only, white on a dark grey tile (owner: a picture reads the same on every tile)
+    const r = s * 0.2, m = s * 0.06, back = colour >= 0 ? COLOURS[colour] : '#4d5056';
     ctx.save();
     ctx.translate(x + s / 2, y + s / 2);
     if (lifted) ctx.scale(1.08, 1.08);
