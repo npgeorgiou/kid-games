@@ -980,7 +980,6 @@ const LEVELS = [
   { obstacles: [['bird', 8], ['stream', 13]], pictures: RESOURCES, chase: true },
   { obstacles: [['bird', 3], ['stream', 8], ['gap', 13], ['frog', 18]], pictures: RESOURCES, chase: true },
 ].map(({ obstacles: list, pictures, chase = false }) => ({
-  gemRow: !list.length && !chase,   // level 1: each board starts with its bottom row of gems (owner)
   pictures: pictures || [...new Set(list.map(([kind]) => WANTED[kind]))],
   chase,
   obstacles: list.map(([kind, tile]) => ({ kind, tile, wants: WANTED[kind], at: tile * SPOTS + (onTile(kind) ? -1 : -SPOTS) })),   // an animal is drawn ahead of its stop, on its tile
@@ -1522,7 +1521,6 @@ function startRace(mode, speed, n) {
            snails: [0, 1].map(() => ({ steps: 0, shown: 0, carried: null, held: false, nitro: false })), mode, speed, n, winners: null, soundsAt: [], flying: [],
            lanes: [0, 1].map(() => ({ nitro: [], obstacles: level.obstacles.map(o => ({ ...o, got: 0, fullAt: 0, paidAt: null, gone: 0 })) })),
            hoeStart: now + READY_MS, hoeThudAt: now + READY_MS + HOE.up, chaseFrom: now + READY_MS + CHASE.wait, chaser: -SPOTS, eaten: null };
-  if (level.gemRow) for (const b of game.boards) for (const t of b.grid[N - 1]) t.gem = true;
   [1, 2, 3].forEach(i => playAt('light', now + i * LIGHT_MS)); playAt('go', now + 4 * LIGHT_MS);   // a tick as each dot fills, the bell as the dots turn green (drawReady)
   for (const b of game.boards) for (const row of b.grid) for (const t of row) { t.fall = N; t.fallStart = now + Math.random() * 200; }
   show(null);
