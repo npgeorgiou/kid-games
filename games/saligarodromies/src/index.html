@@ -227,8 +227,9 @@ const SKIN = {
         return open.filter(Boolean).length === 2 ? [0, 1, 2, 3].find(i => open[i] && open[(i + 1) % 4]) : undefined;
       };
       if (!track) {
-        // the owner's second bend tile lies on the meadow tile just below a turn that points down, its grass away from the track
-        if (turnOf(c, r - 2) === 1) put('extra', x, y, 2);
+        // the owner's extra tile lies on a meadow tile that sits in a notch of the track (two neighbouring edges are track), its dirt side towards the track
+        const touch = SIDES.map(([dc, dr]) => isTrack(c + dc, r + dr)), notch = touch.filter(Boolean).length === 2 ? [0, 1, 2, 3].find(i => touch[i] && touch[(i + 1) % 4]) : undefined;
+        if (notch !== undefined) put('extra', x, y, ([1, 2, 3, 0][notch] + 2) % 4);   // the picture's dirt is at its bottom corner; a quarter turn each time the track corner goes round
         else put(near(c, r) ? 'grass' + GRASSES[Math.floor(noise(c, r, 1) * GRASSES.length)] : 'grass6', x, y, 0);
       } else {
         const corner = turnOf(c, r);   // its grass is at the outer corner: a quarter turn each time the open corner goes round (right, bottom, left, top)

@@ -8,7 +8,7 @@ Two snails race along a zig-zag isometric track. Each player draws lines on thei
 - `tools/make-sounds.py`: makes the game's sounds into `art/sounds/` and brings them to -16 LUFS.
 - `art/sounds/`: the game's sounds.
 - `art/garden/`: the garden pictures, one file each.
-- `art/tiles/`: the owner's flat ground pictures (top faces of his isometric tiles, cut square): dirt 1 and 4 for the track, dirt 2 for its outer turns, the extra tile on the meadow tile below each bend that points down, grass 6 far from the track, the other grasses near it.
+- `art/tiles/`: the owner's flat ground pictures (top faces of his isometric tiles, cut square): dirt 1 and 4 for the track, the bend picture (art/tiles/tile-dirt2) for its bends, the extra tile for the meadow tiles in its notches, grass 6 far from the track, the other grasses near it.
 - `art/snail/`: the snail pictures, one per colour and heading.
 - `art/model/`: the owner's models. `tools/render-bird.py` renders the animated bird into `art/bird/`; `tools/render-models.py` renders the frog, the bridge planks and the green turning gem into `art/frog/`, `art/bridge/` and `art/gem/` (both use `tools/raster.py` and `tools/fbx.py`); `tools/render-chicken.py` renders the chicken walking (`art/model/chicken.blend`, read by `tools/blend.py`) into `art/chicken/`.
 - `lib/`: GSAP (`gsap.min.js`) and canvas-confetti (`canvas-confetti.js`), put into the game by the build.

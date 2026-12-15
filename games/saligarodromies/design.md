@@ -115,4 +115,4 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 2. Wind: each tile pushes the other snail back 1 step.
 3. Strawberry: each tile leaves a strawberry in its place that joins any line.
 
-- Ground (owner): the track is dirt tiles turned at random; an outer turn of the track (never the start or the finish) is a dirt tile with its grass in the outer corner; the extra mostly grass tile lies on the meadow tile just below each bend that points down, its grass away from the track; the meadow is one grass tile 3 or more tiles from the track and a mix of grass tiles nearer; all flat.
+- Ground (owner): the track is dirt tiles turned at random; an outer turn of the track (never the start or the finish) is a dirt tile with its grass in the outer corner; the owner's bend picture (grass top) lies on every bend of the track and his extra tile on every meadow tile that sits in a notch of the track, its dirt side to the track; the meadow is one grass tile 3 or more tiles from the track and a mix of grass tiles nearer; all flat.
