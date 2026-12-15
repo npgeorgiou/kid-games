@@ -9,16 +9,17 @@ Experiment: one animated Greek phalanx soldier (19 bones, 496 triangles, 15 clip
 - `charge_test_500.html` -- 500 soldiers, 8 ranks deep: stand, charge, stop.
 - `phalanx_formation_test.html` -- 500 soldiers with spacing and rank sliders; click the ground to send the army there.
 - `body_lab.html` -- one smooth continuous soldier body (no clothes or shoes in the mesh) on the old 19-bone skeleton with new proportions (big head, wide torso, short legs); all 15 clips are rescaled to fit; colour pickers, toon shading with ink outline, camera presets, glb download. Needs `rootmotion.json` travel scaled by 0.56 (new hip height / old).
-- `soldier_base.html` -- the body of the Bad North soldier (one smooth shape with round head, no helmet, weapons or clothes), with its better side copied onto the other so both sides match, feet on the ground, 3.28 high; shown at 300, 200 and 120 triangles, smooth by default, flat facets and triangle edges on request, camera presets. It has stub legs and short arms held out sideways, no hands.
-- `soldier_base_300.glb` -- that body at 300 triangles, no skeleton yet.
-- `build/` -- `body_source.glb` is the body cut out of the Bad North scene; `make_base.py` mirrors its better side, rebuilds it as one clean shape and decimates it to /tmp; `make_base_viewer.py` turns them into `soldier_base.html` and the glb; `embed.py` fills `body_lab_template.html` into `body_lab.html`; `merge.py` joins the 15 single-clip glb files; `*_template.html` are the pages before the model and texture are embedded; `texture.png` is the skin.
+- `soldier_base.html` -- the body of the Bad North soldier (one smooth shape with round head, no helmet, weapons or clothes), feet on the ground, 3.28 high; shown at 1920 (original), 1000, 500 and 300 triangles, smooth by default, flat facets and triangle edges on request, camera presets. The body is posed (one arm stub out to the side) and has no real arms or hands.
+- `soldier_base_500.glb` -- that body at 500 triangles, no skeleton yet.
+- `soldier_rig.html` -- the Bad North body above (unchanged) skinned to the 19-bone skeleton, with the old shield, spear and sword and all 15 clips; animation list, auto cycle, camera presets, outline and shading sliders, colour pickers, glb download. Its legs are short stubs and its arms short and uneven, so leg and arm movement barely shows.
+- `build/` -- `body_source.glb` is the body cut out of the Bad North scene; `make_base.py` stands it on the ground and decimates it to /tmp; `make_base_viewer.py` turns them into `soldier_base.html` and the glb; `make_rig.py` fills `soldier_rig_template.html` into `soldier_rig.html` (body from `body_source.glb`, joints set in the template); `embed.py` fills `body_lab_template.html` into `body_lab.html`; `merge.py` joins the 15 single-clip glb files; `*_template.html` are the pages before the model and texture are embedded; `texture.png` is the skin.
 - `reference/` -- 3 reduced style images for the target look: chunky flat-shaded characters, big simple shapes, dark outlines (1), soft pastel battle scene with tiny faceless soldiers (2), shield wall with round shields (3).
 
 ## Now
-Bad North body in `soldier_base.html` checked in front, side and 3/4 views; it has no skeleton yet.
+`soldier_rig.html` renders the 15 clips on the Bad North body; checked in front, side and 3/4 views.
 
 ## Open
-- Fit the 19-bone skeleton to `soldier_base_300.glb` and weight it, so the 15 clips play on it.
+- Check `soldier_rig.html` shield and spear placement and the stub arms and legs against the clips.
 - Judge `body_lab.html` proportions against `reference/`; no texture coordinates yet; about 20k triangles, too many for 500 soldiers.
 - Merge the 6 parts of a soldier into one to cut draw calls.
 - Check real fps for 500 soldiers on the touchscreen PC.

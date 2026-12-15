@@ -26,5 +26,5 @@ function b(t,f,cls=''){const e=document.createElement('button');e.textContent=t;
 h('Mesh');Object.keys(DATA).forEach(k=>{const e=b(k+(k[0]=='O'?'':'')+' ('+DATA[k].tris+')',()=>show(k),'lvl');e.dataset.k=k;});
 h('Shading');b('Flat facets on / off',e=>{smooth=!smooth;show(cur);});b('Show triangle edges',e=>{showWire=!showWire;wire.visible=showWire;e.classList.toggle('on',showWire);});
 h('View');b('Front',()=>view(0,-6.5));b('Side',()=>view(6.5,0));b('Back',()=>view(0,6.5));b('3/4',()=>view(-3,-6.5));
-show('300 triangles');r.setAnimationLoop(()=>{controls.update();r.render(scene,cam);});
+show('500 triangles');r.setAnimationLoop(()=>{controls.update();r.render(scene,cam);});
 </script></body></html>
