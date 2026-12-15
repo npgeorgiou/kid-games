@@ -24,6 +24,12 @@ def main():
         got2 = changed_games.touched_games('0' * 40)
         ok2 = got2 == []
         print(('PASS' if ok2 else 'FAIL') + ' a push that only adds files under experiments/ runs no game\'s tests: %s' % got2)
-        return ok and ok2
+        git(d, 'checkout', '-q', 'main'); git(d, 'checkout', '-qb', 'lib')
+        os.makedirs(os.path.join(d, 'library', 'icons')); open(os.path.join(d, 'library', 'icons', 'a.webp'), 'w').write('1'); open(os.path.join(d, 'index.html'), 'w').write('1')
+        git(d, 'add', '-A'); git(d, 'commit', '-qm', 'lib')
+        got3 = changed_games.touched_games('0' * 40)
+        ok3 = got3 == []
+        print(('PASS' if ok3 else 'FAIL') + ' a push that only changes the library page runs no game\'s tests: %s' % got3)
+        return ok and ok2 and ok3
 
 if __name__ == '__main__': sys.exit(0 if main() else 1)
