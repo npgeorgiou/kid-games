@@ -83,20 +83,25 @@ Left out: faction ideas that need cards, a hand, a deck, supply, lanes, dots or 
 
 Passive: always holds, or fires by itself at its trigger. Active: the player uses it by choice; when and how often: open. Faction names are source labels only and are never used in the game.
 
-| Faction | Passive | Active |
-|---|---|---|
-| Arcanists | Item effects happen twice. (Resonance: repeat or double triggers) | The hero takes the strength and defence of a neighbouring tile for its next fight. (Mirror) |
-| Menders | Damage the hero deals heals it. (Lifebond: lifesteal) | The hero heals; healing beyond full becomes a guard, up to a small limit. (Overheal: restore health) |
-| Legion | Strength rises with each kill in a row until a step is not a kill. (Momentum; the reset is open) | The next fight has more strength and defence. (Rally: temporary bonus) |
-| Bastion | The hero strikes with its defence instead of its strength. (Brace) | A chosen neighbouring tile leaves the grid with no fight and no pay; it is refilled. (Exile) |
-| Ascendants | Each kill gives strength until the level ends, not for good. (Veteran, adapted: the hero never levels up) | A strike on a tile in the hero's row or column, without stepping. (Far Reach: ranged attack) |
-| Collision | Tiles cannot push or swap the hero. (Anchored) | Push a neighbouring tile into the next one; both take damage equal to the hero's strength. (Shove, Collision) |
-| Thieves | Killed tiles pay more gold. (Theft: steal) | Shows the next tiles that will fill the grid. (Foresight: hidden and revealed information) |
-| Rotborn | Strength grows by a little at each step until the level ends. (Grows again and again; the hero never levels up for good) | A chosen tile loses strength for good. (Blight, stat loss) |
-| Reedstalkers | The hero strikes twice in a fight. (Attack more than once) | A mark on a tile: it loses health at each step of the hero. (Damage over time) |
-| Frostborn | The hero heals a little at each step. (Heal every turn) | A chosen neighbouring tile deals no damage until it is killed. (Attack set to 0) |
-| Devourers | Once per level the hero comes back from a deadly hit. (Bring back dead units) | The hero gives up health; the next strike has double strength. (Sacrifice, double or multiply stats) |
-| Growers | Tiles next to the hero cannot swap or move. (Lock) | Every tile in one column of the grid takes a strike. (Column Reach) |
+Hero rules (owner):
+1. The passive and the active of a hero do different kinds of things (for example not both heal, not both add strength).
+2. They help each other: the active feeds the passive, or the passive makes the active worth more. The "Help" column says how.
+3. A passive may depend on a condition (the hero's state or the grid), not only hold all the time.
+
+| Faction | Passive | Active | Help |
+|---|---|---|---|
+| Arcanists | The strike right after using an item has more strength. (Chain) | An item in the sidebar is copied into a free slot. (Twins: copy cards; create new cards) | More items mean more chances for the chain bonus. |
+| Menders | Whenever the hero is healed, a neighbouring tile takes a small fixed damage. (Mending triggers) | The hero heals; healing beyond full becomes a guard. (Overheal: restore health) | Each use of the active also hurts a tile. |
+| Legion | Strength rises with each kill in a row until a step is not a kill. (Momentum; the reset is open) | If the next strike kills, the hero strikes a neighbouring tile again without stepping. (Rampage) | The extra kill adds to the row of kills. |
+| Bastion | Each step taken with no damage gives defence until the level ends. (Unbroken) | The next fight is struck with defence instead of strength. (Brace) | The passive builds defence; the active turns it into damage. |
+| Ascendants | Each kill, or damage survived, gives strength until the level ends, not for good. (Veteran, adapted: the hero never levels up) | A strike on a tile in the hero's row or column, without stepping. (Far Reach: ranged attack) | A ranged kill grows strength without a hit taken. |
+| Collision | A shove that damages two tiles pays gold. (Push draw, adapted) | Push a neighbouring tile into the next one; both take damage equal to the hero's strength. (Shove, Collision) | The shove is what earns the passive's pay. |
+| Thieves | A kill pays more gold when the tile was shown in advance. (Fence, adapted) | Shows the next tiles that will fill the grid. (Foresight) | The player steps toward the shown tiles it wants to kill. |
+| Rotborn | Strength rises by 1 for each tile on the grid that is weakened. (Grows again and again) | A chosen tile loses strength for good. (Blight, stat loss) | Each use of the active grows the hero. |
+| Reedstalkers | The hero strikes a marked tile twice. (Attack more than once) | A mark on a tile: it loses health at each step of the hero. (Damage over time) | The mark makes the double strike possible. |
+| Frostborn | The hero heals a little at each step while a tile is frozen. (Heal every turn) | A chosen neighbouring tile deals no damage until it is killed. (Attack set to 0) | The frozen tile turns on the healing. |
+| Devourers | Once per level the hero comes back from a deadly hit. (Bring back dead units) | The hero gives up health; the next strike has double strength. (Sacrifice, double or multiply stats) | The comeback covers the risk of giving up health. |
+| Growers | Strength and defence +1 for each tile next to the hero that cannot move. (Foundations) | Chosen tiles cannot move or swap until they are killed. (Lock) | The active makes the tiles the passive counts. |
 
 **Tiles** (monsters, and the other kinds)
 

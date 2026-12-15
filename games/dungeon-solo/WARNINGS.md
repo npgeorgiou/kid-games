@@ -5,3 +5,4 @@
 - The hero never levels up; gold buys items at the start of the next level.
 - Take only mechanics from Three Bases, never names or wording from it or from other games.
 - Health, strength, defence and gold are shown without numerals.
+- A hero's passive and active do different kinds of things and help each other; a passive may depend on a condition.
