@@ -502,27 +502,54 @@ const aheadX = (steps, p) => pathX(steps, p) + L.snail * 1.8;   // where the hoe
 const obstacleX = (o, p) => L.x0 + (cellCol(o.tile, p) + 0.5) * L.cell / 2;   // the middle of its tile on a lane
 
 // SECTION: COMPUTER PLAYER -- finds the line worth most steps, up to its longest
-function bestLine(p, longest, now) {   // only through tiles that have landed; lines of the resource it next needs count double
-  const board = game.boards[p], grid = board.grid, next = game.lanes[p].obstacles.find(o => o.paidAt === null && o.got < WANTS);
-  const need = next ? next.wants : null;
-  let best = null, bestValue = 0;
-  const walk = (line) => {
-    if (line.length >= MIN_LINE) {
-      const pic = line.map(([r, c]) => grid[r][c]).find(t => !t.gem), collects = pic && sharedKinds(line, grid).includes('picture') && RESOURCES[pic.picture] === need;
-      const v = spotsFor(line, grid) * (collects ? 2 : 1) + Math.random() * 0.5;
-      if (v > bestValue) { bestValue = v; best = line.slice(); }
-    }
+// How the computer chooses a line (owner): it uses gems at once, makes whole rows and columns when it can, and half of
+// the time looks one step ahead (a line is worth its own value plus part of the best line left after it). The numbers
+// are placeholders, owner to set.
+const BOT = { gem: 2, row: 4, lookAhead: 0.5, ahead: 0.6, candidates: 6, aheadLongest: 4 };
+function lineValue(line, grid, need) {   // spots, double for the resource it next needs, each gem used, a whole row or column (makes gems)
+  const tiles = line.map(([r, c]) => grid[r][c]), picture = tiles.find(t => !t.gem);
+  const collects = picture && sharedKinds(line, grid).includes('picture') && RESOURCES[picture.picture] === need;
+  return spotsFor(line, grid) * (collects ? 2 : 1) + tiles.filter(t => t.gem).length * BOT.gem + (wholeRowsAndColumns(line).size ? BOT.row : 0);
+}
+function allLines(grid, longest, need, usable) {   // every line of 2 to longest usable tiles, with its value
+  const lines = [];
+  const walk = line => {
+    if (line.length >= MIN_LINE) lines.push({ line: line.slice(), value: lineValue(line, grid, need) });
     if (line.length === longest) return;
     const [r, c] = line[line.length - 1];
     for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const R = r + dr, C = c + dc;
-      if (R < 0 || R >= N || C < 0 || C >= N || line.some(([a, b]) => a === R && b === C) || !landed(board, R, C, now)) continue;
+      if (R < 0 || R >= N || C < 0 || C >= N || line.some(([a, b]) => a === R && b === C) || !usable(R, C)) continue;
       const next = [...line, [R, C]];
       if (sharedKinds(next, grid).length) walk(next);
     }
   };
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (landed(board, r, c, now)) walk([[r, c]]);
-  return best;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (usable(r, c)) walk([[r, c]]);
+  return lines;
+}
+function afterLine(grid, line) {   // the board once a line has gone and the tiles above have fallen (nothing new yet)
+  const gone = new Set(line.map(([r, c]) => r * N + c)), next = grid.map(row => row.slice());
+  for (let c = 0; c < N; c++) {
+    const stay = []; for (let r = N - 1; r >= 0; r--) if (!gone.has(r * N + c)) stay.push(grid[r][c]);
+    for (let r = N - 1, k = 0; r >= 0; r--, k++) next[r][c] = k < stay.length ? stay[k] : null;
+  }
+  return next;
+}
+function bestLine(p, longest, now) {   // only through tiles that have landed
+  const board = game.boards[p], grid = board.grid, next = game.lanes[p].obstacles.find(o => o.paidAt === null && o.got < WANTS);
+  const need = next ? next.wants : null;
+  const lines = allLines(grid, longest, need, (r, c) => landed(board, r, c, now));
+  if (!lines.length) return null;
+  for (const l of lines) l.value += Math.random() * 0.5;
+  lines.sort((a, b) => b.value - a.value);
+  if (Math.random() >= BOT.lookAhead) return lines[0].line;
+  let best = lines[0], bestScore = -1;
+  for (const l of lines.slice(0, BOT.candidates)) {   // half of the time: its own value plus part of the best line left after it
+    const left = afterLine(grid, l.line), follow = allLines(left, Math.min(longest, BOT.aheadLongest), need, (r, c) => left[r][c] !== null);
+    const score = l.value + BOT.ahead * Math.max(0, ...follow.map(x => x.value));
+    if (score > bestScore) { bestScore = score; best = l; }
+  }
+  return best.line;
 }
 function drawComputerHand(cpu) {   // a computer's finger: eases to the tile its line is on, stays where it stopped
   const board = game.boards[cpu.p];
