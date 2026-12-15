@@ -57,7 +57,7 @@ const RESOURCE_COLOURS = ['#4f9a3a', '#d27088', '#d64545', '#8a5a2b'];   // each
 const BIRD_SIZE = 2.3;   // the bird picture's side, in snail sizes
 const CHICKEN_SIZE = 3.6;   // the chicken picture's side, in snail sizes: bigger than a bird (owner)
 const LIGHT_MS = 1000, READY_MS = 5 * LIGHT_MS;   // the start lights (owner): empty a second, a dot fills each second, the three green dots stay a second with a bell, then the race
-const MARK_SIZE = 0.13, MARK_PITCH = 0.14;   // the marks of what an obstacle wants: spot size and the distance between spots, in tile widths (a vertical line of five)
+const MARK_SIZE = 0.24, MARK_PITCH = 0.26;   // the marks of what an obstacle wants: spot size and the distance between spots, in tile widths (a vertical line of five)
 const WANTS = 5;   // how many of its resource an obstacle wants (placeholder, owner to set)
 const NITRO = 10;   // the spots a nitro sends the snail at once (owner)
 const NITRO_MS = 450;   // how long the nitro dash takes
@@ -133,7 +133,7 @@ const PICTURES = Object.fromEntries(Object.entries(/*ART*/{}).map(([name, data])
 Promise.all(Object.values(PICTURES).map(picture => picture.decode())).then(() => { if (game.state === 'menu') buildMenu(); });
 const inks = new Map();   // where an animal's body sits in the pictures of one set, measured once from the pictures themselves
 const frames = (prefix, count) => Array.from({ length: count }, (_, i) => prefix + String(i).padStart(2, '0'));
-function ink(names) {   // the middle of the drawn part and its lowest point (the feet), as fractions of the picture, averaged over the set
+function ink(names) {   // the middle of the feet (the lowest tenth of the drawn part) and the lowest point, as fractions of the picture, averaged over the set
   const key = names.join();
   if (inks.has(key)) return inks.get(key);
   if (!names.every(name => PICTURES[name].naturalWidth)) return { cx: 0.5, bottom: 1 };
@@ -141,9 +141,11 @@ function ink(names) {   // the middle of the drawn part and its lowest point (th
   let cx = 0, bottom = 0;
   for (const name of names) {
     const p = PICTURES[name]; c.width = p.naturalWidth; c.height = p.naturalHeight; g.clearRect(0, 0, c.width, c.height); g.drawImage(p, 0, 0);
-    const px = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, x1 = -1, y1 = -1;
-    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (px[(y * c.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; y1 = y; }
-    cx += (x0 + x1 + 1) / 2 / c.width / names.length; bottom += (y1 + 1) / c.height / names.length;
+    const px = g.getImageData(0, 0, c.width, c.height).data, drawn = (x, y) => px[(y * c.width + x) * 4 + 3] > 20; let y0 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (drawn(x, y)) { if (y0 < 0) y0 = y; y1 = y; }
+    let sum = 0, count = 0;
+    for (let y = Math.floor(y1 - (y1 - y0) * 0.1); y <= y1; y++) for (let x = 0; x < c.width; x++) if (drawn(x, y)) { sum += x + 0.5; count++; }
+    cx += sum / count / c.width / names.length; bottom += (y1 + 1) / c.height / names.length;
   }
   const found = { cx, bottom }; inks.set(key, found); return found;
 }
@@ -419,16 +421,15 @@ const burst = confetti.create(document.getElementById('bursts'), { resize: true 
 function popTile(m) {
   // a matched tile: GSAP squashes it wide, stretches it tall and shrinks it away with a little spin and a white flash
   // (squash and stretch); canvas-confetti throws a few small glimmering stars from it and a few bubbles float up (fizz);
-  // a ring spreads out from it; all of it stays within about a tile and a half
-  Object.assign(m, { sx: 1, sy: 1, rot: 0, alpha: 1, flash: 0, ring: 0 }); game.melting.push(m);
+  // a lot of stars; all of it stays within about a tile and a half
+  Object.assign(m, { sx: 1, sy: 1, rot: 0, alpha: 1, flash: 0 }); game.melting.push(m);
   gsap.timeline({ onComplete: () => { game.melting = game.melting.filter(x => x !== m); } })
     .to(m, { sx: 1.35, sy: 0.8, flash: 0.9, duration: POP_MS * 0.25 / 1000, ease: 'power2.out' })
     .to(m, { sx: 0.85, sy: 1.3, duration: POP_MS * 0.25 / 1000, ease: 'power2.inOut' })
-    .to(m, { sx: 0, sy: 0, rot: 1.2, alpha: 0, flash: 0, duration: POP_MS * 0.5 / 1000, ease: 'back.in(2)' })
-    .to(m, { ring: 1, duration: POP_MS * 0.8 / 1000, ease: 'power2.out' }, 0);   // a ring spreads out from the tile
+    .to(m, { sx: 0, sy: 0, rot: 1.2, alpha: 0, flash: 0, duration: POP_MS * 0.5 / 1000, ease: 'back.in(2)' });
   const colours = m.golden ? ['#ffc928', '#fff3b0', '#ffffff'] : m.gem ? ['#3fd47a', '#a6f0c0', '#1f9e55', '#ffffff'] : [COLOURS[m.colour], '#ffffff', '#fff3b0'];
   const origin = { x: m.x / innerWidth, y: m.y / innerHeight };
-  burst({ particleCount: 24, spread: 360, startVelocity: 12, gravity: 0.4, decay: 0.88, ticks: Math.ceil(55 / game.rate), scalar: 0.8, shapes: ['star'], colors: colours, origin });
+  burst({ particleCount: 70, spread: 360, startVelocity: 14, gravity: 0.4, decay: 0.88, ticks: Math.ceil(55 / game.rate), scalar: 0.8, shapes: ['star'], colors: colours, origin });
   burst({ particleCount: 6, spread: 60, angle: 90, startVelocity: 5, gravity: -0.15, decay: 0.92, ticks: Math.ceil(60 / game.rate), scalar: 0.5, shapes: ['circle'], colors: ['#ffffff', colours[0]], origin, flat: true });
 }
 // SECTION: PATH -- the snail's steps, the obstacles that stop it, the hoe
@@ -711,11 +712,12 @@ function disc(i, size, grey) {
 function drawResource(i, x, y, size, grey = false) {   // a disc in the resource's colour with a white rim and its white picture
   ctx.drawImage(disc(i, size, grey), x - size / 2, y - size / 2, size, size);
 }
-// What an obstacle wants is marked in the middle of its tile on each player's lane (owner): a vertical line of five
-// grey spots, each turning to its colour, from the top down, as one of what he collected lands on it.
-function markSpot(o, p, k) {   // spot k (0 top .. WANTS-1 bottom) of the line in the middle of the obstacle's tile on his lane
+// What an obstacle wants is marked on each player's lane (owner): a vertical line of five grey spots standing in front
+// of the obstacle, the first at its feet and the rest towards the player, each turning to its colour as one of what he
+// collected lands on it.
+function markSpot(o, p, k) {   // spot k (0 at the obstacle's feet .. WANTS-1 nearest the player)
   const x = obstacleX(o, p);
-  return { x, y: laneY(p, x) + (k - (WANTS - 1) / 2) * L.cell * MARK_PITCH };
+  return { x, y: laneY(p, x) + (k + 0.5) * L.cell * MARK_PITCH };
 }
 const landedOn = o => o.got - game.flying.filter(f => f.o === o).length;   // what has landed on its marks
 function drawMarks(o, p) {
@@ -790,10 +792,6 @@ function drawEffects(now) {
     if (m.golden) SKIN.golden(ctx, 0, 0, s, m.picture); else if (m.gem) SKIN.gem(ctx, 0, 0, s); else SKIN.tile(ctx, 0, 0, s, m.colour, m.picture, false);
     ctx.globalAlpha = m.flash; ctx.fillStyle = '#fff'; roundRect(ctx, s * 0.06, s * 0.06, s * 0.88, s * 0.88, s * 0.2); ctx.fill();
     ctx.restore();
-    if (m.ring > 0) {
-      ctx.save(); ctx.globalAlpha = 1 - m.ring; ctx.strokeStyle = m.golden ? '#ffc928' : m.gem ? '#3fd47a' : COLOURS[m.colour]; ctx.lineWidth = s * 0.12 * (1 - m.ring) + 1;
-      ctx.beginPath(); ctx.arc(m.x, m.y, s * (0.45 + 0.4 * m.ring), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    }
   }
 }
 function drawReady(now) {   // the start lights (owner): all empty; a dot fills yellow each second; then all three green for a second
