@@ -50,7 +50,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 - Levels 6, 7 and 8, the chase (owner): still a race between the two players (co-op dropped, owner); every colour and picture on the boards; a chicken (the owner's low poly chicken, walking; white with red comb, yellow beak and legs: colours new, the model has none) follows the track from one tile before the start, setting off 5 s after go at 0.9 spots a second (placeholders: the middle computer's pace). If it reaches the snail farther back, that player loses and the other wins; otherwise the first home wins. Level 6 has no obstacles, level 7 two (bird, water), level 8 all four.
 - Lines can be drawn while tiles fall (owner): falling tiles can't be touched until they land.
 - The computer's finger is a pointing hand on its board (owner).
-- How the computer picks a line (owner): it uses gems at once, makes whole rows and columns when its longest line allows, and half of the time looks one step ahead (a line's own value plus part of the best line left after it). The weights are placeholders in the code (BOT).
+- How the computer picks a line (owner): it uses gems at once, makes whole rows and columns when its longest line allows, a third of the time looks one step ahead (a line's own value plus part of the best line left after it), and when its snail is stopped at an obstacle draws only lines that collect what that obstacle wants. The weights are placeholders in the code (BOT).
 - Nitro (owner): beside each board, on the inner side, a column of 5 places. Every line drops a tile in at the top of what it shared: a full colour tile (colour), a picture alone (picture), both, or a gem for a line of gems (new: gems join any line). When the column is full the bottom tile leaves and the rest fall down one (first in, first out). Five that share a colour or a picture (gems join any) turn its border golden; a tap on it spends the column and the snail dashes 10 spots at once, with a flame behind it like a race car's nitro. Left unused, the next lines can break it. Obstacles and the hoe stop a nitro like any steps. The computer spends its nitro as soon as it is golden (new).
 - The track is 120 steps long (owner: races must last longer).
 - First snail whose head crosses the finish line wins.
@@ -61,7 +61,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 
 **Counts.** An obstacle's five places are a vertical line of spots made of the resource itself (owner); the missing places are grey.
 
-**Difficulty curve.** Computer opponent has three speeds (new): slow = a line every 6 s, at most 3 tiles; middle = every 4.5 s, at most 4; fast = every 3 s, at most 6. Gardens do not change the computer's speed; the player picks the opponent snail.
+**Difficulty curve.** Computer opponent has three speeds (owner): slow = a line every 6 s, middle = every 4.5 s, fast = every 3 s; all of them play the same way and draw lines of up to 6 tiles. Gardens do not change the computer's speed; the player picks the opponent snail.
 
 **Game elements.** Two snails (one per player colour), the stone path with a finish line, two boards, tiles, gems, the pause button, the exit button.
 

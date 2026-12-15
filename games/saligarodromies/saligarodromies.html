@@ -990,7 +990,7 @@ const HOE = { on: false, at: 64, up: 2600, down: 1800, warn: 500 };   // the gar
 // spots a second, the middle computer's pace (a line of up to 4 every 4.5 s); placeholders, owner to set
 const CHASE = { wait: 5000, pace: 0.9 };
 const PAY_MS = 700;       // what a picture line collects takes this long to fly to the marks
-const COMPUTER = { slow: { every: 6000, longest: 3 }, middle: { every: 4500, longest: 4 }, fast: { every: 3000, longest: 6 } };
+const COMPUTER = { slow: { every: 6000, longest: 6 }, middle: { every: 4500, longest: 6 }, fast: { every: 3000, longest: 6 } };   // they play the same way and differ only in speed (owner)
 const SPEEDRUN_RATE = 60;   // speedrun: the computer plays both snails and the whole game runs this many times faster
 // the game clock: every timer reads it; the loop moves it on by real time times game.rate
 let gameTime = 0, lastReal = 0;
@@ -1403,13 +1403,17 @@ const aheadX = (steps, p) => pathX(steps, p) + L.snail * 1.8;   // where the hoe
 const obstacleX = (o, p) => L.x0 + (cellCol(o.tile, p) + 0.5) * L.cell / 2;   // the middle of its tile on a lane
 
 // SECTION: COMPUTER PLAYER -- finds the line worth most steps, up to its longest
-// How the computer chooses a line (owner): it uses gems at once, makes whole rows and columns when it can, and half of
-// the time looks one step ahead (a line is worth its own value plus part of the best line left after it). The numbers
-// are placeholders, owner to set.
-const BOT = { gem: 2, row: 4, lookAhead: 0.5, ahead: 0.6, candidates: 6, aheadLongest: 4 };
+// How the computer chooses a line (owner; every speed plays this way): it uses gems at once, makes whole rows and columns
+// when it can, a third of the time looks one step ahead (a line is worth its own value plus part of the best line left
+// after it), and when its snail is stopped at an obstacle it only draws lines that collect what that obstacle wants.
+// The numbers are placeholders, owner to set.
+const BOT = { gem: 2, row: 4, lookAhead: 1 / 3, ahead: 0.6, candidates: 6, aheadLongest: 4 };
+const collectsNeed = (line, grid, need) => {   // does this line collect the resource that is needed next
+  const picture = line.map(([r, c]) => grid[r][c]).find(t => !t.gem);
+  return !!picture && sharedKinds(line, grid).includes('picture') && RESOURCES[picture.picture] === need;
+};
 function lineValue(line, grid, need) {   // spots, double for the resource it next needs, each gem used, a whole row or column (makes gems)
-  const tiles = line.map(([r, c]) => grid[r][c]), picture = tiles.find(t => !t.gem);
-  const collects = picture && sharedKinds(line, grid).includes('picture') && RESOURCES[picture.picture] === need;
+  const tiles = line.map(([r, c]) => grid[r][c]), collects = collectsNeed(line, grid, need);
   return spotsFor(line, grid) * (collects ? 2 : 1) + tiles.filter(t => t.gem).length * BOT.gem + (wholeRowsAndColumns(line).size ? BOT.row : 0);
 }
 function allLines(grid, longest, need, usable) {   // every line of 2 to longest usable tiles, with its value
@@ -1439,13 +1443,14 @@ function afterLine(grid, line) {   // the board once a line has gone and the til
 function bestLine(p, longest, now) {   // only through tiles that have landed
   const board = game.boards[p], grid = board.grid, next = game.lanes[p].obstacles.find(o => o.paidAt === null && o.got < WANTS);
   const need = next ? next.wants : null;
-  const lines = allLines(grid, longest, need, (r, c) => landed(board, r, c, now));
+  let lines = allLines(grid, longest, need, (r, c) => landed(board, r, c, now));
+  if (waitingAt(p)) { const wanted = lines.filter(l => collectsNeed(l.line, grid, need)); if (wanted.length) lines = wanted; }   // stopped: only what the obstacle wants, when the board has it
   if (!lines.length) return null;
   for (const l of lines) l.value += Math.random() * 0.5;
   lines.sort((a, b) => b.value - a.value);
   if (Math.random() >= BOT.lookAhead) return lines[0].line;
   let best = lines[0], bestScore = -1;
-  for (const l of lines.slice(0, BOT.candidates)) {   // half of the time: its own value plus part of the best line left after it
+  for (const l of lines.slice(0, BOT.candidates)) {   // a third of the time: its own value plus part of the best line left after it
     const left = afterLine(grid, l.line), follow = allLines(left, Math.min(longest, BOT.aheadLongest), need, (r, c) => left[r][c] !== null);
     const score = l.value + BOT.ahead * Math.max(0, ...follow.map(x => x.value));
     if (score > bestScore) { bestScore = score; best = l; }
