@@ -10,4 +10,5 @@
 - An item is a passive bonus, or an active ability used once per level.
 - A refilled tile is a fresh random tile: no remains, no summons.
 - Every fight is a step onto a tile; a hero ability is never "when the hero steps onto a tile".
-- A hero ability changes one stat, or health, or gold; an active is one tap with no target.
+- A hero's stat never only grows over a level; every stat is 0 to 10.
+- A hero ability changes one stat, or health, or gold; an active is one tap on its button, may cost health and may need a tap on a tile.

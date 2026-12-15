@@ -81,28 +81,30 @@ Left out: faction ideas that need cards, a hand, a deck, supply, lanes, dots, un
 
 **Heroes** (one per faction; one passive and one active, from that faction's "Who they are", "Mechanisms" and "Kernel" in KF). Faction names are source labels only and are never used in the game.
 
-Hero rules (the first is owner; the others are made from the game's rules, new, for review):
-1. The passive and the active do different kinds of things and help each other. A passive may depend on a condition.
-2. Each effect changes one thing: one stat, or health, or gold. The hero's stats are shown in the sidebar with little room. An active may cost health.
-3. Every fight is a step onto a tile, so "when the hero steps onto a tile" is not a trigger by itself. A passive is triggered by a kill, by damage survived, by a step that is not a fight, by a heal, or it is always on.
-4. The active is one tap on the hero's button in the sidebar. It has no target. It works at once on the hero, or on the next fight. Once per level, like an item's active.
-5. The only new tiles are the refill's fresh random tiles: no remains, no summons.
-6. Nothing strikes twice and nothing gives items for free. Effects are small; their sizes are set in the prototype.
+Hero rules (marks: owner, or new for review):
+1. The passive and the active do different kinds of things and help each other. A passive may depend on a condition. (owner)
+2. Every stat is from 0 to 10. (owner)
+3. A hero's stat is never only growing over a level, because the sidebar has no room to show it. A bonus comes from a state the player already sees (health, the tiles next to the hero), or from an effect on tiles or fights, or it resets (a streak). (new)
+4. Each effect changes one thing: one stat, or health, or gold. (new)
+5. Every fight is a step onto a tile, so "when the hero steps onto a tile" is not a trigger by itself. (new)
+6. The active is one tap on the hero's button in the sidebar. It may cost health. It may need a tap on a tile. It works at once or on the next fight. Once per level, like an item's active. (new)
+7. The only new tiles are the refill's fresh random tiles: no remains, no summons. (owner)
+8. Nothing strikes twice and nothing gives items for free. Effects are small; their sizes are set in the prototype. (new)
 
 | Faction | Passive | Active | Help |
 |---|---|---|---|
 | Arcanists | Items cost 1 less in the shop. (Focus: cards cost less) | The last active item used this level can be used once more. (Reprise) | Cheaper items mean more items to reuse. |
 | Menders | Whenever the hero is healed, every tile next to it takes a little damage. (Mending triggers) | The hero heals. (Restore health) | The heal also hurts the neighbours. |
-| Legion | +1 strength for each kill in a row, until a step is not a kill. (Momentum; the reset is my choice) | The next fight hits the hero for less. (Take less damage) | A safer fight keeps the row of kills. |
+| Legion | Strength rises with each kill in a row until a step is not a kill. (Momentum; the reset is open) | If the next strike kills, the hero strikes a neighbouring tile again without stepping. (Rampage) | The extra kill adds to the row of kills. |
 | Bastion | The hero strikes with its defence instead of its strength. (Brace) | The next hit on the hero is absorbed. (Absorb one hit) | Defence is its damage, and the guard keeps it alive. |
-| Ascendants | +1 strength for each kill, until the level ends. (Veteran; the hero never levels up, so not for good) | The next strike is from afar: the tile does not strike back. (Far Reach) | A kill from afar grows the hero without a hit taken. |
-| Collision | A step onto a monster rams it into the tile behind it, in line: both take damage equal to the hero's strength. With no tile behind: open. (Rams, Collision) | The next step onto a monster is only a shove: the same collision damage, and the hero is not hit. (Shove) | The shove is the safe version of the ram. |
-| Thieves | Each kill pays 1 more gold. (Theft: steal from the opponent) | The next strike deals extra damage. (Infiltrate: extra damage striking from behind) | Faster kills, more gold. |
-| Rotborn | +1 defence for each kill, until the level ends. (Grows again and again) | The hero loses a little health; the next monster it steps onto is destroyed at once and counts as a kill. (Sacrifice my own units, Destroy outright) | Kills raise the defence that covers the lost health. |
+| Ascendants | +1 strength while the hero's health is full. (Nurture: growth while protected) | The hero strikes a chosen tile in its row or column from afar; the tile does not strike back. (Far Reach: ranged attack) | A strike from afar keeps the health full, so the bonus stays. |
+| Collision | When the hero fights a tile, the tile behind it in line takes a little damage. With no tile behind: nothing. (Impact) | The hero shoves a chosen neighbouring tile into the cell behind it: both tiles take damage equal to the hero's strength, and the hero is not hit. (Shove, Collision) | Both damage two tiles; the shove does it without a fight. |
+| Thieves | The hero strikes first: a monster that dies from the hero's strike deals no damage. (Stealth: enemies cannot attack until I attack) | The hero jumps to any chosen tile and fights it, with extra damage. (Infiltrate: placed anywhere in the enemy camp, extra damage from behind) | The jump picks a tile the hero can kill in one strike, so it takes no damage. |
+| Rotborn | Every tile on the grid has 1 less strength. (Blight: sours the enemy's soil) | The hero loses health; a chosen tile is destroyed at once. Whether it pays gold: open. (Sacrifice my own units, Destroy outright) | Weaker tiles make the health cost safer. |
 | Reedstalkers | A tile that takes damage from the hero and survives loses 1 strength for the level. (Make a unit weaker) | Every tile next to the hero takes a little damage. (Damage to many at once) | One tap weakens every neighbour that survives. |
 | Frostborn | The hero heals a little at each step. (Heal every turn) | The next monster the hero fights deals no damage. (Attack set to 0) | A fight with no damage leaves the healing ahead. |
-| Devourers | Once per level the hero comes back from a deadly hit with a little health. (Bring back dead units) | The hero loses health; the next strike has double strength. (Sacrifice, double or multiply stats) | The comeback makes the health cost safe once. |
-| Growers | +1 defence at each step that is not a fight, until the level ends. (Defence gain) | The hero's defence doubles for the next fight. (Double or multiply stats) | The doubled defence is what the passive built. |
+| Devourers | +1 strength for each point of health missing. (Sacrifice, multiply stats) | The hero loses health; its strength doubles for the next fight. (Sacrifice, double or multiply stats) | Lost health raises both the passive and the doubled strength. |
+| Growers | +1 defence for each tile next to the hero. (Foundations) | The hero's defence doubles for the next fight. (Double or multiply stats) | A hero in the middle (4 neighbours) has more to double than one in a corner (2). |
 
 **Tiles** (monsters, and the other kinds). Tiles never move; they sit and wait. (owner)
 
