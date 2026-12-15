@@ -6,3 +6,5 @@
 - Take only mechanics from Three Bases, never names or wording from it or from other games.
 - Health, strength, defence and gold are shown without numerals.
 - A hero's passive and active do different kinds of things and help each other; a passive may depend on a condition.
+- Tiles never move; they sit and wait. There are no marks.
+- An item is a passive bonus, or an active ability used once per level.

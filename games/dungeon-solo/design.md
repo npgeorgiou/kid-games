@@ -42,7 +42,7 @@ You stand on one tile of a 3x3 grid of tiles. Each step moves you onto the tile 
    - A step onto a monster tile is a mutual strike: hero and tile strike each other at the same time, each with its own strength against the other's defence.
    - There are no trap tiles.
    - The hero does not level up. The hero's strength, defence, health and items are shown in a sidebar; how they are shown without numerals is open.
-   - Some killed tiles drop an item. The sidebar holds three items.
+   - Some killed tiles drop an item. The sidebar holds three items. An item gives a passive bonus, or an active ability used once per level. (owner) Tiles never move; they sit and wait. (owner)
    - Killed tiles pay gold. Gold carries to the next level; at the start of a level the hero buys items with it.
    - Every hero is built on one of the 12 Three Bases factions and has one passive and one active ability from it. (owner) Abilities of tiles and items are mechanic families from the same factions' kernels. The number of heroes is open; there are several.
    - The tile kinds and what each pays: open. (new, for the review: monster, healing, gold, item, boss)
@@ -90,53 +90,51 @@ Hero rules (owner):
 
 | Faction | Passive | Active | Help |
 |---|---|---|---|
-| Arcanists | The strike right after using an item has more strength. (Chain) | An item in the sidebar is copied into a free slot. (Twins: copy cards; create new cards) | More items mean more chances for the chain bonus. |
+| Arcanists | Passive bonuses of items count twice. (Resonance: place effects happen twice) | An active item that was used this level can be used once more. (Reprise: repeat an ally's place effect) | One doubles what items give all the time, the other gives an extra use of an item. |
 | Menders | Whenever the hero is healed, a neighbouring tile takes a small fixed damage. (Mending triggers) | The hero heals; healing beyond full becomes a guard. (Overheal: restore health) | Each use of the active also hurts a tile. |
 | Legion | Strength rises with each kill in a row until a step is not a kill. (Momentum; the reset is open) | If the next strike kills, the hero strikes a neighbouring tile again without stepping. (Rampage) | The extra kill adds to the row of kills. |
 | Bastion | Each step taken with no damage gives defence until the level ends. (Unbroken) | The next fight is struck with defence instead of strength. (Brace) | The passive builds defence; the active turns it into damage. |
-| Ascendants | Each kill, or damage survived, gives strength until the level ends, not for good. (Veteran, adapted: the hero never levels up) | A strike on a tile in the hero's row or column, without stepping. (Far Reach: ranged attack) | A ranged kill grows strength without a hit taken. |
-| Collision | A shove that damages two tiles pays gold. (Push draw, adapted) | Push a neighbouring tile into the next one; both take damage equal to the hero's strength. (Shove, Collision) | The shove is what earns the passive's pay. |
-| Thieves | A kill pays more gold when the tile was shown in advance. (Fence, adapted) | Shows the next tiles that will fill the grid. (Foresight) | The player steps toward the shown tiles it wants to kill. |
-| Rotborn | Strength rises by 1 for each tile on the grid that is weakened. (Grows again and again) | A chosen tile loses strength for good. (Blight, stat loss) | Each use of the active grows the hero. |
-| Reedstalkers | The hero strikes a marked tile twice. (Attack more than once) | A mark on a tile: it loses health at each step of the hero. (Damage over time) | The mark makes the double strike possible. |
-| Frostborn | The hero heals a little at each step while a tile is frozen. (Heal every turn) | A chosen neighbouring tile deals no damage until it is killed. (Attack set to 0) | The frozen tile turns on the healing. |
+| Ascendants | Each kill, or damage survived, gives +1 strength and +1 defence until the level ends. (Veteran; the hero never levels up, so not for good) | A strike on a tile two cells away in the hero's row or column. Whether that tile strikes back: open. (Far Reach) | A kill from far away grows the hero the same as a close kill. |
+| Collision | When the hero steps onto a tile, it gains strength for that fight. (Arrival: an arriving unit gains strength) | The hero pushes a neighbouring tile toward the next cell in line; both tiles take damage equal to the hero's strength. What happens at the edge of the grid: open. (Shove, Collision) | The hero's strength sets the shove damage. |
+| Thieves | A tile the hero kills drops its item twice. (Theft: take or copy) | The hero sees the tile that will fill the cell it leaves. (Foresight: see the enemy's next cards) | The player sees what comes and steps to the tiles that drop items. |
+| Rotborn | A tile the hero kills leaves a remains tile in its cell (strength 0, defence 1). What remains pay: open. (Remains) | The hero uses up one remains tile on the grid and gains +1 strength and +1 defence until the level ends. (Sacrifice my own units, grows again and again) | The passive makes the remains; the active uses them. |
+| Reedstalkers | The hero strikes twice in a fight. (Attack more than once) | A neighbouring tile loses strength until the level ends. (Make a unit weaker) | A weakened tile hits less during the two strikes. |
+| Frostborn | The hero heals a little at each step. (Heal every turn) | A neighbouring tile deals no damage until it is killed. (Attack set to 0) | The frozen tile deals nothing, so the healing is not undone. |
 | Devourers | Once per level the hero comes back from a deadly hit. (Bring back dead units) | The hero gives up health; the next strike has double strength. (Sacrifice, double or multiply stats) | The comeback covers the risk of giving up health. |
-| Growers | Strength and defence +1 for each tile next to the hero that cannot move. (Foundations) | Chosen tiles cannot move or swap until they are killed. (Lock) | The active makes the tiles the passive counts. |
+| Growers | A strike also hits every other tile in the hero's column. (Column Reach) | The hero doubles its defence for its next fight. (Double or multiply stats) | A hero that is hard to hurt can stay in fights while the strikes reach the column. |
 
-**Tiles** (monsters, and the other kinds)
+**Tiles** (monsters, and the other kinds). Tiles never move; they sit and wait. (owner)
 
 | Family | In this game | Source |
 |---|---|---|
-| Lifesteal / drain | The damage a monster deals heals it. | as above |
-| Strike back when attacked | A monster hurts the hero when the hero strikes it. | as above |
-| Absorb one hit | A monster's first hit taken is stopped. | as above |
-| Grows again and again | A monster gets stronger at each step it stays. | KF concept "Grows again and again" |
-| Act the turn it arrives | A monster hits the hero as it appears in a refill. | KF "Concepts no faction has" |
-| Make a unit weaker / stat loss | A hit lowers the hero's strength for the next fight. | KF concepts "Make a unit weaker", "Stat loss" |
-| Damage over time | A mark on the hero: it loses a little health at each step until healed. | KF concept "Damage over time"; KIA "lasting effects on an enemy" |
-| Attack set to 0 / can't attack | A tile that never strikes (healing, gold, item tiles). | KF concepts "Attack set to 0", "Can't attack" |
-| Swap positions / move units | A tile swaps places with a neighbour at its trigger. | KF concepts "Swap positions", "Move enemy units"; KI "When I move" |
+| Lifesteal / drain | The damage a monster deals heals it. | KF "Lifesteal / drain" |
+| Strike back when attacked | A monster hurts the hero when the hero strikes it. | KF "Concepts no faction has"; KI "When I'm attacked, or hit and survive" |
+| Absorb one hit | A monster's first hit taken is stopped. | KF "Absorb one hit" |
+| Grows again and again | A monster gets stronger at each step it stays on the grid. | KF "Grows again and again" |
+| Make a unit weaker / stat loss | A hit lowers the hero's strength until the level ends. | KF "Make a unit weaker", "Stat loss" |
 | Damage when it dies | A killed tile hurts the hero by a fixed amount. | KI "When I die, or an ally dies" |
-| Restore health / gain resources / steal | Healing tile; gold tile; a tile that takes gold. | KF concepts "Restore health", "Gain resources", "Steal from the opponent" |
+| Attack set to 0 / can't attack | A tile that never strikes (healing, gold, item tiles). | KF "Attack set to 0", "Can't attack" |
+| Restore health / gain resources / steal | Healing tile; gold tile; a tile that takes gold. | KF "Restore health", "Gain resources", "Steal from the opponent" |
 
-**Items**
+Taken out because tiles sit and wait, and there are no marks: swap positions, act the turn it arrives, damage over time.
 
-| Family | In this game | Source |
-|---|---|---|
-| Restore health | Heals the hero once. | KF concept "Restore health" |
-| Absorb one hit | A guard that stops the next hit. | as above |
-| Cheat death | Once, the hero survives a deadly hit. | as above |
-| Temporary bonus | Strength or defence until the level ends. | as above |
-| Double or multiply stats | The next strike has double strength. | KF concept "Double or multiply stats" |
-| Ignore armour or defence | The next strike ignores the tile's defence. | KF "Concepts no faction has"; KI "When I attack or strike" |
-| Any damage kills | The next strike kills any tile. | KF "Concepts no faction has"; KI "When I attack or strike" |
-| Destroy outright | Removes a chosen tile; it is refilled. | KF concept "Destroy outright" |
-| Swap positions | Swaps two tiles. | as above |
-| Attack set to 0 | A chosen tile cannot strike until killed. | as above; KIA "lasting effects on an enemy" |
-| Board wipe | Every tile except the hero's is replaced. | KF concept "Board wipe" |
-| Reuse | The item can be used once more. | KF "Concepts no faction has" ("Reuse my cards", "Ready a used unit again") |
+**Items.** An item gives a passive bonus, or an active ability that can be used once per level. (owner) Each row below says which.
 
-When an item is used (at once on pickup, or by touch at a chosen moment): open.
+| Family | Kind | In this game | Source |
+|---|---|---|---|
+| Take less damage | Passive | Each hit on the hero deals less. | KF "Take less damage" |
+| Heal every turn | Passive | The hero heals a little at each step. | KF "Heal every turn" |
+| Lifesteal / drain | Passive | Damage the hero deals heals it. | KF "Lifesteal / drain" |
+| Attack gain / defence gain | Passive | The hero has more strength, or more defence. | KF "Attack gain", "Defence gain" |
+| Restore health | Active | Heals the hero. | KF "Restore health" |
+| Absorb one hit | Active | A guard stops the next hit on the hero. | KF "Absorb one hit" |
+| Cheat death | Active | The hero survives one deadly hit. | KF "Cheat death" |
+| Double or multiply stats | Active | The next strike has double strength. | KF "Double or multiply stats" |
+| Ignore armour or defence | Active | The next strike ignores the tile's defence. | KF "Concepts no faction has" |
+| Any damage kills | Active | The next strike kills any tile. | KF "Concepts no faction has" |
+| Destroy outright | Active | Removes a chosen tile; it is refilled. | KF "Destroy outright" |
+| Attack set to 0 | Active | A chosen tile deals no damage until it is killed. | KF "Attack set to 0" |
+| Board wipe | Active | Every tile except the hero's is replaced. | KF "Board wipe" |
 
 ## Suggestions (new, not decided)
 
@@ -156,4 +154,4 @@ When an item is used (at once on pickup, or by touch at a chosen moment): open.
 7. The heroes: how many and what each does.
 8. The tile kinds, what each pays, and what items do and cost.
 9. The idea, the fantasy and the look of the game.
-10. Which families in "Mechanic families" go into the game, and when an item is used.
+10. Which families in "Mechanic families" go into the game, and when and how often a hero's active ability is used.
