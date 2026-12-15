@@ -21,7 +21,7 @@ None yet.
 
 ## Now
 
-Design doc drafted from the owner's decisions; step 3 of the design process (`docs/design-rules.md`) is in progress. Steps 1 and 2 are incomplete: `docs/brief.txt` part 2 text, `tools/ui-design/README.md` and the research of the setting are still to do.
+Design doc drafted from the owner's decisions; step 3 of the design process (`docs/design-rules.md`) is in progress. The brief part 2 and the UI README are read; the mechanic families from Three Bases are listed in `design.md`. The setting and its research are still to do.
 
 ## Open
 
@@ -30,7 +30,6 @@ The open questions at the end of `design.md`.
 ## Task list
 
 - Ask the owner for the setting, the Greek name and the idea, fantasy and look.
-- Read `docs/brief.txt` part 2 and `tools/ui-design/README.md`; list them in `design.md` Sources.
 - Research the setting's period and place; name the sources in `design.md`.
-- Find the mechanic families for heroes, tiles and items in the Three Bases factions and library; write them into `design.md`, each with its source.
+- Owner picks the families to keep from `design.md` "Mechanic families".
 - Fill the open rows of `design.md`; send the owner a one-screen summary for review.

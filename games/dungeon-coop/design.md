@@ -6,10 +6,9 @@ Marks: **owner** = decided by the owner. **new** = suggestion, not decided. **op
 
 ## Sources
 
-Read: `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 3, 5, 7 and the headings of part 2; `docs/proposals.md` "What Tower Builder taught"; `docs/sounds.md`.
-Not yet read, to read before this draft goes to review: `docs/brief.txt` part 2 text and the catalogue entries it points to; `tools/ui-design/README.md`.
+Read: `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 2, 3, 5, 7; `docs/proposals.md` "What Tower Builder taught"; `docs/sounds.md`; `tools/ui-design/README.md` (all).
 Researched: nothing; the setting is open.
-Mechanic families for abilities: Three Bases (`docs/three-bases-source.md`).
+Mechanic families for abilities: Three Bases (`docs/three-bases-source.md`), listed in the section "Mechanic families". Files read in the Three Bases clone: `factions/roster/work/kernel_factions.md` (KF), `factions/keyword-index.md` (KI), `factions/keyword-index-always.md` (KIA), `summary/06-units-general.txt`, `summary/09-card-design-rules.txt`. The card library queries were not needed.
 
 ## 1. Sheet
 
@@ -46,7 +45,7 @@ Two players share one screen. Each controls one hero of a party of two. The part
    - Characters stand in ranks, which are line positions. Every ability is tied to ranks: where the user must stand, and which ranks it can hit. The exact form is open.
    - Monsters leave loot. When a fight ends, the players explore the room. What loot is, what exploring offers, and what loot is used for: open.
    - The last room of an expedition is a boss. After it the heroes return to town and are upgraded; how: open.
-   - Every ability of a hero or enemy is a mechanic family from the 12 Three Bases factions and the card library.
+   - Every hero and enemy is built on one of the 12 Three Bases factions and has 3 abilities from what that faction does. (owner)
 4. **Objective and success.** Get through the rooms and beat the boss. (owner)
 5. **Level structure.** An expedition: rooms, then a boss room, then town. Number of rooms and whether the players choose the next room: open.
 6. **Difficulty curve.** open
@@ -74,6 +73,39 @@ Two players share one screen. Each controls one hero of a party of two. The part
 
 None yet.
 
+## Mechanic families (new, not decided)
+
+Each hero and enemy is built on one of the 12 Three Bases factions and has 3 abilities taken from what that faction does (its "Who they are", "Mechanisms" and "Kernel" in KF); each ability is tied to ranks (rank 1 is the front; 3 ranks per side as in the Suggestions). Faction names are source labels only, never used in the game. Which rows go into the game, how many heroes there are and the exact ranks: open (Open questions 2 and 5). No numbers are taken.
+
+Left out: faction ideas that need cards, a hand, a deck, supply, lanes, dots or unit shapes, and ideas that charge a cost per action, because there is no energy or supply pool.
+
+**Heroes**
+
+| Faction | Ability 1 | Ability 2 | Ability 3 |
+|---|---|---|---|
+| Arcanists | From rank 2 or 3: damages every enemy in one rank. (Kernel: damage to many at once) | From rank 2: the next ability this round is stronger. (Spell Power, Chain) | From rank 3: repeats the last ability used this round. (Reprise) |
+| Menders | From rank 2 or 3: restores health of the ally in front. (Back-line healers) | From rank 1: strikes enemy rank 1; the damage heals the most hurt ally. (Lifebond) | From any rank: an ally survives one deadly hit this round. (Last Stand) |
+| Legion | From rank 1: strikes with more strength for each attack the party made this round. (Momentum) | From rank 1: after it attacks it swaps with the ally behind it. (Fall Back) | From any rank: every ally gains strength and defence this round. (Rally) |
+| Bastion | From rank 1: strikes enemy rank 1 with its defence. (Brace) | From rank 1: an enemy that came into the rank facing it cannot attack this round. (Hold) | From rank 2: an enemy leaves the fight for good with no death effect. (Exile) |
+| Ascendants | From rank 3: hits the enemy in the mirrored rank. (Far Reach) | From rank 2: the ally in front gains strength and defence for good. (Mentors) | From rank 1 or 2: gains strength and defence when it kills or survives damage. (Veteran) |
+| Collision | From rank 1: pushes an enemy one rank back; if the rank is taken both take damage. (Shove, Collision) | From rank 1: moves forward and pushes the first enemy in the way. (Rams) | From any rank: swaps two units in different ranks. (Swap) |
+| Thieves | From rank 2 or 3: shows the enemy's next ability. (Foresight) | From rank 1: strikes an enemy not in rank 1 for more. (Infiltrate) | From rank 2: takes an item or loot from an enemy. (Theft) |
+| Rotborn | From any rank: a dying unit leaves a small remains in its rank. (Remains) | From rank 2: a mass spreads into a free rank. (Spreading) | From rank 3: lowers the strength an enemy rank can use. (Blight) |
+| Reedstalkers | From rank 1: strikes the same enemy rank twice. (Attack more than once) | From rank 2: lowers one enemy's strength for good. (Make a unit weaker) | From rank 3: hits every enemy in one rank a little, many times. (Damage to many at once, damage over time) |
+| Frostborn | From rank 1: an enemy deals no damage this round. (Attack set to 0) | From rank 3: heals an ally every round. (Heal every turn) | From rank 1: a plain, very strong strike with no extras. (Big buys: plain strong stats) |
+| Devourers | From any rank: an ally gives up health; another ally's strength doubles. (Sacrifice, double or multiply stats) | From rank 2: an enemy leaves the fight for good. (Banish) | From rank 3: brings a fallen ally back. (Bring back dead units) |
+| Growers | From rank 1: gains defence and strength by standing still. (Defence gain, attack gain) | From rank 1: enemies that can reach it must attack it. (Taunt) | From rank 2: strikes every enemy in one column of ranks. (Column Reach) |
+
+**Enemies and boss** (built the same way; the factions most fit for enemies are the ones whose idea is hostile or monstrous)
+
+| Character | Faction | Ability 1 | Ability 2 | Ability 3 |
+|---|---|---|---|---|
+| Swarm | Legion | From rank 1: puts small plain enemies into free ranks. (Recruit) | From rank 2: strength for each other enemy in the room. (Muster) | From rank 1: when it dies a neighbour gains its strength. (Vow) |
+| Rot | Rotborn | From rank 1: marks a hero; it loses health each round. (Damage over time) | From rank 2: lowers the strength of a hero rank. (Blight) | From rank 1: leaves a remains when it dies. (Remains) |
+| Cold one | Frostborn | From rank 1: one hero deals no damage this round. (Attack set to 0) | From rank 3: heals itself every round. (Heal every turn) | From rank 2: hits every hero in one rank. (Damage to many at once) |
+| Pickpocket | Thieves | From rank 2: takes loot from the heroes. (Theft) | From any rank: swaps places with an ally. (Swap) | From rank 1: hits a hero not in rank 1 for more. (Infiltrate) |
+| Boss | Devourers | From rank 1: hits every hero in one rank. (Kernel: row-wide effects, damage) | From rank 2: an ally dies and the boss's strength doubles. (Sacrifice, double or multiply stats) | From any rank: comes back once when it dies. (Bring back dead units) |
+
 ## Suggestions (new, not decided)
 
 - 3 ranks per side, as Three Bases camps have 3 rows. Example: one ability works only from rank 1 and hits ranks 1 and 2 of the enemy; a second works from rank 3 and hits any enemy rank; a third moves an ally one rank back.
@@ -94,3 +126,4 @@ None yet.
 9. Enemies and conflict must be abstract and not frightening (design rules); how an enemy looks.
 10. Failure and retry within the design rules (informative failure, immediate retry, progress never erased); parent override if levels unlock.
 11. The idea, the fantasy and the look of the game.
+12. Which characters in "Mechanic families" go into the game, and what each ability is worth.

@@ -6,10 +6,9 @@ Marks: **owner** = decided by the owner. **new** = suggestion, not decided. **op
 
 ## Sources
 
-Read: `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 3, 5, 7 and the headings of part 2; `docs/proposals.md` "What Tower Builder taught"; `docs/sounds.md`.
-Not yet read, to read before this draft goes to review: `docs/brief.txt` part 2 text and the catalogue entries it points to; `tools/ui-design/README.md`.
+Read: `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 2, 3, 5, 7; `docs/proposals.md` "What Tower Builder taught"; `docs/sounds.md`; `tools/ui-design/README.md` (all).
 Researched: nothing; the setting is open.
-Mechanic families for abilities: Three Bases (`docs/three-bases-source.md`).
+Mechanic families for abilities: Three Bases (`docs/three-bases-source.md`), listed in the section "Mechanic families". Files read in the Three Bases clone: `factions/roster/work/kernel_factions.md` (KF), `factions/keyword-index.md` (KI), `factions/keyword-index-always.md` (KIA), `summary/06-units-general.txt`, `summary/09-card-design-rules.txt`. The card library queries were not needed.
 
 ## 1. Sheet
 
@@ -45,7 +44,7 @@ You stand on one tile of a 3x3 grid of tiles. Each step moves you onto the tile 
    - The hero does not level up. The hero's strength, defence, health and items are shown in a sidebar; how they are shown without numerals is open.
    - Some killed tiles drop an item. The sidebar holds three items.
    - Killed tiles pay gold. Gold carries to the next level; at the start of a level the hero buys items with it.
-   - Every ability of a hero, tile or item is a mechanic family from the 12 Three Bases factions and the card library. The number of heroes is open; there are several.
+   - Every hero is built on one of the 12 Three Bases factions and has one passive and one active ability from it. (owner) Abilities of tiles and items are mechanic families from the same factions' kernels. The number of heroes is open; there are several.
    - The tile kinds and what each pays: open. (new, for the review: monster, healing, gold, item, boss)
 4. **Objective and success.** Kill the boss to finish a level. (owner)
 5. **Level structure.** The boss comes through the refill: after a fixed number of killed tiles, the next refilled tile is the boss and stays on the grid until killed. The number is found in play. Each level is harder than the one before: the random refill draws more dangerous tiles. (owner)
@@ -74,6 +73,66 @@ You stand on one tile of a 3x3 grid of tiles. Each step moves you onto the tile 
 
 None yet.
 
+## Mechanic families (new, not decided)
+
+Each row is taken from Three Bases, written in this game's terms; the source is the concept, mechanism or section in the file named. Which rows go into the game: open (Open questions 7, 8 and 10). No numbers are taken; each game value is set in the prototype.
+
+Left out: faction ideas that need cards, a hand, a deck, supply, lanes, dots or unit shapes (draw cards, discard, supply, row bonuses). Faction ideas that grow a unit for good are adapted to "until the level ends", because the hero never levels up.
+
+**Heroes** (one per faction; each has one passive and one active ability, both from that faction's "Who they are", "Mechanisms" and "Kernel" in KF)
+
+Passive: always holds, or fires by itself at its trigger. Active: the player uses it by choice; when and how often: open. Faction names are source labels only and are never used in the game.
+
+| Faction | Passive | Active |
+|---|---|---|
+| Arcanists | Item effects happen twice. (Resonance: repeat or double triggers) | The hero takes the strength and defence of a neighbouring tile for its next fight. (Mirror) |
+| Menders | Damage the hero deals heals it. (Lifebond: lifesteal) | The hero heals; healing beyond full becomes a guard, up to a small limit. (Overheal: restore health) |
+| Legion | Strength rises with each kill in a row until a step is not a kill. (Momentum; the reset is open) | The next fight has more strength and defence. (Rally: temporary bonus) |
+| Bastion | The hero strikes with its defence instead of its strength. (Brace) | A chosen neighbouring tile leaves the grid with no fight and no pay; it is refilled. (Exile) |
+| Ascendants | Each kill gives strength until the level ends, not for good. (Veteran, adapted: the hero never levels up) | A strike on a tile in the hero's row or column, without stepping. (Far Reach: ranged attack) |
+| Collision | Tiles cannot push or swap the hero. (Anchored) | Push a neighbouring tile into the next one; both take damage equal to the hero's strength. (Shove, Collision) |
+| Thieves | Killed tiles pay more gold. (Theft: steal) | Shows the next tiles that will fill the grid. (Foresight: hidden and revealed information) |
+| Rotborn | Strength grows by a little at each step until the level ends. (Grows again and again; the hero never levels up for good) | A chosen tile loses strength for good. (Blight, stat loss) |
+| Reedstalkers | The hero strikes twice in a fight. (Attack more than once) | A mark on a tile: it loses health at each step of the hero. (Damage over time) |
+| Frostborn | The hero heals a little at each step. (Heal every turn) | A chosen neighbouring tile deals no damage until it is killed. (Attack set to 0) |
+| Devourers | Once per level the hero comes back from a deadly hit. (Bring back dead units) | The hero gives up health; the next strike has double strength. (Sacrifice, double or multiply stats) |
+| Growers | Tiles next to the hero cannot swap or move. (Lock) | Every tile in one column of the grid takes a strike. (Column Reach) |
+
+**Tiles** (monsters, and the other kinds)
+
+| Family | In this game | Source |
+|---|---|---|
+| Lifesteal / drain | The damage a monster deals heals it. | as above |
+| Strike back when attacked | A monster hurts the hero when the hero strikes it. | as above |
+| Absorb one hit | A monster's first hit taken is stopped. | as above |
+| Grows again and again | A monster gets stronger at each step it stays. | KF concept "Grows again and again" |
+| Act the turn it arrives | A monster hits the hero as it appears in a refill. | KF "Concepts no faction has" |
+| Make a unit weaker / stat loss | A hit lowers the hero's strength for the next fight. | KF concepts "Make a unit weaker", "Stat loss" |
+| Damage over time | A mark on the hero: it loses a little health at each step until healed. | KF concept "Damage over time"; KIA "lasting effects on an enemy" |
+| Attack set to 0 / can't attack | A tile that never strikes (healing, gold, item tiles). | KF concepts "Attack set to 0", "Can't attack" |
+| Swap positions / move units | A tile swaps places with a neighbour at its trigger. | KF concepts "Swap positions", "Move enemy units"; KI "When I move" |
+| Damage when it dies | A killed tile hurts the hero by a fixed amount. | KI "When I die, or an ally dies" |
+| Restore health / gain resources / steal | Healing tile; gold tile; a tile that takes gold. | KF concepts "Restore health", "Gain resources", "Steal from the opponent" |
+
+**Items**
+
+| Family | In this game | Source |
+|---|---|---|
+| Restore health | Heals the hero once. | KF concept "Restore health" |
+| Absorb one hit | A guard that stops the next hit. | as above |
+| Cheat death | Once, the hero survives a deadly hit. | as above |
+| Temporary bonus | Strength or defence until the level ends. | as above |
+| Double or multiply stats | The next strike has double strength. | KF concept "Double or multiply stats" |
+| Ignore armour or defence | The next strike ignores the tile's defence. | KF "Concepts no faction has"; KI "When I attack or strike" |
+| Any damage kills | The next strike kills any tile. | KF "Concepts no faction has"; KI "When I attack or strike" |
+| Destroy outright | Removes a chosen tile; it is refilled. | KF concept "Destroy outright" |
+| Swap positions | Swaps two tiles. | as above |
+| Attack set to 0 | A chosen tile cannot strike until killed. | as above; KIA "lasting effects on an enemy" |
+| Board wipe | Every tile except the hero's is replaced. | KF concept "Board wipe" |
+| Reuse | The item can be used once more. | KF "Concepts no faction has" ("Reuse my cards", "Ready a used unit again") |
+
+When an item is used (at once on pickup, or by touch at a chosen moment): open.
+
 ## Suggestions (new, not decided)
 
 - Every monster tile pays when killed (gold, healing or an item); a harder tile pays more.
@@ -92,3 +151,4 @@ None yet.
 7. The heroes: how many and what each does.
 8. The tile kinds, what each pays, and what items do and cost.
 9. The idea, the fantasy and the look of the game.
+10. Which families in "Mechanic families" go into the game, and when an item is used.
