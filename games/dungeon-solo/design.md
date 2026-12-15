@@ -38,7 +38,7 @@ You stand on one tile of a 3x3 grid of tiles. Each step moves you onto the tile 
 3. **Core mechanics.** (owner unless marked)
    - The board is a 3x3 grid of tiles. There are no cards.
    - The hero stands on one tile. A step goes to a tile next to it: up, down, left or right. Diagonal steps do not exist.
-   - The tile the hero leaves is refilled at once with a random tile.
+   - The tile the hero leaves is refilled at once with a random tile. Nothing knows or shows which tile comes next. (owner)
    - A step onto a monster tile is a mutual strike: hero and tile strike each other at the same time, each with its own strength against the other's defence.
    - There are no trap tiles.
    - The hero does not level up. The hero's strength, defence, health and items are shown in a sidebar; how they are shown without numerals is open.
@@ -92,8 +92,9 @@ Hero rules (marks: owner, or new for review):
 8. Nothing strikes twice and nothing gives items for free. Effects are small; their sizes are set in the prototype. (new)
 9. A passive that stays on adds at most +2 to a stat. A streak (Legion) or health missing (Devourers) can add more, up to the limit of 10. (new)
 10. A passive never takes away a monster's strike in a fight. An active may, once per level. (new)
+11. The refill is random and decided only when it happens: nothing in the game knows or shows the next tile, so no ability can see, pick or use it. (owner)
 
-The "Idea" column is the faction's one-line idea from KF. The last column is what the card library says: for the concepts of the faction's kernel, the keywords that the cards with the concept also carry, compared with the average of their game (`tools/keyword-lift`, all results in `tools/keyword-lift/results.md`). Games not in the library are read for ideas only.
+The "Idea" column is the faction's one-line idea from KF. The last column is what the card library says: for the concepts of the faction's kernel, the keywords that the cards with the concept also carry, compared with the average of their game (`library/cards_db/keyword_lift.py` in Three Bases; all results in `docs/three-bases-keyword-lift.md`). Games not in the library are read for ideas only.
 
 | Faction | Idea | Passive | Active | Help | Keywords the concept's cards also carry (x = how many times more often than the game average) |
 |---|---|---|---|---|---|
@@ -103,7 +104,7 @@ The "Idea" column is the faction's one-line idea from KF. The last column is wha
 | Bastion | You can't break through it, and trying hurts. | The hero strikes with its defence instead of its strength. (Brace) | The next hit on the hero is absorbed. (Absorb one hit) | Defence is its damage, and the guard keeps it alive. | Damage reduction and shield: Scoiatael 67%, R.S.T. Corporation 33%. Defence gain: Northern Realms 56%. |
 | Ascendants | Units grow while protected and step forward when they are big. | +1 strength while the hero has a guard. (Nurture: growth while protected) | The hero gets a guard that stops the next hit. (Absorb one hit) | The active makes the guard; the guard switches the bonus on until a hit takes it. | Permanent growth: Monster 25%, Wurmkin 19%. Shield: Umbra 15%. |
 | Collision | Shoves enemies into each other, where they take damage. | When the hero fights a tile, the tile behind it in line takes a little damage. With no tile behind: nothing. (Impact) | The hero shoves a chosen neighbouring tile into the cell behind it: both tiles take damage equal to the hero's strength, and the hero is not hit. (Shove, Collision) | Both damage two tiles; the shove does it without a fight. | Forced movement: Archive, Inc. 67%, Ironclad 24%. |
-| Thieves | Plays with the enemy's resources: hand, deck, units and camp. | The hero sees the tile that will fill the cell it leaves. Where it is shown: open. (Foresight) | The hero jumps to any chosen tile and fights it, with extra damage. (Infiltrate: placed anywhere in the enemy camp, extra damage from behind) | Seeing the next tile helps choose where to jump. | Information: Syndicate/Nilfgaard 33%. Strike first and backstab: Ionia 14%, Piltover & Zaun 16%; Songhai Empire's top keyword is Backstab 9%. |
+| Thieves | Plays with the enemy's resources: hand, deck, units and camp. | None yet: Foresight is out (rule 11). | The hero jumps to any chosen tile and fights it, with extra damage. (Infiltrate: placed anywhere in the enemy camp, extra damage from behind) | The jump can pick any tile, so the hero chooses where to fight. | Information: Syndicate/Nilfgaard 33%. Strike first and backstab: Ionia 14%, Piltover & Zaun 16%; Songhai Empire's top keyword is Backstab 9%. |
 | Rotborn | Masses spread through the camp and the enemy starves. | Every tile on the grid has 1 less strength. (Blight: sours the enemy's soil) | The hero loses health; a chosen tile is destroyed at once. Whether it pays gold: open. (Sacrifice my own units, Destroy outright) | Weaker tiles make the health cost safer. | Sacrifice: Umbra 26%, Melting Remnant 26%. Debuff: Stygian Guard 39%. |
 | Reedstalkers | Sweeps whole banks of enemies, weakening them. | A tile that takes damage from the hero and survives loses 1 strength for the level. (Make a unit weaker) | Every tile next to the hero takes a little damage. (Damage to many at once) | One tap weakens every neighbour that survives. | Debuff: Stygian Guard 39%, Silent 17%. Area damage: Stygian Guard 39%, Awoken 24%. |
 | Frostborn | Freezes enemies so they deal no damage and mends in the cold. | The hero heals a little at each step. (Heal every turn) | The next monster the hero fights deals no damage. (Attack set to 0) | A fight with no damage leaves the healing ahead. | Attack set to 0: Freljord 13%. Regeneration: Freljord 12%, Awoken 10%. |

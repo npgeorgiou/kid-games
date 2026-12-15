@@ -13,3 +13,4 @@
 - A hero's stat never only grows over a level; every stat is 0 to 10.
 - A hero ability changes one stat, or health, or gold; an active is one tap on its button, may cost health and may need a tap on a tile.
 - A passive that stays on adds at most +2 to a stat; no passive takes away a monster's strike in a fight.
+- Nobody knows the next refilled tile; no ability sees, picks or uses it.
