@@ -18,6 +18,12 @@ def main():
         got = changed_games.touched_games('0' * 40)
         ok = got == ['a']
         print(('PASS' if ok else 'FAIL') + ' a new branch\'s first push runs only the games it changes: %s' % got)
-        return ok
+        git(d, 'checkout', '-q', 'main'); git(d, 'checkout', '-qb', 'exp')
+        os.makedirs(os.path.join(d, 'experiments', 'x y')); open(os.path.join(d, 'experiments', 'x y', 'page.html'), 'w').write('1'); open(os.path.join(d, 'experiments', 'x y', 'model.glb'), 'w').write('1')
+        git(d, 'add', '-A'); git(d, 'commit', '-qm', 'exp')
+        got2 = changed_games.touched_games('0' * 40)
+        ok2 = got2 == []
+        print(('PASS' if ok2 else 'FAIL') + ' a push that only adds files under experiments/ runs no game\'s tests: %s' % got2)
+        return ok and ok2
 
 if __name__ == '__main__': sys.exit(0 if main() else 1)
