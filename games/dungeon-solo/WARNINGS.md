@@ -8,3 +8,6 @@
 - A hero's passive and active do different kinds of things and help each other; a passive may depend on a condition.
 - Tiles never move; they sit and wait. There are no marks.
 - An item is a passive bonus, or an active ability used once per level.
+- A refilled tile is a fresh random tile: no remains, no summons.
+- Every fight is a step onto a tile; a hero ability is never "when the hero steps onto a tile".
+- A hero ability changes one stat, or health, or gold; an active is one tap with no target.
