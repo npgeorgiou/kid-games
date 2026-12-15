@@ -13,6 +13,7 @@
   .btn.confirm { background: #e0574f; box-shadow: 0 4px 0 #9b3029; }
   .screen { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 6vh; background: rgba(60, 110, 50, .45); }
   .screen.on { display: flex; }
+  #finished { background: none; align-items: flex-end; padding-bottom: 7vh; }   /* the podium is drawn on the canvas above the buttons */
   .choice { position: relative; width: 26vh; height: 26vh; border-radius: 6vh; }
   .choice canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 </style>
@@ -646,19 +647,25 @@ canvas.addEventListener('pointerdown', e => {
   for (const p of game.humans) {
     const hit = tileAt(p, e.clientX, e.clientY), board = game.boards[p];
     if (!hit || board.pointer !== null || !landed(board, hit.r, hit.c, clock())) continue;
-    board.pointer = e.pointerId; board.line = [[hit.r, hit.c]]; play('tick', 0);
+    board.pointer = e.pointerId; board.at = { x: e.clientX, y: e.clientY }; board.line = [[hit.r, hit.c]]; play('tick', 0);
     canvas.setPointerCapture(e.pointerId);
   }
 });
+function extendLine(p, x, y) {
+  const board = game.boards[p], hit = tileAt(p, x, y);
+  if (!hit || !hit.near) return;
+  const prev = board.line[board.line.length - 2];
+  if (prev && prev[0] === hit.r && prev[1] === hit.c) { board.line.pop(); play('tick', board.line.length - 1); return; }   // back up
+  if (canAdd(board, hit.r, hit.c, clock())) { board.line.push([hit.r, hit.c]); play('tick', board.line.length - 1); }
+}
 canvas.addEventListener('pointermove', e => {
   for (const p of game.humans) {
     const board = game.boards[p];
     if (board.pointer !== e.pointerId || game.state !== 'race') continue;
-    const hit = tileAt(p, e.clientX, e.clientY);
-    if (!hit || !hit.near) continue;
-    const prev = board.line[board.line.length - 2];
-    if (prev && prev[0] === hit.r && prev[1] === hit.c) { board.line.pop(); play('tick', board.line.length - 1); continue; }   // back up
-    if (canAdd(board, hit.r, hit.c, clock())) { board.line.push([hit.r, hit.c]); play('tick', board.line.length - 1); }
+    // a finger moves in jumps (fewer reports when two fingers are down): the tiles it crossed between two reports count too, in order
+    const from = board.at || { x: e.clientX, y: e.clientY }, dx = e.clientX - from.x, dy = e.clientY - from.y, steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (L.tile * 0.2)));
+    for (let k = 1; k <= steps; k++) extendLine(p, from.x + dx * k / steps, from.y + dy * k / steps);
+    board.at = { x: e.clientX, y: e.clientY };
   }
 });
 function endPointer(e) {
@@ -680,7 +687,7 @@ function startRace(mode, speed, n) {
   gsap.globalTimeline.timeScale(rate);
   game = { rate, state: 'ready', readyAt: now, boards: [newBoard(), newBoard()], humans: { two: [0, 1], computer: [0], speedrun: [] }[mode],
            computers: { two: [], computer: [1], speedrun: [0, 1] }[mode].map(p => ({ p, ...COMPUTER[speed], nextAt: 0, plan: null, rest: [N - 1, Math.floor(N / 2)], hand: null })), melting: [],
-           snails: [0, 1].map(() => ({ steps: 0, shown: 0, held: false, nitro: false })), mode, speed, n, winners: null, soundsAt: [], flying: [],
+           snails: [0, 1].map(() => ({ steps: 0, shown: 0, held: false, nitro: false })), mode, speed, n, winners: null, podiumAt: null, soundsAt: [], flying: [],
            lanes: [0, 1].map(() => ({ nitro: [], obstacles: level.obstacles.map(o => ({ ...o, got: 0, fullAt: 0, paidAt: null, gone: 0 })) })),
            hoeStart: now + READY_MS, hoeThudAt: now + READY_MS + HOE.up, chaseFrom: now + READY_MS + CHASE.wait, chaser: -SPOTS, eaten: null };
   [1, 2, 3].forEach(i => playAt('light', now + i * LIGHT_MS)); playAt('go', now + 4 * LIGHT_MS);   // a tick as each dot fills, the bell as the dots turn green (drawReady)
@@ -887,8 +894,29 @@ function frame(real) {
   if (!game.boards.length) { ctx.drawImage(background, 0, 0, W, H); return; }
   for (let i = 0; i < (game.rate || 1); i++) { if (i) gameTime += dt; update(clock()); }
   now = clock();
-  drawPath(now); drawBoard(0, now); drawBoard(1, now); drawNitro(now); drawEffects(now); drawFlying(now); game.computers.forEach(drawComputerHand);
+  drawPath(now); drawBoard(0, now); drawBoard(1, now); drawNitro(now); drawEffects(now); drawFlying(now); game.computers.forEach(drawComputerHand); drawPodium(now);
   if (game.state === 'ready') drawReady(now);
+}
+function podiumSpot(p) {   // where a player's block stands on the podium: x its middle, top its top edge, wide its width (the winner's is higher)
+  const wide = Math.min(W * 0.2, H * 0.3), win = game.winners.includes(p), high = H * (win ? 0.24 : 0.14);
+  return { x: W / 2 + (p ? 1 : -1) * wide * 0.55, top: H * 0.62 - high, high, wide, win };
+}
+function drawPodium(now) {   // the end of a race (owner: a podium): the winner on a tall gold block with a star and confetti, the other on a lower silver one; a tie stands level
+  if (game.state !== 'finished' || game.podiumAt === null) return;
+  const t = Math.min(1, (now - game.podiumAt) / 500), rise = 1 - Math.pow(1 - t, 3);
+  ctx.fillStyle = 'rgba(40, 90, 45, .55)'; ctx.fillRect(0, 0, W, H);
+  for (const p of [0, 1]) {
+    const b = podiumSpot(p), high = b.high * rise, top = H * 0.62 - high, x = b.x - b.wide / 2;
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; roundRect(ctx, x + 6, top + 8, b.wide, high, 14); ctx.fill();
+    ctx.fillStyle = b.win ? '#d9a521' : '#98a3a9'; roundRect(ctx, x, top, b.wide, high, 14); ctx.fill();
+    ctx.fillStyle = b.win ? '#f6cf55' : '#c9d1d6'; roundRect(ctx, x, top, b.wide, Math.min(high, H * 0.035), 14); ctx.fill();
+    const size = L.snail * (b.win ? 3 : 2.1); SKIN.snail(ctx, b.x, top - size * 0.02, size, PLAYER[p].snail, b.win ? now / 90 : 0, 4);
+    if (b.win && t === 1) {   // a gold star bobbing above the winner's snail
+      const cy = top - size * 1.45 + Math.sin(now / 250) * 8, r = size * 0.32; ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#d9a521'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(b.x + Math.cos(a) * q, cy + Math.sin(a) * q); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
 }
 function finish(winners) {   // the player who won
   game.state = 'finished'; game.winners = winners;
@@ -898,7 +926,11 @@ function finish(winners) {   // the player who won
     const screen = document.getElementById('finished'); screen.innerHTML = '';
     iconButton(screen, 'rotate', () => startRace(game.mode, game.speed, game.n));
     if (game.n + 1 < LEVELS.length) iconButton(screen, 'next', () => startRace(game.mode, game.speed, game.n + 1));
-    show('finished');
+    show('finished'); game.podiumAt = clock();
+    for (const [k, delay] of [[0, 300], [1, 700], [0, 1100], [1, 1500]]) setTimeout(() => {   // confetti from the winners' snails on the podium
+      if (game.state !== 'finished') return;
+      const spot = podiumSpot(game.winners[k % game.winners.length]); burst({ particleCount: 70, spread: 85, startVelocity: 38, origin: { x: spot.x / W, y: spot.top / H }, colors: ['#ffd23f', '#ff8a3d', '#3fb7b0', '#ffffff'] });
+    }, delay);
   }, 900 / game.rate);
 }
 

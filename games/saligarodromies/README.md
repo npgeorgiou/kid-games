@@ -21,7 +21,7 @@ Two snails race along a zig-zag isometric track. Each player draws lines on thei
 
 ## Now
 It is in the library page. The track and the meadow are drawn with the owner's tiles.
-Eight levels on the 3D isometric track (6 to 8: a race with a walking chicken chasing the snails): snails turning with the track, the owner's animated bird, what obstacles want marked as a vertical line of spots on their tile, start lights that fill one a second, a nitro column beside each board, pause, exit, speedrun.
+Eight levels on the 3D isometric track (6 to 8: a race with a walking chicken chasing the snails): snails turning with the track, the owner's animated bird, what obstacles want marked as a vertical line of spots on their tile, start lights that fill one a second, a nitro column beside each board, pause, exit, speedrun; at the end of a race a podium with confetti (the winner higher, on gold, with a star).
 
 ## Open
 - Owner to set the placeholders in `design.md` (how much each obstacle wants, where they stand, hoe timing).

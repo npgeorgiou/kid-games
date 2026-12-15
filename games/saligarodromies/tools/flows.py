@@ -79,6 +79,31 @@ def tap(q, i):
     q.locator('#finished .choice').nth(i).dispatch_event('pointerdown')
     q.wait_for_function("()=>game.state!=='finished'", timeout=5000, polling=50)
 
+def gridp(q, p): return q.evaluate("(p)=>{const n=performance.now();return game.boards[p].grid.map(r=>r.map(t=>[t.colour,t.picture,fallLeft(t,n)===0,t.gem]))}", p)
+def f_two_fingers(q):
+    """Both players put a finger down and drag a line at the same time (their moves interleaved): both lines are drawn and both snails move."""
+    q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED); settled(q); q.wait_for_timeout(600)
+    cdp = q.context.new_cdp_session(q); cdp.send('Emulation.setTouchEmulationEnabled', {'enabled': True})
+    lines = [find_line(gridp(q, p), 3, lambda line: line[0][0] == line[1][0] == line[2][0] or line[0][1] == line[1][1] == line[2][1]) for p in (0, 1)]   # straight lines
+    pts = [[q.evaluate("([p,r,c])=>tileCentre(p,r,c)", [p, r, c]) for r, c in lines[p]] for p in (0, 1)]
+    touch = lambda kind, ps: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': pt['x'], 'y': pt['y'], 'id': i + 1} for i, pt in ps]})
+    touch('touchStart', [(0, pts[0][0]), (1, pts[1][0])])
+    touch('touchMove', [(0, pts[0][2]), (1, pts[1][2])])   # one report per finger, two tiles away: the tile between must count
+    q.wait_for_timeout(200); seen = [q.evaluate("()=>game.boards.map(b=>b.line.length)")]
+    touch('touchEnd', []); q.wait_for_timeout(800)
+    steps = q.evaluate("()=>game.snails.map(s=>s.steps)")
+    report('f_two_fingers', seen[-1] == [3, 3], 'both lines get all 3 tiles when each finger reports only once, two tiles away', seen)
+    report('f_two_fingers', all(v > 0 for v in steps), 'both snails move after both lines are lifted', steps)
+
+def f_podium(q):
+    """When a race ends, a podium stands: the winner's block is higher than the other's, a tie stands level, and the replay button is on screen."""
+    start_two_players(q); q.evaluate("()=>finish([1])"); q.wait_for_function("()=>game.podiumAt!==null", timeout=5000, polling=50)
+    high = q.evaluate("()=>[podiumSpot(0).high, podiumSpot(1).high]")
+    report('f_podium', high[1] > high[0], 'the winner (player 2) stands on the higher block', high)
+    report('f_podium', q.locator('#finished .btn, #finished button').count() >= 1, 'the replay button shows', q.locator('#finished button').count())
+    q.evaluate("()=>{game.winners=[0,1]}"); tie = q.evaluate("()=>[podiumSpot(0).high, podiumSpot(1).high]")
+    report('f_podium', tie[0] == tie[1], 'a tie stands level', tie)
+
 def f_each_level(q):
     """Each level, started on its own, brings its pictures and obstacles; no level numbers are on screen."""
     q.goto(GAME.as_uri()); q.wait_for_timeout(300); q.locator('#menu .choice').first.dispatch_event('pointerdown')
@@ -178,7 +203,7 @@ def f_chase(q):
     q.wait_for_function("()=>game.state==='finished'", timeout=30000, polling=100)
     report('f_chase', q.evaluate("()=>[game.eaten, game.winners]") == [1, [0]] and pictures == 4, 'the chicken eats the snail that stayed behind; its player loses and the other wins', q.evaluate("()=>[game.eaten, game.winners, game.chaser]"))
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_each_level': f_each_level, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks}
+FLOWS = {'f_podium': f_podium, 'f_two_fingers': f_two_fingers, 'f_lines': f_lines, 'f_levels': f_levels, 'f_each_level': f_each_level, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})
