@@ -5,78 +5,105 @@ Claude's suggestions, built from each faction's idea and mechanisms in `kernel_f
 ## Rules for families
 
 1. A family is written in this order: its idea (the theme), what it does (its mechanics), then each monster and how it works with the others and against the hero. (owner)
-2. A family is a team of 2 or 3 different monsters whose abilities help each other, make the hero's life hard, or build a trap on the grid. (owner)
-3. Rules 1-14 of the hero hold for tiles: tiles never move, no marks, no summons, no remains, nobody knows the next tile. (owner)
+2. A family is a team of 5 different monsters whose abilities help each other, make the hero's life hard, or build a trap on the grid. (owner)
+3. The hero rules 1-14 hold for tiles: tiles never move, no marks, no summons, no remains, nobody knows the next tile; a monster keeps its damage until it dies. (owner)
 4. Each ability changes one thing: the tile's own stat or health, the hero's stat, health or gold, or the hero's active. (new)
 5. Every stat is 0-10, and a bonus a tile gets from its neighbours is at most +2 in total. (new)
-6. The hero's active and each item's active are used once per level, so an ability never counts them as a repeating trigger: at most it reads "the hero has used its active". (owner rule, new use)
-7. A trigger is something the child can see on the grid or in the sidebar: neighbours, edge, middle, a kill, a stat, the hero's health or gold. (new)
+6. The hero's active and each item's active are used once per level, so an ability never counts them as a repeating trigger; at most it reads "the hero has used its active". (owner)
+7. A trigger is something the child can see on the grid or in the sidebar: neighbours, edge, middle, a kill, a death, a stat, the hero's health or gold. (new)
 8. A hit that takes from the hero takes at most 1 of a stat or of gold, and the stat comes back after the next fight; gold never goes below 0. (new)
 9. No ability stops the hero from striking when it steps onto a tile. (new)
 10. In every team at least one monster can be answered by a hero tool (a far strike, a kill, an item), and at least two monsters work through their neighbours. (new)
 11. The boss has two abilities of its family and bigger stats; neither stops the hero from winning. (new)
+12. Death and coming back are done only by what rules 3 and 4 allow: a death can trigger an effect, and a tile can survive its first deadly hit. A dead tile never returns as a new tile. (new)
 
 ## Enemy families
 
-| Family | Idea | Mechanics |
-|---|---|---|
-| Arcanists | Scholars of the Lantern College who write their army in ink. | Lift each other, copy each other, silence. |
-| Menders | The Salt Sisters, healers who will not let their own fall. | Heal, drain, survive. |
-| Legion | A citizen levy: many bodies, strong together. | Strength and defence from crowds. |
-| Bastion | Pass guards who wall the gate. | Walls with no strength, hits with defence, chains. |
-| Ascendants | Champions raised in the sheltered back courts. | Grow while sheltered, pass strength on. |
-| Collision | Ram crews that fight by shoving. | Immune to side hits, hits through defence. |
-| Thieves | The Night Market guild of spies and pickpockets. | Steal gold, slip in from the edges. |
-| Rotborn | Fungus folk who spread through the camp. | Starve the hero, spread strength. |
-| Reedstalkers | Marsh hunters who weaken before they strike. | Weaken the hero two ways, hide. |
-| Frostborn | Ice clans who store everything and march with giants. | Big tiles, hoarded gold, no mending. |
-| Devourers | Fire worshippers who feed their own to the furnace. | Strength from wounds, feeding neighbours. |
-| Growers | Terrace farmers who raise living walls. | Defence from neighbours, stone guards. |
+| Family | Idea | Mechanics | Boss abilities (two of its monsters) |
+|---|---|---|---|
+| Arcanists | Scholars of the Lantern College who write their army in ink. | Lift each other, copy each other, silence the hero. | Lector, Apprentice |
+| Menders | The Salt Sisters, healers who will not let their own fall. | Heal, drain, survive. | Unyielding, Nurse |
+| Legion | A citizen levy: many bodies, strong together. | Strength and defence from crowds. | Drummer, Captain |
+| Bastion | Pass guards who wall the gate. | Walls with no strength, hits with defence, chains. | Guard, Gaoler |
+| Ascendants | Champions raised in the sheltered back courts. | Grow while sheltered, pass strength on. | Elder, Mentor |
+| Collision | Ram crews that fight by shoving. | Immune to side hits, hits through defence, hurts its own side. | Anchor, Ram |
+| Thieves | The Night Market guild of spies and pickpockets. | Steal gold, slip in from the edges. | Pickpocket, Burglar |
+| Rotborn | Fungus folk of the drowned forests, who live from the dead. This is the family of death and coming back. | Deaths feed the others; a tile rises once; the hero is starved. | Risen, Spore |
+| Reedstalkers | Marsh hunters who weaken before they strike. | Weaken the hero two ways, hide, wait for the wounded. | Netter, Stalker |
+| Frostborn | Ice clans who store everything and march with giants. | Big tiles, hoarded gold, no mending. | Giant, Icecaller |
+| Devourers | Fire worshippers who feed their own to the furnace. | Strength from wounds, deaths that feed others, one who warms the dead. | Cultist, Rekindler |
+| Growers | Terrace farmers who raise living walls. | Defence from neighbours, stone guards. | Monolith, Orchard |
 
 ### Monsters and how they work together
 
-| Family | Monster | Ability | With the others and against the hero |
+| Family | Monster | Ability | Against the hero and with the team |
 |---|---|---|---|
-| Arcanists | Lector | While it stands, the hero's active does nothing. | Stand next to Apprentices and the hero cannot use its active to break the knot. Kill it first or use an item. |
-| | Apprentice | Monsters next to it have +1 strength. | Makes the Lector and Scribe hit harder. A far strike removes it from afar. |
-| | Scribe | +1 strength when a neighbouring monster dies. | Killing the tiles around it feeds it; the hero kills it first or from afar. |
-| Menders | Sister | Neighbouring monsters take 1 less damage from the hero. | A Sister beside the Unyielding tile makes it a long fight. Kill Sisters first. |
-| | Drinker | Its hit heals it by 1. | Gets harder the longer the hero stays. |
-| | Unyielding | Survives its first deadly hit with 1 health. | Only a destroy-at-once or kill-any-tile item beats that. |
-| Legion | Recruit | +1 strength for each monster next to it. | A full grid makes it strong; killing its neighbours first weakens it. |
-| | Shieldman | +1 defence while 2 or more monsters are next to it. | Crowds make it hard; a hit on every neighbour at once helps. |
-| | Drummer | Monsters next to it have +1 strength. | Kill the Drummer first. |
+| Arcanists | Lector | While it stands, the hero's active does nothing. | Kill it first, or from afar. |
+|  | Apprentice | Monsters next to it have +1 strength. | Makes the Lector and the Scribe hit harder. |
+|  | Scribe | +1 strength when a neighbouring monster dies. | Killing its neighbours feeds it. |
+|  | Warden | +1 defence once the hero has used its active this level. | Punishes the hero for using the active. |
+|  | Reader | +1 strength for each other Arcanist monster on the grid, at most +2. | Strong while the team is whole. |
+| Menders | Sister | Neighbouring monsters take 1 less damage from the hero. | Beside the Unyielding tile it makes a long fight. |
+|  | Drinker | Its hit heals it by 1. | Gets harder the longer the hero stays. |
+|  | Unyielding | Survives its first deadly hit with 1 health. | Only a free kill beats that. |
+|  | Nurse | After each fight of the hero, a wounded monster next to it heals 1. | Undoes the hero's work on the Sisters' side. |
+|  | Pilgrim | Pays 1 more gold when killed. | Tempts the hero toward the healers. |
+| Legion | Recruit | +1 strength for each monster next to it. | A full grid makes it strong. |
+|  | Shieldman | +1 defence while 2 or more monsters are next to it. | Crowds make it hard. |
+|  | Drummer | Monsters next to it have +1 strength. | Kill it first. |
+|  | Standard-bearer | Monsters next to it have +1 defence. | With the Shieldman, a wall. |
+|  | Captain | +2 strength while all its neighbours are monsters. | Strong in the middle of a full grid. |
 | Bastion | Palisade | Strength 0, high defence. | A wall that costs steps and pays little. |
-| | Guard | Strikes with its defence; +1 defence for each Palisade next to it. | A Guard behind Palisades hits hard. |
-| | Gaoler | Its hit lowers the hero's defence for the next fight. | The fight after it hurts more. |
+|  | Guard | Strikes with its defence instead of its strength. | A Guard behind Palisades hits hard. |
+|  | Gaoler | Its hit lowers the hero's defence for the next fight. | The next fight hurts more. |
+|  | Gatekeeper | While it stands, the hero cannot jump onto a tile that is not a neighbour. | Shuts the Thieves hero and jump items. |
+|  | Unbroken | +1 defence while it has full health. | Hit it hard in one fight. |
 | Ascendants | Pupil | +1 strength each time it survives a hit. | Hit it hard or not at all. |
-| | Mentor | When it dies, a neighbouring monster gains +1 strength. | Kill it where its neighbours are weak. |
-| | Elder | +1 strength while it is not on an edge. | The sheltered middle is the Elder's place. |
-| Collision | Anchor | Takes no damage except from the hero's step onto it. | Far strikes and side hits do nothing; the hero must step. |
-| | Ram | Its hit ignores the hero's defence. | Defence heroes are weak against it. |
-| | Bulwark | Neighbouring monsters take 1 less damage from hits that are not a step. | Covers the Anchor and the Ram from far strikes. |
+|  | Mentor | When it dies, a neighbouring monster gains +1 strength. | Kill it where its neighbours are weak. |
+|  | Elder | +1 strength while it is not on an edge. | The sheltered middle is its place. |
+|  | Heir | +1 defence when a neighbouring monster dies. | Killing around it makes it harder. |
+|  | Granary | Pays 1 more gold while it is not on an edge. | Tempts the hero into the middle. |
+| Collision | Anchor | Takes no damage except from the hero's step onto it. | Far strikes and side hits do nothing. |
+|  | Ram | Its hit ignores the hero's defence. | Defence heroes are weak against it. |
+|  | Bulwark | Neighbouring monsters take 1 less damage from hits that are not a step. | Covers the Anchor and the Ram. |
+|  | Battering-ram | +1 strength while the tile behind it, as seen from the hero, is a monster. | Strong in a column. |
+|  | Wrecker | When it dies, each neighbouring monster takes 1 damage. | Kill it among weak tiles. |
 | Thieves | Pickpocket | Its hit takes 1 gold from the hero. | Hurts a rich hero. |
-| | Burglar | +2 strength while it is on an edge. | Dangerous at the edges, gentle in the middle. |
-| | Smuggler | While it stands, gold tiles pay 1 less. | With the Pickpocket, the purse stays empty. |
+|  | Burglar | +2 strength while it is on an edge. | Dangerous at the edges, gentle in the middle. |
+|  | Smuggler | While it stands, gold tiles pay 1 less. | With the Pickpocket the purse stays empty. |
+|  | Lock-picker | Its hit ignores the hero's guard. | The guard item is weak against it. |
+|  | Sneak | +1 strength while no monster is next to it. | Strong when alone. |
 | Rotborn | Blight | While it stands, every kill pays 1 less gold. | Starves the hero over a long level. |
-| | Spore | When it dies, each neighbouring monster gains +1 strength. | Kill it where no monster is next to it. |
+|  | Spore | When it dies, each neighbouring monster gains +1 strength. | Kill it where no monster is next to it. |
+|  | Risen | Survives its first deadly hit with half its health and pays no gold for that death. | It must be killed twice. |
+|  | Mourner | When it dies, the hero loses 1 health. | Kill it with health to spare. |
+|  | Carrion | When a neighbouring monster dies, it heals 1. | Killing around it feeds it. |
 | Reedstalkers | Netter | Its hit lowers the hero's strength for the next fight. | The next fight is harder. |
-| | Hook | Its hit lowers the hero's defence for the next fight. | With the Netter, the next fight is much harder. |
-| | Skulker | Takes 1 less damage while a monster is next to it. | Hides behind the Netter and the Hook. |
+|  | Hook | Its hit lowers the hero's defence for the next fight. | With the Netter, much harder. |
+|  | Skulker | Takes 1 less damage while a monster is next to it. | Hides behind the Netter and the Hook. |
+|  | Bait | Pays 1 more gold and has strength 0. | A free kill that pulls the hero toward the hunters. |
+|  | Stalker | +1 strength while the hero is not at full health. | Finishes a wounded hero. |
 | Frostborn | Giant | Large strength and health. | A long fight. |
-| | Hoarder | Pays double gold when killed. | Tempts the hero into a hard fight. |
-| | Icecaller | While it stands, healing tiles heal nothing. | With Giants, health only goes down. |
+|  | Hoarder | Pays double gold when killed. | Tempts the hero into a hard fight. |
+|  | Icecaller | While it stands, healing tiles heal nothing. | With Giants, health only goes down. |
+|  | Glacier | Strength 0, huge defence. | A wall of ice. |
+|  | Hearth-keeper | After each fight of the hero, it heals 1. | Waiting makes it stronger. |
 | Devourers | Cultist | +1 strength for each 2 health it is missing. | A wounded Cultist is more dangerous. |
-| | Furnace-tender | When it dies, a neighbouring monster gains +2 strength. | Killing it near a Cultist feeds it. |
+|  | Furnace-tender | When it dies, a neighbouring monster gains +2 strength. | Killing it near a Cultist feeds it. |
+|  | Ash-priest | +1 strength while a monster next to it is wounded. | Hit its neighbours last. |
+|  | Ember | +1 strength while another Devourer monster is next to it. | Strong in a pair. |
+|  | Rekindler | When it dies, the most wounded monster next to it heals fully. | Kill it before the wounded. |
 | Growers | Sprout | +1 defence for each monster next to it. | A cluster of Sprouts is a wall. |
-| | Terrace Guard | +1 strength while a monster is next to it. | Strong in company. |
-| | Monolith | Strength 0, huge defence. | Shelters the others; use an item that ignores defence. |
+|  | Terrace Guard | +1 strength while a monster is next to it. | Strong in company. |
+|  | Monolith | Strength 0, huge defence. | Shelters the others; ignore its defence. |
+|  | Hedge | +1 defence while it is on an edge. | Strongest at the walls. |
+|  | Orchard | +1 strength while 2 or more monsters are next to it. | Strong in a crowd. |
 
-Doubts: Rotborn and Devourers have two monsters, not three. Claude is least sure of the Smuggler, the Icecaller and the Furnace-tender.
+Doubts: the Warden, Reader, Mourner, Bait, Ember and Rekindler are the weakest fits with their factions. The Gatekeeper only matters against the Thieves hero and jump items.
 
 ## Items
 
-How the items are chosen: each hero gets 2 items that work amazingly with it (a), each enemy family gets 2 items that work against it (b), and every part of the game gets at least one item (c). Two kinds only: passive (always on) and active (once per level). Each effect changes one thing. Some items serve several heroes, families and parts.
+How the items are chosen: each hero gets 2 items that work amazingly with it (a), each enemy family gets 2 items that work against it (b), and every part of the game gets at least one item (c). Two kinds only: passive (always on) and active (once per level). An active happens at once, on a tile the hero chooses, or stands ready as a guard; none is a "next fight" bonus. Each effect changes one thing.
 
 | No. | Effect | Kind |
 |---|---|---|
@@ -103,81 +130,79 @@ How the items are chosen: each hero gets 2 items that work amazingly with it (a)
 | 21 | +1 strength for a step in the same direction as the last step. | Passive |
 | 22 | When the hero picks up an item, it heals 1. | Passive |
 | 23 | The hero heals. | Active |
-| 24 | A guard stops the next hit on the hero. | Active |
-| 25 | The next strike has double strength. | Active |
-| 26 | The next strike ignores the tile's defence. | Active |
-| 27 | The next strike kills any tile. | Active |
-| 28 | The next monster fought deals no damage. | Active |
-| 29 | The hero survives one deadly hit. | Active |
-| 30 | The next monster stepped onto is destroyed at once. | Active |
-| 31 | The next kill pays double gold. | Active |
-| 32 | The hero's active can be used once more this level. | Active |
-| 33 | The hero steps onto any chosen tile. | Active |
-| 34 | Every monster next to the hero takes damage equal to the hero's strength, without a step. | Active |
-| 35 | A chosen monster tile is replaced by a fresh tile; no gold. | Active |
-| 36 | The next gold or healing tile pays twice. | Active |
+| 24 | Free hit: a chosen tile takes damage equal to the hero's strength; no strike back. | Active |
+| 25 | Free kill: a chosen monster, not the boss, dies at once and pays gold. | Active |
+| 26 | Free double hit: a chosen tile takes damage equal to double the hero's strength; no strike back. | Active |
+| 27 | Every tile next to the hero takes damage equal to the hero's strength; no strike back. | Active |
+| 28 | A chosen monster is replaced by a fresh tile; no gold. | Active |
+| 29 | A guard stands ready and stops the next hit on the hero. | Active |
+| 30 | The hero survives one deadly hit. | Active |
+| 31 | The hero steps onto any chosen tile; a fight follows as usual. | Active |
+| 32 | The hero gains gold. | Active |
+| 33 | The hero's own active can be used once more this level. | Active |
+| 34 | A chosen tile and the tile behind it each take damage equal to the hero's strength; no strike back. | Active |
 
 ### a) Two items for each hero
 
 | Hero | Items | Why |
 |---|---|---|
-| Arcanists | 7, 25 | A fourth slot fills easily; the refresh doubles the double strike. |
+| Arcanists | 7, 24 | A fourth slot fills easily; the refresh gives the free hit twice. |
 | Menders | 4, 17 | Every heal burns the neighbours, and these make more heals. |
-| Legion | 13, 28 | Safe fights keep the streak going. |
+| Legion | 13, 25 | A free kill keeps the streak going. |
 | Bastion | 2, 9 | Defence is its damage. |
 | Ascendants | 10, 12 | Edges are its home; far strikes hit harder. |
-| Collision | 12, 34 | Both are about hitting tiles that were not stepped on. |
-| Thieves | 6, 31 | More gold per kill, then a double payout. |
-| Rotborn | 5, 31 | Lifesteal pays its health cost; a destroyed tile pays double. |
-| Reedstalkers | 12, 34 | The sweep hits more tiles, harder. |
+| Collision | 12, 34 | Both are about hitting two tiles. |
+| Thieves | 6, 14 | More gold per kill, and gold becomes defence. |
+| Rotborn | 5, 25 | Lifesteal pays its health cost; a free kill pays gold. |
+| Reedstalkers | 12, 27 | The sweep hits more tiles, harder. |
 | Frostborn | 9, 17 | Healing keeps health full, and full health gives defence. |
-| Devourers | 29, 24 | It plays at low health and needs a safety net. |
+| Devourers | 29, 30 | It plays at low health and needs a safety net. |
 | Growers | 2, 19 | More defence, and a crowd hits softer. |
 
 ### b) Two items against each enemy family
 
 | Family | Items | Why |
 |---|---|---|
-| Arcanists | 27, 25 | Kill the Lector first; break a boosted Apprentice. |
-| Menders | 25, 30 | Break through the Sisters and the Unyielding tile. |
-| Legion | 19, 34 | A crowd hits softer; hit all of them at once. |
-| Bastion | 20, 26 | Ignore defence. |
-| Ascendants | 27, 25 | Kill a Pupil before it grows. |
-| Collision | 1, 33 | Less damage against the Ram; a step reaches the Anchor. |
+| Arcanists | 25, 24 | Kill the Lector, hit the Apprentice from afar. |
+| Menders | 25, 26 | A free kill beats the Unyielding tile; a double hit beats the Sisters' softening. |
+| Legion | 19, 27 | A crowd hits softer; hit all neighbours at once. |
+| Bastion | 20, 25 | Ignore defence; kill a Guard. |
+| Ascendants | 24, 25 | Hit or kill a Pupil before it grows. |
+| Collision | 1, 31 | Less damage from the Ram; a step reaches the Anchor. |
 | Thieves | 6, 15 | Earn more than they steal; the first hit deals 0. |
-| Rotborn | 6, 31 | Earn the gold back. |
-| Reedstalkers | 3, 28 | More strength for the weakened hero; a free fight. |
-| Frostborn | 25, 27 | Break a Giant. |
-| Devourers | 28, 24 | No damage from the strongest hit. |
-| Growers | 26, 30 | Ignore the wall's defence; destroy the Monolith. |
+| Rotborn | 6, 25 | Earn the gold back; a free kill beats the Risen tile. |
+| Reedstalkers | 3, 29 | More strength for the weakened hero; a guard against the Netter. |
+| Frostborn | 26, 25 | Break a Giant. |
+| Devourers | 29, 30 | A guard and a safety net against the strongest hits. |
+| Growers | 20, 28 | Ignore the wall's defence; replace the Monolith. |
 
 ### c) Every part of the game has an item
 
 | Part of the game | Items |
 |---|---|
-| Killing | 6, 13, 31 |
-| Killing without being close to the target | 12, 34 |
-| Moving, stepping | 4, 21, 33 |
+| Killing | 6, 13, 25 |
+| Killing without being close to the target | 12, 24, 26, 34 |
+| Moving, stepping | 4, 21, 31 |
 | Standing on an edge or corner | 10 |
 | Standing in the middle | 11 |
-| Using the hero's active | 18, 32 |
+| Using the hero's active | 18, 33 |
 | Using an item | 18, 22 |
 | Not having other items | 8 |
 | A full sidebar | 7 |
 | Full health | 9 |
-| Low health, a deadly hit | 29 |
-| Taking damage | 1, 24 |
-| Taking no damage | 15, 28 |
-| Carrying gold | 14 |
-| Gold tiles | 16, 36 |
-| Healing tiles | 17, 36 |
+| Low health, a deadly hit | 30 |
+| Taking damage | 1, 29 |
+| Taking no damage | 15 |
+| Carrying gold | 14, 32 |
+| Gold tiles | 16 |
+| Healing tiles | 17 |
 | Starting a level | 15 |
-| A fresh refilled tile | 35 |
-| Monsters standing next to each other | 19, 34 |
-| Defence | 2, 20, 26 |
-| Strength | 3, 25 |
+| A fresh refilled tile | 28 |
+| Monsters standing next to each other | 19, 27 |
+| Defence | 2, 20 |
+| Strength | 3 |
 | Healing | 4, 5, 23 |
-| The boss | no item yet |
+| The boss | 24, 26 |
 | Many kills in a row | 13 |
 
-Special rule (owner): items 27 and 30 beat a monster that survives its first deadly hit. Nothing else does.
+Special rule (owner): item 25 beats a monster that survives its first deadly hit (the Unyielding and Risen tiles). Nothing else does.
