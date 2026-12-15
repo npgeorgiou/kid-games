@@ -56,7 +56,7 @@ const RESOURCE_COLOURS = ['#4f9a3a', '#d27088', '#d64545', '#8a5a2b'];   // each
 const BIRD_SIZE = 2.3;   // the bird picture's side, in snail sizes
 const CHICKEN_SIZE = 3.6;   // the chicken picture's side, in snail sizes: bigger than a bird (owner)
 const LIGHT_MS = 1000, READY_MS = 5 * LIGHT_MS;   // the start lights (owner): empty a second, a dot fills each second, the three green dots stay a second with a bell, then the race
-const MARK_SIZE = 0.24, MARK_PITCH = 0.26;   // the marks of what an obstacle wants: spot size and the distance between spots, in tile widths (a vertical line of five)
+const MARK_SIZE = 0.30, MARK_PITCH = 0.325;   // one size for every ticket mark in every level (owner); the obstacles stand where the tallest stack fits under the top of the screen
 const NITRO = 10;   // the spots a nitro sends the snail at once (owner)
 const NITRO_MS = 450;   // how long the nitro dash takes
 const CROSS = SPOTS + 1;  // a puddle or a gap is one tile: the raft or the bridge takes the snail from the spot before it to the spot after (owner)
@@ -70,13 +70,13 @@ const onTile = kind => kind === 'stream' || kind === 'gap';   // the obstacle is
 // speed for every level, still a race between the two players; level 6 has two obstacles, level 7 three, level 8 three.
 const LEVELS = [
   { obstacles: [] },
-  { obstacles: [['bird', 9, 3], ['bird', 14, 3]] },
-  { obstacles: [['bird', 4, 3], ['stream', 9, 4]] },
+  { obstacles: [['bird', 8, 3], ['bird', 13, 4]] },
+  { obstacles: [['bird', 3, 3], ['stream', 8, 4]] },
   { obstacles: [['gap', 8, 3], ['bird', 14, 3], ['stream', 20, 3]] },
-  { obstacles: [['bird', 8, 3], ['frog', 14, 4], ['stream', 20, 4]] },
+  { obstacles: [['bird', 8, 3], ['frog', 13, 4], ['stream', 20, 4]] },
   { obstacles: [['gap', 8, 3], ['stream', 13, 4]], pictures: RESOURCES, chase: true },
   { obstacles: [['frog', 8, 3], ['stream', 14, 3], ['bird', 20, 4]], pictures: RESOURCES, chase: true },
-  { obstacles: [['bird', 8, 4], ['gap', 14, 4], ['frog', 20, 4]], pictures: RESOURCES, chase: true },
+  { obstacles: [['bird', 8, 4], ['gap', 13, 4], ['frog', 20, 4]], pictures: RESOURCES, chase: true },
 ].map(({ obstacles: list, pictures, chase = false }) => ({
   pictures: pictures || [...new Set(list.map(([kind]) => WANTED[kind]))],
   chase,
@@ -704,6 +704,13 @@ function drawFlat() {   // water, gaps and their bridges lie under everything th
     if (p === 1) SKIN.obstacle(ctx, o.kind, x, y, L.snail, o.gone, comesDown(o));   // water and a gap are drawn once, across both lanes
     if (o.kind === 'gap' && o.gone > 0) SKIN.bridge(ctx, x, y, L.cell / 2, o.gone, comesDown(o));
   }
+  // the green leaf (owner): it appears under a snail as soon as it is on the water, goes with it across, and stays on the water where the snail steps off
+  for (const p of [0, 1]) for (const o of game.lanes[p].obstacles) {
+    const first = o.tile * SPOTS, shown = game.snails[p].shown;
+    if (o.kind !== 'stream' || o.paidAt === null || shown <= first) continue;
+    const spot = Math.min(shown, first + SPOTS - 0.5), x = pathX(spot, p), d = L.cell / 12;
+    SKIN.raft(ctx, x, laneY(p, x), L.snail, (laneY(p, x + d) - laneY(p, x - d)) / (2 * d));
+  }
 }
 function animals(leaving) {
   return [1, 0].flatMap(p => game.lanes[p].obstacles.filter(o => !onTile(o.kind) && (o.gone > 0) === leaving).map(o => {
@@ -716,7 +723,6 @@ function snailDrawing(p, now) {
   return { draw: () => {
     const lean = (laneY(p, x + d) - laneY(p, x - d)) / (2 * d);   // -0.5 up-right .. 0.5 down-right
     const moving = Math.abs(s.steps - s.shown) > 0.05;
-    if (s.carried === 'stream') SKIN.raft(ctx, x, y, L.snail, lean);
     if (s.nitro) { const bx = pathX(Math.max(0, s.shown - NITRO * 0.6), p); SKIN.nitroFlame(ctx, x, y, bx, laneY(p, bx), L.snail, now); }
     SKIN.snail(ctx, x, y, L.snail, PLAYER[p].snail, moving && !s.carried ? now / 90 : 0, Math.round((lean + 0.5) * (HEADINGS - 1)));
   } };
@@ -741,17 +747,9 @@ function drawResource(i, x, y, size, grey = false) {   // a disc in the resource
 // What an obstacle wants is marked on each player's lane (owner): a vertical stack of five grey spots standing on the
 // ground in front of the obstacle, the first on the floor where it stands and the rest above it, each turning to its
 // colour as one of what he collected lands on it.
-function markLayout(o, p) {   // where an obstacle's stack stands: centred on its own tile (owner). Every mark of a level has the same size (owner):
-  // it is only made smaller, for all of them alike, when the tallest stack would leave the top of the screen or go under the buttons
-  const size = L.cell * MARK_SIZE, pitch = L.cell * MARK_PITCH, dev = document.getElementById('dev').getBoundingClientRect();
-  let fit = 1;
-  for (const lane of [0, 1]) for (const q of game.lanes[lane].obstacles) {
-    const x = obstacleX(q, lane), covered = x < 90 || Math.abs(x - W / 2) < 50 || (dev.width > 0 && x > dev.left - size && x < dev.right + size);   // the home and pause buttons and the dev bar lie over the top of the track
-    fit = Math.min(fit, (laneY(lane, x) - (covered ? 84 : 6)) / ((q.need - 1) * pitch + size / 2));
-  }
-  fit = Math.max(0.4, fit);
-  const x0 = obstacleX(o, p);
-  return { x: x0, ground: laneY(p, x0), size: size * fit, pitch: pitch * fit };
+function markLayout(o, p) {   // a stack stands centred on its own tile (owner); every mark in every level has the same size (owner)
+  const x = obstacleX(o, p);
+  return { x, ground: laneY(p, x), size: L.cell * MARK_SIZE, pitch: L.cell * MARK_PITCH };
 }
 function markSpot(o, p, k) {   // spot k (0 on the floor .. need-1 the top)
   const m = markLayout(o, p);

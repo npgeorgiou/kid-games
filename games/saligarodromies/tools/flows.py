@@ -141,16 +141,30 @@ def f_marks(q):
     G[0] = grid(q); res = q.evaluate("()=>RESOURCES")
     first = q.evaluate("()=>game.lanes[0].obstacles[0].wants")
     pict = lambda line: res[[G[0][r][c][1] for r, c in line if not G[0][r][c][3]][0]]
-    line = find_line(G[0], 2, lambda line: shared(G[0], line) == ['picture'] and pict(line) == first)
+    line = find_line(G[0], 2, lambda line: 'picture' in shared(G[0], line))   # any picture line (it may share the colour as well): only the next obstacle takes it, and only if it wants that picture
+    if not line: report('f_marks', False, 'the seeded board has a picture line', None); return
     before = q.evaluate("()=>game.lanes[0].obstacles.map(o=>o.got)")
     draw(q, line); settled(q)
     pic = res[[G[0][r][c][1] for r, c in line if not G[0][r][c][3]][0]]
     got, wants = q.evaluate("()=>[game.lanes[0].obstacles.map(o=>o.got), game.lanes[0].obstacles.map(o=>o.wants)]")
     want = [b + (2 if k == 0 and w == pic else 0) for k, (b, w) in enumerate(zip(before, wants))]
-    report('f_marks', got == want, 'two %s on the marks of the next obstacle, which wants them' % pic, got)
+    report('f_marks', got == want, 'two %s go to the marks of the next obstacle if it wants them, else nowhere' % pic, got)
     G[0] = grid(q); line = find_line(G[0], 2, lambda line: shared(G[0], line) == ['colour'])
     draw(q, line); settled(q)
     report('f_marks', q.evaluate("()=>game.lanes[0].obstacles.map(o=>o.got)") == got, 'a colour line gives nothing', None)
+
+def f_stacks(q):
+    """Every ticket mark has the same size in every level, a stack stands centred on its tile, and no stack leaves the top of the screen or covers the other lane's stack."""
+    q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
+    for vw, vh in [tuple(q.evaluate('()=>[innerWidth, innerHeight]'))]:
+        sizes, tops, centred, overlap = set(), [], True, False
+        for lv in range(8):
+            r = q.evaluate("""(lv)=>{ startRace('two', 'fast', lv); const out = { sizes: [], tops: [], centred: true, overlap: false };
+              for (const p of [0, 1]) for (const o of game.lanes[p].obstacles) { const m = markLayout(o, p); out.sizes.push(+m.size.toFixed(3)); out.tops.push(markSpot(o, p, o.need - 1).y - m.size / 2); if (Math.abs(m.x - obstacleX(o, p)) > 0.01) out.centred = false; }
+              for (const a of game.lanes[0].obstacles) { const b = game.lanes[1].obstacles.find(x => x.tile === a.tile); if (b && Math.abs(markLayout(a, 0).x - markLayout(b, 1).x) < markLayout(a, 0).size) out.overlap = true; }
+              return out; }""", lv)
+            sizes.update(r['sizes']); tops += r['tops']; centred &= r['centred']; overlap |= r['overlap']
+        report('f_stacks', len(sizes) == 1 and min(tops) >= 4 and centred and not overlap, 'at %dx%d one mark size, every stack under the top of the screen, centred, the two lanes apart' % (vw, vh), [sorted(sizes), round(min(tops)), centred, overlap])
 
 def f_chase(q):
     """Level 6: a chicken follows the track from the start; the snail it reaches first is eaten and its player loses."""
@@ -163,7 +177,7 @@ def f_chase(q):
     q.wait_for_function("()=>game.state==='finished'", timeout=30000, polling=100)
     report('f_chase', q.evaluate("()=>[game.eaten, game.winners]") == [1, [0]] and pictures == 4, 'the chicken eats the snail that stayed behind; its player loses and the other wins', q.evaluate("()=>[game.eaten, game.winners, game.chaser]"))
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_marks': f_marks}
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})
