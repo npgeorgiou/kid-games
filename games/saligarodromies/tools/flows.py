@@ -42,7 +42,7 @@ def start_two_players(q, hash=''):
 def brought(q):   # what the level on screen brings: tile pictures, obstacles
     return q.evaluate("()=>[[...new Set(game.boards[0].grid.flat().map(t=>t.picture).filter(i=>i>=0).map(i=>RESOURCES[i]))].sort(), game.lanes[0].obstacles.map(o=>o.kind)]")
 
-def wanted(level):   # tile pictures and obstacles of level 0..7 (levels 6 to 8, the team chase: every picture)
+def wanted(level):   # tile pictures and obstacles of level 0..7 (levels 6 to 8, the chase: every picture)
     kinds = [[], ['bird', 'bird'], ['bird', 'stream'], ['bird', 'stream', 'gap'], ['bird', 'stream', 'gap', 'frog'], [], ['bird', 'stream'], ['bird', 'stream', 'gap', 'frog']][level]
     pictures = {{'bird': 'strawberry', 'stream': 'leaf', 'gap': 'stick', 'frog': 'worm'}[k] for k in kinds} if level < 5 else {'leaf', 'stick', 'strawberry', 'worm'}
     return [sorted(pictures), kinds]
@@ -99,8 +99,7 @@ def f_levels(q):
     for level in range(1, 8):
         finished(q); tap(q, 1); seen = brought(q); report('f_levels', seen == wanted(level), 'next: level %d' % (level + 1), seen)
         n = finished(q); winners, passed = q.evaluate("()=>[game.winners, game.winners.every(p=>game.lanes[p].obstacles.every(o=>o.paidAt!==null))]")
-        team = level >= 5   # a team wins together or is eaten together
-        report('f_levels', passed and (winners in ([0, 1], []) if team else len(winners) == 1) and n == (1 if level == 7 else 2), 'level %d: the winners got past everything' % (level + 1), [n, winners, passed])
+        report('f_levels', passed and len(winners) == 1 and n == (1 if level == 7 else 2), 'level %d: the winners got past everything' % (level + 1), [n, winners, passed])
 
 def f_dots(q):
     """Every tile of a lane, from its first to its last, has the same dots in the same places between its dividers."""
@@ -149,7 +148,7 @@ def f_marks(q):
     report('f_marks', q.evaluate("()=>game.lanes[0].obstacles.map(o=>o.got)") == got, 'a colour line gives nothing', None)
 
 def f_chase(q):
-    """Level 6: a chicken follows the track from the start; the snail it reaches first is eaten and the team loses."""
+    """Level 6: a chicken follows the track from the start; the snail it reaches first is eaten and its player loses."""
     q.add_init_script(SEED); start_two_players(q)
     q.locator('#dev button').nth(5).dispatch_event('pointerdown')
     q.wait_for_function("()=>game.state==='race'", timeout=9000, polling=50); settled(q)
@@ -157,7 +156,7 @@ def f_chase(q):
     for _ in range(3):
         G[0] = grid(q); draw(q, find_line(G[0], 2, lambda line: True)); settled(q)
     q.wait_for_function("()=>game.state==='finished'", timeout=30000, polling=100)
-    report('f_chase', q.evaluate("()=>[game.eaten, game.winners]") == [1, []] and pictures == 4, 'the chicken eats the snail that stayed behind; both players lose', q.evaluate("()=>[game.eaten, game.winners, game.chaser]"))
+    report('f_chase', q.evaluate("()=>[game.eaten, game.winners]") == [1, [0]] and pictures == 4, 'the chicken eats the snail that stayed behind; its player loses and the other wins', q.evaluate("()=>[game.eaten, game.winners, game.chaser]"))
 
 FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_marks': f_marks}
 def run(names):

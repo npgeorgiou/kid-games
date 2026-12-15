@@ -19,7 +19,7 @@ Two snails race along a zig-zag isometric track. Each player draws lines on thei
 `python3 tools/harness.py flows` (the push check runs it).
 
 ## Now
-Eight levels on the 3D isometric track (6 to 8: the two players are a team, chased by a walking chicken): snails turning with the track, the owner's animated bird, what obstacles want marked as a vertical line of spots on their tile, start lights that fill one a second, a nitro column beside each board, a dev level jump at the top (to be removed), pause, exit, speedrun.
+Eight levels on the 3D isometric track (6 to 8: a race with a walking chicken chasing the snails): snails turning with the track, the owner's animated bird, what obstacles want marked as a vertical line of spots on their tile, start lights that fill one a second, a nitro column beside each board, a dev level jump at the top (to be removed), pause, exit, speedrun.
 
 ## Open
 - Owner to set the placeholders in `design.md` (how much each obstacle wants, where they stand, hoe timing).
@@ -30,6 +30,5 @@ Eight levels on the 3D isometric track (6 to 8: the two players are a team, chas
 - Prototype questions in `design.md` to answer with the child.
 
 ## Task list
-- Chase gardens and team gardens (gardens to choose from).
-- A way for team players to help each other (levels 6 to 8).
+- Chase gardens (gardens to choose from).
 - A level whose track also goes up onto a higher level (snails climbing), for variety.
