@@ -221,11 +221,18 @@ const SKIN = {
       if ((c + r) & 1) continue;   // the tile centres: where the track's zig-zag runs
       const x = L.x0 + (c + 0.5) * h, y = L.high + r * h / 2, lane = trackOf(c, r), track = lane !== undefined;
       if (track !== (pass === 'track')) continue;
-      if (!track) put(near(c, r) ? 'grass' + GRASSES[Math.floor(noise(c, r, 1) * GRASSES.length)] : 'grass6', x, y, 0);
-      else {
-        const open = SIDES.map(([dc, dr]) => !isTrack(c + dc, r + dr)), ends = c === cellCol(0, lane) || c === cellCol(TILES - 1, lane);   // the start and the finish are never a turn
-        const corner = !ends && open.filter(Boolean).length === 2 ? [0, 1, 2, 3].find(i => open[i] && open[(i + 1) % 4]) : undefined;   // a turn: two neighbouring edges open; its outer corner is the vertex between them
-        if (corner !== undefined) put(corner === 1 ? 'extra' : 'dirt2', x, y, [1, 2, 3, 0][corner]);   // the two kinds of bend: the one pointing up is dirt 2, the one pointing down is the mostly grass tile; each with its grass at the outer corner (a quarter turn each time the open corner goes round: right, bottom, left, top)
+      const turnOf = (cc, rr) => {   // a turn of the track (never the start or the finish): the vertex between its two neighbouring open edges, 0 right, 1 bottom, 2 left, 3 top
+        const lane = trackOf(cc, rr); if (lane === undefined || cc === cellCol(0, lane) || cc === cellCol(TILES - 1, lane)) return undefined;
+        const open = SIDES.map(([dc, dr]) => !isTrack(cc + dc, rr + dr));
+        return open.filter(Boolean).length === 2 ? [0, 1, 2, 3].find(i => open[i] && open[(i + 1) % 4]) : undefined;
+      };
+      if (!track) {
+        // the owner's second bend tile lies on the meadow tile just below a turn that points down, its grass away from the track
+        if (turnOf(c, r - 2) === 1) put('extra', x, y, 2);
+        else put(near(c, r) ? 'grass' + GRASSES[Math.floor(noise(c, r, 1) * GRASSES.length)] : 'grass6', x, y, 0);
+      } else {
+        const corner = turnOf(c, r);   // its grass is at the outer corner: a quarter turn each time the open corner goes round (right, bottom, left, top)
+        if (corner !== undefined) put('dirt2', x, y, [1, 2, 3, 0][corner]);
         else put(noise(c, r, 2) < 0.5 ? 'dirt1' : 'dirt4', x, y, Math.floor(noise(c, r, 3) * 4));
       }
       if (track && c === cellCol(TILES - 1, lane)) for (const [dx, dy, dark] of [[0, -h / 4, 1], [w / 4, 0, 0], [0, h / 4, 1], [-w / 4, 0, 0]]) { diamond(x + dx, y + dy, 0.5); g.fillStyle = dark ? '#222' : '#fff'; g.fill(); }   // the finish
