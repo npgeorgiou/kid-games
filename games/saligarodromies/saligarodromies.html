@@ -939,7 +939,7 @@
       landed tiles that share the line's colour or picture (gems join any line).
    2. Release with 2+ tiles: every tile moves the snail 1 spot at once (2 when all share both colour and picture). The tiles pop and fizz away in glimmering particles, the ones
       above fall, new ones fall in from the top (standard match-3 gravity refill). Tiles of a whole row or column in the
-      line first turn golden, then dissolve and leave a gem in their place (a gem used in a line just dissolves).
+      line dissolve like any and leave a gem in their place (a gem used in a line just dissolves).
    3. Race: the first snail to reach the end of the path (STEPS) wins; on a team level both win when both get there. A line sharing a picture also collects that
       resource, one per tile; it flies to the marks beside the next obstacle that still wants it (the rest is lost). An
       obstacle stops the snail until its marks are full; the hoe stops it while down. Steps that would go past what
@@ -952,7 +952,6 @@
 // SECTION: SETTINGS -- numbers from design.md
 const N = 5, KINDS = 4, MIN_LINE = 2;
 const TILES = 22, SPOTS = 5, STEPS = TILES * SPOTS - 1;   // each lane is TILES tiles with SPOTS spots on every one; a snail starts on the first spot, wins on the last
-const GOLD_MS = 450;
 const RESOURCES = ['leaf', 'worm', 'strawberry', 'stick'];   // each tile picture is a resource (owner)
 const RESOURCE_COLOURS = ['#4f9a3a', '#d27088', '#d64545', '#8a5a2b'];   // each resource drawn in its own colour, so what is wanted reads at a glance
 const BIRD_SIZE = 2.3;   // the bird picture's side, in snail sizes
@@ -991,7 +990,7 @@ const HOE = { on: false, at: 64, up: 2600, down: 1800, warn: 500 };   // the gar
 // the chasing chicken: it sets off from one tile before the start this long after go, then follows the track at this many
 // spots a second, the middle computer's pace (a line of up to 4 every 4.5 s); placeholders, owner to set
 const CHASE = { wait: 5000, pace: 0.9 };
-const PAY_MS = 700;       // a whole row or column glows golden this long before it dissolves into gems
+const PAY_MS = 700;       // what a picture line collects takes this long to fly to the marks
 const COMPUTER = { slow: { every: 6000, longest: 3 }, middle: { every: 4500, longest: 4 }, fast: { every: 3000, longest: 6 } };
 const SPEEDRUN_RATE = 60;   // speedrun: the computer plays both snails and the whole game runs this many times faster
 // the game clock: every timer reads it; the loop moves it on by real time times game.rate
@@ -1034,9 +1033,10 @@ const PICTURES = Object.fromEntries(Object.entries({"bird-fly-00": "data:image/w
 Promise.all(Object.values(PICTURES).map(picture => picture.decode())).then(() => { if (game.state === 'menu') buildMenu(); });
 const inks = new Map();   // where an animal stands in the pictures of one set, measured once from the pictures themselves
 const frames = (prefix, count) => Array.from({ length: count }, (_, i) => prefix + String(i).padStart(2, '0'));
-const FOOT_BAND = 0.3;   // the lowest part of the drawn animal that is its footprint: its middle is where the animal stands on its tile
-function ink(names) {   // the middle of the footprint as fractions of the picture, averaged over the set
-  const key = names.join();
+// the lowest part of the drawn animal that is its footprint (a share of its height): the feet of a bird or chicken, the whole base of a frog; its middle is where the animal stands on its tile
+const FEET = 0.1, BASE = 0.3;
+function ink(names, band) {   // the middle of the footprint as fractions of the picture, averaged over the set
+  const key = names.join() + band;
   if (inks.has(key)) return inks.get(key);
   if (!names.every(name => PICTURES[name].naturalWidth)) return { cx: 0.5, cy: 1 };
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
@@ -1046,25 +1046,25 @@ function ink(names) {   // the middle of the footprint as fractions of the pictu
     const px = g.getImageData(0, 0, c.width, c.height).data, drawn = (x, y) => px[(y * c.width + x) * 4 + 3] > 20; let y0 = -1, y1 = -1;
     for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (drawn(x, y)) { if (y0 < 0) y0 = y; y1 = y; }
     let sx = 0, sy = 0, count = 0;
-    for (let y = Math.floor(y1 - (y1 - y0) * FOOT_BAND); y <= y1; y++) for (let x = 0; x < c.width; x++) if (drawn(x, y)) { sx += x + 0.5; sy += y + 0.5; count++; }
+    for (let y = Math.floor(y1 - (y1 - y0) * band); y <= y1; y++) for (let x = 0; x < c.width; x++) if (drawn(x, y)) { sx += x + 0.5; sy += y + 0.5; count++; }
     cx += sx / count / c.width / names.length; cy += sy / count / c.height / names.length;
   }
   const found = { cx, cy }; inks.set(key, found); return found;
 }
-function standAt(ctx, picture, set, x, y, size) {   // an animal's picture drawn with the middle of its footprint at x, y
-  const k = ink(set); ctx.drawImage(picture, x - k.cx * size, y - k.cy * size, size, size);
+function standAt(ctx, picture, set, band, x, y, size) {   // an animal's picture drawn with the middle of its footprint at x, y
+  const k = ink(set, band); ctx.drawImage(picture, x - k.cx * size, y - k.cy * size, size, size);
 }
 const HEADINGS = 9;   // pictures of each snail from heading up-right (0) through right to down-right (8)
 const SKIN = {
-  tile(ctx, x, y, s, colour, picture, lifted) {   // colour -1: a picture only, dark on a pale tile
-    const r = s * 0.2, m = s * 0.06, back = colour >= 0 ? COLOURS[colour] : '#fffaf0';
+  tile(ctx, x, y, s, colour, picture, lifted) {   // colour -1: a picture only, white on a soft black tile (owner: a picture reads the same on every tile)
+    const r = s * 0.2, m = s * 0.06, back = colour >= 0 ? COLOURS[colour] : '#2a2a2f';
     ctx.save();
     ctx.translate(x + s / 2, y + s / 2);
     if (lifted) ctx.scale(1.08, 1.08);
     ctx.fillStyle = 'rgba(0,0,0,.18)'; roundRect(ctx, -s / 2 + m, -s / 2 + m + s * 0.04, s - 2 * m, s - 2 * m, r); ctx.fill();
     ctx.fillStyle = back; roundRect(ctx, -s / 2 + m, -s / 2 + m, s - 2 * m, s - 2 * m, r); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.18)'; roundRect(ctx, -s / 2 + m * 2, -s / 2 + m * 2, s - 4 * m, s * 0.3, r * 0.7); ctx.fill();
-    if (picture >= 0) SKIN.picture[picture](ctx, s * 0.3, back, colour >= 0 ? '#fff' : '#5a4a32');
+    if (picture >= 0) SKIN.picture[picture](ctx, s * 0.3, back, '#fff');
     ctx.restore();
   },
   picture: [
@@ -1172,10 +1172,10 @@ const SKIN = {
       ctx.translate(x + side * 2 * away, y - away - (kind === 'bird' ? 0 : Math.abs(Math.sin(Math.PI * 3 * gone)) * s));
       if (kind === 'bird') {   // the owner's animated bird (art/bird/): it stands and looks about; fed, it flaps away
         const t = clock(), fly = gone > 0, size = s * BIRD_SIZE, set = fly ? frames('bird-fly-', 16) : frames('bird-idle-' + straight + '-', 12), picture = PICTURES[set[Math.floor(t / (fly ? 50 : 280)) % set.length]];
-        if (picture.naturalWidth) standAt(ctx, picture, set, 0, 0, size);   // the middle of its body and its feet on the middle of its tile
+        if (picture.naturalWidth) standAt(ctx, picture, set, FEET, 0, 0, size);   // its feet on the middle of its tile
       } else {   // the owner's frog (art/frog/): as it leaps its legs kick out, once a hop
         const picture = PICTURES['frog-' + straight + (gone > 0 ? '-leap-' + Math.round(Math.abs(Math.sin(Math.PI * 3 * gone)) * 5) : '-sit')], size = s * 1.9;
-        if (picture.naturalWidth) standAt(ctx, picture, ['frog-' + straight + '-sit'], 0, 0, size);   // sitting or leaping, it stays on the sitting frog's middle and feet
+        if (picture.naturalWidth) standAt(ctx, picture, ['frog-' + straight + '-sit'], BASE, 0, 0, size);   // sitting or leaping, it stays on the sitting frog's base
       }
     }
     ctx.restore();
@@ -1186,7 +1186,7 @@ const SKIN = {
   },
   chaser(ctx, x, y, s, walking, heading) {   // the owner's chicken (art/chicken/) chasing the snails, walking along the track; still before it sets off
     const set = frames('chicken-' + heading + '-', 12), picture = PICTURES[set[walking ? Math.floor(clock() / 80) % 12 : 0]], size = s * CHICKEN_SIZE;
-    if (picture.naturalWidth) standAt(ctx, picture, set, x, y, size);   // the middle of its body and its feet on the middle of the track (y: between the two lanes)
+    if (picture.naturalWidth) standAt(ctx, picture, set, FEET, x, y, size);   // its feet on the middle of the track (y: between the two lanes)
   },
   nitroFlame(ctx, x, y, bx, by, s, now) {   // the nitro dash (owner: like a race car with nitro): a flame and speed lines behind the snail
     const dx = bx - x, dy = by - y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, flicker = 1 + Math.sin(now / 30) * 0.12;
@@ -1223,16 +1223,6 @@ const SKIN = {
     if (picture.naturalWidth) ctx.drawImage(picture, -s * 0.37, -s * 0.37, s * 0.74, s * 0.74);
     ctx.restore();
   },
-  golden(ctx, x, y, s, picture) {   // a tile of a whole row or column, turned golden
-    const m = s * 0.06, r = s * 0.2;
-    ctx.save(); ctx.translate(x + s / 2, y + s / 2);
-    const g = ctx.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2);   // shiny metal gold, unlike the yellow tiles
-    g.addColorStop(0, '#fff3b0'); g.addColorStop(0.45, '#ffc928'); g.addColorStop(1, '#c98a00');
-    ctx.fillStyle = g; roundRect(ctx, -s / 2 + m, -s / 2 + m, s - 2 * m, s - 2 * m, r); ctx.fill();
-    ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = s * 0.06; ctx.stroke();
-    if (picture >= 0) SKIN.picture[picture](ctx, s * 0.3, '#e0a500');
-    ctx.restore();
-  },
   snail(ctx, x, y, s, colour, wiggle, heading = 4) {   // x, y: the ground under its middle
     const picture = PICTURES['snail-' + PLAYER.findIndex(p => p.snail === colour) + '-' + heading]; if (!picture || !picture.naturalWidth) return;
     const box = s * 3.3, stretch = 1 + Math.sin(wiggle) * 0.04;
@@ -1247,7 +1237,7 @@ const easeOutBack = t => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2)
 // SECTION: BOARD -- tiles, lines, dissolving, falling
 function randomTile() {   // a picture the level doesn't have leaves the tile plain (-1)
   const colour = Math.floor(Math.random() * KINDS), picture = Math.floor(Math.random() * KINDS);
-  return { colour, picture: level.pictures.includes(RESOURCES[picture]) ? picture : -1, gem: false, goldAt: -1e9, fall: 0, fallStart: 0 };
+  return { colour, picture: level.pictures.includes(RESOURCES[picture]) ? picture : -1, gem: false, fall: 0, fallStart: 0 };
 }
 const newGrid = () => Array.from({ length: N }, () => Array.from({ length: N }, randomTile));
 function newBoard() { return { grid: newGrid(), line: [], pointer: null }; }
@@ -1301,16 +1291,16 @@ function releaseLine(p, now) {
   const line = board.line; board.line = [];
   if (line.length < MIN_LINE) return;
   const toGems = wholeRowsAndColumns(line);
-  if (toGems.size) { play('gold'); playAt('gem', now + GOLD_MS); }
+  if (toGems.size) { play('gold'); play('gem'); }
   const kinds = sharedKinds(line, board.grid), symbol = line.map(([r, c]) => board.grid[r][c]).find(t => !t.gem);
   if (kinds.includes('picture') && symbol) collect(p, RESOURCES[symbol.picture], line.map(([r, c]) => tileCentre(p, r, c)), now);   // a picture line collects its resource
   moveSnail(p, spotsFor(line, board.grid), now);
   addToNitro(p, kinds, symbol, now);
   line.forEach(([r, c]) => {
     const t = board.grid[r][c], at = tileCentre(p, r, c);
-    if (toGems.has(r * N + c) && !t.gem) {   // golden, then it pops and a gem is left in its place (drawBoard)
-      t.gem = true; t.goldAt = now;
-      gsap.delayedCall(GOLD_MS / 1000, () => popTile({ x: at.x, y: at.y, golden: true, picture: t.picture }));
+    if (toGems.has(r * N + c) && !t.gem) {   // it pops like any tile and a gem is left in its place
+      popTile({ x: at.x, y: at.y, colour: t.colour, picture: t.picture, gem: false });
+      t.gem = true;
       return;
     }
     popTile({ x: at.x, y: at.y, colour: t.colour, picture: t.picture, gem: t.gem });
@@ -1328,7 +1318,7 @@ function popTile(m) {
   gsap.timeline({ onComplete: () => { game.melting = game.melting.filter(x => x !== m); } })
     .to(m, { sx: 1.15, sy: 0.9, flash: 0.6, duration: POP_MS * 0.3 / 1000, ease: 'sine.inOut' })
     .to(m, { sx: 0, sy: 0, rot: 0.8, alpha: 0, flash: 0, duration: POP_MS * 0.7 / 1000, ease: 'sine.inOut' });
-  const colours = m.golden ? ['#ffc928', '#fff3b0', '#ffffff'] : m.gem ? ['#3fd47a', '#a6f0c0', '#1f9e55', '#ffffff'] : [COLOURS[m.colour], '#ffffff', '#fff3b0'];
+  const colours = m.gem ? ['#3fd47a', '#a6f0c0', '#1f9e55', '#ffffff'] : [COLOURS[m.colour], '#ffffff', '#fff3b0'];
   const origin = { x: m.x / innerWidth, y: m.y / innerHeight };
   burst({ particleCount: 60, spread: 360, startVelocity: 5, gravity: 0.2, decay: 0.93, ticks: Math.ceil(70 / game.rate), scalar: 0.8, shapes: ['star'], colors: colours, origin });
   burst({ particleCount: 6, spread: 60, angle: 90, startVelocity: 5, gravity: -0.15, decay: 0.92, ticks: Math.ceil(60 / game.rate), scalar: 0.5, shapes: ['circle'], colors: ['#ffffff', colours[0]], origin, flat: true });
@@ -1675,9 +1665,7 @@ function drawBoard(p, now) {
     const t = board.grid[r][c]; if (!t) continue;
     const tx = x0 + c * L.tile, ty = y0 + (r - fallLeft(t, now)) * L.tile;
     if (hint.has(r * N + c)) { ctx.fillStyle = 'rgba(255,255,255,.75)'; roundRect(ctx, tx, ty, L.tile, L.tile, L.tile * 0.24); ctx.fill(); }
-    const golden = now - t.goldAt;
     if (!t.gem) SKIN.tile(ctx, tx, ty, L.tile, t.colour, t.picture, inLine.has(r * N + c));
-    else if (golden < GOLD_MS) SKIN.golden(ctx, tx, ty, L.tile, t.picture);
     else SKIN.gem(ctx, tx, ty, L.tile, inLine.has(r * N + c));
   }
   ctx.restore();
@@ -1690,7 +1678,7 @@ function drawBoard(p, now) {
 function drawEffects(now) {
   for (const m of game.melting) {   // a popping tile, as GSAP has it now
     const s = L.tile; ctx.save(); ctx.globalAlpha = m.alpha; ctx.translate(m.x, m.y); ctx.rotate(m.rot); ctx.scale(m.sx, m.sy); ctx.translate(-s / 2, -s / 2);
-    if (m.golden) SKIN.golden(ctx, 0, 0, s, m.picture); else if (m.gem) SKIN.gem(ctx, 0, 0, s); else SKIN.tile(ctx, 0, 0, s, m.colour, m.picture, false);
+    if (m.gem) SKIN.gem(ctx, 0, 0, s); else SKIN.tile(ctx, 0, 0, s, m.colour, m.picture, false);
     ctx.globalAlpha = m.flash; ctx.fillStyle = '#fff'; roundRect(ctx, s * 0.06, s * 0.06, s * 0.88, s * 0.88, s * 0.2); ctx.fill();
     ctx.restore();
   }
@@ -1723,7 +1711,7 @@ function frame(real) {
   requestAnimationFrame(frame);
   const dt = real - lastReal; lastReal = real; gameTime += dt;
   let now = clock();
-  const animating = game.state === 'race' || game.boards.some(b => b.grid.some(row => row.some(t => t && now - t.goldAt < GOLD_MS + POP_MS))) || game.snails.some(s => s.steps - s.shown > 0.01) || game.melting.length || game.boards.some(b => b.line.length || b.grid.some(row => row.some(t => fallLeft(t, now) > 0))) || game.state === 'ready';
+  const animating = game.state === 'race' || game.snails.some(s => s.steps - s.shown > 0.01) || game.melting.length || game.boards.some(b => b.line.length || b.grid.some(row => row.some(t => fallLeft(t, now) > 0))) || game.state === 'ready';
   if (!animating && now - lastFrame < 33) return;       // 30 a second when nothing moves
   lastFrame = now;
   if (!game.boards.length) { ctx.drawImage(background, 0, 0, W, H); return; }
@@ -1802,7 +1790,7 @@ function buildScreens() {
 }
 function shiftTimes(d) {   // a pause freezes every running timer
   game.readyAt += d;
-  for (const b of game.boards) for (const row of b.grid) for (const t of row) if (t) { t.fallStart += d; t.goldAt += d; }
+  for (const b of game.boards) for (const row of b.grid) for (const t of row) if (t) { t.fallStart += d; }
   for (const m of game.melting) m.start += d;
   for (const x of game.soundsAt) x.at += d;
   game.hoeStart += d; game.hoeThudAt += d; game.chaseFrom += d;
