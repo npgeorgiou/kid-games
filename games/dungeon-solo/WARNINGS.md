@@ -14,3 +14,4 @@
 - A hero ability changes one stat, or health, or gold; an active is one tap on its button, may cost health and may need a tap on a tile.
 - A passive that stays on adds at most +2 to a stat; no passive takes away a monster's strike in a fight.
 - Nobody knows the next refilled tile; no ability sees, picks or uses it.
+- A hit on a tile the hero did not step on is not struck back, pays gold on a kill and is refilled as normal; a monster keeps its damage until it dies.

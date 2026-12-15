@@ -93,6 +93,9 @@ Hero rules (marks: owner, or new for review):
 9. A passive that stays on adds at most +2 to a stat. A streak (Legion) or health missing (Devourers) can add more, up to the limit of 10. (new)
 10. A passive never takes away a monster's strike in a fight. An active may, once per level. (new)
 11. The refill is random and decided only when it happens: nothing in the game knows or shows the next tile, so no ability can see, pick or use it. (owner)
+12. A hit on a tile the hero did not step on is not struck back. A kill by it pays gold, and the killed tile is refilled as normal. (owner)
+13. A monster keeps its damage until it dies. (owner)
+14. A step onto a tile that is not a neighbour is a normal step: the fight follows and the cell the hero left is refilled. (owner)
 
 The "Idea" column is the faction's one-line idea from KF. The last column is what the card library says: for the concepts of the faction's kernel, the keywords that the cards with the concept also carry, compared with the average of their game (`library/cards_db/keyword_lift.py` in Three Bases; all results in `docs/three-bases-keyword-lift.md`). Games not in the library are read for ideas only.
 
@@ -153,7 +156,7 @@ Taken out because tiles sit and wait, and there are no marks: swap positions, ac
 
 ## Open questions
 
-0. A hit on a tile the hero did not step on (Ascendants, Reedstalkers, Collision): it does not strike back; whether a kill by it pays gold; whether the tile is refilled at once. A step onto a tile that is not a neighbour (Thieves): which tile refills. Whether a monster keeps its damage after a fight it survives. The Collision passive. Whether the sidebar has room for a fourth item (Arcanists).
+0. Whether the sidebar has room for a fourth item (Arcanists). The Collision passive (five suggestions in `hero-options.md`).
 1. Setting and period (one Greek period and region), the Greek name of the game, and who the hero is.
 2. How the sidebar shows health, strength, defence, gold and items without numerals.
 3. The monsters: the design rules say conflict is abstract and not frightening, so how a monster looks and what "kill" looks like.

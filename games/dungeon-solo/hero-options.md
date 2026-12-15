@@ -52,3 +52,12 @@ Three sets: the current ideas in `design.md`, Claude's new ideas, and a fresh ag
 | Frostborn | Stepping onto a gold tile also heals 1 health. | A chosen neighbour monster has strength 0 in the fight with it. |
 | Devourers | +1 strength for every 2 health missing, up to 10. | Pay 2 health; in the next fight strength doubles, up to 10. |
 | Growers | +1 strength while at least 2 of the neighbours are not monsters. | In the next fight, defence +2. |
+## Collision passive: five suggestions (Claude's, from the faction's ideas)
+
+| Passive | Faction idea it comes from |
+|---|---|
+| +1 strength when the step goes in the same direction as the last step. | Rams: roll straight down the lane |
+| When the hero kills a monster, each monster next to the dead tile takes 1 damage. | Hits my own side too |
+| When one hit of the hero damages two or more tiles, the hero heals 1. | Push draw: a reward when a push moves 2 or more |
+| +1 defence while the hero stands in the middle cell. | Anchored: can't be pushed |
+| +1 strength against a monster that has 2 or more monsters next to it. | Collision: crowds crash into each other |
