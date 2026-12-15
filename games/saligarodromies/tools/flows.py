@@ -40,7 +40,7 @@ def start_two_players(q, hash=''):
     q.wait_for_function("()=>game.state==='race'", timeout=9000, polling=50)
 
 def brought(q):   # what the level on screen brings: tile pictures, obstacles
-    return q.evaluate("()=>[[...new Set(game.boards[0].grid.flat().map(t=>t.picture).filter(i=>i>=0).map(i=>RESOURCES[i]))].sort(), game.lanes[0].obstacles.map(o=>o.kind)]")
+    return q.evaluate("()=>[[...new Set(game.boards.flatMap(b=>b.grid.flat()).map(t=>t.picture).filter(i=>i>=0).map(i=>RESOURCES[i]))].sort(), game.lanes[0].obstacles.map(o=>o.kind)]")
 
 def wanted(level):   # tile pictures and obstacles of level 0..7 (levels 6 to 8, the chase: every picture)
     kinds = [[], ['bird', 'bird'], ['bird', 'stream'], ['gap', 'bird', 'stream'], ['bird', 'frog', 'stream'], ['gap', 'stream'], ['frog', 'stream', 'bird'], ['bird', 'gap', 'frog']][level]
@@ -201,7 +201,7 @@ def f_chase(q):
     q.add_init_script(SEED); start_two_players(q)
     q.evaluate('()=>startRace(game.mode, game.speed, 5)')
     q.wait_for_function("()=>game.state==='race'", timeout=9000, polling=50); settled(q)
-    pictures = q.evaluate("()=>new Set(game.boards[0].grid.flat().map(t=>t.picture)).size")
+    pictures = q.evaluate("()=>new Set(game.boards.flatMap(b=>b.grid.flat()).map(t=>t.picture)).size")
     for _ in range(3):
         G[0] = grid(q); draw(q, find_line(G[0], 2, lambda line: True)); settled(q)
     q.wait_for_function("()=>game.state==='finished'", timeout=30000, polling=100)
