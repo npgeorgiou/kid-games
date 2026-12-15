@@ -1126,9 +1126,7 @@ const SKIN = {
       else {
         const open = SIDES.map(([dc, dr]) => !isTrack(c + dc, r + dr)), ends = c === cellCol(0, lane) || c === cellCol(TILES - 1, lane);   // the start and the finish are never a turn
         const corner = !ends && open.filter(Boolean).length === 2 ? [0, 1, 2, 3].find(i => open[i] && open[(i + 1) % 4]) : undefined;   // a turn: two neighbouring edges open; its outer corner is the vertex between them
-        const inner = !ends && !open.some(Boolean) ? [[2, 0], [0, 2], [-2, 0], [0, -2]].findIndex(([dc, dr]) => !isTrack(c + dc, r + dr)) : -1;   // the other bend: all four edges on the track, a corner point of the tile open to the meadow
-        if (corner !== undefined) put('dirt2', x, y, [1, 2, 3, 0][corner]);   // the picture's grass is at its top corner: a quarter turn each time the open corner goes round (right, bottom, left, top)
-        else if (inner >= 0) put('extra', x, y, [1, 2, 3, 0][inner]);   // mostly grass: its grass lies at the open corner
+        if (corner !== undefined) put(corner === 1 ? 'extra' : 'dirt2', x, y, [1, 2, 3, 0][corner]);   // the two kinds of bend: the one pointing up is dirt 2, the one pointing down is the mostly grass tile; each with its grass at the outer corner (a quarter turn each time the open corner goes round: right, bottom, left, top)
         else put(noise(c, r, 2) < 0.5 ? 'dirt1' : 'dirt4', x, y, Math.floor(noise(c, r, 3) * 4));
       }
       if (track && c === cellCol(TILES - 1, lane)) for (const [dx, dy, dark] of [[0, -h / 4, 1], [w / 4, 0, 0], [0, h / 4, 1], [-w / 4, 0, 0]]) { diamond(x + dx, y + dy, 0.5); g.fillStyle = dark ? '#222' : '#fff'; g.fill(); }   // the finish
