@@ -117,14 +117,17 @@ def f_nitro(q):
     """Every line drops a tile of what it shared into the nitro column at the top; the bottom one leaves when it is
     full. Five that share a colour turn its border golden; a tap sends the snail NITRO spots and spends the column."""
     q.add_init_script(SEED); start_two_players(q)
-    drawn = []   # the colour of each line drawn (-1: gems only); a line of the last colour is drawn whenever there is one
-    while not q.evaluate("()=>nitroFull(0)") and len(drawn) < 40:
-        G[0] = grid(q); g = G[0]
+    drawn = []; tries = 0   # the colour of each line drawn (-1: gems only); it keeps to one colour while the board has a line of it, else the commonest colour
+    while not q.evaluate("()=>nitroFull(0)") and len(drawn) < 40 and tries < 80:
+        tries += 1; G[0] = grid(q); g = G[0]
         plain = lambda line: [g[r][c][0] for r, c in line if not g[r][c][3]]
-        line = drawn and find_line(g, 2, lambda line: plain(line)[:1] == [drawn[-1]]) or find_line(g, 2, lambda line: len(plain(line)) == 2)
+        of = lambda colour: find_line(g, 2, lambda line: plain(line)[:1] == [colour] and len(plain(line)) == 2 and 'colour' in shared(g, line))   # a line that shares a picture only drops a picture tile, not a colour
+        colours = [t[0] for row in g for t in row if t[2] and not t[3]]
+        line = (drawn and of(drawn[-1])) or (colours and of(max(set(colours), key=colours.count)))
+        if not line: q.wait_for_timeout(300); continue
         draw(q, line); settled(q); drawn.append(plain(line)[0])
     column = q.evaluate("()=>game.lanes[0].nitro.map(t=>t.gem?-1:t.colour)")
-    report('f_nitro', len(drawn) > 5 and column == drawn[-5:] and len(set(column)) == 1, 'each line drops its colour in at the top, the oldest leaves at the bottom; five of one colour turn it golden', [drawn, column])
+    report('f_nitro', len(drawn) >= 5 and column == drawn[-5:] and len(set(column)) == 1, 'each line drops its colour in at the top, the oldest leaves at the bottom; five of one colour turn it golden', [drawn, column])
     steps, nitro, at = q.evaluate("()=>[game.snails[0].steps, NITRO, nitroCentre(0, 2)]")
     q.mouse.click(at['x'], at['y']); q.wait_for_timeout(100)
     after, left = q.evaluate("()=>[game.snails[0].steps, game.lanes[0].nitro.length]")

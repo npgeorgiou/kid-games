@@ -277,9 +277,16 @@ const SKIN = {
     }
     ctx.restore();
   },
-  raft(ctx, x, y, s) {   // the leaf the snail rides across the stream
-    ctx.save(); ctx.translate(x, y + s * 0.12); ctx.fillStyle = '#6cbf4a'; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.62, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#3f8f2c'; ctx.lineWidth = s * 0.03; ctx.beginPath(); ctx.moveTo(-s * 0.55, 0); ctx.lineTo(s * 0.55, 0); ctx.stroke(); ctx.restore();
+  raft(ctx, x, y, s, lean) {   // the green leaf the snail sails on across the stream (owner): a pointed leaf with its veins, on a soft shadow, lying along the lane
+    ctx.save(); ctx.translate(x, y + s * 0.1);
+    ctx.fillStyle = 'rgba(20,70,110,.3)'; ctx.beginPath(); ctx.ellipse(0, s * 0.07, s * 0.85, s * 0.27, 0, 0, Math.PI * 2); ctx.fill();   // on the water
+    ctx.rotate(Math.atan(lean * 0.6)); ctx.scale(1, 0.55);
+    const leaf = () => { ctx.beginPath(); ctx.moveTo(-s * 0.9, 0); ctx.bezierCurveTo(-s * 0.45, -s * 0.62, s * 0.4, -s * 0.62, s * 0.9, 0); ctx.bezierCurveTo(s * 0.4, s * 0.62, -s * 0.45, s * 0.62, -s * 0.9, 0); ctx.closePath(); };
+    const g = ctx.createLinearGradient(0, -s * 0.5, 0, s * 0.5); g.addColorStop(0, '#8fd45a'); g.addColorStop(1, '#4fa83a');
+    leaf(); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#2f7a24'; ctx.lineWidth = s * 0.05; ctx.stroke();
+    ctx.strokeStyle = '#2f7a24'; ctx.lineWidth = s * 0.04; ctx.beginPath(); ctx.moveTo(-s * 0.9, 0); ctx.lineTo(s * 0.9, 0);
+    for (const a of [-0.55, -0.15, 0.25, 0.6]) for (const side of [-1, 1]) { ctx.moveTo(s * a, 0); ctx.lineTo(s * (a + 0.25), side * s * 0.3 * (1 - Math.abs(a) * 0.5)); }
+    ctx.stroke(); ctx.restore();
   },
   chaser(ctx, x, y, s, walking, heading) {   // the owner's chicken (art/chicken/) chasing the snails, walking along the track; still before it sets off
     const set = frames('chicken-' + heading + '-', 12), picture = PICTURES[set[walking ? Math.floor(clock() / 80) % 12 : 0]], size = s * CHICKEN_SIZE;
@@ -450,7 +457,7 @@ function pass(p, o, now) {
   if (onTile(o.kind)) {
     snail.steps = Math.max(snail.steps, o.at + CROSS); snail.carried = o.kind;
     gsap.to(o, { gone: 1, duration: 0.3, delay });   // the raft or the bridge appears
-    gsap.fromTo(snail, { shown: o.at }, { shown: o.at + CROSS, duration: 0.6, delay: delay + 0.3, ease: 'power2.inOut', onComplete: () => { snail.carried = null; } });
+    gsap.fromTo(snail, { shown: o.at }, { shown: o.at + CROSS, duration: o.kind === 'stream' ? 1.2 : 0.6, delay: delay + 0.3, ease: 'power2.inOut', onComplete: () => { snail.carried = null; } });
   } else {
     snail.held = true;
     gsap.to(o, { gone: 1, duration: 1.6, delay, ease: 'power1.in' });
@@ -709,7 +716,7 @@ function snailDrawing(p, now) {
   return { draw: () => {
     const lean = (laneY(p, x + d) - laneY(p, x - d)) / (2 * d);   // -0.5 up-right .. 0.5 down-right
     const moving = Math.abs(s.steps - s.shown) > 0.05;
-    if (s.carried === 'stream') SKIN.raft(ctx, x, y, L.snail);
+    if (s.carried === 'stream') SKIN.raft(ctx, x, y, L.snail, lean);
     if (s.nitro) { const bx = pathX(Math.max(0, s.shown - NITRO * 0.6), p); SKIN.nitroFlame(ctx, x, y, bx, laneY(p, bx), L.snail, now); }
     SKIN.snail(ctx, x, y, L.snail, PLAYER[p].snail, moving && !s.carried ? now / 90 : 0, Math.round((lean + 0.5) * (HEADINGS - 1)));
   } };
@@ -734,15 +741,25 @@ function drawResource(i, x, y, size, grey = false) {   // a disc in the resource
 // What an obstacle wants is marked on each player's lane (owner): a vertical stack of five grey spots standing on the
 // ground in front of the obstacle, the first on the floor where it stands and the rest above it, each turning to its
 // colour as one of what he collected lands on it.
+function markLayout(o, p) {   // where an obstacle's stack stands on a lane (owner): the two lanes' stacks never cover each other (each is moved
+  // a little away from the other lane's, which matters where the lanes meet at a turn), and a stack that would leave the
+  // top of the screen is drawn smaller to fit
+  const x0 = obstacleX(o, p), ground = laneY(p, x0), size = L.cell * MARK_SIZE, pitch = L.cell * MARK_PITCH;
+  const other = game.lanes[1 - p].obstacles.find(q => q.tile === o.tile), ox = other ? obstacleX(other, 1 - p) : x0, away = ox < x0 ? 1 : ox > x0 ? -1 : (p === 0 ? -1 : 1);
+  const x = Math.min(W - size, Math.max(size, x0 + away * size * 0.65));
+  const dev = document.getElementById('dev').getBoundingClientRect(), covered = x < 90 || Math.abs(x - W / 2) < 50 || (dev.width > 0 && x > dev.left - size && x < dev.right + size);   // the home and pause buttons and the dev bar lie over the top of the track
+  const fit = Math.max(0.4, Math.min(1, (ground - (covered ? 84 : 6)) / ((o.need - 1) * pitch + size / 2)));
+  return { x, ground, size: size * fit, pitch: pitch * fit };
+}
 function markSpot(o, p, k) {   // spot k (0 on the floor .. need-1 the top)
-  const x = obstacleX(o, p);
-  return { x, y: laneY(p, x) - k * L.cell * MARK_PITCH };
+  const m = markLayout(o, p);
+  return { x: m.x, y: m.ground - k * m.pitch };
 }
 const landedOn = o => o.got - game.flying.filter(f => f.o === o).length;   // what has landed on its marks
 function drawMarks(o, p) {
   if (o.gone >= 1) return;
   ctx.save(); ctx.globalAlpha = 1 - o.gone;   // the marks leave with the obstacle
-  const size = L.cell * MARK_SIZE, n = landedOn(o), res = RESOURCES.indexOf(o.wants);
+  const size = markLayout(o, p).size, n = landedOn(o), res = RESOURCES.indexOf(o.wants);
   for (let k = 0; k < o.need; k++) { const at = markSpot(o, p, k); drawResource(res, at.x, at.y, size, k >= n); }
   ctx.restore();
 }
