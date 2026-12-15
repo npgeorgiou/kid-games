@@ -80,8 +80,8 @@ function step(to) {
 
 // SECTION: PICTURES -- everything drawn
 const canvas = document.querySelector('canvas'), g = canvas.getContext('2d');
-const W = 1500, H = 980, CELL = 296, GAP = 16, LEFT = 30, TOP = 24, SIDE = LEFT + 3 * CELL + 2 * GAP + 40;
-const BUTTON = {x: SIDE + 240, y: 588, r: 108};
+const W = 1340, H = 980, CELL = 296, GAP = 16, LEFT = 30, TOP = 24, SIDE = LEFT + 3 * CELL + 2 * GAP + 30;
+const BUTTON = {x: SIDE + 165, y: 250, r: 140};
 let scale = 1, offX = 0, offY = 0;
 const cellXY = i => [LEFT + (i % 3) * (CELL + GAP) + CELL / 2, TOP + (i / 3 | 0) * (CELL + GAP) + CELL / 2];
 function box(x, y, w, h, r, fill, line, width = 6) {
@@ -160,26 +160,30 @@ function draw() {
   if (e && e.type === 'move') { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); hx = a + (c - a) * ease; hy = b + (d - b) * ease - 60 * bump; }
   if (e && e.type === 'strike') { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); hx = a + (c - a) * .22 * bump; hy = b + (d - b) * .22 * bump; }
   if (shown.armed) { disc(hx, hy, 130, 'rgba(95,196,232,.35)'); }
-  g.save(); g.translate(hx, hy); if (shown.state === 'lost') g.rotate(Math.PI / 2); ART.hero(0, 6); g.restore();
+  drawHero(hx, hy);
   if (e && e.type === 'strike' && e.frozen) { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); icon(SNOW, [0, 0, 16], (a + c) / 2, (b + d) / 2, 190 * bump + 1, '#bfe9ff'); }
   if (e && e.type === 'heal') { const [x, y] = cellXY(e.at); g.globalAlpha = 1 - k; row(e.n, x, y - 60 - 90 * ease, 46, (a, b) => heart(a, b, 20, true)); g.globalAlpha = 1; }
   drawSide();
 }
+function drawHero(x, y) {
+  g.save(); g.translate(x, y);
+  g.save(); g.translate(0, 2); if (shown.state === 'lost') g.rotate(Math.PI / 2); g.scale(.72, .72); ART.hero(0, 0); g.restore();
+  row(HERO.str, 0, -CELL / 2 + 34, 34, (sx, sy) => sword(sx, sy, 24));
+  for (let k = 0; k < HERO.life; k++) heart((k % 5 - 2) * 46, CELL / 2 - 70 + (k / 5 | 0) * 40, 19, k < shown.life);
+  g.restore();
+}
 function drawSide() {
   box(SIDE, TOP, W - SIDE - 20, H - 2 * TOP, 30, '#2b3347');
-  const cx = SIDE + 240;
-  g.save(); g.translate(cx, 150); g.scale(1.1, 1.1); ART.hero(0, 6); g.restore();
-  for (let k = 0; k < HERO.life; k++) heart(cx + (k % 5 - 2) * 66, 290 + (k / 5 | 0) * 58, 27, k < shown.life);
-  row(HERO.str, cx, 418, 60, (x, y) => sword(x, y, 36));
+  const cx = BUTTON.x;
   if (shown.state === 'play') {
     disc(BUTTON.x, BUTTON.y, BUTTON.r, shown.armed ? '#5fc4e8' : shown.used ? '#3a4256' : '#3d6fa8');
-    if (!shown.used || shown.armed) icon(SNOW, [0, 0, 16], BUTTON.x, BUTTON.y, 150, shown.armed ? '#ffffff' : '#cdeeff');
+    if (!shown.used || shown.armed) icon(SNOW, [0, 0, 16], BUTTON.x, BUTTON.y, 190, shown.armed ? '#ffffff' : '#cdeeff');
   } else {
     disc(BUTTON.x, BUTTON.y, BUTTON.r, '#e8a13a'); icon(AGAIN, [2.05, 2.03, 5.94], BUTTON.x, BUTTON.y, 130, '#2b3347');
     if (shown.state === 'won') { g.save(); g.translate(cx, BUTTON.y - 10); shape([[-90, -130], [-90, -200], [-45, -160], [0, -215], [45, -160], [90, -200], [90, -130]], '#ffc83d'); g.restore(); }
   }
-  for (let k = 0; k < KILLS_FOR_BOSS; k++) disc(cx + (k % 5 - 2) * 52 - 40, 720 + (k / 5 | 0) * 52, 18, k < shown.kills ? '#ffc83d' : '#4a5470');
-  g.save(); g.translate(cx + 160, 800); g.scale(.55, .55); ART.boss(0, 0, false); g.restore();
+  for (let k = 0; k < KILLS_FOR_BOSS; k++) disc(cx + (k % 5 - 2) * 58, 720 + (k / 5 | 0) * 58, 21, k < shown.kills ? '#ffc83d' : '#4a5470');
+  g.save(); g.translate(cx, 560); g.scale(.75, .75); ART.boss(0, 0, false); g.restore();
 }
 
 // SECTION: PLAY -- taps, one animation at a time

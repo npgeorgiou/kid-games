@@ -35,6 +35,7 @@ The open questions at the end of `design.md`.
 
 ## Task list
 
+- Owner picks new tile kinds (the grid has only monsters and healing).
 - Owner tries the rough version with the child; write what it shows into "Prototype results".
 - Collision passive: the owner wants stats on the edges of the grid; ask which stat (one effect changes one thing, and Ascendants already has strength on edges).
 - How many monster families are on the grid per level: the owner said "found in play" and set it aside; sources so far: Slay the Spire draws its first 3 fights of an act from an easy pool and the rest from a hard pool; Into the Breach asks for 5 or 7 kills and has about 7 enemies on the board; Claude's idea: 6, 8, 10 kills with 1, 2, 3 families.

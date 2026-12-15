@@ -121,7 +121,17 @@ def f_scenes(br):   # each monster's ability on a set board
     scene('heal,boss,heal,heal,hero,heal,heal,heal,heal', 'a survivor stays and keeps its damage',
           lambda q, b: (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 5 and a['hero']['life'] == 9)(tap(q, b['cells'][1])))
 
-FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes}
+RED = '''([x0, y0, x1, y1]) => { const c = document.querySelector('canvas'), d = c.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
+  let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 215 && d[i + 1] < 90 && d[i + 2] < 100) n++; return n; }'''
+
+def f_hero_tile(br):   # his life and swords are on his own tile, and he is drawn once: nothing of him at the side
+    q = open_page(br, 'board=heal,drummer,heal,drummer,hero,drummer,heal,drummer,heal'); b = look(q)
+    c, side = b['cells'][4], b['button']
+    on_tile = q.evaluate(RED, [int(c['x']) - 140, int(c['y']) + 60, int(c['x']) + 140, int(c['y']) + 145])
+    at_side = q.evaluate(RED, [int(side['x']) - 150, 0, int(side['x']) + 150, int(side['y']) - 120])
+    report(on_tile > 1500 and at_side == 0, 'life on his tile, no second hero at the side', 'tile %d, side %d' % (on_tile, at_side)); q.close()
+
+FLOWS = {'hero_tile': f_hero_tile, 'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes}
 def run(names=()):
     with sync_playwright() as p:
         br = p.chromium.launch()
