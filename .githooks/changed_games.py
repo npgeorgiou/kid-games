@@ -31,7 +31,7 @@ def start_commit(base):
 def changed_files(base):
     start = start_commit(base)
     if start is None: return None
-    return subprocess.run(['git', 'diff', '--name-only', start, 'HEAD'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    return subprocess.run(['git', 'diff', '--name-only', '-z', start, 'HEAD'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\0')[:-1]  # -z: names with spaces stay whole
 
 
 def touched_games(base):
