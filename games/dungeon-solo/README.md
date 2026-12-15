@@ -14,6 +14,7 @@ Not built. The design is in `design.md` (Status: draft).
 | `WARNINGS.md` | Traps as instructions |
 | `hero-brief.md` | Everything a fresh agent needs to write hero ideas for the 12 factions |
 | `hero-options.md` | The 12 heroes: current ideas, Claude's new ideas and the fresh agent's ideas, to pick from |
+| `enemy-item-options.md` | Enemies per level, enemy families and the two item kinds, to pick from |
 | `hero-agent-notes.md` | The fresh agent's full answer with evidence and doubts |
 
 Abilities come from Three Bases: read `docs/three-bases-source.md` first.
