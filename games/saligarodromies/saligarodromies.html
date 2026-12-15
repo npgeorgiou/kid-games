@@ -971,8 +971,8 @@ const onTile = kind => kind === 'stream' || kind === 'gap';   // the obstacle is
 // speed for every level, still a race between the two players; level 6 has two obstacles, level 7 three, level 8 three.
 const LEVELS = [
   { obstacles: [] },
-  { obstacles: [['bird', 10, 3], ['bird', 15, 3]] },
-  { obstacles: [['bird', 5, 4], ['stream', 10, 4]] },
+  { obstacles: [['bird', 9, 3], ['bird', 14, 3]] },
+  { obstacles: [['bird', 4, 3], ['stream', 9, 4]] },
   { obstacles: [['gap', 8, 3], ['bird', 14, 3], ['stream', 20, 3]] },
   { obstacles: [['bird', 8, 3], ['frog', 14, 4], ['stream', 20, 4]] },
   { obstacles: [['gap', 8, 3], ['stream', 13, 4]], pictures: RESOURCES, chase: true },
@@ -1055,7 +1055,7 @@ function standAt(ctx, picture, set, band, x, y, size) {   // an animal's picture
 const HEADINGS = 9;   // pictures of each snail from heading up-right (0) through right to down-right (8)
 const SKIN = {
   tile(ctx, x, y, s, colour, picture, lifted) {   // colour -1: a picture only, white on a dark grey tile (owner: a picture reads the same on every tile)
-    const r = s * 0.2, m = s * 0.06, back = colour >= 0 ? COLOURS[colour] : '#4d5056';
+    const r = s * 0.2, m = s * 0.06, back = colour >= 0 ? COLOURS[colour] : '#5f636b';
     ctx.save();
     ctx.translate(x + s / 2, y + s / 2);
     if (lifted) ctx.scale(1.08, 1.08);
@@ -1642,15 +1642,17 @@ function drawResource(i, x, y, size, grey = false) {   // a disc in the resource
 // What an obstacle wants is marked on each player's lane (owner): a vertical stack of five grey spots standing on the
 // ground in front of the obstacle, the first on the floor where it stands and the rest above it, each turning to its
 // colour as one of what he collected lands on it.
-function markLayout(o, p) {   // where an obstacle's stack stands on a lane (owner): the two lanes' stacks never cover each other (each is moved
-  // a little away from the other lane's, which matters where the lanes meet at a turn), and a stack that would leave the
-  // top of the screen is drawn smaller to fit
-  const x0 = obstacleX(o, p), ground = laneY(p, x0), size = L.cell * MARK_SIZE, pitch = L.cell * MARK_PITCH;
-  const other = game.lanes[1 - p].obstacles.find(q => q.tile === o.tile), ox = other ? obstacleX(other, 1 - p) : x0, away = ox < x0 ? 1 : ox > x0 ? -1 : (p === 0 ? -1 : 1);
-  const x = Math.min(W - size, Math.max(size, x0 + away * size * 0.65));
-  const dev = document.getElementById('dev').getBoundingClientRect(), covered = x < 90 || Math.abs(x - W / 2) < 50 || (dev.width > 0 && x > dev.left - size && x < dev.right + size);   // the home and pause buttons and the dev bar lie over the top of the track
-  const fit = Math.max(0.4, Math.min(1, (ground - (covered ? 84 : 6)) / ((o.need - 1) * pitch + size / 2)));
-  return { x, ground, size: size * fit, pitch: pitch * fit };
+function markLayout(o, p) {   // where an obstacle's stack stands: centred on its own tile (owner). Every mark of a level has the same size (owner):
+  // it is only made smaller, for all of them alike, when the tallest stack would leave the top of the screen or go under the buttons
+  const size = L.cell * MARK_SIZE, pitch = L.cell * MARK_PITCH, dev = document.getElementById('dev').getBoundingClientRect();
+  let fit = 1;
+  for (const lane of [0, 1]) for (const q of game.lanes[lane].obstacles) {
+    const x = obstacleX(q, lane), covered = x < 90 || Math.abs(x - W / 2) < 50 || (dev.width > 0 && x > dev.left - size && x < dev.right + size);   // the home and pause buttons and the dev bar lie over the top of the track
+    fit = Math.min(fit, (laneY(lane, x) - (covered ? 84 : 6)) / ((q.need - 1) * pitch + size / 2));
+  }
+  fit = Math.max(0.4, fit);
+  const x0 = obstacleX(o, p);
+  return { x: x0, ground: laneY(p, x0), size: size * fit, pitch: pitch * fit };
 }
 function markSpot(o, p, k) {   // spot k (0 on the floor .. need-1 the top)
   const m = markLayout(o, p);
