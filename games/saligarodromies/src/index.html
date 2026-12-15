@@ -205,7 +205,7 @@ const SKIN = {
     const diamond = (x, y, k) => { g.beginPath(); g.moveTo(x, y - h * k / 2); g.lineTo(x + w * k / 2, y); g.lineTo(x, y + h * k / 2); g.lineTo(x - w * k / 2, y); g.closePath(); };
     g.save(); g.beginPath(); g.rect(0, 0, W, L.pathH); g.clip();
     // the owner's tiles (art/tiles/, top faces cut square, drawn flat on the grid): the track is dirt 1 and dirt 4 turned at random, a turn of the track is dirt 2
-    // turned so its grass lies in the outer corner, the meadow is grass 6 further than 3 tiles from the track and the other grasses at random nearer
+    // turned so its grass lies in the outer corner, the meadow is grass 6 at 3 tiles or more from the track and the other grasses at random nearer
     const SQ = 128, noise = (c, r, k) => { const v = Math.sin(c * 127.1 + r * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
     const trackOf = (c, r) => [0, 1].find(p => r === zig(c) + (p ? 0 : 2) && c >= cellCol(0, p) && c <= cellCol(TILES - 1, p));
     const isTrack = (c, r) => trackOf(c, r) !== undefined;
@@ -214,7 +214,7 @@ const SKIN = {
       g.save(); g.transform(w / (2 * SQ), h / (2 * SQ), -w / (2 * SQ), h / (2 * SQ), x, y - h / 2);
       g.translate(SQ / 2, SQ / 2); g.rotate(turns * Math.PI / 2); g.scale(1.02, 1.02); g.translate(-SQ / 2, -SQ / 2); g.drawImage(picture, 0, 0, SQ, SQ); g.restore();
     };
-    const near = (c, r) => { for (let dc = -7; dc <= 7; dc++) for (let dr = -7; dr <= 7; dr++) if ((dc + dr) % 2 === 0 && isTrack(c + dc, r + dr) && Math.max(Math.abs(dc + dr), Math.abs(dc - dr)) / 2 <= 3) return true; return false; };
+    const near = (c, r) => { for (let dc = -7; dc <= 7; dc++) for (let dr = -7; dr <= 7; dr++) if ((dc + dr) % 2 === 0 && isTrack(c + dc, r + dr) && Math.max(Math.abs(dc + dr), Math.abs(dc - dr)) / 2 < 3) return true; return false; };
     const SIDES = [[1, -1], [1, 1], [-1, 1], [-1, -1]];   // the four edges of a diamond: up-right, down-right, down-left, up-left
     const GRASSES = [1, 2, 3, 4, 5, 7, 8, 9, 10];
     for (const pass of ['meadow', 'track']) for (let r = -6; r <= 12; r++) for (let c = first; c <= last; c++) {
@@ -223,8 +223,11 @@ const SKIN = {
       if (track !== (pass === 'track')) continue;
       if (!track) put(near(c, r) ? 'grass' + GRASSES[Math.floor(noise(c, r, 1) * GRASSES.length)] : 'grass6', x, y, 0);
       else {
-        const open = SIDES.map(([dc, dr]) => !isTrack(c + dc, r + dr)), corner = open.filter(Boolean).length === 2 ? [0, 1, 2, 3].find(i => open[i] && open[(i + 1) % 4]) : undefined;   // a turn: two neighbouring edges open; its outer corner is the vertex between them
+        const open = SIDES.map(([dc, dr]) => !isTrack(c + dc, r + dr)), ends = c === cellCol(0, lane) || c === cellCol(TILES - 1, lane);   // the start and the finish are never a turn
+        const corner = !ends && open.filter(Boolean).length === 2 ? [0, 1, 2, 3].find(i => open[i] && open[(i + 1) % 4]) : undefined;   // a turn: two neighbouring edges open; its outer corner is the vertex between them
+        const inner = !ends && !open.some(Boolean) ? [[2, 0], [0, 2], [-2, 0], [0, -2]].findIndex(([dc, dr]) => !isTrack(c + dc, r + dr)) : -1;   // the other bend: all four edges on the track, a corner point of the tile open to the meadow
         if (corner !== undefined) put('dirt2', x, y, [1, 2, 3, 0][corner]);   // the picture's grass is at its top corner: a quarter turn each time the open corner goes round (right, bottom, left, top)
+        else if (inner >= 0) put('extra', x, y, [1, 2, 3, 0][inner]);   // mostly grass: its grass lies at the open corner
         else put(noise(c, r, 2) < 0.5 ? 'dirt1' : 'dirt4', x, y, Math.floor(noise(c, r, 3) * 4));
       }
       if (track && c === cellCol(TILES - 1, lane)) for (const [dx, dy, dark] of [[0, -h / 4, 1], [w / 4, 0, 0], [0, h / 4, 1], [-w / 4, 0, 0]]) { diamond(x + dx, y + dy, 0.5); g.fillStyle = dark ? '#222' : '#fff'; g.fill(); }   // the finish
