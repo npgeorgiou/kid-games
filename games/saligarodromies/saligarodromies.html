@@ -960,7 +960,6 @@ const LIGHT_MS = 1000, READY_MS = 5 * LIGHT_MS;   // the start lights (owner): e
 const MARK_SIZE = 0.30, MARK_PITCH = 0.325;   // one size for every ticket mark in every level (owner); the obstacles stand where the tallest stack fits under the top of the screen
 const NITRO = 10;   // the spots a nitro sends the snail at once (owner)
 const NITRO_MS = 450;   // how long the nitro dash takes
-const CROSS = SPOTS + 1;  // a puddle or a gap is one tile: the raft or the bridge takes the snail from the spot before it to the spot after (owner)
 const WANTED = { bird: 'strawberry', stream: 'leaf', gap: 'stick', frog: 'worm' };   // what each obstacle takes (owner)
 const onTile = kind => kind === 'stream' || kind === 'gap';   // the obstacle is the tile itself: water, or ground that is missing
 // each level's obstacles: [what, the tile of the lane it stands on (the same for both lanes), how many of its resource it
@@ -987,7 +986,7 @@ let level = LEVELS[0];   // the level being played
 const HOE = { on: false, at: 64, up: 2600, down: 1800, warn: 500 };   // the gardener's hoe rises and drops across both lanes (owner: something that falls and lifts)
 // the chasing chicken: it sets off from one tile before the start this long after go, then follows the track at this many
 // spots a second, the middle computer's pace (a line of up to 4 every 4.5 s); placeholders, owner to set
-const CHASE = { wait: 5000, pace: 1.3 };   // the chicken: the same speed on every level (owner), spots a second
+const CHASE = { wait: 5000, pace: 1.25 };   // the chicken: the same speed on every level (owner), spots a second
 const PAY_MS = 700;       // what a picture line collects takes this long to fly to the marks
 const COMPUTER = { slow: { every: 6000, longest: 6 }, middle: { every: 4500, longest: 6 }, fast: { every: 3000, longest: 6 } };   // they play the same way and differ only in speed (owner)
 const SPEEDRUN_RATE = 60;   // speedrun: the computer plays both snails and the whole game runs this many times faster
@@ -1352,15 +1351,15 @@ function collect(p, res, from, now) {
 }
 const waitingAt = p => game.lanes[p].obstacles.find(o => o.paidAt === null && o.at === game.snails[p].steps) || null;
 function pass(p, o, now) {
-  // a stream or a gap: the leaf raft or the bridge takes the snail across at once; an animal: it flies or hops away,
-  // then the snail goes on; both once the last of what it wants has landed on its marks
+  // paying only lets the snail pass (owner); it never carries it. A stream or a gap: the bridge appears (the leaf comes under the snail
+  // when it is on the water) and the snail walks across with its own lines; an animal flies or hops away, then the snail goes on;
+  // both once the last of what it wants has landed on its marks
   const snail = game.snails[p], delay = Math.max(0, o.fullAt - now) / 1000; o.paidAt = now;
+  snail.held = true;
   if (onTile(o.kind)) {
-    snail.steps = Math.max(snail.steps, o.at + CROSS); snail.carried = o.kind;
-    gsap.to(o, { gone: 1, duration: 0.3, delay });   // the raft or the bridge appears
-    gsap.fromTo(snail, { shown: o.at }, { shown: o.at + CROSS, duration: o.kind === 'stream' ? 1.2 : 0.6, delay: delay + 0.3, ease: 'power2.inOut', onComplete: () => { snail.carried = null; } });
+    gsap.to(o, { gone: 1, duration: 0.3, delay });   // the bridge appears
+    gsap.delayedCall(delay + 0.3, () => { snail.held = false; });
   } else {
-    snail.held = true;
     gsap.to(o, { gone: 1, duration: 1.6, delay, ease: 'power1.in' });
     gsap.delayedCall(delay + 0.8, () => { snail.held = false; });   // on as soon as it is clear of the lane
   }
@@ -1385,7 +1384,7 @@ function nitro(p, now) {
   column.forEach((t, k) => { const at = nitroCentre(p, k); popTile({ x: at.x, y: at.y, colour: t.colour, picture: t.picture, gem: t.gem }); });
   column.length = 0;
   moveSnail(p, NITRO, now);
-  if (snail.carried || snail.held) return;
+  if (snail.held) return;
   snail.nitro = true; play('reset');
   gsap.to(snail, { shown: snail.steps, duration: NITRO_MS / 1000, ease: 'power3.in', onComplete: () => { snail.nitro = false; } });
 }
@@ -1556,7 +1555,7 @@ function startRace(mode, speed, n) {
   gsap.globalTimeline.timeScale(rate);
   game = { rate, state: 'ready', readyAt: now, boards: [newBoard(), newBoard()], humans: { two: [0, 1], computer: [0], speedrun: [] }[mode],
            computers: { two: [], computer: [1], speedrun: [0, 1] }[mode].map(p => ({ p, ...COMPUTER[speed], nextAt: 0, plan: null, rest: [N - 1, Math.floor(N / 2)], hand: null })), melting: [],
-           snails: [0, 1].map(() => ({ steps: 0, shown: 0, carried: null, held: false, nitro: false })), mode, speed, n, winners: null, soundsAt: [], flying: [],
+           snails: [0, 1].map(() => ({ steps: 0, shown: 0, held: false, nitro: false })), mode, speed, n, winners: null, soundsAt: [], flying: [],
            lanes: [0, 1].map(() => ({ nitro: [], obstacles: level.obstacles.map(o => ({ ...o, got: 0, fullAt: 0, paidAt: null, gone: 0 })) })),
            hoeStart: now + READY_MS, hoeThudAt: now + READY_MS + HOE.up, chaseFrom: now + READY_MS + CHASE.wait, chaser: -SPOTS, eaten: null };
   [1, 2, 3].forEach(i => playAt('light', now + i * LIGHT_MS)); playAt('go', now + 4 * LIGHT_MS);   // a tick as each dot fills, the bell as the dots turn green (drawReady)
@@ -1625,7 +1624,7 @@ function snailDrawing(p, now) {
     const lean = (laneY(p, x + d) - laneY(p, x - d)) / (2 * d);   // -0.5 up-right .. 0.5 down-right
     const moving = Math.abs(s.steps - s.shown) > 0.05;
     if (s.nitro) { const bx = pathX(Math.max(0, s.shown - NITRO * 0.6), p); SKIN.nitroFlame(ctx, x, y, bx, laneY(p, bx), L.snail, now); }
-    SKIN.snail(ctx, x, y, L.snail, PLAYER[p].snail, moving && !s.carried ? now / 90 : 0, Math.round((lean + 0.5) * (HEADINGS - 1)));
+    SKIN.snail(ctx, x, y, L.snail, PLAYER[p].snail, moving ? now / 90 : 0, Math.round((lean + 0.5) * (HEADINGS - 1)));
   } };
 }
 const discs = new Map();   // each resource disc is painted once per size and then copied (docs/tech.md: cached layer)
@@ -1742,7 +1741,7 @@ function update(now) {   // one game frame
   for (const c of game.computers) if (game.state === 'race') runComputer(c, now);
   if (HOE.on && game.state === 'race' && now >= game.hoeThudAt) { play('thud'); game.hoeThudAt += hoeCycle(); }
   if (game.state === 'race' || game.state === 'ready') game.soundsAt = game.soundsAt.filter(x => now < x.at || (play(x.name), false));
-  for (const s of game.snails) if (!s.carried && !s.held && !s.nitro) s.shown = Math.min(s.steps, s.shown + Math.max((s.steps - s.shown) * 0.08, 0.02));
+  for (const s of game.snails) if (!s.held && !s.nitro) s.shown = Math.min(s.steps, s.shown + Math.max((s.steps - s.shown) * 0.08, 0.02));
   if (game.state === 'race') {   // a race is won by the first snail home
     const home = [0, 1].filter(p => game.snails[p].shown >= STEPS);
     if (home.length) finish(home.slice(0, 1));
