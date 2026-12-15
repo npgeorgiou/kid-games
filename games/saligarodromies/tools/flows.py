@@ -43,7 +43,7 @@ def brought(q):   # what the level on screen brings: tile pictures, obstacles
     return q.evaluate("()=>[[...new Set(game.boards[0].grid.flat().map(t=>t.picture).filter(i=>i>=0).map(i=>RESOURCES[i]))].sort(), game.lanes[0].obstacles.map(o=>o.kind)]")
 
 def wanted(level):   # tile pictures and obstacles of level 0..7 (levels 6 to 8, the chase: every picture)
-    kinds = [[], ['bird', 'bird'], ['bird', 'stream'], ['bird', 'stream', 'gap'], ['bird', 'stream', 'gap', 'frog'], [], ['bird', 'stream'], ['bird', 'stream', 'gap', 'frog']][level]
+    kinds = [[], ['bird', 'bird'], ['bird', 'stream'], ['gap', 'bird', 'stream'], ['bird', 'frog', 'stream'], ['gap', 'stream'], ['frog', 'stream', 'bird'], ['bird', 'gap', 'frog']][level]
     pictures = {{'bird': 'strawberry', 'stream': 'leaf', 'gap': 'stick', 'frog': 'worm'}[k] for k in kinds} if level < 5 else {'leaf', 'stick', 'strawberry', 'worm'}
     return [sorted(pictures), kinds]
 
@@ -98,8 +98,8 @@ def f_levels(q):
     tap(q, 0); seen = brought(q); report('f_levels', seen == wanted(0), 'replay stays on level 1', seen)
     for level in range(1, 8):
         finished(q); tap(q, 1); seen = brought(q); report('f_levels', seen == wanted(level), 'next: level %d' % (level + 1), seen)
-        n = finished(q); winners, passed = q.evaluate("()=>[game.winners, game.winners.every(p=>game.lanes[p].obstacles.every(o=>o.paidAt!==null))]")
-        report('f_levels', passed and len(winners) == 1 and n == (1 if level == 7 else 2), 'level %d: the winners got past everything' % (level + 1), [n, winners, passed])
+        n = finished(q); winners, passed = q.evaluate("()=>[game.winners, game.eaten !== null || game.winners.every(p=>game.lanes[p].obstacles.every(o=>o.paidAt!==null))]")
+        report('f_levels', passed and len(winners) == 1 and n == (1 if level == 7 else 2), 'level %d: the winner got past everything, or the chicken ate the other snail' % (level + 1), [n, winners, passed])
 
 def f_dots(q):
     """Every tile of a lane, from its first to its last, has the same dots in the same places between its dividers."""
@@ -131,18 +131,20 @@ def f_nitro(q):
     report('f_nitro', after == steps + nitro and left == 0, 'a tap on the golden column: %d spots at once, the column spent' % nitro, [steps, after, left])
 
 def f_marks(q):
-    """A picture line's resources fly to the marks beside the next obstacle that wants them; a colour line gives none."""
+    """A picture line's resources fly to the marks of the next obstacle on the track when it wants them; a colour line gives none."""
     q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
     q.locator('#dev button').nth(4).dispatch_event('pointerdown')
     q.wait_for_function("()=>game.state==='race'", timeout=9000, polling=50); settled(q)
     G[0] = grid(q); res = q.evaluate("()=>RESOURCES")
-    line = find_line(G[0], 2, lambda line: shared(G[0], line) == ['picture'])
+    first = q.evaluate("()=>game.lanes[0].obstacles[0].wants")
+    pict = lambda line: res[[G[0][r][c][1] for r, c in line if not G[0][r][c][3]][0]]
+    line = find_line(G[0], 2, lambda line: shared(G[0], line) == ['picture'] and pict(line) == first)
     before = q.evaluate("()=>game.lanes[0].obstacles.map(o=>o.got)")
     draw(q, line); settled(q)
     pic = res[[G[0][r][c][1] for r, c in line if not G[0][r][c][3]][0]]
     got, wants = q.evaluate("()=>[game.lanes[0].obstacles.map(o=>o.got), game.lanes[0].obstacles.map(o=>o.wants)]")
-    want = [b + (2 if w == pic and k == wants.index(pic) else 0) for k, (b, w) in enumerate(zip(before, wants))]
-    report('f_marks', got == want, 'two %s on the marks of the first obstacle that wants them' % pic, got)
+    want = [b + (2 if k == 0 and w == pic else 0) for k, (b, w) in enumerate(zip(before, wants))]
+    report('f_marks', got == want, 'two %s on the marks of the next obstacle, which wants them' % pic, got)
     G[0] = grid(q); line = find_line(G[0], 2, lambda line: shared(G[0], line) == ['colour'])
     draw(q, line); settled(q)
     report('f_marks', q.evaluate("()=>game.lanes[0].obstacles.map(o=>o.got)") == got, 'a colour line gives nothing', None)
