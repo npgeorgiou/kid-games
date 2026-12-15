@@ -106,8 +106,10 @@
     const src = music.createBufferSource(), gain = music.createGain();
     src.buffer = buf; src.loop = true; gain.gain.value = MUSIC_VOLUME; src.connect(gain).connect(music.destination); src.start();
   }).catch(() => {});
-  const wake = () => { if (music.state === 'suspended') music.resume(); else removeEventListener('pointerdown', wake, true); };  // a browser lets sound start only after a first touch
-  addEventListener('pointerdown', wake, true); wake();
+  // a browser lets sound start only after a gesture, and a finger touching down is not one (lifting it is): so every kind of finish of a touch, a click or a key tries, until it runs
+  const WAKERS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  const wake = () => { if (music.state === 'running') WAKERS.forEach(w => removeEventListener(w, wake, true)); else music.resume().catch(() => {}); };
+  WAKERS.forEach(w => addEventListener(w, wake, true)); music.addEventListener('statechange', wake); wake();
   // 1. A tap answers on touch, not on release (children hold the finger down); a second touch does nothing.
   // 2. The game's file is downloaded from the repo on GitHub, so this page works as a single file on its own.
   // 3. The downloaded game replaces this page in the same tab (document.write).
