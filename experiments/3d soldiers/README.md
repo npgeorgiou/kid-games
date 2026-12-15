@@ -8,7 +8,7 @@ Experiment: one animated Greek phalanx soldier (19 bones, 496 triangles, 15 clip
 - `phalanx_viewer.html` -- one soldier, a button per clip, a Demo button.
 - `charge_test_500.html` -- 500 soldiers, 8 ranks deep: stand, charge, stop.
 - `phalanx_formation_test.html` -- 500 soldiers with spacing and rank sliders; click the ground to send the army there.
-- `style_lab.html` -- the soldier reshaped as one whole body (head, legs, chest, thickness, hunch sliders) beside the original, with ink-outline drawing style; downloads the reshaped soldier as a glb with all 15 clips.
+- `style_lab.html` -- the soldier restyled as one whole shape (every triangle split once, whole surface smoothed and inflated), skin reduced to a few editable flat colours, toon shading and ink outline, beside the original; downloads the restyled soldier as a glb with all 15 clips.
 - `build/` -- `embed.py` fills `style_lab_template.html` into `style_lab.html`; `merge.py` joins the 15 single-clip glb files; `*_template.html` are the pages before the model and texture are embedded; `texture.png` is the skin.
 - `reference/` -- 3 reduced style images for the target look: chunky flat-shaded characters, big simple shapes, dark outlines (1), soft pastel battle scene with tiny faceless soldiers (2), shield wall with round shields (3).
 
