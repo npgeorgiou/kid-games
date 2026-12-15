@@ -1,0 +1,130 @@
+# Flow tests: what he does, in the running game, by tapping only. The page is only read (window.look: what is drawn and where).
+# The expected numbers are his approved rules, written out here again: after every tap the board is checked against them.
+import pathlib, random
+from playwright.sync_api import sync_playwright
+GAME = pathlib.Path(__file__).resolve().parent.parent / 'dungeon-solo.html'
+SCREEN = {'width': 1920, 'height': 980}   # the page's size on his screen
+BASE = {'spearman': (3, 1), 'bearer': (3, 1), 'rank': (3, 1), 'captain': (3, 1), 'drummer': (2, 0), 'boss': (8, 2)}   # life, strength
+LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]]
+NOW = ['']
+def report(ok, name, seen=''): print('%-4s [%s] %-52s %s' % ('PASS' if ok else 'FAIL', NOW[0], name, seen))
+def near(i): return [j for j in range(9) if abs(i//3 - j//3) + abs(i%3 - j%3) == 1]
+def monster(b, i): return b['tiles'][i] is not None and b['tiles'][i]['kind'] != 'heal'
+def strength(b, i):
+    k = b['tiles'][i]['kind']; bonus = sum(monster(b, j) and b['tiles'][j]['kind'] == 'drummer' for j in near(i))
+    if k == 'spearman': bonus += min(2, sum(monster(b, j) for j in near(i)))
+    if k == 'captain' and all(monster(b, j) for j in near(i) if j != b['hero']['cell']): bonus += 2
+    if k in ('rank', 'boss') and any(i in l and all(monster(b, c) for c in l) for l in LINES): bonus += 1
+    return BASE[k][1] + min(2, bonus)
+def hurt(b, i): return max(1, 3 - (b['tiles'][i]['kind'] in ('bearer', 'boss') and any(monster(b, j) for j in near(i))))
+
+def look(q): return q.evaluate('look()')
+def settle(q): q.wait_for_function('!look().busy', timeout=8000, polling=10); return look(q)
+def tap(q, p): q.mouse.click(p['x'], p['y']); return settle(q)
+def open_page(browser, query):
+    q = browser.new_page(viewport=SCREEN); q.errors = []; q.on('pageerror', lambda e: q.errors.append(str(e)))
+    q.goto(GAME.as_uri() + '?speed=40&' + query); q.wait_for_function('window.look'); return q
+
+def wrong(b, a, to):   # what a tap on the neighbour `to` got wrong, going from board b to board a
+    t, hero, out = b['tiles'][to], b['hero'], []
+    life, moved = hero['life'], True
+    if t['kind'] == 'heal': life = min(10, life + 3)
+    else:
+        life = max(0, life - (0 if hero['armed'] else strength(b, to)))
+        left = max(0, t['life'] - hurt(b, to))
+        if life == 0:
+            return [] if a['state'] == 'lost' else ['no loss at 0 life']
+        moved = left == 0
+        if not moved and (a['tiles'][to] is None or a['tiles'][to]['life'] != left): out.append('survivor life %s, expected %d' % (a['tiles'][to], left))
+    won = moved and t['kind'] == 'boss'
+    kills = b['kills'] + (moved and t['kind'] not in ('heal', 'boss'))
+    if not won: life = min(10, life + 1)
+    if a['hero']['life'] != life: out.append('life %d, expected %d' % (a['hero']['life'], life))
+    if a['hero']['cell'] != (to if moved else hero['cell']): out.append('hero on the wrong tile')
+    if a['kills'] != kills: out.append('kills %d, expected %d' % (a['kills'], kills))
+    if a['state'] != ('won' if won else 'play'): out.append('state ' + a['state'])
+    if a['hero']['armed'] and t['kind'] != 'heal': out.append('freeze still on after a fight')
+    for i in range(9):
+        if i in (to, hero['cell']): continue
+        was, now = b['tiles'][i], a['tiles'][i]
+        if (was['kind'], was.get('life')) != (now['kind'], now.get('life')): out.append('tile %d changed' % i)
+    if moved and not won:
+        new = a['tiles'][hero['cell']]
+        if new is None: out.append('tile left behind not refilled')
+        elif new['kind'] != 'heal' and new['life'] != BASE[new['kind']][0]: out.append('new tile wounded')
+        if kills == 20 and b['kills'] == 19 and new['kind'] != 'boss': out.append('no boss after 20 kills')
+        if new and new['kind'] == 'boss' and kills < 20: out.append('boss too early')
+    for i in range(9):
+        if monster(a, i) and a['state'] == 'play' and a['tiles'][i]['str'] != strength(a, i): out.append('swords on tile %d: %d, expected %d' % (i, a['tiles'][i]['str'], strength(a, i)))
+    return out
+
+def sensible(b):   # which neighbour a careful player takes
+    h = b['hero']; boss = next((i for i in range(9) if b['tiles'][i] and b['tiles'][i]['kind'] == 'boss'), None)
+    def score(j):
+        t = b['tiles'][j]
+        if t['kind'] == 'heal': return 2.0 * min(3, 10 - h['life']) - 1 + (8 if boss is not None and j in near(boss) else 0)
+        st = 0 if h['armed'] else strength(b, j)
+        if st >= h['life']: return -100
+        kill = t['life'] <= hurt(b, j); v = (6 if kill else 1) - (2 if h['life'] > 6 else 4) * st
+        if boss is not None:
+            if j == boss: v += 30 if h['life'] > st + 1 else 0
+            elif kill and j in near(boss): v += 8
+        return v
+    return max(near(h['cell']), key=score)
+
+def play(q, choose, use_button=True):   # play on until the game ends; returns (end board, rule breaks, boss seen)
+    b, bad, boss = look(q), [], False
+    for _ in range(300):
+        if b['state'] != 'play': break
+        to = choose(b); t = b['tiles'][to]
+        if use_button and not b['hero']['used'] and t['kind'] != 'heal' and (strength(b, to) >= 3 or t['kind'] == 'boss'):
+            b = tap(q, b['button']); 
+            if not b['hero']['armed']: bad.append('button did not arm')
+        a = tap(q, b['cells'][to]); bad += wrong(b, a, to); b = a
+        boss = boss or any(x and x['kind'] == 'boss' for x in b['tiles'])
+    return b, bad, boss
+
+def f_whole_game(br):
+    for seed in range(1, 30):   # careful play to a win
+        q = open_page(br, 'seed=%d' % seed); end, bad, boss = play(q, sensible)
+        if end['state'] == 'won' or bad: break
+        q.close()
+    report(not bad and end['state'] == 'won' and boss and end['kills'] >= 20, 'careful play: rules hold, boss after 20, win', 'seed %d, %s' % (seed, bad[:3] or end['state']))
+    again = tap(q, end['button'])
+    report(again['state'] == 'play' and again['hero']['life'] == 10 and again['kills'] == 0 and not again['hero']['used'], 'one tap starts again after a win')
+    report(not q.errors, 'no page errors', q.errors[:2])
+
+def f_random_play(br):
+    rng = random.Random(7); bad, lost = [], None
+    for seed in range(1, 5):
+        q = open_page(br, 'seed=%d' % seed); end, b, _ = play(q, lambda x: rng.choice(near(x['hero']['cell']))); bad += b
+        if end['state'] == 'lost': lost = (q, end)
+    report(not bad, 'random taps: every rule holds after every tap', bad[:3])
+    q, end = lost
+    still = tap(q, end['cells'][near(end['hero']['cell'])[0]])
+    again = tap(q, end['button'])
+    report(still == end and again['state'] == 'play' and again['hero']['life'] == 10, 'after losing only the restart button works, in one tap')
+
+def f_scenes(br):   # each monster's ability on a set board
+    def scene(board, name, check, extra=''):
+        q = open_page(br, 'board=' + board + extra); b = look(q); report(check(q, b), name, ''); q.close()
+    st = lambda b, i: b['tiles'][i]['str']
+    scene('spearman,drummer,heal,heal,hero,heal,heal,heal,heal', 'spearman and drummer together give at most 2 more', lambda q, b: st(b, 0) == 3 and st(b, 1) == 0)
+    scene('rank,drummer,bearer,heal,hero,heal,heal,heal,heal', 'full row: rank captain +1, plus the drummer', lambda q, b: st(b, 0) == 3)
+    scene('captain,drummer,heal,spearman,hero,heal,heal,heal,heal', 'captain with monsters all round: at most +2', lambda q, b: st(b, 0) == 3)
+    scene('heal,bearer,drummer,heal,hero,heal,heal,heal,heal', 'shield bearer beside its family takes 1 less',
+          lambda q, b: b['tiles'][1]['guard'] and tap(q, b['cells'][1])['tiles'][1]['life'] == 1)
+    scene('heal,bearer,heal,heal,hero,heal,heal,heal,heal', 'shield bearer alone takes it all',
+          lambda q, b: not b['tiles'][1]['guard'] and tap(q, b['cells'][1])['hero']['cell'] == 1 and look(q)['kills'] == 1)
+    scene('heal,spearman,drummer,heal,hero,heal,heal,heal,heal', 'the freeze button: that monster does no damage',
+          lambda q, b: (tap(q, b['button'])['hero']['armed']) and tap(q, b['cells'][1])['hero']['life'] == 6, '&life=5')
+    scene('heal,boss,heal,heal,hero,heal,heal,heal,heal', 'a survivor stays and keeps its damage',
+          lambda q, b: (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 5 and a['hero']['life'] == 9)(tap(q, b['cells'][1])))
+
+FLOWS = {'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes}
+def run(names=()):
+    with sync_playwright() as p:
+        br = p.chromium.launch()
+        for n in names or FLOWS:
+            NOW[0] = n; FLOWS[n](br)
+        br.close()

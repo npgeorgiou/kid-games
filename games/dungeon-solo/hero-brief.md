@@ -10,10 +10,10 @@ The game has 12 heroes, one per Three Bases faction. Each hero has one passive a
 
 Read `games/dungeon-solo/design.md` from the top down to the line "## 3. Completeness check" only. The facts that matter:
 - A 3x3 grid of tiles. The hero stands on one tile and steps up, down, left or right onto a neighbour. No diagonals.
-- A step onto a monster is a fight: hero and monster strike each other at the same time, each with its own strength against the other's defence. Every fight is a step.
+- A step onto a monster is a fight: hero and monster strike each other at the same time, each losing health equal to the other's strength (there is no defence). Every fight is a step.
 - The tile the hero leaves is refilled at once with a fresh random tile. Nothing knows or shows which tile comes next.
 - Tiles never move; they sit and wait. Some killed tiles drop an item; killed tiles pay gold. The sidebar holds 3 items. An item is a passive bonus, or an active used once per level.
-- The hero does not level up. Health, strength, defence and items are in a sidebar with little room. After a fixed number of kills a boss tile appears; killing it ends the level.
+- The hero does not level up. Health, strength and items are in a sidebar with little room. After a fixed number of kills a boss tile appears; killing it ends the level.
 - A touchscreen game for a four-year-old who is very capable: no numerals shown, no frightening content.
 
 ## Hero rules (all must hold)
