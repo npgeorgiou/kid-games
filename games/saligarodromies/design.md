@@ -115,4 +115,3 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 2. Wind: each tile pushes the other snail back 1 step.
 3. Strawberry: each tile leaves a strawberry in its place that joins any line.
 
-- Tiles look (owner): the track is raised blocks of sand with pebbles and soil sides over a meadow with grass tufts and a few flowers; the board tiles are chunky blocks, a lighter top over a darker side, same colours and pictures as before.
