@@ -1,0 +1,8 @@
+# Warnings
+
+- Rooms only: the heroes never walk between rooms.
+- In every round every character acts once, friendly and enemy; there is no energy or supply pool.
+- Every character, enemy too, has exactly 3 abilities, each tied to ranks.
+- There is no stress mechanic.
+- Take only mechanics from Three Bases, never names or wording from it or from other games.
+- Health, strength and loot are shown without numerals.

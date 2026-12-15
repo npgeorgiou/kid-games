@@ -1,0 +1,7 @@
+# Warnings
+
+- The grid holds tiles, never cards; write "tile" everywhere.
+- A step goes up, down, left or right only; the tile left behind is refilled at once; there are no trap tiles.
+- The hero never levels up; gold buys items at the start of the next level.
+- Take only mechanics from Three Bases, never names or wording from it or from other games.
+- Health, strength, defence and gold are shown without numerals.
