@@ -1,0 +1,18 @@
+# 3d soldiers
+
+Experiment: one animated Greek phalanx soldier (19 bones, 496 triangles, 15 clips) and tests with 500 of them.
+
+## Files
+- `phalanx_all.glb` -- the soldier with 15 looping clips, all played in place.
+- `rootmotion.json` -- forward travel per clip, used to move soldiers by the same distance the feet cover.
+- `phalanx_viewer.html` -- one soldier, a button per clip, a Demo button.
+- `charge_test_500.html` -- 500 soldiers, 8 ranks deep: stand, charge, stop.
+- `phalanx_formation_test.html` -- 500 soldiers with spacing and rank sliders; click the ground to send the army there.
+- `build/` -- `merge.py` joins the 15 single-clip glb files; `*_template.html` are the pages before the model and texture are embedded; `texture.png` is the skin.
+
+## Now
+Measured only in software rendering: 3000 draw calls for 500 soldiers (6 parts each).
+
+## Open
+- Merge the 6 parts of a soldier into one to cut draw calls.
+- Check real fps for 500 soldiers on the touchscreen PC.

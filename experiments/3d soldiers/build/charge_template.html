@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>500 soldiers charge test</title>
+<style>
+html,body{margin:0;height:100%;background:#222;overflow:hidden;font:14px sans-serif;color:#eee}
+#hud{position:absolute;left:10px;top:8px;background:#000a;padding:8px 10px;line-height:1.5}
+button{padding:5px 12px;margin-top:4px}
+</style></head><body>
+<div id="hud"><div id="phase"></div><div id="stats"></div><button id="re">Restart</button></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const GLB=b64('__GLB__'), TEX='data:image/png;base64,__TEX__', ROOT=__ROOT__;
+// ---- settings ----
+const COUNT=500, RANKS=8, DX=1.1, DZ=1.7, READY_TIME=3, RUN_TIME=8, FADE=0.2, JITTER=0.4;
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87a7c4);
+const cam=new THREE.PerspectiveCamera(40,1,0.1,1000);
+scene.add(new THREE.AmbientLight(0xffffff,1.7));
+const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(30,60,40);scene.add(dl);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshLambertMaterial({color:0x6d7d4a}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.97;scene.add(ground);
+const grid=new THREE.GridHelper(2000,400,0x55633a,0x5c6b40);grid.position.y=-0.96;scene.add(grid);
+const controls=new OrbitControls(cam,renderer.domElement);
+function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+const curve=(name,t)=>{const c=ROOT[name],T=c.t,Z=c.z,n=T.length,dur=T[n-1];
+  let loops=0;if(t>dur&&name==='run'){loops=Math.floor(t/dur);t-=loops*dur;}
+  if(t<=T[0])return loops*Z[n-1]+Z[0];if(t>=dur)return loops*Z[n-1]+Z[n-1];
+  let i=0;while(T[i+1]<t)i++;const f=(t-T[i])/(T[i+1]-T[i]);return loops*Z[n-1]+Z[i]+(Z[i+1]-Z[i])*f;};
+let soldiers=[],mixers=[],acts={},clips={},phaseName='',tStart=0,centerZ=0;
+const phaseEl=document.getElementById('phase'),statsEl=document.getElementById('stats');
+function setup(g){
+  const tex=new THREE.TextureLoader().load(TEX);tex.flipY=false;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  g.scene.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide,alphaTest:0.5});o.frustumCulled=false;}});
+  g.animations.forEach(c=>clips[c.name]=c);
+  reset(g);
+}
+function reset(g){
+  soldiers.forEach(s=>scene.remove(s.obj));soldiers=[];
+  const perRank=Math.ceil(COUNT/RANKS);
+  for(let i=0;i<COUNT;i++){
+    const r=Math.floor(i/perRank),c=i%perRank;
+    const obj=clone(g.scene);obj.position.set((c-(perRank-1)/2)*DX,0,r*DZ);scene.add(obj);
+    const mx=new THREE.AnimationMixer(obj),a={};
+    for(const n of ['stand ready','stand to run','run','run to stand']){a[n]=mx.clipAction(clips[n]);}
+    a['stand to run'].setLoop(THREE.LoopOnce,1);a['stand to run'].clampWhenFinished=true;
+    a['run to stand'].setLoop(THREE.LoopOnce,1);a['run to stand'].clampWhenFinished=true;
+    a['stand ready'].time=Math.random()*1.5;a['stand ready'].play();
+    soldiers.push({obj,mx,a,state:'ready',cur:'stand ready',delayGo:Math.random()*JITTER,delayStop:Math.random()*JITTER,prevT:0,startZ:obj.position.z});
+  }
+  tStart=performance.now()/1000;phaseName='ready';
+  cam.position.set(60,22,perRank*0.5+40);controls.target.set(0,1,2);controls.update();
+}
+function go(s,name,loop){const a=s.a[name];a.reset();a.enabled=true;a.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);a.clampWhenFinished=!loop;
+  const prev=s.a[s.cur];a.crossFadeFrom(prev,FADE,false);a.play();s.cur=name;s.prevT=0;}
+let g0,last=performance.now(),fpsAcc=0,fpsN=0,fpsShow=0,animMs=0;
+new GLTFLoader().parse(GLB.buffer,'',g=>{g0=g;setup(g);
+  document.getElementById('re').onclick=()=>reset(g0);
+  renderer.setAnimationLoop(frame);},e=>phaseEl.textContent='load error '+e);
+function frame(){
+  const nowT=performance.now(),dt=Math.min((nowT-last)/1000,0.1);last=nowT;
+  const t=nowT/1000-tStart;
+  if(phaseName==='ready'&&t>=READY_TIME)phaseName='charge';
+  if(phaseName==='charge'&&t>=READY_TIME+RUN_TIME)phaseName='stop';
+  const t1=performance.now();
+  let sumZ=0;
+  for(const s of soldiers){
+    if(s.state==='ready'&&phaseName!=='ready'&&t>=READY_TIME+s.delayGo){s.state='s2r';go(s,'stand to run',false);}
+    if(s.state==='s2r'&&s.a['stand to run'].time>=clips['stand to run'].duration-0.02){s.state='run';go(s,'run',true);}
+    if((s.state==='run'||s.state==='s2r')&&phaseName==='stop'&&t>=READY_TIME+RUN_TIME+s.delayStop){s.state='r2s';go(s,'run to stand',false);}
+    if(s.state==='r2s'&&s.a['run to stand'].time>=clips['run to stand'].duration-0.02){s.state='stopped';go(s,'stand ready',true);}
+    s.mx.update(dt);
+    // root motion from the clip that drives movement
+    if(s.state==='s2r'||s.state==='r2s'||s.state==='run'){
+      const nm=s.state==='s2r'?'stand to run':s.state==='r2s'?'run to stand':'run';const tt=s.a[nm].time;
+      let d=curve(nm,tt)-curve(nm,s.prevT);if(tt<s.prevT){d=nm==='run'?d+ROOT.run.z[ROOT.run.z.length-1]:0;}
+      s.obj.position.z+=d;s.prevT=tt;
+    }
+    sumZ+=s.obj.position.z;
+  }
+  animMs+=(performance.now()-t1-animMs)*0.1;
+  const cz=sumZ/soldiers.length;const dzc=cz-centerZ;centerZ=cz;
+  if(phaseName!=='ready'||true){cam.position.z+=dzc;controls.target.z+=dzc;}
+  controls.update();renderer.render(scene,cam);
+  fpsAcc+=dt;fpsN++;if(fpsAcc>0.5){fpsShow=fpsN/fpsAcc;fpsAcc=0;fpsN=0;}
+  phaseEl.textContent='phase: '+(phaseName==='ready'?'standing in line':phaseName==='charge'?'charging':'stopping/stopped')+'  ('+t.toFixed(1)+' s)';
+  statsEl.textContent=COUNT+' soldiers, '+RANKS+' ranks | '+fpsShow.toFixed(0)+' fps | animation '+animMs.toFixed(1)+' ms | '+renderer.info.render.calls+' draw calls';
+}
+</script></body></html>

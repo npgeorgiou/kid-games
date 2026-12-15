@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Phalanx animations</title>
+<style>
+html,body{margin:0;height:100%;background:#2b2b2b;color:#eee;font:14px sans-serif;overflow:hidden}
+#ui{position:absolute;left:0;top:0;bottom:0;width:210px;overflow:auto;background:#1c1c1c;padding:8px;box-sizing:border-box}
+#ui h4{margin:10px 0 4px;color:#9ab}
+button{display:block;width:100%;margin:2px 0;padding:6px;background:#333;color:#eee;border:1px solid #555;cursor:pointer;text-align:left}
+button.on{background:#3a6;border-color:#5c8}
+#c{position:absolute;left:210px;top:0;right:0;bottom:0}
+#now{position:absolute;right:10px;top:8px;color:#bbb}
+</style></head><body>
+<div id="ui"></div><div id="c"></div><div id="now"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const GLB=b64('__GLB__'), TEX='data:image/png;base64,__TEX__';
+const host=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({antialias:true});host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x2b2b2b);
+const cam=new THREE.PerspectiveCamera(40,1,0.01,100);
+scene.add(new THREE.AmbientLight(0xffffff,1.6));
+const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(2,4,3);scene.add(dl);const dl2=new THREE.DirectionalLight(0xffffff,1.8);dl2.position.set(-2,3,-3);scene.add(dl2);
+scene.add(new THREE.GridHelper(4,20,0x555555,0x3a3a3a));
+const controls=new OrbitControls(cam,renderer.domElement);
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+const FADE=0.25, LOOPS=[];
+const groups={'Stand':['stand idle','stand ready'],'Walk':['stand to march','march','march to stand'],'Run':['stand to run','run','run to stand','march to run','run to march'],'Fight':['stand ready to charge','charge attack','stab attack'],'Die':['die forwards','die right']};
+let mixer,actions={},cur=null,demo=false,demoTimer=null;
+const ui=document.getElementById('ui'),now=document.getElementById('now'),btns={};
+function play(name,fade=FADE){
+  const a=actions[name];if(!a||a===cur)return;
+  for(const k in actions){const o=actions[k];if(o!==a&&o.isRunning())o.fadeOut(fade);}
+  a.reset();a.enabled=true;a.setLoop(THREE.LoopRepeat,Infinity);a.clampWhenFinished=false;
+  a.fadeIn(fade);a.play();cur=a;now.textContent=name;
+  for(const k in btns)btns[k].classList.toggle('on',k===name);
+}
+function manual(name){stopDemo();play(name);}
+function stopDemo(){demo=false;clearTimeout(demoTimer);btns.__demo.classList.remove('on');}
+// demo: [clip, how many times to play]
+const SEQ=[['stand idle',2],['stand to march',1],['march',2],['march to run',1],['run',2],['run to stand',1],['stand ready',1],['stab attack',1],['stand ready',1],['stand ready to charge',1],['charge attack',1],['stand idle',1],['die forwards',1]];
+function runDemo(i=0){
+  if(!demo)return;const [n,t]=SEQ[i%SEQ.length];play(n);
+  const dur=actions[n].getClip().duration*t;
+  demoTimer=setTimeout(()=>{if(i%SEQ.length===SEQ.length-1)setTimeout(()=>runDemo(i+1),800);else runDemo(i+1);},Math.max(100,(dur-FADE)*1000));
+}
+new GLTFLoader().parse(GLB.buffer,'',gltf=>{
+  const m=gltf.scene;scene.add(m);
+  new THREE.TextureLoader().load(TEX,t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+    m.traverse(o=>{if(o.isMesh||o.isSkinnedMesh){o.material=new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide,alphaTest:0.5});o.frustumCulled=false;}});});
+  const box=new THREE.Box3().setFromObject(m);const size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+  const h=Math.max(size.y,0.1);controls.target.set(0,h/2,0);cam.position.set(h*1.4,h*0.7,h*2.2);controls.update();
+  mixer=new THREE.AnimationMixer(m);
+  gltf.animations.forEach(cl=>{actions[cl.name]=mixer.clipAction(cl);});
+  
+  const dbtn=document.createElement('button');dbtn.textContent='▶ Demo (auto cycle)';dbtn.onclick=()=>{if(demo){stopDemo();return;}demo=true;dbtn.classList.add('on');runDemo(0);};
+  btns.__demo=dbtn;ui.appendChild(dbtn);
+  for(const g in groups){const h4=document.createElement('h4');h4.textContent=g;ui.appendChild(h4);
+    groups[g].forEach(n=>{if(!actions[n])return;const b=document.createElement('button');b.textContent=n;b.onclick=()=>manual(n);btns[n]=b;ui.appendChild(b);});}
+  play('stand idle');
+},err=>{now.textContent='load error: '+err;});
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{if(mixer)mixer.update(clock.getDelta());controls.update();renderer.render(scene,cam);});
+</script></body></html>
