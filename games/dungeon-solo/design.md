@@ -114,7 +114,7 @@ The "Idea" column is the faction's one-line idea from KF. The last column is wha
 | Devourers | Sacrifices its own, multiplies the rest, banishes enemies. | +1 strength for each point of health missing. (Sacrifice, multiply stats) | The hero loses health; its strength doubles for the next fight. (Sacrifice, double or multiply stats) | Lost health raises both the passive and the doubled strength. | Sacrifice: Syndicate/Monster 33%, Umbra 26%. Permanent growth: Monster 25%. |
 | Growers | Strengthens and toughens its units; the foes in front of them are rooted. | +1 defence while 3 or more tiles are next to the hero (everywhere but a corner). (Foundations: bonus for each immobile neighbour, capped by rule 9) | The hero's defence doubles for the next fight. (Double or multiply stats) | The doubled defence is what the passive built. | Defence gain: Northern Realms 56%, Monster 50%, Faeria Green 49% (its top keywords Taunt 11%, Dash 10%). |
 
-**Tiles and items.** Tiles never move; they sit and wait. (owner) The 12 monster families (5 monsters each, one family per faction), the rules for families, the two item kinds, the 48 item effects, and the checks that every hero, every family and every part of the game has items are in `enemy-item-options.md`. The tiles that are not monsters (healing, gold and item tiles): open.
+**Tiles and items.** Tiles never move; they sit and wait. (owner) The 12 monster families (5 monsters each, one family per faction), the rules for families, the two item kinds, the 55 item effects, and the checks that every hero, every family and every part of the game has items are in `enemy-item-options.md`. The tiles that are not monsters (healing, gold and item tiles): open.
 
 ## Suggestions (new, not decided)
 
@@ -133,4 +133,4 @@ The "Idea" column is the faction's one-line idea from KF. The last column is wha
 7. The heroes are chosen; Collision's passive is open (item 0).
 8. What each tile pays, and what items cost.
 9. The idea, the fantasy and the look of the game.
-10. Which monster families and which item effects in `enemy-item-options.md` go into the game; the sizes of every value are set in the prototype.
+10. The sizes of every monster and item value are set in the prototype.

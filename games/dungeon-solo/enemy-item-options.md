@@ -1,6 +1,6 @@
-# Enemies and items to pick from (dungeon-solo)
+# Enemies and items (dungeon-solo)
 
-Claude's suggestions, built from each faction's idea and mechanisms in `kernel_factions.md` (Three Bases), for the owner to pick. Rules 1-14 in `design.md` hold: tiles never move, no marks, no summons, nobody knows the next tile, every effect changes one thing.
+Monster families are chosen by the owner; built from each faction's idea and mechanisms in `kernel_factions.md` (Three Bases). Rules 1-14 in `design.md` hold: tiles never move, no marks, no summons, nobody knows the next tile, every effect changes one thing.
 
 ## Rules for families
 
@@ -23,14 +23,14 @@ Claude's suggestions, built from each faction's idea and mechanisms in `kernel_f
 |---|---|---|---|
 | Arcanists | Scholars of the Lantern College who write their army in ink. | Lift each other, copy each other, silence the hero. | Lector, Apprentice |
 | Menders | The Salt Sisters, healers who will not let their own fall. | Heal, drain, survive. | Unyielding, Nurse |
-| Legion | A citizen levy: many bodies, strong together. | Strength and defence from crowds. | Drummer, Captain |
-| Bastion | Pass guards who wall the gate. | Walls with no strength, hits with defence, chains. | Guard, Gaoler |
+| Legion | A levy that is brave only in ranks. | Lines and clusters give strength and toughness; a lone one is weak. | Shield bearer, Rank captain |
+| Bastion | A wall that hurts to break. | High defence, one-hit shells, pricks on the way in. | Barrel shell, Stake |
 | Ascendants | Champions raised in the sheltered back courts. | Grow while sheltered, pass strength on. | Elder, Mentor |
-| Collision | Ram crews that fight by shoving. | Immune to side hits, hits through defence, hurts its own side. | Anchor, Ram |
+| Collision | A wrecking crew that uses the walls of the grid. | Punishes the hero for where it stands. | Pinner, Rammer |
 | Thieves | The Night Market guild of spies and pickpockets. | Steal gold, slip in from the edges. | Pickpocket, Burglar |
 | Rotborn | Fungus folk of the drowned forests, who live from the dead. This is the family of death and coming back. | Deaths feed the others; a tile rises once; the hero is starved. | Risen, Spore |
 | Reedstalkers | Marsh hunters who weaken before they strike. | Weaken the hero two ways, hide, wait for the wounded. | Netter, Stalker |
-| Frostborn | Ice clans who store everything and march with giants. | Big tiles, hoarded gold, no mending. | Giant, Icecaller |
+| Frostborn | Ice clans who store everything and march with giants. | Very strong monsters, hoarded gold, no mending. | Giant, Icecaller |
 | Devourers | Fire worshippers who feed their own to the furnace. | Strength from wounds, deaths that feed others, one who warms the dead. | Cultist, Rekindler |
 | Growers | Terrace farmers who raise living walls. | Defence from neighbours, stone guards. | Monolith, Orchard |
 
@@ -48,26 +48,26 @@ Claude's suggestions, built from each faction's idea and mechanisms in `kernel_f
 |  | Unyielding | Survives its first deadly hit with 1 health. | Only a free kill beats that. |
 |  | Nurse | After each fight of the hero, a wounded monster next to it heals 1. | Undoes the hero's work on the Sisters' side. |
 |  | Pilgrim | Pays 1 more gold when killed. | Tempts the hero toward the healers. |
-| Legion | Recruit | +1 strength for each monster next to it. | A full grid makes it strong. |
-|  | Shieldman | +1 defence while 2 or more monsters are next to it. | Crowds make it hard. |
-|  | Drummer | Monsters next to it have +1 strength. | Kill it first. |
-|  | Standard-bearer | Monsters next to it have +1 defence. | With the Shieldman, a wall. |
+| Legion | Spearman | +1 strength for each monster of its family beside it, up to 2. | Punishes a late attack on the cluster. Any of its family makes it dangerous. |
+|  | Shield bearer | +1 defence while a monster of its family is beside it. | The cluster is hard to open. Screens the Spearman and the Drummer. |
+|  | Rank captain | +1 strength while it and two monsters of its family fill a row or column. | Makes full lines a threat. Three in a line arm it. |
 |  | Captain | +2 strength while all its neighbours are monsters. | Strong in the middle of a full grid. |
+|  | Drummer | Monsters next to it have +1 strength. | Kill it first. |
 | Bastion | Palisade | Strength 0, high defence. | A wall that costs steps and pays little. |
-|  | Guard | Strikes with its defence instead of its strength. | A Guard behind Palisades hits hard. |
-|  | Gaoler | Its hit lowers the hero's defence for the next fight. | The next fight hurts more. |
 |  | Gatekeeper | While it stands, the hero cannot jump onto a tile that is not a neighbour. | Shuts the Thieves hero and jump items. |
-|  | Unbroken | +1 defence while it has full health. | Hit it hard in one fight. |
+|  | Barrel shell | The first hit on it does no damage. | Wastes the first strike. Buys time beside its family. |
+|  | Stake | The hero loses 1 health when fighting it, even if the hero's defence stops the strike. | Every fight with it costs. Its hurt softens the hero for the Shield pusher. |
+|  | Shield pusher | Strikes with its defence instead of its strength. | A wall that hits as hard as it holds. The Barrel shell and Stake stall and soften the hero before the hero gets to it. |
 | Ascendants | Pupil | +1 strength each time it survives a hit. | Hit it hard or not at all. |
 |  | Mentor | When it dies, a neighbouring monster gains +1 strength. | Kill it where its neighbours are weak. |
 |  | Elder | +1 strength while it is not on an edge. | The sheltered middle is its place. |
 |  | Heir | +1 defence when a neighbouring monster dies. | Killing around it makes it harder. |
 |  | Granary | Pays 1 more gold while it is not on an edge. | Tempts the hero into the middle. |
-| Collision | Anchor | Takes no damage except from the hero's step onto it. | Far strikes and side hits do nothing. |
-|  | Ram | Its hit ignores the hero's defence. | Defence heroes are weak against it. |
-|  | Bulwark | Neighbouring monsters take 1 less damage from hits that are not a step. | Covers the Anchor and the Ram. |
-|  | Battering-ram | +1 strength while the tile behind it, as seen from the hero, is a monster. | Strong in a column. |
+| Collision | Rammer | +1 strength while the hero stands on an edge or corner. | Edges are dangerous. The Pinner weakens the same hero there. |
+|  | Pinner | The hero has -1 defence while on an edge and in its row or column. | Pins the hero to the wall. Makes the Rammer and Battering pair hit harder. |
+|  | Wedge | +1 defence while monsters of its family stand on two opposite sides of it. | The centre of a line is tough. Any two of its family in a line with it. |
 |  | Wrecker | When it dies, each neighbouring monster takes 1 damage. | Kill it among weak tiles. |
+|  | Battering pair | +1 strength while a monster of its family is straight behind it, seen from the hero beside it. | The side of approach matters. One of its family in line pushes it. |
 | Thieves | Pickpocket | Its hit takes 1 gold from the hero. | Hurts a rich hero. |
 |  | Burglar | +2 strength while it is on an edge. | Dangerous at the edges, gentle in the middle. |
 |  | Smuggler | While it stands, gold tiles pay 1 less. | With the Pickpocket the purse stays empty. |
@@ -87,9 +87,9 @@ Claude's suggestions, built from each faction's idea and mechanisms in `kernel_f
 |  | Hoarder | Pays double gold when killed. | Tempts the hero into a hard fight. |
 |  | Icecaller | While it stands, healing tiles heal nothing. | With Giants, health only goes down. |
 |  | Glacier | Strength 0, huge defence. | A wall of ice. |
-|  | Hearth-keeper | After each fight of the hero, it heals 1. | Waiting makes it stronger. |
+|  | Ice giant | +1 strength while at full health. | The first fight is the worst. |
 | Devourers | Cultist | +1 strength for each 2 health it is missing. | A wounded Cultist is more dangerous. |
-|  | Furnace-tender | When it dies, a neighbouring monster gains +2 strength. | Killing it near a Cultist feeds it. |
+|  | Kindled | Its strength doubles while it is damaged. | A half kill is very dangerous. Kin around it tempt the hero to hit many. |
 |  | Ash-priest | +1 strength while a monster next to it is wounded. | Hit its neighbours last. |
 |  | Ember | +1 strength while another Devourer monster is next to it. | Strong in a pair. |
 |  | Rekindler | When it dies, the most wounded monster next to it heals fully. | Kill it before the wounded. |
@@ -155,6 +155,13 @@ How the items are chosen: each hero gets 2 items that work amazingly with it (a)
 | 46 | The hero gets a chosen gold or healing tile from where it stands. | Active |
 | 47 | A chosen tile takes damage equal to the hero's defence; no strike back. | Active |
 | 48 | The hero pays gold: a chosen monster takes a big hit. | Active |
+| 49 | +2 defence while every sidebar slot is full. | Passive |
+| 50 | +1 strength while health is full. | Passive |
+| 51 | Each hit on the hero deals 1 less while health is low. | Passive |
+| 52 | +1 strength on an edge or corner. | Passive |
+| 53 | +1 defence in the middle. | Passive |
+| 54 | Every monster in the hero's column takes damage; no strike back. | Active |
+| 55 | Every monster on the grid takes a little damage; no strike back. | Active |
 
 ### a) Two items for each hero
 
@@ -180,9 +187,9 @@ How the items are chosen: each hero gets 2 items that work amazingly with it (a)
 | Arcanists | 25, 24 | Kill the Lector, hit the Apprentice from afar. |
 | Menders | 25, 26 | A free kill beats the Unyielding tile; a double hit beats the Sisters' softening. |
 | Legion | 19, 27 | A crowd hits softer; hit all neighbours at once. |
-| Bastion | 20, 25 | Ignore defence; kill a Guard. |
+| Bastion | 20, 25 | Ignore defence; kill the Shield pusher. |
 | Ascendants | 24, 25 | Hit or kill a Pupil before it grows. |
-| Collision | 1, 31 | Less damage from the Ram; a step reaches the Anchor. |
+| Collision | 1, 31 | Less damage from the Rammer; a step reaches the Pinner. |
 | Thieves | 6, 15 | Earn more than they steal; the first hit deals 0. |
 | Rotborn | 6, 25 | Earn the gold back; a free kill beats the Risen tile. |
 | Reedstalkers | 3, 29 | More strength for the weakened hero; a guard against the Netter. |
@@ -227,19 +234,19 @@ For each mechanic used above, the keywords that library cards with it also carry
 
 | Mechanic | Monsters | Items | Keywords |
 |---|---|---|---|
-| Lifts its neighbours | Apprentice, Drummer, Standard-bearer | none | Support (lifts the ally beside it): Runeterra x67 |
-| Stronger in company | Recruit, Shieldman, Captain, Reader, Sprout, Terrace Guard, Orchard | 19 | Support: Runeterra x67; Flanking, Crew: Gwent x14 |
-| A death does something | Scribe, Mentor, Heir, Wrecker, Spore, Mourner, Carrion, Furnace-tender, Rekindler | none | Last Breath (acts on death): Runeterra x34; Deathwish: Gwent x28 |
-| Healing | Drinker, Nurse, Hearth-keeper | 4, 5, 17, 22, 23 | Regeneration (heals by itself): Runeterra x37 |
-| Takes less damage | Sister, Skulker, Bulwark | 1, 10, 13, 15, 19 | Forcefield (stops the first damage): Duelyst x35; Tough (takes 1 less): Runeterra x29 |
+| Lifts its neighbours | Apprentice, Drummer | none | Support (lifts the ally beside it): Runeterra x67 |
+| Stronger in company | Spearman, Shield bearer, Rank captain, Captain, Wedge, Battering pair, Reader, Ember, Sprout, Terrace Guard, Orchard | 19 | Support: Runeterra x67; Flanking, Crew: Gwent x14 |
+| A death does something | Scribe, Mentor, Heir, Wrecker, Spore, Mourner, Carrion, Rekindler | none | Last Breath (acts on death): Runeterra x34; Deathwish: Gwent x28 |
+| Healing | Drinker, Nurse | 4, 5, 17, 22, 23 | Regeneration (heals by itself): Runeterra x37 |
+| Takes less damage | Sister, Skulker, Barrel shell | 1, 10, 13, 15, 19 | Forcefield (stops the first damage): Duelyst x35; Tough (takes 1 less): Runeterra x29 |
 | Survives a deadly hit | Unyielding, Risen | 30 | Rebirth (comes back once): Duelyst x74; Deathless: Runeterra x108 |
-| Strikes with defence | Guard | none | Formidable (strikes with its defence): Runeterra x226 |
-| Cannot be harmed some ways | Anchor | 29 | Divine: Faeria x53; Veil, Immunity: Gwent x25 |
+| Strikes with defence | Shield pusher | none | Formidable (strikes with its defence): Runeterra x226 |
+| Cannot be harmed some ways | none | 29 | Divine: Faeria x53; Veil, Immunity: Gwent x25 |
 | Takes gold | Pickpocket, Smuggler, Blight | none | Devotion: Gwent x11 (few cards) |
-| Turns off an ability | Lector, Gatekeeper, Icecaller, Lock-picker | none | Fast: Runeterra x5 (weak link) |
+| Turns off an ability | Lector, Gatekeeper, Icecaller | none | Fast: Runeterra x5 (weak link) |
 | Hits many tiles | none | 27, 34 | Frenzy (also hits the units beside the target): Duelyst x14 |
 | Kills outright | none | 25 | Touch of Death: Inscryption x33; Deathtouch: Faeria x28 |
 | Hits from afar | none | 24, 26 | Overwhelm (extra damage goes past the target): Runeterra x7 (weak link) |
 | Moves | none | 31 | Flying (moves over things): Duelyst x15 |
 
-No clear keyword: lowering the hero's stat (Netter, Hook, Gaoler), defence gain (Palisade, Glacier, Hedge, Monolith; items 2, 9, 14), gold gain (Hoarder, Bait, Pilgrim, Granary; items 6, 16, 32).
+No clear keyword: lowering the hero's stat (Netter, Hook, Pinner), defence gain (Palisade, Glacier, Hedge, Monolith, Wedge; items 2, 9, 14), gold gain (Hoarder, Bait, Pilgrim, Granary; items 6, 16, 32).
