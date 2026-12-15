@@ -6,3 +6,4 @@
 - There is no stress mechanic.
 - Take only mechanics from Three Bases, never names or wording from it or from other games.
 - Health, strength and loot are shown without numerals.
+- A character's 3 abilities do different kinds of things and help each other; an ability may depend on a condition.
