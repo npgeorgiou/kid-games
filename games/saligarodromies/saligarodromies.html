@@ -8,8 +8,6 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd16a; touch-action: none; user-select: none; -webkit-user-select: none; font-family: sans-serif; }
   canvas { display: block; position: absolute; inset: 0; }
   .btn { position: absolute; border: none; border-radius: 50%; background: #fffaf0; box-shadow: 0 4px 0 #b9a985, 0 6px 14px rgba(0,0,0,.18); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; outline: none; }
-  #dev { position: absolute; display: flex; gap: 8px; align-items: center; z-index: 5; }
-  #dev button { width: 56px; height: 56px; border: 3px dashed #5a4a32; border-radius: 10px; background: #fffaf0; font: bold 26px sans-serif; color: #5a4a32; }
   .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b9a985; }
   .btn svg { width: 55%; height: 55%; }
   .btn.confirm { background: #e0574f; box-shadow: 0 4px 0 #9b3029; }
@@ -23,7 +21,6 @@
 <canvas id="scene"></canvas>
 <canvas id="bursts" style="pointer-events: none; width: 100%; height: 100%"></canvas>
 <button class="btn" id="pauseBtn"></button>
-<div id="dev"></div>   <!-- dev only, to be removed: jump to a level -->
 <button class="btn" id="exitBtn"></button>
 <div class="screen" id="menu"></div>
 <div class="screen" id="paused"></div>
@@ -1526,7 +1523,6 @@ function layout() {
   L.nitroX = [L.boardX[0] + B + pad * 3, L.boardX[1] - pad * 3 - tile];   // each player's nitro column, beside his board
   place('pauseBtn', W / 2 - b / 2, pad * 0.6, b);
   place('exitBtn', pad, pad * 0.6, b);
-  Object.assign(document.getElementById('dev').style, { right: pad + 'px', top: pad * 0.6 + 'px', height: b + 'px' });
   paintBackground();
 }
 function place(id, x, y, s) { const e = document.getElementById(id); Object.assign(e.style, { left: x + 'px', top: y + 'px', width: s + 'px', height: s + 'px' }); }
@@ -1541,7 +1537,11 @@ function tileAt(p, x, y) {
 }
 
 // SECTION: INPUT -- each board owns one finger; touches on the other board, or extra fingers, do nothing
+const touching = new Set();   // the fingers on the screen now; a board whose finger is no longer on it lets go (a lost lift would otherwise block that player's touches)
+addEventListener('pointerdown', e => touching.add(e.pointerId), true);
+for (const kind of ['pointerup', 'pointercancel']) addEventListener(kind, e => { touching.delete(e.pointerId); endPointer(e); }, true);
 canvas.addEventListener('pointerdown', e => {
+  for (const p of game.humans) if (game.boards[p].pointer !== null && !touching.has(game.boards[p].pointer)) endPointer({ pointerId: game.boards[p].pointer });
   if (game.state !== 'race') return;
   for (const p of game.humans) if (onNitro(p, e.clientX, e.clientY)) nitro(p, clock());
   for (const p of game.humans) {
@@ -1570,8 +1570,7 @@ function endPointer(e) {
     if (game.state === 'race') releaseLine(p, clock()); else board.line = [];
   }
 }
-canvas.addEventListener('pointerup', endPointer);
-canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('lostpointercapture', endPointer);
 
 // SECTION: GAME STATE
 let game = { state: 'menu', boards: [], humans: [], computers: [], melting: [], snails: [], soundsAt: [], flying: [], lanes: [], hoeStart: 0, hoeThudAt: 0 };
@@ -1807,7 +1806,7 @@ function finish(winners) {   // the player who won
 // SECTION: SCREENS AND BUTTONS
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
-  document.getElementById('pauseBtn').style.visibility = document.getElementById('dev').style.visibility = id === null ? 'visible' : 'hidden';
+  document.getElementById('pauseBtn').style.visibility = id === null ? 'visible' : 'hidden';
 }
 function choiceButton(parent, draw, onTap) {
   const b = document.createElement('button'); b.className = 'btn choice';
@@ -1844,10 +1843,6 @@ function buildScreens() {
 
   const pauseBtn = document.getElementById('pauseBtn'), exitBtn = document.getElementById('exitBtn');
   pauseBtn.innerHTML = svg('pause'); exitBtn.innerHTML = svg('house');
-  LEVELS.forEach((_, n) => {   // dev only, to be removed
-    const b = document.createElement('button'); b.textContent = n + 1; document.getElementById('dev').appendChild(b);
-    b.addEventListener('pointerdown', e => { e.stopPropagation(); startRace(game.mode, game.speed, n); });
-  });
   pauseBtn.addEventListener('pointerdown', () => {
     if (game.state !== 'race' && game.state !== 'ready') return;
     play('click'); game.pausedFrom = game.state; game.pausedAt = clock(); game.state = 'paused'; gsap.globalTimeline.pause();

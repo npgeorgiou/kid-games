@@ -79,12 +79,13 @@ def tap(q, i):
     q.locator('#finished .choice').nth(i).dispatch_event('pointerdown')
     q.wait_for_function("()=>game.state!=='finished'", timeout=5000, polling=50)
 
-def f_dev(q):
-    """The dev buttons at the top jump to a level."""
+def f_each_level(q):
+    """Each level, started on its own, brings its pictures and obstacles; no level numbers are on screen."""
     q.goto(GAME.as_uri()); q.wait_for_timeout(300); q.locator('#menu .choice').first.dispatch_event('pointerdown')
     for n in (4, 3, 2, 1, 0):
-        q.locator('#dev button').nth(n).dispatch_event('pointerdown'); q.wait_for_timeout(200); seen = brought(q)
-        report('f_dev', seen == wanted(n), 'jumps to level %d' % (n + 1), seen)
+        q.evaluate('(n)=>startRace(game.mode, game.speed, n)', n); q.wait_for_timeout(200); seen = brought(q)
+        report('f_each_level', seen == wanted(n), 'level %d brings its own' % (n + 1), seen)
+    report('f_each_level', q.locator('#dev').count() == 0, 'no level numbers above the track', q.locator('#dev').count())
 
 def f_levels(q):
     """Level 1 has colours only; each next one adds an obstacle, last on the path. At the end of a race: replay or go
@@ -136,7 +137,7 @@ def f_nitro(q):
 def f_marks(q):
     """A picture line's resources fly to the marks of the next obstacle on the track when it wants them; a colour line gives none."""
     q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
-    q.locator('#dev button').nth(4).dispatch_event('pointerdown')
+    q.evaluate('()=>startRace(game.mode, game.speed, 4)')
     q.wait_for_function("()=>game.state==='race'", timeout=9000, polling=50); settled(q)
     G[0] = grid(q); res = q.evaluate("()=>RESOURCES")
     first = q.evaluate("()=>game.lanes[0].obstacles[0].wants")
@@ -169,7 +170,7 @@ def f_stacks(q):
 def f_chase(q):
     """Level 6: a chicken follows the track from the start; the snail it reaches first is eaten and its player loses."""
     q.add_init_script(SEED); start_two_players(q)
-    q.locator('#dev button').nth(5).dispatch_event('pointerdown')
+    q.evaluate('()=>startRace(game.mode, game.speed, 5)')
     q.wait_for_function("()=>game.state==='race'", timeout=9000, polling=50); settled(q)
     pictures = q.evaluate("()=>new Set(game.boards[0].grid.flat().map(t=>t.picture)).size")
     for _ in range(3):
@@ -177,7 +178,7 @@ def f_chase(q):
     q.wait_for_function("()=>game.state==='finished'", timeout=30000, polling=100)
     report('f_chase', q.evaluate("()=>[game.eaten, game.winners]") == [1, [0]] and pictures == 4, 'the chicken eats the snail that stayed behind; its player loses and the other wins', q.evaluate("()=>[game.eaten, game.winners, game.chaser]"))
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks}
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_each_level': f_each_level, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})
