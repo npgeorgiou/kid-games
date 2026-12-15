@@ -141,6 +141,20 @@ How the items are chosen: each hero gets 2 items that work amazingly with it (a)
 | 32 | The hero gains gold. | Active |
 | 33 | The hero's own active can be used once more this level. | Active |
 | 34 | A chosen tile and the tile behind it each take damage equal to the hero's strength; no strike back. | Active |
+| 35 | Stepping onto a tile that is not a monster heals a little. | Passive |
+| 36 | +1 strength against a monster already damaged. | Passive |
+| 37 | +1 strength against the boss. | Passive |
+| 38 | +1 strength once the hero's active has been used. | Passive |
+| 39 | +1 defence while the hero's active is still unused. | Passive |
+| 40 | +1 defence once any item's active has been used. | Passive |
+| 41 | The monster the hero steps onto gets no bonus from its neighbours. | Passive |
+| 42 | Monsters cannot lower the hero's strength or defence. | Passive |
+| 43 | Monsters cannot take the hero's gold. | Passive |
+| 44 | A monster that has just arrived in the refill takes 1 damage. | Passive |
+| 45 | A guard stands ready and stops the next loss from a monster's ability. | Active |
+| 46 | The hero gets a chosen gold or healing tile from where it stands. | Active |
+| 47 | A chosen tile takes damage equal to the hero's defence; no strike back. | Active |
+| 48 | The hero pays gold: a chosen monster takes a big hit. | Active |
 
 ### a) Two items for each hero
 

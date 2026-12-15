@@ -21,17 +21,23 @@ A = `enemy-item-options.md`, B = `enemy-item-agent.md`.
 
 ## Items
 
-A numbers are from A's item table, B ids from B's.
+The owner keeps all of them; they are one list in `enemy-item-options.md` (1-48).
 
-| No. | Group | Effects |
-|---|---|---|
-| 13 | In both, same or nearly | +1 strength, +1 defence, lone item, full sidebar, full health, hit softening, edge, middle, gold on kill, far-hit damage, heal on kill, gold tiles, healing, heal active, big far hit, hit many, remove a tile, guard, cheat death, jump, active again |
-| 14 | Only A | heal each step (4), softer hit after a kill (13), gold to defence (14, B's P23 is close), first hit 0 (15), heal on using an active (18), softer crowds (19), ignore 1 defence (20), same direction (21), heal on pickup (22), free kill (25), double hit (26), gain gold (32), two tiles in line (34) |
-| 15 | Only B | heal on a non-monster step (P12), against damaged (P15), against the boss (P16), after the active (P17), before the active (P18), after an item (P19), no neighbour bonus (P20), no stat loss (P21), no gold loss (P22), hurt new tiles (P24), block an ability (U8), take gold or healing from afar (U10), hit with defence (U11), pay gold to hit (U12) |
+## Claude's suggestion (not decided)
 
-## Differences that matter
+Each family owns one job no other family has. Backup = the other version, if the suggested one plays badly.
 
-| Point | A | B |
-|---|---|---|
-| Free kill | Item 25, the only answer to a tile that survives its first deadly hit | No free kill item; any far hit uses up that survival |
-| Monster lifting a neighbour | Yes | No: a monster changes only itself or the hero |
+| No. | Family | Its job | A and B differ | Use | Swaps | Backup |
+|---|---|---|---|---|---|---|
+| 1 | Arcanists | Block your ability | Partly | A | none | B |
+| 2 | Menders | Heal | Little | A | none | B |
+| 3 | Legion | Strong in rows and columns | Little | B | Sworn brother for A's Captain; B's Drummer for A's Drummer | A |
+| 4 | Bastion | Hurt to break | Partly | B | Gatepost for A's Palisade; Mason for A's Gatekeeper | A |
+| 5 | Ascendants | Grow if left alive | A lot | A | none | B |
+| 6 | Collision | Punish where you stand | A lot | B | Wrecking ball for A's Wrecker | A |
+| 7 | Thieves | Take gold | Partly | A | none | B |
+| 8 | Rotborn | Deaths feed the living | Partly | A | none | B |
+| 9 | Reedstalkers | Lower your stats | Partly | A | none | B |
+| 10 | Frostborn | Huge bodies, no healing | A lot | A | Hearth-keeper for B's Ice giant | B |
+| 11 | Devourers | Stronger when wounded | Little | A | Furnace-tender for B's Kindled | B |
+| 12 | Growers | Defence in clusters | Little | A | none | B |

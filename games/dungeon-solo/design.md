@@ -39,10 +39,10 @@ You stand on one tile of a 3x3 grid of tiles. Each step moves you onto the tile 
    - The board is a 3x3 grid of tiles. There are no cards.
    - The hero stands on one tile. A step goes to a tile next to it: up, down, left or right. Diagonal steps do not exist.
    - The tile the hero leaves is refilled at once with a random tile. Nothing knows or shows which tile comes next. (owner)
-   - A step onto a monster tile is a mutual strike: hero and tile strike each other at the same time, each with its own strength against the other's defence.
+   - A step onto a monster tile is a mutual strike: hero and tile strike each other at the same time, each with its own strength against the other's defence. If the monster survives, the hero does not move onto it. (owner)
    - There are no trap tiles.
    - The hero does not level up. The hero's strength, defence, health and items are shown in a sidebar; how they are shown without numerals is open.
-   - Some killed tiles drop an item. The sidebar holds three items. An item gives a passive bonus, or an active ability used once per level. (owner) Tiles never move; they sit and wait. (owner)
+   - Some killed tiles drop an item. The sidebar holds three items, four for the Arcanists hero. An item gives a passive bonus, or an active ability used once per level. (owner) Tiles never move; they sit and wait. (owner)
    - Killed tiles pay gold. Gold carries to the next level; at the start of a level the hero buys items with it.
    - Every hero is built on one of the 12 Three Bases factions and has one passive and one active ability from it. (owner) Abilities of tiles and items are mechanic families from the same factions' kernels. The number of heroes is open; there are several.
    - The tile kinds and what each pays: open. (new, for the review: monster, healing, gold, item, boss)
@@ -114,7 +114,7 @@ The "Idea" column is the faction's one-line idea from KF. The last column is wha
 | Devourers | Sacrifices its own, multiplies the rest, banishes enemies. | +1 strength for each point of health missing. (Sacrifice, multiply stats) | The hero loses health; its strength doubles for the next fight. (Sacrifice, double or multiply stats) | Lost health raises both the passive and the doubled strength. | Sacrifice: Syndicate/Monster 33%, Umbra 26%. Permanent growth: Monster 25%. |
 | Growers | Strengthens and toughens its units; the foes in front of them are rooted. | +1 defence while 3 or more tiles are next to the hero (everywhere but a corner). (Foundations: bonus for each immobile neighbour, capped by rule 9) | The hero's defence doubles for the next fight. (Double or multiply stats) | The doubled defence is what the passive built. | Defence gain: Northern Realms 56%, Monster 50%, Faeria Green 49% (its top keywords Taunt 11%, Dash 10%). |
 
-**Tiles and items.** Tiles never move; they sit and wait. (owner) The 12 monster families (5 monsters each, one family per faction), the rules for families, the two item kinds, the 34 item effects, and the checks that every hero, every family and every part of the game has items are in `enemy-item-options.md`. The tiles that are not monsters (healing, gold and item tiles): open.
+**Tiles and items.** Tiles never move; they sit and wait. (owner) The 12 monster families (5 monsters each, one family per faction), the rules for families, the two item kinds, the 48 item effects, and the checks that every hero, every family and every part of the game has items are in `enemy-item-options.md`. The tiles that are not monsters (healing, gold and item tiles): open.
 
 ## Suggestions (new, not decided)
 
@@ -123,7 +123,7 @@ The "Idea" column is the faction's one-line idea from KF. The last column is wha
 
 ## Open questions
 
-0. Whether the sidebar has room for a fourth item (Arcanists). Which stats the Collision passive adds on an edge (the owner wrote "+ stats"; one stat per effect, and Ascendants already has strength on edges).
+0. Which stats the Collision passive adds on an edge (the owner wrote "+ stats"; one stat per effect, and Ascendants already has strength on edges).
 1. Setting and period (one Greek period and region), the Greek name of the game, and who the hero is.
 2. How the sidebar shows health, strength, defence, gold and items without numerals.
 3. The monsters: the design rules say conflict is abstract and not frightening, so how a monster looks and what "kill" looks like.
@@ -134,4 +134,3 @@ The "Idea" column is the faction's one-line idea from KF. The last column is wha
 8. What each tile pays, and what items cost.
 9. The idea, the fantasy and the look of the game.
 10. Which monster families and which item effects in `enemy-item-options.md` go into the game; the sizes of every value are set in the prototype.
-11. Whether the hero moves onto a monster that survives the fight.
