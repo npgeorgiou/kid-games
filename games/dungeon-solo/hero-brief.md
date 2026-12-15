@@ -1,6 +1,6 @@
 # Brief: ideas for the 12 heroes of dungeon-solo
 
-You work alone and fresh. Another writer already made hero ideas; you must not read them (do not open the section "Mechanic families" of `games/dungeon-solo/design.md`, and do not open `hero-options.md`). The owner will compare your ideas with theirs.
+You work alone and fresh. Another writer already made hero ideas; you must not read them (do not open the section "Mechanic families" of `games/dungeon-solo/design.md`). The owner will compare your ideas with theirs.
 
 ## The task
 

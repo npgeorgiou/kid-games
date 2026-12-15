@@ -73,9 +73,9 @@ You stand on one tile of a 3x3 grid of tiles. Each step moves you onto the tile 
 
 None yet.
 
-## Mechanic families (new, not decided)
+## Mechanic families
 
-Each row is taken from Three Bases, written in this game's terms; the source is the concept, mechanism or section in the file named. Which rows go into the game: open (Open questions 7, 8 and 10). No numbers are taken; each game value is set in the prototype.
+Each row is taken from Three Bases, written in this game's terms; the source is the concept, mechanism or section in the file named. The hero table holds the owner's picks; the rest of the section is a suggestion until the owner says so. No numbers are taken; each game value is set in the prototype.
 
 Left out: faction ideas that need cards, a hand, a deck, supply, lanes, dots, unit shapes, remains, summons or tokens. Faction ideas that grow a unit for good are adapted to "until the level ends", because the hero never levels up.
 
@@ -114,44 +114,11 @@ The "Idea" column is the faction's one-line idea from KF. The last column is wha
 | Devourers | Sacrifices its own, multiplies the rest, banishes enemies. | +1 strength for each point of health missing. (Sacrifice, multiply stats) | The hero loses health; its strength doubles for the next fight. (Sacrifice, double or multiply stats) | Lost health raises both the passive and the doubled strength. | Sacrifice: Syndicate/Monster 33%, Umbra 26%. Permanent growth: Monster 25%. |
 | Growers | Strengthens and toughens its units; the foes in front of them are rooted. | +1 defence while 3 or more tiles are next to the hero (everywhere but a corner). (Foundations: bonus for each immobile neighbour, capped by rule 9) | The hero's defence doubles for the next fight. (Double or multiply stats) | The doubled defence is what the passive built. | Defence gain: Northern Realms 56%, Monster 50%, Faeria Green 49% (its top keywords Taunt 11%, Dash 10%). |
 
-**Tiles** (monsters, and the other kinds). Tiles never move; they sit and wait. (owner)
-
-| Family | In this game | Source |
-|---|---|---|
-| Lifesteal / drain | The damage a monster deals heals it. | KF "Lifesteal / drain" |
-| Strike back when attacked | A monster hurts the hero when the hero strikes it. | KF "Concepts no faction has"; KI "When I'm attacked, or hit and survive" |
-| Absorb one hit | A monster's first hit taken is stopped. | KF "Absorb one hit" |
-| Grows again and again | A monster gets stronger at each step it stays on the grid. | KF "Grows again and again" |
-| Make a unit weaker / stat loss | A hit lowers the hero's strength until the level ends. | KF "Make a unit weaker", "Stat loss" |
-| Damage when it dies | A killed tile hurts the hero by a fixed amount. | KI "When I die, or an ally dies" |
-| Attack set to 0 / can't attack | A tile that never strikes (healing, gold, item tiles). | KF "Attack set to 0", "Can't attack" |
-| Restore health / gain resources / steal | Healing tile; gold tile; a tile that takes gold. | KF "Restore health", "Gain resources", "Steal from the opponent" |
-
-Taken out because tiles sit and wait, and there are no marks: swap positions, act the turn it arrives, damage over time.
-
-**Items.** An item gives a passive bonus, or an active ability that can be used once per level. (owner) Each row below says which.
-
-| Family | Kind | In this game | Source |
-|---|---|---|---|
-| Take less damage | Passive | Each hit on the hero deals less. | KF "Take less damage" |
-| Heal every turn | Passive | The hero heals a little at each step. | KF "Heal every turn" |
-| Lifesteal / drain | Passive | Damage the hero deals heals it. | KF "Lifesteal / drain" |
-| Attack gain / defence gain | Passive | The hero has more strength, or more defence. | KF "Attack gain", "Defence gain" |
-| Restore health | Active | Heals the hero. | KF "Restore health" |
-| Absorb one hit | Active | A guard stops the next hit on the hero. | KF "Absorb one hit" |
-| Cheat death | Active | The hero survives one deadly hit. | KF "Cheat death" |
-| Double or multiply stats | Active | The next strike has double strength. | KF "Double or multiply stats" |
-| Ignore armour or defence | Active | The next strike ignores the tile's defence. | KF "Concepts no faction has" |
-| Any damage kills | Active | The next strike kills any tile. | KF "Concepts no faction has" |
-| Destroy outright | Active | The next monster the hero steps onto is destroyed at once. | KF "Destroy outright" |
-| Attack set to 0 | Active | The next monster the hero fights deals no damage. | KF "Attack set to 0" |
-| Board wipe | Active | Every tile except the hero's is replaced. | KF "Board wipe" |
+**Tiles and items.** Tiles never move; they sit and wait. (owner) The 12 monster families (5 monsters each, one family per faction), the rules for families, the two item kinds, the 34 item effects, and the checks that every hero, every family and every part of the game has items are in `enemy-item-options.md`. The tiles that are not monsters (healing, gold and item tiles): open.
 
 ## Suggestions (new, not decided)
 
 - Every monster tile pays when killed (gold, healing or an item); a harder tile pays more.
-- A tile ability can fire when the hero steps onto it, when it is killed, when it appears in a refill, or after each step of the hero.
-- A tile ability can hurt the hero by a fixed amount, heal the hero, give gold, give the hero a guard that stops the next hit, swap places with a neighbouring tile, or lower the hero's strength for the next fight.
 - A rule gives each tile its strength and defence by what it pays and what its ability is worth, as Three Bases does for units (`docs/three-bases-source.md`, the stat budget).
 
 ## Open questions
@@ -163,7 +130,7 @@ Taken out because tiles sit and wait, and there are no marks: swap positions, ac
 4. The run ends at health 0: the design rules say failure is informative, retry is immediate and unrelated progress is never erased. What a retry keeps.
 5. Whether a parent override applies (the rules require one for level unlocks).
 6. Number of kills before the boss.
-7. The heroes: how many and what each does.
-8. The tile kinds, what each pays, and what items do and cost.
+7. The heroes are chosen; Collision's passive is open (item 0).
+8. What each tile pays, and what items cost.
 9. The idea, the fantasy and the look of the game.
-10. Which families in "Mechanic families" go into the game, and when and how often a hero's active ability is used.
+10. Which monster families and which item effects in `enemy-item-options.md` go into the game; the sizes of every value are set in the prototype.

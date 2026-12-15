@@ -4,7 +4,7 @@ Three Bases is the owner's other game, in the repo `npgeorgiou/three-bases`. Its
 
 ## Reaching the repo
 
-1. `add_repo` with owner `npgeorgiou`, repo `three-bases`, access `read`. Never push to it from a kid-games chat.
+1. `add_repo` with owner `npgeorgiou`, repo `three-bases`, access `read`, or `push` when the owner asks for a change there. Push to it only when the owner asks; its own `CLAUDE.md` then applies for the commit (plain words, push to `main`).
 2. Clone it whole, library included (about 121 MB, command timeout 10 minutes): `git clone --depth 1 https://github.com/npgeorgiou/three-bases /home/claude/three-bases`.
 3. For the concept links run `gunzip -kf links.sqlite.gz` in `three-bases/library/cards_db`.
 4. Its `CLAUDE.md` is for chats in that repo; its rules do not apply here. Only its data is used.

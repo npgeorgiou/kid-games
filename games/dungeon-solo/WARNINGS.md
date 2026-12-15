@@ -15,3 +15,6 @@
 - A passive that stays on adds at most +2 to a stat; no passive takes away a monster's strike in a fight.
 - Nobody knows the next refilled tile; no ability sees, picks or uses it.
 - A hit on a tile the hero did not step on is not struck back, pays gold on a kill and is refilled as normal; a monster keeps its damage until it dies.
+- A monster family is 5 different monsters; each ability changes one thing, and no ability counts a once-per-level active as a repeating trigger.
+- An item active happens at once on a chosen tile or stands ready as a guard; "the next fight" bonuses are not wanted.
+- A free kill beats a monster that survives its first deadly hit; nothing else does.
