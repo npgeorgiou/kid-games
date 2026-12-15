@@ -37,7 +37,7 @@ def settled(q): q.wait_for_function("()=>{const n=performance.now();return !game
 def start_two_players(q, hash=''):
     q.goto(GAME.as_uri() + hash); q.wait_for_timeout(300)
     q.locator('#menu .choice').first.dispatch_event('pointerdown')
-    q.wait_for_function("()=>game.state==='race'", timeout=5000, polling=50)
+    q.wait_for_function("()=>game.state==='race'", timeout=9000, polling=50)
 
 def brought(q):   # what the level on screen brings: tile pictures, obstacles
     return q.evaluate("()=>[[...new Set(game.boards[0].grid.flat().map(t=>t.picture).filter(i=>i>=0).map(i=>RESOURCES[i]))].sort(), game.lanes[0].obstacles.map(o=>o.kind)]")
@@ -135,7 +135,7 @@ def f_marks(q):
     """A picture line's resources fly to the marks beside the next obstacle that wants them; a colour line gives none."""
     q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
     q.locator('#dev button').nth(4).dispatch_event('pointerdown')
-    q.wait_for_function("()=>game.state==='race'", timeout=5000, polling=50); settled(q)
+    q.wait_for_function("()=>game.state==='race'", timeout=9000, polling=50); settled(q)
     G[0] = grid(q); res = q.evaluate("()=>RESOURCES")
     line = find_line(G[0], 2, lambda line: shared(G[0], line) == ['picture'])
     before = q.evaluate("()=>game.lanes[0].obstacles.map(o=>o.got)")
@@ -152,11 +152,11 @@ def f_chase(q):
     """Level 6: a chicken follows the track from the start; the snail it reaches first is eaten and the team loses."""
     q.add_init_script(SEED); start_two_players(q)
     q.locator('#dev button').nth(5).dispatch_event('pointerdown')
-    q.wait_for_function("()=>game.state==='race'", timeout=5000, polling=50); settled(q)
+    q.wait_for_function("()=>game.state==='race'", timeout=9000, polling=50); settled(q)
     pictures = q.evaluate("()=>new Set(game.boards[0].grid.flat().map(t=>t.picture)).size")
     for _ in range(3):
         G[0] = grid(q); draw(q, find_line(G[0], 2, lambda line: True)); settled(q)
-    q.wait_for_function("()=>game.state==='finished'", timeout=20000, polling=100)
+    q.wait_for_function("()=>game.state==='finished'", timeout=30000, polling=100)
     report('f_chase', q.evaluate("()=>[game.eaten, game.winners]") == [1, []] and pictures == 4, 'the chicken eats the snail that stayed behind; both players lose', q.evaluate("()=>[game.eaten, game.winners, game.chaser]"))
 
 FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_dev': f_dev, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_marks': f_marks}

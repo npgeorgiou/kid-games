@@ -56,9 +56,9 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 
 **Objective and success.** Get your snail over the finish line first.
 
-**Level structure.** One garden for now (owner). Eight levels; a race starts at level 1, and at its end the player replays the level or goes to the next one (owner). Level 1 has colours only, and each board starts it with its bottom row of gems (owner). Level 2 has two bird obstacles. Levels 3, 4 and 5 have one bird obstacle and add, one per level and always last on the path: water (leaves), gap (sticks), frog (worms). Birds take strawberries. An obstacle is on both lanes, the same distance from the start and side by side, in the middle of a straight stretch, never at a turn, and well apart from each other, the start and the finish (owner). The track is four long straights, up, down, up and down, 22 tiles with 5 spots a tile, across the screen, with one obstacle on each straight (owner). What an obstacle wants is marked on the grass tile beside it on each player's own side (the far side of the far lane, the near side of the near lane): its five as grey spots of a die laid on the tile, each turning to its colour as one he collected lands on it; the marks leave with the obstacle (owner). Water and the gap are one patch across both lanes; in the gap the ground is missing and a lower level shows. A level draws only the pictures its obstacles want; levels 6 to 8 (the team chase) draw them all.
+**Level structure.** One garden for now (owner). Eight levels; a race starts at level 1, and at its end the player replays the level or goes to the next one (owner). Level 1 has colours only, and each board starts it with its bottom row of gems (owner). Level 2 has two bird obstacles. Levels 3, 4 and 5 have one bird obstacle and add, one per level and always last on the path: water (leaves), gap (sticks), frog (worms). Birds take strawberries. An obstacle is on both lanes, the same distance from the start and side by side, in the middle of a straight stretch, never at a turn, and well apart from each other, the start and the finish (owner). The track is four long straights, up, down, up and down, 22 tiles with 5 spots a tile, across the screen, with one obstacle on each straight (owner). What an obstacle wants is marked in the middle of its tile on each player's own lane: its five as a vertical line of grey spots, each turning to its colour from the top down as one he collected lands on it; the marks show over the animal and leave with the obstacle (owner). Water and the gap are one patch across both lanes; in the gap the ground is missing and a lower level shows. A level draws only the pictures its obstacles want; levels 6 to 8 (the team chase) draw them all.
 
-**Counts.** Shown as the spots of a die made of the resource itself, no die (owner): 1, 2, 3, 4, 5; more is fives stacked with the rest on top. An obstacle's missing places are grey.
+**Counts.** An obstacle's five places are a vertical line of spots made of the resource itself (owner); the missing places are grey.
 
 **Difficulty curve.** Computer opponent has three speeds (new): slow = a line every 6 s, at most 3 tiles; middle = every 4.5 s, at most 4; fast = every 3 s, at most 6. Gardens do not change the computer's speed; the player picks the opponent snail.
 
@@ -70,7 +70,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 
 **Session length and replayability.** One race about a minute; random boards each race; faster computer.
 
-**Quantities.** No numbers: distance on the path; what an obstacle wants as grey spots on the tile beside it, coloured in as they arrive.
+**Quantities.** No numbers: distance on the path; what an obstacle wants as a vertical line of grey spots in the middle of its tile, coloured in as they arrive.
 
 **Screens and buttons.**
 - Start: two big choices, "two players" (two hands) and "against the computer" (snail with a gear icon, from `tools/icons/`), then the computer's speed as three snails of growing size.
@@ -79,7 +79,7 @@ You are a snail racer in a garden. Your snail races another snail along a garden
 
 **Cues and voice lines.** No ghost hand (owner). Voice lines: start ("Έτοιμοι... φύγατε!"), win, lose; owner records.
 
-**Sounds.** Soft sounds made by `tools/make-sounds.py` (owner: pleasant): a marimba tick per tile rising up a pentatonic scale, a golden run of bells for a whole row, a crystal ting as gems appear, a whoosh and chime for a nitro, start lights and go, win and lose tunes; the button click at the shared level. No sound for tiles breaking and none for the snail moving (owner). A soft chime when an obstacle is given what it wants; a soft knock when the hoe drops.
+**Sounds.** Soft sounds made by `tools/make-sounds.py` (owner: pleasant): a marimba tick per tile rising up a pentatonic scale, a golden run of bells for a whole row, a crystal ting as gems appear, a whoosh and chime for a nitro, start lights (empty, a dot fills each second, the three green dots stay a second with a bell, then the race) and go, win and lose tunes; the button click at the shared level. No sound for tiles breaking and none for the snail moving (owner). A soft chime when an obstacle is given what it wants; a soft knock when the hoe drops.
 
 **Place.** One garden (owner): grass over the whole screen, two plain lanes, the owner's plants and small animals along the top; no sky, nothing between the boards.
 
