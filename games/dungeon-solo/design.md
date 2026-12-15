@@ -93,9 +93,9 @@ Hero rules (marks: owner, or new for review):
 9. A passive that stays on adds at most +2 to a stat. A streak (Legion) or health missing (Devourers) can add more, up to the limit of 10. (new)
 10. A passive never takes away a monster's strike in a fight. An active may, once per level. (new)
 
-The "Idea" column is the faction's one-line idea from KF. The last column is what the card library says: which real factions are built on the concept (`ask.py all factions <concept>`, share of that faction's cards) and the keywords they use (`factions/roster/work/keyword_share.tsv`).
+The "Idea" column is the faction's one-line idea from KF. The last column is what the card library says: for the concepts of the faction's kernel, the keywords that the cards with the concept also carry, compared with the average of their game (`tools/keyword-lift`, all results in `tools/keyword-lift/results.md`). Games not in the library are read for ideas only.
 
-| Faction | Idea | Passive | Active | Help | Real factions built on it |
+| Faction | Idea | Passive | Active | Help | Keywords the concept's cards also carry (x = how many times more often than the game average) |
 |---|---|---|---|---|---|
 | Arcanists | Spell engines; spells get cheaper, stronger, copied and repeated. | Items cost 1 less in the shop. (Focus) | The last active item used this level can be used once more. (Reprise) | Cheaper items mean more items to reuse. | Cost reduction: Piltover & Zaun 19%. Repeat trigger: Defect 35%. |
 | Menders | Units refuse to die and grow tougher from healing; every restore also hurts the enemy. | Whenever the hero is healed, every tile next to it takes a little damage. (Mending triggers) | The hero heals. (Restore health) | The heal also hurts the neighbours. | Heal: Awoken 27%, Shadowfen 24%. Lifesteal: Shadowfen 21%. |

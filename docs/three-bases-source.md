@@ -27,3 +27,4 @@ Three Bases is the owner's other game, in the repo `npgeorgiou/three-bases`. Its
 - Every ability written for a kid-games game names the mechanic family it comes from, in the design doc.
 - Three Bases values (numbers, costs) are not copied; each game sets its own.
 - Three Bases may have changed since this file was written: read the files in the clone, never from memory.
+- Keywords that cards of a concept also carry, against the game's average: `python3 tools/keyword-lift/keyword_lift.py <faction letter or name> [concept ...]`, run from `library/cards_db` of the Three Bases clone; all 12 factions are in `tools/keyword-lift/results.md`.
