@@ -206,3 +206,26 @@ How the items are chosen: each hero gets 2 items that work amazingly with it (a)
 | Many kills in a row | 13 |
 
 Special rule (owner): item 25 beats a monster that survives its first deadly hit (the Unyielding and Risen tiles). Nothing else does.
+
+## Evidence from the card library
+
+For each mechanic used above, the keywords that library cards with it also carry, and how many times more often than the game's average (made with `keyword_lift.py` in Three Bases). Keywords are source labels only and are never used in the game.
+
+| Mechanic | Monsters | Items | Keywords |
+|---|---|---|---|
+| Lifts its neighbours | Apprentice, Drummer, Standard-bearer | none | Support (lifts the ally beside it): Runeterra x67 |
+| Stronger in company | Recruit, Shieldman, Captain, Reader, Sprout, Terrace Guard, Orchard | 19 | Support: Runeterra x67; Flanking, Crew: Gwent x14 |
+| A death does something | Scribe, Mentor, Heir, Wrecker, Spore, Mourner, Carrion, Furnace-tender, Rekindler | none | Last Breath (acts on death): Runeterra x34; Deathwish: Gwent x28 |
+| Healing | Drinker, Nurse, Hearth-keeper | 4, 5, 17, 22, 23 | Regeneration (heals by itself): Runeterra x37 |
+| Takes less damage | Sister, Skulker, Bulwark | 1, 10, 13, 15, 19 | Forcefield (stops the first damage): Duelyst x35; Tough (takes 1 less): Runeterra x29 |
+| Survives a deadly hit | Unyielding, Risen | 30 | Rebirth (comes back once): Duelyst x74; Deathless: Runeterra x108 |
+| Strikes with defence | Guard | none | Formidable (strikes with its defence): Runeterra x226 |
+| Cannot be harmed some ways | Anchor | 29 | Divine: Faeria x53; Veil, Immunity: Gwent x25 |
+| Takes gold | Pickpocket, Smuggler, Blight | none | Devotion: Gwent x11 (few cards) |
+| Turns off an ability | Lector, Gatekeeper, Icecaller, Lock-picker | none | Fast: Runeterra x5 (weak link) |
+| Hits many tiles | none | 27, 34 | Frenzy (also hits the units beside the target): Duelyst x14 |
+| Kills outright | none | 25 | Touch of Death: Inscryption x33; Deathtouch: Faeria x28 |
+| Hits from afar | none | 24, 26 | Overwhelm (extra damage goes past the target): Runeterra x7 (weak link) |
+| Moves | none | 31 | Flying (moves over things): Duelyst x15 |
+
+No clear keyword: lowering the hero's stat (Netter, Hook, Gaoler), defence gain (Palisade, Glacier, Hedge, Monolith; items 2, 9, 14), gold gain (Hoarder, Bait, Pilgrim, Granary; items 6, 16, 32).

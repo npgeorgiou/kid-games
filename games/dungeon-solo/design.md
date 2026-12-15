@@ -134,3 +134,4 @@ The "Idea" column is the faction's one-line idea from KF. The last column is wha
 8. What each tile pays, and what items cost.
 9. The idea, the fantasy and the look of the game.
 10. Which monster families and which item effects in `enemy-item-options.md` go into the game; the sizes of every value are set in the prototype.
+11. Whether the hero moves onto a monster that survives the fight.
