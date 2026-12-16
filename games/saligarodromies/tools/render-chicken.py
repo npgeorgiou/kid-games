@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Renders the owner's low poly chicken (art/model/chicken.blend) walking into art/chicken/chicken-H-NN.webp (H: its
-heading, NN: the frame): the chaser of the chase levels, walking along the track, flat-shaded and seen from the track's isometric
+"""Renders the owner's low poly chicken (art/model/chicken.blend) walking and pecking into art/chicken/chicken-H-NN.webp and
+chicken-H-peckNN.webp (H: its heading, NN: the frame): the chaser of the chase levels, walking along the track, flat-shaded and seen from the track's isometric
 height. The model has no colours or animation, so both are made here. Needs numpy and Pillow.
 Standard technique: a procedural walk cycle (legs swing about the hips, body bobs, head thrusts), then the z-buffer
 rasteriser, supersampled."""
@@ -47,7 +47,20 @@ def walk(k):   # the pose at k (0..1) of one walk cycle: two steps
     q[:, 2] += head * THRUST * math.sin(2 * a)   # the head thrusts forward once a step
     return q
 
+PECK_FRAMES, PITCH, NOD = 8, math.radians(58), math.radians(30)   # a peck: the body tips forward over the hips and the head nods on
+
+def bend(q, on, angle, y0, z0):   # turns the points in `on` (0..1 each, blended) forward about the axis through (y0, z0)
+    a = angle * on; dy, dz = q[:, 1] - y0, q[:, 2] - z0
+    q[:, 1], q[:, 2] = y0 + dy * np.cos(a) - dz * np.sin(a), z0 + dy * np.sin(a) + dz * np.cos(a)
+
+def peck(k):   # the pose at k (0..1) of one peck: down and back up
+    a = math.sin(math.pi * k); q = p.copy()
+    bend(q, np.clip((p[:, 1] - NECK) / 1.0, 0, 1) * np.clip((p[:, 2] - 1.0) / 1.5, 0, 1), NOD * a, NECK, 1.5)
+    bend(q, np.clip((p[:, 1] - HIP) / 1.5, 0, 1), PITCH * a, HIP, 0.0)
+    return q
+
 poses = [walk(k / FRAMES) for k in range(FRAMES)]
+pecks = {h: [view(peck(k / PECK_FRAMES), math.radians(135 - 90 * h / (HEADINGS - 1)), ELEVATION) for k in range(PECK_FRAMES)] for h in range(HEADINGS)}
 frames = {h: [view(q, math.radians(135 - 90 * h / (HEADINGS - 1)), ELEVATION) for q in poses] for h in range(HEADINGS)}
 every = [f for fs in frames.values() for f in fs]
 lo, hi = np.min([f.min(0) for f in every], axis=0), np.max([f.max(0) for f in every], axis=0)
@@ -55,4 +68,6 @@ scale = SIZE * SS * 0.96 / (hi - lo)[:2].max(); centre = ((lo[0] + hi[0]) / 2, (
 (here / 'art' / 'chicken').mkdir(exist_ok=True)
 for h, fs in frames.items():
     for k, f in enumerate(fs): render(f, triangles, colours, scale, centre, SIZE).save(here / 'art' / 'chicken' / ('chicken-%d-%02d.webp' % (h, k)), quality=90)
-print(HEADINGS * FRAMES, 'frames; bottom at', round(float((hi[1] - centre[1]) * scale / (SIZE * SS)), 3))
+for h, fs in pecks.items():   # a picture twice as wide round the walk's frame, for the head; the feet stay where they were
+    for k, f in enumerate(fs): render(f, triangles, colours, scale, centre, 2 * SIZE).save(here / 'art' / 'chicken' / ('chicken-%d-peck%02d.webp' % (h, k)), quality=90)
+print(HEADINGS * (FRAMES + PECK_FRAMES), 'frames; bottom at', round(float((hi[1] - centre[1]) * scale / (SIZE * SS)), 3))

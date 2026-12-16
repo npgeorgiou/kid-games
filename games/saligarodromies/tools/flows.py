@@ -66,6 +66,17 @@ def f_lines(q):
     s = q.evaluate("()=>game.snails[0].steps"); want = per * (N + 2 + len(line))
     report('f_lines', falling and s == want, 'a gem joins any tile; a line drawn while tiles fall counts too: %d steps in all' % want, {'falling': falling, 'steps': s})
 
+def f_falling(q):
+    """Drawing a new line while tiles are dropping does not stop them: not the finger going down, not the line's release."""
+    q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED); settled(q)
+    draw(q, find_line(grid(q), 2, lambda line: line[0][0] == line[1][0] == N - 1) or find_line(grid(q), 2, lambda line: min(r for r, c in line) >= N - 2))   # low on the board: many tiles above drop
+    q.wait_for_timeout(560)   # the tiles have popped and the ones above are in the air
+    line = find_line(grid(q), 2)
+    watch = "()=>{const n=performance.now();window.air=game.boards[0].grid.flat().map(t=>({t,left:fallLeft(t,clock()),start:t.fallStart,full:t.fall})).filter(a=>a.left>0.3 && a.t.fallStart<clock());return window.air.length}"
+    seen = q.evaluate(watch); draw(q, line); q.wait_for_timeout(60)
+    stopped = q.evaluate("()=>window.air.filter(a=>{const g=game.boards[0].grid.flat(); if(!g.includes(a.t)) return false; return a.t.fallStart>clock() || (a.t.fallStart===a.start && fallLeft(a.t,clock())>a.left-0.05)}).length")
+    report('f_falling', seen > 0 and line and stopped == 0, 'tiles in the air keep dropping when a new line is drawn', [seen, stopped])
+
 def f_sound_levels(q):
     """Every sound file is at -16 LUFS (docs/sounds.md)."""
     import subprocess, re
@@ -103,6 +114,8 @@ def f_podium(q):
     """When a race ends, a podium stands: the winner's block is higher than the other's, a tie stands level, and the replay button is on screen."""
     start_two_players(q); q.evaluate("()=>finish([1])"); q.wait_for_function("()=>game.podiumAt!==null", timeout=5000, polling=50)
     high = q.evaluate("()=>[podiumSpot(0).high, podiumSpot(1).high]")
+    apart = q.evaluate("()=>Math.abs(podiumSpot(1).x - podiumSpot(0).x) - podiumSpot(0).wide")
+    report('f_podium', abs(apart) < 0.5, 'the two blocks touch', apart)
     report('f_podium', high[1] > high[0], 'the winner (player 2) stands on the higher block', high)
     report('f_podium', q.locator('#finished .btn, #finished button').count() >= 1, 'the replay button shows', q.locator('#finished button').count())
     q.evaluate("()=>{game.winners=[0,1]}"); tie = q.evaluate("()=>[podiumSpot(0).high, podiumSpot(1).high]")
@@ -120,7 +133,8 @@ def f_levels(q):
     """Level 1 has colours only; each next one adds an obstacle, last on the path. At the end of a race: replay or go
     to the next; the last level has replay only. In the speedrun the computer plays both snails, through every level."""
     q.goto(GAME.as_uri()); q.wait_for_timeout(300)
-    q.locator('#menu .choice').nth(2).dispatch_event('pointerdown')   # the speedrun button
+    report('f_levels', q.locator('#menu .choice').count() == 2, 'the menu has two buttons: two players, against the computer', q.locator('#menu .choice').count())
+    q.evaluate("()=>startRace('speedrun', 'fast', 0)")   # the computer plays both snails, to go through every level
     seen = brought(q); report('f_levels', seen == wanted(0), 'level 1: no pictures, no obstacles', seen)
     gems = q.evaluate("()=>game.boards.map(b=>b.grid.flat().filter(t=>t.gem).length)")
     report('f_levels', gems == [0, 0], 'level 1: no gems at the start', gems)
@@ -207,7 +221,7 @@ def f_chase(q):
     q.wait_for_function("()=>game.state==='finished'", timeout=30000, polling=100)
     report('f_chase', q.evaluate("()=>[game.eaten, game.winners]") == [1, [0]] and pictures == 4, 'the chicken eats the snail that stayed behind; its player loses and the other wins', q.evaluate("()=>[game.eaten, game.winners, game.chaser]"))
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_each_level': f_each_level, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks, 'f_podium': f_podium, 'f_two_fingers': f_two_fingers}
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_each_level': f_each_level, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks, 'f_podium': f_podium, 'f_two_fingers': f_two_fingers, 'f_falling': f_falling}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})

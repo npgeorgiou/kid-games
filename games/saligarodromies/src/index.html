@@ -53,6 +53,10 @@ const RESOURCES = ['leaf', 'worm', 'strawberry', 'stick'];   // each tile pictur
 const RESOURCE_COLOURS = ['#4f9a3a', '#d27088', '#d64545', '#8a5a2b'];   // each resource drawn in its own colour, so what is wanted reads at a glance
 const BIRD_SIZE = 2.3;   // the bird picture's side, in snail sizes
 const CHICKEN_SIZE = 3.6;   // the chicken picture's side, in snail sizes: bigger than a bird (owner)
+const PECKS = 3, PECK_MS = 450, PECK_FRAMES = 8;   // the chicken pecks the snail it has caught this many times
+const PECK_BACK = 1.9;   // how far behind the snail it stands to peck, in snail sizes
+const FLY_MS = 900;   // the snails travel from the track to the podium in this long
+const OUTLINE = 4;   // the width in pixels of the outline of a snail's hidden part
 const LIGHT_MS = 1000, READY_MS = 5 * LIGHT_MS;   // the start lights (owner): empty a second, a dot fills each second, the three green dots stay a second with a bell, then the race
 const MARK_SIZE = 0.30, MARK_PITCH = 0.325;   // one size for every ticket mark in every level (owner); the obstacles stand where the tallest stack fits under the top of the screen
 const NITRO = 10;   // the spots a nitro sends the snail at once (owner)
@@ -86,7 +90,7 @@ const HOE = { on: false, at: 64, up: 2600, down: 1800, warn: 500 };   // the gar
 const CHASE = { wait: 5000, pace: 1.25 };   // the chicken: the same speed on every level (owner), spots a second
 const PAY_MS = 700;       // what a picture line collects takes this long to fly to the marks
 const COMPUTER = { slow: { every: 6000, longest: 6 }, middle: { every: 4500, longest: 6 }, fast: { every: 3000, longest: 6 } };   // they play the same way and differ only in speed (owner)
-const SPEEDRUN_RATE = 60;   // speedrun: the computer plays both snails and the whole game runs this many times faster
+const SPEEDRUN_RATE = 60;   // speedrun (the tests only): the computer plays both snails and the whole game runs this many times faster
 // the game clock: every timer reads it; the loop moves it on by real time times game.rate
 let gameTime = 0, lastReal = 0;
 const clock = () => gameTime;
@@ -103,7 +107,6 @@ const ICON = {
   checkmark: 'M13.293 3.293a1 1 0 1 1 1.414 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L6 10.586z',
   rotate: 'M7.055 1.065A7 7 0 0 1 14 4.397V4a1 1 0 0 1 2 0v3a1 1 0 0 1-1 1h-3a1 1 0 0 1 0-2h.581a4.999 4.999 0 1 0-8.9 4.52 5 5 0 0 0 8.3.506 1 1 0 0 1 1.592 1.21A7.001 7.001 0 1 1 3.027 3.073a7 7 0 0 1 4.028-2.008M8 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4',
   people: 'M8 11a3 3 0 0 1 3 3v1H1v-1a3 3 0 0 1 3-3zM12 8a3 3 0 0 1 3 3v1h-3.537a4 4 0 0 0-2.611-1.908A3.5 3.5 0 0 0 9.962 8zM6.5 4A2.5 2.5 0 0 1 9 6.5v1A2.5 2.5 0 0 1 6.5 10h-1A2.5 2.5 0 0 1 3 7.5v-1A2.5 2.5 0 0 1 5.5 4zM10.5 1A2.5 2.5 0 0 1 13 3.5v1A2.5 2.5 0 0 1 10.5 7H10v-.5a3.5 3.5 0 0 0-2.957-3.459A2.5 2.5 0 0 1 9.5 1z',
-  fast_forward: 'M7 4.535a1 1 0 0 1 1.5-.865l6 3.464a1 1 0 0 1 0 1.732l-6 3.464a1 1 0 0 1-1.5-.866V9.73l-4.5 2.6a1 1 0 0 1-1.5-.867V4.535a1 1 0 0 1 1.5-.865L7 6.268z',
   desktop: 'M9 3a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H6v1h1.5a.5.5 0 0 1 0 1h-4a.5.5 0 0 1 0-1H5v-1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm-7 7h7V4H2zM14 3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm-1.5 1a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1z',
 };
 const HAND_PATH = new Path2D('M6.5 1A1.5 1.5 0 0 1 8 2.5v2.499l4.633 1.545A2 2 0 0 1 14 8.44V11a4 4 0 0 1-4 4H5.952q-.025-.001-.05-.005a1.5 1.5 0 0 1-.963-.434l-3.5-3.5a1.5 1.5 0 1 1 2.122-2.122l1.481 1.482L5 10V2.5A1.5 1.5 0 0 1 6.5 1');   // control/pointer.svg
@@ -148,6 +151,7 @@ function ink(names, band) {   // the middle of the footprint as fractions of the
 function standAt(ctx, picture, set, band, x, y, size) {   // an animal's picture drawn with the middle of its footprint at x, y
   const k = ink(set, band); ctx.drawImage(picture, x - k.cx * size, y - k.cy * size, size, size);
 }
+const rings = new Map();   // each outline is painted once per picture and size (docs/tech.md: cached layer)
 const HEADINGS = 9;   // pictures of each snail from heading up-right (0) through right to down-right (8)
 const SKIN = {
   tile(ctx, x, y, s, colour, picture, lifted) {   // colour -1: a picture only, white on a dark grey tile (owner: a picture reads the same on every tile)
@@ -312,9 +316,11 @@ const SKIN = {
     for (const a of [-0.55, -0.15, 0.25, 0.6]) for (const side of [-1, 1]) { ctx.moveTo(s * a, 0); ctx.lineTo(s * (a + 0.25), side * s * 0.3 * (1 - Math.abs(a) * 0.5)); }
     ctx.stroke(); ctx.restore();
   },
-  chaser(ctx, x, y, s, walking, heading) {   // the owner's chicken (art/chicken/) chasing the snails, walking along the track; still before it sets off
-    const set = frames('chicken-' + heading + '-', 12), picture = PICTURES[set[walking ? Math.floor(clock() / 80) % 12 : 0]], size = s * CHICKEN_SIZE;
-    if (picture.naturalWidth) standAt(ctx, picture, set, FEET, x, y, size);   // its feet on the middle of the track (y: between the two lanes)
+  chaser(ctx, x, y, s, walking, heading, peck = null) {   // the owner's chicken (art/chicken/) chasing the snails, walking along the track; still before it sets off
+    const set = frames('chicken-' + heading + '-', 12), picture = PICTURES[peck === null ? set[walking ? Math.floor(clock() / 80) % 12 : 0] : frames('chicken-' + heading + '-peck', PECK_FRAMES)[peck]], size = s * CHICKEN_SIZE;
+    if (!picture.naturalWidth) return;
+    if (peck === null) standAt(ctx, picture, set, FEET, x, y, size);   // its feet on the track
+    else { const k = ink(set, FEET); ctx.drawImage(picture, x - (k.cx + 0.5) * size, y - (k.cy + 0.5) * size, 2 * size, 2 * size); }   // a peck picture is the walking frame with half a frame round it
   },
   nitroFlame(ctx, x, y, bx, by, s, now) {   // the nitro dash (owner: like a race car with nitro): a flame and speed lines behind the snail
     const dx = bx - x, dy = by - y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, flicker = 1 + Math.sin(now / 30) * 0.12;
@@ -351,10 +357,23 @@ const SKIN = {
     if (picture.naturalWidth) ctx.drawImage(picture, -s * 0.37, -s * 0.37, s * 0.74, s * 0.74);
     ctx.restore();
   },
-  snail(ctx, x, y, s, colour, wiggle, heading = 4) {   // x, y: the ground under its middle
+  snailOutline(ctx, x, y, s, colour, wiggle, heading = 4) {   // a ring OUTLINE wide round the snail's picture, in its colour
+    const name = 'snail-' + PLAYER.findIndex(p => p.snail === colour) + '-' + heading, picture = PICTURES[name]; if (!picture || !picture.naturalWidth) return;
+    const dpr = window.devicePixelRatio || 1, box = s * 3.3, stretch = 1 + Math.sin(wiggle) * 0.04, side = box + 2 * OUTLINE, key = name + ':' + Math.round(box) + ':' + dpr;
+    let ring = rings.get(key);
+    if (!ring) {
+      ring = document.createElement('canvas'); ring.width = ring.height = Math.ceil(side * dpr); rings.set(key, ring);
+      const g = ring.getContext('2d'); g.scale(dpr, dpr);
+      for (let k = 0; k < 16; k++) g.drawImage(picture, OUTLINE * (1 + Math.cos(k * Math.PI / 8)), OUTLINE * (1 + Math.sin(k * Math.PI / 8)), box, box);
+      g.globalCompositeOperation = 'source-in'; g.fillStyle = colour; g.fillRect(0, 0, side, side);
+      g.globalCompositeOperation = 'destination-out'; g.drawImage(picture, OUTLINE, OUTLINE, box, box);
+    }
+    ctx.drawImage(ring, x - side * stretch / 2, y - side / 2, side * stretch, side);
+  },
+  snail(ctx, x, y, s, colour, wiggle, heading = 4, shadow = true) {   // x, y: the ground under its middle
     const picture = PICTURES['snail-' + PLAYER.findIndex(p => p.snail === colour) + '-' + heading]; if (!picture || !picture.naturalWidth) return;
     const box = s * 3.3, stretch = 1 + Math.sin(wiggle) * 0.04;
-    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(x, y, s * 0.55, s * 0.2, (heading - 4) * 0.11, 0, Math.PI * 2); ctx.fill();
+    if (shadow) { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(x, y, s * 0.55, s * 0.2, (heading - 4) * 0.11, 0, Math.PI * 2); ctx.fill(); }
     ctx.drawImage(picture, x - box * stretch / 2, y - box / 2, box * stretch, box);
   },
 };
@@ -369,9 +388,15 @@ function randomTile() {   // a picture the level doesn't have leaves the tile pl
 }
 const newGrid = () => Array.from({ length: N }, () => Array.from({ length: N }, randomTile));
 function newBoard() { return { grid: newGrid(), line: [], pointer: null }; }
+// a falling tile follows a cubic (Hermite) curve from where it is, at the speed it has, to rest
+const fallPart = (t, now) => Math.min(1, Math.max(0, (now - t.fallStart) / FALL_MS));
 function fallLeft(t, now) {   // how many tiles a tile still has to fall (0: landed)
-  const k = Math.min(1, Math.max(0, (now - t.fallStart) / FALL_MS));
-  return t.fall * (1 - easeInOut(k));
+  const k = fallPart(t, now);
+  return t.fall * (1 + k * k * (2 * k - 3)) + (t.speed || 0) * FALL_MS * k * (k - 1) * (k - 1);
+}
+function fallSpeed(t, now) {   // how fast that number changes, a millisecond
+  const k = fallPart(t, now);
+  return k > 0 && k < 1 ? t.fall * 6 * k * (k - 1) / FALL_MS + (t.speed || 0) * (3 * k * k - 4 * k + 1) : 0;
 }
 const landed = (board, r, c, now) => fallLeft(board.grid[r][c], now) === 0;
 function shares(tiles) {   // what all these tiles share: 'colour', 'picture' or both; gems share everything
@@ -402,13 +427,25 @@ function wholeRowsAndColumns(line) {   // the cells of every row and column the 
   return cells;
 }
 function dropTiles(board, now, delay) {
-  // gravity: every column packs down; new tiles drop in from above the board; a tile still falling goes on from where it is
+  // gravity: every column packs down; new tiles drop in from above the board. A tile with nothing gone under it is left
+  // as it is; one already in the air goes on from where it is at its speed, and then its column does not wait for the pop
   for (let c = 0; c < N; c++) {
     const stay = [];
     for (let r = N - 1; r >= 0; r--) if (board.grid[r][c]) stay.push({ tile: board.grid[r][c], from: r });
-    let r = N - 1;
-    for (const { tile, from } of stay) { tile.fall = r - from + fallLeft(tile, now); tile.fallStart = now + delay; board.grid[r][c] = tile; r--; }
-    for (let k = 0; r >= 0; r--, k++) { const t = randomTile(); t.fall = r + 1 + k; t.fallStart = now + delay; board.grid[r][c] = t; }
+    const inAir = t => now > t.fallStart && fallLeft(t, now) > 0;
+    const wait = stay.some(({ tile, from }, i) => from < N - 1 - i && inAir(tile)) ? 0 : delay;
+    let r = N - 1, top = 0;   // top: the highest row a tile of this column is at now
+    for (const { tile, from } of stay) {
+      const left = fallLeft(tile, now), more = r - from;
+      top = Math.min(top, from - left);
+      if (more) {
+        const moving = inAir(tile);
+        tile.speed = fallSpeed(tile, now); tile.fall = left + more;
+        if (moving || left === 0) tile.fallStart = moving ? now : now + wait;
+      }
+      board.grid[r][c] = tile; r--;
+    }
+    for (let k = 0; r >= 0; r--, k++) { const t = randomTile(); t.fall = r + 1 + k - top; t.fallStart = now + wait; board.grid[r][c] = t; }
   }
 }
 function spotsFor(line, grid) {   // 1 spot a tile; twice that when its tiles share both the colour and the picture (owner; a gem is anything, so it matches both)
@@ -715,18 +752,40 @@ function paintBackground() {   // what never moves, painted once per screen size
   const dpr = window.devicePixelRatio || 1; background.width = W * dpr; background.height = H * dpr;
   const g = background.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#79b853'; g.fillRect(0, 0, W, H); SKIN.scene(g, W, L);
 }
+const hidden = document.createElement('canvas');   // where a snail's outline is cut to what covers it
+function drawHiddenOutline(snail, above, now) {   // x-ray outline: the ring, kept only where something drawn later covers it
+  const dpr = window.devicePixelRatio || 1, side = L.snail * 3.3 * 1.05 + 2 * OUTLINE, x = snail.x - side / 2, y = snail.y - side / 2, g = hidden.getContext('2d');
+  hidden.width = hidden.height = Math.ceil(side * dpr); g.setTransform(dpr, 0, 0, dpr, -x * dpr, -y * dpr);
+  above.forEach(thing => thing.draw(g));
+  g.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 3; i++) g.drawImage(hidden, 0, 0);   // a see-through cover (a grey mark) counts as cover too
+  
+  g.globalCompositeOperation = 'source-in';
+  const ring = document.createElement('canvas'); ring.width = ring.height = hidden.width;
+  const r = ring.getContext('2d'); r.setTransform(dpr, 0, 0, dpr, -x * dpr, -y * dpr); snail.outline(r);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ring, 0, 0);
+  ctx.drawImage(hidden, x, y, hidden.width / dpr, hidden.height / dpr);
+}
 function drawPath(now) {
   ctx.drawImage(background, 0, 0, W, H);
   drawFlat();
-  [...animals(false), ...[0, 1].filter(p => p !== game.eaten).map(p => snailDrawing(p, now))].forEach(thing => thing.draw());
-  if (level.chase) {   // the chicken turns with the track as the snails do (5 headings: up-right .. down-right)
-    const x = pathX(game.chaser), d = L.cell / 12, lean = (roadY(x + d) - roadY(x - d)) / (2 * d);
-    SKIN.chaser(ctx, x, roadY(x), L.snail, game.state === 'race' && now > game.chaseFrom, Math.round((lean + 0.5) * 4));
-  }
-  for (const p of [1, 0]) for (const o of game.lanes[p].obstacles) drawMarks(o, p);   // the marks show over the animal on their tile
-  animals(true).forEach(thing => thing.draw());   // one that is leaving passes over everything
+  const things = [...animals(false), ...(game.podiumAt === null ? [0, 1].map(p => snailDrawing(p, now)) : [])];
+  if (level.chase) things.push({ draw: g => drawChaser(g, now) });
+  for (const p of [1, 0]) for (const o of game.lanes[p].obstacles) things.push({ draw: g => drawMarks(o, p, g) });   // the marks show over the animal on their tile
+  things.push(...animals(true));   // one that is leaving passes over everything
+  things.forEach(thing => thing.draw(ctx));
+  things.forEach((thing, i) => { if (thing.outline) drawHiddenOutline(thing, things.slice(i + 1), now); });
   const warn = (now - game.hoeStart) % hoeCycle(), wobble = warn > HOE.up - HOE.warn && warn < HOE.up ? Math.sin(now / 25) * 0.04 : 0;   // it shakes just before it drops
   if (HOE.on) SKIN.hoe(ctx, aheadX(HOE.at), roadY(aheadX(HOE.at)), game.state === 'race' ? Math.min(1, Math.max(0, hoeDown(now) + wobble)) : 0, L.snail);
+}
+const leanAt = (yOf, x) => { const d = L.cell / 12; return (yOf(x + d) - yOf(x - d)) / (2 * d); };   // -0.5 up-right .. 0.5 down-right
+function drawChaser(g, now) {   // the chicken turns with the track as the snails do (5 headings: up-right .. down-right)
+  let x = pathX(game.chaser), y = roadY(x), peck = null;
+  if (game.eaten !== null) {   // it has caught a snail: it steps in behind it and pecks
+    const t = now - game.finishedAt, snail = pathX(game.snails[game.eaten].shown, game.eaten), behind = snail - L.snail * PECK_BACK, k = easeInOut(Math.min(1, t / (PECK_MS / 2)));
+    x += (behind - x) * k; y += (laneY(game.eaten, behind) - y) * k;
+    if (t < PECKS * PECK_MS) peck = Math.floor(t % PECK_MS / PECK_MS * PECK_FRAMES);
+  }
+  SKIN.chaser(g, x, y, L.snail, game.state === 'race' && now > game.chaseFrom, Math.round((leanAt(roadY, x) + 0.5) * 4), peck);
 }
 const comesDown = o => zig(o.tile + 1) > zig(o.tile);   // which way an obstacle's straight runs
 function drawFlat() {   // water, gaps and their bridges lie under everything that stands
@@ -747,16 +806,16 @@ function drawFlat() {   // water, gaps and their bridges lie under everything th
 function animals(leaving) {
   return [1, 0].flatMap(p => game.lanes[p].obstacles.filter(o => !onTile(o.kind) && (o.gone > 0) === leaving).map(o => {
     const x = obstacleX(o, p), y = laneY(p, x);
-    return { down: comesDown(o), draw: () => SKIN.obstacle(ctx, o.kind, x, y, L.snail, o.gone, comesDown(o)) };
+    return { down: comesDown(o), draw: g => SKIN.obstacle(g, o.kind, x, y, L.snail, o.gone, comesDown(o)) };
   }));
 }
+const headingOf = (p, x) => Math.round((leanAt(at => laneY(p, at), x) + 0.5) * (HEADINGS - 1));
 function snailDrawing(p, now) {
-  const s = game.snails[p], x = pathX(s.shown, p), y = laneY(p, x), d = L.cell / 12;
-  return { draw: () => {
-    const lean = (laneY(p, x + d) - laneY(p, x - d)) / (2 * d);   // -0.5 up-right .. 0.5 down-right
-    const moving = Math.abs(s.steps - s.shown) > 0.05;
-    if (s.nitro) { const bx = pathX(Math.max(0, s.shown - NITRO * 0.6), p); SKIN.nitroFlame(ctx, x, y, bx, laneY(p, bx), L.snail, now); }
-    SKIN.snail(ctx, x, y, L.snail, PLAYER[p].snail, moving ? now / 90 : 0, Math.round((lean + 0.5) * (HEADINGS - 1)));
+  const s = game.snails[p], x = pathX(s.shown, p), y = laneY(p, x);
+  const wiggle = Math.abs(s.steps - s.shown) > 0.05 ? now / 90 : 0, look = [L.snail, PLAYER[p].snail, wiggle, headingOf(p, x)];
+  return { x, y, outline: g => SKIN.snailOutline(g, x, y, ...look), draw: g => {
+    if (s.nitro) { const bx = pathX(Math.max(0, s.shown - NITRO * 0.6), p); SKIN.nitroFlame(g, x, y, bx, laneY(p, bx), L.snail, now); }
+    SKIN.snail(g, x, y, ...look, g === ctx);   // no shadow where only its cover is wanted
   } };
 }
 const discs = new Map();   // each resource disc is painted once per size and then copied (docs/tech.md: cached layer)
@@ -773,8 +832,8 @@ function disc(i, size, grey) {
   }
   return c;
 }
-function drawResource(i, x, y, size, grey = false) {   // a disc in the resource's colour with a white rim and its white picture
-  ctx.drawImage(disc(i, size, grey), x - size / 2, y - size / 2, size, size);
+function drawResource(i, x, y, size, grey = false, g = ctx) {   // a disc in the resource's colour with a white rim and its white picture
+  g.drawImage(disc(i, size, grey), x - size / 2, y - size / 2, size, size);
 }
 // What an obstacle wants is marked on each player's lane (owner): a vertical stack of five grey spots standing on the
 // ground in front of the obstacle, the first on the floor where it stands and the rest above it, each turning to its
@@ -788,12 +847,12 @@ function markSpot(o, p, k) {   // spot k (0 on the floor .. need-1 the top)
   return { x: m.x, y: m.ground - k * m.pitch };
 }
 const landedOn = o => o.got - game.flying.filter(f => f.o === o).length;   // what has landed on its marks
-function drawMarks(o, p) {
+function drawMarks(o, p, g) {
   if (o.gone >= 1) return;
-  ctx.save(); ctx.globalAlpha = 1 - o.gone;   // the marks leave with the obstacle
+  g.save(); g.globalAlpha = 1 - o.gone;   // the marks leave with the obstacle
   const size = markLayout(o, p).size, n = landedOn(o), res = RESOURCES.indexOf(o.wants);
-  for (let k = 0; k < o.need; k++) { const at = markSpot(o, p, k); drawResource(res, at.x, at.y, size, k >= n); }
-  ctx.restore();
+  for (let k = 0; k < o.need; k++) { const at = markSpot(o, p, k); drawResource(res, at.x, at.y, size, k >= n, g); }
+  g.restore();
 }
 function drawFlying(now) {   // what a picture line collects flies from its tiles on an arc and sits on a mark
   game.flying = game.flying.filter(f => {
@@ -897,41 +956,51 @@ function frame(real) {
   drawPath(now); drawBoard(0, now); drawBoard(1, now); drawNitro(now); drawEffects(now); drawFlying(now); game.computers.forEach(drawComputerHand); drawPodium(now);
   if (game.state === 'ready') drawReady(now);
 }
-function podiumSpot(p) {   // where a player's block stands on the podium: x its middle, top its top edge, wide its width (the winner's is higher)
+const PODIUM_FOOT = 0.62;   // the podium's foot, as a share of the screen's height
+function podiumSpot(p) {   // where a player's block stands on the podium: x its middle, top its top edge, wide its width (the winner's is higher); the two blocks touch
   const wide = Math.min(W * 0.2, H * 0.3), win = game.winners.includes(p), high = H * (win ? 0.24 : 0.14);
-  return { x: W / 2 + (p ? 1 : -1) * wide * 0.55, top: H * 0.62 - high, high, wide, win };
+  return { x: W / 2 + (p ? 1 : -1) * wide / 2, top: H * PODIUM_FOOT - high, high, wide, win };
 }
-function drawPodium(now) {   // the end of a race (owner: a podium): the winner on a tall gold block with a star and confetti, the other on a lower silver one; a tie stands level
+function drawBlock(p, rise) {   // rounded on its outer side, straight where it joins the other
+  const b = podiumSpot(p), high = b.high * rise, top = H * PODIUM_FOOT - high, x = b.x - b.wide / 2, inner = p ? x : x + b.wide - 14;
+  const shape = (y, h, colour) => { ctx.fillStyle = colour; roundRect(ctx, x, y, b.wide, h, 14); ctx.fill(); ctx.fillRect(inner, y, 14, h); };
+  shape(top, high, b.win ? '#d9a521' : '#98a3a9');
+  shape(top, Math.min(high, H * 0.035), b.win ? '#f6cf55' : '#c9d1d6');
+}
+function drawPodium(now) {   // the end of a race (owner: a podium): each snail travels from its place on the track onto it; the winner on the tall gold block with a star and confetti, the other on the lower silver one; a tie stands level
   if (game.state !== 'finished' || game.podiumAt === null) return;
-  const t = Math.min(1, (now - game.podiumAt) / 500), rise = 1 - Math.pow(1 - t, 3);
+  const t = Math.min(1, (now - game.podiumAt) / 500), rise = 1 - Math.pow(1 - t, 3), fly = Math.min(1, (now - game.podiumAt) / FLY_MS), k = easeInOut(fly);
   ctx.fillStyle = 'rgba(40, 90, 45, .55)'; ctx.fillRect(0, 0, W, H);
+  for (const p of [0, 1]) drawBlock(p, rise);
   for (const p of [0, 1]) {
-    const b = podiumSpot(p), high = b.high * rise, top = H * 0.62 - high, x = b.x - b.wide / 2;
-    ctx.fillStyle = 'rgba(0,0,0,.2)'; roundRect(ctx, x + 6, top + 8, b.wide, high, 14); ctx.fill();
-    ctx.fillStyle = b.win ? '#d9a521' : '#98a3a9'; roundRect(ctx, x, top, b.wide, high, 14); ctx.fill();
-    ctx.fillStyle = b.win ? '#f6cf55' : '#c9d1d6'; roundRect(ctx, x, top, b.wide, Math.min(high, H * 0.035), 14); ctx.fill();
-    const size = L.snail * (b.win ? 3 : 2.1); SKIN.snail(ctx, b.x, top - size * 0.02, size, PLAYER[p].snail, b.win ? now / 90 : 0, 4);
-    if (b.win && t === 1) {   // a gold star bobbing above the winner's snail
-      const cy = top - size * 1.45 + Math.sin(now / 250) * 8, r = size * 0.32; ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#d9a521'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.beginPath();
+    const b = podiumSpot(p), from = pathX(game.snails[p].shown, p), size = L.snail * (b.win ? 3 : 2.1);
+    const mix = (a, z) => a + (z - a) * k;
+    const x = mix(from, b.x), y = mix(laneY(p, from), b.top - size * 0.06) - Math.sin(Math.PI * k) * H * 0.15;
+    // facing half towards us (owner): down-right, halfway between from the side and from the front
+    SKIN.snail(ctx, x, y, mix(L.snail, size), PLAYER[p].snail, fly < 1 || b.win ? now / 90 : 0, Math.round(mix(headingOf(p, from), HEADINGS - 1)));
+    if (b.win && fly === 1) {   // a gold star bobbing above the winner's snail
+      const cy = b.top - size * 1.45 + Math.sin(now / 250) * 8, r = size * 0.32; ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#d9a521'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.beginPath();
       for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(b.x + Math.cos(a) * q, cy + Math.sin(a) * q); }
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   }
 }
 function finish(winners) {   // the player who won
-  game.state = 'finished'; game.winners = winners;
+  game.state = 'finished'; game.winners = winners; game.finishedAt = clock();
   for (const b of game.boards) { b.line = []; b.pointer = null; }
   play(winners.includes(0) || (game.mode !== 'computer' && winners.length) ? 'win' : 'lose');
+  const race = game, pecking = game.eaten === null ? 0 : PECKS * PECK_MS;   // the podium comes after the chicken is done
   setTimeout(() => {
+    if (game !== race) return;
     const screen = document.getElementById('finished'); screen.innerHTML = '';
     iconButton(screen, 'rotate', () => startRace(game.mode, game.speed, game.n));
     if (game.n + 1 < LEVELS.length) iconButton(screen, 'next', () => startRace(game.mode, game.speed, game.n + 1));
     show('finished'); game.podiumAt = clock();
-    for (const [k, delay] of [[0, 300], [1, 700], [0, 1100], [1, 1500]]) setTimeout(() => {   // confetti from the winners' snails on the podium
-      if (game.state !== 'finished') return;
+    for (const [k, delay] of [[0, 0], [1, 400], [0, 800], [1, 1200]]) setTimeout(() => {   // confetti from the winners' snails once they are on the podium
+      if (game !== race || game.state !== 'finished') return;
       const spot = podiumSpot(game.winners[k % game.winners.length]); burst({ particleCount: 70, spread: 85, startVelocity: 38, origin: { x: spot.x / W, y: spot.top / H }, colors: ['#ffd23f', '#ff8a3d', '#3fb7b0', '#ffffff'] });
-    }, delay);
-  }, 900 / game.rate);
+    }, (FLY_MS + delay) / game.rate);
+  }, (900 + pecking) / game.rate);
 }
 
 // SECTION: SCREENS AND BUTTONS
@@ -957,10 +1026,6 @@ function buildMenu() {
     SKIN.snail(c, s * 0.3, s * 0.66, s * 0.2, PLAYER[0].snail, 0);
     c.save(); c.translate(s * 0.55, s * 0.28); c.scale(s * 0.024, s * 0.024); c.fillStyle = '#5a4a32'; c.fill(new Path2D(ICON.desktop)); c.restore();
   }, buildSpeeds);
-  choiceButton(menu, (c, s) => {   // speedrun: both snails to the computer
-    SKIN.snail(c, s * 0.3, s * 0.76, s * 0.18, PLAYER[0].snail, 0); SKIN.snail(c, s * 0.72, s * 0.76, s * 0.18, PLAYER[1].snail, 0);
-    c.save(); c.translate(s * 0.3, s * 0.12); c.scale(s * 0.025, s * 0.025); c.fillStyle = '#5a4a32'; c.fill(new Path2D(ICON.fast_forward)); c.restore();
-  }, () => startRace('speedrun', 'fast', 0));
   show('menu');
 }
 function buildSpeeds() {
