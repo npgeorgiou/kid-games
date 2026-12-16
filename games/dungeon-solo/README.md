@@ -13,6 +13,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; the snow
 | `dungeon-solo.html` | The rough test version, one file, edited directly |
 | `tools/flows.py`, `tools/harness.py` | Play tests |
 | `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |
+| `inspiration.md` | The games this one takes after: loop, mechanics, heroes, enemies, tiles, compared |
 | `WARNINGS.md` | Traps as instructions |
 | `enemy-item-options.md` | The family rules, the 12 chosen monster families (5 monsters each), and the item effects with their checks |
 | `hero-brief.md` | Everything a fresh agent needs to write hero ideas for the 12 factions |

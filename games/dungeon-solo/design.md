@@ -31,14 +31,7 @@ You stand on one tile of a 3x3 grid of tiles. Each step moves you onto the tile 
 | What would kill the fun | open |
 | Prototype must answer | How many kills before the boss feels right. Whether four sides give enough choice. Whether a fight where both hit at once is understood by the child. (new) |
 
-## Games this one takes after (one hero moving on a small grid)
-
-| Game | Grid | On its tiles |
-|---|---|---|
-| Dungeon Cards (store.steampowered.com/app/1209430) | 9 cards | Monsters, traps, healing, gold, weapons, bombs, good and bad chests, special rooms (en.namu.wiki/w/Dungeon%20Cards) |
-| Look, Your Loot! (apps.apple.com/app/id1339205191) | 4, 9 or 16 cards | Monsters, bosses, chests, coins, elixirs, shields, fireballs, poison, spikes |
-| Card Hog (apps.apple.com/gb/app/card-hog/id1533054074) | 3x3, 3x4 or 4x4 | Enemies, weapons that wear out, spells, coins, spikes, poison bombs, anvil, blacksmith, people |
-| Mini Rogue (boardgamequest.com/mini-rogue-review) | 3x3 rooms | Monsters, boss, treasure, merchant, resting place, event, trap, shrine |
+Games this one takes after: `inspiration.md`.
 
 Here there are no trap tiles (owner).
 
