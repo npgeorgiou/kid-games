@@ -28,7 +28,7 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 
 ## Now
 
-Rough version: Frostborn hero against the Legion family, healing tiles, boss after 20 kills, icons from `tools/icons`, no sound, items, shop or gold. The 12 heroes, 12 monster families and the item effects are written in `design.md` and `enemy-item-options.md`. Design step 3 (`docs/design-rules.md`) is still open: setting, tile pay, prices, retry.
+Rough version: Frostborn hero against the Legion family, potion and armor tiles, hero with 5 hearts and 5 armor, boss after 20 kills, icons from `tools/icons`, no sound, items, shop or gold. The 12 heroes, 12 monster families and the item effects are written in `design.md` and `enemy-item-options.md`. Design step 3 (`docs/design-rules.md`) is still open: setting, tile pay, prices, retry.
 
 ## Open
 
@@ -36,7 +36,7 @@ The open questions at the end of `design.md`.
 
 ## Task list
 
-- Owner picks new tile kinds from `inspiration.md` (the grid has only monsters and healing); no weapons that wear out.
+- Owner picks new tile kinds from `inspiration.md` (the grid has monsters, potions and armor); no weapons that wear out.
 - Owner tries the rough version with the child; write what it shows into "Prototype results".
 - Collision passive: the owner wants stats on the edges of the grid; ask which stat (one effect changes one thing, and Ascendants already has strength on edges).
 - Ask the owner for the setting, the Greek name and the idea, fantasy and look; research the setting's period and place and name the sources in `design.md`.

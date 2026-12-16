@@ -2,7 +2,7 @@
 
 Monster families are chosen by the owner; built from each faction's idea and mechanisms in `kernel_factions.md` (Three Bases). Rules 1-14 in `design.md` hold: tiles never move, no marks, no summons, nobody knows the next tile, every effect changes one thing.
 
-There is no defence: a hit takes the attacker's strength off the other's health, and a hit that lands takes at least 1.
+A hit takes the attacker's strength off the other's health, and off the hero's armor first; a hit that lands takes at least 1. Monsters have no armor.
 
 ## Rules for families
 
