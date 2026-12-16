@@ -116,7 +116,7 @@ def f_scenes(br):   # each monster's ability on a set board
           lambda q, b: b['tiles'][1]['guard'] and tap(q, b['cells'][1])['tiles'][1]['life'] == 1)
     scene('heal,bearer,heal,heal,hero,heal,heal,heal,heal', 'shield bearer alone takes it all',
           lambda q, b: not b['tiles'][1]['guard'] and tap(q, b['cells'][1])['hero']['cell'] == 1 and look(q)['kills'] == 1)
-    scene('heal,spearman,drummer,heal,hero,heal,heal,heal,heal', 'the hero's ability: that monster does no damage',
+    scene('heal,spearman,drummer,heal,hero,heal,heal,heal,heal', "the hero's ability: that monster does no damage",
           lambda q, b: (tap(q, b['button'])['hero']['armed']) and tap(q, b['cells'][1])['hero']['life'] == 6, '&life=5')
     scene('heal,boss,heal,heal,hero,heal,heal,heal,heal', 'a survivor stays and keeps its damage',
           lambda q, b: (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 5 and a['hero']['life'] == 9)(tap(q, b['cells'][1])))
