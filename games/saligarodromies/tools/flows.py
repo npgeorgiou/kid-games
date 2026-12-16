@@ -85,6 +85,17 @@ def f_depth(q):
         setTimeout(()=>{ctx.drawImage=real; done(seen.slice(-2))},200)})""")
     report('f_depth', len(drawn) == 2 and drawn[0][1] < drawn[1][1], 'the farther snail is drawn before the nearer one', drawn)
 
+def f_back(q):
+    """Opened the way the library opens it (written into the library's own page): the back button, pressed twice, shows the library again."""
+    import tempfile
+    page = pathlib.Path(tempfile.mkdtemp()) / 'library.html'; page.write_text('<p id="shelf">library</p>')
+    q.goto(page.as_uri())
+    q.evaluate("(html)=>setTimeout(()=>{document.open(); document.write(html); document.close()})", GAME.read_text(encoding='utf-8'))
+    q.locator('#menu .choice').first.dispatch_event('pointerdown', timeout=5000)
+    q.locator('#exitBtn').dispatch_event('pointerdown'); q.locator('#exitBtn').dispatch_event('pointerdown')
+    q.wait_for_timeout(600)
+    report('f_back', q.locator('#shelf').count() == 1, 'the library is back', q.locator('#shelf').count())
+
 def f_sound_levels(q):
     """Every sound file is at -16 LUFS (docs/sounds.md)."""
     import subprocess, re
@@ -229,7 +240,7 @@ def f_chase(q):
     q.wait_for_function("()=>game.state==='finished'", timeout=30000, polling=100)
     report('f_chase', q.evaluate("()=>[game.eaten, game.winners]") == [1, [0]] and pictures == 4, 'the chicken eats the snail that stayed behind; its player loses and the other wins', q.evaluate("()=>[game.eaten, game.winners, game.chaser]"))
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_each_level': f_each_level, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks, 'f_podium': f_podium, 'f_two_fingers': f_two_fingers, 'f_falling': f_falling, 'f_depth': f_depth}
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_each_level': f_each_level, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks, 'f_podium': f_podium, 'f_two_fingers': f_two_fingers, 'f_falling': f_falling, 'f_depth': f_depth, 'f_back': f_back}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})
