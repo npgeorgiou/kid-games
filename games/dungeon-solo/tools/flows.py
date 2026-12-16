@@ -129,9 +129,21 @@ def f_hero_tile(br):   # his life and fists are on his own tile, and he is drawn
     c, edge = b['cells'][4], int(b['cells'][2]['x']) + 165
     on_tile = q.evaluate(RED, [int(c['x']) - 140, int(c['y']) + 60, int(c['x']) + 140, int(c['y']) + 145])
     at_side = q.evaluate(RED, [edge, 0, SCREEN['width'], SCREEN['height']])
+    at_side += q.evaluate(RED, [0, 0, int(b['cells'][0]['x']) - 165, SCREEN['height']])
     report(on_tile > 1500 and at_side == 0, 'life on his tile, no second hero at the side', 'tile %d, side %d' % (on_tile, at_side)); q.close()
 
-FLOWS = {'hero_tile': f_hero_tile, 'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes}
+def f_looking(br):   # abilities and items are one column left of the board; the mouse over a monster tells its ability; a potion shows its hearts
+    q = open_page(br, 'board=heal,spearman,drummer,heal,hero,heal,rank,heal,heal&life=8'); b = look(q)
+    xs = {round(s['x']) for s in b['slots']}
+    report(len(b['slots']) == 5 and len(xs) == 1 and max(xs) < b['cells'][0]['x'] - 150, 'five slots in one column at the left', str(xs))
+    report(b['tiles'][0]['gain'] == 2, 'the potion shows the health it would give', str(b['tiles'][0].get('gain')))
+    q.mouse.move(b['cells'][1]['x'], b['cells'][1]['y']); tip = look(q)['tip']
+    report(tip is not None and tip['tile'] == 1 and sorted(tip['arrows']) == [[2, 1]], 'mouse over the spearman: his ability, arrow from the horn', str(tip))
+    q.mouse.move(b['cells'][2]['x'], b['cells'][2]['y']); tip = look(q)['tip']
+    report(tip is not None and tip['arrows'] == [[2, 1]], 'mouse over the horn: arrow to whom it helps', str(tip))
+    q.mouse.move(5, 5); report(look(q)['tip'] is None and not q.errors, 'mouse away: nothing shown'); q.close()
+
+FLOWS = {'looking': f_looking, 'hero_tile': f_hero_tile, 'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes}
 def run(names=()):
     with sync_playwright() as p:
         br = p.chromium.launch()

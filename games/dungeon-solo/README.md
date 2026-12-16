@@ -4,7 +4,7 @@ One-player tile dungeon game (working name). A rough test version exists.
 
 ## How to play
 
-Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; the sidebar holds the hero's passive (heals 1 each step), his active (round snowflake button: the next monster does no damage) and empty item slots; fists are strength; after 20 kills the boss arrives. The design is in `design.md` (Status: draft).
+Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the mouse over a monster its ability shows; the column at the left holds the hero's passive (heals 1 each step), his active (round snowflake button: the next monster does no damage) and empty item slots; fists are strength; after 20 kills the boss arrives. The design is in `design.md` (Status: draft).
 
 ## Files
 

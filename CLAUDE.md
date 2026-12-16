@@ -62,6 +62,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - Silent while working: nothing between his message and the end except answers to his questions and a question that blocks the work.
 - A design doc for his review is sent as a one-screen summary, one line per row, never the full doc; the full doc stays in the repo.
 - Questions are yes/no or pick-one and say what each answer changes.
+- Think before offering options: merge those that do the same thing, fit each to the game's rules and to each other, say exactly which tiles each one touches, and never paste lists from other games.
 - Never contradict what he says he did or saw; an unknown cause is said to be unknown. Nothing is agreed or done until he says so.
 
 ## Keeping the docs

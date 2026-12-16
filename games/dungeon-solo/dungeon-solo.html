@@ -96,11 +96,11 @@ function step(to) {
 
 // SECTION: PICTURES -- everything drawn
 const canvas = document.querySelector('canvas'), g = canvas.getContext('2d');
-const W = 1340, H = 980, CELL = 296, GAP = 16, LEFT = 30, TOP = 24, SIDE = LEFT + 3 * CELL + 2 * GAP + 30;
-// the sidebar's slots, abilities and items together: the hero's passive, his active, then three items
-const SLOT = 150, SLOTS = [...Array(5).keys()].map(k => ({x: SIDE + 87 + (k % 2) * 166, y: TOP + 92 + (k / 2 | 0) * 166}));
+const H = 980, CELL = 296, GAP = 16, TOP = 24, SLOT = 168, COLUMN = 30, LEFT = COLUMN + SLOT + 30, SIDE = LEFT + 3 * CELL + 2 * GAP + 30, W = SIDE + 360;
+// one column of slots, abilities and items together: the hero's passive, his active, then three items
+const SLOTS = [...Array(5).keys()].map(k => ({x: COLUMN + SLOT / 2, y: TOP + SLOT / 2 + k * (SLOT + 20)}));
 const [PASSIVE, ACTIVE, ...ITEMS] = SLOTS;
-const AGAIN_AT = {x: SIDE + 170, y: 760};
+const AGAIN_AT = {x: SIDE + 170, y: 400};
 const button = () => S.state === 'play' ? {...ACTIVE, r: SLOT / 2} : {...AGAIN_AT, r: 130};
 let scale = 1, offX = 0, offY = 0;
 const cellXY = i => [LEFT + (i % 3) * (CELL + GAP) + CELL / 2, TOP + (i / 3 | 0) * (CELL + GAP) + CELL / 2];
@@ -132,7 +132,7 @@ function drawTile(i, t, look) {
   const [x, y] = cellXY(i);
   g.save(); g.translate(x + (look.dx || 0), y + (look.dy || 0)); g.scale(look.size ?? 1, look.size ?? 1); g.globalAlpha = look.alpha ?? 1;
   face(0, 0, FACES[t.kind] || FACES.family);
-  if (t.kind === 'heal') emblem('heal', 0, 168, '#d9ffe9');
+  if (t.kind === 'heal') { emblem('heal', -24, 148, '#d9ffe9'); row(HEAL, 0, CELL / 2 - 35, 46, (hx, hy, k) => heart(hx, hy, 40, k < look.gain)); }
   else {
     if (look.guard) { g.save(); const v = ICONS.bearer, k = 176 / v.box[3]; g.scale(k, k); g.translate(-v.box[0] - v.box[2] / 2, -v.box[1] - v.box[3] / 2); g.strokeStyle = '#bfe9ff'; g.lineWidth = 9 / k; g.stroke(v.path); g.restore(); }
     emblem(t.kind, 0, t.kind === 'boss' ? 164 : 150, t.kind === 'boss' ? '#ffd45c' : '#ffe9d2');
@@ -146,8 +146,10 @@ function drawTile(i, t, look) {
 let shown, anim = null, queue = [];
 function snapshot() {
   shown = {hero: S.hero, life: S.life, armed: S.armed, used: S.used, kills: S.kills, state: S.state,
-    tiles: S.tiles.map((t, i) => t && {kind: t.kind, life: t.life, str: t.kind === 'heal' ? 0 : strengthOf(i), guard: t.kind !== 'heal' && guarded(i)})};
+    tiles: S.tiles.map((t, i) => t && picturedTile(i))};
 }
+const picturedTile = i => { const t = S.tiles[i], monster = t.kind !== 'heal'; return {kind: t.kind, life: t.life, str: monster ? strengthOf(i) : 0, guard: monster && guarded(i)}; };
+const gainNow = () => Math.min(HEAL, HERO.life - shown.life);
 function draw() {
   const k = anim ? anim.k : 0, e = anim && anim.event, ease = k * k * (3 - 2 * k), bump = Math.sin(Math.PI * k);
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = shade(0, canvas.height, '#2a3148', '#12151f'); g.fillRect(0, 0, canvas.width, canvas.height);
@@ -161,7 +163,7 @@ function draw() {
   let hx = cellXY(shown.hero)[0], hy = cellXY(shown.hero)[1];
   for (let i = 0; i < 9; i++) {
     const t = shown.tiles[i]; if (!t) continue;
-    const look = {str: t.str, life: t.life, guard: t.guard};
+    const look = {str: t.str, life: t.life, guard: t.guard, gain: gainNow()};
     if (e && e.type === 'strike' && e.to === i) { const [a, b] = cellXY(e.from), [x, y] = cellXY(i); look.dx = (a - x) * .22 * bump; look.dy = (b - y) * .22 * bump; }
     if (e && e.type === 'die' && e.at === i) { look.size = 1 - ease; look.alpha = 1 - ease; }
     if (e && e.type === 'refill' && e.at === i) look.size = ease;
@@ -178,6 +180,7 @@ function draw() {
   if (e && e.type === 'strike' && e.frozen) { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); icon(SNOW, [0, 0, 16, 16], (a + c) / 2, (b + d) / 2, 190 * bump + 1, '#bfe9ff'); }
   if (e && e.type === 'heal') { const [x, y] = cellXY(e.at); g.globalAlpha = 1 - k; row(e.n, x, y - 60 - 90 * ease, 46, (a, b) => heart(a, b, 20, true)); g.globalAlpha = 1; }
   drawSide();
+  drawTip();
 }
 function drawHero(x, y) {
   g.save(); g.translate(x, y);
@@ -200,14 +203,65 @@ function drawSide() {
   g.restore();
   if (!shown.used || shown.armed) icon(SNOW, [0, 0, 16, 16], x, y, 104, shown.armed ? '#ffffff' : '#cdeeff');
   if (shown.state === 'play') {
-    g.save(); lift(7); picture('boss', cx, 610, 130, '#ffd45c'); g.restore();
-    for (let k = 0; k < KILLS_FOR_BOSS; k++) disc(cx + (k % 5 - 2) * 58, 720 + (k / 5 | 0) * 58, 21, k < shown.kills ? '#ffc83d' : 'rgba(0,0,0,.35)');
+    g.save(); lift(7); picture('boss', cx, 130, 150, '#ffd45c'); g.restore();
+    for (let k = 0; k < KILLS_FOR_BOSS; k++) disc(cx + (k % 5 - 2) * 58, 270 + (k / 5 | 0) * 58, 21, k < shown.kills ? '#ffc83d' : 'rgba(0,0,0,.35)');
   } else {
-    if (shown.state === 'won') picture('crown', cx, 575, 150, '#ffc83d');
+    if (shown.state === 'won') picture('crown', cx, 180, 190, '#ffc83d');
     g.save(); lift(10); disc(cx, AGAIN_AT.y, 130, shade(AGAIN_AT.y - 130, AGAIN_AT.y + 130, '#ffc163', '#c97c22')); g.restore();
     icon(AGAIN, [2.05, 2.03, 5.94, 5.94], cx, AGAIN_AT.y, 120, '#2b3347');
   }
 }
+
+// SECTION: ABILITIES -- what the mouse shows over a monster
+const ABILITIES = {
+  spearman: ['Spearman', '+1 fist for each monster beside him, at most 2.'],
+  bearer: ['Shield bearer', 'Takes 1 less while a monster is beside him.'],
+  rank: ['Banner', '+1 fist when three monsters stand in a full line with him.'],
+  captain: ['Captain', '+2 fists when every tile beside him, except yours, is a monster.'],
+  drummer: ['Horn', 'Each monster beside him gets +1 fist.'],
+  boss: ['Boss', 'Takes 1 less beside a monster. +1 fist in a full line.'],
+};
+let hover = null;
+const monsterAt = i => !!shown.tiles[i] && shown.tiles[i].kind !== 'heal';
+// [from, to]: the tile `from` is why the monster on `to` is stronger or guarded
+function helps(to) {
+  const k = shown.tiles[to].kind, around = near(to).filter(monsterAt);
+  const from = new Set(around.filter(j => shown.tiles[j].kind === 'drummer'));
+  if (k === 'spearman' || k === 'bearer' || k === 'boss') around.forEach(j => from.add(j));
+  if (k === 'captain' && near(to).filter(j => j !== shown.hero).every(monsterAt)) around.forEach(j => from.add(j));
+  if (k === 'rank' || k === 'boss') LINES.filter(l => l.includes(to) && l.every(monsterAt)).forEach(l => l.forEach(j => j !== to && from.add(j)));
+  return [...from].map(j => [j, to]);
+}
+function tip() {
+  if (hover === null || anim || !monsterAt(hover)) return null;
+  const given = shown.tiles[hover].kind === 'drummer' ? near(hover).filter(monsterAt).map(j => [hover, j]) : [];
+  const [name, text] = ABILITIES[shown.tiles[hover].kind], arrows = [...helps(hover), ...given];
+  return {tile: hover, name, text, arrows: arrows.filter(([a, b], n) => arrows.findIndex(([c, d]) => a === c && b === d) === n)};
+}
+function arrow([from, to]) {
+  const [a, b] = cellXY(from), [c, d] = cellXY(to), angle = Math.atan2(d - b, c - a), length = Math.hypot(c - a, d - b);
+  g.save(); g.translate(a, b); g.rotate(angle); lift(5);
+  const m = length - (CELL + GAP) / 2;   // over the edge of the tile that gets it, clear of its picture and numbers
+  g.beginPath(); [[m - 52, -13], [m, -13], [m, -32], [m + 46, 0], [m, 32], [m, 13], [m - 52, 13]].forEach(([x, y], n) => n ? g.lineTo(x, y) : g.moveTo(x, y));
+  g.closePath(); g.fillStyle = '#ffc83d'; g.fill(); g.strokeStyle = '#3a2708'; g.lineWidth = 4; g.stroke(); g.restore();
+}
+function drawTip() {
+  const t = tip(); if (!t) return;
+  t.arrows.forEach(arrow);
+  const x = SIDE + 30, width = W - SIDE - 80;
+  g.textBaseline = 'top'; g.fillStyle = '#ffd45c'; g.font = 'bold 40px sans-serif'; g.fillText(t.name, x, 600);
+  g.fillStyle = '#eef2f8'; g.font = '34px sans-serif';
+  let line = '', y = 660;
+  for (const word of t.text.split(' ')) {
+    if (line && g.measureText(line + ' ' + word).width > width) { g.fillText(line, x, y); y += 46; line = word; } else line = line ? line + ' ' + word : word;
+  }
+  g.fillText(line, x, y);
+}
+canvas.addEventListener('pointermove', ev => {
+  if (ev.pointerType !== 'mouse') return;
+  const [x, y] = onBoard(ev), over = [...Array(9).keys()].find(i => inCell(i, x, y)) ?? null;
+  if (over !== hover) { hover = over; draw(); }
+});
 
 // SECTION: PLAY -- taps, one animation at a time
 const TIMES = {strike: 380, die: 260, move: 300, refill: 260, heal: 420};
@@ -220,7 +274,7 @@ function nextEvent() {
   if (anim) apply(anim.event);
   const event = queue.shift();
   if (!event) { anim = null; after(); return; }
-  if (event.type === 'refill') { const t = S.tiles[event.at]; shown.tiles[event.at] = {kind: t.kind, life: t.life, str: t.kind === 'heal' ? 0 : strengthOf(event.at), guard: t.kind !== 'heal' && guarded(event.at)}; }
+  if (event.type === 'refill') { shown.tiles[event.at] = picturedTile(event.at); }
   anim = {event, k: 0, since: performance.now()};
   requestAnimationFrame(frame);
 }
@@ -236,9 +290,11 @@ function frame(now) {
   draw();
   if (anim.k < 1) requestAnimationFrame(frame); else nextEvent();
 }
+const onBoard = ev => [(ev.clientX * devicePixelRatio - offX) / scale, (ev.clientY * devicePixelRatio - offY) / scale];
+const inCell = (i, x, y) => { const [cx, cy] = cellXY(i); return Math.abs(x - cx) <= CELL / 2 && Math.abs(y - cy) <= CELL / 2; };
 canvas.addEventListener('pointerdown', ev => {
   if (anim || !ev.isPrimary) return;
-  const x = (ev.clientX * devicePixelRatio - offX) / scale, y = (ev.clientY * devicePixelRatio - offY) / scale;
+  const [x, y] = onBoard(ev);
   const at = button();
   if (Math.hypot(x - at.x, y - at.y) <= at.r) {
     if (S.state !== 'play') start();
@@ -246,7 +302,7 @@ canvas.addEventListener('pointerdown', ev => {
     snapshot(); draw(); return;
   }
   if (S.state !== 'play') return;
-  const to = near(S.hero).find(i => { const [cx, cy] = cellXY(i); return Math.abs(x - cx) <= CELL / 2 && Math.abs(y - cy) <= CELL / 2; });
+  const to = near(S.hero).find(i => inCell(i, x, y));
   if (to !== undefined) play(step(to));
 });
 function resize() {
@@ -260,5 +316,5 @@ start(); snapshot(); resize();
 // Read only, for the tests: what is drawn and where.
 const onPage = (x, y) => ({x: (offX + x * scale) / devicePixelRatio, y: (offY + y * scale) / devicePixelRatio});
 window.look = () => ({hero: {cell: shown.hero, life: shown.life, armed: shown.armed, used: shown.used}, kills: shown.kills, state: shown.state, busy: !!anim,
-  tiles: shown.tiles.map(t => t && {...t}), cells: [...Array(9).keys()].map(i => onPage(...cellXY(i))), button: onPage(button().x, button().y)});
+  tiles: shown.tiles.map(t => t && {...t, gain: t.kind === 'heal' ? gainNow() : undefined}), slots: SLOTS.map(at => onPage(at.x, at.y)), tip: tip(), cells: [...Array(9).keys()].map(i => onPage(...cellXY(i))), button: onPage(button().x, button().y)});
 </script></body></html>
