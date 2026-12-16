@@ -55,7 +55,7 @@ def wrong(b, a, to):   # what a tap on the neighbour `to` got wrong, going from 
         if kills == 20 and b['kills'] == 19 and new['kind'] != 'boss': out.append('no boss after 20 kills')
         if new and new['kind'] == 'boss' and kills < 20: out.append('boss too early')
     for i in range(9):
-        if monster(a, i) and a['state'] == 'play' and a['tiles'][i]['str'] != strength(a, i): out.append('swords on tile %d: %d, expected %d' % (i, a['tiles'][i]['str'], strength(a, i)))
+        if monster(a, i) and a['state'] == 'play' and a['tiles'][i]['str'] != strength(a, i): out.append('fists on tile %d: %d, expected %d' % (i, a['tiles'][i]['str'], strength(a, i)))
     return out
 
 def sensible(b):   # which neighbour a careful player takes
@@ -116,7 +116,7 @@ def f_scenes(br):   # each monster's ability on a set board
           lambda q, b: b['tiles'][1]['guard'] and tap(q, b['cells'][1])['tiles'][1]['life'] == 1)
     scene('heal,bearer,heal,heal,hero,heal,heal,heal,heal', 'shield bearer alone takes it all',
           lambda q, b: not b['tiles'][1]['guard'] and tap(q, b['cells'][1])['hero']['cell'] == 1 and look(q)['kills'] == 1)
-    scene('heal,spearman,drummer,heal,hero,heal,heal,heal,heal', 'the freeze button: that monster does no damage',
+    scene('heal,spearman,drummer,heal,hero,heal,heal,heal,heal', 'the hero's ability: that monster does no damage',
           lambda q, b: (tap(q, b['button'])['hero']['armed']) and tap(q, b['cells'][1])['hero']['life'] == 6, '&life=5')
     scene('heal,boss,heal,heal,hero,heal,heal,heal,heal', 'a survivor stays and keeps its damage',
           lambda q, b: (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 5 and a['hero']['life'] == 9)(tap(q, b['cells'][1])))
@@ -124,11 +124,11 @@ def f_scenes(br):   # each monster's ability on a set board
 RED = '''([x0, y0, x1, y1]) => { const c = document.querySelector('canvas'), d = c.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
   let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 215 && d[i + 1] < 90 && d[i + 2] < 100) n++; return n; }'''
 
-def f_hero_tile(br):   # his life and swords are on his own tile, and he is drawn once: nothing of him at the side
+def f_hero_tile(br):   # his life and fists are on his own tile, and he is drawn once: nothing of him at the side
     q = open_page(br, 'board=heal,drummer,heal,drummer,hero,drummer,heal,drummer,heal'); b = look(q)
-    c, side = b['cells'][4], b['button']
+    c, edge = b['cells'][4], int(b['cells'][2]['x']) + 165
     on_tile = q.evaluate(RED, [int(c['x']) - 140, int(c['y']) + 60, int(c['x']) + 140, int(c['y']) + 145])
-    at_side = q.evaluate(RED, [int(side['x']) - 150, 0, int(side['x']) + 150, int(side['y']) - 120])
+    at_side = q.evaluate(RED, [edge, 0, SCREEN['width'], SCREEN['height']])
     report(on_tile > 1500 and at_side == 0, 'life on his tile, no second hero at the side', 'tile %d, side %d' % (on_tile, at_side)); q.close()
 
 FLOWS = {'hero_tile': f_hero_tile, 'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes}

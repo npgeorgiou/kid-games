@@ -18,4 +18,4 @@
 - A monster family is 5 different monsters; each ability changes one thing, and no ability counts a once-per-level active as a repeating trigger.
 - An item active happens at once on a chosen tile or stands ready as a guard; "the next fight" bonuses are not wanted.
 - A free kill beats a monster that survives its first deadly hit; nothing else does.
-- The hero is drawn only on his tile, with his hearts and swords; never a second copy in the sidebar.
+- The hero is drawn only on his tile, with his hearts and fists; never a second copy in the sidebar.
