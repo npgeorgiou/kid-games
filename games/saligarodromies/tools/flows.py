@@ -77,6 +77,14 @@ def f_falling(q):
     stopped = q.evaluate("()=>window.air.filter(a=>{const g=game.boards[0].grid.flat(); if(!g.includes(a.t)) return false; return a.t.fallStart>clock() || (a.t.fallStart===a.start && fallLeft(a.t,clock())>a.left-0.05)}).length")
     report('f_falling', seen > 0 and line and stopped == 0, 'tiles in the air keep dropping when a new line is drawn', [seen, stopped])
 
+def f_depth(q):
+    """At the start the two snails stand side by side: the farther one (higher on screen) is drawn first, so the nearer one covers it."""
+    start_two_players(q)
+    drawn = q.evaluate("""()=>new Promise(done=>{const real=ctx.drawImage, snails=[0,1].map(p=>Object.keys(PICTURES).filter(n=>n.startsWith('snail-'+p)).map(n=>PICTURES[n])), seen=[];
+        ctx.drawImage=function(im,...a){const p=snails.findIndex(set=>set.includes(im)); if(p>=0) seen.push([p,a[1]]); return real.call(this,im,...a)};
+        setTimeout(()=>{ctx.drawImage=real; done(seen.slice(-2))},200)})""")
+    report('f_depth', len(drawn) == 2 and drawn[0][1] < drawn[1][1], 'the farther snail is drawn before the nearer one', drawn)
+
 def f_sound_levels(q):
     """Every sound file is at -16 LUFS (docs/sounds.md)."""
     import subprocess, re
@@ -221,7 +229,7 @@ def f_chase(q):
     q.wait_for_function("()=>game.state==='finished'", timeout=30000, polling=100)
     report('f_chase', q.evaluate("()=>[game.eaten, game.winners]") == [1, [0]] and pictures == 4, 'the chicken eats the snail that stayed behind; its player loses and the other wins', q.evaluate("()=>[game.eaten, game.winners, game.chaser]"))
 
-FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_each_level': f_each_level, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks, 'f_podium': f_podium, 'f_two_fingers': f_two_fingers, 'f_falling': f_falling}
+FLOWS = {'f_lines': f_lines, 'f_levels': f_levels, 'f_each_level': f_each_level, 'f_sound_levels': f_sound_levels, 'f_dots': f_dots, 'f_nitro': f_nitro, 'f_chase': f_chase, 'f_stacks': f_stacks, 'f_marks': f_marks, 'f_podium': f_podium, 'f_two_fingers': f_two_fingers, 'f_falling': f_falling, 'f_depth': f_depth}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 1080})

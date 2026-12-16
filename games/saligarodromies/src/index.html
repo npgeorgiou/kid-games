@@ -59,8 +59,8 @@ const FLY_MS = 900;   // the snails travel from the track to the podium in this 
 const OUTLINE = 4;   // the width in pixels of the outline of a snail's hidden part
 const LIGHT_MS = 1000, READY_MS = 5 * LIGHT_MS;   // the start lights (owner): empty a second, a dot fills each second, the three green dots stay a second with a bell, then the race
 const MARK_SIZE = 0.30, MARK_PITCH = 0.325;   // one size for every ticket mark in every level (owner); the obstacles stand where the tallest stack fits under the top of the screen
-const NITRO = 10;   // the spots a nitro sends the snail at once (owner)
-const NITRO_MS = 450;   // how long the nitro dash takes
+const NITRO = 30;   // the spots a nitro sends the snail at once (owner)
+const NITRO_MS = 450, FLAME = 6;   // how long the nitro dash takes; how many spots of track its flame reaches back
 const WANTED = { bird: 'strawberry', stream: 'leaf', gap: 'stick', frog: 'worm' };   // what each obstacle takes (owner)
 const onTile = kind => kind === 'stream' || kind === 'gap';   // the obstacle is the tile itself: water, or ground that is missing
 // each level's obstacles: [what, the tile of the lane it stands on (the same for both lanes), how many of its resource it
@@ -768,8 +768,8 @@ function drawHiddenOutline(snail, above, now) {   // x-ray outline: the ring, ke
 function drawPath(now) {
   ctx.drawImage(background, 0, 0, W, H);
   drawFlat();
-  const things = [...animals(false), ...(game.podiumAt === null ? [0, 1].map(p => snailDrawing(p, now)) : [])];
-  if (level.chase) things.push({ draw: g => drawChaser(g, now) });
+  // what stands on the ground is drawn from the farthest to the nearest (painter's algorithm: by where its feet are)
+  const things = [...animals(false), ...(game.podiumAt === null ? [0, 1].map(p => snailDrawing(p, now)) : []), ...(level.chase ? [chaserDrawing(now)] : [])].sort((a, b) => a.y - b.y);
   for (const p of [1, 0]) for (const o of game.lanes[p].obstacles) things.push({ draw: g => drawMarks(o, p, g) });   // the marks show over the animal on their tile
   things.push(...animals(true));   // one that is leaving passes over everything
   things.forEach(thing => thing.draw(ctx));
@@ -778,14 +778,14 @@ function drawPath(now) {
   if (HOE.on) SKIN.hoe(ctx, aheadX(HOE.at), roadY(aheadX(HOE.at)), game.state === 'race' ? Math.min(1, Math.max(0, hoeDown(now) + wobble)) : 0, L.snail);
 }
 const leanAt = (yOf, x) => { const d = L.cell / 12; return (yOf(x + d) - yOf(x - d)) / (2 * d); };   // -0.5 up-right .. 0.5 down-right
-function drawChaser(g, now) {   // the chicken turns with the track as the snails do (5 headings: up-right .. down-right)
+function chaserDrawing(now) {   // the chicken turns with the track as the snails do (5 headings: up-right .. down-right)
   let x = pathX(game.chaser), y = roadY(x), peck = null;
   if (game.eaten !== null) {   // it has caught a snail: it steps in behind it and pecks
     const t = now - game.finishedAt, snail = pathX(game.snails[game.eaten].shown, game.eaten), behind = snail - L.snail * PECK_BACK, k = easeInOut(Math.min(1, t / (PECK_MS / 2)));
     x += (behind - x) * k; y += (laneY(game.eaten, behind) - y) * k;
     if (t < PECKS * PECK_MS) peck = Math.floor(t % PECK_MS / PECK_MS * PECK_FRAMES);
   }
-  SKIN.chaser(g, x, y, L.snail, game.state === 'race' && now > game.chaseFrom, Math.round((leanAt(roadY, x) + 0.5) * 4), peck);
+  return { y, draw: g => SKIN.chaser(g, x, y, L.snail, game.state === 'race' && now > game.chaseFrom, Math.round((leanAt(roadY, x) + 0.5) * 4), peck) };
 }
 const comesDown = o => zig(o.tile + 1) > zig(o.tile);   // which way an obstacle's straight runs
 function drawFlat() {   // water, gaps and their bridges lie under everything that stands
@@ -806,7 +806,7 @@ function drawFlat() {   // water, gaps and their bridges lie under everything th
 function animals(leaving) {
   return [1, 0].flatMap(p => game.lanes[p].obstacles.filter(o => !onTile(o.kind) && (o.gone > 0) === leaving).map(o => {
     const x = obstacleX(o, p), y = laneY(p, x);
-    return { down: comesDown(o), draw: g => SKIN.obstacle(g, o.kind, x, y, L.snail, o.gone, comesDown(o)) };
+    return { y, down: comesDown(o), draw: g => SKIN.obstacle(g, o.kind, x, y, L.snail, o.gone, comesDown(o)) };
   }));
 }
 const headingOf = (p, x) => Math.round((leanAt(at => laneY(p, at), x) + 0.5) * (HEADINGS - 1));
@@ -814,7 +814,7 @@ function snailDrawing(p, now) {
   const s = game.snails[p], x = pathX(s.shown, p), y = laneY(p, x);
   const wiggle = Math.abs(s.steps - s.shown) > 0.05 ? now / 90 : 0, look = [L.snail, PLAYER[p].snail, wiggle, headingOf(p, x)];
   return { x, y, outline: g => SKIN.snailOutline(g, x, y, ...look), draw: g => {
-    if (s.nitro) { const bx = pathX(Math.max(0, s.shown - NITRO * 0.6), p); SKIN.nitroFlame(g, x, y, bx, laneY(p, bx), L.snail, now); }
+    if (s.nitro) { const bx = pathX(Math.max(0, s.shown - FLAME), p); SKIN.nitroFlame(g, x, y, bx, laneY(p, bx), L.snail, now); }
     SKIN.snail(g, x, y, ...look, g === ctx);   // no shadow where only its cover is wanted
   } };
 }
