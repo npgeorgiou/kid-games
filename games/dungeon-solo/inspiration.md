@@ -195,7 +195,7 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue.
 | Gold or coins | x | x | x | x | designed, not built |
 | Boss | x |  | x | x | in |
 | Items that stay with the hero | x | x | x | x | designed, not built |
-| Weapon that wears out | x | x | x |  | candidate |
+| Weapon that wears out | x | x | x |  | ruled out |
 | Hit many tiles (bomb, fireball) | x | x | x | x | items only, not tiles |
 | Chest or container | x | x | x | x | candidate |
 | Shop | x |  | x | x | designed (between levels) |

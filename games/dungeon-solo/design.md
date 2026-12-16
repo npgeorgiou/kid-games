@@ -45,6 +45,7 @@ Here there are no trap tiles (owner).
    - The tile the hero leaves is refilled at once with a random tile. Nothing knows or shows which tile comes next. (owner)
    - A step onto a monster tile is a mutual strike: hero and tile strike each other at the same time, each losing health equal to the other's strength. There is no defence, and a hit that lands takes at least 1. (owner) If the monster survives, the hero does not move onto it. (owner)
    - There are no trap tiles.
+   - Each level has one monster family. (owner) No weapon wears out. (owner)
    - The hero does not level up. The hero's health (hearts) and strength (swords) are on his own tile, as a monster's are; he is drawn nowhere else. (owner) His button and items are in a sidebar; how they are shown without numerals is open.
    - Some killed tiles drop an item. The sidebar holds three items, four for the Arcanists hero. An item gives a passive bonus, or an active ability used once per level. (owner) Tiles never move; they sit and wait. (owner)
    - Killed tiles pay gold. Gold carries to the next level; at the start of a level the hero buys items with it.

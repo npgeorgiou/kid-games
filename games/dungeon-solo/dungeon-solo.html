@@ -12,6 +12,20 @@ const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
 // snowflake: tools/icons/at-icons/addons/at-icons/node2d/snowflake.svg; restart: tools/icons/game-icon-pack/no-padding/8-ui/rotate-right.svg
 const SNOW = new Path2D('M8 1a1 1 0 0 1 1 1v1h.5a.5.5 0 0 1 0 1H9v2.233l1.93-1.158-.216-.374a.5.5 0 0 1 .866-.5l.207.36.698-.418a1 1 0 0 1 1.03 1.714l-.727.436.292.506a.5.5 0 1 1-.866.5l-.284-.491L9.943 8l1.987 1.191.284-.49a.5.5 0 0 1 .866.5l-.292.505.727.437a1 1 0 0 1-1.03 1.714l-.698-.418-.207.36a.5.5 0 1 1-.866-.5l.216-.375L9 9.766V12h.5a.5.5 0 0 1 0 1H9v1a1 1 0 1 1-2 0v-1h-.5a.5.5 0 0 1 0-1H7V9.766l-1.93 1.158.216.375a.5.5 0 0 1-.866.5l-.208-.36-.697.418a1 1 0 0 1-1.03-1.714l.726-.437-.291-.505a.5.5 0 0 1 .866-.5l.283.49L6.056 8 4.069 6.808l-.283.49a.5.5 0 0 1-.866-.5l.29-.505-.725-.436a1 1 0 0 1 1.03-1.714l.697.418.208-.36a.5.5 0 1 1 .866.5l-.217.374L7 6.233V4h-.5a.5.5 0 0 1 0-1H7V2a1 1 0 0 1 1-1'), AGAIN = new Path2D('M5.294 2.11c.228-.106.523.054 1.113.374l.635.345c.612.332.917.498.95.752a.5.5 0 0 1 .002.105c-.021.255-.32.434-.917.793l-.634.38c-.602.361-.902.541-1.138.439a.5.5 0 0 1-.092-.052c-.098-.07-.15-.185-.177-.359-.043-.272-.064-.409-.134-.478L4.87 4.38c-.08-.059-.197-.059-.43-.059h-.036a1.2 1.2 0 0 0 0 2.4h2.1a.6.6 0 0 1 0 1.2h-2.1a2.4 2.4 0 0 1 0-4.799h.033c.237 0 .356 0 .437-.061l.032-.029c.07-.072.088-.207.122-.477.025-.193.075-.317.177-.394a.5.5 0 0 1 .09-.053');
 
+// pictures: tools/icons/game-icon-pack/no-padding/
+const ICONS = {
+  spearman: {box: [1.25, 1.25, 7.51, 7.51], path: new Path2D('M5.046 1.248c.228.026.369.345.65.982l.703 1.593a.3.3 0 0 1-.108.371l-.457.304a.3.3 0 0 0-.134.25v3.306a.7.7 0 1 1-1.4 0V4.748a.3.3 0 0 0-.133-.25l-.457-.304a.3.3 0 0 1-.108-.37l.703-1.594c.281-.637.422-.956.649-.982a.4.4 0 0 1 .092 0')},   // 3-gear/spear.svg
+  bearer: {box: [2.15, 2.15, 5.70, 5.70], path: new Path2D('M2.382 4.164c-.055-.392-.083-.588-.016-.725a.4.4 0 0 1 .032-.057c.084-.128.42-.268 1.09-.55C4.083 2.584 4.56 2.15 5 2.15c.441 0 .922.476 1.517.754.674.314 1.011.47 1.09.596a.4.4 0 0 1 .03.056c.062.134.035.325-.02.708C7.275 6.654 5.95 7.85 5 7.85S2.723 6.578 2.382 4.164')},   // 3-gear/shield.svg
+  rank: {box: [1.90, 1.60, 6.80, 6.80], path: new Path2D('M3.3 1.6a.5.5 0 0 1 .5.5c0 .221.179.4.4.4h2.46c.508 0 .762 0 .93.144q.036.03.066.066c.144.168.144.422.144.93v.92c0 .507 0 .76-.144.93a1 1 0 0 1-.066.067c-.168.143-.422.143-.93.143h-2.1c-.339 0-.508 0-.62.096a.4.4 0 0 0-.044.044c-.096.113-.096.282-.096.62V7.9a.5.5 0 1 1-1 0V2.1a.5.5 0 0 1 .5-.5')},   // 6-buildings/flag.svg
+  captain: {box: [1.76, 1.70, 6.48, 6.48], path: new Path2D('M5 1.7c.279 0 .521.135.672.34.157.211.235.318.268.343l.014.01c.034.024.1.047.234.092C7.496 2.935 8 4.107 8 4.9c0 .5-.3.9.1 1.9.264.662.135 1.104-.853 1.327-.21.048-.314.072-.418.01l-.04-.03c-.092-.078-.102-.178-.122-.38-.029-.28-.008-.58.133-.82.172-.295.222-.697.228-1.023.005-.231.008-.347-.078-.437l-.039-.034c-.1-.073-.227-.054-.48-.016l-.39.058c-.188.028-.281.041-.347.099l-.027.026c-.059.065-.074.159-.105.345l-.096.58a.473.473 0 0 1-.932 0l-.097-.58c-.03-.186-.046-.28-.105-.344l-.026-.027c-.066-.057-.16-.07-.346-.099l-.34-.05c-.274-.042-.411-.062-.514.02a.3.3 0 0 0-.039.038c-.085.099-.072.224-.045.475.035.31.11.68.277.957.154.257.152.583.094.882-.035.184-.053.275-.14.345l-.04.026c-.098.054-.196.034-.392-.007C1.771 7.923 1.63 7.477 1.9 6.8c.4-1 .101-1.4.1-1.9 0-.793.505-1.964 1.812-2.414.133-.046.2-.07.233-.092l.015-.011c.032-.025.11-.131.268-.344A.83.83 0 0 1 5 1.7')},   // 3-gear/warrior-helmet-lv3.svg
+  drummer: {box: [1.52, 1.29, 7.05, 7.05], path: new Path2D('M2.809 2.268a.234.234 0 0 1 .265.276c-.395 2.043.257 2.883.833 3.227.344.205.516.307.57.496.007.022.015.06.017.082.023.196-.02.254-.104.368-.297.4-.848.748-1.558.623C1.688 7.138.63 4.02 2.706 2.314a.2.2 0 0 1 .103-.046m4.477 0a.2.2 0 0 1 .102.046c2.077 1.705 1.019 4.825-.126 5.026a1.57 1.57 0 0 1-1.557-.623c-.084-.114-.127-.172-.104-.368a1 1 0 0 1 .016-.082c.055-.19.227-.291.57-.496.577-.344 1.229-1.184.834-3.227a.233.233 0 0 1 .265-.276')},   // 3-gear/horn.svg
+  boss: {box: [1.84, 1.84, 6.32, 6.32], path: new Path2D('M7.312 1.839c.12 0 .231.063.291.166l.015.026c.223.383.335.574.373.779.028.15.027.305-.003.455a1.4 1.4 0 0 1-.164.4c-.085.153-.128.23-.14.295l-.004.03c-.006.065.019.173.068.39q.057.251.057.535c0 .555-.165 1.018-.478 1.374-.196.223-.294.335-.32.416L7 6.741c-.018.084.004.187.049.392l.061.282c.092.424-.282.806-.71.74a.226.226 0 0 1-.193-.223v-.456a.4.4 0 0 0-.8 0v.158a.39.39 0 0 1-.4.382.39.39 0 0 1-.4-.382v-.21a.401.401 0 0 0-.8 0v.507a.23.23 0 0 1-.194.223c-.428.067-.803-.315-.71-.739l.06-.283c.045-.205.067-.307.05-.39l-.01-.037c-.025-.081-.123-.192-.319-.415-.313-.356-.478-.82-.478-1.375q0-.284.058-.535c.049-.217.073-.325.066-.39l-.004-.029c-.012-.065-.054-.142-.139-.296a1.4 1.4 0 0 1-.163-.4 1.2 1.2 0 0 1-.003-.455c.039-.205.15-.396.373-.779l.016-.026a.335.335 0 0 1 .589.02l.162.324c.136.271.204.406.307.466.017.01.027.016.046.024.11.046.29.013.648-.052a4.7 4.7 0 0 1 .845-.071q.456 0 .843.071c.359.065.538.098.648.052l.046-.023c.103-.06.17-.195.306-.466l.164-.326a.34.34 0 0 1 .3-.185m-3.706 2.76c-.233-.109-.35-.163-.476-.104a.4.4 0 0 0-.051.03c-.113.083-.119.183-.13.381q-.011.173.022.332c.057.276.211.487.427.588.217.101.478.083.726-.05q.144-.076.268-.196c.145-.137.217-.206.208-.346a.4.4 0 0 0-.01-.057c-.035-.136-.152-.19-.385-.299l-.299-.14zm3.276-.104c-.127-.06-.244-.005-.477.104l-.3.14-.299.139c-.233.109-.35.163-.385.299a.4.4 0 0 0-.01.057c-.009.14.064.209.208.346q.125.119.269.196c.248.133.509.151.725.05s.37-.312.428-.588q.034-.16.022-.332c-.012-.198-.018-.297-.132-.38a.4.4 0 0 0-.05-.03')},   // 1-game/boss.svg
+  hero: {box: [2.00, 2.00, 6.00, 6.00], path: new Path2D('M5 2c2.3 0 3 .7 3 3s-.7 3-3 3-3-.7-3-3 .7-3 3-3m.897 4.214-.076.029v-.001l-.003.003-.039.016a2 2 0 0 1-.164.055A2.3 2.3 0 0 1 5 6.4a2.3 2.3 0 0 1-.615-.084 2 2 0 0 1-.202-.071l-.004-.002a.4.4 0 1 0-.358.715h.002l.002.003q.004 0 .008.003l.02.01.07.029q.088.036.242.082a3.06 3.06 0 0 0 1.982-.112l.02-.01.007-.002.003-.002.002-.001.068-.043a.4.4 0 0 0-.35-.701M6.4 4.1c-.4.001-.5.303-.5.5v.6c0 .201.1.501.5.501.399 0 .5-.3.5-.5v-.6c0-.2-.101-.501-.5-.5M3.6 4.1c-.4.001-.5.303-.5.5V5.2c0 .201.1.5.5.501.4 0 .5-.3.5-.5v-.6c0-.199-.1-.5-.5-.5')},   // 1-game/character.svg
+  heal: {box: [2.04, 2.04, 5.92, 5.92], path: new Path2D('M3 6.413c0-.475.218-.924.592-1.217l.223-.176c.367-.288.569-.737.541-1.202l-.028-.485a.09.09 0 0 0-.043-.072.6.6 0 0 1-.285-.51v-.13c0-.321.26-.582.582-.582h.825c.327 0 .593.266.593.593v.136c0 .199-.1.384-.264.494a.09.09 0 0 0-.04.067l-.037.48c-.037.47.163.927.534 1.218l.215.169a1.548 1.548 0 0 1-.956 2.765h-.904A1.55 1.55 0 0 1 3 6.413')},   // 5-food/potion.svg
+  heart: {box: [2.05, 2.07, 5.91, 5.91], path: new Path2D('M2.236 3.238C1.318 4.918 3.967 7.5 4.993 7.5c1.036 0 3.694-2.586 2.769-4.265-.339-.615-1.154-.814-1.823-.6-.852.273-.75.865-.946.865-.188 0-.084-.59-.933-.864-.669-.216-1.487-.015-1.824.602')},   // 1-game/heart.svg
+  sword: {box: [1.59, 1.60, 6.83, 6.83], path: new Path2D('M4.769 1.71a.3.3 0 0 1 .462 0l.894 1.083a1 1 0 0 1 .22.764l-.27 2.085a.26.26 0 0 0 .197.285.66.66 0 0 1-.15 1.3H5.94c-.144 0-.24.157-.24.3v.2a.7.7 0 0 1-1.4 0v-.2c0-.143-.097-.3-.241-.3h-.181a.66.66 0 0 1-.151-1.3.26.26 0 0 0 .197-.286l-.269-2.084a1 1 0 0 1 .22-.764z')},   // 3-gear/sword.svg
+};
+
 // SECTION: RULES -- the board, strikes, refill
 const params = new URLSearchParams(location.search);
 const SPEED = +params.get('speed') || 1;
@@ -90,47 +104,35 @@ function box(x, y, w, h, r, fill, line, width = 6) {
   if (line) { g.strokeStyle = line; g.lineWidth = width; g.stroke(); }
 }
 function disc(x, y, r, fill) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = fill; g.fill(); }
-function shape(points, fill) { g.beginPath(); points.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = fill; g.fill(); }
-function heart(x, y, s, full) {
-  g.beginPath(); g.moveTo(x, y + s * .9);
-  g.bezierCurveTo(x - s * 1.5, y - s * .1, x - s * .7, y - s * 1.2, x, y - s * .35);
-  g.bezierCurveTo(x + s * .7, y - s * 1.2, x + s * 1.5, y - s * .1, x, y + s * .9);
-  if (full) { g.fillStyle = '#e8434f'; g.fill(); } else { g.strokeStyle = '#8a5a66'; g.lineWidth = 3; g.stroke(); }
+function shade(y0, y1, top, bottom) { const c = g.createLinearGradient(0, y0, 0, y1); c.addColorStop(0, top); c.addColorStop(1, bottom); return c; }
+function lift(depth) { g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = depth * 2 * scale; g.shadowOffsetY = depth * scale; }
+// A filled path from a viewBox, centred, its longer side `size` long.
+function icon(path, view, x, y, size, color) {
+  const k = size / Math.max(view[2], view[3]);
+  g.save(); g.translate(x, y); g.scale(k, k); g.translate(-view[0] - view[2] / 2, -view[1] - view[3] / 2); g.fillStyle = color; g.fill(path); g.restore();
 }
-function sword(x, y, s, gold) {
-  const c = gold ? '#ffc83d' : '#e6ebf2';
-  shape([[x, y - s], [x + s * .22, y - s * .7], [x + s * .14, y + s * .4], [x - s * .14, y + s * .4], [x - s * .22, y - s * .7]], c);
-  box(x - s * .45, y + s * .4, s * .9, s * .16, 3, '#b98b4a'); box(x - s * .1, y + s * .55, s * .2, s * .42, 3, '#8a6233');
-}
+const picture = (name, x, y, size, color) => icon(ICONS[name].path, ICONS[name].box, x, y, size, color);
+const heart = (x, y, size, full) => picture('heart', x, y, size, full ? '#e8434f' : 'rgba(0,0,0,.35)');
+const sword = (x, y, size, gold) => picture('sword', x, y, size, gold ? '#ffc83d' : '#eef2f8');
 function row(n, x, y, gap, draw) { for (let k = 0; k < n; k++) draw(x + (k - (n - 1) / 2) * gap, y, k); }
-function icon(path, box16, x, y, size, color) { g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / box16[2], size / box16[2]); g.translate(-box16[0], -box16[1]); g.fillStyle = color; g.fill(path); g.restore(); }
-function figure(x, y, s, body, head) {
-  shape([[x - 44 * s, y + 66 * s], [x - 30 * s, y - 14 * s], [x + 30 * s, y - 14 * s], [x + 44 * s, y + 66 * s]], body);
-  disc(x, y - 42 * s, 30 * s, head || '#e9bd93');
-  disc(x - 11 * s, y - 45 * s, 4 * s, '#2a2320'); disc(x + 11 * s, y - 45 * s, 4 * s, '#2a2320');
+// tile colours, top and bottom; the monsters of one family share theirs
+const FACES = {family: ['#8e4550', '#57262f'], boss: ['#6b4a8c', '#2f1e45'], heal: ['#3f9d77', '#1f5946'], hero: ['#8fdcf5', '#3b86b4'], gone: ['#7b8494', '#3d4450']};
+function face(x, y, [top, bottom]) {
+  g.save(); lift(9); box(x - CELL / 2, y - CELL / 2, CELL, CELL, 30, shade(y - CELL / 2, y + CELL / 2, top, bottom)); g.restore();
+  box(x - CELL / 2 + 5, y - CELL / 2 + 5, CELL - 10, CELL - 10, 25, null, 'rgba(255,255,255,.14)', 4);
 }
-function board(x, y, s) { disc(x, y, 46 * s, '#8a6233'); disc(x, y, 36 * s, '#c79a5b'); disc(x, y, 10 * s, '#8a6233'); }
-function flag(x, y, s, c) { box(x - 4 * s, y - 100 * s, 8 * s, 166 * s, 3, '#8a6233'); shape([[x + 4 * s, y - 100 * s], [x + 62 * s, y - 80 * s], [x + 4 * s, y - 56 * s]], c); }
-const ART = {
-  spearman(x, y) { figure(x, y, 1, '#6f8f4e'); box(x + 46, y - 100, 9, 168, 3, '#8a6233'); shape([[x + 50, y - 132], [x + 66, y - 96], [x + 34, y - 96]], '#e6ebf2'); },
-  bearer(x, y, up) { figure(x, y, 1, '#8c6bb0'); if (up) board(x, y + 14, 1.25); else board(x + 66, y + 48, .65); },
-  rank(x, y) { flag(x - 54, y, 1, '#e8a13a'); figure(x, y, 1, '#3f7fa8'); box(x - 27, y + 12, 54, 10, 3, '#f2e6c9'); box(x - 31, y + 34, 62, 10, 3, '#f2e6c9'); },
-  captain(x, y) { figure(x, y, 1.08, '#a4453b'); box(x - 36, y - 84, 72, 24, 8, '#d9a441'); shape([[x - 30, y - 82], [x - 16, y - 126], [x + 34, y - 120], [x + 22, y - 82]], '#e8434f'); },
-  drummer(x, y) { figure(x, y, .95, '#c2763a'); box(x - 44, y + 18, 88, 50, 10, '#b23b46', '#f2e6c9', 6); box(x - 62, y - 14, 8, 52, 4, '#f2e6c9'); box(x + 54, y - 14, 8, 52, 4, '#f2e6c9'); },
-  boss(x, y, up) { flag(x - 70, y, 1.15, '#e8434f'); figure(x, y, 1.35, '#4a3550'); shape([[x - 42, y - 78], [x - 42, y - 126], [x - 20, y - 100], [x, y - 134], [x + 20, y - 100], [x + 42, y - 126], [x + 42, y - 78]], '#ffc83d'); if (up) board(x + 4, y + 28, 1.2); else board(x + 80, y + 54, .7); },
-  hero(x, y) { figure(x, y, 1.08, '#5fc4e8'); shape([[x - 38, y - 52], [x, y - 108], [x + 38, y - 52], [x + 26, y - 70], [x - 26, y - 70]], '#eaf8ff'); },
-  heal(x, y) { box(x - 56, y - 30, 112, 100, 36, '#3f9d6a'); box(x - 34, y - 58, 68, 32, 8, '#57b884'); heart(x, y + 18, 30, true); },
-};
+function emblem(name, y, size, color) { g.save(); lift(7); picture(name, 0, y, size, color); g.restore(); }
 function drawTile(i, t, look) {
   const [x, y] = cellXY(i);
   g.save(); g.translate(x + (look.dx || 0), y + (look.dy || 0)); g.scale(look.size ?? 1, look.size ?? 1); g.globalAlpha = look.alpha ?? 1;
-  if (t.kind === 'heal') ART.heal(0, 0);
+  face(0, 0, FACES[t.kind] || FACES.family);
+  if (t.kind === 'heal') emblem('heal', 0, 168, '#d9ffe9');
   else {
-    g.save(); g.translate(0, t.kind === 'boss' ? 16 : 14); g.scale(t.kind === 'boss' ? .76 : .84, t.kind === 'boss' ? .76 : .84); ART[t.kind](0, 0, look.guard); g.restore();
-    const s = look.str;
-    row(s, 0, -CELL / 2 + 34, 34, (sx, sy, k) => sword(sx, sy, 24, k >= KINDS[t.kind].str));
+    if (look.guard) { g.save(); const v = ICONS.bearer, k = 176 / v.box[3]; g.scale(k, k); g.translate(-v.box[0] - v.box[2] / 2, -v.box[1] - v.box[3] / 2); g.strokeStyle = '#bfe9ff'; g.lineWidth = 9 / k; g.stroke(v.path); g.restore(); }
+    emblem(t.kind, 0, t.kind === 'boss' ? 164 : 150, t.kind === 'boss' ? '#ffd45c' : '#ffe9d2');
+    row(look.str, 0, -CELL / 2 + 36, 30, (sx, sy, k) => sword(sx, sy, 50, k >= KINDS[t.kind].str));
     const max = KINDS[t.kind].life;
-    row(max, 0, CELL / 2 - 34, max > 5 ? 29 : 46, (hx, hy, k) => heart(hx + (max > 5 ? (k < 4 ? -9 : 9) : 0), hy, max > 5 ? 13 : 19, k < look.life));
+    row(max, 0, CELL / 2 - 35, max > 5 ? 32 : 46, (hx, hy, k) => heart(hx, hy, max > 5 ? 29 : 40, k < look.life));
   }
   g.restore();
 }
@@ -142,11 +144,13 @@ function snapshot() {
 }
 function draw() {
   const k = anim ? anim.k : 0, e = anim && anim.event, ease = k * k * (3 - 2 * k), bump = Math.sin(Math.PI * k);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1d2330'; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = shade(0, canvas.height, '#2a3148', '#12151f'); g.fillRect(0, 0, canvas.width, canvas.height);
   g.setTransform(scale, 0, 0, scale, offX, offY);
+  box(LEFT - 14, TOP - 14, 3 * CELL + 2 * GAP + 28, 3 * CELL + 2 * GAP + 28, 42, 'rgba(0,0,0,.3)');
   for (let i = 0; i < 9; i++) {
     const [x, y] = cellXY(i), open = shown.state === 'play' && near(shown.hero).includes(i);
-    box(x - CELL / 2, y - CELL / 2, CELL, CELL, 26, '#39435a', open ? '#f2e6c9' : null, 8);
+    box(x - CELL / 2, y - CELL / 2, CELL, CELL, 30, '#232a3b');
+    if (open && !shown.tiles[i]) box(x - CELL / 2, y - CELL / 2, CELL, CELL, 30, null, '#ffe9a8', 8);
   }
   let hx = cellXY(shown.hero)[0], hy = cellXY(shown.hero)[1];
   for (let i = 0; i < 9; i++) {
@@ -156,34 +160,40 @@ function draw() {
     if (e && e.type === 'die' && e.at === i) { look.size = 1 - ease; look.alpha = 1 - ease; }
     if (e && e.type === 'refill' && e.at === i) look.size = ease;
     drawTile(i, t, look);
+    if (shown.state === 'play' && !anim && near(shown.hero).includes(i)) {
+      const [x, y] = cellXY(i);
+      g.save(); g.shadowColor = '#ffe9a8'; g.shadowBlur = 22 * scale; box(x - CELL / 2 - 2, y - CELL / 2 - 2, CELL + 4, CELL + 4, 32, null, '#ffe9a8', 7); g.restore();
+    }
   }
   if (e && e.type === 'move') { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); hx = a + (c - a) * ease; hy = b + (d - b) * ease - 60 * bump; }
   if (e && e.type === 'strike') { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); hx = a + (c - a) * .22 * bump; hy = b + (d - b) * .22 * bump; }
   if (shown.armed) { disc(hx, hy, 130, 'rgba(95,196,232,.35)'); }
   drawHero(hx, hy);
-  if (e && e.type === 'strike' && e.frozen) { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); icon(SNOW, [0, 0, 16], (a + c) / 2, (b + d) / 2, 190 * bump + 1, '#bfe9ff'); }
+  if (e && e.type === 'strike' && e.frozen) { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); icon(SNOW, [0, 0, 16, 16], (a + c) / 2, (b + d) / 2, 190 * bump + 1, '#bfe9ff'); }
   if (e && e.type === 'heal') { const [x, y] = cellXY(e.at); g.globalAlpha = 1 - k; row(e.n, x, y - 60 - 90 * ease, 46, (a, b) => heart(a, b, 20, true)); g.globalAlpha = 1; }
   drawSide();
 }
 function drawHero(x, y) {
   g.save(); g.translate(x, y);
-  g.save(); g.translate(0, 2); if (shown.state === 'lost') g.rotate(Math.PI / 2); g.scale(.72, .72); ART.hero(0, 0); g.restore();
-  row(HERO.str, 0, -CELL / 2 + 34, 34, (sx, sy) => sword(sx, sy, 24));
-  for (let k = 0; k < HERO.life; k++) heart((k % 5 - 2) * 46, CELL / 2 - 70 + (k / 5 | 0) * 40, 19, k < shown.life);
+  face(0, 0, shown.state === 'lost' ? FACES.gone : FACES.hero);
+  g.save(); if (shown.state === 'lost') g.rotate(Math.PI / 2); emblem('hero', -18, 128, '#ffffff'); g.restore();
+  row(HERO.str, 0, -CELL / 2 + 36, 30, (sx, sy) => sword(sx, sy, 50));
+  for (let k = 0; k < HERO.life; k++) heart((k % 5 - 2) * 46, CELL / 2 - 70 + (k / 5 | 0) * 42, 40, k < shown.life);
   g.restore();
 }
 function drawSide() {
-  box(SIDE, TOP, W - SIDE - 20, H - 2 * TOP, 30, '#2b3347');
-  const cx = BUTTON.x;
-  if (shown.state === 'play') {
-    disc(BUTTON.x, BUTTON.y, BUTTON.r, shown.armed ? '#5fc4e8' : shown.used ? '#3a4256' : '#3d6fa8');
-    if (!shown.used || shown.armed) icon(SNOW, [0, 0, 16], BUTTON.x, BUTTON.y, 190, shown.armed ? '#ffffff' : '#cdeeff');
-  } else {
-    disc(BUTTON.x, BUTTON.y, BUTTON.r, '#e8a13a'); icon(AGAIN, [2.05, 2.03, 5.94], BUTTON.x, BUTTON.y, 130, '#2b3347');
-    if (shown.state === 'won') { g.save(); g.translate(cx, BUTTON.y - 10); shape([[-90, -130], [-90, -200], [-45, -160], [0, -215], [45, -160], [90, -200], [90, -130]], '#ffc83d'); g.restore(); }
-  }
-  for (let k = 0; k < KILLS_FOR_BOSS; k++) disc(cx + (k % 5 - 2) * 58, 720 + (k / 5 | 0) * 58, 21, k < shown.kills ? '#ffc83d' : '#4a5470');
-  g.save(); g.translate(cx, 560); g.scale(.75, .75); ART.boss(0, 0, false); g.restore();
+  g.save(); lift(9); box(SIDE, TOP, W - SIDE - 20, H - 2 * TOP, 34, shade(TOP, H - TOP, '#353f58', '#222838')); g.restore();
+  const {x, y, r} = BUTTON;
+  g.save(); lift(10);
+  if (shown.state !== 'play') disc(x, y, r, shade(y - r, y + r, '#ffc163', '#c97c22'));
+  else if (shown.armed) disc(x, y, r, shade(y - r, y + r, '#a8ecff', '#3fa6d4'));
+  else if (shown.used) disc(x, y, r, '#3a4256');
+  else disc(x, y, r, shade(y - r, y + r, '#5b97d6', '#2a5285'));
+  g.restore();
+  if (shown.state !== 'play') icon(AGAIN, [2.05, 2.03, 5.94, 5.94], x, y, 130, '#2b3347');
+  else if (!shown.used || shown.armed) icon(SNOW, [0, 0, 16, 16], x, y, 190, shown.armed ? '#ffffff' : '#cdeeff');
+  g.save(); lift(7); picture('boss', x, 560, 150, shown.state === 'won' ? '#6b7593' : '#ffd45c'); g.restore();
+  for (let k = 0; k < KILLS_FOR_BOSS; k++) disc(x + (k % 5 - 2) * 58, 720 + (k / 5 | 0) * 58, 21, k < shown.kills ? '#ffc83d' : 'rgba(0,0,0,.35)');
 }
 
 // SECTION: PLAY -- taps, one animation at a time
