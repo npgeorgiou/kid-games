@@ -18,6 +18,7 @@ There is no defence: a hit takes the attacker's strength off the other's health,
 10. In every team at least one monster can be answered by a hero tool (a far strike, a kill, an item), and at least two monsters work through their neighbours. (new)
 11. The boss has two abilities of its family and bigger stats; neither stops the hero from winning. (new)
 12. Death and coming back are done only by what rules 3 and 4 allow: a death can trigger an effect, and a tile can survive its first deadly hit. A dead tile never returns as a new tile. (new)
+13. In a family at most one monster only changes a number; each of the five changes something different (where damage goes, who can die, who hits, from where), and each must change which tile the hero would pick. (new)
 
 ## Enemy families
 
