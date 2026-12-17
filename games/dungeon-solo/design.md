@@ -47,7 +47,7 @@ Here there are no trap tiles (owner).
    - There are no trap tiles.
    - Each level has one monster family. (owner) A run has 12 levels, and items are hard to find. (owner) No weapon wears out. (owner)
    - The hero does not level up. The hero's health (hearts) and strength (fists) are on his own tile, as a monster's are; he is drawn nowhere else. (owner) His passive, his active and his items are in one place: one column of slots at the left of the screen. (owner)
-   - Some killed tiles drop an item. The sidebar holds three items, four for the Arcanists hero. An item gives a passive bonus, or an active ability used once per level. (owner) Tiles never move; they sit and wait. (owner)
+   - Some killed tiles drop an item. The sidebar holds three items, four for the Arcanists hero. An item gives a passive bonus, never an active; a tile works at once when stepped on. (owner) Tiles never move; they sit and wait. (owner)
    - Killed tiles pay gold. Gold carries to the next level; at the start of a level the hero buys items with it.
    - Every hero is built on one of the 12 Three Bases factions and has one passive and one active ability from it. (owner) Abilities of tiles and items are mechanic families from the same factions' kernels. The number of heroes is open; there are several.
    - The tile kinds and what each pays: open. (new, for the review: monster, healing, gold, item, boss)
@@ -92,7 +92,7 @@ Hero rules (marks: owner, or new for review):
 3. A hero's stat is never only growing over a level, because the sidebar has no room to show it. A bonus comes from a state the player already sees (health, the tiles next to the hero), or from an effect on tiles or fights, or it resets (a streak). (new)
 4. Each effect changes one thing: one stat, or health, or gold. (new)
 5. Every fight is a step onto a tile, so "when the hero steps onto a tile" is not a trigger by itself. (new)
-6. The active is one tap on the hero's button in the sidebar. It may cost health. It may need a tap on a tile. It works at once or on the next fight. Once per level, like an item's active. (new)
+6. The active is one tap on the hero's button in the sidebar. It may cost health. It may need a tap on a tile. It works at once or on the next fight. Once per level. (new)
 7. The only new tiles are the refill's fresh random tiles: no remains, no summons. (owner)
 8. Nothing strikes twice and nothing gives items for free. Effects are small; their sizes are set in the prototype. (new)
 9. A passive that stays on adds at most +2 to a stat. A streak (Legion) or health missing (Devourers) can add more, up to the limit of 10. (new)

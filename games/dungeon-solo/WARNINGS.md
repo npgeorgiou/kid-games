@@ -7,7 +7,8 @@
 - Health, strength and gold are shown without numerals.
 - A hero's passive and active do different kinds of things and help each other; a passive may depend on a condition.
 - Tiles never move; they sit and wait. There are no marks.
-- An item is a passive bonus, or an active ability used once per level.
+- A simple game: the hero moves and things happen; a tile works at once when stepped on; nothing taken from a tile is used later by choice.
+- An item is a passive bonus, never an active.
 - A refilled tile is a fresh random tile: no remains, no summons.
 - Every fight is a step onto a tile; a hero ability is never "when the hero steps onto a tile".
 - A hero's stat never only grows over a level; every stat is 0 to 10; armor is a second pool of 5 lost before hearts and filled by armor tiles; monsters have none.
@@ -16,6 +17,6 @@
 - Nobody knows the next refilled tile; no ability sees, picks or uses it.
 - A hit on a tile the hero did not step on is not struck back, pays gold on a kill and is refilled as normal; a monster keeps its damage until it dies.
 - A monster family is 5 different monsters; each ability changes one thing, and no ability counts a once-per-level active as a repeating trigger.
-- An item active happens at once on a chosen tile or stands ready as a guard; "the next fight" bonuses are not wanted.
+- "The next fight" bonuses are not wanted.
 - A free kill beats a monster that survives its first deadly hit; nothing else does.
 - The hero is drawn only on his tile, with his hearts and fists; never a second copy in the sidebar.

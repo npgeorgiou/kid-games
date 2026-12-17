@@ -36,6 +36,8 @@ The open questions at the end of `design.md`.
 
 ## Task list
 
+- Drop the active items from `enemy-item-options.md`.
+- Legion units by the family process: feeling, one problem per unit, 3 candidates each, test games with and without, rule check, owner picks.
 - Owner picks new tile kinds from `inspiration.md` (the grid has monsters, potions and armor); no weapons that wear out.
 - Owner tries the rough version with the child; write what it shows into "Prototype results".
 - Collision passive: the owner wants stats on the edges of the grid; ask which stat (one effect changes one thing, and Ascendants already has strength on edges).
