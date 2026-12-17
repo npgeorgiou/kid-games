@@ -16,6 +16,10 @@ Read before writing or changing a test, or fixing a bug. The commit check (`.git
 - Parts the change is about are played fully by hand; parts only on the way may use the game's own shortcuts.
 - Test his rules, never a library's or a tool's own behaviour (a brush engine, a physics library, a file format); test only what he asked of it.
 
+## Test games for units
+
+`games/<game>/tools/simulate.py <unit>` plays 200 games on the game's own rules, nothing drawn, with a fixed look-ahead player and fixed random games, and prints the numbers of a unit record. It measures a unit; it does not test the game, so it may call the engine (it is not a flow). A game's engine stays separate from its pictures so that this works.
+
 ## How tests play
 
 - Only what the player does: taps, drags, multi-finger touches, keys on what is drawn. Never a call or write into the game's state, never a line cut off from inside (`tools/backdoors.txt` lists the forbidden patterns). The page is only read.

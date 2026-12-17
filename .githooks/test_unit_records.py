@@ -73,6 +73,16 @@ def main():
         make(d, record())
         git('add', '-A'); git('commit', '-qm', 'all at once')
         check('a unit added in the same commit as his yes is refused', len(U.record_order('g', d)) == 1)
+    with tempfile.TemporaryDirectory() as d:  # rule 5b: the record's numbers are the simulator's
+        make(d, record())
+        sim = os.path.join(d, 'games', 'g', 'tools'); os.makedirs(sim)
+        out = '\n'.join(l for l in record().split('## Test games\n')[1].split('## Rule check')[0].splitlines())
+        open(os.path.join(sim, 'simulate.py'), 'w').write('print(%r)\n' % out)
+        check('a record with the simulator\'s numbers passes', U.simulation('g', d) == [])
+        open(os.path.join(sim, 'simulate.py'), 'w').write('print(%r)\n' % out.replace('won 49%', 'won 12%'))
+        check('a record with invented numbers is refused', len(U.simulation('g', d)) == 1)
+        open(os.path.join(sim, 'simulate.py'), 'w').write('import sys; sys.exit("broken")\n')
+        check('a simulator that fails is refused', any('did not run' in p for p in U.simulation('g', d)))
     sys.exit(0 if all(results) else 1)
 
 main()

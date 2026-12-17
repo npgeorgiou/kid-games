@@ -16,6 +16,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `inspiration.md` | The games this one takes after: loop, mechanics, heroes, enemies, tiles, compared |
 | `WARNINGS.md` | Traps as instructions |
 | `tiles.md` | Tiles from other games, and whether each fits ours |
+| `tools/simulate.py` | Test games for one unit on the game's own rules; prints the lines of its record |
 | `units/` | One record per unit made by the design process; `legacy.txt` names the units made before it |
 | `enemy-item-options.md` | The family rules, the 12 chosen monster families (5 monsters each), and the item list |
 | `hero-brief.md` | Everything a fresh agent needs to write hero ideas for the 12 factions |

@@ -63,7 +63,7 @@ Every new game, and every change to a game's rules, goes through these steps in 
    - **Research:** a table `| Game | Card | Query | What it does | Situation | Fits |` of at least 12 rows from at least 5 library games; each card must exist in the card database (`.githooks/three-bases-cards.tsv`), or be a row of `tiles.md` or `inspiration.md` (Game `tiles` or `inspiration`); every query of step 2 is the query of some row.
    - **Situations:** `| Id | Situation |`, S1 to Sn, at least 3.
    - **Candidates:** `| Unit | Candidate | Source | Situations | Chosen |`; exactly 3 for the unit, each with a research row (R1..) as source, one chosen, the chosen one in at least 2 situations.
-   - **Test games:** lines `With: hearts lost N, won N%`, `Without: hearts lost N, won N%`, `Pick differs: N%` (at least 5), and `Situation S1: N%` for every situation (above 0).
+   - **Test games:** the lines `python3 tools/simulate.py <unit>` prints, copied as they are: `With: hearts lost N, won N%`, `Without: hearts lost N, won N%`, `Pick differs: N%` (at least 5), and `Situation S1: N%` for every situation (above 0). The game's own rules play. Each situation is a line `Sn | <JS test>` in `units/<unit>.situations.txt`. The push check runs the simulator again and refuses a record whose lines differ.
    - **Rule check:** `| Rule | Verdict |` with `ok` for every line of `WARNINGS.md` (W1..) and every numbered family rule of `enemy-item-options.md` (F1..).
    - **Owner yes:** a line `Owner yes: <his words>`, committed before the commit that adds the unit to the page.
 

@@ -4,8 +4,9 @@
 # 3. Situations: at least 3. Candidates: 3 for the unit, each from a research row, one chosen, the chosen one in at least 2 situations.
 # 4. Test games: with and without numbers, a pick-differs of at least 5%, and every situation appearing on the board.
 # 5. Rule check: one row, verdict ok, for every line of WARNINGS.md (W1..) and every numbered family rule of enemy-item-options.md (F1..).
+# 5b. Test games: the lines of the Test games section are the lines games/<game>/tools/simulate.py <unit> prints (the game's own rules play); run by the push check, not the commit check.
 # 6. Owner yes: a line with his words, committed before the commit that adds the unit to the page.
-import os, re, subprocess
+import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 INDEX = os.path.join(HERE, 'three-bases-cards.tsv')  # game, card, category of every card of the Three Bases card database (library/cards_db/cards.sqlite: card where is_keyword=0 and is_stub=0)
@@ -119,4 +120,23 @@ def record_order(game, root=ROOT):  # rule 6, from history, so only for what is 
         if not added or not yes: continue
         if yes == added or subprocess.run(['git', 'merge-base', '--is-ancestor', yes, added], cwd=root).returncode:
             problems.append('%s: unit %s was added to the page before (or in the same commit as) his yes in its record' % (game, u))
+    return problems
+
+
+def simulation(game, root=ROOT):  # rule 5b
+    gd = os.path.join(root, 'games', game)
+    ud, page, sim = os.path.join(gd, 'units'), os.path.join(gd, game + '.html'), os.path.join(gd, 'tools', 'simulate.py')
+    if not os.path.isdir(ud) or not os.path.exists(page): return []
+    lp = os.path.join(ud, 'legacy.txt')
+    legacy = {l.strip() for l in open(lp, encoding='utf-8') if l.strip() and not l.startswith('#')} if os.path.exists(lp) else set()
+    problems = []
+    for u in units_of(page):
+        rec = os.path.join(ud, u + '.md')
+        if u in legacy or not os.path.exists(rec): continue
+        r = subprocess.run([sys.executable, sim, u], cwd=gd, capture_output=True, text=True)
+        if r.returncode: problems.append('%s: unit %s: the test games did not run: %s' % (game, u, (r.stdout + r.stderr).strip().splitlines()[-1:] or r.returncode)); continue
+        text = open(rec, encoding='utf-8').read()
+        sec = re.search(r'^## Test games\s*$(.*?)(?=^## |\Z)', text, re.M | re.S)
+        have = set(sec.group(1).splitlines()) if sec else set()
+        problems += ['%s: unit %s: the record lacks the test games line "%s" (run tools/simulate.py %s)' % (game, u, l, u) for l in r.stdout.splitlines() if l not in have]
     return problems
