@@ -23,3 +23,4 @@
 - Every monster has one trick that changes a rule.
 - In every monster family the order of killing matters.
 - Every hero changes which tile is the good one to step on.
+- A tile touches only up, down, left, right (corner 2, edge 3, middle 4); two touching tiles never both touch a third, so no rule may need a tile touching both the hero and the monster he attacks.
