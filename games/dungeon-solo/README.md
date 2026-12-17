@@ -16,6 +16,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `inspiration.md` | The games this one takes after: loop, mechanics, heroes, enemies, tiles, compared |
 | `WARNINGS.md` | Traps as instructions |
 | `tiles.md` | Tiles from other games, and whether each fits ours |
+| `units/` | One record per unit made by the design process; `legacy.txt` names the units made before it |
 | `enemy-item-options.md` | The family rules, the 12 chosen monster families (5 monsters each), and the item list |
 | `hero-brief.md` | Everything a fresh agent needs to write hero ideas for the 12 factions |
 | `hero-agent-notes.md` | The fresh agent's hero ideas with evidence and doubts |
@@ -38,7 +39,7 @@ The open questions at the end of `design.md`.
 ## Task list
 
 - Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.
-- First unit or item built: add a check that the game has no unit or item without a tested, owner-approved row.
+- Extend the unit record check to heroes and items when they are built.
 - Legion units by the process in `docs/design-rules.md`, "Units, heroes and items".
 - Owner picks new tile kinds from `inspiration.md` (the grid has monsters, potions and armor); no weapons that wear out.
 - Owner tries the rough version with the child; write what it shows into "Prototype results".

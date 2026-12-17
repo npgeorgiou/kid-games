@@ -2,6 +2,7 @@
 # Commit check: quick rules only, no test runs (the push check, pre-push, runs the tests). Enable once per clone: git config core.hooksPath .githooks
 # 1. A game's README "Now" says what the game is now: never a list of what was done, never dates (history lives in git).
 # 2. Strict games (game_checks.py): code changes come with a flow change, and no flow plays through the game's insides.
+# 3. A game with a units/ folder: every unit in its page has a complete record (game_checks.unit_records).
 import subprocess, sys, re, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_checks
@@ -21,4 +22,6 @@ for g in sorted(code & game_checks.strict_games()):
     old = subprocess.run(['git', 'show', 'HEAD:' + f], capture_output=True, text=True).stdout
     new = subprocess.run(['git', 'show', ':' + f], capture_output=True, text=True).stdout
     problems += game_checks.test_first(g, old, new) + game_checks.backdoors(g, new)
+for g in sorted(code):
+    problems += game_checks.unit_records(g)
 if problems: sys.exit('commit refused:\n' + '\n'.join(problems))
