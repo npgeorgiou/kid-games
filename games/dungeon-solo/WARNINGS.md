@@ -20,3 +20,6 @@
 - "The next fight" bonuses are not wanted.
 - A free kill beats a monster that survives its first deadly hit; nothing else does.
 - The hero is drawn only on his tile, with his hearts and fists; never a second copy in the sidebar.
+- Every monster has one trick that changes a rule for the tiles around it.
+- In every monster family the order of killing matters.
+- Every hero changes which tile is the good one to step on.
