@@ -2,7 +2,7 @@
 # 1. A game on the strict rules (listed in strict-games.txt) whose code (its page, src/ or lib/) changes must add or change a flow (a def f_... in tools/flows.py) in the same commit.
 # 2. Flows never make moves through the game's insides: no flow may contain a pattern listed in the game's tools/backdoors.txt.
 # 3. A strict game's whole flow set passes within its time limit, browser start included: the seconds in its tools/time-limit.txt, else 20.
-# 4. A game with a units/ folder: every unit in the page's KINDS list has a complete record units/<unit>.md (the design process in docs/design-rules.md, "Units, heroes and items"), unless it is named in units/legacy.txt (made before the process; remove a line when its record exists).
+# 4. A game with a units/ folder: every unit in the page's KINDS list has a complete record units/<unit>.md, whose research names every query of RESEARCH_QUERIES (the design process in docs/design-rules.md, "Units, heroes and items"), unless it is named in units/legacy.txt (made before the process; remove a line when its record exists).
 import os, re, subprocess, sys, time
 LIMIT_S = 20  # when a game has no tools/time-limit.txt
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -58,6 +58,7 @@ def time_limit(game):  # rule 3
 
 
 RECORD_SECTIONS = ['Feeling', 'Research', 'Situations', 'Candidates', 'Test games', 'Rule check', 'Owner yes']  # rule 4
+RESEARCH_QUERIES = ['compare', 'together', 'feeds', 'fed', 'chains', 'both', 'cares', 'makes', 'keyword_lift']  # every query of the research step
 LIBRARY_GAMES = ['duelyst', 'faeria', 'gwent', 'inscryption', 'into_the_breach', 'marvel_snap', 'monster_train', 'runeterra', 'stormbound', 'sts1']  # games of the Three Bases card database
 
 
@@ -82,7 +83,7 @@ def unit_records(game, root=ROOT):  # rule 4
         research = body.get('Research', '').lower()
         if body.get('Research'):
             if sum(g in research for g in LIBRARY_GAMES) < 3: problems.append('%s: unit %s research names fewer than 3 library games' % (game, u))
-            for q in ('cares', 'together'):
+            for q in RESEARCH_QUERIES:
                 if q not in research: problems.append('%s: unit %s research has no "%s" query' % (game, u, q))
         if body.get('Owner yes') and not re.search(r'^Owner yes: \S', text, re.M): problems.append('%s: unit %s record has no line "Owner yes: <his words>"' % (game, u))
     return problems
