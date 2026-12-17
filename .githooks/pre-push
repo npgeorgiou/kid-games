@@ -2,11 +2,11 @@
 # Push check: before every push, runs every check of each game the push changes; any failure refuses the push. Never skip it (no --no-verify).
 # 1. Which games: changed_games.py (its own test, test_changed_games.py, runs first).
 # 2. A game's checks: the lines of its tools/checks.txt (a harness mode and its arguments), else "flows" (every flow by name; a strict game: the harness's own set); flows never play through the game's insides (backdoors.txt).
-# 3. A game with a units/ folder: every unit in its page has a complete record (game_checks.unit_records).
+# 3. A game with a units/ folder: every unit in its page has a complete record, with his yes committed first (unit_records.py).
 # 4. The pushed commit must be the checked-out one with no uncommitted changes, before and after the game builds (a built page that differs from the committed one refuses the push).
 import os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import changed_games, game_checks
+import changed_games, game_checks, unit_records
 ROOT = game_checks.ROOT
 def git(*a): return subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True).stdout.strip()
 def clean(): return subprocess.run(['git', 'diff', '--quiet', 'HEAD'], cwd=ROOT).returncode == 0
@@ -25,7 +25,7 @@ bad = []
 for g in games:
     gd = os.path.join(ROOT, 'games', g)
     bad += game_checks.backdoors(g, open(os.path.join(gd, 'tools', 'flows.py'), encoding='utf-8').read() if os.path.exists(os.path.join(gd, 'tools', 'flows.py')) else '')
-    bad += game_checks.unit_records(g)
+    bad += unit_records.unit_records(g) + unit_records.record_order(g)
     if os.path.exists(os.path.join(gd, 'build.py')): subprocess.run([sys.executable, 'build.py'], cwd=gd, check=True, stdout=subprocess.DEVNULL)
     if not clean(): bad.append('%s: building the game changed committed files; commit the built page' % g); continue
     p = os.path.join(gd, 'tools', 'checks.txt')

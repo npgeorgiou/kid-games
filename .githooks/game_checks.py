@@ -2,7 +2,7 @@
 # 1. A game on the strict rules (listed in strict-games.txt) whose code (its page, src/ or lib/) changes must add or change a flow (a def f_... in tools/flows.py) in the same commit.
 # 2. Flows never make moves through the game's insides: no flow may contain a pattern listed in the game's tools/backdoors.txt.
 # 3. A strict game's whole flow set passes within its time limit, browser start included: the seconds in its tools/time-limit.txt, else 20.
-# 4. A game with a units/ folder: every unit in the page's KINDS list has a complete record units/<unit>.md, whose research names every query of RESEARCH_QUERIES (the design process in docs/design-rules.md, "Units, heroes and items"), unless it is named in units/legacy.txt (made before the process; remove a line when its record exists).
+# 4. Unit records: see unit_records.py.
 import os, re, subprocess, sys, time
 LIMIT_S = 20  # when a game has no tools/time-limit.txt
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -55,35 +55,3 @@ def run_check(game, args, timeout=1800):
 def time_limit(game):  # rule 3
     p = os.path.join(ROOT, 'games', game, 'tools', 'time-limit.txt')
     return float(open(p).read().split()[0]) if os.path.exists(p) else LIMIT_S
-
-
-RECORD_SECTIONS = ['Feeling', 'Research', 'Situations', 'Candidates', 'Test games', 'Rule check', 'Owner yes']  # rule 4
-RESEARCH_QUERIES = ['compare', 'together', 'feeds', 'fed', 'chains', 'both', 'cares', 'makes', 'keyword_lift']  # every query of the research step
-LIBRARY_GAMES = ['duelyst', 'faeria', 'gwent', 'inscryption', 'into_the_breach', 'marvel_snap', 'monster_train', 'runeterra', 'stormbound', 'sts1']  # games of the Three Bases card database
-
-
-def unit_records(game, root=ROOT):  # rule 4
-    gd = os.path.join(root, 'games', game)
-    ud = os.path.join(gd, 'units')
-    page = os.path.join(gd, game + '.html')
-    if not os.path.isdir(ud) or not os.path.exists(page): return []
-    m = re.search(r'const KINDS = \{(.*?)\};', open(page, encoding='utf-8').read(), re.S)
-    units = re.findall(r'(\w+): \{', m.group(1)) if m else []
-    lp = os.path.join(ud, 'legacy.txt')
-    legacy = {l.strip() for l in open(lp, encoding='utf-8') if l.strip() and not l.startswith('#')} if os.path.exists(lp) else set()
-    problems = []
-    for u in units:
-        if u in legacy: continue
-        p = os.path.join(ud, u + '.md')
-        if not os.path.exists(p): problems.append('%s: unit %s has no record units/%s.md (design process)' % (game, u, u)); continue
-        text = open(p, encoding='utf-8').read()
-        body = {h: b.strip() for h, b in re.findall(r'^## (.+?)\s*$(.*?)(?=^## |\Z)', text, re.M | re.S)}
-        for h in RECORD_SECTIONS:
-            if not body.get(h): problems.append('%s: unit %s record has no "## %s" or it is empty' % (game, u, h))
-        research = body.get('Research', '').lower()
-        if body.get('Research'):
-            if sum(g in research for g in LIBRARY_GAMES) < 3: problems.append('%s: unit %s research names fewer than 3 library games' % (game, u))
-            for q in RESEARCH_QUERIES:
-                if q not in research: problems.append('%s: unit %s research has no "%s" query' % (game, u, q))
-        if body.get('Owner yes') and not re.search(r'^Owner yes: \S', text, re.M): problems.append('%s: unit %s record has no line "Owner yes: <his words>"' % (game, u))
-    return problems

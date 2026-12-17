@@ -58,4 +58,13 @@ Every new game, and every change to a game's rules, goes through these steps in 
 4. **Units and candidates.** Each unit is a part of at least two situations, so its trick matters beside the others. 3 candidates per unit, taken from the research and told in this game's terms. A monster states the rule it changes and which tile to kill first; a hero or item states which tile it makes good.
 5. **Test games.** With and without it: how often the picked tile differs, hearts lost, games won, and how often each situation appears on the board. One that changes neither the pick nor the best kill order is cut.
 6. **Rule check.** The game's `WARNINGS.md` and family rules, every one.
-7. **Owner picks.** Only then it is built. Its record is `games/<game>/units/<unit>.md` with the sections "Feeling", "Research", "Situations", "Candidates", "Test games", "Rule check" and "Owner yes" (a line `Owner yes: <his words>`); the research names at least 3 library games and every query of step 2 (`compare`, `together`, `feeds`, `fed`, `chains`, `both`, `cares`, `makes`, `keyword_lift`). The commit and push checks refuse a unit in the page's `KINDS` list that has no complete record, unless `units/legacy.txt` names it (made before the process).
+7. **Owner picks.** Only then it is built. Its record is `games/<game>/units/<unit>.md`, checked by `.githooks/unit_records.py`:
+   - **Feeling.**
+   - **Research:** a table `| Game | Card | Query | What it does | Situation | Fits |` of at least 12 rows from at least 5 library games; each card must exist in the card database (`.githooks/three-bases-cards.tsv`), or be a row of `tiles.md` or `inspiration.md` (Game `tiles` or `inspiration`); every query of step 2 is the query of some row.
+   - **Situations:** `| Id | Situation |`, S1 to Sn, at least 3.
+   - **Candidates:** `| Unit | Candidate | Source | Situations | Chosen |`; exactly 3 for the unit, each with a research row (R1..) as source, one chosen, the chosen one in at least 2 situations.
+   - **Test games:** lines `With: hearts lost N, won N%`, `Without: hearts lost N, won N%`, `Pick differs: N%` (at least 5), and `Situation S1: N%` for every situation (above 0).
+   - **Rule check:** `| Rule | Verdict |` with `ok` for every line of `WARNINGS.md` (W1..) and every numbered family rule of `enemy-item-options.md` (F1..).
+   - **Owner yes:** a line `Owner yes: <his words>`, committed before the commit that adds the unit to the page.
+
+   The commit and push checks refuse a unit in the page's `KINDS` list without a record that passes, unless `units/legacy.txt` names it (made before the process). A commit that changes `.githooks/` or this file carries a line `Owner approved: <his words>`.
