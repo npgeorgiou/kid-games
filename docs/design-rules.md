@@ -103,8 +103,9 @@ Each game has `games/<game>/` holding everything a chat needs: `design.md` (the 
 For a family of units, a hero or an item, these steps in order; nothing is skipped or merged.
 
 1. **Feeling.** One sentence on what it should feel like; the owner approves it.
-2. **Problems.** One problem it makes or solves per unit (a family has 4 units).
-3. **Candidates.** 3 per problem, from Three Bases or other games, told in this game's terms. A monster states the rule it changes and which tile to kill first; a hero or item states which tile it makes good.
-4. **Test games.** With and without it: how often the picked tile differs, hearts lost, games won. One that changes neither the pick nor the best kill order is cut.
-5. **Rule check.** The game's `WARNINGS.md` and family rules, every one.
-6. **Owner picks.** Only then it is built; its row records the rule changed or tile made good, the test result and his yes.
+2. **Research.** At once, from the feeling: the Three Bases card library and its keywords (`library/cards_db`, `docs/three-bases-keyword-lift.md`), and every game in `inspiration.md` and `tiles.md`. Write what they hold for this feeling, each with its source. Nothing invented.
+3. **Problems.** One problem it makes or solves per unit (a family has 4 units), each from the research.
+4. **Candidates.** 3 per problem, taken from the research and told in this game's terms. A monster states the rule it changes and which tile to kill first; a hero or item states which tile it makes good.
+5. **Test games.** With and without it: how often the picked tile differs, hearts lost, games won. One that changes neither the pick nor the best kill order is cut.
+6. **Rule check.** The game's `WARNINGS.md` and family rules, every one.
+7. **Owner picks.** Only then it is built; its row records the rule changed or tile made good, the test result and his yes.
