@@ -10,6 +10,13 @@ NOW = ['']
 def report(ok, name, seen=''): print('%-4s [%s] %-52s %s' % ('PASS' if ok else 'FAIL', NOW[0], name, seen))
 def near(i): return [j for j in range(9) if abs(i//3 - j//3) + abs(i%3 - j%3) == 1]
 SUPPLIES = {'heal': 'life', 'armor': 'armor'}   # tile kind: what it fills
+BLASTS = {'keg': 2, 'fire': 1, 'bolt': 1}
+def reach(b, kind, at):
+    if kind == 'fire': return [j for j in range(9) if j != at and (j//3 == at//3 or j%3 == at%3) and monster(b, j)]
+    hit = [j for j in near(at) if monster(b, j)]
+    if kind == 'bolt':
+        for i in hit: hit += [j for j in near(i) if j != at and monster(b, j) and j not in hit]
+    return hit
 def monster(b, i): return b['tiles'][i] is not None and b['tiles'][i]['kind'] in BASE
 def strength(b, i):
     k = b['tiles'][i]['kind']; bonus = sum(monster(b, j) and b['tiles'][j]['kind'] == 'drummer' for j in near(i))
@@ -31,6 +38,7 @@ def wrong(b, a, to):   # what a tap on the neighbour `to` got wrong, going from 
     life, armor, moved = hero['life'], hero['armor'], True
     if t['kind'] == 'heal': life = min(5, life + 3)
     elif t['kind'] == 'armor': armor = min(5, armor + 3)
+    elif t['kind'] in BLASTS: return wrong_blast(b, a, to)
     else:
         hit = 0 if hero['armed'] else strength(b, to)
         armor, life = max(0, armor - hit), max(0, life - max(0, hit - armor))
@@ -40,14 +48,14 @@ def wrong(b, a, to):   # what a tap on the neighbour `to` got wrong, going from 
         moved = left == 0
         if not moved and (a['tiles'][to] is None or a['tiles'][to]['life'] != left): out.append('survivor life %s, expected %d' % (a['tiles'][to], left))
     won = moved and t['kind'] == 'boss'
-    kills = b['kills'] + (moved and t['kind'] not in ('heal', 'armor', 'boss'))
+    kills = b['kills'] + (moved and t['kind'] in BASE and t['kind'] != 'boss')
     if not won: life = min(5, life + 1)
     if a['hero']['life'] != life: out.append('life %d, expected %d' % (a['hero']['life'], life))
     if a['hero']['armor'] != armor: out.append('armor %d, expected %d' % (a['hero']['armor'], armor))
     if a['hero']['cell'] != (to if moved else hero['cell']): out.append('hero on the wrong tile')
     if a['kills'] != kills: out.append('kills %d, expected %d' % (a['kills'], kills))
     if a['state'] != ('won' if won else 'play'): out.append('state ' + a['state'])
-    if a['hero']['armed'] and t['kind'] not in SUPPLIES: out.append('freeze still on after a fight')
+    if a['hero']['armed'] and t['kind'] in BASE: out.append('freeze still on after a fight')
     for i in range(9):
         if i in (to, hero['cell']): continue
         was, now = b['tiles'][i], a['tiles'][i]
@@ -55,11 +63,29 @@ def wrong(b, a, to):   # what a tap on the neighbour `to` got wrong, going from 
     if moved and not won:
         new = a['tiles'][hero['cell']]
         if new is None: out.append('tile left behind not refilled')
-        elif new['kind'] not in SUPPLIES and new['life'] != BASE[new['kind']][0]: out.append('new tile wounded')
+        elif new['kind'] in BASE and new['life'] != BASE[new['kind']][0]: out.append('new tile wounded')
         if kills == 20 and b['kills'] == 19 and new['kind'] != 'boss': out.append('no boss after 20 kills')
         if new and new['kind'] == 'boss' and kills < 20: out.append('boss too early')
     for i in range(9):
         if monster(a, i) and a['state'] == 'play' and a['tiles'][i]['str'] != strength(a, i): out.append('fists on tile %d: %d, expected %d' % (i, a['tiles'][i]['str'], strength(a, i)))
+    return out
+
+def wrong_blast(b, a, to):   # the hero moves on the tile, then it hurts monsters; no strike back
+    kind, hero, out = b['tiles'][to]['kind'], b['hero'], []
+    after = {**b, 'hero': {**hero, 'cell': to}, 'tiles': [None if i == to else t for i, t in enumerate(b['tiles'])]}
+    left = {j: b['tiles'][j]['life'] - max(1, BLASTS[kind] - (hurt(after, j) < 3)) for j in reach(after, kind, to)}
+    dead = [j for j in left if left[j] <= 0]
+    won = any(b['tiles'][j]['kind'] == 'boss' for j in dead)
+    kills = b['kills'] + sum(b['tiles'][j]['kind'] != 'boss' for j in dead)
+    life = hero['life'] if won else min(5, hero['life'] + 1)
+    got = (a['hero']['cell'], a['hero']['life'], a['hero']['armor'], a['hero']['armed'], a['kills'], a['state'])
+    due = (to, life, hero['armor'], hero['armed'], kills, 'won' if won else 'play')
+    if got != due: out.append('%s: %s, expected %s' % (kind, got, due))
+    for i in range(9):
+        if i in (to, hero['cell']) or i in dead: continue
+        was, now = b['tiles'][i], a['tiles'][i]
+        if now is None or (was['kind'], left.get(i, was.get('life'))) != (now['kind'], now.get('life')): out.append('%s: tile %d wrong' % (kind, i))
+    if not won and any(a['tiles'][i] is None for i in [hero['cell']] + dead): out.append('emptied tile not refilled')
     return out
 
 def sensible(b):   # which neighbour a careful player takes
@@ -67,6 +93,7 @@ def sensible(b):   # which neighbour a careful player takes
     def score(j):
         t = b['tiles'][j]
         all_left = h['life'] + h['armor']
+        if t['kind'] in BLASTS: return 3 * len(reach(b, t['kind'], j))
         if t['kind'] in SUPPLIES: return 2.0 * min(3, 5 - h[SUPPLIES[t['kind']]]) - 1 + (8 if boss is not None and j in near(boss) else 0)
         st = 0 if h['armed'] else strength(b, j)
         if st >= all_left: return -100
@@ -82,7 +109,7 @@ def play(q, choose, use_button=True):   # play on until the game ends; returns (
     for _ in range(300):
         if b['state'] != 'play': break
         to = choose(b); t = b['tiles'][to]
-        if use_button and not b['hero']['used'] and t['kind'] not in SUPPLIES and (strength(b, to) >= 3 or t['kind'] == 'boss'):
+        if use_button and not b['hero']['used'] and t['kind'] in BASE and (strength(b, to) >= 3 or t['kind'] == 'boss'):
             b = tap(q, b['button']); 
             if not b['hero']['armed']: bad.append('button did not arm')
         a = tap(q, b['cells'][to]); bad += wrong(b, a, to); b = a
@@ -129,6 +156,16 @@ def f_scenes(br):   # each monster's ability on a set board
           lambda q, b: (lambda h: (h['armor'], h['life']) == (0, 4))(tap(q, b['cells'][1])['hero']), '&armor=1')
     scene('heal,armor,heal,heal,hero,heal,heal,heal,heal', 'an armor tile gives 3 armor, never over 5',
           lambda q, b: b['tiles'][1]['gain'] == 2 and tap(q, b['cells'][1])['hero']['armor'] == 5, '&armor=3')
+    scene('heal,spearman,heal,spearman,keg,spearman,heal,hero,heal', 'powder keg: each touching monster loses 2',
+          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (1, 3, 5)] == [1, 1, 1] and a['hero']['cell'] == 4)(tap(q, b['cells'][4])))
+    scene('heal,spearman,heal,spearman,fire,spearman,heal,hero,spearman', 'fireball: its row and column lose 1, others nothing',
+          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (1, 3, 5, 8)] == [2, 2, 2, 3])(tap(q, b['cells'][4])))
+    scene('spearman,spearman,heal,heal,bolt,heal,spearman,hero,heal', 'lightning: the joined group loses 1',
+          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (0, 1, 6)] == [2, 2, 3])(tap(q, b['cells'][4])))
+    def shows(q, b):
+        q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']); tip = look(q)['tip']; q.screenshot(path='/tmp/fire.png')
+        return sorted(tip['arrows']) == [[4, 1], [4, 5]] and [h['n'] for h in tip['hits']] == [1, 1]
+    scene('keg,spearman,bolt,heal,fire,spearman,heal,hero,heal', 'mouse over a blast: arrows and the hearts it takes', shows)
 
 RED = '''([x0, y0, x1, y1]) => { const c = document.querySelector('canvas'), d = c.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
   let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 215 && d[i + 1] < 90 && d[i + 2] < 100) n++; return n; }'''

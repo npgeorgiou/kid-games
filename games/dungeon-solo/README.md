@@ -15,6 +15,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |
 | `inspiration.md` | The games this one takes after: loop, mechanics, heroes, enemies, tiles, compared |
 | `WARNINGS.md` | Traps as instructions |
+| `tiles.md` | Tiles from other games, and whether each fits ours |
 | `enemy-item-options.md` | The family rules, the 12 chosen monster families (5 monsters each), and the item effects with their checks |
 | `hero-brief.md` | Everything a fresh agent needs to write hero ideas for the 12 factions |
 | `hero-agent-notes.md` | The fresh agent's hero ideas with evidence and doubts |
@@ -28,7 +29,7 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 
 ## Now
 
-Rough version: Frostborn hero against the Legion family, potion and armor tiles, hero with 5 hearts and 5 armor, boss after 20 kills, icons from `tools/icons`, no sound, items, shop or gold. The 12 heroes, 12 monster families and the item effects are written in `design.md` and `enemy-item-options.md`. Design step 3 (`docs/design-rules.md`) is still open: setting, tile pay, prices, retry.
+Rough version: Frostborn hero against the Legion family, potion and armor tiles, powder keg, fireball and lightning tiles, hero with 5 hearts and 5 armor, boss after 20 kills, icons from `tools/icons`, no sound, items, shop or gold. The 12 heroes, 12 monster families and the item effects are written in `design.md` and `enemy-item-options.md`. Design step 3 (`docs/design-rules.md`) is still open: setting, tile pay, prices, retry.
 
 ## Open
 
