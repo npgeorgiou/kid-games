@@ -9,6 +9,9 @@ Games where one hero moves on a small grid. From public pages only; "unknown" me
 | Look, Your Loot! | Dragosha (Igor Suntsev) | 2x2 to 5x5 by mode; 3x3, 3x4 among them | one step up, down, left, right | coins, bosses, high score |
 | Dungeon Cards | 717pixels | 3x3 (4x4 in some dungeons) | tap a neighbouring card | gold and survival; no exit |
 | Card Hog | SnoutUp | 3x3, 3x4, 4x3, 4x4, 6x3 by mode | one card per turn | survive, beat bosses |
+| Card Thief | Tiny Touch Tales | 3x3 | draw a path across several cards | steal the chest, reach the exit |
+| Meteorfall: Krumit's Tale | Slothwerks | 3x3 | tap a tile to fight or take; tiles fall into gaps | clear the dungeon, beat the boss |
+| Relics of the Fallen | Crescentyr | 3x3 or 4x4 | step on neighbouring cards | survive, beat bosses |
 | Mini Rogue (board game) | Di Stefano, Gendron; Nuts! Publishing | 3x3 rooms | only right or down | beat the boss of 4 floors |
 
 ## 2. Look, Your Loot!
@@ -184,27 +187,103 @@ Also goblins' kin by dungeon: skulls, necromancer, mimic, skeleton archer, ghost
 
 **Players.** Like: a full crawl in few parts. Dislike: unknown.
 
-## 6. Tiles compared
+## 6. Card Thief
 
-LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue.
+**Loop.** One turn: draw a path over 2 to 8 cards and resolve them. Run: a 45-card deck; the chest comes about halfway, the exit after the deck runs out. Playing on after the exit appears raises the chest's value.
 
-| Tile or thing | LYL | DC | CH | MR | Ours |
-|---|---|---|---|---|---|
-| Monster | x | x | x | x | in |
-| Healing | x | x | x | x | in |
-| Gold or coins | x | x | x | x | designed, not built |
-| Boss | x |  | x | x | in |
-| Items that stay with the hero | x | x | x | x | designed, not built |
-| Weapon that wears out | x | x | x |  | ruled out |
-| Hit many tiles (bomb, fireball) | x | x | x | x | items only, not tiles |
-| Chest or container | x | x | x | x | candidate |
-| Shop | x |  | x | x | designed (between levels) |
-| Shrine |  |  | x | x | candidate |
-| Poison | x | x | x | x | open |
-| Shield or armour | x | x |  | x | ruled out (only health) |
-| Traps | x | x | x | x | ruled out |
+**Mechanics.** Each card costs stealth points. With none left, a guard who sees you catches you. Torches light their neighbours: lit enemies are +1 and hiding does not work. Guards face one way; from behind, in shadow, they cost nothing. Longer and farther paths raise a multiplier on the values. Emptying the grid in one turn gives 10 stealth.
 
-## 7. Links
+**Cards and items.**
+
+| Thing | What it does |
+|---|---|
+| Guard | faces one way; strong from the front, weak from behind |
+| Warden | a guard carrying a torch |
+| Two-headed guard | looks several ways |
+| Dog | finds you in the dark |
+| Owl | sees in the dark |
+| Torch | lights neighbours; stepping on it puts it out |
+| Sneak card | gives back stealth |
+| Hide card, barrel | stealth back to 10 |
+| Gold, purse | score |
+| Trap | free if your stealth is high enough; else all enemies grow watchful |
+| Door | blocks the way |
+| Chest | worth more each turn it stays; needs an empty slot |
+| Exit | ends the run |
+
+**Equipment:** cloak, noise arrow (turns a guard), water arrow (puts out a torch from afar), blinding powder, numbing poison, rage poison, black jack, sap (card back into the deck), boots, rope arrow, focus potion, climbing gloves, guild symbol. Effects of those without a note: unknown.
+
+**Players.** Like: deep planning, art. Dislike: hard rules, thin chest rewards.
+
+## 7. Meteorfall: Krumit's Tale
+
+**Loop.** Your own items and abilities are shuffled in with the monsters and dealt on the grid. Kill for gold, pay gold to take items, discard a tile for 2 health.
+
+**Mechanics.** Monsters follow fixed attack patterns. Block at least equal to the attack stuns. Stealth gives first strike. Rows and columns matter: a monster alone in its row is "solitary". Statuses: burn, poison, freeze, bleed, stun, mark, corruption, thorns, regeneration.
+
+**Heroes:** Bruno (heals when taking armor), Greybeard (abilities hurt the column), Mischief (stealth against lone enemies), Muldorf (dead enemies leave tombstones that become skeleton helpers), Rose, Varfa.
+
+**Monsters** by trick:
+- Strikes first: Gobloid, Snotwulf.
+- Grows: Mutant Biker (each round), Calacas (armor per other kill), Bartholomew (with burns).
+- Protects others: Royal Guard (its row can't be attacked), Druid (armor to one in its column), Goblord (+1 to goblins), The Exile (safe while others live).
+- Limits you: Town Guard, Nuke Viking, Windrunner (your equipment), Globber (weapons do nothing), Bramble, Ghost King (discarding).
+- Position: Punk (hurts you on the bottom row).
+- On death: Buckethead (leaves junk), Scalywag (leaves a lockbox), Trash Golem (gold and items), Elmer (hurt when another Treant dies).
+- Plain or armored: Peasant, Skeleton, Swashbuckler, Zealnut, Vagabond, Kooltist, Nukr0mancer, Ancient Skeleton, Treant, Barbearian, Jackal, Assassin, Trickster.
+- Boss: Uberlich and others that add bad tiles to the deck.
+
+**Tiles and items** (some hundreds; grouped by what they do):
+
+| Kind | Examples |
+|---|---|
+| Hit one | Fireball, Slam, Crossbow, Dagger |
+| Hit a row or column | Cleave (bottom row), Reap, Soul Beam, Blood Hound, Spellbender |
+| Hit neighbours or all | Holy Grenade, Lightning Storm, Lightning Strike (shared out), Explosive Runes, Holy Symbol |
+| Traps you pay to set off | Bear, Explosive, Frost, Healing, Lightning, Mushroom |
+| Destroy outright | Cull (lone), Execute (hurt), Bribe (pay), Fear (weaker in row), Lion's Roar (5 health or less) |
+| Move tiles | Gust of Wind, Lure, Taunt, Knockout, Teleport |
+| Heal, block | Heal, Campout, potions, armors, Iron Skin |
+| Gold | Treasure Chest, Golden Chest, Bounty (pays when neighbours die), Heist |
+| Grow | Flex, Slay, Royal Rapier |
+| Curses (bad tiles) | Greed, Silence, Weakness, Radiation, Tongues; pay 2 health to remove |
+| Helpers | skeletons, Trash Golem |
+
+**Progression.** Cards and perks (67) after each dungeon.
+
+## 8. Relics of the Fallen
+
+**Loop.** Step on neighbouring cards; fight, take, or meet someone. Heroes have 4 skills paid with mana; monsters give mana.
+
+**Heroes:** 10 to 12, among them Elena (magic shield), Grant (raises attack), Jin, Zaid (two relics).
+
+**Cards** (150+, no public list; known): dynamite, spear trap, boulder (cannot be moved), toxic mushroom (poisons), purifier (bad to step on), shrine (trade a relic for full health), a monster that drains mana, ranged monsters, doppelgangers.
+
+**Relics** (80+): lasting upgrades for the run, one can revive.
+
+**Modes.** 3 to 4 dungeons, 20+ modes: survival, bosses, trap room, timed.
+
+## 9. Tiles compared
+
+CT Card Thief; KT Krumit's Tale; RF Relics of the Fallen; LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue.
+
+| Tile or thing | LYL | DC | CH | MR | CT | KT | RF | Ours |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Monster | x | x | x | x | x | x | x | in |
+| Healing | x | x | x | x | x | x | x | in |
+| Gold or coins | x | x | x | x | x | x | ? | designed, not built |
+| Boss | x |  | x | x |  | x | x | in |
+| Items that stay with the hero | x | x | x | x | x | x | x | designed, not built |
+| Weapon that wears out | x | x | x |  |  | x | ? | ruled out |
+| Hit many tiles (bomb, fireball) | x | x | x | x |  | x | x | in: powder keg, fireball, lightning |
+| Chest or container | x | x | x | x | x | x | ? | candidate |
+| Shop | x |  | x | x |  | x | ? | designed (between levels) |
+| Shrine |  |  | x | x |  |  | x | candidate |
+| Poison | x | x | x | x | x | x | x | open |
+| Shield or armour | x | x |  | x |  | x | x | in: armor |
+| Traps | x | x | x | x | x | x | x | ruled out |
+
+## 10. Links
 
 - play.google.com/store/apps/details?id=com.dragosha.hamster
 - apps.apple.com/us/app/look-your-loot/id1339205191
@@ -221,3 +300,11 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue.
 - rulespal.com/mini-rogue/rulebook
 - boardgamequest.com/mini-rogue-review
 - nastolio.ru/storage/games/files/mini_rogue_3/931650/Mini-Rogue-Base-rules-v3.4.7-en.pdf
+- statelyplay.com/2017/03/21/review-card-thief
+- card-thief.fandom.com/wiki/Card_Types
+- card-thief.fandom.com/wiki/Equipment
+- tumblr.com/cardthiefgame
+- efarraro.github.io/krumit/en
+- slothwerks.medium.com/meteorfall-krumits-tale-beginner-guide-672dcbecf4c5
+- crescentyr.itch.io/relics-of-the-fallen
+- crescentyr.com/rotf

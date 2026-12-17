@@ -74,4 +74,17 @@
 | Friendly character | CH | gives a gift | Fits |
 | Weapons (swords, mace, bow, wands, hammer) | DC, CH | wear out | Out: your rule |
 
+## From Card Thief, Krumit's Tale, Relics of the Fallen
+| Tile | From | Step on it or meet it | |
+|---|---|---|---|
+| Torch | CT | touching monsters +1 fist until you step on it | Fits |
+| Ripening chest | CT | 1 more gold for each step it waits | Fits |
+| Guard facing one way | CT | no hit back from behind | Fits |
+| Relic | RF | a passive for the level | Fits |
+| Paid trap | KT | pay gold, its row is hurt | Fits |
+| Curse | KT | weakens you until stepped on | Fits |
+| Bounty | KT | 1 gold for each touching monster that dies | Fits |
+| Boulder | RF | cannot be stepped on | Out: every neighbour can be entered |
+| Attack pattern | KT | monster hits every second fight, shown | Fits |
+
 Card Hog has no full public card list, so some of its tiles are missing. Numbers are first guesses.
