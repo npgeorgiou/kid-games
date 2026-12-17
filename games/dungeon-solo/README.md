@@ -16,7 +16,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `inspiration.md` | The games this one takes after: loop, mechanics, heroes, enemies, tiles, compared |
 | `WARNINGS.md` | Traps as instructions |
 | `tiles.md` | Tiles from other games, and whether each fits ours |
-| `enemy-item-options.md` | The family rules, the 12 chosen monster families (5 monsters each), and the item effects with their checks |
+| `enemy-item-options.md` | The family rules, the 12 chosen monster families (5 monsters each), and the item list |
 | `hero-brief.md` | Everything a fresh agent needs to write hero ideas for the 12 factions |
 | `hero-agent-notes.md` | The fresh agent's hero ideas with evidence and doubts |
 | `enemy-item-brief.md` | Everything a fresh agent needs to write monster families and item effects without seeing `enemy-item-options.md` |
@@ -37,8 +37,9 @@ The open questions at the end of `design.md`.
 
 ## Task list
 
-- Drop the active items from `enemy-item-options.md`.
-- Legion units by the family process: feeling, one problem per unit, 3 candidates each, test games with and without, rule check, owner picks.
+- Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.
+- First unit or item built: add a check that the game has no unit or item without a tested, owner-approved row.
+- Legion units by the process in `docs/design-rules.md`, "Units, heroes and items".
 - Owner picks new tile kinds from `inspiration.md` (the grid has monsters, potions and armor); no weapons that wear out.
 - Owner tries the rough version with the child; write what it shows into "Prototype results".
 - Collision passive: the owner wants stats on the edges of the grid; ask which stat (one effect changes one thing, and Ascendants already has strength on edges).

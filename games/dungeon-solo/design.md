@@ -120,7 +120,7 @@ The "Idea" column is the faction's one-line idea from KF. The last column is wha
 | Devourers | Sacrifices its own, multiplies the rest, banishes enemies. | +1 strength for each point of health missing. (Sacrifice, multiply stats) | The hero loses health; its strength doubles for the next fight. (Sacrifice, double or multiply stats) | Lost health raises both the passive and the doubled strength. | Sacrifice: Syndicate/Monster 33%, Umbra 26%. Permanent growth: Monster 25%. |
 | Growers | Strengthens and toughens its units; the foes in front of them are rooted. | Each hit on the hero deals 1 less while 3 or more tiles are next to it (everywhere but a corner). (Foundations: bonus for each immobile neighbour) | The next hit on the hero deals half. (Double or multiply stats) | Both soften hits. | Defence gain: Northern Realms 56%, Monster 50%, Faeria Green 49% (its top keywords Taunt 11%, Dash 10%). |
 
-**Tiles and items.** Tiles never move; they sit and wait. (owner) The 12 monster families (5 monsters each, one family per faction), the rules for families, the two item kinds, the 55 item effects, and the checks that every hero, every family and every part of the game has items are in `enemy-item-options.md`. The tiles that are not monsters (healing, gold and item tiles): open.
+**Tiles and items.** Tiles never move; they sit and wait. (owner) The 12 monster families (5 monsters each, one family per faction), the rules for families, and the item list are in `enemy-item-options.md`. The tiles that are not monsters (healing, gold and item tiles): open.
 
 ## Suggestions (new, not decided)
 

@@ -97,3 +97,14 @@ Shared event system in `tools/cues/` (engine `engine.js`, pattern `README.md`, d
 ## Game folders
 
 Each game has `games/<game>/` holding everything a chat needs: `design.md` (the design doc), `README.md` (what the game is and how to play it, where every file is, how to run its checks, "Now", "Open" and "Task list"), `WARNINGS.md` (the game's traps as instructions), `src/`, `lib/`, `tools/` and the built single HTML file. A chat on a game reads nothing outside its folder unless a file there says so.
+
+## Units, heroes and items
+
+For a family of units, a hero or an item, these steps in order; nothing is skipped or merged.
+
+1. **Feeling.** One sentence on what it should feel like; the owner approves it.
+2. **Problems.** One problem it makes or solves per unit (a family has 4 units).
+3. **Candidates.** 3 per problem, from Three Bases or other games, told in this game's terms. A monster states the rule it changes and which tile to kill first; a hero or item states which tile it makes good.
+4. **Test games.** With and without it: how often the picked tile differs, hearts lost, games won. One that changes neither the pick nor the best kill order is cut.
+5. **Rule check.** The game's `WARNINGS.md` and family rules, every one.
+6. **Owner picks.** Only then it is built; its row records the rule changed or tile made good, the test result and his yes.
