@@ -24,7 +24,7 @@ const TILE_ODDS = {heal: 0.045, armor: 0.045, food: 0.03, cloak: 0.03, keg: 0.03
 const BLASTS = {keg: 3, fire: 3, bolt: 3, knife: 3, dynamite: 3},   // tiles that hurt monsters: hearts each one takes
   SUPPLIES = {heal: ['life', 5], food: ['life', 2], armor: ['armor', 5], cloak: ['armor', 2]},   // what each fills: [part of the hero, how much]
   EFFECTS = ['gold', 'shrine', 'rest', 'poison'],
-  FIST_CAP = params.has('fcap') ? +params.get('fcap') : 4,   // the most fists a hero strikes with
+  FIST_CAP = params.has('fcap') ? +params.get('fcap') : 10,   // the most fists a hero strikes with
   CAP = params.has('cap') ? +params.get('cap') : 10,   // no stat of the hero goes over this: life, armor, fists, defence
   POISON = 1, KILLS_FOR_BOSS = 20, DRUM_BONUS = 1, AURA = 2, ECHO = 1, GUARD = 3;
 const KINDS = {drummer: {life: 2, str: 1}, bearer: {life: 3, str: 2}, skirmisher: {life: 3, str: 2}, quartermaster: {life: 2, str: 1}, boss: {life: 8, str: 3}};
