@@ -221,10 +221,7 @@ def f_scenes(br):   # each tile's ability on a set board
             q.evaluate('start("reedstalkers")'); b = look(q)
         return False
     scene('heal,heal,heal,heal,hero,heal,heal,heal,heal', 'Reedstalkers: a healing tile that appears touching him heals at once and stays', spring, '&hero=reedstalkers&life=1')
-    scene('drummer,drummer,heal,drummer,hero,heal,heal,heal,heal', 'Legion: +1 fist for each monster touching him', lambda q, b: b['str'] == 5, '&hero=legion')
-    scene('gold,gold,gold,gold,hero,gold,gold,gold,gold', 'Ascendants: a step that is not a fight heals 1 heart', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 2, '&hero=ascendants&life=1')
-    scene('heal,armor,heal,heal,hero,heal,heal,heal,heal', 'Ascendants: a used tile heals its numbers in hearts',
-          lambda q, b: (lambda a: a['hero']['life'] == 5 and a['hero']['armor'] == 5)(tap(q, b['cells'][1]) if (tap(q, b['button'])) else None), '&hero=ascendants&life=1')
+    scene('drummer,drummer,heal,drummer,hero,heal,heal,heal,heal', 'Legion: +1 fist for each monster touching him, never over the fist cap of 4', lambda q, b: b['str'] == 4, '&hero=legion')
     scene('heal,poison,heal,heal,hero,heal,heal,heal,heal', 'Menders: a small poison heals 1 heart', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 3, '&hero=menders&life=2')
     scene('heal,heal,heal,heal,hero,heal,heal,heal,heal', 'Menders: the button heals 3 hearts', lambda q, b: tap(q, b['button'])['hero']['life'] == 5, '&hero=menders&life=2')
     scene('heal,heal,heal,heal,hero,heal,heal,heal,heal', 'no stat goes over the cap', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 5, '&hero=menders&life=4')

@@ -24,7 +24,7 @@ SMART = '''
     reedstalkers: () => (S.used ? 0 : 1),
     arcanists: () => (S.used ? 0 : 1),
   };
-  const DEPTH = {frostborn: 3, thieves: 3, collision: 3, ascendants: 3, reedstalkers: 3, arcanists: 3, rotborn: 3, menders: 3, legion: 3};
+  const DEPTH = {frostborn: 3, thieves: 3, collision: 3, reedstalkers: 3, arcanists: 3, rotborn: 3, menders: 3, legion: 3};
   const shape = () => DEDICATED && PLAN[S.who] ? PLAN[S.who]() : 0;
   const value = () => {
     if (S.state === 'lost') return -1000; if (S.state === 'won') return 1000;
