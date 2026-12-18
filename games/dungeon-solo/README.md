@@ -20,8 +20,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `tools/balance.py` | Whole games for the smart player (`simulate.py`'s) with numbers given as JSON; prints how often Frostborn wins and loses |
 | `units/` | One record per unit made by the design process; `legacy.txt` names the units made before it |
 | `enemy-item-options.md` | The family rules, the 12 chosen monster families (5 monsters each), and the item list |
-| `hero-brief.md` | Everything a fresh agent needs to write hero ideas for the 12 factions |
-| `hero-agent-notes.md` | The fresh agent's hero ideas with evidence and doubts |
+| `heroes.md` | The heroes as the game has them now: start, passive, active; copied from the game's hero table |
 | `enemy-item-brief.md` | Everything a fresh agent needs to write monster families and item effects without seeing `enemy-item-options.md` |
 
 Abilities come from Three Bases: read `docs/three-bases-source.md` first.
