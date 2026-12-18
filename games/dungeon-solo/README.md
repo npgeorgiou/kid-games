@@ -27,21 +27,25 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 
 ## Checks
 
-`python3 tools/harness.py flows`. A page address with `?seed=` repeats a game, `?board=` sets a scene.
+`python3 tools/harness.py flows`. A page address with `?seed=` repeats a game, `?board=` sets a scene. `python3 tools/simulate.py <unit>` plays the test games of a unit record. The push check also checks every unit record (`.githooks/unit_records.py`).
 
 ## Now
 
-Rough version: Frostborn hero against the Legion family, potion and armor tiles, powder keg, fireball and lightning tiles, hero with 5 hearts and 5 armor, boss after 20 kills, icons from `tools/icons`, no sound, items, shop or gold. The 12 heroes, 12 monster families and the item effects are written in `design.md` and `enemy-item-options.md`. Design step 3 (`docs/design-rules.md`) is still open: setting, tile pay, prices, retry.
+Rough version: Frostborn hero against the Legion family (spearman, shield bearer, banner, captain, horn, and an 8-heart boss), with 65% monster tiles, 10% potions, 10% armor and 5% each of powder keg, fireball and lightning; hero with 5 hearts and 5 armor, boss after 20 kills, icons from `tools/icons`, no sound, items, shop or gold. The units are the old ones, named in `units/legacy.txt`; none was made by the design process. `tiles.md` lists every tile of the library games in our terms; the 10 items in `enemy-item-options.md` are a first draft, untested.
 
 ## Open
 
-The open questions at the end of `design.md`.
+Which units the Legion gets (no feeling sentence approved yet), the boss, how many tiles are monsters, which of the other tile kinds in `tiles.md` come in, and the open questions at the end of `design.md`.
 
 ## Task list
 
 - Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.
-- Extend the unit record check to heroes and items when they are built.
-- Legion units by the process in `docs/design-rules.md`, "Units, heroes and items".
+- Extend the unit record check to heroes when they are built.
+- Legion units by the process in `docs/design-rules.md`, "Units, heroes and items": step 1 first, the feeling sentence for his yes; step 2 needs `npgeorgiou/three-bases` cloned. A trick may depend on neighbours, on which tiles are on the grid or on the hero's items; no unit only gains fists.
+- Boss: thematic and working with the board; made by the process; `tools/simulate.py` cannot play "without" for the boss yet.
+- The board is almost full of monsters: fewer monster tiles, and he picks which tiles from `tiles.md` fill the rest; test with `tools/simulate.py`.
+- The 10 items in `enemy-item-options.md`: test each by the process; extend the record check to items.
+- Each unit in `units/legacy.txt`: redo it by the process, then delete its line.
 - Owner picks new tile kinds from `inspiration.md` (the grid has monsters, potions and armor); no weapons that wear out.
 - Owner tries the rough version with the child; write what it shows into "Prototype results".
 - Collision passive: the owner wants stats on the edges of the grid; ask which stat (one effect changes one thing, and Ascendants already has strength on edges).

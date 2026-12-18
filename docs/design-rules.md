@@ -53,6 +53,56 @@ Exception: the Architects of the Ancient World campaign spans the ancient Medite
 Every new game, and every change to a game's rules, goes through these steps in order; they override the brief where they differ. A step is done only when its check is met; nothing is skipped or merged.
 
 1. **Read.** All of this file; `docs/brief.txt` parts 1 (project brief), 2 (game design expectations), 3 (global design principles), 5 (overlaps), 7 (instructions for design work) and the game's catalogue entry in part 4 (`grep -n "^<N>\. " docs/brief.txt`); in `docs/proposals.md` "What Tower Builder taught" and the game's entry; `docs/sounds.md`; `tools/ui-design/README.md`. Check: the design doc lists what was read.
+2. **Research.** The period, places, objects, machines and people the game shows, from real sources. Check: every historical detail in the design doc names its source; nothing invented.
+3. **Write the design doc** at `games/<game>/design.md` in the shape below, as a draft. Check: every row and part is filled in concrete terms; anything not from the brief or the owner is marked "new"; open questions are listed, never guessed.
+4. **Owner review.** He marks each row and part keep, change or cut; changes go back to step 3. Check: he says it is approved; then its Status line reads "approved".
+5. **Prototype.** A rough build of the core mechanic only, made to answer "Prototype must answer", tested by the owner with the child. Check: each question has an answer from that test, written into the design doc; a design change goes back to step 4.
+6. **Build.** Only what the approved design doc says. A rule found missing or wrong while building is added to the design doc and approved before it is built.
+
+## The design doc
+
+`games/<game>/design.md`. Starts with `Status: draft` or `Status: approved`, then a list of the sources read and researched, then three parts.
+
+**1. Sheet.** First one concrete paragraph: who you are, what your hands do, the goal, what gets in the way. Then this table:
+
+| Row | Content |
+|---|---|
+| Fantasy | One sentence: who the player is and what they achieve |
+| Toy | What is fun to do with no goal at all |
+| Seconds loop | What the player repeats every few seconds |
+| Minutes loop | One level or session from start to end, including failure and retry |
+| Days loop | What changes and accumulates across sessions |
+| Mechanics | The rules |
+| Dynamics | The behaviour and decisions that emerge from the rules |
+| Kinds of fun | Which of the eight this game aims at, and which it does not: sensation, fantasy, narrative, challenge, fellowship, discovery, expression, pastime |
+| Competence | How the player sees that they caused the result |
+| Autonomy | Where the player chooses how |
+| Relatedness | What they can show or share with someone |
+| Mastery | Optional goals for a player who wants more |
+| What would kill the fun | The specific risks |
+| Prototype must answer | The questions the prototype is built to test with the child |
+
+Sources: MDA for mechanics and dynamics, nested loops for the loop rows, self-determination theory for competence, autonomy and relatedness.
+
+**2. Full design.** The ten parts of the brief's part 2, each in concrete terms: player role and fantasy; core loop; core mechanics (every action and its exact result); objective and success; level structure (with example levels); difficulty curve (one new rule at a time); game elements; player feedback; failure, retry and recovery; session length and replayability. Plus: how quantities are shown (see above), every screen and button, the cues and voice lines, the sounds, and the period and place.
+
+**3. Completeness check.** The ten questions of the brief's part 7, each answered in one or two lines pointing to where the doc says it. A question that cannot be answered means the design is not done.
+
+**4. Prototype results.** Each "Prototype must answer" question with what the test showed.
+
+## Cues (voice, glows, the ghost hand, teaching)
+
+Shared event system in `tools/cues/` (engine `engine.js`, pattern `README.md`, doc tool `cues_doc.py`). Each game's cues live in one table, `games/<game>/cues.json`; the readable `cues.md` is written from it, never by hand. Every cue, and every ordering between cues and game events, is in the table, never in code only. The owner records from `games/<game>/voice-lines.md`, written by the build from the table; when a line is added or reworded, send him that file with the new numbers, and delete a changed line's old recording.
+
+## Game folders
+
+Each game has `games/<game>/` holding everything a chat needs: `design.md` (the design doc), `README.md` (what the game is and how to play it, where every file is, how to run its checks, "Now", "Open" and "Task list"), `WARNINGS.md` (the game's traps as instructions), `src/`, `lib/`, `tools/` and the built single HTML file. A chat on a game reads nothing outside its folder unless a file there says so.
+
+## Units, heroes and items
+
+For a family of units, a hero or an item, these steps in order; nothing is skipped or merged.
+
+1. **Feeling.** One sentence on what it should feel like; the owner approves it.
 2. **Research.** At once, from the feeling, with Three Bases cloned (`npgeorgiou/three-bases`; read `library/README.md` and `library/cards_db/QUERIES.md` first). Pick the concepts of the feeling from `library/concept_tree.txt`. Run `ask.py` from `library/cards_db` on every card of every game, never only monsters or bosses: `compare`, `together`, `feeds` and `fed`, `chains`, `both`, `cares` and `makes` (what reacts to something being present or happening), and `partners` or `combo` for named cards. Read the card rows behind each answer. `keyword_lift.py <concept>` shows the keywords the concept's cards carry; those keywords are searched too, and their cards read. Then read the monsters and tiles in `tiles.md` and `inspiration.md`. Result: one table; each row has its source, what it does, the concept, which board situation it could build, and whether it fits our rules (or the rule it breaks); effects that cannot be found say "unknown". Nothing invented.
 3. **Situations.** Name 3 or 4 board situations the family's theme and feeling should create, each from the research (a wall you must break from one end, a tile that is safe only while another stands). A situation may come from neighbours, from which tiles are on the grid, or from the hero's items.
 4. **Units and candidates.** Each unit is a part of at least two situations, so its trick matters beside the others. 3 candidates per unit, taken from the research and told in this game's terms. A monster states the rule it changes and which tile to kill first; a hero or item states which tile it makes good.
