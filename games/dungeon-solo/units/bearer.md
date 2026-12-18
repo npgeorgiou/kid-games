@@ -37,10 +37,10 @@ The kill-order loop: each unit is hard to kill because of another, the first bec
 | bearer | Devouring Plant: guard that also hits | R4 | Drummer | no |
 
 ## Test games
-With: hearts lost 37.4, won 7%
-Without: hearts lost 42.8, won 18%
-Pick differs: 10%
-Situation: 18%
+With: hearts lost 35.6, won 67%
+Without: hearts lost 34.5, won 79%
+Pick differs: 5%
+Situation: 9%
 
 ## Rule check
 | Rule | Verdict | Note |

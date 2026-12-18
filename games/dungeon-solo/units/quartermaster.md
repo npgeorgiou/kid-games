@@ -37,10 +37,10 @@ The kill-order loop: each unit is hard to kill because of another, the first bec
 | quartermaster | Wagenburg: toughness to touching | R12 | Skirmisher | no |
 
 ## Test games
-With: hearts lost 38.4, won 7%
-Without: hearts lost 42.4, won 10%
-Pick differs: 7%
-Situation: 16%
+With: hearts lost 35.8, won 68%
+Without: hearts lost 34.0, won 76%
+Pick differs: 5%
+Situation: 9%
 
 ## Rule check
 | Rule | Verdict | Note |

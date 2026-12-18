@@ -37,10 +37,10 @@ The kill-order loop: each unit is hard to kill because of another, the first bec
 | drummer | Emerald Salamander: strength and hearts together | R15 | Quartermaster | no |
 
 ## Test games
-With: hearts lost 39.5, won 7%
-Without: hearts lost 40.9, won 10%
-Pick differs: 7%
-Situation: 39%
+With: hearts lost 35.4, won 62%
+Without: hearts lost 36.7, won 79%
+Pick differs: 1%
+Situation: 20%
 
 ## Rule check
 | Rule | Verdict | Note |

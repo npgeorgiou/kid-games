@@ -4,27 +4,31 @@ import pathlib, random
 from playwright.sync_api import sync_playwright
 GAME = pathlib.Path(__file__).resolve().parent.parent / 'dungeon-solo.html'
 SCREEN = {'width': 1920, 'height': 980}   # the page's size on his screen
-BASE = {'drummer': (2, 2), 'bearer': (3, 3), 'skirmisher': (3, 3), 'quartermaster': (2, 2), 'boss': (8, 4)}   # life, strength
+BASE = {'drummer': (2, 1), 'bearer': (3, 2), 'skirmisher': (3, 2), 'quartermaster': (2, 1), 'boss': (8, 3)}   # life, strength
 LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]]
 NOW = ['']
 def report(ok, name, seen=''): print('%-4s [%s] %-52s %s' % ('PASS' if ok else 'FAIL', NOW[0], name, seen))
 def near(i): return [j for j in range(9) if abs(i//3 - j//3) + abs(i%3 - j%3) == 1]
 SUPPLIES = {'heal': ('life', 5), 'food': ('life', 2), 'armor': ('armor', 5), 'cloak': ('armor', 2)}   # tile kind: what it fills, how much
-BLASTS = {'keg': 2, 'fire': 1, 'bolt': 1, 'knife': 2, 'dynamite': 2}
+BLASTS = {'keg': 3, 'fire': 3, 'bolt': 3, 'knife': 3, 'dynamite': 3}
 def monster(b, i): return b['tiles'][i] is not None and b['tiles'][i]['kind'] in BASE
 def touching(b, i, kind): return [j for j in near(i) if monster(b, j) and b['tiles'][j]['kind'] == kind]
 def reach(b, kind, at, direction=None):   # the tiles a blast on `at` hits, in the order it reaches them
     if kind == 'dynamite': return [j for j in range(9) if j != at and monster(b, j)]
-    if kind == 'fire': return [j for j in range(9) if j != at and (j//3 == at//3 or j%3 == at%3) and monster(b, j)]
+    step_of = lambda j: [j - 3, j + 3, j - 1 if j % 3 else -1, j + 1 if j % 3 < 2 else -1][direction]
+    if kind == 'fire':
+        line, j = [], step_of(at)
+        while 0 <= j < 9: line.append(j); j = step_of(j)
+        return [j for j in line if monster(b, j)]
     if kind == 'knife':
-        j = [at - 3, at + 3, at - 1 if at % 3 else -1, at + 1 if at % 3 < 2 else -1][direction]
+        j = step_of(at)
         return [j] if 0 <= j < 9 and monster(b, j) else []
     hit = [j for j in near(at) if monster(b, j)]
     if kind == 'bolt':
         for i in hit: hit += [j for j in near(i) if j != at and monster(b, j) and j not in hit]
     return hit
 def strength(b, i):
-    k = b['tiles'][i]['kind']; bonus = 2 * len(touching(b, i, 'drummer'))
+    k = b['tiles'][i]['kind']; bonus = 1 * len(touching(b, i, 'drummer'))
     if k == 'boss' and any(i in l and all(monster(b, c) for c in l) for l in LINES): bonus += 1
     return BASE[k][1] + bonus
 def worn(b, i, n): return max(0, n - b['tiles'][i]['armor'])   # what a hit of n leaves for the hearts after the armor shown
@@ -180,23 +184,23 @@ def f_scenes(br):   # each tile's ability on a set board
         q = open_page(br, 'board=' + board + extra); b = look(q); report(check(q, b), name, ''); q.close()
     st = lambda b, i: b['tiles'][i]['str']
     H = 'heal,'
-    scene('heal,bearer,drummer,heal,hero,heal,heal,heal,heal', 'a drummer gives the monster touching him +2 fists', lambda q, b: st(b, 1) == 5 and st(b, 2) == 2)
-    scene('boss,bearer,drummer,heal,hero,heal,heal,heal,heal', 'boss in a full line: +1 fist', lambda q, b: st(b, 0) == 5)
+    scene('heal,bearer,drummer,heal,hero,heal,heal,heal,heal', 'a drummer gives the monster touching him +1 fist', lambda q, b: st(b, 1) == 3 and st(b, 2) == 1)
+    scene('boss,bearer,drummer,heal,hero,heal,heal,heal,heal', 'boss in a full line: +1 fist', lambda q, b: st(b, 0) == 4)
     scene('heal,drummer,bearer,heal,hero,heal,heal,heal,heal', 'a monster touching a guard has 3 armor: a hit of 3 wears it all off, no hearts',
-          lambda q, b: b['tiles'][1]['armor'] == 3 and (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 2 and a['tiles'][1]['armor'] == 0 and a['hero']['armor'] == 3)(tap(q, b['cells'][1])), '&hero=thieves')
+          lambda q, b: b['tiles'][1]['armor'] == 3 and (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 2 and a['tiles'][1]['armor'] == 0 and a['hero']['armor'] == 4)(tap(q, b['cells'][1])), '&hero=thieves')
     scene('heal,bearer,bearer,heal,hero,heal,heal,heal,heal', 'guards give no armor to each other', lambda q, b: b['tiles'][1]['armor'] == 0 and b['tiles'][2]['armor'] == 0)
     scene('heal,drummer,bearer,heal,keg,heal,heal,hero,heal', 'a blast takes the armor first',
-          lambda q, b: (lambda a: a['tiles'][1]['life'] == 2 and a['tiles'][1]['armor'] == 1 and a['hero']['cell'] == 4)(tap(q, b['cells'][4])))
+          lambda q, b: (lambda a: a['tiles'][1]['life'] == 2 and a['tiles'][1]['armor'] == 0 and a['hero']['cell'] == 4)(tap(q, b['cells'][4])))
     scene('heal,drummer,skirmisher,heal,hero,heal,heal,heal,heal', 'hit a monster touching a skirmisher: he hits you for 1',
-          lambda q, b: (lambda a: a['hero']['cell'] == 1 and a['hero']['armor'] == 2)(tap(q, b['cells'][1])), '&hero=thieves')
+          lambda q, b: (lambda a: a['hero']['cell'] == 1 and a['hero']['armor'] == 3)(tap(q, b['cells'][1])), '&hero=thieves')
     scene('heal,bearer,quartermaster,heal,hero,heal,heal,heal,heal', 'a quartermaster gives the monster touching him +2 hearts',
-          lambda q, b: b['tiles'][1]['life'] == 5 and (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 2 and a['hero']['armor'] == 2)(tap(q, b['cells'][1])), '&hero=thieves')
+          lambda q, b: b['tiles'][1]['life'] == 5 and (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 2 and a['hero']['armor'] == 3)(tap(q, b['cells'][1])), '&hero=thieves')
     scene('heal,drummer,heal,heal,hero,heal,heal,heal,heal', "the hero's ability: that monster does no damage",
           lambda q, b: (tap(q, b['button'])['hero']['armed']) and tap(q, b['cells'][1])['hero']['armor'] == 5, '&armor=5')
     scene('heal,boss,heal,heal,hero,heal,heal,heal,heal', 'a survivor stays and keeps its damage',
-          lambda q, b: (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 5 and a['hero']['life'] == 5 and a['hero']['armor'] == 1)(tap(q, b['cells'][1])))
+          lambda q, b: (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 5 and a['hero']['life'] == 5 and a['hero']['armor'] == 2)(tap(q, b['cells'][1])))
     scene('heal,bearer,drummer,heal,hero,heal,heal,heal,heal', 'armor is lost before hearts',
-          lambda q, b: (lambda h: (h['armor'], h['life']) == (0, 1))(tap(q, b['cells'][1])['hero']), '&armor=1')
+          lambda q, b: (lambda h: (h['armor'], h['life']) == (0, 3))(tap(q, b['cells'][1])['hero']), '&armor=1')
     scene('heal,armor,heal,heal,hero,heal,heal,heal,heal', 'an armor tile gives 5 armor, never over the most',
           lambda q, b: b['tiles'][1]['gain'] == 2 and tap(q, b['cells'][1])['hero']['armor'] == 5, '&armor=3')
     scene('heal,cloak,heal,heal,hero,heal,heal,heal,heal', 'a cloak gives 2 armor', lambda q, b: tap(q, b['cells'][1])['hero']['armor'] == 4, '&armor=2')
@@ -233,26 +237,28 @@ def f_scenes(br):   # each tile's ability on a set board
     scene('heal,poison,heal,heal,hero,heal,heal,heal,heal', 'small poison: lose 1 heart', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 4)
     scene('heal,shrine,heal,heal,hero,heal,heal,heal,heal', 'shrine: the hero button works again',
           lambda q, b: tap(q, b['button'])['hero']['used'] and not tap(q, b['cells'][1])['hero']['used'])
-    scene('heal,bearer,heal,bearer,keg,bearer,heal,hero,heal', 'powder keg: each touching monster loses 2',
-          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (1, 3, 5)] == [1, 1, 1] and a['hero']['cell'] == 4)(tap(q, b['cells'][4])))
-    scene('heal,bearer,bearer,bearer,fire,bearer,heal,hero,heal', 'fireball: its row and column lose 1, others nothing',
-          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (1, 2, 3, 5)] == [2, 3, 2, 2])(tap(q, b['cells'][4])))
-    scene('bearer,heal,bearer,bearer,bolt,heal,heal,hero,heal', 'lightning: the joined group loses 1',
-          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (0, 3, 2)] == [2, 2, 3])(tap(q, b['cells'][4])))
-    scene('bearer,bearer,heal,heal,dynamite,heal,heal,hero,bearer', 'dynamite: every monster on the board loses 2',
-          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (0, 1)] == [1, 1])(tap(q, b['cells'][4])))
+    scene('heal,boss,heal,boss,keg,boss,heal,hero,heal', 'powder keg: each touching monster loses 3',
+          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (1, 3, 5)] == [5, 5, 5] and a['hero']['cell'] == 4)(tap(q, b['cells'][4])))
+    scene('bearer,fire,bearer,bearer,hero,heal,heal,boss,heal', 'fireball at the edge: the whole line it points along loses 3, others nothing',
+          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (0, 2, 3, 7)] == [3, 3, 3, 5] and a['hero']['cell'] == 1)(tap(q, b['cells'][1])))
+    for k in range(6): scene('fire,heal,heal,heal,hero,heal,boss,heal,heal', 'a fireball in a corner points down the line that holds a monster', lambda q, b: b['tiles'][0]['dir'] == 1)
+    for k in range(6): scene('heal,boss,heal,heal,knife,heal,heal,hero,heal', 'a knife points at a monster touching it when one is', lambda q, b: b['tiles'][4]['dir'] == 0)
+    scene('boss,heal,boss,boss,bolt,heal,heal,hero,heal', 'lightning: the joined group loses 3',
+          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (0, 3, 2)] == [5, 5, 8])(tap(q, b['cells'][4])))
+    scene('boss,boss,heal,heal,dynamite,heal,heal,hero,bearer', 'dynamite: every monster on the board loses 3',
+          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (0, 1)] == [5, 5])(tap(q, b['cells'][4])))
     def knife(q, b):
         way = b['tiles'][4]['dir']; target = [1, 7, 3, 5][way]
         a = tap(q, b['cells'][4]); lives = {i: a['tiles'][i]['life'] for i in (1, 3, 5)}
-        return all(lives[i] == (1 if i == target else 3) for i in (1, 3, 5) if i != 7) and a['hero']['cell'] == 4
-    for k in range(4): scene('heal,bearer,heal,bearer,knife,bearer,heal,hero,heal', 'knife: the monster it points at loses 2, the others nothing', knife)
+        return all(lives[i] == (5 if i == target else 8) for i in (1, 3, 5) if i != 7) and a['hero']['cell'] == 4
+    for k in range(4): scene('heal,boss,heal,boss,knife,boss,heal,hero,heal', 'knife: the monster it points at loses 3, the others nothing', knife)
     def shows(q, b):
         q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']); tip = look(q)['tip']; q.screenshot(path='/tmp/fire.png')
-        return sorted(tip['arrows']) == [[4, 1], [4, 5]] and [h['n'] for h in tip['hits']] == [1, 1]
-    scene('keg,bearer,bolt,heal,fire,bearer,heal,hero,heal', 'mouse over a blast: arrows and the hearts it takes', shows)
+        return sorted(tip['arrows']) == [[4, 1], [4, 5]] and [h['n'] for h in tip['hits']] == [3, 3]
+    scene('heal,bearer,heal,heal,keg,bearer,heal,hero,heal', 'mouse over a blast: arrows and the hearts it takes', shows)
     def chain(q, b):
         q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']); tip = look(q)['tip']
-        return sorted(tip['arrows']) == [[1, 0], [4, 1]] and [h['n'] for h in tip['hits']] == [1, 1]
+        return sorted(tip['arrows']) == [[1, 0], [4, 1]] and [h['n'] for h in tip['hits']] == [3, 3]
     scene('bearer,bearer,heal,heal,bolt,heal,heal,hero,heal', 'mouse over lightning: the chain it follows and the hearts it takes', chain)
     scene('heal,drummer,bearer,heal,keg,heal,heal,hero,heal', 'mouse over a blast: the armor takes its share, the hearts take 0',
           lambda q, b: (lambda tip: [h['n'] for h in tip['hits']] == [0])((q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']), look(q)['tip'])[1]))

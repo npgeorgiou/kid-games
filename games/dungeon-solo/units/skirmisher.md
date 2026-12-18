@@ -37,10 +37,10 @@ The kill-order loop: each unit is hard to kill because of another, the first bec
 | skirmisher | Divine Reptiles: hits near it after a hit | R9 | Bearer | no |
 
 ## Test games
-With: hearts lost 40.4, won 9%
-Without: hearts lost 42.6, won 11%
-Pick differs: 6%
-Situation: 23%
+With: hearts lost 35.2, won 63%
+Without: hearts lost 34.2, won 71%
+Pick differs: 2%
+Situation: 10%
 
 ## Rule check
 | Rule | Verdict | Note |

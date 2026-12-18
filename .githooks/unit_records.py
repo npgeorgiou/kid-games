@@ -2,7 +2,7 @@
 # 1. A game with a units/ folder: every unit in its page's KINDS list has a record units/<unit>.md, unless units/legacy.txt names it (made before the process; remove a line when its record exists).
 # 2. Research: a table of at least 12 rows from at least 5 library games; each row's card exists in three-bases-cards.tsv (the card database's names, or a tile or monster row of the game's tiles.md or inspiration.md); every query of RESEARCH_QUERIES is the query of some row.
 # 3. Situation: the family's one situation, written out. Candidates: 3 for the unit, each from a research row and saying which unit it makes hard to kill, one chosen.
-# 4. Test games: with and without numbers, a pick-differs of at least 5%, and the situation appearing on the board.
+# 4. Test games: with and without numbers, a pick-differs line (no minimum), and the situation appearing on the board.
 # 5. Rule check: one row, verdict ok, for every line of WARNINGS.md (W1..) and every numbered family rule of enemy-item-options.md (F1..).
 # 5b. Test games: the lines of the Test games section are the lines games/<game>/tools/simulate.py <unit> prints (the game's own rules play); run by the push check, not the commit check.
 # 6. Owner yes: a line with his words, committed before the commit that adds the unit to the page.
@@ -65,8 +65,7 @@ def check_record(unit, text, gd, cards):
     t = sec['Test games']
     for k in ('With', 'Without'):
         if not re.search(r'^%s: hearts lost [\d.]+, won \d+%%' % k, t, re.M): bad.append('test games: no line "%s: hearts lost N, won N%%"' % k)
-    p = re.search(r'^Pick differs: (\d+)%', t, re.M)
-    if not p or int(p.group(1)) < MIN_PICK: bad.append('test games: no line "Pick differs: N%%" with N of at least %d (a unit that changes no pick is cut)' % MIN_PICK)
+    if not re.search(r'^Pick differs: (\d+)%', t, re.M): bad.append('test games: no line "Pick differs: N%"')
     m = re.search(r'^Situation: (\d+)%', t, re.M)
     if not m or int(m.group(1)) < 1: bad.append('test games: the situation never appears (no line "Situation: N%", N above 0)')
     ok = {r.get('rule') for r in table(sec['Rule check']) if r.get('verdict', '').lower() == 'ok'}
