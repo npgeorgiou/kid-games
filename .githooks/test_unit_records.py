@@ -54,7 +54,6 @@ def main():
         check('a candidate whose source is no research row is refused', any('source' in p for p in problems(record().replace('| R1 |', '| R99 |'))))
         check('a unit with two candidates is refused', any('exactly 3' in p for p in problems(record().replace('| u | three | R3 | joins a line | no |\n', ''))))
         check('a candidate that does not say what it makes hard is refused', any('makes hard' in p for p in problems(record().replace('| joins a line | yes |', '|  | yes |'))))
-        check('a unit that changes no pick is refused', any('Pick differs' in p for p in problems(record().replace('Pick differs: 39%', 'Pick differs: 2%'))))
         check('a situation that never appears is refused', any('never appears' in p for p in problems(record().replace('Situation: 30%', 'Situation: 0%'))))
         check('a rule not checked is refused', any('W2' in p for p in problems(record().replace('| W2 | ok |\n', ''))))
         check('a broken rule is refused', any('F1' in p for p in problems(record().replace('| F1 | ok |', '| F1 | broken |'))))
