@@ -38,6 +38,9 @@ Heroes win 56 to 95%; Bastion and Rotborn stay above 80% at the minimum 3/3 star
 
 ## Task list
 
+- Rotborn (95%), Bastion (83%) and Reedstalkers (76%) win too much even at the minimum start: owner picks which ability to cut.
+- List hero stats attack (fists) first, then life, then armor.
+
 - Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.
 - Extend the unit record check to heroes when they are built.
 - Boss: thematic and working with the board; made by the process; `tools/simulate.py` cannot play "without" for the boss yet.
