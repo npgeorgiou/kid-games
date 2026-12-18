@@ -1,7 +1,7 @@
 # Unit records: the design process of docs/design-rules.md ("Units, heroes and items") made checkable. Run by the commit check (commit-msg) and the push check (pre-push).
 # 1. A game with a units/ folder: every unit in its page's KINDS list has a record units/<unit>.md, unless units/legacy.txt names it (made before the process; remove a line when its record exists).
 # 2. Research: a table of at least 12 rows from at least 5 library games; each row's card exists in three-bases-cards.tsv (the card database's names, or a tile or monster row of the game's tiles.md or inspiration.md); every query of RESEARCH_QUERIES is the query of some row.
-# 3. Situation: the family's one situation, written out. Candidates: 3 for the unit, each from a research row and saying how it serves the situation, one chosen.
+# 3. Situation: the family's one situation, written out. Candidates: 3 for the unit, each from a research row and saying which unit it makes hard to kill, one chosen.
 # 4. Test games: with and without numbers, a pick-differs of at least 5%, and the situation appearing on the board.
 # 5. Rule check: one row, verdict ok, for every line of WARNINGS.md (W1..) and every numbered family rule of enemy-item-options.md (F1..).
 # 5b. Test games: the lines of the Test games section are the lines games/<game>/tools/simulate.py <unit> prints (the game's own rules play); run by the push check, not the commit check.
@@ -50,7 +50,7 @@ def check_record(unit, text, gd, cards):
             if c.lower() not in ref: bad.append('research row %d: "%s" is in neither tiles.md nor inspiration.md' % (n, c))
         else: bad.append('research row %d: game "%s" is not a library game, tiles or inspiration' % (n, g))
         if r.get('query') not in RESEARCH_QUERIES: bad.append('research row %d: query "%s" is not one of %s' % (n, r.get('query'), ', '.join(RESEARCH_QUERIES)))
-        for k in ('what it does', 'situation', 'fits'):
+        for k in ('what it does', 'gives', 'fits'):
             if not r.get(k): bad.append('research row %d: "%s" is empty' % (n, k))
     if len(games) < MIN_GAMES: bad.append('research names %d library games; at least %d' % (len(games), MIN_GAMES))
     bad += ['no research row uses the query "%s"' % q for q in RESEARCH_QUERIES if q not in {r.get('query') for r in rows}]
@@ -59,7 +59,7 @@ def check_record(unit, text, gd, cards):
     for r in cand:
         s = re.fullmatch(r'R(\d+)', r.get('source', ''))
         if not s or not 1 <= int(s.group(1)) <= len(rows): bad.append('candidate "%s": its source is not a research row (R1..R%d)' % (r.get('candidate'), len(rows)))
-        if not r.get('how it serves'): bad.append('candidate "%s": "how it serves" is empty' % r.get('candidate'))
+        if not r.get('makes hard'): bad.append('candidate "%s": "makes hard" is empty' % r.get('candidate'))
     chosen = [r for r in cand if r.get('chosen', '').lower() == 'yes']
     if len(chosen) != 1: bad.append('%d candidates are chosen; exactly 1' % len(chosen))
     t = sec['Test games']

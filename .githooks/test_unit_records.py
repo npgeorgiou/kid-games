@@ -12,9 +12,9 @@ def record(drop=None, **over):
     rows = ''.join('| %s | Card%d | %s | does x | serves | fits |\n' % (GAMES[i % 5], i, QUERIES[i % len(QUERIES)]) for i in range(12))
     parts = {
         'Feeling': 'A wall.',
-        'Research': '| Game | Card | Query | What it does | Situation | Fits |\n|---|---|---|---|---|---|\n' + rows,
+        'Research': '| Game | Card | Query | What it does | Gives | Fits |\n|---|---|---|---|---|---|\n' + rows,
         'Situation': 'A full line of monsters is far stronger than the same monsters apart.',
-        'Candidates': '| Unit | Candidate | Source | How it serves | Chosen |\n|---|---|---|---|---|\n| u | one | R1 | joins a line | yes |\n| u | two | R2 | joins a line | no |\n| u | three | R3 | joins a line | no |\n',
+        'Candidates': '| Unit | Candidate | Source | Makes hard | Chosen |\n|---|---|---|---|---|\n| u | one | R1 | joins a line | yes |\n| u | two | R2 | joins a line | no |\n| u | three | R3 | joins a line | no |\n',
         'Test games': 'With: hearts lost 16.1, won 49%\nWithout: hearts lost 20.2, won 81%\nPick differs: 39%\nSituation: 30%\n',
         'Rule check': '| Rule | Verdict |\n|---|---|\n| W1 | ok |\n| W2 | ok |\n| F1 | ok |\n',
         'Owner yes': 'Owner yes: yes build it',
@@ -53,7 +53,7 @@ def main():
         check('a research query that is not used is refused', any('"keyword_lift"' in p for p in problems(record().replace('keyword_lift', 'compare'))))
         check('a candidate whose source is no research row is refused', any('source' in p for p in problems(record().replace('| R1 |', '| R99 |'))))
         check('a unit with two candidates is refused', any('exactly 3' in p for p in problems(record().replace('| u | three | R3 | joins a line | no |\n', ''))))
-        check('a candidate that does not say how it serves is refused', any('how it serves' in p for p in problems(record().replace('| joins a line | yes |', '|  | yes |'))))
+        check('a candidate that does not say what it makes hard is refused', any('makes hard' in p for p in problems(record().replace('| joins a line | yes |', '|  | yes |'))))
         check('a unit that changes no pick is refused', any('Pick differs' in p for p in problems(record().replace('Pick differs: 39%', 'Pick differs: 2%'))))
         check('a situation that never appears is refused', any('never appears' in p for p in problems(record().replace('Situation: 30%', 'Situation: 0%'))))
         check('a rule not checked is refused', any('W2' in p for p in problems(record().replace('| W2 | ok |\n', ''))))
