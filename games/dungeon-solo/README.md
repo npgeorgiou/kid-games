@@ -35,13 +35,13 @@ Rough version: Frostborn hero against the Legion family (spearman, shield bearer
 
 ## Open
 
-Which units the Legion gets (no feeling sentence approved yet), the boss, how many tiles are monsters, which of the other tile kinds in `tiles.md` come in, and the open questions at the end of `design.md`.
+The numbers of the four new Legion units (set by test games), the boss, how many tiles are monsters, which of the other tile kinds in `tiles.md` come in, and the open questions at the end of `design.md`.
 
 ## Task list
 
 - Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.
 - Extend the unit record check to heroes when they are built.
-- Legion units by the process in `docs/design-rules.md`, "Units, heroes and items": feeling and situation (a full line of monsters side by side, far stronger than the same monsters apart) are approved, step 2 research is done; go on at step 4 (`npgeorgiou/three-bases` must be cloned for any new research). A trick may depend on neighbours, on which tiles are on the grid or on the hero's items; no unit only gains fists.
+- Legion units by the process in `docs/design-rules.md`, "Units, heroes and items": feeling and situation (the kill-order loop) are approved, step 2 research is in `units/legion-research.md`; go on at step 5. The loop is the owner's: A (Drummer) gives touching monsters strength; B (Guard) while it stands the monsters touching it cannot be hit by anything; C hits the hero for 1 from where it stands when he hits a monster touching C; D gives hearts to the monsters touching it (C); A also gives D strength; so each unit is hard to kill because of the next. Defence and death belong to other families. The units must be coded in the page for `tools/simulate.py`; strength and heart numbers come from test games; step 7 still needs 3 candidates per unit from the research.
 - Boss: thematic and working with the board; made by the process; `tools/simulate.py` cannot play "without" for the boss yet.
 - The board is almost full of monsters: fewer monster tiles, and he picks which tiles from `tiles.md` fill the rest; test with `tools/simulate.py`.
 - The 10 items in `enemy-item-options.md`: test each by the process; extend the record check to items.
