@@ -3,7 +3,7 @@
 # 1. The game's own rules play: the page's step() and refill run unchanged; nothing is drawn. This measures a unit; it does not test the game, so it is not a flow and may call the engine.
 # 2. The player is a plain look-ahead of two steps over the tiles he can see (the refilled tile is never known), the same in every run.
 # 3. With = the real game. Without = the same games with the unit's tile replaced by a plain monster of the same hearts and fists.
-# 4. Pick differs = how often the player's pick on the real board is another than on the board with the unit made plain. Situation Sn = how often its test in units/<unit>.situations.txt (lines "Sn | JS expression of S, near, isMonster") is true when the player picks.
+# 4. Pick differs = how often the player's pick on the real board is another than on the board with the unit made plain. Situation = how often its test in units/<unit>.situation.txt (one line, a JS expression of S, near, isMonster) is true when the player picks.
 import pathlib, sys
 from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).resolve().parent
@@ -55,9 +55,9 @@ PLAYER = '''([unit, situations, games]) => {
   return {w, wo, games};
 }'''
 def main(unit):
-    path = HERE.parent / 'units' / (unit + '.situations.txt')
-    situations = dict(l.split('|', 1) for l in path.read_text().splitlines() if l.strip() and not l.startswith('#')) if path.exists() else {}
-    situations = {k.strip(): v.strip() for k, v in situations.items()}
+    path = HERE.parent / 'units' / (unit + '.situation.txt')
+    tests = [l.strip() for l in path.read_text().splitlines() if l.strip() and not l.startswith('#')] if path.exists() else []
+    situations = {'situation': tests[0]} if tests else {}
     with sync_playwright() as p:
         b = p.chromium.launch(); q = b.new_page(viewport={'width': 1920, 'height': 980}); q.errors = []; q.on('pageerror', lambda e: q.errors.append(str(e)))
         q.goto(GAME.as_uri() + '?speed=40'); q.wait_for_function('window.look')
@@ -68,7 +68,7 @@ def main(unit):
     print('With: hearts lost %.1f, won %d%%' % (w['lost'] / n, pct(w['won'], n)))
     print('Without: hearts lost %.1f, won %d%%' % (wo['lost'] / n, pct(wo['won'], n)))
     print('Pick differs: %d%%' % pct(w['differs'], w['decisions']))
-    for k, v in w['seen'].items(): print('Situation %s: %d%%' % (k, pct(v, w['decisions'])))
+    for v in w['seen'].values(): print('Situation: %d%%' % pct(v, w['decisions']))
 if __name__ == '__main__':
     if len(sys.argv) != 2: sys.exit('python3 tools/simulate.py <unit>')
     main(sys.argv[1])

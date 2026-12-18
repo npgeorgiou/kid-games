@@ -1,8 +1,8 @@
 # Unit records: the design process of docs/design-rules.md ("Units, heroes and items") made checkable. Run by the commit check (commit-msg) and the push check (pre-push).
 # 1. A game with a units/ folder: every unit in its page's KINDS list has a record units/<unit>.md, unless units/legacy.txt names it (made before the process; remove a line when its record exists).
 # 2. Research: a table of at least 12 rows from at least 5 library games; each row's card exists in three-bases-cards.tsv (the card database's names, or a tile or monster row of the game's tiles.md or inspiration.md); every query of RESEARCH_QUERIES is the query of some row.
-# 3. Situations: at least 3. Candidates: 3 for the unit, each from a research row, one chosen, the chosen one in at least 2 situations.
-# 4. Test games: with and without numbers, a pick-differs of at least 5%, and every situation appearing on the board.
+# 3. Situation: the family's one situation, written out. Candidates: 3 for the unit, each from a research row and saying how it serves the situation, one chosen.
+# 4. Test games: with and without numbers, a pick-differs of at least 5%, and the situation appearing on the board.
 # 5. Rule check: one row, verdict ok, for every line of WARNINGS.md (W1..) and every numbered family rule of enemy-item-options.md (F1..).
 # 5b. Test games: the lines of the Test games section are the lines games/<game>/tools/simulate.py <unit> prints (the game's own rules play); run by the push check, not the commit check.
 # 6. Owner yes: a line with his words, committed before the commit that adds the unit to the page.
@@ -12,8 +12,8 @@ ROOT = os.path.dirname(HERE)
 INDEX = os.path.join(HERE, 'three-bases-cards.tsv')  # game, card, category of every card of the Three Bases card database (library/cards_db/cards.sqlite: card where is_keyword=0 and is_stub=0)
 RESEARCH_QUERIES = ['compare', 'together', 'feeds', 'fed', 'chains', 'both', 'cares', 'makes', 'keyword_lift']
 LIBRARY_GAMES = ['duelyst', 'faeria', 'gwent', 'inscryption', 'into_the_breach', 'marvel_snap', 'monster_train', 'runeterra', 'stormbound', 'sts1']
-SECTIONS = ['Feeling', 'Research', 'Situations', 'Candidates', 'Test games', 'Rule check', 'Owner yes']
-MIN_ROWS, MIN_GAMES, MIN_SITUATIONS, MIN_PICK = 12, 5, 3, 5
+SECTIONS = ['Feeling', 'Research', 'Situation', 'Candidates', 'Test games', 'Rule check', 'Owner yes']
+MIN_ROWS, MIN_GAMES, MIN_PICK = 12, 5, 5
 
 
 def table(body):  # the rows of a markdown table, each as {lower-case header: cell}
@@ -54,25 +54,21 @@ def check_record(unit, text, gd, cards):
             if not r.get(k): bad.append('research row %d: "%s" is empty' % (n, k))
     if len(games) < MIN_GAMES: bad.append('research names %d library games; at least %d' % (len(games), MIN_GAMES))
     bad += ['no research row uses the query "%s"' % q for q in RESEARCH_QUERIES if q not in {r.get('query') for r in rows}]
-    sits = {r.get('id') for r in table(sec['Situations']) if r.get('id') and r.get('situation')}
-    if len(sits) < MIN_SITUATIONS: bad.append('%d situations; at least %d' % (len(sits), MIN_SITUATIONS))
     cand = [r for r in table(sec['Candidates']) if r.get('unit') == unit]
     if len(cand) != 3: bad.append('%d candidates for the unit; exactly 3' % len(cand))
     for r in cand:
         s = re.fullmatch(r'R(\d+)', r.get('source', ''))
         if not s or not 1 <= int(s.group(1)) <= len(rows): bad.append('candidate "%s": its source is not a research row (R1..R%d)' % (r.get('candidate'), len(rows)))
-        if not set(re.findall(r'S\d+', r.get('situations', ''))) <= sits: bad.append('candidate "%s": a situation it names is not in Situations' % r.get('candidate'))
+        if not r.get('how it serves'): bad.append('candidate "%s": "how it serves" is empty' % r.get('candidate'))
     chosen = [r for r in cand if r.get('chosen', '').lower() == 'yes']
     if len(chosen) != 1: bad.append('%d candidates are chosen; exactly 1' % len(chosen))
-    elif len(set(re.findall(r'S\d+', chosen[0].get('situations', '')))) < 2: bad.append('the chosen candidate is in fewer than 2 situations')
     t = sec['Test games']
     for k in ('With', 'Without'):
         if not re.search(r'^%s: hearts lost [\d.]+, won \d+%%' % k, t, re.M): bad.append('test games: no line "%s: hearts lost N, won N%%"' % k)
     p = re.search(r'^Pick differs: (\d+)%', t, re.M)
     if not p or int(p.group(1)) < MIN_PICK: bad.append('test games: no line "Pick differs: N%%" with N of at least %d (a unit that changes no pick is cut)' % MIN_PICK)
-    for s in sorted(sits):
-        m = re.search(r'^Situation %s: (\d+)%%' % s, t, re.M)
-        if not m or int(m.group(1)) < 1: bad.append('test games: situation %s never appears (no line "Situation %s: N%%", N above 0)' % (s, s))
+    m = re.search(r'^Situation: (\d+)%', t, re.M)
+    if not m or int(m.group(1)) < 1: bad.append('test games: the situation never appears (no line "Situation: N%", N above 0)')
     ok = {r.get('rule') for r in table(sec['Rule check']) if r.get('verdict', '').lower() == 'ok'}
     bad += ['rule check: no row with verdict ok for %s' % i for i in rule_ids(gd) if i not in ok]
     if not re.search(r'^Owner yes: \S+(\s+\S+)+', sec['Owner yes'], re.M): bad.append('no line "Owner yes: <his words>" of at least 2 words')

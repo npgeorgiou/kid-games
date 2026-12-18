@@ -9,13 +9,13 @@ QUERIES = U.RESEARCH_QUERIES
 
 
 def record(drop=None, **over):
-    rows = ''.join('| %s | Card%d | %s | does x | S%d | fits |\n' % (GAMES[i % 5], i, QUERIES[i % len(QUERIES)], i % 3 + 1) for i in range(12))
+    rows = ''.join('| %s | Card%d | %s | does x | serves | fits |\n' % (GAMES[i % 5], i, QUERIES[i % len(QUERIES)]) for i in range(12))
     parts = {
         'Feeling': 'A wall.',
         'Research': '| Game | Card | Query | What it does | Situation | Fits |\n|---|---|---|---|---|---|\n' + rows,
-        'Situations': '| Id | Situation |\n|---|---|\n| S1 | a |\n| S2 | b |\n| S3 | c |\n',
-        'Candidates': '| Unit | Candidate | Source | Situations | Chosen |\n|---|---|---|---|---|\n| u | one | R1 | S1 S2 | yes |\n| u | two | R2 | S1 | no |\n| u | three | R3 | S3 | no |\n',
-        'Test games': 'With: hearts lost 16.1, won 49%\nWithout: hearts lost 20.2, won 81%\nPick differs: 39%\nSituation S1: 30%\nSituation S2: 12%\nSituation S3: 5%\n',
+        'Situation': 'A full line of monsters is far stronger than the same monsters apart.',
+        'Candidates': '| Unit | Candidate | Source | How it serves | Chosen |\n|---|---|---|---|---|\n| u | one | R1 | joins a line | yes |\n| u | two | R2 | joins a line | no |\n| u | three | R3 | joins a line | no |\n',
+        'Test games': 'With: hearts lost 16.1, won 49%\nWithout: hearts lost 20.2, won 81%\nPick differs: 39%\nSituation: 30%\n',
         'Rule check': '| Rule | Verdict |\n|---|---|\n| W1 | ok |\n| W2 | ok |\n| F1 | ok |\n',
         'Owner yes': 'Owner yes: yes build it',
     }
@@ -48,14 +48,14 @@ def main():
         for h in U.SECTIONS: check('a record without "%s" is refused' % h, problems(record(drop=h)) != [])
         check('a research card that is not in the database is refused', any('not a card' in p for p in problems(record().replace('Card3', 'Invented'))))
         check('fewer than 5 library games is refused', any('library games' in p for p in problems(record().replace('runeterra', 'gwent').replace('inscryption', 'gwent'))))
-        short = record().split('## Situations')[0].rsplit('\n| ', 1)[0].replace('## Feeling\nA wall.\n', '') + '\n'
+        short = record().split('## Situation')[0].rsplit('\n| ', 1)[0].replace('## Feeling\nA wall.\n', '') + '\n'
         check('fewer than 12 research rows is refused', any('rows' in p for p in problems(record(Research=short.split('## Research\n')[1]))))
         check('a research query that is not used is refused', any('"keyword_lift"' in p for p in problems(record().replace('keyword_lift', 'compare'))))
         check('a candidate whose source is no research row is refused', any('source' in p for p in problems(record().replace('| R1 |', '| R99 |'))))
-        check('a unit with two candidates is refused', any('exactly 3' in p for p in problems(record().replace('| u | three | R3 | S3 | no |\n', ''))))
-        check('a chosen candidate in one situation is refused', any('fewer than 2' in p for p in problems(record().replace('S1 S2', 'S1'))))
+        check('a unit with two candidates is refused', any('exactly 3' in p for p in problems(record().replace('| u | three | R3 | joins a line | no |\n', ''))))
+        check('a candidate that does not say how it serves is refused', any('how it serves' in p for p in problems(record().replace('| joins a line | yes |', '|  | yes |'))))
         check('a unit that changes no pick is refused', any('Pick differs' in p for p in problems(record().replace('Pick differs: 39%', 'Pick differs: 2%'))))
-        check('a situation that never appears is refused', any('S3 never' in p for p in problems(record().replace('Situation S3: 5%', 'Situation S3: 0%'))))
+        check('a situation that never appears is refused', any('never appears' in p for p in problems(record().replace('Situation: 30%', 'Situation: 0%'))))
         check('a rule not checked is refused', any('W2' in p for p in problems(record().replace('| W2 | ok |\n', ''))))
         check('a broken rule is refused', any('F1' in p for p in problems(record().replace('| F1 | ok |', '| F1 | broken |'))))
         check('a yes without his words is refused', any('Owner yes' in p for p in problems(record().replace('Owner yes: yes build it', 'Owner yes: yes'))))

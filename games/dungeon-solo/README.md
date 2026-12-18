@@ -41,7 +41,7 @@ Which units the Legion gets (no feeling sentence approved yet), the boss, how ma
 
 - Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.
 - Extend the unit record check to heroes when they are built.
-- Legion units by the process in `docs/design-rules.md`, "Units, heroes and items": step 1 first, the feeling sentence for his yes; step 2 needs `npgeorgiou/three-bases` cloned. A trick may depend on neighbours, on which tiles are on the grid or on the hero's items; no unit only gains fists.
+- Legion units by the process in `docs/design-rules.md`, "Units, heroes and items": feeling and situation (a full line of monsters side by side, far stronger than the same monsters apart) are approved, step 2 research is done; go on at step 4 (`npgeorgiou/three-bases` must be cloned for any new research). A trick may depend on neighbours, on which tiles are on the grid or on the hero's items; no unit only gains fists.
 - Boss: thematic and working with the board; made by the process; `tools/simulate.py` cannot play "without" for the boss yet.
 - The board is almost full of monsters: fewer monster tiles, and he picks which tiles from `tiles.md` fill the rest; test with `tools/simulate.py`.
 - The 10 items in `enemy-item-options.md`: test each by the process; extend the record check to items.
