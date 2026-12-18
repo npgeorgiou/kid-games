@@ -3,23 +3,65 @@
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#1d2330;touch-action:none;user-select:none}canvas{display:block}</style></head>
 <body><canvas></canvas><script>
 // Rough test version. Model: 1. a 3x3 grid and a hero, one step at a time. 2. a step onto a monster is one mutual strike. 3. the tile left behind is refilled.
+const params = new URLSearchParams(location.search);
 // SECTION: NUMBERS -- chosen by simulating games
-const HERO = {life: 5, armor: 5, str: 3, stepHeal: 1};
-const HEAL_CHANCE = 0.1, ARMOR_CHANCE = 0.1, BLAST_CHANCE = 0.05,
-  BLASTS = {keg: 2, fire: 1, bolt: 1},   // tiles that hurt monsters: hearts each one takes
-  REFILL = 3, KILLS_FOR_BOSS = 20, MAX_NEIGHBOUR_BONUS = 2;
-const KINDS = {spearman: {life: 3, str: 1}, bearer: {life: 3, str: 1}, rank: {life: 3, str: 1}, captain: {life: 3, str: 1}, drummer: {life: 2, str: 0}, boss: {life: 8, str: 2}};
-const MONSTERS = ['spearman', 'bearer', 'rank', 'captain', 'drummer'];
+let HERO;   // the starting stats of the hero in play: life, armor and fists, set by his entry in HEROES
+// kind: arm = the button arms the next fight or hit; instant = the button works at once; aim = the button, then a tap on a tile. p and a: the icons of passive and active. n: the one number of the hero's own
+const HEROES = {
+  frostborn: {start: {life: 8, armor: 7, str: 3}, name: 'Frostborn', kind: 'arm', p: 'health', a: 'snow', passive: 'Stepping onto a gold tile also heals you 1 heart.', active: 'The next monster you fight deals no damage.'},
+  arcanists: {start: {life: 8, armor: 5, str: 3}, name: 'Arcanists', kind: 'aim', p: 'wand', a: 'wand2', passive: 'Powder kegs, fireballs, lightning, knives and dynamite you use work twice.', active: 'Tap a touching tile that is not a monster: you get its effect and it stays.'},
+  menders: {start: {life: 8, armor: 7, str: 3}, name: 'Menders', kind: 'instant', p: 'heart', a: 'health', passive: 'A small poison tile heals you 1 heart instead of hurting you.', active: 'You heal 3 hearts.'},
+  legion: {start: {life: 8, armor: 7, str: 3}, name: 'Legion', kind: 'arm', p: 'horn', a: 'sword', passive: '+1 fist for each monster touching you.', active: 'If your next strike kills, strike a monster touching you again.'},
+  bastion: {start: {life: 5, armor: 4, str: 3}, name: 'Bastion', kind: 'arm', p: 'shield', a: 'shield2', passive: '+1 defence for each armor item you use (armor, cloak): each hit on you deals that much less.', active: 'Your next fight is struck with your defence instead of your fists.'},
+  ascendants: {start: {life: 8, armor: 7, str: 3}, name: 'Ascendants', kind: 'aim', p: 'arrow', a: 'bow', passive: 'Each step that is not a fight heals you 1 heart.', active: 'Tap a tile that is not a monster: it is used up, and its numbers (hearts, armor, damage, poison, gold) heal you that many hearts.'},
+  collision: {start: {life: 8, armor: 7, str: 3}, name: 'Collision', kind: 'aim', p: 'mace', a: 'swap', passive: '+1 fist on an edge tile, +2 on a corner.', active: 'Tap two touching tiles: they swap places.'},
+  thieves: {start: {life: 8, armor: 7, str: 3}, name: 'Thieves', kind: 'aim', p: 'ring', a: 'trident', passive: 'A gold tile gives 1 more gold.', active: 'Step onto any tile, not only a touching one. On a monster your strike deals double and nothing strikes back.'},
+  rotborn: {start: {life: 5, armor: 4, str: 3}, name: 'Rotborn', kind: 'aim', p: 'heart', a: 'skull', passive: 'Each monster you kill gives you back 1 heart.', active: 'Tap any monster but the boss: it dies at once.'},
+  reedstalkers: {start: {life: 8, armor: 7, str: 3}, name: 'Reedstalkers', kind: 'instant', p: 'spear', a: 'bat', passive: 'A healing or food tile that appears touching you is used at once, and it stays.', active: 'Every tile but the boss and you becomes a new random tile.'},
+  devourers: {start: {life: 8, armor: 7, str: 3}, name: 'Devourers', kind: 'arm', p: 'helmet', a: 'skull', passive: '+1 fist for each heart you miss.', active: 'You lose 1 heart; your fists double in your next fight.'},
+};
+// the chance a refilled tile is each of these; the rest of the chances are monsters, each family member as likely as the others
+const TILE_ODDS = {heal: 0.045, armor: 0.045, food: 0.03, cloak: 0.03, keg: 0.03, fire: 0.03, bolt: 0.03, knife: 0.04, dynamite: 0.02, gold: 0.10, shrine: 0.02, rest: 0.10, poison: 0.04};
+const BLASTS = {keg: 2, fire: 1, bolt: 1, knife: 2, dynamite: 2},   // tiles that hurt monsters: hearts each one takes
+  SUPPLIES = {heal: ['life', 5], food: ['life', 2], armor: ['armor', 5], cloak: ['armor', 2]},   // what each fills: [part of the hero, how much]
+  EFFECTS = ['gold', 'shrine', 'rest', 'poison'],
+  CAP = params.has('cap') ? +params.get('cap') : 10,   // no stat of the hero goes over this: life, armor, fists, defence
+  POISON = 1, KILLS_FOR_BOSS = 20, DRUM_BONUS = 2, AURA = 2, ECHO = 1, GUARD = 3;
+const KINDS = {drummer: {life: 2, str: 2}, bearer: {life: 3, str: 3}, skirmisher: {life: 3, str: 3}, quartermaster: {life: 2, str: 2}, boss: {life: 8, str: 4}};
+const MONSTERS = ['drummer', 'bearer', 'skirmisher', 'quartermaster'];
 const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
 // snowflake: tools/icons/at-icons/addons/at-icons/node2d/snowflake.svg; restart: tools/icons/game-icon-pack/no-padding/8-ui/rotate-right.svg
 const SNOW = new Path2D('M8 1a1 1 0 0 1 1 1v1h.5a.5.5 0 0 1 0 1H9v2.233l1.93-1.158-.216-.374a.5.5 0 0 1 .866-.5l.207.36.698-.418a1 1 0 0 1 1.03 1.714l-.727.436.292.506a.5.5 0 1 1-.866.5l-.284-.491L9.943 8l1.987 1.191.284-.49a.5.5 0 0 1 .866.5l-.292.505.727.437a1 1 0 0 1-1.03 1.714l-.698-.418-.207.36a.5.5 0 1 1-.866-.5l.216-.375L9 9.766V12h.5a.5.5 0 0 1 0 1H9v1a1 1 0 1 1-2 0v-1h-.5a.5.5 0 0 1 0-1H7V9.766l-1.93 1.158.216.375a.5.5 0 0 1-.866.5l-.208-.36-.697.418a1 1 0 0 1-1.03-1.714l.726-.437-.291-.505a.5.5 0 0 1 .866-.5l.283.49L6.056 8 4.069 6.808l-.283.49a.5.5 0 0 1-.866-.5l.29-.505-.725-.436a1 1 0 0 1 1.03-1.714l.697.418.208-.36a.5.5 0 1 1 .866.5l-.217.374L7 6.233V4h-.5a.5.5 0 0 1 0-1H7V2a1 1 0 0 1 1-1'), AGAIN = new Path2D('M5.294 2.11c.228-.106.523.054 1.113.374l.635.345c.612.332.917.498.95.752a.5.5 0 0 1 .002.105c-.021.255-.32.434-.917.793l-.634.38c-.602.361-.902.541-1.138.439a.5.5 0 0 1-.092-.052c-.098-.07-.15-.185-.177-.359-.043-.272-.064-.409-.134-.478L4.87 4.38c-.08-.059-.197-.059-.43-.059h-.036a1.2 1.2 0 0 0 0 2.4h2.1a.6.6 0 0 1 0 1.2h-2.1a2.4 2.4 0 0 1 0-4.799h.033c.237 0 .356 0 .437-.061l.032-.029c.07-.072.088-.207.122-.477.025-.193.075-.317.177-.394a.5.5 0 0 1 .09-.053');
 
 // pictures: tools/icons/
 const ICONS = {
-  spearman: {box: [1.25, 1.25, 7.51, 7.51], path: new Path2D('M5.046 1.248c.228.026.369.345.65.982l.703 1.593a.3.3 0 0 1-.108.371l-.457.304a.3.3 0 0 0-.134.25v3.306a.7.7 0 1 1-1.4 0V4.748a.3.3 0 0 0-.133-.25l-.457-.304a.3.3 0 0 1-.108-.37l.703-1.594c.281-.637.422-.956.649-.982a.4.4 0 0 1 .092 0')},   // game-icon-pack/no-padding/3-gear/spear.svg
+  wand: {box: [2.54, 1.29, 4.91, 7.43], path: new Path2D('M4.226 1.625A1.5 1.5 0 0 1 6.09 1.6l1.177.91a.5.5 0 0 1-.612.79L5.48 2.393a.5.5 0 0 0-.622.008l-1.133.924a.5.5 0 0 0 0 .775l1.749 1.425c.099.08.163.196.18.322l.26 2.003a.764.764 0 1 1-1.514 0l.089-.675c.063-.486.095-.73.02-.95a1 1 0 0 0-.038-.094c-.097-.212-.287-.367-.667-.676l-.711-.58a1.5 1.5 0 0 1 0-2.325zm.93 1.486a.6.6 0 1 1 0 1.2.6.6 0 0 1 0-1.2')},
+  wand2: {box: [2.27, 1.29, 5.46, 7.42], path: new Path2D('M3.945 1.631a1.5 1.5 0 0 1 1.89-.004l1.41 1.14a1.3 1.3 0 0 1-.01 2.03l-.144.114a1.3 1.3 0 0 1-1.62-.006l-.33-.265a.5.5 0 1 1 .627-.78l.33.265a.3.3 0 0 0 .374.002l.143-.114a.3.3 0 0 0 .002-.47l-1.41-1.138a.5.5 0 0 0-.63 0l-1.12.914a.5.5 0 0 0 0 .775L5.203 5.52a.5.5 0 0 1 .181.322l.26 2.003a.764.764 0 1 1-1.513 0l.088-.676c.064-.485.096-.728.02-.949a1 1 0 0 0-.037-.094c-.097-.212-.287-.367-.667-.676l-.712-.58a1.5 1.5 0 0 1 0-2.325z')},
+  horn: {box: [1.52, 2.27, 7.05, 5.10], path: new Path2D('M2.809 2.268a.234.234 0 0 1 .265.276c-.395 2.043.257 2.883.833 3.227.344.205.516.307.57.496.007.022.015.06.017.082.023.196-.02.254-.104.368-.297.4-.848.748-1.558.623C1.688 7.138.63 4.02 2.706 2.314a.2.2 0 0 1 .103-.046m4.477 0a.2.2 0 0 1 .102.046c2.077 1.705 1.019 4.825-.126 5.026a1.57 1.57 0 0 1-1.557-.623c-.084-.114-.127-.172-.104-.368a1 1 0 0 1 .016-.082c.055-.19.227-.291.57-.496.577-.344 1.229-1.184.834-3.227a.233.233 0 0 1 .265-.276')},
+  sword: {box: [3.40, 1.61, 3.20, 6.79], path: new Path2D('M3.9 2.007a.4.4 0 0 1 .644-.316l1.167.902a1 1 0 0 1 .39.791V5.75c0 .146.111.265.233.347A.598.598 0 0 1 6 7.193a.3.3 0 0 0-.3.3v.2a.7.7 0 1 1-1.4 0v-.2a.3.3 0 0 0-.3-.3.6.6 0 0 1-.334-1.097c.122-.082.234-.2.234-.347z')},
+  shield: {box: [2.33, 2.15, 5.35, 5.70], path: new Path2D('M2.382 4.164c-.055-.392-.083-.588-.016-.725a.4.4 0 0 1 .032-.057c.084-.128.42-.268 1.09-.55C4.083 2.584 4.56 2.15 5 2.15c.441 0 .922.476 1.517.754.674.314 1.011.47 1.09.596a.4.4 0 0 1 .03.056c.062.134.035.325-.02.708C7.275 6.654 5.95 7.85 5 7.85S2.723 6.578 2.382 4.164')},
+  shield2: {box: [2.39, 2.35, 5.22, 5.30], path: new Path2D('M2.391 3.87c-.007-.672-.01-1.009.18-1.236a1 1 0 0 1 .09-.09c.225-.194.57-.194 1.258-.194h2.16c.686 0 1.03 0 1.254.193a1 1 0 0 1 .09.089c.19.225.19.563.187 1.238-.003.803-.054 1.437-.311 2.08-.4 1-1.795 1.7-2.3 1.7-.571 0-1.911-.7-2.3-1.7-.242-.622-.3-1.305-.308-2.08')},
+  arrow: {box: [3.94, 1.86, 2.12, 6.28], path: new Path2D('M5.03 1.86c.143.014.245.171.449.486l.505.78a.3.3 0 0 1-.015.348l-.506.65a.3.3 0 0 0-.063.185v1.497a.3.3 0 0 0 .06.18l.485.647a.3.3 0 0 1 .06.164l.054 1.029a.3.3 0 0 1-.512.227l-.335-.335a.3.3 0 0 0-.424 0l-.335.335a.3.3 0 0 1-.512-.228l.054-1.028a.3.3 0 0 1 .06-.164l.485-.647a.3.3 0 0 0 .06-.18V4.31a.3.3 0 0 0-.063-.184l-.506-.65a.3.3 0 0 1-.015-.348l.506-.781c.203-.314.304-.472.448-.487a.3.3 0 0 1 .06 0')},
+  bow: {box: [3.50, 1.55, 3.00, 6.90], path: new Path2D('M3.5 2.3c0-.983 1.256-1 1.299-.05a.3.3 0 0 0 .007.057c.004.01.01.019.02.036C5.432 3.298 6.5 3.226 6.5 5S5.431 6.703 4.826 7.658l-.02.035-.003.01a.3.3 0 0 0-.004.048C4.755 8.7 3.5 8.683 3.5 7.7c0-.204.092-.36.236-.496.03-.028.044-.042.052-.056l.007-.015c.005-.016.005-.034.005-.07v-4.13c0-.036 0-.054-.005-.07l-.007-.014c-.008-.015-.022-.029-.052-.056-.144-.136-.236-.291-.236-.494m.9 4.16c0 .122 0 .183.034.212q.015.015.037.021c.043.013.094-.017.196-.08C5.194 6.296 5.7 5.87 5.7 5s-.506-1.295-1.033-1.614c-.102-.062-.153-.093-.196-.08a.1.1 0 0 0-.037.021c-.034.03-.034.09-.034.212z')},
+  mace: {box: [2.63, 1.20, 4.73, 7.45], path: new Path2D('M5.039 1.204c.12.016.204.16.3.44.062.18.093.271.136.325l.02.024c.048.05.158.108.379.222q.075.04.148.085c.209.134.314.2.38.216l.031.005c.068.01.162-.007.35-.044.29-.056.46-.055.533.041q.023.03.038.067c.046.111-.037.257-.23.48-.126.144-.188.217-.213.281-.005.013-.007.016-.011.03-.02.066-.014.19-.002.437a2 2 0 0 1 0 .172c-.012.248-.018.372.002.439l.01.028c.026.064.088.137.214.281.193.223.276.37.23.482a.3.3 0 0 1-.038.066c-.08.103-.268.097-.6.027a1.2 1.2 0 0 0-.246-.039.3.3 0 0 0-.129.026 2 2 0 0 0-.258.165c-.172.119-.26.178-.295.223a.3.3 0 0 0-.072.138 1 1 0 0 0-.016.277V7.95a.7.7 0 1 1-1.4 0V6.098c0-.147 0-.221-.016-.277a.3.3 0 0 0-.073-.138c-.036-.045-.122-.104-.293-.222-.144-.1-.216-.15-.261-.166a.3.3 0 0 0-.128-.026 1.2 1.2 0 0 0-.247.04c-.33.07-.518.076-.597-.027a.3.3 0 0 1-.039-.067c-.046-.112.036-.258.23-.48.125-.145.188-.218.213-.282l.01-.029c.02-.066.015-.19.003-.438a2 2 0 0 1 0-.172c.012-.247.017-.371-.003-.437l-.01-.03c-.025-.064-.088-.137-.213-.28-.194-.224-.276-.37-.23-.481a.3.3 0 0 1 .038-.068c.074-.095.242-.097.53-.04.188.036.282.053.35.043l.03-.006c.067-.015.172-.082.382-.216q.072-.045.149-.084c.22-.114.33-.171.377-.222l.021-.023c.043-.054.074-.145.137-.327.096-.279.181-.424.301-.44a.3.3 0 0 1 .078 0M4.999 3.3a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4')},
+  bat: {box: [3.80, 1.45, 2.41, 7.10], path: new Path2D('M3.81 2.834a1.203 1.203 0 1 1 2.38 0L5.63 6.496a2 2 0 0 0-.02.41l.051.945a.663.663 0 1 1-1.324 0l.05-.945a2 2 0 0 0-.019-.41z')},
+  ring: {box: [2.40, 1.70, 5.20, 6.60], path: new Path2D('M3.303 3.801c.097.02.152.137.262.37l.03.064c.034.069.051.103.056.131a.2.2 0 0 1-.008.101.7.7 0 0 1-.081.129A1.9 1.9 0 0 0 3.2 5.699c0 .98.821 1.8 1.8 1.8s1.8-.82 1.8-1.8c0-.402-.138-.786-.362-1.103-.048-.067-.072-.1-.081-.128a.2.2 0 0 1-.008-.1.6.6 0 0 1 .056-.133l.032-.065c.108-.232.163-.348.26-.369l.041-.004c.1 0 .166.087.297.26.354.468.565 1.046.565 1.642A2.62 2.62 0 0 1 5 8.3a2.62 2.62 0 0 1-2.6-2.6c0-.596.21-1.175.564-1.642.132-.174.198-.262.298-.262q.02 0 .04.005M5 1.701c.452 0 1 .846 1 1.199 0 .352-.5 1.7-1 1.7S4 3.252 4 2.9c0-.353.548-1.2 1-1.2')},
+  skull: {box: [2.10, 2.08, 5.80, 5.85], path: new Path2D('M5 2.077c1.78 0 2.9 1.12 2.9 2.5 0 .583-.2 1.085-.566 1.469-.202.211-.303.317-.331.402l-.01.037c-.02.087.003.194.049.406l.062.285c.093.424-.282.806-.71.74a.23.23 0 0 1-.194-.224v-.455a.4.4 0 0 0-.8 0v.159a.39.39 0 0 1-.4.381.39.39 0 0 1-.4-.381v-.209a.4.4 0 0 0-.8 0v.505a.23.23 0 0 1-.194.224c-.428.066-.803-.316-.71-.74l.062-.286c.046-.212.069-.318.049-.405l-.01-.038c-.03-.085-.13-.19-.331-.401C2.3 5.66 2.1 5.16 2.1 4.576c0-1.38 1.12-2.5 2.9-2.5m-1.25 2.2a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5m2.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5')},
+  spear: {box: [3.58, 1.25, 2.85, 7.51], path: new Path2D('M5.046 1.248c.228.026.369.345.65.982l.703 1.593a.3.3 0 0 1-.108.371l-.457.304a.3.3 0 0 0-.134.25v3.306a.7.7 0 1 1-1.4 0V4.748a.3.3 0 0 0-.133-.25l-.457-.304a.3.3 0 0 1-.108-.37l.703-1.594c.281-.637.422-.956.649-.982a.4.4 0 0 1 .092 0')},
+  trident: {box: [2.38, 1.34, 5.24, 7.31], path: new Path2D('M5.82 2.327a.178.178 0 0 1-.148.277.18.18 0 0 0-.18.195c.05.696.031 1.452.3 1.452.463 0 .463-.533.513-.984v-.909a.3.3 0 0 1 .518-.206l.715.757a.293.293 0 0 1-.213.494.306.306 0 0 0-.3.322l.005.204c.009.514.014.772-.134 1.017-.02.034-.048.074-.072.105-.177.225-.446.321-.982.515a.225.225 0 0 0-.15.21v2.18a.7.7 0 0 1-1.4 0v-2.18a.225.225 0 0 0-.15-.21c-.536-.194-.804-.29-.981-.515a1 1 0 0 1-.072-.105c-.147-.245-.143-.502-.134-1.016q.002-.107.006-.213a.3.3 0 0 0-.293-.314c-.25 0-.38-.3-.208-.482l.727-.769a.3.3 0 0 1 .518.206v1.045c.037.416.072.848.487.848.271 0 .251-.762.301-1.461a.173.173 0 0 0-.171-.186.17.17 0 0 1-.141-.264l.574-.862a.3.3 0 0 1 .5 0z')},
+  helmet: {box: [1.40, 2.00, 7.20, 5.90], path: new Path2D('M7.433 6.75c.104-.009.156-.013.202.006a.22.22 0 0 1 .122.175c.002.05-.014.085-.048.156-.286.61-.992.813-2.709.813s-2.423-.203-2.71-.812c-.034-.072-.05-.108-.048-.158a.22.22 0 0 1 .121-.174c.046-.02.099-.015.204-.006.585.051 1.42.102 2.433.102S6.848 6.8 7.433 6.75M2.22 2.05c.2-.121.369-.03.379.204v.3a.95.95 0 0 0 .434.799c.02.012.03.018.048.026a.22.22 0 0 0 .146 0c.019-.007.034-.017.064-.036a.6.6 0 0 1 .17-.092c.1-.018.201.045.229.143.01.038.003.105-.013.238a4 4 0 0 0-.027.469c0 .344 0 .65.01.902a3.3 3.3 0 0 0 .12.821c.03.145-.048.242-.195.243l-.072-.004a25 25 0 0 1-1.081-.078c-.147-.014-.22-.022-.27-.07l-.02-.021C2.1 5.839 2.1 5.765 2.1 5.617V5.6c0-.005 0-.157.04-.387.02-.126.031-.19.018-.234l-.007-.02c-.018-.042-.07-.089-.176-.182a1.696 1.696 0 0 1 .186-2.689zm5.18.204c.01-.234.179-.325.38-.204l.058.04a1.696 1.696 0 0 1 .186 2.688c-.106.093-.158.14-.176.183l-.007.019c-.013.045-.002.108.019.234.039.23.04.382.04.387v.017c0 .148 0 .222-.042.276l-.02.022c-.05.047-.123.055-.27.07l-.2.018a24 24 0 0 1-.88.06l-.072.003c-.147-.001-.225-.098-.194-.243l.027-.101a3.3 3.3 0 0 0 .092-.72c.01-.253.01-.558.01-.902q0-.232-.028-.469c-.015-.132-.023-.198-.013-.236a.203.203 0 0 1 .229-.144c.039.007.082.035.17.091.03.02.044.029.063.036a.22.22 0 0 0 .146 0 .95.95 0 0 0 .482-.824zM5 2.8c.35 0 .547.46.59 1.043l.01.257v.48q-.003.206-.01.374c-.026.717-.136.946-.59.946-.6 0-.6-.4-.6-1.8 0-.7.2-1.3.6-1.3')},
+  swap: {box: [2.00, 2.08, 5.94, 5.84], path: new Path2D('M4.706 2.11c-.228-.106-.523.054-1.113.374l-.635.345c-.612.332-.917.498-.95.752a.5.5 0 0 0-.002.105c.021.256.32.435.917.792l.634.381c.602.361.902.541 1.138.439a.5.5 0 0 0 .092-.052c.098-.07.15-.185.177-.359.043-.272.064-.409.134-.478l.033-.028c.079-.059.196-.059.429-.059h.036a1.2 1.2 0 0 1 0 2.4h-2.1a.6.6 0 0 0 0 1.2h2.1a2.4 2.4 0 0 0 0-4.799h-.033c-.237 0-.356 0-.437-.061l-.032-.029c-.07-.072-.088-.207-.122-.477-.025-.193-.075-.318-.177-.394a.5.5 0 0 0-.09-.053')},
+  knife: {box: [3.40, 1.68, 3.20, 6.64], path: new Path2D('M4.606 2.011c.078-.44.71-.44.788 0l.652 3.702c.022.128.13.22.244.283.185.101.31.296.31.522a.6.6 0 0 1-.6.6.3.3 0 0 0-.3.3v.2a.7.7 0 1 1-1.4 0v-.2a.3.3 0 0 0-.3-.3c-.33 0-.6-.268-.6-.6 0-.226.125-.42.31-.522.114-.063.22-.155.243-.283z')},
+  dynamite: {box: [2.50, 1.20, 5.00, 7.21], path: new Path2D('M4.65 2.345c0-.886.96-1.438 1.725-.992a.35.35 0 0 1-.353.604.45.45 0 0 0-.673.388c0 .171.139.31.31.31h.13c.044 0 .066 0 .083.002a.4.4 0 0 1 .365.42c-.001.018-.004.04-.01.082l-.02.136c-.016.11-.024.164-.02.207.007.1.031.16.097.234.029.033.087.076.203.162A2.5 2.5 0 0 1 7.5 5.905a2.5 2.5 0 1 1-3.99-2.007c.117-.086.175-.13.204-.162a.35.35 0 0 0 .097-.234 1 1 0 0 0-.02-.207l-.02-.136-.01-.082a.4.4 0 0 1 .364-.42c.018-.002.04-.002.083-.002h.13a.31.31 0 0 0 .311-.31')},
+  food: {box: [2.30, 1.90, 5.40, 6.12], path: new Path2D('M2.3 5.4c0-1.127.575-2.068 1.908-1.677.25.073.388.33.38.59l-.001.042c-.005.189-.19.35-.337.232a.4.4 0 0 0-.5.624c.364.291.818.338 1.25.338s.887-.047 1.25-.338a.4.4 0 1 0-.506-.619c-.162.125-.362-.051-.356-.256a.67.67 0 0 1 .503-.64c1.262-.315 1.808.61 1.809 1.704 0 1.23-1.297 3.283-2.443 2.417a.44.44 0 0 0-.515 0C3.596 8.684 2.3 6.635 2.3 5.4m3.733-3.5a.156.156 0 0 1 .162.16c-.002.218-.05.624-.346.92-.295.295-.701.344-.92.346a.156.156 0 0 1-.16-.162c.005-.217.059-.617.353-.912.295-.294.694-.347.91-.352')},
+  cloak: {box: [1.11, 1.60, 7.78, 6.78], path: new Path2D('M6 1.6c1.993 0 2.755 3.17 2.88 4.984.013.174.019.262-.014.345a.4.4 0 0 1-.125.168c-.07.056-.162.077-.345.12-.279.064-.419.096-.523.063a.4.4 0 0 1-.204-.15c-.064-.089-.077-.242-.102-.546a8 8 0 0 0-.411-2.006c-.1-.284-.15-.427-.276-.422a.2.2 0 0 0-.046.009c-.12.04-.115.199-.108.516l.073 3.12c0 .279-.049.459-.657.542-.314.043-.472.065-.602-.03a.4.4 0 0 1-.051-.045c-.112-.115-.113-.287-.115-.632-.012-1.985.158-3.207.347-3.949.13-.511.196-.767.19-.822-.018-.153-.047-.19-.19-.245C5.667 2.6 5.444 2.6 5 2.6c-.446 0-.67 0-.721.02-.144.055-.171.092-.19.245-.006.055.059.31.189.822.19.742.36 1.964.348 3.949-.002.345-.003.517-.116.632a.4.4 0 0 1-.051.045c-.13.095-.287.073-.601.03-.609-.083-.658-.263-.658-.542l.074-3.117c.008-.319.01-.479-.108-.518a.2.2 0 0 0-.047-.01c-.126-.004-.176.14-.276.425a8 8 0 0 0-.41 2.003c-.025.304-.038.457-.101.547a.4.4 0 0 1-.204.149c-.105.033-.246 0-.525-.063-.183-.043-.276-.064-.346-.119a.4.4 0 0 1-.124-.166c-.033-.082-.029-.17-.02-.347C1.226 4.569 1.982 1.6 4 1.6z')},
+  gold: {box: [2.00, 2.00, 6.00, 6.00], path: new Path2D('M5 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6m.208 1.027a.5.5 0 0 0-.416 0c-.167.077-.287.334-.526.847-.047.1-.071.151-.104.194a.5.5 0 0 1-.094.094 1 1 0 0 1-.194.104c-.513.239-.77.359-.847.526a.5.5 0 0 0 0 .416c.077.167.334.287.847.526.1.047.151.071.194.104a.5.5 0 0 1 .094.094c.033.043.057.093.104.194.239.513.359.77.526.847a.5.5 0 0 0 .416 0c.167-.077.287-.334.526-.847.047-.1.071-.151.104-.194a.5.5 0 0 1 .094-.094c.043-.033.093-.057.194-.104.513-.239.77-.359.847-.526a.5.5 0 0 0 0-.416c-.077-.167-.334-.287-.847-.526-.1-.047-.151-.071-.194-.104a.5.5 0 0 1-.094-.094 1 1 0 0 1-.104-.194c-.239-.513-.359-.77-.526-.847')},
+  shrine: {box: [2.03, 2.03, 5.95, 5.95], path: new Path2D('M3.604 5.443c.427-.002.64-.002.782.119q.03.025.056.055c.12.141.12.355.117.781l-.002.518c-.001.232-.002.348-.021.414a.5.5 0 0 1-.725.298.6.6 0 0 1-.097-.075.206.206 0 0 0-.28.007l-.085.085c-.198.198-.299.297-.418.32a.4.4 0 0 1-.155 0c-.119-.023-.219-.122-.417-.32-.199-.199-.298-.299-.321-.417a.4.4 0 0 1 0-.157c.023-.119.122-.218.32-.417l.086-.085a.206.206 0 0 0 .007-.28.6.6 0 0 1-.076-.097.5.5 0 0 1 .298-.725c.067-.02.183-.02.414-.02zm3.314.003c.23.001.346.002.413.02.31.09.457.446.3.727a.6.6 0 0 1-.077.095.205.205 0 0 0 .007.28l.085.085c.198.199.297.299.321.417q.015.079 0 .157c-.023.118-.123.218-.321.417-.199.198-.298.298-.417.322a.4.4 0 0 1-.156 0c-.12-.024-.219-.124-.417-.322l-.085-.085a.205.205 0 0 0-.28-.006.6.6 0 0 1-.096.076.5.5 0 0 1-.727-.299c-.019-.066-.02-.182-.02-.413l-.003-.519c-.002-.426-.002-.64.118-.78a1 1 0 0 1 .056-.056c.14-.121.354-.12.78-.119zm-3.99-3.412c.118.024.218.123.416.321l.085.085a.206.206 0 0 0 .28.007q.058-.053.097-.075a.5.5 0 0 1 .726.297c.019.066.02.183.02.415l.003.518c.002.426.004.64-.117.782a1 1 0 0 1-.056.055c-.141.12-.355.12-.782.118l-.517-.003c-.232-.002-.348-.003-.415-.022a.5.5 0 0 1-.297-.724.6.6 0 0 1 .075-.096.207.207 0 0 0-.006-.281l-.085-.085c-.198-.199-.299-.298-.322-.417a.4.4 0 0 1 0-.157c.024-.118.123-.218.321-.417s.298-.297.417-.32a.4.4 0 0 1 .156 0m4.3.001c.119.024.219.123.417.321.198.199.298.298.321.417q.015.079 0 .157c-.024.118-.123.218-.321.416l-.085.085a.206.206 0 0 0-.006.28q.054.058.075.097a.5.5 0 0 1-.298.725c-.067.019-.183.02-.414.022l-.517.002c-.427.002-.641.003-.782-.118a1 1 0 0 1-.056-.055c-.12-.142-.12-.355-.117-.781l.003-.519c0-.23.001-.347.02-.413a.5.5 0 0 1 .726-.299q.038.022.096.075a.206.206 0 0 0 .28-.007l.085-.085c.198-.198.299-.296.418-.32a.4.4 0 0 1 .155 0')},
+  rest: {box: [1.40, 2.70, 7.20, 4.80], path: new Path2D('M1.766 2.718a.5.5 0 0 1 .615.348v.002l.002.004.003.01.008.032q.01.04.026.113c.02.098.048.24.074.42.019.127.028.19.047.235a.39.39 0 0 0 .249.23c.047.014.105.018.221.025l1.02.064c.051.003.077.005.101.01a.4.4 0 0 1 .241.146c.015.02.029.041.056.086a1 1 0 0 0 .076.117.4.4 0 0 0 .238.134 1 1 0 0 0 .14.006h3.026c.03 0 .098 0 .16.007a.6.6 0 0 1 .32.136l.015.016.053.055.04.056.022.03a.6.6 0 0 1 .074.231c.007.062.007.13.007.16V7a.5.5 0 1 1-1 0c0-.281 0-.422-.068-.523a.4.4 0 0 0-.11-.11C7.321 6.3 7.181 6.3 6.899 6.3H3.3c-.28 0-.42 0-.522.067a.4.4 0 0 0-.11.11C2.6 6.578 2.6 6.72 2.6 7a.5.5 0 0 1-1 0V5.2l-.01-.435a9 9 0 0 0-.085-.972 6 6 0 0 0-.064-.356l-.018-.084-.005-.017v-.003a.5.5 0 0 1 .348-.615')},
+  poison: {box: [3.00, 0.99, 10.00, 14.01], path: new Path2D('M7.29 1.335a.91.91 0 0 1 1.42 0C10.092 3.025 13 6.949 13 10a5 5 0 0 1-10 0c0-3.051 2.909-6.975 4.29-8.665')},
+  skirmisher: {box: [1.25, 1.25, 7.51, 7.51], path: new Path2D('M5.046 1.248c.228.026.369.345.65.982l.703 1.593a.3.3 0 0 1-.108.371l-.457.304a.3.3 0 0 0-.134.25v3.306a.7.7 0 1 1-1.4 0V4.748a.3.3 0 0 0-.133-.25l-.457-.304a.3.3 0 0 1-.108-.37l.703-1.594c.281-.637.422-.956.649-.982a.4.4 0 0 1 .092 0')},   // game-icon-pack/no-padding/3-gear/spear.svg
   bearer: {box: [2.15, 2.15, 5.70, 5.70], path: new Path2D('M2.382 4.164c-.055-.392-.083-.588-.016-.725a.4.4 0 0 1 .032-.057c.084-.128.42-.268 1.09-.55C4.083 2.584 4.56 2.15 5 2.15c.441 0 .922.476 1.517.754.674.314 1.011.47 1.09.596a.4.4 0 0 1 .03.056c.062.134.035.325-.02.708C7.275 6.654 5.95 7.85 5 7.85S2.723 6.578 2.382 4.164')},   // game-icon-pack/no-padding/3-gear/shield.svg
-  rank: {box: [1.90, 1.60, 6.80, 6.80], path: new Path2D('M3.3 1.6a.5.5 0 0 1 .5.5c0 .221.179.4.4.4h2.46c.508 0 .762 0 .93.144q.036.03.066.066c.144.168.144.422.144.93v.92c0 .507 0 .76-.144.93a1 1 0 0 1-.066.067c-.168.143-.422.143-.93.143h-2.1c-.339 0-.508 0-.62.096a.4.4 0 0 0-.044.044c-.096.113-.096.282-.096.62V7.9a.5.5 0 1 1-1 0V2.1a.5.5 0 0 1 .5-.5')},   // game-icon-pack/no-padding/6-buildings/flag.svg
-  captain: {box: [1.76, 1.70, 6.48, 6.48], path: new Path2D('M5 1.7c.279 0 .521.135.672.34.157.211.235.318.268.343l.014.01c.034.024.1.047.234.092C7.496 2.935 8 4.107 8 4.9c0 .5-.3.9.1 1.9.264.662.135 1.104-.853 1.327-.21.048-.314.072-.418.01l-.04-.03c-.092-.078-.102-.178-.122-.38-.029-.28-.008-.58.133-.82.172-.295.222-.697.228-1.023.005-.231.008-.347-.078-.437l-.039-.034c-.1-.073-.227-.054-.48-.016l-.39.058c-.188.028-.281.041-.347.099l-.027.026c-.059.065-.074.159-.105.345l-.096.58a.473.473 0 0 1-.932 0l-.097-.58c-.03-.186-.046-.28-.105-.344l-.026-.027c-.066-.057-.16-.07-.346-.099l-.34-.05c-.274-.042-.411-.062-.514.02a.3.3 0 0 0-.039.038c-.085.099-.072.224-.045.475.035.31.11.68.277.957.154.257.152.583.094.882-.035.184-.053.275-.14.345l-.04.026c-.098.054-.196.034-.392-.007C1.771 7.923 1.63 7.477 1.9 6.8c.4-1 .101-1.4.1-1.9 0-.793.505-1.964 1.812-2.414.133-.046.2-.07.233-.092l.015-.011c.032-.025.11-.131.268-.344A.83.83 0 0 1 5 1.7')},   // game-icon-pack/no-padding/3-gear/warrior-helmet-lv3.svg
+  quartermaster: {box: [1.90, 1.60, 6.80, 6.80], path: new Path2D('M3.3 1.6a.5.5 0 0 1 .5.5c0 .221.179.4.4.4h2.46c.508 0 .762 0 .93.144q.036.03.066.066c.144.168.144.422.144.93v.92c0 .507 0 .76-.144.93a1 1 0 0 1-.066.067c-.168.143-.422.143-.93.143h-2.1c-.339 0-.508 0-.62.096a.4.4 0 0 0-.044.044c-.096.113-.096.282-.096.62V7.9a.5.5 0 1 1-1 0V2.1a.5.5 0 0 1 .5-.5')},   // game-icon-pack/no-padding/6-buildings/flag.svg
   drummer: {box: [1.52, 1.29, 7.05, 7.05], path: new Path2D('M2.809 2.268a.234.234 0 0 1 .265.276c-.395 2.043.257 2.883.833 3.227.344.205.516.307.57.496.007.022.015.06.017.082.023.196-.02.254-.104.368-.297.4-.848.748-1.558.623C1.688 7.138.63 4.02 2.706 2.314a.2.2 0 0 1 .103-.046m4.477 0a.2.2 0 0 1 .102.046c2.077 1.705 1.019 4.825-.126 5.026a1.57 1.57 0 0 1-1.557-.623c-.084-.114-.127-.172-.104-.368a1 1 0 0 1 .016-.082c.055-.19.227-.291.57-.496.577-.344 1.229-1.184.834-3.227a.233.233 0 0 1 .265-.276')},   // game-icon-pack/no-padding/3-gear/horn.svg
   boss: {box: [1.84, 1.84, 6.32, 6.32], path: new Path2D('M7.312 1.839c.12 0 .231.063.291.166l.015.026c.223.383.335.574.373.779.028.15.027.305-.003.455a1.4 1.4 0 0 1-.164.4c-.085.153-.128.23-.14.295l-.004.03c-.006.065.019.173.068.39q.057.251.057.535c0 .555-.165 1.018-.478 1.374-.196.223-.294.335-.32.416L7 6.741c-.018.084.004.187.049.392l.061.282c.092.424-.282.806-.71.74a.226.226 0 0 1-.193-.223v-.456a.4.4 0 0 0-.8 0v.158a.39.39 0 0 1-.4.382.39.39 0 0 1-.4-.382v-.21a.401.401 0 0 0-.8 0v.507a.23.23 0 0 1-.194.223c-.428.067-.803-.315-.71-.739l.06-.283c.045-.205.067-.307.05-.39l-.01-.037c-.025-.081-.123-.192-.319-.415-.313-.356-.478-.82-.478-1.375q0-.284.058-.535c.049-.217.073-.325.066-.39l-.004-.029c-.012-.065-.054-.142-.139-.296a1.4 1.4 0 0 1-.163-.4 1.2 1.2 0 0 1-.003-.455c.039-.205.15-.396.373-.779l.016-.026a.335.335 0 0 1 .589.02l.162.324c.136.271.204.406.307.466.017.01.027.016.046.024.11.046.29.013.648-.052a4.7 4.7 0 0 1 .845-.071q.456 0 .843.071c.359.065.538.098.648.052l.046-.023c.103-.06.17-.195.306-.466l.164-.326a.34.34 0 0 1 .3-.185m-3.706 2.76c-.233-.109-.35-.163-.476-.104a.4.4 0 0 0-.051.03c-.113.083-.119.183-.13.381q-.011.173.022.332c.057.276.211.487.427.588.217.101.478.083.726-.05q.144-.076.268-.196c.145-.137.217-.206.208-.346a.4.4 0 0 0-.01-.057c-.035-.136-.152-.19-.385-.299l-.299-.14zm3.276-.104c-.127-.06-.244-.005-.477.104l-.3.14-.299.139c-.233.109-.35.163-.385.299a.4.4 0 0 0-.01.057c-.009.14.064.209.208.346q.125.119.269.196c.248.133.509.151.725.05s.37-.312.428-.588q.034-.16.022-.332c-.012-.198-.018-.297-.132-.38a.4.4 0 0 0-.05-.03')},   // game-icon-pack/no-padding/1-game/boss.svg
   hero: {box: [2.00, 2.00, 6.00, 6.00], path: new Path2D('M5 2c2.3 0 3 .7 3 3s-.7 3-3 3-3-.7-3-3 .7-3 3-3m.897 4.214-.076.029v-.001l-.003.003-.039.016a2 2 0 0 1-.164.055A2.3 2.3 0 0 1 5 6.4a2.3 2.3 0 0 1-.615-.084 2 2 0 0 1-.202-.071l-.004-.002a.4.4 0 1 0-.358.715h.002l.002.003q.004 0 .008.003l.02.01.07.029q.088.036.242.082a3.06 3.06 0 0 0 1.982-.112l.02-.01.007-.002.003-.002.002-.001.068-.043a.4.4 0 0 0-.35-.701M6.4 4.1c-.4.001-.5.303-.5.5v.6c0 .201.1.501.5.501.399 0 .5-.3.5-.5v-.6c0-.2-.101-.501-.5-.5M3.6 4.1c-.4.001-.5.303-.5.5V5.2c0 .201.1.5.5.501.4 0 .5-.3.5-.5v-.6c0-.199-.1-.5-.5-.5')},   // game-icon-pack/no-padding/1-game/character.svg
@@ -33,100 +75,199 @@ const ICONS = {
   armor: {box: [1.65, 1.61, 6.70, 6.70], path: new Path2D('M2.5 7.58c.044-.31.067-.464.19-.563a.4.4 0 0 1 .054-.037c.138-.077.346-.026.761.075.422.103.918.17 1.495.17a6.3 6.3 0 0 0 1.494-.17c.415-.1.623-.15.76-.074q.03.015.055.037c.123.098.146.253.191.562a.36.36 0 0 1-.01.192.3.3 0 0 1-.032.059c-.087.131-.274.175-.646.264A7.8 7.8 0 0 1 5 8.301c-.73 0-1.339-.092-1.812-.206-.372-.088-.558-.133-.646-.264a.3.3 0 0 1-.032-.059.36.36 0 0 1-.01-.192m4.31-5.968c.124.022.249.147.499.397.16.16.24.239.27.313.035.086.04.129.024.22-.014.08-.098.21-.265.473A.76.76 0 0 0 7.2 3.4c0 .228.228.587.423.853.126.17.19.256.199.335l.002.035c0 .08-.054.171-.159.354a5 5 0 0 0-.364.775c-.07.2-.106.3-.159.359l-.024.025c-.058.054-.128.08-.267.132-.452.17-1.06.308-1.85.308-.792 0-1.4-.137-1.854-.308-.138-.052-.208-.078-.266-.132l-.024-.025c-.054-.06-.089-.16-.159-.358a5 5 0 0 0-.364-.776c-.105-.183-.158-.274-.158-.354q0-.018.002-.035c.01-.08.073-.165.198-.335.196-.266.424-.625.424-.853a.76.76 0 0 0-.138-.385c-.168-.262-.251-.394-.265-.473a.33.33 0 0 1 .024-.22c.03-.074.11-.154.27-.313.25-.25.375-.375.499-.397a.3.3 0 0 1 .054-.006c.125-.005.317.117.7.36.282.18.644.335 1.056.335s.775-.154 1.057-.334c.382-.244.574-.366.7-.36a.3.3 0 0 1 .053.005')},   // game-icon-pack/no-padding/3-gear/warrior-chestplate-lv1.svg
   health: {box: [2.20, 2.20, 5.60, 5.60], path: new Path2D('M5.9 3.091c0 .382 0 .573.084.715a.6.6 0 0 0 .21.21c.142.084.333.084.715.084.338 0 .506 0 .631.074a.53.53 0 0 1 .186.185c.074.125.074.294.074.632v.018c0 .338 0 .506-.074.631a.53.53 0 0 1-.186.186c-.125.074-.293.074-.631.074-.382 0-.573 0-.715.084a.6.6 0 0 0-.21.21c-.084.142-.084.333-.084.715 0 .338 0 .506-.074.631a.53.53 0 0 1-.186.186c-.124.074-.293.074-.631.074h-.018c-.338 0-.506 0-.631-.074a.53.53 0 0 1-.186-.186C4.1 7.415 4.1 7.247 4.1 6.91c0-.382 0-.573-.084-.715a.6.6 0 0 0-.21-.21C3.664 5.9 3.473 5.9 3.09 5.9c-.338 0-.507 0-.631-.074a.53.53 0 0 1-.186-.186C2.2 5.516 2.2 5.347 2.2 5.01v-.018c0-.338 0-.507.074-.631a.53.53 0 0 1 .186-.186c.124-.074.293-.074.631-.074.382 0 .573 0 .715-.084a.6.6 0 0 0 .21-.21c.084-.142.084-.333.084-.715 0-.338 0-.507.074-.632a.53.53 0 0 1 .185-.185c.125-.074.294-.074.632-.074h.018c.338 0 .506 0 .632.074a.53.53 0 0 1 .185.185c.074.125.074.294.074.632')},   // game-icon-pack/no-padding/1-game/health.svg
 };
+ICONS.snow = {box: [0, 0, 16, 16], path: SNOW};
 
 // SECTION: RULES -- the board, strikes, refill
-const params = new URLSearchParams(location.search);
 const SPEED = +params.get('speed') || 1;
 let random = Math.random;
 function seeded(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 if (params.has('seed')) random = seeded(+params.get('seed'));
 const near = i => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter(j => j >= 0 && j < 9);
-const SUPPLIES = {heal: 'life', armor: 'armor'};   // tiles that are not monsters, and what of the hero each fills
-const tile = kind => kind in SUPPLIES || kind in BLASTS ? {kind} : {kind, life: KINDS[kind].life};
-function fresh() {
-  const r = random();
-  const blast = Math.floor((r - HEAL_CHANCE - ARMOR_CHANCE) / BLAST_CHANCE);
-  return tile(r < HEAL_CHANCE ? 'heal' : r < HEAL_CHANCE + ARMOR_CHANCE ? 'armor' : Object.keys(BLASTS)[blast] || MONSTERS[random() * MONSTERS.length | 0]);
+const toward = (at, dir) => [at - 3, at + 3, at % 3 ? at - 1 : -1, at % 3 < 2 ? at + 1 : -1][dir] ?? -1;   // the tile up, down, left or right of `at`, or -1 at the edge
+const exists = j => j >= 0 && j < 9;
+// a knife points up, down, left or right, never off the board
+const tile = (kind, at) => kind in KINDS ? {kind, life: KINDS[kind].life} : kind === 'knife' ? {kind, dir: pickOf([0, 1, 2, 3].filter(d => exists(toward(at, d))))} : {kind};
+const pickOf = list => list[random() * list.length | 0];
+function fresh(at) {
+  let r = random();
+  for (const [kind, odds] of Object.entries(TILE_ODDS)) if ((r -= odds) < 0) return tile(kind, at);
+  return tile(MONSTERS[random() * MONSTERS.length | 0]);
 }
-// the tiles a blast on `at` hits; `monster` says where monsters are
-function reach(kind, at, monster) {
-  if (kind === 'fire') return [...Array(9).keys()].filter(j => j !== at && (j % 3 === at % 3 || (j / 3 | 0) === (at / 3 | 0)) && monster(j));
-  const hit = near(at).filter(monster);
-  if (kind === 'bolt') for (const i of hit) hit.push(...near(i).filter(j => j !== at && monster(j) && !hit.includes(j)));
-  return hit;
+// the tiles a blast on `at` hits, and the tile each is hit through; `monster` says where monsters are
+function reach(kind, at, monster, dir) {
+  const all = [...Array(9).keys()], hit = at2 => ({at: at2, from: at});
+  if (kind === 'dynamite') return all.filter(j => j !== at && monster(j)).map(hit);
+  if (kind === 'fire') return all.filter(j => j !== at && (j % 3 === at % 3 || (j / 3 | 0) === (at / 3 | 0)) && monster(j)).map(hit);
+  if (kind === 'knife') { const j = toward(at, dir); return exists(j) && monster(j) ? [hit(j)] : []; }
+  const out = near(at).filter(monster).map(hit);
+  if (kind === 'bolt') for (const h of out) out.push(...near(h.at).filter(j => j !== at && monster(j) && !out.some(o => o.at === j)).map(j => ({at: j, from: h.at})));
+  return out;
 }
-const harm = (kind, guard) => Math.max(1, BLASTS[kind] - (guard ? 1 : 0));
 // a hit takes armor first, then hearts
 function wound(hero, hit) { const held = Math.min(hero.armor, hit); hero.armor -= held; hero.life = Math.max(0, hero.life - (hit - held)); }
 let S;
-function start() {
-  S = {tiles: [], hero: 4, life: HERO.life, armor: HERO.armor, armed: false, used: false, kills: 0, bossCame: false, state: 'play'};
+function start(who = params.get('hero') || 'frostborn') {
+  HERO = params.has('start') ? Object.fromEntries(params.get('start').split(',').map((v, i) => [['life', 'armor', 'str'][i], +v])) : HEROES[who].start;   // start=5,5,3 sets a scene's stats
+  S = {tiles: [], hero: 4, who, life: HERO.life, armor: HERO.armor, gold: 0, armed: false, aim: false, rampage: false, swapFrom: null, used: false, defence: 0, kills: 0, bossCame: false, state: 'play'};
   const scene = params.get('board');   // a set scene: nine codes, "hero" for the hero's cell, "kind:life" for a wounded monster
   if (scene) scene.split(',').forEach((code, i) => {
     const [kind, life] = code.split(':');
     if (kind === 'hero') { S.hero = i; S.tiles[i] = null; return; }
-    S.tiles[i] = tile(kind); if (life) S.tiles[i].life = +life;
+    S.tiles[i] = tile(kind, i); if (life) S.tiles[i].life = +life;
     if (kind === 'boss') S.bossCame = true;
   });
-  else for (let i = 0; i < 9; i++) S.tiles[i] = i === S.hero ? null : fresh();
+  else for (let i = 0; i < 9; i++) S.tiles[i] = i === S.hero ? null : fresh(i);
   if (params.has('life')) S.life = +params.get('life');
   if (params.has('armor')) S.armor = +params.get('armor');
   if (params.has('kills')) S.kills = +params.get('kills');
 }
 const isMonster = i => !!S.tiles[i] && S.tiles[i].kind in KINDS;
-const beside = i => near(i).some(isMonster);
-// The hero's own cell is left out of "all its neighbours": he stands next to every monster he can strike.
+const touching = (i, kind) => near(i).filter(j => isMonster(j) && S.tiles[j].kind === kind);
+// Monsters. 1. a drummer gives each monster touching him +2 fists. 2. a bearer gives each monster touching him 3 armor: hits take it before the hearts. 3. a quartermaster gives each monster touching him +2 hearts.
+// A skirmisher hits the hero for 1 whenever the hero strikes a monster touching him (a blast is not struck back).
+// the numbers on a tile that is not a monster: what it fills, hits for or costs
+const tickOf = t => t.kind in SUPPLIES ? SUPPLIES[t.kind][1] : t.kind in BLASTS ? BLASTS[t.kind] : {gold: 1, shrine: 1, poison: POISON}[t.kind] || 0;
 function strengthOf(i) {
-  const k = S.tiles[i].kind; let bonus = near(i).filter(j => isMonster(j) && S.tiles[j].kind === 'drummer').length;
-  if (k === 'spearman') bonus += Math.min(2, near(i).filter(isMonster).length);
-  if (k === 'captain' && near(i).filter(j => j !== S.hero).every(isMonster)) bonus += 2;
-  if ((k === 'rank' || k === 'boss') && LINES.some(l => l.includes(i) && l.every(isMonster))) bonus += 1;
-  return KINDS[k].str + Math.min(MAX_NEIGHBOUR_BONUS, bonus);
+  let bonus = DRUM_BONUS * touching(i, 'drummer').length;
+  if (S.tiles[i].kind === 'boss' && LINES.some(l => l.includes(i) && l.every(isMonster))) bonus += 1;
+  return Math.max(0, KINDS[S.tiles[i].kind].str + bonus);
 }
-const guarded = i => (S.tiles[i].kind === 'bearer' || S.tiles[i].kind === 'boss') && beside(i);
-const damageTo = i => Math.max(1, HERO.str - (guarded(i) ? 1 : 0));
+// armor a monster has from the bearers touching it, less what hits have worn off; a bearer gives none to another bearer
+const armorOf = i => S.tiles[i].kind === 'bearer' ? 0 : Math.max(0, GUARD * touching(i, 'bearer').length - (S.tiles[i].worn || 0));
+// a hit of n on monster i: [what the armor takes, what the hearts take]; the armor is worn down
+function absorb(i, n) { const a = Math.min(armorOf(i), n); S.tiles[i].worn = (S.tiles[i].worn || 0) + a; return [a, n - a]; }
+// hearts a monster has: the ones it has left, and the ones quartermasters give it. A monster whose gift goes away is not killed by that, it keeps at least 1.
+const leftOf = i => S.tiles[i].life + AURA * touching(i, 'quartermaster').length;
+const echoes = at => touching(at, 'skirmisher').map(j => ({type: 'echo', from: j, hit: ECHO}));
+// Heroes. The fists the hero hits `at` with: his own, a passive's bonus, and what an armed active does.
+function power(at) {
+  const row = S.hero / 3 | 0, col = S.hero % 3, edge = row !== 1 || col !== 1, corner = row !== 1 && col !== 1;
+  let bonus = {legion: near(S.hero).filter(isMonster).length, collision: corner ? 2 : edge ? 1 : 0, devourers: Math.max(0, HERO.life - S.life)}[S.who] || 0;
+  const fists = HERO.str + bonus;
+  return Math.min(CAP, S.armed && S.who === 'devourers' ? fists * 2 : S.armed && S.who === 'bastion' ? S.defence : fists);
+}
+// a hit on the hero, after what his passive and active take off it
+function taken(hit) {
+  if (!hit) return 0;
+  if (S.who === 'bastion') hit = Math.max(0, hit - S.defence);
+  return hit;
+}
+
+const newTurn = (to = -1) => ({events: [], emptied: [], to});
+// the refill after a turn: every tile emptied gets a fresh one
+function finish(c) {
+  if (S.state === 'play') for (const at of c.emptied) {
+    if (S.kills >= KILLS_FOR_BOSS && !S.bossCame) { S.bossCame = true; S.tiles[at] = tile('boss', at); }
+    else S.tiles[at] = fresh(at);
+    c.events.push({type: 'refill', at}); spring(c, at);
+  }
+  return c.events;
+}
+// Reedstalkers: a healing or food tile that appears touching him is used at once and stays
+function spring(c, at) {
+  const t = S.tiles[at];
+  if (S.who === 'reedstalkers' && t && (t.kind === 'heal' || t.kind === 'food') && near(S.hero).includes(at)) effect(c, t, at);
+}
+function kill(c, at) {
+  c.events.push({type: 'die', at, tile: S.tiles[at]});
+  if (isMonster(at)) { if (S.tiles[at].kind === 'boss') S.state = 'won'; else S.kills++; }
+  S.tiles[at] = null; if (at !== c.to) c.emptied.push(at);   // the hero steps onto the tile he empties
+  if (S.who === 'rotborn') gain(c, 'life', 1, S.hero);
+}
+// hits from `list` [{at, from}], n each: a monster's armor takes its share first; the dying die after all are hit
+function hurt(c, list, n, kind = 'fist') {
+  const hits = list.map(h => { const [a, life] = absorb(h.at, n); return {...h, a, n: life}; });
+  c.events.push({type: 'blast', kind, from: S.hero, hits});
+  hits.forEach(h => S.tiles[h.at].life -= h.n);
+  hits.filter(h => h.n && leftOf(h.at) <= 0).map(h => h.at).forEach(at => kill(c, at));
+}
+const blast = (c, kind, at, dir) => { for (let r = 0; r < (S.who === 'arcanists' ? 2 : 1); r++) hurt(c, reach(kind, at, isMonster, dir), BLASTS[kind], kind); };
+function gain(c, stat, amount, at) {
+  const n = stat === 'gold' ? amount : Math.min(CAP, S[stat] + amount) - S[stat]; S[stat] += n;
+  if (n) c.events.push({type: 'gain', stat, n, at});
+}
+const lose = (c, stat, n, at) => { c.events.push({type: 'lose', stat, n, at}); S[stat] = Math.max(0, S[stat] - n); if (!S.life) S.state = 'lost'; };
+// what a tile that is not a monster does when the hero uses it from `at` (he stands on it, or beside it)
+function effect(c, t, at) {
+  if (t.kind in SUPPLIES) { gain(c, SUPPLIES[t.kind][0], SUPPLIES[t.kind][1], at); if (S.who === 'bastion' && SUPPLIES[t.kind][0] === 'armor') S.defence = Math.min(CAP, S.defence + 1); }
+  else if (t.kind in BLASTS) blast(c, t.kind, at, t.dir);
+  else if (t.kind === 'gold') { gain(c, 'gold', S.who === 'thieves' ? 2 : 1, at); if (S.who === 'frostborn') gain(c, 'life', 1, at); }
+  else if (t.kind === 'shrine') { S.used = false; c.events.push({type: 'shrine', at}); }
+  else if (t.kind === 'poison') { if (S.who === 'menders') gain(c, 'life', POISON, at); else lose(c, 'life', POISON, at); }
+}
 
 // One step. Returns what happened, in order, for the pictures.
 function step(to) {
-  const from = S.hero, t = S.tiles[to], events = [];
-  let moved = true;
-  const emptied = [from];
-  if (t.kind in SUPPLIES) {
-    const stat = SUPPLIES[t.kind], n = Math.min(HERO[stat], S[stat] + REFILL) - S[stat]; S[stat] += n; events.push({type: 'move', from, to}, {type: 'gain', stat, n, at: to});
-  } else if (t.kind in BLASTS) {
-    S.tiles[to] = null; S.hero = to;
-    const hits = reach(t.kind, to, isMonster).map(j => ({at: j, n: harm(t.kind, guarded(j))}));
-    events.push({type: 'move', from, to}, {type: 'blast', kind: t.kind, from: to, hits});
-    hits.forEach(h => S.tiles[h.at].life = Math.max(0, S.tiles[h.at].life - h.n));
-    for (const {at} of hits) if (S.tiles[at].life === 0) {
-      events.push({type: 'die', at, tile: S.tiles[at]});
-      if (S.tiles[at].kind === 'boss') S.state = 'won'; else S.kills++;
-      S.tiles[at] = null; emptied.push(at);
-    }
+  const from = S.hero, t = S.tiles[to], c = newTurn(to), rampage = S.armed && S.who === 'legion';
+  S.aim = S.rampage = false; S.swapFrom = null;
+  c.emptied.push(from);
+  const sneaking = S.sneak; S.sneak = false;
+  let killed = false;
+  if (!isMonster(to)) {
+    S.tiles[to] = null; S.hero = to; c.events.push({type: 'move', from, to});
+    effect(c, t, to);
+    if (S.who === 'ascendants') gain(c, 'life', 1, to);
+    if (S.state === 'lost') return c.events;
   } else {
-    const hit = S.armed ? 0 : strengthOf(to), dealt = damageTo(to), frozen = S.armed;
-    S.armed = false; wound(S, hit); t.life = Math.max(0, t.life - dealt);
-    events.push({type: 'strike', from, to, hit, dealt, frozen});
-    if (S.life === 0) { S.state = 'lost'; return events; }
-    moved = t.life === 0;
-    if (moved) {
-      events.push({type: 'die', at: to, tile: t});
-      if (t.kind === 'boss') S.state = 'won'; else S.kills++;
-      events.push({type: 'move', from, to});
-    }
+    const sneak = sneaking, frozen = S.armed && S.who === 'frostborn', blow = power(to) * (sneak ? 2 : 1), strikes = blow && !sneak ? echoes(to) : [];
+    const hit = frozen || sneak ? 0 : taken(strengthOf(to));
+    S.armed = false;
+    const [worn, dealt] = absorb(to, blow);
+    wound(S, hit); t.life -= dealt;
+    c.events.push({type: 'strike', from, to, hit, dealt, worn, frozen});
+    for (const e of strikes) { c.events.push(e); wound(S, taken(e.hit)); }
+    if (S.life === 0) { S.state = 'lost'; return c.events; }
+    killed = blow > 0 && dealt > 0 && leftOf(to) <= 0;
+    if (!killed) return c.events;
+    kill(c, to); S.hero = to; c.events.push({type: 'move', from, to});
   }
-  if (moved) {
-    S.tiles[to] = null; S.hero = to;
-    if (S.state === 'won') { S.tiles[from] = null; return events; }
-    for (const at of emptied) {
-      if (S.kills >= KILLS_FOR_BOSS && !S.bossCame) { S.bossCame = true; S.tiles[at] = tile('boss'); }
-      else S.tiles[at] = fresh();
-      events.push({type: 'refill', at});
-    }
+  if (killed && rampage && S.state === 'play' && targets().length) S.aim = S.rampage = true;
+  if (S.state === 'won') { S.tiles[from] = null; return c.events; }
+  finish(c);
+  return c.events;
+}
+
+// The button, and the tap on a tile that follows it for the heroes who aim.
+function targets() {
+  const h = S.hero, all = [...Array(9).keys()].filter(i => S.tiles[i]);
+  if (S.rampage) return near(h).filter(isMonster);
+  if (S.who === 'arcanists') return near(h).filter(i => S.tiles[i] && !isMonster(i));
+  if (S.who === 'ascendants') return all.filter(i => !isMonster(i) && tickOf(S.tiles[i]) > 0);
+  if (S.who === 'collision') return S.swapFrom === null ? all.filter(i => near(i).some(j => S.tiles[j])) : near(S.swapFrom).filter(j => S.tiles[j]);
+  if (S.who === 'thieves') return all;
+  if (S.who === 'rotborn') return all.filter(i => isMonster(i) && S.tiles[i].kind !== 'boss');
+  return [];
+}
+function press() {
+  const H = HEROES[S.who], c = newTurn();
+  if (S.rampage) return [];
+  if (S.aim) { S.aim = false; S.swapFrom = null; return []; }
+  if (S.used) return [];
+  if (H.kind === 'aim') { S.aim = true; return []; }
+  S.used = true;
+  if (H.kind === 'arm') {
+    S.armed = true;
+    if (S.who === 'devourers' && S.life > 1) lose(c, 'life', 1, S.hero);
+  } else if (S.who === 'menders') gain(c, 'life', 3, S.hero);
+  else if (S.who === 'reedstalkers') {
+    const cells = [...Array(9).keys()].filter(i => i !== S.hero && S.tiles[i] && S.tiles[i].kind !== 'boss');
+    cells.forEach(i => S.tiles[i] = fresh(i));
+    c.events.push({type: 'reroll', cells}); cells.forEach(i => spring(c, i));
   }
-  const healed = Math.min(HERO.life, S.life + HERO.stepHeal) - S.life; S.life += healed;
-  if (healed) events.push({type: 'gain', stat: 'life', n: healed, at: S.hero});
-  return events;
+  return finish(c);
+}
+function fire(cell) {
+  const c = newTurn(), t = S.tiles[cell], was = S.rampage;
+  if (S.who === 'collision' && !was && S.swapFrom === null) { S.swapFrom = cell; return []; }
+  S.aim = S.rampage = false;
+  if (was) { hurt(c, [{at: cell, from: S.hero}], power(cell)); return finish(c); }
+  S.used = true;
+  if (S.who === 'thieves') { S.sneak = true; return step(cell); }
+  if (S.who === 'arcanists') effect(c, t, cell);
+  if (S.who === 'ascendants') { gain(c, 'life', tickOf(t), cell); c.events.push({type: 'die', at: cell, tile: t}); S.tiles[cell] = null; c.emptied.push(cell); }
+  if (S.who === 'collision') { const a = S.swapFrom; S.swapFrom = null; [S.tiles[a], S.tiles[cell]] = [S.tiles[cell], S.tiles[a]]; c.events.push({type: 'swap', a, b: cell}); }
+  if (S.who === 'rotborn') kill(c, cell);
+  return finish(c);
 }
 
 // SECTION: PICTURES -- everything drawn
@@ -136,6 +277,7 @@ const H = 980, CELL = 296, GAP = 16, TOP = 24, SLOT = 168, COLUMN = 30, LEFT = C
 const SLOTS = [...Array(5).keys()].map(k => ({x: COLUMN + SLOT / 2, y: TOP + SLOT / 2 + k * (SLOT + 20)}));
 const [PASSIVE, ACTIVE, ...ITEMS] = SLOTS;
 const AGAIN_AT = {x: SIDE + 170, y: 400};
+const SWITCH = {x: SIDE + 170, y: 925, r: 42};   // takes the next hero
 const button = () => S.state === 'play' ? {...ACTIVE, r: SLOT / 2} : {...AGAIN_AT, r: 130};
 let scale = 1, offX = 0, offY = 0;
 const cellXY = i => [LEFT + (i % 3) * (CELL + GAP) + CELL / 2, TOP + (i / 3 | 0) * (CELL + GAP) + CELL / 2];
@@ -155,11 +297,13 @@ function icon(path, view, x, y, size, color) {
 const picture = (name, x, y, size, color) => icon(ICONS[name].path, ICONS[name].box, x, y, size, color);
 const heart = (x, y, size, full) => picture('heart', x, y, size, full ? '#e8434f' : 'rgba(0,0,0,.35)');
 const plate = (x, y, size, full) => picture('armor', x, y, size, full ? '#d5dde9' : 'rgba(0,0,0,.35)');
-const PIPS = {life: heart, armor: plate};
+const coin = (x, y, size) => picture('gold', x, y, size, '#ffc83d');
+const PIPS = {life: heart, armor: plate, gold: coin};
 const fist = (x, y, size, gold) => picture('fist', x, y, size, gold ? '#ffc83d' : '#eef2f8');
 function row(n, x, y, gap, draw) { for (let k = 0; k < n; k++) draw(x + (k - (n - 1) / 2) * gap, y, k); }
 // tile colours, top and bottom; the monsters of one family share theirs
-const FACES = {family: ['#8e4550', '#57262f'], boss: ['#6b4a8c', '#2f1e45'], heal: ['#3f9d77', '#1f5946'], armor: ['#66748c', '#333c4e'], keg: ['#a5672f', '#5c3513'], fire: ['#c4512a', '#6e2311'], bolt: ['#4a62b8', '#26336b'], hero: ['#8fdcf5', '#3b86b4'], gone: ['#7b8494', '#3d4450']};
+const FACES = {family: ['#8e4550', '#57262f'], boss: ['#6b4a8c', '#2f1e45'], heal: ['#3f9d77', '#1f5946'], armor: ['#66748c', '#333c4e'], keg: ['#a5672f', '#5c3513'], fire: ['#c4512a', '#6e2311'], bolt: ['#4a62b8', '#26336b'], hero: ['#8fdcf5', '#3b86b4'], gone: ['#7b8494', '#3d4450'],
+  food: ['#4f9a52', '#27562c'], cloak: ['#5d6fa0', '#2e3856'], dynamite: ['#b0432c', '#5e1d10'], knife: ['#8a8f9c', '#464a56'], gold: ['#c9a227', '#6e560e'], shrine: ['#8b6fc4', '#443068'], rest: ['#7d6a52', '#3f3326'], poison: ['#78a82e', '#3a5214']};
 function face(x, y, [top, bottom]) {
   g.save(); lift(9); box(x - CELL / 2, y - CELL / 2, CELL, CELL, 30, shade(y - CELL / 2, y + CELL / 2, top, bottom)); g.restore();
   box(x - CELL / 2 + 5, y - CELL / 2 + 5, CELL - 10, CELL - 10, 25, null, 'rgba(255,255,255,.14)', 4);
@@ -170,61 +314,72 @@ function drawTile(i, t, look) {
   g.save(); g.translate(x + (look.dx || 0), y + (look.dy || 0)); g.scale(look.size ?? 1, look.size ?? 1); g.globalAlpha = look.alpha ?? 1;
   face(0, 0, FACES[t.kind] || FACES.family);
   if (t.kind in SUPPLIES) {
+    const [stat, amount] = SUPPLIES[t.kind];
     emblem(t.kind, -24, 148, t.kind === 'heal' ? '#d9ffe9' : '#eef2f8');
-    row(REFILL, 0, CELL / 2 - 35, 46, (hx, hy, k) => PIPS[SUPPLIES[t.kind]](hx, hy, 40, k < look.gain));
+    row(amount, 0, CELL / 2 - 35, 46, (hx, hy, k) => PIPS[stat](hx, hy, 40, k < look.gain));
   }
   else if (t.kind in BLASTS) {
-    emblem(t.kind, -32, 132, '#fff2d6');
+    if (t.kind === 'knife') { g.save(); g.rotate([0, Math.PI, -Math.PI / 2, Math.PI / 2][t.dir]); emblem('knife', 0, 150, '#fff2d6'); g.restore(); }
+    else emblem(t.kind, -32, 132, '#fff2d6');
     row(BLASTS[t.kind], 0, CELL / 2 - 68, 46, (hx, hy) => picture('heart', hx, hy, 40, '#ffc83d'));   // what it takes
     if (t.kind === 'fire') for (let k = 0; k < 4; k++) { g.save(); g.rotate(k * Math.PI / 2); g.beginPath(); g.moveTo(CELL / 2 - 12, 0); g.lineTo(CELL / 2 - 40, -24); g.lineTo(CELL / 2 - 40, 24); g.fillStyle = '#ffc83d'; g.fill(); g.restore(); }
+    if (t.kind === 'knife') { g.save(); g.rotate([-Math.PI / 2, Math.PI / 2, Math.PI, 0][t.dir]); g.beginPath(); g.moveTo(CELL / 2 - 12, 0); g.lineTo(CELL / 2 - 40, -24); g.lineTo(CELL / 2 - 40, 24); g.fillStyle = '#ffc83d'; g.fill(); g.restore(); }
+  }
+  else if (EFFECTS.includes(t.kind)) {
+    emblem(t.kind, t.kind === 'poison' ? -24 : 0, 150, '#fff2d6');
+    if (t.kind === 'gold') row(1, 0, CELL / 2 - 35, 46, (cx, cy) => coin(cx, cy, 40));
+    if (t.kind === 'poison') row(POISON, 0, CELL / 2 - 35, 46, (hx, hy) => picture('heart', hx, hy, 40, '#b6e84a'));
   }
   else {
-    if (look.guard) { g.save(); const v = ICONS.bearer, k = 176 / v.box[3]; g.scale(k, k); g.translate(-v.box[0] - v.box[2] / 2, -v.box[1] - v.box[3] / 2); g.strokeStyle = '#bfe9ff'; g.lineWidth = 9 / k; g.stroke(v.path); g.restore(); }
     emblem(t.kind, 0, t.kind === 'boss' ? 164 : 150, t.kind === 'boss' ? '#ffd45c' : '#ffe9d2');
-    row(look.str, 0, -CELL / 2 + 36, 46, (sx, sy, k) => fist(sx, sy, 42, k >= KINDS[t.kind].str));
-    const max = KINDS[t.kind].life;
-    row(max, 0, CELL / 2 - 35, max > 5 ? 32 : 46, (hx, hy, k) => k < look.life && k >= look.life - (look.hit || 0) ? picture('heart', hx, hy, max > 5 ? 29 : 40, '#ffc83d') : heart(hx, hy, max > 5 ? 29 : 40, k < look.life));
+    const fists = Math.min(46, 260 / look.str), base = KINDS[t.kind].life, n = Math.max(base, look.life), gap = n > 5 ? Math.min(32, 260 / n) : 46;
+    row(look.str, 0, -CELL / 2 + 36, fists, (sx, sy, k) => fist(sx, sy, Math.min(42, fists - 4), k >= KINDS[t.kind].str));
+    if (look.armor) row(look.armor, 0, CELL / 2 - 70, 46, (px, py, k) => plate(px, py, 40, true));
+    row(n, 0, CELL / 2 - 35, gap, (hx, hy, k) => picture('heart', hx, hy, gap * .9, k < look.life && k >= look.life - (look.hit || 0) ? '#ffc83d' : k >= look.life ? 'rgba(0,0,0,.35)' : k >= base ? '#ff9ab0' : '#e8434f'));   // pink hearts are a quartermaster's gift
   }
   g.restore();
 }
 // The picture shown: a copy of the board that the events change one at a time.
 let shown, anim = null, queue = [];
 function snapshot() {
-  shown = {hero: S.hero, life: S.life, armor: S.armor, armed: S.armed, used: S.used, kills: S.kills, state: S.state,
-    tiles: S.tiles.map((t, i) => t && picturedTile(i))};
+  shown = {hero: S.hero, who: S.who, str: power(), aim: S.aim, targets: S.aim ? targets() : [], pick: S.swapFrom, life: S.life, armor: S.armor, armed: S.armed, used: S.used, kills: S.kills, defence: S.defence, state: S.state,
+    tiles: S.tiles.map((t, i) => t && picturedTile(i)), gold: S.gold};
 }
-const picturedTile = i => { const t = S.tiles[i], monster = t.kind in KINDS; return {kind: t.kind, life: t.life, str: monster ? strengthOf(i) : 0, guard: monster && guarded(i)}; };
-const gainNow = kind => kind in SUPPLIES ? Math.min(REFILL, HERO[SUPPLIES[kind]] - shown[SUPPLIES[kind]]) : undefined;
+const picturedTile = i => { const t = S.tiles[i], monster = t.kind in KINDS; return {kind: t.kind, dir: t.dir, life: monster ? Math.max(1, leftOf(i)) : t.life, str: monster ? strengthOf(i) : 0, armor: monster ? armorOf(i) : 0}; };
+const gainNow = kind => kind in SUPPLIES ? Math.min(SUPPLIES[kind][1], CAP - shown[SUPPLIES[kind][0]]) : undefined;
 function draw() {
   const k = anim ? anim.k : 0, e = anim && anim.event, ease = k * k * (3 - 2 * k), bump = Math.sin(Math.PI * k);
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = shade(0, canvas.height, '#2a3148', '#12151f'); g.fillRect(0, 0, canvas.width, canvas.height);
   g.setTransform(scale, 0, 0, scale, offX, offY);
   box(LEFT - 14, TOP - 14, 3 * CELL + 2 * GAP + 28, 3 * CELL + 2 * GAP + 28, 42, 'rgba(0,0,0,.3)');
   for (let i = 0; i < 9; i++) {
-    const [x, y] = cellXY(i), open = shown.state === 'play' && near(shown.hero).includes(i);
+    const [x, y] = cellXY(i), open = shown.state === 'play' && !shown.aim && near(shown.hero).includes(i);
     box(x - CELL / 2, y - CELL / 2, CELL, CELL, 30, '#232a3b');
     if (open && !shown.tiles[i]) box(x - CELL / 2, y - CELL / 2, CELL, CELL, 30, null, '#ffe9a8', 8);
   }
   let hx = cellXY(shown.hero)[0], hy = cellXY(shown.hero)[1];
   for (let i = 0; i < 9; i++) {
     const t = shown.tiles[i]; if (!t) continue;
-    const look = {str: t.str, life: t.life, guard: t.guard, gain: gainNow(t.kind), hit: blows().find(h => h.at === i)?.n};
+    const look = {str: t.str, life: t.life, armor: t.armor, gain: gainNow(t.kind), hit: blows().find(h => h.at === i)?.n};
     if (e && e.type === 'strike' && e.to === i) { const [a, b] = cellXY(e.from), [x, y] = cellXY(i); look.dx = (a - x) * .22 * bump; look.dy = (b - y) * .22 * bump; }
+    if (e && e.type === 'swap' && (e.a === i || e.b === i)) { const [a, b] = cellXY(e.a), [c2, d] = cellXY(e.b), sign = e.a === i ? 1 : -1; look.dx = sign * (c2 - a) * ease; look.dy = sign * (d - b) * ease; }
     if (e && e.type === 'die' && e.at === i) { look.size = 1 - ease; look.alpha = 1 - ease; }
     if (e && e.type === 'refill' && e.at === i) look.size = ease;
+    if (e && e.type === 'reroll' && e.cells.includes(i)) look.size = ease;
     drawTile(i, t, look);
-    if (shown.state === 'play' && !anim && near(shown.hero).includes(i)) {
+    if (shown.state === 'play' && !anim && (shown.aim ? shown.targets.includes(i) : near(shown.hero).includes(i))) {
       const [x, y] = cellXY(i);
-      g.save(); g.shadowColor = '#ffe9a8'; g.shadowBlur = 22 * scale; box(x - CELL / 2 - 2, y - CELL / 2 - 2, CELL + 4, CELL + 4, 32, null, '#ffe9a8', 7); g.restore();
+      g.save(); const lit = shown.aim ? '#9bf0ff' : '#ffe9a8'; g.shadowColor = lit; g.shadowBlur = 22 * scale; box(x - CELL / 2 - 2, y - CELL / 2 - 2, CELL + 4, CELL + 4, 32, null, lit, 7); if (shown.pick === i) box(x - CELL / 2 + 10, y - CELL / 2 + 10, CELL - 20, CELL - 20, 22, null, '#ffffff', 6); g.restore();
     }
   }
-  if (e && e.type === 'blast') e.hits.forEach(h => { arrow([e.from, h.at], 36); const [x, y] = cellXY(h.at); picture(e.kind, x, y, 200 * bump + 1, '#ffe9a8'); });
+  if (e && e.type === 'blast') e.hits.forEach(h => { arrow([h.from, h.at], 36); const [x, y] = cellXY(h.at); picture(e.kind, x, y, 200 * bump + 1, '#ffe9a8'); });
   if (e && e.type === 'move') { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); hx = a + (c - a) * ease; hy = b + (d - b) * ease - 60 * bump; }
   if (e && e.type === 'strike') { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); hx = a + (c - a) * .22 * bump; hy = b + (d - b) * .22 * bump; }
   if (shown.armed) { disc(hx, hy, 130, 'rgba(95,196,232,.35)'); }
   drawHero(hx, hy);
   if (e && e.type === 'strike' && e.frozen) { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); icon(SNOW, [0, 0, 16, 16], (a + c) / 2, (b + d) / 2, 190 * bump + 1, '#bfe9ff'); }
-  if (e && e.type === 'gain') { const [x, y] = cellXY(e.at); g.globalAlpha = 1 - k; row(e.n, x, y - 60 - 90 * ease, 46, (a, b) => PIPS[e.stat](a, b, 40, true)); g.globalAlpha = 1; }
+  if (e && e.type === 'echo') { arrow([e.from, shown.hero]); const [x, y] = cellXY(e.from); picture('fist', x, y, 120 * bump + 1, '#ffe9a8'); }
+  if (e && (e.type === 'gain' || e.type === 'lose')) { const [x, y] = cellXY(e.at); g.globalAlpha = 1 - k; row(e.n, x, y - 60 - 90 * ease, 46, (a, b) => PIPS[e.stat](a, b, 40, true)); g.globalAlpha = 1; }
   drawSide();
   drawTip();
 }
@@ -232,9 +387,9 @@ function drawHero(x, y) {
   g.save(); g.translate(x, y);
   face(0, 0, shown.state === 'lost' ? FACES.gone : FACES.hero);
   g.save(); if (shown.state === 'lost') g.rotate(Math.PI / 2); emblem('hero', -18, 128, '#ffffff'); g.restore();
-  row(HERO.str, 0, -CELL / 2 + 36, 46, (sx, sy) => fist(sx, sy, 42));
-  row(HERO.life, 0, CELL / 2 - 70, 46, (px, py, k) => heart(px, py, 40, k < shown.life));
-  row(HERO.armor, 0, CELL / 2 - 28, 46, (px, py, k) => plate(px, py, 40, k < shown.armor));
+  row(shown.str, 0, -CELL / 2 + 36, Math.min(46, 260 / shown.str), (sx, sy, k) => fist(sx, sy, Math.min(42, 260 / shown.str - 4), k >= HERO.str));
+  row(CAP, 0, CELL / 2 - 70, Math.min(46, 260 / CAP), (px, py, k) => heart(px, py, Math.min(40, 236 / CAP), k < shown.life));
+  row(CAP, 0, CELL / 2 - 28, Math.min(46, 260 / CAP), (px, py, k) => plate(px, py, Math.min(40, 236 / CAP), k < shown.armor));
   g.restore();
 }
 function slot({x, y}, fill) { box(x - SLOT / 2, y - SLOT / 2, SLOT, SLOT, 26, fill); }
@@ -242,13 +397,18 @@ function drawSide() {
   g.save(); lift(9); box(SIDE, TOP, W - SIDE - 20, H - 2 * TOP, 34, shade(TOP, H - TOP, '#353f58', '#222838')); g.restore();
   const cx = AGAIN_AT.x;
   // passive: flat square; active: raised round button; item: an empty hollow
-  slot(PASSIVE, '#2f6f86'); picture('health', PASSIVE.x, PASSIVE.y, 96, '#bfffd9');
+  slot(PASSIVE, '#2f6f86'); picture(HEROES[shown.who].p, PASSIVE.x, PASSIVE.y, 96, '#bfffd9');
+  const run = {bastion: shown.defence}[shown.who];
+  if (run !== undefined) { g.fillStyle = '#ffc83d'; g.font = 'bold 44px sans-serif'; g.textAlign = 'right'; g.fillText(run, PASSIVE.x + SLOT / 2 - 12, PASSIVE.y + SLOT / 2 - 14); }
   ITEMS.forEach(at => { slot(at, 'rgba(0,0,0,.28)'); g.setLineDash([18, 14]); box(at.x - SLOT / 2 + 8, at.y - SLOT / 2 + 8, SLOT - 16, SLOT - 16, 20, null, '#66728f', 4); g.setLineDash([]); });
   const {x, y} = ACTIVE, r = SLOT / 2;
   g.save(); lift(8);
-  disc(x, y, r, shown.armed ? shade(y - r, y + r, '#a8ecff', '#3fa6d4') : shown.used ? '#3a4256' : shade(y - r, y + r, '#5b97d6', '#2a5285'));
+  disc(x, y, r, shown.armed || shown.aim ? shade(y - r, y + r, '#a8ecff', '#3fa6d4') : shown.used ? '#3a4256' : shade(y - r, y + r, '#5b97d6', '#2a5285'));
   g.restore();
-  if (!shown.used || shown.armed) icon(SNOW, [0, 0, 16, 16], x, y, 104, shown.armed ? '#ffffff' : '#cdeeff');
+  if (!shown.used || shown.armed || shown.aim) picture(HEROES[shown.who].a, x, y, 104, shown.armed || shown.aim ? '#ffffff' : '#cdeeff');
+  for (let k = 0; k < Math.min(10, shown.gold); k++) coin(cx + (k % 5 - 2) * 58, 520 + (k / 5 | 0) * 52, 46);
+  g.save(); lift(6); disc(SWITCH.x, SWITCH.y, SWITCH.r, '#3a4256'); g.restore(); picture('swap', SWITCH.x, SWITCH.y, 52, '#cdeeff');
+  g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#ffd45c'; g.font = 'bold 36px sans-serif'; g.fillText(HEROES[shown.who].name, cx, 595); g.textAlign = 'left';
   if (shown.state === 'play') {
     g.save(); lift(7); picture('boss', cx, 130, 150, '#ffd45c'); g.restore();
     for (let k = 0; k < KILLS_FOR_BOSS; k++) disc(cx + (k % 5 - 2) * 58, 270 + (k / 5 | 0) * 58, 21, k < shown.kills ? '#ffc83d' : 'rgba(0,0,0,.35)');
@@ -261,39 +421,36 @@ function drawSide() {
 
 // SECTION: ABILITIES -- what the mouse shows over a monster
 const ABILITIES = {
-  spearman: ['Spearman', '+1 fist for each monster touching him, at most 2.'],
-  bearer: ['Shield bearer', 'Takes 1 less while a monster is touching him.'],
-  rank: ['Banner', '+1 fist when three monsters stand in a full line with him.'],
-  captain: ['Captain', '+2 fists when every tile touching him, except yours, is a monster.'],
-  drummer: ['Horn', 'Each monster touching him gets +1 fist.'],
+  drummer: ['Horn', 'Each monster touching him gets +2 fists.'],
+  bearer: ['Guard', 'Each monster touching him has 3 armor: hits take it before the hearts. Another guard gets none.'],
+  skirmisher: ['Skirmisher', 'When you strike a monster touching him, he hits you for 1.'],
+  quartermaster: ['Quartermaster', 'Each monster touching him gets +2 hearts.'],
   keg: ['Powder keg', 'Each monster touching it loses 2 hearts.'],
   fire: ['Fireball', 'Each monster in its row and column loses 1 heart.'],
   bolt: ['Lightning', 'Each monster touching it, and every monster joined to those, loses 1 heart.'],
-  boss: ['Boss', 'Takes 1 less touching a monster. +1 fist in a full line.'],
+  knife: ['Knife', 'The monster touching it in the way it points loses 2 hearts.'],
+  dynamite: ['Dynamite', 'Every monster on the board loses 2 hearts.'],
+  heal: ['Healing', 'Fills 5 of your hearts.'], food: ['Food', 'Fills 2 of your hearts.'],
+  armor: ['Armor', 'Fills 5 of your armor.'], cloak: ['Cloak', 'Fills 2 of your armor.'],
+  gold: ['Gold', 'You get 1 gold.'], shrine: ['Shrine', 'Your button works again.'], rest: ['Rest ground', 'Nothing happens.'], poison: ['Small poison', 'You lose 1 heart.'],
+  boss: ['Boss', '+1 fist in a full line.'],
 };
-let hover = null;
+let hover = null, hoverSlot = null;
 const monsterAt = i => !!shown.tiles[i] && shown.tiles[i].kind in KINDS;
-// [from, to]: the tile `from` is why the monster on `to` is stronger or guarded
-function helps(to) {
-  const k = shown.tiles[to].kind, around = near(to).filter(monsterAt);
-  const from = new Set(around.filter(j => shown.tiles[j].kind === 'drummer'));
-  if (k === 'spearman' || k === 'bearer' || k === 'boss') around.forEach(j => from.add(j));
-  if (k === 'captain' && near(to).filter(j => j !== shown.hero).every(monsterAt)) around.forEach(j => from.add(j));
-  if (k === 'rank' || k === 'boss') LINES.filter(l => l.includes(to) && l.every(monsterAt)).forEach(l => l.forEach(j => j !== to && from.add(j)));
-  return [...from].map(j => [j, to]);
-}
+const GIVERS = ['drummer', 'bearer', 'skirmisher', 'quartermaster'];   // the monsters whose touch changes the monsters around them
 // what a blast is about to take, or is taking
 const blows = () => anim?.event.type === 'blast' ? anim.event.hits : tip()?.hits || [];
 function tip() {
+  if (hoverSlot && !anim) return {tile: null, name: hoverSlot === 'passive' ? 'Passive' : 'Active', text: HEROES[shown.who][hoverSlot], arrows: []};
   if (hover === null || anim || !shown.tiles[hover]) return null;
-  const kind = shown.tiles[hover].kind;
-  if (kind in BLASTS) {
-    const hits = reach(kind, hover, monsterAt).map(j => ({at: j, n: harm(kind, shown.tiles[j].guard)}));
-    return {tile: hover, name: ABILITIES[kind][0], text: ABILITIES[kind][1], hits, arrows: hits.map(h => [hover, h.at])};
+  const t = shown.tiles[hover], [name, text] = ABILITIES[t.kind];
+  if (t.kind in BLASTS) {
+    const hits = reach(t.kind, hover, monsterAt, t.dir).map(h => { const a = Math.min(shown.tiles[h.at].armor, BLASTS[t.kind]); return {...h, a, n: BLASTS[t.kind] - a}; });
+    return {tile: hover, name, text, hits, arrows: hits.map(h => [h.from, h.at])};
   }
-  if (!monsterAt(hover)) return null;
-  const given = shown.tiles[hover].kind === 'drummer' ? near(hover).filter(monsterAt).map(j => [hover, j]) : [];
-  const [name, text] = ABILITIES[shown.tiles[hover].kind], arrows = [...helps(hover), ...given];
+  if (!monsterAt(hover)) return {tile: hover, name, text, arrows: []};
+  const arrows = near(hover).filter(monsterAt).flatMap(j => [GIVERS.includes(shown.tiles[j].kind) && [j, hover], GIVERS.includes(t.kind) && [hover, j]].filter(Boolean));
+  if (t.kind === 'boss') LINES.filter(l => l.includes(hover) && l.every(monsterAt)).forEach(l => l.forEach(j => j !== hover && arrows.push([j, hover])));
   return {tile: hover, name, text, arrows: arrows.filter(([a, b], n) => arrows.findIndex(([c, d]) => a === c && b === d) === n)};
 }
 function arrow([from, to], back = 0) {
@@ -307,22 +464,23 @@ function drawTip() {
   const t = tip(); if (!t) return;
   t.arrows.forEach(a => arrow(a, t.hits ? 36 : 0));
   const x = SIDE + 30, width = W - SIDE - 80;
-  g.textBaseline = 'top'; g.fillStyle = '#ffd45c'; g.font = 'bold 40px sans-serif'; g.fillText(t.name, x, 600);
-  g.fillStyle = '#eef2f8'; g.font = '34px sans-serif';
-  let line = '', y = 660;
+  g.textBaseline = 'top'; g.fillStyle = '#ffd45c'; g.font = 'bold 38px sans-serif'; g.fillText(t.name, x, 625);
+  g.fillStyle = '#eef2f8'; g.font = '30px sans-serif';
+  let line = '', y = 675;
   for (const word of t.text.split(' ')) {
-    if (line && g.measureText(line + ' ' + word).width > width) { g.fillText(line, x, y); y += 46; line = word; } else line = line ? line + ' ' + word : word;
+    if (line && g.measureText(line + ' ' + word).width > width) { g.fillText(line, x, y); y += 38; line = word; } else line = line ? line + ' ' + word : word;
   }
   g.fillText(line, x, y);
 }
 canvas.addEventListener('pointermove', ev => {
   if (ev.pointerType !== 'mouse') return;
   const [x, y] = onBoard(ev), over = [...Array(9).keys()].find(i => inCell(i, x, y)) ?? null;
-  if (over !== hover) { hover = over; draw(); }
+  const slot = Math.hypot(x - ACTIVE.x, y - ACTIVE.y) <= SLOT / 2 ? 'active' : Math.abs(x - PASSIVE.x) <= SLOT / 2 && Math.abs(y - PASSIVE.y) <= SLOT / 2 ? 'passive' : null;
+  if (over !== hover || slot !== hoverSlot) { hover = over; hoverSlot = slot; draw(); }
 });
 
 // SECTION: PLAY -- taps, one animation at a time
-const TIMES = {strike: 380, die: 260, move: 300, refill: 260, gain: 420, blast: 450};
+const TIMES = {strike: 380, die: 260, move: 300, refill: 260, gain: 420, lose: 420, shrine: 300, swap: 400, reroll: 450, echo: 380, blast: 450};
 let after = null;   // the finished board, shown when the last event has played
 function play(events) {
   queue = events.slice(); after = () => { snapshot(); draw(); };
@@ -333,15 +491,20 @@ function nextEvent() {
   const event = queue.shift();
   if (!event) { anim = null; after(); return; }
   if (event.type === 'refill') { shown.tiles[event.at] = picturedTile(event.at); }
+  if (event.type === 'reroll') event.cells.forEach(i => shown.tiles[i] = picturedTile(i));
   anim = {event, k: 0, since: performance.now()};
   requestAnimationFrame(frame);
 }
 function apply(e) {
-  if (e.type === 'strike') { wound(shown, e.hit); shown.tiles[e.to].life = Math.max(0, shown.tiles[e.to].life - e.dealt); shown.armed = false; }
-  if (e.type === 'blast') e.hits.forEach(h => shown.tiles[h.at].life = Math.max(0, shown.tiles[h.at].life - h.n));
+  if (e.type === 'strike') { wound(shown, e.hit); shown.tiles[e.to].life = Math.max(0, shown.tiles[e.to].life - e.dealt); shown.tiles[e.to].armor = Math.max(0, shown.tiles[e.to].armor - e.worn); shown.armed = false; }
+  if (e.type === 'echo') wound(shown, e.hit);
+  if (e.type === 'blast') e.hits.forEach(h => { const t = shown.tiles[h.at]; t.life = Math.max(0, t.life - h.n); t.armor = Math.max(0, t.armor - h.a); });
   if (e.type === 'die') shown.tiles[e.at] = null;
   if (e.type === 'move') { shown.hero = e.to; shown.tiles[e.to] = null; }
-  if (e.type === 'gain') shown[e.stat] = Math.min(HERO[e.stat], shown[e.stat] + e.n);
+  if (e.type === 'shrine') shown.used = false;
+  if (e.type === 'swap') [shown.tiles[e.a], shown.tiles[e.b]] = [shown.tiles[e.b], shown.tiles[e.a]];
+  if (e.type === 'lose') shown[e.stat] = Math.max(0, shown[e.stat] - e.n);
+  if (e.type === 'gain') shown[e.stat] = e.stat === 'gold' ? shown.gold + e.n : Math.min(CAP, shown[e.stat] + e.n);
 }
 function frame(now) {
   if (!anim) return;
@@ -353,15 +516,16 @@ const onBoard = ev => [(ev.clientX * devicePixelRatio - offX) / scale, (ev.clien
 const inCell = (i, x, y) => { const [cx, cy] = cellXY(i); return Math.abs(x - cx) <= CELL / 2 && Math.abs(y - cy) <= CELL / 2; };
 canvas.addEventListener('pointerdown', ev => {
   if (anim || !ev.isPrimary) return;
-  const [x, y] = onBoard(ev);
-  const at = button();
+  const [x, y] = onBoard(ev), at = button();
+  if (Math.hypot(x - SWITCH.x, y - SWITCH.y) <= SWITCH.r) { start(HERO_IDS[(HERO_IDS.indexOf(S.who) + 1) % HERO_IDS.length]); snapshot(); draw(); return; }
   if (Math.hypot(x - at.x, y - at.y) <= at.r) {
-    if (S.state !== 'play') start();
-    else if (!S.used) S.used = S.armed = true;
+    if (S.state !== 'play') start(S.who); else { const events = press(); if (events.length) { play(events); return; } }
     snapshot(); draw(); return;
   }
   if (S.state !== 'play') return;
-  const to = near(S.hero).find(i => inCell(i, x, y));
+  const aimed = S.aim ? targets().find(i => inCell(i, x, y)) : undefined;
+  if (aimed !== undefined) { const events = fire(aimed); if (events.length) play(events); else { snapshot(); draw(); } return; }
+  const to = S.aim && !S.rampage ? undefined : near(S.hero).find(i => inCell(i, x, y));
   if (to !== undefined) play(step(to));
 });
 function resize() {
@@ -374,6 +538,6 @@ addEventListener('resize', resize);
 start(); snapshot(); resize();
 // Read only, for the tests: what is drawn and where.
 const onPage = (x, y) => ({x: (offX + x * scale) / devicePixelRatio, y: (offY + y * scale) / devicePixelRatio});
-window.look = () => ({hero: {cell: shown.hero, life: shown.life, armor: shown.armor, armed: shown.armed, used: shown.used}, kills: shown.kills, state: shown.state, busy: !!anim,
+window.look = () => ({who: shown.who, aim: shown.aim, targets: shown.targets, str: shown.str, gold: shown.gold, hero: {cell: shown.hero, life: shown.life, armor: shown.armor, armed: shown.armed, used: shown.used, defence: shown.defence}, kills: shown.kills, state: shown.state, busy: !!anim,
   tiles: shown.tiles.map(t => t && {...t, gain: gainNow(t.kind)}), slots: SLOTS.map(at => onPage(at.x, at.y)), tip: tip(), cells: [...Array(9).keys()].map(i => onPage(...cellXY(i))), button: onPage(button().x, button().y)});
 </script></body></html>

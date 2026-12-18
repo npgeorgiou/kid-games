@@ -17,6 +17,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `WARNINGS.md` | Traps as instructions |
 | `tiles.md` | Tiles from other games, and whether each fits ours |
 | `tools/simulate.py` | Test games for one unit on the game's own rules; prints the lines of its record |
+| `tools/balance.py` | Whole games for the smart player (`simulate.py`'s) with numbers given as JSON; prints how often Frostborn wins and loses |
 | `units/` | One record per unit made by the design process; `legacy.txt` names the units made before it |
 | `enemy-item-options.md` | The family rules, the 12 chosen monster families (5 monsters each), and the item list |
 | `hero-brief.md` | Everything a fresh agent needs to write hero ideas for the 12 factions |
@@ -27,21 +28,18 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 
 ## Checks
 
-`python3 tools/harness.py flows`. A page address with `?seed=` repeats a game, `?board=` sets a scene. `python3 tools/simulate.py <unit>` plays the test games of a unit record. The push check also checks every unit record (`.githooks/unit_records.py`).
+`python3 tools/harness.py flows`. A page address with `?seed=` repeats a game, `?board=` sets a scene. `python3 tools/simulate.py <unit>` plays the test games of a unit record; `python3 tools/balance.py 400` plays whole games. The push check also checks every unit record (`.githooks/unit_records.py`).
 
 ## Now
-
-Rough version: Frostborn hero against the Legion family (spearman, shield bearer, banner, captain, horn, and an 8-heart boss), with 65% monster tiles, 10% potions, 10% armor and 5% each of powder keg, fireball and lightning; hero with 5 hearts and 5 armor, boss after 20 kills, icons from `tools/icons`, no sound, items, shop or gold. The units are the old ones, named in `units/legacy.txt`; none was made by the design process. `tiles.md` lists every tile of the library games in our terms; the 10 items in `enemy-item-options.md` are a first draft, untested.
+Eleven heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Ascendants, Collision, Thieves, Rotborn, Reedstalkers, Devourers); each starts with his own life, armor and fists; life, armor, fists and Bastion's defence stop at 10. Menders heal 3 hearts with the button; Ascendants heal 1 heart for each step that is not a fight, and the button turns a tile's numbers into hearts. Monster fists: Drummer 2, Guard 3, Skirmisher 3, Quartermaster 2, boss 4. Active reset (shrine) chance 2%. Win rates, 100 games each, dedicated players: Frostborn 13, Arcanists 16, Menders 6, Legion 8, Bastion 65, Ascendants 22, Collision 6, Thieves 11, Rotborn 28, Reedstalkers 20, Devourers 5.
 
 ## Open
-
-The numbers of the four new Legion units (set by test games), the boss, how many tiles are monsters, which of the other tile kinds in `tiles.md` come in, and the open questions at the end of `design.md`.
+Unit record check: Drummer, Guard, Skirmisher and Quartermaster now change the pick in 6 to 10% of positions. Most heroes win under 25%: stats or monster fists need retuning; Bastion is far above the rest.
 
 ## Task list
 
 - Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.
 - Extend the unit record check to heroes when they are built.
-- Legion units by the process in `docs/design-rules.md`, "Units, heroes and items": feeling and situation (the kill-order loop) are approved, step 2 research is in `units/legion-research.md`; go on at step 5. The loop is the owner's: A (Drummer) gives touching monsters strength; B (Guard) while it stands the monsters touching it cannot be hit by anything; C hits the hero for 1 from where it stands when he hits a monster touching C; D gives hearts to the monsters touching it (C); A also gives D strength; so each unit is hard to kill because of the next. Defence and death belong to other families. The units must be coded in the page for `tools/simulate.py`; strength and heart numbers come from test games; step 7 still needs 3 candidates per unit from the research.
 - Boss: thematic and working with the board; made by the process; `tools/simulate.py` cannot play "without" for the boss yet.
 - The board is almost full of monsters: fewer monster tiles, and he picks which tiles from `tiles.md` fill the rest; test with `tools/simulate.py`.
 - The 10 items in `enemy-item-options.md`: test each by the process; extend the record check to items.

@@ -126,3 +126,4 @@ For a family of units, a hero or an item, these steps in order; nothing is skipp
    - Each unit is hard to kill for a different reason, so at every board a different unit is the best first kill.
 
    The commit and push checks refuse a unit in the page's `KINDS` list without a record that passes, unless `units/legacy.txt` names it (made before the process). A commit that changes `.githooks/` or this file carries a line `Owner approved: <his words>`.
+- Bonuses stack with no cap for units and items; a hero's life, armor, fists and defence stop at 10 (dungeon-solo).

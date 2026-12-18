@@ -1,0 +1,1 @@
+[...Array(9).keys()].some(i => isMonster(i) && S.tiles[i].kind === 'drummer' && near(i).some(isMonster))
