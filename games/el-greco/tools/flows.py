@@ -73,20 +73,22 @@ def f_undo(q):  # owner 21 Nov: undo takes back the last stroke exactly
     before = look(); tap(q, 'color-6'); drag(q, [(300, 100), (300, 500)]); crossed = look(); tap(q, 'undo'); time.sleep(0.2); after = look()
     report(after == before and crossed != before, 'undo takes back the last stroke exactly', 'pixels that differ from before the stroke: %d (the stroke changed %d)' % (sum(a != b for a, b in zip(after, before)), sum(a != b for a, b in zip(crossed, before))))
 
-def f_two_fingers(q):
+def f_two_fingers(q):  # owner 19 Dec: one finger paints, two fingers pinch: spreading zooms in, closing zooms out; the second finger never paints and takes the first one's stroke back
     plain(q); tap(q, 'color-1')
     cdp = q.context.new_cdp_session(q)
-    a = [(300, 300), (800, 700)]  # the fingers' paper points; each move is 8 screen pixels at his paper's scale (about 12 paper pixels)
+    width = lambda: q.evaluate("()=>{const a=__cb.screenOf(0,0),b=__cb.screenOf(__cb.CW,0);return b[0]-a[0]}")
     t = lambda typ, pts: cdp.send('Input.dispatchTouchEvent', {'type': typ, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in pts]})
-    t('touchStart', [(0, scr(q, *a[0]))]); time.sleep(0.03)
-    t('touchStart', [(0, scr(q, *a[0])), (1, scr(q, *a[1]))])
-    for k in range(1, 20):
-        t('touchMove', [(i, scr(q, a[i][0] + k * 11.8, a[i][1])) for i in (0, 1)]); time.sleep(0.016)
-    t('touchEnd', []); time.sleep(0.15)
-    first, second = shown(q, 400, 300), shown(q, 900, 700)
-    tap(q, 'undo'); time.sleep(0.3); back = [shown(q, 400, 300), shown(q, 900, 700)]
-    report(lum(first) < 150 and lum(second) < 150 and all(lum(c) > 200 for c in back), 'touch: every finger paints at once; one undo takes them back'  # owner 7 Dec (was 5 Dec: two fingers zoom)
-           , 'under first %s, under second %s, after undo %s' % (first, second, back))
+    c = (500, 400); gap = lambda k: 40 + k * 6  # the fingers' paper points: they start 80 px apart and spread
+    at = lambda k: [(0, scr(q, c[0] - gap(k), c[1])), (1, scr(q, c[0] + gap(k), c[1]))]
+    w0 = width(); drag(q, [(300, 300), (400, 300)]); one = shown(q, 350, 300)  # one finger paints
+    t('touchStart', at(0)[:1]); time.sleep(0.03); t('touchStart', at(0))
+    for k in range(1, 25): t('touchMove', at(k)); time.sleep(0.016)
+    w1 = width()
+    for k in range(24, 0, -1): t('touchMove', at(k)); time.sleep(0.016)
+    t('touchEnd', []); time.sleep(0.2)
+    w2 = width(); first, second = shown(q, c[0] - gap(0), c[1]), shown(q, c[0] + gap(0), c[1])
+    report(lum(one) < 150 and w1 > w0 * 1.5 and abs(w2 - w0) < w0 * 0.05 and lum(first) > 200 and lum(second) > 200, 'touch: one finger paints; two fingers pinch (spread zooms in, closing zooms out) and paint nothing, not even a dot under the first',
+           'one finger %s, paper width %.0f then %.0f spread then %.0f closed, under first %s, under second %s' % (one, w0, w1, w2, first, second))
 
 def f_stickers(q):  # owner 3 Dec (his rule changed): "remove the stickers tool": the tools menu has no sticker tool
     tap(q, 'tools'); time.sleep(0.1); ids = popup_ids(q, 'tool-'); q.keyboard.press('Escape'); time.sleep(0.1)

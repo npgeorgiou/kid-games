@@ -321,9 +321,28 @@ view.addEventListener('pointerleave', () => peek.classList.add('hide'));
 let picker = null; // the pointer picking a colour
 const painters = new Set(); // the fingers on the paper (painting, or picking)
 function toPaper(e) { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height }; }
+// Pinch (owner 19 Dec): one finger paints; a second finger on the paper makes both fingers a pinch (two-finger zoom and pan, as image viewers do):
+// 1. the point under the fingers' midpoint stays under it, 2. the paper grows and shrinks with the distance between the fingers, 3. the first finger's stroke is taken back, so a pinch never leaves a mark
+const touching = new Map(); // each finger of the touchscreen on the paper: id -> where it is on the screen
+let pinchIds = null, pinchWas = null; // the two fingers of a pinch, and their midpoint and distance at the last move
+function pinchNow() { const [a, b] = pinchIds.map((id) => touching.get(id)); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }; }
+function pinchStart(e) { // the second finger lands: what the first finger began is taken back
+  const first = touching.keys().next().value; touching.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (picker === first) { picker = null; peek.classList.add('hide'); }
+  if (aim && aim.id === first) aim = null;
+  const stroke = strokes.has(first); painters.delete(first); if (stroke) { endStroke(first); undo(); }
+  pinchIds = [first, e.pointerId]; view.setPointerCapture(e.pointerId); pinchWas = pinchNow();
+}
+function touchMove(e) {
+  if (!touching.has(e.pointerId)) return; touching.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!pinchIds || !pinchIds.includes(e.pointerId)) return;
+  const now = pinchNow(); zoomAt(pinchWas.x, pinchWas.y, zoom.z * now.d / pinchWas.d, now.x, now.y); pinchWas = now;
+}
+function touchUp(e) { touching.delete(e.pointerId); if (pinchIds && pinchIds.includes(e.pointerId)) pinchIds = null; }
 function paintDown(e) {
   e.preventDefault();
   if (painters.has(e.pointerId) || filling()) return;
+  if (e.pointerType === 'touch') { if (pinchIds) return; if (touching.size) { pinchStart(e); return; } touching.set(e.pointerId, { x: e.clientX, y: e.clientY }); }
   const p = toPaper(e);
   if (st.picking) { if (picker !== null) return; picker = e.pointerId; painters.add(e.pointerId); view.setPointerCapture(e.pointerId); showPeek(e); return; } // the colour picker (as Procreate's eyedropper): touch, slide onto the colour, lift to pick (owner 24 Nov: a touch screen has no mouse to move)
   if (outline.id && outline.mode === 'bucket') { if (!strokes.size) { aim = { id: e.pointerId, p }; painters.add(e.pointerId); view.setPointerCapture(e.pointerId); } return; } // OUTLINE: a tap fills the area with the brush chosen, a drag also gives the legs' way (fills on lifting)
@@ -335,6 +354,7 @@ function paintDown(e) {
 view.addEventListener('pointerdown', paintDown);
 document.addEventListener('pointerdown', (e) => { if ((e.target === document.body || e.target.classList.contains('bar')) && !st.picking) paintDown(e); }); // owner 23 Nov: a stroke can start beside the paper and come in
 view.addEventListener('pointermove', (e) => {
+  touchMove(e);
   peek.classList.toggle('hide', !st.picking);
   if (st.picking) showPeek(e);
   if (!strokes.has(e.pointerId)) return;
@@ -346,7 +366,7 @@ function painterUp(e) {
   if (aim && e.pointerId === aim.id) { const p = aim.p, q = toPaper(e); aim = null; if (e.type === 'pointerup') bucketFill(p, fillSlant({ x: q.x - p.x, y: q.y - p.y })); return; } // OUTLINE: the fill, its legs along the drag
   if (e.pointerId === picker) { picker = null; peek.classList.add('hide'); if (e.type === 'pointerup') { st.picked = shownAt(toPaper(e)); newMaster(st.picked); st.color = 'pick'; st.picking = false; refresh(); } return; } // the colour as it shows where the finger lifts
   liftStroke(e.pointerId); }
-view.addEventListener('pointerup', painterUp); view.addEventListener('pointercancel', painterUp);
+for (const type of ['pointerup', 'pointercancel']) view.addEventListener(type, (e) => { touchUp(e); painterUp(e); });
 addEventListener('keydown', (e) => { if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); } }); // Ctrl+Z takes back, like the back button (owner 21 Nov)
 view.addEventListener('wheel', (e) => { e.preventDefault(); if (e.ctrlKey) return; const k = Math.min(SIZES.length - 1, Math.max(0, st.size - e.deltaY * (e.deltaMode ? 33 : 1) / WHEEL_STEP)); if (k !== st.size) { st.size = k; sizeBrush(); refresh(); } }, { passive: false }); // the mouse wheel changes the size smoothly (owner 3 Dec): a notch is a fifth of the way to the next size button
 
