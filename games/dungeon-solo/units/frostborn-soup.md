@@ -46,10 +46,10 @@ Ten units (each one ability; all different in essence):
 - Thaw: it heals 1 each time passes. Scarmaiden Reaver, Trundle, Troll Ravager.
 - Numb: healing tiles heal 1 less while it stands. Source for "less healing" is not in the library as text; this is the owner's assignment of the family, flagged.
 - Sleeper: strength 0 until the hero steps onto a tile touching it, then strength 6. Frozen Opossum (0 Power), Lagavulin (sleep).
-- Slow giant: strength 7, and it hits only every second time passes. Cryo-Launcher (freezes itself), Lagavulin, Flash Freeze.
+- Slow giant: strength 7, but after it hits the hero its strength is 0 until the hero hits it. Cryo-Launcher (freezes itself), Lagavulin.
 - Shatter: when it dies, the hero takes 2. Iceshatter Gauntlet (a frozen one is destroyed in one hit).
 - Cracking: strength 8, and it loses 2 strength each time it survives a hit, down to 2. Emperor Kaios (0 Attack is a loss).
 - Aloof: it cannot be hit until another monster has died on the level. Fading Husk (cannot be reached), Structure.
 - Hearth: every other monster has 1 more heart while it stands. Yennefer of Vengerberg (boost all others).
-- Rising: strength 3, and strength 9 once time has passed 6 times. Trundle (Level up), Lagavulin (sleeps, then hits very hard).
+- Titan: strength 9 and hearts 9, but its strength is 0 while the hero's fists are 5 or more. Frozen Opossum (0 Power), Trundle.
 - Rimefall: when the hero hits it, every other monster in its row takes 1. Lacerate, Famine (harm that reaches the camp).

@@ -45,7 +45,7 @@ Cards read in full (library text), 8 games:
 Ten units (each one ability; all different in essence):
 - Rooted: it takes 1 less damage for each monster touching it, up to 2. Surgeforger (gains from being near), Watchman.
 - Snare: while it stands, the hero cannot swap tiles. Mercury (enemy cards cannot move), Thrashing Husk (Immobile).
-- Ensnare: when the hero steps onto a tile touching it, his next move cannot be a step. Ensnare (Rooted 1), Crystallize.
+- Zealot: its strength is 2 more while the hero's tile touches it. Silverguard Knight (Provoke, Zeal +2).
 - Fixed: its strength and hearts cannot be raised or lowered by other monsters. Colossus (its Power cannot be reduced).
 - Kudzu: its strength is doubled while the hero has 0 armor. Symphony of the Soul (double buffs and Armor), Cithria.
 - Moss: it gains 1 heart each time the hero steps onto a tile touching it, up to 3. Hamadryad, Seedling.

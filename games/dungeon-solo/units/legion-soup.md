@@ -50,7 +50,7 @@ Cards read in full (library text), 6 games:
 Ten units (kept apart; the owner picks 3). Legion keeps to strength, counting the family and what is present; defence, healing and death belong to other families (owner).
 - Drummer: touching monsters have +1 strength. Kobold Barracks, Commander's Horn.
 - Spearman: +1 strength for each other Legion monster on the grid, at most +2. Rakoan Champion.
-- Rank captain: +1 strength for each other Legion monster in its row and column. Wolf Pack, Sunstrike.
+- Flank: +2 strength while monsters touch it on two opposite sides (left and right, or up and down). Wolf Pack, Sunstrike (rows and columns).
 - Captain: +2 strength while every tile touching it is a monster. Goliath.
 - Levy: strength 3, but 0 while no monster touches it. Goliath, Snowguard Wolf and Atlantis (the lone one is the strong one there; here it is weak).
 - Heymaey: +1 strength each time a touching monster is hit. Heymaey Protector.

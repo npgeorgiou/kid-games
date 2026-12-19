@@ -50,5 +50,5 @@ Ten units (each one ability; all different in essence):
 - Swell: +1 strength each time any monster dies, up to +3. Vran Warrior, Soul Grimwar.
 - Finisher: its hit deals double damage while the hero has fewer hearts than its strength. Devourer of the Depths, Wharf Rat.
 - Rallier: the first time a monster dies on a level, every other monster gains +1 strength for the level. Cithria (a one-time lift for all).
-- Fuse: strength 5, and it dies on its own after time has passed 3 times. Cow Carcass (Doomed, destroys self).
+- Fuse: strength 5, and it dies at once when a touching monster dies. Cow Carcass (Doomed, destroys itself).
 - Bonecrier: each time a monster dies, the hero takes 1. Gremlin Horn (a price on every death).

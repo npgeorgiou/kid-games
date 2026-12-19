@@ -50,8 +50,8 @@ Ten units (each one ability; all different in essence):
 - Poisoner: when it hits the hero, he takes 1 each time passes for the next 3 times. Fangs of the Empire, Cockatrice, Hammond (a bleed with a set length).
 - Spore: when it dies, the hero takes 1 more damage from every monster hit until the level ends. The List (Vulnerable). A kill that has a price.
 - Wilt: fireballs and knives deal 1 less damage while it stands. Energy Siphon, Urchin Spines (Spell Weakness).
-- Stunner: when it hits the hero, his next hit deals nothing. Minotaur Reckoner (Stun), Fluffy Badboxers.
-- Wasting: it starts with strength 4 and loses 1 each time passes, down to 1. Flex Potion, Jotunheim, Crystal Flower.
+- Envy: its strength is 1 for each item the hero owns, at most 5. Wharf Rat (grows with what the enemy has done).
+- Frail: armor tiles give the hero 1 less armor while it stands. Turnip (names Frail), Blind+ (weak on everyone).
 - Tangle: a step onto a tile touching it counts as two times passing. Dancing Blade (end-of-turn damage) and Jotunheim (end-of-turn effects) as the clock source.
 - Twin: when it hits the hero, it hits twice (each counts, so armor stops both). Pelt Lice (Double Strike).
 - Brittle: damage to it is doubled. Golden Narwhal (Vulnerable), Alpha Spiderling.

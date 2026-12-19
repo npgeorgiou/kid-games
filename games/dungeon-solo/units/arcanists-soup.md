@@ -58,7 +58,7 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Bellringer: a trigger of a touching monster fires twice (a death effect, a heal, a gain on a hit). Repeat: Valhalla, Doctor Mia, Syanna.
 - Warden: takes 1 less damage once the hero has used its active this level. Attuned (Ice and Pyre) and the silence link: a tap wasted on the Lector still counts as used.
 - Patient: +1 strength each time time passes while it has not been hit, up to +3. Patience: Ban Ard Student.
-- Archivist: when a touching monster dies, it gains that monster's ability. Copy with a death: link aoe_damage + copy, Tao Mandala.
+- Inkwell: +2 strength until the hero uses its active. Link copy + repeat; Ban Ard Student (waits, then pays).
 - Censor: while it stands, the hero's items give no bonus. Silence of lasting effects: Ghost, Ironclad, Tethermancer.
 - Collector: +1 strength for each other kind of monster on the grid (kinds, not copies), at most +3. Link draw + generate_cards (creates more different cards to play).
 - Gloss: its strength is the strength of its strongest touching monster. Copy of a number: Prodigy, Tao Mandala.
