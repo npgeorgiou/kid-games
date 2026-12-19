@@ -20,6 +20,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `tools/balance.py` | Whole games for the smart player (`simulate.py`'s) with numbers given as JSON; prints how often Frostborn wins and loses |
 | `units/` | One record per unit made by the design process; `legacy.txt` names the units made before it |
 | `units/*-soup.md` | Research and ten monster ideas per family; `units/network.py` builds `units-network.html` from them |
+| `units/rule-check.md` | The rule check of all monster ideas against WARNINGS and the family rules |
 | `units-network.html` | Open in a browser: dots are the monster ideas, arrows are their interactions |
 | `enemy-item-options.md` | The family rules, the 11 families (Rotborn and Devourers are one family; idea, mechanics, boss abilities; units are made by the process, 3 and the boss on top), and the item list |
 | `heroes.md` | The heroes as the game has them now: start, passive, active; copied from the game's hero table |

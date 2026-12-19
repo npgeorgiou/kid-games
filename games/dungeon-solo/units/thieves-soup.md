@@ -49,7 +49,7 @@ Ten units (each one ability; all different in essence; the passive and gold ones
 - Tollkeeper: the hero pays 1 gold to step onto a tile touching it, and cannot if he has none. Archon Spellbinder (costs 1 more).
 - Fence: items cost the hero 1 gold more while it stands. Archon Spellbinder.
 - Hoarder: the hero's gold cannot rise above 3 while it stands. Curse of Strings (a limit decides), Isle of Silence (a rule switched off).
-- Customs: each time the hero uses its active, he loses 1 gold. Archon Spellbinder, Rocket and Groot (reacts to a play).
+- Customs: when the hero uses its active, he loses 1 gold. Archon Spellbinder, Rocket and Groot (reacts to a play).
 - Sneak: its first hit each level deals 2 more. Scroll Bandit (Backstab).
 - Looter: when it dies, the hero loses 1 gold. Vigo's Muzzle, Magda's Rose (what it holds is taken).
 - Embezzler: kills pay the hero 1 gold less while it stands. Pilfered Goods (Nab), Dominate Will.

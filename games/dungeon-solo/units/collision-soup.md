@@ -52,4 +52,4 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Exchange: when the hero steps onto a tile touching it, it swaps strength with a touching monster. Ivar Evil-Eye, Mysterio, Defective Swapbot.
 - Ambusher: while the hero stands on an edge tile touching it, the hero takes 1 each time time passes. Sidewinder Fist (a hit on the touching tile), Lacerate.
 - Prankster: when the hero steps onto a tile touching it, it swaps places with a monster touching it. Substitution, Transia (a swap of places at the largest scale).
-- Shove: when the hero kills a monster touching it, it swaps places with the monster opposite. Absorbing Varmints, Sidewinder Fist.
+- Shove: when the hero kills a monster touching it, it swaps places with the monster touching it on the opposite side from the dead one. Absorbing Varmints, Sidewinder Fist.
