@@ -65,4 +65,4 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Warder: when a touching monster would take a deadly hit, the hit is cancelled and this monster dies instead. Divine Guardian.
 - Pilgrim: each time the hero gains gold, each wounded monster heals 1. Bloody Idol; links ping + resource_gain and permanent_growth + resource_gain.
 - Midwife: when it dies, each touching monster is healed to full. Fountain of Youth, Wish.
-- Anchorite: takes 1 less damage while the hero has fewer hearts than it. Link cheat_death + permanent_growth (survives damage), Amalgamation Of Vile Rites.
+- Shared meal: when the hero is healed, this monster is healed the same amount. Wish, Fountain of Youth.

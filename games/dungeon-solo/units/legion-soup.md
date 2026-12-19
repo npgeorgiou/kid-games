@@ -56,5 +56,5 @@ Ten units (kept apart; the owner picks 3). Legion keeps to strength, counting th
 - Heymaey: +1 strength each time a touching monster is hit. Heymaey Protector.
 - Grudge: +1 strength for each Legion monster the hero has killed this level, at most +3. Memories of the Melted, Remembrance.
 - Skirmisher: when the hero hits a monster touching it, it hits the hero for 1. Red Synja, Earth Sister Taygete.
-- Pikeman: while the hero's tile touches it, the hero takes 1 each time time passes. Bonereaper, Devouring Plant.
+- Column: +2 strength while no other monster is in its column. Wolf Pack, Sunstrike (rows and columns).
 - Press-gang: +1 strength for each other monster touching the hero's tile. Links attack_gain + buff and attack_gain + ping; Goliath, Wolf Pack (strength from what is around).

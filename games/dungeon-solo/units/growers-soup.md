@@ -51,5 +51,5 @@ Ten units (each one ability; all different in essence):
 - Moss: it gains 1 heart each time the hero steps onto a tile touching it, up to 3. Hamadryad, Seedling.
 - Blossom: its strength doubles the first time the hero uses its active. Lightchaser (grows on an event), Cithria.
 - Provoke: while it stands, the hero cannot hit any other monster touching it. Silverguard Knight, Sunbond Pavise, Devouring Plant.
-- Sapling: it starts at strength 1 and 1 heart, and gains 1 strength and 1 heart each time passes, up to 5. Seedling.
+- Thicket: fireballs and knives used on monsters touching it do nothing. Vine Wall, Mercury (Ongoing: enemy cards here can't move).
 - Caretaker: when the level starts, each monster touching it gains 2 hearts. Tiki Caretaker.

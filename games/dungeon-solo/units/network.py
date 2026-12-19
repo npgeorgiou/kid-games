@@ -17,44 +17,44 @@ EVENTS = {
 D = {
 'arcanists': {
  'Lector': ('', 'active', ''), 'Scribe': ('', 'aura trigger ability', ''), 'Apprentice': ('', 'aura trigger', ''),
- 'Bellringer': ('', 'trigger', ''), 'Warden': ('', 'active', ''), 'Patient': ('str', 'time wound', ''),
- 'Inkwell': ('str', 'active', ''), 'Censor': ('', '', ''), 'Collector': ('str', 'count', ''), 'Gloss': ('str', 'str aura', '')},
+ 'Bellringer': ('', 'trigger', ''), 'Prism': ('wound', 'tools', ''), 'Backlash': ('herodmg', 'tools', ''),
+ 'Counterspell': ('herodmg', 'tools', ''), 'Censor': ('', '', ''), 'Quiet': ('', '', 'aura trigger'), 'Dearth': ('herodmg', 'active', '')},
 'menders': {
  'Sister': ('heal aura', 'time', ''), 'Unyielding': ('', 'hit', ''), 'Drinker': ('heal', 'hithero', ''), 'Brightheart': ('str', 'heal', ''),
  'Salt': ('herodmg', 'heal', ''), 'Tidewatcher': ('heal', 'step', ''), 'Warder': ('death', 'hit', ''), 'Pilgrim': ('heal', 'gold', ''),
- 'Midwife': ('heal trigger', 'death', ''), 'Anchorite': ('', 'herohearts', '')},
+ 'Midwife': ('heal trigger', 'death', ''), 'Shared meal': ('', 'heal', '')},
 'legion': {
  'Drummer': ('str aura', 'touch', ''), 'Spearman': ('str', 'count', ''), 'Flank': ('str', 'touch', ''), 'Captain': ('str', 'touch', ''),
  'Levy': ('str', 'touch', ''), 'Heymaey': ('str', 'wound', ''), 'Grudge': ('str', 'kill', ''), 'Skirmisher': ('hithero', 'hit', ''),
- 'Pikeman': ('herodmg', 'time near', ''), 'Press-gang': ('str', 'touch', '')},
+ 'Column': ('str', 'where', ''), 'Press-gang': ('str', 'touch', '')},
 'bastion': {
  'Thorn': ('herodmg', 'hit', ''), 'Shield pusher': ('', 'wound', ''), 'Crumble': ('death', 'hit', ''), 'Guard': ('armor aura', 'time', ''),
  'Anchor': ('', '', 'swap'), 'Bulwark': ('', 'tools', ''), 'Aegis': ('str', 'armor', ''), 'Dummy': ('', '', ''),
- 'Gatekeeper': ('', 'step', ''), 'Siege wall': ('', 'heroarmor', '')},
+ 'Gatekeeper': ('', 'step', ''), 'Hammer': ('', '', '')},
 'ascendants': {
- 'Pupil': ('str', 'hit', ''), 'Elder': ('str', 'where', ''), 'Veil': ('', 'tools', ''), 'Disciple': ('str', 'str', ''), 'Vulture': ('str', 'swap', ''),
- 'Wanderer': ('str', 'step', ''), 'Siege': ('str', 'hit', ''), 'Tempered': ('', 'wound', ''), 'Blooded': ('str', 'herodmg', ''), 'Granary': ('gold', 'where', '')},
+ 'Pupil': ('str', 'hit', ''), 'Elder': ('str', 'where', ''), 'Veil': ('', 'tools', ''), 'Overflow': ('wound', 'wound', ''), 'Sealed': ('', '', 'aura trigger'),
+ 'Idol': ('gold', 'kill', ''), 'Aerial': ('', 'tools', ''), 'Tempered': ('', 'wound', ''), 'Shrine': ('', '', 'gold'), 'Granary': ('gold', 'where', '')},
 'collision': {
  'Rammer': ('str', 'where', ''), 'Pinner': ('', 'where', ''), 'Crusher': ('herofists', 'where', ''), 'Wrecker': ('wound', 'death', ''),
  'Polarity': ('str', 'near', ''), 'Substitution': ('swap', 'hit', ''), 'Exchange': ('str swap', 'near', ''), 'Ambusher': ('herodmg', 'where time', ''),
- 'Prankster': ('swap', 'near', ''), 'Shove': ('swap', 'kill', '')},
+ 'Pulverize': ('wound', 'hit', ''), 'Crossfire': ('herodmg', 'swap', '')},
 'thieves': {
  'Pickpocket': ('', '', ''), 'Cutpurse': ('gold', 'hithero', ''), 'Mimic': ('str', 'herofists', ''), 'Tollkeeper': ('gold', 'near', ''),
  'Fence': ('gold', '', ''), 'Hoarder': ('', 'gold', ''), 'Customs': ('gold', 'active', ''), 'Sneak': ('', 'hithero', ''),
  'Looter': ('gold', 'death', ''), 'Embezzler': ('gold', 'kill', '')},
 'rotborn': {
  'Primordium': ('str hearts', 'death', ''), 'Furnace': ('death str', 'time wound', ''), 'Avenger': ('hithero', 'death', ''), 'Rabid': ('str', 'wound', ''),
- 'Frenzy': ('str', 'wound', ''), 'Swell': ('str', 'death', ''), 'Finisher': ('', 'herohearts', ''), 'Rallier': ('str', 'death', ''),
+ 'Frenzy': ('str', 'wound', ''), 'Swell': ('str', 'death', ''), 'Finisher': ('', 'herohearts', ''), 'Dirge': ('wound', 'death', ''),
  'Fuse': ('death', 'death', ''), 'Bonecrier': ('herodmg', 'death', '')},
 'reedstalkers': {
  'Stinger': ('herofists', '', ''), 'Rust': ('heroarmor', '', ''), 'Poisoner': ('herodmg', 'hithero', ''), 'Spore': ('herodmg', 'death', ''),
  'Wilt': ('', 'tools', ''), 'Envy': ('str', '', ''), 'Frail': ('', '', ''), 'Tangle': ('time', 'step', ''), 'Twin': ('hithero', '', ''), 'Brittle': ('', 'hit', '')},
 'frostborn': {
  'Thaw': ('heal', 'time', ''), 'Numb': ('', '', 'heal'), 'Sleeper': ('str', 'near', ''), 'Slow giant': ('', 'hithero hit', ''), 'Shatter': ('herodmg', 'death', ''),
- 'Cracking': ('', 'wound', ''), 'Aloof': ('', 'death', ''), 'Hearth': ('hearts aura', '', ''), 'Titan': ('str', 'herofists', ''), 'Rimefall': ('wound', 'hit', '')},
+ 'Cracking': ('', 'wound', ''), 'Aloof': ('', 'death', ''), 'Hearth': ('hearts aura', '', ''), 'Titan': ('str', 'herofists', ''), 'Ice shell': ('', 'tools', '')},
 'growers': {
  'Rooted': ('', 'touch', ''), 'Snare': ('', '', 'swap'), 'Zealot': ('str', 'near', ''), 'Fixed': ('', '', 'str hearts'), 'Kudzu': ('str', 'heroarmor', ''),
- 'Moss': ('hearts', 'near', ''), 'Blossom': ('str', 'active', ''), 'Provoke': ('', '', ''), 'Sapling': ('str hearts', 'time', ''), 'Caretaker': ('hearts', '', '')},
+ 'Moss': ('hearts', 'near', ''), 'Blossom': ('str', 'active', ''), 'Provoke': ('', '', ''), 'Thicket': ('', '', 'tools'), 'Caretaker': ('hearts', '', '')},
 }
 # kinds of effect, shown on the arrow: amplifiers read what other units emit
 AMPLIFY = {'Apprentice': 'aura', 'Bellringer': 'trigger', 'Scribe': 'aura', 'Gloss': 'aura'}

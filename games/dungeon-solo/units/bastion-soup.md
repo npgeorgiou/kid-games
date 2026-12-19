@@ -52,4 +52,4 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Aegis: its strength is the total armor of the monsters touching it. Divine Bond (strength from a defence stat), Wagenburg.
 - Dummy: strength 0 and 8 hearts, it never hits. Structure (cannot move or attack); kernel concept cant_attack.
 - Gatekeeper: while it stands, the hero cannot step onto a tile that is not touching him. Good Fish (Mighty Leap blocks the one who jumps).
-- Siege wall: takes 1 less damage while the hero has armor. Crucible Warden (Damage Shield), Alloy of the Ancients; link defence_gain + stat_loss.
+- Hammer: its hit removes 2 armor first, even when its damage is lower. Terror of the Seas (loses armor to deal damage), Kikimore Worker.

@@ -49,6 +49,6 @@ Ten units (each one ability; all different in essence):
 - Frenzy: its strength is doubled while it has 1 heart. Possessed Ursus (double after damage), Cithria.
 - Swell: +1 strength each time any monster dies, up to +3. Vran Warrior, Soul Grimwar.
 - Finisher: its hit deals double damage while the hero has fewer hearts than its strength. Devourer of the Depths, Wharf Rat.
-- Rallier: the first time a monster dies on a level, every other monster gains +1 strength for the level. Cithria (a one-time lift for all).
+- Dirge: when a monster dies, each monster touching it loses 1 heart (at least 1 stays). Gnasher, She-Troll of Vergen.
 - Fuse: strength 5, and it dies at once when a touching monster dies. Cow Carcass (Doomed, destroys itself).
 - Bonecrier: each time a monster dies, the hero takes 1. Gremlin Horn (a price on every death).

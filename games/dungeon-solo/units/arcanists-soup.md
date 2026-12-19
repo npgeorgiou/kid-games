@@ -56,9 +56,9 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Scribe: has the ability of the touching monster with the most strength. Copy: Prodigy, Mystique, Slave Hunter.
 - Apprentice: every number in the ability of a touching monster is 1 higher (an aura +1 becomes +2, a heal of 1 heals 2). Spell power: Molluscmage, Crypt Builder, Bluetip Scorpion.
 - Bellringer: a trigger of a touching monster fires twice (a death effect, a heal, a gain on a hit). Repeat: Valhalla, Doctor Mia, Syanna.
-- Warden: takes 1 less damage once the hero has used its active this level. Attuned (Ice and Pyre) and the silence link: a tap wasted on the Lector still counts as used.
-- Patient: +1 strength each time time passes while it has not been hit, up to +3. Patience: Ban Ard Student.
-- Inkwell: +2 strength until the hero uses its active. Link copy + repeat; Ban Ard Student (waits, then pays).
+- Prism: a fireball or knife used on a monster also hits the monster touching it on the opposite side. Sivir's Ricochet (hits again), Lacerate.
+- Backlash: while it stands, each fireball or knife the hero uses costs him 1 heart. Faulty Blasting Sigil (double damage, but it costs more).
+- Counterspell: a fireball or knife used on it is struck back: the hero takes its strength. Desert Duel (an ally and an enemy strike each other).
 - Censor: while it stands, the hero's items give no bonus. Silence of lasting effects: Ghost, Ironclad, Tethermancer.
-- Collector: +1 strength for each other kind of monster on the grid (kinds, not copies), at most +3. Link draw + generate_cards (creates more different cards to play).
-- Gloss: its strength is the strength of its strongest touching monster. Copy of a number: Prodigy, Tao Mandala.
+- Quiet: monsters touching it have no ability. Stoic Protectors (disables the ability of surrounding units), Hush.
+- Dearth: the hero's active costs him 1 heart. Radiance, Imperial Airship (a cost tied to Life), Faulty Blasting Sigil.

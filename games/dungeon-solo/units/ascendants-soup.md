@@ -46,10 +46,10 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Pupil: +1 strength each time it takes a hit and survives. Impervious Giago, Unlikely Hero.
 - Elder: +2 strength while it is in the middle (four touching tiles). Medusa.
 - Veil: powder kegs, dynamite, fireballs, lightning and knives do nothing to it. Gate to the Undervault (Invulnerable).
-- Disciple: +1 strength whenever another monster gains strength, up to +3. Lightchaser, Lord of Terror (growth from what happens to others).
-- Vulture: +1 strength each time it is swapped. Vulture; link movement + permanent_growth.
-- Wanderer: +1 strength each time the hero steps onto a tile that is not a monster, up to +3. The Moon.
-- Siege: +1 strength each time the hero hits another monster, up to +3. Siege Engine.
+- Overflow: when a hit on it does more damage than it has hearts, the extra damage hits the monster touching it on the opposite side. Wharf Rat and Scarmaiden Reaver (Overwhelm).
+- Sealed: the abilities of monsters touching it cannot be copied, silenced or changed by other monsters. Anti-Magic Field and Gate to the Undervault (Invulnerable), link immunity.
+- Idol: killing it pays the hero 3 gold more. Conjurer's Candle (Profit), Townsfolk.
+- Aerial: only a fireball or knife can kill it; the hero's fists do nothing to it. Air Elemental and Binky (Flying), Untargetable.
 - Tempered: each time it survives a hit it takes 1 less damage, up to 3 less. Flowersilk Faerie; link permanent_growth + protection.
-- Blooded: +1 strength whenever the hero takes damage, up to +3. Lord of Terror.
+- Shrine: gold tiles give the hero no gold while it stands. Townsfolk (gold gain), Medusa.
 - Granary: pays 1 more gold while it is not on an edge. Townsfolk (gold gain), Medusa (the sheltered place); link stat_gain + positional.

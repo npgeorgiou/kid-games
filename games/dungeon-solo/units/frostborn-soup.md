@@ -52,4 +52,4 @@ Ten units (each one ability; all different in essence):
 - Aloof: it cannot be hit until another monster has died on the level. Fading Husk (cannot be reached), Structure.
 - Hearth: every other monster has 1 more heart while it stands. Yennefer of Vengerberg (boost all others).
 - Titan: strength 9 and hearts 9, but its strength is 0 while the hero's fists are 5 or more. Frozen Opossum (0 Power), Trundle.
-- Rimefall: when the hero hits it, every other monster in its row takes 1. Lacerate, Famine (harm that reaches the camp).
+- Ice shell: a fireball or knife kills it outright; the hero's fists do half. Iceshatter Gauntlet (a frozen one is destroyed in one hit).
