@@ -40,7 +40,7 @@ def look(q): return q.evaluate('look()')
 def settle(q): q.wait_for_function('!look().busy', timeout=8000, polling=10); return look(q)
 def tap(q, p): q.mouse.click(p['x'], p['y']); return settle(q)
 CAPV = [5]   # the cap the page in play runs with
-def open_page(browser, query, base='start=5,5,3&cap=5'):
+def open_page(browser, query, base='start=3,5,5&cap=5'):
     q = browser.new_page(viewport=SCREEN); q.errors = []; q.on('pageerror', lambda e: q.errors.append(str(e)))
     q.goto(GAME.as_uri() + '?speed=40&' + base + '&' + query); q.wait_for_function('window.look'); return q
 
@@ -159,7 +159,7 @@ def play(q, choose, use_button=True):   # play on until the game ends; returns (
 def f_whole_game(br):
     CAPV[0] = 10
     for seed in range(1, 80):   # careful play to a win
-        q = open_page(br, 'seed=%d' % seed, 'start=10,10,3&cap=10'); end, bad, boss = play(q, sensible)
+        q = open_page(br, 'seed=%d' % seed, 'start=3,10,10&cap=10'); end, bad, boss = play(q, sensible)
         if end['state'] == 'won' or bad: break
         q.close()
     report(not bad and end['state'] == 'won' and boss and end['kills'] >= 20, 'careful play: rules hold, boss after 20, win', 'seed %d, %s' % (seed, bad[:3] or end['state']))
@@ -205,10 +205,10 @@ def f_scenes(br):   # each tile's ability on a set board
           lambda q, b: b['tiles'][1]['gain'] == 2 and tap(q, b['cells'][1])['hero']['armor'] == 5, '&armor=3')
     scene('heal,cloak,heal,heal,hero,heal,heal,heal,heal', 'a cloak gives 2 armor', lambda q, b: tap(q, b['cells'][1])['hero']['armor'] == 4, '&armor=2')
     scene('heal,food,heal,heal,hero,heal,heal,heal,heal', 'food gives 2 hearts', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 3, '&life=1')
-    scene('heal,armor,heal,heal,hero,heal,heal,heal,heal', 'Bastion: each armor item you use gives +1 defence',
-          lambda q, b: tap(q, b['cells'][1])['hero']['defence'] == 1, '&hero=bastion')
-    scene('heal,cloak,heal,heal,hero,heal,heal,heal,heal', 'Bastion: a cloak gives +1 defence too',
-          lambda q, b: tap(q, b['cells'][1])['hero']['defence'] == 1, '&hero=bastion')
+    scene('heal,food,heal,heal,hero,heal,heal,heal,heal', 'Bastion: a food tile also gives 4 armor (double its 2 hearts), never more than 2 hearts',
+          lambda q, b: (lambda h: h['life'] == 2 and h['armor'] == 4)(tap(q, b['cells'][1])['hero']), '&hero=bastion&life=1&armor=0')
+    scene('heal,cloak,heal,heal,hero,heal,heal,heal,heal', 'Bastion: a cloak gives double armor',
+          lambda q, b: tap(q, b['cells'][1])['hero']['armor'] == 4, '&hero=bastion&life=1&armor=0')
     scene('drummer,heal,heal,heal,hero,heal,heal,heal,gold', 'Thieves: a step onto a far monster strikes double and nothing strikes back',
           lambda q, b: (lambda a: a['hero']['cell'] == 0 and a['hero']['armor'] == 5 and a['kills'] == 1)(tap(q, b['cells'][0]) if tap(q, b['button']) else None), '&hero=thieves')
     scene('boss,drummer,heal,heal,hero,heal,heal,heal,gold', 'Reedstalkers: the button makes every tile but the boss and him new',
@@ -217,18 +217,20 @@ def f_scenes(br):   # each tile's ability on a set board
         for _ in range(30):
             a = tap(q, b['button'])
             near4 = [a['tiles'][i] for i in (1, 3, 5, 7)]
-            if any(t['kind'] in ('heal', 'food') for t in near4): return a['hero']['life'] > 1
+            if any(t['kind'] == 'food' for t in near4): return a['hero']['life'] > 1
             q.evaluate('start("reedstalkers")'); b = look(q)
         return False
-    scene('heal,heal,heal,heal,hero,heal,heal,heal,heal', 'Reedstalkers: a healing tile that appears touching him heals at once and stays', spring, '&hero=reedstalkers&life=1')
+    scene('heal,heal,heal,heal,hero,heal,heal,heal,heal', 'Reedstalkers: a food tile that appears touching him heals at once and stays', spring, '&hero=reedstalkers&life=1')
     scene('drummer,drummer,heal,drummer,hero,heal,heal,heal,heal', 'Legion: +1 fist for each monster touching him', lambda q, b: b['str'] == 5, '&hero=legion')
     scene('heal,poison,heal,heal,hero,heal,heal,heal,heal', 'Menders: a small poison heals 1 heart', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 3, '&hero=menders&life=2')
     scene('heal,heal,heal,heal,hero,heal,heal,heal,heal', 'Menders: the button heals 3 hearts', lambda q, b: tap(q, b['button'])['hero']['life'] == 5, '&hero=menders&life=2')
     scene('heal,heal,heal,heal,hero,heal,heal,heal,heal', 'no stat goes over the cap', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 5, '&hero=menders&life=4')
-    scene('heal,heal,heal,heal,hero,heal,heal,heal,drummer', 'Rotborn: the button kills a monster anywhere and gives back 1 heart',
-          lambda q, b: (lambda a: a['kills'] == 1 and a['tiles'][8] is not None and a['hero']['life'] == 4)(tap(q, b['cells'][8]) if (tap(q, b['button'])) else None), '&hero=rotborn&life=3')
-    scene('heal,drummer,heal,heal,hero,heal,heal,heal,heal', 'Rotborn: a kill gives back 1 heart',
-          lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 4, '&hero=rotborn&life=3')
+    scene('heal,heal,heal,heal,hero,heal,heal,heal,drummer', 'Rotborn: the button hits a monster anywhere for 2; a monster with 2 hearts dies and gives nothing back',
+          lambda q, b: (lambda a: a['kills'] == 1 and a['tiles'][8] is not None and a['hero']['life'] == 3)(tap(q, b['cells'][8]) if (tap(q, b['button'])) else None), '&hero=rotborn&life=3')
+    scene('heal,drummer,heal,heal,hero,heal,heal,heal,heal', 'Rotborn: a monster that had 2 hearts gives nothing back',
+          lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 3, '&hero=rotborn&life=3')
+    scene('heal,bearer,heal,heal,hero,heal,heal,heal,heal', 'Rotborn: the button leaves a 3-heart monster at 1, and killing it gives back 1 heart',
+          lambda q, b: (tap(q, b['button']), tap(q, b['cells'][1]), tap(q, b['cells'][1]))[2]['hero']['life'] == 4, '&hero=rotborn&life=3')
     scene('heal,gold,heal,heal,hero,heal,heal,heal,heal', 'gold: 1 gold', lambda q, b: tap(q, b['cells'][1])['gold'] == 1)
     scene('heal,rest,heal,heal,hero,heal,heal,heal,heal', 'rest ground: nothing happens but the step', lambda q, b: (lambda a: a['hero']['cell'] == 1 and a['hero']['life'] == 2 and a['gold'] == 0)(tap(q, b['cells'][1])), '&life=2')
     scene('heal,poison,heal,heal,hero,heal,heal,heal,heal', 'small poison: lose 1 heart', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 4)

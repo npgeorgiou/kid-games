@@ -11,12 +11,12 @@
 - An item is a passive bonus, never an active.
 - A refilled tile is a fresh random tile: no remains, no summons.
 - Every fight is a step onto a tile; a hero ability is never "when the hero steps onto a tile".
-- A hero's stat never only grows over a level; every stat is 0 to 10; armor is a second pool lost before hearts and filled by armor tiles; a hero's life, armor and fists are his own; a monster has armor only from a Guard touching it.
+- A hero's stat never only grows over a level; every stat is 0 to 10; armor is a second pool lost before hearts and filled by armor tiles; a hero's fists, life and armor are his own; a monster has armor only from a Guard touching it.
 - A hero ability changes one stat, or health, or gold; an active is one tap on its button, may cost health and may need a tap on a tile.
-- Hero life, armor, fists and defence stop at 10; monsters and units stack with no cap.
+- Hero fists, life, armor stop at 10; monsters and units stack with no cap.
 - Nobody knows the next refilled tile; no ability sees, picks or uses it.
 - A hit on a tile the hero did not step on is not struck back, pays gold on a kill and is refilled as normal; a monster keeps its damage until it dies.
-- A monster family is 5 different monsters; each ability changes one thing, and no ability counts a once-per-level active as a repeating trigger.
+- A monster family is 3 different units and the boss on top, and every unit works with every other; no ability counts a once-per-level active as a repeating trigger.
 - "The next fight" bonuses are not wanted.
 - A free kill beats a monster that survives its first deadly hit; nothing else does.
 - The hero is drawn only on his tile, with his hearts and fists; never a second copy in the sidebar.

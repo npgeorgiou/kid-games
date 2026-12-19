@@ -19,7 +19,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `tools/simulate.py` | Test games for one unit on the game's own rules; prints the lines of its record |
 | `tools/balance.py` | Whole games for the smart player (`simulate.py`'s) with numbers given as JSON; prints how often Frostborn wins and loses |
 | `units/` | One record per unit made by the design process; `legacy.txt` names the units made before it |
-| `enemy-item-options.md` | The family rules, the 12 chosen monster families (5 monsters each), and the item list |
+| `enemy-item-options.md` | The family rules, the 11 families (Rotborn and Devourers are one family; idea, mechanics, boss abilities; units are made by the process, 3 and the boss on top), and the item list |
 | `heroes.md` | The heroes as the game has them now: start, passive, active; copied from the game's hero table |
 | `enemy-item-brief.md` | Everything a fresh agent needs to write monster families and item effects without seeing `enemy-item-options.md` |
 
@@ -30,15 +30,12 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 `python3 tools/harness.py flows`. A page address with `?seed=` repeats a game, `?board=` sets a scene. `python3 tools/simulate.py <unit>` plays the test games of a unit record; `python3 tools/balance.py 400` plays whole games. The push check also checks every unit record (`.githooks/unit_records.py`).
 
 ## Now
-Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, Rotborn, Reedstalkers, Devourers); each starts with his own life, armor and fists; life, armor, fists and Bastion's defence stop at 10. Menders heal 3 hearts with the button. Powder keg, dynamite, knife, lightning and fireball take 3 hearts; a fireball sits on an edge tile and hits its whole line; knives and fireballs spawn pointing at a monster when they can. Active reset (shrine) chance 2%. Starts (life/armor/fists): Frostborn 6/5/3, Arcanists 8/5/3, Menders 4/4/3, Legion 6/6/3, Bastion 3/3/3, Collision 8/7/3, Thieves 6/5/3, Rotborn 3/3/3, Reedstalkers 5/4/3, Devourers 8/7/3. Win rates, 100 games each, dedicated players: Frostborn 73, Arcanists 71, Menders 69, Legion 72, Bastion 83, Collision 69, Thieves 56, Rotborn 95, Reedstalkers 76, Devourers 71.
+Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, Rotborn, Reedstalkers, Devourers); each starts with his own fists, life and armor; fists, life, armor stop at 10. Menders heal 3 hearts with the button. Powder keg, dynamite, knife, lightning and fireball take 3 hearts; a fireball sits on an edge tile and hits its whole line; knives and fireballs spawn pointing at a monster when they can. Active reset (shrine) chance 2%. Starts (fists/life/armor): Frostborn 3/6/5, Arcanists 3/8/5, Menders 3/4/4, Legion 3/6/6, Bastion 3/3/3, Collision 3/8/7, Thieves 3/6/5, Rotborn 3/3/3, Reedstalkers 3/5/4, Devourers 3/8/7. Win rates, 100 games each, dedicated players: Frostborn 73, Arcanists 71, Menders 69, Legion 72, Bastion 83, Collision 69, Thieves 56, Rotborn 95, Reedstalkers 76, Devourers 71.
 
 ## Open
-Heroes win 56 to 95%; Bastion and Rotborn stay above 80% at the minimum 3/3 start: their abilities need cutting. Drummer and Skirmisher change the pick in 1 to 2% of positions; the commit check needs 5%.
+Heroes win 55 to 75% (200 games each; Thieves 55%, Frostborn 75%). Drummer and Skirmisher change the pick in 1 to 2% of positions; the commit check needs 5%.
 
 ## Task list
-
-- Rotborn (95%), Bastion (83%) and Reedstalkers (76%) win too much even at the minimum start: owner picks which ability to cut.
-- List hero stats attack (fists) first, then life, then armor.
 
 - Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.
 - Extend the unit record check to heroes when they are built.

@@ -39,7 +39,12 @@ def check_record(unit, text, gd, cards):
     if bad: return bad
     ref = ''.join(open(os.path.join(gd, f), encoding='utf-8').read().lower() for f in ('tiles.md', 'inspiration.md') if os.path.exists(os.path.join(gd, f)))
     rows = table(sec['Research'])
+    for lab in ('Concepts', 'Links', 'Keywords'):  # the saved results of step 2, not only card rows
+        m = re.search(r'^%s:\s*(\S.*)$' % lab, sec['Research'], re.M)
+        if not m or len(m.group(1)) < 20: bad.append('research has no "%s:" line with the saved results (faction concepts, tightest concept links, keyword_lift output)' % lab)
     if len(rows) < MIN_ROWS: bad.append('research has %d rows; at least %d' % (len(rows), MIN_ROWS))
+    unk = sum(1 for r in rows if not r.get('what it does') or r.get('what it does', '').strip().lower().startswith('unknown'))
+    if unk * 4 > len(rows): bad.append('research: %d of %d rows say unknown or are empty; at most 1 in 4' % (unk, len(rows)))
     games = set()
     for n, r in enumerate(rows, 1):
         g, c = r.get('game', '').lower(), r.get('card', '')

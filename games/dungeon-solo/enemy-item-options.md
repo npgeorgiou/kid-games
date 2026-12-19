@@ -7,36 +7,37 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 ## Rules for families
 
 1. A family is written in this order: its idea (the theme), what it does (its mechanics), then each monster and how it works with the others and against the hero. (owner)
-2. A family is a team of 5 different monsters whose abilities help each other, make the hero's life hard, or build a trap on the grid. (owner)
-3. The hero rules 1-14 hold for tiles: tiles never move, no marks, no summons, no remains, nobody knows the next tile; a monster keeps its damage until it dies. (owner)
-4. Each ability changes one thing: the tile's own stat or health, the hero's stat, health or gold, or the hero's active. (new)
-5. Every stat is 0-10, and a bonus a tile gets from its neighbours is at most +2 in total. (new)
+2. A family is a team of 3 different units, with the boss on top, in which every unit works with every other, whose abilities help each other, make the hero's life hard, or build a trap on the grid. (owner)
+3. The hero rules 1-14 hold for tiles: tiles never move except that two tiles may swap places, no marks, no summons, no remains, nobody knows the next tile; a monster keeps its damage until it dies. (owner)
+4. An ability can change: the tile's own stat or health, the hero's stat or health, or the hero's passive or active.
+5. Every stat is 0-10. Bonuses stack with no limit other than the 10 max.
 6. The hero's active is used once per level, so an ability never counts it as a repeating trigger; at most it reads "the hero has used its active". (owner)
-7. A trigger is something the child can see on the grid or in the sidebar: neighbours, edge, middle, a kill, a death, a stat, the hero's health or gold. (new)
-8. A hit that takes from the hero takes at most 1 of a stat or of gold, and the stat comes back after the next fight; gold never goes below 0. (new)
-9. In every team at least one monster can be answered by a hero tool (a far strike, a kill, an item), and at least two monsters work through their neighbours. (new)
-10. The boss has two abilities of its family and bigger stats; neither stops the hero from winning. (new)
-11. Death and coming back are done only by what rules 3 and 4 allow: a death can trigger an effect, and a tile can survive its first deadly hit. A dead tile never returns as a new tile. (new)
-12. In a family at most one monster only changes a number; each of the five changes something different (where damage goes, who can die, who hits, from where), and each must change which tile the hero would pick. (new)
+7. A trigger is something the child can see on the grid or in the sidebar: neighbours, edge, middle, a kill, a death, a stat, the hero's health.
+8. A monster that takes from the hero's stats does it as an aura: only while it is alive. Stat losses never come back by themselves.
+9. In every team at least one monster can be answered by a hero tool (a far strike, a kill, an item), and at least two monsters work through their neighbours or through their presence on the board.
+10. The boss has only a passive, bigger stats, and works with any remaining unit of its family; it does not stop the hero from winning.
+11. Death and coming back are done only by what rules 3 and 4 allow: a death can trigger an effect, and a tile can survive its first deadly hit. A dead tile never returns as a new tile.
+12. No monster has the same ability in essence as another monster, in its own family or in any other family.
 
 ## Enemy families
 
 | Family | Idea | Mechanics | Boss abilities (two of its monsters) |
 |---|---|---|---|
-| Arcanists | Scholars of the Lantern College who write their army in ink. | Lift each other, copy each other, silence the hero. | Lector, Apprentice |
-| Menders | The Salt Sisters, healers who will not let their own fall. | Heal, drain, survive. | Unyielding, Nurse |
+| Arcanists | Scholars of the Lantern College who write their army in ink. | Copy the trick of a touching monster, silence the hero's active. | A passive that works with any remaining unit. |
+| Menders | The Salt Sisters, healers who will not let their own fall. | Heal a touching monster, survive the first deadly hit, heal itself by the damage it deals. | A passive that works with any remaining unit. |
 | Legion | A levy that is brave only in ranks. | Lines and clusters give strength and toughness; a lone one is weak. | Shield bearer, Rank captain |
-| Bastion | A wall that hurts to break. | A lot of health, one-hit shells, pricks on the way in. | Barrel shell, Stake |
-| Ascendants | Champions raised in the sheltered back courts. | Grow while sheltered, pass strength on. | Elder, Mentor |
-| Collision | A wrecking crew that uses the walls of the grid. | Punishes the hero for where it stands. | Pinner, Rammer |
-| Thieves | The Night Market guild of spies and pickpockets. | Steal gold, slip in from the edges. | Pickpocket, Burglar |
-| Rotborn | Fungus folk of the drowned forests, who live from the dead. This is the family of death and coming back. | Deaths feed the others; a tile rises once; the hero is starved. | Risen, Spore |
-| Reedstalkers | Marsh hunters who weaken before they strike. | Weaken the hero two ways, hide, wait for the wounded. | Netter, Stalker |
-| Frostborn | Ice clans who store everything and march with giants. | Very strong monsters, hoarded gold, no mending. | Giant, Icecaller |
-| Devourers | Fire worshippers who feed their own to the furnace. | Strength from wounds, deaths that feed others, one who warms the dead. | Cultist, Rekindler |
-| Growers | Terrace farmers who raise living walls. | Hard to hurt beside neighbours, stone guards. | Monolith, Orchard |
+| Bastion | A wall that hurts to break. | A lot of hearts, hits back when struck. | A passive that works with any remaining unit. |
+| Ascendants | Champions raised in the sheltered back courts. | +1 strength each time it takes a hit and survives. | A passive that works with any remaining unit. |
+| Collision | A wrecking crew that uses the walls of the grid. | Punishes the hero for the tile he stands on (edge, middle, corner); swaps tiles. | A passive that works with any remaining unit. |
+| Thieves | The Night Market guild of spies and pickpockets. | Silence the hero's passive. | A passive that works with any remaining unit. |
+| Rotborn and Devourers | Fungus folk of the drowned forests, who live from the dead, and fire worshippers who feed their own to the furnace. This is the family of death and coming back. | A death feeds the other monsters; strength from wounds; a tile survives its first deadly hit. | A passive that works with any remaining unit. |
+| Reedstalkers | Marsh hunters who weaken before they strike. | While alive: lowers the hero's fists, lowers the hero's armor. | A passive that works with any remaining unit. |
+| Frostborn | Ice clans who store everything and march with giants. | Very strong monsters; while one stands, healing tiles heal 1 less. | A passive that works with any remaining unit. |
+| Growers | Terrace farmers who raise living walls. | Hard to hurt beside neighbours. | A passive that works with any remaining unit. |
 
 ### Monsters and how they work together
+
+Old draft, 5 monsters per family; kept as reference. The process makes each family as 3 units and the boss on top. (owner)
 
 | Family | Monster | Ability | Against the hero and with the team |
 |---|---|---|---|
@@ -75,7 +76,7 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 |  | Smuggler | While it stands, gold tiles pay 1 less. | With the Pickpocket the purse stays empty. |
 |  | Lock-picker | Its hit ignores the hero's guard. | The guard item is weak against it. |
 |  | Sneak | +1 strength while no monster is next to it. | Strong when alone. |
-| Rotborn | Blight | While it stands, every kill pays 1 less gold. | Starves the hero over a long level. |
+| Rotborn and Devourers | Blight | While it stands, every kill pays 1 less gold. | Starves the hero over a long level. |
 |  | Spore | When it dies, each neighbouring monster gains +1 strength. | Kill it where no monster is next to it. |
 |  | Risen | Survives its first deadly hit with half its health and pays no gold for that death. | It must be killed twice. |
 |  | Mourner | When it dies, the hero loses 1 health. | Kill it with health to spare. |
@@ -90,7 +91,7 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 |  | Icecaller | While it stands, healing tiles heal nothing. | With Giants, health only goes down. |
 |  | Glacier | Strength 0, a great deal of health. | A wall of ice. |
 |  | Ice giant | +1 strength while at full health. | The first fight is the worst. |
-| Devourers | Cultist | +1 strength for each 2 health it is missing. | A wounded Cultist is more dangerous. |
+|  | Cultist | +1 strength for each 2 health it is missing. | A wounded Cultist is more dangerous. |
 |  | Kindled | Its strength doubles while it is damaged. | A half kill is very dangerous. Kin around it tempt the hero to hit many. |
 |  | Ash-priest | +1 strength while a monster next to it is wounded. | Hit its neighbours last. |
 |  | Ember | +1 strength while another Devourer monster is next to it. | Strong in a pair. |

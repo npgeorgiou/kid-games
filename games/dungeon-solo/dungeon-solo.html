@@ -5,19 +5,19 @@
 // Rough test version. Model: 1. a 3x3 grid and a hero, one step at a time. 2. a step onto a monster is one mutual strike. 3. the tile left behind is refilled.
 const params = new URLSearchParams(location.search);
 // SECTION: NUMBERS -- chosen by simulating games
-let HERO;   // the starting stats of the hero in play: life, armor and fists, set by his entry in HEROES
+let HERO;   // the starting stats of the hero in play: fists, life and armor, set by his entry in HEROES
 // kind: arm = the button arms the next fight or hit; instant = the button works at once; aim = the button, then a tap on a tile. p and a: the icons of passive and active. n: the one number of the hero's own
 const HEROES = {
-  frostborn: {start: {life: 6, armor: 5, str: 3}, name: 'Frostborn', kind: 'arm', p: 'health', a: 'snow', passive: 'Stepping onto a gold tile also heals you 1 heart.', active: 'The next monster you fight deals no damage.'},
-  arcanists: {start: {life: 8, armor: 5, str: 3}, name: 'Arcanists', kind: 'aim', p: 'wand', a: 'wand2', passive: 'Powder kegs, fireballs, lightning, knives and dynamite you use work twice.', active: 'Tap a touching tile that is not a monster: you get its effect and it stays.'},
-  menders: {start: {life: 4, armor: 4, str: 3}, name: 'Menders', kind: 'instant', p: 'heart', a: 'health', passive: 'A small poison tile heals you 1 heart instead of hurting you.', active: 'You heal 3 hearts.'},
-  legion: {start: {life: 6, armor: 6, str: 3}, name: 'Legion', kind: 'arm', p: 'horn', a: 'sword', passive: '+1 fist for each monster touching you.', active: 'If your next strike kills, strike a monster touching you again.'},
-  bastion: {start: {life: 3, armor: 3, str: 3}, name: 'Bastion', kind: 'arm', p: 'shield', a: 'shield2', passive: '+1 defence for each armor item you use (armor, cloak): each hit on you deals that much less.', active: 'Your next fight is struck with your defence instead of your fists.'},
-  collision: {start: {life: 8, armor: 7, str: 3}, name: 'Collision', kind: 'aim', p: 'mace', a: 'swap', passive: '+1 fist on an edge tile, +2 on a corner.', active: 'Tap two touching tiles: they swap places.'},
-  thieves: {start: {life: 6, armor: 5, str: 3}, name: 'Thieves', kind: 'aim', p: 'ring', a: 'trident', passive: 'A gold tile gives 1 more gold.', active: 'Step onto any tile, not only a touching one. On a monster your strike deals double and nothing strikes back.'},
-  rotborn: {start: {life: 3, armor: 3, str: 3}, name: 'Rotborn', kind: 'aim', p: 'heart', a: 'skull', passive: 'Each monster you kill gives you back 1 heart.', active: 'Tap any monster but the boss: it dies at once.'},
-  reedstalkers: {start: {life: 5, armor: 4, str: 3}, name: 'Reedstalkers', kind: 'instant', p: 'spear', a: 'bat', passive: 'A healing or food tile that appears touching you is used at once, and it stays.', active: 'Every tile but the boss and you becomes a new random tile.'},
-  devourers: {start: {life: 8, armor: 7, str: 3}, name: 'Devourers', kind: 'arm', p: 'helmet', a: 'skull', passive: '+1 fist for each heart you miss.', active: 'You lose 1 heart; your fists double in your next fight.'},
+  frostborn: {start: {str: 3, life: 6, armor: 5}, name: 'Frostborn', kind: 'arm', p: 'health', a: 'snow', passive: 'Stepping onto a gold tile also heals you 1 heart.', active: 'The next monster you fight deals no damage.'},
+  arcanists: {start: {str: 3, life: 8, armor: 5}, name: 'Arcanists', kind: 'aim', p: 'wand', a: 'wand2', passive: 'Powder kegs, fireballs, lightning, knives and dynamite you use work twice.', active: 'Tap a touching tile that is not a monster: you get its effect and it stays.'},
+  menders: {start: {str: 3, life: 4, armor: 4}, name: 'Menders', kind: 'instant', p: 'heart', a: 'health', passive: 'A small poison tile heals you 1 heart instead of hurting you.', active: 'You heal 3 hearts.'},
+  legion: {start: {str: 3, life: 6, armor: 6}, name: 'Legion', kind: 'arm', p: 'horn', a: 'sword', passive: '+1 fist for each monster touching you.', active: 'If your next strike kills, strike a monster touching you again.'},
+  bastion: {start: {str: 4, life: 2, armor: 4}, name: 'Bastion', kind: 'arm', p: 'shield', a: 'shield2', passive: 'You never have more than 2 hearts. Armor items give you double armor, and anything that heals you also gives you double that much armor.', active: 'Your next fight is struck with your armor instead of your fists.'},
+  collision: {start: {str: 3, life: 8, armor: 7}, name: 'Collision', kind: 'aim', p: 'mace', a: 'swap', passive: '+1 fist on an edge tile, +2 on a corner.', active: 'Tap two touching tiles: they swap places.'},
+  thieves: {start: {str: 3, life: 6, armor: 5}, name: 'Thieves', kind: 'aim', p: 'ring', a: 'trident', passive: 'A gold tile gives 1 more gold.', active: 'Step onto any tile, not only a touching one. On a monster your strike deals double and nothing strikes back.'},
+  rotborn: {start: {str: 4, life: 5, armor: 5}, name: 'Rotborn', kind: 'aim', p: 'heart', a: 'skull', passive: 'A monster that had 1 heart before the blow that kills it gives you back 1 heart.', active: 'Tap any monster but the boss: it takes 2 damage.'},
+  reedstalkers: {start: {str: 4, life: 4, armor: 4}, name: 'Reedstalkers', kind: 'instant', p: 'spear', a: 'bat', passive: 'A food tile that appears touching you is used at once, and it stays.', active: 'Every tile but the boss and you becomes a new random tile.'},
+  devourers: {start: {str: 3, life: 8, armor: 7}, name: 'Devourers', kind: 'arm', p: 'helmet', a: 'skull', passive: '+1 fist for each heart you miss.', active: 'You lose 1 heart; your fists double in your next fight.'},
 };
 // the chance a refilled tile is each of these; the rest of the chances are monsters, each family member as likely as the others
 const TILE_ODDS = {heal: 0.045, armor: 0.045, food: 0.03, cloak: 0.03, keg: 0.03, fire: 0.03, bolt: 0.03, knife: 0.04, dynamite: 0.02, gold: 0.10, shrine: 0.02, rest: 0.10, poison: 0.04};
@@ -25,7 +25,7 @@ const BLASTS = {keg: 3, fire: 3, bolt: 3, knife: 3, dynamite: 3},   // tiles tha
   SUPPLIES = {heal: ['life', 5], food: ['life', 2], armor: ['armor', 5], cloak: ['armor', 2]},   // what each fills: [part of the hero, how much]
   EFFECTS = ['gold', 'shrine', 'rest', 'poison'],
   FIST_CAP = params.has('fcap') ? +params.get('fcap') : 10,   // the most fists a hero strikes with
-  CAP = params.has('cap') ? +params.get('cap') : 10,   // no stat of the hero goes over this: life, armor, fists, defence
+  CAP = params.has('cap') ? +params.get('cap') : 10,   // no stat of the hero goes over this: fists, life, armor
   POISON = 1, KILLS_FOR_BOSS = 20, DRUM_BONUS = 1, AURA = 2, ECHO = 1, GUARD = 3;
 const KINDS = {drummer: {life: 2, str: 1}, bearer: {life: 3, str: 2}, skirmisher: {life: 3, str: 2}, quartermaster: {life: 2, str: 1}, boss: {life: 8, str: 3}};
 const MONSTERS = ['drummer', 'bearer', 'skirmisher', 'quartermaster'];
@@ -114,8 +114,8 @@ function reach(kind, at, monster, dir) {
 function wound(hero, hit) { const held = Math.min(hero.armor, hit); hero.armor -= held; hero.life = Math.max(0, hero.life - (hit - held)); }
 let S;
 function start(who = params.get('hero') || 'frostborn') {
-  HERO = params.has('start') ? Object.fromEntries(params.get('start').split(',').map((v, i) => [['life', 'armor', 'str'][i], +v])) : HEROES[who].start;   // start=5,5,3 sets a scene's stats
-  S = {tiles: [], hero: 4, who, life: HERO.life, armor: HERO.armor, gold: 0, armed: false, aim: false, rampage: false, swapFrom: null, used: false, defence: 0, kills: 0, bossCame: false, state: 'play'};
+  HERO = params.has('start') ? Object.fromEntries(params.get('start').split(',').map((v, i) => [['str', 'life', 'armor'][i], +v])) : HEROES[who].start;   // start=3,5,5 sets a scene's stats
+  S = {tiles: [], hero: 4, who, life: HERO.life, armor: HERO.armor, gold: 0, armed: false, aim: false, rampage: false, swapFrom: null, used: false, kills: 0, bossCame: false, state: 'play'};
   const scene = params.get('board');   // a set scene: nine codes, "hero" for the hero's cell, "kind:life" for a wounded monster
   if (scene) scene.split(',').forEach((code, i) => {
     const [kind, life] = code.split(':');
@@ -151,12 +151,11 @@ function power(at) {
   const row = S.hero / 3 | 0, col = S.hero % 3, edge = row !== 1 || col !== 1, corner = row !== 1 && col !== 1;
   let bonus = {legion: near(S.hero).filter(isMonster).length, collision: corner ? 2 : edge ? 1 : 0, devourers: Math.max(0, HERO.life - S.life)}[S.who] || 0;
   const fists = HERO.str + bonus;
-  return Math.min(FIST_CAP, S.armed && S.who === 'devourers' ? fists * 2 : S.armed && S.who === 'bastion' ? S.defence : fists);
+  return Math.min(FIST_CAP, S.armed && S.who === 'devourers' ? fists * 2 : S.armed && S.who === 'bastion' ? S.armor : fists);
 }
 // a hit on the hero, after what his passive and active take off it
 function taken(hit) {
   if (!hit) return 0;
-  if (S.who === 'bastion') hit = Math.max(0, hit - S.defence);
   return hit;
 }
 
@@ -173,30 +172,32 @@ function finish(c) {
 // Reedstalkers: a healing or food tile that appears touching him is used at once and stays
 function spring(c, at) {
   const t = S.tiles[at];
-  if (S.who === 'reedstalkers' && t && (t.kind === 'heal' || t.kind === 'food') && near(S.hero).includes(at)) effect(c, t, at);
+  if (S.who === 'reedstalkers' && t && t.kind === 'food' && near(S.hero).includes(at)) effect(c, t, at);
 }
 function kill(c, at) {
-  c.events.push({type: 'die', at, tile: S.tiles[at]});
+  const tileDead = S.tiles[at]; c.events.push({type: 'die', at, tile: S.tiles[at]});
   if (isMonster(at)) { if (S.tiles[at].kind === 'boss') S.state = 'won'; else S.kills++; }
   S.tiles[at] = null; if (at !== c.to) c.emptied.push(at);   // the hero steps onto the tile he empties
-  if (S.who === 'rotborn') gain(c, 'life', 1, S.hero);
+  if (S.who === 'rotborn' && tileDead.was === 1) gain(c, 'life', 1, S.hero);   // `was`: its hearts before the blow
 }
 // hits from `list` [{at, from}], n each: a monster's armor takes its share first; the dying die after all are hit
 function hurt(c, list, n, kind = 'fist') {
   const hits = list.map(h => { const [a, life] = absorb(h.at, n); return {...h, a, n: life}; });
   c.events.push({type: 'blast', kind, from: S.hero, hits});
+  hits.forEach(h => S.tiles[h.at].was = leftOf(h.at));
   hits.forEach(h => S.tiles[h.at].life -= h.n);
   hits.filter(h => h.n && leftOf(h.at) <= 0).map(h => h.at).forEach(at => kill(c, at));
 }
 const blast = (c, kind, at, dir) => { for (let r = 0; r < (S.who === 'arcanists' ? 2 : 1); r++) hurt(c, reach(kind, at, isMonster, dir), BLASTS[kind], kind); };
 function gain(c, stat, amount, at) {
-  const n = stat === 'gold' ? amount : Math.min(CAP, S[stat] + amount) - S[stat]; S[stat] += n;
+  const n = stat === 'gold' ? amount : Math.min(stat === 'life' && S.who === 'bastion' ? 2 : CAP, S[stat] + amount) - S[stat]; S[stat] += n;
   if (n) c.events.push({type: 'gain', stat, n, at});
+  if (stat === 'life' && S.who === 'bastion') { const m = Math.min(CAP, S.armor + amount * 2) - S.armor; S.armor += m; if (m) c.events.push({type: 'gain', stat: 'armor', n: m, at}); }
 }
 const lose = (c, stat, n, at) => { c.events.push({type: 'lose', stat, n, at}); S[stat] = Math.max(0, S[stat] - n); if (!S.life) S.state = 'lost'; };
 // what a tile that is not a monster does when the hero uses it from `at` (he stands on it, or beside it)
 function effect(c, t, at) {
-  if (t.kind in SUPPLIES) { gain(c, SUPPLIES[t.kind][0], SUPPLIES[t.kind][1], at); if (S.who === 'bastion' && SUPPLIES[t.kind][0] === 'armor') S.defence = Math.min(CAP, S.defence + 1); }
+  if (t.kind in SUPPLIES) { gain(c, SUPPLIES[t.kind][0], SUPPLIES[t.kind][1] * (S.who === 'bastion' && SUPPLIES[t.kind][0] === 'armor' ? 2 : 1), at); }
   else if (t.kind in BLASTS) blast(c, t.kind, at, t.dir);
   else if (t.kind === 'gold') { gain(c, 'gold', S.who === 'thieves' ? 2 : 1, at); if (S.who === 'frostborn') gain(c, 'life', 1, at); }
   else if (t.kind === 'shrine') { S.used = false; c.events.push({type: 'shrine', at}); }
@@ -219,7 +220,7 @@ function step(to) {
     const hit = frozen || sneak ? 0 : taken(strengthOf(to));
     S.armed = false;
     const [worn, dealt] = absorb(to, blow);
-    wound(S, hit); t.life -= dealt;
+    wound(S, hit); t.was = leftOf(to); t.life -= dealt;
     c.events.push({type: 'strike', from, to, hit, dealt, worn, frozen});
     for (const e of strikes) { c.events.push(e); wound(S, taken(e.hit)); }
     if (S.life === 0) { S.state = 'lost'; return c.events; }
@@ -270,7 +271,7 @@ function fire(cell) {
   if (S.who === 'thieves') { S.sneak = true; return step(cell); }
   if (S.who === 'arcanists') effect(c, t, cell);
   if (S.who === 'collision') { const a = S.swapFrom; S.swapFrom = null; [S.tiles[a], S.tiles[cell]] = [S.tiles[cell], S.tiles[a]]; c.events.push({type: 'swap', a, b: cell}); }
-  if (S.who === 'rotborn') kill(c, cell);
+  if (S.who === 'rotborn') hurt(c, [{at: cell, from: S.hero}], 2);
   return finish(c);
 }
 
@@ -346,7 +347,7 @@ function drawTile(i, t, look) {
 // The picture shown: a copy of the board that the events change one at a time.
 let shown, anim = null, queue = [];
 function snapshot() {
-  shown = {hero: S.hero, who: S.who, str: power(), aim: S.aim, targets: S.aim ? targets() : [], pick: S.swapFrom, life: S.life, armor: S.armor, armed: S.armed, used: S.used, kills: S.kills, defence: S.defence, state: S.state,
+  shown = {hero: S.hero, who: S.who, str: power(), aim: S.aim, targets: S.aim ? targets() : [], pick: S.swapFrom, life: S.life, armor: S.armor, armed: S.armed, used: S.used, kills: S.kills, state: S.state,
     tiles: S.tiles.map((t, i) => t && picturedTile(i)), gold: S.gold};
 }
 const picturedTile = i => { const t = S.tiles[i], monster = t.kind in KINDS; return {kind: t.kind, dir: t.dir, life: monster ? Math.max(1, leftOf(i)) : t.life, str: monster ? strengthOf(i) : 0, armor: monster ? armorOf(i) : 0}; };
@@ -402,8 +403,6 @@ function drawSide() {
   const cx = AGAIN_AT.x;
   // passive: flat square; active: raised round button; item: an empty hollow
   slot(PASSIVE, '#2f6f86'); picture(HEROES[shown.who].p, PASSIVE.x, PASSIVE.y, 96, '#bfffd9');
-  const run = {bastion: shown.defence}[shown.who];
-  if (run !== undefined) { g.fillStyle = '#ffc83d'; g.font = 'bold 44px sans-serif'; g.textAlign = 'right'; g.fillText(run, PASSIVE.x + SLOT / 2 - 12, PASSIVE.y + SLOT / 2 - 14); }
   ITEMS.forEach(at => { slot(at, 'rgba(0,0,0,.28)'); g.setLineDash([18, 14]); box(at.x - SLOT / 2 + 8, at.y - SLOT / 2 + 8, SLOT - 16, SLOT - 16, 20, null, '#66728f', 4); g.setLineDash([]); });
   const {x, y} = ACTIVE, r = SLOT / 2;
   g.save(); lift(8);
@@ -542,6 +541,6 @@ addEventListener('resize', resize);
 start(); snapshot(); resize();
 // Read only, for the tests: what is drawn and where.
 const onPage = (x, y) => ({x: (offX + x * scale) / devicePixelRatio, y: (offY + y * scale) / devicePixelRatio});
-window.look = () => ({who: shown.who, aim: shown.aim, targets: shown.targets, str: shown.str, gold: shown.gold, hero: {cell: shown.hero, life: shown.life, armor: shown.armor, armed: shown.armed, used: shown.used, defence: shown.defence}, kills: shown.kills, state: shown.state, busy: !!anim,
+window.look = () => ({who: shown.who, aim: shown.aim, targets: shown.targets, str: shown.str, gold: shown.gold, hero: {cell: shown.hero, life: shown.life, armor: shown.armor, armed: shown.armed, used: shown.used}, kills: shown.kills, state: shown.state, busy: !!anim,
   tiles: shown.tiles.map(t => t && {...t, gain: gainNow(t.kind)}), slots: SLOTS.map(at => onPage(at.x, at.y)), tip: tip(), cells: [...Array(9).keys()].map(i => onPage(...cellXY(i))), button: onPage(button().x, button().y)});
 </script></body></html>

@@ -4,7 +4,7 @@ You work alone and fresh. Another writer already made monster families and items
 
 ## The task
 
-1. For each of the 12 Three Bases factions write one monster family: its idea (theme), what it does (mechanics), and 5 different monsters, each with one ability and how it works with the other four and against the hero. Also two boss abilities taken from the family's monsters.
+1. For each of the 11 monster families (the 12 Three Bases factions, with Rotborn and Devourers as one family) write one monster family: its idea (theme), what it does (mechanics), and 3 different units, each with one ability and how it works with the other two and against the hero, and the boss on top. Also two boss abilities taken from the family's monsters.
 2. Write a list of item effects (passive: always on; active: once per level). Then check three things and show them as tables: every hero has 2 items that work amazingly with it; every family has 2 items that work against it or temper it; every part of the game (killing, killing from afar, moving, standing on an edge or in the middle, using an item, using the hero's active, having no other items, a full sidebar, full or low health, gold, healing tiles, refill, the boss, and anything else you can think of) has at least one item that does something with it.
 3. Finish with a list of ideas that need a new rule.
 
@@ -14,13 +14,13 @@ You work alone and fresh. Another writer already made monster families and items
 
 ## Rules for monsters and families
 
-1. A family is a team of 5 different monsters whose abilities help each other, make the hero's life hard, or build a trap on the grid.
+1. A family is a team of 3 different units, with the boss on top, in which every unit works with every other, whose abilities help each other, make the hero's life hard, or build a trap on the grid.
 2. Hero rules 1-14 hold for tiles too: tiles never move, no marks, no summons, no remains, nobody knows the next tile; a monster keeps its damage until it dies.
 3. Each ability changes one thing: the tile's own stat or health, the hero's stat, health or gold, or the hero's active.
 4. Every stat is 0-10; a bonus a tile gets from its neighbours is at most +2 in total.
 5. The hero's active and each item's active are used once per level, so an ability never counts them as a repeating trigger.
 6. A trigger is something the child can see on the grid or in the sidebar.
-7. A hit that takes from the hero takes at most 1 of a stat or of gold; the stat comes back after the next fight.
+7. A monster that takes from the hero's stats does it as an aura: only while it is alive.
 8. No ability stops the hero from striking when it steps onto a tile.
 9. In every team at least one monster can be answered by a hero tool, and at least two monsters work through their neighbours.
 10. A death can trigger an effect and a tile can survive its first deadly hit; a dead tile never returns as a new tile.
