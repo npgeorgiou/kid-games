@@ -43,8 +43,8 @@ Cards read in full (library text), 7 games:
 | duelyst | Silverguard Knight | compare | Provoke. Zeal: Gains +2 Attack | growth by zeal | zeal as a trigger |
 
 Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
-- Pupil: +1 strength each time it takes a hit and survives. Impervious Giago, Unlikely Hero.
-- Elder: +2 strength while it is in the middle (four touching tiles). Medusa.
+- Drift: when the hero steps onto a tile that is not a monster, it swaps places with the monster above it. Chaos Elemental (teleports), link movement + permanent_growth.
+- Fumes: poison tiles hurt the hero 1 more while it stands. Fangs of the Empire (poison), Medusa.
 - Veil: powder kegs, dynamite, fireballs, lightning and knives do nothing to it. Gate to the Undervault (Invulnerable).
 - Overflow: when a hit on it does more damage than it has hearts, the extra damage hits the monster touching it on the opposite side. Wharf Rat and Scarmaiden Reaver (Overwhelm).
 - Sealed: the abilities of monsters touching it cannot be copied, silenced or changed by other monsters. Anti-Magic Field and Gate to the Undervault (Invulnerable), link immunity.

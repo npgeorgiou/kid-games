@@ -24,7 +24,7 @@ Verdict per rule: ok, or the units that break it. `W` = lines of `WARNINGS.md` i
 | W18 no "next fight" bonuses | ok after Stunner and Ensnare were replaced |
 | W19 a free kill beats a first deadly hit, nothing else | ok |
 | W20 hero drawn only on his tile | ok |
-| W21 every monster has one trick that changes a rule | weak: Drummer, Spearman, Captain, Levy, Press-gang, Heymaey, Grudge, Flank, Column, Pupil, Elder, Rammer, Swell, Rabid, Hearth, Caretaker, Moss, Dummy only add or take strength or hearts |
+| W21 every monster has one trick that changes a rule | ok: every unit changes what the hero or the board can do; the only strength-counting ones are Mass, Zealot, Pollen, Brightheart and Frenzy, which also change who hits or when |
 | W22 in every family the order of killing matters | ok in 8 families; Legion, Ascendants, Thieves need a pick that has a kill order (Grudge, Siege, Embezzler) |
 | W23 every hero changes which tile is the good one | not about monsters |
 | W24 no rule needs a tile touching both the hero and the monster he attacks | ok |
@@ -39,4 +39,4 @@ Verdict per rule: ok, or the units that break it. `W` = lines of `WARNINGS.md` i
 | F9 one tool answers a monster; two work by neighbours | pick-time check |
 | F10 boss: passive only, works with the remaining units | not yet made |
 | F11 death and coming back | ok: nobody returns |
-| F12 no same ability in essence | ok inside each family after this pass; across families the damage-taken-less units Tempered (Ascendants) and Rooted (Growers) remain alike |
+| F12 no same ability in essence | ok by `units/overlap.py`: no two units share both the effect and the trigger, in a family or across families; units that share only the effect are listed by the script (hero damage, free hits, gold loss, strength to 0, doubled strength) and are told apart by their trigger |

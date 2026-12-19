@@ -48,13 +48,13 @@ Cards read in full (library text), 6 games:
 | stormbound | Blizzard Bombs | compare | On death, freeze all surrounding units | a switch-off on death | not used here: a death effect |
 
 Ten units (kept apart; the owner picks 3). Legion keeps to strength, counting the family and what is present; defence, healing and death belong to other families (owner).
-- Drummer: touching monsters have +1 strength. Kobold Barracks, Commander's Horn.
-- Spearman: +1 strength for each other Legion monster on the grid, at most +2. Rakoan Champion.
-- Flank: +2 strength while monsters touch it on two opposite sides (left and right, or up and down). Wolf Pack, Sunstrike (rows and columns).
-- Captain: +2 strength while every tile touching it is a monster. Goliath.
-- Levy: strength 3, but 0 while no monster touches it. Goliath, Snowguard Wolf and Atlantis (the lone one is the strong one there; here it is weak).
-- Heymaey: +1 strength each time a touching monster is hit. Heymaey Protector.
-- Grudge: +1 strength for each Legion monster the hero has killed this level, at most +3. Memories of the Melted, Remembrance.
+- Gang-up: when the hero steps onto a tile, each other monster touching that tile hits him for 1. Wolf Pack, Goliath (strength from the crowd).
+- Quick: when the hero steps onto it, it hits him before his hit. Scroll Bandit (Backstab).
+- Mass: its hit deals damage equal to the number of monsters touching it. Wolf Pack, Goliath (strength from what is around).
+- Pincer: the hero takes 1 extra damage when he fights a monster that has monsters touching it on two opposite sides. Wolf Pack, Sunstrike (rows and columns).
+- Opportunist: when the hero steps onto a tile that is not a monster and touches it, it hits him. Dancing Blade (hits all adjacent enemies).
+- Last stand: when the hero kills it, it still hits him once. Gnasher (Dying Wish damage).
+- Sentry: when the hero steps onto a tile in its row, it hits him. Boomstick Officers (damage to the closest enemy in line), Lacerate.
 - Skirmisher: when the hero hits a monster touching it, it hits the hero for 1. Red Synja, Earth Sister Taygete.
-- Column: +2 strength while no other monster is in its column. Wolf Pack, Sunstrike (rows and columns).
-- Press-gang: +1 strength for each other monster touching the hero's tile. Links attack_gain + buff and attack_gain + ping; Goliath, Wolf Pack (strength from what is around).
+- Recruit: it does not hit while it has all its hearts. Structure (cannot attack), Frozen Opossum (0 Power).
+- Pursuit: when the hero steps away from a tile touching it, it hits him for 1. Fire (damage as a unit moves on).

@@ -50,6 +50,6 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Anchor: it and the monsters touching it cannot be swapped. Colossus (cannot be moved).
 - Bulwark: a fireball or knife aimed along its row or column stops at it. Wind Stopper.
 - Aegis: its strength is the total armor of the monsters touching it. Divine Bond (strength from a defence stat), Wagenburg.
-- Dummy: strength 0 and 8 hearts, it never hits. Structure (cannot move or attack); kernel concept cant_attack.
+- Pillar: it never hits, and each hit on it deals only 1 damage. Structure (cannot move or attack), Colossus.
 - Gatekeeper: while it stands, the hero cannot step onto a tile that is not touching him. Good Fish (Mighty Leap blocks the one who jumps).
 - Hammer: its hit removes 2 armor first, even when its damage is lower. Terror of the Seas (loses armor to deal damage), Kikimore Worker.

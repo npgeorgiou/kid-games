@@ -50,6 +50,6 @@ Ten units (each one ability; all different in essence):
 - Shatter: when it dies, the hero takes 2. Iceshatter Gauntlet (a frozen one is destroyed in one hit).
 - Cracking: strength 8, and it loses 2 strength each time it survives a hit, down to 2. Emperor Kaios (0 Attack is a loss).
 - Aloof: it cannot be hit until another monster has died on the level. Fading Husk (cannot be reached), Structure.
-- Hearth: every other monster has 1 more heart while it stands. Yennefer of Vengerberg (boost all others).
+- Frostbound: a monster with strength 0 takes no damage. Frozen Opossum (0 Power, 5 Health), Iceshatter Gauntlet.
 - Titan: strength 9 and hearts 9, but its strength is 0 while the hero's fists are 5 or more. Frozen Opossum (0 Power), Trundle.
 - Ice shell: a fireball or knife kills it outright; the hero's fists do half. Iceshatter Gauntlet (a frozen one is destroyed in one hit).

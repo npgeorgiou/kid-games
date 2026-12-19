@@ -43,7 +43,7 @@ Cards read in full (library text), 8 games:
 | faeria | Azarai, Wrath of the Desert | compare | Flying, Charge 2. Gift - Azarai drains 2 Attack from each enemy creature. | a loss of strength for all the foes | Crusher: the hero's fists lower in one place |
 
 Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
-- Rammer: +1 strength while the hero stands on an edge or corner tile. Envybaer, Medusa (a place as a rule).
+- Knockback: when it hits the hero, the hero's tile swaps places with the tile on the opposite side from it. Envybaer, Hammond (an enemy moved by a hit).
 - Pinner: while the hero stands on a corner tile, its hit goes through the hero's armor. Envybaer (the corner), Vlodimir von Everec (armor and power).
 - Crusher: while the hero stands in the middle, the hero's fists are 1 lower in the fight with it. Azarai, Medusa.
 - Wrecker: when it dies, each touching monster takes 1 damage. Gnasher.
