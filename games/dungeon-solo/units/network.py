@@ -3,6 +3,7 @@ Usage: python3 network.py   (run in games/dungeon-solo/units)
 Each unit has `emits` (what its ability does or causes) and `reads` (what its ability waits for); an arrow A -> B means A emits
 something B reads. `blocks` means A stops something B emits. Event names are listed in EVENTS."""
 import glob, json, os, re
+from combos import COMBOS
 
 EVENTS = {
  'death': 'a monster dies', 'kill': 'the hero kills a monster', 'hit': 'the hero hits a monster', 'wound': 'a monster loses hearts',
@@ -68,7 +69,7 @@ for f in sorted(glob.glob('*-soup.md')):
         name, rest = m.group(1), m.group(2)
         assert name in D[fam], (fam, name)
         e, r, b = D[fam][name]
-        units.append({'id': fam + ':' + name, 'fam': fam, 'name': name, 'text': rest, 'emits': e.split(), 'reads': r.split(), 'blocks': b.split()})
+        units.append({'id': fam + ':' + name, 'fam': fam, 'name': name, 'text': rest, 'ability': rest.split('. ')[0] + '.', 'emits': e.split(), 'reads': r.split(), 'blocks': b.split()})
 assert len(units) == 110 and all(len([u for u in units if u['fam'] == f]) == 10 for f in D)
 edges = []
 for a in units:
@@ -78,6 +79,12 @@ for a in units:
             if e in b['reads']: edges.append({'s': a['id'], 't': b['id'], 'k': e})
         for e in a['blocks']:
             if e in b['emits']: edges.append({'s': a['id'], 't': b['id'], 'k': 'blocks:' + e})
+byname = {(u['fam'], u['name']): u['id'] for u in units}
+for fam, block in COMBOS.items():
+    for line in block.strip().splitlines():
+        m = re.match(r'(.+?) > (.+?): (.+)', line)
+        edges.append({'s': byname[(fam, m.group(1))], 't': byname[(fam, m.group(2))], 'k': 'combo', 't2': m.group(3)})
+for u in units: u.pop('text')
 data = json.dumps({'units': units, 'edges': edges, 'events': EVENTS}, ensure_ascii=False)
 page = open('network_page.html.in', encoding='utf-8').read().replace('/*DATA*/', data)
 open('../units-network.html', 'w', encoding='utf-8').write(page)
