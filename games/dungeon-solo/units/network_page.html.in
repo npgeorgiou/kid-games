@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Monster ideas: interactions</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--bg:#f6f6f3;--fg:#1f2328;--mut:#6b7280;--ln:#d9dbe0;--card:#fff;--chip:#eef0f3}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column}
+#tabs{display:flex;gap:4px;padding:6px 8px;overflow-x:auto;flex:none}
+#tabs button{flex:none;border:1px solid var(--ln);background:var(--card);padding:4px 10px;border-radius:6px;cursor:pointer;text-transform:capitalize}
+#tabs button.on{background:var(--fg);color:var(--card)}
+#main{flex:1;display:flex;min-height:0}#graph{flex:1;position:relative;background:var(--card);border-top:1px solid var(--ln)}
+svg{width:100%;height:100%;display:block}
+#legend{position:absolute;left:8px;top:8px;background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;font-size:12px;max-height:94%;overflow:auto}
+#legend div{display:flex;gap:6px;align-items:center;padding:1px 4px;cursor:pointer;border-radius:4px}#legend div:hover{background:var(--chip)}#legend .off{opacity:.35;text-decoration:line-through}
+#side{width:380px;overflow:auto;padding:10px 12px;border-left:1px solid var(--ln);border-top:1px solid var(--ln);font-size:13px;line-height:1.45}
+#side h2{font-size:16px;margin:0 0 4px}#side .m{color:var(--mut)}#side li{margin:2px 0}.ok{color:#15803d}.no{color:#b91c1c}
+text{font-size:11px;pointer-events:none}.node{cursor:pointer}
+</style></head><body><div id="tabs"></div><div id="main"><div id="graph"><svg id="svg"></svg><div id="legend"></div></div><div id="side"></div></div>
+<script>
+const DATA=/*DATA*/;
+const U=Object.fromEntries(DATA.units.map(u=>[u.id,u])),fams=[...new Set(DATA.units.map(u=>u.fam))];
+const kinds=[...new Set(DATA.edges.map(e=>e.k))].sort();
+const pal=['#2563eb','#dc2626','#16a34a','#d97706','#7c3aed','#0891b2','#db2777','#65a30d','#9333ea','#ea580c','#0d9488','#4b5563','#be185d','#1d4ed8','#b45309','#047857','#6d28d9','#0369a1','#a21caf','#84cc16','#e11d48','#0f766e','#a16207','#475569','#c026d3','#15803d','#7e22ce','#c2410c','#334155'];
+const col=Object.fromEntries(kinds.map((k,i)=>[k,k.startsWith('blocks:')?'#000':pal[i%pal.length]]));
+const label=k=>k.startsWith('blocks:')?'STOPS: '+DATA.events[k.slice(7)]:DATA.events[k];
+let tab='all',sel=null,picks=[],off=new Set();
+const $=id=>document.getElementById(id);
+function pos(list){const p={};if(tab==='all'){const R=330;fams.forEach((f,fi)=>{const a0=fi/fams.length*6.2832,cx=500+Math.cos(a0)*R*1.15,cy=380+Math.sin(a0)*R*.95;
+ list.filter(u=>u.fam===f).forEach((u,i,l)=>{const a=i/l.length*6.2832;p[u.id]=[cx+Math.cos(a)*55,cy+Math.sin(a)*55]})})}
+ else list.forEach((u,i)=>{const a=i/list.length*6.2832-1.5708;p[u.id]=[500+Math.cos(a)*280,380+Math.sin(a)*280]});return p}
+function draw(){const list=DATA.units.filter(u=>tab==='all'||u.fam===tab),ids=new Set(list.map(u=>u.id)),p=pos(list);
+ const ed=DATA.edges.filter(e=>ids.has(e.s)&&ids.has(e.t)&&!off.has(e.k));let s='<defs>';
+ kinds.forEach(k=>s+=`<marker id="m${k.replace(/\W/g,'_')}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${col[k]}"/></marker>`);s+='</defs>';
+ const hot=id=>!sel||sel===id;
+ ed.forEach(e=>{const a=p[e.s],b=p[e.t],on=!sel||e.s===sel||e.t===sel;const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,mx=(a[0]+b[0])/2-dy/d*d*.12,my=(a[1]+b[1])/2+dx/d*d*.12;
+  const ex=b[0]-dx/d*14,ey=b[1]-dy/d*14;s+=`<path d="M${a[0]} ${a[1]}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${col[e.k]}" stroke-width="${on?1.8:.6}" opacity="${on?.85:.12}" marker-end="url(#m${e.k.replace(/\W/g,'_')})"${e.k.startsWith('blocks:')?' stroke-dasharray="4 3"':''}/>`});
+ list.forEach(u=>{const q=p[u.id],pk=picks.includes(u.id);s+=`<g class="node" data-id="${u.id}"><circle cx="${q[0]}" cy="${q[1]}" r="${pk?13:9}" fill="${pk?'#facc15':'#fff'}" stroke="${sel===u.id?'#000':'#6b7280'}" stroke-width="${sel===u.id?3:1.5}"/><text x="${q[0]+12}" y="${q[1]+4}">${u.name}${tab==='all'?' ('+u.fam.slice(0,3)+')':''}</text><title>${u.name}: ${u.text}</title></g>`});
+ $('svg').setAttribute('viewBox','-330 0 1330 760');$('svg').innerHTML=s;
+ document.querySelectorAll('.node').forEach(n=>n.onclick=ev=>{const id=n.dataset.id;if(ev.shiftKey){picks=picks.includes(id)?picks.filter(x=>x!==id):[...picks,id].slice(-3)}else sel=sel===id?null:id;draw();side()})}
+const rel=(a,b)=>DATA.edges.filter(e=>(e.s===a&&e.t===b)||(e.s===b&&e.t===a));
+function side(){let h='';if(sel){const u=U[sel],out=DATA.edges.filter(e=>e.s===sel),inn=DATA.edges.filter(e=>e.t===sel);
+ const L=(l,f)=>l.length?'<ul>'+l.map(e=>`<li>${U[f(e)].name} <span class="m">(${U[f(e)].fam}) — ${label(e.k)}</span></li>`).join('')+'</ul>':'<div class="m">none</div>';
+ h+=`<h2>${u.name} <span class="m">${u.fam}</span></h2><p>${u.text}</p><b>Gives to</b>${L(out,e=>e.t)}<b>Gets from</b>${L(inn,e=>e.s)}`}
+ else h+='<h2>Click a dot</h2><p class="m">Arrow A → B: what A does is what B waits for. Dashed black: A stops what B does. Click a legend line to hide that kind. Shift-click up to 3 dots to test a trio.</p>';
+ if(picks.length>1){h+='<h2>Trio check</h2><ul>';for(let i=0;i<picks.length;i++)for(let j=i+1;j<picks.length;j++){const r=rel(picks[i],picks[j]);h+=`<li>${U[picks[i]].name} – ${U[picks[j]].name}: ${r.length?'<span class="ok">'+[...new Set(r.map(e=>label(e.k)))].join('; ')+'</span>':'<span class="no">no link</span>'}</li>`}h+='</ul>'}
+ $('side').innerHTML=h}
+function legend(){$('legend').innerHTML='<b>Lines</b>'+kinds.map(k=>`<div data-k="${k}" class="${off.has(k)?'off':''}"><span style="color:${col[k]}">━</span>${label(k)}</div>`).join('');
+ document.querySelectorAll('#legend div').forEach(d=>d.onclick=()=>{const k=d.dataset.k;off.has(k)?off.delete(k):off.add(k);legend();draw()})}
+$('tabs').innerHTML=['all',...fams].map(f=>`<button data-t="${f}">${f}</button>`).join('');
+function tabs(){document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.onclick=()=>{tab=b.dataset.t;sel=null;tabs();draw();side()}})}
+tabs();legend();draw();side();
+</script></body></html>
