@@ -43,13 +43,12 @@ Cards read in full (library text), 8 games:
 | faeria | Azarai, Wrath of the Desert | compare | Flying, Charge 2. Gift - Azarai drains 2 Attack from each enemy creature. | a loss of strength for all the foes | Crusher: the hero's fists lower in one place |
 
 Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
-- Knockback: when it hits the hero, the hero's tile swaps places with the tile on the opposite side from it. Envybaer, Hammond (an enemy moved by a hit).
-- Pinner: while the hero stands on a corner tile, its hit goes through the hero's armor. Envybaer (the corner), Vlodimir von Everec (armor and power).
-- Crusher: while the hero stands in the middle, the hero's fists are 1 lower in the fight with it. Azarai, Medusa.
 - Anvil: while the hero stands on a tile touching it, he takes 1 more from every hit. Hammond (an enemy moved by a hit), Vlodimir von Everec.
-- Squeeze: while the hero stands in the middle tile and all four tiles touching him are monsters, he takes 1 each time passes. Sidewinder Fist (a hit on the touching tile), Lacerate.
-- Substitution: when the hero hits it and it survives, it swaps places with the monster touching it on the opposite side from the hero. Substitution, Chaos Elemental.
 - Cornerstone: while the hero stands on a corner tile, he takes 1 each time he hits a monster. Envybaer (the corner), Vlodimir von Everec.
 - Ambusher: while the hero stands on an edge tile touching it, the hero takes 1 each time time passes. Sidewinder Fist (a hit on the touching tile), Lacerate.
-- Eddy: each time passes, the hero's tile swaps places with a tile touching it in its row. Chaos Elemental (moves things).
-- Crossfire: when two tiles swap, the hero takes 1. Substitution, Sidewinder Fist (a swap that hurts).
+- Wedge: while the hero stands in a corner, his fists are 1 less. Lacerate, Azarai.
+- Slingshot: when the hero steps out of a corner, he takes 1. Sidewinder Fist, Transia.
+- Pit: when the hero steps onto a corner tile, he takes 1. Chaos Elemental, Transia.
+- Boulder: each time passes while the hero stands on an edge, it gains 1 strength, up to 3. Envybaer, Sidewinder Fist.
+- Corner boss: it has 2 more strength while the hero stands in a corner. Medusa, Lady Deathstrike.
+- Edge rider: when it hits the hero on an edge tile, he loses 1 armor more. Sidewinder Fist, Absorbing Varmints.

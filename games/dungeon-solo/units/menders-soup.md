@@ -58,11 +58,10 @@ Cards read in full (library text), 9 games:
 Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
 - Sister: touching monsters heal 1 each time time passes. Heal: Haern Caduch, Frog, Temple of Time.
 - Unyielding: survives its first deadly hit with 1 heart. Cheat death: Convincing Clash, Legion of the Severed.
-- Drinker: the damage it deals heals it by the same amount. Lifesteal (kernel concept of the Menders): Immortal Trade, Morsel Excavator, Hairy Chestnuts.
-- Brightheart: +1 strength each time any monster is healed. Lightchaser, Stargazer.
-- Salt: while it is alive, each time a monster is healed the hero takes 1 damage. Link heal + ping; Lucent Beam.
 - Tidewatcher: heals fully when the hero steps onto a tile that is not a monster. Suntide Maiden, Moebius.
 - Warder: when a touching monster would take a deadly hit, the hit is cancelled and this monster dies instead. Divine Guardian.
-- Pilgrim: each time the hero gains gold, each wounded monster heals 1. Bloody Idol; links ping + resource_gain and permanent_growth + resource_gain.
-- Midwife: when it dies, each touching monster is healed to full. Fountain of Youth, Wish.
-- Shared meal: when the hero is healed, this monster is healed the same amount. Wish, Fountain of Youth.
+- Burrower: when the hero's fist hits it and leaves it alive, it is healed to full. Sand Burrower.
+- Suntide: each time passes it is healed to full. Suntide Maiden, Moebius.
+- Bitter herb: each time the hero gains hearts, he takes 1. Broadbacked Protector, Take Heart.
+- Salt sister: when it hits the hero, he gets no healing until time has passed 3 times. Broadbacked Protector, Stargazer.
+- Stitch: when the hero steps onto a tile touching it, it is healed to full. Haern Caduch, Restore.

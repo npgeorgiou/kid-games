@@ -23,6 +23,7 @@ text{pointer-events:none;font-weight:700;paint-order:stroke;stroke:#fff;stroke-l
 </style></head><body><div id="tabs"></div><div id="main"><div id="legend"></div><div id="graph"><svg id="svg"></svg></div><div id="side"></div></div>
 <script>
 const DATA=/*DATA*/;
+const L=DATA.lab&&DATA.lab.units?DATA.lab:{units:{},triads:[],heroes:[]},HN=L.heroes;
 const U=Object.fromEntries(DATA.units.map(u=>[u.id,u])),fams=[...new Set(DATA.units.map(u=>u.fam))];
 const FC=['#2563eb','#dc2626','#15803d','#d97706','#7c3aed','#0891b2','#db2777','#4d7c0f','#9333ea','#c2410c','#0f766e'];
 const fcol=Object.fromEntries(fams.map((f,i)=>[f,FC[i%FC.length]]));
@@ -30,7 +31,7 @@ const kinds=[...new Set(DATA.edges.filter(e=>e.k!=='combo').map(e=>e.k))].sort((
 const pal=['#2563eb','#dc2626','#16a34a','#d97706','#7c3aed','#0891b2','#db2777','#65a30d','#9333ea','#ea580c','#0d9488','#4b5563','#be185d','#1d4ed8','#b45309','#047857','#6d28d9','#0369a1','#a21caf','#84cc16','#e11d48','#0f766e','#a16207','#475569','#c026d3','#15803d','#7e22ce','#c2410c','#334155'];
 function label(k){return k==='combo'?'Combo':k.startsWith('blocks:')?'stops: '+DATA.events[k.slice(7)]:DATA.events[k]}
 const col=k=>k==='combo'?'#111':k.startsWith('blocks:')?'#555':pal[kinds.indexOf(k)%pal.length];
-const hideEvents=()=>new Set(kinds);let tab='all',sel=null,picks=[],off=hideEvents(),vb=null,drag=null;
+const hideEvents=()=>new Set(kinds);let tab='all',sel=null,picks=[],hl=[],off=hideEvents(),vb=null,drag=null;
 const $=id=>document.getElementById(id),mid=k=>'m'+k.replace(/\W/g,'_');
 function pos(list){const p={};if(tab==='all'){fams.forEach((f,fi)=>{const a0=fi/fams.length*6.2832-1.5708,cx=Math.cos(a0)*720,cy=Math.sin(a0)*470;
  list.filter(u=>u.fam===f).forEach((u,i,l)=>{const a=i/l.length*6.2832-1.5708;p[u.id]=[cx+Math.cos(a)*112,cy+Math.sin(a)*112]})})}
@@ -45,22 +46,27 @@ function draw(){const all=tab==='all',list=DATA.units.filter(u=>all||u.fam===tab
  ed.sort((a,b)=>(a.k==='combo')-(b.k==='combo')).forEach(e=>{const a=p[e.s],b=p[e.t],on=!sel||e.s===sel||e.t===sel,c=e.k==='combo';
   const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,mx=(a[0]+b[0])/2-dy/d*d*.14,my=(a[1]+b[1])/2+dx/d*d*.14,ex=b[0]-dx/d*(R+3),ey=b[1]-dy/d*(R+3);
   s+=`<path d="M${a[0]} ${a[1]}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${col(e.k)}" stroke-width="${c?(on?5:2):(on?2.6:1)}" opacity="${on?(c?.9:.8):.1}" marker-end="url(#${mid(e.k)})"${e.k.startsWith('blocks:')?' stroke-dasharray="7 5"':''}><title>${U[e.s].name} → ${U[e.t].name}: ${e.t2||label(e.k)}</title></path>`});
+ if(hl.length)hl.forEach((a,i)=>hl.slice(i+1).forEach(b=>{const A=p[a],B=p[b];if(A&&B)s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#facc15" stroke-width="9" stroke-linecap="round" opacity=".85"><title>${U[a].name} – ${U[b].name}</title></line>`}));
  list.forEach(u=>{const q=p[u.id],pk=picks.includes(u.id),ang=Math.atan2(q[1]-(all?0:0),q[0]),left=Math.cos(Math.atan2(q[1],q[0]))<-.2,anchor=all?'middle':(left?'end':'start');
   const tx=all?q[0]:q[0]+(left?-1:1)*(R+8),ty=all?q[1]+R+16:q[1]+6;
-  s+=`<g class="node" data-id="${u.id}"><circle cx="${q[0]}" cy="${q[1]}" r="${pk?R+5:R}" fill="${fcol[u.fam]}" stroke="${pk?'#facc15':sel===u.id?'#000':'#fff'}" stroke-width="${pk||sel===u.id?5:3}"/><text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${FS}" stroke-width="5" fill="${sel===u.id?'#000':'#1d2127'}">${u.name}</text><title>${u.name}: ${u.ability}</title></g>`});
+  s+=`<g class="node" data-id="${u.id}" opacity="${hl.length&&!hl.includes(u.id)?.18:L.units[u.id]&&L.units[u.id].verdict!=='pass'?.3:1}"><circle cx="${q[0]}" cy="${q[1]}" r="${pk?R+5:R}" fill="${fcol[u.fam]}" stroke="${pk?'#facc15':sel===u.id?'#000':'#fff'}" stroke-width="${pk||sel===u.id?5:3}"/><text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${FS}" stroke-width="5" fill="${sel===u.id?'#000':'#1d2127'}">${u.name}</text><title>${u.name}: ${u.ability}</title></g>`});
  if(all)fams.forEach((f,fi)=>{const a0=fi/fams.length*6.2832-1.5708;s+=`<text x="${Math.cos(a0)*720}" y="${Math.sin(a0)*470+7}" text-anchor="middle" font-size="30" fill="${fcol[f]}" style="text-transform:capitalize;stroke-width:7">${f}</text>`});
  $('svg').innerHTML=s;setVB();
- document.querySelectorAll('.node').forEach(n=>n.onclick=ev=>{if(moved)return;const id=n.dataset.id;if(ev.shiftKey){picks=picks.includes(id)?picks.filter(x=>x!==id):[...picks,id].slice(-3)}else sel=sel===id?null:id;draw();side();legend()})}
+ document.querySelectorAll('.node').forEach(n=>n.onclick=ev=>{if(moved)return;const id=n.dataset.id;hl=[];if(ev.shiftKey){picks=picks.includes(id)?picks.filter(x=>x!==id):[...picks,id].slice(-3)}else sel=sel===id?null:id;draw();side();legend()})}
 const rel=(a,b)=>DATA.edges.filter(e=>(e.s===a&&e.t===b)||(e.s===b&&e.t===a));
 const nm=id=>`<span class="who" style="color:${fcol[U[id].fam]}">${U[id].name}</span>`;
+const VW={pass:'passes',rule:'fails the rules',harm:'does not harm',help:'helps the hero',weak:'does not harm',strong:'too strong'};
+const vd=u=>{const v=L.units[u.id];if(!v)return'';let h='<h2 style="margin-top:14px">Lab verdict</h2>';if(v.verdict==='rule')return h+`<p class="no">Fails the rules (${v.rule}): ${v.why}</p>`;h+=`<p class="${v.verdict==='pass'?'ok':'no'}">${v.verdict==='pass'?'Passes':'Fails'} the solo test. ${v.why||''}</p><p class="m">Best body ${v.body.life} hearts, strength ${v.body.str}. Heroes harmed: ${v.harmed} of 10. Mean harm ${v.mean} (bar ${L.bar}). Hero wins ${Math.round(v.winU*100)}% vs ${Math.round(v.winV*100)}% with plain monsters.</p>`;const tr=L.triads.filter(t=>t.ids.includes(u.id)).slice(0,3);if(tr.length)h+='<p class="m">Best triads: '+tr.map(t=>t.ids.map(i=>U[i].name).join(' + ')+' ('+t.mean+')').join('; ')+'</p>';return h};
+const showTriad=k=>{const t=L.triads[k];tab=t.ids[0].split(':')[0];sel=null;picks=[...t.ids];hl=[...t.ids];off=new Set(['x']);vb=view();tabs();legend();draw();side()};
+const triadList=()=>{if(!L.triads.length)return'';const ok=L.triads.map((x,k)=>[x,k]).filter(y=>y[0].pass&&(tab==='all'||y[0].fam===tab)),t=ok.slice(0,40);return `<h2 style="margin-top:18px">Passable triads${tab==='all'?'':' of '+tab} (${ok.length}, best 40 shown)</h2><p class="m">Click a triad to see its 3 dots joined. Ranked by mean harm to the hero versus plain monsters, all 10 heroes. Synergy = triad harm minus the average of its three solo harms.</p>`+t.map(([x,k])=>`<button class="tri" data-k="${k}" style="display:block;width:100%;text-align:left;margin:3px 0;padding:5px 7px;border:1px solid #ccc;border-radius:6px;background:${hl.join()===x.ids.join()?'#fef08a':'#fff'};cursor:pointer;font:inherit">${x.ids.map(nm).join(' + ')}<br><span class="m">harm ${x.mean}, synergy ${x.synergy}, heroes harmed ${x.harmed}/10</span></button>`).join('')};
 function side(){let h='';if(sel){const u=U[sel],out=DATA.edges.filter(e=>e.s===sel),inn=DATA.edges.filter(e=>e.t===sel);
  const cb=(l,f)=>{const c=l.filter(e=>e.k==='combo');return c.length?'<ul>'+c.map(e=>`<li>${nm(f(e))} — ${e.t2}</li>`).join('')+'</ul>':'<div class="m">none</div>'};
  const ev=(l,f)=>{const c=l.filter(e=>e.k!=='combo');return c.length?'<ul>'+c.map(e=>`<li>${nm(f(e))} <span class="m">${label(e.k)}</span></li>`).join('')+'</ul>':'<div class="m">none</div>'};
- h+=`<h2 style="color:${fcol[u.fam]}">${u.name}</h2><div class="m" style="text-transform:capitalize">${u.fam}</div><p>${u.ability}</p>
+ h+=`<h2 style="color:${fcol[u.fam]}">${u.name}</h2><div class="m" style="text-transform:capitalize">${u.fam}</div><p>${u.ability}</p>${vd(u)}
  <h4>Combos it gives</h4>${cb(out,e=>e.t)}<h4>Combos it gets</h4>${cb(inn,e=>e.s)}<h4>Other links: it feeds</h4>${ev(out,e=>e.t)}<h4>Other links: it waits for</h4>${ev(inn,e=>e.s)}`}
- else h+='<h2>Click a dot</h2><p class="m">Thick black arrow: a written combo, A does something for B. Thin coloured arrow: what A does is what B waits for. Dashed grey: A stops what B does. Click a legend line to hide it. Shift-click up to 3 dots to test a trio. Scroll to zoom, drag to move.</p>';
+ else h+='<h2>Click a dot</h2><p class="m">Thick black arrow: a written combo, A does something for B. Thin coloured arrow: what A does is what B waits for. Dashed grey: A stops what B does. Click a legend line to hide it. Shift-click up to 3 dots to test a trio. Scroll to zoom, drag to move. Faded dots failed the lab tests.</p>'+triadList();
  if(picks.length>1){h+='<h2 style="margin-top:18px">Trio check</h2><ul>';for(let i=0;i<picks.length;i++)for(let j=i+1;j<picks.length;j++){const r=rel(picks[i],picks[j]);h+=`<li>${nm(picks[i])} – ${nm(picks[j])}: ${r.length?'<span class="ok">'+[...new Set(r.map(e=>e.t2||label(e.k)))].join('; ')+'</span>':'<span class="no">no link</span>'}</li>`}h+='</ul>'}
- $('side').innerHTML=h}
+ $('side').innerHTML=h;document.querySelectorAll('.tri').forEach(b=>b.onclick=()=>showTriad(+b.dataset.k))}
 function legend(){const ed=visible(),cnt=k=>ed.filter(e=>e.k===k).length;
  const item=k=>cnt(k)?`<div class="lg ${off.has(k)?'off':''}" data-k="${k}"><span class="sw ${k.startsWith('blocks:')?'dash':''}" style="border-color:${col(k)}"></span><span class="tx">${label(k)}</span><span class="n">${cnt(k)}</span></div>`:'';
  const all=[...kinds,'combo'].filter(cnt);
@@ -68,7 +74,7 @@ function legend(){const ed=visible(),cnt=k=>ed.filter(e=>e.k===k).length;
  document.querySelectorAll('.lg').forEach(d=>d.onclick=()=>{const k=d.dataset.k;off.has(k)?off.delete(k):off.add(k);legend();draw()});
  $('a1').onclick=()=>{off=new Set(['x']);legend();draw()};$('a0').onclick=()=>{off=new Set(all);legend();draw()}}
 $('tabs').innerHTML=['all',...fams].map(f=>`<button data-t="${f}">${f}</button>`).join('');
-function tabs(){document.querySelectorAll('#tabs button').forEach(b=>{const t=b.dataset.t,on=t===tab;b.classList.toggle('on',on);b.style.background=on?(t==='all'?'#1d2127':fcol[t]):'';b.style.borderColor=on?'transparent':fcol[t]||'';b.onclick=()=>{tab=t;sel=null;picks=[];off=t==='all'?hideEvents():new Set(['x']);vb=view();tabs();legend();draw();side()}})}
+function tabs(){document.querySelectorAll('#tabs button').forEach(b=>{const t=b.dataset.t,on=t===tab;b.classList.toggle('on',on);b.style.background=on?(t==='all'?'#1d2127':fcol[t]):'';b.style.borderColor=on?'transparent':fcol[t]||'';b.onclick=()=>{tab=t;sel=null;picks=[];hl=[];off=t==='all'?hideEvents():new Set(['x']);vb=view();tabs();legend();draw();side()}})}
 let moved=false;const sv=$('svg');
 sv.addEventListener('wheel',ev=>{ev.preventDefault();const r=sv.getBoundingClientRect(),k=ev.deltaY>0?1.15:1/1.15,px=(ev.clientX-r.left)/r.width,py=(ev.clientY-r.top)/r.height,[x,y,w,h]=vb,nw=w*k,nh=h*k;vb=[x+(w-nw)*px,y+(h-nh)*py,nw,nh];setVB()},{passive:false});
 sv.addEventListener('mousedown',ev=>{drag=[ev.clientX,ev.clientY,...vb];moved=false});

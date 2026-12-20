@@ -48,10 +48,8 @@ Ten units (each one ability; all different in essence):
 - Stinger: the hero's fists are 1 less while it is alive. Desert Duel, Erastin, Forced Contamination.
 - Rust: the hero's armor is 1 less while it is alive. Kikimore Worker (armor is a thing others lose).
 - Poisoner: when it hits the hero, he takes 1 each time passes for the next 3 times. Fangs of the Empire, Cockatrice, Hammond (a bleed with a set length).
-- Spore: when it dies, the hero takes 1 more damage from every monster hit until the level ends. The List (Vulnerable). A kill that has a price.
-- Wilt: fireballs and knives deal 1 less damage while it is alive. Energy Siphon, Urchin Spines (Spell Weakness).
 - Envy: its strength is 1 for each item the hero owns, at most 5. Wharf Rat (grows with what the enemy has done).
 - Frail: armor tiles give the hero 1 less armor while it is alive. Turnip (names Frail), Blind+ (weak on everyone).
-- Tangle: a step onto a tile touching it counts as two times passing. Dancing Blade (end-of-turn damage) and Jotunheim (end-of-turn effects) as the clock source.
 - Twin: when it hits the hero, it hits twice (each counts, so armor stops both). Pelt Lice (Double Strike).
 - Burr: each time the hero steps onto a tile touching it, his armor is 1 less. Kikimore Worker (armor is a thing others lose).
+- Fangs: when the hero steps onto a tile touching it, he takes 1 each time passes for the next 2 times. Fangs of the Empire.

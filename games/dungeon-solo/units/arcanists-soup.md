@@ -53,12 +53,12 @@ Cards read in full (library text), 10 games:
 
 Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
 - Lector: while it is alive, the hero's active does nothing (a tap still counts as used). Silence: Hush, Stoic Protectors, Aguara.
-- Scribe: has the ability of the touching monster with the most strength. Copy: Prodigy, Mystique, Slave Hunter.
-- Apprentice: every number in the ability of a touching monster is 1 higher (an aura +1 becomes +2, a heal of 1 heals 2). Spell power: Molluscmage, Crypt Builder, Bluetip Scorpion.
-- Bellringer: a trigger of a touching monster fires twice (a death effect, a heal, a gain on a hit). Repeat: Valhalla, Doctor Mia, Syanna.
-- Siphon: each time the hero uses a fireball or knife, each monster touching it is healed 2. Energy Siphon, Lucent Beam.
 - Backlash: while it is alive, each fireball or knife the hero uses costs him 1 heart. Faulty Blasting Sigil (double damage, but it costs more).
-- Counterspell: a fireball or knife used on it is struck back: the hero takes its strength. Desert Duel (an ally and an enemy strike each other).
 - Censor: while it is alive, the hero's items give no bonus. Silence of lasting effects: Ghost, Ironclad, Tethermancer.
-- Retort: each time the hero uses a fireball or knife, the monster touching its target hits him for 1. Desert Duel (an ally and an enemy strike each other).
-- Drought: a shrine tile does not give the hero his active back while it is alive. Isle of Silence (a rule switched off), Hush.
+- Redactor: while it touches the hero's tile, his fists are 1 less. Cross out: Ghost, Hush.
+- Stage whisper: when the hero steps onto a tile touching it, he takes 1. Silence on arrival: Blinded Mystic, Hush.
+- Annotator: each time passes while it touches the hero's tile, he loses 1 armor. Disable by touch: Stoic Protectors.
+- Reciter: when it hits the hero, he takes 1 more. Repeat a trigger: Valhalla, Transcendimp.
+- Ghost: while it touches the hero's tile, his passive does nothing. Ghost, Isle of Silence.
+- Gagger: when the hero's fist hits it, his passive does nothing until time has passed 3 times. Silence: Hush, Stoic Protectors.
+- Chorus: its strength doubles once time has passed 4 times since it came. Repeat after a delay: Valhalla.

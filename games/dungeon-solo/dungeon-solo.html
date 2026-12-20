@@ -278,7 +278,7 @@ function fire(cell) {
 // SECTION: PICTURES -- everything drawn
 const canvas = document.querySelector('canvas'), g = canvas.getContext('2d');
 const H = 980, CELL = 296, GAP = 16, TOP = 24, SLOT = 168, COLUMN = 30, LEFT = COLUMN + SLOT + 30, SIDE = LEFT + 3 * CELL + 2 * GAP + 30, W = SIDE + 360;
-// one column of slots, abilities and items together: the hero's passive, his active, then three items
+// one column of slots, all items: the hero's passive item and active item (his abilities, always held), then three more item slots, empty on level 1
 const SLOTS = [...Array(5).keys()].map(k => ({x: COLUMN + SLOT / 2, y: TOP + SLOT / 2 + k * (SLOT + 20)}));
 const [PASSIVE, ACTIVE, ...ITEMS] = SLOTS;
 const AGAIN_AT = {x: SIDE + 170, y: 400};
@@ -444,7 +444,7 @@ const GIVERS = ['drummer', 'bearer', 'skirmisher', 'quartermaster'];   // the mo
 // what a blast is about to take, or is taking
 const blows = () => anim?.event.type === 'blast' ? anim.event.hits : tip()?.hits || [];
 function tip() {
-  if (hoverSlot && !anim) return {tile: null, name: hoverSlot === 'passive' ? 'Passive' : 'Active', text: HEROES[shown.who][hoverSlot], arrows: []};
+  if (hoverSlot && !anim) return {tile: null, name: hoverSlot === 'passive' ? 'Passive item' : 'Active item', text: HEROES[shown.who][hoverSlot], arrows: []};
   if (hover === null || anim || !shown.tiles[hover]) return null;
   const t = shown.tiles[hover], [name, text] = ABILITIES[t.kind];
   if (t.kind in BLASTS) {

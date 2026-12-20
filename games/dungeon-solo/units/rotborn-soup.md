@@ -47,8 +47,7 @@ Ten units (each one ability; all different in essence):
 - Avenger: when a touching monster dies, it hits the hero at once for its strength. She-Troll of Vergen.
 - Scab: its hit deals damage equal to the hearts it is missing, at least 1. Possessed Ursus (stronger after damage), Cithria.
 - Frenzy: its strength is doubled while it has 1 heart. Possessed Ursus (double after damage), Cithria.
-- Blight: when a monster dies, the hero cannot be healed until time has passed twice. Morsel-Made (Hunger), Hush.
-- Finisher: its hit deals double damage while the hero has fewer hearts than its strength. Devourer of the Depths, Wharf Rat.
 - Wake: when a monster dies, the hero loses 1 armor. Gremlin Horn (a price on every death).
-- Fuse: strength 5, and it dies at once when a touching monster dies. Cow Carcass (Doomed, destroys itself).
 - Bonecrier: each time a monster dies, the hero takes 1. Gremlin Horn (a price on every death).
+- Ursus: when the hero's fist hits it and leaves it alive, its strength doubles, up to 6 more. Possessed Ursus.
+- Scavenger: its strength is the hearts the hero has lost, at least 1. Wharf Rat, Soul Grimwar.

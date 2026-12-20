@@ -49,12 +49,11 @@ Cards read in full (library text), 6 games:
 
 Ten units (kept apart; the owner picks 3). Legion keeps to strength, counting the family and what is present; defence, healing and death belong to other families (owner).
 - Gang-up: when the hero steps onto a tile, each other monster touching that tile hits him for 1. Wolf Pack, Goliath (strength from the crowd).
-- Quick: when the hero steps onto it, it hits him before his hit. Scroll Bandit (Backstab).
-- Mass: its hit deals damage equal to the number of monsters touching it. Wolf Pack, Goliath (strength from what is around).
-- Pincer: the hero takes 1 extra damage when he fights a monster that has monsters touching it on two opposite sides. Wolf Pack, Sunstrike (rows and columns).
 - Opportunist: when the hero steps onto a tile that is not a monster and touches it, it hits him. Dancing Blade (hits all adjacent enemies).
-- Last stand: when the hero kills it, it still hits him once. Gnasher (Dying Wish damage).
 - Sentry: when the hero steps onto a tile in its row, it hits him. Boomstick Officers (damage to the closest enemy in line), Lacerate.
 - Skirmisher: when the hero hits a monster touching it, it hits the hero for 1. Red Synja, Earth Sister Taygete.
 - Rank: its hit deals 1 more for each other monster in its row or column. Wolf Pack, Sunstrike (rows and columns).
 - Pursuit: when the hero steps away from a tile touching it, it hits him for 1. Fire (damage as a unit moves on).
+- Horn: the monsters touching it have 2 more strength. Kobold Barracks, Commander's Horn.
+- Lone wolf: it has 3 more strength while no monster touches it. Atlantis.
+- Remembrance: each time any monster dies it gains 1 strength, up to 3. Remembrance, Memories of the Melted.

@@ -17,45 +17,47 @@ EVENTS = {
 # family file -> {unit: (emits, reads, blocks)}
 D = {
 'arcanists': {
- 'Lector': ('', 'active', ''), 'Scribe': ('', 'aura trigger ability', ''), 'Apprentice': ('', 'aura trigger', ''),
- 'Bellringer': ('', 'trigger', ''), 'Siphon': ('heal', 'tools', ''), 'Backlash': ('herodmg', 'tools', ''),
- 'Counterspell': ('herodmg', 'tools', ''), 'Censor': ('', '', ''), 'Retort': ('hithero', 'tools', ''), 'Drought': ('', '', '')},
+ 'Lector': ('', 'active', ''), 'Backlash': ('herodmg', 'tools', ''), 'Censor': ('', '', ''), 'Redactor': ('herofists', '', ''),
+ 'Stage whisper': ('herodmg', 'near', ''), 'Annotator': ('heroarmor', 'time', ''), 'Reciter': ('herodmg', 'hithero', ''), 'Ghost': ('', '', ''),
+ 'Gagger': ('', 'hit', ''), 'Chorus': ('str', 'time', '')},
 'menders': {
- 'Sister': ('heal aura', 'time', ''), 'Unyielding': ('', 'hit', ''), 'Drinker': ('heal', 'hithero', ''), 'Brightheart': ('str', 'heal', ''),
- 'Salt': ('herodmg', 'heal', ''), 'Tidewatcher': ('heal', 'step', ''), 'Warder': ('death', 'hit', ''), 'Pilgrim': ('heal', 'gold', ''),
- 'Midwife': ('heal trigger', 'death', ''), 'Shared meal': ('', 'heal', '')},
+ 'Sister': ('heal aura', 'time', ''), 'Unyielding': ('', 'hit', ''), 'Tidewatcher': ('heal', 'step', ''), 'Warder': ('death', 'hit', ''),
+ 'Burrower': ('heal', 'hit', ''), 'Suntide': ('heal', 'time', ''), 'Bitter herb': ('herodmg', 'heal', ''), 'Salt sister': ('', 'hithero', ''),
+ 'Stitch': ('heal', 'near', '')},
 'legion': {
- 'Gang-up': ('herodmg', 'step', ''), 'Quick': ('hithero', 'hit', ''), 'Mass': ('hithero', 'touch', ''), 'Pincer': ('herodmg', 'hit', ''),
- 'Opportunist': ('hithero', 'step', ''), 'Last stand': ('hithero', 'kill', ''), 'Sentry': ('hithero', 'step', ''), 'Skirmisher': ('hithero', 'hit', ''),
- 'Rank': ('hithero', 'where', ''), 'Pursuit': ('hithero', 'step', '')},
+ 'Gang-up': ('herodmg', 'step', ''), 'Opportunist': ('hithero', 'step', ''), 'Sentry': ('hithero', 'step', ''), 'Skirmisher': ('hithero', 'hit', ''),
+ 'Rank': ('hithero', 'where', ''), 'Pursuit': ('hithero', 'step', ''), 'Horn': ('str aura', '', ''), 'Lone wolf': ('str', '', ''),
+ 'Remembrance': ('str', 'death', '')},
 'bastion': {
- 'Thorn': ('herodmg', 'hit', ''), 'Shield pusher': ('', 'wound', ''), 'Spikes': ('herodmg', 'hit', ''), 'Guard': ('armor aura', 'time', ''),
- 'Anchor': ('', '', 'swap'), 'Bulwark': ('', 'tools', ''), 'Aegis': ('str', 'armor', ''), 'Pillar': ('', '', ''),
- 'Gatekeeper': ('', 'step', ''), 'Hammer': ('', '', '')},
+ 'Thorn': ('herodmg', 'hit', ''), 'Spikes': ('herodmg', 'hit', ''), 'Guard': ('armor aura', 'time', ''), 'Hammer': ('', '', ''),
+ 'Tower shield': ('str', '', ''), 'Barrier': ('', '', ''), 'Shell': ('', 'time', ''), 'Breaker': ('heroarmor', 'hithero', ''),
+ 'Iron maiden': ('str', '', ''), 'Spiked collar': ('heroarmor', 'hit', '')},
 'ascendants': {
- 'Penance': ('herodmg', 'kill', ''), 'Fumes': ('herodmg', 'step', ''), 'Veil': ('', 'tools', ''), 'Ripen': ('', 'time', ''), 'Mantle': ('', '', ''),
- 'Tithe': ('str', 'gold', ''), 'Aerial': ('', 'tools', ''), 'Tempered': ('', 'wound', ''), 'Shrine': ('', '', 'gold'), 'Cloister': ('', 'where', '')},
+ 'Penance': ('herodmg', 'kill', ''), 'Veil': ('', 'tools', ''), 'Ripen': ('', 'time', ''), 'Mantle': ('', '', ''),
+ 'Cloister': ('', 'where', ''), 'Giago': ('str', 'hit', ''), 'Redsteel': ('str', 'hithero', ''), 'Siege': ('str', 'hithero', ''),
+ 'Lightchaser': ('str', 'heal', '')},
 'collision': {
- 'Knockback': ('swap', 'hithero', ''), 'Pinner': ('', 'where', ''), 'Crusher': ('herofists', 'where', ''), 'Anvil': ('herodmg', 'near', ''),
- 'Squeeze': ('herodmg', 'where time', ''), 'Substitution': ('swap', 'hit', ''), 'Cornerstone': ('herodmg', 'where hit', ''), 'Ambusher': ('herodmg', 'where time', ''),
- 'Eddy': ('swap', 'time', ''), 'Crossfire': ('herodmg', 'swap', '')},
+ 'Anvil': ('herodmg', 'near', ''), 'Cornerstone': ('herodmg', 'where hit', ''), 'Ambusher': ('herodmg', 'where time', ''), 'Wedge': ('herofists', '', ''),
+ 'Slingshot': ('herodmg', 'step', ''), 'Pit': ('herodmg', 'step', ''), 'Boulder': ('str', 'time', ''), 'Corner boss': ('str', '', ''),
+ 'Edge rider': ('heroarmor', 'hithero', '')},
 'thieves': {
- 'Pickpocket': ('', '', ''), 'Cutpurse': ('gold', 'hithero', ''), 'Mimic': ('str', 'herofists', ''), 'Tollkeeper': ('gold', 'near', ''),
- 'Fence': ('gold', '', ''), 'Hoarder': ('', 'gold', ''), 'Skim': ('gold', 'where', ''), 'Sneak': ('', 'hithero', ''),
- 'Looter': ('gold', 'death', ''), 'Embezzler': ('gold', 'kill', '')},
+ 'Pickpocket': ('', '', ''), 'Mimic': ('str', 'herofists', ''), 'Tollkeeper': ('gold', 'near', ''), 'Sneak': ('', 'hithero', ''),
+ 'Impostor': ('str', '', ''), 'Loaded dice': ('', 'hithero', ''), 'Bandit': ('herofists', 'hithero', ''), 'Informant': ('str', 'near', ''),
+ 'Shoplifter': ('herofists', 'near', '')},
 'rotborn': {
  'Primordium': ('str hearts', 'death', ''), 'Furnace': ('death str', 'time wound', ''), 'Avenger': ('hithero', 'death', ''), 'Scab': ('hithero', 'wound', ''),
- 'Frenzy': ('str', 'wound', ''), 'Blight': ('', 'death', 'heal'), 'Finisher': ('', 'herohearts', ''), 'Wake': ('heroarmor', 'death', ''),
- 'Fuse': ('death', 'death', ''), 'Bonecrier': ('herodmg', 'death', '')},
+ 'Frenzy': ('str', 'wound', ''), 'Wake': ('heroarmor', 'death', ''), 'Bonecrier': ('herodmg', 'death', ''), 'Ursus': ('str', 'hit', ''),
+ 'Scavenger': ('str', '', '')},
 'reedstalkers': {
- 'Stinger': ('herofists', '', ''), 'Rust': ('heroarmor', '', ''), 'Poisoner': ('herodmg', 'hithero', ''), 'Spore': ('herodmg', 'death', ''),
- 'Wilt': ('', 'tools', ''), 'Envy': ('str', '', ''), 'Frail': ('', '', ''), 'Tangle': ('time', 'step', ''), 'Twin': ('hithero', '', ''), 'Burr': ('heroarmor', 'near', '')},
+ 'Stinger': ('herofists', '', ''), 'Rust': ('heroarmor', '', ''), 'Poisoner': ('herodmg', 'hithero', ''), 'Envy': ('str', '', ''),
+ 'Frail': ('', '', ''), 'Twin': ('hithero', '', ''), 'Burr': ('heroarmor', 'near', ''), 'Fangs': ('herodmg', 'near', '')},
 'frostborn': {
- 'Thaw': ('heal', 'time', ''), 'Numb': ('', '', 'heal'), 'Sleeper': ('str', 'near', ''), 'Slow giant': ('', 'hithero hit', ''), 'Shatter': ('herodmg', 'death', ''),
- 'Floe': ('herofists', '', ''), 'Aloof': ('', 'death', ''), 'Frostbound': ('', '', ''), 'Titan': ('str', 'herofists', ''), 'Rime': ('heroarmor', 'hithero', '')},
+ 'Thaw': ('heal', 'time', ''), 'Hoarfrost': ('str', 'active', ''), 'Hunger': ('herodmg', 'time', ''), 'Whiteout': ('str', 'time', ''),
+ 'Ice crown': ('str', '', '')},
 'growers': {
- 'Rooted': ('', 'touch', ''), 'Snare': ('', '', 'swap'), 'Zealot': ('str', 'near', ''), 'Gall': ('heal', 'hit', ''), 'Kudzu': ('str', 'heroarmor', ''),
- 'Mulch': ('heal', 'death', ''), 'Hive': ('', 'count', ''), 'Provoke': ('', '', ''), 'Thicket': ('', '', 'tools'), 'Pollen': ('str', 'touch', '')},
+ 'Rooted': ('', 'touch', ''), 'Zealot': ('str', 'near', ''), 'Kudzu': ('str', 'heroarmor', ''), 'Hive': ('', 'count', ''),
+ 'Thicket': ('', '', 'tools'), 'Bramble': ('herodmg', 'time', ''), 'Hothouse': ('str', '', ''), 'Seedling': ('hearts', 'time', ''),
+ 'Pavise': ('str aura', '', '')},
 }
 # kinds of effect, shown on the arrow: amplifiers read what other units emit
 AMPLIFY = {'Apprentice': 'aura', 'Bellringer': 'trigger', 'Scribe': 'aura', 'Gloss': 'aura'}
@@ -70,7 +72,7 @@ for f in sorted(glob.glob('*-soup.md')):
         assert name in D[fam], (fam, name)
         e, r, b = D[fam][name]
         units.append({'id': fam + ':' + name, 'fam': fam, 'name': name, 'text': rest, 'ability': rest.split('. ')[0] + '.', 'emits': e.split(), 'reads': r.split(), 'blocks': b.split()})
-assert len(units) == 110 and all(len([u for u in units if u['fam'] == f]) == 10 for f in D)
+assert all(3 <= len([u for u in units if u['fam'] == f]) <= 10 for f in D)
 edges = []
 for a in units:
     for b in units:
@@ -85,7 +87,14 @@ for fam, block in COMBOS.items():
         m = re.match(r'(.+?) > (.+?): (.+)', line)
         edges.append({'s': byname[(fam, m.group(1))], 't': byname[(fam, m.group(2))], 'k': 'combo', 't2': m.group(3)})
 for u in units: u.pop('text')
-data = json.dumps({'units': units, 'edges': edges, 'events': EVENTS}, ensure_ascii=False)
+def key(i):
+    f, n = i.split(':', 1); return f + ':' + re.sub(r'[ -]', '_', n.lower())
+lab = {'units': {}, 'triads': [], 'heroes': []}
+if os.path.exists('lab-results.json'):
+    L = json.load(open('lab-results.json')); back = {key(u['id']): u['id'] for u in units}
+    lab = {'heroes': L['heroes'], 'bar': L['bar'], 'units': {back[k]: v for k, v in L['units'].items() if k in back},
+           'triads': [dict(t, ids=[back[i] for i in t['ids']]) for t in L['triads'] if all(i in back for i in t['ids'])]}
+data = json.dumps({'units': units, 'edges': edges, 'events': EVENTS, 'lab': lab}, ensure_ascii=False)
 page = open('network_page.html.in', encoding='utf-8').read().replace('/*DATA*/', data)
 open('../units-network.html', 'w', encoding='utf-8').write(page)
 print(len(units), 'units', len(edges), 'arrows')

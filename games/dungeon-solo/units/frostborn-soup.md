@@ -44,12 +44,7 @@ Cards read in full (library text), 9 games:
 
 Ten units (each one ability; all different in essence):
 - Thaw: it heals 1 each time passes. Scarmaiden Reaver, Trundle, Troll Ravager.
-- Numb: healing tiles heal 1 less while it is alive. Source for "less healing" is not in the library as text; this is the owner's assignment of the family, flagged.
-- Sleeper: strength 0 until the hero steps onto a tile touching it, then strength 6. Frozen Opossum (0 Power), Lagavulin (sleep).
-- Slow giant: strength 7, but after it hits the hero its strength is 0 until the hero hits it. Cryo-Launcher (freezes itself), Lagavulin.
-- Shatter: when it dies, the hero takes 2. Iceshatter Gauntlet (a frozen one is destroyed in one hit).
-- Floe: strength 8 and hearts 8, and the hero's fists are 2 less in the fight with it. Trundle, Frozen Opossum.
-- Aloof: it cannot be hit until another monster has died on the level. Fading Husk (cannot be reached), Structure.
-- Frostbound: a monster with strength 0 takes no damage. Frozen Opossum (0 Power, 5 Health), Iceshatter Gauntlet.
-- Titan: strength 9 and hearts 9, but its strength is 0 while the hero's fists are 5 or more. Frozen Opossum (0 Power), Trundle.
-- Rime: strength 6; when it hits the hero, his armor is 0 until time has passed twice. Iceshatter Gauntlet (a frozen one is broken).
+- Hoarfrost: it has 3 more strength while the hero's active is used up. Iceshatter Gauntlet, Cryo-Launcher.
+- Hunger: each time passes while the hero has 0 armor, he takes 1. Famine, Ice Storm.
+- Whiteout: it has 1 more strength for every 6 times that have passed since the level began, up to 4. Ice Storm, Yennefer of Vengerberg.
+- Ice crown: it has 2 more strength while the hero has all his armor. Structure, Fading Husk.

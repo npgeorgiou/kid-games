@@ -44,12 +44,11 @@ Cards read in full (library text), 7 games:
 
 Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
 - Penance: when the hero kills a monster, he takes 1 for each monster still touching the dead one's tile. Gnasher (Dying Wish damage).
-- Fumes: poison tiles hurt the hero 1 more while it is alive. Fangs of the Empire (poison), Medusa.
 - Veil: powder kegs, dynamite, fireballs, lightning and knives do nothing to it. Gate to the Undervault (Invulnerable).
 - Ripen: its strength is 1 higher each time passes, up to 3 higher. Link permanent_growth, Flowersilk Faerie.
 - Mantle: the hero's fists do at most 3 damage to it, however many fists he has. Gate to the Undervault (Invulnerable), link protection.
-- Tithe: each time the hero steps onto a tile that gives him hearts, armor or gold, it gains 1 strength, up to 3. Wharf Rat (grows with what the enemy has done).
-- Aerial: only a fireball or knife can kill it; the hero's fists do nothing to it. Air Elemental and Binky (Flying), Untargetable.
-- Tempered: each time it survives a hit it takes 1 less damage, up to 3 less. Flowersilk Faerie; link permanent_growth + protection.
-- Shrine: gold tiles give the hero no gold while it is alive. Townsfolk (gold gain), Medusa.
 - Cloister: monsters in its row or column take 1 less damage from the hero's fists. Flowersilk Faerie; link protection.
+- Giago: each time the hero's fist hits it and leaves it alive, it gains 2 strength, up to 4. Impervious Giago, Redsteel Minos.
+- Redsteel: each time any monster hits the hero for at least 1, it gains 1 strength, up to 3. Redsteel Minos, Lord of Terror.
+- Siege: each time it hits the hero it gains 1 strength, up to 3. Siege Engine.
+- Lightchaser: each time the hero gains hearts or armor, it gains 1 strength, up to 3. Lightchaser, Townsfolk.

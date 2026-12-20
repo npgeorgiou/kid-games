@@ -44,12 +44,12 @@ Cards read in full (library text), 8 games:
 
 Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
 - Thorn: when the hero hits it, the hero takes 1 damage (armor first). Battle Rager, Jade Monk, Good Fish (Sharp Quills).
-- Shield pusher: it strikes with its remaining hearts instead of its strength. Divine Bond; keyword lift: Formidable (Runeterra).
 - Spikes: when a monster touching it is hit by the hero, the hero takes 1 (armor first). Battle Rager, Jade Monk, Good Fish (Sharp Quills).
 - Guard: each time time passes, each touching monster gains 1 armor, up to 2; armor is lost before hearts. Wagenburg, Watchman.
-- Anchor: it and the monsters touching it cannot be swapped. Colossus (cannot be moved).
-- Bulwark: a fireball or knife aimed along its row or column stops at it. Wind Stopper.
-- Aegis: its strength is the total armor of the monsters touching it. Divine Bond (strength from a defence stat), Wagenburg.
-- Pillar: it never hits, and each hit on it deals only 1 damage. Structure (cannot move or attack), Colossus.
-- Gatekeeper: while it is alive, the hero cannot step onto a tile that is not touching him. Good Fish (Mighty Leap blocks the one who jumps).
 - Hammer: its hit removes 2 armor first, even when its damage is lower. Terror of the Seas (loses armor to deal damage), Kikimore Worker.
+- Tower shield: its strength is the hero's armor, at least 1. Strikes with its defence: Crucible Warden, Divine Bond.
+- Barrier: the first hit on it does nothing. Greenfang Warden (Barrier), Divine Guardian.
+- Shell: the first hit on it each time passes does 1 less (at least 1). Crucible Warden (Damage Shield), Prism Barrier.
+- Breaker: when it hits the hero, he loses 1 armor more. Thorned Hollow, Enflame.
+- Iron maiden: it has 2 more strength while the hero has 2 hearts or less. Battle Rager, Silverguard Knight.
+- Spiked collar: each time the hero's fist hits it and leaves it alive, he loses 1 armor. Thorned Hollow, Sharp Quills (Good Fish).
