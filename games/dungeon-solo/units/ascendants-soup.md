@@ -43,11 +43,11 @@ Cards read in full (library text), 7 games:
 | duelyst | Silverguard Knight | compare | Provoke. Zeal: Gains +2 Attack | growth by zeal | zeal as a trigger |
 
 Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
-- Drift: when the hero steps onto a tile that is not a monster, it swaps places with the monster above it. Chaos Elemental (teleports), link movement + permanent_growth.
+- Penance: when the hero kills a monster, he takes 1 for each monster still touching the dead one's tile. Gnasher (Dying Wish damage).
 - Fumes: poison tiles hurt the hero 1 more while it is alive. Fangs of the Empire (poison), Medusa.
 - Veil: powder kegs, dynamite, fireballs, lightning and knives do nothing to it. Gate to the Undervault (Invulnerable).
 - Ripen: its strength is 1 higher each time passes, up to 3 higher. Link permanent_growth, Flowersilk Faerie.
-- Sealed: the abilities of monsters touching it cannot be copied, silenced or changed by other monsters. Anti-Magic Field and Gate to the Undervault (Invulnerable), link immunity.
+- Mantle: the hero's fists do at most 3 damage to it, however many fists he has. Gate to the Undervault (Invulnerable), link protection.
 - Tithe: each time the hero steps onto a tile that gives him hearts, armor or gold, it gains 1 strength, up to 3. Wharf Rat (grows with what the enemy has done).
 - Aerial: only a fireball or knife can kill it; the hero's fists do nothing to it. Air Elemental and Binky (Flying), Untargetable.
 - Tempered: each time it survives a hit it takes 1 less damage, up to 3 less. Flowersilk Faerie; link permanent_growth + protection.

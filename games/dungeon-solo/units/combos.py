@@ -1,6 +1,10 @@
 """Written combos: units of one family that work together. Each line: 'A > B: what A does for B (or to the hero with B)'."""
 COMBOS = {
 'arcanists': """
+Bellringer > Retort: each tool makes it hit him twice
+Apprentice > Retort: the hit is 2
+Backlash > Retort: each tool costs a heart and draws a hit
+Counterspell > Retort: a tool on Counterspell is struck back and its neighbour hits him too
 Bellringer > Siphon: each tool heals the neighbours twice
 Apprentice > Siphon: the heal is 3 instead of 2
 Backlash > Siphon: each tool costs the hero a heart and heals the monsters
@@ -16,8 +20,6 @@ Bellringer > Counterspell: the strike back happens twice
 Scribe > Bellringer: a Scribe that copies Bellringer repeats the triggers of its own touching monsters too
 Scribe > Apprentice: a Scribe that copies Apprentice raises the numbers around it too
 Counterspell > Backlash: a tool on Counterspell costs a heart and then hurts again
-Quiet > Apprentice: Quiet switches off the ability of what it touches, so keep it away from Apprentice and Bellringer; it is the answer to a Scribe copy
-Quiet > Scribe: a Scribe touching Quiet has nothing to copy
 """,
 'menders': """
 Sister > Brightheart: every heal gives it +1 strength
@@ -75,20 +77,27 @@ Bulwark > Guard: tools stop at Bulwark, so armored monsters behind it stay armor
 Bulwark > Shield pusher: tools cannot get at its hearts
 """,
 'ascendants': """
+Mantle > Tempered: capped fists and a hit that grows weaker
+Cloister > Mantle: fists do 1 less and never more than 3
+Ripen > Mantle: Ripen grows while his fists are capped
+Penance > Tithe: every kill costs him and the gains he needs feed Tithe
+Aerial > Penance: only tools kill Aerial, and a kill costs him
+Shrine > Penance: gold gives nothing, and kills cost hearts
+Fumes > Penance: poison and kill costs on the same hero
 Shrine > Tithe: gold tiles give nothing, so hearts and armor tiles are the only gains left, and each feeds Tithe
-Sealed > Tithe: no monster can silence or change Tithe's growth
-Sealed > Ripen: no monster can silence or change Ripen's growth
 Cloister > Tempered: fists lose 1 more against Tempered in its row or column
 Cloister > Ripen: the hero's fists do less to a Ripen that grows each time passes
 Ripen > Tempered: strong and hard to hurt together
 Ripen > Veil: time is on its side and tools do nothing
-Drift > Cloister: moves a monster into Cloister's row or column
-Drift > Fumes: one step triggers both
 Veil > Aerial: neither can be touched by fireballs and knives from the hero
-Sealed > Tempered: no monster can silence or change Tempered
-Sealed > Veil: its ability cannot be silenced or copied
 """,
 'collision': """
+Squeeze > Crusher: in the middle he has weak fists and takes 1 each time passes
+Eddy > Squeeze: time pushes him to the middle
+Knockback > Squeeze: knocked into the middle
+Eddy > Cornerstone: time pushes him onto a corner
+Pinner > Cornerstone: on a corner his armor is pierced and each hit he makes costs 1
+Knockback > Cornerstone: knocked onto a corner
 Eddy > Anvil: time moves the hero's tile next to Anvil
 Eddy > Crusher: time pushes him into the middle
 Eddy > Pinner: time pushes him onto a corner
@@ -101,8 +110,6 @@ Knockback > Crusher: knocked into the middle, where his fists are 1 lower
 Knockback > Ambusher: knocked onto an edge tile touching Ambusher
 Knockback > Crossfire: the knock is a swap and hurts him
 Substitution > Crossfire: its swap hurts the hero
-Exchange > Knockback: a strong neighbour gets its strength
-Polarity > Exchange: strength and hearts swap, then strength passes on
 Ambusher > Pinner: on an edge corner he takes the Ambusher cost and Pinner's pierce
 Crusher > Ambusher: weak fists on the middle tile, and he is pushed to the edge
 """,
@@ -169,6 +176,10 @@ Thaw > Sleeper: a woken Sleeper heals while the hero hesitates
 Numb > Thaw: tile healing is lower for the hero while Thaw heals the monsters
 """,
 'growers': """
+Gall > Rooted: a hit on Gall heals Rooted, which takes 1 less
+Gall > Mulch: one heal after another
+Provoke > Gall: he must hit Provoke, and the heal goes to Gall's neighbour
+Gall > Pollen: heals the monster with the most hearts, which Pollen doubles
 Mulch > Rooted: heals what the hero just wore down
 Mulch > Provoke: heals the monster the hero is forced to hit
 Mulch > Pollen: heals the monster with the most hearts, which Pollen doubles
@@ -181,7 +192,6 @@ Provoke > Pollen: a doubled monster touching Provoke cannot be hit
 Thicket > Rooted: tools do nothing, fists do 2 less
 Snare > Zealot: the hero cannot swap away from Zealot's +2
 Snare > Kudzu: he cannot swap out of Kudzu's tile
-Fixed > Pollen: Pollen cannot double a Fixed monster
 Pollen > Zealot: the monster with the most hearts is doubled
 Pollen > Kudzu: the doubled monster can be Kudzu
 Thicket > Snare: tools do nothing and swapping is blocked

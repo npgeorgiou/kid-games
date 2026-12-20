@@ -46,7 +46,7 @@ Ten units (each one ability; all different in essence):
 - Rooted: it takes 1 less damage for each monster touching it, up to 2. Surgeforger (gains from being near), Watchman.
 - Snare: while it is alive, the hero cannot swap tiles. Mercury (enemy cards cannot move), Thrashing Husk (Immobile).
 - Zealot: its strength is 2 more while the hero's tile touches it. Silverguard Knight (Provoke, Zeal +2).
-- Fixed: its strength and hearts cannot be raised or lowered by other monsters. Colossus (its Power cannot be reduced).
+- Gall: when the hero hits it, a monster touching it is healed 1. Self-Repairing (heals itself), Seedling.
 - Kudzu: its strength is doubled while the hero has 0 armor. Symphony of the Soul (double buffs and Armor), Cithria.
 - Mulch: when a monster dies, each monster touching it is healed 1. Fountain of Youth, Wish.
 - Hive: its strength is the number of monsters on the grid, up to 6. Goliath, Wolf Pack (strength from the crowd).

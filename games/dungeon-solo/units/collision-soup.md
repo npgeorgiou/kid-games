@@ -47,9 +47,9 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Pinner: while the hero stands on a corner tile, its hit goes through the hero's armor. Envybaer (the corner), Vlodimir von Everec (armor and power).
 - Crusher: while the hero stands in the middle, the hero's fists are 1 lower in the fight with it. Azarai, Medusa.
 - Anvil: while the hero stands on a tile touching it, he takes 1 more from every hit. Hammond (an enemy moved by a hit), Vlodimir von Everec.
-- Polarity: when the hero steps onto a tile touching it, its strength and its hearts swap. Polarity, Adaptive Mutation.
+- Squeeze: while the hero stands in the middle tile and all four tiles touching him are monsters, he takes 1 each time passes. Sidewinder Fist (a hit on the touching tile), Lacerate.
 - Substitution: when the hero hits it and it survives, it swaps places with the monster touching it on the opposite side from the hero. Substitution, Chaos Elemental.
-- Exchange: when the hero steps onto a tile touching it, it swaps strength with a touching monster. Ivar Evil-Eye, Mysterio, Defective Swapbot.
+- Cornerstone: while the hero stands on a corner tile, he takes 1 each time he hits a monster. Envybaer (the corner), Vlodimir von Everec.
 - Ambusher: while the hero stands on an edge tile touching it, the hero takes 1 each time time passes. Sidewinder Fist (a hit on the touching tile), Lacerate.
 - Eddy: each time passes, the hero's tile swaps places with a tile touching it in its row. Chaos Elemental (moves things).
 - Crossfire: when two tiles swap, the hero takes 1. Substitution, Sidewinder Fist (a swap that hurts).

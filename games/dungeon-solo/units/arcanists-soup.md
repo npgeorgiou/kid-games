@@ -60,5 +60,5 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Backlash: while it is alive, each fireball or knife the hero uses costs him 1 heart. Faulty Blasting Sigil (double damage, but it costs more).
 - Counterspell: a fireball or knife used on it is struck back: the hero takes its strength. Desert Duel (an ally and an enemy strike each other).
 - Censor: while it is alive, the hero's items give no bonus. Silence of lasting effects: Ghost, Ironclad, Tethermancer.
-- Quiet: monsters touching it have no ability. Stoic Protectors (disables the ability of surrounding units), Hush.
+- Retort: each time the hero uses a fireball or knife, the monster touching its target hits him for 1. Desert Duel (an ally and an enemy strike each other).
 - Drought: a shrine tile does not give the hero his active back while it is alive. Isle of Silence (a rule switched off), Hush.
