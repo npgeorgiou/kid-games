@@ -4,13 +4,13 @@
 const C = [];
 const add = (fam, name, text, tag, emits, reads, body) => C.push({fam, name, text, tag, emits: emits.split(' ').filter(Boolean), reads: reads.split(' ').filter(Boolean), blocks: [], body});
 // ---- Arcanists
-add('arcanists', 'Gagger', 'when the hero\'s fist hits it, his passive does nothing until time has passed 3 times. Silence: Hush, Stoic Protectors.', 'silence_passive|hero_hits_it', '', 'hit');
+add('arcanists', 'Gagger', 'when the hero\'s fist hits it, his passive item does nothing until time has passed 3 times. Silence: Hush, Stoic Protectors.', 'silence_passive|hero_hits_it', '', 'hit');
 add('arcanists', 'Reciter', 'when it hits the hero, he takes 1 more. Repeat a trigger: Valhalla, Transcendimp.', 'hero_dmg|hit_hero', 'herodmg', 'hithero');
 add('arcanists', 'Stage whisper', 'when the hero steps onto a tile touching it, he takes 1. Silence on arrival: Blinded Mystic, Hush.', 'hero_dmg|step_touch', 'herodmg', 'near');
 add('arcanists', 'Annotator', 'each time passes while it touches the hero\'s tile, he loses 1 armor. Disable by touch: Stoic Protectors.', 'armor_down|time_touch', 'heroarmor', 'time');
 add('arcanists', 'Redactor', 'while it touches the hero\'s tile, his fists are 1 less. Cross out: Ghost, Hush.', 'fists_down|touch_hero', 'herofists', '');
-add('arcanists', 'Margin note', 'each time the hero uses his active, it gains 1 strength, up to 3. The hero using its active: Syanna, Doctor Mia.', 'str_up|active_used', 'str', 'active');
-add('arcanists', 'Hexer', 'when it hits the hero, his active does nothing until time has passed twice. Silence: Hush, Aguara.', 'silence_active|hit_hero', '', 'hithero');
+add('arcanists', 'Margin note', 'each time the hero uses his active item, it gains 1 strength, up to 3. The hero using its active: Syanna, Doctor Mia.', 'str_up|active_used', 'str', 'active');
+add('arcanists', 'Hexer', 'when it hits the hero, his active item does nothing until time has passed twice. Silence: Hush, Aguara.', 'silence_active|hit_hero', '', 'hithero');
 add('arcanists', 'Chorus', 'its strength doubles once time has passed 4 times since it came. Repeat after a delay: Valhalla.', 'str_double|age', 'str', 'time');
 // ---- Ascendants
 add('ascendants', 'Giago', 'each time the hero\'s fist hits it and leaves it alive, it gains 2 strength, up to 4. Impervious Giago, Redsteel Minos.', 'str_up|hero_hits_it', 'str', 'hit');
@@ -35,11 +35,11 @@ add('collision', 'Boulder', 'each time passes while the hero stands on an edge, 
 add('collision', 'Gauntlet', 'when the hero steps onto the middle tile, he loses 1 armor. Transia, Polarity.', 'armor_down|step_middle', 'heroarmor', 'step');
 // ---- Frostborn
 add('frostborn', 'Drowser', 'strength 0 until time has passed 3 times since it came, then 6. Lagavulin (Siphon Soul, Strong Atk), Structure.', 'str_up|time_wake', 'str', 'time');
-add('frostborn', 'Stun', 'when the hero\'s fist hits it and leaves it alive, his active does nothing until time has passed twice. Crystallize, Flash Freeze.', 'silence_active|hero_hits_it', '', 'hit');
+add('frostborn', 'Stun', 'when the hero\'s fist hits it and leaves it alive, his active item does nothing until time has passed twice. Crystallize, Flash Freeze.', 'silence_active|hero_hits_it', '', 'hit');
 add('frostborn', 'Hunger', 'each time passes while the hero has 0 armor, he takes 1. Famine, Ice Storm.', 'hero_dmg|time_no_armor', 'herodmg', 'time');
 add('frostborn', 'Mammoth', 'a big body: 7 hearts, strength 2. Troll Ravager, Trundle.', 'hearts_big|always', '', '', {life: 7, str: 2});
 add('frostborn', 'Juggernaut', 'a heavy hitter: 2 hearts, strength 6. Scarmaiden Reaver, Lagavulin.', 'str_big|always', '', '', {life: 2, str: 6});
-add('frostborn', 'Hoarfrost', 'it has 3 more strength while the hero\'s active is used up. Iceshatter Gauntlet, Cryo-Launcher.', 'str_up|active_spent', 'str', 'active');
+add('frostborn', 'Hoarfrost', 'it has 3 more strength while the hero\'s active item is used up. Iceshatter Gauntlet, Cryo-Launcher.', 'str_up|active_spent', 'str', 'active');
 add('frostborn', 'Glacier giant', 'strength 5, but 0 for the next 2 times that pass after it hits the hero. Lagavulin, Scarmaiden Reaver.', 'str_cooldown|hit_hero', '', 'hithero', {life: 3, str: 5});
 add('frostborn', 'Whiteout', 'it has 1 more strength for every 6 times that have passed since the level began, up to 4. Ice Storm, Yennefer of Vengerberg.', 'str_up|level_clock', 'str', 'time');
 add('frostborn', 'Numbing', 'when it hits the hero, he gains no armor until time has passed twice. Crystallize, Emperor Kaios.', 'armor_off|hit_hero', '', 'hithero');
@@ -70,19 +70,19 @@ add('reedstalkers', 'Weakness', 'when it hits the hero, his fists are 1 less unt
 add('reedstalkers', 'Chiggers', 'when it dies, the hero\'s fists are 1 less until time has passed 3 times. Jotunheim, Blind+.', 'fists_down|own_death', 'herofists', '');
 add('collision', 'Chaos', 'when the hero\'s fist hits it and leaves it alive, the hero\'s tile swaps with a tile in his row. Chaos Elemental, Envybaer.', 'swap_hero|hero_hits_it', 'swap', 'hit');
 add('collision', 'Slingshot', 'when the hero steps out of a corner, he takes 1. Sidewinder Fist, Transia.', 'hero_dmg|leave_corner', 'herodmg', 'step');
-add('arcanists', 'Ghost', 'while it touches the hero\'s tile, his passive does nothing. Ghost, Isle of Silence.', 'silence_passive|touch_hero', '', '');
+add('arcanists', 'Ghost', 'while it touches the hero\'s tile, his passive item does nothing. Ghost, Isle of Silence.', 'silence_passive|touch_hero', '', '');
 // ---- Rotborn
 add('rotborn', 'Eater', 'each time a monster touching it dies it gains 1 strength, up to 3. Vran Warrior, She-Troll of Vergen.', 'str_up|neighbor_death', 'str', 'death');
 add('rotborn', 'Ursus', 'when the hero\'s fist hits it and leaves it alive, its strength doubles, up to 6 more. Possessed Ursus.', 'str_double|hero_hits_it', 'str', 'hit');
 add('rotborn', 'Scavenger', 'its strength is the hearts the hero has lost, at least 1. Wharf Rat, Soul Grimwar.', 'str_from_hero_lost|always', 'str', '');
 // ---- Thieves
 add('thieves', 'Bandit', 'each time it hits the hero, his fists are 1 less for the rest of the level, up to 2. Rocket and Groot, Pilfered Goods.', 'fists_down|hit_hero_stays', 'herofists', 'hithero');
-add('thieves', 'Quiet fingers', 'while it touches the hero\'s tile, his active does nothing. Hush, Stoic Protectors.', 'silence_active|touch_hero', '', '');
+add('thieves', 'Quiet fingers', 'while it touches the hero\'s tile, his active item does nothing. Hush, Stoic Protectors.', 'silence_active|touch_hero', '', '');
 add('thieves', 'Informant', 'each time the hero steps onto a tile touching it, it gains 1 strength, up to 3. Mage Torturer, Scroll Bandit.', 'str_up|step_touch', 'str', 'near');
-add('thieves', 'Mugger', 'when it hits the hero, his active is used up. Pilfered Goods (Nab), Loaded Dice.', 'active_spent|hit_hero', '', 'hithero');
+add('thieves', 'Mugger', 'when it hits the hero, his active item is used up. Pilfered Goods (Nab), Loaded Dice.', 'active_spent|hit_hero', '', 'hithero');
 add('thieves', 'Impostor', 'its strength is the hero\'s hearts, at least 1. Iron Lad, Mage Torturer.', 'str_from_hero_hearts|always', 'str', '');
 add('thieves', 'Shoplifter', 'when the hero steps onto a tile touching it, his fists are 1 less until time has passed twice. Rocket and Groot, Scroll Bandit.', 'fists_down|step_touch', 'herofists', 'near');
-add('thieves', 'Spellbinder', 'each time the hero uses his active, he loses 1 armor. Archon Spellbinder.', 'armor_down|active_used', 'heroarmor', 'active');
+add('thieves', 'Spellbinder', 'each time the hero uses his active item, he loses 1 armor. Archon Spellbinder.', 'armor_down|active_used', 'heroarmor', 'active');
 add('thieves', 'Loaded dice', 'its hit goes through armor while the hero has more armor than hearts. Loaded Dice, Curse of Strings.', 'armor_ignore|armor_over_hearts', '', 'hithero');
 const id = n => n.toLowerCase().replace(/[ -]/g, '_');
 for (const c of C) c.id = id(c.name);

@@ -9,9 +9,9 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 1. A family is written in this order: its idea (the theme), what it does (its mechanics), then each monster and how it works with the others and against the hero. (owner)
 2. A family is a team of 3 different units, with the boss on top, in which every unit works with every other, whose abilities help each other, make the hero's life hard, or build a trap on the grid. (owner)
 3. The hero rules 1-14 hold for tiles: tiles never move except that two tiles may swap places, no marks, no summons, no remains, nobody knows the next tile; a monster keeps its damage until it dies. (owner)
-4. An ability can change: the tile's own stat or health, the hero's stat or health, or the hero's passive or active.
+4. An ability can change: the tile's own stat or health, the hero's stat or health, or the hero's passive item or active item.
 5. Every stat is 0-10. Bonuses stack with no limit other than the 10 max.
-6. The hero's active is used once per level, so an ability never counts it as a repeating trigger; at most it reads "the hero has used its active". (owner)
+6. The hero's active item is used once per level, so an ability never counts it as a repeating trigger; at most it reads "the hero has used its active". (owner)
 7. A trigger is something the child can see on the grid or in the sidebar: neighbours, edge, middle, a kill, a death, a stat, the hero's health.
 8. A monster that takes from the hero's stats does it as an aura: only while it is alive. Stat losses never come back by themselves.
 9. In every team at least one monster can be answered by a hero tool (a far strike, a kill, an item), and at least two monsters work through their neighbours or through their presence on the board.
@@ -23,13 +23,13 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 
 | Family | Idea | Mechanics | Boss abilities (two of its monsters) |
 |---|---|---|---|
-| Arcanists | Scholars of the Lantern College who write their army in ink. | Copy the trick of a touching monster, silence the hero's active. | A passive that works with any remaining unit. |
+| Arcanists | Scholars of the Lantern College who write their army in ink. | Copy the trick of a touching monster, silence the hero's active item. | A passive that works with any remaining unit. |
 | Menders | The Salt Sisters, healers who will not let their own fall. | Heal a touching monster, survive the first deadly hit, heal itself by the damage it deals. | A passive that works with any remaining unit. |
 | Legion | A levy that is brave only in ranks. | Lines and clusters give strength and toughness; a lone one is weak. | Shield bearer, Rank captain |
 | Bastion | A wall that hurts to break. | A lot of hearts, hits back when struck. | A passive that works with any remaining unit. |
 | Ascendants | Champions raised in the sheltered back courts. | +1 strength each time it takes a hit and survives. | A passive that works with any remaining unit. |
 | Collision | A wrecking crew that uses the walls of the grid. | Punishes the hero for the tile he stands on (edge, middle, corner); swaps tiles. | A passive that works with any remaining unit. |
-| Thieves | The Night Market guild of spies and pickpockets. | Silence the hero's passive. | A passive that works with any remaining unit. |
+| Thieves | The Night Market guild of spies and pickpockets. | Silence the hero's passive item. | A passive that works with any remaining unit. |
 | Rotborn and Devourers | Fungus folk of the drowned forests, who live from the dead, and fire worshippers who feed their own to the furnace. This is the family of death and coming back. | A death feeds the other monsters; strength from wounds; a tile survives its first deadly hit. | A passive that works with any remaining unit. |
 | Reedstalkers | Marsh hunters who weaken before they strike. | While alive: lowers the hero's fists, lowers the hero's armor. | A passive that works with any remaining unit. |
 | Frostborn | Ice clans who store everything and march with giants. | Very strong monsters; while one stands, healing tiles heal 1 less. | A passive that works with any remaining unit. |
@@ -41,7 +41,7 @@ Old draft, 5 monsters per family; kept as reference. The process makes each fami
 
 | Family | Monster | Ability | Against the hero and with the team |
 |---|---|---|---|
-| Arcanists | Lector | While it stands, the hero's active does nothing. | Kill it first, or from afar. |
+| Arcanists | Lector | While it stands, the hero's active item does nothing. | Kill it first, or from afar. |
 |  | Apprentice | Monsters next to it have +1 strength. | Makes the Lector and the Scribe hit harder. |
 |  | Scribe | +1 strength when a neighbouring monster dies. | Killing its neighbours feeds it. |
 |  | Warden | Takes 1 less damage once the hero has used its active this level. | Punishes the hero for using the active. |

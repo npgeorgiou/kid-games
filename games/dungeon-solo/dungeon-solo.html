@@ -153,7 +153,7 @@ function power(at) {
   const fists = HERO.str + bonus;
   return Math.min(FIST_CAP, S.armed && S.who === 'devourers' ? fists * 2 : S.armed && S.who === 'bastion' ? S.armor : fists);
 }
-// a hit on the hero, after what his passive and active take off it
+// a hit on the hero, after what his passive item and active take off it
 function taken(hit) {
   if (!hit) return 0;
   return hit;
@@ -278,7 +278,7 @@ function fire(cell) {
 // SECTION: PICTURES -- everything drawn
 const canvas = document.querySelector('canvas'), g = canvas.getContext('2d');
 const H = 980, CELL = 296, GAP = 16, TOP = 24, SLOT = 168, COLUMN = 30, LEFT = COLUMN + SLOT + 30, SIDE = LEFT + 3 * CELL + 2 * GAP + 30, W = SIDE + 360;
-// one column of slots, all items: the hero's passive item and active item (his abilities, always held), then three more item slots, empty on level 1
+// one column of slots, all items: the hero's passive item and active item (his two items, always held), then three more item slots, empty on level 1
 const SLOTS = [...Array(5).keys()].map(k => ({x: COLUMN + SLOT / 2, y: TOP + SLOT / 2 + k * (SLOT + 20)}));
 const [PASSIVE, ACTIVE, ...ITEMS] = SLOTS;
 const AGAIN_AT = {x: SIDE + 170, y: 400};

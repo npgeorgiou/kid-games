@@ -9,14 +9,14 @@ Verdict per rule: ok, or the units that break it. `W` = lines of `WARNINGS.md` i
 | W3 hero never levels up; gold buys at next level | ok |
 | W4 only mechanics from Three Bases | ok: every unit names its cards or links |
 | W5 no numerals shown | ok: numbers are in the design only, not on screen |
-| W6 hero passive and active help each other | ok: heroes are set |
+| W6 hero passive item and active item help each other | ok: heroes are set |
 | W7 tiles never move, no marks | ok: swaps only |
 | W8 simple game, nothing used later by choice | ok |
-| W9 an item is a passive bonus | ok: the hero's passive and active are his two items (always held, 3 more slots empty on level 1); Censor switches both off |
+| W9 an item is a passive bonus | ok: the hero's passive item and active are his two items (always held, 3 more slots empty on level 1); Censor switches both off |
 | W10 refilled tile is fresh: no remains, no summons | ok |
-| W11 a hero ability is never "when the hero steps onto a tile" | ok: only monsters use steps |
+| W11 a hero item is never "when the hero steps onto a tile" | ok: only monsters use steps |
 | W12 hero stats 0 to 10; armor only from a Guard | ok: only Guard gives a monster armor |
-| W13 hero ability changes one stat, health or gold | ok |
+| W13 hero item changes one stat, health or gold | ok |
 | W14 hero stats stop at 10, monsters stack | ok |
 | W15 nobody knows the next refilled tile | ok after Shove was reworded |
 | W16 a hit not stepped on is not struck back | ok: Counterspell, Retort and Last stand were taken out; no new unit hits the hero back from a tile he did not step on |
@@ -31,7 +31,7 @@ Verdict per rule: ok, or the units that break it. `W` = lines of `WARNINGS.md` i
 | F1 order of the family text | ok |
 | F2 team of 3 that help each other | pairs not yet checked |
 | F3 hero rules hold for tiles | ok |
-| F4 an ability changes a tile's stat, the hero's stat or health, or the hero's passive or active | ok: Fence, Wilt, Bulwark and the gold units were taken out (gold has no use, there is no shop, tools are not on the list); every new unit changes a tile's strength or hearts, or the hero's hearts, armor, fists, passive or active |
+| F4 an ability changes a tile's stat, the hero's stat or health, or the hero's passive item or active | ok: Fence, Wilt, Bulwark and the gold units were taken out (gold has no use, there is no shop, tools are not on the list); every new unit changes a tile's strength or hearts, or the hero's hearts, armor, fists, passive or active |
 | F5 stats 0 to 10 | ok |
 | F6 the active is never a repeating trigger | ok: the active is one use per level (a shrine gives it back), and no unit waits for it |
 | F7 a trigger the child can see | ok after Fuse, Rising, Wasting and Slow giant were replaced |

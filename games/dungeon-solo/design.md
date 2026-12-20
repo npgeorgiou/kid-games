@@ -47,7 +47,7 @@ Here there are no trap tiles (owner).
    - There are no trap tiles.
    - Tiles that hurt monsters when stepped on: powder keg (each touching monster loses 2 hearts), fireball (row and column lose 1), lightning (each touching monster and all joined to them lose 1). (owner; amounts new)
    - Each level has one monster family. (owner) A run has 12 levels, and items are hard to find. (owner) No weapon wears out. (owner)
-   - The hero does not level up. The hero's health (hearts) and strength (fists) are on his own tile, as a monster's are; he is drawn nowhere else. (owner) His passive, his active and his items are in one place: one column of slots at the left of the screen. (owner)
+   - The hero does not level up. The hero's health (hearts) and strength (fists) are on his own tile, as a monster's are; he is drawn nowhere else. (owner) His passive, his active item and his items are in one place: one column of slots at the left of the screen. (owner)
    - Some killed tiles drop an item. The sidebar holds three items, four for the Arcanists hero. An item gives a passive bonus, never an active; a tile works at once when stepped on. (owner) Tiles never move; they sit and wait. (owner)
    - Killed tiles pay gold. Gold carries to the next level; at the start of a level the hero buys items with it.
    - Every hero is built on one of the 12 Three Bases factions and has one passive and one active ability from it. (owner) Those two abilities are items: the hero's passive item and active item, always held, in the first two of five item slots; the other three slots are empty on level 1 and are not filled by the tests. (owner) Abilities of tiles and items are mechanic families from the same factions' kernels. The number of heroes is open; there are several.

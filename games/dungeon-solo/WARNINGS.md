@@ -5,14 +5,14 @@
 - The hero never levels up; gold buys items at the start of the next level.
 - Take only mechanics from Three Bases, never names or wording from it or from other games.
 - Health, strength and gold are shown without numerals.
-- A hero's passive and active do different kinds of things and help each other; a passive may depend on a condition.
+- A hero's passive item and active item do different kinds of things and help each other; a passive item may depend on a condition.
 - Tiles never move; they sit and wait. There are no marks.
 - A simple game: the hero moves and things happen; a tile works at once when stepped on; nothing taken from a tile is used later by choice.
 - An item is a passive bonus, never an active.
 - A refilled tile is a fresh random tile: no remains, no summons.
-- Every fight is a step onto a tile; a hero ability is never "when the hero steps onto a tile".
+- Every fight is a step onto a tile; a hero item is never "when the hero steps onto a tile".
 - A hero's stat never only grows over a level; every stat is 0 to 10; armor is a second pool lost before hearts and filled by armor tiles; a hero's fists, life and armor are his own; a monster has armor only from a Guard touching it.
-- A hero ability changes one stat, or health, or gold; an active is one tap on its button, may cost health and may need a tap on a tile.
+- A hero item changes one stat, or health, or gold; an active item is one tap on its button, may cost health and may need a tap on a tile.
 - Hero fists, life, armor stop at 10; monsters and units stack with no cap.
 - Nobody knows the next refilled tile; no ability sees, picks or uses it.
 - A hit on a tile the hero did not step on is not struck back, pays gold on a kill and is refilled as normal; a monster keeps its damage until it dies.
