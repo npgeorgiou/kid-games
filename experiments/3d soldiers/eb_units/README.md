@@ -35,7 +35,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `source/` -- the uploaded originals: `chosen_EB_animations.zip`, `descr_skeleton.txt`, `_MODEL.cas` (the human mesh taken from a pikeman), `_SKELETON` (its skeleton), two IWTE task files that IWTE wrote for one clip (`iwte_cas_to_extract_task_example.txt`, `iwte_extract_to_cas_task_example.txt`).
 - `tools/make_unit_packs.py` -- builds the packs; usage in its header.
 - `output/units animations to import.zip` -- the finished packs (8 unit folders, 641 task files, 8 unit lists, `all_units_list.txt`, `_MODEL.cas`, `_SKELETON`), paths set for `c:/users/w34088/desktop/units animations to import`.
-- `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed (the user has since split shield, helmet and spear into separate objects in his own file, which is not in the repo).
+- `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed. `blender/units.blend` -- the user's current file: BASE BODY (262 triangles), HELMET on bone_head (194), SARISSA on bone_Rhand (28), SHIELD on bone_Lhand (8), a cloak half (119, no parent), an Icosphere (80, role unknown), 16-bone Armature, 48 imported animation actions.
 - `blender/reweight_legs.py`, `blender/remove_pelvis_lift.py` -- the two fixes as scripts. `blender/import_animations.py` -- the NLA import script; set `ANIM_FOLDER` first.
 - `docs/animation-files.md` -- how the mod's files and `descr_skeleton.txt` work, prefix meanings, family overrides, how clips were chosen.
 - `docs/iwte.md` -- IWTE facts and task-file format.
@@ -49,6 +49,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
+The user's current Blender file is `blender/units.blend`.
 8 unit packs are built and in `output/`. The user has run the pikeman with one chained animation (worked) and has not yet run the per-clip tasks.
 
 ## Open
