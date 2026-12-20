@@ -15,7 +15,7 @@ const ODDS = Object.entries(TILE_ODDS);
 const ROWS = i => [(i / 3 | 0) * 3, (i / 3 | 0) * 3 + 1, (i / 3 | 0) * 3 + 2], COLS = i => [i % 3, i % 3 + 3, i % 3 + 6];
 
 // SECTION: STATE -- the board and what is on it
-let S, HERO, cfg, rnd, rnd2, X = {};   // X: the hooks of the newer ideas (ideas.js), by unit name
+let S, HERO, cfg, rnd, rnd2, X = {};   // X: the hooks of the newer ideas (ideas.js), by unit id
 const hook = (i, name, ...a) => { const x = X[ab(i)]; return x && x[name] ? x[name](...a) : undefined; };   // rnd: the board's dice (refills); rnd2: the abilities' dice, apart so that boards stay the same with and without a unit
 function seeded(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const near = i => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter(j => j >= 0 && j < 9);

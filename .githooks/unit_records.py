@@ -1,8 +1,8 @@
 # Unit records: the design process of docs/design-rules.md ("Units, heroes and items") made checkable. Run by the commit check (commit-msg) and the push check (pre-push).
 # 1. A game with a units/ folder: every unit in its page's KINDS list has a record units/<unit>.md, unless units/legacy.txt names it (made before the process; remove a line when its record exists).
 # 2. Research: the line "Soup: <the family's soup file>" (a soup that passes soup_format.py) and a table `| Effect | Reaction | Example |` of at least 3 rows (R1..), each a group of that soup with one of its example cards.
-# 3. Situation: the family's one situation, written out. Candidates: 3 for the unit, each from a research row and saying which unit it makes hard to kill, one chosen.
-# 4. Test games: with and without numbers, a pick-differs line (no minimum), and the situation appearing on the board.
+# 3. Interactions: a table `| Unit | Interacts with | Reason | Where coded |` with at least one row for the unit, each cell filled.
+# 4. Test games: with and without numbers and a pick-differs line (no minimum).
 # 5. Rule check: one row, verdict ok, for every line of WARNINGS.md (W1..) and every numbered family rule of enemy-item-options.md (F1..).
 # 5b. Test games: the lines of the Test games section are the lines games/<game>/tools/simulate.py <unit> prints (the game's own rules play); run by the push check, not the commit check.
 # 6. Owner yes: a line with his words, committed before the commit that adds the unit to the page.
@@ -10,7 +10,7 @@ import os, re, subprocess, sys
 import soup_format
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SECTIONS = ['Feeling', 'Research', 'Situation', 'Candidates', 'Test games', 'Rule check', 'Owner yes']
+SECTIONS = ['Feeling', 'Research', 'Interactions', 'Test games', 'Rule check', 'Owner yes']
 MIN_ROWS, MIN_PICK = 3, 5
 
 
@@ -47,20 +47,15 @@ def check_record(unit, text, gd, root):
             eff, rea, ex = r.get('effect', ''), r.get('reaction', ''), r.get('example', '')
             if rea not in found.get(eff, {}): bad.append('research row %d: "%s" -> "%s" is not a group of the soup' % (n, eff, rea))
             elif not any(ex in (e[0], e[2]) for e in found[eff][rea]['examples']): bad.append('research row %d: "%s" is not an example card of that group' % (n, ex))
-    cand = [r for r in table(sec['Candidates']) if r.get('unit') == unit]
-    if len(cand) != 3: bad.append('%d candidates for the unit; exactly 3' % len(cand))
-    for r in cand:
-        s = re.fullmatch(r'R(\d+)', r.get('source', ''))
-        if not s or not 1 <= int(s.group(1)) <= len(rows): bad.append('candidate "%s": its source is not a research row (R1..R%d)' % (r.get('candidate'), len(rows)))
-        if not r.get('makes hard'): bad.append('candidate "%s": "makes hard" is empty' % r.get('candidate'))
-    chosen = [r for r in cand if r.get('chosen', '').lower() == 'yes']
-    if len(chosen) != 1: bad.append('%d candidates are chosen; exactly 1' % len(chosen))
+    mine = [r for r in table(sec['Interactions']) if unit in (r.get('unit'), r.get('interacts with'))]
+    if not mine: bad.append('interactions: no row with the unit in "Unit" or "Interacts with"')
+    for r in mine:
+        for k in ('unit', 'interacts with', 'reason', 'where coded'):
+            if not r.get(k): bad.append('interactions: a row of %s has an empty "%s"' % (unit, k))
     t = sec['Test games']
     for k in ('With', 'Without'):
         if not re.search(r'^%s: hearts lost [\d.]+, won \d+%%' % k, t, re.M): bad.append('test games: no line "%s: hearts lost N, won N%%"' % k)
     if not re.search(r'^Pick differs: (\d+)%', t, re.M): bad.append('test games: no line "Pick differs: N%"')
-    m = re.search(r'^Situation: (\d+)%', t, re.M)
-    if not m or int(m.group(1)) < 1: bad.append('test games: the situation never appears (no line "Situation: N%", N above 0)')
     ok = {r.get('rule') for r in table(sec['Rule check']) if r.get('verdict', '').lower() == 'ok'}
     bad += ['rule check: no row with verdict ok for %s' % i for i in rule_ids(gd) if i not in ok]
     if not re.search(r'^Owner yes: \S+(\s+\S+)+', sec['Owner yes'], re.M): bad.append('no line "Owner yes: <his words>" of at least 2 words')

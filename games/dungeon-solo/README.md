@@ -19,11 +19,10 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `tools/simulate.py` | Test games for one unit on the game's own rules; prints the lines of its record |
 | `tools/balance.py` | Whole games for the smart player (`simulate.py`'s) with numbers given as JSON; prints how often Frostborn wins and loses |
 | `units/` | One record per unit made by the design process; `legacy.txt` names the units made before it |
-| `units/*-soup.md` | The family's soup (made by `tools/soup/soup.py`; the old ones still hold ten monster ideas); `units/network.py` builds `units-network.html` from them (`cd units && python3 network.py`; it also reads `units/lab-results.json` and `units/combos.py`) |
-| `units/rule-check.md` | The rule check of all monster ideas against WARNINGS and the family rules |
-| `units/combos.py` | Written combos between units of one family, drawn on the network page |
-| `units/overlap.py` | Checks that no two monster ideas share an effect and a trigger |
-| `units-network.html` | Open in a browser: dots are the monster ideas, arrows are their interactions |
+| `units/*-soup.md` | The family's soup, made by `tools/soup/soup.py` (checked by `tools/check_soup.py`) |
+| `translation.md` | What each card word of the soups is in this game, and the new tiles and rules the soups point to |
+| `units-network.html` | An example page from the old units (dots are units, arrows are interactions); it is redrawn from the coded interactions of `tools/lab/families/` once its generator is rewritten |
+| `tools/lab/families/<family>.js` | The family's 10 units as code: text, body, hooks, and `interacts` (with, reason) |
 | `enemy-item-options.md` | The family rules, the 11 families (Rotborn and Devourers are one family; idea, mechanics, boss abilities; units are made by the process, 3 and the boss on top), and the item list |
 | `heroes.md` | The heroes as the game has them now: start, passive, active; copied from the game's hero table |
 | `enemy-item-brief.md` | Everything a fresh agent needs to write monster families and item effects without seeing `enemy-item-options.md` |
@@ -42,8 +41,8 @@ Heroes win 55 to 75% (200 games each; Thieves 55%, Frostborn 75%). Drummer and S
 
 ## Task list
 
-- Redo every family of `units/*-soup.md` from step 1 of `docs/design-rules.md` (Units, heroes and items), one whole family at a time, starting with arcanists: units that interact, built from the soup's `Links:` lines and cards (a soup that lists no interactions is redone), any board element allowed; test with `node tools/lab/family.js <games> <ids>` (synergy above 0, real harm); write `units/<family>.family.md`; the held-back soup wording changes (arcanists, frostborn, thieves) and `units-network.html` go in with that record.
-- Lab: measure each black arrow (B alone against A and B), kill-order tests through `tools/simulate.py`, and draw black arrows from coded effects, not from `units/combos.py`.
+- Redo every family from step 1 of `docs/design-rules.md` (Units, heroes and items), one whole family at a time, starting with arcanists: 10 units that interact, written as `tools/lab/families/<family>.js` from the soup's groups, any board element allowed; test with `node tools/lab/family.js <games> <ids>` (synergy above 0, real harm); write `units/<family>.family.md`.
+- Lab: measure each black arrow (B alone against A and B), kill-order tests through `tools/simulate.py`, and draw black arrows from the `interacts` of `tools/lab/families/`; rewrite the page generator (`units/network_page.html.in` is its template).
 
 - Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.
 - Extend the unit record check to heroes when they are built.

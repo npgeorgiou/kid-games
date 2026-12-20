@@ -1,64 +1,169 @@
-# Arcanists soup (step 2 of docs/design-rules.md)
+# arcanists soup: what is special to this faction
 
-Feeling: Scholars of the Lantern College write their army in ink: they borrow each other's tricks, read them twice, and silence the hero's active, so the hero must cut the lender or the reader first.
+Concepts: spell_power, draw, cost_reduction, generate_cards, repeat_trigger, aoe_damage, copy, free_play, high_cost, return_from_board, junk_cards, multi_target_attack, bounce_enemy, silence
+Three Bases: d47c5fded2c7
+Cards: 3420 cards of the library carry these concepts. Lines: the library's card-to-card lines between two of them.
+Each group: card A does something; card B reacts. Lift 2.0 = twice as common among these cards as among all lines. Only reactions seen in at least 2 games and 20 lines.
 
-Game terms: a step and a hit each count as time passing. Triggers used: neighbours, a death, a stat, the hero having used its active. No summons, no marks, tiles never move (two may swap).
-Concepts: kernel: spell_power, draw, cost_reduction, generate_cards, repeat_trigger, aoe_damage; added: copy, free_play, high_cost, return_from_board, junk_cards, multi_target_attack, bounce_enemy, silence
-Links: the 12 tightest links between these concepts (level, then games); texts as in concept_links.tsv
-- cost_reduction + high_cost (level 3, 7 games): cheaper: can make it cheaper / cheaper: pays for it: more mana or a lower cost
-- draw + generate_cards (level 3, 7 games): type: creates cards: more different cards to play / waits: fills your hand
-- draw + high_cost (level 3, 7 games): puts: draws it from the deck / waits: is a spell whose playing sets off its effect
-- aoe_damage + copy (level 3, 6 games): waits: kills it for its death effect / type: makes your units die: {B} copys them
-- aoe_damage + draw (level 3, 6 games): waits: makes enemy units die / waits: kills it for its death effect
-- aoe_damage + generate_cards (level 3, 6 games): waits: kills it for its death effect / waits: makes your units die
-- copy + draw (level 3, 6 games): waits: puts it into play: its summon effect goes off / waits: makes you draw cards
-- copy + generate_cards (level 3, 6 games): waits: puts it into play: its summon effect goes off / type: creates cards
-- generate_cards + high_cost (level 3, 6 games): waits: is a spell whose playing sets off its effect / type: is a spell it needs played for its count
-- high_cost + repeat_trigger (level 3, 6 games): repeats: repeats its effects / stronger: plays it again
-- aoe_damage + free_play (level 3, 5 games): waits: plays it: its effect goes off / waits: is played
-- cost_reduction + generate_cards (level 3, 5 games): type: creates cards: more different cards to play / cheaper: creates cards
-Keywords: keyword_lift.py Arcanists, top 3 per concept: spell_power: Patience (gwent x51), Attuned (monster_train x31), Skill (runeterra x3); draw: Enlightened (runeterra x5), Brash (runeterra x4), Burst (runeterra x2); cost_reduction: Blue Mox (inscryption x30), Worthy Sacrifice (inscryption x30), Reputation (runeterra x15); generate_cards: Gift Bearer (inscryption x23), Resilience (gwent x7), Fast (runeterra x3); repeat_trigger: Flanking (gwent x57), Landmark (runeterra x7), Innate (sts1 x3); aoe_damage: Frenzy (duelyst x14), Blast (duelyst x14), Skill (runeterra x5)
+## A does: copy
 
-Cards read in full (library text), 10 games:
+**B fires when drawn** | lift 4.2 | 2 games, 30 lines
+- Shimmering Mirage (runeterra): "Keywords: Burst. Summon an exact copy of an ally. It's Ephemeral. Draw 1."
+  -> Chemtech Drake: "When you play a spell, draw 1. When you draw while you have a full hand, deal 1 to the enemy Nexus."
+- Blood for Blood (runeterra): "Deal 1 to an allied follower. If it survives, create a copy of it in hand."
+  -> Chemtech Drake: "When you play a spell, draw 1. When you draw while you have a full hand, deal 1 to the enemy Nexus."
 
-| Game | Card | Query | What it does | Gives | Fits |
-|---|---|---|---|---|---|
-| runeterra | Hush | compare | Silence a unit this round. | silence | an ability switched off: Lector |
-| stormbound | Stoic Protectors | compare | Before moving, disable the ability of surrounding enemy units. | silence of the units around it | the switch-off reaches its touching tiles |
-| gwent | Aguara | compare | Deploy (Melee): Lock a unit. Deploy (Ranged): Remove a unit's Lock. | silence and its undoing | silence belongs to a position |
-| duelyst | Ironclad | compare | Dying Wish: Dispel all enemy minions. | silence on death | silence tied to a death |
-| duelyst | Tethermancer | compare | Provoke. Dispel any minion that deals damage to this one. | silence when hit | silence as an answer to a hit |
-| monster_train | Unnamed Tome | compare | Apply Silence to enemy units. | silence | the same switch-off, as a plain effect |
-| marvel_snap | Prodigy | compare | On Reveal: If this is in the back row, copy the text of the card in front of it. | copy of the neighbour's text | Scribe: copies a touching monster |
-| marvel_snap | Mystique | compare | On Reveal: If the last card you played has an Ongoing, copy its text. (if able) | copy of an ongoing effect | copy works on lasting effects: auras |
-| gwent | Slave Hunter | both | Deploy: Damage an enemy unit by 1. Increase the damage by 1 for each adjacent Soldier. If the target is left at 1 power, Spawn a 1-power Locked copy of it to the right of self. | copy and silence in one card | copy of a tile that is also switched off |
-| gwent | Vattier de Rideaux | fed | Order: Lock an enemy unit. Conspiracy: Seize it instead. | silence, then take it | silence feeds a taking |
-| marvel_snap | Tao Mandala | fed | On Reveal: Copy the text of one of your Ongoing cards here onto your other characters here. | copy of an aura onto the rest | one aura given to all around |
-| marvel_snap | Ghost | fed | On Reveal: Remove the abilities from all End of Turn cards here. | silence of lasting effects | silence aimed at a kind of ability |
-| gwent | Golden Froth | compare | Boost 3 adjacent units by 2. | spell power to neighbours | Apprentice: neighbours stronger |
-| faeria | Kodama Beast Tender | compare | Jump Adjacent friendly Beasts gain +2/+0. | strength to neighbours | Apprentice |
-| marvel_snap | Flatman | compare | Ongoing: Adjacent locations have +1 Power. | aura to neighbours | the aura form of the boost |
-| monster_train | Molluscmage | makes | +10 Magic Power on this floor. | spell power everywhere on a floor | a boost that lasts while it is alive |
-| monster_train | Crypt Builder | makes | Offering. Attuned. Deal 60 damage to the front enemy unit and push it to the back. | spell power used on a hit | the hit grows with the power |
-| duelyst | Bluetip Scorpion | compare | Deals double damage to minions. | double damage to one kind | a doubling that depends on what is hit |
-| marvel_snap | Valhalla | compare | After turn 4, cards here repeat their On Reveal abilities. | repeat of every ability | Bellringer: abilities work twice |
-| monster_train | Transcendimp | compare | When played, repeat all Summon effects triggered so far this battle. | repeat of earlier effects | the repeat reads what already happened |
-| gwent | Syanna | compare | Order: Repeat the Deploy ability of the next unit you play during this turn. | repeat of a neighbour's ability | one unit makes another act twice |
-| stormbound | Doctor Mia | compare | On play, trigger the ability of all bordering friendly structures. | repeat on the touching ones | the repeat reaches touching tiles |
-| gwent | Ban Ard Student | keyword_lift | Patience (Melee). Order (Melee): Damage an enemy unit by [0]. (Patience: at the end of your turn, if Order is not used, increase the card's value by 1 for the rest of the game.) | growth while it waits | Patient: stronger the longer it is left |
-| gwent | Ducal Guard | keyword_lift | Flanking. At the end of your turn, boost self by 1 if you used your leader ability this turn. (Flanking: next to only one card, its end of turn ability is triggered twice.) | double effect when it has one neighbour | repeat that needs company of exactly one |
-| monster_train | Ice and Pyre | keyword_lift | Pyrebound. Attuned. Deal 90 damage to the front enemy unit. | spell power on a hit | Attuned: the hit grows with the power |
-| runeterra | Blinded Mystic | compare | Play: Grant an ally +1/+1 and Silence an enemy follower. | boost and silence together | a team card that lifts one and switches off another |
-| stormbound | Blizzard Bombs | compare | On death, freeze all surrounding units | switch-off on death for neighbours | silence tied to a death, reaching neighbours |
+**B fires when created** | lift 4.1 | 4 games, 175 lines
+- Hen Gaidth Sword (gwent): "Echo. Damage an enemy unit by 5, then Spawn and play a base copy of the stored unit and give it Doomed. Deathblow: Banish the unit and store its soul in the Hen Gaidth Sword."
+  -> Ignatius Hale: "At the start of the game, or when Spawned, set own power to 1. While in hand, deck, or on the battlefield, whenever an enemy unit with a Bounty is destroyed, Heal self by its base power."
+- Stalking Shadows (runeterra): "Pick a follower from the top 4 cards in your deck. Draw it, place the rest into your deck, then create an exact Ephemeral copy in hand."
+  -> Hextech Anomaly: "When you draw or create me in hand or each Round Start: while I'm in hand, transform me into a random 6+ cost spell."
 
-Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
-- Lector: while it is alive, the hero's active does nothing (a tap still counts as used). Silence: Hush, Stoic Protectors, Aguara.
-- Backlash: while it is alive, each fireball or knife the hero uses costs him 1 heart. Faulty Blasting Sigil (double damage, but it costs more).
-- Censor: while it is alive, the hero's items give no bonus. Silence of lasting effects: Ghost, Ironclad, Tethermancer.
-- Redactor: while it touches the hero's tile, his fists are 1 less. Cross out: Ghost, Hush.
-- Stage whisper: when the hero steps onto a tile touching it, he takes 1. Silence on arrival: Blinded Mystic, Hush.
-- Annotator: each time passes while it touches the hero's tile, he loses 1 armor. Disable by touch: Stoic Protectors.
-- Reciter: when it hits the hero, he takes 1 more. Repeat a trigger: Valhalla, Transcendimp.
-- Ghost: while it touches the hero's tile, his passive does nothing. Ghost, Isle of Silence.
-- Gagger: when the hero's fist hits it, his passive does nothing until time has passed 3 times. Silence: Hush, Stoic Protectors.
-- Chorus: its strength doubles once time has passed 4 times since it came. Repeat after a delay: Valhalla.
+**B counts created** | lift 3.9 | 2 games, 421 lines
+- Arachas Queen (gwent): "Deploy: Consume an allied unit. Order: Spawn and play Arachas Nest. Deathwish: Spawn a base copy of the Consumed unit on this row."
+  -> Dagon: Risen: "Doomed. At the end of your turn, increase the Counter by 1. Deathwish: Trigger abilities up to the Counter's value: 1 - Summon the lowest-power bronze Deathwish unit from your graveyard to this row. 2 - Boost all allied "
+- Hen Gaidth Sword (gwent): "Echo. Damage an enemy unit by 5, then Spawn and play a base copy of the stored unit and give it Doomed. Deathblow: Banish the unit and store its soul in the Hen Gaidth Sword."
+  -> Dagon: Risen: "Doomed. At the end of your turn, increase the Counter by 1. Deathwish: Trigger abilities up to the Counter's value: 1 - Summon the lowest-power bronze Deathwish unit from your graveyard to this row. 2 - Boost all allied "
+
+## A does: create
+
+**B does cost_change** | lift 4.2 | 2 games, 46 lines
+- Aurelion Sol (runeterra): "Keywords: Fury, SpellShield. Play: Invoke a Celestial card that costs 7 or more. Round Start: Create a random Celestial card in hand. Level up: Round End: Your allies have 20+ total Power."
+  -> The Skies Descend: "I cost 2 less for each Dragon or Celestial ally you have. Deal 15 to all enemies."
+- Eclipse Dragon (runeterra): "Keywords: Fury. Daybreak: The next Dragon or Celestial unit you play costs 2 less. Nightfall: Create a random Dragon and Celestial follower in hand."
+  -> The Skies Descend: "I cost 2 less for each Dragon or Celestial ally you have. Deal 15 to all enemies."
+
+**B fires when dies** | lift 4.2 | 2 games, 51 lines
+- Elf and Onion Soup (gwent): "Destroy 2 allied units of the same border color, then Create and play a unit of the same color from your faction or neutrals."
+  -> Dagon: Risen: "Doomed. At the end of your turn, increase the Counter by 1. Deathwish: Trigger abilities up to the Counter's value: 1 - Summon the lowest-power bronze Deathwish unit from your graveyard to this row. 2 - Boost all allied "
+- Elf and Onion Soup (gwent): "Destroy 2 allied units of the same border color, then Create and play a unit of the same color from your faction or neutrals."
+  -> Arachas Queen: "Deploy: Consume an allied unit. Order: Spawn and play Arachas Nest. Deathwish: Spawn a base copy of the Consumed unit on this row."
+
+**B fires when created** | lift 4.2 | 4 games, 751 lines
+- Gascon: Iron Falcon (gwent): "Deploy: Create and play a bronze Neutral Bandit unit."
+  -> Fallen Knight: "Veil. Intimidate. Whenever you Spawn a unit on your side of the battlefield, boost self by 1 for each unit Spawned."
+- Desert Treasure (gwent): "Doomed. Zeal. Order: Spawn and play a random legendary unit from any faction."
+  -> Fallen Knight: "Veil. Intimidate. Whenever you Spawn a unit on your side of the battlefield, boost self by 1 for each unit Spawned."
+
+## A does: keyword_action
+
+**B does cost_change** | lift 4.2 | 2 games, 39 lines
+- Aurelion Sol (runeterra): "Keywords: Fury, SpellShield. Play: Invoke a Celestial card that costs 7 or more. Round Start: Create a random Celestial card in hand. Level up: Round End: Your allies have 20+ total Power."
+  -> The Skies Descend: "I cost 2 less for each Dragon or Celestial ally you have. Deal 15 to all enemies."
+- Aurelion Sol (level 2) (runeterra): "Keywords: Fury, SpellShield, Missing Translation. Play: Invoke a Celestial card that costs 7 or more. Round Start: Create a random Celestial card in hand. Your Celestial cards cost 0."
+  -> The Skies Descend: "I cost 2 less for each Dragon or Celestial ally you have. Deal 15 to all enemies."
+
+**B counts dies of unit** | lift 2.4 | 2 games, 156 lines
+- God-Willow Seedling (runeterra): "Keywords: Landmark, Countdown. Play: Recall an ally to summon an Ephemeral copy of it. Countdown 3: Summon another Ephemeral copy of it."
+  -> Rhasa the Sunderer: "Keywords: Fearsome. Play: Kill the 2 weakest enemies if an ally died this round."
+- Go Get It (runeterra): "Recall an ally to summon an exact Ephemeral copy in its place. Reduce its cost to 0 this round."
+  -> Rhasa the Sunderer: "Keywords: Fearsome. Play: Kill the 2 weakest enemies if an ally died this round."
+
+**B fires when played** | lift 2.2 | 3 games, 4245 lines
+- Buried Sun Disc (runeterra): "Keywords: Countdown, Landmark. Start of Game: Summon 1 of me from your deck if it's all Shuriman. Countdown 25: Restore the Sun Disc. I advance 9 rounds for each time an Ascended ally has leveled up this game."
+  -> The Absolver: "Give an ally +2|+1 this round. If you have leveled a champion this game, create a The Absolver's Return in hand."
+- God-Willow Seedling (runeterra): "Keywords: Landmark, Countdown. Play: Recall an ally to summon an Ephemeral copy of it. Countdown 3: Summon another Ephemeral copy of it."
+  -> Rhasa the Sunderer: "Keywords: Fearsome. Play: Kill the 2 weakest enemies if an ally died this round."
+
+## A does: play_card
+
+**B counts given_keyword of keyword** | lift 4.0 | 2 games, 26 lines
+- The Last Wish (gwent): "Look at the top 2 cards from your deck, then play one and Banish the other."
+  -> Eredin Bréacc Glas: "Deploy: Spawn Frost on an enemy row for 2 turns. Dominance: Increase the damage dealt by Frost by 1"
+- Decoy (gwent): "Shuffle an allied unit on the battlefield into your deck, then play the top unit from your deck."
+  -> Eredin Bréacc Glas: "Deploy: Spawn Frost on an enemy row for 2 turns. Dominance: Increase the damage dealt by Frost by 1"
+
+**B counts discarded of unit** | lift 3.8 | 2 games, 26 lines
+- The Last Wish (gwent): "Look at the top 2 cards from your deck, then play one and Banish the other."
+  -> Imlerith: "Deploy (Melee): Draw a card, then Discard a card. If the Discarded card was a unit, boost self by its power."
+- Decoy (gwent): "Shuffle an allied unit on the battlefield into your deck, then play the top unit from your deck."
+  -> Imlerith: "Deploy (Melee): Draw a card, then Discard a card. If the Discarded card was a unit, boost self by its power."
+
+**B counts played** | lift 3.4 | 2 games, 78 lines
+- Sentinel's Hoard (runeterra): "Keywords: Fleeting, Focus. Play a The Absolver's Resurrection, a Fount of Power, or a Shield of the Sentinels."
+  -> Samira (level 2): "Keywords: Quick Attack, Plunder. Plunder or strike: Create a Flair in hand if you don't already have one. When you play 6 cards, Rally. Resets when you start a round with the attack token."
+- Sentinel's Hoard (runeterra): "Keywords: Fleeting, Focus. Play a The Absolver's Resurrection, a Fount of Power, or a Shield of the Sentinels."
+  -> Aphelios (level 2): "Keywords: Quick Attack, Missing Translation. Nightfall: Pick a Moon Weapon to create in hand. Each round, the first time you play 2 other cards or Round Start: Create the Phased Moon Weapon in hand if you don't already h"
+
+## A does: repeat
+
+**B counts given_keyword of keyword** | lift 4.0 | 2 games, 57 lines
+- Syanna (gwent): "Order: Repeat the Deploy ability of the next unit you play during this turn."
+  -> Eredin Bréacc Glas: "Deploy: Spawn Frost on an enemy row for 2 turns. Dominance: Increase the damage dealt by Frost by 1"
+
+**B counts given_keyword of unit** | lift 3.7 | 3 games, 68 lines
+- Syanna (gwent): "Order: Repeat the Deploy ability of the next unit you play during this turn."
+  -> Artaud Terranova: "Assimilate. Deploy: Spawn and play a base copy of any non-Disloyal unit you gave Spying to during this game, excluding self."
+- Syanna (gwent): "Order: Repeat the Deploy ability of the next unit you play during this turn."
+  -> The Brute: "Profit 0. Deploy: Boost self by boost. The boost is equal to the base power of the highest-power enemy unit with a Bounty you destroyed this game. Whenever you place a Bounty on an enemy unit, increase the Profit by 1."
+
+**B fires when played** | lift 2.0 | 5 games, 1287 lines
+- Syanna (gwent): "Order: Repeat the Deploy ability of the next unit you play during this turn."
+  -> Land of a Thousand Fables: "Resilience. Deploy: Play a special card from your deck. Order: Transform a special card in your hand into a random unit of the same provision cost from the same faction."
+- Syanna (gwent): "Order: Repeat the Deploy ability of the next unit you play during this turn."
+  -> Lady of the Lake: "Deploy: Play an Echo card from your deck."
+
+## A does: return_to_hand
+
+**B fires when leaves_play** | lift 3.9 | 2 games, 182 lines
+- Bjorn Stormursson (gwent): "Veteran. Deploy: Clash with an enemy unit. Order (Bloodthirst 2): Discard a card, then move self back to your hand."
+  -> Tyr: Master of An Skellig: "Doomed. Deploy: Move a bronze non-Neutral unit from your graveyard to your hand, then Discard a card. The first time a bronze unit leaves your graveyard each allied turn, boost it by its base power."
+- Recall (runeterra): "Recall an ally."
+  -> Rainbowfish (created): "Keywords: Elusive, Attach. Attach me to an ally to give it my stats and keywords while I'm Attached. When that ally leaves play, Recall me."
+
+**B counts played of card** | lift 3.3 | 2 games, 34 lines
+- Defiant Dance (runeterra): "Recall a unit. Blade Dance 1."
+  -> Subpurrsible: "Keywords: Elusive. When I'm summoned, draw 1. Then, if you've played at least 10 other new cards this game, grant me +4|+0."
+- Defiant Dance (runeterra): "Recall a unit. Blade Dance 1."
+  -> The Scourge: "Keywords: Challenger, Overwhelm. When I'm summoned, grant me +1|+0 for each Celestial card you played this game. Attack: Give other allies +2|+2 and Overwhelm this round."
+
+**B fires when recalled** | lift 1.8 | 2 games, 135 lines
+- Recall (runeterra): "Recall an ally."
+  -> Dancing Droplet: "Keywords: Elusive. When I'm Recalled, draw 1."
+- Recall (runeterra): "Recall an ally."
+  -> Tail-Cloak Matriarch: "Each round, the first time you Recall a follower, summon an exact Ephemeral copy of it."
+
+## A does: increase_effect
+
+**B fires when played** | lift 3.8 | 5 games, 263 lines
+- Runemage (gwent): "Deploy: For the rest of the game, your Create effects show you 5 options instead of 3. Create and play a Runestone."
+  -> Ragh Nar Roog: "Doomed. Scenario: Progress whenever you play a gold unit. Prologue: Spawn Cataclysm on both enemy rows for 2 turns. Chapter 1: Damage an enemy unit by 5. Chapter 2: Spawn and play Clear Skies."
+- Runemage (gwent): "Deploy: For the rest of the game, your Create effects show you 5 options instead of 3. Create and play a Runestone."
+  -> Dagon: Promised: "Doomed. Deploy: Infuse 5 units in your deck with "Deathwish: Boost the lowest-power allied unit by 2 and worship Dagon" and Spawn Call of the Depths in your graveyard. Order: Consume an allied unit. Whenever you play a D"
+
+## A does: draw
+
+**B counts drawn** | lift 3.0 | 2 games, 1528 lines
+- Protective Broodfather (runeterra): "Keywords: Fury. Attack: Draw a unit. If it's a Dragon, summon it attacking."
+  -> Nilah: "Keywords: Brash. Attack: Create a Slipstream in the top 6 cards of your deck. Level up: You've drawn 15+ cards."
+- King Jarvan III (runeterra): "Keywords: Tough. When I'm summoned, draw Jarvan IV. If he's already in play, instead give allies Challenger and Scout this round."
+  -> Nilah: "Keywords: Brash. Attack: Create a Slipstream in the top 6 cards of your deck. Level up: You've drawn 15+ cards."
+
+## A does: damage
+
+**B counts created** | lift 2.6 | 2 games, 44 lines
+- Forktail (gwent): "Deploy: Damage all other units by 1."
+  -> Dagon: Risen: "Doomed. At the end of your turn, increase the Counter by 1. Deathwish: Trigger abilities up to the Counter's value: 1 - Summon the lowest-power bronze Deathwish unit from your graveyard to this row. 2 - Boost all allied "
+- Forktail (gwent): "Deploy: Damage all other units by 1."
+  -> Arachas Queen: "Deploy: Consume an allied unit. Order: Spawn and play Arachas Nest. Deathwish: Spawn a base copy of the Consumed unit on this row."
+
+**B counts given_keyword of unit** | lift 2.0 | 2 games, 461 lines
+- Tavern Brawl (gwent): "Force an enemy unit to Duel an adjacent unit."
+  -> The Brute: "Profit 0. Deploy: Boost self by boost. The boost is equal to the base power of the highest-power enemy unit with a Bounty you destroyed this game. Whenever you place a Bounty on an enemy unit, increase the Profit by 1."
+- Tavern Brawl (gwent): "Force an enemy unit to Duel an adjacent unit."
+  -> Blood Money: "Order: Damage an enemy unit by 6, then gain Coins equal to any excess damage dealt. Whenever an enemy unit with Bounty is destroyed, increase the damage by 1. If the Order is used up, refresh it and set its damage to 1 i"
+
+**B counts nexus_damaged of player** | lift 1.2 | 4 games, 2748 lines
+- Seifer's Wrath (faeria): "Deal 2 damage to a creature. If it dies, deal 2 damage to its controller."
+  -> Volcanic Colossus: "Ranged Attack Costs 1 faeria less for each turn you dealt damage to your opponent this game. (minimum cost: 5 faeria)."
+- Seifer's Wrath (faeria): "Deal 2 damage to a creature. If it dies, deal 2 damage to its controller."
+  -> Radiance, Imperial Airship: "Flying, Dash 3 Radiance's faeria cost equals your Life. Gift - Gain 1 Life for each card in your hand."
+
+## A does: obliterate
+
+**B fires when leaves_play** | lift 2.1 | 2 games, 99 lines
+- Harald an Craite (gwent): "Deploy: Play a bronze Warrior from your graveyard, give it Doomed and damage self by 2. At the start of the round, while in hand or deck, evolve."
+  -> Tyr: Master of An Skellig: "Doomed. Deploy: Move a bronze non-Neutral unit from your graveyard to your hand, then Discard a card. The first time a bronze unit leaves your graveyard each allied turn, boost it by its base power."
+- Salvage (runeterra): "Toss 2. Draw 2."
+  -> Rainbowfish (created): "Keywords: Elusive, Attach. Attach me to an ally to give it my stats and keywords while I'm Attached. When that ally leaves play, Recall me."
+

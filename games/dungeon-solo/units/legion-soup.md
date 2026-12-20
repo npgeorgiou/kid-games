@@ -1,59 +1,181 @@
-# Legion soup (step 2 of docs/design-rules.md)
+# legion soup: what is special to this faction
 
-Feeling: A levy that is brave only in ranks: each one is weak alone and strong in a line, a cluster or a crowd, so the hero must break the rank at the right place.
+Concepts: summon, temporary_buff, attack_gain, buff, damage_reduction, fight_enemy, level_up, merge_attach, sacrifice, stat_multiply, attack_now, friendly_fire, ping, excess_damage
+Three Bases: d47c5fded2c7
+Cards: 3882 cards of the library carry these concepts. Lines: the library's card-to-card lines between two of them.
+Each group: card A does something; card B reacts. Lift 2.0 = twice as common among these cards as among all lines. Only reactions seen in at least 2 games and 20 lines.
 
-Game terms: a step and a hit each count as time passing. Triggers used: neighbours (touching), rows and columns, a hit on a neighbour, the hero touching a monster. No summons, no marks, tiles never move.
-Concepts: kernel: summon, temporary_buff, attack_gain, buff, damage_reduction, fight_enemy; added: level_up, merge_attach, sacrifice, stat_multiply, attack_now, friendly_fire, ping, excess_damage
-Links: the 12 tightest links between these concepts (level, then games); texts as in concept_links.tsv
-- friendly_fire + summon (level 3, 9 games): waits: kills it for its death effect / type: {A} puts your units there, and {B} acts on units next to its target
-- attack_gain + friendly_fire (level 3, 8 games): type: makes your units die / type: damages your units or players
-- attack_gain + sacrifice (level 3, 8 games): stronger: more health / stronger: more power
-- attack_gain + summon (level 3, 7 games): waits: puts your units into play / type: puts your units into play
-- friendly_fire + sacrifice (level 3, 7 games): waits: kills it for its death effect / waits: damages it: its own effect goes off
-- sacrifice + summon (level 3, 7 games): waits: kills it for its death effect / type: {A} puts your units there, and {B} acts on units in its lane
-- attack_gain + buff (level 3, 6 games): stronger: more health / stronger: more power
-- attack_gain + stat_multiply (level 3, 6 games): stronger: more health / stronger: more power
-- friendly_fire + ping (level 3, 6 games): stronger: its damage gets 1 more / type: damages enemy units or players
-- ping + summon (level 3, 6 games): waits: puts your units into play / type: damages the enemy player
-- attack_gain + attack_now (level 3, 5 games): stronger: more health / stronger: can give it more power and health
-- attack_gain + ping (level 3, 5 games): type: damages the enemy player / waits: more health or protection: survives damage
-Keywords: keyword_lift.py Legion, top 3 per concept: summon: Frozen Away (inscryption x17), Rebirth (duelyst x8), Summon Dervish (duelyst x8); temporary_buff: Hallowed (runeterra x16), Burst (runeterra x4), Support (runeterra x4); attack_gain: Orange Mox (inscryption x14), Fury (runeterra x4), Lurk (runeterra x4); buff: Immobile (runeterra x22), Evolve (runeterra x12), Attach (runeterra x9); damage_reduction: Forcefield (duelyst x35), Tough (runeterra x29), Protection (faeria x37); fight_enemy: Fast (runeterra x7), Lurk (runeterra x7), Slow (runeterra x2)
+## A does: summon
 
-Cards read in full (library text), 6 games:
+**B counts given_keyword** | lift 2.3 | 3 games, 22 lines
+- Summoning Circle (gwent): "Resilience. Deploy: Look at the units in your deck in order from top to bottom, then choose a unit from your deck and set the Counter equal to that unit's provision cost. Before the end of your turn, remove a Counter fro"
+  -> Cow Carcass: "Doomed. Disloyal. At the end of your turn, Poison adjacent units and destroy self."
+- Vaults of Helia (runeterra): "Keywords: Landmark. Round Start: If you can, kill your most expensive ally to summon an ally from your deck that costs 1 more."
+  -> Duskrider: "Keywords: Fearsome. Nightfall: Grant me +1|+0 for each time we've activated Nightfall this game."
 
-| Game | Card | Query | What it does | Gives | Fits |
-|---|---|---|---|---|---|
-| faeria | Kobold Barracks | both | Adjacent friendly creatures have +2/+0. | strength to touching | Drummer |
-| gwent | Commander's Horn | both | Boost 5 adjacent units by 2. Boost bronze units by an additional 1 for each gold unit adjacent to them. | strength to touching | Drummer: the same lift, by kind |
-| duelyst | Vigilator | both | Build: (1). When this minion is built, give nearby friendly minions +3 Health. | hearts to touching | defence belongs to other families (owner): not used |
-| faeria | Emerald Salamander | both | Gift - Deal 2 damage to adjacent enemy creatures. Give adjacent friendly creatures +2/+2. | damage and a lift together | two things in one card: a unit takes one of them |
-| duelyst | Red Synja | cares | Whenever your General takes damage, deal 7 damage to a random nearby enemy minion. | hits the foe when another is hit | Skirmisher: a hit on a neighbour is answered |
-| duelyst | Earth Sister Taygete | cares | Whenever this minion takes damage, deal that much damage to all nearby enemies. | hits the foe when it is hit | the answer to its own hit |
-| gwent | Heymaey Protector | cares | Whenever an adjacent unit takes damage, boost self by 1. | grows when a neighbour is hit | the grower of a rank |
-| faeria | Rakoan Champion | compare | Dash 2. Gift - Gains +1/+1 for each other friendly Rakoan in play. | strength from counting its family | Spearman |
-| gwent | Wolf Pack | compare | Deploy: Boost self by 1 for each allied unit on this row. | strength from the row | Rank captain: strength from a line |
-| marvel_snap | Goliath | compare | Ongoing: +1 Power for each other Ongoing card you have in play. | strength from what else is present | Captain: what is around it |
-| marvel_snap | Snowguard Wolf | compare | Ongoing: -2 Power for each other card you have here. | weaker in company | the opposite of the rank: a lone strong one |
-| runeterra | Taric | compare | Keywords: Support. Support: Give me and my supported ally Tough this round. Copy the last spell you played on only me this round onto that ally (It can't be copied again). Level up: I've seen you target or support allies 7+ times. | toughness shared with the neighbour | defence: not used |
-| gwent | Prophet Lebioda | compare | Whenever you play a unit next to Prophet Lebioda, give it a Shield. | a shield for the neighbour | defence: not used |
-| duelyst | Night Watcher | compare | Forcefield. Whenever ANY player summons a minion with Rush, exhaust it. | absorbs the first damage | defence: not used |
-| duelyst | Bonereaper | compare | Provoke. At the end of your turn, deal 2 damage to each enemy minion around this one. | hits what touches it | Pikeman: the hero beside it is hurt over time |
-| faeria | Devouring Plant | compare | Taunt. Production - Deal 2 damage to all adjacent enemy creatures. | hits what touches it | the same, from a guard |
-| gwent | Wagenburg | compare | Barricade: At the end of your turn, give 1 Armor to adjacent units. | armor to touching | defence: not used |
-| monster_train | Memories of the Melted | compare | Consume. Gain 1 Ember for each friendly unit death this battle. | a gain counted from the deaths of its own side | Grudge: strength from the Legion monsters killed |
-| runeterra | Remembrance | compare | I cost 1 less for each ally that died this round. Summon a random 5 cost follower from Demacia. | a gain counted from deaths of allies | the same count, as a payoff |
-| marvel_snap | Atlantis | compare | If you only have one card here, it has +5 Power. | strength when alone | the opposite of a rank; Levy is its reverse |
-| duelyst | Sunstrike | compare | Deal 3 damage to enemies and restore 3 Health to friendly minions and Generals in a row. | an effect along a line | rows and columns as the way units reach each other |
-| stormbound | Snowmasons | compare | On death, give 4/5/6/7/8 strength spread randomly among all surrounding friendly units | strength on death | kept for Rotborn: death feeds the rest |
-| stormbound | Blizzard Bombs | compare | On death, freeze all surrounding units | a switch-off on death | not used here: a death effect |
+**B counts discarded of card** | lift 2.2 | 2 games, 205 lines
+- Sandcrafter (runeterra): "Attack: Summon an attacking Sand Soldier."
+  -> Sion: "Keywords: Overwhelm. When I'm discarded, grant your strongest ally Overwhelm and place me into your deck. I have +1|+0 for each card you've discarded this game (Max +7|+0). Level up: You've discarded or summoned 35+ Powe"
+- Zed (runeterra): "Keywords: Quick Attack. Attack: Summon an attacking Living Shadow with my stats. Level up: I've seen myself or allied Living Shadows strike the enemy Nexus twice."
+  -> Sion: "Keywords: Overwhelm. When I'm discarded, grant your strongest ally Overwhelm and place me into your deck. I have +1|+0 for each card you've discarded this game (Max +7|+0). Level up: You've discarded or summoned 35+ Powe"
 
-Ten units (kept apart; the owner picks 3). Legion keeps to strength, counting the family and what is present; defence, healing and death belong to other families (owner).
-- Gang-up: when the hero steps onto a tile, each other monster touching that tile hits him for 1. Wolf Pack, Goliath (strength from the crowd).
-- Opportunist: when the hero steps onto a tile that is not a monster and touches it, it hits him. Dancing Blade (hits all adjacent enemies).
-- Sentry: when the hero steps onto a tile in its row, it hits him. Boomstick Officers (damage to the closest enemy in line), Lacerate.
-- Skirmisher: when the hero hits a monster touching it, it hits the hero for 1. Red Synja, Earth Sister Taygete.
-- Rank: its hit deals 1 more for each other monster in its row or column. Wolf Pack, Sunstrike (rows and columns).
-- Pursuit: when the hero steps away from a tile touching it, it hits him for 1. Fire (damage as a unit moves on).
-- Horn: the monsters touching it have 2 more strength. Kobold Barracks, Commander's Horn.
-- Lone wolf: it has 3 more strength while no monster touches it. Atlantis.
-- Remembrance: each time any monster dies it gains 1 strength, up to 3. Remembrance, Memories of the Melted.
+**B counts played of card** | lift 2.2 | 2 games, 56 lines
+- Vaults of Helia (runeterra): "Keywords: Landmark. Round Start: If you can, kill your most expensive ally to summon an ally from your deck that costs 1 more."
+  -> The Immortal Fire: "Keywords: Elusive. When I'm summoned, grant me +1|+0 for each Celestial card you played this game. The first time I would die, fully heal me instead."
+- Gluttony (runeterra): "Kill an ally with Last Breath to summon a follower from your deck that costs 1 more."
+  -> Tenor of Terror: "Keywords: Impact. When I'm summoned, if you've played a created card or killed a unit with a spell this game, summon a Bass of Burden."
+
+## A does: stat_change
+
+**B counts created of unit** | lift 2.3 | 2 games, 59 lines
+- Viraxas: Outcast (gwent): "Formation. Order: Reset an allied non-Neutral unit's Order ability and give it Zeal. Devotion: At the start of the round, while in hand or deck, evolve."
+  -> King Foltest: "The first time a bronze non-Neutral unit on your side of the battlefield is boosted each turn, Spawn a base copy of it at the bottom of your deck. Devotion: Also boost the Spawned copy by 1. At the end of your turn, boos"
+- Kerack Marine (gwent): "Zeal. Order: Boost an allied unit by 2. Devotion: Boost by 4 instead."
+  -> King Foltest: "The first time a bronze non-Neutral unit on your side of the battlefield is boosted each turn, Spawn a base copy of it at the bottom of your deck. Devotion: Also boost the Spawned copy by 1. At the end of your turn, boos"
+
+**B fires when recalled** | lift 2.3 | 2 games, 254 lines
+- Decisive Maneuver (runeterra): "Stun an enemy. Give all allies +2|+0 this round."
+  -> Yasuo (level 2): "Keywords: Quick Attack. When you Stun or Recall an enemy, I strike it."
+- Shield Vault (runeterra): "Grant an ally +1|+1 and Stun an enemy."
+  -> Yasuo (level 2): "Keywords: Quick Attack. When you Stun or Recall an enemy, I strike it."
+
+**B fires when given_keyword** | lift 2.2 | 2 games, 276 lines
+- Voymir (gwent): "Deploy: Boost an allied unit and all its copies by 1 and give them 1 Armor."
+  -> Redanian Secret Service: "Zeal. Order: Purify an allied unit. If you do not control Redanian Secret Service, when an allied unit gains a status, Summon self from your deck to its row."
+- Shroud of Darkness (runeterra): "The next time you summon an ally this round, give it +1|+0 and SpellShield this round."
+  -> Void Abomination: "Keywords: Evolve. When I'm summoned, grant me all positive keywords allies have had this game. When an ally has a new positive keyword, grant it to me."
+
+## A does: attach
+
+**B fires when equipped** | lift 2.3 | 2 games, 139 lines
+- Captain Indari (runeterra): "Keywords: Plunder. When I'm summoned, I Improvise. Plunder: Forge other allies."
+  -> Innovative Blacksmith: "When I'm summoned, I Improvise. Each round, the first time you Forge or Equip an ally, heal your Nexus 1."
+- Piltovan Castaway (runeterra): "Keywords: Attune. When I'm summoned, I Improvise."
+  -> Shady Spectacles: "Keywords: Equipment. Pick an allied follower. Transform my bearer into an exact copy of it while I'm equipped."
+
+## A does: copy_keywords
+
+**B fires when given_keyword** | lift 2.3 | 3 games, 33 lines
+- Van Moorlehem Servant (gwent): "Deploy: Copy all statuses (excluding Infused) from an enemy unit to another enemy unit. Boost self by the number of status copied that way."
+  -> Deithwen Arbalest: "Whenever an enemy unit gains a status during your turn, damage it by 1. Counter: 6"
+- Sharesies (runeterra): "Give an ally with an attachment the stats and keywords of its attachment this round and move the attachment to another ally."
+  -> Void Abomination: "Keywords: Evolve. When I'm summoned, grant me all positive keywords allies have had this game. When an ally has a new positive keyword, grant it to me."
+
+**B fires when summoned** | lift 2.3 | 2 games, 33 lines
+- Sharesies (runeterra): "Give an ally with an attachment the stats and keywords of its attachment this round and move the attachment to another ally."
+  -> Legion General: "Keywords: Fearsome. When I'm summoned, grant me +1|+1 for each unit you've Stunned or Recalled this game."
+- Hive Herald (runeterra): "Keywords: Evolve. Play: Grant a unit and me each other's positive keywords."
+  -> Legion General: "Keywords: Fearsome. When I'm summoned, grant me +1|+1 for each unit you've Stunned or Recalled this game."
+
+**B counts given_keyword of unit** | lift 2.1 | 2 games, 72 lines
+- Sharesies (runeterra): "Give an ally with an attachment the stats and keywords of its attachment this round and move the attachment to another ally."
+  -> Lux: Illuminated: "Keywords: Spirit, Support. Support: Grant my supported ally Spirit and give me Barrier this round. Level up: Allies have attacked with or have gained while attacking 20+ total positive keywords."
+- Sharesies (runeterra): "Give an ally with an attachment the stats and keywords of its attachment this round and move the attachment to another ally."
+  -> Legion General: "Keywords: Fearsome. When I'm summoned, grant me +1|+1 for each unit you've Stunned or Recalled this game."
+
+## A does: excess_damage
+
+**B counts damaged** | lift 2.3 | 2 games, 81 lines
+- Curse of Wrath (gwent): "Order: Damage an enemy unit by 6. Deathblow: Deal excess damage to adjacent units."
+  -> Naval Supremacy: "Create and play a bronze Skellige Ship. While in graveyard, whenever a unit is played, damage it by 1. After 13 damage has been dealt, Banish self."
+- Crimson Aristocrat (runeterra): "Play: Deal 1 to an ally and grant it +1|+0 and Overwhelm"
+  -> Swain: "Keywords: Fearsome. Nexus Strike: Deal 3 to the enemy Nexus. Level up: You've dealt 14+ non-combat damage."
+
+**B fires when damaged** | lift 2.2 | 2 games, 41 lines
+- Curse of Wrath (gwent): "Order: Damage an enemy unit by 6. Deathblow: Deal excess damage to adjacent units."
+  -> Dagur Two Blades: "Melee: Whenever an enemy unit takes damage, boost self by 1."
+- The Sea's Voice (runeterra): "Attack: Spawn 1 and give your strongest Tentacle Overwhelm this round."
+  -> Lord Broadmane: "Keywords: Missing Translation. Play: Deal 2 to an enemy. Your Fast spells, Slow spells, and Skills have "When I damage a Stunned or damaged enemy, kill it.""
+
+**B counts damaged of unit** | lift 1.8 | 2 games, 53 lines
+- Curse of Wrath (gwent): "Order: Damage an enemy unit by 6. Deathblow: Deal excess damage to adjacent units."
+  -> Ulfhedinn: "Deploy: Damage an enemy unit by half its power. Bloodthirst 3: Damage an enemy unit and units adjacent to it by half their power instead."
+- The Sea's Voice (runeterra): "Attack: Spawn 1 and give your strongest Tentacle Overwhelm this round."
+  -> Lord Broadmane: "Keywords: Missing Translation. Play: Deal 2 to an enemy. Your Fast spells, Slow spells, and Skills have "When I damage a Stunned or damaged enemy, kill it.""
+
+## A does: strike
+
+**B counts damaged** | lift 2.3 | 2 games, 347 lines
+- Dragon's Rage (created) (runeterra): "Keywords: Skill. An ally kicks an enemy into the enemy Nexus, striking both. If the enemy survives, Recall it."
+  -> Swain: "Keywords: Fearsome. Nexus Strike: Deal 3 to the enemy Nexus. Level up: You've dealt 14+ non-combat damage."
+- Despair (runeterra): "Pick a unit to strike your Nexus, then kill it."
+  -> Swain: "Keywords: Fearsome. Nexus Strike: Deal 3 to the enemy Nexus. Level up: You've dealt 14+ non-combat damage."
+
+**B fires when survives_damage** | lift 1.8 | 2 games, 159 lines
+- Eternal Gladiator (runeterra): "Keywords: Barrier. When I'm summoned, draw 1. Round End: The Strongest enemy and I strike each other."
+  -> Lord Eldred, Mageseeker Leader: "Keywords: Tough, Missing Translation. Other allies and your Nexus have Tough. When an ally survives damage, grant it +1|+1."
+- Eternal Gladiator (runeterra): "Keywords: Barrier. When I'm summoned, draw 1. Round End: The Strongest enemy and I strike each other."
+  -> Legion Veteran: "When another ally survives damage, grant it +1|+0."
+
+**B fires when strikes** | lift 1.6 | 2 games, 917 lines
+- Dragon's Rage (created) (runeterra): "Keywords: Skill. An ally kicks an enemy into the enemy Nexus, striking both. If the enemy survives, Recall it."
+  -> Ahri: "Keywords: Quick Attack. Attack: The first time I attack strike, swap me with the ally to my right, then Recall it. Level up: You've Recalled 5+ units."
+- Desert Duel (runeterra): "Give an enemy -2|-0 this round. An ally and that enemy strike each other."
+  -> Akshan: "Keywords: Quick Attack. When I'm summoned or strike: Summon a Warlord's Palace or advance it 1 round. Level up: Warlord's Palace has finished its Countdown. When I level up, summon a Warlord's Hoard."
+
+## A does: give_ability
+
+**B fires when given_keyword** | lift 2.1 | 2 games, 66 lines
+- Bronwen the Bold (gwent): "Immunity. Order (Grace 5): Infuse an allied unit with "Whenever this unit receives a boost from other abilities, boost self by the same amount"."
+  -> Redanian Secret Service: "Zeal. Order: Purify an allied unit. If you do not control Redanian Secret Service, when an allied unit gains a status, Summon self from your deck to its row."
+- The Undying (runeterra): "Keywords: Can't Block, Last Breath. Last Breath: Revive me at the next Round Start and grant me +1|+1 for each time I've died."
+  -> Fae Bladetwirler: "Keywords: Quick Attack. When you Stun or Recall a unit, grant me +2|+0."
+
+**B counts given_keyword** | lift 2.1 | 3 games, 189 lines
+- Leticia Charbonneau (gwent): "Patience. Order (Ranged): At the end of this turn, the Patience value of allied units is increased by [1] instead."
+  -> Royal Inspiration: "Order: Boost an allied unit by 5. If it triggered an allied unit's Grace ability, refresh the Order and reduce the boost by 1. This ability adds 17 provisions to your deck's provisions limit."
+- The Undying (runeterra): "Keywords: Can't Block, Last Breath. Last Breath: Revive me at the next Round Start and grant me +1|+1 for each time I've died."
+  -> Storm of Blades: "For the rest of the game, when you Blade Dance, summon another attacking Blade. Blade Dance 1."
+
+**B fires when keyword_used** | lift 1.8 | 3 games, 134 lines
+- Monkey Genius (faeria): "Taunt Gift - On your opponent's next turn, this gains +2/+2 whenever an enemy creature harvests faeria."
+  -> Fugoro, Captain of the Gagana: "Jump Whenever you discover a Treasure, Fugoro gains +3/+3."
+- Leticia Charbonneau (gwent): "Patience. Order (Ranged): At the end of this turn, the Patience value of allied units is increased by [1] instead."
+  -> Damsel in Distress: "Doomed. Scenario: Progress whenever you play a Knight. Prologue: Summon a bronze Knight from your deck to this row. Chapter 1: Whenever an allied unit triggers Grace, boost its adjacent units by 2. Chapter 2: Spawn and p"
+
+## A does: give_keyword
+
+**B counts stat_changed of unit** | lift 2.1 | 2 games, 22 lines
+- Chamber of Renewal (runeterra): "Keywords: Landmark. When you summon a champion, destroy me to grant it +2|+1 and SpellShield."
+  -> Aurelion Sol: "Keywords: Fury, SpellShield. Play: Invoke a Celestial card that costs 7 or more. Round Start: Create a random Celestial card in hand. Level up: Round End: Your allies have 20+ total Power."
+- Chamber of Renewal (runeterra): "Keywords: Landmark. When you summon a champion, destroy me to grant it +2|+1 and SpellShield."
+  -> Vi: "Keywords: Challenger, Tough. While I'm in play or in hand, grant me +1|+0 when you play another card (max +8|+0). Level up: I've struck for 10+ damage in one strike."
+
+**B fires when keyword_used** | lift 2.0 | 2 games, 57 lines
+- Aretuza Student (gwent): "Patience (Ranged). Order (Ranged): Boost an allied unit by [0]."
+  -> Aretuza Adept: "Whenever an allied unit's Patience is triggered, boost self by 1."
+- Ripper's Bay (runeterra): "Keywords: Lurk, Landmark. When allies attack, before activating Lurk, grant the top ally in your deck Lurk and it becomes a Lurker."
+  -> Rek'Sai: "Keywords: Lurk. When I Lurk or Attack: Grant Lurker allies everywhere +1|+0. Round End: Place me into your deck. Level up: I've attacked with 10+ Power."
+
+**B fires when killed** | lift 1.8 | 4 games, 206 lines
+- Voymir (gwent): "Deploy: Boost an allied unit and all its copies by 1 and give them 1 Armor."
+  -> Kaedweni Revenant: "Order: Damage a unit by 1. Deathblow: Spawn a base copy of Kaedweni Revenant on this row."
+
+## A does: kill
+
+**B counts dies** | lift 2.1 | 2 games, 86 lines
+- Splinter Soul (runeterra): "Summon an exact copy of an ally. It's Ephemeral and 1|1."
+  -> The Undying: "Keywords: Can't Block, Last Breath. Last Breath: Revive me at the next Round Start and grant me +1|+1 for each time I've died."
+- Stirred Spirits (runeterra): "Keywords: Support. Support: Grant my supported ally +2|+0 and Ephemeral."
+  -> The Undying: "Keywords: Can't Block, Last Breath. Last Breath: Revive me at the next Round Start and grant me +1|+1 for each time I've died."
+
+**B fires when round_end** | lift 1.9 | 2 games, 270 lines
+- Splinter Soul (runeterra): "Summon an exact copy of an ally. It's Ephemeral and 1|1."
+  -> Wraith of Echoes: "Round End: For each ally that died this round, grant all allied copies of it everywhere +1|+1."
+- Splinter Soul (runeterra): "Summon an exact copy of an ally. It's Ephemeral and 1|1."
+  -> Dawnspeakers: "Round End: Grant other allies +1|+1 if an ally died this round."
+
+**B fires when leaves_play** | lift 1.5 | 2 games, 354 lines
+- Scorch (gwent): "Destroy the highest-power unit. Initiative: Destroy all highest-power units instead."
+  -> Tyr: Master of An Skellig: "Doomed. Deploy: Move a bronze non-Neutral unit from your graveyard to your hand, then Discard a card. The first time a bronze unit leaves your graveyard each allied turn, boost it by its base power."
+- Splinter Soul (runeterra): "Summon an exact copy of an ally. It's Ephemeral and 1|1."
+  -> Rainbowfish (created): "Keywords: Elusive, Attach. Attach me to an ally to give it my stats and keywords while I'm Attached. When that ally leaves play, Recall me."
+
+## A does: negate_damage
+
+**B fires when survives_damage** | lift 1.9 | 3 games, 164 lines
+- Gabrian Warden (faeria): "Gift - Give a creature Protection."
+  -> Unlikely Hero: "The first time this fights and survives, it gains +3/+3 and Charge 2."
+- Petricite Stag (runeterra): "Keywords: Support. Support: I take all damage for my supported ally this round."
+  -> Lord Eldred, Mageseeker Leader: "Keywords: Tough, Missing Translation. Other allies and your Nexus have Tough. When an ally survives damage, grant it +1|+1."
+

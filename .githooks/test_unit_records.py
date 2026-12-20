@@ -12,9 +12,8 @@ def record(drop=None, **over):
     parts = {
         'Feeling': 'A wall.',
         'Research': 'Soup: games/g/units/f-soup.md\n| Effect | Reaction | Example |\n|---|---|---|\n| eff0 | reacts0 | Card0 |\n| eff1 | reacts1 | Card1 |\n| eff2 | reacts2 | Other2 |\n',
-        'Situation': 'A full line of monsters is far stronger than the same monsters apart.',
-        'Candidates': '| Unit | Candidate | Source | Makes hard | Chosen |\n|---|---|---|---|---|\n| u | one | R1 | joins a line | yes |\n| u | two | R2 | joins a line | no |\n| u | three | R3 | joins a line | no |\n',
-        'Test games': 'With: hearts lost 16.1, won 49%\nWithout: hearts lost 20.2, won 81%\nPick differs: 39%\nSituation: 30%\n',
+        'Interactions': '| Unit | Interacts with | Reason | Where coded |\n|---|---|---|---|\n| u | v | makes v hit harder | u.js, v.js |\n',
+        'Test games': 'With: hearts lost 16.1, won 49%\nWithout: hearts lost 20.2, won 81%\nPick differs: 39%\n',
         'Rule check': '| Rule | Verdict |\n|---|---|\n| W1 | ok |\n| W2 | ok |\n| F1 | ok |\n',
         'Owner yes': 'Owner yes: yes build it',
     }
@@ -49,10 +48,8 @@ def main():
         check('no soup line is refused', any('Soup:' in p for p in problems(record().replace('Soup: games/g/units/f-soup.md\n', ''))))
         check('a soup that fails its checks is refused', any('the soup' in p for p in problems(record(), SOUP.replace('Three Bases: abc123\n', ''))))
         check('fewer than 3 research rows is refused', any('rows' in p for p in problems(record().replace('| eff2 | reacts2 | Other2 |\n', ''))))
-        check('a candidate whose source is no research row is refused', any('source' in p for p in problems(record().replace('| R1 |', '| R99 |'))))
-        check('a unit with two candidates is refused', any('exactly 3' in p for p in problems(record().replace('| u | three | R3 | joins a line | no |\n', ''))))
-        check('a candidate that does not say what it makes hard is refused', any('makes hard' in p for p in problems(record().replace('| joins a line | yes |', '|  | yes |'))))
-        check('a situation that never appears is refused', any('never appears' in p for p in problems(record().replace('Situation: 30%', 'Situation: 0%'))))
+        check('an interaction without a reason is refused', any('reason' in p for p in problems(record().replace('| makes v hit harder |', '|  |'))))
+        check('an interaction of other units is refused', any('no row' in p for p in problems(record().replace('| u | v |', '| x | v |'))))
         check('a rule not checked is refused', any('W2' in p for p in problems(record().replace('| W2 | ok |\n', ''))))
         check('a broken rule is refused', any('F1' in p for p in problems(record().replace('| F1 | ok |', '| F1 | broken |'))))
         check('a yes without his words is refused', any('Owner yes' in p for p in problems(record().replace('Owner yes: yes build it', 'Owner yes: yes'))))
