@@ -28,19 +28,21 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 
 ## Enemy families
 
-| Family | Idea | Mechanics | Boss abilities (two of its monsters) |
-|---|---|---|---|
-| Arcanists | Scholars of the Lantern College who write their army in ink. | Copy the trick of a touching monster, silence the hero's active item. | A passive that works with any remaining unit. |
-| Menders | The Salt Sisters, healers who will not let their own fall. | Heal a touching monster, survive the first deadly hit, heal itself by the damage it deals. | A passive that works with any remaining unit. |
-| Legion | A levy that is brave only in ranks. | Lines and clusters give strength and toughness; a lone one is weak. | Shield bearer, Rank captain |
-| Bastion | A wall that hurts to break. | A lot of hearts, hits back when struck. | A passive that works with any remaining unit. |
-| Ascendants | Champions raised in the sheltered back courts. | +1 strength each time it takes a hit and survives. | A passive that works with any remaining unit. |
-| Collision | A wrecking crew that uses the walls of the grid. | Punishes the hero for the tile he stands on (edge, middle, corner); swaps tiles. | A passive that works with any remaining unit. |
-| Thieves | The Night Market guild of spies and pickpockets. | Silence the hero's passive item. | A passive that works with any remaining unit. |
-| Rotborn and Devourers | Fungus folk of the drowned forests, who live from the dead, and fire worshippers who feed their own to the furnace. This is the family of death and coming back. | A death feeds the other monsters; strength from wounds; a tile survives its first deadly hit. | A passive that works with any remaining unit. |
-| Reedstalkers | Marsh hunters who weaken before they strike. | While alive: lowers the hero's fists, lowers the hero's armor. | A passive that works with any remaining unit. |
-| Frostborn | Ice clans who store everything and march with giants. | Very strong monsters; while one stands, healing tiles heal 1 less. | A passive that works with any remaining unit. |
-| Growers | Terrace farmers who raise living walls. | Hard to hurt beside neighbours. | A passive that works with any remaining unit. |
+Theme is one short line that helps build units; a phrase that builds nothing is not kept. Feeling is how the player feels playing against the family (proposed, the owner has agreed none yet); it is a start, and any group of the family's soup may still be used by a unit.
+
+| Family | Theme | Mechanics (old idea; the soup decides) | Feeling (proposed) | Boss abilities |
+|---|---|---|---|---|
+| Arcanists | Scholars who copy and repeat. | Copy the trick of a touching monster, silence the hero's active item. | A trick you leave alive spreads: it is copied and repeated, so you race to kill the original before the echo builds, and every kill or new tile sets something off. | A passive that works with any remaining unit. |
+| Menders | Healers who will not let their own fall. | Heal a touching monster, survive the first deadly hit, heal itself by the damage it deals. | Chip damage is wasted: wounds close and tough ones hold on, so you must commit to one tile and finish it, and the dead may come back. | A passive that works with any remaining unit. |
+| Legion | Soldiers who are strong only in ranks. | Lines and clusters give strength and toughness; a lone one is weak. | You watch a crowd build and feel the clock: the more of them stand together, the worse each hit is, so you break the group up before it is whole. | Shield bearer, Rank captain |
+| Bastion | A wall that hurts to break. | A lot of hearts, hits back when struck. | Fighting head-on costs you: they hold armor and hits back, and some tile must be dealt with first, so you plan what to hit and what to leave. | A passive that works with any remaining unit. |
+| Ascendants | Champions who grow. | +1 strength each time it takes a hit and survives. | Time and wounds feed them: a tile left alone or hit but not killed becomes a bigger problem, so you kill clean or not at all. | A passive that works with any remaining unit. |
+| Collision | Brawlers who use the edges of the grid. | Punishes the hero for the tile he stands on (edge, middle, corner); swaps tiles. | The shape of the board is the enemy: where you step decides what hits you, so every step is chosen for where you land. | A passive that works with any remaining unit. |
+| Thieves | Spies who copy and disrupt. | Silence the hero's passive item. | You cannot trust your tools: copies appear, things you rely on go quiet, and what looks harmless turns out to be a copy of something else. | A passive that works with any remaining unit. |
+| Rotborn and Devourers | Those who live from the dead and feed their own to the furnace. This is the family of death and coming back. | A death feeds the other monsters; strength from wounds; a tile survives its first deadly hit. | Every kill has a price: death feeds the others and the dead return where you just stood, so you choose which kills you can afford and in what order. | A passive that works with any remaining unit. |
+| Reedstalkers | Hunters who weaken before they strike. | While alive: lowers the hero's fists, lowers the hero's armor. | A slow bleed: every step you take while they stand costs you something, so you are always in a hurry to clear them. | A passive that works with any remaining unit. |
+| Frostborn | Huge, slow monsters that store up. | Very strong monsters; while one stands, healing tiles heal 1 less. | A few enormous problems you cannot ignore: each is costly to fight and the board starves your recovery, so you choose which one to pay for. | A passive that works with any remaining unit. |
+| Growers | Walls that grow. | Hard to hurt beside neighbours. | They are safe together and grow when left: you must split them apart or hit what stands alone, and you feel punished for waiting. | A passive that works with any remaining unit. |
 
 ## Items
 
