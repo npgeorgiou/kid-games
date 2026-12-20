@@ -46,7 +46,8 @@ const isMonster = i => { const t = S.tiles[i]; return !!t && t.m; };
 const monsters = () => { const out = []; for (let i = 0; i < 9; i++) if (S.tiles[i] && S.tiles[i].m) out.push(i); return out; };
 // whose ability a monster has: its own kind; a Scribe has the ability of the touching monster with the most strength
 function ab(i) {
-  const t = S.tiles[i]; if (t.kind !== 'scribe') return t.kind;
+  const t = S.tiles[i], cp = X[t.kind] && X[t.kind].copy && X[t.kind].copy(i); if (cp) return cp;   // a copier (family rule 17) uses the trick it copied
+  if (t.kind !== 'scribe') return t.kind;
   let best = -1, from = -1;
   for (const j of near(i)) if (isMonster(j) && S.tiles[j].kind !== 'scribe' && S.tiles[j].str + S.tiles[j].sb > best) { best = S.tiles[j].str + S.tiles[j].sb; from = j; }
   return from < 0 ? 'scribe' : S.tiles[from].kind;
@@ -86,7 +87,7 @@ function scene(who, codes, config, over = {}) {
 
 // SECTION: HERO -- hits on the hero, healing, gold
 function wound(n, opts) {
-  const eff = opts && opts.pierce || S.rime > 0 ? 0 : Math.max(0, S.armor - owners('rust').length);
+  const eff = opts && opts.pierce || S.rime > 0 ? 0 : Math.max(0, S.armor - owners('rust').length - monsters().reduce((n, j) => n + (hook(j, 'armorOff', j) || 0), 0));
   const removed = Math.min(eff, opts && opts.hammer ? Math.max(n, 2) : n), hearts = Math.max(0, n - removed);
   S.armor -= removed; S.life = Math.max(0, S.life - hearts); S.taken += removed + hearts; S.lifeLost += hearts;
   if (!S.life) S.state = 'lost';
@@ -138,6 +139,7 @@ function strengthOf(i) {
   }
   if (X[a] && X[a].str) s = X[a].str(i, s, t);
   for (const o of near(i)) if (isMonster(o)) s += hook(o, 'aura', i, o) || 0;
+  for (const o of monsters()) s += hook(o, 'boost', o, i) || 0;
   for (const p of owners('pollen')) if (pollenPick(p) === i) s *= 2;                    // Pollen: the touching monster with the most hearts has double strength
   if (t.kind === 'boss' && LINES.some(l => l.includes(i) && l.every(isMonster))) s += 1;
   return Math.max(0, s);
@@ -151,7 +153,7 @@ function strike(c, i, n, forced) {
   if (a === 'finisher' && S.life < strengthOf(i)) hit *= 2;                                                            // double while the hero has fewer hearts than its strength
   if (a === 'sneak' && !S.tiles[i].f && hit > 0) { hit += N(i, 2); S.tiles[i].f = 1; }                                  // Sneak: its first hit deals 2 more
   if (hit > 0) hit += touching(S.hero, 'anvil').length + S.vuln;                                                 // Anvil: 1 more from every hit; Spore: 1 more until the level ends
-  let lost = wound(hit, {pierce: a === 'pinner' && corner() || !!hook(i, 'pierce', i), hammer: a === 'hammer'});
+  let lost = wound(hit, {pierce: a === 'pinner' && corner() || !!hook(i, 'pierce', i) || monsters().some(j => hook(j, 'pierceAll', j)), hammer: a === 'hammer'});
   if (hit > 0) {
     if (S.state === 'play') {
       if (a === 'rime') S.rime = 2;                                                                                    // armor is 0 until time has passed twice
@@ -169,6 +171,7 @@ function strike(c, i, n, forced) {
 function healM(i, n) {
   const t = S.tiles[i]; if (!t || !t.m || n <= 0 || t.life <= 0) return 0;
   const h = Math.min(n, t.mx - t.life); if (!h) return 0; t.life += h; S.healedAt = S.clock; t.elu = S.clock;
+  for (const o of monsters()) hook(o, 'healed', o, i, h);
   for (const b of owners('brightheart')) for (let r = 0; r < reps(b); r++) S.tiles[b].sb += N(b, 1);                       // +1 strength each time any monster is healed
   for (const s of owners('salt')) for (let r = 0; r < reps(s); r++) direct(N(s, 1));                                      // each time a monster is healed the hero takes 1
   return h;
@@ -184,6 +187,7 @@ function harm(c, at, n, src) {
   if (has('frostbound') && strengthOf(at) === 0) return 0;                                                             // a monster with strength 0 takes no damage
   if (a === 'pillar') d = 1;
   if (X[a] && X[a].take) d = X[a].take(at, d, src, t);
+  for (const o of near(at)) if (isMonster(o) && d > 0) d = hook(o, 'nearTake', o, at, d, src) ?? d;
   if (d <= 0) return 0;
   if (src === 'fist' && a === 'mantle') d = Math.min(d, 3);
   let less = 0;
@@ -265,7 +269,7 @@ function swapped(c) { for (const x of owners('crossfire')) for (let r = 0; r < r
 
 // SECTION: TILES -- what a tile that is not a monster does
 function effect(c, t, at) {
-  if (t.kind in SUPPLIES) { const [stat, n] = SUPPLIES[t.kind]; gain(stat, n * (S.who === 'bastion' && passiveOn() && stat === 'armor' ? 2 : 1)); }
+  if (t.kind in SUPPLIES) { const [stat, n] = SUPPLIES[t.kind]; let m = n * (S.who === 'bastion' && passiveOn() && stat === 'armor' ? 2 : 1); for (const o of monsters()) m = hook(o, 'supply', o, at, stat, m) ?? m; gain(stat, m); }
   else if (t.kind in BLASTS) blast(c, t.kind, at, t.dir);
   else if (t.kind === 'gold') {
     let g = has('shrine') ? 0 : S.who === 'thieves' && passiveOn() ? 2 : 1;                                             // Shrine: a gold tile gives no gold
@@ -290,6 +294,7 @@ function blast(c, kind, at, dir) {
     for (const b of owners('backlash')) for (let r = 0; r < reps(b); r++) wound1(N(b, 1));
     for (const s of owners('siphon')) for (let r = 0; r < reps(s); r++) near(s).filter(isMonster).forEach(j => healM(j, N(s, 2)));
   }
+  if (monsters().some(o => near(o).includes(at) && hook(o, 'jam', o, at, kind))) { direct(1); return; }   // a tool turned against the hero
   for (let r = 0; r < (S.who === 'arcanists' && passiveOn() ? 2 : 1); r++) hurt(c, reach(kind, at, dir), BLASTS[kind], 'tool');
 }
 
@@ -314,7 +319,7 @@ function arrive(c, to) {                                                        
   for (const k of owners('sentry')) if (k !== to && (ROWS(k).includes(to))) for (let r = 0; r < reps(k); r++) strike(c, k, strengthOf(k));   // Sentry: a tile in its row
 }
 function step(to) {
-  const from = S.hero, c = newTurn(to), rampage = S.armed && S.who === 'legion', ticks = 1 + near(to).filter(j => isMonster(j) && ab(j) === 'tangle').length;
+  const from = S.hero, c = newTurn(to), rampage = S.armed && S.who === 'legion', ticks = 1 + near(to).filter(j => isMonster(j) && ab(j) === 'tangle').length + near(to).filter(isMonster).reduce((n, j) => n + ((X[ab(j)] || {}).ticks || 0), 0);
   S.aim = S.rampage = false; S.swapFrom = null; c.emptied.push(from); S.moves++;
   const sneaking = S.sneak; S.sneak = false;
   arrive(c, to);
@@ -333,10 +338,12 @@ function step(to) {
     if (S.state !== 'play') return;
     let blow = power();
     if (X[a] && X[a].blow) blow = X[a].blow(blow, to);
+    for (const o of monsters()) blow = hook(o, 'blowOn', o, to, blow) ?? blow;
     if (a === 'floe') blow = Math.max(0, blow - 2);                                                                     // Floe: his fists are 2 less in the fight with it
     if (a === 'crusher' && middle()) blow = Math.max(0, blow - 1);                                                      // Crusher: 1 lower while the hero stands in the middle
     blow *= sneak ? 2 : 1;
-    const hits = a === 'twin' ? 2 : 1;
+    let hits = a === 'twin' ? 2 : 1;
+    for (const o of near(to)) if (isMonster(o)) hits += hook(o, 'hits', o, to) || 0;
     S.armed = false;
     t.was = t.life;
     const dealt = harm(c, to, blow, 'fist'); c.hit = true;
@@ -355,7 +362,7 @@ function step(to) {
   if (S.state === 'won') return;
   endTurn(c, ticks);
 }
-function leave(c, from) { for (const p of monsters()) if (near(p).includes(from)) hook(p, 'leave', c, p, from); for (const p of owners('pursuit')) if (near(p).includes(from)) for (let r = 0; r < reps(p); r++) strike(c, p, N(p, 1)); }   // Pursuit: the hero steps away from a tile touching it
+function leave(c, from) { for (const p of monsters()) { if (near(p).includes(from)) hook(p, 'leave', c, p, from); hook(p, 'left', c, p, from); } for (const p of owners('pursuit')) if (near(p).includes(from)) for (let r = 0; r < reps(p); r++) strike(c, p, N(p, 1)); }   // Pursuit: the hero steps away from a tile touching it
 // what a fist hit on a monster sets off
 function fistTriggers(c, to, dealt) {
   const a = ab(to), t = S.tiles[to];
@@ -382,10 +389,14 @@ function finish(c) {
   if (S.state === 'play') for (const at of c.emptied) {
     if (S.sim) { S.tiles[at] = null; continue; }                                                                        // a look ahead does not know the refilled tile
     if (S.kills >= KILLS_FOR_BOSS && !S.bossCame) { S.bossCame = true; S.tiles[at] = tile('boss', at); }
-    else S.tiles[at] = fresh(at);
-    spring(at);
+    else { const t = fresh(at), named = monsters().map(j => hook(j, 'names', j, at, t)).find(k => k && k.length); S.tiles[at] = named ? tile(named[rnd2() * named.length | 0], at) : t; }   // family rule 13: a standing monster names the refill's kind
+    spring(at); made(c, at);
   }
 }
+// a monster put onto the board, by the refill or by a unit (family rule 16): what reacts to a new monster
+function made(c, at) { if (!isMonster(at)) return; hook(at, 'start', at); for (const o of monsters()) if (o !== at) hook(o, 'made', c, o, at); }
+// family rule 16: a killed unit comes back onto the tile the hero just left (it is no longer refilled)
+function put(c, at, kind) { if (S.sim || S.tiles[at]) return; const k = c.emptied.indexOf(at); if (k >= 0) c.emptied.splice(k, 1); S.tiles[at] = tile(kind, at); made(c, at); return S.tiles[at]; }
 function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && passiveOn() && t && t.kind === 'food' && near(S.hero).includes(at)) effect(newTurn(), t, at); }
 
 function targets() {
@@ -476,5 +487,5 @@ function play(who, seed, config, depth = 2) {
 }
 const api = module.exports = {HEROES, start, scene, step, press, fire, targets, near, play, options, pick, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
 
-Object.assign(api, {S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
+Object.assign(api, {put, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
 X = require('./ideas.js')(api);

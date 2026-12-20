@@ -21,6 +21,7 @@ if (isMainThread) {
   Promise.all(parts.map(list => new Promise(res => { const w = new Worker(__filename, {workerData: {list, games}}); w.on('message', res); }))).then(r => {
     const all = r.flat(), solo = Object.fromEntries(all.filter(x => x.ids.length === 1).map(x => [x.ids[0], x.harm]));
     const trios = all.filter(x => x.ids.length === 3).map(x => ({...x, synergy: +(x.harm - mean(x.ids.map(i => solo[i]))).toFixed(4)}));
-    console.log(JSON.stringify({solo, trios}));
+    const wins = Object.fromEntries(all.filter(x => x.ids.length === 1).map(x => [x.ids[0], x.win]));
+    console.log(JSON.stringify({solo, wins, trios}));
   });
 } else parentPort.postMessage(workerData.list.map(l => job(l, workerData.games)));

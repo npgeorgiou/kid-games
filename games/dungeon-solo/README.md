@@ -21,7 +21,9 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `units/` | The soups, the family records (`<family>.family.md`), one record per unit made by the process, `legacy.txt` (units in the page made before the process) |
 | `units/*-soup.md` | The family's soup, made by `tools/soup/soup.py` (checked by `tools/check_soup.py`) |
 | `translation.md` | What each card word of the soups is in this game, and which are refused |
-| `units-network.html` | An example page from the old units (dots are units, arrows are interactions); it is redrawn from the coded interactions of `tools/lab/families/` once its generator is rewritten |
+| `units-network.html` | The units as dots and their coded interactions as arrows, with the lab's trios; drawn by `node tools/lab/network.js` from `tools/lab/families/` (template `units/network_page.html.in`) |
+| `tools/lab/memory.js` | What each unit remembers that is not drawn on its tile, and whether it reads what another unit remembers (`node memory.js <games> <ids>`) |
+| `tools/lab/families/<family>.lab.json` | The family's lab results: `node family.js 30 <ids> > families/<family>.lab.json` |
 | `tools/lab/families/<family>.js` | The family's 10 units as code: text, body, hooks, and `interacts` (with, reason) |
 | `enemy-item-options.md` | The family rules 1 to 19 (what is allowed and refused), the 11 families (Rotborn and Devourers are one family; idea, mechanics, boss abilities; each is 10 units that interact and the boss on top), and the item list |
 | `heroes.md` | The heroes as the game has them now: start, passive, active; copied from the game's hero table |
@@ -38,11 +40,13 @@ Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, 
 ## Open
 Heroes win 55 to 75% (200 games each; Thieves 55%, Frostborn 75%).
 
+All 11 families are made: `tools/lab/families/<family>.js`, `units/<family>.family.md`, lab results in `tools/lab/families/<family>.lab.json`, drawn in `units-network.html` (`node tools/lab/network.js`). Each waits for his "Owner yes" before its commit; the memory rule in `docs/design-rules.md` waits for his "Owner approved".
+
 Handoff for the chat that makes units (nothing is built yet; all soups are made and pass `python3 tools/check_soup.py`):
 - Read `CLAUDE.md`, `docs/design-rules.md` "Units, heroes and items", this game's `WARNINGS.md`, family rules 1 to 19 in `enemy-item-options.md`, and `translation.md`.
 - One whole family at a time, starting with arcanists. Steps: the family's feeling sentence (the family's Feeling in the Enemy families table of `enemy-item-options.md` is approved for all 11 families; a unit may still use any group of the soup) -> read `units/<family>-soup.md` -> write 10 units in `tools/lab/families/<family>.js` (format in `tools/lab/ideas.js`; each unit has text, optional body, hooks, and `interacts` with a reason) -> `node tools/lab/family.js <games> <ids>` -> `units/<family>.family.md`.
 - Each unit comes from a group of the soup (an effect and a reaction) and uses only the game words of `translation.md`; the rest of the soup's wording is card-game talk.
-- Not yet done: the page generator for `units-network.html` (the current page is an example from the old units; template `units/network_page.html.in`). A hook the engine lacks, or a rule the page lacks, is added when the first unit that needs it is made, not before.
+- A hook the engine lacks, or a rule the page lacks, is added when the first unit that needs it is made, not before.
 - Silence and copy-text are thin in the library; a unit about them has little to take from the soup.
 
 ## Task list
