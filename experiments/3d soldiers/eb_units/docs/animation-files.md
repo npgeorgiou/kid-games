@@ -22,7 +22,8 @@
 1. Idles, taunts and everything else: the unit's own skeleton slots, family file first, else base file.
 2. Deaths: the same nine files for every unit plus its own charging death, so every unit has 10.
 3. Celebrate: the base `LIS 74_06 celeb2.cas` for every unit (the spearman families' own celebrate is the same animation as their taunt).
-4. Left out: testudo, climb, crew, hide slots.
+4. Left out: testudo, climb, crew, hide, druid chant and general signal slots; in the spearman pack `attack_mid_high_2` and `react_feint_low`, whose rotations equal `attack_mid_centre_1` and `react_feint_high`.
+Taunts: the swordsman plays the axeman's taunts and the spearman the javelinman's `taunt_2` (the user's choice); the other units play their own.
 5. Files with identical content inside one unit are kept once.
 
 ## Facts found while checking
@@ -30,3 +31,8 @@
 - The three LIS taunt files are one animation; so are the spearman families' taunt and celebrate.
 - Archer idles `LID_01_Incidental_idle 05` and `06` are identical.
 - Slinger own deaths (`SLG DIE`, `slg_17` to `slg_21`) are not in the packs, so every unit has the same death count.
+
+## Clips with the same rotations
+- A byte comparison misses copies whose bytes differ but whose rotations are equal; compare rotations instead.
+- Format as decoded (own reading, consistent with file sizes): 1 byte, uint16 frames, uint16 bones, 1 byte, then 8 floats (two quaternions), then frames x 21 quaternions (w, x, y, z order not checked) as little-endian float32; no position data.
+- Rotation-identical pairs found, all in units as built before this change: swordsman charge_attack = charge_jump_attack; spearman attack_mid_centre_1 = attack_mid_high_2 and react_feint_high = react_feint_low; two_hander idle_8 = idle_4 and idle_9 = idle_7. The swordsman and pikeman charge_jump_attack and taunts that barely move (0.4 degrees from stand) were also found.

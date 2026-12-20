@@ -26,7 +26,7 @@ Z = os.path.join(ANIM_ROOT, "data", "animations")
 UNITS = {
     "spearman":          ("fs_spearman",    "fs_o_f_spearman",   "SPM charging Death fbx.cas"),
     "pikeman":           ("fs_spearman",    "fs_thp_f_spearman", "SPM charging Death fbx.cas"),
-    "gladius_swordsman": ("fs_swordsman",   "fs_gladius",        "LIS Charging death.cas"),
+    "swordsman":         ("fs_swordsman",   "fs_gladius",        "LIS Charging death.cas"),
     "axeman":            ("fs_swordsman",    "fs_1h_axeman",     "LIS Charging death.cas"),
     "two_hander":        ("fs_2handed",     "fs_2h_swordsman",   "2HS_05 Charging Death.cas"),
     "javelinman":        ("fs_javelinman",  "fs_pilum",          "LIJ 02 charge death.cas"),
@@ -40,7 +40,11 @@ COMMON_DEATHS = [("DIE 01 dying Backwards2.cas", "die_back_1"), ("DIE 02_01 dyin
                  ("Flailing Cycle.cas", "die_fall"), ("Flailing Cycle to land.cas", "die_fall_land"),
                  ("man_trampled_down_roll_from_front.CAS", "die_trampled")]
 CELEBRATE = "LIS 74_06 celeb2.cas"   # base file for every unit
-SKIPPED_SLOTS = ("testudo", "climb", "crew", "hide")
+SKIPPED_SLOTS = ("testudo", "climb", "crew", "hide", "druid", "general_signal")
+# clips removed because another clip of the same unit has the same rotations
+UNIT_DROP = {"spearman": ("attack_mid_high_2", "react_feint_low")}
+# unit -> (unit whose taunts it plays, taunt labels or None for all)
+TAUNTS_FROM = {"swordsman": ("axeman", None), "spearman": ("javelinman", ("taunt_2",))}
 
 
 def parse_skeletons(path):
@@ -95,19 +99,25 @@ def numkey(label):
 def plan(unit):
     """Ordered (label, file name) pairs of one unit, before removing copies."""
     skel, family, charge_death = UNITS[unit]
-    kept = [(s, f) for s, f in skeletons[skel] if not any(w in s for w in SKIPPED_SLOTS)]
+    kept = [(s, f) for s, f in skeletons[skel] if not any(w in s for w in SKIPPED_SLOTS) and s not in UNIT_DROP.get(unit, ())]
     idle = [(s, f) for s, f in kept if s == "stand" or s.startswith("idle")]
     rest = [(s, f) for s, f in kept if not s.startswith(("idle", "die_", "taunt", "celebrate")) and s != "stand"]
     deaths = [(l, f) for f, l in COMMON_DEATHS] + [("die_charging", charge_death)]
-    taunts = [(s, f) for s, f in kept if s.startswith("taunt")]
-    return [idle, rest, deaths, taunts, [("celebrate", CELEBRATE)]]
+    taunts = [(s, f, family) for s, f in kept if s.startswith("taunt")]
+    if unit in TAUNTS_FROM:
+        donor, only = TAUNTS_FROM[unit]
+        dskel, dfamily, _ = UNITS[donor]
+        taunts = [(s, f, dfamily) for s, f in skeletons[dskel] if s.startswith("taunt") and (only is None or s in only)]
+    groups = [idle, rest, deaths]
+    groups = [[(s, f, family) for s, f in g] for g in groups]
+    return groups + [taunts, [("celebrate", CELEBRATE, family)]]
 
 
 # One list of labels for all units: idles, other slots in the order the skeleton file lists them, deaths, taunts, celebrate.
 labels = [[] for _ in range(5)]
 for unit in UNITS:
     for gi, group in enumerate(plan(unit)):
-        for label, _ in group:
+        for label, _, _ in group:
             if label not in labels[gi]:
                 labels[gi].append(label)
 labels[0].sort(key=lambda l: (l != "stand", numkey(l)))
@@ -119,8 +129,8 @@ for unit, (skel, family, charge_death) in UNITS.items():
     os.makedirs(os.path.join(OUT, unit))
     seen_hash, seen_name, picked, notes = set(), set(), [], []
     for gi, group in enumerate(plan(unit)):
-        for label, name in group:
-            p = find(name, family) if gi != 4 else next(x for x in by_name[name.lower()] if "/" not in rel(x))
+        for label, name, fam in group:
+            p = find(name, fam) if gi != 4 else next(x for x in by_name[name.lower()] if "/" not in rel(x))
             if not p:
                 notes.append("MISSING " + name); continue
             low = os.path.basename(p).lower()
