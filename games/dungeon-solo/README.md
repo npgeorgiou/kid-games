@@ -42,7 +42,7 @@ Heroes win 55 to 75% (200 games each; Thieves 55%, Frostborn 75%). Drummer and S
 
 ## Task list
 
-- Redo every family of `units/*-soup.md` from step 1 of `docs/design-rules.md` (Units, heroes and items), one whole family at a time, starting with arcanists: build the loop from the soup's `Links:` lines and cards, any board element allowed; test with `node tools/lab/family.js <games> <ids>` (synergy above 0, real harm); write `units/<family>.family.md`; the held-back soup wording changes (arcanists, frostborn, thieves) and `units-network.html` go in with that record.
+- Redo every family of `units/*-soup.md` from step 1 of `docs/design-rules.md` (Units, heroes and items), one whole family at a time, starting with arcanists: units that interact, built from the soup's `Links:` lines and cards (a soup that lists no interactions is redone), any board element allowed; test with `node tools/lab/family.js <games> <ids>` (synergy above 0, real harm); write `units/<family>.family.md`; the held-back soup wording changes (arcanists, frostborn, thieves) and `units-network.html` go in with that record.
 - Lab: measure each black arrow (B alone against A and B), kill-order tests through `tools/simulate.py`, and draw black arrows from coded effects, not from `units/combos.py`.
 
 - Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.

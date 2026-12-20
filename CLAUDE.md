@@ -59,7 +59,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - English, game terms only (pieces, hand, button, map, what he sees), never code names.
 - Finish in the same reply: when you find why your own proposal is wrong, send the fixed proposal with it, not the analysis alone. Never make him send another message for work you could already do; send results, not findings or reasoning.
 - Before sending, cut: any sentence about your own process, mistakes or checks; any question you can decide yourself (decide, state it in a line); anything past what he asked. Lists and chains in his notation, one line per item.
-- A chat that makes, replaces or tests units is a design chat: its first action is a task list of the seven steps of the process, and no step is skipped because a tool or count asks for it. Units are judged as a family team, never one by one.
+- A chat that makes, replaces or tests units is a design chat: no step of the process is skipped because a tool or count asks for it. Units are judged as a family team, never one by one.
 - Designing monsters, heroes or items: read `docs/design-rules.md` "Units, heroes and items" first and follow it step by step, in this chat, with no design agents. Before building any unit, save the research as `games/<game>/units/<family>-soup.md`, run `python3 tools/check_soup.py` on it, and build only if it prints `soup ok`; a family is 10 units that interact, and the lab finds their strongest interactions.
 - Always say whether you pushed.
 - Short: one line per item (what changed, the answer, or the question). No causes, explanations, logs, recaps or offers unless he asks. Answer every point of his message, in his numbering, each in a line.
