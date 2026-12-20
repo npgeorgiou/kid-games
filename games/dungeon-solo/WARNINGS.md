@@ -6,15 +6,15 @@
 - Take only mechanics from Three Bases, never names or wording from it or from other games.
 - Health, strength and gold are shown without numerals.
 - A hero's passive item and active item do different kinds of things and help each other; a passive item may depend on a condition.
-- Tiles never move; they sit and wait. There are no marks.
+- Tiles never move and nothing pushes them; only the hero moves. There are no marks and no ground layer; the board holds only tiles.
 - A simple game: the hero moves and things happen; a tile works at once when stepped on; nothing taken from a tile is used later by choice.
 - An item is a passive bonus, never an active.
-- A refilled tile is a fresh random tile: no remains, no summons.
+- A refilled tile is a fresh random tile: no remains, no summons; the only changes are a standing monster that names the next refill and a unit that brings back a killed unit (family rules 13 and 16).
 - Every fight is a step onto a tile; a hero item is never "when the hero steps onto a tile".
 - A hero's stat never only grows over a level; every stat is 0 to 10; armor is a second pool lost before hearts and filled by armor tiles; a hero's fists, life and armor are his own; a monster has armor only from a Guard touching it.
 - A hero item changes one stat, or health, or gold; an active item is one tap on its button, may cost health and may need a tap on a tile.
 - Hero fists, life, armor stop at 10; monsters and units stack with no cap.
-- Nobody knows the next refilled tile; no ability sees, picks or uses it.
+- Nobody knows the next refilled tile; no ability previews it or lets the hero pick it; only a standing monster may name its kind (family rule 13).
 - A hit on a tile the hero did not step on is not struck back, pays gold on a kill and is refilled as normal; a monster keeps its damage until it dies.
 - A monster family is 3 different units and the boss on top, and every unit works with every other; no ability counts a once-per-level active as a repeating trigger.
 - "The next fight" bonuses are not wanted.

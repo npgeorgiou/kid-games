@@ -8,7 +8,7 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 
 1. A family is written in this order: its idea (the theme), what it does (its mechanics), then each monster and how it works with the others and against the hero. (owner)
 2. A family is a team of 3 different units, with the boss on top, in which every unit works with every other, whose abilities help each other, make the hero's life hard, or build a trap on the grid. (owner)
-3. The hero rules 1-14 hold for tiles: tiles never move except that two tiles may swap places, no marks, no summons, no remains, nobody knows the next tile; a monster keeps its damage until it dies. (owner)
+3. The hero rules 1-14 hold for tiles: tiles never move and nothing pushes them (only the hero moves, and Collision's swap is his tap), no marks, no summons except by rule 13, no remains, nobody sees or picks the next tile except by rule 13; a monster keeps its damage until it dies. (owner)
 4. An ability can change: the tile's own stat or health, the hero's stat or health, or the hero's passive item or active item.
 5. Every stat is 0-10. Bonuses stack with no limit other than the 10 max.
 6. The hero's active item is used once per level, so an ability never counts it as a repeating trigger; at most it reads "the hero has used its active". (owner)
@@ -16,8 +16,15 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 8. A monster that takes from the hero's stats does it as an aura: only while it is alive. Stat losses never come back by themselves.
 9. In every team at least one monster can be answered by a hero tool (a far strike, a kill, an item), and at least two monsters work through their neighbours or through their presence on the board.
 10. The boss has only a passive, bigger stats, and works with any remaining unit of its family; it does not stop the hero from winning.
-11. Death and coming back are done only by what rules 3 and 4 allow: a death can trigger an effect, and a tile can survive its first deadly hit. A dead tile never returns as a new tile.
+11. Death and coming back are done only by what rules 3 and 4 allow: a death can trigger an effect, and a tile can survive its first deadly hit. A dead tile never returns, except by rule 16.
 12. No monster has the same ability in essence as another monster, in its own family or in any other family.
+13. Refill: while a monster stands, the next refill is always of a kind it names (or the kinds it names). It ends when the monster dies. Nobody previews the refill and the hero never picks it. (owner)
+14. All hits of a fight are simultaneous; no monster hits before the hero, and none after. (owner)
+15. Taunt is allowed: a tile the hero must deal with before others. Its exact form is decided with the unit. (owner)
+16. Coming back: a unit may bring a killed unit of its family back onto the tile the hero just left, and only that. No other return, no banishing a tile for some steps. (owner)
+17. A tile may copy the ability of a touching tile. (owner)
+18. A tile may have an age (the steps it has stood on the board) and a fuse (a number of steps, then it acts). (owner)
+19. Not allowed: previewing or picking the refill, moving or pushing tiles, a ground or terrain layer (the board holds only tiles), stealing gold or items, tiles that close or open the hero's item slots. (owner)
 
 ## Enemy families
 

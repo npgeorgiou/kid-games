@@ -15,7 +15,7 @@ You work alone and fresh. Another writer already made monster families and items
 ## Rules for monsters and families
 
 1. A family is a team of 3 different units, with the boss on top, in which every unit works with every other, whose abilities help each other, make the hero's life hard, or build a trap on the grid.
-2. Hero rules 1-14 hold for tiles too: tiles never move, no marks, no summons, no remains, nobody knows the next tile; a monster keeps its damage until it dies.
+2. Hero rules 1-14 hold for tiles too: tiles never move, no marks, no summons, no remains, nobody knows the next tile; a monster keeps its damage until it dies; family rules 13 to 19 of `enemy-item-options.md` add what is allowed and not.
 3. Each ability changes one thing: the tile's own stat or health, the hero's stat, health or gold, or the hero's active item.
 4. Every stat is 0-10; a bonus a tile gets from its neighbours is at most +2 in total.
 5. The hero's active item and each item's active are used once per level, so an ability never counts them as a repeating trigger.
