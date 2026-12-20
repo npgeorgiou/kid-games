@@ -1,19 +1,17 @@
 # Unit records: the design process of docs/design-rules.md ("Units, heroes and items") made checkable. Run by the commit check (commit-msg) and the push check (pre-push).
 # 1. A game with a units/ folder: every unit in its page's KINDS list has a record units/<unit>.md, unless units/legacy.txt names it (made before the process; remove a line when its record exists).
-# 2. Research: a table of at least 12 rows from at least 5 library games; each row's card exists in three-bases-cards.tsv (the card database's names, or a tile or monster row of the game's tiles.md or inspiration.md); every query of RESEARCH_QUERIES is the query of some row.
+# 2. Research: the line "Soup: <the family's soup file>" (a soup that passes soup_format.py) and a table `| Effect | Reaction | Example |` of at least 3 rows (R1..), each a group of that soup with one of its example cards.
 # 3. Situation: the family's one situation, written out. Candidates: 3 for the unit, each from a research row and saying which unit it makes hard to kill, one chosen.
 # 4. Test games: with and without numbers, a pick-differs line (no minimum), and the situation appearing on the board.
 # 5. Rule check: one row, verdict ok, for every line of WARNINGS.md (W1..) and every numbered family rule of enemy-item-options.md (F1..).
 # 5b. Test games: the lines of the Test games section are the lines games/<game>/tools/simulate.py <unit> prints (the game's own rules play); run by the push check, not the commit check.
 # 6. Owner yes: a line with his words, committed before the commit that adds the unit to the page.
 import os, re, subprocess, sys
+import soup_format
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-INDEX = os.path.join(HERE, 'three-bases-cards.tsv')  # game, card, category of every card of the Three Bases card database (library/cards_db/cards.sqlite: card where is_keyword=0 and is_stub=0)
-RESEARCH_QUERIES = ['compare', 'together', 'feeds', 'fed', 'chains', 'both', 'cares', 'makes', 'keyword_lift']
-LIBRARY_GAMES = ['duelyst', 'faeria', 'gwent', 'inscryption', 'into_the_breach', 'marvel_snap', 'monster_train', 'runeterra', 'stormbound', 'sts1']
 SECTIONS = ['Feeling', 'Research', 'Situation', 'Candidates', 'Test games', 'Rule check', 'Owner yes']
-MIN_ROWS, MIN_GAMES, MIN_PICK = 12, 5, 5
+MIN_ROWS, MIN_PICK = 3, 5
 
 
 def table(body):  # the rows of a markdown table, each as {lower-case header: cell}
@@ -33,32 +31,22 @@ def rule_ids(gd):
     return ids
 
 
-def check_record(unit, text, gd, cards):
+def check_record(unit, text, gd, root):
     sec = {h: b.strip() for h, b in re.findall(r'^## (.+?)\s*$(.*?)(?=^## |\Z)', text, re.M | re.S)}
     bad = ['no "## %s" or it is empty' % h for h in SECTIONS if not sec.get(h)]
     if bad: return bad
-    ref = ''.join(open(os.path.join(gd, f), encoding='utf-8').read().lower() for f in ('tiles.md', 'inspiration.md') if os.path.exists(os.path.join(gd, f)))
+    m = re.search(r'^Soup: (\S+)\s*$', sec['Research'], re.M)
+    soup = os.path.join(root, m.group(1)) if m else ''
     rows = table(sec['Research'])
-    for lab in ('Concepts', 'Links', 'Keywords'):  # the saved results of step 2, not only card rows
-        m = re.search(r'^%s:\s*(\S.*)$' % lab, sec['Research'], re.M)
-        if not m or len(m.group(1)) < 20: bad.append('research has no "%s:" line with the saved results (faction concepts, tightest concept links, keyword_lift output)' % lab)
-    if len(rows) < MIN_ROWS: bad.append('research has %d rows; at least %d' % (len(rows), MIN_ROWS))
-    unk = sum(1 for r in rows if not r.get('what it does') or r.get('what it does', '').strip().lower().startswith('unknown'))
-    if unk * 4 > len(rows): bad.append('research: %d of %d rows say unknown or are empty; at most 1 in 4' % (unk, len(rows)))
-    games = set()
-    for n, r in enumerate(rows, 1):
-        g, c = r.get('game', '').lower(), r.get('card', '')
-        if g in LIBRARY_GAMES:
-            games.add(g)
-            if (g, c.lower()) not in cards: bad.append('research row %d: "%s" is not a card of %s' % (n, c, g))
-        elif g in ('tiles', 'inspiration'):
-            if c.lower() not in ref: bad.append('research row %d: "%s" is in neither tiles.md nor inspiration.md' % (n, c))
-        else: bad.append('research row %d: game "%s" is not a library game, tiles or inspiration' % (n, g))
-        if r.get('query') not in RESEARCH_QUERIES: bad.append('research row %d: query "%s" is not one of %s' % (n, r.get('query'), ', '.join(RESEARCH_QUERIES)))
-        for k in ('what it does', 'gives', 'fits'):
-            if not r.get(k): bad.append('research row %d: "%s" is empty' % (n, k))
-    if len(games) < MIN_GAMES: bad.append('research names %d library games; at least %d' % (len(games), MIN_GAMES))
-    bad += ['no research row uses the query "%s"' % q for q in RESEARCH_QUERIES if q not in {r.get('query') for r in rows}]
+    if not m or not os.path.isfile(soup): bad.append('research has no "Soup: <file>" line naming an existing soup file')
+    else:
+        text_ = open(soup, encoding='utf-8').read(); found = soup_format.groups(text_)
+        bad += ['the soup %s: %s' % (m.group(1), p) for p in soup_format.problems(text_)]
+        if len(rows) < MIN_ROWS: bad.append('research has %d rows; at least %d' % (len(rows), MIN_ROWS))
+        for n, r in enumerate(rows, 1):
+            eff, rea, ex = r.get('effect', ''), r.get('reaction', ''), r.get('example', '')
+            if rea not in found.get(eff, {}): bad.append('research row %d: "%s" -> "%s" is not a group of the soup' % (n, eff, rea))
+            elif not any(ex in (e[0], e[2]) for e in found[eff][rea]['examples']): bad.append('research row %d: "%s" is not an example card of that group' % (n, ex))
     cand = [r for r in table(sec['Candidates']) if r.get('unit') == unit]
     if len(cand) != 3: bad.append('%d candidates for the unit; exactly 3' % len(cand))
     for r in cand:
@@ -84,11 +72,10 @@ def units_of(page):
     return re.findall(r'(\w+): \{', m.group(1)) if m else []
 
 
-def unit_records(game, root=ROOT, index=INDEX):
+def unit_records(game, root=ROOT):
     gd = os.path.join(root, 'games', game)
     ud, page = os.path.join(gd, 'units'), os.path.join(gd, game + '.html')
     if not os.path.isdir(ud) or not os.path.exists(page): return []
-    cards = {(a, b.lower()) for a, b, *_ in (l.rstrip('\n').split('\t') for l in open(index, encoding='utf-8'))}
     lp = os.path.join(ud, 'legacy.txt')
     legacy = {l.strip() for l in open(lp, encoding='utf-8') if l.strip() and not l.startswith('#')} if os.path.exists(lp) else set()
     problems = []
@@ -96,7 +83,7 @@ def unit_records(game, root=ROOT, index=INDEX):
         if u in legacy: continue
         p = os.path.join(ud, u + '.md')
         if not os.path.exists(p): problems.append('%s: unit %s has no record units/%s.md' % (game, u, u)); continue
-        problems += ['%s: unit %s: %s' % (game, u, b) for b in check_record(u, open(p, encoding='utf-8').read(), gd, cards)]
+        problems += ['%s: unit %s: %s' % (game, u, b) for b in check_record(u, open(p, encoding='utf-8').read(), gd, root)]
     return problems
 
 

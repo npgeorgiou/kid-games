@@ -2,7 +2,7 @@
 # The soup of a family (step 2 of docs/design-rules.md, "Units, heroes and items"):
 #   python3 tools/soup/soup.py <family> <three-bases folder> [output file]      e.g. arcanists /path/to/three-bases games/dungeon-solo/units/arcanists-soup.md
 # Cards that carry the family's concepts, the library's card-to-card lines between them, and what is special to the family (lift against all lines), with real card texts.
-import collections, csv, gzip, os, re, shutil, sqlite3, sys, tempfile
+import collections, csv, gzip, os, re, shutil, sqlite3, subprocess, sys, tempfile
 fam, TB = sys.argv[1], sys.argv[2]
 out = sys.argv[3] if len(sys.argv) > 3 else None
 DB = os.path.join(TB, 'library', 'cards_db')
@@ -38,18 +38,21 @@ for r in rows: by_effect[r[3][0]].append(r)
 def text(i):
     t = LIB.execute('select text from entities where id=?', (i,)).fetchone()
     return ' '.join((t[0] if t else '').split())[:220]
+commit = subprocess.run(['git', '-C', TB, 'rev-parse', '--short=12', 'HEAD'], capture_output=True, text=True).stdout.strip() or 'unknown'
 lines = [f'# {fam} soup: what is special to this faction', '',
-         f'Concepts: {", ".join(cons)}', f'Cards: {len(S)} cards of the library carry these concepts. Lines: the library\'s card-to-card lines between two of them.',
+         f'Concepts: {", ".join(cons)}', f'Three Bases: {commit}', f'Cards: {len(S)} cards of the library carry these concepts. Lines: the library\'s card-to-card lines between two of them.',
          'Each group: card A does something; card B reacts. Lift 2.0 = twice as common among these cards as among all lines. Only reactions seen in at least 2 games and 20 lines.', '']
-for a in sorted(by_effect, key=lambda a: -max(r[0] for r in by_effect[a]))[:GROUPS]:
+def examples_of(key):  # pairs where both cards have a text, one per game first
+    good = [e for e in example[key] if text(e[0]) and text(e[1])]; seen = set(); pick = []
+    for e in good:
+        if e[2] not in seen: seen.add(e[2]); pick.append(e)
+    return (pick + [e for e in good if e not in pick])[:EXAMPLES]
+shown = {a: [r for r in sorted(rs, key=lambda r: -r[0]) if examples_of(r[3])][:REACTIONS] for a, rs in by_effect.items()}
+for a in sorted((a for a in shown if shown[a]), key=lambda a: -shown[a][0][0])[:GROUPS]:
     lines += [f'## A does: {a}', '']
-    for lift, n, g, key in sorted(by_effect[a], key=lambda r: -r[0])[:REACTIONS]:
+    for lift, n, g, key in shown[a]:
         lines.append(f'**B {key[1]}** | lift {lift:.1f} | {g} games, {n} lines')
-        good = [e for e in example[key] if text(e[0]) and text(e[1])]; seen = set(); pick = []
-        for e in good:
-            if e[2] not in seen: seen.add(e[2]); pick.append(e)
-        for u, v, gm in (pick + [e for e in good if e not in pick])[:EXAMPLES]:
-            lines.append(f'- {name[u][0]} ({gm}): "{text(u)}"\n  -> {name[v][0]}: "{text(v)}"')
+        for u, v, gm in examples_of(key): lines.append(f'- {name[u][0]} ({gm}): "{text(u)}"\n  -> {name[v][0]}: "{text(v)}"')
         lines.append('')
 text_out = '\n'.join(lines) + '\n'
 if out: open(out, 'w', encoding='utf-8').write(text_out)
