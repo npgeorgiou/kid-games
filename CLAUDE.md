@@ -69,6 +69,9 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - Think before offering options: merge those that do the same thing, fit each to the game's rules and to each other, say exactly which tiles each one touches, and never paste lists from other games.
 - Never contradict what he says he did or saw; an unknown cause is said to be unknown. Nothing is agreed or done until he says so.
 
+- A task or family is worked through in one go and reported once at the end; no mid-work reports, never half a family handed back.
+- When a chat is long or a mistake repeats, write the handoff into the game's README "Open" list and push it, so the next chat starts from the repo.
+
 ## Keeping the docs
 
 - A game's `README.md`: what it is, how to play, its file map, how to run its checks, "Now", "Open", "Task list". A file added, moved or removed changes the map in the same commit. His requests go to the Task list as short todos (his messages never go into the repo); a done todo is deleted.
