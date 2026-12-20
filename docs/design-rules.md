@@ -125,6 +125,7 @@ For a family of units, a hero or an item, these steps in order; nothing is skipp
 
    A family is one team, and the lab tests the team:
    - The three units of a family reinforce each other: each unit's text names the unit it makes stronger or harder to kill, and a unit is never judged, kept or replaced alone.
+   - Every unit is also tested alone, on all heroes, against plain monsters: it must not help the hero (harm below 0 by more than the noise is a failure). Harming nothing alone is allowed, because a unit may only work with its family; those units go to the trio test, and the trio decides.
    - The lab (`games/<game>/tools/lab`) runs the family's trio on every hero against plain monsters: trio harm is how far the hero's result drops, synergy is trio harm minus the average of the three units' solo harms. A family is built only when its synergy is above 0.
    - A unit or family that fails is redone from step 2 for that family (new soup rows, new loop, 3 candidates, owner picks); never swapped for a one-line idea, never filled up to a count.
    - An interaction between two units is mechanical and coded: A's effect changes something B's trigger or number reads (a death, a hit on the hero, a stat, a tile, time, a position), as in "gives X when Y". The network page draws exactly these as the black arrows, computed from the units' coded effects and triggers, never typed as prose; a unit with no black arrow to a unit of its family is not part of the loop.
