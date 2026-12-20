@@ -24,7 +24,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`) are not built.
 
 ## Clips per unit
-- Idles: the unit's own (spearman, pikeman, javelinman 6; slinger 4; archer 9; gladius, axeman, two_hander 10).
+- Idles: the unit's own (spearman, pikeman, javelinman 6; slinger 4; archer 9; swordsman, axeman, two_hander 10).
 - Deaths: 10 for every unit (six normal, unit's charging death, falling start, falling end, trampled roll).
 - Taunts: the unit's own (1 to 3), except the swordsman plays the axeman's three and the spearman plays the javelinman's `taunt_2`. Celebrate: one base file for every unit.
 - Everything else the skeleton lists, except testudo, climb, crew, hide, druid chant and general signal slots: 45 to 62 clips. The spearman skips `attack_mid_high_2` and `react_feint_low` because their rotations equal `attack_mid_centre_1` and `react_feint_high`.
