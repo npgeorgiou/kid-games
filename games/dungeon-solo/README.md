@@ -24,6 +24,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `units-network.html` | The units as dots and their coded interactions as arrows, with the lab's trios; drawn by `node tools/lab/network.js` from `tools/lab/families/` (template `units/network_page.html.in`) |
 | `tools/lab/memory.js` | What each unit remembers that is not drawn on its tile, and whether it reads what another unit remembers (`node memory.js <games> <ids>`) |
 | `tools/lab/families/<family>.lab.json` | The family's lab results: `node family.js 30 <ids> > families/<family>.lab.json` |
+| `units/attempt-1/<family>.js` | The first attempt at all 11 families (units with named partners; weak harm); kept to read, not loaded by the lab; their records and lab results are `units/<family>.family.md` and `tools/lab/families/<family>.lab.json` |
 | `tools/lab/families/<family>.js` | The family's 10 units as code: text, body, hooks, and `interacts` (with, reason) |
 | `enemy-item-options.md` | The family rules 1 to 19 (what is allowed and refused), the 11 families (Rotborn and Devourers are one family; idea, mechanics, boss abilities; each is 10 units that interact and the boss on top), and the item list |
 | `heroes.md` | The heroes as the game has them now: start, passive, active; copied from the game's hero table |
@@ -40,7 +41,7 @@ Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, 
 ## Open
 Heroes win 55 to 75% (200 games each; Thieves 55%, Frostborn 75%).
 
-Handoff: redo all 11 families the currency way (the units in the last chat were never committed; their records in `units/<family>.family.md` and lab results in `tools/lab/families/<family>.lab.json` are the old attempt and are replaced):
+Handoff: redo all 11 families the currency way (the first attempt is in `units/attempt-1/<family>.js`, with its records in `units/<family>.family.md` and lab results in `tools/lab/families/<family>.lab.json`; read it to see what failed: too many units only work with a named partner, so harm stayed low; build the new units in `tools/lab/families/` and delete `units/attempt-1/` when all are redone):
 - Read `CLAUDE.md`, `docs/design-rules.md` "Units, heroes and items", this game's `WARNINGS.md`, family rules 1 to 19 in `enemy-item-options.md`, `translation.md`, and the header of `tools/lab/ideas.js` (all engine hooks the families can use).
 - Currency rule (his): each family has one or two currencies: deaths, new monsters, hits on the hero, time passing, or the count of family monsters on the board. Each unit either makes more of a currency than normal play makes, or grows from that currency whoever made it. No unit names another unit. Each currency has at least two makers and at least two users. A user is weak or ordinary when nobody makes extra.
 - Keep each family's identity (Theme and Feeling in the Enemy families table); revival belongs to Rotborn, silence to Thieves, copying to Arcanists.
