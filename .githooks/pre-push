@@ -22,6 +22,7 @@ if not clean(): sys.exit('push refused: uncommitted changes; commit them first s
 if subprocess.run([sys.executable, os.path.join(game_checks.HERE, 'test_changed_games.py')], cwd=ROOT).returncode: sys.exit('push refused: the rule that picks games failed')
 games = sorted({g for r in refs for g in changed_games.touched_games(r[3])})
 if any(os.path.isdir(os.path.join(ROOT, 'games', g, 'units')) for g in games) and subprocess.run([sys.executable, os.path.join(game_checks.HERE, 'test_unit_records.py')], cwd=ROOT).returncode: sys.exit('push refused: the unit record check failed its own test')
+if any(os.path.isdir(os.path.join(ROOT, 'games', g, 'units')) for g in games) and subprocess.run([sys.executable, os.path.join(game_checks.HERE, 'test_family_records.py')], cwd=ROOT).returncode: sys.exit('push refused: the family record check failed its own test')
 bad = []
 for g in games:
     gd = os.path.join(ROOT, 'games', g)

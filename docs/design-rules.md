@@ -123,6 +123,13 @@ For a family of units, a hero or an item, these steps in order; nothing is skipp
    - **Rule check:** `| Rule | Verdict |` with `ok` for every line of `WARNINGS.md` (W1..) and every numbered family rule of `enemy-item-options.md` (F1..).
    - **Owner yes:** a line `Owner yes: <his words>`, committed before the commit that adds the unit to the page.
 
+   A family is one team, and the lab tests the team:
+   - The three units of a family reinforce each other: each unit's text names the unit it makes stronger or harder to kill, and a unit is never judged, kept or replaced alone.
+   - The lab (`games/<game>/tools/lab`) runs the family's trio on every hero against plain monsters: trio harm is how far the hero's result drops, synergy is trio harm minus the average of the three units' solo harms. A family is built only when its synergy is above 0.
+   - A unit or family that fails is redone from step 2 for that family (new soup rows, new loop, 3 candidates, owner picks); never swapped for a one-line idea, never filled up to a count.
+   - Any board element is open to a family by its feeling: tiles (heal, armor, food, cloak, gold, tools, shrine, poison, rest), gold, the hero's stats, passive item and active item, time, positions.
+   - The commit check refuses a changed `<family>-soup.md` without `<family>.family.md` in the same commit: `Feeling:`, `Owner yes:`, one `Loop: X is hard to kill because Y` line per unit, and `Lab: trio harm N, synergy N` with synergy above 0 (`.githooks/family_records.py`).
+
    How to think about a family:
    - A situation is the family's game plan, as Noxus is a fast win, never a picture of the board.
    - The units are one loop: for every unit ask "why is it hard to kill?"; the answer is the next unit's trick, and the first unit's is the last one's.
