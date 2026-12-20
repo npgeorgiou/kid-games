@@ -19,7 +19,7 @@ D = {
 'arcanists': {
  'Lector': ('', 'active', ''), 'Scribe': ('', 'aura trigger ability', ''), 'Apprentice': ('', 'aura trigger', ''),
  'Bellringer': ('', 'trigger', ''), 'Prism': ('wound', 'tools', ''), 'Backlash': ('herodmg', 'tools', ''),
- 'Counterspell': ('herodmg', 'tools', ''), 'Censor': ('', '', ''), 'Quiet': ('', '', 'aura trigger'), 'Dearth': ('herodmg', 'active', '')},
+ 'Counterspell': ('herodmg', 'tools', ''), 'Censor': ('', '', ''), 'Quiet': ('', '', 'aura trigger'), 'Drought': ('', '', '')},
 'menders': {
  'Sister': ('heal aura', 'time', ''), 'Unyielding': ('', 'hit', ''), 'Drinker': ('heal', 'hithero', ''), 'Brightheart': ('str', 'heal', ''),
  'Salt': ('herodmg', 'heal', ''), 'Tidewatcher': ('heal', 'step', ''), 'Warder': ('death', 'hit', ''), 'Pilgrim': ('heal', 'gold', ''),
@@ -41,7 +41,7 @@ D = {
  'Pulverize': ('wound', 'hit', ''), 'Crossfire': ('herodmg', 'swap', '')},
 'thieves': {
  'Pickpocket': ('', '', ''), 'Cutpurse': ('gold', 'hithero', ''), 'Mimic': ('str', 'herofists', ''), 'Tollkeeper': ('gold', 'near', ''),
- 'Fence': ('gold', '', ''), 'Hoarder': ('', 'gold', ''), 'Customs': ('gold', 'active', ''), 'Sneak': ('', 'hithero', ''),
+ 'Fence': ('gold', '', ''), 'Hoarder': ('', 'gold', ''), 'Skim': ('gold', 'where', ''), 'Sneak': ('', 'hithero', ''),
  'Looter': ('gold', 'death', ''), 'Embezzler': ('gold', 'kill', '')},
 'rotborn': {
  'Primordium': ('str hearts', 'death', ''), 'Furnace': ('death str', 'time wound', ''), 'Avenger': ('hithero', 'death', ''), 'Cannibal': ('wound', 'time', ''),
@@ -55,7 +55,7 @@ D = {
  'Cracking': ('', 'wound', ''), 'Aloof': ('', 'death', ''), 'Frostbound': ('', '', ''), 'Titan': ('str', 'herofists', ''), 'Ice shell': ('', 'tools', '')},
 'growers': {
  'Rooted': ('', 'touch', ''), 'Snare': ('', '', 'swap'), 'Zealot': ('str', 'near', ''), 'Fixed': ('', '', 'str hearts'), 'Kudzu': ('str', 'heroarmor', ''),
- 'Dewdrop': ('heal', 'active', ''), 'Blossom': ('str', 'active', ''), 'Provoke': ('', '', ''), 'Thicket': ('', '', 'tools'), 'Pollen': ('str', 'touch', '')},
+ 'Mulch': ('heal', 'death', ''), 'Hive': ('', 'count', ''), 'Provoke': ('', '', ''), 'Thicket': ('', '', 'tools'), 'Pollen': ('str', 'touch', '')},
 }
 # kinds of effect, shown on the arrow: amplifiers read what other units emit
 AMPLIFY = {'Apprentice': 'aura', 'Bellringer': 'trigger', 'Scribe': 'aura', 'Gloss': 'aura'}

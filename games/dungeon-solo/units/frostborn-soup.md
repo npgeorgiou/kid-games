@@ -44,7 +44,7 @@ Cards read in full (library text), 9 games:
 
 Ten units (each one ability; all different in essence):
 - Thaw: it heals 1 each time passes. Scarmaiden Reaver, Trundle, Troll Ravager.
-- Numb: healing tiles heal 1 less while it stands. Source for "less healing" is not in the library as text; this is the owner's assignment of the family, flagged.
+- Numb: healing tiles heal 1 less while it is alive. Source for "less healing" is not in the library as text; this is the owner's assignment of the family, flagged.
 - Sleeper: strength 0 until the hero steps onto a tile touching it, then strength 6. Frozen Opossum (0 Power), Lagavulin (sleep).
 - Slow giant: strength 7, but after it hits the hero its strength is 0 until the hero hits it. Cryo-Launcher (freezes itself), Lagavulin.
 - Shatter: when it dies, the hero takes 2. Iceshatter Gauntlet (a frozen one is destroyed in one hit).

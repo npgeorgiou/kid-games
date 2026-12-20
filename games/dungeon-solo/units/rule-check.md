@@ -20,7 +20,7 @@ Verdict per rule: ok, or the units that break it. `W` = lines of `WARNINGS.md` i
 | W14 hero stats stop at 10, monsters stack | ok |
 | W15 nobody knows the next refilled tile | ok after Shove was reworded |
 | W16 a hit not stepped on is not struck back | ok |
-| W17 family of 3 plus boss, units work together; no repeating trigger from the active | ok after Customs was reworded; pairs and bosses not yet checked |
+| W17 family of 3 plus boss, units work together; no repeating trigger from the active | ok: no unit waits for the active except Lector, which switches it off; pairs and bosses not yet checked |
 | W18 no "next fight" bonuses | ok after Stunner and Ensnare were replaced |
 | W19 a free kill beats a first deadly hit, nothing else | ok |
 | W20 hero drawn only on his tile | ok |
@@ -33,7 +33,7 @@ Verdict per rule: ok, or the units that break it. `W` = lines of `WARNINGS.md` i
 | F3 hero rules hold for tiles | ok |
 | F4 an ability changes a tile's stat, the hero's stat or health, or the hero's passive or active | open: all Thieves gold units, Censor, Fence, Wilt, Bulwark, Veil act on gold, items or tools, which F4 does not list |
 | F5 stats 0 to 10 | ok |
-| F6 the active is never a repeating trigger | ok after Customs |
+| F6 the active is never a repeating trigger | ok: the active is one use per level (a shrine gives it back), and no unit waits for it |
 | F7 a trigger the child can see | ok after Fuse, Rising, Wasting and Slow giant were replaced |
 | F8 stat takers are auras; losses never come back | ok |
 | F9 one tool answers a monster; two work by neighbours | pick-time check |

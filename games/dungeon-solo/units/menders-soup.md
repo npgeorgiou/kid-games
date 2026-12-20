@@ -60,7 +60,7 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Unyielding: survives its first deadly hit with 1 heart. Cheat death: Convincing Clash, Legion of the Severed.
 - Drinker: the damage it deals heals it by the same amount. Lifesteal (kernel concept of the Menders): Immortal Trade, Morsel Excavator, Hairy Chestnuts.
 - Brightheart: +1 strength each time any monster is healed. Lightchaser, Stargazer.
-- Salt: while it stands, each time a monster is healed the hero takes 1 damage. Link heal + ping; Lucent Beam.
+- Salt: while it is alive, each time a monster is healed the hero takes 1 damage. Link heal + ping; Lucent Beam.
 - Tidewatcher: heals fully when the hero steps onto a tile that is not a monster. Suntide Maiden, Moebius.
 - Warder: when a touching monster would take a deadly hit, the hit is cancelled and this monster dies instead. Divine Guardian.
 - Pilgrim: each time the hero gains gold, each wounded monster heals 1. Bloody Idol; links ping + resource_gain and permanent_growth + resource_gain.

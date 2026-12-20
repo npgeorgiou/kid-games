@@ -1,13 +1,12 @@
 """Written combos: units of one family that work together. Each line: 'A > B: what A does for B (or to the hero with B)'."""
 COMBOS = {
 'arcanists': """
-Lector > Dearth: the active does nothing but still counts as used, so Dearth still takes its heart
 Lector > Backlash: with the active silenced the hero leans on fireballs and knives, and each costs a heart
+Drought > Censor: after the one use of the active there is no refill, and no item bonus either: the hero is left with fists and tools
+Drought > Backlash: with no active to come back to, he turns to fireballs and knives, and each costs a heart
 Censor > Backlash: no item bonus, so tools are his only edge, and each costs a heart
 Censor > Lector: items off and active off: the hero is left with fists and tools
-Apprentice > Dearth: the active costs 2 hearts
 Apprentice > Backlash: each tool costs 2 hearts
-Bellringer > Dearth: the cost is paid twice
 Bellringer > Backlash: each tool costs 2 hearts
 Bellringer > Counterspell: the strike back happens twice
 Bellringer > Prism: the opposite monster is hit twice
@@ -95,17 +94,18 @@ Ambusher > Pinner: on an edge corner he takes the Ambusher cost and Pinner's pie
 Crusher > Ambusher: weak fists on the middle tile, and he is pushed to the edge
 """,
 'thieves': """
+Skim > Tollkeeper: less gold from tiles and every step near Tollkeeper costs gold
+Skim > Fence: less gold and dearer items
+Embezzler > Skim: gold from kills and from gold tiles is both cut
+Pickpocket > Skim: the passive cannot make up what Skim takes
 Cutpurse > Tollkeeper: an empty purse means he cannot step next to Tollkeeper
-Customs > Tollkeeper: the active costs gold and then steps cost gold
 Looter > Tollkeeper: a death takes his gold before the next step
 Embezzler > Hoarder: kills pay less into a purse that is capped at 3
 Hoarder > Fence: gold stops at 3 and items cost 1 more
 Fence > Tollkeeper: gold is short for items and steps
-Pickpocket > Customs: no passive and a taxed active
 Sneak > Cutpurse: the opening hit deals 2 more and starts the gold loss
 Mimic > Sneak: fists that decide strength make its first hit hurt
 Embezzler > Fence: low gold and high prices
-Customs > Embezzler: two drains on the same gold
 Looter > Embezzler: a kill pays less and the death costs 1
 """,
 'rotborn': """
@@ -150,14 +150,18 @@ Numb > Thaw: tile healing is lower for the hero while Thaw heals the monsters
 Ice shell > Thaw: tools kill it before Thaw can heal
 """,
 'growers': """
+Mulch > Rooted: heals what the hero just wore down
+Mulch > Provoke: heals the monster the hero is forced to hit
+Mulch > Pollen: heals the monster with the most hearts, which Pollen doubles
+Hive > Snare: the hero cannot swap away from a monster that grows with the crowd
+Pollen > Hive: if Hive has the most hearts, its strength doubles
+Hive > Zealot: more monsters, more reasons to stay near
 Provoke > Rooted: the hero must hit Provoke first, and a Rooted beside it takes 1 less for each neighbour
 Provoke > Thicket: tools do nothing near Thicket and the hero must hit Provoke
 Provoke > Pollen: a doubled monster touching Provoke cannot be hit
 Thicket > Rooted: tools do nothing, fists do 2 less
 Snare > Zealot: the hero cannot swap away from Zealot's +2
 Snare > Kudzu: he cannot swap out of Kudzu's tile
-Kudzu > Blossom: both double
-Blossom > Dewdrop: one active doubles Blossom and heals Dewdrop
 Fixed > Pollen: Pollen cannot double a Fixed monster
 Pollen > Zealot: the monster with the most hearts is doubled
 Pollen > Kudzu: the doubled monster can be Kudzu

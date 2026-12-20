@@ -44,12 +44,12 @@ Cards read in full (library text), 8 games:
 
 Ten units (each one ability; all different in essence):
 - Rooted: it takes 1 less damage for each monster touching it, up to 2. Surgeforger (gains from being near), Watchman.
-- Snare: while it stands, the hero cannot swap tiles. Mercury (enemy cards cannot move), Thrashing Husk (Immobile).
+- Snare: while it is alive, the hero cannot swap tiles. Mercury (enemy cards cannot move), Thrashing Husk (Immobile).
 - Zealot: its strength is 2 more while the hero's tile touches it. Silverguard Knight (Provoke, Zeal +2).
 - Fixed: its strength and hearts cannot be raised or lowered by other monsters. Colossus (its Power cannot be reduced).
 - Kudzu: its strength is doubled while the hero has 0 armor. Symphony of the Soul (double buffs and Armor), Cithria.
-- Dewdrop: when the hero uses its active, it is healed fully. Self-Repairing (heals itself), Seedling.
-- Blossom: its strength doubles the first time the hero uses its active. Lightchaser (grows on an event), Cithria.
-- Provoke: while it stands, the hero cannot hit any other monster touching it. Silverguard Knight, Sunbond Pavise, Devouring Plant.
+- Mulch: when a monster dies, each monster touching it is healed 1. Fountain of Youth, Wish.
+- Hive: its strength is the number of monsters on the grid, up to 6. Goliath, Wolf Pack (strength from the crowd).
+- Provoke: while it is alive, the hero cannot hit any other monster touching it. Silverguard Knight, Sunbond Pavise, Devouring Plant.
 - Thicket: fireballs and knives used on monsters touching it do nothing. Vine Wall, Mercury (Ongoing: enemy cards here can't move).
 - Pollen: the monster touching it with the most hearts has double strength. Cithria (doubles the others), Symphony of the Soul.

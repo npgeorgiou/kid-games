@@ -38,7 +38,7 @@ Cards read in full (library text), 10 games:
 | gwent | Golden Froth | compare | Boost 3 adjacent units by 2. | spell power to neighbours | Apprentice: neighbours stronger |
 | faeria | Kodama Beast Tender | compare | Jump Adjacent friendly Beasts gain +2/+0. | strength to neighbours | Apprentice |
 | marvel_snap | Flatman | compare | Ongoing: Adjacent locations have +1 Power. | aura to neighbours | the aura form of the boost |
-| monster_train | Molluscmage | makes | +10 Magic Power on this floor. | spell power everywhere on a floor | a boost that lasts while it stands |
+| monster_train | Molluscmage | makes | +10 Magic Power on this floor. | spell power everywhere on a floor | a boost that lasts while it is alive |
 | monster_train | Crypt Builder | makes | Offering. Attuned. Deal 60 damage to the front enemy unit and push it to the back. | spell power used on a hit | the hit grows with the power |
 | duelyst | Bluetip Scorpion | compare | Deals double damage to minions. | double damage to one kind | a doubling that depends on what is hit |
 | marvel_snap | Valhalla | compare | After turn 4, cards here repeat their On Reveal abilities. | repeat of every ability | Bellringer: abilities work twice |
@@ -52,13 +52,13 @@ Cards read in full (library text), 10 games:
 | stormbound | Blizzard Bombs | compare | On death, freeze all surrounding units | switch-off on death for neighbours | silence tied to a death, reaching neighbours |
 
 Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
-- Lector: while it stands, the hero's active does nothing (a tap still counts as used). Silence: Hush, Stoic Protectors, Aguara.
+- Lector: while it is alive, the hero's active does nothing (a tap still counts as used). Silence: Hush, Stoic Protectors, Aguara.
 - Scribe: has the ability of the touching monster with the most strength. Copy: Prodigy, Mystique, Slave Hunter.
 - Apprentice: every number in the ability of a touching monster is 1 higher (an aura +1 becomes +2, a heal of 1 heals 2). Spell power: Molluscmage, Crypt Builder, Bluetip Scorpion.
 - Bellringer: a trigger of a touching monster fires twice (a death effect, a heal, a gain on a hit). Repeat: Valhalla, Doctor Mia, Syanna.
 - Prism: a fireball or knife used on a monster also hits the monster touching it on the opposite side. Sivir's Ricochet (hits again), Lacerate.
-- Backlash: while it stands, each fireball or knife the hero uses costs him 1 heart. Faulty Blasting Sigil (double damage, but it costs more).
+- Backlash: while it is alive, each fireball or knife the hero uses costs him 1 heart. Faulty Blasting Sigil (double damage, but it costs more).
 - Counterspell: a fireball or knife used on it is struck back: the hero takes its strength. Desert Duel (an ally and an enemy strike each other).
-- Censor: while it stands, the hero's items give no bonus. Silence of lasting effects: Ghost, Ironclad, Tethermancer.
+- Censor: while it is alive, the hero's items give no bonus. Silence of lasting effects: Ghost, Ironclad, Tethermancer.
 - Quiet: monsters touching it have no ability. Stoic Protectors (disables the ability of surrounding units), Hush.
-- Dearth: the hero's active costs him 1 heart. Radiance, Imperial Airship (a cost tied to Life), Faulty Blasting Sigil.
+- Drought: a shrine tile does not give the hero his active back while it is alive. Isle of Silence (a rule switched off), Hush.

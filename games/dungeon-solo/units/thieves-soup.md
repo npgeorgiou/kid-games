@@ -43,13 +43,13 @@ Cards read in full (library text), 9 games:
 | stormbound | Curse of Strings | compare | Convert a target enemy unit with 7/9/11/14/17 or less strength to fight for you | converts a unit by strength limit | Hoarder: a limit decides |
 
 Ten units (each one ability; all different in essence; the passive and gold ones touch different things):
-- Pickpocket: the hero's passive does nothing while it stands. Isle of Silence, Hush, Stoic Protectors.
+- Pickpocket: the hero's passive does nothing while it is alive. Isle of Silence, Hush, Stoic Protectors.
 - Cutpurse: each time it hits the hero, he loses 1 gold. Loaded Dice, Pilfered Goods.
-- Mimic: its strength equals the hero's fists while it stands. Rocket and Groot (steal Power), Iron Lad (copy).
+- Mimic: its strength equals the hero's fists while it is alive. Rocket and Groot (steal Power), Iron Lad (copy).
 - Tollkeeper: the hero pays 1 gold to step onto a tile touching it, and cannot if he has none. Archon Spellbinder (costs 1 more).
-- Fence: items cost the hero 1 gold more while it stands. Archon Spellbinder.
-- Hoarder: the hero's gold cannot rise above 3 while it stands. Curse of Strings (a limit decides), Isle of Silence (a rule switched off).
-- Customs: when the hero uses its active, he loses 1 gold. Archon Spellbinder, Rocket and Groot (reacts to a play).
+- Fence: items cost the hero 1 gold more while it is alive. Archon Spellbinder.
+- Hoarder: the hero's gold cannot rise above 3 while it is alive. Curse of Strings (a limit decides), Isle of Silence (a rule switched off).
+- Skim: when the hero steps onto a gold tile touching it, he gets 1 less gold and it gains 1 strength. Tax Collector, Pilfered Goods (Nab).
 - Sneak: its first hit each level deals 2 more. Scroll Bandit (Backstab).
 - Looter: when it dies, the hero loses 1 gold. Vigo's Muzzle, Magda's Rose (what it holds is taken).
-- Embezzler: kills pay the hero 1 gold less while it stands. Pilfered Goods (Nab), Dominate Will.
+- Embezzler: kills pay the hero 1 gold less while it is alive. Pilfered Goods (Nab), Dominate Will.
