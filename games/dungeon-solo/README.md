@@ -40,14 +40,14 @@ Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, 
 ## Open
 Heroes win 55 to 75% (200 games each; Thieves 55%, Frostborn 75%).
 
-All 11 families are made: `tools/lab/families/<family>.js`, `units/<family>.family.md`, lab results in `tools/lab/families/<family>.lab.json`, drawn in `units-network.html` (`node tools/lab/network.js`). Each waits for his "Owner yes" before its commit; the memory rule in `docs/design-rules.md` waits for his "Owner approved".
-
-Handoff for the chat that makes units (nothing is built yet; all soups are made and pass `python3 tools/check_soup.py`):
-- Read `CLAUDE.md`, `docs/design-rules.md` "Units, heroes and items", this game's `WARNINGS.md`, family rules 1 to 19 in `enemy-item-options.md`, and `translation.md`.
-- One whole family at a time, starting with arcanists. Steps: the family's feeling sentence (the family's Feeling in the Enemy families table of `enemy-item-options.md` is approved for all 11 families; a unit may still use any group of the soup) -> read `units/<family>-soup.md` -> write 10 units in `tools/lab/families/<family>.js` (format in `tools/lab/ideas.js`; each unit has text, optional body, hooks, and `interacts` with a reason) -> `node tools/lab/family.js <games> <ids>` -> `units/<family>.family.md`.
-- Each unit comes from a group of the soup (an effect and a reaction) and uses only the game words of `translation.md`; the rest of the soup's wording is card-game talk.
-- A hook the engine lacks, or a rule the page lacks, is added when the first unit that needs it is made, not before.
-- Silence and copy-text are thin in the library; a unit about them has little to take from the soup.
+Handoff: redo all 11 families the currency way (the units in the last chat were never committed; their records in `units/<family>.family.md` and lab results in `tools/lab/families/<family>.lab.json` are the old attempt and are replaced):
+- Read `CLAUDE.md`, `docs/design-rules.md` "Units, heroes and items", this game's `WARNINGS.md`, family rules 1 to 19 in `enemy-item-options.md`, `translation.md`, and the header of `tools/lab/ideas.js` (all engine hooks the families can use).
+- Currency rule (his): each family has one or two currencies: deaths, new monsters, hits on the hero, time passing, or the count of family monsters on the board. Each unit either makes more of a currency than normal play makes, or grows from that currency whoever made it. No unit names another unit. Each currency has at least two makers and at least two users. A user is weak or ordinary when nobody makes extra.
+- Keep each family's identity (Theme and Feeling in the Enemy families table); revival belongs to Rotborn, silence to Thieves, copying to Arcanists.
+- A unit never depends on what another unit remembers (`node memory.js <games> <ids>`: "reads others" empty); this rule waits for his "Owner approved" before it goes into `docs/design-rules.md`.
+- Bodies: plain 3 hearts die in one blow, so families whose tricks fire on a survived hit get a family body (`const BODY` in the family file).
+- Per family: soup -> 10 units in `tools/lab/families/<family>.js` -> `node family.js 30 <ids> > families/<family>.lab.json` -> `units/<family>.family.md` -> `node network.js`. Synergy above 0 and real harm (aim at 10% or more); no unit helps the hero alone.
+- Each family is committed only with his "Owner yes" in its record.
 
 ## Task list
 
