@@ -13,6 +13,8 @@ const watch = t => new Proxy(t, {
 E.watch = watch;
 // a monster's fists, the hero's fists and whether his items are on are drawn, so what they are built from is not counted by the player
 for (const f of ['strengthOf', 'fists', 'passiveOn', 'activeOn']) { const g = E[f]; E[f] = (...a) => { const was = now; now = null; try { return g(...a); } finally { now = was; } }; }
+// a hit a unit deals sets off every monster's hit hooks, each read for that monster
+for (const f of ['strike']) { const g = E[f]; E[f] = (...a) => { const was = now; now = null; try { return g(...a); } finally { now = was; } }; }
 const put = E.put; E.put = (...a) => { const t = put(...a); return t && watch(t); };
 // a copied trick is looked up for whoever asks for it, so its reads count for the asker
 for (const id of ids) for (const [name, f] of Object.entries(X[id])) {
