@@ -19,7 +19,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `tools/simulate.py` | Test games for one unit on the game's own rules; prints the lines of its record |
 | `tools/balance.py` | Whole games for the smart player (`simulate.py`'s) with numbers given as JSON; prints how often Frostborn wins and loses |
 | `units/` | One record per unit made by the design process; `legacy.txt` names the units made before it |
-| `units/*-soup.md` | Research and ten monster ideas per family; `units/network.py` builds `units-network.html` from them |
+| `units/*-soup.md` | Research and ten monster ideas per family; `units/network.py` builds `units-network.html` from them (`cd units && python3 network.py`; it also reads `units/lab-results.json` and `units/combos.py`) |
 | `units/rule-check.md` | The rule check of all monster ideas against WARNINGS and the family rules |
 | `units/combos.py` | Written combos between units of one family, drawn on the network page |
 | `units/overlap.py` | Checks that no two monster ideas share an effect and a trigger |
