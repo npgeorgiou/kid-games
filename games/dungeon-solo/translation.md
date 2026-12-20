@@ -64,11 +64,11 @@ Hero: fists, hearts, armor, gold, passive item, active item, 3 more item slots, 
 | move, forced_movement, moves, moves_onto | **no** for tiles: only the hero moves, so these words mean the hero's steps | the board is fixed |
 | swap | two touching tiles trade places by the hero's tap (Collision's active); no tile swaps by itself | exists |
 | positional, placement_rules | where on the board it stands: edge, corner, middle, row, column | Collision's passive |
-| attach, merge_attach, equipped | **open**: nothing decided; copy (rule 17) covers borrowing an ability | a card tucked under another |
+| attach, merge_attach, equipped | **no** (rule 19); copy (rule 17) covers borrowing an ability | a card tucked under another |
 | board_clog | monster tiles fill the board, fewer tiles that help | the refill picks monsters more |
 | set_terrain | **no**: the board holds only tiles | the board has a ground |
 | taunt | allowed (rule 15); the form is decided with the unit | forced target |
-| immobilize | **open**: nothing decided | the hero's move is limited |
+| immobilize | **no** (rule 19) | the hero's move is limited |
 
 ## Killing and dying
 
@@ -87,7 +87,7 @@ Hero: fists, hearts, armor, gold, passive item, active item, 3 more item slots, 
 |---|---|---|
 | steal | **no**: nothing steals gold or items | gold exists, items too |
 | information | **no**: no preview of the refill | a preview |
-| disruption, hand_disruption, junk_cards | **open**: tiles that do nothing but fill the board, or the refill kind of rule 13 clogging the board with monsters | clog the hand |
+| disruption, hand_disruption, junk_cards | **no** filler tiles (rule 19); the refill kind of rule 13 may clog the board with monsters | clog the hand |
 | bounce | **no**, as `return_to_hand` | same |
 | banish | **no** (rule 16) | removed, not dead |
 | repeat, repeat_trigger, increase_effect | a tile's effect happens twice, or a number grows each time (Arcanists' passive makes tiles work twice) | exists |
@@ -118,4 +118,4 @@ The reactions of the soups are "B fires when X" and "B counts X". In this game:
 
 Allowed (family rules 13 to 19): a standing monster names the next refill; all hits are simultaneous; taunt; a unit brings a killed unit back onto the tile the hero just left; copy; age and fuse.
 Refused: preview or picking the refill, moving or pushing tiles, a ground layer, stealing, tiles that close item slots, monsters that hit first.
-Open, nothing decided: attach (one tile carried by another), immobilize (the hero cannot step on a tile), tiles that only fill the board.
+Also refused (rule 19): attach, immobilize, filler tiles.

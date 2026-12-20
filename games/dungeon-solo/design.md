@@ -106,7 +106,7 @@ Hero rules (marks: owner, or new for review):
 
 The heroes, their stats, passives and actives are in `heroes.md` (copied from the game's hero table).
 
-**Tiles and items.** Tiles never move; they sit and wait. (owner) The 11 monster families (3 units and the boss on top, one family per faction, except that Rotborn and Devourers are one family; the units are made by the process), the rules for families, and the item list are in `enemy-item-options.md`. The tiles that are not monsters (healing, gold and item tiles): open.
+**Tiles and items.** Tiles never move; they sit and wait. (owner) The 11 monster families (10 units that interact and the boss on top, one family per faction, except that Rotborn and Devourers are one family; the units are made by the process), the rules for families, and the item list are in `enemy-item-options.md`. The tiles that are not monsters (healing, gold and item tiles): open.
 
 ## Suggestions (new, not decided)
 

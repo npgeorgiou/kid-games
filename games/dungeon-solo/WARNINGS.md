@@ -16,7 +16,7 @@
 - Hero fists, life, armor stop at 10; monsters and units stack with no cap.
 - Nobody knows the next refilled tile; no ability previews it or lets the hero pick it; only a standing monster may name its kind (family rule 13).
 - A hit on a tile the hero did not step on is not struck back, pays gold on a kill and is refilled as normal; a monster keeps its damage until it dies.
-- A monster family is 3 different units and the boss on top, and every unit works with every other; no ability counts a once-per-level active as a repeating trigger.
+- A monster family is 10 units that interact, and the boss on top; no ability counts a once-per-level active as a repeating trigger.
 - "The next fight" bonuses are not wanted.
 - A free kill beats a monster that survives its first deadly hit; nothing else does.
 - The hero is drawn only on his tile, with his hearts and fists; never a second copy in the sidebar.
