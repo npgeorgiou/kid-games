@@ -12,7 +12,7 @@ def record(drop=None, **over):
     rows = ''.join('| %s | Card%d | %s | does x | serves | fits |\n' % (GAMES[i % 5], i, QUERIES[i % len(QUERIES)]) for i in range(12))
     parts = {
         'Feeling': 'A wall.',
-        'Research': '| Game | Card | Query | What it does | Gives | Fits |\n|---|---|---|---|---|---|\n' + rows,
+        'Research': 'Concepts: a wall that hurts to break, hits back when struck\nLinks: heal + ping, permanent_growth + protection, stat_gain + positional\nKeywords: Guard, Thorn, Armor, Taunt, Cheat death, Lifesteal\n| Game | Card | Query | What it does | Gives | Fits |\n|---|---|---|---|---|---|\n' + rows,
         'Situation': 'A full line of monsters is far stronger than the same monsters apart.',
         'Candidates': '| Unit | Candidate | Source | Makes hard | Chosen |\n|---|---|---|---|---|\n| u | one | R1 | joins a line | yes |\n| u | two | R2 | joins a line | no |\n| u | three | R3 | joins a line | no |\n',
         'Test games': 'With: hearts lost 16.1, won 49%\nWithout: hearts lost 20.2, won 81%\nPick differs: 39%\nSituation: 30%\n',

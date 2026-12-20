@@ -2,7 +2,7 @@
 # Push check: before every push, runs every check of each game the push changes; any failure refuses the push. Never skip it (no --no-verify).
 # 1. Which games: changed_games.py (its own test, test_changed_games.py, runs first).
 # 2. A game's checks: the lines of its tools/checks.txt (a harness mode and its arguments), else "flows" (every flow by name; a strict game: the harness's own set); flows never play through the game's insides (backdoors.txt).
-# 3. A game with a units/ folder: every unit in its page has a complete record, with his yes committed first (unit_records.py); its test games are played again by games/<game>/tools/simulate.py and must match the record.
+# 3. A game with a units/ folder (only a push that changes one runs the unit-record test): every unit in its page has a complete record, with his yes committed first (unit_records.py); its test games are played again by games/<game>/tools/simulate.py and must match the record.
 # 4. The pushed commit must be the checked-out one with no uncommitted changes, before and after the game builds (a built page that differs from the committed one refuses the push).
 import os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,8 +19,9 @@ if any(r[1] != head for r in refs): sys.exit('push refused: push the checked-out
 if any(set(r[3]) != {'0'} and subprocess.run(['git', 'merge-base', '--is-ancestor', r[3], 'HEAD'], cwd=ROOT, capture_output=True).returncode for r in refs):
     sys.exit('push refused: the remote has new commits; run git pull --rebase, then push')
 if not clean(): sys.exit('push refused: uncommitted changes; commit them first so the tests run on what is pushed')
-if subprocess.run([sys.executable, os.path.join(game_checks.HERE, 'test_changed_games.py')], cwd=ROOT).returncode or subprocess.run([sys.executable, os.path.join(game_checks.HERE, 'test_unit_records.py')], cwd=ROOT).returncode: sys.exit('push refused: the rule that picks games failed')
+if subprocess.run([sys.executable, os.path.join(game_checks.HERE, 'test_changed_games.py')], cwd=ROOT).returncode: sys.exit('push refused: the rule that picks games failed')
 games = sorted({g for r in refs for g in changed_games.touched_games(r[3])})
+if any(os.path.isdir(os.path.join(ROOT, 'games', g, 'units')) for g in games) and subprocess.run([sys.executable, os.path.join(game_checks.HERE, 'test_unit_records.py')], cwd=ROOT).returncode: sys.exit('push refused: the unit record check failed its own test')
 bad = []
 for g in games:
     gd = os.path.join(ROOT, 'games', g)
