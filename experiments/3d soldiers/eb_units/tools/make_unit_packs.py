@@ -42,7 +42,8 @@ COMMON_DEATHS = [("DIE 01 dying Backwards2.cas", "die_back_1"), ("DIE 02_01 dyin
 CELEBRATE = "LIS 74_06 celeb2.cas"   # base file for every unit
 SKIPPED_SLOTS = ("testudo", "climb", "crew", "hide", "druid", "general_signal")
 # clips removed because another clip of the same unit has the same rotations
-UNIT_DROP = {"spearman": ("attack_mid_high_2", "react_feint_low")}
+UNIT_DROP = {"spearman": ("attack_mid_high_2", "react_feint_low"),
+             "pikeman": ("attack_miss_ready", "attack_miss_hold", "attack_miss_release")}
 # unit -> (unit whose taunts it plays, taunt labels or None for all)
 TAUNTS_FROM = {"swordsman": ("axeman", None), "spearman": ("javelinman", ("taunt_2",))}
 
