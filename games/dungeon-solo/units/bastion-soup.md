@@ -45,7 +45,7 @@ Cards read in full (library text), 8 games:
 Ten units (kept apart; the owner picks 3). Each says the link or card it comes from.
 - Thorn: when the hero hits it, the hero takes 1 damage (armor first). Battle Rager, Jade Monk, Good Fish (Sharp Quills).
 - Shield pusher: it strikes with its remaining hearts instead of its strength. Divine Bond; keyword lift: Formidable (Runeterra).
-- Crumble: it is destroyed by the third hit it takes, however many hearts it has. Cow Carcass (destroys itself); kernel concept self_destruct.
+- Spikes: when a monster touching it is hit by the hero, the hero takes 1 (armor first). Battle Rager, Jade Monk, Good Fish (Sharp Quills).
 - Guard: each time time passes, each touching monster gains 1 armor, up to 2; armor is lost before hearts. Wagenburg, Watchman.
 - Anchor: it and the monsters touching it cannot be swapped. Colossus (cannot be moved).
 - Bulwark: a fireball or knife aimed along its row or column stops at it. Wind Stopper.

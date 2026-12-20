@@ -56,7 +56,7 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Scribe: has the ability of the touching monster with the most strength. Copy: Prodigy, Mystique, Slave Hunter.
 - Apprentice: every number in the ability of a touching monster is 1 higher (an aura +1 becomes +2, a heal of 1 heals 2). Spell power: Molluscmage, Crypt Builder, Bluetip Scorpion.
 - Bellringer: a trigger of a touching monster fires twice (a death effect, a heal, a gain on a hit). Repeat: Valhalla, Doctor Mia, Syanna.
-- Prism: a fireball or knife used on a monster also hits the monster touching it on the opposite side. Sivir's Ricochet (hits again), Lacerate.
+- Siphon: each time the hero uses a fireball or knife, each monster touching it is healed 2. Energy Siphon, Lucent Beam.
 - Backlash: while it is alive, each fireball or knife the hero uses costs him 1 heart. Faulty Blasting Sigil (double damage, but it costs more).
 - Counterspell: a fireball or knife used on it is struck back: the hero takes its strength. Desert Duel (an ally and an enemy strike each other).
 - Censor: while it is alive, the hero's items give no bonus. Silence of lasting effects: Ghost, Ironclad, Tethermancer.

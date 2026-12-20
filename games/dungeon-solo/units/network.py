@@ -18,7 +18,7 @@ EVENTS = {
 D = {
 'arcanists': {
  'Lector': ('', 'active', ''), 'Scribe': ('', 'aura trigger ability', ''), 'Apprentice': ('', 'aura trigger', ''),
- 'Bellringer': ('', 'trigger', ''), 'Prism': ('wound', 'tools', ''), 'Backlash': ('herodmg', 'tools', ''),
+ 'Bellringer': ('', 'trigger', ''), 'Siphon': ('heal', 'tools', ''), 'Backlash': ('herodmg', 'tools', ''),
  'Counterspell': ('herodmg', 'tools', ''), 'Censor': ('', '', ''), 'Quiet': ('', '', 'aura trigger'), 'Drought': ('', '', '')},
 'menders': {
  'Sister': ('heal aura', 'time', ''), 'Unyielding': ('', 'hit', ''), 'Drinker': ('heal', 'hithero', ''), 'Brightheart': ('str', 'heal', ''),
@@ -27,32 +27,32 @@ D = {
 'legion': {
  'Gang-up': ('herodmg', 'step', ''), 'Quick': ('hithero', 'hit', ''), 'Mass': ('hithero', 'touch', ''), 'Pincer': ('herodmg', 'hit', ''),
  'Opportunist': ('hithero', 'step', ''), 'Last stand': ('hithero', 'kill', ''), 'Sentry': ('hithero', 'step', ''), 'Skirmisher': ('hithero', 'hit', ''),
- 'Recruit': ('', '', ''), 'Pursuit': ('hithero', 'step', '')},
+ 'Rank': ('hithero', 'where', ''), 'Pursuit': ('hithero', 'step', '')},
 'bastion': {
- 'Thorn': ('herodmg', 'hit', ''), 'Shield pusher': ('', 'wound', ''), 'Crumble': ('death', 'hit', ''), 'Guard': ('armor aura', 'time', ''),
+ 'Thorn': ('herodmg', 'hit', ''), 'Shield pusher': ('', 'wound', ''), 'Spikes': ('herodmg', 'hit', ''), 'Guard': ('armor aura', 'time', ''),
  'Anchor': ('', '', 'swap'), 'Bulwark': ('', 'tools', ''), 'Aegis': ('str', 'armor', ''), 'Pillar': ('', '', ''),
  'Gatekeeper': ('', 'step', ''), 'Hammer': ('', '', '')},
 'ascendants': {
- 'Drift': ('swap', 'step', ''), 'Fumes': ('herodmg', 'step', ''), 'Veil': ('', 'tools', ''), 'Overflow': ('wound', 'wound', ''), 'Sealed': ('', '', 'aura trigger'),
- 'Idol': ('gold', 'kill', ''), 'Aerial': ('', 'tools', ''), 'Tempered': ('', 'wound', ''), 'Shrine': ('', '', 'gold'), 'Granary': ('gold', 'where', '')},
+ 'Drift': ('swap', 'step', ''), 'Fumes': ('herodmg', 'step', ''), 'Veil': ('', 'tools', ''), 'Ripen': ('', 'time', ''), 'Sealed': ('', '', 'aura trigger'),
+ 'Tithe': ('str', 'gold', ''), 'Aerial': ('', 'tools', ''), 'Tempered': ('', 'wound', ''), 'Shrine': ('', '', 'gold'), 'Cloister': ('', 'where', '')},
 'collision': {
- 'Knockback': ('swap', 'hithero', ''), 'Pinner': ('', 'where', ''), 'Crusher': ('herofists', 'where', ''), 'Wrecker': ('wound', 'death', ''),
+ 'Knockback': ('swap', 'hithero', ''), 'Pinner': ('', 'where', ''), 'Crusher': ('herofists', 'where', ''), 'Anvil': ('herodmg', 'near', ''),
  'Polarity': ('str', 'near', ''), 'Substitution': ('swap', 'hit', ''), 'Exchange': ('str swap', 'near', ''), 'Ambusher': ('herodmg', 'where time', ''),
- 'Pulverize': ('wound', 'hit', ''), 'Crossfire': ('herodmg', 'swap', '')},
+ 'Eddy': ('swap', 'time', ''), 'Crossfire': ('herodmg', 'swap', '')},
 'thieves': {
  'Pickpocket': ('', '', ''), 'Cutpurse': ('gold', 'hithero', ''), 'Mimic': ('str', 'herofists', ''), 'Tollkeeper': ('gold', 'near', ''),
  'Fence': ('gold', '', ''), 'Hoarder': ('', 'gold', ''), 'Skim': ('gold', 'where', ''), 'Sneak': ('', 'hithero', ''),
  'Looter': ('gold', 'death', ''), 'Embezzler': ('gold', 'kill', '')},
 'rotborn': {
- 'Primordium': ('str hearts', 'death', ''), 'Furnace': ('death str', 'time wound', ''), 'Avenger': ('hithero', 'death', ''), 'Cannibal': ('wound', 'time', ''),
- 'Frenzy': ('str', 'wound', ''), 'Famished': ('', 'death', ''), 'Finisher': ('', 'herohearts', ''), 'Dirge': ('wound', 'death', ''),
+ 'Primordium': ('str hearts', 'death', ''), 'Furnace': ('death str', 'time wound', ''), 'Avenger': ('hithero', 'death', ''), 'Scab': ('hithero', 'wound', ''),
+ 'Frenzy': ('str', 'wound', ''), 'Blight': ('', 'death', 'heal'), 'Finisher': ('', 'herohearts', ''), 'Wake': ('heroarmor', 'death', ''),
  'Fuse': ('death', 'death', ''), 'Bonecrier': ('herodmg', 'death', '')},
 'reedstalkers': {
  'Stinger': ('herofists', '', ''), 'Rust': ('heroarmor', '', ''), 'Poisoner': ('herodmg', 'hithero', ''), 'Spore': ('herodmg', 'death', ''),
- 'Wilt': ('', 'tools', ''), 'Envy': ('str', '', ''), 'Frail': ('', '', ''), 'Tangle': ('time', 'step', ''), 'Twin': ('hithero', '', ''), 'Brittle': ('', 'hit', '')},
+ 'Wilt': ('', 'tools', ''), 'Envy': ('str', '', ''), 'Frail': ('', '', ''), 'Tangle': ('time', 'step', ''), 'Twin': ('hithero', '', ''), 'Burr': ('heroarmor', 'near', '')},
 'frostborn': {
  'Thaw': ('heal', 'time', ''), 'Numb': ('', '', 'heal'), 'Sleeper': ('str', 'near', ''), 'Slow giant': ('', 'hithero hit', ''), 'Shatter': ('herodmg', 'death', ''),
- 'Cracking': ('', 'wound', ''), 'Aloof': ('', 'death', ''), 'Frostbound': ('', '', ''), 'Titan': ('str', 'herofists', ''), 'Ice shell': ('', 'tools', '')},
+ 'Floe': ('herofists', '', ''), 'Aloof': ('', 'death', ''), 'Frostbound': ('', '', ''), 'Titan': ('str', 'herofists', ''), 'Rime': ('heroarmor', 'hithero', '')},
 'growers': {
  'Rooted': ('', 'touch', ''), 'Snare': ('', '', 'swap'), 'Zealot': ('str', 'near', ''), 'Fixed': ('', '', 'str hearts'), 'Kudzu': ('str', 'heroarmor', ''),
  'Mulch': ('heal', 'death', ''), 'Hive': ('', 'count', ''), 'Provoke': ('', '', ''), 'Thicket': ('', '', 'tools'), 'Pollen': ('str', 'touch', '')},

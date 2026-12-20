@@ -48,8 +48,8 @@ Ten units (each one ability; all different in essence):
 - Sleeper: strength 0 until the hero steps onto a tile touching it, then strength 6. Frozen Opossum (0 Power), Lagavulin (sleep).
 - Slow giant: strength 7, but after it hits the hero its strength is 0 until the hero hits it. Cryo-Launcher (freezes itself), Lagavulin.
 - Shatter: when it dies, the hero takes 2. Iceshatter Gauntlet (a frozen one is destroyed in one hit).
-- Cracking: strength 8, and it loses 2 strength each time it survives a hit, down to 2. Emperor Kaios (0 Attack is a loss).
+- Floe: strength 8 and hearts 8, and the hero's fists are 2 less in the fight with it. Trundle, Frozen Opossum.
 - Aloof: it cannot be hit until another monster has died on the level. Fading Husk (cannot be reached), Structure.
 - Frostbound: a monster with strength 0 takes no damage. Frozen Opossum (0 Power, 5 Health), Iceshatter Gauntlet.
 - Titan: strength 9 and hearts 9, but its strength is 0 while the hero's fists are 5 or more. Frozen Opossum (0 Power), Trundle.
-- Ice shell: a fireball or knife kills it outright; the hero's fists do half. Iceshatter Gauntlet (a frozen one is destroyed in one hit).
+- Rime: strength 6; when it hits the hero, his armor is 0 until time has passed twice. Iceshatter Gauntlet (a frozen one is broken).

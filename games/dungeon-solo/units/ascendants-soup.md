@@ -46,10 +46,10 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Drift: when the hero steps onto a tile that is not a monster, it swaps places with the monster above it. Chaos Elemental (teleports), link movement + permanent_growth.
 - Fumes: poison tiles hurt the hero 1 more while it is alive. Fangs of the Empire (poison), Medusa.
 - Veil: powder kegs, dynamite, fireballs, lightning and knives do nothing to it. Gate to the Undervault (Invulnerable).
-- Overflow: when a hit on it does more damage than it has hearts, the extra damage hits the monster touching it on the opposite side. Wharf Rat and Scarmaiden Reaver (Overwhelm).
+- Ripen: its strength is 1 higher each time passes, up to 3 higher. Link permanent_growth, Flowersilk Faerie.
 - Sealed: the abilities of monsters touching it cannot be copied, silenced or changed by other monsters. Anti-Magic Field and Gate to the Undervault (Invulnerable), link immunity.
-- Idol: killing it pays the hero 3 gold more. Conjurer's Candle (Profit), Townsfolk.
+- Tithe: each time the hero steps onto a tile that gives him hearts, armor or gold, it gains 1 strength, up to 3. Wharf Rat (grows with what the enemy has done).
 - Aerial: only a fireball or knife can kill it; the hero's fists do nothing to it. Air Elemental and Binky (Flying), Untargetable.
 - Tempered: each time it survives a hit it takes 1 less damage, up to 3 less. Flowersilk Faerie; link permanent_growth + protection.
 - Shrine: gold tiles give the hero no gold while it is alive. Townsfolk (gold gain), Medusa.
-- Granary: pays 1 more gold while it is not on an edge. Townsfolk (gold gain), Medusa (the sheltered place); link stat_gain + positional.
+- Cloister: monsters in its row or column take 1 less damage from the hero's fists. Flowersilk Faerie; link protection.

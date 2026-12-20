@@ -56,5 +56,5 @@ Ten units (kept apart; the owner picks 3). Legion keeps to strength, counting th
 - Last stand: when the hero kills it, it still hits him once. Gnasher (Dying Wish damage).
 - Sentry: when the hero steps onto a tile in its row, it hits him. Boomstick Officers (damage to the closest enemy in line), Lacerate.
 - Skirmisher: when the hero hits a monster touching it, it hits the hero for 1. Red Synja, Earth Sister Taygete.
-- Recruit: it does not hit while it has all its hearts. Structure (cannot attack), Frozen Opossum (0 Power).
+- Rank: its hit deals 1 more for each other monster in its row or column. Wolf Pack, Sunstrike (rows and columns).
 - Pursuit: when the hero steps away from a tile touching it, it hits him for 1. Fire (damage as a unit moves on).

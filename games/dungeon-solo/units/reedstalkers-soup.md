@@ -54,4 +54,4 @@ Ten units (each one ability; all different in essence):
 - Frail: armor tiles give the hero 1 less armor while it is alive. Turnip (names Frail), Blind+ (weak on everyone).
 - Tangle: a step onto a tile touching it counts as two times passing. Dancing Blade (end-of-turn damage) and Jotunheim (end-of-turn effects) as the clock source.
 - Twin: when it hits the hero, it hits twice (each counts, so armor stops both). Pelt Lice (Double Strike).
-- Brittle: damage to it is doubled. Golden Narwhal (Vulnerable), Alpha Spiderling.
+- Burr: each time the hero steps onto a tile touching it, his armor is 1 less. Kikimore Worker (armor is a thing others lose).

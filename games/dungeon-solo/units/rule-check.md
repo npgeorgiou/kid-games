@@ -40,3 +40,4 @@ Verdict per rule: ok, or the units that break it. `W` = lines of `WARNINGS.md` i
 | F10 boss: passive only, works with the remaining units | not yet made |
 | F11 death and coming back | ok: nobody returns |
 | F12 no same ability in essence | ok by `units/overlap.py`: no two units share both the effect and the trigger, in a family or across families; units that share only the effect are listed by the script (hero damage, free hits, gold loss, strength to 0, doubled strength) and are told apart by their trigger |
+| Against the hero (table column: against the hero and with the team) | ok: every unit hurts him, weakens him, takes from him or makes his fight harder; none heals a monster for free except Siphon, Mulch, Sister, Midwife, Thaw, which each cost him something else in the family |

@@ -46,10 +46,10 @@ Ten units (kept apart; the owner picks 3). Each says the link or card it comes f
 - Knockback: when it hits the hero, the hero's tile swaps places with the tile on the opposite side from it. Envybaer, Hammond (an enemy moved by a hit).
 - Pinner: while the hero stands on a corner tile, its hit goes through the hero's armor. Envybaer (the corner), Vlodimir von Everec (armor and power).
 - Crusher: while the hero stands in the middle, the hero's fists are 1 lower in the fight with it. Azarai, Medusa.
-- Wrecker: when it dies, each touching monster takes 1 damage. Gnasher.
+- Anvil: while the hero stands on a tile touching it, he takes 1 more from every hit. Hammond (an enemy moved by a hit), Vlodimir von Everec.
 - Polarity: when the hero steps onto a tile touching it, its strength and its hearts swap. Polarity, Adaptive Mutation.
 - Substitution: when the hero hits it and it survives, it swaps places with the monster touching it on the opposite side from the hero. Substitution, Chaos Elemental.
 - Exchange: when the hero steps onto a tile touching it, it swaps strength with a touching monster. Ivar Evil-Eye, Mysterio, Defective Swapbot.
 - Ambusher: while the hero stands on an edge tile touching it, the hero takes 1 each time time passes. Sidewinder Fist (a hit on the touching tile), Lacerate.
-- Pulverize: when the hero hits it, the monster touching it on the opposite side from the hero takes the same damage. Gnasher, Lacerate (friendly fire).
+- Eddy: each time passes, the hero's tile swaps places with a tile touching it in its row. Chaos Elemental (moves things).
 - Crossfire: when two tiles swap, the hero takes 1. Substitution, Sidewinder Fist (a swap that hurts).

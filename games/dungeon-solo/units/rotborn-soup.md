@@ -45,10 +45,10 @@ Ten units (each one ability; all different in essence):
 - Primordium: when it dies, the strongest monster touching it gets its strength and hearts. Primordium (Eaten), Venom.
 - Furnace: each time passes, it destroys one touching monster with 1 heart and gains +2 strength, up to +4. Morsel-Made (Gorge), Mask Mother, Kid Omega.
 - Avenger: when a touching monster dies, it hits the hero at once for its strength. She-Troll of Vergen.
-- Cannibal: each time passes, it hits the monster touching it with the fewest hearts for 1. Famine (damage to all creatures), Morsel-Made.
+- Scab: its hit deals damage equal to the hearts it is missing, at least 1. Possessed Ursus (stronger after damage), Cithria.
 - Frenzy: its strength is doubled while it has 1 heart. Possessed Ursus (double after damage), Cithria.
-- Famished: it does not hit until a monster has died on the level. Morsel-Made (Hunger).
+- Blight: when a monster dies, the hero cannot be healed until time has passed twice. Morsel-Made (Hunger), Hush.
 - Finisher: its hit deals double damage while the hero has fewer hearts than its strength. Devourer of the Depths, Wharf Rat.
-- Dirge: when a monster dies, each monster touching it loses 1 heart (at least 1 stays). Gnasher, She-Troll of Vergen.
+- Wake: when a monster dies, the hero loses 1 armor. Gremlin Horn (a price on every death).
 - Fuse: strength 5, and it dies at once when a touching monster dies. Cow Carcass (Doomed, destroys itself).
 - Bonecrier: each time a monster dies, the hero takes 1. Gremlin Horn (a price on every death).
