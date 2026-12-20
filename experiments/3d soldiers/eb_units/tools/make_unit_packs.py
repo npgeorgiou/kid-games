@@ -9,6 +9,10 @@ OUT_DIR       folder to create (named "units animations to import")
 WIN_BASE      where OUT_DIR sits on the user's PC, forward slashes, e.g.
               c:/users/w34088/desktop/units animations to import
 
+Clip names: every clip is named "<NNN>_<label>.glb". The label is the skeleton slot (walk, attack_mid_centre_1, taunt_1 ...)
+or, for the shared deaths, a fixed name (die_back_1 ...). NNN is the label's place in one list shared by all units, so
+every unit lists its clips in the same order and the same label has the same number in every unit.
+
 Model: 1. each unit type has a skeleton type (descr_skeleton) and an override folder (family).
        2. A clip is the family's file of that name if it has one, else the base file.
        3. Clips with identical content in one unit are kept once.
@@ -30,9 +34,11 @@ UNITS = {
     "slinger":           ("fs_slinger",     None,                "LIS Charging death.cas"),
 }
 # Same files for every unit: the six normal deaths, then falling and trampled.
-COMMON_DEATHS = ["DIE 01 dying Backwards2.cas", "DIE 01 dying to his right.cas", "DIE 02_01 dying backwards.cas",
-                 "DIE 02_03 stabbed dying forwards.cas", "DIE Back right.cas", "DIE Forwards.cas",
-                 "Flailing Cycle.cas", "Flailing Cycle to land.cas", "man_trampled_down_roll_from_front.CAS"]
+COMMON_DEATHS = [("DIE 01 dying Backwards2.cas", "die_back_1"), ("DIE 02_01 dying backwards.cas", "die_back_2"),
+                 ("DIE Back right.cas", "die_back_right"), ("DIE 01 dying to his right.cas", "die_right"),
+                 ("DIE Forwards.cas", "die_fwd_1"), ("DIE 02_03 stabbed dying forwards.cas", "die_fwd_2"),
+                 ("Flailing Cycle.cas", "die_fall"), ("Flailing Cycle to land.cas", "die_fall_land"),
+                 ("man_trampled_down_roll_from_front.CAS", "die_trampled")]
 CELEBRATE = "LIS 74_06 celeb2.cas"   # base file for every unit
 SKIPPED_SLOTS = ("testudo", "climb", "crew", "hide")
 
@@ -80,35 +86,56 @@ def md5(p):
 skeletons = parse_skeletons(DESCR)
 shutil.rmtree(OUT, ignore_errors=True)
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "source")
+
+
+def numkey(label):
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", label)]
+
+
+def plan(unit):
+    """Ordered (label, file name) pairs of one unit, before removing copies."""
+    skel, family, charge_death = UNITS[unit]
+    kept = [(s, f) for s, f in skeletons[skel] if not any(w in s for w in SKIPPED_SLOTS)]
+    idle = [(s, f) for s, f in kept if s == "stand" or s.startswith("idle")]
+    rest = [(s, f) for s, f in kept if not s.startswith(("idle", "die_", "taunt", "celebrate")) and s != "stand"]
+    deaths = [(l, f) for f, l in COMMON_DEATHS] + [("die_charging", charge_death)]
+    taunts = [(s, f) for s, f in kept if s.startswith("taunt")]
+    return [idle, rest, deaths, taunts, [("celebrate", CELEBRATE)]]
+
+
+# One list of labels for all units: idles, other slots in the order the skeleton file lists them, deaths, taunts, celebrate.
+labels = [[] for _ in range(5)]
+for unit in UNITS:
+    for gi, group in enumerate(plan(unit)):
+        for label, _ in group:
+            if label not in labels[gi]:
+                labels[gi].append(label)
+labels[0].sort(key=lambda l: (l != "stand", numkey(l)))
+labels[3].sort(key=numkey)
+NUMBER = {l: i for i, l in enumerate(l for g in labels for l in g)}
+
 alltasks = []
 for unit, (skel, family, charge_death) in UNITS.items():
-    slots = skeletons[skel]
-    kept = [(s, f) for s, f in slots if not any(w in s for w in SKIPPED_SLOTS)]
-    groups = [
-        [f for s, f in kept if s == "stand" or s.startswith("idle")],
-        [f for s, f in kept if not s.startswith(("idle", "die_", "taunt", "celebrate")) and s != "stand"],
-        COMMON_DEATHS + [charge_death],
-        [f for s, f in kept if s.startswith("taunt")],
-        [CELEBRATE],
-    ]
     os.makedirs(os.path.join(OUT, unit))
-    seen_hash, seen_name, order, notes = set(), set(), [], []
-    for gi, group in enumerate(groups):
-        for name in group:
-            p = find(CELEBRATE, None) if gi == 4 else find(name, family)
+    seen_hash, seen_name, picked, notes = set(), set(), [], []
+    for gi, group in enumerate(plan(unit)):
+        for label, name in group:
+            p = find(name, family) if gi != 4 else next(x for x in by_name[name.lower()] if "/" not in rel(x))
             if not p:
                 notes.append("MISSING " + name); continue
             low = os.path.basename(p).lower()
             if md5(p) in seen_hash or low in seen_name:
                 continue
-            seen_hash.add(md5(p)); seen_name.add(low); order.append(low)
+            seen_hash.add(md5(p)); seen_name.add(low)
             shutil.copy(p, os.path.join(OUT, unit, low))
-            notes.append(f"{os.path.basename(p)} ({rel(p).split('/')[0] if '/' in rel(p) else 'base'})")
-    open(os.path.join(OUT, unit, "slots.txt"), "w").write("\n".join(notes) + "\n")
+            picked.append((NUMBER[label], label, low))
+            notes.append("%03d_%s <- %s (%s)" % (NUMBER[label], label, os.path.basename(p), rel(p).split("/")[0] if "/" in rel(p) else "base"))
+    picked.sort()
+    open(os.path.join(OUT, unit, "slots.txt"), "w").write("\n".join(sorted(notes)) + "\n")
     tasks = []
     os.makedirs(os.path.join(OUT, "tasks", unit))
-    for low in order:
-        stem = os.path.splitext(low)[0]
+    for number, label, low in picked:
+        stem = "%03d_%s" % (number, label)
         open(os.path.join(OUT, "tasks", unit, stem + "_task.txt"), "w").write(f'''<task_id> cas_to_extract
 <cas_mesh_file_full_path_in> "{WIN_BASE}/_MODEL.cas"
 <directory_out> "/to_extract/{unit}"
@@ -125,7 +152,7 @@ for unit, (skel, family, charge_death) in UNITS.items():
         tasks.append(f'"{WIN_BASE}/tasks/{unit}/{stem}_task.txt"')
     open(os.path.join(OUT, unit + "_list.txt"), "w").write("<task_id> multi_list\n<task_list>\n" + "\n".join(tasks) + "\n")
     alltasks += tasks
-    print(unit, len(order), [n for n in notes if n.startswith("MISSING")])
+    print(unit, len(picked), [n for n in notes if n.startswith("MISSING")])
 for f in ("_MODEL.cas", "_SKELETON"):
     shutil.copy(os.path.join(SRC, f), OUT)
 open(os.path.join(OUT, "all_units_list.txt"), "w").write("<task_id> multi_list\n<task_list>\n" + "\n".join(alltasks) + "\n")
