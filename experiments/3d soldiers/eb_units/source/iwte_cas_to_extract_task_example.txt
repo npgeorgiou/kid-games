@@ -1,0 +1,11 @@
+<task_id>                                           cas_to_extract                                                       #  
+<cas_mesh_file_full_path_in>                        "c:/users/w34088/desktop/chosen_animations/_model.cas"               #  
+<directory_out>                                     "/to_extract"                                                        #  
+<extract_file_name_out>                             "_MODEL.glb"                                                         #  
+<cas_animation_file_format>                         rr                                                                   #  
+<extract_file_type>                                 glb                                                                  #  
+<create_text_file>                                  no                                                                   #  
+<create_task_file_from_input>                       yes                                                                  #  
+<cas_file_types_in_list>                            body                                                                 #  
+<cas_file_full_path_in_default_list>                "c:/users/w34088/desktop/chosen_animations/_skeleton"                #  
+<cas_file_full_path_in_action_list>                 "c:/users/w34088/downloads/step_shuffle_clips/step_shuffle/javelinman/lis 01 left step.cas"   #  

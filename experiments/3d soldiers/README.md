@@ -2,6 +2,8 @@
 
 Experiment: one animated Greek phalanx soldier (19 bones, 496 triangles, 15 clips) and tests with 500 of them.
 
+Separate work in `eb_units/`: foot-soldier animations from Europa Barbarorum on one base mesh for a war game; it has its own `README.md` and does not use the files below.
+
 ## Files
 - `phalanx_all.glb` -- the soldier with 15 looping clips, all played in place.
 - `rootmotion.json` -- forward travel per clip, used to move soldiers by the same distance the feet cover.

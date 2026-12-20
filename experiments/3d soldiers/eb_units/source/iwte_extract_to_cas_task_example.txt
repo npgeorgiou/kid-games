@@ -1,0 +1,17 @@
+<task_id>                                           extract_to_cas                                                       # to read an extract file (eg .glb, .dae, .ms3d) and generate *.cas files
+<extract_file_full_path_in>                         "/to_extract/_MODEL.glb"                                             # extract file to read (.glb, ,.dae, .ms3d)
+
+<directory_out>                                     "/from_extract"                                                      #  
+
+<cas_mesh_file_name_out>                            "_model.cas"                                                         # *.cas file to be created
+<cas_animation_file_format>                         rr                                                                   #  format of cas to be created from extract (rr, m2 or full) 
+<skeleton_scale>                                    1.0000                                                               # scaling used to reset skeleton *.cas to scale 1.0
+
+<overlap_frames>                                    no                                                                   # overlap frames selection used to create the dae (not used on import)
+
+<cas_file_types_out_list>                           body                                                                 # types of cas files to be created (in sequence)
+
+<cas_file_name_out_anim_split_list>                                                                                      # cas anim files start and end frames
+"lis 01 left step.cas"                                  1   25                                                          
+
+#<end_frame>                                        25                                                                   # Last animated frame (use to see full animation in blender)

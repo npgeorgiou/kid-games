@@ -1,0 +1,7 @@
+- Never chain many clips into one glb: IWTE puts them on one long timeline; make one glb per clip.
+- Never invent when the game plays an idle, step or shuffle: the mod files say which clips exist, not when they play.
+- The `fs_*` family folders hold their own copies of some base files with the same name; take the family file first, else the base file.
+- Do not add bones to the skeleton; clips hold rotations only, so the bone names and rest pose must match the clips.
+- The user only clicks IWTE buttons; give him task files and folders, never commands.
+- Keep every unused clip in `source/`; horse, elephant and other units may be built later.
+- `.cas` file names differ only in case between folders; compare names lowercase.
