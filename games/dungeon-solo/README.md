@@ -50,14 +50,15 @@ Handoff for the chat that makes units (nothing is built yet; all soups are made 
 - Redo every family (see the handoff above) from step 1 of `docs/design-rules.md` (Units, heroes and items), one whole family at a time, starting with arcanists: 10 units that interact, written as `tools/lab/families/<family>.js` from the soup's groups, any board element allowed; test with `node tools/lab/family.js <games> <ids>` (synergy above 0, real harm); write `units/<family>.family.md`.
 - Lab: measure each black arrow (B alone against A and B), kill-order tests through `tools/simulate.py`, and draw black arrows from the `interacts` of `tools/lab/families/`; rewrite the page generator (`units/network_page.html.in` is its template).
 
-- Arcanists hero active (reuses an active item) has nothing to reuse: owner picks another.
+
+Later, none of it blocks making units:
+
 - Extend the unit record check to heroes when they are built.
 - Boss: thematic and working with the board; made by the process; `tools/simulate.py` cannot play "without" for the boss yet.
 - The board is almost full of monsters: fewer monster tiles, and he picks which tiles from `tiles.md` fill the rest; test with `tools/simulate.py`.
 - The 10 items in `enemy-item-options.md`: test each by the process; extend the record check to items.
-- Each unit in `units/legacy.txt`: redo it by the process, then delete its line.
+- The page plays with 5 units made before the process (`units/legacy.txt`: drummer, bearer, skirmisher, quartermaster, boss); a built family replaces them in the page, and their lines and records go then.
 - Owner picks new tile kinds from `inspiration.md` (the grid has monsters, potions and armor); no weapons that wear out.
 - Owner tries the rough version with the child; write what it shows into "Prototype results".
-- Collision passive: the owner wants stats on the edges of the grid; ask which stat (one effect changes one thing).
 - Ask the owner for the setting, the Greek name and the idea, fantasy and look; research the setting's period and place and name the sources in `design.md`.
 - Fill the open rows of `design.md`; send the owner a one-screen summary for review.
