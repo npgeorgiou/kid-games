@@ -30,6 +30,13 @@ def main():
         got3 = changed_games.touched_games('0' * 40)
         ok3 = got3 == []
         print(('PASS' if ok3 else 'FAIL') + ' a push that only changes the library page runs no game\'s tests: %s' % got3)
-        return ok and ok2 and ok3
+        git(d, 'checkout', '-q', 'main'); git(d, 'checkout', '-qb', 'lab')
+        os.makedirs(os.path.join(d, 'games', 'a', 'tools', 'lab')); os.makedirs(os.path.join(d, 'games', 'a', 'units'))
+        open(os.path.join(d, 'games', 'a', 'tools', 'lab', 'u.js'), 'w').write('1'); open(os.path.join(d, 'games', 'a', 'units', 's.py'), 'w').write('1')
+        git(d, 'add', '-A'); git(d, 'commit', '-qm', 'lab')
+        got4 = changed_games.touched_games('0' * 40)
+        ok4 = got4 == []
+        print(('PASS' if ok4 else 'FAIL') + ' a push that only changes a game\'s lab and units folders runs no game\'s tests: %s' % got4)
+        return ok and ok2 and ok3 and ok4
 
 if __name__ == '__main__': sys.exit(0 if main() else 1)

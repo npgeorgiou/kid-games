@@ -28,9 +28,9 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 
 ## Enemy families
 
-Theme is one short line that helps build units; a phrase that builds nothing is not kept. Feeling is how the player feels playing against the family (proposed, the owner has agreed none yet); it is a start, and any group of the family's soup may still be used by a unit.
+Theme is one short line that helps build units; a phrase that builds nothing is not kept. Feeling is how the player feels playing against the family (approved by the owner, 20 Dec); it is a start, and any group of the family's soup may still be used by a unit.
 
-| Family | Theme | Mechanics (old idea; the soup decides) | Feeling (proposed) | Boss abilities |
+| Family | Theme | Mechanics (old idea; the soup decides) | Feeling | Boss abilities |
 |---|---|---|---|---|
 | Arcanists | Scholars who copy and repeat. | Copy the trick of a touching monster, silence the hero's active item. | A trick you leave alive spreads: it is copied and repeated, so you race to kill the original before the echo builds, and every kill or new tile sets something off. | A passive that works with any remaining unit. |
 | Menders | Healers who will not let their own fall. | Heal a touching monster, survive the first deadly hit, heal itself by the damage it deals. | Chip damage is wasted: wounds close and tough ones hold on, so you must commit to one tile and finish it, and the dead may come back. | A passive that works with any remaining unit. |
