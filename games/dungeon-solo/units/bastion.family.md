@@ -1,24 +1,27 @@
 # Bastion (family record)
 
 Feeling: Fighting head-on costs you: they hold armor and hits back, and some tile must be dealt with first, so you plan what to hit and what to leave.
-Owner yes:
-Lab: trio harm 0.054, synergy 0.002
+Owner yes: approve, go on and dont pause to ask me again, do all
+Lab: trio harm 0.174, synergy 0.018
 
-Units: `tools/lab/families/bastion.js`. Soup: `units/bastion-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios.
+Units: `tools/lab/families/bastion.js`. Soup: `units/bastion-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios. `node memory.js 5 <ids>`: no unit reads what another remembers. Family body: 5 hearts, 2 fists.
 
-| Unit | Soup group | What it does | Interacts with |
+Currency: hits on the hero (makers Spiker, Retort, Crossguard, Sallyport, Ballista; users Mason, Rampart, Spite, Grind, Embrasure, Ballista). No unit names another.
+
+| Unit | Soup group | Currency | What it does |
 |---|---|---|---|
-| Guard | give_keyword -> counts stat_changed of unit | Every 2nd time passes, each monster touching Guard gains 1 armor, up to 1. | Ironclad, Mason |
-| Rampart | negate_damage -> fires when survives_damage | Takes at most 3 from each hit. | Guard |
-| Retaliator | stat_change -> fires when killed | When the hero hits a monster touching Retaliator, Retaliator hits him for 1. | Rampart, Guard |
-| Mason | stat_change -> counts healed of unit | Each time passes, Mason gains 1 heart for each monster touching it that has armor. | Guard |
-| Sentinel | keyword_action -> counts moves | When the hero steps away from a tile touching Sentinel, he takes 1 for each armor Sentinel has. | Guard |
-| Spiker | stat_set -> counts damaged of unit | When the hero hits Spiker and it survives, he takes 1 for each heart Spiker is missing. | Shieldbearer, Bannerman |
-| Shieldbearer | negate_damage -> fires when targeted | Monsters touching Shieldbearer take at most 1 from a fireball, knife, lightning, keg or dynamite. | Spiker, Ironclad |
-| Bannerman | give_keyword -> fires when strikes_nexus | When a monster touching Bannerman hits the hero, that monster gains 1 heart. | Spiker, Rampart |
-| Ironclad | give_ability -> fires when keyword_used | When the hero hits Ironclad, he takes 1 for each armor the blow broke. | Guard |
-| Warden | negate_damage -> fires when targeted | While the hero touches Warden, his fist hits on monsters touching Warden deal 1 less. | Rampart, Spiker |
+| Spiker | give_keyword -> fires when strikes_nexus | makes hits | When the hero's blow lands on a monster touching Spiker, Spiker hits him for 1. |
+| Retort | negate_damage -> fires when survives_damage | makes hits | When the hero's blow leaves Retort alive, it hits him once more. |
+| Crossguard | move -> fires when activated | makes hits | When the hero steps onto a tile touching Crossguard that is not a monster, Crossguard hits him for 1. |
+| Sallyport | kill -> fires when leaves_play | makes hits | When the hero kills a monster touching Sallyport, Sallyport hits him for its fists. |
+| Mason | stat_change -> counts healed of unit | uses hits | Each time any monster hits the hero, each monster touching Mason gains 1 armor, up to 2. |
+| Rampart | summon -> fires when damaged | uses hits | Gains 1 heart each time any monster hits the hero. |
+| Spite | kill -> fires when countdown_done | uses hits | When Spite dies, the hero takes 1 for each time a monster hit him while it stood, up to 3. |
+| Grind | stat_set -> counts damaged of unit | uses hits | While Grind stands, each hit on the hero takes 1 more armor. |
+| Ballista | move -> fires when damaged | uses and makes hits | Each time another monster hits the hero while he stands in Ballista's row or column, Ballista hits him for 1. |
+| Embrasure | stat_change -> counts created of unit | uses hits | While Embrasure stands, armor tiles give 1 less for every 2 hits on the hero since it came. |
 
-Solo harm: Guard 15%, Retaliator 11%, Shieldbearer 9%, Spiker 9%, Bannerman 7%, Rampart 3%, Mason 0%, Sentinel 0%, Ironclad 0%, Warden 0%.
-Strongest trios (harm, synergy): Guard+Mason+Sentinel 14%, 9%; Guard+Rampart+Sentinel 15%, 9%; Guard+Shieldbearer+Sentinel 16%, 8%.
-Strongest pairs (mean synergy): Guard+Sentinel 7%, Guard+Mason 6%, Guard+Rampart 4%, Guard+Shieldbearer 3%.
+Solo harm: Spite 32%, Sallyport 27%, Crossguard 25%, Rampart 22%, Grind 17%, Spiker 11%, Embrasure 8%, Mason 7%, Retort 7%, Ballista 0%.
+Strongest trios (harm, synergy): Crossguard+Grind+Ballista 24%, 10%; Crossguard+Mason+Ballista 20%, 10%; Crossguard+Ballista+Embrasure 19%, 8%.
+Strongest pairs (mean synergy): Ballista+Crossguard 7%, Ballista+Grind 6%, Ballista+Spiker 5%, Ballista+Mason 5%.
+Weakest pairs: Retort+Sallyport -3%, Retort+Embrasure -1%, Sallyport+Spite -1%.

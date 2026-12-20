@@ -1,24 +1,27 @@
 # Growers (family record)
 
 Feeling: They are safe together and grow when left: you must split them apart or hit what stands alone, and you feel punished for waiting.
-Owner yes:
-Lab: trio harm 0.030, synergy 0.002
+Owner yes: approve, go on and dont pause to ask me again, do all
+Lab: trio harm 0.200, synergy 0.101
 
-Units: `tools/lab/families/growers.js`. Soup: `units/growers-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios.
+Units: `tools/lab/families/growers.js`. Soup: `units/growers-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios. `node memory.js 5 <ids>`: no unit reads what another remembers. Family body: 4 hearts, 2 fists.
 
-| Unit | Soup group | What it does | Interacts with |
+Currencies: Growers touching each other (makers Seeder, Spreader; users Rootwall, Canopy, Thornbush, Sapling); time passing (makers Overgrowth, Bloomtime; users Sapling, Ivy, Strangleweed). No unit names another.
+
+| Unit | Soup group | Currency | What it does |
 |---|---|---|---|
-| Moss | stat_change -> counts moves of anything | Takes 1 less from each hit for each monster touching it, but at least 1. | Spreader |
-| Sapling | grow -> fires when survives_damage | Takes nothing from fists while two or more monsters touch it. | Spreader |
-| Spreader | copy_keywords -> fires when summoned | While Spreader stands, a refill on a tile touching two or more Growers is a Vine or a Moss. | Moss, Sapling, Strangler |
-| Shoot | stat_set -> fires when summoned | When Shoot is put onto the board, its hearts become those of the toughest Grower touching it, if that is more. | Vine, Sprout |
-| Sprout | stat_set -> counts given_keyword | After 6 steps on the board, Sprout gains 4 hearts and 2 fists, once. | Graft, Shoot |
-| Vine | stat_change -> counts summoned of unit | Every 2nd time passes while a Grower touches Vine, Vine gains 1 heart. | Graft, Shoot |
-| Strangler | stat_set -> fires when round_end | Every 2nd time passes, the hero takes 1 if Strangler and another Grower both touch him. | Spreader |
-| Rootwall | give_ability -> fires when keyword_used | Vine, Sprout and Graft touching Rootwall take only 1 from each fist hit while Rootwall has all its hearts. | Vine, Graft |
-| Briar | kill -> fires when leaves_play | When the hero kills a Grower touching Briar, he takes 1 for each Grower still touching the dead one's tile. | Spreader |
-| Graft | copy -> fires when stat_changed | When a Grower touching Graft gains hearts, Graft gains the same. | Vine, Sprout |
+| Seeder | stat_change -> counts created of unit | maker | While Seeder stands, every refill on a tile touching it is a Grower. |
+| Spreader | copy_keywords -> fires when summoned | maker | While Spreader stands, a refill on a tile touching both the hero and Spreader is a Grower. |
+| Overgrowth | kill -> fires when leaves_play | maker | When the hero steps away from a tile touching Overgrowth, time passes once more. |
+| Bloomtime | give_keyword -> fires when summoned | maker | While Bloomtime stands, each Grower put onto the board makes time pass once more. |
+| Rootwall | give_ability -> fires when given_keyword | user | Takes 1 less from each blow for each Grower touching it, up to 2 less; a blow takes at least 1. |
+| Canopy | stat_set -> fires when summoned | user | Each monster touching Canopy has 1 more fist for each Grower touching Canopy. |
+| Thornbush | grow -> fires when survives_damage | user | When the hero's blow lands on Thornbush, it hits him for 1 for each Grower touching it. |
+| Sapling | stat_change -> counts summoned of unit | user | Every 2nd time passes, Sapling gains 1 heart for each Grower touching it. |
+| Ivy | kill -> fires when turn_end | user | Has 1 more fist for every 2 times passed since the hero last stepped beside it, up to 3. |
+| Strangleweed | revive -> counts stat_changed of unit | user | Every 3rd time passes, the hero takes 1 for each Grower on the board, up to 3. |
 
-Solo harm: Briar 12%, Moss 9%, Vine 5%, Sprout 2%, Strangler 1%, Spreader 0%, Shoot 0%, Rootwall 0%, Graft 0%, Sapling 0%.
-Strongest trios (harm, synergy): Vine+Spreader+Graft 8%, 7%; Vine+Spreader+Rootwall 8%, 6%; Vine+Spreader+Shoot 7%, 6%.
-Strongest pairs (mean synergy): Vine+Spreader 5%, Moss+Spreader 2%, Vine+Graft 2%, Vine+Rootwall 1%.
+Solo harm: Strangleweed 48%, Canopy 18%, Sapling 11%, Thornbush 10%, Rootwall 10%, Ivy 3%, Seeder 0%, Overgrowth 0%, Spreader 0%, Bloomtime 0%.
+Strongest trios (harm, synergy): Seeder+Spreader+Strangleweed 46%, 31%; Seeder+Bloomtime+Strangleweed 45%, 29%; Spreader+Bloomtime+Strangleweed 44%, 29%.
+Strongest pairs (mean synergy): Seeder+Spreader 26%, Seeder+Strangleweed 22%, Spreader+Strangleweed 21%, Bloomtime+Seeder 18%.
+Weakest pairs: Canopy+Ivy 3%, Canopy+Rootwall 2%, Canopy+Thornbush 1%.

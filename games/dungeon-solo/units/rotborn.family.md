@@ -1,24 +1,28 @@
-# Rotborn (family record)
+# Rotborn and Devourers (family record)
 
 Feeling: Every kill has a price: death feeds the others and the dead return where you just stood, so you choose which kills you can afford and in what order.
-Owner yes:
-Lab: trio harm 0.050, synergy 0.002
+Owner yes: approve, go on and dont pause to ask me again, do all
+Lab: trio harm 0.144, synergy 0.015
 
-Units: `tools/lab/families/rotborn.js`. Soup: `units/rotborn-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios.
+Units: `tools/lab/families/rotborn.js`. Soup: `units/rotborn-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios. `node memory.js 5 <ids>`: no unit reads what another remembers. Family body: 4 hearts, 2 fists.
 
-| Unit | Soup group | What it does | Interacts with |
+A death by another monster counts as a kill toward the boss, so no unit here kills; the makers bring the dead round again instead.
+Currency: deaths (makers Broodpit, Gravecaller; users Sexton, Ghoul, Bloat, Wail, Carrion, Pyre, Glutton, Mourner). No unit names another.
+
+| Unit | Soup group | Currency | What it does |
 |---|---|---|---|
-| Ghoul | kill -> counts dies | Gains 1 fist each time any monster dies while it stands. | Stoker, Riser |
-| Stoker | sacrifice -> counts dies of unit | Each time passes, Stoker kills a monster touching it that has 1 heart, and gains 2 fists. | Ghoul, Feaster, Tollman |
-| Gorger | give_keyword -> counts dies of unit | When a Rotborn dies, each monster touching it gains 1 fist. | Riser, Stoker |
-| Husk | give_keyword -> counts dies of unit | Takes only 1 from each of the hero's fist hits until a monster touching it has died. | Stoker, Sacrificer |
-| Tollman | kill -> fires when turn_end | Each time a monster touching Tollman dies, the hero takes 1. | Riser, Stoker |
-| Riser | revive -> fires when turn_end | When the hero kills another Rotborn, it comes back once, with full hearts, onto the tile he just left. | Ghoul, Tollman |
-| Bloater | kill -> fires when activated | When Bloater dies, the hero takes 1 for each monster touching it. | Ghoul, Feaster |
-| Sacrificer | sacrifice -> counts moves | Every 4th time passes, Sacrificer kills the monster touching it with the fewest hearts, and the hero takes that monster's fists. | Ghoul, Gorger |
-| Feaster | stat_change -> counts created of unit | When a monster touching Feaster dies, Feaster gains as many hearts as that monster had at most. | Stoker, Sacrificer |
-| Ossuary | stat_change -> counts moves of anything | Has 1 more heart for every 2 monsters killed this level. | Stoker, Riser |
+| Broodpit | summon -> fires when turn_start | maker | When the hero kills a monster touching Broodpit, the tile he leaves is refilled with one of the same kind. |
+| Sexton | kill -> fires when activated | user | When a monster touching Sexton dies, Sexton hits the hero for 2. |
+| Gravecaller | revive -> fires when turn_end | maker | When the hero kills a Rotborn monster that has not come back before, it comes back onto the tile he just left. |
+| Ghoul | kill -> counts dies | user | Gains 1 fist each time any monster dies. |
+| Bloat | give_keyword -> counts dies of unit | user | Gains 2 hearts each time a monster touching it dies. |
+| Wail | kill -> fires when turn_end | user | Each time a monster dies, the hero takes 1. |
+| Carrion | stat_change -> counts created of unit | user | When a monster touching Carrion dies, Carrion gains its fists. |
+| Pyre | summon -> fires when stat_changed | user | When Pyre dies, each monster touching it gains 2 fists. |
+| Glutton | mana_gain -> fires when resource_gained | user | Each time a monster dies, Glutton heals fully. |
+| Mourner | sacrifice -> counts moves | user | While Mourner stands, the hero has 1 armor less for each 2 monsters that died since it came, up to 3. |
 
-Solo harm: Husk 14%, Bloater 9%, Tollman 9%, Ossuary 8%, Feaster 5%, Sacrificer 4%, Stoker 0%, Gorger 0%, Riser 0%, Ghoul -1%.
-Strongest trios (harm, synergy): Riser+Sacrificer+Tollman 13%, 8%; Riser+Gorger+Tollman 11%, 8%; Riser+Gorger+Feaster 9%, 7%.
-Strongest pairs (mean synergy): Riser+Gorger 6%, Riser+Tollman 6%, Riser+Sacrificer 5%, Riser+Bloater 5%.
+Solo harm: Wail 40%, Sexton 27%, Broodpit 22%, Gravecaller 13%, Glutton 7%, Mourner 6%, Bloat 6%, Ghoul 4%, Carrion 2%, Pyre 2%.
+Strongest trios (harm, synergy): Gravecaller+Carrion+Pyre 12%, 6%; Gravecaller+Bloat+Carrion 13%, 6%; Gravecaller+Glutton+Mourner 14%, 6%.
+Strongest pairs (mean synergy): Carrion+Gravecaller 5%, Gravecaller+Pyre 5%, Gravecaller+Mourner 5%, Glutton+Gravecaller 5%.
+Weakest pairs: Sexton+Wail 0%, Ghoul+Sexton -1%, Ghoul+Wail -1%.

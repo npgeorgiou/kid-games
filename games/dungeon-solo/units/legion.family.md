@@ -1,24 +1,26 @@
 # Legion (family record)
 
 Feeling: You watch a crowd build and feel the clock: the more of them stand together, the worse each hit is, so you break the group up before it is whole.
-Owner yes:
-Lab: trio harm 0.008, synergy 0.004
+Owner yes: approve, go on and dont pause to ask me again, do all
+Lab: trio harm 0.233, synergy 0.135
 
-Units: `tools/lab/families/legion.js`. Soup: `units/legion-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios.
+Units: `tools/lab/families/legion.js`. Soup: `units/legion-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios. `node memory.js 5 <ids>`: no unit reads what another remembers. They reach each other through rows and columns.
 
-| Unit | Soup group | What it does | Interacts with |
+Currency: Legion monsters on the board (makers Recruiter, Vanguard; users the other eight). No unit names another.
+
+| Unit | Soup group | Currency | What it does |
 |---|---|---|---|
-| Spearman | stat_change -> counts created of unit | Hits 1 harder for each other Legion monster in its row or column. | Recruiter, Sergeant |
-| Recruiter | summon -> counts played of card | While Recruiter stands, every 2nd refill on a tile touching it is a Conscript or a Spearman. | Spearman, Mob, Conscript |
-| Mob | stat_change -> fires when given_keyword | Hits 2 harder for each Spearman and Conscript on the board. | Recruiter, Spearman |
-| Flanker | strike -> counts damaged | Hits 2 harder for each Spearman or Conscript touching the hero. | Recruiter, Spearman |
-| Rearguard | strike -> fires when survives_damage | When the hero hits a Spearman or Mob in Rearguard's row or column and it survives, he takes 2. | Mob, Spearman |
-| Banner | give_keyword -> counts stat_changed of unit | Spearman, Phalanx and Conscript hit 2 harder while they touch Banner. | Spearman, Conscript, Phalanx |
-| Phalanx | strike -> fires when strikes | When Spearman or Mob touching Phalanx hits the hero, Phalanx hits him too, for 1. | Spearman, Mob |
-| Sergeant | copy_keywords -> counts given_keyword of unit | Spearman and Mob hit twice while they touch Sergeant. | Spearman, Mob |
-| Conscript | stat_change -> counts created of unit | Hits 3 harder for each Banner or Spearman touching it. | Spearman, Banner |
-| Pincer | kill -> counts dies | When the hero steps onto a tile with Pincer on one side and a Spearman or Conscript on the opposite side, he takes 3. | Recruiter, Spearman |
+| Recruiter | summon -> counts played of card | makes Legion | While Recruiter stands, every refill in its row or column is a Legion monster. |
+| Vanguard | summon -> counts given_keyword | makes Legion | While Vanguard stands, the tile the hero leaves after a kill is refilled with a Legion monster. |
+| Spearman | stat_change -> counts created of unit | uses Legion | Gains 1 fist for each other Legion monster in its row or column. |
+| Centurion | give_ability -> fires when given_keyword | uses Legion | Every other Legion monster in Centurion's row or column has 1 more fist. |
+| Lockstep | strike -> fires when strikes | uses Legion | While Lockstep stands, when the hero steps between two Legion monsters in a line, each of them hits him for 1. |
+| Banner | copy_keywords -> counts given_keyword of unit | uses Legion | While Banner stands, every Legion monster has 1 more fist for every 3 Legion monsters on the board. |
+| Signifer | give_keyword -> counts stat_changed of unit | uses Legion | While Signifer stands, the hero has 1 fist less for each Legion monster touching his tile, but at least 1. |
+| Aquilifer | excess_damage -> counts damaged of unit | uses Legion | While Aquilifer stands, 1 armor of the hero does not count for each Legion monster in his row or column. |
+| Volley | strike -> counts damaged | uses Legion | When the hero steps onto a tile in Volley's row or column, Volley hits him for 1 for each other Legion monster in that line. |
+| Tribune | stat_change -> fires when given_keyword | uses Legion | When the hero steps onto a tile in Tribune's row or column, each Legion monster in that line gains 1 fist. |
 
-Solo harm: Spearman 5%, Pincer 0%, Recruiter 0%, Mob 0%, Flanker 0%, Rearguard 0%, Banner 0%, Phalanx 0%, Sergeant 0%, Conscript 0%.
-Strongest trios (harm, synergy): Spearman+Mob+Conscript 6%, 5%; Recruiter+Flanker+Conscript 2%, 2%; Spearman+Recruiter+Mob 3%, 2%.
-Strongest pairs (mean synergy): Recruiter+Conscript 2%, Spearman+Mob 2%, Mob+Conscript 1%, Spearman+Recruiter 1%.
+Solo harm: Signifer 30%, Banner 22%, Volley 16%, Aquilifer 11%, Tribune 8%, Spearman 5%, Centurion 5%, Lockstep 2%, Recruiter 0%, Vanguard 0%.
+Strongest trios (harm, synergy): Recruiter+Vanguard+Signifer 52%, 42%; Recruiter+Vanguard+Banner 44%, 37%; Recruiter+Banner+Signifer 54%, 37%.
+Strongest pairs (mean synergy): Recruiter+Signifer 33%, Vanguard+Signifer 32%, Recruiter+Vanguard 31%, Vanguard+Banner 27%.

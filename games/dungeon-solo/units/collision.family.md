@@ -1,24 +1,27 @@
 # Collision (family record)
 
 Feeling: The shape of the board is the enemy: where you step decides what hits you, so every step is chosen for where you land.
-Owner yes:
-Lab: trio harm 0.126, synergy 0.005
+Owner yes: approve, go on and dont pause to ask me again, do all
+Lab: trio harm 0.110, synergy 0.018
 
-Units: `tools/lab/families/collision.js`. Soup: `units/collision-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios.
+Units: `tools/lab/families/collision.js`. Soup: `units/collision-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios. `node memory.js 5 <ids>`: no unit reads what another remembers.
 
-| Unit | Soup group | What it does | Interacts with |
+Currencies: hits on the hero (makers Cornerer, Crusher, Railer, Ambusher; users Pitfighter, Hemmer, Railguard); time passing (makers Mire, Drift; users Ambusher, Pinner). No unit names another.
+
+| Unit | Soup group | Currency | What it does |
 |---|---|---|---|
-| Rail | strike -> counts moves | When the hero steps onto an edge tile touching Rail, Rail hits him for its fists. | Ram |
-| Clamp | move -> fires when moves_onto | When the hero steps onto a corner tile, each monster touching it hits him for 1. | Pinner, Shutter |
-| Ram | give_keyword -> fires when moves | Every monster in the hero's row hits 1 harder. | Rail, Ricochet, Hub |
-| Ricochet | damage -> fires when countdown_done | Every 3rd time passes, Ricochet hits the hero for its fists if he is in its row or column. | Ram |
-| Brace | start_attack -> fires when damaged | When the hero hits Brace from a corner and it survives, Brace hits him again. | Pinner |
-| Pinner | cant -> counts moves | While the hero stands in a corner, every monster's hit ignores his armor. | Clamp, Brace |
-| Hub | repeat -> counts moves | Hits twice as hard while the hero stands in the middle. | Ram |
-| Bumper | damage -> counts dies | When a monster in Bumper's row or column dies, Bumper hits the hero for its fists if he is in Bumper's row or column. | Ram |
-| Wedge | cant -> fires when damaged | Takes only 1 from each of the hero's fist hits while he stands on an edge. | Pinner, Hub |
-| Shutter | swap -> fires when turn_end | When the hero steps out of a corner, he takes 1 for each monster touching that corner. | Clamp |
+| Cornerer | strike -> counts moves | maker | When the hero steps onto a corner tile, Cornerer hits him for 1. |
+| Crusher | damage -> counts dies | maker | When the hero steps onto the middle tile, Crusher hits him for 1 for each monster touching it. |
+| Railer | move -> fires when moves_onto | maker | When the hero steps onto an edge tile touching Railer, Railer hits him for its fists. |
+| Ambusher | give_keyword -> fires when turn_start | maker and user | Each time passes while the hero stands on an edge tile touching Ambusher, it hits him for 1. |
+| Mire | cant -> counts moves | maker | While Mire stands, stepping onto a corner tile makes time pass once more. |
+| Drift | repeat -> counts moves of unit | maker | While Drift stands, a step from one outer tile to another makes time pass once more. |
+| Pitfighter | summon -> fires when damaged | user | Gains 1 heart each time a monster hits the hero while he stands in the middle. |
+| Hemmer | start_attack -> fires when damaged | user | Gains 1 fist each time a monster hits the hero while he stands in a corner. |
+| Railguard | strike -> counts damaged of unit | user | While Railguard stands, 1 armor of the hero does not count for each hit he took on an edge tile since it came, up to 2. |
+| Pinner | swap -> fires when turn_end | user | Each time passes while the hero stands in a corner, he loses 1 armor. |
 
-Solo harm: Rail 28%, Ricochet 24%, Wedge 23%, Shutter 15%, Clamp 10%, Bumper 9%, Ram 5%, Hub 4%, Pinner 3%, Brace 2%.
-Strongest trios (harm, synergy): Rail+Pinner+Ram 20%, 9%; Rail+Clamp+Ram 21%, 7%; Rail+Ram+Brace 18%, 7%.
-Strongest pairs (mean synergy): Rail+Ram 6%, Clamp+Ram 4%, Rail+Pinner 4%, Ram+Shutter 3%.
+Solo harm: Ambusher 41%, Railer 21%, Cornerer 17%, Pinner 8%, Crusher 3%, Railguard 1%, Pitfighter 1%, Hemmer 0%, Mire 0%, Drift 0%.
+Strongest trios (harm, synergy): Cornerer+Crusher+Railguard 16%, 9%; Cornerer+Crusher+Hemmer 15%, 8%; Ambusher+Drift+Pinner 24%, 8%.
+Strongest pairs (mean synergy): Cornerer+Crusher 8%, Ambusher+Drift 5%, Ambusher+Mire 5%, Ambusher+Pinner 4%.
+Weakest pairs: Drift+Railer 0%, Mire+Railer 0%, Pitfighter+Railer 0%.

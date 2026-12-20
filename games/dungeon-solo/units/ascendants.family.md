@@ -1,24 +1,27 @@
 # Ascendants (family record)
 
 Feeling: Time and wounds feed them: a tile left alone or hit but not killed becomes a bigger problem, so you kill clean or not at all.
-Owner yes:
-Lab: trio harm 0.055, synergy 0.010
+Owner yes: approve, go on and dont pause to ask me again, do all
+Lab: trio harm 0.115, synergy 0.022
 
-Units: `tools/lab/families/ascendants.js`. Soup: `units/ascendants-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios.
+Units: `tools/lab/families/ascendants.js`. Soup: `units/ascendants-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios. `node memory.js 5 <ids>`: no unit reads what another remembers. Family body: 4 hearts, 2 fists.
 
-| Unit | Soup group | What it does | Interacts with |
+Currency: time passing; a monster's age is the time it has stood (makers Hourglass, Sundial, Vesper; users Ripener, Elder, Zenith, Patron, Crown, Matriarch, Scar). No unit names another.
+
+| Unit | Soup group | Currency | What it does |
 |---|---|---|---|
-| Veteran | negate_damage -> fires when survives_damage | Gains 1 fist each time it survives a hit from the hero. | Rival, Breaker |
-| Squire | give_keyword -> fires when attacks | When the hero hits Squire, each monster touching it gains 1 fist. | Rival, Breaker |
-| Patient | stat_set -> counts moves of unit | Gains 1 fist for every 2 steps it has stood on the board. | Rival, Breaker |
-| Heir | copy_keywords -> fires when summoned | When a monster is put onto a tile touching Heir, Heir gains that monster's extra fists. | Mentor |
-| Trainer | give_keyword -> counts stat_changed of unit | Each time passes, the monster touching Trainer with the fewest fists gains 1 fist. | Rival, Mentor |
-| Rival | copy -> counts stat_changed of unit | Has the extra fists of the most-grown monster touching it, on top of its own. | Veteran, Trainer |
-| Mentor | stat_set -> fires when summoned | A monster put onto a tile touching Mentor starts with Mentor's extra fists. | Heir, Trainer |
-| Stalwart | negate_damage -> fires when survives_damage | Each hit it survives makes it take 1 less from every later hit, but at least 1. | Squire |
-| Breaker | remove_keyword -> counts given_keyword | Hits 1 harder for each monster touching it that has extra fists. | Trainer, Squire |
-| Glory | copy -> fires when activated | When the hero uses his active item, every Ascendant gains 2 fists. | Rival, Breaker |
+| Hourglass | swap -> fires when turn_end | maker | While Hourglass stands, each kill makes time pass once more. |
+| Sundial | give_keyword -> fires when moves | maker | While Sundial stands, taking a potion, food, armor or cloak makes time pass once more. |
+| Vesper | give_keyword -> counts stat_changed of unit | maker | While Vesper stands, each hit on the hero makes time pass once more. |
+| Scar | negate_damage -> fires when survives_damage | user | Each time passes while Scar is wounded, it gains 1 fist. |
+| Ripener | stat_change -> counts created of unit | user | Has 1 more fist for every 2 of its age. |
+| Elder | move -> fires when damaged | user | Takes 1 less from each blow for every 3 of its age, up to 2 less; a blow takes at least 1. |
+| Zenith | give_keyword -> fires when attacks | user | Each time its age reaches another 5, Zenith hits the hero for its fists. |
+| Patron | copy -> counts stat_changed of unit | user | Each time its age reaches another 3, the monster touching Patron with the fewest fists gains 1 fist. |
+| Crown | remove_keyword -> counts given_keyword | user | While Crown stands, the hero has 1 fist less for every 4 of its age, up to 2 less, but at least 1. |
+| Matriarch | copy_keywords -> counts given_keyword of unit | user | Each monster touching Matriarch has 1 more fist for every 4 of Matriarch's age. |
 
-Solo harm: Trainer 19%, Patient 15%, Veteran 5%, Squire 4%, Glory 3%, Stalwart 0%, Heir 0%, Rival 0%, Mentor 0%, Breaker 0%.
-Strongest trios (harm, synergy): Mentor+Trainer+Glory 14%, 7%; Rival+Mentor+Trainer 12%, 6%; Rival+Squire+Patient 9%, 3%.
-Strongest pairs (mean synergy): Mentor+Trainer 3%, Mentor+Glory 3%, Rival+Patient 3%, Rival+Glory 2%.
+Solo harm: Zenith 31%, Crown 21%, Ripener 11%, Matriarch 9%, Elder 8%, Patron 7%, Scar 7%, Hourglass 0%, Vesper 0%, Sundial 0%.
+Strongest trios (harm, synergy): Vesper+Zenith+Patron 28%, 15%; Hourglass+Vesper+Zenith 26%, 15%; Sundial+Vesper+Zenith 25%, 15%.
+Strongest pairs (mean synergy): Vesper+Zenith 14%, Hourglass+Zenith 7%, Crown+Vesper 6%, Sundial+Zenith 6%.
+Weakest pairs: Patron+Ripener -1%, Matriarch+Scar -1%, Matriarch+Ripener -1%.

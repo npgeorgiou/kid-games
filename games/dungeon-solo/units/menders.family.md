@@ -1,24 +1,27 @@
 # Menders (family record)
 
 Feeling: Chip damage is wasted: wounds close and tough ones hold on, so you must commit to one tile and finish it, and the dead may come back.
-Owner yes:
-Lab: trio harm 0.202, synergy 0.044
+Owner yes: approve, go on and dont pause to ask me again, do all
+Lab: trio harm 0.138, synergy 0.022
 
-Units: `tools/lab/families/menders.js`. Soup: `units/menders-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios.
+Units: `tools/lab/families/menders.js`. Soup: `units/menders-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios. `node memory.js 5 <ids>`: no unit reads what another remembers. Family body: 5 hearts, 2 fists. Coming back is left to Rotborn.
 
-| Unit | Soup group | What it does | Interacts with |
+Currencies: time passing (makers Vigil, Lull; users Stitcher, Leech, Grudge, Vine); Menders on the board (makers Matron, Shepherd; users Kin, Ward). No unit names another.
+
+| Unit | Soup group | Currency | What it does |
 |---|---|---|---|
-| Salve | heal -> fires when survives_damage | When the hero hits a monster touching Salve and it survives, it heals 2 at once. | Bloom, Shepherd |
-| Shepherd | give_keyword -> fires when keyword_used | Each monster touching Shepherd survives its first deadly hit with 1 heart. | Grudge, Leech |
-| Kin | mana_gain -> fires when resource_gained | Each time the hero gains hearts, every Mender heals 1. | Bloom, Shepherd |
-| Matron | summon -> counts dies of unit | While Matron stands, the refill after a Mender dies is a Mender. | Gravekeeper, Mourner |
-| Stitcher | mana_gain -> counts moves | Each time the hero steps, the most wounded monster touching Stitcher heals 1. | Bloom, Shepherd |
-| Bloom | heal -> fires when healed | Gains 1 fist each time a monster touching it is healed. | Salve, Stitcher, Leech |
-| Gravekeeper | revive -> fires when turn_end | Every 4th time the hero moves, the last Mender killed comes back onto the tile he just left. | Mourner, Matron |
-| Leech | damage -> fires when turn_end | Each time passes while Leech touches the hero, he takes 1 and Leech heals 1. | Bloom |
-| Grudge | damage -> fires when countdown_done | Every 3rd time passes, the hero takes 1 for each wounded monster touching Grudge. | Shepherd |
-| Mourner | give_keyword -> counts dies of unit | For each other Mender that dies while Mourner stands, Mourner survives one more deadly hit with 1 heart. | Gravekeeper |
+| Vigil | mana_gain -> counts moves | makes time | Each time the hero steps onto a tile touching Vigil, time passes once more. |
+| Lull | damage -> counts damaged | makes time | When the hero's blow leaves a monster touching Lull alive, time passes once more. |
+| Stitcher | heal -> fires when survives_damage | uses time | Each time passes, the most wounded monster touching Stitcher heals 1. |
+| Leech | damage -> fires when turn_end | uses time | Each time passes while Leech is wounded and touches the hero, he takes 1 and Leech heals 1. |
+| Grudge | damage -> fires when countdown_done | uses time | Every 3rd time passes, the hero takes 1 for each wounded monster touching Grudge. |
+| Vine | draw -> fires when round_start | uses time | Every 2nd time passes, Vine gains 1 heart. |
+| Matron | summon -> counts created of unit | makes Menders | While Matron stands, a refill that would be a potion or food is a Mender instead. |
+| Shepherd | give_keyword -> fires when keyword_used | makes Menders | Each monster touching Shepherd survives its first deadly hit with 1 heart. |
+| Kin | summon -> counts summoned of unit | uses Menders | Each time passes, Kin heals 1 for each Mender touching it. |
+| Ward | give_ability -> counts given_keyword | uses Menders | A blow on a monster touching Ward takes 1 less for every 2 other Menders on the board, up to 2 less. |
 
-Solo harm: Leech 42%, Shepherd 23%, Matron 23%, Gravekeeper 22%, Mourner 21%, Grudge 12%, Stitcher 10%, Salve 3%, Kin 3%, Bloom 0%.
-Strongest trios (harm, synergy): Bloom+Matron+Stitcher 20%, 9%; Bloom+Gravekeeper+Matron 24%, 9%; Bloom+Matron+Grudge 20%, 9%.
-Strongest pairs (mean synergy): Bloom+Matron 8%, Matron+Stitcher 8%, Matron+Grudge 8%, Salve+Matron 8%.
+Solo harm: Shepherd 23%, Leech 21%, Ward 21%, Vine 20%, Grudge 12%, Kin 10%, Stitcher 9%, Vigil 0%, Lull 0%, Matron 0%.
+Strongest trios (harm, synergy): Vigil+Grudge+Matron 13%, 9%; Vigil+Vine+Matron 16%, 9%; Vigil+Lull+Matron 9%, 9%.
+Strongest pairs (mean synergy): Matron+Vigil 8%, Matron+Grudge 7%, Matron+Lull 7%, Matron+Stitcher 7%.
+Currency pairs (mean synergy): Vigil+Vine 3%, Vigil+Grudge 3%, Vigil+Stitcher 2%, Lull+Vine 2%, Matron+Kin 6%, Matron+Ward 6%, Shepherd+Kin 0%, Shepherd+Ward 0%.
