@@ -5,17 +5,26 @@
 // 3. Each unit's picture is an SVG from tools/icons/game-icon-pack.
 const fs = require('fs'), path = require('path');
 const LAB = __dirname, GAME = path.join(LAB, '..', '..'), ICONS = path.join(GAME, '..', '..', 'tools', 'icons', 'game-icon-pack', 'no-padding');
-const PICTURES = {   // unit or tile -> icon
+const PICTURES = {   // unit -> icon of the game icon pack; tiles, stats and hero items use the page's own icons (ICONS)
   mirror: 'mirror', mage: 'wand', imp: 'demon', retort: 'hit-effect', rampart: 'tower', guard: 'shield', cornerer: 'corner', crusher: 'hammer', shuffler: 'change',
   warden: 'snowflake', chill: 'temperature-down', glacier: 'mountain', sprout: 'bamboo-shoots', gardener: 'shovel', root: 'branch', recruiter: 'bullhorn', phalanx: 'spear', banner: 'flag',
   sticker: 'medical-kit', leech: 'heart-break', poisoner: 'potion-02', ghoul: 'ghost', bloat: 'bomb', maggot: 'bug', saboteur: 'dagger', hoarder: 'ingot', smuggler: 'backpack',
   swarm: 'user-group', wrecker: 'pickaxe', stoneskin: 'stone', spoiler: 'trash', vulture: 'bone', brood: 'jellyfish', herald: 'horn', thorn: 'cactus', brute: 'mace', hexer: 'crystal-ball',
-  devourer: 'wolf', spite: 'fire', broodling: 'rabbit', boss: 'boss', hero: 'character', fist: 'sword', life: 'heart', shield: 'shield-02',
-  heal: 'potion', food: 'bread', armor: 'protect', cloak: 'coat', gold: 'coin', rest: 'rest', poison: 'skull', shrine: 'five-pointed-star', apple: 'apple',
-  keg: 'beer', fire: 'fire', bolt: 'lightning', knife: 'knife', dynamite: 'missile',
+  devourer: 'wolf', spite: 'fire', broodling: 'rabbit', apple: 'apple',
 };
 const find = (dir, name) => { for (const e of fs.readdirSync(dir, {withFileTypes: true})) { const p = path.join(dir, e.name); if (e.isDirectory()) { const r = find(p, name); if (r) return r; } else if (e.name === name + '.svg') return p; } };
 const svg = Object.fromEntries(Object.entries(PICTURES).map(([k, n]) => [k, fs.readFileSync(find(ICONS, n), 'utf8').trim().replace(/ width="24" height="24"/, '')]));
+const pageText = fs.readFileSync(path.join(GAME, 'dungeon-solo.html'), 'utf8');
+for (const m of pageText.matchAll(/^  (\w+): \{box: \[([^\]]+)\], path: new Path2D\('([^']+)'\)/gm)) {   // the page's icons: box is x, y, width, height
+  const [x, y, w, h] = m[2].split(',').map(Number); svg[m[1]] = `<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="${x} ${y} ${w} ${h}"><path d="${m[3]}"/></svg>`;
+}
+svg.snow = `<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16"><path d="${pageText.match(/^const SNOW = new Path2D\('([^']+)'\)/m)[1]}"/></svg>`;
+const objectAt = name => {   // the object literal after `const name =`, found by matching braces
+  const i = pageText.indexOf('{', pageText.indexOf('const ' + name + ' = {')); let d = 0, j = i;
+  do { d += pageText[j] === '{' ? 1 : pageText[j] === '}' ? -1 : 0; j++; } while (d);
+  return eval('(' + pageText.slice(i, j) + ')');
+};
+const FACES = objectAt('FACES'), TIPS = objectAt('ABILITIES');
 const families = fs.readdirSync(path.join(LAB, 'families')).filter(f => f.endsWith('.js')).sort();
 const files = {'engine.js': 'engine.js', 'ideas.js': 'ideas.js'};
 for (const f of families) files['families/' + f] = 'families/' + f;
@@ -47,6 +56,7 @@ const E = load('engine.js');`;
 let html = fs.readFileSync(path.join(LAB, 'test-page.html'), 'utf8');
 html = html.replace('/*BUNDLE*/', () => bundle.replace(/<\/script/gi, '<\\/script'))
   .replace('/*LEVELS*/', () => JSON.stringify(levels.map(l => l.id)))
-  .replace('/*PICTURES*/', () => JSON.stringify(svg));
+  .replace('/*PICTURES*/', () => JSON.stringify(svg))
+  .replace('/*FACES*/', () => JSON.stringify(FACES)).replace('/*TIPS*/', () => JSON.stringify(TIPS));
 fs.writeFileSync(path.join(GAME, 'test.html'), html);
 console.log('test.html:', levels.map(l => l.id + ' ' + Math.round(l.harm * 100)).join(', '));

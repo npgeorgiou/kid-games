@@ -52,49 +52,49 @@ Ascendants are out (owner). Reedstalkers have no units (owner). Units of the own
 | Family | Unit | What it does |
 |---|---|---|
 | Arcanists | Mirror | Has the abilities of all monsters touching it. |
-| Arcanists | Mage | Each time time passes, it hits the hero for 1 from anywhere. |
-| Arcanists | Imp | Gains 1 fist each time the hero is hit. |
-| Bastion | Retort | When the hero's blow leaves Retort alive, it hits him once more. |
-| Bastion | Rampart | Each time time passes, every monster gains 1 life. |
-| Bastion | Guard | A hero touching a Guard must hit a Guard first. |
-| Collision | Cornerer | Appears only on corners. While two Cornerers make a line along an edge, each step of the hero into or out of the tile between them hits him for the fists of one of them. |
-| Collision | Crusher | +3 fists and +3 life while it stands on the middle tile. |
-| Collision | Shuffler | Each time time passes, it swaps two touching tiles (not the hero, not itself) in the way that is worst for the hero. |
-| Frostborn | Frost Warden | While it stands, the hero's active item cannot be used. |
-| Frostborn | Chill | While it stands, the hero has 1 fist less. |
-| Frostborn | Glacier | Heals 1 life each time time passes. |
-| Growers | Sprout | When it dies it leaves an apple, which gives the hero 1 heart; killed by the hero's blow, the apple appears on the tile he just left. |
-| Growers | Gardener | Each time time passes, one tile that is good for the hero becomes a Sprout. |
-| Growers | Root | Each time time passes, the monsters touching it, and all monsters joined to them, gain +1 fist and +1 life. |
-| Legion | Recruiter | While it stands, every refilled tile is a Legion unit. |
-| Legion | Phalanx | +1 fist and +1 life for each monster in its row and column. |
-| Legion | Banner | Gives +1 life to the monsters touching it. |
-| Menders | Sticker | Each time time passes, the monster with the least life gains 1 life. |
-| Menders | Leech | Once each step while it touches the hero, he loses 1 heart. |
-| Menders | Poisoner | While it stands, small and big healing tiles are poison. |
-| Rotborn | Ghoul | 3 life. Gains 3 life each time a monster dies. |
-| Rotborn | Bloat | After 3 steps it bursts: every tile, the hero included, is hit for 2, one after another, and it dies. |
-| Rotborn | Maggot | 1 fist, 1 life. A Maggot killed by a burst comes back on its tile. |
-| Thieves | Saboteur | While it stands, a tile that hurts monsters hurts the hero too, by its own damage. |
-| Thieves | Hoarder | Appears only while a gold tile is on the board. Each time time passes while one is, it adds 1 gold to a gold tile and gains +1 fist and +1 life. |
-| Thieves | Smuggler | While it stands, no refilled tile is a healing or armor tile. |
+| Arcanists | Mage | Every step: hits you for 1. |
+| Arcanists | Imp | +1 fist each time you are hit. |
+| Bastion | Retort | Survives your blow: hits you back. |
+| Bastion | Rampart | Every step: every monster +1 life. |
+| Bastion | Guard | While you touch it, you must hit it first. |
+| Collision | Cornerer | Corners only. Two on one edge: stepping into or out of the tile between them hits you for its fists. |
+| Collision | Crusher | On the middle tile: +3 fists, +3 life. |
+| Collision | Shuffler | Every step: swaps two touching tiles, the worst way for you. |
+| Frostborn | Frost Warden | Your button is frozen. |
+| Frostborn | Chill | You have 1 fist less. |
+| Frostborn | Glacier | Every step: heals 1. |
+| Growers | Sprout | Dies: leaves an apple (+1 heart); killed by your blow, on the tile you left. |
+| Growers | Gardener | Every step: a good tile becomes a Sprout. |
+| Growers | Root | Every step: monsters joined to it +1 fist, +1 life. |
+| Legion | Recruiter | New tiles are Legion units. |
+| Legion | Phalanx | +1 fist, +1 life per monster in its row and column. |
+| Legion | Banner | Touching monsters +1 life. |
+| Menders | Sticker | Every step: the monster with least life +1 life. |
+| Menders | Leech | Every step it touches you: you lose 1 heart. |
+| Menders | Poisoner | Healing tiles are poison. |
+| Rotborn | Ghoul | Any death: +3 life. |
+| Rotborn | Bloat | After 3 steps it bursts: 2 to every tile, you too. |
+| Rotborn | Maggot | Killed by a burst: comes back. |
+| Thieves | Saboteur | Your blast tiles hurt you too. |
+| Thieves | Hoarder | Only with gold on the board. Every step: +1 gold on a gold tile, +1 fist, +1 life. |
+| Thieves | Smuggler | No new healing or armor tiles. |
 
 Neutral units (owner); how they appear in levels is open.
 
 | Unit | What it does |
 |---|---|
-| Swarm | 0 fists, 1 life; +1 fist and +1 life for each other monster on the board. |
-| Wrecker | Each time time passes, the healing and armor tiles touching it become rest ground. |
-| Stoneskin | Takes no damage from tiles. |
-| Spoiler | Small and big healing and armor tiles give 1 less. |
-| Vulture | Gains 1 fist each time another monster dies. |
-| Brood | Each time time passes, puts a unit of 1 fist and 1 life on a rest ground tile. |
-| Herald | Gains +1 fist and +1 life each time a unit appears on the board. |
-| Thorn | Hits the hero for 2 when he steps onto a tile touching it. |
-| Brute | Gains +1 fist and +1 life each time time passes. |
-| Hexer | While it stands, the hero's passive item does nothing. |
-| Devourer | Each time time passes, it eats the touching unit with the most life and gains its life. |
-| Spite | Gains 2 life each time it is hit and lives. |
+| Swarm | +1 fist, +1 life per other monster. |
+| Wrecker | Every step: touching healing and armor tiles become rest ground. |
+| Stoneskin | Tiles do not hurt it. |
+| Spoiler | Healing and armor tiles give 1 less. |
+| Vulture | Another monster dies: +1 fist. |
+| Brood | Every step: a 1|1 unit on a rest ground tile. |
+| Herald | A unit appears: +1 fist, +1 life. |
+| Thorn | You step next to it: hits you for 2. |
+| Brute | Every step: +1 fist, +1 life. |
+| Hexer | Your passive is off. |
+| Devourer | Every step: eats the touching unit with most life, gains that life. |
+| Spite | Survives a hit: +2 life. |
 
 ## Items
 

@@ -18,7 +18,7 @@ module.exports = h => {
   return {
     cornerer: {
       name: 'Cornerer',
-      text: 'Appears only on corners. While two Cornerers make a line along an edge, each step of the hero into or out of the tile between them hits him for the fists of one of them.',
+      text: 'Corners only. Two on one edge: stepping into or out of the tile between them hits you for its fists.',
       note: 'Two on one edge make that edge\'s middle tile dangerous. Kill one to break the line.',
       interacts: [{with: 'shuffler', short: 'moved into a line', reason: 'makes Shuffler build lines that hit the hero'}],
       only: at => [0, 2, 6, 8].includes(at),
@@ -28,7 +28,7 @@ module.exports = h => {
     },
     crusher: {
       name: 'Crusher',
-      text: '+3 fists and +3 life while it stands on the middle tile.',
+      text: 'On the middle tile: +3 fists, +3 life.',
       note: 'Strong in the middle. Kill it before it gets there, or pull it out.',
       interacts: [{with: 'shuffler', short: 'moved to the middle', reason: 'makes Shuffler make Crusher stronger'}],
       str: (i, s) => i === 4 ? s + CRUSH : s,
@@ -36,7 +36,7 @@ module.exports = h => {
     },
     shuffler: {
       name: 'Shuffler',
-      text: 'Each time time passes, it swaps two touching tiles (not the hero, not itself) in the way that is worst for the hero.',
+      text: 'Every step: swaps two touching tiles, the worst way for you.',
       note: 'Moves Crusher to the middle, joins Cornerers and takes good tiles away from you. Kill it first.',
       interacts: [{with: 'crusher', short: 'middle', reason: 'makes Crusher hit harder'}, {with: 'cornerer', short: 'line', reason: 'makes Cornerers hit the hero'}],
       tick: (c, i) => {

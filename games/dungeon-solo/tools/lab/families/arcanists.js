@@ -31,14 +31,14 @@ module.exports = h => {
     mirror,
     mage: {
       name: 'Mage',
-      text: 'Each time time passes, it hits the hero for 1 from anywhere.',
+      text: 'Every step: hits you for 1.',
       note: 'Hits every step. Kill it early; it feeds Imp.',
       interacts: [{with: 'imp', short: 'hit: fist', reason: 'makes Imp hit harder'}],
       tick: (c, i) => E.strike(c, i, 1),
     },
     imp: {
       name: 'Imp',
-      text: 'Gains 1 fist each time the hero is hit.',
+      text: '+1 fist each time you are hit.',
       note: 'Grows from every hit on the hero. Kill it before a long fight.',
       interacts: [{with: 'mage', short: 'grows from hits', reason: 'makes Mage\'s hits make Imp hit harder'}],
       anyHit: (c, j, i, lost) => { if (lost > 0) T(j).sb += 1; },

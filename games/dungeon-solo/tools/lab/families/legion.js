@@ -7,14 +7,14 @@ module.exports = h => {
   return {
     recruiter: {
       name: 'Recruiter',
-      text: 'While it stands, every refilled tile is a Legion unit.',
+      text: 'New tiles are Legion units.',
       note: 'Fills the board with soldiers. Kill it first.',
       interacts: [{with: 'phalanx', short: 'more monsters', reason: 'makes Phalanx stronger'}],
       names: () => LEGION.filter(k => E.config().pool.includes(k)),
     },
     phalanx: {
       name: 'Phalanx',
-      text: '+1 fist and +1 life for each monster in its row and column.',
+      text: '+1 fist, +1 life per monster in its row and column.',
       note: 'Strong in a full row. Thin its row first.',
       interacts: [{with: 'banner', short: 'more life', reason: 'makes Banner\'s gift add up'}],
       str: (i, s) => s + ranks(i),
@@ -22,7 +22,7 @@ module.exports = h => {
     },
     banner: {
       name: 'Banner',
-      text: 'Gives +1 life to the monsters touching it.',
+      text: 'Touching monsters +1 life.',
       note: 'Makes its neighbours tougher. Kill it before them.',
       interacts: [{with: 'phalanx', short: '+1 life', reason: 'makes Phalanx harder to kill'}],
       lifeAura: () => 1,

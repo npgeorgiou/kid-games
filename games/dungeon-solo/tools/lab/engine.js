@@ -408,6 +408,8 @@ function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && pas
 
 // the human test page: the player changes hero in the middle of a game; hearts, armor, gold and kills stay
 function switchHero(who) { HERO = HEROES[who].start; Object.assign(S, {who, used: false, armed: false, aim: false, rampage: false, swapFrom: null}); }
+// the human test page: the board after a tap, without the tap happening (new tiles unknown: S.sim)
+function preview(to, aiming) { const keep = S; S = clone(S); S.sim = true; try { if (aiming) fire(to); else step(to); return S; } finally { S = keep; } }
 function targets() {
   const h = S.hero, all = [...Array(9).keys()].filter(i => S.tiles[i]);
   if (S.rampage) return near(h).filter(isMonster);
@@ -496,5 +498,5 @@ function play(who, seed, config, depth = 2) {
 }
 const api = module.exports = {HEROES, start, scene, step, press, fire, targets, near, play, options, pick, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
 
-Object.assign(api, {switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), made, settle, wound1, ODDS, SUPPLIES, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
+Object.assign(api, {preview, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), made, settle, wound1, ODDS, SUPPLIES, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
 X = require('./ideas.js')(api);

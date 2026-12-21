@@ -8,7 +8,7 @@ module.exports = h => {
   return {
     sprout: {
       name: 'Sprout', body: SPROUT,
-      text: 'When it dies it leaves an apple, which gives the hero 1 heart; killed by the hero\'s blow, the apple appears on the tile he just left.',
+      text: 'Dies: leaves an apple (+1 heart); killed by your blow, on the tile you left.',
       note: 'Small and gives an apple back. Kill it for the heart.',
       interacts: [{with: 'root', short: 'grown', reason: 'makes Root\'s chain longer'}],
       die: (c, at) => {
@@ -20,7 +20,7 @@ module.exports = h => {
     },
     gardener: {
       name: 'Gardener',
-      text: 'Each time time passes, one tile that is good for the hero becomes a Sprout.',
+      text: 'Every step: a good tile becomes a Sprout.',
       note: 'Eats your good tiles. Kill it first.',
       interacts: [{with: 'sprout', short: 'makes', reason: 'makes more Sprouts on the board'}, {with: 'root', short: 'makes chain', reason: 'makes Root grow more monsters'}],
       tick: (c, i) => {
@@ -31,7 +31,7 @@ module.exports = h => {
     },
     root: {
       name: 'Root',
-      text: 'Each time time passes, the monsters touching it, and all monsters joined to them, gain +1 fist and +1 life.',
+      text: 'Every step: monsters joined to it +1 fist, +1 life.',
       note: 'Grows every joined monster. Break the chain or kill it first.',
       interacts: [{with: 'sprout', short: '+1/+1', reason: 'makes Sprouts hit harder'}],
       tick: (c, i) => {

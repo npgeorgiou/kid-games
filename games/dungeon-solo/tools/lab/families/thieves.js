@@ -7,14 +7,14 @@ module.exports = h => {
   return {
     saboteur: {
       name: 'Saboteur',
-      text: 'While it stands, a tile that hurts monsters hurts the hero too, by its own damage.',
+      text: 'Your blast tiles hurt you too.',
       note: 'Turns your blasts against you. Kill it before using them.',
       interacts: [{with: 'smuggler', short: 'hearts', reason: 'makes the missing healing tiles hurt more'}],
       backfire: () => true,
     },
     hoarder: {
       name: 'Hoarder',
-      text: 'Appears only while a gold tile is on the board. Each time time passes while one is, it adds 1 gold to a gold tile and gains +1 fist and +1 life.',
+      text: 'Only with gold on the board. Every step: +1 gold on a gold tile, +1 fist, +1 life.',
       note: 'Grows while gold lies on the board. Pick up the gold or kill it.',
       interacts: [{with: 'smuggler', short: 'grows', reason: 'makes Smuggler\'s board harder'}],
       only: () => golds().length > 0,
@@ -26,7 +26,7 @@ module.exports = h => {
     },
     smuggler: {
       name: 'Smuggler',
-      text: 'While it stands, no refilled tile is a healing or armor tile.',
+      text: 'No new healing or armor tiles.',
       note: 'Stops healing and armor coming. Kill it when you need them.',
       interacts: [{with: 'saboteur', short: 'no healing', reason: 'makes Saboteur\'s backfire stay'}],
       names: (i, at, t) => {
