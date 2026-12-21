@@ -92,7 +92,7 @@ Combinations found in the library, in ranks. "No" means the question gave no car
 
 ## 5. The 12 factions
 
-For each: its idea and the parts that exist in this game, from the faction's own lists in `kernel_factions.md`.
+For each: its idea and the parts that exist in this game, from the faction's own lists in `kernel_factions.md`. Parts that happen by themselves (at round end, when hurt, when healed) are for items, or become a condition of a used ability.
 
 **Arcanists.** Abilities make abilities stronger.
 - Parts: the next ability is stronger; more if the last action was also a spell; do the friend's ability again; hit many; take the strength of the enemy facing me; send an enemy back.
@@ -112,7 +112,7 @@ For each: its idea and the parts that exist in this game, from the faction's own
 - It is the one faction whose idea is a journey through ranks.
 
 **Collision.** Shoves.
-- Parts: push any direction; a full rank means both are hurt; run forward and push the first in the way; swap; cannot be pushed; something good when I arrive in a new rank.
+- Parts: push any direction; a push swaps the two, and being swapped may hurt; run forward and push the first in the way; swap; cannot be pushed; something good when I arrive in a new rank.
 - With ranks this is the richest one: every push also spoils an enemy's next move.
 
 **Thieves.** Uses what is the enemy's.

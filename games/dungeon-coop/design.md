@@ -45,8 +45,10 @@ Two players share one screen. Each controls one hero of a party of two. The part
    - In every round every character acts once, friendly and enemy.
    - Every character has 3 abilities, enemies too, all used on its turn. No character has passives.
    - Items are the passives. They raise a hero's basic numbers, such as damage, or give extra properties ("being moved makes you hit"), and they play with every part of a battle.
-   - Characters stand in ranks, which are line positions: 2 on the heroes' side, 4 on the enemies' side, and a fight starts with all 4 enemy places filled. Every ability is tied to ranks: where the user must stand, and which ranks it can hit. The exact form is open.
+   - Characters stand in ranks, which are line positions, 1 being the front: 2 on the heroes' side, 4 on the enemies' side, and a fight starts with all 4 enemy places filled. Every ability is tied to ranks: where the user must stand, and which ranks it can hit.
    - On its turn a hero uses an ability or moves rank freely.
+   - Moving into a taken place swaps the two who stand there.
+   - Order in a round: every hero and enemy has an Alert, a basic number like health or damage, not one of its 3 abilities. The highest acts first. Equal: the heroes before the enemies; still equal: the one nearer the front of its line.
    - Some abilities change ranks, of their own team (heroes or enemies) or of the opposite one. An ability can combine an action with changing ranks.
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
    - Monsters leave loot. When a fight ends, the players explore the room. What loot is, what exploring offers, and what loot is used for: open.
@@ -95,12 +97,13 @@ Asked one at a time, in this order. "New" = Claude's suggestion, not decided.
 1. **Setting:** one Greek period and region. Everything seen in the game, and the research, waits for it.
 2. **The idea, the fantasy, the look and the Greek name.**
 3. **The heroes:** who they are, how many to choose from, and who plays the second one.
-4. **Moving in the line:** what happens when someone is pushed or moves into a taken rank (new: the two swap, as in Darkest Dungeon); whether the line closes up when one falls or a body keeps the place; whether an enemy, like a hero, may move in place of using an ability; what something left on a rank, such as ice or fire, does to who stands there.
-5. **Order in a round:** who acts first, and whether enemies show what they will do before the heroes act.
-6. **Loot:** what it is and what it is used for; how many items a hero carries, and whether he keeps them. New: gold, spent in town to upgrade a hero; potions, healing a hero during an expedition.
-7. **Exploring a room after a fight.** New: the room offers a few things (a chest, a trapped chest, a place to rest); the two players choose one together; each choice costs health or risk.
-8. **Town:** how heroes are upgraded.
-9. **The expedition:** how many rooms, and whether the players choose the next one.
-10. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
-11. **Showing health, loot and strength** without numerals.
-12. **How enemies look:** abstract and not frightening (design rules).
+4. **The line:** when one falls, do those behind step forward or does its place stay empty? What does something left on a place, such as ice or fire, do to who stands there?
+5. **How an enemy chooses** which of its 3 abilities it uses and whom it hits, and whether the heroes see it beforehand. New: from home it uses the first or the second by one fixed rule that can be seen, from any other place always the third; what it will do is shown before the heroes act.
+6. **The boss:** alone and filling several places, or one among the four; and whether it acts once a round like everyone.
+7. **Loot:** what it is and what it is used for; how many items a hero carries, and whether he keeps them. New: gold, spent in town to upgrade a hero; potions, healing a hero during an expedition.
+8. **Exploring a room after a fight.** New: the room offers a few things (a chest, a trapped chest, a place to rest); the two players choose one together; each choice costs health or risk.
+9. **Town:** how heroes are upgraded.
+10. **The expedition:** how many rooms, and whether the players choose the next one.
+11. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
+12. **Showing health, loot, strength and Alert** without numerals.
+13. **How enemies look:** abstract and not frightening (design rules).

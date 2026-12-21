@@ -1,6 +1,6 @@
 # Asking the card library
 
-Step 3 of `../unit-design.md`: from real cards that players put together, never from an idea in the head or a faction's description.
+The "Cards" part of `../unit-design.md`: from real cards that players put together, never from an idea in the head or a faction's description.
 
 Proven = the library has a line from card A to card B (A does what B needs) and players keep both in the same real decks more often than chance. The library has 3,029 real decks and 375,932 lines.
 
@@ -14,7 +14,7 @@ Proven = the library has a line from card A to card B (A does what B needs) and 
 | 6 | Are my three cards really played together? | `same_decks "<card>" "<card>" "<card>"` | In how many decks, and what ties each two. `threes` finds only chains (1 sets off 2, 2 sets off 3); a group where one card sets off both others is checked here |
 | 7 | How do games do this one thing? | `cards <concept> [concept]` | The cards that do it, also from games with few decks: use it for pushing, front and back |
 
-Plain words work in `pairs`, `threes` and `cards`; the end of the `proven` answer lists them all. Some are wide: `push`, `pull` and `shove` find every card that puts someone in another place, `front`, `back` and `rank` every card that cares about its place; the text says which. `ideas` looks for the word in the reasons themselves (moves, grows, dies). Answers show the best ones and say how many there are; `--all` shows every one, `--game gwent` asks one game. The tool fetches the library by itself and answers in about a second. The questions live in the library itself (`library/cards_db/ask.py`), so chats of Three Bases have the same ones.
+Plain words work in `pairs`, `threes` and `cards`; the end of the `proven` answer lists them all. Some are wide: `push`, `pull` and `shove` find every card that puts someone in another place, `front`, `back` and `rank` every card that cares about its place; the text says which. `hurt` means being hurt; hurting someone is `damage`. `ideas` looks for the word in the reasons themselves (moves, grows, dies). Answers show the best ones and say how many there are; `--all` shows every one, `--game gwent` asks one game. The tool fetches the library by itself and answers in about a second. The questions live in the library itself (`library/cards_db/ask.py`), so chats of Three Bases have the same ones.
 
 ## When
 

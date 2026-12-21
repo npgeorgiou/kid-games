@@ -19,7 +19,7 @@ The game's rules, against which everything here is read: `../design.md`, "Core m
 
 1. Ranks are only interesting when they change. In Darkest Dungeon 24 of 135 hero abilities move the user, 20 of them while hitting, and 13 move the enemy.
 2. Nobody is ever stuck. 71 of its 72 ordinary monsters have something to do from every rank; the usual form is a strong move from the right rank and a weak one from the wrong rank that steps toward the right one.
-3. Pushing an enemy out of its rank is a defence: it does the weak move next.
+3. Pushing an enemy out of its rank is a defence: it does the weak move next. Here a push swaps two enemies, so when one steps home the other is home too.
 4. Strong abilities come as set-up and pay-off: mark then hit the marked, weaken then finish, step back then leap forward.
 5. With two heroes the cleanest teamwork rule found is Roguebook's: an effect that is better if the other hero acted just before.
 6. A boss is one rule about ranks, not a bigger monster.

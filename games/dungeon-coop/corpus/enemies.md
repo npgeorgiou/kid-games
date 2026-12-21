@@ -14,7 +14,7 @@ From 72 ordinary monsters and the bosses of Darkest Dungeon, the 14 enemies of S
 | Job | What it does | Home | Beaten by |
 |---|---|---|---|
 | Bruiser | Hits one of the nearest hard | Front | Push back |
-| Sweeper | Hits both front ranks | Front | Stand apart, push back |
+| Sweeper | Hits both front ranks | Front | Push back |
 | Shooter | Hits the back heroes, harder if marked | Back | Pull forward |
 | Marker | Marks a hero for the others | Back | Kill first, or break the pair |
 | Guard | Takes a friend's hits, tougher meanwhile | Front | Stun it, or a hit that ignores guards |
