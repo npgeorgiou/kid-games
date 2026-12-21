@@ -11,7 +11,7 @@ Not built. The design is in `design.md` (Status: draft).
 | File | What |
 |---|---|
 | `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |
-| `unit-design.md` | How a hero, an enemy, a group, an item and a boss are made, each with its own steps |
+| `unit-design.md` | How a hero, an enemy, a group of enemies and an item are made, each with its own steps |
 | `corpus/` | What the game is built from: similar games, abilities, enemies, rooms and items, the Three Bases library; start at `corpus/README.md` |
 | `tools/library.py` | Asks the Three Bases library which real cards work together; use it as `corpus/asking-the-library.md` says |
 | `WARNINGS.md` | Traps as instructions |
@@ -36,7 +36,6 @@ When the owner says to start designing: read `design.md`, `corpus/README.md` and
 
 - Ask the owner for the setting (open question 1), then the idea, look and Greek name (2) and how many heroes (3).
 - Research the setting's period and place; name the sources in `design.md`.
-- Ask the line, how enemies choose, and the boss (4 to 6); write the answers into `design.md`.
 - Write `tools/playtest.py` from those rules (`unit-design.md`, "Playtest").
-- By `unit-design.md`: two heroes and one group of 4 enemies; test; then the other heroes, items and a boss.
+- By `unit-design.md`: two heroes and one group of 4 enemies; test; then the other heroes, enemies and items.
 - Fill the other open rows of `design.md`; send the owner a one-screen summary for review.

@@ -18,9 +18,8 @@ Library: 8,322 cards of 10 games and their card-to-card lines, plus the owner's 
 | cannot move, rooted | can neither move nor be moved |
 | on play, order | the ability is used |
 | round start, round end | the same |
-| summon, token | a small body on a free rank. The hero side has 2 places and the enemy side starts with all 4 filled, so there is room only where someone fell |
-| terrain, row effect | something left on a rank |
-| frost, ice on a row | left on a rank, like terrain; what standing on it does is not decided (not the same as freeze) |
+| summon, token | a small body in the last free place. The enemy side starts with all 4 filled, so there is room only after someone fell |
+| terrain, row effect, frost or ice on a row | nothing; not used |
 | freeze, stun, dazed | loses its next action |
 | attack zero | acts, but its hit does nothing |
 | silence, lock | one of its 3 abilities is off |
@@ -28,7 +27,7 @@ Library: 8,322 cards of 10 games and their card-to-card lines, plus the owner's 
 | cost less, play free | does not use up the action |
 | draw, hand, deck, discard, resources | nothing; not used |
 
-Pushing and pulling, swapping, something left on the ground, rooting and holding an enemy's strike all have a place here.
+Pushing, pulling, swapping, rooting and holding an enemy's strike all have a place here.
 
 ## 2. One unit, another ability in each row
 
@@ -63,7 +62,6 @@ Combinations found in the library, in ranks. "No" means the question gave no car
 | Push and hit; more if alone there | | Making a Bomb |
 | Push; more hurt for each one passed | | Cat Witcher Saboteur |
 | Push; more hurt for each one already there | | Whale Harpooner |
-| Push into something left on the rank | | Wild Hunt Bruiser |
 | Pull all to me, then hit all beside me | | Armed Schemers |
 | Push a stronger one away before it is fought | | Windmakers |
 | Push; if it dies, follow it | | Eloth the Ignited |
@@ -74,7 +72,7 @@ Combinations found in the library, in ranks. "No" means the question gave no car
 | Move to the front and armour up | | March of Shields |
 | Hit and send to the back | | Crypt Builder, Hosting Kin |
 | Weak hit and drag to the front | | Vine Grasp |
-| Slides along the line each round, pushing or leaving a small body | | Hefty, Rampager, Skeleton Crew |
+| Slides along the line each round, pushing | | Hefty, Rampager, Skeleton Crew |
 | Goes to face whoever has no one in front | | Guardian |
 | Hurts whoever moves in front of it | | Sentry |
 | Taunt and strike back | no card | |
@@ -119,8 +117,7 @@ For each: its idea and the parts that exist in this game, from the faction's own
 - Parts: see the enemy's next move; do a copy of an enemy's ability; stand among the enemies and hit from behind; take an item; fill their ranks with rubbish; send back.
 
 **Rotborn.** The dead stay, and spread.
-- Parts: the dead leave a body that holds the rank; a mass spreads into a free rank; a rank gets weaker; eat your own to grow; destroy outright.
-- Bodies that hold ranks are already Darkest Dungeon's rule.
+- Parts: a mass spreads into a free rank; eat your own to grow; destroy outright.
 
 **Reedstalkers.** Many small hits, in and out.
 - Parts: hit twice; hit many; poison; weaken; slip back after a hit.

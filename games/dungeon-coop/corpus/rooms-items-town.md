@@ -19,8 +19,6 @@
 
 Rules seen: the object looks like what it does; one item, one clear use on several objects; a dangerous thing also looks dangerous; the dare is always the player's choice.
 
-For us: carried tools used between fights give the second player's hands something to do (one holds, one opens). A bad result must be a small setback that shows why, by the design rules.
-
 ## 2. Carried items
 
 720 trinkets read. Most are a small number up and another down; those cannot be shown to the child. The ideas that can:
@@ -43,8 +41,6 @@ Combat items in DD II: one per hero, used once at the start of the turn without 
 ## 3. Town
 
 Darkest Dungeon's town: a coach with new heroes, a guild that improves abilities, a smith that improves weapon and armour, a wagon that sells trinkets, a healer, rest houses, a memorial. Buildings are improved with things brought back from expeditions, and each looks better as it grows.
-
-For us: what is won becomes something visible in town. Guild and smith map to "upgrade an ability" and "upgrade the hero". Nothing in town takes something away.
 
 ## 4. The run
 

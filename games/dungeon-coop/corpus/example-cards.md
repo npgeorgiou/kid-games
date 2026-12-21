@@ -9,8 +9,6 @@ Raw material, not designs: no hero or enemy of this game exists yet. Each row is
 | Shield, bigger shield, hit with it | Barricade: the shield does not wear off (self). Entrench: double my shield. Body Slam: hit as hard as my shield is big | Slay the Spire | 11 |
 | A shield given is shared and makes stronger | Shen: shield the friend. Kinkou Student: when the friend is shielded, so am I (self). Greenglade Caretaker: stronger for each shield given (self) | Runeterra | 4 |
 | Break a shield on purpose | Knight-Errant: shield those beside me. Damned Sorceress: break a shield, grow. Immortals: a new shield each round, stronger when it breaks (self) | Gwent | 3 |
-| Push onto ice | White Frost: push one to another rank, leave ice there. Wild Hunt Warrior: hit, leave ice. Naglfar Crew: leave ice; grow each round while there is ice (self) | Gwent | 4 |
-| Push onto ice, help while there is ice | Wild Hunt Bruiser: push; onto ice it hurts more. Wild Hunt Warrior: hit, leave ice. Wild Hunt Navigator: strengthen a friend, more for longer ice | Gwent | 4 |
 | Put it where I can hit it | Repulsor Beast: put a near enemy on any rank. Maw: hit a near enemy. Bonereaper: enemies must hit me; each round those near me are hurt (self) | Duelyst | 5 |
 | Move anyone, then use the moving | Guerilla Tactics: move one; a foe is hurt, a friend grows. Cat Witcher: each round steps to the other row and hits (self). Dol Blathanna Sentry: when someone moves, a foe is hurt or a friend grows (self) | Gwent | 8 |
 | Being moved is good | Juxtaposition: swap any two. Flamewreath: when I am moved, hurt all around me (self) | Duelyst | 8 |

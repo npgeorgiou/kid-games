@@ -29,7 +29,6 @@ Sources at the end. "Read" says how deep the reading went.
 - Stun loses the next action. Bleed and blight hurt at the start of each turn. Marked targets take more from certain abilities. Guard takes the hits of a friend. Riposte answers each hit. Stealth cannot be picked as a target.
 - At zero health a hero is not dead but at the edge; the next hit may kill.
 - An expedition walks between rooms; this game does not. Between fights: objects to open, traps, camp.
-- Fails for us: stress, percent chances, darkness, grim pictures.
 
 ## Darkest Dungeon II
 
@@ -37,7 +36,6 @@ Sources at the end. "Read" says how deep the reading went.
 - Combo is a token one hero puts on an enemy and another hero's ability spends for an extra effect.
 - Tokens on a rank instead of a person: the healer blesses a rank and whoever stands there each turn gets strength or block; the fire hero sets an enemy rank burning.
 - A hero may have a private token: the fury hero gets tired after big hits and one ability turns tiredness into damage; the occult hero saves power and spends it.
-- For us: a token is one picture above a head that disappears when used. It needs no number and no counting of turns.
 
 - The Duelist has two stances, and the stance decides which way each ability moves things: the same hit steps her back or forward, pulls the enemy or pushes it. One ability, two directions.
 - The Vestal gathers conviction and spends it on stronger light; guards a friend while blocking; one ability works only on a friend standing on her blessed rank.
@@ -51,7 +49,6 @@ Sources at the end. "Read" says how deep the reading went.
 - Words worth keeping: cheaper from the front, cheaper from the back, better if the other hero acted last (its combo and teamwork words), only when it kills.
 - Each hero has a place preference: one hits harder in front, one gains block for ending the turn in front.
 - A fallen hero can be brought back by the other one during the fight, at a lasting cost.
-- For us: the closest match to two players. Who ends the round in front is a decision they make together.
 
 ## Shogun Showdown
 
@@ -104,7 +101,6 @@ Sources at the end. "Read" says how deep the reading went.
 - Passives by company: a shield each round while all three live; stronger when it is the last one; angry when a friend falls; gives everyone thorns when hit, and stronger thorns when it falls.
 - Pairs: one burns, another eats the burn for a bigger hit; one makes frostbite, another uses it; one monster wants a burning friend behind it.
 - Trumpeter: brings a fallen monster back, only when it is the last alive.
-- For us: with ranks and four enemies, "serves the one in front of it" is the cheapest way to make enemies a team, and pushing breaks it.
 
 ## Black Reliquary
 

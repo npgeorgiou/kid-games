@@ -7,7 +7,6 @@ From 72 ordinary monsters and the bosses of Darkest Dungeon, the 14 enemies of S
 - Two or three moves each (2.5 on average), of different kinds.
 - Every rank has a move: 71 of 72. 32 of the 72 use all their moves from any rank; the other 40 care about where they stand.
 - The commonest rank form: strong move from home, weak move from the wrong rank that steps one rank home. Seen in at least 19 moves. Front fighters stumble forward; shooters shoot and step back; a few leap far at once.
-- For us: 3 abilities fit it exactly: home move, second move that helps a friend or breaks the heroes' order, wrong-rank move that walks home. The third shows the child why pushing helped.
 
 ## 2. Jobs
 
@@ -42,26 +41,3 @@ Extras that change any enemy (Shogun Showdown): cannot be moved; hits twice; gai
 - Splitter and drummer: more bodies, each stronger.
 - Raiser and bruisers: the order of killing is the puzzle.
 - Pusher and poisoner: the heroes lose actions walking home while the poison works.
-
-## 4. Bosses, each one rule
-
-| Boss | Its rule | The lesson for the player |
-|---|---|---|
-| Necromancer | Each attack puts a skeleton in front and moves him one rank back | Reach over or clear the way |
-| Prophet | At round start marks a rank, not a hero; at round end stones fall there; stands behind wooden benches | Move off the marked rank |
-| Hag | Puts one hero in a pot that fills her two front ranks; the pot must be tipped to free him | Save the friend or hit the boss |
-| Swine Prince | A small pig behind points at a hero, then the big one smashes that hero; hurt the pig and he rages | Leave the bait alone |
-| Flesh | Four parts share one health and change each round | Read again every round |
-| Siren | Takes one hero over for a while | Two players, one briefly on the other side |
-| Drowned Crew | Drags a hero to the front and an anchorman holds him there while the crew heals | Kill the holder |
-| Cannon | Does nothing unless its lighter lives; a new one comes each round | Same small job every round, or everything goes wrong |
-| Shambler | Changes the heroes' order and leaves growing tentacles | Work from any rank |
-| Collector | Calls copies of heroes: a guard, a healer, a hitter | A mirror of your own party |
-| Baron | Hides in one of four eggs | Find him |
-| Crocodile | Goes under, comes nearer, then bites | The wait is the warning |
-
-For us, with two heroes and free moving, the marked rank, the lighter and the drag-and-hold are the most readable. Hag and Siren take a whole player out of the game: with two players that means one child sits out, so only for a moment or not at all.
-
-## 5. Showing what comes next
-
-Darkest Dungeon does not show the next enemy action except by marks and wind-ups. Shogun Showdown, Into the Breach and Slay the Spire show all of it. With free moving, a shown target rank makes moving worth a turn; a hidden one makes it a guess.

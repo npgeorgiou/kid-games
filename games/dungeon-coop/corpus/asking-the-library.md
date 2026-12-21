@@ -20,7 +20,7 @@ Plain words work in `pairs`, `threes` and `cards`; the end of the `proven` answe
 
 | Moment | Ask |
 |---|---|
-| Before proposing any hero, enemy, item or boss | `threes`, then `pairs` |
+| Before proposing any hero, enemy or item | `threes`, then `pairs` |
 | An ability is missing or weak | `around` the card of the ability beside it |
 | The owner names an idea ("he gets stronger when he is hurt") | `pairs hurt grow` and `cards hurt grow`, before answering |
 | He rejects one | Ask again from the cards that stay; never patch from the head |

@@ -1,15 +1,15 @@
 # Corpus: what this game is built from
 
-What is known, not what is decided. Read before designing; how things are made is in `../unit-design.md`. Each file keeps facts from sources apart from what they mean for this game; lines starting "For us" are Claude's reading, not decided.
+What is known, not what is decided. Read before designing; how things are made is in `../unit-design.md`. It tells what other games and cards do; a thing found here is in this game only if `../design.md` says so.
 
 | File | What |
 |---|---|
 | `games.md` | The games with fights in a line: rules, what each one adds |
 | `abilities.md` | Hero abilities taken apart: ranks, targets, moving while acting, set-ups and pay-offs |
-| `enemies.md` | Enemy jobs, what an enemy does from a wrong rank, groups, bosses |
+| `enemies.md` | Enemy jobs, what an enemy does from a wrong rank, groups |
 | `rooms-items-town.md` | Things found in rooms, carried items, town |
 | `asking-the-library.md` | How to ask the Three Bases library for cards that work together |
-| `example-cards.md` | 23 groups of real cards that players put together |
+| `example-cards.md` | 21 groups of real cards that players put together |
 | `cards-in-our-words.md` | The library's words in this game's words, the 12 factions, move-and-act cards, one-ability-per-row cards |
 | `../tools/library.py` | Asks the library: `ideas`, `pairs`, `threes`, `around`, `same_decks`, `cards`, `proven` |
 
@@ -22,9 +22,7 @@ The game's rules, against which everything here is read: `../design.md`, "Core m
 3. Pushing an enemy out of its rank is a defence: it does the weak move next. Here a push swaps two enemies, so when one steps home the other is home too.
 4. Strong abilities come as set-up and pay-off: mark then hit the marked, weaken then finish, step back then leap forward.
 5. With two heroes the cleanest teamwork rule found is Roguebook's: an effect that is better if the other hero acted just before.
-6. A boss is one rule about ranks, not a bigger monster.
-7. Hits announced on a rank, not on a hero, turn free moving into a decision.
-8. Iratus is the best teacher for ranks: watchers that hit whoever moves, marks that go away by moving, traps and clouds left on a rank, enemies that work only from the first rank.
+6. Iratus is the best teacher for ranks: enemies that hit whoever moves, marks that go away by moving, enemies that work only from the first rank.
 
 ## Gaps
 
