@@ -94,7 +94,7 @@ Neutral units (owner); how they appear in levels is open.
 | Brute | Every step: +1 fist, +1 life. |
 | Hexer | Your passive is off. |
 | Devourer | Every step: eats the touching unit with most life, gains that life. |
-| Spite | Survives a hit: +2 life. |
+| Spite | Survives a hit: +2 fists. |
 
 ## Items
 

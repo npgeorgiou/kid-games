@@ -96,10 +96,10 @@ module.exports = h => {
     },
     spite: {
       name: 'Spite',
-      text: 'Survives a hit: +2 life.',
-      note: 'Grows from every hit that does not kill it. Kill it in one go.',
+      text: 'Survives a hit: +2 fists.',
+      note: 'Hits harder after every hit that does not kill it. Kill it in one go.',
       interacts: [{with: 'thorn', short: 'hard to finish', reason: 'makes the hero stay near Thorn longer'}],
-      struck: at => { T(at).life += 2; T(at).mx += 2; },
+      struck: at => { T(at).sb += 2; },
     },
   };
 };
