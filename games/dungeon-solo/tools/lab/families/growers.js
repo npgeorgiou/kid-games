@@ -2,8 +2,9 @@
 // Growers: walls that grow. They are safe together and grow when left: you must split them apart or hit what stands alone, and you feel punished for waiting.
 // Soup: games/dungeon-solo/units/growers-soup.md; each unit names its group (A does -> B reacts).
 // Currencies (no unit names another unit):
-// 1. Growers touching each other: made by Seeder and Spreader; grown from by Rootwall, Canopy, Thornbush and Sapling.
-// 2. Time passing: made by Overgrowth and Bloomtime; grown from by Sapling, Ivy and Strangleweed.
+// 1. Growers on the board and touching each other: made by Seeder and Spreader; grown from by Rootwall, Canopy, Thornbush, Ivy and Snarlroot.
+// 2. New monsters: made by Seeder and Spreader; grown from by Overgrowth and Strangleweed.
+// Bloomtime is the family's fuse.
 const BODY = {life: 4, str: 2};   // a wall: it must survive a blow for being safe together to matter
 module.exports = h => {
   const {S, near, mon, T, ab, E} = h;
@@ -19,7 +20,7 @@ module.exports = h => {
       interacts: [
         {with: 'rootwall', short: 'more neighbours: takes less', reason: 'makes Rootwall take less from blows'},
         {with: 'canopy', short: 'more neighbours: fists', reason: 'makes Canopy\'s neighbours hit harder'},
-        {with: 'bloomtime', short: 'new Grower: time', reason: 'makes Bloomtime make time pass'}],
+        {with: 'overgrowth', short: 'new Grower: hearts', reason: 'makes Overgrowth thicken the wall'}],
       names: (i, at) => near(i).includes(at) ? FAMILY().filter(k => k !== 'seeder') : null,
     },
     // copy_keywords -> B fires when summoned (maker)
@@ -29,28 +30,24 @@ module.exports = h => {
       note: 'Grows the wall toward you. Kill it before you stand beside it long.',
       interacts: [
         {with: 'thornbush', short: 'more neighbours: hits back', reason: 'makes Thornbush hit back harder'},
-        {with: 'sapling', short: 'more neighbours: hearts', reason: 'makes Sapling grow faster'}],
+        {with: 'strangleweed', short: 'new Grower by the hero: hit', reason: 'makes Strangleweed hit the hero'}],
       names: (i, at) => near(i).includes(at) && near(S().hero).includes(at) ? FAMILY().filter(k => k !== 'spreader') : null,
     },
-    // kill -> B fires when leaves_play (maker)
+    // grow -> B fires when summoned (user)
     overgrowth: {
       name: 'Overgrowth', body: BODY,
-      text: 'When the hero steps away from a tile touching Overgrowth, time passes once more.',
-      note: 'Makes time when you walk away from it. Fight it, or never stand beside it.',
-      interacts: [
-        {with: 'ivy', short: 'more time: fists', reason: 'makes Ivy hit harder'},
-        {with: 'strangleweed', short: 'more time: hurts sooner', reason: 'makes Strangleweed hurt the hero sooner'}],
-      leave: (c) => E.tick(c),
+      text: 'When a Grower is put onto the board, each Grower touching it gains 1 heart.',
+      note: 'The wall thickens as it grows. Kill it before more Growers come.',
+      interacts: [],
+      made: (c, o, at) => { if (isGrower(at)) near(at).filter(isGrower).forEach(j => { T(j).mx++; T(j).life++; }); },
     },
-    // give_keyword -> B fires when summoned (maker)
+    // give_keyword -> B fires when summoned (fuse)
     bloomtime: {
       name: 'Bloomtime', body: BODY,
-      text: 'While Bloomtime stands, each Grower put onto the board makes time pass once more.',
-      note: 'Makes time as the wall grows. Kill it before more Growers come.',
-      interacts: [
-        {with: 'sapling', short: 'more time: hearts', reason: 'makes Sapling grow sooner'},
-        {with: 'strangleweed', short: 'more time: hurts sooner', reason: 'makes Strangleweed hurt the hero sooner'}],
-      made: (c, o, at) => { if (isGrower(at)) E.tick(c); },
+      text: 'Every 4 steps on the board, each Grower touching Bloomtime gains 1 fist.',
+      note: 'Its fuse strengthens the wall around it. Kill it, or its neighbours, before it runs out.',
+      interacts: [],
+      tick: (c, i) => { if (T(i).age % 4 === 0) near(i).filter(isGrower).forEach(j => { T(j).sb++; }); },
     },
     // give_ability -> B fires when given_keyword (user)
     rootwall: {
@@ -76,31 +73,29 @@ module.exports = h => {
       interacts: [],
       hitby: (c, to, dealt) => { const n = touching(to); if (dealt > 0 && n) E.strike(c, to, n); },
     },
-    // stat_change -> B counts summoned of unit (user)
-    sapling: {
-      name: 'Sapling', body: BODY,
-      text: 'Every 2nd time passes, Sapling gains 1 heart for each Grower touching it.',
-      note: 'Grows with time inside the wall. Split it from the others or kill it early.',
-      interacts: [],
-      tick: (c, i) => { if (T(i).age % 2 === 0) { const n = touching(i); T(i).mx += n; T(i).life += n; } },
-    },
     // kill -> B fires when turn_end (user)
     ivy: {
       name: 'Ivy', body: BODY,
-      text: 'Has 1 more fist for every 2 times passed since the hero last stepped beside it, up to 3.',
-      note: 'Grows when left. Visit it or kill it.',
+      text: 'Has 1 more fist for each other Grower on the board, up to 3.',
+      note: 'Grows with the wall. Kill it, or thin the Growers first.',
       interacts: [],
-      tick: (c, i) => { T(i).n = Math.min(6, (T(i).n || 0) + 1); },
-      near: (c, k) => { T(k).n = 0; },
-      str: (i, s, t) => s + Math.floor((t.n || 0) / 2),
+      str: (i, s) => s + Math.min(3, E.monsters().filter(j => j !== i && isGrower(j)).length),
     },
-    // revive -> B counts stat_changed of unit (user)
+    // create -> B fires when created (user)
     strangleweed: {
       name: 'Strangleweed', body: BODY,
-      text: 'Every 3rd time passes, the hero takes 1 for each Grower on the board, up to 3.',
-      note: 'Punishes waiting while the wall stands. Kill it early.',
+      text: 'While Strangleweed stands, a Grower put onto a tile touching the hero hits him for 1.',
+      note: 'New Growers lash out beside you. Kill it before the wall grows toward you.',
       interacts: [],
-      tick: (c, i) => { if (T(i).age % 3 === 0) E.direct(Math.min(3, E.monsters().filter(isGrower).length)); },
+      made: (c, o, at) => { if (isGrower(at) && near(S().hero).includes(at)) E.strike(c, at, 1); },
+    },
+    // kill -> B fires when leaves_play (user)
+    snarlroot: {
+      name: 'Snarlroot', body: BODY,
+      text: 'While Snarlroot stands, when the hero kills a Grower, each Grower touching it hits him for 1.',
+      note: 'Every kill inside the wall costs you. Kill it, or kill what stands alone.',
+      interacts: [],
+      any: (c, o, at, t, by) => { if (by === 'hero' && FAMILY().includes(t.kind)) near(at).filter(isGrower).forEach(j => E.strike(c, j, 1)); },
     },
   };
 };

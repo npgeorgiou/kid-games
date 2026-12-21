@@ -1,5 +1,5 @@
 'use strict';
-// Thieves: spies who disrupt. You cannot trust your tools: things you rely on go quiet after every hit you take.
+// Thieves: spies who disrupt. You cannot trust your tools: the first hit you take while a Thief stands turns something you rely on against you.
 // Soup: games/dungeon-solo/units/thieves-soup.md; each unit names its group (A does -> B reacts).
 // Currency (no unit names another unit): hits on the hero: made by Cutthroat, Fence and Backstab; grown from by Hush, Gag, Jammer, Ringleader, Ghost, Informant and Snoop.
 const TOOLS = ['keg', 'fire', 'bolt', 'knife', 'dynamite'];
@@ -7,6 +7,7 @@ module.exports = h => {
   const {S, near, mon, T, ab, E} = h;
   const FAMILY = () => E.config().pool;
   const hitNow = (c, j, i, lost) => lost > 0;
+  const clear = (c, o, at, t, by) => { if (by === 'hero') T(o).w = 0; };   // a window lasts until the hero\'s next kill
   return {
     // play_card -> B fires when played (maker)
     cutthroat: {
@@ -42,27 +43,29 @@ module.exports = h => {
     // remove_keyword -> B fires when played (user)
     hush: {
       name: 'Hush',
-      text: 'Each time a monster hits the hero, his passive item is off until time passes 4 times.',
+      text: 'Once a monster has hit the hero while Hush stands, his passive item is off until Hush dies.',
       note: 'Grows from hits. Kill it when you lean on your passive item.',
       interacts: [],
-      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) S().muteP = Math.max(S().muteP || 0, 4); },
+      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) T(j).w = 1; },
+      muteP: j => T(j).w === 1,
     },
     // give_ability -> B fires when played (user)
     gag: {
       name: 'Gag',
-      text: 'Each time a monster hits the hero, his active item is off until time passes 4 times.',
+      text: 'Once a monster has hit the hero while Gag stands, his active item is off until Gag dies.',
       note: 'Grows from hits. Kill it before you need your button.',
       interacts: [],
-      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) S().muteA = Math.max(S().muteA || 0, 4); },
+      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) T(j).w = 1; },
+      muteA: j => T(j).w === 1,
     },
     // copy -> B fires when activated (user)
     jammer: {
       name: 'Jammer',
-      text: 'After each hit on the hero, until time passes 4 times, a keg, fireball, lightning, knife or dynamite touching Jammer hurts him instead.',
+      text: 'Once a monster has hit the hero while Jammer stands, a keg, fireball, lightning, knife or dynamite touching Jammer hurts him instead.',
       note: 'Grows from hits. Kill it before using the tools beside it.',
       interacts: [],
-      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) T(j).w = S().clock + 4; },
-      jam: (o, at) => S().clock < (T(o).w || 0),
+      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) T(j).w = 1; },
+      jam: (o, at) => T(o).w === 1,
     },
     // summon -> B counts created of unit (user)
     ringleader: {
@@ -78,29 +81,29 @@ module.exports = h => {
     // give_keyword -> B fires when damaged (user)
     ghost: {
       name: 'Ghost',
-      text: 'After each hit on the hero, Ghost takes no damage until time passes 3 times.',
+      text: 'Once a monster has hit the hero while Ghost stands, Ghost takes no damage from kegs, fireballs, lightning, knives or dynamite.',
       note: 'Grows untouchable from hits. Hit it when you have not been hit.',
       interacts: [],
-      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) T(j).w = S().clock + 3; },
-      take: (at, d, src, t) => S().clock < (t.w || 0) ? 0 : d,
+      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) T(j).w = 1; },
+      take: (at, d, src, t) => t.w === 1 && src === 'tool' ? 0 : d,
     },
     // create -> B fires when activated (user)
     informant: {
       name: 'Informant',
-      text: 'After each hit on the hero, he has 1 fist less until time passes 4 times, but at least 1.',
+      text: 'Once a monster has hit the hero while Informant stands, he has 1 fist less until Informant dies, but at least 1.',
       note: 'Grows from hits. Kill it before a hard fight.',
       interacts: [],
-      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) T(j).w = S().clock + 4; },
-      fists: (f, j) => S().clock < (T(j).w || 0) ? Math.max(1, f - 1) : f,
+      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) T(j).w = 1; },
+      fists: (f, j) => T(j).w === 1 ? Math.max(1, f - 1) : f,
     },
     // obliterate -> B fires when leaves_play (user)
     snoop: {
       name: 'Snoop',
-      text: 'After each hit on the hero, until time passes 4 times, potions and food heal him 2 less.',
+      text: 'Once a monster has hit the hero while Snoop stands, potions and food heal him 2 less until Snoop dies.',
       note: 'Grows from hits. Kill it before you heal.',
       interacts: [],
-      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) T(j).w = S().clock + 4; },
-      supply: (o, at, stat, n) => stat === 'life' && S().clock < (T(o).w || 0) ? Math.max(0, n - 2) : n,
+      anyHit: (c, j, i, lost) => { if (hitNow(c, j, i, lost)) T(j).w = 1; },
+      supply: (o, at, stat, n) => stat === 'life' && T(o).w === 1 ? Math.max(0, n - 2) : n,
     },
   };
 };

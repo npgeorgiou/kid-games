@@ -2,26 +2,27 @@
 
 Feeling: Chip damage is wasted: wounds close and tough ones hold on, so you must commit to one tile and finish it, and the dead may come back.
 Owner yes: approve, go on and dont pause to ask me again, do all
-Lab: trio harm 0.138, synergy 0.022
+Lab: trio harm 0.110, synergy 0.023
 
-Units: `tools/lab/families/menders.js`. Soup: `units/menders-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios. `node memory.js 5 <ids>`: no unit reads what another remembers. Family body: 5 hearts, 2 fists. Coming back is left to Rotborn.
+Units: `tools/lab/families/menders.js`. Soup: `units/menders-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios. `node memory.js 5 <ids>`: no unit reads what another remembers. Family body: 5 hearts, 2 fists.
 
-Currencies: time passing (makers Vigil, Lull; users Stitcher, Leech, Grudge, Vine); Menders on the board (makers Matron, Shepherd; users Kin, Ward). No unit names another.
+Fuses count steps (rule 18); no other unit uses time passing (rule 20). Coming back is left to Rotborn.
+Currencies: hits on the hero (makers Lancet, Poultice; users Stitcher, Leech); Menders on the board (makers Matron, Shepherd; users Kin, Abbess, Ward). Cocoon is the fuse. No unit names another.
 
 | Unit | Soup group | Currency | What it does |
 |---|---|---|---|
-| Vigil | mana_gain -> counts moves | makes time | Each time the hero steps onto a tile touching Vigil, time passes once more. |
-| Lull | damage -> counts damaged | makes time | When the hero's blow leaves a monster touching Lull alive, time passes once more. |
-| Stitcher | heal -> fires when survives_damage | uses time | Each time passes, the most wounded monster touching Stitcher heals 1. |
-| Leech | damage -> fires when turn_end | uses time | Each time passes while Leech is wounded and touches the hero, he takes 1 and Leech heals 1. |
-| Grudge | damage -> fires when countdown_done | uses time | Every 3rd time passes, the hero takes 1 for each wounded monster touching Grudge. |
-| Vine | draw -> fires when round_start | uses time | Every 2nd time passes, Vine gains 1 heart. |
-| Matron | summon -> counts created of unit | makes Menders | While Matron stands, a refill that would be a potion or food is a Mender instead. |
-| Shepherd | give_keyword -> fires when keyword_used | makes Menders | Each monster touching Shepherd survives its first deadly hit with 1 heart. |
-| Kin | summon -> counts summoned of unit | uses Menders | Each time passes, Kin heals 1 for each Mender touching it. |
-| Ward | give_ability -> counts given_keyword | uses Menders | A blow on a monster touching Ward takes 1 less for every 2 other Menders on the board, up to 2 less. |
+| Lancet | damage -> fires when survives_damage | maker: hits on the hero | When the hero's blow leaves a monster touching Lancet alive, Lancet hits him for 1. |
+| Poultice | heal -> fires when healed | maker: hits on the hero | When a monster touching Poultice heals, Poultice hits the hero for 1. |
+| Stitcher | heal -> fires when survives_damage | user: hits on the hero | Each time any monster hits the hero, the most wounded monster touching Stitcher heals 1. |
+| Leech | damage -> counts nexus_damaged | user: hits on the hero | Leech heals as many hearts as the hero loses to monsters touching it. |
+| Cocoon | revive -> fires when countdown_done | fuse | After 4 steps on the board, each Mender heals fully, once. |
+| Matron | summon -> counts created of unit | maker: Menders on the board | While Matron stands, a refill that would be a potion or food is a Mender instead. |
+| Shepherd | give_keyword -> fires when keyword_used | maker: Menders on the board | Each monster touching Shepherd survives its first deadly hit with 1 heart. |
+| Kin | summon -> counts dies of unit | user: Menders on the board | When another Mender dies, Kin heals 1 for each Mender still on the board. |
+| Abbess | create -> fires when created | user: Menders on the board | When a Mender is put onto the board, each Mender heals 1. |
+| Ward | give_ability -> counts given_keyword | user: Menders on the board | A blow on a monster touching Ward takes 1 less for every 2 other Menders on the board, up to 2 less. |
 
-Solo harm: Shepherd 23%, Leech 21%, Ward 21%, Vine 20%, Grudge 12%, Kin 10%, Stitcher 9%, Vigil 0%, Lull 0%, Matron 0%.
-Strongest trios (harm, synergy): Vigil+Grudge+Matron 13%, 9%; Vigil+Vine+Matron 16%, 9%; Vigil+Lull+Matron 9%, 9%.
-Strongest pairs (mean synergy): Matron+Vigil 8%, Matron+Grudge 7%, Matron+Lull 7%, Matron+Stitcher 7%.
-Currency pairs (mean synergy): Vigil+Vine 3%, Vigil+Grudge 3%, Vigil+Stitcher 2%, Lull+Vine 2%, Matron+Kin 6%, Matron+Ward 6%, Shepherd+Kin 0%, Shepherd+Ward 0%.
+Solo harm: Shepherd 23%, Ward 21%, Abbess 12%, Cocoon 11%, Kin 8%, Leech 8%, Stitcher 3%, Lancet 2%, Poultice 0%, Matron 0%.
+Strongest trios (harm, synergy): Poultice+Matron+Abbess 17%, 13%; Poultice+Stitcher+Matron 11%, 10%; Poultice+Cocoon+Matron 13%, 9%.
+Strongest pairs (mean synergy): Matron+Poultice 8%, Abbess+Matron 8%, Abbess+Poultice 7%, Cocoon+Matron 7%.
+Weakest pairs: Kin+Leech 0%, Lancet+Leech 0%, Leech+Shepherd -1%.

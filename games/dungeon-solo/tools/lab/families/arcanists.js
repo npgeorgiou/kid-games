@@ -25,14 +25,15 @@ module.exports = h => {
     // obliterate -> B fires when leaves_play (maker: new monsters)
     smudge: {
       name: 'Smudge',
-      text: 'Each time passes, one potion, food, armor or cloak tile touching Smudge is wiped away and refilled.',
+      text: 'When the hero kills a monster touching Smudge, one potion, food, armor or cloak tile touching Smudge is wiped away and refilled.',
       note: 'Makes refills, so more new monsters, and takes healing away. Kill it to keep your healing.',
       interacts: [
         {with: 'herald', short: 'more refills: hearts', reason: 'makes Herald harder to kill'},
         {with: 'tome', short: 'refill beside: +1 fist', reason: 'makes Tome hit harder'},
         {with: 'proctor', short: 'refill beside: hit', reason: 'makes Proctor hit the hero'}],
-      tick: (c, i) => {
-        const j = near(i).find(k => T(k) && !mon(k) && SUPPLY.includes(T(k).kind));
+      any: (c, o, at, t, by) => {
+        if (by !== 'hero' || !near(o).includes(at)) return;
+        const j = near(o).find(k => T(k) && !mon(k) && SUPPLY.includes(T(k).kind));
         if (j !== undefined) { S().tiles[j] = null; c.emptied.push(j); }
       },
     },

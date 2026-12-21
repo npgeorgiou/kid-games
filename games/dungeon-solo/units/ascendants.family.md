@@ -2,26 +2,27 @@
 
 Feeling: Time and wounds feed them: a tile left alone or hit but not killed becomes a bigger problem, so you kill clean or not at all.
 Owner yes: approve, go on and dont pause to ask me again, do all
-Lab: trio harm 0.115, synergy 0.022
+Lab: trio harm 0.135, synergy 0.013
 
 Units: `tools/lab/families/ascendants.js`. Soup: `units/ascendants-soup.md`. Lab: `node family.js 30 <the 10 ids>`, all 120 trios; the Lab line is the mean over all trios. `node memory.js 5 <ids>`: no unit reads what another remembers. Family body: 4 hearts, 2 fists.
 
-Currency: time passing; a monster's age is the time it has stood (makers Hourglass, Sundial, Vesper; users Ripener, Elder, Zenith, Patron, Crown, Matriarch, Scar). No unit names another.
+Fuses count steps (rule 18); no other unit uses time passing (rule 20).
+Currency: hits on the hero (makers Zenith, Scar, Champion, Gladiator; users Patron, Crown, Matriarch, Ascender, Laurel, Victor). Zenith is the fuse. No unit names another.
 
 | Unit | Soup group | Currency | What it does |
 |---|---|---|---|
-| Hourglass | swap -> fires when turn_end | maker | While Hourglass stands, each kill makes time pass once more. |
-| Sundial | give_keyword -> fires when moves | maker | While Sundial stands, taking a potion, food, armor or cloak makes time pass once more. |
-| Vesper | give_keyword -> counts stat_changed of unit | maker | While Vesper stands, each hit on the hero makes time pass once more. |
-| Scar | negate_damage -> fires when survives_damage | user | Each time passes while Scar is wounded, it gains 1 fist. |
-| Ripener | stat_change -> counts created of unit | user | Has 1 more fist for every 2 of its age. |
-| Elder | move -> fires when damaged | user | Takes 1 less from each blow for every 3 of its age, up to 2 less; a blow takes at least 1. |
-| Zenith | give_keyword -> fires when attacks | user | Each time its age reaches another 5, Zenith hits the hero for its fists. |
-| Patron | copy -> counts stat_changed of unit | user | Each time its age reaches another 3, the monster touching Patron with the fewest fists gains 1 fist. |
-| Crown | remove_keyword -> counts given_keyword | user | While Crown stands, the hero has 1 fist less for every 4 of its age, up to 2 less, but at least 1. |
-| Matriarch | copy_keywords -> counts given_keyword of unit | user | Each monster touching Matriarch has 1 more fist for every 4 of Matriarch's age. |
+| Zenith | give_keyword -> fires when attacks | maker, fuse | Every 5 steps on the board, Zenith hits the hero for its fists, wherever he is. |
+| Scar | negate_damage -> fires when survives_damage | maker | When the hero's blow leaves a monster touching Scar alive, that monster hits him once more. |
+| Champion | swap -> fires when turn_end | maker | When the hero kills a monster, the monster with the most fists on the board hits him for 1. |
+| Gladiator | stat_change -> fires when strikes | maker | When the hero fights a monster touching Gladiator, the monster with the most fists touching him also hits him for 1. |
+| Patron | copy -> counts stat_changed of unit | user | Each time a monster hits the hero, the monster touching Patron with the fewest fists gains 1 fist. |
+| Crown | remove_keyword -> counts given_keyword | user | While Crown stands, each monster that hits the hero gains 1 fist. |
+| Matriarch | copy_keywords -> counts given_keyword of unit | user | Each monster touching Matriarch has 1 more fist for every 3 hits on the hero since Matriarch came. |
+| Ascender | mana_gain -> fires when resource_gained | user | Each time a monster hits the hero, Ascender heals fully. |
+| Laurel | summon -> fires when stat_changed | user | When Laurel dies, each monster touching it gains 1 fist for every 2 hits on the hero since Laurel came. |
+| Victor | move -> fires when damaged | user | Gains 1 heart each time a monster touching Victor hits the hero. |
 
-Solo harm: Zenith 31%, Crown 21%, Ripener 11%, Matriarch 9%, Elder 8%, Patron 7%, Scar 7%, Hourglass 0%, Vesper 0%, Sundial 0%.
-Strongest trios (harm, synergy): Vesper+Zenith+Patron 28%, 15%; Hourglass+Vesper+Zenith 26%, 15%; Sundial+Vesper+Zenith 25%, 15%.
-Strongest pairs (mean synergy): Vesper+Zenith 14%, Hourglass+Zenith 7%, Crown+Vesper 6%, Sundial+Zenith 6%.
-Weakest pairs: Patron+Ripener -1%, Matriarch+Scar -1%, Matriarch+Ripener -1%.
+Solo harm: Champion 40%, Zenith 31%, Ascender 21%, Crown 9%, Gladiator 7%, Patron 5%, Matriarch 3%, Scar 2%, Laurel 2%, Victor 1%.
+Strongest trios (harm, synergy): Zenith+Patron+Matriarch 22%, 9%; Zenith+Patron+Crown 24%, 9%; Zenith+Patron+Victor 21%, 9%.
+Strongest pairs (mean synergy): Patron+Zenith 7%, Victor+Zenith 5%, Crown+Zenith 5%, Matriarch+Zenith 5%.
+Weakest pairs: Ascender+Matriarch -2%, Ascender+Gladiator -2%, Ascender+Scar -2%.

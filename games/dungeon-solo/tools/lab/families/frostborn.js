@@ -1,106 +1,111 @@
 'use strict';
 // Frostborn: huge, slow monsters that store up. A few enormous problems you cannot ignore: each is costly to fight and the board starves your recovery.
 // Soup: games/dungeon-solo/units/frostborn-soup.md; each unit names its group (A does -> B reacts).
-// Currency (no unit names another unit): time passing: made by Blizzard and Hail; grown from by Avalanche, Icewall, Rime, Frostbite, Shiver, Mammoth, Rimeward and Floe.
+// Currencies (no unit names another unit):
+// 1. New monsters: made by Hail and Calving; grown from by Icewall, Frostbite, Mammoth and Rimeward.
+// 2. Hits on the hero: made by Tusk and Rime; grown from by Avalanche and Shiver.
+// Rime is the family's fuse.
 const BODY = {life: 6, str: 3};   // huge: each one costs several blows
+const SUPPLY = ['heal', 'food', 'armor', 'cloak'];
 module.exports = h => {
   const {S, near, mon, T, E} = h;
   const store = (t, cap) => { t.n = Math.min(cap, (t.n || 0) + 1); };
-  const lines = i => [...new Set(E.ROWS(i).concat(E.COLS(i)))];
   return {
-    // mana_gain -> B fires when resource_gained (maker)
-    blizzard: {
-      name: 'Blizzard', body: BODY,
-      text: 'While Blizzard stands, each time the hero gains hearts, time passes once more.',
-      note: 'Makes healing cost time. Kill it before you heal.',
-      interacts: [
-        {with: 'avalanche', short: 'more time: stores', reason: 'makes Avalanche hit harder'},
-        {with: 'frostbite', short: 'more time: stores', reason: 'makes Frostbite\'s death hurt more'},
-        {with: 'mammoth', short: 'more time: grows', reason: 'makes Mammoth grow sooner'}],
-      gain: (j, stat, n) => { if (stat === 'life' && n > 0 && S().state === 'play') E.tick({emptied: [], to: -1, hit: false}); },
-    },
     // cant -> B fires when played (maker)
     hail: {
       name: 'Hail', body: BODY,
-      text: 'While Hail stands, stepping onto gold or a rest tile makes time pass once more.',
-      note: 'Makes taking gold and resting cost time. Kill it before you take them.',
+      text: 'While Hail stands, a refill that would be gold is a Frostborn instead.',
+      note: 'Makes Frostborn in place of gold. Kill it early.',
       interacts: [
-        {with: 'icewall', short: 'more time: takes less', reason: 'makes Icewall take less from blows'},
-        {with: 'shiver', short: 'more time: weaker fists', reason: 'makes Shiver lower the hero\'s fists'},
-        {with: 'rimeward', short: 'more time: neighbours stronger', reason: 'makes Rimeward strengthen its neighbours'}],
-      step: (c, k, to) => { const t = S().tiles[to]; if (t && (t.kind === 'gold' || t.kind === 'rest')) E.tick(c); },
+        {with: 'mammoth', short: 'new monster: grows', reason: 'makes Mammoth grow'},
+        {with: 'frostbite', short: 'new monster: stores', reason: 'makes Frostbite\'s death hurt more'}],
+      names: (i, at, t) => t && t.kind === 'gold' ? E.config().pool.filter(k => k !== 'hail') : null,
     },
-    // play_card -> B fires when turn_end (user)
-    avalanche: {
-      name: 'Avalanche', body: BODY,
-      text: 'Stores 1 fist each time passes, up to 6; its hit uses them all, and the store empties.',
-      note: 'Grows with time and spends it in one hit. Fight it soon after it last hit, or kill it in one go.',
-      interacts: [],
-      tick: (c, i) => store(T(i), 6),
-      str: (i, s, t) => s + (t.n || 0),
-      hit: (c, i) => { T(i).n = 0; },
+    // obliterate -> B fires when damaged (maker)
+    calving: {
+      name: 'Calving', body: BODY,
+      text: 'When the hero\'s blow lands on Calving, each potion or food touching it is wiped away and refilled.',
+      note: 'Breaks off new tiles and takes your healing when hit. Kill it with as few blows as you can.',
+      interacts: [
+        {with: 'icewall', short: 'new tiles: takes less', reason: 'makes Icewall take less from blows'},
+        {with: 'rimeward', short: 'new tiles beside: fists', reason: 'makes Rimeward strengthen its neighbours'}],
+      hitby: (c, to, dealt) => { if (dealt > 0) near(to).filter(k => T(k) && !mon(k) && (T(k).kind === 'heal' || T(k).kind === 'food')).forEach(k => { S().tiles[k] = null; c.emptied.push(k); }); },
     },
-    // damage -> B counts damaged (user)
-    icewall: {
-      name: 'Icewall', body: BODY,
-      text: 'Takes 1 less from each blow for every 2 times passed since it was last hit, up to 3; a blow takes at least 1.',
-      note: 'Hardens while left alone. Keep hitting it once you start.',
-      interacts: [],
-      tick: (c, i) => store(T(i), 6),
-      take: (at, d, src, t) => { const out = Math.max(1, d - Math.floor((t.n || 0) / 2)); t.n = 0; return out; },
+    // first_strike -> B fires when strikes (maker)
+    tusk: {
+      name: 'Tusk', body: BODY,
+      text: 'When the hero fights a monster with more hearts than his fists, that monster hits him once more.',
+      note: 'Makes hits in long fights. Kill it before fighting the big ones.',
+      interacts: [
+        {with: 'avalanche', short: 'hit: stores', reason: 'makes Avalanche hit harder'},
+        {with: 'shiver', short: 'hit: weaker fists', reason: 'makes Shiver lower the hero\'s fists'}],
+      step: (c, k, to) => { const t = S().tiles[to]; if (t && t.m && to !== k && t.life > E.fists()) E.strike(c, to, E.strengthOf(to)); },
     },
-    // first_strike -> B fires when strikes (user)
+    // play_card -> B fires when turn_end (maker, fuse)
     rime: {
       name: 'Rime', body: BODY,
-      text: 'Every 4th time passes, the hero\'s armor does not count until time passes again.',
-      note: 'Strips your armor with time. Fight just after it has struck.',
-      interacts: [],
-      tick: (c, i) => { if (T(i).age % 4 === 0) S().rime = Math.max(S().rime || 0, 2); },
+      text: 'Every 4 steps on the board, Rime hits the hero for its fists, and his armor does not count for that hit.',
+      note: 'Its fuse strikes through armor. Kill it before it runs out.',
+      interacts: [
+        {with: 'avalanche', short: 'hit: stores', reason: 'makes Avalanche hit harder'},
+        {with: 'shiver', short: 'hit: weaker fists', reason: 'makes Shiver lower the hero\'s fists'}],
+      tick: (c, i) => { if (T(i).age % 4 === 0) { const r = S().rime; S().rime = 1; E.strike(c, i, E.strengthOf(i)); S().rime = r; } },
     },
-    // keyword_action -> B counts dies of unit (user)
-    frostbite: {
-      name: 'Frostbite', body: BODY,
-      text: 'Stores 1 each time passes, up to 5; when it dies, the hero takes what it stored.',
-      note: 'Grows with time and hurts when it dies. Kill it early.',
+    // damage -> B counts damaged (user)
+    avalanche: {
+      name: 'Avalanche', body: BODY,
+      text: 'Stores 1 fist each time any monster hits the hero, up to 6; its own hit uses them all, and the store empties.',
+      note: 'Grows from hits and spends it in one blow. Fight it soon after it last hit.',
       interacts: [],
-      tick: (c, i) => store(T(i), 5),
-      die: (c, at, t) => E.direct(t.n || 0),
+      anyHit: (c, j, i, lost) => { if (lost > 0 && i !== j) store(T(j), 6); },
+      str: (i, s, t) => s + (t.n || 0),
+      hit: (c, i) => { T(i).n = 0; },
     },
     // give_keyword -> B counts killed of unit (user)
     shiver: {
       name: 'Shiver', body: BODY,
-      text: 'While Shiver stands, the hero has 1 fist less for every 3 times passed since his last kill, up to 2, but at least 1.',
-      note: 'Weakens you while you do not kill. Keep killing, or kill it.',
+      text: 'While Shiver stands, the hero has 1 fist less for every 3 hits he took since his last kill, up to 2 less, but at least 1.',
+      note: 'Weakens you while you are hit and do not kill. Keep killing, or kill it.',
       interacts: [],
-      tick: (c, i) => store(T(i), 6),
+      anyHit: (c, j, i, lost) => { if (lost > 0) store(T(j), 6); },
       any: (c, o, at, t, by) => { if (by === 'hero') T(o).n = 0; },
       fists: (f, j) => Math.max(1, f - Math.floor((T(j).n || 0) / 3)),
+    },
+    // damage -> B counts damaged of unit (user)
+    icewall: {
+      name: 'Icewall', body: BODY,
+      text: 'Takes 1 less from a blow for every 2 monsters put onto the board since it was last hit, up to 3 less; a blow takes at least 1.',
+      note: 'Hardens while the board refills. Keep hitting it once you start.',
+      interacts: [],
+      made: (c, o) => store(T(o), 6),
+      take: (at, d, src, t) => { const out = Math.max(1, d - Math.floor((t.n || 0) / 2)); t.n = 0; return out; },
+    },
+    // keyword_action -> B counts dies of unit (user)
+    frostbite: {
+      name: 'Frostbite', body: BODY,
+      text: 'Stores 1 each time a monster is put onto the board, up to 5; when it dies, the hero takes what it stored.',
+      note: 'Grows as the board refills and hurts when it dies. Kill it early.',
+      interacts: [],
+      made: (c, o) => store(T(o), 5),
+      die: (c, at, t) => E.direct(t.n || 0),
     },
     // summon -> B counts damaged of unit (user)
     mammoth: {
       name: 'Mammoth', body: BODY,
-      text: 'Every 3rd time passes, Mammoth gains 1 fist and 1 heart.',
+      text: 'For every 3 monsters put onto the board, Mammoth gains 1 fist and 1 heart.',
       note: 'Grows slowly but on both sides. Kill it early.',
       interacts: [],
-      tick: (c, i) => { if (T(i).age % 3 === 0) { const t = T(i); t.sb++; t.mx++; t.life++; } },
+      made: (c, o) => { const t = T(o); t.n = (t.n || 0) + 1; if (t.n % 3 === 0) { t.sb++; t.mx++; t.life++; } },
     },
     // create -> B counts stat_changed of unit (user)
     rimeward: {
       name: 'Rimeward', body: BODY,
-      text: 'Each monster touching Rimeward has 1 more fist for every 2 times passed since the hero last hit one of them, up to 3.',
+      text: 'Each monster touching Rimeward has 1 more fist for every monster put onto a tile touching Rimeward since the hero last hit one of them, up to 3.',
       note: 'Strengthens its neighbours while you leave them. Fight beside it or kill it.',
       interacts: [],
-      tick: (c, i) => store(T(i), 6),
+      made: (c, o, at) => { if (near(o).includes(at)) store(T(o), 3); },
       nearHit: (c, o) => { T(o).n = 0; },
-      aura: (i, o) => Math.floor((T(o).n || 0) / 2),
-    },
-    // excess_damage -> B counts damaged of unit (user)
-    floe: {
-      name: 'Floe', body: BODY,
-      text: 'Every 2nd time passes while the hero stands in Floe\'s row or column, Floe gains 1 fist.',
-      note: 'Grows while you stay in its lines. Kill it or leave its row and column.',
-      interacts: [],
-      tick: (c, i) => { if (T(i).age % 2 === 0 && lines(i).includes(S().hero)) T(i).sb++; },
+      aura: (i, o) => T(o).n || 0,
     },
   };
 };

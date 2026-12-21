@@ -42,7 +42,7 @@ Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, 
 Heroes win 55 to 75% (200 games each; Thieves 55%, Frostborn 75%).
 
 All 11 families are built the currency way in `tools/lab/families/` with records in `units/<family>.family.md` (Owner yes given); none is in the page yet.
-- Thieves harm is 7%, below the 10% aim; Frostborn synergy is just above 0.
+- Thieves harm is 8%, below the 10% aim. No unit uses time passing except one fuse in Menders, Ascendants, Reedstalkers, Frostborn and Growers.
 - The rule "a unit never depends on what another unit remembers" waits for his "Owner approved" before it goes into `docs/design-rules.md`.
 
 ## Task list
