@@ -35,14 +35,12 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 `python3 tools/harness.py flows`. A page address with `?seed=` repeats a game, `?board=` sets a scene. `python3 tools/balance.py 400` plays whole games.
 
 ## Now
-Monster families: the owner's list in `enemy-item-options.md`, 3 units per family (Ascendants out, Reedstalkers none) and 11 neutral units; not in the page or the lab yet. The page still plays the old Legion units (drummer, bearer, skirmisher, quartermaster, boss).
-Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, Rotborn, Reedstalkers, Devourers); each starts with his own fists, life and armor; fists, life, armor stop at 10. Menders heal 3 hearts with the button. Powder keg, dynamite, knife, lightning and fireball take 3 hearts; a fireball sits on an edge tile and hits its whole line; knives and fireballs spawn pointing at a monster when they can. Active reset (shrine) chance 2%. Starts (fists/life/armor): Frostborn 3/6/5, Arcanists 3/8/5, Menders 3/4/4, Legion 3/6/6, Bastion 3/3/3, Collision 3/8/7, Thieves 3/6/5, Rotborn 3/3/3, Reedstalkers 3/5/4, Devourers 3/8/7. Win rates, 100 games each, dedicated players: Frostborn 73, Arcanists 71, Menders 69, Legion 72, Bastion 83, Collision 69, Thieves 56, Rotborn 95, Reedstalkers 76, Devourers 71.
+Monster families: the owner's list in `enemy-item-options.md`, 3 units per family (Ascendants out, Reedstalkers none) and 11 neutral units, coded in `tools/lab/families/` and labbed (records in `units/<family>.family.md`); not in the page yet. The page still plays the old Legion units (drummer, bearer, skirmisher, quartermaster, boss). Only the hero's own kills count toward the boss (lab).
+Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, Rotborn, Reedstalkers, Devourers); starts in `heroes.md`.
 
 ## Open
-Heroes win 55 to 75% (200 games each; Thieves 55%, Frostborn 75%).
-
-The 10-unit families in `tools/lab/families/` and `units/<family>.family.md` are from before the owner's list and are replaced by it.
-- The rule "a unit never depends on what another unit remembers" waits for his "Owner approved" before it goes into `docs/design-rules.md`.
+Unit harm and synergy are to be talked through with the owner before the units go into the page.
+The engine in `tools/lab/engine.js` still holds the old units' named rules (scribe, apprentice, bellringer and others); they go when the page gets the new units.
 
 ## Task list
 

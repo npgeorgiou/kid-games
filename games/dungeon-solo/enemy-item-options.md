@@ -25,7 +25,7 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 17. A tile may copy the ability of a touching tile. (owner)
 18. A tile may have an age (the steps it has stood on the board) and a fuse (a number of steps, then it acts). (owner)
 19. Not allowed: previewing or picking the refill, moving or pushing tiles, a ground or terrain layer (the board holds only tiles), stealing gold or items, tiles that close or open the hero's item slots, one tile carried by another, stopping the hero from stepping on a tile, filler tiles that do nothing. Exception: Shuffler moves tiles. (owner)
-20. Time passes with every step of the hero; a kill is not a step, the step happens after the kill. A unit may act each time time passes. (owner)
+20. Only the hero's own kills (his blow, his tiles, his button) count toward the boss. Time passes with every step of the hero; a kill is not a step, the step happens after the kill. A unit may act each time time passes. (owner)
 21. Empty tiles are rest ground tiles: a unit that puts units "on empty tiles" uses them. (owner)
 22. A monster has no armor or defence; wherever the owner's list says a monster gains defence, it gains life. (owner)
 
@@ -47,53 +47,53 @@ Theme is one short line that helps build units; a phrase that builds nothing is 
 | Growers | Walls that grow. | They are safe together and grow when left: you must split them apart or hit what stands alone, and you feel punished for waiting. |
 
 
-Ascendants are out (owner). Reedstalkers have no units (owner). Units of the owner's list; names given by Claude, numbers marked open are set by the lab. Each boss is a passive that works with any remaining unit of its family (rule 10).
+Ascendants are out (owner). Reedstalkers have no units (owner). Units of the owner's list; names given by Claude; strength and life the owner did not give are set by the lab. Healing and armor tiles are small and big healing (food, heal) and small and big armor (cloak, armor). Thorn's 2 is set for now; tests decide. Each boss is a passive that works with any remaining unit of its family (rule 10).
 
 | Family | Unit | What it does |
 |---|---|---|
 | Arcanists | Mirror | Has the abilities of all monsters touching it. |
-| Arcanists | Mage | Each time time passes, hits the hero for 1 from anywhere (picture: a magic thing thrown). |
+| Arcanists | Mage | Each time time passes, it hits the hero for 1 from anywhere. |
 | Arcanists | Imp | Gains 1 fist each time the hero is hit. |
 | Bastion | Retort | When the hero's blow leaves Retort alive, it hits him once more. |
 | Bastion | Rampart | Each time time passes, every monster gains 1 life. |
-| Bastion | Guard | Must be hit first (taunt, rule 15). |
-| Collision | Cornerer | Appears only on corners. While two Cornerers make a line (an edge with one tile between them), each step of the hero into or out of the tile between them hits him for the fists of one of them (open: which one). Picture: laser towers. |
-| Collision | Crusher | +3 fists and +3 life while on the middle tile. |
-| Collision | Shuffler | Swaps 2 tiles that are not the hero and not itself, in the worst way for the hero (open: what worst means). |
+| Bastion | Guard | A hero touching a Guard must hit a Guard first. |
+| Collision | Cornerer | Appears only on corners. While two Cornerers make a line along an edge, each step of the hero into or out of the tile between them hits him for the fists of one of them. |
+| Collision | Crusher | +3 fists and +3 life while it stands on the middle tile. |
+| Collision | Shuffler | Each time time passes, it swaps two touching tiles (not the hero, not itself) in the way that is worst for the hero. |
 | Frostborn | Frost Warden | While it stands, the hero's active item cannot be used. |
 | Frostborn | Chill | While it stands, the hero has 1 fist less. |
 | Frostborn | Glacier | Heals 1 life each time time passes. |
-| Growers | Sprout | 2 fists, 2 life. When it dies it leaves an apple, which gives the hero 1 heart. |
-| Growers | Gardener | Each time time passes, a tile that is good for the hero becomes a Sprout (open: which tiles are good). |
+| Growers | Sprout | When it dies it leaves an apple, which gives the hero 1 heart; killed by the hero's blow, the apple appears on the tile he just left. |
+| Growers | Gardener | Each time time passes, one tile that is good for the hero becomes a Sprout. |
 | Growers | Root | Each time time passes, the monsters touching it, and all monsters joined to them, gain +1 fist and +1 life. |
-| Legion | Recruiter | While it stands, every refilled tile is a Legion unit (rule 13). |
+| Legion | Recruiter | While it stands, every refilled tile is a Legion unit. |
 | Legion | Phalanx | +1 fist and +1 life for each monster in its row and column. |
 | Legion | Banner | Gives +1 life to the monsters touching it. |
-| Menders | Sticker | Each time time passes, gives 1 life to the monster with the least life. |
-| Menders | Leech | While it touches the hero, drains 1 heart from him (open: how often). |
-| Menders | Poisoner | While it stands, every food tile is poison. |
+| Menders | Sticker | Each time time passes, the monster with the least life gains 1 life. |
+| Menders | Leech | Once each step while it touches the hero, he loses 1 heart. |
+| Menders | Poisoner | While it stands, small and big healing tiles are poison. |
 | Rotborn | Ghoul | Gains 1 life each time a monster dies. |
-| Rotborn | Bloat | Has a fuse of 3 steps; then it bursts and hits every tile of the board for 1, the hero included, and dies. It kills Maggots, so Ghouls grow. |
+| Rotborn | Bloat | After 3 steps it bursts: every tile, the hero included, is hit for 1, and it dies. |
 | Rotborn | Maggot | 1 fist, 1 life. |
-| Thieves | Saboteur | When the hero uses a tile that hurts monsters, it hurts him too (open: how much). |
-| Thieves | Hoarder | Appears only while a gold tile is on the board. Each time time passes, adds 1 gold to a gold tile and gains +1 fist and +1 life; stops when no gold tile is left. |
-| Thieves | Smuggler | While it stands, no refilled tile is a healing or armor tile (rule 13). |
+| Thieves | Saboteur | While it stands, a tile that hurts monsters hurts the hero too, by its own damage. |
+| Thieves | Hoarder | Appears only while a gold tile is on the board. Each time time passes while one is, it adds 1 gold to a gold tile and gains +1 fist and +1 life. |
+| Thieves | Smuggler | While it stands, no refilled tile is a healing or armor tile. |
 
 Neutral units (owner); how they appear in levels is open.
 
 | Unit | What it does |
 |---|---|
 | Swarm | 0 fists, 1 life; +1 fist and +1 life for each other monster on the board. |
-| Wrecker | Destroys the healing and armor tiles touching it (open: what they become). |
+| Wrecker | Each time time passes, the healing and armor tiles touching it become rest ground. |
 | Stoneskin | Takes no damage from tiles. |
-| Spoiler | Food and armor tiles give 1 less. |
+| Spoiler | Small and big healing and armor tiles give 1 less. |
 | Vulture | Gains 1 fist each time another monster dies. |
-| Brood | Each time time passes, puts a 1 fist, 1 life unit on an empty tile (rule 21). |
+| Brood | Each time time passes, puts a unit of 1 fist and 1 life on a rest ground tile. |
 | Herald | Gains +1 fist and +1 life each time a unit appears on the board. |
-| Thorn | Hits the hero when he steps onto a tile touching it (open: how much). |
+| Thorn | Hits the hero for 2 when he steps onto a tile touching it. |
 | Brute | Gains +1 fist and +1 life each time time passes. |
 | Hexer | While it stands, the hero's passive item does nothing. |
-| Devourer | Eats a touching unit and gains its life (open: when it eats). |
+| Devourer | Each time time passes, it eats the touching unit with the most life and gains its life. |
 
 ## Items
 
