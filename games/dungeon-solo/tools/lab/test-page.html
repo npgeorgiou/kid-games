@@ -19,6 +19,7 @@
   .tile { box-shadow: 0 3px 6px #0006; transition: filter .15s ease-out; }
   .ghost { position: absolute; z-index: 6; pointer-events: none; }
   .tile.doer { box-shadow: 0 0 0 6px #fff inset, 0 3px 6px #0006; }   /* the unit making the effect */
+  .tile.target { box-shadow: 0 0 0 6px #ff9a1f inset, 0 3px 6px #0006; }   /* the tiles it acts on */
   .tile.can { cursor: pointer; }
   #board.idle .tile:not(.can) { filter: saturate(0.35) brightness(0.8); }
   .tile.unknown { background: #2a2e37 !important; }
@@ -213,7 +214,7 @@ function play(name, i, scale = 1) { const s = STRIPS[name], [x, y] = centre(i), 
 function ghostOf(i) { const g = cells[i].cloneNode(true); g.classList.add('ghost'); g.classList.remove('can'); Object.assign(g.style, {left: cells[i].offsetLeft + 'px', top: cells[i].offsetTop + 'px', width: tileSize + 'px', height: tileSize + 'px'}); fxLayer().append(g); return g; }
 const offset = (from, to, k) => { const [x1, y1] = centre(from), [x2, y2] = centre(to); return `translate(${(x2 - x1) * k}px, ${(y2 - y1) * k}px)`; };
 function bump(from, to) { return cells[from].animate([{transform: 'none'}, {transform: offset(from, to, 0.28)}, {transform: 'none'}], {duration: 240, easing: 'ease-in-out'}).finished; }
-let busy = false, lastWay = null, stepKind = null, doing = -1;   // doing: the monster acting in its turn of time, marked with a border
+let busy = false, lastWay = null, stepKind = null;
 const NOTICE = 1000;   // a monster about to act is marked this long first; the hero's own moves and tiles play at once
 async function show(ev, before) {
   const S = ev.board;
@@ -249,20 +250,28 @@ async function show(ev, before) {
     }
   }
   drawBoard(S, ev.type === 'appear' ? lastWay : null, false, true);
-  if (doing >= 0) cells[doing].classList.add('doer');
   if (ev.type === 'appear') await wait(180);
 }
+// the events in runs by who does them: a monster's run in its turn of time, or the hero's (doer -1)
+function turns(events) { const out = []; for (const ev of events) { const doer = ev.turn ? ev.by : -1, last = out[out.length - 1]; if (last && last.doer === doer) last.events.push(ev); else out.push({doer, events: [ev]}); } return out; }
+// the tiles an event lands on
+function targetsOf(ev) {
+  const h = ev.board.hero;
+  return {hurt: [ev.at], die: [ev.at], mheal: [ev.at], grow: ev.at, swap: [ev.a, ev.b], struck: [h], hurtHero: [h], gain: [h], blast: [ev.at], burst: [...Array(9).keys()], move: [ev.to]}[ev.type] || [];
+}
+// the marks of a monster's run: white on it, orange on every tile its events land on
+const marksOf = turn => [[cells[turn.doer], 'doer'], ...[...new Set(turn.events.flatMap(targetsOf))].filter(j => j !== turn.doer).map(j => [cells[j], 'target'])];
 async function act(doIt) {
   if (busy) return;
   busy = true; hideTip(); lastWay = null; stepKind = null;
   const S = E.state(); let before = {...S, tiles: S.tiles.map(t => t && {...t})}; S.log = []; doIt();
   const events = S.log; S.log = null; drawBoard(before, null, false, true);
-  for (const ev of events) {
-    const doer = ev.turn ? ev.by : -1;
-    if (doer !== doing) { if (doing >= 0) cells[doing].classList.remove('doer'); doing = doer; if (doer >= 0) { cells[doer].classList.add('doer'); await wait(NOTICE); } }
-    await show(ev, before); before = ev.board;
+  for (const turn of turns(events)) {   // a monster's turn: it and the tiles it acts on are marked first, then its events play
+    let unmark = () => {};
+    if (turn.doer >= 0) { unmark = FX.mark(marksOf(turn)); await wait(NOTICE); }
+    for (const ev of turn.events) { await show(ev, before); before = ev.board; if (turn.doer >= 0) FX.mark(marksOf(turn)); }   // a redrawn board loses the marks: put them back while the run lasts
+    unmark();
   }
-  if (doing >= 0) cells[doing].classList.remove('doer'); doing = -1;
   busy = false; drawAll(null); after();
 }
 function layout() {

@@ -9,6 +9,6 @@ Sprite sheets of effects (hits, bursts, sparkles, smoke, slashes), for any game.
 | `bullets-24/part-<n><a-c>.png` | Bullet sheets, frames 24 x 24 |
 | `fire-bullets-16/sheet-<nn>.png` | Fire bullet sheets, frames 16 x 16 |
 | `strip.py` | Cuts one colour row of an effect into a strip: `python3 tools/particle-effects/strip.py 1227 7 out.png` |
-| `fx.js` | Plays a strip once at a point of a page: `FX.play(parent, src, frames, x, y, size, ms)` |
+| `fx.js` | Plays a strip once at a point of a page: `FX.play(parent, src, frames, x, y, size, ms)`; marks who acts and on what before an effect: `FX.mark([[element, class], ...])` returns the unmark function |
 
 A one-file game embeds its strips as data URIs and inlines `fx.js`.
