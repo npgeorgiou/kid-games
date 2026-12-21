@@ -406,6 +406,8 @@ function made(c, at) { if (!isMonster(at)) return; hook(at, 'start', at); for (c
 function put(c, at, kind) { if (S.sim || S.tiles[at]) return; const k = c.emptied.indexOf(at); if (k >= 0) c.emptied.splice(k, 1); S.tiles[at] = tile(kind, at); made(c, at); return S.tiles[at]; }
 function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && passiveOn() && t && t.kind === 'food' && near(S.hero).includes(at)) effect(newTurn(), t, at); }
 
+// the human test page: the player changes hero in the middle of a game; hearts, armor, gold and kills stay
+function switchHero(who) { HERO = HEROES[who].start; Object.assign(S, {who, used: false, armed: false, aim: false, rampage: false, swapFrom: null}); }
 function targets() {
   const h = S.hero, all = [...Array(9).keys()].filter(i => S.tiles[i]);
   if (S.rampage) return near(h).filter(isMonster);
@@ -494,5 +496,5 @@ function play(who, seed, config, depth = 2) {
 }
 const api = module.exports = {HEROES, start, scene, step, press, fire, targets, near, play, options, pick, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
 
-Object.assign(api, {rnd2: () => rnd2(), made, settle, wound1, ODDS, SUPPLIES, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
+Object.assign(api, {switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), made, settle, wound1, ODDS, SUPPLIES, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
 X = require('./ideas.js')(api);

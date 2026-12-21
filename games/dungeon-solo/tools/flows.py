@@ -286,7 +286,28 @@ def f_looking(br):   # abilities and items are one column left of the board; the
     report(tip is not None and tip['name'] == 'Healing' and tip['arrows'] == [], 'mouse over a healing tile: what it does', str(tip))
     q.mouse.move(5, 5); report(look(q)['tip'] is None and not q.errors, 'mouse away: nothing shown'); q.close()
 
-FLOWS = {'looking': f_looking, 'hero_tile': f_hero_tile, 'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes}
+def f_test_page(br):   # the human test page: levels easiest first, playing by taps, a unit's life changed on the board at once, the export holds every level
+    q = br.new_page(viewport=SCREEN); errors = []; q.on('pageerror', lambda e: errors.append(str(e)))
+    q.goto((GAME.parent / 'test.html').as_uri())
+    levels = q.locator('#top button').all_inner_texts()
+    report(levels[0] == '1 Collision' and levels[9] == '10 Menders', 'levels from easiest to hardest', str(levels[:10]))
+    q.locator('#top button', has_text='Rotborn').first.click()
+    moves = 0
+    for _ in range(30):
+        if q.locator('#end').is_visible() or not q.locator('.tile.can').count(): break
+        q.locator('.tile.can').first.click(); moves += 1
+    report(moves > 0 and not errors, 'taps play the game', '%d moves %s' % (moves, errors[:1]))
+    (q.locator('#again') if q.locator('#end').is_visible() else q.locator('#top button', has_text='Replay')).click()
+    ghouls = lambda: [int(t) for t in q.locator('.tile.monster:has(.name:text-is("Ghoul")) .tr').all_inner_texts()]
+    before = ghouls(); q.locator('#units tr', has_text='Ghoul').locator('.step', has_text='Life').locator('button', has_text='+').click()
+    report([n + 1 for n in before] == ghouls(), 'more life for Ghoul reaches the Ghouls on the board', '%s -> %s' % (before, ghouls()))
+    q.locator('#top button', has_text='Menders').nth(1).click(); hero = q.locator('#hero b').inner_text()
+    report(hero == 'Menders', 'the hero changes in the middle of a game', hero)
+    q.locator('#exportBtn').click(); text = q.locator('#export').input_value()
+    report(text.count('"life"') == 39 and '"ghoul":{"life":4' in text, 'export holds every unit of every level', text[:80])
+    q.close()
+
+FLOWS = {'looking': f_looking, 'hero_tile': f_hero_tile, 'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes, 'test_page': f_test_page}
 def run(names=()):
     with sync_playwright() as p:
         br = p.chromium.launch()

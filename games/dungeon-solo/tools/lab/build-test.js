@@ -1,0 +1,52 @@
+'use strict';
+// Builds ../../test.html, the human test page: the lab engine and the families in one offline file.
+// 1. The files are packed the CommonJS-bundle way (each file a function of module, exports, require); fs, path and vm get small stand-ins.
+// 2. The levels are the families, easiest first by their lab team harm (families/<family>.lab.json).
+// 3. Each unit's picture is an SVG from tools/icons/game-icon-pack.
+const fs = require('fs'), path = require('path');
+const LAB = __dirname, GAME = path.join(LAB, '..', '..'), ICONS = path.join(GAME, '..', '..', 'tools', 'icons', 'game-icon-pack', 'no-padding');
+const PICTURES = {   // unit or tile -> icon
+  mirror: 'mirror', mage: 'wand', imp: 'demon', retort: 'hit-effect', rampart: 'tower', guard: 'shield', cornerer: 'corner', crusher: 'hammer', shuffler: 'change',
+  warden: 'snowflake', chill: 'temperature-down', glacier: 'mountain', sprout: 'bamboo-shoots', gardener: 'shovel', root: 'branch', recruiter: 'bullhorn', phalanx: 'spear', banner: 'flag',
+  sticker: 'medical-kit', leech: 'heart-break', poisoner: 'potion-02', ghoul: 'ghost', bloat: 'bomb', maggot: 'bug', saboteur: 'dagger', hoarder: 'ingot', smuggler: 'backpack',
+  swarm: 'user-group', wrecker: 'pickaxe', stoneskin: 'stone', spoiler: 'trash', vulture: 'bone', brood: 'jellyfish', herald: 'horn', thorn: 'cactus', brute: 'mace', hexer: 'crystal-ball',
+  devourer: 'wolf', spite: 'fire', broodling: 'rabbit', boss: 'boss', hero: 'character', fist: 'sword', life: 'heart', shield: 'shield-02',
+  heal: 'potion', food: 'bread', armor: 'protect', cloak: 'coat', gold: 'coin', rest: 'rest', poison: 'skull', shrine: 'five-pointed-star', apple: 'apple',
+  keg: 'beer', fire: 'fire', bolt: 'lightning', knife: 'knife', dynamite: 'missile',
+};
+const find = (dir, name) => { for (const e of fs.readdirSync(dir, {withFileTypes: true})) { const p = path.join(dir, e.name); if (e.isDirectory()) { const r = find(p, name); if (r) return r; } else if (e.name === name + '.svg') return p; } };
+const svg = Object.fromEntries(Object.entries(PICTURES).map(([k, n]) => [k, fs.readFileSync(find(ICONS, n), 'utf8').trim().replace(/ width="24" height="24"/, '')]));
+const families = fs.readdirSync(path.join(LAB, 'families')).filter(f => f.endsWith('.js')).sort();
+const files = {'engine.js': 'engine.js', 'ideas.js': 'ideas.js'};
+for (const f of families) files['families/' + f] = 'families/' + f;
+const page = fs.readFileSync(path.join(GAME, 'dungeon-solo.html'), 'utf8');
+const numbers = page.slice(page.indexOf('// SECTION: NUMBERS'), page.indexOf('// SECTION: RULES')) + '// SECTION: RULES';
+const levels = families.map(f => f.slice(0, -3)).map(id => {
+  const lab = JSON.parse(fs.readFileSync(path.join(LAB, 'families', id + '.lab.json'), 'utf8'));
+  return {id, harm: lab.trios.reduce((n, t) => n + t.harm, 0) / lab.trios.length};
+}).sort((a, b) => a.harm - b.harm);
+const mods = Object.entries(files).map(([k, f]) => JSON.stringify(k) + ': function (module, exports, require, __dirname) {\n' + fs.readFileSync(path.join(LAB, f), 'utf8') + '\n}').join(',\n');
+const bundle = `const MODS = {${mods}};
+const PAGE_NUMBERS = ${JSON.stringify(numbers)}, FAMILY_FILES = ${JSON.stringify(families)};
+const SHIMS = {
+  fs: {readFileSync: () => PAGE_NUMBERS, readdirSync: () => FAMILY_FILES},
+  path: {join: (...p) => p.filter(x => x !== '.' && x !== '..' && x !== '').join('/'), dirname: p => p},
+  vm: {createContext: o => o, runInContext: (code, ctx) => new Function(...Object.keys(ctx), 'return eval(arguments[arguments.length - 1])')(...Object.values(ctx), code)},
+};
+const CACHE = {};
+function load(name, dir) {
+  if (SHIMS[name]) return SHIMS[name];
+  let key = name.replace(/^\\.\\//, '').replace(/^\\//, ''); if (!key.endsWith('.js')) key += '.js';
+  key = key.replace(/^.*?(families\\/)/, '$1'); if (!MODS[key]) key = key.split('/').pop();
+  if (CACHE[key]) return CACHE[key].exports;
+  const module = CACHE[key] = {exports: {}};
+  MODS[key](module, module.exports, n => load(n), '');
+  return module.exports;
+}
+const E = load('engine.js');`;
+let html = fs.readFileSync(path.join(LAB, 'test-page.html'), 'utf8');
+html = html.replace('/*BUNDLE*/', () => bundle.replace(/<\/script/gi, '<\\/script'))
+  .replace('/*LEVELS*/', () => JSON.stringify(levels.map(l => l.id)))
+  .replace('/*PICTURES*/', () => JSON.stringify(svg));
+fs.writeFileSync(path.join(GAME, 'test.html'), html);
+console.log('test.html:', levels.map(l => l.id + ' ' + Math.round(l.harm * 100)).join(', '));

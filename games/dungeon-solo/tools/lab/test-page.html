@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dungeon solo: test version</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1f2229; color: #eee; font: 18px/1.3 system-ui, sans-serif; overflow: hidden; user-select: none; }
+  button { font: inherit; color: inherit; background: #3a3f4b; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+  button:focus { outline: none; }
+  button.on { background: #c98a1a; color: #111; }
+  #top { display: flex; gap: 8px; padding: 10px 16px; flex-wrap: wrap; align-items: center; }
+  #top .label { opacity: .6; margin: 0 4px 0 12px; }
+  #main { display: flex; gap: 24px; padding: 6px 16px; }
+  #board { display: grid; grid-template-columns: repeat(3, 230px); grid-template-rows: repeat(3, 230px); gap: 10px; }
+  .tile { position: relative; background: #2d313b; border-radius: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .tile svg { width: 110px; height: 110px; }
+  .tile.monster { background: #4a2f33; } .tile.monster svg { color: #ff9a8a; }
+  .tile.boss { background: #5a2440; } .tile.good svg { color: #8fe08a; } .tile.bad svg { color: #c8a0ff; } .tile.plain svg { color: #9aa3b5; }
+  .tile.hero { background: #23435a; } .tile.hero svg { color: #9fd6ff; }
+  .tile.can { box-shadow: 0 0 0 5px #e8c35a inset; }
+  .badge { position: absolute; display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 26px; }
+  .badge svg { width: 26px; height: 26px; }
+  .tl { top: 10px; left: 14px; color: #ff8a7a; } .tr { top: 10px; right: 14px; color: #8fe08a; } .bl { bottom: 10px; left: 14px; color: #bbb; font-size: 20px; } .br { bottom: 10px; right: 14px; color: #9fd6ff; }
+  .name { position: absolute; bottom: 10px; width: 100%; text-align: center; font-size: 17px; opacity: .85; }
+  #side { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  #hero { display: flex; gap: 22px; align-items: center; font-size: 24px; }
+  #hero .stat { display: flex; align-items: center; gap: 6px; } #hero svg { width: 28px; height: 28px; }
+  #units { overflow: auto; max-height: 610px; scrollbar-width: none; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 5px 8px; border-bottom: 1px solid #333; vertical-align: middle; }
+  td.icon svg { width: 40px; height: 40px; color: #ff9a8a; }
+  td.text { font-size: 15px; opacity: .8; }
+  .step { display: flex; align-items: center; gap: 6px; white-space: nowrap; } .step button { padding: 4px 12px; } .step b { min-width: 28px; text-align: center; }
+  #export { width: 100%; height: 70px; background: #15171c; color: #ddd; border: 0; border-radius: 8px; font: 13px monospace; resize: none; }
+  #end { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 20px; font-size: 48px; }
+  #end div { display: flex; gap: 16px; }
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="main"><div id="board"></div><div id="side"><div id="hero"></div><div id="units"></div><div><button id="exportBtn">Export</button> <span id="copied"></span></div><textarea id="export" readonly></textarea></div></div>
+<div id="end"><span id="endText"></span><div><button id="again">Replay</button><button id="next">Next level</button></div></div>
+<script>
+'use strict';
+/*BUNDLE*/
+// The human test page.
+// 1. A game is the lab engine's game: a level is one family (the neutrals are one level), the hero is picked and can be changed at any time.
+// 2. The player edits each unit's life, fists and share of the new monsters while playing; a change reaches the monsters on the board at once and every new one.
+// 3. Export writes all the numbers as JSON for Claude.
+const LEVELS = /*LEVELS*/, PIC = /*PICTURES*/;
+const X = E.X(), DEFAULT = {life: 3, str: 2};
+const GOOD = ['heal', 'food', 'armor', 'cloak', 'gold', 'shrine', 'apple', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
+const unitsOf = fam => Object.keys(X).filter(k => X[k].fam === fam);
+let saved = {}; try { saved = JSON.parse(localStorage.getItem('dungeon-test-units') || '{}'); } catch (e) {}
+const tune = {};   // unit -> {life, str, share}
+for (const [k, u] of Object.entries(X)) tune[k] = Object.assign({life: (u.body || DEFAULT).life, str: (u.body || DEFAULT).str, share: 1}, saved[k]);
+let level = LEVELS[0], hero = Object.keys(E.HEROES)[0], cfg;
+const title = s => s[0].toUpperCase() + s.slice(1);
+const el = (tag, attrs = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, attrs); kids.forEach(k => e.append(k)); return e; };
+const icon = k => { const s = el('span'); s.innerHTML = PIC[k] || PIC.boss; return s.firstChild; };
+
+function begin() {
+  const ids = unitsOf(level);
+  cfg = {pool: ids, vanilla: false, body: DEFAULT, bodies: {}, odds: {}};
+  ids.forEach(k => { cfg.bodies[k] = {life: tune[k].life, str: tune[k].str}; cfg.odds[k] = tune[k].share; });
+  E.start(hero, Math.random() * 1e9 | 0, cfg);
+  document.getElementById('end').style.display = 'none';
+  draw();
+}
+function store() { try { localStorage.setItem('dungeon-test-units', JSON.stringify(tune)); } catch (e) {} }
+function change(k, what, d) {
+  const t = tune[k], min = what === 'str' ? 0 : what === 'share' ? 0 : 1;
+  if (t[what] + d < min) return;
+  t[what] += d; store();
+  if (cfg.bodies[k]) { cfg.bodies[k] = {life: t.life, str: t.str}; cfg.odds[k] = t.share; }
+  const S = E.state();
+  if (what !== 'share') S.tiles.forEach(m => { if (m && m.m && m.kind === k) { if (what === 'life') { m.life = Math.max(1, m.life + d); m.mx = Math.max(1, m.mx + d); } else m.str = Math.max(0, m.str + d); } });
+  draw();
+}
+
+function drawTop() {
+  const top = document.getElementById('top'); top.innerHTML = '';
+  top.append(el('span', {className: 'label', textContent: 'Level'}));
+  LEVELS.forEach((f, n) => top.append(el('button', {className: f === level ? 'on' : '', textContent: (n + 1) + ' ' + title(f), onclick: () => { level = f; begin(); }})));
+  top.append(el('button', {textContent: 'Replay', onclick: begin}));
+  top.append(el('span', {className: 'label', textContent: 'Hero'}));
+  Object.entries(E.HEROES).forEach(([k, h]) => top.append(el('button', {className: k === hero ? 'on' : '', textContent: h.name, onclick: () => { hero = k; E.switchHero(k); draw(); }})));
+}
+function drawBoard() {
+  const S = E.state(), board = document.getElementById('board'); board.innerHTML = '';
+  const aiming = S.aim || S.rampage, can = aiming ? E.targets() : E.near(S.hero).filter(E.legal);
+  for (let i = 0; i < 9; i++) {
+    const t = S.tiles[i], d = el('div', {className: 'tile'});
+    if (i === S.hero) {
+      d.classList.add('hero'); d.append(icon('hero'));
+    } else if (t && t.m) {
+      d.classList.add(t.kind === 'boss' ? 'boss' : 'monster'); d.append(icon(t.kind));
+      d.append(el('span', {className: 'badge tl'}, [icon('fist'), String(E.strengthOf(i))]), el('span', {className: 'badge tr'}, [icon('life'), String(t.life)]));
+      if (t.kind === 'bloat') d.append(el('span', {className: 'badge bl', textContent: 'fuse ' + t.f + '/3'}));
+      d.append(el('span', {className: 'name', textContent: X[t.kind] ? X[t.kind].name : title(t.kind)}));
+    } else if (t) {
+      d.classList.add(t.kind === 'poison' ? 'bad' : GOOD.includes(t.kind) ? 'good' : 'plain'); d.append(icon(t.kind));
+      const sup = E.SUPPLIES[t.kind], val = sup ? sup[1] : E.BLASTS[t.kind] || (t.kind === 'gold' ? 1 + (t.g || 0) : t.kind === 'apple' ? 1 : 0);
+      if (val) d.append(el('span', {className: 'badge br', textContent: String(val)}));
+      d.append(el('span', {className: 'name', textContent: title(t.kind)}));
+    }
+    if (can.includes(i) && S.state === 'play') { d.classList.add('can'); d.onclick = () => { if (aiming) E.fire(i); else E.step(i); after(); }; }
+    board.append(d);
+  }
+}
+function drawHero() {
+  const S = E.state(), H = E.HEROES[S.who], box = document.getElementById('hero'); box.innerHTML = '';
+  const stat = (k, v) => el('span', {className: 'stat'}, [icon(k), String(v)]);
+  box.append(el('b', {textContent: H.name}), stat('life', S.life), stat('shield', S.armor), stat('fist', E.fists()), stat('gold', S.gold), el('span', {textContent: 'kills ' + S.kills + '/' + E.KILLS_FOR_BOSS}));
+  const b = el('button', {className: S.aim || S.armed || S.rampage ? 'on' : '', textContent: S.used ? 'Button used' : 'Button', onclick: () => { E.press(); after(); }});
+  b.title = 'Passive: ' + H.passive + '\nButton: ' + H.active; box.append(b);
+}
+function drawUnits() {
+  const box = document.getElementById('units'); box.innerHTML = '';
+  const step = (k, what, label) => el('span', {className: 'step'}, [label + ' ', el('button', {textContent: '−', onclick: () => change(k, what, -1)}), el('b', {textContent: String(tune[k][what])}), el('button', {textContent: '+', onclick: () => change(k, what, 1)})]);
+  const rows = unitsOf(level).map(k => el('tr', {}, [el('td', {className: 'icon'}, [icon(k)]), el('td', {}, [el('b', {textContent: X[k].name}), el('div', {className: 'text', textContent: X[k].text})]),
+    el('td', {}, [step(k, 'life', 'Life')]), el('td', {}, [step(k, 'str', 'Fists')]), el('td', {}, [step(k, 'share', 'Share')])]));
+  box.append(el('table', {}, rows));
+}
+function draw() { drawTop(); drawBoard(); drawHero(); drawUnits(); }
+function after() {
+  const S = E.state(); draw();
+  if (S.state === 'play') return;
+  document.getElementById('endText').textContent = S.state === 'won' ? 'Level won' : 'The hero fell';
+  document.getElementById('next').style.display = S.state === 'won' && LEVELS.indexOf(level) < LEVELS.length - 1 ? '' : 'none';
+  document.getElementById('end').style.display = 'flex';
+}
+document.getElementById('again').onclick = begin;
+document.getElementById('next').onclick = () => { level = LEVELS[LEVELS.indexOf(level) + 1]; begin(); };
+document.getElementById('exportBtn').onclick = () => {
+  const out = {};
+  for (const f of LEVELS) out[f] = Object.fromEntries(unitsOf(f).map(k => [k, {life: tune[k].life, fists: tune[k].str, share: tune[k].share}]));
+  const text = JSON.stringify(out); document.getElementById('export').value = text;
+  navigator.clipboard && navigator.clipboard.writeText(text).then(() => { document.getElementById('copied').textContent = 'copied'; }, () => {});
+};
+begin();
+</script>
+</body>
+</html>
