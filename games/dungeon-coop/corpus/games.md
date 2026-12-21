@@ -104,7 +104,7 @@ Sources at the end. "Read" says how deep the reading went.
 - Passives by company: a shield each round while all three live; stronger when it is the last one; angry when a friend falls; gives everyone thorns when hit, and stronger thorns when it falls.
 - Pairs: one burns, another eats the burn for a bigger hit; one makes frostbite, another uses it; one monster wants a burning friend behind it.
 - Trumpeter: brings a fallen monster back, only when it is the last alive.
-- For us: with ranks and three enemies, "serves the one in front of it" is the cheapest way to make enemies a team, and pushing breaks it.
+- For us: with ranks and four enemies, "serves the one in front of it" is the cheapest way to make enemies a team, and pushing breaks it.
 
 ## Black Reliquary
 

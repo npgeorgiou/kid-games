@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# The soup of a family (step 2 of docs/design-rules.md, "Units, heroes and items"):
+# The soup of a family (step 2 of games/dungeon-solo/unit-design.md):
 #   python3 tools/soup/soup.py <family> <three-bases folder> [output file]      e.g. arcanists /path/to/three-bases games/dungeon-solo/units/arcanists-soup.md
 # Cards that carry the family's concepts, the library's card-to-card lines between them, and what is special to the family (lift against all lines), with real card texts.
 import collections, csv, gzip, os, re, shutil, sqlite3, subprocess, sys, tempfile

@@ -43,8 +43,9 @@ Two players share one screen. Each controls one hero of a party of two. The part
    - The scene is seen from the side, like a platformer. (owner; the exact look is open)
    - There is no stress mechanic.
    - In every round every character acts once, friendly and enemy.
-   - Every character has 3 abilities, enemies too.
-   - Characters stand in ranks, which are line positions. Every ability is tied to ranks: where the user must stand, and which ranks it can hit. The exact form is open.
+   - Every character has 3 abilities, enemies too, all used on its turn. No character has passives.
+   - Items are the passives. They raise a hero's basic numbers, such as damage, or give extra properties ("being moved makes you hit"), and they play with every part of a battle.
+   - Characters stand in ranks, which are line positions: 2 on the heroes' side, 4 on the enemies' side, and a fight starts with all 4 enemy places filled. Every ability is tied to ranks: where the user must stand, and which ranks it can hit. The exact form is open.
    - On its turn a hero uses an ability or moves rank freely.
    - Some abilities change ranks, of their own team (heroes or enemies) or of the opposite one. An ability can combine an action with changing ranks.
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
@@ -78,11 +79,9 @@ Two players share one screen. Each controls one hero of a party of two. The part
 
 None yet.
 
-## Heroes and enemies
+## Heroes, enemies and items
 
-None yet. They come from real cards of the Three Bases library, by `corpus/how-to-make-abilities.md`; ideas ready to pick from: `corpus/recipes.md`.
-
-Every ability is tied to ranks, and every character has something to do from every rank: an ability, or moving.
+None yet, and their design has not started. The way they are made: `unit-design.md`.
 
 Rules for the 3 abilities of a character (owner):
 1. The 3 abilities do different kinds of things (for example not all heal, not all strike).
@@ -96,15 +95,12 @@ Asked one at a time, in this order. "New" = Claude's suggestion, not decided.
 1. **Setting:** one Greek period and region. Everything seen in the game, and the research, waits for it.
 2. **The idea, the fantasy, the look and the Greek name.**
 3. **The heroes:** who they are, how many to choose from, and who plays the second one.
-4. **Ranks:** how many per side. New: 3, as Three Bases camps have 3 rows; for example one ability works only from rank 1 and hits enemy ranks 1 and 2, a second works from rank 3 and hits any rank, a third moves an ally one rank back. Three enemies fill 3 ranks, so helpers, small bodies and "one rank forward" then need a 4th rank or enemies in groups of two.
-5. **Moving in the line:** what happens when someone is pushed or moves into a taken rank (new: the two swap, as in Darkest Dungeon); whether the line closes up when one falls or a body keeps the rank; whether an enemy, like a hero, may move in place of using an ability; what lies on a rank, such as ice or fire, does to who stands there.
-6. **Abilities that work by themselves** ("when I am moved, I hit"): allowed or not, and how many of a character's 3. New: at most one, so there is always a choice to make.
-7. **Order in a round:** who acts first, and whether enemies show what they will do before the heroes act.
-8. **Which ideas** of `corpus/recipes.md` become heroes, enemies and the boss.
-9. **Loot:** what it is and what it is used for. New: gold, spent in town to upgrade a hero; items, carried by a hero during one expedition; potions, healing a hero during an expedition.
-10. **Exploring a room after a fight.** New: the room offers a few things (a chest, a trapped chest, a place to rest); the two players choose one together; each choice costs health or risk.
-11. **Town:** how heroes are upgraded.
-12. **The expedition:** how many rooms, and whether the players choose the next one.
-13. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
-14. **Showing health, loot and strength** without numerals.
-15. **How enemies look:** abstract and not frightening (design rules).
+4. **Moving in the line:** what happens when someone is pushed or moves into a taken rank (new: the two swap, as in Darkest Dungeon); whether the line closes up when one falls or a body keeps the place; whether an enemy, like a hero, may move in place of using an ability; what something left on a rank, such as ice or fire, does to who stands there.
+5. **Order in a round:** who acts first, and whether enemies show what they will do before the heroes act.
+6. **Loot:** what it is and what it is used for; how many items a hero carries, and whether he keeps them. New: gold, spent in town to upgrade a hero; potions, healing a hero during an expedition.
+7. **Exploring a room after a fight.** New: the room offers a few things (a chest, a trapped chest, a place to rest); the two players choose one together; each choice costs health or risk.
+8. **Town:** how heroes are upgraded.
+9. **The expedition:** how many rooms, and whether the players choose the next one.
+10. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
+11. **Showing health, loot and strength** without numerals.
+12. **How enemies look:** abstract and not frightening (design rules).

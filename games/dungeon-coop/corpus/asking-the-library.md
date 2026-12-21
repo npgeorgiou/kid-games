@@ -1,8 +1,6 @@
-# How an ability is made from the Three Bases library
+# Asking the card library
 
-This is this game's way of making heroes, enemies and items. The soup, the family rules and the lab in `docs/design-rules.md`, "Units, heroes and items", belong to dungeon-solo and do not bind this game (owner). From that section keep step 1: one sentence of what the hero or enemy should feel like, approved by the owner, before anything is made.
-
-Never from an idea in the head, never from a faction's description. Always from real cards that players put together.
+Step 3 of `../unit-design.md`: from real cards that players put together, never from an idea in the head or a faction's description.
 
 Proven = the library has a line from card A to card B (A does what B needs) and players keep both in the same real decks more often than chance. The library has 3,029 real decks and 375,932 lines.
 
@@ -29,19 +27,11 @@ Plain words work in `pairs`, `threes` and `cards`; the end of the `proven` answe
 | Two heroes or a group of enemies are put together | `around` the first one's cards: does a card of the other show up? |
 | Something tested is boring or too strong | `pairs` for what works against it |
 
-An ability is shown to the owner only with its cards beside it. One without cards is said to be mine.
+Before giving up on a group:
 
-## By hand
-
-8. Say each card in this game's words (`cards-in-our-words.md`, section 1). If a card loses its point, drop the group, not the point. Note which abilities are used and which work by themselves (`design.md`, open question 6).
-9. Give ranks: the set-up works from where the hero is safe, the pay-off from where it is not, so the group makes him move. If a card pushes, pulls or swaps, that is the move.
-10. Take one ability away: do the other two lose something? If not, it is not a group.
-11. Two heroes: hero A's set-up must be readable by hero B's pay-off. Look with `around` on A's first card. The library links only cards of one game: a pair of heroes from two games is a guess, and said to be one.
-12. Enemies: the group is three enemies, one card each, and that card is each one's first ability. The second is a card proven with the first (`around` it). The third is what it does from the wrong rank: a weak hit that steps toward its home rank (`enemies.md`, section 1). Worked example: `recipes.md`, group D.
-13. A boss: one rule about ranks (`enemies.md`, section 4), then three abilities that serve it, asked for like any others. An item: one card, by `cards` or `around` a card of the hero who will carry it.
-14. Faction: name the one whose parts (`cards-in-our-words.md`, section 5) hold at least two of the three abilities; the rest is said to be from outside it.
-15. Check the three rules of `design.md`, "Heroes and enemies", one by one. A group whose abilities all do the same kind of thing (all hurt, all heal) is changed: keep two, ask `around` for the third.
-
-A group keeps its evidence in the design doc: the cards, the game, how many decks. Ranks and numbers are ours and get tested.
+- Say each card in this game's words (`cards-in-our-words.md`, section 1). If a card loses its point, drop the group, not the point.
+- A second hero, or the enemies beside this one: `around` the first one's cards. The library links only cards of one game: a pair from two games is a guess, and said to be one.
+- An item: `cards` for the thing it should do, or `around` a card of the hero who will carry it. Cards that work by themselves are items first.
+- Keep the evidence: the cards, the game, how many decks. Ranks and numbers are ours and get tested.
 
 What it cannot tell: whether it is fun here, and how strong it should be. Into the Breach, Monster Train and Inscryption have under 50 decks each, so their pushes and front/back units show up less than they deserve; read those games' cards directly for moving: `cards push --game into_the_breach --all` (also `monster_train`, `inscryption`).

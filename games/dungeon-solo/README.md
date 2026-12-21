@@ -15,6 +15,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `test.html` | The human test version: the owner's families as levels (easiest first), any hero, changeable mid-game; each unit's life, fists and share editable while playing, exported as JSON. Built by `node tools/lab/build-test.js` from `tools/lab/test-page.html`, the lab engine, the families and the effect strips in `tools/lab/fx/` (cut by `tools/particle-effects/strip.py`); rebuild after any family or engine change |
 | `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |
 | `inspiration.md` | The games this one takes after: loop, mechanics, heroes, enemies, tiles, compared |
+| `unit-design.md` | How a family, hero or item is made here, step by step |
 | `WARNINGS.md` | Traps as instructions |
 | `tiles.md` | Tiles from other games, and whether each fits ours |
 | `tools/simulate.py` | Test games for one unit on the game's own rules; prints the lines of its record |

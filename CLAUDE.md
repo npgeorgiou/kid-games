@@ -12,7 +12,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 | Sounds and music | `docs/sounds.md` |
 | Writing game code (tech, graphics speed, shared code, physics) | `docs/tech.md` |
 | Designing a new game, or changing a game's rules | `docs/design-rules.md`, all of it; then its Design process, every step in order |
-| Making a unit, enemy family, hero or item | `docs/design-rules.md`, "Units, heroes and items" |
+| Making a unit, enemy, hero or item | The game's `unit-design.md` |
 | Taking mechanics from Three Bases (abilities of heroes, enemies, tiles, items) | `docs/three-bases-source.md` |
 | Button icons | `tools/icons/README.md` (icons come only from its packs) |
 | Visual effects (hits, bursts, sparkles) | `tools/particle-effects/README.md` |
@@ -60,8 +60,8 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - English, game terms only (pieces, hand, button, map, what he sees), never code names.
 - Finish in the same reply: when you find why your own proposal is wrong, send the fixed proposal with it, not the analysis alone. Never make him send another message for work you could already do; send results, not findings or reasoning.
 - Before sending, cut: any sentence about your own process, mistakes or checks; any question you can decide yourself (decide, state it in a line); anything past what he asked. Lists and chains in his notation, one line per item.
-- A chat that makes, replaces or tests units is a design chat: no step of the process is skipped because a tool or count asks for it. Units are judged as a family team, never one by one.
-- Designing monsters, heroes or items: read `docs/design-rules.md` "Units, heroes and items" first and follow it step by step, in this chat, with no design agents. Before building any unit, make the family's soup with `python3 tools/soup/soup.py <family> <the Three Bases folder> games/<game>/units/<family>-soup.md` (step 2 of the process); a family is 3 units that interact, and the lab finds their strongest interactions.
+- A chat that makes, replaces or tests units is a design chat: no step of the process is skipped because a tool or count asks for it.
+- Designing monsters, heroes or items: read the game's `unit-design.md` first and follow it step by step, in this chat, with no design agents.
 - Always say whether you pushed.
 - Short: one line per item (what changed, the answer, or the question). No causes, explanations, logs, recaps or offers unless he asks. Answer every point of his message, in his numbering, each in a line.
 - Silent while working: nothing between his message and the end except answers to his questions and a question that blocks the work.

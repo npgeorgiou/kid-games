@@ -9,14 +9,16 @@ Library: 8,322 cards of 10 games and their card-to-card lines, plus the owner's 
 | row, lane, column | rank |
 | adjacent, supported ally, the one to my right | the friend: in a party of two, the other hero; for enemies, the rank in front or behind |
 | surrounding, near, around it (enemies) | the enemies nearest to it: for a hero in front, enemy ranks 1 and 2 |
-| facing, opposing | the enemy in the mirrored rank |
+| facing, opposing | the enemy in the mirrored rank: enemy ranks 1 and 2 only, since the heroes have 2 |
+| push, when all places are filled | swaps with whoever stands there |
+| a card that works by itself (when, whenever, at round end) | an item; no character has passives |
 | ranged, long reach | hits a rank that is not the nearest |
 | move, dash, jump | change rank as part of an ability |
 | push, pull, move to the other row | change an enemy's rank |
 | cannot move, rooted | can neither move nor be moved |
 | on play, order | the ability is used |
 | round start, round end | the same |
-| summon, token | a small body fills a free rank (enemy side; hero side only for a hero whose idea it is) |
+| summon, token | a small body on a free rank. The hero side has 2 places and the enemy side starts with all 4 filled, so there is room only where someone fell |
 | terrain, row effect | something left on a rank |
 | frost, ice on a row | left on a rank, like terrain; what standing on it does is not decided (not the same as freeze) |
 | freeze, stun, dazed | loses its next action |
@@ -26,7 +28,7 @@ Library: 8,322 cards of 10 games and their card-to-card lines, plus the owner's 
 | cost less, play free | does not use up the action |
 | draw, hand, deck, discard, resources | nothing; not used |
 
-This game keeps what dungeon-solo had to refuse: pushing and pulling, swapping, something left on the ground, rooting, holding an enemy's strike. Its word list and family rules do not bind this game.
+Pushing and pulling, swapping, something left on the ground, rooting and holding an enemy's strike all have a place here.
 
 ## 2. One unit, another ability in each row
 

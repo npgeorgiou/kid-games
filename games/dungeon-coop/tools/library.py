@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Asks the Three Bases card library which real cards work together, for making abilities here. How to use it: ../corpus/how-to-make-abilities.md
+# Asks the Three Bases card library which real cards work together, for making abilities here. How to use it: ../corpus/asking-the-library.md
 #   python3 library.py ideas [word]                  the reasons two cards work together, most widely proven first
 #   python3 library.py pairs <concept> <concept>     real pairs: the first card does one thing and sets off the second, which does the other
 #   python3 library.py threes [concept|faction ...]  three cards in a chain: a character's 3 abilities

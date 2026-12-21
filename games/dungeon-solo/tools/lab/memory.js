@@ -1,6 +1,6 @@
 'use strict';
 // What the player must keep count of in his head: a tile field a unit writes that is not drawn on the tile (drawn: kind, hearts, fists, armor) is that unit's memory.
-// A unit that reads another unit's memory makes the player count what was copied or gathered by someone else (docs/design-rules.md, "Units, heroes and items").
+// A unit that reads another unit's memory makes the player count what was copied or gathered by someone else (games/dungeon-solo/unit-design.md).
 // Usage: node memory.js <games> <id1,id2,...>   prints per unit: the memory it keeps, and the memory of other units it reads
 const E = require('./engine.js');
 const DRAWN = new Set(['kind', 'm', 'life', 'mx', 'str', 'sb', 'arm']);

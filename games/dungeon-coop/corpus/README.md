@@ -1,6 +1,6 @@
 # Corpus: what this game is built from
 
-Read before making any hero, enemy, item or room. Each file keeps facts from sources apart from what they mean for this game; lines starting "For us" are Claude's reading, not decided.
+What is known, not what is decided. Read before designing; how things are made is in `../unit-design.md`. Each file keeps facts from sources apart from what they mean for this game; lines starting "For us" are Claude's reading, not decided.
 
 | File | What |
 |---|---|
@@ -8,8 +8,8 @@ Read before making any hero, enemy, item or room. Each file keeps facts from sou
 | `abilities.md` | Hero abilities taken apart: ranks, targets, moving while acting, set-ups and pay-offs |
 | `enemies.md` | Enemy jobs, what an enemy does from a wrong rank, groups, bosses |
 | `rooms-items-town.md` | Things found in rooms, carried items, town |
-| `how-to-make-abilities.md` | How an ability is made from the Three Bases library: start here for every hero and enemy |
-| `recipes.md` | 14 hero ideas and 5 enemy groups made from real cards that are played together |
+| `asking-the-library.md` | How to ask the Three Bases library for cards that work together |
+| `example-cards.md` | 23 groups of real cards that players put together |
 | `cards-in-our-words.md` | The library's words in this game's words, the 12 factions, move-and-act cards, one-ability-per-row cards |
 | `../tools/library.py` | Asks the library: `ideas`, `pairs`, `threes`, `around`, `same_decks`, `cards`, `proven` |
 
