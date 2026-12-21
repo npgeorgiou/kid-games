@@ -31,6 +31,8 @@ From 72 ordinary monsters and the bosses of Darkest Dungeon, the 14 enemies of S
 | Thief | Takes something and runs back | Any | Stop it before it leaves |
 | Charger | Backs off one round, runs at everyone the next | Back | The wind-up is the warning |
 
+Against 2 heroes in 2 places, puller, pusher and shuffler do the same thing: the heroes swap. They are one job in this game.
+
 Extras that change any enemy (Shogun Showdown): cannot be moved; hits twice; gains a shield after each hurt; explodes; leaves a small one behind.
 
 ## 3. Pairs and threes that work

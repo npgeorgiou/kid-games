@@ -44,4 +44,4 @@ Darkest Dungeon's town: a coach with new heroes, a guild that improves abilities
 
 ## 4. The run
 
-Darkest Dungeon and Roguebook both let the players choose the way: a map of rooms with the kind of room shown (fight, treasure, rest, unknown). With no walking, the choice of the next door is the only exploring left besides the room itself.
+Darkest Dungeon and Roguebook both let the players choose the way: a map of rooms with the kind of room shown (fight, treasure, rest, unknown).

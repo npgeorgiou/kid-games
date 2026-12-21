@@ -24,7 +24,7 @@ Library: 8,322 cards of 10 games and their card-to-card lines, plus the owner's 
 | attack zero | acts, but its hit does nothing |
 | silence, lock | one of its 3 abilities is off |
 | card copied, trigger repeated | an ability is done again |
-| cost less, play free | does not use up the action |
+| cost less, play free | does not use up the action (open: may anyone act twice in a round) |
 | draw, hand, deck, discard, resources | nothing; not used |
 
 Pushing, pulling, swapping, rooting and holding an enemy's strike all have a place here.
@@ -68,7 +68,6 @@ Combinations found in the library, in ranks. "No" means the question gave no car
 | Swap two friends and shield both | | Stand United |
 | Swap places and take over what held the other | | Teleporter |
 | Throw the near one behind you | | Vice Fist |
-| Shoot, and leave smoke behind you: who stands there cannot attack | | Rocket Artillery |
 | Move to the front and armour up | | March of Shields |
 | Hit and send to the back | | Crypt Builder, Hosting Kin |
 | Weak hit and drag to the front | | Vine Grasp |
@@ -100,7 +99,7 @@ For each: its idea and the parts that exist in this game, from the faction's own
 
 **Legion.** Strong together.
 - With two heroes it counts actions, not bodies: each hit this round, both heroes in neighbouring ranks, each enemy fallen. As enemies it counts bodies.
-- Parts: stronger for each attack the side made; attack, then change places with the friend behind; a kill gives another attack; two are bonded: a gain goes to both, a wound is split, the survivor takes the strength; everyone stronger this round.
+- Parts: stronger for each attack the side made; attack, then change places with the friend behind; a kill gives another attack (open: may anyone act twice in a round); two are bonded: a gain goes to both, a wound is split, the survivor takes the strength; everyone stronger this round.
 
 **Bastion.** You cannot get through, and trying hurts.
 - Parts: enemies must hit me; hit with defence instead of strength; whoever is moved in front of me cannot attack; more defence if untouched this round; absorb one hit; push away; switch an ability off; remove for good.
@@ -114,16 +113,16 @@ For each: its idea and the parts that exist in this game, from the faction's own
 - With ranks this is the richest one: every push also spoils an enemy's next move.
 
 **Thieves.** Uses what is the enemy's.
-- Parts: see the enemy's next move; do a copy of an enemy's ability; stand among the enemies and hit from behind; take an item; fill their ranks with rubbish; send back.
+- Parts: do a copy of an enemy's ability; take an item (an enemy only, since only heroes carry items); fill their ranks with rubbish; send back.
 
-**Rotborn.** The dead stay, and spread.
+**Rotborn.** Spread, and eat their own.
 - Parts: a mass spreads into a free rank; eat your own to grow; destroy outright.
 
 **Reedstalkers.** Many small hits, in and out.
 - Parts: hit twice; hit many; poison; weaken; slip back after a hit.
 
 **Frostborn.** Freeze, wait, then strike big.
-- Parts: an enemy's hit does nothing; hit many; heal each round; saved turns make the next hit bigger; send back.
+- Parts: an enemy's hit does nothing; hit many; heal each round; waiting for the right moment makes a hit bigger; send back.
 
 **Devourers.** Give something up for strength.
 - Parts: give up health, the friend's strength doubles; eat a small one; swap; remove for good; bring back; survive one deadly hit.

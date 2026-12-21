@@ -35,6 +35,7 @@ The open questions at the end of `design.md`, in the order they are asked.
 When the owner says to start designing: read `design.md`, `corpus/README.md` and `unit-design.md`; the other corpus files when their subject comes up. Then:
 
 - Ask the owner for the setting (open question 1), then the idea, look and Greek name (2) and how many heroes (3).
+- Ask the four points of the fight (4) and the items (5); write the answers into `design.md`.
 - Research the setting's period and place; name the sources in `design.md`.
 - Write `tools/playtest.py` from those rules (`unit-design.md`, "Playtest").
 - By `unit-design.md`: two heroes and one group of 4 enemies; test; then the other heroes, enemies and items.

@@ -45,8 +45,8 @@ Two players share one screen. Each controls one hero of a party of two. The part
    - In every round every character acts once, friendly and enemy.
    - Every character has 3 abilities, enemies too, all used on its turn. No character has passives.
    - Items are the passives. They raise a hero's basic numbers, such as damage, or give extra properties ("being moved makes you hit"), and they play with every part of a battle.
-   - Characters stand in ranks, which are line positions, 1 being the front: 2 on the heroes' side, 4 on the enemies' side, and a fight starts with all 4 enemy places filled. Every ability is tied to ranks: where the user must stand, and which ranks it can hit.
-   - On its turn a hero uses an ability or moves rank freely.
+   - Characters stand in ranks, which are line positions, 1 being the front: 2 on the heroes' side, 4 on the enemies' side, and a fight starts with all 4 enemy places filled. Every ability, of heroes and enemies, is tied to ranks both ways, as in Darkest Dungeon: FROM which ranks it can be used, and TO which ranks it reaches (of the other side, or of its own when it helps).
+   - On its turn a hero either uses an ability or moves to any rank of his side; moving takes the turn.
    - Moving into a taken place swaps the two who stand there.
    - When someone falls, those behind step forward by themselves.
    - What an enemy does is decided at its turn, from its group's strategy and the situation then. It is not shown beforehand.
@@ -55,7 +55,7 @@ Two players share one screen. Each controls one hero of a party of two. The part
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
    - Monsters leave loot. When a fight ends, the players explore the room. What loot is, what exploring offers, and what loot is used for: open.
    - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded; how: open.
-   - Every hero and enemy is built on one of the 12 Three Bases factions and has 3 abilities from what that faction does. (owner)
+   - Every hero and enemy is built on one of the 12 Three Bases factions and has 3 abilities from what that faction does. Each faction has a few enemies. (owner)
 4. **Objective and success.** Get through the rooms and back to town. (owner)
 5. **Level structure.** An expedition: rooms, then town. Number of rooms and whether the players choose the next room: open.
 6. **Difficulty curve.** open
@@ -99,11 +99,12 @@ Asked one at a time, in this order.
 1. **Setting:** one Greek period and region. Everything seen in the game, and the research, waits for it.
 2. **The idea, the fantasy, the look and the Greek name.**
 3. **The heroes:** who they are, how many to choose from, and who plays the second one.
-4. **Items:** how many a hero carries, and whether he keeps them after an expedition.
-5. **Loot:** what else there is, and what it is used for.
-6. **Exploring a room** after a fight: what the players find and choose.
-7. **Town:** how heroes are upgraded.
-8. **The expedition:** how many rooms, and whether the players choose the next one.
-9. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
-10. **Showing health, loot, strength and Alert** without numerals.
-11. **How enemies look:** abstract and not frightening (design rules).
+4. **Four points of the fight:** is it lost when one hero falls or when both do; may an enemy, like a hero, move in place of using an ability; is a group of 4 of one faction or mixed; may an ability let someone act again in the same round.
+5. **Items:** how many a hero carries, and whether he keeps them after an expedition.
+6. **Loot:** what else there is, and what it is used for.
+7. **Exploring a room** after a fight: what the players find and choose.
+8. **Town:** how heroes are upgraded.
+9. **The expedition:** how many rooms, and whether the players choose the next one.
+10. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
+11. **Showing health, loot, strength and Alert** without numerals.
+12. **How enemies look:** abstract and not frightening (design rules).
