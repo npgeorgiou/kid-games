@@ -9,7 +9,8 @@ What is known of the setting, with sources; who the factions are is in `../desig
 - When a raid came they raised the alarm, took the villagers to strongholds, then shadowed and harassed the raiders until help came. Light riders, the trapezitai or tasinarioi, helped them. [1]
 - The manual "On Skirmishing" (about 970): ambushes, night fighting, scouting, use of the ground. [2, search]
 - Apelatai: raiders and scouts beside the akritai, often brigands. [1] In the poem of Digenes three of their chiefs are Philopappous, Kinnamos and Ioannakes. [3, search]
-- **check**: a chain of fire beacons from the Cilician border to Constantinople, 9th century.
+- A chain of nine fire beacons, 9th century, from the fortress Loulon on the Cilician border to Constantinople: news of a raid in about an hour. Clocks at both ends gave each hour its own message. Designed by Leo the Mathematician, a scholar also linked to the moving machines of the palace. [20, search]
+- **check**: slave boys raised as warriors (ghulams) in the emirs' armies.
 - **check**: the hospital St Basil founded outside Caesarea.
 
 ## The songs
@@ -18,8 +19,21 @@ What is known of the setting, with sources; who the factions are is in `../desig
 - The serpent at the spring comes as a handsome youth, then has three heads; he cuts them all off. Straight after, he kills a lion with a club. [5]
 - Maximou, a warrior woman, an Amazon, fights Digenes. [5] **check**: on horseback, with a lance.
 - Charos, death, wrestles the hero on a marble threshing floor; the winner takes the other's soul. [5; 6, search] In other songs he is an archer and a rider. [7]
-- "A widow bore a child", the song of Porphyris, was recorded in Cappadocia, at Anakou (Kaymakli) and Sinasos. [8, search] **check**: the child grows at once to a giant's strength.
+- "A widow bore a child", the song of Porphyris, was recorded in Cappadocia, at Anakou (Kaymakli) and Sinasos. [8, search] The new-born eats nine ovenfuls of bread by evening and breaks nine chains. [21, search]
 - Young Armouris crosses the Euphrates with an angel's help and fights a Saracen army alone. [9, search]
+
+- The son of Andronikos: born in a Saracen prison, a sword at one year, a lance at two, a warrior at three. [22, search]
+- Kostantis: bound with a sevenfold chain, a sevenfold sash on his eyes and a millstone on his shoulders; he moves and all of it breaks. [23, search]
+- Digenes and the Crab (Cyprus): a giant crab in the reeds eats the brave; it takes his mace from him, and he kills it with the sword. [24, search] Other songs have giant Saracens guarding the Euphrates. [24, search]
+
+## The other old songs
+
+- The Dead Brother, said to be from Asia Minor, 9th century: the mother's curse shakes the earth, Kostantis rises, makes a cloud his horse and a star its bridle, and brings his sister Areti home. [25, search] **check**: nine brothers dead of plague.
+- The Bridge of Arta: 45 masters and 60 apprentices build by day, by night it falls. A bird with a human voice says a person must be walled in: the master builder's wife. She curses the bridge to tremble, then takes it back. Versions name other bridges too, such as Trichas. [26, search]
+- The Castle of the Fair Maiden, perhaps from the fall of Amorium (838): besieged twelve years; a besieger with a Greek mother gets in dressed as a monk or a pregnant woman; she throws herself from the wall. [27, search]
+- St George of Cappadocia and the dragon that sits on the town's only well and takes a person for water. [28]
+- The Lamia of the shore, as a sad girl, sends a young man to dive for her ring; he drowns. [28]
+- **check**: Kyr Vorias, the North Wind, who warns the ships and sinks them; the witches of the exile songs, who bewitch ships.
 
 ## The armies they met
 
@@ -37,13 +51,19 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - Drakos: by Byzantine times often a man-shaped ogre, not a snake. [5] The ogres of the Cappadocian tales are strong and stupid. [15, search]
 - Stoicheia: spirits tied to one place, such as a spring, a cistern or a house; the house one is a snake. [7; 16, search]
 - Telonia: demons of the air who stop a soul and take toll; seen as shooting stars and as fire on ship masts. At Sinasos in Cappadocia people gave alms for the toll. [7]
-- **check**: Nereids dance in whirlwinds and carry people off (Lawson, chapter on Nereids, not read).
+- Nereids: at springs, caves and threshing floors, at midday and midnight. They make people dance till dawn, beat them, take voice or wits, carry them off, and fly away. Whoever takes one's kerchief holds her. [29] **check**: the whirlwind.
+- Strigla, the cannibal sister of the tales: she eats her brother's horse bit by bit while he beats a drum, and he escapes. [12, search]
+- Old statues were thought to have unclean spirits inside. [30, search]
+- Demons also came dressed as saints and angels. [31, title only]
 
 ## The Orthodox side
 
 - Caves cut as cells by hermits from the 4th century, by St Basil's teaching; then churches and monasteries. [17, search]
 - St George and St Theodore, killers of the serpent, are painted together at Goreme; Digenes builds a church to Theodore. [5; 17, search]
 - The Forty of Sebaste: soldiers left naked on a frozen lake, about 320. One gave up; a guard took off his clothes and took his place. St Basil preached on them at Caesarea. [18, search]
+
+- Magic: a sorcerer in Cappadocia worked love magic with lead idols; St Anastasia and St Basil took them from him and gave them to the nun Irene of Chrysobalanton at prayer. [32] Heliodoros of Catania, the magician of a saint's life, tricked people with illusions. [33, search] Amulets with Solomon's seal were found at Anemurium. [32]
+- **check**: the Ladder, the icon of monks climbing to heaven while demons pull them off.
 
 ## The underground cities
 
@@ -78,3 +98,17 @@ Mostly written down later than the period, by travellers and folklorists of the 
 17. Wikipedia, Churches of Goreme; lonelyplanet.com, Goreme Open-Air Museum; documentingcappadocia.newmedialab.cuny.edu
 18. en.wikipedia.org/wiki/Forty_Martyrs_of_Sebaste; ewtn.com
 19. Wikipedia: Derinkuyu, Kaymakli, Rock-cut architecture of Cappadocia; nationalgeographic.com 2015
+20. en.wikipedia.org/wiki/Byzantine_beacon_system; sites.exeter.ac.uk/medievalstudies, Byzantine beacons 2; greekreporter.com, beacon warning
+21. G. Saunier, the song of Porphyris, olympias.lib.uoi.gr 26550
+22. The son of Andronikos, translated in Japanese, ir.lib.hiroshima-u.ac.jp/32823
+23. domnasamiou.gr, By command of the king
+24. The Byzantine Warrior Hero: Cypriot Folk Songs as History and Myth (2020)
+25. en.wikipedia.org/wiki/The_Dead_Brother%27s_Song; sch.cy, the song's text
+26. bostonlykeion.org, The Bridge of Arta; neoskosmos.com
+27. en.wikipedia.org/wiki/Kastro_tis_Orias_(ballad); archives.crem-cnrs.fr
+28. The folk songs of Argos, argolikivivliothiki.gr
+29. Hatzitaki-Kapsomenou and Passalis on Nereids, Benaki Museum 10 (2010)
+30. austriaca.at 0xc1aa5572, on talismans and statues
+31. Contents of a book on demons in Byzantine saints' lives, ibidem.eu 9783838217857
+32. Byzantine Magic, ed. H. Maguire (1995), introduction and chapter 2
+33. orthodox.net, St Leo of Catania; bollandistes.org

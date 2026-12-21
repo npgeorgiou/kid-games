@@ -106,24 +106,24 @@ Rules for the 3 abilities of a character (owner):
 2. They help each other: one feeds another, or makes it worth more.
 3. An ability may depend on a condition (the party, the ranks, who was healed or hit this round), not only work the same every time.
 
-## Factions (new, waiting for the owner)
+## Factions (new, the owner picks)
 
-Who each faction is: its family of enemies and its one hero. Where it comes from: `corpus/byzantine-border.md`.
+Who each faction is: one family of enemies and one hero. Options per place, nothing picked yet. Where each comes from: `corpus/byzantine-border.md`; * = no source opened yet.
 
-| Faction | Enemies | Hero |
-|---|---|---|
-| Arcanists | Telonia, demons of the air, seen as shooting stars | Keeper of a border beacon |
-| Menders | Gelloudes, women demons who live on blood | Nurse of St Basil's hospital |
-| Legion | Saracen raiders of the emirs | Armenian foot soldier |
-| Bastion | Paulicians of the fortress Tephrike | Door-keeper of an underground city |
-| Ascendants | The serpent of the spring: a youth, then three heads | The widow's child of the song |
-| Collision | Nereids, whose whirlwind dance carries people off | Maximou, the warrior woman |
-| Thieves | Apelatai, the brigands | Digenes, half Saracen |
-| Rotborn | The undecayed dead | The gravedigger who burns them |
-| Reedstalkers | Turkish horse archers | Night scout of the akrites |
-| Frostborn | Kallikantzaroi of the twelve coldest days | A soldier of the Forty of the frozen lake |
-| Devourers | Ogres of the Cappadocian tales | The man who wagered his soul with Charos |
-| Growers | Stoicheia, spirits tied to a well, a tree or a house | Hermit of the rock cells |
+| # | Faction | Enemies | Hero |
+|---|---|---|---|
+| 1 | Arcanists | A sorcerers with lead idols; B witches of the exile songs* | X Leo the Mathematician; Y exorcist with Solomon's seal |
+| 2 | Menders | A Gelloudes; B demons dressed as saints | X the mother of the Dead Brother; Y Irene the holy nun; Z nurse of St Basil's hospital* |
+| 3 | Legion | A Saracen raiders; B the nine dead brothers* | X Armenian foot soldier; Y village captain of the akrites |
+| 4 | Bastion | A Paulicians of Tephrike; B statues with demons inside | X door-keeper of the underground city; Y the Fair Maiden of the Castle |
+| 5 | Ascendants | A slave boys raised as warriors*; B demons of the Ladder* | X the son of Andronikos; Y monk on the Ladder* |
+| 6 | Collision | A giant Saracens of the Euphrates; B man-shaped ogres; C wild beasts | X Digenes with his club; Y Kostantis who breaks the chains |
+| 7 | Thieves | A Apelatai; B Telonia, the toll takers | X the disguised man of the Castle song; Y Philopappous, the brigand chief |
+| 8 | Rotborn | A the undecayed dead; B the train of Charos | X Kostantis, the Dead Brother; Y gravedigger |
+| 9 | Reedstalkers | A Turkish horse archers*; B Nereids | X night scout; Y Maximou |
+| 10 | Frostborn | A Kallikantzaroi; B Kyr Vorias, the North Wind* | X a soldier of the Forty; Y the guard who took the fortieth place |
+| 11 | Devourers | A the giant Crab; B Strigla, the sister who eats all | X the master builder of Arta; Y Strigla's brother |
+| 12 | Growers | A Stoicheia; B the dragon of the well | X the builder's wife, walled into the bridge; Y hermit of the rock cells |
 
 ## Open questions
 
