@@ -18,6 +18,7 @@
   .tile .pic { width: 44%; height: 44%; color: var(--ink, #fff); filter: drop-shadow(0 3px 2px #0004); }
   .tile { box-shadow: 0 3px 6px #0006; transition: filter .15s ease-out; }
   .ghost { position: absolute; z-index: 6; pointer-events: none; }
+  .tile.doer { box-shadow: 0 0 0 6px #fff inset, 0 3px 6px #0006; }   /* the unit making the effect */
   .tile.can { cursor: pointer; }
   #board.idle .tile:not(.can) { filter: saturate(0.35) brightness(0.8); }
   .tile.unknown { background: #2a2e37 !important; }
@@ -164,7 +165,8 @@ function scene(who, codes, config, over = {}) {
 
 // the event log for the human test page: each event with the board right after it (event sourcing: the page replays them one by one); off in look-aheads
 const snap = () => ({...S, log: undefined, tiles: S.tiles.map(t => t && {...t})});
-function log(type, data) { if (S.log && !S.sim) S.log.push(Object.assign({type}, data, {board: snap()})); }
+let actor = -1;   // the monster whose turn of time is running (-1: the hero is acting)
+function log(type, data) { if (S.log && !S.sim) S.log.push(Object.assign({type, by: actor < 0 ? S.hero : actor}, data, {board: snap()})); }
 
 // SECTION: HERO -- hits on the hero, healing, gold
 function wound(n, opts) {
@@ -238,7 +240,7 @@ function strike(c, i, n, forced) {
   if (a === 'sneak' && !S.tiles[i].f && hit > 0) { hit += N(i, 2); S.tiles[i].f = 1; }                                  // Sneak: its first hit deals 2 more
   if (hit > 0) hit += touching(S.hero, 'anvil').length + S.vuln;                                                 // Anvil: 1 more from every hit; Spore: 1 more until the level ends
   let lost = wound(hit, {pierce: a === 'pinner' && corner() || !!hook(i, 'pierce', i) || monsters().some(j => hook(j, 'pierceAll', j)), hammer: a === 'hammer'});
-  if (hit > 0) log('struck', {from: i, n: lost});
+  if (hit > 0) log('struck', {from: i, by: i, n: lost});
   if (hit > 0) {
     if (S.state === 'play') {
       if (a === 'rime') S.rime = 2;                                                                                    // armor is 0 until time has passed twice
@@ -336,7 +338,7 @@ function tick(c) {
       else if (a === 'squeeze' && middle() && near(4).every(isMonster)) direct(N(i, 1));
       else if (a === 'ambusher' && edge() && near(i).includes(S.hero)) direct(N(i, 1));
       else if (a === 'eddy') swapHero(c, i);
-      if (X[a] && X[a].tick) { const before = S.tiles.map((t, j) => t && t.m ? t.life + strengthOf(j) : null); X[a].tick(c, i); const grew = S.tiles.map((t, j) => t && t.m && t === S.tiles[j] && before[j] !== null && t.life + strengthOf(j) > before[j] ? j : -1).filter(j => j >= 0); if (grew.length) log('grow', {by: i, at: grew}); }
+      if (X[a] && X[a].tick) { actor = i; const before = S.tiles.map((t, j) => t && t.m ? t.life + strengthOf(j) : null); X[a].tick(c, i); const grew = S.tiles.map((t, j) => t && t.m && t === S.tiles[j] && before[j] !== null && t.life + strengthOf(j) > before[j] ? j : -1).filter(j => j >= 0); if (grew.length) log('grow', {by: i, at: grew}); actor = -1; }
     }
   }
   settle();
@@ -702,11 +704,12 @@ const CRUSH = 3;
 module.exports = h => {
   const {S, near, mon, T, ab, E} = h;
   const lines = () => EDGES.filter(([a, b]) => mon(a) && mon(b) && ab(a) === 'cornerer' && ab(b) === 'cornerer');
-  // how bad the board is for the hero: monsters' fists beside him, good tiles beside him, Crusher in the middle, Cornerer lines
+  // how bad the board is for the hero: monsters' fists beside him, good tiles beside him, Crusher in the middle, Cornerers on corners, Cornerer lines
   const badness = () => {
     const s = S(); let v = 0;
     for (const j of near(s.hero)) { const t = s.tiles[j]; if (!t) continue; if (t.m) v += E.strengthOf(j); else if (GOOD.includes(t.kind)) v -= 2; }
     if (mon(4) && ab(4) === 'crusher') v += 10;
+    v += 5 * [0, 2, 6, 8].filter(j => mon(j) && ab(j) === 'cornerer').length;   // a Cornerer is strong only on a corner
     return v + 10 * lines().length;
   };
   const swap = (a, b) => { const s = S(); [s.tiles[a], s.tiles[b]] = [s.tiles[b], s.tiles[a]]; };
@@ -1256,8 +1259,9 @@ function ghostOf(i) { const g = cells[i].cloneNode(true); g.classList.add('ghost
 const offset = (from, to, k) => { const [x1, y1] = centre(from), [x2, y2] = centre(to); return `translate(${(x2 - x1) * k}px, ${(y2 - y1) * k}px)`; };
 function bump(from, to) { return cells[from].animate([{transform: 'none'}, {transform: offset(from, to, 0.28)}, {transform: 'none'}], {duration: 240, easing: 'ease-in-out'}).finished; }
 let busy = false, lastWay = null, stepKind = null;
+const PAUSE = 1000;   // between one effect and the next
 async function show(ev, before) {
-  const S = ev.board;
+  const S = ev.board, doer = cells[ev.by]; if (ev.type !== 'appear' && doer) doer.classList.add('doer');
   switch (ev.type) {
     case 'move': {   // the hero steps onto the tile: his tile hops there, leaving his old place empty
       stepKind = before.tiles[ev.to] ? before.tiles[ev.to].kind : null; lastWay = way(ev.from, ev.to);
@@ -1289,8 +1293,9 @@ async function show(ev, before) {
       ga.remove(); gb.remove(); cells[ev.a].style.visibility = cells[ev.b].style.visibility = ''; break;
     }
   }
+  if (doer) doer.classList.remove('doer');
   drawBoard(S, ev.type === 'appear' ? lastWay : null, false, true);
-  if (ev.type === 'appear') await wait(180);
+  await wait(PAUSE);
 }
 async function act(doIt) {
   if (busy) return;

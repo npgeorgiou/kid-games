@@ -18,6 +18,7 @@
   .tile .pic { width: 44%; height: 44%; color: var(--ink, #fff); filter: drop-shadow(0 3px 2px #0004); }
   .tile { box-shadow: 0 3px 6px #0006; transition: filter .15s ease-out; }
   .ghost { position: absolute; z-index: 6; pointer-events: none; }
+  .tile.doer { box-shadow: 0 0 0 6px #fff inset, 0 3px 6px #0006; }   /* the unit making the effect */
   .tile.can { cursor: pointer; }
   #board.idle .tile:not(.can) { filter: saturate(0.35) brightness(0.8); }
   .tile.unknown { background: #2a2e37 !important; }
@@ -213,8 +214,9 @@ function ghostOf(i) { const g = cells[i].cloneNode(true); g.classList.add('ghost
 const offset = (from, to, k) => { const [x1, y1] = centre(from), [x2, y2] = centre(to); return `translate(${(x2 - x1) * k}px, ${(y2 - y1) * k}px)`; };
 function bump(from, to) { return cells[from].animate([{transform: 'none'}, {transform: offset(from, to, 0.28)}, {transform: 'none'}], {duration: 240, easing: 'ease-in-out'}).finished; }
 let busy = false, lastWay = null, stepKind = null;
+const PAUSE = 1000;   // between one effect and the next
 async function show(ev, before) {
-  const S = ev.board;
+  const S = ev.board, doer = cells[ev.by]; if (ev.type !== 'appear' && doer) doer.classList.add('doer');
   switch (ev.type) {
     case 'move': {   // the hero steps onto the tile: his tile hops there, leaving his old place empty
       stepKind = before.tiles[ev.to] ? before.tiles[ev.to].kind : null; lastWay = way(ev.from, ev.to);
@@ -246,8 +248,9 @@ async function show(ev, before) {
       ga.remove(); gb.remove(); cells[ev.a].style.visibility = cells[ev.b].style.visibility = ''; break;
     }
   }
+  if (doer) doer.classList.remove('doer');
   drawBoard(S, ev.type === 'appear' ? lastWay : null, false, true);
-  if (ev.type === 'appear') await wait(180);
+  await wait(PAUSE);
 }
 async function act(doIt) {
   if (busy) return;

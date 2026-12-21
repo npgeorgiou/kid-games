@@ -7,11 +7,12 @@ const CRUSH = 3;
 module.exports = h => {
   const {S, near, mon, T, ab, E} = h;
   const lines = () => EDGES.filter(([a, b]) => mon(a) && mon(b) && ab(a) === 'cornerer' && ab(b) === 'cornerer');
-  // how bad the board is for the hero: monsters' fists beside him, good tiles beside him, Crusher in the middle, Cornerer lines
+  // how bad the board is for the hero: monsters' fists beside him, good tiles beside him, Crusher in the middle, Cornerers on corners, Cornerer lines
   const badness = () => {
     const s = S(); let v = 0;
     for (const j of near(s.hero)) { const t = s.tiles[j]; if (!t) continue; if (t.m) v += E.strengthOf(j); else if (GOOD.includes(t.kind)) v -= 2; }
     if (mon(4) && ab(4) === 'crusher') v += 10;
+    v += 5 * [0, 2, 6, 8].filter(j => mon(j) && ab(j) === 'cornerer').length;   // a Cornerer is strong only on a corner
     return v + 10 * lines().length;
   };
   const swap = (a, b) => { const s = S(); [s.tiles[a], s.tiles[b]] = [s.tiles[b], s.tiles[a]]; };
