@@ -22,7 +22,6 @@ Raw material, not designs: no hero or enemy of this game exists yet. Each row is
 | Stun, then strike the stunned | Arachnoid Sentry: stun one. Ravenous Flock: hit one that is stunned or hurt | Runeterra | 14 |
 | Freeze, then strike the frozen | Frosthexers: freeze. Wisp Cloud: hitting a frozen one hurts the frozen ones around it | Stormbound | 7 |
 | Armour from hits, spent in one hit | Onslaught: hit; each enemy hurt gives armour. Terror of the Seas: spend all armour in one hit. Hjalmar: Seawolf: turn my armour and my neighbours' into strength | Gwent | 3 |
-| Do it again | Doctor Mia: the one beside me does its ability again. Siege Assembly: hit the nearest (self). Upgrade Point: strengthen those beside me (self) | Stormbound | 5 |
 | Eggs and eaters | Overwhelming Hunger: eat a friend, bring a stronger one. Endrega Eggs: when it falls, three little ones (self). Endrega Warrior: eat the neighbours, grow | Gwent | 5 |
 | Bad air | Witches of the Wild: take strength from all beside me. Crimson Sentry: when it falls, hurts and poisons those beside it (self). Amberhides: feed on a poisoned one | Stormbound | 4 |
 | Wake it on purpose | Harald Houndsnout: hurt a friend a little. Blueboy Lugos: hits back when hurt (self). Armored Drakkar: puts its armour back on; grows while it has none (self) | Gwent | 4 |

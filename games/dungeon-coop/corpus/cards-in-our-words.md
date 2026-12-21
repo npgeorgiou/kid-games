@@ -23,8 +23,8 @@ Library: 8,322 cards of 10 games and their card-to-card lines, plus the owner's 
 | freeze, stun, dazed | loses its next action |
 | attack zero | acts, but its hit does nothing |
 | silence, lock | one of its 3 abilities is off |
-| card copied, trigger repeated | an ability is done again |
-| cost less, play free | does not use up the action (open: may anyone act twice in a round) |
+| card copied, trigger repeated | one ability strikes or works twice; never a second turn |
+| cost less, play free | nothing; not used (nobody acts twice in a round) |
 | draw, hand, deck, discard, resources | nothing; not used |
 
 Pushing, pulling, swapping, rooting and holding an enemy's strike all have a place here.
@@ -92,14 +92,14 @@ Combinations found in the library, in ranks. "No" means the question gave no car
 For each: its idea and the parts that exist in this game, from the faction's own lists in `kernel_factions.md`. Parts that happen by themselves (at round end, when hurt, when healed) are for items, or become a condition of a used ability.
 
 **Arcanists.** Abilities make abilities stronger.
-- Parts: the next ability is stronger; more if the last action was also a spell; do the friend's ability again; hit many; take the strength of the enemy facing me; send an enemy back.
+- Parts: the next ability is stronger; more if the last action was also a spell; an ability works twice; hit many; take the strength of the enemy facing me; send an enemy back.
 
 **Menders.** Do not fall, and healing hurts the enemy.
 - Parts: heal the one in front; too much healing becomes armour; my hits heal the most hurt friend; a hit for each heal; survive one deadly hit; bring back; block that wears off.
 
 **Legion.** Strong together.
 - With two heroes it counts actions, not bodies: each hit this round, both heroes in neighbouring ranks, each enemy fallen. As enemies it counts bodies.
-- Parts: stronger for each attack the side made; attack, then change places with the friend behind; a kill gives another attack (open: may anyone act twice in a round); two are bonded: a gain goes to both, a wound is split, the survivor takes the strength; everyone stronger this round.
+- Parts: stronger for each attack the side made; attack, then change places with the friend behind; two are bonded: a gain goes to both, a wound is split, the survivor takes the strength; everyone stronger this round.
 
 **Bastion.** You cannot get through, and trying hurts.
 - Parts: enemies must hit me; hit with defence instead of strength; whoever is moved in front of me cannot attack; more defence if untouched this round; absorb one hit; push away; switch an ability off; remove for good.

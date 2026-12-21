@@ -1,6 +1,6 @@
 # How heroes, enemies and items are made
 
-It starts only when the owner says so, and after open questions 1 to 5 of `design.md` are answered. Each kind has its own steps below, done in order; the parts they share (cards, clean design, playtest) stand once, at the end. Where it says to stop and wait for the owner, that comes before the general rule to work in one go; the rows and sentences of one faction are sent to him together.
+It starts only when the owner says so, and after open questions 1 to 4 of `design.md` are answered. Each kind has its own steps below, done in order; the parts they share (cards, clean design, playtest) stand once, at the end. Where it says to stop and wait for the owner, that comes before the general rule to work in one go; the rows and sentences of one faction are sent to him together.
 
 The owner's rules are in `design.md`, "Core mechanics" and "Heroes, enemies and items". The checks here are Claude's, to serve them.
 
@@ -52,8 +52,8 @@ Each faction has a few enemies. Before the first of a faction: one sentence on h
 
 ## A group of 4 enemies
 
-1. Four rows of `enemies.md` with four different homes. The same enemy may stand twice when that is the problem.
-2. **The strategy.** One sentence: what the four try to do together, that each alone does not. Then how each one chooses at its turn: a list for each enemy, "if this is so, use this ability on that target", read from the top, the first line that fits is done; the last line always fits. The lists serve the strategy and look at the situation (a hero is hurt, a friend is hurt, it stands in the wrong place, a friend has fallen). Nothing of it is shown to the players beforehand.
+1. Four rows of `enemies.md`, all of one faction, with four different homes. The same enemy may stand twice when that is the problem.
+2. **The strategy.** One sentence: what the four try to do together, that each alone does not. Then how each one chooses at its turn: a list for each enemy, "if this is so, use this ability on that target" or "move there", read from the top, the first line that fits is done; the last line always fits. The lists serve the strategy and look at the situation (a hero is hurt, a friend is hurt, it stands in the wrong place, a friend has fallen). Nothing of it is shown to the players beforehand.
 3. Each has at least one other that makes it more dangerous; name the pairs. There are at least two good first moves against the group, and from 3 heroes on they differ by which heroes are there.
 4. The heroes cannot answer all four problems in one round: say which one they leave, and what it costs.
 5. Playtest the group; its record goes under "Groups" in `enemies.md`.

@@ -9,7 +9,7 @@ What is known, not what is decided. Read before designing; how things are made i
 | `enemies.md` | Enemy jobs, what an enemy does from a wrong rank, groups |
 | `rooms-items-town.md` | Things found in rooms, carried items, town |
 | `asking-the-library.md` | How to ask the Three Bases library for cards that work together |
-| `example-cards.md` | 21 groups of real cards that players put together |
+| `example-cards.md` | 20 groups of real cards that players put together |
 | `cards-in-our-words.md` | The library's words in this game's words, the 12 factions, move-and-act cards, one-ability-per-row cards |
 | `../tools/library.py` | Asks the library: `ideas`, `pairs`, `threes`, `around`, `same_decks`, `cards`, `proven` |
 
