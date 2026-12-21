@@ -43,7 +43,7 @@ module.exports = h => {
         const s = S(), free = j => j !== s.hero && j !== i && s.tiles[j];
         let best = null, worst = -Infinity;
         for (let a = 0; a < 9; a++) for (const b of near(a)) if (a < b && free(a) && free(b)) { swap(a, b); const v = badness(); swap(a, b); if (v > worst) { worst = v; best = [a, b]; } }
-        if (best) { swap(...best); E.settle(); }
+        if (best) { swap(...best); E.settle(); E.emit('swap', {a: best[0], b: best[1], by: i}); }
       },
     },
   };

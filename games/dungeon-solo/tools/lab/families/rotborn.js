@@ -19,6 +19,7 @@ module.exports = h => {
       // the burst goes tile by tile, and each death sets off what it sets off before the next tile is hit
       tick: (c, i) => {
         const t = T(i); t.f += 1; if (t.f < FUSE) return;
+        E.emit('burst', {at: i});
         for (let j = 0; j < 9; j++) {
           if (j === i) continue;
           if (j === S().hero) { E.direct(BURST); continue; }
