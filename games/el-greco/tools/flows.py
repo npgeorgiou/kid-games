@@ -90,6 +90,16 @@ def f_two_fingers(q):  # owner 19 Dec: one finger paints, two fingers pinch: spr
     report(lum(one) < 150 and w1 > w0 * 1.5 and abs(w2 - w0) < w0 * 0.05 and lum(first) > 200 and lum(second) > 200, 'touch: one finger paints; two fingers pinch (spread zooms in, closing zooms out) and paint nothing, not even a dot under the first',
            'one finger %s, paper width %.0f then %.0f spread then %.0f closed, under first %s, under second %s' % (one, w0, w1, w2, first, second))
 
+def f_spray_small(q):  # owner 21 Dec: the hearts and the two dust sprays painted nothing at the small sizes: every size paints, the smallest least
+    bad = []
+    for tool, k in (('Effects', 19), ('Airbrush and spray', 3), ('Airbrush and spray', 4)):
+        choose(q, tool, k)
+        for size in range(3):
+            tap(q, 'new'); time.sleep(0.3); tap(q, 'color-1'); tap(q, 'size-%d' % size); drag(q, [(630, 495), (980, 495)]); time.sleep(0.2)
+            n = q.evaluate("()=>{let c=0;for(let y=0;y<250;y++)for(let x=0;x<400;x++){const v=__cb.shown(x,y);if(Math.min(v[0],v[1],v[2])<235)c++}return c}")
+            if n < 1: bad.append('%s %d size %d: %d' % (tool, k + 1, size + 1, n))
+    report(not bad, 'spray brushes paint at the smallest sizes too', 'painted nothing: %s' % (bad or 'none'))
+
 def f_stickers(q):  # owner 3 Dec (his rule changed): "remove the stickers tool": the tools menu has no sticker tool
     tap(q, 'tools'); time.sleep(0.1); ids = popup_ids(q, 'tool-'); q.keyboard.press('Escape'); time.sleep(0.1)
     report(ids and 'tool-sticker' not in ids, 'stickers: no sticker tool in the tools menu', 'tools %s' % ids)
@@ -170,7 +180,7 @@ def f_delete(q):  # owner 21 Nov: delete the open picture, so a child cannot do 
            'pictures before %d, after one press %d, after a touch elsewhere and a press %d, after a wait and a press %d, after the second press %d, the red line %s, page now %s' % (n0, n1, n2, n3, n4, still, look))
 
 FLOWS = {'undo': f_undo,
-         'two_fingers': f_two_fingers, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'undo_all': f_undo_all, 'delete': f_delete}
+         'two_fingers': f_two_fingers, 'spray_small': f_spray_small, 'stickers': f_stickers, 'gallery': f_gallery, 'ctrl_z': f_ctrl_z, 'load': f_load, 'esc': f_esc, 'undo_all': f_undo_all, 'delete': f_delete}
 
 def extras_dom(q):  # the boxes of the colour column under the palette button: per box its colours (r,g,b 0-255; a step box gives its upper and lower half) and its place
     return q.evaluate("()=>[...document.querySelectorAll('#bottom .swatch')].map(e=>{const k=e.getBoundingClientRect(),c=e.querySelector('canvas'),g=(x)=>[...c.getContext('2d').getImageData(x,c.height>>1,1,1).data].slice(0,3);return {c:g(2),up:g(2),lo:g((c.width>>1)+2),l:k.left,t:k.top,r:k.right,b:k.bottom}})")
@@ -241,7 +251,7 @@ FLOWS['related_colours'] = f_related_colours
 # SECTION: PAPERS AND RUN -- each flow's test paper, the test-paper flow, the runner
 PAPER = {  # flow: (test paper, where it starts on the full paper); not named: 400x250 from the top left
     'undo': ('520x500', (140, 50)), 'two_fingers': ('820x500', (250, 250)),
-    'stickers': ('400x250', (600, 375)), 'gallery': ('400x250', (100, 375)), 'ctrl_z': ('800x120', (150, 240)),
+    'spray_small': ('400x250', (600, 375)), 'stickers': ('400x250', (600, 375)), 'gallery': ('400x250', (100, 375)), 'ctrl_z': ('800x120', (150, 240)),
     'load': ('400x420', (150, 240)), 'undo_all': ('640x384', (0, 0)),
     'delete': ('800x250', (150, 175)), 
     'speed_lift': ('820x200', (0, 0)),}

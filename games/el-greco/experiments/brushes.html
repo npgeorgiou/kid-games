@@ -930,7 +930,7 @@ const KritaBrush = (() => {
         const rotation = rotationOf(s.rotation, info), opacity = u8(sizeLike(s.opacity, info)), scale = checked(s.size, info), radius = sp.diameter / 2 * scale;
         let [x, y] = info.pos;
         if (sp.jitter) { x += (2 * radius * Math.random() - radius) * sp.jitterAmount; y += (2 * radius * Math.random() - radius) * sp.jitterAmount; }
-        const n = sp.useDensity ? Math.trunc(sp.coverage * Math.PI * radius * radius) : Math.trunc(sp.particleCount);
+        const want = sp.useDensity ? sp.coverage * Math.PI * radius * radius : sp.particleCount, n = Math.trunc(want) + (Math.random() < want % 1 ? 1 : 0);  // a dab's fraction of a particle is a chance of one, so a small size keeps the density (rounded down it painted nothing)
         const mr = -rotation + sp.rotation * Math.PI / 180, cr = Math.cos(mr), sr = Math.sin(mr), layer = new Map();
         let ink = target.color, inkA = 255, hsv = null, shouldColor = true;
         for (let k = 0; k < n; k++) {
