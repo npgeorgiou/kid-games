@@ -115,4 +115,4 @@ Asked one at a time, in this order.
 5. **The expedition:** how many rooms, and whether the players choose the next one.
 6. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
 7. **Showing health, loot, strength and Alert** without numerals.
-8. **How enemies look:** abstract and not frightening (design rules).
+8. **How enemies look.** The setting may be as real and gruesome as it was; how it is made fit for the child is the owner's decision, so no design is softened or refused for it.
