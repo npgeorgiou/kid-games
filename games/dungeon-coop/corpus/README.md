@@ -4,6 +4,7 @@ What is known, not what is decided. Read before designing; how things are made i
 
 | File | What |
 |---|---|
+| `byzantine-border.md` | The setting: people, songs, armies, beings, Church, underground cities, look, with sources |
 | `games.md` | The games with fights in a line: rules, what each one adds |
 | `abilities.md` | Hero abilities taken apart: ranks, targets, moving while acting, set-ups and pay-offs |
 | `enemies.md` | Enemy jobs, what an enemy does from a wrong rank, groups |

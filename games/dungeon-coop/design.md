@@ -9,7 +9,7 @@ Marks: **owner** = decided by the owner. **new** = suggestion, not decided. **op
 ## Sources
 
 Read: `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 2, 3, 5, 7; `docs/proposals.md` "What Tower Builder taught"; `docs/sounds.md`; `tools/ui-design/README.md` (all).
-Researched: the games in `corpus/games.md`. The setting: to do, in `corpus/byzantine-border.md`.
+Researched: the games in `corpus/games.md`. The setting: `corpus/byzantine-border.md`.
 Abilities: the Three Bases card library, asked with `tools/library.py`.
 
 ## Setting (owner)
@@ -105,6 +105,25 @@ Rules for the 3 abilities of a character (owner):
 1. The 3 abilities do different kinds of things (for example not all heal, not all strike).
 2. They help each other: one feeds another, or makes it worth more.
 3. An ability may depend on a condition (the party, the ranks, who was healed or hit this round), not only work the same every time.
+
+## Factions (new, waiting for the owner)
+
+Who each faction is: its family of enemies and its one hero. Where it comes from: `corpus/byzantine-border.md`.
+
+| Faction | Enemies | Hero |
+|---|---|---|
+| Arcanists | Telonia, demons of the air, seen as shooting stars | Keeper of a border beacon |
+| Menders | Gelloudes, women demons who live on blood | Nurse of St Basil's hospital |
+| Legion | Saracen raiders of the emirs | Armenian foot soldier |
+| Bastion | Paulicians of the fortress Tephrike | Door-keeper of an underground city |
+| Ascendants | The serpent of the spring: a youth, then three heads | The widow's child of the song |
+| Collision | Nereids, whose whirlwind dance carries people off | Maximou, the warrior woman |
+| Thieves | Apelatai, the brigands | Digenes, half Saracen |
+| Rotborn | The undecayed dead | The gravedigger who burns them |
+| Reedstalkers | Turkish horse archers | Night scout of the akrites |
+| Frostborn | Kallikantzaroi of the twelve coldest days | A soldier of the Forty of the frozen lake |
+| Devourers | Ogres of the Cappadocian tales | The man who wagered his soul with Charos |
+| Growers | Stoicheia, spirits tied to a well, a tree or a house | Hermit of the rock cells |
 
 ## Open questions
 
