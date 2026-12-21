@@ -7,3 +7,5 @@
 - Take only mechanics from Three Bases, never names or wording from it or from other games.
 - Health, strength and loot are shown without numerals.
 - A character's 3 abilities do different kinds of things and help each other; an ability may depend on a condition.
+- Every ability comes from real cards proven together: follow `corpus/library-method.md` before making a hero, enemy or item.
+- Every character has something to do from every rank: an ability, or moving.
