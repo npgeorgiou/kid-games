@@ -8,18 +8,12 @@ Read before making any hero, enemy, item or room. Each file keeps facts from sou
 | `abilities.md` | Hero abilities taken apart: ranks, targets, moving while acting, set-ups and pay-offs |
 | `enemies.md` | Enemy jobs, what an enemy does from a wrong rank, groups, bosses |
 | `rooms-items-town.md` | Things found in rooms, carried items, town |
-| `library-method.md` | How an ability is made from the Three Bases library: start here for every hero and enemy |
-| `recipes.md` | 13 hero ideas and 5 enemy groups made from real cards that are played together |
-| `three-bases.md` | The library's words in this game's words, the 12 factions, move-and-act cards, one-ability-per-row cards |
-| `../tools/library.py` | Asks the library: `ideas`, `pairs`, `threes`, `around`, `cards`, `proven` |
+| `how-to-make-abilities.md` | How an ability is made from the Three Bases library: start here for every hero and enemy |
+| `recipes.md` | 14 hero ideas and 5 enemy groups made from real cards that are played together |
+| `cards-in-our-words.md` | The library's words in this game's words, the 12 factions, move-and-act cards, one-ability-per-row cards |
+| `../tools/library.py` | Asks the library: `ideas`, `pairs`, `threes`, `around`, `same_decks`, `cards`, `proven` |
 
-## The rules everything here is read against (owner)
-
-- Based on Darkest Dungeon.
-- Two heroes, one per player. A party of two is enough for every mechanic.
-- On its turn a hero uses one ability or moves rank freely.
-- An ability may also change ranks, of its own team or of the other team, together with its action.
-- Every character acts once per round and has 3 abilities tied to ranks. No energy, no stress.
+The game's rules, against which everything here is read: `../design.md`, "Core mechanics".
 
 ## The findings that matter most
 

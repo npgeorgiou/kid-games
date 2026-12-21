@@ -1,11 +1,7 @@
 # Warnings
 
-- Rooms only: the heroes never walk between rooms.
-- In every round every character acts once, friendly and enemy; there is no energy or supply pool.
-- Every character, enemy too, has exactly 3 abilities, each tied to ranks.
-- There is no stress mechanic.
-- Take only mechanics from Three Bases, never names or wording from it or from other games.
-- Health, strength and loot are shown without numerals.
-- A character's 3 abilities do different kinds of things and help each other; an ability may depend on a condition.
-- Every ability comes from real cards proven together: follow `corpus/library-method.md` before making a hero, enemy or item.
-- Every character has something to do from every rank: an ability, or moving.
+- The game's rules are in `design.md` part 2, "Core mechanics", and "Heroes and enemies": read them before proposing anything.
+- Heroes, enemies and items are made by `corpus/how-to-make-abilities.md`. The soup, family rules and lab that `CLAUDE.md` and `docs/design-rules.md` ask for belong to dungeon-solo and do not bind this game (owner).
+- Three Bases' cards are written for hands, decks and boards: say each one in this game's words (`corpus/cards-in-our-words.md`) before judging it.
+- Take only mechanics from Three Bases and other games, never names or wording.
+- Do not suggest stress, energy, percent chances, walking between rooms, or numerals for health, strength and loot.

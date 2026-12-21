@@ -1,6 +1,6 @@
-# What Three Bases gives this game
+# The cards in this game's words
 
-Library: 8,923 cards of 10 games and their card-to-card lines, plus the owner's 12 factions. Asked with `tools/library.py` and the library's own `ask.py`. Card names are pointers to the source only, never used in the game.
+Library: 8,322 cards of 10 games and their card-to-card lines, plus the owner's 12 factions. Asked with `tools/library.py` and the library's own `ask.py`. Card names are pointers to the source only, never used in the game.
 
 ## 1. Its words in this game
 
@@ -8,6 +8,7 @@ Library: 8,923 cards of 10 games and their card-to-card lines, plus the owner's 
 |---|---|
 | row, lane, column | rank |
 | adjacent, supported ally, the one to my right | the friend: in a party of two, the other hero; for enemies, the rank in front or behind |
+| surrounding, near, around it (enemies) | the enemies nearest to it: for a hero in front, enemy ranks 1 and 2 |
 | facing, opposing | the enemy in the mirrored rank |
 | ranged, long reach | hits a rank that is not the nearest |
 | move, dash, jump | change rank as part of an ability |
@@ -17,6 +18,7 @@ Library: 8,923 cards of 10 games and their card-to-card lines, plus the owner's 
 | round start, round end | the same |
 | summon, token | a small body fills a free rank (enemy side; hero side only for a hero whose idea it is) |
 | terrain, row effect | something left on a rank |
+| frost, ice on a row | left on a rank, like terrain; what standing on it does is not decided (not the same as freeze) |
 | freeze, stun, dazed | loses its next action |
 | attack zero | acts, but its hit does nothing |
 | silence, lock | one of its 3 abilities is off |
@@ -52,7 +54,7 @@ Combinations found in the library, in ranks. "No" means the question gave no car
 | Combination | How it is done | Seen in |
 |---|---|---|
 | Two-step loop | From the front: go back and heal. From the back: go forward and hit | Treant Boar; Battering Ram without the heal |
-| Moves by itself every round | At round end changes row and hits, or helps from the other row | Cat Witcher, Gezras |
+| Moves by itself every round | At round end changes row and hits, or helps from the other row | Cat Witcher, Gezras of Leyda |
 | Charged, then goes | Gathers armour at the back; when full, steps to the front | Ard Feainn Heavy Cavalry |
 | Hurt, then goes | When its armour breaks it steps forward and hits the strongest | Redanian Knight |
 | Move anyone: foe hurt, friend helped | One ability, two uses | Vrihedd Dragoon, Guerilla Tactics |
@@ -62,7 +64,7 @@ Combinations found in the library, in ranks. "No" means the question gave no car
 | Push into something left on the rank | | Wild Hunt Bruiser |
 | Pull all to me, then hit all beside me | | Armed Schemers |
 | Push a stronger one away before it is fought | | Windmakers |
-| Push; if it dies, follow it | | Eloth |
+| Push; if it dies, follow it | | Eloth the Ignited |
 | Swap two friends and shield both | | Stand United |
 | Swap places and take over what held the other | | Teleporter |
 | Throw the near one behind you | | Vice Fist |
@@ -78,7 +80,7 @@ Combinations found in the library, in ranks. "No" means the question gave no car
 
 ## 4. Acting on the friend
 
-36 Runeterra cards act on the one beside them when they attack. In a party of two the friend is always the target, so nothing has to be chosen.
+34 Runeterra cards act on the one beside them when they attack. In a party of two the friend is always the target, so nothing has to be chosen.
 
 - Give the friend: strength, defence, first hit, healing by hitting, a shield, cannot be blocked.
 - Trade: hurt the friend a little and grow; take all of the friend's hits this round; both get tougher.
@@ -131,6 +133,6 @@ For each: its idea and the parts that exist in this game, from the faction's own
 - Parts: grow while standing still; taunt; root an enemy; hit twice; hit a whole line; hit with defence; stronger beside someone rooted.
 - The opposite of moving freely: its cost is the turn it does not move.
 
-## 6. Working with it
+## 6. Asking by faction
 
-`library-method.md` is the way to ask; `recipes.md` holds the groups found so far. `threes <faction>` gives a faction's own groups.
+`threes <faction>` finds groups whose cards all carry the faction's concepts. The concepts are wide, so one group can come up for several factions: the parts in section 5 decide which faction it belongs to.

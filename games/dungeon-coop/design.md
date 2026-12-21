@@ -80,30 +80,31 @@ None yet.
 
 ## Heroes and enemies
 
-None yet. They come from real cards of the Three Bases library, by `corpus/library-method.md`; ideas ready to pick from: `corpus/recipes.md`.
+None yet. They come from real cards of the Three Bases library, by `corpus/how-to-make-abilities.md`; ideas ready to pick from: `corpus/recipes.md`.
+
+Every ability is tied to ranks, and every character has something to do from every rank: an ability, or moving.
 
 Rules for the 3 abilities of a character (owner):
 1. The 3 abilities do different kinds of things (for example not all heal, not all strike).
 2. They help each other: one feeds another, or makes it worth more.
 3. An ability may depend on a condition (the party, the ranks, who was healed or hit this round), not only work the same every time.
 
-## Suggestions (new, not decided)
-
-- 3 ranks per side, as Three Bases camps have 3 rows. Example: one ability works only from rank 1 and hits ranks 1 and 2 of the enemy; a second works from rank 3 and hits any enemy rank; a third moves an ally one rank back.
-- Loot: gold, spent in town to upgrade a hero; items, carried by a hero during one expedition; potions, healing a hero during an expedition.
-- Exploring a room after a fight: the room offers a few things (a chest, a trapped chest, a place to rest); the two players choose one together; each choice costs health or risk.
-
 ## Open questions
 
-1. Setting and period (one Greek period and region), the Greek name of the game, who the heroes are, and who plays the second hero.
-2. How ranks look and work: how many ranks per side, and how an ability names where it is used from and what it hits.
-3. What loot is and what it is used for; how heroes are upgraded in town.
-4. What exploring a room offers.
-5. The heroes: how many to choose from and their 3 abilities each. The enemies and the boss with their 3 abilities each.
-6. Who acts first inside a round.
-7. Number of rooms in an expedition and whether the players choose the next room.
-8. How health, loot and strength are shown without numerals.
-9. Enemies and conflict must be abstract and not frightening (design rules); how an enemy looks.
-10. Failure and retry within the design rules (informative failure, immediate retry, progress never erased); parent override if levels unlock.
-11. The idea, the fantasy and the look of the game.
-12. Which ideas of `corpus/recipes.md` become heroes, enemies and the boss.
+Asked one at a time, in this order. "New" = Claude's suggestion, not decided.
+
+1. **Setting:** one Greek period and region. Everything seen in the game, and the research, waits for it.
+2. **The idea, the fantasy, the look and the Greek name.**
+3. **The heroes:** who they are, how many to choose from, and who plays the second one.
+4. **Ranks:** how many per side. New: 3, as Three Bases camps have 3 rows; for example one ability works only from rank 1 and hits enemy ranks 1 and 2, a second works from rank 3 and hits any rank, a third moves an ally one rank back. Three enemies fill 3 ranks, so helpers, small bodies and "one rank forward" then need a 4th rank or enemies in groups of two.
+5. **Moving in the line:** what happens when someone is pushed or moves into a taken rank (new: the two swap, as in Darkest Dungeon); whether the line closes up when one falls or a body keeps the rank; whether an enemy, like a hero, may move in place of using an ability; what lies on a rank, such as ice or fire, does to who stands there.
+6. **Abilities that work by themselves** ("when I am moved, I hit"): allowed or not, and how many of a character's 3. New: at most one, so there is always a choice to make.
+7. **Order in a round:** who acts first, and whether enemies show what they will do before the heroes act.
+8. **Which ideas** of `corpus/recipes.md` become heroes, enemies and the boss.
+9. **Loot:** what it is and what it is used for. New: gold, spent in town to upgrade a hero; items, carried by a hero during one expedition; potions, healing a hero during an expedition.
+10. **Exploring a room after a fight.** New: the room offers a few things (a chest, a trapped chest, a place to rest); the two players choose one together; each choice costs health or risk.
+11. **Town:** how heroes are upgraded.
+12. **The expedition:** how many rooms, and whether the players choose the next one.
+13. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
+14. **Showing health, loot and strength** without numerals.
+15. **How enemies look:** abstract and not frightening (design rules).
