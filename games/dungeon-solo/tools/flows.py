@@ -239,7 +239,7 @@ def f_scenes(br):   # each tile's ability on a set board
     scene('heal,boss,heal,boss,keg,boss,heal,hero,heal', 'powder keg: each touching monster loses 3',
           lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (1, 3, 5)] == [5, 5, 5] and a['hero']['cell'] == 4)(tap(q, b['cells'][4])))
     scene('bearer,fire,bearer,bearer,hero,heal,heal,boss,heal', 'fireball at the edge: the whole line it points along loses 3, others nothing',
-          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (0, 2, 3, 7)] == [3, 3, 3, 5] and a['hero']['cell'] == 1)(tap(q, b['cells'][1])))
+          lambda q, b: (lambda hit, a: all((lambda left: left == 0 or (a['tiles'][i] or {'life': 0})['life'] == left)(max(0, b['tiles'][i]['life'] - worn(b, i, 3)) if i in hit else b['tiles'][i]['life']) for i in (0, 2, 3, 7)) and a['hero']['cell'] == 1)(reach(b, 'fire', 1, b['tiles'][1]['dir']), tap(q, b['cells'][1])))   # the fireball picks one of the lines that hold a monster
     for k in range(6): scene('fire,heal,heal,heal,hero,heal,boss,heal,heal', 'a fireball in a corner points down the line that holds a monster', lambda q, b: b['tiles'][0]['dir'] == 1)
     for k in range(6): scene('heal,boss,heal,heal,knife,heal,heal,hero,heal', 'a knife points at a monster touching it when one is', lambda q, b: b['tiles'][4]['dir'] == 0)
     scene('boss,heal,boss,boss,bolt,heal,heal,hero,heal', 'lightning: the joined group loses 3',

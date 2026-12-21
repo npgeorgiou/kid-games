@@ -9,20 +9,20 @@
   button:focus { outline: none; } button:hover { background: #4a505e; }
   button.on { background: #c98a1a; color: #111; }
   svg { display: block; }
-  #top { padding: 8px 14px 4px; display: flex; flex-direction: column; gap: 6px; }
-  .bar { display: flex; gap: 6px; align-items: center; }
+  #top { padding: 8px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .bar { display: flex; gap: 8px; align-items: center; }
   .bar .label { width: 52px; opacity: .55; }
-  #main { display: flex; gap: 18px; padding: 6px 14px; align-items: flex-start; }
-  #board { display: grid; gap: 10px; flex: none; perspective: 1400px; }
+  #main { display: flex; gap: 24px; padding: 8px 16px; align-items: flex-start; }
+  #board { display: grid; gap: 16px; flex: none; perspective: 1400px; }
   .tile { position: relative; border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; transform-style: preserve-3d; }
   .tile .pic { width: 44%; height: 44%; color: var(--ink, #fff); filter: drop-shadow(0 3px 2px #0004); }
-  .tile.can { cursor: pointer; box-shadow: 0 0 0 5px #f1cd5c inset; }
+  .tile { box-shadow: 0 3px 6px #0006; transition: filter .15s ease-out, transform .15s ease-out, box-shadow .15s ease-out; }
+  .tile.can { cursor: pointer; filter: brightness(1.25) saturate(1.1); transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 20px #000a; }
   .tile.unknown { background: #2a2e37 !important; }
   .tile.unknown::after { content: '?'; font-size: 60px; opacity: .25; }
   #board.preview .tile { opacity: .82; }
-  .pips { position: absolute; left: 6%; right: 6%; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
-  .pips.val svg { color: var(--ink); }   /* what a tile gives: in the tile's own ink, so it shows on its colour */
-  .pips.top { top: 6%; } .pips.bottom { bottom: 6%; } .pips.bottom2 { bottom: 20%; }
+  .pips { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90%, calc(var(--pip) * 10 + 36px)); box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px 8px; border-radius: 999px; background: #000000a0; }
+  .pips.top { top: 6%; } .pips.bottom { bottom: 6%; } .pips.bottom2 { bottom: calc(6% + var(--pip) + 14px); }
   .pips svg { width: var(--pip); height: var(--pip); filter: drop-shadow(0 1px 1px #0008); }
   [data-pip=fist] { color: #ff5a4f; } [data-pip=armor] { color: #6fa8ff; } [data-pip=heart] { color: #5fd16a; } [data-pip=gold] { color: #ffd23f; }
   .tri { position: absolute; width: 13%; height: 9%; background: var(--ink, #fff); }
@@ -36,21 +36,21 @@
   .flip-r { animation: flipR .32s ease-out; } .flip-l { animation: flipL .32s ease-out; } .flip-d { animation: flipD .32s ease-out; } .flip-u { animation: flipU .32s ease-out; }
   @keyframes flipR { from { transform: rotateY(-90deg); } } @keyframes flipL { from { transform: rotateY(90deg); } }
   @keyframes flipD { from { transform: rotateX(90deg); } } @keyframes flipU { from { transform: rotateX(-90deg); } }
-  .panel { background: #262a33; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .panel { background: #262a33; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 3px 6px #0006; }
   .panel h3 { margin: 0; font-size: 19px; display: flex; justify-content: space-between; align-items: center; }
   #heroPanel { width: 300px; flex: none; }
   #unitPanel { flex: 1; min-width: 0; }
   .stepper { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
   .stepper svg { width: 24px; height: 24px; } .stepper button { padding: 2px 10px; } .stepper b { min-width: 34px; text-align: center; }
-  .items { display: flex; gap: 6px; }
+  .items { display: flex; gap: 8px; }
   .slot { width: 50px; height: 50px; border-radius: 10px; background: #1c1f26; display: flex; align-items: center; justify-content: center; }
   .slot svg { width: 32px; height: 32px; color: #e9edf5; } .slot.act { cursor: pointer; background: #3a3f4b; } .slot.act.on { background: #c98a1a; } .slot.act.used { opacity: .35; }
   .kills { display: flex; flex-wrap: wrap; gap: 3px; } .kills svg { width: 22px; height: 22px; color: #ddd; } .kills .off { opacity: .18; }
-  .unit { display: grid; grid-template-columns: 46px 1fr auto auto auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid #333; }
+  .unit { display: grid; grid-template-columns: 48px 1fr auto auto auto; gap: 16px; align-items: center; padding: 6px 0; border-top: 1px solid #333; }
   .unit .ic svg { width: 40px; height: 40px; color: #ff9a8a; }
   .unit .tx { font-size: 14px; opacity: .75; } .unit .nm { font-weight: 700; }
   #units { overflow: auto; scrollbar-width: none; }
-  #export { width: 100%; box-sizing: border-box; height: 54px; background: #15171c; color: #ddd; border: 0; border-radius: 8px; font: 12px monospace; resize: none; }
+  #export { width: 100%; box-sizing: border-box; height: 56px; background: #15171c; color: #ddd; border: 0; border-radius: 8px; font: 12px monospace; resize: none; outline: none; overflow: hidden; }
   #tip { position: fixed; pointer-events: none; background: #f4ecd8; color: #222; border-radius: 10px; padding: 8px 12px; max-width: 280px; box-shadow: 0 6px 18px #0008; display: none; font-size: 15px; z-index: 9; }
   #tip b { display: block; font-size: 17px; margin-bottom: 2px; }
   #end { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 20px; font-size: 48px; }
@@ -76,11 +76,11 @@
 // 2. While playing, the player edits each unit's life, fists and share of new monsters, and each hero's starting hearts, armor and fists; a unit's change reaches the board at once.
 // 3. Export writes all the numbers as JSON for Claude.
 const LEVELS = /*LEVELS*/, PIC = /*PICTURES*/, TIPS = /*TIPS*/, STRIPS = /*FX*/;
-const X = E.X(), DEFAULT = {life: 3, str: 2}, STEP = 6, MANY = 15, SLOTS = 5;
+const X = E.X(), DEFAULT = {life: 3, str: 2}, STEP = 6, MANY = 20, SLOTS = 5;   // MANY: two rows of 10 pips at full size; more show one pip and the count
 const CATEGORY = {heal: 'heal', food: 'heal', apple: 'heal', armor: 'armor', cloak: 'armor', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
-// tile colours: the Okabe-Ito palette (Wong, 'Color blindness', Nature Methods 2011), made to stay apart for every kind of colour vision; one colour per kind of tile
-const OKABE = {black: '#000000', orange: '#E69F00', sky: '#56B4E9', green: '#009E73', yellow: '#F0E442', blue: '#0072B2', vermillion: '#D55E00', purple: '#CC79A7'};
-const COLOR = {monster: '#2e2e2e', boss: OKABE.black, hero: OKABE.sky, heal: OKABE.green, armor: OKABE.blue, blast: OKABE.vermillion, gold: OKABE.yellow, poison: OKABE.purple, shrine: OKABE.orange, rest: '#9a9a9a'};
+// tile colours: monsters red (danger) and the boss darker red, the hero blue (the player); every other kind its own colour, none of them red,
+// spread over the Okabe-Ito hues (Wong, 'Color blindness', Nature Methods 2011) so they stay apart for every kind of colour vision
+const COLOR = {monster: '#b3263a', boss: '#6e1023', hero: '#56B4E9', heal: '#009E73', armor: '#5d6b82', blast: '#e07b00', gold: '#F0E442', poison: '#7a3d9a', shrine: '#e9dfc4', rest: '#8a8178'};
 const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(Math.min(255, Math.max(0, parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
 const lum = hex => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ink = hex => 1.05 / (lum(hex) + 0.05) >= (lum(hex) + 0.05) / 0.05 ? '#ffffff' : '#1b1b1b';   // the icon colour with the higher WCAG contrast on the tile
@@ -175,9 +175,9 @@ function paint(cell, S, i, flip, isPreview) {
   } else if (t) {
     face(CATEGORY[t.kind] || 'rest'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
     const sup = E.SUPPLIES[t.kind];
-    if (sup) c.append(pips(sup[0] === 'life' ? 'heart' : 'armor', sup[1], 'bottom val'));
-    if (t.kind === 'apple') c.append(pips('heart', 1, 'bottom val'));
-    if (t.kind === 'gold') c.append(pips('gold', 1 + (t.g || 0), 'bottom val'));
+    if (sup) c.append(pips(sup[0] === 'life' ? 'heart' : 'armor', sup[1], 'bottom'));
+    if (t.kind === 'apple') c.append(pips('heart', 1, 'bottom'));
+    if (t.kind === 'gold') c.append(pips('gold', 1 + (t.g || 0), 'bottom'));
     if ((t.kind === 'fire' || t.kind === 'knife') && t.dir >= 0) c.append(el('div', {className: 'tri ' + 'udlr'[t.dir]}));   // fireball and knife: a triangle on the side they point to
   } else c.classList.add('unknown');
   if (flip) c.classList.add('flip-' + flip);
@@ -203,29 +203,35 @@ function drawBeams(S) {
     fxLayer().append(el('div', {className: 'beam' + (v ? ' v' : ''), id: 'beam' + a + b, style: v ? `left:${x1 - w / 2}px;top:${y1}px;width:${w}px;height:${y2 - y1}px` : `left:${x1}px;top:${y1 - w / 2}px;width:${x2 - x1}px;height:${w}px`}));
   }
 }
-function play(name, i, scale = 1) { const s = STRIPS[name], [x, y] = centre(i); FX.play(fxLayer(), s.src, s.frames, x, y, tileSize * 0.9 * scale, 40 * s.frames); }
-const snapshot = () => { const S = E.state(); return {tiles: S.tiles.slice(), lives: S.tiles.map(t => t && t.m ? t.life : 0), hero: S.hero, life: S.life, armor: S.armor, gold: S.gold, lines: live(S)}; };
+function play(name, i, scale = 1, wait = 0) { const s = STRIPS[name], [x, y] = centre(i); setTimeout(() => FX.play(fxLayer(), s.src, s.frames, x, y, tileSize * 0.9 * scale, 40 * s.frames), wait); }
+const snapshot = () => { const S = E.state(); return {tiles: S.tiles.slice(), lives: S.tiles.map(t => t && t.m ? t.life : 0), fists: S.tiles.map((t, i) => t && t.m ? E.strengthOf(i) : 0), hero: S.hero, life: S.life, armor: S.armor, gold: S.gold, lines: live(S)}; };
+// staging (one kind of event after another): 1. the tile he used; 2. hits on monsters; 3. deaths; 4. what reached the hero
+const TOOL = 0, HIT = 150, DEATH = 320, HERO = 450;
 function effects(b, target) {
-  const S = E.state();
+  const S = E.state(), used = target >= 0 && b.tiles[target] && !b.tiles[target].m ? b.tiles[target].kind : null;
+  const tool = used && E.BLASTS[used] ? (used === 'dynamite' ? 'keg' : used) : null;
+  if (tool) play(tool, target, 1.3, TOOL);
   for (let i = 0; i < 9; i++) {
-    const o = b.tiles[i]; if (!o) continue;
+    const o = b.tiles[i]; if (!o || !o.m) continue;
     const j = S.tiles.indexOf(o);
-    if (o.m && j >= 0 && o.life < b.lives[i]) play('slash', j);
-    else if (o.m && j < 0 && o.kind === 'bloat' && o.f >= 3) play('burst', 4, 3);
-    else if (o.m && j < 0) play('puff', i);
-    else if (!o.m && j < 0 && i === target && E.BLASTS[o.kind]) play('blast', i, 1.4);
+    if (j >= 0 && o.life < b.lives[i]) play(tool || 'blow', j, 1, HIT);
+    else if (j >= 0 && (o.life > b.lives[i] || E.strengthOf(j) > b.fists[i])) play('heal', j, 0.6, HIT);   // a monster grew
+    else if (j < 0 && o.kind === 'bloat' && o.f >= 3) play('burst', 4, 3, HIT);
+    else if (j < 0) play('puff', i, 1, DEATH);
   }
   if (S.life + S.armor < b.life + b.armor) {
-    play('impact', S.hero);
-    for (const [a, c, mid] of b.lines) if (mid === b.hero || mid === S.hero) { play('spark', a); play('spark', c); const beam = document.getElementById('beam' + a + c); if (beam) beam.classList.add('flash'); }
+    if (used === 'poison') play('poison', S.hero, 1, HERO);
+    else play('wound', S.hero, 1, HERO);
+    for (let i = 0; i < 9; i++) if (S.tiles[i] && S.tiles[i].kind === 'mage') play('magic', i, 0.8, HERO - 120);
+    for (const [a, c, mid] of b.lines) if (mid === b.hero || mid === S.hero) { play('spark', a, 1, HERO); play('spark', c, 1, HERO); const beam = document.getElementById('beam' + a + c); if (beam) beam.classList.add('flash'); }
   }
-  if (S.life > b.life) play('heal', S.hero);
-  if (S.armor > b.armor) play('armor', S.hero);
-  if (S.gold > b.gold) play('gold', S.hero);
+  if (S.life > b.life) play('heal', S.hero, 1, HERO);
+  if (S.armor > b.armor) play('armor', S.hero, 1, HERO);
+  if (S.gold > b.gold) play('gold', S.hero, 1, HERO);
 }
 function layout() {
   const top = document.getElementById('top').offsetHeight, room = innerHeight - top - 30;
-  tileSize = Math.floor(Math.min((room - 20) / 3, (innerWidth * 0.44 - 20) / 3));
+  tileSize = Math.floor(Math.min((room - 32) / 3, (innerWidth * 0.44 - 32) / 3));
   const b = document.getElementById('board'); b.style.gridTemplateColumns = b.style.gridTemplateRows = 'repeat(3, ' + tileSize + 'px)';
   b.style.setProperty('--pip', Math.max(12, Math.round(tileSize / 11)) + 'px');
   document.getElementById('units').style.maxHeight = (room - 170) + 'px';
