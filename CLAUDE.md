@@ -15,6 +15,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 | Making a unit, enemy family, hero or item | `docs/design-rules.md`, "Units, heroes and items" |
 | Taking mechanics from Three Bases (abilities of heroes, enemies, tiles, items) | `docs/three-bases-source.md` |
 | Button icons | `tools/icons/README.md` (icons come only from its packs) |
+| Visual effects (hits, bursts, sparkles) | `tools/particle-effects/README.md` |
 
 ## Start of every chat
 

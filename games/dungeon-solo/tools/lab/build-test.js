@@ -2,7 +2,7 @@
 // Builds ../../test.html, the human test page: the lab engine and the families in one offline file.
 // 1. The files are packed the CommonJS-bundle way (each file a function of module, exports, require); fs, path and vm get small stand-ins.
 // 2. The levels are the families, easiest first by their lab team harm (families/<family>.lab.json).
-// 3. Each unit's picture is an SVG from tools/icons/game-icon-pack.
+// 3. Each unit's picture is an SVG from tools/icons/game-icon-pack; tiles use the page's icons; effects are strips from tools/particle-effects.
 const fs = require('fs'), path = require('path');
 const LAB = __dirname, GAME = path.join(LAB, '..', '..'), ICONS = path.join(GAME, '..', '..', 'tools', 'icons', 'game-icon-pack', 'no-padding');
 const PICTURES = {   // unit -> icon of the game icon pack; tiles, stats and hero items use the page's own icons (ICONS)
@@ -24,7 +24,10 @@ const objectAt = name => {   // the object literal after `const name =`, found b
   do { d += pageText[j] === '{' ? 1 : pageText[j] === '}' ? -1 : 0; j++; } while (d);
   return eval('(' + pageText.slice(i, j) + ')');
 };
-const FACES = objectAt('FACES'), TIPS = objectAt('ABILITIES');
+const TIPS = objectAt('ABILITIES');
+// effect strips (made by tools/particle-effects/strip.py into fx/): name -> {src: data URI, frames}; the PNG's width is at bytes 16-19
+const FX = Object.fromEntries(fs.readdirSync(path.join(LAB, 'fx')).map(f => { const b = fs.readFileSync(path.join(LAB, 'fx', f)); return [f.slice(0, -4), {src: 'data:image/png;base64,' + b.toString('base64'), frames: b.readUInt32BE(16) / b.readUInt32BE(20)}]; }));
+const FXJS = fs.readFileSync(path.join(GAME, '..', '..', 'tools', 'particle-effects', 'fx.js'), 'utf8');
 const families = fs.readdirSync(path.join(LAB, 'families')).filter(f => f.endsWith('.js')).sort();
 const files = {'engine.js': 'engine.js', 'ideas.js': 'ideas.js'};
 for (const f of families) files['families/' + f] = 'families/' + f;
@@ -57,6 +60,6 @@ let html = fs.readFileSync(path.join(LAB, 'test-page.html'), 'utf8');
 html = html.replace('/*BUNDLE*/', () => bundle.replace(/<\/script/gi, '<\\/script'))
   .replace('/*LEVELS*/', () => JSON.stringify(levels.map(l => l.id)))
   .replace('/*PICTURES*/', () => JSON.stringify(svg))
-  .replace('/*FACES*/', () => JSON.stringify(FACES)).replace('/*TIPS*/', () => JSON.stringify(TIPS));
+  .replace('/*FX*/', () => JSON.stringify(FX)).replace('/*FXJS*/', () => FXJS).replace('/*TIPS*/', () => JSON.stringify(TIPS));
 fs.writeFileSync(path.join(GAME, 'test.html'), html);
 console.log('test.html:', levels.map(l => l.id + ' ' + Math.round(l.harm * 100)).join(', '));
