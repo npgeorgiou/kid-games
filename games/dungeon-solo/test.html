@@ -12,7 +12,7 @@
   #top { padding: 8px 16px; display: flex; flex-direction: column; gap: 8px; }
   .bar { display: flex; gap: 8px; align-items: center; }
   .bar .label { width: 52px; opacity: .55; }
-  #main { display: flex; gap: 24px; padding: 8px 16px; align-items: flex-start; }
+  #main { display: flex; gap: 24px; padding: 8px 16px; align-items: flex-start; box-sizing: border-box; }
   #board { display: grid; gap: 16px; flex: none; perspective: 1400px; }
   .tile { position: relative; border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; transform-style: preserve-3d; }
   .tile .pic { width: 44%; height: 44%; color: var(--ink, #fff); filter: drop-shadow(0 3px 2px #0004); }
@@ -42,20 +42,31 @@
   @keyframes flipD { from { transform: rotateX(90deg); } } @keyframes flipU { from { transform: rotateX(-90deg); } }
   .panel { background: #262a33; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 3px 6px #0006; }
   .panel h3 { margin: 0; font-size: 19px; display: flex; justify-content: space-between; align-items: center; }
-  #leftCol { width: 340px; flex: none; display: flex; flex-direction: column; gap: 16px; }
-  .tileShares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .tileShares .stepper b { min-width: 44px; }
-  #unitPanel { flex: 1; min-width: 0; }
+  #leftCol { width: 320px; flex: none; }
+  #rightCol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; height: 100%; }
+  #unitPanel { flex: 0 1 auto; min-height: 0; box-sizing: border-box; }
+  #exportBox { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: 640px; background: #262a33; border-radius: 16px; padding: 16px; box-shadow: 0 12px 30px #000b; display: none; flex-direction: column; gap: 8px; z-index: 9; } #units { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  #boardPanel { flex: none; }
+  .groups { display: flex; flex-wrap: wrap; gap: 8px; }
+  .group { border-radius: 12px; padding: 6px; display: flex; gap: 4px; background: color-mix(in srgb, var(--cat) 18%, transparent); }
+  .chip { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .chip svg { width: 20px; height: 20px; color: var(--ink); }
+  .share { display: flex; align-items: center; gap: 4px; white-space: nowrap; } .share button { padding: 2px 9px; } .share b { min-width: 28px; text-align: center; font-size: 15px; }
+  .cell { display: grid; grid-template-columns: auto 30px auto; grid-template-rows: 30px auto; gap: 2px 4px; align-items: center; justify-items: center; }
+  .cell button { padding: 2px 7px; } .cell b { grid-column: 1 / 4; font-size: 14px; }
   .stepper { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
   .stepper svg { width: 24px; height: 24px; } .stepper button { padding: 2px 10px; } .stepper b { min-width: 34px; text-align: center; }
   .items { display: flex; gap: 8px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px 16px; } .steps .stepper b { min-width: 24px; }
   .slot { width: 50px; height: 50px; border-radius: 10px; background: #1c1f26; display: flex; align-items: center; justify-content: center; }
   .slot svg { width: 32px; height: 32px; color: #e9edf5; } .slot.act { cursor: pointer; background: #3a3f4b; } .slot.act.on { background: #c98a1a; } .slot.act.used { opacity: .35; }
   .kills { display: flex; flex-wrap: wrap; gap: 3px; } .kills svg { width: 22px; height: 22px; color: #ddd; } .kills .off { opacity: .18; }
-  .unit { display: grid; grid-template-columns: 48px 1fr auto auto auto; gap: 16px; align-items: center; padding: 6px 0; border-top: 1px solid #333; }
-  .unit .ic svg { width: 40px; height: 40px; color: #ff9a8a; }
+  .unit { display: grid; grid-template-columns: 34px minmax(60px, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 2px 0; border-top: 1px solid #333; }
+  .unit .ic svg { width: 30px; height: 30px; color: #ff9a8a; }
+  .unit .stepper button { padding: 1px 8px; } .unit .stepper b { min-width: 28px; } .unit .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .unit .tx { font-size: 14px; opacity: .75; } .unit .nm { font-weight: 700; }
   #units { overflow: auto; scrollbar-width: none; }
-  #export { width: 100%; box-sizing: border-box; height: 56px; background: #15171c; color: #ddd; border: 0; border-radius: 8px; font: 12px monospace; resize: none; outline: none; overflow: hidden; }
+  #export { width: 100%; box-sizing: border-box; height: 120px; background: #15171c; color: #ddd; border: 0; border-radius: 8px; font: 12px monospace; resize: none; outline: none; overflow: hidden; }
   #tip { position: fixed; pointer-events: none; background: #f4ecd8; color: #222; border-radius: 10px; padding: 8px 12px; max-width: 280px; box-shadow: 0 6px 18px #0008; display: none; font-size: 15px; z-index: 9; }
   #tip b { display: block; font-size: 17px; margin-bottom: 2px; }
   #end { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 20px; font-size: 48px; }
@@ -66,11 +77,12 @@
 <div id="top"><div class="bar" id="levels"></div><div class="bar" id="heroes"></div></div>
 <div id="main">
   <div id="board"></div>
-  <div id="leftCol"><div class="panel" id="heroPanel"></div><div class="panel" id="boardPanel"></div></div>
-  <div class="panel" id="unitPanel"><h3><span id="famName"></span><button id="resetFam">Reset family</button></h3><div id="units"></div>
-    <div><button id="exportBtn">Export</button> <span id="copied"></span></div><textarea id="export" readonly></textarea></div>
+  <div id="leftCol"><div class="panel" id="heroPanel"></div></div>
+  <div id="rightCol"><div class="panel" id="unitPanel"><h3><span id="famName"></span><span><button id="exportBtn">Export</button> <button id="resetFam">Reset family</button></span></h3><div id="units"></div></div>
+  <div class="panel" id="boardPanel"></div></div>
 </div>
 <div id="tip"></div>
+<div id="exportBox"><b>Copied. Paste it to Claude:</b><textarea id="export" readonly></textarea></div>
 <div id="end"><span id="endText"></span><div><button id="again">Replay</button><button id="next">Next level</button></div></div>
 <script>
 'use strict';
@@ -1366,7 +1378,7 @@ function layout() {
   tileSize = Math.floor(Math.min((room - 32) / 3, (innerWidth * 0.44 - 32) / 3));
   const b = document.getElementById('board'); b.style.gridTemplateColumns = b.style.gridTemplateRows = 'repeat(3, ' + tileSize + 'px)';
   b.style.setProperty('--pip', Math.max(12, Math.round(tileSize / 11)) + 'px');
-  document.getElementById('units').style.maxHeight = (room - 170) + 'px';
+  document.getElementById('main').style.height = (room + 16) + 'px';
 }
 function drawTop() {
   const lv = document.getElementById('levels'); lv.innerHTML = ''; lv.append(el('span', {className: 'label', textContent: 'Level'}));
@@ -1378,7 +1390,7 @@ function drawTop() {
 function drawHero(S = E.state()) {
   const H = E.HEROES[hero], t = tune.heroes[hero], box = document.getElementById('heroPanel'); box.innerHTML = '';
   box.append(el('h3', {}, [el('span', {textContent: H.name}), el('button', {textContent: 'Reset hero', onclick: resetHero})]));
-  box.append(stepper('heart', t.life, () => changeHero('life', -1), () => changeHero('life', 1)), stepper('armor', t.armor, () => changeHero('armor', -1), () => changeHero('armor', 1)), stepper('fist', t.str, () => changeHero('str', -1), () => changeHero('str', 1)));
+  box.append(el('div', {className: 'steps'}, [stepper('heart', t.life, () => changeHero('life', -1), () => changeHero('life', 1)), stepper('armor', t.armor, () => changeHero('armor', -1), () => changeHero('armor', 1)), stepper('fist', t.str, () => changeHero('str', -1), () => changeHero('str', 1))]));
   const items = el('div', {className: 'items'});
   const pass = el('div', {className: 'slot'}, [icon(H.p)]); tipFor(pass, 'Passive', H.passive);
   const act = el('div', {className: 'slot act' + (S.aim || S.armed || S.rampage ? ' on' : '') + (S.used ? ' used' : ''), onclick: () => act(() => E.press())}, [icon(H.a)]); tipFor(act, 'Button', H.active);
@@ -1388,16 +1400,27 @@ function drawHero(S = E.state()) {
   for (let k = 0; k < E.KILLS_FOR_BOSS; k++) { const s = icon('skull'); if (k >= S.kills) s.classList.add('off'); kills.append(s); }
   box.append(kills);
 }
+// the board panel: the first board's monsters, then each kind of tile's share, in groups by kind, each tile as a small tile of its board colour
+const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food']], ['Armor', ['armor', 'cloak']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite']], ['Gold', ['gold']], ['Shrine', ['shrine']], ['Rest ground', ['rest']], ['Poison', ['poison']]];
+function chip(k) {
+  const cat = k === MONSTER ? 'monster' : CATEGORY[k], base = COLOR[cat], c = el('div', {className: 'chip'}, [icon(k === MONSTER ? 'imp' : k)]);
+  c.style.background = 'linear-gradient(' + shade(base, 1.15) + ',' + shade(base, 0.7) + ')'; c.style.setProperty('--ink', ink(base));
+  const tip = k === MONSTER ? ['Monsters', 'A monster of the level\'s family.'] : TIPS[k] || [title(k), '']; tipFor(c, tip[0], tip[1]);
+  return c;
+}
 function drawBoardPanel() {
   const box = document.getElementById('boardPanel'); box.innerHTML = '';
-  box.append(el('h3', {}, [el('span', {textContent: 'Board'}), el('button', {textContent: 'Reset board', onclick: resetBoard})]));
-  box.append(stepper('boss', tune.board.start, () => changeStart(-1), () => changeStart(1)));
-  const grid = el('div', {className: 'tileShares'});
-  for (const k of [MONSTER, ...TILE_KINDS]) {
-    const st = stepper(k === MONSTER ? 'boss' : k, (Math.round(tune.board.tiles[k] * 10) / 10) + '%', () => changeTile(k, -1), () => changeTile(k, 1));
-    tipFor(st.firstChild, k === MONSTER ? 'Monsters' : (TIPS[k] || [title(k)])[0], k === MONSTER ? 'Share of new tiles that are monsters' : 'Share of new tiles'); grid.append(st);
+  const start = el('span', {className: 'share'}, [chip(MONSTER), el('button', {textContent: '−', onclick: () => changeStart(-1)}), el('b', {textContent: String(tune.board.start)}), el('button', {textContent: '+', onclick: () => changeStart(1)})]);
+  tipFor(start.firstChild, 'Monsters at the start', 'How many monsters the first board has.');
+  box.append(el('h3', {}, [el('span', {textContent: 'Board'}), el('span', {className: 'share'}, [el('span', {textContent: 'Start ', style: 'opacity:.7;font-size:15px'}), start]), el('button', {textContent: 'Reset board', onclick: resetBoard})]));
+  const groups = el('div', {className: 'groups'});
+  for (const [name, kinds] of GROUPS) {
+    const g = el('div', {className: 'group'});
+    g.style.setProperty('--cat', COLOR[kinds[0] === MONSTER ? 'monster' : CATEGORY[kinds[0]]]);
+    for (const k of kinds) g.append(el('div', {className: 'cell'}, [el('button', {textContent: '−', onclick: () => changeTile(k, -1)}), chip(k), el('button', {textContent: '+', onclick: () => changeTile(k, 1)}), el('b', {textContent: (Math.round(tune.board.tiles[k] * 10) / 10) + '%'})]));
+    groups.append(g);
   }
-  box.append(grid);
+  box.append(groups);
 }
 function drawUnits() {
   document.getElementById('famName').textContent = title(level);
@@ -1432,13 +1455,14 @@ cells.forEach((c, i) => {
   c.onmousemove = ev => { if (document.getElementById('board').classList.contains('preview')) return; const tip = tileTip(E.state(), i); if (tip) showTip(ev, tip[0], tip[1]); };
 });
 document.getElementById('resetFam').onclick = resetFamily;
+document.getElementById('exportBox').onclick = ev => { if (ev.target.id !== 'export') ev.currentTarget.style.display = 'none'; };   // a tap outside the text closes it
 document.getElementById('again').onclick = begin;
 document.getElementById('next').onclick = () => { level = LEVELS[LEVELS.indexOf(level) + 1]; begin(); };
 document.getElementById('exportBtn').onclick = () => {
   const out = {units: {}, heroes: tune.heroes, board: {start: tune.board.start, tiles: Object.fromEntries(Object.entries(tune.board.tiles).map(([k, v]) => [k, Math.round(v * 10) / 10]))}};
   for (const f of LEVELS) out.units[f] = Object.fromEntries(unitsOf(f).map(k => [k, {life: tune.units[k].life, fists: tune.units[k].str, share: Math.round(tune.units[k].share)}]));
-  const text = JSON.stringify(out); document.getElementById('export').value = text;
-  navigator.clipboard && navigator.clipboard.writeText(text).then(() => { document.getElementById('copied').textContent = 'copied'; }, () => {});
+  const text = JSON.stringify(out), box = document.getElementById('exportBox'); document.getElementById('export').value = text; box.style.display = 'flex';
+  navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {});
 };
 addEventListener('resize', () => drawAll(null));
 addEventListener('mouseup', ev => { if (ev.button === 2 && document.getElementById('board').classList.contains('preview')) drawBoard(E.state(), null, false); });
