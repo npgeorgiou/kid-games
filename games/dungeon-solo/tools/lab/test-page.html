@@ -23,6 +23,8 @@
   .pips { position: absolute; left: 6%; right: 6%; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
   .pips.top { top: 6%; } .pips.bottom { bottom: 6%; } .pips.bottom2 { bottom: 20%; }
   .pips svg { width: var(--pip); height: var(--pip); filter: drop-shadow(0 1px 1px #0008); }
+  [data-pip=fist] { color: #ff5a4f; } [data-pip=armor] { color: #6fa8ff; } [data-pip=heart] { color: #5fd16a; } [data-pip=gold] { color: #ffd23f; }
+  .tile .arrow { position: absolute; top: 8%; right: 8%; width: 22%; height: 22%; color: #fff; filter: drop-shadow(0 2px 2px #0007); }
   .pips .many { display: flex; align-items: center; gap: 3px; font-weight: 700; font-size: calc(var(--pip) * .9); }
   .flip-r { animation: flipR .32s ease-out; } .flip-l { animation: flipL .32s ease-out; } .flip-d { animation: flipD .32s ease-out; } .flip-u { animation: flipU .32s ease-out; }
   @keyframes flipR { from { transform: rotateY(-90deg); } } @keyframes flipL { from { transform: rotateY(90deg); } }
@@ -66,13 +68,15 @@
 // 2. While playing, the player edits each unit's life, fists and share of new monsters, and each hero's starting hearts, armor and fists; a unit's change reaches the board at once.
 // 3. Export writes all the numbers as JSON for Claude.
 const LEVELS = /*LEVELS*/, PIC = /*PICTURES*/, FACES = /*FACES*/, TIPS = /*TIPS*/;
+const TURN = [0, 180, 270, 90];   // the engine's ways (up, down, left, right) as turns of the up-pointing arrow
 const X = E.X(), DEFAULT = {life: 3, str: 2}, STEP = 6, MANY = 15, SLOTS = 5;
 const CATEGORY = {heal: 'heal', food: 'heal', apple: 'heal', armor: 'armor', cloak: 'armor', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
-const COLORS = {heal: ['#3f9d77', '#1f5946'], armor: ['#66748c', '#333c4e'], blast: ['#c4512a', '#6e2311'], gold: ['#c9a227', '#6e560e'], shrine: ['#8b6fc4', '#443068'], rest: ['#7d6a52', '#3f3326'], poison: ['#5e3a78', '#2e1a3d']};
+const MONSTER = ['#5b2a52', '#2c1228'];   // monsters dark plum, apart from the orange blast tiles
+const COLORS = {heal: ['#3f9d77', '#1f5946'], armor: ['#4f6fae', '#26375e'], blast: ['#e0802a', '#7a3a0e'], gold: ['#c9a227', '#6e560e'], shrine: ['#8b6fc4', '#443068'], rest: ['#7d6a52', '#3f3326'], poison: ['#5e3a78', '#2e1a3d']};
 const unitsOf = fam => Object.keys(X).filter(k => X[k].fam === fam);
 const title = s => s[0].toUpperCase() + s.slice(1);
 const el = (tag, attrs = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, attrs); kids.forEach(k => e.append(k)); return e; };
-const icon = k => { const s = el('span'); s.innerHTML = PIC[k] || PIC.boss; return s.firstChild; };
+const icon = k => { const s = el('span'); s.innerHTML = PIC[k] || PIC.boss; s.firstChild.dataset.pip = k; return s.firstChild; };
 
 // the numbers the player tunes, kept between visits
 const HERO_DEFAULT = Object.fromEntries(Object.entries(E.HEROES).map(([k, h]) => [k, {...h.start}]));
@@ -152,9 +156,9 @@ function paint(cell, S, i, flip, isPreview) {
   const face = f => { c.style.background = 'linear-gradient(' + f[0] + ',' + f[1] + ')'; };
   if (i === S.hero) {
     face(FACES.hero); c.append(icon('hero')); c.lastChild.classList.add('pic');
-    c.append(pips('fist', E.power ? E.power() : E.fists(), 'top'), pips('heart', S.life, 'bottom2'), pips('armor', S.armor, 'bottom'));
+    c.append(pips('fist', E.power ? E.power() : E.fists(), 'top'), pips('armor', S.armor, 'bottom2'), pips('heart', S.life, 'bottom'));
   } else if (t && t.m) {
-    face(t.kind === 'boss' ? FACES.boss : FACES.family); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
+    face(t.kind === 'boss' ? FACES.boss : MONSTER); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
     c.append(pips('fist', isPreview ? t.str + (t.sb || 0) : E.strengthOf(i), 'top'), pips('heart', t.life, 'bottom'));   // a preview shows its own fists without the board's gifts
     if (t.kind === 'bloat') c.append(pips('rest', Math.max(0, 3 - t.f), 'bottom2'));
   } else if (t) {
@@ -163,6 +167,7 @@ function paint(cell, S, i, flip, isPreview) {
     if (sup) c.append(pips(sup[0] === 'life' ? 'heart' : 'armor', sup[1], 'bottom'));
     if (t.kind === 'apple') c.append(pips('heart', 1, 'bottom'));
     if (t.kind === 'gold') c.append(pips('gold', 1 + (t.g || 0), 'bottom'));
+    if ((t.kind === 'fire' || t.kind === 'knife') && t.dir >= 0) { const a = icon('arrow'); a.classList.add('arrow'); a.style.transform = 'rotate(' + TURN[t.dir] + 'deg)'; c.append(a); }   // fireball and knife point their way
   } else c.classList.add('unknown');
   if (flip) c.classList.add('flip-' + flip);
 }
@@ -228,9 +233,10 @@ function after() {
 cells.forEach((c, i) => {
   document.getElementById('board').append(c);
   c.onclick = () => { if (!can.includes(i)) return; const from = E.state().hero; if (aiming) E.fire(i); else E.step(i); const S = E.state(); hideTip(); drawAll(way(from, S.hero) || way(from, i)); if (S.state !== 'play') after(); };
-  c.onmouseenter = () => { if (can.includes(i)) drawBoard(E.preview(i, aiming), null, true); };
-  c.onmouseleave = () => { hideTip(); if (can.includes(i)) drawBoard(E.state(), null, false); };
-  c.onmousemove = ev => { const tip = tileTip(E.state(), i); if (tip) showTip(ev, tip[0], tip[1]); };
+  c.oncontextmenu = ev => ev.preventDefault();
+  c.onmousedown = ev => { if (ev.button === 2 && can.includes(i)) { hideTip(); drawBoard(E.preview(i, aiming), null, true); } };   // the preview: only while the right button is held
+  c.onmouseleave = hideTip;
+  c.onmousemove = ev => { if (document.getElementById('board').classList.contains('preview')) return; const tip = tileTip(E.state(), i); if (tip) showTip(ev, tip[0], tip[1]); };
 });
 document.getElementById('resetFam').onclick = resetFamily;
 document.getElementById('again').onclick = begin;
@@ -242,6 +248,8 @@ document.getElementById('exportBtn').onclick = () => {
   navigator.clipboard && navigator.clipboard.writeText(text).then(() => { document.getElementById('copied').textContent = 'copied'; }, () => {});
 };
 addEventListener('resize', () => drawAll(null));
+addEventListener('mouseup', ev => { if (ev.button === 2 && document.getElementById('board').classList.contains('preview')) drawBoard(E.state(), null, false); });
+addEventListener('contextmenu', ev => ev.preventDefault());
 begin();
 </script>
 </body>
