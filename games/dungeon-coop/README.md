@@ -1,6 +1,6 @@
 # dungeon-coop
 
-Two-player room-by-room dungeon game on one screen (working name), based on Darkest Dungeon. Not built: only the design doc exists.
+Room-by-room dungeon game with a party of two heroes on one screen, for one or two humans (working name), based on Darkest Dungeon. Not built: only the design doc exists.
 
 ## How to play
 
@@ -34,9 +34,8 @@ The open questions at the end of `design.md`, in the order they are asked.
 
 When the owner says to start designing: read `design.md`, `corpus/README.md` and `unit-design.md`; the other corpus files when their subject comes up. Then:
 
-- Ask the owner for the setting (open question 1), then the idea, look and Greek name (2) and how many heroes (3).
-- Ask how many items a hero carries (4); write the answers into `design.md`.
+- Ask the owner for the setting (open question 1), then the idea, look and Greek name (2).
 - Research the setting's period and place; name the sources in `design.md`.
 - Write `tools/playtest.py` from those rules (`unit-design.md`, "Playtest").
-- By `unit-design.md`: two heroes and one group of 4 enemies; test; then the other heroes, enemies and items.
+- By `unit-design.md`: two heroes and one family of enemies; test; then one hero and one family from each of the 12 factions, and the items.
 - Fill the other open rows of `design.md`; send the owner a one-screen summary for review.

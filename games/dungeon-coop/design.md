@@ -14,7 +14,7 @@ Abilities: the Three Bases card library, asked with `tools/library.py`.
 
 ## 1. Sheet
 
-Two players share one screen. Each controls one hero of a party of two. The party goes through an expedition made of rooms, with no walking between them. In each room the heroes fight the room's enemies; when the fight ends they explore the room, take loot and go on to the next room. After the last room the heroes return to town and are upgraded. What gets in the way: enemies in ranks, abilities that work only from some ranks, and heroes that can fall. (owner; the last item is new)
+A party of two heroes, played by the human or humans in front of one screen: one player plays both, or two agree who touches the mouse. The party goes through an expedition made of rooms, with no walking between them. In each room the heroes fight the room's enemies; when the fight ends they explore the room, take loot and go on to the next room. After the last room the heroes return to town and are upgraded. What gets in the way: enemies in ranks, abilities that work only from some ranks, and heroes that can fall. (owner; the last item is new)
 
 | Row | Content |
 |---|---|
@@ -25,28 +25,28 @@ Two players share one screen. Each controls one hero of a party of two. The part
 | Days loop | Heroes are upgraded in town between expeditions; how: open. (owner) |
 | Mechanics | See part 2, core mechanics. |
 | Dynamics | open; found in the prototype. |
-| Kinds of fun | Fellowship is aimed at (two players, one screen). Others: open. (new) |
+| Kinds of fun | open |
 | Competence | open |
-| Autonomy | Which hero does what in a round (owner: each controls one hero). |
-| Relatedness | The two players act as one party. (owner) |
+| Autonomy | Which hero does what in a round, and which 3 items each wears. |
+| Relatedness | Two humans can play the party together, deciding each turn. |
 | Mastery | open |
 | What would kill the fun | open |
-| Prototype must answer | Whether abilities tied to ranks are understood by the child. Whether three abilities per character give real choices. Whether two players on one screen can follow a round. (new) |
+| Prototype must answer | Whether abilities tied to ranks are understood by the child. Whether three abilities per character give real choices. Whether a round can be followed. (new) |
 
 ## 2. Full design
 
-1. **Player role and fantasy.** Each player is one hero of a party of two. The setting is open.
+1. **Player role and fantasy.** The human or humans lead a party of two heroes. The setting is open.
 2. **Core loop.** Fight a room, explore it, go on; then town. (owner)
 3. **Core mechanics.** (owner unless marked)
-   - Two players, one screen, one hero each.
+   - Two heroes, one screen. The game does not know or care how many humans play: one can play both heroes, two can share as they agree. Nothing ties a hero to a player.
    - No walking between rooms. An expedition is a series of rooms.
    - The scene is seen from the side, like a platformer. (owner; the exact look is open)
    - There is no stress mechanic.
-   - In every round every character acts once, friendly and enemy. Nothing lets anyone act twice in a round; some abilities take a turn or a part of it away (stun, disable and the like).
+   - In every round every character acts once, friendly and enemy. Nothing lets anyone act twice in a round; some abilities take a turn or a part of it away (stun, disable and the like), and enemies use them on the heroes in full: enemies are capable adversaries.
    - A fight is lost when both heroes have fallen.
    - A group of 4 enemies is all of one faction.
    - Every character has 3 abilities, enemies too, all used on its turn. No character has passives.
-   - Items are the passives. They raise a hero's basic numbers, such as damage, or give extra properties ("being moved makes you hit"), and they play with every part of a battle.
+   - Items are the passives. They raise a hero's basic numbers, such as damage, or give extra properties ("being moved makes you hit"), and they play with every part of a battle. Each hero wears 3; items stay with the hero and are put on and taken off freely in town.
    - Characters stand in ranks, which are line positions, 1 being the front: 2 on the heroes' side, 4 on the enemies' side, and a fight starts with all 4 enemy places filled. Every ability, of heroes and enemies, is tied to ranks both ways, as in Darkest Dungeon: FROM which ranks it can be used, and TO which ranks it reaches (of the other side, or of its own when it helps).
    - On its turn a hero or an enemy either uses an ability or moves to any rank of its side; moving takes the turn. An enemy moves to improve its position.
    - Moving into a taken place swaps the two who stand there.
@@ -57,7 +57,7 @@ Two players share one screen. Each controls one hero of a party of two. The part
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
    - Monsters leave loot. When a fight ends, the players explore the room. What loot is, what exploring offers, and what loot is used for: open.
    - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded; how: open.
-   - Every hero and enemy is built on one of the 12 Three Bases factions and has 3 abilities from what that faction does. Each faction has a few enemies. (owner)
+   - Every hero and enemy is built on one of the 12 Three Bases factions and has 3 abilities from what that faction does. One hero and one family of a few enemies from each faction is the aim. (owner)
 4. **Objective and success.** Get through the rooms and back to town. (owner)
 5. **Level structure.** An expedition: rooms, then town. Number of rooms and whether the players choose the next room: open.
 6. **Difficulty curve.** open
@@ -100,12 +100,10 @@ Asked one at a time, in this order.
 
 1. **Setting:** one Greek period and region. Everything seen in the game, and the research, waits for it.
 2. **The idea, the fantasy, the look and the Greek name.**
-3. **The heroes:** who they are, how many to choose from, and who plays the second one.
-4. **Items:** how many a hero carries, and whether he keeps them after an expedition.
-5. **Loot:** what else there is, and what it is used for.
-6. **Exploring a room** after a fight: what the players find and choose.
-7. **Town:** how heroes are upgraded.
-8. **The expedition:** how many rooms, and whether the players choose the next one.
-9. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
-10. **Showing health, loot, strength and Alert** without numerals.
-11. **How enemies look:** abstract and not frightening (design rules).
+3. **Loot:** what else there is, and what it is used for.
+4. **Exploring a room** after a fight: what the players find and choose.
+5. **Town:** how heroes are upgraded.
+6. **The expedition:** how many rooms, and whether the players choose the next one.
+7. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
+8. **Showing health, loot, strength and Alert** without numerals.
+9. **How enemies look:** abstract and not frightening (design rules).

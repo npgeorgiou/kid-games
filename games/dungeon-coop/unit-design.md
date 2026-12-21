@@ -1,6 +1,6 @@
 # How heroes, enemies and items are made
 
-It starts only when the owner says so, and after open questions 1 to 4 of `design.md` are answered. Each kind has its own steps below, done in order; the parts they share (cards, clean design, playtest) stand once, at the end. Where it says to stop and wait for the owner, that comes before the general rule to work in one go; the rows and sentences of one faction are sent to him together.
+It starts only when the owner says so, and after open questions 1 and 2 of `design.md` are answered. Each kind has its own steps below, done in order; the parts they share (cards, clean design, playtest) stand once, at the end. Where it says to stop and wait for the owner, that comes before the general rule to work in one go; the rows and sentences of one faction are sent to him together.
 
 The owner's rules are in `design.md`, "Core mechanics" and "Heroes, enemies and items". The checks here are Claude's, to serve them.
 
@@ -67,7 +67,7 @@ Items are the passives. One item does one thing, and it may touch any part of a 
    - Raises a basic number (damage, health, Alert): allowed as it is, without a card.
    - Gives a property ("being moved makes you hit"): at least one hero must be played differently with it, not only stronger. Say which of his choices changes.
 3. **Card,** for a property. One real card, best one that works by itself (marked "(self)" in `corpus/example-cards.md`). No faction is needed.
-4. **With the heroes.** Go through every hero: does it do nothing for him, help him, or break him? Refused when it is best for everyone, or when it makes one of his abilities pointless.
+4. **With the heroes and the other items.** A hero wears 3. Go through every hero: does it do nothing for him, help him, or break him? Refused when it is best for everyone, or when it makes one of his abilities pointless. Name one other item it works with.
 5. **Clean design,** questions 1, 3, 7 and 8. The owner approves it with its row.
 6. **Playtest,** the item row, then its record.
 
