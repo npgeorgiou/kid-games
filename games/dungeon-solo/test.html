@@ -1264,7 +1264,7 @@ function play(name, i, scale = 1) { const s = STRIPS[name], [x, y] = centre(i), 
 function ghostOf(i) { const g = cells[i].cloneNode(true); g.classList.add('ghost'); g.classList.remove('can'); Object.assign(g.style, {left: cells[i].offsetLeft + 'px', top: cells[i].offsetTop + 'px', width: tileSize + 'px', height: tileSize + 'px'}); fxLayer().append(g); return g; }
 const offset = (from, to, k) => { const [x1, y1] = centre(from), [x2, y2] = centre(to); return `translate(${(x2 - x1) * k}px, ${(y2 - y1) * k}px)`; };
 function bump(from, to) { return cells[from].animate([{transform: 'none'}, {transform: offset(from, to, 0.28)}, {transform: 'none'}], {duration: 240, easing: 'ease-in-out'}).finished; }
-let busy = false, lastWay = null, stepKind = null;
+let busy = false, lastWay = null, stepKind = null, toolFx = 'keg';   // toolFx: the effect of the last tile used that hits monsters
 const NOTICE = 1000;   // a monster about to act is marked this long first; the hero's own moves and tiles play at once
 async function show(ev, before) {
   const S = ev.board;
@@ -1276,7 +1276,7 @@ async function show(ev, before) {
     }
     case 'hurt':
       if (ev.src === 'fist') { play('blow', ev.at); await bump(before.hero, ev.at); }
-      else if (ev.src === 'tool') await cells[ev.at].animate([{transform: 'none'}, {transform: 'translateX(-6px)'}, {transform: 'translateX(6px)'}, {transform: 'none'}], {duration: 180}).finished;
+      else if (ev.src === 'tool') { play(toolFx, ev.at); await cells[ev.at].animate([{transform: 'none'}, {transform: 'translateX(-6px)'}, {transform: 'translateX(6px)'}, {transform: 'none'}], {duration: 260}).finished; }   // the tile's own effect lands on each monster it hits
       else { play('blow', ev.at); await wait(200); }
       break;
     case 'die': play('death', ev.at); await cells[ev.at].animate([{opacity: 1}, {opacity: 0}], {duration: 300, easing: 'ease-in'}).finished; break;
@@ -1291,7 +1291,7 @@ async function show(ev, before) {
     case 'gain': await wait(play(ev.stat === 'life' ? 'heal' : ev.stat, S.hero) * 0.6); break;
     case 'mheal': play('grow', ev.at, 0.7); await wait(220); break;
     case 'grow': await cells[ev.by].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; ev.at.forEach(j => play('grow', j, 0.7)); await wait(220); break;
-    case 'blast': await wait(play(ev.kind === 'dynamite' ? 'keg' : ev.kind, ev.at, 1.4) * 0.7); break;
+    case 'blast': toolFx = ev.kind === 'dynamite' ? 'keg' : ev.kind; await wait(play(toolFx, ev.at, 1.2) * 0.6); break;
     case 'burst': await wait(play('burst', 4, 3) * 0.7); break;
     case 'swap': {   // two tiles trade places
       const ga = ghostOf(ev.a), gb = ghostOf(ev.b); cells[ev.a].style.visibility = cells[ev.b].style.visibility = 'hidden';
