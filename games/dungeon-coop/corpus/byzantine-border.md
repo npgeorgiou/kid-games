@@ -10,14 +10,14 @@ What is known of the setting, with sources; who the factions are is in `../desig
 - The manual "On Skirmishing" (about 970): ambushes, night fighting, scouting, use of the ground. [2, search]
 - Apelatai: raiders and scouts beside the akritai, often brigands. [1] In the poem of Digenes three of their chiefs are Philopappous, Kinnamos and Ioannakes. [3, search]
 - A chain of nine fire beacons, 9th century, from the fortress Loulon on the Cilician border to Constantinople: news of a raid in about an hour. Clocks at both ends gave each hour its own message. Designed by Leo the Mathematician, a scholar also linked to the moving machines of the palace. [20, search]
-- **check**: slave boys raised as warriors (ghulams) in the emirs' armies.
+- Ghulams: slaves in the Muslim armies from the 9th century, many taken or bought young, raised and trained in the master's house; after training a ghulam could be freed and join the elite. [35, search]
 - **check**: the hospital St Basil founded outside Caesarea.
 
 ## The songs
 
 - Digenes, "of two bloods": his father an emir from Syria, his mother a Byzantine noblewoman. [4, search]
 - The serpent at the spring comes as a handsome youth, then has three heads; he cuts them all off. Straight after, he kills a lion with a club. [5]
-- Maximou, a warrior woman, an Amazon, fights Digenes. [5] **check**: on horseback, with a lance.
+- Maximou, a warrior woman, an Amazon, fights Digenes. [5] On a black horse, with a spear, a purple silk coat over her breastplate; said to descend from the Amazons Alexander brought back. [34, search]
 - Charos, death, wrestles the hero on a marble threshing floor; the winner takes the other's soul. [5; 6, search] In other songs he is an archer and a rider. [7]
 - "A widow bore a child", the song of Porphyris, was recorded in Cappadocia, at Anakou (Kaymakli) and Sinasos. [8, search] The new-born eats nine ovenfuls of bread by evening and breaks nine chains. [21, search]
 - Young Armouris crosses the Euphrates with an angel's help and fights a Saracen army alone. [9, search]
@@ -47,12 +47,16 @@ Mostly written down later than the period, by travellers and folklorists of the 
 
 - Gelloudes, also Lamia and Strigla: women demons who attack mothers and babies; in tales they suck blood. A class of beings by Byzantine times. [12, search]
 - Tympaniaios or vrykolakas: a dead man who does not rot, skin tight as a drum, with a demon in him. Many deaths without a plague were blamed on him; he was dug up, cut and burnt. [13, search] The name vrykolakas is late Byzantine at the earliest.
-- Kallikantzaroi, karakoncolos in Anatolia: hairy, half animal, live underground and come up in the twelve days from Christmas to Epiphany, the coldest days. Central Anatolia knew them. Given a sieve, they are held by it. [14, search]
+- Kallikantzaroi, karakoncolos in Anatolia: hairy, half animal, live underground and come up in the twelve days from Christmas to Epiphany, the coldest days. Central Anatolia knew them. Given a sieve, they are held by it. [14, search] All year they saw at the tree that holds up the earth; it is whole again when they return. Greedy: they come down the chimney, snatch sausages, turn the house upside down, and make people dance. Afraid of fire. Leader: Mandrakoukos. [36, search]
 - Drakos: by Byzantine times often a man-shaped ogre, not a snake. [5] The ogres of the Cappadocian tales are strong and stupid. [15, search]
 - Stoicheia: spirits tied to one place, such as a spring, a cistern or a house; the house one is a snake. [7; 16, search]
 - Telonia: demons of the air who stop a soul and take toll; seen as shooting stars and as fire on ship masts. At Sinasos in Cappadocia people gave alms for the toll. [7]
 - Nereids: at springs, caves and threshing floors, at midday and midnight. They make people dance till dawn, beat them, take voice or wits, carry them off, and fly away. Whoever takes one's kerchief holds her. [29] **check**: the whirlwind.
 - Strigla, the cannibal sister of the tales: she eats her brother's horse bit by bit while he beats a drum, and he escapes. [12, search]
+- The Fates (Moires): one spins the thread of life, one measures it, one cuts it. Ancient, and still in the later folk tales; they come within three days of a birth. [37, search]
+- The Gorgona, Alexander's sister: she lost the immortal water and became a mermaid. Alexander's search for the spring of life is in the medieval Alexander romance. [38, search] She belongs to the sea, not to Cappadocia.
+- Lamia: snatches children and eats them; still alive in modern folk tales. [39, search]
+- The Old Woman and March: she mocks March, thinking winter is over; he borrows two days from February and freezes her. Told by refugees from Adramyttion in Asia Minor. [40, search] February is the lame one. [40, search]
 - Old statues were thought to have unclean spirits inside. [30, search]
 - Demons also came dressed as saints and angels. [31, title only]
 
@@ -62,8 +66,10 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - St George and St Theodore, killers of the serpent, are painted together at Goreme; Digenes builds a church to Theodore. [5; 17, search]
 - The Forty of Sebaste: soldiers left naked on a frozen lake, about 320. One gave up; a guard took off his clothes and took his place. St Basil preached on them at Caesarea. [18, search]
 
-- Magic: a sorcerer in Cappadocia worked love magic with lead idols; St Anastasia and St Basil took them from him and gave them to the nun Irene of Chrysobalanton at prayer. [32] Heliodoros of Catania, the magician of a saint's life, tricked people with illusions. [33, search] Amulets with Solomon's seal were found at Anemurium. [32]
+- Magic: a sorcerer in Cappadocia worked love magic with lead idols; St Anastasia and St Basil took them from him and gave them to the nun Irene of Chrysobalanton at prayer. [32] Heliodoros of Catania, the magician of a saint's life, tricked people with illusions. [33, search] The Solomoniki is a real late Byzantine book of magic: calling spirits, stars, herbs. [41, search] Amulets with Solomon's seal were found at Anemurium. [32]
 - **check**: the Ladder, the icon of monks climbing to heaven while demons pull them off.
+
+- Agioi Anargyroi, Kosmas and Damianos: doctors, brothers, who healed people and animals and took no money; died in Cilicia, about 300; protectors of children. [42, search]
 
 ## The underground cities
 
@@ -112,3 +118,12 @@ Mostly written down later than the period, by travellers and folklorists of the 
 31. Contents of a book on demons in Byzantine saints' lives, ibidem.eu 9783838217857
 32. Byzantine Magic, ed. H. Maguire (1995), introduction and chapter 2
 33. orthodox.net, St Leo of Catania; bollandistes.org
+34. purplemotes.net, Amazon Maximou, with the poem's lines
+35. en.wikipedia.org/wiki/Ghilman; historytoday.com, Masters and Mamluks
+36. tovima.gr, 24 December 2025, from N. Politis; lifo.gr/node/429849
+37. Wikipedia, Moirai and Fates; the Fates in Greek folk tradition, Laografia 40 (2004), abstract
+38. archaeology.wiki/?p=27272; dailyartmagazine.com, Alexander and his mermaid sister
+39. Wikipedia, Lamia; S. Zochios, Lamia; greek-language.gr
+40. searchculture.gr, Academy of Athens, record 539432; ejournals.epublishing.ekt.gr, armenistis 36033
+41. Wikipedia, Magical Treatise of Solomon
+42. Wikipedia, Saints Cosmas and Damian; neoskosmos.com

@@ -106,24 +106,24 @@ Rules for the 3 abilities of a character (owner):
 2. They help each other: one feeds another, or makes it worth more.
 3. An ability may depend on a condition (the party, the ranks, who was healed or hit this round), not only work the same every time.
 
-## Factions (new, the owner picks)
+## Factions (new, waiting for the owner's yes)
 
-Who each faction is: one family of enemies and one hero. Options per place, nothing picked yet. Where each comes from: `corpus/byzantine-border.md`; * = no source opened yet.
+Who each faction is: one family of enemies and one hero. Where each comes from: `corpus/byzantine-border.md`. A second choice stands where the row is still being chosen.
 
 | # | Faction | Enemies | Hero |
 |---|---|---|---|
-| 1 | Arcanists | A sorcerers with lead idols; B witches of the exile songs* | X Leo the Mathematician; Y exorcist with Solomon's seal |
-| 2 | Menders | A Gelloudes; B demons dressed as saints | X the mother of the Dead Brother; Y Irene the holy nun; Z nurse of St Basil's hospital* |
-| 3 | Legion | A Saracen raiders; B the nine dead brothers* | X Armenian foot soldier; Y village captain of the akrites |
-| 4 | Bastion | A Paulicians of Tephrike; B statues with demons inside | X door-keeper of the underground city; Y the Fair Maiden of the Castle |
-| 5 | Ascendants | A slave boys raised as warriors*; B demons of the Ladder* | X the son of Andronikos; Y monk on the Ladder* |
-| 6 | Collision | A giant Saracens of the Euphrates; B man-shaped ogres; C wild beasts | X Digenes with his club; Y Kostantis who breaks the chains |
-| 7 | Thieves | A Apelatai; B Telonia, the toll takers | X the disguised man of the Castle song; Y Philopappous, the brigand chief |
-| 8 | Rotborn | A the undecayed dead; B the train of Charos | X Kostantis, the Dead Brother; Y gravedigger |
-| 9 | Reedstalkers | A Turkish horse archers*; B Nereids | X night scout; Y Maximou |
-| 10 | Frostborn | A Kallikantzaroi; B Kyr Vorias, the North Wind* | X a soldier of the Forty; Y the guard who took the fortieth place |
-| 11 | Devourers | A the giant Crab; B Strigla, the sister who eats all | X the master builder of Arta; Y Strigla's brother |
-| 12 | Growers | A Stoicheia; B the dragon of the well | X the builder's wife, walled into the bridge; Y hermit of the rock cells |
+| 1 | Arcanists | the three Fates (or witches with the Solomoniki book) | Leo the Mathematician |
+| 2 | Menders | the Gorgona and her mermaids with the immortal water (or demons dressed as saints) | healer of the Agioi Anargyroi (or the mother of the Dead Brother) |
+| 3 | Legion | Saracen raiders | Armenian foot soldier |
+| 4 | Bastion | Paulicians of Tephrike | the Fair Maiden of the Castle |
+| 5 | Ascendants | slave boys raised as warriors | the son of Andronikos |
+| 6 | Collision | giant Saracens of the Euphrates | Digenes with his club |
+| 7 | Thieves | Telonia, the toll takers | the disguised man of the Castle song |
+| 8 | Rotborn | the undecayed dead | Kostantis, the Dead Brother |
+| 9 | Reedstalkers | Nereids | Maximou |
+| 10 | Frostborn | the winter months, with lame February and March (or Kyr Vorias and his winds) | the guard who took the fortieth place |
+| 11 | Devourers | Kallikantzaroi (or Lamia and her brood) | the master builder of Arta |
+| 12 | Growers | the dragon of the well | the builder's wife, walled into the bridge |
 
 ## Open questions
 
