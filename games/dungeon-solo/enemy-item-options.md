@@ -72,9 +72,9 @@ Ascendants are out (owner). Reedstalkers have no units (owner). Units of the own
 | Menders | Sticker | Each time time passes, the monster with the least life gains 1 life. |
 | Menders | Leech | Once each step while it touches the hero, he loses 1 heart. |
 | Menders | Poisoner | While it stands, small and big healing tiles are poison. |
-| Rotborn | Ghoul | Gains 1 life each time a monster dies. |
-| Rotborn | Bloat | After 3 steps it bursts: every tile, the hero included, is hit for 1, and it dies. |
-| Rotborn | Maggot | 1 fist, 1 life. |
+| Rotborn | Ghoul | 3 life. Gains 3 life each time a monster dies. |
+| Rotborn | Bloat | After 3 steps it bursts: every tile, the hero included, is hit for 2, one after another, and it dies. |
+| Rotborn | Maggot | 1 fist, 1 life. A Maggot killed by a burst comes back on its tile. |
 | Thieves | Saboteur | While it stands, a tile that hurts monsters hurts the hero too, by its own damage. |
 | Thieves | Hoarder | Appears only while a gold tile is on the board. Each time time passes while one is, it adds 1 gold to a gold tile and gains +1 fist and +1 life. |
 | Thieves | Smuggler | While it stands, no refilled tile is a healing or armor tile. |
@@ -94,6 +94,7 @@ Neutral units (owner); how they appear in levels is open.
 | Brute | Gains +1 fist and +1 life each time time passes. |
 | Hexer | While it stands, the hero's passive item does nothing. |
 | Devourer | Each time time passes, it eats the touching unit with the most life and gains its life. |
+| Spite | Gains 2 life each time it is hit and lives. |
 
 ## Items
 

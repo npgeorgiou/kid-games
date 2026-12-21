@@ -40,7 +40,8 @@ function tile(kind, at) {
 function fresh(at) {
   let r = rnd();
   for (const [kind, odds] of ODDS) if ((r -= odds) < 0) return kind === 'fire' && !aims('fire', at).length ? fresh(at) : tile(kind, at);
-  const kind = cfg.pool[rnd() * cfg.pool.length | 0];
+  const w = cfg.pool.map(k => (cfg.odds && cfg.odds[k]) || (X[k] && X[k].odds) || 1); let r2 = rnd() * w.reduce((a, b) => a + b, 0), kind = cfg.pool[0];   // each unit's share of the monster refills (cfg.odds, else the unit's odds, else equal)
+  for (let k = 0; k < w.length; k++) if ((r2 -= w[k]) < 0) { kind = cfg.pool[k]; break; }
   return X[kind] && X[kind].only && !X[kind].only(at) ? fresh(at) : tile(kind);   // a unit that appears only in some places (only(at)) is drawn again elsewhere
 }
 const isMonster = i => { const t = S.tiles[i]; return !!t && t.m; };
@@ -204,7 +205,7 @@ function harm(c, at, n, src) {
     if (w !== undefined) { kill(c, w, 'other'); return 0; }                                                             // Warder: the hit is cancelled and it dies instead
     if (a === 'unyielding' && !t.f) { t.f = 1; d = t.life - 1; }                                                        // Unyielding: survives its first deadly hit with 1 heart
   }
-  t.life -= d; if (d > 0 && t.life > 0) t.surv++;
+  t.life -= d; if (d > 0 && t.life > 0) { t.surv++; hook(at, 'struck', at); }   // struck: a unit that survives a hit
   return d;
 }
 function hurt(c, list, n, src) {

@@ -8,7 +8,7 @@ const HOOKS = {
   muteA: [0, 'any'], muteP: [0, 'any'], taunt: [0, 'any'], backfire: [0, 'any'], poisonFood: [0, 'any'], pierce: [0, 'any'], pierceAll: [0, 'any'],
   names: [0, 'first'],
   tick: [1, 'do'], die: [1, 'do'], any: [1, 'do'], anyHit: [1, 'do'], hit: [1, 'do'], hitby: [1, 'do'], nearHit: [1, 'do'], near: [1, 'do'], step: [1, 'do'],
-  leave: [1, 'do'], left: [1, 'do'], made: [1, 'do'], used: [1, 'do'], healed: [0, 'do'], gain: [0, 'do'], start: [0, 'do'],
+  leave: [1, 'do'], struck: [0, 'do'], left: [1, 'do'], made: [1, 'do'], used: [1, 'do'], healed: [0, 'do'], gain: [0, 'do'], start: [0, 'do'],
 };
 module.exports = h => {
   const {S, near, mon, T, ab, E} = h;

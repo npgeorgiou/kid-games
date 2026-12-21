@@ -94,5 +94,12 @@ module.exports = h => {
         E.kill(c, j, 'other'); if (mon(i)) { T(i).life += n; T(i).mx += n; }
       },
     },
+    spite: {
+      name: 'Spite',
+      text: 'Gains 2 life each time it is hit and lives.',
+      note: 'Grows from every hit that does not kill it. Kill it in one go.',
+      interacts: [{with: 'thorn', short: 'hard to finish', reason: 'makes the hero stay near Thorn longer'}],
+      struck: at => { T(at).life += 2; T(at).mx += 2; },
+    },
   };
 };
