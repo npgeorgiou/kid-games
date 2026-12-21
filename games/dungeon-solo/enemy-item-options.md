@@ -25,6 +25,7 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 17. A tile may copy the ability of a touching tile. (owner)
 18. A tile may have an age (the steps it has stood on the board) and a fuse (a number of steps, then it acts). (owner)
 19. Not allowed: previewing or picking the refill, moving or pushing tiles, a ground or terrain layer (the board holds only tiles), stealing gold or items, tiles that close or open the hero's item slots, one tile carried by another, stopping the hero from stepping on a tile, filler tiles that do nothing. (owner)
+20. Time passing is never a currency or a trigger: no ability fires when time passes, every few times it passes, or lasts until it passes. (owner)
 
 ## Enemy families
 
