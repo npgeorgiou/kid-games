@@ -7,3 +7,4 @@
 - Take only mechanics from Three Bases and other games, never names or wording.
 - What another game has is not in this one unless `design.md` says so. The corpus tells what other games do.
 - Do not suggest bosses, things left on the ground, showing what enemies will do, passives on characters, stress, energy, percent chances, walking between rooms, or numerals for health, strength and loot.
+- Do not soften the setting: how gruesome it may be is in `design.md`, "Setting".

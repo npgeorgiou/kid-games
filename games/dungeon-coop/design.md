@@ -9,7 +9,7 @@ Marks: **owner** = decided by the owner. **new** = suggestion, not decided. **op
 ## Sources
 
 Read: `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 2, 3, 5, 7; `docs/proposals.md` "What Tower Builder taught"; `docs/sounds.md`; `tools/ui-design/README.md` (all).
-Researched: the games in `corpus/games.md`. The setting's period and place: to do.
+Researched: the games in `corpus/games.md`. The setting: to do, in `corpus/byzantine-border.md`.
 Abilities: the Three Bases card library, asked with `tools/library.py`.
 
 ## Setting (owner)
@@ -21,6 +21,8 @@ Why this one:
 - It is tied to folklore, so mythical beings belong in it. They are needed: the 12 factions are not all humans.
 - Byzantium was Orthodox, and the game can use that side too.
 - It has a great visual style, which is the guide for the look of the screens and buttons.
+
+The setting may be as real and gruesome as it was. How it is made fit for the child is the owner's decision, so no design is softened or refused for it; this comes before the general rule about conflict in `docs/design-rules.md`.
 
 ## 1. Sheet
 
@@ -115,4 +117,4 @@ Asked one at a time, in this order.
 5. **The expedition:** how many rooms, and whether the players choose the next one.
 6. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
 7. **Showing health, loot, strength and Alert** without numerals.
-8. **How enemies look.** The setting may be as real and gruesome as it was; how it is made fit for the child is the owner's decision, so no design is softened or refused for it.
+8. **How enemies look.**

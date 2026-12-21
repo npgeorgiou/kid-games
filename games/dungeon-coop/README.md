@@ -34,7 +34,7 @@ The open questions at the end of `design.md`, in the order they are asked.
 
 When the owner says to start designing: read `design.md`, `corpus/README.md` and `unit-design.md`; the other corpus files when their subject comes up. Then:
 
-- Research the Byzantine border: the akrites and their songs, the peoples and armies they met, the beings of its folklore, the Orthodox side, the underground cities, the visual style; name the sources in `design.md`.
+- Research the Byzantine border: the akrites and their songs, the peoples and armies they met, the beings of its folklore, the Orthodox side, the underground cities, the visual style. Written with its sources in `corpus/byzantine-border.md`.
 - From it, propose who each of the 12 factions is here, humans and mythical beings; the owner approves.
 - Agree the idea, the fantasy and the Greek name (open question 1).
 - Write `tools/playtest.py` from those rules (`unit-design.md`, "Playtest").
