@@ -1,4 +1,4 @@
-# The soup of a family (step 2 of docs/design-rules.md): its shape, and its groups, for tools/check_soup.py and unit_records.py. tools/soup/soup.py makes the file.
+# The soup of a family (step 2 of docs/design-rules.md): its shape, and its groups, for tools/check_soup.py. tools/soup/soup.py makes the file.
 import re
 MIN_CONCEPTS, MIN_GROUPS, MIN_GAMES, MIN_LINES = 6, 5, 2, 20
 

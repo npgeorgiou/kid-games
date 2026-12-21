@@ -2,7 +2,6 @@
 # 1. A game on the strict rules (listed in strict-games.txt) whose code (its page, src/ or lib/) changes must add or change a flow (a def f_... in tools/flows.py) in the same commit.
 # 2. Flows never make moves through the game's insides: no flow may contain a pattern listed in the game's tools/backdoors.txt.
 # 3. A strict game's whole flow set passes within its time limit, browser start included: the seconds in its tools/time-limit.txt, else 20.
-# 4. Unit records: see unit_records.py.
 import os, re, subprocess, sys, time
 LIMIT_S = 20  # when a game has no tools/time-limit.txt
 HERE = os.path.dirname(os.path.abspath(__file__))

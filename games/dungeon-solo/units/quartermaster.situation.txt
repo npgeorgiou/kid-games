@@ -1,1 +1,0 @@
-near(S.hero).some(i => isMonster(i) && near(i).some(j => isMonster(j) && S.tiles[j].kind === 'quartermaster'))

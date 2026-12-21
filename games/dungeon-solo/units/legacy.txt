@@ -1,6 +1,0 @@
-# Units made before the design process; each is redone by the process, then its line is removed.
-boss
-drummer
-bearer
-skirmisher
-quartermaster
