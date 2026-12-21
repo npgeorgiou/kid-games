@@ -1,6 +1,6 @@
 Status: draft
 
-Working folder name `dungeon-coop`. The Greek name and the setting are open (Open questions).
+Working folder name `dungeon-coop`. The Greek name is open (Open questions).
 
 Based on Darkest Dungeon (owner). Everything known about it, about games like it and about the Three Bases library for this game: `corpus/README.md`.
 
@@ -9,8 +9,18 @@ Marks: **owner** = decided by the owner. **new** = suggestion, not decided. **op
 ## Sources
 
 Read: `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 2, 3, 5, 7; `docs/proposals.md` "What Tower Builder taught"; `docs/sounds.md`; `tools/ui-design/README.md` (all).
-Researched: the games in `corpus/games.md`. The setting is open, so nothing on period and place.
+Researched: the games in `corpus/games.md`. The setting's period and place: to do.
 Abilities: the Three Bases card library, asked with `tools/library.py`.
+
+## Setting (owner)
+
+The Byzantine border in the East: the akrites, the fighters of the frontier, in Cappadocia with its underground cities.
+
+Why this one:
+- It is a wide period, so it gives many kinds of enemies.
+- It is tied to folklore, so mythical beings belong in it. They are needed: the 12 factions are not all humans.
+- Byzantium was Orthodox, and the game can use that side too.
+- It has a great visual style, which is the guide for the look of the screens and buttons.
 
 ## 1. Sheet
 
@@ -35,7 +45,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
 
 ## 2. Full design
 
-1. **Player role and fantasy.** The human or humans lead a party of two heroes. The setting is open.
+1. **Player role and fantasy.** The human or humans lead a party of two heroes, akrites of the Byzantine border.
 2. **Core loop.** Fight a room, explore it, go on; then town. (owner)
 3. **Core mechanics.** (owner unless marked)
    - Two heroes, one screen. The game does not know or care how many humans play: one can play both heroes, two can share as they agree. Nothing ties a hero to a player.
@@ -66,7 +76,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
 9. **Failure, retry and recovery.** open
 10. **Session length and replayability.** open
 - **Quantities.** No numerals for health, strength, loot or gold, by the rules in `docs/design-rules.md`: open.
-- **Screens, buttons, cues, voice lines, sounds, period and place:** open.
+- **Screens, buttons, cues, voice lines, sounds:** open; screens and buttons follow the Byzantine visual style.
 
 ## 3. Completeness check
 
@@ -98,12 +108,11 @@ Rules for the 3 abilities of a character (owner):
 
 Asked one at a time, in this order.
 
-1. **Setting:** one Greek period and region. Everything seen in the game, and the research, waits for it.
-2. **The idea, the fantasy, the look and the Greek name.**
-3. **Loot:** what else there is, and what it is used for.
-4. **Exploring a room** after a fight: what the players find and choose.
-5. **Town:** how heroes are upgraded.
-6. **The expedition:** how many rooms, and whether the players choose the next one.
-7. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
-8. **Showing health, loot, strength and Alert** without numerals.
-9. **How enemies look:** abstract and not frightening (design rules).
+1. **The idea, the fantasy and the Greek name.**
+2. **Loot:** what else there is, and what it is used for.
+3. **Exploring a room** after a fight: what the players find and choose.
+4. **Town:** how heroes are upgraded.
+5. **The expedition:** how many rooms, and whether the players choose the next one.
+6. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
+7. **Showing health, loot, strength and Alert** without numerals.
+8. **How enemies look:** abstract and not frightening (design rules).

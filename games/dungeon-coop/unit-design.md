@@ -1,6 +1,6 @@
 # How heroes, enemies and items are made
 
-It starts only when the owner says so, and after open questions 1 and 2 of `design.md` are answered. Each kind has its own steps below, done in order; the parts they share (cards, clean design, playtest) stand once, at the end. Where it says to stop and wait for the owner, that comes before the general rule to work in one go; the rows and sentences of one faction are sent to him together.
+It starts only when the owner says so, and after the setting is researched and open question 1 of `design.md` is answered. Each kind has its own steps below, done in order; the parts they share (cards, clean design, playtest) stand once, at the end. Where it says to stop and wait for the owner, that comes before the general rule to work in one go; the rows and sentences of one faction are sent to him together.
 
 The owner's rules are in `design.md`, "Core mechanics" and "Heroes, enemies and items". The checks here are Claude's, to serve them.
 

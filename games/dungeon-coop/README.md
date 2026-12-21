@@ -24,7 +24,7 @@ None yet: nothing is built.
 
 A design draft: the rules the owner decided are in `design.md`, the material to design from is in `corpus/`. No hero, enemy, item, room or picture is designed.
 
-The design process (`docs/design-rules.md`) is followed with two differences: its step 2, research of the period, waits for the setting, so the rules part of step 3 is written first; and the first heroes and enemies are made and tested by the computer before the owner's review of the whole doc.
+The design process (`docs/design-rules.md`) is followed with two differences: the rules part of step 3 was written before step 2, the research of the period; and the first heroes and enemies are made and tested by the computer before the owner's review of the whole doc.
 
 ## Open
 
@@ -34,8 +34,9 @@ The open questions at the end of `design.md`, in the order they are asked.
 
 When the owner says to start designing: read `design.md`, `corpus/README.md` and `unit-design.md`; the other corpus files when their subject comes up. Then:
 
-- Ask the owner for the setting (open question 1), then the idea, look and Greek name (2).
-- Research the setting's period and place; name the sources in `design.md`.
+- Research the Byzantine border: the akrites and their songs, the peoples and armies they met, the beings of its folklore, the Orthodox side, the underground cities, the visual style; name the sources in `design.md`.
+- From it, propose who each of the 12 factions is here, humans and mythical beings; the owner approves.
+- Agree the idea, the fantasy and the Greek name (open question 1).
 - Write `tools/playtest.py` from those rules (`unit-design.md`, "Playtest").
 - By `unit-design.md`: two heroes and one family of enemies; test; then one hero and one family from each of the 12 factions, and the items.
 - Fill the other open rows of `design.md`; send the owner a one-screen summary for review.
