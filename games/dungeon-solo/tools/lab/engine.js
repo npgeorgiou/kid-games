@@ -38,12 +38,35 @@ function tile(kind, at) {
   const all = aims(kind, at), hits = all.filter(d => lineFrom(at, d).slice(0, kind === 'knife' ? 1 : 2).some(j => isMonster(j)));
   t.dir = pickOf(hits.length ? hits : all); return t;
 }
+// the chance of each kind of tile (cfg.tileOdds, else the page's TILE_ODDS); the rest of the chance is a monster
+const tileOdds = () => cfg.tileOdds ? Object.entries(cfg.tileOdds) : ODDS;
 function fresh(at) {
   let r = rnd();
-  for (const [kind, odds] of ODDS) if ((r -= odds) < 0) return kind === 'fire' && !aims('fire', at).length ? fresh(at) : tile(kind, at);
-  const w = cfg.pool.map(k => (cfg.odds && cfg.odds[k]) || (X[k] && X[k].odds) || 1); let r2 = rnd() * w.reduce((a, b) => a + b, 0), kind = cfg.pool[0];   // each unit's share of the monster refills (cfg.odds, else the unit's odds, else equal)
-  for (let k = 0; k < w.length; k++) if ((r2 -= w[k]) < 0) { kind = cfg.pool[k]; break; }
+  for (const [kind, odds] of tileOdds()) if ((r -= odds) < 0) return kind === 'fire' && !aims('fire', at).length ? fresh(at) : tile(kind, at);
+  const kind = pickMonster(rnd());
   return X[kind] && X[kind].only && !X[kind].only(at) ? fresh(at) : tile(kind);   // a unit that appears only in some places (only(at)) is drawn again elsewhere
+}
+// a unit by its share of the monster refills (cfg.odds, else the unit's odds, else equal); kinds: the ones allowed
+function pickMonster(u, kinds = cfg.pool) {
+  const w = kinds.map(k => (cfg.odds && cfg.odds[k] !== undefined ? cfg.odds[k] : (X[k] && X[k].odds) || 1)); let r2 = u * w.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < w.length; k++) if ((r2 -= w[k]) < 0) return kinds[k];
+  return kinds[kinds.length - 1];
+}
+function freshTile(at) {   // a tile that is not a monster, by the tile chances
+  const odds = tileOdds().filter(([kind]) => kind !== 'fire' || aims('fire', at).length); let r = rnd() * odds.reduce((a, [, o]) => a + o, 0);
+  for (const [kind, o] of odds) if ((r -= o) < 0) return tile(kind, at);
+  return tile(odds[odds.length - 1][0], at);
+}
+// the first board: cfg.startMonsters monsters on random tiles (each where it may stand), the other tiles not monsters; without it every tile is a refill
+function firstBoard() {
+  if (cfg.startMonsters === undefined) { for (let i = 0; i < 9; i++) S.tiles[i] = i === S.hero ? null : fresh(i); return; }
+  const spots = [...Array(9).keys()].filter(i => i !== S.hero); let left = cfg.startMonsters;
+  for (let k = spots.length - 1; k > 0; k--) { const j = rnd() * (k + 1) | 0; [spots[k], spots[j]] = [spots[j], spots[k]]; }   // Fisher-Yates shuffle
+  for (const at of spots) {
+    const fits = cfg.pool.filter(k => !(X[k] && X[k].only) || X[k].only(at));
+    S.tiles[at] = left > 0 && fits.length ? (left--, tile(pickMonster(rnd(), fits))) : null;
+  }
+  for (const at of spots) if (!S.tiles[at]) S.tiles[at] = freshTile(at);
 }
 const isMonster = i => { const t = S.tiles[i]; return !!t && t.m; };
 const monsters = () => { const out = []; for (let i = 0; i < 9; i++) if (S.tiles[i] && S.tiles[i].m) out.push(i); return out; };
@@ -71,7 +94,7 @@ function start(who, seed, config) {
   HERO = HEROES[who].start;
   S = {tiles: [], hero: 4, who, life: HERO.life, armor: HERO.armor, gold: 0, armed: false, aim: false, rampage: false, swapFrom: null, used: false, kills: 0, deaths: 0, bossCame: false,
     state: 'play', sneak: false, idle: 0, sim: false, clock: 0, dot: 0, noHeal: 0, rime: 0, vuln: 0, taken: 0, lifeLost: 0, moves: 0, muteP: 0, muteA: 0, chill: 0};
-  for (let i = 0; i < 9; i++) S.tiles[i] = i === S.hero ? null : fresh(i);
+  firstBoard();
   return S;
 }
 // a scene for tests: codes like the page's ?board=; "hero" for the hero's cell, "kind:life" for a wounded monster
@@ -89,7 +112,7 @@ function scene(who, codes, config, over = {}) {
 }
 
 // the event log for the human test page: each event with the board right after it (event sourcing: the page replays them one by one); off in look-aheads
-const snap = () => ({...S, log: undefined, tiles: S.tiles.map(t => t && {...t})});
+const snap = () => ({...S, log: undefined, tiles: S.tiles.map((t, j) => t && (t.m ? {...t, fists: strengthOf(j)} : {...t}))});   // each monster carries its fists as the board gives them now
 let actor = -1;   // the monster whose turn of time is running (-1: the hero is acting)
 function log(type, data) { if (S.log && !S.sim) S.log.push(Object.assign({type, by: actor < 0 ? S.hero : actor, turn: actor >= 0}, data, {board: snap()})); }   // turn: it comes from a monster's own turn of time
 
@@ -418,7 +441,7 @@ function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && pas
 // the human test page: the player changes hero in the middle of a game; hearts, armor, gold and kills stay
 function switchHero(who) { HERO = HEROES[who].start; Object.assign(S, {who, used: false, armed: false, aim: false, rampage: false, swapFrom: null}); }
 // the human test page: the board after a tap, without the tap happening (new tiles unknown: S.sim)
-function preview(to, aiming) { const keep = S; S = clone(S); S.sim = true; try { if (aiming) fire(to); else step(to); return S; } finally { S = keep; } }
+function preview(to, aiming) { const keep = S; S = clone(S); S.sim = true; try { if (aiming) fire(to); else step(to); return snap(); } finally { S = keep; } }
 function targets() {
   const h = S.hero, all = [...Array(9).keys()].filter(i => S.tiles[i]);
   if (S.rampage) return near(h).filter(isMonster);
@@ -507,5 +530,5 @@ function play(who, seed, config, depth = 2) {
 }
 const api = module.exports = {HEROES, start, scene, step, press, fire, targets, near, play, options, pick, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
 
-Object.assign(api, {emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), settle, wound1, ODDS, SUPPLIES, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
+Object.assign(api, {snap, emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), settle, wound1, ODDS, SUPPLIES, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
 X = require('./ideas.js')(api);

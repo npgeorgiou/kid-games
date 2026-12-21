@@ -42,7 +42,8 @@
   @keyframes flipD { from { transform: rotateX(90deg); } } @keyframes flipU { from { transform: rotateX(-90deg); } }
   .panel { background: #262a33; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 3px 6px #0006; }
   .panel h3 { margin: 0; font-size: 19px; display: flex; justify-content: space-between; align-items: center; }
-  #heroPanel { width: 300px; flex: none; }
+  #leftCol { width: 340px; flex: none; display: flex; flex-direction: column; gap: 16px; }
+  .tileShares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .tileShares .stepper b { min-width: 44px; }
   #unitPanel { flex: 1; min-width: 0; }
   .stepper { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
   .stepper svg { width: 24px; height: 24px; } .stepper button { padding: 2px 10px; } .stepper b { min-width: 34px; text-align: center; }
@@ -65,7 +66,7 @@
 <div id="top"><div class="bar" id="levels"></div><div class="bar" id="heroes"></div></div>
 <div id="main">
   <div id="board"></div>
-  <div class="panel" id="heroPanel"></div>
+  <div id="leftCol"><div class="panel" id="heroPanel"></div><div class="panel" id="boardPanel"></div></div>
   <div class="panel" id="unitPanel"><h3><span id="famName"></span><button id="resetFam">Reset family</button></h3><div id="units"></div>
     <div><button id="exportBtn">Export</button> <span id="copied"></span></div><textarea id="export" readonly></textarea></div>
 </div>
@@ -114,12 +115,35 @@ function tile(kind, at) {
   const all = aims(kind, at), hits = all.filter(d => lineFrom(at, d).slice(0, kind === 'knife' ? 1 : 2).some(j => isMonster(j)));
   t.dir = pickOf(hits.length ? hits : all); return t;
 }
+// the chance of each kind of tile (cfg.tileOdds, else the page's TILE_ODDS); the rest of the chance is a monster
+const tileOdds = () => cfg.tileOdds ? Object.entries(cfg.tileOdds) : ODDS;
 function fresh(at) {
   let r = rnd();
-  for (const [kind, odds] of ODDS) if ((r -= odds) < 0) return kind === 'fire' && !aims('fire', at).length ? fresh(at) : tile(kind, at);
-  const w = cfg.pool.map(k => (cfg.odds && cfg.odds[k]) || (X[k] && X[k].odds) || 1); let r2 = rnd() * w.reduce((a, b) => a + b, 0), kind = cfg.pool[0];   // each unit's share of the monster refills (cfg.odds, else the unit's odds, else equal)
-  for (let k = 0; k < w.length; k++) if ((r2 -= w[k]) < 0) { kind = cfg.pool[k]; break; }
+  for (const [kind, odds] of tileOdds()) if ((r -= odds) < 0) return kind === 'fire' && !aims('fire', at).length ? fresh(at) : tile(kind, at);
+  const kind = pickMonster(rnd());
   return X[kind] && X[kind].only && !X[kind].only(at) ? fresh(at) : tile(kind);   // a unit that appears only in some places (only(at)) is drawn again elsewhere
+}
+// a unit by its share of the monster refills (cfg.odds, else the unit's odds, else equal); kinds: the ones allowed
+function pickMonster(u, kinds = cfg.pool) {
+  const w = kinds.map(k => (cfg.odds && cfg.odds[k] !== undefined ? cfg.odds[k] : (X[k] && X[k].odds) || 1)); let r2 = u * w.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < w.length; k++) if ((r2 -= w[k]) < 0) return kinds[k];
+  return kinds[kinds.length - 1];
+}
+function freshTile(at) {   // a tile that is not a monster, by the tile chances
+  const odds = tileOdds().filter(([kind]) => kind !== 'fire' || aims('fire', at).length); let r = rnd() * odds.reduce((a, [, o]) => a + o, 0);
+  for (const [kind, o] of odds) if ((r -= o) < 0) return tile(kind, at);
+  return tile(odds[odds.length - 1][0], at);
+}
+// the first board: cfg.startMonsters monsters on random tiles (each where it may stand), the other tiles not monsters; without it every tile is a refill
+function firstBoard() {
+  if (cfg.startMonsters === undefined) { for (let i = 0; i < 9; i++) S.tiles[i] = i === S.hero ? null : fresh(i); return; }
+  const spots = [...Array(9).keys()].filter(i => i !== S.hero); let left = cfg.startMonsters;
+  for (let k = spots.length - 1; k > 0; k--) { const j = rnd() * (k + 1) | 0; [spots[k], spots[j]] = [spots[j], spots[k]]; }   // Fisher-Yates shuffle
+  for (const at of spots) {
+    const fits = cfg.pool.filter(k => !(X[k] && X[k].only) || X[k].only(at));
+    S.tiles[at] = left > 0 && fits.length ? (left--, tile(pickMonster(rnd(), fits))) : null;
+  }
+  for (const at of spots) if (!S.tiles[at]) S.tiles[at] = freshTile(at);
 }
 const isMonster = i => { const t = S.tiles[i]; return !!t && t.m; };
 const monsters = () => { const out = []; for (let i = 0; i < 9; i++) if (S.tiles[i] && S.tiles[i].m) out.push(i); return out; };
@@ -147,7 +171,7 @@ function start(who, seed, config) {
   HERO = HEROES[who].start;
   S = {tiles: [], hero: 4, who, life: HERO.life, armor: HERO.armor, gold: 0, armed: false, aim: false, rampage: false, swapFrom: null, used: false, kills: 0, deaths: 0, bossCame: false,
     state: 'play', sneak: false, idle: 0, sim: false, clock: 0, dot: 0, noHeal: 0, rime: 0, vuln: 0, taken: 0, lifeLost: 0, moves: 0, muteP: 0, muteA: 0, chill: 0};
-  for (let i = 0; i < 9; i++) S.tiles[i] = i === S.hero ? null : fresh(i);
+  firstBoard();
   return S;
 }
 // a scene for tests: codes like the page's ?board=; "hero" for the hero's cell, "kind:life" for a wounded monster
@@ -165,7 +189,7 @@ function scene(who, codes, config, over = {}) {
 }
 
 // the event log for the human test page: each event with the board right after it (event sourcing: the page replays them one by one); off in look-aheads
-const snap = () => ({...S, log: undefined, tiles: S.tiles.map(t => t && {...t})});
+const snap = () => ({...S, log: undefined, tiles: S.tiles.map((t, j) => t && (t.m ? {...t, fists: strengthOf(j)} : {...t}))});   // each monster carries its fists as the board gives them now
 let actor = -1;   // the monster whose turn of time is running (-1: the hero is acting)
 function log(type, data) { if (S.log && !S.sim) S.log.push(Object.assign({type, by: actor < 0 ? S.hero : actor, turn: actor >= 0}, data, {board: snap()})); }   // turn: it comes from a monster's own turn of time
 
@@ -494,7 +518,7 @@ function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && pas
 // the human test page: the player changes hero in the middle of a game; hearts, armor, gold and kills stay
 function switchHero(who) { HERO = HEROES[who].start; Object.assign(S, {who, used: false, armed: false, aim: false, rampage: false, swapFrom: null}); }
 // the human test page: the board after a tap, without the tap happening (new tiles unknown: S.sim)
-function preview(to, aiming) { const keep = S; S = clone(S); S.sim = true; try { if (aiming) fire(to); else step(to); return S; } finally { S = keep; } }
+function preview(to, aiming) { const keep = S; S = clone(S); S.sim = true; try { if (aiming) fire(to); else step(to); return snap(); } finally { S = keep; } }
 function targets() {
   const h = S.hero, all = [...Array(9).keys()].filter(i => S.tiles[i]);
   if (S.rampage) return near(h).filter(isMonster);
@@ -583,7 +607,7 @@ function play(who, seed, config, depth = 2) {
 }
 const api = module.exports = {HEROES, start, scene, step, press, fire, targets, near, play, options, pick, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
 
-Object.assign(api, {emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), settle, wound1, ODDS, SUPPLIES, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
+Object.assign(api, {snap, emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), settle, wound1, ODDS, SUPPLIES, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
 X = require('./ideas.js')(api);
 
 },
@@ -1146,7 +1170,7 @@ const icon = k => { const s = el('span'); s.innerHTML = PIC[k] || PIC.boss; s.fi
 // the numbers the player tunes, kept between visits
 const HERO_DEFAULT = Object.fromEntries(Object.entries(E.HEROES).map(([k, h]) => [k, {...h.start}]));
 const unitDefault = k => ({life: (X[k].body || DEFAULT).life, str: (X[k].body || DEFAULT).str, share: 100 / unitsOf(X[k].fam).length});
-let tune = {units: {}, heroes: {}};
+let tune = {units: {}, heroes: {}, board: null};
 try { tune = Object.assign(tune, JSON.parse(localStorage.getItem('dungeon-test-v2') || '{}')); } catch (e) {}
 for (const k of Object.keys(X)) tune.units[k] = Object.assign(unitDefault(k), tune.units[k]);
 for (const k of Object.keys(E.HEROES)) { tune.heroes[k] = Object.assign({...HERO_DEFAULT[k]}, tune.heroes[k]); Object.assign(E.HEROES[k].start, tune.heroes[k]); }
@@ -1157,7 +1181,7 @@ const cells = [...Array(9)].map((_, i) => el('div', {className: 'tile'}));
 
 function begin() {
   const ids = unitsOf(level);
-  cfg = {pool: ids, vanilla: false, body: DEFAULT, bodies: {}, odds: {}};
+  cfg = {pool: ids, vanilla: false, body: DEFAULT, bodies: {}, odds: {}, startMonsters: tune.board.start, tileOdds: tileOddsOf()};
   ids.forEach(k => { cfg.bodies[k] = {life: tune.units[k].life, str: tune.units[k].str}; cfg.odds[k] = tune.units[k].share; });
   E.start(hero, Math.random() * 1e9 | 0, cfg);
   seen = new Set(); document.getElementById('end').style.display = 'none';
@@ -1175,18 +1199,31 @@ function changeUnit(k, what, d) {
   drawAll(null);
 }
 // shares add up to 100%: what one unit gains, the others lose in equal parts (and the other way round)
-function changeShare(k, d) {
-  const ids = unitsOf(X[k].fam), u = tune.units;
-  d = Math.max(-u[k].share, Math.min(100 - u[k].share, d));
-  let rest = -d, others = ids.filter(j => j !== k);
+// shares that add up to 100%: what one gains, the others lose in equal parts (and the other way round); share(key) reads, set(key, value) writes
+function shiftShare(keys, k, d, share, set) {
+  d = Math.max(-share(k), Math.min(100 - share(k), d));
+  let rest = -d; const others = keys.filter(j => j !== k);
   while (Math.abs(rest) > 1e-9) {
-    const open = others.filter(j => rest > 0 || u[j].share > 1e-9); if (!open.length) break;
+    const open = others.filter(j => rest > 0 || share(j) > 1e-9); if (!open.length) break;
     const each = rest / open.length; let used = 0;
-    for (const j of open) { const c = Math.max(-u[j].share, each); u[j].share += c; used += c; }
+    for (const j of open) { const c = Math.max(-share(j), each); set(j, share(j) + c); used += c; }
     rest -= used;
   }
-  u[k].share += d; ids.forEach(j => { if (cfg.odds[j] !== undefined) cfg.odds[j] = u[j].share; }); store(); drawUnits();
+  set(k, share(k) + d);
 }
+function changeShare(k, d) {
+  const ids = unitsOf(X[k].fam), u = tune.units;
+  shiftShare(ids, k, d, j => u[j].share, (j, v) => { u[j].share = v; });
+  ids.forEach(j => { if (cfg.odds[j] !== undefined) cfg.odds[j] = u[j].share; }); store(); drawUnits();
+}
+// the board: how many monsters the first board has, and each kind of tile's share of the refills (MONSTER: the share of monsters)
+const MONSTER = 'monster', TILE_KINDS = E.ODDS.map(([k]) => k);
+const boardDefault = () => ({start: 3, tiles: Object.assign(Object.fromEntries(E.ODDS.map(([k, o]) => [k, o * 100])), {[MONSTER]: 100 - E.ODDS.reduce((n, [, o]) => n + o * 100, 0)})});
+tune.board = Object.assign(boardDefault(), tune.board || {});
+const tileOddsOf = () => Object.fromEntries(TILE_KINDS.map(k => [k, tune.board.tiles[k] / 100]));
+function changeTile(k, d) { shiftShare([...TILE_KINDS, MONSTER], k, d, j => tune.board.tiles[j], (j, v) => { tune.board.tiles[j] = v; }); cfg.tileOdds = tileOddsOf(); store(); drawBoardPanel(); }
+function changeStart(d) { const n = tune.board.start + d; if (n < 0 || n > 8) return; tune.board.start = n; store(); drawBoardPanel(); }
+function resetBoard() { tune.board = boardDefault(); cfg.tileOdds = tileOddsOf(); store(); drawBoardPanel(); }
 function resetFamily() {
   for (const k of unitsOf(level)) { tune.units[k] = unitDefault(k); if (cfg.bodies[k]) { cfg.bodies[k] = {life: tune.units[k].life, str: tune.units[k].str}; cfg.odds[k] = tune.units[k].share; } }
   store(); drawAll(null);
@@ -1224,7 +1261,7 @@ function paint(cell, S, i, flip, isPreview) {
     c.append(pips('fist', E.power ? E.power() : E.fists(), 'top'), pips('armor', S.armor, 'bottom2'), pips('heart', S.life, 'bottom'));
   } else if (t && t.m) {
     face(t.kind === 'boss' ? 'boss' : 'monster'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
-    c.append(pips('fist', isPreview ? t.str + (t.sb || 0) : E.strengthOf(i), 'top'), pips('heart', t.life, 'bottom'));   // a preview or a replayed moment shows its own fists without the board's gifts
+    c.append(pips('fist', t.fists !== undefined ? t.fists : E.strengthOf(i), 'top'), pips('heart', t.life, 'bottom'));   // a preview or a replayed moment shows its own fists without the board's gifts
     if (t.kind === 'bloat') c.append(pips('rest', Math.max(0, 3 - t.f), 'bottom2'));
   } else if (t) {
     face(CATEGORY[t.kind] || 'rest'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
@@ -1299,7 +1336,7 @@ async function show(ev, before) {
       ga.remove(); gb.remove(); cells[ev.a].style.visibility = cells[ev.b].style.visibility = ''; break;
     }
   }
-  drawBoard(S, ev.type === 'appear' ? lastWay : null, false, true);
+  drawBoard(S, ev.type === 'appear' ? lastWay : null, false, true); drawHero(S);
   if (ev.type === 'appear') await wait(180);
 }
 // the events in runs by who does them: a monster's run in its turn of time, or the hero's (doer -1)
@@ -1314,7 +1351,7 @@ const marksOf = turn => [[cells[turn.doer], 'doer'], ...[...new Set(turn.events.
 async function act(doIt) {
   if (busy) return;
   busy = true; hideTip(); lastWay = null; stepKind = null;
-  const S = E.state(); let before = {...S, tiles: S.tiles.map(t => t && {...t})}; S.log = []; doIt();
+  const S = E.state(); let before = E.snap(); S.log = []; doIt();
   const events = S.log; S.log = null; drawBoard(before, null, false, true);
   for (const turn of turns(events)) {   // a monster's turn: it and the tiles it acts on are marked first, then its events play
     let unmark = () => {};
@@ -1338,8 +1375,8 @@ function drawTop() {
   const hb = document.getElementById('heroes'); hb.innerHTML = ''; hb.append(el('span', {className: 'label', textContent: 'Hero'}));
   Object.entries(E.HEROES).forEach(([k, h]) => hb.append(el('button', {className: k === hero ? 'on' : '', textContent: h.name, onclick: () => { hero = k; E.switchHero(k); drawAll(null); }})));
 }
-function drawHero() {
-  const S = E.state(), H = E.HEROES[hero], t = tune.heroes[hero], box = document.getElementById('heroPanel'); box.innerHTML = '';
+function drawHero(S = E.state()) {
+  const H = E.HEROES[hero], t = tune.heroes[hero], box = document.getElementById('heroPanel'); box.innerHTML = '';
   box.append(el('h3', {}, [el('span', {textContent: H.name}), el('button', {textContent: 'Reset hero', onclick: resetHero})]));
   box.append(stepper('heart', t.life, () => changeHero('life', -1), () => changeHero('life', 1)), stepper('armor', t.armor, () => changeHero('armor', -1), () => changeHero('armor', 1)), stepper('fist', t.str, () => changeHero('str', -1), () => changeHero('str', 1)));
   const items = el('div', {className: 'items'});
@@ -1351,19 +1388,30 @@ function drawHero() {
   for (let k = 0; k < E.KILLS_FOR_BOSS; k++) { const s = icon('skull'); if (k >= S.kills) s.classList.add('off'); kills.append(s); }
   box.append(kills);
 }
+function drawBoardPanel() {
+  const box = document.getElementById('boardPanel'); box.innerHTML = '';
+  box.append(el('h3', {}, [el('span', {textContent: 'Board'}), el('button', {textContent: 'Reset board', onclick: resetBoard})]));
+  box.append(stepper('boss', tune.board.start, () => changeStart(-1), () => changeStart(1)));
+  const grid = el('div', {className: 'tileShares'});
+  for (const k of [MONSTER, ...TILE_KINDS]) {
+    const st = stepper(k === MONSTER ? 'boss' : k, (Math.round(tune.board.tiles[k] * 10) / 10) + '%', () => changeTile(k, -1), () => changeTile(k, 1));
+    tipFor(st.firstChild, k === MONSTER ? 'Monsters' : (TIPS[k] || [title(k)])[0], k === MONSTER ? 'Share of new tiles that are monsters' : 'Share of new tiles'); grid.append(st);
+  }
+  box.append(grid);
+}
 function drawUnits() {
   document.getElementById('famName').textContent = title(level);
   const box = document.getElementById('units'); box.innerHTML = '';
   for (const k of unitsOf(level)) {
     const u = tune.units[k], ic = el('div', {className: 'ic'}, [icon(k)]); tipFor(ic, X[k].name, X[k].text);
-    box.append(el('div', {className: 'unit'}, [ic, el('div', {}, [el('div', {className: 'nm', textContent: X[k].name}), el('div', {className: 'tx', textContent: X[k].text})]),
+    box.append(el('div', {className: 'unit'}, [ic, el('div', {className: 'nm', textContent: X[k].name}),
       stepper('heart', u.life, () => changeUnit(k, 'life', -1), () => changeUnit(k, 'life', 1)), stepper('fist', u.str, () => changeUnit(k, 'str', -1), () => changeUnit(k, 'str', 1)),
       el('span', {className: 'stepper'}, [el('button', {textContent: '−', onclick: () => changeUnit(k, 'share', -STEP)}), el('b', {textContent: Math.round(u.share) + '%'}), el('button', {textContent: '+', onclick: () => changeUnit(k, 'share', STEP)})])]));
   }
 }
 function drawAll(flip) {
   const S = E.state(); aiming = S.aim || S.rampage; can = S.state !== 'play' ? [] : aiming ? E.targets() : E.near(S.hero).filter(E.legal);
-  drawTop(); layout(); drawBoard(S, flip, false); drawHero(); drawUnits();
+  drawTop(); layout(); drawBoard(S, flip, false); drawHero(); drawBoardPanel(); drawUnits();
 }
 // the way new tiles flip: the way the hero went (or struck)
 const way = (from, to) => to === from ? null : to - from === 1 ? 'r' : to - from === -1 ? 'l' : to > from ? 'd' : 'u';
@@ -1387,7 +1435,7 @@ document.getElementById('resetFam').onclick = resetFamily;
 document.getElementById('again').onclick = begin;
 document.getElementById('next').onclick = () => { level = LEVELS[LEVELS.indexOf(level) + 1]; begin(); };
 document.getElementById('exportBtn').onclick = () => {
-  const out = {units: {}, heroes: tune.heroes};
+  const out = {units: {}, heroes: tune.heroes, board: {start: tune.board.start, tiles: Object.fromEntries(Object.entries(tune.board.tiles).map(([k, v]) => [k, Math.round(v * 10) / 10]))}};
   for (const f of LEVELS) out.units[f] = Object.fromEntries(unitsOf(f).map(k => [k, {life: tune.units[k].life, fists: tune.units[k].str, share: Math.round(tune.units[k].share)}]));
   const text = JSON.stringify(out); document.getElementById('export').value = text;
   navigator.clipboard && navigator.clipboard.writeText(text).then(() => { document.getElementById('copied').textContent = 'copied'; }, () => {});
