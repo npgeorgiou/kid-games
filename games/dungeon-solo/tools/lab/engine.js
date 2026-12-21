@@ -91,7 +91,7 @@ function scene(who, codes, config, over = {}) {
 // the event log for the human test page: each event with the board right after it (event sourcing: the page replays them one by one); off in look-aheads
 const snap = () => ({...S, log: undefined, tiles: S.tiles.map(t => t && {...t})});
 let actor = -1;   // the monster whose turn of time is running (-1: the hero is acting)
-function log(type, data) { if (S.log && !S.sim) S.log.push(Object.assign({type, by: actor < 0 ? S.hero : actor}, data, {board: snap()})); }
+function log(type, data) { if (S.log && !S.sim) S.log.push(Object.assign({type, by: actor < 0 ? S.hero : actor, turn: actor >= 0}, data, {board: snap()})); }   // turn: it comes from a monster's own turn of time
 
 // SECTION: HERO -- hits on the hero, healing, gold
 function wound(n, opts) {
@@ -165,7 +165,7 @@ function strike(c, i, n, forced) {
   if (a === 'sneak' && !S.tiles[i].f && hit > 0) { hit += N(i, 2); S.tiles[i].f = 1; }                                  // Sneak: its first hit deals 2 more
   if (hit > 0) hit += touching(S.hero, 'anvil').length + S.vuln;                                                 // Anvil: 1 more from every hit; Spore: 1 more until the level ends
   let lost = wound(hit, {pierce: a === 'pinner' && corner() || !!hook(i, 'pierce', i) || monsters().some(j => hook(j, 'pierceAll', j)), hammer: a === 'hammer'});
-  if (hit > 0) log('struck', {from: i, by: i, n: lost});
+  if (hit > 0) log('struck', {from: i, n: lost});
   if (hit > 0) {
     if (S.state === 'play') {
       if (a === 'rime') S.rime = 2;                                                                                    // armor is 0 until time has passed twice

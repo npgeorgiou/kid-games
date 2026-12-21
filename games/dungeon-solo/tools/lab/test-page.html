@@ -213,10 +213,10 @@ function play(name, i, scale = 1) { const s = STRIPS[name], [x, y] = centre(i), 
 function ghostOf(i) { const g = cells[i].cloneNode(true); g.classList.add('ghost'); g.classList.remove('can'); Object.assign(g.style, {left: cells[i].offsetLeft + 'px', top: cells[i].offsetTop + 'px', width: tileSize + 'px', height: tileSize + 'px'}); fxLayer().append(g); return g; }
 const offset = (from, to, k) => { const [x1, y1] = centre(from), [x2, y2] = centre(to); return `translate(${(x2 - x1) * k}px, ${(y2 - y1) * k}px)`; };
 function bump(from, to) { return cells[from].animate([{transform: 'none'}, {transform: offset(from, to, 0.28)}, {transform: 'none'}], {duration: 240, easing: 'ease-in-out'}).finished; }
-let busy = false, lastWay = null, stepKind = null;
-const PAUSE = 1000;   // between one effect and the next
+let busy = false, lastWay = null, stepKind = null, doing = -1;   // doing: the monster acting in its turn of time, marked with a border
+const NOTICE = 1000;   // a monster about to act is marked this long first; the hero's own moves and tiles play at once
 async function show(ev, before) {
-  const S = ev.board, doer = cells[ev.by]; if (ev.type !== 'appear' && doer) doer.classList.add('doer');
+  const S = ev.board;
   switch (ev.type) {
     case 'move': {   // the hero steps onto the tile: his tile hops there, leaving his old place empty
       stepKind = before.tiles[ev.to] ? before.tiles[ev.to].kind : null; lastWay = way(ev.from, ev.to);
@@ -248,16 +248,21 @@ async function show(ev, before) {
       ga.remove(); gb.remove(); cells[ev.a].style.visibility = cells[ev.b].style.visibility = ''; break;
     }
   }
-  if (doer) doer.classList.remove('doer');
   drawBoard(S, ev.type === 'appear' ? lastWay : null, false, true);
-  await wait(PAUSE);
+  if (doing >= 0) cells[doing].classList.add('doer');
+  if (ev.type === 'appear') await wait(180);
 }
 async function act(doIt) {
   if (busy) return;
   busy = true; hideTip(); lastWay = null; stepKind = null;
   const S = E.state(); let before = {...S, tiles: S.tiles.map(t => t && {...t})}; S.log = []; doIt();
   const events = S.log; S.log = null; drawBoard(before, null, false, true);
-  for (const ev of events) { await show(ev, before); before = ev.board; }
+  for (const ev of events) {
+    const doer = ev.turn ? ev.by : -1;
+    if (doer !== doing) { if (doing >= 0) cells[doing].classList.remove('doer'); doing = doer; if (doer >= 0) { cells[doer].classList.add('doer'); await wait(NOTICE); } }
+    await show(ev, before); before = ev.board;
+  }
+  if (doing >= 0) cells[doing].classList.remove('doer'); doing = -1;
   busy = false; drawAll(null); after();
 }
 function layout() {
