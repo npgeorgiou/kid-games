@@ -1,0 +1,37 @@
+hero H: life 27, alert 3
+  A: 12 > me: cure, regen 5 3, strong 4 3
+    from: br Death Adder / Molt
+    card: Siege Tower (gwent)
+  B: 12 > foe 1234: hit 4, root 2, soft 2 2
+    from: ir Wraith / Cold Grasp
+    card: Boiling Oil (gwent)
+  C: 12 > me: taunt 2, answer 13 2
+    from: dd2 Man-at-Arms / Retribution
+    card: Donimir of Troy (gwent)
+enemy E1: guardian, life 10, alert 10
+  A: 12 > me: taunt 1, ward 1
+    from: ce Escape Artist / Annoy
+    card: Ulani, Defender of Oversky (faeria)
+  B: 1234 > foe 12: hit 1, root 1
+    from: dd2 Gut of the Coward / Trammel
+    card: Radiance, Scourge of Oversky (faeria)
+    left out: uses_mark = nobody in this family marks
+enemy E2: waterer, life 12, alert 8
+  A: 1234 > friends: regen 6 3
+    from: dd Scarecrow / Shard of Growth
+    card: Wildwood Sap (monster_train)
+enemy E3: rooter, life 14, alert 5
+  A: 1234 > foe 2: pull 1, hit 5, root 2
+    from: dd2 Whipper / Whip Trip
+    card: Great Web (marvel_snap)
+enemy E4: splasher, life 10, alert 6
+  A: 1234 > foe 12: hit 2, soft 1 2, me back 1
+    from: br Mendicant Friar / Rebuke the Rotten
+    card: A.C.I.D. Hornet (into_the_breach)
+enemy E5: grower, life 12, alert 4
+  A: 1234 > me: regen 3 3, strong 3 3
+    from: br Vulture / CORPSE PICK
+    card: Dryad's Caress (gwent)
+  B: 123 > foe 12: me forward 1, hit 5, me taunt 1, me root 1
+    from: dd2 Hellion / Toe to Toe
+    card: Figgis Merluzzo (gwent)
