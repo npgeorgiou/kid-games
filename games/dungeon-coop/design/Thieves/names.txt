@@ -1,0 +1,15 @@
+H = Beauty
+H.A = Picked Pocket
+H.B = Hairpin
+H.C = Something in His Food
+E1 = Mandrakoukos
+E1.A = Mine Now
+E2 = Malaganas
+E2.A = Sweet Talk
+E3 = Kolovelonis
+E3.A = Through the Keyhole
+E3.B = Pinch
+E4 = Stravolaimis
+E4.A = Stumble Into Him
+E5 = Malaperdas
+E5.A = Grab and Shove
