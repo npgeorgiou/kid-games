@@ -949,3 +949,10 @@ cards, threes weaken: 119 proven chains of three in 4 games
 $ pairs poison weaken
 cards, pairs poison weaken: 0 proven pairs in 0 games
 
+$ show ir:Dhampir
+ir Dhampir character: half vampire who hits back hard; if left as the last enemy and frightened, she joins the player | starts with several blocks and wards
+ir Dhampir / Attack 1234>e1234: hit with sword or crossbow from any rank on any rank
+ir Dhampir / Riposte ?>self: stance: hits back very hard when hit
+ir Dhampir / Vampire hunter passive: gets stronger for each vampire on the player's side
+ir Dhampir / Surrender passive: joins the player if she is the last enemy and has lost nerve; three such make her buildable | joins at level 1
+
