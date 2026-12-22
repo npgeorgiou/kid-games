@@ -796,3 +796,11 @@ cards, pairs strength neighbour: 156 proven pairs in 4 games
   Endrega Warrior: Deploy: Consume your adjacent units. For each Consumed Insectoid, gain 1 Charge. Zeal. ..
   (6 of 12; --more, --text for whole cards)
 
+$ show 'br:Bristleback Baboon'
+br Bristleback Baboon character: big ape that rolls in, jumps back and eats to grow | life 92; speed 11; dodge 25; armour 0 (highest level only)
+br Bristleback Baboon / Feeding Frenzy 234>e1234*: frightens; the targets avoid hits less and act later; the user hits harder; only in the preparation round | stress +5; hit chance 120%; dodge of the targets -15; speed -8; own damage +25%, crit +8%
+br Bristleback Baboon / Wrecking Ball 34>e12: strong hit; pushes the target back 2; moves the user forward 2 | damage 15-29; hit chance 105%; crit 13%; push 2, chance 140%
+br Bristleback Baboon / Primate Pitch 234>e234: hit; blights; stuns (loses its next turn) | damage 12-25; hit chance 110%; crit 19%; blight 10, chance 140%; stun 140%
+br Bristleback Baboon / Baboom 123>e12*: hits all in these ranks; blights; moves the user back 2; the targets miss more | damage 6-13; hit chance 115%; crit 7.2%; blight 8, chance 140%; hit chance of the targets -9
+br Bristleback Baboon / Munch 34>a123: eats from a friend in front: hurts it, heals the user, raises its most life | hurts itself 8; bleed 8; most life +50%; heals 34%; blight chance +15%; damage +33% on blighted ones
+
