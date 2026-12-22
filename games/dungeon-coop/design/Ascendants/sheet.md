@@ -1,4 +1,4 @@
-# Ascendants: Monk and his enemies
+# Ascendants: Monk and the enemies
 
 Heroes win 86.4% against this family, 92.7% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 86.4% against this family, 92.7% when its enemies do not work togethe
 
 Any friend, any enemies: wins 77.4%.
 
-- **One Step Up** `** | **__` One enemy: 5 damage; self: steps forward 1 place, hits for +1 for 2 rounds. Without it he wins 71.1%.
+- **One Step Up** `** | **__` One enemy: 5 damage; self: steps forward 1 place, hits for +1 for 2 rounds. Without it: 71.1%.
   - Made of: Dredge / Pillar of Steel (Black Reliquary), 123 > enemy:12: hit, moves the user forward 1, user hits harder; adds heat; half damage in the first round
   - Card: Redanian Knight (gwent)
-- **Vigil** `** | ____` Self: removes everything bad, next hit +8 damage. Without it he wins 68.7%.
+- **Vigil** `** | ____` Self: removes everything bad, next hit +8 damage. Without it: 68.7%.
   - Made of: Highwayman / Take Aim (Darkest Dungeon 2), 1234 > self: user's next hit is critical, removes own blindness. Better: next two hits critical
   - Card: Margarita Laux-Antille (gwent)
-- **Psalm** `** | ****` One enemy: 4 damage, hits for −4 for 2 rounds. Without it he wins 65.0%.
+- **Psalm** `** | ****` One enemy: 4 damage, hits for −4 for 2 rounds. Without it: 65.0%.
   - Made of: Dragoon / Battle Roar (Vambrace Cold Soul), 1234 > enemy:1234: weak hit, and the target hits far softer for a turn; third skill, by chance
   - Card: Spores (gwent)
 
