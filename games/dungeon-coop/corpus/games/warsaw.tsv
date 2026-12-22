@@ -15,6 +15,7 @@
 # missing: ranks of about half the abilities, seen only for what the player of the videos opened (6 heroes, about 15 enemies)
 # missing: choices and results of most events, no source tells them
 # missing: life of the heroes and enemies the videos do not open
+# missing: certainty for weapon abilities (given to every hero who uses that kind of weapon) and for names matched by effect (Slaughter = Mow Down, Volley of the SS Veteran): worked out, not read in a source
 kind	side	group	who	name	from	on	targets	does	numbers	tags	source
 character	player	hero	-	Anna	-	-	-	Sharpshooter. Kills infantry outright from the third rank and stops vehicles; low life. Uses submachine guns	life 50 (hardest level, not improved); checks: intuition +3, agility +2	-	bilibili.com/video/BV1844y1276t
 character	player	hero	-	Wanda	-	-	-	Sapper. Strongest against vehicles, from rank 4 or 3; helps neighbours pierce armour. Uses heavy weapons and machine guns	checks: knowledge +2, agility +2	-	steamcommunity.com/sharedfiles/filedetails/?id=1882207419

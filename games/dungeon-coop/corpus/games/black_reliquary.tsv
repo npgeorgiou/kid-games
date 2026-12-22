@@ -794,11 +794,11 @@ ability	player	combat skill	Leper	Intimidate	?	-	?	?	?	-	github.com/Aegide/black
 ability	player	riposte	Leper	Riposte	1234	enemy:1234	one	the hit back: weak hit, surer while healthy	damage -65%; accuracy 75; +10 accuracy above 70% life	riposte hit hurt_condition	github.com/Aegide/black-reliquary-translation
 ability	player	combat skill	Man-at-Arms	Crush	?	enemy:?	?	hit	-	hit	gameplay.tips/guides/black-reliquary-party-compositions-and-dps-guide.html
 ability	player	combat skill	Man-at-Arms	Rampart	?	enemy:?	?	stuns (loses its next turn) and moves the target back	-	stun push	steamcommunity.com/sharedfiles/filedetails/?id=3496208252
-ability	player	combat skill	Man-at-Arms	Bellow	?	enemy:?	?	no damage; enemies act later and are hit more surely	-	later vulnerable	gameplay.tips/guides/black-reliquary-party-compositions-and-dps-guide.html
+ability	player	combat skill	Man-at-Arms	Bellow	1234	enemy:1234	all	no damage; all enemies dodge less, act later and are hit critically more often; keeps full accuracy in the first round	accuracy 90; -6 dodge; -4 speed; +5% crits received (100% base)	many later vulnerable	rutube.ru/video/720a9626b6435ef88504690d3bdd4c67
 ability	player	combat skill	Man-at-Arms	Defender	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	combat skill	Man-at-Arms	Retribution	?	self	-	user hits back when hit; the rest not found	hit back: accuracy 85; damage -25%	riposte	github.com/Aegide/black-reliquary-translation
-ability	player	combat skill	Man-at-Arms	Command	?	ally:?	one	a friend hits back when hit; the rest not found	hit back: accuracy 75; damage -60%; crit -4%	riposte	github.com/Aegide/black-reliquary-translation
-ability	player	combat skill	Man-at-Arms	Bolster	?	ally:?	all	strengthens the whole party, best in the first round; what it gives not found	-	strengthen many	steamcommunity.com/sharedfiles/filedetails/?id=3496208252
+ability	player	combat skill	Man-at-Arms	Command	1234	ally:1234	one	a friend hits back when hit and lands more critical hits	+2% crit; hit back: accuracy 75; damage -60%; crit -4%	riposte luck	rutube.ru/video/720a9626b6435ef88504690d3bdd4c67
+ability	player	combat skill	Man-at-Arms	Bolster	1234	ally:1234	all	the whole party dodges more and takes less stress	+5 dodge; -10% stress; once per battle	many dodge calm limited_uses	rutube.ru/video/720a9626b6435ef88504690d3bdd4c67
 ability	player	riposte	Man-at-Arms	Riposte	1234	enemy:1234	one	the hit back: weaker hit	damage -33%; accuracy 85; crit +6%	riposte hit	github.com/Aegide/black-reliquary-translation
 ability	player	combat skill	Occultist	Sacrificial Stab	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	combat skill	Occultist	Abyssal Artillery	?	enemy:?	?	hit that reaches enemies at the back; more on eldritch	-	hit	gameplay.tips/guides/black-reliquary-party-compositions-and-dps-guide.html
