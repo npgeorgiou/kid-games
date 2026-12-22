@@ -547,3 +547,21 @@ cards, pairs heal revive: 4 proven pairs in 1 games
   dies by its own effect, which the second needs
   War of Clans: Damage an enemy unit by 2. Deathblow: Play a 4-provision cost Warrior from your graveyard and ..
 
+$ show 'dd:Plague Doctor'
+dd Plague Doctor character: Poisons and stuns the back ranks from afar, cures friends, weak in direct hits. | life 22; speed 7; damage 4-7; dodge 0; armour 0; critical 2%; resist stun 20, poison 60, bleeding 20, weakening 50, moving 20, disease 50
+dd Plague Doctor / Noxious Blast 234>e12: Weak hit, poisons the target strongly, makes it aim worse | damage -80%; aim 95; critical 5%; poison (100%) 5 a round for 3 rounds; -5 aim (100%, 3 rounds)
+dd Plague Doctor / Plague Grenade 34>e34*: Weak hit on all in ranks 3 and 4, poisons them | damage -90%; aim 95; critical 0%; poison (100%); 4 a round for 3 rounds
+dd Plague Doctor / Blinding Gas 34>e34*: Stuns all in ranks 3 and 4 (lose their next turn) | aim 95; stun (100%); 3 uses a battle
+dd Plague Doctor / Incision 123>e12: Hits, makes the target bleed | damage +0%; aim 85; critical 5%; bleed (100%); 2 a round for 3 rounds
+dd Plague Doctor / Battlefield Medicine 34>a1234: Heals a friend a little, cures the friend and the user of poison and bleeding | heal 1-1
+dd Plague Doctor / Emboldening Vapours 1234>a1234: Makes a friend hit harder and act sooner for the whole battle | +20% damage; +3 speed; (1 Battle); 2 uses a battle
+dd Plague Doctor / Disorienting Blast 234>e234: Stuns the target (loses its next turn), moves it to a random rank, clears all bodies | aim 95; random rank Single (100%); stun (100%)
+dd Plague Doctor / Encourage ->a1234: At camp: calms a friend | costs 2 rest points; fear -15
+dd Plague Doctor / Wound Care ->a1234: At camp: heals a friend, cures poison and bleeding | costs 2 rest points; heal 15%
+dd Plague Doctor / Pep Talk ->a1234: At camp: makes a friend harder to frighten | costs 2 rest points; fear taken -15%, 4 battles
+dd Plague Doctor / Experimental Vapours ->a1234: At camp: heals a friend a lot, who is then healed more | costs 4 rest points; heal 50%; healing taken +33%, 4 battles
+dd Plague Doctor / Leeches ->a1234: At camp: heals a friend, cures poison and disease | costs 3 rest points; heal 15%
+dd Plague Doctor / The Cure ->self: At camp: cures the user's diseases, who then resists disease better | costs 1 rest points; resist disease +20%, 4 battles
+dd Plague Doctor / Self-Medicate ->self: At camp: heals and calms the user, cures poison and bleeding; the user aims better | costs 3 rest points; fear -10; heal 20%; aim +10, 4 battles
+dd Plague Doctor / Critical hit bonus passive: After an own critical hit: poisons more surely | +20% poison chance; 2 rounds
+
