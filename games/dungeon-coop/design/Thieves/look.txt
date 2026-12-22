@@ -400,3 +400,15 @@ br Man-at-Arms / Bolster 1234>a1234*: the whole party dodges more and takes less
 br Man-at-Arms / Riposte 1234>e1234: the hit back: weaker hit | damage -33%; accuracy 85; crit +6%
 br Man-at-Arms / Critical bonus passive: after a critical hit the user takes less stress | -33% stress received
 
+$ show 'br:Grave Robber'
+br Grave Robber character: fast thief who hides, dodges, throws knives and darts and lunges out of the back; after a critical hit dodges more | life 40; speed 16; damage 8-16; dodge 10; crit 6%; armour 0; stun resist 20%; move resist 20%; blight resist 50%; bleed resist 30%; disease resist 30%; debuff resist 30%; death blow resist 87%; trap 50%; moves 2 forward, 2 back; brings 1 shovel
+br Grave Robber / Pick to the Face 123>e12: hit through all armour; more on amberblighted | accuracy 90; crit +1%; +100% armour piercing; vs amberblighted +25% damage
+br Grave Robber / Lunge 34>e123: strong hit, moves the user forward 2 and ends hiding; more on a marked target | damage +40%; accuracy 95; crit +8%; vs marked +33% damage
+br Grave Robber / Flashing Daggers 234>e1234: almost no hit: marks, target suffers more from bleed and blight | damage -90%; accuracy 95; crit +2%; mark 3 rounds (110% base); +33% bleed and blight received
+br Grave Robber / Shadow Fade 12>self: hides (cannot be picked), moves the user back 2, dodges more, next hit much harder | hidden 2 turns; +10 dodge; +4% crit; +50% damage while hidden
+br Grave Robber / Thrown Dagger 234>e234: hit; more on marked or blighted targets; user hits surer | accuracy 90; crit +8%; vs marked +50% damage; vs blighted +33%; self +5 accuracy
+br Grave Robber / Poison Darts 234>e1234: weaker hit and blight, target takes blight more easily; half blight in the first round | damage -45%; accuracy 95; crit +8%; blight 4 a turn 4 turns (100% base); -20% blight resist
+br Grave Robber / Shovel Bash 123>e123: weaker hit that stuns (loses its next turn); moves the user back 1 | damage -40%; accuracy 90; crit +1%; stun 100% base
+br Grave Robber / Riposte 1234>e1234: the hit back: weaker hit through all armour | damage -40%; accuracy 85; crit +6%; +100% armour piercing
+br Grave Robber / Critical bonus passive: after a critical hit the user dodges more | +10 dodge
+
