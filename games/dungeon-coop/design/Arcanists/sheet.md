@@ -1,4 +1,4 @@
-# Arcanists: Kallinikos and his enemies
+# Arcanists: Kallinikos and the enemies
 
 Heroes win 89.1% against this family, 94.5% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 89.1% against this family, 94.5% when its enemies do not work togethe
 
 Any friend, any enemies: wins 92.0%.
 
-- **Greek Fire** `_* | **__` All in reach: 2 damage, 2 damage a round for 2 rounds, pushed back 1 place. Without it he wins 72.5%.
+- **Greek Fire** `_* | **__` All in reach: 2 damage, 2 damage a round for 2 rounds, pushed back 1 place. Without it: 72.5%.
   - Made of: Shaman (Ignited) / Infernal Blast (Darkest Dungeon 2), 12 > enemy:12: hits both front heroes; fire; stress; pushes back 1
   - Card: Daemonic Lure (duelyst)
-- **Well-Aimed Pot** `** | _*__` One enemy: 3 damage, takes +3 from every hit for 2 rounds; self: next hit +4 damage. Without it he wins 83.3%.
+- **Well-Aimed Pot** `** | _*__` One enemy: 3 damage, takes +3 from every hit for 2 rounds; self: next hit +4 damage. Without it: 83.3%.
   - Made of: Pirate Captain / second attack (Legend Of Keepers), 123 > enemy:2: hit on the middle one that is much stronger the second time; the target then takes more ice damage
   - Card: Grasp of Agony (duelyst)
-- **Strong Wine** `*_ | ____` Self or a friend: heals 7, hits for +3 for 2 rounds. Without it he wins 87.3%.
+- **Strong Wine** `*_ | ____` Self or a friend: heals 7, hits for +3 for 2 rounds. Without it: 87.3%.
   - Made of: Arbalest / Battlefield Bandage (Black Reliquary), 34 > ally:1234: heals a friend, who gets more from heals
   - Card: Azure Horn Shaman (duelyst)
 
