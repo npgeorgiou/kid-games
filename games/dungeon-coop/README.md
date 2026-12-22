@@ -29,7 +29,7 @@ Not built. The design is in `design.md` (Status: draft).
 
 ## Now
 
-A design draft: the rules the owner decided are in `design.md`, the material to design from is in `corpus/`. The factions are chosen, each with its enemies and hero. The idea and the name are decided. The rules for abilities (`design.md`) are being agreed with the owner before any real design; The lists of the eight rank games are as full as the web allows; `python3 tools/check_lists.py --short` says how full each is. Digenes, Kallinikos and the Saracen raiders in `tools/playtest.py` are only trials. No item, room or picture is designed.
+A design draft: the rules the owner decided are in `design.md`, the material to design from is in `corpus/`. The factions are chosen, each with its enemies and hero. The idea and the name are decided. The rules for abilities (`design.md`) are being agreed with the owner before any real design. The lists of the eight rank games are in `corpus/games/`: `python3 tools/check_lists.py --short` says how full each is, `corpus/games/LEADS.md` where the rest could be found. Both Darkest Dungeons are complete, and design does not wait for the others. Digenes, Kallinikos and the Saracen raiders in `tools/playtest.py` are only trials. No item, room or picture is designed.
 
 The design process (`docs/design-rules.md`) is followed with two differences: the rules part of step 3 was written before step 2, the research of the period (now in `corpus/byzantine-border.md`); and the first heroes and enemies are made and tested by the computer before the owner's review of the whole doc.
 
