@@ -1,0 +1,14 @@
+# What each faction does (cards-in-our-words.md, section 5) said in the tags of games/FORMAT.md. Read by tools/games.py. First the heart of the faction, then what goes with it.
+faction	heart	also	library
+Arcanists	strengthen many	copy remove_good windup push	again strength everyone
+Menders	heal	armour survive revive drain block heal_over_time	heal revive survive drain
+Legion	strengthen ally_condition	many move_ally swap extra_action	strength neighbour
+Bastion	guard taunt	armour block thorns push remove_good	guard armor thorns push
+Ascendants	strengthen rank_condition	step_forward kill_condition survive	grow survive
+Collision	push	pull swap shuffle step_forward stun	push move
+Thieves	steal copy	remove_good control disease loot	drain eat
+Rotborn	summon eat_ally	execute body blight	eat summon
+Reedstalkers	step_back hide	blight weaken many dodge	poison weaken move
+Frostborn	stun later	windup many hold frost	freeze stun
+Devourers	self_harm eat_ally	drain strengthen swap survive revive	eat drain
+Growers	hold taunt	strengthen stance heal_over_time many	root grow guard

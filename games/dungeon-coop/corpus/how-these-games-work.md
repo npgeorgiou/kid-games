@@ -1,6 +1,6 @@
 # How these games work
 
-The general idea of the games with fights in a line, across all of them. The real abilities, passives, effects, items, rooms, town and expedition of each game are in `games/`, one list per game; search them together with the card library with `../tools/search.py`. What a game does here is not a rule of ours: the rules are in `../design.md`.
+The general idea of the games with fights in a line, across all of them. The real abilities, passives, effects, items, rooms, town and expedition of each game are in `games/`, one list per game; how to ask them is in `asking-the-games.md`. What a game does here is not a rule of ours: the rules are in `../design.md`.
 
 ## 1. The games
 
@@ -26,29 +26,43 @@ Only games whose fights are two lines of ranks. Card and grid games are in the T
 
 ## 3. Counted over the games
 
-Fight abilities whose ranks are known, in the four games with 4 ranks and full data (Darkest Dungeon I and II, Black Reliquary, Iratus), in percent. Recount from `games/` when a list grows.
+Fight abilities whose ranks are known, in percent: the four games with 4 ranks and enough known ranks, Darkest Dungeon / Darkest Dungeon II / Black Reliquary / Iratus. Fresh numbers, and the other games: `python3 tools/games.py counts`.
 
-| | Player's side (585) | Enemies (1,350) |
+| | Player's side (585 abilities) | Enemies (1,350) |
 |---|---|---|
-| Work from all 4 ranks | 31 to 43 | 34 to 71 |
-| Work from 2 ranks | 32 to 42 | 15 to 37 |
-| Work from one rank only | 1 to 5 | 4 to 10 |
-| Hit several at once | 13 to 23 | 20 to 28 |
-| Also move the user | 11 to 25 | 17 to 37 |
-| Also move someone else | 9 to 15 | 9 to 13 |
-| Help the own side or the user | 20 to 28 | 18 to 30 |
-| Stun | 7 to 10 | 6 to 11 |
+| Work from all 4 ranks | 31 / 39 / 43 / 32 | 71 / 51 / 34 / 37 |
+| Work from 3 ranks | 25 / 26 / 17 / 25 | 10 / 8 / 22 / 23 |
+| Work from 2 ranks | 39 / 32 / 36 / 42 | 15 / 32 / 37 / 31 |
+| Work from one rank only | 5 / 3 / 4 / 1 | 4 / 10 / 7 / 9 |
+| Hit several at once | 22 / 13 / 14 / 23 | 25 / 27 / 20 / 28 |
+| Also move the user | 17 / 11 / 11 / 25 | 19 / 17 / 21 / 37 |
+| Also move someone else | 10 / 12 / 9 / 15 | 13 / 12 / 9 / 11 |
+| Help the own side or the user | 27 / 28 / 20 / 28 | 18 / 19 / 30 / 30 |
+| Stun | 10 / 9 / 10 / 7 | 11 / 6 / 6 / 11 |
 
-- Of the two-rank forms, front pair and back pair are the usual ones; the middle pair is rare.
-- Heroes differ in how many ranks they are good in: some are rooted in front or at the back, a few are at home everywhere.
+- Of the two-rank forms, the front pair and the back pair are the usual ones; the middle pair is rare.
+- Abilities of one ordinary fighter: a hero has 4 to 12 to choose from (Legend of Keepers' monsters 2), an enemy 2 or 3.
+- Legend of Keepers and Vambrace hardly use the user's own rank: abilities work from anywhere, or by reach. Their interest is in whom they reach and who stands beside whom.
 
-What one character often has together, more than chance, in at least four games (player's side): heal and removing bad states; dodge and stepping back; guard and taunt; armour and taunt; taunt and pushing; stepping forward and stepping back; marking and calming; shuffling and breaking defence. Enemies: marking and using the mark; marking and making the target take more; winding up and needing a certain rank; eating a friend and healing; stepping forward and hitting back.
+What one character often has together, more than chance, in at least four of the eight games:
+
+| Player's side | Enemies |
+|---|---|
+| Heal and curing; hiding from hits (dodge) and stepping back | Healing and strengthening friends; curing with both |
+| Stepping forward on one ability, back on another | Marking and using marks; marking and stepping back |
+| Hurting itself and calming or frightening | Pushing and stunning |
+| Taking good states away and stepping forward | Making the target act later and take more |
+| Shuffling and stunning | Healing itself when hurt |
+
+For one thing: `python3 tools/games.py together <word>`.
 
 ## 4. What an ability hits
 
 One target chosen among several ranks is by far the commonest. Hitting two or more at once always costs strength. Shapes: any one; front two choose one; front two together; back two together; middle two together; front three together; everyone; only the farthest; only the nearest.
 
 ## 5. Moving and acting in one ability
+
+Examples from Darkest Dungeon I and II; the other games' own: `python3 tools/search.py step_forward --kind ability --all`, and the same with `step_back`, `push`, `pull`, `swap`, `move_ally`.
 
 | Shape | Seen in | What it does to play |
 |---|---|---|
@@ -92,8 +106,8 @@ One target chosen among several ranks is by far the commonest. Hitting two or mo
 
 ## 8. Enemies
 
-- Two or three moves each (2.5 on average), of different kinds.
-- Every rank has a move: 71 of 72. 32 of the 72 use all their moves from any rank; the other 40 care about where they stand.
+- Two or three abilities each, of different kinds, in all the games.
+- Darkest Dungeon, ordinary monsters: every rank has a move, 71 of 72. 32 of the 72 use all their moves from any rank; the other 40 care about where they stand.
 - The commonest rank form: strong move from home, weak move from the wrong rank that steps one rank home. Seen in at least 19 moves. Front fighters stumble forward; shooters shoot and step back; a few leap far at once.
 
 | Job | What it does | Home | Beaten by |
@@ -119,6 +133,7 @@ One target chosen among several ranks is by far the commonest. Hitting two or mo
 
 Against 2 heroes in 2 places, puller, pusher and shuffler do the same thing: the heroes swap. They are one job in this game.
 
+What goes together in a group; real groups with it: `python3 tools/games.py groups <word>`, and one whole group: `python3 tools/games.py group <game> "<group>"`.
 
 - Marker and shooter: harmless apart, dangerous together.
 - Guard in front of a drummer or healer: the guard says where not to hit.
@@ -147,6 +162,15 @@ Against 2 heroes in 2 places, puller, pusher and shuffler do the same thing: the
 
 ## 9. Rooms
 
+| Game | What is met between fights |
+|---|---|
+| Darkest Dungeon, Black Reliquary | Objects standing in rooms and corridors, some of them only in one region; traps; an object may hide an enemy |
+| Darkest Dungeon II | Stops on a forking road, each with a choice; a changed rule and a goal for each region |
+| Iratus | Events with a choice, different ones on each floor |
+| Legend of Keepers | Events between raids; traps and spells the player sets in his own rooms |
+| Circus Electrique | Kinds of places on a street map; small games to win |
+| WARSAW, Vambrace | Events with a choice in the streets, some with a price for either answer |
+
 79 objects in Darkest Dungeon. Empty-handed, their outcomes split about evenly into good (83) and bad (86), with 44 that do nothing. For 45 of the 79, a certain item gives a better or a sure result.
 
 | Kind | Object | Empty-handed | With the right item |
@@ -166,7 +190,17 @@ Rules seen: the object looks like what it does; one item, one clear use on sever
 
 ## 10. Items
 
-720 trinkets read. Most are a small number up and another down; those cannot be shown to the child. The ideas that can:
+| Game | Kinds | What they mostly are |
+|---|---|---|
+| Darkest Dungeon, Black Reliquary | Trinkets worn; supplies used in rooms | More than half of them: one number up, another down |
+| Darkest Dungeon II | Trinkets; combat items; things for the inn and for the coach | A tenth put something up and something down; many change what a state does |
+| Iratus | Worn by the minion, some only by one kind; used once in a battle; potions; the master's own | Few have a bad side; many serve the whole squad |
+| Legend of Keepers | Things that serve the whole dungeon | Over a quarter: stronger if something is true of a friend or his kind |
+| Circus Electrique | Gadgets and things used up, without spending the action | One clear effect each |
+| WARSAW | Weapons that give the ability itself | What you carry is what you can do |
+| Vambrace | Relics, some for one class; things to use only at camp | Healing and loot |
+
+720 trinkets of Darkest Dungeon read. A small number up and another down cannot be shown to the child. The ideas that can:
 
 | Idea | Seen as |
 |---|---|
@@ -185,11 +219,23 @@ Combat items in DD II: one per hero, used once at the start of the turn without 
 
 ## 11. Town
 
-- Darkest Dungeon: a coach with new heroes, a guild that improves abilities, a smith that improves weapon and armour, a wagon that sells trinkets, a healer, rest houses, a memorial. Buildings are improved with things brought back from expeditions, and each looks better as it grows.
-- Iratus: buildings are improved with parts won in fights, and minions are put to work in them.
+| Game | Between expeditions |
+|---|---|
+| Darkest Dungeon | Coach with new heroes, guild that improves abilities, smith, wagon that sells, healer, rest houses, memorial. Improved with things brought back, and each looks better as it grows |
+| Darkest Dungeon II | An inn after each region: rest, buy, better abilities; an altar where candles open new things for later runs |
+| Black Reliquary | The same on an airship; extra rooms bought once give lasting bonuses |
+| Iratus | Buildings improved with parts won in fights; minions put to work in them |
+| Legend of Keepers | Weeks to spend: rest, training, a task, each for some monsters |
+| Circus Electrique | The circus itself: a show every day; who performs cannot fight that day |
+| WARSAW | A hideout: the wounded rest, a trader, repairs, recruits, a memorial; the city's districts fall if left alone |
+| Vambrace | A town to walk in, with people to talk to |
 
 ## 12. The expedition, and losing
 
-- Darkest Dungeon lets the player choose the way: a map of rooms with the kind of room shown (fight, treasure, rest, unknown).
-- Most show a branching map and let the player pick the next stop by its kind.
-- Losing: Darkest Dungeon and Iratus lose the fallen for good.
+- The way: rooms on a map (Darkest Dungeon, Black Reliquary, Iratus), a forking road (Darkest Dungeon II), streets (Circus Electrique, WARSAW, Vambrace). The next stop's kind is shown or can be scouted. Several have no turning back: Iratus, Circus Electrique.
+- What runs out on the way: light (both Darkest Dungeons, Black Reliquary): dark is more dangerous and, except in II, richer; steps (WARSAW).
+- Resting: a camp once in a while, where a meal and a few helps are chosen (Darkest Dungeon, Black Reliquary, Vambrace); an inn (Darkest Dungeon II).
+- Losing: the fallen are gone for good in most. Circus Electrique lets the fight be started again. A lost group loses the loot; in Darkest Dungeon the worn trinkets can be won back from a monster that took them. Fleeing is allowed in most, at a price.
+- Reward: Legend of Keepers shows three after each raid, pick one.
+
+All of it for one game: `python3 tools/search.py --kind run --game iratus --all`; the same with `town` and `room`.
