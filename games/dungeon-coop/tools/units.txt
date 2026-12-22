@@ -54,25 +54,24 @@ enemy Camel rider: Legion, charger, life 12, alert 2
   charge: 234 > foe 1: me forward 1, push 1, hit 3
   kick: 1 > foe 12: hit 3, me root 1
 
-hero Veil bearer: Bastion, life 34, alert 5
-  cover: 12 > friend 12: guard 2, me block 6
-  stand: 1 > me: taunt 2, answer 6 2
-  shield blow: 12 > foe 12: bash 5
-enemy Shield wall: Bastion, wall, life 14, alert 10
-  behind the shield: 12 > me: taunt 1, block 6
-  edge: 12 > foe 12: hit 3, me block 2
+hero Veil bearer: Bastion, life 33, alert 5
+  Cover: 1 > friend 12: guard 2, me answer 4 2
+  The Veil: 2 > friend 12: cure, block 8
+  All Eyes Here: 12 > foes: hit 2, me taunt 1
+enemy Shield wall: Bastion, wall, life 15, alert 10
+  Shoulder to Shoulder: 12 > me: taunt 1, hard 3 2, answer 3 2
 enemy Spear hedge: Bastion, hedge, life 11, alert 12
-  spears out: 1234 > friend 1234: answer 3 1
-  thrust: 1234 > foe 1: hit 4
-enemy Gatekeeper: Bastion, pusher, life 13, alert 6
-  gate: 12 > foe 1: push 1, weak 2 2
-  stone: 234 > foe 1: hit 5, me block 1, me forward 1
-enemy Armourer: Bastion, armourer, life 10, alert 11
-  mail for all: 34 > friends: block 2
-  hammer: 1234 > foe 12: hit 3
-enemy Preacher: Bastion, silencer, life 10, alert 8
-  bare words: 34 > foe 12: strip, soft 2 2
-  book: 12 > foe 12: hit 2, me hard 2 2
+  Spears Out: 1234 > friend 1234: answer 3 2
+  Thrust: 1234 > foe 12: hit 4
+enemy Gatekeeper: Bastion, pusher, life 12, alert 6
+  Out You Go: 34 > foe 12: me forward 1, push 1, hit 4, me taunt 1
+  Gate Bar: 12 > foe 12: hit 4
+enemy Armourer: Bastion, protector, life 13, alert 11
+  Behind My Mail: 1234 > friend 1234: guard 2, me hard 1 2, me forward 1
+  Come at Me: 12 > foe 12: hit 3, me block 3, me taunt 1
+enemy Preacher: Bastion, silencer, life 11, alert 8
+  Bare Words: 34 > foe 12: strip, push 1, late 2
+  Closed Ears: 1234 > me: block 5, hard 1 2
 
 hero Monk: Ascendants, life 21, alert 6
   One Step Up: 12 > foe 12: me forward 1, hit 5, me strong 1 2
