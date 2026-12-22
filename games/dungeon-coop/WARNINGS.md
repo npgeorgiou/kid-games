@@ -1,7 +1,7 @@
 # Warnings
 
 - The rules are in `design.md` part 2, "Core mechanics": read them before proposing anything.
-- No hero, enemy or item is designed before the owner says to start; then by `unit-design.md`, every step.
+- No hero, enemy or item is designed before the owner says to start; then by `unit-design.md`.
 - `corpus/example-cards.md` shows cards that work together; its rows are not heroes or enemies.
 - Three Bases' cards are written for hands, decks and boards: say each one in this game's words (`corpus/cards-in-our-words.md`) before judging it.
 - Take only mechanics from Three Bases and other games, never names or wording.
@@ -11,3 +11,4 @@
 - Options offered to the owner stay in every later table with their letters until he rejects them; never pick for him.
 - The reason why a being fits a faction comes from its source only; never invent a person or a deed to make it fit.
 - Match a being to the whole idea of a faction (who it is, how it wins), never to single words of its description.
+- Never write design rules of your own into the docs: the owner's few rules are enough, the rest is judgement.

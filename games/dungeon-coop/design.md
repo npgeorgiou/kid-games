@@ -69,7 +69,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
    - Monsters leave loot. When a fight ends, the players explore the room. What loot is, what exploring offers, and what loot is used for: open.
    - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded; how: open.
-   - Every hero and enemy is built on one of the 12 Three Bases factions, and its abilities come from what that faction does. One hero and one family of 5 enemies from each faction is the aim. (owner)
+   - Every hero and enemy is built on one of the 12 Three Bases factions, and its abilities come from what that faction does. One hero and one family of 5 enemies from each faction is the aim. An enemy family is a group with a distinct identity and synergies. (owner)
 4. **Objective and success.** Get through the rooms and back to town. (owner)
 5. **Level structure.** An expedition: rooms, then town. Number of rooms and whether the players choose the next room: open.
 6. **Difficulty curve.** open

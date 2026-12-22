@@ -11,7 +11,7 @@ Not built. The design is in `design.md` (Status: draft).
 | File | What |
 |---|---|
 | `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |
-| `unit-design.md` | How a hero, an enemy, a group of enemies and an item are made, each with its own steps |
+| `unit-design.md` | How heroes, enemy families and items are made |
 | `corpus/` | What the game is built from: similar games, abilities, enemies, rooms and items, the Three Bases library; start at `corpus/README.md` |
 | `tools/library.py` | Asks the Three Bases library which real cards work together; use it as `corpus/asking-the-library.md` says |
 | `WARNINGS.md` | Traps as instructions |
