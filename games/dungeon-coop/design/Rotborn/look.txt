@@ -562,3 +562,30 @@ cards, pairs eat helper: 83 proven pairs in 6 games
   Bucky Barnes: When Destroyed: Replace this with the Winter Soldier.
   (6 of 12; --more, --text for whole cards)
 
+$ show dd2:Jester
+dd2 Jester character: moves back and forth through the ranks, plays songs that strengthen, calm and move friends, ends with a great blow | life 29; speed 4; resist bleed 20%, blight 20%, burn 20%, disease 30%, stun 20%, move 20%, debuff 20%, deathblow 60%
+dd2 Jester / Razor's Wit 234>e123: hit, marks the target, moves the user forward 1. Better: gains dodge | damage 3-6; crit 10%
+dd2 Jester / Slice Off 23>e23: hit and bleed. Better: target takes more | damage 3-6; crit 5%; bleed 3
+dd2 Jester / Fade to Black 123>e123: hit, blinds the target, moves the user back 1. Better: also marks | damage 3-6; crit 10%
+dd2 Jester / Battle Ballad 234>a1234: moves a friend forward 1, it hits harder. Better: forward 2, harder twice or a critical | strength 1; cooldown 1
+dd2 Jester / Inspiring Tune 34>a1234: calms a stressed friend. Better: also ends horror (growing stress) | stress -2 if 5 or more; cooldown 1
+dd2 Jester / Harvest 23>e23*: weak hits and bleed on ranks 2 and 3, may mark | damage 2-4; crit 5%; bleed 2; mark 25%
+dd2 Jester / Finale 12>e1234: strongest hit, harder on marked, calms the user by killing; moves the user back 3, who takes more and acts later. Better: harder to survive | damage 6-12; crit 10%; +50% on marked; stress -1 on kill; cooldown 3
+dd2 Jester / Solo 34>e1234: marks an enemy, moves the user forward 3, gains much dodge, acts sooner | dodge 2; cooldown 1
+dd2 Jester / Play Out 234>a1234: moves a friend back 1 and gives it block. Better: back 2, stronger block, no longer marked | block 1
+dd2 Jester / Encore 34>a1234: gives a friend another action at once, but it bleeds; user acts later and hits softer. Better: only acts later | bleed 2; cooldown 3
+dd2 Jester / Echoing March 34>e234: pulls the target forward 1, and again at the start of each of its turns. Better: 2 each time | crit 5%; 3 turns; cooldown 1
+dd2 Jester / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship | damage 3-6; crit 10%
+dd2 Jester / Battle Ballad (Virtuoso) 234>a1234: moves a friend forward 1, it hits harder; next Encore gives strength | strength 1; cooldown 1
+dd2 Jester / Battle Ballad (Soloist) 234>a1234: moves a friend forward 1, it hits harder; next Finale ignores own blindness. Better: also gives dodge | strength 1; cooldown 1
+dd2 Jester / Battle Ballad (Intermezzo) 234>a123: moves a friend forward 1, it bleeds but hits harder, with a second chance gift. Better: may even act again | bleed 2; strength 1; then strength 70%, speed 25% or critical 5%
+dd2 Jester / Inspiring Tune (Virtuoso) 34>a1234: calms a stressed friend; next Encore makes friends resist stress | stress -2 if 5 or more; +25% for 2 turns; cooldown 1
+dd2 Jester / Inspiring Tune (Intermezzo) 34>a234*: calms stressed friends, more if they bleed, and makes them bleed | stress -1, -1 more if bleeding; bleed 1; cooldown 2
+dd2 Jester / Harvest (Soloist) 123>e23*: hits ranks 2 and 3, may mark; next Finale heals the user, more against bleeding | damage 3-5; crit 5%; mark 25%; heal 20%, +10% on bleeding
+dd2 Jester / Finale (Virtuoso) 12>e1234: strongest hit, harder on marked, a kill may calm all friends; moves the user back 3, takes more, acts later | damage 6-12; crit 10%; +50% on marked; stress -1 50%; cooldown 3
+dd2 Jester / Finale (Soloist) 12>e1234: strongest hit, harder on marked, uses up all collected strength; moves the user back 2, takes more, acts later | damage 6-12; crit 10%; +50% on marked; 3 uses
+dd2 Jester / Finale (Intermezzo) 12>e1234: strongest hit, harder on marked; moves the user back 3, takes more, acts later. Better: harder on bleeding too | damage 6-12; crit 10%; +50% on marked; cooldown 3
+dd2 Jester / Solo (Virtuoso) 234>e1234*: each marked enemy gets a random bad state; user moves forward 2, gains dodge, acts sooner; next Encore removes a bad state | soft 35%, takes more 25%, late 20%, blind 15%, stun 5%; dodge 2
+dd2 Jester / Solo (Soloist) 234>self: moves the user forward 3, gains much dodge, must be hit | dodge 2; taunt 2; cooldown 2
+(36 in all, games dd2: name one, as dd2:Jester)
+
