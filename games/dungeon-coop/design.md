@@ -108,22 +108,29 @@ Rules for the 3 abilities of a character (owner):
 
 ## Factions (the owner picks)
 
-One family of enemies and one hero per faction. All options stand until the owner picks or rejects them; letters never change. Where each comes from: `corpus/byzantine-border.md`. (1) or (3) = the source has only that many beings, so the rest of the 5 must be found.
+One family of 5 enemies and one hero per faction. Where each comes from: `corpus/byzantine-border.md`. (1) or (3) = the source has only that many beings, so the rest of the 5 must be found.
+
+Chosen (owner):
 
 | # | Faction | Enemies | Hero |
 |---|---|---|---|
-| 1 | Arcanists | A sorcerers with lead idols; B Magissa, the witches of the exile songs; C the Fates (3); D witches with the Solomoniki; E the golden machines of the Magnaura | X Leo the Mathematician; Y exorcist with Solomon's seal; Z Kallinikos with the Greek fire |
-| 2 | Menders | D Knights Hospitaller; E the Seljuk camel hospital; F the healing beasts of the Physiologus | Z nurse of the Basileias; W healer of the Agioi Anargyroi; V bearer of the Mandylion; U bearer of the veil of the Theotokos |
-| 3 | Legion | A Saracen raiders; C Blues and Greens | X Armenian foot soldier; Y village captain of the akrites |
-| 4 | Bastion | A Paulicians of Tephrike; B statues with demons inside; C the iron riders (cataphracts) | X door-keeper of the underground city; Y the Fair Maiden of the Castle |
-| 5 | Ascendants | A ghulams, slave boys raised as warriors; B demons of the Ladder | X the son of Andronikos; Y monk on the Ladder |
-| 6 | Collision | A giant Saracens of the Euphrates; B man-shaped ogres; C wild beasts | X Digenes Akritas with his club (owner: he must be in the game); Y Kostantis who breaks the chains |
-| 7 | Thieves | A Apelatai; B Telonia; C the Iconoclasts | X the disguised man of the Castle song; Y Philopappous |
-| 8 | Rotborn | A vrykolakes, the undecayed dead; B the train of Charos | X Kostantis, the Dead Brother; Y gravedigger |
-| 9 | Reedstalkers | A Turkish horse archers; B Neraides | X night scout; Y Maximou |
-| 10 | Frostborn | D Varangians with the long axes; E Gog and Magog behind the bronze gate; F the Rus of Sviatoslav | X Meliton, one of the Forty; Y Aglaios, the guard; Z Kyr Andrias, the captain; W Daniel the Stylite; V the Marble King; U Harald Hardrada |
-| 11 | Devourers | C Kallikantzaroi; D Lamia and her brood (1); E the monsters of Hell in the rock churches | X the master builder of Arta; Z Theophilos of Adana, who sold his soul |
-| 12 | Growers | A Stoicheia; B the dragon of the well (1) | X the builder's wife, walled into the bridge; Y hermit of the rock cells; Z Symeon the Stylite |
+| 1 | Arcanists | witches with the Solomoniki | Kallinikos with the Greek fire |
+| 2 | Menders | Knights Hospitaller | healer of the Agioi Anargyroi |
+| 3 | Legion | Saracen raiders | Greek foot soldier (skoutatos) |
+| 8 | Rotborn | vrykolakes, the undecayed dead | Kostantis, the Dead Brother |
+
+Still open. All options stand until the owner picks or rejects them. Digenes Akritas and the Kallikantzaroi must be in the game, in whichever faction (owner).
+
+| # | Faction | Enemies | Hero |
+|---|---|---|---|
+| 4 | Bastion | A Paulicians of Tephrike; C the iron riders (cataphracts); D Telonia, the toll takers; E the golden machines of the Magnaura | X door-keeper of the underground city; Y the Fair Maiden of the Castle; Z bearer of the Mandylion; W bearer of the veil of the Theotokos |
+| 5 | Ascendants | A ghulams, slave boys raised as warriors; C the Fates (3) | X the son of Andronikos; Y monk on the Ladder; Z Leo the Mathematician |
+| 6 | Collision | A giant Saracens of the Euphrates; B man-shaped ogres; C wild beasts; D Blues and Greens; E demons of the Ladder | X Digenes Akritas with his club; Y Kostantis who breaks the chains; Z Kyr Andrias, the captain |
+| 7 | Thieves | A Apelatai; C the Iconoclasts; D Kallikantzaroi; E sorcerers with lead idols | X the disguised man of the Castle song; Y Philopappous; Z exorcist with Solomon's seal |
+| 9 | Reedstalkers | A Turkish horse archers; B Neraides; C the train of Charos | X night scout; Y Maximou; Z village captain of the akrites |
+| 10 | Frostborn | D Varangians with the long axes; E Gog and Magog behind the bronze gate; F the Rus of Sviatoslav; G Magissa, the witches of the exile songs | X Meliton, one of the Forty; Y Aglaios, the guard; W Daniel the Stylite; V the Marble King; U Harald Hardrada |
+| 11 | Devourers | D Lamia and her brood (1); E the monsters of Hell in the rock churches; F the healing beasts of the Physiologus; G the Seljuk camel hospital | X the master builder of Arta; Z Theophilos of Adana; W nurse of the Basileias; V gravedigger |
+| 12 | Growers | A Stoicheia; B the dragon of the well (1); C statues with demons inside | X the builder's wife, walled into the bridge; Y hermit of the rock cells; Z Symeon the Stylite |
 
 Rejected, never offer again (owner): Telonia as Arcanists; as Menders the Gelloudes, demons dressed as saints, the Gorgona, the mother of the Dead Brother and Irene (Menders heal and protect); the nine dead brothers (only their death is known); the serpent of the spring and the widow's child as Ascendants; Nereids and Maximou as Collision; Kallikantzaroi as Frostborn; Kyr Vorias and the cold months; ogres, the giant Crab, Strigla, Strigla's brother and the man who wagered with Charos as Devourers.
 

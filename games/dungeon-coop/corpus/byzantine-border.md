@@ -7,6 +7,7 @@ What is known of the setting, with sources; who the factions are is in `../desig
 - Akritai: soldiers of the eastern border, 9th to 11th century; the word also covered the people living there, Muslims too. Light infantry of locals and Armenians, many of them heretics to the Church; officers from the local nobles. [1]
 - They declined in the late 10th century as the border moved east, came back in the 12th as a local levy paid in land, revolted in 1262 and faded within a generation. [1]
 - When a raid came they raised the alarm, took the villagers to strongholds, then shadowed and harassed the raiders until help came. Light riders, the trapezitai or tasinarioi, helped them. [1]
+- Skoutatoi: the armoured foot soldiers of the empire. [71, search]
 - The manual "On Skirmishing" (about 970): ambushes, night fighting, scouting, use of the ground. [2, search]
 - Apelatai: raiders and scouts beside the akritai, often brigands. [1] In the poem of Digenes three of their chiefs are Philopappous, Kinnamos and Ioannakes. [3, search]
 - A chain of nine fire beacons, 9th century, from the fortress Loulon on the Cilician border to Constantinople: news of a raid in about an hour. Clocks at both ends gave each hour its own message. Designed by Leo the Mathematician, a scholar also linked to the moving machines of the palace. [20, search]
@@ -34,7 +35,7 @@ What is known of the setting, with sources; who the factions are is in `../desig
 - St George of Cappadocia and the dragon that sits on the town's only well and takes a person for water. [28]
 - The Lamia of the shore, as a sad girl, sends a young man to dive for her ring; he drowns. [28]
 - Kyr Vorias, the North Wind, warns all ships to go to harbour, for he will whiten fields and mountains; the captain Kyr Andrias says he is not afraid, and his ship breaks up. Perhaps 17th or 18th century. [45, search]
-- Magissa, the witch: a man abroad is married in Armenia to a witch's daughter; she bewitches stars, birds, rivers, sea and ships, and he cannot leave. Pontic versions exist. [46, search]
+- Magissa, the witch: a man abroad is married in Armenia to a witch's daughter; she bewitches stars, birds, rivers, sea and ships so they stand still; when he sets off home it snows and rains, and he cannot leave. Pontic versions exist. [46, search]
 
 ## The armies they met
 
@@ -67,7 +68,7 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - St George and St Theodore, killers of the serpent, are painted together at Goreme; Digenes builds a church to Theodore. [5; 17, search]
 - The Forty of Sebaste: soldiers left naked on a frozen lake, about 320. One gave up; the guard Aglaios took off his clothes and took his place, so they were forty again. Meliton is one of the forty names. [49, search] St Basil preached on them at Caesarea. [18, search]
 
-- Magic: a sorcerer in Cappadocia worked love magic with lead idols; St Anastasia and St Basil took them from him and gave them to the nun Irene of Chrysobalanton at prayer. [32] Heliodoros of Catania, the magician of a saint's life, tricked people with illusions. [33, search] The Solomoniki is a real late Byzantine book of magic: calling spirits, stars, herbs. [41, search] Amulets with Solomon's seal were found at Anemurium. [32]
+- Magic: a sorcerer in Cappadocia worked love magic with lead idols; St Anastasia and St Basil took them from him and gave them to the nun Irene of Chrysobalanton at prayer. [32] Heliodoros of Catania, the magician of a saint's life, tricked people with illusions. [33, search] The Solomoniki is a real late Byzantine book of magic: calling spirits, stars, herbs. [41, search] In the Testament of Solomon he commands demons to work for him with a ring. [70, search] Amulets with Solomon's seal were found at Anemurium. [32]
 - The Ladder of Divine Ascent: icon of the late 12th century at Sinai, from the book of John Climacus (about 600). Monks climb 30 rungs to heaven; winged demons pull them off with chains and shoot arrows. [50, search]
 
 - Agioi Anargyroi, Kosmas and Damianos: doctors, brothers, who healed people and animals and took no money; died in Cilicia, about 300; protectors of children. [42, search]
@@ -95,7 +96,7 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - Gog and Magog: Alexander shut 22 unclean nations behind a bronze gate in the north, the dog-heads among them; they wait to break out at the end of the world. In the Apocalypse of Pseudo-Methodius and the later Alexander romance. [65, search]
 - The Marble King, Constantine Palaiologos, 1453: an angel turned him to marble under the Golden Gate; he waits to wake with his sword. [66, search]
 - Hell in the churches of Cappadocia, 10th to 13th century: at Yilanli in Ihlara a three-headed snake with a sinner in each mouth, and four women bitten by snakes. [67, search]
-- Stylites: Symeon, once a shepherd on the border of Syria and Cilicia, stood on a pillar for some 37 years; Daniel, from near Samosata, for 33, once found covered in ice after a storm. [68, search]
+- Stylites: Symeon, once a shepherd on the border of Syria and Cilicia, stood on a pillar for some 37 years, each pillar higher than the last; Daniel, from near Samosata, for 33, once found covered in ice after a storm. [68, search]
 - Theophilos of Adana in Cilicia sold his soul to the devil in a written pact and was saved by the Theotokos, who got it back. [69, search]
 
 ## The look
@@ -175,3 +176,5 @@ Mostly written down later than the period, by travellers and folklorists of the 
 67. lonelyplanet.com, Yilanli Kilise; dergipark.org.tr 1780852; Hell in the Byzantine World, Cambridge
 68. antiochpatriarchate.org, Daniel; Wikipedia, Stylite; ccel.org, Schaff
 69. Wikipedia, Theophilus of Adana
+70. Wikipedia, Testament of Solomon
+71. Wikipedia, Byzantine battle tactics
