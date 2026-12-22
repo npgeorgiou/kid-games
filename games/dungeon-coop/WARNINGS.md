@@ -10,3 +10,4 @@
 - Do not soften the setting: how gruesome it may be is in `design.md`, "Setting".
 - Options offered to the owner stay in every later table with their letters until he rejects them; never pick for him.
 - The reason why a being fits a faction comes from its source only; never invent a person or a deed to make it fit.
+- Match a being to the whole idea of a faction (who it is, how it wins), never to single words of its description.

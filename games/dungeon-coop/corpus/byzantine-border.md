@@ -109,6 +109,15 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - The Good Thief, crucified beside Christ, first into Paradise; sung on Good Friday. [79, search]
 - Karagiozis: poor, cunning trickster of the shadow theatre; legend puts him at Bursa in the 14th century, but the Greek theatre is of the 19th. [80, search]
 
+- The palace court: the empress Theophano hid the assassins of her husband Nikephoros Phokas in her rooms for John Tzimiskes, his nephew (969); the chamberlain Basil Lekapenos, a eunuch, was chief minister under five emperors. [81, search]
+- The eight evil thoughts of Evagrius of Pontus, pupil of the Cappadocian fathers: gluttony, lust, love of money, sadness, anger, listlessness, vainglory, pride. Demons put them in a man; he answers each back with a line of Scripture. [82, search]
+- Beast poems, 14th century: in the Tale of the Quadrupeds the lion calls a peace; cat, rat and monkey are the envoys, the fox is the sly one, and it ends in battle. In another a wolf and a fox try a donkey, who beats them. [83, search]
+- The Antichrist and the false prophet work false miracles; Andrew of Caesarea in Cappadocia wrote on them and has him come from the Euphrates. [84, search]
+- Kassiani, 9th century, poet and nun: Theophilos said that through a woman came the worse things; she answered at once that through a woman came the better. She lost the crown. [85, search]
+- Aesop, a slave from Phrygia, ugly and at first without speech, outwits his master the philosopher Xanthos and wins his freedom; the monk Planudes wrote his Life again about 1300. [86, search]
+- Theodora, daughter of a bear-keeper of the Hippodrome, actress and mime, then empress; stood firm in the Nika riot; had spies in the city. [87, search]
+- Nasreddin Hodja, trickster and wise man, 13th century, Akshehir in Seljuk Anatolia; the Greeks tell his stories too. [88, search]
+
 ## The look
 
 - Early rock churches: red ochre signs straight on the rock; pale red and green, scenes told in strips. [17, search]
@@ -197,3 +206,11 @@ Mostly written down later than the period, by travellers and folklorists of the 
 78. Wikipedia, Simeon the Holy Fool; Cambridge core 138C3DFD
 79. orthodoxwiki.org, Dismas the thief
 80. karagiozismuseum.gr; greekreporter.com, Karagiozis; hh.gr
+81. medievalists.net, How to murder a Byzantine emperor; Wikipedia, Basil Lekapenos
+82. muse.jhu.edu/book/46806, Talking Back; Wikipedia, Evagrius Ponticus
+83. Cambridge review and Wikipedia, An Entertaining Tale of Quadrupeds; eclass.upatras.gr, the Honoured Donkey
+84. egwwritings.org 956.3690; A. Kraft, Pseudo-Miracles in Byzantine Apocalypses, abstract
+85. Wikipedia, Kassia; revistas.ucm.es DMAE 75667
+86. Wikipedia, Aesop; topostext.org/work/541; Cambridge core 89373D8C
+87. Wikipedia and worldhistory.org, Theodora; Britannica 1911
+88. sites.pitt.edu/~dash/hodja.html; folklore.ee vol. 16

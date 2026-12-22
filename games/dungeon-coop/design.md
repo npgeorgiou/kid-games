@@ -127,11 +127,11 @@ One family of 5 enemies and one hero per faction. Where each comes from: `corpus
 
 The sources know one Lamia, so the other 4 of her family must be found.
 
-Options for 7, nothing from the akritic songs (owner):
-- Enemies: B Telonia; C the Iconoclasts; E sorcerers with lead idols; F Neraides; G the train of Charos; H Blues and Greens; I the Crusaders of 1204; J the relic thieves of Bari and Venice; K the Catalan Company; L spies dressed as merchants; M the tax collectors (praktores).
-- Hero: X the disguised man of the Castle song; W Theophilos of Adana; V the silk monk; U Symeon the Holy Fool; T Karagiozis; S the Good Thief; R the spy dressed as a merchant.
+Options for 7. The faction read as a whole: cunning, it has little strength of its own and beats you with yours.
+- Enemies: N the palace court; O the eight evil thoughts; P the animals of the Byzantine beast poems; Q the Antichrist and his false prophets (2).
+- Hero: 1 Kassiani; 2 Aesop; 3 Theodora; 4 Nasreddin Hodja.
 
-Rejected, never offer again (owner): the Apelatai and Philopappous; Telonia as Arcanists; as Menders the Gelloudes, demons dressed as saints, the Gorgona, the mother of the Dead Brother and Irene (Menders heal and protect); the nine dead brothers (only their death is known); the serpent of the spring and the widow's child as Ascendants; Nereids and Maximou as Collision; Kallikantzaroi as Frostborn; Kyr Vorias and the cold months; ogres, the giant Crab, Strigla, Strigla's brother and the man who wagered with Charos as Devourers. Invented by Claude, so out: the exorcist, the gravedigger, the nurse who gives her strength, the camel hospital that cuts limbs.
+Rejected, never offer again (owner): the Apelatai and Philopappous, and for the Thieves anything from the akritic songs, the Telonia, Iconoclasts, sorcerers with lead idols, Neraides, train of Charos, Blues and Greens, Crusaders of 1204, relic thieves, Catalans, spies, tax collectors, the disguised man of the Castle, Theophilos, the silk monk, Symeon the Fool, Karagiozis and the Good Thief; Telonia as Arcanists; as Menders the Gelloudes, demons dressed as saints, the Gorgona, the mother of the Dead Brother and Irene (Menders heal and protect); the nine dead brothers (only their death is known); the serpent of the spring and the widow's child as Ascendants; Nereids and Maximou as Collision; Kallikantzaroi as Frostborn; Kyr Vorias and the cold months; ogres, the giant Crab, Strigla, Strigla's brother and the man who wagered with Charos as Devourers. Invented by Claude, so out: the exorcist, the gravedigger, the nurse who gives her strength, the camel hospital that cuts limbs.
 
 ## Open questions
 
