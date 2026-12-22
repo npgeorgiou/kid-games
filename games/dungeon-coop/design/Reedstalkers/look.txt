@@ -973,3 +973,13 @@ dd2 Bishop / Penance 234>self: only when it has no blessing: gives itself 2 or 3
 dd2 Bishop / Purge the Unworthy 234>e123: spends 1 blessing: hit that cannot be dodged, removes good states, causes stress, and keeps the target from dodging | damage 4-6; crit 15%; stress 2; no dodge 2 rounds; cooldown 1
 dd2 Bishop / Serve Once More 1234>a1234: spends 2 blessings: brings a dead Foot Soldier, Arbalist, Knight or Drummer back from its body, already near death; not the champions | cooldown 1
 
+$ show 'br:Wildlander Harrier'
+br Wildlander Harrier character: archer in the back; marks and shoots the marked one | life 30; speed 12; dodge 9; armour 0
+br Wildlander Harrier / Spot Prey 34>e1234: marks; the target takes bigger hits; only while fewer than 2 heroes are marked | hit chance 100%; mark 110%; armour of the target -15%; bleed resistance -10%
+br Wildlander Harrier / Impaling Shot 34>e1234: hit; harder on a marked one; picks a marked one three times as often | damage 8-17, +50% on a marked one; hit chance 82.5%; crit 5%
+br Wildlander Harrier / Fletched Salvo 34>e1234*: hits all in these ranks; the targets miss more | damage 3-5; hit chance 85%; crit 2.8%; crit of the targets -5%; their hit chance -5
+br Wildlander Harrier / Cover Shot 34>e1234: hit; the user hides and acts sooner; only when more than 2 heroes are marked, in the preparation round | damage 3-7; hit chance 100%; crit 4%; speed +4 while hidden
+br Wildlander Harrier / Deft Retreat 12>e12: hit; moves the user back 1 | damage 5-10; hit chance 75%; crit 1%
+br Wildlander Harrier / Frantic Retreat ?>?: ?
+br Wildlander Harrier / Fumbling Quiver ?>?: ?
+
