@@ -829,3 +829,30 @@ wa Rifleman character: Medium single hits; also arrives from the armoured car | 
 wa Rifleman / Single Shot 1234>e1234: hits | damage 16-20
 wa Rifleman / Draw Out 1234>e34: pulls the target 3
 
+$ show dd2:Crusader
+dd2 Crusader character: front fighter with holy fire who heals, calms and shields friends and himself over time | life 40; speed 2; resist bleed 30%, blight 10%, burn 30%, disease 30%, stun 30%, move 30%, debuff 20%, deathblow 60%
+dd2 Crusader / Smite 12>e12: strong hit, half again harder on a marked target | damage 5-7; crit 5%; +50% on marked
+dd2 Crusader / Stunning Blow 12>e12: hit, stuns a marked target. Better: also removes strength and a coming critical | damage 3-5; crit 5%
+dd2 Crusader / Zealous Accusation 12>e12*: weak hits and burn on the first two ranks, may mark | damage 1-2; crit 5%; burn 2; mark 25%
+dd2 Crusader / Inspiring Cry 1234>a1234: calms a stressed friend. Better: also the user | stress -2 if 5 or more; cooldown 1
+dd2 Crusader / Rallying Cry 1234>a1234: friend is no longer blind, soft or taking more. Better: the user too, every turn | cooldown 1
+dd2 Crusader / Reap 12>e12*: hits all in the first two ranks, they are healed less. Better: heals the user on marked | damage 4-5; crit 5%; healing -20%
+dd2 Crusader / Battle Heal 12>a1234: heals a hurt friend. Better: heals the user a little too | heal 20% if life below 50%; 3 uses; cooldown 2
+dd2 Crusader / Bulwark of Faith 12>self: user gains block, must be hit, heals over time | block 2; taunt 2; heal over time 2; cooldown 2
+dd2 Crusader / Holy Lance 34>e234: hit and burn, moves the user forward 1. Better: also marks | damage 4-7; crit 10%; burn 2
+dd2 Crusader / Radiance 1234>self: user heals over time, is faster, burns harder to resist, hits burning targets harder for a while | heal over time 2; speed +2; 20%; +2 damage on burning; 3 turns; cooldown 4
+dd2 Crusader / Tenacity 1234>a1234: gives a friend block. Better: the user too, both resist weakening more | block 2; cooldown 2
+dd2 Crusader / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship | damage 3-6; crit 5%
+dd2 Crusader / Smite (Aggressor) 12>e12: strong hit, a burning target is harder to survive; a kill calms the user | damage 5-7; crit 5%; execution 1; stress -1 on kill
+dd2 Crusader / Smite (Templar) 12>e12: strong hit, calms the user on a marked target | damage 5-7; crit 5%; stress -1
+dd2 Crusader / Zealous Accusation (Banneret) 34>e34*: weak hits and burn on the last two ranks, may mark | damage 1-2; crit 5%; burn 2; mark 25%
+dd2 Crusader / Rallying Cry (Templar) 12>a1234: guards a friend, who is healed more; gives own heal over time to a badly hurt one. Better: gives a copy | guard 2; healing +30%; if life below 33%; cooldown 2
+dd2 Crusader / Rallying Cry (Banneret) 1234>a1234*: all friends cannot be moved | 1 time; cooldown 3
+dd2 Crusader / Reap (Aggressor) 12>e12*: hits the first two ranks, burning ones are harder to survive, all are healed less. Better: a kill gives strength | damage 4-5; crit 5%; execution 1; healing -20%
+dd2 Crusader / Battle Heal (Banneret) 1234>a1234: heals a hurt friend from any rank | heal 20% if life below 50%; 4 uses; cooldown 2
+dd2 Crusader / Tenacity (Aggressor) 1234>self: for a while his close hits on burning targets heal him. Better: also resists weakening | heal 15% per hit; 4 rounds; cooldown 4
+dd2 Crusader / Tenacity (Templar) 12>self: user gains block and is healed more. Better: also resists weakening | block 2; healing +30%; cooldown 2
+dd2 Crusader / Tenacity (Banneret) 1234>a1234*: gives all friends block. Better: also ends stun and acting late | block 1; cooldown 3
+dd2 Crusader / Wanderer passive: default path, no changes; more candles (upgrade money) at the second inn
+(27 in all, games dd2: name one, as dd2:Crusader)
+
