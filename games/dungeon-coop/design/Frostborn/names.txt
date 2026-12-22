@@ -1,0 +1,15 @@
+H = Hardrada
+H.A = Great Axe
+H.B = Wide Swing
+H.C = Mead
+E1 = Boatman
+E1.A = Oar
+E2 = Axeman
+E2.A = Cleave
+E3 = Volkhv
+E3.A = Cold
+E4 = Spear guard
+E4.A = Spear Rush
+E5 = Prince of the Rus
+E5.A = Pinned Down
+E5.B = Sword
