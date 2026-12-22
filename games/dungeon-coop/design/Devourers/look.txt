@@ -573,3 +573,10 @@ cards, pairs eat drain: 2 proven pairs in 1 games
   damages it without killing it, for its effect
   Hairy Chestnuts: After surviving damage, drain up to 1/1/2/2/2 of the damage received from the enemy base
 
+$ show dd2:Whipper
+dd2 Whipper character: whips from the front, pulls back heroes forward; sets itself on fire to grow stronger | life 16; speed 2; size 1; resist bleed 20%, blight 20%, burn 40%, stun 10%, move 20%, debuff 10%
+dd2 Whipper / Whip Crack 12>e123: hit | damage 2-5; crit 5%
+dd2 Whipper / Whip Trip 1234>e234: weak hit; pulls the target forward 1 and it cannot change rank | damage 2-3; crit 5%; pull 1
+dd2 Whipper / Fiery Haze 34>e1234: blinds, even a hidden hero; moves the user forward 2 | crit 15%; forward 2
+dd2 Whipper / Ignite! 1234>self: sets itself on fire: becomes the stronger burning form and acts again; not in round 1
+
