@@ -388,3 +388,15 @@ br Ghoul Miser / Chest Smash 1234>e12: hit; pushes the target back 2 | damage 7-
 br Ghoul Miser / Gold Rush 1234>self: costs no turn; moves the user back 1; the user acts sooner and avoids hits better; at the end of every turn | speed +1; dodge +3 for 4 rounds
 br Ghoul Miser / Getaway 1234>self: runs away with the loot | on turn 4
 
+$ show br:Man-at-Arms
+br Man-at-Arms character: after a critical hit takes less stress | life 62; speed 6; damage 10-18; dodge 5; crit 2%
+br Man-at-Arms / Crush ?>e?: hit
+br Man-at-Arms / Rampart ?>e?: stuns (loses its next turn) and moves the target back
+br Man-at-Arms / Bellow 1234>e1234*: no damage; all enemies dodge less, act later and are hit critically more often; keeps full accuracy in the first round | accuracy 90; -6 dodge; -4 speed; +5% crits received (100% base)
+br Man-at-Arms / Defender ?>-: ?
+br Man-at-Arms / Retribution ?>self: user hits back when hit; the rest not found | hit back: accuracy 85; damage -25%
+br Man-at-Arms / Command 1234>a1234: a friend hits back when hit and lands more critical hits | +2% crit; hit back: accuracy 75; damage -60%; crit -4%
+br Man-at-Arms / Bolster 1234>a1234*: the whole party dodges more and takes less stress | +5 dodge; -10% stress; once per battle
+br Man-at-Arms / Riposte 1234>e1234: the hit back: weaker hit | damage -33%; accuracy 85; crit +6%
+br Man-at-Arms / Critical bonus passive: after a critical hit the user takes less stress | -33% stress received
+
