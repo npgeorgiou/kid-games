@@ -65,7 +65,7 @@ character	enemy	hedge, chapter 5 and 6	-	Corrupted Priest	-	-	-	healer in rank 4
 character	enemy	hedge, chapter 4	-	Dying Hedgemage	-	-	-	?	life 6; combat 3; awareness 0	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	hedge, chapter 4	-	Ice Flyer (hedge)	-	-	-	?	life 15; combat 2; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	hedge, chapter 2 and 6	-	Maid	-	-	-	?	life 3; combat 2; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-character	enemy	shade, chapter 2	-	Butcher Spook	-	-	-	?	life 6; combat 2; awareness 0; stood in ranks 1 and 2 (seen in videos)	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+character	enemy	shade, chapter 2	-	Butcher Spook	-	-	-	?	life 6; combat 2; awareness 0	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	shade, chapter 2	-	Enforcer Spook	-	-	-	?	life 7; combat 3; awareness 3	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	shade, chapter 6	-	Shaded Royal Guard	-	-	-	?	life 9; combat 3; awareness 1	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	tek, chapter 4	-	Flame Golem	-	-	-	?	life 11; combat 4; awareness 1	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
@@ -74,7 +74,7 @@ character	enemy	tek, chapter 2 and 3	-	Golem Cannon Guard	-	-	-	?	life 5; combat
 character	enemy	tek, chapter 2 and 3	-	Golem Guard	-	-	-	?	life 13; combat 4; awareness 0	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	tek, chapter 3	-	Golem Riot Police	-	-	-	?	life 14; combat 4; awareness 4	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	tek, chapter 4	-	Scavenger Golem	-	-	-	?	life 5; combat 2; awareness 4	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-character	enemy	wraith, chapter 2 and 3	-	Arcaster Ghost	-	-	-	archer who shoots one or the whole party	life 5; combat 3; awareness 2; stood in ranks 3 and 4 (seen in videos)	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+character	enemy	wraith, chapter 2 and 3	-	Arcaster Ghost	-	-	-	archer who shoots one or the whole party	life 5; combat 3; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	wraith, chapter 3	-	Armored Police	-	-	-	?	life 7; combat 3; awareness 1	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	wraith, chapter 3 and 6	-	Armored Riot Police	-	-	-	?	life 8; combat 3; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	wraith, chapter 2	-	Bard	-	-	-	?	life 6; combat 1; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
@@ -206,7 +206,6 @@ ability	enemy	-	Golem Cannon Guard	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_s
 ability	enemy	-	Golem Guard	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Golem Riot Police	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Scavenger Golem	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Arcaster Ghost	Single arrow	34	enemy:2	one	one arrow	ranks seen in videos	hit	rutube.ru/video/4222af5e1b07baad9d103849e203e455/
 ability	enemy	-	Arcaster Ghost	Multishot	?	enemy:1234	all	weak hit on the whole party	?	hit many	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
 ability	enemy	-	Armored Police	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Armored Riot Police	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html

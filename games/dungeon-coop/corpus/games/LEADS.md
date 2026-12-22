@@ -1,6 +1,6 @@
 # Filling the gaps of the lists from the games' own data files
 
-Only from data files, never from videos (owner). The owner connects the folder `steamapps/common` in the Claude desktop app ("Add folder"), or attaches a zip of the folder named here. Read only the text files, with a script, on a copy; never the whole files into the chat. Paths are inside the game's own folder.
+Only from data files, never from videos (owner). None of these files is on GitHub (searched by their names). Only if the owner brings them up himself: he connects the folder `steamapps/common` in the Claude desktop app ("Add folder"), or attaches a zip of the folder named here. Read only the text files, with a script, on a copy; never the whole files into the chat. Paths are inside the game's own folder.
 
 | Game | Files | What they fill | Sure? |
 |---|---|---|---|

@@ -849,111 +849,24 @@ ability	player	combat skill	Vestal	Divine Comfort	?	ally:?	?	heals; waits togeth
 ability	player	combat skill	Vestal	Hand of Light	?	enemy:?	one	hit that strengthens the user even when it misses, and the whole party when it hits	-	hit strengthen	steamdb.info/patchnotes/11017720
 ability	player	combat skill	Vestal	Illumination	?	?	?	damage grows with the light; the rest not found	+15% damage per 25 torch	hit light	github.com/Aegide/black-reliquary-translation
 ability	player	riposte	Vestal	Riposte	1234	enemy:1234	one	the hit back: weaker hit, target dodges less	damage -50%; accuracy 85; crit +2%; -10 dodge (100% base)	riposte hit vulnerable	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Abomination	Anger Management	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Abomination	Psych Up	-	-	-	hits harder	+55% damage together with Dark Strength	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=3496208252
-ability	player	camp	Abomination	The Quickening	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Abomination	Eldritch Blood	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Arbalest	Restring Crossbow	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Arbalest	Field Dressing	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Arbalest	Marching Plan	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Arbalest	Triage	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Musketeer	Clean Musket	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Musketeer	Field Dressing	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Musketeer	Marching Plan	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Musketeer	Triage	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Bounty Hunter	This Is How We Do It	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Bounty Hunter	Tracking	-	-	-	better chance to see rooms ahead; acts sooner	+15% scouting; +3 speed	travel sooner	store.steampowered.com/news/posts/?feed=steam_community_announcements&enddate=1691814493
-ability	player	camp	Bounty Hunter	Planned Takedown	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Bounty Hunter	Scout Ahead	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Crusader	Unshakeable Leader	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Crusader	Stand Tall	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Crusader	Zealous Speech	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Crusader	Zealous Vigil	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Grave Robber	Snuff Box	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Grave Robber	Night Moves	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Grave Robber	Pilfer	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Grave Robber	Gallows Humor	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Hellion	Battle Trance	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Hellion	Reject the Gods	-	-	-	also gives horror to religious heroes, the rest not found	religious: horror 5 for 3 turns	fear	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Hellion	Sharpen Spear	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Hellion	Revel	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Reject the Gods	-	-	-	also gives horror to religious heroes, the rest not found	religious: horror 5 for 3 turns	fear	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Highwayman	Unparalleled Finesse	-	-	-	dodges more and acts sooner	+5 dodge; +2 speed	dodge sooner	steamdb.info/patchnotes/10942911
-ability	player	camp	Highwayman	Clean Guns	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Highwayman	Bandit's Sense	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Highwayman	Gallows Humor	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Houndmaster	Hound's Watch	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Houndmaster	Therapy Dog	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Houndmaster	Man's Best Friend	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Houndmaster	Release the Hound	-	-	-	better chance to see rooms ahead	+20% scouting	travel	store.steampowered.com/news/posts/?feed=steam_community_announcements&enddate=1691814493
-ability	player	camp	Jester	Turn Back Time	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Jester	Every Rose Has Its Thorn	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Jester	Tiger's Eye	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Jester	Mockery	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Leper	Let the Mask Down	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Leper	Bloody Shroud	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Leper	Reflection	-	-	-	calms; the rest not found	heals 15 stress	calm	steamdb.info/patchnotes/10942911
-ability	player	camp	Leper	Quarantine	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Man-at-Arms	Maintain Equipment	-	-	-	?	cost 3	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&enddate=1691814493
-ability	player	camp	Man-at-Arms	Tactics	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Man-at-Arms	Instruction	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Man-at-Arms	Weapons Practice	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Occultist	Abandon Hope	-	-	-	may give stress to the other heroes; the rest not found	others: 66% to get 6 stress	fear	store.steampowered.com/news/posts/?feed=steam_community_announcements&enddate=1693887750
-ability	player	camp	Occultist	Dark Ritual	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Occultist	Dark Strength	-	-	-	a hero hits harder for a while	+20% damage	strengthen	gameplay.tips/guides/black-reliquary-party-compositions-and-dps-guide.html
-ability	player	camp	Occultist	Unspeakable Commune	-	-	-	also gives horror to heroes who are not pagan, the rest not found	not pagan: horror 2 for 3 turns	fear	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Plague Doctor	Experimental Vapours	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Plague Doctor	Leeches	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Plague Doctor	The Cure	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Plague Doctor	Self-Medicate	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Vestal	Bless	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Vestal	Chant	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Unspeakable Commune	-	-	-	also gives horror to heroes who are not pagan, the rest not found	not pagan: horror 2 for 3 turns	fear	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Vestal	Pray	-	-	-	heroes take less stress and have more armour; works fully only on religious heroes	-20% stress; +25% armour	calm armour	steamcommunity.com/sharedfiles/filedetails/?id=3496208252
-ability	player	camp	Vestal	Sanctuary	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Antiquarian	Resupply	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Antiquarian	Trinket Scrounge	-	-	-	finds a trinket	-	loot	gameplay.tips/guides/black-reliquary-party-compositions-and-dps-guide.html
-ability	player	camp	Antiquarian	Strange Powders	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Antiquarian	Curious Incantation	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Flagellant	Lash's Anger	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Flagellant	Lash's Solace	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Flagellant	Lash's Kiss	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Flagellant	Lash's Cure	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Shieldbreaker	Snake Eyes	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Shieldbreaker	Snakeskin	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Shieldbreaker	Sandstorm	-	-	-	more armour for her from the first round	with a quirk up to 55% armour	armour	steamcommunity.com/sharedfiles/filedetails/?id=3100365205
-ability	player	camp	Shieldbreaker	Adder's Embrace	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Dredge	Tinker	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Dredge	Overclock	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Dredge	Calibrate Omnipistol	-	-	-	?	cost 2	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&enddate=1694845301
-ability	player	camp	Dredge	Tale of the Fall	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Judicator	Fervent Sermon	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Judicator	Peculiar Tastes	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Judicator	Dubious Loyalties	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Judicator	Amber Ward	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Hexer	Cannibalize Corpses	-	-	-	also gives horror to the others, more to religious ones, the rest not found	religious: horror 5 for 3 turns; others 2 for 3 turns	fear	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Hexer	Serum 5150	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Hexer	Enthroned	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Hexer	Sanguis Metallica	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Philomath	Unburden Mind	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Philomath	Unsafe Dosage	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Philomath	Foretelling	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Philomath	Educate	-	-	-	also gives horror to heroes who are not pagan, the rest not found	not pagan: horror 2 for 5 turns	fear	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Thrall	Chain the Beast	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Thrall	Dominus	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Thrall	Unbreakable Body	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Thrall	Punching Bag	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Veiled	Past Life Regression	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Veiled	No Rest No Peace	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	Veiled	Cold Touch of Death	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	Veiled	Study Necromantic Scrolls	-	self	-	no night attack on the camp; user hits harder for a while but gets stress	cost 3; self +15 stress; +20% damage 4 battles	strengthen travel self_harm	rutube.ru/video/d2d12afd9bea88a55cdb5458df445d7d
-ability	player	camp	All heroes	Bear Traps	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	All heroes	Champion's Ego	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	All heroes	Review Contract	-	-	-	marks take hold more surely, also on protected targets	-	mark	gameplay.tips/guides/black-reliquary-party-compositions-and-dps-guide.html
-ability	player	camp	All heroes	Target Practice	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	All heroes	Amber Infused Powder	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	All heroes	Hobby	-	self	-	user calms down	cost 2; heals 20 stress	calm	rutube.ru/video/720a9626b6435ef88504690d3bdd4c67
-ability	player	camp	All heroes	Scout	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	All heroes	Find Supplies	-	self	-	finds one random supply item	cost 2	loot	rutube.ru/video/d2d12afd9bea88a55cdb5458df445d7d
-ability	player	camp	All heroes	Perimeter Alarms	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 passive	enemy	Levantine	Levantine Commander	His Command	-	ally:1234	all	while it lives, its friends hit more surely and are harder to move	friends hit chance +10; friends resist being moved +20%	strengthen resist	blackreliquary.wiki.gg/wiki/Levantine_Commander
 passive	enemy	Levantine	Levantine Sarcophagus	Rises again	-	self	-	at its first death it comes back, clears the bodies and then only uses Abominable Undeath until it dies	life 42	revive body transform	blackreliquary.wiki.gg/wiki/Levantine_Sarcophagus
 passive	enemy	Levantine boss	Levantine Janissary	Riposte	-	enemy:1234	one	hits back when hit	damage 7-14; hit chance 95%; crit 4%	riposte	blackreliquary.wiki.gg/wiki/Levantine_Janissary

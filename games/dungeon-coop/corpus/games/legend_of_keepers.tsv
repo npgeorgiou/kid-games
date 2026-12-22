@@ -154,7 +154,6 @@ character	player	elemental	Fire Impaler	Fire Impaler	-	-	-	needs a friend that b
 character	player	mecha	Mechanic	Mechanic	-	-	-	turns damage into its own shield	life 75	-	steamcommunity.com/app/978520/allnews
 character	player	mecha	Steel Golem	Steel Golem	-	-	-	slow and tough; shields for the team	speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 character	player	mecha	Hawk Trainer	Hawk Trainer	-	-	-	fragile; best in the middle; guide calls it Falconer	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-character	player	mecha	Headslinger	Headslinger	-	-	-	finisher against frightened heroes; the guide's Pistol-hero, matched by its likeness	power 80	-	steamcommunity.com/app/978520/allnews
 character	player	mecha	Human Hunter	Human Hunter	-	-	-	fast poison shooter	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 character	player	mecha	Aerobot	Aerobot	-	-	-	flying; keep it at the back; bad armour	life 65	-	steamcommunity.com/app/978520/allnews
 character	player	mecha	Roaster	Roaster	-	-	-	fire tank; guide calls it Rotisser Mecha	life high; fire resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
@@ -383,8 +382,6 @@ ability	player	mecha	Steel Golem	first attack	123	enemy:1	one	ice or nature hit 
 ability	player	mecha	Steel Golem	Transmutation	123	enemy:1	one	hit that takes the good states off the hero and turns them into shield for the team, also if it dies	-	hit remove_good block steal	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	mecha	Hawk Trainer	first attack	123	enemy:?	?	hit that burns	burn ? stacks	hit burn	legendofkeepers.fandom.com/wiki/Monsters
 ability	player	mecha	Hawk Trainer	falcon attack	123	enemy:3	one	air hit, double when it has a shield	+100% with at least 1 shield	strong_hit block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	mecha	Headslinger	first attack	123	enemy:3	one	morale hit on the back one	goal: morale under 75%	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	mecha	Headslinger	second attack	123	enemy:3	one	hits twice when the target's morale is low	morale under 75%	hit hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	mecha	Human Hunter	first attack	123	enemy:?	one	poison arrow; sometimes hits twice	two poison per attack	hit blight	steamcommunity.com/app/978520/discussions/0/2974027084085409000
 ability	player	mecha	Human Hunter	second attack	123	enemy:123	all	poisons all	-	hit blight many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	mecha	Aerobot	first attack	123	enemy:1	one	strong physical hit that breaks armour	broken armour 3	strong_hit break_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
@@ -694,7 +691,6 @@ passive	player	elemental	Fire Impaler	passive	-	self	-	has two passives, the sec
 passive	player	mecha	Mechanic	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	mecha	Steel Golem	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	mecha	Hawk Trainer	passive	-	self	-	gains a shield at the start of each turn while all three monsters live; from level 2	-	block ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	player	mecha	Headslinger	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	mecha	Human Hunter	passive	-	self	-	gives itself shields	-	block	steamcommunity.com/app/978520/discussions/0/2974027084085409000
 passive	player	mecha	Aerobot	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	mecha	Roaster	passive	-	self	-	hits harder by its shield. Better: level 4 the full shield	level 4: power + 100% of shield	block strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2781937562

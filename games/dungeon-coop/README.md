@@ -29,7 +29,7 @@ Not built. The design is in `design.md` (Status: draft).
 
 ## Now
 
-A design draft: the rules the owner decided are in `design.md`, the material to design from is in `corpus/`. The factions are chosen, each with its enemies and hero. The idea and the name are decided. The rules for abilities (`design.md`) are being agreed with the owner before any real design. The lists of the eight rank games are in `corpus/games/`: `python3 tools/check_lists.py --short` says how full each is, `corpus/games/LEADS.md` where the rest could be found. Both Darkest Dungeons are complete, and design does not wait for the others. Digenes, Kallinikos and the Saracen raiders in `tools/playtest.py` are only trials. No item, room or picture is designed.
+A design draft: the rules the owner decided are in `design.md`, the material to design from is in `corpus/`. The factions are chosen, each with its enemies and hero. The idea and the name are decided. The rules for abilities (`design.md`) are being agreed with the owner before any real design. The lists of the eight rank games are in `corpus/games/`: `python3 tools/check_lists.py --short` says how full each is, `corpus/games/LEADS.md` which data files hold the rest. Both Darkest Dungeons are complete, and design does not wait for the others. Digenes, Kallinikos and the Saracen raiders in `tools/playtest.py` are only trials. No item, room or picture is designed.
 
 The design process (`docs/design-rules.md`) is followed with two differences: the rules part of step 3 was written before step 2, the research of the period (now in `corpus/byzantine-border.md`); and the first heroes and enemies are made and tested by the computer before the owner's review of the whole doc.
 
@@ -41,7 +41,6 @@ The open questions at the end of `design.md`, in the order they are asked.
 
 Read `design.md`, `corpus/README.md`, `unit-design.md` and `corpus/asking.md`; the other corpus files when their subject comes up. Then:
 
-- When the owner has connected or attached the games' folders: fill the lists from their data files, as `corpus/games/LEADS.md` says. If he has not, go on without.
 - Agree the rules for abilities with the owner.
 - When he says so, by `unit-design.md`: one hero and one family from each of the 12 factions, and the items.
 - Fill the other open rows of `design.md`; send the owner a one-screen summary for review.

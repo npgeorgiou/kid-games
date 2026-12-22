@@ -37,6 +37,8 @@ Then the header line and the rows, 12 columns with a tab between. Never an empty
 - `town`: every building or place between expeditions, what it does, what its upgrades give.
 - `run`: rules of the whole: turn order, moving, bodies, dying, length and shape of an expedition, choosing the way, supplies, light or cold, resting, rewards, losing, difficulty.
 
+Only what a source says stands in a row: nothing worked out, matched by likeness or taken over from another game. What no source says is `?`.
+
 ## Tags
 
 A tag says what the thing does or cares about.
