@@ -580,3 +580,9 @@ dd2 Whipper / Whip Trip 1234>e234: weak hit; pulls the target forward 1 and it c
 dd2 Whipper / Fiery Haze 34>e1234: blinds, even a hidden hero; moves the user forward 2 | crit 15%; forward 2
 dd2 Whipper / Ignite! 1234>self: sets itself on fire: becomes the stronger burning form and acts again; not in round 1
 
+$ show 'ir:Dwarven Warrior'
+ir Dwarven Warrior character: gathers armour, then spends it all in one hit | life 110; nerve 110; speed 5; damage 9-11; dodge 0%; armour 5; magic armour 5; block 1; ward 0; luck 0%; aim 92%
+ir Dwarven Warrior / Ability 1 123>e12: hit | damage 100%
+ir Dwarven Warrior / Ability 2 1>e123: spends all his armour and magic armour in one hit; the more armour, the stronger | damage 150% of armour + magic armour
+ir Dwarven Warrior / Shields Up 1234>self: gets tougher for the whole battle; moves the user forward 2 | armour +6; magic armour +6
+
