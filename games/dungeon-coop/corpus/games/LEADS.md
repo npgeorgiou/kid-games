@@ -5,7 +5,7 @@ Only from data files, never from videos (owner). None of these files is on GitHu
 | Game | Files | What they fill | Sure? |
 |---|---|---|---|
 | Iratus | `Iratus_Data/StreamingAssets/DB/`: `enemies/` (`_ai`, `_balance`, `_system` for each enemy), `monsters/`, `units*.json`, `buffs.json`, `lang/english/` (`enemies abilities.json`, `minions abilities.json`), `difficulties/` (`mapBattles_N.json`: the real fights) | Ranks and numbers of the later enemies; who stands with whom | File list seen: gogdb.org/manifest/e122f8b072c7cba9d9847bdd1112be88 |
-| WARSAW | `Warsaw_Data/StreamingAssets/`: `Characters.json`, and in its folders `Skills.json`, `Combatants.json`, `InventoryItems.json`, `Codex.json`, `Static.json` | Nearly everything missing | File list seen: gogdb.org/manifest/e15538417eb0c4d2a1aad6849e97f180 |
+| WARSAW | `Warsaw_Data/StreamingAssets/Localization/EnglishLocalization/TextEvents/` | Results of 22 events after missions | Seen; the rest is taken over |
 | Black Reliquary | `heroes/<name>/<name>.info.darkest` and `raid/camping/`, in the folder `Black Reliquary` | The 10 heroes, camp skills | Same form as Darkest Dungeon, whose mod it is; list of files not seen |
 | Vambrace: Cold Soul | `VambraceColdSoul_Data/StreamingAssets/IcenaireDB.db` (SQLite) | Enemy abilities and ranks | Named by a player on the wiki's Talk:Random_Events; not seen |
 | Legend of Keepers | `LegendOfKeepers_Data/`: `resources.assets`, `sharedassets*.assets`, `level*`, and `Managed/` | Whom abilities reach | No loose text files; to be unpacked with UnityPy (pip); may fail |

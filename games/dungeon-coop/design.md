@@ -107,11 +107,11 @@ None yet.
 
 ## Heroes, enemies and items
 
-None accepted yet. The rules for abilities are being agreed first; the characters in `tools/playtest.py` are only trials of them. The way they are made: `unit-design.md`.
+None accepted yet; the characters in `tools/playtest.py` are only trials. The way they are made: `unit-design.md`.
 
-Rules for abilities (owner); 1, 2 and 6 are for a character with more than one:
+Rules for abilities (owner, agreed); 1, 2 and 6 are for a character with more than one:
 1. They do different kinds of things (for example not all heal, not all strike).
-2. They help each other: one feeds another, or makes it worth more.
+2. They are pieces of a synergy puzzle.
 3. The ranks an ability works from and reaches never change.
 4. An ability stands alone: it always does the same thing, and does not depend on the state of others (who is stronger, hurt or fallen). Marks as in Darkest Dungeon are fine: one ability marks, another hits the marked harder.
 5. Stay close to the mechanics of Darkest Dungeon and games like it.

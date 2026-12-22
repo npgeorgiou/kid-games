@@ -27,7 +27,7 @@ def faults(path):
         if r['side'] not in ('player', 'enemy', 'any'): bad(f'side {r["side"]}')
         if not re.fullmatch(r'-|\?|[1-4]+', r['from']) or r['from'] != ''.join(sorted(set(r['from']))): bad(f'from {r["from"]}')
         if not re.fullmatch(rf'-|\?|{ON}(\+{ON})*', r['on']): bad(f'on {r["on"]}')
-        if r['targets'] not in ('one', 'all', '2', '3', 'random', '-', '?'): bad(f'targets {r["targets"]}')
+        if r['targets'] not in ('one', 'all', '2', '3', '4', 'random', '-', '?'): bad(f'targets {r["targets"]}')
         if len(r['does'].split()) > 45: bad(f'does has {len(r["does"].split())} words')
         if re.search(r'\{\{|\[\[|<br|&nbsp;|\]\]', l): bad('web page code left in')
         tags = [] if r['tags'] == '-' else r['tags'].split()

@@ -2,7 +2,7 @@
 
 Raw material, not designs: no hero or enemy of this game exists yet. Each row is real cards that the library ties to each other and that players put in the same decks, said in this game's words. Checked with `tools/library.py same_decks`.
 
-(self) = works by itself on the card: here only an item can do it, or it is turned into a used ability (`../unit-design.md`, "Cards").
+(self) = works by itself on the card: here only an item can do it, or it is turned into a used ability (`../unit-design.md`, step 3).
 
 | What they do together | Card by card | Game | Decks with all of them |
 |---|---|---|---|

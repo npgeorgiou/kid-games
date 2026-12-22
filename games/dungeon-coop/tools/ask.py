@@ -270,7 +270,7 @@ def counts(args):
             mine = q("select * from thing where kind='ability' and grp not in ('camp','path') and name!='?' and side=? and game=?", side, g); a = [r for r in mine if r['froms'] not in '-?']
             if len(a) < 20: print(f'  {g} {len(a)}/{len(mine)} too few'); continue
             p = lambda f: round(100 * sum(map(bool, map(f, a))) / len(a)); n = collections.Counter(len(r['froms']) for r in a)
-            print(f"  {g} {len(a)}/{len(mine)} | {' '.join(str(round(100 * n[k] / len(a))) for k in (4, 3, 2, 1))} | {p(lambda r: r['targets'] in ('all', '2', '3'))} {p(lambda r: tagset(r) & {'step_forward', 'step_back'})} {p(lambda r: tagset(r) & {'push', 'pull', 'shuffle', 'swap', 'move_ally'})} {p(lambda r: r['reach'].startswith(('ally', 'self')))} {p(lambda r: 'stun' in tagset(r))}")
+            print(f"  {g} {len(a)}/{len(mine)} | {' '.join(str(round(100 * n[k] / len(a))) for k in (4, 3, 2, 1))} | {p(lambda r: r['targets'] in ('all', '2', '3', '4'))} {p(lambda r: tagset(r) & {'step_forward', 'step_back'})} {p(lambda r: tagset(r) & {'push', 'pull', 'shuffle', 'swap', 'move_ally'})} {p(lambda r: r['reach'].startswith(('ally', 'self')))} {p(lambda r: 'stun' in tagset(r))}")
 
 def faction(args):
     for l in open(os.path.join(HERE, '..', 'corpus', 'factions-in-tags.tsv'), encoding='utf-8'):

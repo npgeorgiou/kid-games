@@ -1,6 +1,6 @@
 # Asking the card library
 
-The "Cards" part of `../unit-design.md`: from real cards that players put together, never from an idea in the head or a faction's description.
+Step 3 of `../unit-design.md`: from real cards that players put together, never from an idea in the head or a faction's description.
 
 Proven = the library has a line from card A to card B (A does what B needs) and players keep both in the same real decks more often than chance. The library has 3,029 real decks and 375,932 lines.
 

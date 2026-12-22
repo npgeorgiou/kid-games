@@ -89,7 +89,7 @@ Combinations found in the library, in ranks. "No" means the question gave no car
 
 ## 5. The 12 factions
 
-For each: its idea and the parts that exist in this game, from the faction's own lists in `kernel_factions.md`. Parts that happen by themselves (at round end, when hurt, when healed) are for items.
+For each: its idea and the parts that exist in this game, from the faction's own lists in `kernel_factions.md`. Parts that happen by themselves (at round end, when hurt, when healed) are for items; so are parts that depend on the state of others (rule 4 in `../design.md`).
 
 **Arcanists.** Abilities make abilities stronger.
 - Parts: the next ability is stronger; more if the last action was also a spell; an ability works twice; hit many; take the strength of the enemy facing me; send an enemy back.

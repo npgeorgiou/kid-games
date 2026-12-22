@@ -1,4 +1,4 @@
-# What each faction does (cards-in-our-words.md, section 5) said in the tags of games/FORMAT.md. Read by tools/games.py. First the heart of the faction, then what goes with it.
+# What each faction does (cards-in-our-words.md, section 5) said in the tags of games/FORMAT.md. Read by tools/ask.py. First the heart of the faction, then what goes with it.
 faction	heart	also	library
 Arcanists	strengthen many	copy remove_good windup push	again strength everyone
 Menders	heal	armour survive revive drain block heal_over_time	heal revive survive drain

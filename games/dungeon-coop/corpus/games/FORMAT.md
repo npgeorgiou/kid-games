@@ -20,7 +20,7 @@ Then the header line and the rows, 12 columns with a tab between. Never an empty
 | name | the name in the game |
 | from | ranks it works from, 1 = nearest the other side: `12`, `1234`, `4`; `-` or `?` |
 | on | whom it reaches: `enemy:12` `ally:1234` `self` `anyone:1234` `rank:3` (a place, not a person), two with `+`: `enemy:12+self`. "enemy" = the other side of whoever uses it. `-` or `?` for the ranks: `enemy:?` |
-| targets | `one`, `all` (every rank in "on" at once), `2` or `3` (that many at once), `random`, `-`, `?` |
+| targets | `one`, `all` (every rank in "on" at once), `2` or `3` (that many at once), `4` (four or more, not all), `random`, `-`, `?` |
 | does | what happens, in plain words, at most 30 words, the most important first. No game words that need explaining |
 | numbers | the numbers as the game gives them, first level, separated by `; `: `damage 4-8; stun 100%; 3 rounds; cooldown 2`. Else `-` |
 | tags | from the list below, separated by a space, at least one for ability, passive, effect and item. Else `-` |
