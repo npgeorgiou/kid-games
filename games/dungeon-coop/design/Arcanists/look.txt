@@ -835,3 +835,8 @@ ir Trader / Do Your Job! 1>a1234: moves a friend forward 3; it hits harder, gets
 ir Trader / No Slacking! 234>a1234: stance for the whole battle: whenever a friend is hit alone, it loses its bad states, gets nerve back and acts sooner; the user moves forward 1 each time | nerve 20; speed +2
 ir Trader / Ability 3 1234>e1234*: weak magic hit on everyone | damage 50%
 
+$ show 'br:Perfected Prodigy'
+br Perfected Prodigy character: what a healthy Spawn becomes: heavy fear on amber-covered heroes | life 72; speed 14; dodge 28; armour 30% (highest level only)
+br Perfected Prodigy / Sinister Perfection 1234>e1234: hit; frightens; frightens an amber-covered one more; frightens; more on amber-covered heroes | damage 5-10; hit chance 115%; crit 10%; stress +20
+br Perfected Prodigy / Petrifaction 1234>e1234: hit on two at random; covers the target in amber: acting weakens it; harder on an amber-covered one; Sinister Perfection then frightens them more | damage 7-15; hit chance 115%; crit 10%; stress from Sinister Perfection +33%
+
