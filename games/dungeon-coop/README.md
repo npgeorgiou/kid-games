@@ -22,7 +22,7 @@ None yet: nothing is built.
 
 ## Now
 
-A design draft: the rules the owner decided are in `design.md`, the material to design from is in `corpus/`. The 12 factions, each with its enemies and hero, are chosen. No hero, enemy, item, room or picture is designed.
+A design draft: the rules the owner decided are in `design.md`, the material to design from is in `corpus/`. The factions are chosen, each with its enemies and hero, except 7, the Thieves. No hero, enemy, item, room or picture is designed.
 
 The design process (`docs/design-rules.md`) is followed with two differences: the rules part of step 3 was written before step 2, the research of the period (now in `corpus/byzantine-border.md`); and the first heroes and enemies are made and tested by the computer before the owner's review of the whole doc.
 
@@ -34,6 +34,7 @@ The open questions at the end of `design.md`, in the order they are asked.
 
 When the owner says to start designing: read `design.md`, `corpus/README.md` and `unit-design.md`; the other corpus files when their subject comes up. Then:
 
+- The owner picks the enemies and hero of faction 7 from the options (`design.md`, "Factions").
 - Agree the idea, the fantasy and the Greek name (open question 1).
 - Write `tools/playtest.py` from those rules (`unit-design.md`, "Playtest").
 - By `unit-design.md`: two heroes and one family of enemies; test; then one hero and one family from each of the 12 factions, and the items.

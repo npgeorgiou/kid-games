@@ -99,6 +99,16 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - Stylites: Symeon, once a shepherd on the border of Syria and Cilicia, stood on a pillar for some 37 years, each pillar higher than the last; Daniel, from near Samosata, for 33, once found covered in ice after a storm. [68, search]
 - Theophilos of Adana in Cilicia sold his soul to the devil in a written pact and was saved by the Theotokos, who got it back. [69, search]
 
+- Crusaders of 1204, Franks and Venetians: looted Constantinople, broke up reliquaries, took mules into Hagia Sophia for the booty, carried off the bronze horses. [72, search]
+- Relic thieves: sailors of Bari took the bones of St Nicholas from Myra in 1087; Venetian merchants smuggled St Mark out of Alexandria under pork in 828. [73, search]
+- The Catalan Company of Roger de Flor: hired against the Turks in Asia Minor in 1303, beat them and looted the Greeks. [74, search]
+- Tax collectors, praktores: officials or men who had bought the right to collect; taking taxes by force was called tyranny. [75, search]
+- Spies: Byzantines and Arabs both sent men dressed as merchants. [76, search]
+- The silk monks: under Justinian, about 552, monks brought the guarded secret of silk and silkworm eggs from the East; the hollow cane comes from a later writer. [77, search]
+- Symeon the Holy Fool, Emesa, 6th century: played mad to hide his goodness; dragged in a dead dog, put out the candles, threw nuts in church, overturned the pastry sellers' tables, tripped people. [78, search]
+- The Good Thief, crucified beside Christ, first into Paradise; sung on Good Friday. [79, search]
+- Karagiozis: poor, cunning trickster of the shadow theatre; legend puts him at Bursa in the 14th century, but the Greek theatre is of the 19th. [80, search]
+
 ## The look
 
 - Early rock churches: red ochre signs straight on the rock; pale red and green, scenes told in strips. [17, search]
@@ -178,3 +188,12 @@ Mostly written down later than the period, by travellers and folklorists of the 
 69. Wikipedia, Theophilus of Adana
 70. Wikipedia, Testament of Solomon
 71. Wikipedia, Byzantine battle tactics
+72. Niketas Choniates, web.mit.edu and fordham.edu sourcebook; Wikipedia, Sack of Constantinople
+73. mentalfloss.com, Saint Nicholas's bones; commons.mtholyoke.edu and fitzmuseum.cam.ac.uk, St Mark
+74. Wikipedia, Catalan Company; revistes.iec.cat
+75. K. Smyrlis, helios.eie.gr 18625; Cambridge, the Cadaster of Thebes
+76. medievalists.net, Byzantine spies
+77. greekreporter.com, monks and silk; Wikipedia, Smuggling of silkworm eggs
+78. Wikipedia, Simeon the Holy Fool; Cambridge core 138C3DFD
+79. orthodoxwiki.org, Dismas the thief
+80. karagiozismuseum.gr; greekreporter.com, Karagiozis; hh.gr
