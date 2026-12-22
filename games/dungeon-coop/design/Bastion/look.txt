@@ -736,3 +736,8 @@ cards, threes armor: 203 proven chains of three in 3 games
 $ pairs guard armor
 cards, pairs guard armor: 0 proven pairs in 0 games
 
+$ show ir:Conscript
+ir Conscript character: weak common soldier with a wound-up double-strength hit | life 55; nerve 45; speed 7; damage 8-12; dodge 13%; armour 0; magic armour 0; block 0; ward 0; luck 8%; aim 91%
+ir Conscript / Ability 1 1234>e123: hit | damage 95%
+ir Conscript / Sinister Strike 123>e1234: winds up; at his next turn a hit twice as strong on a random target | damage 195%; 1 turn
+
