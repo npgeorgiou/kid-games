@@ -1,22 +1,20 @@
 # Made by tools/design.py from the approved factions (design/), the stand-ins of the others (bench.txt) and items.txt. Never written by hand: the build refuses it.
 
-hero Kallinikos: Arcanists, life 22, alert 14
-  fire pot: 2 > foe 234: burn 4 2
-  siphon: 1 > foe 12 all: hit 2, burn 2 2
-  kindle: 12 > friend 12: next 6
-enemy Reader: Arcanists, reader, life 9, alert 11
-  read aloud: 34 > friends: next 4
-  curse: 1234 > foe 12: hit 3
+hero Kallinikos: Arcanists, life 21, alert 14
+  Greek Fire: 1 > foe 12 all: hit 2, burn 2 2, push 1
+  Well-Aimed Pot: 12 > foe 2: hit 3, soft 3 2, me next 4
+  Strong Wine: 2 > own 12: heal 7, strong 3 2
+enemy Reader: Arcanists, reader, life 10, alert 11
+  Read Aloud: 34 > friends: next 3
+  Curse: 1234 > foe 12: hit 4
 enemy Cauldron witch: Arcanists, brewer, life 11, alert 4
-  boil over: 234 > foes: burn 2 2
-  ladle: 12 > foe 1: hit 4
-enemy Evil eye: Arcanists, curser, life 9, alert 13
-  evil eye: 1234 > foe 12: mark 2, weak 1 2
+  Boil Over: 1234 > foes: hit 1, burn 1 2
+enemy Evil eye: Arcanists, curser, life 12, alert 13
+  Evil Eye: 34 > foe 2: hit 3, strip, weak 3 2
+enemy Whirling witch: Arcanists, sweeper, life 12, alert 9
+  Broom: 1234 > foe 12 all: hit 2, push 1, me back 2
 enemy Star caller: Arcanists, caster, life 10, alert 7
-  falling star: 34 > foe 12: hit 4 marked 9
-  draw down the moon: 12 > me: back 2, next 4
-enemy Whirling witch: Arcanists, mover, life 12, alert 9
-  broom: 12 > foe 12: push 1, strip, hit 3
+  Falling Stars: 234 > foes: doom 5 1
 
 hero Healer: Menders, life 24, alert 8
   heal: 12 > own 12: heal 9
