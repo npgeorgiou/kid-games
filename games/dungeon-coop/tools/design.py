@@ -51,7 +51,7 @@ def questions(f):   # what the step always asks; the words of the faction are th
     q = [['faction', f], ['kits', a, b, '--side', 'player'], ['together', a], ['counters', a], ['price', a], ['groups', a], ['groups', b], ['feeds', a, b], ['jobs'], ['beat', '@top']]
     q += [['find', w, '--kind', 'ability', '--side', s, '--more'] for w in dict.fromkeys(heart + also[:4]) for s in ('player', 'enemy')] + [['threes', w] for w in cards[:2]] + [['pairs', cards[0], cards[1]]]
     return q
-def ask(q): return subprocess.run([sys.executable, os.path.join(HERE, 'ask.py'), *q], capture_output=True, text=True).stdout.rstrip()
+def ask(q): return subprocess.run([sys.executable, os.path.join(HERE, 'ask.py'), *q], capture_output=True, text=True, env={**os.environ, 'PYTHONHASHSEED': '0'}).stdout.rstrip()   # the same answer every time
 def look(f, more):
     p = path(f, 'look.txt'); s = text(p)
     if more: need(s, f'first: design.py look {f}'); s += entry(more)
@@ -62,7 +62,7 @@ def look(f, more):
             s += entry(q)
     write(p, s); save(f, 'look.txt', 'the libraries were asked'); print(entry(more) if more else f'asked {s.count(chr(10) + "$ ") + 1} questions: design/{f}/look.txt')
 def entry(q):
-    import shlex; a = ask(q); need(a and not a.startswith(('no ', 'Every question')), 'no answer to: ' + ' '.join(q)); return '$ ' + shlex.join(q) + '\n' + a + '\n\n'
+    import shlex; a = ask(q) or '(the libraries have nothing)'; need(not a.startswith('Every question'), 'no such question: ' + ' '.join(q)); return '$ ' + shlex.join(q) + '\n' + a + '\n\n'
 def look_ok(f, s, deep):
     asked = re.findall(r'^\$ (.+)$', s, re.M); import shlex
     for q in questions(f): need(q[0] == 'beat' and any(a.startswith('beat ') for a in asked) or shlex.join(q) in asked, f'{f}: step 1 was not done whole; not asked: {" ".join(q)}')
