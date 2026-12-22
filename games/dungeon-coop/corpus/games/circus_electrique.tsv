@@ -4,7 +4,9 @@
 # source: https://chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 # source: https://chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 # source: https://fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+# source: https://fextralife.com/circus-electrique-preview-an-electrifying-take-on-darkest-dungeon
 # source: https://fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+# source: https://forum.quartertothree.com/t/circus-electrique-steampunk-circus-rpg-from-zen-studios/154359
 # source: https://gamekapocs.hu/cikk/3978/circus_electrique_teszt
 # source: https://gamerant.com/circus-electrique-review
 # source: https://geeksundergrace.com/gaming/review-circus-electrique
@@ -13,6 +15,8 @@
 # source: https://minmax.wiki/circus-electrique/circus-performance
 # source: https://monstervine.com/2022/09/circus-electrique-review-this-actually-is-my-circus-and-my-clowns
 # source: https://nintendoworldreport.com/review/61480/circus-electrique-switch-review
+# source: https://nme.com/features/gaming-features/circus-electrique-preview-a-delightfully-darkest-dungeon-spectacle-3285658
+# source: https://ps4blog.net/2022/09/nintendo-switch-circus-electrique-review
 # source: https://psnprofiles.com/guide/15191-circus-electrique-trophy-guide
 # source: https://rpgamer.com/review/circus-electrique-review
 # source: https://rpgjeuxvideo.com/test/circus-electrique
@@ -33,7 +37,6 @@
 # source: https://stratege.ru/ps5/games/circus_electrique/article/116547
 # source: https://thegamer.com/circus-electrique-beginner-tips-tricks-advice
 # source: https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/CircusElectrique
-# source: https://zenstudios.com/games/circus-electrique
 # have: performers 15 of 15, https://chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 # have: bosses 6 of 6, https://chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 # missing: ranks, numbers and text of most skills, no written source gives them; only pictures and videos of the game do
@@ -50,20 +53,20 @@ character	player	-	Ventriloquist	Ventriloquist	-	-	-	whispers that mark, hurt de
 character	player	-	Acrobat	Acrobat	-	-	-	fragile damage dealer with kicks and traps; best in rank 3 or 4	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Knife Thrower	Knife Thrower	-	-	-	thrown blades with high damage; best in rank 3 or 4	life 94 at level 7	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Stilt Boxer	Stilt Boxer	-	-	-	puncher who moves himself and enemies about, into and through traps; best in rank 3 and 4	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
-character	player	-	Human Cannonball	Human Cannonball	-	-	-	fights from stances, removes good effects, raises devotion; best in rank 2	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Human Cannonball	Human Cannonball	-	-	-	fights from stances, removes good effects, raises devotion; best in rank 2	life 111 at level 6; damage 45-51; dodge 10%; defence 12; initiative 9	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Juggler	Juggler	-	-	-	throws pins, gains from good effects on herself; best in rank 3	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Robot Bear	Robot Bear	-	-	-	front guard who takes damage for those behind; best in rank 1	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Balancer	Balancer	-	-	-	stuns many at once and shoots from the back; acts early; rank 2 for the stun, 3 for shooting	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	enemy	Vicious	Bobby	Bobby	-	-	-	policeman on one wheel (kinds seen: Constable, Sergeant); four come when a night fight is too loud	life 32 (96 at level 3)	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
 character	enemy	Vicious	Mime	Mime	-	-	-	attacks with robot arms	?	-	tvtropes.org/pmwiki/pmwiki.php/VideoGame/CircusElectrique
 character	enemy	Vicious	Posh Girl	Posh Girl	-	-	-	carries a parasol that is a strong shield (also called Posh Woman)	?	-	tvtropes.org/pmwiki/pmwiki.php/VideoGame/CircusElectrique
-character	enemy	Vicious	Sailor	Sailor	-	-	-	British sailor gone bad	?	-	zenstudios.com/games/circus-electrique
+character	enemy	Vicious	Sailor	Sailor	-	-	-	British sailor gone bad (kind seen: Second Mate)	life 145 at level 6; initiative 10; defence 21; dodge 23%	-	ps4blog.net/2022/09/nintendo-switch-circus-electrique-review
 character	enemy	Vicious	Chimney Sweep	Chimney Sweep	-	-	-	carries a ladder (kind seen: Apprentice Sweep)	life 71 at level 3	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
 character	enemy	Vicious	Baker	Baker	-	-	-	carries an oven and a peel (kind seen: Dough Puncher)	?	-	thegamer.com/circus-electrique-beginner-tips-tricks-advice
 character	enemy	Vicious	Park Keeper	Park Keeper	-	-	-	uses machine drones	?	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
 character	enemy	Vicious	Park Scientist	Park Scientist	-	-	-	?	?	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
 character	enemy	Vicious	Bishop Brawler	Bishop Brawler	-	-	-	feared fighters of district 4, come in waves	?	-	steamcommunity.com/app/1666250/discussions/0/3376032962078352363
-character	enemy	Vicious	Robobear	Robobear	-	-	-	machine bear with many good effects on itself	?	-	steamcommunity.com/app/1666250/discussions/0/3376033517950911680
+character	enemy	Vicious	Robobear	Robobear	-	-	-	machine bear with many good effects on itself	life 154 at level 6; initiative 7; defence 21; dodge 10%	-	fextralife.com/circus-electrique-preview-an-electrifying-take-on-darkest-dungeon
 character	enemy	boss	Eugene	Eugene	-	-	-	boss of district 1; calls illusions that only attacks on many clear; beating him opens the Illusionist	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 character	enemy	boss	Thane	Thane	-	-	-	boss of district 2: four parts, one per rank; dead parts stay in place and nothing slides forward; parts cannot be moved	size 4	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 character	enemy	boss	Steam-Man	Steam-Man	-	-	-	boss of district 3: great robot in rank 4 with high armour behind three small robots	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
@@ -81,9 +84,9 @@ character	enemy	Vicious	Ratter	Ratter	-	-	-	stands in rank 2 in the picture	?	-	
 character	enemy	Vicious	Surgeon	Surgeon	-	-	-	stout man with machine tools; stands in rank 3 in the picture	?	-	3dnews.ru/1074115/circus-electrique-review
 character	enemy	Vicious	Bricklayer	Bricklayer	-	-	-	?	?	-	monstervine.com/2022/09/circus-electrique-review-this-actually-is-my-circus-and-my-clowns
 ability	player	-	Strongman	Front Blow	?	?	?	safe hit; can be used from rank 1	-	hit	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
-ability	player	-	Strongman	Spinebreaker	12	enemy:12	?	strongest hit of the starting three, but misses more often; reaches ranks 1 and 2	-	strong_hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Strongman	Spinebreaker	12	enemy:12	one	his strongest hit, but misses more often; may remove all good effects; costs devotion	level 3: damage 64-77; precision -18%; 30% to remove; own devotion -2%	strong_hit remove_good cost	fextralife.com/circus-electrique-preview-an-electrifying-take-on-darkest-dungeon
 ability	player	-	Strongman	Stunning Attack	12	?	?	electric hit with a good chance to stun	-	hit stun	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
-ability	player	-	Strongman	Boomerang	?	?	?	thrown hit that can strike several times; works from rank 3	-	hit many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Strongman	Boomerang	34	enemy:1234	all	thrown water hit on all enemies, who then resist water less; best from ranks 3 and 4	-	hit many vulnerable	fextralife.com/circus-electrique-preview-an-electrifying-take-on-darkest-dungeon
 ability	player	-	Strongman	Weight Throw	?	?	?	thrown hit; works from rank 3	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Strongman	Ground Shatter	?	enemy:1234	all	stomp that hurts the devotion of all enemies	-	fear many	thegamer.com/circus-electrique-beginner-tips-tricks-advice
 ability	player	-	Strongman	Show Off	?	self	-	moves the user back to the front; cannot be used from the last rank	-	step_forward rank_condition	steamcommunity.com/app/1666250/discussions/0/3376033517948618786
@@ -98,7 +101,7 @@ ability	player	-	Escape Artist	Chain Wall	1	ally:234	all	takes a stance until he
 ability	player	-	Escape Artist	Annoy	12	self	-	enemies must attack her; she dodges better; costs devotion	level 2: 1 turn; dodge +8%; own devotion -4%	taunt dodge cost	boilingsteam.com/circus-electrique-review
 ability	player	-	Escape Artist	Handcuffs	?	?	one	target cannot act for a while and loses devotion for a while	-	stun fear	thegamer.com/circus-electrique-beginner-tips-tricks-advice
 ability	player	-	Escape Artist	Lock Throw	34	enemy:234	one	thrown electric hit with a chance to stun	level 2: damage 16-18; stun 50% for 1 turn	hit stun	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
-ability	player	-	Escape Artist	Chain Grab	?	?	one	harms devotion, moves the target forward or back, moves the user forward; works from rank 4	-	fear pull push step_forward	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+ability	player	-	Escape Artist	Chain Grab	?	?	one	harms devotion, pulls the target forward 2 and moves the user forward 2; works from rank 4	-	fear pull step_forward	fextralife.com/circus-electrique-preview-an-electrifying-take-on-darkest-dungeon
 ability	player	-	Escape Artist	Release	?	enemy:1234	all	electric hit on all enemies	-	hit many	thegamer.com/circus-electrique-beginner-tips-tricks-advice
 ability	player	-	Escape Artist	Chain Hit	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Fire Blower	Fire Ring	34	enemy:23	one	fire hit that leaves a trap on the rank; whoever stands or steps there burns	level 3: damage 27-30; trap 1 turn; burn 15 for 1 turn	hit trap burn rank_effect	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
@@ -124,7 +127,7 @@ ability	player	-	Snake Charmer	Hypnotise	?	?	?	takes control of the target for a
 ability	player	-	Snake Charmer	? (poison trap)	?	rank:?	?	poisons a rank: whoever stands or steps there is poisoned; adds up	2 turns	trap blight rank_effect	steamcommunity.com/app/1666250/discussions/0/3376032962079756784
 ability	player	-	Fakir	Sword Swallow	?	?	?	stuns for certain, but hurts the user	stun 100%; own damage about 20	stun self_harm	steamcommunity.com/app/1666250/discussions/0/3376032962079756784
 ability	player	-	Fakir	Restoration	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
-ability	player	-	Fakir	Meditation	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Fakir	Meditation	?	?	?	raises devotion	-	calm	fextralife.com/circus-electrique-preview-an-electrifying-take-on-darkest-dungeon
 ability	player	-	Fakir	Blow Pipe	1234	enemy:1234	one	poison hit from anywhere, also harms devotion a little	level 5: damage 22-29; devotion -3%	hit fear	3dnews.ru/1074115/circus-electrique-review
 ability	player	-	Fakir	? (heal)	?	ally:?	?	heals a friend and moves the user to the back	-	heal step_back	steamcommunity.com/app/1666250/discussions/0/3376032962067625852
 ability	player	-	Ventriloquist	Hit Yourself	?	?	?	makes the target attack itself	one player says 40% chance	hit control	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
@@ -138,11 +141,11 @@ ability	player	-	Acrobat	Electric Ring	?	?	?	electric trap on a rank that also h
 ability	player	-	Acrobat	Hula Blast	23	enemy:34	one	electric shot; the target does much less damage for a while	level 7: damage 52-63; target damage -55% for 1 turn	hit weaken	3dnews.ru/1074115/circus-electrique-review
 ability	player	-	Acrobat	Trapeze Kick	34	enemy:1234	all	kick that hits all enemies weakly	level 3: damage 5-6 (picture from before release)	hit many	images.stopgame.ru/screenshots/22287/circus_electrique-7.jpg
 ability	player	-	Acrobat	Backflip Kick	?	?	one	strong kick on one enemy (also written Blackflip Kick)	-	strong_hit	steamcommunity.com/app/1666250/discussions/0/3368152931576943495
-ability	player	-	Acrobat	Pirouette	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Acrobat	Pirouette	12	enemy:12	one	water hit; the target dodges less for a while; removes all bad effects from the user	level 7: damage 26-30; dodge -12% for 1 turn	hit vulnerable remove_bad	ps4blog.net/2022/09/nintendo-switch-circus-electrique-review
 ability	player	-	Acrobat	Wheelkick	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Knife Thrower	Double Shot	34	enemy:1234	2	electric hit on two random enemies, costs own devotion	level 3: damage 23-29 each; own devotion -8%	hit many cost	3dnews.ru/1074115/circus-electrique-review
 ability	player	-	Knife Thrower	? (Russian name Razrez, a cut)	12	enemy:12	one	hit close by; strikes twice in the picture of Aylen, who throws double	level 7: damage 47-56, twice	hit	3dnews.ru/1074115/circus-electrique-review
-ability	player	-	Knife Thrower	Bullseye	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Knife Thrower	Bullseye	34	enemy:34	one	strong electric throw at the back ranks, costs devotion; twice when Aylen throws	level 9: damage 83-97; own devotion -7%	strong_hit cost	ps4blog.net/2022/09/nintendo-switch-circus-electrique-review
 ability	player	-	Knife Thrower	Counterknife	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Knife Thrower	I Don't Miss	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Stilt Boxer	Dive	?	?	?	moves enemies into or through traps	-	push trap	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
@@ -156,7 +159,7 @@ ability	player	-	Human Cannonball	Human Cannonball	?	?	?	?	-	-	chaptercheats.com
 ability	player	-	Human Cannonball	Water Cannon	?	enemy:1234	all	removes the good effects of all enemies	-	remove_good many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Human Cannonball	Parade	?	ally:1234	all	raises the devotion of all friends for good; adds up	-	calm many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Human Cannonball	Cannon Shot	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
-ability	player	-	Human Cannonball	Big Shot	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Human Cannonball	Big Shot	12	enemy:1234	one	charges now, strong fire hit next round; moves the user back 1; costs devotion	level 4: damage 61-69; own devotion -5%	strong_hit windup step_back cost	fextralife.com/circus-electrique-preview-an-electrifying-take-on-darkest-dungeon
 ability	player	-	Human Cannonball	Artillery	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Juggler	3 Pin Throw	?	?	one	hit; jumps to the next enemy when it kills	-	hit kill_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Juggler	Dazzling Flash	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
@@ -175,8 +178,8 @@ ability	player	-	Balancer	Kick	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/cir
 ability	player	-	Balancer	Stand Up Slap	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Balancer	Glue	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Balancer	Energy Beam	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	Vicious	Mime	? (lasso)	?	?	one	an imaginary lasso pulls a performer out of place	-	pull	nme.com/features/gaming-features/circus-electrique-preview-a-delightfully-darkest-dungeon-spectacle-3285658
 ability	enemy	Vicious	Bobby	?	?	?	?	?	-	-	?
-ability	enemy	Vicious	Mime	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Sailor	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Chimney Sweep	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Baker	?	?	?	?	?	-	-	?
@@ -261,6 +264,7 @@ passive	player	extra talent	-	Vigorous Spot	-	-	-	protects while in rank 1	-	ran
 passive	player	extra talent	-	Stubborn Spot	-	-	-	protects while in rank 1	-	rank_condition armour	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 passive	player	extra talent	-	Solid Spot	-	-	-	protects while in rank 1	-	rank_condition armour	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 passive	player	extra talent	-	Persistent Spot	-	-	-	works only from certain ranks; effect not told	-	rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	extra talent	-	Vibrant Resolution	-	-	-	one player calls it always good; effect not told	-	rank_condition	forum.quartertothree.com/t/circus-electrique-steampunk-circus-rpg-from-zen-studios/154359
 effect	any	-	-	Devotion	-	-	-	morale of 0-100% on both sides: high makes some skills hit harder and surer; at 0 the one flees the fight. Changes of about 15% or more are mostly temporary	0-100%	fear calm flee	thegamer.com/circus-electrique-beginner-tips-tricks-advice
 effect	any	-	-	Enlightened	-	-	-	comes at high devotion: hits back, more critical hits, or protects friends, until the fight ends	-	strengthen riposte guard luck	3dnews.ru/1074115/circus-electrique-review
 effect	any	-	-	Low mood	-	-	-	comes at low devotion: less damage, more misses, or attacks friends	-	weaken blind	3dnews.ru/1074115/circus-electrique-review
@@ -352,6 +356,7 @@ town	player	-	-	Show: Crazy Contraptions	-	-	-	show for 7 performers	3 days; dem
 town	player	-	-	Show: Trip to the Moon	-	-	-	show for 5 performers	2 days; demands 56, 94, 83, 40; 3 booster places	-	3dnews.ru/1074115/circus-electrique-review
 town	player	-	-	Show: Charity Show	-	-	-	show for 5 performers	demands 81, 36, 64, 76; 3 booster places	-	3dnews.ru/1074115/circus-electrique-review
 town	player	-	-	Show: Dangerous Beasts	-	-	-	show for 4 performers	2 days; demands 65, 74, 71, 53; 4 booster places	-	3dnews.ru/1074115/circus-electrique-review
+town	player	-	-	Show: Fall of the Behemoth	-	-	-	show for 5 performers	3 days; demands 79, 88, 93, 81; 4 booster places	-	forum.quartertothree.com/t/circus-electrique-steampunk-circus-rpg-from-zen-studios/154359
 run	any	-	-	Ranks	-	-	-	four performers against mostly four enemies, each side in a line of four places; most skills work only from some places and reach only some places	4 places a side	-	nintendoworldreport.com/review/61480/circus-electrique-switch-review
 run	any	-	-	Turn order	-	-	-	by initiative of each fighter; one action a turn	-	-	gamerant.com/circus-electrique-review
 run	any	-	-	Moving	-	-	-	changing place uses the turn; many skills also move friends or enemies	-	-	thegamer.com/circus-electrique-beginner-tips-tricks-advice
@@ -382,5 +387,5 @@ run	any	-	-	Level up	-	-	-	fills the life of the performer and gives devotion	de
 run	any	-	-	Performers as enemies	-	-	-	performer kinds also stand on the enemy side, with red eyes, in pubs and districts	-	-	3dnews.ru/1074115/circus-electrique-review
 run	any	-	-	Start and opening kinds	-	-	-	starts with Strongman, Clown, Escape Artist, Fire Blower; bosses, Train levels and the end of district 4 open the other eleven	-	-	steamcommunity.com/app/1666250/discussions/0/3376032962069442167
 run	any	-	-	Hidden ways	-	-	-	some streets open only after winning a game or an event	-	-	3dnews.ru/1074115/circus-electrique-review
-run	any	-	-	Guard	-	-	-	instead of a skill a fighter can guard; what it gives is not told	-	block	thegamer.com/circus-electrique-beginner-tips-tricks-advice
-run	any	-	-	Fleeing by choice	-	-	-	the player may leave a fight; one player lost a team member doing it on a boss	-	-	steamcommunity.com/app/1666250/discussions/0/3376032962064898175
+run	any	-	-	Guard	-	-	-	instead of a skill a fighter can guard: loses the turn, takes less damage	-	block	ps4blog.net/2022/09/nintendo-switch-circus-electrique-review
+run	any	-	-	Fleeing by choice	-	-	-	the player may try to leave, it works on the next turn; one player lost a team member doing it on a boss	-	-	steamcommunity.com/app/1666250/discussions/0/3376032962064898175
