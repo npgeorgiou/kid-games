@@ -24,18 +24,25 @@ Only games whose fights are two lines of ranks. Card and grid games are in the T
 - Lasting effects are few and the same for everyone: loses a turn, hurts each round, takes more, guarded, hits back, cannot be picked.
 - Darkest Dungeon leaves a body in the rank for a while; in this game the gap closes at once.
 
-## 3. Where abilities work from (Darkest Dungeon, 135 hero abilities)
+## 3. Counted over the games
 
-| Usable from | Abilities |
-|---|---|
-| all 4 ranks | 42 |
-| 3 ranks | 36 |
-| 2 ranks | 50 |
-| 1 rank | 7 |
+Fight abilities whose ranks are known, in the four games with 4 ranks and full data (Darkest Dungeon I and II, Black Reliquary, Iratus), in percent. Recount from `games/` when a list grows.
 
-- Front pair (24) and back pair (20) are the commonest two-rank forms; the middle pair is rare (6).
-- Only a few signature abilities want one single rank, always rank 1.
-- Heroes differ in how many ranks they are good in. Rooted: the Leper has 7 abilities in rank 1 and 1 in rank 4; the Arbalest has 2 in rank 1 and 7 in rank 4. Free: the Occultist has 5 or 6 everywhere.
+| | Player's side (585) | Enemies (1,350) |
+|---|---|---|
+| Work from all 4 ranks | 31 to 43 | 34 to 71 |
+| Work from 2 ranks | 32 to 42 | 15 to 37 |
+| Work from one rank only | 1 to 5 | 4 to 10 |
+| Hit several at once | 13 to 23 | 20 to 28 |
+| Also move the user | 11 to 25 | 17 to 37 |
+| Also move someone else | 9 to 15 | 9 to 13 |
+| Help the own side or the user | 20 to 28 | 18 to 30 |
+| Stun | 7 to 10 | 6 to 11 |
+
+- Of the two-rank forms, front pair and back pair are the usual ones; the middle pair is rare.
+- Heroes differ in how many ranks they are good in: some are rooted in front or at the back, a few are at home everywhere.
+
+What one character often has together, more than chance, in at least four games (player's side): heal and removing bad states; dodge and stepping back; guard and taunt; armour and taunt; taunt and pushing; stepping forward and stepping back; marking and calming; shuffling and breaking defence. Enemies: marking and using the mark; marking and making the target take more; winding up and needing a certain rank; eating a friend and healing; stepping forward and hitting back.
 
 ## 4. What an ability hits
 
