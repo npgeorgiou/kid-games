@@ -686,3 +686,12 @@ br Levantine Commander / Rallying Horn 34>a1234*: frightens; friends hit harder;
 br Levantine Commander / Conflicting Orders ?>?: ?
 br Levantine Commander / His Command passive: while it lives, its friends hit more surely and are harder to move | friends hit chance +10; friends resist being moved +20%
 
+$ show va:Dragoon
+va Dragoon character: front fighter with the most life; draws enemy attacks to himself and weakens them; carries much | life 26; vigour 19; combat 3; awareness 2 (turn order, traps); sleight 1; merchantry 1; overwatch 2; carries 50
+va Dragoon / Strike 12>e12: hit; more against flesh enemies | damage = combat; free
+va Dragoon / Taunt 1234>e1234: weak hit on three enemies, who must then attack him if he is in their reach, and hit softer | true damage 1; combat -1 for 1 turn; cost 1
+va Dragoon / Battle Roar 1234>e1234: weak hit, and the target hits far softer for a turn; third skill, by chance | true damage 1; combat -4 for 1 turn; cost 3
+va Dragoon / Pray ?>self: heals the user, who hits harder for two turns; third skill, by chance | heal 4; combat +1 for 2 turns; cost 3
+va Dragoon / Zealous Taunt 1234>e1234*: weak hit on all enemies, who must then attack him if he is in their reach, and hit softer (needs All-Mother's Rosary, replaces Taunt) | true damage 1; combat -1 for 1 turn; cost 1
+va Dragoon / War Cry 1234>e1234*: weak hit on all four enemies (its text says three), who must attack him if in reach, and hit much softer (needs Barbarian Bracelet, replaces Taunt) | true damage 1; combat -2 for 1 turn; cost 2
+
