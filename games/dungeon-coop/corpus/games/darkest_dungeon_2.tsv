@@ -1,0 +1,227 @@
+# Darkest Dungeon II
+# Source: darkestdungeon2.wiki.fextralife.com/Skills; darkestdungeon.wiki.gg (ranks, effects, trinkets)
+# Missing: almost all enemies, ranks of a few abilities (?), part of the trinkets, combat and inn items
+kind	side	who	name	from	on	does
+ability	hero	Grave Robber	Pick to the Face	123	12	hit that ignores block
+ability	hero	Grave Robber	Thrown Dagger	234	234	hit from afar; from hiding it ignores guard and dodge
+ability	hero	Grave Robber	Flashing Daggers	234	23	weak hit on two
+ability	hero	Grave Robber	Poison Dart	234	1234	weak hit, blight 2
+ability	hero	Grave Robber	Absinthe	1234	self	heal self when nearly dead; dodge x3 and speed
+ability	hero	Grave Robber	Dead of Night	1234	1234	clears a body; heal self and hide (stealth)
+ability	hero	Grave Robber	Glint in the Dark	123	123	hit that finds a hidden enemy and removes stealth
+ability	hero	Grave Robber	Lunge	34	123	strong hit, self moves forward 2
+ability	hero	Grave Robber	Pirouette	12	12	hit, self moves back 3, gains dodge, then dazed
+ability	hero	Grave Robber	Repartee	1234	self	only from hiding: dodge x3 and taunt x2
+ability	hero	Grave Robber	Shadow Fade	12	self	self moves back 2 and hides (stealth)
+ability	hero	Plague Doctor	Noxious Blast	234	12	weak hit, strong blight
+ability	hero	Plague Doctor	Blinding Gas	34	34	blinds two: they may miss
+ability	hero	Plague Doctor	Incision	123	12	hit and bleed
+ability	hero	Plague Doctor	Battlefield Medicine	34	ally	heal a badly hurt friend; removes bleed, blight and burn
+ability	hero	Plague Doctor	Ounce of Prevention	234	allies	all friends resist bleed, blight, burn and disease
+ability	hero	Plague Doctor	Plague Grenade	34	34	weak hit and blight on two
+ability	hero	Plague Doctor	Emboldening Vapours	1234	ally	friend gains strength: next hit stronger
+ability	hero	Plague Doctor	Disorienting Blast	234	234	shuffles the target and dazes it
+ability	hero	Plague Doctor	Indiscriminate Science	234	ally	heal more for each good token on the target, removes the tokens
+ability	hero	Plague Doctor	Cause of Death	123	123	turns the target's bleed, blight and burn into one hit now
+ability	hero	Plague Doctor	Magnesium Rain	234	1234	burn, may clear bodies
+ability	hero	Highwayman	Wicked Slice	123	12	strong hit
+ability	hero	Highwayman	Pistol Shot	234	234	shot; dazes a combo target
+ability	hero	Highwayman	Duelist's Advance	234	123	hit, self moves forward 1, gains riposte x2
+ability	hero	Highwayman	Tracking Shot	1234	1234	shot that ignores and removes dodge and stealth
+ability	hero	Highwayman	Take Aim	1234	self	next hit critical; dodge; removes blind
+ability	hero	Highwayman	Point Blank Shot	1	1	strong hit, pushes the target back 1, self moves back 1, gives combo
+ability	hero	Highwayman	Grapeshot Blast	1234	12	weak hit on several in front
+ability	hero	Highwayman	Open Vein	?	?	hit and bleed
+ability	hero	Highwayman	Highway Robbery	?	?	steals or destroys the target's good tokens
+ability	hero	Highwayman	Double Tap	?	?	hit, stronger against a badly hurt enemy
+ability	hero	Highwayman	Double Cross	?	?	weak hit; self gains block, target takes more next time
+ability	hero	Man-at-Arms	Crush	12	123	plain hit
+ability	hero	Man-at-Arms	Rampart	123	12	hit, self moves forward 1, pushes the target back 1 and dazes it
+ability	hero	Man-at-Arms	Defender	1234	ally	guard a friend x2, self gains block x2
+ability	hero	Man-at-Arms	Bolster	1234	allies	self block; removes vulnerable from all friends
+ability	hero	Man-at-Arms	Hold the Line	234	12	hit, self moves forward 3, gains block, cannot be moved
+ability	hero	Man-at-Arms	Bellow	1234	1234	removes riposte and slows
+ability	hero	Man-at-Arms	Retribution	1234	self	riposte x2 and taunt x2
+ability	hero	Man-at-Arms	Command	1234	allies	all friends gain strength, blind removed
+ability	hero	Man-at-Arms	Stand Fast	12	self	block x2, more block at the next turns
+ability	hero	Man-at-Arms	Courageous Abandon	1	12	hit that ignores block; stronger against block; target takes more next time
+ability	hero	Man-at-Arms	Strategic Withdrawal	12	12	hit, self moves back 1, gives combo
+ability	hero	Runaway	Searing Strike	12	12	hit and burn
+ability	hero	Runaway	Firefly	34	234	weak hit, more burn
+ability	hero	Runaway	Smokescreen	1234	123	blinds the target x2
+ability	hero	Runaway	Run and Hide	1234	self	self moves back 1 and hides (stealth)
+ability	hero	Runaway	Hearthlight	1234	1234	ignores and removes stealth
+ability	hero	Runaway	Ransack	1234	234	hit, self moves forward 1, pulls the target forward 1
+ability	hero	Runaway	Cauterize	1234	ally	heal a bleeding friend and stop the bleed
+ability	hero	Runaway	Controlled Burn	123	1234	sets a rank of the enemies burning
+ability	hero	Runaway	Dragonfly	12	12	weak hit and burn, self moves back 1
+ability	hero	Runaway	Firestarter	1234	ally	friend's or own hits add burn (2 uses)
+ability	hero	Runaway	Backdraft	?	?	half of a target's burn hits the one in front of it
+ability	hero	Hellion	Wicked Hack	12	12	plain hit in front
+ability	hero	Hellion	Iron Swan	1	4	from the front, hits the farthest rank
+ability	hero	Hellion	Barbaric YAWP!	12	12	weakens several, removes stealth; self gets tired
+ability	hero	Hellion	If It Bleeds	23	23	weak hit and bleed
+ability	hero	Hellion	Toe to Toe	123	12	hit, self moves forward 1, holds the target in place and taunts
+ability	hero	Hellion	Adrenaline Rush	1234	self	heal self, removes bleed and tiredness
+ability	hero	Hellion	Bleed Out	1	1	strong hit and bleed; self gets tired
+ability	hero	Hellion	Bloodlust	123	self	removes all tiredness; hits harder against bleeding ones
+ability	hero	Hellion	Breakthrough	234	123	weak hit on several, self moves forward 1, gets tired
+ability	hero	Hellion	Raucous Revelry	1234	self	heal self when low; friends calm down; self gets tired
+ability	hero	Hellion	Howling End	?	?	very strong hit that ignores block; self gets tired
+ability	hero	Jester	Razor's Wit	234	123	hit, self moves forward 1, gains dodge
+ability	hero	Jester	Fade to Black	123	123	hit, self moves back 1, blinds the target
+ability	hero	Jester	Slice Off	23	23	hit and bleed
+ability	hero	Jester	Battle Ballad	234	ally	moves a friend forward 1 and gives it strength
+ability	hero	Jester	Inspiring Tune	34	ally	calms a frightened friend
+ability	hero	Jester	Play Out	234	ally	moves a friend back 1 and gives it block
+ability	hero	Jester	Harvest	23	23	weak hit and bleed on two
+ability	hero	Jester	Finale	12	1234	very strong hit, double against combo; self moves back 3, dazed and vulnerable
+ability	hero	Jester	Solo	34	self	self moves forward 3, dodge x2 and speed
+ability	hero	Jester	Encore	34	ally	a friend acts once more; self dazed and weak
+ability	hero	Jester	Echoing March	34	234	pulls the target forward 1 now and again at its turn
+ability	hero	Leper	Chop	12	12	very strong hit; self often blinded
+ability	hero	Leper	Hew	12	12	hit on two; self often blinded
+ability	hero	Leper	Purge	1	1	weak hit, pushes back 3, clears bodies
+ability	hero	Leper	Withstand	1234	self	block x2 and taunt x2
+ability	hero	Leper	Solemnity	12	self	heal self when low
+ability	hero	Leper	Reflection	?	self	removes blind and combo from self
+ability	hero	Leper	Revenge	1234	self	stronger each turn but takes more
+ability	hero	Leper	Intimidate	1	1234	weak hit, target weak x2, self taunts
+ability	hero	Leper	Ruin	123	self	each time hurt, hits harder
+ability	hero	Leper	Break	12	12	strong hit that removes block
+ability	hero	Leper	Bash	?	?	weak hit, dazes; both self and target cannot move
+ability	hero	Occultist	Sacrificial Stab	234	123	hit; gains dark power against combo
+ability	hero	Occultist	Abyssal Artillery	34	34	hit on the back ranks
+ability	hero	Occultist	Weakening Curse	1234	1234	weak x2: next hits weaker
+ability	hero	Occultist	Wyrd Reconstruction	1234	ally	heal of unknown size; may cause bleed
+ability	hero	Occultist	Daemon's Pull	234	34	weak hit, pulls forward 2, clears bodies
+ability	hero	Occultist	Vulnerability Hex	1234	1234	target takes more next time, dodge removed
+ability	hero	Occultist	Binding Shadows	234	123	hit, self moves forward 1, may gain dark power
+ability	hero	Occultist	Malediction	1234	1234	needs dark power 2: when hit, the target also bleeds, burns or is blighted
+ability	hero	Occultist	Anamnesis	123	1234	needs dark power 2: weak hit on several, bleed
+ability	hero	Occultist	The Burning Stars	234	1234	needs dark power 2: very strong hit that ignores block
+ability	hero	Occultist	Chaotic Offering	?	self	hurts self for dark power and a random side effect
+ability	hero	Vestal	Hand of Light	123	123	weak hit; self gains strength and block
+ability	hero	Vestal	Illumination	1234	1234	removes stealth and dodge
+ability	hero	Vestal	Judgement	34	1234	hit from the back; stronger and burns with saved faith
+ability	hero	Vestal	Divine Grace	34	ally	heal a badly hurt friend; more with saved faith
+ability	hero	Vestal	Consecration of Fortitude	1234	ally	blesses a rank: whoever stands there gets block each turn (3 turns)
+ability	hero	Vestal	Ministrations	34	ally	removes bleed, blight, burn, daze and stun
+ability	hero	Vestal	Mace Bash	12	12	strong hit; with saved faith ignores block, dodge and guard
+effect			Bleed			hurts at each turn start, 3 turns
+effect			Blight			hurts at each turn start, 3 turns
+effect			Burn			hurts at each turn start, 3 turns
+effect			Stun			loses the next action
+effect			Daze			acts last in the round
+effect			Regeneration			heals at each turn start, 3 turns
+effect			Horror			frightens a little each turn
+effect			Strength			next hit half again as strong
+effect			Vulnerable			next hit taken is half again as strong
+effect			Block			halves the next hit taken
+effect			Dodge			may avoid the next hit
+effect			Weak			next hit is halved
+effect			Blind			next hit may miss
+effect			Taunt			enemies must hit this one
+effect			Guarded			a friend takes the hits for this one
+effect			Riposte			hits back when hit
+effect			Stealth			cannot be picked as a target
+effect			Immobilize			cannot move or be moved
+effect			Combo			a mark one hero puts on an enemy and another hero's ability spends for more
+run			Order			speed plus a random 0 to 6, set each round; highest first; extra enemy turns come later
+run			Ranks			four a side, 1 nearest; a move swaps with whoever stands there
+run			Death's door			a hero at zero is not dead; the next hit may kill
+run			Journey			a coach ride of forks between inns; at an inn: rest, buy, train abilities, items for the night
+run			Abilities			each hero brings 5 of 11 abilities; an ability is improved once
+run			Items			each hero wears 2 trinkets and carries 1 combat item, used without spending the action
+item	trinket		Annotated Textbook			turns a friend's bad token into a good one, or frightens it; healing items heal more
+item	trinket		Early Experiment			a critical hit turns the target's good tokens bad; being moved by enemies hurts
+item	trinket		Storage Room Key			certain abilities also give block and healing; faster per healing item
+item	trinket		Foreclosure Notice			hits harder while hidden; heals less when not
+item	trinket		His Rings			an enemy that misses gets a combo mark; frightened when hit
+item	trinket		Stiff Drink			critical hits add blight; one ability poisons self
+item	trinket		Rat Skull			acting first gives a critical hit
+item	trinket		Tormenting Locket			critical more often in ranks 1 and 4
+item	trinket		Cursed Coin			harder hits for each good token worn
+item	trinket		Price of Pride			block when hit; blind when acting first
+item	trinket		Standard of the Ninth			block per hero at the fight's start; whoever hits loses a good token
+item	trinket		Undeserved Commendation			commands also give block and taunt; friends frightened on a miss
+item	trinket		Bloodied Branch			harder hits while bleeding or nearly dead
+item	trinket		Rotten Tomato			harder hits on combo; weakens rank 4; critical hits push back
+item	trinket		Empty Stein			calming a friend gives a critical hit
+item	trinket		Carved Toy			critical while hidden; daze or taunt when moved
+item	trinket		Pile of Ash			dodge when moving; an enemy that misses is shuffled; pushed back when hit
+item	trinket		Severed Finger			harder hits on bleeding ones; a good token each round
+item	trinket		Royal Summons			critical when moving; critical hits give friends good tokens; moved forward when hit
+item	trinket		A Simple Flower			friends behind gain good tokens
+item	trinket		Inevitable End			moves forward each turn; harder hits when last in the order
+item	trinket		Uncommon Seashell			a critical hit taken stuns the attacker; block when healed; bleeds when hit
+item	trinket		Seeing Sphere			harder hits for each bad token on the target
+item	trinket		Scalded Skull			burns combo targets; friends beside gain good tokens; burns a random friend
+item	trinket		Shambler's Eye			critical for each fright; heals less
+item	trinket		His Prison			whoever hits gets blight
+item	trinket		Fieldstone			whoever hits gets burnt
+item	trinket		Pilfered Wealth			critical with few items; steals a good token
+item	trinket		Signed Indenture			block when moving with a friend behind
+item	trinket		Lover's Glove			starts in the attacking stance; fast; frightened on a miss
+item	trinket		Silver Lock			moves combo targets more easily
+item	trinket		Vengeful Kill List			stronger for every kill until the next inn
+item	trinket		Anchoring Charm			hard to move or stun; dies more easily
+item	trinket		Sharpness Charm			harder hits, slower
+item	trinket		Wolfsblood			faster, less life
+item	trinket		Hale Draught			more life, fewer critical hits
+ability	hero	Bounty Hunter	Collect Bounty	123	12	very strong hit, half again on a combo target
+ability	hero	Bounty Hunter	Mark for Death	1234	1234	marks (combo), target takes more x2, removes dodge
+ability	hero	Bounty Hunter	Come Hither	1234	34	weak hit, pulls the target forward 2, gives combo
+ability	hero	Bounty Hunter	Caltrops	234	34	weak hit, bleed, slower; more on combo
+ability	hero	Bounty Hunter	Flashbang	234	123	no harm: shuffles, blinds and dazes; stuns a combo target
+ability	hero	Bounty Hunter	Staredown	1234	1234	weak x2 on the target; self taunt x2
+ability	hero	Bounty Hunter	Hurlbat	34	1234	strong throw; ignores dodge on combo; more on burning ones
+ability	hero	Bounty Hunter	No Escape	34	34	weak hit that stuns, gives combo and removes guard
+ability	hero	Bounty Hunter	Finish Him	123	123	strong hit that ignores block; much more on stunned or dazed ones
+ability	hero	Bounty Hunter	Uppercut	12	12	hit, stuns and pushes back 1
+ability	hero	Bounty Hunter	Bodyguard	1234	ally	guards a friend x3, self block x3
+ability	hero	Crusader	Smite	12	12	strong hit, half again on combo
+ability	hero	Crusader	Stunning Blow	12	12	hit; stuns a combo target
+ability	hero	Crusader	Zealous Accusation	12	12	weak hit on both, burn, may give combo
+ability	hero	Crusader	Inspiring Cry	1234	ally	calms a frightened friend
+ability	hero	Crusader	Rallying Cry	1234	ally	removes blind, weak and vulnerable
+ability	hero	Crusader	Reap	12	12	hit on both; they heal less
+ability	hero	Crusader	Battle Heal	1234	ally	heal a friend under half life
+ability	hero	Crusader	Bulwark of Faith	12	self	block x2, taunt x2, heals over time
+ability	hero	Crusader	Holy Lance	34	234	strong hit with burn, self moves forward 1
+ability	hero	Crusader	Radiance	1234	self	heals over time, faster, stronger against burning ones
+ability	hero	Crusader	Tenacity	1234	ally	a friend gets block x2
+ability	hero	Duelist	Touche	1234	12	strong hit; moves back 1 in the defending stance, forward 1 in the attacking one
+ability	hero	Duelist	Feint	123	12	weak hit, changes stance, riposte x2
+ability	hero	Duelist	Disengage	123	123	hit, moves the target 1 (pull or push by stance), self moves back 1
+ability	hero	Duelist	Flick	12	12	hit; ignores dodge or block by stance
+ability	hero	Duelist	The Boot	123	12	hit; in the attacking stance pushes back 2
+ability	hero	Duelist	Again!	1234	ally	a friend's abilities are ready again; spends the stance
+ability	hero	Duelist	Fleche	234	123	very strong hit, self moves forward 3
+ability	hero	Duelist	Meditation	1234	self	defending stance, dodge x3; taunt or riposte by stance
+ability	hero	Duelist	Coup de Grace	1234	1234	finishing hit that ignores block; needs the defending stance
+ability	hero	Duelist	Ruthless Instruction	1234	ally	calms, or frightens and strengthens, by stance
+ability	hero	Flagellant	Punish	123	12	hit, blight on combo; costs own life
+ability	hero	Flagellant	Fester	1234	1234	bursts a body: those beside it get blight
+ability	hero	Flagellant	Deathless	1234	ally	heal a friend at the cost of own life
+ability	hero	Flagellant	Endure	1234	ally	takes a friend's fright on himself
+ability	hero	Flagellant	Lash's Gift	234	ally	only when under half life: friend gets strength and block, self heals
+ability	hero	Flagellant	Acid Rain	12	34	weak hit on both, blight; costs own life
+ability	hero	Flagellant	Suffer	1234	ally	takes a friend's bleed, blight and burn on himself
+ability	hero	Flagellant	Sepsis	12	12	hit on both; heals self when low (drain)
+ability	hero	Flagellant	Undying	1234	ally	friend heals for 3 turns; costs own life
+ability	hero	Flagellant	Necrosis	23	1234	hits all that have blight; heals self for each (drain)
+ability	hero	Flagellant	More! MORE!	12	self	for a turn each hurt gives pain and taunt
+ability	hero	Abomination	Manacles	123	234	hit, pulls forward 1
+ability	hero	Abomination	Backlash	12	12	hit, pushes back 1, self block
+ability	hero	Abomination	Beast Bile	23	23	blight on both, clears bodies
+ability	hero	Abomination	Ichor	234	1234	strong blight
+ability	hero	Abomination	Absolution	1234	self	heal self when low, calmer
+ability	hero	Abomination	Transform	1234	self	becomes the beast: other abilities, faster, friends frightened; does not end the turn
+ability	hero	Abomination	Rake	12	12	beast: hit on both, stronger each time
+ability	hero	Abomination	Maul	12	12	beast: hit that ignores block
+ability	hero	Abomination	Slam	234	123	beast: strong hit, pushes back 1, dazes, self moves forward 1
+ability	hero	Abomination	Rage	12	123	beast: very strong hit
+ability	hero	Abomination	Instinct	12	1234	beast: weak hit, pulls 1, target takes more x2
+ability	enemy	Cultists	Worship	?	ally	the small ones heal their leader and give it a sign
+ability	enemy	Cultists	Exultation	?	?	the leader's strongest hit, only after two signs

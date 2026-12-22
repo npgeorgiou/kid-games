@@ -5,10 +5,10 @@ What is known, not what is decided. Read before designing; how things are made i
 | File | What |
 |---|---|
 | `byzantine-border.md` | The setting: people, songs, armies, beings, Church, underground cities, look, with sources |
-| `games.md` | The games with fights in a line: rules, what each one adds |
-| `abilities.md` | Hero abilities taken apart: ranks, targets, moving while acting, set-ups and pay-offs |
-| `enemies.md` | Enemy jobs, what an enemy does from a wrong rank, groups |
-| `rooms-items-town.md` | Things found in rooms, carried items, town |
+| `how-these-games-work.md` | The general idea of all the similar games: fights, ranks, abilities, enemies, items, rooms, town, expedition |
+| `games/` | One list per similar game, all in the same form: characters, abilities with their ranks, passives, effects, items, rooms, town, expedition |
+| `../tools/search.py` | One search over those lists and the card library together |
+| `../tools/check_sources.py` | Refuses a hero, enemy or item that does not name its cards and similar games |
 | `asking-the-library.md` | How to ask the Three Bases library for cards that work together |
 | `example-cards.md` | 20 groups of real cards that players put together |
 | `cards-in-our-words.md` | The library's words in this game's words, the 12 factions, move-and-act cards, one-ability-per-row cards |
@@ -27,7 +27,7 @@ The game's rules, against which everything here is read: `../design.md`, "Core m
 
 ## Gaps
 
-- Darkest Dungeon II: a few abilities of Vestal, Flagellant, Crusader and Duelist, and the ranks of the first nine heroes' abilities.
-- Iratus: four enemies have empty wiki pages (Conjuress, Elven Ranger, Scout, Spellthief), the Reaper was not found, and the ranks are missing for five minions. Across the Obelisk: the 191 enemies were not read.
+`python3 tools/search.py --games` says for each list what is missing. The biggest: Darkest Dungeon II's enemies, the cards of Across the Obelisk and Roguebook, most minions' full ability lists in Iratus.
+
 - Monster Train 2, Slay the Spire 2, Banners of Ruin, Circus Electrique and Star Renegades: not read.
 - Nothing here is tested with the child.

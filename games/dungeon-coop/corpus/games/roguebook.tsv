@@ -1,0 +1,52 @@
+# Roguebook
+# Source: gamepretty.com, all talents; spieltimes.io, gideonsgaming.com and pcgamer.com for the rules
+# Missing: the cards, relics, gems and enemies
+kind	side	who	name	from	on	does
+passive	hero	Aurora	Amphibian Affinity			starts with 8 small helpers that weaken each turn
+passive	hero	Aurora	Kappa Strength			using up a card makes her stronger
+passive	hero	Aurora	Longevity			heals at turn end for each card held
+passive	hero	Aurora	Perfect Clarity			blocking a hit exactly gives cards
+passive	hero	Aurora	Soothing Mists			the front enemy is weaker
+passive	hero	Aurora	Tea for Two			healing herself also heals the other hero by half
+passive	hero	Aurora	Cold Blood			when nearly dead, one more card
+passive	hero	Seifer	Adamant Blood			his fall leaves no lasting wounds
+passive	hero	Seifer	Boiling Blood			starts each fight angry
+passive	hero	Seifer	Dark Thoughts			once a fight: move to the front and get angry
+passive	hero	Seifer	Face to Face			angrier when in front at turn end
+passive	hero	Seifer	Feet of Fire			each swap of the heroes makes him angrier
+passive	hero	Seifer	Life Tap			a kill heals him
+passive	hero	Seifer	Loyal Minion			starts with a helper that attacks
+passive	hero	Seifer	Malice			each enemy hurt makes him angrier
+passive	hero	Seifer	Ringleader			his helpers' hits cause bleed
+passive	hero	Sharra	Alacrity			once a fight: hit the front enemy, then step back
+passive	hero	Sharra	Courageous			starts each fight with courage
+passive	hero	Sharra	Hidden Blades			starts with 4 daggers
+passive	hero	Sharra	Knife Juggling			daggers are doubled
+passive	hero	Sharra	Momentum			each swap makes her stronger this turn
+passive	hero	Sharra	Resilience			being hurt gives courage
+passive	hero	Sharra	Take Cover			hurt in front: she steps back and is stronger next turn
+passive	hero	Sharra	Warmed Up			every third swap gives energy
+passive	hero	Sorocco	Adaptive Hide			the first hurt each turn gives block
+passive	hero	Sorocco	Bouncer			block left over becomes an attack
+passive	hero	Sorocco	Daredevil			in front at turn start: one more card
+passive	hero	Sorocco	Powered Fist			his first attack each turn is stronger
+passive	hero	Sorocco	Quick Reflexes			once a fight: move to the front with block
+passive	hero	Sorocco	Regeneration			heals after each fight
+passive	hero	Sorocco	Stone Skin			more life for each card owned
+passive	hero	Sorocco	Strongman			the first big card each turn gives energy
+item	party talent		Bargain Hunter			shop is cheaper
+item	party talent		Hardy			both heroes heal after a fight
+item	party talent		Heroic Bond			both heroes stronger
+item	party talent		Rending Blow			the first hit of a fight causes bleed
+item	party talent		Second Wind			both heroes stronger from turn 5
+item	party talent		Stoicism			block at each turn start for a while
+item	party talent		Story Teller			a helper that draws cards
+item	party talent		Wayfarer			shows two more tiles of the map
+effect			Front hero			takes the hits
+effect			Swap			blocking brings that hero to the front; attacks may charge to the front; some abilities retreat
+effect			Combo			better if the other hero acted just before
+effect			Only when it kills			extra effect on a kill
+run			Fight			two heroes against one to a few enemies; players act, then the enemies
+run			Map			pages of hexagons painted with brushes and ink to uncover fights, chests and shops
+run			Fallen hero			the other one can bring it back during the fight; wounds remain
+run			Growth			the bigger the deck, the more talents; at 14, 18, 22 cards and so on

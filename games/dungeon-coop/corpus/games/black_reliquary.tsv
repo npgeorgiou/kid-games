@@ -1,0 +1,99 @@
+# Black Reliquary
+# Source: blackreliquary.wiki.gg/wiki/Enemy
+# Missing: ranks (the page does not give them), heroes, items, rooms, some enemies
+kind	side	who	name	from	on	does
+ability	enemy	Levantine Appraiser	Blinding Powder	?	?	frightens and weakens
+ability	enemy	Levantine Appraiser	Putrid Vapours	?	?	blight
+ability	enemy	Levantine Appraiser	Stygian Shroud	?	self	hides (stealth)
+ability	enemy	Levantine Appraiser	Invigorating Fumes	?	ally	friend dodges more
+ability	enemy	Levantine Appraiser	Fortifying Fumes	?	ally	heals over 3 turns
+ability	enemy	Levantine Appraiser	Undead Protector	?	ally	brings a dead friend back
+ability	enemy	Levantine Champion	Chest Caver	?	?	hit that weakens
+ability	enemy	Levantine Champion	Skull-Smash Dash	?	?	stun and push back 1
+ability	enemy	Levantine Champion	Savage Shout	?	?	mark, and hits back when hit (riposte)
+ability	enemy	Levantine Janissary	To The Death	?	self	hits back when hit (riposte)
+ability	enemy	Levantine Janissary	Duelist's Surge	?	?	hit, self moves forward 1
+ability	enemy	Levantine Janissary	Direct Hit	?	?	hit, self moves back 1
+ability	enemy	Levantine Janissary	Keep Them Busy	?	ally	calls helpers into empty ranks or onto bodies (summon)
+ability	enemy	Cactonid Aspiciac	Seed Spit	?	?	blight and drains life
+ability	enemy	Cactonid Aspiciac	Head On	?	?	stun
+ability	enemy	Cactonid Aspiciac	Head Ache	?	?	moves the target
+ability	enemy	Cactonid Arcanoid	Spit Splash	?	?	blight and disease
+ability	enemy	Cactonid Arcanoid	Lungebox	?	?	moves the target
+ability	enemy	Cactonid Arcanoid	Salivation	?	self	hits back when hit (riposte)
+ability	enemy	Cactonid Hemophyll	Wall of Spines	?	ally	guards a friend and hardens
+ability	enemy	Cactonid Hemophyll	Filthy Fangs	?	?	blight and weaker
+ability	enemy	Cactonid Hemophyll	Hungry Lunge	?	?	moves the target
+ability	enemy	Cactonid Hominid Duplicant	Rotten Rebuke	?	?	drains life and frightens
+ability	enemy	Cactonid Hominid Duplicant	Battle Regrowth	?	ally	heal
+ability	enemy	Cactonid Hominid Duplicant	Filthy Powder	?	?	hides, weakens the target
+ability	enemy	Cactonid Necrobiote	Tendril Sprouts	?	?	drains life, weakens
+ability	enemy	Cactonid Necrobiote	Wyrd Puppeteering	?	ally	heals and strengthens a friend
+ability	enemy	Cactonid Necrobiote	Skeletal Dive	?	?	moves
+ability	enemy	Cactonid Savage Duplicant	Venom Shower	?	?	blight
+ability	enemy	Cactonid Savage Duplicant	Mandible Strike	?	?	bleed
+ability	enemy	Cactonid Savage Duplicant	The Hunger	?	self	heals self
+ability	enemy	Cactonid Savage Duplicant	Injector Frenzy	?	self	hits back when hit (riposte)
+ability	enemy	Cactonid Supterpath	Stonewall	?	ally	guards a friend and hardens
+ability	enemy	Cactonid Supterpath	Slab Hammer	?	?	stun and push
+ability	enemy	Cactonid Supterpath	Impaling Thorn	?	?	blight
+ability	enemy	Kvarotz Golem	Spreading Dark	?	?	frightens, darkens, calls helpers (summon)
+ability	enemy	Kvarotz Golem	Corpse Collection	?	self	heals from bodies
+ability	enemy	Kvarotz Apihr	Creeping Wisp	?	?	weakens and frightens
+ability	enemy	Kvarotz Apihr	Malignant Incense	?	ally	strengthens friends
+ability	enemy	Kvarotz Apihr	Polish	?	ally	heals, strengthens and changes a friend into another
+ability	enemy	Kvarotz Gagahl	Necrotic Palm	?	?	moves the target
+ability	enemy	Kvarotz Gagahl	Pushback	?	?	pull
+ability	enemy	Kvarotz Gagahl	Entrapping Reconstitution	?	?	changes into another
+ability	enemy	Kvarotz Otekh	Sinister Impalement	?	?	bleed that ignores armour
+ability	enemy	Kvarotz Otekh	Devastate	?	?	stun
+ability	enemy	Kvarotz Otekh	Faux Fangs	?	?	blight, self moves forward
+ability	enemy	Cleric Errant	Hammer of Faith	?	?	hit that weakens
+ability	enemy	Cleric Errant	Blinding Glare	?	?	stun, removes hiding
+ability	enemy	Cleric Errant	Knight's Vow	?	ally	guards a friend and hardens
+ability	enemy	Legion Deadbolt	Sweeping Blockade	?	?	pulls the target, self moves
+ability	enemy	Legion Deadbolt	Condemnation	?	?	marks and weakens
+ability	enemy	Legion Deadbolt	Spiritual Salvo	?	?	marks; others' hits spend the mark
+ability	enemy	Legion Deadbolt	Smiting Bolts	?	self	stronger
+ability	enemy	Legion Judicator	Damning Blow	?	?	stun
+ability	enemy	Legion Judicator	Rebounding Maneuver	?	?	moves
+ability	enemy	Legion Judicator	Mark the Heretic	?	?	marks for the others
+ability	enemy	Legion Missionary	Invocation	?	?	weakens; spends the mark for a bigger hit
+ability	enemy	Legion Missionary	Blockade Charge	?	?	moves
+ability	enemy	Legion Missionary	Rapture	?	ally	strengthens friends
+ability	enemy	Legion Punisher	Penance	?	?	bleed; spends the mark for a bigger hit
+ability	enemy	Legion Punisher	Thrash	?	?	moves
+ability	enemy	Legion Punisher	Sanctification	?	ally	heals and cures
+ability	enemy	Medicant Friar	Mend the Masses	?	allies	heals all friends
+ability	enemy	Medicant Friar	Rebuke the Rotten	?	?	frightens and marks
+ability	enemy	Medicant Friar	Flee to the Masses	?	self	moves away
+ability	enemy	Pilgrim Levy	Bleed, Heretic!	?	?	bleed
+ability	enemy	Pilgrim Levy	Stumbling Thrust	?	?	hit, moves
+ability	enemy	Pilgrim Levy	Indignant Rally	?	allies	cures and strengthens
+ability	enemy	Bristleback Baboon	Wrecking Ball	?	?	pushes the target back, self moves forward
+ability	enemy	Bristleback Baboon	Primate Pitch	?	?	blight and stun
+ability	enemy	Bristleback Baboon	Baboom	?	?	blight, target misses more, self pushed back
+ability	enemy	Bristleback Baboon	Munch	?	?	bleed, heals and strengthens self
+ability	enemy	Carrion Hive	Lethal Injection	?	?	may mark; target takes more
+ability	enemy	Carrion Hive	Swarming Sortie	?	ally	calls two helpers (summon)
+ability	enemy	Carrion Hive	Vivifying Pheromones	?	ally	cures and strengthens
+ability	enemy	Death Adder	Adder's Fangs	?	?	blight
+ability	enemy	Death Adder	Paralyzing Quills	?	?	stun
+ability	enemy	Death Adder	Molt	?	self	cures itself and heals over time
+ability	enemy	Horned Toad	Septic Scourge	?	?	pulls the target, disease
+ability	enemy	Horned Toad	Eye to Eye	?	?	marks and weakens
+ability	enemy	Horned Toad	Regorge	?	?	blight and calls a random helper (summon)
+ability	enemy	Oblivion Buzzer	Eye of the Swarm	?	?	marks
+ability	enemy	Oblivion Buzzer	Mandibles	?	?	bleed
+ability	enemy	Oblivion Buzzer	Toxin Skewer	?	?	hit, moves forward
+ability	enemy	Rattler	Warning Rattle	?	ally	guards a friend, hardens, hits back (riposte)
+ability	enemy	Rattler	Snakebite	?	?	bleed
+ability	enemy	Rattler	Slither	?	?	hit, moves forward
+ability	enemy	Reinforced Snail	Brine	?	?	slower and easier to hit
+ability	enemy	Reinforced Snail	Shell Shield	?	self	whoever hits it is hurt (thorns)
+ability	enemy	Webber	Web	?	?	marks and slows
+ability	enemy	Webber	Bite	?	?	blight
+ability	enemy	Ghoul Miser	Chest Smash	?	?	pulls the target
+ability	enemy	Ghoul Miser	Gold Rush	?	self	stronger, moves
+ability	enemy	Ghoul Miser	Getaway	?	self	survives a deadly hit
+run			Same as Darkest Dungeon			a full conversion of it: ranks, expeditions, camp and town work the same, with other heroes, enemies and names

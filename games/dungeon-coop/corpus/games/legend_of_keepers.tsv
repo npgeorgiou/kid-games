@@ -1,0 +1,93 @@
+# Legend of Keepers
+# Source: steamcommunity.com guide 2498301585
+# Missing: monsters whose hits do nothing special, most artefacts, traps, events
+kind	side	who	name	from	on	does
+ability	enemy	monsters you play	Boar Man		front	breaks armour, then hits harder on broken armour
+ability	enemy	monsters you play	Pistol Hero		back	first lowers courage, then hits twice
+ability	enemy	monsters you play	Skeleton Cheerleader		back	strong hit, target takes more
+ability	enemy	monsters you play	Skeleton Executioner		centre	terrifies the one in the middle
+ability	enemy	monsters you play	Skeleton Mage		front or back	fire that burns
+ability	enemy	monsters you play	Skeleton Archer		back	poison on one or all
+ability	enemy	monsters you play	Skeleton Warrior		front	hit, then one that causes bleed
+ability	enemy	monsters you play	Mechanic		front	hit; half of it comes back as shield (drain)
+ability	enemy	monsters you play	Treant		back	weakens against nature hits, or hits all
+ability	enemy	monsters you play	Unstable Elemental		self	puts thorns on itself
+ability	enemy	monsters you play	Ice Elemental		front	frostbite, or uses the frostbite up for a bigger hit
+ability	enemy	monsters you play	Flame Eater		?	uses up the enemy's burn for a bigger hit
+ability	enemy	monsters you play	Naga Snake		?	frightens all, then a finishing hit on a weak one
+ability	enemy	monsters you play	Satyr		?	adds one to every bad effect on the target
+ability	enemy	monsters you play	Earth Elemental		front	tires the target
+ability	enemy	monsters you play	Steel Golem		front	hits and makes a shield, or removes good effects
+ability	enemy	monsters you play	Goblin Drum		all	weak hit on all; second ability makes all friends hit harder
+ability	enemy	monsters you play	Harpy		back	weak hit on all that makes friends faster
+ability	enemy	monsters you play	Kamigoblin		all	big fire on all, but it dies (bomb)
+ability	enemy	monsters you play	Skeleton Trumpeter		ally	brings a random dead friend back (revive), only when last alive
+ability	enemy	monsters you play	Abyssal Warrior		?	burns those under half life
+ability	enemy	monsters you play	Mummy Mage		?	turns its own bad effects into healing
+ability	enemy	monsters you play	Sphinx		?	third hit removes all good effects
+ability	enemy	monsters you play	Vulture		one or two	hits again when only one or two are left
+ability	enemy	monsters you play	Fire Impaler		back	burns, only with a friend behind it
+ability	enemy	monsters you play	Crab Man		?	stronger for each good effect it has
+ability	enemy	monsters you play	Word		one	huge hit that steals good effects
+ability	enemy	monsters you play	Baron		?	removes good effects, terrifies the back one
+ability	enemy	monsters you play	Vampire		?	stronger the more the target bleeds
+ability	enemy	monsters you play	Camazotz		all	hits all and changes their places (shuffle)
+ability	enemy	monsters you play	Coulobre		?	gains strength each turn
+ability	enemy	monsters you play	Pirate Captain		?	steals good effects
+ability	enemy	monsters you play	Orc Sorcerer		all	fire on all, or calls new skeletons (summon)
+ability	enemy	monsters you play	Ancient Elemental		all	bad effects it put make its next hit stronger
+ability	enemy	monsters you play	Yong		centre	hits the middle; second gives friends good effects
+passive	enemy	monsters you play	Falconer			a shield each turn while all three live
+passive	enemy	monsters you play	Skeleton Footman			friends behind it take less
+passive	enemy	monsters you play	Skeleton Dog			front one tougher, the one behind hits harder
+passive	enemy	monsters you play	Skeleton Bull			shell for the one in front, anger for the one behind
+passive	enemy	monsters you play	Skeleton Archer			dodges and faster when at the back
+passive	enemy	monsters you play	Dragon Soldier			the one in front hits harder
+passive	enemy	monsters you play	Dragonmancer			shell when at the back
+passive	enemy	monsters you play	Anhanga			shell when at the back
+passive	enemy	monsters you play	Yeti			angry when last alive
+passive	enemy	monsters you play	Draco			takes revenge when last alive
+passive	enemy	monsters you play	Earth Impaler			when it falls the others get thorns
+passive	enemy	monsters you play	Goblin Drum			enemies weaker against air
+passive	enemy	monsters you play	Gargoyle			frightens at each of its turns
+passive	enemy	monsters you play	Mummy Servant			small help to the others
+passive	enemy	monsters you play	Mummy Mage			heals each turn
+passive	enemy	monsters you play	Basil			poison never fades
+passive	enemy	monsters you play	Kamigoblin			may explode when it dies
+passive	enemy	monsters you play	Metal Praying Mantis			if it dies the next trap works several times
+passive	enemy	monsters you play	Hacker			calls a pirate when a friend falls (summon)
+passive	enemy	monsters you play	Graoully			at the back it steals strength
+passive	enemy	monsters you play	Word			eats friends to heal (eat)
+passive	enemy	monsters you play	Skeleton King			brings a skeleton back when it dies (revive)
+passive	enemy	monsters you play	Skeleton Dragon			heals each turn in front or middle
+passive	enemy	monsters you play	Skeleton Scientist			the next trap is twice as strong
+passive	enemy	monsters you play	Nguruvilu			dodges after a kill
+passive	hero	heroes you fight	Druid			loses his bad effects at each turn start
+passive	hero	heroes you fight	Huntress			a kill makes all heroes angry
+passive	hero	heroes you fight	Necromancer			brings fallen heroes back as skeletons (revive); frightened means angrier
+passive	hero	heroes you fight	Pyromancer			heals each turn, more for each burning target
+passive	hero	heroes you fight	Samurai			stronger the more hurt he is
+passive	hero	heroes you fight	Hoplite			hits only one when nearly dead
+passive	hero	heroes you fight	Archmage			burning shield hurts whoever hits
+item	artefact		Nightmare Catcher			fear also hurts
+item	artefact		Talking Stick			better start when all three monsters are of different kinds
+item	artefact		Ring of Wrath			stronger after a friend is lost
+item	artefact		Crystal Skull			may call a skeleton (summon)
+item	artefact		Revealing Lenses			heals when an enemy drops to half life
+item	artefact		Winged Boots			the front one is faster
+item	artefact		Circle of Transmutation			the front one gets stronger as it loses life
+item	artefact		Miraculous Pill			the last one alive hits twice
+item	artefact		Pocket Mirror			the first hurt is sent to the enemy at the back
+item	artefact		Bat Mask			the first one to die is replaced by another
+item	artefact		Stone of the Two Birds			the one behind the target is hurt too
+item	artefact		Cursed Eye			enemies tougher (a dare for a prize)
+item	artefact		Union Badge			fear on the middle one is stronger
+item	artefact		Rally Banner			all fast for 2 turns when all are of one kind
+item	artefact		Golden Mask			may bring the dead back (revive)
+item	artefact		Book of the Dead			a random gift each time a friend dies
+item	artefact		Skaelland Figurehead			random gifts for 3 turns
+item	artefact		Tar Ball			burning makes you faster
+run			Fight			you are the dungeon: 3 monsters in front, middle and back against 3 heroes who walk through your rooms
+run			Rooms			you arrange the rooms: fights, traps, spells; the heroes pass them in order
+run			Two ways to win			kill the heroes or frighten them until they flee
+run			Between raids			weeks on a calendar: shop, training, events, rest; tired monsters must rest

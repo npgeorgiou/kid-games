@@ -1,0 +1,115 @@
+# Iratus
+# Source: iratus-lord-of-the-dead.fandom.com
+# Missing: full ability lists of most minions (only what stands out is here), names marked ?, artefacts, talents; enemies Inventor, Cultists, Scout, Conjuress, Elven Ranger and Spellthief
+kind	side	who	name	from	on	does
+ability	hero	Abomination	Slice	12	12	three small hits
+ability	hero	Abomination	Hunger	234	self	stronger for the whole fight, self moves forward 2
+passive	hero	Abomination	Feature			each action frightens all enemies a little
+ability	hero	Banshee	Scream	1234	1234	frightens, moves the target to a random rank (shuffle)
+ability	hero	Banshee	No!	34	self	watching stance: whoever moves is hit; self moves back 1
+ability	hero	Banshee	Absorb Fear	1234	1234	calms an enemy to gain power for the leader; self moves back 3
+ability	hero	Banshee	Wail	34	allies	all friends frighten more with their next action
+ability	hero	Banshee	Soprano	23	all	frightens all, all enemies' next hit is weaker
+ability	hero	Banshee	Howl	12	12	hits both and stuns them; costs the shared rage
+ability	hero	Wraith	Terrorwave	?	all	moves every enemy to a random rank (shuffle)
+ability	hero	Bride of Iratus	Overwatch	?	self	watching stance: whoever moves is hit
+ability	hero	Lich	Toxic Cloud	?	?	a cloud on a rank hurts whoever enters it
+ability	hero	Lich	?	?	ally	gives a friend up to heal the rest
+ability	hero	Head Hunter	?	?	a rank	marks a rank; at the next turn whoever stands there is hit very hard
+ability	hero	Werewolf	?	?	a rank	marks a rank and at the next turn leaps there with a very strong hit
+ability	hero	Shade	Trick of the Eye	?	ally	swaps places with a friend; both are hard to hit for one action
+ability	hero	Zombie	?	?	?	loads; the next shot hits twice; loads add up
+ability	hero	Dark Knight	?	?	?	stronger for each good or bad effect on the target
+ability	hero	Mummy	Impending Misery	?	?	forces the target to move
+ability	hero	Ghoul	Lunch Break	?	?	kills an enemy that is nearly dead outright
+passive	hero	Bone Golem	Feature			hits harder the more hurt he is
+passive	hero	Blood Phantasm	Feature			heals all friends when it dies
+ability	hero	Lost Soul	?	?	ally	heal that later hurts the one healed
+ability	enemy	Alchemist	Ability 1	123	123	hit on two neighbours that swaps them; removes their armour
+ability	enemy	Alchemist	Ability 2	34	ally	a friend hits half again as strong for the whole fight
+ability	enemy	Alchemist	Ability 3	34	ally	a friend gets one block and one ward
+ability	enemy	Ataman	Ability 1	1234	123	plain hit
+ability	enemy	Ataman	Ability 2	234	1234	weak hit that puts to sleep: loses a turn unless hit
+ability	enemy	Ataman	Ability 3	1234	ally	kills a nearly dead friend to heal fully and grow (eat)
+passive	enemy	Ataman	Feature			each time she is hurt all friends hit harder
+ability	enemy	Berserker	Ability 1	12	12	two hits, then harder armour for the whole fight
+ability	enemy	Berserker	Ability 2	34	1234	throw; stronger but weaker armour for the whole fight
+ability	enemy	Berserker	Ability 3	1234	1234	three hits on random targets, friends too
+passive	enemy	Berserker	Feature			stronger the more frightened he is, and frightens himself each action
+ability	enemy	Conscript	Ability 1	1234	123	plain hit
+ability	enemy	Conscript	Ability 2	123	self	winds up; next turn a double-strength hit on a random one
+ability	enemy	Crossbowman	Ability 1	234	1234	shot
+ability	enemy	Crossbowman	Ability 2	12	all	weak shot on everyone, self moves back 2
+ability	enemy	Demolition Expert	Ability 1	234	12	hit on the target and the two behind it, self moves forward 1
+ability	enemy	Demolition Expert	Ability 2	1	self	lights a bomb; next turn it blows up the two beside him, friends included
+ability	enemy	Doomsayer	Ability 1	34	ally	marks a friend: when it dies the others are healed
+ability	enemy	Doomsayer	Ability 2	1234	1234	marks: the next hit on it is surely critical and it is attacked more often
+ability	enemy	Doomsayer	Ability 3	1234	self	winds up and hardens; next turn hits everyone; moves back 2
+ability	enemy	Dwarven Warrior	Ability 1	123	12	plain hit
+ability	enemy	Dwarven Warrior	Ability 2	1	123	spends all his armour in one hit as strong as the armour
+ability	enemy	Dwarven Warrior	Ability 3	1234	self	hardens for the whole fight, moves forward 2
+ability	enemy	Geomancer	Ability 1	12	ally	a friend hardens for 2 turns, self moves back 1
+ability	enemy	Geomancer	Ability 2	4	all	weak hit on all, everyone lands on a random rank (shuffle)
+ability	enemy	Geomancer	Ability 3	123	1234	three small hits, target's armour drops, self moves back 1
+ability	enemy	Guard	Ability 1	1234	12	hit that also takes the one behind
+ability	enemy	Guard	Ability 2	123	self	watching stance for the whole fight: hits whoever moves; moves back 1
+ability	enemy	Hammerer	Ability 1	12	12	hit, self moves back 1, target is pulled forward or pushed 1
+ability	enemy	Hammerer	Ability 2	1234	self	winds up; next turn hits everyone and may stun
+ability	enemy	Hammerer	Ability 3	1234	ally	heals now and for 2 turns
+ability	enemy	Headsman	Ability 1	1234	self	stronger for the whole fight, moves forward 2
+ability	enemy	Headsman	Ability 2	1234	1234	marks, moves the target 3 ranks, self moves forward 1
+ability	enemy	Headsman	Ability 3	12	12	hit, more than three times as strong on his marked one
+ability	enemy	Heavy Firethrower	Ability 1	1	all	fire on everyone, burning 2 turns
+ability	enemy	Heavy Firethrower	Ability 2	234	self	hardens and walks forward 1
+ability	enemy	Hunky	Ability 1	12	123	hit; a critical one stuns
+ability	enemy	Hunky	Ability 2	234	12	throw that moves the target 1
+ability	enemy	Hunky	Ability 3	123	12	dazzles: target misses more, self moves forward 1
+ability	enemy	Keymaster	Ability 1	1234	all	hit on everyone, moves back 1
+ability	enemy	Keymaster	Ability 2	34	1234	hit that stuns and breaks armour
+ability	enemy	Keymaster	Ability 3	1234	allies	all friends calmer and stronger for the whole fight
+ability	enemy	Keymaster	Ability 4	1234	ally	calls one helper into an empty rank (summon)
+ability	enemy	Keymaster	Ability 5	1	ally	calls up to three helpers (summon)
+ability	enemy	Mad Mage	Ability 1	234	12	hit, moves back 1
+ability	enemy	Mad Mage	Ability 2	12	1234	hit, pushes the target 3 ranks, it misses more; self moves back 1
+ability	enemy	Mad Mage	Ability 3	34	all	hit on everyone except himself, friends too
+ability	enemy	Miner	Ability 1	34	1234	two throws that make the target act last, self moves forward 2
+ability	enemy	Miner	Ability 2	123	12	two hits
+ability	enemy	Musketeer	Ability 1	1234	1234	marks until the target moves: every musketeer hits it doubly; self moves back 2
+ability	enemy	Musketeer	Ability 2	1234	1234	shot
+ability	enemy	Musketeer	Ability 3	12	all	all miss more for 2 turns, self moves back 1
+ability	enemy	Oracle	Ability 1	12	allies	every friend gets a block and a ward, self moves back 2
+ability	enemy	Oracle	Ability 2	234	1234	marks: the target takes double and is attacked more often
+ability	enemy	Oracle	Ability 3	234	ally	heals for 3 turns
+ability	enemy	Rogue	Ability 1	23	self	hides for 2 turns and hits back whenever a friend misses; moves back 2
+ability	enemy	Rogue	Ability 2	1234	12	hit
+ability	enemy	Rogue	Ability 3	12	23	two small hits on the back, moves the target 2 ranks
+ability	enemy	Shield Maiden	Ability 1	1234	ally	guards a friend for the whole fight: takes its hits and is much tougher; moves forward 1
+ability	enemy	Shield Maiden	Ability 2	12	12	plain hit
+ability	enemy	Shield Maiden	Ability 3	234	123	weak hit that stuns, moves forward 2
+ability	enemy	Stone Golem	Ability 1	12	12	hit that often stuns
+ability	enemy	Stone Golem	Ability 2	234	self	aims better, walks forward 1
+ability	enemy	Stone Golem	Ability 3	34	1234	strong throw
+ability	enemy	Swordsman	Ability 1	1234	12	hit, moves forward 1
+ability	enemy	Swordsman	Ability 2	12	12	two hits
+ability	enemy	Swordsman	Ability 3	1234	ally	guards a friend and hits back whoever attacks (riposte)
+ability	enemy	Taskmaster	Ability 1	34	ally	whips a friend in front: it moves forward 1 and hits harder for 2 turns
+ability	enemy	Taskmaster	Ability 2	12	123	hits two random ones, moves back 1
+ability	enemy	Taskmaster	Ability 3	234	1234	trap: the target is hurt, acts last and cannot move for 2 turns
+ability	enemy	Trader	Ability 1	1	ally	changes places: sends a friend to the front, stronger and with a block, and goes to the back himself
+ability	enemy	Trader	Ability 2	234	self	stance: whenever a friend is hit alone, it is cured and acts sooner
+ability	enemy	Trader	Ability 3	1234	all	weak hit on everyone
+ability	enemy	Treasurer	Ability 1	1234	1234	hit, moves back 1
+effect			Block			eats one whole hit
+effect			Ward			eats one whole magic hit
+effect			Stance			a prepared action that waits; a hit that pushes breaks it
+effect			Mark			target takes more, often until it moves
+effect			Trap			hurts and holds in place
+effect			Sleep			loses turns until it is hit
+effect			Cloud on a rank			stays on the rank, not on the person: hurts whoever enters, or hides whoever stands there
+town			Mortuary			heals the minions that rest there
+town			Arena			minions train for experience
+town			Library, Alchemy, Altar and others			buildings improved with parts; minions can be put to work in them
+run			Making minions			heroes are built from body parts that dead enemies leave
+run			Path			a branching map of floors with fights, each floor ends with a boss
+run			Loss			a dead minion is gone; the parts are what is left
+run			Leader			the player also casts his own spells, once a round, from mana gathered in fights

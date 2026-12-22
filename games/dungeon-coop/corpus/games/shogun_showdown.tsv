@@ -1,0 +1,87 @@
+# Shogun Showdown
+# Source: bloxodes.com/wiki/shogun-showdown (tiles, enemies, skills)
+# Missing: bosses, potions
+kind	side	who	name	from	on	does
+ability	hero	tiles	Katana		next cell	plain hit
+ability	hero	tiles	Tetsubo		next cell	very strong hit, long wait before it is ready
+ability	hero	tiles	Sai		next cell	double against an enemy about to attack
+ability	hero	tiles	Blade of Patience		next cell	stronger for each turn it waits
+ability	hero	tiles	Hookblade		next cell	after a kill steps forward and hits again
+ability	hero	tiles	Dragon Punch		next cell	pushes the target back; a bump hurts
+ability	hero	tiles	Bo		next cell	turns the target around
+ability	hero	tiles	Back Strike		cell behind	strong hit behind
+ability	hero	tiles	Swirl		both sides	hits in front and behind
+ability	hero	tiles	Twin Tessen		both sides	pushes both neighbours away; bumps hurt
+ability	hero	tiles	Spear		next 2 cells	hits both
+ability	hero	tiles	Shadow Kama		2nd cell only	skips the nearest
+ability	hero	tiles	Nagiboku		2 cells each side	cannot kill
+ability	hero	tiles	Earth Impale		2nd cell each side	skips the neighbours
+ability	hero	tiles	Meteor Hammer		first within 3, then behind	after a hit it also hits behind
+ability	hero	tiles	Blazing Suisei		first within 3	a kill also hurts those beside the dead
+ability	hero	tiles	Shuriken		first in the way	weak, quick shot
+ability	hero	tiles	Arrow		first in the way	shot
+ability	hero	tiles	Kunai		first in the way	many small hits
+ability	hero	tiles	Mon		first in the way	very strong shot that costs money
+ability	hero	tiles	Crossbow		first 2	goes through; must be loaded again
+ability	hero	tiles	Grappling Hook		first in the way	pulls the target next to you
+ability	hero	tiles	Ki Push		first in the way	pushes the target far back; a bump hurts
+ability	hero	tiles	Tanegashima		first in the way	strong shot; both move back one cell
+ability	hero	tiles	Chakram		first each side	stronger for each death, then starts again
+ability	hero	tiles	Lightning		farthest	hits the farthest
+ability	hero	tiles	Scar Strike		every hurt enemy	hits all that are already hurt
+ability	hero	tiles	Trap		empty next cell	whoever steps there is hurt
+ability	hero	tiles	Thorns		empty next cell	a weak wall
+ability	hero	tiles	Charge		first in the way	run to it and hit
+ability	hero	tiles	Shadow Dash		past the enemies	passes through them to the empty cell behind, hitting
+ability	hero	tiles	Smoke Bomb		first in the way	swap places with it
+ability	hero	tiles	Back Charge		first behind	run back to it and hit
+ability	hero	tiles	Curse		first in the way	marks: the next hit on it is double
+ability	hero	tiles	Sharp Turn		both sides	turn around and hit both neighbours
+ability	hero	tiles	Swap Toss		both neighbours	the two neighbours swap places
+ability	hero	tiles	Dash		self	run forward as far as possible
+ability	hero	tiles	Origin of Symmetry		centre	jump to the centre, swapping with whoever is there
+ability	hero	tiles	Mirror		self	jump to the mirrored cell and turn around
+ability	enemy	Ashigaru	Sword		next cell	steps close and hits
+ability	enemy	Twin Tachi	Swirl		both sides	hits its neighbours too, friends included
+ability	enemy	Spike Charger	Charge		first in the way	runs through its lane
+ability	enemy	Yari Master	Spear		next 2 cells	long reach
+ability	enemy	Yumi Sniper	Volley		a marked cell	hits whoever stands on the cell it aimed at
+ability	enemy	Guardian	Sword		next cell	comes closer after each attack
+ability	enemy	Ashigaru Archer	Arrow		first in the way	waits at the back for a clear shot
+ability	enemy	Grappler	Hook and sword		first in the way	pulls the target close, then hits
+ability	enemy	Shinobi	Shuriken or Smoke Bomb		first in the way	quick; shoots or swaps places
+ability	enemy	Shielder	Shield		ally	shields the friends beside it, or itself when alone
+ability	enemy	Warden	Summon or Mark		?	calls helpers or marks; explodes when it dies and hurts those beside it
+ability	enemy	Strider	Dash and sword		next cell	runs as far as it can and hits
+ability	enemy	Kabukai	Mirror		?	uses a copy of one of your attacks
+ability	enemy	Shadow Charger	Charge and sword		first in the way	runs close, then hits; quick
+item	skill		Back Stabber			stronger hits from behind
+item	skill		Sniper			stronger hits from 4 cells or more
+item	skill		Close Combat			stronger hits on neighbours
+item	skill		Central Dominion			stronger hits from the centre
+item	skill		Unfriendly Fire			enemies hurt each other more
+item	skill		Mindfulness			waiting makes abilities ready sooner
+item	skill		Monomancer			a single attack prepared alone is stronger
+item	skill		Odd Curse			marks a random enemy in every second wave
+item	skill		Combo Coin			two kills in one turn give money
+item	skill		Combo Recharge			a double kill makes the attack ready sooner
+item	skill		Triple-Combo Heal			three kills in one turn heal
+item	skill		Combo Curse			a double kill marks another enemy
+item	skill		Chilling Combo			a double kill freezes an enemy
+item	skill		Fortress			starts each fight with a shield, less life
+item	skill		Reactive Shield			being hurt gives a shield
+item	skill		Karma			whoever hits you is hurt as much
+item	skill		Chilling Blood			being hurt freezes the enemies
+item	skill		Iron Skin			every hit on you is smaller, less life
+item	skill		Overflow Guard			too much healing becomes a shield
+item	skill		Damaging Move			your special move also hurts
+item	skill		Dynamic Boost			moving makes this turn's hits stronger
+item	skill		Cursing Move			your special move marks its target
+item	skill		Mamushi Move			your special move poisons
+item	skill		Chikara Crush			bumps hurt more
+item	skill		Two-Faced Dancer			turning is free; twice in a row marks you
+item	skill		Fenghuang's Feather			comes back once with half life
+run			Fight			one line of cells, enemies from both sides in waves; each turn one step: move, turn, prepare or fire up to 3 attacks
+run			Intent			enemies show their attack a turn ahead and hit whoever stands there, friends too
+run			Path			a map of regions with shops; each region ends with a boss
+run			Between runs			boss skulls unlock new attacks and skills at the camp; a run always starts fresh

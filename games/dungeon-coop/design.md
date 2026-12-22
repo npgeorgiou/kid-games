@@ -9,7 +9,7 @@ Marks: **owner** = decided by the owner. **new** = suggestion, not decided. **op
 ## Sources
 
 Read: `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 2, 3, 5, 7; `docs/proposals.md` "What Tower Builder taught"; `docs/sounds.md`; `tools/ui-design/README.md` (all).
-Researched: the games in `corpus/games.md`. The setting: `corpus/byzantine-border.md`.
+Researched: the similar games (`corpus/how-these-games-work.md`, `corpus/games/`). The setting: `corpus/byzantine-border.md`.
 Abilities: the Three Bases card library, asked with `tools/library.py`.
 
 ## Setting (owner)

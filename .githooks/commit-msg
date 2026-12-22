@@ -3,7 +3,8 @@
 # 1. A game's README "Now" says what the game is now: never a list of what was done, never dates (history lives in git).
 # 2. Strict games (game_checks.py): code changes come with a flow change, and no flow plays through the game's insides.
 # 3. A change to the checks themselves or to the unit design process needs a line "Owner approved: <his words>" in the commit message.
-import subprocess, sys, re, os
+# 4. A game with tools/check_sources.py: its heroes, enemies and items name real cards and real things of similar games.
+import importlib.util, subprocess, sys, re, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_checks
 files = subprocess.run(['git', 'diff', '--cached', '--name-only'], capture_output=True, text=True).stdout.split()
@@ -17,6 +18,12 @@ for f in files:
 PROTECTED = ('.githooks/', 'docs/design-rules.md')
 if any(f.startswith(PROTECTED) for f in files) and not re.search(r'^Owner approved: \S+(\s+\S+)+', open(sys.argv[1], encoding='utf-8').read(), re.M):
     sys.exit('commit refused: a change to the checks or to docs/design-rules.md needs a line "Owner approved: <his words>" in the message')
+for g in sorted({f.split('/')[1] for f in files if re.match(r'games/[^/]+/(heroes|enemies|items)\.md$', f)}):
+    p = os.path.join(game_checks.ROOT, 'games', g, 'tools', 'check_sources.py')
+    if not os.path.exists(p): continue
+    spec = importlib.util.spec_from_file_location('check_sources', p); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    bad = m.check({n: subprocess.run(['git', 'show', f':games/{g}/{n}'], capture_output=True, text=True).stdout for n in m.FILES})
+    if bad: sys.exit('commit refused:\n' + '\n'.join(bad))
 code = {f.split('/')[1] for f in files if f.startswith('games/') and f.count('/') >= 2 and (f.endswith('.html') or '/src/' in f or '/lib/' in f)}
 problems = []
 for g in sorted(code & game_checks.strict_games()):

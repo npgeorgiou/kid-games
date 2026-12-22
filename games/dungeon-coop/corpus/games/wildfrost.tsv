@@ -1,0 +1,357 @@
+# Wildfrost
+# Source: github.com/SHA65536/WildfrostBot (from wildfrostwiki.com)
+kind	side	who	name	from	on	does
+run	harder run		Party Bell			Effects: No more Companion limit!
+run	harder run		Sun Bell of Fellowship			Effects: Companion Limit +1. Lets you take 4 Companions into battle instead of 3.
+run	harder run		Heart Bell			Effects: All companions and enemies have +2 health
+run	harder run		Sun Bell of the Bell			Effects: Redraw Bell Counter -1. The Redraw Bell Counter resets to 3 instead of 4 when you ring it.
+run	harder run		Blingsnail Bell			Effects: Some items in shops are more expensive Affects 2-3 items. Affected items, charms and crowns cost up to 50% more than usual. Discounts have 50% chance of being removed.
+run	harder run		Gold Blade Bell			Effects: Combos give double Bling but enemies no longer drop Bling when killed
+run	harder run		Lumin Bell			Effects: All effects on all cards are boosted by 1
+run	harder run		Bells			Sun Bells: Sun Bell of Hands | Card Draw +1 | When you draw a hand, draw an additional card. Sun Bell of Fellowship | Companion Limit +1 | Lets you take 4 companions into battle instead of 3. Sun Bell of the Bell | Redraw Bell Counter -1 | The Redraw Bell Counter resets to 3 instead of 4 when you ring it.; Challenge Bells: Dread Bell | Some enemies will be upgraded with Charms and will drop more Bling | Unlocked by d
+run	harder run		Bombskull Bell			Effects: All friendly and enemy Clunkers have Bombskull Charms
+run	harder run		Titan Bell			Effects: Harder Boss battles, but item rewards will contain more options. Additional enemies spawn during the first wave.
+run	harder run		Blood Bell			Effects: Your Leader loses 1 Health after each battle. (The hp of your leader won't drop below 1)
+run	harder run		Bell of Death			Effects: Companions die forever when they die in battle
+run	harder run		Sun Bell of Hands			Effects: Card Draw +1. When you draw a hand, draw an additional card.
+run	harder run		Frozen Heart Bell			Effects: Minibosses have less Health, but start with some Block
+run	harder run		Goat Bell			Effects: Your leader starts with 1 Demonize
+run	harder run		Fog Bell			Effects: Your starting items are all Aimless
+run	harder run		Dread Bell			Effects: Each fight, 2 random enemies will gain a random charm. Enemies with charms drop additional Bling
+run	harder run		Horde Bell			Effects: Reduced enemy wave counter, but you start with a Crown. Enemies will appear every 4 rounds instead of 5. Your pet will have a Crown at the start of the run.
+run	harder run		Frenzy Bell			Effects: Bosses & Minibosses gain x1 Frenzy
+run	harder run		Blingsack Bell			Effects: Goblings drop double Bling but their Counter is reduced by 1
+run	harder run		Battle Bell			Effects: Enemies have +1 Attack and +1 Health
+run	harder run		Broken Bell			Effects: Redraw Bell counter increased by 2
+character	hero		Kernel			Stats: Health 8 | Attack 3 | Counter 4; Effects: When hit, apply 3 Shell to ally behind
+character	hero		Dimona			Stats: Health 6 | Attack 0 | Counter 3; Effects: Apply 1 Demonize
+character	hero		Snoffel			Stats: Health 4 | Counter 4; Effects: Apply 1 Snow to all enemies
+character	hero		Taiga			Stats: Health 8 | Counter 4 | Teeth 2; Effects: Gain 2 Teeth
+character	hero		Lil' Berry			Stats: Health 8 | Attack 2 | Counter 4; Effects: When healed, gain +2 Attack
+character	hero		Shelly			Stats: Health 4 | Attack 1 | Counter 3; Effects: When an enemy is killed, apply 3 Shell to the attacker
+character	hero		Vesta			Stats: Health 8 | Attack 0 | Counter 4; Effects: Double the target's Overburn
+character	hero		Egg			Stats: Health 8 | Attack 0; Effects: When destroyed, summon Dregg
+character	hero		Yuki			Stats: Health 1 | Attack 1 | Counter 4; Effects: Whenever anything is Snow'd gain equal Attack
+character	hero		Splinter			Stats: Health 4 | Attack 4 | Counter 4; Effects: When deployed, copy the effects of a random enemy
+character	hero		Tusk			Stats: Health 5 | Attack 2 | Counter 5; Effects: While active, add 3 Teeth to all allies
+character	hero		Loki			Stats: Health 5 | Attack 2 | Counter 3; Effects: Apply 1 Demonize. Aimless
+character	hero		Jumbo			Stats: Health 13 | Attack 1 | Counter 3; Effects: Also hits ally behind. Barrage
+character	hero		Bonnie			Stats: Health 3 | Counter 4; Effects: Restore 2 Health to all allies.
+character	hero		Blunky			Stats: Health 1 | Attack 1 | Counter 2; Effects: When deployed, gain 1 Block
+character	hero		Groff			Stats: Health 5 | Attack 5 | Frenzy x2; Effects: Trigger when an ally is Sacrificed
+character	hero		Alloy			Stats: Health 15 | Attack 6 | Counter 5 | Bom 2; Effects: On kill, apply 1 Scrap to a random ally.
+character	hero		Chompom			Stats: Health 3 | Shell 3 | Attack 1 | Counter 3; Effects: Deal additional damage equal to Shell
+character	hero		Pootie			Stats: Health 1 | Attack 1 | Counter 3; Effects: When destroyed, add x1 Frenzy to a random ally
+character	hero		Spike			Stats: Health 8 | Teeth 2; Effects: Hogheaded
+character	hero		Foxee			Stats: Health 4 | Attack 1 | Counter 3 | Frenzy x3
+character	hero		Snobble			Stats: Health 3 | Attack 2 | Counter 4; Effects: Apply 1 Snow equal to damage dealt
+character	hero		Sneezle			Stats: Health 6 | Attack 2 | Counter 3; Effects: Draw 1 when hit
+character	hero		Bom Bom			Stats: Health 20 | Attack 7 | Counter 4; Effects: Deal 6 damage to self and allies in the row. Barrage
+character	hero		Tinkerson Jr.			Stats: Health 8 | Attack 2 | Counter 3; Effects: While active, add equal Attack to all Junk in your hand
+character	hero		Pyra			Stats: Health 8 | Counter 5; Effects: Apply 6 Spice to ally ahead
+character	hero		Folby			Stats: Health 12 | Attack 3 | Counter 4; Effects: Trash 1 when hit
+character	hero		Snoof			Stats: Health 3 | Attack 3 | Counter 3; Effects: Apply 1 Snow
+character	hero		Naked Gnome			Stats: Enemy: Health 1 Companion: Health 1 | Attack 1 | Counter 2
+character	hero		Firefist			Stats: Health 12 | Attack 2 | Counter 5; Effects: When Health lost, gain equal Spice
+character	hero		Fizzle			Stats: Health 4 | Attack 0 | Counter 4 | Frenzy x3; Effects: Apply 1 Bom
+character	hero		Hazeblazer			Stats: Health 7 | Attack 0 | Counter 6; Effects: Apply 1 Haze. Deal 3 damage to self
+character	hero		Big Berry			Stats: Health 10 | Attack 5 | Counter 4; Effects: On kill, restore 2 Health to self and allies in the row
+character	hero		Lil' Gazi			Stats: Health 3 | Attack 4 | Counter 4; Effects: While active, add +1 Attack to all allies
+character	hero		Devicro			Stats: Health 9 | Attack 2 | Counter 4; Effects: When an ally is Sacrificed, gain their Attack
+character	hero		Van Jun			Stats: Health 6 | Counter 4; Effects: Add +2 Attack and +2 Health to all Summoned allies
+character	hero		Booshu			Stats: Health 4 | Attack 3 | Counter 6; Effects: Restore 3 Health to all allies
+character	hero		Berry Sis			Stats: Health 8 | Attack 2 | Counter 3; Effects: When hit, add Health to a random ally
+character	hero		Wort			Stats: Health 6 | Attack 0 | Counter 3 | Frenzy x2; Effects: Apply 2 Shroom. Aimless
+character	hero		Scaven			Stats: Health 8 | Attack 5 | Counter 3; Effects: Trash 1
+character	hero		Mini Mika			Stats: Health 8 | Attack 2 | Counter 5; Effects: When hit with Junk, gain x1 frenzy
+character	hero		Fungun			Stats: Health 10 | Attack 0 | Counter 5; Effects: Apply 2 Shroom. Increase by 1 when hit
+character	hero		Biji			Stats: Health 8 | Attack 0 | Counter 4; Effects: Apply 2 Bom. Increase by 1 when hit
+character	hero		Chikichi			Stats: Health 2 | Attack 2 | Counter 3; Effects: When Sacrificed, summon Chikani
+character	hero		Tiny Tyko			Stats: Health 2 | Attack 1 | Counter 4 | Frenzy x2; Effects: When hit, gain x1 Frenzy
+character	hero		Kreggo			Stats: Health 7 | Attack 0 | Counter 5; Effects: When a card is destroyed, gain +1 Attack
+character	hero		Wallop			Stats: Health 9 | Attack 4 | Counter 4; Effects: Deal 8 additional damage to Snow'd targets
+character	hero		Nom & Stompy			Stats: Health 10 | Attack 10 | Counter 10; Effects: When a card is destroyed, count down Counter by 1
+character	hero		Shen			Stats: Health 6 | Attack 0 | Counter 4; Effects: Apply 1 Overburn Increase by 1 when hit
+character	hero		Monch			Stats: Health 6 | Attack 2 | Counter 4; Effects: Before attacking, eat allies in the row, absorbing their Attack and Health
+character	helper		Tigris			Stats: Health 4 | Teeth 2; Effects: Gain 1 Teeth when an ally is hit. Summoned
+character	helper		Dregg			Stats: Health 4 | Attack 5 | Counter 5 | Frenzy x3; Effects: Summoned
+character	helper		Chikagoru			Stats: Health 10 | Attack 10 | Counter 3; Effects: Summoned
+character	helper		Chikagaru			Stats: Health 8 | Attack 8 | Counter 3; Effects: When Sacrificed, summon Chikagoru. Summoned
+character	helper		Sheepopper			Stats: Health 4; Effects: When destroyed, deal 8 damage to allies in the row. Summoned
+character	helper		Leech			Stats: Health 5 | Attack 2 | Counter 3; Effects: Take 2 Health from all allies. Summoned
+character	helper		Chikani			Stats: Health 4 | Attack 4 | Counter 3; Effects: When Sacrificed, summon Chikasan. Summoned
+character	helper		Pom			Stats: Health 5 | Attack 1 | Counter 3; Effects: While active add Barrage to all enemies. Summoned
+character	helper		Chikasan			Stats: Health 6 | Attack 6 | Counter 3; Effects: When Sacrificed, summon Chikashi. Summoned
+character	helper		Fallow			Stats: Health 8 | Attack 2 | Counter 4; Effects: Barrage Summoned
+character	helper		Beepop			Stats: Health 1; Effects: When destroyed, apply 4 Overburn to the attacker. Summoned
+character	helper		JunJun			Stats: Health 3 | Attack 2 | Counter 3; Effects: Aimless Summoned
+item	charm		Peppernut Charm			Effects: When Shell'd, gain Spice instead
+item	charm		Flameblade Charm			Effects: Replace current Attack with apply Overburn
+item	charm		Molten Egg Charm			Effects: Gain Consume, +5 Attack
+item	charm		Moose Charm			Effects: Increase Counter by 1, +3 Attack
+item	charm		Tiger Charm			Effects: Gain 1 Teeth when hit
+item	charm		Bite Charm			Effects: Start with 4 Teeth
+item	charm		Frog Charm			Effects: Gain Fury 3
+item	charm		Cake Charm			Effects: Boost effects by 5 and gain Consume
+item	charm		Balance Charm			Effects: Set Health, Attack and Counter to 3
+item	charm		Noomlin Charm			Effects: Gain Noomlin
+item	charm		Sun Charm			Effects: Reduce Counter by 1
+item	charm		Battle Charm			Effects: +2 Attack
+item	charm		Punchfist Charm			Effects: Gain Smackback
+item	charm		Weakness Charm			Effects: Reduce Attack by 2
+item	charm		Bom Charm			Effects: Apply 1 Bom
+item	charm		Trash Charm			Effects: Gain Trash 1
+item	charm		Critical Charm			Effects: Gain Critical
+item	charm		Recycle Charm			Effects: Gain Recycle 1, +3 Attack
+item	charm		Hook Charm			Effects: Gain Yank
+item	charm		Truffle Charm			Effects: Apply 3 Shroom, -2 Health
+item	charm		Boonfire Charm			Effects: When consumed apply 2 Overburn to all enemies
+item	charm		Moko Charm			Effects: Add x1 Frenzy, -2 Attack
+item	charm		Shroom Charm			Effects: Apply 1 Shroom
+item	charm		Heart Charm			Effects: +5 Health
+item	charm		Squid Charm			Effects: Apply 3 Ink
+item	charm		Pengu Charm			Effects: When Snow'd, gain equal Attack
+item	charm		Chuckle Charm			Effects: Remove Charm limit
+item	charm		Frenzy Charm			Effects: Add x1 Frenzy and gain Consume
+item	charm		Acorn Charm			Effects: Gain 8 Shell
+item	charm		Lamb Charm			Effects: Gain Faith 2 (Increases summon's Attack by 2)
+item	charm		Cloudberry Charm			Effects: Restore 2 Health on kill
+item	charm		Durian Charm			Effects: +4 Attack, Remove all effects
+item	charm		Hog Charm			Effects: Add HogHeaded, +7 Health
+item	charm		Shield Charm			Effects: Gain 3 Shell on kill
+item	charm		Gnome Charm			Effects: Add x1 Frenzy and gain Aimless
+item	charm		Lumin Ring			Effects: Boost effects by 1
+item	charm		Bling Charm			Effects: Gain 5 Bling from each kill
+item	charm		Bread Charm			Effects: Gain Consume
+item	charm		Snowball Charm			Effects: Apply 1 Snow
+item	charm		Raspberry Charm			Effects: +1 Attack, +3 Health
+item	charm		Pinch Charm			Effects: Draw 2 on kill
+item	charm		Pomegranate Charm			Effects: Gain Barrage, reduce Attack by 2
+item	charm		Spice Charm			Effects: Gain 2 Spice when hit
+item	charm		Greed Charm			Effects: Gain Greed
+item	charm		Bombskull Charm			Effects: When destroyed, deal 8 damage to enemies in the row.
+item	charm		Goat Charm			Effects: Apply 1 Demonize
+item	charm		Block Charm			Effects: Start with 1 Block
+item	charm		Strawberry Charm			Effects: When consumed add +2 Health to all allies
+item	charm		Spark Charm			Effects: Gain Spark (Triggers when deployed, cannot be recalled)
+item	charm		Scrap Charm			Effects: Add 1 Scrap
+item	charm		Frosthand Charm			Effects: Apply 1 Frost
+ability	item card		Shell Shield			Effects: Apply 4 Shell
+ability	item card		Sheepopper Mask			Effects: Summon Sheepopper on the enemy side. Consume
+ability	item card		Suncream			Effects: Reduce Counter by 1. Recycle 1. Consume.
+ability	item card		Beepop Mask			Effects: Summon Beepop
+ability	item card		Blaze Tea			Effects: Add x1 Frenzy. Increase Counter by 1. Consume.
+ability	item card		Blizzard Bottle			Stats: Attack 0; Effects: Apply 3 Snow
+ability	item card		Mini Muncher			Effects: Destroy a card in your hand. Noomlin
+ability	item card		Gearhammer			Stats: Attack 2; Effects: Gain +1 Attack
+ability	item card		Berry Bell			Effects: Increase Health by 1. Barrage.
+ability	item card		The Lumin Vase			Effects: Apply 1 Lumin; ||The Lumin Vase||: ||Obtained by getting both Broken Vase and Lumin Goop when using 3 difficulty bells. When in deck, unlocks the true boss fight Heart of the Storm after defeating the Eye of the Storm battle||
+ability	item card		Nutshell Cake			Effects: Apply 9 Shell. Reduce Health by 2. Consume.; Notes: You should always be careful of your companion's health before using this item, as the health reduction will reduce from your current health, thus killing them if their health was less than 2.
+ability	item card		Snow Stick			Stats: Attack 1; Effects: Apply 2 Snow
+ability	item card		Magma Booster			Effects: Increase Attack by 3. Add Aimless to the target
+ability	item card		Hongo's Hammer			Stats: Attack 1; Effects: Apply 3 Shroom
+ability	item card		Slapcrackers			Stats: Attack 1 | Frenzy x4; Effects: Aimless
+ability	item card		Gigi's Gizmo			Effects: Add 1 Scrap. Recycle 1.
+ability	item card		Pom Mask			Effects: Summon Pom on the enemy side. Consume.
+ability	item card		Bom Barrel			Stats: Attack 0; Effects: Apply 4 Bom. Barrage. Trash 4
+ability	item card		Flamewater			Effects: Increase Attack by 1
+ability	item card		Berry Basket			Effects: Restore 2 Health. Barrage.
+ability	item card		Broken Vase			Effects: Maybe it can be fixed...; ||The Lumin Vase||: ||Available from treasure chests or shops when using 3 difficulty bells. Combined with Lumin Goop to create The Lumin Vase||
+ability	item card		Frostbite Shard			Stats: Attack; Effects: Reduce the target's effects by 1. Consume.
+ability	item card		Soulbound Skulls			Effects: Add Soulbound to an ally. Add Soulbound to a random enemy; Notes: This can also apply to the boss or to your leader!
+ability	item card		Blank Mask			Effects: Summon a copy of an ally. Consume
+ability	item card		Yeti Skull			Stats: Attack 0; Effects: Kill an ally. Apply 3 Snow to enemies in the row.
+ability	item card		Tigris Mask			Effects: Summon Tigris. Consume
+ability	item card		Frenzy Wrench			Effects: Add x1 Frenzy to an Item in your hand. Recycle 2
+ability	item card		Foggy Brew			Stats: Attack 0; Effects: Apply 1 Haze. Aimless. Consume
+ability	item card		Lumin Goop			Effects: Could be used to fix something...; ||The Lumin Vase||: ||Available from treasure chests or shops when using 3 difficulty bells. Combined with Broken Vase to create The Lumin Vase||
+ability	item card		Clockwork Bom			Stats: Attack 2; Effects: Apply 2 Bom. Critical
+ability	item card		Storm Globe			Stats: Attack 0; Effects: Apply 4 Snow. Reduce by 1 when played
+ability	item card		Shellbo			Stats: Attack 2; Effects: Apply 5 Shell. Barrage
+ability	item card		Noomlin Biscuit			Effects: Add Noomlin to a card in your hand. Consume.
+ability	item card		Spore Pack			Stats: Attack 0; Effects: Apply 2 Shroom. Barrage
+ability	item card		Leech Mask			Effects: Summon Leech on the enemy side. Consume
+ability	item card		Tar Blade			Stats: Attack 0; Effects: Deal additional damage equal to Tar Blades in hand
+ability	item card		Scrappy Sword			Stats: Attack 2; Effects: A traditional trusty weapon
+ability	item card		Skullmist Tea			Stats: Attack 0; Effects: Kill an ally. Add their Attack to all allies. Consume.
+ability	item card		Snowzooka			Stats: Attack 0; Effects: Apply 2 Snow. Critical.
+ability	item card		Fallow Mask			Effects: Summon Fallow
+ability	item card		Pinkberry Juice			Effects: Increase Health by 4
+ability	item card		Azul Skull			Stats: Attack 0; Effects: Kill an ally. Apply 4 Overburn to front enemy
+ability	item card		Scrap Pile			Effects: Add 1 Scrap
+ability	item card		Flask of Ink			Stats: Attack 0; Effects: Apply 4 Ink
+ability	item card		Spice Stones			Effects: Double the target's Spice
+ability	item card		JunJun Mask			Effects: Summon JunJun
+ability	item card		Gigi's Cookie Box			Effects: Add 2 Scrap. Increase Attack by 2. Trash 2. Consume.
+ability	item card		Peppereaper			Stats: Attack 2; Effects: Apply 3 Spice
+ability	item card		Blaze Bom			Stats: Attack 0; Effects: Add x1 Frenzy. Apply 4 Bom
+ability	item card		Sunlight Drum			Effects: Count down Counter by 1. Barrage
+ability	item card		Snowcake			Stats: Attack 0; Effects: Apply 12 Snow. Consume
+ability	item card		B.I.N.K			Stats: Attack 0; Effects: Apply 2 Ink. Hits all enemies
+ability	item card		Stormbear Spirit			Stats: Attack 8; Effects: Target must be Snow'd
+ability	item card		Pombomb			Stats: Attack 5; Effects: Hits all undamaged enemies
+ability	item card		Grabber			Stats: Attack 1; Effects: Noomlin. Yank.
+ability	item card		Lumin Lantern			Effects: Boost a random ally's effects by 1. Boost a random enemy's effects by 2.
+ability	item card		Peppering			Effects: Apply 2 Spice. Barrage.
+ability	item card		Sunsong Box			Effects: Increase Attack by 1. Count down Counter by 1. Recycle 1.
+ability	item card		Dragon Pepper			Stats: Attack; Effects: Apply 7 Spice. Consume
+ability	item card		Forging Stove			Effects: Destroy a card in your hand. Add its Attack to a random ally
+ability	item card		Haze Keg			Stats: Attack 0; Effects: Apply 1 Haze. Recycle 2.
+ability	item card		Tiger Skull			Stats: Attack 0; Effects: Kill an ally. Apply 4 Teeth to a random ally.
+ability	item card		Supersnower			Stats: Attack 0; Effects: Apply 4 Snow. Recycle 2.
+ability	item card		Frostbloom			Stats: Attack 0; Effects: Apply 3 Frost
+ability	item card		Molten Dip			Effects: Increase Attack by 2. Barrage. Consume.
+ability	item card		Junk			Stats: Attack 0; Effects: Does absolutely nothing...; Mechanics: With Trash and Recycle keywords, it can be used to power the effects of other cards. Additionally, Junk can be buffed through Spice or cards like Tinkerson Jr enabling it to deal damage.
+ability	item card		Azul Candle			Stats: Attack 1; Effects: Double the target's Overburn
+ability	item card		Ice Dice			Effects: Apply 1 Block to a random ally. Apply 1 Block to a random enemy
+ability	item card		Azul Battle Axe			Stats: Attack 3; Effects: Apply Overburn equal to damage dealt
+ability	item card		Proto-Stomper			Stats: Attack 8; Effects: Trash 2
+ability	item card		Berry Blade			Stats: Attack 3; Effects: Restore Health to front ally equal to damage dealt
+ability	item card		Frost Bell			Stats: Attack 0; Effects: Apply 2 Frost. Barrage.
+ability	item card		Sun Rod			Effects: Count down Counter by 2
+ability	item card		Demonheart			Stats: Attack 0; Effects: Apply 1 Demonize. Restore 7 Health
+ability	item card		Shade Wisp			Effects: Summon a copy of an enemy on your side with 1 Health
+ability	item card		Shade Clay			Effects: Make a copy of an Item in your hand. Consume; Notes: Does not copy crowns.
+ability	item card		Sunburst Tootoo			Stats: Attack 1; Effects: Count down Counter by 2
+item	thing on the board		Heartmist Station			Stats: Scrap 1; Effects: When an ally is hit, restore their Health by 1
+item	thing on the board		Mobile Campfire			Stats: Scrap 1; Effects: While active, add +3 Attack to allies in the row
+item	thing on the board		Haze Balloon			Stats: Scrap 1; Effects: When destroyed, apply 1 Haze to the attacker
+item	thing on the board		Sunglass Chime			Stats: Scrap 1; Effects: When destroyed, trigger all allies
+item	thing on the board		Totem of the Goat			Stats: Scrap 1; Effects: Before an enemy attacks, apply 1 Demonize to them
+item	thing on the board		Moko Totem			Stats: Scrap 2 | Frenzy x5; Effects: Trigger when Spice reaches 10. Destroy self
+item	thing on the board		Tootordion			Stats: Scrap 3 | Counter 4; Effects: Trigger a random ally. Lose 1 Scrap
+item	thing on the board		Portable Workbench			Stats: Scrap 1; Effects: While active, add +3 Attack to all Junk in your hand
+item	thing on the board		Heartforge			Stats: Scrap 1; Effects: When an ally is healed, apply equal Spice
+item	thing on the board		Kobonker			Stats: Scrap 1 | Attack 3; Effects: Trigger against anything that is hit with Snow
+item	thing on the board		Plinker			Stats: Scrap 5 | Attack 2 | Counter 1; Effects: Lose 1 Scrap
+item	thing on the board		Shroominator			Stats: Scrap 3; Effects: Whenever anything is Shroom'd, double the amount and lose 1 Scrap
+item	thing on the board		Krono			Stats: Scrap 1; Effects: While active, add x1 Frenzy to Crown'd allies in the row
+item	thing on the board		Bling Bank			Stats: Scrap 1; Effects: When an enemy is killed, gain 4 Bling
+item	thing on the board		Shroomine			Stats: Scrap 1; Effects: When hit, apply 4 Shrrom to the attacker
+item	thing on the board		Woodhead			Stats: Scrap 1; Effects: *Does nothing, but will take a hit for you :)*
+item	thing on the board		Spice Sparklers			Stats: Scrap 1; Effects: While active, add +2 Attack to items in your hand
+item	thing on the board		Gachapomper			Stats: Scrap 1; Effects: While active, add Barrage to allies in the row
+item	thing on the board		I.C.G.M.			Stats: Scrap 4 | Attack 10 | Counter 13; Effects: Trigger multiple times equal to Scrap. Destroy self
+item	thing on the board		Junkhead			Stats: Scrap 3; Effects: Trash 1 when hit
+item	thing on the board		Pepper Flag			Stats: Scrap 1; Effects: While active, all allies retain Spice
+item	thing on the board		Blundertank			Stats: Scrap 1 | Attack 5; Effects: Trigger when Junk is destroyed
+item	thing on the board		Mega Mimik			Stats: Scrap 3 | Attack 5; Effects: Trigger when an ally attacks. Lose 1 Scrap
+item	thing on the board		Mimik			Stats: Scrap 1 | Attack 2; Effects: Trigger when an ally in the row attacks
+item	thing on the board		Bombarder			Stats: Scrap 1 | Attack 0; Effects: Trigger against anything that is hit with Bom
+item	thing on the board		Fungo Blaster			Stats: Scrap 1; Effects: When a Shroom'd enemy dies, apply their Shroom to a random enemy
+item	thing on the board		Bitebox			Stats: Scrap 1; Effects: When hit, deal equal damage to the attacker
+character	enemy		Winter Worm			Stats: Health 10 | Attack 8 | Counter 6; Effects: When hit, reduce Attack by 1
+character	enemy		Pepper Witch			Stats: Health 8 | Attack 1 | Counter 3; Effects: When hit, apply 2 Spice to allies in the row
+character	enemy		Grog			Stats: Health 12 | Attack 6 | Counter 8; Effects: When hit, count down Counter by 1
+character	enemy		Jab Joat			Stats: Health 10 | Attack 1 | Counter 3 | Frenzy x2; Effects:
+character	enemy		Spuncher			Stats: Health 15 | Attack 3 | Counter 3
+character	enemy		Moko Head			Stats: Scrap 1 | Attack | Counter; Effects: When destroyed, apply 5 Spice to all allies
+character	enemy		Frost Muncher			Stats: Health 30 | Attack 4 | Counter 6; Effects: Destroy the right-most card in your hand
+character	enemy		Frostinger			Stats: Health 8 | Attack 1 | Counter 3; Effects: Apply 1 Frost
+character	enemy		Grumps			Stats: Health 9 | Attack 10 | Counter 8; Effects: When hit, reduce the attacker's Attack by 1
+character	enemy		Grizzle			Stats: Health 16 | Attack 4 | Counter 5 | ResistSnow; Effects: Apply 3 Snow
+character	enemy		Boozle			Stats: Health 14 | Attack 2 | Counter 2; Effects: Apply 1 Snow. Wild
+character	enemy		Bulbhead			Stats: Health 8 | Attack 0 | Counter 5; Effects: Apply 2 Shroom. Barrage
+character	enemy		Puffball			Stats: Health 2 | Attack 0; Effects: Apply 2 Shroom. Trigger against the target when an ally attacks
+character	enemy		The Ringer			Stats: Health 15 | Attack 5 | Counter 5 | ResistSnow; Effects: When hit, apply 2 Frost to a random enemy
+character	enemy		Big Peng			Stats: Health 10 | Attack 1 | Counter 4; Effects: Gain +1 Attack when an ally is killed
+character	enemy		Grouchy			Stats: Health 5 | Attack 2 | Counter 4; Effects: While damaged, Attack is increased by 2
+character	enemy		Ice Lantern			Stats: Scrap 1; Effects: While active, add +2 Attack to all allies
+character	enemy		Spike Wall			Stats: Scrap 3 | Attack 3; Effects: Frontline. Smackback
+character	enemy		Frost Guardian			Phase 1 (Default): Stats: Health 60 | Attack 0 | Counter 4 | ResistSnow Effects: When Health lost, add equal Attack to self and allies; Phase 2: Stats: Health 999 | Attack 2 | Counter 2 | ResistSnow Effects: When an ally is killed, lose half Health and gain +2 Attack; ||Notes||: ||Phase one only shows if you haven't beaten the Frost Guardian before. After defeating it, your current leader will become the first Phase|
+character	enemy		Snow Gobbler			Stats: Health 8 | Attack 1 | Counter 5; Effects: Whenever anything is Snow'd, gain +2 Attack
+character	enemy		Ooba Bear			Stats: Health 6 | Attack 4 | Counter 3; Effects: When hit, apply 2 Snow to the attacker
+character	enemy		Bam			Stats: Health 16 | Attack 6 | Counter 6 | ResistSnow; Effects: Wild
+character	enemy		Pygmy			Stats: Health 5 | Attack 0 | Counter 2; Effects: Apply 1 Demonize. Barrage
+character	enemy		Veiled Lady			Stats: Health 15 | Attack 0 | Counter 3 | ResistSnow; Effects: Apply 3 Shroom
+character	enemy		Ice Forge			Stats: Scrap 2; Effects: While active, add +2 Attack to all allies and -2 Attack to all enemies
+character	enemy		Grink			Stats: Health 8 | Attack 1 | Counter 2; Effects: Apply 2 Frost
+character	enemy		Marrow			Stats: Health 14 | Attack 2 | Counter 4; Effects: While active, add 2 <&Teeth> to all allies
+character	enemy		Pecan			Stats: Health 2 | Attack 4 | Counter 4 | Shell 2; Effects: Gain 2 Shell
+character	enemy		Maw Jaw			Stats: Health 30 | Attack 5 | Reaction | Counter 4; Effects: Trigger when hit
+character	enemy		Gogong			Stats: Health 5 | Attack 2; Effects: Smackback
+character	enemy		Bamboozle			Stats: Health 18 | Attack 3 | Counter 5 | ResistSnow; Effects: Hits all enemies; Notes: After defeat, it will split into Bam and Boozle
+character	enemy		Warthog			Stats: Health 18 | Attack 5 | Counter 5; Effects: Wild. Smackback.
+character	enemy		Krunker			Phase 1: Stats: Scrap 8 | Attack 8 | Counter 3 Effects: Backline. Bombard.; Phase 2: Stats: Health 50 | Attack 3 | Counter 2 Effects: Backline. Bombard.
+character	enemy		Snowbo			Stats: Health 4 | Attack 1 | Counter 2; Effects: Aimless
+character	enemy		King Moko			Stats: Health 80 | Attack 10 | Counter 7 | Frenzy x5 | ResistSnow; Effects: When hit, apply 3 Spice to everyone in the battle
+character	enemy		Gobling			Stats: Health 6 | Counter 4; Effects: Escape from the battle. Drop 4 Bling when hit
+character	enemy		Rockhog			Stats: Health 7 | Attack 4 | Counter 6; Effects: While active, add x1 Frenzy to all allies
+character	enemy		Berry Witch			Stats: Health 6 | Attack 2 | Counter 4; Effects: Restore 2 Health to all allies
+character	enemy		Numskull			Stats: Health 20 | Attack 6 | Counter 4 | Block 12 | ResistSnow; Effects: While active, add Hogheaded to all enemies
+character	enemy		Krawler			Stats: Health 10 | Attack 4 | Counter 3; Effects: When hit, apply 2 Block to a random ally
+character	enemy		Earth Berry			Stats: Health 6 | Attack 0 | Counter 3; Effects: Deal damage equal to Health
+character	enemy		Burster			Stats: Health 10 | Attack 1 | Counter 4 | ResistSnow; Effects: Apply 2 Haze
+character	enemy		Conker			Stats: Health 2 | Attack 2 | Counter 5 | Shell 10; Effects: Deal additional damage equal to Shell
+character	enemy		Snowbirb			Stats: Health 4 | Attack 1 | Counter 3; Effects: Apply 4 Snow. Longshot
+character	enemy		Hog			Stats: Health 1 | Attack 1 | Counter 2; Effects: Wild
+character	enemy		Plum			Stats: Health 15 | Attack 2 | Counter 3; Effects: Restore 4 Health to all allies
+character	enemy		Smog			Stats: Health 10 | Attack 5 | Counter 6; Effects: While active, add Aimless to all enemies
+character	enemy		Bumbo			Stats: Health 15 | Attack 3 | Counter 4 | ResistSnow; Effects: Apply 2 Snow Barrage
+character	enemy		Gok			Stats: Health 18 | Attack 5 | Counter 5; Effects: When hit, apply 1 Demonize to the attacker
+character	enemy		Pengoon			Stats: Health 2 | Attack 1 | Counter 2
+character	enemy		Frost Jailer			Stats: Health 90 | Attack 5 | Counter 5; Effects: While active, add Unmovable to all enemies
+character	enemy		The Snow Knight			Stats: Health 10 | Attack 1 | Counter 2; Effects: Whenever anything is Snow'd, gain +1 Attack
+character	enemy		Paw Paw			Stats: Health 10 | Attack 1 | Counter 3; Effects: When hit, gain 2 Teeth
+character	enemy		Minimoko			Stats: Health 6 | Attack 1 | Counter 2; Effects: Gain +1 Attack
+character	enemy		Popshroom			Stats: Health 6 | Attack 0 | Counter 4; Effects: Apply 4 Shroom. Destroy self
+character	enemy		Frost Junker			Stats: Health 30 | Attack 1 | Counter 2; Effects: When a card is destroyed, gain +1 Attack
+character	enemy		Bolgo			Stats: Health 20 | Attack 5 | Counter 3 | Shell 10; Effects: When hit, gain +1 Attack
+character	enemy		Frost Bomber			Stats: Health 60 | Attack 5 | Counter 4 | ResistSnow; Effects: Barrage
+character	enemy		Razor			Stats: Health 50 | Attack 3 | Counter 3 | ResistSnow; Effects: Wild
+character	enemy		Bigfoot			Stats: Health 12 | Attack 5 | Counter 4; Effects: Barrage
+character	enemy		Krab			Stats: Health 5 | Attack 8 | Counter 5 | Block 3
+character	enemy		Chungoon			Stats: Health 6 | Attack 1 | Counter 3; Effects: When hit, gain +1 Attack
+character	enemy		Truffle			Stats: Health 110 | Attack 4 | Counter 4; Effects: Split when 10 Health lost
+character	enemy		Shrootles			Stats: Health 8 | Attack 0 | Counter 3 | Frenzy x3; Effects: Apply 1 Shroom. Aimless
+character	enemy		Bigloo			Stats: Health 30 | Attack 5 | Counter 4 | ResistSnow; Effects: Apply 2 Snow. Barrage
+character	enemy		Frost Crusher			Stats: Health 90 | Attack 2 | Counter 2; Effects: Gain +2 Attack
+character	enemy		Prickle			Stats: Health 5 | Counter 3 | Teeth 2; Effects: Gain 2 Teeth
+character	enemy		Queen Globerry			Stats: Health 15 | Attack 0 | Counter 5 | ResistSnow; Effects: Deal additional damage equal to Health
+character	enemy		Shell Witch			Stats: Health 6 | Attack 2 | Counter 3; Effects: Apply 2 Shell to all allies
+character	enemy		Shroom Gobbler			Stats: Health 14 | Attack 2 | Counter 5; Effects: Whenever anything takes damage from Shroom, gain +1 Attack
+character	enemy		Wild Snoolf			Stats: Health 4 | Attack 1 | Counter 3; Effects: Apply 2 Snow
+character	enemy		Willow			Stats: Health 16 | Attack 0 | Counter 5; Effects: Apply 5 Overburn
+character	enemy		Tentickle			Stats: Health 8 | Attack 5 | Counter 5; Effects: When hit, apply 1 Ink to the attacker
+character	enemy		Muttonhead			Stats: Health 30 | Attack 4 | Counter 3; Effects: When Snow'd. apply 1 Demonize to all enemies
+character	enemy		Woolly Drek			Stats: Health 28 | Attack 3 | Counter 5 | ResistSnow; Effects: Eat and Absorb a random ally; Absorb: Take Health, Attack, effects and status effects.
+character	enemy		Bombarder (Enemy)			Stats: Scrap 3 | Attack 0 | Counter 4; Effects: Apply 2 Bom. Hits all enemies
+character	enemy		Waddlegoons			Stats: Health 9 | Attack 1 | Counter 3 | Frenzy x3
+character	enemy		Infernoko			Phase 1: Stats: Health 16 | Attack 1 | Counter 4 | ResistSnow Effects: When an ally is killed, gain their Attack; Phase 2: Stats: Health 30 | Attack 2 | Counter 2 | ResistSnow Effects: Gain +1 Attack
+character	enemy		Frost Lancer			Stats: Health 60 | Attack 7 | Counter 6 | ResistSnow; Effects: Aimless
+character	enemy		Makoko			Stats: Health 8 | Attack 0 | Counter 1; Effects: Gain +1 Attack
+character	enemy		Gromble			Stats: Health 12 | Attack 2 | Counter 2
+character	enemy		Porkypine			Stats: Health 6 | Attack 2 | Counter 4; Effects: Barrage
+character	enemy		Baby Snowbo			Stats: Health 1 | Attack 1 | Counter 2
+town			Tribe Hall			Unlocks: Snowdwellers - Unlocked by default Shademancers - Kill 100 enemies Clunkmasters - Deal 1000 damage; Snowdwellers: Starting Deck of 3 Scrappy Swords, 2 Snow Sticks, 1 Sun Rod, 1 Flamewater, 1 Woodhead, as well as the hero and their pet. A collection of clans who banded together in the town of Snowdwell to lead the battle against the Wildfrost. Mastering the elements is key to their strategy in battle, using s
+town			Challenge Shrine			Unlocks: Lone Survivor - Frog Charm - Win a battle with just your Leader remaining Snowball Fight - Pengu Charm - Stack 15 Snow on a single target Big Hitter - Moose Charm - Deal 50 damage in a single hit Bigger Hitter - Durian Charm - Deal 100 damage in a single hit Tough Nut - Peppernut Charm - Stack 50 Shell on a single target Ritual - Lamb Charm - Sacrifice 5 allies in a single battle Toxic - Truffle Charm - Stac
+town			Hot Spring			Construction: Challenge requirement: Gain 50 Bling from a single battle; Unlocks: Snobble - Equip 10 Charms Jumbo - Deal 10 damage to your own team Tiny Tyko - Achieve a 4x kill combo Bombom - Use Smackback to kill 20 enemies Van Jun - Summon 50 Allies Alloy - Add 10 Scrap to Clunkers
+town			Daily Voyage			Good Modifiers: * Boosted Leader - Your leader has better stats * Helping Hand - Start with a random companion instead of a pet * Parting Gift - Start with some random items; Bad Modifiers: * Bad starting cards - Add 1-2 Junk to your starting inventory * Bad starting charms - Add Weakness Charm or Bread Charm to 2 of your starting Items or Clunkers * Remove starting cards - Removes 1-2 Companions, Items or Clunkers f
+town			Frostoscope			Construction: Challenge requirement: Beat the Eye of the Storm
+town			Pet House			Unlocks: Snoof - Unlocked by default Booshu - Recall 3 Companions Loki - Kill 3 Demonize'd enemies Sneezle - Buy 5 discounted Items Spike - Kill 10 enemies with Teeth Lil' Gazi - Achieve a 6x kill combo
+town			Inventor's Hut			Construction: Challenge requirement: Hit the Redraw Bell 10 times; Unlocks: Slapcrackers - Achieve a 3x kill combo Kobonker - Add 3 Clunkers to your deck Grabber - Kill 20 enemies with Items Scrap Pile - Block 10 hits with Clunkers Mega Mimik - Apply 60 Shell Krono - Buy 10 Crown
+town			Icebreaker Cabin			Construction: Challenge requirement: Spend 500 Bling; Unlocks: Shade Sculptor - Gain 50 Bling fro a Single battle Charm Merchant - Kill 15 Enemies with Shroom Gnome Traveller - Feed the Muncher 5 Times
+effect			Keywords			Absorb: Take Health, Attack, effects and status effects.; Aimless: Hit a random target in the opposing row. When applied by another card in play, it will override Barrage.; Barrage: Hits all targets in the opposing row.; Consume: The card is destroyed after use.; Critical: Doubles the effect when the card is the rightmost card in the player's hand.; Draw X: The player draws the number of cards equal to X. Shuffles th
+effect			Bling			Earning Bling: Players can earn Bling in several ways. The most common way to earn Bling is by defeating Enemies in battles. Each enemy drops a small amount of coins when defeated. This amount varies, but appears to be up to 10 Bling. Achieving combo kills is a second way to collect Bling. When the player kills more than a single enemy in a turn, each additional kill rewards 5 Bling multiplied by a rolling total of a
+effect			Crowns			Crowns are items that can be given to any card to have it deploy with the leader at the start of a battle. They may be applied or removed at any time before a battle starts from the inventory. If added or removed after a battle starts, the change will for the following battles. Crowns are purchased from The Woolly Snail. They cost 80 Bling, though only one is sold at each shop. Another crown may be purchased for anot
+effect			Map			Frozen Travellers: Lets you choose 1 of 3 randomly selected Companions to add to your deck.; Treasure Chest: Lets you choose 1 of 3 randomly selected Items or Clunkers; Large Treasure Chest: Lets you choose 1 of 4 randomly selected Items or Clunkers. ||Only appears if the player has the Titan Bell active.||; Blingsnail Cave: Gives 40-80 gold; Charm Dispenser: Gives the player a random charm; Gnome Traveller: Displays
+effect			Stats			Stats are the primary attributes cards have - indicated through a variety of icons on the cards __Primary Stats__ Health Health - The amount of damage a card can take. Companions are temporarily injured when health reaches 0. A run ends if leader's health reaches 0. Scrap Scrap - An alternative to health. Scrap counts down by 1 when taking damage. The amount of damage dealt is irrelevant, so long as it was 1 or more.
+run	fight		The Globerries			Wave 1: * Earth Berry, Berry Witch; Wave 2: * Earth Berry, Earth Berry, Porkypine * Earth Berry, Earth Berry, Snowbirb; Miniboss Wave: * Queen Globerry, Berry Witch
+run	fight		The Toothy Shades			Wave 1: * Marrow, Smog, Gromble; Wave 2: * Paw Paw, Paw Paw; Miniboss Wave: * Maw Jaw, Smog, Gromble * Maw Jaw, Smog, Paw Paw
+run	fight		The Woolly Drek			Wave 1: * Woolly Drek, Bigfoot, Gromble; Wave 2: * Bigfoot, Gromble, Gromble; Miniboss Wave: * Bigloo, Bigfoot, Paw Paw, Gromble
+run	fight		The Wild Hogs			Wave 1: * Warthog, Hog, Hog, Hog; Wave 2: * Warthog, Hog, Hog, Rockhog; Miniboss Wave: * Razor, Warthog, Hog, Hog, Hog, Hog
+run	fight		The Frost Shades			Wave 1: * Frostinger, Porkypine, Mimik * Porkypine, Frostinger, Mimik; Wave 2: * Frostinger, Gobling, Mimik, Ice Lantern; Miniboss Wave: * The Ringer, Frostinger, Porkypine * The Ringer, Porkypine, Frostinger * The Ringer, Frostinger, Snowbirb
+run	fight		Heart Of The Storm			Mechanics: The Heart of the Storm fight starts with 6 enemies and has no additional waves. The order of these enemies is always the same, up to swapping the rows. This order is Frost Jailer, Frost Lancer, Frost Junker, and Frost Crusher, Frost Bomber, Frost Muncher. The mechanic unique to this fight is the Unmovable debuff, which is added to player cards on the board while Frost Jailer is alive.; Row A: Frost Jailer
+run	fight		The Pengoons			Wave 1: * Chungoon, Wild Snoolf, Pengoon * Gogong, Wild Snoolf, Pengoon * Chungoon, Pengoon, Pengoon * Gogong, Pengoon, Pengoon * Naked Gnome, Pengoon, Pengoon; Wave 2: * Waddlegoons; Miniboss Wave: * Pengoon, Pengoon, Big Peng, Pengoon, Pengoon
+run	fight		The Noxious Shrooms			Wave 1: * Shrootles, Bulbhead * Popshroom, Popshroom * Popshroom, Shrootles * Puffball, Shrootles * Popshroom, Bulbhead; Wave 2: * Shroom Gobbler, Bulbhead, Puffball * Shroom Gobbler, Popshroom, Puffball * Shroom Gobbler, Shrootles, Puffball; Miniboss Wave: * Shrootles, Veiled Lady * Bulbhead, Veiled Lady
+run	fight		The Snowbo Squad			Wave 1: * Grouchy, Grouchy * Snowbo, Wild Snoolf * Snowbo, Wild Snoolf, Baby Snowbo * Snowbo, Snowbo * Grouchy, Wild Snoolf * Grouchy, Wild Snoolf, Naked Gnome * Gogong, Wild Snoolf * Gogong, Snowbo; Wave 2: * Winter Worm; Miniboss Wave: * The Snow Knight, Baby Snowbo * The Snow Knight, Snowbo
+run	fight		Bamboozle Fight			Wave 1: * Bamboozle, Winter Worm, Snowbo * Bamboozle, Winter Worm, Baby Snowbo; Wave 2: * Winter Worm, Snowbo * Snowbo, Snowbo * Baby Snowbo, Grouchy * Snowbo, Wild Snoolf
+run	fight		Krunker Fight			Wave 1: * Krunker, Spike Wall, Grink * Krunker, Spuncher, Grink * Krunker, Spuncher, Spike Wall; Wave 2: * Spuncher, Spike Wall * Spike Wall, Ice Forge * Spuncher, Spuncher * Spuncher, Grink * Ice Forge, Grink; Wave 3: * Spike Wall, Ice Forge, Grink * Spuncher, Ice Forge, Grink
+run	fight		The Spice Mokos			Wave 1: * Grog, Makoko * Grumps, Grog * Grumps, Makoko; Wave 2: * Grog, Makoko, Makoko * Pepper Witch, Makoko, Makoko * Makoko, Pepper Witch, Pepper Witch * Grog, Moko Head, Makoko * Grumps, Pepper Witch, Pepper Witch; Miniboss Wave: * King Moko, Makoko, Pepper Witch
+run	fight		Eye Of The Storm			Phase 1: When the player first encounters the Eye of the Storm, they will fight the Frost Guardian. When the player beats them, the Emperor Shade will corrupt the player's leader and deck. This will make them the new first phase of the boss fight, and the cards that will fight alongside them will resemble the deck the player had. This makes the fight difficult to account for as it will change after every "victory?" r
+run	fight		The Snowland Bears			Wave 1: * Ooba Bear, Snow Gobbler; Wave 2: * Frostinger, Porkypine, Snow Gobbler * Frostinger, Porkypine, Ooba Bear; Miniboss Wave: * Bumbo, Snow Gobbler
+run	fight		The Demonhorn Goats			Wave 1: * Jab Joat, Jab Joat, Gok; Wave 2: * Gok, Pygmy, Jab Joat * Gok, Jab Joat, Pygmy; Miniboss Wave: * Muttonhead, Jab Joat, Porkypine
+run	fight		The Ice Krabs			Wave 1: * Krab, Burster, Burster; Wave 2: * Krawler, Krab, Burster; Miniboss Wave: * Numskull, Krawler, Burster, Burster * Numskull, Krab, Burster, Burster * Numskull, Krab, Krawler, Burster
+run	fight		Truffle Fight			Wave 1: * Shrootles, Shroom Gobbler, Truffle * Shroom Gobbler, Popshroom, Truffle; Wave 2: * Shrootles, Puffball; Wave 3: * Shroom Gobbler, Popshroom
+run	fight		The Shelled Husks			Wave 1: * Conker, Shell Witch, Shell Witch * Conker, Shell Witch, Pecan; Wave 2: * Pecan, Conker, Shell Witch * Conker, Prickle, Shell Witch; Miniboss Wave: * Bolgo, Pecan, Shell Witch * Bolgo, Conker, Shell Witch
+run	fight		Infernoko Fight			Wave 1: * Minimoko, Porkypine, Infernoko; Wave 2: * Frostinger, Minimoko

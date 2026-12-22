@@ -1,0 +1,1707 @@
+# Darkest Dungeon
+# Source: github.com/fenix473/DarkestDungeon_1_FenixDataCrunch (from darkestdungeon.wiki.gg); github.com/bluefireF5ran/dd-team-builder (trinkets, quirks); town and run in short from general knowledge of the game
+kind	side	who	name	from	on	does
+character	hero	Abomination	basics			life 26, speed 7, dodge 7.5, damage 6-11
+character	hero	Antiquarian	basics			life 17, speed 5, dodge 10, damage 3-5
+character	hero	Arbalest	basics			life 27, speed 3, dodge 0, damage 4-8
+character	hero	Bounty Hunter	basics			life 25, speed 5, dodge 5, damage 5-10
+character	hero	Crusader	basics			life 33, speed 1, dodge 5, damage 6-12
+character	hero	Duelist	basics			life 21, speed 6, dodge 5, damage 5-7
+character	hero	Flagellant	basics			life 22, speed 6, dodge 0, damage 3-6
+character	hero	Grave Robber	basics			life 20, speed 8, dodge 10, damage 4-8
+character	hero	Hellion	basics			life 26, speed 4, dodge 10, damage 6-12
+character	hero	Highwayman	basics			life 23, speed 5, dodge 10, damage 5-10
+character	hero	Houndmaster	basics			life 21, speed 5, dodge 10, damage 4-7
+character	hero	Jester	basics			life 19, speed 7, dodge 15, damage 4-7
+character	hero	Leper	basics			life 35, speed 2, dodge 0, damage 8-16
+character	hero	Man-at-Arms	basics			life 31, speed 3, dodge 5, damage 5-9
+character	hero	Musketeer	basics			life 27, speed 3, dodge 0, damage 4-8
+character	hero	Occultist	basics			life 19, speed 6, dodge 10, damage 4-7
+character	hero	Plague Doctor	basics			life 22, speed 7, dodge 0, damage 4-7
+character	hero	Runaway	basics			life 22, speed 5, dodge 5, damage 4-7
+character	hero	Shieldbreaker	basics			life 20, speed 5, dodge 8, damage 5-10
+character	hero	Vestal	basics			life 24, speed 4, dodge 0, damage 4-8
+ability	hero	Abomination	Transform	1234	self	Other Heroes: Stress +8; self: Change to mode: Beast +1 SPD (4 rds); +20% Blight Resist (4 rds); +10% DMG (3 rds); Heal 5 HP; buff/utility
+ability	hero	Abomination	Manacles	23	123	ranged; damage -60%; Stun (90% base)
+ability	hero	Abomination	Beast's Bile	23	2+3	ranged; damage -90%; Blight (100% base) 2 pts/rd for 3 rds; -20% Blight Resist (100% base, 3 rds)
+ability	hero	Abomination	Absolution	1234	self	damage 3; self: Stress -7; heal
+ability	hero	Abomination	Transform	1234	self	Other Heroes: Stress -2; self: Change to mode: Human -4 SPD (4 rds); buff/utility
+ability	hero	Abomination	Rake	12	1+2	damage -50%; self: Rake: +15% DMG (4 rds)
+ability	hero	Abomination	Rage	12	123	damage +0%
+ability	hero	Abomination	Slam	123	12	damage -25%; Knockback 2 (100% base); -10 DODGE (100% base, 4 rds); -2 SPD (100% base, 4 rds); self: Forward 1
+ability	hero	Antiquarian	Nervous Stab	1234	123	melee; damage +0%
+ability	hero	Antiquarian	Festering Vapours	1234	1234	ranged; damage -75%; Blight (100% base) 1 pt/rd for 3 rds; -20% Blight Resist (100% base, 3 rds)
+ability	hero	Antiquarian	Get Down!	1234	self	self: Back 2; +10% Blight Skill Chance; +15 DODGE; +1 SPD; (4 rds); buff/utility
+ability	hero	Antiquarian	Flashpowder	1234	1234	ranged; damage -100%; -10 ACC (100% base, 2 rds); Bypass/Remove Stealth
+ability	hero	Antiquarian	Fortifying Vapours	34	ally 1234	damage 1-1; +10% Bleed Resist ; +10% Blight Resist; (3 rds); heal
+ability	hero	Antiquarian	Invigorating Vapours	34	ally 1+2+3+4	+3 DODGE (3 rds); buff/utility
+ability	hero	Antiquarian	Protect Me	1234	1234	+4 DODGE (4 rds); +10% PROT (4 rds); Mark Target (3 rds); Force Guard by Ally (2 rds)*; buff/utility
+ability	hero	Arbalest	Sniper Shot	34	234	ranged; damage +0%; +50% DMG vs Marked; +9% CRIT vs Marked; more Marked +100%
+ability	hero	Arbalest	Suppressing Fire	34	3+4	ranged; damage -80%; -15 ACC (100% base); -15% CRIT (100% base); (2 rds)
+ability	hero	Arbalest	Sniper's Mark	34	234	ranged; damage -100%; Mark Target (3 rds); -20 DODGE (100% base, 2 rds)
+ability	hero	Arbalest	Bola	34	1+2	ranged; damage -50%; Knockback 1 (75% base)
+ability	hero	Arbalest	Blindfire	1234	1234	ranged; damage -10%; Random Target; self: +3 SPD (4 rds)
+ability	hero	Arbalest	Battlefield Bandage	34	ally 1234	damage 2-3; +20% Healing Received (3 rds); heal
+ability	hero	Arbalest	Rallying Flare	1234	1+2+3+4	Ranged; damage -100%; Bypass/Remove Stealth; Torch +3; Other Heroes:; Clear Stun; Clear Marked Target; Stress -1 (60% chance)
+ability	hero	Bounty Hunter	Collect Bounty	123	12	damage +0%; +90% DMG vs Marked; +15% DMG vs Human; more Marked +90%, Human +35%
+ability	hero	Bounty Hunter	Mark for Death	1234	1234	ranged; damage -100%; Mark Target (3 rds); -10% PROT (100% base, 3 rds); self: +3 SPD (2 rds)
+ability	hero	Bounty Hunter	Come Hither	1234	34	ranged; damage -80%; Mark Target (2 rds); Pull 2 (100% base)
+ability	hero	Bounty Hunter	Uppercut	12	12	damage -67%; Knockback 2 (100% base); Stun (100% base)
+ability	hero	Bounty Hunter	Flashbang	234	234	ranged; damage -100%; Stun (110% base); Shuffle Single (100% base)
+ability	hero	Bounty Hunter	Finish Him	123	123	Melee; damage +0%; +25% DMG vs Stunned; more Stunned +60%
+ability	hero	Bounty Hunter	Caltrops	234	34	ranged; damage -95%; Bleed (100% base) 2 pts/rd for 3 rds; +10% DMG Taken (100% base); -4 SPD (100% base); (3 rds)
+ability	hero	Crusader	Smite	12	12	damage +0%; +15% DMG vs Unholy; more Unholy +35%
+ability	hero	Crusader	Zealous Accusation	12	1+2	ranged; damage -40%
+ability	hero	Crusader	Stunning Blow	12	12	melee; damage -50%; Stun (100% base)
+ability	hero	Crusader	Bulwark of Faith	12	self	Torch +24; self: +20% PROT (1 Battle); Mark Self (1 Battle); buff/utility
+ability	hero	Crusader	Battle Heal	1234	ally 1234	damage 2-3; heal
+ability	hero	Crusader	Holy Lance	34	234	melee; damage +0%; +15% DMG vs Unholy; self: Forward 1; more Unholy +35%
+ability	hero	Crusader	Inspiring Cry	1234	ally 1234	damage 1-1; Stress -5; Torch +5; heal
+ability	hero	Duelist	Anticipation	1234	self	self: Activates Riposte (2 rds) Change to mode: Aggressive; +3% CRT while Riposte active (4 rds); buff/utility
+ability	hero	Duelist	Touché	1234	12	melee; damage +0%; self: Back 1; +40 DODGE until next Dodge (4 rds)
+ability	hero	Duelist	Feint	123	12	melee; damage -50%; -10 ACC vs Marked (110% Base); -20% PROT (110% Base); self: Mark Self (2 rds); Riposte: +25% DMG (4 rds)
+ability	hero	Duelist	Disengage	12	12	melee; damage -50%; self: Back 3; +6 SPD (4 rds); +10 ACC (4 rds); Attacks usable in any position / Attacks can target any position (2 rds); +30 DODGE if in Position 4 (3 rds)
+ability	hero	Duelist	Anticipation	1234	self	self: Activates Riposte (2 rds) Change to mode: Defensive; +3 DODGE while Riposte active (4 rds); buff/utility
+ability	hero	Duelist	Flèche	234	123	melee; damage +25%; self: Forward 2; Mark Self (2 rds)
+ability	hero	Duelist	Coup de Grâce	1234	1234	ranged; damage -60%; Armor Piercing; +100% CRT vs Stunned; self: On Kill: +1 Actions
+ability	hero	Duelist	The Boot	123	12	damage -40%; Stun (100% base); Knockback 1 (110% base); self: Forward 1
+ability	hero	Flagellant	Punish	12	12	Melee; damage 100%; Bleed (100% base) 4 pts/rd for 3 rds; -20% Bleed Resist (100% base, 3 rds)
+ability	hero	Flagellant	Rain of Sorrows	12	3+4	Melee; damage -67%; Bleed (100% base) 3 pts/rd for 3 rds; -20% Bleed Resist (100% base, 3 rds)
+ability	hero	Flagellant	Exsanguinate	12	12	melee; damage 100%; Bleed (100% base); 5 pts/rd for 3 rds; self: Heal 35% max HP; -25% Healing Skills; -25% Healing Received; -3 SPD; (3 rds)
+ability	hero	Flagellant	Reclaim	1234	ally 1234	damage 2 pts/rd for 2 rds; self: Bleed (120% base); 3 pts/rd for 3 rds; heal
+ability	hero	Flagellant	Redeem	1234	ally 1234	damage 33% max HP; self: Heal 35% max HP; -25% Healing Skills; -25% Healing Received; -3 SPD; (3 rds); heal
+ability	hero	Flagellant	Endure	1234	ally 1234	-10 Stress; self: +10 Stress; +1 SPD (4 rds); buff/utility
+ability	hero	Flagellant	Suffer	1234	1234	Clear Marked Target; Transfer Blight/Bleed; self: Mark Self (2 rds); Receive Blight/Bleed; -20% Stress (4 rds); +6% Death Blow Resist (4 rds); buff/utility
+ability	hero	Grave Robber	Pick to the Face	123	12	melee; damage -15%; Armor Piercing
+ability	hero	Grave Robber	Lunge	34	123	meele; damage +40%; +20% DMG vs Blighted; self: Forward 2
+ability	hero	Grave Robber	Flashing Daggers	234	2+3	ranged; damage -33%; -20% Bleed Resist (100% base, 3 rds)
+ability	hero	Grave Robber	Shadow Fade	12	self	meele; self: Back 2; Stealth (2 rds); +80% DMG (2 rds); +4% CRIT (2 rds); +10 DODGE (4 rds); buff/utility
+ability	hero	Grave Robber	Thrown Dagger	234	234	ranged; damage -10%; +25% DMG vs Marked; +20% DMG vs Blighted; self: +5 ACC (4 rds); more Marked +40%
+ability	hero	Grave Robber	Poison Dart	234	1234	ranged; damage -60%; Blight (100% base) 2 pts/rd for 4 rds; -20% Blight Resist (100% base, 3 rds)
+ability	hero	Grave Robber	Toxin Trickery	1234	self	damage -; self: Cure Blight/Bleed; +9 DODGE; +2 SPD; (1 Battle); buff/utility
+ability	hero	Hellion	Wicked Hack	12	12	melee; damage +0%
+ability	hero	Hellion	Iron Swan	1	4	damage +0%
+ability	hero	Hellion	Barbaric YAWP!	12	1+2	melee; damage -100%; Stun (110% base); self: -20% DMG; -3 SPD; (3 rds)
+ability	hero	Hellion	If It Bleeds	123	23	melee; damage -35%; Bleed (100% base); 2 pts/rd for 3 rds
+ability	hero	Hellion	Breakthrough	234	1+2+3	melee; damage -50%; self: Forward 1; -10% DMG; -1 SPD; (3 rds)
+ability	hero	Hellion	Adrenaline Rush	1234	self	damage 1; self: Cure Blight/Bleed; +5 ACC; +20% DMG; (4 rds); heal
+ability	hero	Hellion	Bleed Out	1	1	melee; damage +20%; Bleed (100% base); 3 pts/rd for 3 rds; self: -20% DMG; -3 SPD; (3 rds)
+ability	hero	Highwayman	Wicked Slice	123	12	melee; damage +15%
+ability	hero	Highwayman	Pistol Shot	234	234	ranged; damage -15%; +25% DMG vs Marked; more Marked +50%
+ability	hero	Highwayman	Point Blank Shot	1	1	ranged; damage +50%; Knockback 1 (100% base); self: Back 1
+ability	hero	Highwayman	Grapeshot Blast	23	1+2+3	ranged; damage -50%; +4% Crits Received (100% base, 3 rds)
+ability	hero	Highwayman	Tracking Shot	1234	234	ranged; damage -80%; Bypass/Remove Stealth; self: +6 ACC; +4% CRIT; +12% DMG; (1 Battle)
+ability	hero	Highwayman	Duelist's Advance	234	123	damage -20%; self: Forward 1; Activates Riposte (3 rds); Riposte: -40% DMG (3 rds)
+ability	hero	Highwayman	Open Vein	123	12	melee; damage -15%; Bleed (100% base) 2 pts/rd for 3 rds; -20% Bleed Resist (100% base); -1 SPD (100% base); (3 rds)
+ability	hero	Houndmaster	Hound's Rush	234	1234	ranged; damage +0%; Bleed (100% base); 1 pts/rd for 3 rds; +15% DMG vs Beast; +60% DMG vs Marked; more Beast +35%, Marked +100%
+ability	hero	Houndmaster	Hound's Harry	1234	1+2+3+4	ranged; damage -75%; Bleed (110% base); 1 pts/rd for 3 rds
+ability	hero	Houndmaster	Target Whistle	1234	1234	ranged; damage -100%; Mark Target (3 rds); -20% PROT (130% base, 4 rds)
+ability	hero	Houndmaster	Cry Havoc	34	ally 1+2+3+4	Stress -2 (66% base); buff/utility
+ability	hero	Houndmaster	Guard Dog	1234	ally 1234	Guard Ally (2 rds); self: +10 DODGE (3 rds); buff/utility
+ability	hero	Houndmaster	Lick Wounds	234	self	damage 4; heal
+ability	hero	Houndmaster	Blackjack	12	123	melee; damage -65%; Stun (110% base)
+ability	hero	Jester	Dirk Stab	1234	123	melee; damage +0%; self: Forward 1; Bypass Guard; Finale: +30% DMG (8 rds)
+ability	hero	Jester	Harvest	23	2+3	melee; damage -50%; Bleed (100% base); 2 pts/rd for 3 rds; self: Finale: +30% DMG (8 rds)
+ability	hero	Jester	Finale	12	1234	melee; damage +50%; self: Back 3; -25 DODGE; -3 SPD; +100% Stress; (1 Battle)
+ability	hero	Jester	Solo	34	1+2+3+4	ranged; damage -100%; self: Forward 3; Mark Self (3 rds); +20 DODGE (4 rds); Finale: +75% DMG (8 rds); Finale: +8% CRIT (8 rds)
+ability	hero	Jester	Slice Off	23	23	melee; damage -33%; Bleed (100% base); 3 pts/rd for 3 rds; self: Finale: +30% DMG (8 rds)
+ability	hero	Jester	Battle Ballad	34	ally 1+2+3+4	+5 ACC; +2% CRIT; +2 SPD; (4 rds); self: Finale: +30% DMG (8 rds); Finale: +8% CRIT (8 rds); buff/utility
+ability	hero	Jester	Inspiring Tune	34	ally 1234	Stress -8; -10% Stress; self: Finale: +30% DMG (8 rds); Finale: +8% CRIT (8 rds); buff/utility
+ability	hero	Leper	Chop	12	12	melee; damage +0%
+ability	hero	Leper	Hew	12	1+2	melee; damage -50%
+ability	hero	Leper	Purge	1	1	melee; damage -40%; Knockback 3 (100% base); Clear all Corpses; self: +5 ACC (4 rds)
+ability	hero	Leper	Revenge	1234	self	self: +10 ACC / +25% DMG / +7% CRIT; -10 DODGE / +25% DMG Taken; (1 Battle); buff/utility
+ability	hero	Leper	Withstand	123	self	self: Mark Self / +20% PROT; +30% Blight, Bleed, Debuff, Move Resist; (1 Battle); buff/utility
+ability	hero	Leper	Solemnity	12	self	damage 6; self: Stress -5; heal
+ability	hero	Leper	Intimidate	1	1234	melee; damage -85%; Bypass/Remove Stealth; -20% DMG (100% base); -3 SPD (100% base); (3 rds); self: Mark Self; +2 SPD; (4 rds)
+ability	hero	Man-at-Arms	Crush	12	123	damage +0%
+ability	hero	Man-at-Arms	Rampart	123	12	damage -60%; Knockback 1 (100% base); Stun (100% base); self: Forward 1
+ability	hero	Man-at-Arms	Bellow	1234	1+2+3+4	ranged; damage -100%; -5 DODGE (100% base); -5 SPD (100% base); +5% Crits Received while Marked (100% base); (3 rds)
+ability	hero	Man-at-Arms	Defender	1234	ally 1234	damage -; Guard Ally (3 rds); self: +15% PROT (4 rds); buff/utility
+ability	hero	Man-at-Arms	Retribution	123	123	damage -75%; self: Mark Self (2 rds); Activates Riposte (3 rds); Riposte: -40% DMG (3 rds)
+ability	hero	Man-at-Arms	Command	1234	ally 1+2+3+4	+5 ACC; +4% CRT; +15% DMG while Guarded; (3 rds); buff/utility
+ability	hero	Man-at-Arms	Bolster	1234	ally 1+2+3+4	damage -; +5 DODGE (1 Battle); -10% Stress (1 Battle); buff/utility
+ability	hero	Musketeer	Aimed Shot	34	234	ranged; damage +0%; +50% DMG vs Marked; +9% CRIT vs Marked; more Marked +100%
+ability	hero	Musketeer	Smokescreen	34	3+4	ranged; damage -80%; -15 ACC (100% base, 2 rds); -15% CRIT (100% base, 2 rds)
+ability	hero	Musketeer	Call the Shot	34	234	ranged; damage -100%; Mark Target (3 rds); -20 DODGE (100% base, 2 rds)
+ability	hero	Musketeer	Buckshot	34	1+2	ranged; damage -50%; Knockback 1 (75% base)
+ability	hero	Musketeer	Sidearm	1234	1234	ranged; damage -10%; Random Target; self: +3 SPD
+ability	hero	Musketeer	Patch Up	34	ally 1234	damage 2-3; +20% Healing Received; heal
+ability	hero	Musketeer	Skeet Shot	1234	1+2+3+4	Ranged; damage -100%; Bypass/Remove Stealth; Torch +3; Other Heroes:; Clear Stun; Clear Marked Target; Stress -1 (60% chance)
+ability	hero	Occultist	Sacrifical Stab	123	123	melee; damage +0%; +15% DMG vs Eldritch; more Eldritch +35%
+ability	hero	Occultist	Abyssal Artillery	34	3+4	ranged; damage -33%; +15% DMG vs Eldritch; more Eldritch +25%
+ability	hero	Occultist	Weakening Curse	1234	1234	ranged; damage -75%; -10% DMG (100% base); -10% PROT (100% base); (3 rds)
+ability	hero	Occultist	Wyrd Reconstruction	1234	ally 1234	damage 0-13; Bleed (60% base); 1 pt/rd for 3 rds; heal
+ability	hero	Occultist	Vulnerability Hex	1234	1234	Ranged; damage -90%; Mark Target (3 rds); -15 DODGE (100% base, 3 rds)
+ability	hero	Occultist	Hands from the Abyss	12	123	ranged; damage -50%; Torch -5; Stun (110% base)
+ability	hero	Occultist	Daemon's Pull	234	34	Ranged; damage -50%; Pull 2 (100% base); Clear all Corpses
+ability	hero	Plague Doctor	Noxious Blast	234	12	ranged; damage -80%; Blight (100% base) 5 pts/rd for 3 rds; -5 ACC (100% base, 3 rds)
+ability	hero	Plague Doctor	Plague Grenade	34	3+4	Ranged; damage -90%; Blight (100% base); 4 pts/rd for 3 rds
+ability	hero	Plague Doctor	Blinding Gas	34	3+4	Ranged; damage -100%; Stun (100% base)
+ability	hero	Plague Doctor	Incision	123	12	melee; damage +0%; Bleed (100% base); 2 pts/rd for 3 rds
+ability	hero	Plague Doctor	Battlefield Medicine	34	ally 1234	damage 1-1; Cure Blight/Bleed; self: Cure Blight/Bleed; heal
+ability	hero	Plague Doctor	Emboldening Vapours	1234	ally 1234	+20% DMG; +3 SPD; (1 Battle); buff/utility
+ability	hero	Plague Doctor	Disorienting Blast	234	234	ranged; damage -100%; Shuffle Single (100% base); Stun (100% base); Clear all Corpses
+ability	hero	Runaway	Searing Strike	12	123	melee; damage +0%; Burn 3; +15% DMG vs Burning; more Burning +35%
+ability	hero	Runaway	Firefly	34	234	ranged; damage -75%; Burn 7; Debuff: -50% Burn Decay (100% base, 1 rd); Torch +4
+ability	hero	Runaway	Run and Hide	1234	self	ranged; self: Back 2; Stealth (4 rds); Cannot be Stealthed while in Position 1 or 2; While Stealthed: Heal 2 pts/rd for 2 rds; buff/utility
+ability	hero	Runaway	Ransack	1234	1234	melee; damage -10%; Pull 1 (100% base); +10 ACC while Stealthed; Clear all Corpses; self: Forward 1
+ability	hero	Runaway	Hearthlight	1234	1+2+3+4	ranged; damage -100%; Bypass Stealth; Remove Stealth; Torch +6; self: All Heroes: * +5 ACC * +10% CRIT versus Burning
+ability	hero	Runaway	Controlled Burn	123	123	ranged; damage -100%; Burn 6; Torch +6; Apply Controlled Burn Debuff (2) to enemy rank
+ability	hero	Runaway	Backdraft	123	12	ranged; damage -50%; Bypass Guard; Requires Burning Target; Also Deals Damage to Position Behind Target; On Each Target: +25% DMG per Burn Stack; Copy Burn from 1st Target to 2nd Target; Cure 1st Target Burn
+ability	hero	Shieldbreaker	Pierce	123	1234	damage -10%; Armor Piercing; self: Forward 1
+ability	hero	Shieldbreaker	Puncture	1234	1234	Ranged; damage -50%; Bypass Guard / Break Guard; Can't be Guarded (500% base, 2 rds); Pull 2 (100% base); -1 SPD (100% base, 4 rds); self: Forward 1
+ability	hero	Shieldbreaker	Adder's Kiss	1	12	Melee; damage +0%; Blight (100% base); 3 pts/rd for 3rds; self: Back 1
+ability	hero	Shieldbreaker	Impale	1	1+2+3+4	Ranged; damage -60%; self: Back 1
+ability	hero	Shieldbreaker	Expose	123	123	Melee; damage -40%; Bypass/Remove Stealth; +8% Crits Received (100% base, 3 rds); -4 SPD (100% base, 4 rds); self: Back 1
+ability	hero	Shieldbreaker	Captivate	23	23	Ranged; damage -25%; +40% DMG vs Marked; Blight (100% base) 3 pts/rd for 3 rds; more Marked +60%
+ability	hero	Shieldbreaker	Serpent Sway	123	self	self: Forward 1; 2 Blocks; +1 SPD (4 rds); buff/utility
+ability	hero	Vestal	Mace Bash	12	12	melee; damage +0%; +15% DMG vs Unholy; more Unholy +35%
+ability	hero	Vestal	Judgement	34	1234	ranged; damage -25%; self: Heal 3
+ability	hero	Vestal	Dazzling Light	234	123	ranged; damage -75%; Torch +6; Stun (100% base)
+ability	hero	Vestal	Divine Grace	34	ally 1234	damage 4-5; heal
+ability	hero	Vestal	Divine Comfort	234	ally 1+2+3+4	damage 1-3; heal
+ability	hero	Vestal	Illumination	123	1234	ranged; damage -75%; Bypass/Remove Stealth; Torch +5; -20 DODGE (100% base, 4 rds)
+ability	hero	Vestal	Hand of Light	12	123	ranged; damage -50%; +15% DMG vs Unholy; self: +6 ACC; +25% DMG; (4 rds); more Unholy +35%
+character	enemy	Bone Arbalest	basics			Ruins, Common, Unholy; life 15, speed 5, dodge 5, armour 0
+character	enemy	Bone Courtier	basics			Ruins, Common, Unholy; life 10, speed 8, dodge 12.5, armour 0
+character	enemy	Bone Defender	basics			Ruins, Common, Unholy; life 15, speed 0, dodge 0, armour 25
+character	enemy	Bone Soldier	basics			Ruins, Common, Unholy; life 10, speed 2, dodge 0, armour 15
+character	enemy	Bone Bearer	basics			Ruins, Elite (Veteran/Champion only), Unholy; life 43, speed 7, dodge 34.25, armour 15
+character	enemy	Bone Captain	basics			Ruins, Elite (Veteran/Champion only), Unholy; life 35, speed 0, dodge 0, armour 15
+character	enemy	Bone Spearman	basics			Ruins, Elite (Veteran/Champion only), Unholy; life 15, speed 3, dodge 0, armour 0
+character	enemy	Large Pew	basics			Ruins, Boss / boss fight, Carpentry; life 55, speed 0, dodge 0, armour 0
+character	enemy	Medium Pew	basics			Ruins, Boss / boss fight, Carpentry; life 40, speed 0, dodge 0, armour 0
+character	enemy	Necromancer	basics			Ruins, Boss / boss fight, Unholy; life 105, speed 8, dodge 0, armour 0
+character	enemy	Prophet	basics			Ruins, Boss / boss fight, Unholy; life 105, speed 0, dodge 5, armour 0
+character	enemy	Small Pew	basics			Ruins, Boss / boss fight, Carpentry; life 25, speed 0, dodge 0, armour 0
+character	enemy	Adder	basics			Ruins, Common, Beast; life 45, speed 4, dodge 5, armour 20
+character	enemy	Bone Rabble	basics			Ruins, Common, Unholy; life 8, speed 1, dodge 0, armour 0
+character	enemy	Brigand Bloodletter	basics			Ruins, Common, Human; life 35, speed 1, dodge 0, armour 0
+character	enemy	Brigand Cutthroat	basics			Ruins, Common, Human; life 12, speed 3, dodge 2.5, armour 15
+character	enemy	Brigand Fusilier	basics			Ruins, Common, Human; life 12, speed 6, dodge 7.5, armour 0
+character	enemy	Cultist Acolyte	basics			Ruins, Common, Human; life 13, speed 7, dodge 12.5, armour 0
+character	enemy	Cultist Brawler	basics			Ruins, Common, Human; life 15, speed 5, dodge 0, armour 0
+character	enemy	Gatekeeper	basics			Ruins, Common, Bloodsucker; life 12, speed 5, dodge 21, armour 0
+character	enemy	Madman	basics			Ruins, Common, Human; life 14, speed 9, dodge 20, armour 0
+character	enemy	Maggot	basics			Ruins, Common, Beast; life 6, speed 3, dodge 0, armour 0
+character	enemy	Pliskin	basics			Ruins, Common, Beast; life 12, speed 6, dodge 12, armour 10
+character	enemy	Rattler	basics			Ruins, Common, Beast; life 24, speed 9, dodge 7.5, armour 25
+character	enemy	Spitter	basics			Ruins, Common, Beast; life 7, speed 4, dodge 15, armour 0
+character	enemy	Supplicant	basics			Ruins, Common, Bloodsucker; life 12, speed 1, dodge 0, armour 20
+character	enemy	Sycophant	basics			Ruins, Common, Bloodsucker; life 12, speed 10, dodge 10, armour 0
+character	enemy	Webber	basics			Ruins, Common, Beast; life 7, speed 5, dodge 15, armour 0
+character	enemy	Brigand Hunter	basics			Ruins, Elite (Veteran/Champion only), Human; life 25, speed 8, dodge 31.25, armour 0
+character	enemy	Brigand Raider	basics			Ruins, Elite (Veteran/Champion only), Human; life 25, speed 5, dodge 26.25, armour 25
+character	enemy	Chevalier	basics			Ruins, Elite (Veteran/Champion only), Bloodsucker; life 21, speed 0, dodge 0, armour 30
+character	enemy	Gargoyle	basics			Ruins, Elite (Veteran/Champion only), Unholy; life 7, speed 8, dodge 7.5, armour 33
+character	enemy	Ghoul	basics			Ruins, Elite (Veteran/Champion only), Unholy; life 29, speed 5, dodge 5, armour 33
+character	enemy	Collected Highwayman	basics			Ruins, Boss / boss fight, Eldritch; life 16, speed 3, dodge 7.5, armour 0
+character	enemy	Collected Man-at-Arms	basics			Ruins, Boss / boss fight, Eldritch; life 16, speed 7, dodge 7.5, armour 0
+character	enemy	Collected Vestal	basics			Ruins, Boss / boss fight, Eldritch; life 16, speed 5, dodge 7.5, armour 0
+character	enemy	Pyre	basics			Ruins, Boss / boss fight, Unholy; life 70, speed 0, dodge 0, armour 0
+character	enemy	Shambler	basics			Ruins, Boss / boss fight, Eldritch; life 77, speed 0, dodge 0, armour 33
+character	enemy	Shambler Tentacle	basics			Ruins, Boss / boss fight, Eldritch; life 8, speed 10, dodge 17.5, armour 0
+character	enemy	The Collector	basics			Ruins, Boss / boss fight, Human; life 70, speed 5, dodge 0, armour 0
+character	enemy	The Fanatic	basics			Ruins, Boss / boss fight, Human; life 99, speed 7, dodge 3, armour 15
+character	enemy	Thing From The Stars	basics			Ruins, Boss / boss fight, Eldritch; life 106, speed 2, dodge 5, armour 0
+character	enemy	Ectoplasm	basics			Weald, Common, Eldritch; life 8, speed 1, dodge 0, armour 0
+character	enemy	Fungal Artillery	basics			Weald, Common, Human; life 14, speed 2, dodge 5, armour 15
+character	enemy	Fungal Scratcher	basics			Weald, Common, Human; life 19, speed 0, dodge 0, armour 33
+character	enemy	Large Ectoplasm	basics			Weald, Common, Eldritch; life 35, speed 1, dodge 0, armour 20
+character	enemy	Rabid Gnasher	basics			Weald, Common, Beast; life 10, speed 8, dodge 15, armour 0
+character	enemy	Crone	basics			Weald, Elite (Veteran/Champion only), Human; life 13, speed 8, dodge 20, armour 0
+character	enemy	Hateful Virago	basics			Weald, Elite (Veteran/Champion only), Human; life 55, speed 10, dodge 46.25, armour 7
+character	enemy	Necrotic Fungus	basics			Weald, Elite (Veteran/Champion only), Eldritch; life 33, speed 3, dodge 0, armour 0
+character	enemy	Unclean Giant	basics			Weald, Elite (Veteran/Champion only), Human; life 70, speed 0, dodge 0, armour 0
+character	enemy	Barrel O' Bombs	basics			Weald, Boss / boss fight, Carpentry; life 25, speed 0, dodge 0, armour 0
+character	enemy	Brigand Matchman	basics			Weald, Boss / boss fight, Human; life 8, speed 20, dodge 12.5, armour 0
+character	enemy	Brigand Pounder	basics			Weald, Boss / boss fight, Ironwork; life 76, speed 0, dodge 0, armour 20
+character	enemy	Cauldron	basics			Weald, Boss / boss fight, Crockery; life 100, speed 0, dodge 0, armour 100
+character	enemy	Hag	basics			Weald, Boss / boss fight, Human; life 66, speed 5, dodge 5, armour 0
+character	enemy	Shrieker	basics			Weald, Boss / boss fight, Eldritch; life 75, speed 7, dodge 40, armour 0
+character	enemy	Shrieker's Nest	basics			Weald, Boss / boss fight, Thatchery; life 60, speed 0, dodge 0, armour 0
+character	enemy	Adder	basics			Weald, Common, Beast; life 45, speed 4, dodge 5, armour 20
+character	enemy	Bone Rabble	basics			Weald, Common, Unholy; life 8, speed 1, dodge 0, armour 0
+character	enemy	Brigand Bloodletter	basics			Weald, Common, Human; life 35, speed 1, dodge 0, armour 0
+character	enemy	Brigand Cutthroat	basics			Weald, Common, Human; life 12, speed 3, dodge 2.5, armour 15
+character	enemy	Brigand Fusilier	basics			Weald, Common, Human; life 12, speed 6, dodge 7.5, armour 0
+character	enemy	Cultist Acolyte	basics			Weald, Common, Human; life 13, speed 7, dodge 12.5, armour 0
+character	enemy	Cultist Brawler	basics			Weald, Common, Human; life 15, speed 5, dodge 0, armour 0
+character	enemy	Gatekeeper	basics			Weald, Common, Bloodsucker; life 12, speed 5, dodge 21, armour 0
+character	enemy	Madman	basics			Weald, Common, Human; life 14, speed 9, dodge 20, armour 0
+character	enemy	Maggot	basics			Weald, Common, Beast; life 6, speed 3, dodge 0, armour 0
+character	enemy	Pliskin	basics			Weald, Common, Beast; life 12, speed 6, dodge 12, armour 10
+character	enemy	Rattler	basics			Weald, Common, Beast; life 24, speed 9, dodge 7.5, armour 25
+character	enemy	Spitter	basics			Weald, Common, Beast; life 7, speed 4, dodge 15, armour 0
+character	enemy	Supplicant	basics			Weald, Common, Bloodsucker; life 12, speed 1, dodge 0, armour 20
+character	enemy	Sycophant	basics			Weald, Common, Bloodsucker; life 12, speed 10, dodge 10, armour 0
+character	enemy	Webber	basics			Weald, Common, Beast; life 7, speed 5, dodge 15, armour 0
+character	enemy	Brigand Hunter	basics			Weald, Elite (Veteran/Champion only), Human; life 25, speed 8, dodge 31.25, armour 0
+character	enemy	Brigand Raider	basics			Weald, Elite (Veteran/Champion only), Human; life 25, speed 5, dodge 26.25, armour 25
+character	enemy	Chevalier	basics			Weald, Elite (Veteran/Champion only), Bloodsucker; life 21, speed 0, dodge 0, armour 30
+character	enemy	Gargoyle	basics			Weald, Elite (Veteran/Champion only), Unholy; life 7, speed 8, dodge 7.5, armour 33
+character	enemy	Ghoul	basics			Weald, Elite (Veteran/Champion only), Unholy; life 29, speed 5, dodge 5, armour 33
+character	enemy	Collected Highwayman	basics			Weald, Boss / boss fight, Eldritch; life 16, speed 3, dodge 7.5, armour 0
+character	enemy	Collected Man-at-Arms	basics			Weald, Boss / boss fight, Eldritch; life 16, speed 7, dodge 7.5, armour 0
+character	enemy	Collected Vestal	basics			Weald, Boss / boss fight, Eldritch; life 16, speed 5, dodge 7.5, armour 0
+character	enemy	Pyre	basics			Weald, Boss / boss fight, Unholy; life 70, speed 0, dodge 0, armour 0
+character	enemy	Shambler	basics			Weald, Boss / boss fight, Eldritch; life 77, speed 0, dodge 0, armour 33
+character	enemy	Shambler Tentacle	basics			Weald, Boss / boss fight, Eldritch; life 8, speed 10, dodge 17.5, armour 0
+character	enemy	The Collector	basics			Weald, Boss / boss fight, Human; life 70, speed 5, dodge 0, armour 0
+character	enemy	The Fanatic	basics			Weald, Boss / boss fight, Human; life 99, speed 7, dodge 3, armour 15
+character	enemy	Thing From The Stars	basics			Weald, Boss / boss fight, Eldritch; life 106, speed 2, dodge 5, armour 0
+character	enemy	Carrion Eater	basics			Warrens, Common, Beast; life 9, speed 4, dodge 0, armour 0
+character	enemy	Swine Chopper	basics			Warrens, Common, Beast; life 21, speed 3, dodge 0, armour 15
+character	enemy	Swine Drummer	basics			Warrens, Common, Beast; life 15, speed 7, dodge 0, armour 0
+character	enemy	Swine Slasher	basics			Warrens, Common, Beast; life 8, speed 5, dodge 7.5, armour 25
+character	enemy	Swine Wretch	basics			Warrens, Common, Beast; life 12, speed 8, dodge 12.5, armour 0
+character	enemy	Large Carrion Eater	basics			Warrens, Elite (Veteran/Champion only), Beast; life 33, speed 1, dodge 0, armour 15
+character	enemy	Swine Skiver	basics			Warrens, Elite (Veteran/Champion only), Beast; life 49, speed 9, dodge 31.25, armour 15
+character	enemy	Swinetaur	basics			Warrens, Elite (Veteran/Champion only), Beast; life 45, speed 0, dodge 0, armour 25
+character	enemy	Swine Prince	basics			Warrens, Boss / boss fight, Beast; life 132, speed 0, dodge 0, armour 0
+character	enemy	Wilbur	basics			Warrens, Boss / boss fight, Beast; life 17, speed 20, dodge 15, armour 0
+character	enemy	Adder	basics			Warrens, Common, Beast; life 45, speed 4, dodge 5, armour 20
+character	enemy	Bone Rabble	basics			Warrens, Common, Unholy; life 8, speed 1, dodge 0, armour 0
+character	enemy	Brigand Bloodletter	basics			Warrens, Common, Human; life 35, speed 1, dodge 0, armour 0
+character	enemy	Brigand Cutthroat	basics			Warrens, Common, Human; life 12, speed 3, dodge 2.5, armour 15
+character	enemy	Brigand Fusilier	basics			Warrens, Common, Human; life 12, speed 6, dodge 7.5, armour 0
+character	enemy	Cultist Acolyte	basics			Warrens, Common, Human; life 13, speed 7, dodge 12.5, armour 0
+character	enemy	Cultist Brawler	basics			Warrens, Common, Human; life 15, speed 5, dodge 0, armour 0
+character	enemy	Gatekeeper	basics			Warrens, Common, Bloodsucker; life 12, speed 5, dodge 21, armour 0
+character	enemy	Madman	basics			Warrens, Common, Human; life 14, speed 9, dodge 20, armour 0
+character	enemy	Maggot	basics			Warrens, Common, Beast; life 6, speed 3, dodge 0, armour 0
+character	enemy	Pliskin	basics			Warrens, Common, Beast; life 12, speed 6, dodge 12, armour 10
+character	enemy	Rattler	basics			Warrens, Common, Beast; life 24, speed 9, dodge 7.5, armour 25
+character	enemy	Spitter	basics			Warrens, Common, Beast; life 7, speed 4, dodge 15, armour 0
+character	enemy	Supplicant	basics			Warrens, Common, Bloodsucker; life 12, speed 1, dodge 0, armour 20
+character	enemy	Sycophant	basics			Warrens, Common, Bloodsucker; life 12, speed 10, dodge 10, armour 0
+character	enemy	Webber	basics			Warrens, Common, Beast; life 7, speed 5, dodge 15, armour 0
+character	enemy	Brigand Hunter	basics			Warrens, Elite (Veteran/Champion only), Human; life 25, speed 8, dodge 31.25, armour 0
+character	enemy	Brigand Raider	basics			Warrens, Elite (Veteran/Champion only), Human; life 25, speed 5, dodge 26.25, armour 25
+character	enemy	Chevalier	basics			Warrens, Elite (Veteran/Champion only), Bloodsucker; life 21, speed 0, dodge 0, armour 30
+character	enemy	Gargoyle	basics			Warrens, Elite (Veteran/Champion only), Unholy; life 7, speed 8, dodge 7.5, armour 33
+character	enemy	Ghoul	basics			Warrens, Elite (Veteran/Champion only), Unholy; life 29, speed 5, dodge 5, armour 33
+character	enemy	Collected Highwayman	basics			Warrens, Boss / boss fight, Eldritch; life 16, speed 3, dodge 7.5, armour 0
+character	enemy	Collected Man-at-Arms	basics			Warrens, Boss / boss fight, Eldritch; life 16, speed 7, dodge 7.5, armour 0
+character	enemy	Collected Vestal	basics			Warrens, Boss / boss fight, Eldritch; life 16, speed 5, dodge 7.5, armour 0
+character	enemy	Pyre	basics			Warrens, Boss / boss fight, Unholy; life 70, speed 0, dodge 0, armour 0
+character	enemy	Shambler	basics			Warrens, Boss / boss fight, Eldritch; life 77, speed 0, dodge 0, armour 33
+character	enemy	Shambler Tentacle	basics			Warrens, Boss / boss fight, Eldritch; life 8, speed 10, dodge 17.5, armour 0
+character	enemy	The Collector	basics			Warrens, Boss / boss fight, Human; life 70, speed 5, dodge 0, armour 0
+character	enemy	The Fanatic	basics			Warrens, Boss / boss fight, Human; life 99, speed 7, dodge 3, armour 15
+character	enemy	Thing From The Stars	basics			Warrens, Boss / boss fight, Eldritch; life 106, speed 2, dodge 5, armour 0
+character	enemy	Deep Stinger	basics			Cove, Common, Eldritch; life 10, speed 7, dodge 12.5, armour 0
+character	enemy	Drowned Thrall	basics			Cove, Common, Unholy; life 14, speed 0, dodge 0, armour 0
+character	enemy	Pelagic Grouper	basics			Cove, Common, Eldritch; life 14, speed 6, dodge 5, armour 0
+character	enemy	Pelagic Guardian	basics			Cove, Common, Eldritch; life 25, speed 0, dodge 0, armour 33
+character	enemy	Pelagic Shaman	basics			Cove, Common, Eldritch; life 12, speed 10, dodge 7.5, armour 0
+character	enemy	Sea Maggot	basics			Cove, Common, Eldritch; life 5, speed 5, dodge 0, armour 75
+character	enemy	Squiffy Ghast	basics			Cove, Elite (Veteran/Champion only), Unholy; life 53, speed 8, dodge 32.25, armour 0
+character	enemy	Uca Major	basics			Cove, Elite (Veteran/Champion only), Eldritch; life 42, speed 0, dodge 0, armour 33
+character	enemy	Drowned Anchorman	basics			Cove, Boss / boss fight, Unholy; life 14, speed 0, dodge 0, armour 0
+character	enemy	Drowned Crew	basics			Cove, Boss / boss fight, Unholy; life 100, speed 3, dodge 0, armour 0
+character	enemy	Siren	basics			Cove, Boss / boss fight, Eldritch; life 119, speed 5, dodge 12.5, armour 0
+character	enemy	Adder	basics			Cove, Common, Beast; life 45, speed 4, dodge 5, armour 20
+character	enemy	Bone Rabble	basics			Cove, Common, Unholy; life 8, speed 1, dodge 0, armour 0
+character	enemy	Brigand Bloodletter	basics			Cove, Common, Human; life 35, speed 1, dodge 0, armour 0
+character	enemy	Brigand Cutthroat	basics			Cove, Common, Human; life 12, speed 3, dodge 2.5, armour 15
+character	enemy	Brigand Fusilier	basics			Cove, Common, Human; life 12, speed 6, dodge 7.5, armour 0
+character	enemy	Cultist Acolyte	basics			Cove, Common, Human; life 13, speed 7, dodge 12.5, armour 0
+character	enemy	Cultist Brawler	basics			Cove, Common, Human; life 15, speed 5, dodge 0, armour 0
+character	enemy	Gatekeeper	basics			Cove, Common, Bloodsucker; life 12, speed 5, dodge 21, armour 0
+character	enemy	Madman	basics			Cove, Common, Human; life 14, speed 9, dodge 20, armour 0
+character	enemy	Maggot	basics			Cove, Common, Beast; life 6, speed 3, dodge 0, armour 0
+character	enemy	Pliskin	basics			Cove, Common, Beast; life 12, speed 6, dodge 12, armour 10
+character	enemy	Rattler	basics			Cove, Common, Beast; life 24, speed 9, dodge 7.5, armour 25
+character	enemy	Spitter	basics			Cove, Common, Beast; life 7, speed 4, dodge 15, armour 0
+character	enemy	Supplicant	basics			Cove, Common, Bloodsucker; life 12, speed 1, dodge 0, armour 20
+character	enemy	Sycophant	basics			Cove, Common, Bloodsucker; life 12, speed 10, dodge 10, armour 0
+character	enemy	Webber	basics			Cove, Common, Beast; life 7, speed 5, dodge 15, armour 0
+character	enemy	Brigand Hunter	basics			Cove, Elite (Veteran/Champion only), Human; life 25, speed 8, dodge 31.25, armour 0
+character	enemy	Brigand Raider	basics			Cove, Elite (Veteran/Champion only), Human; life 25, speed 5, dodge 26.25, armour 25
+character	enemy	Chevalier	basics			Cove, Elite (Veteran/Champion only), Bloodsucker; life 21, speed 0, dodge 0, armour 30
+character	enemy	Gargoyle	basics			Cove, Elite (Veteran/Champion only), Unholy; life 7, speed 8, dodge 7.5, armour 33
+character	enemy	Ghoul	basics			Cove, Elite (Veteran/Champion only), Unholy; life 29, speed 5, dodge 5, armour 33
+character	enemy	Collected Highwayman	basics			Cove, Boss / boss fight, Eldritch; life 16, speed 3, dodge 7.5, armour 0
+character	enemy	Collected Man-at-Arms	basics			Cove, Boss / boss fight, Eldritch; life 16, speed 7, dodge 7.5, armour 0
+character	enemy	Collected Vestal	basics			Cove, Boss / boss fight, Eldritch; life 16, speed 5, dodge 7.5, armour 0
+character	enemy	Pyre	basics			Cove, Boss / boss fight, Unholy; life 70, speed 0, dodge 0, armour 0
+character	enemy	Shambler	basics			Cove, Boss / boss fight, Eldritch; life 77, speed 0, dodge 0, armour 33
+character	enemy	Shambler Tentacle	basics			Cove, Boss / boss fight, Eldritch; life 8, speed 10, dodge 17.5, armour 0
+character	enemy	The Collector	basics			Cove, Boss / boss fight, Human; life 70, speed 5, dodge 0, armour 0
+character	enemy	The Fanatic	basics			Cove, Boss / boss fight, Human; life 99, speed 7, dodge 3, armour 15
+character	enemy	Thing From The Stars	basics			Cove, Boss / boss fight, Eldritch; life 106, speed 2, dodge 5, armour 0
+character	enemy	Carrion Eater	basics			Courtyard, Common, Beast; life 9, speed 4, dodge 0, armour 0
+character	enemy	Courtesan	basics			Courtyard, Common, Bloodsucker; life 13, speed 5, dodge 6, armour 0
+character	enemy	Esquire	basics			Courtyard, Common, Bloodsucker; life 16, speed 2, dodge 4, armour 0
+character	enemy	Maggot	basics			Courtyard, Common, Beast; life 6, speed 3, dodge 0, armour 0
+character	enemy	Manservant	basics			Courtyard, Common, Bloodsucker; life 10, speed 9, dodge 16, armour 0
+character	enemy	Spitter	basics			Courtyard, Common, Beast; life 7, speed 4, dodge 15, armour 0
+character	enemy	Webber	basics			Courtyard, Common, Beast; life 7, speed 5, dodge 15, armour 0
+character	enemy	Ghoul	basics			Courtyard, Elite (Veteran/Champion only), Unholy; life 29, speed 5, dodge 5, armour 33
+character	enemy	Large Carrion Eater	basics			Courtyard, Elite (Veteran/Champion only), Beast; life 33, speed 1, dodge 0, armour 15
+character	enemy	Baron	basics			Courtyard, Boss / boss fight, Bloodsucker; life 233, speed 10, dodge 22, armour 10
+character	enemy	Blood Fount	basics			Courtyard, Boss / boss fight, Stonework; life 62, speed 0, dodge 0, armour 40
+character	enemy	Bloodstuffed Body	basics			Courtyard, Boss / boss fight, Bloodbag; life 72, speed 2, dodge 0, armour 0
+character	enemy	Body	basics			Courtyard, Boss / boss fight, Bloodbag; life 55, speed 2, dodge 0, armour 0
+character	enemy	Bulrush	basics			Courtyard, Boss / boss fight, Vegetation; life 100, speed 0, dodge 200, armour 200
+character	enemy	Cattail	basics			Courtyard, Boss / boss fight, Vegetation; life 100, speed 0, dodge 200, armour 200
+character	enemy	Countess	basics			Courtyard, Boss / boss fight, Bloodsucker; life 400, speed 4, dodge 25, armour 30
+character	enemy	Crocodilian	basics			Courtyard, Boss / boss fight, Bloodsucker; life 109, speed 7, dodge 10, armour 10
+character	enemy	Emaciated Body	basics			Courtyard, Boss / boss fight, Bloodbag; life 31, speed 2, dodge 0, armour 0
+character	enemy	Garden Guardian	basics			Courtyard, Boss / boss fight, Stonework; life 246, speed 3, dodge 0, armour 50
+character	enemy	Pulsating Egg	basics			Courtyard, Boss / boss fight, Eldritch; life 0, speed , dodge 0, armour 0
+character	enemy	Stone Shield	basics			Courtyard, Boss / boss fight, Stonework; life 72, speed 0, dodge 0, armour 60
+character	enemy	Viscount	basics			Courtyard, Boss / boss fight, Bloodsucker; life 127, speed 5, dodge 23, armour 0
+character	enemy	Supplicant	basics			Courtyard, Common, Bloodsucker; life 12, speed 1, dodge 0, armour 20
+character	enemy	Sycophant	basics			Courtyard, Common, Bloodsucker; life 12, speed 10, dodge 10, armour 0
+character	enemy	Chevalier	basics			Courtyard, Elite (Veteran/Champion only), Bloodsucker; life 21, speed 0, dodge 0, armour 30
+character	enemy	Crystalline Aberration	basics			Farmstead, Common, Husk; life 5, speed -4, dodge -20, armour 0
+character	enemy	Farmhand	basics			Farmstead, Common, Husk; life 12, speed 2, dodge 8, armour 0
+character	enemy	Foreman	basics			Farmstead, Common, Husk; life 26, speed 3, dodge 0, armour 15
+character	enemy	Plow Horse	basics			Farmstead, Common, Husk; life 20, speed 7, dodge 5, armour 15
+character	enemy	Scarecrow	basics			Farmstead, Common, Husk; life 12, speed 6, dodge 15, armour 0
+character	enemy	Sleeper's Herald	basics			Farmstead, Elite (Veteran/Champion only), Husk; life 7, speed 1, dodge 0, armour 45
+character	enemy	Fracture	basics			Farmstead, Boss / boss fight, Husk; life 115, speed 7, dodge 0, armour 20
+character	enemy	Frozen Farmhand	basics			Farmstead, Boss / boss fight, Husk; life 18, speed 3, dodge 0, armour 35
+character	enemy	Miller	basics			Farmstead, Boss / boss fight, Poor Soul; life 95, speed 6, dodge 5, armour 20
+character	enemy	Antibody	basics			Darkest Dungeon, Common, Eldritch; life 38, speed 6, dodge 28.75, armour 0
+character	enemy	Ascended Brawler	basics			Darkest Dungeon, Common, Human; life 32, speed 7, dodge 23.75, armour 0
+character	enemy	Ascended Witch	basics			Darkest Dungeon, Common, Human; life 27, speed 9, dodge 36.25, armour 0
+character	enemy	Cultist Priest	basics			Darkest Dungeon, Common, Eldritch; life 38, speed 7, dodge 23.75, armour 0
+character	enemy	Defensive Growth	basics			Darkest Dungeon, Common, Eldritch; life 42, speed 10, dodge 13.75, armour 0
+character	enemy	Flesh Hound	basics			Darkest Dungeon, Common, Eldritch; life 34, speed 9, dodge 28.75, armour 0
+character	enemy	Malignant Growth	basics			Darkest Dungeon, Common, Eldritch; life 42, speed 4, dodge 18.75, armour 0
+character	enemy	Polyp	basics			Darkest Dungeon, Common, Eldritch; life 25, speed 12, dodge 33.75, armour 0
+character	enemy	Rapturous Cultist	basics			Darkest Dungeon, Common, Human; life 21, speed 9, dodge 0, armour 0
+character	enemy	Templar Gladiator	basics			Darkest Dungeon, Common, Eldritch; life 137, speed 5, dodge 46.25, armour 0
+character	enemy	Templar Sniper	basics			Darkest Dungeon, Common, Eldritch; life 105, speed 6, dodge 46.25, armour 0
+character	enemy	Ancestor	basics			Darkest Dungeon, Boss / boss fight, Eldritch; life 5, speed 12, dodge 23.75, armour 100
+character	enemy	Ancestor	basics			Darkest Dungeon, Boss / boss fight, Eldritch; life 252, speed 10, dodge 15.75, armour 0
+character	enemy	Gestating Heart	basics			Darkest Dungeon, Boss / boss fight, Eldritch; life 189, speed 2, dodge 23.75, armour 0
+character	enemy	Heart of Darkness	basics			Darkest Dungeon, Boss / boss fight, Cosmic; life 252, speed 10, dodge 23.75, armour 0
+character	enemy	Imperfect Reflection	basics			Darkest Dungeon, Boss / boss fight, Eldritch; life 29, speed 4, dodge 16.75, armour 0
+character	enemy	Mammoth Cyst	basics			Darkest Dungeon, Boss / boss fight, Eldritch; life 158, speed 3, dodge 23.75, armour 25
+character	enemy	Perfect Reflection	basics			Darkest Dungeon, Boss / boss fight, Eldritch; life 36, speed 9, dodge 17.75, armour 0
+character	enemy	Shuffling Horror	basics			Darkest Dungeon, Boss / boss fight, Eldritch; life 162, speed 2, dodge 23.75, armour 33
+character	enemy	Templar Impaler	basics			Darkest Dungeon, Boss / boss fight, Eldritch; life 137, speed 5, dodge 26.25, armour 0
+character	enemy	Templar Warlord	basics			Darkest Dungeon, Boss / boss fight, Eldritch; life 105, speed 6, dodge 28.75, armour 0
+character	enemy	White Cell Stalk	basics			Darkest Dungeon, Boss / boss fight, Eldritch; life 25, speed 8, dodge 38.75, armour 0
+character	enemy	Brigand Vvulf	basics			Hamlet (town event), Boss / boss fight, Human; life 160, speed 4, dodge 20, armour 0
+ability	enemy	Bone Arbalest	Quarrel	34	234	Ranged; damage 3-7, +25% DMG vs Mark
+ability	enemy	Bone Arbalest	Bayonet Jab	12	12	Melee; damage 2-4; self: Back 1
+ability	enemy	Bone Courtier	Tempting Goblet	234	1234	Ranged; damage 2-4; Stress +15
+ability	enemy	Bone Courtier	Knife in The Dark	12	12	Melee; damage 2-4
+ability	enemy	Bone Defender	Axeblade	12	12	Melee; damage 3-5
+ability	enemy	Bone Defender	Dead Weight	12	12	Melee; damage 2-4; 100% Stun; 100% Knockback 1
+ability	enemy	Bone Defender	Clumsy Axeblade	34	12	Melee; damage 2-4; self: Forward 1
+ability	enemy	Bone Soldier	Graveyard Slash	123	123	Melee; damage 3-8
+ability	enemy	Bone Soldier	Graveyard Stumble	4	12	Melee; damage 2-5; self: Forward 1
+ability	enemy	Necromancer	The Flesh Is Willing	1234	1+2	Melee; damage 4-8; summon 1 Skeleton; self: back 1; hits 2.0 targets
+ability	enemy	Necromancer	The Clawing Dead	1234	3+4	Ranged; damage 3-5; summon 1 Skeleton; self: back 1; hits 2.0 targets
+ability	enemy	Necromancer	Six Feet Under	1234	1+2+3+4	Ranged; damage 0; summon 1 Skeleton; stress 15; self: back 1; hits 4.0 targets
+ability	enemy	Prophet	Prognostication	1234	1234	Ranged; damage 0; Rank Mark*; hits 1.5 targets
+ability	enemy	Prophet	Rubble of Ruin	1234	1234	Ranged; damage 11-23; Clear Rank Mark*; hits 2.0 targets
+ability	enemy	Prophet	Eye On You	1234	1234	Ranged; damage 1; 100% Stun; Stress +11; hits 1.5 targets
+ability	enemy	Prophet	Fulminate	1234	1+2+3+4	Ranged; damage 1; 100% Blight 1**; hits 4.0 targets
+ability	enemy	Adder	Adder's Fang	1234	1234	Ranged; damage 2-4; blight chance 100 3 rds 4
+ability	enemy	Adder	Paralyzing Quills	123	123	Melee; damage 5-9; stun chance 120
+ability	enemy	Adder	Molt	23	self	Support; self: heal 8; cure ; cure debuffs; buff +10% Blight Skill Chance, +10% DMG rds 3
+ability	enemy	Bone Rabble	Bump in the Night	123	12	Melee; damage 2-5
+ability	enemy	Bone Rabble	Tic-Toc	4	12	Melee; damage 2-5; self: Forward 1
+ability	enemy	Brigand Bloodletter	Rain of Whips	12	1+2+3+4	Melee; damage 1; 100% Bleed 1; Stress +5; hits 4.0 targets
+ability	enemy	Brigand Bloodletter	Punishment	1234	1234	Melee; damage 2-4; 100% Bleed 2; Stress +5
+ability	enemy	Brigand Bloodletter	Point Blank Shot	1	1	Ranged; damage 4-11; 100% Knockback 1; self: Debuff: -2 SPD
+ability	enemy	Brigand Cutthroat	Slice And Dice	123	1+2	Melee; damage 3-5; 100% Debuff: -15% Bleed Resist; hits 2.0 targets
+ability	enemy	Brigand Cutthroat	Uppercut Slice	12	123	Melee; damage 2-4; 100% Knockback 1
+ability	enemy	Brigand Cutthroat	Shank	123	1234	Melee; damage 4-8; 100% Bleed 1
+ability	enemy	Brigand Cutthroat	Harmless Poke	4	1234	Melee; damage 2-4; self: Forward 1; Buff: SPD +2
+ability	enemy	Brigand Fusilier	Blanket Fire	234	1+2+3+4	Ranged; damage 1-3; 100% Debuff: -2 DODGE; hits 4.0 targets
+ability	enemy	Brigand Fusilier	Rushed Shot	1	123	Melee; damage 2-4; self: Back 1
+ability	enemy	Cultist Acolyte	Stressful Incantation	1234	1234	Ranged; damage 1; stress 15; torch 10
+ability	enemy	Cultist Acolyte	Eldritch Pull	234	34	Ranged; damage 1; pull chance 100 2
+ability	enemy	Cultist Acolyte	Eldritch Push	1234	12	Ranged; damage 1; push chance 100 2
+ability	enemy	Cultist Brawler	Rend for the Old Gods	12	12	Melee; damage 2-4; vmark 50; bleed chance 100 1 rds 3; debuff chance 100 +10% Stress rds 3; self: forward 1
+ability	enemy	Cultist Brawler	Stumbling Scratch	34	12	Melee; damage 2-4; self: forward 1
+ability	enemy	Gatekeeper	Enraging Slight	1234	1234	Ranged; damage 1-3; 100% Pull 2; 90% Stress +10; Mark (3 rds)
+ability	enemy	Gatekeeper	Elusive Exit	1234	1+2+3+4	Ranged; damage 2; Horror 3; Summon 4 Sycophants*; self: Leaves the battle; hits 4.0 targets
+ability	enemy	Madman	Doomsay	1234	1+2+3+4	Ranged; damage 0; stress chance 80 7; hits 4.0 targets
+ability	enemy	Madman	Accusation	1234	1234	Ranged; damage 1; horror 3 rds 4; debuff chance 100 +15% Stress rds c
+ability	enemy	Maggot	Grave Nibble	1234	1234	Melee; damage 2-4; Stress +5; 75% Stun; 15% Disease (any)
+ability	enemy	Pliskin	Venomous Gleek	34	1234	Ranged; damage 1; blight chance 100 2 rds 3
+ability	enemy	Pliskin	Infuse	12	12	Melee; damage 3-5; blight chance 100 3 rds 3
+ability	enemy	Rattler	Warning Rattle	1234	ally 1234	Support; guard rds 3; self: buff +10% PROT rds 3; riposte -60% DMG, -3% CRIT rds 3
+ability	enemy	Rattler	Snakebite	123	123	Ranged; damage 3-7; bleed chance 100 2 rds 3
+ability	enemy	Rattler	Slither Forward	4	12	Ranged; damage 1-3; self: forward 2
+ability	enemy	Rattler	riposte	1234	1234	Melee; damage 1-4; (1-2)
+ability	enemy	Spitter	Spit	34	1234	Ranged; damage 3-5; +100% DMG vs Mark; 100% Blight 1; 100% Debuff: -5 ACC
+ability	enemy	Spitter	Bite	12	1234	Melee; damage 1-3; +100% DMG vs Mark; 100% Blight 1
+ability	enemy	Supplicant	Gather the Blood	12	1234	Melee; damage 2-5; 31% Crimson Curse; self: Forward 4
+ability	enemy	Supplicant	Predigestion	1234	1234	Melee; damage 1-5; 100% Blight 2; 100% Debuff: -25% Bleed Resist; self: Forward 1
+ability	enemy	Sycophant	Maddening Whine	1234	1234	Ranged; damage 2; Stress +9; self: Back 4
+ability	enemy	Sycophant	The Thirst	1234	1234	Melee; damage 2-4; 31% Crimson Curse; 85% Stress +8; self: Forward 4; On Hit:; Buff: +20% Stun Skill Chance (6 rds); Heal 4; Receive Target Blight; Change form to Bloodlust
+ability	enemy	Webber	Web	1234	1234	Ranged; damage 1; 100% Stun; Mark (3 rds); 100% Debuff: -15% Blight Resist
+ability	enemy	Webber	Bite	1234	1234	Melee; damage 1-3; +100% DMG vs Mark; 100% Blight 1
+ability	enemy	Collected Highwayman	Headhunt	1234	1234	Melee; damage 5-11; bleed chance 100 2 rds 3
+ability	enemy	Collected Man-at-Arms	Head Games	1234	ally 1234	Support; guard rds 2; self: buff +25% PROT rds 3
+ability	enemy	Collected Man-at-Arms	Head Knocker	1234	1234	Melee; damage 3-7; stun chance 100
+ability	enemy	Collected Vestal	Headstrong	1234	ally 1234	Support; heal 6-12
+ability	enemy	Collected Vestal	Headache	1234	ally 1234	Support; buff +10 ACC, +10% CRT, +50% DMG
+ability	enemy	Collected Vestal	Head Rush	1234	1234	Ranged; damage 2-4; stress 10
+ability	enemy	Shambler	Obdurous Advancement	1234	1+2+3+4	Melee; damage 1; 100% Bleed 2; Summon 2 Shambler Tentacles; self: Forward 1; hits 4.0 targets
+ability	enemy	Shambler	Undulating Withdrawal	1234	1+2+3+4	Ranged; damage 1; 100% Blight 2; Summon 2 Shambler Tentacles; self: Back 1; hits 4.0 targets
+ability	enemy	Shambler	Stentorious Lament	1234	1+2+3+4	Ranged; damage 1; Stress +10; 80% Shuffle Party; hits 4.0 targets
+ability	enemy	Shambler Tentacle	Clapperclaw	1234	1234	Melee; damage 2-4; Stress +10; self: Buff: +20 ACC, +5% CRIT,; +50% DMG, +3 SPD, +25% PROT
+ability	enemy	The Collector	Collect Call	1234	self	Support; summon 3 Collected
+ability	enemy	The Collector	Show Collection	1234	1+2	Melee; damage 1; stress chance 80 10; hits 2.0 targets
+ability	enemy	The Collector	Life Steal	1234	34	Ranged; damage 3-7; bleed chance 100 2 rds 3; mark rds 2; self: heal 10
+ability	enemy	The Fanatic	Sentence Rendered	1234	1234	Melee; damage 1-1; Burn Hero :; per_turn_damage 6% MaxHp; self: Back 4
+ability	enemy	The Fanatic	Righteous Condemnation	1234	1+2+3+4	Melee; damage 1-1; 70% Stress +5; self: Buff +25% PROT, ; Back 4; hits 4.0 targets
+ability	enemy	The Fanatic	Holy Stake	1234	1234	Melee; damage 3-7, ; +33% DMG vs Mark, ; +10% DMG vs Crimson Curse; 100% Bleed 4 ; 100% Debuff -3 SPD; self: Forward 4
+ability	enemy	The Fanatic	Brand the Tainted	1234	1234	Melee; damage 1-2; Mark ; Horror 4
+ability	enemy	The Fanatic	Strike the Heretic	1234	1234	Melee; damage 2-4; 100% Stun; Back 2; +15 Stress; self: Forward 4
+ability	enemy	The Fanatic	Fury of the Righteous	1234	1+2+3+4	Melee; damage 4-6, (-75% DMG vs Rank 4, -40% DMG vs Rank 3, -20% DMG vs Rank 2); 70% Stress +7; self: Forward 4; hits 4.0 targets
+ability	enemy	Thing From The Stars	Return to the Stars	1234	1+2+3+4	Ranged; damage 0; summon 1 Crystalline Aberration; stress chance 60 7; self: dmg 5; cure; hits 4.0 targets
+ability	enemy	Thing From The Stars	Phase Gnaw	1234	12	Melee; damage 3-5; Armor Piercing; stress 14; blight chance 110 5; disease chance 20 Sky Taint
+ability	enemy	Thing From The Stars	Vorpal Strike	1234	1234	Melee; damage 6-9; stress 9
+ability	enemy	Thing From The Stars	Paralysing Shard	1234	1234	Ranged; damage 1; stress 11; stun chance 115
+ability	enemy	Thing From The Stars	Weakening Shard	1234	1234	Ranged; damage 1; stress 11; debuff chance 115 -20% Stun, Blight, Bleed, Debuff Resist rds 4
+ability	enemy	Thing From The Stars	Transfixing Shard	1234	1234	Ranged; damage 1; stress 11; debuff chance 115 spd -4, dmg -25 rds 4
+ability	enemy	Ectoplasm	Slime	1234	1234	Melee; damage 3-5
+ability	enemy	Ectoplasm	Cytokinesis	1234	1234	Melee; damage 1; Summon 1 Ectoplasm
+ability	enemy	Ectoplasm	Ectoplasmic Profusion	1234	1+2+3+4	Melee; damage 1; Summon 1 Towering Ectoplasm*; Stress +10; hits 4.0 targets
+ability	enemy	Fungal Artillery	Mark Prey	34	12	Ranged; damage 1; Mark; 100% Debuff: -5 DODGE
+ability	enemy	Fungal Artillery	Rain of Blight	34	3+4	Ranged; damage 1; 100% Blight 2; 15% Disease (any); hits 2.0 targets
+ability	enemy	Fungal Artillery	Escape Cloud	12	1+2	Melee; damage 1; 100% Blight 1; self: Back 2; hits 2.0 targets
+ability	enemy	Fungal Scratcher	Groping Swipe	12	12	Melee; damage 3-5
+ability	enemy	Fungal Scratcher	Rend The Marked	12	12	Melee; damage 3-5, +50% DMG vs Mark
+ability	enemy	Fungal Scratcher	Harmless Swipe	34	12	Melee; damage 2-4; self: Forward 1
+ability	enemy	Large Ectoplasm	Big Slime	1234	1234	Melee; damage 4-8
+ability	enemy	Large Ectoplasm	Cytokinesis	1234	1234	Melee; damage 2-4; Summon 1 Ectoplasm*
+ability	enemy	Large Ectoplasm	Slime Smack	1234	1+2	Melee; damage 2-4; 100% Stun; hits 2.0 targets
+ability	enemy	Rabid Gnasher	Rabid Rush	1234	1234	Melee; damage 1-3; 10% Disease (Rabies); 100% Bleed 1; self: Forward 3
+ability	enemy	Barrel O' Bombs	Riposte	1234	1234	Melee; damage 6-8
+ability	enemy	Brigand Matchman	Fire in the Hole!	1234	ally 1234	Melee; damage 0; self: Back 3
+ability	enemy	Brigand Matchman	Hot Shot	1234	1+2+3+4	Melee; damage 1; hits 4.0 targets
+ability	enemy	Brigand Pounder	Reinforcements!*	1234	ally 1234	Support; damage 0; Summon 1 Brigand Matchman; 55% Summon 1 Brigand**
+ability	enemy	Brigand Pounder	BOOOOOOOM!***	1234	1+2+3+4	Ranged; damage 9-27; Stress +15; hits 4.0 targets
+ability	enemy	Brigand Pounder	MISFIRE!***	1234	1+2+3+4	Ranged; damage 0; Stress -10; hits 4.0 targets
+ability	enemy	Hag	Into The Pot!	1234	1234	Ranged; damage 0; Put targeted hero into the Cauldron*; per_turn_damage 8.75%
+ability	enemy	Hag	Meat Tenderizer	1234	1+2+3+4	Melee; damage 2-4; hits 4.0 targets
+ability	enemy	Hag	Season to Perfection**	1234	1234	Ranged; damage 1; 100% Debuff: -10 ACC, -25% DMG; Stress +10
+ability	enemy	Hag	Taste the Stew**	1234	1234	Ranged; damage 1; Stress +10; self: Heal 6
+ability	enemy	Shrieker	Peck	1234	1234	Melee; damage 6-10; 100% Bleed 2; self: Forward 4
+ability	enemy	Shrieker	Caw	1234	1234	Ranged; damage 1; Stress +20
+ability	enemy	Shrieker	Call the Murder	1234	1+2+3+4	Ranged; damage 1; 70% Stress +12; self: Buff: +6 SPD; Back 4; hits 4.0 targets
+ability	enemy	Shrieker	Regurgitate	1234	1234	Ranged; damage 1; 100% Debuff: -15 ACC; 15% Disease (any); hits 1.2 targets
+ability	enemy	Shrieker	Shrieking Flight*	1234	1+2+3+4	Ranged; damage 1; Stress +40; self: Escapes from battle; hits 4.0 targets
+ability	enemy	Carrion Eater	Munch	1234	123	Melee; damage 2-4, +100% DMG vs Mark; 100% Blight 1
+ability	enemy	Swine Chopper	Butcher Cut	12	123	Melee; damage 3-7; 100% Bleed 2
+ability	enemy	Swine Chopper	Ball And Chain	1234	34	Ranged; damage 2-4; 100% Stun; 100% Knockback 1
+ability	enemy	Swine Drummer	Drum of Doom	1234	1+2+3+4	Ranged; damage 1; 70% Stress +5; hits 4.0 targets
+ability	enemy	Swine Drummer	Drum of Debilitation	1234	1234	Ranged; damage 1; 100% Debuff: -10 DODGE; Mark
+ability	enemy	Swine Slasher	Hook Where It Hurts	1234	123	Melee; damage 3-7; self: Back 1
+ability	enemy	Swine Wretch	Vomit	1234	1234	Ranged; damage 1; 33% Disease (any); Stress +10
+ability	enemy	Swine Prince	Obliterate Body	1234	1234	Melee; damage 5-9, +100% DMG vs Mark; Clear Mark
+ability	enemy	Swine Prince	Obliterate Masses	1234	1+2	Melee; damage 3-7, +100% DMG vs Mark; Clear Mark; hits 2.0 targets
+ability	enemy	Swine Prince	Enraged Destruction*	1234	1+2+3+4	Melee; damage 5-9; 100% Stun; hits 4.0 targets
+ability	enemy	Swine Prince	Wild Flailing	1234	1234	Melee; damage 5-9
+ability	enemy	Wilbur	Bit 'o Squeal	1234	1234	Ranged; damage 1; 100% Stun
+ability	enemy	Wilbur	End This One	234	1234	Ranged; damage 1; Mark
+ability	enemy	Wilbur	End These Two	234	1+2	Ranged; damage 1; Mark; hits 2.0 targets
+ability	enemy	Wilbur	Squeal	1	1+2+3+4	Ranged; damage 1; 100% Stun; self: Back 3; hits 4.0 targets
+ability	enemy	Deep Stinger	Shocker	1234	1234	Melee; damage 1; 100% Stun; 6% Disease (any); 100% Debuff: -20% Bleed Resist
+ability	enemy	Deep Stinger	Salty Gouge	1234	1234	Melee; damage 2-4; 100% Bleed 2; 6% Disease (any); 100% Debuff: -5 DODGE
+ability	enemy	Drowned Thrall	Gargling Grab	1234	12	Melee; damage 5-9; Stress +10
+ability	enemy	Drowned Thrall	The Revenge	1234	1+2+3+4	Melee; damage 5-13; Stress +5; self: Reduces HP to 0; hits 4.0 targets
+ability	enemy	Pelagic Grouper	Seaward Slash	12	12	Melee; damage 5-9
+ability	enemy	Pelagic Grouper	Spearfishing	34	34	Melee; damage 3-7
+ability	enemy	Pelagic Guardian	Octocestus	1234	12	Melee; damage 3-5; 100% Bleed 2
+ability	enemy	Pelagic Guardian	Barnacle Barrier	1234	ally 1234	Support; damage 0; Guard Ally; self: Buff: +25% PROT
+ability	enemy	Pelagic Shaman	Stress Wave	234	1234	Ranged; damage 1; Stress +15; self: Back 1; hits 1.2 targets
+ability	enemy	Pelagic Shaman	Call of the Deep*	234	ally 1234	Support; damage 1; Buff: +5 ACC, +3% CRT, +25% DMG
+ability	enemy	Pelagic Shaman	Ceremonial Cut	1	12	Melee; damage 2-4
+ability	enemy	Pelagic Shaman	Sea Breeze*	234	ally 1234	Support; damage 0; Heal 6-12
+ability	enemy	Sea Maggot	Brine	1234	1234	Melee; damage 2-4; 8% Disease (any); 100% Debuff: -20 DODGE, -3 SPD
+ability	enemy	Drowned Anchorman	Heave to!	1	1	Melee; damage 0; Immobilize targeted Hero; Transfer Buff: +50% PROT, +25% Stun Resist, +50% Blight Resist, +50% Bleed Resist to Drowned Crew; self: Heal All Health
+ability	enemy	Drowned Crew	All Hands on Deck!	1234	234	Melee; damage 0; Summon 1 Drowned Puller; 100% Pull 3
+ability	enemy	Drowned Crew	Mutiny	1234	234	Ranged; damage 1; 100% Debuff: -10% CRT, -33% DMG
+ability	enemy	Drowned Crew	Drink with the Dead	1234	234	Ranged; damage 1; Stress +10
+ability	enemy	Drowned Crew	Boarding Clutch	1234	1234	Ranged; damage 3-7; 100% Bleed 2
+ability	enemy	Siren	Song of Desire	1234	1234	Ranged; damage 0; 70% Siren takes control of target*
+ability	enemy	Siren	High Tide	1234	ally 1234	Support; damage 0; Summon Aquatic monster**
+ability	enemy	Siren	Pressure Crash	1234	1+2+3+4	Ranged; damage 1; Stress +10; hits 4.0 targets
+ability	enemy	Siren	Devour	1234	1+2+3+4	Ranged; damage 1; 100% Bleed 1; hits 4.0 targets
+ability	enemy	Courtesan	Careless Whispers	234	1+2+3+4	Ranged; damage 2-2; Horror 4; 80% Debuff: -5 ACC; self: Forward 2; hits 4.0 targets
+ability	enemy	Courtesan	Midnight Minuet	1234	ally 1+2+3+4	Ranged; damage 0; Shuffle allies; Debuff: -20 ACC; Buff: +3 SPD, +20% DMG; self: Debuff: -20 ACC; Buff: +3 SPD, +20% DMG; hits 4.0 targets
+ability	enemy	Courtesan	Mind Your Manners	1234	1234	Melee; damage 3-4; Mark
+ability	enemy	Courtesan	Damsel In Distress	1234	ally 1234	Support; damage 0; Buff: +25% PROT; Guard; Mark; self: Guarded
+ability	enemy	Courtesan	The Thirst	1234	1234	Melee; damage 2-4; 45% Disease: Crimson Curse; 85% Stress +8; self: Switch form to Bloodlust; Heal 6; Buff: +15 DODGE; Forward 4
+ability	enemy	Esquire	Rib Cracker	12	12	Ranged; damage 3-5; 100% Debuff: -2 SPD; 90% Push 1; self: Back 2
+ability	enemy	Esquire	The Thirst	1234	1234	Melee; damage 2-5; 45% Disease: Crimson Curse; 85% Stress +8; self: Debuff: -4 SPD, -20 ACC; Heal 6; Change form to Bloodlust*; Forward 4; Clear Riposte*
+ability	enemy	Esquire	Skewering Repartee	34	1+2+3+4	Melee; damage 4-8, (-75% DMG vs rank 4, -40% DMG vs rank 3, -20% DMG vs rank 2); 100% Bleed 2; self: Activate Riposte (-85% DMG, -3% CRIT); Forward 2; hits 4.0 targets
+ability	enemy	Manservant	Enraging Slight	1234	1234	Ranged; damage 1-3; 100% Pull 2; 90% Stress +10; Mark
+ability	enemy	Manservant	The Thirst	1234	1234	Melee; damage 2-4; 31% Disease: Crimson Curse; 85% Stress +8; 100% Debuff:; Stress +33%; self: Heal 4; Forward 4; Change form to Bloodlust
+ability	enemy	Manservant	Infallible Servitude	1234	ally 1234	Support; damage 0; Guard Ally; self: Buff: +33% PROT
+ability	enemy	Baron	The Show Begins	1234	none	Support; damage 0; Hides in one of the Pulsating Eggs and creates additional one; self: Shuffle
+ability	enemy	Baron	The Second Act	1234	none	Support; damage 0; Spawns 4 Pulsating Eggs and hides in one of them; self: Shuffle
+ability	enemy	Baron	The Third Act	1234	none	Support; damage 0; Spawns 4 Pulsating Eggs and hides in one of them; self: Shuffle
+ability	enemy	Baron	Crowd Pleaser	1234	1+2+3+4	Melee; damage 5-6, -85% DMG vs rank 4, -67% DMG vs rank 3, -33% DMG vs rank 2; self: Forward 3; hits 4.0 targets
+ability	enemy	Baron	Necessary Discipline	1234	234	Melee; damage 5-11; 95% Stress +20; 120% Bleed 4; 120% Pull 1; Horror 4; self: Back 2
+ability	enemy	Baron	The Thirst	1234	1234	Melee; damage 5-9; self: Heal 18; : Debuff: -23% Bleed resist, -15% ACC; Buff: +3 SPD Forward 3
+ability	enemy	Baron	Forced Enthusiasm	1234	ally 1234	Ranged; damage 0; self: Buff: +10% DMG, +4 SPD, +3% CRT
+ability	enemy	Baron	Guests of Honor	1234	ally 1234	Support; damage 0; Ruptures all existing Pulsating Eggs, releasing all enemies hiding inside; self: Shuffle
+ability	enemy	Countess	Flushed	1234	self	Support; damage 0; self: Change form to Flushed; Debuff: -40% Stun resist, -40% Blight resist, -40% Bleed resist, -40% Debuff resist; Cure Blight and Bleed
+ability	enemy	Countess	Disrobe	1234	1234	Melee; damage 8-16
+ability	enemy	Countess	Sway With Me	1234	1+2+3+4	Ranged; damage 4-4; 155% Stumble; 140% Blight 6; Stress +25; hits 4.0 targets
+ability	enemy	Countess	Love Letter	1234	1234	Melee; damage 6-10; Injects a Parasite Egg; self: Lose 10 HP
+ability	enemy	Crocodilian	Swarming Corruption	234	1+2+3+4	Ranged; damage 1-6; 90% Stress +8; 100% Debuff -10 ACC; hits 4.0 targets
+ability	enemy	Crocodilian	Teeth Rake	123	234	Melee; damage 4-8; 100% Bleed 2; 80% Stress +9; 115% Pull 2
+ability	enemy	Crocodilian	Submerge	23	none	Support; damage 0; self: Heal 12; Buff: +35 DODGE
+ability	enemy	Crocodilian	Lurking Fear	14	none	Support; damage 0; self: Forward 1 (if at rank 4); Back 1 (if at rank 1,2,3); Buff: +20% DMG, +10% PROT
+ability	enemy	Crocodilian	Apex Predator*	1234	1234	damage 11-13; self: Forward 4; hits 1.4 targets
+ability	enemy	Garden Guardian	Annihilating Glare	1234	1+2+3+4	Ranged; damage 5-7; Stress +5; hits 4.0 targets
+ability	enemy	Garden Guardian	Hatred Beyond Time	1234	self	Support; damage 0; self: Buff: +5 ACC, +10% DMG, +3% CRIT (1 Battle)
+ability	enemy	Viscount	Miserly Morsel	1234	ally 1234	Support; damage 0; self: Cure Blight and Bleed; Gain Blight and/or Bleed equal to inflicted rate on the Emaciated Body ; Heal 10; Buff: +5% CRIT; Debuff: -25% DMG Consumes 1 extra turn
+ability	enemy	Viscount	Square Meal	1234	ally 1234	Support; damage 0; self: Cure Blight and Bleed; Gain Blight and/or Bleed equal to inflicted rate on the Body ; Heal 35; Buff: +25 DODGE, +20 ACC, +6 SPD
+ability	enemy	Viscount	Ravenous Feast	1234	ally 1234	Support; damage 9; self: Cure Blight and Bleed; Gain Blight and/or Bleed equal to inflicted rate on the Bloodstuffed Body ; Heal 50; Buff: +50% DMG; Debuff: -25 DODGE, -20 ACC, -4 SPD; Consumes 2 extra turns
+ability	enemy	Viscount	Hungry Eyes	1234	1234	Ranged; damage 2-5; 95% Stress +15; self: Riposte: -15% DMG, +2% CRIT; Buff: +20 ACC; Shuffle
+ability	enemy	Viscount	Riposte attack	1234	1234	damage 6-13; 90% Stress +5
+ability	enemy	Viscount	Refined Pairing	1234	1234	damage 5-14; 140% Bleed 3; 90% Stress +8; hits 1.6 targets
+ability	enemy	Viscount	Served Rare	1234	12	damage 7-12; 140% Push 3; 90% Stress +10
+ability	enemy	Crystalline Aberration	Unstable Resonance	1234	1234	Ranged; damage 10-15; blight chance 100 2 rds 3; stress 8; self: kill self
+ability	enemy	Crystalline Aberration	Explosive Undoing	1234	1+2+3+4	Melee; damage 2-4; horror 3 rds 3; self: kill self; hits 4.0 targets
+ability	enemy	Farmhand	Sow the Seeds	1234	1234	Ranged; damage 1; blight chance 100 2 rds 3; stress 10
+ability	enemy	Farmhand	Pause from Labor	1234	self	Support; self: heal 4; buff +3 SPD rds 2
+ability	enemy	Farmhand	Ceaseless Labor	1234	12	Melee; damage 3-5
+ability	enemy	Farmhand	riposte *	1234	1234	Melee; damage 2-4; (2-3)*
+ability	enemy	Foreman	Stir The Rabble*	1234	ally 1234	Support; buff blight 10, blight 50, spd 3 rds 2; riposte dmg -40 rds 2
+ability	enemy	Foreman	No Trespassers	1234	1234	Melee; damage 5-9; debuff chance 85 stress 20 rds 3; bleed chance 100 2 rds 3; mark rds 3
+ability	enemy	Foreman	Many Hands	1234	ally 1234	Support; buff spd 1, prot 20 rds 3
+ability	enemy	Plow Horse	Paw The Ground	1234	self	Support; damage 0; self: back 4; stealth rds 2
+ability	enemy	Plow Horse	Trample*	1234	1+2+3+4	Melee; damage 2-4 vs Rank 1; 2-4 vs Rank 2; 2-3 vs Rank 3; 2-3 vs Rank 4; shufflep chance 80; self: forward 4; destealth; hits 4.0 targets
+ability	enemy	Plow Horse	Rearing Strike	1234	12	Melee; damage 3-7; stun chance 100; bleed chance 100 1 rds 3
+ability	enemy	Plow Horse	Bestial Scream	1234	1234	Ranged; damage 0; stress 8
+ability	enemy	Scarecrow	Haunting Revelation	1234	1234	Ranged; damage 1-3; horror 3 rds 3
+ability	enemy	Scarecrow	Flail The Crops	1234	12	Melee; damage 3-7; blight chance 100 2 rds 3
+ability	enemy	Fracture	Seeds of Despair	1234	self	Support; summon 3 Focus Points
+ability	enemy	Fracture	Vile Focusing	1234	self	Support; summon 1 Focus Point
+ability	enemy	Fracture	Befouling Tint	1234	ally 1234	Support; transform Focus Point into a Unfinished Aberration of a random color
+ability	enemy	Fracture	Ceaseless Expansion	1234	ally 1234	Support; transform Unfinished Aberration into a Finished Aberration of the same color
+ability	enemy	Fracture	Slow the Sands	1234	1+2+3+4	Ranged; damage 3-5; debuff chance 130 spd -2 rds 2; stun chance 100; hits 4.0 targets
+ability	enemy	Fracture	Blooming Chaos	1234	self	Support; kill Other Enemies; self: transform into The Sleeper
+ability	enemy	Frozen Farmhand	Hollow Keening	1234	1234	Ranged; damage 0; stress 8; horror 6 rds 3
+ability	enemy	Frozen Farmhand	The Soil Thaws	1234	self	Support; self: transform back into Farmhand
+ability	enemy	Miller	The Reaping	1234	1+2+3+4	Melee; damage 8-14 vs Rank 1; 7-12 vs Rank 2; 7-12 vs Rank 3; 4-7 vs Rank 4; hits 4.0 targets
+ability	enemy	Miller	The Harvest	1234	1234	Melee; damage 4-7; stressheal 7; self: heal 20; buff prot 15 rds 2
+ability	enemy	Miller	The Master Beckons	1234	self	Support; summon 1 Scarecrow, Farmhand, or Sleeper's Herald
+ability	enemy	Miller	Winter's Breath*	1234	ally 1234	Support; transform Farmhand into Frozen Farmhand
+ability	enemy	Miller	Immortal Beloved**	1234	1234	Ranged; damage 2; -15% Stress (3 rds); self: debuff prot -20 rds 3
+ability	enemy	Antibody	Stunning Secretion	1234	123	Ranged; damage 8-17; 150% Stun
+ability	enemy	Ascended Brawler	Rend for the New God	12	12	Melee; damage 4-9, +50% DMG vs Mark; 150% Bleed 6; 150% Debuff: 20% Stress; self: Forward 1
+ability	enemy	Ascended Brawler	Stumbling Scratch	34	12	Melee; damage 4-9; self: Forward 1
+ability	enemy	Ascended Witch	Fate's Reveal	1234	1234	Ranged; damage 1-3; +20 Stress; Torch -10; Mark*
+ability	enemy	Ascended Witch	Fate's Push	1234	12	Ranged; damage 1-3; 150% Push 2; Stress +8
+ability	enemy	Ascended Witch	Fate's Pull	1234	34	Ranged; damage 1-3; 150% Pull 2; Stress +8
+ability	enemy	Cultist Priest	Death Lash	1234	1+2	Melee; damage 4-7; Stress +5; 150% Debuff: -23% Bleed Resist; hits 2.0 targets
+ability	enemy	Cultist Priest	The Finger	1234	1234	Ranged; damage 7-14, +50% DMG vs Mark; Stress +15; 150% Bleed 6
+ability	enemy	Defensive Growth	Grand Guard	1234	ally 1234	Support; damage 0; Guard Ally; self: Buff: +33% PROT
+ability	enemy	Defensive Growth	Bolster	1234	ally 1234	Support; damage 0; Buff: +5 SPD, +10% ACC, +10% CRT
+ability	enemy	Defensive Growth	Ritualic Restoration	1234	ally 1234	Support; damage 0; Heal 10-18
+ability	enemy	Defensive Growth	Unbearable Tremors	1234	1+2+3+4	Ranged; damage 0; 90% Stress +7; hits 4.0 targets
+ability	enemy	Flesh Hound	Gnash	123	123	Melee; damage 6-13, +50% DMG vs Mark; Stress +5
+ability	enemy	Flesh Hound	Nibble	4	1234	Melee; damage 1-3; self: Forward 3
+ability	enemy	Flesh Hound	Fetch	123	1234	Melee; damage 4-9; 150% Pull 2; 130% Stun
+ability	enemy	Malignant Growth	Maul the Flesh	1234	1234	Melee; damage 8-15; 150% Bleed 4
+ability	enemy	Malignant Growth	Daze the Mind	1234	12	Melee; damage 4-9; 150% Stun
+ability	enemy	Polyp	Venomous Phlegm	234	234	Ranged; damage 4-9; 150% Blight 6; Mark
+ability	enemy	Polyp	Violent Hack	1	1234	Ranged; damage 1-2; self: Back 3
+ability	enemy	Polyp	Banish	234	12	Melee; damage 4-9; 150% Knockback 2
+ability	enemy	Rapturous Cultist	Flesh Wall	1234	ally 1234	Support; damage None; Guard Ally
+ability	enemy	Rapturous Cultist	Flesh to Flesh	1234	ally 1234	Support; damage None; Heal 6-12
+ability	enemy	Templar Gladiator	Torment	1234	1+2	Melee; damage 8-17; hits 2.0 targets
+ability	enemy	Templar Gladiator	Stinger Stab	12	123	Melee; damage 9-20; 150% Blight 10
+ability	enemy	Templar Gladiator	Body Slam	123	123	Melee; damage 8-18; 150% Push 2; 150% Stun
+ability	enemy	Templar Sniper	Torment	1234	1+2	Melee; damage 8-17; hits 2.0 targets
+ability	enemy	Templar Sniper	Stinger Shot	34	234	Melee; damage 12-17; 150% Blight 6; 150% Debuff: -33% DMG, -10% CRT
+ability	enemy	Templar Sniper	Doomsday	34	1+2+3+4	Melee; damage 5-8; 150% Blight 4; hits 4.0 targets
+ability	enemy	Ancestor	Perfect Replication	1234	ally 1234	Ranged; damage 0; Summons 3 Perfect Reflections
+ability	enemy	Ancestor	Imperfect Reproduction	1234	ally 1234	Ranged; damage 0; Summons Imperfect Reflections or Perfect Reflections*
+ability	enemy	Ancestor	Sporadic Reproduction	1234	ally 1234	Ranged; damage 0; Summons Imperfect Reflections or Perfect Reflections**
+ability	enemy	Ancestor	Time Heals All	234	ally 1+2+3+4	Ranged; damage 0; Heal 7-11; hits 4.0 targets
+ability	enemy	Gestating Heart	Dispersion	1234	1+2+3+4	Melee; damage 0; 140% Blight 2 (3 on Stygian); hits 4.0 targets
+ability	enemy	Gestating Heart	Ascension	1234	self	Ranged; damage 0; self: Transforms into Heart of Darkness
+ability	enemy	Heart of Darkness	Come Unto Your Maker	1234	1234	Ranged; damage 11-23; Instant Deathblow**
+ability	enemy	Heart of Darkness	Know This	1234	1234	Melee; damage 0; Stress +22 (24 on Stygian)
+ability	enemy	Heart of Darkness	Puncture	1234	1234	Ranged; damage 13-16; 150% Bleed 5 (6 on Stygian); Stress +10 (12 on Stygian)
+ability	enemy	Heart of Darkness	Dissolution	1234	1234	Ranged; damage 13-16; 160% Stun; 150% Blight 5 (6 on Stygian); Stress +10 (12 on Stygian)
+ability	enemy	Imperfect Reflection	It Chooses	1234	1234	Melee; damage 1-3; Mark; 150% Stun
+ability	enemy	Imperfect Reflection	We Are the Same	1234	1234	Melee; damage 2; Stress +8 (+12 Stygian)
+ability	enemy	Mammoth Cyst	Bulging Gaze	1234	1234	Ranged; damage 8-13; 80% Stress +15; 150% Debuff: -20% DMG; hits 1.2 targets
+ability	enemy	Mammoth Cyst	Digestion	1234	1234	Ranged; damage 8-17; 150% Blight 8; hits 1.2 targets
+ability	enemy	Mammoth Cyst	Revivify	1234	self	Support; damage 0; self: Heal 10-20; Buff: +25% DMG
+ability	enemy	Mammoth Cyst	Summon	1234	ally 1234	Support; damage 0; Summon White Cell Stalk
+ability	enemy	Perfect Reflection	Reunion	1234	1234	Ranged; damage 5, +50% DMG vs Mark; 150% Bleed 3; Stress +8 (+12 Stygian)
+ability	enemy	Perfect Reflection	We Are the Same	1234	1234	Ranged; damage 2; Stress +18 (+22 Stygian)
+ability	enemy	Shuffling Horror	Lacerate	1234	1234	Ranged; damage 5-9; 150% Bleed 4; hits 2.0 targets
+ability	enemy	Shuffling Horror	Echoing Disassembly	1234	1+2+3+4	Ranged; damage 1-3; Stress +15; Summon 1 Cultist Priest or Defensive Growth; Torch -25; hits 4.0 targets
+ability	enemy	Shuffling Horror	Undulations	1234	1+2+3+4	Melee; damage 1; 140% Shuffle Party; hits 4.0 targets
+ability	enemy	Templar Impaler	Torment	1234	1+2	Melee; damage 8-17; hits 2.0 targets
+ability	enemy	Templar Impaler	Stinger Stab	12	123	Melee; damage 9-20; 150% Blight 10
+ability	enemy	Templar Impaler	Body Slam	123	123	Melee; damage 8-18; 150% Push 2; 150% Stun; self: 20px Forward 1
+ability	enemy	Templar Impaler	Revelation	1234	1234	Ranged; damage 16-26; Stress +40
+ability	enemy	Templar Warlord	Torment	1234	1+2	Melee; damage 8-17; hits 2.0 targets
+ability	enemy	Templar Warlord	Stinger Shot	34	234	Ranged; damage 12-17; 150% Blight 6; 150% Debuff: -33% DMG, -10% CRT
+ability	enemy	Templar Warlord	Doomsday	34	1+2+3+4	Ranged; damage 5-8; 150% Blight 4; hits 4.0 targets
+ability	enemy	Templar Warlord	Revelation	1234	1234	Ranged; damage 16-26; Stress +40
+ability	enemy	White Cell Stalk	Reconstitute	1234	ally 1234	Support; damage 0; Buff: +15% PROT, +3 SPD; Heal 8-18
+ability	enemy	White Cell Stalk	Teleport	1234	1234	Teleport; damage 0; Teleport
+ability	enemy	White Cell Stalk	Displace	1234	1234	Ranged; damage 1-3; 100% Shuffle target; 150% Debuff: -5 SPD
+ability	enemy	Brigand Vvulf	Bombs Away	1234	1234	Ranged; damage 0; Rank Mark*
+ability	enemy	Brigand Vvulf	Time's Up!	1234	1234	Ranged; damage 23-45; Clear Rank Mark*; hits 2.0 targets
+ability	enemy	Brigand Vvulf	Get Them!***	123	1234	Melee; damage 2-5; 140% Stun; Summon 1 Barrel O' Bombs; Summon 1 Brigand Raider; 33% Summon 2nd Brigand Raider
+ability	enemy	Brigand Vvulf	Tower Shield	123	ally 1234	Support; damage 0; Guard Ally; 75% Summon 1 Brigand Raider
+ability	enemy	Brigand Vvulf	Warcry	123	1234	Ranged; damage 0; Stress +8; hits 2.0 targets
+room		Any	Ancient Artifact			Treasure; by hand: 100% loot (Gold/Gems x3); skeleton key: 100% loot (Collector Trinket or Puzzling Trapezohedron x3)
+room		Any	Crate			Treasure; by hand: 75% heirloom (Heirloom); 25% nothing
+room		Any	Discarded Pack			Scrounging, Crimson Court craving, Treasure; by hand: 60% loot (Supplies x1 + Gold/Gems x2 + Journal Entry); 20% scouting; 20% nothing
+room		Any	Eldritch Altar			Haunted, Unholy; by hand: 40% stress (+25); 10% remove negative quirk; 50% nothing; holy water: 100% remove negative quirk
+room		Any	Heirloom Chest (1)			Treasure; by hand: 75% heirloom (Heirloom x2); 25% bleed; 25% blight; skeleton key: 100% heirloom (Heirloom x4); antivenom: 100% heirloom (Heirloom x3)
+room		Any	Heirloom Chest (2)			Treasure; by hand: 50% loot (Any loot x2); 25% bleed; 25% blight; shovel: 66.7% loot (Any loot x2); 33.3% nothing; skeleton key: 100% loot (Any loot x3)
+room		Any	Sack			Scrounging; by hand: 75% loot (Gold); 25% nothing
+room		Any	Sconce			Scrounging; by hand: 100% torch (Torch)
+room		Any	Shambler's Altar			; by hand: 100% nothing; torch: 100% ambush (fight) (Shambler)
+room		Any	Stack of Books			Knowledge; by hand: 22.2% random positive quirk; 16.7% journal; 22.2% stress (+25); 11.1% random negative quirk; 11.1% light drop (Decrease Light Meter by 25); 16.7% nothing; torch: 100% stress (+100)
+room		Any	Throbbing Cocoons (Infestation)			; by hand: 100% ambush (fight) (Gatekeeper and mixture of Manservants, Supplicants, or Sycophants)
+room		Any	Unlocked Strongbox			Treasure; by hand: 75% loot (Any Loot x2); 25% blight
+room		Ruins	Alchemy Table			Crimson Court craving, Knowledge; by hand: 50% blight; 25% loot (Gold/Gems x1); 25% nothing; torch: 100% torchlight (Increase Light Meter to 100); medicinal herbs: 100% loot (Gold/Gems x2)
+room		Ruins	Altar of Light			Worship; by hand: 100% buff (+20% DMG); holy water: 100% buff (+30% DMG)
+room		Ruins	Bookshelf			Knowledge; by hand: 20% scouting; 20% stress (+15); 13.3% random positive quirk; 6.7% random negative quirk; 20% journal; 20% nothing
+room		Ruins	Confession Booth			Worship, Reflective; by hand: 50% stress (+15); 25% loot (Gold/Trinket x6 + Journal Entry); 25% remove negative quirk; holy water: 100% stress heal (-30)
+room		Ruins	Corrupted Altar			; by hand: ; quest item: [Consecrated Essence] 100% quest activate
+room		Ruins	Decorative Urn			Haunted, Scrounging; by hand: 44.4% loot (Gems/Trinket x1 + Gems x2); 22.2% blight; 7.4% disease (Creeping Cough); 3.7% random disease; 22.2% nothing; holy water: 100% loot (Gems/Trinket x2 + Gems x2); shovel: 100% negative quirk (Guilty Conscience)
+room		Ruins	Holy Fountain			Fountain, Worship; by hand: 50% stress heal (-10, Cure Status Effects, Heal 5 HP); 50% loot (Gold/Gems x2); holy water: 100% stress heal (-20, Cure Status Effects, Heal 12 HP)
+room		Ruins	Iron Maiden			Haunted, Torture; by hand: 40% loot (Any Loot x2); 20% negative quirk (Claustrophobia); 13.3% disease (Tetanus); 6.7% random disease; 20% nothing; medicinal herbs: 100% loot (Any Loot x2)
+room		Ruins	Locked Display Cabinet			Treasure, Scrounging; by hand: 50% bleed; 50% blight; shovel: 100% loot (Gold/Heirlooms x2 + Gold/Gems x2); skeleton key: 100% loot (Gold/Heirlooms x3 + Gold/Gems x2)
+room		Ruins	Locked Sarcophagus			Haunted, Reflective; by hand: 50% bleed; 50% blight; shovel: 100% loot (Gold/Heirlooms x1 + Gold/Trinket x1); skeleton key: 100% loot (Gold/Heirlooms x2 + Gold/Trinket x1)
+room		Ruins	Reliquary			; by hand: 100% holy relic
+room		Ruins	Sarcophagus			Body, Haunted, Reflective; by hand: 60% loot (Gold/Heirlooms x2); 20% negative quirk (Thanatophobia); 20% nothing
+room		Ruins	Suit of Armor			Haunted, Reflective; by hand: 75% buff (+15% PROT, +10 DODGE); 12.5% positive quirk (Ruins Adventurer); 12.5% positive quirk (Ruins Tactician)
+room		Weald	Ancient Coffin			Haunted, Body; by hand: 50% loot (Gold/Heirloom x2); 8.3% positive quirk (Weald Adventurer); 8.3% positive quirk (Weald Explorer); 33.3% nothing
+room		Weald	Beast Carcass			Body, Crimson Court craving, Food; by hand: 42.9% loot (Food x1); 19% random disease; 9.5% disease (Rabies); 14.3% negative quirk (Zoophobia); 14.3% nothing; medicinal herbs: 100% loot (Food x2)
+room		Weald	Chirurgeon's Satchel			; by hand: 100% medicine
+room		Weald	Eerie Spiderweb			; by hand: 40% loot (Gold/Gems x1 + Gems/Trinket x1); 10% negative quirk (Slow Reflexes); 10% negative quirk (Slowdraw); 40% nothing; bandage: 100% loot (Gold/Gems x2 + Gems/Trinket x1)
+room		Weald	Infected Corpse			; by hand: ; quest item: [Potent Salve] 100% quest activate
+room		Weald	Left Luggage			Treasure, Scrounging; by hand: 50% loot (Any Loot x4 + Journal Entry); 50% blight; skeleton key: 100% loot (Any Loot x3); antivenom: 100% loot (Any Loot x3)
+room		Weald	Mummified Remains			Body, Haunted, Unholy; by hand: 40% loot (Gold/Trinkets x1); 40% blight; 20% nothing; bandage: 100% loot (Gold/Trinkets x2)
+room		Weald	Old Tree			Scrounging; by hand: 50% loot (Any Loot x2); 25% blight; 25% nothing; antivenom: 100% loot (Any Loot x3)
+room		Weald	Pristine Fountain			Fountain; by hand: 100% stress heal (-20); holy water: 100% stress heal (-30)
+room		Weald	Shallow Grave			Body, Haunted, Scrounging; by hand: 50% blight; 50% random disease; shovel: 100% loot (Gems/Heirlooms x3)
+room		Weald	Traveler's Tent			Scrounging; by hand: 37.5% loot (Gold/Supplies x4 + Gold/Heirlooms x4 + Journal Entry); 37.5% scouting; 12.5% stress (+25); 12.5% nothing
+room		Weald	Troubling Effigy			Unholy, Worship; by hand: 18.8% random positive quirk; 18.8% random negative quirk; 18.8% bleed; 9.4% blight; 9.4% stress (+15); 25% nothing; holy water: 100% random positive quirk
+room		Warrens	Animalistic Shrine			; by hand: ; quest item: [Pick-Axe] 100% quest activate
+room		Warrens	Bone Altar			Unholy, Worship; by hand: 100% buff (+15% DMG, +10 ACC, +5% CRT, Cure Status Effects)
+room		Warrens	Dinner Cart			Body, Drink, Crimson Court craving, Food; by hand: 37.5% loot (Food x1 + Gold/Trinket x1); 25% blight; 12.5% disease (The Black Plague); 25% nothing; medicinal herbs: 100% loot (Food x3 + Gold/Trinket x1)
+room		Warrens	Foodstuff Crate			; by hand: 100% grain sack
+room		Warrens	Makeshift Dining Table			Drink, Food; by hand: 25% loot (Food x1 + Gold/Supplies x1); 25% blight; 25% disease (Tapeworm); 25% nothing; medicinal herbs: 100% loot (Food x2 + Gold/Supplies x1)
+room		Warrens	Moonshine Barrel			Drink, Crimson Court craving, Treasure; by hand: 33.3% loot (Food x1 + Gold/Supplies x1); 33.3% blight; 11.1% negative quirk (Tippler); 22.2% nothing; medicinal herbs: 100% buff (+30% DMG)
+room		Warrens	Occult Scrawlings			Knowledge, Unholy; by hand: 33.3% random positive quirk; 16.7% random negative quirk; 25% stress (+25); 25% nothing; holy water: 100% debuff (-20 DODGE)
+room		Warrens	Pile of Bones			Body, Haunted, Crimson Court craving, Unholy; by hand: 25% loot (Any Loot x2); 25% negative quirk (Bloodthirsty); 25% random disease; 25% nothing; holy water: 100% loot (Any Loot x2)
+room		Warrens	Pile of Scrolls			Knowledge; by hand: 28.6% scouting; 14.3% stress (+15); 14.3% journal; 9.5% random positive quirk; 4.8% random negative quirk; 28.6% nothing; torch: 100% remove negative quirk
+room		Warrens	Rack of Blades			Scrounging; by hand: 40% loot (Gold/Gems x1 + Food x1); 40% bleed; 20% nothing; bandage: 100% loot (Gold/Gems x2 + Food x1)
+room		Warrens	Sacrificial Stone			Unholy, Worship; by hand: 50% stress (+50); 25% remove negative quirk; 12.5% positive quirk (Warrens Explorer); 12.5% positive quirk (Warrens Scrounger)
+room		Cove	Barnacle Crusted Chest			Treasure; by hand: 50% loot (Any loot x2); 25% bleed; 25% nothing; shovel: 100% loot (Any Loot x3)
+room		Cove	Bas-Relief			Knowledge, Worship; by hand: 66.7% random positive quirk; 22.2% random negative quirk; 11.1% random disease; shovel: 100% stress (+100)
+room		Cove	Brackish Tide Pool			Drink, Crimson Court craving, Fountain; by hand: 75% buff (+33% Blight, Bleed, Disease, Debuff Resistances); 25% random disease; antivenom: 50% heal (+5 HP); 50% stress heal (-6)
+room		Cove	Eerie Coral			Knowledge; by hand: 50% stress heal (-10); 25% stress (+25); 25% nothing; medicinal herbs: 100% remove negative quirk
+room		Cove	Fish Carcass			Food, Crimson Court craving; by hand: 16.7% loot (Gem/Trinkets x1 Gold/Gem x1 + Supply x1); 16.7% disease (The Red Plague); 11.1% blight; 5.6% bleed; 50% nothing; medicinal herbs: 100% loot (Gem/Trinkets x2 + Gem/Gold x1 + Supplies x2)
+room		Cove	Fish Idol			Unholy, Worship; by hand: 50% debuff (-25% DMG, -10 ACC); 50% debuff (-12 DODGE); holy water: 100% buff (+18% DMG)
+room		Cove	Giant Oyster			Treasure, Scrounging; by hand: 40% loot (Gold/Trinkets x2); 40% bleed; 20% nothing; shovel: 100% loot (Gold/Trinkets x3); dog treats: 100% buff (+25 DODGE)
+room		Cove	Protective Ward			; by hand: ; quest item: [Pineal Gland] 100% quest activate
+room		Cove	Ship's Figurehead			Reflective; by hand: 66.7% stress heal (-25 to -30); 33.3% buff (+20% DMG, +4 SPD)
+room		Cove	Shipment Crate			; by hand: 100% ancestors relic
+room		Courtyard	Bloodflowers			Knowledge, Scrounging; by hand: 38.5% stress (+15); 23.1% scouting; 15.3% loot (Any Loot x2 + 16.7% The Blood); 5.1% disease (Tetanus); 2.5% random disease; 15.3% nothing; holy water: 100% stress (+15); shovel: 100% loot (Heirlooms x2 + Any Loot x1); the blood: 100% nothing
+room		Courtyard	Damned Fountain			Crimson Court craving, Drink, Fountain, Haunted, Unholy; by hand: 60% bleed; 20% Crimson Curse; 20% loot (Any Loot x2 + 16.7% Bleed); holy water: 100% stress heal (-30); torch: 100% stress (+5)
+room		Courtyard	Disturbing Diversion			Haunted, Reflective, Scrounging, Torture, Unholy; by hand: 40% stress (+25); 15% random positive quirk; 15% random negative quirk; 10% loot (Any Loot x2 + 16.7% The Blood x2); 20% nothing; shovel: 100% heirloom (Heirlooms x3)
+room		Courtyard	Forgotten Delicacies			Body, Crimson Court craving, Food, Haunted, Unholy; by hand: 20% loot (Gold/Supplies x4 + Supplies x1 + 25% The Blood); 20% negative quirk (Stress Eater); 20% blight; 13.3% Crimson Curse; 6.7% random disease; 20% nothing; medicinal herbs: 100% loot (Food x2 + Gold/Supplies x1)
+room		Courtyard	Hooded Shrew			Haunted, Unholy; by hand: 42.8% stress (+15); 28.5% loot (Any Loot x1); 7.6% random disease; 14.2% nothing; the blood: 100% loot ((non-set) Trinkets x2)
+room		Courtyard	Lost Treasure Box			; by hand: 100% loot (Any loot x1 + (non-set) Trinket x2 + Gems x1); skeleton key: 100% loot (Heirlooms x2 + Any Loot x1)
+room		Courtyard	Pile of Strange Bones			Haunted, Knowledge, Scrounging, Unholy; by hand: 50% bleed; 20% loot (Any Loot x2 + 16.7% The Blood); 10% Crimson Curse; 20% nothing; bandage: 50% loot (Any Loot x1); 50% blood (The Blood); the blood: 100% ambush (fight) (Supplicant, Sycophant, and Esquire)
+room		Courtyard	Throbbing Cocoons			Crimson Court craving, Knowledge, Scrounging; by hand: 75% ambush (fight) (Supplicant, Sycophant, and Esquire); 12.5% loot (Any Loot x3 + 16.7% The Blood); 12.5% nothing; torch: 100% stress heal (-30)
+room		Courtyard	Thronging Hive			Crimson Court craving, Knowledge, Scrounging; by hand: 75% loot (Any Loot x2 + 20% Blood); 25% bleed; torch: 100% loot (Any Loot x3 + 16.7% Blood)
+room		Courtyard	Trinket Chest			; by hand: 100% loot (#Trinket Sets|Set Trinket x1); skeleton key: 100% loot (Heirlooms x2 + Any Loot x1)
+room		Courtyard	Wine Crate			Crimson Court craving, Drink, Treasure; by hand: 41.7% loot (The Blood (33.3%) x2 + Any Loot x1 + Gold/Supplies x4); 16.7% Crimson Curse; 16.7% negative quirk (Tippler); 8.3% scouting; 8.3% bleed; 8.3% nothing; shovel: 100% firewood (Firewood); antivenom: 100% stress heal (-30)
+room		Courtyard	Winemaker's Reserve			; by hand: 100% blood (The Blood x3-5)
+room		Courtyard	Wizened Shrew			Haunted, Unholy; by hand: 33.3% scouting; 16.7% random disease; 33.3% nothing; 16.7% nothing; the blood: 100% loot ((non-set) Trinkets x3)
+room		Farmstead	Corrupted Harvest			; by hand: 100% stress heal (-60 (Party))
+room		Farmstead	Fresh Harvest			; by hand: 100% heal (90% of MAX HP)
+room		Farmstead	Gleaming Shards			; by hand: 100% shards (Comet Shards x5 to 15)
+room		Farmstead	Mildred			; by hand: 100% loot (Trinket: Mildred's Locket (First encounter only)Any Trinket/Shards (Subsequent encounters))
+room		Farmstead	Miller's Hearth			; by hand: 100% firewood (Camp)
+room		Farmstead	Plentiful Bounty			; by hand: 100% heal (65% of MAX HP (Party))
+room		Farmstead	Rotted Fare			; by hand: 100% stress heal (-100)
+room		Farmstead	Stockpile			; by hand: 66.7% loot (Laudanum/Medicinal Herbs/Food); 33.3% nothing; skeleton key: 100% loot (Food x6-12 + Any Supplies + Trinket)
+item	trinket	Abomination	Lock of Patience			+10% Virtue Chance (Common)
+item	trinket	Abomination	Padlock of Transference			+20% Stun Skill Chance; +20% Blight Skill Chance (Uncommon)
+item	trinket	Abomination	Protective Padlock			+15% PROT; -1 SPD (Uncommon)
+item	trinket	Abomination	Lock of Fury			+10% DMG; +3 SPD; -10% MAX HP (Rare)
+item	trinket	Abomination	Restraining Padlock			Transform: -40% Stress Inflicted On Party; -40% On Transformation Stress (Very Rare)
+item	trinket	Abomination	Shameful Shroud			-15% Stress; +10 DODGE (CC Set)
+item	trinket	Abomination	Osmond Chains			+20% DMG Ranged Skills; +8% CRIT Ranged Skills (CC Set)
+item	trinket	Abomination	Broken Key			+15 ACC; +35% Stun Skill Chance; +10% Stress (Crystalline)
+item	trinket	Antiquarian	Bag of Marbles			+10 DODGE (Common)
+item	trinket	Antiquarian	Bloodcourse Medallion			+33% Healing Received (Uncommon)
+item	trinket	Antiquarian	Carapace Idol			+25% PROT (Uncommon)
+item	trinket	Antiquarian	Fleet Florin			+4 SPD; +20% Debuff Skill Chance (Rare)
+item	trinket	Antiquarian	Candle of Life			+50% Healing Skills; +15% MAX HP (Very Rare)
+item	trinket	Antiquarian	The Master's Essence			+50% Healing Skills; +35% Blight Skill Chance; +35% Debuff Skill Chance (CC Set)
+item	trinket	Antiquarian	Two of Three			+50% DMG vs Blighted; +8% CRIT vs Blighted (CC Set)
+item	trinket	Antiquarian	Smoking Skull			+35 DODGE if Shard Dust in inventory; -15 ACC (Crystalline)
+item	trinket	Arbalest	Sturdy Greaves			+30% Move Resist; +30% Move Skill Chance; -1 SPD (Common)
+item	trinket	Arbalest	Vengeful Greaves			+3% CRIT (Common)
+item	trinket	Arbalest	Medic's Greaves			+33% Healing Skills (Uncommon)
+item	trinket	Arbalest	Bull's Eye Bandana			+8 ACC; +5% CRIT; -4 DODGE (Rare)
+item	trinket	Arbalest	Wrathful Bandana			+25% DMG if in position 4; +30% Debuff Skill Chance; -50% Healing Skills (Very Rare)
+item	trinket	Arbalest	Childhood Treasure			+30% Healing Skills; +20% Healing Skills while Camping; -15% Stress (CC Set)
+item	trinket	Arbalest	Bedtime Story			+15 ACC vs Marked; +8% CRIT vs Marked; +35% Debuff Skill Chance; +35% Move Skill Chance (CC Set)
+item	trinket	Arbalest	Keening Bolts			+20% DMG; +7% CRIT Ranged Skills; On Attack: Self: Stress +3 (25% base) (Crystalline)
+item	trinket	Bounty Hunter	Agility Talon			+1 SPD; +4 DODGE (Common)
+item	trinket	Bounty Hunter	Unmovable Helmet			+30% Move Resist; +20% Move Skill Chance (Common)
+item	trinket	Bounty Hunter	Camper's Helmet			+20% Stress Heal Received while Camping; +10% Scouting Chance (Uncommon)
+item	trinket	Bounty Hunter	Hunter's Talon			+6% CRIT; +10 ACC; +50% Food Consumed (Rare)
+item	trinket	Bounty Hunter	Wounding Helmet			+25% DMG Melee Skills; -25% Move Skill Chance; -20% Stun Skill Chance (Very Rare)
+item	trinket	Bounty Hunter	Crime Lords' Molars			+20% DMG vs Marked; +20% DMG vs Stunned; +20% DMG vs Bleeding; -10 DODGE (CC Set)
+item	trinket	Bounty Hunter	Vengeful Kill List			+50% Move Skill Chance; +35% Bleed Skill Chance; +15 ACC Ranged Skills (CC Set)
+item	trinket	Bounty Hunter	Mask Of The Timeless			+2 SPD; +15 DODGE; +5% Stress (Crystalline)
+item	trinket	Crusader	Defender's Seal			+5% PROT; -3% CRIT (Common)
+item	trinket	Crusader	Knight's Crest			+10% MAX HP (Common)
+item	trinket	Crusader	Swordsman's Crest			+10% DMG Melee Skills; -50% Healing Skills (Common)
+item	trinket	Crusader	Paralyzer's Crest			+20% Stun Skill Chance; -2 DODGE (Uncommon)
+item	trinket	Crusader	Commander's Orders			+15% Stress Heal Received; +33% Healing Skills; -10% DMG (Rare)
+item	trinket	Crusader	Holy Orders			+15% Virtue Chance; -20% Stress; +12% Death Blow Resist; -20% Blight Resist; -20% Bleed Resist (Very Rare)
+item	trinket	Crusader	Glittering Spaulders			+15% PROT; +35% Move Resist; -15% Stress; -2 SPD (CC Set)
+item	trinket	Crusader	Signed Conscription			+20% Healing Skills; +20% Stress Skills (CC Set)
+item	trinket	Crusader	Non Euclidean Hilt			+15% MAX HP; On Attack: Random target 5%.; +25% Stun Skill Chance if Holy Water in inventory; On Attack: Blight 2 pts/rd for 2 rds (120% base) (Crystalline)
+item	trinket	Flagellant	Heartburst Hood			+4 SPD if HP below 40% (Common)
+item	trinket	Flagellant	Resurrection's Collar			+33% Healing Skills; -15% Bleed Skill Chance (Uncommon)
+item	trinket	Flagellant	Punishment's Hood			+20% Bleed Skill Chance; +15% DMG if HP below 40%; -20% Healing Skills (Uncommon)
+item	trinket	Flagellant	Suffering's Collar			+20% Bleed Resist if HP below 40%; +20% Blight Resist if HP below 40%; +10% MAX HP (Rare)
+item	trinket	Flagellant	Eternity's Collar			+10% Death Blow Resist; +20 DODGE at Death's Door; +20% DMG if Stress above 85 (Very Rare)
+item	trinket	Flagellant	Chipped Tooth			+20% MAX HP; +35% Move Resist (CC Set)
+item	trinket	Flagellant	Shard of Glass			+35% Bleed Skill Chance; -20% Bleed Resist (CC Set)
+item	trinket	Flagellant	Acidic Husk Ichor			-25% MAX HP; +30% DMG; +30% Bleed Skill Chance vs Husk; +25% Healing Received if HP below 20% (Crystalline)
+item	trinket	Grave Robber	Quickening Satchel			+2 SPD (Common)
+item	trinket	Grave Robber	Sickening Satchel			+20% DMG vs Blighted (Common)
+item	trinket	Grave Robber	Blighting Satchel			+25% Blight Skill Chance; +1 SPD; -4 DODGE (Uncommon)
+item	trinket	Grave Robber	Lucky Talisman			+12 DODGE; +10 ACC Ranged Skills; +10% Stress (Rare)
+item	trinket	Grave Robber	Raider's Talisman			+5% CRIT; +30% Trap Disarm Chance; +2 SPD; +15% Scouting Chance; -10% MAX HP (Very Rare)
+item	trinket	Grave Robber	Absinthe			+35% Disease Resist; +35% Blight Resist; +35% Blight Skill Chance; -10% MAX HP (CC Set)
+item	trinket	Grave Robber	Sharpened Letter Opener			+25% DMG Melee Skills; +10 ACC Melee Skills; +5 DODGE (CC Set)
+item	trinket	Grave Robber	Topshelf Tonic			+15 DODGE if Medicinal Herbs in inventory; +3 SPD; -20% Blight Resist; +50% Blight duration when applied (Crystalline)
+item	trinket	Hellion	Bleeding Pendant			+15% Bleed Skill Chance (Common)
+item	trinket	Hellion	Selfish Pendant			-15% Stress (Common)
+item	trinket	Hellion	Double-Edged Pendant			+15% MAX HP; -20% Stun Resist (Uncommon)
+item	trinket	Hellion	Heaven's Hairpin			-25% Stress if Torch above 75; +10 ACC if Torch above 75 (Rare)
+item	trinket	Hellion	Hell's Hairpin			+10% CRIT if Torch below 25; +15 ACC if Torch below 25; -10% Debuff Resist; -10% Bleed Resist (Very Rare)
+item	trinket	Hellion	Lioness Warpaint			+20% DMG if HP below 75%; +20% DMG if HP below 50%; +20% DMG if HP below 25%; +10% Stress (CC Set)
+item	trinket	Hellion	Mark of the Outcast			+2 SPD; +35% Bleed Skill Chance; +15% Death Blow Resist; -15% Healing Received (CC Set)
+item	trinket	Hellion	Thirsting Blade			+15 ACC; -20% Bleed Resist; +2 SPD; +8% CRIT vs Bleeding; On Attack: Self: 5 DMG (Crystalline)
+item	trinket	Highwayman	Drifter's Buckle			+10% Trap Disarm Chance; +4 DODGE; -5% Stress Heal Received (Common)
+item	trinket	Highwayman	Flashfire Gunpowder			+10% DMG Ranged Skills; -20% Stun Resist (Common)
+item	trinket	Highwayman	Stalwart Buckle			+5% CRIT; +5% Stress; -3% Virtue Chance (Common)
+item	trinket	Highwayman	Dodgy Sheath			+8 DODGE; +1 SPD; -10 ACC Ranged Skills (Uncommon)
+item	trinket	Highwayman	Sharpening Sheath			+7% CRIT Melee Skills; +40% Bleed Skill Chance; -1 SPD (Rare)
+item	trinket	Highwayman	Gunslinger's Buckle			+20% DMG Ranged Skills; +15 ACC Ranged Skills; -10% DMG Melee Skills; -5% CRIT Melee Skills (Very Rare)
+item	trinket	Highwayman	Bloodied Neckerchief			+2 SPD; +10 DODGE (CC Set)
+item	trinket	Highwayman	Shameful Locket			+10 ACC; +5% CRIT; +15% Stress (CC Set)
+item	trinket	Highwayman	Crystalline Gunpowder			+20% DMG; +3 SPD; -15% Stun Resist (Crystalline)
+item	trinket	Houndmaster	Agility Whistle			+4 DODGE; +1 SPD; -20% Debuff Resist (Common)
+item	trinket	Houndmaster	Scouting Whistle			+20% Scouting Chance if Torch below 51; +20% Trap Disarm Chance (Common)
+item	trinket	Houndmaster	Cudgel Weight			+25% Stun Skill Chance; -1 SPD (Uncommon)
+item	trinket	Houndmaster	Protective Collar			+12 DODGE; -15% DMG (Rare)
+item	trinket	Houndmaster	Spiked Collar			+20% DMG; +30% Bleed Skill Chance; -20% Healing Received; -50% Healing Skills (Very Rare)
+item	trinket	Houndmaster	Evidence of Corruption			+25% Scouting Chance; -15% Chance Party Surprised; +10% Stress (CC Set)
+item	trinket	Houndmaster	Battered Lawman's Badge			+15 ACC Ranged Skills; +50% Stress Skills while Camping; +25% Healing Skills; -20% Stun Resist; -20% Debuff Resist (CC Set)
+item	trinket	Houndmaster	Huskfang Whistle			+50% Bleed Skill Chance if Dog Treats in inventory; +40% Stress Skills when Guarding; -10 DODGE; +66% Guard Duration (Crystalline)
+item	trinket	Jester	Bloody Dice			+30% Bleed Skill Chance; -10% Bleed Resist (Common)
+item	trinket	Jester	Lucky Dice			+4 ACC; +4 DODGE (Common)
+item	trinket	Jester	Critical Dice			+7% CRIT (Uncommon)
+item	trinket	Jester	Bright Tambourine			-25% Stress if Torch above 75; +15% Stress if Torch below 51; +20% Stress Skills (Rare)
+item	trinket	Jester	Dark Tambourine			+12% Death Blow Resist; -25% Stress if Torch below 26; +10% Virtue Chance if Torch below 26 (Very Rare)
+item	trinket	Jester	Tyrant's Tasting Cup			+33% Stress Skills; +25% Stress (CC Set)
+item	trinket	Jester	Tyrant's Fingerbone			+3 SPD if in position 1; +20 DODGE if in position 1 (CC Set)
+item	trinket	Jester	Dirge For The Devoured			+25% Stress Skills; +25% DMG if Laudanum in inventory; +10% Stress (Crystalline)
+item	trinket	Leper	Healing Armlet			+20% Healing Received (Common)
+item	trinket	Leper	Redemption Armlet			+15% DMG if in position 1; -3% Virtue Chance (Common)
+item	trinket	Leper	Fortunate Armlet			+8 ACC; +3% CRIT; +10% Stress (Uncommon)
+item	trinket	Leper	Immunity Mask			+40% Stun Resist; +30% Blight Resist; +30% Bleed Resist; -10% MAX HP (Rare)
+item	trinket	Leper	Berserk Mask			+8% CRIT; +3 SPD; -10% Virtue Chance; -33% Healing Received (Very Rare)
+item	trinket	Leper	Last Will and Testament			+15% PROT; +15% MAX HP; -10% Death Blow Resist (CC Set)
+item	trinket	Leper	Tin Flute			-20% Stress; +33% Stress Skills while Camping (CC Set)
+item	trinket	Leper	Petrified Amulet			+10 ACC if Bandage in inventory; +15% MAX HP; -15% Bleed Resist (Crystalline)
+item	trinket	Man At Arms	Cleansing Eyepatch			+30% Blight Resist; +20% Disease Resist; -2 DODGE (Common)
+item	trinket	Man At Arms	Sly Eyepatch			+4 DODGE; -10% Stun Resist; -10% Move Resist (Common)
+item	trinket	Man At Arms	Longevity Eyepatch			+15% MAX HP; -2 SPD (Uncommon)
+item	trinket	Man At Arms	Rampart Shield			+40% Move Skill Chance; +30% Stun Skill Chance; -15% DMG (Rare)
+item	trinket	Man At Arms	Guardian's Shield			+10% PROT if in position 4; +50% Healing Received if in position 4; +10 DODGE if in position 4 (Very Rare)
+item	trinket	Man At Arms	Old Unit Standard			+15% Stun Skill Chance; +20% Debuff Skill Chance; +15% Death Blow Resist; +10% Stress (CC Set)
+item	trinket	Man At Arms	Toy Soldier			+10% PROT; +5% CRIT (CC Set)
+item	trinket	Man At Arms	Mirror Shield			+10 DODGE; 30% Damage Reflection; +20% Stun Resist (Crystalline)
+item	trinket	Musketeer	Sturdy Boots			+30% Move Resist; +30% Move Skill Chance; -1 SPD (Common)
+item	trinket	Musketeer	Vengeful Boots			+3% CRIT (Common)
+item	trinket	Musketeer	Medic's Boots			+33% Healing Skills (Uncommon)
+item	trinket	Musketeer	Bull's Eye Hat			+8 ACC; +5% CRIT; -4 DODGE (Rare)
+item	trinket	Musketeer	Wrathful Hat			+25% DMG if in position 4; +30% Debuff Skill Chance; -50% Healing Skills (Very Rare)
+item	trinket	Musketeer	Second Place Trophy			+30% Healing Skills; +20% Healing Skills while Camping; -15% Stress (CC Set)
+item	trinket	Musketeer	Silver Musket Ball			+15 ACC vs Marked; +8% CRIT vs Marked; +35% Debuff Skill Chance; +35% Move Skill Chance (CC Set)
+item	trinket	Musketeer	Icosahedric Musket Balls			+20% DMG; On Attack: Random target 20%. (Crystalline)
+item	trinket	Occultist	Eldritch Killing Incense			+6% CRIT vs Eldritch; +15% DMG vs Eldritch (Common)
+item	trinket	Occultist	Evasion Incense			+8 DODGE; -1 SPD (Common)
+item	trinket	Occultist	Cursed Incense			+40% Debuff Skill Chance; +20% Move Skill Chance; -10% MAX HP (Uncommon)
+item	trinket	Occultist	Sacrificial Cauldron			+20% DMG; +10% Stress (Rare)
+item	trinket	Occultist	Demon's Cauldron			+30% Stun Skill Chance; +40% Debuff Skill Chance; +3% CRIT; -10% Virtue Chance; +15% Stress (Very Rare)
+item	trinket	Occultist	Blood Pact			+4 SPD if Torch below 60; +25% DMG if Torch below 60; -25% Bleed Skill Chance; -10% MAX HP (CC Set)
+item	trinket	Occultist	Vial of Sand			+20% Stun Skill Chance; +20% Debuff Skill Chance; +20% Move Skill Chance; +20% Stun Resist (CC Set)
+item	trinket	Occultist	Petrified Skull			+40% PROT when attacked by Husk; -20% Healing Received; +30% PROT when attacked by Eldritch; +15% MAX HP (Crystalline)
+item	trinket	Plague Doctor	Diseased Herb			+40% Disease Resist (Common)
+item	trinket	Plague Doctor	Rotgut Censer			+8 ACC; -5% MAX HP (Common)
+item	trinket	Plague Doctor	Witch's Vial			+15% Stun Skill Chance (Common)
+item	trinket	Plague Doctor	Poisoned Herb			+40% Blight Skill Chance; -15% MAX HP (Uncommon)
+item	trinket	Plague Doctor	Bloody Herb			+10 ACC Melee Skills; +30% Bleed Skill Chance; +20% DMG Melee Skills (Rare)
+item	trinket	Plague Doctor	Blasphemous Vial			+10 ACC Ranged Skills; +20% Stun Skill Chance; +20% Blight Skill Chance; +25% Stress (Very Rare)
+item	trinket	Plague Doctor	Subject #40 Notes			+25% MAX HP; +35% Disease Resist (CC Set)
+item	trinket	Plague Doctor	Dissection Kit			+35% Bleed Skill Chance; +25% DMG (CC Set)
+item	trinket	Plague Doctor	Ashen Distillation			+20 DODGE; +25% Blight Skill Chance; +20% Healing Received if Medicinal Herbs in inventory (Crystalline)
+item	trinket	Shieldbreaker	Venomous Vial			+30% Blight Skill Chance; -10% Blight Resist (Common)
+item	trinket	Shieldbreaker	Shimmering Scale			+10% PROT; +5% Stress (Uncommon)
+item	trinket	Shieldbreaker	Dancer's Footwraps			+40% Move Resist; +2 SPD (Uncommon)
+item	trinket	Shieldbreaker	Fanged Spear Tip			+35% DMG vs Marked; -10% DMG (Rare)
+item	trinket	Shieldbreaker	Cuirboilli			+33% MAX HP; -2 SPD (Very Rare)
+item	trinket	Shieldbreaker	Obsidian Dagger			+40% Debuff Skill Chance; +40% Blight Skill Chance (SB Set)
+item	trinket	Shieldbreaker	Severed Hand			+50% Blight Resist; -10% Stress (SB Set)
+item	trinket	Shieldbreaker	Spectral Speartip			+15% DMG; On Attack: Random target 5%.; +20% Blight Skill Chance; +15% MAX HP (Crystalline)
+item	trinket	Vestal	Virtuous Chalice			+10% Virtue Chance; -5% MAX HP (Common)
+item	trinket	Vestal	Haste Chalice			+8 SPD on First Round; +2 SPD after First Round; -25% Stun Skill Chance (Uncommon)
+item	trinket	Vestal	Youth Chalice			+20% MAX HP; -10% DMG (Uncommon)
+item	trinket	Vestal	Profane Scroll			+15% DMG; +10% PROT if in position 2; +33% Healing Skills if in position 2; +15% Stress (Rare)
+item	trinket	Vestal	Tome of Holy Healing			+25% Healing Skills; -15% MAX HP (Rare)
+item	trinket	Vestal	Sacred Scroll			-10% Stress; +33% Healing Skills; -10% Stun Skill Chance; -33% DMG (Very Rare)
+item	trinket	Vestal	Atonement Beads			+15% DMG Melee Skills; +8% CRIT Melee Skills; -15% Virtue Chance (CC Set)
+item	trinket	Vestal	Salacious Diary			+33% Stress Skills while Camping; +25% Healing Skills (CC Set)
+item	trinket	Vestal	Heretical Passage			+20% Healing Skills if Holy Water in inventory; +25% DMG vs Husk; +25% DMG vs Eldritch; +10% Stress (Crystalline)
+item	trinket	Vestal	Idol of Purity			+33% Healing Skills; -15% Stress (Ringmaster)
+item	trinket	Vestal	Gleaming Breastplate			+15% PROT; +8% Death Blow Resist; Crits Received Chance: -4% (Ringmaster)
+item	trinket	Vestal	Purgation Talisman			+25% DMG Melee Skills; +7% CRIT Melee Skills; +12 ACC; +20% Debuff Skill Chance (Ringmaster)
+item	trinket	Vestal	Tome of Fury			+15 ACC Ranged Skills; +40% Debuff Skill Chance; +30% Stun/Daze Skill Chance (Ringmaster)
+item	trinket	Abomination Bc	Shattered Padlock			+15% DMG Melee Skills; +15% Move Skill Chance; +3% CRIT; On Melee Attack Hit: Bleed (120% Base) 1 pts/rd for 2 rds (Butcher)
+item	trinket	Abomination Bc	Spiked Chain			+20% DMG Ranged Skills; +10% Stun/Daze Skill Chance; +20% Blight Skill Chance (Butcher)
+item	trinket	Abomination Bc	Wretch's Cloak			+20% Stress Dealt; +10 ACC; +33% Horror Duration (Butcher)
+item	trinket	Abomination Bc	Taste of Grandeur			+10% DMG; +4 ACC; +25% Virtue Chance; On Miss Attack: Self: +8 Stress (Butcher)
+item	trinket	Abomination Bc	Clasp of the Beast			+10% PROT; +10% MAX HP; On Melee Attack Hit: Inflict Stress +5 (Butcher)
+item	trinket	Antiquarian Bc	Black Diamond Mirror			+15% MAX HP; +15 DODGE; +10% Stress (Butcher)
+item	trinket	Antiquarian Bc	Tears of the Lost			+30% Virtue Chance; -15% Stress; +20% Debuff Skill Chance; +33% Restoration Duration (Butcher)
+item	trinket	Antiquarian Bc	Ghoul Claw			+25% DMG Melee Skills; +6% CRIT Melee Skills; +10 ACC; On Melee Attack Hit: Horror +6 Stress/rd for 2 rds (100% Base) (Butcher)
+item	trinket	Antiquarian Bc	Impossible Glyph			+20% Stress Dealt; +30% Debuff Skill Chance; +6 ACC (Butcher)
+item	trinket	Antiquarian Bc	Materia Pestis			+20% Blight Skill Chance; +33% Blight Duration (Butcher)
+item	trinket	Arbalest Bc	Piercing Quarrel			+10% DMG Ranged Skills; +7% CRIT Ranged Skills; Armor Piercing: +20% (Butcher)
+item	trinket	Arbalest Bc	Medic Fullplate			+33% Healing Skills; +15% PROT; -15% Stress (Butcher)
+item	trinket	Arbalest Bc	Stabilizing Tiller			+15% DMG when acting Last; +12 ACC when acting Last; +15% DMG vs Marked; +5% CRIT vs Marked; Bypass Guard vs Marked (Butcher)
+item	trinket	Arbalest Bc	Weighted Bolas			+30% Move Skill Chance; +20% Debuff Skill Chance; +12 ACC (Butcher)
+item	trinket	Bounty Hunter Bc	Bounty Notice			+20% DMG vs Marked; +10 ACC vs Marked; +4% CRIT vs Marked (Butcher)
+item	trinket	Bounty Hunter Bc	Grappling Mits			+25% Move Skill Chance; +20% Stun/Daze Skill Chance; +8 ACC (Butcher)
+item	trinket	Bounty Hunter Bc	Heart Seeker			+25% DMG Melee Skills; +10% Death Blow Dealt Chance (Butcher)
+item	trinket	Bounty Hunter Bc	Infamous Visage			+20% DMG vs Afflicted; +10% CRIT vs Afflicted; +5 ACC vs Afflicted; On Melee Attack Hit: Inflict Stress +15 (Butcher)
+item	trinket	Crusader Bc	Writ of Execution			+10% DMG; +8 ACC; +15% Stress Dealt; +10% Death Blow Dealt Chance (Butcher)
+item	trinket	Crusader Bc	Glorious Standard			+33% Healing; +30% Stress Skills; +30% Move Resist; -15% Stress (Butcher)
+item	trinket	Crusader Bc	Sacred Blade			+15% DMG Melee Skills; +20% Stun/Daze Skill Chance; +30% Virtue Chance (Butcher)
+item	trinket	Crusader Bc	Battle Scarred Helm			+5% PROT; +15% MAX HP; +8% Death Blow Resist (Butcher)
+item	trinket	Flagellant Bc	Confessor Gauntlet			+20% DMG vs Bleeding; +15% CRIT vs Bleeding; +6 ACC (Butcher)
+item	trinket	Flagellant Bc	Crown of Thorns			+15 ACC; +15% DMG while Bleeding; +15% DMG Taken while Bleeding; On Melee Attack: Self: Bleed (50% Base) 2 pts/rd for 3 rds (Butcher)
+item	trinket	Flagellant Bc	Madman Collar			+10% Healing Received; +30% Bleed Skill Chance if Afflicted; +25% DMG if Afflicted; +20% Stress; +100% Heart Attack Stress Heal (Butcher)
+item	trinket	Flagellant Bc	Gauntlet of Absolution			+33% Healing Skills; +10% PROT; On Being Hit: Self: -10 Stress (Butcher)
+item	trinket	Flagellant Bc	Last Breath Collar			+12% Death Blow Resist; +20 DODGE at Death's Door (Butcher)
+item	trinket	Grave Robber Bc	Well Balanced Stiletto			+15% DMG; On Melee Attack Hit: Self Buff: +20% DMG Ranged Skills; On Melee Attack Hit: Self Buff: +6% Crit Ranged Skills; On Ranged Attack Hit: Self Buff: +15 ACC Melee Skills; On Ranged Attack Hit: Self Buff: +20% Death Blow Dealt Chance Melee Skills (Butcher)
+item	trinket	Grave Robber Bc	Cloak and Dagger			+15% DMG Melee Skills; +10% Death Blow Dealt Chance Melee Skills; +20 DODGE while Stealthed; Bypass Guard while Stealthed (Butcher)
+item	trinket	Grave Robber Bc	Leather Bandolier			+10% DMG Ranged Skills; +8 DODGE; +5% CRIT (Butcher)
+item	trinket	Grave Robber Bc	Satchel of Dirty Tricks			+10 DODGE; +4 ACC; +20% Blight Skill Chance; +10% Stress Dealt (Butcher)
+item	trinket	Hellion Bc	Razor Pin			+10 ACC; +20% Bleed Skill Chance (Butcher)
+item	trinket	Hellion Bc	Bone Vest			+15% PROT; +8% Death Blow Resist; +20% Stress Dealt; +10% Stress (Butcher)
+item	trinket	Hellion Bc	Savage Gauntlets			+8 ACC; +5% CRIT; +25% DMG if Afflicted; +15% Stress (Butcher)
+item	trinket	Hellion Bc	Executioner Halberd			+15% DMG; +3% CRIT; +10% Death Blow Dealt Chance (Butcher)
+item	trinket	Highwayman Bc	Grim Bandana			+10% DMG; +3% CRIT; +20% Stress Dealt; +10% Stress (Butcher)
+item	trinket	Highwayman Bc	Parrying Dagger			+10% DMG Melee Skills; +5 ACC Melee Skills; +30% Bleed Skill Chance; Riposte: +10% DMG; Riposte: +3% Crit (Butcher)
+item	trinket	Highwayman Bc	Powder Flask			+20% DMG Ranged Skills; +15 ACC Ranged Skills; -20% Stun Resist (Butcher)
+item	trinket	Highwayman Bc	Sturdy Buckle			+4 DODGE; +15% MAX HP; -10% Stress; +30% Stun Resist (Butcher)
+item	trinket	Highwayman Bc	Duelist's Pistol			+10% DMG Ranged Skills; +5% CRIT; +30% Move Resist; +10 ACC if in Position 1 (Butcher)
+item	trinket	Houndmaster Bc	Attack Whistle			+20% Debuff Skill Chance; +12 ACC (Butcher)
+item	trinket	Houndmaster Bc	Tattered Chewtoy			-15% Stress; +50% Stress Relief Skills when Guarding; +15% Healing Received; +33% Restoration Duration (Butcher)
+item	trinket	Houndmaster Bc	Padded Armguard			+15% PROT when Guarding; +12 DODGE; +33% Guard Duration (Butcher)
+item	trinket	Houndmaster Bc	Training Whistle			+15% DMG vs Marked; +15% DMG Ranged Skills; +8% CRIT Ranged Skills (Butcher)
+item	trinket	Jester Bc	Reaper Shroud			+15% DMG; +3% CRIT; +20 ACC vs HP below 35% (Butcher)
+item	trinket	Jester Bc	Well Tuned Lute			+30% Stress Skills; -20% Stress (Butcher)
+item	trinket	Jester Bc	Blood-red Coin			+20% Bleed Skill Chance; +25% DMG vs Bleeding; +10 ACC vs Bleeding (Butcher)
+item	trinket	Jester Bc	Harlequin Masque			+20% MAX HP; On Melee Attack Hit: Self: -10 Stress (Butcher)
+item	trinket	Leper Bc	Gladiator Mask			+15% DMG; +3% CRIT (Butcher)
+item	trinket	Leper Bc	Durable Armlet			+10% MAX HP; +12 ACC (Butcher)
+item	trinket	Leper Bc	Invigorating Balm			+20% Healing Received; +20% Bleed Resist; +20% Blight Resist; +8% Death Blow Resist (Butcher)
+item	trinket	Leper Bc	Sharpening Stone			+6% CRIT; On Melee Attack Hit: Bleed (120% Base) 1 pts/rd for 3 rds (Butcher)
+item	trinket	Man At Arms Bc	Insignia of Rank			+12 ACC; +3% CRIT; +20% Debuff Skill Chance; On Attack Crit: Party Buff: +8 ACC (100% Base) (Butcher)
+item	trinket	Man At Arms Bc	Protector's Kite			+5% PROT; +15% MAX HP; +33% Guard Duration (Butcher)
+item	trinket	Man At Arms Bc	Survivor Eyepatch			+12 DODGE; +20% Blight Resist; +15% Healing Received when Guarding (Butcher)
+item	trinket	Man At Arms Bc	Veteran Gauntlet			+20% DMG Melee Skills; +30% Stun/Daze Skill Chance; +20% Move Skill Chance; On Melee Attack Hit: Daze (50% base) for 1 rds (Butcher)
+item	trinket	Man At Arms Bc	Shield Spike			Riposte: +25% DMG; Riposte: +10 ACC; Riposte: +8% Crit; On Riposte Hit: Bleed (100% Base) 1 pts/rd for 4 rds (Butcher)
+item	trinket	Musketeer Bc	Minié Ball			+10% DMG Ranged Skills; +7% CRIT Ranged Skills; Armor Piercing: +20% (Butcher)
+item	trinket	Musketeer Bc	Tincture of Iodine			+33% Healing Skills; -15% Stress; On Heal: Cure Blight; On Heal: +25% Blight Resist (2 rds) (Butcher)
+item	trinket	Musketeer Bc	Iron Sights			+15% DMG when acting Last; +12 ACC when acting Last; +15% DMG vs Marked; +5% CRIT vs Marked; Bypass Guard vs Marked (Butcher)
+item	trinket	Musketeer Bc	Buckshot Cartridge			+30% Move Skill Chance; +20% Debuff Skill Chance; +12 ACC (Butcher)
+item	trinket	Occultist Bc	Fleshbound Grimoire			+15 ACC Ranged Skills; +20% Move Skill Chance; +33% Horror duration (Butcher)
+item	trinket	Occultist Bc	Calling Salts			+15% DMG Ranged Skills; +4% CRIT Ranged Skills; +15% DMG vs Marked; +10 ACC vs Marked (Butcher)
+item	trinket	Occultist Bc	Hand of Glory			+20% Stress Dealt; +30% Debuff Skill Chance (Butcher)
+item	trinket	Occultist Bc	Bleeding Skull			+15% MAX HP; +4 additional HP Healed Duration; On Heal Debuff Target: -10% Death Blow Resist (Butcher)
+item	trinket	Occultist Bc	Sacrificial Kris			+20% DMG Melee Skills; +10 ACC Melee Skills; +25% Stress Dealt vs vs Marked; +10% Death Blow Dealt Chance vs Marked; On Melee Attack Hit: Mark Target (Butcher)
+item	trinket	Plague Doctor Bc	Volatile Concoction			+20% Blight Skill Chance; +15 ACC (Butcher)
+item	trinket	Plague Doctor Bc	Hazard Mask			+8 ACC; +15% MAX HP; +15% Healing Received; +20% Blight Resist (Butcher)
+item	trinket	Plague Doctor Bc	Acrid Vial			+20% Stress Dealt; +20% Debuff Skill Chance; +30% Move Skill Chance (Butcher)
+item	trinket	Plague Doctor Bc	Amputation Saw			+30% DMG Melee Skills; +30% Bleed Skill Chance; +10 ACC vs Bleeding (Butcher)
+item	trinket	Shieldbreaker Bc	Graceful Anklet			+15 DODGE; +4 ACC (Butcher)
+item	trinket	Shieldbreaker Bc	Viper Spear Tip			+10 ACC; +20% Blight Skill Chance (Butcher)
+item	trinket	Shieldbreaker Bc	Scaled Shoulder			+5% PROT; +10% MAX HP; +12% Death Blow Resist (Butcher)
+item	trinket	Shieldbreaker Bc	Fang Talisman			+15% DMG; +3% CRIT; +10% DMG vs Blighted (Butcher)
+item	trinket	Duelist	Steel-tip Boots			+10% Stun Skill Chance; +4% CRIT if in mode Aggressive (Common)
+item	trinket	Duelist	Blade Oil			+4% CRIT Melee Skills; On Monster Kill: Self: Next Riposte: +100% CRIT (4 rds) (Uncommon)
+item	trinket	Duelist	Gilded Mantle			Crits Received Chance: -6%; Crits Received Chance: -6% while Marked; +10 DODGE while Marked (Uncommon)
+item	trinket	Duelist	Razor Hilt			Armor Piercing: +100% vs Bleeding; -20% Bleed Resist; On Riposte: Bleed 2 pts/rd for 2 rds (130% base); On Riposte: Crits Received Chance: +7% (3 rds) (Rare)
+item	trinket	any hero	Champion's Mantle			+20% DMG if in position 2; +20% DMG if in position 4; -10 DODGE if in position 1; -10 DODGE if in position 3; On Attack: Self: Riposte (2 rds) (Very Rare)
+item	trinket	any hero	Académie Ring			+35% Debuff Skill Chance; Riposte: +8% CRIT; On Attack: Self: -10 DODGE (4 rds); On Friendly Skill: Self: +10 ACC (2 rds) (Set)
+item	trinket	any hero	Lover's Glove			+10 ACC if in mode Aggressive; On Attack: Self: Stress +7; On Monster Kill: Other Heroes: +7 ACC (3 rds), +3 SPD (3 rds) (Set)
+item	trinket	Duelist	Phantom Wit			+50% DMG if HP above 99%; +25% Bleed Resist; +25% Blight Resist; -33% MAX HP; On Riposte CRIT: Self: Heal 10% MAX HP; On Riposte Kill: Self: Heal 25% MAX HP (Very Rare)
+item	trinket	Runaway	Warm Scarf			+10 DODGE; On Dodge: Shuffle target (Common)
+item	trinket	Runaway	Pyro Accelerant			On Attack: Enemies: -6% CRIT while Burning (3 rds), Crits Received Chance: +6% while Burning (3 rds); On Attack: Self: Burn 2 pts/rd (Uncommon)
+item	trinket	Runaway	Charcoal Effigy			When Hit: Self: Heal 3 (Uncommon)
+item	trinket	any hero	Rescuer's Rucksack			+20% MAX HP; -10% CRIT; -50% Restoration Duration Received; On Friendly Skill: Other Heroes: Restoration 5 pts/rd for 1 rd (Rare)
+item	trinket	Runaway	Infernal Coalstone			+3 SPD while Any Character is Burning; Wildfire applies to both adjacent targets; On Attack: Knockback 1 (130% base) if target in rank 1; On Attack: Pull 1 (130% base) if target in rank 4 (Very Rare)
+item	trinket	Runaway	Carved Toy			+15 ACC Ranged Skills; +12% CRIT vs Burning; -15% Stun Resist; -15% Bleed Resist (Set)
+item	trinket	Runaway	Knitted Blanket			+33% PROT; +33% Healing Received while Stealthed; When Hit: Self: Burn 1 pts/rd (Set)
+item	trinket	Runaway	Inert Sunstone			-2 SPD; Transforms into Heated Sunstone
+item	trinket	Runaway	Heated Sunstone			+1 SPD; Transforms into Scorching Sunstone
+item	trinket	Runaway	Scorching Sunstone			+2 SPD; +33% Burn Skill Amount; Transforms into Searing Sunstone
+item	trinket	Runaway	Searing Sunstone			+4 SPD; +50% Burn Skill Amount; On Attack: Self: Burn 2 pts/rd; Final form - perilous to bear
+item	trinket	any hero	Accuracy Stone			+4 ACC; -1 SPD (Very Common)
+item	trinket	any hero	Bleed Charm			+20% Bleed Resist; -2 DODGE (Very Common)
+item	trinket	any hero	Bleed Stone			+15% Bleed Skill Chance; -1 SPD (Very Common)
+item	trinket	any hero	Blight Charm			+20% Blight Resist; -2 DODGE (Very Common)
+item	trinket	any hero	Blight Stone			+15% Blight Skill Chance; -1 SPD (Very Common)
+item	trinket	any hero	Critical Stone			+3% CRIT; -1 SPD (Very Common)
+item	trinket	any hero	Debuff Charm			+20% Debuff Resist; -2 DODGE (Very Common)
+item	trinket	any hero	Debuff Stone			+15% Debuff Skill Chance; -1 SPD (Very Common)
+item	trinket	any hero	Disease Charm			+20% Disease Resist; -2 DODGE (Very Common)
+item	trinket	any hero	Dodge Stone			+4 DODGE; -1 SPD (Very Common)
+item	trinket	any hero	Health Stone			+10% MAX HP; -1 SPD (Very Common)
+item	trinket	any hero	Move Charm			+20% Move Resist; -1 SPD (Very Common)
+item	trinket	any hero	Move Stone			+15% Move Skill Chance; -1 SPD (Very Common)
+item	trinket	any hero	Protection Stone			+5% PROT; -1 SPD (Very Common)
+item	trinket	any hero	Stun Charm			+20% Stun Resist; -2 DODGE (Very Common)
+item	trinket	any hero	Stun Stone			+10% Stun Skill Chance; -1 SPD (Very Common)
+item	trinket	any hero	Archer's Ring			+5 ACC Ranged Skills; -1 SPD (Common)
+item	trinket	any hero	Bloodied Fetish			+20% Blight Resist; +20% Bleed Resist; -20% Disease Resist (Common)
+item	trinket	any hero	Book of Intuition			-20% Chance Party Surprised; -1 SPD (Common)
+item	trinket	any hero	Caution Cloak			+10% Scouting Chance; -10 SPD on First Round (Common)
+item	trinket	any hero	Damage Stone			+10% DMG; -4 DODGE (Common)
+item	trinket	any hero	Dazzling Charm			+10% Stun Skill Chance (Common)
+item	trinket	any hero	Deteriorating Bracer			+10 DODGE if HP above 75%; -6 DODGE if HP below 50% (Common)
+item	trinket	any hero	Reckless Charm			+5 ACC; -2 DODGE (Common)
+item	trinket	any hero	Slippery Boots			+4 DODGE; -20% Move Resist (Common)
+item	trinket	any hero	Snake Oil			-10% Stress (Common)
+item	trinket	any hero	Speed Stone			+1 SPD (Common)
+item	trinket	any hero	Survival Guide			+10% Scouting Chance; +10% Trap Disarm Chance; -1 SPD (Common)
+item	trinket	any hero	Warrior's Bracer			+10% DMG Melee Skills; -4 DODGE (Common)
+item	trinket	any hero	Warrior's Cap			+5 ACC Melee Skills (Common)
+item	trinket	any hero	Bleed Amulet			+20% Bleed Skill Chance; +20% Bleed Resist; -20% Blight Resist (Uncommon)
+item	trinket	any hero	Blight Amulet			+20% Blight Skill Chance; +20% Blight Resist; -20% Bleed Resist (Uncommon)
+item	trinket	any hero	Blood Charm			+30% Bleed Resist (Uncommon)
+item	trinket	any hero	Bloodthirst Ring			-100% Food Consumed; +10% MAX HP; -25% Healing Received (Uncommon)
+item	trinket	any hero	Book of Constitution			+30% Blight Resist; +30% Disease Resist; -1 SPD (Uncommon)
+item	trinket	any hero	Book of Holiness			-20% Stress; -10% Death Blow Resist (Uncommon)
+item	trinket	any hero	Book of Rage			+20% DMG if HP below 33%; +8% CRIT if HP below 33%; -10% Bleed Resist; -10% Blight Resist (Uncommon)
+item	trinket	any hero	Book of Relaxation			-10% Stress; +4 ACC; -4 DODGE (Uncommon)
+item	trinket	any hero	Calming Crystal			-15% Stress; -1 SPD (Uncommon)
+item	trinket	any hero	Camouflage Cloak			+15 DODGE if Torch above 75; -20% Stun Resist (Uncommon)
+item	trinket	any hero	Chirurgeon's Charm			+15% Healing Skills (Uncommon)
+item	trinket	any hero	Dark Bracer			+8% CRIT if Torch below 26; +5 DODGE if Torch below 51; -10% DMG if Torch above 51 (Uncommon)
+item	trinket	any hero	Debuff Amulet			+30% Debuff Skill Chance; +30% Debuff Resist; -4 DODGE (Uncommon)
+item	trinket	any hero	Gambler's Charm			+15% MAX HP; -10% Death Blow Resist (Uncommon)
+item	trinket	any hero	Heavy Boots			+40% Move Resist; +20% PROT; -2 SPD (Uncommon)
+item	trinket	any hero	Life Crystal			+20% MAX HP; -1 SPD (Uncommon)
+item	trinket	any hero	Move Amulet			+20% Move Skill Chance; +30% Move Resist; -20% Debuff Resist (Uncommon)
+item	trinket	any hero	Seer Stone			+15% Scouting Chance; -1 SPD (Uncommon)
+item	trinket	any hero	Shimmering Cloak			+8 DODGE; -33% Healing Received (Uncommon)
+item	trinket	any hero	Solar Bracer			+4% CRIT if Torch above 75; +5 DODGE if Torch above 75; -5% CRIT if Torch below 50; -6 DODGE if Torch below 51 (Uncommon)
+item	trinket	any hero	Steady Bracer			+10 ACC Ranged Skills; -2 DODGE (Uncommon)
+item	trinket	any hero	Stun Amulet			+10% Stun Skill Chance; +20% Stun Resist; -4 DODGE (Uncommon)
+item	trinket	any hero	Surgical Gloves			+8% CRIT Melee Skills; +5 ACC Melee Skills; -20% Move Resist; -10% Debuff Resist (Uncommon)
+item	trinket	any hero	Swift Cloak			+2 SPD; -20% Move Resist (Uncommon)
+item	trinket	any hero	Tenacity Ring			+10% Death Blow Resist; +5 DODGE; -5% CRIT (Uncommon)
+item	trinket	any hero	Worrystone			+10% Virtue Chance; -10% Stress; -1 SPD (Uncommon)
+item	trinket	any hero	Beast Slayer's Ring			+25% DMG vs Beast; -8 DODGE (Rare)
+item	trinket	any hero	Berserk Charm			+3 SPD; +15% DMG; +15% Stress; -5 ACC; -10% Virtue Chance (Rare)
+item	trinket	any hero	Brawler's Gloves			+25% DMG if in position 1; -5% CRIT; -1 SPD (Rare)
+item	trinket	any hero	Dark Crown			-25% Stress if Torch below 26; +15% Virtue Chance if Torch below 26 (Rare)
+item	trinket	any hero	Eldritch Slayer's Ring			+25% DMG vs Eldritch; -8 DODGE (Rare)
+item	trinket	any hero	Fasting Seal			-100% Food Consumed; -100% HP DMG Inflicted When Starving; +5 DODGE; -100% Stress from hunger; -100% Stress from camping meals (Rare)
+item	trinket	any hero	Feather Crystal			+2 SPD; +8 DODGE; -20% Stun Resist; -20% Move Resist (Rare)
+item	trinket	any hero	Man Slayer's Ring			+25% DMG vs Human; -8 DODGE (Rare)
+item	trinket	any hero	Moon Cloak			+15% PROT if Torch below 26; +10 DODGE if Torch below 26; +10% Stress (Rare)
+item	trinket	any hero	Moon Ring			+15% DMG if Torch below 25; +10 ACC if Torch below 25; +10% Stress (Rare)
+item	trinket	any hero	Quick Draw Charm			+8 SPD on First Round; +12% CRIT on First Round; -3 SPD after First Round (Rare)
+item	trinket	any hero	Recovery Charm			+40% Healing Received (Rare)
+item	trinket	any hero	Sniper's Ring			+15 ACC if in position 4; -2 SPD; +4% CRIT if in position 4 (Rare)
+item	trinket	any hero	Solar Crown			-20% Stress if Torch above 75 (Rare)
+item	trinket	any hero	Sun Cloak			+5% PROT if Torch above 75; +10 DODGE if Torch above 75; +10% Stress (Rare)
+item	trinket	any hero	Sun Ring			+10% DMG if Torch above 75; +5 ACC if Torch above 75; +10% Stress (Rare)
+item	trinket	any hero	Unholy Slayer's Ring			+25% DMG vs Unholy; -8 DODGE (Rare)
+item	trinket	any hero	Book of Sanity			-20% Stress (Very Rare)
+item	trinket	any hero	Cleansing Crystal			+40% Blight Resist; +40% Bleed Resist; +40% Debuff Resist; -15% Blight Skill Chance; -15% Bleed Skill Chance; -15% Debuff Skill Chance (Very Rare)
+item	trinket	any hero	Ethereal Crucifix			+25% DMG vs Eldritch; +30% Bleed Resist; -20% MAX HP (Very Rare)
+item	trinket	any hero	Focus Ring			+10 ACC; +5% CRIT; -8 DODGE (Very Rare)
+item	trinket	any hero	Fortifying Garlic			+33% Blight Resist; +33% Bleed Resist; +33% Disease Resist (Very Rare)
+item	trinket	any hero	Hero's Ring			+25% Virtue Chance (Very Rare)
+item	trinket	any hero	Legendary Bracer			+20% DMG; -1 SPD; +10% Stress (Very Rare)
+item	trinket	any hero	Martyr's Seal			+60% DMG at Death's Door; +14% CRIT at Death's Door; +12% Death Blow Resist; +15% MAX HP (Very Rare)
+item	trinket	any hero	Tough Ring			+10% PROT; +15% MAX HP; -15% DMG; +10% Stress (Very Rare)
+item	trinket	any hero	Barristan's Head			+25% PROT; +20% Stress (Collector)
+item	trinket	any hero	Dismas' Head			+25% DMG; -10% MAX HP; +20% Stress (Collector)
+item	trinket	any hero	Junia's Head			+30% Healing Skills; +20% Stress (Collector)
+item	trinket	any hero	Aria Box			-25% Stress (Madman)
+item	trinket	any hero	Crescendo Box			+2 SPD; +15% DMG; +10% Stress (Madman)
+item	trinket	any hero	Overture Box			+15% MAX HP; +8 DODGE; -2 ACC (Madman)
+item	trinket	any hero	The Tempting Goblet			+20% MAX HP; +3 SPD; +8 DODGE; +25% Stress; -10% Virtue Chance (Courtier)
+item	trinket	any hero	Ancestor's Coat			+15 DODGE; +10% Stress (Ancestral)
+item	trinket	any hero	Ancestor's Handkerchief			+50% Bleed Resist; +50% Disease Resist; +10% Stress (Ancestral)
+item	trinket	any hero	Ancestor's Lantern			-20% Chance Party Surprised; +20% Chance Monsters Surprised; +10% Stress (Ancestral)
+item	trinket	any hero	Ancestor's Moustache Cream			+50% Blight Resist; +50% Debuff Resist; +10% Stress (Ancestral)
+item	trinket	any hero	Ancestor's Musket Ball			+8% CRIT Ranged Skills; +10% DMG Ranged Skills; +10% Stress (Ancestral)
+item	trinket	any hero	Ancestor's Pen			+8% CRIT Melee Skills; +10% DMG Melee Skills; +10% Stress (Ancestral)
+item	trinket	any hero	Ancestor's Pistol			+15 ACC Ranged Skills; +3 SPD; +10% Stress (Ancestral)
+item	trinket	any hero	Ancestor's Portrait			+50% Resolve XP; +10% Stress (Ancestral)
+item	trinket	any hero	Ancestor's Signet Ring			+10 ACC; +10% PROT; +10% Stress (Ancestral)
+item	trinket	any hero	Ancestor's Bottle			+25% MAX HP; +50% Food Consumed; +10% Stress (Shambler)
+item	trinket	any hero	Ancestor's Candle			+15% DMG if Torch above 50; +2 SPD if Torch above 50; +5 DODGE if Torch above 50; +10% Stress (Shambler)
+item	trinket	any hero	Ancestor's Map			+25% Trap Disarm Chance; +25% Scouting Chance; +10% Stress (Shambler)
+item	trinket	any hero	Ancestor's Scroll			+25% Healing Skills; +25% Stress Skills; +10% Stress (Shambler)
+item	trinket	any hero	Ancestor's Tentacle Idol			+20% Virtue Chance; +8% Death Blow Resist (Shambler)
+item	trinket	any hero	Necromancer's Collar			+20% DMG vs Unholy; +8% CRIT vs Unholy (Trophy)
+item	trinket	any hero	Prophet's Eye			+15 ACC if in position 4; +3 SPD if in position 4; -15% Stress if in position 4 (Trophy)
+item	trinket	any hero	Hag's Ladle			+30% Blight Skill Chance; +40% Blight Resist; +40% Disease Resist (Trophy)
+item	trinket	any hero	Fuseman's Matchstick			+2 SPD; +10% DMG Ranged Skills; +6% CRIT Ranged Skills (Trophy)
+item	trinket	any hero	Wilbur's Flag			+50% Stun Resist; +10 DODGE (Trophy)
+item	trinket	any hero	Flesh's Heart			+50% Bleed Resist; +15% MAX HP (Trophy)
+item	trinket	any hero	Siren's Conch			+50% Debuff Resist; -20% Stress (Trophy)
+item	trinket	any hero	Crew's Bell			+50% Move Resist; +20% Healing Received (Trophy)
+item	trinket	any hero	Vvulf's Tassel			+20% DMG vs Marked; +10 ACC vs Marked; +5% CRIT vs size 2 (Trophy)
+item	trinket	any hero	Baron's Lash			+75% Debuff Resist if has Crimson Curse; +4 SPD if has Crimson Curse; -10% Stun Resist if has Crimson Curse (Trophy)
+item	trinket	any hero	Viscount's Spices			+5% CRIT if has Crimson Curse; +100% Healing when Eating if has Crimson Curse; +100% Food Consumed if has Crimson Curse (Trophy)
+item	trinket	any hero	Countess' Fan			+50% Healing Received if has Crimson Curse; -25% Bleed Resist if has Crimson Curse (Trophy)
+item	trinket	any hero	Callous Talon			+7% CRIT; +33% Disease Resist if Torch below 75; +33% Bleed Skill Chance if Torch below 50; +15% Stress (Crow)
+item	trinket	any hero	Distended Crowseye			+10 ACC; +33% Disease Resist if Torch below 75; +15% Scouting Chance if Torch below 50; +15% Stress (Crow)
+item	trinket	any hero	Molted Tailfeather			+4 SPD; +33% Disease Resist if Torch below 75; +33% Stun Resist if Torch below 50; +15% Stress (Crow)
+item	trinket	any hero	Molted Wingfeather			+10 DODGE; +33% Disease Resist if Torch below 75; +33% Move Resist if Torch below 50; +15% Stress (Crow)
+item	trinket	any hero	Ancestor's Vintage			Delayed Curse craving (Very Rare)
+item	trinket	any hero	Coven Signet			-25% Stress if has Crimson Curse (Very Rare)
+item	trinket	any hero	Dazzling Mirror			+4 SPD vs Bloodsuckers; +20% Stun Skill Chance vs Bloodsuckers (Very Rare)
+item	trinket	any hero	Mantra of Fasting			+40% MAX HP if Crimson Curse - Wasting; +7 SPD if Crimson Curse - Wasting (Very Rare)
+item	trinket	any hero	Mercurial Salve			+25% DMG vs Bloodsuckers (Very Rare)
+item	trinket	any hero	Pagan Talisman			+25% DMG vs Fanatic; -10% Stress (Very Rare)
+item	trinket	any hero	Rat Carcass			Immune to death by Crimson Curse (Very Rare)
+item	trinket	any hero	Sanguine Snuff			+8% CRIT if Crimson Curse - Bloodlust; +15 DODGE if Crimson Curse - Bloodlust (Very Rare)
+item	trinket	any hero	Sculptor's Tools			+40% DMG vs Stonework (Very Rare)
+item	trinket	any hero	Lens of the Comet			Ignores Stealth; -20% Virtue Chance; +5% CRIT if Shard Dust in inventory (Crystalline)
+item	trinket	any hero	Crystal Pendant			+15% Shards Given; +15% Stress (Crystalline)
+item	trinket	any hero	Cluster Pendant			+25% Shards Given; +15% Stress (Crystalline)
+item	trinket	any hero	Coat Of Many Colors			On Monster Kill: Self: -2% Stress (2 battles), +2 ACC (2 battles); Hero Killed: Party: Stun (120% base); Hero Killed: Party: Stress +25 (120% base) (Crystalline)
+item	trinket	any hero	Miller's Pipe			On Monster Kill: Self: Stress -2; On Battle Won: Blight 2 pts/rd for 3 rds (120% base); Hero Killed: Party: -20% PROT (quest), -2 SPD (quest); Hero Killed: Party: Stress +45 (Crystalline)
+item	trinket	any hero	Mildred's Locket			Miller: The Reaping: -100% DMG Taken; +40% Blight Resist; +3 SPD; +40% DMG vs Miller (Keepsake)
+item	trinket	any hero	Thing's Mesmerizing Eye			+4% CRIT if HP above 41%; +8% CRIT if HP below 40% (Thing)
+item	trinket	any hero	Thing's Crystalline Fang			+10% Stun Skill Chance if HP above 40%; +40% Stun Skill Chance if HP below 41% (Thing)
+item	trinket	any hero	Thing's Phase Shifting Hide			-15% Stress if HP above 41%; -50% Stress if HP below 40% (Thing)
+item	trinket	any hero	Prismatic Heart Crystal			+35% Blight Skill Chance vs Thing; +35% Bleed Skill Chance vs Thing; +12% CRIT vs Thing (Thing)
+item	trinket	any hero	Talisman of the Flame			Revelation: -100% Stress; Revelation: -100% DMG Taken (Darkest Dungeon)
+item	trinket	any hero	Stone of Patience			-10% Stress; +5% Virtue Chance (Uncommon)
+item	trinket	any hero	Stone of Endurance			+8% Death Blow Resist (Rare)
+item	trinket	any hero	Ankh of Life			+8% Death Blow Resist; +10 Dodge at Death's Door (Butcher)
+item	trinket	any hero	Bloodstained Gambeson			+8% MAX HP; +4% Death Blow Resist (Butcher)
+item	trinket	any hero	Brass Bugle			+50% Stress Skills (Butcher)
+item	trinket	any hero	Brass Knuckles			+10% DMG; +10% Stun/Daze Skill Chance (Butcher)
+item	trinket	any hero	Carnival Masque			+20% Stress Dealt; +4 ACC (Butcher)
+item	trinket	any hero	Crimson Hook			+25% Stress Dealt vs Bleeding; +15% Bleed Skill Chance; +3% CRIT (Butcher)
+item	trinket	any hero	Crushed Hemlock			+20% Blight Skill Chance; On Melee Attack Hit: Blight (100% Base) 2 pts/rd for 2 rds (Butcher)
+item	trinket	any hero	Eagle Eye Talisman			+10% DMG; +10 ACC (Butcher)
+item	trinket	any hero	Eerie Eye			+12 ACC; +20% Debuff Skill Chance; Ignores Stealth (Butcher)
+item	trinket	any hero	Exotic Snuff			+30% Stun Resist; +30% Move Resist; +10% DMG when acting First; +4 ACC (Butcher)
+item	trinket	any hero	Gladiator Helmet			+10% MAX HP; +5% PROT (Butcher)
+item	trinket	any hero	Hunters Charm			+15% DMG; +4 ACC (Butcher)
+item	trinket	any hero	Jagged Chopper			+15% DMG; +3% CRIT (Butcher)
+item	trinket	any hero	Monkey's Paw			+15 DODGE; +4 ACC; Crits Received Chance +3%; +10% Stress (Butcher)
+item	trinket	any hero	Nepenthe			-15% Stress; +25% Virtue Chance; +15% Debuff Resist (Butcher)
+item	trinket	any hero	Numbing Incense			-15% Stress; +20% Stun Resist; -4 DODGE (Butcher)
+item	trinket	any hero	Pitfighter's Helm			+20% PROT; +10% Stress Dealt (Butcher)
+item	trinket	any hero	Rancid Cure All			+40% Bleed Resist; +40% Blight Resist; +30% Debuff Resist (Butcher)
+item	trinket	any hero	Retarius' Net			+20% Move Skill Chance; +6 ACC (Butcher)
+item	trinket	any hero	Rotting Trophy			+15% Stress Dealt; +30% Blight Skill Chance; -20% Blight Resist (Butcher)
+item	trinket	any hero	Sanity's Bane			+15% DMG vs Afflicted; +10 ACC vs Afflicted; +25% Death Blow Dealt Chance vs Afflicted; +25% Stun/Daze Skill Chance vs Afflicted (Butcher)
+item	trinket	any hero	Silver Syringe			+35% Healing Skills (Butcher)
+item	trinket	any hero	Spiked Bat			+10% DMG; +20% Bleed Skill Chance (Butcher)
+item	trinket	any hero	The Finisher			+25% Death Blow Dealt Chance; +20 ACC vs HP below 40% (Butcher)
+item	trinket	any hero	Treated Bandage			+35% Healing Received; +40% Bleed Resist; +40% Blight Resist (Butcher)
+item	trinket	any hero	Pile of Ash			-4 DODGE; On Attack: Burn 2 pts/rd; On Round End: A random enemy: Burn 2 pts/rd (Very Common)
+item	trinket	any hero	Jar of Ash			+100% Burn Skill Amount vs Corpses; -12 DODGE; On Attack: Burn 3 pts/rd; After Battle: This trinket: Gain Pile of Ash (Rare)
+item	trinket	any hero	Offering Pendant			+10% Stress Skills; +10% Healing Skills (Common)
+item	trinket	any hero	Focus Talisman			+5 ACC; +5 ACC after First Round; -6 DODGE (Common)
+item	trinket	any hero	Nullifying Contract			+33% Debuff Resist; +33% Blight Resist; +33% Bleed Resist; -100% Resolve XP (Uncommon)
+item	trinket	any hero	Lifestyle Guide			+33% Healing Received if HP above 40%; -20% Stress if Stress below 40; On Quest Complete: Self: Gain a quirk (75% positive) (Uncommon)
+item	trinket	any hero	Crier's Bell			+15% Scouting Chance; +20% Chance Party Surprised; On Quest Complete: Self: Guaranteed town event (Uncommon)
+item	trinket	any hero	Sunset Ring			+10 ACC if Torch above 75; +20% Stress; +5% DMG per Quest Use remaining (Rare)
+item	trinket	any hero	Vice Crown			+5% DMG per Negative Quirk; +6% CRIT; -25% Virtue Chance; On Quest Complete: Self: Gain a negative quirk (Rare)
+item	trinket	any hero	Slumber Pendant			-20% Stress; -4 SPD on First Round (Rare)
+item	trinket	any hero	Waking Pendant			+15% DMG; +4 SPD; +20% Stress (Fire)
+item	trinket	any hero	Tinker Box			+5 ACC; +5% PROT; On Quest Complete: This trinket: Gain a random trinket (Very Rare)
+item	trinket	any hero	Flickering Lamplight			On Turn End: Self: Heal 6; After Battle: This trinket: +6 uses (Very Rare)
+item	trinket	any hero	Crumbling Timekeeper			+10 ACC; -10% MAX HP; On Death: This trinket: Destroys this trinket; On Quest Complete: This trinket: +3% DMG; On Quest Complete: This trinket: -3% MAX HP (Very Rare)
+item	trinket	any hero	Dark Catalyst			+20% Stress (Very Rare)
+item	trinket	any hero	Aakeskiol			+4% Virtue Chance; +3% Death Blow Resist; +3% PROT; -4 SPD if in position 4 (Kickstarter)
+item	trinket	any hero	Abyssal Tome			-10% Stress if Torch below 26; +6% Death Blow Resist if Torch below 26; +8% Virtue Chance if Torch below 26; -6% PROT if Torch above 75; -13% Healing Received if Torch above 75 (Kickstarter)
+item	trinket	any hero	Adamant			+6% PROT; +10% Move Resist; -6 DODGE; -4 SPD (Kickstarter)
+item	trinket	any hero	Agnus Dei			+8% DMG; +3% CRIT; -10% Bleed Resist on First Round; -13% Healing Skills if Torch below 26 (Kickstarter)
+item	trinket	any hero	AJ's Growling Tome of Maddness			+10% DMG; +13% Healing Received; -4 SPD on First Round (Kickstarter)
+item	trinket	any hero	Aliandre			+11% PROT if in position 1; -18% Stress if Torch below 26; -13% Healing Skills if HP above 75%; -8% Virtue Chance if Torch above 75; -10% Trap Disarm Chance vs Beast (Kickstarter)
+item	trinket	any hero	Amiga			+6% PROT; +4 SPD; +5 SPD if HP below 25%; -10% DMG; -4% CRIT; -13% Healing Skills if Torch below 26 (Kickstarter)
+item	trinket	any hero	Amulet of Superior Asphyxiation			+5% MAX HP; +3 DODGE; +5% DMG; -13% Healing Received on First Round (Kickstarter)
+item	trinket	any hero	Amulet of Yeti Fur			-8% Stress after First Round; +8% Trap Disarm Chance if Torch below 26; -30% HP DMG Inflicted When Starving if HP below 25%; -4 SPD if Torch below 26 (Kickstarter)
+item	trinket	any hero	Arbalest Accolade			+3 DODGE; +5% DMG; +4% Virtue Chance; -10% Move Resist on First Round (Kickstarter)
+item	trinket	any hero	Arkenhelm			-5% Stress; +10% Healing Received if Torch above 75; -8% Stress if HP above 75%; -10% Disease Resist if HP below 25% (Kickstarter)
+item	trinket	any hero	Aronynnes Bane			+10% DMG; +5 ACC; -8% Chance Monsters Surprised if Torch below 26 (Kickstarter)
+item	trinket	any hero	Aru			+5% Trap Disarm Chance; +3 DODGE; +5% Disease Resist; +10% Stress vs Marked (Kickstarter)
+item	trinket	any hero	Arzacs Tome of Incantations			+4% CRIT; -6 DODGE (Kickstarter)
+item	trinket	any hero	Atlas			-5% Stress; +8% Disease Resist at Death's Door; +3% Scouting Chance if Torch above 75; -8% Virtue Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Aurora Pendant			+6 ACC Ranged Skills; +10% Virtue Chance if Torch above 75; -8% Virtue Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Avalon			+6 SPD; +6% CRIT; -6% PROT on First Round; -10% Disease Resist if in position 1; -10% Blight Resist if in position 1 (Kickstarter)
+item	trinket	any hero	Bears Breath			+10% MAX HP; +4% CRIT; +10% Stun Resist; -8% Virtue Chance if in position 4; -16% Resolve XP at Death's Door; -5 ACC Ranged Skills (Kickstarter)
+item	trinket	any hero	Behelit			+13% DMG vs Eldritch; +8% Virtue Chance; -10% MAX HP vs Eldritch (Kickstarter)
+item	trinket	any hero	Beloveds Ring			+5 ACC; +10% DMG; +4 SPD; -10% Bleed Resist; -10% Blight Resist; -10% Disease Resist (Kickstarter)
+item	trinket	any hero	Beneath the Dark			-13% Stress if Torch below 26; +16% Resolve XP; -6 DODGE on First Round (Kickstarter)
+item	trinket	any hero	Beneficence			-15% Stress; -13% Healing Skills if Torch below 26 (Kickstarter)
+item	trinket	any hero	Bernie the Rock			-15% Stress; +50% HP DMG Inflicted When Starving at Death's Door (Kickstarter)
+item	trinket	any hero	Black Design			+5% CRIT if HP above 75%; +6% Death Blow Resist; +5 ACC; +50% Food Consumed; -6% PROT if Torch below 26; -13% Healing Skills if Torch below 26 (Kickstarter)
+item	trinket	any hero	Blood Letter			+8 DODGE if in position 1; +13% DMG if in position 1; -4% CRIT if in position 1 (Kickstarter)
+item	trinket	any hero	Blood of Innocent			+6% PROT; +13% DMG if in position 1; +13% Bleed Resist if in position 1; -6 DODGE; -10% DMG if in position 4; -10% Bleed Resist if in position 4 (Kickstarter)
+item	trinket	any hero	Bloodbrine			+30% Healing Skills if in position 4; +50% Food Consumed while Camping; -10% MAX HP (Kickstarter)
+item	trinket	any hero	Bloodstained Bounty List			+5% CRIT vs Marked; +13% DMG vs Marked; -5 ACC vs Marked (Kickstarter)
+item	trinket	any hero	Bogis Bulwark			+6% PROT; +10% MAX HP; -13% Healing Skills if HP above 75% (Kickstarter)
+item	trinket	any hero	Bones of Zuh			+6% Virtue Chance at Death's Door; +5% Death Blow Resist if HP below 25%; +8% Bleed Resist if HP below 25%; +10% Stress if Torch above 75 (Kickstarter)
+item	trinket	any hero	Boots of Much Kicking			+10% DMG; +4% CRIT; +6% PROT; -10% Move Resist while Camping; -10% Trap Disarm Chance while Camping; -16% Resolve XP while Camping (Kickstarter)
+item	trinket	any hero	Bowmens End			+8% DMG; +5 ACC Ranged Skills; +4% CRIT vs Human; -13% Healing Skills if HP above 75%; -4 SPD if HP below 25% (Kickstarter)
+item	trinket	any hero	Brace of Thorns			+26% Healing Received if HP below 25%; -10% MAX HP (Kickstarter)
+item	trinket	any hero	Braveheart			+6% PROT; +10% MAX HP; +8% Virtue Chance; -6 DODGE if in position 1; -4% CRIT if in position 4 (Kickstarter)
+item	trinket	any hero	Brilliant Clasp			+4% CRIT on First Round; +10% DMG on First Round; +5 ACC on First Round; -10% DMG after First Round; -4% CRIT after First Round (Kickstarter)
+item	trinket	any hero	Brimstone of Ice			-5% Stress; +6% Chance Monsters Surprised if HP below 25%; +5% Death Blow Resist if Torch below 26; -4 SPD if Torch above 75 (Kickstarter)
+item	trinket	any hero	Brothers Soulstone			-5% Stress; +3 DODGE; +5% PROT if HP below 25%; -5 ACC vs Human (Kickstarter)
+item	trinket	any hero	Brutal Hairpin			+15% DMG; -10% Bleed Resist while Camping (Kickstarter)
+item	trinket	any hero	Bugle Horn Ring			+8% PROT if in position 1; +13% Move Resist if in position 1; -8% Virtue Chance if in position 4 (Kickstarter)
+item	trinket	any hero	Bulk Smash			+5% DMG; +5% MAX HP; +2% CRIT; -10% DMG on First Round (Kickstarter)
+item	trinket	any hero	Bulwark of Faith			+7% Healing Skills; +8% Stun Resist after First Round; +5% PROT if in position 1; -4% Scouting Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Bulwark of Volitok			+3% PROT; +5% MAX HP; +5% Death Blow Resist if Torch below 26; -4 SPD on First Round (Kickstarter)
+item	trinket	any hero	Burritopia			-20% Food Consumed; -50% HP DMG Inflicted When Starving after First Round; +13% Healing Skills; -10% Move Resist if Torch below 26; -10% Blight Resist after First Round; -6 DODGE (Kickstarter)
+item	trinket	any hero	Cadogans Shield			+3% PROT; +6% Virtue Chance if in position 1; +8% Move Resist if HP above 75%; -4 SPD if in position 4 (Kickstarter)
+item	trinket	any hero	Canis Doctrine			-5% Stress; +10% Healing Skills while Camping; +6% Chance Monsters Surprised if in position 1; -8% Virtue Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Caretakers Hoodie			+13% Healing Skills; +6 DODGE; +10% Debuff Resist; -5 ACC on First Round; -10% DMG on First Round; -4% CRIT on First Round (Kickstarter)
+item	trinket	any hero	Carnal Visage			+10% Trap Disarm Chance; +8% Chance Monsters Surprised; +50% Food Consumed at Death's Door; +50% HP DMG Inflicted When Starving on First Round (Kickstarter)
+item	trinket	any hero	Checkmate			+13% DMG at Death's Door; +17% Healing Received if HP below 25%; +5% CRIT at Death's Door; -6% PROT if in position 4; -8% Chance Monsters Surprised if in position 4; -13% Healing Received if in position 4 (Kickstarter)
+item	trinket	any hero	Chew Toy			-10% Stress; +17% Healing Received while Camping; -10% Move Resist if Torch below 26 (Kickstarter)
+item	trinket	any hero	Chortling Pseudopod			-8% Stress; +8% Virtue Chance if Torch below 26; +4 SPD if in position 1; -8% Chance Monsters Surprised vs Eldritch; -4% CRIT on First Round (Kickstarter)
+item	trinket	any hero	Claw of the Bellwether Beast			+6% CRIT if Torch below 26; +15% Move Resist if in position 1; +10% Stress if Torch above 75; +50% Food Consumed (Kickstarter)
+item	trinket	any hero	Claws of the Cat			+3% CRIT; +10% DMG if Torch below 26; +5 ACC if Torch below 26; +10% Stress if Torch above 75; -10% Move Resist if HP above 75% (Kickstarter)
+item	trinket	any hero	Cloak of Shadows			+5 DODGE; +4 SPD if Torch below 26; +8% Trap Disarm Chance; -10% MAX HP; -8% Virtue Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Cloak of the Antedeluvian			+6 DODGE; +4 SPD; +6 ACC vs Eldritch; +10% Stress vs Eldritch; -16% Resolve XP; -10% DMG vs Eldritch (Kickstarter)
+item	trinket	any hero	Cloak of the Heavens			-15% Stress if Torch below 26; +6 SPD if Torch above 75; -10% Move Resist if Torch below 26; -4% CRIT if Torch above 75 (Kickstarter)
+item	trinket	any hero	Cloak of the Overwatch			+5% DMG; +3 DODGE; +4% Chance Monsters Surprised; +50% HP DMG Inflicted When Starving on First Round (Kickstarter)
+item	trinket	any hero	Cloak of the Shadow Dancer			+13% DMG if HP below 25%; +4% CRIT; +8% Death Blow Resist at Death's Door; -6 DODGE if Torch below 26; -6% PROT when attacked by Unholy; -10% Move Resist on First Round (Kickstarter)
+item	trinket	any hero	Concealed Dagger			+3 SPD on First Round; +3% CRIT on First Round; +5% DMG; -6% PROT (Kickstarter)
+item	trinket	any hero	Corwyns Cape			+3% CRIT Ranged Skills; +8% DMG Ranged Skills; +4 ACC Ranged Skills; +50% HP DMG Inflicted When Starving at Death's Door (Kickstarter)
+item	trinket	any hero	Cowards Crutch			+8 DODGE if in position 4; +5 SPD if in position 4; -6 DODGE if in position 1 (Kickstarter)
+item	trinket	any hero	Crest of the 1100			+25% Virtue Chance; -15% Stress (Kickstarter)
+item	trinket	any hero	Crucifix for the Lord			+3% PROT; +7% Healing Received; +5% DMG; -16% Resolve XP (Kickstarter)
+item	trinket	any hero	Cthulhus Requiem			+10% DMG if in position 4; +8% DMG; +4% CRIT Ranged Skills; -10% Bleed Resist when attacked by Human; -10% Trap Disarm Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Da Powar			+5 ACC; +10% DMG; -10% Trap Disarm Chance while Camping (Kickstarter)
+item	trinket	any hero	Dad Jokes			+23% Healing Skills; -10% Stun Resist on First Round; -6 DODGE Melee Skills (Kickstarter)
+item	trinket	any hero	Dagnabits Crown			+6 ACC Melee Skills; -13% Stress if in position 1; +13% Healing Received; -5 ACC if in position 4; +10% Stress Ranged Skills; -8% Virtue Chance at Death's Door (Kickstarter)
+item	trinket	any hero	Danger Zone			+6% CRIT if in position 1; +7 ACC if in position 1; +50% Food Consumed if Torch below 26; +10% Stress if in position 4 (Kickstarter)
+item	trinket	any hero	Danos Glory			+4% CRIT; +5 ACC; +4 SPD; -4% Scouting Chance on First Round; -10% Stun Resist on First Round; -8% Virtue Chance on First Round (Kickstarter)
+item	trinket	any hero	Dark Irony			-15% Stress; -8% Chance Monsters Surprised (Kickstarter)
+item	trinket	any hero	Dark Night of the Soul			-13% Stress if Torch below 26; +8% PROT if Torch below 26; -16% Resolve XP (Kickstarter)
+item	trinket	any hero	De Vermis Mysteriis			-20% Stress vs Eldritch; -6 DODGE when attacked by Eldritch (Kickstarter)
+item	trinket	any hero	Dead Mans Will			+8% Virtue Chance; +6% Death Blow Resist; +8% Death Blow Resist at Death's Door; -13% Healing Skills; -10% DMG on First Round; -13% Healing Received if in position 4 (Kickstarter)
+item	trinket	any hero	Decusian Prayerbook			+12% Virtue Chance; -16% Resolve XP if Torch below 26 (Kickstarter)
+item	trinket	any hero	Demons Eye			+5 ACC; +6 ACC if Torch below 26; +5% CRIT if Torch below 26; +10% Stress; -8% Virtue Chance if Torch below 26; +10% Stress if Torch below 26 (Kickstarter)
+item	trinket	any hero	Dés Chanceux			+4 ACC if Torch above 75; +3% CRIT if Torch above 75; +3 SPD if Torch above 75; -16% Resolve XP if Torch below 26 (Kickstarter)
+item	trinket	any hero	Deus Da Morte Egito			+17% Healing Received at Death's Door; +8% PROT when attacked by Eldritch; -13% Stress if HP below 25%; +10% Stress; -6 DODGE if in position 1; -10% Bleed Resist if in position 4 (Kickstarter)
+item	trinket	any hero	Diadem of the Arcane			+12% PROT when attacked by Eldritch; -4% Scouting Chance (Kickstarter)
+item	trinket	any hero	Dippys Little Black Book			-10% Stress; +10% MAX HP; -8% Virtue Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Dorans Dice			+5% Death Blow Resist if HP below 25%; +5% DMG; +5 DODGE if in position 1; -10% Bleed Resist on First Round (Kickstarter)
+item	trinket	any hero	Dragon Gods Mantle			+10% Virtue Chance vs Unholy; +10% DMG; +10% Stress (Kickstarter)
+item	trinket	any hero	Drifters Bandana			+8% Virtue Chance; +13% DMG Ranged Skills; +5% CRIT Ranged Skills; -6% Death Blow Resist; +10% Stress if HP below 25%; -6 DODGE if HP below 25% (Kickstarter)
+item	trinket	any hero	Drop of Rain			+13% Healing Skills; +13% Healing Received; +20% Resolve XP if Torch above 75; +10% Stress if Torch below 26; -10% Stun Resist if Torch below 26; -10% Debuff Resist if Torch below 26 (Kickstarter)
+item	trinket	any hero	Druidic Herb			+13% Healing Skills; +10% Blight Resist; -4 SPD (Kickstarter)
+item	trinket	any hero	Edge Comb			+17% Healing Skills if in position 4; +8 DODGE if in position 4; +13% Blight Resist if in position 4; -6 DODGE if in position 1; -13% Healing Skills if in position 1; -10% Blight Resist if in position 1 (Kickstarter)
+item	trinket	any hero	Edgecomb			+7% Healing Skills; +3% PROT; +7% Healing Received; -10% Bleed Resist while Camping (Kickstarter)
+item	trinket	any hero	Eilif			+3% PROT; +5% MAX HP; +5% Death Blow Resist at Death's Door; -13% Healing Skills while Camping (Kickstarter)
+item	trinket	any hero	Eirenes Visage			-15% Stress; -10% DMG on First Round (Kickstarter)
+item	trinket	any hero	Eldritch Chamber Pot			+13% DMG if Torch below 26; +10% Blight Resist; -20% Food Consumed; -10% MAX HP if Torch above 75; +10% Stress; -10% Disease Resist on First Round (Kickstarter)
+item	trinket	any hero	Eldritch Trophy			+8% DMG vs Eldritch; +6% Virtue Chance if Torch above 75; +3% Death Blow Resist; -8% Virtue Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Emblem of Trista			+13% Healing Received; -13% Stress vs Unholy; +5% CRIT if in position 1; -8% Virtue Chance if Torch below 26; -5 ACC if in position 4; -5 ACC Ranged Skills (Kickstarter)
+item	trinket	any hero	Eye for the Feisty			+5% MAX HP; +4% Virtue Chance; -5% Stress; -10% Stun Resist if Torch below 26 (Kickstarter)
+item	trinket	any hero	Eye of Sathariel			-10% Stress; +8% PROT when attacked by Eldritch; +13% DMG vs Eldritch; -10% MAX HP; -6 DODGE when attacked by Eldritch; -4 SPD vs Eldritch (Kickstarter)
+item	trinket	any hero	Eyepatch of Iniative			+20% DMG on First Round; -4% Scouting Chance if in position 4 (Kickstarter)
+item	trinket	any hero	False Grin			+2% CRIT; +6% Chance Monsters Surprised if HP above 75%; +5 DODGE if HP above 75%; -8% Virtue Chance if Torch above 75 (Kickstarter)
+item	trinket	any hero	Final Memento			+9% Death Blow Resist; -8% Virtue Chance (Kickstarter)
+item	trinket	any hero	Fools Bane			+4% CRIT; +5 ACC; +10% DMG; -6% PROT; +50% HP DMG Inflicted When Starving; -10% Bleed Resist (Kickstarter)
+item	trinket	any hero	Forgotten Family Ring			-10% Stress; +8% Death Blow Resist at Death's Door; +13% Healing Received; -8% Chance Monsters Surprised if Torch above 75; -4 SPD if Torch above 75; -6% PROT on First Round (Kickstarter)
+item	trinket	any hero	Forlorn Memento			+6% PROT if Torch below 26; +10% DMG if Torch below 26; -10% Stress if Torch below 26; -10% Move Resist; -6% Death Blow Resist (Kickstarter)
+item	trinket	any hero	Fox Hound			+2 ACC; +2% CRIT; -6 DODGE if Torch below 26 (Kickstarter)
+item	trinket	any hero	Frontal Lobe Protector			+5% PROT; +13% Healing Skills if HP below 25%; +5 DODGE; -10% Disease Resist if Torch below 26; -10% Bleed Resist at Death's Door (Kickstarter)
+item	trinket	any hero	Full Throttle			+5% DMG; +3% CRIT if HP below 25%; +2 SPD; -10% Trap Disarm Chance vs Unholy (Kickstarter)
+item	trinket	any hero	Ghost Satchel			+4% CRIT if Torch below 26; +5 ACC if Torch below 26; +8% Move Resist; -13% Healing Received if Torch above 75; -10% MAX HP (Kickstarter)
+item	trinket	any hero	Gisklers Hairpin			-15% Stress if in position 1; +7 ACC if in position 1; +10% Stress if in position 4; -5 ACC if in position 4 (Kickstarter)
+item	trinket	any hero	Golf Gun			+13% DMG Ranged Skills; +6 ACC Ranged Skills; -4 SPD while Camping (Kickstarter)
+item	trinket	any hero	Goliath Killer			+6 ACC if in position 1; +13% DMG if in position 1; +5% CRIT if in position 1; -10% Trap Disarm Chance if in position 4; -8% Chance Monsters Surprised if in position 4; -13% Healing Skills if in position 4 (Kickstarter)
+item	trinket	any hero	Grandfathers Rose			+6 ACC if in position 4; -10% Stress; +8% Virtue Chance; -10% Bleed Resist at Death's Door; -8% Chance Monsters Surprised if Torch below 26; -10% Trap Disarm Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Graviers Grimoire			+3 SPD; +5% PROT; +3% CRIT; -6 DODGE; -10% Trap Disarm Chance (Kickstarter)
+item	trinket	any hero	Grimalkins Nip			-10% Stress; +16% Resolve XP; -8% Chance Monsters Surprised if Torch below 26 (Kickstarter)
+item	trinket	any hero	Grimoire of the Grey			+8% Death Blow Resist after First Round; -13% Stress after First Round; -8% Virtue Chance after First Round (Kickstarter)
+item	trinket	any hero	Gryphons Ring			-15% Stress if in position 1; +15% Debuff Resist if in position 1; -10% Move Resist if Torch below 26; -4% CRIT if Torch below 26 (Kickstarter)
+item	trinket	any hero	Grythepinnen			+4% CRIT; +8% PROT if in position 1; -13% Stress Melee Skills; -5 ACC if HP below 25%; -10% Blight Resist at Death's Door; -10% Move Resist Ranged Skills (Kickstarter)
+item	trinket	any hero	Guise of the Harbinger			+5% DMG; +2 ACC; +2% CRIT; +10% Stress at Death's Door (Kickstarter)
+item	trinket	any hero	Handy Haversack			+10% DMG Ranged Skills; +13% Healing Skills after First Round; +3% Scouting Chance; -13% Healing Received on First Round; -10% DMG Melee Skills (Kickstarter)
+item	trinket	any hero	Harpy Talon			+4 SPD; +8 DODGE if Torch above 75; -4% CRIT (Kickstarter)
+item	trinket	any hero	Headhunters Herbs			+6 ACC vs Marked; +13% DMG vs Marked; +5% CRIT vs Marked; -10% MAX HP; -13% Healing Received; -10% Stun Resist (Kickstarter)
+item	trinket	any hero	Helmet of the Mad Warrior			+6% PROT; +4% CRIT; +10% MAX HP; -5 ACC if in position 4; -4% Scouting Chance if in position 4; -6 DODGE if in position 4 (Kickstarter)
+item	trinket	any hero	Highbornes Praise			+5 ACC; +10% Move Resist; +6% PROT; -4% CRIT if in position 4; -8% Chance Monsters Surprised if in position 4; -13% Healing Skills if in position 4 (Kickstarter)
+item	trinket	any hero	Hope in Hand			+6 ACC after First Round; -13% Stress after First Round; +50% Food Consumed on First Round (Kickstarter)
+item	trinket	any hero	Hope in Hand 2			-15% Stress after First Round; +5 ACC; -13% Healing Skills on First Round; -10% Move Resist (Kickstarter)
+item	trinket	any hero	Hound Crest			+4 SPD; +10% DMG; +5 ACC; -4% CRIT while Camping (Kickstarter)
+item	trinket	any hero	House Bloodrage Signet Ring			+4% CRIT; +10% DMG; -4% Scouting Chance (Kickstarter)
+item	trinket	any hero	Howling Devil			+5% CRIT if in position 1; -10% Stress; +13% DMG if Torch below 26; -8% Chance Monsters Surprised; -4% Scouting Chance if Torch above 75; -8% Chance Monsters Surprised if Torch above 75 (Kickstarter)
+item	trinket	any hero	Huichis Bracelet			+4 ACC; +3% CRIT; +10% Stress if HP below 25%; +50% Food Consumed if HP below 25% (Kickstarter)
+item	trinket	any hero	Hunlumb			+10% MAX HP; +17% Healing Received if HP below 25%; +13% Stun Resist if in position 1; -4% CRIT; -8% Chance Monsters Surprised if Torch below 26; -10% Move Resist if in position 4 (Kickstarter)
+item	trinket	any hero	Hysteresis			+16% Resolve XP; +13% Healing Skills; -10% Trap Disarm Chance if Torch below 26; -6% Death Blow Resist on First Round; +50% HP DMG Inflicted When Starving at Death's Door (Kickstarter)
+item	trinket	any hero	Hysterical Visage			+10% DMG; +5% CRIT Melee Skills; +6 DODGE; +10% Stress if Torch above 75; -8% Virtue Chance; -10% Blight Resist at Death's Door (Kickstarter)
+item	trinket	any hero	Ingrown Toe Nail			+5% Bleed Resist; +6% Chance Monsters Surprised if Torch above 75; +10% Healing Skills if HP above 75%; -4% CRIT (Kickstarter)
+item	trinket	any hero	Invictus			-5% Stress; -10% Trap Disarm Chance on First Round (Kickstarter)
+item	trinket	any hero	Jade Maiden Hairpin			+6 SPD on First Round; +6% PROT; -10% Bleed Resist; -6% Death Blow Resist (Kickstarter)
+item	trinket	any hero	K Scorpio Necklase			+3% CRIT if Torch below 26; +3 SPD if Torch below 26; -6 DODGE if Torch above 75 (Kickstarter)
+item	trinket	any hero	Kalmas Last Chance			+8 ACC if HP below 25%; +9 DODGE; -6% PROT if Torch below 26; -10% DMG if Torch below 26; -4% CRIT if Torch below 26 (Kickstarter)
+item	trinket	any hero	Kauthriens Stimpack			+5 ACC; +13% Healing Skills; -4 SPD on First Round (Kickstarter)
+item	trinket	any hero	Keljores Lost Valor			+6% PROT; +6% Death Blow Resist; -13% Stress if Torch below 26; -6 DODGE if Torch above 75; -4 SPD if HP below 25%; +50% Food Consumed if Torch above 75 (Kickstarter)
+item	trinket	any hero	Kistras Prayer Book			+10% Healing Skills; -10% Stress if Torch above 75; +10% Move Resist if Torch above 75; -10% DMG; +10% Stress if HP below 25% (Kickstarter)
+item	trinket	any hero	Knights Folly			+6% Virtue Chance; +4% CRIT if in position 1; +10% DMG if in position 1; -6 DODGE if Torch below 26; -6% PROT if Torch below 26 (Kickstarter)
+item	trinket	any hero	Knohbodis Ring			+5 DODGE; +5% PROT; +8% MAX HP; -8% Virtue Chance; -4 SPD (Kickstarter)
+item	trinket	any hero	Kucorus Regard			+5 ACC if in position 1; +10% DMG if in position 1; +13% Healing Received if HP below 25%; +10% Stress if HP below 25%; -10% Stun Resist if in position 1 (Kickstarter)
+item	trinket	any hero	Lahzarels Phylactery			+3% CRIT Ranged Skills; +5% PROT if HP below 25%; +4% Chance Monsters Surprised; -10% MAX HP (Kickstarter)
+item	trinket	any hero	Last Cinder			+5% PROT if Torch below 26; +6% Virtue Chance if in position 1; +4 ACC if in position 1; -4 SPD at Death's Door (Kickstarter)
+item	trinket	any hero	Last Roll a Testament			+5 ACC at Death's Door; +6 DODGE at Death's Door; +6% Death Blow Resist at Death's Door; -10% MAX HP; -10% Move Resist after First Round (Kickstarter)
+item	trinket	any hero	Le Roi En Jaune			+24% Resolve XP; -15% Stress; -8% Chance Monsters Surprised if in position 4; -8% Virtue Chance if Torch below 26; -5 ACC vs Eldritch (Kickstarter)
+item	trinket	any hero	Leaders Crest			+5% PROT; -10% Stress if in position 1; +10% DMG if in position 1; -5 ACC if in position 4; -10% DMG if in position 4 (Kickstarter)
+item	trinket	any hero	Lewd Vial			+6 ACC while Camping; +5 SPD while Camping; -13% Stress while Camping; -6% PROT while Camping; -10% Disease Resist while Camping; -10% Trap Disarm Chance while Camping (Kickstarter)
+item	trinket	any hero	Libro Tenedo			+10% Chance Monsters Surprised vs Eldritch; +5% CRIT vs Eldritch; -10% Trap Disarm Chance (Kickstarter)
+item	trinket	any hero	Light Repetition			+5 SPD if Torch above 75; +5% CRIT if Torch above 75; +6 ACC if Torch above 75; -10% Disease Resist after First Round; -6% PROT after First Round; -6% Death Blow Resist after First Round (Kickstarter)
+item	trinket	any hero	Loincloth			+4 ACC; +4% CRIT if Torch below 26; +10% DMG if Torch below 26; -10% Stun Resist if in position 1; -4 SPD if HP below 25% (Kickstarter)
+item	trinket	any hero	Loris Lantern			+6% Virtue Chance; +5 ACC if in position 4; -10% Stress if Torch above 75; -5 ACC if in position 1; -4% CRIT if in position 1 (Kickstarter)
+item	trinket	any hero	Lost Ring of the Serpent			+20% Blight Resist; -8% Virtue Chance; -6% Death Blow Resist at Death's Door; -13% Healing Received while Camping (Kickstarter)
+item	trinket	any hero	Lumihiutale			+20% Healing Skills; +14% Virtue Chance if Torch below 26; -10% DMG vs Human; -13% Healing Received if Torch above 75; -4% Scouting Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Malazan Book of the Fallen			+13% DMG if HP above 75%; +6 ACC if HP above 75%; +10% Move Resist; -4% Scouting Chance if Torch below 26; -10% Debuff Resist if Torch below 26; -6% Death Blow Resist if Torch below 26 (Kickstarter)
+item	trinket	any hero	Maleficence			+6 ACC if in position 1; +17% Healing Skills if Torch below 26; +10% Virtue Chance if Torch above 75; -6 DODGE if HP above 75%; -4% CRIT if Torch below 26; -4 SPD on First Round (Kickstarter)
+item	trinket	any hero	Mask of the Pious			+6% PROT; +8 DODGE if HP below 25%; +8% Virtue Chance; +50% Food Consumed while Camping; -4 SPD if HP above 75%; -16% Resolve XP if HP above 75% (Kickstarter)
+item	trinket	any hero	Masque of the Red Death			+11 DODGE; -10% Disease Resist; -13% Healing Received (Kickstarter)
+item	trinket	any hero	Memory of True Love			+12% Virtue Chance; -15% Stress; -4% CRIT on First Round; -4 SPD on First Round; -10% DMG on First Round (Kickstarter)
+item	trinket	any hero	Mine			+5 ACC; +13% DMG if Torch below 26; -13% Healing Received on First Round (Kickstarter)
+item	trinket	any hero	Mizirs Unfinished Bestiary			+15% DMG vs Eldritch; +15% DMG vs Unholy; +10% Stress; -4 SPD (Kickstarter)
+item	trinket	any hero	Moirai Bones			+6% CRIT on First Round; +15% DMG after First Round; -5 ACC on First Round; -4% CRIT after First Round (Kickstarter)
+item	trinket	any hero	Monorailpigs Seal			+5% DMG; +3% PROT; +5% Death Blow Resist at Death's Door; +50% Food Consumed while Camping (Kickstarter)
+item	trinket	any hero	Moonleafs Torture			+15% Move Resist if in position 1; +15% DMG Melee Skills; -10% Bleed Resist; +10% Stress if in position 4 (Kickstarter)
+item	trinket	any hero	Moonlight Greatsword			+8% DMG Melee Skills; +8% MAX HP if in position 1; +3% PROT; -13% Healing Received if in position 4 (Kickstarter)
+item	trinket	any hero	Morgauzes Locket			+6% PROT; -13% Stress if Torch below 26; -4% Scouting Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Morris Family Crest			+10 ACC Melee Skills; -5 ACC if Torch below 26 (Kickstarter)
+item	trinket	any hero	Mothers Love			+11% PROT if HP below 25%; +11% PROT if Torch below 26; -5 ACC vs Human; -10% DMG vs Human; -6 DODGE when attacked by Human (Kickstarter)
+item	trinket	any hero	Nagelring			-10% Stress if Torch below 26; +6 DODGE if Torch above 75; +6% Virtue Chance; -10% MAX HP; -4% CRIT (Kickstarter)
+item	trinket	any hero	Necronomicon			+13% Healing Skills; +4 SPD; -16% Resolve XP (Kickstarter)
+item	trinket	any hero	Negus Visage			+6 ACC vs Marked; +6 ACC if in position 1; +6 ACC Melee Skills; -13% Healing Skills if HP above 75%; -8% Virtue Chance Ranged Skills; +50% Food Consumed if Torch below 26 (Kickstarter)
+item	trinket	any hero	Nevra			+18% DMG if HP above 75%; +11% PROT if HP below 25%; -13% Healing Received at Death's Door; +50% HP DMG Inflicted When Starving while Camping; -6 DODGE (Kickstarter)
+item	trinket	any hero	Nicholas Shield of Honour			+10% DMG; +5% CRIT if HP below 25%; +13% MAX HP if Torch below 26; -4 SPD; -13% Healing Skills if Torch above 75; +10% Stress vs Eldritch (Kickstarter)
+item	trinket	any hero	Nictybenmas			+6% CRIT; -10% Move Resist on First Round (Kickstarter)
+item	trinket	any hero	Numinis			+10% DMG; +6% PROT; +10% MAX HP; -10% DMG if HP below 25%; -6% PROT if HP below 25%; -4% CRIT if HP below 25% (Kickstarter)
+item	trinket	any hero	Oath-breakers Sheathe			+6 SPD if Torch below 26; +7 ACC if Torch below 26; -8% Virtue Chance; -6% PROT if Torch above 75 (Kickstarter)
+item	trinket	any hero	Old Lucky Rag			+5% PROT Melee Skills; +3 DODGE; -5% Stress; -10% Disease Resist Ranged Skills (Kickstarter)
+item	trinket	any hero	Oviria			+3 DODGE; +2 ACC; +2 SPD; -10% Move Resist at Death's Door (Kickstarter)
+item	trinket	any hero	Palid Mask			+10% MAX HP; +5 ACC; +10% DMG; -6 DODGE; -6% PROT; -4 SPD (Kickstarter)
+item	trinket	any hero	Pamplemousse			+9 DODGE if Torch above 75; +15% DMG vs Marked; -5 ACC if Torch below 26; +10% Stress (Kickstarter)
+item	trinket	any hero	Papyrus Containing the Spell			+8 DODGE when attacked by Beast; +8% Death Blow Resist when attacked by Beast; -10% Trap Disarm Chance (Kickstarter)
+item	trinket	any hero	Patch of Sight			+4 ACC if HP above 75%; +3% CRIT if HP below 25%; +2% Scouting Chance; -6 DODGE (Kickstarter)
+item	trinket	any hero	Pavlovs Bell			+10% DMG on First Round; +5 ACC on First Round; +4% CRIT on First Round; +50% HP DMG Inflicted When Starving; +50% Food Consumed (Kickstarter)
+item	trinket	any hero	Pendant of the Lost Sister			+17% Healing Skills if Torch above 75; +13% Stun Resist if Torch below 26; +4 SPD; +10% Stress if Torch below 26; -6% PROT when attacked by Beast; -10% Debuff Resist after First Round (Kickstarter)
+item	trinket	any hero	Pepperpot			+3 SPD if in position 4; -8% Stress if in position 4; +50% Food Consumed (Kickstarter)
+item	trinket	any hero	Pet Rock			+5% DMG; -5% Stress; +2% CRIT; +50% Food Consumed if HP below 25% (Kickstarter)
+item	trinket	any hero	Pharmakon			+2% CRIT; +5% DMG; +2 ACC; -8% Virtue Chance while Camping (Kickstarter)
+item	trinket	any hero	Philosophers Wisdom			+8% Virtue Chance; +6 ACC if in position 4; +10% Stress (Kickstarter)
+item	trinket	any hero	Phoenix Tears			+8% MAX HP; +5% Death Blow Resist; +10% Healing Received; -13% Healing Received at Death's Door; +10% Stress at Death's Door (Kickstarter)
+item	trinket	any hero	Portrait of the Beloved			-5% Stress; +3% CRIT Ranged Skills; +4 ACC Ranged Skills; +50% Food Consumed if HP below 25% (Kickstarter)
+item	trinket	any hero	Purifying Vial			+10% Healing Received; +4% CRIT if Torch above 75; -10% Stress if Torch above 75; -10% Move Resist if Torch above 75; -4 SPD (Kickstarter)
+item	trinket	any hero	Purity of Albedo			+13% Healing Skills; +6 DODGE; +8% Virtue Chance; -5 ACC while Camping; -10% Move Resist while Camping; -4 SPD while Camping (Kickstarter)
+item	trinket	any hero	Ralackks Visage			+2 ACC; +3% PROT; +6% Chance Monsters Surprised if in position 1; -10% Trap Disarm Chance if in position 4 (Kickstarter)
+item	trinket	any hero	Ravenous Lions Ring			+15% DMG Melee Skills; +6% CRIT Melee Skills; +50% Food Consumed; +50% HP DMG Inflicted When Starving (Kickstarter)
+item	trinket	any hero	Rayners Seal			+8% Virtue Chance if in position 1; +6% PROT if in position 1; +10% DMG if in position 1; -13% Healing Received if HP above 75%; -4 SPD after First Round (Kickstarter)
+item	trinket	any hero	Reapers Hourglass			+5 SPD if HP above 75%; +8 DODGE if HP above 75%; +5% CRIT if HP above 75%; -4 SPD if HP below 25%; -6 DODGE if HP below 25%; -5 ACC if HP below 25% (Kickstarter)
+item	trinket	any hero	Red Pill			+3 DODGE; -4% CRIT on First Round (Kickstarter)
+item	trinket	any hero	Reliquary of the Forgotten Saint			+20% MAX HP if in position 1; -6% Death Blow Resist if in position 4 (Kickstarter)
+item	trinket	any hero	Rough-hewn Heart			+10% MAX HP; +16% Resolve XP; +6% PROT; -6 DODGE; -10% Trap Disarm Chance; -8% Chance Monsters Surprised (Kickstarter)
+item	trinket	any hero	Sacra Fracti			-15% Stress; +20% Healing Received; -5 ACC if Torch below 26; -6 DODGE if Torch below 26; -10% Disease Resist if in position 1 (Kickstarter)
+item	trinket	any hero	Sanguinary Talons			+8% DMG Melee Skills; +2% CRIT; +5% DMG; -13% Healing Received (Kickstarter)
+item	trinket	any hero	Sansibas Cuppa			-10% Stress; +13% DMG if Torch below 26; -6% Death Blow Resist on First Round (Kickstarter)
+item	trinket	any hero	Scales of Justice			+10% DMG; +5 ACC; +6% PROT; -4% CRIT; -6 DODGE; -4 SPD (Kickstarter)
+item	trinket	any hero	Scent of Sarnath			+9% PROT when attacked by Eldritch; +9 DODGE if Torch below 26; -10% Disease Resist when attacked by Beast; -8% Chance Monsters Surprised if Torch below 26 (Kickstarter)
+item	trinket	any hero	Scions Resolve			+6% Death Blow Resist; +8% Virtue Chance; +16% Resolve XP; -5 ACC; -4 SPD; -10% MAX HP (Kickstarter)
+item	trinket	any hero	Scroll of Grimmr			+4 SPD; +17% Healing Received if HP below 25%; +50% Food Consumed (Kickstarter)
+item	trinket	any hero	Scroll of the Divine Healer			+13% Healing Skills; +17% Healing Skills if in position 4; +6% Death Blow Resist; -10% DMG; +10% Stress if in position 1; -6% PROT (Kickstarter)
+item	trinket	any hero	Shard of Rhembrandts Soul			+8% MAX HP; -8% Stress; +6% PROT when attacked by Eldritch; -10% DMG vs Eldritch; -6 DODGE when attacked by Eldritch (Kickstarter)
+item	trinket	any hero	Shigless Requium			+6 ACC if in position 1; +5% CRIT if HP below 25%; +8 DODGE at Death's Door; -10% Bleed Resist vs Marked; -10% Disease Resist if Torch below 26; -10% Move Resist if in position 1 (Kickstarter)
+item	trinket	any hero	Shinjis Detail Charm			+6 ACC Ranged Skills; +5% CRIT Ranged Skills; +10% Stress (Kickstarter)
+item	trinket	any hero	Shroud of Living Failures			+10% DMG Ranged Skills; +4% CRIT Ranged Skills; +4 SPD vs Marked; -6 DODGE if Torch below 26; +10% Stress if HP below 25% (Kickstarter)
+item	trinket	any hero	Shroud of the Midnight Charmer			+5% Death Blow Resist; +10% MAX HP if in position 4; +6% Virtue Chance; -10% DMG if Torch below 26; -10% Blight Resist on First Round (Kickstarter)
+item	trinket	any hero	Sieg Stories			-10% Stress; +5 ACC; +4% CRIT; -4% CRIT on First Round; -5 ACC on First Round; -6% PROT on First Round (Kickstarter)
+item	trinket	any hero	Silent			+13% DMG if HP above 75%; +6 ACC if Torch above 75; +4 SPD; -6% PROT if Torch below 26; -6 DODGE when attacked by Beast; -6% PROT at Death's Door (Kickstarter)
+item	trinket	any hero	Silken Sheath			+10% DMG if in position 1; +4% CRIT if in position 1; +6% PROT if HP above 75%; -4 SPD vs Beast; -6 DODGE on First Round (Kickstarter)
+item	trinket	any hero	Skin-bound Volume			+9% PROT; +9 DODGE; -10% Blight Resist if Torch below 26; -10% Bleed Resist if Torch below 26; -10% Disease Resist if Torch below 26 (Kickstarter)
+item	trinket	any hero	Skullyfm			+10% DMG; -10% Stress; -13% Healing Received if in position 4; -13% Healing Skills if in position 4 (Kickstarter)
+item	trinket	any hero	Soul of the Neverborn			+10% MAX HP; +5% CRIT if Torch below 26; +6% PROT; -10% Debuff Resist if Torch above 75; +10% Stress if Torch above 75; -4 SPD if Torch above 75 (Kickstarter)
+item	trinket	any hero	Spidersilk Cloak			+6 DODGE; +4% CRIT; -8% Chance Monsters Surprised if Torch below 26 (Kickstarter)
+item	trinket	any hero	Split Skullcap Memento			+15% DMG if Torch above 75; +8% Virtue Chance; -10% Move Resist; +10% Stress (Kickstarter)
+item	trinket	any hero	Squittens Survival Guide			+10% MAX HP; +13% Stun Resist if HP below 25%; -8% Chance Monsters Surprised on First Round (Kickstarter)
+item	trinket	any hero	Starbreaker			+4 SPD; -13% Healing Skills on First Round (Kickstarter)
+item	trinket	any hero	Stay Frosty Cloak			+4 SPD; +6 DODGE; +8 DODGE at Death's Door; -10% DMG on First Round; -6% PROT at Death's Door; -13% Healing Received at Death's Door (Kickstarter)
+item	trinket	any hero	Steel Toad			+3% PROT; +5 DODGE if in position 1; +4 ACC if in position 4; -4% CRIT on First Round (Kickstarter)
+item	trinket	any hero	Steelfists Bulwark			+5% DMG; +5% MAX HP; +5% PROT if in position 1; -4 SPD if in position 4 (Kickstarter)
+item	trinket	any hero	Stone of Hearth			-15% Stress; -13% Healing Skills (Kickstarter)
+item	trinket	any hero	Stones of Gelati Preziosi			+17% Healing Received Melee Skills; +13% MAX HP if HP above 75%; +5% CRIT if HP below 25%; -5 ACC if Torch below 26; -10% DMG if in position 1; -6 DODGE (Kickstarter)
+item	trinket	any hero	Surpisingly Lucky Satchel			+4% Virtue Chance; +4 ACC Ranged Skills; +3% CRIT Ranged Skills; +50% Food Consumed at Death's Door (Kickstarter)
+item	trinket	any hero	Svalinn			+6% PROT; -10% Stress; +13% Healing Received; -6 DODGE if Torch below 26; -13% Healing Received if in position 4; -10% Debuff Resist if Torch below 26 (Kickstarter)
+item	trinket	any hero	Svallin			+9% PROT if Torch above 75; +15% MAX HP if Torch above 75; -6 DODGE when attacked by Beast; -4 SPD vs Beast (Kickstarter)
+item	trinket	any hero	T Doh Teddy Bear			-15% Stress; -10% Trap Disarm Chance after First Round (Kickstarter)
+item	trinket	any hero	Taersas Perseverance			+12% Virtue Chance; +50% Food Consumed if Torch below 26 (Kickstarter)
+item	trinket	any hero	Takaras Heart			+10% DMG; +6% Death Blow Resist; +5 ACC; -6 DODGE; -6% PROT if Torch below 26; -13% Healing Received if Torch below 26 (Kickstarter)
+item	trinket	any hero	Talins Tale			+6% PROT if in position 1; +8% MAX HP; +6% Virtue Chance; -10% DMG if in position 4; -5 ACC Ranged Skills (Kickstarter)
+item	trinket	any hero	Talisman of Passion			+16% Resolve XP; +12% Chance Monsters Surprised if Torch below 26; +50% Food Consumed; -10% Move Resist if Torch above 75 (Kickstarter)
+item	trinket	any hero	Tear of Nhays			+3 SPD; +5 DODGE; +13% Healing Received at Death's Door; +10% Stress; +10% Stress at Death's Door (Kickstarter)
+item	trinket	any hero	Tetsuo			+2% CRIT; +5% DMG; +2 ACC; +10% Stress if in position 4 (Kickstarter)
+item	trinket	any hero	The Black Halo			+14% Virtue Chance if HP below 25%; +8 ACC if in position 1; -10% Move Resist on First Round; -4% CRIT; -10% Trap Disarm Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	The Black Swordsmans Guantlet			+7 ACC if in position 1; -15% Stress if Torch below 26; -4 SPD; -10% Bleed Resist (Kickstarter)
+item	trinket	any hero	The Bloodied Shroud			+13% DMG if HP below 25%; +8 DODGE if HP below 25%; -13% Healing Received (Kickstarter)
+item	trinket	any hero	The Book of Ruin			+9% Death Blow Resist; +50% Food Consumed at Death's Door (Kickstarter)
+item	trinket	any hero	The Cagoule			+6 DODGE; +4% CRIT; +5 ACC; -13% Healing Skills if Torch below 26; -10% Move Resist if in position 1; -10% Trap Disarm Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	The Cod of Wisdom			+9% PROT; +10% Stress if Torch above 75 (Kickstarter)
+item	trinket	any hero	The Cthonian Texts			-10% Stress if Torch below 26; +10% Blight Resist if Torch below 26; +10% Healing Skills; +10% Stress if Torch above 75; -10% Blight Resist if Torch above 75 (Kickstarter)
+item	trinket	any hero	The Eidolons Will			-10% Stress; +10% MAX HP; +6% PROT; -13% Healing Received; -8% Virtue Chance; -6% Death Blow Resist (Kickstarter)
+item	trinket	any hero	The Exiles Tears			-8% Stress if HP below 25%; +12% Resolve XP if HP below 25%; +5% PROT if HP below 25%; -10% DMG if HP below 25% (Kickstarter)
+item	trinket	any hero	The Face of Frost			+10% Bleed Resist at Death's Door; +6 DODGE at Death's Door; +13% Healing Received at Death's Door; -4 SPD; +10% Stress (Kickstarter)
+item	trinket	any hero	The Glass of Milk			+10% MAX HP; +6% PROT; +10% Stress (Kickstarter)
+item	trinket	any hero	The Harbinger			+5% DMG; +3% PROT; +50% HP DMG Inflicted When Starving while Camping (Kickstarter)
+item	trinket	any hero	The Heart Shroud			+4% CRIT; +13% DMG Melee Skills; -6 DODGE (Kickstarter)
+item	trinket	any hero	The Holy Grail			+6% Death Blow Resist; +10% Virtue Chance if in position 1; -6 DODGE if HP above 75% (Kickstarter)
+item	trinket	any hero	The Man That Hides a Demon			+6 ACC if Torch below 26; +13% DMG if Torch below 26; +10% Stress (Kickstarter)
+item	trinket	any hero	The Mantle of the Owl			+5% CRIT if HP below 25%; +6 ACC vs Marked; +10% Stress if Torch below 26 (Kickstarter)
+item	trinket	any hero	The News			+6 ACC vs Marked; +17% Healing Received if Torch above 75; +6% Death Blow Resist; -4 SPD; -6% PROT if Torch below 26; -8% Virtue Chance (Kickstarter)
+item	trinket	any hero	The Phalanx			+6% PROT if in position 1; +10% Move Resist if in position 1; +10% Stun Resist if in position 1; -4 SPD; -6 DODGE (Kickstarter)
+item	trinket	any hero	The Radies			-13% Stress at Death's Door; +5 ACC; +8 DODGE if Torch below 26; +50% Food Consumed if Torch above 75; -6% PROT on First Round; -10% Move Resist at Death's Door (Kickstarter)
+item	trinket	any hero	The Ravens Brain			+20% Resolve XP if in position 4; -50% HP DMG Inflicted When Starving while Camping; +10% Blight Resist; -8% Chance Monsters Surprised on First Round; -10% MAX HP if HP below 25%; +50% Food Consumed (Kickstarter)
+item	trinket	any hero	The Red Hand			+5% CRIT Ranged Skills; +5 SPD on First Round; -10% DMG Melee Skills (Kickstarter)
+item	trinket	any hero	The Reflectorum			+6% PROT; +8% Death Blow Resist at Death's Door; -13% Healing Skills vs Beast (Kickstarter)
+item	trinket	any hero	The Rolled Bones			+3% CRIT at Death's Door; +3% CRIT if HP below 25%; +3% CRIT if Torch below 26; -5 ACC (Kickstarter)
+item	trinket	any hero	The Scarecrows Brain			+13% Healing Skills; -5 ACC (Kickstarter)
+item	trinket	any hero	The Serpents Eye			+10% DMG; +6 ACC if Torch below 26; +50% Food Consumed if HP below 25% (Kickstarter)
+item	trinket	any hero	The Silver Mountain			+13% Bleed Resist if in position 4; -13% Stress if in position 4; +5% CRIT if in position 4; -4% Scouting Chance while Camping; -10% Trap Disarm Chance if in position 1 (Kickstarter)
+item	trinket	any hero	The Sopsok			+8% Disease Resist if Torch below 26; +3 SPD if Torch below 26; +6% Chance Monsters Surprised if Torch below 26; -5 ACC if Torch below 26 (Kickstarter)
+item	trinket	any hero	The Spade of Aces			+6% Death Blow Resist; +5% CRIT at Death's Door; +17% Healing Received at Death's Door; -10% Stun Resist on First Round; -10% Debuff Resist if HP above 75%; -8% Virtue Chance if in position 4 (Kickstarter)
+item	trinket	any hero	The Tattered King			+6% CRIT vs Marked; +8% Chance Monsters Surprised; -6% Death Blow Resist when attacked by Human; +10% Stress (Kickstarter)
+item	trinket	any hero	The Tome of Magrus			+8% PROT at Death's Door; +8 DODGE if in position 1; +17% Healing Skills if in position 4; +10% Stress at Death's Door; -13% Healing Received if in position 1; +10% Stress if in position 4 (Kickstarter)
+item	trinket	any hero	The Tome of Stixx			+12% PROT if Torch below 26; -8% Virtue Chance while Camping (Kickstarter)
+item	trinket	any hero	The True Knot			+15% Disease Resist; -6% Death Blow Resist after First Round (Kickstarter)
+item	trinket	any hero	The Voice of the Founder			+13% Healing Skills; +10% Disease Resist; -6 DODGE; -10% DMG; -4% CRIT (Kickstarter)
+item	trinket	any hero	The Winning Smile			+16% Resolve XP; +5% CRIT Melee Skills; +13% DMG if Torch above 75; -10% Move Resist; +10% Stress if Torch below 26; -4 SPD if HP below 25% (Kickstarter)
+item	trinket	any hero	Things to Remember			-10% Stress; +10% MAX HP; -13% Healing Received on First Round (Kickstarter)
+item	trinket	any hero	Thoons Guide			+6 ACC after First Round; +5% CRIT if in position 1; +13% Healing Received; -10% Trap Disarm Chance while Camping; -10% Move Resist if Torch below 26; -8% Chance Monsters Surprised while Camping (Kickstarter)
+item	trinket	any hero	Thorwans Blood			+8% PROT if in position 4; +10% Debuff Resist; +50% Food Consumed (Kickstarter)
+item	trinket	any hero	Thraximundars Rage			+10% DMG; +10% MAX HP; +4% CRIT; -10% Bleed Resist on First Round; -10% Disease Resist on First Round; -13% Healing Skills on First Round (Kickstarter)
+item	trinket	any hero	Thunderflux			+3% CRIT if Torch below 26; +6% Virtue Chance if Torch below 26; -8% Stress if Torch below 26; -4% Scouting Chance if Torch below 26 (Kickstarter)
+item	trinket	any hero	Tiddlywink			+17% Healing Skills at Death's Door; +13% Healing Received; +8% Death Blow Resist at Death's Door; -6 DODGE if Torch above 75; -5 ACC if Torch below 26; -4 SPD (Kickstarter)
+item	trinket	any hero	Tiny Hatespike			+7 ACC Melee Skills; +9 DODGE if in position 1; -8% Virtue Chance if in position 4; -4% CRIT if in position 4 (Kickstarter)
+item	trinket	any hero	Tome of Agh'Be			+15% MAX HP; -13% Healing Received (Kickstarter)
+item	trinket	any hero	Tome of the Dawn			+11% PROT if Torch below 26; +23% Healing Skills if Torch below 26; -10% Debuff Resist if in position 4; -8% Virtue Chance if in position 4; -8% Chance Monsters Surprised if in position 4 (Kickstarter)
+item	trinket	any hero	Torchwood			+5% PROT if in position 1; +8% Move Resist if in position 1; -10% MAX HP (Kickstarter)
+item	trinket	any hero	Tournament Victors Ribbon			+5 ACC; +10% DMG; +6 DODGE; +50% HP DMG Inflicted When Starving; -4 SPD if in position 4; -4% CRIT if in position 4 (Kickstarter)
+item	trinket	any hero	Trenche Fist			+6 DODGE; +10% DMG; +10% MAX HP; -5 ACC if Torch below 26; -10% DMG if Torch below 26; -6% Death Blow Resist if Torch below 26 (Kickstarter)
+item	trinket	any hero	Trials of the Trinity the Relicants			+8% Debuff Resist; +4 SPD after First Round; -8% Stress; -10% Move Resist on First Round; -10% Trap Disarm Chance if Torch above 75 (Kickstarter)
+item	trinket	any hero	Trouble			+10% DMG Melee Skills; +4% CRIT if in position 1; +6% Virtue Chance; -6 DODGE if in position 4; -10% Move Resist if in position 4 (Kickstarter)
+item	trinket	any hero	Truth			+7 ACC; +10% Stress vs Eldritch (Kickstarter)
+item	trinket	any hero	Twilitinox			-13% Stress if Torch below 26; +13% Trap Disarm Chance if Torch below 26; +10% Chance Monsters Surprised if in position 1; -4 SPD if in position 1; -10% Stun Resist if HP below 25%; -6% PROT if Torch below 26 (Kickstarter)
+item	trinket	any hero	Tyruil			+10% CRIT Ranged Skills; +50% Food Consumed on First Round; -6 DODGE on First Round; -13% Healing Received on First Round (Kickstarter)
+item	trinket	any hero	Vanders Signet			-13% Stress if in position 4; +6 ACC if Torch above 75; +50% HP DMG Inflicted When Starving while Camping (Kickstarter)
+item	trinket	any hero	Vial of Tears			+10% DMG; +13% Debuff Resist if Torch above 75; +5 ACC; -8% Chance Monsters Surprised; -13% Healing Received; -6% Death Blow Resist if Torch above 75 (Kickstarter)
+item	trinket	any hero	Violets Pet			+3 SPD; +4% CRIT Melee Skills; +5 ACC Melee Skills; +50% HP DMG Inflicted When Starving; +50% Food Consumed (Kickstarter)
+item	trinket	any hero	Wadmalaw			+10% MAX HP; -10% Stress; -6% Death Blow Resist when attacked by Eldritch; -10% Debuff Resist (Kickstarter)
+item	trinket	any hero	Winstons Revenge			-10% Stress; +6% PROT; +8% Chance Monsters Surprised; +50% Food Consumed; +50% HP DMG Inflicted When Starving (Kickstarter)
+item	trinket	any hero	Winter Veil			+8% Bleed Resist; +13% Healing Received if HP below 25%; +6% PROT Ranged Skills; +50% Food Consumed if in position 1; +50% HP DMG Inflicted When Starving if in position 1 (Kickstarter)
+item	trinket	any hero	Wondergoths Special Blend			+9% PROT if in position 4; -15% Stress if in position 4; -8% Virtue Chance if in position 1; -10% Blight Resist if in position 1 (Kickstarter)
+item	trinket	any hero	Wrath of Khan			+4% CRIT; +5 ACC; +10% DMG; -4 SPD; -13% Healing Received; -6% PROT (Kickstarter)
+item	trinket	any hero	Yogs Thousand Eyes			+4 ACC; +6% PROT when attacked by Eldritch; +6% PROT when attacked by Unholy; +10% Stress vs Human; -10% Blight Resist if Torch below 26 (Kickstarter)
+item	trinket	any hero	Zephyr			+13% Healing Skills; +4 SPD; -10% Stress; -4% CRIT on First Round; -10% DMG vs Beast; -5 ACC vs Unholy (Kickstarter)
+item	trinket	any hero	Zuilong			+6% PROT; +8 DODGE when attacked by Unholy; +16% Resolve XP; -10% MAX HP; -10% Trap Disarm Chance if Torch below 26; -6 DODGE on First Round (Kickstarter)
+passive	hero	quirk	Armor Tinker			-20% Armor Upgrade Cost
+passive	hero	quirk	Back Tracker			No stress penalty when walking backwards.
+passive	hero	quirk	Balanced			+15% Move Resist
+passive	hero	quirk	Beast Hater			+15% DMG vs Beast; -15% Stress vs Beast
+passive	hero	quirk	Beast Slayer			+10 ACC vs Beast; +5% CRIT vs Beast
+passive	hero	quirk	Clotter			+15% Bleed Resist
+passive	hero	quirk	Clutch Hitter			+5% CRIT if HP below 50%
+passive	hero	quirk	Corvids Eye			+8 ACC; +8% Scouting Chance
+passive	hero	quirk	Corvids Grace			+6 DODGE; +25% Move Resist
+passive	hero	quirk	Corvids Resilience			+33% Disease Resist
+passive	hero	quirk	Cove Adventurer			-20% Stress in Cove
+passive	hero	quirk	Cove Explorer			+10% Scouting Chance in Cove
+passive	hero	quirk	Cove Scrounger			+5% Scouting Chance in Cove
+passive	hero	quirk	Cove Tactician			+15% DMG in Cove
+passive	hero	quirk	Daredevil			+15 DODGE if HP below 25%
+passive	hero	quirk	Deadly			+2% CRIT
+passive	hero	quirk	Eagle Eye			+5% CRIT Ranged Skills
+passive	hero	quirk	Early Riser			+2 SPD if Torch above 75
+passive	hero	quirk	Eldritch Hater			+15% DMG vs Eldritch; -15% Stress vs Eldritch
+passive	hero	quirk	Eldritch Slayer			+10 ACC vs Eldritch; +5% CRIT vs Eldritch
+passive	hero	quirk	Evasive			+5 DODGE
+passive	hero	quirk	Fairweather Fighter			+20% DMG if HP above 99%
+passive	hero	quirk	Fast Healer			+10% Healing Skills while Camping
+passive	hero	quirk	Fated			Chance to turn any MISS into a HIT
+passive	hero	quirk	Gifted			+20% Healing Received
+passive	hero	quirk	Gothic			Wyrd Reconstruction: +25% Healing Received
+passive	hero	quirk	Hard Noggin			+15% Stun Resist
+passive	hero	quirk	Hard Skinned			+10% PROT
+passive	hero	quirk	Healers Gift			+20% Healing Skills while Camping
+passive	hero	quirk	Hippocratic			+20% Healing Skills
+passive	hero	quirk	Hot to Trot			+20 ACC on First Round; +25% DMG on First Round; +5% CRIT on First Round
+passive	hero	quirk	Husk Slayer			+10 ACC vs Husk; +5% CRIT vs Husk
+passive	hero	quirk	Irrepressible			+5% Virtue Chance
+passive	hero	quirk	Last Gasp			+1 SPD if HP below 50%
+passive	hero	quirk	Luminous			+2 SPD; +5 DODGE
+passive	hero	quirk	Lurker			+10% DMG if Torch below 26
+passive	hero	quirk	Man Slayer			+10 ACC vs Human; +5% CRIT vs Human
+passive	hero	quirk	Mankind Hater			+15% DMG vs Human; -15% Stress vs Human
+passive	hero	quirk	Meditator			Improved stress reduction while Meditating and while Camping.
+passive	hero	quirk	Musical			Inspiring Tune: +25% Stress Heal Received
+passive	hero	quirk	Natural			+20% MAX HP when wearing no trinkets; +20% Healing Received when wearing no trinkets; +3 SPD when wearing no trinkets
+passive	hero	quirk	Natural Eye			+5 ACC Ranged Skills
+passive	hero	quirk	Natural Swing			+5 ACC
+passive	hero	quirk	Night Owl			+2 SPD if Torch below 26
+passive	hero	quirk	Nymphomania			+20% Stress Heal Received in Brothel
+passive	hero	quirk	On Guard			+4 SPD on First Round; +5 DODGE on First Round
+passive	hero	quirk	Photomania			-20% Stress if Torch above 75
+passive	hero	quirk	Precise Striker			+5% CRIT Melee Skills
+passive	hero	quirk	Prismatic Calm			-30% Stress
+passive	hero	quirk	Prismatic Coagulation			+25% Bleed Resist
+passive	hero	quirk	Prismatic Eye			+8 ACC
+passive	hero	quirk	Prismatic Force			+15% DMG
+passive	hero	quirk	Prismatic Isolation			+25% Debuff Resist
+passive	hero	quirk	Prismatic Precision			+4% CRIT
+passive	hero	quirk	Prismatic Purity			+25% Blight Resist
+passive	hero	quirk	Prismatic Solidity			+25% Stun Resist
+passive	hero	quirk	Prismatic Speed			+3 SPD
+passive	hero	quirk	Prismatic Stability			+25% Move Resist
+passive	hero	quirk	Quick Reflexes			+2 SPD
+passive	hero	quirk	Quickdraw			+4 SPD on First Round
+passive	hero	quirk	Resilient			+10% Stress Heal Received
+passive	hero	quirk	Robust			+15% Disease Resist
+passive	hero	quirk	Ruins Adventurer			-20% Stress in Ruins
+passive	hero	quirk	Ruins Explorer			+10% Scouting Chance in Ruins
+passive	hero	quirk	Ruins Scrounger			+5% Scouting Chance in Ruins
+passive	hero	quirk	Ruins Tactician			+15% DMG in Ruins
+passive	hero	quirk	Scythemaster			+15% DMG vs Husk
+passive	hero	quirk	Second Wind			+10% DMG if HP below 50%
+passive	hero	quirk	Skilled Gambler			Increased chance of winning while gambling.
+passive	hero	quirk	Slugger			+10% DMG Melee Skills
+passive	hero	quirk	Spiritual			Divine Grace: +25% Healing Received; Divine Comfort: +25% Healing Received
+passive	hero	quirk	Steady			-10% Stress
+passive	hero	quirk	Stout			+15% Healing Skills while Camping
+passive	hero	quirk	Stress Faster			-100% Food Consumed if Stress above 50
+passive	hero	quirk	Thick Blooded			+10% Blight Resist
+passive	hero	quirk	Tough			+10% MAX HP
+passive	hero	quirk	Twilight Dreamer			Ignores Stealth
+passive	hero	quirk	Unerring			+10% DMG Ranged Skills
+passive	hero	quirk	Unholy Hater			+15% DMG vs Unholy; -15% Stress vs Unholy
+passive	hero	quirk	Unholy Slayer			+10 ACC vs Unholy; +5% CRIT vs Unholy
+passive	hero	quirk	Unyielding			+10% Death Blow Resist
+passive	hero	quirk	Warrens Adventurer			-20% Stress in Warrens
+passive	hero	quirk	Warrens Explorer			+10% Scouting Chance in Warrens
+passive	hero	quirk	Warrens Scrounger			+5% Scouting Chance in Warrens
+passive	hero	quirk	Warrens Tactician			+15% DMG in Warrens
+passive	hero	quirk	Warrior of Light			+10% DMG if Torch above 75
+passive	hero	quirk	Weald Adventurer			-20% Stress in Weald
+passive	hero	quirk	Weald Explorer			+10% Scouting Chance in Weald
+passive	hero	quirk	Weald Scrounger			+5% Scouting Chance in Weald
+passive	hero	quirk	Weald Tactician			+15% DMG in Weald
+passive	hero	quirk	Weapon Tinker			-20% Weapon Upgrade Cost
+passive	hero	quirk	Ablutomania			Obsessed with cleanliness.
+passive	hero	quirk	Anemic			-10% Bleed Resist
+passive	hero	quirk	Antsy			+20 stress when idle in town for a week
+passive	hero	quirk	Ascetic			Wyrd Reconstruction: -20% Healing Received
+passive	hero	quirk	Ashen			-10% Blight Resist; -10% Bleed Resist
+passive	hero	quirk	Automatonophobia			+20% Stress vs Human
+passive	hero	quirk	Bad Gambler			Increased chance of losing money while Gambling.
+passive	hero	quirk	Bad Healer			-20% Healing Skills
+passive	hero	quirk	Bloodthirsty			Fascinated with injury, wounds, and torture.
+passive	hero	quirk	Calm			-15% DMG on First Round
+passive	hero	quirk	Claustrophobia			Severe fear of enclosed spaces.
+passive	hero	quirk	Clumsy			-5 DODGE
+passive	hero	quirk	Compulsive			Suffers intense need to do specific actions.
+passive	hero	quirk	Corvids Appetite			+100% Food Consumed
+passive	hero	quirk	Corvids Blindness			-10 ACC if Torch above 50
+passive	hero	quirk	Corvids Curiosity			Cannot resist the lure of shiny things.
+passive	hero	quirk	Cove Phobe			+20% Stress in Cove
+passive	hero	quirk	Curious			Obsessed with the acquisition of knowledge.
+passive	hero	quirk	Dacnomania			Obsessed with killing.
+passive	hero	quirk	Dark Temptation			Prone to investigating the Dark Arts.
+passive	hero	quirk	Demonomania			Believes is possessed by demons.
+passive	hero	quirk	Deviant Tastes			Is not allowed to visit the Brothel. For reasons best left to discretion.
+passive	hero	quirk	Dipsomania			Intense craving for alcohol.
+passive	hero	quirk	Diurnal			-2 SPD if Torch below 26
+passive	hero	quirk	Dud Hitter			-5% CRIT if HP below 50%
+passive	hero	quirk	Egomania			Obsessed with self-worship.
+passive	hero	quirk	Enlightened			In town, will only Meditate for stress relief.
+passive	hero	quirk	Fading			-2 SPD; -5 DODGE
+passive	hero	quirk	Faithless			Will not Pray or Flagellate for stress relief.
+passive	hero	quirk	Fear of Beasts			+15% Stress vs Beast; -10 ACC vs Beast
+passive	hero	quirk	Fear of Eldritch			+15% Stress vs Eldritch; -10 ACC vs Eldritch
+passive	hero	quirk	Fear of Mankind			+15% Stress vs Human; -10 ACC vs Human
+passive	hero	quirk	Fear of Unholy			+15% Stress vs Unholy; -10 ACC vs Unholy
+passive	hero	quirk	Flagellant			In town, will only Flagellate for stress relief.
+passive	hero	quirk	Flawed Release			-5% CRIT Ranged Skills
+passive	hero	quirk	Fragile			-10% MAX HP
+passive	hero	quirk	Gambler			In town, will only Gamble.
+passive	hero	quirk	Germophobe			-10 ACC vs Blighted
+passive	hero	quirk	God Fearing			In town, will only Pray for stress relief.
+passive	hero	quirk	Guilty Conscience			Bears the crushing guilt of deeds real and imagined.
+passive	hero	quirk	Hagiomania			Obsessed with sainthood.
+passive	hero	quirk	Hieromania			Experiences religious visions and delusions.
+passive	hero	quirk	Hylomania			Obsessed with material things.
+passive	hero	quirk	Imposter Syndrome			Consumed by thoughts of inadequacy
+passive	hero	quirk	Infirm			-20% Healing Received
+passive	hero	quirk	Kleptomaniac			Prone to stealing items.
+passive	hero	quirk	Known Cheat			Is not allowed to Gamble while in town.
+passive	hero	quirk	Lazy Eye			-5 ACC Ranged Skills
+passive	hero	quirk	Light Sensitive			-10% DMG if Torch above 75
+passive	hero	quirk	Love Interest			In town, will only visit the Brothel for stress relief.
+passive	hero	quirk	Lygophobia			+20% Stress if Torch below 26
+passive	hero	quirk	Mercurial			-5% Virtue Chance
+passive	hero	quirk	Misses the Spot			-2% CRIT
+passive	hero	quirk	Necromania			Fascinated with corpses.
+passive	hero	quirk	Nervous			+10% Stress
+passive	hero	quirk	Nervous Bleeder			-10 ACC while Bleeding
+passive	hero	quirk	Night Blindness			-10% DMG if Torch below 26
+passive	hero	quirk	Nocturnal			-2 SPD if Torch above 75
+passive	hero	quirk	Off Guard			-4 SPD on First Round; -5 DODGE on First Round
+passive	hero	quirk	Paranormania			Obsessed with the paranormal.
+passive	hero	quirk	Perfectionist			+5 stress when attack misses
+passive	hero	quirk	Phengophobia			+20% Stress if Torch above 75
+passive	hero	quirk	Plutomania			Manic for money.
+passive	hero	quirk	Resolution			In town, will never Drink.
+passive	hero	quirk	Risktaker			+10% DMG; -10 DODGE
+passive	hero	quirk	Ruins Phobe			+20% Stress in Ruins
+passive	hero	quirk	Ruminator			-10% Stress Heal Received
+passive	hero	quirk	Satanophobia			+20% Stress vs Unholy
+passive	hero	quirk	Scattering			-5% DMG Ranged Skills
+passive	hero	quirk	Scientific			Divine Grace: -20% Healing Received; Divine Comfort: -20% Healing Received
+passive	hero	quirk	Shard Mercenary			10% Shard Loot Taken
+passive	hero	quirk	Shocker			-10% Stun Resist
+passive	hero	quirk	Sickly			-10% Disease Resist
+passive	hero	quirk	Sitiomania			Obsessed with food.
+passive	hero	quirk	Slow Reflexes			-1 SPD
+passive	hero	quirk	Slowdraw			-4 SPD on First Round
+passive	hero	quirk	Soft			-5% MAX HP
+passive	hero	quirk	Stress Eater			+100% Food Consumed if Stress above 50
+passive	hero	quirk	Thanatophobia			+20% Stress if HP below 50%
+passive	hero	quirk	The Yips			-5 ACC
+passive	hero	quirk	Thin Blooded			-10% Blight Resist
+passive	hero	quirk	Tippler			In town, will only Drink.
+passive	hero	quirk	Tone Deaf			Inspiring Tune: -20% Stress Heal Received
+passive	hero	quirk	Torn Rotator			-5% DMG Melee Skills
+passive	hero	quirk	Tuckered Out			-10% DMG if HP below 50%
+passive	hero	quirk	Unquiet Mind			May not Meditate while in town.
+passive	hero	quirk	Warrens Phobe			+20% Stress in Warrens
+passive	hero	quirk	Weak Grip			-5% CRIT Melee Skills
+passive	hero	quirk	Weak Grip on Life			-10% Death Blow Resist
+passive	hero	quirk	Weald Phobe			+20% Stress in Weald
+passive	hero	quirk	Winded			-1 SPD if HP below 50%
+passive	hero	quirk	Witness			Will not take part in Prayer activity in town, after certain traumatic events.
+passive	hero	quirk	Zoophobia			+20% Stress vs Beast
+passive	hero	quirk	Bad Humours			-20% MAX HP
+passive	hero	quirk	Bulimic			-10% Healing Skills while Camping
+passive	hero	quirk	Creeping Cough			-20% DMG
+passive	hero	quirk	Crimson Curse			-5% Stun Resist; -5% Blight Resist; -5% Bleed Resist; -10% MAX HP; +1 SPD
+passive	hero	quirk	Crimson Curse (blood lust!)			+25% DMG; +4 SPD; +25% Stun Resist; +15% Blight Resist; -10% Bleed Resist
+passive	hero	quirk	Crimson Curse (craving)			-10% Stun Resist; -10% Blight Resist; -10% Bleed Resist; -10% MAX HP; -10% Virtue Chance; +2 SPD
+passive	hero	quirk	Crimson Curse (wasting)			-10% Stun Resist; -10% Blight Resist; -10% Bleed Resist; -20% MAX HP; -4 SPD; -10% Death Blow Resist
+passive	hero	quirk	Ennui			-25% Virtue Chance
+passive	hero	quirk	Grey Rot			+20% MAX HP; -10 ACC; -10% DMG
+passive	hero	quirk	Hemophilia			-50% Bleed Resist
+passive	hero	quirk	Hysterical Blindness			-20 ACC if Stress above 70
+passive	hero	quirk	Lethargy			-4 SPD
+passive	hero	quirk	Rabies			-10 ACC; +15% DMG
+passive	hero	quirk	Scurvy			-40% Bleed Resist; -40% Move Resist
+passive	hero	quirk	Sky Taint			+20% Stress; -20% Blight Resist; -20% Bleed Resist
+passive	hero	quirk	Spasm of the Entrails			-10% Healing Skills while Camping
+passive	hero	quirk	Spotted Fever			-50% Blight Resist
+passive	hero	quirk	Syphilis			-5 ACC; -10% DMG; -10% MAX HP
+passive	hero	quirk	Tapeworm			+100% Food Consumed
+passive	hero	quirk	Tetanus			-5 ACC; -5% CRIT
+passive	hero	quirk	The Ague			-10% DMG; -3 SPD; -10% MAX HP
+passive	hero	quirk	The Black Plague			-75% Blight Resist; -75% Disease Resist; -10% MAX HP; -5 SPD
+passive	hero	quirk	The Fits			+3 SPD; -5 ACC; -5% CRIT
+passive	hero	quirk	The Red Plague			-75% Bleed Resist; -10% MAX HP; -5% CRIT
+passive	hero	quirk	The Runs			-20 DODGE; -10% MAX HP
+passive	hero	quirk	The Worries			+30% Stress
+passive	hero	quirk	Vampiric Spirits			-50% Debuff Resist
+passive	hero	quirk	Vertigo			-50% Move Resist
+passive	hero	quirk	Wasting Sickness			-50% Disease Resist
+town			Stage Coach			brings new heroes; improved: more of them, more experienced
+town			Guild			improves abilities
+town			Blacksmith			improves weapon and armour
+town			Nomad Wagon			sells trinkets
+town			Survivalist			teaches camp skills
+town			Sanitarium			removes bad habits and illness, locks in good ones
+town			Abbey and Tavern			heroes rest there a week to calm down
+town			Graveyard			remembers the fallen
+town			Districts			expensive buildings that help a whole kind of hero
+run			Expedition			4 heroes go to one dungeon with a goal: see most rooms, win all fights, or kill a boss; a map of rooms and corridors
+run			Provisions			food, torches, shovels, bandages, keys, herbs and holy water are bought before leaving
+run			Camp			on longer expeditions the heroes rest a night and each uses camp skills
+run			Light			the darker it gets the harder the enemies hit and the better the loot
+run			Leaving			the party may leave at any time; the reward is lost, heroes are frightened
+run			Death			a dead hero is gone for good with what he wore
+run			Bodies			a killed enemy leaves a body that keeps its rank for a while
+run			Order			speed plus a random part, new each round; highest first
+run			Surprise			sometimes one side is shuffled and acts last
+run			After it			loot pays for town; the next week begins; other heroes rest
+run			Death's door			a hero at zero life is not dead; the next hit may kill
+effect			Stun			loses the next action, then harder to stun again
+effect			Bleed			hurts at each turn start
+effect			Blight			hurts at each turn start
+effect			Mark			certain abilities hit it harder
+effect			Guard			a friend takes the hits
+effect			Riposte			hits back when hit
+effect			Stealth			cannot be picked as a target
+effect			Push and pull			changes the target's rank
+effect			Shuffle			puts one or all on random ranks
+effect			Stress			fright; at the limit the hero breaks down or grows brave
