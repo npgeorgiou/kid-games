@@ -1,4 +1,4 @@
-# Collision: Digenes and his enemies
+# Collision: Digenes and the enemies
 
 Heroes win 68.2% against this family, 81.8% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 68.2% against this family, 81.8% when its enemies do not work togethe
 
 Any friend, any enemies: wins 83.6%.
 
-- **Over the Edge** `_* | *___` One enemy: pushed back 3 places, 5 damage; self: hits for +2 for 2 rounds. Without it he wins 47.0%.
+- **Over the Edge** `_* | *___` One enemy: pushed back 3 places, 5 damage; self: hits for +2 for 2 rounds. Without it: 47.0%.
   - Made of: Leper / Purge (Darkest Dungeon), 1 > enemy:1: Hits, pushes the target back 3, clears all bodies; the user aims better
   - Card: Crackthorn Beast (faeria)
-- **Leap** `*_ | _***` One enemy: 5 damage; self: steps forward 1 place. Without it he wins 68.6%.
+- **Leap** `*_ | _***` One enemy: 5 damage; self: steps forward 1 place. Without it: 68.6%.
   - Made of: Crusader / Holy Lance (Darkest Dungeon), 34 > enemy:234: Hits; stronger hit on the undead (Unholy); moves the user forward 1
   - Card: Garudan, Heart of the Mountain (faeria)
-- **Come Here** `** | __**` One enemy: pulled forward 3 places, 4 damage. Without it he wins 70.0%.
+- **Come Here** `** | __**` One enemy: pulled forward 3 places, 4 damage. Without it: 70.0%.
   - Made of: Bounty Hunter / Come Hither (Black Reliquary), 1234 > enemy:34: weaker hit, pulls the target forward 2
   - Card: Sunken Tower (faeria)
 
@@ -40,7 +40,7 @@ Heroes win 69.3% with it in the group, 96.0% if it could only hit.
   - Made of: Headsman / Headsman's Mark (Iratus), 1234 > enemy:1234: marks: the target takes more and is picked more often; pulls the target forward 3; moves the user forward 1. Left out, mark: nobody in this family hits a marked one harder
   - Card: Master of Puppets (gwent)
 
-## Boulder Thrower: weakener, life 7, alert 11
+## Boulder thrower: weakener, life 7, alert 11
 
 Heroes win 64.8% with it in the group, 96.6% if it could only hit.
 
