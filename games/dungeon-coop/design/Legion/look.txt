@@ -868,3 +868,9 @@ br Crusader / Inspiring Cry 1234>a1234: heals a friend a little, calms, raises l
 br Crusader / Riposte 1234>e1234: the hit back: weak hit, stronger in bright light | damage -60%; accuracy 80; torch above 50: +15% damage
 br Crusader / Critical bonus passive: after a critical hit the user has more armour | +15% armour
 
+$ show lok:Nagual
+lok Nagual character: brings the sun blessing: fire and armour stronger for all; weak to air and ice | speed 40, later 50
+lok Nagual / first attack 123>e123*: hit on all that brings the sun blessing | sun blessing
+lok Nagual / second attack 123>e3: strong hit on the back one
+lok Nagual / passive passive: ?
+
