@@ -1,0 +1,336 @@
+# Circus Electrique
+# source: https://3dnews.ru/1074115/circus-electrique-review
+# source: https://chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+# source: https://chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+# source: https://fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+# source: https://fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+# source: https://gamekapocs.hu/cikk/3978/circus_electrique_teszt
+# source: https://gamerant.com/circus-electrique-review
+# source: https://geeksundergrace.com/gaming/review-circus-electrique
+# source: https://minmax.wiki/circus-electrique/circus-performance
+# source: https://nintendoworldreport.com/review/61480/circus-electrique-switch-review
+# source: https://psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+# source: https://rpgamer.com/review/circus-electrique-review
+# source: https://screenrant.com/circus-electrique-game-review
+# source: https://steamcommunity.com/app/1666250/discussions/0/3361398165650627528
+# source: https://steamcommunity.com/app/1666250/discussions/0/3368152931576943495
+# source: https://steamcommunity.com/app/1666250/discussions/0/3376032962067625852
+# source: https://steamcommunity.com/app/1666250/discussions/0/3376032962069442167
+# source: https://steamcommunity.com/app/1666250/discussions/0/3376032962078352363
+# source: https://steamcommunity.com/app/1666250/discussions/0/3376032962079756784
+# source: https://steamcommunity.com/app/1666250/discussions/0/3376033517948618786
+# source: https://steamcommunity.com/app/1666250/discussions/0/3376033517950911680
+# source: https://steamcommunity.com/app/1666250/reviews
+# source: https://thegamer.com/circus-electrique-beginner-tips-tricks-advice
+# source: https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/CircusElectrique
+# source: https://zenstudios.com/games/circus-electrique
+# have: performers 15 of 15, https://chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+# have: bosses 6 of 6, https://chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+# missing: full skill tooltips (ranks, numbers) of most skills, no written source gives them; only pictures of the game show them
+kind	side	group	who	name	from	on	targets	does	numbers	tags	source
+character	player	-	Strongman	Strongman	-	-	-	front fighter with the heaviest hits, not early in the turn order; best in rank 2 or 3	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Clown	Clown	-	-	-	support: heals friends, raises their devotion, taunts; best in rank 2 or 3	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Escape Artist	Escape Artist	-	-	-	front guard with chains and locks who shields those behind her and disables enemies; best in rank 1	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Fire Blower	Fire Blower	-	-	-	fragile fire damage from the back, also hurts devotion; best in rank 4, rank 3 in smog	life 72 at level 3	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Illusionist	Illusionist	-	-	-	electric damage, steals good effects, swaps places; best in rank 4, rank 3 in smog	life 106 at level 3	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Snake Charmer	Snake Charmer	-	-	-	hurts enemy devotion, raises friends' devotion, poison; best in rank 4	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Fakir	Fakir	-	-	-	healer who hurts himself for strong effects; best in rank 3	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Ventriloquist	Ventriloquist	-	-	-	whispers that mark, hurt devotion or make enemies hit themselves, paid with much devotion; best in rank 2 or 3	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Acrobat	Acrobat	-	-	-	fragile damage dealer with kicks and traps; best in rank 3 or 4	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Knife Thrower	Knife Thrower	-	-	-	thrown blades with high damage; best in rank 3 or 4	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Stilt Boxer	Stilt Boxer	-	-	-	puncher who moves himself and enemies about, into and through traps; best in rank 3 and 4	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Human Cannonball	Human Cannonball	-	-	-	fights from stances, removes good effects, raises devotion; best in rank 2	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Juggler	Juggler	-	-	-	throws pins, gains from good effects on herself; best in rank 3	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Robot Bear	Robot Bear	-	-	-	front guard who takes damage for those behind; best in rank 1	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Balancer	Balancer	-	-	-	stuns many at once and shoots from the back; acts early; rank 2 for the stun, 3 for shooting	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	enemy	Vicious	Bobby	Bobby	-	-	-	policeman on one wheel (kind seen: Constable); four come when a night fight is too loud	life 96 at level 3	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+character	enemy	Vicious	Mime	Mime	-	-	-	attacks with robot arms	?	-	tvtropes.org/pmwiki/pmwiki.php/VideoGame/CircusElectrique
+character	enemy	Vicious	Posh Girl	Posh Girl	-	-	-	carries a parasol that is a strong shield (also called Posh Woman)	?	-	tvtropes.org/pmwiki/pmwiki.php/VideoGame/CircusElectrique
+character	enemy	Vicious	Sailor	Sailor	-	-	-	British sailor gone bad	?	-	zenstudios.com/games/circus-electrique
+character	enemy	Vicious	Chimney Sweep	Chimney Sweep	-	-	-	carries a ladder (kind seen: Apprentice Sweep)	life 71 at level 3	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+character	enemy	Vicious	Baker	Baker	-	-	-	carries an oven and a peel	?	-	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+character	enemy	Vicious	Park Keeper	Park Keeper	-	-	-	uses machine drones	?	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+character	enemy	Vicious	Park Scientist	Park Scientist	-	-	-	?	?	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+character	enemy	Vicious	Bishop Brawler	Bishop Brawler	-	-	-	feared fighters of district 4, come in waves	?	-	steamcommunity.com/app/1666250/discussions/0/3376032962078352363
+character	enemy	Vicious	Robobear	Robobear	-	-	-	machine bear with many good effects on itself	?	-	steamcommunity.com/app/1666250/discussions/0/3376033517950911680
+character	enemy	boss	Eugene	Eugene	-	-	-	boss of district 1; calls illusions that only attacks on many clear; beating him opens the Illusionist	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+character	enemy	boss	Thane	Thane	-	-	-	boss of district 2: four parts, one per rank; dead parts stay in place and nothing slides forward; parts cannot be moved	size 4	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+character	enemy	boss	Steam-Man	Steam-Man	-	-	-	boss of district 3: great robot in rank 4 with high armour behind three small robots	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+character	enemy	boss	Small Robot	Small Robot	-	-	-	helpers of Steam-Man and Dr. Ohm in ranks 1 to 3; can be made to flee	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+character	enemy	boss	Eli Edwards	Eli Edwards	-	-	-	boss of district 4: avoids many hits, changes his team of three; beating him opens the Stilt Boxer	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+character	enemy	boss	Balancer (Eli's)	Balancer (Eli's)	-	-	-	helper of Eli Edwards, acts early	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+character	enemy	boss	Stilt Boxer (Eli's)	Stilt Boxer (Eli's)	-	-	-	helper of Eli Edwards, uses stances	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+character	enemy	boss	Human Cannonball (Eli's)	Human Cannonball (Eli's)	-	-	-	helper of Eli Edwards, uses stances	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+character	enemy	boss	Robot Bear (Eli's)	Robot Bear (Eli's)	-	-	-	helper of Eli Edwards	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+character	enemy	boss	Arachnus	Arachnus	-	-	-	boss of district 5: machine scorpion of four parts, one per rank; dead parts stay in place	size 4	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+character	enemy	boss	Dr. Ohm	Dr. Ohm	-	-	-	last boss: three fights in a row without healing or saving between: feet, then arms, then the machine of four parts	size 4	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Strongman	Front Blow	?	?	?	safe hit; can be used from rank 1	-	hit	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+ability	player	-	Strongman	Spinebreaker	12	enemy:12	?	strongest hit of the starting three, but misses more often; reaches ranks 1 and 2	-	strong_hit blind	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Strongman	Stunning Attack	12	?	?	electric hit with a good chance to stun	-	hit stun	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+ability	player	-	Strongman	Boomerang	?	?	?	thrown hit that can strike several times; works from rank 3	-	hit many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Strongman	Weight Throw	?	?	?	thrown hit; works from rank 3	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Strongman	Ground Shatter	?	enemy:1234	all	stomp that hurts the devotion of all enemies	-	fear many	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+ability	player	-	Strongman	Show Off	?	self	-	moves the user back to the front; cannot be used from the last rank	-	step_forward rank_condition	steamcommunity.com/app/1666250/discussions/0/3376033517948618786
+ability	player	-	Clown	Ball Throw	1234	enemy:1234	one	water hit that also harms devotion	-	hit fear	nintendoworldreport.com/review/61480/circus-electrique-switch-review
+ability	player	-	Clown	Hammer Hit	12	enemy:12	one	hit	-	hit	nintendoworldreport.com/review/61480/circus-electrique-switch-review
+ability	player	-	Clown	Mock Throw	?	?	?	hit that can break a stance or a charge	-	hit break_defence	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Clown	Trumpet Boost	?	ally:?	?	friend hits more surely and gains devotion for a while	1 turn	strengthen calm	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+ability	player	-	Clown	Clown Care	?	ally:?	one	heals a friend, costs devotion	-	heal cost	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Clown	Taunt	?	self	-	enemies must attack him; he gains devotion from it	-	taunt calm	steamcommunity.com/app/1666250/discussions/0/3376033517950911680
+ability	player	-	Clown	Knockback	?	?	one	poison hit that pushes the target back to rank 4	-	hit blight push	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+ability	player	-	Escape Artist	Chain Wall	?	ally:?	?	friends behind her take less damage	damage taken 33% less (one player's count)	armour guard rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Escape Artist	Handcuffs	?	?	one	target cannot act for a while and loses devotion for a while	-	stun fear	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+ability	player	-	Escape Artist	Lock Throw	?	?	one	weak electric hit with a chance to stun; works from rank 4	-	hit stun	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+ability	player	-	Escape Artist	Chain Grab	?	?	one	harms devotion, moves the target forward or back, moves the user forward; works from rank 4	-	fear pull push step_forward	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+ability	player	-	Escape Artist	Release	?	enemy:1234	all	electric hit on all enemies	-	hit many	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+ability	player	-	Escape Artist	Chain Hit	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Fire Blower	Fire Ring	34	enemy:23	one	fire hit that leaves a trap on the rank; whoever stands or steps there burns	level 3: damage 27-30; trap 1 turn; burn 15 for 1 turn	hit trap burn rank_effect	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+ability	player	-	Fire Blower	Fire Blow	?	enemy:1234	all	fire hit on all enemies. Better: breaks stances	-	hit many break_defence	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Fire Blower	Fire Throw	?	?	?	thrown fire hit	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Fire Blower	Fire Whirl	?	?	?	fire attack	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Fire Blower	Fire Whip	?	?	?	fire attack that burns over time (helped by smog)	-	hit burn	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Fire Blower	Purging Fire	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Illusionist	The Saw	34	enemy:12	one	electric hit with a small chance to throw the target to a random rank	level 3: damage 30-35; move 15%	hit shuffle	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+ability	player	-	Illusionist	The Apparition	?	enemy:?	?	hit on many enemies. Better: strikes two or three times at about level 3-4	-	hit many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Illusionist	That's My Card	?	?	one	steals the good effects of an enemy	-	steal	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Illusionist	Glitter	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Illusionist	Poof!	?	ally:?	one	vanishes in smoke and swaps places with a friend	-	swap	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+ability	player	-	Illusionist	Electric Hands	?	?	?	electric skill (name and weather help only)	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Illusionist	Shuffle	?	anyone:1234	all	puts all enemies and all friends in random ranks	-	shuffle	steamcommunity.com/app/1666250/discussions/0/3376033517948618786
+ability	player	-	Snake Charmer	Belly Dance	?	ally:1234	all	raises the devotion of all friends for good; moves the user to the back	-	calm step_back many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Snake Charmer	Fear	?	enemy:34	?	harms devotion of the two back enemies	-	fear	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Snake Charmer	Rattle On	?	?	?	target misses more often	-	blind	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Snake Charmer	Snake Sneak	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Snake Charmer	Snake Spit	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Snake Charmer	Snake Charm	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Snake Charmer	Hypnotise	?	?	?	takes control of the target for a while	-	stun	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Snake Charmer	? (poison trap)	?	rank:?	?	poisons a rank: whoever stands or steps there is poisoned; adds up	2 turns	trap blight rank_effect	steamcommunity.com/app/1666250/discussions/0/3376032962079756784
+ability	player	-	Fakir	Sword Swallow	?	?	?	stuns for certain, but hurts the user	stun 100%; own damage about 20	stun self_harm	steamcommunity.com/app/1666250/discussions/0/3376032962079756784
+ability	player	-	Fakir	Restoration	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Fakir	Meditation	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Fakir	Blow Pipe	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Fakir	? (heal)	?	ally:?	?	heals a friend and moves the user to the back	-	heal step_back	steamcommunity.com/app/1666250/discussions/0/3376032962067625852
+ability	player	-	Ventriloquist	Hit Yourself	?	?	?	makes the target attack itself	one player says 40% chance	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Ventriloquist	Evil Laugh	?	enemy:?	all	harms devotion of all enemies for good (the source writes "allies")	-	fear many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Ventriloquist	You Are Nothing	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Ventriloquist	Feel Invincible	?	ally:?	one	raises a friend's devotion	-	calm	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Ventriloquist	Betray	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Ventriloquist	Dance	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Ventriloquist	? (mark)	?	?	one	marks a target, others do far more damage to it	over +100% with two gadgets that help marks	mark vulnerable	steamcommunity.com/app/1666250/discussions/0/3376032962079756784
+ability	player	-	Acrobat	Electric Ring	?	?	?	electric trap on a rank that also harms devotion	-	trap fear rank_effect hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Acrobat	Hula Blast	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Acrobat	Trapeze Kick	?	enemy:?	?	kick that hits many	-	hit many	steamcommunity.com/app/1666250/discussions/0/3368152931576943495
+ability	player	-	Acrobat	Backflip Kick	?	?	one	strong kick on one enemy (also written Blackflip Kick)	-	strong_hit	steamcommunity.com/app/1666250/discussions/0/3368152931576943495
+ability	player	-	Acrobat	Pirouette	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Acrobat	Wheelkick	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Knife Thrower	Double Shot	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Knife Thrower	Bullseye	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Knife Thrower	Counterknife	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Knife Thrower	I Don't Miss	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Stilt Boxer	Dive	?	?	?	moves enemies into or through traps	-	push trap	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Stilt Boxer	K.O.	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Stilt Boxer	Windmill Punch	?	?	one	hit that breaks stances	-	hit break_defence	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Stilt Boxer	Jab	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Stilt Boxer	Don't Move	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Stilt Boxer	Champion	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Stilt Boxer	Logistics	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Human Cannonball	Human Cannonball	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Human Cannonball	Water Cannon	?	enemy:1234	all	removes the good effects of all enemies	-	remove_good many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Human Cannonball	Parade	?	ally:1234	all	raises the devotion of all friends for good; adds up	-	calm many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Human Cannonball	Cannon Shot	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Human Cannonball	Big Shot	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Human Cannonball	Artillery	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Juggler	3 Pin Throw	?	?	one	hit; jumps to the next enemy when it kills	-	hit kill_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Juggler	Dazzling Flash	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Juggler	Pin Throw	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Juggler	Freezbiee	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Robot Bear	Claws	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Robot Bear	Bite	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Robot Bear	Roar	?	self	-	enemies must attack him	-	taunt	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Robot Bear	Charge	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Robot Bear	Hibernation	34	self	-	only from the back ranks; effect not told	-	rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Robot Bear	Bear Trap	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Balancer	Sonic Boom	?	enemy:?	?	stuns many enemies; works from rank 2	-	stun many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Balancer	Spin Kick	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Balancer	Raining Arrows	34	?	?	shoots from the back, costs devotion	-	hit cost	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Balancer	Kick	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Balancer	Stand Up Slap	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Balancer	Glue	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Balancer	Energy Beam	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	Vicious	Bobby	?	?	?	?	?	-	-	?
+ability	enemy	Vicious	Mime	?	?	?	?	?	-	-	?
+ability	enemy	Vicious	Sailor	?	?	?	?	?	-	-	?
+ability	enemy	Vicious	Chimney Sweep	?	?	?	?	?	-	-	?
+ability	enemy	Vicious	Baker	?	?	?	?	?	-	-	?
+ability	enemy	Vicious	Park Keeper	?	?	?	?	?	-	-	?
+ability	enemy	Vicious	Park Scientist	?	?	?	?	?	-	-	?
+ability	enemy	Vicious	Bishop Brawler	?	?	?	?	?	-	-	?
+ability	enemy	Vicious	Robobear	?	?	?	?	?	-	-	?
+ability	enemy	Vicious	Posh Girl	? (parasol)	?	self	-	shields with the parasol	-	block	tvtropes.org/pmwiki/pmwiki.php/VideoGame/CircusElectrique
+ability	enemy	boss	Eugene	? (illusions)	?	?	?	calls copies of himself	-	summon	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Thane	? (heal of part 3)	3	ally:?	?	the part in rank 3 heals; it charges first and the charge can be broken	-	heal windup	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Thane	? (attack of part 4)	4	enemy:?	?	the part in rank 4 hits many	-	hit many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Thane	? (taunt and strengthening)	?	self	-	must be attacked and gains good effects; both can be stolen	-	taunt strengthen	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Steam-Man	Little One	4	?	?	calls a new small robot	-	summon	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Steam-Man	? (strengthening)	?	ally:?	?	gives good effects to himself and the small robots	-	strengthen	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Small Robot	Mirror Shield	?	self	-	whoever hits it is hurt back; can be stolen	-	thorns	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Small Robot	? (heal)	3	ally:?	?	the one in rank 3 heals the others	-	heal	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Eli Edwards	Hypnotise	?	?	one	takes control of a performer	-	stun	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Eli Edwards	Turn Around	?	?	?	turns the stage: another team of three comes; the first can come back with the wounds it had	-	summon swap	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Eli Edwards	? (devotion attack)	?	enemy:1234	all	harms the devotion of all	25% devotion	fear many	steamcommunity.com/app/1666250/discussions/0/3376033517948618786
+ability	enemy	boss	Eli Edwards	? (laser)	?	?	one	very strong hit on one	about 80 damage	strong_hit	steamcommunity.com/app/1666250/discussions/0/3376033517948618786
+ability	enemy	boss	Balancer (Eli's)	Sonic Boom	?	enemy:?	?	stuns several performers	-	stun many	steamcommunity.com/app/1666250/discussions/0/3376033517948618786
+ability	enemy	boss	Stilt Boxer (Eli's)	?	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Human Cannonball (Eli's)	?	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Robot Bear (Eli's)	Taunt	?	self	-	must be attacked	-	taunt	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Arachnus	? (part 1)	1	?	?	hits one or many	-	hit many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Arachnus	? (part 2)	2	?	?	taunts, harms and attacks; the taunt can be stolen	-	taunt weaken hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Arachnus	? (part 3)	3	ally:?	?	gives good effects to the parts	-	strengthen	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Arachnus	? (part 4)	4	enemy:?	all	poisons all	-	blight many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Dr. Ohm	Kick (feet)	?	?	?	hits and moves the target	-	hit push	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Dr. Ohm	Stomp (feet)	?	?	?	hits many	-	hit many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Dr. Ohm	? (arms)	34	?	?	strong hits from the back ranks	-	strong_hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Dr. Ohm	? (machine part 1)	1	?	one	hits one	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Dr. Ohm	? (machine part 2)	2	?	one	heals, gives good effects, electric hit on one; good effects can be stolen	-	heal strengthen hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Dr. Ohm	? (machine part 3)	3	?	?	puts bad effects on performers	-	weaken	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	enemy	boss	Dr. Ohm	? (machine part 4)	4	?	?	electric and fire hits on one or on all	-	hit many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+passive	player	-	Strongman	Immovable	-	-	-	cannot be moved in ranks 1 and 2	-	resist rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Strongman	Strongest	-	-	-	does more damage (only Cuthbert and Bender, besides Immovable)	damage +25%	strengthen	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Strongman	Brutal Spot	-	-	-	bonus only in ranks 3 and 4 (Balthazar); effect not told	-	rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Clown	Cheerful	-	-	-	heals a random friend every round	7 life seen in one picture	heal	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Clown	Challenger	-	-	-	from rank 1 may taunt all enemies (only Septimus and Percival, instead of Cheerful)	60%	taunt rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Escape Artist	Stubborn	-	-	-	cannot be moved or stunned	-	resist	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Escape Artist	Second Chance	-	-	-	once, may survive a deadly hit (only Freja and Gunda, instead of Stubborn)	10%	survive limited_uses	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Fire Blower	Hot Blooded	-	-	-	fire does not hurt her	-	resist	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Fire Blower	Walk With Me	-	-	-	all attacks also burn over time (only Nevaeh and Angel)	-	burn	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Illusionist	Repel	-	-	-	in rank 4, half of the damage goes to the friend in rank 3	50%	guard rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Illusionist	Now You See Me	-	-	-	when last one standing, may call copies of himself (only Horace and Ebenezer)	50%; 3 copies	summon ally_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Snake Charmer	Snake Guardian	-	-	-	poison does not hurt her in ranks 2 and 3	-	resist rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Snake Charmer	Venom	-	-	-	every effect of her skills lasts longer (only Raja and Nida, instead of Snake Guardian)	+1 round	blight strengthen	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Fakir	Agony	-	-	-	taking damage raises devotion	-	calm hurt_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Fakir	Frenzy	-	-	-	the lower the life, the more damage he does (only Dipankar and Yordy, instead of Agony)	-	strengthen hurt_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Ventriloquist	Reckless	-	-	-	cannot be hypnotised, stunned or taunted	-	resist	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Ventriloquist	Mass Influence	-	-	-	all whispers reach everybody but are half as strong (only Clayton and Hakeem)	50%	many weaken	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Acrobat	Footlight	-	-	-	in ranks 1 and 2 gains devotion for a while	+15% devotion	calm rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Acrobat	Sidestep	-	-	-	may avoid a hit (only Ming and Guanyu, instead of Footlight)	33%	dodge	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Knife Thrower	Under Pressure	-	-	-	bad effects on the user make the hits surer	-	strengthen hurt_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Knife Thrower	Double Tap	-	-	-	throws twice as many blades (only Aylen and Cindy)	-	strong_hit many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Stilt Boxer	Super Spring	-	-	-	more critical hits in ranks 3 and 4	+15% critical	luck rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Stilt Boxer	Heavy Mover	-	-	-	all attacks move the target (only Narantuyaa and Soyolmaa)	-	push	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Human Cannonball	Hero's Stance	-	-	-	takes half damage while in a stance	50%	block stance	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Human Cannonball	Bombardment	-	-	-	does more damage (only Gertrude and Rose, instead of Hero's Stance)	+20% damage	strengthen	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Juggler	Inspiration	-	-	-	does more damage while she has any good effect	+15% damage	strengthen	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Juggler	Disorient	-	-	-	always breaks stances (only Edith and Charity)	100%	break_defence	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Robot Bear	Thick Skin	-	-	-	in rank 1 takes part of the damage of friends behind him	20%	guard rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Robot Bear	Bear Necessities	-	-	-	heals himself each turn (only Kitt and Wally, instead of Thick Skin)	15%	heal_over_time	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Balancer	Watch Your Steps	-	-	-	traps do not hurt	-	resist trap	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	-	Balancer	Dance Battle	-	-	-	avoids more hits (only Pascal and Ferdinand)	+20%	dodge	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	extra talent	-	Jolly Opening	-	-	-	random extra talent that works only from certain ranks; makes Clown Care cheaper	-	rank_condition cost	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	extra talent	-	Jolly Resolution	-	-	-	random extra talent that works only from certain ranks; effect not told	-	rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	extra talent	-	Ardent Spot	-	-	-	works only from certain ranks; effect not told	-	rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	extra talent	-	Faithful Spot	-	-	-	works only from certain ranks; effect not told	-	rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	extra talent	-	Steady Spot	-	-	-	works only from certain ranks; effect not told	-	rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	extra talent	-	Vigorous Spot	-	-	-	protects while in rank 1 (or other set ranks)	-	rank_condition armour	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	extra talent	-	Stubborn Spot	-	-	-	protects while in rank 1	-	rank_condition armour	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	extra talent	-	Solid Spot	-	-	-	protects while in rank 1	-	rank_condition armour	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+passive	player	extra talent	-	Persistent Spot	-	-	-	works only from certain ranks; effect not told	-	rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+effect	any	-	-	Devotion	-	-	-	morale of 0-100% on both sides: high makes some skills hit harder and surer; at 0 the one flees the fight. Changes of about 15% or more are mostly temporary	0-100%	fear calm	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+effect	any	-	-	Enlightened	-	-	-	comes at high devotion: hits back, more critical hits, or protects friends, until the fight ends	-	strengthen riposte guard luck	3dnews.ru/1074115/circus-electrique-review
+effect	any	-	-	Low mood	-	-	-	comes at low devotion: less damage, more misses, or attacks friends	-	weaken blind	3dnews.ru/1074115/circus-electrique-review
+effect	any	-	-	Bold	-	-	-	a good mood: may taunt on its own turn	50%	taunt	steamcommunity.com/app/1666250/reviews
+effect	any	-	-	Rage	-	-	-	long fights and being the last one standing make enemies stronger	-	strengthen ally_condition	psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+effect	any	-	-	Stun	-	-	-	loses its turn	-	stun	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+effect	any	-	-	Taunt	-	-	-	must be attacked; attacks on many still reach the others	-	taunt	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+effect	any	-	-	Hypnotise	-	-	-	the other side takes control	-	stun	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+effect	any	-	-	Poison	-	-	-	damage over time	-	blight	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+effect	any	-	-	Bleeding	-	-	-	damage over time	-	bleed	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+effect	any	-	-	Burning	-	-	-	fire damage over time	-	burn	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+effect	any	-	-	Trap	-	-	-	lies on a rank; whoever stands or steps there suffers	-	trap rank_effect	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+effect	any	-	-	Marked target	-	-	-	others do more damage to it	-	mark vulnerable	steamcommunity.com/app/1666250/discussions/0/3376032962079756784
+effect	any	-	-	Stance	-	-	-	a kept posture of guarding classes; some skills break it	-	stance break_defence	steamcommunity.com/app/1666250/discussions/0/3376033517950911680
+effect	any	-	-	Mirror Shield	-	-	-	hurts whoever hits it	-	thorns	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+effect	any	-	-	Defence	-	-	-	makes hits smaller; some gadgets and items go through	-	armour	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+effect	any	-	-	Cannot flee	-	-	-	bosses do not flee at 0 devotion	-	resist	steamcommunity.com/app/1666250/discussions/0/3361398165650627528
+item	player	consumable	-	Cola	-	-	-	raises devotion of a friend; using an item takes no action	+10%	calm	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+item	player	consumable	-	Bandage	-	-	-	heals two or more performers	-	heal	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+item	player	consumable	-	Goo	1234	enemy:1234	one	removes all good effects of an enemy	-	remove_good	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+item	player	consumable	-	Explosive Bottle	1234	enemy:1234	one	fire damage that ignores defence, may also hurt the user	damage 36; 30% to hurt the user for 36	hit self_harm ignore_defence	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+item	player	show booster	-	Electric Lights	-	-	-	?	Artisan level 3	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+item	player	consumable	-	Snake Oil	-	-	-	?	Artisan level 3	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+item	player	consumable	-	Gold Bar	-	-	-	needed to start a King of the District fight	Artisan level 4	limited_uses	steamcommunity.com/app/1666250/discussions/0/3361398165650627528
+item	player	consumable	-	Ammonium	-	-	-	?	Artisan level 4	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+item	player	consumable	-	Stasis Grenade	-	-	-	?	Artisan level 4	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+item	player	key item	-	Time Capsule	-	-	-	resets a finished district so it can be walked again by other ways	-	travel	psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+item	player	key item	-	Membership Card	-	-	-	opens one of the three fight clubs; made at the Artisan from a rare story reward	3 cards	travel	psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+item	player	show booster	-	Spotlight	-	-	-	gives a show extra stars	-	loot	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+item	player	gadget	-	Heart Pendant	-	-	-	more life	-	survive	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+item	player	gadget	-	Sonic Screwdriver	-	-	-	makes an attack break stances	-	break_defence	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+item	player	gadget	-	Telescope	-	-	-	attacks ignore defence	-	ignore_defence	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+item	player	gadget	-	Lucky Coin	-	-	-	more critical hits	-	luck	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+item	player	gadget	-	Mannequin	-	-	-	skills cost less devotion	-	cost	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+item	player	gadget	-	Pen	-	-	-	more damage over time	-	strengthen bleed blight burn	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+item	player	gadget	-	Bag	-	-	-	upgrading skills costs less while worn	-	travel	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+item	player	gadget	-	Vambraces	-	-	-	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+item	player	gadget	-	Mini Terrarium	-	-	-	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+item	player	gadget	-	Gramophone	-	-	-	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+item	player	gadget	-	Lunch Box	-	-	-	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+item	player	gadget	-	Watch	-	-	-	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+item	player	gadget	-	Hat	-	-	-	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+item	player	gadget	-	Sand Glass	-	-	-	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+item	player	gadget	-	? (mark gadget)	-	-	-	marks give more bonus damage	-	mark strengthen	steamcommunity.com/app/1666250/discussions/0/3376032962079756784
+room	any	map node	-	Loot Crate	-	-	-	gives materials for crafting	-	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+room	any	map node	-	Clash	-	-	-	a fight; it ends the day	-	-	geeksundergrace.com/gaming/review-circus-electrique
+room	any	map node	-	? node	-	-	-	unknown meeting with choices; choices with a boxing glove lead to a fight, others do not; cannot bring life below 1	-	-	psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+room	any	map node	-	Medical station	-	-	-	heals hurt performers	-	-	3dnews.ru/1074115/circus-electrique-review
+room	any	map node	-	Travelling fair	-	-	-	gives experience or raises devotion	-	-	3dnews.ru/1074115/circus-electrique-review
+room	any	map node	-	Street vendor	-	-	-	sells good effects for the way	-	-	3dnews.ru/1074115/circus-electrique-review
+room	any	mini-game	-	Circus Enthusiasts	-	-	-	pick a performer, spin a wheel, reach the wanted number with an attribute: fame, experience or materials	-	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+room	any	mini-game	-	Coin toss	-	-	-	throw a coin closest to win money	-	-	3dnews.ru/1074115/circus-electrique-review
+room	any	mini-game	-	Shell game	-	-	-	winning opens a hidden way with more loot and fights	-	-	3dnews.ru/1074115/circus-electrique-review
+room	any	mini-game	-	Charity	-	-	-	serve food quickly; gives devotion	-	-	steamcommunity.com/app/1666250/discussions/0/3368152931576943495
+room	any	map node	-	Interview	-	-	-	story talk with a chance of reward	-	-	screenrant.com/circus-electrique-game-review
+room	any	map node	-	Pub brawl	-	-	-	fight in a crowd; won: a unique performer or a gadget	-	-	screenrant.com/circus-electrique-game-review
+room	any	map node	-	Paperboy	-	-	-	hired, he makes the results of shows better	-	-	psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+room	any	arena	-	Fight club	-	-	-	three clubs of waves without leaving; needs a membership card	15 waves each	-	psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+room	any	challenge	-	King of the District	-	-	-	hard extra fight in a finished district; needs a Gold Bar	-	-	psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+town	player	-	-	Train	-	-	-	hire performers for silver and daily food; better levels and new kinds open with upgrades	Robot Bear at level 9, Balancer at level 10	-	steamcommunity.com/app/1666250/discussions/0/3376032962069442167
+town	player	-	-	Sleeping Cart	-	-	-	one day of rest heals life and devotion, costs food; upgrades add beds and places in the troupe	troupe at most 20	-	psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+town	player	-	-	Practice Tent	-	-	-	idle performers train: a little experience, less devotion lost than when bored; costs materials	-	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+town	player	-	-	Training Ground	-	-	-	fight dummies for a little experience, devotion, and perhaps tools or a Time Capsule; opens after district 2	+5 devotion	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+town	player	-	-	Circus Tent	-	-	-	puts on a show each day; performers in it cannot fight that day	-	-	rpgamer.com/review/circus-electrique-review
+town	player	-	-	Artisan	-	-	-	makes consumables, show boosters, Time Capsules and cards; each level opens new recipes	level 3 to 4: 120 silver, 130 tools	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+town	player	-	-	Workshop	-	-	-	makes and sets the three superskills of the Amazemeter; each level opens new ones	levels 1-10	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+town	player	-	-	Oracle	-	-	-	shows coming fights and enemy teams, makes the team hit surer, restores devotion after fights	-	-	3dnews.ru/1074115/circus-electrique-review
+town	player	-	-	Resource trade	-	-	-	silver buys food, tools and substance; opens after district 2	-	-	steamcommunity.com/app/1666250/discussions/0/3361398165650627528
+town	player	-	-	Circus level	-	-	-	fame from shows; it caps the levels of all buildings	at most 10	-	psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+town	player	-	-	Show: parts	-	-	-	places Opening Act, Main Event, Support, Afterpiece, Wild Card; each performer has a preferred place	-	-	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+town	player	-	-	Show: demands	-	-	-	the performers' Fun, Thrill, Amazement and Laughs added up must reach the show's demand	-	-	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+town	player	-	-	Show: chemistry	-	-	-	neighbours of a kind the performer likes raise the chemistry bar, disliked ones lower it; full bars give stars	-	-	minmax.wiki/circus-electrique/circus-performance
+town	player	-	-	Show: stars	-	-	-	spend stars on Audience (money, materials), Entertainment (circus fame, materials) or Complexity (performer experience)	up to 7 each	-	minmax.wiki/circus-electrique/circus-performance
+town	player	-	-	Show: novelty	-	-	-	repeating the same show makes it worth less	-	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+run	any	-	-	Ranks	-	-	-	four performers against mostly four enemies, each side in a line of four places; most skills work only from some places and reach only some places	4 places a side	-	nintendoworldreport.com/review/61480/circus-electrique-switch-review
+run	any	-	-	Turn order	-	-	-	by initiative of each fighter; one action a turn	-	-	gamerant.com/circus-electrique-review
+run	any	-	-	Moving	-	-	-	changing place uses the turn; many skills also move friends or enemies	-	-	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+run	any	-	-	Wait	-	-	-	a fighter can wait and act later in the round	-	-	psnprofiles.com/guide/15191-circus-electrique-trophy-guide
+run	any	-	-	Items in a fight	-	-	-	using an item does not use the action	-	-	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+run	any	-	-	Skills	-	-	-	each performer has six of the ten skills of the kind, fixed at hiring, and none to two passives; skills are upgraded one by one, not above the performer's level	level at most 10	-	steamcommunity.com/app/1666250/reviews
+run	any	-	-	Dying	-	-	-	a performer at 0 life is dead for good, gadgets lost too	-	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+run	any	-	-	Fleeing	-	-	-	at 0 devotion a fighter leaves the fight alive; if it stays at 0 for days the performer leaves the circus	-	fear	nintendoworldreport.com/review/61480/circus-electrique-switch-review
+run	any	-	-	Boredom	-	-	-	idle performers lose devotion every day	-	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+run	any	-	-	Hiring unique performers	-	-	-	from pub brawls; they have special passives	-	-	steamcommunity.com/app/1666250/discussions/0/3376033517950911680
+run	any	-	-	Day	-	-	-	set up a show, send four into the city, one fight ends the day	-	-	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+run	any	-	-	Way	-	-	-	city of six districts, each a map of branching one-way streets with a boss at the end; no turning back	6 districts	-	gamekapocs.hu/cikk/3978/circus_electrique_teszt
+run	any	-	-	Difficulty	-	-	-	easy, normal, hard: harder gives less reward, stronger enemies, stricter shows; on normal and hard life and devotion do not come back alone	-	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+run	any	-	-	Damage kinds	-	-	-	physical, fire, water, electric; weather changes them	-	-	gamekapocs.hu/cikk/3978/circus_electrique_teszt
+run	any	-	-	Night	-	-	-	fire hurts more, healing is better; noise fills the Bobbery meter, and when full four Bobbies come after the last enemy falls	fire +25%; 4 Bobbies	light	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+run	any	-	-	Rain	-	-	-	fire is weak, electric is strong, everyone loses devotion each turn, more moving about	fire -50%; devotion -3% a turn	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+run	any	-	-	Smog	-	-	-	shots from afar are weaker, damage over time stronger, devotion damage unchanged	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+run	any	-	-	Crowd	-	-	-	devotion skills are stronger, a chance to restore devotion in the fight	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+run	any	-	-	Amazemeter	-	-	-	rises by damage dealt, devotion gained and exploring, falls by damage taken; kept between fights; at three marks it fires a superskill and starts again	3 marks	-	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+run	any	-	-	Superskill: electric shock (name ?)	-	-	-	hits all enemies with electricity, may stun	damage 27; stun 15%	hit many stun	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+run	any	-	-	Superskill: Clap-O-Matic	-	-	-	raises devotion of all friends each turn	13% for 2 turns	calm many	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+run	any	-	-	Superskill: Popcorn Cannon	-	-	-	heals all friends	60% life	heal many	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+run	any	-	-	Superskill: Vitaliser	-	-	-	later heal that replaces Popcorn Cannon	Workshop level 5	heal	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+run	any	-	-	Superskill: Natural Selector	-	-	-	?	Workshop level 4	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+run	any	-	-	Superskill: Hyper Focus	-	-	-	?	Workshop level 4	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+run	any	-	-	Losing	-	-	-	the fight can be started again; no lives kept between games	-	-	steamcommunity.com/app/1666250/reviews
