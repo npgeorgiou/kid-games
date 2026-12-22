@@ -74,23 +74,22 @@ enemy Preacher: Bastion, silencer, life 10, alert 8
   bare words: 34 > foe 12: strip, soft 2 2
   book: 12 > foe 12: hit 2, me hard 2 2
 
-hero Monk: Ascendants, life 28, alert 6
-  prayer: 2 > me: strong 3 5
-  step down: 2 > foe 12: me forward 1, stun, hit 3
-  staff: 1 > foe 123: pierce 7
+hero Monk: Ascendants, life 21, alert 6
+  One Step Up: 12 > foe 12: me forward 1, hit 5, me strong 1 2
+  Vigil: 12 > me: cure, next 8
+  Psalm: 12 > foe 1234: hit 4, weak 4 2
 enemy Rung climber: Ascendants, climber, life 13, alert 5
-  climb: 234 > me: forward 1, strong 3 4
-  claws: 1 > foe 12: hit 5
-enemy Chain demon: Ascendants, puller, life 12, alert 7
-  chain: 1234 > foe 12: pull 1, hit 4
-enemy Bow demon: Ascendants, shooter, life 9, alert 4
-  black arrow: 34 > foe 12: hit 3, me strong 1 4
-  flutter up: 12 > me: back 2, strong 1 4
-enemy Tempter: Ascendants, whisperer, life 9, alert 11
-  whisper: 234 > friend 12: strong 2 2, heal 3
-  lie: 1234 > foe 12: weak 2 2
-enemy Winged demon: Ascendants, flier, life 11, alert 9
-  swoop: 1234 > foe 12: hit 4, me hide 2
+  Climb: 14 > me: forward 2, strong 2 3, hard 1 3
+  Rung by Rung: 1234 > foe 12: me forward 1, pierce 3, me next 3
+enemy Chain demon: Ascendants, puller, life 15, alert 7
+  Chain: 123 > foe 2: hit 5, pull 1, strip
+enemy Bow demon: Ascendants, shooter, life 10, alert 4
+  Black Arrow: 34 > foe 12: hit 6, me strong 2 4, me pay 1
+enemy Tempter: Ascendants, whisperer, life 8, alert 11
+  Whisper: 234 > friends: heal 2, strong 1 1, me save
+enemy Winged demon: Ascendants, riser, life 11, alert 9
+  Rise Again: 1234 > me: heal 4, strong 2 2, soon 2
+  Claws: 1234 > foe 12: hit 5
 
 hero Digenes: Collision, life 30, alert 10
   throw: 1 > foe 12: push 3, hit 5
