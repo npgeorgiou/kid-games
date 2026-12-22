@@ -1,0 +1,564 @@
+$ faction Rotborn
+Rotborn: summon eat_ally; and execute body blight
+heroes most like it
+  ir Lich: Sacrifice 234>a1234 eat_ally; Toxic Cloud 123>rank:1234 execute; Reanimate 123>- summon
+  wa Anna: Snipe 34>e1234 execute; Decoy 34>rank:1234 summon; Cap Off 1234>self execute
+  lok Orc Sorcerer: Cain's Revenge 123>a123* summon
+  dd2 Jester: Finale 12>e1234 execute; Encore 34>a1234 eat_ally
+  ir Iratus: Conjure Shadows ->a1234 summon
+enemies most like it
+  dd2 Shambler: Obdurous Advancement 1234>e1234* summon; Undulating Withdrawal 1234>e1234* blight summon; Stentorious Lament 1234>e1234* summon
+  br Ghoul Mother: Ear-Splitting Wail 12>e1234* summon; Greed and Gluttony 12>a1234 body eat_ally execute
+  dd Ectoplasm: Cytokinesis 1234>e1234 summon; Ectoplasmic Profusion 1234>e1234* body summon
+  ce Park Keeper: Cry for Help ?>- summon
+  ir Pyromancer: Summon Fire Elemental ?>rank:? summon
+groups where summon is common: 19
+  dd2 Slime: 5 of 7 (Ectoplasm, Large Ectoplasm, Mucilage, Large Mucilage). Most its own: summon body steal later uses_mark
+  br Troglodyte boss: 2 of 3 (Greater Sandwurm, Troglodyte Gastrosaur). Most its own: self_harm summon push stun blight
+  ce Vicious: 1 of 3 (Park Keeper). Most its own: 
+  ir Catacombs boss: 1 of 3 (Pyromancer). Most its own: extra_action
+  wa elite: 1 of 3 (German Sapper). Most its own: 
+  dd Weald: 4 of 16 (Brigand Pounder, Ectoplasm, Hateful Virago, Large Ectoplasm). Most its own: blind disease body block summon
+  dd2 Bloodsuckers (Kingdoms): 2 of 7 (Archduke, Banquet). Most its own: rank_condition step_back mark drain ally_condition
+  br Wildlander boss: 2 of 4 (Steelpath Matron, Warhawk Matron). Most its own: ignore_defence flee bleed push step_forward
+groups where eat_ally is common: 3
+  dd2 Plague Eaters: 4 of 11 (Butcher, Tohno the Carver, Lord, Lady). Most its own: pull eat_ally heal disease cure
+  br Troglodyte boss: 1 of 3 (Troglodyte Gastrosaur). Most its own: self_harm summon push stun blight
+  dd2 Cultists: 2 of 8 (Exemplar, Exemplar (Kingdoms)). Most its own: survive heal_over_time cure dodge heal
+items: 3
+  dd2 The Corpse Light item: harder run, more candles: no safe roads; bodies become body-eating beasts; the darker, ..
+  lok Bat Mask item: a random monster from the garrison takes the place of the first one beaten
+  lok Crystal Skull item: a killed monster may come back as a skeleton warrior; not while a Paladin forbids it
+cards, threes eat: 514 proven chains of three in 6 games
+  [gwent, all three in 5 decks]
+  1 Overwhelming Hunger: Order: Destroy an allied unit, then Spawn an Ekimmara on its row and boost it by the ..
+  kills it for its death effect
+  2 Endrega Eggs: Deathwish: Spawn 3 Drones on this row.
+  the first puts your units there, and the second acts on units next to it
+  3 Endrega Warrior: Deploy: Consume your adjacent units. For each Consumed Insectoid, gain 1 Charge. Zeal. ..
+  [marvel_snap, all three in 4 decks]
+  1 Shuri: On Reveal: If you play your next card at this location, double its Power.
+  turns the Power it grows into Power
+  2 Venom: On Reveal: Destroy your other cards here. Add their Power to this card.
+  kills it for its death effect
+  3 Nimrod: When Destroyed: Add a copy of this to each other location.
+  (2 of 12; --more, --text for whole cards)
+cards, threes helper: 645 proven chains of three in 6 games
+  [gwent, all three in 5 decks]
+  1 Naiad Pondkeeper: Deploy (Melee): Damage an enemy unit by an allied Wandering Treant's power, then reset ..
+  puts your units into play, which sets off the second
+  2 Aucwenn: Symbiosis Deploy: Infuse all your Naiads with the Nature category, wherever they are. Whenever you ..
+  gives it a type
+  3 Naiad Fledgling: Whenever your Symbiosis is triggered, give the unit to the left Vitality (2). Order: ..
+  [gwent, all three in 5 decks]
+  1 Overwhelming Hunger: Order: Destroy an allied unit, then Spawn an Ekimmara on its row and boost it by the ..
+  kills it for its death effect
+  2 Endrega Eggs: Deathwish: Spawn 3 Drones on this row.
+  the first puts your units there, and the second acts on units next to it
+  3 Endrega Warrior: Deploy: Consume your adjacent units. For each Consumed Insectoid, gain 1 Charge. Zeal. ..
+  (2 of 12; --more, --text for whole cards)
+
+$ kits summon eat_ally --side player
+summon + eat_ally, each by another ability: 1 characters
+  ir Lich (player): helper, sweeper, healer, summoner | caster who works from any rank, strengthens or sacrifices friends, poisons ranks and ..
+     Sacrifice 234>a1234 ally_condition eat_ally heal many step_back; Reanimate 123>- cost strengthen summon
+
+$ together summon
+69 of 850 characters: summon. More often than others they also:
+  eat_ally x4.9 (6): br Troglodyte Gastrosaur, dd Fracture, dd2 Exemplar, ir Lich
+  body x4.3 (15): br Levantine Appraiser, dd Ectoplasm, dd2 Ectoplasm, br Levantine Janissary
+  flee x3.4 (3): br Ghoul Mother, dd Gatekeeper, ir Iratus
+  swap x2.8 (3): ce Eli Edwards, dd Siren, wa Anna
+  ally_condition x2.7 (19): br Levantine Janissary, dd Brigand Pounder, dd2 Exemplar, ir Lich
+  transform x2.7 (10): br Steelpath Matron, dd Fracture, dd2 Ectoplasm, ir Iratus
+  extra_action x2.3 (14): br Levantine Appraiser, dd Brigand Pounder, dd2 Leviathan, ir Inventor
+  hurt_condition x2.2 (10): br Troglodyte Gastrosaur, dd Baron, dd2 Bagman, wa Anna
+  shuffle x2.2 (10): br Troglodyte Gastrosaur, dd Baron, dd2 Shambler, ir Lich
+  execute x2.1 (4): br Troglodyte Gastrosaur, ir Lich, wa Anna, br Ghoul Mother
+
+$ counters summon
+many (758): br Levantine Commander / Formations! 1234>a1234*; ce Strongman / Boomerang 34>e1234*; dd Abomination / Beast's Bile 23>e23*; dd2 Arbalist / Piercing Bolt (Order) 4>e1234*
+body (46): br Levantine Appraiser / Undead Protector 1234>self; dd Leper / Purge 1>e1; dd2 Bishop / Serve Once More 1234>a1234; lok Ghost / third attack 123>e123*
+
+$ price summon
+summon: damage against the same character's usual hit, one target, in the middle (abilities)
+  has to wait, runs out or is paid for: 30% of them, 17% of others
+
+$ groups summon
+groups where summon is common: 19
+  dd2 Slime: 5 of 7 (Ectoplasm, Large Ectoplasm, Mucilage, Large Mucilage). Most its own: summon body steal later uses_mark
+  br Troglodyte boss: 2 of 3 (Greater Sandwurm, Troglodyte Gastrosaur). Most its own: self_harm summon push stun blight
+  ce Vicious: 1 of 3 (Park Keeper). Most its own: 
+  ir Catacombs boss: 1 of 3 (Pyromancer). Most its own: extra_action
+  wa elite: 1 of 3 (German Sapper). Most its own: 
+  dd Weald: 4 of 16 (Brigand Pounder, Ectoplasm, Hateful Virago, Large Ectoplasm). Most its own: blind disease body block summon
+  dd2 Bloodsuckers (Kingdoms): 2 of 7 (Archduke, Banquet). Most its own: rank_condition step_back mark drain ally_condition
+  br Wildlander boss: 2 of 4 (Steelpath Matron, Warhawk Matron). Most its own: ignore_defence flee bleed push step_forward
+
+$ groups eat_ally
+groups where eat_ally is common: 3
+  dd2 Plague Eaters: 4 of 11 (Butcher, Tohno the Carver, Lord, Lady). Most its own: pull eat_ally heal disease cure
+  br Troglodyte boss: 1 of 3 (Troglodyte Gastrosaur). Most its own: self_harm summon push stun blight
+  dd2 Cultists: 2 of 8 (Exemplar, Exemplar (Kingdoms)). Most its own: survive heal_over_time cure dodge heal
+
+$ feeds summon eat_ally
+groups where one does summon and another eat_ally: 6
+  br Troglodyte boss: Greater Sandwurm / The Maw Opens, Troglodyte Gastrosaur / Wild Temper > Troglodyte Gastrosaur / Light Lunch, Troglodyte Gastrosaur / Full Dinner
+  dd Courtyard: Baron / The Show Begins, Baron / The Second Act +2 > Viscount / Miserly Morsel, Viscount / Square Meal +1
+  dd2 Cultists: Exemplar / Exultation, Exemplar (Kingdoms) / Exultation > Exemplar / Pillar of Sacrifice, Exemplar (Kingdoms) / Pillar of Sacrifice
+  ir player's side: Lich / Reanimate, Iratus / Conjure Shadows > Lich / Sacrifice
+  br Wildlander: Wildlander Grinhound / Cackling Congregation, Wildlander Steelhound / Cackling Congregation > Wildlander Ripperkin / Fueled by Blood
+  dd Farmstead: Fracture / Seeds of Despair, Fracture / Vile Focusing +1 > Fracture / Blooming Chaos
+
+$ jobs
+jobs in enemy groups of 3 to 14, bosses left out (share of groups that have it, and of its members)
+  weakener: 91% of groups, 38% of members
+  sweeper: 89% of groups, 45% of members
+  poisoner: 81% of groups, 36% of members
+  finisher: 78% of groups, 25% of members
+  mover: 72% of groups, 19% of members
+  stunner: 70% of groups, 19% of members
+  healer: 64% of groups, 11% of members
+  helper: 62% of groups, 13% of members
+  scarer: 59% of groups, 33% of members
+  avenger: 45% of groups, 8% of members
+  marker: 43% of groups, 9% of members
+  guard: 43% of groups, 7% of members
+  summoner: 24% of groups, 4% of members
+  thief: 16% of groups, 2% of members
+  together more than chance: avenger+guard, guard+helper, avenger+marker, helper+thief, avenger+scarer, healer+thief, finisher+marker, finisher+thief, avenger+healer, avenger+stunner, guard+healer, healer+marker, guard+stunner, poisoner+thief, avenger+helper, finisher+scarer, healer+helper, poisoner+scarer, helper+stunner, finisher+helper, avenger+poisoner, mover+stunner, guard+scarer, marker+scarer, healer+mover, mover+thief
+
+$ beat ir:Lich
+ir Lich (player): helper, sweeper, healer, summoner | caster who works from any rank, strengthens or sacrifices friends, poisons ranks and ..
+  can do nothing from rank: never stuck; does least from: 1
+  has heal: try execute stun
+  has rank_condition: try push pull shuffle swap hold
+  has shuffle: try hold resist step_forward step_back
+  has step_back: try pull hold
+  has strengthen: try remove_good steal weaken
+  has summon: try many body
+
+$ find summon --kind ability --side player --more
+summon: 8
+  ir Lich / Reanimate 123>-: summon strengthen cost
+  lok Orc Sorcerer / Cain's Revenge 123>a123*: transform summon revive ally_condition
+  wa Wanda / Fortify 1234>rank:1234: block heal summon
+  ir Iratus / Conjure Shadows ->a1234: summon cost
+  lok Eclipse Prophet / first attack 123>a123: summon cost
+  wa Anna / Decoy 34>rank:1234: summon taunt block
+  wa Volunteer / Barricade 1234>rank:1234: block summon
+  wa Helena / Call Reinforcements 4>rank:1234: summon
+
+$ find summon --kind ability --side enemy --more
+summon: 77, 60 shown
+  br Levantine Appraiser / Undead Protector 1234>self: extra_action body summon revive
+  ce Park Keeper / Cry for Help ?>-: summon
+  dd Ancestor (First Form) / Perfect Replication 1234>a1234: summon limited_uses
+  dd2 Exemplar / Exultation 1234>e1234: hit strong_hit many summon survive cost
+  ir Keymaster / Freedom Chimes 1234>a1234: summon strengthen step_back
+  va Shade King (first fight) / Reinforcements ?>?: summon
+  wa Sd.Kfz. 251 / Deploy Troops 1234>rank:1234: summon
+  br Levantine Janissary / Keep Them Busy 1234>self: summon body ally_condition
+  ce Eugene / ? (illusions) ?>?: summon
+  dd Ancestor (First Form) / Imperfect Reproduction 1234>a1234: summon
+  dd2 Exemplar (Kingdoms) / Exultation 1234>e1234: hit strong_hit many summon survive cost
+  ir Keymaster / Ability 5 1>a1234: summon many
+  wa German Sapper / Entrench 1234>rank:1234: block summon
+  br Levantine Enchantress / Serpent's Call 1234>self: summon block
+  ce Steam-Man / Little One 4>?: summon
+  dd Ancestor (First Form) / Sporadic Reproduction 1234>a1234: summon
+  dd2 Leviathan / Deep Rising 1234>-: summon cooldown
+  ir Inventor / Ability 3 123>rank:?: summon extra_action
+  br Troglodyte Cultivator / New Purpose 1234>self: body extra_action summon limited_uses
+  ce Eli Edwards / Turn Around ?>?: summon swap
+  dd Baron / The Show Begins 1234>self: shuffle hide summon
+  dd2 Ectoplasm / Cytokinesis 1234>e1234: hit steal ignore_defence summon body cooldown disease
+  ir Pyromancer / Summon Fire Elemental ?>rank:?: summon extra_action
+  br Greater Sandwurm / The Maw Opens 12>self: summon ally_condition
+  dd Baron / The Second Act 1234>self: shuffle hide summon hurt_condition
+  dd2 Large Ectoplasm / Excretion 1234>a1234: summon body block cooldown
+  br Troglodyte Gastrosaur / Wild Temper 12>self: cure summon strengthen sooner hurt_condition limited_uses
+  dd Baron / The Third Act 1234>self: shuffle hide summon hurt_condition
+  dd2 Mucilage / Mucinesis 1234>e1234: hit steal ignore_defence summon body later cooldown disease
+  br Wildlander Grinhound / Cackling Congregation 1234>self: summon ally_condition cooldown
+  dd Baron / Guests of Honor 1234>a1234: shuffle summon
+  dd2 Large Mucilage / Mucilaginous Excretion 1234>a1234: summon body block copy cooldown
+  br Wildlander Steelhound / Cackling Congregation 1234>self: summon ally_condition cooldown
+  dd Brigand Pounder / Reinforcements! 1234>a1234: extra_action summon
+  dd2 Bagman / Seepage 234>a?: summon body heal cure hurt_condition cooldown
+  br Steelpath Matron / The Cackling Pack 1234>self: summon cooldown
+  dd Brigand Vvulf / Get Them! 123>e1234: hit stun summon
+  dd2 Shambler / Obdurous Advancement 1234>e1234*: hit many bleed block step_forward summon
+  br Warhawk Matron / Rally the Clan 1234>self: summon
+  dd Brigand Vvulf / Tower Shield 123>a1234: guard summon
+  dd2 Shambler / Undulating Withdrawal 1234>e1234*: hit many blight dodge step_back summon
+  br Kvarotz Gagahl / Entrapping Reconstitution 1234>self: body summon revive
+  dd Drowned Crew / All Hands on Deck! 1234>e234: pull extra_action summon
+  dd2 Shambler / Stentorious Lament 1234>e1234*: hit many fear shuffle mark step_back summon
+  br Kvarotz Golem / Spreading Dark 123>self: summon fear light many ally_condition cooldown
+  dd Ectoplasm / Cytokinesis 1234>e1234: hit summon
+  dd2 The Collector / Collect Call 1234>-: summon step_back cooldown
+  br Kvarotz Otekh / Epicenter of Darkness 1234>self: fear summon light many extra_action limited_uses
+  dd Ectoplasm / Ectoplasmic Profusion 1234>e1234*: hit many fear summon body
+  dd2 Hateful God / Samsara 23>-: summon
+  br Kvarotz Totakh / Dusk Dispersion 1234>self: summon fear light many ally_condition cooldown
+  dd Fracture / Seeds of Despair 1234>self: summon limited_uses
+  dd2 Hateful God / Face Your Failure 1234>e1234: summon
+  br Carrion Hive / Swarming Sortie 123>self: summon ally_condition
+  dd Fracture / Vile Focusing 1234>self: summon
+  dd2 Archduke / Invitation 1234>-: summon
+  br Horned Toad / Regorge 123>e12*: hit many summon blight
+  dd Gatekeeper / Elusive Exit 1234>e1234*: hit many fear summon flee
+  dd2 Banquet / Hatchery 1234>-: summon body limited_uses
+  br Ghoul Mother / Ear-Splitting Wail 12>e1234*: many fear summon light ally_condition
+
+$ find eat_ally --kind ability --side player --more
+eat_ally: 2
+  dd2 Jester / Encore 34>a1234: extra_action bleed eat_ally later weaken self_harm
+  ir Lich / Sacrifice 234>a1234: eat_ally heal many step_back ally_condition
+
+$ find eat_ally --kind ability --side enemy --more
+eat_ally: 16
+  br Troglodyte Gastrosaur / Light Lunch 12>a1234: heal eat_ally execute self_harm
+  dd Fracture / Blooming Chaos 1234>self: transform eat_ally hurt_condition
+  dd2 Exemplar / Pillar of Sacrifice 1234>a1234: eat_ally heal_over_time riposte ally_condition
+  ir Ataman / Sacrifice 1234>a1234: eat_ally heal calm strengthen block hurt_condition
+  br Troglodyte Gastrosaur / Full Dinner 12>a1234: heal eat_ally execute
+  dd Viscount / Miserly Morsel 1234>a1234: heal cure weaken eat_ally cost luck
+  dd2 Exemplar (Kingdoms) / Pillar of Sacrifice 1234>a1234: eat_ally heal_over_time riposte ally_condition
+  br Wildlander Ripperkin / Fueled by Blood 23>a12: heal eat_ally execute strengthen sooner
+  dd Viscount / Square Meal 1234>a1234: sooner dodge heal cure strengthen eat_ally
+  dd2 Librarian / Page Burner 234>a123: eat_ally extra_action fear windup
+  br Ghoul Mother / Greed and Gluttony 12>a1234: heal eat_ally execute body hurt_condition
+  dd Viscount / Ravenous Feast 1234>a1234: later heal cure strengthen vulnerable blind eat_ally cooldown cost
+  dd2 Butcher / Vile Feast 234>a1234: heal many eat_ally cost
+  dd2 Tohno the Carver / Vile Feast 1234>a123: heal many strengthen eat_ally cost
+  dd2 Lord / Feeding Time 1234>a1234: eat_ally heal_over_time survive sooner extra_action fear
+  dd2 Lady / Feeding Time 1234>a1234: eat_ally heal_over_time survive sooner extra_action fear
+
+$ find execute --kind ability --side player --more
+execute: 29
+  dd2 Highwayman / Wicked Slice 123>e12: strong_hit execute
+  ir Abomination / Shield 12>a1234: guard riposte execute
+  wa Anna / Snipe 34>e1234: execute
+  dd2 Highwayman / Double Tap 23>e23: hit hurt_condition execute
+  ir Abomination / Break & Swallow 1234>e1234: fear execute heal_over_time kill_condition cost
+  wa Anna / Cap Off 1234>self: execute hurt_condition windup
+  dd2 Highwayman / Wicked Slice (Rogue) 12>e12: strong_hit execute
+  ir Ghoul / Lunch Break 1234>e?: execute strengthen dodge luck hurt_condition kill_condition cost
+  dd2 Grave Robber / Glint in the Dark 123>e123: hit reveal ignore_defence execute hide
+  ir Head Hunter / Dual Slash 12>e123: hit many execute
+  dd2 Plague Doctor / Cause of Death 123>e123: strong_hit bleed blight burn execute
+  ir Head Hunter / Bloody Harvest 34>e1234*: hit many execute
+  dd2 Man-at-Arms / Courageous Abandon 1>e12: strong_hit ignore_defence cost block vulnerable self_harm execute
+  ir Head Hunter / Bounty 1234>e1234: strong_hit ignore_defence step_forward execute kill_condition loot cost
+  dd2 Hellion / Bloodlust 123>self: sooner strengthen luck cure cost execute
+  ir Lich / Toxic Cloud 123>rank:1234: rank_effect trap fear rank_condition break_defence execute disease
+  dd2 Hellion / Bloodlust (Ravager) 123>self: dodge cost self_harm extra_action execute hurt_condition
+  ir Skeleton / Smite 123>e123: hit execute
+  dd2 Jester / Finale 12>e1234: strong_hit uses_mark step_back self_harm vulnerable later calm kill_condition execute
+  dd2 Occultist / Sacrificial Stab 123>e123: hit kill_condition uses_mark windup execute body
+  dd2 Bounty Hunter / Finish Him 123>e123: strong_hit ignore_defence execute stun
+  dd2 Bounty Hunter (Kingdoms) / Finish Him 123>e123: hit stun strengthen execute
+  dd2 Abomination / Rage (Fiend) 12>e12: strong_hit kill_condition fear calm execute bleed
+  dd2 Abomination / Maul (Moribund) 12>e123: hit weaken execute cost calm vulnerable
+  dd2 Crusader / Smite (Aggressor) 12>e12: strong_hit burn execute kill_condition calm
+  dd2 Crusader / Reap (Aggressor) 12>e12*: hit many burn execute weaken kill_condition strengthen
+  dd2 Duelist / Flick 12>e12: hit ignore_defence stance execute
+  dd2 Duelist / Coup de Grâce 1234>e1234: hit ignore_defence execute stance
+  dd2 Duelist / Coup de Grâce (Instructrice) 34>e234: hit execute kill_condition extra_action
+
+$ find execute --kind ability --side enemy --more
+execute: 9
+  br Troglodyte Gastrosaur / Light Lunch 12>a1234: heal eat_ally execute self_harm
+  dd Heart of Darkness / Come Unto Your Maker 1234>e1234: execute limited_uses hurt_condition
+  va Feroza / Scorpion's Sting ?>e?: blight mark uses_mark execute
+  br Troglodyte Gastrosaur / Full Dinner 12>a1234: heal eat_ally execute
+  va Shade King (final fight) / Take companions ?>e?*: execute transform revive
+  br Wildlander Ripperkin / Fueled by Blood 23>a12: heal eat_ally execute strengthen sooner
+  br Cactonid Alraune / Matchmaker 123>e1234: rank_effect windup execute self_harm cooldown
+  br Ghoul Mother / Greed and Gluttony 12>a1234: heal eat_ally execute body hurt_condition
+  br Ghoul Spellblighter / Catastrophic Reshaping 123>a1234: execute body self_harm
+
+$ find body --kind ability --side player --more
+body: 18
+  br Antiquarian / Scavenge 1234>e1234*: body loot self_harm fear
+  dd Leper / Purge 1>e1: hit push strengthen body
+  dd2 Highwayman / Double Tap (Sharpshot) 234>e123: hit step_back extra_action body
+  lok Ghost / third attack 123>e123*: hit many fear self_harm body
+  br Leper / Hew ?>e?: hit many body
+  dd Occultist / Daemon's Pull 234>e34: hit pull body
+  dd2 Grave Robber / Dead of Night 1234>e1234: body heal hide calm limited_uses
+  lok Kamigoblin / Kamikaze 123>e123+a123*: strong_hit many self_harm burn body
+  br Occultist / Daemon's Pull 234>e34: hit pull body
+  dd Plague Doctor / Disorienting Blast 234>e234: shuffle stun body
+  dd2 Plague Doctor / Magnesium Rain 234>e1234*: burn many body extra_action
+  dd Runaway / Ransack 1234>e1234: hit pull step_forward hide body
+  dd2 Leper / Purge 1>e1: hit push body
+  dd2 Leper / Purge (Monarch) 1>e1: hit remove_good steal body ignore_defence
+  dd2 Occultist / Sacrificial Stab 123>e123: hit kill_condition uses_mark windup execute body
+  dd2 Occultist / Daemon's Pull 234>e34: hit pull mark stun cost body
+  dd2 Abomination / Beast Bile 23>e23*: blight many body luck
+  dd2 Flagellant / Fester 1234>e1234: body blight many
+
+$ find body --kind ability --side enemy --more
+body: 30
+  br Levantine Appraiser / Undead Protector 1234>self: extra_action body summon revive
+  dd Bone Bearer / Unholy Rally 1234>a1234: extra_action revive body
+  dd2 Bishop / Serve Once More 1234>a1234: revive body cost cooldown
+  br Levantine Janissary / Keep Them Busy 1234>self: summon body ally_condition
+  dd Ectoplasm / Ectoplasmic Profusion 1234>e1234*: hit many fear summon body
+  dd2 Carrion Eater / Necrophagia 1234>a1234: body extra_action transform
+  br Troglodyte Cultivator / New Purpose 1234>self: body extra_action summon limited_uses
+  dd Hateful Virago / From Death Comes Life 1234>a1234: summon body
+  dd2 Carrion Devourer / Necrophagia 1234>a1234: body heal block luck cooldown
+  br Wildlander Corvid / Plunder 1234>self: body hide strengthen cooldown
+  dd2 Immolatist / Funeral Pyre 234>a1234: body heal strengthen survive many
+  br Wildlander Ripperkin / Deathly Morsel 23>self: extra_action body strengthen
+  dd2 Her Ladyship / Funeral Pyre 123>a1234: body heal strengthen dodge survive many
+  br Kvarotz Gagahl / Entrapping Reconstitution 1234>self: body summon revive
+  dd2 Dinner Cart / Inhuman Appetites 1234>a1234: body heal cure windup fear
+  br Kvarotz Golem / Corpse Collection 123>self: body heal stance hurt_condition
+  dd2 Dinner Cart / Regurgitate 1234>e12*: hit many fear step_back body
+  br Kvarotz Tathuth / Mindblower 1234>e1234*: hit many ignore_defence fear self_harm windup body
+  dd2 Lord / Inhuman Appetites 1234>a1234: body heal cure windup fear
+  br Kvarotz Totakh / Morbid Munition 1234>self: body heal windup stance
+  dd2 Lady / Inhuman Appetites 1234>a1234: body heal cure windup fear
+  br Ghoul Mother / Greed and Gluttony 12>a1234: heal eat_ally execute body hurt_condition
+  dd2 Ectoplasm / Cytokinesis 1234>e1234: hit steal ignore_defence summon body cooldown disease
+  br Ghoul Spellblighter / Catastrophic Reshaping 123>a1234: execute body self_harm
+  dd2 Large Ectoplasm / Excretion 1234>a1234: summon body block cooldown
+  dd2 Mucilage / Mucinesis 1234>e1234: hit steal ignore_defence summon body later cooldown disease
+  dd2 Large Mucilage / Mucilaginous Excretion 1234>a1234: summon body block copy cooldown
+  dd2 Bagman / Expulsion (body) 234>e234: hit many body later
+  dd2 Bagman / Seepage 234>a?: summon body heal cure hurt_condition cooldown
+  dd2 Banquet / Hatchery 1234>-: summon body limited_uses
+
+$ find blight --kind ability --side player --more
+blight: 88, 60 shown
+  br Dredge / Corrupting Fumigation 12>e1234: hit blight cost
+  ce Snake Charmer / ? (poison trap) ?>rank:?: trap blight rank_effect
+  dd Abomination / Beast's Bile 23>e23*: hit many blight vulnerable
+  dd2 Grave Robber / Poison Dart 234>e1234: hit blight uses_mark luck
+  ir Black Widow / Spider Web 123>e1234*: hold later many step_forward blight cost
+  lok Skeleton Archer / Poison Arrow 123>e3: hit blight
+  va Shadowmancer / Poisoned Blade 1234>e12: hit blight
+  br Grave Robber / Poison Darts 234>e1234: hit blight weaken
+  dd Antiquarian / Festering Vapours 1234>e1234: hit blight vulnerable
+  dd2 Grave Robber / Thrown Dagger (Venomdrop) 234>e234: hit weaken blight uses_mark hide
+  ir Wraith / Ghostly Fire 123>e12: fear blight many
+  lok Skeleton Archer / Toxic Volley 123>e123*: hit blight many
+  va Shadowmancer / Poison Bomb 1234>e1234*: blight many cost
+  br Musketeer / Bombard 34>e1234*: hit break_defence ignore_defence blight blind many
+  dd Antiquarian / Get Down! 1234>self: step_back sooner blight dodge strengthen
+  dd2 Grave Robber / Flashing Daggers (Venomdrop) 234>e23*: hit many blight hide
+  lok Succubus / second attack 123>e1: hit blight
+  va Shadowmancer / Hydra Bomb 1234>e1234*: blight many cost
+  br Hexer / Malform 234>e1234: hit strong_hit stun bleed blight cost limited_uses
+  dd Flagellant / Suffer 1234>a1234: bleed blight mark taunt cure survive remove_bad self_harm resist
+  dd2 Grave Robber / Poison Dart (Venomdrop) 234>e1234: hit blight hide
+  lok Plague Bringer / first attack 123>e3: hit blight
+  va Shadowmancer / Toxic Cloud 1234>e1234*: blight many cost
+  br Judicator / Ambernail 12>e12: hit blight push
+  dd Grave Robber / Lunge 34>e123: hit strong_hit step_forward blight
+  dd2 Grave Robber / Absinthe (Venomdrop) 1234>self: heal cure resist blight hurt_condition limited_uses
+  lok Goblin / second attack 123>e1: hit blight
+  va Isabel (guardian) / Scythe ?>e?: hit blight
+  br Abomination / Beast's Bile 23>e23*: blight many break_defence
+  dd Grave Robber / Thrown Dagger 234>e234: hit blight uses_mark strengthen
+  dd2 Grave Robber / Shadow Fade (Venomdrop) 12>self: hide step_back blight sooner
+  lok Gnoll / first attack 123>e1: hit block frost blight
+  br Antiquarian / Festering Vapours 1234>e1234: hit blight weaken
+  dd Grave Robber / Poison Dart 234>e1234: hit blight vulnerable
+  dd2 Plague Doctor / Noxious Blast 234>e12: hit blight uses_mark
+  lok Grief Weaver / first attack 123>e1: hit blight
+  br Plague Doctor / Noxious Blast ?>e?: hit blight
+  dd Plague Doctor / Noxious Blast 234>e12: hit blight blind
+  dd2 Plague Doctor / Plague Grenade 34>e34*: hit many blight
+  lok Human Hunter / first attack 123>e?: hit blight
+  br Plague Doctor / Plague Grenade ?>e?: hit blight
+  dd Plague Doctor / Plague Grenade 34>e34*: hit many blight
+  dd2 Plague Doctor / Cause of Death 123>e123: strong_hit bleed blight burn execute
+  lok Human Hunter / second attack 123>e123*: hit blight many
+  br Shieldbreaker / Adder's Kiss ?>e?: hit blight
+  dd Shieldbreaker / Adder's Kiss 1>e12: hit step_back blight
+  dd2 Plague Doctor / Act-Out Attack 1234>e1234: hit blight ally_condition extra_action
+  lok Basilisk / first attack 123>e123*: hit blight many
+  br Shieldbreaker / Impale ?>e?: hit blight
+  dd Shieldbreaker / Impale 1>e1234*: hit many step_back blight
+  dd2 Plague Doctor / Noxious Blast (Alchemist) 234>e12: blight bleed burn
+  lok Basilisk / third attack 123>e?: strong_hit blight
+  br Shieldbreaker / Riposte 1234>e1234: riposte hit blight
+  dd Shieldbreaker / Captivate 23>e23: hit blight uses_mark
+  dd2 Plague Doctor / Noxious Blast (Physician) 234>e12: hit blight weaken uses_mark
+  lok Amaru / first attack 123>e1: strong_hit blight
+  dd Shieldbreaker / Adder's Embrace ->self: blight strengthen cost resist
+  dd2 Plague Doctor / Plague Grenade (Alchemist) 34>e34*: blight many bleed burn
+  lok Giant Jellyfish / first attack 123>e1: hit blight
+  dd2 Plague Doctor / Cause of Death (Surgeon) 12>e123: bleed blight burn limited_uses
+
+$ find blight --kind ability --side enemy --more
+blight: 124, 60 shown
+  br Levantine Thaumaturge / Caustic Impact 234>e1234: hit blight weaken vulnerable disease
+  ce Arachnus / ? (part 4) 4>e?*: blight many
+  dd Adder / Adder's Fang 1234>e1234: hit blight
+  dd2 Carrion Devourer / Pulverize 12>e12: hit weaken vulnerable bleed blight cooldown
+  lok Thug / ? 123>e1: hit blight
+  va Feroza / Scorpion's Sting ?>e?: blight mark uses_mark execute
+  br Levantine Appraiser / Putrid Vapours 1234>e123: hit blight fear
+  dd Adder / Molt 23>self: blight heal cure strengthen remove_bad
+  dd2 Spitter / Bite 12>e1234: hit blight disease
+  lok Shadow / ? 123>e1: hit blight
+  br Levantine Enchantress / Predatory Lunge 1234>e123: blight step_back
+  dd Carrion Eater / Munch 1234>e123: hit blight uses_mark
+  dd2 Spitter / Spit 34>e1234: hit blight blind uses_mark luck
+  lok Thug / class skill: Assassin ->e123: blight first_last
+  br Troglodyte Hunter / Subhuman Bile 123>e1234: hit many blight weaken cooldown disease
+  dd Countess / Sway With Me 1234>e1234*: hit many shuffle blight fear
+  dd2 Cardinal / Hollow Vessel 1234>e1234: hit bleed blight burn fear
+  lok Ninja / class skill: Assassin ->e123: blight first_last
+  br Troglodyte Nestwatcher / Eggshell Blast 1234>e1234: hit fear blight
+  dd Courtesan / Renewed Appetite 1234>e1234: hit step_forward blight fear
+  dd2 Exemplar / Prelude 1234>e1234: hit strong_hit pull blight mark
+  lok Shadow / class skill: Assassin ->e123: blight first_last
+  br Troglodyte Pterotillus / Septic Spew 34>e234: hit blight weaken disease
+  dd Crone / Fetid Censer 12>e12*: hit many blight vulnerable fear disease
+  dd2 Exemplar (Kingdoms) / Prelude 1234>e1234: hit strong_hit pull blight mark
+  br Troglodyte Slinger / Sickening Spew 12>e12: hit blight step_back
+  dd Crystalline Aberration / Unstable Resonance 1234>e1234: hit strong_hit blight fear self_harm
+  dd2 Dinner Cart / Bilious Mortar 12>e34*: hit strong_hit many blight fear cost disease
+  br Aberrant Prodigy / Plagued Throes 1234>e234: hit blight fear self_harm
+  dd Farmhand / Sow the Seeds 1234>e1234: hit blight fear
+  dd2 Maid / Larval Slop 34>e234: hit blight fear
+  br Greater Sandwurm / Acidic Monsoon 12>e1234*: hit many blight cooldown
+  dd Flesh (Butt) / Undulating Invasion 34>e34: hit blight
+  dd2 Lord / Bilious Canon 1234>e1234: hit strong_hit stun blight fear cost
+  br Wurm Tongue / Lingual Whip 1>e1234: hit blight
+  dd Foreman / Stir The Rabble 1234>a1234: sooner extra_action blight riposte strengthen ally_condition
+  dd2 Lady / Be our Guest 34>e34*: hit many blight fear
+  br Warhawk Matron / Prickly Projectile 234>e1234: strong_hit ignore_defence blight weaken
+  dd Finished Aberration / Eternal Blossom 1234>e1234*: hit many blight self_harm
+  dd2 Lady / Bilious Wail 1234>e1234*: hit many blight fear cost
+  br Warhawk Matron / Leeching Spew 234>e234*: hit many ignore_defence blight hurt_condition reveal
+  dd Fungal Artillery / Rain of Blight 34>e34*: hit many blight vulnerable disease
+  dd2 Harvest Child / Sapid Drippings 34>e34*: hit many blight step_forward
+  br Cactonid Aspiciac / Seed Spit 12>e1234: hit blight cooldown
+  dd Fungal Artillery / Escape Cloud 12>e12*: hit many step_back blight
+  dd2 Swine Skulker / Fouled Shank 4>e1234: hit blight fear disease
+  br Cactonid Arcanoid / Spit Splash 12>e1234: hit many blight weaken self_harm disease
+  dd Gestating Heart / Dispersion 1234>e1234*: many blight
+  dd2 Swine Skiver / Cripple Them 234>e234*: hit many blight weaken vulnerable later fear
+  br Cactonid Hemophyll / Filthy Fangs 12>e12: hit blight vulnerable
+  dd Hateful Virago / Putrefying Breath 1234>e123: hit strong_hit push blight
+  dd2 Fulgore / Cripple Them 234>e234*: hit many blight weaken vulnerable later fear
+  br Cactonid Hemophyll / Manic Hunger 12>e12: weaken blight
+  dd Heart of Darkness / Dissolution 1234>e1234: hit stun blight fear
+  dd2 Ectoplasm / Quivering Hack 1234>e123: hit bleed blight uses_mark cooldown
+  br Cactonid Hominid Duplicant / Rotten Rebuke 34>e1234: hit blight fear
+  dd Mammoth Cyst / Digestion 1234>e1234: hit blight
+  dd2 Large Ectoplasm / Ejection 1234>e12: hit bleed blight uses_mark cooldown
+  br Cactonid Necrobiote / Tendril Sprouts 34>e1234: hit many blight vulnerable
+  dd Pliskin / Venomous Gleek 34>e1234: hit blight
+
+$ threes eat
+cards, threes eat: 514 proven chains of three in 6 games
+  [gwent, all three in 5 decks]
+  1 Overwhelming Hunger: Order: Destroy an allied unit, then Spawn an Ekimmara on its row and boost it by the ..
+  kills it for its death effect
+  2 Endrega Eggs: Deathwish: Spawn 3 Drones on this row.
+  the first puts your units there, and the second acts on units next to it
+  3 Endrega Warrior: Deploy: Consume your adjacent units. For each Consumed Insectoid, gain 1 Charge. Zeal. ..
+  [marvel_snap, all three in 4 decks]
+  1 Shuri: On Reveal: If you play your next card at this location, double its Power.
+  turns the Power it grows into Power
+  2 Venom: On Reveal: Destroy your other cards here. Add their Power to this card.
+  kills it for its death effect
+  3 Nimrod: When Destroyed: Add a copy of this to each other location.
+  [gwent, all three in 3 decks]
+  1 Congregation: Spawn 2 Firesworn Zealots on an allied row. If there is a Firesworn unit on that row, Spawn 3 ..
+  puts units into play: the second kills them
+  2 Lonely Champion: Immunity. Zeal. Order: Destroy all Firesworn Tokens on this row, then boost self by their ..
+  makes units die: the second brings them back
+  3 Eternal Fire Inquisitor: Deploy: Destroy an allied Firesworn Token, then boost self by 4. Timer 2: Spawn a ..
+  [gwent, all three in 4 decks]
+  1 Sigrdrifa's Rite: Summon a non-Neutral unit from your graveyard to an allied row and give it Doomed.
+  brings it back: its summon effect goes off
+  2 Rioghan the Undying: This card starts in your graveyard. When played or Summoned from the graveyard, ..
+  makes enemy units get Storm, which the second needs
+  3 Melusine Cultist: Order: Spawn Rain on an enemy row for 2 turns. At the end of your turn, if there is Rain ..
+  [gwent, all three in 6 decks]
+  1 Golyat: Deathwish: Your opponent Summons the highest-power unit from their deck to the opposite row.
+  puts units into play: the second Consumes them
+  2 Adda: Striga: Zeal. Order (Predator): Consume a Token. If it was allied, double the boost from it.
+  makes enemy units die: the second Consumes them
+  3 Ozzrel: Deploy (Melee): Consume a unit from your opponent's graveyard. Deploy (Ranged): Consume a unit from ..
+  [marvel_snap, all three in 7 decks]
+  1 Carnage: On Reveal: Destroy your other cards here. +2 Power for each destroyed.
+  kills it for its death effect
+  2 Wolverine: When Discarded or Destroyed: Regenerate this with +2 Power at a random location.
+  dies, comes back and dies again, which the second needs
+  3 Knull: Ongoing: Has the combined Power of all cards destroyed this game.
+  (6 of 12; --more, --text for whole cards)
+
+$ threes summon
+cards, threes helper: 645 proven chains of three in 6 games
+  [gwent, all three in 5 decks]
+  1 Naiad Pondkeeper: Deploy (Melee): Damage an enemy unit by an allied Wandering Treant's power, then reset ..
+  puts your units into play, which sets off the second
+  2 Aucwenn: Symbiosis Deploy: Infuse all your Naiads with the Nature category, wherever they are. Whenever you ..
+  gives it a type
+  3 Naiad Fledgling: Whenever your Symbiosis is triggered, give the unit to the left Vitality (2). Order: ..
+  [gwent, all three in 5 decks]
+  1 Overwhelming Hunger: Order: Destroy an allied unit, then Spawn an Ekimmara on its row and boost it by the ..
+  kills it for its death effect
+  2 Endrega Eggs: Deathwish: Spawn 3 Drones on this row.
+  the first puts your units there, and the second acts on units next to it
+  3 Endrega Warrior: Deploy: Consume your adjacent units. For each Consumed Insectoid, gain 1 Charge. Zeal. ..
+  [gwent, all three in 3 decks]
+  1 Toruviel: Deploy (Melee): Damage the units on each end of an enemy row by 2. Deploy (Ranged): Damage all ..
+  leaves weak units for its kill
+  2 Dol Blathanna Archer: Deploy (Melee): Damage an enemy unit by 3. Deploy (Ranged): Damage 2 units by 1. ..
+  the first puts your units there, and the second acts on units in its row
+  3 Vrihedd Vanguard: Deploy (Melee): Boost self by 1 for each Elf in your hand. Deploy (Ranged): Boost self by ..
+  [gwent, all three in 4 decks]
+  1 Rage of the Sea: Order: Spawn Rain on an enemy row for 2 turns, and a Deafening Siren on the opposite row. ..
+  makes enemy units get Rain, which the second needs
+  2 Rioghan the Undying: This card starts in your graveyard. When played or Summoned from the graveyard, ..
+  makes enemy units get Storm, which the second needs
+  3 Melusine Cultist: Order: Spawn Rain on an enemy row for 2 turns. At the end of your turn, if there is Rain ..
+  [runeterra, all three in 7 decks]
+  1 Poro Snax: Grant Poro allies everywhere +1|+1.
+  gives it more power and health
+  2 Fabled Poro: When I'm summoned, grant Poro allies a random keyword.
+  gives the second a random keyword
+  3 Poro Sled: Keywords: Impact. Attack: Summon an attacking random 1 cost Poro.
+  [faeria, all three in 6 decks]
+  1 Manta Rider: Flying Last Words - Summon a 2/2 Manta with Flying and Charge 2 where this died.
+  puts your units into play, which sets off the second
+  2 Mistral Guide: Flying Give friendly creatures summoned adjacent to this creature Dash 2 and Flying.
+  makes your units get Flying, which the second needs
+  3 Windborne Emissary: Flying Has +2/+0 while you control another flying creature.
+  (6 of 12; --more, --text for whole cards)
+
+$ pairs eat summon
+cards, pairs eat helper: 83 proven pairs in 6 games
+  [runeterra, 5 decks, x83] Rite of the Arcane: Destroy an allied landmark or one of your mana gems to deal 4 ..
+  kills it for its death effect
+  Endless Devout: Keywords: Last Breath. Last Breath: Summon a Sarcophagus.
+  [runeterra, 4 decks, x100] Ravenous Butcher: To play me, kill an ally.
+  kills it for its death effect
+  Cursed Keeper: Keywords: Can't Block, Last Breath. Last Breath: Summon an Escaped Abomination.
+  [faeria, 6 decks, x42] Rakoan Cannoneer: Gift - You may sacrifice another Rakoan. If you do, deal 3 damage to ..
+  kills it for its death effect
+  Rakoan Shield Mates: Last Words - Summon a 1/1 Rakoan where this died.
+  [gwent, 7 decks, x29] Overwhelming Hunger: Order: Destroy an allied unit, then Spawn an Ekimmara on its row ..
+  kills it for its death effect
+  Brewess: Ritual: Deathwish: Summon 2 random bronze Deathwish units from your deck to this row.
+  [gwent, 4 decks, x21] Celaeno Harpy: Deploy: Consume an allied unit. Bonded: Also Spawn a Harpy Egg on this ..
+  kills it for its death effect
+  Harpy Egg: Deathwish: Spawn a Harpy on this row.
+  [marvel_snap, 12 decks, x21] Deathlok: On Reveal: Destroy your other cards here.
+  kills it for its death effect
+  Bucky Barnes: When Destroyed: Replace this with the Winter Soldier.
+  (6 of 12; --more, --text for whole cards)
+
