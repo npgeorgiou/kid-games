@@ -1,0 +1,16 @@
+H = Symeon
+H.A = Long Prayer
+H.B = Chain
+H.C = Stand Firm
+E1 = House snake
+E1.A = Rear Up
+E1.B = Coil
+E2 = Spring spirit
+E2.A = Well Up
+E3 = Tree spirit
+E3.A = Roots
+E4 = Cistern spirit
+E4.A = Cold Splash
+E5 = Threshing floor bull
+E5.A = Fed on the Grain
+E5.B = Gore
