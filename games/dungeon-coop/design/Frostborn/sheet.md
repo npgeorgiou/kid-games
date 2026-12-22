@@ -1,4 +1,4 @@
-# Frostborn: Hardrada and his enemies
+# Frostborn: Hardrada and the enemies
 
 Heroes win 76.8% against this family, 90.5% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 76.8% against this family, 90.5% when its enemies do not work togethe
 
 Any friend, any enemies: wins 83.8%.
 
-- **Great Axe** `_* | **__` One enemy: 6 damage, acts last for 2 rounds, cannot move for 2 rounds. Without it he wins 77.2%.
+- **Great Axe** `_* | **__` One enemy: 6 damage, acts last for 2 rounds, cannot move for 2 rounds. Without it: 77.2%.
   - Made of: Leper / Bash (Darkest Dungeon 2), 12 > enemy:12: hit, target cannot move and acts later, user cannot be moved. Better: also marks. Left out, mark: he has nothing that hits a marked one harder
   - Card: Pummel (sts1)
-- **Wide Swing** `** | **__` All in reach: 3 damage, acts last for 2 rounds. Without it he wins 68.7%.
+- **Wide Swing** `** | **__` All in reach: 3 damage, acts last for 2 rounds. Without it: 68.7%.
   - Made of: Unfrozen / Ice Wave (Iratus), 123 > enemy:12: hits both front enemies, they act later for a while. Better: Avalanche - harder; or Ice River - the three front enemies
   - Card: Carnage (sts1)
-- **Mead** `** | ____` A friend: heals 11; self: heals 6, acts last for 2 rounds. Without it he wins 79.2%.
+- **Mead** `** | ____` A friend: heals 11; self: heals 6, acts last for 2 rounds. Without it: 79.2%.
   - Made of: Flagellant / Redeem (Black Reliquary), 1234 > ally:1234: only when the user is badly hurt: heals a friend and the user a lot; user then heals less and is slower
   - Card: Impervious (sts1)
 
