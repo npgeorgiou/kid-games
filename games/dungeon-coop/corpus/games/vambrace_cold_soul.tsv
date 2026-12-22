@@ -169,63 +169,63 @@ ability	player	relic skill	Scoundrel	Beastly Roar	?	self	-	heals himself and hit
 ability	player	relic skill	Scoundrel	Second Wind	?	self	-	heals himself and hits much harder for two turns (needs Tiger Mask, replaces Predatory Roar)	heal 4; combat +3 for 2 turns; cost 3	heal strengthen cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
 ability	player	relic skill	Shadowmancer	Hydra Bomb	1234	enemy:1234	all	poisons all enemies for longer and cheaper, no hit (needs Hydra Humour, replaces Poison Bomb)	poison 1 per turn for 5 turns; cost 1	blight many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
 ability	player	relic skill	Shadowmancer	Toxic Cloud	1234	enemy:1234	all	strong poison on all enemies (needs Naziri Venom, replaces Poison Bomb)	life -2 per turn for 4 turns; cost 3	blight many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	enemy	-	Green Flame Archer	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Green Flame Fighter	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Green Flame Leader	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Green Flame Scout	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Green Flame Trainee	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Green Flame Warrior	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Dwarven Tek Engineer	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Green Flame Fanatic	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Green Flame Priestess	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Ice Flyer (blood, 12 life)	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Ice Flyer (blood, 2 life)	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Invisible Assassin	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Lord Necromancer	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Mad Merchant	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Master Necromancer	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Necromancer	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Doppelganger	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Gambler	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Mad Survivor	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Necroslave	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Spider	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Celestine Ghost	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Corrupt Temple Guard	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Green Flame Archer	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Green Flame Fighter	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Green Flame Leader	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Green Flame Scout	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Green Flame Trainee	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Green Flame Warrior	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Dwarven Tek Engineer	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Green Flame Fanatic	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Green Flame Priestess	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Ice Flyer (blood, 12 life)	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Ice Flyer (blood, 2 life)	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Invisible Assassin	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Lord Necromancer	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Mad Merchant	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Master Necromancer	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Necromancer	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Doppelganger	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Gambler	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Mad Survivor	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Necroslave	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Spider	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Celestine Ghost	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Corrupt Temple Guard	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Corrupted Priest	Heal	?	ally:?	one	strong heal, then heals each turn	?	heal heal_over_time	trueachievements.com/game/Vambrace-Cold-Soul/walkthrough/3
-ability	enemy	-	Dying Hedgemage	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Ice Flyer (hedge)	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Maid	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Butcher Spook	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Enforcer Spook	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Shaded Royal Guard	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Dying Hedgemage	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Ice Flyer (hedge)	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Maid	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Butcher Spook	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Enforcer Spook	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Shaded Royal Guard	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Flame Golem	Flamethrower	?	enemy:?	?	flamethrower: hit and burning each turn; adds up (guard of Thrain)	?	hit burn	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
-ability	enemy	-	Gloom	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Golem Cannon Guard	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Golem Guard	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Golem Riot Police	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Scavenger Golem	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Gloom	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Golem Cannon Guard	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Golem Guard	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Golem Riot Police	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Scavenger Golem	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Arcaster Ghost	Single arrow	?	enemy:?	one	one arrow	?	hit	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
 ability	enemy	-	Arcaster Ghost	Multishot	?	enemy:1234	all	weak hit on the whole party	?	hit many	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
-ability	enemy	-	Armored Police	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Armored Riot Police	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Bard	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Armored Police	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Armored Riot Police	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Bard	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Cook	Heal self	?	self	-	heals himself	heal 5	heal	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
 ability	enemy	-	Cook	Heal others	?	ally:?	?	heals friends	heal 2	heal	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
 ability	enemy	-	Dancer	Swipe	?	enemy:?	?	swipe with bare hands	?	hit	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
-ability	enemy	-	Demonstrator	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Demonstrator	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Noble	Punch	?	enemy:?	?	punch	?	hit	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
-ability	enemy	-	Oppressed Miner	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Oppressed Miner	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Outdoor Engineer	Shield	?	ally:?	?	shields friends	?	block	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
-ability	enemy	-	Overseer	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Overseer	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Police	Axe throw	?	enemy:?	?	throws an axe	?	hit	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
-ability	enemy	-	Postman	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Riot Police	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Postman	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Riot Police	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Riot Police Hypnotist	Depressed	?	enemy:?	?	target hits softer	combat -1 for 2 turns	weaken	vambrace-cold-soul.fandom.com/wiki/Combat
 ability	enemy	-	Riot Police Hypnotist	Drowsy	?	enemy:?	?	target rests and heals others worse at camp	overwatch -3 for 7 turns	weaken	vambrace-cold-soul.fandom.com/wiki/Combat
 ability	enemy	-	Riot Police Hypnotist	Recovering	?	?	?	target heals each turn	heal 1 for 2 turns	heal_over_time	vambrace-cold-soul.fandom.com/wiki/Combat
-ability	enemy	-	Rioter	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Vanguard	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Rioter	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Vanguard	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Manduk	Heal	?	self	-	heals herself when low	heal about 7	heal hurt_condition	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
 ability	enemy	-	Manduk	Sleep attack	?	enemy:?	?	puts the target to sleep	?	sleep	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
 ability	enemy	-	Norton	Formation break	?	enemy:1234	all	breaks the party order: heroes stand in other ranks after it; no damage; about every third turn	0 damage	shuffle many cooldown	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
@@ -243,9 +243,9 @@ ability	enemy	-	Shade King (first fight)	Ice spikes	?	enemy:1234	all	ice spikes 
 ability	enemy	-	Shade King (final fight)	Take companions	?	enemy:?	all	at the start kills all companions and brings them back on his side; three guardians replace them beside Lyric	-	execute transform revive	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
 ability	player	-	Isabel (guardian)	Scythe	?	enemy:?	one	hit from afar with poison that adds up	?	hit blight	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
 ability	player	-	Gunnar (guardian)	Rally	?	ally:?	?	friends hit harder	?	strengthen	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
-ability	player	-	Zaquard (guardian)	?	?	?	?	?	?	guard	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
+ability	player	-	Zaquard (guardian)	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
 ability	enemy	-	Waitress	Food and wine	?	ally:?	?	heals friends and makes them stronger	?	heal strengthen	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
-ability	enemy	-	Ghost fog group	?	?	?	?	?	?	hit	primagames.com/gaming/vambrace-cold-soul-guide
+ability	enemy	-	Ghost fog group	?	?	?	?	?	?	-	primagames.com/gaming/vambrace-cold-soul-guide
 passive	player	-	Fencer	Scout	-	-	-	at camp can look at one unvisited street and see what waits there; passes time, so terror rises	terror +5	reveal travel	vambrace-cold-soul.fandom.com/wiki/Exploration
 passive	player	-	Shadowmancer	Scout	-	-	-	at camp can look at one unvisited street and see what waits there; passes time, so terror rises	terror +5	reveal travel	vambrace-cold-soul.fandom.com/wiki/Exploration
 passive	player	-	Evelia Lyric	Perk points	-	-	-	story moments give points; each raises one stat for good, twice at most per stat	7 points in all; life +4; vigour +2; combat +1; sleight, merchantry, awareness, overwatch +2; carrying +20	strengthen	vambrace-cold-soul.fandom.com/wiki/Party
@@ -288,7 +288,7 @@ effect	any	-	-	Stiffened	-	-	-	hits softer	combat -1 for 5 turns	weaken	vambrace
 effect	any	-	-	Stunned	-	-	-	loses its next turn	1 turn	stun	vambrace-cold-soul.fandom.com/wiki/Combat
 effect	any	-	-	Terrified	-	-	-	restores less at camp; does not add up; until cured with Naziri Fire Brew	overwatch -1	weaken fear	vambrace-cold-soul.fandom.com/wiki/Combat
 effect	any	-	-	Twisted	-	-	-	opens chests worse	sleight -2 for 5 turns	weaken loot	vambrace-cold-soul.fandom.com/wiki/Combat
-effect	any	-	-	Ignited	-	-	-	?	?	burn	vambrace-cold-soul.fandom.com/wiki/Random_Events
+effect	any	-	-	Ignited	-	-	-	?	?	-	vambrace-cold-soul.fandom.com/wiki/Random_Events
 effect	any	-	-	Depressed	-	-	-	hits softer; from the Hypnotist	combat -1 for 2 turns	weaken	vambrace-cold-soul.fandom.com/wiki/Combat
 effect	any	-	-	Drowsy	-	-	-	restores less at camp; from the Hypnotist	overwatch -3 for 7 turns	weaken	vambrace-cold-soul.fandom.com/wiki/Combat
 effect	any	-	-	Recovering	-	-	-	heals each turn; from the Hypnotist	heal 1 for 2 turns	heal_over_time	vambrace-cold-soul.fandom.com/wiki/Combat
@@ -352,7 +352,7 @@ item	player	consumable (only at camp or shelter)	-	Vox Syrup	-	-	-	cures Hoarse 
 item	player	consumable (only at camp or shelter)	-	Smelling Salts	-	-	-	cures Faint and Hallucinating	made of halite 2, spectral dust 2; chapter 3	cure	vambrace-cold-soul.fandom.com/wiki/Items_and_Crafting
 item	player	consumable (only at camp or shelter)	-	Naziri Fire Brew	-	-	-	cures Terrified and Frostbitten	made of wood planks 2, seasonings 2; chapter 3	cure	vambrace-cold-soul.fandom.com/wiki/Items_and_Crafting
 item	player	consumable (only at camp or shelter)	-	Necro Candy	-	-	-	hits harder but loses life each turn; recipe from a hidden quest	combat +1; life -1 per turn; made of necrospectral dust 3; chapter 6	strengthen self_harm	vambrace-cold-soul.fandom.com/wiki/Items_and_Crafting
-item	player	consumable (only at camp or shelter)	-	Devespresso Brew	-	-	-	?	?	heal	vambrace-cold-soul.fandom.com/wiki/Random_Events
+item	player	consumable (only at camp or shelter)	-	Devespresso Brew	-	-	-	?	?	-	vambrace-cold-soul.fandom.com/wiki/Random_Events
 item	player	consumable (only at camp or shelter)	-	Spit-roasted centipede	-	-	-	heals, costs vigour	heal 1; vigour -1	heal cost	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
 item	player	consumable (only at camp or shelter)	-	Spit-roasted lizard's tail	-	-	-	gives vigour, costs life	vigour 1; life -1	heal self_harm	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
 item	player	relic	-	Leather Gauntlets	-	-	-	worn: hits harder; at a price in another stat	combat +1; max life +2; awareness -1	strengthen	andraste.info/g/vambrace_cold_soul/05-02-relics.html

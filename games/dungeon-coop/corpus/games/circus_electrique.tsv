@@ -115,7 +115,7 @@ ability	player	-	Fakir	Restoration	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662
 ability	player	-	Fakir	Meditation	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Fakir	Blow Pipe	1234	enemy:1234	one	poison hit from anywhere, also harms devotion a little	level 5: damage 22-29; devotion -3%	hit fear	3dnews.ru/1074115/circus-electrique-review
 ability	player	-	Fakir	? (heal)	?	ally:?	?	heals a friend and moves the user to the back	-	heal step_back	steamcommunity.com/app/1666250/discussions/0/3376032962067625852
-ability	player	-	Ventriloquist	Hit Yourself	?	?	?	makes the target attack itself	one player says 40% chance	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Ventriloquist	Hit Yourself	?	?	?	makes the target attack itself	one player says 40% chance	hit control	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Ventriloquist	Evil Laugh	?	enemy:?	all	harms devotion of all enemies for good (the source writes "allies")	-	fear many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Ventriloquist	You Are Nothing	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Ventriloquist	Feel Invincible	?	ally:?	one	raises a friend's devotion	-	calm	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
@@ -242,7 +242,7 @@ passive	player	extra talent	-	Vigorous Spot	-	-	-	protects while in rank 1	-	ran
 passive	player	extra talent	-	Stubborn Spot	-	-	-	protects while in rank 1	-	rank_condition armour	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 passive	player	extra talent	-	Solid Spot	-	-	-	protects while in rank 1	-	rank_condition armour	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 passive	player	extra talent	-	Persistent Spot	-	-	-	works only from certain ranks; effect not told	-	rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
-effect	any	-	-	Devotion	-	-	-	morale of 0-100% on both sides: high makes some skills hit harder and surer; at 0 the one flees the fight. Changes of about 15% or more are mostly temporary	0-100%	fear calm	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+effect	any	-	-	Devotion	-	-	-	morale of 0-100% on both sides: high makes some skills hit harder and surer; at 0 the one flees the fight. Changes of about 15% or more are mostly temporary	0-100%	fear calm flee	thegamer.com/circus-electrique-beginner-tips-tricks-advice
 effect	any	-	-	Enlightened	-	-	-	comes at high devotion: hits back, more critical hits, or protects friends, until the fight ends	-	strengthen riposte guard luck	3dnews.ru/1074115/circus-electrique-review
 effect	any	-	-	Low mood	-	-	-	comes at low devotion: less damage, more misses, or attacks friends	-	weaken blind	3dnews.ru/1074115/circus-electrique-review
 effect	any	-	-	Bold	-	-	-	a good mood: may taunt on its own turn	50%	taunt	steamcommunity.com/app/1666250/reviews
@@ -258,7 +258,7 @@ effect	any	-	-	Marked target	-	-	-	others do more damage to it	-	mark vulnerable
 effect	any	-	-	Stance	-	-	-	a kept posture of guarding classes; some skills break it	-	stance break_defence	steamcommunity.com/app/1666250/discussions/0/3376033517950911680
 effect	any	-	-	Mirror Shield	-	-	-	hurts whoever hits it	-	thorns	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 effect	any	-	-	Defence	-	-	-	makes hits smaller; some gadgets and items go through	-	armour	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
-effect	any	-	-	Cannot flee	-	-	-	bosses do not flee at 0 devotion	-	resist	steamcommunity.com/app/1666250/discussions/0/3361398165650627528
+effect	any	-	-	Cannot flee	-	-	-	bosses do not flee at 0 devotion	-	resist flee	steamcommunity.com/app/1666250/discussions/0/3361398165650627528
 item	player	consumable	-	Cola	-	-	-	raises devotion of a friend; using an item takes no action	+10%	calm	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
 item	player	consumable	-	Bandage	-	-	-	heals two or more performers	-	heal	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
 item	player	consumable	-	Goo	1234	enemy:1234	one	removes all good effects of an enemy	-	remove_good	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played

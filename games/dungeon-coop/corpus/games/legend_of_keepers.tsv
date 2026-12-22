@@ -814,7 +814,7 @@ passive	player	talent	Goddess	?	-	-	-	monsters may start the fight wearing wraps
 passive	player	talent	Goddess	?	-	-	-	attacks also take nerve over time (not those of the coffins)	?	fear	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
 passive	player	talent	Goddess	?	-	-	-	more damage to heroes who lost half their nerve	below 50% morale	strengthen fear	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
 passive	player	talent	Goddess	?	-	-	-	gives a shell: less hurt from attacks	Shell	armour	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
-passive	player	talent	Goddess	?	-	-	-	gold when a hero runs away	?	loot fear	saveorquit.com/2021/09/17/review-legend-of-keepers-return-of-the-goddess
+passive	player	talent	Goddess	?	-	-	-	gold when a hero runs away	?	loot fear flee	saveorquit.com/2021/09/17/review-legend-of-keepers-return-of-the-goddess
 passive	player	talent	Skeleton Lord Cox VI	?	-	-	-	a bonus when heroes lose soul fragments, also by nerve harm over time	?	strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
 passive	player	talent	Shaman	?	-	-	-	many small bonuses	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	enemy	hero	Berserker	?	-	-	-	bad effects on it last one turn less, never under one	-1 turn	resist	legendofkeepers.fandom.com/wiki/Berserker
@@ -1006,9 +1006,9 @@ room	player	trap	-	Yes, Mother	-	enemy:?	?	air hit	-	hit trap	store.steampowered
 room	player	trap	Shaman	Eye of Pachacamac	-	ally:123	all	gives your monsters the blessing of the sun: fire and body hits stronger	?	strengthen many trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	trap	Shaman	Moonbeam in Jar	-	ally:123	all	gives your monsters the blessing of the moon: ice and air hits stronger	?	strengthen many trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	trap	-	Giant Mushroom	-	enemy:?	all	spreads random bad effects among the heroes	?	many weaken trap	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
-room	player	trap	-	Monstrous Altar	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
-room	player	trap	-	Modified Fan	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
-room	player	trap	-	Trained Rats	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Monstrous Altar	-	enemy:?	?	?	?	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Modified Fan	-	enemy:?	?	?	?	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Trained Rats	-	enemy:?	?	?	?	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 room	player	trap	-	Hangman	-	enemy:?	?	takes nerve; players call it weak	?	fear trap	steamcommunity.com/app/978520/discussions/0/3135044721708100554
 room	player	trap	Engineer	Defensive Turret	-	enemy:?	?	second-room trap of the Engineer: body hit	damage 60	hit trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 room	player	trap	Engineer	Tesla Cannon	-	enemy:?	?	second-room trap of the Engineer: hit that also takes nerve	damage 40; morale 20	hit fear trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515

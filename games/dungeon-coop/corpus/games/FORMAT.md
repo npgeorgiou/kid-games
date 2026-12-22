@@ -61,6 +61,9 @@ A tag says what the thing does or cares about.
 | self_harm stance windup cooldown limited_uses cost | hurts its user; a kept posture; happens next turn; waits; few times; paid with something |
 | rank_effect trap | lies on a place; waits for someone |
 | rank_condition ally_condition hurt_condition kill_condition first_last | depends on the rank; on friends; on how hurt; on a kill; on acting first or last |
+| disease control flee | gives an illness; makes others act against their own side; leaves the fight or makes others leave |
 | resist luck loot light travel | resists harm; critical hits; more loot; light or cold; for the way, not the fight |
+
+A row whose "does" is `?` has the tag `-`.
 
 A tag that is really missing: write the row with the nearest tag and tell it in your report; do not invent one.
