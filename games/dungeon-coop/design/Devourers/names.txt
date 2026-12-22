@@ -1,0 +1,16 @@
+H = Master builder
+H.A = Heaviest Stone
+H.B = Dust in the Eyes
+H.C = Second Wind
+E1 = Lamia
+E1.A = Swallow
+E2 = Akko
+E2.A = Prickly Sack
+E2.B = Long Nails
+E3 = Empousa
+E3.A = Bronze Leg
+E4 = Gello
+E4.A = Dark Gift
+E4.B = Scratch
+E5 = Mormo
+E5.A = Scream
