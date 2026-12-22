@@ -161,21 +161,20 @@ enemy Voice taker: Reedstalkers, silencer, life 10, alert 11
   take his voice: 1234 > foe 12: strip, weak 3 1
 
 hero Hardrada: Frostborn, life 28, alert 4
-  pommel: 12 > foe 12: stun, hit 2
-  great axe: 1 > foe 12: hit 10, me late 2
-  raven banner: 12 > foe 1234: doom 9 2
-enemy Prince of the Rus: Frostborn, prince, life 14, alert 7
-  wait: 1234 > me: next 4, block 3
-  sword: 12 > foe 12: hit 4
-enemy Boatman: Frostborn, stunner, life 12, alert 9
-  oar: 12 > foe 12: stun, me back 2
-enemy Axeman: Frostborn, cleaver, life 13, alert 2
-  cleave: 12 > foe 12: hit 6, me stun
-enemy Volkhv: Frostborn, frost caller, life 9, alert 11
-  cold: 34 > foes: hit 1, late 1
-  staff: 1234 > foe 1: hit 3
-enemy Spear guard: Frostborn, waiter, life 12, alert 5
-  held spear: 1234 > foe 12: doom 5 2, weak 1 1
+  Great Axe: 1 > foe 12: hit 6, late 2, root 2
+  Wide Swing: 12 > foe 12 all: hit 3, late 2
+  Mead: 12 > friend 12: heal 11, me heal 6, me late 2
+enemy Boatman: Frostborn, stunner, life 10, alert 9
+  Oar: 123 > foe 12: stun
+enemy Axeman: Frostborn, cleaver, life 12, alert 2
+  Cleave: 12 > foes: hit 2, soft 1 2, late 1
+enemy Volkhv: Frostborn, frost caller, life 8, alert 11
+  Cold: 123 > foe 12: late 2, soft 2 2
+enemy Spear guard: Frostborn, rusher, life 14, alert 7
+  Spear Rush: 234 > foes: me forward 1, hit 2, weak 2 1, late 1
+enemy Prince of the Rus: Frostborn, prince, life 11, alert 6
+  Pinned Down: 234 > foe 12: pierce 3, root 2, late 2
+  Sword: 12 > foe 12: hit 4
 
 hero Master builder: Devourers, life 24, alert 12
   Heaviest Stone: 2 > foe 1234: hit 8, me pay 3
