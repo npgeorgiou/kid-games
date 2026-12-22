@@ -120,7 +120,7 @@ def ability_ok(f, u, a, looked):
     need(len(gone) <= 1, f'{what}: {len(gone)} things of the real ability are left out ({", ".join(gone)}); at most 1, or it is another ability')
     # ranks
     start = ours(s['froms']) if hero else {s['froms']}; need(a['start'] in start, f'{what}: works from {a["start"]}, the real one from {s["froms"]}: allowed {" or ".join(sorted(start))}')
-    side, _, digits = s['reach'].partition(':'); digits = digits.rstrip('*'); on = a['on'].split()
+    side, _, digits = s['reach'].partition(':'); digits = digits.split('+')[0].rstrip('*'); on = a['on'].split()
     if side == 'self': need(on[0] == 'me', f'{what}: the real one is for its user: "me"')
     elif side in ('ally', 'self+ally'): need(on[0] in ('own', 'friend', 'friends', 'team'), f'{what}: the real one is for its own side'); reach = ours(digits) if hero else {digits}; need(len(on) == 1 or not digits or on[1] in reach, f'{what}: reaches {on[1:]}, the real one {digits}')
     elif side == 'enemy': reach = {digits} if hero else ours(digits); need(on[0] == 'foes' and (digits == '1234' or not hero and len(halves(digits)) == 2) or on[0] == 'foe' and on[1] in reach, f'{what}: reaches {a["on"]}, the real one enemy ranks {digits}: allowed {" or ".join(sorted(reach))}')
