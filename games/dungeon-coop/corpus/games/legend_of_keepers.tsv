@@ -474,27 +474,27 @@ ability	player	neptunian	Orca	first attack	123	enemy:?	?	?	-	-	steamcommunity.co
 ability	player	neptunian	Orca	second attack	123	ally:123	all	every good state on friends grows by one	+1 stack	strengthen many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	neptunian	Shark Man	first attack	123	enemy:1	one	strong physical hit that causes bleeding	bleeding 2	strong_hit bleed	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	neptunian	Shark Man	second attack	123	enemy:?	?	morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	neptunian	Crab Man	first attack	123	enemy:?	?	hits harder for each good state it has	-	hit strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Crab Man	first attack	123	enemy:1	one	hit on the front one, harder for each good state it has	level 4: damage 56, +50% per good state	hit strengthen	bilibili.com/video/BV1tT411U7LM
 ability	player	neptunian	Crab Man	second attack	123	enemy:13	one	strong hit on the front or back one that breaks armour	broken armour 2	strong_hit break_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	neptunian	Octopus Head	first attack	123	enemy:123	all	frightens all; they lose morale each turn	demoralized 2	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	neptunian	Octopus Head	second attack	123	enemy:123	one	morale hit on the hero with the least morale, wherever it stands	-	fear hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	neptunian	Nautilus	first attack	123	enemy:?	?	strong physical hit that may stun	stun 25%	strong_hit stun luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	neptunian	Nautilus	second attack	123	ally:123	?	gives a friend ice spirit: its attacks also give frostbite	ice spirit 2	frost strengthen ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Nautilus	first attack	123	enemy:1	one	strong physical hit on the front one that may stun	stun 25%; level 4: damage 80, stun 50%	strong_hit stun luck	bilibili.com/video/BV1tT411U7LM
+ability	player	neptunian	Nautilus	second attack	123	enemy:2	one	air hit on the middle one that leaves a harmful state (its name could not be read)	level 4: damage 56	hit	bilibili.com/video/BV1tT411U7LM
 ability	player	neptunian	Coral Golem	first attack	123	enemy:?	one	ice hit that gives frostbite	frostbite 3	hit frost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	neptunian	Coral Golem	second attack	123	enemy:123+self	all	air hit on all; it gets a random good state	3 stacks	hit many strengthen luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	neptunian	Pirate	first attack	123	enemy:123	all	morale hit on all	-	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	neptunian	Pirate	second attack	123	enemy:?	?	weak physical hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	neptunian	Blobfish Man	first attack	123	enemy:?	one	fair ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Blobfish Man	first attack	123	enemy:1	one	ice hit on the front one, double when a hero has fled in this fight	level 4: damage 80; +100%	hit kill_condition	bilibili.com/video/BV1tT411U7LM
 ability	player	neptunian	Blobfish Man	second attack	123	enemy:3	one	morale hit on the back one. Better: level 2 strong, and it then takes more morale loss	level 2: morale 80; terrified ? stacks	fear	steamcommunity.com/sharedfiles/filedetails/?id=2559848533
-ability	player	neptunian	Freezing Sponge	first attack	123	enemy:?	?	hit that heals it a little	-	hit drain	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	neptunian	Freezing Sponge	second attack	123	enemy:123+ally:?	all	strong hit on all; from the back also gives ice spirit: attacks give frostbite	ice spirit 2	strong_hit many frost rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	neptunian	Freezing Sponge	third attack	123	enemy:?	one	weak hit on one	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Freezing Sponge	first attack	123	enemy:1	one	nature hit on the front one that heals it by half of the damage	level 3: damage 70; heal 50% of damage	hit drain	bilibili.com/video/BV1tT411U7LM
+ability	player	neptunian	Freezing Sponge	second attack	123	enemy:1+ally:12	one	ice hit on the front one; the friend in front of it gets ice spirit: attacks give frostbite	level 3: damage 70; ice spirit 2	hit frost strengthen	bilibili.com/video/BV1tT411U7LM
+ability	player	neptunian	Freezing Sponge	third attack	123	enemy:3	one	weak ice hit on the back one that uses up one kind of harmful state on it	level 3: damage 28	hit	bilibili.com/video/BV1tT411U7LM
 ability	player	neptunian	Murray	first attack	123	enemy:?	?	physical hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	neptunian	Murray	second attack	123	enemy:?	?	morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	neptunian	Pirate Captain	first attack	123	enemy:?	one	huge hit that steals the good states of the target	-	strong_hit steal	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	neptunian	Pirate Captain	second attack	123	enemy:2	one	hit on the middle one that is much stronger the second time; the target then takes more ice damage	ice weakness ? stacks	hit windup strengthen vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	neptunian	Giant Jellyfish	first attack	123	enemy:?	one	nature and air hit at once. Better: level 3 also poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	neptunian	Giant Jellyfish	second attack	123	enemy:?	one	morale hit; the target loses morale each turn, adds up	demoralized ? stacks	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Giant Jellyfish	first attack	123	enemy:1	one	nature and air hit at once on the front one; the more kinds of harmful state on it, the more it adds. Better: level 3 also poisons	level 4: damage 40 + 40	hit blight	bilibili.com/video/BV1tT411U7LM
+ability	player	neptunian	Giant Jellyfish	second attack	123	enemy:1	one	morale hit on the front one; doubles the state on it that eats morale each turn	level 4: morale -40; demoralized x2	fear	bilibili.com/video/BV1tT411U7LM
 ability	player	psychopomp	Horse-face	first attack	123	enemy:?	?	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	psychopomp	Horse-face	second attack	123	enemy:?	?	weak hit; the target then takes more morale loss	terrified 2	hit fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	psychopomp	Banshee	first attack	123	enemy:?	?	air hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
@@ -738,16 +738,16 @@ passive	player	spirit	Quetzalcoatl	passive	-	self	-	heals each turn under the su
 passive	player	spirit	Camazotz	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	neptunian	Orca	passive	-	ally:123	all	at the start of its turn all friends are faster	speed +20	sooner many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	neptunian	Shark Man	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	player	neptunian	Crab Man	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	player	neptunian	Octopus Head	passive	-	self	-	makes it last longer; how is not said	-	survive	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	player	neptunian	Nautilus	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Crab Man	passive	-	ally:123	all	all friends start the fight with a shield	shield 2 (level 4)	block first_last	bilibili.com/video/BV1tT411U7LM
+passive	player	neptunian	Octopus Head	passive	-	self	-	when a hero flees it heals strongly	level 3: heal 50% of life; level 4: 100%	heal kill_condition flee	bilibili.com/video/BV1tT411U7LM
+passive	player	neptunian	Nautilus	passive	-	ally:123	one	the slowest friend starts the fight with ice spirit: its attacks give frostbite	ice spirit ? stacks	frost strengthen ally_condition first_last	bilibili.com/video/BV1tT411U7LM
 passive	player	neptunian	Coral Golem	passive	-	self	-	resists all elements more	resistances +5	armour	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	neptunian	Pirate	passive	-	ally:123	one	when a friend dies another pirate takes its place	-	summon body ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	player	neptunian	Blobfish Man	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Blobfish Man	passive	-	self	-	each hero with less than half of its morale makes its resistances better	level 4: resistances +15 each	armour hurt_condition	bilibili.com/video/BV1tT411U7LM
 passive	player	neptunian	Freezing Sponge	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	neptunian	Murray	passive	-	self	-	gets a shell; its resistance makes its morale hits stronger	shell 2	block strengthen armour	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	neptunian	Pirate Captain	passive	-	self	-	stronger with other pirates in the team	power +50	strengthen ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	player	neptunian	Giant Jellyfish	passive	-	self	-	helps only its morale attacks; how is not said	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Giant Jellyfish	passive	-	enemy:123	all	at the start of the fight all heroes begin to lose morale each turn	demoralized ? stacks	fear many first_last	bilibili.com/video/BV1tT411U7LM
 passive	player	psychopomp	Horse-face	passive	-	self	-	gets motivation back when it defeats a hero; only from level 2	motivation +1	kill_condition calm	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	psychopomp	Banshee	passive	-	self	-	stronger against heroes weak to air	-	strengthen hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	psychopomp	Ferryman	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585

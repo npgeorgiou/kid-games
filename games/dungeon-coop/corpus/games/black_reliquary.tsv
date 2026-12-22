@@ -172,8 +172,8 @@ character	player	hero	-	Antiquarian	-	-	-	weak helper from the back: makes frien
 character	player	hero	-	Houndmaster	-	-	-	after a critical hit bleeds better; brings 2 dog treats	?	-	github.com/Aegide/black-reliquary-translation
 character	player	hero	-	Jester	-	-	-	after a critical hit calms friends more	?	-	github.com/Aegide/black-reliquary-translation
 character	player	hero	-	Leper	-	-	-	after a critical hit hits surer	?	-	github.com/Aegide/black-reliquary-translation
-character	player	hero	-	Man-at-Arms	-	-	-	after a critical hit takes less stress	?	-	github.com/Aegide/black-reliquary-translation
-character	player	hero	-	Occultist	-	-	-	after a critical hit heals more	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	Man-at-Arms	-	-	-	after a critical hit takes less stress	life 62; speed 6; damage 10-18; dodge 5; crit 2%	-	rutube.ru/video/720a9626b6435ef88504690d3bdd4c67
+character	player	hero	-	Occultist	-	-	-	after a critical hit heals more	life 38; speed 12; damage 8-14; dodge 10; armour 0; crit 6%	-	rutube.ru/video/720a9626b6435ef88504690d3bdd4c67
 character	player	hero	-	Philomath	-	-	-	after a critical hit more critical hits; breaks at 100 stress into Consumed; may not go to the Bar	?	-	github.com/Aegide/black-reliquary-translation
 character	player	hero	-	Plague Doctor	-	-	-	after a critical hit blights better	?	-	github.com/Aegide/black-reliquary-translation
 character	player	hero	-	Shieldbreaker	-	-	-	after a critical hit more armour	?	-	github.com/Aegide/black-reliquary-translation
@@ -806,7 +806,7 @@ ability	player	combat skill	Occultist	Weakening Curse	?	-	?	?	?	-	github.com/Aeg
 ability	player	combat skill	Occultist	Wyrd Reconstruction	?	ally:?	?	heals by a very random amount	-	heal	steamcommunity.com/sharedfiles/filedetails/?id=3100365205
 ability	player	combat skill	Occultist	Vulnerability Hex	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	combat skill	Occultist	Hands from the Abyss	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	combat skill	Occultist	Daemon's Pull	?	enemy:?	?	moves an enemy; clears dead bodies	-	pull body	steamcommunity.com/sharedfiles/filedetails/?id=3496208252
+ability	player	combat skill	Occultist	Daemon's Pull	234	enemy:34	one	weak hit, pulls the target 2 ranks forward and clears all dead bodies	accuracy 90; damage -50%; crit +5%; pull 2 (100% base)	hit pull body	rutube.ru/video/720a9626b6435ef88504690d3bdd4c67
 ability	player	combat skill	Occultist	Amber Curse	?	enemy:?	?	curse that weakens; adds up with itself and with amber growths	-	weaken	steamcommunity.com/sharedfiles/filedetails/?id=3100365205
 ability	player	riposte	Occultist	Riposte	1234	enemy:1234	one	the hit back: weaker hit, more on eldritch	damage -40%; accuracy 85; crit +6%; vs eldritch +30% damage	riposte hit	github.com/Aegide/black-reliquary-translation
 ability	player	combat skill	Philomath	Head Trauma	?	enemy:?	?	a hit that goes through more armour the more stress the user has	+10% armour piercing per 10 stress	hit ignore_defence fear	github.com/Aegide/black-reliquary-translation
@@ -950,7 +950,7 @@ ability	player	camp	All heroes	Champion's Ego	-	-	-	?	?	-	github.com/Aegide/blac
 ability	player	camp	All heroes	Review Contract	-	-	-	marks take hold more surely, also on protected targets	-	mark	gameplay.tips/guides/black-reliquary-party-compositions-and-dps-guide.html
 ability	player	camp	All heroes	Target Practice	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	All heroes	Amber Infused Powder	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
-ability	player	camp	All heroes	Hobby	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Hobby	-	self	-	user calms down	cost 2; heals 20 stress	calm	rutube.ru/video/720a9626b6435ef88504690d3bdd4c67
 ability	player	camp	All heroes	Scout	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 ability	player	camp	All heroes	Find Supplies	-	self	-	finds one random supply item	cost 2	loot	rutube.ru/video/d2d12afd9bea88a55cdb5458df445d7d
 ability	player	camp	All heroes	Perimeter Alarms	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
