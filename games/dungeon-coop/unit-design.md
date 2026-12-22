@@ -3,9 +3,9 @@
 The rules are the owner's and stand in `design.md`, "Core mechanics" and "Heroes, enemies and items". There are no others: the rest is a designer's judgement.
 
 1. **Idea.** Who it is in its story, and how its faction fights (`corpus/cards-in-our-words.md`, section 5). An enemy family is designed as one group, with a distinct identity and synergies (owner).
-2. **Abilities or item effect** from real Three Bases cards that players put together (`corpus/asking-the-library.md`; groups already found are in `corpus/example-cards.md`). An idea without a card is said to be Claude's.
+2. **Abilities or item effect** from real Three Bases cards that players put together (`corpus/asking-the-library.md`; groups already found are in `corpus/example-cards.md`). An idea without a card is said to be Claude's. Then check each against the rules for abilities in `design.md`, and against how Darkest Dungeon does it (`corpus/abilities.md`, `corpus/enemies.md`).
 3. **Playtest,** below.
-4. **The owner sees** the whole family, the hero or the items at once, a line for each, and decides.
+4. **The owner sees** the whole family, the hero or the items at once, a line for each ability, and decides. Ranks are shown as `_* | **__`: heroes left, enemies right, both fronts at the bar; the user's side shows from where, the other side whom it reaches.
 
 What he accepts goes into `heroes.md`, `enemies.md` or `items.md`.
 

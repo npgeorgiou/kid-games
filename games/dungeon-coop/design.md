@@ -30,7 +30,7 @@ Nine beacons carried the alarm from the border to Constantinople. They have gone
 
 From the sources: the nine stations, Loulon first; and the story that Michael III had the fires stopped (`corpus/byzantine-border.md`, source 98).
 
-new: the first beacon sent 12 different messages, one for each hour. With 12 enemy families, each hour can be the warning for one family, so every family has a place in the chain although there are 9 fires.
+The beacons are the reason to travel to different places. A level ends when its fire is lit. (owner)
 
 ## 1. Sheet
 
@@ -107,12 +107,15 @@ None yet.
 
 ## Heroes, enemies and items
 
-None accepted yet. Waiting for the owner's decision: Digenes, Kallinikos and the Saracen raiders, with their abilities and numbers in `tools/playtest.py`. The way they are made: `unit-design.md`.
+None accepted yet. The rules for abilities are being agreed first; the characters in `tools/playtest.py` are only trials of them. The way they are made: `unit-design.md`.
 
-Rules for the abilities of a character (owner); 1 and 2 are for a character with more than one:
+Rules for abilities (owner); 1, 2 and 6 are for a character with more than one:
 1. They do different kinds of things (for example not all heal, not all strike).
 2. They help each other: one feeds another, or makes it worth more.
-3. An ability may depend on a condition (the party, the ranks, who was healed or hit this round), not only work the same every time.
+3. The ranks an ability works from and reaches never change.
+4. An ability stands alone: it always does the same thing, and never depends on the state of others (who is stronger, hurt, burning or fallen).
+5. Stay close to the mechanics of Darkest Dungeon and games like it.
+6. No strong and weak version: each ability is the useful one in a different situation.
 
 ## Factions (owner)
 

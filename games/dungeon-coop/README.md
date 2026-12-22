@@ -23,7 +23,7 @@ Not built. The design is in `design.md` (Status: draft).
 
 ## Now
 
-A design draft: the rules the owner decided are in `design.md`, the material to design from is in `corpus/`. The factions are chosen, each with its enemies and hero. The idea and the name are decided. Digenes, Kallinikos and the Saracen raiders are designed and tested by the computer, and wait for the owner's decision. No item, room or picture is designed.
+A design draft: the rules the owner decided are in `design.md`, the material to design from is in `corpus/`. The factions are chosen, each with its enemies and hero. The idea and the name are decided. The rules for abilities (`design.md`) are being agreed with the owner before any real design; Digenes, Kallinikos and the Saracen raiders in `tools/playtest.py` are only trials. No item, room or picture is designed.
 
 The design process (`docs/design-rules.md`) is followed with two differences: the rules part of step 3 was written before step 2, the research of the period (now in `corpus/byzantine-border.md`); and the first heroes and enemies are made and tested by the computer before the owner's review of the whole doc.
 
@@ -35,6 +35,6 @@ The open questions at the end of `design.md`, in the order they are asked.
 
 Read `design.md`, `corpus/README.md` and `unit-design.md`; the other corpus files when their subject comes up. Then:
 
-- Digenes, Kallinikos and the Saracen raiders: the owner decides; what he accepts goes into `heroes.md` and `enemies.md`.
-- By `unit-design.md`: one hero and one family from each of the other factions, and the items.
+- Agree the rules for abilities with the owner.
+- When he says so, by `unit-design.md`: one hero and one family from each of the 12 factions, and the items.
 - Fill the other open rows of `design.md`; send the owner a one-screen summary for review.
