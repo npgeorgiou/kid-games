@@ -5,7 +5,7 @@
   python3 tools/playtest.py family <faction>     one family: does it play as a team, what does each enemy and each missing enemy change
   python3 tools/playtest.py hero <name>          one hero: which abilities matter, with which friends, stuck when alone?
   python3 tools/playtest.py item <name>          what an item changes, hero by hero
-  python3 tools/playtest.py same                 abilities that do the same thing (whole game), jobs that repeat (one family)
+  python3 tools/playtest.py same                 abilities that do the same thing (whole game), jobs that repeat (one family), too many plain hits (one faction)
   python3 tools/playtest.py watch <faction> [N]  one fight, move by move
   python3 tools/playtest.py words                how to write units.txt
   python3 tools/playtest.py test                 the rules of the fight still hold
@@ -13,7 +13,7 @@
 
 Players: "team" plans its next actions with its whole side and the answers of the other; "alone" takes what is best for this one action; "random".
 """
-import collections, itertools, os, re, subprocess, sys, tempfile
+import builtins, collections, itertools, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__)); UNITS, SOURCE = os.path.join(HERE, 'units.txt'), os.path.join(HERE, 'fight.c')
@@ -188,15 +188,19 @@ def item(t, i, wear):
         change = sum(abs(x[n] / max(1, sum(x.values())) - y[n] / max(1, sum(y.values()))) for n in x | y) * 50
         print(f'  {h:14} heroes win {a.won:3.0f}% -> {b.won:3.0f}%, life left {a.life:4.1f} -> {b.life:4.1f}, plays differently in {change:.0f}% of the turns')
 
-def same(t):
-    """In essence the same: the same things done to the same side, however strong and from whatever ranks."""
-    by, found = collections.defaultdict(list), 0
+def same(t, quiet=False):
+    print = (lambda *a: None) if quiet else builtins.print
+    """In essence the same: the same things done to the same side, however strong and from whatever ranks. A plain hit is only a hit: at most 2 in a faction."""
+    by, plain, found = collections.defaultdict(list), collections.defaultdict(list), 0
     for u in t.units:
         for a in u.abilities:
+            if all(VERBS[e[1]] == 'hit' and not e[0] and not e[3] and not e[4] for e in a['eff']): plain[u.faction].append(f'{u.name} / {a["name"]}'); continue
             side = {'foe': 'foe', 'foes': 'foe', 'me': 'me'}.get(a['on'][0], 'own'); many = 'all' in a['on'] or a['on'][0] in ('foes', 'friends', 'team')
             by[side, many, tuple(sorted({(e[0], e[1], bool(e[3]) and VERBS[e[1]] == 'hit', bool(e[4])) for e in a['eff']}))].append(f'{u.name} / {a["name"]} ({a["text"]})')
     for v in by.values():
         if len(v) > 1: found += 1; print('SAME ABILITY  ' + '  =  '.join(v))
+    for f, v in plain.items():
+        if len(v) > 2: found += 1; print(f'{len(v)} PLAIN HITS in {f}, 2 at most: ' + ', '.join(v))
     for f in t.families():
         jobs = collections.defaultdict(list)
         for u in t.family(f): jobs[u.job].append(u.name)
@@ -254,6 +258,8 @@ item I: %s
     s = {e: t.sum([t.job(('A', 'B'), ('marker', 'shooter'), enemy=e)]).used for e in (TEAM, ALONE)}
     n = {e: sum(v for (w, a, r), v in s[e].items() if a == 'mark') for e in s}
     if n[TEAM] < 1: bad += 1; print('FAIL a team marks for its shooter')
+    n = same(Table(T % ('hit 1', 'me: block 1', 'block 1', 'life 0')), quiet=True)   # 5 plain hits in one faction, and block three times
+    if n != 2: bad += 1; print(f'FAIL repeats: should be 2, is {n}')
     print('PASS the fight keeps its rules' if not bad else f'FAIL {bad}'); return bad
 
 def main(a):

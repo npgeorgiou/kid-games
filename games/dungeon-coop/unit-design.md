@@ -16,7 +16,7 @@ First by the computer (`tools/playtest.py`), then by the owner with the child, w
 
 | Question | Ask | Good sign |
 |---|---|---|
-| Is anything there twice? | `same` | No ability repeats in the game, no role in a family |
+| Is anything there twice? | `same` | No ability repeats in the game, no role in a family, at most 2 plain hits in a faction |
 | Is the family a team? | `family <faction>` | Heroes win clearly less against the team than against each enemy for itself |
 | Does it still work with one kind missing? | the same | The rows "fights without ..." do not fall apart |
 | Does each enemy add something? | the same | "only a plain hit" makes it clearly easier |
@@ -24,5 +24,7 @@ First by the computer (`tools/playtest.py`), then by the owner with the child, w
 | Does an item change how one plays? | `item <name>` | The turns are played differently, not only won more |
 | Does thinking pay? | `family <faction>` | Heroes at random do much worse |
 | Which pairs and families are too strong or too weak? | no question | No column or row of only 0 or 100 |
+
+The simulator grows with the design. It knows only some effects; games have many more (bleed, poison, daze, critical and so on). When an ability needs one it lacks, add it to `tools/fight.c` and `tools/playtest.py`, with a line in its `test`; never change or drop an ability to suit the simulator.
 
 When everything is won or lost, first change life and damage: at 0 or 100 nothing else can be read. These are signs to look at, not laws.

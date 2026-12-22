@@ -33,17 +33,18 @@ Not built. The design is in `design.md` (Status: draft).
 
 ## Now
 
-A design draft: the rules the owner decided are in `design.md`, the material to design from is in `corpus/`. The factions are chosen, each with its enemies and hero. The idea and the name are decided. The rules for abilities (`design.md`) are agreed. The lists of the eight rank games are in `corpus/games/`: `python3 tools/check_lists.py --short` says how full each is, `corpus/games/LEADS.md` which data files hold the rest. Both Darkest Dungeons and WARSAW are complete, and design does not wait for the others. Digenes, Kallinikos and the Saracen raiders in `tools/units.txt` are only trials, and break the rule that nothing is there twice. No item, room or picture is designed.
+The rules of the fight, the rules for abilities, the items' rule, the factions with their enemies and heroes, the idea and the name are decided (`design.md`). The libraries are ready (`corpus/README.md`; how full each list is: `python3 tools/check_lists.py --short`). The simulator is ready and grows with the design (`unit-design.md`, "Playtest"). No hero, enemy or item is accepted: those in `tools/units.txt` are trials that break the rule against repeats and are replaced.
 
-The design process (`docs/design-rules.md`) is followed with two differences: the rules part of step 3 was written before step 2, the research of the period (now in `corpus/byzantine-border.md`); and the first heroes and enemies are made and tested by the computer before the owner's review of the whole doc.
+The design process (`docs/design-rules.md`) is followed with two differences: the rules part of step 3 was written before step 2; and the heroes and enemies are made and tested by the computer before the owner's review of the whole doc.
 
 ## Open
 
-The open questions at the end of `design.md`, in the order they are asked.
+The open questions at the end of `design.md`, in the order they are asked. The item bar's details wait.
 
 ## Task list
 
 Read `design.md`, `corpus/README.md`, `unit-design.md` and `corpus/asking.md`; the other corpus files when their subject comes up. Then:
 
-- When he says so, by `unit-design.md`: one hero and one family from each of the 12 factions, and the items.
+- When he says so, by `unit-design.md`, in one chat and reported once at the end: a hero and a family of 5 for each of the 12 factions, and the items. Keep one list of all abilities and roles made so far, and run `python3 tools/playtest.py same` after each faction.
+- The other 4 of Lamia's family and the units of the Kallikantzaroi: found in sources, never invented.
 - Fill the other open rows of `design.md`; send the owner a one-screen summary for review.

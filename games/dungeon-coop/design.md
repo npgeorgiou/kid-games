@@ -117,7 +117,7 @@ Rules for abilities (owner, agreed); 1, 2 and 6 are for a character with more th
 5. Stay close to the mechanics of Darkest Dungeon and games like it.
 6. No strong and weak version: each ability is the useful one in a different situation.
 7. The mechanics come first, from the Three Bases library and the rank games. The theme only gives the abilities their names; it is never the source of a mechanic.
-8. No ability is there twice in the whole game, among heroes and enemies together.
+8. No ability is there twice in the whole game, among heroes and enemies together. Plain hits (a hit and nothing else) do not count as repeats, but a faction has at most 2 of them; every other hit comes with an effect.
 9. In a family no two enemies have the same role.
 
 ## Factions (owner)
