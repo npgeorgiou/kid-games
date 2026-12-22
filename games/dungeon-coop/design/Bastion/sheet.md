@@ -1,4 +1,4 @@
-# Bastion: Veil bearer and his enemies
+# Bastion: Veil bearer and the enemies
 
 Heroes win 79.5% against this family, 88.2% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 79.5% against this family, 88.2% when its enemies do not work togethe
 
 Any friend, any enemies: wins 78.9%.
 
-- **Cover** `_* | ____` A friend: the guard takes its hits for 2 rounds; self: attackers take 4 damage for 2 rounds. Without it he wins 68.6%.
+- **Cover** `_* | ____` A friend: the guard takes its hits for 2 rounds; self: attackers take 4 damage for 2 rounds. Without it: 68.6%.
   - Made of: Abomination / Shield (Iratus), 12 > ally:1234: takes the hits meant for a friend and hits back whoever attacks. Better: Protect - hits back harder; or Deflect - hitting back may kill outright, not bosses
   - Card: Hollow Grovekeeper (duelyst)
-- **The Veil** `*_ | ____` A friend: removes everything bad, shield that takes 8 damage. Without it he wins 73.3%.
+- **The Veil** `*_ | ____` A friend: removes everything bad, shield that takes 8 damage. Without it: 73.3%.
   - Made of: Sand Charmer / Sand Castle (Black Reliquary), 34 > ally:1234: cures everything; gives a shield that stops a hit; makes another friend guard this friend. Left out, guard: it needs a third friend to guard this one, and there are only two heroes
   - Card: Lightbender (duelyst)
-- **All Eyes Here** `** | ****` All enemies: 2 damage; self: must be hit first for 1 round. Without it he wins 51.5%.
+- **All Eyes Here** `** | ****` All enemies: 2 damage; self: must be hit first for 1 round. Without it: 51.5%.
   - Made of: Berserker / Provoke (Vambrace Cold Soul), 1234 > enemy:1234: weak hit on three enemies, who must then attack the user if in their reach; third skill, by chance
   - Card: Bonereaper (duelyst)
 
