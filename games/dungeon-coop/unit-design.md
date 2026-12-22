@@ -4,19 +4,25 @@ The rules are the owner's and stand in `design.md`, "Core mechanics" and "Heroes
 
 1. **Idea.** How its faction fights (`corpus/cards-in-our-words.md`, section 5). An enemy family is designed as one group, with a distinct identity and synergies (owner).
 2. **Look at the games:** `python3 tools/ask.py faction <name>`. It shows the characters, enemy groups, items and cards most like the faction. Then the questions for a hero, a family or an item, as the table in `corpus/asking.md` says. `corpus/how-these-games-work.md` gives the general idea.
-3. **Abilities or item effect** from real Three Bases cards that players put together (`threes`, `pairs`, `around`; `corpus/asking-the-library.md`; groups already found are in `corpus/example-cards.md`). An idea without a card is said to be Claude's. For each ability, ask the rank games how they do it with ranks (`find`, `like`, `price`, `counters`), and take from at least two of them, not only Darkest Dungeon. Check each against the rules for abilities in `design.md`. The names come last, from the theme.
+3. **Abilities or item effect,** from both libraries. The rank games show an ability with its ranks (`find`, `like`, `price`, `counters`): take from at least two of them, not only Darkest Dungeon. Three Bases shows, mostly with cards, which things belong together (`threes`, `pairs`, `around`; `corpus/asking-the-library.md`; groups already found are in `corpus/example-cards.md`). An idea that is in neither is said to be Claude's. Check each against the rules for abilities in `design.md`. An item only raises numbers or answers a moment of the fight. The names come last, from the theme.
 4. **Playtest,** below.
 5. **The owner sees** the whole family, the hero or the items at once, a line for each ability, and decides. Ranks are shown as `_* | **__`: heroes left, enemies right, both fronts at the bar; the user's side shows from where, the other side whom it reaches. Beside each ability: the card and the games it comes from.
 
-What he accepts goes into `heroes.md`, `enemies.md` or `items.md`. Each ability or item is a line starting with "- ", and under it a line `from: cards: <card> (<game>); games: <game>: <who> / <name>, <game>: <who> / <name>`: the cards and the abilities of at least two rank games it comes from. The commit is refused without it, and when the cards of one character are not played together in real decks (`tools/check_sources.py`).
+What he accepts goes into `heroes.md`, `enemies.md` or `items.md`. Each ability or item is a line starting with "- ", and under it a line `from: three bases: <name> (<game>); rank games: <game>: <who> / <name>, <game>: <who> / <name>`: at least one thing of Three Bases and abilities of at least two rank games. The commit is refused without it, and when what one character takes from Three Bases is not played together in real decks (`tools/check_sources.py`).
 
 ## Playtest
 
-First by the computer (`tools/playtest.py`), then by the owner with the child, which alone decides whether it is fun. The program plays whole fights on the rules of `design.md`, a good player against a random one, and shows:
+First by the computer (`tools/playtest.py`), then by the owner with the child, which alone decides whether it is fun. Write the heroes, enemies and items into `tools/units.txt` (`python3 tools/playtest.py words` says how) and ask:
 
-- abilities almost never used, or used nearly always;
-- places that do not matter;
-- a hero, enemy or item that changes nothing about how the fight is played;
-- fights where thinking does not pay: the good player does about as well as the random one.
+| Question | Ask | Good sign |
+|---|---|---|
+| Is anything there twice? | `same` | No ability repeats in the game, no role in a family |
+| Is the family a team? | `family <faction>` | Heroes win clearly less against the team than against each enemy for itself |
+| Does it still work with one kind missing? | the same | The rows "fights without ..." do not fall apart |
+| Does each enemy add something? | the same | "only a plain hit" makes it clearly easier |
+| Does each ability of a hero matter? | `hero <name>` | Each is used, and missed when taken away |
+| Does an item change how one plays? | `item <name>` | The turns are played differently, not only won more |
+| Does thinking pay? | `family <faction>` | Heroes at random do much worse |
+| Which pairs and families are too strong or too weak? | no question | No column or row of only 0 or 100 |
 
-These are signs to look at, not laws. Starting health and damage are stand-ins until the ideas work.
+When everything is won or lost, first change life and damage: at 0 or 100 nothing else can be read. These are signs to look at, not laws.

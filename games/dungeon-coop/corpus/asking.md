@@ -46,7 +46,7 @@ One tool, `python3 tools/ask.py <question>`, for everything: the eight rank game
 - Look at several games: `--game br` and the like, when all answers are from Darkest Dungeon.
 - Take what a thing does to play, not its name or numbers. We have 2 hero ranks against 4: an ability reaching hero ranks 3 and 4 has to be thought again.
 - An ability stands alone (`../design.md`): of what `feeds` and `profits` show take marks and the like, never an ability that does nothing without another.
-- The abilities of one character come from cards really played together. The commit check asks the library itself; a card without a partner needs `; guess: <why>` at the end of its line.
+- What one character takes from Three Bases is really played together. The commit check asks the library itself; a thing without a partner needs `; guess: <why>` at the end of its line.
 - How to choose among chains of cards, and what the library cannot tell: `asking-the-library.md`.
 - If `faction` brings the wrong characters, correct the words in `factions-in-tags.tsv`.
 

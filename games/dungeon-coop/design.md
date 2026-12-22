@@ -10,7 +10,7 @@ Marks: **owner** = decided by the owner. **new** = suggestion, not decided. **op
 
 Read: `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 2, 3, 5, 7; `docs/proposals.md` "What Tower Builder taught"; `docs/sounds.md`; `tools/ui-design/README.md` (all).
 Researched: the rank games (`corpus/how-these-games-work.md`, `corpus/games/`). The setting: `corpus/byzantine-border.md`.
-Abilities: the Three Bases card library, asked with `tools/library.py`.
+Abilities: the rank games and the Three Bases library, asked with `tools/ask.py`.
 
 ## Setting (owner)
 
@@ -47,7 +47,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
 | Dynamics | open; found in the prototype. |
 | Kinds of fun | open |
 | Competence | open |
-| Autonomy | Which hero does what in a round, and which 3 items each wears. |
+| Autonomy | Which hero does what in a round, and which 3 items each has in his slots. |
 | Relatedness | Two humans can play the party together, deciding each turn. |
 | Mastery | open |
 | What would kill the fun | open |
@@ -64,14 +64,14 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - There is no stress mechanic.
    - In every round every character acts once, friendly and enemy. Nothing lets anyone act twice in a round; some abilities take a turn or a part of it away (stun, disable and the like), and enemies use them on the heroes in full: enemies are capable adversaries.
    - A fight is lost when both heroes have fallen.
-   - A group of 4 enemies is all of one faction.
+   - A group of 4 enemies is all of one faction. Not every kind of the family is in every fight, so each works with whichever of the others are there.
    - A hero has 3 abilities; an enemy has 1, 2 or at most 3 (owner). All are used on their turn. No character has passives.
-   - Items are the passives. They raise a hero's basic numbers, such as damage, or give extra properties ("being moved makes you hit"), and they play with every part of a battle. Each hero wears 3; items stay with the hero and are put on and taken off freely in town.
+   - Items are the passives. An item never gives an ability. It does one or both of: raise a hero's basic numbers (life, damage and the like), or answer a moment of the fight ("being moved makes you hit"). Items play with every part of a battle. Nothing is worn: each hero has 3 item slots in a bar at the bottom of the screen; items stay with the hero and are changed freely in town. The bar's details: later.
    - Characters stand in ranks, which are line positions, 1 being the front: 2 on the heroes' side, 4 on the enemies' side, and a fight starts with all 4 enemy places filled. Every ability, of heroes and enemies, is tied to ranks both ways, as in Darkest Dungeon: FROM which ranks it can be used, and TO which ranks it reaches (of the other side, or of its own when it helps).
    - On its turn a hero or an enemy either uses an ability or moves to any rank of its side; moving takes the turn. An enemy moves to improve its position.
    - Moving into a taken place swaps the two who stand there.
    - When someone falls, those behind step forward by themselves.
-   - What an enemy does is decided at its turn, from its group's strategy and the situation then. It is not shown beforehand.
+   - The enemies play as a team: at its turn an enemy does what is best for its whole group, counting on what the others can do after it. It is not shown beforehand.
    - Order in a round: every hero and enemy has an Alert, a basic number like health or damage, not one of its abilities. The highest acts first. Equal: the heroes before the enemies; still equal: the one nearer the front of its line.
    - Some abilities change ranks, of their own team (heroes or enemies) or of the opposite one. An ability can combine an action with changing ranks.
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
@@ -107,7 +107,7 @@ None yet.
 
 ## Heroes, enemies and items
 
-None accepted yet; the characters in `tools/playtest.py` are only trials. The way they are made: `unit-design.md`.
+None accepted yet; the characters in `tools/units.txt` are only trials. The way they are made: `unit-design.md`.
 
 Rules for abilities (owner, agreed); 1, 2 and 6 are for a character with more than one:
 1. They do different kinds of things (for example not all heal, not all strike).
@@ -116,7 +116,9 @@ Rules for abilities (owner, agreed); 1, 2 and 6 are for a character with more th
 4. An ability stands alone: it always does the same thing, and does not depend on the state of others (who is stronger, hurt or fallen). Marks as in Darkest Dungeon are fine: one ability marks, another hits the marked harder.
 5. Stay close to the mechanics of Darkest Dungeon and games like it.
 6. No strong and weak version: each ability is the useful one in a different situation.
-7. The mechanics come first, from the card library and the rank games. The theme only gives the abilities their names; it is never the source of a mechanic.
+7. The mechanics come first, from the Three Bases library and the rank games. The theme only gives the abilities their names; it is never the source of a mechanic.
+8. No ability is there twice in the whole game, among heroes and enemies together.
+9. In a family no two enemies have the same role.
 
 ## Factions (owner)
 

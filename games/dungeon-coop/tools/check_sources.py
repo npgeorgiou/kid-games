@@ -2,10 +2,10 @@
 """Every ability and item in heroes.md, enemies.md and items.md names what it comes from, and what it names exists.
 
 Under each line that starts with "- " (an ability or an item) stands a line like
-  from: cards: Daemonic Lure (duelyst), Gnasher (duelyst); games: iratus: Hammerer / Ability 1, darkest_dungeon: Bounty Hunter / Come Hither
-At least one card of the library and abilities or items of at least two rank games. Find them with tools/ask.py.
-The cards of one character (the lines under one heading) must really be played together: each with another of its cards in at least 3 real decks,
-as the library's own question same_decks says. A card without a partner is allowed only with a reason, at the end of the line: "; guess: <why it fits>". Items stand alone.
+  from: three bases: Daemonic Lure (duelyst), Gnasher (duelyst); rank games: iratus: Hammerer / Ability 1, darkest_dungeon: Bounty Hunter / Come Hither
+At least one thing of the Three Bases library (mostly cards, some units) and abilities or items of at least two rank games. Find them with tools/ask.py.
+What one character takes from Three Bases (the lines under one heading) must really be played together: each with another of them in at least 3 real decks,
+as the library's own question same_decks says. One without a partner is allowed only with a reason, at the end of the line: "; guess: <why it fits>". Items stand alone.
 Run by the commit check when one of the three files changes. No argument: checks the files here.
 """
 import collections, itertools, os, re, sqlite3, subprocess, sys
@@ -21,7 +21,7 @@ def known_things():
 
 def known_cards():
     db = os.path.join(os.environ.get('THREE_BASES', os.path.join(GAME, '..', '..', '..', 'three-bases')), 'library', 'cards_db', 'cards.sqlite')
-    if not os.path.exists(db): sys.exit('the card library is not here: run python3 tools/library.py proven once, it fetches it')
+    if not os.path.exists(db): sys.exit('the Three Bases library is not here: run python3 tools/library.py proven once, it fetches it')
     return {(g, n.lower()) for g, n in sqlite3.connect(db).execute('select game, name from card')}
 
 def problems(name, text, things, cards):
@@ -29,10 +29,10 @@ def problems(name, text, things, cards):
     for i, l in enumerate(lines):
         if not l.startswith('- '): continue
         what, src = f'{name} line {i + 1}, {l[2:50]}', lines[i + 1].strip() if i + 1 < len(lines) else ''
-        m = re.match(r'from: cards: (.+?); games: (.+?)(?:; guess: (.+))?$', src)
-        if not m: out.append(f'{what}: no line "from: cards: ...; games: ..." under it'); continue
+        m = re.match(r'from: three bases: (.+?); rank games: (.+?)(?:; guess: (.+))?$', src)
+        if not m: out.append(f'{what}: no line "from: three bases: ...; rank games: ..." under it'); continue
         for n, g in re.findall(r'\s*(.+?) \((\w+)\)(?:,|$)', m.group(1)) or [(m.group(1), '?')]:
-            if (g, n.lower()) not in cards: out.append(f'{what}: no card "{n}" of {g} in the library')
+            if (g, n.lower()) not in cards: out.append(f'{what}: no "{n}" of {g} in the Three Bases library')
         used = set()
         for part in re.split(r', (?=\w+: )', m.group(2)):
             p = re.match(r'(\w+): (.+?) / (.+)$', part)
@@ -45,7 +45,7 @@ def lonely(name, text):  # cards that no other card of the same character is pla
     who, cards = '', collections.defaultdict(dict)
     for l in text.splitlines():
         if l.startswith('#'): who = l.strip('# ')
-        m = re.match(r'\s*from: cards: (.+?); games: .+?(; guess: .+)?$', l)
+        m = re.match(r'\s*from: three bases: (.+?); rank games: .+?(; guess: .+)?$', l)
         if m:
             for n, g in re.findall(r'\s*(.+?) \((\w+)\)(?:,|$)', m.group(1)): cards[who][n, g] = bool(m.group(2)) or cards[who].get((n, g), False)
     out = []
@@ -56,7 +56,7 @@ def lonely(name, text):  # cards that no other card of the same character is pla
             for a, b in itertools.combinations(mine, 2):
                 m = re.search(r'all 2 in (\d+) decks', subprocess.run([sys.executable, os.path.join(lists.HERE, 'library.py'), 'same_decks', a, b, '--game', g], capture_output=True, text=True).stdout)
                 if m and int(m.group(1)) >= 3: ok |= {a, b}
-            out += [f'{name}, {who}: "{n}" ({g}) is in no 3 decks with another card of this character; choose with ask.py threes or around, or end the line with "; guess: <why>"' for n in mine if n not in ok and not cs[n, g]]
+            out += [f'{name}, {who}: "{n}" ({g}) is in no 3 decks with anything else this character takes from Three Bases; choose with ask.py threes or around, or end the line with "; guess: <why>"' for n in mine if n not in ok and not cs[n, g]]
     return out
 
 def check(texts):  # {file name: text}

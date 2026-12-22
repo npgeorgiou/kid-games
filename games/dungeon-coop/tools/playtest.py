@@ -1,201 +1,275 @@
 #!/usr/bin/env python3
-"""Plays whole fights by the rules of ../design.md, a thinking player against a random one.
+"""Plays whole fights by the rules of ../design.md with the heroes, enemies and items of units.txt. The fights run in fight.c (needs gcc).
 
-  python3 tools/playtest.py            everything
-  python3 tools/playtest.py quick      wins and hearts only
-  python3 tools/playtest.py watch N    one fight of the thinking player, move by move
+  python3 tools/playtest.py                      every pair of heroes against every family: who wins how often
+  python3 tools/playtest.py family <faction>     one family: does it play as a team, what does each enemy and each missing enemy change
+  python3 tools/playtest.py hero <name>          one hero: which abilities matter, with which friends, stuck when alone?
+  python3 tools/playtest.py item <name>          what an item changes, hero by hero
+  python3 tools/playtest.py same                 abilities that do the same thing (whole game), jobs that repeat (one family)
+  python3 tools/playtest.py watch <faction> [N]  one fight, move by move
+  python3 tools/playtest.py words                how to write units.txt
+  python3 tools/playtest.py test                 the rules of the fight still hold
+  --heroes A,B   only this pair      --wear "A: item, item"   what a hero has in his slots (repeat for the other)
 
-1. A side is a list of characters, front first; whoever falls leaves the list, so those behind step forward.
-2. An ability says from which ranks it works, on which ranks, and what it does (functions in ABILITIES).
-3. An enemy takes the action that leaves its side best off at once; the thinking player tries his next
-   LOOK actions with every enemy answer between them (plain look-ahead search).
+Players: "team" plans its next actions with its whole side and the answers of the other; "alone" takes what is best for this one action; "random".
 """
-import sys, random, itertools
-from collections import Counter
-from multiprocessing import Pool
+import collections, itertools, os, re, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 
-LOOK = 3
-MAX_ROUNDS = 25
-KIND, LIFE, FLAMES, NEXT, ACTED = range(5)   # NEXT: how much stronger or weaker its hits are this round
+HERE = os.path.dirname(os.path.abspath(__file__)); UNITS, SOURCE = os.path.join(HERE, 'units.txt'), os.path.join(HERE, 'fight.c')
+TEAM, ALONE, RANDOM = 6, 1, 0   # how many actions ahead a player looks
 
-# SECTION: EFFECTS -- what an ability does
-def hurt(side, c, n):
-    c[LIFE] -= n
-    if c[LIFE] <= 0: side.remove(c)
+WORDS = '''hero <name>: <faction>, life N, alert N            enemy <name>: <faction>, <its job in the family>, life N, alert N
+  <ability>: <from ranks> > <on whom>: <effect>, <effect>
+item <name>: <numbers>; <moment>: <effect>, <effect>; ...      never an ability
 
-def swap(side, a, b):
-    if a < len(side) and b < len(side): side[a], side[b] = side[b], side[a]
+On whom   foe 12 (one of ranks 1-2)  foe 12 all  foes  own 12 (one of its side, itself too)  friend 12 (not itself)  friends  team  me
+Before an effect, when it is not for the one chosen: me, friends, foes, front (the enemy in rank 1), other (in an item: who did it, or whom it was done to)
+Effects, n = how much, t = rounds
+  hit n   hit n marked m (m on a marked one)   hit n drain m (heals the hitter m)   heal n   burn n t   regen n t
+  strong n t (hits harder)   next n (only its next hit)   weak n t   hard n t (every hit on it smaller)   soft n t   block n (until used up)
+  mark t   stun   guard t (takes the hits of the friend)   taunt t   answer n t (whoever hits it is hurt)   root t   hide t   late t   soon t   save (survives one deadly hit)
+  cure (bad states off)   strip (good states off)   steal (good states taken over)   share (gives its own good states)
+  push n   pull n   shuffle   forward n   back n   trade (changes places with the friend)
+  summon <enemy>   eat n t (a friend falls; its life, and strong n t)   raise n (the last fallen friend, with n life)   pay n (hurts itself, never deadly)
+Item numbers   life n   alert n   damage n   armour n   burning n   healing n
+Item moments   start (of the fight)   round   moved   hit   hurt   kill   healed   help (used an ability on a friend)   friend hurt   friend falls   stunned'''
+VERBS = 'hit heal burn regen strong next weak hard soft mark stun guard taunt answer root hide block late soon save cure strip steal share push pull shuffle forward back trade summon eat raise pay'.split()
+WHO = {'': 0, 'me': 1, 'friends': 2, 'foes': 3, 'front': 4, 'other': 5}
+ON = {'foe': 0, 'own': 1, 'friend': 2, 'me': 3, 'foes': 4, 'friends': 5, 'team': 6}
+MOMENTS = ['start', 'round', 'moved', 'hit', 'hurt', 'kill', 'healed', 'help', 'friend hurt', 'friend falls', 'stunned', '-']
+NUMBERS = ['life', 'alert', 'damage', 'armour', 'burning', 'healing']
 
-def strike(me, foes, targets, n):
-    n = max(0, n + me[NEXT])
-    for c in targets: hurt(foes, c, n)
+# SECTION: UNITS -- units.txt read, checked and handed to fight.c
+class Unit:
+    def __init__(self, side, name, faction, job, life, alert): self.side, self.name, self.faction, self.job, self.life, self.alert, self.abilities = side, name, faction, job, life, alert, []
 
-def club(me, own, foes, t): strike(me, foes, [foes[t]], 3)
-def throw(me, own, foes, t):
-    c = foes[t]; swap(foes, t, len(foes) - 1); strike(me, foes, [c], 1)
-def rock(me, own, foes, t): strike(me, foes, [foes[t]], 3)
-def pot(me, own, foes, t): foes[t][FLAMES] += 2
-def pipe(me, own, foes, t):
-    for c in foes[:2]: c[FLAMES] += 2
-def smoke(me, own, foes, t):
-    for c in foes: c[NEXT] -= 1
+def mask(ranks): return sum(1 << int(r) - 1 for r in ranks)
+def effect(text, kinds, item=False):
+    w = text.split(); who = w.pop(0) if w[0] in WHO else ''; verb = w.pop(0) if w else ''
+    if verb not in VERBS: raise ValueError(f'no effect "{text}"')
+    if verb in ('summon',): return [WHO[who or 'me'], VERBS.index(verb), kinds.index(' '.join(w)), 0, 0]
+    extra = {}
+    for k in ('marked', 'drain'):
+        if k in w: i = w.index(k); extra[k] = int(w[i + 1]); del w[i:i + 2]
+    need = {'burn': 2, 'regen': 2, 'strong': 2, 'weak': 2, 'hard': 2, 'soft': 2, 'answer': 2, 'eat': 2, 'stun': 0, 'save': 0, 'cure': 0, 'strip': 0, 'steal': 0, 'share': 0, 'shuffle': 0, 'trade': 0}.get(verb, 1)
+    if len(w) != need: raise ValueError(f'"{text}": {verb} takes {need} numbers')
+    n = [int(x) for x in w] + [0, 0]
+    if verb == 'hit': n[1] = extra.get('marked', 0)
+    if verb == 'raise' or item and not who: who = 'me'
+    return [WHO[who], VERBS.index(verb), n[0], n[1], extra.get('drain', 0)]
 
-def drum(me, own, foes, t):
-    for c in own:
-        if c is not me: c[NEXT] += 1
-def cymbals(me, own, foes, t):
-    for c in foes: c[NEXT] -= 1
-def forward(me, own, foes, t):
-    c = own[t]; swap(own, t, t - 1); c[NEXT] += 2
-def lance(me, own, foes, t): strike(me, foes, [foes[t]], 2)
-def arrow(me, own, foes, t): strike(me, foes, [foes[t]], 2)
-def parting(me, own, foes, t):
-    r = own.index(me); swap(own, r, r + 1); strike(me, foes, foes[:1], 2)
-def sabre(me, own, foes, t): strike(me, foes, foes[:1], 3)
-def sweep(me, own, foes, t): strike(me, foes, foes[:2], 2)
-def charge(me, own, foes, t):
-    r = own.index(me); swap(own, r, r - 1); strike(me, foes, foes[:1], 2)
-def kick(me, own, foes, t):
-    c = foes[0]; swap(foes, 0, 1); strike(me, foes, [c], 2)
-def plain(me, own, foes, t): strike(me, foes, foes[:1], 1)
+def read(text):
+    units, items, lines = [], {}, [(i + 1, l) for i, l in enumerate(text.splitlines()) if l.strip() and not l.lstrip().startswith('#')]
+    for i, l in lines:
+        m = re.match(r'(hero|enemy) (.+?): (.+)$', l)
+        if m:
+            p = [x.strip() for x in m[3].split(',')]; num = {x.split()[0]: int(x.split()[1]) for x in p if re.match(r'(life|alert) \d+$', x)}; rest = [x for x in p if not re.match(r'(life|alert) \d+$', x)]
+            if len(num) != 2 or len(rest) != (1 if m[1] == 'hero' else 2): sys.exit(f'units.txt line {i}: {l}')
+            units.append(Unit(m[1], m[2], rest[0], rest[1] if m[1] == 'enemy' else '', num['life'], num['alert']))
+        elif l.startswith('  '): units[-1].abilities.append((i, l.strip()))
+    kinds = [u.name for u in units]
+    if len(set(kinds)) < len(kinds): sys.exit('units.txt: two units with one name')
+    for u in units:
+        out = []
+        for i, l in u.abilities:
+            m = re.match(r'(.+?): ([1-4]+) > (foes|friends|team|me|(?:foe|own|friend) [1-4]+(?: all)?): (.+)$', l)
+            if not m: sys.exit(f'units.txt line {i}: {l}')
+            on = m[3].split()
+            try: eff = [effect(e.strip(), kinds) for e in m[4].split(',')]
+            except ValueError as e: sys.exit(f'units.txt line {i}: {e}')
+            if len(eff) > 6: sys.exit(f'units.txt line {i}: more than 6 effects')
+            out.append(dict(name=m[1], start=m[2], on=on, text=m[4], eff=eff))
+        most = 3
+        if not 1 <= len(out) <= most or u.side == 'hero' and len(out) != 3: sys.exit(f'units.txt: {u.name} has {len(out)} abilities')
+        u.abilities = out
+    for i, l in lines:
+        m = re.match(r'item (.+?): (.+)$', l)
+        if not m: continue
+        stats, hooks = [0] * len(NUMBERS), [[] for _ in MOMENTS]
+        for part in m[2].split(';'):
+            part = part.strip(); h = re.match(r'(' + '|'.join(MOMENTS[:-1]) + r'): (.+)$', part)
+            try:
+                if h: hooks[MOMENTS.index(h[1])] += [effect(e.strip(), kinds, True) for e in h[2].split(',')]
+                else:
+                    for x in part.split(','): k, n = x.split(); stats[NUMBERS.index(k)] += int(n)
+            except ValueError as e: sys.exit(f'units.txt line {i}: {e}')
+        if max(map(len, hooks)) > 3: sys.exit(f'units.txt line {i}: more than 3 effects at one moment')
+        items[m[1]] = (stats, hooks, m[2])
+    return units, items
 
-# SECTION: CHARACTERS -- ranks count from 0 here, from 1 in the docs
-ALL, FRIEND = 'all', 'friend'
-# ability: (name, does, from ranks, on ranks of the other side: one of them, or ALL when there is nobody to choose, or FRIEND: one of its own behind rank 1)
-def kinds():
-    return {
-    'Digenes':      dict(life=12, alert=5, abilities=[('club', club, (0,), (0, 1)), ('throw', throw, (0,), (0, 1)), ('rock', rock, (1,), (1, 2, 3))]),
-    'Kallinikos':   dict(life=9, alert=7, abilities=[('fire pot', pot, (1,), (1, 2, 3)), ('fire pipe', pipe, (0,), ALL), ('smoke', smoke, (0, 1), ALL)]),
-    'drummer':      dict(life=4, alert=8, abilities=[('drum', drum, (2, 3), ALL), ('cymbals', cymbals, (0, 1, 2, 3), ALL)]),
-    'emir':         dict(life=6, alert=6, abilities=[('forward', forward, (0, 1, 2, 3), FRIEND), ('lance', lance, (0, 1), (0, 1))]),
-    'archer':       dict(life=4, alert=4, abilities=[('arrow', arrow, (2, 3), (0, 1)), ('parting shot', parting, (0, 1), ALL)]),
-    'ghulam':       dict(life=5, alert=3, abilities=[('sabre', sabre, (0, 1), ALL), ('sweep', sweep, (0,), ALL)]),
-    'camel driver': dict(life=5, alert=2, abilities=[('charge', charge, (1, 2, 3), ALL), ('kick', kick, (0, 1), ALL)]),
-    }
-KINDS = kinds()
-HEROES = ['Digenes', 'Kallinikos']
-FAMILY = ['drummer', 'emir', 'archer', 'ghulam', 'camel driver']
-def new(kind): return [kind, KINDS[kind]['life'], 0, 0, 0]
+# SECTION: FIGHTS -- jobs for fight.c and what comes back
+class Table:
+    def __init__(self, text):
+        self.units, self.items = read(text); self.id = {u.name: i for i, u in enumerate(self.units)}; self.item = {n: i for i, n in enumerate(self.items)}
+        o = []
+        for i, u in enumerate(self.units):
+            o.append(f'U {i} {u.life} {u.alert} {len(u.abilities)} ' + u.name.replace(' ', '_'))
+            for a in u.abilities: o.append(' '.join(map(str, [mask(a['start']), ON[a['on'][0]], mask(a['on'][1]) if len(a['on']) > 1 else 15, int('all' in a['on']), len(a['eff'])] + [x for e in a['eff'] for x in e])))
+        for n, (stats, hooks, _) in self.items.items():
+            o.append(f'I {self.item[n]} ' + ' '.join(map(str, stats)) + ' ' + ' '.join(' '.join(map(str, [len(h)] + [x for e in h for x in e])) for h in hooks))
+        self.head = '\n'.join(o) + '\n'
+        self.exe = os.path.join(tempfile.gettempdir(), 'dungeon-coop-fight')
+        if not os.path.exists(self.exe) or os.path.getmtime(self.exe) < os.path.getmtime(SOURCE): subprocess.run(['gcc', '-O3', '-march=native', '-w', '-o', self.exe, SOURCE], check=True)
+    def heroes(self): return [u for u in self.units if u.side == 'hero']
+    def family(self, f): return [u for u in self.units if u.side == 'enemy' and u.faction == f]
+    def families(self): return list(dict.fromkeys(u.faction for u in self.units if u.side == 'enemy'))
+    def job(self, heroes, group, hero=TEAM, enemy=TEAM, wear={}, seed=0, without=None, plain=None, tell=0, script=()):
+        ban = (self.id[without[0]], [a['name'] for a in self.units[self.id[without[0]]].abilities].index(without[1])) if without else (-1, -1)
+        h = ' '.join(f'{self.id[n]} {len(wear.get(n, []))} ' + ' '.join(str(self.item[i]) for i in wear.get(n, [])) for n in heroes)
+        return f'F {tell} {hero} {enemy} {seed} {ban[0]} {ban[1]} {self.id[plain] if plain else -1} {len(heroes)} {h} {len(group)} ' + ' '.join(str(self.id[g]) for g in group) + f' {len(script)} ' + ' '.join(f'{a} {b}' for a, b in script)
+    def run(self, jobs):
+        cut = [jobs[i::os.cpu_count() or 1] for i in range(os.cpu_count() or 1)]; n = len(cut)
+        def go(js): return subprocess.run([self.exe], input=self.head + '\n'.join(js), capture_output=True, text=True, check=True).stdout.splitlines() if js else []
+        with ThreadPoolExecutor(n) as pool: parts = list(pool.map(go, cut))
+        return [parts[i % n][i // n] for i in range(len(jobs))]
+    def groups(self, f, orders=6):
+        """Fights of a family: every 4 of its kinds, each in the orders where most of their abilities work."""
+        fam = [u.name for u in self.family(f)]; able = lambda n, r: sum(str(r) in a['start'] for a in self.units[self.id[n]].abilities) / len(self.units[self.id[n]].abilities)
+        out = []
+        for g in itertools.combinations(fam, 4) if len(fam) >= 4 else [tuple((fam * 4)[:4])]:
+            out += sorted(set(itertools.permutations(g)), key=lambda p: (-sum(able(n, r + 1) for r, n in enumerate(p)), p))[:orders]
+        return out
+    def sum(self, jobs): return Sum(self, self.run(jobs))
 
-# SECTION: RULES -- the round
-def options(me, own, foes):
-    r, out = own.index(me), []
-    for i, (_, does, frm, on) in enumerate(KINDS[me[KIND]]['abilities']):
-        if r not in frm: continue
-        if on == ALL: out.append((i, 0))
-        elif on == FRIEND: out += [(i, t) for t in range(1, len(own)) if own[t] is not me]
-        else: out += [(i, t) for t in on if t < len(foes)]
-    return out + [('move', to) for to in range(len(own)) if to != r]
+class Sum:
+    def __init__(self, t, lines):
+        rows = [l.split() for l in lines]; n = self.n = max(1, len(rows)); col = lambda i: sum(int(r[i]) for r in rows)
+        self.won, self.life, self.both, self.rounds = 100 * col(1) / n, col(2) / n, 100 * sum(r[3] == '2' for r in rows) / n, col(4) / n
+        self.idle, self.stunned = 100 * col(6) / max(1, col(5)), 100 * col(7) / max(1, col(5) + col(7)); self.used = collections.Counter()
+        for r in rows:
+            for x in r[8:]: k, a, q, c = map(int, x.split('.')); u = t.units[k]; self.used[u.name, u.abilities[a]['name'] if a < 4 and a < len(u.abilities) else {4: 'move', 5: 'nothing'}.get(a, 'plain hit'), q + 1] += c
+    def line(self, name): print(f'{name:44} heroes win {self.won:3.0f}%, both standing {self.both:3.0f}%, life left {self.life:4.1f}, rounds {self.rounds:4.1f}, turns lost to stun {self.stunned:2.0f}%, nothing to do {self.idle:2.0f}%  ({self.n} fights)', flush=True)
+    def habits(self, names):
+        for who in names:
+            by, ranks = collections.Counter(), collections.Counter()
+            for (w, a, r), n in self.used.items():
+                if w == who: by[a] += n; ranks[r] += n
+            s = sum(by.values())
+            if s: print(f'  {who:14}', ', '.join(f'{a} {100 * n / s:.0f}%' for a, n in by.most_common()), '| rank', ', '.join(f'{r}: {100 * n / s:.0f}%' for r, n in sorted(ranks.items())))
 
-def act(state, me, own, foes, o):
-    me[ACTED] = 1
-    if o is None: return
-    if o[0] == 'move': swap(own, own.index(me), o[1])
-    else: KINDS[me[KIND]]['abilities'][o[0]][1](me, own, foes, o[1])
+# SECTION: QUESTIONS -- what is asked on the command line
+def pairs(t, only): return [only] if only else [p for p in itertools.combinations([u.name for u in t.heroes()], 2)]
+def both_ways(p): return [p, p[::-1]]
+def best_order(t, ps, gs, **k):
+    """A pair starts in the order that suits it."""
+    out = []
+    for p in ps: a = [t.job(o, g, **k) for o in both_ways(p) for g in gs]; out.append(a)
+    return out
+def fights(t, ps, gs, **k): return t.sum([t.job(o, g, **k) for p in ps for o in both_ways(p) for g in gs])
 
-def next_up(state):
-    """Whose turn it is: highest Alert, heroes before enemies, front before back. Ends the round when all acted."""
-    while state[0] and state[1] and state[2] < MAX_ROUNDS:
-        best = None
-        for s in (0, 1):
-            for c in state[s]:
-                if not c[ACTED] and (best is None or KINDS[c[KIND]]['alert'] > KINDS[best[1][KIND]]['alert']): best = (s, c)
-        if best: return best
-        for s in (0, 1):
-            for c in list(state[s]):
-                if c[FLAMES]: n = c[FLAMES]; c[FLAMES] -= 1; hurt(state[s], c, n)
-            for c in state[s]: c[ACTED] = c[NEXT] = 0
-        state[2] += 1
-    return None
+def table(t, only, wear):
+    print('Heroes win, in percent, each side planning as a team:'); fs = t.families(); print(' ' * 30 + ' '.join(f'{f[:9]:>9}' for f in fs))
+    for p in pairs(t, only): print(f'{" + ".join(p):30}' + ' '.join(f'{fights(t, [p], t.groups(f, 2), wear=wear).won:9.0f}' for f in fs), flush=True)
 
-def copy(state): return [[c[:] for c in state[0]], [c[:] for c in state[1]], state[2]]
+def family(t, f, only, wear):
+    ps, gs, names = pairs(t, only), t.groups(f), [u.name for u in t.family(f)]
+    if len(ps) > 6: ps = ps[::len(ps) // 6][:6]
+    a = fights(t, ps, gs, wear=wear); a.line('the family plays as a team'); fights(t, ps, gs, enemy=ALONE, wear=wear).line('each enemy for itself'); fights(t, ps, gs, hero=RANDOM, wear=wear).line('heroes play at random'); a.habits(names)
+    for x in names:
+        w = [g for g in gs if x in g]; fights(t, ps, w, wear=wear).line(f'fights with {x}'); fights(t, ps, w, plain=x, wear=wear).line(f'  the same, {x} has only a plain hit')
+        o = [g for g in gs if x not in g]
+        if o: fights(t, ps, o, wear=wear).line(f'fights without {x}')
 
-def useful(c, r): return any(r in a[2] for a in KINDS[c[KIND]]['abilities'][:1])
-def worth(side):
-    """How well off a side is: bodies, life, hits to come made stronger, standing where the first ability works; flames count against it."""
-    return sum(3 + c[LIFE] + (0 if c[ACTED] or c[KIND] == 'Kallinikos' else max(c[NEXT], -3)) * .9 + useful(c, r) * .8 - min(c[LIFE] + 1, c[FLAMES] * (c[FLAMES] + 1) / 2) * .8 for r, c in enumerate(side))
-def score(state):
-    if not state[0]: return -1000 + state[2]
-    if not state[1]: return 1000 + sum(c[LIFE] for c in state[0]) + 4 * len(state[0]) - state[2]
-    return 1.6 * worth(state[0]) - worth(state[1])
+def hero(t, h, wear):
+    gs = [g for f in t.families() for g in t.groups(f, 1)]; ps = [p for p in pairs(t, None) if h in p]; a = fights(t, ps, gs, wear=wear); a.line(h); a.habits([h])
+    for x in t.units[t.id[h]].abilities: fights(t, ps, gs, without=(h, x['name']), wear=wear).line(f'  without {x["name"]}')
+    for p in ps: fights(t, [p], gs, wear=wear).line('  ' + ' + '.join(p))
+    if not any('1' in x['start'] for x in t.units[t.id[h]].abilities): print(f'  ALONE: when the friend falls {h} stands in rank 1 and can do nothing')
 
-def enemy_turn(state, me):
-    i, best, pick = state[1].index(me), None, None
-    for o in options(me, state[1], state[0]):
-        t = copy(state); act(t, t[1][i], t[1], t[0], o)
-        v = -1000 if not t[0] else 1.6 * worth(t[0]) - worth(t[1])
-        if best is None or v < best: best, pick = v, o
-    act(state, me, state[1], state[0], pick)
-    return pick
+def item(t, i, wear):
+    gs = [g for f in t.families() for g in t.groups(f, 1)]; print(f'{i}: {t.items[i][2]}')
+    for h in [u.name for u in t.heroes()]:
+        ps = [p for p in pairs(t, None) if h in p][:4]; a, b = fights(t, ps, gs, wear=wear), fights(t, ps, gs, wear={**wear, h: wear.get(h, []) + [i]})
+        x, y = (collections.Counter() for _ in 'ab')
+        for s, c in ((a, x), (b, y)):
+            for (w, n, r), k in s.used.items():
+                if w == h: c[n] += k
+        change = sum(abs(x[n] / max(1, sum(x.values())) - y[n] / max(1, sum(y.values()))) for n in x | y) * 50
+        print(f'  {h:14} heroes win {a.won:3.0f}% -> {b.won:3.0f}%, life left {a.life:4.1f} -> {b.life:4.1f}, plays differently in {change:.0f}% of the turns')
 
-def to_hero(state):
-    while (up := next_up(state)) and up[0] == 1: enemy_turn(state, up[1])
-    return up and up[1]
+def same(t):
+    """In essence the same: the same things done to the same side, however strong and from whatever ranks."""
+    by, found = collections.defaultdict(list), 0
+    for u in t.units:
+        for a in u.abilities:
+            side = {'foe': 'foe', 'foes': 'foe', 'me': 'me'}.get(a['on'][0], 'own'); many = 'all' in a['on'] or a['on'][0] in ('foes', 'friends', 'team')
+            by[side, many, tuple(sorted({(e[0], e[1], bool(e[3]) and VERBS[e[1]] == 'hit', bool(e[4])) for e in a['eff']}))].append(f'{u.name} / {a["name"]} ({a["text"]})')
+    for v in by.values():
+        if len(v) > 1: found += 1; print('SAME ABILITY  ' + '  =  '.join(v))
+    for f in t.families():
+        jobs = collections.defaultdict(list)
+        for u in t.family(f): jobs[u.job].append(u.name)
+        for j, v in jobs.items():
+            if len(v) > 1: found += 1; print(f'SAME JOB in {f}, {j}: ' + ', '.join(v))
+    print('PASS nothing repeats' if not found else f'{found} repeats'); return found
 
-def think(state, me, look):
-    i, best, pick = state[0].index(me), None, None
-    for o in options(me, state[0], state[1]):
-        t = copy(state); act(t, t[0][i], t[0], t[1], o)
-        up = to_hero(t)
-        v = think(t, up, look - 1)[0] if up and look > 1 else score(t)
-        if best is None or v > best: best, pick = v, o
-    return (score(state) if best is None else best), pick
+def watch(t, f, n, only, wear):
+    p = pairs(t, only)[0]; gs = t.groups(f); print(subprocess.run([t.exe], input=t.head + t.job(p, gs[n % len(gs)], wear=wear, tell=1), capture_output=True, text=True).stdout.rsplit('\nR ', 1)[0])
 
-# SECTION: FIGHTS
-def fight(group, heroes, player, seed=0, tell=None):
-    rnd = random.Random(seed)
-    state, used = [[new(h) for h in heroes], [new(e) for e in group], 1], Counter()
-    def show(): return ' '.join(f'{c[KIND]}{c[LIFE]}' + f'{c[NEXT]:+}' * bool(c[NEXT]) + '^' * c[FLAMES] for c in reversed(state[0])) + '  |  ' + ' '.join(f'{c[KIND]}{c[LIFE]}' + f'{c[NEXT]:+}' * bool(c[NEXT]) + '^' * c[FLAMES] for c in state[1])
-    while up := next_up(state):
-        s, me = up; rank = state[s].index(me) + 1
-        if s: o = enemy_turn(state, me)
-        else:
-            o = rnd.choice(options(me, *state[:2]) or [None]) if player == 'random' else think(state, me, LOOK)[1]
-            act(state, me, state[0], state[1], o)
-        name = 'nothing' if o is None else 'move' if o[0] == 'move' else KINDS[me[KIND]]['abilities'][o[0]][0]
-        used[me[KIND], name, rank] += 1
-        if tell: tell(f'{state[2]:2} {me[KIND]:13} {name:9} {"" if o is None else o[1] + 1}   {show()}')
-    return bool(state[0]) and not state[1], sum(c[LIFE] for c in state[0]), len(state[0]), state[2], used
+# SECTION: TEST -- one small fight per rule: what is written, what is done, how the fight stands afterwards
+def test():
+    T = '''hero A: X, life 9, alert 9
+  a: 1234 > foe 1234: %s
+  b: 1234 > %s
+  c: 1234 > me: %s
+hero B: X, life 9, alert 1
+  a: 1234 > foe 1234: hit 1
+  b: 2 > foe 1: hit 1
+  c: 1 > me: block 1
+enemy e1: X, one, life 5, alert 5
+  x: 1234 > foe 12: hit 2
+enemy e2: X, two, life 5, alert 4
+  x: 1234 > foe 12: hit 1
+enemy e3: X, three, life 5, alert 3
+  x: 1234 > friends: strong 1 1
+enemy e4: X, four, life 5, alert 2
+  x: 1234 > foe 12: hit 1
+item I: %s
+'''
+    C = [  # what it checks, ability a, ability b, ability c, item, actions (ability or -1 move, rank from 0), expected end
+        ('hit, and the others step forward', 'hit 5', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e2:5 e3:5 e4:5'),
+        ('a push swaps the two', 'push 3, hit 1', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e4:5 e2:5 e3:5 e1:4'),
+        ('moving swaps', 'hit 1', 'me: block 1', 'block 1', 'life 0', [(-1, 1)], 'A:9 B:9 | e1:5 e2:5 e3:5 e4:5'),
+        ('mark, then more on a marked one', 'mark 2, hit 1 marked 4', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e1:1,mark1/2 e2:5 e3:5 e4:5'),
+        ('a stunned enemy loses its turn', 'stun', 'me: block 1', 'block 1', 'life 0', [(0, 0), (0, 0)], 'B:9 A:8 | e1:5 e2:5 e3:5 e4:5'),
+        ('block takes the hit first', 'hit 1', 'me: block 1', 'block 3', 'life 0', [(2, 0), (0, 0)], 'B:9 A:9,block1 | e1:5 e2:5 e3:5 e4:5'),
+        ('the guard takes the hit of his friend', 'hit 1', 'friend 12: guard 1', 'block 1', 'life 0', [(1, 1), (0, 1)], 'B:9,guard1/1 A:7 | e1:5 e2:5 e3:5 e4:5'),
+        ('who hits an answering one is hurt', 'hit 1', 'me: block 1', 'answer 2 1', 'life 0', [(2, 0), (0, 0)], 'B:9 A:7,answer2/1 | e1:3 e2:5 e3:5 e4:5'),
+        ('strong enemies hit harder this round', 'hit 1', 'me: block 1', 'block 1', 'life 0', [(0, 3), (0, 0), (0, 0), (0, 0), (0, 0)], 'B:9 A:4 | e1:5,strong1/1 e2:5,strong1/1 e3:5 e4:4,strong1/1'),
+        ('burning hurts at the end of the round', 'burn 2 2', 'me: block 1', 'block 1', 'life 0', [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (2, 0)], 'B:9 A:4,block1 | e1:2,burn2/1 e2:5 e3:5 e4:5'),
+        ('an item: being moved hits the front enemy', 'hit 1', 'me: block 1', 'block 1', 'moved: front hit 1', [(-1, 1)], 'A:9 B:9 | e1:4 e2:5 e3:5 e4:5'),
+        ('an item: numbers', 'hit 1', 'me: block 1', 'block 1', 'life 2, damage 1', [(0, 0)], 'B:9 A:11 | e1:3 e2:5 e3:5 e4:5'),
+        ('an item: whoever hurts me is hurt', 'hit 1', 'me: block 1', 'block 1', 'hurt: other hit 1', [(2, 0), (0, 0)], 'B:9 A:8 | e1:4 e2:5 e3:5 e4:5'),
+        ('eating a friend is for enemies and heroes alike', 'hit 1', 'friend 2: eat 1 2', 'block 1', 'life 0', [(1, 1)], 'A:9,strong1/2 | e1:5 e2:5 e3:5 e4:5'),
+    ]
+    bad = 0
+    for what, a, b, c, it, script, want in C:
+        t = Table(T % (a, b, c, it)); out = subprocess.run([t.exe], input=t.head + t.job(('A', 'B'), ('e1', 'e2', 'e3', 'e4'), wear={'A': ['I']}, tell=1, script=script), capture_output=True, text=True).stdout
+        got = out.strip().splitlines()[-2]; got = ' '.join(got[got.index('B:') if got.find('B:') >= 0 and got.find('B:') < (got.find('A:') if got.find('A:') >= 0 else 999) else got.index('A:'):].split())
+        if got != want: bad += 1; print(f'FAIL {what}\n  should be {want}\n  is        {got}')
+    # a team sees what one alone does not: marking pays only through the friend's later shot
+    t = Table('hero A: X, life 12, alert 1\n  a: 12 > foe 1: hit 1\n  b: 12 > me: block 1\n  c: 1 > foe 1: hit 1\nhero B: X, life 12, alert 1\n  a: 12 > foe 1: hit 1\n  b: 12 > me: block 1\n  c: 1 > foe 1: hit 1\n'
+              'enemy marker: X, marker, life 6, alert 9\n  mark: 1234 > foe 12: mark 1\n  poke: 1234 > foe 12: hit 2\nenemy shooter: X, shooter, life 6, alert 8\n  shot: 1234 > foe 12: hit 1 marked 6\n')
+    s = {e: t.sum([t.job(('A', 'B'), ('marker', 'shooter'), enemy=e)]).used for e in (TEAM, ALONE)}
+    n = {e: sum(v for (w, a, r), v in s[e].items() if a == 'mark') for e in s}
+    if n[TEAM] < 1: bad += 1; print('FAIL a team marks for its shooter')
+    print('PASS the fight keeps its rules' if not bad else f'FAIL {bad}'); return bad
 
-GROUPS = [p for g in itertools.combinations(FAMILY, 4) for p in itertools.permutations(g)]
-def sensible(p): return sum(useful(new(k), r) for r, k in enumerate(p)) >= 3
-STARTS = [p for p in GROUPS if sensible(p)]
+def main(a):
+    only, wear = None, {}
+    while '--heroes' in a: i = a.index('--heroes'); only = tuple(x.strip() for x in a[i + 1].split(',')); del a[i:i + 2]
+    while '--wear' in a: i = a.index('--wear'); h, x = a[i + 1].split(':'); wear[h.strip()] = [y.strip() for y in x.split(',')]; del a[i:i + 2]
+    q = a[0] if a else 'all'
+    if q == 'words': return print(WORDS)
+    if q == 'test': return sys.exit(bool(test()))
+    if q not in ('all', 'family', 'hero', 'item', 'same', 'watch'): sys.exit(__doc__)
+    t = Table(open(UNITS, encoding='utf-8').read()); name = ' '.join(a[1:])
+    if q == 'all': table(t, only, wear); same(t)
+    elif q == 'same': same(t)
+    elif q == 'family': family(t, name, only, wear)
+    elif q == 'hero': hero(t, name, wear)
+    elif q == 'item': item(t, name, wear)
+    else: n = int(a.pop()) if a[-1].isdigit() else 0; watch(t, ' '.join(a[1:]), n, only, wear)
 
-def job(a):
-    group, heroes, player, seed, change = a
-    global KINDS
-    KINDS = kinds()
-    if change:
-        who, what = change
-        if what == 'plain': KINDS[who]['abilities'] = [('plain hit', plain, (0, 1, 2, 3), ALL)]
-        else: KINDS[who]['abilities'] = [x for x in KINDS[who]['abilities'] if x[0] != what]
-    return fight(group, heroes, player, seed)
-
-def play(pool, starts, player='think', heroes=HEROES, change=None, times=1):
-    r = pool.map(job, [(g, heroes, player, s, change) for g in starts for s in range(times)], chunksize=2)
-    used = sum((x[4] for x in r), Counter()); n = len(r)
-    return dict(won=100 * sum(x[0] for x in r) / n, life=sum(x[1] for x in r) / n, both=100 * sum(x[2] == 2 for x in r) / n, rounds=sum(x[3] for x in r) / n, used=used, n=n)
-def line(name, r): print(f'{name:46} won {r["won"]:3.0f}%  both standing {r["both"]:3.0f}%  hearts left {r["life"]:4.1f} of 21  rounds {r["rounds"]:4.1f}  ({r["n"]} fights)', flush=True)
-
-if __name__ == '__main__':
-    mode = sys.argv[1] if len(sys.argv) > 1 else 'all'
-    if mode == 'watch':
-        fight(STARTS[int(sys.argv[2])], HEROES, 'think', tell=print); sys.exit()
-    with Pool() as pool:
-        base = play(pool, STARTS); line('thinking player', base)
-        line('random player', play(pool, STARTS, 'random', times=20))
-        line('thinking, Kallinikos starts in front', play(pool, STARTS, heroes=HEROES[::-1]))
-        by = Counter()
-        for (who, what, rank), n in base['used'].items(): by[who, what] += n
-        for who in HEROES + FAMILY:
-            total = sum(n for (w, _), n in by.items() if w == who)
-            ranks = Counter()
-            for (w, _, r), n in base['used'].items():
-                if w == who: ranks[r] += n
-            print(f'  {who:13}', ', '.join(f'{a} {100 * n / total:.0f}%' for (w, a), n in by.most_common() if w == who), '| rank', ', '.join(f'{r}: {100 * n / total:.0f}%' for r, n in sorted(ranks.items())))
-        if mode == 'quick': sys.exit()
-        for h in HEROES:
-            for a in KINDS[h]['abilities']: line(f'without {h}: {a[0]}', play(pool, STARTS, change=(h, a[0])))
-        for e in FAMILY:
-            with_e = [g for g in STARTS if e in g]
-            line(f'groups with {e}', play(pool, with_e)); line(f'  the same, {e} only plain hits', play(pool, with_e, change=(e, 'plain')))
+if __name__ == '__main__': main(sys.argv[1:])

@@ -12,7 +12,7 @@ What is known, not what is decided. Read before designing; how things are made i
 | `factions-in-tags.tsv` | The 12 factions in the words of the lists, for `ask.py faction` |
 | `../tools/ask.py` | Asks the rank games and the card library, with short answers |
 | `fights-darkest-dungeon-2.tsv` | 310 real fights of Darkest Dungeon II, who stands in which rank |
-| `../tools/check_sources.py` | Refuses a hero, enemy or item that does not name its cards and rank games |
+| `../tools/check_sources.py` | Refuses a hero, enemy or item that does not name what it takes from Three Bases and the rank games |
 | `../tools/check_lists.py` | Checks the form of the lists and says how full each is |
 | `asking-the-library.md` | How to ask the Three Bases library for cards that work together |
 | `example-cards.md` | 20 groups of real cards that players put together |

@@ -1,0 +1,30 @@
+# The heroes, enemies and items that tools/playtest.py plays with. How to write one: python3 tools/playtest.py words
+# Only trials so far; the real ones come here as they are designed (../unit-design.md).
+
+hero Digenes: Collision, life 12, alert 5
+  club: 1 > foe 12: hit 3
+  throw: 1 > foe 12: push 3, hit 1
+  rock: 2 > foe 234: hit 3
+hero Kallinikos: Arcanists, life 9, alert 7
+  fire pot: 2 > foe 234: burn 1 3
+  fire pipe: 1 > foe 12 all: burn 1 2
+  smoke: 12 > foes: weak 1 1
+
+enemy drummer: Legion, drummer, life 4, alert 8
+  drum: 34 > friends: strong 1 1
+  cymbals: 1234 > foes: weak 1 1
+enemy emir: Legion, commander, life 6, alert 6
+  forward: 1234 > friend 234: pull 1, strong 2 1
+  lance: 12 > foe 12: hit 2
+enemy archer: Legion, shooter, life 4, alert 4
+  arrow: 34 > foe 12: hit 2
+  parting shot: 12 > foe 1: me back 1, hit 2
+enemy ghulam: Legion, sweeper, life 5, alert 3
+  sabre: 12 > foe 1: hit 3
+  sweep: 1 > foe 12 all: hit 2
+enemy camel driver: Legion, pusher, life 5, alert 2
+  charge: 234 > foe 1: me forward 1, hit 2
+  kick: 12 > foe 1: push 1, hit 2
+
+item stone belt: life 3
+item thorn belt: moved: front hit 1
