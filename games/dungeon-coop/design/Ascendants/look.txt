@@ -678,3 +678,11 @@ dd2 Abomination / Rage (Moribund) 12>e12: beast, needs stress: strong hit, more 
 dd2 Abomination / Maul (Fiend) 12>e12: beast: hit and strong bleed, stresses the user | damage 4-7; crit 5%; bleed 4; own stress +2
 (36 in all, games dd2: name one, as dd2:Abomination)
 
+$ show 'br:Levantine Commander'
+br Levantine Commander character: leads the line: makes its friends stronger from the back; cannot change rank by itself | life 35; speed 9; dodge 6; armour 15%
+br Levantine Commander / Leading Slash 1234>e123: hit | damage 7-15; hit chance 85%; crit 6%
+br Levantine Commander / Formations! 1234>a1234*: friends take smaller hits and act sooner as long as they stay in their present ranks; only in the preparation round | armour +10%; speed +4
+br Levantine Commander / Rallying Horn 34>a1234*: frightens; friends hit harder; also frightens the other side | friends damage +15%; stress +5, chance 70%
+br Levantine Commander / Conflicting Orders ?>?: ?
+br Levantine Commander / His Command passive: while it lives, its friends hit more surely and are harder to move | friends hit chance +10; friends resist being moved +20%
+
