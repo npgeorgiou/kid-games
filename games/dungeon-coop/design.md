@@ -9,7 +9,7 @@ Marks: **owner** = decided by the owner. **new** = suggestion, not decided. **op
 ## Sources
 
 Read: `docs/design-rules.md` (all); `docs/brief.txt` parts 1, 2, 3, 5, 7; `docs/proposals.md` "What Tower Builder taught"; `docs/sounds.md`; `tools/ui-design/README.md` (all).
-Researched: the similar games (`corpus/how-these-games-work.md`, `corpus/games/`). The setting: `corpus/byzantine-border.md`.
+Researched: the rank games (`corpus/how-these-games-work.md`, `corpus/games/`). The setting: `corpus/byzantine-border.md`.
 Abilities: the Three Bases card library, asked with `tools/library.py`.
 
 ## Setting (owner)
@@ -116,7 +116,7 @@ Rules for abilities (owner); 1, 2 and 6 are for a character with more than one:
 4. An ability stands alone: it always does the same thing, and does not depend on the state of others (who is stronger, hurt or fallen). Marks as in Darkest Dungeon are fine: one ability marks, another hits the marked harder.
 5. Stay close to the mechanics of Darkest Dungeon and games like it.
 6. No strong and weak version: each ability is the useful one in a different situation.
-7. The mechanics come first, from the card library and the similar games. The theme only gives the abilities their names; it is never the source of a mechanic.
+7. The mechanics come first, from the card library and the rank games. The theme only gives the abilities their names; it is never the source of a mechanic.
 
 ## Factions (owner)
 

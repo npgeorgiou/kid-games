@@ -12,10 +12,11 @@ Not built. The design is in `design.md` (Status: draft).
 |---|---|
 | `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |
 | `unit-design.md` | How heroes, enemy families and items are made |
-| `corpus/` | What the game is built from: the similar games in searchable lists, the Three Bases library, the setting; start at `corpus/README.md` |
+| `corpus/` | What the game is built from: the rank games in searchable lists, the Three Bases library, the setting; start at `corpus/README.md` |
 | `tools/library.py` | Asks the Three Bases library which real cards work together; use it as `corpus/asking-the-library.md` says |
 | `tools/playtest.py` | Plays whole fights by the rules and shows which abilities, ranks and characters matter; holds the characters being tested |
-| `tools/search.py` | One search over all the similar games and the Three Bases library |
+| `tools/search.py` | One search over all the rank games and the Three Bases library |
+| `tools/check_lists.py` | Checks the form of the game lists and says how full each is |
 | `tools/check_sources.py` | The commit check: every hero, enemy and item names its sources |
 | `WARNINGS.md` | Traps as instructions |
 
@@ -35,9 +36,9 @@ The open questions at the end of `design.md`, in the order they are asked.
 
 ## Task list
 
+- Finish the game lists in `corpus/games/` (`python3 tools/check_lists.py` says how full each is): collectors follow `corpus/games/BRIEF.md`, one per game or part; delete `BRIEF.md` when all are full.
 Read `design.md`, `corpus/README.md` and `unit-design.md`; the other corpus files when their subject comes up. Then:
 
 - Agree the rules for abilities with the owner.
-- Fill the gaps in `corpus/games/` (`python3 tools/search.py --games`): enemies of Darkest Dungeon II, cards of Across the Obelisk and Roguebook, minions of Iratus.
 - When he says so, by `unit-design.md`: one hero and one family from each of the 12 factions, and the items.
 - Fill the other open rows of `design.md`; send the owner a one-screen summary for review.

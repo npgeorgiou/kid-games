@@ -1,62 +1,66 @@
 #!/usr/bin/env python3
-"""One search over everything: the similar games (corpus/games/*.tsv) and the Three Bases card library, always both.
+"""One search over everything: the rank games (corpus/games/*.tsv, form in corpus/games/FORMAT.md) and the Three Bases card library, always both.
 
   python3 tools/search.py pull                         everything that pulls
   python3 tools/search.py push stun                    both in one thing
-  python3 tools/search.py mark --side enemy            hero, enemy, trinket ...
-  python3 tools/search.py heal --from 4 --on ally      usable from rank 4, on a friend (similar games only: cards have no ranks)
-  python3 tools/search.py treasure --kind room         kinds: ability passive character effect item room town run
-  python3 tools/search.py --kind town                  no word: all of a kind
-  python3 tools/search.py --games                      what is in the lists, and what is missing
-  --game iratus asks one game; --all shows every answer, not a few of each game
-"""
-import csv, glob, os, re, subprocess, sys
+  python3 tools/search.py mark --side enemy            player or enemy
+  python3 tools/search.py heal --from 4 --on ally      works from rank 4, on a friend; --on enemy:1, --on self, --on rank
+  python3 tools/search.py treasure --kind room         character ability passive effect item room town run
+  python3 tools/search.py --kind town --game iratus    no word: all of a kind
+  python3 tools/search.py --who "Bounty Hunter"        one character, everything it has
+  python3 tools/search.py --tags                       the words that find things by meaning
+  python3 tools/search.py --games                      how full each list is
+  --all shows every answer, not a few of each game; --full adds numbers and source
+A word that is a tag finds what has the tag; plain words (push, steal ...) and any other word are looked for in the text."""
+import collections, csv, glob, os, re, subprocess, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-LISTS = os.path.join(HERE, '..', 'corpus', 'games')
-WORDS = {  # plain word: how the games say it
-    'push': r'\bpush|knockback|knock back', 'pull': r'\bpull|\bdrags?\b', 'move': r'\bmoves?\b|forward|\bback \d|swap|dash|leap|shuffle|push|pull|knockback',
-    'swap': r'swap|changes? places|switch', 'shuffle': r'shuffle|random rank|random position', 'stun': r'stun|loses (the|its) next|skip|freez|snow', 'burn': r'burn|fire|flame|overburn',
-    'poison': r'poison|blight|shroom', 'bleed': r'bleed', 'mark': r'\bmark|combo|expose|curse|takes more|demonize|vulnerable', 'guard': r'guard|protects?|takes (the|its) hits', 'taunt': r'taunt|must hit|attacked more',
-    'shield': r'shield|block|\bward|shell|barrier', 'heal': r'heal|restor|cure', 'strength': r'strength|stronger|harder|\+\d+%? (dmg|attack)|spice', 'weaken': r'weak|-\d+%? dmg|hits? .*less|frost', 'hide': r'stealth|hid(e|es|den)\b',
-    'riposte': r'riposte|hits? back|teeth|thorns|counter-?attack', 'summon': r'summon|calls? |helper', 'revive': r'revive|brings? .*back|resurrect', 'eat': r'\beat|consume|devour|sacrifice', 'drain': r'drain|drinks? life|steals? (life|hp)|leech', 'steal': r'steal',
-    'fear': r'stress|frighten|terrif|demorali|calm', 'everyone': r'\ball\b|everyone|barrage|1234', 'shoot': r'ranged|shot|shoot', 'charge': r'charge|leap|dash|lunge|runs? ', 'trap': r'\btrap', 'body': r'corpse|\bbod(y|ies)', 'again': r'twice|again|once more|extra action|frenzy',
+HERE = os.path.dirname(os.path.abspath(__file__)); LISTS = os.path.join(HERE, '..', 'corpus', 'games')
+TAGGED = {  # plain word: the tags it stands for, any of them
+    'poison': 'blight', 'move': 'push pull swap shuffle move_ally step_forward step_back', 'step': 'step_forward step_back', 'charge': 'step_forward', 'retreat': 'step_back', 'hurt': 'hurt_condition', 'shield': 'block armour',
+    'strength': 'strengthen', 'grow': 'strengthen', 'weak': 'weaken', 'everyone': 'many', 'freeze': 'frost stun', 'root': 'hold', 'combo': 'uses_mark', 'again': 'extra_action', 'helper': 'summon', 'eat': 'eat_ally', 'survive': 'survive', 'faster': 'sooner', 'slower': 'later', 'ground': 'rank_effect', 'defence': 'block armour dodge',
 }
-LIBRARY = {'burn': 'burn', 'bleed': 'poison', 'shield': 'armor', 'riposte': 'thorns', 'hide': 'hide', 'shoot': None, 'body': None, 'trap': None, 'steal': None, 'taunt': 'guard', 'fear': None, 'charge': 'move', 'shuffle': 'move', 'swap': 'move'}
+LIBRARY = {'blight': 'poison', 'bleed': 'poison', 'block': 'armor', 'armour': 'armor', 'shield': 'armor', 'riposte': 'thorns', 'charge': 'move', 'retreat': 'move', 'shuffle': 'move', 'swap': 'move', 'step_forward': 'move', 'step_back': 'move', 'move_ally': 'move', 'hold': 'root',
+           'strengthen': 'grow', 'summon': 'helper', 'taunt': 'guard', 'eat_ally': 'eat', 'many': 'everyone', 'extra_action': 'again', 'rank_effect': 'ground', 'frost': 'freeze', 'uses_mark': 'mark'}  # a tag: the library's word
+
+def known_tags():
+    return [t for l in open(os.path.join(LISTS, 'FORMAT.md'), encoding='utf-8').read().split('## Tags')[1].splitlines() if re.match(r'\| [a-z]', l) for t in l.split('|')[1].split()]
 
 def rows():
     for f in sorted(glob.glob(os.path.join(LISTS, '*.tsv'))):
-        lines = [l for l in open(f, encoding='utf-8') if not l.startswith('#')]
-        for r in csv.DictReader(lines, delimiter='\t', quoting=csv.QUOTE_NONE): yield os.path.basename(f)[:-4], r
+        for r in csv.DictReader([l for l in open(f, encoding='utf-8') if l.strip() and l[0] != '#'], delimiter='\t', quoting=csv.QUOTE_NONE): yield os.path.basename(f)[:-4], r
+
+def fits(word, r, tags):
+    mine = set(r['tags'].split())
+    if word in tags or word in TAGGED: return bool(mine & set(TAGGED.get(word, word).split()))
+    return re.search(re.escape(word), ' '.join((r['name'], r['who'], r['group'], r['does'])), re.I) is not None
 
 def main(args):
     opt = {}
-    for k in ('kind', 'side', 'from', 'on', 'game'):
+    for k in ('kind', 'side', 'from', 'on', 'game', 'who'):
         if '--' + k in args: i = args.index('--' + k); opt[k] = args[i + 1]; del args[i:i + 2]
-    every = '--all' in args; words = [a.lower() for a in args if not a.startswith('--')]
-    if '--games' in args:
-        for f in sorted(glob.glob(os.path.join(LISTS, '*.tsv'))):
-            text = open(f, encoding='utf-8').read(); print(f"{os.path.basename(f)[:-4]}: {sum(1 for l in text.splitlines()[1:] if l[:1] != '#') - 1} things;", ' '.join(re.findall(r'# Missing: (.*)', text)) or 'nothing known to be missing')
-        return
-    if not words and 'kind' not in opt: sys.exit(__doc__)
-    tests = [re.compile(WORDS.get(w, re.escape(w)), re.I) for w in words]
-    found = {}
+    every, full = '--all' in args, '--full' in args; words = [a.lower() for a in args if not a.startswith('--')]
+    if '--tags' in args: print(open(os.path.join(LISTS, 'FORMAT.md'), encoding='utf-8').read().split('## Tags')[1].strip()); return
+    if '--games' in args: subprocess.run([sys.executable, os.path.join(HERE, 'check_lists.py')]); return
+    if not words and not opt: sys.exit(__doc__)
+    tags, found = set(known_tags()), collections.OrderedDict()
     for g, r in rows():
         if opt.get('game', g) != g or opt.get('kind', r['kind']) != r['kind'] or opt.get('side', r['side']) != r['side']: continue
-        if 'from' in opt and opt['from'] not in r['from'] or 'on' in opt and opt['on'] not in r['on']: continue
-        text = ' '.join((r['name'], r['on'], r['does']))
-        if all(t.search(text) for t in tests): found.setdefault(g, []).append(r)
-    print(f"SIMILAR GAMES: {sum(map(len, found.values()))} in {len(found)} games")
+        if 'who' in opt and opt['who'].lower() not in (r['who'].lower(), r['name'].lower() if r['kind'] == 'character' else ''): continue
+        if 'from' in opt and opt['from'] not in r['from']: continue
+        if 'on' in opt:
+            side, _, rank = opt['on'].partition(':')
+            if not any(p.split(':')[0] in (side, 'anyone' if side != 'self' else side) and rank in p.partition(':')[2] for p in r['on'].split('+')): continue
+        if all(fits(w, r, tags) for w in words): found.setdefault(g, []).append(r)
+    print(f"RANK GAMES: {sum(map(len, found.values()))} in {len(found)} games")
     for g, rs in found.items():
         print(f'[{g}, {len(rs)}]')
-        step = 1 if every else max(1, len(rs) // 6)
-        for r in rs[::step][:None if every else 6]:
-            ranks = f" {r['from'] or '-'} > {r['on'] or '-'}" if r['from'] or r['on'] else ''
-            print(f"  {r['who'] or r['side'] or r['kind']} / {r['name']}{ranks}: {r['does'][:200]}")
-    if 'game' in opt or 'kind' in opt and opt['kind'] not in ('ability', 'item', 'passive'): return
-    asked = [LIBRARY.get(w, w) for w in words]
-    print('\nCARD LIBRARY' + (f" (no word there for: {', '.join(w for w, a in zip(words, asked) if not a)})" if not all(asked) else ''))
-    asked = list(dict.fromkeys(a for a in asked if a))
-    if asked: sys.stdout.flush(); subprocess.run([sys.executable, os.path.join(HERE, 'library.py'), 'cards'] + asked + (['--all'] if every else []))
+        show = rs if every or 'who' in opt else rs[::max(1, len(rs) // 6)][:6]
+        for r in show:
+            ranks = f" ({r['from']} > {r['on']}{', all' if r['targets'] == 'all' else ''})" if r['kind'] == 'ability' else ''
+            who = r['who'] if r['who'] != '-' else r['group'] if r['group'] != '-' else r['kind']
+            print(f"  {who} / {r['name']}{ranks}: {r['does']}" + (f"  | {r['numbers']} | {r['source']}" if full else ''))
+    if 'game' in opt or 'who' in opt or not words or opt.get('kind', 'ability') not in ('ability', 'item', 'passive', 'effect'): return
+    asked = list(dict.fromkeys(LIBRARY.get(w, w) for w in words)); print('\nCARD LIBRARY, ' + ' '.join(asked)); sys.stdout.flush()
+    subprocess.run([sys.executable, os.path.join(HERE, 'library.py'), 'cards'] + asked + (['--all'] if every else []))
 
 if __name__ == '__main__': main(sys.argv[1:])

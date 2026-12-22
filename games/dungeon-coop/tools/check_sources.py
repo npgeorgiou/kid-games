@@ -3,7 +3,7 @@
 
 Under each line that starts with "- " (an ability or an item) stands a line like
   from: cards: Daemonic Lure (duelyst), Gnasher (duelyst); games: iratus: Hammerer / Ability 1, darkest_dungeon: Bounty Hunter / Come Hither
-At least one card of the library and abilities or items of at least two similar games. Find them with tools/search.py.
+At least one card of the library and abilities or items of at least two rank games. Find them with tools/search.py.
 Run by the commit check when one of the three files changes. No argument: checks the files here.
 """
 import csv, glob, os, re, sqlite3, sys
@@ -14,8 +14,8 @@ FILES = ('heroes.md', 'enemies.md', 'items.md')
 def known_things():
     out = set()
     for f in glob.glob(os.path.join(GAME, 'corpus', 'games', '*.tsv')):
-        for r in csv.DictReader([l for l in open(f, encoding='utf-8') if l[0] != '#'], delimiter='\t', quoting=csv.QUOTE_NONE):
-            out.add((os.path.basename(f)[:-4], (r['who'] or r['side'] or r['kind']).lower(), r['name'].lower()))
+        for r in csv.DictReader([l for l in open(f, encoding='utf-8') if l.strip() and l[0] != '#'], delimiter='\t', quoting=csv.QUOTE_NONE):
+            out.add((os.path.basename(f)[:-4], (r['who'] if r['who'] != '-' else r['group'] if r['group'] != '-' else r['kind']).lower(), r['name'].lower()))
     return out
 
 def known_cards():
@@ -37,7 +37,7 @@ def problems(name, text, things, cards):
             p = re.match(r'(\w+): (.+?) / (.+)$', part)
             if not p or (p.group(1), p.group(2).lower(), p.group(3).strip().lower()) not in things: out.append(f'{what}: "{part}" is not in corpus/games')
             else: used.add(p.group(1))
-        if len(used) < 2: out.append(f'{what}: names things of {len(used)} similar games; at least 2')
+        if len(used) < 2: out.append(f'{what}: names things of {len(used)} rank games; at least 2')
     return out
 
 def check(texts):  # {file name: text}

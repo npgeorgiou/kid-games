@@ -4,23 +4,18 @@ The general idea of the games with fights in a line, across all of them. The rea
 
 ## 1. The games
 
+Only games whose fights are two lines of ranks. Card and grid games are in the Three Bases library.
+
 | Game | Line | Who acts | What it adds |
 |---|---|---|---|
 | Darkest Dungeon | 4 ranks a side | Each once a round, by speed | Abilities tied to ranks both ways; pushes, pulls; dead bodies hold ranks |
 | Darkest Dungeon II | 4 ranks a side | Each once a round, by speed | Effects as tokens spent once; combo token; effects placed on a rank |
-| Roguebook | 2 heroes, front and back | Players' turn, then enemies | Two heroes; the front one takes the hits; playing moves you |
-| Shogun Showdown | One line of 4 to 12 cells, enemies on both sides | One step each | Every attack is a shape on a line; enemies hit each other |
+| Black Reliquary | 4 ranks a side | Each once a round, by speed | Darkest Dungeon with other heroes, enemies and states |
 | Iratus | 4 ranks a side | Each once a round | Watchers that hit whoever moves; aiming at a rank; stances broken by a push |
-| Legend of Keepers | 3 monsters: front, middle, back | By speed | Every monster has a passive that serves the one in front or behind it |
-| Across the Obelisk | Party of 4, online co-op for 2 to 4 | By speed | One rule per hero that everything feeds; effects that feed each other |
-| Black Reliquary | 4 ranks a side | Each once a round | Darkest Dungeon with other enemies |
-| Wildfrost | 2 rows, front unit is hit | Each unit has a countdown | Everyone shows when it will act |
-| Monster Train | A column of units on a floor, front unit is hit | Units fight front to front | Front and back as targets; move a unit to front or back |
-| Gwent | Front row and back row | One card each | One unit, a different ability in each row |
-| Inscryption | 4 lanes facing each other | Side by side | Enemies that slide along the line; hits to left and right of the facing cell |
-| Into the Breach | Grid | Enemies show attacks, players act, attacks land | Pushing an attacker so its shown attack hits something else |
-
-Monster Train, Gwent, Inscryption and Into the Breach are in the card library, not in `games/`. `python3 tools/search.py --games` says how full each list is and what is missing.
+| Legend of Keepers | 3 places a side: front, middle, back | By speed | Every monster has a passive that serves the one in front or behind it |
+| Circus Electrique | CIRCUS |
+| WARSAW | WARSAW |
+| Vambrace: Cold Soul | VAMBRACE |
 
 ## 2. A fight
 
@@ -62,7 +57,6 @@ One target chosen among several ranks is by far the commonest. Hitting two or mo
 | Push the front enemy back | Leper, Bounty Hunter, Arbalest | The front enemy loses its best move |
 | Shuffle | Plague Doctor | Breaks the enemy order, result unknown |
 | Move a friend and help it | DD II Jester: friend forward and stronger, or back and protected | Two players' places change at once |
-| Swap with the target; pass through; both recoil | Shogun Showdown | Shapes Darkest Dungeon does not have |
 | Pull and hold: rooted, cannot move or be moved | DD II Hellion, Leper | Moving is denied to both sides |
 
 ## 6. Set-up and pay-off
@@ -85,12 +79,9 @@ One target chosen among several ranks is by far the commonest. Hitting two or mo
 
 ## 7. Two heroes together
 
-- Better if the other hero acted just before (Roguebook).
 - One puts a token on an enemy, the other spends it (DD II, marks in DD).
-- Whoever hits this enemy is healed (Across the Obelisk).
 - Guard, and the guarded friend hits harder (Man-at-Arms).
 - One hero's move carries the other: in a line of two, moving forward pushes the friend back.
-- A fallen hero is brought back by the other (Roguebook).
 
 ## 8. Enemies
 
@@ -121,7 +112,6 @@ One target chosen among several ranks is by far the commonest. Hitting two or mo
 
 Against 2 heroes in 2 places, puller, pusher and shuffler do the same thing: the heroes swap. They are one job in this game.
 
-Extras that change any enemy (Shogun Showdown): cannot be moved; hits twice; gains a shield after each hurt; explodes; leaves a small one behind.
 
 - Marker and shooter: harmless apart, dangerous together.
 - Guard in front of a drummer or healer: the guard says where not to hit.
@@ -190,10 +180,9 @@ Combat items in DD II: one per hero, used once at the start of the turn without 
 
 - Darkest Dungeon: a coach with new heroes, a guild that improves abilities, a smith that improves weapon and armour, a wagon that sells trinkets, a healer, rest houses, a memorial. Buildings are improved with things brought back from expeditions, and each looks better as it grows.
 - Iratus: buildings are improved with parts won in fights, and minions are put to work in them.
-- Shogun Showdown and Wildfrost: no town to manage; what is won unlocks new things for the next try.
 
 ## 12. The expedition, and losing
 
-- Darkest Dungeon and Roguebook both let the players choose the way: a map of rooms with the kind of room shown (fight, treasure, rest, unknown).
+- Darkest Dungeon lets the player choose the way: a map of rooms with the kind of room shown (fight, treasure, rest, unknown).
 - Most show a branching map and let the player pick the next stop by its kind.
-- Losing: Darkest Dungeon and Iratus lose the fallen for good; Roguebook, Shogun Showdown and Wildfrost start the whole try again with something new unlocked.
+- Losing: Darkest Dungeon and Iratus lose the fallen for good.

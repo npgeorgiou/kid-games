@@ -5,10 +5,11 @@ What is known, not what is decided. Read before designing; how things are made i
 | File | What |
 |---|---|
 | `byzantine-border.md` | The setting: people, songs, armies, beings, Church, underground cities, look, with sources |
-| `how-these-games-work.md` | The general idea of all the similar games: fights, ranks, abilities, enemies, items, rooms, town, expedition |
-| `games/` | One list per similar game, all in the same form: characters, abilities with their ranks, passives, effects, items, rooms, town, expedition |
+| `how-these-games-work.md` | The general idea of the games with two lines of ranks: fights, ranks, abilities, enemies, items, rooms, town, expedition |
+| `games/` | One list per rank game, all in the form of `games/FORMAT.md`: characters, abilities with their ranks, passives, effects, items, rooms, town, expedition |
 | `../tools/search.py` | One search over those lists and the card library together |
-| `../tools/check_sources.py` | Refuses a hero, enemy or item that does not name its cards and similar games |
+| `../tools/check_sources.py` | Refuses a hero, enemy or item that does not name its cards and rank games |
+| `../tools/check_lists.py` | Checks the form of the lists and says how full each is |
 | `asking-the-library.md` | How to ask the Three Bases library for cards that work together |
 | `example-cards.md` | 20 groups of real cards that players put together |
 | `cards-in-our-words.md` | The library's words in this game's words, the 12 factions, move-and-act cards, one-ability-per-row cards |
@@ -22,12 +23,10 @@ The game's rules, against which everything here is read: `../design.md`, "Core m
 2. Nobody is ever stuck. 71 of its 72 ordinary monsters have something to do from every rank; the usual form is a strong move from the right rank and a weak one from the wrong rank that steps toward the right one.
 3. Pushing an enemy out of its rank is a defence: it does the weak move next. Here a push swaps two enemies, so when one steps home the other is home too.
 4. Strong abilities come as set-up and pay-off: mark then hit the marked, weaken then finish, step back then leap forward.
-5. With two heroes the cleanest teamwork rule found is Roguebook's: an effect that is better if the other hero acted just before.
-6. Iratus is the best teacher for ranks: enemies that hit whoever moves, marks that go away by moving, enemies that work only from the first rank.
+5. Iratus is the best teacher for ranks: enemies that hit whoever moves, marks that go away by moving, enemies that work only from the first rank.
 
 ## Gaps
 
-`python3 tools/search.py --games` says for each list what is missing. The biggest: Darkest Dungeon II's enemies, the cards of Across the Obelisk and Roguebook, most minions' full ability lists in Iratus.
+`python3 tools/search.py --games` says for each list what is missing.
 
-- Monster Train 2, Slay the Spire 2, Banners of Ruin, Circus Electrique and Star Renegades: not read.
 - Nothing here is tested with the child.

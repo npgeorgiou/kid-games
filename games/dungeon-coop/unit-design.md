@@ -3,12 +3,12 @@
 The rules are the owner's and stand in `design.md`, "Core mechanics" and "Heroes, enemies and items". There are no others: the rest is a designer's judgement.
 
 1. **Idea.** How its faction fights (`corpus/cards-in-our-words.md`, section 5). An enemy family is designed as one group, with a distinct identity and synergies (owner).
-2. **Search** what the faction does with `tools/search.py`: it asks all the similar games and the card library together (`corpus/how-these-games-work.md` gives the general idea).
-3. **Abilities or item effect** from real Three Bases cards that players put together (`corpus/asking-the-library.md`; groups already found are in `corpus/example-cards.md`). An idea without a card is said to be Claude's. Then check each against the rules for abilities in `design.md`, and against how the similar games do it. The names come last, from the theme.
+2. **Search** what the faction does with `tools/search.py`: it asks all the rank games and the card library together (`corpus/how-these-games-work.md` gives the general idea).
+3. **Abilities or item effect** from real Three Bases cards that players put together (`corpus/asking-the-library.md`; groups already found are in `corpus/example-cards.md`). An idea without a card is said to be Claude's. Then check each against the rules for abilities in `design.md`, and against how the rank games do it. The names come last, from the theme.
 4. **Playtest,** below.
 5. **The owner sees** the whole family, the hero or the items at once, a line for each ability, and decides. Ranks are shown as `_* | **__`: heroes left, enemies right, both fronts at the bar; the user's side shows from where, the other side whom it reaches.
 
-What he accepts goes into `heroes.md`, `enemies.md` or `items.md`. Each ability or item is a line starting with "- ", and under it a line `from: cards: <card> (<game>); games: <game>: <who> / <name>, <game>: <who> / <name>`: the cards and the abilities of at least two similar games it comes from. The commit is refused without it (`tools/check_sources.py`).
+What he accepts goes into `heroes.md`, `enemies.md` or `items.md`. Each ability or item is a line starting with "- ", and under it a line `from: cards: <card> (<game>); games: <game>: <who> / <name>, <game>: <who> / <name>`: the cards and the abilities of at least two rank games it comes from. The commit is refused without it (`tools/check_sources.py`).
 
 ## Playtest
 

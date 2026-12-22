@@ -4,7 +4,7 @@
 - Heroes, enemies and items are designed by `unit-design.md`.
 - `corpus/example-cards.md` shows cards that work together; its rows are not heroes or enemies.
 - Three Bases' cards are written for hands, decks and boards: say each one in this game's words (`corpus/cards-in-our-words.md`) before judging it.
-- Search with `tools/search.py` before proposing any ability, item, room or town idea; it always asks all the similar games and the library. Never design from the notes or the head.
+- Search with `tools/search.py` before proposing any ability, item, room or town idea; it always asks all the rank games and the library. Never design from the notes or the head.
 - Take only mechanics from Three Bases and other games, never names or wording.
 - What another game has is not in this one unless `design.md` says so. The corpus tells what other games do.
 - Do not suggest bosses, things left on the ground, showing what enemies will do, passives on characters, stress, energy, percent chances, walking between rooms, or numerals for health, strength and loot.
