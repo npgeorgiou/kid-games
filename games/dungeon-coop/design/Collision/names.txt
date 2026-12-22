@@ -1,0 +1,16 @@
+H = Digenes
+H.A = Over the Edge
+H.B = Leap
+H.C = Come Here
+E1 = Shover
+E1.A = Belly Bump
+E2 = Pouncer
+E2.A = Running Flop
+E3 = Host
+E3.A = Come to Dinner
+E4 = Boulder Thrower
+E4.A = Bolas of Stone
+E4.B = Elbow and Away
+E5 = Stomper
+E5.A = Run Up
+E5.B = Shoulder
