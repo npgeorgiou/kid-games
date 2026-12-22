@@ -11,14 +11,14 @@
   python3 tools/playtest.py test                 the rules of the fight still hold
   --heroes A,B   only this pair      --wear "A: item, item"   what a hero has in his slots (repeat for the other)
 
-Players: "team" plans its next actions with its whole side and the answers of the other; "alone" takes what is best for this one action; "random".
+Players: "team" plans 3 moves of its side ahead, with the answers of the other; "alone" takes what is best for this one action; "random".
 """
 import builtins, collections, itertools, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__)); UNITS, SOURCE = os.path.join(HERE, 'units.txt'), os.path.join(HERE, 'fight.c')
 CRIT = 8   # critical hits in a hundred
-TEAM, ALONE, RANDOM = 6, 1, 0   # how many actions ahead a player looks
+TEAM, ALONE, RANDOM = 3, 1, 0   # how many moves of his own side ahead a player plans, with the other side's answers between
 
 WORDS = '''hero <name>: <faction>, life N, alert N            enemy <name>: <faction>, <its job in the family>, life N, alert N
   <ability>: <from ranks> > <on whom>: <effect>, <effect>

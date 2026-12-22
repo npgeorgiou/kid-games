@@ -13,11 +13,11 @@ WebAssembly.instantiate(Buffer.from(wasm, 'base64')).then(({instance}) => {
       if (fixed) s.party = fixed.slice(); else { const h = s.heroes.slice().sort(() => random() - .5); s.party = h.slice(0, 2); }
       if (fixed) s.heroes = [...new Set([...s.heroes, ...fixed])];
       const free = s.items.slice(); s.party.forEach(h => [0, 1, 2].forEach(k => { if (free.length) C.wear(s, h, k, free.splice(Math.floor(random() * free.length), 1)[0]); }));
-      for (let k = 0, bought = 1; bought && k < 40; k++) bought = s.party.some(h => C.train(s, h, ['life', 0, 1, 2].sort(() => random() - .5)[0]));
+      for (let k = 0, bought = 1; bought && k < 40; k++) bought = s.party.some(h => C.train(s, h, [0, 1, 2].sort(() => random() - .5)[0]));
       row.coins += s.coins; row.items += s.items.length;
       const e = C.setOut(s, b); let lost = 0, first = true;
       for (;;) {
-        F.begin(C.heroes(s, e), e.enemies, C.units(s, b), 1 + Math.floor(random() * 1e6)); let t;
+        F.begin(C.heroes(s, e), e.enemies, C.units(s), 1 + Math.floor(random() * 1e6)); let t;
         while ((t = F.next())) F.play(t.side, t.rank, F.think(t.side, t.rank));
         const st = F.state(); row.rounds += st.round; row.fights++; if (first) row.tries++;
         if (!st.sides[0].length || st.sides[1].length) { if (++lost > 3) break; first = false; C.again(s, e); continue; }

@@ -217,17 +217,22 @@ static int score(const State *s) {                                        /* the
     if (!s->size[0]) return -10000 + 10 * s->round; if (!s->size[1]) return 10000 + worth(s, 0) - 10 * s->round;
     return 16 * worth(s, 0) / 10 - worth(s, 1);
 }
-static int search(State *s, int look, int lo, int hi, Act *pick) {
-    int side, r; if (!next_up(s, &side, &r, 0) || !look) return score(s);
-    Act o[40]; int n = options(s, side, r, o), best = side ? 1 << 20 : -(1 << 20);
+/* A player plans `moves` moves of his own side ahead (3 for everyone in the game), with every answer of the other side between them, and never past PLIES actions in all.
+   0 moves = random; 1 = alone: only what is best at once, no answers. */
+#define PLIES 8
+static int search(State *s, int me, int moves, int plies, int lo, int hi, Act *pick) {
+    int side, r; if (!plies || !next_up(s, &side, &r, 0) || (side == me && !moves)) return score(s);
+    Act o[40]; int n = options(s, side, r, o), best = side ? 1 << 20 : -(1 << 20), left = moves - (side == me);
     State t[40]; int v[40], order[40];
     for (int i = 0; i < n; i++) { t[i] = *s; act(&t[i], side, r, o[i]); v[i] = score(&t[i]); order[i] = i; for (int j = i; j && (side ? v[order[j]] < v[order[j - 1]] : v[order[j]] > v[order[j - 1]]); j--) { int x = order[j]; order[j] = order[j - 1]; order[j - 1] = x; } }
-    for (int k = 0; k < n && lo < hi; k++) { int i = order[k], w = look > 1 ? search(&t[i], look - 1, lo, hi, 0) : v[i];
+    for (int k = 0; k < n && lo < hi; k++) { int i = order[k], w = plies > 1 ? search(&t[i], me, left, plies - 1, lo, hi, 0) : v[i];
         if (side ? w < best : w > best) { best = w; if (pick) *pick = o[i]; }
         if (side) { if (best < hi) hi = best; } else if (best > lo) lo = best; }
     return best;
 }
-/* look 0 = random; 1 = alone: only what is best at once; more = plans that many actions ahead, its whole team's and the other side's */
+static Act plan(const State *s, int side, int r, int moves) {
+    Act o[40], a; options(s, side, r, o); a = o[0]; State t = *s; planning = 1; search(&t, side, moves, moves == 1 ? 1 : PLIES, -(1 << 20), 1 << 20, &a); planning = 0; return a;
+}
 
 /* SECTION: MAIN */
 #ifndef GAME
@@ -255,7 +260,7 @@ int main(void) {
             for (int i = 0; i < nh; i++) event(&s, 0, i, E_START, -1, -1, 0); for (int i = 0; i < nh; i++) event(&s, 0, i, E_ROUND, -1, -1, 0);
             if (tell) { printf("  "); show(&s); }
             while (next_up(&s, &side, &r, 1)) { Act o[40], a; int n = options(&s, side, r, o), look = side ? el : hl;
-                if (ns) { if (step >= ns) break; a = script[step]; } else if (!look) a = o[roll(n)]; else { a = o[0]; State t = s; planning = 1; search(&t, look, -(1 << 20), 1 << 20, &a); planning = 0; }
+                if (ns) { if (step >= ns) break; a = script[step]; } else if (!look) a = o[roll(n)]; else a = plan(&s, side, r, look);
                 step++; int kind = s.u[side][r].kind, x = a.ab >= 0 ? a.ab : a.ab == -1 ? 4 : 5; used[kind][x][r]++; if (!side) { turns++; idle += x == 5; }
                 if (tell) printf("%d %s %d %d ", s.round, names[kind], a.ab, a.to + 1);
                 act(&s, side, r, a); if (tell) show(&s); }
@@ -295,7 +300,7 @@ OUT int next_turn(void) { int side, r; return next_up(&S, &side, &r, 1) ? side *
 OUT int may(int side, int r) { Act o[40]; int n = options(&S, side, r, o); for (int i = 0; i < n; i++) { io[2 * i] = o[i].ab; io[2 * i + 1] = o[i].to; } return n; }
 OUT void play(int side, int r, int ab, int to) { act(&S, side, r, (Act){ab, to}); }
 OUT int would(int side, int r, int ab, int to) { State t = S; planning = 1; act(&t, side, r, (Act){ab, to}); planning = 0; return write_state(&t); }
-OUT int think(int side, int r, int look) { Act o[40], a; options(&S, side, r, o); a = o[0]; State t = S; planning = 1; search(&t, look, -(1 << 20), 1 << 20, &a); planning = 0; return (a.ab + 2) * 8 + a.to; }
+OUT int think(int side, int r, int moves) { Act a = plan(&S, side, r, moves); return (a.ab + 2) * 8 + a.to; }
 OUT int order(void) {                                                    /* who still acts in this round, first to last: side * 16 + id */
     State t = S; int n = 0, side, r; planning = 1; int round = t.round;
     while (next_up(&t, &side, &r, 0) && t.round == round && n < 12) { io[n++] = side * 16 + t.u[side][r].id; t.u[side][r].acted = 1; }

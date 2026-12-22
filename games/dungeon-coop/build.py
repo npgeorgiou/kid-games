@@ -6,7 +6,7 @@
 python3 build.py data   prints only the data, for tools/campaign.js"""
 import base64, hashlib, json, pathlib, re, struct, sys
 here = pathlib.Path(__file__).resolve().parent; root = here.parent.parent; sys.path.insert(0, str(here / 'tools'))
-import playtest
+import playtest, design
 ICONS = root / 'tools/icons/game-icon-pack/no-padding'
 
 def icons():
@@ -31,6 +31,8 @@ def wasm():
     return code
 
 if __name__ == '__main__':
+    try: design.check()   # nothing gets into the game around the design process (unit-design.md)
+    except design.No as e: sys.exit(f'the game is not built: {e}')
     d = data()
     if sys.argv[1:] == ['data']: print(json.dumps(dict(data=d, wasm=wasm()), ensure_ascii=False)); sys.exit()
     src = (here / 'src/index.html').read_text(encoding='utf-8')

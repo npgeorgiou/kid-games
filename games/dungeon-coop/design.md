@@ -77,7 +77,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - Critical hits exist and are luck: a hit may by chance be critical. 8 in a hundred, half as much again (new). Nothing else is left to chance.
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
    - Monsters leave loot. When a fight ends, the players explore the room. Every fallen enemy leaves a coin. The room then shows three things and the players take one: a chest (an item), a jar (5 coins), a fountain (half of each hero's life), a candle stand (the first hit on each hero in the next fight does nothing). (new)
-   - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded: coins buy a hero more life (3 times) or a stronger ability (each twice). (owner; how: new)
+   - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded: coins better an ability of a hero, each twice. (owner; how: new) Life is always what it is: no level, beacon or lesson changes it, for heroes or enemies. (owner)
    - Whoever lost a turn to a stun cannot be stunned until the end of the next round. (new)
    - Life carries over from room to room. A hero who fell in a won fight stands up with a third of his life. (new)
    - Every hero and enemy is built on one of the 12 Three Bases factions, and its abilities come from what that faction does. One hero and one family of 5 enemies from each faction is the aim. An enemy family is a group with a distinct identity and synergies. (owner)
@@ -97,7 +97,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
    | Pharos | Hospitallers | |
 
    The first four heroes: Digenes, the healer, the skoutatos, Kallinikos. (new)
-6. **Difficulty curve.** Each beacon brings one new family (the 7th and 8th two); each lit fire makes enemies a little stronger. By the simulator, good players win about 3 of 4 rooms at the first try all the way. (new)
+6. **Difficulty curve.** Each beacon brings one new family (the 7th and 8th two); enemies are the same at every beacon. (owner) They plan 3 of their own moves ahead, with the heroes' answers between. (owner)
 7. **Game elements.** Heroes, enemies, ranks, abilities, loot, rooms, town. Pictures drawn in code in the manner of Byzantine wall painting; any can be replaced. (new)
 8. **Player feedback.** The one who acts stands on gold light and swings; each result has its own burst and sound; lives and signs change at once; the order of turns is dots above the heads (owner); numbers and words rise from whoever is hit, healed or changed; the name of the ability stands above who acts. A tap on a character shows its abilities and states. All words are English. (owner)
 9. **Failure, retry and recovery.** Both fallen: the same room starts again, both rested, or back to town with all loot. Nothing won is lost. A grown-up can open every beacon. (new)
@@ -109,7 +109,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
 
 1. First minute: the first beacon glows; tap it, tap the torch, and the first fight starts with Digenes and the healer.
 2. Actions: each hero uses one of its 3 abilities or moves rank each round; the players explore rooms and upgrade in town. Part 2, core mechanics.
-3. Rules for the result of each action: `heroes.md`, `enemies.md`, `items.md`, numbers in `tools/units.txt`.
+3. Rules for the result of each action: `design/`, `items.md`, numbers in `tools/units.txt`.
 4. Objective: get through the rooms of an expedition and light its beacon. Part 2, objective.
 5. Interesting decisions: which ability, from which rank, on which enemy rank; which find, which door, which lesson.
 6. What goes wrong and recovery: part 2, failure.
@@ -124,7 +124,7 @@ None yet.
 
 ## Heroes, enemies and items
 
-All made, none accepted yet: `heroes.md`, `enemies.md`, `items.md`. The way they are made: `unit-design.md`.
+Heroes and enemies: `design/`, made only through `tools/design.py`; stand-ins (`tools/bench.txt`) play for the factions he has not approved. Items: `items.md`, not accepted yet. The way they are made: `unit-design.md`.
 
 Rules for abilities (owner, agreed); 1, 2 and 6 are for a character with more than one:
 1. They do different kinds of things (for example not all heal, not all strike).

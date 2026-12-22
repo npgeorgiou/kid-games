@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every ability and item in heroes.md, enemies.md and items.md names what it comes from, and what it names exists.
+"""Every ability and item in items.md names what it comes from, and what it names exists.
 
 Under each line that starts with "- " (an ability or an item) stands a line like
   from: three bases: Daemonic Lure (duelyst), Gnasher (duelyst); rank games: iratus: Hammerer / Ability 1, darkest_dungeon: Bounty Hunter / Come Hither
@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lists
 
 GAME = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-FILES = ('heroes.md', 'enemies.md', 'items.md')
+FILES = ('items.md',)
 
 def known_things():
     long = {v: k for k, v in lists.SHORT.items()}

@@ -60,10 +60,10 @@ def f_town(browser):
         if q.locator('[data-go]').count(): tap(q, '.key.go'); q.wait_for_function("()=>!document.querySelector('[data-go]')"); continue
         if q.locator('[data-light]').count(): break
         tap(q, '[data-find="chest"]' if q.locator('[data-find="chest"]').count() else '.thing'); q.wait_for_selector('.door', timeout=9000)
-        if q.evaluate('()=>S.items.length'): break
+        if q.evaluate('()=>S.items.length&&S.coins>=PRICE'): break
         q.wait_for_timeout(60); tap(q, '.door'); q.wait_for_selector('.door', state='detached', timeout=9000)
     b = q.locator('.room > .key').nth(1); tap(q, '.room > .key:has-text("") >> nth=1'); report('town', q.locator('.room').count() == 1 and q.locator('.key.sure').count() == 1, 'leaving asks once'); tap(q, '.key.sure'); q.wait_for_selector('[data-beacon="0"]'); q.wait_for_timeout(60); tap(q, '[data-beacon="0"]'); q.wait_for_selector('.key.go'); q.wait_for_timeout(60)
-    c = q.evaluate('()=>S.coins'); tap(q, '.train:not(.off)[data-train="life"]'); report('town', q.evaluate('()=>S.coins') == c - q.evaluate('()=>PRICE.life') and '1 of 3' in q.locator('.board.lit [data-train="life"]').inner_text(), 'learning costs its coins and is counted', (c, q.evaluate('()=>S.coins')))
+    c = q.evaluate('()=>S.coins'); tap(q, '.train:not(.off)[data-train="0"]'); report('town', q.evaluate('()=>S.coins') == c - q.evaluate('()=>PRICE') and '1 of 2' in q.locator('.board.lit [data-train="0"]').inner_text(), 'learning costs its coins and is counted', (c, q.evaluate('()=>S.coins')))
     tap(q, '[data-item]'); w = q.evaluate('()=>S.worn[S.party[stand]]'); report('town', w and w[0] is not None, 'an item goes into the first free slot', w); tap(q, '.board.lit [data-slot="0"]'); report('town', q.evaluate('()=>S.worn[S.party[stand]][0]') is None, 'and out again by a tap')
     report('town', not q.errors, 'no errors', q.errors[:2])
 

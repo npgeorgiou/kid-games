@@ -37,20 +37,7 @@ const key = (cls, ic, box, tap, about) => { const b = el('key ' + cls, icon(ic),
 function sureKey(ic, box, act) { let sure = 0; const b = key('', ic, box, () => { if (sure) { clearTimeout(sure); return act(); } b.classList.add('sure'); b.innerHTML = icon('8-ui/tick'); sure = setTimeout(() => { sure = 0; b.classList.remove('sure'); b.innerHTML = icon(ic); }, SURE_MS); }); return b; }
 const soundKey = () => { const face = () => icon(Sound.on ? '9-media/volume' : '9-media/mute'), b = key('', '9-media/volume', at(1482, 36, 82, 82), () => { Sound.on = !Sound.on; b.innerHTML = face(); }); b.innerHTML = face(); return b; };
 
-// SECTION: WORDS -- what every ability, state and item does, with today's numbers
-const many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's'), rounds = t => t > 8 ? 'until the fight ends' : 'for ' + many(t, 'round');
-const SAYS = {hit: n => n + ' damage', pierce: n => n + ' damage through any shield', bash: n => n + ' damage, plus own shield', heal: n => 'heals ' + n, burn: (n, t) => `${n} damage a round ${rounds(t)}`, regen: (n, t) => `heals ${n} a round ${rounds(t)}`,
-  strong: (n, t) => `hits for +${n} ${rounds(t)}`, weak: (n, t) => `hits for −${n} ${rounds(t)}`, next: n => `next hit +${n} damage`, hard: (n, t) => `takes −${n} from every hit ${rounds(t)}`, soft: (n, t) => `takes +${n} from every hit ${rounds(t)}`,
-  mark: t => 'marked ' + rounds(t), stun: () => 'loses the next turn', guard: t => 'the guard takes its hits ' + rounds(t), taunt: t => 'must be hit first ' + rounds(t), answer: (n, t) => `attackers take ${n} damage ${rounds(t)}`, root: t => 'cannot move ' + rounds(t), hide: t => 'cannot be chosen ' + rounds(t),
-  block: n => `shield that takes ${n} damage`, late: t => 'acts last ' + rounds(t), soon: t => 'acts first ' + rounds(t), save: () => 'survives one deadly hit', cure: () => 'removes everything bad', strip: () => 'loses everything good', steal: () => 'everything good on it is taken', share: () => 'gives its good effects',
-  push: n => 'pushed back ' + many(n, 'place'), pull: n => 'pulled forward ' + many(n, 'place'), forward: n => 'steps forward ' + many(n, 'place'), back: n => 'steps back ' + many(n, 'place'), trade: () => 'they swap places', summon: n => 'brings a ' + DATA.units[n].name, eat: (n, t) => `eaten: self heals and hits for +${n} ${rounds(t)}`, pay: n => `loses ${n} life`,
-  doom: (n, t) => `${n} damage, but it falls ${t === 1 ? 'at the end of this round' : 'at the end of the next round'}`, infight: n => `made to hit its own neighbour for ${n} damage`, ward: n => n === 1 ? 'the next hit does nothing' : `the next ${n} hits do nothing`};
-const WHOSE = ['', 'self: ', 'friends: ', 'all enemies: ', 'the front enemy: ', 'that enemy: '], WHEN = ['When a fight starts', 'Every round', 'When moved', 'With every hit', 'When hit', 'When bringing an enemy down', 'When healed', 'When helping the friend', 'When the friend is hit', 'When the friend falls', 'When stunned'], MORE = ['life', '', 'damage with every hit', '', 'damage from burning', 'life when healing'];
-const TO = {foe: a => a.all ? 'All in reach: ' : 'One enemy: ', foes: () => 'All enemies: ', own: () => 'Self or a friend: ', friend: () => 'A friend: ', friends: () => 'All friends: ', team: () => 'Whole side: ', me: () => 'Self: '};
-const say = e => { const v = VERBS[e[1]]; return SAYS[v](e[2], e[3]) + (v === 'hit' && e[3] ? ` (${e[3]} if marked)` : '') + (v === 'hit' && e[4] ? `, heals self ${e[4]}` : ''); };
-const clauses = list => { let who = 0; return list.map(e => { const same = e[0] === who; who = e[0]; return (same ? '' : WHOSE[e[0]]) + say(e); }).join(', '); };
-const does = a => { const first = a.effects.filter(e => !e[0]), rest = a.effects.filter(e => e[0]), t = [first.length && clauses(first), rest.length && clauses(rest)].filter(Boolean).join('; '); return (first.length ? TO[ON[a.on]](a) : '') + t + '.'; };
-const title = n => n[0].toUpperCase() + n.slice(1), damage = a => { const e = a.effects.find(e => ['hit', 'pierce', 'bash', 'doom', 'infight', 'burn'].includes(VERBS[e[1]])); return e && e[0] === 0 ? e[2] : null; };
+// SECTION: CARDS -- what a character's card says
 const aboutAbility = (a, side) => `<p>${ranks(a, side)} <b>${title(a.name)}</b><br>${does(a)}</p>`;
 const aboutUnit = (u, now = []) => `<h2>${u.name}</h2>` + u.abilities.map(a => aboutAbility(a, u.side)).join('') + (now.length ? '<p class="now"><b>Now:</b> ' + now.join('; ') + '.</p>' : '');
 const aboutItem = i => `<h2>${i.name}</h2><p>` + [...i.stats.map((n, k) => n ? (k === 1 ? 'Acts sooner' : k === 3 ? `Takes −${n} from every hit` : '+' + n + ' ' + MORE[k]) : ''), ...i.hooks.map((h, k) => h.length ? WHEN[k] + ': ' + h.map(e => (e[0] === 5 ? 'the other: ' : WHOSE[e[0]]) + say(e)).join('; ') : '')].filter(Boolean).join('. ') + '.</p>';
@@ -96,20 +83,20 @@ const kindOf = h => DATA.units[C.kind(h)];
 let tip = '';   // what was tapped last in the town, in words
 const COIN = '<span class="coin"></span>';
 function gain(h, w) {   // what the next lesson adds, read from the hero before and after it
-  const t = JSON.parse(JSON.stringify(C.levels(S, h))), was = strengthOf(h).abilities[w], next = {...S, trained: {...S.trained, [h]: {...t, ability: t.ability.map((n, i) => n + (i === w))}}}, will = C.units(next, 0)[C.kind(h)].abilities[w];
+  const t = JSON.parse(JSON.stringify(C.levels(S, h))), was = strengthOf(h).abilities[w], next = {...S, trained: {...S.trained, [h]: {...t, ability: t.ability.map((n, i) => n + (i === w))}}}, will = C.units(next)[C.kind(h)].abilities[w];
   const k = will.effects.findIndex((e, i) => !was.effects[i] || e[2] !== was.effects[i][2]), e = will.effects[k], more = e[2] - (was.effects[k] ? was.effects[k][2] : 0);
   return '+' + more + ' ' + ({hit: 'damage', pierce: 'damage', bash: 'damage', burn: 'damage', doom: 'damage', infight: 'damage', strong: 'damage', next: 'damage', answer: 'damage', heal: 'healing', regen: 'healing', block: 'shield', ward: 'hit', soft: 'damage', weak: 'weaker', hard: 'tougher'}[VERBS[e[1]]] || 'effect');
 }
-const strengthOf = h => C.units(S, 0)[C.kind(h)];
+const strengthOf = h => C.units(S)[C.kind(h)];
 function showTown() {
   newScreen('town', place('tower')); screen.append(el('', '', {...at(0, 0, 1600, 900), background: 'rgba(77,17,25,.28)'})); tip = '<b>Choose who goes.</b> Tap a place, then a hero. Tap an item to give it to him.';
   const back = screen.innerHTML, redo = () => { keep(); const old = screen; screen = el('screen town', back); fill(); old.replaceWith(screen); };
-  const lesson = (i, w, box, what) => { const h = S.party[i], p = C.price(S, h, w), n = w === 'life' ? C.levels(S, h).life : C.levels(S, h).ability[w], b = key('train' + (p && S.coins >= p ? '' : ' off'), '1-game/heart', box, () => { stand = i; C.train(S, h, w); Sound.play('good'); redo(); });
-    b.dataset.train = w; b.innerHTML = p ? `<b>${what}</b><span class="cost">${p}${COIN}</span><small>${n} of ${w === 'life' ? MOST.life : MOST.ability} bought</small>` : '<b>All bought</b>'; return b; };
+  const lesson = (i, w, box, what) => { const h = S.party[i], p = C.price(S, h, w), n = C.levels(S, h).ability[w], b = key('train' + (p && S.coins >= p ? '' : ' off'), '1-game/heart', box, () => { stand = i; C.train(S, h, w); Sound.play('good'); redo(); });
+    b.dataset.train = w; b.innerHTML = p ? `<b>${what}</b><span class="cost">${p}${COIN}</span><small>${n} of ${MOST} bought</small>` : '<b>All bought</b>'; return b; };
   const fill = () => {
     screen.append(key('', '8-ui/arrow-left-03', at(36, 36, 82, 82), () => showMap()), soundKey());
     [1, 0].forEach((i, col) => { const h = S.party[i], u = strengthOf(h), x = 132 + col * 386, b = el('board' + (stand === i ? ' lit' : ''), '', at(x, 24, 376, 676)); b.dataset.stand = i;
-      const pic = el('', figure(h), at(8, 6, 160, 192), 'button'); touch(pic, () => { Sound.play('click'); stand = i; redo(); }); b.append(pic, el('who2', `<b>${h}</b><br>${i ? 'stands behind' : 'stands in front'}`, at(172, 14, 190, 80)), lesson(i, 'life', at(176, 98, 180, 92), '+ life'));
+      const pic = el('', figure(h), at(8, 6, 160, 192), 'button'); touch(pic, () => { Sound.play('click'); stand = i; redo(); }); b.append(pic, el('who2', `<b>${h}</b><br>${i ? 'stands behind' : 'stands in front'}`, at(172, 14, 190, 80)));
       u.abilities.forEach((a, k) => b.append(el('row', `<div class="ic">${icon(a.icon)}</div><div class="tx">${ranks(a)}<b>${title(a.name)}</b><br>${does(a)}</div>`, at(8, 204 + k * 122, 352, 116)), lesson(i, k, at(258, 210 + k * 122, 98, 102), gainOr(h, k))));
       for (let k = 0; k < SLOTS; k++) { const it = (S.worn[h] || [])[k], q = el('slot' + (it != null ? ' full' : ''), it != null ? icon(DATA.items[it].icon) : '', at(38 + k * 102, 576, 86, 82), 'button'); q.dataset.slot = k; touch(q, () => { stand = i; if (it != null) { C.bare(S, h, k); tip = aboutItem(DATA.items[it]); Sound.play('click'); } redo(); }); b.append(q); }
       screen.append(b); });
@@ -202,7 +189,7 @@ function choose(t) {   // a hero's turn: press an ability (or the boots), then w
   });
 }
 async function fight(mine) {   // true when it is won; null when the screen was left
-  const gone = () => screen !== mine; E.fallen = 0; strength = C.units(S, E.beacon); F.begin(C.heroes(S, E), E.enemies, strength, 1 + Math.floor(Math.random() * 1e6)); sync(F.state()); purseCount = S.coins; showPurse(S.coins);
+  const gone = () => screen !== mine; E.fallen = 0; strength = C.units(S); F.begin(C.heroes(S, E), E.enemies, strength, 1 + Math.floor(Math.random() * 1e6)); sync(F.state()); purseCount = S.coins; showPurse(S.coins);
   await Promise.all([...units.values()].map(u => glide(u.body, [{translate: `${u.side ? -300 : -300}px 0`, opacity: 0}, {translate: '0', opacity: 1}], 500))); if (gone()) return null; pace = FIGHT_PACE; await tell(F.happened()); if (gone()) return null; sync(F.state());
   for (;;) { const t = F.next(); await tell(F.happened()); if (gone()) return null; sync(F.state()); if (!t) { pace = 1; break; }
     const u = unitAt(t.side, t.rank); u.e.classList.add('turn'); let o; if (t.side) { await wait(330); o = F.think(1, t.rank); } else { const all = F.options(0, t.rank); o = all[0].ab === -2 ? all[0] : await choose(t); } if (gone()) return null;

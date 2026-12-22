@@ -14,7 +14,8 @@ In a fight the lit hero acts: tap an ability, then whom (what they would lose bl
 |---|---|
 | `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |
 | `unit-design.md` | How heroes, enemy families and items are made |
-| `heroes.md`, `enemies.md`, `items.md` | Everyone and everything: what each ability does, from where, and what it comes from |
+| `design/<Faction>/` | The design of each hero and family, step by step; `sheet.md` is what the owner reads |
+| `items.md` | The items and what they come from |
 | `dungeon-coop.html` | The built game, one file |
 | `build.py` | Builds it from `src/`, `tools/units.txt`, `src/icons.txt`, `art/fx/` and the icons |
 | `src/index.html`, `src/page.js` | The style; the screens, touch and how a fight is shown |
@@ -28,7 +29,10 @@ In a fight the lit hero acts: tap an ability, then whom (what they would lose bl
 | `corpus/` | What the game is built from: the rank games in searchable lists, the Three Bases library, the setting; start at `corpus/README.md` |
 | `tools/library.py` | Asks the Three Bases library which real cards work together; use it as `corpus/asking-the-library.md` says |
 | `tools/playtest.py` | Plays whole fights by the rules; shows whether a family is a team, what each ability, enemy and item changes, and what is there twice |
-| `tools/units.txt` | The heroes, enemies and items it plays with |
+| `tools/units.txt` | The heroes, enemies and items it plays with; made by `tools/design.py` |
+| `tools/design.py`, `tools/design_cards.py` | The process every hero and enemy goes through; `tools/test_design.py` tries the ways around it |
+| `tools/bench.txt`, `tools/items.txt` | The stand-ins, also the fixed measure of the tests; the items |
+| `src/words.js` | What abilities, states and items do, in words |
 | `tools/fight.c` | The fight itself: rules, effects, moments, the players that plan ahead |
 | `tools/ask.py` | Every question to the rank games and the card library, with short answers; which one when: `corpus/asking.md` |
 | `tools/lists.py` | Makes the game lists into a database for `ask.py` |
@@ -52,13 +56,13 @@ In a fight the lit hero acts: tap an ability, then whom (what they would lose bl
 
 The whole game plays: nine beacons, 12 heroes, 12 families of 5 enemies, 24 items, loot, doors, training, saving. All pictures are drawn in code, all sounds are made in code, and there is no music. The page and the simulator run the same fight (`tools/fight.c`).
 
-Everything the owner had not decided is marked "new" in `design.md` and waits for him, as do `heroes.md`, `enemies.md` and `items.md`. It is not on the library page.
+Heroes and enemies are being made from the start through a process that cannot be skipped (`unit-design.md`, `python3 tools/design.py status`); until the owner approves a faction, a stand-in plays for it. Everything else he had not decided is marked "new" in `design.md` and waits for him, as does `items.md`. It is not on the library page.
 
 ## Open
 
-- 12 hero abilities hardly matter: heroes win as often without them (`tools/playtest.py hero`): Digenes drag; Healer incense; Skoutatos change of guard, shield wall; Monk prayer; Kostantis carry, undying; Maximou javelins; Hardrada pommel; Master builder sacrifice, walled in; Symeon chain. Rotborn is no team (90% together, 92% each for itself), and Fresh dead weakens it. To be redone from real abilities of the libraries, the owner first.
-- Too hard for people: a player who looks only at the current action wins the first room 49% of the time. Proposed: 30% less enemy life at the first beacon, rising to today's by the last; the owner decides.
-- The owner's review of the rows marked "new" in `design.md`, and of the heroes, enemies and items.
+- The heroes and families that wait for the owner's yes: `python3 tools/design.py status`, `design/<Faction>/sheet.md`.
+- How hard it is for people: looked at again when the new heroes and enemies are in; life never changes by level (owner).
+- The owner's review of the rows marked "new" in `design.md`, and of the items.
 - The questions under "Prototype must answer", with the child.
 - Music, voice and real sounds: the owner's files.
 

@@ -5,7 +5,7 @@ const VERBS = 'hit heal burn regen strong next weak hard soft mark stun guard ta
 const TIMED = 'burn regen strong weak hard soft mark guard taunt answer root hide late soon'.split(' ');
 const HAPPENS = ['', 'hit', 'heal', 'state', 'swap', 'fall', 'new', 'nothing', 'lose', 'item', 'saved', 'stunned', 'round'];
 const ON = ['foe', 'own', 'friend', 'me', 'foes', 'friends', 'team'];
-const LOOK = 6, LUCK = 8;   // how many actions ahead the enemies plan; critical hits in a hundred (tools/playtest.py uses the same)
+const LOOK = 3, LUCK = 8;   // how many of their own moves ahead the enemies plan, with the heroes' answers between; critical hits in a hundred (tools/playtest.py uses the same)
 
 function makeFight(DATA, instance) {
   const X = instance.exports, io = new Int32Array(X.memory.buffer, X.numbers(), 1200), log = new Int32Array(X.memory.buffer, X.happened(), 2000);
@@ -51,28 +51,23 @@ const BEACONS = [
 const FIRST_HEROES = ['Digenes', 'Healer', 'Skoutatos', 'Kallinikos'], ROAMING = ['Thieves'];   // the Kallikantzaroi can be met anywhere
 const PLACES = ['tower', 'bridge', 'spring', 'cave', 'city'];
 const FINDS = ['chest', 'jar', 'fountain', 'candle'];   // an item, coins, life, one hit less for each
-const COINS = {fallen: 1, jar: 5}, PRICE = {life: 4, ability: 6}, MOST = {life: 3, ability: 2}, LIFE_STEP = 4, SLOTS = 3;
+const COINS = {fallen: 1, jar: 5}, PRICE = 6, MOST = 2, SLOTS = 3;   // each ability can be bettered twice; life never changes
 const STEP = {hit: 2, pierce: 2, bash: 2, heal: 2, burn: 1, regen: 1, strong: 1, next: 2, weak: 1, hard: 1, soft: 1, block: 3, answer: 2, doom: 3, infight: 2, ward: 1};
-const HARDER = {life: 0.06, hit: 0.25};   // what each lit fire adds to the enemies
 
 function makeCampaign(DATA, random = Math.random) {
   const kind = name => DATA.units.findIndex(u => u.name === name), pick = a => a[Math.floor(random() * a.length)];
   const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const fresh = () => ({lit: 0, open: 0, heroes: FIRST_HEROES.slice(), party: ['Digenes', 'Healer'], coins: 0, items: [], worn: {}, trained: {}});
-  const levels = (s, hero) => s.trained[hero] || {life: 0, ability: [0, 0, 0]};
+  const levels = (s, hero) => s.trained[hero] || {ability: [0, 0, 0]};
   function trainedUnit(u, t) {
-    return {...u, life: u.life + LIFE_STEP * t.life, abilities: u.abilities.map((a, i) => { const n = t.ability[i]; if (!n) return a;
+    return {...u, abilities: u.abilities.map((a, i) => { const n = t.ability[i]; if (!n) return a;
       let k = a.effects.findIndex(e => STEP[VERBS[e[1]]]); const effects = a.effects.map(e => e.slice());
       if (k >= 0) effects[k][2] += n * STEP[VERBS[effects[k][1]]]; else effects.push([1, VERBS.indexOf('heal'), 4 * n, 0, 0]);
       return {...a, effects}; })};
   }
-  function harderUnit(u, tier) {
-    const more = Math.floor(HARDER.hit * tier);
-    return {...u, life: Math.round(u.life * (1 + HARDER.life * tier)), abilities: u.abilities.map(a => ({...a, effects: a.effects.map(e => ['hit', 'pierce', 'doom', 'infight'].includes(VERBS[e[1]]) ? [e[0], e[1], e[2] + more, e[3] ? e[3] + more : 0, e[4]] : e)}))};
-  }
-  // everyone's strength today: heroes as trained, enemies by the beacon
-  const units = (s, tier) => DATA.units.map(u => u.side === 'hero' ? trainedUnit(u, levels(s, u.name)) : harderUnit(u, tier));
-  const fullLife = (s, hero) => trainedUnit(DATA.units[kind(hero)], levels(s, hero)).life + (s.worn[hero] || []).reduce((n, i) => n + (i == null ? 0 : DATA.items[i].stats[0]), 0);
+  // everyone as he is: heroes with what they learnt, enemies the same at every beacon
+  const units = s => DATA.units.map(u => u.side === 'hero' ? trainedUnit(u, levels(s, u.name)) : u);
+  const fullLife = (s, hero) => DATA.units[kind(hero)].life + (s.worn[hero] || []).reduce((n, i) => n + (i == null ? 0 : DATA.items[i].stats[0]), 0);
   // four different kinds of a family, each where most of its abilities work
   function group(faction) {
     const fam = mix(DATA.units.map((u, i) => i).filter(i => DATA.units[i].side === 'enemy' && DATA.units[i].faction === faction)).slice(0, 4), able = (i, r) => { const a = DATA.units[i].abilities; return a.filter(x => x.from >> r & 1).length / a.length; };
@@ -104,8 +99,8 @@ function makeCampaign(DATA, random = Math.random) {
     enter(e, room) { e.at++; e.room = room; e.met = room.faction; e.enemies = group(room.faction); },
     isLast: e => e.at + 1 >= e.rooms,
     light(s, e) { const first = e.beacon === s.lit; let hero = null; if (first) { s.lit++; s.open = Math.max(s.open, s.lit); hero = BEACONS[e.beacon].hero; if (hero && !s.heroes.includes(hero)) s.heroes.push(hero); else hero = null; } return {first, hero}; },
-    price(s, hero, what) { const t = levels(s, hero); if (what === 'life') return t.life < MOST.life ? PRICE.life : 0; return t.ability[what] < MOST.ability ? PRICE.ability : 0; },
-    train(s, hero, what) { const p = this.price(s, hero, what); if (!p || s.coins < p) return false; const t = JSON.parse(JSON.stringify(levels(s, hero))); if (what === 'life') t.life++; else t.ability[what]++; s.trained[hero] = t; s.coins -= p; return true; },
+    price: (s, hero, i) => levels(s, hero).ability[i] < MOST ? PRICE : 0,
+    train(s, hero, i) { const p = this.price(s, hero, i); if (!p || s.coins < p) return false; const t = levels(s, hero).ability.slice(); t[i]++; s.trained[hero] = {ability: t}; s.coins -= p; return true; },
     wear(s, hero, slot, item) { for (const h in s.worn) s.worn[h] = s.worn[h].map(x => x === item ? null : x); const w = s.worn[hero] || Array(SLOTS).fill(null); w[slot] = item; s.worn[hero] = w; },
     bare(s, hero, slot) { if (s.worn[hero]) s.worn[hero][slot] = null; },
   };

@@ -1,55 +1,9 @@
-# The heroes, enemies and items of the game: read by tools/playtest.py, tools/fight.c and the game itself (build.py). How to write one: python3 tools/playtest.py words
-# Where each comes from and what it is for: ../heroes.md, ../enemies.md, ../items.md
+# Made by tools/design.py from the approved factions (design/), the stand-ins of the others (bench.txt) and items.txt. Never written by hand: the build refuses it.
 
-hero Digenes: Collision, life 30, alert 10
-  throw: 1 > foe 12: push 3, hit 5
-  leap: 2 > foe 123: me forward 1, hit 7
-  drag: 12 > foe 34: pull 3, soft 2 2
 hero Kallinikos: Arcanists, life 22, alert 14
   fire pot: 2 > foe 234: burn 4 2
   siphon: 1 > foe 12 all: hit 2, burn 2 2
   kindle: 12 > friend 12: next 6
-hero Healer: Menders, life 24, alert 8
-  heal: 12 > own 12: heal 9
-  incense: 2 > team: cure, regen 2 3
-  scalpel: 12 > foe 12: hit 6 drain 3
-hero Skoutatos: Legion, life 28, alert 9
-  spear: 12 > foe 12: hit 5, friends strong 2 2
-  change of guard: 12 > friend 12: trade, me block 7
-  shield wall: 12 > team: hard 2 2
-hero Veil bearer: Bastion, life 34, alert 5
-  cover: 12 > friend 12: guard 2, me block 6
-  stand: 1 > me: taunt 2, answer 6 2
-  shield blow: 12 > foe 12: bash 5
-hero Monk: Ascendants, life 28, alert 6
-  prayer: 2 > me: strong 3 5
-  step down: 2 > foe 12: me forward 1, stun, hit 3
-  staff: 1 > foe 123: pierce 7
-hero Beauty: Thieves, life 22, alert 15
-  snatch: 12 > foe 1234: steal, hit 4
-  quarrel: 2 > foe 1234: infight 8
-  vanish: 1 > me: hide 2, back 1
-hero Kostantis: Rotborn, life 26, alert 7
-  grave touch: 12 > foe 123: hit 4, burn 2 3
-  carry: 12 > friend 12: trade, heal 6
-  undying: 1 > me: save, taunt 2
-hero Maximou: Reedstalkers, life 24, alert 13
-  strike and away: 1 > foe 12: hit 7, me back 1
-  javelins: 12 > foe 1234: hit 3, weak 2 2
-  rush: 2 > foe 12 all: hit 4, me forward 1
-hero Hardrada: Frostborn, life 28, alert 4
-  pommel: 12 > foe 12: stun, hit 2
-  great axe: 1 > foe 12: hit 10, me late 2
-  raven banner: 12 > foe 1234: doom 9 2
-hero Master builder: Devourers, life 27, alert 12
-  sacrifice: 12 > friend 12: strong 3 2, me pay 3
-  hammer: 12 > foe 12: hit 8, me pay 3
-  walled in: 12 > foe 12 all: hit 2 drain 1
-hero Symeon: Growers, life 30, alert 3
-  pillar: 12 > me: root 2, strong 2 3, regen 3 3
-  chain: 12 > foe 1234: root 2, soft 4 2
-  sermon: 12 > foes: hit 3
-
 enemy Reader: Arcanists, reader, life 9, alert 11
   read aloud: 34 > friends: next 4
   curse: 1234 > foe 12: hit 3
@@ -64,6 +18,10 @@ enemy Star caller: Arcanists, caster, life 10, alert 7
 enemy Whirling witch: Arcanists, mover, life 12, alert 9
   broom: 12 > foe 12: push 1, strip, hit 3
 
+hero Healer: Menders, life 24, alert 8
+  heal: 12 > own 12: heal 9
+  incense: 2 > team: cure, regen 2 3
+  scalpel: 12 > foe 12: hit 6 drain 3
 enemy Infirmarian: Menders, healer, life 10, alert 5
   bandage: 34 > friend 1234: heal 4, block 1
   bitter cup: 12 > me: back 2, heal 3
@@ -79,6 +37,10 @@ enemy Crossbow sergeant: Menders, shooter, life 10, alert 3
   bolt: 234 > foe 12: pierce 3, soft 1 2
   behind the pavise: 1 > me: next 2, hard 2 1
 
+hero Skoutatos: Legion, life 28, alert 9
+  spear: 12 > foe 12: hit 5, friends strong 2 2
+  change of guard: 12 > friend 12: trade, me block 7
+  shield wall: 12 > team: hard 2 2
 enemy Drummer: Legion, drummer, life 10, alert 12
   drum: 34 > friends: strong 3 1
   cymbals: 1234 > foes: weak 2 1
@@ -94,6 +56,10 @@ enemy Camel rider: Legion, charger, life 12, alert 2
   charge: 234 > foe 1: me forward 1, push 1, hit 3
   kick: 1 > foe 12: hit 3, me root 1
 
+hero Veil bearer: Bastion, life 34, alert 5
+  cover: 12 > friend 12: guard 2, me block 6
+  stand: 1 > me: taunt 2, answer 6 2
+  shield blow: 12 > foe 12: bash 5
 enemy Shield wall: Bastion, wall, life 14, alert 10
   behind the shield: 12 > me: taunt 1, block 6
   edge: 12 > foe 12: hit 3, me block 2
@@ -110,6 +76,10 @@ enemy Preacher: Bastion, silencer, life 10, alert 8
   bare words: 34 > foe 12: strip, soft 2 2
   book: 12 > foe 12: hit 2, me hard 2 2
 
+hero Monk: Ascendants, life 28, alert 6
+  prayer: 2 > me: strong 3 5
+  step down: 2 > foe 12: me forward 1, stun, hit 3
+  staff: 1 > foe 123: pierce 7
 enemy Rung climber: Ascendants, climber, life 13, alert 5
   climb: 234 > me: forward 1, strong 3 4
   claws: 1 > foe 12: hit 5
@@ -124,6 +94,10 @@ enemy Tempter: Ascendants, whisperer, life 9, alert 11
 enemy Winged demon: Ascendants, flier, life 11, alert 9
   swoop: 1234 > foe 12: hit 4, me hide 2
 
+hero Digenes: Collision, life 30, alert 10
+  throw: 1 > foe 12: push 3, hit 5
+  leap: 2 > foe 123: me forward 1, hit 7
+  drag: 12 > foe 34: pull 3, soft 2 2
 enemy Shover: Collision, shover, life 14, alert 8
   belly: 12 > foe 1: push 1, stun
 enemy Pouncer: Collision, pouncer, life 14, alert 5
@@ -139,6 +113,10 @@ enemy Host: Collision, swapper, life 15, alert 10
   my turn: 1234 > friend 1234: trade, strong 2 2
   slap: 1 > foe 1: hit 4, me back 3, push 1
 
+hero Beauty: Thieves, life 22, alert 15
+  snatch: 12 > foe 1234: steal, hit 4
+  quarrel: 2 > foe 1234: infight 8
+  vanish: 1 > me: hide 2, back 1
 enemy Mandrakoukos: Thieves, leader, life 13, alert 12
   mine now: 1234 > foe 12: steal, weak 1 2
   crutch: 12 > foe 12: hit 4
@@ -153,6 +131,10 @@ enemy Kolovelonis: Thieves, sneaker, life 9, alert 13
 enemy Stravolaimis: Thieves, tripper, life 12, alert 10
   trip: 1234 > foe 12: hit 3, late 2
 
+hero Kostantis: Rotborn, life 26, alert 7
+  grave touch: 12 > foe 123: hit 4, burn 2 3
+  carry: 12 > friend 12: trade, heal 6
+  undying: 1 > me: save, taunt 2
 enemy Fresh dead: Rotborn, body, life 6, alert 1
   ankle grip: 1234 > foe 12: root 1, burn 1 2
 enemy Eater: Rotborn, eater, life 13, alert 8
@@ -166,6 +148,10 @@ enemy Tympaniaios: Rotborn, burster, life 14, alert 4
 enemy Night caller: Rotborn, leaper, life 10, alert 11
   call by name: 1234 > foe 12: hit 3, soft 2 2
 
+hero Maximou: Reedstalkers, life 24, alert 13
+  strike and away: 1 > foe 12: hit 7, me back 1
+  javelins: 12 > foe 1234: hit 3, weak 2 2
+  rush: 2 > foe 12 all: hit 4, me forward 1
 enemy First dancer: Reedstalkers, dancer, life 12, alert 14
   whirl him round: 12 > foe 12: hit 3, weak 2 2, me back 2
   dance in: 34 > foe 12: me forward 2, weak 2 1
@@ -180,6 +166,10 @@ enemy Kerchief: Reedstalkers, hider, life 11, alert 15
 enemy Voice taker: Reedstalkers, silencer, life 10, alert 11
   take his voice: 1234 > foe 12: strip, weak 3 1
 
+hero Hardrada: Frostborn, life 28, alert 4
+  pommel: 12 > foe 12: stun, hit 2
+  great axe: 1 > foe 12: hit 10, me late 2
+  raven banner: 12 > foe 1234: doom 9 2
 enemy Prince of the Rus: Frostborn, prince, life 14, alert 7
   wait: 1234 > me: next 4, block 3
   sword: 12 > foe 12: hit 4
@@ -193,6 +183,10 @@ enemy Volkhv: Frostborn, frost caller, life 9, alert 11
 enemy Spear guard: Frostborn, waiter, life 12, alert 5
   held spear: 1234 > foe 12: doom 5 2, weak 1 1
 
+hero Master builder: Devourers, life 27, alert 12
+  sacrifice: 12 > friend 12: strong 3 2, me pay 3
+  hammer: 12 > foe 12: hit 8, me pay 3
+  walled in: 12 > foe 12 all: hit 2 drain 1
 enemy Lamia: Devourers, devourer, life 14, alert 6
   swallow: 12 > foe 12: hit 3 drain 2, me strong 1 3
   bite her own: 1234 > friend 1234: pay 3, me heal 4, me strong 2 2
@@ -207,6 +201,10 @@ enemy Gello: Devourers, giver, life 12, alert 8
 enemy Akko: Devourers, grabber, life 13, alert 4
   sack: 12 > foes: hit 2, me pay 2
 
+hero Symeon: Growers, life 30, alert 3
+  pillar: 12 > me: root 2, strong 2 3, regen 3 3
+  chain: 12 > foe 1234: root 2, soft 4 2
+  sermon: 12 > foes: hit 3
 enemy House snake: Growers, guardian, life 13, alert 10
   coil: 12 > me: root 2, taunt 2, hard 2 2
   fang: 1 > foe 12: hit 3, burn 1 2, soft 1 1
@@ -220,6 +218,7 @@ enemy Threshing floor bull: Growers, grower, life 14, alert 3
   paw the ground: 1234 > me: strong 2 9, heal 2
   gore: 12 > foe 12: hit 3
 
+# The items: the passives of the heroes. How to write one: python3 tools/playtest.py words
 item Military belt: life 6
 item Amulet of Solomon: start: ward 1
 item Winged sandals: moved: front hit 2
