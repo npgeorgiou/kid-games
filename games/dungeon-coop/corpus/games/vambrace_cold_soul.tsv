@@ -1,5 +1,6 @@
 # Vambrace: Cold Soul
 # source: shoho-game.com/vambrace-review
+# source: rutube.ru/video/4222af5e1b07baad9d103849e203e455/
 # source: gameskinny.com/tips/vambrace-cold-soul-guide-to-not-dying
 # source: saveorquit.com/2019/07/01/review-vambrace-cold-soul
 # source: vambrace-cold-soul.fandom.com/wiki/
@@ -21,7 +22,7 @@
 # have: common relics 28 of 28, andraste.info/g/vambrace_cold_soul/05-02-relics.html
 # have: materials 27 of 27, vambrace-cold-soul.fandom.com/wiki/Items_and_Crafting
 # have: random events 20 of 20, andraste.info/g/vambrace_cold_soul/04-03-random_encounters.html
-# missing: skills of most common enemies and the ranks of all enemies, no page read gives them; a row named ? carries the tag hit only because a tag is required
+# missing: skills of most common enemies and the ranks of all enemies, no page read gives them; videos show them but only a player with a mouse shows the names
 # missing: effects of race, the wiki page on races has only story
 # missing: rank from which skills on friends work, the pictures show only how many friends
 kind	side	group	who	name	from	on	targets	does	numbers	tags	source
@@ -50,7 +51,7 @@ character	enemy	blood, chapter 4	-	Ice Flyer (blood, 12 life)	-	-	-	?	life 12; c
 character	enemy	blood, chapter 4	-	Ice Flyer (blood, 2 life)	-	-	-	?	life 2; combat 4; awareness 6	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	blood, chapter 3 and 6	-	Invisible Assassin	-	-	-	?	life 2; combat 4; awareness 1	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	blood, chapter 3	-	Lord Necromancer	-	-	-	?	life 8; combat 0; awareness 5	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-character	enemy	blood, chapter 2	-	Mad Merchant	-	-	-	?	life 15; combat 0; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+character	enemy	blood, chapter 2	-	Mad Merchant	-	-	-	?	life 15; combat 0; awareness 2; stood in rank 3 (seen in videos)	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	blood, chapter 6	-	Master Necromancer	-	-	-	?	life 10; combat 2; awareness 99	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	blood, chapter 2 and 3	-	Necromancer	-	-	-	?	life 6; combat 0; awareness 4	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	flesh, chapter 5 and 6	-	Doppelganger	-	-	-	?	life 7; combat 3; awareness 1	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
@@ -64,7 +65,7 @@ character	enemy	hedge, chapter 5 and 6	-	Corrupted Priest	-	-	-	healer in rank 4
 character	enemy	hedge, chapter 4	-	Dying Hedgemage	-	-	-	?	life 6; combat 3; awareness 0	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	hedge, chapter 4	-	Ice Flyer (hedge)	-	-	-	?	life 15; combat 2; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	hedge, chapter 2 and 6	-	Maid	-	-	-	?	life 3; combat 2; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-character	enemy	shade, chapter 2	-	Butcher Spook	-	-	-	?	life 6; combat 2; awareness 0	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+character	enemy	shade, chapter 2	-	Butcher Spook	-	-	-	?	life 6; combat 2; awareness 0; stood in ranks 1 and 2 (seen in videos)	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	shade, chapter 2	-	Enforcer Spook	-	-	-	?	life 7; combat 3; awareness 3	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	shade, chapter 6	-	Shaded Royal Guard	-	-	-	?	life 9; combat 3; awareness 1	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	tek, chapter 4	-	Flame Golem	-	-	-	?	life 11; combat 4; awareness 1	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
@@ -73,7 +74,7 @@ character	enemy	tek, chapter 2 and 3	-	Golem Cannon Guard	-	-	-	?	life 5; combat
 character	enemy	tek, chapter 2 and 3	-	Golem Guard	-	-	-	?	life 13; combat 4; awareness 0	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	tek, chapter 3	-	Golem Riot Police	-	-	-	?	life 14; combat 4; awareness 4	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	tek, chapter 4	-	Scavenger Golem	-	-	-	?	life 5; combat 2; awareness 4	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-character	enemy	wraith, chapter 2 and 3	-	Arcaster Ghost	-	-	-	archer who shoots one or the whole party	life 5; combat 3; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+character	enemy	wraith, chapter 2 and 3	-	Arcaster Ghost	-	-	-	archer who shoots one or the whole party	life 5; combat 3; awareness 2; stood in ranks 3 and 4 (seen in videos)	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	wraith, chapter 3	-	Armored Police	-	-	-	?	life 7; combat 3; awareness 1	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	wraith, chapter 3 and 6	-	Armored Riot Police	-	-	-	?	life 8; combat 3; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 character	enemy	wraith, chapter 2	-	Bard	-	-	-	?	life 6; combat 1; awareness 2	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
@@ -103,7 +104,7 @@ character	player	last fight	-	Isabel (guardian)	-	-	-	joins Lyric in the last fi
 character	player	last fight	-	Gunnar (guardian)	-	-	-	joins Lyric in the last fight; makes friends stronger	?	-	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
 character	player	last fight	-	Zaquard (guardian)	-	-	-	joins Lyric in the last fight; takes the hits	?	-	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
 character	enemy	wraith	-	Waitress	-	-	-	heals and strengthens friends with food and wine (may be the enemy called Maid)	?	-	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
-character	enemy	green fog	-	Ghost fog group	-	-	-	group met once terror is full: two dwarf wraiths with axes and two foxier archers	?	-	primagames.com/gaming/vambrace-cold-soul-guide
+character	enemy	green fog	-	Ghost fog group	-	-	-	group met once terror is full: two butcher ghosts with axes in ranks 1 and 2, two archer ghosts in ranks 3 and 4	butcher ghost: life 7; combat 2; awareness 0; archer ghost: life 6; combat 3; awareness 3	-	primagames.com/gaming/vambrace-cold-soul-guide
 ability	player	-	Evelia Lyric	Slash	1234	enemy:12	one	hit; more against archonic enemies	damage = combat; free	hit	vambrace-cold-soul.fandom.com/wiki/Party
 ability	player	-	Evelia Lyric	Heroic Shot	1234	enemy:1234	one	hit on any rank; more against archonic enemies	damage = combat; cost 1	hit cost	vambrace-cold-soul.fandom.com/wiki/Party
 ability	player	-	Evelia Lyric	Whirlwind	1234	enemy:12	all	strong hit on both near ranks; not changed by combat stat; more against archonic enemies	true damage 4; cost 2	strong_hit many cost	vambrace-cold-soul.fandom.com/wiki/Party
@@ -182,7 +183,7 @@ ability	enemy	-	Ice Flyer (blood, 12 life)	?	?	?	?	?	?	-	andraste.info/g/vambrac
 ability	enemy	-	Ice Flyer (blood, 2 life)	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Invisible Assassin	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Lord Necromancer	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Mad Merchant	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
+ability	enemy	-	Mad Merchant	Makes himself stronger	3	self	-	hits harder for the rest of the fight; also puts a second lasting state on himself, shown as a broken heart, meaning not shown	combat +2 for 99 turns; broken heart 2 for 99 turns; ranks seen in videos	strengthen	rutube.ru/video/4222af5e1b07baad9d103849e203e455/
 ability	enemy	-	Master Necromancer	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Necromancer	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Doppelganger	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
@@ -205,7 +206,7 @@ ability	enemy	-	Golem Cannon Guard	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_s
 ability	enemy	-	Golem Guard	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Golem Riot Police	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Scavenger Golem	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
-ability	enemy	-	Arcaster Ghost	Single arrow	?	enemy:?	one	one arrow	?	hit	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
+ability	enemy	-	Arcaster Ghost	Single arrow	34	enemy:2	one	one arrow	ranks seen in videos	hit	rutube.ru/video/4222af5e1b07baad9d103849e203e455/
 ability	enemy	-	Arcaster Ghost	Multishot	?	enemy:1234	all	weak hit on the whole party	?	hit many	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
 ability	enemy	-	Armored Police	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Armored Riot Police	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
@@ -245,7 +246,8 @@ ability	player	-	Isabel (guardian)	Scythe	?	enemy:?	one	hit from afar with poiso
 ability	player	-	Gunnar (guardian)	Rally	?	ally:?	?	friends hit harder	?	strengthen	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
 ability	player	-	Zaquard (guardian)	?	?	?	?	?	?	-	andraste.info/g/vambrace_cold_soul/01-03-walkthrough.html
 ability	enemy	-	Waitress	Food and wine	?	ally:?	?	heals friends and makes them stronger	?	heal strengthen	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
-ability	enemy	-	Ghost fog group	?	?	?	?	?	?	-	primagames.com/gaming/vambrace-cold-soul-guide
+ability	enemy	-	Ghost fog group	Single arrow	34	enemy:2	one	one arrow from an archer ghost	ranks seen in videos	hit	rutube.ru/video/4222af5e1b07baad9d103849e203e455/
+ability	enemy	-	Ghost fog group	?	?	?	?	?	?	-	rutube.ru/video/4222af5e1b07baad9d103849e203e455/
 passive	player	-	Fencer	Scout	-	-	-	at camp can look at one unvisited street and see what waits there; passes time, so terror rises	terror +5	reveal travel	vambrace-cold-soul.fandom.com/wiki/Exploration
 passive	player	-	Shadowmancer	Scout	-	-	-	at camp can look at one unvisited street and see what waits there; passes time, so terror rises	terror +5	reveal travel	vambrace-cold-soul.fandom.com/wiki/Exploration
 passive	player	-	Evelia Lyric	Perk points	-	-	-	story moments give points; each raises one stat for good, twice at most per stat	7 points in all; life +4; vigour +2; combat +1; sleight, merchantry, awareness, overwatch +2; carrying +20	strengthen	vambrace-cold-soul.fandom.com/wiki/Party
