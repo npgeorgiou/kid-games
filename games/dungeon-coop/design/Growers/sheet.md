@@ -1,4 +1,4 @@
-# Growers: Symeon and his enemies
+# Growers: Symeon and the enemies
 
 Heroes win 81.8% against this family, 99.1% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 81.8% against this family, 99.1% when its enemies do not work togethe
 
 Any friend, any enemies: wins 86.2%.
 
-- **Long Prayer** `** | ____` Self: removes everything bad, heals 5 a round for 3 rounds, hits for +4 for 3 rounds. Without it he wins 73.6%.
+- **Long Prayer** `** | ____` Self: removes everything bad, heals 5 a round for 3 rounds, hits for +4 for 3 rounds. Without it: 73.6%.
   - Made of: Death Adder / Molt (Black Reliquary), 123 > self: cures everything; heals over several rounds; the user hits harder
   - Card: Siege Tower (gwent)
-- **Chain** `** | ****` One enemy: 4 damage, cannot move for 2 rounds, takes +2 from every hit for 2 rounds. Without it he wins 41.7%.
+- **Chain** `** | ****` One enemy: 4 damage, cannot move for 2 rounds, takes +2 from every hit for 2 rounds. Without it: 41.7%.
   - Made of: Wraith / Cold Grasp (Iratus), 123 > enemy:1234: hit, the target cannot change rank next turn. Better: Far Grasp - harder; or Death Grasp - it also loses magic armour
   - Card: Boiling Oil (gwent)
-- **Stand Firm** `** | ____` Self: must be hit first for 2 rounds, attackers take 13 damage for 2 rounds. Without it he wins 81.2%.
+- **Stand Firm** `** | ____` Self: must be hit first for 2 rounds, attackers take 13 damage for 2 rounds. Without it: 81.2%.
   - Made of: Man-at-Arms / Retribution (Darkest Dungeon 2), 1234 > self: user must be hit and hits back when hit
   - Card: Donimir of Troy (gwent)
 
