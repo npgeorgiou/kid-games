@@ -604,3 +604,10 @@ dd Hellion / Sharpen Spear ->self: At camp: the user lands more critical hits | 
 dd Hellion / Revel ->a1234+self*: At camp: calms the whole group, which is then harder to frighten but aims worse and acts later | costs 3 rest points; fear -20; aim -5; speed -2; fear taken -10%; 4 battles
 dd Hellion / Critical hit bonus passive: After an own critical hit: hits harder against bleeding enemies | +33% damage vs Bleeding; 3 rounds
 
+$ show 'br:Wildlander Reaver'
+br Wildlander Reaver character: axe fighter: front axe hits only the front, thrown axe only the back | life 42; speed 4; dodge 3; armour 0
+br Wildlander Reaver / Splitting Swing 12>e12: hit; the target takes bigger hits | damage 9-17; hit chance 82.5%; crit 6%; armour of the target -20%
+br Wildlander Reaver / Flying Guillotine 34>e34: hit; harder on a marked one; picks a marked one three times as often | damage 6-14, +50% on a marked one; hit chance 82.5%; crit 6%
+br Wildlander Reaver / Fury of the Old Ones 1234>self: the user hits harder and takes smaller hits; in the preparation round | damage +20%; armour +20% for 4 rounds; cooldown 3
+br Wildlander Reaver / Scrambling Swing ?>?: ?
+
