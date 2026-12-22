@@ -1,0 +1,37 @@
+hero H: life 21, alert 6
+  A: 12 > foe 12: me forward 1, hit 5, me strong 1 2
+    from: br Dredge / Pillar of Steel
+    card: Redanian Knight (gwent)
+  B: 12 > me: cure, next 8
+    from: dd2 Highwayman / Take Aim
+    card: Margarita Laux-Antille (gwent)
+  C: 12 > foe 1234: hit 4, weak 4 2
+    from: va Dragoon / Battle Roar
+    card: Spores (gwent)
+enemy E1: climber, life 13, alert 5
+  A: 14 > me: forward 2, strong 2 3, hard 1 3
+    from: dd Crocodilian / Lurking Fear
+    card: Khalim's Training (faeria)
+    left out: step_back = on the Ladder they only climb up
+  B: 1234 > foe 12: me forward 1, pierce 3, me next 3
+    from: dd Jester / Dirk Stab
+    card: Windstorm Charger (faeria)
+enemy E2: puller, life 15, alert 7
+  A: 123 > foe 2: hit 5, pull 1, strip
+    from: dd2 Abomination / Manacles
+    card: Ciaran aep Easnillen (gwent)
+enemy E3: shooter, life 10, alert 4
+  A: 34 > foe 12: hit 6, me strong 2 4, me pay 1
+    from: ir Berserker / Ability 2
+    card: Reveler's Feast (runeterra)
+enemy E4: whisperer, life 8, alert 11
+  A: 234 > friends: heal 2, strong 1 1, me save
+    from: dd2 Immolatist / Funeral Pyre
+    card: The Immortal Fire (runeterra)
+enemy E5: riser, life 11, alert 9
+  A: 1234 > me: heal 4, strong 2 2, soon 2
+    from: br Levantine Rakshasa (Human) / Transcend
+    card: Khalim's Follower (faeria)
+  B: 1234 > foe 12: hit 5
+    from: br Levantine Commander / Leading Slash
+    card: Flame Burst (faeria)
