@@ -1,5 +1,6 @@
 # Circus Electrique
 # source: https://3dnews.ru/1074115/circus-electrique-review
+# source: https://boilingsteam.com/circus-electrique-review
 # source: https://chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 # source: https://chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 # source: https://fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
@@ -10,6 +11,7 @@
 # source: https://images.stopgame.ru/screenshots/22287/circus_electrique-5.jpg
 # source: https://images.stopgame.ru/screenshots/22287/circus_electrique-7.jpg
 # source: https://minmax.wiki/circus-electrique/circus-performance
+# source: https://monstervine.com/2022/09/circus-electrique-review-this-actually-is-my-circus-and-my-clowns
 # source: https://nintendoworldreport.com/review/61480/circus-electrique-switch-review
 # source: https://psnprofiles.com/guide/15191-circus-electrique-trophy-guide
 # source: https://rpgamer.com/review/circus-electrique-review
@@ -19,6 +21,7 @@
 # source: https://steamcommunity.com/app/1666250/discussions/0/3368152931576943495
 # source: https://steamcommunity.com/app/1666250/discussions/0/3368152931582633905
 # source: https://steamcommunity.com/app/1666250/discussions/0/3368152931582821232
+# source: https://steamcommunity.com/app/1666250/discussions/0/3376032962064898175
 # source: https://steamcommunity.com/app/1666250/discussions/0/3376032962067625852
 # source: https://steamcommunity.com/app/1666250/discussions/0/3376032962069442167
 # source: https://steamcommunity.com/app/1666250/discussions/0/3376032962078245290
@@ -76,6 +79,7 @@ character	enemy	Vicious	Gravedigger	Gravedigger	-	-	-	carries a shovel, lamp and
 character	enemy	Vicious	Soldier	Soldier	-	-	-	soldier with a sabre and a machine leg (kinds seen: Captain, Major)	life 84 at level 1; initiative 9; defence 6; dodge 14%	-	images.stopgame.ru/screenshots/22287/circus_electrique-5.jpg
 character	enemy	Vicious	Ratter	Ratter	-	-	-	stands in rank 2 in the picture	?	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
 character	enemy	Vicious	Surgeon	Surgeon	-	-	-	stout man with machine tools; stands in rank 3 in the picture	?	-	3dnews.ru/1074115/circus-electrique-review
+character	enemy	Vicious	Bricklayer	Bricklayer	-	-	-	?	?	-	monstervine.com/2022/09/circus-electrique-review-this-actually-is-my-circus-and-my-clowns
 ability	player	-	Strongman	Front Blow	?	?	?	safe hit; can be used from rank 1	-	hit	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
 ability	player	-	Strongman	Spinebreaker	12	enemy:12	?	strongest hit of the starting three, but misses more often; reaches ranks 1 and 2	-	strong_hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Strongman	Stunning Attack	12	?	?	electric hit with a good chance to stun	-	hit stun	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
@@ -90,7 +94,8 @@ ability	player	-	Clown	Trumpet Boost	?	ally:?	?	friend hits more surely and gain
 ability	player	-	Clown	Clown Care	?	ally:?	one	heals a friend, costs devotion	-	heal cost	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Clown	Taunt	?	self	-	enemies must attack him; he gains devotion from it	-	taunt calm	steamcommunity.com/app/1666250/discussions/0/3376033517950911680
 ability	player	-	Clown	Knockback	1	enemy:12	one	poison hit that pushes the target to the last rank, costs devotion	level 2: damage 23-28	hit push cost	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
-ability	player	-	Escape Artist	Chain Wall	?	ally:?	?	takes a stance: friends behind her take less damage	-	armour stance rank_condition many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Escape Artist	Chain Wall	1	ally:234	all	takes a stance until her next turn: everyone behind her takes less damage	level 3: damage taken -29%	armour stance rank_condition many	boilingsteam.com/circus-electrique-review
+ability	player	-	Escape Artist	Annoy	12	self	-	enemies must attack her; she dodges better; costs devotion	level 2: 1 turn; dodge +8%; own devotion -4%	taunt dodge cost	boilingsteam.com/circus-electrique-review
 ability	player	-	Escape Artist	Handcuffs	?	?	one	target cannot act for a while and loses devotion for a while	-	stun fear	thegamer.com/circus-electrique-beginner-tips-tricks-advice
 ability	player	-	Escape Artist	Lock Throw	34	enemy:234	one	thrown electric hit with a chance to stun	level 2: damage 16-18; stun 50% for 1 turn	hit stun	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
 ability	player	-	Escape Artist	Chain Grab	?	?	one	harms devotion, moves the target forward or back, moves the user forward; works from rank 4	-	fear pull push step_forward	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
@@ -214,6 +219,8 @@ ability	enemy	Vicious	Soldier	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Ratter	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Surgeon	?	?	?	?	?	-	-	?
 ability	player	-	Strongman	? (Hungarian name Sulyos csapas, a heavy blow)	1	enemy:12	one	plain hit from the very front	level 2 performer: damage 33-41	hit	gamekapocs.hu/cikk/3978/circus_electrique_teszt
+ability	player	-	Fire Blower	Mesmerise	12	enemy:1234	all	takes a stance: all enemies miss more and may lose devotion; costs own devotion	level 1: precision -13% for 1 turn; 10%: devotion -5%; own devotion -4%	stance blind fear cost many	boilingsteam.com/circus-electrique-review
+ability	enemy	Vicious	Bricklayer	?	?	?	?	?	-	-	?
 passive	player	-	Strongman	Immovable	-	-	-	cannot be moved in ranks 1 and 2	-	resist rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 passive	player	-	Strongman	Strongest	-	-	-	does more damage (only Cuthbert and Bender, besides Immovable)	damage +25%	strengthen	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 passive	player	-	Strongman	Brutal Spot	-	-	-	bonus only in ranks 3 and 4 (Balthazar); effect not told	-	rank_condition	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
@@ -375,3 +382,5 @@ run	any	-	-	Level up	-	-	-	fills the life of the performer and gives devotion	de
 run	any	-	-	Performers as enemies	-	-	-	performer kinds also stand on the enemy side, with red eyes, in pubs and districts	-	-	3dnews.ru/1074115/circus-electrique-review
 run	any	-	-	Start and opening kinds	-	-	-	starts with Strongman, Clown, Escape Artist, Fire Blower; bosses, Train levels and the end of district 4 open the other eleven	-	-	steamcommunity.com/app/1666250/discussions/0/3376032962069442167
 run	any	-	-	Hidden ways	-	-	-	some streets open only after winning a game or an event	-	-	3dnews.ru/1074115/circus-electrique-review
+run	any	-	-	Guard	-	-	-	instead of a skill a fighter can guard; what it gives is not told	-	block	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+run	any	-	-	Fleeing by choice	-	-	-	the player may leave a fight; one player lost a team member doing it on a boss	-	-	steamcommunity.com/app/1666250/discussions/0/3376032962064898175

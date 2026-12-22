@@ -3,7 +3,7 @@
 # source: https://github.com/danieldecesaro/black-reliquary-ptbr (the game's own English text; its signs show ranks, targets and effects of each ability)
 # source: https://blackreliquary.wiki.gg
 # have: enemies 134 of 134, all names in the game text (str_monstername) and all of https://blackreliquary.wiki.gg/wiki/Enemy_Types
-# have: heroes 12 of 24, https://blackreliquary.wiki.gg/wiki/Heroes
+# have: heroes 14 of 24, https://blackreliquary.wiki.gg/wiki/Heroes
 # missing: numbers of Wildlander Raptor, the four Thickets, Vulture, Scorpion Nest, most of Levantine Enchantress, the seven Maligned Cactonids, no page or nothing on the page
 # missing: everything about Levantine Khahinn, Troglodyte Vril, Kvarotz Acolyte and Offering, empty pages or none
 # missing: abilities whose name stands in the game text without signs (reactions such as Air of Arrogance), effect not described anywhere
@@ -154,6 +154,19 @@ character	player	hero	-	Musketeer	-	-	-	back-rank shooter who changes ammunition
 character	player	hero	-	Thrall	-	-	-	huge slow front fighter: heavy hits, bleed, stuns, throws ranks about; gets stress when hurt and goes wild at 100 stress	life 74; speed 0; damage 14-28; dodge 0; crit 0%; armour 0; stun resist 50%; move resist 60%; blight resist 40%; bleed resist 30%; disease resist 40%; debuff resist 40%; death blow resist 87%; trap 10%; moves 1 forward, 0 back; one per party	-	blackreliquary.wiki.gg/wiki/Thrall
 character	player	hero	-	Hexer	-	-	-	weakens enemies to gather up to 3 vials, then spends them on heavy moves; goes cannibal at 100 stress	life 38; speed 12; damage 6-12; dodge 5; crit 4%; armour 0; stun resist 20%; move resist 20%; blight resist 40%; bleed resist 20%; disease resist 30%; debuff resist 60%; death blow resist 87%; trap 0%; moves 1 forward, 2 back; one per party	-	blackreliquary.wiki.gg/wiki/Hexer
 character	player	hero	-	Judicator	-	-	-	puts expiate or amberblight on enemies, then uses it for harder hits, pushes and stuns; guards friends	life 60; speed 4; damage 10-20; dodge 5; crit 3%; armour 0; stun resist 40%; move resist 30%; blight resist 30%; bleed resist 30%; disease resist 20%; debuff resist 60%; death blow resist 87%; trap 10%; moves 1 forward, 1 back	-	blackreliquary.wiki.gg/wiki/Judicator
+character	player	hero	-	Abomination	-	-	-	stuns, blights and calms himself as a man; turns into a beast that fights in front but costs the user and the party stress; after a critical hit stronger	life 52; speed 14; damage 12-22; dodge 8; crit 2%; armour 0; stun resist 40%; move resist 40%; blight resist 60%; bleed resist 30%; disease resist 20%; debuff resist 20%; death blow resist 87%; trap 10%; moves 1 forward, 2 back	-	blackreliquary.wiki.gg/wiki/Abomination
+character	player	hero	-	Antiquarian	-	-	-	weak helper from the back: makes friends tougher, makes them guard her, blinds enemies, and finds extra treasure; after a critical hit dodges more	life 34; speed 10; damage 6-10; dodge 10; crit 1%; armour 0; stun resist 20%; move resist 20%; blight resist 20%; bleed resist 20%; disease resist 20%; debuff resist 20%; death blow resist 87%; trap 10%; moves 2 forward, 2 back; brings 1 archaeology kit	-	blackreliquary.wiki.gg/wiki/Antiquarian
+character	player	hero	-	Houndmaster	-	-	-	after a critical hit bleeds better; brings 2 dog treats	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	Jester	-	-	-	after a critical hit calms friends more	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	Leper	-	-	-	after a critical hit hits surer	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	Man-at-Arms	-	-	-	after a critical hit takes less stress	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	Occultist	-	-	-	after a critical hit heals more	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	Philomath	-	-	-	after a critical hit more critical hits; breaks at 100 stress into Consumed; may not go to the Bar	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	Plague Doctor	-	-	-	after a critical hit blights better	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	Shieldbreaker	-	-	-	after a critical hit more armour	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	Veiled	-	-	-	stronger the less life he has, at 70%, 40% and 10%; no penalties at death's door; one per party; may not go to the Bar; his death makes the others die less easily	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	Vestal	-	-	-	after a critical hit heals more	?	-	github.com/Aegide/black-reliquary-translation
+character	player	hero	-	All heroes	-	-	-	stands for skills every hero can learn, or whose owner was not found	-	-	blackreliquary.wiki.gg/wiki/Camping
 ability	enemy	Levantine	Levantine Champion	Chest-Caver	12	enemy:12	one	hit; weakens the target (the page writes: damage taken -10%)	damage 11-23; hit chance 75%; crit 10%	hit	blackreliquary.wiki.gg/wiki/Levantine_Champion
 ability	enemy	Levantine	Levantine Champion	Skull-Smash Dash	34	enemy:12	one	hit; stuns (loses its next turn); moves the user forward 1	damage 9-18; hit chance 67%; crit 6%; stun 100%	hit stun step_forward	blackreliquary.wiki.gg/wiki/Levantine_Champion
 ability	enemy	Levantine	Levantine Champion	Savage Shout	1234	self	one	marks; hits back when hit; both on the user itself; used when it is not yet hitting back	mark on itself 2 rounds; its hit back: damage 8-15, hit chance 60%	mark riposte stance	blackreliquary.wiki.gg/wiki/Levantine_Champion
@@ -623,9 +636,9 @@ ability	enemy	Bodies	Corpse	?	?	?	?	?	?	-	blackreliquary.wiki.gg/wiki/Corpse
 ability	enemy	Bodies	Large Corpse	?	?	?	?	?	?	-	blackreliquary.wiki.gg/wiki/Corpse
 ability	enemy	Bodies	Behemoth Corpse	?	?	?	?	?	?	-	blackreliquary.wiki.gg/wiki/Corpse
 ability	player	combat skill	Arbalest	Sniper Shot	34	enemy:234	one	hit; strong hit on a marked target	accuracy 95; crit +5%; vs marked +90% damage, +9% crit	hit strong_hit uses_mark luck	blackreliquary.wiki.gg/wiki/Arbalest
-ability	player	combat skill	Arbalest	Suppressing Fire	34	enemy:34	?	weak hit; target misses more and lands fewer critical hits	damage -80%; accuracy 95; -15 accuracy, -15% crit (100% base)	hit blind weaken	blackreliquary.wiki.gg/wiki/Arbalest
+ability	player	combat skill	Arbalest	Suppressing Fire	34	enemy:34	all	on all in the ranks: weak hit; target misses more and lands fewer critical hits	damage -80%; accuracy 95; -15 accuracy, -15% crit (100% base)	hit blind weaken many	blackreliquary.wiki.gg/wiki/Arbalest
 ability	player	combat skill	Arbalest	Sniper's Mark	34	enemy:1234	one	marks and lowers dodge; no damage	accuracy 100; mark 3 rounds (110% base); -20 dodge (100% base)	mark vulnerable	blackreliquary.wiki.gg/wiki/Arbalest
-ability	player	combat skill	Arbalest	Bola	34	enemy:12	?	hit, pushes the target back 2, slows it; half damage in the first round	accuracy 90; crit +4%; push 2 (100% base); -4 speed; first round -50% damage	hit push later	blackreliquary.wiki.gg/wiki/Arbalest
+ability	player	combat skill	Arbalest	Bola	34	enemy:12	one	hit, pushes the target back 2, slows it; half damage in the first round	accuracy 90; crit +4%; push 2 (100% base); -4 speed; first round -50% damage	hit push later	blackreliquary.wiki.gg/wiki/Arbalest
 ability	player	combat skill	Arbalest	Blindfire	1234	enemy:1234	random	hits a random enemy, also a hidden one; moves the user back 2, makes the user faster	accuracy 80; +6 speed	hit step_back sooner reveal	blackreliquary.wiki.gg/wiki/Arbalest
 ability	player	combat skill	Arbalest	Battlefield Bandage	34	ally:1234	one	heals a friend, who gets more from heals	heal 4-6; +20% healing received	heal strengthen	blackreliquary.wiki.gg/wiki/Arbalest
 ability	player	combat skill	Arbalest	Rallying Flare	1234	enemy:1234	all	no damage: undoes hiding of all enemies, raises light, calms the other heroes	accuracy 95; torch +15; heals 3 stress; +25% stress healing if torch below 51	reveal light calm many	blackreliquary.wiki.gg/wiki/Arbalest
@@ -636,10 +649,10 @@ ability	player	combat skill	Bounty Hunter	Come Hither	1234	enemy:34	one	weaker h
 ability	player	combat skill	Bounty Hunter	Uppercut	12	enemy:12	one	weak hit, pushes the target back 2 and stuns (loses its next turn); cannot stun in the first round	damage -67%; accuracy 90; push 2 (100% base); stun 100% base	hit push stun	blackreliquary.wiki.gg/wiki/Bounty_Hunter
 ability	player	combat skill	Bounty Hunter	Flashbang	234	enemy:234	one	no damage: stuns (loses its next turn), throws the target into another rank, target misses more	accuracy 95; stun 100% base; shuffle 100% base; -6 accuracy	stun shuffle blind	blackreliquary.wiki.gg/wiki/Bounty_Hunter
 ability	player	combat skill	Bounty Hunter	Finish Him	123	enemy:123	one	hit; stronger on a target below half life	damage -15%; accuracy 85; crit +5%; target below 50% life: +45% damage, +6% crit	hit strong_hit hurt_condition	blackreliquary.wiki.gg/wiki/Bounty_Hunter
-ability	player	combat skill	Bounty Hunter	Caltrops	34	enemy:34	?	almost no hit: bleed, target slower and takes more damage; half bleed in the first round	damage -95%; accuracy 90; crit +5%; bleed 4 a turn (100% base); -4 speed; +10% damage taken	bleed later vulnerable	blackreliquary.wiki.gg/wiki/Bounty_Hunter
+ability	player	combat skill	Bounty Hunter	Caltrops	34	enemy:34	all	on all in the ranks: almost no hit: bleed, target slower and takes more damage; half bleed in the first round	damage -95%; accuracy 90; crit +5%; bleed 4 a turn (100% base); -4 speed; +10% damage taken	bleed later vulnerable many	blackreliquary.wiki.gg/wiki/Bounty_Hunter
 ability	player	riposte	Bounty Hunter	Riposte	1234	enemy:1234	one	the hit back: weak hit, stronger on a marked target	damage -60%; accuracy 80; crit +4%; vs marked +50% damage	riposte hit uses_mark	blackreliquary.wiki.gg/wiki/Bounty_Hunter
 ability	player	combat skill	Crusader	Smite	12	enemy:12	one	hit; more on unholy and on expiated targets	accuracy 85; crit +2%; vs unholy +25% damage; vs expiated +15%	hit uses_mark	blackreliquary.wiki.gg/wiki/Crusader
-ability	player	combat skill	Crusader	Zealous Accusation	12	enemy:123	?	weaker hit, judges the target (expiate) and lowers its armour	damage -50%; accuracy 90; -20% armour (100% base)	hit mark break_defence vulnerable	blackreliquary.wiki.gg/wiki/Crusader
+ability	player	combat skill	Crusader	Zealous Accusation	12	enemy:123	one	weaker hit, judges the target (expiate) and lowers its armour	damage -50%; accuracy 90; -20% armour (100% base)	hit mark break_defence vulnerable	blackreliquary.wiki.gg/wiki/Crusader
 ability	player	combat skill	Crusader	Stunning Blow	12	enemy:12	one	weaker hit that stuns (loses its next turn)	damage -50%; accuracy 90; crit +1%; stun 100% base	hit stun	blackreliquary.wiki.gg/wiki/Crusader
 ability	player	combat skill	Crusader	Bulwark of Faith	12	self	-	marks the user, more armour for the whole battle, raises light; calms the other religious heroes	once per battle; +20% armour; torch +24; heals 4 stress	mark taunt armour light calm limited_uses ally_condition	blackreliquary.wiki.gg/wiki/Crusader
 ability	player	combat skill	Crusader	Battle Heal	1234	ally:1234	one	heals a friend, more the more stress the friend has	heal 6; +25% healing per 25 stress, up to 100	heal ally_condition	blackreliquary.wiki.gg/wiki/Crusader
@@ -655,20 +668,20 @@ ability	player	combat skill	Dredge	Pillar of Steel	123	enemy:12	one	hit, moves t
 ability	player	combat skill	Dredge	Wyrd Conflagration	12	enemy:123	all	hits all in ranks 1-3, stronger the more heat; moves the user forward 1; a miss lowers dodge; adds heat for each hit	in machine; damage -60%; accuracy 95; crit +3%; +15% damage and +3% crit per 20% heat; -4 dodge 3 rounds; heat +5% per target	hit many step_forward cost	blackreliquary.wiki.gg/wiki/Dredge
 ability	player	combat skill	Dredge	Prismatic Doom	12	enemy:123	one	hit that cannot be hit back; more on a marked target; adds heat	in machine; accuracy 95; crit +2%; vs marked +35% damage; heat +10%	hit uses_mark ignore_defence cost	blackreliquary.wiki.gg/wiki/Dredge
 ability	player	combat skill	Dredge	Gleaming Drill	12	enemy:12	one	hit through all armour; more on amberblighted; adds much heat	with Pure Amber Core; damage -35%; accuracy 90; crit +4%; +100% armour piercing; vs amberblight +50% damage; heat +40%	hit ignore_defence cost	blackreliquary.wiki.gg/wiki/Dredge
-ability	player	combat skill	Dredge	Corrupting Fumigation	12	enemy:1234	?	weak hit that puts amberblight on the target; adds heat	with Pure Amber Core; damage -70%; accuracy 90; crit +2%; heat +15%	hit blight cost	blackreliquary.wiki.gg/wiki/Dredge
-ability	player	combat skill	Dredge	Amberlight Annihilation	12	enemy:12	?	strong hit; the user hits softer and takes more for 2 turns; adds much heat	with Pure Amber Core; damage +25%; accuracy 95; crit +5%; cooldown 2; self -15% damage, +15% damage taken; heat +40%	hit strong_hit weaken vulnerable cooldown cost	blackreliquary.wiki.gg/wiki/Dredge
+ability	player	combat skill	Dredge	Corrupting Fumigation	12	enemy:1234	one	weak hit that puts amberblight on the target; adds heat	with Pure Amber Core; damage -70%; accuracy 90; crit +2%; heat +15%	hit blight cost	blackreliquary.wiki.gg/wiki/Dredge
+ability	player	combat skill	Dredge	Amberlight Annihilation	12	enemy:12	one	strong hit; the user hits softer and takes more for 2 turns; adds much heat	with Pure Amber Core; damage +25%; accuracy 95; crit +5%; cooldown 2; self -15% damage, +15% damage taken; heat +40%	hit strong_hit weaken vulnerable cooldown cost	blackreliquary.wiki.gg/wiki/Dredge
 ability	player	riposte	Dredge	Riposte	1234	enemy:1234	one	the hit back: weak hit; on foot even weaker, and the target misses more	damage -60%, on foot -50% more; accuracy 80; crit +4%; on foot -8 accuracy (100% base)	riposte hit blind	blackreliquary.wiki.gg/wiki/Dredge
 ability	player	combat skill	Flagellant	Punish	12	enemy:12	one	hit and bleed; more on expiated targets	accuracy 90; crit +5%; bleed 6 a turn (100% base); vs expiated +25% damage	hit bleed uses_mark	blackreliquary.wiki.gg/wiki/Flagellant
-ability	player	combat skill	Flagellant	Rain of Sorrows	12	enemy:34	?	weak hit and bleed, target bleeds more easily; less bleed in the first round	damage -67%; accuracy 85; crit +2%; bleed 4 a turn (100% base); -10% bleed resist; first round -67% bleed	hit bleed weaken	blackreliquary.wiki.gg/wiki/Flagellant
+ability	player	combat skill	Flagellant	Rain of Sorrows	12	enemy:34	all	on all in the ranks: weak hit and bleed, target bleeds more easily; less bleed in the first round	damage -67%; accuracy 85; crit +2%; bleed 4 a turn (100% base); -10% bleed resist; first round -67% bleed	hit bleed weaken many	blackreliquary.wiki.gg/wiki/Flagellant
 ability	player	combat skill	Flagellant	Exsanguinate	12	enemy:12	one	only when the user is badly hurt: hit and bleed, heals the user a lot; user then heals less and is slower	user below 40% life; accuracy 95; crit +3%; bleed 7 a turn; heals 40% of life; cooldown 2; -25% healing, -6 speed 3 rounds	hit bleed drain heal hurt_condition cooldown later	blackreliquary.wiki.gg/wiki/Flagellant
 ability	player	combat skill	Flagellant	Reclaim	1234	ally:1234	one	heals a friend over 3 turns, more in the first round; the user bleeds	heal 4 a turn, 3 turns; first round +50%; self bleed 5 a turn 3 turns (120% base)	heal_over_time heal self_harm bleed	blackreliquary.wiki.gg/wiki/Flagellant
 ability	player	combat skill	Flagellant	Redeem	1234	ally:1234	one	only when the user is badly hurt: heals a friend and the user a lot; user then heals less and is slower	user below 40% life; heals 25% of life; cooldown 1; -25% healing, -6 speed 3 rounds	heal hurt_condition cooldown later	blackreliquary.wiki.gg/wiki/Flagellant
 ability	player	combat skill	Flagellant	Endure	1234	ally:1234	one	calms a friend, the user takes stress; much less if the friend is religious	heals 8 stress; self +4 stress; religious target: -67% of it	calm self_harm fear ally_condition	blackreliquary.wiki.gg/wiki/Flagellant
-ability	player	combat skill	Flagellant	Suffer	?	self	-	user bleeds for the whole battle and hits harder while bleeding; ends when the bleed is cured	once per battle; bleed 1 a turn; +15% damage, +5% crit, +10% bleed chance; +6% death blow resist	self_harm bleed strengthen survive limited_uses	blackreliquary.wiki.gg/wiki/Flagellant
+ability	player	combat skill	Flagellant	Suffer	1234	self	-	user bleeds for the whole battle and hits harder while bleeding; ends when the bleed is cured	once per battle; bleed 1 a turn; +15% damage, +5% crit, +10% bleed chance; +6% death blow resist	self_harm bleed strengthen survive limited_uses	blackreliquary.wiki.gg/wiki/Flagellant
 ability	player	riposte	Flagellant	Riposte	1234	enemy:1234	one	the hit back: weak hit and bleed	damage -60%; accuracy 80; crit +2%; bleed 4 a turn 3 turns (100% base)	riposte hit bleed	blackreliquary.wiki.gg/wiki/Flagellant
 ability	player	combat skill	Grave Robber	Pick to the Face	123	enemy:12	one	hit through all armour; more on amberblighted	accuracy 90; crit +1%; +100% armour piercing; vs amberblighted +25% damage	hit ignore_defence	blackreliquary.wiki.gg/wiki/Grave_Robber
 ability	player	combat skill	Grave Robber	Lunge	34	enemy:123	one	strong hit, moves the user forward 2 and ends hiding; more on a marked target	damage +40%; accuracy 95; crit +8%; vs marked +33% damage	hit strong_hit step_forward uses_mark reveal	blackreliquary.wiki.gg/wiki/Grave_Robber
-ability	player	combat skill	Grave Robber	Flashing Daggers	234	enemy:1234	?	almost no hit: marks, target suffers more from bleed and blight	damage -90%; accuracy 95; crit +2%; mark 3 rounds (110% base); +33% bleed and blight received	mark vulnerable hit	blackreliquary.wiki.gg/wiki/Grave_Robber
+ability	player	combat skill	Grave Robber	Flashing Daggers	234	enemy:1234	one	almost no hit: marks, target suffers more from bleed and blight	damage -90%; accuracy 95; crit +2%; mark 3 rounds (110% base); +33% bleed and blight received	mark vulnerable hit	blackreliquary.wiki.gg/wiki/Grave_Robber
 ability	player	combat skill	Grave Robber	Shadow Fade	12	self	-	hides (cannot be picked), moves the user back 2, dodges more, next hit much harder	hidden 2 turns; +10 dodge; +4% crit; +50% damage while hidden	hide step_back dodge strengthen	blackreliquary.wiki.gg/wiki/Grave_Robber
 ability	player	combat skill	Grave Robber	Thrown Dagger	234	enemy:234	one	hit; more on marked or blighted targets; user hits surer	accuracy 90; crit +8%; vs marked +50% damage; vs blighted +33%; self +5 accuracy	hit uses_mark strengthen	blackreliquary.wiki.gg/wiki/Grave_Robber
 ability	player	combat skill	Grave Robber	Poison Darts	234	enemy:1234	one	weaker hit and blight, target takes blight more easily; half blight in the first round	damage -45%; accuracy 95; crit +8%; blight 4 a turn 4 turns (100% base); -20% blight resist	hit blight weaken	blackreliquary.wiki.gg/wiki/Grave_Robber
@@ -676,9 +689,9 @@ ability	player	combat skill	Grave Robber	Shovel Bash	123	enemy:123	one	weaker hi
 ability	player	riposte	Grave Robber	Riposte	1234	enemy:1234	one	the hit back: weaker hit through all armour	damage -40%; accuracy 85; crit +6%; +100% armour piercing	riposte hit ignore_defence	blackreliquary.wiki.gg/wiki/Grave_Robber
 ability	player	combat skill	Hellion	Wicked Hack	34	enemy:12	one	hit	accuracy 85; crit +4%	hit	blackreliquary.wiki.gg/wiki/Hellion
 ability	player	combat skill	Hellion	Iron Swan	1	enemy:4	one	hit on the last rank	accuracy 85; crit +5%	hit rank_condition	blackreliquary.wiki.gg/wiki/Hellion
-ability	player	combat skill	Hellion	Barbaric YAWP	12	enemy:12	?	no damage: stuns (loses its next turn); in the first round lowers dodge and damage instead	accuracy 95; stun 100% base; first round -10 dodge, -10% damage for the battle; cooldown 2	stun weaken vulnerable cooldown	blackreliquary.wiki.gg/wiki/Hellion
+ability	player	combat skill	Hellion	Barbaric YAWP	12	enemy:12	all	on all in the ranks: no damage: stuns (loses its next turn); in the first round lowers dodge and damage instead	accuracy 95; stun 100% base; first round -10 dodge, -10% damage for the battle; cooldown 2	stun weaken vulnerable cooldown many	blackreliquary.wiki.gg/wiki/Hellion
 ability	player	combat skill	Hellion	If It Bleeds	123	enemy:23	one	weaker hit and bleed	damage -35%; accuracy 85; crit +4%; bleed 4 a turn (100% base)	hit bleed	blackreliquary.wiki.gg/wiki/Hellion
-ability	player	combat skill	Hellion	Breakthrough	234	enemy:123	?	weaker hit, moves the user forward 1; user then hits softer and is slower	damage -50%; accuracy 85; crit +5%; self -10% damage, -1 speed	hit step_forward self_harm weaken	blackreliquary.wiki.gg/wiki/Hellion
+ability	player	combat skill	Hellion	Breakthrough	234	enemy:123	all	on all in the ranks: weaker hit, moves the user forward 1; user then hits softer and is slower	damage -50%; accuracy 85; crit +5%; self -10% damage, -1 speed	hit step_forward self_harm weaken many	blackreliquary.wiki.gg/wiki/Hellion
 ability	player	combat skill	Hellion	Reckless Rage	1234	self	-	user becomes enraged and hits harder; is hit critically more often and dodges less	once per battle; +10% damage, +6% crit 2 turns; +7% crits received, -15 dodge	strengthen stance vulnerable limited_uses	blackreliquary.wiki.gg/wiki/Hellion
 ability	player	combat skill	Hellion	Bleed Out	1	enemy:1	one	strong hit and bleed; user then hits softer and is slower	damage +25%; accuracy 85; crit +6%; bleed 5 a turn (100% base); self -20% damage, -3 speed	hit strong_hit bleed self_harm weaken	blackreliquary.wiki.gg/wiki/Hellion
 ability	player	riposte	Hellion	Riposte	1234	enemy:1234	one	the hit back: weak hit, stronger on a dying target	damage -60%; accuracy 80; target below 25% life: +25% damage, +10% crit	riposte hit hurt_condition	blackreliquary.wiki.gg/wiki/Hellion
@@ -691,9 +704,9 @@ ability	player	combat skill	Highwayman	Duelist's Advance	234	enemy:123	one	weake
 ability	player	combat skill	Highwayman	Open Vein	123	enemy:12	one	weaker hit and bleed, target slower and bleeds more easily	damage -25%; accuracy 90; bleed 4 a turn (100% base); -20% bleed resist; -2 speed	hit bleed later weaken	blackreliquary.wiki.gg/wiki/Highwayman
 ability	player	riposte	Highwayman	Riposte	1234	enemy:1234	one	the hit back: weaker hit	damage -40%; accuracy 80; crit +6%	riposte hit	blackreliquary.wiki.gg/wiki/Highwayman
 ability	player	combat skill	Musketeer	Standard Shot	34	enemy:234	one	hit; plain ammo goes through some armour, shrapnel: softer but bleeds, concussive: easier to stun, living: softer, heals the user	accuracy 95; crit +5%; plain +30% armour piercing; shrapnel -35% damage, bleed 2 a turn; concussive -20% stun resist; living -20% damage, heals 8	hit ignore_defence bleed drain	blackreliquary.wiki.gg/wiki/Musketeer
-ability	player	combat skill	Musketeer	Smokescreen	34	enemy:234	?	no damage of its own; plain: lowers armour and accuracy, shrapnel: small damage, concussive: stumbling and easier to move, living: more blight	accuracy 100; plain -25% armour, -3 accuracy; shrapnel 6 damage; concussive stumble 3 turns (70% base), -20% move resist; living +30% blight received	break_defence blind vulnerable shuffle	blackreliquary.wiki.gg/wiki/Musketeer
-ability	player	combat skill	Musketeer	Buckshot	234	enemy:12	?	weak hit; plain: harder, through all armour, shrapnel: bleed, concussive: stuns, living: target cannot be healed or cured	damage -60%; accuracy 90; crit +2%; cooldown 1; plain +40% damage, +100% armour piercing; shrapnel bleed 2 a turn; concussive stun 90% base; living -100% healing received	hit ignore_defence bleed stun weaken cooldown	blackreliquary.wiki.gg/wiki/Musketeer
-ability	player	combat skill	Musketeer	Bombard	34	enemy:1234	?	weak hit, cannot be hit back; plain: ends guarding, shrapnel: harder, concussive: less dodge and accuracy, living: blight	damage -75%; accuracy 90; crit +3%; shrapnel +75% damage; concussive -8 dodge, -4 accuracy; living blight 2 a turn	hit break_defence ignore_defence blight blind	blackreliquary.wiki.gg/wiki/Musketeer
+ability	player	combat skill	Musketeer	Smokescreen	34	enemy:234	all	on all in the ranks: no damage of its own; plain: lowers armour and accuracy, shrapnel: small damage, concussive: stumbling and easier to move, living: more blight	accuracy 100; plain -25% armour, -3 accuracy; shrapnel 6 damage; concussive stumble 3 turns (70% base), -20% move resist; living +30% blight received	break_defence blind vulnerable shuffle many	blackreliquary.wiki.gg/wiki/Musketeer
+ability	player	combat skill	Musketeer	Buckshot	234	enemy:12	all	on all in the ranks: weak hit; plain: harder, through all armour, shrapnel: bleed, concussive: stuns, living: target cannot be healed or cured	damage -60%; accuracy 90; crit +2%; cooldown 1; plain +40% damage, +100% armour piercing; shrapnel bleed 2 a turn; concussive stun 90% base; living -100% healing received	hit ignore_defence bleed stun weaken cooldown many	blackreliquary.wiki.gg/wiki/Musketeer
+ability	player	combat skill	Musketeer	Bombard	34	enemy:1234	all	on all in the ranks: weak hit, cannot be hit back; plain: ends guarding, shrapnel: harder, concussive: less dodge and accuracy, living: blight	damage -75%; accuracy 90; crit +3%; shrapnel +75% damage; concussive -8 dodge, -4 accuracy; living blight 2 a turn	hit break_defence ignore_defence blight blind many	blackreliquary.wiki.gg/wiki/Musketeer
 ability	player	combat skill	Musketeer	Change Ammo	1234	self	-	user takes the next ammunition (plain, shrapnel, concussive) and still acts this turn; stays after the battle	free; no limit	stance extra_action	blackreliquary.wiki.gg/wiki/Musketeer
 ability	player	combat skill	Musketeer	Patch Up	34	ally:1234	one	heals a friend, and again next turn	heal 4-6; then 3 a turn for 1 turn	heal heal_over_time	blackreliquary.wiki.gg/wiki/Musketeer
 ability	player	combat skill	Musketeer	Stock Strike	1234	enemy:12	one	weaker hit, moves the user back 1, makes the user faster	damage -33%; accuracy 85; crit +8%; +6 speed	hit step_back sooner	blackreliquary.wiki.gg/wiki/Musketeer
@@ -701,16 +714,16 @@ ability	player	riposte	Musketeer	Riposte	1234	enemy:1234	one	the hit back: weak 
 ability	player	combat skill	Thrall	Maim	12	enemy:12	one	hit and bleed, pushes the target back 1	accuracy 75; bleed 2 a round (100% base); push 1 (90% base)	hit bleed push	blackreliquary.wiki.gg/wiki/Thrall
 ability	player	combat skill	Thrall	Gore	1	enemy:1	one	strong hit, bleed and stun (loses its next turn); user is easier to stun	damage +20%; accuracy 75; crit +5%; bleed 6 a round (100% base); stun 110% base; self -30% stun resist	hit strong_hit bleed stun self_harm	blackreliquary.wiki.gg/wiki/Thrall
 ability	player	combat skill	Thrall	Indomitable	1234	self	-	user heals, calms down and loses weakenings	heals 5% of life; heals 4 stress	heal calm remove_bad cure	blackreliquary.wiki.gg/wiki/Thrall
-ability	player	combat skill	Thrall	Menace	1	enemy:1234	?	no damage: lowers dodge; marks the user, who hits back when hit	accuracy 100; -4 dodge (100% base); self mark 2 rounds; hit back +5 accuracy, +1% crit	vulnerable taunt mark riposte	blackreliquary.wiki.gg/wiki/Thrall
+ability	player	combat skill	Thrall	Menace	1	enemy:1234	all	on all in the ranks: no damage: lowers dodge; marks the user, who hits back when hit	accuracy 100; -4 dodge (100% base); self mark 2 rounds; hit back +5 accuracy, +1% crit	vulnerable taunt mark riposte many	blackreliquary.wiki.gg/wiki/Thrall
 ability	player	combat skill	Thrall	Savagery	1234	self	-	user hits harder up close, surer against healthy targets; dodges less, takes more stress	once per battle; melee +25% damage; +8 accuracy vs targets above 80% life; -10 dodge; +15% stress received	strengthen vulnerable hurt_condition limited_uses	blackreliquary.wiki.gg/wiki/Thrall
-ability	player	combat skill	Thrall	Devastate	12	enemy:12	?	weaker hit that stuns (loses its next turn); target takes more damage	damage -50%; accuracy 85; crit +2%; stun 100% base; +15% damage taken	hit stun vulnerable	blackreliquary.wiki.gg/wiki/Thrall
+ability	player	combat skill	Thrall	Devastate	12	enemy:12	one	weaker hit that stuns (loses its next turn); target takes more damage	damage -50%; accuracy 85; crit +2%; stun 100% base; +15% damage taken	hit stun vulnerable	blackreliquary.wiki.gg/wiki/Thrall
 ability	player	combat skill	Thrall	Tremors	1234	enemy:1234	random	weak hit on a random enemy, throws it into another rank; after the first round also stuns	damage -75%; accuracy 90; crit -4%; shuffle 110% base; stun 110% base	hit shuffle stun	blackreliquary.wiki.gg/wiki/Thrall
 ability	player	riposte	Thrall	Riposte	1234	enemy:1234	one	the hit back: weak hit	damage -60%; accuracy 75; crit +4%	riposte hit	blackreliquary.wiki.gg/wiki/Thrall
 ability	player	combat skill	Hexer	Melt	1234	enemy:123	one	hit, stronger for each vial; target is easier to weaken	accuracy 85; crit +4%; +15% damage per vial; -20% debuff resist (110% base)	hit weaken cost	blackreliquary.wiki.gg/wiki/Hexer
 ability	player	combat skill	Hexer	Malicious	1234	self	-	costs 1 vial, the user still acts this turn: calms down, hits surer, resists weakening	3 per battle; heals 2 stress; +10% debuff resist, +4 accuracy 2 turns	calm strengthen resist extra_action cost limited_uses	blackreliquary.wiki.gg/wiki/Hexer
 ability	player	combat skill	Hexer	Malform	234	enemy:1234	one	costs 3 vials: strong hit, stuns (loses its next turn), bleed and blight	once per battle; damage +25%; accuracy 110; crit +5%; stun 100% base; bleed 8 and blight 8 a turn, 2 turns	hit strong_hit stun bleed blight cost limited_uses	blackreliquary.wiki.gg/wiki/Hexer
-ability	player	combat skill	Hexer	Excruciating Pain	34	enemy:234	one	weak hit, target takes more damage and dodges less; gives 1 vial	damage -80%; accuracy 90; crit +4%; +10% damage taken; -5 dodge (100% base)	hit vulnerable	blackreliquary.wiki.gg/wiki/Hexer
-ability	player	combat skill	Hexer	Putrefied Flesh	34	enemy:123	one	no damage: target hits softer and lands fewer critical hits; gives 1 vial	accuracy 90; -2% crit, -10% damage (100% base)	weaken	blackreliquary.wiki.gg/wiki/Hexer
+ability	player	combat skill	Hexer	Excruciating Pain	34	enemy:234	all	on all in the ranks: weak hit, target takes more damage and dodges less; gives 1 vial	damage -80%; accuracy 90; crit +4%; +10% damage taken; -5 dodge (100% base)	hit vulnerable many	blackreliquary.wiki.gg/wiki/Hexer
+ability	player	combat skill	Hexer	Putrefied Flesh	34	enemy:123	all	on all in the ranks: no damage: target hits softer and lands fewer critical hits; gives 1 vial	accuracy 90; -2% crit, -10% damage (100% base)	weaken many	blackreliquary.wiki.gg/wiki/Hexer
 ability	player	combat skill	Hexer	Eroded Mind	34	enemy:1234	one	no damage: slows the target, steals its hiding and its healing over time; gives 2 vials	accuracy 90; -4 speed (100% base); reaches hidden	later steal reveal	blackreliquary.wiki.gg/wiki/Hexer
 ability	player	combat skill	Hexer	Ichor Incantation	234	ally:1234	all	uses up all vials for the whole party: ends stun; 1 vial ends weakening and mark, 2 blight and bleed, 3 heals	once per battle; heals 10% of life	cure remove_bad heal many cost limited_uses	blackreliquary.wiki.gg/wiki/Hexer
 ability	player	riposte	Hexer	Riposte	1234	enemy:1234	one	the hit back: weaker shot, target is easier to weaken	damage -40%; accuracy 85; crit +6%; -10% debuff resist (110% base)	riposte hit weaken	blackreliquary.wiki.gg/wiki/Hexer
@@ -722,6 +735,212 @@ ability	player	combat skill	Judicator	Fury of the Ancients	23	enemy:234	one	weak
 ability	player	combat skill	Judicator	Calcified Condemnation	1234	self	-	marks the user, who hits back when hit, has more armour and is hit critically less often	2 rounds; +15% armour; -3% crits received	taunt mark riposte armour	blackreliquary.wiki.gg/wiki/Judicator
 ability	player	combat skill	Judicator	Glassworks	1234	ally:1234	one	guards a friend (takes its hits); a pagan friend hits harder, a religious one gets more from heals	3 rounds; pagan +8% damage, +4% crit; religious +15% healing and stress healing received	guard strengthen ally_condition	blackreliquary.wiki.gg/wiki/Judicator
 ability	player	riposte	Judicator	Riposte	1234	enemy:1234	one	the hit back: weak hit, target hits softer and takes more damage	damage -60%; accuracy 75; crit +6%; -10% damage, +10% damage taken 1 round (100% base)	riposte hit weaken vulnerable	blackreliquary.wiki.gg/wiki/Judicator
+ability	player	combat skill	Abomination	Transform (to beast)	1234	self	-	user becomes the beast and still acts this turn: heals, hits harder, other skills; the other heroes take stress; as a beast stress every turn	2 per battle; heal 10; +10% damage; others +4 stress, more if faithless or religious; self 6 stress a turn	transform extra_action heal strengthen fear self_harm limited_uses stance	blackreliquary.wiki.gg/wiki/Abomination
+ability	player	combat skill	Abomination	Transform (to human)	1234	self	-	user becomes a man again and still acts this turn: slower; the other heroes calm down	2 per battle; -8 speed; others heal 2 stress; happens by itself after the battle	transform extra_action calm later limited_uses	blackreliquary.wiki.gg/wiki/Abomination
+ability	player	combat skill	Abomination	Manacles	23	enemy:123	one	as a man: weak hit that stuns (loses its next turn)	damage -60%; accuracy 95; crit +1%; stun 100% base	hit stun	blackreliquary.wiki.gg/wiki/Abomination
+ability	player	combat skill	Abomination	Beast's Bile	23	enemy:23	all	as a man: almost no hit, blight on both ranks 2 and 3 and less armour; half blight in the first round	damage -90%; accuracy 95; crit +2%; blight 4 a turn (100% base); -10% armour	blight many break_defence	blackreliquary.wiki.gg/wiki/Abomination
+ability	player	combat skill	Abomination	Absolution	1234	self	-	as a man: heals and calms the user, ends horror; more in the first round	heal 6; heals 6 stress; first round +50% stress healing	heal calm cure	blackreliquary.wiki.gg/wiki/Abomination
+ability	player	combat skill	Abomination	Rake	12	enemy:12	all	as a beast: weaker hit on both front ranks; the user's next ones hit harder	damage -50%; accuracy 90; crit +5%; Rake +15% damage, +4% crit	hit many strengthen	blackreliquary.wiki.gg/wiki/Abomination
+ability	player	combat skill	Abomination	Rage	12	enemy:123	one	as a beast: hit	accuracy 85; crit +8%	hit luck	blackreliquary.wiki.gg/wiki/Abomination
+ability	player	combat skill	Abomination	Slam	123	enemy:12	one	as a beast: hit that goes past guards and ends guarding, pushes the target back 2, moves the user forward 1; half damage in the first round	damage -25%; accuracy 85; crit +1%; push 2 (100% base); cannot be guarded (110% base)	hit push step_forward break_defence ignore_defence	blackreliquary.wiki.gg/wiki/Abomination
+ability	player	riposte	Abomination	Riposte	1234	enemy:1234	one	the hit back: weak hit, harder as a beast	damage -60%; accuracy 80; as a beast +25% damage	riposte hit	blackreliquary.wiki.gg/wiki/Abomination
+ability	player	combat skill	Antiquarian	Nervous Stab	1234	enemy:123	one	hit; more on amberblighted	accuracy 85; crit +3%; vs amberblighted +40% damage	hit	blackreliquary.wiki.gg/wiki/Antiquarian
+ability	player	combat skill	Antiquarian	Festering Vapours	1234	enemy:1234	one	weak hit and blight, target takes blight more easily	damage -75%; accuracy 95; blight 4 a turn (100% base); -20% blight resist (110% base)	hit blight weaken	blackreliquary.wiki.gg/wiki/Antiquarian
+ability	player	combat skill	Antiquarian	Flashpowder	34	enemy:1234	one	no damage: undoes hiding, target misses more and is easier to stun	accuracy 95; -7 accuracy, -20% stun resist (100% base)	reveal blind weaken	blackreliquary.wiki.gg/wiki/Antiquarian
+ability	player	combat skill	Antiquarian	Scavenge	1234	enemy:1234	all	clears all enemy bodies; user takes stress; more treasure after the battle; not in the first round	accuracy 100; self +8 stress; 1-2 Minor Antiques	body loot self_harm fear	blackreliquary.wiki.gg/wiki/Antiquarian
+ability	player	combat skill	Antiquarian	Mending Vapours	34	ally:1234	one	heals a friend over 2 turns, who resists bleed and blight better	heal 3 a turn, 2 turns; +10% bleed and blight resist	heal_over_time heal resist	blackreliquary.wiki.gg/wiki/Antiquarian
+ability	player	combat skill	Antiquarian	Fortifying Vapours	34	ally:1234	one	friend and user get armour and are hit critically less often	+10% armour; -4% crits received	armour	blackreliquary.wiki.gg/wiki/Antiquarian
+ability	player	combat skill	Antiquarian	Protect Me	1234	ally:1234	one	makes a friend guard the user (takes her hits), marks that friend, who gets dodge and armour	cooldown 2; mark 3 rounds; +7 dodge; +7% armour	guard mark dodge armour taunt cooldown	blackreliquary.wiki.gg/wiki/Antiquarian
+ability	player	riposte	Antiquarian	Riposte	1234	enemy:1234	one	the hit back: weak shot, target misses more	damage -75%; accuracy 90; crit +2%; -10 accuracy (90% base)	riposte hit blind	blackreliquary.wiki.gg/wiki/Antiquarian
+ability	player	camp	All heroes	Encourage	-	ally:1234	one	calms one friend	cost 2; heals 15 stress	calm	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Wound Care	-	ally:1234	one	heals one friend and ends bleed and blight	cost 2; heals 15% of life	heal cure	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Pep Talk	-	ally:1234	one	one friend takes less stress for a while	cost 2; -15% stress; 4 battles	calm	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Houndmaster	Hound's Rush	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Houndmaster	Hound's Harry	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Houndmaster	Target Whistle	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Houndmaster	Cry Havoc	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Houndmaster	Guard Dog	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Houndmaster	Lick Wounds	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Houndmaster	Blackjack	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	riposte	Houndmaster	Riposte	1234	enemy:1234	one	the hit back: weaker hit, target is easier to stun	damage -40%; accuracy 85; crit +4%; -10% stun resist (100% base)	riposte hit weaken	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Jester	Dirk Stab	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Jester	Finale	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Jester	Inspiring Tune	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Jester	Slice Off	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Jester	Battle Ballad	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Jester	Solo	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Jester	Prelude	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	riposte	Jester	Riposte	1234	enemy:1234	one	the hit back: weaker hit, the user's Finale gets stronger	damage -40%; accuracy 85; crit +4%; Finale +5% damage	riposte hit strengthen	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Leper	Chop	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Leper	Hew	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Leper	Purge	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Leper	Revenge	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Leper	Solemnity	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Leper	Withstand	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Leper	Intimidate	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	riposte	Leper	Riposte	1234	enemy:1234	one	the hit back: weak hit, surer while healthy	damage -65%; accuracy 75; +10 accuracy above 70% life	riposte hit hurt_condition	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Man-at-Arms	Crush	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Man-at-Arms	Rampart	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Man-at-Arms	Bellow	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Man-at-Arms	Defender	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Man-at-Arms	Retribution	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Man-at-Arms	Command	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Man-at-Arms	Bolster	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	riposte	Man-at-Arms	Riposte	1234	enemy:1234	one	the hit back: weaker hit	damage -33%; accuracy 85; crit +6%	riposte hit	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Occultist	Sacrificial Stab	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Occultist	Abyssal Artillery	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Occultist	Weakening Curse	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Occultist	Wyrd Reconstruction	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Occultist	Vulnerability Hex	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Occultist	Hands from the Abyss	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Occultist	Daemon's Pull	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Occultist	Amber Curse	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	riposte	Occultist	Riposte	1234	enemy:1234	one	the hit back: weaker hit, more on eldritch	damage -40%; accuracy 85; crit +6%; vs eldritch +30% damage	riposte hit	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Philomath	Head Trauma	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Philomath	Page Cutter	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Philomath	Sundering Flesh	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Philomath	Breakdown	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Philomath	Eldritch Safeguard	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Philomath	Absorbent Mind	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Philomath	Malevolent Pact	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	riposte	Philomath	Riposte	1234	enemy:1234	one	the hit back: weaker hit, target is hit critically more often	damage -50%; accuracy 85; crit +2%; +4% crits received (100% base)	riposte hit vulnerable	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Plague Doctor	Noxious Blast	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Plague Doctor	Plague Grenade	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Plague Doctor	Blinding Gas	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Plague Doctor	Incision	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Plague Doctor	Battlefield Medicine	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Plague Doctor	Emboldening Vapours	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Plague Doctor	Amber Blast	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	riposte	Plague Doctor	Riposte	1234	enemy:1234	one	the hit back: weaker hit and bleed	damage -40%; accuracy 80; crit +4%; bleed 2 a turn 3 turns (100% base)	riposte hit bleed	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Shieldbreaker	Pierce	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Shieldbreaker	Puncture	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Shieldbreaker	Adder's Kiss	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Shieldbreaker	Impale	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Shieldbreaker	Expose	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Shieldbreaker	Captivate	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Shieldbreaker	Serpent Sway	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	riposte	Shieldbreaker	Riposte	1234	enemy:1234	one	the hit back: weak hit and blight	damage -70%; accuracy 80; crit +2%; blight 4 a turn 3 turns (100% base)	riposte hit blight	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Veiled	Disfigure	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Veiled	Enfeeblement	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Veiled	Give To The Living	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Veiled	Withering Chant	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Veiled	Grave Grasp	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Veiled	Pierce The Veil	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Veiled	Death Wish	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	riposte	Veiled	Riposte	1234	enemy:1234	one	the hit back: weaker hit, target kills less easily; when badly hurt the user heals, then stops hitting back for 1 turn	damage -50%; accuracy 85; crit +4%; below 40% life heals 10%, below 10% heals 5% more	riposte hit weaken heal hurt_condition	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Vestal	Judgement	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Vestal	Mace Bash	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Vestal	Dazzling Light	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Vestal	Divine Grace	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Vestal	Divine Comfort	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Vestal	Hand of Light	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	combat skill	Vestal	Illumination	?	-	?	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	riposte	Vestal	Riposte	1234	enemy:1234	one	the hit back: weaker hit, target dodges less	damage -50%; accuracy 85; crit +2%; -10 dodge (100% base)	riposte hit vulnerable	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Abomination	Anger Management	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Abomination	Psych Up	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Abomination	The Quickening	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Abomination	Eldritch Blood	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Arbalest	Restring Crossbow	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Arbalest	Field Dressing	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Arbalest	Marching Plan	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Arbalest	Triage	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Musketeer	Clean Musket	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Musketeer	Field Dressing	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Musketeer	Marching Plan	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Musketeer	Triage	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Bounty Hunter	This Is How We Do It	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Bounty Hunter	Tracking	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Bounty Hunter	Planned Takedown	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Bounty Hunter	Scout Ahead	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Crusader	Unshakeable Leader	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Crusader	Stand Tall	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Crusader	Zealous Speech	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Crusader	Zealous Vigil	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Grave Robber	Snuff Box	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Grave Robber	Night Moves	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Grave Robber	Pilfer	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Grave Robber	Gallows Humor	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Hellion	Battle Trance	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Hellion	Reject the Gods	-	-	-	also gives horror to religious heroes, the rest not found	religious: horror 5 for 3 turns	fear	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Hellion	Sharpen Spear	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Hellion	Revel	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Highwayman	Unparalleled Finesse	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Highwayman	Clean Guns	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Highwayman	Bandit's Sense	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Highwayman	Gallows Humor	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Houndmaster	Hound's Watch	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Houndmaster	Therapy Dog	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Houndmaster	Man's Best Friend	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Houndmaster	Release the Hound	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Jester	Turn Back Time	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Jester	Every Rose Has Its Thorn	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Jester	Tiger's Eye	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Jester	Mockery	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Leper	Let the Mask Down	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Leper	Bloody Shroud	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Leper	Reflection	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Leper	Quarantine	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Man-at-Arms	Maintain Equipment	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Man-at-Arms	Tactics	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Man-at-Arms	Instruction	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Man-at-Arms	Weapons Practice	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Occultist	Abandon Hope	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Occultist	Dark Ritual	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Occultist	Dark Strength	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Occultist	Unspeakable Commune	-	-	-	also gives horror to heroes who are not pagan, the rest not found	not pagan: horror 2 for 3 turns	fear	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Plague Doctor	Experimental Vapours	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Plague Doctor	Leeches	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Plague Doctor	The Cure	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Plague Doctor	Self-Medicate	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Vestal	Bless	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Vestal	Chant	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Vestal	Pray	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Vestal	Sanctuary	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Antiquarian	Resupply	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Antiquarian	Trinket Scrounge	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Antiquarian	Strange Powders	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Antiquarian	Curious Incantation	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Flagellant	Lash's Anger	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Flagellant	Lash's Solace	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Flagellant	Lash's Kiss	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Flagellant	Lash's Cure	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Shieldbreaker	Snake Eyes	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Shieldbreaker	Snakeskin	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Shieldbreaker	Sandstorm	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Shieldbreaker	Adder's Embrace	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Dredge	Tinker	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Dredge	Overclock	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Dredge	Calibrate Omnipistol	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Dredge	Tale of the Fall	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Judicator	Fervent Sermon	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Judicator	Peculiar Tastes	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Judicator	Dubious Loyalties	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Judicator	Amber Ward	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Hexer	Cannibalize Corpses	-	-	-	also gives horror to the others, more to religious ones, the rest not found	religious: horror 5 for 3 turns; others 2 for 3 turns	fear	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Hexer	Serum 5150	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Hexer	Enthroned	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Hexer	Sanguis Metallica	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Philomath	Unburden Mind	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Philomath	Unsafe Dosage	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Philomath	Foretelling	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Philomath	Educate	-	-	-	also gives horror to heroes who are not pagan, the rest not found	not pagan: horror 2 for 5 turns	fear	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Thrall	Chain the Beast	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Thrall	Dominus	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Thrall	Unbreakable Body	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Thrall	Punching Bag	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Veiled	Past Life Regression	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Veiled	No Rest No Peace	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Veiled	Cold Touch of Death	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	Veiled	Study Necromantic Scrolls	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Bear Traps	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Champion's Ego	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Review Contract	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Target Practice	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Amber Infused Powder	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Hobby	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Scout	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Find Supplies	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
+ability	player	camp	All heroes	Perimeter Alarms	-	-	-	?	?	-	github.com/Aegide/black-reliquary-translation
 passive	enemy	Levantine	Levantine Commander	His Command	-	ally:1234	all	while it lives, its friends hit more surely and are harder to move	friends hit chance +10; friends resist being moved +20%	strengthen resist	blackreliquary.wiki.gg/wiki/Levantine_Commander
 passive	enemy	Levantine	Levantine Sarcophagus	Rises again	-	self	-	at its first death it comes back, clears the bodies and then only uses Abominable Undeath until it dies	life 42	revive body transform	blackreliquary.wiki.gg/wiki/Levantine_Sarcophagus
 passive	enemy	Levantine boss	Levantine Janissary	Riposte	-	enemy:1234	one	hits back when hit	damage 7-14; hit chance 95%; crit 4%	riposte	blackreliquary.wiki.gg/wiki/Levantine_Janissary
@@ -1049,6 +1268,21 @@ effect	any	-	-	Consumed	-	-	-	only the Philomath at 100 stress: hits much harder
 effect	any	-	-	Ferocious	-	-	-	only the Thrall, always at 100 stress: hits much harder and faster, misses more, attacks on its own	+45% damage, +6 speed, -10 accuracy	fear strengthen sooner blind	blackreliquary.wiki.gg/wiki/Glossary
 effect	any	-	-	Rapturous	-	-	-	only the Flagellant, always at 100 stress: hits harder and faster, dodges less, harms friends	+25% damage, +6 speed, -20 dodge	fear strengthen sooner vulnerable	blackreliquary.wiki.gg/wiki/Glossary
 effect	any	-	-	Affiliation	-	-	-	every hero is religious, pagan or faithless; many skills, trinkets and camp skills work only for one of them; a soul leech makes faithless	three kinds	ally_condition	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Affliction: Fearful	-	-	-	hits softer, dodges more, faster; may give the party stress, step back or pass	-25% damage; +10 dodge; +2 speed; 31.5% to act on its own	fear weaken dodge sooner	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Affliction: Paranoid	-	-	-	hits softer, misses more, dodges more; may step back, use a random skill, attack a friend, refuse help	-25% damage; -5 accuracy; +10 dodge; +2 speed; 31.25%	fear weaken blind dodge	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Affliction: Selfish	-	-	-	misses more, hits softer, dodges more; may pass or step back; takes loot from treasure curios	-5 accuracy; -10% damage; +5 dodge; 33.33%	fear weaken blind dodge	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Affliction: Masochistic	-	-	-	dodges less; may step forward, hit itself, mark itself, refuse help	-15 dodge; 33.33%	fear self_harm mark vulnerable	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Affliction: Abusive	-	-	-	hits harder, misses more, dodges less; may give the party stress or attack a friend	-5 accuracy; +20% damage; -15 dodge; 29.4%	fear strengthen blind vulnerable	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Affliction: Hopeless	-	-	-	misses more, dodges less, slower; may move, pass, hit or mark itself, refuse help	-5 accuracy; -5 dodge; -3 speed; 35%	fear blind later self_harm	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Affliction: Irrational	-	-	-	worse in most things, faster; may do anything on its own	-5 accuracy; -10% damage; -5 dodge; +2 speed; 33.33%	fear weaken blind self_harm	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Affliction: Refracted	-	-	-	more stress, slower, bleeds and blights better, reaches hidden enemies; may act on its own	+20% stress; -5 speed; +15% bleed and blight chance; 39%	fear later bleed blight reveal	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Guardbreak	-	-	-	the unit cannot be guarded for a while	for its turns	break_defence	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Virtue: Stalwart	-	-	-	takes much less stress	-50% stress	calm	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Virtue: Courageous	-	-	-	the friends take less stress	-25% stress for the others	calm	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Virtue: Focused	-	-	-	hits surer, more critical hits	+10 accuracy; +10% crit	strengthen luck	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Virtue: Powerful	-	-	-	hits harder	+25% damage	strengthen	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Virtue: Vigorous	-	-	-	faster, resists bleed, blight and disease better	+5 speed	sooner resist disease	blackreliquary.wiki.gg/wiki/Glossary
+effect	any	-	-	Virtue: Prosperous	-	-	-	more loot	?	loot	blackreliquary.wiki.gg/wiki/Glossary
 item	player	trinket	-	Resolve Stone	-	-	-	more experience	common; +50% Resolve XP	loot	blackreliquary.wiki.gg/wiki/Trinkets
 item	player	trinket	-	Hindering Stone	-	-	-	less experience	common; -50% Resolve XP	loot	blackreliquary.wiki.gg/wiki/Trinkets
 item	player	trinket	-	Charm of Growth	-	-	-	more life; more healing received	common; +5% MAX HP; +10% Healing Received	heal	blackreliquary.wiki.gg/wiki/Trinkets
@@ -1789,6 +2023,14 @@ room	player	trader, Treasury	-	Poison Peddler (Honing Oil)	-	-	-	hits go through
 room	player	trader, Treasury	-	Poison Peddler (Laudanum)	-	-	-	cures horror, takes less stress for the party for some battles	cure horror, -25% stress taken for the party (4 battles)	cure calm	steamcommunity.com/sharedfiles/filedetails/?id=2953430360
 room	player	trader, Treasury	-	Poison Peddler (Reflex Serum)	-	-	-	hits harder while below half life, more speed for the party for some battles	+15% damage while below half life, +4 speed for the party (4 battles)	sooner strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2953430360
 room	player	trader, Treasury	-	Poison Peddler (Salvaged Jewelry)	-	-	-	heals the party	heal the party 25%	heal	steamcommunity.com/sharedfiles/filedetails/?id=2953430360
+room	player	region	-	Catacombs	-	-	-	first region; Levantines and Kvarotz; gives Matakh	from week 1	-	blackreliquary.wiki.gg/wiki/Locations
+room	player	region	-	Caverns	-	-	-	Troglodytes who come in swarms and see hidden heroes; gives Amber	from week 3	-	blackreliquary.wiki.gg/wiki/Locations
+room	player	region	-	Exposed Interior	-	-	-	Wildlanders; hot days and dark nights instead of torchlight; gives Valor Marks	from week 3	light	blackreliquary.wiki.gg/wiki/Locations
+room	player	region	-	Treasury	-	-	-	Cactonids and wild beasts; objects may be enemies in hiding; gives Salvaged Jewelry	from week 4	trap	blackreliquary.wiki.gg/wiki/Locations
+room	player	region	-	Black Reliquary	-	-	-	the last place, at the top of the valley	?	-	blackreliquary.wiki.gg/wiki/Locations
+room	player	object	-	Obstacle	-	-	-	blocks the hallway; with a shovel no harm, by hand the whole party is hurt, stressed and loses light	-	self_harm fear light	blackreliquary.wiki.gg/wiki/Glossary
+room	player	object	-	Trap	-	-	-	hurts who steps on it; found by scouting it can be disarmed	against trap resistance	trap self_harm	blackreliquary.wiki.gg/wiki/Glossary
+room	player	trader	-	The Perfumer	-	-	-	in secret rooms; sells region trinkets that can be raised 3 times	4 trinkets; levels 1-4	loot	steamcommunity.com/sharedfiles/filedetails/?id=2954848336
 town	player	ship	-	The Flameseeker	-	-	-	the airship, home between expeditions: heroes are hired, healed, calmed and made better; one week passes per expedition; idle heroes calm a little	one week = 20 turns for diseases	-	blackreliquary.wiki.gg/wiki/The_Flameseeker
 town	player	ship	-	Helm	-	-	-	the captain's place on the ship	?	-	blackreliquary.wiki.gg/wiki/Helm
 town	player	ship	-	Funeral Site	-	-	-	the place for heroes who died	?	-	blackreliquary.wiki.gg/wiki/Funeral_Site
@@ -1860,3 +2102,51 @@ town	player	ship event	-	Event: Emergency Meeting	-	-	-	opens a special quest on
 town	player	ship event	-	Event: Second Hand Shipment	-	-	-	free weapon and armour upgrades	3 and 3	-	blackreliquary.wiki.gg/wiki/Ship_Events
 town	player	ship event	-	Event: Bootcamp	-	-	-	free combat skill upgrades	8	-	blackreliquary.wiki.gg/wiki/Ship_Events
 town	player	ship event	-	Event: Blackened Sun	-	-	-	opens the eclipse quest Errant Daylight	week 40+, four level 6 heroes	-	blackreliquary.wiki.gg/wiki/Ship_Events
+run	any	battle	-	Preparation Round	-	-	-	in the first round of every battle all miss much more and nobody lands critical hits; some skills, mostly weakening ones, ignore this or do something else then	-45 accuracy	first_last blind	blackreliquary.wiki.gg/wiki/Getting_Started
+run	any	battle	-	Turn order	-	-	-	each round every fighter rolls and adds its speed; the highest acts first	random 1-12 + speed	-	blackreliquary.wiki.gg/wiki/Glossary
+run	any	battle	-	Numbers doubled	-	-	-	life, damage and speed are about twice those of Darkest Dungeon, for heroes and enemies	x2	-	steamcommunity.com/sharedfiles/filedetails/?id=2954848336
+run	any	battle	-	Chance to hit	-	-	-	accuracy less the dodge of the target	accuracy - dodge	-	blackreliquary.wiki.gg/wiki/Glossary
+run	any	battle	-	Critical hits	-	-	-	a critical hit does more damage and calms heroes, or gives stress when an enemy lands it; each hero class also gets its own bonus from it; bleed and blight last longer	bleed and blight 5 turns instead of 3	luck	blackreliquary.wiki.gg/wiki/Glossary
+run	any	battle	-	Hits on several	-	-	-	the more targets a skill hits at once, the fewer critical hits	2 targets -40%; 3 targets -60%; 4 targets -70%	many	steamcommunity.com/sharedfiles/filedetails/?id=2954848336
+run	any	battle	-	Surprise	-	-	-	a surprised party has its ranks mixed; happens at random when the enemies were not scouted, or by ambush	15% for each side	shuffle	steamcommunity.com/sharedfiles/filedetails/?id=2954848336
+run	any	battle	-	Bodies	-	-	-	most dead enemies leave a body for a while that keeps the ranks; it must be hit away or enemies moved past it	-	body	blackreliquary.wiki.gg/wiki/Glossary
+run	any	battle	-	Marks	-	-	-	last rounds, not turns, and can be resisted	usually 3 rounds	mark	steamcommunity.com/sharedfiles/filedetails/?id=2954848336
+run	any	battle	-	Damage by kind	-	-	-	skills are melee, ranged or mystical; many trinkets and quirks help only one kind	3 kinds	-	steamcommunity.com/sharedfiles/filedetails/?id=2954848336
+run	any	battle	-	Moving	-	-	-	a hero may use the turn to change rank; how far depends on the class	0-3 forward, 0-2 back	step_forward step_back	blackreliquary.wiki.gg/wiki/Heroes
+run	any	battle	-	Passing	-	-	-	a hero may do nothing and takes stress	5 stress	fear	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	battle	-	Supplies in battle	-	-	-	the hero whose turn it is may use a supply on itself without losing the turn	-	extra_action	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	battle	-	Stalling	-	-	-	too many turns without fighting bring stress and more enemies	?	summon fear	blackreliquary.wiki.gg/wiki/Heroes
+run	any	battle	-	Retreat	-	-	-	the party may flee; can fail and cost the turn; much stress; unfinished fights start again on return	?	fear	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	battle	-	Armour	-	-	-	takes a part off every hit; bleed, blight and expiate ignore it	at most 80%	armour	blackreliquary.wiki.gg/wiki/Heroes
+run	any	battle	-	Death	-	-	-	a dead hero is gone for good; trinkets can be picked up only if the battle is won	-	-	blackreliquary.wiki.gg/wiki/Trinkets
+run	any	battle	-	Skills in use	-	-	-	each hero has 7 combat skills and camping skills, and takes 4 of each along	4 of 7	-	blackreliquary.wiki.gg/wiki/Heroes
+run	any	battle	-	Cooldown and battle limit	-	-	-	some skills must wait some rounds, some may be used only a few times per battle; both start anew after the battle	-	cooldown limited_uses	blackreliquary.wiki.gg/wiki/Glossary
+run	any	dying	-	Death's Door penalties	-	-	-	at 0 life: misses more, hits softer, slower, more stress, until healed	-10 accuracy; -25% damage; -5 speed; +33% stress	hurt_condition blind weaken later fear	blackreliquary.wiki.gg/wiki/Getting_Started
+run	any	dying	-	Mortality	-	-	-	after coming back from death's door the hero stays a little weaker until the end of the expedition or a camp skill	-2 accuracy; -5% damage; -1 speed; +10% stress	weaken blind	blackreliquary.wiki.gg/wiki/Getting_Started
+run	any	stress	-	Acting on its own	-	-	-	a hero broken by stress may lose or change its turn, refuse heals, moves, supplies and camp skills, hurt friends or itself, and give stress to all	bark 6 stress; self hit 10% of life	fear self_harm	blackreliquary.wiki.gg/wiki/Afflictions
+run	any	stress	-	Ending an affliction	-	-	-	bring stress to 0 during the expedition, or rest on the ship	0 stress	calm	blackreliquary.wiki.gg/wiki/Afflictions
+run	any	expedition	-	Length	-	-	-	short, medium or long; the longer, the more firewood and the more progress and reward	firewood 1, 2, 3	travel	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	expedition	-	Difficulty	-	-	-	apprentice, veteran, champion; heroes far above refuse, heroes below take stress at the start	level 1, 3, 5; 20 stress per level below	fear	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	expedition	-	Goals	-	-	-	win every room fight, explore the rooms, use quest things at places, or kill the boss	explore 90% of rooms	travel	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	expedition	-	Boss	-	-	-	finished expeditions fill the bar of a region; when full the region gets harder and its boss appears; boss maps are medium	-	travel	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	expedition	-	Reward	-	-	-	gold, relics of the region, one trinket and progress to the boss; more with length and difficulty	1 trinket	loot	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	expedition	-	Giving up	-	-	-	the party may leave outside a battle: keeps the loot, loses the reward, takes stress, more bad quirks	-	fear loot	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	expedition	-	All heroes dead	-	-	-	all loot is lost, the trinkets worn go to the Ghoul Mother	-	loot	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	expedition	-	Walking back	-	-	-	slower and gives stress	-	fear travel	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	expedition	-	Scouting	-	-	-	entering a room may show what lies ahead; better in light, with trinkets, quirks and camp skills	secret rooms: 0% on short, 50% medium, 100% long maps	travel	blackreliquary.wiki.gg/wiki/Expeditions
+run	any	expedition	-	Treasury maps	-	-	-	always medium; its curios hide enemies	-	trap	steamcommunity.com/sharedfiles/filedetails/?id=2954848336
+run	any	expedition	-	Diseases	-	-	-	a hero can have 3; a symptom turns into a real disease if not treated in time	symptom 12-16 turns; a treated disease comes back after 81-100 turns	self_harm	blackreliquary.wiki.gg/wiki/Diseases
+run	any	expedition	-	Quirks	-	-	-	a hero can have up to 5 good and 5 bad quirks	5 and 5	-	blackreliquary.wiki.gg/wiki/Heroes
+run	any	light	-	Light 76-100	-	-	-	less danger: better scouting, enemies surprised more, more dodge	scouting +15%; surprise +25%; dodge +7.5	light dodge travel	blackreliquary.wiki.gg/wiki/Light
+run	any	light	-	Light 51-75	-	-	-	a little more stress, a little better scouting and dodge	stress +10%; scouting +7.5%; enemies surprised +15%; dodge +4	light fear	blackreliquary.wiki.gg/wiki/Light
+run	any	light	-	Light 26-50	-	-	-	more stress, stronger enemies, party surprised more, more loot	stress +20%; enemies +5 accuracy, +10% damage; surprised +15%; gold +10%	light fear loot	blackreliquary.wiki.gg/wiki/Light
+run	any	light	-	Light 1-25	-	-	-	much more stress and danger, more loot, more critical hits	stress +30%; enemies +10 accuracy, +15% damage; surprised +25%; gold +15%; crit +2%	light fear loot luck	blackreliquary.wiki.gg/wiki/Light
+run	any	light	-	Light 0	-	-	-	the most danger and the most loot	stress +40%; enemies +12.5 accuracy, +25% damage; surprised +40%; gold +30%; crit +3%	light fear loot luck	blackreliquary.wiki.gg/wiki/Light
+run	any	light	-	Losing light	-	-	-	light starts at 100 and falls with each step; a torch raises it; it can be put out by hand; camping fills it again	-1 a step; -6 a new room or hallway	light	blackreliquary.wiki.gg/wiki/Light
+run	any	camp	-	Camping	-	-	-	needs firewood and a cleared room, not the entrance; first a meal, then camp skills paid with respite points; afterwards maybe an ambush, and full light	12 respite points	calm heal travel light	blackreliquary.wiki.gg/wiki/Camping
+run	any	camp	-	Meal: nothing	-	-	-	the party starves: hurt and stressed	0 food; -20% life; +15 stress	fear self_harm	blackreliquary.wiki.gg/wiki/Camping
+run	any	camp	-	Meal: half	-	-	-	no effect	2 food	travel	blackreliquary.wiki.gg/wiki/Camping
+run	any	camp	-	Meal: full	-	-	-	the party heals a little	4 food; +10% life	heal	blackreliquary.wiki.gg/wiki/Camping
+run	any	camp	-	Meal: feast	-	-	-	the party heals and calms down	8 food; +25% life; -10 stress	heal calm	blackreliquary.wiki.gg/wiki/Camping
+run	any	heroes	-	Hero classes	-	-	-	20 classes, 4 more as add-ons (Hexer, Philomath, Thrall, Veiled); the add-ons, except some, only one per party	24	-	blackreliquary.wiki.gg/wiki/Heroes
+run	any	region	-	Exposed Interior light	-	-	-	the light never changes there: day quests always 100, night and eclipse quests always 0; a torch gives another effect	100 or 0	light	blackreliquary.wiki.gg/wiki/Glossary
