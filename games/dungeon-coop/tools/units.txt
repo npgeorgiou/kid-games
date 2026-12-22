@@ -16,24 +16,22 @@ enemy Whirling witch: Arcanists, sweeper, life 12, alert 9
 enemy Star caller: Arcanists, caster, life 10, alert 7
   Falling Stars: 234 > foes: doom 5 1
 
-hero Healer: Menders, life 24, alert 8
-  heal: 12 > own 12: heal 9
-  incense: 2 > team: cure, regen 2 3
-  scalpel: 12 > foe 12: hit 6 drain 3
-enemy Infirmarian: Menders, healer, life 10, alert 5
-  bandage: 34 > friend 1234: heal 4, block 1
-  bitter cup: 12 > me: back 2, heal 3
-enemy Brother in arms: Menders, protector, life 13, alert 12
-  behind my shield: 1234 > friend 234: guard 2, me hard 1 2
-  sword: 12 > foe 12: hit 4
-enemy Mace brother: Menders, striker, life 13, alert 8
-  mace: 12 > foe 12: hit 3, friends heal 2
-enemy Chaplain: Menders, cleanser, life 9, alert 10
-  blessing: 34 > friends: ward 1
-  censer: 1234 > foe 12: strip, hit 3
-enemy Crossbow sergeant: Menders, shooter, life 10, alert 3
-  bolt: 234 > foe 12: pierce 3, soft 1 2
-  behind the pavise: 1 > me: next 2, hard 2 1
+hero Healer: Menders, life 22, alert 8
+  Bandage and Balm: 2 > own 12: heal 8, regen 4 2
+  Cautery: 12 > foe 12: hit 4 drain 2, burn 2 2
+  Incense: 12 > friend 12: strong 4 2, soon 2
+enemy Infirmarian: Menders, healer, life 12, alert 5
+  Clean Bandage: 34 > friend 1234: heal 5, cure, me cure
+enemy Brother in arms: Menders, armourer, life 14, alert 12
+  Buckle Up: 1234 > friend 1234: heal 3, hard 2 2, soon 2
+enemy Mace brother: Menders, drainer, life 12, alert 8
+  Blood Tithe: 1234 > foe 12: hit 3 drain 3
+enemy Chaplain: Menders, rider, life 12, alert 7
+  Into the Breach: 34 > foe 12: me forward 3, hit 4 drain 2
+  Last Rites Can Wait: 1234 > friend 1234: heal 4, me back 2
+enemy Crossbow sergeant: Menders, stander, life 12, alert 3
+  Behind the Pavise: 1234 > me: save, block 4
+  Pavise Shove: 123 > foe 1: hit 4, me block 2
 
 hero Skoutatos: Legion, life 16, alert 9
   Spear and Shield: 12 > foe 12: hit 7, me hard 1 2, me strong 1 2
