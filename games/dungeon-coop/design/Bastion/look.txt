@@ -741,3 +741,9 @@ ir Conscript character: weak common soldier with a wound-up double-strength hit 
 ir Conscript / Ability 1 1234>e123: hit | damage 95%
 ir Conscript / Sinister Strike 123>e1234: winds up; at his next turn a hit twice as strong on a random target | damage 195%; 1 turn
 
+$ show 'ir:Shield Maiden'
+ir Shield Maiden character: armoured protector who takes a friend's hits and stuns | life 155; nerve 185; speed 2; damage 13-19; dodge 0%; armour 11; magic armour 11; block 0; ward 0; luck 0%; aim 114%
+ir Shield Maiden / Ability 1 1234>a1234: guards a friend for the whole battle: takes its hits and bad effects and gets much tougher; moves the user forward 1 | armour +12; magic armour +12
+ir Shield Maiden / Ability 2 12>e12: hit | damage 100%
+ir Shield Maiden / Ability 3 234>e123: weak hit that stuns; moves the user forward 2 | damage 25%; 1 turn
+
