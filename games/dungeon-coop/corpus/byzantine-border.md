@@ -78,6 +78,26 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - Closed from inside with rolling stone doors, each floor by itself; some doors have a hole in the middle. People went down with animals and stores. Kitchens, wine and oil presses, churches, crosses cut in walls; low, narrow, steep tunnels; air shafts. [19, search]
 - Derinkuyu and Kaymakli are said to be joined by a tunnel of 8 to 9 km. [19, search]
 
+## The wider Byzantine world
+
+- Knights Hospitaller: began by caring for sick pilgrims, became knights with castles in the 12th century; from 1210 they held Silifke in Cilicia against the Seljuks. [53, search]
+- The Seljuk armies took a hospital with them on camels, one of 40 camels, with doctors, surgeons and pharmacists. Hospital and medical school at Kayseri (Caesarea), 1205. [54, search]
+- The Physiologus, a Greek book of beasts with Christian meanings: the phoenix rises from its ashes on the third day; the pelican brings its dead young to life with its blood; the lion breathes life into its cubs; also the eagle and the charadrius. [55, search]
+- The Mandylion, the cloth with the face of Christ: healed King Abgar and guarded Edessa from the Persians; the general Kourkouas brought it from the border to Constantinople in 944. [56, search]
+- The Theotokos protects Constantinople; Andrew the Fool saw her spread her veil over the people while the enemy was outside. Her icons went with the army. [57, search]
+- The Magnaura palace: roaring golden lions, a golden tree with singing birds, a golden organ, a throne that rises to the ceiling; made for Theophilos, Leo the Mathematician named as maker. [58, search]
+- Greek fire: Kallinikos of Heliopolis, who fled from Syria, about 672; sprayed from pipes, also from a hand pipe, and thrown in clay pots; a state secret. [59, search]
+- Cataphracts: riders and horses wholly in iron, in a wedge, under Nikephoros Phokas, 10th century. [60, search]
+- Iconoclasts, 8th and 9th century: the general Lachanodrakon closed the monasteries of his province, took their goods, burnt relics and monks' beards. [61, search]
+- Blues and Greens, the chariot factions: half street gang, half party; together in the Nika riot, 532. [62, search]
+- Varangians: men of the north with long two-handed axes, 6,000 sent to Basil II in 988, then the emperor's guard, sent in at the critical moment. Harald Hardrada served about ten years. [63, search]
+- The Rus of Sviatoslav, beaten in 971: with them Finns with clubs, Pechenegs and Magyars. [64, search]
+- Gog and Magog: Alexander shut 22 unclean nations behind a bronze gate in the north, the dog-heads among them; they wait to break out at the end of the world. In the Apocalypse of Pseudo-Methodius and the later Alexander romance. [65, search]
+- The Marble King, Constantine Palaiologos, 1453: an angel turned him to marble under the Golden Gate; he waits to wake with his sword. [66, search]
+- Hell in the churches of Cappadocia, 10th to 13th century: at Yilanli in Ihlara a three-headed snake with a sinner in each mouth, and four women bitten by snakes. [67, search]
+- Stylites: Symeon, once a shepherd on the border of Syria and Cilicia, stood on a pillar for some 37 years; Daniel, from near Samosata, for 33, once found covered in ice after a storm. [68, search]
+- Theophilos of Adana in Cilicia sold his soul to the devil in a written pact and was saved by the Theotokos, who got it back. [69, search]
+
 ## The look
 
 - Early rock churches: red ochre signs straight on the rock; pale red and green, scenes told in strips. [17, search]
@@ -138,3 +158,20 @@ Mostly written down later than the period, by travellers and folklorists of the 
 50. Wikipedia, Ladder of Divine Ascent (icon); orthodoxwiki.org
 51. The barrel of the twelve months, from N. Politis; The twelve months, bianet.org
 52. greekreporter.com, Digenes Akritas
+53. historyrise.com, Hospitaller castles; castles.nl and Wikipedia, Silifke Castle
+54. muslimheritage.com, Seljuk medicine; aramcoworld.com 2017; dergipark.org.tr 1262030
+55. Wikipedia and wikiwand, Physiologus
+56. Heidelberg, doi 10.17885/heiup.1240; Wikipedia, John Kourkouas
+57. Wikipedia, Andrew the Fool; oca.org; A. Kaldellis, Estudios bizantinos 1 (2013)
+58. worldhistory.org, The Great Palace; leidenmedievalistsblog.nl
+59. Wikipedia and medievalists.net, Greek fire
+60. Wikipedia, Praecepta Militaria and Clibanarii
+61. Wikipedia, Michael Lachanodrakon
+62. Wikipedia, Nika riots; penelope.uchicago.edu
+63. warfarehistorynetwork.com, Varangian Guard; worldhistory.org; encyclopedia.pub
+64. historiascripta.org
+65. B. Garstad, TranscUlturAl 8.1 (2016); Wikipedia, Gates of Alexander
+66. greekreporter.com and Wikipedia, Constantine XI
+67. lonelyplanet.com, Yilanli Kilise; dergipark.org.tr 1780852; Hell in the Byzantine World, Cambridge
+68. antiochpatriarchate.org, Daniel; Wikipedia, Stylite; ccel.org, Schaff
+69. Wikipedia, Theophilus of Adana

@@ -112,20 +112,20 @@ One family of enemies and one hero per faction. All options stand until the owne
 
 | # | Faction | Enemies | Hero |
 |---|---|---|---|
-| 1 | Arcanists | A sorcerers with lead idols; B Magissa, the witches of the exile songs; C the Fates (3); D witches with the Solomoniki | X Leo the Mathematician; Y exorcist with Solomon's seal |
-| 2 | Menders | A Gelloudes; B demons dressed as saints; C the Gorgona with the immortal water (1) | X the mother of the Dead Brother; Y Irene of Chrysobalanton; Z nurse of the Basileias; W healer of the Agioi Anargyroi |
-| 3 | Legion | A Saracen raiders; B the nine dead brothers | X Armenian foot soldier; Y village captain of the akrites |
-| 4 | Bastion | A Paulicians of Tephrike; B statues with demons inside | X door-keeper of the underground city; Y the Fair Maiden of the Castle |
+| 1 | Arcanists | A sorcerers with lead idols; B Magissa, the witches of the exile songs; C the Fates (3); D witches with the Solomoniki; E the golden machines of the Magnaura | X Leo the Mathematician; Y exorcist with Solomon's seal; Z Kallinikos with the Greek fire |
+| 2 | Menders | D Knights Hospitaller; E the Seljuk camel hospital; F the healing beasts of the Physiologus | Z nurse of the Basileias; W healer of the Agioi Anargyroi; V bearer of the Mandylion; U bearer of the veil of the Theotokos |
+| 3 | Legion | A Saracen raiders; C Blues and Greens | X Armenian foot soldier; Y village captain of the akrites |
+| 4 | Bastion | A Paulicians of Tephrike; B statues with demons inside; C the iron riders (cataphracts) | X door-keeper of the underground city; Y the Fair Maiden of the Castle |
 | 5 | Ascendants | A ghulams, slave boys raised as warriors; B demons of the Ladder | X the son of Andronikos; Y monk on the Ladder |
-| 6 | Collision | A giant Saracens of the Euphrates; B man-shaped ogres; C wild beasts | X Digenes with his club; Y Kostantis who breaks the chains |
-| 7 | Thieves | A Apelatai; B Telonia | X the disguised man of the Castle song; Y Philopappous |
+| 6 | Collision | A giant Saracens of the Euphrates; B man-shaped ogres; C wild beasts | X Digenes Akritas with his club (owner: he must be in the game); Y Kostantis who breaks the chains |
+| 7 | Thieves | A Apelatai; B Telonia; C the Iconoclasts | X the disguised man of the Castle song; Y Philopappous |
 | 8 | Rotborn | A vrykolakes, the undecayed dead; B the train of Charos | X Kostantis, the Dead Brother; Y gravedigger |
 | 9 | Reedstalkers | A Turkish horse archers; B Neraides | X night scout; Y Maximou |
-| 10 | Frostborn | B Kyr Vorias, the North Wind, and other winds (1); C the five cold months, November to March | X Meliton, one of the Forty; Y Aglaios, the guard; Z Kyr Andrias, the captain |
-| 11 | Devourers | A the giant Crab (1); B Strigla, the sister (1); C Kallikantzaroi; D Lamia and her brood (1) | X the master builder of Arta; Y Strigla's brother |
-| 12 | Growers | A Stoicheia; B the dragon of the well (1) | X the builder's wife, walled into the bridge; Y hermit of the rock cells |
+| 10 | Frostborn | D Varangians with the long axes; E Gog and Magog behind the bronze gate; F the Rus of Sviatoslav | X Meliton, one of the Forty; Y Aglaios, the guard; Z Kyr Andrias, the captain; W Daniel the Stylite; V the Marble King; U Harald Hardrada |
+| 11 | Devourers | C Kallikantzaroi; D Lamia and her brood (1); E the monsters of Hell in the rock churches | X the master builder of Arta; Z Theophilos of Adana, who sold his soul |
+| 12 | Growers | A Stoicheia; B the dragon of the well (1) | X the builder's wife, walled into the bridge; Y hermit of the rock cells; Z Symeon the Stylite |
 
-Rejected: Telonia as Arcanists, Kallikantzaroi as Frostborn, the serpent of the spring and the widow's child as Ascendants, Nereids and Maximou as Collision, ogres and the man who wagered with Charos as Devourers. (owner)
+Rejected, never offer again (owner): Telonia as Arcanists; as Menders the Gelloudes, demons dressed as saints, the Gorgona, the mother of the Dead Brother and Irene (Menders heal and protect); the nine dead brothers (only their death is known); the serpent of the spring and the widow's child as Ascendants; Nereids and Maximou as Collision; Kallikantzaroi as Frostborn; Kyr Vorias and the cold months; ogres, the giant Crab, Strigla, Strigla's brother and the man who wagered with Charos as Devourers.
 
 ## Open questions
 
