@@ -1,93 +1,1107 @@
 # Legend of Keepers
-# Source: steamcommunity.com guide 2498301585
-# Missing: monsters whose hits do nothing special, most artefacts, traps, events
-kind	side	who	name	from	on	does
-ability	enemy	monsters you play	Boar Man		front	breaks armour, then hits harder on broken armour
-ability	enemy	monsters you play	Pistol Hero		back	first lowers courage, then hits twice
-ability	enemy	monsters you play	Skeleton Cheerleader		back	strong hit, target takes more
-ability	enemy	monsters you play	Skeleton Executioner		centre	terrifies the one in the middle
-ability	enemy	monsters you play	Skeleton Mage		front or back	fire that burns
-ability	enemy	monsters you play	Skeleton Archer		back	poison on one or all
-ability	enemy	monsters you play	Skeleton Warrior		front	hit, then one that causes bleed
-ability	enemy	monsters you play	Mechanic		front	hit; half of it comes back as shield (drain)
-ability	enemy	monsters you play	Treant		back	weakens against nature hits, or hits all
-ability	enemy	monsters you play	Unstable Elemental		self	puts thorns on itself
-ability	enemy	monsters you play	Ice Elemental		front	frostbite, or uses the frostbite up for a bigger hit
-ability	enemy	monsters you play	Flame Eater		?	uses up the enemy's burn for a bigger hit
-ability	enemy	monsters you play	Naga Snake		?	frightens all, then a finishing hit on a weak one
-ability	enemy	monsters you play	Satyr		?	adds one to every bad effect on the target
-ability	enemy	monsters you play	Earth Elemental		front	tires the target
-ability	enemy	monsters you play	Steel Golem		front	hits and makes a shield, or removes good effects
-ability	enemy	monsters you play	Goblin Drum		all	weak hit on all; second ability makes all friends hit harder
-ability	enemy	monsters you play	Harpy		back	weak hit on all that makes friends faster
-ability	enemy	monsters you play	Kamigoblin		all	big fire on all, but it dies (bomb)
-ability	enemy	monsters you play	Skeleton Trumpeter		ally	brings a random dead friend back (revive), only when last alive
-ability	enemy	monsters you play	Abyssal Warrior		?	burns those under half life
-ability	enemy	monsters you play	Mummy Mage		?	turns its own bad effects into healing
-ability	enemy	monsters you play	Sphinx		?	third hit removes all good effects
-ability	enemy	monsters you play	Vulture		one or two	hits again when only one or two are left
-ability	enemy	monsters you play	Fire Impaler		back	burns, only with a friend behind it
-ability	enemy	monsters you play	Crab Man		?	stronger for each good effect it has
-ability	enemy	monsters you play	Word		one	huge hit that steals good effects
-ability	enemy	monsters you play	Baron		?	removes good effects, terrifies the back one
-ability	enemy	monsters you play	Vampire		?	stronger the more the target bleeds
-ability	enemy	monsters you play	Camazotz		all	hits all and changes their places (shuffle)
-ability	enemy	monsters you play	Coulobre		?	gains strength each turn
-ability	enemy	monsters you play	Pirate Captain		?	steals good effects
-ability	enemy	monsters you play	Orc Sorcerer		all	fire on all, or calls new skeletons (summon)
-ability	enemy	monsters you play	Ancient Elemental		all	bad effects it put make its next hit stronger
-ability	enemy	monsters you play	Yong		centre	hits the middle; second gives friends good effects
-passive	enemy	monsters you play	Falconer			a shield each turn while all three live
-passive	enemy	monsters you play	Skeleton Footman			friends behind it take less
-passive	enemy	monsters you play	Skeleton Dog			front one tougher, the one behind hits harder
-passive	enemy	monsters you play	Skeleton Bull			shell for the one in front, anger for the one behind
-passive	enemy	monsters you play	Skeleton Archer			dodges and faster when at the back
-passive	enemy	monsters you play	Dragon Soldier			the one in front hits harder
-passive	enemy	monsters you play	Dragonmancer			shell when at the back
-passive	enemy	monsters you play	Anhanga			shell when at the back
-passive	enemy	monsters you play	Yeti			angry when last alive
-passive	enemy	monsters you play	Draco			takes revenge when last alive
-passive	enemy	monsters you play	Earth Impaler			when it falls the others get thorns
-passive	enemy	monsters you play	Goblin Drum			enemies weaker against air
-passive	enemy	monsters you play	Gargoyle			frightens at each of its turns
-passive	enemy	monsters you play	Mummy Servant			small help to the others
-passive	enemy	monsters you play	Mummy Mage			heals each turn
-passive	enemy	monsters you play	Basil			poison never fades
-passive	enemy	monsters you play	Kamigoblin			may explode when it dies
-passive	enemy	monsters you play	Metal Praying Mantis			if it dies the next trap works several times
-passive	enemy	monsters you play	Hacker			calls a pirate when a friend falls (summon)
-passive	enemy	monsters you play	Graoully			at the back it steals strength
-passive	enemy	monsters you play	Word			eats friends to heal (eat)
-passive	enemy	monsters you play	Skeleton King			brings a skeleton back when it dies (revive)
-passive	enemy	monsters you play	Skeleton Dragon			heals each turn in front or middle
-passive	enemy	monsters you play	Skeleton Scientist			the next trap is twice as strong
-passive	enemy	monsters you play	Nguruvilu			dodges after a kill
-passive	hero	heroes you fight	Druid			loses his bad effects at each turn start
-passive	hero	heroes you fight	Huntress			a kill makes all heroes angry
-passive	hero	heroes you fight	Necromancer			brings fallen heroes back as skeletons (revive); frightened means angrier
-passive	hero	heroes you fight	Pyromancer			heals each turn, more for each burning target
-passive	hero	heroes you fight	Samurai			stronger the more hurt he is
-passive	hero	heroes you fight	Hoplite			hits only one when nearly dead
-passive	hero	heroes you fight	Archmage			burning shield hurts whoever hits
-item	artefact		Nightmare Catcher			fear also hurts
-item	artefact		Talking Stick			better start when all three monsters are of different kinds
-item	artefact		Ring of Wrath			stronger after a friend is lost
-item	artefact		Crystal Skull			may call a skeleton (summon)
-item	artefact		Revealing Lenses			heals when an enemy drops to half life
-item	artefact		Winged Boots			the front one is faster
-item	artefact		Circle of Transmutation			the front one gets stronger as it loses life
-item	artefact		Miraculous Pill			the last one alive hits twice
-item	artefact		Pocket Mirror			the first hurt is sent to the enemy at the back
-item	artefact		Bat Mask			the first one to die is replaced by another
-item	artefact		Stone of the Two Birds			the one behind the target is hurt too
-item	artefact		Cursed Eye			enemies tougher (a dare for a prize)
-item	artefact		Union Badge			fear on the middle one is stronger
-item	artefact		Rally Banner			all fast for 2 turns when all are of one kind
-item	artefact		Golden Mask			may bring the dead back (revive)
-item	artefact		Book of the Dead			a random gift each time a friend dies
-item	artefact		Skaelland Figurehead			random gifts for 3 turns
-item	artefact		Tar Ball			burning makes you faster
-run			Fight			you are the dungeon: 3 monsters in front, middle and back against 3 heroes who walk through your rooms
-run			Rooms			you arrange the rooms: fights, traps, spells; the heroes pass them in order
-run			Two ways to win			kill the heroes or frighten them until they flee
-run			Between raids			weeks on a calendar: shop, training, events, rest; tired monsters must rest
+# source: steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+# source: steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+# source: steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+# source: steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+# source: steamcommunity.com/sharedfiles/filedetails/?id=2781273387
+# source: store.steampowered.com/news/posts/?appids=1151080&enddate=1580411972
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1608656711
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1594644587
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1616086824
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1640000000
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1662000000
+# source: steamcommunity.com/app/978520/allnews
+# source: steamcommunity.com/app/978520/discussions/0/2155476542900860799
+# source: steamcommunity.com/app/978520/discussions/0/2974027084085409000
+# source: steamcommunity.com/app/978520/discussions/0/1874000952591568001
+# source: steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+# source: saveorquit.com/2021/09/17/review-legend-of-keepers-return-of-the-goddess
+# source: slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+# source: store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+# source: steamcommunity.com/app/978520/discussions/7/1874000952589368317
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+# source: store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+# source: steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+# source: steamcommunity.com/app/978520/discussions/0/4361250551849300095
+# source: steamcommunity.com/app/978520/discussions/0/3135044721708100554
+# source: steamcommunity.com/sharedfiles/filedetails/?id=2751113907
+# source: gaminglyfe.com/feed-the-trolls-in-latest-legend-of-keepers-dlc
+# source: steamcommunity.com/app/1151080/discussions/0/1752394498612439800
+# source: store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+# source: steamcommunity.com/app/978520/discussions/0/1874001136337585389
+# source: steamcommunity.com/app/978520/discussions/7/2155476542893183993
+# source: kosgames.com/legend-of-keepers-100-achievement-guide-34016
+# source: turnbasedlovers.com/review/legend-of-keepers
+# source: gigazine.net/gsc_news/en/20210429-legend-of-keepers
+# source: gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
+# source: steamcommunity.com/app/978520/discussions/0/2270319347584954183
+# source: player.one/legend-keepers-090-patch-notes-new-master-traps-monsters-more-137011
+# source: steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+# source: steamcommunity.com/app/1151080/discussions/1/1743392238337138015
+# source: lordsofgaming.net/2020/04/legend-of-keepers-first-impressions-dungeon-defense-with-a-corporate-twist
+# source: en.wikipedia.org/wiki/Legend_of_Keepers:_Career_of_a_Dungeon_Manager
+# source: steamcommunity.com/app/978520/discussions/0/3135045899737235682
+# source: techraptor.net/gaming/previews/legend-of-keepers-preview
+# source: steamcommunity.com/app/978520/discussions/0/3043858334670259544
+# source: steamcommunity.com/app/978520/discussions/0/3135045355768799914
+# have: monsters 124 of ?, steamcommunity.com/sharedfiles/filedetails/?id=2498301585 (the guide lists all monsters up to the Soul Smugglers DLC; no source fetched gives a total)
+# have: masters 6 of 6, steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+# have: champions 9 of 9, steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+# have: other heroes 28 of ?, and 10 hero classes; full list only on legendofkeepers.fandom.com/wiki/Heroes
+# have: artefacts 71 of 57 and more (names of older versions included), steamcommunity.com/sharedfiles/filedetails/?id=2751113907
+# have: events 37, all 34 of steamcommunity.com/sharedfiles/filedetails/?id=3134447826 and 3 older ones
+# have: traps 40 of ?, full list only on legendofkeepers.fandom.com/wiki/Traps
+# have: effects 43, all 33 of steamcommunity.com/sharedfiles/filedetails/?id=3409251901 and more
+# have: weekly tasks 21 of ?, full list only on legendofkeepers.fandom.com/wiki/Agenda
+# missing: life, speed, armour and resistances of most monsters, only the fandom wiki (cannot be fetched) and the game show them
+# missing: the English names of most attacks, same reason; they are called first/second/third attack here
+# missing: what the 4 publisher-page monsters do (Limbo Reaper, Headless Knight, Nymph, Minotaur), found only their names
+# missing: most attacks of the masters, no fetched page lists them
+# missing: ranks and names of hero attacks, most hero numbers, what about half the artefacts do exactly, full talent trees, 18 of the 20 ascension levels: only on fandom.com, which could not be read
+kind	side	group	who	name	from	on	targets	does	numbers	tags	source
+character	player	skeleton	Skeleton Soldier	Skeleton Soldier	-	-	-	armoured tank for the front; guide calls it Skeleton Footman	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Scientist	Skeleton Scientist	-	-	-	cannon fodder whose death makes the next trap stronger	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Majorette	Skeleton Majorette	-	-	-	fast hitter for long fights; guide calls it Skeleton Cheerleader	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Dog	Skeleton Dog	-	-	-	very fast helper that makes its neighbours better	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Bull	Skeleton Bull	-	-	-	slow tough helper for a slow team	life high; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Executioner	Skeleton Executioner	-	-	-	very slow morale fighter	speed very low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Cultist	Skeleton Cultist	-	-	-	few life points but useful resistances	life low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Magus	Skeleton Magus	-	-	-	fragile, hits hard	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Ice Skeleton	Ice Skeleton	-	-	-	fast, hits life or morale	ice resistance 55%; speed high; power 60 (2019)	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Archer	Skeleton Archer	-	-	-	poison specialist, weak to armour attacks	speed up to 100 when levelled	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Warrior	Skeleton Warrior	-	-	-	weak and slow; the kind that is called up by others	speed low; motivation 4 at level 1 (2020)	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Lord	Skeleton Lord	-	-	-	rare; guide calls it Skeleton King	fire, ice and air resistance 40%; nature resistance -30 (2019)	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Drake	Skeleton Drake	-	-	-	rare; tough all-rounder; guide calls it Skeleton Dragon	life high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Gargoyle	Gargoyle	-	-	-	fast, few life points; hurts life and morale of all	fire resistance -35; air resistance 35 (2019); speed high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Flame Eater	Flame Eater	-	-	-	uses up burning for big damage; resists fire and nature	power 75; life 70; speed 60; ice resistance -40; air resistance 0	-	steamcommunity.com/app/978520/allnews
+character	player	demon	Succubus	Succubus	-	-	-	good against armoured heroes; weak to ice, armour and nature	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Satyr	Satyr	-	-	-	fast and fragile; makes the harm others put on heroes bigger; resists only ice	speed high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Dark Magus	Dark Magus	-	-	-	fast; makes all heroes hit softer	armour -40; speed high	-	steamcommunity.com/app/978520/allnews
+character	player	demon	Ghost	Ghost	-	-	-	fast, very fragile; hurts morale; guide calls it Phantom; resists air and armour	life 70; power 40 (2019)	-	steamcommunity.com/app/978520/allnews
+character	player	demon	Psycho Imps	Psycho Imps	-	-	-	fast, few life points; finish off frightened heroes	life low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Abyssal Warrior	Abyssal Warrior	-	-	-	slow finisher against fire and ice heroes	fire and ice resistance 40%; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Possessed Armor	Possessed Armor	-	-	-	tough and armoured, for long fights	life high; armour high; fire resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Plague Bringer	Plague Bringer	-	-	-	slow poison tank; guide calls it Plague Gate	life high; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Kamigoblin	Kamigoblin	-	-	-	blows itself up; best kept as the last one alive	motivation 4	-	steamcommunity.com/app/978520/allnews
+character	player	demon	Futakuchi-onna	Futakuchi-onna	-	-	-	helper with strong resistances but no armour	armour 0	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Jubokko	Jubokko	-	-	-	rare tree; hurts all, each attack prepares the other	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Infernal Guardian	Infernal Guardian	-	-	-	rare; slow fire tank	ice resistance -50; air resistance 25 (2019); life high; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	demon	Vampire	Vampire	-	-	-	rare; the more the target bleeds the harder it hits	power 50; level 3: +20 (2020)	-	store.steampowered.com/news/posts/?appids=978520&enddate=1594644587
+character	player	creature	Goblin	Goblin	-	-	-	fast and fragile	life 55; power 40; speed 120	-	steamcommunity.com/app/978520/allnews
+character	player	creature	Goblin Drummer	Goblin Drummer	-	-	-	the fastest; makes friends hit harder; few life points	speed very high; life low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	creature	Orc	Orc	-	-	-	tank in front that also strengthens friends; weak to fire and air	life high; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	creature	Gnoll	Gnoll	-	-	-	tough, armoured; lives off the harm others put on heroes	life 100; speed 50; level 4: life +20 (2021)	-	store.steampowered.com/news/posts/?appids=978520&enddate=1616086824
+character	player	creature	Harpy	Harpy	-	-	-	fragile; makes friends faster	speed 120	-	steamcommunity.com/app/978520/discussions/0/1874000952591568001
+character	player	creature	Yetigo	Yetigo	-	-	-	slow, many life points; weak to fire and nature; guide calls it Yeti	ice resistance 40; air resistance 30 (2019); life high; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	creature	Boarman	Boarman	-	-	-	breaks armour first, then hits	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	creature	Grief Weaver	Grief Weaver	-	-	-	spider; given only for the maker's newsletter	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	creature	Orc Sorcerer	Orc Sorcerer	-	-	-	rare; keep it in the middle behind tough friends; weak to air	life 85; speed 60; ice resistance 35 (2019)	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	treant	Treant	Treant	-	-	-	slow plant monster	speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	elemental	Unstable Elemental	Unstable Elemental	-	-	-	lives off its thorns	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	elemental	Ice Elemental	Ice Elemental	-	-	-	slow, many life points	ice resistance 80%; life high; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	elemental	Fire Elemental	Fire Elemental	-	-	-	hits all or one with fire	fire resistance 80%	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	elemental	Wind Elemental	Wind Elemental	-	-	-	fast; prepares its own hits; fragile	air resistance 80%; speed high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	elemental	Earth Elemental	Earth Elemental	-	-	-	slow helper tank	nature resistance 80%; life high; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	elemental	Ancestral Elemental	Ancestral Elemental	-	-	-	rare; hits all with three elements; guide calls it Ancient Elemental; weak to armour and nature	life high; fire, ice and air resistance good; speed good	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	elemental	Earth Impaler	Earth Impaler	-	-	-	nature tank for thorn teams	life high; nature resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	elemental	Ice Impaler	Ice Impaler	-	-	-	ice tank for thorn teams	ice resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	elemental	Fire Impaler	Fire Impaler	-	-	-	needs a friend that burns the back hero	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mecha	Mechanic	Mechanic	-	-	-	turns damage into its own shield	life 75	-	steamcommunity.com/app/978520/allnews
+character	player	mecha	Steel Golem	Steel Golem	-	-	-	slow and tough; shields for the team	speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mecha	Falconer	Falconer	-	-	-	fragile; best in the middle; players also say Hawker	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mecha	Headslinger	Headslinger	-	-	-	finisher against frightened heroes; the guide's Pistol-hero, matched by its likeness	power 80	-	steamcommunity.com/app/978520/allnews
+character	player	mecha	Hunter	Hunter	-	-	-	fast poison shooter; guide calls it Human Hunter	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mecha	Aerobot	Aerobot	-	-	-	flying; keep it at the back; bad armour	life 65	-	steamcommunity.com/app/978520/allnews
+character	player	mecha	Roaster	Roaster	-	-	-	fire tank; guide calls it Rotisser Mecha	life high; fire resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mecha	Tank	Tank	-	-	-	rare; needs friends who give shields; hits only all, weakly	life high; armour high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mecha	Ironclad Mantis	Ironclad Mantis	-	-	-	rare; guide calls it Metal Praying Mantis	speed 120	-	steamcommunity.com/app/978520/allnews
+character	player	?	Time Watcher	Time Watcher	-	-	-	guide calls it Watcher of the Ages; likes slow heroes; resistances all alike	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	?	Naga	Naga	-	-	-	good at the end of a fight	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	skeleton	Skeleton Trumpeter	Skeleton Trumpeter	-	-	-	few life points; weak to armour	life very low; armour under 0	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Mummy Colossus	Mummy Colossus	-	-	-	tank of the Goddess; weak morale damage	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Disciple of Bastet	Disciple of Bastet	-	-	-	fair hitter for a wraps team	armour 50%	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Mummy Beetle	Mummy Beetle	-	-	-	very slow tough tank	motivation 7; speed very low; life high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Disciple of Ammout	Disciple of Ammout	-	-	-	finisher for the second room; guide prints Ammount	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Mummy Servant	Mummy Servant	-	-	-	fast and weak, made to die early	life low; speed high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Mummy Magus	Mummy Magus	-	-	-	fast and fragile	speed high; life low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Vulture	Vulture	-	-	-	physical only	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Sphinx	Sphinx	-	-	-	tank against fire, ice and nature; good from level 2	motivation 7; fire, ice and nature resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Disciple of Anubis	Disciple of Anubis	-	-	-	rare; ice tank	motivation 8; ice resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Pharaoh	Pharaoh	-	-	-	rare; frightens fresh heroes; weak to ice and air	motivation 8	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Drake	Drake	-	-	-	fire and armour tank; weak to ice and air; good under the sun blessing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Salamander	Salamander	-	-	-	breaks armoured heroes; weak to armour attacks	fire resistance about 80%	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Basilisk	Basilisk	-	-	-	slow poison monster for long fights	speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Wyvern	Wyvern	-	-	-	air tank; many life points but weak spots	life high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Gorgon	Gorgon	-	-	-	morale monster; good from level 2 and the third turn	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Cockatrice	Cockatrice	-	-	-	fast, few life points; the guide's Syrup, matched by leaving out the others	speed high; life low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Tarasque	Tarasque	-	-	-	slow armoured tank for teams that pile up harm	motivation 7; life high; speed low; ice, armour and nature resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Dragonmancer	Dragonmancer	-	-	-	fast and fragile, fire or ice	speed high; life low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Dragon Soldier	Dragon Soldier	-	-	-	fast and fragile; best at the back or in the middle	speed high; life low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Colobris	Colobris	-	-	-	rare; strong fragile fire monster for long fights; guide calls it Coulobre; weak to ice and armour	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Yong	Yong	-	-	-	rare; very fragile helper for the back	life low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Graoully	Graoully	-	-	-	tank for long fights	motivation 7; fire, armour and air resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	draconid	Ol' Big Maw	Ol' Big Maw	-	-	-	finisher; far better at level 3; weak to fire and armour; guide calls it Grand'Goul	motivation 6	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	spirit	Chupacabra	Chupacabra	-	-	-	brings the moon blessing: ice and air stronger for all	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	spirit	Ahuizotl	Ahuizotl	-	-	-	slow, strong on one target	motivation 7; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	spirit	Nguruvilu	Nguruvilu	-	-	-	finisher; keep it from fire	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	spirit	Nagual	Nagual	-	-	-	brings the sun blessing: fire and armour stronger for all; weak to air and ice	speed 40, later 50	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	spirit	Tlaloque	Tlaloque	-	-	-	fast; brings the moon blessing; good against ice and air	speed 110, later 120	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	spirit	Anhanga	Anhanga	-	-	-	slow tank against fire and nature	life high; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	spirit	Giant Macaw	Giant Macaw	-	-	-	fast; brings the sun blessing	speed high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	spirit	Amaru	Amaru	-	-	-	big nature hit; weak to ice and air	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	spirit	Quetzalcoatl	Quetzalcoatl	-	-	-	rare; very strong on one target, best under the sun blessing	life high; resistances low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	spirit	Camazotz	Camazotz	-	-	-	rare; needs the moon blessing; low resistances	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Orca	Orca	-	-	-	helper; guide prints Orc, listed with the sea monsters; many resistances	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Shark Man	Shark Man	-	-	-	tank against fire and ice	fire and ice resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Crab Man	Crab Man	-	-	-	stronger the more good states it has	armour and fire resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Octopus Head	Octopus Head	-	-	-	morale monster for the second room	motivation 6; life high; fire and ice resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Nautilus	Nautilus	-	-	-	slow armour tank	life high; speed low; armour high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Coral Golem	Coral Golem	-	-	-	slow ice and armour tank; weak to fire	motivation 7; life high; speed low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Pirate	Pirate	-	-	-	fast, weak; guide calls it Hacker	life low; speed good; ice and nature resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Blobfish Man	Blobfish Man	-	-	-	fair stats; weak to fire, armour and nature	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Freezing Sponge	Freezing Sponge	-	-	-	helper tank	armour and nature resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Murray	Murray	-	-	-	moray eel; tank for long fights	motivation 6; armour and nature resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Pirate Captain	Pirate Captain	-	-	-	rare; weak resistances; wants other pirates	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	neptunian	Giant Jellyfish	Giant Jellyfish	-	-	-	rare; good speed; weak to ice, takes fire and nature well	motivation 8; speed good	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	psychopomp	Horse-face	Horse-face	-	-	-	weak to ice and air	motivation 6; fire resistance high; level 3: armour	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	psychopomp	Banshee	Banshee	-	-	-	finisher for the second room; weak to fire and armour	air resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	psychopomp	Ferryman	Ferryman	-	-	-	weak; the guide says to sell it	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	psychopomp	Hebai Wuchang	Hebai Wuchang	-	-	-	fast; for the first room	speed high; fire and ice resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	psychopomp	Baron	Baron	-	-	-	fast finisher, far better at level 3	speed high; fire and air resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	psychopomp	Mot	Mot	-	-	-	the slowest and very strong; for level 3; guide prints Word	speed very low; ice and air resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	psychopomp	Nachtkrapp	Nachtkrapp	-	-	-	weak; mostly for sale	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	psychopomp	Ogre Cook	Ogre Cook	-	-	-	weak; mostly for sale	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	psychopomp	Yama	Yama	-	-	-	rare; takes fire, armour and air well	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	psychopomp	The Death	The Death	-	-	-	rare; fast finisher	motivation 8; speed high; armour very high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	?	Limbo Reaper	Limbo Reaper	-	-	-	given for following the publisher page (2023); nothing more found	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+character	player	?	Headless Knight	Headless Knight	-	-	-	given for following the publisher page (2023); nothing more found	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+character	player	?	Nymph	Nymph	-	-	-	given for following the publisher page (2023); nothing more found	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+character	player	?	Minotaur	Minotaur	-	-	-	given for following the publisher page (2023); nothing more found	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+character	player	master	Slaveholder	Slaveholder	-	-	-	Maug the centaur; the last fight; good at damage and at morale, weak with traps	life 1200; speed 80 (2020); no stuns	-	store.steampowered.com/news/posts/?appids=978520&enddate=1594644587
+character	player	master	Enchantress	Enchantress	-	-	-	Sarel the dryad; spells, poison, frost; few life points, no morale damage	life 900	-	store.steampowered.com/news/posts/?appids=978520&enddate=1640000000
+character	player	master	Engineer	Engineer	-	-	-	Lira the monkey; traps and shields; cannot heal in a fight, weak at morale	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	master	Goddess	Goddess	-	-	-	Toeris the hippopotamus; morale damage and mummies; good resistances, bad physical attacks	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	master	Shaman	Shaman	-	-	-	Anchanchu the troll; sun and moon blessings; fragile	life low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	master	Skeleton Lord Cox VI	Skeleton Lord Cox VI	-	-	-	morale fighter with psychopomps; weak to three of the five elements	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	trainee	Mermaid Matriarch	Mermaid Matriarch	-	-	-	miniboss of the Slaveholder; fast, very fragile	life 400; resistances 0	-	store.steampowered.com/news/posts/?appids=978520&enddate=1662000000
+character	player	trainee	Colossal Hydra	Colossal Hydra	-	-	-	miniboss of the Slaveholder; slow, four heads	life 500; speed low	-	store.steampowered.com/news/posts/?appids=978520&enddate=1662000000
+character	player	trainee	Father of the Damned	Father of the Damned	-	-	-	miniboss of the Slaveholder; fast, tough, for morale	life 450; speed high	-	store.steampowered.com/news/posts/?appids=978520&enddate=1662000000
+character	player	trainee	Zealot of Golthor	Zealot of Golthor	-	-	-	sarcophagus of the Goddess; endures	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	trainee	Eclipse Prophet	Eclipse Prophet	-	-	-	sarcophagus of the Goddess; for survival	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	trainee	Queen of Swarms	Queen of Swarms	-	-	-	sarcophagus of the Goddess; for a wraps team	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	enemy	champion	-	Archmage	-	-	-	ice hitter on the front one, burns those who hit it; tough but weak to fire and nature	life 450 (lowered later); nature -25; air 35	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+character	enemy	champion	-	Druidess	-	-	-	nature hitter on all, shakes off bad effects	nature 60; air -25	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+character	enemy	champion	-	Hoplite	-	-	-	heavy hitter on front and centre; closes up when nearly dead	life 400 (lowered later); damage 40; armor 70	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+character	enemy	champion	-	Huntress	-	-	-	fast hard hitter on the back one; must die first	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	enemy	champion	-	Necromancer	-	-	-	raises fallen heroes; frightening it makes it angrier	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	enemy	champion	-	Pyromancer	-	-	-	heals itself and burns those who hit it	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	enemy	champion	-	Dwarf (Thorgrim)	-	-	-	tough everywhere, no clear weakness, must be hit now and then to stop his big attack	damage 60; +70 life per level	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+character	enemy	champion	-	Samurai	-	-	-	air hitter on the front one, stronger as he is hurt; weak to air	damage 50	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+character	enemy	champion	-	Innkeeper	-	-	-	very much life, huge fire hit on one, random effects on himself; called Tavern in the guide	life 550; damage 50; +90 life per level	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+character	enemy	hero	-	Sage	-	-	-	ice hitter that cleans its friends	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Imajaghan	-	-	-	air hitter that gives its friends nerve back	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Hellbringer	-	-	-	body hitter that breaks armour or stuns	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Virtuoso	-	-	-	body hitter that dodges (bard)	damage 50	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Shadow	-	-	-	poisoner	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Knight	-	-	-	body hitter that makes friends angry	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Scholar	-	-	-	body hitter that causes bleeding and makes angry	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Harpooner	-	-	-	ice hitter that causes bleeding; tier 2, met with veterans and champions	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Novice	-	-	-	ice hitter with much life	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Ninja	-	-	-	nature hitter	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Minstrel	-	-	-	nature hitter that lets a friend dodge	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Ice Wizard	-	-	-	ice hitter that mixes up your monsters	damage 45	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Herbalist	-	-	-	nature hitter that heals	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Barbarian	-	-	-	body hitter that blocks a hit and gets angry	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Concertist	-	-	-	small hits, gives heroes nerve back (bard)	damage 50	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Elf	-	-	-	ice hitter that heals	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Thug	-	-	-	poisoner	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Tracker	-	-	-	fire hitter that dodges	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Disciple	-	-	-	ice hitter with much life	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Priestess	-	-	-	air hitter	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+character	enemy	hero	-	Mamluk	-	-	-	desert fighter (nomad class)	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+character	enemy	hero	-	Berserker	-	-	-	?	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+character	enemy	hero	-	Shaman	-	-	-	healer class	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+character	enemy	hero	-	Onna-musha	-	-	-	tier 2 hero, met only in dungeons against veterans and champions	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+character	enemy	hero	-	Valkyrie	-	-	-	tier 3 hero, met only in dungeons against veterans and champions	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+character	enemy	hero	-	Dragon Knight	-	-	-	tier 3 hero, met only in dungeons against veterans and champions	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+character	enemy	hero	-	Amazon	-	-	-	tier 3 hero, met only in dungeons against veterans and champions	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+character	enemy	hero	-	Paladin	-	-	-	tier 2 hero	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+character	enemy	hero class	-	Elementalist	-	-	-	hero class; its attack jumps on after a kill	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+character	enemy	hero class	-	Assassin	-	-	-	hero class; poisons the one with most life	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+character	enemy	hero class	-	Nomad	-	-	-	hero class; gives friends nerve back	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+character	enemy	hero class	-	Healer	-	-	-	hero class	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+character	enemy	hero class	-	Wizard	-	-	-	hero class; changes the places of your monsters	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+character	enemy	hero class	-	Warrior	-	-	-	hero class; skill works at the start of every fight	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+character	enemy	hero class	-	Monk	-	-	-	hero class; its attack gives frostbite on a condition	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+character	enemy	hero class	-	Hunter	-	-	-	hero class; its skill works on traps	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+character	enemy	hero class	-	Tank	-	-	-	hero class; its attacks do something about shields	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+character	enemy	hero class	-	Bard	-	-	-	hero class (Concertist, Virtuoso, Minstrel)	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+ability	player	skeleton	Skeleton Soldier	first attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Soldier	second attack	123	enemy:12	all	stabs through two heroes; the one behind is hurt using the front hero's armour	-	hit many ignore_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Scientist	first attack	123	enemy:123	all	nature hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	player	skeleton	Skeleton Scientist	second attack	123	enemy:?	one	air hit on one	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	player	skeleton	Skeleton Majorette	first attack	123	enemy:3	one	strong physical hit; the target takes more damage	vulnerable 2	strong_hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Majorette	second attack	123	enemy:123	all	frightens all; they lose morale each turn	demoralized ? stacks	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Dog	first attack	123	enemy:1	one	physical hit that causes bleeding	-	hit bleed	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	player	skeleton	Skeleton Dog	second attack	123	enemy:123	all	air hit on all with a little morale loss	-	hit many fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Bull	first attack	123	enemy:123	all	weak nature hit on all with morale loss; makes them slower	slow 2	hit many later fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Bull	second attack	123	enemy:?+ally:?	one	fire hit; the friend in front also gets burning added to its attacks	flame spirit 2	hit burn strengthen ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Executioner	first attack	123	enemy:2	one	frightens the one in the middle; it takes more morale loss and loses morale each turn	terrified ? stacks; demoralized ? stacks	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Executioner	second attack	123	enemy:3	one	physical hit; the target then takes more ice damage	ice weakness 3	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Cultist	first attack	123	enemy:3	one	ice hit; tires the target so it hits softer	tiredness ? stacks	hit weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Cultist	second attack	123	enemy:123	all	fire hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Magus	first attack	123	enemy:13	one	fire hit on the front or the back one; it burns	burn 3	hit burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Magus	second attack	123	enemy:123	all	frightens all; they lose morale each turn	demoralized 2	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Ice Skeleton	first attack	123	enemy:?	one	physical hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Ice Skeleton	second attack	123	enemy:?	one	morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Archer	Poison Arrow	123	enemy:3	one	nature hit that poisons	poison 1	hit blight	store.steampowered.com/news/posts/?appids=1151080&enddate=1580411972
+ability	player	skeleton	Skeleton Archer	Toxic Volley	123	enemy:123	all	nature hit on all that poisons	poison 2	hit blight many	store.steampowered.com/news/posts/?appids=1151080&enddate=1580411972
+ability	player	skeleton	Skeleton Warrior	first attack	123	enemy:?	one	physical hit that may stun	stun 20%	hit stun luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Warrior	second attack	123	enemy:?	one	physical hit that causes bleeding	damage 20; bleeding 3 (5 life per stack each turn, one stack less each turn)	hit bleed	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Lord	first attack	123	enemy:123	all	ice or air hit on all three; the guide ties it to standing on the left	-	hit many rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Lord	second attack	123	enemy:?	?	ice or air hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	player	skeleton	Skeleton Drake	first attack	123	enemy:?	?	hit that makes the target slower	slow for 2 turns	hit later	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Drake	second attack	123	enemy:?	?	air and fire hit at once	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Gargoyle	first attack	123	enemy:1	one	strong air hit that causes bleeding	bleeding 3	strong_hit bleed	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Gargoyle	second attack	123	enemy:123	all	air hit on all with morale loss. Better: level 4 much stronger	power x0.75; level 4: power x1	hit many fear	store.steampowered.com/news/posts/?appids=978520&enddate=1616086824
+ability	player	demon	Flame Eater	Persecution	123	enemy:?	?	hit that adds to the target's largest harmful state	damage 27	hit weaken	steamcommunity.com/app/978520/discussions/0/2155476542900860799
+ability	player	demon	Flame Eater	Spontaneous Combustion	123	enemy:1	one	fire hit that uses up the burning on the target: more burning, more damage	power x0.7; upgrade: power x1	strong_hit burn	store.steampowered.com/news/posts/?appids=978520&enddate=1640000000
+ability	player	demon	Succubus	first attack	123	enemy:123	?	fire hit that jumps to the next hero as long as the one hit has armour	-	hit many	www.cheatbook.de/files/legendofkeepers.htm
+ability	player	demon	Succubus	second attack	123	enemy:?	?	nature hit that poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Satyr	first attack	123	enemy:?	one	nature hit; adds one to the harmful states on the target. Better: adds one more	penalties +1; upgrade: +2	hit weaken blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Satyr	second attack	123	enemy:?	one	morale hit; adds one to the harmful states on the target. Better: adds one more	penalties +1; upgrade: +2	fear weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Dark Magus	first attack	123	enemy:123	all	air hit on all with a little morale loss	-	hit many fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Dark Magus	second attack	123	enemy:123	all	frightens all	-	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Ghost	Scare	123	enemy:1	one	strong morale hit on the front one	power x0.75 (2019)	fear strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Ghost	second attack	123	enemy:123	all	air hit on all that also makes them lose morale each turn	demoralized ? stacks	hit many fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Psycho Imps	first attack	123	enemy:123	all	physical hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Psycho Imps	second attack	123	enemy:123	?	morale hit on the front one; if its morale is under half the attack goes on to the next ones	morale under 50%	fear many hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Abyssal Warrior	first attack	123	enemy:?	?	hit that burns those under half life	life under 50%	hit burn hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Abyssal Warrior	second attack	123	enemy:?	?	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	player	demon	Possessed Armor	first attack	123	enemy:123	all	fire hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Possessed Armor	second attack	123	enemy:3	one	fire hit on the back one with morale loss	-	hit burn fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Plague Bringer	first attack	123	enemy:3	one	poisons the back one; more poison for each other harmful state on it	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Plague Bringer	second attack	123	enemy:?	?	?	-	blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Kamigoblin	first attack	123	enemy:1	one	fire hit that burns	burn 4	hit burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Kamigoblin	Kamikaze	123	enemy:123+ally:123	all	huge fire on everybody, own friends too, and it dies	-	strong_hit many self_harm burn body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Futakuchi-onna	first attack	123	enemy:?	one	physical hit; the target takes more damage	vulnerable ? stacks	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Futakuchi-onna	second attack	123	enemy:?	one	morale hit; tires the hero behind so it hits softer	tiredness 2	fear weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Jubokko	first attack	123	enemy:123	all	nature or air hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Jubokko	second attack	123	enemy:123	all	morale hit on all; doubled on heroes who already lose morale each turn	+100% on demoralized	fear many hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Infernal Guardian	first attack	123	enemy:2	one	fire hit on the middle one	damage 60	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Infernal Guardian	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	demon	Vampire	Blood Bath	123	enemy:?	?	hit; builds up bleeding	-	hit bleed	steamcommunity.com/app/978520/discussions/0/2155476542900860799
+ability	player	demon	Vampire	bat swarm	123	enemy:123	all	air hit on all, stronger for each bleeding on the target; the bleeding stays	about +10% per bleeding stack	hit many bleed	steamcommunity.com/app/978520/discussions/0/2155476542900860799
+ability	player	creature	Goblin	first attack	123	enemy:?	one	physical hit, good against armour	-	hit break_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Goblin	second attack	123	enemy:?	one	nature hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Goblin Drummer	first attack	123	enemy:123	all	weak air hit on all; they then take more air damage	air weakness ? stacks	hit many vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Goblin Drummer	War Drum	123	ally:123	all	all friends hit harder, less each turn. Better: level 4 it is faster and gives more	enraged 4 (+40% damage first turn, then falling)	strengthen many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Orc	Frenzy	123	enemy:1	one	physical hit. Better: level 3 harder on bleeding heroes	power x1; level 3: +50% on bleeding (2019)	hit bleed	store.steampowered.com/news/posts/?appids=1151080&enddate=1580411972
+ability	player	creature	Orc	Scream of Terror	123	enemy:123	all	frightens all	-	fear many	store.steampowered.com/news/posts/?appids=978520&enddate=1616086824
+ability	player	creature	Gnoll	first attack	123	enemy:1	one	nature hit that poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Gnoll	second attack	123	enemy:?	?	makes the harmful states on the target last longer. Only from level 2	-	weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Harpy	first attack	123	enemy:123+ally:123	all	air hit on all that makes friends faster for one turn	haste 1 turn	hit many sooner	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Harpy	Whirlwind	123	enemy:1	one	air hit; tires the target so it hits softer	tiredness 3	hit weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Yetigo	first attack	123	enemy:3	one	strong ice hit on the back one	-	strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Yetigo	second attack	123	enemy:123	all	ice hit on all that makes them slower	slow 3	hit many later	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Boarman	first attack	123	enemy:1	one	physical hit that breaks armour, so the next one hits harder	broken armour ? stacks	hit break_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Boarman	Stunner	123	enemy:1	one	physical hit that may stun. Better: level 2 far stronger on heroes with armour under zero	stun 1, chance 50%	hit stun luck break_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Grief Weaver	first attack	123	enemy:1	one	physical hit that poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Grief Weaver	second attack	123	enemy:123	all	frightens all; they then take more morale loss	terrified ? stacks	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	creature	Orc Sorcerer	Cain's Flame	123	enemy:123	all	fire hit on all that burns	burn 2	hit many burn	store.steampowered.com/news/posts/?appids=1151080&enddate=1580411972
+ability	player	creature	Orc Sorcerer	second attack	123	ally:123	all	turns friends into fresh skeletons: best when they are about to fall	3 skeletons	transform summon revive ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	treant	Treant	first attack	123	enemy:3	one	nature hit; the target then takes more nature damage	nature weakness 3	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	treant	Treant	second attack	123	enemy:123	all	nature hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Unstable Elemental	first attack	123	self	-	hits itself to grow thorns: whoever hits it is hurt	thorns 3	thorns self_harm	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Unstable Elemental	second attack	123	enemy:?	one	physical hit that gives it a shield, also if the target dies	-	hit block	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+ability	player	elemental	Ice Elemental	first attack	123	enemy:1	one	ice hit; the target then takes more ice damage	ice weakness 3	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Ice Elemental	Frozen Thorns	123	enemy:?	one	ice hit that uses up all frostbite on the target at once: more frostbite, more damage	example: 12 frostbite x5 = 60	strong_hit frost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	elemental	Fire Elemental	first attack	123	enemy:123	all	fire hit on all that burns	burn ? stacks	hit many burn	steamcommunity.com/app/978520/discussions/0/2155476542900860799
+ability	player	elemental	Fire Elemental	second attack	123	enemy:3	one	fire hit on the back one	-	hit burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Fire Elemental	third attack	123	enemy:1	one	fire hit on the front one	-	hit	store.steampowered.com/news/posts/?appids=1151080&enddate=1580411972
+ability	player	elemental	Wind Elemental	first attack	123	enemy:?	one	air hit; the target then takes more air damage	air weakness 2	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Wind Elemental	second attack	123	enemy:?	one	air hit; the target takes more of all damage	vulnerable 2	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Wind Elemental	third attack	123	enemy:123	all	air hit; best on heroes already weak to air	-	hit many vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Earth Elemental	first attack	123	enemy:1	one	nature hit; tires the target so it hits softer	tiredness 3	hit weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Earth Elemental	Flint Shards	123	enemy:3	one	nature hit; the target then takes more nature damage	nature weakness 3	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Ancestral Elemental	first attack	123	enemy:123	all	ice hit on all that gives frostbite	frostbite ? stacks	hit many frost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	elemental	Ancestral Elemental	second attack	123	enemy:123	all	air hit on all; they then take more air damage	air weakness ? stacks	hit many vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Ancestral Elemental	third attack	123	enemy:123	all	fire hit on all	burn ? stacks	hit many burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Earth Impaler	first attack	123	enemy:?	?	nature hit; the target then takes more nature damage	nature weakness ? stacks	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Earth Impaler	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Ice Impaler	first attack	123	enemy:?	?	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Ice Impaler	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Fire Impaler	first attack	123	enemy:3	one	fire hit; good on a burning back one	-	hit burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	elemental	Fire Impaler	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Mechanic	first attack	123	enemy:1	one	physical hit; half of the damage becomes its own shield	shield 50% of damage	hit block drain	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Mechanic	second attack	123	enemy:?	?	only worth using at high level; what is not said	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Steel Golem	first attack	123	enemy:1	one	ice or nature hit that gives a shield	-	hit block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Steel Golem	Transmutation	123	enemy:1	one	hit that takes the good states off the hero and turns them into shield for the team, also if it dies	-	hit remove_good block steal	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Falconer	first attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Falconer	falcon attack	123	enemy:3	one	air hit, double when it has a shield	+100% with at least 1 shield	strong_hit block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Headslinger	first attack	123	enemy:3	one	morale hit on the back one	goal: morale under 75%	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Headslinger	second attack	123	enemy:3	one	hits twice when the target's morale is low	morale under 75%	hit hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Hunter	first attack	123	enemy:?	one	poison arrow; sometimes hits twice	two poison per attack	hit blight	steamcommunity.com/app/978520/discussions/0/2974027084085409000
+ability	player	mecha	Hunter	second attack	123	enemy:123	all	poisons all	-	hit blight many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Aerobot	first attack	123	enemy:1	one	strong physical hit that breaks armour	broken armour 3	strong_hit break_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Aerobot	Penetrating Shot	123	enemy:?	?	air hit that is used again at once if it has enough shield	shield needed: ?	hit extra_action block	store.steampowered.com/news/posts/?appids=978520&enddate=1608656711
+ability	player	mecha	Roaster	first attack	123	enemy:123	all	fire hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Roaster	second attack	123	self	-	gives up its own life to gain strength later	-	self_harm windup strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Tank	first attack	123	enemy:123	all	weak fire hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Tank	second attack	123	enemy:123	all	weak air hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Ironclad Mantis	first attack	123	enemy:?	?	air hit that gives it a shield	shield ?% of damage	hit block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mecha	Ironclad Mantis	Swirling Blades	123	enemy:?	?	hits harder the more shield it has	-	strong_hit block	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+ability	player	?	Time Watcher	first attack	123	enemy:?	one	air hit on one, or on all when it is faster than the heroes	-	hit many first_last	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	?	Time Watcher	Waste of Time	123	enemy:123	all	takes a part of the morale of all	morale -20%; power x0.7	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	?	Naga	first attack	123	enemy:123	all	air hit on all with morale loss	-	hit many fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	?	Naga	second attack	123	enemy:?	one	ice hit with morale loss, for a weakened hero	-	hit fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Trumpeter	first attack	123	ally:123	one	brings a random lost friend back, only when it is the last one alive	-	revive first_last ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	skeleton	Skeleton Trumpeter	second attack	123	enemy:?	?	air hit; the target then takes more damage	weakness ? stacks	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	player	mummy	Mummy Colossus	Raider's Curse	123	enemy:1	one	physical hit that causes bleeding. Better: level 4 more bleeding	bleeding ? stacks	hit bleed	store.steampowered.com/news/posts/?appids=978520&enddate=1662000000
+ability	player	mummy	Mummy Colossus	second attack	123	enemy:?	one	weak morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Disciple of Bastet	first attack	123	enemy:?	one	physical hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Disciple of Bastet	second attack	123	enemy:?	one	morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Mummy Beetle	first attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Mummy Beetle	second attack	123	enemy:?	one	morale hit; the target then takes more morale loss	terrified ? stacks	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Disciple of Ammout	first attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Disciple of Ammout	second attack	123	enemy:?	one	morale hit, stronger on heroes who lose morale each turn	demoralized	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Mummy Servant	first attack	123	enemy:?	?	morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Mummy Servant	second attack	123	enemy:?	?	?	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Mummy Magus	first attack	123	enemy:?	one	hit that is stronger the more harmful states the heroes have	-	hit strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Mummy Magus	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Vulture	Desert Gravediggers	123	enemy:?	?	physical hit; hits again when only one or two heroes are left	1 or 2 heroes left	hit extra_action kill_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Vulture	second attack	123	enemy:?	?	hit, then it goes to the back for a small bonus	-	hit step_back strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Sphinx	first attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Sphinx	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Sphinx	third attack	123	enemy:1	one	morale hit on the front one that removes all its good states	-	fear remove_good	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Disciple of Anubis	first attack	123	enemy:?	one	weak morale hit; sometimes hits two	-	fear hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Disciple of Anubis	second attack	123	enemy:?	?	physical hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Pharaoh	first attack	123	enemy:?	?	physical hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Pharaoh	second attack	123	enemy:?	?	heroes with more than half morale then take more morale loss	terrified 2; morale over 50%	fear hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Drake	first attack	123	enemy:1	one	strong hit on the front one	-	strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Drake	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Salamander	first attack	123	enemy:1	one	strong physical hit that weakens the target. Better: level 4 hits two heroes	broken armour, vulnerable or tiredness	strong_hit break_defence vulnerable weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Salamander	second attack	123	enemy:3	one	strong physical hit on the back one that weakens the target	broken armour, vulnerable or tiredness	strong_hit break_defence vulnerable weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Basilisk	first attack	123	enemy:123	all	poisons all	-	hit blight many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Basilisk	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Basilisk	third attack	123	enemy:?	?	uses up the poison on the target for huge damage	-	strong_hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	draconid	Wyvern	first attack	123	enemy:123	all	air hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Wyvern	second attack	123	enemy:1	one	morale hit on the front one, stronger on a hero who hit it before	morale +50%; vulnerable	fear vulnerable riposte	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Gorgon	first attack	123	enemy:1	one	morale hit on the front one	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Gorgon	second attack	123	enemy:3	one	ice hit with morale loss on the back one. Better: from the third use may stun	stun 1, chance 50%	hit fear stun luck windup	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Cockatrice	first attack	123	enemy:?	?	?	harmful states	hit weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Cockatrice	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Tarasque	first attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Tarasque	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Dragonmancer	first attack	123	enemy:?	?	fire hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Dragonmancer	second attack	123	enemy:?	?	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Dragon Soldier	first attack	123	enemy:1	one	strong fire hit on the front one	-	strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Dragon Soldier	second attack	123	enemy:123	all	frightens all; they lose morale each turn	demoralized ? stacks	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Colobris	first attack	123	enemy:?	?	fire hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Colobris	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Yong	first attack	123	enemy:2	one	strong air hit on the middle one	-	strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Yong	second attack	123	ally:123	?	gives friends good states	-	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Graoully	first attack	123	enemy:3	one	from the second turn steals strength from the back hero	-	hit steal strengthen weaken windup	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Graoully	second attack	123	enemy:?	one	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Ol' Big Maw	first attack	123	enemy:3	one	physical hit on the back one	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	draconid	Ol' Big Maw	second attack	123	enemy:1	one	nature hit on the front one	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Chupacabra	first attack	123	enemy:1	one	physical hit that causes bleeding	bleeding 3-4	hit bleed	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Chupacabra	second attack	123	enemy:?	?	?	moon blessing	hit strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Chupacabra	third attack	123	enemy:?	?	ice hit, huge under the moon blessing	up to 120	strong_hit ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Ahuizotl	first attack	123	enemy:1	one	physical hit that breaks armour	broken armour ? stacks	hit break_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Ahuizotl	second attack	123	enemy:3	one	ice hit; tires the target so it hits softer	tiredness ? stacks	hit weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Nguruvilu	first attack	123	enemy:1	one	strong physical hit on the front one	-	strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Nguruvilu	second attack	123	enemy:3	one	ice hit on the back one; under the moon blessing it resists less after	resistance -20	hit vulnerable break_defence ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Nagual	first attack	123	enemy:123	all	hit on all that brings the sun blessing	sun blessing	hit many strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Nagual	second attack	123	enemy:3	one	strong hit on the back one	-	strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Tlaloque	first attack	123	enemy:3	one	ice hit on the back one; it takes more damage. Brings the moon blessing	vulnerable ? stacks	hit vulnerable strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Tlaloque	second attack	123	enemy:123	all	hit on all, stronger for each time a blessing was made	32 x2 at level 2	hit many strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Anhanga	first attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Anhanga	second attack	123	enemy:123	all	hit on all; tires them so they hit softer	tiredness 3	hit weaken many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Giant Macaw	first attack	123	enemy:1	one	fire hit on the front one that brings the sun blessing	sun blessing	hit strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Giant Macaw	second attack	123	enemy:?	one	weak hit; tires the target so it hits softer	tiredness 3	weaken hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Amaru	first attack	123	enemy:1	one	big nature hit that poisons	poison 3	strong_hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Amaru	second attack	123	enemy:?	?	under the moon blessing the target then takes more air damage	air weakness 2	hit vulnerable ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Quetzalcoatl	first attack	123	enemy:?	one	strong fire hit; under the sun blessing also burns	burn ? stacks	strong_hit burn ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Quetzalcoatl	second attack	123	enemy:?	one	strong physical hit; under the sun blessing also breaks armour	broken armour ? stacks	strong_hit break_defence ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Camazotz	first attack	123	enemy:123	all	ice hit on all under the moon blessing	-	hit many ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	spirit	Camazotz	second attack	123	enemy:123	all	hit on all that changes the places of the heroes; starts over when their places change	-	hit many shuffle	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Orca	first attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Orca	second attack	123	ally:123	all	every good state on friends grows by one	+1 stack	strengthen many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Shark Man	first attack	123	enemy:1	one	strong physical hit that causes bleeding	bleeding 2	strong_hit bleed	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Shark Man	second attack	123	enemy:?	?	morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Crab Man	first attack	123	enemy:?	?	hits harder for each good state it has	-	hit strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Crab Man	second attack	123	enemy:13	one	strong hit on the front or back one that breaks armour	broken armour 2	strong_hit break_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Octopus Head	first attack	123	enemy:123	all	frightens all; they lose morale each turn	demoralized 2	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Octopus Head	second attack	123	enemy:123	one	morale hit on the hero with the least morale, wherever it stands	-	fear hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Nautilus	first attack	123	enemy:?	?	strong physical hit that may stun	stun 25%	strong_hit stun luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Nautilus	second attack	123	ally:123	?	gives a friend ice spirit: its attacks also give frostbite	ice spirit 2	frost strengthen ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Coral Golem	first attack	123	enemy:?	one	ice hit that gives frostbite	frostbite 3	hit frost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Coral Golem	second attack	123	enemy:123+self	all	air hit on all; it gets a random good state	3 stacks	hit many strengthen luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Pirate	first attack	123	enemy:123	all	morale hit on all	-	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Pirate	second attack	123	enemy:?	?	weak physical hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Blobfish Man	first attack	123	enemy:?	one	fair ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Blobfish Man	second attack	123	enemy:3	one	morale hit on the back one	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Freezing Sponge	first attack	123	enemy:?	?	hit that heals it a little	-	hit drain	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Freezing Sponge	second attack	123	enemy:123+ally:?	all	strong hit on all; from the back also gives ice spirit: attacks give frostbite	ice spirit 2	strong_hit many frost rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Freezing Sponge	third attack	123	enemy:?	one	weak hit on one	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Murray	first attack	123	enemy:?	?	physical hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Murray	second attack	123	enemy:?	?	morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Pirate Captain	first attack	123	enemy:?	one	huge hit that steals the good states of the target	-	strong_hit steal	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Pirate Captain	second attack	123	enemy:?	?	hit that is much stronger the second time	-	hit windup strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Giant Jellyfish	first attack	123	enemy:?	one	nature and air hit at once. Better: level 3 also poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	neptunian	Giant Jellyfish	second attack	123	enemy:?	one	morale hit; the target loses morale each turn, adds up	demoralized ? stacks	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Horse-face	first attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Horse-face	second attack	123	enemy:?	?	weak hit; the target then takes more morale loss	terrified 2	hit fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Banshee	first attack	123	enemy:?	?	air hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Banshee	second attack	123	enemy:?	?	?	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Ferryman	?	123	enemy:?	?	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Hebai Wuchang	first attack	123	enemy:123	all	frightens all; they lose morale each turn	demoralized 2	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Hebai Wuchang	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Baron	first attack	123	enemy:?	one	hit that removes the good states of the target	-	hit remove_good	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Baron	second attack	123	enemy:3	one	morale hit on the back one; it then takes more morale loss	terrified 2	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Mot	first attack	123	enemy:?	one	huge physical hit that steals the good states of the target	-	strong_hit steal	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Mot	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Nachtkrapp	first attack	123	enemy:?	?	hit that may stun	stun 1, chance 50%	hit stun luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Nachtkrapp	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Ogre Cook	?	123	enemy:?	?	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Yama	first attack	123	enemy:?	?	morale hit; the target then takes more morale loss	terrified ? stacks	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	Yama	second attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	The Death	Harvest	123	enemy:?	?	hit; the target loses morale each turn	demoralized 2	hit fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	psychopomp	The Death	second attack	123	enemy:?	?	huge morale hit. Better: level 3 about 117	level 3: morale -117	fear strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	?	Limbo Reaper	?	123	enemy:?	?	?	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+ability	player	?	Headless Knight	?	123	enemy:?	?	?	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+ability	player	?	Nymph	?	123	enemy:?	?	?	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+ability	player	?	Minotaur	?	123	enemy:?	?	?	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+ability	player	master	Slaveholder	Whiplash	123	enemy:?	?	whip hit; heals him by a part of the damage on bleeding targets	heal 20% on bleeding (2019); talent 5/10%	hit drain bleed	store.steampowered.com/news/posts/?appids=1151080&enddate=1580411972
+ability	player	master	Slaveholder	Enslavement	123	enemy:123	all	physical hit on all that causes bleeding	power x0.3; bleeding 3 (2019)	hit many bleed	store.steampowered.com/news/posts/?appids=1151080&enddate=1580411972
+ability	player	master	Slaveholder	Intimidation	123	enemy:123	all	frightens all, then they take more morale loss	morale 8; talent +4/8 (2019); terrified ? stacks	fear many	store.steampowered.com/news/posts/?appids=1151080&enddate=1580411972
+ability	player	master	Slaveholder	Show No Mercy!	-	ally:123	all	spell between fights: the next group of monsters hits harder (used in his own room, he does)	enraged ? stacks	strengthen many	store.steampowered.com/news/posts/?appids=978520&enddate=1594644587
+ability	player	master	Slaveholder	Burning Whip	-	enemy:?	?	spell: fire hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2781273387
+ability	player	master	Enchantress	Blight	123	enemy:123	all	air hit on all, stronger for each kind of harmful state on the target	power x0.3; +10% per penalty	hit many blight	store.steampowered.com/news/posts/?appids=978520&enddate=1594644587
+ability	player	master	Enchantress	Frozen Rose	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Life Absorption	123	enemy:?	?	?	-	drain	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Sand Storm	-	enemy:123	all	spell between fights: air hit on all that throws the heroes into other places	damage 44; 30 essence	hit many shuffle cost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Freeze	-	enemy:3	one	spell between fights: strong ice hit; tires the target so it hits softer	damage 110; tiredness 7; 20 essence	strong_hit weaken cost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Gaia's Vengeance	-	enemy:1	one	spell between fights: strong nature hit; puts a bounty on the target	damage 110; bounty 7; 25 essence	strong_hit mark cost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Elemental Flaw	-	enemy:3	one	spell between fights: hits with the element the target resists least	damage 82; 50 essence	strong_hit ignore_defence cost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Poisoned Corpses	-	enemy:123	all	spell between fights: nature hit on all that makes their bodies poisoned	damage 44; poisoned body 10; 35 essence	hit many blight cost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Incandescent Fireflies	-	enemy:123	all	spell between fights: fire on all by their full life, for each harmful state they have	4% of full life per penalty; 35 essence	hit many burn cost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Mental Alienation	-	enemy:123	all	spell between fights: all lose highest morale, more the more hurt they are	1% of highest morale per 1% missing life; 75 essence	fear many hurt_condition cost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Cursed Seeds	-	enemy:123	all	spell between fights: nature hit on all with two random harmful states	damage 22; 2 random penalties of 3; 25 essence	hit many weaken luck cost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Blazing Snowflakes	-	enemy:1	one	spell between fights: fire and ice hit that jumps to the hero behind if the target's ice resistance is under zero	damage 33 fire + 33 ice; 25 essence	hit many cost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Flamboyant Lightning	-	enemy:?	?	spell between fights: hit; with a talent may burn	burn 20/40%	hit burn luck	store.steampowered.com/news/posts/?appids=978520&enddate=1594644587
+ability	player	master	Enchantress	Magical Brambles	-	enemy:?	?	spell between fights: hit that lowers resistances	-	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Enchantress	Enchanted Seeds	-	ally:123	all	spell between fights: turns the next monsters into treants, or makes treants spread poison	-	transform blight thorns	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+ability	player	master	Engineer	Pheromones	123	enemy:?	?	puts a bounty on the target	bounty 5	hit mark	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+ability	player	master	Engineer	Toxins	123	enemy:?	?	hit that poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+ability	player	master	Engineer	Shockwave	123	enemy:?	?	air hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+ability	player	master	Engineer	Mechanical Resonance	123	enemy:?	?	hits harder the more shield she has	kills any hero with about 6000 shield	strong_hit block	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+ability	player	master	Engineer	absorbing shot	123	enemy:?	?	hit that gives her a shield	-	hit block drain	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Engineer	Targeting Drone	-	enemy:?	?	spell between fights: heroes then take more damage	easy target ? stacks	mark vulnerable trap	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+ability	player	master	Engineer	Sampling	-	ally:123	all	spell between fights: the next monsters get more shield	-	block	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+ability	player	master	Goddess	Ancient Curse	-	enemy:123	all	before the fights: frightens all; they then take more morale loss	terrified ? stacks	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Goddess	Eclipse	-	enemy:123	all	spell between fights: frightens all; they lose morale each turn	demoralized ? stacks	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Goddess	area attack	123	enemy:123	all	hit on all; tires them so they hit softer	tiredness ? stacks	hit weaken many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Goddess	Maat's Divine Protection	123	enemy:?	?	costs tears; what it does is not said	costs tears	cost	store.steampowered.com/news/posts/?appids=978520&enddate=1640000000
+ability	player	master	Shaman	fire attack	123	enemy:?	?	fire hit; sometimes acts twice	-	hit extra_action luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Shaman	Dark Fate	-	enemy:?	?	?	-	hit cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Shaman	Fire Toad Mollard	-	enemy:?	one	conjuration, stronger for blood: fire damage on a hero; fire monsters after it add more	-	hit burn cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Shaman	Extreme Compression	-	enemy:?	one	conjuration, stronger for blood: air hit, double on a hero with little life	x2 on low life	strong_hit hurt_condition cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Shaman	Macuahuitl Jet	-	enemy:?	?	conjuration, stronger for blood: physical hit	-	hit cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Shaman	Allergenic Pollen	-	enemy:?	?	conjuration, stronger for blood: lowers morale, never under half	not under 50% morale	fear cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Shaman	Wasp Pheromones	-	enemy:?	?	conjuration, stronger for blood: nature hit that poisons	poison 4	hit blight cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Shaman	Absolute Zero	-	enemy:?	?	conjuration, stronger for blood: heroes then take more ice damage; for use before an ice team	-	frost vulnerable cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	master	Skeleton Lord Cox VI	Enrage	123	self	-	gives up a turn and soul shards to hit much harder for a while	6 soul shards; enraged 10 (+100% damage)	strengthen cost windup stance	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	trainee	Mermaid Matriarch	first attack	123	enemy:?	one	huge physical hit that causes bleeding	-	strong_hit bleed	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	player	trainee	Mermaid Matriarch	second attack	123	enemy:123	all	nature hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	player	trainee	Colossal Hydra	Rock Fall	123	enemy:?	?	physical hit that causes bleeding	-	hit bleed	steamcommunity.com/sharedfiles/filedetails/?id=2781273387
+ability	player	trainee	Colossal Hydra	Venom Spit	123	enemy:?	?	nature hit that poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2781273387
+ability	player	trainee	Colossal Hydra	Fire Breath	123	enemy:123	all	fire hit on all	power x0.5	hit many	store.steampowered.com/news/posts/?appids=978520&enddate=1662000000
+ability	player	trainee	Father of the Damned	first attack	123	enemy:123	all	strong morale hit on all	-	fear many strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	trainee	Father of the Damned	second attack	123	enemy:123	all	air or ice hit on all; they then take more morale loss	terrified 2	hit many fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	trainee	Zealot of Golthor	first attack	123	enemy:?	one	strong hit	fixed damage	strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	trainee	Zealot of Golthor	second attack	123	enemy:123	all	hit on all, stronger each time it was hurt	power +5 per hit taken (engraving)	hit many riposte strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	trainee	Eclipse Prophet	first attack	123	ally:123	2	calls two mummies, paid with tears	2 mummies	summon cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	trainee	Eclipse Prophet	second attack	123	self	-	cannot be hurt for a while, uses the turn	2 turns; engraving: +1 turn	block stance	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	trainee	Queen of Swarms	first attack	123	enemy:?	one	hit on one, for few heroes	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	trainee	Queen of Swarms	second attack	123	enemy:123	all	hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	champion	Archmage	?	?	enemy:1	one	strong ice hit on the front one and gives frostbite	Frostbite (2)	strong_hit frost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	champion	Druidess	?	?	enemy:1234	all	nature hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	champion	Hoplite	?	?	enemy:12	all	strong body hit on the front one that goes through to the one behind	-	strong_hit many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	champion	Huntress	?	?	enemy:3	one	strong body hit on the one at the back; stuns if she herself has a bad effect	-	strong_hit stun	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	champion	Necromancer	?	?	?	?	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	champion	Pyromancer	?	?	?	?	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	champion	Dwarf (Thorgrim)	?	?	enemy:1234	all	air hit on all if not stopped by being hurt first; makes himself take more damage	Vulnerable on himself	hit many windup self_harm	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	champion	Samurai	?	?	enemy:1	one	air hit on the front one, makes it weak to air; also hits the one behind if the target is weak to air	Air Weakness (3)	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	champion	Innkeeper	?	?	enemy:1	one	very strong fire hit on the front one	-	strong_hit burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	hero	Sage	?	?	enemy:?	one	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Imajaghan	?	?	enemy:?	one	air hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Imajaghan	Nomad skill	?	ally:?	all	gives friends nerve back	25% morale	calm many	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+ability	enemy	hero	Hellbringer	?	?	enemy:?	one	body hit that breaks armour, or may stun	stun 50%	hit break_defence stun	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Virtuoso	?	?	enemy:?	one	body hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Shadow	?	?	enemy:?	one	nature hit that poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Knight	?	?	enemy:?	one	body hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Scholar	?	?	enemy:?	one	body hit that causes bleeding	-	hit bleed strengthen	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Harpooner	?	?	enemy:?	one	ice hit that causes bleeding	-	hit bleed	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Novice	?	?	enemy:?	one	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Ninja	?	?	enemy:?	one	nature hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Minstrel	?	?	enemy:?	one	nature hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Minstrel	Bard skill	?	ally:?	one	one friend will dodge an attack	-	dodge	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Ice Wizard	?	?	enemy:?	one	ice hit that makes slower	Slowed (1)	hit later	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Ice Wizard	Wizard skill	?	enemy:1234	2	at the fight start changes the places of monsters, once	-	swap limited_uses first_last	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Herbalist	?	?	enemy:?	one	nature hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Herbalist	Healer skill	?	ally:?	?	heals once	25% life	heal limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Barbarian	?	?	enemy:?	one	body hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Concertist	?	?	enemy:?	one	weak hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Concertist	?	?	ally:?	?	gives heroes nerve back	-	calm	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Elf	?	?	enemy:?	one	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Elf	Healer skill	?	ally:?	?	heals once	25% life	heal limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Thug	?	?	enemy:?	one	nature hit that poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Tracker	?	?	enemy:?	one	fire hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Disciple	?	?	enemy:?	one	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Priestess	?	?	enemy:?	one	air hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Mamluk	?	?	enemy:?	one	?	-	hit	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+ability	enemy	hero	Berserker	?	?	enemy:?	one	?	-	hit	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+ability	enemy	hero	Shaman	?	?	enemy:?	one	?	-	hit	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+ability	enemy	hero	Onna-musha	?	?	enemy:?	one	?	-	hit	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+ability	enemy	hero	Valkyrie	?	?	enemy:?	one	?	-	hit	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+ability	enemy	hero	Dragon Knight	?	?	enemy:?	one	?	-	hit	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+ability	enemy	hero	Amazon	?	?	enemy:?	one	?	-	hit	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+ability	enemy	hero	Paladin	?	?	enemy:?	one	?	-	hit	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+ability	enemy	hero class	Elementalist	class skill	?	enemy:?	one	at the fight start hits the monster weakest to ice	50% of power	hit first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+ability	enemy	hero class	Assassin	class skill	?	enemy:?	one	at the fight start poisons the monster with the most life	Poison (8), lowered later	blight first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+ability	enemy	hero class	Nomad	class skill	?	ally:?	all	gives friends nerve back	25% morale	calm many	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+ability	enemy	hero class	Healer	class skill	?	ally:?	?	gives friends life back	25% life	heal	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+ability	enemy	hero class	Wizard	class skill	?	enemy:1234	2	at the fight start changes the places of monsters	-	swap first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+ability	enemy	hero class	Warrior	class skill	?	?	?	?	-	hit first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+ability	enemy	hero class	Monk	class skill	?	enemy:?	one	gives frostbite when its condition is met	?	frost hit	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+ability	enemy	hero class	Hunter	class skill	?	?	?	has to do with the first trap of the dungeon	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+ability	enemy	hero class	Tank	class skill	?	?	?	?	-	block	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+ability	enemy	hero class	Bard	class skill	?	?	?	?	-	hit	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+ability	player	master	Sarel	Blight	?	enemy:123	all	weak air hit on all, more for each stack of bad effects on them; no longer takes the effects off	+10% damage per stack; 30% of power	hit many	steamcommunity.com/app/978520/discussions/7/2155476542893183993
+ability	player	master	Sarel	Flamboyant Lightning	?	enemy:?	one	lightning on one; with a talent it may burn	burn 20/40%	hit burn	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+ability	player	master	Cox XI	Enrage	?	self	-	spends a turn and soul fragments to hit twice as hard for a while; adds up	1 turn; 6 fragments; Enraged (10)	strengthen cost windup	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Soldier	passive	-	ally:123	all	friends behind it take less damage. Only from level 2	damage taken up to -25%	guard rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Scientist	passive on death	-	-	-	when it dies the next trap is stronger. Better: level 4 twice as much	next trap damage +100%; Enhanced Trap 1; level 4: Enhanced Trap 2	trap strengthen body	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+passive	player	skeleton	Skeleton Majorette	passive	-	self	-	starts the fight with a dodge. Better: level 4 two dodges	dodge 1; level 4: dodge 2	dodge first_last	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+passive	player	skeleton	Skeleton Dog	passive	-	ally:123	all	the friend in front resists more, the friend behind lands sure strong hits	enhanced resistance 2 in front; critical 2 behind	armour luck rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Bull	passive	-	ally:123	all	shell for the friend in front, haste for the friend behind	shell 2; haste 2	block sooner rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Executioner	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Cultist	passive	-	self	-	in front: first turn its attack also terrifies; at the back: terrifies; in the middle: faster in the first turn	terrified 2; speed +20 in round 1	fear sooner rank_condition first_last	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Magus	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Ice Skeleton	passive	-	self	-	makes its physical hits stronger	-	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Archer	passive	-	self	-	at the back: a dodge and faster in the first turn; in front: more poison instead	dodge 1; speed +40 for 1 turn	dodge sooner blight rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Warrior	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Lord	passive	-	self	-	when it dies it turns into a random skeleton and fights on	-	survive transform body summon	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Drake	passive	2	self	-	heals at each turn while in the middle	-	heal_over_time rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Gargoyle	passive	-	enemy:?	?	frightens at the start of its turn. Better: level 4 more	demoralized 1; level 4: demoralized 2	fear	store.steampowered.com/news/posts/?appids=978520&enddate=1616086824
+passive	player	demon	Flame Eater	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Succubus	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Satyr	passive	-	self	-	works only for the first two turns; what it does is not said	2 turns	first_last	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Dark Magus	Impairment	-	enemy:123	all	tires all three heroes so they hit softer	damage -20% each; at most -50%; tiredness 2 (2019)	weaken many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Ghost	passive	-	enemy:?	?	acts by itself with an attack when it is defeated	-	hit body kill_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1662000000
+passive	player	demon	Psycho Imps	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Abyssal Warrior	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Possessed Armor	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Plague Bringer	passive	-	enemy:?	one	whoever hits it then takes more nature damage	nature weakness ? stacks	thorns vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Kamigoblin	passive	-	enemy:123+ally:123	all	loses no motivation when it dies, and may blow up when it is killed. Better: level 4 more often	explodes 30%; level 4: 75%	body luck hit many	steamcommunity.com/sharedfiles/filedetails/?id=2781273387
+passive	player	demon	Futakuchi-onna	passive	-	self	-	a small bonus; what is not said	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Jubokko	passive	-	enemy:123	all	tires heroes the more, the lower their morale	tiredness by remaining morale	weaken fear hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Infernal Guardian	passive	-	enemy:2	one	works only when the middle hero has less than zero fire resistance; what it does is not said	fire resistance under 0	hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	demon	Vampire	passive	-	enemy:?	?	causes bleeding	bleeding 3	bleed	steamcommunity.com/app/978520/discussions/0/1874000952591568001
+passive	player	creature	Goblin	passive	-	enemy:?	one	its hits also cause poison and bleeding, only from level 2. Better: level 3 one more if the target has none yet	-	blight bleed	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	creature	Goblin Drummer	passive	-	enemy:?	?	makes heroes take more air damage. Better: level 2 happens more often	air weakness	vulnerable luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	creature	Orc	passive	-	ally:123	all	makes friends hit harder, from level 2	enraged ? stacks	strengthen many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	creature	Gnoll	passive	-	self	-	resists more, the more harmful states the heroes have	-	armour ally_condition	steamcommunity.com/app/978520/discussions/0/2974027084085409000
+passive	player	creature	Harpy	passive	-	self	-	its air hits are stronger; from level 2	-	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	creature	Yetigo	passive	-	self	-	hits harder when a friend dies or when it is the last one alive	enraged 3	strengthen ally_condition first_last	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	creature	Boarman	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	creature	Grief Weaver	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	creature	Orc Sorcerer	passive on friend's death	-	ally:123	one	a friend that falls stands up again as a skeleton of the same level	-	revive body ally_condition transform	store.steampowered.com/news/posts/?appids=978520&enddate=1608656711
+passive	player	treant	Treant	passive	-	self	-	whoever hits it is hurt a little	thorns ? stacks	thorns	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	elemental	Unstable Elemental	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	elemental	Ice Elemental	passive	-	enemy:?	?	heroes with frostbite are hurt	-	frost hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	elemental	Fire Elemental	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	elemental	Wind Elemental	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	elemental	Earth Elemental	passive on death	-	enemy:?	?	puts a state on others when it dies; which is not said	-	body	store.steampowered.com/news/posts/?appids=978520&enddate=1594644587
+passive	player	elemental	Ancestral Elemental	passive	-	enemy:123	all	the harm it put on heroes counts in full for its next attack	-	strengthen burn frost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	elemental	Earth Impaler	passive when hit	-	ally:123	all	when it is hit all friends grow thorns	thorns 1	thorns ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	elemental	Earth Impaler	passive on death	-	ally:123	all	when it dies the other friends grow more thorns	thorns 2	thorns body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	elemental	Ice Impaler	passive	-	self	-	hits harder for each thorns it has	power per thorns stack	thorns strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1608656711
+passive	player	elemental	Fire Impaler	passive	-	self	-	has two passives, the second with a highest value; what they do is not said	-	thorns	store.steampowered.com/news/posts/?appids=978520&enddate=1608656711
+passive	player	mecha	Mechanic	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mecha	Steel Golem	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mecha	Falconer	passive	-	self	-	gains a shield at the start of each turn while all three monsters live; from level 2	-	block ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mecha	Headslinger	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mecha	Hunter	passive	-	self	-	gives itself shields	-	block	steamcommunity.com/app/978520/discussions/0/2974027084085409000
+passive	player	mecha	Aerobot	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mecha	Roaster	passive	-	self	-	hits harder by its shield. Better: level 4 the full shield	level 4: power + 100% of shield	block strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+passive	player	mecha	Tank	passive	-	self	-	lives off its shield; how is not said	-	block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mecha	Ironclad Mantis	passive on death	-	-	-	if it dies the next trap works more than once	Multiaction 1	trap body extra_action	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	?	Time Watcher	passive	-	ally:123	all	at the start all monsters are faster	haste 2	sooner many first_last	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	?	Naga	passive	-	enemy:?	one	may stun a hero with low morale	stun 1, chance 50%, morale under 50%	stun luck fear hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	skeleton	Skeleton Trumpeter	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mummy	Mummy Colossus	passive	-	self	-	puts wraps on others when hit by nature; how is not said clearly	wraps	block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mummy	Disciple of Bastet	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mummy	Mummy Beetle	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mummy	Disciple of Ammout	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mummy	Mummy Servant	passive on death	-	ally:123	all	when it dies the other monsters get wraps	wraps ? stacks	body block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mummy	Mummy Magus	passive	-	ally:123	?	turns harmful states of friends into wraps and heals	heal 10% of life	remove_bad heal block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mummy	Vulture	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mummy	Sphinx	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mummy	Disciple of Anubis	passive	-	self	-	a very small bonus; what is not said	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	mummy	Pharaoh	passive	-	self	-	harmful states put on it become good ones	-	remove_bad strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Drake	vengeance	-	self	-	stronger when it is the last one alive	-	strengthen first_last ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Salamander	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Basilisk	passive	-	enemy:123	all	poison on heroes does not fade at the end of the turn	-	blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Wyvern	passive	-	enemy:?	one	a hero who hit it takes more from it	-	riposte vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Gorgon	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Cockatrice	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Tarasque	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Dragonmancer	passive	3	self+ally:12	one	at the back it gets a shell; it also helps the friend in front	shell ? stacks	block rank_condition strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Dragon Soldier	passive	23	ally:123	one	the friend in front hits harder	power +30%	strengthen rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Colobris	passive	-	self	-	hits harder each turn	-	strengthen windup	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Yong	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Graoully	passive	3	enemy:3	one	at the back it steals strength	-	steal strengthen rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	draconid	Ol' Big Maw	passive	-	enemy:123	all	back heroes take more physical, front heroes more nature damage	-	vulnerable rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	spirit	Chupacabra	passive	-	self	-	?	moon blessing	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	spirit	Ahuizotl	passive	-	self+enemy:?	?	only from level 2. Sun blessing: takes off the good states of heroes. Moon blessing: resists armour and ice	-	remove_good armour ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	spirit	Nguruvilu	passive	-	self	-	dodges once after it kills a hero	dodge 1	dodge kill_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	spirit	Nagual	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	spirit	Tlaloque	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	spirit	Anhanga	passive	3	ally:123	all	at the back, under the moon blessing: a shell for the others	shell ? stacks	block rank_condition ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	spirit	Giant Macaw	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	spirit	Amaru	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	spirit	Quetzalcoatl	passive	-	self	-	heals each turn under the sun blessing	-	heal_over_time ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	spirit	Camazotz	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Orca	passive	-	ally:123	all	at the start of its turn all friends are faster	speed +20	sooner many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Shark Man	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Crab Man	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Octopus Head	passive	-	self	-	makes it last longer; how is not said	-	survive	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Nautilus	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Coral Golem	passive	-	self	-	resists all elements more	resistances +5	armour	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Pirate	passive	-	ally:123	one	when a friend dies another pirate takes its place	-	summon body ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Blobfish Man	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Freezing Sponge	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Murray	passive	-	self	-	gets a shell; its resistance makes its morale hits stronger	shell 2	block strengthen armour	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Pirate Captain	passive	-	self	-	stronger with other pirates in the team	power +50	strengthen ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	neptunian	Giant Jellyfish	passive	-	self	-	helps only its morale attacks; how is not said	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	psychopomp	Horse-face	passive	-	self	-	gets motivation back when it defeats a hero; only from level 2	motivation +1	kill_condition calm	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	psychopomp	Banshee	passive	-	self	-	stronger against heroes weak to air	-	strengthen hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	psychopomp	Ferryman	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	psychopomp	Hebai Wuchang	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	psychopomp	Baron	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	psychopomp	Mot	passive	-	ally:123+self	one	eats other monsters of its team to heal itself	-	eat_ally heal	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	psychopomp	Nachtkrapp	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	psychopomp	Ogre Cook	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	psychopomp	Yama	passive	-	self	-	gets random good states	-	strengthen luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	psychopomp	The Death	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Slaveholder	talent: enraged when hurt	-	self	-	talent: when hurt may hit harder	50/100%: enraged 1	strengthen luck riposte	store.steampowered.com/news/posts/?appids=978520&enddate=1608656711
+passive	player	master	Enchantress	talent: poisoned heroes	-	enemy:123	all	talent: poisoned heroes take more damage	+20%	blight vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+passive	player	master	Engineer	talent: Multiaction	-	-	-	talent: traps may work twice	20%: Multiaction 1	trap luck extra_action	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+passive	player	master	Engineer	talent: Enhanced Trap	-	-	-	talent: each defeated monster may make traps stronger	20/40%: Enhanced Trap 1	trap luck body	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
+passive	player	master	Engineer	talent: mecha death	-	ally:123	all	talent: monsters get a shield when a mecha dies	shield 10/20	block body ally_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1608656711
+passive	player	master	Engineer	talent: mecha healing	-	ally:123	?	talent: mechas heal when they attack	5/10%	drain heal	store.steampowered.com/news/posts/?appids=978520&enddate=1608656711
+passive	player	master	Goddess	talent: wraps	-	ally:123	?	talent: monsters may start the fight with wraps	10/20/30%	block luck first_last	store.steampowered.com/news/posts/?appids=978520&enddate=1640000000
+passive	player	master	Shaman	Sun Blessing	-	ally:123	all	sun blessing: fire and physical damage of all monsters grows, spirits get extra powers	-	strengthen many ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Shaman	Moon Blessing	-	ally:123	all	moon blessing: ice and air damage of all monsters grows, spirits get extra powers	-	strengthen many ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Shaman	Cordyceps Spores	-	enemy:?	?	conjuration: attacks may add harmful states	level 3: 50%	weaken luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Shaman	Ancestral Resentment	-	self	-	conjuration: pays off when you take many hits; how is not said	-	riposte	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	soul shards	-	self	-	gets a soul shard each time a hero's morale falls by a quarter; shards pay for monsters and the graveyard	1 per 25% morale	steal fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Tombstone	-	ally:123	?	graveyard room: one dead monster comes back stronger	damage +25%	revive strengthen body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Mausoleum	-	ally:123	?	graveyard room: brings back two random dead monsters, slower at first	speed -40 for 2 turns	revive later body luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Tomb	-	ally:123	?	graveyard room: brings back two weak skeleton warriors	2 warriors	revive summon body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Orb of Power	-	ally:123	all	graveyard upgrade: one more monster comes back	85 shards	revive cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Pumpkin Lantern	-	enemy:123	all	graveyard upgrade: heroes who enter lose morale each turn	demoralized 2; 35 shards	fear many cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Commemorative Plaque	-	enemy:123	all	graveyard upgrade: harmful states on heroes do not fade there	20 shards	weaken cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Garlic Necklace	-	enemy:123	all	graveyard upgrade: heroes who enter are poisoned	poison 2; 35 shards	blight many cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Ebony Clock	-	ally:123	all	graveyard upgrade: a random monster there is faster at the start	haste 1; 30 shards	sooner luck cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Engraved Chalice	-	ally:123	all	graveyard upgrade: monsters there resist more	improved resistance 1; 30 shards	armour many cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Bunch of Femurs	-	ally:123	all	graveyard upgrade: skeletons there have more life	life +30; 30 shards	survive ally_condition cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Bunch of Onions	-	ally:123	all	graveyard upgrade: demons there hit harder	power +20; 30 shards	strengthen ally_condition cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	master	Skeleton Lord Cox VI	graveyard: Zombie Pinata	-	-	-	graveyard upgrade: more loot in the graveyard	resources +50%; 20 shards	loot cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	trainee	Mermaid Matriarch	passive	-	self	-	stronger by the morale of the heroes	-	strengthen fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	trainee	Colossal Hydra	passive	-	self	-	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	trainee	Father of the Damned	passive	-	self	-	stronger the more he leads in morale	-	strengthen fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	trainee	Zealot of Golthor	passive	-	self	-	gets extra life from the damage it takes	30% of damage taken	heal riposte	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Archmage	Ignited Shield	-	-	-	a fire shield: whoever hits it is burnt back	2 stacks; 35% of damage back	thorns burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Archmage	hit on a kill	-	-	-	when it kills a monster it hurts all the others too	50% of power	many kill_condition hit	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	champion	Druidess	loses bad effects	-	-	-	takes off her bad effects at the start of each turn; not while stunned	-	remove_bad cure resist	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Hoplite	Defensive Posture	-	-	-	when badly hurt it takes less damage but hits only one; does not help against harm over time	below 35% life; 35% less damage	stance hurt_condition armour	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Huntress	rage on a kill	-	-	-	when she kills a monster all heroes hit harder	Enraged (2)	kill_condition strengthen many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Huntress	stun when harmed	-	-	-	her attacks stun while she has a bad effect	-	stun	steamcommunity.com/app/978520/discussions/7/1874000952589368317
+passive	enemy	champion	Necromancer	raises the dead	-	-	-	fallen heroes come back as skeleton warriors; these cannot be raised again	-	revive summon body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Necromancer	anger from fear	-	-	-	hits harder each time it loses nerve; adds up	?	strengthen fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Pyromancer	burns attackers	-	-	-	whoever hits it starts to burn	?	thorns burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Pyromancer	heals	-	-	-	heals each turn, and again each time a burning monster attacks	10% life each turn; 10% life per attack	heal burn heal_over_time	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Samurai	stronger when hurt	-	-	-	hits harder the more life he has lost	-	strengthen hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Innkeeper	drinks	-	-	-	gives himself random good and bad effects and heals each turn	?	heal_over_time strengthen self_harm	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	hero	Sage	cleans friends	-	-	-	takes bad effects off friends	-	remove_bad cure	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+passive	enemy	hero	Imajaghan	against angry monsters	-	-	-	hits harder on monsters that are angry (Enraged)	?	strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Virtuoso	shell	-	-	-	has a shell: takes less from attacks (was a dodge before June 2021)	Shell (2)	armour dodge	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+passive	enemy	hero	Knight	rage	-	-	-	friends hit harder	Enraged (5)	strengthen many	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Knight	poison immunity	-	-	-	can come with: poison does nothing	-	resist blight	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Herbalist	no fear over time	-	-	-	cannot be demoralised	-	resist fear	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Barbarian	first hit blocked	-	-	-	the first hit on it does nothing	1 hit	block	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+passive	enemy	hero	Barbarian	rage	-	-	-	makes itself angrier: hits harder	-	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+passive	enemy	hero	Tracker	dodge	-	-	-	can avoid attacks	-	dodge	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+passive	enemy	hero	Mamluk	nerve for a kill	-	-	-	gives nerve back when he himself kills a monster	10% morale	calm kill_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	enemy	hero	Mamluk	against angry monsters	-	-	-	hits harder on monsters that are angry (Enraged)	?	strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Berserker	poison immunity	-	-	-	can come with: poison does nothing	-	resist blight	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Shaman	no fear over time	-	-	-	cannot be demoralised	-	resist fear	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Elementalist	jumps on	-	-	-	when its attack kills, it jumps to the next monster, once	1 jump	kill_condition many	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+passive	enemy	-	-	First attack ignored	-	-	-	the first attack on the hero does nothing; passives of monsters do not use it up	1 attack	block	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	enemy	-	-	Fewer bad stacks	-	-	-	bad effects come with fewer stacks, but never less than one	at least 1 stack	resist	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+passive	enemy	-	-	Healing at the fight start	-	-	-	heals the group at each fight start	15% life	heal many first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+passive	enemy	-	-	Nerve back	-	-	-	gives nerve back over time or after fights	5% morale	calm heal_over_time	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	enemy	-	-	Immune to demoralised	-	-	-	cannot lose nerve over time	-	resist fear	steamcommunity.com/app/978520/discussions/0/4361250551849300095
+passive	enemy	-	-	Immune to master spells	-	-	-	spells of the dungeon master do nothing	-	resist	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	enemy	-	-	Immune to harm over time	-	-	-	no hurt from poison, burn, frostbite and bleeding	-	resist	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+passive	enemy	-	-	Less nerve lost	-	-	-	loses less nerve	-50% morale loss	resist calm	steamcommunity.com/app/978520/discussions/0/3135044721708100554
+passive	enemy	-	-	Stun chance	-	-	-	its attack may stun; only weak (tier 1) heroes can have it	?	stun	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+passive	enemy	-	-	No return	-	-	-	monsters cannot come back to life	-	body	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+passive	enemy	-	-	Heals from traps	-	-	-	traps healed the hero: a fault, removed	-	trap heal	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	player	talent	Maug	rage when hurt	-	-	-	may get angrier when hurt: hits harder	50/100% chance of Enraged (1)	strengthen hurt_condition luck	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+passive	player	talent	Maug	Whiplash	-	-	-	the whip heals him	5/10% life	drain heal	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+passive	player	talent	Maug	more fear stacks	-	-	-	his monsters and spells put more stacks of nerve harm	?	fear strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	player	talent	Maug	more nerve harm	-	-	-	more nerve taken, also by Intimidation	?	fear strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+passive	player	talent	Maug	bleeding bonus	-	-	-	more bleeding	?	bleed strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	player	talent	Maug	cheaper training	-	-	-	training monsters costs less	?	travel	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+passive	player	talent	Maug	Vampire at start	-	-	-	starts with a vampire instead of a goblin	-	summon travel	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	player	talent	Maug	Skeleton Dog at start	-	-	-	starts with a skeleton dog	1 point	summon travel	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	player	talent	Maug	master resistances	-	-	-	the master is tougher	?	resist armour	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	player	talent	Maug	whip damage	-	-	-	the whip hits harder	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	player	talent	Sarel	more on poisoned	-	-	-	poisoned heroes take more damage	+20%	blight strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+passive	player	talent	Sarel	Magical Brambles damage	-	-	-	her brambles hit harder	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+passive	player	talent	Sarel	Flamboyant Lightning burns	-	-	-	her lightning may burn	20/40%	burn luck	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	player	talent	Sarel	Treant stacks	-	-	-	attacks of tree monsters put more stacks	1 to 3 stacks	blight strengthen ally_condition	steamcommunity.com/app/1151080/discussions/1/1743392238337138015
+passive	player	talent	Sarel	Treants at start	-	-	-	starts with two tree monsters	2	summon travel	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	player	talent	Sarel	Treant life	-	-	-	tree monsters have more life	?	ally_condition armour	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	player	talent	Lira	machines heal	-	-	-	machines heal	5/10% life	heal ally_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+passive	player	talent	Lira	shield of the dead machine	-	-	-	when a machine dies the others get a shield	10/20 barrier points	block body ally_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+passive	player	talent	Toeris	Wraps at start	-	-	-	monsters may start the fight wearing wraps	10/20/30%	fear luck first_last	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+passive	player	talent	Toeris	demoralises	-	-	-	attacks also take nerve over time (not those of the coffins)	?	fear	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+passive	player	talent	Toeris	more on the frightened	-	-	-	more damage to heroes who lost half their nerve	below 50% morale	strengthen fear	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+passive	player	talent	Toeris	last talent	-	-	-	gives a shell: less hurt from attacks	Shell	armour	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+passive	player	talent	Toeris	gold for the fleeing	-	-	-	gold when a hero runs away	?	loot fear	saveorquit.com/2021/09/17/review-legend-of-keepers-return-of-the-goddess
+passive	player	talent	Cox XI	bonus for fragments	-	-	-	a bonus when heroes lose soul fragments, also by nerve harm over time	?	strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+passive	player	talent	Anchanchu	small bonuses	-	-	-	many small bonuses	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+effect	any	-	-	Bleeding	-	-	-	hurts at the start of the turn, not lowered by any resistance; stacks add up, one stack fades each turn	5 damage per stack; 3 stacks: 15 then 10 then 5	bleed	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+effect	any	-	-	Poison	-	-	-	nature hurt each turn; stacks add up	5 nature damage per stack	blight	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Burn	-	-	-	fire hurt each turn, a share of full life	5% of max life as fire damage per turn	burn	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Frostbite	-	-	-	ice hurt each turn, a share of full life	5% of max life as ice damage per turn	frost	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Demoralised	-	-	-	nerve harm each turn; stacks add up; only heroes can have it, some are immune	5 morale per stack per turn	fear	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Terrified	-	-	-	loses more nerve from attacks and traps, not from harm over time	morale taken +50%	fear vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Stunned	-	-	-	loses its turn; goes away only when it has worked, not while walking; the dungeon masters are immune	lasts 1 turn	stun	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Vulnerable	-	-	-	takes more damage	damage taken +30%	vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Tiredness	-	-	-	deals less damage; stacks add up to a limit	-10% damage per stack; at most 50% since patch 0.9.1 (a later list still says 70%)	weaken	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Slowed	-	-	-	acts later	speed -40	later	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Haste	-	-	-	acts sooner	speed +40	sooner	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Enraged	-	-	-	deals more damage and more nerve harm; stacks add up	+10% damage and morale per stack	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Broken Armor	-	-	-	armour is lower, so body hits hurt more	armor -40%	break_defence vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Improved Armor	-	-	-	armour is higher	armor +40%	armour	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Elemental Weakness	-	-	-	all resistances lower	all resistances -20%	vulnerable break_defence	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Elemental Resistance	-	-	-	all resistances higher; also called Improved or Enhanced Resistance	all resistances +20%	resist armour	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Fire Weakness	-	-	-	takes more from fire hits	Fire resistance -40%	vulnerable burn	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Ice Weakness	-	-	-	takes more from ice hits	Ice resistance -40%	vulnerable frost	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Nature Weakness	-	-	-	takes more from nature hits	Nature resistance -40%	vulnerable blight	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Air Weakness	-	-	-	takes more from air hits	Air resistance -40%	vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Shell	-	-	-	takes less from attacks	damage taken from attacks -20%	armour	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Flame Shield	-	-	-	whoever hits is hurt by fire; also called Ignited Shield	35% of damage taken goes back as fire damage	thorns burn	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Flame Spirit	-	-	-	its attacks also burn	attacks apply Burn (2)	burn strengthen	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Ice Spirit	-	-	-	its attacks also give frostbite	Frostbite (2)	frost strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+effect	any	-	-	Poison Body	-	-	-	when killed it poisons all heroes	Poison (3) on all heroes	blight many body	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Bounty	-	-	-	the monster that beats this hero gains motivation	+2 motivation	mark kill_condition calm	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Easy Target	-	-	-	heroes take twice as much from traps	trap damage taken +100%	trap vulnerable mark	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Electrified	-	-	-	air hurt each turn, a random amount	10-20 air damage per turn	blight	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Indigestion	-	-	-	heavy hurt each turn that goes through armour	40 pure damage per turn	blight ignore_defence	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Immunity	-	-	-	cannot be touched by hero skills	-	resist	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Silence	-	-	-	heroes cannot use their skills or passives	-	weaken	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Multiaction	-	-	-	a trap works a second time	1 extra use	trap extra_action	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Enchanted Seed	-	-	-	when it runs out the monster turns into a tree monster of the same level	-	transform	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+effect	any	-	-	Barrier points	-	-	-	a pool that soaks up damage first; must be fought through before life	-	block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+effect	any	-	-	Thorns	-	-	-	whoever hits is hurt; the hurt comes after all damage of the attack is done; kills by it count	?	thorns	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+effect	any	-	-	Dodge	-	-	-	avoids the next attack that hurts; friendly moves do not use it up; goes only when it has worked	1 stack avoids 1 attack	dodge	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+effect	any	-	-	Guaranteed Critical	-	-	-	its next attack is sure to be a critical hit; goes only when it has worked	-	luck strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+effect	any	-	-	Regeneration	-	-	-	heals over time	?	heal_over_time	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+effect	any	-	-	Hate	-	-	-	?	?	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+effect	any	-	-	Wraps	-	-	-	when the one wearing them is beaten, the hero who did it loses nerve, against the nerve he gains for a kill	?	fear body kill_condition	saveorquit.com/2021/09/17/review-legend-of-keepers-return-of-the-goddess
+effect	any	-	-	Solar Blessing	-	-	-	friends hit harder with fire and body hits; wakes the passives of spirit monsters	?	strengthen burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+effect	any	-	-	Lunar Blessing	-	-	-	friends hit harder with ice and air; wakes the passives of spirit monsters	?	strengthen frost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+effect	any	-	-	Invincibility	-	-	-	cannot be hurt for some turns (the sarcophagi have it)	2 turns; +1 with the Glyph of Horus	block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Prismatic Stone	-	-	-	if the group has an elemental, all its monsters start with better resistances	Elemental Resistance (2)	resist ally_condition first_last	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+item	player	artefact	-	Aegis	-	-	-	has to do with angry (Enraged) monsters	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Bewitched Glove	-	-	-	more damage at the fight start on heroes with full life, once	one player says +100%	strengthen first_last hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Nightmare Catcher	-	-	-	fear becomes body damage; over-time nerve harm counts three times; you get blood instead of tears	x3	fear hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Talking Stick	-	-	-	three different kinds of monsters in a group: stronger at the fight start	+30%	strengthen ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Melinda's Fang	-	-	-	demons do more to heroes that already burn	?	burn ally_condition strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Ring of Wrath	-	-	-	when a monster dies the others hit harder	?	strengthen body ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Crystal Skull	-	-	-	a dead monster may come back as a skeleton warrior	25%	summon revive body luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Revealing Lenses	-	-	-	the attacker heals when its target drops to half life	20% life at 50% life of the target	heal hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Enchanted Cogs	-	-	-	the first trap of the dungeon does twice as much	+100%	trap strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Magic Purse	-	-	-	training monsters and bettering traps costs less	-30% price	travel loot	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+item	player	artefact	-	Cursed Spirit	-	-	-	needs demons; helps in long fights	?	ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Mysterious Screwdriver	-	-	-	effects put by traps get one more stack	+1 stack	trap strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Imbued Catalyst	-	-	-	attacks of elementals put one more stack of their effect	+1 stack	strengthen ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+item	player	artefact	-	Overclocked Motor	-	-	-	machines are faster	?	sooner ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Demonic Pendant	-	-	-	when a demon dies heroes lose more nerve from hits	Terrified (5)	fear body ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Power Flame	-	-	-	spells of the Enchantress are stronger	+50% power	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Insatiable Whip	-	-	-	heals the master when a hero dies in the dungeon; same as Devouring Whip	5% life per dead hero	heal kill_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+item	player	artefact	-	Cain's Dagger	-	-	-	for monsters that cause bleeding and are angry: more bleeding	?	bleed strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Protective Glasses	-	-	-	a machine that beats a hero gets a bonus	?	kill_condition ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Sharp Shield	-	-	-	for machines with barrier points	?	block ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Hidden Thorn	-	-	-	with elementals in the fight, those who hit are hurt; also called Occult Thorn	?	thorns ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Winged Boots	-	-	-	the front monster is faster	speed +40	sooner rank_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+item	player	artefact	-	Circle of Transmutation	-	-	-	the front monster hits harder as it loses life	?	strengthen hurt_condition rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Berserker's Handbook	-	-	-	a monster gets a bonus as long as it has no bad effect	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Miraculous Pill	-	-	-	the back monster attacks once more but is slower and starts with half its life	1 extra attack; speed -20; max life -50%	extra_action rank_condition later self_harm	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+item	player	artefact	-	Pocket Mirror	-	-	-	the first damage on the back monster goes back to the attacker	first damage only	thorns block rank_condition limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Cornucopia	-	-	-	an attack may do more, to life or nerve	20%: +50%	luck strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Troll Beer	-	-	-	the back monster hits harder	?	strengthen rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Cheerleader Pom Pom	-	-	-	only one monster room can be used; that group is much stronger	+50% life, speed and power as patches and guides give it	strengthen cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Mom Brigitte's Bones	-	-	-	three skeletons in a group: all tougher	armor +30; all resistances +15	armour resist ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Liquid Nitrogen Capsule	-	-	-	ice attacks use the fire resistance of the target if that is lower	-	frost ignore_defence	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+item	player	artefact	-	Bat Mask	-	-	-	the first monster beaten is replaced by a random one from the garrison; it loses no motivation	once per dungeon	summon body limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Tar Ball	-	-	-	monsters may act sooner when heroes burn	?	burn sooner	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Unholy Shroud	-	-	-	attacks on nerve also give frostbite	?	frost fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Homeopathic Poison	-	-	-	some poison on the side	?	blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Stone of the Two Birds	-	-	-	an attack on the front hero alone also hurts the one behind	30% of the damage	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+item	player	artefact	-	Cream Pie	-	-	-	for machines that die fast	?	body ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Protean Barrel	-	-	-	you use fewer trap rooms, the traps left are stronger	?	trap strengthen cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Still Likeable	-	-	-	the half-way boss (trainee) has more life	+50% life	ally_condition armour	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Spore Bulb	-	-	-	one more spell room of the Enchantress takes the place of a trap	?	trap cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Seeking Head	-	-	-	a trap hits a hero who resists it as if he had no resistance	resistance counts as 0	trap ignore_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Catapult Seat	-	-	-	no traps can be placed; all monsters stronger and faster	power +50%; speed +50	strengthen sooner cost trap	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+item	player	artefact	-	Cursed Eye	-	-	-	a bad one you start with on ascension 16 to 20: heroes are tougher	heroes: armor +10; other resistances +10	armour self_harm	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Union Badge	-	-	-	the hero in the centre loses more nerve	+50% morale damage	fear rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Rally Banner	-	-	-	a group of one kind only starts faster	Haste (2)	sooner ally_condition first_last	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+item	player	artefact	-	Sacred Lotus	-	-	-	monsters that are attacked get rewarded	?	ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Golden Mask	-	-	-	a dead monster that is no mummy may come back	20%	revive body luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Book of the Dead	-	-	-	when a monster dies the others get random good effects	?	body strengthen luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Scepter of Sekhmet	-	-	-	risky, only for body hits	?	strengthen self_harm	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Knight's Ashes	-	-	-	fire damage also becomes nerve harm (a player says)	?	burn fear	steamcommunity.com/app/978520/discussions/0/4361250551849300095
+item	player	artefact	-	Philosophical Stone	-	-	-	a bonus if you gather only one of blood, tears or gold	?	loot travel	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Orochi's Stolen Sword	-	-	-	for lizards (dracos) that hit all	?	many ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Apocalypse Calendar	-	-	-	harm from bad effects grows as turns pass	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Idol of Longevity	-	-	-	spirit monsters gain life for good	?	ally_condition strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Hypnotic Bumblebee	-	-	-	works with attacks and spells that make slower	?	later	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Obsidian Dagger	-	-	-	a lasting bonus by blessing: under the moon more life or power	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Skaelland Figurehead	-	-	-	all monsters get random good effects, once per fight	3 turns	luck strengthen many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Iceberg Fragment	-	-	-	monsters with ice attacks get better resistance	+20 resistance	resist frost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Black Pearl	-	-	-	works with the sea people (Neptunians)	?	ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Grail	-	-	-	for soul-stealing monsters in long games	?	ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Disintegrating Positroner	-	-	-	turns random monsters or spare things to use for soul fragments	?	cost luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Restaurant Ticket	-	-	-	heals monsters by the nerve harm done; also called Meal Voucher	?	heal fear drain	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Death Insurance Contract	-	-	-	gold when your monsters die	?	loot body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Golden Leaf	-	-	-	gives random good effects	3 random bonuses	luck strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+item	player	artefact	-	Scepter of Destiny	-	-	-	?; does not work on masters	?	luck	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+item	player	artefact	-	Vampire Skin	-	-	-	works on monsters	?	drain	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+item	player	artefact	-	Burning Ice	-	-	-	has to do with burn and frostbite put on heroes	?	burn frost	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+item	player	artefact	-	Pandora's Box	-	-	-	cannot be found by the Slaveholder	?	luck	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+item	player	artefact	-	Totem of Strength	-	-	-	?	?	-	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+item	player	artefact	-	Chalice of Youth	-	-	-	?	?	-	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+room	player	trap	-	Lure	-	enemy:?	?	takes nerve and lets the next trap work once or more again; also called Decoy	next trap +1 use; +2 when bettered	fear trap extra_action	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	trap	Lira	Gnome Technician	-	-	-	the next trap does twice as much	+100% damage	trap strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	trap	Sarel	Crystal Catalyst	-	enemy:?	?	heroes take more from spells; best right before a spell room	+50% magic damage taken	vulnerable trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	trap	-	Cursed Prism	-	enemy:123	all	lowers all resistances	Elemental Weakness 3/4/5/6 by level; -20% resistances	vulnerable break_defence trap	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	trap	-	Polar Portal	-	enemy:123	all	ice hit on all and frostbite	Frostbite 2, later 3	hit many frost trap	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	trap	-	Poison Cloud	-	enemy:123	all	nature hit on all and poison	Poison 2, later 3	hit many blight trap	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	trap	-	Poisonous Plant	-	enemy:?	?	makes weak to nature	Nature Weakness 4/5/6; base damage 20	hit vulnerable trap	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	trap	-	Icy Breeze	-	enemy:?	?	ice hit; makes weak to ice (a player says an ice trap does)	base damage 20	hit frost vulnerable trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Oil Cauldron	-	enemy:?	?	hit that makes weak to fire, so set it before fire	base damage 20; fire resistance -40%	hit vulnerable trap	steamcommunity.com/sharedfiles/filedetails/?id=2751113907
+room	player	trap	-	Furnace	-	enemy:?	?	fire hit that burns	damage 15; bettered +35/+55	hit burn trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Ballista	-	enemy:?	?	strong body hit	bettered +30/+40/+55	strong_hit trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Mortar	-	enemy:?	one	fire hit on one	-	hit burn trap	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+room	player	trap	-	Circular Saw	-	enemy:?	?	body hit; also takes nerve	-	hit fear trap	gaminglyfe.com/feed-the-trolls-in-latest-legend-of-keepers-dlc
+room	player	trap	-	Flying Dagger	-	enemy:?	?	body hit that causes bleeding	-	hit bleed trap	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+room	player	trap	-	Poison Darts	-	enemy:?	?	poisons	?	blight trap	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+room	player	trap	-	Bone Catapult	-	enemy:?	?	takes nerve over time; throws several times	Demoralised 2; fully bettered at least 12 stacks; 3 throws	fear trap	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+room	player	trap	-	Pile of Bones	-	enemy:123	?	takes nerve; jumps from hero to hero	-	fear many trap	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+room	player	trap	-	Rallying Horn	-	ally:1234	all	no harm: makes your monster groups angry, so they hit harder	level 3: 2 groups	strengthen many trap	steamcommunity.com/app/1151080/discussions/0/1752394498612439800
+room	player	trap	-	Gruesome Surprise	-	enemy:?	?	takes much nerve, and heroes lose more nerve afterwards; rare trap	-	fear trap	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+room	player	trap	-	Octopus Statue	-	enemy:?	?	takes nerve; stuns heroes who have lost half their nerve	below 50% morale	fear stun trap	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+room	player	trap	-	Mouth Shutter	-	enemy:?	?	heroes cannot use skills or passives for some turns; rare trap	turns by level	weaken trap	steamcommunity.com/app/978520/discussions/0/1874000952591568001
+room	player	trap	-	Mechanical Spider	-	-	-	paid with nerve or motivation	cost 25	cost trap	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+room	player	trap	-	Electrical Coil	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+room	player	trap	-	Hydra's Blood	-	ally:1234	all	your next monsters get more life for this dungeon; two of them add up	+100% at level 1; +200% at level 4	armour strengthen trap	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+room	player	trap	-	Yes, Mother	-	enemy:?	?	air hit	-	hit trap	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+room	player	trap	-	Bag of Aeolus	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+room	player	trap	-	Nightmarish Mirror	-	enemy:?	?	hits; stronger with each level	?	hit trap	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+room	player	trap	-	Cursed Mirror	-	enemy:123	all	hits without regard to resistances	-	hit many ignore_defence trap	steamcommunity.com/sharedfiles/filedetails/?id=2751113907
+room	player	trap	Anchanchu	Eye of Pachacamac	-	ally:1234	all	gives your monsters the blessing of the sun: fire and body hits stronger	?	strengthen many trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	trap	Anchanchu	Moonbeam in Jar	-	ally:1234	all	gives your monsters the blessing of the moon: ice and air hits stronger	?	strengthen many trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	trap	-	Giant Mushroom	-	enemy:?	all	spreads random bad effects among the heroes	?	many weaken trap	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+room	player	trap	-	Plague Gate	-	enemy:?	?	poisons	?	blight trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	trap	-	Monstrous Altar	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Modified Fan	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Trained Rats	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Hangman	-	enemy:?	?	takes nerve; players call it weak	?	fear trap	steamcommunity.com/app/978520/discussions/0/3135044721708100554
+room	player	trap	Lira	Defensive Turret	-	enemy:?	?	second-room trap of the Engineer: body hit	damage 60	hit trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	Lira	Tesla Cannon	-	enemy:?	?	second-room trap of the Engineer: hit that also takes nerve	damage 40; morale 20	hit fear trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	Lira	Grenadier	-	enemy:?	?	second-room trap of the Engineer: burns	Burn (2) when bettered	burn trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	Lira	Energy Converter	-	-	-	goes with barrier points of machines	?	block trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	spell	Sarel	Sand Storm	-	enemy:123	all	air hit on all that mixes up their places	damage 44; price 30	hit many shuffle	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	spell	Sarel	Freeze	-	enemy:3	one	strong ice hit on the back one, who then hits softer	damage 110; Tiredness (7); price 20	strong_hit frost weaken	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	spell	Sarel	Gaia's Vengeance	-	enemy:1	one	strong nature hit on the front one; who beats him gains motivation	damage 110; Bounty (7); price 25	strong_hit mark	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	spell	Sarel	Elemental Flaw	-	enemy:3	one	hits the back one where his resistance is lowest	damage 82; price 50	strong_hit ignore_defence	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	spell	Sarel	Poisoned Corpses	-	enemy:123	all	nature hit on all; your monsters poison all heroes when they die	damage 44; Poisoned Body (10); price 35	hit many blight body	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	spell	Sarel	Incandescent Fireflies	-	enemy:123	all	fire hit on all, more for each bad effect on the target	4% max life per bad effect; price 35	hit many burn	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	spell	Sarel	Mental Alienation	-	enemy:123	all	takes nerve from all, more the more life they have lost	1% morale per 1% life missing; price 75	fear many hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	spell	Sarel	Cursed Seeds	-	enemy:123	all	weak nature hit on all with random bad effects	damage 22; 2 random bad effects (3); price 25	hit many luck weaken	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	spell	Sarel	Blazing Snowflakes	-	enemy:1	one	hit of fire and ice; jumps to the one behind if the target is weak to ice	damage 33+33; price 25	hit burn frost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	spell	Sarel	Magical Brambles	-	enemy:?	?	hit that lowers ice resistance	?	hit vulnerable frost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	spell	Sarel	Enchanted Seeds	-	ally:1234	all	your monsters turn into tree monsters when the seed ends: they act twice, and trees lose no motivation when they die	level stays	transform many extra_action	steamcommunity.com/app/978520/discussions/0/1874001136337585389
+room	player	spell	Maug	Intimidation	-	enemy:123	all	takes nerve, then heroes lose more nerve from later hits	morale 8 at first level	fear many	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+room	player	spell	Maug	Show No Mercy!	-	?	?	?	?	-	kosgames.com/legend-of-keepers-100-achievement-guide-34016
+room	player	spell	Maug	Cain's Revenge	-	ally:1234	all	turns monsters into others and makes angry	?	transform strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+room	player	spell	Toeris	Eclipse	-	enemy:123	all	takes nerve at once and over time; best with 3 heroes left	Demoralised	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	spell	Toeris	Maat's Divine Protection	-	?	?	paid with extra tears	?	cost	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+room	player	spell	Lira	Targeting Drone	-	?	?	?	?	mark trap	kosgames.com/legend-of-keepers-100-achievement-guide-34016
+room	player	conjuration	Anchanchu	Dark Fate	-	?	?	passive; weak	?	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	conjuration	Anchanchu	Fire Toad M.o.l.l.a.r.d	-	enemy:?	one	strong fire hit on one place, best before fire monsters	?	strong_hit burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	conjuration	Anchanchu	Extreme Compression	-	enemy:?	one	air hit, hits twice when the target is nearly dead	x2	strong_hit hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	conjuration	Anchanchu	Cordyceps Spores	-	enemy:?	?	passive: heroes may get bad effects	50% at level 3	luck weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	conjuration	Anchanchu	Macuahuitl Jet	-	enemy:?	?	body hit	?	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	conjuration	Anchanchu	Allergenic Pollen	-	enemy:?	?	takes nerve, never below half	not below 50% morale	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	conjuration	Anchanchu	Ancestral Resentment	-	self	-	passive: stronger from the hits it takes	?	hurt_condition strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	conjuration	Anchanchu	Wasp Pheromones	-	enemy:?	?	nature hit that poisons	Poison (4)	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	conjuration	Anchanchu	Absolute Zero	-	enemy:?	?	ice becomes stronger on them; use before a moon group	?	frost vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	sarcophagus	Toeris	Zealot of Golthor	-	enemy:?	?	stone coffin that fights for some turns: strong hit on one, or a hit on all that grows with the hurt it took; half-way boss of the promotion	gains 30% of damage taken as life	strong_hit many hurt_condition drain	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	sarcophagus	Toeris	Eclipse Prophet	-	enemy:?	?	stone coffin that lasts: calls two mummies for tears, cannot be hurt for two turns	2 mummies; 2 turns	summon block cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	sarcophagus	Toeris	Queen of Swarms	-	enemy:?	?	stone coffin: hits all while 2-3 heroes live, one when few are left; stronger or weaker by how deep its room lies	-	hit many strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	graveyard	Cox XI	Tomb Stone	-	-	-	a grave that brings a beaten monster back, hitting harder	+25% damage	revive summon body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	graveyard	Cox XI	Mausoleum	-	-	-	a grave that brings two random beaten monsters back, slower at first	2 monsters; speed -40 for 2 turns	revive summon body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	graveyard	Cox XI	Tomb	-	-	-	a grave that calls two weak skeleton warriors	2 skeletons	revive summon body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	any	room kind	-	Monster room	-	-	-	up to three monsters: front, centre, back; the fight goes on until one side is gone	3 monsters	-	turnbasedlovers.com/review/legend-of-keepers
+room	any	room kind	-	Trap room	-	-	-	you place one trap; may be left empty	1 trap	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+room	any	room kind	-	Spell room	-	-	-	the master casts one of the spells he knows on the heroes walking in	-	-	gigazine.net/gsc_news/en/20210429-legend-of-keepers
+room	any	room kind	-	Master's room	-	-	-	last room: the master himself, alone with the treasure, fights the heroes who are left; if he dies the run is over	-	-	gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
+room	any	room kind	-	Disaster room	-	-	-	something in the dungeon hurts or frightens the heroes; three kinds per dungeon land	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+room	any	room kind	-	Second special room	-	-	-	after the promotion, by master: trainee boss, second spell, strong trap, coffin, conjuration or graveyard	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+room	any	room kind	-	First dungeon	-	-	-	the rooms you start with	2 monster rooms; 2 trap rooms; 1 spell room; 1 master's room	-	gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
+room	any	resting room	-	Fountain of Youth	-	-	-	heals the heroes on their way	15% life	heal	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	any	resting room	-	Campfire	-	-	-	gives the heroes nerve back on their way	15% morale	calm	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	any	resting room	-	Sacred Altar	-	-	-	takes bad effects off the heroes on their way	2 bad effects	cure remove_bad	steamcommunity.com/app/978520/discussions/0/2270319347584954183
+room	any	disaster	-	Snow Balls	-	-	-	disaster of the Frozen Caves: weak hit on all heroes	20 damage in year 1; 40 in year 2	hit many frost	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+room	any	disaster	-	Ancient Curse	-	-	-	disaster of the Pyramids: takes nerve and heroes lose more nerve afterwards	Terrified	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	any	disaster	-	Heatwave	-	-	-	?	?	burn many	kosgames.com/legend-of-keepers-100-achievement-guide-34016
+room	any	disaster	-	Blizzard	-	-	-	?	?	frost many	kosgames.com/legend-of-keepers-100-achievement-guide-34016
+room	any	dungeon land	-	Frozen Caves	-	-	-	a dungeon land with its own disasters	3 disasters	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+room	any	dungeon land	-	Aztec Ruins	-	-	-	a dungeon land with its own disasters	3 disasters	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+room	any	dungeon land	-	Cursed Temple	-	-	-	a dungeon land with its own disasters	3 disasters	-	player.one/legend-keepers-090-patch-notes-new-master-traps-monsters-more-137011
+room	any	dungeon land	-	Pyramids	-	-	-	a dungeon land with its own disasters	3 disasters	-	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+room	player	event	-	P.R. Monstertainment	-	-	-	give blood, a monster or the master's life: get an artefact	15 blood or 1 monster or 90 life; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Work Accident	-	-	-	choose blood or tears	15 blood or 15 tears; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Cleaning Accident	-	-	-	pay gold, life or blood: get a monster	100 gold or 90 life or 15 blood; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Promotion A	-	-	-	a bettering that depends on the master, the weaker kind	chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Potion of Evolution	-	-	-	choose: a monster gains a level, or gold, or the master hits harder	+1 level or 150 gold or 12 power; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	The Ninth Door	-	-	-	pay the master's life or blood: a demon comes to you	180 life or 25 blood; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Understaffing	-	-	-	give away a monster: gold by its level and rarity	chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Lost Adventurer	-	-	-	choose gold, blood or tears	150 gold or 15 blood or 15 tears; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Lucky Me!	-	-	-	choose gold or motivation	300 gold or 1 motivation; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Office Tour	-	-	-	take tears, or pay gold for a monster	10 tears; gold varies; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Professional Mourner	-	-	-	pay gold for tears, or fewer tears for nothing if you own the monster asked for	50 gold: 20 tears; free: 10 tears; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Slimy Yet Satisfying	-	-	-	choose gold, the master's life, or motivation	100 gold or 45 life or 1 motivation; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	The Archaeologist	-	-	-	you get blood	15 blood; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Golthor The Destroyer	-	-	-	choose blood, tears or motivation	15 blood or 10 tears or 1 motivation; chance 4%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Direct Contribution	-	-	-	your monsters lose motivation: you get blood or tears for each monster employed	1 motivation: 7 per monster; chance 3%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Garbage Chute	-	-	-	pay gold: get motivation	50 gold: 1 motivation; chance 3%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Stocktake	-	-	-	choose gold, an artefact, or a level for a monster	150 gold or 1 artefact or +1 level; chance 3%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Zlooby's Death	-	-	-	choose gold or tears, or pay gold for more tears	75 gold or 20 tears; 40 gold: 40 tears; chance 3%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Innovation	-	-	-	pay gold: get a trap	gold varies; chance 3%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Thirst for Revenge	-	-	-	choose blood, tears or motivation	15 blood or 15 tears or 1 motivation; chance 3%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Corporate Feast	-	-	-	pay gold or blood: get motivation	100 gold or 15 blood: 1 motivation; chance 3%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	The Collector	-	-	-	sell an artefact for gold, or steal one if you own the monster asked for	1 artefact: 200 gold; free: 1 artefact; chance 3%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	New Talent	-	-	-	pay gold: get a rare monster	200 gold; chance 3%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Once Upon a Time	-	-	-	pay gold, or nothing if you own the monster asked for: get motivation	50 gold: 1 motivation; chance 3%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Icarus	-	-	-	choose an artefact or gold	1 artefact or 150 gold; chance 2%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Promotion B	-	-	-	a bettering that depends on the master, the stronger kind	chance 2%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Journeyman Trainer	-	-	-	pay gold, or nothing if you own the monster asked for: a monster gains a level	+1 level; chance 2%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Secret Room	-	-	-	choose two of: artefact, gold, motivation, a level	artefact + 200 gold, or artefact + 1 motivation, or +1 level + 200 gold; chance 2%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Thigh Supplier	-	-	-	get gold; the next event will be Food Poisoning	gold varies; chance 2%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Food Poisoning	-	-	-	comes only after Thigh Supplier: pay back part of the gold, or two monsters are away	60% of that gold, or 2 monsters away 5 weeks	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Team Building	-	-	-	get motivation	1 motivation; chance 2%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Budget Increase	-	-	-	choose a monster, a trap or gold	1 monster or 1 trap or 200 gold; chance 1%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	The Secret Ingredient	-	-	-	pay tears: get motivation or an artefact	15 tears: 1 motivation; 30 tears: 1 artefact; chance 1%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Hero Decanter	-	-	-	turn blood into tears	15 blood: 30 tears; chance 1%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+room	player	event	-	Strike	-	-	-	monsters refuse to work: two are away; cannot be dodged by hiding monsters in the garrison	2 monsters	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+room	player	event	-	Rematch	-	-	-	a hero challenges you: one of your lowest-level monsters is killed	1 monster	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+room	player	event	-	Bloodthirsty Coach	-	-	-	picks two monsters; result ?	2 monsters	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+town	player	sarcophagus engraving	Toeris	Glyph of Horus	-	-	-	coffin cannot be hurt one round longer	+1 round	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	sarcophagus engraving	Toeris	Glyph of the Colossus	-	-	-	coffin hits harder for every hit it takes	+5 power per hit	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	sarcophagus engraving	Toeris	Bonus engraving	-	-	-	coffin stronger and more critical hits	+20 power; 30% critical	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	graveyard decoration	Cox XI	Orb of Power	-	-	-	one more monster comes back	85 soul fragments	revive	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	graveyard decoration	Cox XI	Pumpkin Lantern	-	-	-	heroes entering lose nerve over time	35 fragments; Demoralised (2)	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	graveyard decoration	Cox XI	Zombie Pinata	-	-	-	more blood and tears there	20 fragments; +50%	loot	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	graveyard decoration	Cox XI	Commemorative Plaque	-	-	-	bad effects on heroes do not fade there	20 fragments	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	graveyard decoration	Cox XI	Garlic Necklace	-	-	-	heroes entering are poisoned	35 fragments; Poison (2)	blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	graveyard decoration	Cox XI	Ebony Clock	-	-	-	a random monster there starts faster	30 fragments; Haste (1)	sooner	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	graveyard decoration	Cox XI	Engraved Chalice	-	-	-	monsters there start with better resistances	30 fragments; Elemental Resistance (2)	resist	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	graveyard decoration	Cox XI	Bunch of Femurs	-	-	-	skeletons there have more life	30 fragments; +30 life	ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	graveyard decoration	Cox XI	Bunch of Onions	-	-	-	demons there hit harder	30 fragments; +20 power	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+town	player	graveyard decoration	Cox XI	Bouquet of Sardines	-	-	-	monsters there get random good effects	?	luck strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+town	player	weekly task	-	Merchant	-	-	-	sells monsters, traps and at times artefacts; you can pay to see others, dearer each time	new offer 20 gold, +10 each time	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+town	player	weekly task	-	Trainer	-	-	-	pay gold: monsters gain a level; the last level also costs blood	top level 4; level 4: 10 blood, rare 15; endless: higher	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+town	player	weekly task	-	Engineer	-	-	-	pay gold: traps gain a level; from level 4 also tears	about 100-300 gold	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
+town	player	weekly task	-	Therapist	-	-	-	gives motivation back to monsters; takes the whole week	+1 motivation	-	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+town	player	weekly task	-	Doctor	-	-	-	heals the master	20% of life	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+town	player	weekly task	-	Workout	-	-	-	pay tears (or blood): the master gets better numbers; also called Gym	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+town	player	weekly task	-	Alchemist	-	-	-	changes blood into tears and back	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+town	player	weekly task	-	Black Market	-	-	-	sells your monsters for gold, also active ones	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+town	player	weekly task	-	Siege	-	-	-	rents your traps out for gold; they are away meanwhile	keep 1-2 traps	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+town	player	weekly task	-	Business Trip	-	-	-	sends monsters away for weeks; they come back with blood, tears, motivation, gold or an artefact; costs them motivation	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+town	player	weekly task	-	Plunder	-	-	-	three willing monsters rob one of three places: gold, motivation, a monster or artefact; each place has its danger; cannot be called off	3 monsters; 3 places	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
+town	player	weekly task	-	Collectors	-	-	-	vampires give gold for the master's life or for blood	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+town	player	weekly task	-	Course	-	-	-	a random monster gains a level but is hurt and away for a while	250 gold	-	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+town	player	weekly task	-	Seminar	-	-	-	pay blood or tears: your monsters have a good effect for the coming raids	time and price halved in patch 0.9.1	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+town	player	weekly task	-	Sanctuary	-	-	-	pay blood or tears: heroes or monsters get an effect for the coming raids	time and price halved in patch 0.9.1	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+town	player	weekly task	-	Interview	-	-	-	Slaveholder, after the promotion: betters the trainee boss for gold, blood, tears or the master's life	about 40 blood, 40 tears, 500 gold	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+town	player	weekly task	-	Ritual	-	-	-	Enchantress, after the promotion: learn another spell of the second spell room or make one stronger	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+town	player	weekly task	-	Event	-	-	-	a random event you do not see beforehand	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+town	player	weekly task	-	Garrison	-	-	-	spare monsters rest there and get motivation back; not a task, always open	-	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
+town	player	weekly task	-	Archivist	-	-	-	book of all artefacts, monsters and traps with how to unlock them	57 artefacts with DLC	-	steamcommunity.com/sharedfiles/filedetails/?id=2751113907
+town	player	weekly task	-	Pilgrimage Site	-	-	-	a place to plunder; its danger is that monsters come back tired (hit softer)	Tiredness	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+run	any	-	-	Kinds of effects	-	-	-	three kinds: good effects, bad effects, and neutral ones (stun, sure critical, dodge) that go only when they have worked and do not fade while heroes walk	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+run	any	-	-	Effects that add up	-	-	-	stacks add up and each new one keeps its own clock: the first runs out while the later one still works	-	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
+run	any	-	-	Limit of effects	-	-	-	a fighter shows at most 8 effects; more wait until one ends	8 effects	-	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+run	any	-	-	Limit of resistance	-	-	-	armour and resistances cannot go above 100%	100%	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+run	player	-	Toeris	Sarcophagi	-	-	-	stand in a room of their own; cannot be hurt for some turns but then have 1 life, so the next hit breaks them	1 life	-	saveorquit.com/2021/09/17/review-legend-of-keepers-return-of-the-goddess
+run	player	-	Cox XI	Soul fragments	-	-	-	taken from heroes each time their nerve falls past a quarter; pay for graves, monsters and the master's rage	at 75%, 50%, 25% morale	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+run	player	-	-	How events work	-	-	-	you do not see what an event is before you pick it; what comes before the arrow is paid, one choice only; some need a certain monster or artefact	33 in the list; 4 rarities	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
+run	player	talent	-	Talent points	-	-	-	after a run, won or lost, the master gains experience; each level gives a point; points can be placed anew at any time	1 point per level; top level 30	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+run	player	-	-	The fight	-	-	-	you are the dungeon: three monsters (front, centre, back) against three heroes who walk through your rooms	3 against 3	-	gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
+run	player	-	-	Turn order	-	-	-	all fighters in one line by speed; the list is shown on the side	-	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
+run	player	-	-	Two ways to win	-	-	-	a hero is out when his life is gone (you get blood) or his nerve is gone and he flees (you get tears)	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+run	player	-	-	Nerve makes weak	-	-	-	each time a hero loses a quarter of his nerve he takes more damage; he can win nerve back	at 75%, 50%, 25% morale	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+run	player	-	-	Fear spreads	-	-	-	when a hero dies or flees the others lose nerve	15% of max morale	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+run	player	-	-	A kill gives nerve	-	-	-	a hero who strikes a monster dead gets nerve back	5% morale	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+run	player	-	-	Six kinds of harm	-	-	-	body, fire, ice, nature, air, and nerve; each fighter has a resistance to the first five, below zero means it hurts more	-	-	gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
+run	player	-	-	Heroes walk on hurt	-	-	-	life, nerve and effects stay from room to room; the master too keeps his wounds between raids and gets a little back each week	-	-	lordsofgaming.net/2020/04/legend-of-keepers-first-impressions-dungeon-defense-with-a-corporate-twist
+run	player	-	-	Preparation	-	-	-	before the raid you see the rooms and the heroes, place monsters and traps, and can go back to change a room; once started nothing can be added	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+run	player	-	-	Motivation	-	-	-	a monster beaten in a fight loses motivation; at none it burns out and is away for weeks	1 or 2 per defeat	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+run	player	-	-	Rest	-	-	-	monsters left in the garrison get motivation back week by week	-	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
+run	player	-	-	Calendar	-	-	-	each week one task chosen from a few; some weeks are raids; one year has 52 weeks	52 weeks	-	steamcommunity.com/app/978520/discussions/0/1874000952591568001
+run	player	-	-	Raids to choose from	-	-	-	you see several hero groups with their reward and pick one: adventurers, veterans or champions; harder pays more	3 grades	-	gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
+run	player	-	-	Reward	-	-	-	after a raid pick one of three: monster, trap, gold, artefact, or a bettering of the master	1 of 3	-	lordsofgaming.net/2020/04/legend-of-keepers-first-impressions-dungeon-defense-with-a-corporate-twist
+run	player	-	-	Champion	-	-	-	a hero group led by a boss; at the end of the year it must be fought; one can also stand half-way (rare monsters, traps and artefacts as prize)	week 52	-	steamcommunity.com/app/978520/discussions/0/1874000952591568001
+run	player	-	-	Tiers of heroes	-	-	-	heroes come in three tiers; higher ones only with veterans and champions	tier 1-3	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+run	player	-	-	Heroes grow	-	-	-	hero groups gain levels as weeks pass	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+run	player	-	-	Promotion	-	-	-	after the first part of the run you get a second special room, by master	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+run	player	-	-	Year two	-	-	-	resting rooms for heroes appear in the dungeon	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+run	player	-	-	Losing	-	-	-	when the master dies the run is over; unlocked things and experience stay	-	-	en.wikipedia.org/wiki/Legend_of_Keepers:_Career_of_a_Dungeon_Manager
+run	player	-	-	Missions	-	-	-	five missions per master, each opens the next; shorter than a year, with set weeks	5 missions	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+run	player	-	-	Artefacts	-	-	-	worn by the master, work the whole run; limited places	5 at most	-	steamcommunity.com/app/978520/discussions/0/3135045899737235682
+run	player	-	-	Blood and tears	-	-	-	blood from dead heroes, tears from fled ones; they pay for betterings of the master and of the second special room	-	-	techraptor.net/gaming/previews/legend-of-keepers-preview
+run	player	-	-	Ascension	-	-	-	20 levels of difficulty, each adds a hindrance and keeps all before; any master	20 levels	-	steamcommunity.com/app/978520/discussions/0/3043858334670259544
+run	player	-	-	Ascension team	-	-	-	you choose your starting monsters and traps for points	1500 points	-	steamcommunity.com/app/978520/discussions/0/3135045355768799914
+run	player	-	-	Ascension 4	-	-	-	more stacks of effects put by the other side	?	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+run	player	-	-	Ascension 16	-	-	-	you start with an artefact that helps the heroes, on this and all later levels	Cursed Eye: armor +10, others +10	-	steamcommunity.com/app/978520/discussions/0/3043858334670259544
+run	player	-	-	Endless mode	-	-	-	no end; heroes grow harder each year, traps and monsters can go above level 4; champions one level higher every year	hero power grows from year 3	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+run	player	-	-	Custom difficulty	-	-	-	a run can be made easier or harder; harder gives more experience	-	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
+run	player	-	-	Skipping the reward	-	-	-	you can leave the reward and take gold	at least 25 gold in endless	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515

@@ -4,11 +4,27 @@
 # source: https://steamcommunity.com/sharedfiles/filedetails/?id=2951207760
 # source: https://steamcommunity.com/app/807120/discussions/
 # source: iratus-lord-of-the-dead.fandom.com
+# source: steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+# source: steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+# source: steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+# source: store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+# source: www.thegamer.com/iratus-lord-of-the-dead-wrath-of-the-necromancer-dlc-enemy-boss-guide
 # have: minions 22 of 22, https://iratus-lord-of-the-dead.fandom.com/wiki/Minions
 # have: minion features 22 of 22, https://iratus-lord-of-the-dead.fandom.com/wiki/Minions
 # have: minion abilities 132 of 132 (6 each), https://iratus-lord-of-the-dead.fandom.com/wiki/Minions
-# have: enemies unfinished, see /home/claude/lists/work/iratus_rest/TODO.md
+# have: enemies 65 of 65 (floors 1-6), steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+# have: bosses with their helpers and stages 22 of 22, steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+# have: spells of Iratus 26 of 26 and 5 secret ones, iratus-lord-of-the-dead.fandom.com/wiki/Talents
+# have: talents that are not spells 26 of 26, iratus-lord-of-the-dead.fandom.com/wiki/Talents
+# have: artefacts 92, all of the wiki and 7 more, iratus-lord-of-the-dead.fandom.com/wiki/Artifacts
+# have: minion items 78, all of the wiki and 6 more, iratus-lord-of-the-dead.fandom.com/wiki/Items
+# have: potions 29 of 29, steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+# have: events 58 of 58 with every choice, steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+# have: kinds of room 14 of 14, iratus-lord-of-the-dead.fandom.com/wiki/Dungeon
+# have: buildings 8 of 8, iratus-lord-of-the-dead.fandom.com/wiki/Graveyard
 # missing: numbers of the Reaper, ranks and most numbers of his 6 abilities and of 4 Abomination abilities, no Reaper page and only 2 Abomination abilities on the wiki, Steam guides and forum give effects only
+# missing: ranks and exact numbers of the enemies that the wiki has no page for (floors 3-6, DLC, later bosses), no text source gives them
+# missing: abilities of the Elf Hero, what a grave room does
 kind	side	group	who	name	from	on	targets	does	numbers	tags	source
 character	player	-	-	Abomination	-	-	-	big front fighter: many small hits, winds himself up from the back, frightens everyone a little with each thing he does	life 140; attack 25-27; fright 22-28; armour 0; magic armour 0; accuracy 97%; block 1; ward 1; dodge 0%; luck 0; speed 5	-	iratus-lord-of-the-dead.fandom.com/wiki/Abomination
 character	player	-	-	Banshee	-	-	-	back rank frightener who shuffles enemies, weakens them, strengthens friends and turns fear into power for the leader	life 85; attack 1-2; fright 19-21; armour 0; magic armour 0; accuracy 103%; block 0; ward 0; dodge 24%; luck 8%; speed 5	-	iratus-lord-of-the-dead.fandom.com/wiki/Banshee
@@ -379,7 +395,7 @@ ability	enemy	-	Ogre	Stunning attack	1	enemy:?	one	hit that stuns	-	hit stun ran
 ability	enemy	-	Automaton	Steam gun	?	enemy:?	one	four weak hits on one target	4 hits	hit	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 ability	enemy	-	Automaton	Mine	?	enemy:?	one	puts a mine on a target; at its next turn a very strong magic hit	1 turn	trap windup strong_hit	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 ability	enemy	-	Automaton	Fire blast	?	enemy:?	3	magic hit on three ranks that sets them on fire	fire 3 turns	hit burn many	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
-ability	enemy	-	Fallen Knight	Hammer	?	enemy:12	all	hits the first two ranks and pushes them back	-	hit push many	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+ability	enemy	-	Fallen Knight	Hammer	?	enemy:12	all	hits the first two ranks and pushes them back 1	-	hit push many	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 ability	enemy	-	Fallen Knight	Magic attack	?	enemy:1234	all	magic hit on everyone	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 ability	enemy	-	Fallen Knight	Concentration	?	self	-	much more armour and magic armour	-	armour	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 ability	enemy	-	Wurm	Fire breath	?	enemy:?	2	magic hit on two ranks that sets them on fire	-	hit burn many	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
@@ -564,7 +580,7 @@ passive	enemy	-	Stone Golem	Feature 2	-	-	-	may take a hit or harmful effect aim
 passive	enemy	-	Swordsman	Feature	-	-	-	each miss makes him aim better and his critical hits stronger	aim +10; critical damage +50%; 3 turns	luck strengthen	iratus-lord-of-the-dead.fandom.com/wiki/Swordsman
 passive	enemy	-	Taskmaster	Feature	-	-	-	when he dies his friends get nerve back	nerve +30	calm kill_condition	iratus-lord-of-the-dead.fandom.com/wiki/Taskmaster
 passive	enemy	-	Mistress	Feature 1	-	-	-	when she is hurt, all her friends hit back at the attacker; damage over time counts too	-	riposte ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
-passive	enemy	-	Mistress	Feature 2	-	-	-	when she dies, her remaining friends hit much harder until killed	damage +250%	strengthen kill_condition	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+passive	enemy	-	Mistress	Feature 2	-	-	-	when she dies, her remaining friends (not called helpers) hit much harder until killed	damage +250%	strengthen kill_condition	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 passive	enemy	-	Steam Machine MKII	Shared life	-	-	-	shares life and nerve with the other machine: when one dies both die, hits on both count twice	-	ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 passive	enemy	-	Steam Machine MKIII	Shared life	-	-	-	shares life and nerve with the other machine: when one dies both die, hits on both count twice	-	ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 passive	enemy	-	Inventor	Defensive Pylon shield	-	-	-	cannot really be hurt while a Defensive Pylon stands	armour 999; magic armour 999	armour ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
@@ -643,6 +659,93 @@ passive	player	talent	Iratus	Overwhelming Ire	-	-	-	the strongest ability of eac
 passive	player	talent	Iratus	Blood Magic	-	-	-	spells are much stronger at full rage (ire tree)	spell power +36; rage 100; tier 4	strengthen	iratus-lord-of-the-dead.fandom.com/wiki/Talents
 passive	player	talent	Iratus	Love My Hands Bloody	-	-	-	killing with a destruction spell gives much rage (destruction tree)	rage +50; tier 2	kill_condition strengthen	iratus-lord-of-the-dead.fandom.com/wiki/Talents
 passive	player	talent	Iratus	Indiscriminate Fire	-	-	-	spells are much stronger when few minions are left (destruction tree)	spell power +50; 2 minions or fewer; tier 3	strengthen ally_condition	iratus-lord-of-the-dead.fandom.com/wiki/Talents
+effect	any	-	-	Block	-	-	-	eats one whole plain hit with its bad effects, then is used up; one per hit; also stops critical hits; does not come back by itself	1 hit each	block	steamcommunity.com/sharedfiles/filedetails/?id=2670135470
+effect	any	-	-	Ward	-	-	-	eats one whole magic hit with its bad effects (against enemies also a frightening one), then is used up; also stops critical hits	1 hit each	block	steamcommunity.com/sharedfiles/filedetails/?id=2670135470
+effect	any	-	-	Armour	-	-	-	every plain hit is smaller by this number	-1 damage per point	armour	iratus-lord-of-the-dead.fandom.com/wiki/Armor
+effect	any	-	-	Resistance (magic armour)	-	-	-	every magic hit is smaller by this number; does not help against fright	-1 damage per point	armour	iratus-lord-of-the-dead.fandom.com/wiki/Resistance
+effect	any	-	-	Fire (ignition)	-	-	-	hurts at each turn; ignores armour and magic armour	-	burn ignore_defence	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+effect	any	-	-	Curse	-	-	-	a bad state that frightens or hurts each turn	-	fear	iratus-lord-of-the-dead.fandom.com/wiki/Infested
+effect	enemy	-	-	Spider Venom	-	-	-	loses a share of life and nerve every turn; adds up; ignores armour	2% (boss 1%) a turn; up to 5 times	blight fear	iratus-lord-of-the-dead.fandom.com/wiki/Black_Widow
+effect	any	-	-	Stun	-	-	-	loses its next turn; breaks stances; bosses cannot be stunned	1 turn	stun	steamcommunity.com/sharedfiles/filedetails/?id=2670135470
+effect	any	-	-	Sleep	-	-	-	loses its turns until it is hit or hurt; not on bosses	1 turn	sleep	iratus-lord-of-the-dead.fandom.com/wiki/Artifacts
+effect	any	-	-	Stance	-	-	-	a posture that waits or guards; most end when the holder is moved, stunned or broken by certain hits	1 turn or whole battle	stance	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+effect	any	-	-	Trap	-	-	-	lies on a rank or a target; hurts, stuns, burns, shuffles or holds whoever is on it	-	trap rank_effect	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+effect	enemy	-	-	Taskmaster's trap	-	-	-	the caught minion is hurt, loses all speed and cannot move	life -15; 2 turns	trap hold later	iratus-lord-of-the-dead.fandom.com/wiki/Taskmaster
+effect	enemy	-	-	Mark (Headsman)	-	-	-	target takes more and is picked more often	+25%; 2 turns	mark vulnerable taunt	iratus-lord-of-the-dead.fandom.com/wiki/Headsman
+effect	enemy	-	-	Mark (Oracle)	-	-	-	target takes double and is picked more often	+100%; 2 turns	mark vulnerable taunt	iratus-lord-of-the-dead.fandom.com/wiki/Oracle
+effect	enemy	-	-	Mark (Musketeer)	-	-	-	stays until the target changes rank: musketeers hit it twice as hard, it cannot dodge and acts late	+100%	mark vulnerable later rank_condition	iratus-lord-of-the-dead.fandom.com/wiki/Musketeer
+effect	enemy	-	-	Mark (Doomsayer)	-	-	-	every hit on the target is surely critical; it is picked more often	2 turns	mark luck taunt	iratus-lord-of-the-dead.fandom.com/wiki/Doomsayer
+effect	any	-	-	Guard (redirect)	-	-	-	a protector takes hits aimed at one friend; abilities that hit several ranks go past it	33%, 50% or 100%	guard	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+effect	any	-	-	Good state (buff)	-	-	-	any helpful state; can be removed by certain abilities	-	strengthen	iratus-lord-of-the-dead.fandom.com/wiki/Buff
+effect	any	-	-	Bad state (debuff)	-	-	-	any harmful state: fire, stun, curse and lowered numbers count as such	-	weaken	iratus-lord-of-the-dead.fandom.com/wiki/Debuff
+effect	enemy	-	-	Insane: Weakness	-	-	-	acts later, hits weaker, takes more	speed -5; damage -25%; taken +25%	later weaken vulnerable fear	iratus-lord-of-the-dead.fandom.com/wiki/Insanity
+effect	enemy	-	-	Insane: Berserk	-	-	-	hits harder but takes more; berserkers always get this	damage +50%; taken +50%	strengthen vulnerable fear	iratus-lord-of-the-dead.fandom.com/wiki/Insanity
+effect	enemy	-	-	Insane: Unlucky	-	-	-	luck, aim and dodge drop	-15 each	luck blind vulnerable fear	iratus-lord-of-the-dead.fandom.com/wiki/Insanity
+effect	enemy	-	-	Insane: Hopeless	-	-	-	hits much weaker, less luck, loses all blocks, wards, armour and magic armour	damage -50%; luck -25	weaken break_defence fear	iratus-lord-of-the-dead.fandom.com/wiki/Insanity
+effect	enemy	-	-	Insane: Betrayal	-	-	-	mostly attacks his own friends	75%	fear	iratus-lord-of-the-dead.fandom.com/wiki/Insanity
+effect	enemy	-	-	Insane: Cowardice	-	-	-	more likely to flee every turn, and frightens his friends at each turn	flee +20% a turn; friends lose 20% of their nerve (boss 5%)	fear many	iratus-lord-of-the-dead.fandom.com/wiki/Insanity
+effect	enemy	-	-	Insane: Panic	-	-	-	acts sooner and dodges more but misses much and may lose a turn	speed +2; aim -50; dodge +10; 33% to skip	blind sooner dodge fear	iratus-lord-of-the-dead.fandom.com/wiki/Insanity
+effect	enemy	-	-	Insane: All Remaining Strength	-	-	-	acts twice but loses much life at each of its turns	life -40% of what is left; 1 extra action	extra_action self_harm fear	iratus-lord-of-the-dead.fandom.com/wiki/Insanity
+effect	enemy	-	-	Inspired: Mighty	-	-	-	nerve back to full; hits harder and takes less, also from fright	damage +25%; taken -25%	strengthen armour calm	iratus-lord-of-the-dead.fandom.com/wiki/Sanity
+effect	enemy	-	-	Inspired: Concentration	-	-	-	nerve back to full; aims, hits and dodges better	aim +8; damage +8; dodge +8	strengthen dodge calm	iratus-lord-of-the-dead.fandom.com/wiki/Sanity
+effect	enemy	-	-	Inspired: Brave	-	-	-	nerve back to full and more of it; he and all friends are frightened less for the whole battle	nerve +50; fright -10%	calm resist many	iratus-lord-of-the-dead.fandom.com/wiki/Sanity
+effect	enemy	-	-	Heart attack	-	-	-	an enemy without nerve may die at once from each further fright; the chance grows with each	-	execute fear	steamcommunity.com/sharedfiles/filedetails/?id=2670135470
+effect	enemy	-	-	Fleeing	-	-	-	a frightened enemy may leave the battle and is gone	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2670135470
+effect	player	-	-	Retreat mark	-	-	-	the minion leaves the battle at the start of its next turn; takes more until then	taken +50%	vulnerable	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+item	player	potion	-	Wild Beast Decoction	-	-	-	a minion hits harder for the battle	damage +8	strengthen limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Essence of Horror	-	-	-	a minion frightens more for the battle	fear +8	fear strengthen limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Recovery Potion	-	-	-	heals a minion	life 10%	heal limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Elven Ears Decoction	-	-	-	a minion dodges more for the battle	dodge +10	dodge limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Eyeball Potion	-	-	-	a minion aims better for the battle	aim +20	strengthen limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Recovery Broth	-	-	-	heals all minions	life 5%	heal many limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Berserker Potion	-	-	-	a minion hits harder but takes more for the battle	+25%; +25%	strengthen vulnerable limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Resilience Extract	-	-	-	a minion takes less for the battle	-15%	armour limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Ancient Vampire Blood	-	-	-	a minion heals by part of the damage it does for the battle	15%	drain limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Dead Leprechaun Potion	-	-	-	a minion makes more and stronger critical hits for the battle	luck +15; critical damage +15%	luck strengthen limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Acidic Potion	-	-	-	an enemy loses armour for the battle	armour -10	break_defence limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Daze Potion	-	-	-	an enemy misses more for the battle	aim -20	blind limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Explosive Mixture	-	-	-	an enemy loses a share of its full life	20% (boss 5%)	hit limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Cursed Flame Potion	-	-	-	all enemies lose a share of life and nerve	5% (boss 1%)	hit fear many limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Fear Vial	-	-	-	an enemy loses a share of its full nerve	20% (boss 5%)	fear limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Bad Luck Mixture	-	-	-	an enemy makes fewer critical hits for the battle	luck -20	luck weaken limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Debilitating Potion	-	-	-	an enemy hits weaker	damage -20%; 3 turns	weaken limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Breaking Potion	-	-	-	an enemy loses magic armour for the battle	magic armour -10	break_defence limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Potion of Vulnerability	-	-	-	an enemy takes more	+20%; 3 turns	vulnerable limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Vial of Magic Essence	-	-	-	gives mana	mana 20	loot limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Essence of Wrath	-	-	-	gives rage	rage 30	strengthen limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Magic Emulsion	-	-	-	spells are stronger for the battle	spell power +20	strengthen limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Potion of Denial	-	-	-	removes all good states of an enemy and hurts and frightens it a little	life -10; nerve -10	remove_good hit fear ignore_defence limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Cleansing Potion	-	-	-	removes all bad states of a minion and heals it a little	life 10	cure remove_bad heal limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Mist Mixture	-	-	-	all enemies miss more	aim -10; 2 turns	blind many limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Swamp Mud Decoction	-	-	-	all enemies act later	speed -2; 2 turns	later many limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Vial of Slime	-	-	-	all enemies dodge less	dodge -10; 2 turns	vulnerable many limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Potion of Bad Luck	-	-	-	all enemies make fewer critical hits	luck -9; 2 turns	luck weaken many limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	potion	-	Potion of Fallen Warriors	-	-	-	all enemies hit weaker	damage -5; 2 turns	weaken many limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+item	player	artefact: armour	-	Science Mantle	-	-	-	one more potion may be used each round	+1 potion	extra_action	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	artefact: armour	-	Unstable Armor	-	-	-	all minions get a block and a ward at the start of a battle	block +1; ward +1; 2 turns	block many first_last	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	artefact: ring	-	Alchemist's Ring	-	-	-	a potion may not be used up	25%	luck	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	artefact: ring	-	Ring of the Apocalypse	-	-	-	Iratus's spells are stronger	spell power +15	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	artefact: ring	-	Spiked Bracers	-	-	-	each spell of Iratus also hurts a random enemy	damage 15	hit	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	artefact: used up in one battle	-	Mana Source	-	-	-	mana comes back every round	mana +10 each round	strengthen limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	artefact: used up in one battle	-	Terrifying Visage	-	-	-	all minions hit harder	damage +10%	strengthen many limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	minion item: for any minion	-	Hawk Eye	-	-	-	aims better after each miss, for the battle	aim +8	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	minion item: for any minion	-	Lantern of Souls	-	-	-	heals when an enemy dies	life 25%	heal kill_condition	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	minion item: for any minion	-	Raven Feathers	-	-	-	dodges more each time it is hurt	dodge +4	dodge hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	minion item: for any minion	-	Second Brain	-	-	-	hits and frightens harder each round; adds up	damage +3; fear +3; up to 5 times	strengthen fear	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	minion item: for one minion	Reaper	Hourglass of Doom	-	-	-	each spell of Iratus makes the next ones stronger; adds up	spell power +12; up to 5 times	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	minion item: for one minion	Werewolf	Moon Shard	-	-	-	luckier with stronger critical hits each time he is hurt; adds up	luck +5; critical damage +5%; up to 6 times	luck strengthen hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+item	player	body part	-	Skull	-	-	-	body part for building minions, making items and potions, healing them or burning for mana	uncommon 2, rare 6, legendary 14 points	loot	iratus-lord-of-the-dead.fandom.com/wiki/Parts
+item	player	body part	-	Bones	-	-	-	body part for building minions, making items and potions, healing them or burning for mana	uncommon 2, rare 6, legendary 14 points	loot	iratus-lord-of-the-dead.fandom.com/wiki/Parts
+item	player	body part	-	Dust	-	-	-	body part for building minions, making items and potions, healing them or burning for mana	uncommon 2, rare 6, legendary 14 points	loot	iratus-lord-of-the-dead.fandom.com/wiki/Parts
+item	player	body part	-	Heart	-	-	-	body part for building minions, making items and potions, healing them or burning for mana	uncommon 2, rare 6, legendary 14 points	loot	iratus-lord-of-the-dead.fandom.com/wiki/Parts
+item	player	body part	-	Flesh	-	-	-	body part for building minions, making items and potions, healing them or burning for mana	uncommon 2, rare 6, legendary 14 points	loot	iratus-lord-of-the-dead.fandom.com/wiki/Parts
+item	player	body part	-	Weapon	-	-	-	body part for building minions, making items and potions, healing them or burning for mana	uncommon 2, rare 6, legendary 14 points	loot	iratus-lord-of-the-dead.fandom.com/wiki/Parts
+item	player	body part	-	Ectoplasm	-	-	-	body part for building minions, making items and potions, healing them or burning for mana	uncommon 2, rare 6, legendary 14 points	loot	iratus-lord-of-the-dead.fandom.com/wiki/Parts
+item	player	body part	-	Rags	-	-	-	body part for building minions, making items and potions, healing them or burning for mana	uncommon 2, rare 6, legendary 14 points	loot	iratus-lord-of-the-dead.fandom.com/wiki/Parts
+item	player	body part	-	Blood	-	-	-	body part for building minions, making items and potions, healing them or burning for mana	uncommon 2, rare 6, legendary 14 points	loot	iratus-lord-of-the-dead.fandom.com/wiki/Parts
+item	player	body part	-	Armor (part)	-	-	-	body part for building minions, making items and potions, healing them or burning for mana	uncommon 2, rare 6, legendary 14 points	loot	iratus-lord-of-the-dead.fandom.com/wiki/Parts
+item	player	body part	-	Brain	-	-	-	raises a minion at once to the level printed on it	-	loot strengthen	iratus-lord-of-the-dead.fandom.com/wiki/Brain
+item	player	potion	-	Flask	-	-	-	needed to make a potion; loot from battles	-	loot	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
 item	player	artefact: armour	-	Archmage's Robes	-	-	-	all enemies lose ward (magic hits eaten whole) at the start of each battle	ward -1	break_defence many	iratus-lord-of-the-dead.fandom.com/wiki/Artifacts
 item	player	artefact: armour	-	Cannoneer's Garb	-	-	-	Iratus's spells are stronger; may be owned at the start	spell power +10	strengthen	iratus-lord-of-the-dead.fandom.com/wiki/Artifacts
 item	player	artefact: armour	-	Cursed Plate	-	-	-	all minions get a block and a ward but act last	block +1; ward +1; speed set to 0	block later many	iratus-lord-of-the-dead.fandom.com/wiki/Artifacts
@@ -800,3 +903,233 @@ item	player	minion item: for any minion	-	Vampire Fangs	-	-	-	heals by part of t
 item	player	minion item: for any minion	-	Vulture's Feather	-	-	-	luckier, better aim and more dodge when a friend dies	luck +10; aim +10; dodge +10	luck dodge strengthen ally_condition kill_condition	iratus-lord-of-the-dead.fandom.com/wiki/Items
 item	player	minion item: for any minion	-	Warrior Bones	-	-	-	takes much less from plain hits but more from magic	-40%; +40%	armour vulnerable	iratus-lord-of-the-dead.fandom.com/wiki/Items
 item	player	minion item: for any minion	-	Wizard Bones	-	-	-	takes much less from magic hits but more from plain ones	-40%; +40%	armour vulnerable	iratus-lord-of-the-dead.fandom.com/wiki/Items
+room	player	kind of room	-	Empty Room	-	-	-	a room with nothing in it	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Dungeon
+room	player	kind of room	-	Battle	-	-	-	a fight against a squad; its enemies are shown when you stand next to it	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Dungeon
+room	player	kind of room	-	Elite Squad Battle	-	-	-	a fight against stronger enemies	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Dungeon
+room	player	kind of room	-	Boss Battle	-	-	-	the last fight of the floor	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Dungeon
+room	player	kind of room	-	Exit	-	-	-	leads to the next floor	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Dungeon
+room	player	kind of room	-	Quest	-	-	-	an event with choices: some are a price, a gamble, a fight for a reward or need a certain minion; event fights do not feed the buildings of the lair	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Quests
+room	player	kind of room	-	Sacrificial Altar	-	-	-	give up a minion for three simple items made from its parts, one minion item and one artefact for one battle; which one depends on the kind of minion	3 parts' worth; 1 item; 1 artefact	-	iratus-lord-of-the-dead.fandom.com/wiki/Sacrificial_Altar
+room	player	kind of room	-	Ancient Coffin	-	-	-	shows three random items for any minion; take one	1 of 3	-	iratus-lord-of-the-dead.fandom.com/wiki/Items
+room	player	kind of room	-	Cultists	-	-	-	give items made for one certain minion, sometimes one artefact for one battle among them	up to 4	-	iratus-lord-of-the-dead.fandom.com/wiki/Items
+room	player	kind of room	-	Soulspring	-	-	-	gives souls (building money); no fight, no price	random amount	-	iratus-lord-of-the-dead.fandom.com/wiki/Soulspring
+room	player	kind of room	-	Chest	-	-	-	holds artefacts	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2951207760
+room	player	kind of room	-	Grave	-	-	-	?	?	-	iratus-lord-of-the-dead.fandom.com/wiki/Dungeon
+room	player	kind of room	-	Stele	-	-	-	choose: a minion gains a level, or Iratus gains experience	1 level	-	iratus-lord-of-the-dead.fandom.com/wiki/Steles
+room	player	kind of room	-	Fountain of Restoration	-	-	-	heals	?	-	steamcommunity.com/sharedfiles/filedetails/?id=1819660479
+room	player	event, floor 1	-	Trapped Miners: dig them out	-	-	-	good: body parts; bad: the squad is hurt	75%: 4 common parts; 25%: life -25%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Trapped Miners: move past	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Trapped Miners: let a Zombie do it	-	-	-	needs a Zombie; body parts for sure	4 common parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Caged Slaves: take the bodies	-	-	-	body parts	6 common parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Caged Slaves: take the souls	-	-	-	building money	32 souls	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Caged Slaves: a Dark Knight speaks to them	-	-	-	needs a Dark Knight; enemies have less life	-25%; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Poisonous Mushrooms: study them	-	-	-	bones; good: mana full; bad: spells cost double	4 bones; 75% / 25%; 1 battle	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Poisonous Mushrooms: poison the weapons	-	-	-	bones; the squad hits harder	4 bones; damage +25%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Poisonous Mushrooms: a Shade poisons their water	-	-	-	needs a Shade; bones; enemies hit weaker	4 bones; damage -33%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Dangerous Hallway: send the minions first	-	-	-	the minion in the front rank dies	1 minion	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Dangerous Hallway: look for a longer way	-	-	-	good: safe; bad: the front minion dies	75% / 25%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Dangerous Hallway: a floating minion crosses	-	-	-	needs a Banshee, Shade, Blood Phantasm, Wraith or Lost Soul; safe	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	The Beast: kill it	-	-	-	good: parts and experience, costs mana; bad: the squad is hurt	50%: 3 parts, experience +100%, mana -25; 50%: life -25%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	The Beast: retreat	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Guarded Stash: attack	-	-	-	fight against 4 Conscripts (2 elite); then choose for all minions for ever: more damage or more life	damage +2 or life +5	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Guarded Stash: retreat	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Guarded Stash: a Banshee scares them off	-	-	-	needs a Banshee; the same reward without a fight	damage +2 or life +5	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Great Chasm: bridge of bones	-	-	-	costs bones	1-4 bones	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Great Chasm: float across	-	-	-	costs mana	mana up to 25	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Great Chasm: risky jump by magic	-	-	-	the squad is hurt	life -25%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Patrol of Living: ambush	-	-	-	fight against 2 Guards and a Miner; experience and points for the numbers of the squad	experience +200%; 3 points each	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Patrol of Living: avoid	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Dwarven Taskmaster: attack	-	-	-	fight against an elite Dwarven Warrior and 3 Miners, Hunkies or Conscripts; then two new minions	2 minions	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Dwarven Taskmaster: retreat	-	-	-	the squad is hurt	life -20%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Dwarven Taskmaster: a Skeleton kills the dwarf	-	-	-	needs a Skeleton; parts and an artefact	5 parts; 1 artefact	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Supplies Cart: ambush	-	-	-	fight against 3 Guards (1 elite) and an elite Taskmaster; then artefacts	2 artefacts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Supplies Cart: retreat	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Maggots Orb Worshippers: kill them	-	-	-	body parts	4 parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Maggots Orb Worshippers: a minion touches the orb	-	-	-	one random minion is badly hurt; an artefact	life -50%; 1 artefact	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Maggots Orb Worshippers: study the orb	-	-	-	costs mana, gives experience	mana -25; experience +150%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Ancient Mural: weave the spell	-	-	-	costs mana; experience or nothing	mana 20; 75%: experience +100%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 1	-	Ancient Mural: ignore	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Alchemists' Laboratory: ambush	-	-	-	fight against 2 Dwarven Warriors and 2 Alchemists; then choose: enemies lose all armour, or bones	3 battles; or 4 bones	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Alchemists' Laboratory: avoid	-	-	-	all Alchemists met later are stronger	life +15; aim +5; damage +2	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Dwarven Tavern: fight	-	-	-	fight against a Warrior, Musketeer, elite Trader, elite Geomancer; then choose: sell the kegs back for weapons, armours and an artefact, or poison them: enemies weaker	2 weapons, 2 armours, 1 artefact; or life and nerve -15%, 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Prisoners' Uprising: a Bride shoots from hiding	-	-	-	needs a Bride of Iratus; parts; enemies have less life	6 parts; -25%; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Prisoners' Uprising: attack the winner	-	-	-	fight against an already hurt Berserker, Trader and Heavy Firethrower; then points for the squad	4 points	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Prisoners' Uprising: ignore	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Abandoned Experiments: study	-	-	-	the squad acts later for a while, all minions aim better for ever	speed -2, 2 battles; aim +8	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Abandoned Experiments: drain the machines	-	-	-	mana	up to 100	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Abandoned Experiments: switch them on blindly	-	-	-	good: the squad is healed fully; bad: nothing	75% / 25%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Mana Wellspring: attack the guards	-	-	-	two fights in a row (golems; then a Geomancer and an Oracle); points, experience and mana	4 points; experience +100%; mana 100	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Mana Wellspring: a Lich drains it	-	-	-	needs a Lich; mana	50	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Mana Wellspring: leave	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Dwarven Crematorium: fight	-	-	-	fight against 2 Berserkers and an elite Heavy Firethrower; parts, and better chance of parts for the floor	4 parts; +25%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Dwarven Crematorium: withdraw	-	-	-	one random minion of the squad dies	1 minion	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Dwarven Factory: face the reinforcements	-	-	-	two fights in a row; one body part of each kind	10 parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Dwarven Factory: a Head Hunter or a Bride of Iratus kills the messenger	-	-	-	needs that minion; one easier fight (Warrior, Hammerer, Oracle) without reinforcements; better parts	10 parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Dwarven Factory: retreat	-	-	-	the squad is hurt	life -25%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Fleeing Carriages: chase recklessly	-	-	-	good: parts and artefacts; bad: the squad is badly hurt	70%: 4 parts, 2 artefacts; 30%: life -50%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Fleeing Carriages: chase carefully	-	-	-	small chance of the same reward, no danger	30%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Fleeing Carriages: a Ghoul hunts them	-	-	-	needs a Ghoul; artefacts for sure, no parts	2 artefacts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Fungal Farms: burn the healing mushrooms	-	-	-	enemies have less life	-20%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Fungal Farms: burn the food mushrooms	-	-	-	enemies have less nerve	-20%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Steam Tank: a Zombie shoots it	-	-	-	needs a Zombie; good parts	3 weapons; 1 armour	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Steam Tank: a Lich uses magic	-	-	-	needs a Lich; good parts	1 weapon; 3 armours	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Steam Tank: a Skeleton ambushes it	-	-	-	needs a Skeleton, which dies; good parts	2 weapons; 2 armours	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Steam Tank: a Mummy curses it	-	-	-	needs a Mummy; common parts	6 parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Steam Tank: fall back	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Magical Inhibitor: attack the device	-	-	-	fight without any spells against an elite Dwarven Warrior and 3 Alchemists; then choose an artefact or mana	1 artefact or mana 100	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Magical Inhibitor: suicide mission	-	-	-	one random minion dies; mana	1 minion; mana 100	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Tribute: ask for an item	-	-	-	parts and an artefact	3 parts; 1 artefact	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Tribute: ask for bodies	-	-	-	parts	5 parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 2	-	Tribute: ask them to spy	-	-	-	the squad acts sooner	speed +1; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Abandoned Armory: keep the armour	-	-	-	good parts	2 rare armours	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Abandoned Armory: minions wear it	-	-	-	all minions hit harder for ever	damage +5%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Holy Weapons Stash: arm the minions	-	-	-	good weapons, but the holy steel makes minions hit weaker for a while	6 weapons; damage -5%; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Holy Weapons Stash: drain the magic	-	-	-	costs mana now; mana after each fight	mana 20; +10 a fight; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Holy Weapons Stash: a Mummy strips the blessing	-	-	-	needs a Mummy; weapons and mana	3 weapons; mana 40	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Crazy Sculptor: buy	-	-	-	one random minion is hurt; artefacts	life -40%; 2 artefacts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Crazy Sculptor: kill him	-	-	-	artefacts or nothing	75%: 2 artefacts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Crazy Sculptor: hire him	-	-	-	an artefact	1	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Negotiations With Mages: fight	-	-	-	fight against an elite Shield Maiden, a Rogue and 2 Swordsmen; minions healed fully (after talking first: mana full)	100%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Negotiations With Mages: pay with mana	-	-	-	all mana is lost	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Negotiations With Mages: pay with an artefact	-	-	-	a random artefact is lost	1	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Negotiations With Mages: pay with knowledge	-	-	-	needs a Lich, which dies	1 minion	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Unhappy Mercenaries: a Vampire speaks	-	-	-	needs a Vampire; enemies have less life and nerve	-15%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Unhappy Mercenaries: a Dark Knight speaks	-	-	-	needs a Dark Knight; enemies have less life	-20%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Unhappy Mercenaries: a Banshee speaks	-	-	-	needs a Banshee; weapons	3 weapons	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Unhappy Mercenaries: kill them	-	-	-	fight against a Barbarian, elite Rogue and 2 Crossbowmen; experience	+200%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Holy Man: attack him	-	-	-	costs mana; fight against 2 Shield Maidens, a Swordsman, an elite Bard; experience and an artefact	mana 50; +150%; 1 artefact	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Holy Man: avoid	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Locked Passage: look for the lever	-	-	-	good: the squad acts sooner; bad: later	70%: speed +1, 3 battles; 30%: speed -2, 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Locked Passage: go on	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Disguised Vampires: show friendship	-	-	-	a Vampire joins; blood	1 minion; 2 blood	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Disguised Vampires: diplomacy	-	-	-	a Vampire joins or this choice closes	50%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Disguised Vampires: starve them out	-	-	-	fight against a Shield Maiden, 2 elite Rogues, a Crossbowman; then a Vampire joins	1 minion	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Disguised Vampires: leave	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Souls of Walled-Up Alive: open the wall	-	-	-	with a Zombie for free; else the squad acts later for a while	speed -2; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Souls of Walled-Up Alive: draw the souls out	-	-	-	pay more mana for a better chance of fewer souls	mana 10: 25% for 75 souls; mana 20: 50% for 50; mana 30: 75% for 25	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Abandoned Torture Chamber: spread the power	-	-	-	the squad hits harder	+15%; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 3	-	Abandoned Torture Chamber: focus the power	-	-	-	one random minion hits and frightens harder for ever	damage +10; fear +10	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Abandoned Magical Equipment: a Dark Knight searches	-	-	-	needs a Dark Knight; armours	4	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Abandoned Magical Equipment: a Lich searches	-	-	-	needs a Lich; stronger spells	spell power +25; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Abandoned Magical Equipment: a Fallen Dhampir searches	-	-	-	needs a Fallen Dhampir; enemies take more	+20%; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Abandoned Magical Equipment: search yourself	-	-	-	a random minion item; the squad acts later	speed -2; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Untamed Mana: absorb it	-	-	-	small price, much mana	mana 10; up to 100	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Untamed Mana: tame it	-	-	-	costs mana; stronger spells	mana 60; spell power +20; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Untamed Mana: walk through	-	-	-	each rank gets its own result: 1 hits harder, 2 is hurt, 3 hits harder, 4 is healed fully	1: +10%, 2 battles; 2: life -25%; 3: +15%, 3 battles; 4: 100%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Summoning Daemons: send a Ghoul	-	-	-	needs a Ghoul; stronger spells and an artefact	spell power +25; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Summoning Daemons: send a Lost Soul	-	-	-	needs a Lost Soul; stronger spells and an artefact	spell power +20; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Summoning Daemons: use your own magic	-	-	-	all mana is lost; much weaker spells	spell power -50; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Tomb of Archmage: raise the bones	-	-	-	costs mana; a Skeleton and parts	mana 25; 4 uncommon parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Tomb of Archmage: raise the will	-	-	-	costs mana; a Wraith and better parts	mana 50; 4 rare parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Tomb of Archmage: raise both	-	-	-	costs mana; a Lich and the best parts	mana 75; 4 legendary parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Tomb of Archmage: leave	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Discarded Bodies: raise them	-	-	-	good: 2 Zombies and rare parts; bad: fight against 3 Failed Experiments, then parts	50% / 50%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Discarded Bodies: cut them up	-	-	-	parts for sure	2 blood and flesh	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Caged Wizards: a Blood Phantasm bends their minds	-	-	-	needs a Blood Phantasm; enemies have less life and nerve	-20%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Caged Wizards: free them	-	-	-	fight against 4 Mad Mages (2 elite); parts, the squad hits harder	5 parts; +20%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Caged Wizards: leave them	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Hidden Research Outpost: attack	-	-	-	fight against a Golden Golem, Sorceress, elite Warden, elite Conjuress; then choose 2 Infested minions or experience	2 minions or +150%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Hidden Research Outpost: avoid	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Elemental Trials: fire	-	-	-	fight an elite Blade Mistress; the squad hits harder	+25%; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Elemental Trials: earth	-	-	-	fight an elite Shadow Elf; the squad takes less	-15%; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Elemental Trials: air	-	-	-	fight an elite Storm Caller; the squad acts sooner	speed +5; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Elemental Trials: water	-	-	-	fight an elite Conjuress; the squad aims and dodges better	+15 each; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 4	-	Elemental Trials: go on	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Library of the Order: look for magic books	-	-	-	experience and points for the squad, or mana	50%: +100%, 6 points; 50%: mana up to 100	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Library of the Order: study the castle plans	-	-	-	all minions act sooner for ever	speed +2	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Library of the Order: grab any book	-	-	-	an artefact or nothing	50%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Magister's Secrets: his plans	-	-	-	the Grand Magister boss acts last	speed 0	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Magister's Secrets: the man himself	-	-	-	the Grand Magister boss loses all blocks and wards	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Magister's Secrets: his fighting	-	-	-	the Grand Magister boss hits weaker	-20%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Dwarven Remnants: a Blood Phantasm calms them	-	-	-	needs a Blood Phantasm; good parts	2 armours, 2 weapons, 4 blood	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Dwarven Remnants: sneak away	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Dwarven Remnants: fight	-	-	-	fight against 2 elite Hammerers, an elite Musketeer, an elite Geomancer; only usual loot	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Sacrificial Organs: a Lich plays	-	-	-	the Lich dies; experience	+200%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Sacrificial Organs: a Banshee plays	-	-	-	the Banshee dies; enemies have less nerve	-25%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Sacrificial Organs: a Skeleton plays	-	-	-	the Skeleton dies; two random minions come	2 minions	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Sacrificial Organs: a Dark Knight plays	-	-	-	the Dark Knight dies; minions take less	-20%; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Sacrificial Organs: ignore	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Stone Guardians: fight	-	-	-	fight against an elite Stone Golem, 2 elite Gargoyles, a Light Elemental; then choose: squad healed fully, or mana	100% or mana up to 100	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Forbidden Blood Magic: bind his power	-	-	-	minions heal by hitting	20% of damage; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Forbidden Blood Magic: fight him	-	-	-	fight against 2 Knights, a Standard Bearer, an elite Inquisitor; the same reward	20% of damage; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Sabotage Food: a Black Widow poisons it	-	-	-	needs a Black Widow; enemies have less life	-20%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Sabotage Food: a Lost Soul curses it	-	-	-	needs a Lost Soul; enemies have less nerve	-20%; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Sabotage Food: do it yourself	-	-	-	fight against an elite Knight, elite Mercenary Captain, Paladin, Standard Bearer; both rewards	-20% life and nerve; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Sabotage Food: retreat	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Mastering Dark Arts: secrets of rust	-	-	-	costs mana; enemies lose all armour	mana 40; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Mastering Dark Arts: secrets of corruption	-	-	-	costs mana; enemies lose all magic armour	mana 40; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 5	-	Mastering Dark Arts: leave	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Brewing Storm: strengthen by spell	-	-	-	costs mana; safe	mana 25	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Brewing Storm: use ectoplasm	-	-	-	costs body parts; safe	1-5 ectoplasm	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Brewing Storm: march through	-	-	-	minions are hurt but act sooner	life -25%; speed +3; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Buried Bodies: dig by force	-	-	-	parts; the squad acts much later	4 parts; speed -5; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Buried Bodies: risk the troops	-	-	-	fight against an elite Hoplite, elite Monk, Adept, Plague Doctor; parts	8 parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Buried Bodies: ignore	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Dark Ritual: power	-	-	-	points for the squad for ever	6 points	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Dark Ritual: dread	-	-	-	the squad frightens more for ever	fear +6	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Dark Ritual: savagery	-	-	-	the squad hits harder for ever	damage +6	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Feral Ghoul: attack the risen	-	-	-	fight against 2 elite Vikings, a Justice, an Adept; Ghouls better for ever, other minions half as much for a while	life +10; aim +8; damage +4; others 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Feral Ghoul: steal from the lair	-	-	-	good: many parts; bad: fight against 2 elite Hoplites and an Amazon for nothing	50%: 12 parts	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Feral Ghoul: retreat	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Mad Necromancer: talk	-	-	-	much experience or one skull	50%: +500%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Mad Necromancer: cut him up	-	-	-	the best parts	1 legendary bones; 1 legendary skull	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Mad Necromancer: feed him to the minions	-	-	-	all minions have more life	+15; 2 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Overwhelming Ire: give in	-	-	-	fight against 2 elite Monks, a Plague Doctor, a Healer; rage at the start of battles	rage +50; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Overwhelming Ire: resist	-	-	-	less rage at the start of battles	rage -50; 3 battles	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Grave Robbers: open the crypt	-	-	-	two fights in a row (Justice, Amazon, Ronin; then Hoplite, Justice, Viking, Healer); an artefact	1	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Grave Robbers: leave	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Cemetery Offerings: take them	-	-	-	statues wake: fight 4 elite Gargoyles for one part of each kind, or run and the squad is hurt	10 parts; life -25%	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+room	player	event, floor 6	-	Cemetery Offerings: leave	-	-	-	nothing	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3341178369
+town	player	-	-	Chamber of Iratus	-	-	-	the main room: squads are put together, talents chosen, artefacts worn, body parts turned into others, map opened	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Chamber_of_Iratus
+town	player	-	-	Graveyard	-	-	-	yard with eight buildings; each is built and widened by giving up one certain minion and souls; minions placed there work after each won battle, not after quest battles	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Graveyard
+town	player	-	-	Mortuary	-	-	-	heals the minions placed in it after a won battle; open from the start; widened by giving up a Wraith, a Blood Phantasm, a Black Widow (easiest level: Ghoul)	life 100% on the easiest level; souls 50, 100, 200; 4 places	-	iratus-lord-of-the-dead.fandom.com/wiki/Mortuary
+town	player	-	-	Abode of Wrath	-	-	-	each minion in it gives rage at the start of a battle; built with a Dark Knight; widened with a Head Hunter, a Blood Phantasm, a Lost Soul	rage 20 each on the easiest level; souls 25, 50, 100, 200	-	iratus-lord-of-the-dead.fandom.com/wiki/Abode_of_Wrath
+town	player	-	-	Arena	-	-	-	minions in it learn after each won battle; built with a Skeleton; widened with a Bride of Iratus, a Head Hunter, a Fallen Dhampir	experience 10 + 45% of the level on the easiest level; souls 25, 50, 75, 100	-	iratus-lord-of-the-dead.fandom.com/wiki/Arena
+town	player	-	-	Dead Lake	-	-	-	each minion in it may find a random item after a won battle; built with a Banshee; widened with a Mummy, a Shade, a Lost Soul	11% each on the easiest level; souls 25, 50, 100, 200	-	iratus-lord-of-the-dead.fandom.com/wiki/Dead_Lake
+town	player	-	-	Excavation	-	-	-	each minion in it may find a body part after a won battle; built with a Skeleton; widened with a Zombie, a Bone Golem, a Ghoul	50% each on the easiest level; souls 25, 50, 100, 200	-	iratus-lord-of-the-dead.fandom.com/wiki/Excavation
+town	player	-	-	Iratus Statue	-	-	-	each minion in it gives mana after a won battle; built with a Bride of Iratus; widened with a Lich, a Vampire, a Fallen Dhampir	mana 10 each on the easiest level; souls 25, 50, 100, 200	-	iratus-lord-of-the-dead.fandom.com/wiki/Iratus_Statue
+town	player	-	-	Library	-	-	-	each minion in it teaches Iratus after a won battle; built with a Dark Knight; widened with a Lich, an Unfrozen (easiest level: Bone Golem), a Vampire	experience 40 + 8% of the level each on the easiest level; souls 25, 50, 75, 100	-	iratus-lord-of-the-dead.fandom.com/wiki/Library
+town	player	-	-	Obelisk	-	-	-	each minion in it brings souls (building money) after a won battle; built with a Wraith; widened with a Banshee, a Mummy, a Shade	souls 4-6 each on the easiest level; cost 25, 50, 75, 100	-	iratus-lord-of-the-dead.fandom.com/wiki/Obelisk
+town	player	-	-	Alchemy: Distillation	-	-	-	body parts are boiled down to heal the minions	-	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+town	player	-	-	Alchemy: Calcination	-	-	-	body parts are burnt for mana	-	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+town	player	-	-	Alchemy: Transmutation	-	-	-	body parts are turned into other or better parts	-	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+town	player	-	-	Alchemy: making items	-	-	-	three common body parts make one simple minion item; ten kinds	3 parts	-	iratus-lord-of-the-dead.fandom.com/wiki/Items
+town	player	-	-	Alchemy: potions	-	-	-	with the DLC three parts and a flask make a potion; recipes must be found by trying and stay known for later games; better parts make it stronger	29 recipes	-	steamcommunity.com/sharedfiles/filedetails/?id=2577310999
+town	player	-	-	Dismissing	-	-	-	a minion can be sent away; nothing comes back for it	-	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Squads	-	-	-	four minions against up to four enemies, in two lines of ranks; four squads of four can be kept ready and exchanged between battles	4 ranks; 16 places	-	iratus-lord-of-the-dead.fandom.com/wiki/Battle_Formations
+run	any	-	-	Order of acting	-	-	-	each round everyone acts once, the fastest first; speed plus a small random number rolled each round; changes of speed count at once	speed + 0-2	-	iratus-lord-of-the-dead.fandom.com/wiki/Initiative
+run	any	-	-	Waiting	-	-	-	a minion may wait: it acts at the end of the round, the waiting ones in reversed order, slower before faster	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Initiative
+run	any	-	-	Ranks	-	-	-	each ability works only from certain ranks and reaches certain ranks; many abilities change ranks	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Battle_Formations
+run	any	-	-	Hitting	-	-	-	chance to hit is aim minus the target's dodge; aim over 100 beats dodge	aim 25-200; dodge 0-100	-	iratus-lord-of-the-dead.fandom.com/wiki/Accuracy
+run	any	-	-	Critical hit	-	-	-	luck is the chance; does more damage; negative luck of the target is added to the attacker's; also frightens every enemy a little; block and ward stop it	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2670135470
+run	any	-	-	Kinds of damage	-	-	-	plain (armour and block help), magic (magic armour and ward help), fright (takes nerve, only ward helps), true (nothing helps)	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Damage_Types
+run	any	-	-	Dying	-	-	-	a minion without life is gone for good; there are no bodies in the way	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Vigor
+run	any	-	-	Lost squad	-	-	-	if the whole squad dies, some body parts, brains and artefacts are saved; the game is lost when no minions and no parts are left	-	-	saveorquit.com/2020/07/14/review-iratus-lord-of-the-dead
+run	any	-	-	Tactical retreat	-	-	-	the squad leaves at the start of each minion's next turn, takes more until then, goes back one step on the map; damage stays; bosses are whole again; a quest fails	taken +50%	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Nerve	-	-	-	enemies have a second bar; frightening lowers it; when low they must pass tests: go insane, be inspired or flee	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Sanity
+run	any	-	-	No nerve left	-	-	-	inspired enemies get all of it back; otherwise each fright may kill at once	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2670135470
+run	any	-	-	Rage	-	-	-	grows in battle, faster from being hurt than from hitting; pays for the strongest ability of each minion	2 per target hit; up to 100	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+run	any	-	-	Mana	-	-	-	pays for the leader's spells; stays between battles; comes back a little after wins, by burning body parts, buildings and events	-	-	saveorquit.com/2020/07/14/review-iratus-lord-of-the-dead
+run	any	-	-	The leader's spells	-	-	-	Iratus stands outside the ranks and casts between his minions' actions; spell power makes spells stronger or cheaper	spell power +1 a level	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Potions in battle	-	-	-	used like a spell	1 a round; hold at most 6	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Bosses	-	-	-	one at the end of each floor; most call new helpers; use nearly all ranks; cannot be stunned, put to sleep, go insane or flee; damage by share of life is smaller; helpers fall when the boss dies	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Enemies
+run	any	-	-	Elite enemies	-	-	-	nearly every enemy has a stronger form with better numbers and sometimes a stronger ability	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Enemies
+run	any	-	-	Rare enemies	-	-	-	some strong enemies (Headsman, Trader, Bard, Dhampir) never come twice in one battle	1	-	iratus-lord-of-the-dead.fandom.com/wiki/Enemies
+run	any	-	-	Huge enemies	-	-	-	DLC: fill two neighbouring ranks and cannot be moved	size 2	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Enemies' last deed	-	-	-	DLC cemetery: every enemy there does something when it dies that helps its friends or harms the minions	-	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Two bosses	-	-	-	DLC: floors 1-4 each have two possible bosses, picked at random after the first game	-	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Building minions	-	-	-	each minion is made from four body parts of certain kinds; ten kinds of part; common, uncommon, rare, legendary	better parts give 2, 6 or 14 points for numbers	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Bettering a part	-	-	-	DLC: souls raise the quality of a part already in a minion	souls 20, 40, 80	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Minion levels	-	-	-	each level gives points for numbers, every third level a choice that improves an ability; the strongest ability can be improved from level 15	2 points; level 15	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Brain	-	-	-	a special part that raises a minion at once to a level printed on it	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Brain
+run	any	-	-	Minion items	-	-	-	a minion can wear two different items; they cannot be taken off, only lost by putting another	2 places	-	iratus-lord-of-the-dead.fandom.com/wiki/Items
+run	any	-	-	Artefacts	-	-	-	the leader wears armour, ring, amulet, weapon and one thing that is used up in the battle; free to change	5 places	-	iratus-lord-of-the-dead.fandom.com/wiki/Artifacts
+run	any	-	-	Talents	-	-	-	one point for each level of the leader, spent in four trees with four tiers; higher tiers cost more and need the ones before	cost 1, 2, 3, 4	-	iratus-lord-of-the-dead.fandom.com/wiki/Talents
+run	any	-	-	The way	-	-	-	map of rooms with branching ways; no turning back; the enemies in neighbouring rooms are shown	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Dungeon
+run	any	-	-	Floors	-	-	-	six floors: Mines, Dwarf Tunnels, Mercenary Barracks, Catacombs, Cathedral and with the DLC Cemetery	5, with DLC 6	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+run	any	-	-	Difficulty	-	-	-	Cakewalk, More Pain!, Good Always Wins, then Eternal Harvest: enemies get better numbers, bosses better abilities, buildings give less	3 levels + 5 harvests	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Checkpoints	-	-	-	on the two easier levels a lost game may go on from the first battle of the floor	-	-	store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=807120
+run	any	-	-	Unlocking minions	-	-	-	new kinds of minion are opened by deeds: 75 kills for Lich, 100 insane enemies for Shade, ... and stay open	-	-	steamah.com/iratus-lord-of-the-dead-100-achievements-guide
+run	any	-	-	Catching a vampire	-	-	-	curse an enemy with Blood Curse and let it flee; after the win you get a vampire	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+run	any	-	-	Catching a dhampir	-	-	-	leave the Dhampir as the last enemy and take nerve from her: she joins after the battle	level 1	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+run	any	-	-	Souls	-	-	-	money for buildings: from wins, the Obelisk and soulsprings	-	-	iratus-lord-of-the-dead.fandom.com/wiki/Diggers'_Souls

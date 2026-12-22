@@ -21,6 +21,7 @@
 # source: https://steamcommunity.com/app/1666250/discussions/0/3376033517948618786
 # source: https://steamcommunity.com/app/1666250/discussions/0/3376033517950911680
 # source: https://steamcommunity.com/app/1666250/reviews
+# source: https://stratege.ru/ps5/games/circus_electrique/article/116547
 # source: https://thegamer.com/circus-electrique-beginner-tips-tricks-advice
 # source: https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/CircusElectrique
 # source: https://zenstudios.com/games/circus-electrique
@@ -29,9 +30,9 @@
 # missing: full skill tooltips (ranks, numbers) of most skills, no written source gives them; only pictures of the game show them
 kind	side	group	who	name	from	on	targets	does	numbers	tags	source
 character	player	-	Strongman	Strongman	-	-	-	front fighter with the heaviest hits, not early in the turn order; best in rank 2 or 3	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
-character	player	-	Clown	Clown	-	-	-	support: heals friends, raises their devotion, taunts; best in rank 2 or 3	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Clown	Clown	-	-	-	support: heals friends, raises their devotion, taunts; best in rank 2 or 3	life 87	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Escape Artist	Escape Artist	-	-	-	front guard with chains and locks who shields those behind her and disables enemies; best in rank 1	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
-character	player	-	Fire Blower	Fire Blower	-	-	-	fragile fire damage from the back, also hurts devotion; best in rank 4, rank 3 in smog	life 72 at level 3	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+character	player	-	Fire Blower	Fire Blower	-	-	-	fragile fire damage from the back, also hurts devotion; best in rank 4, rank 3 in smog	life 60 (72 at level 3)	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Illusionist	Illusionist	-	-	-	electric damage, steals good effects, swaps places; best in rank 4, rank 3 in smog	life 106 at level 3	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Snake Charmer	Snake Charmer	-	-	-	hurts enemy devotion, raises friends' devotion, poison; best in rank 4	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Fakir	Fakir	-	-	-	healer who hurts himself for strong effects; best in rank 3	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
@@ -43,7 +44,7 @@ character	player	-	Human Cannonball	Human Cannonball	-	-	-	fights from stances, 
 character	player	-	Juggler	Juggler	-	-	-	throws pins, gains from good effects on herself; best in rank 3	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Robot Bear	Robot Bear	-	-	-	front guard who takes damage for those behind; best in rank 1	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 character	player	-	Balancer	Balancer	-	-	-	stuns many at once and shoots from the back; acts early; rank 2 for the stun, 3 for shooting	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
-character	enemy	Vicious	Bobby	Bobby	-	-	-	policeman on one wheel (kind seen: Constable); four come when a night fight is too loud	life 96 at level 3	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+character	enemy	Vicious	Bobby	Bobby	-	-	-	policeman on one wheel (kind seen: Constable); four come when a night fight is too loud	life 32 (96 at level 3)	-	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
 character	enemy	Vicious	Mime	Mime	-	-	-	attacks with robot arms	?	-	tvtropes.org/pmwiki/pmwiki.php/VideoGame/CircusElectrique
 character	enemy	Vicious	Posh Girl	Posh Girl	-	-	-	carries a parasol that is a strong shield (also called Posh Woman)	?	-	tvtropes.org/pmwiki/pmwiki.php/VideoGame/CircusElectrique
 character	enemy	Vicious	Sailor	Sailor	-	-	-	British sailor gone bad	?	-	zenstudios.com/games/circus-electrique
@@ -71,7 +72,7 @@ ability	player	-	Strongman	Boomerang	?	?	?	thrown hit that can strike several ti
 ability	player	-	Strongman	Weight Throw	?	?	?	thrown hit; works from rank 3	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Strongman	Ground Shatter	?	enemy:1234	all	stomp that hurts the devotion of all enemies	-	fear many	thegamer.com/circus-electrique-beginner-tips-tricks-advice
 ability	player	-	Strongman	Show Off	?	self	-	moves the user back to the front; cannot be used from the last rank	-	step_forward rank_condition	steamcommunity.com/app/1666250/discussions/0/3376033517948618786
-ability	player	-	Clown	Ball Throw	1234	enemy:1234	one	water hit that also harms devotion	-	hit fear	nintendoworldreport.com/review/61480/circus-electrique-switch-review
+ability	player	-	Clown	Ball Throw	1234	enemy:1234	one	water hit that also harms devotion and may push the target to the last rank	damage 9-12; devotion -5%; push 60%	hit fear push	stratege.ru/ps5/games/circus_electrique/article/116547
 ability	player	-	Clown	Hammer Hit	12	enemy:12	one	hit	-	hit	nintendoworldreport.com/review/61480/circus-electrique-switch-review
 ability	player	-	Clown	Mock Throw	?	?	?	hit that can break a stance or a charge	-	hit break_defence	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Clown	Trumpet Boost	?	ally:?	?	friend hits more surely and gains devotion for a while	1 turn	strengthen calm	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
@@ -88,7 +89,7 @@ ability	player	-	Fire Blower	Fire Ring	34	enemy:23	one	fire hit that leaves a tr
 ability	player	-	Fire Blower	Fire Blow	?	enemy:1234	all	fire hit on all enemies. Better: breaks stances	-	hit many break_defence	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Fire Blower	Fire Throw	?	?	?	thrown fire hit	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Fire Blower	Fire Whirl	?	?	?	fire attack	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
-ability	player	-	Fire Blower	Fire Whip	?	?	?	fire attack that burns over time (helped by smog)	-	hit burn	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
+ability	player	-	Fire Blower	Fire Whip	34	enemy:12	one	fire hit that may burn over time	damage 19-22; burn 30%, 7-8 for 1 turn	hit burn	stratege.ru/ps5/games/circus_electrique/article/116547
 ability	player	-	Fire Blower	Purging Fire	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Illusionist	The Saw	34	enemy:12	one	electric hit with a small chance to throw the target to a random rank	level 3: damage 30-35; move 15%	hit shuffle	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
 ability	player	-	Illusionist	The Apparition	?	enemy:?	?	hit on many enemies. Better: strikes two or three times at about level 3-4	-	hit many	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
@@ -284,7 +285,7 @@ room	any	map node	-	? node	-	-	-	unknown meeting with choices; choices with a bo
 room	any	map node	-	Medical station	-	-	-	heals hurt performers	-	-	3dnews.ru/1074115/circus-electrique-review
 room	any	map node	-	Travelling fair	-	-	-	gives experience or raises devotion	-	-	3dnews.ru/1074115/circus-electrique-review
 room	any	map node	-	Street vendor	-	-	-	sells good effects for the way	-	-	3dnews.ru/1074115/circus-electrique-review
-room	any	mini-game	-	Circus Enthusiasts	-	-	-	pick a performer, spin a wheel, reach the wanted number with an attribute: fame, experience or materials	-	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
+room	any	mini-game	-	Circus Enthusiasts	-	-	-	pick a performer, spin a wheel: his show value plus the wheel must beat the wanted number; then take the materials, experience and fame or risk them on another spin	wheel -1 to 4	-	stratege.ru/ps5/games/circus_electrique/article/116547
 room	any	mini-game	-	Coin toss	-	-	-	throw a coin closest to win money	-	-	3dnews.ru/1074115/circus-electrique-review
 room	any	mini-game	-	Shell game	-	-	-	winning opens a hidden way with more loot and fights	-	-	3dnews.ru/1074115/circus-electrique-review
 room	any	mini-game	-	Charity	-	-	-	serve food quickly; gives devotion	-	-	steamcommunity.com/app/1666250/discussions/0/3368152931576943495
