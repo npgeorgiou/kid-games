@@ -117,6 +117,9 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - Stephanites and Ichnelates, two jackals at the court of the lion: Symeon Seth put their tales into Greek under Alexios Komnenos (11th century); they include the lion and the bull and the trial of Ichnelates. [89, search]
 - Psellos, 11th century, has six kinds of demons: fiery, of the air, of the earth, of the water, under the earth, and the haters of light. What each kind does to people was not found. [90, search]
 - Poor Prodromos, 12th century: in the first poem his wife shuts him out hungry, and he gets back into his own house dressed as a beggar. [91, search]
+- Named Kallikantzaroi: Mandrakoukos, their chief; Malaganas, who tricks children out of their sweets; Malaperdas, who dirties the food as it cooks; Kolovelonis, Stravolaimis, Kopsomesitis (names only). They come in by chimneys and cracks, foul grain and food, put out fires. [92, search]
+- Kallo at the mill (also Malamo, Maro): the goblins want to eat her at midnight; she sends them for a dress, a coat, a comb, one thing after another, until dawn drives them off, and goes home with it all. Her greedy sister tries it and is scratched. [93, search]
+- Spanos, the beardless one, a man of folk tales; in a Cypriot one he faces forty drakoi and frightens them by digging a ditch from their river. [94, search]
 - Aesop, a slave from Phrygia, ugly and at first without speech, outwits his master the philosopher Xanthos and wins his freedom; the monk Planudes wrote his Life again about 1300. [86, search]
 - Theodora, daughter of a bear-keeper of the Hippodrome, actress and mime, then empress; stood firm in the Nika riot; had spies in the city. [87, search]
 - Nasreddin Hodja, trickster and wise man, 13th century, Akshehir in Seljuk Anatolia; the Greeks tell his stories too. [88, search]
@@ -220,3 +223,6 @@ Mostly written down later than the period, by travellers and folklorists of the 
 89. books.uu.se, Kalila wa-Dimna and Stephanites kai Ichnelates; Dumbarton Oaks Medieval Library 73
 90. dialognaporoge.blogspot.com, De daemonibus 3; Wikipedia, Classification of demons
 91. Cambridge core 3F1E5737, the first Ptochoprodromic poem
+92. tovima.gr 24-12-2025, Kalikantzaroi; parapolitika.gr 290169 (names)
+93. Wikipedia, Kallo and the Goblins; acikders.ankara.edu.tr 135092
+94. ibby-europe.org/node/81, Spanos and the forty dragons
