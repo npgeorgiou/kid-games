@@ -412,3 +412,14 @@ br Grave Robber / Shovel Bash 123>e123: weaker hit that stuns (loses its next tu
 br Grave Robber / Riposte 1234>e1234: the hit back: weaker hit through all armour | damage -40%; accuracy 85; crit +6%; +100% armour piercing
 br Grave Robber / Critical bonus passive: after a critical hit the user dodges more | +10 dodge
 
+$ show wa:Krzysztof
+wa Krzysztof character: Soldier. High life and accuracy, hits back at whoever attacks a neighbour; ranks 3 or 4. Uses heavy weapons and rifles | life 65; accuracy 10%; critical 5%; dodge 10%; armour 9%; resists bleed 30%, burn 30%, blind 20%, pin 20%; checks: toughness +3, constitution +1
+wa Krzysztof / Contemplation 1234>self: user hits harder; user pierces armour better; user is harder to pin | 1 stamina
+wa Krzysztof / Feigned Activity 23>rank:1234: makes a barricade draw the enemies' fire | 2 stamina
+wa Krzysztof / Retaliation 34>self: for a while he fires back at infantry that targets him or a neighbour | 12 long ammo; 3 stamina
+wa Krzysztof / Blow for Blow 34>self: for a while he fires back at vehicles and heavy guns that target him or a neighbour | 7 heavy ammo; 3 stamina
+wa Krzysztof / Fall Back 1234>self: user is missed more; user steps back 1 | 2 stamina
+wa Krzysztof / Strike 1234>e1234: hits | damage 3-5; 1 stamina
+wa Krzysztof / Eliminator passive: hits plain infantry 25% harder
+wa Krzysztof / Equanimity passive: 15% more dodge for each hit he takes; using an ability resets it
+
