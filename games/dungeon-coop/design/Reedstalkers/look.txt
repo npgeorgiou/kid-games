@@ -965,3 +965,11 @@ dd2 Fallen Templar / Flashing Blade 1234>e12*: only with a Drummer order: hits b
 dd2 Fallen Templar / Riposte 1234>e1234: hits back at whoever hit it; may push back 1; target bleeds more easily | damage 6-9; crit 5%; push 1 (66%); bleed resistance -20%
 dd2 Fallen Templar / Death's Door passive: near death it does not grow weaker but hits harder and acts sooner; more so after each deadly hit it survives | +50% damage; speed +5; then +30% damage and speed +2 each
 
+$ show dd2:Bishop
+dd2 Bishop character: priest that saves up blessings to strip heroes of good states and raise dead soldiers | life 22; speed 2; size 1; resist bleed 30%, blight 30%, burn 20%, stun 20%, move 20%, debuff 30%
+dd2 Bishop / Smite 34>e34: hit from the back on the heroes at the back; causes stress | damage 3-7; crit 10%; stress 1
+dd2 Bishop / Strike 12>e12: weak hit when standing in front | damage 3-4; crit 5%
+dd2 Bishop / Penance 234>self: only when it has no blessing: gives itself 2 or 3 blessings | 2 Benediction, +1 (50%)
+dd2 Bishop / Purge the Unworthy 234>e123: spends 1 blessing: hit that cannot be dodged, removes good states, causes stress, and keeps the target from dodging | damage 4-6; crit 15%; stress 2; no dodge 2 rounds; cooldown 1
+dd2 Bishop / Serve Once More 1234>a1234: spends 2 blessings: brings a dead Foot Soldier, Arbalist, Knight or Drummer back from its body, already near death; not the champions | cooldown 1
+
