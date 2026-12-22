@@ -90,24 +90,22 @@ enemy Winged demon: Ascendants, riser, life 11, alert 9
   Rise Again: 1234 > me: heal 4, strong 2 2, soon 2
   Claws: 1234 > foe 12: hit 5
 
-hero Digenes: Collision, life 30, alert 10
-  throw: 1 > foe 12: push 3, hit 5
-  leap: 2 > foe 123: me forward 1, hit 7
-  drag: 12 > foe 34: pull 3, soft 2 2
-enemy Shover: Collision, shover, life 14, alert 8
-  belly: 12 > foe 1: push 1, stun
-enemy Pouncer: Collision, pouncer, life 14, alert 5
-  flop: 34 > foe 12: me forward 2, hit 4, root 1
-  fist: 12 > foe 12: hit 4
-enemy Boulder thrower: Collision, thrower, life 13, alert 6
-  boulder: 34 > foe 12: push 1, doom 5 1
-  roll back: 12 > me: back 2, block 4
-enemy Stomper: Collision, stomper, life 13, alert 3
-  stomp: 12 > foes: hit 1, soft 1 2
-  elbow: 1 > foe 12: hit 5
-enemy Host: Collision, swapper, life 15, alert 10
-  my turn: 1234 > friend 1234: trade, strong 2 2
-  slap: 1 > foe 1: hit 4, me back 3, push 1
+hero Digenes: Collision, life 26, alert 10
+  Over the Edge: 1 > foe 1: push 3, hit 5, me strong 2 2
+  Leap: 2 > foe 234: me forward 1, hit 5
+  Come Here: 12 > foe 34: pull 3, hit 4
+enemy Shover: Collision, stunner, life 12, alert 6
+  Belly Bump: 12 > foe 12: hit 1, push 1, stun
+enemy Pouncer: Collision, charger, life 14, alert 4
+  Running Flop: 123 > foe 1: me forward 1, push 1, hit 5
+enemy Host: Collision, puller, life 9, alert 12
+  Come to Dinner: 1234 > foe 12: pull 1, soft 3 2, me forward 1
+enemy Boulder thrower: Collision, weakener, life 7, alert 11
+  Bolas of Stone: 34 > foe 12: hit 1, push 1, weak 2 2
+  Elbow and Away: 12 > foe 1: hit 1, push 1, late 2, me back 2
+enemy Stomper: Collision, gatherer, life 14, alert 8
+  Run Up: 34 > me: forward 2, strong 8 3
+  Shoulder: 12 > foe 1: push 1, hit 5
 
 hero Beauty: Thieves, life 22, alert 15
   snatch: 12 > foe 1234: steal, hit 4
