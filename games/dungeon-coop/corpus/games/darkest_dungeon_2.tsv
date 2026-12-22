@@ -10,15 +10,31 @@
 # source: darkestdungeon.wiki.gg/wiki/Altar_of_Hope/The_Living_City
 # source: darkestdungeon.wiki.gg/wiki/Altar_of_Hope/The_Timeless_Wood
 # source: darkestdungeon.wiki.gg/wiki/Altar_of_Hope/The_Working_Fields
+# source: darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+# source: darkestdungeon.wiki.gg/wiki/Bishop
+# source: darkestdungeon.wiki.gg/wiki/Bullseye_Barrett
+# source: darkestdungeon.wiki.gg/wiki/Cabin_Boy
 # source: darkestdungeon.wiki.gg/wiki/Candles_of_Hope
 # source: darkestdungeon.wiki.gg/wiki/Chirurgeon%27s_Table
 # source: darkestdungeon.wiki.gg/wiki/Combat_Items
 # source: darkestdungeon.wiki.gg/wiki/Combat_Mechanics_(Darkest_Dungeon_II)
 # source: darkestdungeon.wiki.gg/wiki/Confessions
+# source: darkestdungeon.wiki.gg/wiki/Corpse_(Darkest_Dungeon_II)
 # source: darkestdungeon.wiki.gg/wiki/Creature_Den
+# source: darkestdungeon.wiki.gg/wiki/Cultists_(Darkest_Dungeon_II)
+# source: darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+# source: darkestdungeon.wiki.gg/wiki/Custode
 # source: darkestdungeon.wiki.gg/wiki/Death%27s_Door_(Darkest_Dungeon_II)
+# source: darkestdungeon.wiki.gg/wiki/Dedicant
 # source: darkestdungeon.wiki.gg/wiki/Diseases_(Darkest_Dungeon_II)
+# source: darkestdungeon.wiki.gg/wiki/Dreaming_General
+# source: darkestdungeon.wiki.gg/wiki/Duelist_(Darkest_Dungeon_II)
+# source: darkestdungeon.wiki.gg/wiki/Flagellant_(Darkest_Dungeon_II)
+# source: darkestdungeon.wiki.gg/wiki/Hateful_Virago_(Darkest_Dungeon_II)
+# source: darkestdungeon.wiki.gg/wiki/Hellion_(Darkest_Dungeon_II)
 # source: darkestdungeon.wiki.gg/wiki/Hero_Goals
+# source: darkestdungeon.wiki.gg/wiki/Heroes_(Darkest_Dungeon_II)
+# source: darkestdungeon.wiki.gg/wiki/Hunger_of_the_Beast_Clan
 # source: darkestdungeon.wiki.gg/wiki/Inn
 # source: darkestdungeon.wiki.gg/wiki/Inn_Items
 # source: darkestdungeon.wiki.gg/wiki/Items_(Darkest_Dungeon_II)
@@ -29,23 +45,28 @@
 # source: darkestdungeon.wiki.gg/wiki/Kingdoms/Fatigue
 # source: darkestdungeon.wiki.gg/wiki/Kingdoms/Inns_and_Camps
 # source: darkestdungeon.wiki.gg/wiki/Lair
+# source: darkestdungeon.wiki.gg/wiki/Leviathan
 # source: darkestdungeon.wiki.gg/wiki/Loathing
 # source: darkestdungeon.wiki.gg/wiki/Locations_(Darkest_Dungeon_II)
 # source: darkestdungeon.wiki.gg/wiki/Oasis
 # source: darkestdungeon.wiki.gg/wiki/Oblivion%27s_Ingress
 # source: darkestdungeon.wiki.gg/wiki/Oblivion%27s_Rampart
+# source: darkestdungeon.wiki.gg/wiki/Occultist_(Darkest_Dungeon_II)
 # source: darkestdungeon.wiki.gg/wiki/Pets
 # source: darkestdungeon.wiki.gg/wiki/Region_Goals
 # source: darkestdungeon.wiki.gg/wiki/Relationships
 # source: darkestdungeon.wiki.gg/wiki/Repair_Battle
 # source: darkestdungeon.wiki.gg/wiki/Resistance_Encounter
 # source: darkestdungeon.wiki.gg/wiki/Road_Battle
+# source: darkestdungeon.wiki.gg/wiki/Runaway_(Darkest_Dungeon_II)
 # source: darkestdungeon.wiki.gg/wiki/Scouting_(Darkest_Dungeon_II)
+# source: darkestdungeon.wiki.gg/wiki/Secrets_of_the_Coven
 # source: darkestdungeon.wiki.gg/wiki/Shrine_of_Reflection
 # source: darkestdungeon.wiki.gg/wiki/Stagecoach_(Darkest_Dungeon_II)
 # source: darkestdungeon.wiki.gg/wiki/Stagecoach_Items
 # source: darkestdungeon.wiki.gg/wiki/Stress_(Darkest_Dungeon_II)
 # source: darkestdungeon.wiki.gg/wiki/The_Academic%27s_Cache
+# source: darkestdungeon.wiki.gg/wiki/The_Beast_Clan
 # source: darkestdungeon.wiki.gg/wiki/The_Catacombs
 # source: darkestdungeon.wiki.gg/wiki/The_Crossroads
 # source: darkestdungeon.wiki.gg/wiki/The_Desperate_Few
@@ -62,10 +83,25 @@
 # source: darkestdungeon.wiki.gg/wiki/The_Valley
 # source: darkestdungeon.wiki.gg/wiki/Tokens
 # source: darkestdungeon.wiki.gg/wiki/Trinkets_(Darkest_Dungeon_II)
+# source: darkestdungeon.wiki.gg/wiki/Vestal_(Darkest_Dungeon_II)
 # source: darkestdungeon.wiki.gg/wiki/Watchtower
 # have: enemies ? of ?
 # have: heroes 11 of 15, https://darkestdungeon.wiki.gg/wiki/Heroes_(Darkest_Dungeon_II)
+# have: tokens, states and diseases 101 of 101, darkestdungeon.wiki.gg/wiki/Tokens and Diseases_(Darkest_Dungeon_II)
 # have: trinkets 183 of 183, darkestdungeon.wiki.gg/wiki/Trinkets_(Darkest_Dungeon_II)
+# have: combat items 58 of 58, darkestdungeon.wiki.gg/wiki/Combat_Items
+# have: inn, signature and brought items 74 of 74, darkestdungeon.wiki.gg/wiki/Inn_Items
+# have: coach items 48 of 48, trophies 15 of 15, darkestdungeon.wiki.gg/wiki/Stagecoach_Items and Items_(Kingdoms)
+# have: pets 11 of 11, darkestdungeon.wiki.gg/wiki/Pets
+# have: flames 10 of 10, darkestdungeon.wiki.gg/wiki/The_Flame
+# have: memories 20 of 20, darkestdungeon.wiki.gg/wiki/Altar_of_Hope/The_Timeless_Wood
+# have: regions 9 of 9, region modifiers 32 of 32, region goals 13 of 13, darkestdungeon.wiki.gg/wiki/Locations_(Darkest_Dungeon_II)
+# have: Academic's Studies 15 of 15, darkestdungeon.wiki.gg/wiki/Academic%27s_Study
+# have: inns 23 of 23, darkestdungeon.wiki.gg/wiki/Inn
+# have: battle modifiers 13 of 13, darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+# missing: effect of Cat Food, only named on the pages Pets and Combat_Items
+# missing: how many points for bettering abilities a run gives, not on the pages read
+# missing: ranks that combat items reach, the wiki shows only "one target" or "enemy party"
 kind	side	group	who	name	from	on	targets	does	numbers	tags	source
 character	enemy	Lost Battalion	-	Foot Soldier	-	-	-	plain front-line soldier that keeps the target from blocking. Starts with 2 blocks	life 17; speed 1; size 1; death armour 1; resist bleed 30%, blight 30%, burn 10%, stun 50%, move 10%, debuff 10%	-	darkestdungeon.wiki.gg/wiki/Foot_Soldier
 character	enemy	Lost Battalion	-	Arbalist	-	-	-	back-line shooter: one strong bolt or a bleeding one, hits everyone when a Drummer orders it	life 15; speed 1; size 1; resist bleed 30%, blight 30%, burn 10%, stun 10%, move 10%, debuff 10%	-	darkestdungeon.wiki.gg/wiki/Arbalist
@@ -136,6 +172,19 @@ character	enemy	Slime	-	Large Mucilage	-	-	-	champion Large Ectoplasm, 2 turns; 
 character	enemy	Slime	-	Bagman	-	-	-	body carrier: slimes heroes, turns bodies into slimes and heals friends	life 26; speed 2; size 1; resist bleed 20%, blight 60%, burn 20%, stun 50%, move 20%, debuff 30%	-	darkestdungeon.wiki.gg/wiki/Bagman
 character	enemy	Slime	-	Ectoplasmic Effigy	-	-	-	totem that strengthens its neighbours; better not killed	life 5; speed 2; size 1; resist bleed 100%, blight 100%, burn 100%, stun 100%, move 100%, debuff 100%	-	darkestdungeon.wiki.gg/wiki/Ectoplasmic_Effigy
 character	enemy	Slime	-	Crypt Keeper	-	-	-	lantern bearer, 2 turns: puts out the light and hits heroes in the ranks that mirror its own	life 48; speed 4; size 2; resist bleed 20%, blight 75%, burn 20%, stun 40%, move 10%, debuff 30%; turns 2	-	darkestdungeon.wiki.gg/wiki/Crypt_Keeper
+character	enemy	Gaunts	-	Lost Soul	-	-	-	common weak biter: stress and disease more than damage	life 13; speed 1; size 1; resist bleed 10%, blight 40%, burn 10%, stun 20%, move 10%, debuff 10%	-	darkestdungeon.wiki.gg/wiki/Lost_Soul
+character	enemy	Gaunts	-	Widow	-	-	-	hardly hurts, but stuns, frightens, blinds and drags heroes forward	life 13; speed 3; size 1; resist bleed 10%, blight 20%, burn 20%, stun 10%, move 10%, debuff 20%	-	darkestdungeon.wiki.gg/wiki/Widow
+character	enemy	Gaunts	-	Urchin	-	-	-	frail: walks back, hides, and next turn rushes out with a critical, frightening hit	life 11; speed 5; size 1; resist bleed 10%, blight 30%, burn 10%, stun 10%, move 10%, debuff 10%	-	darkestdungeon.wiki.gg/wiki/Urchin
+character	enemy	Gaunts	-	Woodsman	-	-	-	big axeman: very hard blow, guards a friend	life 42; speed 1; size 2; death armour 2; resist bleed 20%, blight 20%, burn 10%, stun 30%, move 40%, debuff 20%	-	darkestdungeon.wiki.gg/wiki/Woodsman
+character	enemy	Gaunts	-	Ghoul	-	-	-	big beast that goes with the Gaunts: blocks each time it acts, takes light, throws skulls at the back. Starts with a block	life 36; speed 4; size 2; death armour 1; resist bleed 20%, blight 20%, burn 20%, stun 50%, move 50%, debuff 20%	-	darkestdungeon.wiki.gg/wiki/Ghoul_(Darkest_Dungeon_II)
+character	enemy	Gaunts	-	Patient	-	-	-	champion Lost Soul from the Chirurgeon's table: prepares heroes for the surgeon	life 21; speed 2; size 1; resist bleed 20%, blight 75%, burn 20%, stun 40%, move 20%, debuff 20%	-	darkestdungeon.wiki.gg/wiki/Patient
+character	enemy	Gaunts	-	Chirurgeon	-	-	-	mad surgeon, boss with Patients and other Gaunts: improves friends, punishes disease and bad states	life 50; speed 6; size 1; death armour 1; resist bleed 10%, blight 10%, burn 10%, stun 75%, move 40%, debuff 50%	-	darkestdungeon.wiki.gg/wiki/Chirurgeon
+character	enemy	Pillagers	-	Pillager Hatchetman	-	-	-	common front fighter: opens a wound, then finishes it	life 18; speed 2; size 1; resist bleed 30%, blight 10%, burn 20%, stun 20%, move 20%, debuff 10%	-	darkestdungeon.wiki.gg/wiki/Pillager_Hatchetman
+character	enemy	Pillagers	-	Pillager Crackshot	-	-	-	back-line gunner, most dangerous in rank 4, harmless in front	life 15; speed 4; size 1; resist bleed 20%, blight 10%, burn 10%, stun 20%, move 10%, debuff 20%	-	darkestdungeon.wiki.gg/wiki/Pillager_Crackshot
+character	enemy	Pillagers	-	Mongrel	-	-	-	guard dog: stands before friends and bites back, often critically. Starts with a dodge	life 13; speed 6; size 1; resist bleed 40%, blight 40%, burn 30%, stun 10%, move 10%, debuff 10%	-	darkestdungeon.wiki.gg/wiki/Mongrel
+character	enemy	Pillagers	-	Firemouth	-	-	-	fire breather for the back ranks	life 15; speed 5; size 1; resist bleed 20%, blight 30%, burn 50%, stun 10%, move 10%, debuff 10%	-	darkestdungeon.wiki.gg/wiki/Firemouth
+character	enemy	Pillagers	-	Implication	-	-	-	cannon: loads one turn, fires the next; the further back it stands, the more heroes it hits; push it or pull it. Starts with 2 strong blocks	life 38; speed 0; size 2; resist bleed immune, blight immune, burn immune, stun 50%, move 30%, debuff 30%	-	darkestdungeon.wiki.gg/wiki/Implication
+character	enemy	Pillagers	-	Antiquarian	-	-	-	greedy wanderer who joins Pillagers when the bags are full: hides behind friends, strengthens them, and gets away in the end	life 26; speed 6; size 1; death armour 2; resist bleed 20%, blight 30%, burn 20%, stun 30%, move 20%, debuff 30%	-	darkestdungeon.wiki.gg/wiki/Antiquarian_(Darkest_Dungeon_II)
 character	player	-	-	Highwayman	-	-	-	all ranks: shoots from the back, cuts from the front, moves often and hits back when hit	life 35; speed 5; resist bleed 30%, blight 30%, burn 30%, disease 30%, stun 30%, move 30%, debuff 20%, deathblow 60%	-	darkestdungeon.wiki.gg/wiki/Highwayman_(Darkest_Dungeon_II)
 character	player	-	-	Grave Robber	-	-	-	throws from the back or leaps forward, hides and strikes harder from hiding, many critical hits	life 29; speed 5; resist bleed 30%, blight 30%, burn 30%, disease 30%, stun 20%, move 20%, debuff 30%, deathblow 60%	-	darkestdungeon.wiki.gg/wiki/Grave_Robber_(Darkest_Dungeon_II)
 character	player	-	-	Plague Doctor	-	-	-	back-rank helper: blight and burn at any rank, blinds and disturbs enemies, heals and cures friends	life 30; speed 4; resist bleed 30%, blight 40%, burn 30%, disease 40%, stun 10%, move 20%, debuff 20%, deathblow 60%	-	darkestdungeon.wiki.gg/wiki/Plague_Doctor_(Darkest_Dungeon_II)
@@ -417,6 +466,52 @@ ability	enemy	Slime	Ectoplasmic Effigy	Effusion	1234	ally:?	all	the friends next
 ability	enemy	Slime	Crypt Keeper	Lime Light	1234	enemy:1234	?	hits the heroes mirroring its own place, even hidden; may slime; they act later; less light; a critical hit mixes up the heroes; moves the user forward 1	damage 4-8; crit 5%; slimed 33%; light -5; forward 1	hit later shuffle light step_forward ignore_defence rank_condition	darkestdungeon.wiki.gg/wiki/Crypt_Keeper
 ability	enemy	Slime	Crypt Keeper	Passkey	1234	enemy:1234	all	only slimed heroes: strong hit; those in ranks 1-2 take more damage, those in 3-4 hit softer	damage 6-8	hit strong_hit many vulnerable weaken uses_mark rank_condition	darkestdungeon.wiki.gg/wiki/Crypt_Keeper
 ability	enemy	Slime	Crypt Keeper	Thrash	1234	enemy:1234	?	heroes mirroring its own place get stress over time; slimed ones act later and hit critically less; moves the user back 1	stress 1 a turn; crit -10%; back 1; cooldown 2	fear later uses_mark step_back rank_condition cooldown	darkestdungeon.wiki.gg/wiki/Crypt_Keeper
+ability	enemy	Gaunts	Lost Soul	Chomp	12	enemy:12	one	hit; may cause stress, give a disease	damage 3-7; crit 5%; stress 1 (50%); disease 5%	hit fear	darkestdungeon.wiki.gg/wiki/Lost_Soul
+ability	enemy	Gaunts	Lost Soul	Filthy Morsel	34	enemy:12	one	very weak hit; poison; moves the user forward 2	damage 1-2; crit 5%; blight 2; forward 2	hit blight step_forward	darkestdungeon.wiki.gg/wiki/Lost_Soul
+ability	enemy	Gaunts	Widow	Desperate Grab	23	enemy:234	one	very weak hit; stuns; pulls the target forward 1	damage 1-2; crit 5%; pull 1	hit stun pull	darkestdungeon.wiki.gg/wiki/Widow
+ability	enemy	Gaunts	Widow	Gruesome Reflection	34	enemy:1234	one	very weak hit; may cause stress over 3 rounds; may weaken	damage 1-2; crit 5%; stress over time 75%; weak 50%	hit fear weaken	darkestdungeon.wiki.gg/wiki/Widow
+ability	enemy	Gaunts	Widow	Don't Look!	1	enemy:12	one	very weak hit; blinds; moves the user back 2	damage 1-2; crit 5%; back 2	hit blind step_back	darkestdungeon.wiki.gg/wiki/Widow
+ability	enemy	Gaunts	Urchin	Skulking Step	12	enemy:12	one	very weak hit; moves the user back 1; may give a disease	damage 1-2; crit 5%; back 1; disease 3%	hit step_back	darkestdungeon.wiki.gg/wiki/Urchin
+ability	enemy	Gaunts	Urchin	Song of Shadows	34	self	-	hides; its next hit is critical; moves back 1	back 1	hide luck step_back windup	darkestdungeon.wiki.gg/wiki/Urchin
+ability	enemy	Gaunts	Urchin	Haunting Melody	34	enemy:1234	one	only when hidden: hit; stress; the user is seen again and moves forward 2	damage 3-6; crit 10%; stress 2; forward 2	hit fear step_forward	darkestdungeon.wiki.gg/wiki/Urchin
+ability	enemy	Gaunts	Woodsman	Fell the Tree	12	enemy:12	one	very strong hit; may give a disease	damage 10-14; crit 10%; disease 3%; cooldown 1	hit strong_hit cooldown	darkestdungeon.wiki.gg/wiki/Woodsman
+ability	enemy	Gaunts	Woodsman	Carve The Toy	1234	enemy:12	one	hit; bleeding; stress; moves the user forward 1	damage 4-8; crit 10%; bleed 3; stress 1; forward 1	hit bleed fear step_forward	darkestdungeon.wiki.gg/wiki/Woodsman
+ability	enemy	Gaunts	Woodsman	Protect the Child	1234	ally:1234	one	guards a friend twice; blocks once; moves the user forward 1	2 guards; 1 block; forward 1; cooldown 1	guard block step_forward cooldown	darkestdungeon.wiki.gg/wiki/Woodsman
+ability	enemy	Gaunts	Ghoul	Howl	1234	enemy:1234	all	all heroes get stress over time; less light; the user blocks once; may give a disease	stress 1 a turn; light -10; disease 5%; cooldown 2	fear many light block cooldown	darkestdungeon.wiki.gg/wiki/Ghoul_(Darkest_Dungeon_II)
+ability	enemy	Gaunts	Ghoul	Rend	1234	enemy:12	one	hit; bleeding; stress; the user blocks once; may give a disease	damage 4-6; crit 15%; bleed 3; stress 1; disease 5%	hit bleed fear block	darkestdungeon.wiki.gg/wiki/Ghoul_(Darkest_Dungeon_II)
+ability	enemy	Gaunts	Ghoul	Skull Toss	1234	enemy:34	one	hit on a back hero; stuns; stress; the user blocks once	damage 3-4; crit 15%; stress 1, +1 (50%); cooldown 1	hit stun fear block cooldown	darkestdungeon.wiki.gg/wiki/Ghoul_(Darkest_Dungeon_II)
+ability	enemy	Gaunts	Patient	Chomp	12	enemy:12	one	strong hit; stress; bleeds more easily; may give a disease while the Chirurgeon lives	damage 6-10; crit 10%; stress 1; bleed resistance -10%; disease 25%	hit strong_hit fear vulnerable ally_condition	darkestdungeon.wiki.gg/wiki/Patient
+ability	enemy	Gaunts	Patient	Sterile Morsel	34	enemy:12	one	weak hit; bleeding; the target hits softer; moves the user forward 2	damage 2-4; crit 10%; bleed 3; 1 weak; forward 2	hit bleed weaken step_forward	darkestdungeon.wiki.gg/wiki/Patient
+ability	enemy	Gaunts	Chirurgeon	Leucotomy	1234	ally:1234	one	heals a friend and improves it for good, differently for each kind; it also acts an extra time at the round start	heal 33%; cooldown 1	heal extra_action strengthen cooldown	darkestdungeon.wiki.gg/wiki/Chirurgeon
+ability	enemy	Gaunts	Chirurgeon	Bloodletting	1234	enemy:1234	one	forced on a hero with a disease: takes the disease away; bleeding; stress; that hero hits softer all battle	bleed 3; stress 2; damage -20%; crit 5%	bleed fear weaken remove_bad	darkestdungeon.wiki.gg/wiki/Chirurgeon
+ability	enemy	Gaunts	Chirurgeon	Trephination	1234	ally:1234	one	takes all bad states off a friend but hurts it more for each one; ignores block	damage 1, +200% for each bad state	remove_bad self_harm ignore_defence	darkestdungeon.wiki.gg/wiki/Chirurgeon
+ability	enemy	Gaunts	Chirurgeon	Trepanation	1234	enemy:1234	one	takes all bad states off a hero and hits harder for each one; stress; only when no hero has a disease	damage 4, +100% for each bad state; stress 1	hit remove_bad fear	darkestdungeon.wiki.gg/wiki/Chirurgeon
+ability	enemy	Gaunts	Chirurgeon	Bone Saw	1234	enemy:12	one	when nothing else fits: strong hit; heavy bleeding	damage 6-12; crit 10%; bleed 5	hit strong_hit bleed	darkestdungeon.wiki.gg/wiki/Chirurgeon
+ability	enemy	Pillagers	Pillager Hatchetman	Low Blow	123	enemy:12	one	weak hit; bleeding; may set the target up for a finishing blow (combo)	damage 2-4; crit 10%; bleed 3; combo 50%	hit bleed mark	darkestdungeon.wiki.gg/wiki/Pillager_Hatchetman
+ability	enemy	Pillagers	Pillager Hatchetman	Finishing Blow	12	enemy:12	one	only on a target set up by combo: twice the damage; stress; uses the combo up	damage 3-5, +100%; crit 10%; stress 1	hit strong_hit fear uses_mark	darkestdungeon.wiki.gg/wiki/Pillager_Hatchetman
+ability	enemy	Pillagers	Pillager Hatchetman	Wild Swing	4	enemy:12	one	weak hit when at the back; moves the user forward 2	damage 2-3; crit 5%; forward 2	hit step_forward	darkestdungeon.wiki.gg/wiki/Pillager_Hatchetman
+ability	enemy	Pillagers	Pillager Crackshot	Frantic Retreat	1	enemy:12	one	very weak hit when in front; moves the user back 2	damage 1-2; crit 5%; back 2	hit step_back	darkestdungeon.wiki.gg/wiki/Pillager_Crackshot
+ability	enemy	Pillagers	Pillager Crackshot	Blister Shot	23	enemy:234	one	hit	damage 3-6; crit 15%	hit	darkestdungeon.wiki.gg/wiki/Pillager_Crackshot
+ability	enemy	Pillagers	Pillager Crackshot	Shell Shock	4	enemy:34	all	weak hit on both back heroes; may cause stress, weaken	damage 2-3; crit 10%; stress 1 (75%); weak 50%	hit many fear weaken	darkestdungeon.wiki.gg/wiki/Pillager_Crackshot
+ability	enemy	Pillagers	Pillager Crackshot	Front Mortar	4	enemy:1	one	strong hit on the front hero; stuns; pushes back 1	damage 6-8; crit 5%; push 1; cooldown 1	hit strong_hit stun push cooldown	darkestdungeon.wiki.gg/wiki/Pillager_Crackshot
+ability	enemy	Pillagers	Mongrel	Gnash	1234	enemy:123	one	hit; bleeding	damage 3-6; crit 15%; bleed 1	hit bleed	darkestdungeon.wiki.gg/wiki/Mongrel
+ability	enemy	Pillagers	Mongrel	Watchdog	1234	ally:1234	one	guards a friend and hits back once	1 guard; 1 riposte	guard riposte	darkestdungeon.wiki.gg/wiki/Mongrel
+ability	enemy	Pillagers	Mongrel	Riposte	1234	enemy:1234	one	hits back at whoever hit it; bleeding; the user dodges	damage 3-7; crit 30%; bleed 2	hit riposte bleed dodge luck	darkestdungeon.wiki.gg/wiki/Mongrel
+ability	enemy	Pillagers	Firemouth	Breath of Fire	234	enemy:1234	one	weak hit; heavy fire	damage 2-4; crit 5%; burn 4	hit burn	darkestdungeon.wiki.gg/wiki/Firemouth
+ability	enemy	Pillagers	Firemouth	Flash Fire	34	enemy:12	all	weak hit on both front heroes; fire; may blind	damage 2-3; crit 10%; burn 2; blind 50%	hit many burn blind	darkestdungeon.wiki.gg/wiki/Firemouth
+ability	enemy	Pillagers	Firemouth	Flint Strike	1	enemy:12	one	weak hit when in front; moves the user back 1	damage 2-3; crit 5%; back 1	hit step_back	darkestdungeon.wiki.gg/wiki/Firemouth
+ability	enemy	Pillagers	Implication	Load Shot	1234	self	-	loads for the next turn: 2 strong blocks; moves back 1; then 3 in 4 it fires, 1 in 4 it misfires	2 strong blocks; back 1; fires 75%	windup block step_back luck	darkestdungeon.wiki.gg/wiki/Implication
+ability	enemy	Pillagers	Implication	BOOOOOOOM! (rank 1)	1	enemy:12	one	after loading: very strong hit on one front hero; stress	damage 8-14; crit 10%; stress 1, +1 (50%)	hit strong_hit fear windup rank_condition	darkestdungeon.wiki.gg/wiki/Implication
+ability	enemy	Pillagers	Implication	BOOOOOOOM! (rank 2)	2	enemy:123	all	after loading: very strong hit on the three front heroes; stress	damage 8-14; crit 10%; stress 1, +1 (50%)	hit strong_hit many fear windup rank_condition	darkestdungeon.wiki.gg/wiki/Implication
+ability	enemy	Pillagers	Implication	BOOOOOOOM! (rank 3)	3	enemy:1234	all	after loading: very strong hit on all; stress	damage 8-14; crit 10%; stress 1, +1 (50%)	hit strong_hit many fear windup rank_condition	darkestdungeon.wiki.gg/wiki/Implication
+ability	enemy	Pillagers	Implication	MISFIRE! (rank 1)	1	enemy:12	one	after loading: always misses and calms a hero	stress -1	calm windup rank_condition	darkestdungeon.wiki.gg/wiki/Implication
+ability	enemy	Pillagers	Implication	MISFIRE! (rank 2)	2	enemy:123	all	after loading: always misses and calms the three front heroes	stress -1	calm many windup rank_condition	darkestdungeon.wiki.gg/wiki/Implication
+ability	enemy	Pillagers	Implication	MISFIRE! (rank 3)	3	enemy:1234	all	after loading: always misses and calms all heroes	stress -1	calm many windup rank_condition	darkestdungeon.wiki.gg/wiki/Implication
+ability	enemy	Pillagers	Antiquarian	Protect Me	1234	ally:1234	one	a friend guards her twice, gets a strong block and moves: Hatchetman or Mongrel forward 3, Crackshot or Firemouth back 3	2 guards; cooldown 1	guard block move_ally cooldown	darkestdungeon.wiki.gg/wiki/Antiquarian_(Darkest_Dungeon_II)
+ability	enemy	Pillagers	Antiquarian	Festering Vapours	34	enemy:1234	all	weak hit on all; poison; may cause stress; the user dodges	damage 2-3; crit 5%; blight 2; stress 1 (75%)	hit many blight fear dodge	darkestdungeon.wiki.gg/wiki/Antiquarian_(Darkest_Dungeon_II)
+ability	enemy	Pillagers	Antiquarian	Flashpowder	234	enemy:1234	one	blinds, even a hidden hero, who is seen again; acts later; stuns if set up by combo; moves the user back 1	crit 10%; back 1	blind later stun reveal uses_mark step_back	darkestdungeon.wiki.gg/wiki/Antiquarian_(Darkest_Dungeon_II)
+ability	enemy	Pillagers	Antiquarian	Invigorating Vapours	1234	ally:1234	all	all friends dodge and may hit harder	1 dodge; strength 25%	dodge strengthen many	darkestdungeon.wiki.gg/wiki/Antiquarian_(Darkest_Dungeon_II)
+ability	enemy	Pillagers	Antiquarian	Nervous Stab	12	enemy:12	one	strong hit when in front; the user dodges and moves back 1	damage 6-7; crit 10%; back 1	hit strong_hit dodge step_back	darkestdungeon.wiki.gg/wiki/Antiquarian_(Darkest_Dungeon_II)
 ability	player	-	Highwayman	Wicked Slice	123	enemy:12	one	strong hit, harder for a dying enemy to survive	damage 4-8; crit 15%; execution 1	strong_hit execute	darkestdungeon.wiki.gg/wiki/Highwayman_(Darkest_Dungeon_II)
 ability	player	-	Highwayman	Pistol Shot	234	enemy:234	one	hit from afar; a marked target acts later. Better: a marked target is stunned instead	damage 3-6; crit 10%	hit uses_mark later stun	darkestdungeon.wiki.gg/wiki/Highwayman_(Darkest_Dungeon_II)
 ability	player	-	Highwayman	Duelist's Advance	234	enemy:123	one	hit, moves the user forward 1, user hits back when hit, gains block. Better: more hitting back, dodge instead of block	damage 3-5; crit 5%; riposte 2; block 1	hit step_forward riposte block dodge	darkestdungeon.wiki.gg/wiki/Highwayman_(Darkest_Dungeon_II)
@@ -739,6 +834,11 @@ passive	enemy	Slime	Large Mucilage	Split	-	self	-	when it dies a Mucilage is lef
 passive	enemy	Slime	Ectoplasmic Effigy	On Death	-	enemy:1234	-	when it is killed all heroes are slimed twice and take more damage	2 slimed; 1 vulnerable	thorns later vulnerable many	darkestdungeon.wiki.gg/wiki/Ectoplasmic_Effigy
 passive	enemy	Slime	Crypt Keeper	Darkness	-	self	-	the lower the light, the more critical hits it makes	below 50: +5%; below 25: +10%; below 0: +15%	luck light	darkestdungeon.wiki.gg/wiki/Crypt_Keeper
 passive	enemy	Slime	Crypt Keeper	Unsteady	-	self	-	each time it moves it may become blind, weakened, slowed or take more damage	15% each	self_harm blind weaken vulnerable later	darkestdungeon.wiki.gg/wiki/Crypt_Keeper
+passive	enemy	Gaunts	Chirurgeon	Appalling Apron	-	self	-	at its turn start heals a little if bleeding, poisoned or burning, and at the turn end that harm is gone	heal over time 2	heal_over_time cure	darkestdungeon.wiki.gg/wiki/Chirurgeon
+passive	enemy	Gaunts	Chirurgeon	Spiked Skullcap	-	self	-	more critical hits on bleeding heroes; whoever hits it bleeds	crit +15%; bleed 1	thorns bleed luck	darkestdungeon.wiki.gg/wiki/Chirurgeon
+passive	enemy	Pillagers	Antiquarian	Permanent	-	ally:1234	-	all friends are faster, make more critical hits and resist bad states better	crit +5%; speed +2; debuff resistance +10%	sooner luck resist	darkestdungeon.wiki.gg/wiki/Antiquarian_(Darkest_Dungeon_II)
+passive	enemy	Pillagers	Antiquarian	Round Start	-	self	-	acts an extra time each round while she has friends	-	extra_action ally_condition	darkestdungeon.wiki.gg/wiki/Antiquarian_(Darkest_Dungeon_II)
+passive	enemy	Pillagers	Antiquarian	Appears	-	-	-	may join any road fight with Pillagers when the bags are at least 70% full	about 10%	travel loot	darkestdungeon.wiki.gg/wiki/Antiquarian_(Darkest_Dungeon_II)
 passive	player	path	Highwayman	Wanderer	-	self	-	default path, no changes; hits back also mark the target sometimes; more candles (upgrade money) at the second inn	mark 33%	riposte mark loot	darkestdungeon.wiki.gg/wiki/Highwayman_(Darkest_Dungeon_II)
 passive	player	path	Highwayman	Rogue	-	self	-	front fighter who hits back: changes Wicked Slice, Duelist's Advance, Take Aim, Grapeshot Blast; hits back also mark sometimes	mark 33%	riposte mark	darkestdungeon.wiki.gg/wiki/Highwayman_(Darkest_Dungeon_II)
 passive	player	path	Highwayman	Sharpshot	-	self	-	back shooter: changes Pistol Shot, Point Blank Shot, Grapeshot Blast, Double Tap; hits back also mark sometimes	mark 33%	riposte mark	darkestdungeon.wiki.gg/wiki/Highwayman_(Darkest_Dungeon_II)
@@ -801,6 +901,12 @@ effect	enemy	Plague Eaters	-	Fodder	-	-	-	food on a Livestock; Plague Eaters use
 effect	enemy	Plague Eaters	-	Harvest Hunger	-	-	-	the hero moves forward 1 at the start of a turn; in rank 1 they must eat the meat: hits the meat, calms a little, but has less life for this fight; not with fewer than 3 heroes	damage 3-6 to the meat; stress -1; life -15%; 1 turn	pull stun self_harm calm rank_condition	darkestdungeon.wiki.gg/wiki/Harvest_Child
 effect	enemy	Slime	-	Slimed	-	-	-	on a hero: stress when it lands, slower, healed less; moving takes one off. On a slime: heals it at its turn start instead	stress 1; speed -1 and healing -33% each; 5 rounds; at most 3; slime heals 33%	later fear heal weaken	darkestdungeon.wiki.gg/wiki/Ectoplasm_(Darkest_Dungeon_II)
 effect	enemy	Slime	-	The Goops	-	-	-	disease from slimes: the hero may become slimed	slimed 5%; a worse form gives 1-3	later	darkestdungeon.wiki.gg/wiki/Ectoplasm_(Darkest_Dungeon_II)
+effect	enemy	Gaunts	Chirurgeon	Leucotomy: Patient	-	-	-	what the Chirurgeon's operation gives a Patient: next hit critical; its hits steal a good state	steals 1	luck steal	darkestdungeon.wiki.gg/wiki/Chirurgeon
+effect	enemy	Gaunts	Chirurgeon	Leucotomy: Woodsman	-	-	-	what the Chirurgeon's operation gives a Woodsman: blocks once; at each turn end its block grows strong; hits harder with a strong block	damage +50%	block strengthen	darkestdungeon.wiki.gg/wiki/Chirurgeon
+effect	enemy	Gaunts	Chirurgeon	Leucotomy: Urchin	-	-	-	what the Chirurgeon's operation gives a Urchin: hides; heals when it moves; hits harder while hidden	heal 33%; damage +50%	hide heal strengthen	darkestdungeon.wiki.gg/wiki/Chirurgeon
+effect	enemy	Gaunts	Chirurgeon	Leucotomy: Widow	-	-	-	what the Chirurgeon's operation gives a Widow: a strong dodge; its bad states and stun stick better	+33%	dodge stun	darkestdungeon.wiki.gg/wiki/Chirurgeon
+effect	enemy	Gaunts	Chirurgeon	Leucotomy: Ghoul	-	-	-	what the Chirurgeon's operation gives a Ghoul: at each turn end its block becomes a sure critical hit; its bleeding is doubled	bleed +100%	luck bleed	darkestdungeon.wiki.gg/wiki/Chirurgeon
+effect	enemy	Gaunts	Chirurgeon	Leucotomy: Ectoplasm or Mucilage	-	-	-	what the Chirurgeon's operation gives a Ectoplasm or Mucilage: more critical hits on slimed heroes; its hits slime	crit +10%	luck later	darkestdungeon.wiki.gg/wiki/Chirurgeon
 effect	any	-	-	Crit	-	-	-	the next ability or combat item is a sure critical hit; turning it bad makes it weak	lasts 3 rounds, used up by one use; adds up to 2	luck	darkestdungeon.wiki.gg/wiki/Tokens
 effect	any	-	-	Riposte	-	-	-	hits back at the next attack that hurts; only the front one hits back when an attack reaches several	lasts 3 rounds; adds up to 3	riposte	darkestdungeon.wiki.gg/wiki/Tokens
 effect	any	-	-	Dodge	-	-	-	may avoid the next attack; turning it bad makes it blind	50%; lasts 3 rounds; adds up to 3	dodge	darkestdungeon.wiki.gg/wiki/Tokens
@@ -839,9 +945,6 @@ effect	any	-	-	Buffs and debuffs	-	-	-	plain raises or cuts of a number, such as
 effect	any	-	-	Death Armor	-	-	-	on some enemies: each one stops one deadly hit, the enemy stays up slower and weak; healed, it gets one back	speed -3, 1 weak; whole fight; adds up to 3	survive	darkestdungeon.wiki.gg/wiki/Death%27s_Door_(Darkest_Dungeon_II)
 effect	any	-	-	Execution	-	-	-	on some abilities: goes through that many death armors, so the enemy dies at once; several sources do not add up	1 to 3 death armors	execute	darkestdungeon.wiki.gg/wiki/Death%27s_Door_(Darkest_Dungeon_II)
 effect	any	-	-	Slimed	-	-	-	slower and healed less; each move shakes one off; slime enemies are healed by it instead	speed -1, healing -33% each; +1 stress when put on; 5 rounds; adds up to 3	later weaken	darkestdungeon.wiki.gg/wiki/The_Catacombs
-effect	any	-	-	Order	-	-	-	the drummer gives it to the other dead soldiers: their next attack hits several	lasts 1 round, used up by one attack; does not add up	many strengthen	darkestdungeon.wiki.gg/wiki/The_Tangle
-effect	any	-	-	Corpulent	-	-	-	a plague eater gets it by eating a body and uses it up for stronger acts	lasts 3 rounds; adds up to 3	body strengthen	darkestdungeon.wiki.gg/wiki/The_Foetor
-effect	any	-	-	Fodder	-	-	-	on livestock: other plague eaters eat it to heal friends	whole fight; adds up to 3	eat_ally heal	darkestdungeon.wiki.gg/wiki/The_Foetor
 effect	any	-	-	Barnacles	-	-	-	lies on a hero rank: a hero moving in or out bleeds	bleed 1; 3 rounds; 1 per rank	rank_effect trap bleed	darkestdungeon.wiki.gg/wiki/The_Shroud
 effect	any	-	-	Fog	-	-	-	from round 2 the fog may roll in: heroes may be blinded, vulnerable or frightened; gone for good with any Leviathan trophy	25% each round; blind 40%, vulnerable 40%, +1 stress 33%	blind vulnerable fear	darkestdungeon.wiki.gg/wiki/The_Shroud
 effect	player	disease	-	Algal Bloom	-	-	-	each turn start may get barnacles or be hurt	5%; 2 damage	bleed	darkestdungeon.wiki.gg/wiki/Diseases_(Darkest_Dungeon_II)
@@ -868,6 +971,42 @@ effect	player	disease	-	The Runs	-	-	-	may start the fight weak	2 weak at 50%	we
 effect	player	disease	-	The Worries	-	-	-	frightened far more easily	stress resistance -50%	fear	darkestdungeon.wiki.gg/wiki/Diseases_(Darkest_Dungeon_II)
 effect	player	disease	-	Typhoid	-	-	-	a little less life each fight, adds up; blinded at the start in bright light	life -1%; 2 blind at flame 50 or more	weaken blind light	darkestdungeon.wiki.gg/wiki/Diseases_(Darkest_Dungeon_II)
 effect	player	disease	-	Wasting Disease	-	-	-	less life; no healing on the road	life -20%; travel healing -100%	weaken travel	darkestdungeon.wiki.gg/wiki/Diseases_(Darkest_Dungeon_II)
+effect	enemy	-	-	Order	-	-	-	the drummer gives it to the other dead soldiers: lets them make a strong attack on several	used up by one attack; lasts 1 round; does not add up	many strengthen	darkestdungeon.wiki.gg/wiki/The_Tangle
+effect	enemy	-	-	Corpulent	-	-	-	a plague eater gets it by eating a body and uses it up for a stronger attack	lasts 3 rounds; adds up to 3	body strengthen	darkestdungeon.wiki.gg/wiki/The_Foetor
+effect	enemy	-	-	Fodder	-	-	-	got from livestock; other plague eaters use it up to heal themselves or friends	whole fight; adds up to 3	eat_ally heal	darkestdungeon.wiki.gg/wiki/The_Foetor
+effect	enemy	-	-	Worship	-	-	-	small cultists make one each turn while their boss stands; at two they heal the boss, and the boss may use its strongest attack	whole fight; adds up to 2; used up	heal windup strengthen	darkestdungeon.wiki.gg/wiki/Cultists_(Darkest_Dungeon_II)
+effect	enemy	-	-	Tangled Growth	-	-	-	the boss's roots grow on heroes each round, in steps, slowing them; hitting the root takes one off a random hero; when all heroes have three, a nightmare strikes	step 2: speed -2; adds up to 3	later windup fear	darkestdungeon.wiki.gg/wiki/Dreaming_General
+effect	enemy	-	-	Stirring Soil	-	-	-	lies on two heroes after the root was hit often: the boss's next great act strikes them, bleeds and frightens	10-20 damage; bleed 4; +2 stress	windup mark bleed fear	darkestdungeon.wiki.gg/wiki/Dreaming_General
+effect	enemy	-	-	Call of the Deep	-	-	-	marks a hero: the giant hand may grab only marked ones	?	mark	darkestdungeon.wiki.gg/wiki/Leviathan
+effect	enemy	-	-	Captured by the Hand	-	-	-	the hero cannot act, loses life and is frightened until the hand is killed	4% of life a turn; +2 stress a round	stun fear hold	darkestdungeon.wiki.gg/wiki/Leviathan
+effect	enemy	-	-	Mother Ward	-	-	-	cannot be hurt; one special quest item takes one away at each use	3 at the start	survive block	darkestdungeon.wiki.gg/wiki/Secrets_of_the_Coven
+effect	enemy	-	-	Contagion	-	-	-	enemies in infected regions may start with a stage of the bloodsucker curse, not bosses	85%	strengthen	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+effect	player	disease	-	Crimson Curse: Passive	-	-	-	the bloodsuckers' disease, in Kingdoms: a little faster, bleeds and is stunned more easily; no other disease can be caught	speed +1; -5%; after 2 days gets worse	sooner bleed stun	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+effect	player	disease	-	Crimson Curse: Craving	-	-	-	faster still, bleeds and is stunned still more easily	speed +2; -10%; after 3 days gets worse	sooner bleed stun	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+effect	player	disease	-	Crimson Curse: Wasting	-	-	-	slower, bleeds, is stunned and dies more easily, rests badly; drinking blood brings back the first stage	speed -2; -20%	later bleed stun	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+effect	player	disease	-	Crimson Curse: Bloodlust	-	-	-	after drinking blood: much faster, hits harder, kills take tiredness away, but may attack a friend and spread the curse	speed +4; damage +20%; 1 day	sooner strengthen kill_condition self_harm	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+effect	player	hero token	Flagellant	Toxic	-	-	-	whoever hits the Flagellant is blighted; comes at full stress instead of breaking	blight 2 each; whole fight; adds up to 3	thorns blight	darkestdungeon.wiki.gg/wiki/Flagellant_(Darkest_Dungeon_II)
+effect	player	hero token	Flagellant	Pain	-	-	-	heals at the turn's end and is used up	heal 10%; adds up to 3	heal	darkestdungeon.wiki.gg/wiki/Flagellant_(Darkest_Dungeon_II)
+effect	player	hero token	Flagellant	Pain+	-	-	-	heals more at the turn's end and is used up	heal 15%; adds up to 3	heal	darkestdungeon.wiki.gg/wiki/Flagellant_(Darkest_Dungeon_II)
+effect	player	hero token	Hellion	Winded	-	-	-	tired from the strongest abilities: hits softer and is slower; the exact harm depends on the path; some abilities use it up	damage -2, speed -2 each; whole fight; adds up to 3	weaken later self_harm	darkestdungeon.wiki.gg/wiki/Hellion_(Darkest_Dungeon_II)
+effect	player	hero token	Occultist	Unchecked Power	-	-	-	dark power that strong abilities use up; burns its owner a little each round	burn 1 for 2 rounds each; whole fight; adds up to 3	strengthen burn self_harm cost	darkestdungeon.wiki.gg/wiki/Occultist_(Darkest_Dungeon_II)
+effect	player	hero token	Runaway	Controlled Burn	-	rank:?	one	lies on an enemy rank: whoever stands there burns at each turn start	burn 2; 3 rounds	rank_effect burn	darkestdungeon.wiki.gg/wiki/Runaway_(Darkest_Dungeon_II)
+effect	player	hero token	Runaway	Controlled Burn+	-	rank:?	one	lies on an enemy rank: whoever stands there burns more at each turn start	burn 3; 3 rounds	rank_effect burn	darkestdungeon.wiki.gg/wiki/Runaway_(Darkest_Dungeon_II)
+effect	player	hero token	Vestal	Conviction	-	-	-	saved faith, one each turn or when hit by path; some abilities use it up to be stronger	whole fight; adds up to 3	strengthen	darkestdungeon.wiki.gg/wiki/Vestal_(Darkest_Dungeon_II)
+effect	player	hero token	Vestal	Consecration of Light	-	rank:?	one	lies on a hero rank: whoever stands there gets strength each turn start; one blessing a rank	3 rounds	rank_effect strengthen	darkestdungeon.wiki.gg/wiki/Vestal_(Darkest_Dungeon_II)
+effect	player	hero token	Vestal	Consecration of Light+	-	rank:?	one	lies on a hero rank: each turn start strength, or sometimes a sure critical hit	75% / 25%; 3 rounds	rank_effect strengthen luck	darkestdungeon.wiki.gg/wiki/Vestal_(Darkest_Dungeon_II)
+effect	player	hero token	Vestal	Consecration of Fortitude	-	rank:?	one	lies on a hero rank: each turn start block or dodge	50% / 50%; 3 rounds	rank_effect block dodge	darkestdungeon.wiki.gg/wiki/Vestal_(Darkest_Dungeon_II)
+effect	player	hero token	Vestal	Consecration of Fortitude+	-	rank:?	one	lies on a hero rank: each turn start strong block or strong dodge	50% / 50%; 3 rounds	rank_effect block dodge	darkestdungeon.wiki.gg/wiki/Vestal_(Darkest_Dungeon_II)
+effect	player	hero token	Duelist	Aggressive Stance	-	-	-	the attacking stance: changes what abilities do; only one stance at a time; some abilities turn it over	whole fight; does not add up	stance	darkestdungeon.wiki.gg/wiki/Duelist_(Darkest_Dungeon_II)
+effect	player	hero token	Duelist	Defensive Stance	-	-	-	the defending stance: changes what abilities do, more dodge; only one stance at a time; some abilities turn it over	whole fight; does not add up	stance dodge	darkestdungeon.wiki.gg/wiki/Duelist_(Darkest_Dungeon_II)
+effect	enemy	-	-	Benediction	-	-	-	the bishop prays for them, then spends them: one to take good tokens and frighten, two to raise a dead friend	2, or 3 at 50%; whole fight; adds up to 3	windup remove_good fear revive body	darkestdungeon.wiki.gg/wiki/Bishop
+effect	enemy	-	-	Chosen Target	-	-	-	the crossbow champion picks a hero at the fight's start, mostly shoots at that one and hits it harder	damage +30%; 75% of shots	mark strengthen	darkestdungeon.wiki.gg/wiki/Bullseye_Barrett
+effect	enemy	-	-	Newborn Mutation	-	-	-	on a fish man just grown from a cabin boy: hits harder, faster, may get block with each hit	damage +25%; speed +2; block 33%; whole fight; does not add up	strengthen sooner block transform	darkestdungeon.wiki.gg/wiki/Cabin_Boy
+effect	enemy	-	-	Dedicant Herbs	-	-	-	a witch throws them into the cauldron: its burning also takes a good token, its bubbling also hides; hurting the cauldron enough removes them	1 token; 1 stealth; 25% of its life	remove_good hide windup	darkestdungeon.wiki.gg/wiki/Dedicant
+effect	enemy	-	-	Custode Herbs	-	-	-	a witch throws them into the cauldron: its burning also hurts, its bubbling also heals over time; hurting the cauldron enough removes them	4-6 damage; regeneration 4; 25% of its life	hit heal_over_time windup	darkestdungeon.wiki.gg/wiki/Custode
+effect	enemy	-	-	Virago Herbs	-	-	-	a witch throws them into the cauldron: more burn from it, also after bubbling; hurting the cauldron enough removes them	burn +2; 25% of its life	burn windup	darkestdungeon.wiki.gg/wiki/Hateful_Virago_(Darkest_Dungeon_II)
+effect	enemy	-	-	Enrage	-	-	-	each one makes a beast man hit harder; at three it goes berserk at the round's end	damage +1 each; whole fight; adds up to 3	strengthen windup	darkestdungeon.wiki.gg/wiki/The_Beast_Clan
+effect	enemy	-	-	Berserk	-	-	-	direct hits do nothing to it, bleed, blight and burn still do; opens its strongest attacks; afterwards it is weak, vulnerable or dazed; stunning it stops the attack	damage taken -100%; resistance +20%; 1 round	survive strengthen weaken vulnerable later	darkestdungeon.wiki.gg/wiki/The_Beast_Clan
 item	player	trinket	Plague Doctor	Annotated Textbook	-	-	-	using an ability on a friend often turns one of its bad tokens good, rarely frightens it; abilities heal more with a restorative item carried; may be vulnerable when acting first	token turned 65%; +1 stress 5%; healing +50%; vulnerable 33%	remove_bad fear heal vulnerable first_last	darkestdungeon.wiki.gg/wiki/Trinkets_(Darkest_Dungeon_II)
 item	player	trinket	Plague Doctor	Early Experiment	-	-	-	a critical hit turns 2 good tokens of the target bad; more blight with a noxious item carried; may bleed, be blighted or burn when an enemy moves the wearer	blight +1; bleed 1, blight 1, burn 1 at 15% each	luck remove_good blight self_harm	darkestdungeon.wiki.gg/wiki/Trinkets_(Darkest_Dungeon_II)
 item	player	trinket	Plague Doctor	Storage Room Key	-	-	-	two friend abilities also give block or healing over time; faster for each medical coach item; slower after a miss	regeneration 2; speed +1 each; speed -1 for 3 turns	block heal_over_time sooner later	darkestdungeon.wiki.gg/wiki/Trinkets_(Darkest_Dungeon_II)
@@ -1056,7 +1195,7 @@ item	player	combat item	-	Pustule Salve	-	ally:?	one	stops bleed, blight and bur
 item	player	combat item	-	Ethereal Dust	-	ally:?	one	all abilities are ready again	carry 2	cooldown	darkestdungeon.wiki.gg/wiki/Combat_Items
 item	player	combat item	-	The Blood	-	ally:?	one	gives a sure critical hit, strength and speed, but fright lingers	horror 3 rounds; carry 2	strengthen luck sooner fear	darkestdungeon.wiki.gg/wiki/Combat_Items
 item	player	combat item	-	War Horn	-	ally:1234	all	gives all heroes strength	2 strength; carry 1	strengthen many	darkestdungeon.wiki.gg/wiki/Combat_Items
-item	player	combat item	-	Wilbur's Flag	-	enemy:?	2	marks (combo) and makes vulnerable two targets	carry 2	mark vulnerable	darkestdungeon.wiki.gg/wiki/Combat_Items
+item	player	combat item	-	Wilbur's Flag	-	anyone:?	2	marks (combo) and makes vulnerable two targets	carry 2	mark vulnerable	darkestdungeon.wiki.gg/wiki/Combat_Items
 item	player	combat item	-	Shred of Decency	-	enemy:?	one	removes all worship from a cultist and lowers its resistance to bad effects	debuff resistance -33%; cannot be resisted; carry 2	remove_good	darkestdungeon.wiki.gg/wiki/Combat_Items
 item	player	combat item	-	Unnatural Pigment	-	enemy:?	one	copies all good tokens of the target	carry 2	copy	darkestdungeon.wiki.gg/wiki/Combat_Items
 item	player	combat item	-	Single Leech	-	ally:?	one	cures disease and lessens bleed	bleed -2; carry 2	cure bleed	darkestdungeon.wiki.gg/wiki/Combat_Items
@@ -1255,6 +1394,7 @@ item	player	pet	-	Hatchling Crocodilian	-	-	-	a hero that moves hits harder for 
 item	player	pet	-	Crimson Tick	-	-	-	a kill may bring a bottle of The Blood	8%	kill_condition loot	darkestdungeon.wiki.gg/wiki/Pets
 item	player	pet	-	Shambler's Spawn	-	-	-	wakes all cultist trinkets, but nothing ahead is seen except more cultist stops	scouting -100%; +33% cultist stops	strengthen light travel	darkestdungeon.wiki.gg/wiki/Pets
 item	player	pet	-	Purloiner Felid	-	-	-	works through its own combat item, cat food	?	limited_uses	darkestdungeon.wiki.gg/wiki/Pets
+item	player	combat item	-	Cat Food	-	-	-	belongs to the pet Purloiner Felid; its effects were not found	?	limited_uses	darkestdungeon.wiki.gg/wiki/Pets
 item	player	flame	-	Radiant Flame	-	-	-	help after failed runs: the light sinks more slowly, and random gifts, more for each run failed in a row	drain -25%; 2 gifts at I to 5 at IV	light strengthen	darkestdungeon.wiki.gg/wiki/The_Flame
 item	player	flame	-	The Fragile Flame	-	-	-	harder run, more candles: 2 random gifts and 3 random harms	candles +15%	light weaken	darkestdungeon.wiki.gg/wiki/The_Flame
 item	player	flame	-	The Despairing Flare	-	-	-	harder run, more candles: only half the light, friendships rarer; in the dark enemies surprise and are more critical, heroes too	flame -50%; friendship -33%; enemy crit +6/12/15%; hero crit 0/6/12%	light luck	darkestdungeon.wiki.gg/wiki/The_Flame
@@ -1303,6 +1443,21 @@ item	player	memory	-	A Hard Day's Work	-	-	-	bad effects stick better on enemies
 item	player	memory	-	Fresh Bread	-	-	-	food eaten at an inn gives lasting life for the run	life +5%	resist travel	darkestdungeon.wiki.gg/wiki/Altar_of_Hope/The_Timeless_Wood
 item	player	memory	-	A Lucky Break	-	-	-	a missed attack may calm	-1 stress at 25%	calm luck	darkestdungeon.wiki.gg/wiki/Altar_of_Hope/The_Timeless_Wood
 item	player	memory	-	Father's Praise	-	-	-	healing over time given is stronger	+1	heal_over_time	darkestdungeon.wiki.gg/wiki/Altar_of_Hope/The_Timeless_Wood
+item	player	quest item	-	Pungent Offal	-	enemy:?	one	thrown at a disguised enemy, never misses: frees the prisoner and leaves the target dazed and weak	-	later weaken ignore_defence	darkestdungeon.wiki.gg/wiki/Hunger_of_the_Beast_Clan
+item	player	quest item	-	Rotting Dead	-	-	-	four rotten coach loads: all road fights are seen and become beast men	takes all 4 coach places	travel summon	darkestdungeon.wiki.gg/wiki/Hunger_of_the_Beast_Clan
+item	player	quest item	-	Scrying Dust	-	enemy:?	one	unmasks an enemy that only looks like a plain one: it becomes a witch, unhurt and with no tokens	-	transform reveal	darkestdungeon.wiki.gg/wiki/Secrets_of_the_Coven
+item	player	quest item	-	Finger Bomb	-	enemy:?	one	kills the witches' cauldron at once and burns the witches beside it	-	execute burn	darkestdungeon.wiki.gg/wiki/Secrets_of_the_Coven
+item	player	quest item	-	Blade of Fire, Blight or Blood	-	enemy:?	one	cannot be taken off; does at once all burn, blight or bleed left on the target, then puts it on the user	three blades one after another	burn blight bleed self_harm	darkestdungeon.wiki.gg/wiki/Secrets_of_the_Coven
+item	player	quest item	-	Witchbane	-	enemy:?	one	must be used each turn: gives a witch random bad tokens, steals a token from others	3 tokens; 1 token	weaken vulnerable steal	darkestdungeon.wiki.gg/wiki/Secrets_of_the_Coven
+item	player	quest item	-	Witchfinder Map	-	-	-	a coach item: all road fights are seen; unmasking dust at each camp	2-4 dust	light travel	darkestdungeon.wiki.gg/wiki/Secrets_of_the_Coven
+item	player	quest item	-	Boiled Head	-	-	-	a pet that frightens the heroes but makes lairs, hospitals and Hoarders sure and seen	-	fear light travel	darkestdungeon.wiki.gg/wiki/Secrets_of_the_Coven
+item	player	quest item	-	Accelerant	-	enemy:1234	all	burns all enemies, bloodsuckers more; removes cocoons before they hatch	burn 1; burn 3 on bloodsuckers	burn many body	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+item	player	quest item	-	Bloodsucker Blood	-	ally:?	one	a hero drinks blood: frightened, and the curse changes stage	+1 stress; carry 2	fear transform	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+item	player	quest item	-	Creature Blood	-	ally:?	one	a hero drinks blood: may get speed, frightened, the curse changes stage	+1 stress; 50%; carry 2	sooner fear transform	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+item	player	quest item	-	Human Blood	-	ally:?	one	a hero drinks blood: may get strength, frightened, the curse changes stage	+1 stress; 33%; carry 2	strengthen fear transform	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+item	player	quest item	-	Eldritch Blood	-	ally:?	one	a hero drinks blood: may get a sure critical hit, frightened, the curse changes stage	+1 stress; 15%; carry 2	luck fear transform	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+item	player	quest item	-	The Cure	-	ally:?	one	removes the bloodsucker curse and calms	-1 stress; carry 4	cure calm	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+item	player	quest item	-	Purifier	-	-	-	a coach item: at an infected inn cleans the regions around and makes a cure	1 cure	cure travel	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
 room	player	stop	-	Assistance Encounter	-	-	-	people in need on the road; each hero offers one choice, by traits and by what the party has; helping raises the light, being selfish lowers it for more loot	flame +15 to +45, or -5 to -25	light loot	darkestdungeon.wiki.gg/wiki/The_Desperate_Few
 room	player	stop	-	Assistance: Destitute	-	-	-	help freely for a view of the road or an inn item; rob for two; or pay relics for light and two; or pay candles for a signature item, a coach item or resistance	flame +30; flame -5; 12 relics; 8 or 10 candles	light loot cost	darkestdungeon.wiki.gg/wiki/The_Desperate_Few
 room	player	stop	-	Assistance: Militia	-	-	-	help freely for a combat item, or a wheel or armour if one is missing; rob for two; pay relics or candles for more, up to a good trait	flame +30; flame -5; 12 relics; 8 or 10 candles	light loot cost	darkestdungeon.wiki.gg/wiki/The_Desperate_Few
@@ -1442,7 +1597,13 @@ town	player	inn	-	The Winking Thief	-	-	-	inn: heals half, calms; free loot	heal
 town	player	inn	-	Wainwright	-	-	-	at the inn: mends wheels and armour, puts in and takes out coach items, trophies	8 baubles each	-	darkestdungeon.wiki.gg/wiki/Stagecoach_(Darkest_Dungeon_II)
 town	player	altar of hope	-	Altar of Hope	-	-	-	start and end of every run: candles are spent on lasting gains	-	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope
 town	player	altar of hope	-	The Mountain (altar)	-	-	-	only looks: weapons and clothes for heroes	-	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope
-town	player	altar of hope	-	The Dam	-	-	-	switches that change the rules of a run; some open only after late acts	?	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope
+town	player	altar of hope	-	The Dam	-	-	-	switches that change the rules of later runs	6 switches	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope
+town	player	altar of hope	-	Dam: Retreat Button	-	-	-	heroes may flee fights, but all are frightened and loathing rises	+2 loathing; +2 stress	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope
+town	player	altar of hope	-	Dam: Selling to Hoarders	-	-	-	things can be sold for a little money; after the fifth chapter	-	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope
+town	player	altar of hope	-	Dam: Mountain at all Inns	-	-	-	with a trophy one may go to the last boss from any inn; after the fifth chapter	-	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope
+town	player	altar of hope	-	Dam: more Battle Modifiers	-	-	-	every fight may get a changed rule, not only later ones	-	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope
+town	player	altar of hope	-	Dam: Extended Act 1 and 2	-	-	-	the first two chapters get all regions, full length and the Exemplar; after winning both	-	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope
+town	player	altar of hope	-	Dam: Death without Flagellant	-	-	-	the wandering boss Death may come in any party; after beating it once	-	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope
 town	player	altar of hope	-	Intrepid Coast: Capability	-	-	-	more coach items can be fitted	3 levels, +1 slot each	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope/The_Intrepid_Coast
 town	player	altar of hope	-	Intrepid Coast: Packing	-	-	-	more room for things	3 levels, +2 slots each	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope/The_Intrepid_Coast
 town	player	altar of hope	-	Intrepid Coast: Scavenging	-	-	-	more loot from rubble on the road	3 levels	-	darkestdungeon.wiki.gg/wiki/Altar_of_Hope/The_Intrepid_Coast
@@ -1603,3 +1764,37 @@ run	player	kingdoms event	-	Big Game (event)	-	-	-	one region: more dens, lairs 
 run	player	kingdoms event	-	Easy Rider	-	-	-	one region: more oases, hospitals and Hoarders	+100%	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
 run	player	kingdoms event	-	Road Warriors	-	-	-	one region: more road fights	+100%	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
 run	player	kingdoms event	-	Easy Street	-	-	-	one region: no road fights	-100%	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms event	-	The Open Road	-	-	-	one region: no hazardous or rough roads	-100%	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms event	-	No Quarter	-	-	-	one region: more Resistance Encounters	+100%	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms event	-	All Quiet	-	-	-	one region: no Resistance Encounters	-100%	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms event	-	Stranded	-	-	-	one region: more people to help	+100%	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms event	-	Ghost Town	-	-	-	one region: nobody to help	-100%	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms event	-	Quick Finish	-	-	-	one region: enemies are faster	speed +2	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms event	-	The Fire Rises	-	-	-	one region: enemies start fights with a good token	1	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms event	-	Fleeting Advantage	-	-	-	one region: enemies start fights with a bad token	1	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms event	-	Care Package (region)	-	-	-	one region: many more caches, all seen	+300%	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms event	-	Forbidden Enquiry	-	-	-	one region: many more studies, all seen	+300%	-	darkestdungeon.wiki.gg/wiki/Kingdoms/Events
+run	player	kingdoms quest	-	Hunger of the Beast Clan	-	-	-	quest: gather medical things from hospitals and Hoarders, free a prisoner in a den, collect bodies in all five regions, lure the beasts, clear their den, kill Meat Hook in the Tundra	5 road fights; 15 bodies; 20 hides	-	darkestdungeon.wiki.gg/wiki/Hunger_of_the_Beast_Clan
+run	player	kingdoms quest	-	Secrets of the Coven	-	-	-	quest: unmask witches hidden among enemies and travellers, build a dagger, turn it into blades that drink harm, kill the Mother of Threads in the Tangle	5 fingers; 3 dagger parts	-	darkestdungeon.wiki.gg/wiki/Secrets_of_the_Coven
+run	player	kingdoms quest	-	Suspicious travellers	-	-	-	in this quest every helper stop may hide witches: spare them, or attack and fight; sparing true people gives light and food, attacking them loses light	flame +30; flame -15	-	darkestdungeon.wiki.gg/wiki/Secrets_of_the_Coven
+run	player	kingdoms quest	-	Curse of the Court	-	-	-	quest: a plague spreads from region to region each day; study it, gather four bloods, clean every region, kill the Archduke by way of the Shroud	4 notes; 4 bloods	-	darkestdungeon.wiki.gg/wiki/Curse_of_the_Court
+run	player	fight	-	Bodies	-	-	-	nearly every slain enemy leaves a body that keeps its ranks, also after critical hits; it has life and resistances of its own and can be hit or cleared	big enemies leave 2 or 3 ranks	-	darkestdungeon.wiki.gg/wiki/Corpse_(Darkest_Dungeon_II)
+run	player	fight	-	Bodies used	-	-	-	some enemies eat bodies to heal or grow, burn them for gifts, or raise them	e.g. heal 50%	-	darkestdungeon.wiki.gg/wiki/Corpse_(Darkest_Dungeon_II)
+run	player	fight	-	Tokens	-	-	-	small good or bad states used up one at a time; the strong kind is used before the plain; opposites cancel each other; some abilities turn good into bad or bad into good, steal or copy	mostly 3 rounds, adding up to 2 or 3	-	darkestdungeon.wiki.gg/wiki/Tokens
+run	player	fight	-	Resisting tokens	-	-	-	bad ones are resisted with the resistance to bad effects, daze and stun with that to stun; those put on oneself are not resisted	-	-	darkestdungeon.wiki.gg/wiki/Tokens
+run	player	heroes	-	Abilities	-	-	-	a hero starts with 5 and can open 6 more, at shrines or in Kingdoms at a trainer; each can be bettered once	11 in all	-	darkestdungeon.wiki.gg/wiki/Heroes_(Darkest_Dungeon_II)
+run	player	heroes	-	Paths	-	-	-	each hero has the plain path and three others that change abilities and numbers; chosen before the run or at a trainer	4	-	darkestdungeon.wiki.gg/wiki/Heroes_(Darkest_Dungeon_II)
+run	player	battle modifier	-	Battle modifiers	-	-	-	a fight may start with a rule that favours the enemies; more likely with loathing, low light and some region rules; never on lair bosses	13 kinds	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Ambush!	-	-	-	the heroes start in shuffled ranks	-	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Elite Enemies	-	-	-	enemies have more life and hit harder	life +20%; damage +20%	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Frenzied Enemies	-	-	-	enemies start with strength and may get more when hit	1 strength; 20%	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Hale Enemies	-	-	-	enemies resist bleed, blight and burn better	+15%	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Hastened Enemies	-	-	-	enemies are faster	speed +2	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Impervious Enemies	-	-	-	enemies resist stun and bad effects better	+25%; +15%	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Infectious Enemies	-	-	-	bleed, blight and burn from enemies last longer	+1 turn	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Sturdy Enemies	-	-	-	enemies start with strong block and are harder to move	2 block+; move resistance +33%	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Entropic Enemies	-	-	-	enemies may get a random token, good or bad, each turn	50%	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Prowling Enemies	-	-	-	one enemy starts hidden and is critical more often while hidden	2 stealth; crit +15%	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Vengeful Enemies	-	-	-	enemies get a good token when one of them dies	1 token	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Intimidating Enemies	-	-	-	enemies' critical hits also weaken, make vulnerable and push back 1	1 each	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers
+run	player	battle modifier	-	Dormant Enemies	-	-	-	enemies may start dazed; one acting last gets a sure critical hit	daze 33%	-	darkestdungeon.wiki.gg/wiki/Battle_Modifiers

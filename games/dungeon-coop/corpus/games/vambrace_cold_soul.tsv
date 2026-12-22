@@ -1,4 +1,7 @@
 # Vambrace: Cold Soul
+# source: shoho-game.com/vambrace-review
+# source: gameskinny.com/tips/vambrace-cold-soul-guide-to-not-dying
+# source: saveorquit.com/2019/07/01/review-vambrace-cold-soul
 # source: vambrace-cold-soul.fandom.com/wiki/
 # source: andraste.info/g/vambrace_cold_soul/
 # source: steamcommunity.com/sharedfiles/filedetails/?id=1969008258
@@ -19,9 +22,7 @@
 # have: materials 27 of 27, vambrace-cold-soul.fandom.com/wiki/Items_and_Crafting
 # have: random events 20 of 20, andraste.info/g/vambrace_cold_soul/04-03-random_encounters.html
 # missing: skills of most common enemies and the ranks of all enemies, no page read gives them; a row named ? carries the tag hit only because a tag is required
-# missing: flourish cost of relic skills, numbers of Hydra Bomb, stats of Company Badge, not read: they stand only in pictures of the wiki
 # missing: effects of race, the wiki page on races has only story
-# missing: Magick Explosion own ranks, guide does not say
 # missing: rank from which skills on friends work, the pictures show only how many friends
 kind	side	group	who	name	from	on	targets	does	numbers	tags	source
 character	player	-	-	Any party member	-	-	-	not a person: the three actions that Lyric and every companion have	-	-	vambrace-cold-soul.fandom.com/wiki/Combat
@@ -140,7 +141,7 @@ ability	player	-	Fencer	Pray	?	self	-	heals the user, who hits harder for two tu
 ability	player	-	Fusilier	Cover Fire	?	ally:?	one	a friend takes much less from every hit for a turn; third skill, by chance	damage taken -5 for 1 turn; cost 2	armour cost	vambrace-cold-soul.fandom.com/wiki/Fusilier
 ability	player	-	Fusilier	Rally	?	ally:1234	all	heals all friends a little and all hit harder; third skill, by chance	heal 1; combat +1 for 2 turns; cost 2 (one guide says 3)	heal strengthen many cost	vambrace-cold-soul.fandom.com/wiki/Fusilier
 ability	player	-	Hedge Mage	Binding Vines	1234	enemy:1234	one	target loses its turns but cannot be hurt meanwhile; third skill, by chance	2 turns; shield 99; cost 5	stun block cost	vambrace-cold-soul.fandom.com/wiki/Hedge_Mage
-ability	player	-	Hedge Mage	Magick Explosion	?	enemy:1234	all	weak hit on all enemies; more against blood and wraith enemies; third skill, by chance	true damage 2; cost 2	hit many cost	steamcommunity.com/sharedfiles/filedetails/?id=1969008258
+ability	player	-	Hedge Mage	Magick Explosion	1234	enemy:1234	3	weak hit on three enemies; more against blood and wraith enemies; third skill, by chance	true damage 2; cost 2; one guide says it hits all	hit many cost	vambrace-cold-soul.fandom.com/wiki/Combat
 ability	player	-	Scoundrel	Battle Roar	1234	enemy:1234	one	weak hit, and the target hits far softer for a turn; third skill, by chance	true damage 1; combat -4 for 1 turn; cost 3	hit weaken cost	vambrace-cold-soul.fandom.com/wiki/Scoundrel
 ability	player	-	Scoundrel	Serrated Hook	1234	enemy:1234	one	hit and bleeding that does not add up; more against flesh enemies; third skill, by chance	damage = combat; bleed 2 per turn; cost 2	hit bleed cost	vambrace-cold-soul.fandom.com/wiki/Scoundrel
 ability	player	-	Shadowmancer	Distracting Blow	1234	enemy:12	one	weak hit and stuns; more against hedge and wraith enemies; third skill, by chance	true damage 2; stun 1 turn; cost 3	hit stun cost	vambrace-cold-soul.fandom.com/wiki/Shadowmancer
@@ -148,26 +149,26 @@ ability	player	-	Shadowmancer	Flying Daggers	1234	enemy:1234	one	hit on any rank
 ability	player	-	Any party member	Guard	?	self	-	takes no harm from most hits, but a stopped hit costs vigour; stopping one gives flourish points; vigour 0 kills	vigour -1 per stopped hit	block self_harm stance	vambrace-cold-soul.fandom.com/wiki/Combat
 ability	player	-	Any party member	Formation	1234	ally:1234	one	swaps ranks with any friend; uses the turn	-	swap move_ally	vambrace-cold-soul.fandom.com/wiki/Combat
 ability	player	-	Any party member	Flee	?	self	-	leaves this fight alone, cannot act or be hurt; back when it ends; uses the turn	-	hide	vambrace-cold-soul.fandom.com/wiki/Combat
-ability	player	relic skill	Arcaster	Rain of Arrows	1234	enemy:1234	all	hits all enemies with the full combat stat (needs Plenty of Arrows, replaces Spread Shot)	damage = combat; cost ?	hit many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Arcaster	Fireworks	1234	enemy:1234	all	hits all enemies; not changed by combat stat (needs Explosive Arrow, replaces Spread Shot)	true damage 3; cost ?	hit many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Berserker	Orgram's Rage	?	self	-	heals himself, grows stronger each turn, then loses life each turn (needs Battle Flag, replaces Rage)	heal 13; combat +1 per turn for 3 turns; life -2 per turn for 3 turns; cost ?	heal strengthen self_harm cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Berserker	Mega Rage	?	self	-	heals himself and hits harder, but loses life each turn (needs War Medallion, replaces Rage)	heal 12; combat +2 for 3 turns; life -2 per turn for 3 turns; cost ?	heal strengthen self_harm cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Blood Mage	Super Soul Burst	?	ally:?	2	two friends hit much harder for a turn, and lose less life (needs Cursed Hand, replaces Soul Burst)	combat +3 for 1 turn; life -2; cost ?	strengthen self_harm many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Blood Mage	Blood Transfusion	?	ally:?	2	two friends hit still harder for a turn, and lose more life (needs Enigma Gauntlet, replaces Soul Burst)	combat +4 for 1 turn; life -4; cost ?	strengthen self_harm many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Celestine	Warding Light	?	ally:?	3	three friends take less from every hit (needs Magick Amplifier, replaces Protective Light)	damage taken -3 for 2 turns; cost ?	armour many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Celestine	Fortify	?	ally:?	3	three friends take much less from every hit (needs Hallowed Shield, replaces Protective Light)	damage taken -5 for 2 turns; cost ?	armour many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Dragoon	Zealous Taunt	1234	enemy:1234	all	weak hit on all enemies, who must then attack him if he is in their reach, and hit softer (needs All-Mother's Rosary, replaces Taunt)	true damage 1; combat -1 for 1 turn; cost ?	hit taunt weaken many rank_condition cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Arcaster	Rain of Arrows	1234	enemy:1234	all	hits all enemies with the full combat stat (needs Plenty of Arrows, replaces Spread Shot)	damage = combat; cost 2	hit many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Arcaster	Fireworks	1234	enemy:1234	all	hits all enemies; not changed by combat stat (needs Explosive Arrow, replaces Spread Shot)	true damage 3; cost 2	hit many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Berserker	Orgram's Rage	?	self	-	heals himself, grows stronger each turn, then loses life each turn (needs Battle Flag, replaces Rage)	heal 13; combat +1 per turn for 3 turns; life -2 per turn for 3 turns; cost 3	heal strengthen self_harm cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Berserker	Mega Rage	?	self	-	heals himself and hits harder, but loses life each turn (needs War Medallion, replaces Rage)	heal 12; combat +2 for 3 turns; life -2 per turn for 3 turns; cost 3	heal strengthen self_harm cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Blood Mage	Super Soul Burst	?	ally:?	2	two friends hit much harder for a turn, and lose less life (needs Cursed Hand, replaces Soul Burst)	combat +3 for 1 turn; life -2; cost 2	strengthen self_harm many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Blood Mage	Blood Transfusion	?	ally:?	2	two friends hit still harder for a turn, and lose more life (needs Enigma Gauntlet, replaces Soul Burst)	combat +4 for 1 turn; life -4; cost 3	strengthen self_harm many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Celestine	Warding Light	?	ally:?	3	three friends take less from every hit (needs Magick Amplifier, replaces Protective Light)	damage taken -3 for 2 turns; cost 3	armour many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Celestine	Fortify	?	ally:?	3	three friends take much less from every hit (needs Hallowed Shield, replaces Protective Light)	damage taken -5 for 2 turns; cost 4	armour many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Dragoon	Zealous Taunt	1234	enemy:1234	all	weak hit on all enemies, who must then attack him if he is in their reach, and hit softer (needs All-Mother's Rosary, replaces Taunt)	true damage 1; combat -1 for 1 turn; cost 1	hit taunt weaken many rank_condition cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
 ability	player	relic skill	Dragoon	War Cry	1234	enemy:1234	all	weak hit on all four enemies (its text says three), who must attack him if in reach, and hit much softer (needs Barbarian Bracelet, replaces Taunt)	true damage 1; combat -2 for 1 turn; cost 2	hit taunt weaken many rank_condition cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Fencer	Heavy Flashbang	1234	enemy:1234	one	hit and stuns; more against tek enemies (needs Large Cylinder, replaces Flashbang)	true damage 3; stun 1 turn; cost ?	hit stun cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Fencer	Thunderflash	1234	enemy:1234	one	hit and stuns; more against tek enemies (needs Tactical Grenade, replaces Flashbang)	true damage 3; stun 1 turn; cost ?	hit stun cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Fusilier	Titanic Blast	1234	enemy:12	one	very strong hit on a near rank; more against tek enemies (needs Metal Slug, replaces Mighty Blast)	true damage 7; cost ?	strong_hit cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Fusilier	Rest In Peace	1234	enemy:12	one	very strong hit on a near rank; more against tek enemies (needs Voltek Slug, replaces Mighty Blast)	true damage 8; cost ?	strong_hit cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Hedge Mage	Healing Rays	?	ally:?	one	heals a friend at once and then each turn (needs Sun Stone, replaces Healing Light)	heal 4; then 1 per turn for 3 turns; cost ?	heal heal_over_time cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Hedge Mage	Life Fusion	?	ally:?	one	heals a friend at once and then much each turn (needs Amulet of the Matriarch, replaces Healing Light)	heal 4; then 2 per turn for 4 turns; cost ?	heal heal_over_time cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Scoundrel	Beastly Roar	?	self	-	heals himself and hits harder for two turns (needs Nemean Pelt, replaces Predatory Roar)	heal 4; combat +2 for 2 turns; cost ?	heal strengthen cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Scoundrel	Second Wind	?	self	-	heals himself and hits much harder for two turns (needs Tiger Mask, replaces Predatory Roar)	heal 4; combat +3 for 2 turns; cost ?	heal strengthen cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Shadowmancer	Hydra Bomb	?	enemy:?	?	? (needs Hydra Humour, replaces Poison Bomb)	?	blight cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
-ability	player	relic skill	Shadowmancer	Toxic Cloud	?	enemy:1234	all	strong poison on all enemies (needs Naziri Venom, replaces Poison Bomb)	life -2 per turn for 4 turns; cost ?	blight many cost	steamcommunity.com/app/904380/discussions/0/1644290549109454322
+ability	player	relic skill	Fencer	Heavy Flashbang	1234	enemy:1234	one	hit and stuns; more against tek enemies (needs Large Cylinder, replaces Flashbang)	true damage 3; stun 1 turn; cost 3	hit stun cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Fencer	Thunderflash	1234	enemy:1234	one	hit and stuns; more against tek enemies (needs Tactical Grenade, replaces Flashbang)	true damage 3; stun 1 turn; cost 3	hit stun cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Fusilier	Titanic Blast	1234	enemy:12	one	very strong hit on a near rank; more against tek enemies (needs Metal Slug, replaces Mighty Blast)	true damage 7; cost 4	strong_hit cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Fusilier	Rest In Peace	1234	enemy:12	one	very strong hit on a near rank; more against tek enemies (needs Voltek Slug, replaces Mighty Blast)	true damage 8; cost 4	strong_hit cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Hedge Mage	Healing Rays	?	ally:?	one	heals a friend at once and then each turn (needs Sun Stone, replaces Healing Light)	heal 4; then 1 per turn for 3 turns; cost 3	heal heal_over_time cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Hedge Mage	Life Fusion	?	ally:?	one	heals a friend at once and then much each turn (needs Amulet of the Matriarch, replaces Healing Light)	heal 4; then 2 per turn for 4 turns; cost 3	heal heal_over_time cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Scoundrel	Beastly Roar	?	self	-	heals himself and hits harder for two turns (needs Nemean Pelt, replaces Predatory Roar)	heal 4; combat +2 for 2 turns; cost 3	heal strengthen cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Scoundrel	Second Wind	?	self	-	heals himself and hits much harder for two turns (needs Tiger Mask, replaces Predatory Roar)	heal 4; combat +3 for 2 turns; cost 3	heal strengthen cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Shadowmancer	Hydra Bomb	1234	enemy:1234	all	poisons all enemies for longer and cheaper, no hit (needs Hydra Humour, replaces Poison Bomb)	poison 1 per turn for 5 turns; cost 1	blight many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+ability	player	relic skill	Shadowmancer	Toxic Cloud	1234	enemy:1234	all	strong poison on all enemies (needs Naziri Venom, replaces Poison Bomb)	life -2 per turn for 4 turns; cost 3	blight many cost	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
 ability	enemy	-	Green Flame Archer	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Green Flame Fighter	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
 ability	enemy	-	Green Flame Leader	?	?	?	?	?	?	hit	andraste.info/g/vambrace_cold_soul/04-01-enemies.html
@@ -306,6 +307,11 @@ effect	any	-	-	Exhausted	-	-	-	loses life each turn after a rage	life -2 per tur
 effect	any	-	-	Restrained	-	-	-	loses its turns; comes together with Vine Barrier	2 turns	stun	steamcommunity.com/sharedfiles/filedetails/?id=3360560521
 effect	any	-	-	Vine Barrier	-	-	-	cannot really be hurt while bound: each point of shield stops one damage	99 shield for 2 turns	block	steamcommunity.com/sharedfiles/filedetails/?id=3360560521
 effect	any	-	-	Attracted	-	-	-	must attack whoever drew it, but only if that one is in its reach	-	taunt rank_condition	vambrace-cold-soul.fandom.com/wiki/Dragoon
+effect	any	-	-	Decaying	-	-	-	strong poison; loses life each turn	life -2 per turn for 4 turns	blight	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+effect	any	-	-	Sleep	-	-	-	cannot act	1 turn	sleep	shoho-game.com/vambrace-review
+effect	any	-	-	Attack up	-	-	-	hits harder; shown as a red sword	?	strengthen	shoho-game.com/vambrace-review
+effect	any	-	-	Defence up	-	-	-	takes less from hits; shown as a green shield	?	armour	shoho-game.com/vambrace-review
+effect	any	-	-	Stat down	-	-	-	one stat is lower	?	weaken	shoho-game.com/vambrace-review
 item	player	class relic	Arcaster	Plenty of Arrows	-	-	-	worn: turns Spread Shot into Rain of Arrows; more stats	Overwatch +1; max life +7; max vigour +6	hit many	andraste.info/g/vambrace_cold_soul/05-02-relics.html
 item	player	class relic	Arcaster	Explosive Arrow	-	-	-	worn: turns Spread Shot into Fireworks; more stats	combat +1; max life +15	hit many	andraste.info/g/vambrace_cold_soul/05-02-relics.html
 item	player	class relic	Berserker	Battle Flag	-	-	-	worn: turns Rage into Orgram's Rage; more stats	combat +1; max life +7; max vigour +6	heal strengthen self_harm	andraste.info/g/vambrace_cold_soul/05-02-relics.html
@@ -319,12 +325,12 @@ item	player	class relic	Dragoon	Barbarian Bracelet	-	-	-	worn: turns Taunt into 
 item	player	class relic	Fencer	Large Cylinder	-	-	-	worn: turns Flashbang into Heavy Flashbang; more stats; can be made	sleight +1; max life +9; max vigour +5; made of scrap metal 7, wood planks 6, toolbox 6	hit stun	andraste.info/g/vambrace_cold_soul/05-02-relics.html
 item	player	class relic	Fencer	Tactical Grenade	-	-	-	worn: turns Flashbang into Thunderflash; more stats	max life +17	hit stun	andraste.info/g/vambrace_cold_soul/05-02-relics.html
 item	player	class relic	Fusilier	Metal Slug	-	-	-	worn: turns Mighty Blast into Titanic Blast; more stats	awareness +1; max life +5; max vigour +7	strong_hit	andraste.info/g/vambrace_cold_soul/05-02-relics.html
-item	player	class relic	Fusilier	Voltek Slug	-	-	-	worn: turns Mighty Blast into Rest In Peace; more stats	combat +1; max life ?	strong_hit	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
+item	player	class relic	Fusilier	Voltek Slug	-	-	-	worn: turns Mighty Blast into Rest In Peace; more stats	combat +1; max life +11	strong_hit	vambrace-cold-soul.fandom.com/wiki/Class_Specific_Items
 item	player	class relic	Hedge Mage	Sun Stone	-	-	-	worn: turns Healing Light into Healing Rays; more stats; can be made	overwatch +1; max life +8; max vigour +5; made of halite 8, seeds 9, academic clutter 6	heal heal_over_time	andraste.info/g/vambrace_cold_soul/05-02-relics.html
 item	player	class relic	Hedge Mage	Amulet of the Matriarch	-	-	-	worn: turns Healing Light into Life Fusion; more stats	overwatch +1; max life +14	heal heal_over_time	andraste.info/g/vambrace_cold_soul/05-02-relics.html
 item	player	class relic	Scoundrel	Nemean Pelt	-	-	-	worn: turns Predatory Roar into Beastly Roar; more stats	sleight +1; max life +9; max vigour +5	heal strengthen	andraste.info/g/vambrace_cold_soul/05-02-relics.html
 item	player	class relic	Scoundrel	Tiger Mask	-	-	-	worn: turns Predatory Roar into Second Wind; more stats	awareness +1; max life +14	heal strengthen	andraste.info/g/vambrace_cold_soul/05-02-relics.html
-item	player	class relic	Shadowmancer	Hydra Humour	-	-	-	worn: turns Poison Bomb into Hydra Bomb; more stats; can be made	awareness +1; max life +9; max vigour +6; made of scrap metal 6, rope 7, toolbox 7	blight	andraste.info/g/vambrace_cold_soul/05-02-relics.html
+item	player	class relic	Shadowmancer	Hydra Humour	-	-	-	worn: turns Poison Bomb into Hydra Bomb; more stats; can be made	awareness +1; max life +9; max vigour +6; made of scrap metal 6, rope 7, toolbox 7	blight many	andraste.info/g/vambrace_cold_soul/05-02-relics.html
 item	player	class relic	Shadowmancer	Naziri Venom	-	-	-	worn: turns Poison Bomb into Toxic Cloud; more stats	combat +1; max life +15	blight many	andraste.info/g/vambrace_cold_soul/05-02-relics.html
 item	player	consumable (only at camp or shelter)	-	Herbal Balm	-	-	-	heals	heal 3; made of seeds 1, halite 1; from chapter 1	heal	vambrace-cold-soul.fandom.com/wiki/Items_and_Crafting
 item	player	consumable (only at camp or shelter)	-	Herbal Patch	-	-	-	heals	heal 6; made of Herbal Balm 1, rope 2, junk 2; chapter 1	heal	vambrace-cold-soul.fandom.com/wiki/Items_and_Crafting
@@ -379,9 +385,9 @@ item	player	relic	-	Steel Cuirass	-	-	-	worn: more life; at a price in another s
 item	player	relic	-	Hero Cuirass	-	-	-	worn: more life	max life +21; max vigour +3; made of Steel Cuirass, mithrum ore 3, soul stone 1	survive	vambrace-cold-soul.fandom.com/wiki/Items_and_Crafting
 item	player	relic of Lyric only	Evelia Lyric	Champion's Belt	-	-	-	stronger, acts sooner; won by five fights in a row without leaving at the Hydra Humour Club	combat +1; awareness +1; max life +8	strengthen sooner	andraste.info/g/vambrace_cold_soul/05-02-relics.html
 item	player	relic of Lyric only	Evelia Lyric	Ghost Bazaar Badge	-	-	-	merchants offer more, acts sooner; for giving the Oksae to Gerrard	merchantry +2; awareness +1; max life +5	sooner travel	vambrace-cold-soul.fandom.com/wiki/Lyric_Only_Items
-item	player	relic of Lyric only	Evelia Lyric	Company Badge	-	-	-	? for giving the Oksae to Maru Han	?	travel	vambrace-cold-soul.fandom.com/wiki/Lyric_Only_Items
+item	player	relic of Lyric only	Evelia Lyric	Company Badge	-	-	-	merchants offer more, opens chests better; for giving the Oksae to Maru Han	merchantry +2; sleight +1; max life +5	loot travel	vambrace-cold-soul.fandom.com/wiki/Lyric_Only_Items
 item	player	relic of Lyric only	Evelia Lyric	Gunnar's Grace	-	-	-	acts sooner, opens chests better; for saving King Argrim	awareness +2; sleight +1; max life +5	sooner loot	vambrace-cold-soul.fandom.com/wiki/Lyric_Only_Items
-item	player	relic of Lyric only	Evelia Lyric	Crimson Rain Epaulet	-	-	-	opens chests better, stronger, less vigour; for leaving King Argrim	sleight +2; combat +1; max life +8; max vigour -4	loot strengthen	steamcommunity.com/sharedfiles/filedetails/?id=1969008258
+item	player	relic of Lyric only	Evelia Lyric	Crimson Rain Epaulet	-	-	-	opens chests better, stronger, less vigour; for leaving King Argrim	sleight +2; combat +1; max life +8; max vigour -4	loot strengthen	vambrace-cold-soul.fandom.com/wiki/Lyric_Only_Items
 item	player	relic of Lyric only	Evelia Lyric	Voltek Vest	-	-	-	far more life but acts last; for using the Adamant Heart	max life +23; awareness -7	survive later	vambrace-cold-soul.fandom.com/wiki/Lyric_Only_Items
 item	player	relic of Lyric only	Evelia Lyric	Matriarch's Blessing	-	-	-	restores more at camp, acts sooner; for refusing to use the Adamant Heart	overwatch +2; awareness +1; max life +8	heal sooner	vambrace-cold-soul.fandom.com/wiki/Lyric_Only_Items
 item	player	relic of Lyric only	Evelia Lyric	Inquest Crystal	-	-	-	far more life, all else worse; for sparing Lanvil	max life +25; all stats -1	survive weaken	vambrace-cold-soul.fandom.com/wiki/Lyric_Only_Items
@@ -464,7 +470,7 @@ room	any	street	-	Shop (Gerrard)	-	-	-	ghost merchant buys and sells healing thi
 room	any	street	-	Treasure	-	-	-	many chests and crates; the best sleight opens them; some are trapped, the best awareness finds the trap	-	-	vambrace-cold-soul.fandom.com/wiki/Exploration
 room	any	street	-	Exit	-	-	-	always safe; the only way out; the last exit before the boss place has a fire for items only	-	-	vambrace-cold-soul.fandom.com/wiki/Exploration
 room	any	street	-	Green fog	-	-	-	once terror is full, every street but the exit holds a hard ghost fight, also those already cleared	-	-	vambrace-cold-soul.fandom.com/wiki/Exploration
-room	any	street	-	Mimic chest	-	-	-	a good roll kills it at once without a fight; else a fight	?	-	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
+room	any	street	-	Mimic chest	-	-	-	only plain brown chests can be one; a good roll kills it at once without a fight; else a fight	?	-	tvtropes.org/pmwiki/pmwiki.php/VideoGame/VambraceColdSoul
 room	any	shelter	-	Shelter	-	-	-	fire between neighbourhoods: make and use things, free to enter; no rest here	-	-	vambrace-cold-soul.fandom.com/wiki/Exploration
 room	any	district	-	Entertainment District	-	-	-	open from chapter 2; five neighbourhoods on any path, then the boss place Ghost Bazaar, boss Manduk	12 neighbourhoods, 1 hidden place	-	vambrace-cold-soul.fandom.com/wiki/Entertainment_District
 room	any	district	-	Residential District	-	-	-	open from chapter 3; five neighbourhoods on any path, then the boss place Iceridge Penitentiary, boss Norton	11 neighbourhoods, 1 hidden place	-	vambrace-cold-soul.fandom.com/wiki/Residential_District
@@ -514,6 +520,10 @@ run	any	-	-	Neighbourhood	-	-	-	about ten streets with one thing in each; hidden
 run	any	-	-	District	-	-	-	choose any way; every way is five neighbourhoods, then the boss place	5 + boss	-	vambrace-cold-soul.fandom.com/wiki/Exploration
 run	any	-	-	Boss place	-	-	-	no map, terror does not rise, puzzles and a boss	-	-	vambrace-cold-soul.fandom.com/wiki/Exploration
 run	any	-	-	Retreat	-	-	-	go home at any time with loot and companions; the way through the district is lost	-	-	vambrace-cold-soul.fandom.com/wiki/Exploration
+run	any	-	-	Full terror and healing	-	-	-	once terror is full, healing skills stop working in fights	-	-	gameskinny.com/tips/vambrace-cold-soul-guide-to-not-dying
+run	any	-	-	Back rank is safe	-	-	-	near attacks cannot reach the last rank while the three before it live	-	-	gameskinny.com/tips/vambrace-cold-soul-guide-to-not-dying
+run	any	-	-	Party order changed by events	-	-	-	some talks in street events change the order of the party, which then holds in the next fight	-	-	shoho-game.com/vambrace-review
+run	any	-	-	Final place	-	-	-	in the last boss place neither vigour nor terror counts, only life	-	-	saveorquit.com/2019/07/01/review-vambrace-cold-soul
 run	any	-	-	Difficulty	-	-	-	Standard, or Cold Soul: more fights, tougher enemies, terror rises faster	2 levels	-	gogdb.org/product/1075740587/releasenotes
 run	any	-	-	New Game+	-	-	-	after the end choose a chapter to start again; clothes stay	-	-	gogdb.org/product/1075740587/releasenotes
 run	any	-	-	Endings	-	-	-	three talks in chapters 3, 6 and 7 decide: two or three light answers, two or three neutral answers, else dark	3 endings	-	vambrace-cold-soul.fandom.com/wiki/Choices_and_Consequences

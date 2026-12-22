@@ -34,8 +34,6 @@
 # source: steamcommunity.com/app/1151080/discussions/0/1752394498612439800
 # source: store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
 # source: steamcommunity.com/app/978520/discussions/0/1874001136337585389
-# source: steamcommunity.com/app/978520/discussions/7/2155476542893183993
-# source: kosgames.com/legend-of-keepers-100-achievement-guide-34016
 # source: turnbasedlovers.com/review/legend-of-keepers
 # source: gigazine.net/gsc_news/en/20210429-legend-of-keepers
 # source: gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
@@ -49,15 +47,16 @@
 # source: techraptor.net/gaming/previews/legend-of-keepers-preview
 # source: steamcommunity.com/app/978520/discussions/0/3043858334670259544
 # source: steamcommunity.com/app/978520/discussions/0/3135045355768799914
+# source: steamcommunity.com/app/978520/discussions/7/2155476542893183993
 # have: monsters 124 of ?, steamcommunity.com/sharedfiles/filedetails/?id=2498301585 (the guide lists all monsters up to the Soul Smugglers DLC; no source fetched gives a total)
 # have: masters 6 of 6, steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 # have: champions 9 of 9, steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-# have: other heroes 28 of ?, and 10 hero classes; full list only on legendofkeepers.fandom.com/wiki/Heroes
-# have: artefacts 71 of 57 and more (names of older versions included), steamcommunity.com/sharedfiles/filedetails/?id=2751113907
+# have: other heroes 33 of ?, and 9 hero classes; full list only on legendofkeepers.fandom.com/wiki/Heroes
+# have: artefacts 72 of 57 and more (names of older versions included), steamcommunity.com/sharedfiles/filedetails/?id=2751113907
 # have: events 37, all 34 of steamcommunity.com/sharedfiles/filedetails/?id=3134447826 and 3 older ones
-# have: traps 40 of ?, full list only on legendofkeepers.fandom.com/wiki/Traps
+# have: traps 39 of ?, full list only on legendofkeepers.fandom.com/wiki/Traps
 # have: effects 43, all 33 of steamcommunity.com/sharedfiles/filedetails/?id=3409251901 and more
-# have: weekly tasks 21 of ?, full list only on legendofkeepers.fandom.com/wiki/Agenda
+# have: weekly tasks 22 of ?, full list only on legendofkeepers.fandom.com/wiki/Agenda
 # missing: life, speed, armour and resistances of most monsters, only the fandom wiki (cannot be fetched) and the game show them
 # missing: the English names of most attacks, same reason; they are called first/second/third attack here
 # missing: what the 4 publisher-page monsters do (Limbo Reaper, Headless Knight, Nymph, Minotaur), found only their names
@@ -223,9 +222,9 @@ character	enemy	hero	-	Thug	-	-	-	poisoner	-	-	steamcommunity.com/sharedfiles/fi
 character	enemy	hero	-	Tracker	-	-	-	fire hitter that dodges	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 character	enemy	hero	-	Disciple	-	-	-	ice hitter with much life	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 character	enemy	hero	-	Priestess	-	-	-	air hitter	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-character	enemy	hero	-	Mamluk	-	-	-	desert fighter (nomad class)	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+character	enemy	hero	-	Mamluk	-	-	-	?	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
 character	enemy	hero	-	Berserker	-	-	-	?	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-character	enemy	hero	-	Shaman	-	-	-	healer class	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+character	enemy	hero	-	Shaman	-	-	-	?	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
 character	enemy	hero	-	Onna-musha	-	-	-	tier 2 hero, met only in dungeons against veterans and champions	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
 character	enemy	hero	-	Valkyrie	-	-	-	tier 3 hero, met only in dungeons against veterans and champions	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
 character	enemy	hero	-	Dragon Knight	-	-	-	tier 3 hero, met only in dungeons against veterans and champions	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
@@ -239,8 +238,12 @@ character	enemy	hero class	-	Wizard	-	-	-	hero class; changes the places of your
 character	enemy	hero class	-	Warrior	-	-	-	hero class; skill works at the start of every fight	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
 character	enemy	hero class	-	Monk	-	-	-	hero class; its attack gives frostbite on a condition	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 character	enemy	hero class	-	Hunter	-	-	-	hero class; its skill works on traps	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
-character	enemy	hero class	-	Tank	-	-	-	hero class; its attacks do something about shields	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 character	enemy	hero class	-	Bard	-	-	-	hero class (Concertist, Virtuoso, Minstrel)	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+character	enemy	hero	-	Magician	-	-	-	?	air -35	-	steamcommunity.com/app/978520/discussions/7/2155476542893183993
+character	enemy	hero	-	Apprentice	-	-	-	?	air -45	-	steamcommunity.com/app/978520/discussions/7/2155476542893183993
+character	enemy	hero	-	Rogue	-	-	-	?	air -20	-	steamcommunity.com/app/978520/discussions/7/2155476542893183993
+character	enemy	hero	-	Sorceress	-	-	-	?	-	-	steamcommunity.com/app/978520/discussions/7/2155476542893183993
+character	enemy	hero	-	Acolyte	-	-	-	cleans its friends	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
 ability	player	skeleton	Skeleton Soldier	first attack	123	enemy:?	?	?	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	skeleton	Skeleton Soldier	second attack	123	enemy:12	all	stabs through two heroes; the one behind is hurt using the front hero's armour	-	hit many ignore_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	skeleton	Skeleton Scientist	first attack	123	enemy:123	all	nature hit on all	-	hit many	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
@@ -542,7 +545,7 @@ ability	enemy	champion	Samurai	?	?	enemy:1	one	air hit on the front one, makes i
 ability	enemy	champion	Innkeeper	?	?	enemy:1	one	very strong fire hit on the front one	-	strong_hit burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	enemy	hero	Sage	?	?	enemy:?	one	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Imajaghan	?	?	enemy:?	one	air hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-ability	enemy	hero	Imajaghan	Nomad skill	?	ally:?	all	gives friends nerve back	25% morale	calm many	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+ability	enemy	hero	Imajaghan	?	?	ally:?	all	gives friends nerve back	?	calm many	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 ability	enemy	hero	Hellbringer	?	?	enemy:?	one	body hit that breaks armour, or may stun	stun 50%	hit break_defence stun	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Virtuoso	?	?	enemy:?	one	body hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Shadow	?	?	enemy:?	one	nature hit that poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
@@ -552,16 +555,16 @@ ability	enemy	hero	Harpooner	?	?	enemy:?	one	ice hit that causes bleeding	-	hit 
 ability	enemy	hero	Novice	?	?	enemy:?	one	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Ninja	?	?	enemy:?	one	nature hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Minstrel	?	?	enemy:?	one	nature hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-ability	enemy	hero	Minstrel	Bard skill	?	ally:?	one	one friend will dodge an attack	-	dodge	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Minstrel	?	?	ally:?	one	one friend will dodge an attack	-	dodge	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Ice Wizard	?	?	enemy:?	one	ice hit that makes slower	Slowed (1)	hit later	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-ability	enemy	hero	Ice Wizard	Wizard skill	?	enemy:1234	2	at the fight start changes the places of monsters, once	-	swap limited_uses first_last	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Ice Wizard	?	?	enemy:?	?	changes the places of your monsters, once	-	swap limited_uses first_last	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Herbalist	?	?	enemy:?	one	nature hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-ability	enemy	hero	Herbalist	Healer skill	?	ally:?	?	heals once	25% life	heal limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Herbalist	?	?	ally:?	?	heals once	?	heal limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Barbarian	?	?	enemy:?	one	body hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Concertist	?	?	enemy:?	one	weak hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Concertist	?	?	ally:?	?	gives heroes nerve back	-	calm	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Elf	?	?	enemy:?	one	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-ability	enemy	hero	Elf	Healer skill	?	ally:?	?	heals once	25% life	heal limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+ability	enemy	hero	Elf	?	?	ally:?	?	heals once	?	heal limited_uses	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Thug	?	?	enemy:?	one	nature hit that poisons	-	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Tracker	?	?	enemy:?	one	fire hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 ability	enemy	hero	Disciple	?	?	enemy:?	one	ice hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
@@ -578,15 +581,16 @@ ability	enemy	hero class	Elementalist	class skill	?	enemy:?	one	at the fight sta
 ability	enemy	hero class	Assassin	class skill	?	enemy:?	one	at the fight start poisons the monster with the most life	Poison (8), lowered later	blight first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
 ability	enemy	hero class	Nomad	class skill	?	ally:?	all	gives friends nerve back	25% morale	calm many	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 ability	enemy	hero class	Healer	class skill	?	ally:?	?	gives friends life back	25% life	heal	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
-ability	enemy	hero class	Wizard	class skill	?	enemy:1234	2	at the fight start changes the places of monsters	-	swap first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+ability	enemy	hero class	Wizard	class skill	?	enemy:?	?	changes the places of monsters; many players put them wrong on purpose	-	swap first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
 ability	enemy	hero class	Warrior	class skill	?	?	?	?	-	hit first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
 ability	enemy	hero class	Monk	class skill	?	enemy:?	one	gives frostbite when its condition is met	?	frost hit	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
-ability	enemy	hero class	Hunter	class skill	?	?	?	has to do with the first trap of the dungeon	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
-ability	enemy	hero class	Tank	class skill	?	?	?	?	-	block	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+ability	enemy	hero class	Hunter	class skill	?	?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 ability	enemy	hero class	Bard	class skill	?	?	?	?	-	hit	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
-ability	player	master	Sarel	Blight	?	enemy:123	all	weak air hit on all, more for each stack of bad effects on them; no longer takes the effects off	+10% damage per stack; 30% of power	hit many	steamcommunity.com/app/978520/discussions/7/2155476542893183993
-ability	player	master	Sarel	Flamboyant Lightning	?	enemy:?	one	lightning on one; with a talent it may burn	burn 20/40%	hit burn	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-ability	player	master	Cox XI	Enrage	?	self	-	spends a turn and soul fragments to hit twice as hard for a while; adds up	1 turn; 6 fragments; Enraged (10)	strengthen cost windup	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	enemy	hero	Magician	?	?	enemy:?	one	?	-	hit	steamcommunity.com/app/978520/discussions/7/2155476542893183993
+ability	enemy	hero	Apprentice	?	?	enemy:?	one	?	-	hit	steamcommunity.com/app/978520/discussions/7/2155476542893183993
+ability	enemy	hero	Rogue	?	?	enemy:?	one	?	-	hit	steamcommunity.com/app/978520/discussions/7/2155476542893183993
+ability	enemy	hero	Sorceress	?	?	enemy:?	one	?	-	hit	steamcommunity.com/app/978520/discussions/7/2155476542893183993
+ability	enemy	hero	Acolyte	?	?	ally:?	?	takes bad effects off friends	-	remove_bad cure	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
 passive	player	skeleton	Skeleton Soldier	passive	-	ally:123	all	friends behind it take less damage. Only from level 2	damage taken up to -25%	guard rank_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	skeleton	Skeleton Scientist	passive on death	-	-	-	when it dies the next trap is stronger. Better: level 4 twice as much	next trap damage +100%; Enhanced Trap 1; level 4: Enhanced Trap 2	trap strengthen body	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
 passive	player	skeleton	Skeleton Majorette	passive	-	self	-	starts the fight with a dodge. Better: level 4 two dodges	dodge 1; level 4: dodge 2	dodge first_last	steamcommunity.com/sharedfiles/filedetails/?id=2781937562
@@ -731,68 +735,68 @@ passive	player	trainee	Colossal Hydra	passive	-	self	-	?	-	-	steamcommunity.com/
 passive	player	trainee	Father of the Damned	passive	-	self	-	stronger the more he leads in morale	-	strengthen fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	player	trainee	Zealot of Golthor	passive	-	self	-	gets extra life from the damage it takes	30% of damage taken	heal riposte	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	enemy	champion	Archmage	Ignited Shield	-	-	-	a fire shield: whoever hits it is burnt back	2 stacks; 35% of damage back	thorns burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	enemy	champion	Archmage	hit on a kill	-	-	-	when it kills a monster it hurts all the others too	50% of power	many kill_condition hit	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-passive	enemy	champion	Druidess	loses bad effects	-	-	-	takes off her bad effects at the start of each turn; not while stunned	-	remove_bad cure resist	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Archmage	?	-	-	-	when it kills a monster it hurts all the others too	50% of power	many kill_condition hit	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	champion	Druidess	?	-	-	-	takes off her bad effects at the start of each turn; not while stunned	-	remove_bad cure resist	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 passive	enemy	champion	Hoplite	Defensive Posture	-	-	-	when badly hurt it takes less damage but hits only one; does not help against harm over time	below 35% life; 35% less damage	stance hurt_condition armour	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	enemy	champion	Huntress	rage on a kill	-	-	-	when she kills a monster all heroes hit harder	Enraged (2)	kill_condition strengthen many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	enemy	champion	Huntress	stun when harmed	-	-	-	her attacks stun while she has a bad effect	-	stun	steamcommunity.com/app/978520/discussions/7/1874000952589368317
-passive	enemy	champion	Necromancer	raises the dead	-	-	-	fallen heroes come back as skeleton warriors; these cannot be raised again	-	revive summon body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	enemy	champion	Necromancer	anger from fear	-	-	-	hits harder each time it loses nerve; adds up	?	strengthen fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	enemy	champion	Pyromancer	burns attackers	-	-	-	whoever hits it starts to burn	?	thorns burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	enemy	champion	Pyromancer	heals	-	-	-	heals each turn, and again each time a burning monster attacks	10% life each turn; 10% life per attack	heal burn heal_over_time	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	enemy	champion	Samurai	stronger when hurt	-	-	-	hits harder the more life he has lost	-	strengthen hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	enemy	champion	Innkeeper	drinks	-	-	-	gives himself random good and bad effects and heals each turn	?	heal_over_time strengthen self_harm	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-passive	enemy	hero	Sage	cleans friends	-	-	-	takes bad effects off friends	-	remove_bad cure	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-passive	enemy	hero	Imajaghan	against angry monsters	-	-	-	hits harder on monsters that are angry (Enraged)	?	strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-passive	enemy	hero	Virtuoso	shell	-	-	-	has a shell: takes less from attacks (was a dodge before June 2021)	Shell (2)	armour dodge	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
-passive	enemy	hero	Knight	rage	-	-	-	friends hit harder	Enraged (5)	strengthen many	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-passive	enemy	hero	Knight	poison immunity	-	-	-	can come with: poison does nothing	-	resist blight	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-passive	enemy	hero	Herbalist	no fear over time	-	-	-	cannot be demoralised	-	resist fear	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-passive	enemy	hero	Barbarian	first hit blocked	-	-	-	the first hit on it does nothing	1 hit	block	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-passive	enemy	hero	Barbarian	rage	-	-	-	makes itself angrier: hits harder	-	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-passive	enemy	hero	Tracker	dodge	-	-	-	can avoid attacks	-	dodge	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-passive	enemy	hero	Mamluk	nerve for a kill	-	-	-	gives nerve back when he himself kills a monster	10% morale	calm kill_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
-passive	enemy	hero	Mamluk	against angry monsters	-	-	-	hits harder on monsters that are angry (Enraged)	?	strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-passive	enemy	hero	Berserker	poison immunity	-	-	-	can come with: poison does nothing	-	resist blight	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-passive	enemy	hero	Shaman	no fear over time	-	-	-	cannot be demoralised	-	resist fear	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-passive	enemy	hero	Elementalist	jumps on	-	-	-	when its attack kills, it jumps to the next monster, once	1 jump	kill_condition many	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
-passive	enemy	-	-	First attack ignored	-	-	-	the first attack on the hero does nothing; passives of monsters do not use it up	1 attack	block	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
-passive	enemy	-	-	Fewer bad stacks	-	-	-	bad effects come with fewer stacks, but never less than one	at least 1 stack	resist	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
-passive	enemy	-	-	Healing at the fight start	-	-	-	heals the group at each fight start	15% life	heal many first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
-passive	enemy	-	-	Nerve back	-	-	-	gives nerve back over time or after fights	5% morale	calm heal_over_time	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
-passive	enemy	-	-	Immune to demoralised	-	-	-	cannot lose nerve over time	-	resist fear	steamcommunity.com/app/978520/discussions/0/4361250551849300095
-passive	enemy	-	-	Immune to master spells	-	-	-	spells of the dungeon master do nothing	-	resist	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
-passive	enemy	-	-	Immune to harm over time	-	-	-	no hurt from poison, burn, frostbite and bleeding	-	resist	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
-passive	enemy	-	-	Less nerve lost	-	-	-	loses less nerve	-50% morale loss	resist calm	steamcommunity.com/app/978520/discussions/0/3135044721708100554
-passive	enemy	-	-	Stun chance	-	-	-	its attack may stun; only weak (tier 1) heroes can have it	?	stun	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
-passive	enemy	-	-	No return	-	-	-	monsters cannot come back to life	-	body	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
-passive	enemy	-	-	Heals from traps	-	-	-	traps healed the hero: a fault, removed	-	trap heal	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
-passive	player	talent	Maug	rage when hurt	-	-	-	may get angrier when hurt: hits harder	50/100% chance of Enraged (1)	strengthen hurt_condition luck	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+passive	enemy	champion	Huntress	?	-	-	-	when she kills a monster all heroes hit harder	Enraged (2)	kill_condition strengthen many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Huntress	?	-	-	-	her attacks stun while she has a bad effect	-	stun	steamcommunity.com/app/978520/discussions/7/1874000952589368317
+passive	enemy	champion	Necromancer	?	-	-	-	fallen heroes come back as skeleton warriors; these cannot be raised again	-	revive summon body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Necromancer	?	-	-	-	hits harder each time it loses nerve; adds up	?	strengthen fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Pyromancer	?	-	-	-	whoever hits it starts to burn	?	thorns burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Pyromancer	?	-	-	-	heals each turn, and again each time a burning monster attacks	10% life each turn; 10% life per attack	heal burn heal_over_time	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Samurai	?	-	-	-	hits harder the more life he has lost	-	strengthen hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	champion	Innkeeper	?	-	-	-	gives himself random good and bad effects and heals each turn	?	heal_over_time strengthen self_harm	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	enemy	hero	Sage	?	-	-	-	takes bad effects off friends	-	remove_bad cure	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+passive	enemy	hero	Imajaghan	?	-	-	-	hits harder on monsters that are angry (Enraged)	?	strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Virtuoso	?	-	-	-	has a shell: takes less from attacks (was a dodge before June 2021)	Shell (2)	armour dodge	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
+passive	enemy	hero	Knight	?	-	-	-	friends hit harder	Enraged (5)	strengthen many	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Knight	?	-	-	-	can come with: poison does nothing	-	resist blight	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Herbalist	?	-	-	-	cannot be demoralised	-	resist fear	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Barbarian	?	-	-	-	the first hit on it does nothing	1 hit	block	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+passive	enemy	hero	Barbarian	?	-	-	-	makes itself angrier: hits harder	-	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+passive	enemy	hero	Tracker	?	-	-	-	can avoid attacks	-	dodge	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
+passive	enemy	hero	Mamluk	?	-	-	-	gives nerve back when he himself kills a monster	10% morale	calm kill_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	enemy	hero	Mamluk	?	-	-	-	hits harder on monsters that are angry (Enraged)	?	strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Berserker	?	-	-	-	can come with: poison does nothing	-	resist blight	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Shaman	?	-	-	-	cannot be demoralised	-	resist fear	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	enemy	hero	Elementalist	?	-	-	-	when its attack kills, it jumps to the next monster, once	1 jump	kill_condition many	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+passive	enemy	-	-	?	-	-	-	the first attack on the hero does nothing; passives of monsters do not use it up	1 attack	block	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	enemy	-	-	?	-	-	-	bad effects come with fewer stacks, but never less than one	at least 1 stack	resist	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+passive	enemy	-	-	?	-	-	-	heals the group at each fight start	15% life	heal many first_last	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+passive	enemy	-	-	?	-	-	-	gives nerve back over time or after fights	5% morale	calm heal_over_time	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	enemy	-	-	?	-	-	-	cannot lose nerve over time	-	resist fear	steamcommunity.com/app/978520/discussions/0/4361250551849300095
+passive	enemy	-	-	?	-	-	-	spells of the dungeon master do nothing	-	resist	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	enemy	-	-	?	-	-	-	no hurt from poison, burn, frostbite and bleeding	-	resist	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
+passive	enemy	-	-	?	-	-	-	loses less nerve	-50% morale loss	resist calm	steamcommunity.com/app/978520/discussions/0/3135044721708100554
+passive	enemy	-	-	?	-	-	-	its attack may stun; only weak (tier 1) heroes can have it	?	stun	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+passive	enemy	-	-	?	-	-	-	monsters cannot come back to life	-	body	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+passive	enemy	-	-	?	-	-	-	traps healed the hero: a fault, removed	-	trap heal	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	player	talent	Maug	?	-	-	-	may get angrier when hurt: hits harder	50/100% chance of Enraged (1)	strengthen hurt_condition luck	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 passive	player	talent	Maug	Whiplash	-	-	-	the whip heals him	5/10% life	drain heal	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
-passive	player	talent	Maug	more fear stacks	-	-	-	his monsters and spells put more stacks of nerve harm	?	fear strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
-passive	player	talent	Maug	more nerve harm	-	-	-	more nerve taken, also by Intimidation	?	fear strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
-passive	player	talent	Maug	bleeding bonus	-	-	-	more bleeding	?	bleed strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
-passive	player	talent	Maug	cheaper training	-	-	-	training monsters costs less	?	travel	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
-passive	player	talent	Maug	Vampire at start	-	-	-	starts with a vampire instead of a goblin	-	summon travel	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
-passive	player	talent	Maug	Skeleton Dog at start	-	-	-	starts with a skeleton dog	1 point	summon travel	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
-passive	player	talent	Maug	master resistances	-	-	-	the master is tougher	?	resist armour	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
-passive	player	talent	Maug	whip damage	-	-	-	the whip hits harder	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
-passive	player	talent	Sarel	more on poisoned	-	-	-	poisoned heroes take more damage	+20%	blight strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
-passive	player	talent	Sarel	Magical Brambles damage	-	-	-	her brambles hit harder	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
-passive	player	talent	Sarel	Flamboyant Lightning burns	-	-	-	her lightning may burn	20/40%	burn luck	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-passive	player	talent	Sarel	Treant stacks	-	-	-	attacks of tree monsters put more stacks	1 to 3 stacks	blight strengthen ally_condition	steamcommunity.com/app/1151080/discussions/1/1743392238337138015
-passive	player	talent	Sarel	Treants at start	-	-	-	starts with two tree monsters	2	summon travel	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
-passive	player	talent	Sarel	Treant life	-	-	-	tree monsters have more life	?	ally_condition armour	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
-passive	player	talent	Lira	machines heal	-	-	-	machines heal	5/10% life	heal ally_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
-passive	player	talent	Lira	shield of the dead machine	-	-	-	when a machine dies the others get a shield	10/20 barrier points	block body ally_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
-passive	player	talent	Toeris	Wraps at start	-	-	-	monsters may start the fight wearing wraps	10/20/30%	fear luck first_last	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
-passive	player	talent	Toeris	demoralises	-	-	-	attacks also take nerve over time (not those of the coffins)	?	fear	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
-passive	player	talent	Toeris	more on the frightened	-	-	-	more damage to heroes who lost half their nerve	below 50% morale	strengthen fear	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
-passive	player	talent	Toeris	last talent	-	-	-	gives a shell: less hurt from attacks	Shell	armour	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
-passive	player	talent	Toeris	gold for the fleeing	-	-	-	gold when a hero runs away	?	loot fear	saveorquit.com/2021/09/17/review-legend-of-keepers-return-of-the-goddess
-passive	player	talent	Cox XI	bonus for fragments	-	-	-	a bonus when heroes lose soul fragments, also by nerve harm over time	?	strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
-passive	player	talent	Anchanchu	small bonuses	-	-	-	many small bonuses	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-effect	any	-	-	Bleeding	-	-	-	hurts at the start of the turn, not lowered by any resistance; stacks add up, one stack fades each turn	5 damage per stack; 3 stacks: 15 then 10 then 5	bleed	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+passive	player	talent	Maug	?	-	-	-	his monsters and spells put more stacks of nerve harm	?	fear strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	player	talent	Maug	?	-	-	-	more nerve taken, also by Intimidation	?	fear strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+passive	player	talent	Maug	?	-	-	-	more bleeding	?	bleed strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	player	talent	Maug	?	-	-	-	training monsters costs less	?	travel	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+passive	player	talent	Maug	?	-	-	-	starts with a vampire instead of a goblin	-	summon travel	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+passive	player	talent	Maug	?	-	-	-	starts with a skeleton dog	1 point	summon travel	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	player	talent	Maug	?	-	-	-	the master is tougher	?	resist armour	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	player	talent	Maug	?	-	-	-	the whip hits harder	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	player	talent	Sarel	?	-	-	-	poisoned heroes take more damage	+20%	blight strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+passive	player	talent	Sarel	?	-	-	-	her brambles hit harder	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+passive	player	talent	Sarel	?	-	-	-	her lightning may burn	20/40%	burn luck	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	player	talent	Sarel	?	-	-	-	attacks of tree monsters put more stacks	1 to 3 stacks	blight strengthen ally_condition	steamcommunity.com/app/1151080/discussions/1/1743392238337138015
+passive	player	talent	Sarel	?	-	-	-	starts with two tree monsters	2	summon travel	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+passive	player	talent	Sarel	?	-	-	-	tree monsters have more life	?	ally_condition armour	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+passive	player	talent	Lira	?	-	-	-	machines heal	5/10% life	heal ally_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+passive	player	talent	Lira	?	-	-	-	when a machine dies the others get a shield	10/20 barrier points	block body ally_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+passive	player	talent	Toeris	?	-	-	-	monsters may start the fight wearing wraps	10/20/30%	fear luck first_last	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+passive	player	talent	Toeris	?	-	-	-	attacks also take nerve over time (not those of the coffins)	?	fear	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+passive	player	talent	Toeris	?	-	-	-	more damage to heroes who lost half their nerve	below 50% morale	strengthen fear	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+passive	player	talent	Toeris	?	-	-	-	gives a shell: less hurt from attacks	Shell	armour	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
+passive	player	talent	Toeris	?	-	-	-	gold when a hero runs away	?	loot fear	saveorquit.com/2021/09/17/review-legend-of-keepers-return-of-the-goddess
+passive	player	talent	Cox XI	?	-	-	-	a bonus when heroes lose soul fragments, also by nerve harm over time	?	strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
+passive	player	talent	Anchanchu	?	-	-	-	many small bonuses	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+effect	any	-	-	Bleeding	-	-	-	straight hurt on its turn; stacks add up, one stack fades each turn	5 damage per stack; 3 stacks: 15 then 10 then 5	bleed	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 effect	any	-	-	Poison	-	-	-	nature hurt each turn; stacks add up	5 nature damage per stack	blight	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
 effect	any	-	-	Burn	-	-	-	fire hurt each turn, a share of full life	5% of max life as fire damage per turn	burn	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
 effect	any	-	-	Frostbite	-	-	-	ice hurt each turn, a share of full life	5% of max life as ice damage per turn	frost	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
@@ -827,7 +831,7 @@ effect	any	-	-	Multiaction	-	-	-	a trap works a second time	1 extra use	trap ext
 effect	any	-	-	Enchanted Seed	-	-	-	when it runs out the monster turns into a tree monster of the same level	-	transform	steamcommunity.com/sharedfiles/filedetails/?id=3409251901
 effect	any	-	-	Barrier points	-	-	-	a pool that soaks up damage first; must be fought through before life	-	block	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 effect	any	-	-	Thorns	-	-	-	whoever hits is hurt; the hurt comes after all damage of the attack is done; kills by it count	?	thorns	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
-effect	any	-	-	Dodge	-	-	-	avoids the next attack that hurts; friendly moves do not use it up; goes only when it has worked	1 stack avoids 1 attack	dodge	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+effect	any	-	-	Dodge	-	-	-	avoids the next attack that hurts; friendly moves do not use it up; goes only when it has worked	?	dodge	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 effect	any	-	-	Guaranteed Critical	-	-	-	its next attack is sure to be a critical hit; goes only when it has worked	-	luck strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 effect	any	-	-	Regeneration	-	-	-	heals over time	?	heal_over_time	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 effect	any	-	-	Hate	-	-	-	?	?	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
@@ -852,7 +856,6 @@ item	player	artefact	-	Imbued Catalyst	-	-	-	attacks of elementals put one more 
 item	player	artefact	-	Overclocked Motor	-	-	-	machines are faster	?	sooner ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Demonic Pendant	-	-	-	when a demon dies heroes lose more nerve from hits	Terrified (5)	fear body ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Power Flame	-	-	-	spells of the Enchantress are stronger	+50% power	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-item	player	artefact	-	Insatiable Whip	-	-	-	heals the master when a hero dies in the dungeon; same as Devouring Whip	5% life per dead hero	heal kill_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
 item	player	artefact	-	Cain's Dagger	-	-	-	for monsters that cause bleeding and are angry: more bleeding	?	bleed strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Protective Glasses	-	-	-	a machine that beats a hero gets a bonus	?	kill_condition ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Sharp Shield	-	-	-	for machines with barrier points	?	block ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
@@ -873,7 +876,7 @@ item	player	artefact	-	Unholy Shroud	-	-	-	attacks on nerve also give frostbite	
 item	player	artefact	-	Homeopathic Poison	-	-	-	some poison on the side	?	blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Stone of the Two Birds	-	-	-	an attack on the front hero alone also hurts the one behind	30% of the damage	hit many	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
 item	player	artefact	-	Cream Pie	-	-	-	for machines that die fast	?	body ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-item	player	artefact	-	Protean Barrel	-	-	-	you use fewer trap rooms, the traps left are stronger	?	trap strengthen cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Protean Barrel	-	-	-	you use fewer traps, exactly how is ?	?	trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Still Likeable	-	-	-	the half-way boss (trainee) has more life	+50% life	ally_condition armour	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Spore Bulb	-	-	-	one more spell room of the Enchantress takes the place of a trap	?	trap cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Seeking Head	-	-	-	a trap hits a hero who resists it as if he had no resistance	resistance counts as 0	trap ignore_defence	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
@@ -887,7 +890,7 @@ item	player	artefact	-	Book of the Dead	-	-	-	when a monster dies the others get
 item	player	artefact	-	Scepter of Sekhmet	-	-	-	risky, only for body hits	?	strengthen self_harm	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Knight's Ashes	-	-	-	fire damage also becomes nerve harm (a player says)	?	burn fear	steamcommunity.com/app/978520/discussions/0/4361250551849300095
 item	player	artefact	-	Philosophical Stone	-	-	-	a bonus if you gather only one of blood, tears or gold	?	loot travel	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-item	player	artefact	-	Orochi's Stolen Sword	-	-	-	for lizards (dracos) that hit all	?	many ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Orochi's Stolen Sword	-	-	-	for dracos that hit all	?	many ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Apocalypse Calendar	-	-	-	harm from bad effects grows as turns pass	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Idol of Longevity	-	-	-	spirit monsters gain life for good	?	ally_condition strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Hypnotic Bumblebee	-	-	-	works with attacks and spells that make slower	?	later	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
@@ -896,38 +899,38 @@ item	player	artefact	-	Skaelland Figurehead	-	-	-	all monsters get random good e
 item	player	artefact	-	Iceberg Fragment	-	-	-	monsters with ice attacks get better resistance	+20 resistance	resist frost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Black Pearl	-	-	-	works with the sea people (Neptunians)	?	ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Grail	-	-	-	for soul-stealing monsters in long games	?	ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-item	player	artefact	-	Disintegrating Positroner	-	-	-	turns random monsters or spare things to use for soul fragments	?	cost luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-item	player	artefact	-	Restaurant Ticket	-	-	-	heals monsters by the nerve harm done; also called Meal Voucher	?	heal fear drain	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Disintegrating Positroner	-	-	-	paid with soul fragments; random monsters come into it, exactly how is ?	?	cost luck	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Restaurant Ticket	-	-	-	heals monsters, best with groups that take nerve; also called Meal Voucher	?	heal fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Death Insurance Contract	-	-	-	gold when your monsters die	?	loot body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 item	player	artefact	-	Golden Leaf	-	-	-	gives random good effects	3 random bonuses	luck strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 item	player	artefact	-	Scepter of Destiny	-	-	-	?; does not work on masters	?	luck	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
-item	player	artefact	-	Vampire Skin	-	-	-	works on monsters	?	drain	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+item	player	artefact	-	Vampire Skin	-	-	-	?	?	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 item	player	artefact	-	Burning Ice	-	-	-	has to do with burn and frostbite put on heroes	?	burn frost	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 item	player	artefact	-	Pandora's Box	-	-	-	cannot be found by the Slaveholder	?	luck	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
 item	player	artefact	-	Totem of Strength	-	-	-	?	?	-	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
 item	player	artefact	-	Chalice of Youth	-	-	-	?	?	-	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
+item	player	artefact	-	Insatiable Whip	-	-	-	helps the master a little, exactly how is ?	?	strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+item	player	artefact	-	Devouring Whip	-	-	-	the master heals when a hero dies in the dungeon	5% life per dead hero	heal kill_condition	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
 room	player	trap	-	Lure	-	enemy:?	?	takes nerve and lets the next trap work once or more again; also called Decoy	next trap +1 use; +2 when bettered	fear trap extra_action	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	trap	Lira	Gnome Technician	-	-	-	the next trap does twice as much	+100% damage	trap strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	trap	Sarel	Crystal Catalyst	-	enemy:?	?	heroes take more from spells; best right before a spell room	+50% magic damage taken	vulnerable trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-room	player	trap	-	Cursed Prism	-	enemy:123	all	lowers all resistances	Elemental Weakness 3/4/5/6 by level; -20% resistances	vulnerable break_defence trap	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+room	player	trap	-	Cursed Prism	-	enemy:?	?	lowers all resistances	Elemental Weakness 3/4/5/6 by level; -20% resistances	vulnerable break_defence trap	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
 room	player	trap	-	Polar Portal	-	enemy:123	all	ice hit on all and frostbite	Frostbite 2, later 3	hit many frost trap	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
 room	player	trap	-	Poison Cloud	-	enemy:123	all	nature hit on all and poison	Poison 2, later 3	hit many blight trap	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
 room	player	trap	-	Poisonous Plant	-	enemy:?	?	makes weak to nature	Nature Weakness 4/5/6; base damage 20	hit vulnerable trap	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
-room	player	trap	-	Icy Breeze	-	enemy:?	?	ice hit; makes weak to ice (a player says an ice trap does)	base damage 20	hit frost vulnerable trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Icy Breeze	-	enemy:?	?	ice hit	base damage 20	hit frost trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 room	player	trap	-	Oil Cauldron	-	enemy:?	?	hit that makes weak to fire, so set it before fire	base damage 20; fire resistance -40%	hit vulnerable trap	steamcommunity.com/sharedfiles/filedetails/?id=2751113907
-room	player	trap	-	Furnace	-	enemy:?	?	fire hit that burns	damage 15; bettered +35/+55	hit burn trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+room	player	trap	-	Furnace	-	enemy:?	?	hit; players use it with burning	damage 15; bettered +35/+55	hit burn trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 room	player	trap	-	Ballista	-	enemy:?	?	strong body hit	bettered +30/+40/+55	strong_hit trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 room	player	trap	-	Mortar	-	enemy:?	one	fire hit on one	-	hit burn trap	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-room	player	trap	-	Circular Saw	-	enemy:?	?	body hit; also takes nerve	-	hit fear trap	gaminglyfe.com/feed-the-trolls-in-latest-legend-of-keepers-dlc
+room	player	trap	-	Circular Saw	-	enemy:?	?	takes nerve, says a news page	-	fear trap	gaminglyfe.com/feed-the-trolls-in-latest-legend-of-keepers-dlc
 room	player	trap	-	Flying Dagger	-	enemy:?	?	body hit that causes bleeding	-	hit bleed trap	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 room	player	trap	-	Poison Darts	-	enemy:?	?	poisons	?	blight trap	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
 room	player	trap	-	Bone Catapult	-	enemy:?	?	takes nerve over time; throws several times	Demoralised 2; fully bettered at least 12 stacks; 3 throws	fear trap	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
 room	player	trap	-	Pile of Bones	-	enemy:123	?	takes nerve; jumps from hero to hero	-	fear many trap	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
-room	player	trap	-	Rallying Horn	-	ally:1234	all	no harm: makes your monster groups angry, so they hit harder	level 3: 2 groups	strengthen many trap	steamcommunity.com/app/1151080/discussions/0/1752394498612439800
+room	player	trap	-	Rallying Horn	-	ally:?	?	no harm: makes your monster groups angry, so they hit harder	level 3: 2 groups	strengthen many trap	steamcommunity.com/app/1151080/discussions/0/1752394498612439800
 room	player	trap	-	Gruesome Surprise	-	enemy:?	?	takes much nerve, and heroes lose more nerve afterwards; rare trap	-	fear trap	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
 room	player	trap	-	Octopus Statue	-	enemy:?	?	takes nerve; stuns heroes who have lost half their nerve	below 50% morale	fear stun trap	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-room	player	trap	-	Mouth Shutter	-	enemy:?	?	heroes cannot use skills or passives for some turns; rare trap	turns by level	weaken trap	steamcommunity.com/app/978520/discussions/0/1874000952591568001
-room	player	trap	-	Mechanical Spider	-	-	-	paid with nerve or motivation	cost 25	cost trap	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
 room	player	trap	-	Electrical Coil	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 room	player	trap	-	Hydra's Blood	-	ally:1234	all	your next monsters get more life for this dungeon; two of them add up	+100% at level 1; +200% at level 4	armour strengthen trap	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
 room	player	trap	-	Yes, Mother	-	enemy:?	?	air hit	-	hit trap	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
@@ -937,7 +940,6 @@ room	player	trap	-	Cursed Mirror	-	enemy:123	all	hits without regard to resistan
 room	player	trap	Anchanchu	Eye of Pachacamac	-	ally:1234	all	gives your monsters the blessing of the sun: fire and body hits stronger	?	strengthen many trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	trap	Anchanchu	Moonbeam in Jar	-	ally:1234	all	gives your monsters the blessing of the moon: ice and air hits stronger	?	strengthen many trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	trap	-	Giant Mushroom	-	enemy:?	all	spreads random bad effects among the heroes	?	many weaken trap	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
-room	player	trap	-	Plague Gate	-	enemy:?	?	poisons	?	blight trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	trap	-	Monstrous Altar	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 room	player	trap	-	Modified Fan	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 room	player	trap	-	Trained Rats	-	enemy:?	?	?	?	trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
@@ -945,7 +947,6 @@ room	player	trap	-	Hangman	-	enemy:?	?	takes nerve; players call it weak	?	fear 
 room	player	trap	Lira	Defensive Turret	-	enemy:?	?	second-room trap of the Engineer: body hit	damage 60	hit trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 room	player	trap	Lira	Tesla Cannon	-	enemy:?	?	second-room trap of the Engineer: hit that also takes nerve	damage 40; morale 20	hit fear trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 room	player	trap	Lira	Grenadier	-	enemy:?	?	second-room trap of the Engineer: burns	Burn (2) when bettered	burn trap	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
-room	player	trap	Lira	Energy Converter	-	-	-	goes with barrier points of machines	?	block trap	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	spell	Sarel	Sand Storm	-	enemy:123	all	air hit on all that mixes up their places	damage 44; price 30	hit many shuffle	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
 room	player	spell	Sarel	Freeze	-	enemy:3	one	strong ice hit on the back one, who then hits softer	damage 110; Tiredness (7); price 20	strong_hit frost weaken	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
 room	player	spell	Sarel	Gaia's Vengeance	-	enemy:1	one	strong nature hit on the front one; who beats him gains motivation	damage 110; Bounty (7); price 25	strong_hit mark	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
@@ -957,31 +958,30 @@ room	player	spell	Sarel	Cursed Seeds	-	enemy:123	all	weak nature hit on all with
 room	player	spell	Sarel	Blazing Snowflakes	-	enemy:1	one	hit of fire and ice; jumps to the one behind if the target is weak to ice	damage 33+33; price 25	hit burn frost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
 room	player	spell	Sarel	Magical Brambles	-	enemy:?	?	hit that lowers ice resistance	?	hit vulnerable frost	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
 room	player	spell	Sarel	Enchanted Seeds	-	ally:1234	all	your monsters turn into tree monsters when the seed ends: they act twice, and trees lose no motivation when they die	level stays	transform many extra_action	steamcommunity.com/app/978520/discussions/0/1874001136337585389
-room	player	spell	Maug	Intimidation	-	enemy:123	all	takes nerve, then heroes lose more nerve from later hits	morale 8 at first level	fear many	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
-room	player	spell	Maug	Show No Mercy!	-	?	?	?	?	-	kosgames.com/legend-of-keepers-100-achievement-guide-34016
-room	player	spell	Maug	Cain's Revenge	-	ally:1234	all	turns monsters into others and makes angry	?	transform strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+room	player	spell	Maug	Intimidation	-	enemy:?	?	takes nerve, then heroes lose more nerve from later hits	morale 8 at first level	fear many	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+room	player	spell	Maug	Show No Mercy!	-	?	?	?	?	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+room	player	spell	Maug	Cain's Revenge	-	ally:?	?	turns monsters into others; also has to do with anger (Enraged)	?	transform strengthen	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
 room	player	spell	Toeris	Eclipse	-	enemy:123	all	takes nerve at once and over time; best with 3 heroes left	Demoralised	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	spell	Toeris	Maat's Divine Protection	-	?	?	paid with extra tears	?	cost	store.steampowered.com/news/posts/?appids=978520&enddate=1643300000
-room	player	spell	Lira	Targeting Drone	-	?	?	?	?	mark trap	kosgames.com/legend-of-keepers-100-achievement-guide-34016
 room	player	conjuration	Anchanchu	Dark Fate	-	?	?	passive; weak	?	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	conjuration	Anchanchu	Fire Toad M.o.l.l.a.r.d	-	enemy:?	one	strong fire hit on one place, best before fire monsters	?	strong_hit burn	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	conjuration	Anchanchu	Extreme Compression	-	enemy:?	one	air hit, hits twice when the target is nearly dead	x2	strong_hit hurt_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	conjuration	Anchanchu	Cordyceps Spores	-	enemy:?	?	passive: heroes may get bad effects	50% at level 3	luck weaken	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	conjuration	Anchanchu	Macuahuitl Jet	-	enemy:?	?	body hit	?	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	conjuration	Anchanchu	Allergenic Pollen	-	enemy:?	?	takes nerve, never below half	not below 50% morale	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-room	player	conjuration	Anchanchu	Ancestral Resentment	-	self	-	passive: stronger from the hits it takes	?	hurt_condition strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	conjuration	Anchanchu	Ancestral Resentment	-	?	?	for a defence that takes many hits	?	hurt_condition strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	conjuration	Anchanchu	Wasp Pheromones	-	enemy:?	?	nature hit that poisons	Poison (4)	hit blight	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	conjuration	Anchanchu	Absolute Zero	-	enemy:?	?	ice becomes stronger on them; use before a moon group	?	frost vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	sarcophagus	Toeris	Zealot of Golthor	-	enemy:?	?	stone coffin that fights for some turns: strong hit on one, or a hit on all that grows with the hurt it took; half-way boss of the promotion	gains 30% of damage taken as life	strong_hit many hurt_condition drain	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	sarcophagus	Toeris	Eclipse Prophet	-	enemy:?	?	stone coffin that lasts: calls two mummies for tears, cannot be hurt for two turns	2 mummies; 2 turns	summon block cost	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-room	player	sarcophagus	Toeris	Queen of Swarms	-	enemy:?	?	stone coffin: hits all while 2-3 heroes live, one when few are left; stronger or weaker by how deep its room lies	-	hit many strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+room	player	sarcophagus	Toeris	Queen of Swarms	-	enemy:?	?	stone coffin: hits all while 2-3 heroes live, one when few are left or its room comes late	-	hit many strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	graveyard	Cox XI	Tomb Stone	-	-	-	a grave that brings a beaten monster back, hitting harder	+25% damage	revive summon body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	graveyard	Cox XI	Mausoleum	-	-	-	a grave that brings two random beaten monsters back, slower at first	2 monsters; speed -40 for 2 turns	revive summon body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	player	graveyard	Cox XI	Tomb	-	-	-	a grave that calls two weak skeleton warriors	2 skeletons	revive summon body	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	any	room kind	-	Monster room	-	-	-	up to three monsters: front, centre, back; the fight goes on until one side is gone	3 monsters	-	turnbasedlovers.com/review/legend-of-keepers
 room	any	room kind	-	Trap room	-	-	-	you place one trap; may be left empty	1 trap	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 room	any	room kind	-	Spell room	-	-	-	the master casts one of the spells he knows on the heroes walking in	-	-	gigazine.net/gsc_news/en/20210429-legend-of-keepers
-room	any	room kind	-	Master's room	-	-	-	last room: the master himself, alone with the treasure, fights the heroes who are left; if he dies the run is over	-	-	gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
+room	any	room kind	-	Master's room	-	-	-	last room: the master with the treasure fights the heroes who are left; if he dies the run is over	-	-	gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
 room	any	room kind	-	Disaster room	-	-	-	something in the dungeon hurts or frightens the heroes; three kinds per dungeon land	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
 room	any	room kind	-	Second special room	-	-	-	after the promotion, by master: trainee boss, second spell, strong trap, coffin, conjuration or graveyard	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
 room	any	room kind	-	First dungeon	-	-	-	the rooms you start with	2 monster rooms; 2 trap rooms; 1 spell room; 1 master's room	-	gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
@@ -989,9 +989,7 @@ room	any	resting room	-	Fountain of Youth	-	-	-	heals the heroes on their way	15
 room	any	resting room	-	Campfire	-	-	-	gives the heroes nerve back on their way	15% morale	calm	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 room	any	resting room	-	Sacred Altar	-	-	-	takes bad effects off the heroes on their way	2 bad effects	cure remove_bad	steamcommunity.com/app/978520/discussions/0/2270319347584954183
 room	any	disaster	-	Snow Balls	-	-	-	disaster of the Frozen Caves: weak hit on all heroes	20 damage in year 1; 40 in year 2	hit many frost	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
-room	any	disaster	-	Ancient Curse	-	-	-	disaster of the Pyramids: takes nerve and heroes lose more nerve afterwards	Terrified	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-room	any	disaster	-	Heatwave	-	-	-	?	?	burn many	kosgames.com/legend-of-keepers-100-achievement-guide-34016
-room	any	disaster	-	Blizzard	-	-	-	?	?	frost many	kosgames.com/legend-of-keepers-100-achievement-guide-34016
+room	any	disaster	-	Ancient Curse	-	-	-	disaster that takes nerve and heroes lose more nerve afterwards	Terrified	fear many	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 room	any	dungeon land	-	Frozen Caves	-	-	-	a dungeon land with its own disasters	3 disasters	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
 room	any	dungeon land	-	Aztec Ruins	-	-	-	a dungeon land with its own disasters	3 disasters	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
 room	any	dungeon land	-	Cursed Temple	-	-	-	a dungeon land with its own disasters	3 disasters	-	player.one/legend-keepers-090-patch-notes-new-master-traps-monsters-more-137011
@@ -1031,8 +1029,11 @@ room	player	event	-	Budget Increase	-	-	-	choose a monster, a trap or gold	1 mon
 room	player	event	-	The Secret Ingredient	-	-	-	pay tears: get motivation or an artefact	15 tears: 1 motivation; 30 tears: 1 artefact; chance 1%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
 room	player	event	-	Hero Decanter	-	-	-	turn blood into tears	15 blood: 30 tears; chance 1%	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
 room	player	event	-	Strike	-	-	-	monsters refuse to work: two are away; cannot be dodged by hiding monsters in the garrison	2 monsters	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
-room	player	event	-	Rematch	-	-	-	a hero challenges you: one of your lowest-level monsters is killed	1 monster	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
+room	player	event	-	Rematch	-	-	-	one of your lowest-level monsters is killed	1 monster	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
 room	player	event	-	Bloodthirsty Coach	-	-	-	picks two monsters; result ?	2 monsters	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+room	player	trap	-	Mouth Shutter	-	enemy:?	?	rare trap; a player counts it among those that take nerve	?	fear trap	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
+room	player	trap	-	?	-	enemy:?	?	rare trap: heroes cannot use skills or passives for some turns, so cannot mix up your monsters	turns by level	weaken trap	steamcommunity.com/app/978520/discussions/0/1874000952591568001
+room	player	trap	-	Mechanical Spider	-	enemy:?	?	has to do with nerve	morale 25, was 10	fear trap	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
 town	player	sarcophagus engraving	Toeris	Glyph of Horus	-	-	-	coffin cannot be hurt one round longer	+1 round	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 town	player	sarcophagus engraving	Toeris	Glyph of the Colossus	-	-	-	coffin hits harder for every hit it takes	+5 power per hit	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 town	player	sarcophagus engraving	Toeris	Bonus engraving	-	-	-	coffin stronger and more critical hits	+20 power; 30% critical	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
@@ -1051,7 +1052,6 @@ town	player	weekly task	-	Trainer	-	-	-	pay gold: monsters gain a level; the las
 town	player	weekly task	-	Engineer	-	-	-	pay gold: traps gain a level; from level 4 also tears	about 100-300 gold	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
 town	player	weekly task	-	Therapist	-	-	-	gives motivation back to monsters; takes the whole week	+1 motivation	-	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
 town	player	weekly task	-	Doctor	-	-	-	heals the master	20% of life	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
-town	player	weekly task	-	Workout	-	-	-	pay tears (or blood): the master gets better numbers; also called Gym	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
 town	player	weekly task	-	Alchemist	-	-	-	changes blood into tears and back	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
 town	player	weekly task	-	Black Market	-	-	-	sells your monsters for gold, also active ones	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
 town	player	weekly task	-	Siege	-	-	-	rents your traps out for gold; they are away meanwhile	keep 1-2 traps	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
@@ -1059,14 +1059,16 @@ town	player	weekly task	-	Business Trip	-	-	-	sends monsters away for weeks; the
 town	player	weekly task	-	Plunder	-	-	-	three willing monsters rob one of three places: gold, motivation, a monster or artefact; each place has its danger; cannot be called off	3 monsters; 3 places	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
 town	player	weekly task	-	Collectors	-	-	-	vampires give gold for the master's life or for blood	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
 town	player	weekly task	-	Course	-	-	-	a random monster gains a level but is hurt and away for a while	250 gold	-	steamcommunity.com/sharedfiles/filedetails/?id=2108571304
-town	player	weekly task	-	Seminar	-	-	-	pay blood or tears: your monsters have a good effect for the coming raids	time and price halved in patch 0.9.1	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
-town	player	weekly task	-	Sanctuary	-	-	-	pay blood or tears: heroes or monsters get an effect for the coming raids	time and price halved in patch 0.9.1	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 town	player	weekly task	-	Interview	-	-	-	Slaveholder, after the promotion: betters the trainee boss for gold, blood, tears or the master's life	about 40 blood, 40 tears, 500 gold	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
 town	player	weekly task	-	Ritual	-	-	-	Enchantress, after the promotion: learn another spell of the second spell room or make one stronger	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
 town	player	weekly task	-	Event	-	-	-	a random event you do not see beforehand	-	-	steamcommunity.com/sharedfiles/filedetails/?id=3134447826
 town	player	weekly task	-	Garrison	-	-	-	spare monsters rest there and get motivation back; not a task, always open	-	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
 town	player	weekly task	-	Archivist	-	-	-	book of all artefacts, monsters and traps with how to unlock them	57 artefacts with DLC	-	steamcommunity.com/sharedfiles/filedetails/?id=2751113907
 town	player	weekly task	-	Pilgrimage Site	-	-	-	a place to plunder; its danger is that monsters come back tired (hit softer)	Tiredness	-	store.steampowered.com/news/posts/?appids=978520&enddate=1586700000
+town	player	weekly task	-	Workout	-	-	-	pay tears: the master gets better numbers	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2784799847
+town	player	weekly task	-	Gym	-	-	-	pay blood and tears: the master gets better numbers, life among them	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1574864256
+town	player	weekly task	-	Seminar	-	-	-	pay blood and tears for an effect that lasts for a time; on whom is ?	time and price halved in patch 0.9.1	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
+town	player	weekly task	-	Sanctuary	-	-	-	pay blood and tears for an effect that lasts for a time; on whom is ?	time and price halved in patch 0.9.1	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 run	any	-	-	Kinds of effects	-	-	-	three kinds: good effects, bad effects, and neutral ones (stun, sure critical, dodge) that go only when they have worked and do not fade while heroes walk	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 run	any	-	-	Effects that add up	-	-	-	stacks add up and each new one keeps its own clock: the first runs out while the later one still works	-	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
 run	any	-	-	Limit of effects	-	-	-	a fighter shows at most 8 effects; more wait until one ends	8 effects	-	store.steampowered.com/news/posts/?appids=978520&enddate=1676999754
@@ -1082,14 +1084,14 @@ run	player	-	-	Nerve makes weak	-	-	-	each time a hero loses a quarter of his ne
 run	player	-	-	Fear spreads	-	-	-	when a hero dies or flees the others lose nerve	15% of max morale	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 run	player	-	-	A kill gives nerve	-	-	-	a hero who strikes a monster dead gets nerve back	5% morale	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 run	player	-	-	Six kinds of harm	-	-	-	body, fire, ice, nature, air, and nerve; each fighter has a resistance to the first five, below zero means it hurts more	-	-	gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
-run	player	-	-	Heroes walk on hurt	-	-	-	life, nerve and effects stay from room to room; the master too keeps his wounds between raids and gets a little back each week	-	-	lordsofgaming.net/2020/04/legend-of-keepers-first-impressions-dungeon-defense-with-a-corporate-twist
+run	player	-	-	Heroes walk on hurt	-	-	-	bad and good effects fade while heroes walk; the master keeps his wounds between raids and gets a little back	-	-	lordsofgaming.net/2020/04/legend-of-keepers-first-impressions-dungeon-defense-with-a-corporate-twist
 run	player	-	-	Preparation	-	-	-	before the raid you see the rooms and the heroes, place monsters and traps, and can go back to change a room; once started nothing can be added	-	-	store.steampowered.com/news/posts/?appids=1151080&enddate=1583000000
 run	player	-	-	Motivation	-	-	-	a monster beaten in a fight loses motivation; at none it burns out and is away for weeks	1 or 2 per defeat	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 run	player	-	-	Rest	-	-	-	monsters left in the garrison get motivation back week by week	-	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
 run	player	-	-	Calendar	-	-	-	each week one task chosen from a few; some weeks are raids; one year has 52 weeks	52 weeks	-	steamcommunity.com/app/978520/discussions/0/1874000952591568001
 run	player	-	-	Raids to choose from	-	-	-	you see several hero groups with their reward and pick one: adventurers, veterans or champions; harder pays more	3 grades	-	gamehope.com/pc/35782-legend-of-keepers/preview_2041.html
 run	player	-	-	Reward	-	-	-	after a raid pick one of three: monster, trap, gold, artefact, or a bettering of the master	1 of 3	-	lordsofgaming.net/2020/04/legend-of-keepers-first-impressions-dungeon-defense-with-a-corporate-twist
-run	player	-	-	Champion	-	-	-	a hero group led by a boss; at the end of the year it must be fought; one can also stand half-way (rare monsters, traps and artefacts as prize)	week 52	-	steamcommunity.com/app/978520/discussions/0/1874000952591568001
+run	player	-	-	Champion	-	-	-	a hero group led by a boss; at the end of the year it must be fought; the prize can be rare	end of each year	-	steamcommunity.com/app/978520/discussions/0/1874000952591568001
 run	player	-	-	Tiers of heroes	-	-	-	heroes come in three tiers; higher ones only with veterans and champions	tier 1-3	-	store.steampowered.com/news/posts/?appids=978520&enddate=1630331185
 run	player	-	-	Heroes grow	-	-	-	hero groups gain levels as weeks pass	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
 run	player	-	-	Promotion	-	-	-	after the first part of the run you get a second special room, by master	-	-	store.steampowered.com/news/posts/?appids=978520&enddate=1596635486
@@ -1100,8 +1102,9 @@ run	player	-	-	Artefacts	-	-	-	worn by the master, work the whole run; limited p
 run	player	-	-	Blood and tears	-	-	-	blood from dead heroes, tears from fled ones; they pay for betterings of the master and of the second special room	-	-	techraptor.net/gaming/previews/legend-of-keepers-preview
 run	player	-	-	Ascension	-	-	-	20 levels of difficulty, each adds a hindrance and keeps all before; any master	20 levels	-	steamcommunity.com/app/978520/discussions/0/3043858334670259544
 run	player	-	-	Ascension team	-	-	-	you choose your starting monsters and traps for points	1500 points	-	steamcommunity.com/app/978520/discussions/0/3135045355768799914
-run	player	-	-	Ascension 4	-	-	-	more stacks of effects put by the other side	?	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+run	player	-	-	Ascension 4	-	-	-	has to do with stacks of effects, also those of disasters	?	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 run	player	-	-	Ascension 16	-	-	-	you start with an artefact that helps the heroes, on this and all later levels	Cursed Eye: armor +10, others +10	-	steamcommunity.com/app/978520/discussions/0/3043858334670259544
 run	player	-	-	Endless mode	-	-	-	no end; heroes grow harder each year, traps and monsters can go above level 4; champions one level higher every year	hero power grows from year 3	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
 run	player	-	-	Custom difficulty	-	-	-	a run can be made easier or harder; harder gives more experience	-	-	slythergames.com/2020/03/20/10-best-legend-of-keepers-tips-and-tricks
 run	player	-	-	Skipping the reward	-	-	-	you can leave the reward and take gold	at least 25 gold in endless	-	store.steampowered.com/news/posts/?appids=978520&enddate=1622452515
+run	player	-	-	Ascension hindrances	-	-	-	known ones: the last champion starts angry (Enraged); a group of two monsters instead of three	-	-	steamcommunity.com/app/978520/discussions/0/3043858334670259544
