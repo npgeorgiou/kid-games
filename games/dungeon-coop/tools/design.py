@@ -215,11 +215,11 @@ def words(f, units, n):   # what each ability does, in the words of the game's p
 def picture(a, hero):
     f = lambda r, k: ''.join('*' if str(i) in r else '_' for i in range(1, k + 1)); on = a['on'].split(); foe = on[0] in ('foe', 'foes'); r = on[1] if len(on) > 1 else '1234'; mine = f(a['start'], 2 if hero else 4); other = f(r, 4 if hero else 2) if foe else '_' * (4 if hero else 2); return (mine[::-1] + ' | ' + other) if hero else (other[::-1] + ' | ' + mine)
 def sheet(f, units, r):
-    n, long = names(f, units), {v: k.replace('_', ' ').title() for k, v in lists.SHORT.items()}; w = words(f, units, n); o = [f'# {f}: {n["H"]} and his enemies', '', f'Heroes win {r["family"]["together"]}% against this family, {r["family"]["each for itself"]}% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.', '']
+    n, long = names(f, units), {v: k.replace('_', ' ').title() for k, v in lists.SHORT.items()}; w = words(f, units, n); o = [f'# {f}: {n["H"]} and the enemies', '', f'Heroes win {r["family"]["together"]}% against this family, {r["family"]["each for itself"]}% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.', '']
     for u in units:
         hero = u['id'] == 'H'; x = r['hero'] if hero else r['family']['enemies'][u['id']]; o += [f'## {n[u["id"]]}' + (f': hero, life {u["life"]}, alert {u["alert"]}' if hero else f': {u["job"]}, life {u["life"]}, alert {u["alert"]}'), '', (f'Any friend, any enemies: wins {x["wins"]}%.' if hero else f'Heroes win {x["with"]}% with it in the group, {x["only a plain hit"]}% if it could only hit.'), '']
         for a in u['abilities']:
-            s = source(a['from']); g, rest = a['from'].split(' ', 1); o.append(f'- **{n[u["id"] + "." + a["id"]]}** `{picture(a, hero)}` {next(w)}' + (f' Without it he wins {x["abilities"][a["id"]]["without"]}%.' if hero else '')); o.append(f'  - Made of: {rest} ({long.get(g, g)}), {s["froms"]} > {s["reach"]}: {s["does"]}' + ''.join(f'. Left out, {k}: {v}' for k, v in a['left'].items())); o.append(f'  - Card: {a["card"]}')
+            s = source(a['from']); g, rest = a['from'].split(' ', 1); o.append(f'- **{n[u["id"] + "." + a["id"]]}** `{picture(a, hero)}` {next(w)}' + (f' Without it: {x["abilities"][a["id"]]["without"]}%.' if hero else '')); o.append(f'  - Made of: {rest} ({long.get(g, g)}), {s["froms"]} > {s["reach"]}: {s["does"]}' + ''.join(f'. Left out, {k}: {v}' for k, v in a['left'].items())); o.append(f'  - Card: {a["card"]}')
         o.append('')
     return '\n'.join(o).rstrip() + '\n'
 def name(f):
