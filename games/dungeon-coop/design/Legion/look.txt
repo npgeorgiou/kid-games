@@ -824,3 +824,8 @@ ir Swordsman / Ability 2 12>e12: two hits | damage 75% twice
 ir Swordsman / Ability 3 1234>a1234: guards a friend for the whole battle: takes its hits and bad effects and hits back whoever hits him | damage 125%
 ir Swordsman / Feature passive: each miss makes him aim better and his critical hits stronger | aim +10; critical damage +50%; 3 turns
 
+$ show wa:Rifleman
+wa Rifleman character: Medium single hits; also arrives from the armoured car | life 60; accuracy 10%; critical 5%; dodge 10%; armour 5%; resists bleed 10%, burn 10%, blind 15%, pin 15%; 1 actions a turn; stronger kind: 65 life
+wa Rifleman / Single Shot 1234>e1234: hits | damage 16-20
+wa Rifleman / Draw Out 1234>e34: pulls the target 3
+
