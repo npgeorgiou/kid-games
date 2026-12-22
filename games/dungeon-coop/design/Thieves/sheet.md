@@ -1,4 +1,4 @@
-# Thieves: Beauty and his enemies
+# Thieves: Beauty and the enemies
 
 Heroes win 69.1% against this family, 85.0% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 69.1% against this family, 85.0% when its enemies do not work togethe
 
 Any friend, any enemies: wins 77.7%.
 
-- **Picked Pocket** `** | __*_` One enemy: 4 damage, everything good on it is taken, hits for −2 for 2 rounds; self: next hit +3 damage. Without it he wins 67.9%.
+- **Picked Pocket** `** | __*_` One enemy: 4 damage, everything good on it is taken, hits for −2 for 2 rounds; self: next hit +3 damage. Without it: 67.9%.
   - Made of: Graoully / first attack (Legend Of Keepers), 123 > enemy:3: from the second turn steals strength from the back hero
   - Card: Azarai, Wrath of the Desert (faeria)
-- **Hairpin** `** | **__` One enemy: 5 damage. Without it he wins 72.0%.
+- **Hairpin** `** | **__` One enemy: 5 damage. Without it: 72.0%.
   - Made of: Grave Robber / Pick to the Face (Black Reliquary), 123 > enemy:12: hit through all armour; more on amberblighted. Left out, ignore_defence: a hairpin does not go through a shield
   - Card: Garudan, Heart of the Mountain (faeria)
-- **Something in His Food** `** | ****` One enemy: 4 damage, acts last for 3 rounds. Without it he wins 72.6%.
+- **Something in His Food** `** | ****` One enemy: 4 damage, acts last for 3 rounds. Without it: 72.6%.
   - Made of: Thing from the Stars / Transfixing Shard (Darkest Dungeon), 1234 > enemy:1234: Weak hit, frightens the target, makes the target act later and hit weaker. Left out, weaken: the bad food makes him slow, she has the weakness in her first ability
   - Card: Radiance, Scourge of Oversky (faeria)
 
