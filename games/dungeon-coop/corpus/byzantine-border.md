@@ -1,6 +1,6 @@
 # The Byzantine border
 
-What is known of the setting, with sources; who the factions are is in `../design.md`. "Search" after a source: only the found extract was read, not the whole page. Lines marked **check** are from general knowledge and have no opened source yet: open one before designing from them.
+What is known of the setting, with sources; who the factions are is in `../design.md`. "Search" after a source: only the found extract was read, not the whole page.
 
 ## The people of the border
 
@@ -11,12 +11,12 @@ What is known of the setting, with sources; who the factions are is in `../desig
 - Apelatai: raiders and scouts beside the akritai, often brigands. [1] In the poem of Digenes three of their chiefs are Philopappous, Kinnamos and Ioannakes. [3, search]
 - A chain of nine fire beacons, 9th century, from the fortress Loulon on the Cilician border to Constantinople: news of a raid in about an hour. Clocks at both ends gave each hour its own message. Designed by Leo the Mathematician, a scholar also linked to the moving machines of the palace. [20, search]
 - Ghulams: slaves in the Muslim armies from the 9th century, many taken or bought young, raised and trained in the master's house; after training a ghulam could be freed and join the elite. [35, search]
-- **check**: the hospital St Basil founded outside Caesarea.
+- The Basileias: hospital and monastery St Basil founded about 372 just outside Caesarea in Cappadocia, with doctors, nurses and beds for lepers; in use to the middle of the 5th century at least. [43, search]
 
 ## The songs
 
 - Digenes, "of two bloods": his father an emir from Syria, his mother a Byzantine noblewoman. [4, search]
-- The serpent at the spring comes as a handsome youth, then has three heads; he cuts them all off. Straight after, he kills a lion with a club. [5]
+- The serpent at the spring comes as a handsome youth, then has three heads; he cuts them all off. Straight after, he kills a lion with a club. [5] As a boy he kills two bears with bare hands. [52, search]
 - Maximou, a warrior woman, an Amazon, fights Digenes. [5] On a black horse, with a spear, a purple silk coat over her breastplate; said to descend from the Amazons Alexander brought back. [34, search]
 - Charos, death, wrestles the hero on a marble threshing floor; the winner takes the other's soul. [5; 6, search] In other songs he is an archer and a rider. [7]
 - "A widow bore a child", the song of Porphyris, was recorded in Cappadocia, at Anakou (Kaymakli) and Sinasos. [8, search] The new-born eats nine ovenfuls of bread by evening and breaks nine chains. [21, search]
@@ -28,18 +28,19 @@ What is known of the setting, with sources; who the factions are is in `../desig
 
 ## The other old songs
 
-- The Dead Brother, said to be from Asia Minor, 9th century: the mother's curse shakes the earth, Kostantis rises, makes a cloud his horse and a star its bridle, and brings his sister Areti home. [25, search] **check**: nine brothers dead of plague.
+- The Dead Brother, said to be from Asia Minor, 9th century: the mother's curse shakes the earth, Kostantis rises, makes a cloud his horse and a star its bridle, and brings his sister Areti home. [25, search] All nine brothers die in a plague. [44, search]
 - The Bridge of Arta: 45 masters and 60 apprentices build by day, by night it falls. A bird with a human voice says a person must be walled in: the master builder's wife. She curses the bridge to tremble, then takes it back. Versions name other bridges too, such as Trichas. [26, search]
 - The Castle of the Fair Maiden, perhaps from the fall of Amorium (838): besieged twelve years; a besieger with a Greek mother gets in dressed as a monk or a pregnant woman; she throws herself from the wall. [27, search]
 - St George of Cappadocia and the dragon that sits on the town's only well and takes a person for water. [28]
 - The Lamia of the shore, as a sad girl, sends a young man to dive for her ring; he drowns. [28]
-- **check**: Kyr Vorias, the North Wind, who warns the ships and sinks them; the witches of the exile songs, who bewitch ships.
+- Kyr Vorias, the North Wind, warns all ships to go to harbour, for he will whiten fields and mountains; the captain Kyr Andrias says he is not afraid, and his ship breaks up. Perhaps 17th or 18th century. [45, search]
+- Magissa, the witch: a man abroad is married in Armenia to a witch's daughter; she bewitches stars, birds, rivers, sea and ships, and he cannot leave. Pontic versions exist. [46, search]
 
 ## The armies they met
 
 - Arab raids into Asia Minor nearly every year from the 7th century; emirates of Melitene and Tarsus, then Sayf al-Dawla of Aleppo (945-967), beaten in ambushes in the Taurus passes. [10, search]
 - Paulicians: a Christian sect persecuted by the empire. Karbeas fled with about 5,000 to Melitene and founded the fortress state of Tephrike; they raided beside the Arabs until Chrysocheir was killed at Bathys Ryax (872 or 878). [11, search]
-- Seljuk Turks and Turkish nomads from the 11th century. [1] **check**: riders who shoot and turn away.
+- Seljuk Turks and Turkish nomads from the 11th century. [1] Skilled, fast horsemen; their bowmen harassed the army at Manzikert (1071). They sacked Melitene in 1058 and Caesarea in 1067. [47, search]
 
 ## The beings
 
@@ -51,12 +52,12 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - Drakos: by Byzantine times often a man-shaped ogre, not a snake. [5] The ogres of the Cappadocian tales are strong and stupid. [15, search]
 - Stoicheia: spirits tied to one place, such as a spring, a cistern or a house; the house one is a snake. [7; 16, search]
 - Telonia: demons of the air who stop a soul and take toll; seen as shooting stars and as fire on ship masts. At Sinasos in Cappadocia people gave alms for the toll. [7]
-- Nereids: at springs, caves and threshing floors, at midday and midnight. They make people dance till dawn, beat them, take voice or wits, carry them off, and fly away. Whoever takes one's kerchief holds her. [29] **check**: the whirlwind.
+- Nereids: at springs, caves and threshing floors, at midday and midnight. They make people dance till dawn, beat them, take voice or wits, carry them off, and fly away. Whoever takes one's kerchief holds her. [29] In modern Greek folklore they are tied to whirlwinds of dust. [48, search] The name is that of the ancient sea nymphs, daughters of Nereus; in the later folklore it means all fairies, on land too. [48, search]
 - Strigla, the cannibal sister of the tales: she eats her brother's horse bit by bit while he beats a drum, and he escapes. [12, search]
 - The Fates (Moires): one spins the thread of life, one measures it, one cuts it. Ancient, and still in the later folk tales; they come within three days of a birth. [37, search]
 - The Gorgona, Alexander's sister: she lost the immortal water and became a mermaid. Alexander's search for the spring of life is in the medieval Alexander romance. [38, search] She belongs to the sea, not to Cappadocia.
 - Lamia: snatches children and eats them; still alive in modern folk tales. [39, search]
-- The Old Woman and March: she mocks March, thinking winter is over; he borrows two days from February and freezes her. Told by refugees from Adramyttion in Asia Minor. [40, search] February is the lame one. [40, search]
+- The Old Woman and March: she mocks March, thinking winter is over; he borrows two days from February and freezes her. Told by refugees from Adramyttion in Asia Minor. [40, search] February is the lame one. [40, search] In folk tales all twelve months are persons; January beats March for drinking their wine. [51, search]
 - Old statues were thought to have unclean spirits inside. [30, search]
 - Demons also came dressed as saints and angels. [31, title only]
 
@@ -64,10 +65,10 @@ Mostly written down later than the period, by travellers and folklorists of the 
 
 - Caves cut as cells by hermits from the 4th century, by St Basil's teaching; then churches and monasteries. [17, search]
 - St George and St Theodore, killers of the serpent, are painted together at Goreme; Digenes builds a church to Theodore. [5; 17, search]
-- The Forty of Sebaste: soldiers left naked on a frozen lake, about 320. One gave up; a guard took off his clothes and took his place. St Basil preached on them at Caesarea. [18, search]
+- The Forty of Sebaste: soldiers left naked on a frozen lake, about 320. One gave up; the guard Aglaios took off his clothes and took his place, so they were forty again. Meliton is one of the forty names. [49, search] St Basil preached on them at Caesarea. [18, search]
 
 - Magic: a sorcerer in Cappadocia worked love magic with lead idols; St Anastasia and St Basil took them from him and gave them to the nun Irene of Chrysobalanton at prayer. [32] Heliodoros of Catania, the magician of a saint's life, tricked people with illusions. [33, search] The Solomoniki is a real late Byzantine book of magic: calling spirits, stars, herbs. [41, search] Amulets with Solomon's seal were found at Anemurium. [32]
-- **check**: the Ladder, the icon of monks climbing to heaven while demons pull them off.
+- The Ladder of Divine Ascent: icon of the late 12th century at Sinai, from the book of John Climacus (about 600). Monks climb 30 rungs to heaven; winged demons pull them off with chains and shoot arrows. [50, search]
 
 - Agioi Anargyroi, Kosmas and Damianos: doctors, brothers, who healed people and animals and took no money; died in Cilicia, about 300; protectors of children. [42, search]
 
@@ -127,3 +128,13 @@ Mostly written down later than the period, by travellers and folklorists of the 
 40. searchculture.gr, Academy of Athens, record 539432; ejournals.epublishing.ekt.gr, armenistis 36033
 41. Wikipedia, Magical Treatise of Solomon
 42. Wikipedia, Saints Cosmas and Damian; neoskosmos.com
+43. en.wikipedia.org/wiki/Basileias; christianhistoryinstitute.org, Basil's House of Healing
+44. The song's text, neoskosmos.com/el/?p=57740
+45. The song's text, el.wikisource.org, Του κυρ Βοριά; triglianoi.gr for the date
+46. N. Politis, songs of exile, no. 172, users.uoa.gr/~nektar; domnasamiou.gr song 21, Pontic
+47. worldhistory.org, Battle of Manzikert
+48. Wikipedia, Nereids; revistas.ucm.es CFCG 98708
+49. poimin.gr and orthodoxianewsagency.gr, the Forty Martyrs; saint.gr for the names
+50. Wikipedia, Ladder of Divine Ascent (icon); orthodoxwiki.org
+51. The barrel of the twelve months, from N. Politis; The twelve months, bianet.org
+52. greekreporter.com, Digenes Akritas

@@ -36,7 +36,7 @@ A hero is a way to solve it. An enemy is a problem in it. An item changes how a 
 
 ## An enemy
 
-Each faction has a few enemies. Before the first of a faction: one sentence on how that faction fights here, from its parts in `corpus/cards-in-our-words.md`, section 5, approved by the owner. Its enemies are different parts of that sentence.
+Each faction has 5 enemies. Before the first of a faction: one sentence on how that faction fights here, from its parts in `corpus/cards-in-our-words.md`, section 5, approved by the owner. Its enemies are different parts of that sentence.
 
 1. **Its place among the enemies.** Fill its row in `enemies.md` (this folder): its faction; the problem it sets; its home place; two different ways to beat it, by different heroes. Refused when another enemy, of any faction, sets the same problem from the same home. Then read the faction's rows together: does each do something the others of its faction do not, and does each make another of them better?
 2. **Feeling.** One sentence: what it feels like to face it. The owner approves the row and the sentence. Stop and wait.

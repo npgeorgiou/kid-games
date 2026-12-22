@@ -69,7 +69,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
    - Monsters leave loot. When a fight ends, the players explore the room. What loot is, what exploring offers, and what loot is used for: open.
    - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded; how: open.
-   - Every hero and enemy is built on one of the 12 Three Bases factions and has 3 abilities from what that faction does. One hero and one family of a few enemies from each faction is the aim. (owner)
+   - Every hero and enemy is built on one of the 12 Three Bases factions and has 3 abilities from what that faction does. One hero and one family of 5 enemies from each faction is the aim. (owner)
 4. **Objective and success.** Get through the rooms and back to town. (owner)
 5. **Level structure.** An expedition: rooms, then town. Number of rooms and whether the players choose the next room: open.
 6. **Difficulty curve.** open
@@ -106,24 +106,26 @@ Rules for the 3 abilities of a character (owner):
 2. They help each other: one feeds another, or makes it worth more.
 3. An ability may depend on a condition (the party, the ranks, who was healed or hit this round), not only work the same every time.
 
-## Factions (new, waiting for the owner's yes)
+## Factions (the owner picks)
 
-Who each faction is: one family of enemies and one hero. Where each comes from: `corpus/byzantine-border.md`. A second choice stands where the row is still being chosen.
+One family of enemies and one hero per faction. All options stand until the owner picks or rejects them; letters never change. Where each comes from: `corpus/byzantine-border.md`. (1) or (3) = the source has only that many beings, so the rest of the 5 must be found.
 
 | # | Faction | Enemies | Hero |
 |---|---|---|---|
-| 1 | Arcanists | the three Fates (or witches with the Solomoniki book) | Leo the Mathematician |
-| 2 | Menders | the Gorgona and her mermaids with the immortal water (or demons dressed as saints) | healer of the Agioi Anargyroi (or the mother of the Dead Brother) |
-| 3 | Legion | Saracen raiders | Armenian foot soldier |
-| 4 | Bastion | Paulicians of Tephrike | the Fair Maiden of the Castle |
-| 5 | Ascendants | slave boys raised as warriors | the son of Andronikos |
-| 6 | Collision | giant Saracens of the Euphrates | Digenes with his club |
-| 7 | Thieves | Telonia, the toll takers | the disguised man of the Castle song |
-| 8 | Rotborn | the undecayed dead | Kostantis, the Dead Brother |
-| 9 | Reedstalkers | Nereids | Maximou |
-| 10 | Frostborn | the winter months, with lame February and March (or Kyr Vorias and his winds) | the guard who took the fortieth place |
-| 11 | Devourers | Kallikantzaroi (or Lamia and her brood) | the master builder of Arta |
-| 12 | Growers | the dragon of the well | the builder's wife, walled into the bridge |
+| 1 | Arcanists | A sorcerers with lead idols; B Magissa, the witches of the exile songs; C the Fates (3); D witches with the Solomoniki | X Leo the Mathematician; Y exorcist with Solomon's seal |
+| 2 | Menders | A Gelloudes; B demons dressed as saints; C the Gorgona with the immortal water (1) | X the mother of the Dead Brother; Y Irene of Chrysobalanton; Z nurse of the Basileias; W healer of the Agioi Anargyroi |
+| 3 | Legion | A Saracen raiders; B the nine dead brothers | X Armenian foot soldier; Y village captain of the akrites |
+| 4 | Bastion | A Paulicians of Tephrike; B statues with demons inside | X door-keeper of the underground city; Y the Fair Maiden of the Castle |
+| 5 | Ascendants | A ghulams, slave boys raised as warriors; B demons of the Ladder | X the son of Andronikos; Y monk on the Ladder |
+| 6 | Collision | A giant Saracens of the Euphrates; B man-shaped ogres; C wild beasts | X Digenes with his club; Y Kostantis who breaks the chains |
+| 7 | Thieves | A Apelatai; B Telonia | X the disguised man of the Castle song; Y Philopappous |
+| 8 | Rotborn | A vrykolakes, the undecayed dead; B the train of Charos | X Kostantis, the Dead Brother; Y gravedigger |
+| 9 | Reedstalkers | A Turkish horse archers; B Neraides | X night scout; Y Maximou |
+| 10 | Frostborn | B Kyr Vorias, the North Wind, and other winds (1); C the five cold months, November to March | X Meliton, one of the Forty; Y Aglaios, the guard; Z Kyr Andrias, the captain |
+| 11 | Devourers | A the giant Crab (1); B Strigla, the sister (1); C Kallikantzaroi; D Lamia and her brood (1) | X the master builder of Arta; Y Strigla's brother |
+| 12 | Growers | A Stoicheia; B the dragon of the well (1) | X the builder's wife, walled into the bridge; Y hermit of the rock cells |
+
+Rejected: Telonia as Arcanists, Kallikantzaroi as Frostborn, the serpent of the spring and the widow's child as Ascendants, Nereids and Maximou as Collision, ogres and the man who wagered with Charos as Devourers. (owner)
 
 ## Open questions
 
