@@ -46,5 +46,6 @@ The open questions at the end of `design.md`, in the order they are asked. The i
 Read `design.md`, `corpus/README.md`, `unit-design.md` and `corpus/asking.md`; the other corpus files when their subject comes up. Then:
 
 - When he says so, by `unit-design.md`, in one chat and reported once at the end: a hero and a family of 5 for each of the 12 factions, and the items. Keep one list of all abilities and roles made so far, and run `python3 tools/playtest.py same` after each faction.
+- Critical hits in the simulator, before the first hero or enemy: by luck, so each fight is played several times, and the players plan without knowing the luck to come.
 - The other 4 of Lamia's family and the units of the Kallikantzaroi: found in sources, never invented.
 - Fill the other open rows of `design.md`; send the owner a one-screen summary for review.

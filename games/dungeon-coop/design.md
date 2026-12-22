@@ -74,6 +74,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - The enemies play as a team: at its turn an enemy does what is best for its whole group, counting on what the others can do after it. It is not shown beforehand.
    - Order in a round: every hero and enemy has an Alert, a basic number like health or damage, not one of its abilities. The highest acts first. Equal: the heroes before the enemies; still equal: the one nearer the front of its line.
    - Some abilities change ranks, of their own team (heroes or enemies) or of the opposite one. An ability can combine an action with changing ranks.
+   - Critical hits exist and are luck: a hit may by chance be critical. How often and how much harder: open. Nothing else is left to chance.
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
    - Monsters leave loot. When a fight ends, the players explore the room. What loot is, what exploring offers, and what loot is used for: open.
    - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded; how: open.

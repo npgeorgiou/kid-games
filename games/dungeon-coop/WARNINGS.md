@@ -7,7 +7,7 @@
 - Ask with `tools/ask.py`, as `corpus/asking.md` says, before proposing any ability, item, room or town idea: the rank games and the card library both. Never design from the notes or the head.
 - Take only mechanics from Three Bases and other games, never names or wording.
 - What another game has is not in this one unless `design.md` says so. The corpus tells what other games do.
-- Do not suggest bosses, things left on the ground, showing what enemies will do, passives on characters, stress, energy, percent chances, walking between rooms, or numerals for health, strength and loot.
+- Do not suggest bosses, things left on the ground, showing what enemies will do, passives on characters, stress, energy, percent chances (except critical hits, which are luck), walking between rooms, or numerals for health, strength and loot.
 - Do not soften the setting: how gruesome it may be is in `design.md`, "Setting".
 - Options offered to the owner stay in every later table with their letters until he rejects them; never pick for him.
 - The reason why a being fits a faction comes from its source only; never invent a person or a deed to make it fit.
