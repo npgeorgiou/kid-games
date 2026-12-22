@@ -1,4 +1,4 @@
-# Devourers: Master builder and his enemies
+# Devourers: Master builder and the enemies
 
 Heroes win 80.5% against this family, 89.5% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 80.5% against this family, 89.5% when its enemies do not work togethe
 
 Any friend, any enemies: wins 80.6%.
 
-- **Heaviest Stone** `*_ | ****` One enemy: 8 damage; self: loses 3 life. Without it he wins 58.7%.
+- **Heaviest Stone** `*_ | ****` One enemy: 8 damage; self: loses 3 life. Without it: 58.7%.
   - Made of: Vampire / Hysteria (Iratus), 34 > enemy:1234: the target loses part of the life it has left, the user pays life. Better: Berserk - half its life, but it hits harder afterwards; or Rage - costs less life
   - Card: Crusty Codger (runeterra)
-- **Dust in the Eyes** `** | ****` One enemy: 3 damage, hits for −2 for 2 rounds; self: loses 1 life. Without it he wins 49.5%.
+- **Dust in the Eyes** `** | ****` One enemy: 3 damage, hits for −2 for 2 rounds; self: loses 1 life. Without it: 49.5%.
   - Made of: Levantine Sarcophagus / Dune of the Dead (Black Reliquary), 234 > enemy:1234: hit; frightens, the target misses more, hurts the user
   - Card: Boxtopus (runeterra)
-- **Second Wind** `** | ____` Self: removes everything bad, heals 8, hits for +3 for 2 rounds. Without it he wins 76.3%.
+- **Second Wind** `** | ____` Self: removes everything bad, heals 8, hits for +3 for 2 rounds. Without it: 76.3%.
   - Made of: Hellion / Adrenaline Rush (Darkest Dungeon), 1234 > self: Heals the user a little, cures poison and bleeding; the user aims better and hits harder
   - Card: Astral Protection (runeterra)
 
