@@ -106,11 +106,9 @@ Rules for the 3 abilities of a character (owner):
 2. They help each other: one feeds another, or makes it worth more.
 3. An ability may depend on a condition (the party, the ranks, who was healed or hit this round), not only work the same every time.
 
-## Factions (the owner picks)
+## Factions (owner)
 
-One family of 5 enemies and one hero per faction. Where each comes from: `corpus/byzantine-border.md`. (1) or (3) = the source has only that many beings, so the rest of the 5 must be found.
-
-Chosen (owner):
+One family of 5 enemies and one hero per faction. Where each comes from: `corpus/byzantine-border.md`.
 
 | # | Faction | Enemies | Hero |
 |---|---|---|---|
@@ -118,22 +116,16 @@ Chosen (owner):
 | 2 | Menders | Knights Hospitaller | healer of the Agioi Anargyroi |
 | 3 | Legion | Saracen raiders | Greek foot soldier (skoutatos) |
 | 4 | Bastion | Paulicians of Tephrike | bearer of the veil of the Theotokos |
+| 5 | Ascendants | Varangians with the long axes | monk on the Ladder |
 | 6 | Collision | man-shaped ogres (drakoi) | Digenes Akritas with his club |
+| 7 | Thieves | Apelatai, the brigands | Philopappous, the brigand chief |
 | 8 | Rotborn | vrykolakes, the undecayed dead | Kostantis, the Dead Brother |
-| 9 | Reedstalkers | Kallikantzaroi | open |
+| 9 | Reedstalkers | Kallikantzaroi | Maximou, on foot |
 | 10 | Frostborn | the Rus of Sviatoslav | Harald Hardrada |
-| 11 | Devourers | Lamia and her brood (1) | the master builder of Arta |
+| 11 | Devourers | Lamia and her brood | the master builder of Arta |
+| 12 | Growers | Stoicheia | Symeon the Stylite |
 
-Still open. All options stand until the owner picks or rejects them.
-
-| # | Faction | Enemies | Hero |
-|---|---|---|---|
-| 5 | Ascendants | A ghulams, slave boys raised as warriors; B demons of the Ladder; C the Fates (3); D Varangians; E the golden machines of the Magnaura; F Gog and Magog; G the healing beasts of the Physiologus | X the son of Andronikos; Y monk on the Ladder; Z Leo the Mathematician; W Aglaios, the guard; V the Marble King |
-| 7 | Thieves | A Apelatai; B Telonia; C the Iconoclasts; E sorcerers with lead idols; F Neraides; G the train of Charos; H Blues and Greens | X the disguised man of the Castle song; Y Philopappous; W Theophilos of Adana |
-| 9 | Reedstalkers | chosen | X night scout; Y Maximou; Z village captain of the akrites |
-| 12 | Growers | A Stoicheia; B the dragon of the well (1); C statues with demons inside; D Magissa, the witches of the exile songs; E the iron riders (cataphracts); F the monsters of Hell in the rock churches; G giant Saracens of the Euphrates | X the builder's wife, walled into the bridge; Y hermit of the rock cells; Z Symeon the Stylite; W Daniel the Stylite; V the Fair Maiden of the Castle; U door-keeper of the underground city; T Meliton, one of the Forty |
-
-Left over, with no open faction they fit: Turkish horse archers; wild beasts; the bearer of the Mandylion; Kostantis who breaks the chains; Kyr Andrias.
+The sources know one Lamia, so the other 4 of her family must be found.
 
 Rejected, never offer again (owner): Telonia as Arcanists; as Menders the Gelloudes, demons dressed as saints, the Gorgona, the mother of the Dead Brother and Irene (Menders heal and protect); the nine dead brothers (only their death is known); the serpent of the spring and the widow's child as Ascendants; Nereids and Maximou as Collision; Kallikantzaroi as Frostborn; Kyr Vorias and the cold months; ogres, the giant Crab, Strigla, Strigla's brother and the man who wagered with Charos as Devourers. Invented by Claude, so out: the exorcist, the gravedigger, the nurse who gives her strength, the camel hospital that cuts limbs.
 
