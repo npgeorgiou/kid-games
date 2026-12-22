@@ -1,0 +1,15 @@
+H = Kallinikos
+H.A = Greek Fire
+H.B = Well-Aimed Pot
+H.C = Strong Wine
+E1 = Reader
+E1.A = Read Aloud
+E1.B = Curse
+E2 = Cauldron witch
+E2.A = Boil Over
+E3 = Evil eye
+E3.A = Evil Eye
+E4 = Whirling witch
+E4.A = Broom
+E5 = Star caller
+E5.A = Falling Stars
