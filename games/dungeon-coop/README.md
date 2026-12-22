@@ -56,7 +56,7 @@ In a fight the lit hero acts: tap an ability, then whom (what they would lose bl
 
 The whole game plays: nine beacons, 12 heroes, 12 families of 5 enemies, 24 items, loot, doors, training, saving. All pictures are drawn in code, all sounds are made in code, and there is no music. The page and the simulator run the same fight (`tools/fight.c`).
 
-Heroes and enemies are being made from the start through a process that cannot be skipped (`unit-design.md`, `python3 tools/design.py status`); until the owner approves a faction, a stand-in plays for it. Everything else he had not decided is marked "new" in `design.md` and waits for him, as does `items.md`. It is not on the library page.
+Heroes and enemies come into the game only through a process that cannot be skipped (`unit-design.md`). All 12 new heroes and families are designed and tested and wait for the owner's yes (`design/<Faction>/sheet.md`); until he gives it, the first ones, made without the process, play as stand-ins. Everything else he had not decided is marked "new" in `design.md` and waits for him, as does `items.md`. It is not on the library page.
 
 ## Open
 
@@ -68,5 +68,6 @@ Heroes and enemies are being made from the start through a process that cannot b
 
 ## Task list
 
+- For each faction the owner approves: `design.py ok`, the icons of the hero's new abilities in `src/icons.txt`, a look at the drawings.
 - What the owner changes in the review.
 - When he says the game is done: its icon and its line on the library page (`library/README.md`).
