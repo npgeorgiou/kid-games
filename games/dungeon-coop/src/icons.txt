@@ -1,0 +1,37 @@
+# The icon of each ability of a hero, in the order of tools/units.txt, and of each item (tools/icons/game-icon-pack/no-padding).
+Digenes | 3-gear/warrior-gloves-lv3 3-gear/warrior-boots-lv3 2-items/magnet
+Kallinikos | 5-food/potion-02 4-nature/fire 6-buildings/torch
+Healer | 2-items/medical-kit 4-nature/cloud 3-gear/dagger
+Skoutatos | 3-gear/spear 8-ui/change 3-gear/shield-03
+Veil bearer | 3-gear/dress 3-gear/shield-02 3-gear/shield
+Monk | 4-nature/sun 3-gear/warrior-boots-lv4 3-gear/stick
+Beauty | 2-items/key 1-game/heart-break 8-ui/invisible
+Kostantis | 1-game/skull 4-nature/horse 6-buildings/gravestone
+Maximou | 3-gear/broadsword 3-gear/arrow 3-gear/viking-helmet
+Hardrada | 2-items/hammer-02 2-items/axe 6-buildings/flag-02
+Master builder | 1-game/heart 2-items/hammer 6-buildings/bridge
+Symeon | 6-buildings/tower-03 9-media/link 2-items/bullhorn
+Military belt | 3-gear/warrior-belt-lv3
+Amulet of Solomon | 3-gear/necklace
+Winged sandals | 3-gear/warrior-boots-lv1
+Flint | 4-nature/stone
+Myrrh | 5-food/potion
+Thorn mail | 3-gear/warrior-chestplate-lv4
+War drum | 5-food/bowl
+Horn | 3-gear/horn
+Cross of the fallen | 6-buildings/lantern
+Smelling salts | 4-nature/flower
+Quicklime | 2-items/bone
+Honey bread | 5-food/bread
+Chain shirt | 3-gear/warrior-chestplate-lv2
+Damascus blade | 3-gear/sword
+Eagle feather | 10-editing/pen
+Sieve | 2-items/funnel
+Net | 8-ui/grid
+Wineskin | 5-food/wineglass
+Silver bell | 9-media/notification
+Second shield | 3-gear/shield-02
+Shield boss | 3-gear/shield
+Staff of the road | 3-gear/stick
+Hook | 2-items/fishhook
+Lead sling | 7-vehicles/petroleum

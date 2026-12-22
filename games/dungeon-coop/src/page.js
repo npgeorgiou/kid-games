@@ -1,20 +1,22 @@
 'use strict';
 // SECTION: PAGE -- what is on the screen. 1. rules.js decides, this shows. 2. A screen is built whole by its function (showMap, showTown, runRoom). 3. A fight is shown from what fight.c says happened, one happening after the other.
 const stage = document.getElementById('stage'), SPEED = Number(new URLSearchParams(location.hash.slice(1)).get('speed')) || 1, SAVE = 'fryktories', SURE_MS = 6000, HOLD_MS = 550, GATE_MS = 1500;
-const wait = ms => new Promise(r => setTimeout(r, ms / SPEED));
+const FIGHT_PACE = 1.9;   // how much longer everything takes in a fight, so that each action can be followed
+let pace = 1;
+const wait = ms => new Promise(r => setTimeout(r, ms * pace / SPEED));
 const el = (cls, html = '', style = {}, tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; for (const k in style) e.style[k] = typeof style[k] === 'number' && /^(left|top|width|height)$/.test(k) ? style[k] + 'px' : style[k]; return e; };
 const icon = name => ICONS[name];
 const at = (left, top, width, height) => ({position: 'absolute', left, top, ...(width ? {width} : {}), ...(height ? {height} : {})});
-const glide = (e, frames, ms, easing = 'cubic-bezier(.35,0,.25,1)') => e.animate(frames, {duration: ms / SPEED, easing}).finished.catch(() => {});
-const effect = (name, x, y, size = 230, ms = 480) => FX.play(screen, EFFECTS[name][0], EFFECTS[name][1], x, y, size, ms / SPEED);
+const glide = (e, frames, ms, easing = 'cubic-bezier(.35,0,.25,1)') => e.animate(frames, {duration: ms * pace / SPEED, easing}).finished.catch(() => {});
+const effect = (name, x, y, size = 230, ms = 480) => FX.play(screen, EFFECTS[name][0], EFFECTS[name][1], x, y, size, ms * pace / SPEED);
 let screen = null, F = null, C = null, S = null, E = null, chosen = 0, stand = 1, busy = 0;   // screen shown, fight, campaign, save, expedition, beacon and place chosen in town
 const fit = () => { const k = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `translate(${(innerWidth - 1600 * k) / 2}px,${(innerHeight - 900 * k) / 2}px) scale(${k})`; };
 addEventListener('resize', fit); fit();
 const keep = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* no storage: the game still plays */ } };
 const load = () => { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && s.heroes ? {...C.fresh(), ...s} : C.fresh(); } catch (e) { return C.fresh(); } };
-function newScreen(name, html = '') { card(); if (screen) screen.remove(); screen = el('screen ' + name, html); stage.append(screen); glide(screen, [{opacity: .4}, {opacity: 1}], 260); return screen; }
+function newScreen(name, html = '') { card(); pace = 1; if (screen) screen.remove(); screen = el('screen ' + name, html); stage.append(screen); glide(screen, [{opacity: .4}, {opacity: 1}], 260); return screen; }
 
-// SECTION: TOUCH -- a tap answers when the finger touches; held longer, it shows the name and what it does (for the grown-up)
+// SECTION: TOUCH -- a tap answers when the finger touches; a button held longer shows what it does; a tap on a character opens its card until the next tap
 function touch(e, tap, about) {
   e.addEventListener('pointerdown', ev => { if (!ev.isPrimary || ev.button) return; ev.preventDefault(); fullScreen();
     if (about) { const t = setTimeout(() => e.isConnected && card(about(), e), HOLD_MS); const end = () => { clearTimeout(t); setTimeout(card, 0); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); }; addEventListener('pointerup', end); addEventListener('pointercancel', end); }
@@ -23,23 +25,35 @@ function touch(e, tap, about) {
 }
 addEventListener('contextmenu', e => e.preventDefault());
 const fullScreen = () => { if (!document.fullscreenElement && !location.hash) document.documentElement.requestFullscreen?.().catch(() => {}); };
+let cardOf = null;
 function card(html, by) {
-  document.getElementById('card')?.remove(); if (!html || typeof html !== 'string') return;
-  const c = el('board', html); c.id = 'card'; stage.append(c); const k = stage.getBoundingClientRect().width / 1600, b = by.getBoundingClientRect(), s = stage.getBoundingClientRect(), x = (b.left - s.left) / k + b.width / k / 2;
-  c.style.left = Math.max(30, Math.min(1010, x - 280)) + 'px'; c.style.top = ((b.top - s.top) / k > 430 ? 60 : 480) + 'px';
+  document.getElementById('card')?.remove(); cardOf = null; if (typeof html !== 'string') return;
+  const c = el('board', html); c.id = 'card'; stage.append(c); cardOf = by; const s = stage.getBoundingClientRect(), b = by.getBoundingClientRect(), left = b.left + b.width / 2 < s.left + s.width / 2;
+  c.style.left = (left ? 900 : 60) + 'px'; c.style.top = '40px';
 }
+addEventListener('pointerdown', e => { const was = cardOf; if (was) { card(); if (was.contains(e.target)) e.stopPropagation(); } }, true);
 const key = (cls, ic, box, tap, about) => { const b = el('key ' + cls, icon(ic), box, 'button'); touch(b, tap && (() => { if (b.classList.contains('off')) return Sound.play('no'); Sound.play('click'); tap(b); }), about); return b; };
 // leaving asks once: the first press turns the button into a tick, the second leaves
 function sureKey(ic, box, act) { let sure = 0; const b = key('', ic, box, () => { if (sure) { clearTimeout(sure); return act(); } b.classList.add('sure'); b.innerHTML = icon('8-ui/tick'); sure = setTimeout(() => { sure = 0; b.classList.remove('sure'); b.innerHTML = icon(ic); }, SURE_MS); }); return b; }
 const soundKey = () => { const face = () => icon(Sound.on ? '9-media/volume' : '9-media/mute'), b = key('', '9-media/volume', at(1482, 36, 82, 82), () => { Sound.on = !Sound.on; b.innerHTML = face(); }); b.innerHTML = face(); return b; };
 
-// SECTION: WORDS -- the grown-up's card, in Greek
-const SAYS = {hit: 'χτυπάει', heal: 'γιατρεύει', burn: 'πονάει στους επόμενους γύρους', regen: 'γιατρεύεται στους επόμενους γύρους', strong: 'χτυπάει πιο δυνατά', next: 'το επόμενο χτύπημά του είναι πολύ δυνατό', weak: 'χτυπάει πιο αδύναμα', hard: 'τα χτυπήματα του κάνουν λιγότερο', soft: 'τα χτυπήματα του κάνουν περισσότερο', mark: 'σημαδεύεται', stun: 'χάνει την επόμενη σειρά του', guard: 'ο φίλος του δέχεται τα χτυπήματα αντί γι’ αυτόν', taunt: 'πρέπει να χτυπήσουν πρώτα αυτόν', answer: 'όποιος τον χτυπά πονάει', root: 'δεν κουνιέται από τη θέση του', hide: 'δεν μπορούν να τον διαλέξουν', block: 'παίρνει ασπίδα', late: 'παίζει τελευταίος', soon: 'παίζει πρώτος', save: 'αντέχει ένα θανατηφόρο χτύπημα', cure: 'φεύγουν τα κακά', strip: 'χάνει τα καλά', steal: 'του παίρνει τα καλά', share: 'δίνει τα καλά του', push: 'πάει πίσω', pull: 'έρχεται μπροστά', forward: 'πάει μπροστά', back: 'πάει πίσω', trade: 'αλλάζουν θέση', summon: 'έρχεται ένας ακόμη', eat: 'τον τρώει και δυναμώνει', pay: 'χάνει λίγη ζωή', pierce: 'χτυπάει μέσα από κάθε ασπίδα', bash: 'χτυπάει, όσο πιο μεγάλη ασπίδα έχει τόσο πιο δυνατά', doom: 'σε λίγο πέφτει βαρύ χτύπημα', infight: 'χτυπάει τον διπλανό του', ward: 'το επόμενο χτύπημα δεν του κάνει τίποτα'};
-const WHOSE = ['', 'ο ίδιος ', 'οι φίλοι: ', 'όλοι οι εχθροί: ', 'ο μπροστινός εχθρός: ', 'ο άλλος: '], WHEN = ['στην αρχή', 'σε κάθε γύρο', 'όταν αλλάζει θέση', 'όταν χτυπά', 'όταν τον χτυπούν', 'όταν ρίχνει εχθρό', 'όταν γιατρεύεται', 'όταν βοηθά τον φίλο', 'όταν χτυπούν τον φίλο', 'όταν πέφτει ο φίλος', 'όταν χάνει τη σειρά του'], MORE = ['ζωή', 'εγρήγορση', 'δύναμη', 'θώρακας', 'φωτιά', 'γιατρειά'];
-const say = e => WHOSE[e[0]] + SAYS[VERBS[e[1]]] + (e[3] && VERBS[e[1]] === 'hit' ? ' (τον σημαδεμένο πιο πολύ)' : '') + (e[4] ? ' και γιατρεύεται' : '');
-const aboutAbility = a => `<p><b>${a.greek}</b> ${ranks(a, a.side)}${a.effects.map(say).join(', ')}</p>`;
-const aboutUnit = u => `<h2>${u.greek}</h2>` + u.abilities.map(a => aboutAbility({...a, side: u.side})).join('');
-const aboutItem = i => `<h2>${i.greek}</h2><p>` + [...i.stats.map((n, k) => n ? 'περισσότερη ' + MORE[k] : ''), ...i.hooks.map((h, k) => h.length ? WHEN[k] + ': ' + h.map(say).join(', ') : '')].filter(Boolean).join('<br>') + '</p>';
+// SECTION: WORDS -- what every ability, state and item does, with today's numbers
+const many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's'), rounds = t => t > 8 ? 'until the fight ends' : 'for ' + many(t, 'round');
+const SAYS = {hit: n => n + ' damage', pierce: n => n + ' damage through any shield', bash: n => n + ' damage, plus own shield', heal: n => 'heals ' + n, burn: (n, t) => `${n} damage a round ${rounds(t)}`, regen: (n, t) => `heals ${n} a round ${rounds(t)}`,
+  strong: (n, t) => `hits for +${n} ${rounds(t)}`, weak: (n, t) => `hits for −${n} ${rounds(t)}`, next: n => `next hit +${n} damage`, hard: (n, t) => `takes −${n} from every hit ${rounds(t)}`, soft: (n, t) => `takes +${n} from every hit ${rounds(t)}`,
+  mark: t => 'marked ' + rounds(t), stun: () => 'loses the next turn', guard: t => 'the guard takes its hits ' + rounds(t), taunt: t => 'must be hit first ' + rounds(t), answer: (n, t) => `attackers take ${n} damage ${rounds(t)}`, root: t => 'cannot move ' + rounds(t), hide: t => 'cannot be chosen ' + rounds(t),
+  block: n => `shield that takes ${n} damage`, late: t => 'acts last ' + rounds(t), soon: t => 'acts first ' + rounds(t), save: () => 'survives one deadly hit', cure: () => 'removes everything bad', strip: () => 'loses everything good', steal: () => 'everything good on it is taken', share: () => 'gives its good effects',
+  push: n => 'pushed back ' + many(n, 'place'), pull: n => 'pulled forward ' + many(n, 'place'), forward: n => 'steps forward ' + many(n, 'place'), back: n => 'steps back ' + many(n, 'place'), trade: () => 'they swap places', summon: n => 'brings a ' + DATA.units[n].name, eat: (n, t) => `eaten: self heals and hits for +${n} ${rounds(t)}`, pay: n => `loses ${n} life`,
+  doom: (n, t) => `${n} damage, but it falls ${t === 1 ? 'at the end of this round' : 'at the end of the next round'}`, infight: n => `made to hit its own neighbour for ${n} damage`, ward: n => n === 1 ? 'the next hit does nothing' : `the next ${n} hits do nothing`};
+const WHOSE = ['', 'self: ', 'friends: ', 'all enemies: ', 'the front enemy: ', 'that enemy: '], WHEN = ['When a fight starts', 'Every round', 'When moved', 'With every hit', 'When hit', 'When bringing an enemy down', 'When healed', 'When helping the friend', 'When the friend is hit', 'When the friend falls', 'When stunned'], MORE = ['life', '', 'damage with every hit', '', 'damage from burning', 'life when healing'];
+const TO = {foe: a => a.all ? 'All in reach: ' : 'One enemy: ', foes: () => 'All enemies: ', own: () => 'Self or a friend: ', friend: () => 'A friend: ', friends: () => 'All friends: ', team: () => 'Whole side: ', me: () => 'Self: '};
+const say = e => { const v = VERBS[e[1]]; return SAYS[v](e[2], e[3]) + (v === 'hit' && e[3] ? ` (${e[3]} if marked)` : '') + (v === 'hit' && e[4] ? `, heals self ${e[4]}` : ''); };
+const clauses = list => { let who = 0; return list.map(e => { const same = e[0] === who; who = e[0]; return (same ? '' : WHOSE[e[0]]) + say(e); }).join(', '); };
+const does = a => { const first = a.effects.filter(e => !e[0]), rest = a.effects.filter(e => e[0]), t = [first.length && clauses(first), rest.length && clauses(rest)].filter(Boolean).join('; '); return (first.length ? TO[ON[a.on]](a) : '') + t + '.'; };
+const title = n => n[0].toUpperCase() + n.slice(1), damage = a => { const e = a.effects.find(e => ['hit', 'pierce', 'bash', 'doom', 'infight', 'burn'].includes(VERBS[e[1]])); return e && e[0] === 0 ? e[2] : null; };
+const aboutAbility = (a, side) => `<p>${ranks(a, side)} <b>${title(a.name)}</b><br>${does(a)}</p>`;
+const aboutUnit = (u, now = []) => `<h2>${u.name}</h2>` + u.abilities.map(a => aboutAbility(a, u.side)).join('') + (now.length ? '<p class="now"><b>Now:</b> ' + now.join('; ') + '.</p>' : '');
+const aboutItem = i => `<h2>${i.name}</h2><p>` + [...i.stats.map((n, k) => n ? (k === 1 ? 'Acts sooner' : k === 3 ? `Takes −${n} from every hit` : '+' + n + ' ' + MORE[k]) : ''), ...i.hooks.map((h, k) => h.length ? WHEN[k] + ': ' + h.map(e => (e[0] === 5 ? 'the other: ' : WHOSE[e[0]]) + say(e)).join('; ') : '')].filter(Boolean).join('. ') + '.</p>';
 // from where it works and whom it reaches, as places in the two lines
 function ranks(a, side = 'hero') {
   const on = ON[a.on], foe = on === 'foe' || on === 'foes', dots = (n, mask, cls, turn) => { let s = Array.from({length: n}, (_, i) => `<i class="${mask >> i & 1 ? cls : ''}"></i>`); if (turn) s.reverse(); return s.join(''); }, hero = side === 'hero';
@@ -79,61 +93,80 @@ async function lightChain(from, hero) {   // the new fire answers the ones befor
 
 // SECTION: TOWN -- the fortress Loulon: who goes, in which place, what he carries, what he learns
 const kindOf = h => DATA.units[C.kind(h)];
+let tip = '';   // what was tapped last in the town, in words
+const COIN = '<span class="coin"></span>';
+function gain(h, w) {   // what the next lesson adds, read from the hero before and after it
+  const t = JSON.parse(JSON.stringify(C.levels(S, h))), was = strengthOf(h).abilities[w], next = {...S, trained: {...S.trained, [h]: {...t, ability: t.ability.map((n, i) => n + (i === w))}}}, will = C.units(next, 0)[C.kind(h)].abilities[w];
+  const k = will.effects.findIndex((e, i) => !was.effects[i] || e[2] !== was.effects[i][2]), e = will.effects[k], more = e[2] - (was.effects[k] ? was.effects[k][2] : 0);
+  return '+' + more + ' ' + ({hit: 'damage', pierce: 'damage', bash: 'damage', burn: 'damage', doom: 'damage', infight: 'damage', strong: 'damage', next: 'damage', answer: 'damage', heal: 'healing', regen: 'healing', block: 'shield', ward: 'hit', soft: 'damage', weak: 'weaker', hard: 'tougher'}[VERBS[e[1]]] || 'effect');
+}
+const strengthOf = h => C.units(S, 0)[C.kind(h)];
 function showTown() {
-  newScreen('town', place('tower')); screen.append(el('', '', {...at(0, 0, 1600, 900), background: 'rgba(77,17,25,.28)'}));
-  const redo = () => { keep(); const old = screen; screen = el('screen town'); fill(); old.replaceWith(screen); }, back = screen.innerHTML;
-  const fill = () => { if (!screen.innerHTML) screen.innerHTML = back;
+  newScreen('town', place('tower')); screen.append(el('', '', {...at(0, 0, 1600, 900), background: 'rgba(77,17,25,.28)'})); tip = '<b>Choose who goes.</b> Tap a place, then a hero. Tap an item to give it to him.';
+  const back = screen.innerHTML, redo = () => { keep(); const old = screen; screen = el('screen town', back); fill(); old.replaceWith(screen); };
+  const lesson = (i, w, box, what) => { const h = S.party[i], p = C.price(S, h, w), n = w === 'life' ? C.levels(S, h).life : C.levels(S, h).ability[w], b = key('train' + (p && S.coins >= p ? '' : ' off'), '1-game/heart', box, () => { stand = i; C.train(S, h, w); Sound.play('good'); redo(); });
+    b.dataset.train = w; b.innerHTML = p ? `<b>${what}</b><span class="cost">${p}${COIN}</span><small>${n} of ${w === 'life' ? MOST.life : MOST.ability} bought</small>` : '<b>All bought</b>'; return b; };
+  const fill = () => {
     screen.append(key('', '8-ui/arrow-left-03', at(36, 36, 82, 82), () => showMap()), soundKey());
-    [1, 0].forEach((i, col) => { const h = S.party[i], u = kindOf(h), t = C.levels(S, h), x = 150 + col * 350, b = el('board' + (stand === i ? ' lit' : ''), '', at(x, 40, 330, 640)); b.dataset.stand = i;
-      const pic = el('', figure(h), at(45, 12, 240, 288), 'button'); touch(pic, () => { Sound.play('click'); stand = i; redo(); }, () => aboutUnit(u)); b.append(pic);
-      ['life', 0, 1, 2].forEach((w, k) => { const p = C.price(S, h, w), n = w === 'life' ? t.life : t.ability[w], most = w === 'life' ? MOST.life : MOST.ability;
-        const kb = key('train' + (p && S.coins >= p ? '' : ' off'), w === 'life' ? '1-game/health' : u.abilities[w].icon, at(1 + k * 80, 322), () => { stand = i; C.train(S, h, w); Sound.play('good'); redo(); effect('strong', x + 40 + k * 80, 420, 190); }, () => w === 'life' ? '<h2>Περισσότερη ζωή</h2>' : aboutAbility({...u.abilities[w], side: 'hero'}));
-        kb.dataset.train = w; kb.innerHTML += `<span class="pips">${Array.from({length: most}, (_, q) => `<i class="${q < n ? 'got' : ''}"></i>`).join('')}</span>` + (p ? `<span class="small">${'<span class="coin"></span>'.repeat(p)}</span>` : ''); b.append(kb); });
-      for (let k = 0; k < SLOTS; k++) { const it = (S.worn[h] || [])[k], q = el('slot' + (it != null ? ' full' : ''), it != null ? icon(DATA.items[it].icon) : '', at(18 + k * 100, 500, 88, 88), 'button'); q.dataset.slot = k; touch(q, () => { stand = i; if (it != null) { C.bare(S, h, k); Sound.play('click'); } redo(); }, it != null && (() => aboutItem(DATA.items[it]))); b.append(q); }
+    [1, 0].forEach((i, col) => { const h = S.party[i], u = strengthOf(h), x = 132 + col * 386, b = el('board' + (stand === i ? ' lit' : ''), '', at(x, 24, 376, 676)); b.dataset.stand = i;
+      const pic = el('', figure(h), at(8, 6, 160, 192), 'button'); touch(pic, () => { Sound.play('click'); stand = i; redo(); }); b.append(pic, el('who2', `<b>${h}</b><br>${i ? 'stands behind' : 'stands in front'}`, at(172, 14, 190, 80)), lesson(i, 'life', at(176, 98, 180, 92), '+ life'));
+      u.abilities.forEach((a, k) => b.append(el('row', `<div class="ic">${icon(a.icon)}</div><div class="tx">${ranks(a)}<b>${title(a.name)}</b><br>${does(a)}</div>`, at(8, 204 + k * 122, 352, 116)), lesson(i, k, at(258, 210 + k * 122, 98, 102), gainOr(h, k))));
+      for (let k = 0; k < SLOTS; k++) { const it = (S.worn[h] || [])[k], q = el('slot' + (it != null ? ' full' : ''), it != null ? icon(DATA.items[it].icon) : '', at(38 + k * 102, 576, 86, 82), 'button'); q.dataset.slot = k; touch(q, () => { stand = i; if (it != null) { C.bare(S, h, k); tip = aboutItem(DATA.items[it]); Sound.play('click'); } redo(); }); b.append(q); }
       screen.append(b); });
-    screen.append(key('', '8-ui/change', at(445, 596, 90, 72), () => { S.party.reverse(); stand = 1 - stand; redo(); }));
-    const roster = el('board', '', at(880, 130, 684, 250)); DATA.units.filter(u => u.side === 'hero').forEach((u, n) => { const have = S.heroes.includes(u.name), b = el('head', portrait(u.name), {...at(20 + n % 6 * 108, 16 + Math.floor(n / 6) * 110, 98, 98), ...(have ? {} : {filter: 'brightness(.12)', borderColor: '#2b1712'}), ...(S.party.includes(u.name) ? {boxShadow: '0 0 0 6px #e8742c'} : {})}, 'button'); b.dataset.hero = u.name;
-      touch(b, () => { if (!have) return Sound.play('no'); Sound.play('click'); const o = S.party.indexOf(u.name); if (o === 1 - stand) S.party.reverse(); else S.party[stand] = u.name; redo(); }, have && (() => aboutUnit(u))); roster.append(b); }); screen.append(roster);
-    const shelf = el('board', '', at(880, 396, 684, 284)); for (let n = 0; n < 24; n++) { const i = S.items[n], by = i == null ? null : Object.keys(S.worn).find(h => S.worn[h].includes(i)), b = el('slot' + (i != null && !by ? ' full' : ''), i != null ? icon(DATA.items[i].icon) : '', {...at(17 + n % 8 * 82, 14 + Math.floor(n / 8) * 86, 76, 78), ...(by ? {opacity: .45} : {})}, 'button'); if (i != null) { b.dataset.item = i;
-      touch(b, () => { const h = S.party[stand], w = S.worn[h] || [], free = [0, 1, 2].find(k => w[k] == null); if (free == null || by === h) return Sound.play('no'); C.wear(S, h, free, i); Sound.play('click'); redo(); }, () => aboutItem(DATA.items[i])); } shelf.append(b); } screen.append(shelf);
-    screen.append(el('board', '', at(150, 716, 560, 104)), purse(S.coins, at(180, 740)), el('fire', fireTower(chosen < S.lit), {...at(1050, 662), transform: 'scale(.85)', pointerEvents: 'none'}));
-    screen.append(key('go', '6-buildings/torch', at(1230, 706, 334, 130), () => { E = C.setOut(S, chosen); runRoom(); })); };
+    screen.append(key('', '8-ui/change', at(466, 584, 84, 66), () => { S.party.reverse(); stand = 1 - stand; redo(); }));
+    const roster = el('board', '', at(912, 130, 654, 246)); DATA.units.filter(u => u.side === 'hero').forEach((u, n) => { const have = S.heroes.includes(u.name), b = el('head', portrait(u.name), {...at(14 + n % 6 * 104, 14 + Math.floor(n / 6) * 110, 98, 98), ...(have ? {} : {filter: 'brightness(.12)', borderColor: '#2b1712'}), ...(S.party.includes(u.name) ? {boxShadow: '0 0 0 6px #e8742c'} : {})}, 'button'); b.dataset.hero = u.name;
+      touch(b, () => { if (!have) { Sound.play('no'); tip = '<b>Not here yet.</b> Each new fire brings one hero.'; return redo(); } Sound.play('click'); const o = S.party.indexOf(u.name); if (o === 1 - stand) S.party.reverse(); else S.party[stand] = u.name; tip = `<b>${u.name}</b> ${stand ? 'stands behind' : 'stands in front'}.`; redo(); }); roster.append(b); }); screen.append(roster);
+    const shelf = el('board', '', at(912, 392, 654, 308)); if (!S.items.length) shelf.append(el('none', 'Items you find are kept here.', at(0, 130, 644, 40))); for (let n = 0; n < Math.max(S.items.length, 0); n++) { const i = S.items[n], by = Object.keys(S.worn).find(h => S.worn[h].includes(i)), b = el('slot' + (by ? '' : ' full'), icon(DATA.items[i].icon), {...at(12 + n % 8 * 78, 14 + Math.floor(n / 8) * 92, 74, 80), ...(by ? {opacity: .45} : {})}, 'button'); b.dataset.item = i;
+      touch(b, () => { const h = S.party[stand], w = S.worn[h] || [], free = [0, 1, 2].find(k => w[k] == null); tip = aboutItem(DATA.items[i]); if (free == null || by === h) Sound.play('no'); else { C.wear(S, h, free, i); Sound.play('click'); } redo(); }); shelf.append(b); } screen.append(shelf);
+    screen.append(el('board', '', at(132, 716, 330, 124)), purse(S.coins % 10 + Math.min(S.coins - S.coins % 10, 50), at(150, 756)), el('count', S.coins + COIN, at(372, 750, 90, 60)), el('board tip', tip, at(476, 716, 560, 124)), el('fire', fireTower(chosen < S.lit), {...at(1040, 662), transform: 'scale(.85)', pointerEvents: 'none'}));
+    const go = key('go', '6-buildings/torch', at(1210, 716, 356, 124), () => { E = C.setOut(S, chosen); runRoom(); }); go.innerHTML += `<span>Go to ${BEACONS[chosen].name}</span>`; screen.append(go); };
   fill();
 }
+const gainOr = (h, k) => C.price(S, h, k) ? gain(h, k) : '';
 
 // SECTION: ROOM -- fight, then find something, then the next door
 const FEET = 338, HEROES_AT = [395, 160], ENEMIES_AT = [680, 900, 1120, 1340], spot = (side, r) => (side ? ENEMIES_AT : HEROES_AT)[r];
-let units = new Map(), kinds = [];
+let units = new Map(), strength = [];   // who stands on the screen, and how strong each kind is in this room
 const uid = (side, id) => side + ':' + id, unitAt = (side, r) => [...units.values()].find(u => u.side === side && u.rank === r);
 function addUnit(side, id, kind, r) {
-  const name = DATA.units[kind].name, e = el('unit ' + (side ? 'enemy' : 'hero'), `<div class="ground"></div><div class="body">${figure(name)}</div><div class="life"><i></i></div><div class="states"></div>`, {transform: `translate(${spot(side, r)}px,${FEET}px)`});
+  const name = DATA.units[kind].name, e = el('unit ' + (side ? 'enemy' : 'hero'), `<div class="ground"></div><div class="body">${figure(name)}</div><div class="life"><i></i></div><div class="states"></div><div class="dots"></div>`, {transform: `translate(${spot(side, r)}px,${FEET}px)`});
   const u = {side, id, kind, name, rank: r, e, body: e.querySelector('.body'), bar: e.querySelector('.life i'), states: e.querySelector('.states'), arm: e.querySelector('.arm')}; e.dataset.unit = name; e.dataset.rank = r + 1;
-  touch(e, () => u.tap && u.tap(), () => aboutUnit(DATA.units[kind])); units.set(uid(side, id), u); screen.append(e); return u;
+  touch(e, () => { if (u.tap) return u.tap(); Sound.play('click'); card(aboutUnit(strength[kind], u.now), e); }); units.set(uid(side, id), u); screen.append(e); return u;
 }
 const setLife = (u, life) => { u.life = life; u.bar.style.width = 100 * life / u.max + '%'; };
 const place2 = (u, r) => { u.rank = r; u.e.dataset.rank = r + 1; u.e.style.transform = `translate(${spot(u.side, r)}px,${FEET}px)`; };
-const SIGNS = {burn: ['4-nature/fire'], regen: ['1-game/health', 1], strong: ['4-nature/bear', 1], weak: ['4-nature/mouse'], hard: ['3-gear/warrior-chestplate-lv3', 1], soft: ['1-game/heart-break'], mark: ['6-buildings/target'], guard: ['8-ui/friends', 1], taunt: ['2-items/bullhorn', 1], answer: ['4-nature/cactus', 1], root: ['7-vehicles/anchor'], hide: ['8-ui/invisible', 1], late: ['9-media/clock'], soon: ['4-nature/rabbit', 1], stun: ['4-nature/star'], next: ['4-nature/lightning', 1], block: ['3-gear/shield', 1], save: ['1-game/heart', 1], ward: ['2-items/umbrella', 1], doom: ['4-nature/meteor']};
+// the states under a character, in words: [good for him?, what is written, how it is explained on his card]
+const T = (v, u) => u.states[v] || [0, 0];
+const SIGNS = {burn: [0, n => 'Burning ' + n], regen: [1, n => 'Healing ' + n], strong: [1, n => 'Damage +' + n], weak: [0, n => 'Damage −' + n], next: [1, n => 'Next hit +' + n], hard: [1, n => 'Takes −' + n], soft: [0, n => 'Takes +' + n], mark: [0, () => 'Marked'], guard: [1, () => 'Protected'], taunt: [1, () => 'Hit first'], answer: [1, n => 'Hits back ' + n], root: [0, () => 'Cannot move'], hide: [1, () => 'Hidden'], late: [0, () => 'Acts last'], soon: [1, () => 'Acts first'], stun: [0, () => 'Loses turn'], block: [1, n => 'Shield ' + n], save: [1, () => 'Survives once'], ward: [1, n => 'No harm ×' + n], doom: [0, n => 'Blow falls ' + n]};
+const ALONE = ['mark', 'guard', 'taunt', 'root', 'hide', 'late', 'soon'];   // these have only a time, no amount
 function sync(state) {   // everything as the fight says it stands now
   const seen = new Set();
   for (const side of state.sides) for (const x of side) { const k = uid(x.side, x.id); seen.add(k); const u = units.get(k) || addUnit(x.side, x.id, x.kind, x.rank); u.max = x.max; setLife(u, x.life); if (u.rank !== x.rank) place2(u, x.rank);
-    const on = [...['stun', 'next', 'block', 'save', 'ward', 'doom'].filter(n => x[n] > 0), ...Object.keys(x.states)], html = on.map(n => `<span class="${SIGNS[n][1] ? 'good' : 'bad'}" data-sign="${n}">${icon(SIGNS[n][0])}</span>`).join(''); if (u.html !== html) u.states.innerHTML = u.html = html; }
+    const on = ['stun', 'next', 'block', 'save', 'ward', 'doom'].filter(n => x[n] > 0).map(n => [n, x[n], x.doomt]).concat(Object.entries(x.states).map(([n, v]) => [n, ...v]));
+    const html = on.map(([n, v]) => `<span class="${SIGNS[n][0] ? 'good' : 'bad'}" data-sign="${n}">${SIGNS[n][1](v)}</span>`).join(''); if (u.html !== html) u.states.innerHTML = u.html = html;
+    u.now = on.map(([n, v, t]) => ALONE.includes(n) ? SAYS[n](t) : SAYS[n](v, t)); }
   for (const [k, u] of units) if (!seen.has(k)) { u.e.remove(); units.delete(k); }
-  const o = document.getElementById('order'); if (o) o.innerHTML = F.order().map(x => { const u = units.get(uid(x.side, x.id)); return u ? `<div class="${x.side ? 'enemy' : 'hero'}">${portrait(u.name)}</div>` : ''; }).join('');
+  const line = F.order(); for (const u of units.values()) { const n = line.findIndex(x => x.side === u.side && x.id === u.id) + 1; u.e.querySelector('.dots').innerHTML = '<i></i>'.repeat(n); }   // one dot acts next, two after him, and so on; none has acted
 }
 const SHOWN = {burn: ['fire', 'burn'], regen: ['heal', 'good'], strong: ['strong', 'good'], next: ['strong', 'good'], weak: ['weak', 'bad'], hard: ['shield', 'good'], soft: ['weak', 'bad'], mark: ['stun', 'bad'], stun: ['stun', 'stun'], guard: ['shield', 'good'], taunt: ['strong', 'good'], answer: ['shield', 'good'], root: ['drop', 'bad'], hide: ['swirl', 'good'], block: ['shield', 'good'], late: ['swirl', 'bad'], soon: ['swirl', 'good'], save: ['heal', 'good'], cure: ['heal', 'heal'], strip: ['weak', 'bad'], steal: ['dark', 'bad'], share: ['strong', 'good'], doom: ['dark', 'bad'], ward: ['shield', 'good']};
+function float(u, text, cls = '') {   // a number or a word that rises from a character
+  const late = Math.max(0, (u.free || 0) - performance.now()), gap = 330 * pace / SPEED; u.free = performance.now() + late + gap;
+  setTimeout(() => { if (!u.e.isConnected) return; const f = el('float ' + cls, text, at(spot(u.side, u.rank) - 35, FEET + 40, 300, 80)); screen.append(f); glide(f, [{transform: 'translateY(30px) scale(.6)', opacity: 0}, {transform: 'translateY(0) scale(1.15)', opacity: 1, offset: .18}, {transform: 'translateY(-14px) scale(1)', opacity: 1, offset: .75}, {transform: 'translateY(-60px)', opacity: 0}], 900).then(() => f.remove()); }, late);
+}
+const GIVEN = {burn: 'Burning', regen: 'Healing', strong: 'More damage', next: 'Stronger next hit', weak: 'Less damage', hard: 'Tougher', soft: 'Takes more', mark: 'Marked', stun: 'Loses a turn', guard: 'Protected', taunt: 'Hit first', answer: 'Hits back', root: 'Cannot move', hide: 'Hidden', block: 'Shield', late: 'Acts last', soon: 'Acts first', save: 'Survives once', cure: 'Cleaned', strip: 'Loses the good', steal: 'Robbed', share: 'Shares', doom: 'A blow will fall', ward: 'No harm'};
 const middle = u => [spot(u.side, u.rank) + 115, FEET + 150];
 async function tell(list, by) {   // what happened, in order; the same thing to several at once is shown nearly together
   for (let i = 0; i < list.length; i++) { const h = list[i], u = units.get(uid(h.side, h.id)), next = list[i + 1], together = next && next.what === h.what && next.id !== h.id; let pause = 0;
     if (h.what === 'round') { Sound.play('round'); glide(screen.querySelector('.place'), [{filter: 'brightness(1)'}, {filter: 'brightness(1.5)'}, {filter: 'brightness(1)'}], 420); await wait(260); continue; }
     if (h.what === 'new') { const n = addUnit(h.side, h.id, h.a, [...units.values()].filter(x => x.side === h.side).length); n.max = h.b; setLife(n, h.b); Sound.play('step'); effect('gone', ...middle(n)); await glide(n.body, [{translate: '0 160px', opacity: 0}, {translate: '0 0', opacity: 1}], 420); continue; }
     if (!u) continue; const [x, y] = middle(u);
-    if (h.what === 'hit') { Sound.play(['blocked', 'hit', 'crit'][h.a]); effect(h.a === 2 ? 'crit' : h.a ? 'hit' : 'shield', x, y, h.a === 2 ? 330 : 230, h.a === 2 ? 560 : 420); if (h.a) glide(u.body, [{translate: '0'}, {translate: (h.side ? 26 : -26) * h.a + 'px 0'}, {translate: '-8px 0'}, {translate: '0'}], 300); pause = next && next.what === 'lose' ? 20 : together ? 90 : 240; }
-    else if (h.what === 'lose') { setLife(u, h.a); glide(u.e.querySelector('.life'), [{scale: 1}, {scale: 1.2}, {scale: 1}], 240); pause = next && next.what === 'hit' ? 110 : 260; }
-    else if (h.what === 'heal') { Sound.play('heal'); effect('heal', x, y); setLife(u, h.a); pause = together ? 110 : 330; }
-    else if (h.what === 'state') { const v = VERBS[h.a]; if (SHOWN[v]) { Sound.play(SHOWN[v][1]); effect(SHOWN[v][0], x, y - 20, 240, 460); } else Sound.play('no'); pause = together ? 90 : 300; }
+    if (h.what === 'hit') { Sound.play(['blocked', 'hit', 'crit'][h.a]); effect(h.a === 2 ? 'crit' : h.a ? 'hit' : 'shield', x, y, h.a === 2 ? 330 : 230, h.a === 2 ? 560 : 420); if (!h.a) float(u, 'Blocked', 'good'); if (h.a === 2) float(u, 'Critical!', 'crit'); if (h.a) glide(u.body, [{translate: '0'}, {translate: (h.side ? 26 : -26) * h.a + 'px 0'}, {translate: '-8px 0'}, {translate: '0'}], 300); pause = next && next.what === 'lose' ? 20 : together ? 90 : 240; }
+    else if (h.what === 'lose') { float(u, '−' + h.b, 'hurt'); setLife(u, h.a); glide(u.e.querySelector('.life'), [{scale: 1}, {scale: 1.2}, {scale: 1}], 240); pause = next && next.what === 'hit' ? 110 : 260; }
+    else if (h.what === 'heal') { Sound.play('heal'); effect('heal', x, y); if (h.a > u.life) float(u, '+' + (h.a - u.life), 'heal'); setLife(u, h.a); pause = together ? 110 : 330; }
+    else if (h.what === 'state') { const v = VERBS[h.a]; if (SHOWN[v]) { Sound.play(SHOWN[v][1]); effect(SHOWN[v][0], x, y - 20, 240, 460); float(u, GIVEN[v], SIGNS[v] && !SIGNS[v][0] || v === 'strip' || v === 'steal' ? 'bad' : 'good'); } else Sound.play('no'); pause = together ? 90 : 300; }
     else if (h.what === 'item') { const it = DATA.items[C.heroes(S, E)[h.id].items[h.a]], b = el('slot full', icon(it.icon), {...at(x - 40, FEET - 70, 80, 80), zIndex: 6}); screen.append(b); glide(b, [{transform: 'translateY(30px) scale(.4)', opacity: 0}, {transform: 'scale(1.15)', opacity: 1, offset: .3}, {transform: 'scale(1)', opacity: 1, offset: .8}, {transform: 'translateY(-20px)', opacity: 0}], 760).then(() => b.remove()); pause = 180; }
-    else if (h.what === 'saved') { Sound.play('heal'); setLife(u, h.a); effect('crit', x, y, 320, 600); pause = 380; }
-    else if (h.what === 'stunned') { Sound.play('stun'); effect('stun', x, y - 80, 200, 600); await glide(u.body, [{rotate: '0deg'}, {rotate: '7deg'}, {rotate: '-7deg'}, {rotate: '0deg'}], 620); }
+    else if (h.what === 'saved') { Sound.play('heal'); float(u, 'Survives!', 'good'); setLife(u, h.a); effect('crit', x, y, 320, 600); pause = 380; }
+    else if (h.what === 'stunned') { Sound.play('stun'); float(u, 'Loses this turn', 'bad'); effect('stun', x, y - 80, 200, 600); await glide(u.body, [{rotate: '0deg'}, {rotate: '7deg'}, {rotate: '-7deg'}, {rotate: '0deg'}], 620); }
     else if (h.what === 'swap') { const v = units.get(uid(h.side, h.a)), a = u.rank, b = v.rank, X = spot(h.side, a), Y = spot(h.side, b); Sound.play('step'); place2(u, b); place2(v, a);
       const hop = (n, p, q, up) => glide(n.e, [{transform: `translate(${p}px,${FEET}px)`}, {transform: `translate(${(p + q) / 2}px,${FEET - up}px)`}, {transform: `translate(${q}px,${FEET}px)`}], 380); await Promise.all([hop(u, X, Y, 70), hop(v, Y, X, 14)]); }
     else if (h.what === 'fall') { Sound.play('fall'); await glide(u.body, [{rotate: '0deg', opacity: 1}, {rotate: (h.side ? 1 : -1) * 82 + 'deg', opacity: 1, offset: .6}, {rotate: (h.side ? 1 : -1) * 84 + 'deg', opacity: 0}], 620); u.e.remove(); units.delete(uid(h.side, h.id)); if (h.side && E) { E.fallen++; coinFrom(x, FEET + 220); }
@@ -155,45 +188,47 @@ function targetsOf(t, o) {   // whom one possible action touches
 function choose(t) {   // a hero's turn: press an ability (or the boots), then whom
   return new Promise(done => {
     const me = unitAt(0, t.rank), all = F.options(0, t.rank), hand = el(''); hand.id = 'hand'; screen.append(hand); let picked = null;
-    const clear = () => { for (const u of units.values()) { u.tap = null; u.e.classList.remove('target', 'friend', 'dim'); u.e.querySelectorAll('.life b,.deadly').forEach(x => x.remove()); } hand.querySelectorAll('.chosen').forEach(x => x.classList.remove('chosen')); };
+    const hint = t => { screen.querySelector('.hint')?.remove(); if (t) screen.append(el('board hint', t, at(250, 36, 1090, 92))); }, mine = strength[me.kind];
+    const clear = () => { hint(); for (const u of units.values()) { u.tap = null; u.e.classList.remove('target', 'friend', 'dim'); u.e.querySelectorAll('.life b,.deadly').forEach(x => x.remove()); } hand.querySelectorAll('.chosen').forEach(x => x.classList.remove('chosen')); };
     const act = o => { clear(); hand.remove(); done(o); };
-    const pick = (ab, b) => { const os = all.filter(o => o.ab === ab); if (picked === ab && os.length === 1) return act(os[0]); clear(); picked = ab; b.classList.add('chosen'); for (const u of units.values()) u.e.classList.add('dim'); me.e.classList.remove('dim');
+    const pick = (ab, b) => { const os = all.filter(o => o.ab === ab); if (picked === ab) { if (os.length === 1) return act(os[0]); picked = null; return clear(); } clear(); picked = ab; hint(ab < 0 ? '<b>Change place</b> with the friend who is lit.' : `<b>${title(mine.abilities[ab].name)}.</b> ${does(mine.abilities[ab])} <i>Tap one who is lit.</i>`); b.classList.add('chosen'); for (const u of units.values()) u.e.classList.add('dim'); me.e.classList.remove('dim');
       for (const o of os) { const then = F.would(0, t.rank, o); for (const u of targetsOf(t, o)) { u.e.classList.remove('dim'); u.e.classList.add('target'); if (!u.side) u.e.classList.add('friend'); u.tap = () => { Sound.play('click'); act(o); };
         const x = then.sides[u.side].find(v => v.id === u.id), life = x ? x.life : 0; if (life !== u.life) { const g = el(life > u.life ? 'up' : '', '', {left: 100 * Math.min(life, u.life) / u.max + '%', width: 100 * Math.abs(life - u.life) / u.max + '%'}, 'b'); u.e.querySelector('.life').append(g); } if (!x) u.e.append(el('deadly', icon('1-game/skull'))); } } };
-    const h = S.party[me.id], hero = DATA.units[me.kind]; hand.append(el('head', portrait(me.name), at(160, 10, 118, 118)));
-    hero.abilities.forEach((a, i) => { const b = key(all.some(o => o.ab === i) ? '' : 'off', a.icon, at(306 + i * 196, 0), () => pick(i, b), () => aboutAbility({...a, side: 'hero'})); b.dataset.ability = i; b.innerHTML += ranks(a); hand.append(b); });
-    const m = key(all.some(o => o.ab === -1) ? '' : 'off', '3-gear/warrior-boots-lv2', {...at(894, 0), width: 138}, () => pick(-1, m), () => '<h2>Αλλάζει θέση</h2>'); m.dataset.ability = 'move'; hand.append(m);
-    for (let k = 0; k < SLOTS; k++) { const it = (S.worn[h] || [])[k], q = el('slot' + (it != null ? ' full' : ''), it != null ? icon(DATA.items[it].icon) : '', at(1100 + k * 104, 24, 90, 90)); if (it != null) touch(q, null, () => aboutItem(DATA.items[it])); hand.append(q); }
+    const h = S.party[me.id]; hand.append(el('head', portrait(me.name), at(110, 14, 108, 108)));
+    mine.abilities.forEach((a, i) => { const b = key(all.some(o => o.ab === i) ? '' : 'off', a.icon, at(238 + i * 216, 0), () => pick(i, b), () => aboutAbility(a, 'hero')), d = damage(a); b.dataset.ability = i; b.innerHTML += `<b>${title(a.name)}</b>${ranks(a)}` + (d ? `<span class="dmg">${d}</span>` : ''); hand.append(b); });
+    const m = key(all.some(o => o.ab === -1) ? '' : 'off', '3-gear/warrior-boots-lv2', {...at(886, 0), width: 160}, () => pick(-1, m)); m.dataset.ability = 'move'; m.innerHTML += '<b>Change place</b>'; hand.append(m);
+    for (let k = 0; k < SLOTS; k++) { const it = (S.worn[h] || [])[k], q = el('slot' + (it != null ? ' full' : ''), it != null ? icon(DATA.items[it].icon) : '', at(1110 + k * 104, 22, 90, 90)); if (it != null) touch(q, null, () => aboutItem(DATA.items[it])); hand.append(q); }
     glide(hand, [{transform: 'translateY(60px)', opacity: 0}, {transform: 'none', opacity: 1}], 200);
   });
 }
 async function fight(mine) {   // true when it is won; null when the screen was left
-  const gone = () => screen !== mine; E.fallen = 0; F.begin(C.heroes(S, E), E.enemies, C.units(S, E.beacon), 1 + Math.floor(Math.random() * 1e6)); sync(F.state()); purseCount = S.coins; showPurse(S.coins);
-  await Promise.all([...units.values()].map(u => glide(u.body, [{translate: `${u.side ? -300 : -300}px 0`, opacity: 0}, {translate: '0', opacity: 1}], 500))); await tell(F.happened()); sync(F.state());
-  for (;;) { const t = F.next(); await tell(F.happened()); if (gone()) return null; sync(F.state()); if (!t) break;
-    const u = unitAt(t.side, t.rank); u.e.classList.add('turn'); let o; if (t.side) { await wait(420); o = F.think(1, t.rank); } else { const all = F.options(0, t.rank); o = all[0].ab === -2 ? all[0] : await choose(t); } if (gone()) return null;
-    if (o.ab >= 0) await strikeWith(u, DATA.units[u.kind].abilities[o.ab]); F.play(t.side, t.rank, o); await tell(F.happened()); if (gone()) return null; u.e.classList.remove('turn'); sync(F.state()); await wait(160); }
+  const gone = () => screen !== mine; E.fallen = 0; strength = C.units(S, E.beacon); F.begin(C.heroes(S, E), E.enemies, strength, 1 + Math.floor(Math.random() * 1e6)); sync(F.state()); purseCount = S.coins; showPurse(S.coins);
+  await Promise.all([...units.values()].map(u => glide(u.body, [{translate: `${u.side ? -300 : -300}px 0`, opacity: 0}, {translate: '0', opacity: 1}], 500))); if (gone()) return null; pace = FIGHT_PACE; await tell(F.happened()); if (gone()) return null; sync(F.state());
+  for (;;) { const t = F.next(); await tell(F.happened()); if (gone()) return null; sync(F.state()); if (!t) { pace = 1; break; }
+    const u = unitAt(t.side, t.rank); u.e.classList.add('turn'); let o; if (t.side) { await wait(330); o = F.think(1, t.rank); } else { const all = F.options(0, t.rank); o = all[0].ab === -2 ? all[0] : await choose(t); } if (gone()) return null;
+    const word = el('board says', o.ab < 0 ? o.ab === -1 ? 'Changes place' : 'Waits' : title(strength[u.kind].abilities[o.ab].name)); u.e.append(word); if (t.side) await wait(450); if (gone()) return null; if (o.ab >= 0) await strikeWith(u, DATA.units[u.kind].abilities[o.ab]); F.play(t.side, t.rank, o); await tell(F.happened()); if (gone()) return null; word.remove(); u.e.classList.remove('turn'); sync(F.state()); await wait(450); }
   return F.state().sides[1].length === 0;
 }
 const once = (list, about) => new Promise(done => list.forEach(([e, v]) => { let used = 0; touch(e, () => { if (!used++) { list.forEach(([x]) => x.style.pointerEvents = 'none'); done(v); } }, about && (() => about(v))); }));
 async function runRoom() {
-  const mine = newScreen('room', place(E.room.place)); units = new Map(); const o = el(''); o.id = 'order'; screen.append(o, soundKey(), sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => showMap()));
+  const mine = newScreen('room', place(E.room.place)); units = new Map(); screen.append(soundKey(), sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => showMap()));
   const won = await fight(mine); if (won === null) return; if (!won) return lost();
-  o.innerHTML = ''; const st = F.state(), lives = [0, 0]; st.sides[0].forEach(u => { lives[u.id] = u.life; }); C.won(S, E, lives, E.fallen); keep(); Sound.play('won'); standUp(); await wait(700); if (screen !== mine) return;
+  const st = F.state(), lives = [0, 0]; st.sides[0].forEach(u => { lives[u.id] = u.life; }); C.won(S, E, lives, E.fallen); keep(); Sound.play('won'); standUp(); await wait(700); if (screen !== mine) return;
   if (C.isLast(E)) return lightHere(mine);
-  const names = C.finds(S), things = names.map((n, i) => { const b = el('thing', find(n), at(650 + i * 290, 396), 'button'); b.dataset.find = n; screen.append(b); glide(b, [{opacity: 0, translate: '0 60px'}, {opacity: 1, translate: '0'}], 350); return b; });
+  const names = C.finds(S), things = names.map((n, i) => { const b = el('thing', find(n) + `<span class="name">${OFFER[n]}</span>`, at(650 + i * 290, 396), 'button'); b.dataset.find = n; screen.append(b); glide(b, [{opacity: 0, translate: '0 60px'}, {opacity: 1, translate: '0'}], 350); return b; });
   const got = await once(things.map((b, i) => [b, names[i]])); if (screen !== mine) return; await takeFind(got, things[names.indexOf(got)], things); if (screen !== mine) return;
-  things.forEach(b => glide(b, [{opacity: 1}, {opacity: 0}], 250).then(() => b.remove())); await wait(260);
+  await wait(700); screen.querySelector('.hint')?.remove(); things.forEach(b => glide(b, [{opacity: 1}, {opacity: 0}], 250).then(() => b.remove())); await wait(260);
   const rooms = C.doors(E), doors = rooms.map((r, i) => { const b = el('door', `<div class="hole">${place(r.place)}</div><svg viewBox="0 0 330 430">${Pa('M17 424 L17 165 A148 148 0 0 1 313 165 L313 424 L277 424 L277 166 A112 112 0 0 0 53 166 L53 424 Z', '#b98452', 5)}${[0, 1, 2, 3, 4, 5, 6].map(k => { const a = Math.PI * (1 + k / 6); return Pa(`M${165 + 112 * Math.cos(a)} ${166 + 112 * Math.sin(a)} L${165 + 148 * Math.cos(a)} ${165 + 148 * Math.sin(a)}`, 'none', 4); }).join('')}</svg><div class="who">${figure(DATA.units[C.group(r.faction)[0]].name)}</div>`, at(rooms.length > 1 ? 700 + i * 400 : 900, 214), 'button'); b.dataset.door = i; screen.append(b); glide(b, [{opacity: 0, transform: 'translateX(80px)'}, {opacity: 1, transform: 'none'}], 350); return b; });
   const next = await once(doors.map((b, i) => [b, rooms[i]])); if (screen !== mine) return; Sound.play('open'); C.enter(E, next); const X = 900;
   await Promise.all([...units.values()].map(u => glide(u.e, [{transform: u.e.style.transform}, {transform: `translate(${X}px,${FEET}px) scale(.8)`}], 700, 'ease-in'))); if (screen === mine) runRoom();
 }
-function standUp() { S.party.forEach((h, i) => { let u = units.get(uid(0, i)); if (!u) { const r = [...units.values()].filter(x => !x.side).length; u = addUnit(0, i, C.kind(h), r); u.max = C.fullLife(S, h); effect('heal', ...middle(u)); } setLife(u, E.life[i]); u.states.innerHTML = u.html = ''; }); }
+function standUp() { S.party.forEach((h, i) => { let u = units.get(uid(0, i)); if (!u) { const r = [...units.values()].filter(x => !x.side).length; u = addUnit(0, i, C.kind(h), r); u.max = C.fullLife(S, h); effect('heal', ...middle(u)); } setLife(u, E.life[i]); u.states.innerHTML = u.html = ''; u.now = []; u.e.querySelector('.dots').innerHTML = ''; }); }
+const FOUND = {jar: '<b>Five coins</b> for lessons in the town.', fountain: '<b>Both heroes</b> get half of their life back.', candle: '<b>In the next fight</b> the first hit on each hero does nothing.'}, OFFER = {chest: 'An item', jar: '5 coins', fountain: 'Life', candle: 'Protection'};
 async function takeFind(name, box, things) {
-  things.forEach(b => b === box ? b.classList.add('taken') : b.style.filter = 'brightness(.5)'); Sound.play('open'); const got = C.take(S, E, name); keep(); box.innerHTML = find(name, true); const x = parseFloat(box.style.left) + 120, y = 500; await glide(box, [{scale: 1}, {scale: 1.15}, {scale: 1}], 300);
+  things.forEach(b => b === box ? b.classList.add('taken') : b.style.filter = 'brightness(.5)'); Sound.play('open'); const got = C.take(S, E, name); keep(); box.innerHTML = find(name, true); const x = parseFloat(box.style.left) + 120, y = 500; await glide(box, [{scale: 1}, {scale: 1.15}, {scale: 1}], 300); const told = el('board hint', got.item != null ? aboutItem(DATA.items[got.item]) : FOUND[name], at(250, 36, 1090, 92)); screen.append(told); await wait(500);
   if (got.coins) { for (let i = 0; i < got.coins; i++) { coinFrom(x, y); await wait(130); } await wait(700); }
   else if (got.item != null) { const it = el('slot full', icon(DATA.items[got.item].icon), {...at(x - 75, 300, 150, 150), zIndex: 9}); it.dataset.found = got.item; screen.append(it); effect('crit', x, 375, 380, 700); Sound.play('won'); await glide(it, [{transform: 'translateY(150px) scale(.3)'}, {transform: 'scale(1.1)', offset: .4}, {transform: 'scale(1)'}], 800); await wait(500); await glide(it, [{transform: 'none'}, {transform: `translate(${330 - x}px,170px) scale(.3)`}], 520); it.remove(); }
-  else for (const u of units.values()) { effect(name === 'candle' ? 'shield' : 'heal', ...middle(u)); Sound.play('heal'); setLife(u, E.life[u.id]); if (name === 'candle') u.states.innerHTML = u.html = `<span class="good" data-sign="ward">${icon(SIGNS.ward[0])}</span>`; await wait(320); }
+  else for (const u of units.values()) { effect(name === 'candle' ? 'shield' : 'heal', ...middle(u)); Sound.play('heal'); setLife(u, E.life[u.id]); if (name === 'candle') u.states.innerHTML = u.html = `<span class="good" data-sign="ward">${SIGNS.ward[1](1)}</span>`; await wait(320); }
 }
 async function lightHere(mine) {   // the last room: a tap on the wood lights the fire
   const b = el('thing', '', {...at(1290, 330, 220, 290)}, 'button'); b.dataset.light = 1; screen.append(b); const ring = el('unit target friend', '<div class="ground"></div>', {transform: `translate(1285px,${FEET}px)`, pointerEvents: 'none'}); screen.append(ring); await once([[b, 1]]); if (screen !== mine) return; ring.remove();
@@ -202,7 +237,7 @@ async function lightHere(mine) {   // the last room: a tap on the wood lights th
 }
 function lost() {   // both have fallen: the same room again at once, or back to the town with what was won
   Sound.play('lost'); const v = el(''); v.id = 'veil'; const p = el('board', '', {...at(480, 230, 640, 420), zIndex: 21}); S.party.forEach((h, i) => p.append(el('', figure(h), {...at(150 + i * 170, 10, 170, 204), transform: 'rotate(-82deg)', filter: 'saturate(.5)'}))); S.coins += E.fallen * COINS.fallen; keep();
-  p.append(key('go', '8-ui/rotate-left', at(70, 236, 240, 140), () => { C.again(S, E); runRoom(); }), key('', '6-buildings/house', at(340, 236, 240, 140), () => { chosen = E.beacon; showTown(); })); p.lastChild.dataset.go = 'town'; screen.append(v, p); glide(p, [{transform: 'translateY(60px)', opacity: 0}, {transform: 'none', opacity: 1}], 350);
+  p.append(key('go', '8-ui/rotate-left', at(70, 236, 240, 140), () => { C.again(S, E); runRoom(); }), key('', '6-buildings/house', at(340, 236, 240, 140), () => { chosen = E.beacon; showTown(); })); p.lastChild.dataset.go = 'town'; p.children[2].innerHTML += '<span>Again</span>'; p.children[3].innerHTML += '<span>Town</span>'; screen.append(v, p); glide(p, [{transform: 'translateY(60px)', opacity: 0}, {transform: 'none', opacity: 1}], 350);
 }
 
 WebAssembly.instantiate(Uint8Array.from(atob(WASM), c => c.charCodeAt(0))).then(({instance}) => { F = makeFight(DATA, instance); C = makeCampaign(DATA); S = load(); showMap(); });

@@ -6,7 +6,7 @@ Room-by-room dungeon game with a party of two heroes on one screen, for one or t
 
 Tap the next beacon on the map. In the fortress choose two heroes and who stands in front, put items in their slots, and pay coins to learn. Then room after room: fight, take one of three things, choose a door. In the last room tap the wood to light the fire; a new hero comes.
 
-In a fight the lit hero acts: tap an ability, then whom (what they would lose blinks on their life). The dots on an ability: gold = from where, red = which enemies, green = which of ours. The boots change place. For the grown-up: hold a finger on a hero, enemy, ability or item for its name and what it does; hold the lock on the map to open every beacon and hero, or to start over.
+In a fight the lit hero acts: tap an ability, then whom (what they would lose blinks on their life). The dots on an ability: gold = from where, red = which enemies, green = which of ours; the red number is its damage. The dots above a character: one acts next, two after him, and so on; no dot has acted. Tap a character for its abilities and states. Hold the lock on the map to open every beacon and hero, or to start over.
 
 ## Files
 
@@ -16,11 +16,11 @@ In a fight the lit hero acts: tap an ability, then whom (what they would lose bl
 | `unit-design.md` | How heroes, enemy families and items are made |
 | `heroes.md`, `enemies.md`, `items.md` | Everyone and everything: what each ability does, from where, and what it comes from |
 | `dungeon-coop.html` | The built game, one file |
-| `build.py` | Builds it from `src/`, `tools/units.txt`, `src/names.txt`, `art/fx/` and the icons |
+| `build.py` | Builds it from `src/`, `tools/units.txt`, `src/icons.txt`, `art/fx/` and the icons |
 | `src/index.html`, `src/page.js` | The style; the screens, touch and how a fight is shown |
 | `src/rules.js` | The fight for the page, and everything between fights: beacons, rooms, loot, training |
 | `src/figures.js`, `src/places.js`, `src/sound.js` | The drawn characters; the rooms, found things and map; the sounds |
-| `src/names.txt` | Greek names and icons |
+| `src/icons.txt` | Which icon each hero ability and item has |
 | `src/fight.wasm.txt` | `tools/fight.c` compiled for the page by `tools/make_wasm.py` |
 | `art/fx/` | Effect strips |
 | `tools/campaign.js` | Plays the whole campaign undrawn: how hard each beacon is |
@@ -56,6 +56,8 @@ Everything the owner had not decided is marked "new" in `design.md` and waits fo
 
 ## Open
 
+- 12 hero abilities hardly matter: heroes win as often without them (`tools/playtest.py hero`): Digenes drag; Healer incense; Skoutatos change of guard, shield wall; Monk prayer; Kostantis carry, undying; Maximou javelins; Hardrada pommel; Master builder sacrifice, walled in; Symeon chain. Rotborn is no team (90% together, 92% each for itself), and Fresh dead weakens it. To be redone from real abilities of the libraries, the owner first.
+- Too hard for people: a player who looks only at the current action wins the first room 49% of the time. Proposed: 30% less enemy life at the first beacon, rising to today's by the last; the owner decides.
 - The owner's review of the rows marked "new" in `design.md`, and of the heroes, enemies and items.
 - The questions under "Prototype must answer", with the child.
 - Music, voice and real sounds: the owner's files.

@@ -38,15 +38,15 @@ function makeFight(DATA, instance) {
 // SECTION: CAMPAIGN -- the nine fires, the rooms, loot and training; nothing here draws
 // The nine stations of the chain, Loulon first (corpus/byzantine-border.md, source 98). enemies: who holds the beacon; hero: who joins when it burns.
 const BEACONS = [
-  {name: 'Λούλον', enemies: ['Legion'], hero: 'Maximou', rooms: 3},
-  {name: 'Αργαίος', enemies: ['Growers'], hero: 'Beauty', rooms: 3},
-  {name: 'Σάμος', enemies: ['Reedstalkers'], hero: 'Kostantis', rooms: 3},
-  {name: 'Αίγιλον', enemies: ['Rotborn'], hero: 'Veil bearer', rooms: 4},
-  {name: 'Μάμας', enemies: ['Ascendants'], hero: 'Monk', rooms: 4},
-  {name: 'Κύριζος', enemies: ['Collision'], hero: 'Symeon', rooms: 4},
-  {name: 'Μώκιλος', enemies: ['Arcanists', 'Bastion'], hero: 'Master builder', rooms: 4},
-  {name: 'Άγιος Αυξέντιος', enemies: ['Devourers', 'Frostborn'], hero: 'Hardrada', rooms: 5},
-  {name: 'Φάρος', enemies: ['Menders'], hero: null, rooms: 5},
+  {name: 'Loulon', enemies: ['Legion'], hero: 'Maximou', rooms: 3},
+  {name: 'Argaios', enemies: ['Growers'], hero: 'Beauty', rooms: 3},
+  {name: 'Samos', enemies: ['Reedstalkers'], hero: 'Kostantis', rooms: 3},
+  {name: 'Aigilon', enemies: ['Rotborn'], hero: 'Veil bearer', rooms: 4},
+  {name: 'Mamas', enemies: ['Ascendants'], hero: 'Monk', rooms: 4},
+  {name: 'Kyrizos', enemies: ['Collision'], hero: 'Symeon', rooms: 4},
+  {name: 'Mokilos', enemies: ['Arcanists', 'Bastion'], hero: 'Master builder', rooms: 4},
+  {name: 'Saint Auxentius', enemies: ['Devourers', 'Frostborn'], hero: 'Hardrada', rooms: 5},
+  {name: 'Pharos', enemies: ['Menders'], hero: null, rooms: 5},
 ];
 const FIRST_HEROES = ['Digenes', 'Healer', 'Skoutatos', 'Kallinikos'], ROAMING = ['Thieves'];   // the Kallikantzaroi can be met anywhere
 const PLACES = ['tower', 'bridge', 'spring', 'cave', 'city'];

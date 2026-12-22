@@ -63,9 +63,21 @@ def f_town(browser):
         if q.evaluate('()=>S.items.length'): break
         q.wait_for_timeout(60); tap(q, '.door'); q.wait_for_selector('.door', state='detached', timeout=9000)
     b = q.locator('.room > .key').nth(1); tap(q, '.room > .key:has-text("") >> nth=1'); report('town', q.locator('.room').count() == 1 and q.locator('.key.sure').count() == 1, 'leaving asks once'); tap(q, '.key.sure'); q.wait_for_selector('[data-beacon="0"]'); q.wait_for_timeout(60); tap(q, '[data-beacon="0"]'); q.wait_for_selector('.key.go'); q.wait_for_timeout(60)
-    c = q.evaluate('()=>S.coins'); tap(q, '.train:not(.off)[data-train="life"]'); report('town', q.evaluate('()=>S.coins') == c - q.evaluate('()=>PRICE.life') and q.locator('.pips i.got').count() == 1, 'learning costs its coins and fills a dot', (c, q.evaluate('()=>S.coins')))
+    c = q.evaluate('()=>S.coins'); tap(q, '.train:not(.off)[data-train="life"]'); report('town', q.evaluate('()=>S.coins') == c - q.evaluate('()=>PRICE.life') and '1 of 3' in q.locator('.board.lit [data-train="life"]').inner_text(), 'learning costs its coins and is counted', (c, q.evaluate('()=>S.coins')))
     tap(q, '[data-item]'); w = q.evaluate('()=>S.worn[S.party[stand]]'); report('town', w and w[0] is not None, 'an item goes into the first free slot', w); tap(q, '.board.lit [data-slot="0"]'); report('town', q.evaluate('()=>S.worn[S.party[stand]][0]') is None, 'and out again by a tap')
     report('town', not q.errors, 'no errors', q.errors[:2])
+
+def f_reading(browser):
+    """What the player reads in a fight: order dots, places and damage on the abilities, a card at a tap on an enemy, the number of a hit."""
+    q = start(browser, 7); tap(q, '[data-beacon="0"]'); q.wait_for_selector('.key.go'); tap(q, '.key.go'); turn(q); q.wait_for_timeout(60)
+    dots = q.evaluate("()=>[[...document.querySelectorAll('.unit')].map(e=>[(e.classList.contains('enemy')?1:0)+':'+(e.dataset.rank-1),e.querySelectorAll('.dots i').length]).filter(x=>x[1]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]),F.order().map(o=>o.side+':'+F.state().sides[o.side].find(u=>u.id===o.id).rank)]"); report('reading', dots[0] == dots[1] and len(dots[0]) > 0, 'dots above the heads give the order of turns', dots)
+    n = q.locator('#hand [data-ability]:not([data-ability="move"]) .ranks').count(); report('reading', n == 3, 'all three abilities show their places, also those that cannot be used now', n)
+    tap(q, '.unit.enemy .states'); report('reading', q.locator('#card').count() == 0, 'a tap under an enemy opens nothing')
+    tap(q, '.unit.enemy .body'); name = q.locator('.unit.enemy').first.get_attribute('data-unit'); report('reading', q.locator('#card h2').inner_text() == name and q.locator('#card .ranks').count() >= 1, 'a tap on an enemy shows its abilities', name); q.mouse.click(960, 30); report('reading', q.locator('#card').count() == 0, 'the next tap closes it')
+    q.evaluate("()=>{window.said=[];window.lost=[];const f=float,g=setLife;new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>n.classList&&n.classList.contains('hurt')&&said.push(+n.textContent.slice(1))))).observe(stage,{childList:true,subtree:true});const h=F.happened;F.happened=()=>{const r=h();r.forEach(x=>x.what==='lose'&&lost.push(x.b));return r}}")
+    for _ in range(3):
+        if turn(q): move(q)
+    turn(q); q.wait_for_timeout(200); a, b = q.evaluate('()=>[said,lost]'); report('reading', len(b) > 0 and sorted(a) == sorted(b), 'every loss of life rises as its number', (a, b)); report('reading', not q.errors, 'no errors', q.errors[:2])
 
 def f_random(browser):
     """Fights played with random taps on what may be tapped: the screen always shows the fight, and every fight ends."""
@@ -75,12 +87,12 @@ def f_random(browser):
     report('random', ended == 2 and not wrong, 'two random fights end and are shown rightly', (ended, wrong[:1]))
 
 def f_pictures(browser):
-    """Everyone has a picture, a Greek name and icons; no ability repeats; the fight keeps the rules of design.md."""
-    q = start(browser); bad = q.evaluate("()=>[...DATA.units.filter(u=>!LOOKS[u.name]||!/[α-ω]/.test(u.greek)||!figure(u.name).includes('</svg>')||u.abilities.some(a=>!/[α-ω]/.test(a.greek)||u.side==='hero'&&!ICONS[a.icon])).map(u=>u.name),...DATA.items.filter(i=>!ICONS[i.icon]).map(i=>i.name)]")
+    """Everyone has a picture, icons and words; no ability repeats; the fight keeps the rules of design.md."""
+    q = start(browser); bad = q.evaluate("()=>[...DATA.units.filter(u=>!LOOKS[u.name]||!figure(u.name).includes('</svg>')||u.abilities.some(a=>!a.name||/undefined|NaN/.test(does(a))||u.side==='hero'&&!ICONS[a.icon])).map(u=>u.name),...DATA.items.filter(i=>!ICONS[i.icon]||/undefined|NaN/.test(aboutItem(i))).map(i=>i.name)]")
     n = q.evaluate("()=>[DATA.units.filter(u=>u.side==='hero').length,DATA.units.filter(u=>u.side==='enemy').length,new Set(DATA.units.map(u=>u.faction)).size]"); report('pictures', not bad and n == [12, 60, 12], '12 heroes and 60 enemies of 12 factions, each with picture and names', (n, bad))
     for ask in ('test', 'same'): out = subprocess.run([sys.executable, str(HERE / 'playtest.py'), ask], capture_output=True, text=True).stdout.strip(); report('pictures', out.startswith('PASS'), 'playtest.py ' + ask, out[:200])
 
-FLOWS = {'expedition': f_expedition, 'town': f_town, 'random': f_random, 'pictures': f_pictures}
+FLOWS = {'expedition': f_expedition, 'town': f_town, 'reading': f_reading, 'random': f_random, 'pictures': f_pictures}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome' if pathlib.Path('/usr/bin/google-chrome').exists() else None)

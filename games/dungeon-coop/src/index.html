@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Fryktories. SECTION: STYLE, then the scripts: FIGURES (figures.js), PLACES and MAP (places.js), SOUND (sound.js), FIGHT and CAMPAIGN (rules.js), PAGE below. Built by build.py. -->
-<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Φρυκτωρίες</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fryktories</title>
 <style>
 /* SECTION: STYLE -- sizes are those of a 1600 x 900 stage, which is scaled to the screen */
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -11,7 +11,7 @@ svg{display:block;overflow:visible}
 button{appearance:none;border:0;background:none;font:inherit;color:inherit;padding:0;position:absolute;touch-action:none;outline:none}
 .key{border-radius:22px;background:#f3e2bd;border:5px solid #2b1712;box-shadow:0 7px 0 #7a4b28,0 12px 16px rgba(30,10,6,.35);color:#5b1720;display:flex;align-items:center;justify-content:center;transition:transform .12s ease-out,filter .2s}
 .key>svg{width:58%;height:58%}
-.key.pressed{transform:translateY(6px)}.key.off{filter:grayscale(.85) brightness(.72);box-shadow:none;transform:translateY(6px)}
+.key.pressed{transform:translateY(6px)}.key.off{box-shadow:none;transform:translateY(6px)}
 .key.chosen{background:#ffd76a;transform:translateY(-12px)}
 .key.sure{background:#b1262b;color:#fff1cf}
 .key.go{background:#e8742c;color:#fff1cf;border-radius:34px}
@@ -28,30 +28,37 @@ button{appearance:none;border:0;background:none;font:inherit;color:inherit;paddi
 .life{position:absolute;left:37px;top:290px;width:156px;height:22px;border-radius:11px;background:#2b1712;border:4px solid #2b1712;overflow:hidden}
 .life i,.life b{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#5fae4a;transition:width .3s ease-out}.enemy .life i{background:#d8413a}
 .life b{background:#fff1cf;animation:blink .7s ease-in-out infinite;transition:none}.life b.up{background:#c9f0a4}@keyframes blink{50%{opacity:.25}}
-.unit .deadly{position:absolute;left:87px;top:-34px;width:56px;height:56px;color:#fff1cf;background:#2b1712;border-radius:50%;padding:9px}
-.states{position:absolute;left:-10px;top:320px;width:250px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-.states span{width:36px;height:36px;border-radius:50%;border:3px solid #2b1712;padding:5px;background:#f3e2bd;color:#2b1712}
+.unit .deadly{position:absolute;left:165px;top:6px;width:56px;height:56px;color:#fff1cf;background:#2b1712;border-radius:50%;padding:9px}
+.life,.states,.unit .ground{pointer-events:none}.states{position:absolute;left:-2px;top:317px;width:234px;display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.states span{border-radius:9px;border:2.5px solid #2b1712;padding:1px 6px;font-size:18px;font-weight:bold;line-height:21px;white-space:nowrap;color:#2b1712}
 .states .good{background:#bfe0a0}.states .bad{background:#eba08f}
-#order{position:absolute;left:0;right:0;top:34px;display:flex;gap:10px;justify-content:center;align-items:center;pointer-events:none}
-#order div{width:66px;height:66px;border-radius:50%;overflow:hidden;border:4px solid #b1262b;background:#e6cf9d}#order div.hero{border-color:#e0ac45;background:#7f9fb8}
-#order div:first-child{width:92px;height:92px;box-shadow:0 0 0 5px #ffd76a}#order svg,.head svg{width:100%;height:100%}#order .enemy svg{transform:scaleX(-1)}
+.head svg{width:100%;height:100%}
+.dots{position:absolute;left:0;top:-34px;width:230px;display:flex;gap:7px;justify-content:center;pointer-events:none}.dots i{width:19px;height:19px;border-radius:50%;background:#fff1cf;border:4px solid #2b1712}.unit.turn .dots i{background:#ffd76a;width:28px;height:28px}
+.board.says{left:50%;top:-104px;transform:translateX(-50%);padding:7px 20px;font-size:27px;font-weight:bold;white-space:nowrap;border-radius:20px;pointer-events:none;z-index:7;background:#fff1cf}
+.float{pointer-events:none;text-align:center;font-weight:bold;font-size:30px;z-index:9;color:#fff1cf;-webkit-text-stroke:7px #2b1712;paint-order:stroke fill;white-space:nowrap}.float.hurt{font-size:72px;color:#ff6a55}.float.heal{font-size:62px;color:#9be37c}.float.crit{font-size:44px;color:#ffd76a}.float.good{color:#c9f0a4}.float.bad{color:#ffb3a2}
+.board.hint{padding:12px 26px;font-size:25px;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;flex-wrap:wrap;gap:0 8px;pointer-events:none;background:#fff1cf;z-index:8}.hint h2{font-size:27px;color:#7a1f2b}.hint i{color:#7a1f2b}
 #hand{position:absolute;left:0;right:0;top:716px;height:150px}
-#hand .key{width:178px;height:138px;flex-direction:column;gap:9px}#hand .key>svg{width:68px;height:68px}
+#hand .key{width:204px;height:142px;flex-direction:column;gap:5px}#hand .key>svg{width:52px;height:52px}#hand .key b{font-size:22px;color:#2b1712}#hand .dmg{position:absolute;right:-10px;top:-12px;min-width:50px;height:50px;border-radius:25px;background:#d8413a;border:4px solid #2b1712;color:#fff1cf;font-size:29px;font-weight:bold;line-height:41px;text-align:center}
+.key.off{filter:none;background:#c9b99a}.key.off>svg,.key.off b,.key.off .dmg{opacity:.4}
 .ranks{display:flex;gap:5px;align-items:center}.ranks i{width:15px;height:15px;border-radius:50%;border:3px solid #2b1712;background:#cdb88f}.ranks i.from{background:#e8b22c}.ranks i.foe{background:#d8413a}.ranks i.own{background:#5fae4a}.ranks u{width:4px;height:20px;background:#2b1712;border-radius:2px;margin:0 4px}.ranks.all i.foe+i.foe,.ranks.all i.own+i.own{box-shadow:-9px 0 0 -4px #2b1712}
 .head{position:absolute;border-radius:50%;overflow:hidden;background:#7f9fb8;border:5px solid #e0ac45}
 .slot{border-radius:18px;background:rgba(43,23,18,.55);border:4px solid #2b1712;box-shadow:inset 0 5px 10px rgba(0,0,0,.45);color:#7a1f2b;display:flex;align-items:center;justify-content:center;position:absolute}
 .slot.full{background:#f3e2bd;box-shadow:0 5px 0 #7a4b28}.slot>svg{width:62%;height:62%}
 .board{position:absolute;border-radius:34px;background:rgba(243,226,189,.88);border:5px solid #2b1712;box-shadow:0 10px 22px rgba(30,10,6,.35)}.board.lit{background:#ffe9b0;box-shadow:0 0 0 7px #e0ac45,0 10px 26px rgba(30,10,6,.4)}
 .coin{position:absolute;width:30px;height:30px;border-radius:50%;background:#f0c040;border:3.5px solid #7a4b10;box-shadow:inset 0 0 0 3px #ffe08a}
-.small .coin{position:static;width:15px;height:15px;border-width:2px;box-shadow:none;margin:0 -1px}.small{display:flex;justify-content:center;flex-wrap:wrap;width:62px;gap:2px}
-.pips{display:flex;gap:4px}.pips i{width:12px;height:12px;border-radius:50%;border:2.5px solid #2b1712;background:#cdb88f}.pips i.got{background:#e8742c}
-.train{width:78px;height:112px;flex-direction:column;gap:4px;border-radius:18px;border-width:4px}.train>svg{width:36px;height:36px}
+.cost .coin,.count .coin{position:static;display:inline-block;width:22px;height:22px;border-width:3px;margin-left:4px;vertical-align:-3px;box-shadow:none}.count{font-size:34px;font-weight:bold}
+.train{flex-direction:column;gap:1px;border-radius:16px;border-width:4px;color:#2b1712;font-size:19px;line-height:1.1;text-align:center}.train .cost{font-size:24px;font-weight:bold}.train small{font-size:15px}.key.train.off{color:rgba(43,23,18,.5)}.key.train.off b{opacity:1}
+.who2{font-size:20px}.who2 b{font-size:25px;color:#7a1f2b}
+.row{border-radius:16px;background:rgba(255,241,207,.75);border:3px solid #b99a6a;font-size:16.5px;line-height:1.16}.row .ic{position:absolute;left:8px;top:8px;width:34px;height:34px;color:#7a1f2b}.row .ic svg{width:34px;height:34px}.row .tx{position:absolute;left:50px;top:6px;width:192px}.row .tx b{font-size:19px}.row .ranks{display:inline-flex;margin-right:7px}.row .ranks i{width:13px;height:13px}
+.tip{padding:10px 22px;font-size:22px;line-height:1.25;overflow:hidden}.tip h2{font-size:24px;color:#7a1f2b}.none{text-align:center;font-size:22px}
+.key.go{gap:14px;font-size:27px;font-weight:bold}.key.go>svg{width:56px;height:56px}.board>.key{font-size:26px;font-weight:bold;gap:8px}.board>.key.train{font-size:19px;gap:1px}
+.thing .name{position:absolute;left:0;right:0;top:206px;text-align:center;font-size:30px;font-weight:bold;color:#fff1cf;-webkit-text-stroke:7px #2b1712;paint-order:stroke fill}
 .fx{position:absolute;pointer-events:none}
 .thing{width:240px;height:240px;transition:filter .3s}.thing svg{width:240px;height:240px}.thing:not(.taken){animation:lure 1.8s ease-in-out infinite}@keyframes lure{50%{transform:translateY(-10px)}}
 .door{width:330px;height:430px}.door .hole{position:absolute;left:35px;top:35px;width:260px;height:380px;border-radius:130px 130px 0 0;overflow:hidden;background:#2b1712}.door .place{left:-60px;top:20px;width:640px;height:360px}.door>svg{position:absolute;inset:0;width:330px;height:430px}.door .who{position:absolute;left:85px;top:200px;width:160px;height:192px;transform:scaleX(-1);filter:brightness(.22)}.door .who svg{width:160px;height:192px}
 .fire{position:absolute;width:160px;height:200px}.fire svg{width:160px;height:200px}.fire.next{animation:lure 1.4s ease-in-out infinite;filter:drop-shadow(0 0 16px #ffd76a)}.fire.far{filter:brightness(.6) saturate(.5)}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:burn .7s ease-in-out infinite alternate}@keyframes burn{from{transform:scale(1,.94) skewX(-2deg)}to{transform:scale(.96,1.06) skewX(3deg)}}
-#card{position:absolute;z-index:40;width:560px;padding:24px 30px;font-size:25px;line-height:1.35;pointer-events:none}#card h2{font-size:32px;color:#7a1f2b;margin-bottom:8px}#card p{margin-top:8px}
+#card.board{position:absolute;z-index:40;width:640px;padding:20px 28px;font-size:25px;line-height:1.3;pointer-events:none;background:#fff1cf}#card .ranks{display:inline-flex;margin-right:8px}#card .now{border-top:3px solid #b99a6a;padding-top:8px}#card h2{font-size:32px;color:#7a1f2b;margin-bottom:8px}#card p{margin-top:8px}
 #veil{position:absolute;inset:0;background:rgba(20,8,10,.62);z-index:20;pointer-events:none}
 </style></head><body><div id="stage"></div>
 <script>

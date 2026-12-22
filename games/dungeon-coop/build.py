@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds fryktories: src/index.html with everything it includes into one self-contained dungeon-coop.html.
   // @include <file>   a script of src/ or a shared tool goes in there
-  /*DATA*/{}          heroes, enemies and items of tools/units.txt, with the Greek names of src/names.txt
+  /*DATA*/{}          heroes, enemies and items of tools/units.txt, with the icons of src/icons.txt
   /*ICONS*/{} /*FX*/{} /*WASM*/''   the icons that are used, the effect strips of art/fx, the fight (src/fight.wasm.txt)
 python3 build.py data   prints only the data, for tools/campaign.js"""
 import base64, hashlib, json, pathlib, re, struct, sys
@@ -9,22 +9,18 @@ here = pathlib.Path(__file__).resolve().parent; root = here.parent.parent; sys.p
 import playtest
 ICONS = root / 'tools/icons/game-icon-pack/no-padding'
 
-def names():
-    out = {}
-    for l in (here / 'src/names.txt').read_text(encoding='utf-8').splitlines():
-        if not l.strip() or l.startswith('#'): continue
-        p = [x.strip() for x in l.split('|')]; out[p[0]] = (p[1], [x.strip() for x in p[2].split(',')] if p[2] else [], p[3].split() if len(p) > 3 else [])
-    return out
+def icons():
+    return {a.strip(): b.split() for a, b in (l.split('|') for l in (here / 'src/icons.txt').read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#'))}
 
 def data():
-    n = names(); units, items = playtest.read((here / 'tools/units.txt').read_text(encoding='utf-8')); us = []
+    pics = icons(); units, items = playtest.read((here / 'tools/units.txt').read_text(encoding='utf-8')); us = []
     for u in units:
-        greek, abilities, icons = n[u.name]
-        if len(abilities) != len(u.abilities): sys.exit(f'src/names.txt: {u.name} has {len(u.abilities)} abilities')
-        us.append(dict(name=u.name, side=u.side, faction=u.faction, greek=greek, life=u.life, alert=u.alert, abilities=[dict(
-            **{'from': playtest.mask(a['start'])}, on=playtest.ON[a['on'][0]], reach=playtest.mask(a['on'][1]) if len(a['on']) > 1 else 15, all=int('all' in a['on']),
-            effects=a['eff'], greek=abilities[i], icon=icons[i] if icons else '') for i, a in enumerate(u.abilities)]))
-    return dict(units=us, items=[dict(name=k, greek=n[k][0], icon=n[k][2][0], stats=v[0], hooks=v[1]) for k, v in items.items()])
+        mine = pics.get(u.name, [])
+        if u.side == 'hero' and len(mine) != len(u.abilities): sys.exit(f'src/icons.txt: {u.name} has {len(mine)} icons')
+        us.append(dict(name=u.name, side=u.side, faction=u.faction, life=u.life, alert=u.alert, abilities=[dict(
+            **{'from': playtest.mask(a['start'])}, name=a['name'], on=playtest.ON[a['on'][0]], reach=playtest.mask(a['on'][1]) if len(a['on']) > 1 else 15, all=int('all' in a['on']),
+            effects=a['eff'], icon=mine[i] if mine else '') for i, a in enumerate(u.abilities)]))
+    return dict(units=us, items=[dict(name=k, icon=pics[k][0], stats=v[0], hooks=v[1]) for k, v in items.items()])
 
 def icon(name):
     s = (ICONS / (name + '.svg')).read_text(encoding='utf-8'); return re.sub(r' width="24" height="24"', '', s)

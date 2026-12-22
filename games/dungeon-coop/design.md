@@ -99,10 +99,10 @@ A party of two heroes, played by the human or humans in front of one screen: one
    The first four heroes: Digenes, the healer, the skoutatos, Kallinikos. (new)
 6. **Difficulty curve.** Each beacon brings one new family (the 7th and 8th two); each lit fire makes enemies a little stronger. By the simulator, good players win about 3 of 4 rooms at the first try all the way. (new)
 7. **Game elements.** Heroes, enemies, ranks, abilities, loot, rooms, town. Pictures drawn in code in the manner of Byzantine wall painting; any can be replaced. (new)
-8. **Player feedback.** The one who acts stands on gold light and swings; each result has its own burst and sound; lives and signs change at once; the order of turns stands on top as heads. (new)
+8. **Player feedback.** The one who acts stands on gold light and swings; each result has its own burst and sound; lives and signs change at once; the order of turns is dots above the heads (owner); numbers and words rise from whoever is hit, healed or changed; the name of the ability stands above who acts. A tap on a character shows its abilities and states. All words are English. (owner)
 9. **Failure, retry and recovery.** Both fallen: the same room starts again, both rested, or back to town with all loot. Nothing won is lost. A grown-up can open every beacon. (new)
 10. **Session length and replayability.** An expedition is 3 to 5 fights. Fire by fire is saved. (new)
-- **Quantities.** No numerals for health, strength, loot or gold, by the rules in `docs/design-rules.md`: life is a bar, coins lie in piles of five and bags of ten, lessons are dots, Alert is seen only as the order of heads. (new)
+- **Quantities.** Damage, healing, the size of a state and prices are numbers (owner: damage). Life is a bar without a number; coins lie in piles of five and bags of ten, in town with their number; the order of turns is dots above the heads: one acts next. (owner)
 - **Screens, buttons, cues, voice lines, sounds:** map, town, room (`src/page.js`); no cues or voice lines yet (new); screens and buttons follow the Byzantine visual style.
 
 ## 3. Completeness check
