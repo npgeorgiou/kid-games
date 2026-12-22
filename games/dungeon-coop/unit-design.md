@@ -43,7 +43,6 @@ Each faction has 5 enemies. Before the first of a faction: one sentence on how t
 3. **Cards.** One real card for each ability, played together ("Cards", below).
 4. **One, two or at most three abilities,** all used on its turn, no passives (owner).
    - The owner's rules: with more than one, they do different kinds of things and help each other; one may depend on a condition.
-   - One of them is its problem. If it has another, one helps the enemies beside it or uses what they did.
    - Each is written with its places both ways: FROM (which of 1 to 4) and TO (hero place 1, 2 or both, or which friend places). Where none of its abilities works, it moves.
    - Its places: a push swaps two enemies, and a death moves those behind it forward. Say what it can still do then.
    - Its Alert: early or late, and why its abilities want that.
