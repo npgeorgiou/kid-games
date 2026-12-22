@@ -1,0 +1,313 @@
+# Who really stands together in the fights of Darkest Dungeon II, front rank first; "variants" = how many places or difficulties use the same line. Without the heroes' own stories.
+# source: github.com/woodbrick/darkest-dungeon-2, battle_configuration_data_export (the game's own tables, February 2025)
+members	variants
+Altar | Cardinal | Cherub	1
+Altar | Cardinal | Herald	1
+Altar | Evangelist | Cardinal	1
+Bosun | Bosun | Bosun	1
+Bosun | Bosun | Bosun | Bosun	5
+Bosun | Bosun | Bosun | Captain	7
+Bosun | Bosun | Cabin Boy	1
+Bosun | Bosun | Cabin Boy | Bosun	3
+Bosun | Bosun | Cabin Boy | Fish Monger	2
+Bosun | Bosun | Captain | Fish Monger	2
+Bosun | Bosun | Fish Monger | Captain	7
+Bosun | Bosun | Fish Monger | Fish Monger	4
+Bosun | Bosun | Lost Soul	1
+Bosun | Bosun | Wharf Rat | Wharf Rat	3
+Bosun | Cabin Boy | Bosun	1
+Bosun | Cabin Boy | Captain	1
+Bosun | Wharf Rat | Cabin Boy | Fish Monger	2
+Bosun | Wharf Rat | Captain | Fish Monger	2
+Bosun | Wharf Rat | Wharf Rat	1
+Bosun | Wharf Rat | Widow	1
+Butcher | Butcher | Dinner Cart	2
+Butcher | Butcher | Maid | Lady	7
+Butcher | Butcher | Maid | Maid	5
+Butcher | Livestock | Butcher | Maid	3
+Butcher | Livestock | Dinner Cart	2
+Butcher | Livestock | Lord	3
+Cabin Boy | Bosun | Cabin Boy | Captain	1
+Cabin Boy | Cabin Boy | Cabin Boy	1
+Cabin Boy | Cabin Boy | Cabin Boy | Cabin Boy	1
+Carrion Devourer | Carrion Devourer | Carrion Eater | Carrion Eater	1
+Carrion Devourer | Carrion Devourer | Spitter | Spitter	1
+Carrion Devourer | Carrion Eater | Carrion Devourer | Carrion Eater	1
+Carrion Devourer | Carrion Eater | Carrion Eater | Rabid Gnasher	1
+Carrion Devourer | Carrion Eater | Swine Skiver | Swine Skulker	2
+Carrion Devourer | Carrion Eater | Swine Skulker | Swine Skiver	2
+Carrion Devourer | Carrion Eater | Swine Skulker | Swine Skulker	1
+Carrion Devourer | Rabid Gnasher | Rabid Gnasher | Rabid Gnasher	1
+Carrion Devourer | Swine Brute | Swine Skiver	3
+Carrion Devourer | Swine Brute | Swine Skulker	2
+Carrion Devourer | Swine Skulker | Swine Brute	2
+Carrion Devourer | Swine Skulker | Swine Skiver | Swine Skulker	2
+Carrion Devourer | Swine Skulker | Swine Skulker | Swine Skiver	2
+Carrion Devourer | Swine Skulker | Swine Skulker | Swine Skulker	1
+Carrion Devourer | Webber | Webber | Spitter	1
+Carrion Eater | Carrion Eater | Carrion Eater | Carrion Eater	1
+Carrion Eater | Carrion Eater | Webber | Spitter	1
+Carrion Eater | Rabid Gnasher | Spitter | Webber	2
+Carrion Eater | Swine Brute | Swine Skiver	1
+Carrion Eater | Swine Brute | Swine Skulker	2
+Carrion Eater | Swine Skulker | Swine Brute	2
+Carrion Eater | Swine Skulker | Swine Skiver | Swine Skulker	2
+Carrion Eater | Swine Skulker | Swine Skulker | Swine Skiver	2
+Carrion Eater | Swine Skulker | Swine Skulker | Swine Skulker	1
+Carrion Eater | Webber | Rabid Gnasher | Spitter	1
+Deacon | Altar | Cherub	2
+Deacon | Altar | Herald	3
+Deacon | Cherub | Altar	3
+Deacon | Cherub | Cherub	2
+Deacon | Herald | Altar	3
+Dinner Cart | Dinner Cart	1
+Docker | Bosun | Bosun	4
+Docker | Bosun | Captain	4
+Docker | Cabin Boy | Bosun	2
+Docker | Cabin Boy | Fish Monger	2
+Docker | Docker	1
+Docker | Fish Monger | Captain	4
+Docker | Wharf Rat | Fish Monger	2
+Docker | Wharf Rat | Wharf Rat	1
+Dreaming General | Tap Root	1
+Evangelist | Altar | Cardinal	2
+Evangelist | Altar | Cherub | Cherub	2
+Evangelist | Altar | Cherub | Herald	3
+Evangelist | Altar | Herald | Cherub	2
+Evangelist | Altar | Herald | Herald	2
+Evangelist | Cardinal | Altar	3
+Evangelist | Cardinal | Cherub	2
+Evangelist | Cardinal | Herald	2
+Evangelist | Deacon | Altar	3
+Evangelist | Deacon | Cherub	1
+Evangelist | Deacon | Herald	1
+Evangelist | Evangelist | Altar | Cherub	3
+Evangelist | Evangelist | Altar | Herald	3
+Evangelist | Evangelist | Cardinal	2
+Evangelist | Evangelist | Cherub | Altar	3
+Evangelist | Evangelist | Cherub | Cherub	2
+Evangelist | Evangelist | Cherub | Herald	2
+Evangelist | Evangelist | Herald | Altar	3
+Evangelist | Evangelist | Herald | Cherub	2
+Evangelist | Evangelist | Herald | Herald	2
+Evangelist | Exemplar	1
+Exemplar | Altar	2
+Exemplar | Cherub	1
+Exemplar | Herald	1
+Fetid Meat | Putrid Meat | Harvest Child	1
+Flayer | Shaman | Immolatist | Sacrificial	2
+Flayer | Whipper | Immolatist | Sacrificial	2
+Flayer | Whipper | Immolatist | Whipper	1
+Flayer | Whipper | Shaman | Immolatist	6
+Flayer | Whipper | Shaman | Sacrificial	2
+Flayer | Whipper | Whipper | Shaman	2
+Foot Soldier | Arbalist | Arbalist | Arbalist	2
+Foot Soldier | Arbalist | Arbalist | Bishop	2
+Foot Soldier | Arbalist | Arbalist | Drummer	2
+Foot Soldier | Arbalist | Bishop | Arbalist	2
+Foot Soldier | Arbalist | Bishop | Drummer	4
+Foot Soldier | Arbalist | Drummer | Arbalist	2
+Foot Soldier | Arbalist | Drummer | Bishop	2
+Foot Soldier | Arbalist | Foot Soldier | Arbalist	2
+Foot Soldier | Arbalist | Foot Soldier | Drummer	2
+Foot Soldier | Arbalist | Ghoul	2
+Foot Soldier | Foot Soldier | Arbalist | Arbalist	3
+Foot Soldier | Foot Soldier | Arbalist | Bishop	4
+Foot Soldier | Foot Soldier | Arbalist | Drummer	2
+Foot Soldier | Foot Soldier | Bishop	1
+Foot Soldier | Foot Soldier | Bishop | Arbalist	2
+Foot Soldier | Foot Soldier | Bishop | Bishop	1
+Foot Soldier | Foot Soldier | Bishop | Drummer	3
+Foot Soldier | Foot Soldier | Drummer | Arbalist	2
+Foot Soldier | Foot Soldier | Drummer | Bishop	1
+Foot Soldier | Foot Soldier | Foot Soldier | Arbalist	1
+Foot Soldier | Foot Soldier | Foot Soldier | Drummer	2
+Foot Soldier | Foot Soldier | Ghoul	1
+Foot Soldier | Foot Soldier | Widow | Arbalist	1
+Foot Soldier | Knight	1
+Foot Soldier | Knight | Arbalist	1
+Foot Soldier | Knight | Bishop	4
+Foot Soldier | Knight | Drummer	4
+Foot Soldier | Lost Soul | Foot Soldier | Arbalist	1
+Ghoul | Arbalist | Arbalist	3
+Ghoul | Arbalist | Drummer	2
+Ghoul | Drummer | Arbalist	1
+Ghoul | Ghoul	3
+Ghoul | Patient | Chirurgeon	1
+Ghoul | Urchin | Chirurgeon	1
+Ghoul | Widow	1
+Ghoul | Widow | Chirurgeon	1
+Ghoul | Widow | Urchin	3
+Ghoul | Woodsman	1
+Knight | Arbalist | Arbalist	8
+Knight | Arbalist | Bishop	2
+Knight | Arbalist | Drummer	4
+Knight | Bishop | Arbalist	2
+Knight | Bishop | Bishop	2
+Knight | Bishop | Drummer	2
+Knight | Drummer | Arbalist	4
+Knight | Drummer | Bishop	4
+Knight | Foot Soldier | Arbalist	3
+Knight | Foot Soldier | Drummer	2
+Knight | Ghoul	2
+Lady | Lady | Dinner Cart	2
+Lady | Livestock | Butcher | Maid	1
+Lady | Livestock | Dinner Cart	1
+Lady | Livestock | Lord	9
+Lady | Lord | Lady	2
+Livestock | Butcher | Butcher | Maid	1
+Livestock | Butcher | Dinner Cart	4
+Livestock | Butcher | Lord	5
+Livestock | Lady | Dinner Cart	3
+Livestock | Livestock | Butcher	2
+Livestock | Livestock | Butcher | Butcher	3
+Livestock | Livestock | Butcher | Maid	8
+Livestock | Livestock | Butcher | Widow	1
+Livestock | Livestock | Lady	2
+Livestock | Livestock | Lady | Maid	1
+Livestock | Livestock | Lord	8
+Livestock | Livestock | Maid	2
+Livestock | Livestock | Maid | Lady	5
+Livestock | Livestock | Widow | Maid	1
+Livestock | Lord | Maid	1
+Livestock | Maid | Lord	4
+Lord | Dinner Cart	2
+Lost Soul | Foot Soldier | Foot Soldier | Arbalist	1
+Lost Soul | Ghoul	1
+Lost Soul | Lost Soul	3
+Lost Soul | Lost Soul | Ghoul	4
+Lost Soul | Lost Soul | Livestock | Maid	3
+Lost Soul | Lost Soul | Lord	2
+Lost Soul | Lost Soul | Lost Soul	2
+Lost Soul | Lost Soul | Lost Soul | Lost Soul	2
+Lost Soul | Lost Soul | Lost Soul | Sacrificial	1
+Lost Soul | Lost Soul | Lost Soul | Urchin	2
+Lost Soul | Lost Soul | Lost Soul | Widow	2
+Lost Soul | Lost Soul | Urchin | Widow	2
+Lost Soul | Lost Soul | Widow	1
+Lost Soul | Lost Soul | Widow | Urchin	2
+Lost Soul | Urchin | Widow	2
+Lost Soul | Urchin | Widow | Lost Soul	2
+Lost Soul | Whipper | Flayer | Immolatist	3
+Lost Soul | Whipper | Shaman | Flayer	2
+Lost Soul | Whipper | Whipper | Sacrificial	1
+Lost Soul | Woodsman | Urchin	2
+Lost Soul | Woodsman | Widow	3
+Mongrel | Pillager Hatchetman | Firemouth | Pillager Crackshot	1
+Patient | Ghoul | Patient	1
+Patient | Ghoul | Urchin	1
+Patient | Ghoul | Widow	1
+Patient | Patient | Urchin | Chirurgeon	1
+Patient | Patient | Urchin | Urchin	1
+Patient | Patient | Widow | Chirurgeon	1
+Patient | Patient | Widow | Urchin	1
+Patient | Patient | Widow | Widow	1
+Patient | Widow | Patient | Chirurgeon	1
+Patient | Widow | Patient | Urchin	1
+Patient | Widow | Urchin | Chirurgeon	1
+Patient | Widow | Woodsman	1
+Patient | Woodsman | Urchin	1
+Pillager Hatchetman | Firemouth | Firemouth | Pillager Crackshot	3
+Pillager Hatchetman | Implication | Firemouth	3
+Pillager Hatchetman | Implication | Pillager Crackshot	4
+Pillager Hatchetman | Mongrel | Firemouth | Antiquarian	3
+Pillager Hatchetman | Mongrel | Firemouth | Mongrel	3
+Pillager Hatchetman | Mongrel | Mongrel	1
+Pillager Hatchetman | Mongrel | Mongrel | Antiquarian	3
+Pillager Hatchetman | Mongrel | Mongrel | Pillager Crackshot	1
+Pillager Hatchetman | Mongrel | Pillager Crackshot | Firemouth	1
+Pillager Hatchetman | Pillager Crackshot	1
+Pillager Hatchetman | Pillager Crackshot | Antiquarian | Pillager Crackshot	3
+Pillager Hatchetman | Pillager Crackshot | Implication	3
+Pillager Hatchetman | Pillager Crackshot | Pillager Crackshot	1
+Pillager Hatchetman | Pillager Crackshot | Pillager Crackshot | Antiquarian	3
+Pillager Hatchetman | Pillager Crackshot | Pillager Hatchetman | Pillager Crackshot	3
+Pillager Hatchetman | Pillager Hatchetman	1
+Pillager Hatchetman | Pillager Hatchetman | Antiquarian | Pillager Crackshot	3
+Pillager Hatchetman | Pillager Hatchetman | Firemouth | Firemouth	3
+Pillager Hatchetman | Pillager Hatchetman | Firemouth | Pillager Crackshot	3
+Pillager Hatchetman | Pillager Hatchetman | Implication	3
+Pillager Hatchetman | Pillager Hatchetman | Mongrel | Pillager Crackshot	1
+Pillager Hatchetman | Pillager Hatchetman | Pillager Crackshot	1
+Pillager Hatchetman | Pillager Hatchetman | Pillager Crackshot | Pillager Crackshot	1
+Pillager Hatchetman | Pillager Hatchetman | Pillager Hatchetman	1
+Pillager Hatchetman | Pillager Hatchetman | Pillager Hatchetman | Antiquarian	3
+Pillager Hatchetman | Pillager Hatchetman | Pillager Hatchetman | Pillager Crackshot	3
+Pit Fighter | Flayer | Immolatist	2
+Pit Fighter | Pit Fighter	1
+Pit Fighter | Shaman | Immolatist	4
+Pit Fighter | Whipper | Immolatist	3
+Pit Fighter | Whipper | Shaman	4
+Rabid Gnasher | Carrion Devourer | Rabid Gnasher | Rabid Gnasher	2
+Rabid Gnasher | Carrion Eater | Carrion Eater | Rabid Gnasher	2
+Rabid Gnasher | Carrion Eater | Webber | Spitter	1
+Rabid Gnasher | Rabid Gnasher | Rabid Gnasher | Rabid Gnasher	3
+Spiked Barricade | Spearman | Spiked Barricade | Spearman	1
+Spiked Barricade | Swordsman | Spearman | Spearman	1
+Spiked Barricade | Swordsman | Spiked Barricade | Spearman	1
+Spiked Barricade | Swordsman | Weapon Rack | Spearman	1
+Stack of Books | Stack of Books | Stack of Books | Librarian	4
+Swine Brute | Swine Brute	6
+Swine Brute | Swine Skiver | Swine Skulker	8
+Swine Brute | Swine Skulker | Swine Skiver	8
+Swine Brute | Swine Skulker | Swine Skulker	8
+Swine Skulker | Carrion Devourer | Swine Brute	2
+Swine Skulker | Carrion Devourer | Swine Skiver | Swine Skulker	2
+Swine Skulker | Carrion Devourer | Swine Skulker | Swine Skiver	2
+Swine Skulker | Carrion Devourer | Swine Skulker | Swine Skulker	1
+Swine Skulker | Carrion Eater | Swine Brute	1
+Swine Skulker | Carrion Eater | Swine Skiver | Swine Skulker	2
+Swine Skulker | Carrion Eater | Swine Skulker | Swine Skiver	2
+Swine Skulker | Carrion Eater | Swine Skulker | Swine Skulker	1
+Swine Skulker | Swine Brute	4
+Swine Skulker | Swine Brute | Carrion Devourer	1
+Swine Skulker | Swine Brute | Carrion Eater	1
+Swine Skulker | Swine Brute | Swine Skiver	4
+Swine Skulker | Swine Brute | Swine Skulker	5
+Swine Skulker | Swine Skulker | Swine Brute	2
+Swine Skulker | Swine Skulker | Swine Skiver | Swine Skulker	6
+Swine Skulker | Swine Skulker | Swine Skulker	1
+Swine Skulker | Swine Skulker | Swine Skulker | Swine Skiver	6
+Swine Skulker | Swine Skulker | Swine Skulker | Swine Skulker	1
+Webber | Spitter | Spitter | Spitter	1
+Webber | Webber | Spitter | Rabid Gnasher	1
+Webber | Webber | Spitter | Spitter	1
+Webber | Webber | Webber | Spitter	1
+Wharf Rat | Bosun | Cabin Boy | Bosun	3
+Wharf Rat | Bosun | Cabin Boy | Wharf Rat	1
+Wharf Rat | Bosun | Captain	1
+Wharf Rat | Bosun | Wharf Rat	1
+Wharf Rat | Wharf Rat | Cabin Boy	1
+Wharf Rat | Wharf Rat | Cabin Boy | Wharf Rat	2
+Wharf Rat | Wharf Rat | Captain	1
+Wharf Rat | Wharf Rat | Captain | Cabin Boy	3
+Wharf Rat | Wharf Rat | Fish Monger | Cabin Boy	1
+Wharf Rat | Wharf Rat | Wharf Rat	1
+Wharf Rat | Wharf Rat | Wharf Rat | Wharf Rat	1
+Whipper | Flayer | Immolatist	1
+Whipper | Flayer | Immolatist | Sacrificial	3
+Whipper | Flayer | Sacrificial	1
+Whipper | Flayer | Shaman	1
+Whipper | Flayer | Shaman | Sacrificial	1
+Whipper | Flayer | Whipper | Immolatist	5
+Whipper | Flayer | Whipper | Shaman	2
+Whipper | Flayer | Widow | Immolatist	2
+Whipper | Lost Soul | Whipper | Sacrificial	1
+Whipper | Pit Fighter | Widow	1
+Whipper | Shaman | Immolatist	2
+Whipper | Whipper | Immolatist	2
+Whipper | Whipper | Immolatist | Sacrificial	3
+Whipper | Whipper | Sacrificial | Sacrificial	1
+Whipper | Whipper | Shaman	1
+Whipper | Whipper | Shaman | Immolatist	1
+Whipper | Whipper | Whipper | Immolatist	1
+Whipper | Whipper | Widow | Shaman	1
+Woodsman | Arbalist | Arbalist	1
+Woodsman | Drummer | Arbalist	1
+Woodsman | Ghoul	3
+Woodsman | Lost Soul | Lost Soul	2
+Woodsman | Patient | Chirurgeon	1
+Woodsman | Urchin | Chirurgeon	1
+Woodsman | Widow | Chirurgeon	1
+Woodsman | Widow | Urchin	4
+Woodsman | Widow | Widow	3

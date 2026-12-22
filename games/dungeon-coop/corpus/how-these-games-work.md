@@ -1,6 +1,6 @@
 # How these games work
 
-The general idea of the games with fights in a line, across all of them. The real abilities, passives, effects, items, rooms, town and expedition of each game are in `games/`, one list per game; how to ask them is in `asking-the-games.md`. What a game does here is not a rule of ours: the rules are in `../design.md`.
+The general idea of the games with fights in a line, across all of them. The real abilities, passives, effects, items, rooms, town and expedition of each game are in `games/`, one list per game; how to ask them is in `asking.md`. What a game does here is not a rule of ours: the rules are in `../design.md`.
 
 ## 1. The games
 
@@ -26,7 +26,7 @@ Only games whose fights are two lines of ranks. Card and grid games are in the T
 
 ## 3. Counted over the games
 
-Fight abilities whose ranks are known, in percent: the four games with 4 ranks and enough known ranks, Darkest Dungeon / Darkest Dungeon II / Black Reliquary / Iratus. Fresh numbers, and the other games: `python3 tools/games.py counts`.
+Fight abilities whose ranks are known, in percent: the four games with 4 ranks and enough known ranks, Darkest Dungeon / Darkest Dungeon II / Black Reliquary / Iratus. Fresh numbers, and the other games: `python3 tools/ask.py counts`.
 
 | | Player's side (585 abilities) | Enemies (1,350) |
 |---|---|---|
@@ -54,7 +54,7 @@ What one character often has together, more than chance, in at least four of the
 | Taking good states away and stepping forward | Making the target act later and take more |
 | Shuffling and stunning | Healing itself when hurt |
 
-For one thing: `python3 tools/games.py together <word>`.
+For one thing: `python3 tools/ask.py together <word>`.
 
 ## 4. What an ability hits
 
@@ -62,7 +62,7 @@ One target chosen among several ranks is by far the commonest. Hitting two or mo
 
 ## 5. Moving and acting in one ability
 
-Examples from Darkest Dungeon I and II; the other games' own: `python3 tools/search.py step_forward --kind ability --all`, and the same with `step_back`, `push`, `pull`, `swap`, `move_ally`.
+Examples from Darkest Dungeon I and II; the other games' own: `python3 tools/ask.py find step_forward --kind ability`, and the same with `step_back`, `push`, `pull`, `swap`, `move_ally`.
 
 | Shape | Seen in | What it does to play |
 |---|---|---|
@@ -133,7 +133,7 @@ Examples from Darkest Dungeon I and II; the other games' own: `python3 tools/sea
 
 Against 2 heroes in 2 places, puller, pusher and shuffler do the same thing: the heroes swap. They are one job in this game.
 
-What goes together in a group; real groups with it: `python3 tools/games.py groups <word>`, and one whole group: `python3 tools/games.py group <game> "<group>"`.
+What goes together in a group; real groups with it: `python3 tools/ask.py groups <word>`, and one whole group: `python3 tools/ask.py group <game> "<group>"`.
 
 - Marker and shooter: harmless apart, dangerous together.
 - Guard in front of a drummer or healer: the guard says where not to hit.
@@ -238,4 +238,4 @@ Combat items in DD II: one per hero, used once at the start of the turn without 
 - Losing: the fallen are gone for good in most. Circus Electrique lets the fight be started again. A lost group loses the loot; in Darkest Dungeon the worn trinkets can be won back from a monster that took them. Fleeing is allowed in most, at a price.
 - Reward: Legend of Keepers shows three after each raid, pick one.
 
-All of it for one game: `python3 tools/search.py --kind run --game iratus --all`; the same with `town` and `room`.
+Of one game: `python3 tools/ask.py find --kind run --game ir --more`; the same with `town` and `room`.

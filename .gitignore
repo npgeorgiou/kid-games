@@ -1,2 +1,3 @@
 __pycache__/
 *.pyc
+games/dungeon-coop/corpus/games/lists.sqlite

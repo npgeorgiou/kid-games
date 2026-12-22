@@ -7,10 +7,10 @@ What is known, not what is decided. Read before designing; how things are made i
 | `byzantine-border.md` | The setting: people, songs, armies, beings, Church, underground cities, look, with sources |
 | `how-these-games-work.md` | The general idea of the games with two lines of ranks: fights, ranks, abilities, enemies, items, rooms, town, expedition |
 | `games/` | One list per rank game, all in the form of `games/FORMAT.md`: characters, abilities with their ranks, passives, effects, items, rooms, town, expedition |
-| `asking-the-games.md` | Which question to ask those lists at which step of the design, and what they cannot tell |
-| `factions-in-tags.tsv` | The 12 factions in the words of the lists, for `games.py faction` |
-| `../tools/games.py` | How characters and enemy groups are built: sets, what goes together, who feeds whom, a whole faction at once |
-| `../tools/search.py` | One search over those lists and the card library together |
+| `asking.md` | Which question to ask at which step of the design; start here |
+| `factions-in-tags.tsv` | The 12 factions in the words of the lists, for `ask.py faction` |
+| `../tools/ask.py` | Asks the rank games and the card library, with short answers |
+| `fights-darkest-dungeon-2.tsv` | 310 real fights of Darkest Dungeon II, who stands in which rank |
 | `../tools/check_sources.py` | Refuses a hero, enemy or item that does not name its cards and rank games |
 | `../tools/check_lists.py` | Checks the form of the lists and says how full each is |
 | `asking-the-library.md` | How to ask the Three Bases library for cards that work together |
@@ -30,6 +30,6 @@ The game's rules, against which everything here is read: `../design.md`, "Core m
 
 ## Gaps
 
-`python3 tools/search.py --games` says for each list what is missing.
+`python3 tools/check_lists.py --short` says for each list what is missing.
 
 - Nothing here is tested with the child.
