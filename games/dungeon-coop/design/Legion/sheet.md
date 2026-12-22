@@ -1,4 +1,4 @@
-# Legion: Skoutatos and his enemies
+# Legion: Skoutatos and the enemies
 
 Heroes win 72.3% against this family, 78.2% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 72.3% against this family, 78.2% when its enemies do not work togethe
 
 Any friend, any enemies: wins 90.7%.
 
-- **Spear and Shield** `** | **__` One enemy: 7 damage; self: takes −1 from every hit for 2 rounds, hits for +1 for 2 rounds. Without it he wins 86.7%.
+- **Spear and Shield** `** | **__` One enemy: 7 damage; self: takes −1 from every hit for 2 rounds, hits for +1 for 2 rounds. Without it: 86.7%.
   - Made of: Berserker / Ability 1 (Iratus), 12 > enemy:12: two hits; gets luckier and tougher for the whole battle
   - Card: Troll Chant (runeterra)
-- **Battle Cry** `** | ***_` All in reach: 2 damage; friends: hits for +4 for 2 rounds. Without it he wins 85.5%.
+- **Battle Cry** `** | ***_` All in reach: 2 damage; friends: hits for +4 for 2 rounds. Without it: 85.5%.
   - Made of: Nagual / first attack (Legend Of Keepers), 123 > enemy:123: hit on all that brings the sun blessing
   - Card: Spirits Unleashed (runeterra)
-- **Shield Bash** `** | **__` One enemy: 6 damage, loses the next turn. Without it he wins 86.4%.
+- **Shield Bash** `** | **__` One enemy: 6 damage, loses the next turn. Without it: 86.4%.
   - Made of: Crusader / Stunning Blow (Black Reliquary), 12 > enemy:12: weaker hit that stuns (loses its next turn)
   - Card: Falling Star (runeterra)
 
