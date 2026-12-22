@@ -1,0 +1,16 @@
+H = Kostantis
+H.A = Grave Hand
+H.B = Breath of Earth
+H.C = Dead Man's Stare
+E1 = Tympaniaios
+E1.A = Burst
+E2 = Fresh dead
+E2.A = Ankle Grip
+E3 = Eater
+E3.A = Eat Its Own
+E3.B = Teeth
+E4 = Night caller
+E4.A = Call in the Dark
+E5 = Grave opener
+E5.A = Open a Grave
+E5.B = Grave Earth
