@@ -109,7 +109,7 @@ def effects(a):
 def many(on): return ' all' in on or on in ('foes', 'friends', 'team')
 def ability_ok(f, u, a, looked):
     what = f'{f} {u["id"]}.{a["id"]}'; hero = u['id'] == 'H'; need('from' in a, f'{what}: no "from:"; an ability is made of a real one'); s = source(a['from']); g, rest = a['from'].split(' ', 1); who, name = s['who'], s['name']
-    need(re.search(r'(?:^| )' + re.escape(who) + r'(?: \(\w+\))? ?[/:].*?' + re.escape(name) + r'\b', looked, re.M), f'{what}: "{a["from"]}" is in none of the answers of step 1; ask first (design.py look {f} ...)')
+    need(re.search(r'(?:^| )' + re.escape(who) + r'(?: \(\w+\))? ?[/:].*?' + re.escape(name) + r'(?!\w)', looked, re.M), f'{what}: "{a["from"]}" is in none of the answers of step 1; ask first (design.py look {f} ...)')
     tags = set(s['tags'].split()); need('-' not in tags and s['froms'] not in ('?', '-') and s['reach'][:1] not in ('?', '-'), f'{what}: the ranks or effects of "{a["from"]}" are not known; take another')
     eff, t = effects(a); verbs = [v for _, v in eff]; ours_ = {x for x in tags if x in BECOMES}
     for v in verbs: need(any(v in BECOMES[x].split() for x in ours_), f'{what}: "{v}" is not in the real ability ({a["from"]}: {s["does"]}); nothing is added to what it does')
