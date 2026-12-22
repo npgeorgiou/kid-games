@@ -1,0 +1,17 @@
+H = Skoutatos
+H.A = Spear and Shield
+H.B = Battle Cry
+H.C = Shield Bash
+E1 = Drummer
+E1.A = War Drum
+E2 = Emir
+E2.A = On Your Feet
+E2.B = Lance
+E3 = Archer
+E3.A = Arrow Rain
+E3.B = Single Arrow
+E4 = Ghulam
+E4.A = Wide Sweep
+E5 = Camel rider
+E5.A = Fresh Arrows
+E5.B = Kick
