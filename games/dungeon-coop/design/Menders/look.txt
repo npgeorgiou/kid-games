@@ -1,0 +1,549 @@
+$ faction Menders
+Menders: heal; and armour survive revive drain block heal_over_time
+heroes most like it
+  va Hedge Mage: Recovery ?>a? heal; Healing Light ?>a? heal heal_over_time; Binding Vines 1234>e1234 block; Healing Rays ?>a? heal heal_over_time; Life Fusion ?>a? heal heal_over_time
+  dd2 Flagellant: Deathless 1234>a1234 heal; Lash's Gift 234>a1234 block heal; More! MORE! 12>self heal; Suffer 1234>a1234 survive; Sepsis 12>e12 drain; Undying 1234>a1234 heal_over_time; Necrosis 23>e1234* drain
+  br Veiled: Give To The Living ?>a? heal; Withering Chant ?>e? drain heal; Pierce The Veil ?>e? heal; Death Wish ?>a? heal heal_over_time; Riposte 1234>e1234 heal
+  wa Władysław: Field Clinic 1234>a1234 heal; Triage 1234>a1234 armour; Doctor's Orders 1234>a1234 block heal; Intensive Care 1234>a1234 heal
+  dd Flagellant: Exsanguinate 12>e12 heal; Reclaim 1234>a1234 heal_over_time; Redeem 1234>a1234 heal; Suffer 1234>a1234 survive
+enemies most like it
+  dd2 Shambler Tentacle: Clapperclaw 1234>e1234 block; Wriggling Feast 1234>e1234 block drain heal
+  dd Drowned Anchorman: Heave to! 1>e1 armour heal
+  va Corrupted Priest: Heal ?>a? heal heal_over_time
+  ir Priestess: Heal all ?>a1234* heal; Prayer for Salvation ?>a? block heal
+  wa Pioneer: Repair 1234>a1234 heal; Repair Barricade 1234>rank:1234 block heal
+groups where heal is common: 26
+  ir Dwarf Tunnels boss: 4 of 6 (Inventor, Defensive Pylon, Steam Machine MKII, Steam Machine MKIII). Most its own: heal strengthen calm stun
+  br Cactonid: 4 of 8 (Cactonid Arcanoid, Cactonid Hominid Duplicant, Cactonid Necrobiote, Cactonid Savage Duplicant). Most its own: blight drain riposte weaken heal
+  dd2 Cultists: 4 of 8 (Altar, Cherub, Evangelist, Herald). Most its own: survive heal_over_time cure dodge heal
+  dd Courtyard: 8 of 19 (Baron, Countess, Courtesan, Crocodilian). Most its own: drain dodge transform heal vulnerable
+  ce boss: 3 of 9 (Thane, Small Robot, Dr. Ohm). Most its own: strengthen heal taunt summon stun
+  va wraith, chapter 2: 1 of 3 (Cook). Most its own: 
+  lok hero: 3 of 31 (Elf, Herbalist, Shaman). Most its own: first_last strengthen vulnerable dodge calm
+  ir Cathedral: 4 of 11 (Champion, Priestess, Knight, Inquisitor). Most its own: calm block burn heal stance
+items: 58, 6 shown
+  br Antiquarian / Bloodcourse Medallion item: more healing over time given; more healing received; less life
+  dd Antiquarian / Candle of Life item: Heals friends better and has more life
+  dd2 Leper / A Simple Flower item: with a friend behind, a good token each turn end; resisting a stun, daze or move gives ..
+  lok Fang of Melinda item: demons heal when they hit a hero who burns
+  va Hedge Mage / Sun Stone item: worn: turns Healing Light into Healing Rays; more stats; can be made
+  br Flagellant / Eternity's Collar item: more healing done while Bleeding; more healing over time given while Bleeding; no chance ..
+cards, threes heal: 115 proven chains of three in 4 games
+  [gwent, all three in 5 decks]
+  1 Naiad Pondkeeper: Deploy (Melee): Damage an enemy unit by an allied Wandering Treant's power, then reset ..
+  puts your units into play, which sets off the second
+  2 Aucwenn: Symbiosis Deploy: Infuse all your Naiads with the Nature category, wherever they are. Whenever you ..
+  gives it a type
+  3 Naiad Fledgling: Whenever your Symbiosis is triggered, give the unit to the left Vitality (2). Order: ..
+  [runeterra, all three in 5 decks]
+  1 Boxtopus: Keywords: Challenger. Play: Deal 3 to me.
+  damages your units or players: the second heals them
+  2 Star Spring: Keywords: Landmark. Round End: Heal damaged allies 1. Then, if I've seen you heal 22+ damage ..
+  heals your units
+  3 Soraka: Keywords: Support. Support: Heal me and my supported ally 4. Level up: You've healed damaged allies ..
+  (2 of 11; --more, --text for whole cards)
+cards, threes revive: 271 proven chains of three in 4 games
+  [gwent, all three in 3 decks]
+  1 Congregation: Spawn 2 Firesworn Zealots on an allied row. If there is a Firesworn unit on that row, Spawn 3 ..
+  puts units into play: the second kills them
+  2 Lonely Champion: Immunity. Zeal. Order: Destroy all Firesworn Tokens on this row, then boost self by their ..
+  makes units die: the second brings them back
+  3 Eternal Fire Inquisitor: Deploy: Destroy an allied Firesworn Token, then boost self by 4. Timer 2: Spawn a ..
+  [gwent, all three in 4 decks]
+  1 Sigrdrifa's Rite: Summon a non-Neutral unit from your graveyard to an allied row and give it Doomed.
+  brings it back: its summon effect goes off
+  2 Rioghan the Undying: This card starts in your graveyard. When played or Summoned from the graveyard, ..
+  makes enemy units get Storm, which the second needs
+  3 Melusine Cultist: Order: Spawn Rain on an enemy row for 2 turns. At the end of your turn, if there is Rain ..
+  (2 of 12; --more, --text for whole cards)
+
+$ kits heal armour --side player
+heal + armour, each by another ability: 9 characters
+  br Crusader (player): healer, marker, weakener, stunner | front fighter who judges, stuns and stands firm, with a heal and a stress heal; after a ..
+     Bulwark of Faith 12>self ally_condition armour calm light limited_uses mark taunt; Battle Heal 1234>a1234 ally_condition heal; Inspiring Cry 1234>a1234 calm heal light
+  dd Antiquarian (player): weakener, poisoner, healer, guard | Weak fighter kept safe by others: poisons a little, makes the group dodge, makes a friend ..
+     Fortifying Vapours 34>a1234 heal resist; Protect Me 1234>a1234 armour dodge guard limited_uses mark
+  ir Iratus (player): sweeper, weakener, helper, finisher | the leader: stands outside the ranks and casts spells paid with mana between his minions' ..
+     Stoke the Flames ->a1234* armour cost many; Battle Eternal ->x1234* cost heal many
+  va Fusilier (player): finisher, healer, helper | shoots any rank, one very strong shot on the near ranks; acts early and finds traps
+     Cover Fire ?>a? armour cost; Rally ?>a1234* cost heal many strengthen
+  wa Franek (player): helper, healer, mover, stunner | Scout. Weak hits, good dodge; support that finds ammunition; rank 2. Uses pistols and ..
+     Bandage Bundle 234>a1234 heal remove_bad; Support Package 2>a1234 armour luck strengthen
+  br Antiquarian (player): weakener, poisoner, scarer, healer | weak helper from the back: makes friends tougher, makes them guard her, blinds enemies, ..
+     Mending Vapours 34>a1234 heal heal_over_time resist; Fortifying Vapours 34>a1234 armour; Protect Me 1234>a1234 armour cooldown dodge guard mark taunt
+  dd Crusader (player): healer, sweeper, stunner, guard | Slow, tough front fighter, strong against the undead; can also stun, heal and calm ..
+     Bulwark of Faith 12>self armour light mark taunt; Battle Heal 1234>a1234 heal; Inspiring Cry 1234>a1234 calm heal light
+
+$ together heal
+163 of 850 characters: heal. More often than others they also:
+  eat_ally x4.2 (12): br Troglodyte Gastrosaur, dd Fracture, dd2 Librarian, ir Lich
+  cure x3.4 (44): br Levantine Terpsichorean, dd Arbalest, dd2 Altar, ir Unfrozen
+  calm x3.4 (38): br Arbalest, ce Clown, dd Abomination, dd2 Grave Robber
+  drain x3.0 (25): br Levantine Sarcophagus, dd Vestal, dd2 Tohno the Carver, ir Blood Phantasm
+  hurt_condition x3.0 (33): br Levantine Rakshasa (Human), dd Flagellant, dd2 Evangelist, ir Bone Golem
+  remove_bad x3.0 (24): br Thrall, dd Arbalest, dd2 Altar, ir Bone Golem
+  reveal x2.9 (19): br Levantine Appraiser, dd Antiquarian, dd2 Shaman (Ignited), br Cactonid Hominid Duplicant
+  body x2.9 (24): br Levantine Appraiser, dd Leper, dd2 Carrion Devourer, br Wildlander Ripperkin
+  sooner x2.8 (35): br Levantine Rakshasa (Human), dd Abomination, dd2 Lord, ir Infested
+  survive x2.8 (8): br Flagellant, dd Flagellant, dd2 Evangelist, dd2 Immolatist
+
+$ counters heal
+execute (31): br Troglodyte Gastrosaur / Light Lunch 12>a1234; dd Heart of Darkness / Come Unto Your Maker 1234>e1234; dd2 Highwayman / Wicked Slice 123>e12; ir Abomination / Shield 12>a1234
+stun (207): br Levantine Champion / Skull-Smash Dash 34>e12; ce Strongman / Stunning Attack 12>?; dd Abomination / Manacles 23>e123; dd2 Masterful Kinred / Full Bind 34>e1234
+
+$ price heal
+heal: damage against the same character's usual hit, one target, in the middle (abilities)
+  dd enemy: 100% of a hit without it (11)
+  br enemy: 120% of a hit without it (7)
+  ir enemy: 130% of a hit without it (5)
+  has to wait, runs out or is paid for: 31% of them, 17% of others
+
+$ groups heal
+groups where heal is common: 26
+  ir Dwarf Tunnels boss: 4 of 6 (Inventor, Defensive Pylon, Steam Machine MKII, Steam Machine MKIII). Most its own: heal strengthen calm stun
+  br Cactonid: 4 of 8 (Cactonid Arcanoid, Cactonid Hominid Duplicant, Cactonid Necrobiote, Cactonid Savage Duplicant). Most its own: blight drain riposte weaken heal
+  dd2 Cultists: 4 of 8 (Altar, Cherub, Evangelist, Herald). Most its own: survive heal_over_time cure dodge heal
+  dd Courtyard: 8 of 19 (Baron, Countess, Courtesan, Crocodilian). Most its own: drain dodge transform heal vulnerable
+  ce boss: 3 of 9 (Thane, Small Robot, Dr. Ohm). Most its own: strengthen heal taunt summon stun
+  va wraith, chapter 2: 1 of 3 (Cook). Most its own: 
+  lok hero: 3 of 31 (Elf, Herbalist, Shaman). Most its own: first_last strengthen vulnerable dodge calm
+  ir Cathedral: 4 of 11 (Champion, Priestess, Knight, Inquisitor). Most its own: calm block burn heal stance
+
+$ groups armour
+groups where armour is common: 15
+  br Skeletons: 3 of 3 (Bone Rabble, Bone Conscript, Bone Militia). Most its own: extra_action guard armour vulnerable
+  ir Dwarf Tunnels: 4 of 11 (Berserker, Dwarven Warrior, Geomancer, Heavy Firethrower). Most its own: step_back swap armour heal_over_time step_forward
+  dd Any: 5 of 26 (Rattler, Shambler Tentacle, Collected Man-at-Arms, The Fanatic). Most its own: fear bleed vulnerable step_forward armour
+  br Wildlander boss: 1 of 4 (Steelpath Matron). Most its own: ignore_defence flee bleed push step_forward
+  ir Catacombs boss: 1 of 3 (Mad Scientist). Most its own: extra_action
+  dd Cove: 2 of 11 (Drowned Anchorman, Pelagic Guardian). Most its own: bleed fear disease vulnerable armour
+  br Wildlander: 3 of 13 (Wildlander Hecatomb, Wildlander Painwarden, Wildlander Reaver). Most its own: step_forward bleed uses_mark step_back strengthen
+  ir Cemetery: 3 of 9 (Healer, Hoplite, Justice). Most its own: block dodge armour windup stance
+
+$ feeds heal armour
+groups where one does heal and another armour: 23
+  br Levantine: Levantine Rakshasa (Human) / Transcend, Levantine Sarcophagus / Abominable Undeath +4 > Levantine Commander / Formations!, Levantine Grunt / Solid Advance +1
+  dd Any: Adder / Molt, The Collector / Life Steal +1 > Rattler / Warning Rattle, Shambler Tentacle / Clapperclaw +3
+  dd2 Cultists: Altar / Worship, Cherub / Worship +2 > Deacon / The Flesh Warps
+  ir Dwarf Tunnels: Hammerer / Regeneration > Berserker / Ability 1, Dwarven Warrior / Ability 2 +3
+  wa infantry: Pioneer / Repair, Pioneer / Repair Barricade > Brennkommando / Set Up
+  ce player's side: Clown / Clown Care, Fakir / ? (heal) > Escape Artist / Chain Wall
+  va player's side: Berserker / Rage, Berserker / Rally +12 > Arcaster / Cover Fire, Celestine / Protective Light +3
+  br Troglodyte: Troglodyte Breaker / Swarm!, Troglodyte Killerbite / Swarm! +6 > Troglodyte Cultivator / Strength of the Carapace, Troglodyte Saddleback / Fill the Air +1
+
+$ jobs
+jobs in enemy groups of 3 to 14, bosses left out (share of groups that have it, and of its members)
+  weakener: 91% of groups, 38% of members
+  sweeper: 89% of groups, 45% of members
+  poisoner: 81% of groups, 36% of members
+  finisher: 78% of groups, 25% of members
+  mover: 72% of groups, 19% of members
+  stunner: 70% of groups, 19% of members
+  healer: 64% of groups, 11% of members
+  helper: 62% of groups, 13% of members
+  scarer: 59% of groups, 33% of members
+  avenger: 45% of groups, 8% of members
+  marker: 43% of groups, 9% of members
+  guard: 43% of groups, 7% of members
+  summoner: 24% of groups, 4% of members
+  thief: 16% of groups, 2% of members
+  together more than chance: avenger+guard, guard+helper, avenger+marker, helper+thief, avenger+scarer, healer+thief, finisher+marker, finisher+thief, avenger+healer, avenger+stunner, guard+healer, healer+marker, guard+stunner, poisoner+thief, avenger+helper, finisher+scarer, healer+helper, poisoner+scarer, helper+stunner, finisher+helper, avenger+poisoner, mover+stunner, guard+scarer, marker+scarer, healer+mover, mover+thief
+
+$ beat 'va:Hedge Mage'
+va Hedge Mage (player): healer, stunner, sweeper | heals friends in the fight, even for free; nearly no attack; good at camp
+  can do nothing from rank: never stuck; does least from: 1
+  has block: try ignore_defence break_defence remove_good bleed blight burn
+  has heal: try execute stun
+
+$ find heal --kind ability --side player --more
+heal: 152, 60 shown
+  br Arbalest / Battlefield Bandage 34>a1234: heal strengthen
+  ce Clown / Clown Care ?>a1234: heal cost
+  dd Abomination / Transform 1234>self: sooner extra_action heal strengthen fear transform stance limited_uses resist
+  dd2 Grave Robber / Absinthe 1234>self: heal dodge sooner hurt_condition limited_uses
+  ir Blood Phantasm / Transfusion 1234>self: stance heal many guard strengthen
+  va Berserker / Rage ?>self: heal strengthen self_harm cost
+  wa Jadwiga / First Aid 1234>a1234: heal
+  br Crusader / Battle Heal 1234>a1234: heal ally_condition
+  ce Fakir / ? (heal) ?>a?: heal step_back
+  dd Abomination / Absolution 1234>self: heal calm
+  dd2 Grave Robber / Dead of Night 1234>e1234: body heal hide calm limited_uses
+  ir Bone Golem / Nefarious Engine 1234>self: heal step_forward remove_bad
+  va Hedge Mage / Recovery ?>a?: heal
+  wa Jadwiga / Quick Fix 23>a1234: many heal
+  br Crusader / Inspiring Cry 1234>a1234: heal calm light
+  dd Antiquarian / Fortifying Vapours 34>a1234: heal resist
+  dd2 Grave Robber / Absinthe (Deadeye) 1234>self: heal dodge luck hurt_condition limited_uses
+  ir Ghoul / Just A Bite 1234>a1234: heal self_harm
+  va Hedge Mage / Healing Light ?>a?: heal heal_over_time cost
+  wa Ignacy / To Victory! 1234>a1234*: heal many remove_bad strengthen
+  br Flagellant / Exsanguinate 12>e12: hit bleed drain heal hurt_condition cooldown later
+  dd Arbalest / Battlefield Bandage 34>a1234: heal
+  dd2 Grave Robber / Absinthe (Venomdrop) 1234>self: heal cure resist blight hurt_condition limited_uses
+  ir Ghoul / Digest 1234>self: heal kill_condition extra_action remove_bad
+  va Scoundrel / Predatory Roar ?>self: heal strengthen cost
+  wa Wanda / Fortify 1234>rank:1234: block heal summon
+  br Flagellant / Reclaim 1234>a1234: heal_over_time heal self_harm bleed
+  dd Crusader / Battle Heal 1234>a1234: heal
+  dd2 Plague Doctor / Battlefield Medicine 34>a1234: heal cure hurt_condition limited_uses
+  ir Infested / Absorb Malady 1234>a1234: remove_bad strengthen heal fear
+  va Berserker / Rally ?>a1234*: heal strengthen many cost
+  wa Franek / Bandage Bundle 234>a1234: heal remove_bad
+  br Flagellant / Redeem 1234>a1234: heal hurt_condition cooldown later
+  dd Crusader / Inspiring Cry 1234>a1234: heal calm light
+  dd2 Plague Doctor / Indiscriminate Science 234>a1234: heal cost remove_bad hurt_condition
+  ir Lich / Sacrifice 234>a1234: eat_ally heal many step_back ally_condition
+  va Dragoon / Pray ?>self: heal strengthen cost
+  wa Władysław / Field Clinic 1234>a1234: many heal
+  br Musketeer / Patch Up 34>a1234: heal heal_over_time
+  dd Flagellant / Exsanguinate 12>e12: hit later bleed heal weaken limited_uses hurt_condition
+  dd2 Plague Doctor / Battlefield Medicine (Surgeon) 123>a1234: heal cure hurt_condition limited_uses
+  ir Lost Soul / Benevolent Spirit 34>a1234: heal self_harm windup
+  va Fencer / Pray ?>self: heal strengthen cost
+  wa Władysław / Doctor's Orders 1234>a1234: heal move_ally block
+  br Thrall / Indomitable 1234>self: heal calm remove_bad cure
+  dd Flagellant / Redeem 1234>a1234: later heal weaken limited_uses hurt_condition
+  dd2 Man-at-Arms / Crush 12>e123: hit heal uses_mark
+  ir Mummy / Absorb Curses 1234>a1234*: remove_bad heal many remove_good
+  va Fusilier / Rally ?>a1234*: heal strengthen many cost
+  wa Władysław / Intensive Care 1234>a1234: heal extra_action
+  br Hexer / Ichor Incantation 234>a1234*: cure remove_bad heal many cost limited_uses
+  dd Hellion / Adrenaline Rush 1234>self: heal cure strengthen
+  dd2 Man-at-Arms / Strategic Withdrawal 12>e12: hit mark step_back sooner block heal
+  ir Reaper / Scythe of Death 1234>e1234: strong_hit heal hurt_condition kill_condition cost
+  va Berserker / Orgram's Rage ?>self: heal strengthen self_harm cost
+  wa Volunteer / Helping Hand 1234>a1234: heal remove_bad
+  br Abomination / Transform (to beast) 1234>self: transform extra_action heal strengthen fear self_harm limited_uses stance
+  dd Houndmaster / Lick Wounds 234>self: heal
+  dd2 Man-at-Arms / Crush (Sergeant) 234>e12: hit heal many uses_mark hold ally_condition
+  ir Unfrozen / Cold Embrace 34>a1234: heal block cure stun
+
+$ find heal --kind ability --side enemy --more
+heal: 116, 60 shown
+  br Levantine Rakshasa (Human) / Transcend 1234>self: heal transform hurt_condition strengthen sooner
+  ce Thane / ? (heal of a back part) 34>a?: heal
+  dd Adder / Molt 23>self: blight heal cure strengthen remove_bad
+  dd2 Carrion Devourer / Necrophagia 1234>a1234: body heal block luck cooldown
+  ir Ataman / Sacrifice 1234>a1234: eat_ally heal calm strengthen block hurt_condition
+  lok Elf / class skill: Healer ->a123: heal
+  va Corrupted Priest / Heal ?>a?: heal heal_over_time
+  wa Pioneer / Repair 1234>a1234: heal
+  br Levantine Sarcophagus / Abominable Undeath 1234>e1234: strong_hit heal fear stun drain
+  ce Small Robot / ? (heal) 3>a?: heal
+  dd Ancestor (First Form) / Time Heals All 234>a1234*: many heal
+  dd2 Altar / Worship 1234>a1234: heal cure block strengthen dodge cost
+  ir Doomsayer / Repent or Die! 34>a1234: heal calm kill_condition fear
+  lok Herbalist / class skill: Healer ->a123: heal limited_uses
+  va Cook / Heal self ?>self: heal
+  wa Pioneer / Repair Barricade 1234>rank:1234: heal block
+  br Levantine Sarcophagus / Give to the Levantine 34>a1234: heal strengthen
+  ce Dr. Ohm / ? (machine part 2) 2>?: heal strengthen hit
+  dd Baron / The Thirst 1234>e1234: hit step_forward sooner heal drain vulnerable blind
+  dd2 Cherub / Worship 1234>a1234: heal cure dodge cost
+  ir Hammerer / Regeneration 1234>a1234: heal heal_over_time
+  lok Shaman / class skill: Healer ->a123: heal limited_uses
+  va Cook / Heal others ?>a?: heal
+  br Levantine Terpsichorean / Samsara : Life 1234>a1234*: many heal strengthen luck cooldown
+  dd Countess / The Thirst 1234>e1234: hit strong_hit heal drain
+  dd2 Evangelist / Worship 1234>a1234: heal cure block cost
+  ir Inventor / Ability 2 1234>a1234: heal step_back
+  va Manduk / Heal ?>self: heal hurt_condition
+  br Levantine Thaumaturge / Resculpt The Flesh 1234>a1234: heal cooldown
+  dd Courtesan / The Thirst 1234>e1234: hit step_forward dodge heal drain vulnerable fear transform
+  dd2 Herald / Worship 1234>a1234: heal cure remove_bad steal cost
+  ir Defensive Pylon / Ability 1 1234>a1234: heal calm strengthen
+  va Shade King (first fight) / Heal ?>self: heal
+  br Levantine Appraiser / Fortifying Fumes 1234>a1234: heal heal_over_time
+  dd Crocodilian / Submerge 23>self: hide dodge heal windup
+  dd2 Shaman (Ignited) / Blazing Aegis 34>a1234: heal guard dodge cooldown
+  ir Mistress / Heal ?>a?: heal calm
+  va Waitress / Food and wine ?>a?: heal strengthen
+  br Troglodyte Breaker / Swarm! 1234>self: heal transform ally_condition
+  dd Defensive Growth / Ritualic Restoration 1234>a1234: heal
+  dd2 Immolatist / Funeral Pyre 234>a1234: body heal strengthen survive many
+  ir Steam Machine MKII / Upgrade ?>a?: strengthen heal calm
+  br Troglodyte Killerbite / Swarm! 1234>self: heal transform ally_condition
+  dd Drowned Anchorman / Heave to! 1>e1: hold armour heal fear ally_condition resist
+  dd2 Her Ladyship / Funeral Pyre 123>a1234: body heal strengthen dodge survive many
+  ir Steam Machine MKIII / Upgrade ?>a?: strengthen heal calm
+  br Troglodyte Nestwatcher / Swarm! 1234>self: heal transform ally_condition
+  dd Esquire / The Thirst 1234>e1234: hit step_forward later heal drain vulnerable blind fear transform
+  dd2 Librarian / Ignite! 1234>self: transform heal extra_action ally_condition
+  ir Source of Vigor / Triggered ->e?: heal
+  br Troglodyte Piker / Swarm! 1234>self: heal transform ally_condition
+  dd Farmhand / Pause from Labor 1234>self: sooner heal
+  dd2 Butcher / Vile Feast 234>a1234: heal many eat_ally cost
+  ir Bard / Heroism ?>a?+self: heal calm strengthen
+  br Troglodyte Saddleback / Aura of Amber 1234>self: heal limited_uses
+  dd Flesh (Heart) / Sanguine Stroke 1234>a1234: heal
+  dd2 Tohno the Carver / Vile Feast 1234>a123: heal many strengthen eat_ally cost
+  ir Gargoyle / Petrify ?>self: stance armour guard heal
+  br Troglodyte Saddleback / Swarm! 1234>self: heal transform ally_condition
+  dd Fracture / Befouling Tint 1234>a1234: heal transform
+
+$ find armour --kind ability --side player --more
+armour: 30
+  br Crusader / Bulwark of Faith 12>self: mark taunt armour light calm limited_uses ally_condition
+  ce Escape Artist / Chain Wall 1>a234*: armour stance rank_condition many
+  dd Antiquarian / Protect Me 1234>a1234: mark guard armour dodge limited_uses
+  ir Dark Knight / Heartless Slash 12>e123: hit armour
+  va Celestine / Protective Light ?>a?: armour many cost
+  wa Aleksandr / Get Behind Me 12>self+a1234: guard taunt armour move_ally
+  br Dredge / Eldritch Core (on foot) 1234>self: transform step_forward armour resist limited_uses stance
+  dd Crusader / Bulwark of Faith 12>self: mark taunt armour light
+  ir Dark Knight / Unfeeling Aggression 34>e12: hit many step_forward armour luck
+  va Arcaster / Cover Fire ?>a?: armour cost
+  wa Franek / Support Package 2>a1234: strengthen armour luck
+  br Judicator / Calcified Condemnation 1234>self: taunt mark riposte armour
+  dd Leper / Withstand 123>self: mark taunt armour limited_uses resist
+  ir Shade / Pain Reflection 23>self: stance thorns fear step_back many armour
+  va Fusilier / Cover Fire ?>a?: armour cost
+  wa Władysław / Triage 1234>a1234: armour many hurt_condition
+  br Antiquarian / Fortifying Vapours 34>a1234: armour
+  dd Man-at-Arms / Defender 1234>a1234: guard armour
+  ir Skeleton / Astounding Fortitude 12>self: stance taunt armour riposte fear
+  va Celestine / Warding Light ?>a?: armour many cost
+  wa Martin / Counter Tactics 1234>a1234: many armour dodge
+  br Antiquarian / Protect Me 1234>a1234: guard mark dodge armour taunt cooldown
+  dd Man-at-Arms / Maintain Equipment ->self: armour strengthen cost
+  ir Skeleton / Embrace Mediocrity 23>a1234: armour strengthen
+  va Celestine / Fortify ?>a?: armour many cost
+  br Vestal / Pray ->-: calm armour
+  dd Vestal / Pray ->a1234*: many armour calm cost
+  ir Iratus / Stoke the Flames ->a1234*: armour many cost
+  br Shieldbreaker / Sandstorm ->-: armour
+  dd Shieldbreaker / Snake Skin ->self: armour cost
+
+$ find armour --kind ability --side enemy --more
+armour: 52
+  br Levantine Commander / Formations! 1234>a1234*: many armour sooner rank_condition limited_uses
+  dd Bone Defender / Foul Warding 1234>a1234: guard armour
+  dd2 Deacon / The Flesh Warps 1234>self: armour stance extra_action
+  ir Berserker / Ability 1 12>e12: hit strengthen luck armour
+  wa Officer / Rally Troops 234>a1234: armour
+  br Levantine Grunt / Solid Advance 34>self: step_forward armour
+  dd Courtesan / Damsel In Distress 1234>a1234: mark guard armour
+  ir Dwarven Warrior / Ability 2 1>e123: strong_hit armour cost
+  wa Brennkommando / Set Up 34>rank:12: step_forward swap armour resist
+  br Levantine Grunt / Sworn Duty 12>a1234: guard armour
+  dd Crocodilian / Lurking Fear 14>self: step_forward step_back armour strengthen
+  ir Dwarven Warrior / Shields Up 1234>self: armour step_forward
+  wa Sd.Kfz. 251 / Iron Screen 1234>a1234*: many armour
+  br Bone Rabble / Protect the Living 1234>a1234: extra_action guard armour
+  dd Defensive Growth / Grand Guard 1234>a1234: guard armour
+  ir Geomancer / Stoneskin 12>a1234: armour step_back
+  br Bone Conscript / Protect the Living 1234>a1234: extra_action guard armour
+  dd Drowned Anchorman / Heave to! 1>e1: hold armour heal fear ally_condition resist
+  ir Heavy Firethrower / Turtle Advance 234>self: armour stance step_forward
+  br Bone Militia / Protect the Living 1234>a1234: extra_action guard armour
+  dd Foreman / Many Hands 1234>a1234: sooner armour
+  ir Shield Maiden / Ability 1 1234>a1234: guard armour stance step_forward
+  br Troglodyte Cultivator / Strength of the Carapace 34>a1234*: many heal_over_time armour cooldown ally_condition
+  dd Manservant / Infallible Servitude 1234>a1234: guard armour
+  ir Mad Scientist / Holy Potion ?>a?: strengthen luck sooner armour dodge
+  br Troglodyte Saddleback / Fill the Air 234>a1234: strengthen armour
+  dd Manservant / Gibbering Entourage 1234>a1234*: many mark guard taunt armour
+  ir Grand Magister / Support ?>a?: remove_bad cure strengthen armour
+  br Troglodyte Spawn / Synaptic Bond 1234>a1234: guard armour resist limited_uses
+  dd Miller / The Harvest 1234>e1234: hit armour heal drain calm cooldown hurt_condition
+  ir Fallen Knight / Concentration ?>self: armour
+  br Wildlander Hecatomb / Prepare Offering 1234>self: cure armour windup
+  dd Pelagic Guardian / Barnacle Barrier 1234>a1234: guard armour
+  ir Gargoyle / Petrify ?>self: stance armour guard heal
+  br Wildlander Painwarden / Solar Imbuement 34>a1234*: many armour resist light limited_uses
+  dd Rattler / Warning Rattle 1234>a1234: guard riposte armour
+  ir Warden / Ready stance ?>self: stance armour guard
+  br Wildlander Reaver / Fury of the Old Ones 1234>self: strengthen armour cooldown
+  dd Shambler Tentacle / Clapperclaw 1234>e1234: hit sooner armour strengthen fear luck
+  ir Champion / Rage ?>self: strengthen armour heal calm
+  br Steelpath Matron / Bloodlust 1234>e1234: hit step_forward stance armour ignore_defence transform cooldown
+  dd Collected Man-at-Arms / Head Games 1234>a1234: guard armour
+  ir Healer / Strengthen ?>a?: strengthen armour
+  br Cactonid Supterpath / Stonewall 123>a1234*: many guard armour limited_uses
+  dd The Fanatic / Righteous Condemnation 1234>e1234*: hit many step_back armour fear
+  ir Hoplite / Battle Rage ?>self: strengthen armour block
+  br Cleric Errant / Knight's Vow 1234>a1234: guard armour
+  dd Thing from the Stars / Return to the Stars 1234>e1234*: many extra_action armour cure strengthen fear summon self_harm
+  ir Justice / Protect herself ?>self: block armour
+  br Carrion Eater / Curl Up 1234>self: block armour
+  dd White Cell Stalk / Reconstitute 1234>a1234: sooner armour heal
+  br Rattler / Warning Rattle 1234>a1234: guard riposte armour
+
+$ find survive --kind ability --side player --more
+survive: 5
+  br Flagellant / Suffer 1234>self: self_harm bleed strengthen survive limited_uses
+  dd Flagellant / Suffer 1234>a1234: bleed blight mark taunt cure survive remove_bad self_harm resist
+  dd2 Hellion / Toe to Toe (Ravager) 123>e12: hit step_forward hold taunt survive
+  dd2 Flagellant / Suffer 1234>a1234: cure steal self_harm survive ally_condition
+  dd2 Flagellant / Suffer (Scourge) 1234>a1234: cure steal self_harm survive calm
+
+$ find survive --kind ability --side enemy --more
+survive: 12
+  dd2 Knight / En Garde 1234>self: block riposte survive remove_bad stance cooldown
+  ir Light Elemental / Resurrection ?>self: survive revive hurt_condition
+  dd2 Fallen Templar / En Garde 1234>self: block riposte survive remove_bad stance cooldown
+  dd2 Evangelist / Nocturne Commune 1234>self: luck block survive hurt_condition cooldown
+  dd2 Cardinal / Exultation 1234>e1234*: hit strong_hit many blind weaken vulnerable fear remove_good dodge survive cost
+  dd2 Deacon / Exultation 1234>e12: hit strong_hit bleed fear dodge survive cost
+  dd2 Exemplar / Exultation 1234>e1234: hit strong_hit many summon survive cost
+  dd2 Exemplar (Kingdoms) / Exultation 1234>e1234: hit strong_hit many summon survive cost
+  dd2 Immolatist / Funeral Pyre 234>a1234: body heal strengthen survive many
+  dd2 Her Ladyship / Funeral Pyre 123>a1234: body heal strengthen dodge survive many
+  dd2 Lord / Feeding Time 1234>a1234: eat_ally heal_over_time survive sooner extra_action fear
+  dd2 Lady / Feeding Time 1234>a1234: eat_ally heal_over_time survive sooner extra_action fear
+
+$ find revive --kind ability --side player --more
+revive: 3
+  ir Bone Golem / Self-Destruct 12>e12*: strong_hit many self_harm hurt_condition revive
+  lok Orc Sorcerer / Cain's Revenge 123>a123*: transform summon revive ally_condition
+  lok Skeleton Trumpeter / first attack 123>a123: revive first_last ally_condition
+
+$ find revive --kind ability --side enemy --more
+revive: 7
+  br Levantine Appraiser / Undead Protector 1234>self: extra_action body summon revive
+  dd Bone Bearer / Unholy Rally 1234>a1234: extra_action revive body
+  dd2 Bishop / Serve Once More 1234>a1234: revive body cost cooldown
+  ir Light Elemental / Resurrection ?>self: survive revive hurt_condition
+  va Cynderia / Revive ?>a?: revive cooldown
+  br Kvarotz Gagahl / Entrapping Reconstitution 1234>self: body summon revive
+  va Shade King (final fight) / Take companions ?>e?*: execute transform revive
+
+$ find drain --kind ability --side player --more
+drain: 19
+  br Flagellant / Exsanguinate 12>e12: hit bleed drain heal hurt_condition cooldown later
+  dd Vestal / Judgement 34>e1234: hit heal drain
+  dd2 Hellion / Adrenaline Rush 1234>self: heal cure drain limited_uses
+  ir Blood Phantasm / Phantasmal Assault 12>e123: hit drain
+  lok Mechanic / first attack 123>e1: hit block drain
+  br Musketeer / Standard Shot 34>e234: hit ignore_defence bleed drain
+  dd2 Occultist / Malediction (Warlock) 1234>e1234: heal drain cost ally_condition
+  ir Dark Knight / Abyssal Hunger 12>e1234*: drain many ignore_defence cost
+  lok Freezing Sponge / first attack 123>e1: hit drain
+  br Veiled / Withering Chant ?>e?: taunt heal drain weaken
+  dd2 Crusader / Tenacity (Aggressor) 1234>self: drain burn stance resist
+  ir Fallen Dhampir / Aim For The Vein 12>e12: hit drain luck
+  lok Slaveholder / Whiplash 123>e?: hit drain bleed
+  dd2 Flagellant / Sepsis 12>e12: strong_hit blight drain hurt_condition limited_uses uses_mark
+  ir Fallen Dhampir / Mocking Riposte 12>e1234+self: fear riposte stance drain luck
+  lok Engineer / Absorbing Shot 123>e3: strong_hit block drain
+  dd2 Flagellant / Necrosis 23>e1234*: hit many blight drain
+  ir Vampire / Blood Thirst 1234>self: drain extra_action luck cost
+  dd2 Vestal / Act-Out Attack 1234>e1234: hit drain ally_condition extra_action
+
+$ find drain --kind ability --side enemy --more
+drain: 28
+  br Levantine Sarcophagus / Abominable Undeath 1234>e1234: strong_hit heal fear stun drain
+  dd Baron / The Thirst 1234>e1234: hit step_forward sooner heal drain vulnerable blind
+  dd2 Tohno the Carver / Boning Hook 23>e34: hit pull vulnerable drain fear
+  ir Bounty Hunter / Hound attack ?>e1234*: hit many drain windup
+  br Troglodyte Gastrosaur / Predator's Feast 12>e123: strong_hit bleed step_forward cooldown drain
+  dd Countess / The Thirst 1234>e1234: hit strong_hit heal drain
+  dd2 Shambler Tentacle / Wriggling Feast 1234>e1234: hit fear weaken uses_mark block heal drain
+  ir Monster Slayer / Red Oil ?>self: drain
+  br Cactonid Arcanoid / Salivation 1234>self: riposte stance cooldown heal drain
+  dd Courtesan / The Thirst 1234>e1234: hit step_forward dodge heal drain vulnerable fear transform
+  dd2 The Collector / Life Steal 1234>e34: hit strong_hit bleed taunt mark drain cooldown
+  ir Grand Magister / Triple strike ?>e?: hit drain break_defence
+  br Cactonid Savage Duplicant / The Hunger 34>e12: hit heal step_forward drain
+  dd Esquire / The Thirst 1234>e1234: hit step_forward later heal drain vulnerable blind fear transform
+  dd2 Ravenous Reach (part 3) / Last Grasp 1234>e1234*: hit strong_hit many bleed shuffle remove_good uses_mark drain extra_action
+  ir Ascended Magister / Triple strike ?>e?: hit drain break_defence
+  br Ghoul Maw / The Main Course 1234>e12: strong_hit heal cure transform drain
+  dd Finished Aberration / Eternal Blossom 1234>e1234*: hit many heal drain self_harm
+  dd2 Banquet / The Thirst 1234>e1234: hit strong_hit bleed fear uses_mark drain step_forward strengthen cooldown
+  ir Shadow Elf / Blessing ?>a?: drain strengthen
+  dd Hag / Taste the Stew 1234>e1234: hit heal drain fear
+  dd2 Esquire / The Thirst 34>e12: hit strong_hit bleed fear drain step_forward strengthen rank_condition
+  ir Mercenary Captain / Drink Tonic ?>self: luck drain calm
+  dd Manservant / The Thirst 1234>e1234: hit step_forward heal drain vulnerable fear transform
+  ir Ronin / Sharpen the Blade ?>self: remove_bad cure drain calm
+  dd Miller / The Harvest 1234>e1234: hit armour heal drain calm cooldown hurt_condition
+  dd Sycophant / The Thirst 1234>e1234: hit step_forward heal drain vulnerable fear transform
+  dd The Collector / Life Steal 1234>e34: hit bleed mark heal drain
+
+$ threes heal
+cards, threes heal: 115 proven chains of three in 4 games
+  [gwent, all three in 5 decks]
+  1 Naiad Pondkeeper: Deploy (Melee): Damage an enemy unit by an allied Wandering Treant's power, then reset ..
+  puts your units into play, which sets off the second
+  2 Aucwenn: Symbiosis Deploy: Infuse all your Naiads with the Nature category, wherever they are. Whenever you ..
+  gives it a type
+  3 Naiad Fledgling: Whenever your Symbiosis is triggered, give the unit to the left Vitality (2). Order: ..
+  [runeterra, all three in 5 decks]
+  1 Boxtopus: Keywords: Challenger. Play: Deal 3 to me.
+  damages your units or players: the second heals them
+  2 Star Spring: Keywords: Landmark. Round End: Heal damaged allies 1. Then, if I've seen you heal 22+ damage ..
+  heals your units
+  3 Soraka: Keywords: Support. Support: Heal me and my supported ally 4. Level up: You've healed damaged allies ..
+  [runeterra, all three in 10 decks]
+  1 Poro Snax: Grant Poro allies everywhere +1|+1.
+  gives it more power and health
+  2 Fabled Poro: When I'm summoned, grant Poro allies a random keyword.
+  gives the second a random keyword
+  3 Pouty Poro: Empowered 3: Overwhelm, Regeneration, and Tough.
+  [gwent, all three in 5 decks]
+  1 Katakan: Zeal. Order: Spawn an Ekimmara on this row. Cooldown: 4 Reduce the Cooldown by 1 whenever Bleeding ..
+  the first puts your units there, and the second acts on units next to it
+  2 Dettlaff van der Eretein: Deploy: Spawn Blood Moon on an enemy row for 2 turns. Increase the duration by 1 ..
+  makes enemy units get Bleeding, which the second needs
+  3 Regis: Reborn: Deploy: Drain an enemy unit by 3. At the end of your turn, while in hand or deck, if there ..
+  [gwent, all three in 3 decks]
+  1 Ulula: Order: Damage a unit by 2. Whenever an enemy unit takes damage from your Warriors, damage it by 1, ..
+  its damage gets 1 more
+  2 Brokvar Warrior: Deploy: Damage an enemy unit by 3. If the target is damaged, repeat the Deploy ability ..
+  damages enemy units or players, which sets off the second
+  3 An Craite Greatsword: Veteran. Deploy: Damage self by 6. Whenever an enemy unit takes damage, Heal self by ..
+  [gwent, all three in 3 decks]
+  1 Cintrian Knight: Deploy: Damage an enemy by 2. Deathblow: Gain Vitality (2). Grace 6: Boost self by 2.
+  changes your units' stats, which the second needs
+  2 Knight-Errant: At the end of your turn, boost self by 1 for each adjacent boosted unit and damage self by 1 ..
+  gives it Shield for its effect
+  3 Immortals: Shield. Melee: Whenever this unit loses its Shield, boost it by 2. At the end of your turn, gain ..
+  (6 of 11; --more, --text for whole cards)
+
+$ threes revive
+cards, threes revive: 271 proven chains of three in 4 games
+  [gwent, all three in 3 decks]
+  1 Congregation: Spawn 2 Firesworn Zealots on an allied row. If there is a Firesworn unit on that row, Spawn 3 ..
+  puts units into play: the second kills them
+  2 Lonely Champion: Immunity. Zeal. Order: Destroy all Firesworn Tokens on this row, then boost self by their ..
+  makes units die: the second brings them back
+  3 Eternal Fire Inquisitor: Deploy: Destroy an allied Firesworn Token, then boost self by 4. Timer 2: Spawn a ..
+  [gwent, all three in 4 decks]
+  1 Sigrdrifa's Rite: Summon a non-Neutral unit from your graveyard to an allied row and give it Doomed.
+  brings it back: its summon effect goes off
+  2 Rioghan the Undying: This card starts in your graveyard. When played or Summoned from the graveyard, ..
+  makes enemy units get Storm, which the second needs
+  3 Melusine Cultist: Order: Spawn Rain on an enemy row for 2 turns. At the end of your turn, if there is Rain ..
+  [marvel_snap, all three in 7 decks]
+  1 Venom: On Reveal: Destroy your other cards here. Add their Power to this card.
+  kills it for its death effect
+  2 Wolverine: When Discarded or Destroyed: Regenerate this with +2 Power at a random location.
+  dies, comes back and dies again, which the second needs
+  3 Knull: Ongoing: Has the combined Power of all cards destroyed this game.
+  [gwent, all three in 5 decks]
+  1 Bridge Troll: Deathwish: Boost the lowest-power allied unit by 4.
+  can give it more strength
+  2 Overwhelming Hunger: Order: Destroy an allied unit, then Spawn an Ekimmara on its row and boost it by the ..
+  kills it for its death effect
+  3 Dettlaff: Higher Vampire: Deathwish: Summon self from your graveyard to the same row. This ability is ..
+  [runeterra, all three in 5 decks]
+  1 Cithria, Lady of Clouds: Keywords: Challenger. When I'm summoned, double other allies' Power and Health and ..
+  turns the Power it grows into Power
+  2 Atakhan, Bringer of Ruin: Keywords: Overwhelm. Play: Revive the Strongest dead ally. Attack: Grant me Power ..
+  brings it back: its summon effect goes off
+  3 Tianna Crownguard: Keywords: Tough. When I'm summoned, Rally.
+  [runeterra, all three in 4 decks]
+  1 Thread the Needle: Kill an ally to deal damage equal to its Power to an enemy.
+  makes your units die
+  2 Mordekaiser: Keywords: Challenger. Play: Kill up to 2 allies. When you slay another ally, revive it. Level ..
+  makes your units die: the second brings them back
+  3 The Rekindler: When I'm summoned, revive the strongest dead allied champion.
+  (6 of 12; --more, --text for whole cards)
+
+$ pairs heal revive
+cards, pairs heal revive: 4 proven pairs in 1 games
+  [gwent, 3 decks, x17] An Craite Greatsword: Veteran. Deploy: Damage self by 6. Whenever an enemy unit takes ..
+  dies by its own effect, which the second needs
+  War of Clans: Damage an enemy unit by 2. Deathblow: Play a 4-provision cost Warrior from your graveyard and ..
+
