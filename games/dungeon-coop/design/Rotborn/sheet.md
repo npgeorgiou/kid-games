@@ -1,4 +1,4 @@
-# Rotborn: Kostantis and his enemies
+# Rotborn: Kostantis and the enemies
 
 Heroes win 70.0% against this family, 76.4% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 70.0% against this family, 76.4% when its enemies do not work togethe
 
 Any friend, any enemies: wins 76.9%.
 
-- **Grave Hand** `** | **__` One enemy: 3 damage, 1 damage a round for 3 rounds, pushed back 1 place. Without it he wins 67.2%.
+- **Grave Hand** `** | **__` One enemy: 3 damage, 1 damage a round for 3 rounds, pushed back 1 place. Without it: 67.2%.
   - Made of: Judicator / Ambernail (Black Reliquary), 12 > enemy:12: weaker hit that puts amberblight on; after the first round pushes the target back 2
   - Card: Deadly Poison (sts1)
-- **Breath of Earth** `** | ***_` One enemy: 3 damage a round for 3 rounds; self: steps back 1 place. Without it he wins 69.8%.
+- **Breath of Earth** `** | ***_` One enemy: 3 damage a round for 3 rounds; self: steps back 1 place. Without it: 69.8%.
   - Made of: Levantine Enchantress / Predatory Lunge (Black Reliquary), 1234 > enemy:123: blights; moves the user back 1
   - Card: Poisoned Stab (sts1)
-- **Dead Man's Stare** `** | ***_` One enemy: 3 damage, takes +2 from every hit for 2 rounds, hits for −2 for 2 rounds. Without it he wins 71.4%.
+- **Dead Man's Stare** `** | ***_` One enemy: 3 damage, takes +2 from every hit for 2 rounds, hits for −2 for 2 rounds. Without it: 71.4%.
   - Made of: Abomination / Maul (Moribund) (Darkest Dungeon 2), 12 > enemy:123: beast, needs stress: hit, target hits softer, may be killed outright by his stress (not bosses); calms. Better: takes more
   - Card: Bouncing Flask (sts1)
 
