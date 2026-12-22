@@ -435,3 +435,13 @@ wa Władysław / Shove 1234>e1234: hits; pushes the target 3 | damage 1-3; 1 sta
 wa Władysław / Making The Rounds passive: when an enemy targets him or a neighbour, heals the friend with the least life
 wa Władysław / Pain Relief passive: he and his neighbours take 15% less from hits
 
+$ show 'dd:Thing from the Stars'
+dd Thing from the Stars character: Frightens with every attack, poisons and stuns, and grows armour and strength each round, so it must die fast. | life 106; speed 2; dodge 5; armour 0; resist stun 85, poison 40, bleeding 33, weakening 40, moving 25; size 2; kind Eldritch
+dd Thing from the Stars / Return to the Stars 1234>e1234*: At the start of each round from the second: may frighten all enemies, calls a Crystalline Aberration, cures the user, who loses a little life and grows stronger for the battle | aim 202.5; fear 60% 7
+dd Thing from the Stars / Phase Gnaw 1234>e12: Weak hit through armour, frightens the target, poisons the target, may give the target a disease | damage 3-5,; aim 92.5; critical 2%; fear 14; blight 110% 5; 20% disease Sky Taint
+dd Thing from the Stars / Vorpal Strike 1234>e1234: Strong hit, frightens the target | damage 6-9; aim 97.5; critical 10%; fear 9
+dd Thing from the Stars / Paralysing Shard 1234>e1234: Weak hit, frightens the target, stuns the target (loses its next turn) | damage 1; aim 97.5; critical 6%; fear 11; stun 115%
+dd Thing from the Stars / Weakening Shard 1234>e1234: Weak hit, frightens the target, makes it resist stun, poison, bleeding and weakening less | damage 1; aim 102.5; critical 6%; fear 11; weakening 115% -20% stun, poison, bleed, weakening resist 4 rounds
+dd Thing from the Stars / Transfixing Shard 1234>e1234: Weak hit, frightens the target, makes the target act later and hit weaker | damage 1; aim 97.5; critical 6%; fear 11; weakening 115% -4 speed, -25% damage 4 rounds
+dd Thing from the Stars / Growing armour passive: From the second round on grows stronger each round for the whole battle and takes far smaller hits | armour +80%
+
