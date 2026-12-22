@@ -10,7 +10,7 @@ What is known of the setting, with sources; who the factions are is in `../desig
 - Skoutatoi: the armoured foot soldiers of the empire. [71, search]
 - The manual "On Skirmishing" (about 970): ambushes, night fighting, scouting, use of the ground. [2, search]
 - Apelatai: raiders and scouts beside the akritai, often brigands. [1] In the poem of Digenes three of their chiefs are Philopappous, Kinnamos and Ioannakes. [3, search]
-- A chain of nine fire beacons, 9th century, from the fortress Loulon on the Cilician border to Constantinople: news of a raid in about an hour. Clocks at both ends gave each hour its own message. Designed by Leo the Mathematician, a scholar also linked to the moving machines of the palace. [20, search]
+- A chain of nine fire beacons, 9th century, from the fortress Loulon on the Cilician border to Constantinople: news of a raid in about an hour. Clocks at both ends gave each hour its own message. The nine: Loulon, Argaios, Samos, Aigilon, Mamas, Kyrizos, Mokilos, St Auxentius, the Pharos of the palace. Twelve messages, one for each hour. Some chroniclers say Michael III stopped the fires. [98, search] Designed by Leo the Mathematician, a scholar also linked to the moving machines of the palace. [20, search]
 - Ghulams: slaves in the Muslim armies from the 9th century, many taken or bought young, raised and trained in the master's house; after training a ghulam could be freed and join the elite. [35, search]
 - The Basileias: hospital and monastery St Basil founded about 372 just outside Caesarea in Cappadocia, with doctors, nurses and beds for lepers; in use to the middle of the 5th century at least. [43, search]
 
@@ -21,6 +21,7 @@ What is known of the setting, with sources; who the factions are is in `../desig
 - Maximou, a warrior woman, an Amazon, fights Digenes. [5] On a black horse, with a spear, a purple silk coat over her breastplate; said to descend from the Amazons Alexander brought back. [34, search]
 - Charos, death, wrestles the hero on a marble threshing floor; the winner takes the other's soul. [5; 6, search] In other songs he is an archer and a rider. [7]
 - "A widow bore a child", the song of Porphyris, was recorded in Cappadocia, at Anakou (Kaymakli) and Sinasos. [8, search] The new-born eats nine ovenfuls of bread by evening and breaks nine chains. [21, search]
+- Digenes and the rock (Cyprus, legend): he threw a huge rock at the ships of the Saracens, the Petra tou Romiou. [100, search]
 - Young Armouris crosses the Euphrates with an angel's help and fights a Saracen army alone. [9, search]
 
 - The son of Andronikos: born in a Saracen prison, a sword at one year, a lance at two, a warrior at three. [22, search]
@@ -40,6 +41,7 @@ What is known of the setting, with sources; who the factions are is in `../desig
 ## The armies they met
 
 - Arab raids into Asia Minor nearly every year from the 7th century; emirates of Melitene and Tarsus, then Sayf al-Dawla of Aleppo (945-967), beaten in ambushes in the Taurus passes. [10, search]
+- Saracens in the Taktika of Leo VI: drums and cymbals that frighten horses, camels kept in the middle so the army looks bigger, Ethiopian archers without armour. [99, search]
 - Paulicians: a Christian sect persecuted by the empire. Karbeas fled with about 5,000 to Melitene and founded the fortress state of Tephrike; they raided beside the Arabs until Chrysocheir was killed at Bathys Ryax (872 or 878). [11, search]
 - Seljuk Turks and Turkish nomads from the 11th century. [1] Skilled, fast horsemen; their bowmen harassed the army at Manzikert (1071). They sacked Melitene in 1058 and Caesarea in 1067. [47, search]
 
@@ -232,3 +234,6 @@ Mostly written down later than the period, by travellers and folklorists of the 
 95. e-ptolemeos.gr, Kalikantzari customs
 96. Wikipedia, How the Dragon Was Tricked (von Hahn 1864)
 97. thyrathen.substack.com, Thar be Goblins 1
+98. Wikipedia, Byzantine beacon system; novoscriptorium.com, Primitive tele-communications in the Eastern Roman Empire
+99. D. Letsios, Leo VI the Wise and the Saracens, orient.spbu.ru/books/Gerasimov-60
+100. Wikipedia, Kyrenia Mountains and Petra tou Romiou

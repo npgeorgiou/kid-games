@@ -1,6 +1,6 @@
 Status: draft
 
-Working folder name `dungeon-coop`. The Greek name is open (Open questions).
+Greek name: **Φρυκτωρίες**, the beacon fires (owner). Folder: `dungeon-coop`.
 
 Based on Darkest Dungeon (owner). Everything known about it, about games like it and about the Three Bases library for this game: `corpus/README.md`.
 
@@ -24,17 +24,25 @@ Why this one:
 
 The setting may be as real and gruesome as it was. How it is made fit for the child is the owner's decision, so no design is softened or refused for it; this comes before the general rule about conflict in `docs/design-rules.md`.
 
+## Idea (owner)
+
+Nine beacons carried the alarm from the border to Constantinople. They have gone out. Each expedition crosses dangerous country, room by room (ruined tower, bridge, spring, cave), to light the next one. The town is the border fortress Loulon, where the chain starts.
+
+From the sources: the nine stations, Loulon first; and the story that Michael III had the fires stopped (`corpus/byzantine-border.md`, source 98).
+
+new: the first beacon sent 12 different messages, one for each hour. With 12 enemy families, each hour can be the warning for one family, so every family has a place in the chain although there are 9 fires.
+
 ## 1. Sheet
 
-A party of two heroes, played by the human or humans in front of one screen: one player plays both, or two agree who touches the mouse. The party goes through an expedition made of rooms, with no walking between them. In each room the heroes fight the room's enemies; when the fight ends they explore the room, take loot and go on to the next room. After the last room the heroes return to town and are upgraded. What gets in the way: enemies in ranks, abilities that work only from some ranks, and heroes that can fall. (owner; the last item is new)
+A party of two heroes, played by the human or humans in front of one screen: one player plays both, or two agree who touches the mouse. They set out from the fortress Loulon to light the beacons that have gone out, one after the other, as far as Constantinople. An expedition is made of rooms, with no walking between them, and ends at a beacon. In each room the heroes fight the room's enemies; when the fight ends they explore the room, take loot and go on to the next room. After the last room the heroes return to town and are upgraded. What gets in the way: enemies in ranks, abilities that work only from some ranks, and heroes that can fall. (owner; the last item is new)
 
 | Row | Content |
 |---|---|
-| Fantasy | open |
+| Fantasy | We light the fires again, so the City knows the border still stands. (owner) |
 | Toy | open |
 | Seconds loop | In a round, every character acts once. A hero uses one of its 3 abilities or moves rank. (owner) |
 | Minutes loop | One expedition: room, fight, explore, next room, back to town. Failure and retry: open. (owner) |
-| Days loop | Heroes are upgraded in town between expeditions; how: open. (owner) |
+| Days loop | The chain of lit fires grows toward Constantinople. (owner) Heroes are upgraded in town between expeditions; how: open. (owner) |
 | Mechanics | See part 2, core mechanics. |
 | Dynamics | open; found in the prototype. |
 | Kinds of fun | open |
@@ -47,7 +55,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
 
 ## 2. Full design
 
-1. **Player role and fantasy.** The human or humans lead a party of two heroes, akrites of the Byzantine border.
+1. **Player role and fantasy.** The human or humans lead a party of two heroes of the Byzantine border who light its beacons again.
 2. **Core loop.** Fight a room, explore it, go on; then town. (owner)
 3. **Core mechanics.** (owner unless marked)
    - Two heroes, one screen. The game does not know or care how many humans play: one can play both heroes, two can share as they agree. Nothing ties a hero to a player.
@@ -70,7 +78,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - Monsters leave loot. When a fight ends, the players explore the room. What loot is, what exploring offers, and what loot is used for: open.
    - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded; how: open.
    - Every hero and enemy is built on one of the 12 Three Bases factions, and its abilities come from what that faction does. One hero and one family of 5 enemies from each faction is the aim. An enemy family is a group with a distinct identity and synergies. (owner)
-4. **Objective and success.** Get through the rooms and back to town. (owner)
+4. **Objective and success.** Get through the rooms, light the beacon and go back to town; the whole game: light all nine. (owner)
 5. **Level structure.** An expedition: rooms, then town. Number of rooms and whether the players choose the next room: open.
 6. **Difficulty curve.** open
 7. **Game elements.** Heroes, enemies, ranks, abilities, loot, rooms, town. Their pictures: open.
@@ -85,7 +93,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
 1. First minute: open.
 2. Actions: each hero uses one of its 3 abilities or moves rank each round; the players explore rooms and upgrade in town. Part 2, core mechanics.
 3. Rules for the result of each action: open per ability.
-4. Objective: get through the rooms of an expedition. Part 2, objective.
+4. Objective: get through the rooms of an expedition and light its beacon. Part 2, objective.
 5. Interesting decisions: which ability, from which rank, on which enemy rank. Depth: open.
 6. What goes wrong and recovery: open.
 7. Later levels: open.
@@ -99,7 +107,7 @@ None yet.
 
 ## Heroes, enemies and items
 
-None yet, and their design has not started. The way they are made: `unit-design.md`.
+None accepted yet. Waiting for the owner's decision: Digenes, Kallinikos and the Saracen raiders, with their abilities and numbers in `tools/playtest.py`. The way they are made: `unit-design.md`.
 
 Rules for the abilities of a character (owner); 1 and 2 are for a character with more than one:
 1. They do different kinds of things (for example not all heal, not all strike).
@@ -135,11 +143,10 @@ Rejected, never offer again (owner): the Apelatai and Philopappous, and for the 
 
 Asked one at a time, in this order.
 
-1. **The idea, the fantasy and the Greek name.**
-2. **Loot:** what else there is, and what it is used for.
-3. **Exploring a room** after a fight: what the players find and choose.
-4. **Town:** how heroes are upgraded.
-5. **The expedition:** how many rooms, and whether the players choose the next one.
-6. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
-7. **Showing health, loot, strength and Alert** without numerals.
-8. **How enemies look.**
+1. **Loot:** what else there is, and what it is used for.
+2. **Exploring a room** after a fight: what the players find and choose.
+3. **Town:** how heroes are upgraded.
+4. **The expedition:** how many rooms, and whether the players choose the next one.
+5. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
+6. **Showing health, loot, strength and Alert** without numerals.
+7. **How enemies look.**

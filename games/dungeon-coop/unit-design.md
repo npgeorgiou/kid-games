@@ -1,7 +1,5 @@
 # How heroes, enemies and items are made
 
-It starts when the owner says so, after open question 1 of `design.md` is answered.
-
 The rules are the owner's and stand in `design.md`, "Core mechanics" and "Heroes, enemies and items". There are no others: the rest is a designer's judgement.
 
 1. **Idea.** Who it is in its story, and how its faction fights (`corpus/cards-in-our-words.md`, section 5). An enemy family is designed as one group, with a distinct identity and synergies (owner).
