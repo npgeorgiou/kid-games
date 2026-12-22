@@ -208,7 +208,7 @@ def jobs(args):
     pair = collections.Counter(p for ks in ps.values() for p in itertools.combinations(sorted({j for rs in ks.values() for j in jobs_of(rs)}), 2)); print('  together more than chance: ' + ', '.join(f'{a}+{b}' for (a, b), n in sorted(pair.items(), key=lambda i: -i[1] * len(ps) / tot[i[0][0]] / tot[i[0][1]]) if n >= 4)[:400])
 
 GAIN = r'(?:harder|stronger|more|surer|only|always|also|if|when|while|against|on an?|onto|for each|per|spends|uses up|bigger|extra|better|cannot miss)'
-def gains(r, pat): return re.search(rf'{GAIN}\b[^;.:]{{0,45}}(?:{pat})|(?:{pat})[^;.:]{{0,25}}(?:take|takes|hit harder|is hit harder)', re.sub(r'(?i)better: ', '', r['does']), re.I) and not re.search(rf'chance (?:that|to|of)[^;.]{{0,20}}(?:{pat})|resist|(?:ends|not|cannot be|has not been|be) (?:when |been )?moved', r['does'])
+def gains(r, pat): return re.search(rf'{GAIN}\b[^;.:]{{0,45}}(?:{pat})|(?:{pat})[^;.:]{{0,25}}(?:take|takes|hit harder|is hit harder)', re.sub(r'(?i)better: ', '', r['does']), re.I) and not re.search(rf'chance (?:that|to|of)[^;.]{{0,20}}(?:{pat})|resist|(?:ends|not|cannot be|has not been|be) (?:when |been )?moved', r['does'], re.I)
 def feeds(args):
     a, b = need(args[0]), need(args[1]); n = 6 if MORE else 2; ps = {} if OPT.get('side') == 'player' else pools()
     if OPT.get('side') != 'enemy':
