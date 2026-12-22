@@ -1,0 +1,16 @@
+H = Monk
+H.A = One Step Up
+H.B = Vigil
+H.C = Psalm
+E1 = Rung climber
+E1.A = Climb
+E1.B = Rung by Rung
+E2 = Chain demon
+E2.A = Chain
+E3 = Bow demon
+E3.A = Black Arrow
+E4 = Tempter
+E4.A = Whisper
+E5 = Winged demon
+E5.A = Rise Again
+E5.B = Claws
