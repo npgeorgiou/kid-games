@@ -20,6 +20,7 @@
 # source: https://psnprofiles.com/guide/15191-circus-electrique-trophy-guide
 # source: https://rpgamer.com/review/circus-electrique-review
 # source: https://rpgjeuxvideo.com/test/circus-electrique
+# source: https://rutube.ru/video/6e05b7cbe7ef9c433177c71d5e1b7199
 # source: https://screenrant.com/circus-electrique-game-review
 # source: https://steamcommunity.com/app/1666250/discussions/0/3361398165650627528
 # source: https://steamcommunity.com/app/1666250/discussions/0/3368152931576943495
@@ -83,7 +84,7 @@ character	enemy	Vicious	Soldier	Soldier	-	-	-	soldier with a sabre and a machine
 character	enemy	Vicious	Ratter	Ratter	-	-	-	stands in rank 2 in the picture	?	-	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
 character	enemy	Vicious	Surgeon	Surgeon	-	-	-	stout man with machine tools; stands in rank 3 in the picture	?	-	3dnews.ru/1074115/circus-electrique-review
 character	enemy	Vicious	Bricklayer	Bricklayer	-	-	-	?	?	-	monstervine.com/2022/09/circus-electrique-review-this-actually-is-my-circus-and-my-clowns
-ability	player	-	Strongman	Front Blow	?	?	?	safe hit; can be used from rank 1	-	hit	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
+ability	player	-	Strongman	Front Blow	1	enemy:12	one	hit; only from rank 1	level 2: damage 38-46	hit rank_condition	rutube.ru/video/6e05b7cbe7ef9c433177c71d5e1b7199
 ability	player	-	Strongman	Spinebreaker	12	enemy:12	one	his strongest hit, but misses more often; may remove all good effects; costs devotion	level 3: damage 64-77; precision -18%; 30% to remove; own devotion -2%	strong_hit remove_good cost	fextralife.com/circus-electrique-preview-an-electrifying-take-on-darkest-dungeon
 ability	player	-	Strongman	Stunning Attack	12	?	?	electric hit with a good chance to stun	-	hit stun	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
 ability	player	-	Strongman	Boomerang	34	enemy:1234	all	thrown water hit on all enemies, who then resist water less; best from ranks 3 and 4	-	hit many vulnerable	fextralife.com/circus-electrique-preview-an-electrifying-take-on-darkest-dungeon
@@ -94,7 +95,7 @@ ability	player	-	Clown	Ball Throw	1234	enemy:1234	one	water hit that also harms 
 ability	player	-	Clown	Hammer Hit	12	enemy:12	one	hit	-	hit	nintendoworldreport.com/review/61480/circus-electrique-switch-review
 ability	player	-	Clown	Mock Throw	?	?	?	hit that can break a stance or a charge	-	hit break_defence	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
 ability	player	-	Clown	Trumpet Boost	?	ally:?	?	friend hits more surely and gains devotion for a while	1 turn	strengthen calm	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
-ability	player	-	Clown	Clown Care	?	ally:?	one	heals a friend, costs devotion	-	heal cost	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Clown	Clown Care	?	ally:1234	one	heals a friend or himself, costs devotion	heals 20% of life; own devotion -4%	heal cost	rutube.ru/video/6e05b7cbe7ef9c433177c71d5e1b7199
 ability	player	-	Clown	Taunt	?	self	-	enemies must attack him; he gains devotion from it	-	taunt calm	steamcommunity.com/app/1666250/discussions/0/3376033517950911680
 ability	player	-	Clown	Knockback	1	enemy:12	one	poison hit that pushes the target to the last rank, costs devotion	level 2: damage 23-28	hit push cost	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
 ability	player	-	Escape Artist	Chain Wall	1	ally:234	all	takes a stance until her next turn: everyone behind her takes less damage	level 3: damage taken -29%	armour stance rank_condition many	boilingsteam.com/circus-electrique-review
@@ -102,12 +103,12 @@ ability	player	-	Escape Artist	Annoy	12	self	-	enemies must attack her; she dodg
 ability	player	-	Escape Artist	Handcuffs	?	?	one	target cannot act for a while and loses devotion for a while	-	stun fear	thegamer.com/circus-electrique-beginner-tips-tricks-advice
 ability	player	-	Escape Artist	Lock Throw	34	enemy:234	one	thrown electric hit with a chance to stun	level 2: damage 16-18; stun 50% for 1 turn	hit stun	fextralife.com/circus-electrique-review-an-electrifying-steampunk-rpg-at-its-finest
 ability	player	-	Escape Artist	Chain Grab	?	?	one	harms devotion, pulls the target forward 2 and moves the user forward 2; works from rank 4	-	fear pull step_forward	fextralife.com/circus-electrique-preview-an-electrifying-take-on-darkest-dungeon
-ability	player	-	Escape Artist	Release	?	enemy:1234	all	electric hit on all enemies	-	hit many	thegamer.com/circus-electrique-beginner-tips-tricks-advice
+ability	player	-	Escape Artist	Release	1234	enemy:1234	all	electric hit on all enemies; may end stun on all friends	damage 8-10; 70% to end stun	hit many cure	rutube.ru/video/6e05b7cbe7ef9c433177c71d5e1b7199
 ability	player	-	Escape Artist	Chain Hit	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Fire Blower	Fire Ring	34	enemy:23	one	fire hit that leaves a trap on the rank; whoever stands or steps there burns	level 3: damage 27-30; trap 1 turn; burn 15 for 1 turn	hit trap burn rank_effect	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
-ability	player	-	Fire Blower	Fire Blow	?	enemy:1234	all	fire hit on all enemies. Better: breaks stances	-	hit many break_defence	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Fire Blower	Fire Blow	123	enemy:1234	all	fire hit on all enemies, may break stances	damage 8-9; 45% to break a stance	hit many break_defence	rutube.ru/video/6e05b7cbe7ef9c433177c71d5e1b7199
 ability	player	-	Fire Blower	Fire Throw	?	?	?	thrown fire hit	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
-ability	player	-	Fire Blower	Fire Whirl	?	?	?	fire attack	-	hit	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172164
+ability	player	-	Fire Blower	Fire Whirl	234	enemy:1	one	fire hit on the first enemy, may remove all its good effects	damage 26-30; 40% to remove	hit remove_good	rutube.ru/video/6e05b7cbe7ef9c433177c71d5e1b7199
 ability	player	-	Fire Blower	Fire Whip	34	enemy:12	one	fire hit that may burn over time	damage 19-22; burn 30%, 7-8 for 1 turn	hit burn	stratege.ru/ps5/games/circus_electrique/article/116547
 ability	player	-	Fire Blower	Purging Fire	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Illusionist	The Saw	34	enemy:12	one	electric hit with a small chance to throw the target to a random rank	level 3: damage 30-35; move 15%	hit shuffle	fextralife.com/circus-electrique-beginner-guide-10-things-i-wish-i-knew-before-i-played
@@ -179,11 +180,12 @@ ability	player	-	Balancer	Stand Up Slap	?	?	?	?	-	-	chaptercheats.com/cheat/pc/5
 ability	player	-	Balancer	Glue	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	player	-	Balancer	Energy Beam	?	?	?	?	-	-	chaptercheats.com/cheat/pc/538662/circus-electrique/hint/172165
 ability	enemy	Vicious	Mime	? (lasso)	?	?	one	an imaginary lasso pulls a performer out of place	-	pull	nme.com/features/gaming-features/circus-electrique-preview-a-delightfully-darkest-dungeon-spectacle-3285658
+ability	enemy	Vicious	Park Keeper	Cry for Help	?	-	-	calls another Park Keeper into the fight	-	summon	rutube.ru/video/6e05b7cbe7ef9c433177c71d5e1b7199
+ability	enemy	Vicious	Mime	Imaginary Bow	?	?	one	shoots a performer with a bow that is not there	-	hit	rutube.ru/video/6e05b7cbe7ef9c433177c71d5e1b7199
 ability	enemy	Vicious	Bobby	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Sailor	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Chimney Sweep	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Baker	?	?	?	?	?	-	-	?
-ability	enemy	Vicious	Park Keeper	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Park Scientist	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Bishop Brawler	?	?	?	?	?	-	-	?
 ability	enemy	Vicious	Robobear	?	?	?	?	?	-	-	?
