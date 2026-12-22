@@ -139,23 +139,23 @@ enemy Tympaniaios: Rotborn, burster, life 14, alert 4
 enemy Night caller: Rotborn, leaper, life 10, alert 11
   call by name: 1234 > foe 12: hit 3, soft 2 2
 
-hero Maximou: Reedstalkers, life 24, alert 13
-  strike and away: 1 > foe 12: hit 7, me back 1
-  javelins: 12 > foe 1234: hit 3, weak 2 2
-  rush: 2 > foe 12 all: hit 4, me forward 1
-enemy First dancer: Reedstalkers, dancer, life 12, alert 14
-  whirl him round: 12 > foe 12: hit 3, weak 2 2, me back 2
-  dance in: 34 > foe 12: me forward 2, weak 2 1
-enemy Dust whirl: Reedstalkers, whirlwind, life 11, alert 12
-  whirlwind: 12 > foes: hit 3, me back 1
-enemy Spring maiden: Reedstalkers, poisoner, life 9, alert 10
-  bad water: 34 > foe 12: burn 3 2, late 1
-  splash: 12 > foe 12: hit 2, me back 3, me heal 2
-enemy Kerchief: Reedstalkers, hider, life 11, alert 15
-  mist: 34 > friends: hide 1
-  slap: 1234 > foe 12: hit 4
+hero Maximou: Reedstalkers, life 18, alert 13
+  Strike and Away: 12 > foe 12: hit 3, me back 1, me ward 1
+  Javelins: 2 > foe 23 all: pierce 4
+  Gone in the Reeds: 12 > me: hide 1, back 1, next 4
+enemy First dancer: Reedstalkers, dancer, life 11, alert 14
+  Whirl Past: 12 > foe 12: hit 5, me back 1
+enemy Dust whirl: Reedstalkers, whirlwind, life 10, alert 12
+  Whirlwind: 1 > foes: pierce 5, me back 3
+  Rush In: 4 > foe 12: me forward 3, hit 3, me answer 2 1
+enemy Spring maiden: Reedstalkers, singer, life 13, alert 10
+  Song of the Spring: 23 > foes: weak 6 1
+  Stolen Breath: 234 > foe 12: pierce 4, strip
+enemy Kerchief: Reedstalkers, hider, life 12, alert 15
+  Shawl Snap: 34 > foe 12: hit 5, me hide 1
 enemy Voice taker: Reedstalkers, silencer, life 10, alert 11
-  take his voice: 1234 > foe 12: strip, weak 3 1
+  Take the Voice: 34 > foe 12: weak 6 2
+  Slap: 1234 > foe 12: hit 4
 
 hero Hardrada: Frostborn, life 28, alert 4
   Great Axe: 1 > foe 12: hit 6, late 2, root 2
