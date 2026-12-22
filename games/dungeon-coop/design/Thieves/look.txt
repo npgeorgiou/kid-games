@@ -1,0 +1,384 @@
+$ faction Thieves
+Thieves: steal copy; and remove_good control disease loot
+heroes most like it
+  lok Satyr: first attack 123>e3 copy; second attack 123>e1 copy
+  dd2 Highwayman: Highway Robbery 234>e123 remove_good steal
+  ce Illusionist: That's My Card ?>? steal
+  wa Ignacy: Aggravate 234>e1234 copy
+  dd Runaway: Backdraft 123>e12 copy
+enemies most like it
+  dd2 Large Mucilage: Sludge Repulsion 1234>e1234* steal; Mucilaginous Excretion 1234>a1234 copy
+  ir Spellthief: Arcane Theft ?>e? steal
+  dd Siren: Song of Desire 1234>e1234 steal
+  dd2 Herald: Clarion Call 34>e1234 remove_good; Inversion 1234>self steal; Worship 1234>a1234 steal
+  dd2 Ectoplasm: Cytokinesis 1234>e1234 disease steal
+groups where steal is common: 2
+  dd2 Slime: 4 of 7 (Ectoplasm, Large Ectoplasm, Mucilage, Large Mucilage). Most its own: summon body steal later uses_mark
+  dd2 Cultists: 2 of 8 (Herald, Exemplar (Kingdoms)). Most its own: survive heal_over_time cure dodge heal
+groups where copy is common: 0
+items: 2
+  dd2 Highwayman / Cursed Coin item: hits harder for each good token; the stealing ability also takes healing over time; fewer ..
+  dd2 Crusader / Pilfered Wealth item: critical more often with few relics; the sweeping hit steals a good token but may cost ..
+cards, threes drain: 19 proven chains of three in 3 games
+  [gwent, all three in 5 decks]
+  1 Katakan: Zeal. Order: Spawn an Ekimmara on this row. Cooldown: 4 Reduce the Cooldown by 1 whenever Bleeding ..
+  the first puts your units there, and the second acts on units next to it
+  2 Dettlaff van der Eretein: Deploy: Spawn Blood Moon on an enemy row for 2 turns. Increase the duration by 1 ..
+  makes enemy units get Bleeding, which the second needs
+  3 Regis: Reborn: Deploy: Drain an enemy unit by 3. At the end of your turn, while in hand or deck, if there ..
+  [stormbound, all three in 5 decks]
+  1 Copperskin Ranger: On play, poison 1/1/2/2/3 random enemy unit/unit/units/units/units
+  makes units get Poison: the second damages them
+  2 Amberhides: On play, drain 4/5/6/7/8 strength from the strongest surrounding poisoned unit
+  kills it for its death effect
+  3 Crimson Sentry: On death, deal 1/2/3/4/5 damage to bordering units and poison them
+  (2 of 4; --more, --text for whole cards)
+cards, threes eat: 514 proven chains of three in 6 games
+  [gwent, all three in 5 decks]
+  1 Overwhelming Hunger: Order: Destroy an allied unit, then Spawn an Ekimmara on its row and boost it by the ..
+  kills it for its death effect
+  2 Endrega Eggs: Deathwish: Spawn 3 Drones on this row.
+  the first puts your units there, and the second acts on units next to it
+  3 Endrega Warrior: Deploy: Consume your adjacent units. For each Consumed Insectoid, gain 1 Charge. Zeal. ..
+  [marvel_snap, all three in 4 decks]
+  1 Shuri: On Reveal: If you play your next card at this location, double its Power.
+  turns the Power it grows into Power
+  2 Venom: On Reveal: Destroy your other cards here. Add their Power to this card.
+  kills it for its death effect
+  3 Nimrod: When Destroyed: Add a copy of this to each other location.
+  (2 of 12; --more, --text for whole cards)
+
+$ kits steal copy --side player
+steal + copy, each by another ability: 0 characters
+
+$ together steal
+19 of 850 characters: steal. More often than others they also:
+  bleed x2.2 (9): br Hexer, dd Siren, dd2 Herald, dd2 Ectoplasm
+  weaken x1.9 (6): br Hexer, dd2 Large Ectoplasm, ir Spellthief, lok Graoully
+  strengthen x1.4 (7): br Hexer, dd2 Herald, lok Graoully, dd2 Meat Hook
+  vulnerable x1.3 (6): br Hexer, dd2 Exemplar (Kingdoms), lok Pirate Captain, dd2 Large Ectoplasm
+
+$ counters steal
+resist (31): br Levantine Terpsichorean / Samsara ; dd Abomination / Transform 1234>self; dd2 Archduke / A Vintage Foul 1234>self; ir Zealot / Immunity ?>a?
+
+$ price steal
+steal: damage against the same character's usual hit, one target, in the middle (abilities)
+  has to wait, runs out or is paid for: 55% of them, 17% of others
+
+$ groups steal
+groups where steal is common: 2
+  dd2 Slime: 4 of 7 (Ectoplasm, Large Ectoplasm, Mucilage, Large Mucilage). Most its own: summon body steal later uses_mark
+  dd2 Cultists: 2 of 8 (Herald, Exemplar (Kingdoms)). Most its own: survive heal_over_time cure dodge heal
+
+$ groups copy
+groups where copy is common: 0
+
+$ feeds steal copy
+groups where one does steal and another copy: 2
+  dd2 Slime: Ectoplasm / Cytokinesis, Large Ectoplasm / Repulsion +2 > Large Mucilage / Mucilaginous Excretion
+  lok player's side: Steel Golem / Transmutation, Graoully / first attack +2 > Satyr / first attack, Satyr / second attack +1
+
+$ jobs
+jobs in enemy groups of 3 to 14, bosses left out (share of groups that have it, and of its members)
+  weakener: 91% of groups, 38% of members
+  sweeper: 89% of groups, 45% of members
+  poisoner: 81% of groups, 36% of members
+  finisher: 78% of groups, 25% of members
+  mover: 72% of groups, 19% of members
+  stunner: 70% of groups, 19% of members
+  healer: 64% of groups, 11% of members
+  helper: 62% of groups, 13% of members
+  scarer: 59% of groups, 33% of members
+  avenger: 45% of groups, 8% of members
+  marker: 43% of groups, 9% of members
+  guard: 43% of groups, 7% of members
+  summoner: 24% of groups, 4% of members
+  thief: 16% of groups, 2% of members
+  together more than chance: avenger+guard, guard+helper, avenger+marker, helper+thief, avenger+scarer, healer+thief, finisher+marker, finisher+thief, avenger+healer, avenger+stunner, guard+healer, healer+marker, guard+stunner, poisoner+thief, avenger+helper, finisher+scarer, healer+helper, poisoner+scarer, helper+stunner, finisher+helper, avenger+poisoner, mover+stunner, guard+scarer, marker+scarer, healer+mover, mover+thief
+
+$ beat lok:Satyr
+lok Satyr (player): scarer, thief | fast and fragile; spreads the harm others put on heroes; resists only ice
+  can do nothing from rank: 4; does least from: 4
+  resists least: air -35, fire 0, nature 0; most: ice 35, fire 0
+  has armour: try ignore_defence break_defence bleed blight burn
+
+$ find steal --kind ability --side player --more
+steal: 15
+  br Hexer / Eroded Mind 34>e1234: later steal reveal
+  ce Illusionist / That's My Card ?>?: steal
+  dd2 Highwayman / Highway Robbery 234>e123: remove_good steal weaken ignore_defence
+  lok Steel Golem / Transmutation 123>e1: hit remove_good block steal
+  dd2 Highwayman / Highway Robbery (Yellowhand) 123>e123: remove_good steal bleed ignore_defence
+  lok Graoully / first attack 123>e3: hit steal strengthen weaken windup
+  dd2 Runaway / Ransack (Survivor) 1234>e234: hit pull step_forward steal hide ignore_defence
+  lok Pirate Captain / first attack 123>e?: strong_hit steal
+  dd2 Leper / Purge (Monarch) 1>e1: hit remove_good steal body ignore_defence
+  lok Mot / first attack 123>e?: strong_hit steal
+  dd2 Leper / Break (Poet) 12>e12: hit ignore_defence break_defence steal self_harm blind heal_over_time
+  dd2 Abomination / Instinct (Moribund) 1234>e1234*: copy steal many fear self_harm
+  dd2 Flagellant / Suffer 1234>a1234: cure steal self_harm survive ally_condition
+  dd2 Flagellant / Lash's Gift (Maniac) 234>a1234: cure steal self_harm heal
+  dd2 Flagellant / Suffer (Scourge) 1234>a1234: cure steal self_harm survive calm
+
+$ find steal --kind ability --side enemy --more
+steal: 12
+  dd Siren / Song of Desire 1234>e1234: swap fear steal
+  dd2 Herald / Inversion 1234>self: remove_bad steal strengthen block dodge step_back windup cooldown
+  ir Spellthief / Arcane Theft ?>e?: steal weaken
+  dd2 Herald / Worship 1234>a1234: heal cure remove_bad steal cost
+  dd2 Exemplar (Kingdoms) / Rapturous Beauty 1234>e1234: hit many fear vulnerable steal cooldown
+  dd2 Black Phillip / King of All 1234>e1234: hit strong_hit push steal fear uses_mark cooldown
+  dd2 Ectoplasm / Cytokinesis 1234>e1234: hit steal ignore_defence summon body cooldown disease
+  dd2 Large Ectoplasm / Repulsion 1234>e1234*: hit many steal later cooldown
+  dd2 Mucilage / Mucinesis 1234>e1234: hit steal ignore_defence summon body later cooldown disease
+  dd2 Large Mucilage / Sludge Repulsion 1234>e1234*: hit many steal ignore_defence later cooldown
+  dd2 Infernal Gaze / Covetous Glance 1234>e1234: steal fear ignore_defence cooldown
+  dd2 Meat Hook / Gorge 1234>a1234: steal strengthen ally_condition
+
+$ find copy --kind ability --side player --more
+copy: 11
+  dd Runaway / Backdraft 123>e12: hit many burn ignore_defence copy
+  dd2 Runaway / Firestarter (Arsonist) 1234>e1234: burn self_harm copy hide
+  lok Satyr / first attack 123>e3: hit fear copy
+  wa Ignacy / Aggravate 234>e1234: weaken many copy
+  dd2 Leper / Reflection (Monarch) 123>a1234: copy cure ally_condition
+  lok Satyr / second attack 123>e1: hit fear copy
+  wa Martin / Shared Insight 1234>a1234: copy strengthen many
+  dd2 Occultist / The Burning Stars (Aspirant) 123>e1234: strong_hit burn cost copy
+  lok Vampire / Blood Bath 123>e1: hit bleed copy
+  dd2 Abomination / Instinct (Moribund) 1234>e1234*: copy steal many fear self_harm
+  dd2 Crusader / Rallying Cry (Templar) 12>a1234: guard heal_over_time hurt_condition copy
+
+$ find copy --kind ability --side enemy --more
+copy: 2
+  dd2 Large Mucilage / Mucilaginous Excretion 1234>a1234: summon body block copy cooldown
+  dd2 Dedicant / Transplant 34>e123: hit copy many
+
+$ find remove_good --kind ability --side player --more
+remove_good: 33
+  br Dredge / Jovian Discharge 34>e1234: hit stun later remove_good
+  ce Strongman / Spinebreaker 12>e12: strong_hit remove_good cost
+  dd Shieldbreaker / Puncture 1234>e1234: hit pull step_forward later ignore_defence break_defence remove_good
+  dd2 Highwayman / Highway Robbery 234>e123: remove_good steal weaken ignore_defence
+  ir Banshee / Scream 1234>e1234: fear shuffle remove_good weaken
+  lok Steel Golem / Transmutation 123>e1: hit remove_good block steal
+  wa Konstanty / Hack 1>e12: bleed ignore_defence remove_good
+  br Philomath / Breakdown ?>e?: remove_good
+  ce Fire Blower / Fire Whirl 234>e1: hit remove_good
+  dd2 Highwayman / Highway Robbery (Yellowhand) 123>e123: remove_good steal bleed ignore_defence
+  ir Lost Soul / Sudden Reality 23>e1234*: remove_good strengthen many cost
+  lok Sphinx / third attack 123>e1: fear remove_good
+  wa Ernest / Condemnation 123>e1234: many remove_good
+  br Shieldbreaker / Puncture ?>e?: remove_good break_defence
+  ce Human Cannonball / Water Cannon ?>e1234*: remove_good many
+  dd2 Man-at-Arms / Bellow 1234>e1234*: break_defence later many remove_good
+  ir Mummy / Absorb Curses 1234>a1234*: remove_bad heal many remove_good
+  lok Baron / first attack 123>e?: hit remove_good
+  dd2 Man-at-Arms / Bellow (Bulwark) 1234>e1234*: remove_good break_defence many
+  ir Reaper / Drain 234>e123: remove_good ignore_defence
+  dd2 Leper / Purge (Monarch) 1>e1: hit remove_good steal body ignore_defence
+  ir Skeleton / Shield Banger 123>e1234*: fear many remove_good cost
+  dd2 Occultist / Weakening Curse 1234>e1234: weaken mark remove_good
+  ir Unfrozen / Call of Winter 234>e1234: hit pull vulnerable remove_good
+  dd2 Occultist / Malediction (Ritualist) 1234>e1234: strengthen block dodge cost ally_condition remove_good
+  ir Wraith / Necrotic Wind 34>e123: fear remove_good later push
+  dd2 Occultist / Anamnesis (Warlock) 234>e1234: hit ignore_defence remove_good strengthen cost
+  ir Iratus / Dispel ->a1234+e1234*: remove_good remove_bad cure many cost
+  dd2 Abomination / Manacles 123>e234: hit pull remove_good
+  ir Iratus / Finger of Death ->e1234: strong_hit fear remove_good break_defence ignore_defence cost
+  dd2 Crusader / Stunning Blow 12>e12: hit stun uses_mark remove_good
+  ir Iratus / Devour Magic ->e1234: remove_good ignore_defence cost
+  dd2 Vestal / Illumination (Confessor) 234>e1234: reveal remove_good ignore_defence
+
+$ find remove_good --kind ability --side enemy --more
+remove_good: 21
+  br Kvarotz Totakh / End Of Days 12>e1234*: strong_hit many ignore_defence fear remove_good windup
+  dd2 Bishop / Purge the Unworthy 234>e123: hit ignore_defence remove_good fear cost cooldown
+  ir Monster Slayer / Blue Oil ?>self: remove_good
+  dd2 Herald / Clarion Call 34>e1234: remove_good fear
+  ir Ascended Magister / Decree of Vengeance ?>e1234*: remove_good weaken vulnerable many
+  dd2 Cardinal / Exultation 1234>e1234*: hit strong_hit many blind weaken vulnerable fear remove_good dodge survive cost
+  ir Mage Hero / Remove buffs ?>e?: remove_good
+  dd2 Livestock / Invasive Species 1>e12: hit strong_hit fear remove_good cooldown
+  ir Wurm / Strip ?>e?: remove_good break_defence
+  dd2 Ravenous Reach (part 3) / Last Grasp 1234>e1234*: hit strong_hit many bleed shuffle remove_good uses_mark drain extra_action
+  ir Golden Golem / Physical attack ?>e?: hit remove_good
+  dd2 Hateful God / Spreading Stain 23>e1234*: hit strong_hit many remove_good cost
+  ir Golden Golem / Weaken ?>e?: weaken remove_good many
+  dd2 Hateful God / Strange Axis 1234>e1234: remove_good
+  ir Inquisitor / Purge ?>e?: remove_good hit heal calm
+  dd2 Huntsman / Stalker's Reach 34>e34: hit remove_good weaken strengthen
+  ir Healer / Magic attack ?>e?: hit remove_good
+  dd2 Huntsman / Brutal Reach 34>e34*: hit strong_hit many remove_good
+  ir Monk / Pressure point ?>e?: remove_good break_defence vulnerable
+  dd2 Dedicant / Toil and Trouble 1234>a1234: remove_good hide ally_condition
+  dd2 Cauldron / Cauldron Burn 1234>e1234*: hit many burn remove_good ally_condition
+
+$ find control --kind ability --side player --more
+control: 1
+  ce Ventriloquist / Hit Yourself ?>?: hit control
+
+$ find control --kind ability --side enemy --more
+control: 0
+
+$ find disease --kind ability --side player --more
+disease: 11
+  dd Abomination / Eldritch Blood ->self: fear cost resist disease
+  dd2 Plague Doctor / Ounce of Prevention 234>a1234*: resist many disease
+  ir Infested / Rancid Breath 34>e123: fear disease
+  dd Grave Robber / Snuff Box ->a1234+self: cure cost disease
+  dd2 Plague Doctor / Ounce of Prevention (Physician) 234>a1234*: resist many calm disease
+  ir Lich / Toxic Cloud 123>rank:1234: rank_effect trap fear rank_condition break_defence execute disease
+  dd Plague Doctor / Leeches ->a1234: heal cure cost disease
+  dd Plague Doctor / The Cure ->self: cure cost resist disease
+  dd Antiquarian / Strange Powders ->a1234: cost resist disease
+  dd Flagellant / Lash's Cure ->self: cure cost disease
+  dd Runaway / Cauterize ->a1234: cure vulnerable cost disease
+
+$ find disease --kind ability --side enemy --more
+disease: 54
+  br Levantine Thaumaturge / Caustic Impact 234>e1234: hit blight weaken vulnerable disease
+  dd Crone / Fetid Censer 12>e12*: hit many blight vulnerable fear disease
+  dd2 Carrion Eater / Munch 1234>e123: hit bleed disease
+  br Troglodyte Hunter / Subhuman Bile 123>e1234: hit many blight weaken cooldown disease
+  dd Deep Stinger / Shocker 1234>e1234: hit stun vulnerable disease
+  dd2 Carrion Devourer / Munch 1234>e123: hit bleed disease
+  br Troglodyte Pterotillus / Septic Spew 34>e234: hit blight weaken disease
+  dd Deep Stinger / Salty Gouge 1234>e1234: hit bleed vulnerable disease
+  dd2 Rabid Gnasher / Rabid Rush 123>e12: hit step_forward dodge disease
+  br Troglodyte Pterotillus / Echolocation 234>e1234: fear weaken disease
+  dd Fungal Artillery / Rain of Blight 34>e34*: hit many blight vulnerable disease
+  dd2 Rabid Gnasher / Fetch 34>e34: hit pull step_back disease
+  br Wildlander Painwarden / Tainting Curse 34>e1234: fear mark weaken disease
+  dd Ghoul / Howl 1234>e1234*: many vulnerable fear light disease
+  dd2 Gander / Jaws of the Battalion 1234>e12: hit strong_hit bleed block disease
+  br Stray Hyena / Voracity 1234>e12: hit weaken step_forward disease
+  dd Maggot / Grave Nibble 1234>e1234: hit stun vulnerable fear disease
+  dd2 Spitter / Bite 12>e1234: hit blight disease
+  br Cactonid Arcanoid / Spit Splash 12>e1234: hit many blight weaken self_harm disease
+  dd Rabid Gnasher / Rabid Rush 1234>e1234: hit step_forward bleed vulnerable disease
+  dd2 Cabin Boy / Spawning Ground 1234>e1234: hit fear transform block ignore_defence windup disease
+  br Cactonid Verterephile / Slobber 1234>e1234: hit fear weaken disease
+  dd Sea Maggot / Brine 1234>e1234: hit later vulnerable disease
+  dd2 Leviathan / Tidal Surge 1234>e1234*: hit many fear bleed cooldown disease
+  br Kvarotz T'Hanur / Suffocate 12>e12*: hit many weaken blind vulnerable rank_condition disease
+  dd Swine Wretch / Vomit 1234>e1234: hit vulnerable fear disease
+  dd2 Dinner Cart / Sickly Sweet 34>e1234: hit strong_hit taunt blind disease
+  br Horned Toad / Septic Scourge 123>e34: hit pull weaken disease
+  dd Shrieker / Regurgitate 1234>e1234: hit vulnerable blind disease
+  dd2 Dinner Cart / Bilious Mortar 12>e34*: hit strong_hit many blight fear cost disease
+  br Reinforced Snail / Brine 1234>e1234: hit weaken vulnerable later disease
+  dd Thing from the Stars / Phase Gnaw 1234>e12: hit blight ignore_defence vulnerable fear disease
+  dd2 Livestock / Riposte 1234>e1234: hit riposte ally_condition disease
+  br Ghoul / Howl 123>e1234: push fear light weaken disease
+  dd2 Black Phillip / Riposte 1234>e1234: hit riposte ally_condition disease
+  br Ghoul Mother / Undead Dissonance 12>e1234*: many push fear weaken reveal disease
+  dd2 Lord / Baneful Breath 34>e1234*: hit many weaken fear disease
+  br Ghoul Painweaver / Baying 1>e1234: push fear light weaken step_back disease
+  dd2 Lady / Mulch 1>e12: hit fear disease
+  br Ghoul Spellblighter / Mortal Terror 123>e1234: many push fear light weaken limited_uses disease
+  dd2 Swine Skulker / Ragged Hook 3>e34: hit pull fear disease
+  dd2 Swine Skulker / Fouled Shank 4>e1234: hit blight fear disease
+  dd2 Ectoplasm / Cytokinesis 1234>e1234: hit steal ignore_defence summon body cooldown disease
+  dd2 Mucilage / Mucinesis 1234>e1234: hit steal ignore_defence summon body later cooldown disease
+  dd2 Lost Soul / Chomp 12>e12: hit fear disease
+  dd2 Urchin / Skulking Step 12>e12: hit step_back disease
+  dd2 Woodsman / Fell the Tree 12>e12: hit strong_hit cooldown disease
+  dd2 Ghoul / Howl 1234>e1234*: fear many light block cooldown disease
+  dd2 Ghoul / Rend 1234>e12: hit bleed fear block disease
+  dd2 Patient / Chomp 12>e12: hit strong_hit fear vulnerable ally_condition disease
+  dd2 Chirurgeon / Bloodletting 1234>e1234: bleed fear weaken remove_bad disease
+  dd2 Chirurgeon / Trepanation 1234>e1234: hit remove_bad fear disease
+  dd2 Spectre (Plague Doctor) / Regression 14>e1234: hit fear strengthen luck ignore_defence disease
+  dd2 Webber / Bite ?>e?: hit cooldown disease
+
+$ find loot --kind ability --side player --more
+loot: 12
+  br Antiquarian / Scavenge 1234>e1234*: body loot self_harm fear
+  dd Grave Robber / Pilfer ->self: cost loot travel
+  ir Head Hunter / Bounty 1234>e1234: strong_hit ignore_defence step_forward execute kill_condition loot cost
+  lok Enchantress / Gaia's Vengeance ->e1: strong_hit mark loot kill_condition cost
+  wa Wanda / Repurpose 1234>self: loot cost
+  br Antiquarian / Trinket Scrounge ->-: loot
+  dd Antiquarian / Resupply ->self: limited_uses cost loot travel
+  lok Engineer / Pheromones 123>e?: hit mark loot kill_condition
+  wa Franek / Retrieve 12>e123: hit loot kill_condition
+  br All heroes / Find Supplies ->self: loot
+  dd Antiquarian / Trinket Scrounge ->self: cost loot travel
+  dd Runaway / Pick Pocket ->self: limited_uses cost loot travel
+
+$ find loot --kind ability --side enemy --more
+loot: 2
+  br Ghoul Miser / Getaway 1234>self: hide loot windup flee
+  ir Source of Magic / Triggered ->e?: loot
+
+$ threes drain
+cards, threes drain: 19 proven chains of three in 3 games
+  [gwent, all three in 5 decks]
+  1 Katakan: Zeal. Order: Spawn an Ekimmara on this row. Cooldown: 4 Reduce the Cooldown by 1 whenever Bleeding ..
+  the first puts your units there, and the second acts on units next to it
+  2 Dettlaff van der Eretein: Deploy: Spawn Blood Moon on an enemy row for 2 turns. Increase the duration by 1 ..
+  makes enemy units get Bleeding, which the second needs
+  3 Regis: Reborn: Deploy: Drain an enemy unit by 3. At the end of your turn, while in hand or deck, if there ..
+  [stormbound, all three in 5 decks]
+  1 Copperskin Ranger: On play, poison 1/1/2/2/3 random enemy unit/unit/units/units/units
+  makes units get Poison: the second damages them
+  2 Amberhides: On play, drain 4/5/6/7/8 strength from the strongest surrounding poisoned unit
+  kills it for its death effect
+  3 Crimson Sentry: On death, deal 1/2/3/4/5 damage to bordering units and poison them
+  [duelyst, all three in 3 decks]
+  1 Ooz: Whenever this minion takes damage, turn a space occupied by an enemy into Shadow Creep.
+  changes the land, which the second needs
+  2 Munch: Steal Health from an enemy minion for each friendly Shadow Creep (but not more than its Health).
+  damages enemy units or players: the second kills them
+  3 Punish: Destroy a damaged minion.
+  [stormbound, all three in 3 decks]
+  1 Witches of the Wild: On play, drain 1/1/2/2/3 strength from bordering units
+  makes units die, which the second needs
+  2 Marked as Prey: Deal 6/7/8/9/11 damage to a target poisoned unit. If that kills it, spawn a 6/7/8/9/11 ..
+  the first puts your units there, and the second acts on units around it
+  3 Brood Sages: On play, spawn a 1 strength Toad on 2/2/3/4/4 tiles ..
+
+$ threes eat
+cards, threes eat: 514 proven chains of three in 6 games
+  [gwent, all three in 5 decks]
+  1 Overwhelming Hunger: Order: Destroy an allied unit, then Spawn an Ekimmara on its row and boost it by the ..
+  kills it for its death effect
+  2 Endrega Eggs: Deathwish: Spawn 3 Drones on this row.
+  the first puts your units there, and the second acts on units next to it
+  3 Endrega Warrior: Deploy: Consume your adjacent units. For each Consumed Insectoid, gain 1 Charge. Zeal. ..
+  [marvel_snap, all three in 4 decks]
+  1 Shuri: On Reveal: If you play your next card at this location, double its Power.
+  turns the Power it grows into Power
+  2 Venom: On Reveal: Destroy your other cards here. Add their Power to this card.
+  kills it for its death effect
+  3 Nimrod: When Destroyed: Add a copy of this to each other location.
+  [gwent, all three in 3 decks]
+  1 Congregation: Spawn 2 Firesworn Zealots on an allied row. If there is a Firesworn unit on that row, Spawn 3 ..
+  puts units into play: the second kills them
+  2 Lonely Champion: Immunity. Zeal. Order: Destroy all Firesworn Tokens on this row, then boost self by their ..
+  makes units die: the second brings them back
+  3 Eternal Fire Inquisitor: Deploy: Destroy an allied Firesworn Token, then boost self by 4. Timer 2: Spawn a ..
+  [gwent, all three in 4 decks]
+  1 Sigrdrifa's Rite: Summon a non-Neutral unit from your graveyard to an allied row and give it Doomed.
+  brings it back: its summon effect goes off
+  2 Rioghan the Undying: This card starts in your graveyard. When played or Summoned from the graveyard, ..
+  makes enemy units get Storm, which the second needs
+  3 Melusine Cultist: Order: Spawn Rain on an enemy row for 2 turns. At the end of your turn, if there is Rain ..
+  [gwent, all three in 6 decks]
+  1 Golyat: Deathwish: Your opponent Summons the highest-power unit from their deck to the opposite row.
+  puts units into play: the second Consumes them
+  2 Adda: Striga: Zeal. Order (Predator): Consume a Token. If it was allied, double the boost from it.
+  makes enemy units die: the second Consumes them
+  3 Ozzrel: Deploy (Melee): Consume a unit from your opponent's graveyard. Deploy (Ranged): Consume a unit from ..
+  [marvel_snap, all three in 7 decks]
+  1 Carnage: On Reveal: Destroy your other cards here. +2 Power for each destroyed.
+  kills it for its death effect
+  2 Wolverine: When Discarded or Destroyed: Regenerate this with +2 Power at a random location.
+  dies, comes back and dies again, which the second needs
+  3 Knull: Ongoing: Has the combined Power of all cards destroyed this game.
+  (6 of 12; --more, --text for whole cards)
+
+$ pairs drain eat
+cards, pairs drain eat: 0 proven pairs in 0 games
+
