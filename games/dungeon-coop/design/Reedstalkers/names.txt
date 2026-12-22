@@ -1,0 +1,17 @@
+H = Maximou
+H.A = Strike and Away
+H.B = Javelins
+H.C = Gone in the Reeds
+E1 = First dancer
+E1.A = Whirl Past
+E2 = Dust whirl
+E2.A = Whirlwind
+E2.B = Rush In
+E3 = Spring maiden
+E3.A = Song of the Spring
+E3.B = Stolen Breath
+E4 = Kerchief
+E4.A = Shawl Snap
+E5 = Voice taker
+E5.A = Take the Voice
+E5.B = Slap
