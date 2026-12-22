@@ -804,3 +804,16 @@ br Bristleback Baboon / Primate Pitch 234>e234: hit; blights; stuns (loses its n
 br Bristleback Baboon / Baboom 123>e12*: hits all in these ranks; blights; moves the user back 2; the targets miss more | damage 6-13; hit chance 115%; crit 7.2%; blight 8, chance 140%; hit chance of the targets -9
 br Bristleback Baboon / Munch 34>a123: eats from a friend in front: hurts it, heals the user, raises its most life | hurts itself 8; bleed 8; most life +50%; heals 34%; blight chance +15%; damage +33% on blighted ones
 
+$ show 'br:Warhawk Matron'
+br Warhawk Matron character: boss with a big gun: loads from the munition box before her, so moving the boxes changes what she shoots | life 375; speed 8; dodge 35; armour 35%; 3 turns a round (Veteran)
+br Warhawk Matron / Load Ammo 234>a123: moves the user forward 1; loads the ammunition of the box ahead, which decides the next shot; the user hits more surely | hit chance +15; crit +8% for 2 rounds
+br Warhawk Matron / Fortress Buster 234>e1234: strong hit; cannot be hit back for it; goes through armour; needs Levantine ammunition | damage 16-33; hit chance 97.5%; crit 12.5%
+br Warhawk Matron / Salvo of Steel 234>e123*: hits all in these ranks; cannot be hit back for it; bleeds; needs Levantine ammunition | damage 9-18 (rank 3 -40%, rank 2 -20%); hit chance 92.5%; crit 6%; bleed 8, chance 120%
+br Warhawk Matron / Ravenous Ballistics 234>e1234: strong hit; cannot be hit back for it; harder on an amber-covered one; the target takes more and hits softer; needs Troglodyte ammunition | damage 15-28; hit chance 97.5%; crit 10%; damage taken +15%; damage dealt -15%
+br Warhawk Matron / Amber Flak 234>e1234: hit on two at random; cannot be hit back for it; covers the target in amber: acting weakens it; needs Troglodyte ammunition | damage 5-10; hit chance 92.5%; crit 6%
+br Warhawk Matron / Prickly Projectile 234>e1234: strong hit; cannot be hit back for it; blights; the target heals less; needs Cactonid ammunition | damage 13-24; hit chance 92.5%; crit 12%; blight 14, chance 120%; healing received -33%
+br Warhawk Matron / Leeching Spew 234>e234*: hits all in these ranks; cannot be hit back for it; leeches: helping friends blights the target and heals its foes; needs Cactonid ammunition; only under 60% life | damage 5-10; hit chance 92.5%; crit 6%
+br Warhawk Matron / Talon of the Warhawk 1>e1234*: hits all in these ranks; cannot be hit back for it; mixes up their ranks; moves the user back 3; only from rank 1 | damage 10-20; hit chance 95%; crit 4.5%; shuffle 150%
+br Warhawk Matron / Rally the Clan 1234>self: calls a helper into a free rank
+br Warhawk Matron / Reckless Cannon-Fire 234>e12*: hits all in these ranks; cannot be hit back for it; strengthens the user or a friend; harms the user or a friend; the user becomes stronger
+
