@@ -1,4 +1,4 @@
-# Reedstalkers: Maximou and his enemies
+# Reedstalkers: Maximou and the enemies
 
 Heroes win 72.7% against this family, 87.7% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 72.7% against this family, 87.7% when its enemies do not work togethe
 
 Any friend, any enemies: wins 78.2%.
 
-- **Strike and Away** `** | **__` One enemy: 3 damage; self: steps back 1 place, the next hit does nothing. Without it he wins 29.1%.
+- **Strike and Away** `** | **__` One enemy: 3 damage; self: steps back 1 place, the next hit does nothing. Without it: 29.1%.
   - Made of: Duelist / Touché (Darkest Dungeon), 1234 > enemy:12: Defending stance: hits, moves the user back 1; the user dodges the next attack much more easily
   - Card: Garudan, Heart of the Mountain (faeria)
-- **Javelins** `*_ | _**_` All in reach: 4 damage through any shield. Without it he wins 58.0%.
+- **Javelins** `*_ | _**_` All in reach: 4 damage through any shield. Without it: 58.0%.
   - Made of: Grave Robber / Flashing Daggers (Darkest Dungeon 2), 234 > enemy:23: hits all in ranks 2 and 3. Better: ignores dodge when the user is hidden. Left out, hide: it does not hide her, it only counts whether she is hidden
   - Card: Sharra, Dragonslayer (faeria)
-- **Gone in the Reeds** `** | ____` Self: cannot be chosen for 1 round, steps back 1 place, next hit +4 damage. Without it he wins 64.0%.
+- **Gone in the Reeds** `** | ____` Self: cannot be chosen for 1 round, steps back 1 place, next hit +4 damage. Without it: 64.0%.
   - Made of: Grave Robber / Shadow Fade (Black Reliquary), 12 > self: hides (cannot be picked), moves the user back 2, dodges more, next hit much harder. Left out, dodge: who is hidden can not be hit anyway
   - Card: Iona, Beloved by All (faeria)
 
