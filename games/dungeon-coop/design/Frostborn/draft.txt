@@ -1,0 +1,34 @@
+hero H: life 28, alert 4
+  A: 1 > foe 12: hit 6, late 2, root 2
+    from: dd2 Leper / Bash
+    card: Pummel (sts1)
+    left out: mark = he has nothing that hits a marked one harder
+  B: 12 > foe 12 all: hit 3, late 2
+    from: ir Unfrozen / Ice Wave
+    card: Carnage (sts1)
+  C: 12 > friend 12: heal 11, me heal 6, me late 2
+    from: br Flagellant / Redeem
+    card: Impervious (sts1)
+enemy E1: stunner, life 10, alert 9
+  A: 123 > foe 12: stun
+    from: br Troglodyte Hunting Pack / Bash 'em
+    card: Beam Shock (duelyst)
+enemy E2: cleaver, life 12, alert 2
+  A: 12 > foes: hit 2, soft 1 2, late 1
+    from: br Wildlander Hecatomb / Wrath of the Doomed
+    card: Crystalline Seeds (monster_train)
+enemy E3: frost caller, life 8, alert 11
+  A: 123 > foe 12: late 2, soft 2 2
+    from: br Kvarotz Mekhrub / Eternal Vigil
+    card: Catalyst+ (sts1)
+enemy E4: rusher, life 14, alert 7
+  A: 234 > foes: me forward 1, hit 2, weak 2 1, late 1
+    from: br Wildlander Hellion / Wreck
+    card: Spike of the Stygian (monster_train)
+enemy E5: prince, life 11, alert 6
+  A: 234 > foe 12: pierce 3, root 2, late 2
+    from: ir Taskmaster / Ability 3
+    card: Ki Beholder (duelyst)
+  B: 12 > foe 12: hit 4
+    from: dd2 Bishop / Strike
+    card: Katara (duelyst)
