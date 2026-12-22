@@ -829,3 +829,9 @@ cards, pairs again strength: 34 proven pairs in 3 games
   Thirsty Dame: Whenever an enemy unit receives a status, boost self by 1.
   (6 of 9; --more, --text for whole cards)
 
+$ show ir:Trader
+ir Trader character: dodgy helper who sends friends to the front and cures them when they are hit | life 135; nerve 115; speed 7; damage 13; dodge 20%; armour 0; magic armour 0; block 1; ward 1; luck 5%; aim 87%
+ir Trader / Do Your Job! 1>a1234: moves a friend forward 3; it hits harder, gets a block and a ward for the whole battle; moves the user back 3 | damage +6; block +1; ward +1
+ir Trader / No Slacking! 234>a1234: stance for the whole battle: whenever a friend is hit alone, it loses its bad states, gets nerve back and acts sooner; the user moves forward 1 each time | nerve 20; speed +2
+ir Trader / Ability 3 1234>e1234*: weak magic hit on everyone | damage 50%
+
