@@ -1,30 +1,246 @@
-# The heroes, enemies and items that tools/playtest.py plays with. How to write one: python3 tools/playtest.py words
-# Only trials so far; the real ones come here as they are designed (../unit-design.md).
+# The heroes, enemies and items of the game: read by tools/playtest.py, tools/fight.c and the game itself (build.py). How to write one: python3 tools/playtest.py words
+# Where each comes from and what it is for: ../heroes.md, ../enemies.md, ../items.md
 
-hero Digenes: Collision, life 12, alert 5
-  club: 1 > foe 12: hit 3
-  throw: 1 > foe 12: push 3, hit 1
-  rock: 2 > foe 234: hit 3
-hero Kallinikos: Arcanists, life 9, alert 7
-  fire pot: 2 > foe 234: burn 1 3
-  fire pipe: 1 > foe 12 all: burn 1 2
-  smoke: 12 > foes: weak 1 1
+hero Digenes: Collision, life 30, alert 10
+  throw: 1 > foe 12: push 3, hit 5
+  leap: 2 > foe 123: me forward 1, hit 7
+  drag: 12 > foe 34: pull 3, soft 2 2
+hero Kallinikos: Arcanists, life 22, alert 14
+  fire pot: 2 > foe 234: burn 4 2
+  siphon: 1 > foe 12 all: hit 2, burn 2 2
+  kindle: 12 > friend 12: next 6
+hero Healer: Menders, life 24, alert 8
+  heal: 12 > own 12: heal 9
+  incense: 2 > team: cure, regen 2 3
+  scalpel: 12 > foe 12: hit 6 drain 3
+hero Skoutatos: Legion, life 28, alert 9
+  spear: 12 > foe 12: hit 5, friends strong 2 2
+  change of guard: 12 > friend 12: trade, me block 7
+  shield wall: 12 > team: hard 2 2
+hero Veil bearer: Bastion, life 34, alert 5
+  cover: 12 > friend 12: guard 2, me block 6
+  stand: 1 > me: taunt 2, answer 6 2
+  shield blow: 12 > foe 12: bash 5
+hero Monk: Ascendants, life 28, alert 6
+  prayer: 2 > me: strong 3 5
+  step down: 2 > foe 12: me forward 1, stun, hit 3
+  staff: 1 > foe 123: pierce 7
+hero Beauty: Thieves, life 22, alert 15
+  snatch: 12 > foe 1234: steal, hit 4
+  quarrel: 2 > foe 1234: infight 8
+  vanish: 1 > me: hide 2, back 1
+hero Kostantis: Rotborn, life 26, alert 7
+  grave touch: 12 > foe 123: hit 4, burn 2 3
+  carry: 12 > friend 12: trade, heal 6
+  undying: 1 > me: save, taunt 2
+hero Maximou: Reedstalkers, life 24, alert 13
+  strike and away: 1 > foe 12: hit 7, me back 1
+  javelins: 12 > foe 1234: hit 3, weak 2 2
+  rush: 2 > foe 12 all: hit 4, me forward 1
+hero Hardrada: Frostborn, life 28, alert 4
+  pommel: 12 > foe 12: stun, hit 2
+  great axe: 1 > foe 12: hit 10, me late 2
+  raven banner: 12 > foe 1234: doom 9 2
+hero Master builder: Devourers, life 27, alert 12
+  sacrifice: 12 > friend 12: strong 3 2, me pay 3
+  hammer: 12 > foe 12: hit 8, me pay 3
+  walled in: 12 > foe 12 all: hit 2 drain 1
+hero Symeon: Growers, life 30, alert 3
+  pillar: 12 > me: root 2, strong 2 3, regen 3 3
+  chain: 12 > foe 1234: root 2, soft 4 2
+  sermon: 12 > foes: hit 3
 
-enemy drummer: Legion, drummer, life 4, alert 8
-  drum: 34 > friends: strong 1 1
-  cymbals: 1234 > foes: weak 1 1
-enemy emir: Legion, commander, life 6, alert 6
-  forward: 1234 > friend 234: pull 1, strong 2 1
-  lance: 12 > foe 12: hit 2
-enemy archer: Legion, shooter, life 4, alert 4
-  arrow: 34 > foe 12: hit 2
-  parting shot: 12 > foe 1: me back 1, hit 2
-enemy ghulam: Legion, sweeper, life 5, alert 3
-  sabre: 12 > foe 1: hit 3
-  sweep: 1 > foe 12 all: hit 2
-enemy camel driver: Legion, pusher, life 5, alert 2
-  charge: 234 > foe 1: me forward 1, hit 2
-  kick: 12 > foe 1: push 1, hit 2
+enemy Reader: Arcanists, reader, life 9, alert 11
+  read aloud: 34 > friends: next 4
+  curse: 1234 > foe 12: hit 3
+enemy Cauldron witch: Arcanists, brewer, life 11, alert 4
+  boil over: 234 > foes: burn 2 2
+  ladle: 12 > foe 1: hit 4
+enemy Evil eye: Arcanists, curser, life 9, alert 13
+  evil eye: 1234 > foe 12: mark 2, weak 1 2
+enemy Star caller: Arcanists, caster, life 10, alert 7
+  falling star: 34 > foe 12: hit 4 marked 9
+  draw down the moon: 12 > me: back 2, next 4
+enemy Whirling witch: Arcanists, mover, life 12, alert 9
+  broom: 12 > foe 12: push 1, strip, hit 3
 
-item stone belt: life 3
-item thorn belt: moved: front hit 1
+enemy Infirmarian: Menders, healer, life 10, alert 5
+  bandage: 34 > friend 1234: heal 4, block 1
+  bitter cup: 12 > me: back 2, heal 3
+enemy Brother in arms: Menders, protector, life 13, alert 12
+  behind my shield: 1234 > friend 234: guard 2, me hard 1 2
+  sword: 12 > foe 12: hit 4
+enemy Mace brother: Menders, striker, life 13, alert 8
+  mace: 12 > foe 12: hit 3, friends heal 2
+enemy Chaplain: Menders, cleanser, life 9, alert 10
+  blessing: 34 > friends: ward 1
+  censer: 1234 > foe 12: strip, hit 3
+enemy Crossbow sergeant: Menders, shooter, life 10, alert 3
+  bolt: 234 > foe 12: pierce 3, soft 1 2
+  behind the pavise: 1 > me: next 2, hard 2 1
+
+enemy Drummer: Legion, drummer, life 10, alert 12
+  drum: 34 > friends: strong 3 1
+  cymbals: 1234 > foes: weak 2 1
+enemy Emir: Legion, commander, life 13, alert 9
+  forward: 1234 > friend 234: pull 1, strong 4 1
+  lance: 12 > foe 12: hit 4
+enemy Archer: Legion, shooter, life 10, alert 6
+  volley sign: 34 > foe 12: hit 3, friends next 2
+  parting shot: 12 > foe 1: me back 2, hit 2, me next 2
+enemy Ghulam: Legion, sweeper, life 12, alert 4
+  sweep: 12 > foes: hit 3
+enemy Camel rider: Legion, charger, life 12, alert 2
+  charge: 234 > foe 1: me forward 1, push 1, hit 3
+  kick: 1 > foe 12: hit 3, me root 1
+
+enemy Shield wall: Bastion, wall, life 14, alert 10
+  behind the shield: 12 > me: taunt 1, block 6
+  edge: 12 > foe 12: hit 3, me block 2
+enemy Spear hedge: Bastion, hedge, life 11, alert 12
+  spears out: 1234 > friend 1234: answer 3 1
+  thrust: 1234 > foe 1: hit 4
+enemy Gatekeeper: Bastion, pusher, life 13, alert 6
+  gate: 12 > foe 1: push 1, weak 2 2
+  stone: 234 > foe 1: hit 5, me block 1, me forward 1
+enemy Armourer: Bastion, armourer, life 10, alert 11
+  mail for all: 34 > friends: block 2
+  hammer: 1234 > foe 12: hit 3
+enemy Preacher: Bastion, silencer, life 10, alert 8
+  bare words: 34 > foe 12: strip, soft 2 2
+  book: 12 > foe 12: hit 2, me hard 2 2
+
+enemy Rung climber: Ascendants, climber, life 13, alert 5
+  climb: 234 > me: forward 1, strong 3 4
+  claws: 1 > foe 12: hit 5
+enemy Chain demon: Ascendants, puller, life 12, alert 7
+  chain: 1234 > foe 12: pull 1, hit 4
+enemy Bow demon: Ascendants, shooter, life 9, alert 4
+  black arrow: 34 > foe 12: hit 3, me strong 1 4
+  flutter up: 12 > me: back 2, strong 1 4
+enemy Tempter: Ascendants, whisperer, life 9, alert 11
+  whisper: 234 > friend 12: strong 2 2, heal 3
+  lie: 1234 > foe 12: weak 2 2
+enemy Winged demon: Ascendants, flier, life 11, alert 9
+  swoop: 1234 > foe 12: hit 4, me hide 2
+
+enemy Shover: Collision, shover, life 14, alert 8
+  belly: 12 > foe 1: push 1, stun
+enemy Pouncer: Collision, pouncer, life 14, alert 5
+  flop: 34 > foe 12: me forward 2, hit 4, root 1
+  fist: 12 > foe 12: hit 4
+enemy Boulder thrower: Collision, thrower, life 13, alert 6
+  boulder: 34 > foe 12: push 1, doom 5 1
+  roll back: 12 > me: back 2, block 4
+enemy Stomper: Collision, stomper, life 13, alert 3
+  stomp: 12 > foes: hit 1, soft 1 2
+  elbow: 1 > foe 12: hit 5
+enemy Host: Collision, swapper, life 15, alert 10
+  my turn: 1234 > friend 1234: trade, strong 2 2
+  slap: 1 > foe 1: hit 4, me back 3, push 1
+
+enemy Mandrakoukos: Thieves, leader, life 13, alert 12
+  mine now: 1234 > foe 12: steal, weak 1 2
+  crutch: 12 > foe 12: hit 4
+enemy Malaganas: Thieves, flatterer, life 11, alert 9
+  sweet talk: 1234 > foe 12: infight 4, push 1
+enemy Malaperdas: Thieves, spoiler, life 11, alert 7
+  foul the food: 34 > foes: burn 1 2, weak 1 1
+  bite: 12 > foe 1: hit 4
+enemy Kolovelonis: Thieves, sneaker, life 9, alert 13
+  through the keyhole: 34 > foe 12: me forward 2, steal, hit 4
+  out again: 12 > me: hide 1, next 3, back 2
+enemy Stravolaimis: Thieves, tripper, life 12, alert 10
+  trip: 1234 > foe 12: hit 3, late 2
+
+enemy Fresh dead: Rotborn, body, life 6, alert 1
+  ankle grip: 1234 > foe 12: root 1, burn 1 2
+enemy Eater: Rotborn, eater, life 13, alert 8
+  eat its own: 1234 > friend 1234: eat 3 3
+  teeth: 12 > foe 12: hit 4
+enemy Grave opener: Rotborn, raiser, life 11, alert 6
+  open a grave: 1234 > me: summon Fresh dead, strong 1 3
+  grave earth: 34 > foe 12: burn 1 3, weak 1 2
+enemy Tympaniaios: Rotborn, burster, life 14, alert 4
+  burst: 12 > foes: burn 2 2, me pay 3
+enemy Night caller: Rotborn, leaper, life 10, alert 11
+  call by name: 1234 > foe 12: hit 3, soft 2 2
+
+enemy First dancer: Reedstalkers, dancer, life 12, alert 14
+  whirl him round: 12 > foe 12: hit 3, weak 2 2, me back 2
+  dance in: 34 > foe 12: me forward 2, weak 2 1
+enemy Dust whirl: Reedstalkers, whirlwind, life 11, alert 12
+  whirlwind: 12 > foes: hit 3, me back 1
+enemy Spring maiden: Reedstalkers, poisoner, life 9, alert 10
+  bad water: 34 > foe 12: burn 3 2, late 1
+  splash: 12 > foe 12: hit 2, me back 3, me heal 2
+enemy Kerchief: Reedstalkers, hider, life 11, alert 15
+  mist: 34 > friends: hide 1
+  slap: 1234 > foe 12: hit 4
+enemy Voice taker: Reedstalkers, silencer, life 10, alert 11
+  take his voice: 1234 > foe 12: strip, weak 3 1
+
+enemy Prince of the Rus: Frostborn, prince, life 14, alert 7
+  wait: 1234 > me: next 4, block 3
+  sword: 12 > foe 12: hit 4
+enemy Boatman: Frostborn, stunner, life 12, alert 9
+  oar: 12 > foe 12: stun, me back 2
+enemy Axeman: Frostborn, cleaver, life 13, alert 2
+  cleave: 12 > foe 12: hit 6, me stun
+enemy Volkhv: Frostborn, frost caller, life 9, alert 11
+  cold: 34 > foes: hit 1, late 1
+  staff: 1234 > foe 1: hit 3
+enemy Spear guard: Frostborn, waiter, life 12, alert 5
+  held spear: 1234 > foe 12: doom 5 2, weak 1 1
+
+enemy Lamia: Devourers, devourer, life 14, alert 6
+  swallow: 12 > foe 12: hit 3 drain 2, me strong 1 3
+  bite her own: 1234 > friend 1234: pay 3, me heal 4, me strong 2 2
+enemy Mormo: Devourers, scarer, life 11, alert 10
+  scare: 1234 > foe 1: push 1, soft 2 2
+enemy Empousa: Devourers, lurer, life 11, alert 9
+  lure: 234 > foe 2: pull 1, hit 2 drain 2
+  bronze leg: 1 > foe 12: hit 5
+enemy Gello: Devourers, giver, life 12, alert 8
+  dark gift: 34 > friend 12: strong 2 2, save, me pay 2
+  wither: 1234 > foe 12: hit 2, weak 1 2, me pay 1
+enemy Akko: Devourers, grabber, life 13, alert 4
+  sack: 12 > foes: hit 2, me pay 2
+
+enemy House snake: Growers, guardian, life 13, alert 10
+  coil: 12 > me: root 2, taunt 2, hard 2 2
+  fang: 1 > foe 12: hit 3, burn 1 2, soft 1 1
+enemy Spring spirit: Growers, waterer, life 10, alert 8
+  well up: 1234 > friends: regen 1 3, strong 1 2
+enemy Tree spirit: Growers, rooter, life 13, alert 5
+  roots: 1234 > foe 12: root 2, hit 3
+enemy Cistern spirit: Growers, drowner, life 11, alert 6
+  drag under: 1234 > foe 12: pull 1, root 1, burn 1 2
+enemy Threshing floor bull: Growers, grower, life 14, alert 3
+  paw the ground: 1234 > me: strong 2 9, heal 2
+  gore: 12 > foe 12: hit 3
+
+item Military belt: life 6
+item Amulet of Solomon: start: ward 1
+item Winged sandals: moved: front hit 2
+item Flint: burning 1
+item Myrrh: healing 2
+item Thorn mail: hurt: other hit 2
+item War drum: kill: friends strong 2 2, strong 2 2
+item Horn: start: friends next 2, next 2
+item Cross of the fallen: friend falls: save, strong 3 9
+item Smelling salts: stunned: next 5, block 4
+item Quicklime: hit: other soft 1 2
+item Honey bread: round: heal 1
+item Chain shirt: armour 1
+item Damascus blade: damage 1
+item Eagle feather: alert 6
+item Sieve: hurt: other late 2
+item Net: hit: other root 1
+item Wineskin: kill: heal 5
+item Silver bell: healed: front weak 2 2
+item Second shield: friend hurt: block 2
+item Shield boss: round: block 1
+item Staff of the road: help: strong 1 2
+item Hook: hit: other pull 1
+item Lead sling: start: foes doom 1 2

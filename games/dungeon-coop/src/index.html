@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Fryktories. SECTION: STYLE, then the scripts: FIGURES (figures.js), PLACES and MAP (places.js), SOUND (sound.js), FIGHT and CAMPAIGN (rules.js), PAGE below. Built by build.py. -->
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Φρυκτωρίες</title>
+<style>
+/* SECTION: STYLE -- sizes are those of a 1600 x 900 stage, which is scaled to the screen */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#4d1119;touch-action:none;font-family:Georgia,'Times New Roman',serif;color:#2b1712}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}
+.screen{position:absolute;inset:0}.place{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}.place>*{position:absolute;left:0;top:0;width:100%;height:100%}
+svg{display:block;overflow:visible}
+button{appearance:none;border:0;background:none;font:inherit;color:inherit;padding:0;position:absolute;touch-action:none;outline:none}
+.key{border-radius:22px;background:#f3e2bd;border:5px solid #2b1712;box-shadow:0 7px 0 #7a4b28,0 12px 16px rgba(30,10,6,.35);color:#5b1720;display:flex;align-items:center;justify-content:center;transition:transform .12s ease-out,filter .2s}
+.key>svg{width:58%;height:58%}
+.key.pressed{transform:translateY(6px)}.key.off{filter:grayscale(.85) brightness(.72);box-shadow:none;transform:translateY(6px)}
+.key.chosen{background:#ffd76a;transform:translateY(-12px)}
+.key.sure{background:#b1262b;color:#fff1cf}
+.key.go{background:#e8742c;color:#fff1cf;border-radius:34px}
+.unit{position:absolute;width:230px;height:276px;left:0;top:0;will-change:transform}
+.unit .body{position:absolute;inset:0;transform-origin:50% 97%;pointer-events:none}.unit.enemy .body{transform:scaleX(-1)}
+.unit .figure{width:230px;height:276px;animation:breathe 2.8s ease-in-out infinite;transform-origin:50% 97%}
+@keyframes breathe{50%{transform:scale(1.012,.985)}}
+.arm{transform-box:view-box;transform-origin:118px 108px}
+.unit .ground{position:absolute;left:15px;top:246px;width:200px;height:36px;border-radius:50%;background:rgba(43,23,18,.32)}
+.unit.turn .ground{background:#ffd76a;box-shadow:0 0 0 6px #e0ac45,0 0 34px 12px rgba(255,215,106,.85)}
+.unit.target .ground{background:#d8413a;box-shadow:0 0 0 6px #fff1cf;animation:beat .8s ease-in-out infinite}.unit.target.friend .ground{background:#69a84f}
+@keyframes beat{50%{transform:scale(1.1,1.2)}}
+.unit.target{cursor:pointer}.unit.dim .body{filter:brightness(.62)}
+.life{position:absolute;left:37px;top:290px;width:156px;height:22px;border-radius:11px;background:#2b1712;border:4px solid #2b1712;overflow:hidden}
+.life i,.life b{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#5fae4a;transition:width .3s ease-out}.enemy .life i{background:#d8413a}
+.life b{background:#fff1cf;animation:blink .7s ease-in-out infinite;transition:none}.life b.up{background:#c9f0a4}@keyframes blink{50%{opacity:.25}}
+.unit .deadly{position:absolute;left:87px;top:-34px;width:56px;height:56px;color:#fff1cf;background:#2b1712;border-radius:50%;padding:9px}
+.states{position:absolute;left:-10px;top:320px;width:250px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.states span{width:36px;height:36px;border-radius:50%;border:3px solid #2b1712;padding:5px;background:#f3e2bd;color:#2b1712}
+.states .good{background:#bfe0a0}.states .bad{background:#eba08f}
+#order{position:absolute;left:0;right:0;top:34px;display:flex;gap:10px;justify-content:center;align-items:center;pointer-events:none}
+#order div{width:66px;height:66px;border-radius:50%;overflow:hidden;border:4px solid #b1262b;background:#e6cf9d}#order div.hero{border-color:#e0ac45;background:#7f9fb8}
+#order div:first-child{width:92px;height:92px;box-shadow:0 0 0 5px #ffd76a}#order svg,.head svg{width:100%;height:100%}#order .enemy svg{transform:scaleX(-1)}
+#hand{position:absolute;left:0;right:0;top:716px;height:150px}
+#hand .key{width:178px;height:138px;flex-direction:column;gap:9px}#hand .key>svg{width:68px;height:68px}
+.ranks{display:flex;gap:5px;align-items:center}.ranks i{width:15px;height:15px;border-radius:50%;border:3px solid #2b1712;background:#cdb88f}.ranks i.from{background:#e8b22c}.ranks i.foe{background:#d8413a}.ranks i.own{background:#5fae4a}.ranks u{width:4px;height:20px;background:#2b1712;border-radius:2px;margin:0 4px}.ranks.all i.foe+i.foe,.ranks.all i.own+i.own{box-shadow:-9px 0 0 -4px #2b1712}
+.head{position:absolute;border-radius:50%;overflow:hidden;background:#7f9fb8;border:5px solid #e0ac45}
+.slot{border-radius:18px;background:rgba(43,23,18,.55);border:4px solid #2b1712;box-shadow:inset 0 5px 10px rgba(0,0,0,.45);color:#7a1f2b;display:flex;align-items:center;justify-content:center;position:absolute}
+.slot.full{background:#f3e2bd;box-shadow:0 5px 0 #7a4b28}.slot>svg{width:62%;height:62%}
+.board{position:absolute;border-radius:34px;background:rgba(243,226,189,.88);border:5px solid #2b1712;box-shadow:0 10px 22px rgba(30,10,6,.35)}.board.lit{background:#ffe9b0;box-shadow:0 0 0 7px #e0ac45,0 10px 26px rgba(30,10,6,.4)}
+.coin{position:absolute;width:30px;height:30px;border-radius:50%;background:#f0c040;border:3.5px solid #7a4b10;box-shadow:inset 0 0 0 3px #ffe08a}
+.small .coin{position:static;width:15px;height:15px;border-width:2px;box-shadow:none;margin:0 -1px}.small{display:flex;justify-content:center;flex-wrap:wrap;width:62px;gap:2px}
+.pips{display:flex;gap:4px}.pips i{width:12px;height:12px;border-radius:50%;border:2.5px solid #2b1712;background:#cdb88f}.pips i.got{background:#e8742c}
+.train{width:78px;height:112px;flex-direction:column;gap:4px;border-radius:18px;border-width:4px}.train>svg{width:36px;height:36px}
+.fx{position:absolute;pointer-events:none}
+.thing{width:240px;height:240px;transition:filter .3s}.thing svg{width:240px;height:240px}.thing:not(.taken){animation:lure 1.8s ease-in-out infinite}@keyframes lure{50%{transform:translateY(-10px)}}
+.door{width:330px;height:430px}.door .hole{position:absolute;left:35px;top:35px;width:260px;height:380px;border-radius:130px 130px 0 0;overflow:hidden;background:#2b1712}.door .place{left:-60px;top:20px;width:640px;height:360px}.door>svg{position:absolute;inset:0;width:330px;height:430px}.door .who{position:absolute;left:85px;top:200px;width:160px;height:192px;transform:scaleX(-1);filter:brightness(.22)}.door .who svg{width:160px;height:192px}
+.fire{position:absolute;width:160px;height:200px}.fire svg{width:160px;height:200px}.fire.next{animation:lure 1.4s ease-in-out infinite;filter:drop-shadow(0 0 16px #ffd76a)}.fire.far{filter:brightness(.6) saturate(.5)}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:burn .7s ease-in-out infinite alternate}@keyframes burn{from{transform:scale(1,.94) skewX(-2deg)}to{transform:scale(.96,1.06) skewX(3deg)}}
+#card{position:absolute;z-index:40;width:560px;padding:24px 30px;font-size:25px;line-height:1.35;pointer-events:none}#card h2{font-size:32px;color:#7a1f2b;margin-bottom:8px}#card p{margin-top:8px}
+#veil{position:absolute;inset:0;background:rgba(20,8,10,.62);z-index:20;pointer-events:none}
+</style></head><body><div id="stage"></div>
+<script>
+'use strict';
+const DATA = /*DATA*/{}, ICONS = /*ICONS*/{}, EFFECTS = /*FX*/{}, WASM = /*WASM*/'';
+// @include figures.js
+// @include places.js
+// @include sound.js
+// @include rules.js
+// @include ../../../tools/particle-effects/fx.js
+// @include page.js
+</script></body></html>

@@ -1,0 +1,97 @@
+# The Greek name of every hero, enemy and item, then of its abilities in the order of tools/units.txt, then the icon of each ability or item (tools/icons/game-icon-pack/no-padding).
+Digenes | Διγενής Ακρίτας | Πέταμα, Άλμα, Τράβηγμα | 3-gear/warrior-gloves-lv3 3-gear/warrior-boots-lv3 2-items/magnet
+Kallinikos | Καλλίνικος | Τσουκάλι φωτιάς, Σίφωνας, Προσάναμμα | 5-food/potion-02 4-nature/fire 6-buildings/torch
+Healer | Ο γιατρός των Αγίων Αναργύρων | Γιατρειά, Θυμίαμα, Νυστέρι | 2-items/medical-kit 4-nature/cloud 3-gear/dagger
+Skoutatos | Ο σκουτάτος | Δόρυ, Αλλαγή φρουράς, Τείχος ασπίδων | 3-gear/spear 8-ui/change 3-gear/shield-03
+Veil bearer | Ο φύλακας του Μαφορίου | Σκέπη, Στάσου μπροστά, Χτύπημα με την ασπίδα | 3-gear/dress 3-gear/shield-02 3-gear/shield
+Monk | Ο μοναχός της Κλίμακας | Προσευχή, Κατέβασμα, Ραβδί | 4-nature/sun 3-gear/warrior-boots-lv4 3-gear/stick
+Beauty | Η Πεντάμορφη που έκλεψε τον Δράκο | Αρπαγή, Καβγάς, Εξαφάνιση | 2-items/key 1-game/heart-break 8-ui/invisible
+Kostantis | Ο Κωσταντής, ο Νεκρός Αδελφός | Άγγιγμα του τάφου, Κουβαλητός, Αθάνατος | 1-game/skull 4-nature/horse 6-buildings/gravestone
+Maximou | Μαξιμού | Χτύπα και φύγε, Ακόντια, Έφοδος | 3-gear/broadsword 3-gear/arrow 3-gear/viking-helmet
+Hardrada | Χαράλδος Χαρντράντα | Λαβή, Μεγάλο τσεκούρι, Λάβαρο του κορακιού | 2-items/hammer-02 2-items/axe 6-buildings/flag-02
+Master builder | Ο πρωτομάστορας της Άρτας | Θυσία, Σφυρί, Στοίχειωμα | 1-game/heart 2-items/hammer 6-buildings/bridge
+Symeon | Συμεών ο Στυλίτης | Στύλος, Αλυσίδα, Κήρυγμα | 6-buildings/tower-03 9-media/link 2-items/bullhorn
+Reader | Η αναγνώστρια της Σολομωνικής | Διάβασμα, Κατάρα
+Cauldron witch | Η μάγισσα του καζανιού | Ξεχείλισμα, Κουτάλα
+Evil eye | Η Βασκανία | Κακό μάτι
+Star caller | Η αστρολόγος | Άστρο που πέφτει, Κατέβασμα του φεγγαριού
+Whirling witch | Η μάγισσα με τη σκούπα | Σκούπα
+Infirmarian | Ο νοσοκόμος | Επίδεσμος, Πικρό φάρμακο
+Brother in arms | Ο αδελφός ιππότης | Πίσω από την ασπίδα μου, Σπαθί
+Mace brother | Ο αδελφός με το κεφαλοθραύστη | Κεφαλοθραύστης
+Chaplain | Ο καπελάνος | Ευλογία, Θυμιατό
+Crossbow sergeant | Ο τζαγρατόρος | Βέλος, Πίσω από το σκουτάρι
+Drummer | Ο τυμπανιστής | Τύμπανο, Κύμβαλα
+Emir | Ο εμίρης | Εμπρός!, Κοντάρι
+Archer | Ο τοξότης | Σύνθημα βολής, Βέλος φεύγοντας
+Ghulam | Ο γουλάμος | Σπαθιά γύρω γύρω
+Camel rider | Ο καμηλιέρης | Επέλαση, Κλοτσιά
+Shield wall | Ο ασπιδοφόρος | Πίσω από την ασπίδα, Κόψη
+Spear hedge | Ο δορυφόρος | Έξω τα δόρατα, Λόγχισμα
+Gatekeeper | Ο φύλακας της πύλης | Πύλη, Πέτρα
+Armourer | Ο αρματοποιός | Αρματωσιά για όλους, Σφυρί
+Preacher | Ο κήρυκας | Γυμνά λόγια, Βιβλίο
+Rung climber | Ο δαίμονας που ανεβαίνει | Σκαρφάλωμα, Νύχια
+Chain demon | Ο δαίμονας με την αλυσίδα | Αλυσίδα
+Bow demon | Ο δαίμονας με το τόξο | Μαύρο βέλος, Φτερούγισμα
+Tempter | Ο πειρασμός | Ψίθυρος, Ψέμα
+Winged demon | Ο φτερωτός δαίμονας | Βουτιά
+Shover | Ο Δράκος Κοιλαράς | Κοιλιά
+Pouncer | Ο Δράκος Πηδηχτής | Πλάκωμα, Γροθιά
+Boulder thrower | Ο Δράκος με τα βράχια | Βράχος, Κατρακύλισμα
+Stomper | Ο Δράκος Ποδάρας | Ποδοβολητό, Αγκωνιά
+Host | Ο Δράκος Νοικοκύρης | Σειρά μου!, Σκαμπίλι
+Mandrakoukos | Μαντρακούκος | Δικό μου!, Δεκανίκι
+Malaganas | Μαλαγάνας | Γλυκόλογα
+Malaperdas | Μαλαπέρδας | Μαγαρισμένο φαΐ, Δαγκωνιά
+Kolovelonis | Κωλοβελόνης | Από την κλειδαρότρυπα, Πάλι έξω
+Stravolaimis | Στραβολαίμης | Τρικλοποδιά
+Fresh dead | Ο νεοθαμμένος | Πιάσιμο απ' τον αστράγαλο
+Eater | Ο βουρκόλακας που τρώει | Τρώει τους δικούς του, Δόντια
+Grave opener | Αυτός που ανοίγει τους τάφους | Ανοίγει τάφο, Χώμα του τάφου
+Tympaniaios | Ο τυμπανιαίος | Σκάσιμο
+Night caller | Αυτός που φωνάζει τη νύχτα | Φωνή με τ' όνομά σου
+First dancer | Η πρώτη του χορού | Στριφογύρισμα, Μπαίνει στον χορό
+Dust whirl | Η ανεμοστρόβιλη | Ανεμοστρόβιλος
+Spring maiden | Η νεράιδα της πηγής | Κακό νερό, Πιτσίλισμα
+Kerchief | Η νεράιδα με το μαντίλι | Ομίχλη, Μπάτσος
+Voice taker | Αυτή που παίρνει τη φωνή | Παίρνει τη φωνή
+Prince of the Rus | Ο Σβιατοσλάβος | Αναμονή, Σπαθί
+Boatman | Ο βαρκάρης των Ρως | Κουπί
+Axeman | Ο τσεκουράς | Τσεκουριά
+Volkhv | Ο ιερέας του Περούν | Παγωνιά, Ραβδί
+Spear guard | Ο δορυφόρος των Ρως | Δόρυ που περιμένει
+Lamia | Η Λάμια | Κατάπιμα, Δαγκώνει τους δικούς της
+Mormo | Η Μορμώ | Τρομάρα
+Empousa | Η Έμπουσα | Κάλεσμα, Χάλκινο πόδι
+Gello | Η Γελλώ | Σκοτεινό δώρο, Μαρασμός
+Akko | Η Ακκώ | Σακί
+House snake | Το φίδι του σπιτιού | Κουλούριασμα, Δόντι
+Spring spirit | Το στοιχειό της πηγής | Ανάβλυσμα
+Tree spirit | Το στοιχειό του δέντρου | Ρίζες
+Cistern spirit | Το στοιχειό της στέρνας | Τράβηγμα στον βυθό
+Threshing floor bull | Ο ταύρος του αλωνιού | Σκάψιμο με την οπλή, Κέρατα
+Military belt | Στρατιωτική ζώνη | | 3-gear/warrior-belt-lv3
+Amulet of Solomon | Φυλαχτό του Σολομώντα | | 3-gear/necklace
+Winged sandals | Φτερωτά σανδάλια | | 3-gear/warrior-boots-lv1
+Flint | Τσακμακόπετρα | | 4-nature/stone
+Myrrh | Μύρο | | 5-food/potion
+Thorn mail | Αγκαθωτός θώρακας | | 3-gear/warrior-chestplate-lv4
+War drum | Τύμπανο του πολέμου | | 5-food/bowl
+Horn | Βούκινο | | 3-gear/horn
+Cross of the fallen | Φλόγα για τον πεσμένο | | 6-buildings/lantern
+Smelling salts | Μυρωδικά άλατα | | 4-nature/flower
+Quicklime | Ασβέστης | | 2-items/bone
+Honey bread | Ψωμί με μέλι | | 5-food/bread
+Chain shirt | Αλυσιδωτός θώρακας | | 3-gear/warrior-chestplate-lv2
+Damascus blade | Δαμασκηνή λεπίδα | | 3-gear/sword
+Eagle feather | Φτερό του αετού | | 10-editing/pen
+Sieve | Κόσκινο | | 2-items/funnel
+Net | Δίχτυ | | 8-ui/grid
+Wineskin | Ασκί με κρασί | | 5-food/wineglass
+Silver bell | Ασημένιο καμπανάκι | | 9-media/notification
+Second shield | Δεύτερη ασπίδα | | 3-gear/shield-02
+Shield boss | Ομφαλός ασπίδας | | 3-gear/shield
+Staff of the road | Ραβδί του δρόμου | | 3-gear/stick
+Hook | Γάντζος | | 2-items/fishhook
+Lead sling | Σφεντόνα με μολύβι | | 7-vehicles/petroleum

@@ -1,10 +1,12 @@
 # dungeon-coop
 
-Room-by-room dungeon game with a party of two heroes on one screen, for one or two humans based on Darkest Dungeon. Greek name: Φρυκτωρίες. Not built: only the design doc and a fight simulator exist.
+Room-by-room dungeon game with a party of two heroes on one screen, for one or two humans based on Darkest Dungeon. Greek name: Φρυκτωρίες. Built and playable from the first fire to the last.
 
 ## How to play
 
-Not built. The design is in `design.md` (Status: draft).
+Tap the next beacon on the map. In the fortress choose two heroes and who stands in front, put items in their slots, and pay coins to learn. Then room after room: fight, take one of three things, choose a door. In the last room tap the wood to light the fire; a new hero comes.
+
+In a fight the lit hero acts: tap an ability, then whom (what they would lose blinks on their life). The dots on an ability: gold = from where, red = which enemies, green = which of ours. The boots change place. For the grown-up: hold a finger on a hero, enemy, ability or item for its name and what it does; hold the lock on the map to open every beacon and hero, or to start over.
 
 ## Files
 
@@ -12,6 +14,17 @@ Not built. The design is in `design.md` (Status: draft).
 |---|---|
 | `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |
 | `unit-design.md` | How heroes, enemy families and items are made |
+| `heroes.md`, `enemies.md`, `items.md` | Everyone and everything: what each ability does, from where, and what it comes from |
+| `dungeon-coop.html` | The built game, one file |
+| `build.py` | Builds it from `src/`, `tools/units.txt`, `src/names.txt`, `art/fx/` and the icons |
+| `src/index.html`, `src/page.js` | The style; the screens, touch and how a fight is shown |
+| `src/rules.js` | The fight for the page, and everything between fights: beacons, rooms, loot, training |
+| `src/figures.js`, `src/places.js`, `src/sound.js` | The drawn characters; the rooms, found things and map; the sounds |
+| `src/names.txt` | Greek names and icons |
+| `src/fight.wasm.txt` | `tools/fight.c` compiled for the page by `tools/make_wasm.py` |
+| `art/fx/` | Effect strips |
+| `tools/campaign.js` | Plays the whole campaign undrawn: how hard each beacon is |
+| `tools/harness.py`, `tools/flows.py` | The game's tests |
 | `corpus/` | What the game is built from: the rank games in searchable lists, the Three Bases library, the setting; start at `corpus/README.md` |
 | `tools/library.py` | Asks the Three Bases library which real cards work together; use it as `corpus/asking-the-library.md` says |
 | `tools/playtest.py` | Plays whole fights by the rules; shows whether a family is a team, what each ability, enemy and item changes, and what is there twice |
@@ -25,6 +38,10 @@ Not built. The design is in `design.md` (Status: draft).
 
 ## Checks
 
+`python3 tools/harness.py flows`: the game played through the screen (the push check runs it).
+
+`node tools/campaign.js`: how hard the beacons are; a sign to look at.
+
 `python3 tools/playtest.py test`: the simulated fight keeps the rules of `design.md`. Run after changing `fight.c` or `playtest.py`; both need gcc.
 
 `python3 tools/playtest.py`: how the heroes do against every family; a sign to look at, not a test that passes or fails.
@@ -33,19 +50,17 @@ Not built. The design is in `design.md` (Status: draft).
 
 ## Now
 
-The rules of the fight, the rules for abilities, the items' rule, the factions with their enemies and heroes, the idea and the name are decided (`design.md`). The libraries are ready (`corpus/README.md`; how full each list is: `python3 tools/check_lists.py --short`). The simulator is ready and grows with the design (`unit-design.md`, "Playtest"). No hero, enemy or item is accepted: those in `tools/units.txt` are trials that break the rule against repeats and are replaced.
+The whole game plays: nine beacons, 12 heroes, 12 families of 5 enemies, 24 items, loot, doors, training, saving. All pictures are drawn in code, all sounds are made in code, and there is no music. The page and the simulator run the same fight (`tools/fight.c`).
 
-The design process (`docs/design-rules.md`) is followed with two differences: the rules part of step 3 was written before step 2; and the heroes and enemies are made and tested by the computer before the owner's review of the whole doc.
+Everything the owner had not decided is marked "new" in `design.md` and waits for him, as do `heroes.md`, `enemies.md` and `items.md`. It is not on the library page.
 
 ## Open
 
-The open questions at the end of `design.md`, in the order they are asked. The item bar's details wait.
+- The owner's review of the rows marked "new" in `design.md`, and of the heroes, enemies and items.
+- The questions under "Prototype must answer", with the child.
+- Music, voice and real sounds: the owner's files.
 
 ## Task list
 
-Read `design.md`, `corpus/README.md`, `unit-design.md` and `corpus/asking.md`; the other corpus files when their subject comes up. Then:
-
-- When he says so, by `unit-design.md`, in one chat and reported once at the end: a hero and a family of 5 for each of the 12 factions, and the items. Keep one list of all abilities and roles made so far, and run `python3 tools/playtest.py same` after each faction.
-- Critical hits in the simulator, before the first hero or enemy: by luck, so each fight is played several times, and the players plan without knowing the luck to come.
-- The other 4 of Lamia's family and the units of the Kallikantzaroi: found in sources, never invented.
-- Fill the other open rows of `design.md`; send the owner a one-screen summary for review.
+- What the owner changes in the review.
+- When he says the game is done: its icon and its line on the library page (`library/README.md`).

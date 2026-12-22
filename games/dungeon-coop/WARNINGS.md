@@ -1,5 +1,7 @@
 # Warnings
 
+- After changing `tools/fight.c` run `python3 tools/make_wasm.py`; the build refuses without it.
+- Numbers live only in `tools/units.txt` (fights) and `src/rules.js` (beacons, coins, training); never write them anywhere else.
 - The rules are in `design.md` part 2, "Core mechanics": read them before proposing anything.
 - Heroes, enemies and items are designed by `unit-design.md`.
 - `corpus/example-cards.md` shows cards that work together; its rows are not heroes or enemies.

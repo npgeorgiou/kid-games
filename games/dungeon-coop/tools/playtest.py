@@ -17,6 +17,7 @@ import builtins, collections, itertools, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__)); UNITS, SOURCE = os.path.join(HERE, 'units.txt'), os.path.join(HERE, 'fight.c')
+CRIT = 8   # critical hits in a hundred
 TEAM, ALONE, RANDOM = 6, 1, 0   # how many actions ahead a player looks
 
 WORDS = '''hero <name>: <faction>, life N, alert N            enemy <name>: <faction>, <its job in the family>, life N, alert N
@@ -32,9 +33,10 @@ Effects, n = how much, t = rounds
   cure (bad states off)   strip (good states off)   steal (good states taken over)   share (gives its own good states)
   push n   pull n   shuffle   forward n   back n   trade (changes places with the friend)
   summon <enemy>   eat n t (a friend falls; its life, and strong n t)   raise n (the last fallen friend, with n life)   pay n (hurts itself, never deadly)
+  pierce n (a hit no armour or block stops)   bash n (a hit, as much harder as I have block)   doom n t (n falls on it at the end of round t)   infight n (it hits its own neighbour)   ward n (the next n hits do nothing)
 Item numbers   life n   alert n   damage n   armour n   burning n   healing n
 Item moments   start (of the fight)   round   moved   hit   hurt   kill   healed   help (used an ability on a friend)   friend hurt   friend falls   stunned'''
-VERBS = 'hit heal burn regen strong next weak hard soft mark stun guard taunt answer root hide block late soon save cure strip steal share push pull shuffle forward back trade summon eat raise pay'.split()
+VERBS = 'hit heal burn regen strong next weak hard soft mark stun guard taunt answer root hide block late soon save cure strip steal share push pull shuffle forward back trade summon eat raise pay pierce bash doom infight ward'.split()
 WHO = {'': 0, 'me': 1, 'friends': 2, 'foes': 3, 'front': 4, 'other': 5}
 ON = {'foe': 0, 'own': 1, 'friend': 2, 'me': 3, 'foes': 4, 'friends': 5, 'team': 6}
 MOMENTS = ['start', 'round', 'moved', 'hit', 'hurt', 'kill', 'healed', 'help', 'friend hurt', 'friend falls', 'stunned', '-']
@@ -52,7 +54,7 @@ def effect(text, kinds, item=False):
     extra = {}
     for k in ('marked', 'drain'):
         if k in w: i = w.index(k); extra[k] = int(w[i + 1]); del w[i:i + 2]
-    need = {'burn': 2, 'regen': 2, 'strong': 2, 'weak': 2, 'hard': 2, 'soft': 2, 'answer': 2, 'eat': 2, 'stun': 0, 'save': 0, 'cure': 0, 'strip': 0, 'steal': 0, 'share': 0, 'shuffle': 0, 'trade': 0}.get(verb, 1)
+    need = {'burn': 2, 'regen': 2, 'strong': 2, 'weak': 2, 'hard': 2, 'soft': 2, 'answer': 2, 'eat': 2, 'doom': 2, 'stun': 0, 'save': 0, 'cure': 0, 'strip': 0, 'steal': 0, 'share': 0, 'shuffle': 0, 'trade': 0}.get(verb, 1)
     if len(w) != need: raise ValueError(f'"{text}": {verb} takes {need} numbers')
     n = [int(x) for x in w] + [0, 0]
     if verb == 'hit': n[1] = extra.get('marked', 0)
@@ -100,7 +102,7 @@ def read(text):
 
 # SECTION: FIGHTS -- jobs for fight.c and what comes back
 class Table:
-    def __init__(self, text):
+    def __init__(self, text, crit=CRIT):
         self.units, self.items = read(text); self.id = {u.name: i for i, u in enumerate(self.units)}; self.item = {n: i for i, n in enumerate(self.items)}
         o = []
         for i, u in enumerate(self.units):
@@ -108,7 +110,7 @@ class Table:
             for a in u.abilities: o.append(' '.join(map(str, [mask(a['start']), ON[a['on'][0]], mask(a['on'][1]) if len(a['on']) > 1 else 15, int('all' in a['on']), len(a['eff'])] + [x for e in a['eff'] for x in e])))
         for n, (stats, hooks, _) in self.items.items():
             o.append(f'I {self.item[n]} ' + ' '.join(map(str, stats)) + ' ' + ' '.join(' '.join(map(str, [len(h)] + [x for e in h for x in e])) for h in hooks))
-        self.head = '\n'.join(o) + '\n'
+        self.head = f'C {crit}\n' + '\n'.join(o) + '\n'
         self.exe = os.path.join(tempfile.gettempdir(), 'dungeon-coop-fight')
         if not os.path.exists(self.exe) or os.path.getmtime(self.exe) < os.path.getmtime(SOURCE): subprocess.run(['gcc', '-O3', '-march=native', '-w', '-o', self.exe, SOURCE], check=True)
     def heroes(self): return [u for u in self.units if u.side == 'hero']
@@ -249,7 +251,7 @@ item I: %s
     ]
     bad = 0
     for what, a, b, c, it, script, want in C:
-        t = Table(T % (a, b, c, it)); out = subprocess.run([t.exe], input=t.head + t.job(('A', 'B'), ('e1', 'e2', 'e3', 'e4'), wear={'A': ['I']}, tell=1, script=script), capture_output=True, text=True).stdout
+        t = Table(T % (a, b, c, it), crit=0); out = subprocess.run([t.exe], input=t.head + t.job(('A', 'B'), ('e1', 'e2', 'e3', 'e4'), wear={'A': ['I']}, tell=1, script=script), capture_output=True, text=True).stdout
         got = out.strip().splitlines()[-2]; got = ' '.join(got[got.index('B:') if got.find('B:') >= 0 and got.find('B:') < (got.find('A:') if got.find('A:') >= 0 else 999) else got.index('A:'):].split())
         if got != want: bad += 1; print(f'FAIL {what}\n  should be {want}\n  is        {got}')
     # a team sees what one alone does not: marking pays only through the friend's later shot

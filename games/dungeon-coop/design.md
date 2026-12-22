@@ -39,18 +39,18 @@ A party of two heroes, played by the human or humans in front of one screen: one
 | Row | Content |
 |---|---|
 | Fantasy | We light the fires again, so the City knows the border still stands. (owner) |
-| Toy | open |
+| Toy | Pushing, pulling and swapping the painted figures and seeing them hop, fall and burn. (new) |
 | Seconds loop | In a round, every character acts once. A hero uses one of its 3 abilities or moves rank. (owner) |
-| Minutes loop | One expedition: room, fight, explore, next room, back to town. Failure and retry: open. (owner) |
-| Days loop | The chain of lit fires grows toward Constantinople. (owner) Heroes are upgraded in town between expeditions; how: open. (owner) |
+| Minutes loop | One expedition: room, fight, explore, next room, back to town. (owner) Both fallen: the same room again at once, or back to town. (new) |
+| Days loop | The chain of lit fires grows toward Constantinople. (owner) Heroes are upgraded in town between expeditions. (owner) Each new fire brings a new hero. (new) |
 | Mechanics | See part 2, core mechanics. |
-| Dynamics | open; found in the prototype. |
-| Kinds of fun | open |
-| Competence | open |
+| Dynamics | Break the enemies' order so that their strong abilities do not reach; keep our own order; choose who falls first. (new) |
+| Kinds of fun | Challenge, fantasy, fellowship, discovery. Not expression, not pastime. (new) |
+| Competence | Before the tap, what each enemy would lose blinks on its life; after it, the chain of fires grows. (new) |
 | Autonomy | Which hero does what in a round, and which 3 items each has in his slots. |
 | Relatedness | Two humans can play the party together, deciding each turn. |
-| Mastery | open |
-| What would kill the fun | open |
+| Mastery | Any pair of the 12 heroes; lit beacons can be played again. (new) |
+| What would kill the fun | Fights that take long; enemies' turns that cannot be followed; a hurt pair that must repeat a fight it cannot win. (new) |
 | Prototype must answer | Whether abilities tied to ranks are understood by the child. Whether three abilities per hero give real choices. Whether a round can be followed. (new) |
 
 ## 2. Full design
@@ -74,33 +74,49 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - The enemies play as a team: at its turn an enemy does what is best for its whole group, counting on what the others can do after it. It is not shown beforehand.
    - Order in a round: every hero and enemy has an Alert, a basic number like health or damage, not one of its abilities. The highest acts first. Equal: the heroes before the enemies; still equal: the one nearer the front of its line.
    - Some abilities change ranks, of their own team (heroes or enemies) or of the opposite one. An ability can combine an action with changing ranks.
-   - Critical hits exist and are luck: a hit may by chance be critical. How often and how much harder: open. Nothing else is left to chance.
+   - Critical hits exist and are luck: a hit may by chance be critical. 8 in a hundred, half as much again (new). Nothing else is left to chance.
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
-   - Monsters leave loot. When a fight ends, the players explore the room. What loot is, what exploring offers, and what loot is used for: open.
-   - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded; how: open.
+   - Monsters leave loot. When a fight ends, the players explore the room. Every fallen enemy leaves a coin. The room then shows three things and the players take one: a chest (an item), a jar (5 coins), a fountain (half of each hero's life), a candle stand (the first hit on each hero in the next fight does nothing). (new)
+   - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded: coins buy a hero more life (3 times) or a stronger ability (each twice). (owner; how: new)
+   - Whoever lost a turn to a stun cannot be stunned until the end of the next round. (new)
+   - Life carries over from room to room. A hero who fell in a won fight stands up with a third of his life. (new)
    - Every hero and enemy is built on one of the 12 Three Bases factions, and its abilities come from what that faction does. One hero and one family of 5 enemies from each faction is the aim. An enemy family is a group with a distinct identity and synergies. (owner)
 4. **Objective and success.** Get through the rooms, light the beacon and go back to town; the whole game: light all nine. (owner)
-5. **Level structure.** An expedition: rooms, then town. Number of rooms and whether the players choose the next room: open.
-6. **Difficulty curve.** open
-7. **Game elements.** Heroes, enemies, ranks, abilities, loot, rooms, town. Their pictures: open.
-8. **Player feedback.** open
-9. **Failure, retry and recovery.** open
-10. **Session length and replayability.** open
-- **Quantities.** No numerals for health, strength, loot or gold, by the rules in `docs/design-rules.md`: open.
-- **Screens, buttons, cues, voice lines, sounds:** open; screens and buttons follow the Byzantine visual style.
+5. **Level structure.** An expedition: rooms, then town. 3 rooms at the first beacons, 5 at the last; between rooms two doors show the place and the shadow of who waits there. The Kallikantzaroi can be met anywhere, the other families from their own beacon on. (new)
+
+   | Beacon | Its enemies | The hero it brings |
+   |---|---|---|
+   | Loulon | Saracen raiders | Maximou |
+   | Argaios | Stoicheia | the Beauty |
+   | Samos | Neraides | Kostantis |
+   | Aigilon | vrykolakes | bearer of the veil |
+   | Mamas | demons of the Ladder | monk |
+   | Kyrizos | ogres | Symeon |
+   | Mokilos | witches, Paulicians | master builder |
+   | St Auxentius | Lamia, the Rus | Hardrada |
+   | Pharos | Hospitallers | |
+
+   The first four heroes: Digenes, the healer, the skoutatos, Kallinikos. (new)
+6. **Difficulty curve.** Each beacon brings one new family (the 7th and 8th two); each lit fire makes enemies a little stronger. By the simulator, good players win about 3 of 4 rooms at the first try all the way. (new)
+7. **Game elements.** Heroes, enemies, ranks, abilities, loot, rooms, town. Pictures drawn in code in the manner of Byzantine wall painting; any can be replaced. (new)
+8. **Player feedback.** The one who acts stands on gold light and swings; each result has its own burst and sound; lives and signs change at once; the order of turns stands on top as heads. (new)
+9. **Failure, retry and recovery.** Both fallen: the same room starts again, both rested, or back to town with all loot. Nothing won is lost. A grown-up can open every beacon. (new)
+10. **Session length and replayability.** An expedition is 3 to 5 fights. Fire by fire is saved. (new)
+- **Quantities.** No numerals for health, strength, loot or gold, by the rules in `docs/design-rules.md`: life is a bar, coins lie in piles of five and bags of ten, lessons are dots, Alert is seen only as the order of heads. (new)
+- **Screens, buttons, cues, voice lines, sounds:** map, town, room (`src/page.js`); no cues or voice lines yet (new); screens and buttons follow the Byzantine visual style.
 
 ## 3. Completeness check
 
-1. First minute: open.
+1. First minute: the first beacon glows; tap it, tap the torch, and the first fight starts with Digenes and the healer.
 2. Actions: each hero uses one of its 3 abilities or moves rank each round; the players explore rooms and upgrade in town. Part 2, core mechanics.
-3. Rules for the result of each action: open per ability.
+3. Rules for the result of each action: `heroes.md`, `enemies.md`, `items.md`, numbers in `tools/units.txt`.
 4. Objective: get through the rooms of an expedition and light its beacon. Part 2, objective.
-5. Interesting decisions: which ability, from which rank, on which enemy rank. Depth: open.
-6. What goes wrong and recovery: open.
-7. Later levels: open.
-8. Success, failure, cause and effect: open.
-9. Why another attempt: upgrades in town. Detail: open.
-10. What to build: open until the rows above are filled.
+5. Interesting decisions: which ability, from which rank, on which enemy rank; which find, which door, which lesson.
+6. What goes wrong and recovery: part 2, failure.
+7. Later levels: part 2, level structure.
+8. Success, failure, cause and effect: part 2, player feedback.
+9. Why another attempt: coins and items are kept, the next hero waits.
+10. What to build: built; the rows marked "new" wait for the owner.
 
 ## 4. Prototype results
 
@@ -108,7 +124,7 @@ None yet.
 
 ## Heroes, enemies and items
 
-None accepted yet; the characters in `tools/units.txt` are only trials. The way they are made: `unit-design.md`.
+All made, none accepted yet: `heroes.md`, `enemies.md`, `items.md`. The way they are made: `unit-design.md`.
 
 Rules for abilities (owner, agreed); 1, 2 and 6 are for a character with more than one:
 1. They do different kinds of things (for example not all heal, not all strike).
@@ -140,7 +156,7 @@ One family of 5 enemies and one hero per faction. Where each comes from: `corpus
 | 11 | Devourers | Lamia and her brood | the master builder of Arta |
 | 12 | Growers | Stoicheia | Symeon the Stylite |
 
-The sources know one Lamia, so the other 4 of her family must be found.
+Lamia's other 4 are found (new): Mormo and Gello, one kin with Lamia in the Suda and the scholia to Theocritus; Empousa, of the same class of beings; Akko, who frightens children in Plutarch.
 
 Units of 7 from the named Kallikantzaroi: Mandrakoukos, Malaganas, Malaperdas, Kolovelonis, Stravolaimis or Kopsomesitis.
 
@@ -148,12 +164,4 @@ Rejected, never offer again (owner): the Apelatai and Philopappous, and for the 
 
 ## Open questions
 
-Asked one at a time, in this order.
-
-1. **Loot:** what else there is, and what it is used for.
-2. **Exploring a room** after a fight: what the players find and choose.
-3. **Town:** how heroes are upgraded.
-4. **The expedition:** how many rooms, and whether the players choose the next one.
-5. **Failure and retry**, within the design rules: failure shows why, retry is immediate, progress is never erased; a parent override if levels unlock.
-6. **Showing health, loot, strength and Alert** without numerals.
-7. **How enemies look.**
+The game is built with an answer to each; the owner confirms or changes them: loot, finds, town, rooms and doors, failure, showing amounts, the look (part 2, marked "new").

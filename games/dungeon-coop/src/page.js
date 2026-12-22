@@ -1,0 +1,208 @@
+'use strict';
+// SECTION: PAGE -- what is on the screen. 1. rules.js decides, this shows. 2. A screen is built whole by its function (showMap, showTown, runRoom). 3. A fight is shown from what fight.c says happened, one happening after the other.
+const stage = document.getElementById('stage'), SPEED = Number(new URLSearchParams(location.hash.slice(1)).get('speed')) || 1, SAVE = 'fryktories', SURE_MS = 6000, HOLD_MS = 550, GATE_MS = 1500;
+const wait = ms => new Promise(r => setTimeout(r, ms / SPEED));
+const el = (cls, html = '', style = {}, tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; for (const k in style) e.style[k] = typeof style[k] === 'number' && /^(left|top|width|height)$/.test(k) ? style[k] + 'px' : style[k]; return e; };
+const icon = name => ICONS[name];
+const at = (left, top, width, height) => ({position: 'absolute', left, top, ...(width ? {width} : {}), ...(height ? {height} : {})});
+const glide = (e, frames, ms, easing = 'cubic-bezier(.35,0,.25,1)') => e.animate(frames, {duration: ms / SPEED, easing}).finished.catch(() => {});
+const effect = (name, x, y, size = 230, ms = 480) => FX.play(screen, EFFECTS[name][0], EFFECTS[name][1], x, y, size, ms / SPEED);
+let screen = null, F = null, C = null, S = null, E = null, chosen = 0, stand = 1, busy = 0;   // screen shown, fight, campaign, save, expedition, beacon and place chosen in town
+const fit = () => { const k = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `translate(${(innerWidth - 1600 * k) / 2}px,${(innerHeight - 900 * k) / 2}px) scale(${k})`; };
+addEventListener('resize', fit); fit();
+const keep = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* no storage: the game still plays */ } };
+const load = () => { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && s.heroes ? {...C.fresh(), ...s} : C.fresh(); } catch (e) { return C.fresh(); } };
+function newScreen(name, html = '') { card(); if (screen) screen.remove(); screen = el('screen ' + name, html); stage.append(screen); glide(screen, [{opacity: .4}, {opacity: 1}], 260); return screen; }
+
+// SECTION: TOUCH -- a tap answers when the finger touches; held longer, it shows the name and what it does (for the grown-up)
+function touch(e, tap, about) {
+  e.addEventListener('pointerdown', ev => { if (!ev.isPrimary || ev.button) return; ev.preventDefault(); fullScreen();
+    if (about) { const t = setTimeout(() => e.isConnected && card(about(), e), HOLD_MS); const end = () => { clearTimeout(t); setTimeout(card, 0); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); }; addEventListener('pointerup', end); addEventListener('pointercancel', end); }
+    if (tap) { e.classList.add('pressed'); setTimeout(() => e.classList.remove('pressed'), 140); tap(ev); } });
+  return e;
+}
+addEventListener('contextmenu', e => e.preventDefault());
+const fullScreen = () => { if (!document.fullscreenElement && !location.hash) document.documentElement.requestFullscreen?.().catch(() => {}); };
+function card(html, by) {
+  document.getElementById('card')?.remove(); if (!html || typeof html !== 'string') return;
+  const c = el('board', html); c.id = 'card'; stage.append(c); const k = stage.getBoundingClientRect().width / 1600, b = by.getBoundingClientRect(), s = stage.getBoundingClientRect(), x = (b.left - s.left) / k + b.width / k / 2;
+  c.style.left = Math.max(30, Math.min(1010, x - 280)) + 'px'; c.style.top = ((b.top - s.top) / k > 430 ? 60 : 480) + 'px';
+}
+const key = (cls, ic, box, tap, about) => { const b = el('key ' + cls, icon(ic), box, 'button'); touch(b, tap && (() => { if (b.classList.contains('off')) return Sound.play('no'); Sound.play('click'); tap(b); }), about); return b; };
+// leaving asks once: the first press turns the button into a tick, the second leaves
+function sureKey(ic, box, act) { let sure = 0; const b = key('', ic, box, () => { if (sure) { clearTimeout(sure); return act(); } b.classList.add('sure'); b.innerHTML = icon('8-ui/tick'); sure = setTimeout(() => { sure = 0; b.classList.remove('sure'); b.innerHTML = icon(ic); }, SURE_MS); }); return b; }
+const soundKey = () => { const face = () => icon(Sound.on ? '9-media/volume' : '9-media/mute'), b = key('', '9-media/volume', at(1482, 36, 82, 82), () => { Sound.on = !Sound.on; b.innerHTML = face(); }); b.innerHTML = face(); return b; };
+
+// SECTION: WORDS -- the grown-up's card, in Greek
+const SAYS = {hit: 'χτυπάει', heal: 'γιατρεύει', burn: 'πονάει στους επόμενους γύρους', regen: 'γιατρεύεται στους επόμενους γύρους', strong: 'χτυπάει πιο δυνατά', next: 'το επόμενο χτύπημά του είναι πολύ δυνατό', weak: 'χτυπάει πιο αδύναμα', hard: 'τα χτυπήματα του κάνουν λιγότερο', soft: 'τα χτυπήματα του κάνουν περισσότερο', mark: 'σημαδεύεται', stun: 'χάνει την επόμενη σειρά του', guard: 'ο φίλος του δέχεται τα χτυπήματα αντί γι’ αυτόν', taunt: 'πρέπει να χτυπήσουν πρώτα αυτόν', answer: 'όποιος τον χτυπά πονάει', root: 'δεν κουνιέται από τη θέση του', hide: 'δεν μπορούν να τον διαλέξουν', block: 'παίρνει ασπίδα', late: 'παίζει τελευταίος', soon: 'παίζει πρώτος', save: 'αντέχει ένα θανατηφόρο χτύπημα', cure: 'φεύγουν τα κακά', strip: 'χάνει τα καλά', steal: 'του παίρνει τα καλά', share: 'δίνει τα καλά του', push: 'πάει πίσω', pull: 'έρχεται μπροστά', forward: 'πάει μπροστά', back: 'πάει πίσω', trade: 'αλλάζουν θέση', summon: 'έρχεται ένας ακόμη', eat: 'τον τρώει και δυναμώνει', pay: 'χάνει λίγη ζωή', pierce: 'χτυπάει μέσα από κάθε ασπίδα', bash: 'χτυπάει, όσο πιο μεγάλη ασπίδα έχει τόσο πιο δυνατά', doom: 'σε λίγο πέφτει βαρύ χτύπημα', infight: 'χτυπάει τον διπλανό του', ward: 'το επόμενο χτύπημα δεν του κάνει τίποτα'};
+const WHOSE = ['', 'ο ίδιος ', 'οι φίλοι: ', 'όλοι οι εχθροί: ', 'ο μπροστινός εχθρός: ', 'ο άλλος: '], WHEN = ['στην αρχή', 'σε κάθε γύρο', 'όταν αλλάζει θέση', 'όταν χτυπά', 'όταν τον χτυπούν', 'όταν ρίχνει εχθρό', 'όταν γιατρεύεται', 'όταν βοηθά τον φίλο', 'όταν χτυπούν τον φίλο', 'όταν πέφτει ο φίλος', 'όταν χάνει τη σειρά του'], MORE = ['ζωή', 'εγρήγορση', 'δύναμη', 'θώρακας', 'φωτιά', 'γιατρειά'];
+const say = e => WHOSE[e[0]] + SAYS[VERBS[e[1]]] + (e[3] && VERBS[e[1]] === 'hit' ? ' (τον σημαδεμένο πιο πολύ)' : '') + (e[4] ? ' και γιατρεύεται' : '');
+const aboutAbility = a => `<p><b>${a.greek}</b> ${ranks(a, a.side)}${a.effects.map(say).join(', ')}</p>`;
+const aboutUnit = u => `<h2>${u.greek}</h2>` + u.abilities.map(a => aboutAbility({...a, side: u.side})).join('');
+const aboutItem = i => `<h2>${i.greek}</h2><p>` + [...i.stats.map((n, k) => n ? 'περισσότερη ' + MORE[k] : ''), ...i.hooks.map((h, k) => h.length ? WHEN[k] + ': ' + h.map(say).join(', ') : '')].filter(Boolean).join('<br>') + '</p>';
+// from where it works and whom it reaches, as places in the two lines
+function ranks(a, side = 'hero') {
+  const on = ON[a.on], foe = on === 'foe' || on === 'foes', dots = (n, mask, cls, turn) => { let s = Array.from({length: n}, (_, i) => `<i class="${mask >> i & 1 ? cls : ''}"></i>`); if (turn) s.reverse(); return s.join(''); }, hero = side === 'hero';
+  const own = dots(hero ? 2 : 4, a.from, 'from', hero), reach = on === 'me' ? '' : dots(foe === hero ? 4 : 2, on === 'foe' || on === 'own' || on === 'friend' ? a.reach : 15, foe ? 'foe' : 'own', foe !== hero);
+  const many = a.all || ['foes', 'friends', 'team'].includes(on) ? ' all' : '';
+  return `<span class="ranks${many}">${hero || !foe ? own + (reach && '<u></u>') + reach : reach + '<u></u>' + own}</span>`;
+}
+
+// SECTION: COINS -- shown as coins: piles of five, a bag for every ten
+const BAG = `<svg width="44" height="54" viewBox="-32 -24 62 84">${HELD.sack()}<circle cx="0" cy="26" r="11" fill="#f0c040" stroke="${INK}" stroke-width="3"/></svg>`;
+function purse(n, box) { const p = el('purse', '', {position: 'absolute', ...box}); let x = 0; for (let i = 0; i < Math.floor(n / 10); i++, x += i >= 6 ? 22 : 40) p.append(el('', BAG, {position: 'absolute', left: x, top: 0})); if (n >= 10) x += 12; for (let i = 0; i < n % 10; i++) p.append(el('coin', '', at(x + (i > 4 ? 36 : 0), 26 - (i % 5) * 9))); return p; }
+
+// SECTION: MAP -- the chain of fires; a tap on a tower opens the town to prepare for it
+function showMap(lighting) {
+  newScreen('map', chainMap()); E = null; const lit = lighting ? lighting.from : S.lit, towers = [];
+  FIRES.forEach((p, i) => { const open = i <= Math.max(S.lit, S.open), t = el('fire' + (i === lit && !lighting ? ' next' : open || lighting ? '' : ' far'), fireTower(i < lit), at(p[0] - 80, p[1] - 150), 'button'); t.dataset.beacon = i;
+    touch(t, () => { if (busy || !open) return Sound.play('no'); Sound.play('click'); chosen = i; showTown(); }, () => `<h2>${BEACONS[i].name}</h2>`); towers.push(t); screen.append(t); });
+  screen.append(soundKey(), grownUp());
+  screen.append(sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => { location.href = '../../index.html'; }));
+  return towers;
+}
+// the grown-up's corner: held for a while it opens every beacon and hero, or starts over
+function grownUp() {
+  const b = el('key', icon('8-ui/lock'), {...at(1482, 772, 82, 82), opacity: .55}, 'button'); let t = 0;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); t = setTimeout(() => { const v = el('', '', {}); v.id = 'veil'; v.style.pointerEvents = 'auto'; const p = el('board', '', {...at(520, 300, 560, 260), zIndex: 21});
+    p.append(key('', '8-ui/unlock', at(50, 65, 130, 130), () => { S.open = 8; S.heroes = DATA.units.filter(u => u.side === 'hero').map(u => u.name); keep(); showMap(); }), sureKey('8-ui/restore', at(215, 65, 130, 130), () => { S = C.fresh(); keep(); showMap(); }), key('', '8-ui/cross', at(380, 65, 130, 130), () => showMap())); screen.append(v, p); }, GATE_MS / SPEED); });
+  for (const n of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(n, () => clearTimeout(t));
+  return b;
+}
+async function lightChain(from, hero) {   // the new fire answers the ones before it, then the hero it brings comes in
+  busy = 1; const towers = showMap({from}); await wait(500);
+  for (let i = from ? from - 1 : 0; i <= from; i++) { const [x, y] = FIRES[i]; if (i === from) { towers[i].innerHTML = fireTower(true); Sound.play('fire'); effect('fire', x, y - 90, 260, 700); await glide(towers[i], [{transform: 'scale(1)'}, {transform: 'scale(1.25)'}, {transform: 'scale(1)'}], 700); } else await glide(towers[i], [{transform: 'scale(1)'}, {transform: 'scale(1.12)'}, {transform: 'scale(1)'}], 350); }
+  if (from === 8) { for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) { effect('crit', FIRES[i][0], FIRES[i][1] - 130, 240, 600); Sound.play('coin'); await wait(150); } Sound.play('won'); }
+  if (hero) { const v = el(''); v.id = 'veil'; const u = el('', figure(hero), {...at(600, 180, 400, 480), zIndex: 21}); screen.append(v, u); Sound.play('won'); effect('crit', 800, 430, 620, 800); await glide(u, [{transform: 'translateX(-500px)', opacity: 0}, {transform: 'none', opacity: 1}], 700); await wait(1500); await glide(u, [{transform: 'none', opacity: 1}, {transform: 'translate(-560px,260px) scale(.2)', opacity: .4}], 600); }
+  busy = 0; showMap();
+}
+
+// SECTION: TOWN -- the fortress Loulon: who goes, in which place, what he carries, what he learns
+const kindOf = h => DATA.units[C.kind(h)];
+function showTown() {
+  newScreen('town', place('tower')); screen.append(el('', '', {...at(0, 0, 1600, 900), background: 'rgba(77,17,25,.28)'}));
+  const redo = () => { keep(); const old = screen; screen = el('screen town'); fill(); old.replaceWith(screen); }, back = screen.innerHTML;
+  const fill = () => { if (!screen.innerHTML) screen.innerHTML = back;
+    screen.append(key('', '8-ui/arrow-left-03', at(36, 36, 82, 82), () => showMap()), soundKey());
+    [1, 0].forEach((i, col) => { const h = S.party[i], u = kindOf(h), t = C.levels(S, h), x = 150 + col * 350, b = el('board' + (stand === i ? ' lit' : ''), '', at(x, 40, 330, 640)); b.dataset.stand = i;
+      const pic = el('', figure(h), at(45, 12, 240, 288), 'button'); touch(pic, () => { Sound.play('click'); stand = i; redo(); }, () => aboutUnit(u)); b.append(pic);
+      ['life', 0, 1, 2].forEach((w, k) => { const p = C.price(S, h, w), n = w === 'life' ? t.life : t.ability[w], most = w === 'life' ? MOST.life : MOST.ability;
+        const kb = key('train' + (p && S.coins >= p ? '' : ' off'), w === 'life' ? '1-game/health' : u.abilities[w].icon, at(1 + k * 80, 322), () => { stand = i; C.train(S, h, w); Sound.play('good'); redo(); effect('strong', x + 40 + k * 80, 420, 190); }, () => w === 'life' ? '<h2>Περισσότερη ζωή</h2>' : aboutAbility({...u.abilities[w], side: 'hero'}));
+        kb.dataset.train = w; kb.innerHTML += `<span class="pips">${Array.from({length: most}, (_, q) => `<i class="${q < n ? 'got' : ''}"></i>`).join('')}</span>` + (p ? `<span class="small">${'<span class="coin"></span>'.repeat(p)}</span>` : ''); b.append(kb); });
+      for (let k = 0; k < SLOTS; k++) { const it = (S.worn[h] || [])[k], q = el('slot' + (it != null ? ' full' : ''), it != null ? icon(DATA.items[it].icon) : '', at(18 + k * 100, 500, 88, 88), 'button'); q.dataset.slot = k; touch(q, () => { stand = i; if (it != null) { C.bare(S, h, k); Sound.play('click'); } redo(); }, it != null && (() => aboutItem(DATA.items[it]))); b.append(q); }
+      screen.append(b); });
+    screen.append(key('', '8-ui/change', at(445, 596, 90, 72), () => { S.party.reverse(); stand = 1 - stand; redo(); }));
+    const roster = el('board', '', at(880, 130, 684, 250)); DATA.units.filter(u => u.side === 'hero').forEach((u, n) => { const have = S.heroes.includes(u.name), b = el('head', portrait(u.name), {...at(20 + n % 6 * 108, 16 + Math.floor(n / 6) * 110, 98, 98), ...(have ? {} : {filter: 'brightness(.12)', borderColor: '#2b1712'}), ...(S.party.includes(u.name) ? {boxShadow: '0 0 0 6px #e8742c'} : {})}, 'button'); b.dataset.hero = u.name;
+      touch(b, () => { if (!have) return Sound.play('no'); Sound.play('click'); const o = S.party.indexOf(u.name); if (o === 1 - stand) S.party.reverse(); else S.party[stand] = u.name; redo(); }, have && (() => aboutUnit(u))); roster.append(b); }); screen.append(roster);
+    const shelf = el('board', '', at(880, 396, 684, 284)); for (let n = 0; n < 24; n++) { const i = S.items[n], by = i == null ? null : Object.keys(S.worn).find(h => S.worn[h].includes(i)), b = el('slot' + (i != null && !by ? ' full' : ''), i != null ? icon(DATA.items[i].icon) : '', {...at(17 + n % 8 * 82, 14 + Math.floor(n / 8) * 86, 76, 78), ...(by ? {opacity: .45} : {})}, 'button'); if (i != null) { b.dataset.item = i;
+      touch(b, () => { const h = S.party[stand], w = S.worn[h] || [], free = [0, 1, 2].find(k => w[k] == null); if (free == null || by === h) return Sound.play('no'); C.wear(S, h, free, i); Sound.play('click'); redo(); }, () => aboutItem(DATA.items[i])); } shelf.append(b); } screen.append(shelf);
+    screen.append(el('board', '', at(150, 716, 560, 104)), purse(S.coins, at(180, 740)), el('fire', fireTower(chosen < S.lit), {...at(1050, 662), transform: 'scale(.85)', pointerEvents: 'none'}));
+    screen.append(key('go', '6-buildings/torch', at(1230, 706, 334, 130), () => { E = C.setOut(S, chosen); runRoom(); })); };
+  fill();
+}
+
+// SECTION: ROOM -- fight, then find something, then the next door
+const FEET = 338, HEROES_AT = [395, 160], ENEMIES_AT = [680, 900, 1120, 1340], spot = (side, r) => (side ? ENEMIES_AT : HEROES_AT)[r];
+let units = new Map(), kinds = [];
+const uid = (side, id) => side + ':' + id, unitAt = (side, r) => [...units.values()].find(u => u.side === side && u.rank === r);
+function addUnit(side, id, kind, r) {
+  const name = DATA.units[kind].name, e = el('unit ' + (side ? 'enemy' : 'hero'), `<div class="ground"></div><div class="body">${figure(name)}</div><div class="life"><i></i></div><div class="states"></div>`, {transform: `translate(${spot(side, r)}px,${FEET}px)`});
+  const u = {side, id, kind, name, rank: r, e, body: e.querySelector('.body'), bar: e.querySelector('.life i'), states: e.querySelector('.states'), arm: e.querySelector('.arm')}; e.dataset.unit = name; e.dataset.rank = r + 1;
+  touch(e, () => u.tap && u.tap(), () => aboutUnit(DATA.units[kind])); units.set(uid(side, id), u); screen.append(e); return u;
+}
+const setLife = (u, life) => { u.life = life; u.bar.style.width = 100 * life / u.max + '%'; };
+const place2 = (u, r) => { u.rank = r; u.e.dataset.rank = r + 1; u.e.style.transform = `translate(${spot(u.side, r)}px,${FEET}px)`; };
+const SIGNS = {burn: ['4-nature/fire'], regen: ['1-game/health', 1], strong: ['4-nature/bear', 1], weak: ['4-nature/mouse'], hard: ['3-gear/warrior-chestplate-lv3', 1], soft: ['1-game/heart-break'], mark: ['6-buildings/target'], guard: ['8-ui/friends', 1], taunt: ['2-items/bullhorn', 1], answer: ['4-nature/cactus', 1], root: ['7-vehicles/anchor'], hide: ['8-ui/invisible', 1], late: ['9-media/clock'], soon: ['4-nature/rabbit', 1], stun: ['4-nature/star'], next: ['4-nature/lightning', 1], block: ['3-gear/shield', 1], save: ['1-game/heart', 1], ward: ['2-items/umbrella', 1], doom: ['4-nature/meteor']};
+function sync(state) {   // everything as the fight says it stands now
+  const seen = new Set();
+  for (const side of state.sides) for (const x of side) { const k = uid(x.side, x.id); seen.add(k); const u = units.get(k) || addUnit(x.side, x.id, x.kind, x.rank); u.max = x.max; setLife(u, x.life); if (u.rank !== x.rank) place2(u, x.rank);
+    const on = [...['stun', 'next', 'block', 'save', 'ward', 'doom'].filter(n => x[n] > 0), ...Object.keys(x.states)], html = on.map(n => `<span class="${SIGNS[n][1] ? 'good' : 'bad'}" data-sign="${n}">${icon(SIGNS[n][0])}</span>`).join(''); if (u.html !== html) u.states.innerHTML = u.html = html; }
+  for (const [k, u] of units) if (!seen.has(k)) { u.e.remove(); units.delete(k); }
+  const o = document.getElementById('order'); if (o) o.innerHTML = F.order().map(x => { const u = units.get(uid(x.side, x.id)); return u ? `<div class="${x.side ? 'enemy' : 'hero'}">${portrait(u.name)}</div>` : ''; }).join('');
+}
+const SHOWN = {burn: ['fire', 'burn'], regen: ['heal', 'good'], strong: ['strong', 'good'], next: ['strong', 'good'], weak: ['weak', 'bad'], hard: ['shield', 'good'], soft: ['weak', 'bad'], mark: ['stun', 'bad'], stun: ['stun', 'stun'], guard: ['shield', 'good'], taunt: ['strong', 'good'], answer: ['shield', 'good'], root: ['drop', 'bad'], hide: ['swirl', 'good'], block: ['shield', 'good'], late: ['swirl', 'bad'], soon: ['swirl', 'good'], save: ['heal', 'good'], cure: ['heal', 'heal'], strip: ['weak', 'bad'], steal: ['dark', 'bad'], share: ['strong', 'good'], doom: ['dark', 'bad'], ward: ['shield', 'good']};
+const middle = u => [spot(u.side, u.rank) + 115, FEET + 150];
+async function tell(list, by) {   // what happened, in order; the same thing to several at once is shown nearly together
+  for (let i = 0; i < list.length; i++) { const h = list[i], u = units.get(uid(h.side, h.id)), next = list[i + 1], together = next && next.what === h.what && next.id !== h.id; let pause = 0;
+    if (h.what === 'round') { Sound.play('round'); glide(screen.querySelector('.place'), [{filter: 'brightness(1)'}, {filter: 'brightness(1.5)'}, {filter: 'brightness(1)'}], 420); await wait(260); continue; }
+    if (h.what === 'new') { const n = addUnit(h.side, h.id, h.a, [...units.values()].filter(x => x.side === h.side).length); n.max = h.b; setLife(n, h.b); Sound.play('step'); effect('gone', ...middle(n)); await glide(n.body, [{translate: '0 160px', opacity: 0}, {translate: '0 0', opacity: 1}], 420); continue; }
+    if (!u) continue; const [x, y] = middle(u);
+    if (h.what === 'hit') { Sound.play(['blocked', 'hit', 'crit'][h.a]); effect(h.a === 2 ? 'crit' : h.a ? 'hit' : 'shield', x, y, h.a === 2 ? 330 : 230, h.a === 2 ? 560 : 420); if (h.a) glide(u.body, [{translate: '0'}, {translate: (h.side ? 26 : -26) * h.a + 'px 0'}, {translate: '-8px 0'}, {translate: '0'}], 300); pause = next && next.what === 'lose' ? 20 : together ? 90 : 240; }
+    else if (h.what === 'lose') { setLife(u, h.a); glide(u.e.querySelector('.life'), [{scale: 1}, {scale: 1.2}, {scale: 1}], 240); pause = next && next.what === 'hit' ? 110 : 260; }
+    else if (h.what === 'heal') { Sound.play('heal'); effect('heal', x, y); setLife(u, h.a); pause = together ? 110 : 330; }
+    else if (h.what === 'state') { const v = VERBS[h.a]; if (SHOWN[v]) { Sound.play(SHOWN[v][1]); effect(SHOWN[v][0], x, y - 20, 240, 460); } else Sound.play('no'); pause = together ? 90 : 300; }
+    else if (h.what === 'item') { const it = DATA.items[C.heroes(S, E)[h.id].items[h.a]], b = el('slot full', icon(it.icon), {...at(x - 40, FEET - 70, 80, 80), zIndex: 6}); screen.append(b); glide(b, [{transform: 'translateY(30px) scale(.4)', opacity: 0}, {transform: 'scale(1.15)', opacity: 1, offset: .3}, {transform: 'scale(1)', opacity: 1, offset: .8}, {transform: 'translateY(-20px)', opacity: 0}], 760).then(() => b.remove()); pause = 180; }
+    else if (h.what === 'saved') { Sound.play('heal'); setLife(u, h.a); effect('crit', x, y, 320, 600); pause = 380; }
+    else if (h.what === 'stunned') { Sound.play('stun'); effect('stun', x, y - 80, 200, 600); await glide(u.body, [{rotate: '0deg'}, {rotate: '7deg'}, {rotate: '-7deg'}, {rotate: '0deg'}], 620); }
+    else if (h.what === 'swap') { const v = units.get(uid(h.side, h.a)), a = u.rank, b = v.rank, X = spot(h.side, a), Y = spot(h.side, b); Sound.play('step'); place2(u, b); place2(v, a);
+      const hop = (n, p, q, up) => glide(n.e, [{transform: `translate(${p}px,${FEET}px)`}, {transform: `translate(${(p + q) / 2}px,${FEET - up}px)`}, {transform: `translate(${q}px,${FEET}px)`}], 380); await Promise.all([hop(u, X, Y, 70), hop(v, Y, X, 14)]); }
+    else if (h.what === 'fall') { Sound.play('fall'); await glide(u.body, [{rotate: '0deg', opacity: 1}, {rotate: (h.side ? 1 : -1) * 82 + 'deg', opacity: 1, offset: .6}, {rotate: (h.side ? 1 : -1) * 84 + 'deg', opacity: 0}], 620); u.e.remove(); units.delete(uid(h.side, h.id)); if (h.side && E) { E.fallen++; coinFrom(x, FEET + 220); }
+      const later = [...units.values()].filter(n => n.side === h.side && n.rank > u.rank); await Promise.all(later.map(n => { const p = spot(n.side, n.rank); place2(n, n.rank - 1); return glide(n.e, [{transform: `translate(${p}px,${FEET}px)`}, {transform: n.e.style.transform}], 280); })); }
+    if (pause) await wait(pause); }
+}
+async function coinFrom(x, y) { const n = purseCount++, c = el('coin', '', {...at(x, y), zIndex: 8}); screen.append(c); await wait(180); await glide(c, [{transform: 'none'}, {transform: `translate(${(1330 - x) / 2}px,${-y / 2 - 200}px)`}, {transform: `translate(${1330 - x}px,${60 - y}px)`}], 620); c.remove(); Sound.play('coin'); showPurse(n + 1); }
+let purseCount = 0; const showPurse = n => { screen.querySelector('.purse')?.remove(); screen.append(purse(n, at(1130, 48))); };
+async function strikeWith(u, a) {   // the one who acts steps out and swings, or lifts his arm for his own side
+  const foe = ON[a.on] === 'foe' || ON[a.on] === 'foes', s = u.side ? -1 : 1; Sound.play('swing');
+  glide(u.body, foe ? [{translate: '0'}, {translate: -14 * s + 'px 0', offset: .25}, {translate: 62 * s + 'px 0', offset: .5}, {translate: '0'}] : [{translate: '0'}, {translate: '0 -22px'}, {translate: '0'}], 520);
+  if (u.arm) glide(u.arm, foe ? [{transform: 'rotate(0)'}, {transform: 'rotate(-58deg)', offset: .3}, {transform: 'rotate(48deg)', offset: .52}, {transform: 'rotate(0)'}] : [{transform: 'rotate(0)'}, {transform: 'rotate(-50deg)', offset: .5}, {transform: 'rotate(0)'}], 520); await wait(foe ? 250 : 200);
+}
+function targetsOf(t, o) {   // whom one possible action touches
+  if (o.ab === -1) return [unitAt(t.side, o.to)]; const a = DATA.units[unitAt(t.side, t.rank).kind].abilities[o.ab], on = ON[a.on], side = on === 'foe' || on === 'foes' ? 1 - t.side : t.side, line = [...units.values()].filter(u => u.side === side);
+  if (on === 'me') return [unitAt(t.side, t.rank)]; if (on === 'foes' || on === 'team') return line; if (on === 'friends') return line.filter(u => u.rank !== t.rank);
+  return a.all ? line.filter(u => a.reach >> u.rank & 1 && !(on === 'friend' && u.rank === t.rank)) : [unitAt(side, o.to)];
+}
+function choose(t) {   // a hero's turn: press an ability (or the boots), then whom
+  return new Promise(done => {
+    const me = unitAt(0, t.rank), all = F.options(0, t.rank), hand = el(''); hand.id = 'hand'; screen.append(hand); let picked = null;
+    const clear = () => { for (const u of units.values()) { u.tap = null; u.e.classList.remove('target', 'friend', 'dim'); u.e.querySelectorAll('.life b,.deadly').forEach(x => x.remove()); } hand.querySelectorAll('.chosen').forEach(x => x.classList.remove('chosen')); };
+    const act = o => { clear(); hand.remove(); done(o); };
+    const pick = (ab, b) => { const os = all.filter(o => o.ab === ab); if (picked === ab && os.length === 1) return act(os[0]); clear(); picked = ab; b.classList.add('chosen'); for (const u of units.values()) u.e.classList.add('dim'); me.e.classList.remove('dim');
+      for (const o of os) { const then = F.would(0, t.rank, o); for (const u of targetsOf(t, o)) { u.e.classList.remove('dim'); u.e.classList.add('target'); if (!u.side) u.e.classList.add('friend'); u.tap = () => { Sound.play('click'); act(o); };
+        const x = then.sides[u.side].find(v => v.id === u.id), life = x ? x.life : 0; if (life !== u.life) { const g = el(life > u.life ? 'up' : '', '', {left: 100 * Math.min(life, u.life) / u.max + '%', width: 100 * Math.abs(life - u.life) / u.max + '%'}, 'b'); u.e.querySelector('.life').append(g); } if (!x) u.e.append(el('deadly', icon('1-game/skull'))); } } };
+    const h = S.party[me.id], hero = DATA.units[me.kind]; hand.append(el('head', portrait(me.name), at(160, 10, 118, 118)));
+    hero.abilities.forEach((a, i) => { const b = key(all.some(o => o.ab === i) ? '' : 'off', a.icon, at(306 + i * 196, 0), () => pick(i, b), () => aboutAbility({...a, side: 'hero'})); b.dataset.ability = i; b.innerHTML += ranks(a); hand.append(b); });
+    const m = key(all.some(o => o.ab === -1) ? '' : 'off', '3-gear/warrior-boots-lv2', {...at(894, 0), width: 138}, () => pick(-1, m), () => '<h2>Αλλάζει θέση</h2>'); m.dataset.ability = 'move'; hand.append(m);
+    for (let k = 0; k < SLOTS; k++) { const it = (S.worn[h] || [])[k], q = el('slot' + (it != null ? ' full' : ''), it != null ? icon(DATA.items[it].icon) : '', at(1100 + k * 104, 24, 90, 90)); if (it != null) touch(q, null, () => aboutItem(DATA.items[it])); hand.append(q); }
+    glide(hand, [{transform: 'translateY(60px)', opacity: 0}, {transform: 'none', opacity: 1}], 200);
+  });
+}
+async function fight(mine) {   // true when it is won; null when the screen was left
+  const gone = () => screen !== mine; E.fallen = 0; F.begin(C.heroes(S, E), E.enemies, C.units(S, E.beacon), 1 + Math.floor(Math.random() * 1e6)); sync(F.state()); purseCount = S.coins; showPurse(S.coins);
+  await Promise.all([...units.values()].map(u => glide(u.body, [{translate: `${u.side ? -300 : -300}px 0`, opacity: 0}, {translate: '0', opacity: 1}], 500))); await tell(F.happened()); sync(F.state());
+  for (;;) { const t = F.next(); await tell(F.happened()); if (gone()) return null; sync(F.state()); if (!t) break;
+    const u = unitAt(t.side, t.rank); u.e.classList.add('turn'); let o; if (t.side) { await wait(420); o = F.think(1, t.rank); } else { const all = F.options(0, t.rank); o = all[0].ab === -2 ? all[0] : await choose(t); } if (gone()) return null;
+    if (o.ab >= 0) await strikeWith(u, DATA.units[u.kind].abilities[o.ab]); F.play(t.side, t.rank, o); await tell(F.happened()); if (gone()) return null; u.e.classList.remove('turn'); sync(F.state()); await wait(160); }
+  return F.state().sides[1].length === 0;
+}
+const once = (list, about) => new Promise(done => list.forEach(([e, v]) => { let used = 0; touch(e, () => { if (!used++) { list.forEach(([x]) => x.style.pointerEvents = 'none'); done(v); } }, about && (() => about(v))); }));
+async function runRoom() {
+  const mine = newScreen('room', place(E.room.place)); units = new Map(); const o = el(''); o.id = 'order'; screen.append(o, soundKey(), sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => showMap()));
+  const won = await fight(mine); if (won === null) return; if (!won) return lost();
+  o.innerHTML = ''; const st = F.state(), lives = [0, 0]; st.sides[0].forEach(u => { lives[u.id] = u.life; }); C.won(S, E, lives, E.fallen); keep(); Sound.play('won'); standUp(); await wait(700); if (screen !== mine) return;
+  if (C.isLast(E)) return lightHere(mine);
+  const names = C.finds(S), things = names.map((n, i) => { const b = el('thing', find(n), at(650 + i * 290, 396), 'button'); b.dataset.find = n; screen.append(b); glide(b, [{opacity: 0, translate: '0 60px'}, {opacity: 1, translate: '0'}], 350); return b; });
+  const got = await once(things.map((b, i) => [b, names[i]])); if (screen !== mine) return; await takeFind(got, things[names.indexOf(got)], things); if (screen !== mine) return;
+  things.forEach(b => glide(b, [{opacity: 1}, {opacity: 0}], 250).then(() => b.remove())); await wait(260);
+  const rooms = C.doors(E), doors = rooms.map((r, i) => { const b = el('door', `<div class="hole">${place(r.place)}</div><svg viewBox="0 0 330 430">${Pa('M17 424 L17 165 A148 148 0 0 1 313 165 L313 424 L277 424 L277 166 A112 112 0 0 0 53 166 L53 424 Z', '#b98452', 5)}${[0, 1, 2, 3, 4, 5, 6].map(k => { const a = Math.PI * (1 + k / 6); return Pa(`M${165 + 112 * Math.cos(a)} ${166 + 112 * Math.sin(a)} L${165 + 148 * Math.cos(a)} ${165 + 148 * Math.sin(a)}`, 'none', 4); }).join('')}</svg><div class="who">${figure(DATA.units[C.group(r.faction)[0]].name)}</div>`, at(rooms.length > 1 ? 700 + i * 400 : 900, 214), 'button'); b.dataset.door = i; screen.append(b); glide(b, [{opacity: 0, transform: 'translateX(80px)'}, {opacity: 1, transform: 'none'}], 350); return b; });
+  const next = await once(doors.map((b, i) => [b, rooms[i]])); if (screen !== mine) return; Sound.play('open'); C.enter(E, next); const X = 900;
+  await Promise.all([...units.values()].map(u => glide(u.e, [{transform: u.e.style.transform}, {transform: `translate(${X}px,${FEET}px) scale(.8)`}], 700, 'ease-in'))); if (screen === mine) runRoom();
+}
+function standUp() { S.party.forEach((h, i) => { let u = units.get(uid(0, i)); if (!u) { const r = [...units.values()].filter(x => !x.side).length; u = addUnit(0, i, C.kind(h), r); u.max = C.fullLife(S, h); effect('heal', ...middle(u)); } setLife(u, E.life[i]); u.states.innerHTML = u.html = ''; }); }
+async function takeFind(name, box, things) {
+  things.forEach(b => b === box ? b.classList.add('taken') : b.style.filter = 'brightness(.5)'); Sound.play('open'); const got = C.take(S, E, name); keep(); box.innerHTML = find(name, true); const x = parseFloat(box.style.left) + 120, y = 500; await glide(box, [{scale: 1}, {scale: 1.15}, {scale: 1}], 300);
+  if (got.coins) { for (let i = 0; i < got.coins; i++) { coinFrom(x, y); await wait(130); } await wait(700); }
+  else if (got.item != null) { const it = el('slot full', icon(DATA.items[got.item].icon), {...at(x - 75, 300, 150, 150), zIndex: 9}); it.dataset.found = got.item; screen.append(it); effect('crit', x, 375, 380, 700); Sound.play('won'); await glide(it, [{transform: 'translateY(150px) scale(.3)'}, {transform: 'scale(1.1)', offset: .4}, {transform: 'scale(1)'}], 800); await wait(500); await glide(it, [{transform: 'none'}, {transform: `translate(${330 - x}px,170px) scale(.3)`}], 520); it.remove(); }
+  else for (const u of units.values()) { effect(name === 'candle' ? 'shield' : 'heal', ...middle(u)); Sound.play('heal'); setLife(u, E.life[u.id]); if (name === 'candle') u.states.innerHTML = u.html = `<span class="good" data-sign="ward">${icon(SIGNS.ward[0])}</span>`; await wait(320); }
+}
+async function lightHere(mine) {   // the last room: a tap on the wood lights the fire
+  const b = el('thing', '', {...at(1290, 330, 220, 290)}, 'button'); b.dataset.light = 1; screen.append(b); const ring = el('unit target friend', '<div class="ground"></div>', {transform: `translate(1285px,${FEET}px)`, pointerEvents: 'none'}); screen.append(ring); await once([[b, 1]]); if (screen !== mine) return; ring.remove();
+  Sound.play('fire'); screen.querySelector('.place').outerHTML = place('beacon', true); effect('fire', 1400, 330, 460, 900); for (const u of units.values()) glide(u.body, [{translate: '0'}, {translate: '0 -46px'}, {translate: '0'}, {translate: '0 -46px'}, {translate: '0'}], 900); await wait(1500); if (screen !== mine) return;
+  const b0 = E.beacon, r = C.light(S, E); keep(); if (r.first) lightChain(b0, r.hero); else showMap();
+}
+function lost() {   // both have fallen: the same room again at once, or back to the town with what was won
+  Sound.play('lost'); const v = el(''); v.id = 'veil'; const p = el('board', '', {...at(480, 230, 640, 420), zIndex: 21}); S.party.forEach((h, i) => p.append(el('', figure(h), {...at(150 + i * 170, 10, 170, 204), transform: 'rotate(-82deg)', filter: 'saturate(.5)'}))); S.coins += E.fallen * COINS.fallen; keep();
+  p.append(key('go', '8-ui/rotate-left', at(70, 236, 240, 140), () => { C.again(S, E); runRoom(); }), key('', '6-buildings/house', at(340, 236, 240, 140), () => { chosen = E.beacon; showTown(); })); p.lastChild.dataset.go = 'town'; screen.append(v, p); glide(p, [{transform: 'translateY(60px)', opacity: 0}, {transform: 'none', opacity: 1}], 350);
+}
+
+WebAssembly.instantiate(Uint8Array.from(atob(WASM), c => c.charCodeAt(0))).then(({instance}) => { F = makeFight(DATA, instance); C = makeCampaign(DATA); S = load(); showMap(); });
