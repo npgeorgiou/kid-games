@@ -249,7 +249,7 @@ def everything():
 def save(f, what, why):   # each step is its own commit, which proves the order; what came after it in an earlier round falls away
     was = approved(f); ps = [f'design/{f}/{w}' for w in what.split()]
     for later in STEPS[max(STEPS.index(w) for w in what.split() if w in STEPS) + 1:]:
-        if os.path.exists(path(f, later)): os.remove(path(f, later)); ps.append(f'design/{f}/{later}')
+        if os.path.exists(path(f, later)): os.remove(path(f, later)); ps += [f'design/{f}/{later}'] * bool(git('ls-files', '--', f'design/{f}/{later}').strip())
     if was or 'ok.txt' in what: write(P.UNITS, game_list()); ps.append('tools/units.txt')
     git('add', '-A', '--', *ps)
     if git('diff', '--cached', '--name-only', '--', *ps).strip(): git('commit', '-q', '-m', f'dungeon-coop design, {f}: {why}', '--', *ps)
