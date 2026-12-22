@@ -1,4 +1,4 @@
-# Menders: Healer and his enemies
+# Menders: Healer and the enemies
 
 Heroes win 74.1% against this family, 85.5% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
@@ -6,13 +6,13 @@ Heroes win 74.1% against this family, 85.5% when its enemies do not work togethe
 
 Any friend, any enemies: wins 92.3%.
 
-- **Bandage and Balm** `*_ | ____` Self or a friend: heals 8, heals 4 a round for 2 rounds. Without it he wins 88.3%.
+- **Bandage and Balm** `*_ | ____` Self or a friend: heals 8, heals 4 a round for 2 rounds. Without it: 88.3%.
   - Made of: Musketeer / Patch Up (Black Reliquary), 34 > ally:1234: heals a friend, and again next turn
   - Card: Kindly Tavernkeeper (runeterra)
-- **Cautery** `** | **__` One enemy: 4 damage, heals self 2, 2 damage a round for 2 rounds. Without it he wins 68.4%.
+- **Cautery** `** | **__` One enemy: 4 damage, heals self 2, 2 damage a round for 2 rounds. Without it: 68.4%.
   - Made of: Flagellant / Exsanguinate (Black Reliquary), 12 > enemy:12: only when the user is badly hurt: hit and bleed, heals the user a lot; user then heals less and is slower. Left out, later: a healer who acts late comes too late to heal
   - Card: Braum (runeterra)
-- **Incense** `** | ____` A friend: hits for +4 for 2 rounds, acts first for 2 rounds. Without it he wins 86.9%.
+- **Incense** `** | ____` A friend: hits for +4 for 2 rounds, acts first for 2 rounds. Without it: 86.9%.
   - Made of: Plague Doctor / Emboldening Vapours (Darkest Dungeon), 1234 > ally:1234: Makes a friend hit harder and act sooner for the whole battle
   - Card: Minah Swiftfoot (runeterra)
 
