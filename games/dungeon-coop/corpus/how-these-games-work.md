@@ -13,9 +13,9 @@ Only games whose fights are two lines of ranks. Card and grid games are in the T
 | Black Reliquary | 4 ranks a side | Each once a round, by speed | Darkest Dungeon with other heroes, enemies and states |
 | Iratus | 4 ranks a side | Each once a round | Watchers that hit whoever moves; aiming at a rank; stances broken by a push |
 | Legend of Keepers | 3 places a side: front, middle, back | By speed | Every monster has a passive that serves the one in front or behind it |
-| Circus Electrique | CIRCUS |
-| WARSAW | WARSAW |
-| Vambrace: Cold Soul | VAMBRACE |
+| Circus Electrique | 4 places a side | One action each a round, by initiative; one may wait | Most skills work only from some places; a performer whose morale is gone leaves; using an item costs no action |
+| WARSAW | 4 ranks deep, each with 2 rows | Sides alternate, as many actions as fighters; the same one may act again | Hitting across the rows is stronger; stamina and ammunition |
+| Vambrace: Cold Soul | 4 ranks a side | One action each, by awareness; equal: the one nearer the front | Three reaches: near works from ranks 1-2 on 1-2 and hits harder; middle from anywhere on 1-2; far from anywhere on anyone |
 
 ## 2. A fight
 

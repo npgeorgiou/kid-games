@@ -31,6 +31,7 @@ def faults(path):
         if len(r['does'].split()) > 45: bad(f'does has {len(r["does"].split())} words')
         if re.search(r'\{\{|\[\[|<br|&nbsp;|\]\]', l): bad('web page code left in')
         tags = [] if r['tags'] == '-' else r['tags'].split()
+        if tags and r['does'] == '?': bad('tags for a thing nobody knows')
         if set(tags) - TAGS: bad(f'unknown tags {" ".join(sorted(set(tags) - TAGS))}')
         if not tags and r['kind'] in ('ability', 'passive', 'effect', 'item') and r['does'] != '?': bad('no tag')
         if r['kind'] == 'ability' and r['who'] == '-': bad('an ability without its character')
