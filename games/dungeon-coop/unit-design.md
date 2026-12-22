@@ -40,11 +40,11 @@ Each faction has 5 enemies. Before the first of a faction: one sentence on how t
 
 1. **Its place among the enemies.** Fill its row in `enemies.md` (this folder): its faction; the problem it sets; its home place; two different ways to beat it, by different heroes. Refused when another enemy, of any faction, sets the same problem from the same home. Then read the faction's rows together: does each do something the others of its faction do not, and does each make another of them better?
 2. **Feeling.** One sentence: what it feels like to face it. The owner approves the row and the sentence. Stop and wait.
-3. **Cards.** Three real cards played together ("Cards", below).
-4. **Three abilities,** all used on its turn, no passives.
-   - The owner's rules: they do different kinds of things; they help each other; one may depend on a condition.
-   - One of them is its problem. One helps the enemies beside it or uses what they did.
-   - Each is written with its places both ways: FROM (which of 1 to 4) and TO (hero place 1, 2 or both, or which friend places). From every place it has something to do.
+3. **Cards.** One real card for each ability, played together ("Cards", below).
+4. **One, two or at most three abilities,** all used on its turn, no passives (owner).
+   - The owner's rules: with more than one, they do different kinds of things and help each other; one may depend on a condition.
+   - One of them is its problem. If it has another, one helps the enemies beside it or uses what they did.
+   - Each is written with its places both ways: FROM (which of 1 to 4) and TO (hero place 1, 2 or both, or which friend places). Where none of its abilities works, it moves.
    - Its places: a push swaps two enemies, and a death moves those behind it forward. Say what it can still do then.
    - Its Alert: early or late, and why its abilities want that.
 5. **Clean design,** all 8 questions.
@@ -75,7 +75,7 @@ Items are the passives. One item does one thing, and it may touch any part of a 
 
 Ask the library as `corpus/asking-the-library.md` says; groups already looked at are in `corpus/example-cards.md`. Never an ability from the head: one without a card is said to be Claude's. A card that works by itself ("when I am moved, I hit") becomes an item, or a used ability with a condition ("hit; harder if I was moved this round"), or is dropped.
 
-Faction, for heroes and enemies: the one of the 12 whose parts (`corpus/cards-in-our-words.md`, section 5) hold at least two of the abilities. If none does, keep the good group, name the nearest faction and tell the owner that it does not fit.
+Faction, for heroes and enemies: the one of the 12 whose parts (`corpus/cards-in-our-words.md`, section 5) hold at least two of the abilities (the only one, when an enemy has one). If none does, keep the good group, name the nearest faction and tell the owner that it does not fit.
 
 ## Clean design
 
@@ -85,8 +85,8 @@ Each is answered yes, in writing, or the step it fails is done again:
 2. Is each ability one act with at most one condition?
 3. Can the child see it happen, without reading or counting: who does it, to whom, what changed?
 4. Is no ability a bigger copy of another one of its own?
-5. Take one ability away: do the other two lose something?
-6. Do its three abilities differ in FROM or TO places, and is there a moment for each when it is the best of the three, and a moment when it is not?
+5. With more than one: take one ability away: do the others lose something?
+6. With more than one: do its abilities differ in FROM or TO places, and is there a moment for each when it is the best of them, and a moment when it is not?
 7. Is every effect it uses in `effects.md`? That list holds each effect once: its name, what is seen, how long it lasts (counted in the order of Alert). A new effect is added only when no listed one can serve, with the reason.
 8. Is anything left that could go without being missed? Then it goes.
 

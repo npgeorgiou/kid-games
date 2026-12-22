@@ -7,7 +7,7 @@ Proven = the library has a line from card A to card B (A does what B needs) and 
 | Step | Question | Command (`python3 tools/library.py ...`) | You get |
 |---|---|---|---|
 | 1 | What do I want it to do? | `proven` | The words to ask with |
-| 2 | Which groups of three do it? | `threes <concept or faction> ...` | Three real cards in a chain, played together: one character's 3 abilities |
+| 2 | Which groups of three do it? | `threes <concept or faction> ...` | Three real cards in a chain, played together: a hero's 3 abilities, or an enemy's when it has 3 |
 | 3 | No good three? Which pairs? | `pairs <concept> <concept>` | Set-up and pay-off, with the reason |
 | 4 | What goes with this card? | `around "<card>"` | What it sets off and what sets it off: the missing third ability, or the other hero |
 | 5 | Which ideas hold in many games? | `ideas [word]` | Reasons two cards work together, most games first |

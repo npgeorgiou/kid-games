@@ -43,7 +43,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
 | Relatedness | Two humans can play the party together, deciding each turn. |
 | Mastery | open |
 | What would kill the fun | open |
-| Prototype must answer | Whether abilities tied to ranks are understood by the child. Whether three abilities per character give real choices. Whether a round can be followed. (new) |
+| Prototype must answer | Whether abilities tied to ranks are understood by the child. Whether three abilities per hero give real choices. Whether a round can be followed. (new) |
 
 ## 2. Full design
 
@@ -57,19 +57,19 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - In every round every character acts once, friendly and enemy. Nothing lets anyone act twice in a round; some abilities take a turn or a part of it away (stun, disable and the like), and enemies use them on the heroes in full: enemies are capable adversaries.
    - A fight is lost when both heroes have fallen.
    - A group of 4 enemies is all of one faction.
-   - Every character has 3 abilities, enemies too, all used on its turn. No character has passives.
+   - A hero has 3 abilities; an enemy has 1, 2 or at most 3 (owner). All are used on their turn. No character has passives.
    - Items are the passives. They raise a hero's basic numbers, such as damage, or give extra properties ("being moved makes you hit"), and they play with every part of a battle. Each hero wears 3; items stay with the hero and are put on and taken off freely in town.
    - Characters stand in ranks, which are line positions, 1 being the front: 2 on the heroes' side, 4 on the enemies' side, and a fight starts with all 4 enemy places filled. Every ability, of heroes and enemies, is tied to ranks both ways, as in Darkest Dungeon: FROM which ranks it can be used, and TO which ranks it reaches (of the other side, or of its own when it helps).
    - On its turn a hero or an enemy either uses an ability or moves to any rank of its side; moving takes the turn. An enemy moves to improve its position.
    - Moving into a taken place swaps the two who stand there.
    - When someone falls, those behind step forward by themselves.
    - What an enemy does is decided at its turn, from its group's strategy and the situation then. It is not shown beforehand.
-   - Order in a round: every hero and enemy has an Alert, a basic number like health or damage, not one of its 3 abilities. The highest acts first. Equal: the heroes before the enemies; still equal: the one nearer the front of its line.
+   - Order in a round: every hero and enemy has an Alert, a basic number like health or damage, not one of its abilities. The highest acts first. Equal: the heroes before the enemies; still equal: the one nearer the front of its line.
    - Some abilities change ranks, of their own team (heroes or enemies) or of the opposite one. An ability can combine an action with changing ranks.
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
    - Monsters leave loot. When a fight ends, the players explore the room. What loot is, what exploring offers, and what loot is used for: open.
    - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded; how: open.
-   - Every hero and enemy is built on one of the 12 Three Bases factions and has 3 abilities from what that faction does. One hero and one family of 5 enemies from each faction is the aim. (owner)
+   - Every hero and enemy is built on one of the 12 Three Bases factions, and its abilities come from what that faction does. One hero and one family of 5 enemies from each faction is the aim. (owner)
 4. **Objective and success.** Get through the rooms and back to town. (owner)
 5. **Level structure.** An expedition: rooms, then town. Number of rooms and whether the players choose the next room: open.
 6. **Difficulty curve.** open
@@ -101,8 +101,8 @@ None yet.
 
 None yet, and their design has not started. The way they are made: `unit-design.md`.
 
-Rules for the 3 abilities of a character (owner):
-1. The 3 abilities do different kinds of things (for example not all heal, not all strike).
+Rules for the abilities of a character (owner); 1 and 2 are for a character with more than one:
+1. They do different kinds of things (for example not all heal, not all strike).
 2. They help each other: one feeds another, or makes it worth more.
 3. An ability may depend on a condition (the party, the ranks, who was healed or hit this round), not only work the same every time.
 
