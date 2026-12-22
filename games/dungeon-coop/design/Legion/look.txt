@@ -856,3 +856,15 @@ dd2 Crusader / Tenacity (Banneret) 1234>a1234*: gives all friends block. Better:
 dd2 Crusader / Wanderer passive: default path, no changes; more candles (upgrade money) at the second inn
 (27 in all, games dd2: name one, as dd2:Crusader)
 
+$ show br:Crusader
+br Crusader character: front fighter who judges, stuns and stands firm, with a heal and a stress heal; after a critical hit more armour | life 66; speed 2; damage 12-24; dodge 5; crit 4%; armour 0; stun resist 40%; move resist 40%; blight resist 30%; bleed resist 30%; disease resist 30%; debuff resist 30%; death blow resist 87%; trap 10%; moves 1 forward, 1 back
+br Crusader / Smite 12>e12: hit; more on unholy and on expiated targets | accuracy 85; crit +2%; vs unholy +25% damage; vs expiated +15%
+br Crusader / Zealous Accusation 12>e123: weaker hit, judges the target (expiate) and lowers its armour | damage -50%; accuracy 90; -20% armour (100% base); cooldown 2
+br Crusader / Stunning Blow 12>e12: weaker hit that stuns (loses its next turn) | damage -50%; accuracy 90; crit +1%; stun 100% base
+br Crusader / Bulwark of Faith 12>self: marks the user, more armour for the whole battle, raises light; calms the other religious heroes | once per battle; +20% armour; torch +24; heals 4 stress
+br Crusader / Battle Heal 1234>a1234: heals a friend, more the more stress the friend has | heal 6; +25% healing per 25 stress, up to 100
+br Crusader / Holy Lance 34>e234: hit, moves the user forward 1; more on unholy and on expiated targets | accuracy 85; crit +6%; vs unholy +25% damage; vs expiated +15%
+br Crusader / Inspiring Cry 1234>a1234: heals a friend a little, calms, raises light | heal 2; heals 5 stress; torch +5
+br Crusader / Riposte 1234>e1234: the hit back: weak hit, stronger in bright light | damage -60%; accuracy 80; torch above 50: +15% damage
+br Crusader / Critical bonus passive: after a critical hit the user has more armour | +15% armour
+
