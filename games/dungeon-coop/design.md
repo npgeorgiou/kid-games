@@ -118,19 +118,19 @@ One family of 5 enemies and one hero per faction. Where each comes from: `corpus
 | 4 | Bastion | Paulicians of Tephrike | bearer of the veil of the Theotokos |
 | 5 | Ascendants | demons of the Ladder | monk on the Ladder |
 | 6 | Collision | man-shaped ogres (drakoi) | Digenes Akritas with his club |
-| 7 | Thieves | open | open |
+| 7 | Thieves | Kallikantzaroi | open |
 | 8 | Rotborn | vrykolakes, the undecayed dead | Kostantis, the Dead Brother |
-| 9 | Reedstalkers | Kallikantzaroi | Maximou, on foot |
+| 9 | Reedstalkers | Neraides | Maximou, on foot |
 | 10 | Frostborn | the Rus of Sviatoslav | Harald Hardrada |
 | 11 | Devourers | Lamia and her brood | the master builder of Arta |
 | 12 | Growers | Stoicheia | Symeon the Stylite |
 
 The sources know one Lamia, so the other 4 of her family must be found.
 
-Proposal for 7, waiting for the owner: the Kallikantzaroi move here from 9, with their named ones as the 5 units (Mandrakoukos, Malaganas, Malaperdas, Kolovelonis, Stravolaimis or Kopsomesitis). Hero: 7 Kallo, the girl at the mill; 8 Spanos, the beardless one.
-If they move, 9 needs enemies: A Neraides; B Turkish horse archers.
+Units of 7 from the named Kallikantzaroi: Mandrakoukos, Malaganas, Malaperdas, Kolovelonis, Stravolaimis or Kopsomesitis.
+Options for the hero of 7, never from antiquity (owner): 8 Spanos, the beardless one; 9 the Momogeros; 10 the Beauty who robbed the drakos; 11 the priest with the holy water of Epiphany.
 
-Rejected, never offer again (owner): the Apelatai and Philopappous, and for the Thieves anything from the akritic songs, the Telonia, Iconoclasts, sorcerers with lead idols, Neraides, train of Charos, Blues and Greens, Crusaders of 1204, relic thieves, Catalans, spies, tax collectors, the disguised man of the Castle, Theophilos, the silk monk, Symeon the Fool, Karagiozis, the Good Thief, the palace court, the Antichrist and his false prophets, the eight evil thoughts, the animals of the Byzantine tales, the demons of Psellos, Aesop, Kassiani, Theodora, Nasreddin Hodja, the Honoured Donkey and Poor Prodromos; Telonia as Arcanists; as Menders the Gelloudes, demons dressed as saints, the Gorgona, the mother of the Dead Brother and Irene (Menders heal and protect); the nine dead brothers (only their death is known); the serpent of the spring and the widow's child as Ascendants; Nereids and Maximou as Collision; Kallikantzaroi as Frostborn; Kyr Vorias and the cold months; ogres, the giant Crab, Strigla, Strigla's brother and the man who wagered with Charos as Devourers. Invented by Claude, so out: the exorcist, the gravedigger, the nurse who gives her strength, the camel hospital that cuts limbs.
+Rejected, never offer again (owner): the Apelatai and Philopappous, and for the Thieves anything from the akritic songs, the Telonia, Iconoclasts, sorcerers with lead idols, Neraides, train of Charos, Blues and Greens, Crusaders of 1204, relic thieves, Catalans, spies, tax collectors, the disguised man of the Castle, Theophilos, the silk monk, Symeon the Fool, Karagiozis, the Good Thief, the palace court, the Antichrist and his false prophets, the eight evil thoughts, the animals of the Byzantine tales, the demons of Psellos, Aesop, Kallo, Kassiani, Theodora, Nasreddin Hodja, the Honoured Donkey and Poor Prodromos; Telonia as Arcanists; as Menders the Gelloudes, demons dressed as saints, the Gorgona, the mother of the Dead Brother and Irene (Menders heal and protect); the nine dead brothers (only their death is known); the serpent of the spring and the widow's child as Ascendants; Nereids and Maximou as Collision; Kallikantzaroi as Frostborn; Kyr Vorias and the cold months; ogres, the giant Crab, Strigla, Strigla's brother and the man who wagered with Charos as Devourers. Invented by Claude, so out: the exorcist, the gravedigger, the nurse who gives her strength, the camel hospital that cuts limbs.
 
 ## Open questions
 

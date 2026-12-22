@@ -120,6 +120,9 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - Named Kallikantzaroi: Mandrakoukos, their chief; Malaganas, who tricks children out of their sweets; Malaperdas, who dirties the food as it cooks; Kolovelonis, Stravolaimis, Kopsomesitis (names only). They come in by chimneys and cracks, foul grain and food, put out fires. [92, search]
 - Kallo at the mill (also Malamo, Maro): the goblins want to eat her at midnight; she sends them for a dress, a coat, a comb, one thing after another, until dawn drives them off, and goes home with it all. Her greedy sister tries it and is scratched. [93, search]
 - Spanos, the beardless one, a man of folk tales; in a Cypriot one he faces forty drakoi and frightens them by digging a ditch from their river. [94, search]
+- Momogeroi, also Rogatsia: in the twelve days men in the hides of wolves and goats, with swords, go singing through the lanes and fight a mock war. [95, search]
+- The Beauty and the Drakos, Greek tale: a younger brother gets out of the tree he is tied to by talking a shepherd into his place and takes the sheep; famous for tricks, he is sent by the king to steal the drakos's flying horse. [96, search]
+- At Epiphany the priest blesses the waters and the Kallikantzaroi go back under the earth. [97, search]
 - Aesop, a slave from Phrygia, ugly and at first without speech, outwits his master the philosopher Xanthos and wins his freedom; the monk Planudes wrote his Life again about 1300. [86, search]
 - Theodora, daughter of a bear-keeper of the Hippodrome, actress and mime, then empress; stood firm in the Nika riot; had spies in the city. [87, search]
 - Nasreddin Hodja, trickster and wise man, 13th century, Akshehir in Seljuk Anatolia; the Greeks tell his stories too. [88, search]
@@ -226,3 +229,6 @@ Mostly written down later than the period, by travellers and folklorists of the 
 92. tovima.gr 24-12-2025, Kalikantzaroi; parapolitika.gr 290169 (names)
 93. Wikipedia, Kallo and the Goblins; acikders.ankara.edu.tr 135092
 94. ibby-europe.org/node/81, Spanos and the forty dragons
+95. e-ptolemeos.gr, Kalikantzari customs
+96. Wikipedia, How the Dragon Was Tricked (von Hahn 1864)
+97. thyrathen.substack.com, Thar be Goblins 1
