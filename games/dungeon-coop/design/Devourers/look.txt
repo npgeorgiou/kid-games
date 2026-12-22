@@ -586,3 +586,21 @@ ir Dwarven Warrior / Ability 1 123>e12: hit | damage 100%
 ir Dwarven Warrior / Ability 2 1>e123: spends all his armour and magic armour in one hit; the more armour, the stronger | damage 150% of armour + magic armour
 ir Dwarven Warrior / Shields Up 1234>self: gets tougher for the whole battle; moves the user forward 2 | armour +6; magic armour +6
 
+$ show dd:Hellion
+dd Hellion character: Front fighter who reaches every rank and makes enemies bleed; the strongest moves leave this hero weaker and slower. | life 26; speed 4; damage 6-12; dodge 10; armour 0; critical 5%; resist stun 40, poison 40, bleeding 40, weakening 30, moving 40, disease 30
+dd Hellion / Wicked Hack 12>e12: Hits | damage +0%; aim 85; critical 4%
+dd Hellion / Iron Swan 1>e4: Hits the last rank from the first | damage +0%; aim 85; critical 5%
+dd Hellion / Barbaric YAWP! 12>e12*: Stuns all in ranks 1 and 2 (lose their next turn); then the user hits weaker and acts later | aim 95; stun (110%); -20% damage; -3 speed; (3 rounds); 3 uses a battle
+dd Hellion / If It Bleeds 123>e23: Hits, makes the target bleed | damage -35%; aim 85; critical 0%; bleed (100%); 2 a round for 3 rounds
+dd Hellion / Breakthrough 234>e123*: Weak hit on all in ranks 1 to 3; moves the user forward 1, who then hits weaker and acts later | damage -50%; aim 85; critical -1%; forward 1; -10% damage; -1 speed; (3 rounds)
+dd Hellion / Adrenaline Rush 1234>self: Heals the user a little, cures poison and bleeding; the user aims better and hits harder | heal 1; +5 aim; +20% damage; (4 rounds)
+dd Hellion / Bleed Out 1>e1: Strong hit, makes the target bleed; then the user hits weaker and acts later | damage +20%; aim 85; critical 6%; bleed (100%); 3 a round for 3 rounds; -20% damage; -3 speed; (3 rounds)
+dd Hellion / Encourage ->a1234: At camp: calms a friend | costs 2 rest points; fear -15
+dd Hellion / Wound Care ->a1234: At camp: heals a friend, cures poison and bleeding | costs 2 rest points; heal 15%
+dd Hellion / Pep Talk ->a1234: At camp: makes a friend harder to frighten | costs 2 rest points; fear taken -15%, 4 battles
+dd Hellion / Battle Trance ->self: At camp: the user hits harder in rank 1 and weaker in any other | costs 3 rest points; damage +25% or -25%, 4 battles
+dd Hellion / Reject the Gods ->a1234+self*: At camp: calms the user a lot, frightens all friends, religious ones more | costs 2 rest points; user fear -30; friends +7, religious +15
+dd Hellion / Sharpen Spear ->self: At camp: the user lands more critical hits | costs 3 rest points; critical +10%, 4 battles
+dd Hellion / Revel ->a1234+self*: At camp: calms the whole group, which is then harder to frighten but aims worse and acts later | costs 3 rest points; fear -20; aim -5; speed -2; fear taken -10%; 4 battles
+dd Hellion / Critical hit bonus passive: After an own critical hit: hits harder against bleeding enemies | +33% damage vs Bleeding; 3 rounds
+
