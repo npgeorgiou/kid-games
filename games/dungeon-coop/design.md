@@ -117,22 +117,25 @@ Chosen (owner):
 | 1 | Arcanists | witches with the Solomoniki | Kallinikos with the Greek fire |
 | 2 | Menders | Knights Hospitaller | healer of the Agioi Anargyroi |
 | 3 | Legion | Saracen raiders | Greek foot soldier (skoutatos) |
+| 4 | Bastion | Paulicians of Tephrike | bearer of the veil of the Theotokos |
+| 6 | Collision | man-shaped ogres (drakoi) | Digenes Akritas with his club |
 | 8 | Rotborn | vrykolakes, the undecayed dead | Kostantis, the Dead Brother |
+| 9 | Reedstalkers | Kallikantzaroi | open |
+| 10 | Frostborn | the Rus of Sviatoslav | Harald Hardrada |
+| 11 | Devourers | Lamia and her brood (1) | the master builder of Arta |
 
-Still open. All options stand until the owner picks or rejects them. Digenes Akritas and the Kallikantzaroi must be in the game, in whichever faction (owner).
+Still open. All options stand until the owner picks or rejects them.
 
 | # | Faction | Enemies | Hero |
 |---|---|---|---|
-| 4 | Bastion | A Paulicians of Tephrike; C the iron riders (cataphracts); D Telonia, the toll takers; E the golden machines of the Magnaura | X door-keeper of the underground city; Y the Fair Maiden of the Castle; Z bearer of the Mandylion; W bearer of the veil of the Theotokos |
-| 5 | Ascendants | A ghulams, slave boys raised as warriors; C the Fates (3) | X the son of Andronikos; Y monk on the Ladder; Z Leo the Mathematician |
-| 6 | Collision | A giant Saracens of the Euphrates; B man-shaped ogres; C wild beasts; D Blues and Greens; E demons of the Ladder | X Digenes Akritas with his club; Y Kostantis who breaks the chains; Z Kyr Andrias, the captain |
-| 7 | Thieves | A Apelatai; C the Iconoclasts; D Kallikantzaroi; E sorcerers with lead idols | X the disguised man of the Castle song; Y Philopappous; Z exorcist with Solomon's seal |
-| 9 | Reedstalkers | A Turkish horse archers; B Neraides; C the train of Charos | X night scout; Y Maximou; Z village captain of the akrites |
-| 10 | Frostborn | D Varangians with the long axes; E Gog and Magog behind the bronze gate; F the Rus of Sviatoslav; G Magissa, the witches of the exile songs | X Meliton, one of the Forty; Y Aglaios, the guard; W Daniel the Stylite; V the Marble King; U Harald Hardrada |
-| 11 | Devourers | D Lamia and her brood (1); E the monsters of Hell in the rock churches; F the healing beasts of the Physiologus; G the Seljuk camel hospital | X the master builder of Arta; Z Theophilos of Adana; W nurse of the Basileias; V gravedigger |
-| 12 | Growers | A Stoicheia; B the dragon of the well (1); C statues with demons inside | X the builder's wife, walled into the bridge; Y hermit of the rock cells; Z Symeon the Stylite |
+| 5 | Ascendants | A ghulams, slave boys raised as warriors; B demons of the Ladder; C the Fates (3); D Varangians; E the golden machines of the Magnaura; F Gog and Magog; G the healing beasts of the Physiologus | X the son of Andronikos; Y monk on the Ladder; Z Leo the Mathematician; W Aglaios, the guard; V the Marble King |
+| 7 | Thieves | A Apelatai; B Telonia; C the Iconoclasts; E sorcerers with lead idols; F Neraides; G the train of Charos; H Blues and Greens | X the disguised man of the Castle song; Y Philopappous; W Theophilos of Adana |
+| 9 | Reedstalkers | chosen | X night scout; Y Maximou; Z village captain of the akrites |
+| 12 | Growers | A Stoicheia; B the dragon of the well (1); C statues with demons inside; D Magissa, the witches of the exile songs; E the iron riders (cataphracts); F the monsters of Hell in the rock churches; G giant Saracens of the Euphrates | X the builder's wife, walled into the bridge; Y hermit of the rock cells; Z Symeon the Stylite; W Daniel the Stylite; V the Fair Maiden of the Castle; U door-keeper of the underground city; T Meliton, one of the Forty |
 
-Rejected, never offer again (owner): Telonia as Arcanists; as Menders the Gelloudes, demons dressed as saints, the Gorgona, the mother of the Dead Brother and Irene (Menders heal and protect); the nine dead brothers (only their death is known); the serpent of the spring and the widow's child as Ascendants; Nereids and Maximou as Collision; Kallikantzaroi as Frostborn; Kyr Vorias and the cold months; ogres, the giant Crab, Strigla, Strigla's brother and the man who wagered with Charos as Devourers.
+Left over, with no open faction they fit: Turkish horse archers; wild beasts; the bearer of the Mandylion; Kostantis who breaks the chains; Kyr Andrias.
+
+Rejected, never offer again (owner): Telonia as Arcanists; as Menders the Gelloudes, demons dressed as saints, the Gorgona, the mother of the Dead Brother and Irene (Menders heal and protect); the nine dead brothers (only their death is known); the serpent of the spring and the widow's child as Ascendants; Nereids and Maximou as Collision; Kallikantzaroi as Frostborn; Kyr Vorias and the cold months; ogres, the giant Crab, Strigla, Strigla's brother and the man who wagered with Charos as Devourers. Invented by Claude, so out: the exorcist, the gravedigger, the nurse who gives her strength, the camel hospital that cuts limbs.
 
 ## Open questions
 

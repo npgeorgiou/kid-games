@@ -90,7 +90,7 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - Greek fire: Kallinikos of Heliopolis, who fled from Syria, about 672; sprayed from pipes, also from a hand pipe, and thrown in clay pots; a state secret. [59, search]
 - Cataphracts: riders and horses wholly in iron, in a wedge, under Nikephoros Phokas, 10th century. [60, search]
 - Iconoclasts, 8th and 9th century: the general Lachanodrakon closed the monasteries of his province, took their goods, burnt relics and monks' beards. [61, search]
-- Blues and Greens, the chariot factions: half street gang, half party; together in the Nika riot, 532. [62, search]
+- Blues and Greens, the chariot factions: half street gang, half party; together in the Nika riot, 532; in Jerusalem a monk complained that they fought and plundered. [62, search]
 - Varangians: men of the north with long two-handed axes, 6,000 sent to Basil II in 988, then the emperor's guard, sent in at the critical moment. Harald Hardrada served about ten years. [63, search]
 - The Rus of Sviatoslav, beaten in 971: with them Finns with clubs, Pechenegs and Magyars. [64, search]
 - Gog and Magog: Alexander shut 22 unclean nations behind a bronze gate in the north, the dog-heads among them; they wait to break out at the end of the world. In the Apocalypse of Pseudo-Methodius and the later Alexander romance. [65, search]
