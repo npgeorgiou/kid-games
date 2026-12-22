@@ -114,6 +114,9 @@ Mostly written down later than the period, by travellers and folklorists of the 
 - Beast poems, 14th century: in the Tale of the Quadrupeds the lion calls a peace; cat, rat and monkey are the envoys, the fox is the sly one, and it ends in battle. In another a wolf and a fox try a donkey, who beats them. [83, search]
 - The Antichrist and the false prophet work false miracles; Andrew of Caesarea in Cappadocia wrote on them and has him come from the Euphrates. [84, search]
 - Kassiani, 9th century, poet and nun: Theophilos said that through a woman came the worse things; she answered at once that through a woman came the better. She lost the crown. [85, search]
+- Stephanites and Ichnelates, two jackals at the court of the lion: Symeon Seth put their tales into Greek under Alexios Komnenos (11th century); they include the lion and the bull and the trial of Ichnelates. [89, search]
+- Psellos, 11th century, has six kinds of demons: fiery, of the air, of the earth, of the water, under the earth, and the haters of light. What each kind does to people was not found. [90, search]
+- Poor Prodromos, 12th century: in the first poem his wife shuts him out hungry, and he gets back into his own house dressed as a beggar. [91, search]
 - Aesop, a slave from Phrygia, ugly and at first without speech, outwits his master the philosopher Xanthos and wins his freedom; the monk Planudes wrote his Life again about 1300. [86, search]
 - Theodora, daughter of a bear-keeper of the Hippodrome, actress and mime, then empress; stood firm in the Nika riot; had spies in the city. [87, search]
 - Nasreddin Hodja, trickster and wise man, 13th century, Akshehir in Seljuk Anatolia; the Greeks tell his stories too. [88, search]
@@ -214,3 +217,6 @@ Mostly written down later than the period, by travellers and folklorists of the 
 86. Wikipedia, Aesop; topostext.org/work/541; Cambridge core 89373D8C
 87. Wikipedia and worldhistory.org, Theodora; Britannica 1911
 88. sites.pitt.edu/~dash/hodja.html; folklore.ee vol. 16
+89. books.uu.se, Kalila wa-Dimna and Stephanites kai Ichnelates; Dumbarton Oaks Medieval Library 73
+90. dialognaporoge.blogspot.com, De daemonibus 3; Wikipedia, Classification of demons
+91. Cambridge core 3F1E5737, the first Ptochoprodromic poem
