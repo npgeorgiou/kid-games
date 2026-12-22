@@ -35,24 +35,23 @@ enemy Crossbow sergeant: Menders, shooter, life 10, alert 3
   bolt: 234 > foe 12: pierce 3, soft 1 2
   behind the pavise: 1 > me: next 2, hard 2 1
 
-hero Skoutatos: Legion, life 28, alert 9
-  spear: 12 > foe 12: hit 5, friends strong 2 2
-  change of guard: 12 > friend 12: trade, me block 7
-  shield wall: 12 > team: hard 2 2
-enemy Drummer: Legion, drummer, life 10, alert 12
-  drum: 34 > friends: strong 3 1
-  cymbals: 1234 > foes: weak 2 1
-enemy Emir: Legion, commander, life 13, alert 9
-  forward: 1234 > friend 234: pull 1, strong 4 1
-  lance: 12 > foe 12: hit 4
-enemy Archer: Legion, shooter, life 10, alert 6
-  volley sign: 34 > foe 12: hit 3, friends next 2
-  parting shot: 12 > foe 1: me back 2, hit 2, me next 2
-enemy Ghulam: Legion, sweeper, life 12, alert 4
-  sweep: 12 > foes: hit 3
-enemy Camel rider: Legion, charger, life 12, alert 2
-  charge: 234 > foe 1: me forward 1, push 1, hit 3
-  kick: 1 > foe 12: hit 3, me root 1
+hero Skoutatos: Legion, life 16, alert 9
+  Spear and Shield: 12 > foe 12: hit 7, me hard 1 2, me strong 1 2
+  Battle Cry: 12 > foe 123 all: hit 2, friends strong 4 2
+  Shield Bash: 12 > foe 12: hit 6, stun
+enemy Drummer: Legion, drummer, life 13, alert 12
+  War Drum: 34 > friends: strong 4 1
+enemy Emir: Legion, commander, life 11, alert 9
+  On Your Feet: 123 > friend 1234: cure, strong 2 1
+  Lance: 12 > foe 12: hit 3, me strong 1 2
+enemy Archer: Legion, shooter, life 14, alert 6
+  Arrow Rain: 234 > foes: soft 2 1, late 1, me strong 4 1
+  Single Arrow: 1234 > foe 12: hit 4
+enemy Ghulam: Legion, sweeper, life 13, alert 4
+  Wide Sweep: 1234 > foe 12 all: hit 2, late 1, me next 2
+enemy Camel rider: Legion, carrier, life 11, alert 10
+  Fresh Arrows: 234 > friend 123: next 4, me forward 1
+  Kick: 12 > foe 12: hit 5
 
 hero Veil bearer: Bastion, life 33, alert 5
   Cover: 1 > friend 12: guard 2, me answer 4 2
