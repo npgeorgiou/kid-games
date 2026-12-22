@@ -817,3 +817,10 @@ br Warhawk Matron / Talon of the Warhawk 1>e1234*: hits all in these ranks; cann
 br Warhawk Matron / Rally the Clan 1234>self: calls a helper into a free rank
 br Warhawk Matron / Reckless Cannon-Fire 234>e12*: hits all in these ranks; cannot be hit back for it; strengthens the user or a friend; harms the user or a friend; the user becomes stronger
 
+$ show ir:Swordsman
+ir Swordsman character: misses often, but every miss makes the next hits better and more deadly | life 145; nerve 155; speed 7; damage 19-29; dodge 18%; armour 0; magic armour 0; block 0; ward 0; luck 40%; aim 55%
+ir Swordsman / Ability 1 1234>e12: hit; moves the user forward 1 | damage 100%
+ir Swordsman / Ability 2 12>e12: two hits | damage 75% twice
+ir Swordsman / Ability 3 1234>a1234: guards a friend for the whole battle: takes its hits and bad effects and hits back whoever hits him | damage 125%
+ir Swordsman / Feature passive: each miss makes him aim better and his critical hits stronger | aim +10; critical damage +50%; 3 turns
+
