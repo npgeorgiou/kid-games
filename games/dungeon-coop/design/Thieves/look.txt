@@ -382,3 +382,9 @@ cards, threes eat: 514 proven chains of three in 6 games
 $ pairs drain eat
 cards, pairs drain eat: 0 proven pairs in 0 games
 
+$ show 'br:Ghoul Miser'
+br Ghoul Miser character: carries the gold: steps back each turn and is gone on turn 4 with the loot | life 31; speed 6; dodge 14; armour 30%
+br Ghoul Miser / Chest Smash 1234>e12: hit; pushes the target back 2 | damage 7-15; hit chance 85%; crit 8%; push 2, chance 100%
+br Ghoul Miser / Gold Rush 1234>self: costs no turn; moves the user back 1; the user acts sooner and avoids hits better; at the end of every turn | speed +1; dodge +3 for 4 rounds
+br Ghoul Miser / Getaway 1234>self: runs away with the loot | on turn 4
+
