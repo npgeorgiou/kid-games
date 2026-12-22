@@ -589,3 +589,30 @@ dd2 Jester / Solo (Virtuoso) 234>e1234*: each marked enemy gets a random bad sta
 dd2 Jester / Solo (Soloist) 234>self: moves the user forward 3, gains much dodge, must be hit | dodge 2; taunt 2; cooldown 2
 (36 in all, games dd2: name one, as dd2:Jester)
 
+$ show 'dd2:Plague Doctor'
+dd2 Plague Doctor character: back-rank helper: blight and burn at any rank, blinds and disturbs enemies, heals and cures friends | life 30; speed 4; resist bleed 30%, blight 40%, burn 30%, disease 40%, stun 10%, move 20%, debuff 20%, deathblow 60%
+dd2 Plague Doctor / Noxious Blast 234>e12: weak hit and strong blight, harder to resist when marked. Better: longer blight on a marked target | damage 2-3; crit 5%; blight 4; resistance ignored 30% on marked
+dd2 Plague Doctor / Blinding Gas 34>e34*: blinds the last two ranks, may mark them. Better: they also act later | crit 5%; mark 25%; cooldown 1
+dd2 Plague Doctor / Incision 123>e12: hit and bleed, harder to resist when marked. Better: longer bleed on a marked target | damage 3-6; crit 10%; bleed 3; resistance ignored 30% on marked
+dd2 Plague Doctor / Battlefield Medicine 34>a1234: heals a badly hurt friend and removes bleed, blight and burn | heal 20% if life below 50%; 3 uses
+dd2 Plague Doctor / Ounce of Prevention 234>a1234*: all friends resist bleed, blight, burn and disease more. Better: also weakening effects | resistance +20%; disease +15%; cooldown 3
+dd2 Plague Doctor / Plague Grenade 34>e34*: weak hits and blight on the last two ranks | damage 1-2; crit 5%; blight 3; cooldown 1
+dd2 Plague Doctor / Emboldening Vapours 1234>a1234: a friend no longer acts later and hits harder twice. Better: also ends a stun and acts sooner | strength 2; cooldown 1
+dd2 Plague Doctor / Disorienting Blast 234>e234: weak hit past a guard, removes the guard, throws the target to another rank, it acts later. Better: hits softer, stunned if marked | damage 1-3; crit 5%
+dd2 Plague Doctor / Indiscriminate Science 234>a1234: heals a badly hurt friend, more for each good state on it, and removes them. Better: bad states count and go too | heal 10% +10% per good state if life below 50%; cooldown 2
+dd2 Plague Doctor / Cause of Death 123>e123: turns all bleed, blight and burn still on the target into damage now. Better: a quarter more, harder to survive | 100% of what is left; cooldown 2
+dd2 Plague Doctor / Magnesium Rain 234>e1234*: burns all enemies and clears bodies. Better: clearing a body makes own abilities ready again | crit 5%; burn 3; cooldown 2
+dd2 Plague Doctor / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship, with blight | damage 3-6; crit 5%; blight 2
+dd2 Plague Doctor / Noxious Blast (Alchemist) 234>e12: strong blight without a hit, harder to resist when the target bleeds. Better: longer on a burning target | crit 15%; blight 5; resistance ignored 20% on bleeding
+dd2 Plague Doctor / Noxious Blast (Physician) 234>e12: weak hit, blight, target hits softer. Better: softer twice when marked | damage 2-3; crit 5%; blight 3
+dd2 Plague Doctor / Incision (Surgeon) 123>e12: hit and bleed; on a marked target the user causes more bleed for the fight. Better: more burn too | damage 3-6; crit 10%; bleed 2; +1 bleed dealt
+dd2 Plague Doctor / Incision (Physician) 123>e12: hit, bleed and mark | damage 3-6; crit 10%; bleed 3
+dd2 Plague Doctor / Battlefield Medicine (Surgeon) 123>a1234: heals a badly hurt friend and removes bleed, blight and burn. Better: heals more if it had them | heal 20% if life below 50%; 3 uses
+dd2 Plague Doctor / Ounce of Prevention (Surgeon) 123>a1234+self*: all friends resist stun and being moved more, user gains block. Better: also resist weakening and stress | resistance +30%; block 1; cooldown 3
+dd2 Plague Doctor / Ounce of Prevention (Physician) 234>a1234*: all friends resist bleed, blight, burn and disease more. Better: also stress | resistance +20%; disease +15%; cooldown 3
+dd2 Plague Doctor / Plague Grenade (Alchemist) 34>e34*: blight on the last two ranks, harder to resist when they bleed. Better: longer when they burn | crit 10%; blight 4; resistance ignored 20%; cooldown 1
+dd2 Plague Doctor / Emboldening Vapours (Surgeon) 1234>a1234: a friend hits harder and gains block. Better: the user too | strength 1; block 1; cooldown 1
+dd2 Plague Doctor / Emboldening Vapours (Physician) 1234>a1234: turns a friend's bad states into their good opposites, two kinds of them: soft to hard hits, blind to dodge, late to soon | cooldown 2
+dd2 Plague Doctor / Disorienting Blast (Surgeon) 12>e123: weak hit, pushes the target back 1, it acts later, user gains block. Better: pushes 2, critical holds it in place | damage 1-3; crit 5%; block 1
+(34 in all, games dd2: name one, as dd2:Plague Doctor)
+
