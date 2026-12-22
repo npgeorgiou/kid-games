@@ -651,3 +651,30 @@ br Crusader / Inspiring Cry 1234>a1234: heals a friend a little, calms, raises l
 br Crusader / Riposte 1234>e1234: the hit back: weak hit, stronger in bright light | damage -60%; accuracy 80; torch above 50: +15% damage
 br Crusader / Critical bonus passive: after a critical hit the user has more armour | +15% armour
 
+$ show dd2:Abomination
+dd2 Abomination character: two shapes with own abilities: a man who chains, spits blight and calms himself, and a fast beast that hits hard but gathers stress | life 40; speed 3; resist bleed 20%, blight 30%, burn 10%, disease 40%, stun 30%, move 30%, debuff 20%, deathblow 60%
+dd2 Abomination / Manacles 123>e234: man: hit, pulls the target forward 1, removes a coming critical. Better: pulls 2, removes strength too | damage 3-4; crit 5%
+dd2 Abomination / Backlash 12>e12: man: hit, pushes the target back 1, user gains block. Better: pushes 2, a marked target is stunned | damage 3-5; crit 5%; block 1
+dd2 Abomination / Beast Bile 23>e23*: man: blight on ranks 2 and 3, clears bodies; stronger when critical | blight 3; crit 5%
+dd2 Abomination / Ichor 234>e1234: man: strong blight, harder to resist on marked. Better: a marked target's neighbours are marked too | blight 4; crit 5%; resistance ignored 30% on marked
+dd2 Abomination / Absolution 1234>self: man: heals the user when hurt and calms him | heal 33% if life below 50%; stress -2; 2 uses; cooldown 1
+dd2 Abomination / Transform 1234>self: free action: becomes the beast, faster, but friends are stressed; turning back calms and heals over time, then slower. Better: hits harder, less stress | speed +3; friends stress +1, 33% +1 more; back: stress -2, heal over time 3, speed -3 for 4 turns; cooldown 5
+dd2 Abomination / Rake 12>e12*: beast: hits all in the first two ranks, grows with each use, stresses the user. Better: grows more, also in critical | damage 3-5; crit 5%; +1 damage for 2 turns; own stress +1
+dd2 Abomination / Rage 12>e123: beast: strong hit, weaker against block, stronger on a target that takes more; stresses the user | damage 5-7; crit 10%; -2 on block, +2 on vulnerable; own stress +1
+dd2 Abomination / Maul 12>e12: beast: hit that ignores block and is stronger against it; stresses the user | damage 4-5; crit 5%; +2 on block; own stress +1
+dd2 Abomination / Slam 234>e123: beast: hit, moves the user forward 1, pushes the target back 1, it acts later; stresses the user. Better: ignores and removes dodge | damage 4-7; crit 5%; own stress +1
+dd2 Abomination / Instinct 12>e1234: beast: pulls the target forward 1, it takes more twice and stops hitting back; critical: acts later; stresses the user. Better: pulls 2, hits, critical stuns | vulnerable 2; crit 10%; 2 uses; own stress +1
+dd2 Abomination / Manacles (Unchained) 34>e123: man: hit, moves the user forward 1. Better: target easier to stun | damage 3-6; crit 5%
+dd2 Abomination / Backlash (Unchained) 123>e123: man: hit, harder on blight, moves the user back 1, calms him if the target is marked | damage 3-4; crit 5%; +2 on blight; stress -2
+dd2 Abomination / Beast Bile (Unchained) 34>e1234*: man: weak blight on all, they resist bleed, blight and burn less; stresses the user | blight 1; resistance -10%; crit 5%; own stress +1; cooldown 2
+dd2 Abomination / Absolution (Unchained) 1234>a1234*: man: heals the friends beside him now and over time, and calms them. Better: himself too | heal 10%; heal over time 2; stress -1; 2 uses; cooldown 3
+dd2 Abomination / Transform (Unchained) 1234>self: free action: becomes the beast, faster, friends are stressed; turning back moves back 1, calms, heals over time | speed +3; friends stress +1, 33% +1 more; cooldown 5
+dd2 Abomination / Transform (Fiend) 1234>self: free action: becomes the beast, faster, friends stressed more; when stressed his bleeds are harder to resist | speed +3; friends stress +1, 75% +1 more; 20% if own stress 4 or more; cooldown 5
+dd2 Abomination / Transform (Moribund) 1234>self: free action: becomes the beast with much stress of his own, faster; friends may be stressed. Better: ready sooner | own stress +4; speed +3; friends stress +1 33%; cooldown 4
+dd2 Abomination / Rake (Fiend) 12>e12*: beast: hits the first two ranks, bleed that grows with each use; stresses the user | damage 3-4; crit 5%; bleed 2, +1 for 2 turns; own stress +2
+dd2 Abomination / Rake (Moribund) 12>e12*: beast, needs stress: hits the first two ranks, grows with each use, faster when stressed; calms | damage 3-5; crit 5%; needs stress 2; +1 damage for 2 turns; 10% twice per stress; stress -1 on hit
+dd2 Abomination / Rage (Fiend) 12>e12: beast: strong hit; stresses the user if the target lives, calms him if it dies. Better: bleeding ones hard to survive | damage 6-9; crit 5%; stress +2 or -2
+dd2 Abomination / Rage (Moribund) 12>e12: beast, needs stress: strong hit, more critical per stress; critical: must be hit; calms. Better: critical gives block | damage 5-7; +7% crit per stress; needs stress 2; stress -2 on hit
+dd2 Abomination / Maul (Fiend) 12>e12: beast: hit and strong bleed, stresses the user | damage 4-7; crit 5%; bleed 4; own stress +2
+(36 in all, games dd2: name one, as dd2:Abomination)
+
