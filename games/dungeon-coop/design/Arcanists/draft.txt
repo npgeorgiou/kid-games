@@ -1,0 +1,35 @@
+hero H: life 21, alert 14
+  A: 1 > foe 12 all: hit 2, burn 2 2, push 1
+    from: dd2 Shaman (Ignited) / Infernal Blast
+    card: Daemonic Lure (duelyst)
+  B: 12 > foe 2: hit 3, soft 3 2, me next 4
+    from: lok Pirate Captain / second attack
+    card: Grasp of Agony (duelyst)
+  C: 2 > own 12: heal 7, strong 3 2
+    from: br Arbalest / Battlefield Bandage
+    card: Azure Horn Shaman (duelyst)
+enemy E1: reader, life 10, alert 11
+  A: 34 > friends: next 3
+    from: ir Banshee / Wail
+    card: Double Tap (sts1)
+  B: 1234 > foe 12: hit 4
+    from: br Perfected Prodigy / Sinister Perfection
+    card: Strike (Ironclad) (sts1)
+enemy E2: brewer, life 11, alert 4
+  A: 1234 > foes: hit 1, burn 1 2
+    from: dd2 Cauldron / Cauldron Burn
+    card: Fracture (monster_train)
+    left out: remove_good = only with herbs in the cauldron
+enemy E3: curser, life 12, alert 13
+  A: 34 > foe 2: hit 3, strip, weak 3 2
+    from: dd2 Huntsman / Stalker's Reach
+    card: Artefact Compression (gwent)
+    left out: strengthen = only when it misses or hits very well, and there is no luck here
+enemy E4: sweeper, life 12, alert 9
+  A: 1234 > foe 12 all: hit 2, push 1, me back 2
+    from: br Kvarotz Gagahl / Pushback
+    card: Clockwork Yak (faeria)
+enemy E5: caster, life 10, alert 7
+  A: 234 > foes: doom 5 1
+    from: br Levantine Enchantress / Sands Stir
+    card: Lady of the House (monster_train)
