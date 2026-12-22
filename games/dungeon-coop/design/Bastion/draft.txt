@@ -1,0 +1,44 @@
+hero H: life 33, alert 5
+  A: 1 > friend 12: guard 2, me answer 4 2
+    from: ir Abomination / Shield
+    card: Hollow Grovekeeper (duelyst)
+  B: 2 > friend 12: cure, block 8
+    from: br Sand Charmer / Sand Castle
+    card: Lightbender (duelyst)
+    left out: guard = it needs a third friend to guard this one, and there are only two heroes
+  C: 12 > foes: hit 2, me taunt 1
+    from: va Berserker / Provoke
+    card: Bonereaper (duelyst)
+enemy E1: wall, life 15, alert 10
+  A: 12 > me: taunt 1, hard 3 2, answer 3 2
+    from: ir Skeleton / Astounding Fortitude
+    card: Donimir of Troy (gwent)
+enemy E2: hedge, life 11, alert 12
+  A: 1234 > friend 1234: answer 3 2
+    from: dd2 Altar / Altar of Cowardice
+    card: Bronze Scales (sts1)
+    left out: push = an attacker is hurt here, not moved
+  B: 1234 > foe 12: hit 4
+    from: ir Conscript / Ability 1
+    card: Strike (Ironclad) (sts1)
+enemy E3: pusher, life 12, alert 6
+  A: 34 > foe 12: me forward 1, push 1, hit 4, me taunt 1
+    from: dd2 Rot Claw / Thundering Hooves
+    card: Figgis Merluzzo (gwent)
+  B: 12 > foe 12: hit 4
+    from: ir Shield Maiden / Ability 2
+    card: Pyrotechnician (gwent)
+enemy E4: protector, life 13, alert 11
+  A: 1234 > friend 1234: guard 2, me hard 1 2, me forward 1
+    from: ir Shield Maiden / Ability 1
+    card: Ulani, Defender of Oversky (faeria)
+  B: 12 > foe 12: hit 3, me block 3, me taunt 1
+    from: dd2 Abomination / Rage (Moribund)
+    card: Devouring Plant (faeria)
+enemy E5: silencer, life 11, alert 8
+  A: 34 > foe 12: strip, push 1, late 2
+    from: ir Wraith / Necrotic Wind
+    card: Damned Sorceress (gwent)
+  B: 1234 > me: block 5, hard 1 2
+    from: br Carrion Eater / Curl Up
+    card: Engineering Solution (gwent)
