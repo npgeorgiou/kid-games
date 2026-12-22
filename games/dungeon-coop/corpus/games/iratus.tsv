@@ -4,6 +4,7 @@
 # source: https://steamcommunity.com/sharedfiles/filedetails/?id=2442878512
 # source: https://steamcommunity.com/sharedfiles/filedetails/?id=2951207760
 # source: https://steamcommunity.com/app/807120/discussions/
+# source: www.bilibili.com/video/BV1Zk4y1z7HN
 # source: iratus-lord-of-the-dead.fandom.com
 # source: steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 # source: steamcommunity.com/sharedfiles/filedetails/?id=3341178369
@@ -119,8 +120,8 @@ character	enemy	Catacombs	-	Storm Caller	-	-	-	marks friends so that whoever att
 character	enemy	Catacombs	-	Failed Experiment	-	-	-	misses often, hits very hard, heals itself, blows up when nearly dead	life over 200; armour high; magic armour high; luck high; aim low	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 character	enemy	Cathedral	-	Paladin	-	-	-	armoured holy fighter; stuns, weakens and punishes frightening; tougher with each fallen friend	life above nerve; armour high; magic armour high; dodge 0; luck very low	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 character	enemy	Cathedral	-	Champion	-	-	-	fast duellist who hits two at once and gets stronger as friends fall	life above nerve; dodge high; luck very high; speed high	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
-character	enemy	Cathedral	-	Priestess	-	-	-	healer of the whole side with many blocks and wards	life and nerve equal; armour 0; magic armour high; dodge 0; luck low	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
-character	enemy	Cathedral	-	Knight	-	-	-	shield bearer who grows stronger with each hit taken	nerve above life; armour high; luck medium	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+character	enemy	Cathedral	-	Priestess	-	-	-	healer of the whole side with many blocks and wards	life and nerve equal; armour 0; magic armour high; dodge 0; luck low; seen in a fight on the hard "Good Always Wins" difficulty: life 250; nerve 250; damage 70-80; aim 128%; dodge 0%; luck 0%; armour 0; magic armour 34; block 3; ward 2; speed 4	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
+character	enemy	Cathedral	-	Knight	-	-	-	shield bearer who grows stronger with each hit taken	nerve above life; armour high; luck medium; seen in a fight on the hard "Good Always Wins" difficulty: life 270; nerve 305; damage 72-83; aim 87%; dodge 0%; luck 16%; armour 32; magic armour 32; block 1; speed 4	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 character	enemy	Cathedral	-	Mercenary Captain	-	-	-	weakens one minion in everything, moves it and burns it; heals with a sure critical hit	life above nerve; armour high; dodge medium; luck medium	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 character	enemy	Cathedral	-	Standard Bearer	-	-	-	flag carrier who halves fright for friends and weakens all minions	life and nerve equal; armour medium; luck low; starts with block and ward	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572
 character	enemy	Cathedral	-	Royal Gunner	-	-	-	dodgy sniper whose stance shoots after every minion's action	life above nerve; aim very high; dodge very high; luck high	-	steamcommunity.com/sharedfiles/filedetails/?id=2383079572

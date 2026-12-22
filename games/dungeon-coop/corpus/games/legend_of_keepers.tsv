@@ -20,6 +20,7 @@
 # source: steamcommunity.com/sharedfiles/filedetails/?id=2751113907
 # source: legendofkeepers.fandom.com/wiki/Monsters
 # source: legendofkeepers.fandom.com/wiki/Masters
+# source: bilibili.com/video/BV1tT411U7LM
 # source: legendofkeepers.fandom.com/wiki/Status_Effects
 # source: steamcommunity.com/sharedfiles/filedetails/?id=3409251901
 # source: store.steampowered.com/news/posts/?appids=978520&enddate=1613100000
@@ -162,11 +163,11 @@ character	player	mecha	Ironclad Mantis	Ironclad Mantis	-	-	-	rare; guide calls i
 character	player	demon	Time Watcher	Time Watcher	-	-	-	guide calls it Watcher of the Ages; likes slow heroes; resistances all alike	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 character	player	demon	Naga	Naga	-	-	-	good at the end of a fight	life 80; speed 80; power 40; motivation 6; armour -35; fire 25; ice 25; nature -25; air 15	-	legendofkeepers.fandom.com/wiki/Naga
 character	player	skeleton	Skeleton Trumpeter	Skeleton Trumpeter	-	-	-	few life points; weak to armour	life very low; armour under 0	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-character	player	mummy	Mummy Colossus	Mummy Colossus	-	-	-	tank of the Goddess; weak morale damage; piles up wraps	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Mummy Colossus	Mummy Colossus	-	-	-	tank of the Goddess; weak morale damage; piles up wraps	life 110; power 40; speed 30; motivation 6; resistance fire 0, ice -40, armour 10, nature 30, air 20	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585 ; bilibili.com/video/BV1tT411U7LM
 character	player	mummy	Disciple of Bastet	Disciple of Bastet	-	-	-	fair hitter for a wraps team	armour 50%	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 character	player	mummy	Mummy Beetle	Mummy Beetle	-	-	-	very slow tough tank	motivation 7; speed very low; life high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 character	player	mummy	Disciple of Ammout	Disciple of Ammout	-	-	-	finisher for the second room; guide prints Ammount	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-character	player	mummy	Mummy Servant	Mummy Servant	-	-	-	fast and weak, made to die early	life low; speed high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+character	player	mummy	Mummy Servant	Mummy Servant	-	-	-	fast and weak, made to die early	life 55; power 50; speed 110; motivation 6; resistance fire -15, ice 20, armour -10, nature 15, air 0	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585 ; bilibili.com/video/BV1tT411U7LM
 character	player	mummy	Mummy Magus	Mummy Magus	-	-	-	fast and fragile	speed high; life low	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 character	player	mummy	Vulture	Vulture	-	-	-	physical only	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 character	player	mummy	Sphinx	Sphinx	-	-	-	tank against fire, ice and nature; good from level 2	motivation 7; fire, ice and nature resistance high	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
@@ -400,16 +401,16 @@ ability	player	demon	Naga	first attack	123	enemy:1	one	air hit with morale loss;
 ability	player	demon	Naga	second attack	123	enemy:3	one	ice hit with big morale loss; double on the last hero left	damage 10; morale -30; +100% on the last	hit fear first_last	legendofkeepers.fandom.com/wiki/Naga
 ability	player	skeleton	Skeleton Trumpeter	first attack	123	ally:123	one	brings a random lost friend back, only when it is the last one alive	-	revive first_last ally_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	skeleton	Skeleton Trumpeter	second attack	123	enemy:?	?	air hit; the target then takes more damage	weakness ? stacks	hit vulnerable	steamcommunity.com/sharedfiles/filedetails/?id=3713746711
-ability	player	mummy	Mummy Colossus	Raider's Curse	123	enemy:1	one	physical hit that causes bleeding. Better: level 4 more bleeding	bleeding ? stacks	hit bleed	store.steampowered.com/news/posts/?appids=978520&enddate=1662000000
-ability	player	mummy	Mummy Colossus	second attack	123	enemy:?	one	weak morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Mummy Colossus	Raider's Curse	123	enemy:1	one	hit that uses up all its wraps, one bleeding for each. Better: level 4 more bleeding	damage 32; bleeding 1 per wrap	hit bleed	store.steampowered.com/news/posts/?appids=978520&enddate=1662000000 ; bilibili.com/video/BV1tT411U7LM
+ability	player	mummy	Mummy Colossus	second attack	123	enemy:123	all	weak nature hit on all with morale loss; one wrap for each hero whose nature resistance is below zero	damage 8; morale -10; wraps 1 each	hit fear many	bilibili.com/video/BV1tT411U7LM
 ability	player	mummy	Disciple of Bastet	first attack	123	enemy:?	one	physical hit	-	hit	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	mummy	Disciple of Bastet	second attack	123	enemy:?	one	morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	mummy	Mummy Beetle	first attack	123	enemy:?	?	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	mummy	Mummy Beetle	second attack	123	enemy:?	one	morale hit; the target then takes more morale loss	terrified ? stacks	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	mummy	Disciple of Ammout	first attack	123	enemy:?	?	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	mummy	Disciple of Ammout	second attack	123	enemy:?	one	morale hit, stronger on heroes who lose morale each turn	demoralized	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	mummy	Mummy Servant	first attack	123	enemy:?	?	morale hit	-	fear	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
-ability	player	mummy	Mummy Servant	second attack	123	enemy:?	?	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
+ability	player	mummy	Mummy Servant	first attack	123	enemy:3	one	morale hit on the back one; leaves a harmful state (its name could not be read)	morale -40; 2 stacks	fear	bilibili.com/video/BV1tT411U7LM
+ability	player	mummy	Mummy Servant	second attack	123	enemy:123	all	morale hit on all	morale -15	fear many	bilibili.com/video/BV1tT411U7LM
 ability	player	mummy	Mummy Magus	first attack	123	enemy:?	one	hit that is stronger the more harmful states the heroes have	-	hit strengthen	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	mummy	Mummy Magus	second attack	123	enemy:?	?	?	-	-	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
 ability	player	mummy	Vulture	Desert Gravediggers	123	enemy:?	?	physical hit; hits again when only one or two heroes are left	1 or 2 heroes left	hit extra_action kill_condition	steamcommunity.com/sharedfiles/filedetails/?id=2498301585
