@@ -1,0 +1,760 @@
+$ faction Growers
+Growers: hold taunt; and strengthen stance heal_over_time many
+heroes most like it
+  dd2 Leper: Hew 12>e12* many; Bash 12>e12 hold; Intimidate 1>e1234 taunt; Withstand 1234>self stance taunt; Revenge 1234>self stance strengthen; Ruin 123>self strengthen
+  va Dragoon: Taunt 1234>e1234 many taunt; Pray ?>self strengthen; Zealous Taunt 1234>e1234* many taunt; War Cry 1234>e1234* many taunt
+  ir Black Widow: Spider Swarm 1234>e1234 many; Spider Cocoon 12>self heal_over_time stance; Spider Web 123>e1234* hold many
+  dd Jester: Dirk Stab 1234>e123 strengthen; Harvest 23>e23* many strengthen; Solo 34>e1234* strengthen taunt; Slice Off 23>e23 strengthen; Battle Ballad 34>a1234* many strengthen; Inspiring Tune 34>a1234 strengthen
+  wa Ignacy: Aggravate 234>e1234 many; Precarious Gambit 34>e1234 many taunt; Rousing Advance 23>e123 many; To Victory! 1234>a1234* many strengthen
+enemies most like it
+  dd2 Rot Claw: Fury 1234>e1234 strengthen; Thundering Hooves 34>e123 taunt; Eviscerate 12>e12* many; Rampage 34>e123* many taunt
+  ir Taskmaster: Ability 1 34>a12 strengthen; Ability 2 12>e123 many; Ability 3 234>e1234 hold
+  ce Arachnus: ? (part 1) 1>? many; ? (part 2) 2>? taunt; ? (part 3) 3>a? strengthen; ? (part 4) 4>e?* many
+  dd Drowned Anchorman: Heave to! 1>e1 hold
+  br Levantine Janissary: To The Death 1234>e1234 taunt
+groups where hold is common: 3
+  dd2 Slime: 2 of 7 (Large Ectoplasm, Large Mucilage). Most its own: summon body steal later uses_mark
+  dd2 Mountain bosses: 8 of 30 (Ravenous Reach (part 2), Gut of the Coward, Infernal Gaze, Hateful God). Most its own: ignore_defence fear strengthen hold uses_mark
+  dd2 Fanatics: 3 of 13 (Whipper, Whipper (Ignited), Masterful Kinred). Most its own: burn transform dodge blind heal
+groups where taunt is common: 2
+  ce boss: 3 of 9 (Thane, Robot Bear (Eli's), Arachnus). Most its own: strengthen heal taunt summon stun
+  dd2 Beastmen (Kingdoms): 2 of 6 (Rot Claw, Alpha Rot Claw). Most its own: blight taunt strengthen block windup
+items: 6
+  dd2 Man-at-Arms / Undeserved Commendation item: abilities on a friend may give a sure critical hit; the command ability also gives block ..
+  va Dragoon / All-Mother's Rosary item: worn: turns Taunt into Zealous Taunt; more stats; can be made
+  dd2 Staggering Striker item: hits in the dark may give combo; melee finishes off nearly dead targets; much harder hits ..
+  va Dragoon / Barbarian Bracelet item: worn: turns Taunt into War Cry; more stats
+  dd2 Selfish Motivation item: Set with any stained trinket: much harder hits for each own bad token; gets one each turn
+  dd2 Hellion / War Paint item: a hero in ranks 1-2 starts fights with strength, in ranks 3-4 with taunt, for the region
+cards, threes root: 40 proven chains of three in 3 games
+  [faeria, all three in 4 decks]
+  1 Voice of Hunger: Gift - Destroy all adjacent friendly creatures. This gains Attack AND Life equal to their ..
+  kills it for its death effect
+  2 Oakling: Last Words - Give a random green creature in your hand +5/+5.
+  can give it more power and health
+  3 Living Willow: Taunt
+  [duelyst, all three in 4 decks]
+  1 Obliterate: Destroy all friendly Shadow Creep to deal that much damage to all enemies.
+  kills it for its death effect
+  2 Klaxon: Keywords: Provoke. Dying Wish: Turn six random spaces into Shadow Creep.
+  changes the land, which the second needs
+  3 Ghost Azalea: Your General gains +1 Attack for each friendly Shadow Creep.
+  (2 of 9; --more, --text for whole cards)
+cards, threes grow: 324 proven chains of three in 6 games
+  [gwent, all three in 5 decks]
+  1 Naiad Pondkeeper: Deploy (Melee): Damage an enemy unit by an allied Wandering Treant's power, then reset ..
+  puts your units into play, which sets off the second
+  2 Aucwenn: Symbiosis Deploy: Infuse all your Naiads with the Nature category, wherever they are. Whenever you ..
+  gives it a type
+  3 Naiad Fledgling: Whenever your Symbiosis is triggered, give the unit to the left Vitality (2). Order: ..
+  [gwent, all three in 3 decks]
+  1 Knight-Errant: At the end of your turn, boost self by 1 for each adjacent boosted unit and damage self by 1 ..
+  gives it Shield (when next to it)
+  2 Damned Sorceress: Zeal. Order: Remove a unit's Shield, then boost self by 2. Cooldown: 1
+  makes this happen: keyword removed, which sets off the second
+  3 Immortals: Shield. Melee: Whenever this unit loses its Shield, boost it by 2. At the end of your turn, gain ..
+  (2 of 12; --more, --text for whole cards)
+
+$ kits hold taunt --side player
+hold + taunt, each by another ability: 2 characters
+  dd2 Man-at-Arms (player): weakener, guard, stunner, helper | front protector: guards friends, gathers block, hits back when hit, gives orders that ..
+     Hold the Line 234>e12 block hit hold step_forward stun uses_mark; Retribution 1234>self riposte taunt; Stand Fast 12>self block stance taunt
+  dd2 Leper (player): weakener, guard, finisher, sweeper | slow front fighter: the heaviest blows, but they blind him; cares for his own life and ..
+     Bash 12>e12 hit hold later mark; Intimidate 1>e1234 hit reveal taunt weaken; Withstand 1234>self block extra_action limited_uses resist stance taunt
+
+$ together hold
+27 of 850 characters: hold. More often than others they also:
+  later x3.6 (10): dd The Fanatic, dd2 Whipper (Ignited), ir Black Widow, dd2 Large Ectoplasm
+  burn x2.5 (6): dd The Fanatic, dd2 Whipper (Ignited), ir Bride of Iratus, dd2 Masterful Kinred
+  drain x2.2 (3): dd Hag, dd2 Hellion, ir Fallen Dhampir
+  fear x2.1 (21): dd Drowned Anchorman, dd2 Deacon, ir Black Widow, dd Hag
+  weaken x2.0 (9): dd Hag, dd2 Masterful Kinred, ir Black Widow, dd2 Large Ectoplasm
+  stun x1.9 (11): dd The Fanatic, dd2 Masterful Kinred, ir Bride of Iratus, dd2 Leviathan's Hand
+  push x1.6 (6): dd The Fanatic, dd2 Infernal Gaze, ir Bride of Iratus, dd2 Man-at-Arms
+  step_forward x1.2 (7): dd The Fanatic, dd2 Whipper, ir Black Widow, dd2 Man-at-Arms
+  step_back x1.1 (5): dd The Fanatic, dd2 Man-at-Arms, ir Bride of Iratus, ir Wraith
+
+$ counters hold
+(the libraries have nothing)
+
+$ price hold
+hold: damage against the same character's usual hit, one target, in the middle (abilities)
+  dd2 enemy: 100% of a hit without it (7)
+  has to wait, runs out or is paid for: 40% of them, 18% of others
+
+$ groups hold
+groups where hold is common: 3
+  dd2 Slime: 2 of 7 (Large Ectoplasm, Large Mucilage). Most its own: summon body steal later uses_mark
+  dd2 Mountain bosses: 8 of 30 (Ravenous Reach (part 2), Gut of the Coward, Infernal Gaze, Hateful God). Most its own: ignore_defence fear strengthen hold uses_mark
+  dd2 Fanatics: 3 of 13 (Whipper, Whipper (Ignited), Masterful Kinred). Most its own: burn transform dodge blind heal
+
+$ groups taunt
+groups where taunt is common: 2
+  ce boss: 3 of 9 (Thane, Robot Bear (Eli's), Arachnus). Most its own: strengthen heal taunt summon stun
+  dd2 Beastmen (Kingdoms): 2 of 6 (Rot Claw, Alpha Rot Claw). Most its own: blight taunt strengthen block windup
+
+$ feeds hold taunt
+groups where one does hold and another taunt: 5
+  dd2 Cultists: Deacon / Weight of Worlds > Altar / Altar of Obsession
+  ir player's side: Black Widow / Spider Web, Bride of Iratus / Warning Shot +2 > Skeleton / Astounding Fortitude
+  dd2 Mountain bosses: Ravenous Reach (part 2) / Precise Intent, Gut of the Coward / Trammel +6 > Proclaimer / Edge of Oblivion
+  dd2 Beastmen (Kingdoms): Meat Hook / Butchery > Rot Claw / Thundering Hooves, Rot Claw / Rampage +2
+  dd2 player's side: Man-at-Arms / Hold the Line, Hellion / Toe to Toe +1 > Grave Robber / Repartee, Man-at-Arms / Retribution +8
+
+$ jobs
+jobs in enemy groups of 3 to 14, bosses left out (share of groups that have it, and of its members)
+  weakener: 91% of groups, 38% of members
+  sweeper: 89% of groups, 45% of members
+  poisoner: 81% of groups, 36% of members
+  finisher: 78% of groups, 25% of members
+  mover: 72% of groups, 19% of members
+  stunner: 70% of groups, 19% of members
+  healer: 64% of groups, 11% of members
+  helper: 62% of groups, 13% of members
+  scarer: 59% of groups, 33% of members
+  avenger: 45% of groups, 8% of members
+  marker: 43% of groups, 9% of members
+  guard: 43% of groups, 7% of members
+  summoner: 24% of groups, 4% of members
+  thief: 16% of groups, 2% of members
+  together more than chance: avenger+guard, guard+helper, avenger+marker, helper+thief, avenger+scarer, healer+thief, finisher+marker, finisher+thief, avenger+healer, avenger+stunner, guard+healer, healer+marker, guard+stunner, poisoner+thief, avenger+helper, finisher+scarer, healer+helper, poisoner+scarer, helper+stunner, finisher+helper, avenger+poisoner, mover+stunner, guard+scarer, marker+scarer, healer+mover, mover+thief
+
+$ beat dd2:Leper
+dd2 Leper (player): weakener, guard, finisher, sweeper | slow front fighter: the heaviest blows, but they blind him; cares for his own life and ..
+  can do nothing from rank: never stuck; does least from: 4
+  resists least: bleed 10, blight 10, burn 20; most: stun 40, disease 30
+  has block: try ignore_defence break_defence remove_good bleed blight burn
+  has body: try body
+  has heal: try execute stun
+  has stance: try push pull stun
+  has strengthen: try remove_good steal weaken
+  has taunt: try many stun remove_good
+  has windup: try stun push pull shuffle
+
+$ find hold --kind ability --side player --more
+hold: 14
+  dd2 Plague Doctor / Disorienting Blast (Surgeon) 12>e123: hit push later block hold
+  ir Black Widow / Spider Web 123>e1234*: hold later many step_forward blight cost
+  dd2 Man-at-Arms / Hold the Line 234>e12: hit step_forward block hold stun uses_mark
+  ir Bride of Iratus / Warning Shot 1234>e123: fear push step_back hold ignore_defence
+  dd2 Man-at-Arms / Crush (Sergeant) 234>e12: hit heal many uses_mark hold ally_condition
+  ir Fallen Dhampir / Trap 1234>rank:1234: trap rank_effect hold hit later rank_condition
+  dd2 Man-at-Arms / Rampart (Bulwark) 123>e12: hit push step_forward hold cost block
+  ir Wraith / Cold Grasp 123>e1234: hit hold break_defence
+  dd2 Hellion / Toe to Toe 123>e12: hit step_forward hold taunt
+  dd2 Hellion / Toe to Toe (Ravager) 123>e12: hit step_forward hold taunt survive
+  dd2 Hellion / Toe to Toe (Berserker) 123>e12: hit step_forward hold taunt luck
+  dd2 Leper / Bash 12>e12: hit hold later mark
+  dd2 Leper / Bash (Monarch) 12>e12: hit hold later stun uses_mark
+  dd2 Crusader / Rallying Cry (Banneret) 1234>a1234*: hold many
+
+$ find hold --kind ability --side enemy --more
+hold: 20
+  dd Drowned Anchorman / Heave to! 1>e1: hold armour heal fear ally_condition resist
+  dd2 Deacon / Weight of Worlds 1234>e1234*: hit many fear hold cooldown
+  ir Taskmaster / Ability 3 234>e1234: trap hit hold later ignore_defence
+  dd Hag / Into The Pot! 1234>e1234: swap hold self_harm
+  dd2 Whipper / Whip Trip 1234>e234: hit pull hold
+  dd The Fanatic / Sentence Rendered 1234>e1234: hit step_back hold burn
+  dd2 Whipper (Ignited) / Whip Trip 1234>e234: hit burn pull hold
+  dd2 Masterful Kinred / Ligature 34>e34: hit burn pull hold
+  dd2 Leviathan's Hand / Undertow 12>e12: stun hold uses_mark ignore_defence fear cooldown
+  dd2 Large Ectoplasm / Discharge 1234>e34: hit strong_hit later blind weaken vulnerable hold cooldown
+  dd2 Large Mucilage / Gunk Discharge 1234>e34*: hit many later blind weaken vulnerable hold cooldown
+  dd2 Ravenous Reach (part 2) / Precise Intent 1234>e1234: mark fear vulnerable hold uses_mark dodge
+  dd2 Gut of the Coward / Trammel 1234>e1234: hit hold uses_mark cooldown
+  dd2 Infernal Gaze / Trammel 23>e23: hit strong_hit hold cooldown
+  dd2 Hateful God / Shackles of the Past 23>e1234*: hold rank_condition many ignore_defence
+  dd2 Latch of Regret / Denial of Arms 1234>e1234*: hold many extra_action
+  dd2 Bolt of Lamentation / Denial of Reach 1234>e1234*: hold many extra_action cooldown
+  dd2 Padlock of Wasting / Denial of Fortitude 1234>e1234*: hold many extra_action cooldown
+  dd2 Shackle of Despair / Denial of Reason 1234>e1234*: hold many extra_action cooldown
+  dd2 Meat Hook / Butchery 4>e34: hit strong_hit pull hold strengthen
+
+$ find taunt --kind ability --side player --more
+taunt: 50
+  br Crusader / Bulwark of Faith 12>self: mark taunt armour light calm limited_uses ally_condition
+  ce Clown / Taunt ?>self: taunt calm
+  dd Crusader / Bulwark of Faith 12>self: mark taunt armour light
+  dd2 Grave Robber / Repartee 1234>self: dodge taunt hide
+  ir Skeleton / Astounding Fortitude 12>self: stance taunt armour riposte fear
+  va Dragoon / Taunt 1234>e1234: hit taunt weaken many rank_condition cost
+  wa Krzysztof / Feigned Activity 23>rank:1234: taunt block
+  br Thrall / Menace 1>e1234*: vulnerable taunt mark riposte many
+  ce Escape Artist / Annoy 12>self: taunt dodge cost
+  dd Duelist / Feint 123>e12: hit mark uses_mark taunt riposte break_defence strengthen blind
+  dd2 Grave Robber / Repartee (Deadeye) 1234>self: dodge taunt hide luck
+  va Berserker / Provoke 1234>e1234: hit taunt many rank_condition cost
+  wa Aleksandr / Get Behind Me 12>self+a1234: guard taunt armour move_ally
+  br Judicator / Calcified Condemnation 1234>self: taunt mark riposte armour
+  ce Robot Bear / Roar ?>self: taunt
+  dd Flagellant / Suffer 1234>a1234: bleed blight mark taunt cure survive remove_bad self_harm resist
+  dd2 Grave Robber / Repartee (Nightsworn) 1234>a1234: taunt hide ally_condition
+  va Celestine / Provoke 1234>e1234: hit taunt many rank_condition cost
+  wa Ignacy / Precarious Gambit 34>e1234: hit many taunt
+  br Antiquarian / Protect Me 1234>a1234: guard mark dodge armour taunt cooldown
+  dd Jester / Solo 34>e1234*: step_forward mark taunt dodge strengthen windup
+  dd2 Man-at-Arms / Retribution 1234>self: riposte taunt
+  va Dragoon / Zealous Taunt 1234>e1234*: hit taunt weaken many rank_condition cost
+  wa Anna / Decoy 34>rank:1234: summon taunt block
+  br Veiled / Withering Chant ?>e?: taunt heal drain weaken
+  dd Leper / Withstand 123>self: mark taunt armour limited_uses resist
+  dd2 Man-at-Arms / Stand Fast 12>self: block taunt stance
+  va Dragoon / War Cry 1234>e1234*: hit taunt weaken many rank_condition cost
+  wa Anna / Phantom Motions 234>e12: hit many taunt
+  br Veiled / Grave Grasp ?>e?: later taunt blind self_harm hurt_condition
+  dd Leper / Intimidate 1>e1234: hit later sooner mark taunt reveal weaken
+  dd2 Runaway / Smokescreen (Survivor) 123>self: taunt step_forward blind thorns hide windup mark
+  wa Marian / Come Get Some 123>self: taunt
+  dd Man-at-Arms / Retribution 123>e123: hit mark taunt riposte
+  dd2 Hellion / Toe to Toe 123>e12: hit step_forward hold taunt
+  wa János / Enmity 34>e1234: taunt pull
+  dd2 Hellion / Barbaric YAWP! (Carcass) 12>e12*: weaken many taunt self_harm stun uses_mark
+  dd2 Hellion / Toe to Toe (Ravager) 123>e12: hit step_forward hold taunt survive
+  dd2 Hellion / Toe to Toe (Berserker) 123>e12: hit step_forward hold taunt luck
+  dd2 Hellion / Toe to Toe (Carcass) 123>e12: hit step_forward taunt self_harm
+  dd2 Jester / Solo (Soloist) 234>self: step_forward dodge taunt
+  dd2 Leper / Intimidate 1>e1234: hit weaken taunt reveal
+  dd2 Leper / Withstand 1234>self: block stance taunt resist limited_uses extra_action
+  dd2 Leper / Withstand (Poet) 1234>self: block stance taunt resist limited_uses extra_action
+  dd2 Bounty Hunter / Staredown 1234>e1234: weaken taunt cure
+  dd2 Bounty Hunter (Kingdoms) / Staredown 1234>e1234: weaken taunt
+  dd2 Abomination / Rage (Moribund) 12>e12: strong_hit luck cost calm taunt block
+  dd2 Crusader / Bulwark of Faith 12>self: block taunt heal_over_time
+  dd2 Duelist / Meditation 1234>self: stance dodge taunt riposte
+  dd2 Flagellant / More! MORE! 12>self: taunt heal stance
+
+$ find taunt --kind ability --side enemy --more
+taunt: 17
+  br Levantine Janissary / To The Death 1234>e1234: mark taunt
+  ce Thane / ? (taunt and strengthening) ?>self: taunt strengthen
+  dd Manservant / Gibbering Entourage 1234>a1234*: many mark guard taunt armour
+  dd2 Drummer / Focus Fire 1234>e123: taunt fear hurt_condition
+  ir Bounty Hunter / Bark Commands ?>e?: mark taunt
+  ce Robot Bear (Eli's) / Taunt ?>self: taunt
+  dd2 Altar / Altar of Obsession 1234>a1234*: taunt ally_condition limited_uses
+  ir Zealot / Trap ?>rank:?: trap mark taunt vulnerable rank_effect
+  ce Arachnus / ? (part 2) 2>?: taunt weaken hit
+  dd2 Dinner Cart / Sickly Sweet 34>e1234: hit strong_hit taunt blind disease
+  dd2 The Collector / Life Steal 1234>e34: hit strong_hit bleed taunt mark drain cooldown
+  dd2 The Collector / Show Collection 1234>e12*: hit many taunt mark fear
+  dd2 Proclaimer / Edge of Oblivion 1>e12+self: taunt
+  dd2 Rot Claw / Thundering Hooves 34>e123: hit strong_hit push step_forward taunt
+  dd2 Rot Claw / Rampage 34>e123*: hit strong_hit many push step_forward taunt
+  dd2 Alpha Rot Claw / Thundering Hooves 1234>e123: hit strong_hit push step_forward taunt
+  dd2 Alpha Rot Claw / Rampage 1234>e123*: hit strong_hit many push step_forward taunt
+
+$ find strengthen --kind ability --side player --more
+strengthen: 193, 60 shown
+  br Arbalest / Battlefield Bandage 34>a1234: heal strengthen
+  ce Clown / Trumpet Boost ?>a?: strengthen calm
+  dd Abomination / Transform 1234>self: sooner extra_action heal strengthen fear transform stance limited_uses resist
+  dd2 Highwayman / Take Aim 1234>self: luck strengthen cure
+  ir Abomination / Hunger 234>self: strengthen step_forward fear
+  lok Skeleton Bull / second attack 123>e?+a?: hit burn strengthen ally_condition
+  va Berserker / Rage ?>self: heal strengthen self_harm cost
+  wa Jadwiga / Deploy Stimulants 3>a1234: strengthen
+  br Dredge / Pillar of Steel 123>e12: hit step_forward strengthen cost
+  dd Abomination / Rake 12>e12*: hit many strengthen
+  dd2 Highwayman / Grapeshot Blast 1234>e12*: hit many strengthen later luck
+  ir Abomination / Battle Thumping 234>e1234+a1234*: strengthen weaken blind dodge later sooner many
+  lok Goblin Drummer / War Drum 123>a123*: strengthen many
+  va Blood Mage / Soul Burst ?>a?: strengthen self_harm many cost
+  wa Jadwiga / Second Opinion 23>a1234: strengthen many
+  br Flagellant / Suffer 1234>self: self_harm bleed strengthen survive limited_uses
+  dd Antiquarian / Get Down! 1234>self: step_back sooner blight dodge strengthen
+  dd2 Highwayman / Take Aim (Rogue) 123>self: riposte sooner stance strengthen
+  ir Banshee / Wail 34>a1234*: strengthen fear many
+  lok Roaster / second attack 123>self: self_harm windup strengthen
+  va Scoundrel / Predatory Roar ?>self: heal strengthen cost
+  wa Krzysztof / Contemplation 1234>self: strengthen ignore_defence resist
+  br Grave Robber / Shadow Fade 12>self: hide step_back dodge strengthen
+  dd Duelist / Feint 123>e12: hit mark uses_mark taunt riposte break_defence strengthen blind
+  dd2 Grave Robber / Shadow Fade 12>self: hide step_back strengthen
+  ir Blood Phantasm / Transfusion 1234>self: stance heal many guard strengthen
+  lok Mummy Magus / first attack 123>e?: hit strengthen
+  va Berserker / Rally ?>a1234*: heal strengthen many cost
+  wa Aleksandr / Into the Fray 234>rank:1: step_forward swap strengthen stun
+  br Grave Robber / Thrown Dagger 234>e234: hit uses_mark strengthen
+  dd Duelist / Disengage 12>e12: hit step_back sooner dodge strengthen rank_condition
+  dd2 Plague Doctor / Emboldening Vapours 1234>a1234: strengthen cure sooner
+  ir Bride of Iratus / Think of Him 34>self: strengthen fear
+  lok Vulture / second attack 123>e?: hit step_back strengthen
+  va Dragoon / Pray ?>self: heal strengthen cost
+  wa Ignacy / To Victory! 1234>a1234*: heal many remove_bad strengthen
+  br Hellion / Reckless Rage 1234>self: strengthen stance vulnerable limited_uses
+  dd Grave Robber / Shadow Fade 12>self: step_back hide dodge strengthen luck
+  dd2 Plague Doctor / Incision (Surgeon) 123>e12: hit bleed uses_mark strengthen
+  ir Ghoul / Repelling Mark 1234>a1234: strengthen dodge luck fear
+  lok Yong / second attack 123>a123: strengthen
+  va Fencer / Pray ?>self: heal strengthen cost
+  wa Kazimierz / Pick-Me-Up 34>a1234: many strengthen
+  br Highwayman / Tracking Shot 1234>e234: hit reveal strengthen limited_uses
+  dd Grave Robber / Thrown Dagger 234>e234: hit blight uses_mark strengthen
+  dd2 Plague Doctor / Emboldening Vapours (Surgeon) 1234>a1234: strengthen block
+  ir Ghoul / Lunch Break 1234>e?: execute strengthen dodge luck hurt_condition kill_condition cost
+  lok Graoully / first attack 123>e3: hit steal strengthen weaken windup
+  va Fusilier / Rally ?>a1234*: heal strengthen many cost
+  wa Kazimierz / Contraband Ammunition 1234>a1234: strengthen bleed burn many
+  br Thrall / Savagery 1234>self: strengthen vulnerable hurt_condition limited_uses
+  dd Hellion / Adrenaline Rush 1234>self: heal cure strengthen
+  dd2 Plague Doctor / Emboldening Vapours (Physician) 1234>a1234: remove_bad strengthen block dodge sooner
+  ir Infested / Absorb Malady 1234>a1234: remove_bad strengthen heal fear
+  lok Nagual / first attack 123>e123*: hit many strengthen
+  va Berserker / Orgram's Rage ?>self: heal strengthen self_harm cost
+  wa Franek / Support Package 2>a1234: strengthen armour luck
+  br Hexer / Malicious 1234>self: calm strengthen resist extra_action cost limited_uses
+  dd Highwayman / Tracking Shot 1234>e234: hit reveal strengthen limited_uses luck
+  dd2 Man-at-Arms / Command 1234>a1234: strengthen cure blind
+
+$ find strengthen --kind ability --side enemy --more
+strengthen: 162, 60 shown
+  br Levantine Commander / Rallying Horn 34>a1234*: many fear strengthen
+  ce Thane / ? (tail) ?>e1234*: strengthen hit many
+  dd Adder / Molt 23>self: blight heal cure strengthen remove_bad
+  dd2 Drummer / ORDER: Volley 1234>a1234: strengthen many remove_bad
+  ir Alchemist / Ability 2 34>a1234: strengthen
+  lok Barbarian / class skill: Warrior ->a123*: strengthen many first_last
+  va Mad Merchant / Makes himself stronger 3>self: strengthen
+  wa Jaeger / Take Cover 1234>rank:1234: step_forward step_back swap strengthen bleed
+  br Levantine Firewalker / Repressurize 123>self: limited_uses ignore_defence strengthen
+  ce Thane / ? (taunt and strengthening) ?>self: taunt strengthen
+  dd Baron / Forced Enthusiasm 1234>a1234: sooner strengthen luck
+  dd2 Drummer / ORDER: Slay the Wounded 1234>a1234: strengthen remove_bad bleed
+  ir Ataman / Sacrifice 1234>a1234: eat_ally heal calm strengthen block hurt_condition
+  lok Berserker / class skill: Warrior ->a123*: strengthen many first_last
+  va Waitress / Food and wine ?>a?: heal strengthen
+  wa Rocket Operator / Primed to Fire 234>a1234: strengthen ally_condition windup
+  br Levantine Firewalker / Pressure Malfunction 123>self: limited_uses hurt_condition strengthen
+  ce Steam-Man / ? (strengthening) ?>a?: strengthen
+  dd Bone Bearer / Wicked Surge 1234>a1234: strengthen
+  dd2 Gander / Mournful Howl 234>e1234: fear later strengthen step_back
+  ir Berserker / Ability 1 12>e12: hit strengthen luck armour
+  lok Knight / class skill: Warrior ->a123*: strengthen many first_last
+  wa Rocket Operator / Field Calibrations 234>a1234: strengthen ally_condition
+  br Levantine Rakshasa (Human) / Transcend 1234>self: heal transform hurt_condition strengthen sooner
+  ce Arachnus / ? (part 3) 3>a?: strengthen
+  dd Courtesan / Midnight Minuet 1234>a1234*: many shuffle move_ally sooner strengthen blind
+  dd2 Gander / Rip and Tear 1234>a1234*: strengthen bleed luck limited_uses
+  ir Berserker / Ability 2 34>e1234: hit strengthen self_harm
+  lok Priestess / class skill: Paladin ->self: remove_bad cure strengthen
+  wa Gestapo Officer / Shoot to Kill! 234>a1234: many luck strengthen
+  br Levantine Sarcophagus / Give to the Levantine 34>a1234: heal strengthen
+  ce Dr. Ohm / ? (machine part 2) 2>?: heal strengthen hit
+  dd Crocodilian / Lurking Fear 14>self: step_forward step_back armour strengthen
+  dd2 Altar / Worship 1234>a1234: heal cure block strengthen dodge cost
+  ir Headsman / Measure the Strength 1234>self: strengthen luck step_forward
+  lok Sorcerer / class skill: Paladin ->self: remove_bad cure strengthen
+  wa Dog Handler / Rouse 123>a1234: strengthen remove_bad
+  br Levantine Terpsichorean / Chakram Interlude 1234>e123: hit step_forward strengthen
+  dd Defensive Growth / Bolster 1234>a1234: sooner strengthen luck
+  dd2 Altar / Bone Weaving (Resentment) 1234>a1234: block strengthen
+  ir Keymaster / Ability 3 1234>a1234*: calm strengthen many step_back
+  lok Paladin / class skill: Paladin ->self: remove_bad cure strengthen
+  wa SS Officer / Call to Arms 234>a1234: strengthen
+  br Levantine Terpsichorean / Samsara : Incarnation 1234>a1234*: many cure strengthen resist cooldown
+  dd Foreman / Stir The Rabble 1234>a1234: sooner extra_action blight riposte strengthen ally_condition
+  dd2 Herald / Inversion 1234>self: remove_bad steal strengthen block dodge step_back windup cooldown
+  ir Keymaster / Freedom Chimes 1234>a1234: summon strengthen step_back
+  wa Spotter / Field Surveillance 234>a1234: strengthen
+  br Levantine Terpsichorean / Samsara : Life 1234>a1234*: many heal strengthen luck cooldown
+  dd Garden Guardian / Hatred Beyond Time 1234>self: strengthen ally_condition luck
+  dd2 Pit Fighter / Accelerant 1234>self: strengthen dodge burn sooner
+  ir Stone Golem / Ability 2 234>self: strengthen step_forward
+  wa Spotter / Firing Assistance 234>a1234: strengthen
+  br Troglodyte Breaker / Call of the Caverns 1234>self: strengthen limited_uses
+  dd Mammoth Cyst / Revivify 1234>self: heal strengthen hurt_condition
+  dd2 Immolatist / Funeral Pyre 234>a1234: body heal strengthen survive many
+  ir Taskmaster / Ability 1 34>a12: strengthen move_ally fear
+  br Troglodyte Lurker / Tunneling 34>self: step_forward strengthen
+  dd Pelagic Shaman / Call of the Deep 234>a1234: strengthen luck
+  dd2 Immolatist / The Fire Rises 1234>a1234: transform strengthen dodge
+
+$ find stance --kind ability --side player --more
+stance: 56
+  br Dredge / Eldritch Core (on foot) 1234>self: transform step_forward armour resist limited_uses stance
+  ce Escape Artist / Chain Wall 1>a234*: armour stance rank_condition many
+  dd Abomination / Transform 1234>self: sooner extra_action heal strengthen fear transform stance limited_uses resist
+  dd2 Highwayman / Take Aim (Rogue) 123>self: riposte sooner stance strengthen
+  ir Banshee / No! 34>self: stance fear step_back rank_condition block ignore_defence
+  lok Skeleton Lord Cox VI / Enrage 123>self: strengthen cost windup stance
+  va Any party member / Guard ?>self: block self_harm stance
+  br Hellion / Reckless Rage 1234>self: strengthen stance vulnerable limited_uses
+  ce Fire Blower / Mesmerise 12>e1234*: stance blind fear cost many
+  dd Abomination / Transform 1234>self: later extra_action calm transform stance limited_uses
+  dd2 Man-at-Arms / Stand Fast 12>self: block taunt stance
+  ir Black Widow / Spider Cocoon 12>self: stance guard heal_over_time thorns
+  lok Eclipse Prophet / second attack 123>self: block stance
+  br Musketeer / Change Ammo 1234>self: stance extra_action
+  dd Duelist / Anticipation 1234>self: extra_action riposte stance luck
+  dd2 Man-at-Arms / Bellow (Vanguard) 1234>self: strengthen fear self_harm stance
+  ir Blood Phantasm / Transfusion 1234>self: stance heal many guard strengthen
+  br Abomination / Transform (to beast) 1234>self: transform extra_action heal strengthen fear self_harm limited_uses stance
+  dd Duelist / Anticipation 1234>self: extra_action riposte dodge stance
+  dd2 Man-at-Arms / Stand Fast (Bulwark) 1234>self: block stance cure
+  ir Bride of Iratus / Overwatch 34>self: stance hit step_back rank_condition dodge ignore_defence
+  dd2 Leper / Withstand 1234>self: block stance taunt resist limited_uses extra_action
+  ir Dark Knight / Futile Hopes 12>self: stance fear
+  dd2 Leper / Revenge 1234>self: strengthen stance sooner limited_uses extra_action
+  ir Fallen Dhampir / Mocking Riposte 12>e1234+self: fear riposte stance drain luck
+  dd2 Leper / Withstand (Poet) 1234>self: block stance taunt resist limited_uses extra_action
+  ir Shade / Pain Reflection 23>self: stance thorns fear step_back many armour
+  dd2 Leper / Revenge (Tempest) 1234>self: strengthen stance luck remove_bad limited_uses extra_action
+  ir Skeleton / Astounding Fortitude 12>self: stance taunt armour riposte fear
+  dd2 Leper / Revenge (Poet) 1234>self: strengthen stance thorns mark vulnerable heal_over_time kill_condition limited_uses extra_action
+  ir Zombie / Bombardment 34>e1234: stance windup hit many
+  dd2 Occultist / Malediction 1234>e1234: mark cost stance ignore_defence
+  dd2 Crusader / Tenacity (Aggressor) 1234>self: drain burn stance resist
+  dd2 Duelist / Touché 1234>e12: strong_hit step_back step_forward stance rank_condition
+  dd2 Duelist / Feint 123>e12: hit stance riposte
+  dd2 Duelist / Disengage 123>e123: hit step_back pull push dodge stance ignore_defence
+  dd2 Duelist / Flick 12>e12: hit ignore_defence stance execute
+  dd2 Duelist / Preparation 1234>self: stance strengthen sooner luck riposte
+  dd2 Duelist / The Boot 123>e12: hit push stance mark
+  dd2 Duelist / Again! 1234>a1234: extra_action stance cost limited_uses
+  dd2 Duelist / Flèche 234>e123: strong_hit step_forward stance self_harm
+  dd2 Duelist / Meditation 1234>self: stance dodge taunt riposte
+  dd2 Duelist / Coup de Grâce 1234>e1234: hit ignore_defence execute stance
+  dd2 Duelist / Ruthless Instruction 1234>a1234: dodge stance cure
+  dd2 Duelist / Touché (Antagoniste) 123>e123: hit weaken vulnerable stance
+  dd2 Duelist / Feint (Intrépide) 123>e12: hit stance dodge
+  dd2 Duelist / Disengage (Instructrice) 123>e123: hit step_back stance dodge ignore_defence
+  dd2 Duelist / Disengage (Antagoniste) 123>e123: hit step_back mark dodge stance blind uses_mark ignore_defence
+  dd2 Duelist / Disengage (Intrépide) 123>e123: hit step_back hide stance guard ignore_defence
+  dd2 Duelist / Preparation (Intrépide) 1234>self: stance strengthen sooner cure luck
+  dd2 Duelist / The Boot (Antagoniste) 123>e12: hit push stun uses_mark stance mark
+  dd2 Duelist / Again! (Instructrice) 34>a1234: strengthen fear stance extra_action
+  dd2 Duelist / Coup de Grâce (Antagoniste) 1234>e234: hit weaken vulnerable stance cost stun
+  dd2 Duelist / Coup de Grâce (Intrépide) 1234>e1234: hit cost stance
+  dd2 Duelist / Ruthless Instruction (Instructrice) 34>a1234: calm strengthen fear stance
+  dd2 Flagellant / More! MORE! 12>self: taunt heal stance
+
+$ find stance --kind ability --side enemy --more
+stance: 50
+  br Levantine Champion / Savage Shout 1234>self: mark riposte stance
+  dd2 Knight / En Garde 1234>self: block riposte survive remove_bad stance cooldown
+  ir Conscript / Sinister Strike 123>e1234: strong_hit windup stance
+  br Troglodyte Gastrosaur / Impalement 12>self: riposte stance cooldown bleed
+  dd2 Fallen Templar / En Garde 1234>self: block riposte survive remove_bad stance cooldown
+  ir Demolition Expert / Lighten Up! 1>x?: strong_hit many windup stance rank_condition
+  br Steelpath Matron / Bloodlust 1234>e1234: hit step_forward stance armour ignore_defence transform cooldown
+  dd2 Deacon / The Flesh Warps 1234>self: armour stance extra_action
+  ir Doomsayer / The End is Near 1234>e1234*: hit many windup stance block step_back
+  br Steelpath Matron / Sever 1234>e123: strong_hit bleed stance
+  dd2 Archduke / A Fine Vintage 1234>self: extra_action sooner heal stance cost
+  ir Guard / Defensive Stance 123>e1234: hit stance step_back rank_condition trap
+  br Steelpath Matron / Skyward Cleave 1234>e12: strong_hit push bleed stance
+  dd2 Archduke / A Vintage Foul 1234>self: resist strengthen heal stance cost ally_condition
+  ir Hammerer / Galvanic Strike 1234>e1234*: hit many stun windup stance
+  br Steelpath Matron / Maelstrom 1234>e123*: hit many bleed stance cooldown
+  dd2 Mother of Threads / Atropos 1234>e12: hit strong_hit push burn stance
+  ir Heavy Firethrower / Turtle Advance 234>self: armour stance step_forward
+  br Steelpath Matron / Breather 1234>self: self_harm stance later
+  dd2 Mother of Threads / Ariadne's Thread 1234>e1234: hit strong_hit many fear pull later stance
+  ir Rogue / Ability 1 23>self: stance dodge hit riposte ally_condition step_back
+  br Cactonid Arcanoid / Salivation 1234>self: riposte stance cooldown heal drain
+  dd2 Mother of Threads / Fate's Measure 1234>e1234*: hit many vulnerable stance
+  ir Shield Maiden / Ability 1 1234>a1234: guard armour stance step_forward
+  br Cactonid Savage Duplicant / Injector Frenzy 12>self: riposte stance bleed
+  dd2 Mother of Threads / She Who Weaves 1234>self: stance summon transform
+  ir Swordsman / Ability 3 1234>a1234: guard riposte stance
+  br Kvarotz Golem / Marrow Cannon 123>e1234*: hit many ignore_defence fear cost stance
+  dd2 Mother of Threads / She Who Severs 1234>self: stance summon transform
+  ir Trader / No Slacking! 234>a1234: stance cure remove_bad calm sooner step_forward
+  br Kvarotz Golem / Corpse Collection 123>self: body heal stance hurt_condition
+  ir Grand Magister / Order's Sentence ?>rank:?: strong_hit windup stance rank_effect
+  br Kvarotz Totakh / Morbid Munition 1234>self: body heal windup stance
+  ir Ascended Magister / Subduing Strike ?>e1234*: strong_hit many windup stance
+  br Reinforced Snail / Shell Shield 1234>self: thorns stance
+  ir Paladin Hero / Grand Defender ?>a1234*: guard stance
+  ir Scout / Aimed Shot ?>rank:?: strong_hit windup stance rank_effect
+  ir Gargoyle / Petrify ?>self: stance armour guard heal
+  ir Dhampir / Riposte ?>self: riposte stance
+  ir Warden / Ready stance ?>self: stance armour guard
+  ir Blade Mistress / Execute ?>e12: strong_hit windup stance mark
+  ir Paladin / Holy Aegis ?>e?: stance thorns ally_condition
+  ir Priestess / Prayer for Salvation ?>a?: stance heal cure block
+  ir Royal Gunner / Sniper Stance ?>e?: stance hit riposte
+  ir Light Elemental / Shining ?>a1234*: stance block many
+  ir Hoplite / Stance ?>a?: guard stance
+  ir Amazon / Volley stance ?>e1234*: strong_hit many stance windup block
+  ir Amazon / Pull the Bowstring ?>e1234: stance strong_hit rank_condition
+  ir Adept / Stance ?>e1234*: stance windup hit many block
+  ir Ronin / Bushido Stance ?>self: stance riposte dodge strong_hit
+
+$ find heal_over_time --kind ability --side player --more
+heal_over_time: 26
+  br Flagellant / Reclaim 1234>a1234: heal_over_time heal self_harm bleed
+  dd Flagellant / Reclaim 1234>a1234: bleed heal_over_time self_harm
+  dd2 Runaway / Run and Hide 1234>self: hide step_back heal_over_time cure
+  ir Abomination / Break & Swallow 1234>e1234: fear execute heal_over_time kill_condition cost
+  va Hedge Mage / Healing Light ?>a?: heal heal_over_time cost
+  br Musketeer / Patch Up 34>a1234: heal heal_over_time
+  dd Runaway / Run and Hide 1234>self: step_back hide heal_over_time rank_condition
+  dd2 Runaway / Hearthlight (Survivor) 123>a1234: heal heal_over_time hide cost calm
+  ir Black Widow / Spider Cocoon 12>self: stance guard heal_over_time thorns
+  va Hedge Mage / Healing Rays ?>a?: heal heal_over_time cost
+  br Antiquarian / Mending Vapours 34>a1234: heal_over_time heal resist
+  dd2 Hellion / Adrenaline Rush (Ravager) 1234>self: heal heal_over_time cure hide resist hurt_condition limited_uses
+  va Hedge Mage / Life Fusion ?>a?: heal heal_over_time cost
+  br Houndmaster / Lick Wounds ?>?: heal heal_over_time cooldown
+  dd2 Leper / Solemnity (Poet) 12>self: heal heal_over_time calm hurt_condition limited_uses
+  br Veiled / Death Wish ?>a?: many heal heal_over_time cure fear self_harm
+  dd2 Leper / Break (Poet) 12>e12: hit ignore_defence break_defence steal self_harm blind heal_over_time
+  dd2 Leper / Revenge (Poet) 1234>self: strengthen stance thorns mark vulnerable heal_over_time kill_condition limited_uses extra_action
+  dd2 Occultist / Wyrd Reconstruction (Warlock) 1234>a1234: heal luck bleed cost heal_over_time
+  dd2 Abomination / Transform 1234>self: transform sooner fear extra_action strengthen calm heal_over_time
+  dd2 Abomination / Absolution (Unchained) 1234>a1234*: heal heal_over_time calm many ally_condition limited_uses
+  dd2 Abomination / Transform (Unchained) 1234>self: transform sooner fear extra_action step_back calm heal_over_time
+  dd2 Crusader / Bulwark of Faith 12>self: block taunt heal_over_time
+  dd2 Crusader / Radiance 1234>self: heal_over_time sooner strengthen burn ignore_defence
+  dd2 Crusader / Rallying Cry (Templar) 12>a1234: guard heal_over_time hurt_condition copy
+  dd2 Flagellant / Undying 1234>a1234: heal_over_time self_harm
+
+$ find heal_over_time --kind ability --side enemy --more
+heal_over_time: 23
+  br Levantine Appraiser / Fortifying Fumes 1234>a1234: heal heal_over_time
+  dd Scarecrow / Shard of Growth 1234>a1234*: many heal_over_time cooldown ally_condition
+  dd2 Altar / Flesh Weaving 1234>a1234: heal_over_time block cooldown
+  ir Hammerer / Regeneration 1234>a1234: heal heal_over_time
+  va Corrupted Priest / Heal ?>a?: heal heal_over_time
+  br Troglodyte Cultivator / Strength of the Carapace 34>a1234*: many heal_over_time armour cooldown ally_condition
+  dd2 Exemplar / Pillar of Sacrifice 1234>a1234: eat_ally heal_over_time riposte ally_condition
+  ir Oracle / Regeneration 234>a1234: heal_over_time
+  va Riot Police Hypnotist / Recovering ?>?: heal_over_time
+  br Wildlander Painwarden / Ancient Remedy 34>a1234: heal_over_time cure cooldown
+  dd2 Exemplar (Kingdoms) / Pillar of Sacrifice 1234>a1234: eat_ally heal_over_time riposte ally_condition
+  ir Mad Scientist / Potion of Restoration ?>a?: heal_over_time
+  br Cactonid Hominid Duplicant / Battle Regrowth 34>a1234: heal heal_over_time
+  dd2 Lord / Feeding Time 1234>a1234: eat_ally heal_over_time survive sooner extra_action fear
+  ir Healer / Regeneration ?>a?: heal_over_time calm
+  br Mendicant Friar / Soothe the Stoic 34>a1234: heal_over_time
+  dd2 Lady / Feeding Time 1234>a1234: eat_ally heal_over_time survive sooner extra_action fear
+  br Death Adder / Molt 123>self: cure heal_over_time strengthen
+  dd2 Custode / Momentum 1234>e12: hit strong_hit step_forward sooner heal_over_time
+  br Vulture / CORPSE PICK 1234>self: heal_over_time strengthen
+  dd2 Custode / Toil and Trouble 1234>a1234: strengthen heal_over_time ally_condition
+  br Scorpion Nest / CANNIBALIZE 1234>self: heal_over_time
+  dd2 Cauldron / Cauldron Bubble 1234>a1234*: many strengthen block luck hide heal_over_time burn ally_condition
+
+$ find many --kind ability --side player --more
+many: 376, 60 shown
+  br Arbalest / Suppressing Fire 34>e34*: hit blind weaken many
+  ce Strongman / Boomerang 34>e1234*: hit many vulnerable
+  dd Abomination / Beast's Bile 23>e23*: hit many blight vulnerable
+  dd2 Highwayman / Grapeshot Blast 1234>e12*: hit many strengthen later luck
+  ir Abomination / Intimidating Roar 123>e12: fear shuffle weaken many
+  lok Skeleton Soldier / Impalement 123>e1: hit many ignore_defence
+  va Evelia Lyric / Whirlwind 1234>e12*: strong_hit many cost
+  wa Jadwiga / Preventive Treatment 234>a1234: resist many
+  br Arbalest / Rallying Flare 1234>e1234*: reveal light calm many
+  ce Strongman / Ground Shatter ?>e1234*: fear many
+  dd Abomination / Rake 12>e12*: hit many strengthen
+  dd2 Highwayman / Grapeshot Blast (Rogue) 1>e123*: hit many step_back
+  ir Abomination / Battle Thumping 234>e1234+a1234*: strengthen weaken blind dodge later sooner many
+  lok Skeleton Scientist / first attack 123>e123*: hit many
+  va Arcaster / Spread Shot 1234>e1234*: hit many cost
+  wa Jadwiga / Second Opinion 23>a1234: strengthen many
+  br Bounty Hunter / Caltrops 34>e34*: bleed later vulnerable many
+  ce Escape Artist / Chain Wall 1>a234*: armour stance rank_condition many
+  dd Antiquarian / Invigorating Vapours 34>a1234*: many dodge
+  dd2 Highwayman / Grapeshot Blast (Sharpshot) 34>e34*: hit many
+  ir Banshee / Wail 34>a1234*: strengthen fear many
+  lok Skeleton Majorette / second attack 123>e123*: fear many
+  va Blood Mage / Soul Burst ?>a?: strengthen self_harm many cost
+  wa Jadwiga / Quick Fix 23>a1234: many heal
+  br Dredge / Wyrd Conflagration 12>e123*: hit many step_forward cost
+  ce Escape Artist / Release 1234>e1234*: hit many cure
+  dd Arbalest / Suppressing Fire 34>e34*: hit many weaken blind
+  dd2 Highwayman / Grapeshot Blast (Yellowhand) 123>e12*: hit many bleed
+  ir Banshee / Soprano 23>e1234*: fear weaken many
+  lok Skeleton Dog / second attack 123>e123*: hit many fear
+  va Celestine / Protective Light ?>a?: armour many cost
+  wa Jadwiga / Guardian Angel 234>e234: hit many move_ally
+  br Flagellant / Rain of Sorrows 12>e34*: hit bleed weaken many
+  ce Fire Blower / Fire Blow 123>e1234*: hit many break_defence
+  dd Arbalest / Bola 34>e12*: hit many push
+  dd2 Grave Robber / Flashing Daggers 234>e23*: hit many ignore_defence hide
+  ir Banshee / Howl 12>e12*: hit stun many cost
+  lok Skeleton Bull / first attack 123>e123*: hit many later fear
+  va Dragoon / Taunt 1234>e1234: hit taunt weaken many rank_condition cost
+  wa Aleksandr / Encirclement 12>rank:12: swap stun many
+  br Hellion / Barbaric YAWP 12>e12*: stun weaken vulnerable cooldown many
+  ce Illusionist / The Apparition ?>e?: hit many
+  dd Arbalest / Rallying Flare 1234>e1234+a1234*: many reveal cure calm remove_bad light
+  dd2 Grave Robber / Pirouette 12>e12*: hit many step_back self_harm later weaken hide
+  ir Black Widow / Spider Swarm 1234>e1234: hit ignore_defence many
+  lok Skeleton Cultist / second attack 123>e123*: hit many
+  va Scoundrel / Vicious Slash 12>e12*: hit many
+  wa Aleksandr / Steady Fire 12>e12: hit many
+  br Hellion / Breakthrough 234>e123*: hit step_forward self_harm weaken many
+  ce Snake Charmer / Belly Dance ?>a1234*: calm step_back many
+  dd Crusader / Zealous Accusation 12>e12*: hit many
+  dd2 Grave Robber / Flashing Daggers (Deadeye) 34>e34*: hit many
+  ir Black Widow / Spider Web 123>e1234*: hold later many step_forward blight cost
+  lok Skeleton Magus / Fear of the Dead 123>e123*: fear many
+  va Shadowmancer / Poison Bomb 1234>e1234*: blight many cost
+  wa Aleksandr / Bullet Storm 1>e123: hit many
+  br Highwayman / Grapeshot Blast 23>e123*: hit many vulnerable break_defence
+  ce Ventriloquist / Evil Laugh ?>e?*: fear many
+  dd Flagellant / Rain of Sorrows 12>e34*: hit many bleed vulnerable
+  dd2 Grave Robber / Flashing Daggers (Venomdrop) 234>e23*: hit many blight hide
+
+$ find many --kind ability --side enemy --more
+many: 444, 60 shown
+  br Levantine Commander / Formations! 1234>a1234*: many armour sooner rank_condition limited_uses
+  ce Thane / ? (attack of a back part) 34>e?: hit many
+  dd Ancestor (First Form) / Time Heals All 234>a1234*: many heal
+  dd2 Arbalist / Piercing Bolt (Order) 4>e1234*: hit strong_hit many ignore_defence fear ally_condition
+  ir Alchemist / Ability 1 123>e123: hit many swap break_defence
+  lok Dwarf (Thorgrim) / ? 123>e123*: hit many windup self_harm
+  va Arcaster Ghost / Multishot ?>e1234*: hit many
+  wa SS Veteran / Volley 1234>e234: hit many
+  br Levantine Commander / Rallying Horn 34>a1234*: many fear strengthen
+  ce Thane / ? (tail) ?>e1234*: strengthen hit many
+  dd Ancestor (Second Form) / Refashion Them 1234>e1234: hit strong_hit many shuffle bleed fear
+  dd2 Arbalist / Serrated Bolt (Order) 23>e1234*: hit many bleed ally_condition
+  ir Berserker / Ability 3 1234>x1234: hit many self_harm
+  lok Ninja / ? 123>e123*: hit many
+  va Norton / Formation break ?>e1234*: shuffle many cooldown
+  wa Wurfgerät 42 / Rocket Barrage 1234>e1234: hit many burn self_harm windup
+  br Levantine Firewalker / Horrific Blaze 12>e1234: hit many ignore_defence fear
+  ce Eli Edwards / ? (devotion attack) ?>e1234*: fear many
+  dd Ancestor (Second Form) / Unmake Them All 1234>e1234*: hit many shuffle bleed fear
+  dd2 Drummer / ORDER: Volley 1234>a1234: strengthen many remove_bad
+  ir Crossbowman / Ability 2 12>e1234*: hit many step_back
+  lok Elf / ? 123>e123*: hit many vulnerable
+  va Isabel / Ice shards ?>e1234*: strong_hit many
+  wa Goliath Mine / Detonation 1234>e1234*: hit many self_harm windup
+  br Levantine Firewalker / Rising Flames 3>e12*: hit many ignore_defence push step_forward
+  ce Balancer (Eli's) / Sonic Boom ?>e?: stun many
+  dd Baron / Crowd Pleaser 1234>e1234*: hit many step_forward
+  dd2 Drummer / Death Before Dishonor 1234>self+e1234*: self_harm fear many ally_condition
+  ir Demolition Expert / Ability 1 234>e12: hit many step_forward
+  lok Shaman / ? 123>e123*: hit many burn
+  va Cynderia / Weaken all ?>e?*: weaken many
+  wa Sturmpanzer IV / Machine Gun 1234>e1234: hit many
+  br Levantine Firewalker / Catastrophic Eruption 123>e1234*: hit many fear ignore_defence self_harm limited_uses
+  ce Arachnus / ? (part 1) 1>?: hit many
+  dd Bone Captain / Ground Pound 1234>e1234*: hit many stun
+  dd2 Dreaming General / Unsettling Whispers 1234>e1234: hit strong_hit fear many
+  ir Demolition Expert / Lighten Up! 1>x?: strong_hit many windup stance rank_condition
+  lok Magician / ? 123>e123*: hit many
+  va Lanvil Esquire / Heavy blow ?>e12*: strong_hit many
+  wa Sturmpanzer IV / Main Cannon 1234>e123: hit many windup cooldown
+  br Levantine Pursuer / Harrowing Screech 34>e1234*: many fear
+  ce Arachnus / ? (part 4) 4>e?*: blight many
+  dd Bone Spearman / Impale 12>e1234*: hit many
+  dd2 Dreaming General / Waking Dead 1234>e1234*: hit strong_hit many bleed fear uses_mark windup ignore_defence
+  ir Doomsayer / The End is Near 1234>e1234*: hit many windup stance block step_back
+  lok Ice Wizard / ? 123>e123*: hit many later
+  va Shade King (first fight) / Ice spikes ?>e1234*: hit many
+  wa Gestapo Officer / Multiple Shots 234>e1234: hit many
+  br Levantine Rakshasa (Djinn) / Reave 12>e12*: hit many
+  ce Dr. Ohm / Stomp (feet) ?>?: hit many
+  dd Brigand Bloodletter / Rain of Whips 12>e1234*: hit many bleed fear
+  dd2 Dreaming General / Nightmare 1234>e1234*: hit strong_hit many windup ignore_defence
+  ir Geomancer / Earthquake 4>e1234*: hit many shuffle stun
+  lok Enchanter / ? 123>e123*: hit many vulnerable
+  wa Gestapo Officer / Shoot to Kill! 234>a1234: many luck strengthen
+  br Levantine Rakshasa (Djinn) / Roar of the Spirit 1234>e1234*: many fear blind
+  ce Dr. Ohm / ? (machine part 4) 4>?: hit many
+  dd Brigand Cutthroat / Slice And Dice 123>e12*: hit many vulnerable
+  dd2 Tap Root / Creeping Growth (start) 1234>e1234*: mark many
+  ir Guard / Ability 1 1234>e12: hit many
+
+$ threes root
+cards, threes root: 40 proven chains of three in 3 games
+  [faeria, all three in 4 decks]
+  1 Voice of Hunger: Gift - Destroy all adjacent friendly creatures. This gains Attack AND Life equal to their ..
+  kills it for its death effect
+  2 Oakling: Last Words - Give a random green creature in your hand +5/+5.
+  can give it more power and health
+  3 Living Willow: Taunt
+  [duelyst, all three in 4 decks]
+  1 Obliterate: Destroy all friendly Shadow Creep to deal that much damage to all enemies.
+  kills it for its death effect
+  2 Klaxon: Keywords: Provoke. Dying Wish: Turn six random spaces into Shadow Creep.
+  changes the land, which the second needs
+  3 Ghost Azalea: Your General gains +1 Attack for each friendly Shadow Creep.
+  [runeterra, all three in 4 decks]
+  1 Arachnoid Sentry: Play: Stun an enemy.
+  makes enemy units get Stun, which the second needs
+  2 Ravenous Flock: Deal 4 to a unit if it's damaged or Stunned.
+  damages units or players
+  3 Swain: Keywords: Fearsome. Nexus Strike: Deal 3 to the enemy Nexus. Level up: You've dealt 14+ non-combat ..
+  [runeterra, all three in 6 decks]
+  1 The Stagehand: Keywords: Ephemeral. Play: Stun an enemy.
+  makes your units attack (by fighting), which sets off the second
+  2 Shark Chariot: Keywords: Can't Block, Ephemeral, Last Breath. Last Breath: The next time an Ephemeral ally ..
+  puts your units into play, which sets off the second
+  3 Shadow Apprentice: Keywords: Elusive. When you summon an Ephemeral ally, give me +1|+0 this round.
+  [duelyst, all three in 3 decks]
+  1 Consuming Rebirth: Destroy a friendly minion. At the end of your turn, re-summon it on the same space and ..
+  kills it for its death effect
+  2 Dioltas: Dying Wish: Summon a 0/8 Tombstone minion with Provoke near your General.
+  the first puts your units there, and the second acts on units around it
+  3 Azure Horn Shaman: Dying Wish: Give +4 Health to friendly minions around it.
+  [faeria, all three in 6 decks]
+  1 Frog-Tosser: Gift - This fights an enemy creature. Summon a 2/2 Frog with Jump in a random space adjacent ..
+  the first moves your units, and the second acts on units next to it
+  2 Emerald Salamander: Gift - Deal 2 damage to adjacent enemy creatures. Give adjacent friendly creatures ..
+  gives it more power and health (when next to it)
+  3 Shifting Octopus: Choose one: Gain +2/+0 / Gain +0/+2 / Gain Jump / Gain Taunt, twice: - Gain +2/+0 - Gain ..
+  (6 of 9; --more, --text for whole cards)
+
+$ threes grow
+cards, threes grow: 324 proven chains of three in 6 games
+  [gwent, all three in 5 decks]
+  1 Naiad Pondkeeper: Deploy (Melee): Damage an enemy unit by an allied Wandering Treant's power, then reset ..
+  puts your units into play, which sets off the second
+  2 Aucwenn: Symbiosis Deploy: Infuse all your Naiads with the Nature category, wherever they are. Whenever you ..
+  gives it a type
+  3 Naiad Fledgling: Whenever your Symbiosis is triggered, give the unit to the left Vitality (2). Order: ..
+  [gwent, all three in 3 decks]
+  1 Knight-Errant: At the end of your turn, boost self by 1 for each adjacent boosted unit and damage self by 1 ..
+  gives it Shield (when next to it)
+  2 Damned Sorceress: Zeal. Order: Remove a unit's Shield, then boost self by 2. Cooldown: 1
+  makes this happen: keyword removed, which sets off the second
+  3 Immortals: Shield. Melee: Whenever this unit loses its Shield, boost it by 2. At the end of your turn, gain ..
+  [gwent, all three in 3 decks]
+  1 Abaya: Thrive. Deploy: Trigger an allied unit's Deathwish ability.
+  repeats its Deathwish effects
+  2 Endrega Eggs: Deathwish: Spawn 3 Drones on this row.
+  the first puts your units there, and the second acts on units next to it
+  3 Endrega Warrior: Deploy: Consume your adjacent units. For each Consumed Insectoid, gain 1 Charge. Zeal. ..
+  [runeterra, all three in 4 decks]
+  1 Kinkou Student: When another ally gets Barrier, give me Barrier this round if I don't have it.
+  has Barrier
+  2 Shen: Keywords: Barrier, Support. Support: Give my supported ally Barrier this round. Level up: I've seen ..
+  makes your units get Barrier, which the second needs
+  3 Greenglade Caretaker: When an ally gets Barrier, grant me +2|+0.
+  [runeterra, all three in 4 decks]
+  1 Jax: Origin: Grandmaster at Arms. Auto-Equip: The Light of Icathia. Level up: Equipped allies have attacked ..
+  equips your units: the second strikes them
+  2 Fish Fight: An ally and an enemy strike each other, or an Equipped ally strikes an enemy, then is ..
+  makes units strike
+  3 Ornn: Keywords: Tough. Play: Equip me with an exact copy of an ally's equipment or the strongest equipment ..
+  [gwent, all three in 5 decks]
+  1 Katakan: Zeal. Order: Spawn an Ekimmara on this row. Cooldown: 4 Reduce the Cooldown by 1 whenever Bleeding ..
+  the first puts your units there, and the second acts on units next to it
+  2 Dettlaff van der Eretein: Deploy: Spawn Blood Moon on an enemy row for 2 turns. Increase the duration by 1 ..
+  makes enemy units get Bleeding, which the second needs
+  3 Fleder: When Bleeding is applied to an enemy unit, boost self by the amount applied. Counter: 1 At the ..
+  (6 of 12; --more, --text for whole cards)
+
+$ pairs root grow
+cards, pairs root grow: 9 proven pairs in 3 games
+  [runeterra, 5 decks, x31] Steel Tempest: Stun an attacking enemy.
+  makes units get Stun, which the second needs
+  Fae Bladetwirler: Keywords: Quick Attack. When you Stun or Recall a unit, grant me +2|+0.
+  [faeria, 3 decks, x12] Grim Guard: Taunt Combat - Deal 2 damage to your opponent.
+  damages units or players, which sets off the second
+  Lord of Terror: Whenever a god is dealt damage, this gains that much Attack.
+  [faeria, 4 decks, x4] Shamanic Dance: Give a creature +0/+4 and Taunt.
+  can give it more health
+  Flowersilk Faerie: Flying The first time you draw an event, this gains +1/+4, Taunt and Charge 2.
+  [duelyst, 3 decks, x2] Inquisitor Kron: Keywords: Provoke. Whenever you replace a card, summon a 2/2 Prisoner ..
+  puts your units into play, which sets off the second
+  Portal Guardian: Keywords: Frenzy. Whenever you summon a minion, this minion gains +1 Attack.
+
