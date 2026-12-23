@@ -60,6 +60,7 @@ Heroes and enemies come into the game only through a process that cannot be skip
 
 ## Open
 
+- Lamia's brood holds the first beacon and the Saracens the eighth, because the Saracens beat the first heroes too often (`node tools/campaign.js`): the owner says if it stays.
 - How hard the new heroes and enemies are for people: the owner plays them; life never changes by level (owner).
 - The owner's review of the rows marked "new" in `design.md`, and of the items.
 - The questions under "Prototype must answer", with the child.

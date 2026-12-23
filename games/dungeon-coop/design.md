@@ -86,14 +86,14 @@ A party of two heroes, played by the human or humans in front of one screen: one
 
    | Beacon | Its enemies | The hero it brings |
    |---|---|---|
-   | Loulon | Saracen raiders | Maximou |
+   | Loulon | Lamia and her brood | Maximou |
    | Argaios | Stoicheia | the Beauty |
    | Samos | Neraides | Kostantis |
    | Aigilon | vrykolakes | bearer of the veil |
    | Mamas | demons of the Ladder | monk |
    | Kyrizos | ogres | Symeon |
    | Mokilos | witches, Paulicians | master builder |
-   | St Auxentius | Lamia, the Rus | Hardrada |
+   | St Auxentius | Saracen raiders, the Rus | Hardrada |
    | Pharos | Hospitallers | |
 
    The first four heroes: Digenes, the healer, the skoutatos, Kallinikos. (new)

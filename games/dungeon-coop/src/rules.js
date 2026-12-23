@@ -38,14 +38,14 @@ function makeFight(DATA, instance) {
 // SECTION: CAMPAIGN -- the nine fires, the rooms, loot and training; nothing here draws
 // The nine stations of the chain, Loulon first (corpus/byzantine-border.md, source 98). enemies: who holds the beacon; hero: who joins when it burns.
 const BEACONS = [
-  {name: 'Loulon', enemies: ['Legion'], hero: 'Maximou', rooms: 3},
+  {name: 'Loulon', enemies: ['Devourers'], hero: 'Maximou', rooms: 3},
   {name: 'Argaios', enemies: ['Growers'], hero: 'Beauty', rooms: 3},
   {name: 'Samos', enemies: ['Reedstalkers'], hero: 'Kostantis', rooms: 3},
   {name: 'Aigilon', enemies: ['Rotborn'], hero: 'Veil bearer', rooms: 4},
   {name: 'Mamas', enemies: ['Ascendants'], hero: 'Monk', rooms: 4},
   {name: 'Kyrizos', enemies: ['Collision'], hero: 'Symeon', rooms: 4},
   {name: 'Mokilos', enemies: ['Arcanists', 'Bastion'], hero: 'Master builder', rooms: 4},
-  {name: 'Saint Auxentius', enemies: ['Devourers', 'Frostborn'], hero: 'Hardrada', rooms: 5},
+  {name: 'Saint Auxentius', enemies: ['Legion', 'Frostborn'], hero: 'Hardrada', rooms: 5},
   {name: 'Pharos', enemies: ['Menders'], hero: null, rooms: 5},
 ];
 const FIRST_HEROES = ['Digenes', 'Healer', 'Skoutatos', 'Kallinikos'], ROAMING = ['Thieves'];   // the Kallikantzaroi can be met anywhere
