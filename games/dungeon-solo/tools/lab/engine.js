@@ -17,7 +17,10 @@ const ROWS = i => [(i / 3 | 0) * 3, (i / 3 | 0) * 3 + 1, (i / 3 | 0) * 3 + 2], C
 // SECTION: STATE -- the board and what is on it
 let S, HERO, cfg, rnd, rnd2, X = {};   // X: the hooks of the newer ideas (ideas.js), by unit id
 const hook = (i, name, ...a) => { const x = X[ab(i)]; return x && x[name] ? x[name](...a) : undefined; };   // rnd: the board's dice (refills); rnd2: the abilities' dice, apart so that boards stay the same with and without a unit
-function seeded(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function seeded(a) {   // fork: dice that will roll the same from here on, for a look ahead
+  const roll = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  roll.fork = () => seeded(a); return roll;
+}
 const near = i => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter(j => j >= 0 && j < 9);
 const toward = (at, dir) => [at - 3, at + 3, at % 3 ? at - 1 : -1, at % 3 < 2 ? at + 1 : -1][dir] ?? -1;
 const exists = j => j >= 0 && j < 9;
@@ -189,7 +192,7 @@ function strike(c, i, n, forced) {
   if (a === 'sneak' && !S.tiles[i].f && hit > 0) { hit += N(i, 2); S.tiles[i].f = 1; }                                  // Sneak: its first hit deals 2 more
   if (hit > 0) hit += touching(S.hero, 'anvil').length + S.vuln;                                                 // Anvil: 1 more from every hit; Spore: 1 more until the level ends
   let lost = wound(hit, {pierce: a === 'pinner' && corner() || !!hook(i, 'pierce', i) || monsters().some(j => hook(j, 'pierceAll', j)), hammer: a === 'hammer'});
-  if (hit > 0) log('struck', {from: i, n: lost});
+  if (hit > 0) { log('struck', {from: i, n: lost}); if (actor < 0) act(S.tiles[i].id, i, [], lost); }   // in a monster's own turn, tick() notes it
   if (hit > 0) {
     if (S.state === 'play') {
       if (a === 'rime') S.rime = 2;                                                                                    // armor is 0 until time has passed twice
@@ -274,6 +277,9 @@ function kill(c, at, by) {
 }
 
 // SECTION: TIME -- what happens each time passes
+// a look ahead notes what the monsters do in S.acts: {id, from: the monster and its tile, at: the tiles it changes, hero: his tile, n: the damage to him, swap: the two tiles trade places}
+const looks = () => S.tiles.map(t => t && [t.id, t.kind, t.life, t.str, t.sb, t.g].join());
+function act(id, from, at, n, swap = false) { if (S.acts && (at.length || n > 0)) S.acts.push({id, from, at, hero: S.hero, n, swap}); }
 function tick(c) {
   S.clock++; if (S.noHeal > 0) S.noHeal--; if (S.rime > 0) S.rime--; if (S.muteP > 0) S.muteP--; if (S.muteA > 0) S.muteA--; if (S.chill > 0) S.chill--; if (S.noArm > 0) S.noArm--;
   if (S.dot > 0 && S.state === 'play') { direct(1); S.dot--; }                                                          // Poisoner: 1 each time passes
@@ -287,7 +293,7 @@ function tick(c) {
       else if (a === 'squeeze' && middle() && near(4).every(isMonster)) direct(N(i, 1));
       else if (a === 'ambusher' && edge() && near(i).includes(S.hero)) direct(N(i, 1));
       else if (a === 'eddy') swapHero(c, i);
-      if (X[a] && X[a].tick) { actor = i; const before = S.tiles.map((t, j) => t && t.m ? t.life + strengthOf(j) : null); X[a].tick(c, i); const grew = S.tiles.map((t, j) => t && t.m && t === S.tiles[j] && before[j] !== null && t.life + strengthOf(j) > before[j] ? j : -1).filter(j => j >= 0); if (grew.length) log('grow', {by: i, at: grew}); actor = -1; }
+      if (X[a] && X[a].tick) { actor = i; const before = S.tiles.map((t, j) => t && t.m ? t.life + strengthOf(j) : null), seen = S.acts && looks(), taken = S.taken; X[a].tick(c, i); if (seen) { const now = looks(), at = now.map((v, j) => v !== seen[j] ? j : -1).filter(j => j >= 0), [a, b] = at; act(t.id, i, at, S.taken - taken, at.length === 2 && now[a] === seen[b] && now[b] === seen[a]); } const grew = S.tiles.map((t, j) => t && t.m && t === S.tiles[j] && before[j] !== null && t.life + strengthOf(j) > before[j] ? j : -1).filter(j => j >= 0); if (grew.length) log('grow', {by: i, at: grew}); actor = -1; }
     }
   }
   settle();
@@ -444,8 +450,8 @@ function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && pas
 
 // the human test page: the player changes hero in the middle of a game; hearts, armor, gold and kills stay
 function switchHero(who) { HERO = HEROES[who].start; Object.assign(S, {who, used: false, armed: false, aim: false, rampage: false, swapFrom: null}); }
-// the human test page: the board after a tap, without the tap happening (new tiles unknown: S.sim)
-function preview(to, aiming) { const keep = S; S = clone(S); S.sim = true; try { if (aiming) fire(to); else step(to); return snap(); } finally { S = keep; } }
+// the human test page: the board after a tap and what the monsters do, without the tap happening (new tiles unknown: S.sim)
+function preview(to, aiming) { const keep = S, dice = rnd2; S = clone(S); S.sim = true; S.acts = []; rnd2 = rnd2.fork(); try { if (aiming) fire(to); else step(to); return snap(); } finally { S = keep; rnd2 = dice; } }
 function targets() {
   const h = S.hero, all = [...Array(9).keys()].filter(i => S.tiles[i]);
   if (S.rampage) return near(h).filter(isMonster);

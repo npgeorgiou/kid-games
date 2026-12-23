@@ -29,6 +29,8 @@
   [data-kind=hero] .pips.slots { --pip: calc((var(--tile) * .92 - 34px) / 10); max-width: none; flex-wrap: nowrap; }   /* the hero's hearts and armor: a row of 10 fits the tile */
   .slot-empty { width: var(--pip); height: var(--pip); box-sizing: border-box; border-radius: 28%; border: 2px solid currentColor; background: #0008; opacity: .55; }
   .tile[data-kind=hero] .pic, .tile:has(.above) .pic { transform: translateY(-16%); }   /* room for the trays below the picture */
+  .acts { position: absolute; left: 0; top: 0; } .pips.harm { transform: translate(-50%, -50%); background: #1c1f26; }   /* the preview: arrows of what the monsters do, damage to the hero on them */
+  .tile.can.doer { box-shadow: 0 0 0 6px #fff inset, 0 0 0 5px #efe4c8; } .tile.can.target { box-shadow: 0 0 0 6px #ff9a1f inset, 0 0 0 5px #efe4c8; }
   .pips.above { bottom: 15%; }   /* clear of the triangle that points down */
   .pips svg { width: var(--pip); height: var(--pip); filter: drop-shadow(0 1px 1px #0008); }
   [data-pip=fist] { color: #ff5a4f; } [data-pip=armor] { color: #6fa8ff; } [data-pip=heart] { color: #5fd16a; } [data-pip=gold] { color: #ffd23f; }
@@ -201,7 +203,7 @@ function tileTip(S, i) {
   return TIPS[t.kind] || [title(t.kind), ''];
 }
 // Preview: the board as it would be if he went to tile `to`, drawn over the board he sees. New tiles are unknown, so none is shown: a killed monster shows a skull and its empty slots.
-// The hero's tile, and a tile he would use, stay as they are.
+// The hero's tile, and a tile he would use, stay as they are. Arrows show what each monster does next.
 function drawPreview(to) {
   const S = E.state(), next = E.preview(to, aiming), alive = new Set(next.tiles.filter(Boolean).map(t => t.id)), now = E.snap().tiles;
   for (let i = 0; i < 9; i++) {
@@ -214,6 +216,29 @@ function drawPreview(to) {
     if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('heart', after.life, dead || same ? Math.max(t.life, after.life) : after.life, 'bottom'));
     if (dead) { cells[i].querySelector('.pips.top')?.remove(); const s = icon('skull'); s.classList.add('pic'); cells[i].querySelector('.pic').replaceWith(s); }
     cells[i].classList.add('changed'); cells[i].classList.toggle('dead', dead); if (can.includes(i)) cells[i].classList.add('can');
+  }
+  drawActs(next);
+}
+// What the monsters do in the preview: a white border on each one that acts; an arrow to every tile it changes (orange) and to where the hero would be (red, with the damage in fists).
+function drawActs(next) {
+  const nowAt = (id, i) => { const j = next.tiles.findIndex(t => t && t.id === id); return j < 0 ? i : j; }, arrows = {};
+  const arrow = (from, to, n, color) => { const a = arrows[from + '>' + to] ||= {from, to, n: 0, color}; a.n += n; };
+  drawBeams(next);
+  for (const {id, from, at, hero, n, swap} of next.acts) {
+    const i = nowAt(id, from), others = at.filter(j => j !== i);
+    cells[i].classList.add('doer', 'changed');
+    if (n > 0) arrow(i, hero, n, '#ff5a4f');
+    others.forEach(j => { cells[j].classList.add('target', 'changed'); if (!swap) arrow(i, j, 0, '#ff9a1f'); });
+    if (swap) { arrow(at[0], at[1], 0, '#ff9a1f'); arrow(at[1], at[0], 0, '#ff9a1f'); }   // the two that trade places point at each other
+  }
+  const list = Object.values(arrows); if (!list.length) return;
+  const c = el('canvas', {className: 'acts', width: cells[8].offsetLeft + tileSize, height: cells[8].offsetTop + tileSize}), g = c.getContext('2d'), wide = tileSize / 30; fxLayer().append(c);
+  for (const {from, to, n, color} of list) {   // from inside one tile to inside the other, over what is between them
+    const [a, b] = centre(from), [x, y] = centre(to), far = Math.hypot(x - a, y - b), reach = tileSize * (n ? .32 : .4), head = wide * 3;
+    g.save(); g.translate(a, b); g.rotate(Math.atan2(y - b, x - a)); if (arrows[to + '>' + from]) g.translate(0, wide * 3); g.beginPath();   // two that point at each other: side by side
+    [[reach, -wide], [far - reach - head, -wide], [far - reach - head, -head * .8], [far - reach, 0], [far - reach - head, head * .8], [far - reach - head, wide], [reach, wide]].forEach(([u, v], k) => k ? g.lineTo(u, v) : g.moveTo(u, v)); g.closePath();
+    g.lineJoin = 'round'; g.lineWidth = wide * .8; g.strokeStyle = '#1c1f26'; g.stroke(); g.fillStyle = color; g.fill(); g.restore();
+    if (n) { const p = pips('fist', n, 'harm'); p.style.left = (a + x) / 2 + 'px'; p.style.top = (b + y) / 2 + 'px'; fxLayer().append(p); }
   }
 }
 function paint(cell, S, i, flip) {
@@ -238,7 +263,7 @@ function paint(cell, S, i, flip) {
   if (flip) c.classList.add('flip-' + flip);
 }
 function drawBoard(S, flip) {
-  const board = document.getElementById('board'); drawBeams(S);
+  const board = document.getElementById('board'); drawBeams(S); fxLayer().querySelectorAll('.acts, .harm').forEach(e => e.remove());
   for (let i = 0; i < 9; i++) {
     const t = S.tiles[i];
     paint(cells[i], S, i, flip && t && !seen.has(t.id) ? flip : null);
