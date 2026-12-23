@@ -25,3 +25,4 @@
 - Every hero changes which tile is the good one to step on.
 - A tile touches only up, down, left, right (corner 2, edge 3, middle 4); two touching tiles never both touch a third, so no rule may need a tile touching both the hero and the monster he attacks.
 - After changing a family or the lab engine, run `node tools/lab/build-test.js`: `test.html` is a copy of them.
+- The preview shows only what the hero's own move does; what the monsters do in their own turn is secret.

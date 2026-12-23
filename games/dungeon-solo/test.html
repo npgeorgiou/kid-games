@@ -29,8 +29,6 @@
   [data-kind=hero] .pips.slots { --pip: calc((var(--tile) * .92 - 34px) / 10); max-width: none; flex-wrap: nowrap; }   /* the hero's hearts and armor: a row of 10 fits the tile */
   .slot-empty { width: var(--pip); height: var(--pip); box-sizing: border-box; border-radius: 28%; border: 2px solid currentColor; background: #0008; opacity: .55; }
   .tile[data-kind=hero] .pic, .tile:has(.above) .pic { transform: translateY(-16%); }   /* room for the trays below the picture */
-  .acts { position: absolute; left: 0; top: 0; } .pips.harm { transform: translate(-50%, -50%); background: #1c1f26; }   /* the preview: arrows of what the monsters do, damage to the hero on them */
-  .tile.can.doer { box-shadow: 0 0 0 6px #fff inset, 0 0 0 5px #efe4c8; } .tile.can.target { box-shadow: 0 0 0 6px #ff9a1f inset, 0 0 0 5px #efe4c8; }
   .pips.above { bottom: 15%; }   /* clear of the triangle that points down */
   .pips svg { width: var(--pip); height: var(--pip); filter: drop-shadow(0 1px 1px #0008); }
   [data-pip=fist] { color: #ff5a4f; } [data-pip=armor] { color: #6fa8ff; } [data-pip=heart] { color: #5fd16a; } [data-pip=gold] { color: #ffd23f; }
@@ -109,10 +107,7 @@ const ROWS = i => [(i / 3 | 0) * 3, (i / 3 | 0) * 3 + 1, (i / 3 | 0) * 3 + 2], C
 // SECTION: STATE -- the board and what is on it
 let S, HERO, cfg, rnd, rnd2, X = {};   // X: the hooks of the newer ideas (ideas.js), by unit id
 const hook = (i, name, ...a) => { const x = X[ab(i)]; return x && x[name] ? x[name](...a) : undefined; };   // rnd: the board's dice (refills); rnd2: the abilities' dice, apart so that boards stay the same with and without a unit
-function seeded(a) {   // fork: dice that will roll the same from here on, for a look ahead
-  const roll = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  roll.fork = () => seeded(a); return roll;
-}
+function seeded(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const near = i => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter(j => j >= 0 && j < 9);
 const toward = (at, dir) => [at - 3, at + 3, at % 3 ? at - 1 : -1, at % 3 < 2 ? at + 1 : -1][dir] ?? -1;
 const exists = j => j >= 0 && j < 9;
@@ -284,7 +279,7 @@ function strike(c, i, n, forced) {
   if (a === 'sneak' && !S.tiles[i].f && hit > 0) { hit += N(i, 2); S.tiles[i].f = 1; }                                  // Sneak: its first hit deals 2 more
   if (hit > 0) hit += touching(S.hero, 'anvil').length + S.vuln;                                                 // Anvil: 1 more from every hit; Spore: 1 more until the level ends
   let lost = wound(hit, {pierce: a === 'pinner' && corner() || !!hook(i, 'pierce', i) || monsters().some(j => hook(j, 'pierceAll', j)), hammer: a === 'hammer'});
-  if (hit > 0) { log('struck', {from: i, n: lost}); if (actor < 0) act(S.tiles[i].id, i, [], lost); }   // in a monster's own turn, tick() notes it
+  if (hit > 0) log('struck', {from: i, n: lost});
   if (hit > 0) {
     if (S.state === 'play') {
       if (a === 'rime') S.rime = 2;                                                                                    // armor is 0 until time has passed twice
@@ -369,9 +364,6 @@ function kill(c, at, by) {
 }
 
 // SECTION: TIME -- what happens each time passes
-// a look ahead notes what the monsters do in S.acts: {id, from: the monster and its tile, at: the tiles it changes, hero: his tile, n: the damage to him, swap: the two tiles trade places}
-const looks = () => S.tiles.map(t => t && [t.id, t.kind, t.life, t.str, t.sb, t.g].join());
-function act(id, from, at, n, swap = false) { if (S.acts && (at.length || n > 0)) S.acts.push({id, from, at, hero: S.hero, n, swap}); }
 function tick(c) {
   S.clock++; if (S.noHeal > 0) S.noHeal--; if (S.rime > 0) S.rime--; if (S.muteP > 0) S.muteP--; if (S.muteA > 0) S.muteA--; if (S.chill > 0) S.chill--; if (S.noArm > 0) S.noArm--;
   if (S.dot > 0 && S.state === 'play') { direct(1); S.dot--; }                                                          // Poisoner: 1 each time passes
@@ -385,7 +377,7 @@ function tick(c) {
       else if (a === 'squeeze' && middle() && near(4).every(isMonster)) direct(N(i, 1));
       else if (a === 'ambusher' && edge() && near(i).includes(S.hero)) direct(N(i, 1));
       else if (a === 'eddy') swapHero(c, i);
-      if (X[a] && X[a].tick) { actor = i; const before = S.tiles.map((t, j) => t && t.m ? t.life + strengthOf(j) : null), seen = S.acts && looks(), taken = S.taken; X[a].tick(c, i); if (seen) { const now = looks(), at = now.map((v, j) => v !== seen[j] ? j : -1).filter(j => j >= 0), [a, b] = at; act(t.id, i, at, S.taken - taken, at.length === 2 && now[a] === seen[b] && now[b] === seen[a]); } const grew = S.tiles.map((t, j) => t && t.m && t === S.tiles[j] && before[j] !== null && t.life + strengthOf(j) > before[j] ? j : -1).filter(j => j >= 0); if (grew.length) log('grow', {by: i, at: grew}); actor = -1; }
+      if (X[a] && X[a].tick) { actor = i; const before = S.tiles.map((t, j) => t && t.m ? t.life + strengthOf(j) : null); X[a].tick(c, i); const grew = S.tiles.map((t, j) => t && t.m && t === S.tiles[j] && before[j] !== null && t.life + strengthOf(j) > before[j] ? j : -1).filter(j => j >= 0); if (grew.length) log('grow', {by: i, at: grew}); actor = -1; }
     }
   }
   settle();
@@ -521,6 +513,7 @@ function fistTriggers(c, to, dealt) {
 function endTurn(c, ticks) {
   if (S.state !== 'play') return;
   finish(c); c.emptied = [];                                                                                             // the tile left behind is refilled at once, then time passes
+  if (S.secret) return;                                                                                                  // the player's preview stops here: what the monsters do in their own turn is secret
   for (let k = 0; k < ticks && S.state === 'play'; k++) tick(c);
   finish(c);
 }
@@ -542,8 +535,8 @@ function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && pas
 
 // the human test page: the player changes hero in the middle of a game; hearts, armor, gold and kills stay
 function switchHero(who) { HERO = HEROES[who].start; Object.assign(S, {who, used: false, armed: false, aim: false, rampage: false, swapFrom: null}); }
-// the human test page: the board after a tap and what the monsters do, without the tap happening (new tiles unknown: S.sim)
-function preview(to, aiming) { const keep = S, dice = rnd2; S = clone(S); S.sim = true; S.acts = []; rnd2 = rnd2.fork(); try { if (aiming) fire(to); else step(to); return snap(); } finally { S = keep; rnd2 = dice; } }
+// the human test page: the board after the hero's own move, before the monsters' turn, without the move happening (new tiles unknown: S.sim)
+function preview(to, aiming) { const keep = S; S = clone(S); S.sim = S.secret = true; try { if (aiming) fire(to); else step(to); return snap(); } finally { S = keep; } }
 function targets() {
   const h = S.hero, all = [...Array(9).keys()].filter(i => S.tiles[i]);
   if (S.rampage) return near(h).filter(isMonster);
@@ -1346,8 +1339,8 @@ function tileTip(S, i) {
   if (t.kind === 'apple') return ['Apple', 'Fills 1 of your hearts.'];
   return TIPS[t.kind] || [title(t.kind), ''];
 }
-// Preview: the board as it would be if he went to tile `to`, drawn over the board he sees. New tiles are unknown, so none is shown: a killed monster shows a skull and its empty slots.
-// The hero's tile, and a tile he would use, stay as they are. Arrows show what each monster does next.
+// Preview: the board as his own move to tile `to` would leave it; the monsters' turn after it stays secret, drawn over the board he sees. New tiles are unknown, so none is shown: a killed monster shows a skull and its empty slots.
+// The hero's tile, and a tile he would use, stay as they are.
 function drawPreview(to) {
   const S = E.state(), next = E.preview(to, aiming), alive = new Set(next.tiles.filter(Boolean).map(t => t.id)), now = E.snap().tiles;
   for (let i = 0; i < 9; i++) {
@@ -1360,29 +1353,6 @@ function drawPreview(to) {
     if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('heart', after.life, dead || same ? Math.max(t.life, after.life) : after.life, 'bottom'));
     if (dead) { cells[i].querySelector('.pips.top')?.remove(); const s = icon('skull'); s.classList.add('pic'); cells[i].querySelector('.pic').replaceWith(s); }
     cells[i].classList.add('changed'); cells[i].classList.toggle('dead', dead); if (can.includes(i)) cells[i].classList.add('can');
-  }
-  drawActs(next);
-}
-// What the monsters do in the preview: a white border on each one that acts; an arrow to every tile it changes (orange) and to where the hero would be (red, with the damage in fists).
-function drawActs(next) {
-  const nowAt = (id, i) => { const j = next.tiles.findIndex(t => t && t.id === id); return j < 0 ? i : j; }, arrows = {};
-  const arrow = (from, to, n, color) => { const a = arrows[from + '>' + to] ||= {from, to, n: 0, color}; a.n += n; };
-  drawBeams(next);
-  for (const {id, from, at, hero, n, swap} of next.acts) {
-    const i = nowAt(id, from), others = at.filter(j => j !== i);
-    cells[i].classList.add('doer', 'changed');
-    if (n > 0) arrow(i, hero, n, '#ff5a4f');
-    others.forEach(j => { cells[j].classList.add('target', 'changed'); if (!swap) arrow(i, j, 0, '#ff9a1f'); });
-    if (swap) { arrow(at[0], at[1], 0, '#ff9a1f'); arrow(at[1], at[0], 0, '#ff9a1f'); }   // the two that trade places point at each other
-  }
-  const list = Object.values(arrows); if (!list.length) return;
-  const c = el('canvas', {className: 'acts', width: cells[8].offsetLeft + tileSize, height: cells[8].offsetTop + tileSize}), g = c.getContext('2d'), wide = tileSize / 30; fxLayer().append(c);
-  for (const {from, to, n, color} of list) {   // from inside one tile to inside the other, over what is between them
-    const [a, b] = centre(from), [x, y] = centre(to), far = Math.hypot(x - a, y - b), reach = tileSize * (n ? .32 : .4), head = wide * 3;
-    g.save(); g.translate(a, b); g.rotate(Math.atan2(y - b, x - a)); if (arrows[to + '>' + from]) g.translate(0, wide * 3); g.beginPath();   // two that point at each other: side by side
-    [[reach, -wide], [far - reach - head, -wide], [far - reach - head, -head * .8], [far - reach, 0], [far - reach - head, head * .8], [far - reach - head, wide], [reach, wide]].forEach(([u, v], k) => k ? g.lineTo(u, v) : g.moveTo(u, v)); g.closePath();
-    g.lineJoin = 'round'; g.lineWidth = wide * .8; g.strokeStyle = '#1c1f26'; g.stroke(); g.fillStyle = color; g.fill(); g.restore();
-    if (n) { const p = pips('fist', n, 'harm'); p.style.left = (a + x) / 2 + 'px'; p.style.top = (b + y) / 2 + 'px'; fxLayer().append(p); }
   }
 }
 function paint(cell, S, i, flip) {
@@ -1407,7 +1377,7 @@ function paint(cell, S, i, flip) {
   if (flip) c.classList.add('flip-' + flip);
 }
 function drawBoard(S, flip) {
-  const board = document.getElementById('board'); drawBeams(S); fxLayer().querySelectorAll('.acts, .harm').forEach(e => e.remove());
+  const board = document.getElementById('board'); drawBeams(S);
   for (let i = 0; i < 9; i++) {
     const t = S.tiles[i];
     paint(cells[i], S, i, flip && t && !seen.has(t.id) ? flip : null);
