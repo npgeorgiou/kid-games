@@ -44,6 +44,8 @@ Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, 
 Unit harm and synergy are to be talked through with the owner before the units go into the page.
 The engine in `tools/lab/engine.js` still holds the old units' named rules (scribe, apprentice, bellringer and others); they go when the page gets the new units.
 
+Collision's lab results are older than Shuffler's better choices: run the lab for it again (they also set the order of the levels).
+
 ## Task list
 
 - Code the owner's units (`enemy-item-options.md`) in `tools/lab/families/<family>.js`, 3 per family, replacing the 10-unit families; lab them; then put them in the page in place of the old Legion units. Ask him the items marked open first.

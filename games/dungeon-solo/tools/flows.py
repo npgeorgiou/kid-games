@@ -363,6 +363,10 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     report(q.locator('.changed').count() == 0, 'nor what the Gardener and Root will do')
     q.locator('#levels button', has_text='Rotborn').click()
     report(scene('arcanists')[0]['fists'] == 6 and scene('bastion')[4]['emptyHearts'] == 0, 'Arcanists tiles hit twice; Bastion holds 2 hearts')
+    q.locator('#levels button', has_text='Collision').click()   # Shuffler takes from the hero what he needs most: with 1 heart, the healing beside him; and puts Crusher in the middle
+    moved = lambda board, over: q.evaluate("([b, o]) => { E.scene('legion', b, cfg, o); E.tick({emptied: []}); return E.state().tiles.map(t => t && t.kind); }", [board, over])
+    a = moved('hero,heal,rest,shuffler:9,crusher:9,rest,rest,rest,rest', {'life': 1, 'armor': 0}); report(a[1] != 'heal', 'Shuffler takes the healing away from a dying hero', str(a))
+    a = moved('hero,rest,shuffler,rest,rest,rest,rest,crusher,rest', {}); report(a[4] == 'crusher', 'Shuffler puts Crusher in the middle', str(a))
     q.locator('#levels button', has_text='Frostborn').click(); word = lambda: q.locator('.slot.act b').inner_text()   # the ability tells its state
     def ability(who, board): q.evaluate("([w, b]) => { hero = w; E.scene(w, b, cfg, {}); drawAll(null); }", [who, board]); return word()
     plain = 'rest,rest,rest,rest,hero,rest,rest,rest,rest'; seen_words = [ability('menders', plain)]

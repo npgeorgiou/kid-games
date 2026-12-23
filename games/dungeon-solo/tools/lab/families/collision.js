@@ -1,6 +1,7 @@
 'use strict';
 // Collision: brawlers who use the shape of the grid. The owner's units: Cornerer, Crusher, Shuffler.
-// Shuffler's choice: a one-step search (the standard greedy choice): it tries every pair of touching tiles and keeps the swap that leaves the board worst for the hero.
+// Shuffler's choice: a minimax search, as in chess programs. It tries every pair of touching tiles, looks at the best the hero could then do in his next 2 moves, and keeps the swap where that best is worst;
+// how bad the board looks (badness) decides between swaps that come out nearly the same.
 const EDGES = [[0, 2, 1], [0, 6, 3], [2, 8, 5], [6, 8, 7]];   // two corners and the tile between them
 const GOOD = ['heal', 'food', 'armor', 'cloak', 'gold', 'shrine', 'apple', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
 const CRUSH = 3;
@@ -41,9 +42,10 @@ module.exports = h => {
       note: 'Moves Crusher to the middle, joins Cornerers and takes good tiles away from you. Kill it first.',
       interacts: [{with: 'crusher', short: 'middle', reason: 'makes Crusher hit harder'}, {with: 'cornerer', short: 'line', reason: 'makes Cornerers hit the hero'}],
       tick: (c, i) => {
+        if (S().still) return;
         const s = S(), free = j => j !== s.hero && j !== i && s.tiles[j];
         let best = null, worst = -Infinity;
-        for (let a = 0; a < 9; a++) for (const b of near(a)) if (a < b && free(a) && free(b)) { swap(a, b); const v = badness(); swap(a, b); if (v > worst) { worst = v; best = [a, b]; } }
+        for (let a = 0; a < 9; a++) for (const b of near(a)) if (a < b && free(a) && free(b)) { swap(a, b); const v = badness() * 0.3 - E.bestFor(2); swap(a, b); if (v > worst) { worst = v; best = [a, b]; } }
         if (best) { swap(...best); E.settle(); E.emit('swap', {a: best[0], b: best[1], by: i}); }
       },
     },

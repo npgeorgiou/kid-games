@@ -17,7 +17,10 @@ const ROWS = i => [(i / 3 | 0) * 3, (i / 3 | 0) * 3 + 1, (i / 3 | 0) * 3 + 2], C
 // SECTION: STATE -- the board and what is on it
 let S, HERO, cfg, rnd, rnd2, X = {};   // X: the hooks of the newer ideas (ideas.js), by unit id
 const hook = (i, name, ...a) => { const x = X[ab(i)]; return x && x[name] ? x[name](...a) : undefined; };   // rnd: the board's dice (refills); rnd2: the abilities' dice, apart so that boards stay the same with and without a unit
-function seeded(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function seeded(a) {   // fork: dice that will roll the same from here on, for a look ahead
+  const roll = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  roll.fork = () => seeded(a); return roll;
+}
 const near = i => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter(j => j >= 0 && j < 9);
 const toward = (at, dir) => [at - 3, at + 3, at % 3 ? at - 1 : -1, at % 3 < 2 ? at + 1 : -1][dir] ?? -1;
 const exists = j => j >= 0 && j < 9;
@@ -546,6 +549,11 @@ function outlook(o, depth) {
   if (depth > 1 && S.state === 'play') { const mid = clone(S); let best = -Infinity; for (const t of options()) { S = clone(mid); S.sim = true; const w = outlook(t, depth - 1); if (w > best) best = w; } if (best > -Infinity) v = v * 0.4 + best * 0.6; }
   S = before; return v;
 }
+// the best the hero can make of this board in `depth` moves, new tiles unknown and Shufflers still (S.still): for a monster that chooses against him
+function bestFor(depth) {
+  const keep = S, dice = rnd2, turn = actor; let best = -Infinity; S = clone(S); S.sim = S.still = true; S.log = null; rnd2 = rnd2.fork();
+  try { for (const o of options()) best = Math.max(best, outlook(o, depth)); return best > -Infinity ? best : value(); } finally { S = keep; rnd2 = dice; actor = turn; }
+}
 function pick(depth) {
   let best = null;
   for (const o of options()) { const v = outlook(o, depth); if (!best || v > best.v) best = {v, o}; }
@@ -557,7 +565,7 @@ function play(who, seed, config, depth = 2) {
   for (let n = 0; n < 400 && S.state === 'play'; n++) { const o = pick(depth); if (!o) break; move(o); }
   return {won: S.state === 'won', kills: S.kills, taken: S.taken, lifeLost: S.lifeLost, moves: S.moves};
 }
-const api = module.exports = {HEROES, start, scene, step, press, fire, targets, near, play, options, pick, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
+const api = module.exports = {HEROES, start, scene, step, press, fire, targets, near, play, options, pick, bestFor, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
 
 Object.assign(api, {snap, emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), settle, wound1, ODDS, tileOdds, SUPPLIES, capOf, damageOf, amountOf, setAmount, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
 X = require('./ideas.js')(api);
