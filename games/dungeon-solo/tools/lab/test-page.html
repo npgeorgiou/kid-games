@@ -169,7 +169,7 @@ const useAmounts = () => Object.entries(tune.board.amounts).forEach(([k, n]) => 
 useAmounts();
 function changeAmount(k, d) { const n = tune.board.amounts[k] + d; if (n < 0 || n > MANY) return; tune.board.amounts[k] = n; useAmounts(); store(); if (busy) drawBoardPanel(); else drawAll(null); }
 const tileOddsOf = () => Object.fromEntries(TILE_KINDS.map(k => [k, tune.board.tiles[k] / 100]));
-function changeTile(k, d) { shiftShare([...TILE_KINDS, MONSTER], k, d, j => tune.board.tiles[j], (j, v) => { tune.board.tiles[j] = v; }); cfg.tileOdds = tileOddsOf(); store(); drawBoardPanel(); }
+function changeTile(k, d) { shiftShare([...TILE_KINDS, MONSTER], k, d, j => tune.board.tiles[j], (j, v) => { tune.board.tiles[j] = v; }); cfg.tileOdds = tileOddsOf(); E.state().came = null; store(); drawBoardPanel(); }
 function changeStart(d) { const n = tune.board.start + d; if (n < 0 || n > 8) return; tune.board.start = n; store(); drawBoardPanel(); }
 function resetBoard() { tune.board = boardDefault(); cfg.tileOdds = tileOddsOf(); useAmounts(); store(); if (busy) drawBoardPanel(); else drawAll(null); }
 function resetFamily() {

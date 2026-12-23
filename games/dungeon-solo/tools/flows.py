@@ -308,11 +308,17 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
         put(); tile = q.locator('.tile').nth(5); was = tile.locator('.pips [data-pip=%s]' % pip).count()
         q.locator('.trow', has_text=what).locator('.stepper button').nth(1).click(); now = tile.locator('.pips [data-pip=%s]' % pip).count()
         tile.hover(); told = q.locator('#tip').inner_text()
-        done = q.evaluate("() => { const b = E.state(); const was = [b.tiles[8].life, b.life, b.gold]; E.step(5); const s = E.state(); return [was[0] - s.tiles[8].life, s.life - was[1], s.gold - was[2]]; }")[('keg', 'heal', 'gold').index(kind)]
+        done = q.evaluate("() => { const b = E.state(); const was = [b.tiles[8].life, b.life, b.gold]; const s = E.preview(5, false); return [was[0] - s.tiles[8].life, s.life - was[1], s.gold - was[2]]; }")[('keg', 'heal', 'gold').index(kind)]
         report(now == was + 1 and str(now) in told and done == now, what + ': one more on the tile, in its words and in the game', '%d -> %d, did %d: %s' % (was, now, done, told))
     q.locator('#boardPanel h3 button').click(); report(q.evaluate("['keg', 'heal', 'gold'].map(E.amountOf)") == [3, 5, 1], 'reset board gives the amounts back')
     spawned = '''fam => { const n = {}; for (let g = 0; g < 200; g++) { E.start('frostborn', g, cfg); for (let i = 0; i < 30 && E.state().state === 'play'; i++) { const s = E.state(); s.life = s.armor = 10; const old = new Set(s.tiles.map(t => t && t.id)); const ways = E.near(s.hero).filter(E.legal); E.step(ways[i % ways.length]);
       E.state().tiles.forEach(t => { if (t && t.m && cfg.pool.includes(t.kind) && !old.has(t.id)) n[t.kind] = (n[t.kind] || 0) + 1; }); } } const all = Object.values(n).reduce((a, b) => a + b); return cfg.pool.map(k => Math.round(100 * (n[k] || 0) / all)); }'''
+    q.locator('#levels button', has_text='Collision').click(); kinds = set()   # one unit at 100%: no other ever comes, at the start or later
+    q.evaluate("() => { for (let k = 0; k < 70; k++) changeShare('cornerer', 1); }")
+    for _ in range(20):
+        q.locator('#levels button', has_text='Replay').click(); kinds |= set(q.evaluate("E.state().tiles.filter(t => t && t.m).map(t => t.kind)"))
+    report(kinds == {'cornerer'} and [r > 0 for r in q.evaluate(spawned)] == [k == 'cornerer' for k in q.evaluate('cfg.pool')], 'Cornerer at 100%: only Cornerers', str(kinds))
+    q.locator('#resetFam').click()
     for fam in ('Collision', 'Legion', 'Bastion'):   # Cornerer stands only on corners and Recruiter names the new tiles: the shares hold all the same
         q.locator('#levels button', has_text=fam).click()
         for _ in range(3): q.locator('.unit').nth(1).locator('button').last.click()
