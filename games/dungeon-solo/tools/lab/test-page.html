@@ -28,7 +28,7 @@
   .pips.top { top: 6%; } .pips.bottom { bottom: 6%; } .pips.bottom2 { bottom: calc(6% + var(--pip) + 14px); }
   [data-kind=hero] .pips.slots { --pip: calc((var(--tile) * .92 - 34px) / 10); max-width: none; flex-wrap: nowrap; }   /* the hero's hearts and armor: a row of 10 fits the tile */
   .slot-empty { width: var(--pip); height: var(--pip); box-sizing: border-box; border-radius: 28%; border: 2px solid currentColor; background: #0008; opacity: .55; }
-  .tile[data-kind=hero] .pic, .tile:has(.above) .pic { transform: translateY(-16%); }   /* room for the trays below the picture */
+  .tile[data-kind=hero] .pic, .tile:has(.above) .pic { translate: 0 -16%; }   /* room for the trays below the picture */
   .pips.above { bottom: 15%; }   /* clear of the triangle that points down */
   .pips svg { width: var(--pip); height: var(--pip); filter: drop-shadow(0 1px 1px #0008); }
   [data-pip=fist] { color: #ff5a4f; } [data-pip=armor] { color: #6fa8ff; } [data-pip=heart] { color: #5fd16a; } [data-pip=gold] { color: #ffd23f; }
@@ -49,12 +49,13 @@
   #midCol { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; gap: 16px; }
   #heroPanel { flex: none; }
   #unitPanel { flex: 1; min-height: 0; } #units { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(30px, 1fr); overflow-y: auto; scrollbar-width: none; }
-  #boardPanel { flex: none; width: clamp(300px, 20vw, 380px); height: 100%; box-sizing: border-box; }
+  #boardPanel { flex: none; width: clamp(374px, 23vw, 440px); height: 100%; box-sizing: border-box; }
   #boardPanel .rows { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
   .group { flex: var(--n) 1 0; border-radius: 12px; padding: 2px 8px; display: flex; flex-direction: column; background: color-mix(in srgb, var(--cat) 18%, transparent); }
-  .trow { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 24px; }
-  .trow .tname { flex: 1; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .share { display: flex; align-items: center; gap: 4px; white-space: nowrap; } .share button { padding: 2px 10px; } .share b { min-width: 48px; text-align: center; font-size: 15px; }
+  .trow { flex: 1; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 96px; align-items: center; gap: 6px; min-height: 24px; }
+  .trow .stepper { gap: 2px; } .trow .stepper svg { width: 20px; height: 20px; } .trow .stepper b { min-width: 20px; font-size: 15px; } .trow .stepper button, .trow .share button { padding: 2px 6px; min-width: 24px; } .trow .share b { min-width: 0; }
+  .trow .tname { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .share { display: flex; align-items: center; justify-content: space-between; gap: 4px; white-space: nowrap; } .share button { padding: 2px 10px; } .share b { min-width: 48px; text-align: center; font-size: 15px; }
   .unit { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 10px; align-items: center; border-top: 2px solid #4a5060; min-height: 0; }
   .unit .stepper { gap: 3px; border-left: 2px solid #4a5060; padding-left: 10px; } .unit .stepper b { min-width: 24px; } .unit .stepper button { padding: 2px 8px; }
   .unit .ic svg { width: var(--icon, 32px); height: var(--icon, 32px); color: #ff9a8a; }
@@ -158,12 +159,16 @@ function changeShare(k, d) {
 }
 // the board: how many monsters the first board has, and each kind of tile's share of the refills (MONSTER: the share of monsters)
 const MONSTER = 'monster', TILE_KINDS = E.ODDS.map(([k]) => k);
-const boardDefault = () => ({start: 3, tiles: Object.assign(Object.fromEntries(E.ODDS.map(([k, o]) => [k, o * 100])), {[MONSTER]: 100 - E.ODDS.reduce((n, [, o]) => n + o * 100, 0)})});
+const AMOUNTS = Object.fromEntries(['heal', 'food', 'apple', 'armor', 'cloak', 'keg', 'fire', 'bolt', 'knife', 'dynamite', 'gold', 'poison'].map(k => [k, E.amountOf(k)]));   // what each tile gives or takes, as the game has it
+const boardDefault = () => ({start: 3, amounts: {...AMOUNTS}, tiles: Object.assign(Object.fromEntries(E.ODDS.map(([k, o]) => [k, o * 100])), {[MONSTER]: 100 - E.ODDS.reduce((n, [, o]) => n + o * 100, 0)})});
 tune.board = Object.assign(boardDefault(), tune.board || {});
+const useAmounts = () => Object.entries(tune.board.amounts).forEach(([k, n]) => E.setAmount(k, n));
+useAmounts();
+function changeAmount(k, d) { const n = tune.board.amounts[k] + d; if (n < 0 || n > MANY) return; tune.board.amounts[k] = n; useAmounts(); store(); if (busy) drawBoardPanel(); else drawAll(null); }
 const tileOddsOf = () => Object.fromEntries(TILE_KINDS.map(k => [k, tune.board.tiles[k] / 100]));
 function changeTile(k, d) { shiftShare([...TILE_KINDS, MONSTER], k, d, j => tune.board.tiles[j], (j, v) => { tune.board.tiles[j] = v; }); cfg.tileOdds = tileOddsOf(); store(); drawBoardPanel(); }
 function changeStart(d) { const n = tune.board.start + d; if (n < 0 || n > 8) return; tune.board.start = n; store(); drawBoardPanel(); }
-function resetBoard() { tune.board = boardDefault(); cfg.tileOdds = tileOddsOf(); store(); drawBoardPanel(); }
+function resetBoard() { tune.board = boardDefault(); cfg.tileOdds = tileOddsOf(); useAmounts(); store(); if (busy) drawBoardPanel(); else drawAll(null); }
 function resetFamily() {
   for (const k of unitsOf(level)) { tune.units[k] = unitDefault(k); if (cfg.bodies[k]) { cfg.bodies[k] = {life: tune.units[k].life, str: tune.units[k].str}; cfg.odds[k] = tune.units[k].share; } }
   store(); drawAll(null);
@@ -192,13 +197,18 @@ function slots(kind, n, cap, cls) {
 function tipFor(e, name, text) { e.onmousemove = ev => showTip(ev, name, text); e.onmouseleave = hideTip; }
 function showTip(ev, name, text) { const t = document.getElementById('tip'); t.innerHTML = ''; t.append(el('b', {textContent: name}), el('span', {textContent: text})); t.style.display = 'block'; t.style.left = Math.min(ev.clientX + 18, innerWidth - 300) + 'px'; t.style.top = (ev.clientY + 18) + 'px'; }
 function hideTip() { document.getElementById('tip').style.display = 'none'; }
+// a tile's name and what it does, with the amount the player set
+function tileText(k) {
+  if (k === 'apple') return ['Apple', 'Fills ' + E.amountOf(k) + ' of your hearts.'];
+  const [name, text] = TIPS[k] || [title(k), ''], n = E.amountOf(k);
+  return [name, n === undefined ? text : text.replace(/\d+( hearts?)?/, (_, hearts) => n + (hearts ? n === 1 ? ' heart' : ' hearts' : ''))];
+}
 function tileTip(S, i) {
   const t = S.tiles[i];
   if (i === S.hero) { const H = E.HEROES[S.who]; return [H.name, H.passive + ' Button: ' + H.active]; }
   if (!t) return null;
   if (t.m) return X[t.kind] ? [X[t.kind].name, X[t.kind].text] : TIPS[t.kind] || [title(t.kind), ''];
-  if (t.kind === 'apple') return ['Apple', 'Fills 1 of your hearts.'];
-  return TIPS[t.kind] || [title(t.kind), ''];
+  return tileText(t.kind);
 }
 // Preview: the board as his own move to tile `to` would leave it; the monsters' turn after it stays secret, drawn over the board he sees. New tiles are unknown, so none is shown: a killed monster shows a skull and its empty slots.
 // The hero's tile, and a tile he would use, stay as they are.
@@ -231,8 +241,9 @@ function paint(cell, S, i, flip) {
     const sup = E.SUPPLIES[t.kind];
     if (sup) c.append(pips(sup[0] === 'life' ? 'heart' : 'armor', sup[1], 'bottom'));
     c.append(pips('fist', E.damageOf(t.kind), t.kind === 'poison' ? 'top' : 'udlr'[t.dir] === 'd' ? 'bottom above' : 'bottom'));   // at the top, where a monster's fists are: it hits the hero; at the bottom: it hits monsters
-    if (t.kind === 'apple') c.append(pips('heart', 1, 'bottom'));
-    if (t.kind === 'gold') c.append(pips('gold', 1 + (t.g || 0), 'bottom'));
+    if (t.kind === 'fire' && t.dir >= 0) c.querySelector('.pic').style.rotate = fireTurn(t.dir) + 'rad';
+    if (t.kind === 'apple') c.append(pips('heart', E.amountOf('apple'), 'bottom'));
+    if (t.kind === 'gold') c.append(pips('gold', E.amountOf('gold') + (t.g || 0), 'bottom'));
     if ((t.kind === 'fire' || t.kind === 'knife') && t.dir >= 0) c.append(el('div', {className: 'tri ' + 'udlr'[t.dir]}));   // fireball and knife: a triangle on the side they point to
   } else c.classList.add('unknown');
   if (flip) c.classList.add('flip-' + flip);
@@ -340,7 +351,7 @@ async function act(doIt) {
 }
 function layout() {
   const top = document.getElementById('top').offsetHeight, room = innerHeight - top - 30;
-  const panels = document.getElementById('boardPanel').offsetWidth + 560 + 3 * 24 + 32;   // the board panel, the middle column at its least (560), gaps and edges
+  const panels = document.getElementById('boardPanel').offsetWidth + 540 + 3 * 24 + 32;   // the board panel, the middle column at its least (540), gaps and edges
   tileSize = Math.floor(Math.min((room - 32) / 3, (innerWidth - panels - 32) / 3));
   const b = document.getElementById('board'); b.style.gridTemplateColumns = b.style.gridTemplateRows = 'repeat(3, ' + tileSize + 'px)';
   b.style.setProperty('--tile', tileSize + 'px'); b.style.setProperty('--pip', Math.max(12, Math.round(tileSize / 11)) + 'px');
@@ -367,23 +378,25 @@ function drawHero(S = E.state()) {
   box.append(kills);
 }
 // the board panel: the first board's monsters, then each kind of tile's share, in groups by kind, each tile as a small tile of its board colour
-const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food']], ['Armor', ['armor', 'cloak']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite']], ['Gold', ['gold']], ['Shrine', ['shrine']], ['Rest ground', ['rest']], ['Poison', ['poison']]];
+const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food', 'apple']], ['Armor', ['armor', 'cloak']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite']], ['Gold', ['gold']], ['Shrine', ['shrine']], ['Rest ground', ['rest']], ['Poison', ['poison']]];
 function chip(k) {
   const cat = k === MONSTER ? 'monster' : CATEGORY[k], base = COLOR[cat], c = el('div', {className: 'chip'}, [icon(k === MONSTER ? 'imp' : k)]);
   c.style.background = 'linear-gradient(' + shade(base, 1.15) + ',' + shade(base, 0.7) + ')'; c.style.setProperty('--ink', ink(base));
-  const tip = k === MONSTER ? ['Monsters', 'A monster of the level\'s family.'] : TIPS[k] || [title(k), '']; tipFor(c, tip[0], tip[1]);
+  const tip = k === MONSTER ? ['Monsters', 'A monster of the level\'s family.'] : tileText(k); tipFor(c, tip[0], tip[1]);
   return c;
 }
 function drawBoardPanel() {
   const box = document.getElementById('boardPanel'); box.innerHTML = '';
   box.append(el('h3', {}, [el('span', {textContent: 'Board'}), el('button', {textContent: 'Reset board', onclick: resetBoard})]));
-  const row = (k, name, value, minus, plus) => el('div', {className: 'trow'}, [chip(k), el('span', {className: 'tname', textContent: name}), el('span', {className: 'share'}, [el('button', {textContent: '−', onclick: minus}), el('b', {textContent: value}), el('button', {textContent: '+', onclick: plus})])]);
+  const share = (value, minus, plus) => el('span', {className: 'share'}, [el('button', {textContent: '−', onclick: minus}), el('b', {textContent: value}), el('button', {textContent: '+', onclick: plus})]);
+  const amount = k => k in AMOUNTS ? stepper(k === 'gold' ? 'gold' : k === 'poison' || CATEGORY[k] === 'blast' ? 'fist' : CATEGORY[k] === 'armor' ? 'armor' : 'heart', tune.board.amounts[k], () => changeAmount(k, -1), () => changeAmount(k, 1)) : el('span');
+  const row = (k, name, ...ofShare) => el('div', {className: 'trow'}, [chip(k), el('span', {className: 'tname', textContent: name}), amount(k), ofShare.length ? share(...ofShare) : el('span')]);   // an apple has no share: only a Sprout leaves one
   const rows = el('div', {className: 'rows'});
   const first = el('div', {className: 'group', style: '--n: 1; --cat: ' + COLOR.monster}, [row(MONSTER, 'At the start', String(tune.board.start), () => changeStart(-1), () => changeStart(1))]);
   rows.append(first);
   for (const [name, kinds] of GROUPS) {
     const g = el('div', {className: 'group'}); g.style.setProperty('--n', kinds.length); g.style.setProperty('--cat', COLOR[kinds[0] === MONSTER ? 'monster' : CATEGORY[kinds[0]]]);
-    for (const k of kinds) g.append(row(k, k === MONSTER ? 'Monsters' : (TIPS[k] || [title(k)])[0], (Math.round(tune.board.tiles[k] * 10) / 10) + '%', () => changeTile(k, -1), () => changeTile(k, 1)));
+    for (const k of kinds) g.append(k === 'apple' ? row(k, 'Apple') : row(k, k === MONSTER ? 'Monsters' : (TIPS[k] || [title(k)])[0], (Math.round(tune.board.tiles[k] * 10) / 10) + '%', () => changeTile(k, -1), () => changeTile(k, 1)));
     rows.append(g);
   }
   box.append(rows);
@@ -426,7 +439,7 @@ document.getElementById('exportBox').onclick = ev => { if (ev.target.id !== 'exp
 document.getElementById('again').onclick = begin;
 document.getElementById('next').onclick = () => { level = LEVELS[LEVELS.indexOf(level) + 1]; begin(); };
 document.getElementById('exportBtn').onclick = () => {
-  const out = {units: {}, heroes: tune.heroes, board: {start: tune.board.start, tiles: Object.fromEntries(Object.entries(tune.board.tiles).map(([k, v]) => [k, Math.round(v * 10) / 10]))}};
+  const out = {units: {}, heroes: tune.heroes, board: {start: tune.board.start, amounts: tune.board.amounts, tiles: Object.fromEntries(Object.entries(tune.board.tiles).map(([k, v]) => [k, Math.round(v * 10) / 10]))}};
   for (const f of LEVELS) out.units[f] = Object.fromEntries(unitsOf(f).map(k => [k, {life: tune.units[k].life, fists: tune.units[k].str, share: Math.round(tune.units[k].share)}]));
   const text = JSON.stringify(out), box = document.getElementById('exportBox'); document.getElementById('export').value = text; box.style.display = 'flex';
   navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {});

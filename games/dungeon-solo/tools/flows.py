@@ -303,6 +303,14 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
             q.locator('#levels button').nth(k).click()
             cut += [(w, t) for t in q.evaluate("[...document.querySelectorAll('#units, .unit .nm, .tname, #heroPanel, #boardPanel, #unitPanel')].filter(e => e.scrollWidth > e.clientWidth || [...e.children].some(c => c.getBoundingClientRect().right > e.getBoundingClientRect().right + 1)).map(e => e.id || e.textContent)")]
     q.set_viewport_size(SCREEN)
+    for kind, pip, what in (('keg', 'fist', 'Powder keg'), ('heal', 'heart', 'Healing'), ('gold', 'gold', 'Gold')):   # the player sets what a tile does: it shows on the board and in its words, and the game uses it
+        put = lambda: q.evaluate("k => { E.scene('legion', 'rest,' + cfg.pool[0] + ':9,rest,rest,hero,' + k + ',rest,rest,' + cfg.pool[0] + ':9', cfg, {life: 1}); drawAll(null); }", kind)
+        put(); tile = q.locator('.tile').nth(5); was = tile.locator('.pips [data-pip=%s]' % pip).count()
+        q.locator('.trow', has_text=what).locator('.stepper button').nth(1).click(); now = tile.locator('.pips [data-pip=%s]' % pip).count()
+        tile.hover(); told = q.locator('#tip').inner_text()
+        done = q.evaluate("() => { const b = E.state(); const was = [b.tiles[8].life, b.life, b.gold]; E.step(5); const s = E.state(); return [was[0] - s.tiles[8].life, s.life - was[1], s.gold - was[2]]; }")[('keg', 'heal', 'gold').index(kind)]
+        report(now == was + 1 and str(now) in told and done == now, what + ': one more on the tile, in its words and in the game', '%d -> %d, did %d: %s' % (was, now, done, told))
+    q.locator('#boardPanel h3 button').click(); report(q.evaluate("['keg', 'heal', 'gold'].map(E.amountOf)") == [3, 5, 1], 'reset board gives the amounts back')
     report(not cut, 'nothing in the panels is cut off', str(cut[:8]))
     q.locator('#levels button', has_text='Rotborn').click()
     box = q.locator('#board').bounding_box()
