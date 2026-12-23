@@ -4,13 +4,13 @@ One-player tile dungeon game (working name). A rough test version exists.
 
 ## How to play
 
-Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the mouse over a monster its ability shows; the column at the left holds the hero's passive (heals 1 each step), his active (round snowflake button: the next monster does no damage) and empty item slots; fists are strength; after 20 kills the boss arrives. The design is in `design.md` (Status: draft).
+Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the mouse over a tile its ability shows, and if he can go there, the board as it would be; the column at the left holds the hero's passive (heals 1 each step), his active (round snowflake button: the next monster does no damage) and empty item slots; fists are strength; after 20 kills the boss arrives. The design is in `design.md` (Status: draft).
 
 ## Files
 
 | File | What |
 |---|---|
-| `dungeon-solo.html` | The rough test version, one file, edited directly |
+| `dungeon-solo.html` | The rough test version, one file, edited directly; its EFFECTS section (what tiles do to monsters) is also built into `test.html` |
 | `tools/flows.py`, `tools/harness.py` | Play tests |
 | `test.html` | The human test version: the owner's families as levels (easiest first), any hero, changeable mid-game; each unit's life, fists and share editable while playing, exported as JSON. Built by `node tools/lab/build-test.js` from `tools/lab/test-page.html`, the lab engine, the families and the effect strips in `tools/lab/fx/` (cut by `tools/particle-effects/strip.py`); rebuild after any family or engine change |
 | `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |

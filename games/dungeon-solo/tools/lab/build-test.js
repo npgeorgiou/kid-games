@@ -60,6 +60,7 @@ let html = fs.readFileSync(path.join(LAB, 'test-page.html'), 'utf8');
 html = html.replace('/*BUNDLE*/', () => bundle.replace(/<\/script/gi, '<\\/script'))
   .replace('/*LEVELS*/', () => JSON.stringify(levels.map(l => l.id)))
   .replace('/*PICTURES*/', () => JSON.stringify(svg))
-  .replace('/*FX*/', () => JSON.stringify(FX)).replace('/*FXJS*/', () => FXJS).replace('/*TIPS*/', () => JSON.stringify(TIPS));
+  .replace('/*FX*/', () => JSON.stringify(FX)).replace('/*FXJS*/', () => FXJS).replace('/*EFFECTS*/', () => page.slice(page.indexOf('// SECTION: EFFECTS'), page.indexOf('// SECTION: PICTURES')))
+  .replace('/*TIPS*/', () => JSON.stringify(TIPS));
 fs.writeFileSync(path.join(GAME, 'test.html'), html);
 console.log('test.html:', levels.map(l => l.id + ' ' + Math.round(l.harm * 100)).join(', '));

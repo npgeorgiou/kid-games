@@ -181,16 +181,20 @@ function kill(c, at) {
   if (S.who === 'rotborn' && tileDead.was === 1) gain(c, 'life', 1, S.hero);   // `was`: its hearts before the blow
 }
 // hits from `list` [{at, from}], n each: a monster's armor takes its share first; the dying die after all are hit
-function hurt(c, list, n, kind = 'fist') {
+function hurt(c, list, n, kind = 'fist', from = S.hero, dir) {
   const hits = list.map(h => { const [a, life] = absorb(h.at, n); return {...h, a, n: life}; });
-  c.events.push({type: 'blast', kind, from: S.hero, hits});
+  c.events.push({type: 'blast', kind, from, dir, hits});
   hits.forEach(h => S.tiles[h.at].was = leftOf(h.at));
   hits.forEach(h => S.tiles[h.at].life -= h.n);
   hits.filter(h => h.n && leftOf(h.at) <= 0).map(h => h.at).forEach(at => kill(c, at));
 }
-const blast = (c, kind, at, dir) => { for (let r = 0; r < (S.who === 'arcanists' ? 2 : 1); r++) hurt(c, reach(kind, at, isMonster, dir), BLASTS[kind], kind); };
+const uses = () => S.who === 'arcanists' ? 2 : 1;   // how many times a tile that hits monsters works
+// the damage a tile does: to each monster it hits, or for poison to the hero; 0 if it does none
+const damageOf = kind => kind in BLASTS ? BLASTS[kind] * uses() : kind === 'poison' && S.who !== 'menders' ? POISON : 0;
+const blast = (c, kind, at, dir) => { for (let r = 0; r < uses(); r++) hurt(c, reach(kind, at, isMonster, dir), BLASTS[kind], kind, at, dir); };
+const capOf = stat => stat === 'life' && S.who === 'bastion' ? 2 : CAP;   // the most hearts or armor the hero can hold
 function gain(c, stat, amount, at) {
-  const n = stat === 'gold' ? amount : Math.min(stat === 'life' && S.who === 'bastion' ? 2 : CAP, S[stat] + amount) - S[stat]; S[stat] += n;
+  const n = stat === 'gold' ? amount : Math.min(capOf(stat), S[stat] + amount) - S[stat]; S[stat] += n;
   if (n) c.events.push({type: 'gain', stat, n, at});
   if (stat === 'life' && S.who === 'bastion') { const m = Math.min(CAP, S.armor + amount * 2) - S.armor; S.armor += m; if (m) c.events.push({type: 'gain', stat: 'armor', n: m, at}); }
 }
@@ -201,7 +205,7 @@ function effect(c, t, at) {
   else if (t.kind in BLASTS) blast(c, t.kind, at, t.dir);
   else if (t.kind === 'gold') { gain(c, 'gold', S.who === 'thieves' ? 2 : 1, at); if (S.who === 'frostborn') gain(c, 'life', 1, at); }
   else if (t.kind === 'shrine') { S.used = false; c.events.push({type: 'shrine', at}); }
-  else if (t.kind === 'poison') { if (S.who === 'menders') gain(c, 'life', POISON, at); else lose(c, 'life', POISON, at); }
+  else if (t.kind === 'poison') { if (S.who === 'menders') gain(c, 'life', POISON, at); else lose(c, 'life', damageOf('poison'), at); }
 }
 
 // One step. Returns what happened, in order, for the pictures.
@@ -275,6 +279,67 @@ function fire(cell) {
   return finish(c);
 }
 
+// SECTION: EFFECTS -- what tiles do to monsters, drawn on any canvas (the test page takes this section too)
+// 1. Everything starts at the edge of the tile it comes from, never on it, and lands on the tiles it hits. 2. Each kind travels its own way:
+// lightning jumps monster to monster, a fireball flies its whole line, a knife flies one tile, all else is thrown in an arc. 3. What it hits flashes as it lands.
+// e: {kind, from, dir, hits: [{at, from}]}; k: 0 to 1; xy(i): the centre of tile i; cell: a tile's size; pic(name, x, y, size, color)
+const HOP = 260, FLY = 420, FLASH = 320;   // milliseconds: a jump of the lightning, a flight, a flash
+const hopOf = (hits, h) => { const last = hits.find(o => o.at === h.from); return last ? hopOf(hits, last) + 1 : 0; };
+const flies = e => (e.kind === 'fire' || e.kind === 'knife') && e.dir >= 0;
+const blastTime = e => flies(e) || e.hits.length ? (e.kind === 'bolt' ? HOP * (1 + Math.max(...e.hits.map(h => hopOf(e.hits, h)))) : FLY) + FLASH : 1;
+const part = v => Math.max(0, Math.min(1, v)), glide = v => v * v * (3 - 2 * v);
+// A filled path from a viewBox, centred, its longer side `size` long.
+function drawPath(g, path, view, x, y, size, color) {
+  const k = size / Math.max(view[2], view[3]);
+  g.save(); g.translate(x, y); g.scale(k, k); g.translate(-view[0] - view[2] / 2, -view[1] - view[3] / 2); g.fillStyle = color; g.fill(path); g.restore();
+}
+// a point on the arc from a to b, `high` above the straight line in its middle
+const onArc = ([a, b], [c, d], v, high) => [a + (c - a) * v, b + (d - b) * v - high * Math.sin(Math.PI * v)];
+function flash(g, [x, y], v, cell, [outer, inner]) {
+  if (v <= 0 || v >= 1) return;
+  const r = cell * (.16 + .26 * Math.sqrt(v));
+  g.save(); g.globalAlpha = (1 - v) * .8; g.fillStyle = outer; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.fillStyle = inner; g.beginPath(); g.arc(x, y, r * .6 * (1 - v), 0, 7); g.fill();
+  g.strokeStyle = inner; g.lineCap = 'round'; g.lineWidth = cell * .025;
+  for (let n = 0; n < 8; n++) { const c = Math.cos(n * Math.PI / 4 + .3), s = Math.sin(n * Math.PI / 4 + .3); g.beginPath(); g.moveTo(x + c * r * 1.05, y + s * r * 1.05); g.lineTo(x + c * r * 1.3, y + s * r * 1.3); g.stroke(); }
+  g.restore();
+}
+// a jagged line from a towards b, drawn as far as `v`; its shape changes with `beat`
+function zigzag(g, [a, b], [c, d], v, beat, cell) {
+  const N = 9, nx = -(d - b), ny = c - a, len = Math.hypot(nx, ny), points = [];
+  for (let n = 0; n <= N; n++) {
+    const u = Math.min(n / N, v), r = Math.sin((n + 1) * 91.7 + beat * 47.3) * 43758.5, off = n === 0 || n === N ? 0 : (r - Math.floor(r) - .5) * cell * .22;
+    points.push([a + (c - a) * u + nx / len * off, b + (d - b) * u + ny / len * off]); if (n / N >= v) break;
+  }
+  g.save(); g.lineJoin = g.lineCap = 'round';
+  for (const [width, color] of [[.075, 'rgba(79,150,235,.55)'], [.028, '#eaf6ff']]) { g.beginPath(); points.forEach(([x, y], n) => n ? g.lineTo(x, y) : g.moveTo(x, y)); g.lineWidth = cell * width; g.strokeStyle = color; g.stroke(); }
+  g.restore();
+}
+function paintBlast(g, e, k, xy, cell, pic) {
+  const t = k * blastTime(e), pitch = xy(1)[0] - xy(0)[0];
+  const edge = (from, [x, y]) => { const [a, b] = xy(from), far = Math.hypot(x - a, y - b); return [a + (x - a) * cell * .5 / far, b + (y - b) * cell * .5 / far]; };
+  if (e.kind === 'bolt') {
+    const last = blastTime(e) - FLASH;
+    for (const h of e.hits) {
+      const hop = hopOf(e.hits, h), since = t - hop * HOP, to = xy(h.at); if (since <= 0) continue;
+      g.save(); g.globalAlpha = 1 - part((t - last) / FLASH); zigzag(g, hop ? xy(h.from) : edge(h.from, to), to, part(since / HOP), t / 80 | 0, cell); g.restore();
+      flash(g, to, (since - HOP) / FLASH, cell, ['#4f96eb', '#eaf6ff']);
+    }
+  } else if (flies(e)) {
+    const [a, b] = xy(e.from), [dx, dy] = [[0, -1], [0, 1], [-1, 0], [1, 0]][e.dir], tiles = e.kind === 'fire' ? 2 : 1, start = cell * .5, whole = pitch * tiles, along = start + (whole - start) * part(t / FLY);
+    if (t < FLY) {
+      const at = n => [a + dx * n, b + dy * n];
+      if (e.kind === 'fire') for (let n = 5; n > 0; n--) { const [x, y] = at(Math.max(start, along - n * cell * .1)); g.save(); g.globalAlpha = .5 - n * .08; g.fillStyle = '#e8792b'; g.beginPath(); g.arc(x, y, cell * (.15 - n * .018), 0, 7); g.fill(); g.restore(); }
+      g.save(); g.translate(...at(along)); g.rotate(e.kind === 'fire' ? 0 : [0, Math.PI, -Math.PI / 2, Math.PI / 2][e.dir]); pic(e.kind, 0, 0, cell * .4, e.kind === 'fire' ? '#ffb347' : '#ffffff'); g.restore();
+    }
+    for (const h of e.hits) { const far = Math.hypot(xy(h.at)[0] - a, xy(h.at)[1] - b); flash(g, xy(h.at), (t - FLY * (far - start) / (whole - start)) / FLASH, cell, e.kind === 'fire' ? ['#e8792b', '#ffe0a0'] : ['#8d97a8', '#ffffff']); }
+  } else for (const h of e.hits) {
+    const to = xy(h.at), v = part(t / FLY);
+    if (v < 1) pic(e.kind, ...onArc(edge(h.from, to), to, glide(v), cell * .35), cell * .36, '#fff2d6');
+    flash(g, to, (t - FLY) / FLASH, cell, ['#e8792b', '#ffe0a0']);
+  }
+}
+
 // SECTION: PICTURES -- everything drawn
 const canvas = document.querySelector('canvas'), g = canvas.getContext('2d');
 const H = 980, CELL = 296, GAP = 16, TOP = 24, SLOT = 168, COLUMN = 30, LEFT = COLUMN + SLOT + 30, SIDE = LEFT + 3 * CELL + 2 * GAP + 30, W = SIDE + 360;
@@ -294,15 +359,11 @@ function box(x, y, w, h, r, fill, line, width = 6) {
 function disc(x, y, r, fill) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = fill; g.fill(); }
 function shade(y0, y1, top, bottom) { const c = g.createLinearGradient(0, y0, 0, y1); c.addColorStop(0, top); c.addColorStop(1, bottom); return c; }
 function lift(depth) { g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = depth * 2 * scale; g.shadowOffsetY = depth * scale; }
-// A filled path from a viewBox, centred, its longer side `size` long.
-function icon(path, view, x, y, size, color) {
-  const k = size / Math.max(view[2], view[3]);
-  g.save(); g.translate(x, y); g.scale(k, k); g.translate(-view[0] - view[2] / 2, -view[1] - view[3] / 2); g.fillStyle = color; g.fill(path); g.restore();
-}
-const picture = (name, x, y, size, color) => icon(ICONS[name].path, ICONS[name].box, x, y, size, color);
+const picture = (name, x, y, size, color) => drawPath(g, ICONS[name].path, ICONS[name].box, x, y, size, color);
 const heart = (x, y, size, full) => picture('heart', x, y, size, full ? '#e8434f' : 'rgba(0,0,0,.35)');
 const plate = (x, y, size, full) => picture('armor', x, y, size, full ? '#d5dde9' : 'rgba(0,0,0,.35)');
 const coin = (x, y, size) => picture('gold', x, y, size, '#ffc83d');
+const hole = (x, y, size, lost) => box(x - size * .42, y - size * .42, size * .84, size * .84, size * .24, 'rgba(0,0,0,.35)', lost ? '#ffc83d' : 'rgba(255,255,255,.4)', 2.5);   // an empty slot; `lost`: emptied in the preview
 const PIPS = {life: heart, armor: plate, gold: coin};
 const fist = (x, y, size, gold) => picture('fist', x, y, size, gold ? '#ffc83d' : '#eef2f8');
 function row(n, x, y, gap, draw) { for (let k = 0; k < n; k++) draw(x + (k - (n - 1) / 2) * gap, y, k); }
@@ -324,23 +385,24 @@ function drawTile(i, t, look) {
     row(amount, 0, CELL / 2 - 35, 46, (hx, hy, k) => PIPS[stat](hx, hy, 40, k < look.gain));
   }
   else if (t.kind in BLASTS) {
-    if (t.kind === 'knife') { g.save(); g.rotate([0, Math.PI, -Math.PI / 2, Math.PI / 2][t.dir]); emblem('knife', 0, 150, '#fff2d6'); g.restore(); }
+    if (t.kind === 'knife') { g.save(); g.translate(0, -34); g.rotate([0, Math.PI, -Math.PI / 2, Math.PI / 2][t.dir]); emblem('knife', 0, 130, '#fff2d6'); g.restore(); }
     else emblem(t.kind, -32, 132, '#fff2d6');
-    row(BLASTS[t.kind], 0, CELL / 2 - 68, 46, (hx, hy) => picture('heart', hx, hy, 40, '#ffc83d'));   // what it takes
+    const n = damageOf(t.kind), gap = Math.min(46, 250 / n);
+    row(n, 0, CELL / 2 - (t.dir === 1 ? 68 : 35), gap, (fx, fy, k) => fist(fx, fy, gap * .9, k >= BLASTS[t.kind]));   // at the bottom: it hits monsters; above the triangle when that points down
     if (t.kind === 'fire') for (const k of [t.dir]) { g.save(); g.rotate([-Math.PI / 2, Math.PI / 2, Math.PI, 0][k]); g.beginPath(); g.moveTo(CELL / 2 - 12, 0); g.lineTo(CELL / 2 - 40, -24); g.lineTo(CELL / 2 - 40, 24); g.fillStyle = '#ffc83d'; g.fill(); g.restore(); }
     if (t.kind === 'knife') { g.save(); g.rotate([-Math.PI / 2, Math.PI / 2, Math.PI, 0][t.dir]); g.beginPath(); g.moveTo(CELL / 2 - 12, 0); g.lineTo(CELL / 2 - 40, -24); g.lineTo(CELL / 2 - 40, 24); g.fillStyle = '#ffc83d'; g.fill(); g.restore(); }
   }
   else if (EFFECTS.includes(t.kind)) {
-    emblem(t.kind, t.kind === 'poison' ? -24 : 0, 150, '#fff2d6');
+    emblem(t.kind, t.kind === 'poison' ? 14 : 0, 150, '#fff2d6');
     if (t.kind === 'gold') row(1, 0, CELL / 2 - 35, 46, (cx, cy) => coin(cx, cy, 40));
-    if (t.kind === 'poison') row(POISON, 0, CELL / 2 - 35, 46, (hx, hy) => picture('heart', hx, hy, 40, '#b6e84a'));
+    if (t.kind === 'poison') { row(damageOf('poison'), 0, -CELL / 2 + 36, 46, (fx, fy) => fist(fx, fy, 42)); if (!damageOf('poison')) row(POISON, 0, CELL / 2 - 35, 46, (hx, hy) => heart(hx, hy, 40, true)); }   // at the top, where a monster's fists are: it hits the hero
   }
   else {
-    emblem(t.kind, 0, t.kind === 'boss' ? 164 : 150, t.kind === 'boss' ? '#ffd45c' : '#ffe9d2');
-    const fists = Math.min(46, 260 / look.str), base = KINDS[t.kind].life, n = Math.max(base, look.life), gap = n > 5 ? Math.min(32, 260 / n) : 46;
-    row(look.str, 0, -CELL / 2 + 36, fists, (sx, sy, k) => fist(sx, sy, Math.min(42, fists - 4), k >= KINDS[t.kind].str));
+    if (t.dead) emblem('skull', 0, 130, '#ffffff'); else emblem(t.kind, 0, t.kind === 'boss' ? 164 : 150, t.kind === 'boss' ? '#ffd45c' : '#ffe9d2');
+    const fists = Math.min(46, 260 / look.str), base = KINDS[t.kind].life, n = Math.max(base, look.life, look.before || 0), gap = n > 5 ? Math.min(32, 260 / n) : 46;
+    if (!t.dead) row(look.str, 0, -CELL / 2 + 36, fists, (sx, sy, k) => fist(sx, sy, Math.min(42, fists - 4), k >= KINDS[t.kind].str));
     if (look.armor) row(look.armor, 0, CELL / 2 - 70, 46, (px, py, k) => plate(px, py, 40, true));
-    row(n, 0, CELL / 2 - 35, gap, (hx, hy, k) => picture('heart', hx, hy, gap * .9, k < look.life && k >= look.life - (look.hit || 0) ? '#ffc83d' : k >= look.life ? 'rgba(0,0,0,.35)' : k >= base ? '#ff9ab0' : '#e8434f'));   // pink hearts are a quartermaster's gift
+    row(n, 0, CELL / 2 - 35, gap, (hx, hy, k) => k < look.life ? picture('heart', hx, hy, gap * .9, k >= base ? '#ff9ab0' : '#e8434f') : hole(hx, hy, gap * .9, k < look.before));   // pink hearts are a quartermaster's gift
   }
   g.restore();
 }
@@ -351,7 +413,20 @@ function snapshot() {
     tiles: S.tiles.map((t, i) => t && picturedTile(i)), gold: S.gold};
 }
 const picturedTile = i => { const t = S.tiles[i], monster = t.kind in KINDS; return {kind: t.kind, dir: t.dir, life: monster ? Math.max(1, leftOf(i)) : t.life, str: monster ? strengthOf(i) : 0, armor: monster ? armorOf(i) : 0}; };
-const gainNow = kind => kind in SUPPLIES ? Math.min(SUPPLIES[kind][1], CAP - shown[SUPPLIES[kind][0]]) : undefined;
+const gainNow = kind => kind in SUPPLIES ? Math.min(SUPPLIES[kind][1], capOf(SUPPLIES[kind][0]) - shown[SUPPLIES[kind][0]]) : undefined;
+// Preview: the board as it would be if he went to the tile under the mouse. 1. The tap is played on a copy of the game. 2. New tiles are unknown, so none is shown: a killed
+// monster shows a skull and its empty slots. 3. The hero's tile, and a tile he would use, stay as they are.
+const canTap = i => shown.state === 'play' && !anim && (shown.aim ? shown.targets.includes(i) : near(shown.hero).includes(i));
+function preview() {
+  if (hover === null || !canTap(hover)) return null;
+  const kept = S, chance = random; S = {...S, tiles: S.tiles.map(t => t && {...t})}; random = () => .99;   // always a monster, taken off again
+  try {
+    const events = S.aim ? fire(hover) : step(hover);
+    events.filter(e => e.type === 'refill').forEach(e => { S.tiles[e.at] = null; });
+    return shown.tiles.map((t, i) => !t ? null : S.tiles[i] ? {...picturedTile(i), before: t.life} : i === hover && !(t.kind in KINDS) ? t : {...t, life: 0, armor: 0, before: t.life, dead: true});
+  } finally { S = kept; random = chance; }
+}
+const changed = (a, b) => ['kind', 'life', 'str', 'armor'].some(what => a[what] !== b[what]);
 function draw() {
   const k = anim ? anim.k : 0, e = anim && anim.event, ease = k * k * (3 - 2 * k), bump = Math.sin(Math.PI * k);
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = shade(0, canvas.height, '#2a3148', '#12151f'); g.fillRect(0, 0, canvas.width, canvas.height);
@@ -362,39 +437,50 @@ function draw() {
     box(x - CELL / 2, y - CELL / 2, CELL, CELL, 30, '#232a3b');
     if (open && !shown.tiles[i]) box(x - CELL / 2, y - CELL / 2, CELL, CELL, 30, null, '#ffe9a8', 8);
   }
+  const ahead = preview(), tiles = ahead || shown.tiles;
   let hx = cellXY(shown.hero)[0], hy = cellXY(shown.hero)[1];
   for (let i = 0; i < 9; i++) {
-    const t = shown.tiles[i]; if (!t) continue;
-    const look = {str: t.str, life: t.life, armor: t.armor, gain: gainNow(t.kind), hit: blows().find(h => h.at === i)?.n};
+    const t = tiles[i]; if (!t) continue;
+    const look = {str: t.str, life: t.life, armor: t.armor, gain: gainNow(t.kind), before: t.before, alpha: t.dead ? .7 : 1};
     if (e && e.type === 'strike' && e.to === i) { const [a, b] = cellXY(e.from), [x, y] = cellXY(i); look.dx = (a - x) * .22 * bump; look.dy = (b - y) * .22 * bump; }
     if (e && e.type === 'swap' && (e.a === i || e.b === i)) { const [a, b] = cellXY(e.a), [c2, d] = cellXY(e.b), sign = e.a === i ? 1 : -1; look.dx = sign * (c2 - a) * ease; look.dy = sign * (d - b) * ease; }
     if (e && e.type === 'die' && e.at === i) { look.size = 1 - ease; look.alpha = 1 - ease; }
     if (e && e.type === 'refill' && e.at === i) look.size = ease;
     if (e && e.type === 'reroll' && e.cells.includes(i)) look.size = ease;
     drawTile(i, t, look);
-    if (shown.state === 'play' && !anim && (shown.aim ? shown.targets.includes(i) : near(shown.hero).includes(i))) {
-      const [x, y] = cellXY(i);
-      g.save(); const lit = shown.aim ? '#9bf0ff' : '#ffe9a8'; g.shadowColor = lit; g.shadowBlur = 22 * scale; box(x - CELL / 2 - 2, y - CELL / 2 - 2, CELL + 4, CELL + 4, 32, null, lit, 7); if (shown.pick === i) box(x - CELL / 2 + 10, y - CELL / 2 + 10, CELL - 20, CELL - 20, 22, null, '#ffffff', 6); g.restore();
+    const [x, y] = cellXY(i);
+    if (shown.state === 'play' && !anim && !canTap(i) && !(ahead && changed(t, shown.tiles[i]))) box(x - CELL / 2, y - CELL / 2, CELL, CELL, 30, 'rgba(18,21,31,.5)');   // where he cannot go is dim, unless the preview changes it
+    if (canTap(i)) {
+      g.save(); const lit = shown.aim ? '#a9dbe6' : '#efe4c8'; box(x - CELL / 2 - 3, y - CELL / 2 - 3, CELL + 6, CELL + 6, 33, null, lit, 7); if (shown.pick === i) box(x - CELL / 2 + 10, y - CELL / 2 + 10, CELL - 20, CELL - 20, 22, null, '#ffffff', 6); g.restore();
     }
   }
-  if (e && e.type === 'blast') e.hits.forEach(h => { arrow([h.from, h.at], 36); const [x, y] = cellXY(h.at); picture(e.kind, x, y, 200 * bump + 1, '#ffe9a8'); });
   if (e && e.type === 'move') { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); hx = a + (c - a) * ease; hy = b + (d - b) * ease - 60 * bump; }
   if (e && e.type === 'strike') { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); hx = a + (c - a) * .22 * bump; hy = b + (d - b) * .22 * bump; }
   if (shown.armed) { disc(hx, hy, 130, 'rgba(95,196,232,.35)'); }
   drawHero(hx, hy);
-  if (e && e.type === 'strike' && e.frozen) { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); icon(SNOW, [0, 0, 16, 16], (a + c) / 2, (b + d) / 2, 190 * bump + 1, '#bfe9ff'); }
+  if (e && e.type === 'strike' && e.frozen) { const [a, b] = cellXY(e.from), [c, d] = cellXY(e.to); drawPath(g, SNOW, [0, 0, 16, 16], (a + c) / 2, (b + d) / 2, 190 * bump + 1, '#bfe9ff'); }
   if (e && e.type === 'echo') { arrow([e.from, shown.hero]); const [x, y] = cellXY(e.from); picture('fist', x, y, 120 * bump + 1, '#ffe9a8'); }
-  if (e && (e.type === 'gain' || e.type === 'lose')) { const [x, y] = cellXY(e.at); g.globalAlpha = 1 - k; row(e.n, x, y - 60 - 90 * ease, 46, (a, b) => PIPS[e.stat](a, b, 40, true)); g.globalAlpha = 1; }
   drawSide();
+  if (e && e.type === 'blast') paintBlast(g, e, k, cellXY, CELL, picture);
+  if (e && e.type === 'gain') for (let n = 0; n < e.n; n++) {   // each coin, heart or armor flies from the tile into its place: the purse, or the next empty slot
+    const [x, y] = cellXY(e.at), v = glide(part(k * 1.4 - n * .4 / e.n));
+    if (v < 1) PIPS[e.stat](...onArc([x + (n - (e.n - 1) / 2) * 46, y - 40], placeOf(e.stat, shown[e.stat] + n), v, 110), 46 + 30 * Math.sin(Math.PI * v), true);
+  }
+  if (e && e.type === 'lose') for (let n = 0; n < e.n; n++) { const [x, y] = placeOf(e.stat, shown[e.stat] - 1 - n); g.save(); g.globalAlpha = 1 - k; picture('heart', x, y + 70 * k * k, 44, '#9fd04a'); g.restore(); }   // the poisoned hearts drop out of their slots
   drawTip();
 }
+// the hero's slots: hearts above, armor below
+const SLOT_GAP = 26, SLOT_ROWS = {life: CELL / 2 - 70, armor: CELL / 2 - 28};
+const slotX = (stat, k) => (k - (Math.max(capOf(stat), shown[stat]) - 1) / 2) * SLOT_GAP;
+const purse = k => [AGAIN_AT.x + (k % 5 - 2) * 58, 520 + (k / 5 | 0) * 52];
+// where the hero's coin, heart or armor number k is drawn
+function placeOf(stat, k) { if (stat === 'gold') return purse(Math.min(9, k)); const [x, y] = cellXY(shown.hero); return [x + slotX(stat, k), y + SLOT_ROWS[stat]]; }
 function drawHero(x, y) {
   g.save(); g.translate(x, y);
   face(0, 0, shown.state === 'lost' ? FACES.gone : FACES.hero);
   g.save(); if (shown.state === 'lost') g.rotate(Math.PI / 2); emblem('hero', -18, 128, '#ffffff'); g.restore();
   row(shown.str, 0, -CELL / 2 + 36, Math.min(46, 260 / shown.str), (sx, sy, k) => fist(sx, sy, Math.min(42, 260 / shown.str - 4), k >= HERO.str));
-  row(CAP, 0, CELL / 2 - 70, Math.min(46, 260 / CAP), (px, py, k) => heart(px, py, Math.min(40, 236 / CAP), k < shown.life));
-  row(CAP, 0, CELL / 2 - 28, Math.min(46, 260 / CAP), (px, py, k) => plate(px, py, Math.min(40, 236 / CAP), k < shown.armor));
+  for (const stat of ['life', 'armor']) for (let k = 0; k < Math.max(capOf(stat), shown[stat]); k++) (k < shown[stat] ? PIPS[stat] : hole)(slotX(stat, k), SLOT_ROWS[stat], 24, k < shown[stat]);
   g.restore();
 }
 function slot({x, y}, fill) { box(x - SLOT / 2, y - SLOT / 2, SLOT, SLOT, 26, fill); }
@@ -409,7 +495,7 @@ function drawSide() {
   disc(x, y, r, shown.armed || shown.aim ? shade(y - r, y + r, '#a8ecff', '#3fa6d4') : shown.used ? '#3a4256' : shade(y - r, y + r, '#5b97d6', '#2a5285'));
   g.restore();
   if (!shown.used || shown.armed || shown.aim) picture(HEROES[shown.who].a, x, y, 104, shown.armed || shown.aim ? '#ffffff' : '#cdeeff');
-  for (let k = 0; k < Math.min(10, shown.gold); k++) coin(cx + (k % 5 - 2) * 58, 520 + (k / 5 | 0) * 52, 46);
+  for (let k = 0; k < Math.min(10, shown.gold); k++) coin(...purse(k), 46);
   g.save(); lift(6); disc(SWITCH.x, SWITCH.y, SWITCH.r, '#3a4256'); g.restore(); picture('swap', SWITCH.x, SWITCH.y, 52, '#cdeeff');
   g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#ffd45c'; g.font = 'bold 36px sans-serif'; g.fillText(HEROES[shown.who].name, cx, 595); g.textAlign = 'left';
   if (shown.state === 'play') {
@@ -418,7 +504,7 @@ function drawSide() {
   } else {
     if (shown.state === 'won') picture('crown', cx, 180, 190, '#ffc83d');
     g.save(); lift(10); disc(cx, AGAIN_AT.y, 130, shade(AGAIN_AT.y - 130, AGAIN_AT.y + 130, '#ffc163', '#c97c22')); g.restore();
-    icon(AGAIN, [2.05, 2.03, 5.94, 5.94], cx, AGAIN_AT.y, 120, '#2b3347');
+    drawPath(g, AGAIN, [2.05, 2.03, 5.94, 5.94], cx, AGAIN_AT.y, 120, '#2b3347');
   }
 }
 
@@ -441,8 +527,6 @@ const ABILITIES = {
 let hover = null, hoverSlot = null;
 const monsterAt = i => !!shown.tiles[i] && shown.tiles[i].kind in KINDS;
 const GIVERS = ['drummer', 'bearer', 'skirmisher', 'quartermaster'];   // the monsters whose touch changes the monsters around them
-// what a blast is about to take, or is taking
-const blows = () => anim?.event.type === 'blast' ? anim.event.hits : tip()?.hits || [];
 function tip() {
   if (hoverSlot && !anim) return {tile: null, name: hoverSlot === 'passive' ? 'Passive item' : 'Active item', text: HEROES[shown.who][hoverSlot], arrows: []};
   if (hover === null || anim || !shown.tiles[hover]) return null;
@@ -481,9 +565,11 @@ canvas.addEventListener('pointermove', ev => {
   const slot = Math.hypot(x - ACTIVE.x, y - ACTIVE.y) <= SLOT / 2 ? 'active' : Math.abs(x - PASSIVE.x) <= SLOT / 2 && Math.abs(y - PASSIVE.y) <= SLOT / 2 ? 'passive' : null;
   if (over !== hover || slot !== hoverSlot) { hover = over; hoverSlot = slot; draw(); }
 });
+canvas.addEventListener('pointerleave', () => { hover = hoverSlot = null; draw(); });
 
 // SECTION: PLAY -- taps, one animation at a time
-const TIMES = {strike: 380, die: 260, move: 300, refill: 260, gain: 420, lose: 420, shrine: 300, swap: 400, reroll: 450, echo: 380, blast: 450};
+const TIMES = {strike: 380, die: 260, move: 300, refill: 260, gain: 650, lose: 600, shrine: 300, swap: 400, reroll: 450, echo: 380};
+const timeOf = e => e.type === 'blast' ? blastTime(e) : TIMES[e.type];
 let after = null;   // the finished board, shown when the last event has played
 function play(events) {
   queue = events.slice(); after = () => { snapshot(); draw(); };
@@ -511,7 +597,7 @@ function apply(e) {
 }
 function frame(now) {
   if (!anim) return;
-  anim.k = Math.max(0, Math.min(1, (now - anim.since) * SPEED / TIMES[anim.event.type]));
+  anim.k = Math.max(0, Math.min(1, (now - anim.since) * SPEED / timeOf(anim.event)));
   draw();
   if (anim.k < 1) requestAnimationFrame(frame); else nextEvent();
 }
@@ -542,5 +628,5 @@ start(); snapshot(); resize();
 // Read only, for the tests: what is drawn and where.
 const onPage = (x, y) => ({x: (offX + x * scale) / devicePixelRatio, y: (offY + y * scale) / devicePixelRatio});
 window.look = () => ({who: shown.who, aim: shown.aim, targets: shown.targets, str: shown.str, gold: shown.gold, hero: {cell: shown.hero, life: shown.life, armor: shown.armor, armed: shown.armed, used: shown.used}, kills: shown.kills, state: shown.state, busy: !!anim,
-  tiles: shown.tiles.map(t => t && {...t, gain: gainNow(t.kind)}), slots: SLOTS.map(at => onPage(at.x, at.y)), tip: tip(), cells: [...Array(9).keys()].map(i => onPage(...cellXY(i))), button: onPage(button().x, button().y)});
+  tiles: shown.tiles.map(t => t && {...t, gain: gainNow(t.kind)}), preview: preview(), slots: SLOTS.map(at => onPage(at.x, at.y)), tip: tip(), cells: [...Array(9).keys()].map(i => onPage(...cellXY(i))), button: onPage(button().x, button().y)});
 </script></body></html>

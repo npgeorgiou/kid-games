@@ -21,13 +21,12 @@
   .tile.doer { box-shadow: 0 0 0 6px #fff inset, 0 3px 6px #0006; }   /* the unit making the effect */
   .tile.target { box-shadow: 0 0 0 6px #ff9a1f inset, 0 3px 6px #0006; }   /* the tiles it acts on */
   .tile.can { cursor: pointer; box-shadow: 0 0 0 5px #efe4c8; }   /* where the hero can go: a still, soft cream ring round the tile */
-  #board.idle .tile:not(.can):not([data-kind=hero]) { filter: saturate(0.4) brightness(0.65); }
+  #board.idle .tile:not(.can):not([data-kind=hero]):not(.changed) { filter: saturate(0.4) brightness(0.65); }
   .tile.unknown { background: #2a2e37 !important; }
-  #board.preview .tile.unknown::after { content: '?'; font-size: 60px; opacity: .25; }
-  #board.preview .tile { opacity: .82; }
+  .tile.dead { opacity: .7; }   /* the preview: a monster that would be killed */
   .pips { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90%, calc(var(--pip) * 10 + 36px)); box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px 8px; border-radius: 999px; background: #000000a0; }
   .pips.top { top: 6%; } .pips.bottom { bottom: 6%; } .pips.bottom2 { bottom: calc(6% + var(--pip) + 14px); }
-  .pips.slots { --pip: calc((var(--tile) * .92 - 34px) / 10); max-width: none; flex-wrap: nowrap; }   /* the hero's hearts and armor: a row of 10 fits the tile */
+  [data-kind=hero] .pips.slots { --pip: calc((var(--tile) * .92 - 34px) / 10); max-width: none; flex-wrap: nowrap; }   /* the hero's hearts and armor: a row of 10 fits the tile */
   .slot-empty { width: var(--pip); height: var(--pip); box-sizing: border-box; border-radius: 28%; border: 2px solid currentColor; background: #0008; opacity: .55; }
   .tile[data-kind=hero] .pic, .tile:has(.above) .pic { transform: translateY(-16%); }   /* room for the trays below the picture */
   .pips.above { bottom: 15%; }   /* clear of the triangle that points down */
@@ -174,6 +173,7 @@ function changeHero(what, d) {
 }
 function resetHero() { tune.heroes[hero] = {...HERO_DEFAULT[hero]}; Object.assign(E.HEROES[hero].start, tune.heroes[hero]); store(); drawAll(null); }
 
+/*EFFECTS*/
 // SECTION: DRAWING
 const stepper = (pic, value, minus, plus) => el('span', {className: 'stepper'}, [icon(pic), el('button', {textContent: '−', onclick: minus}), el('b', {textContent: value}), el('button', {textContent: '+', onclick: plus})]);
 function pips(kind, n, cls) {
@@ -199,7 +199,23 @@ function tileTip(S, i) {
   if (t.kind === 'apple') return ['Apple', 'Fills 1 of your hearts.'];
   return TIPS[t.kind] || [title(t.kind), ''];
 }
-function paint(cell, S, i, flip, isPreview) {
+// Preview: the board as it would be if he went to tile `to`, drawn over the board he sees. New tiles are unknown, so none is shown: a killed monster shows a skull and its empty slots.
+// The hero's tile, and a tile he would use, stay as they are.
+function drawPreview(to) {
+  const S = E.state(), next = E.preview(to, aiming), alive = new Set(next.tiles.filter(Boolean).map(t => t.id)), now = E.snap().tiles;
+  for (let i = 0; i < 9; i++) {
+    const t = now[i], n = next.tiles[i]; if (!t || i === S.hero || (i === to && !t.m)) continue;
+    const dead = !n && !alive.has(t.id), after = n || {...t, life: 0};
+    if (!dead && !n) continue;
+    const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life || n.fists !== t.fists;
+    if (!ch) continue;
+    paint(cells[i], {...next, hero: S.hero, tiles: next.tiles.map((x, j) => j === i ? after : x)}, i);
+    if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('heart', after.life, dead || same ? Math.max(t.life, after.life) : after.life, 'bottom'));
+    if (dead) { cells[i].querySelector('.pips.top')?.remove(); const s = icon('skull'); s.classList.add('pic'); cells[i].querySelector('.pic').replaceWith(s); }
+    cells[i].classList.add('changed'); cells[i].classList.toggle('dead', dead); if (can.includes(i)) cells[i].classList.add('can');
+  }
+}
+function paint(cell, S, i, flip) {
   const t = S.tiles[i], c = cell; c.innerHTML = ''; c.className = 'tile'; c.style.background = ''; c.dataset.kind = i === S.hero ? 'hero' : t ? t.kind : '';
   const face = kind => { const base = COLOR[kind]; c.style.background = 'linear-gradient(' + shade(base, 1.15) + ',' + shade(base, 0.7) + ')'; c.style.setProperty('--ink', ink(base)); };
   if (i === S.hero) {
@@ -220,15 +236,15 @@ function paint(cell, S, i, flip, isPreview) {
   } else c.classList.add('unknown');
   if (flip) c.classList.add('flip-' + flip);
 }
-function drawBoard(S, flip, isPreview, replay) {
-  const board = document.getElementById('board'); board.classList.toggle('preview', !!isPreview); drawBeams(S);
+function drawBoard(S, flip) {
+  const board = document.getElementById('board'); drawBeams(S);
   for (let i = 0; i < 9; i++) {
     const t = S.tiles[i];
-    paint(cells[i], S, i, flip && t && !seen.has(t.id) ? flip : null, isPreview || replay);
-    if (t && !isPreview) seen.add(t.id);
-    if (!isPreview && !busy && can.includes(i) && E.state().state === 'play') cells[i].classList.add('can');
+    paint(cells[i], S, i, flip && t && !seen.has(t.id) ? flip : null);
+    if (t) seen.add(t.id);
+    if (!busy && can.includes(i) && E.state().state === 'play') cells[i].classList.add('can');
   }
-  board.classList.toggle('idle', !isPreview && !busy && E.state().state === 'play');
+  board.classList.toggle('idle', !busy && E.state().state === 'play');
 }
 // SECTION: EFFECTS -- Cornerer beams, and what a tap did, read from the board before and after it
 const LINES = [[0, 2, 1], [0, 6, 3], [2, 8, 5], [6, 8, 7]];   // two corners and the tile between them
@@ -248,19 +264,30 @@ function play(name, i, scale = 1) { const s = STRIPS[name], [x, y] = centre(i), 
 function ghostOf(i) { const g = cells[i].cloneNode(true); g.classList.add('ghost'); g.classList.remove('can'); Object.assign(g.style, {left: cells[i].offsetLeft + 'px', top: cells[i].offsetTop + 'px', width: tileSize + 'px', height: tileSize + 'px'}); fxLayer().append(g); return g; }
 const offset = (from, to, k) => { const [x1, y1] = centre(from), [x2, y2] = centre(to); return `translate(${(x2 - x1) * k}px, ${(y2 - y1) * k}px)`; };
 function bump(from, to) { return cells[from].animate([{transform: 'none'}, {transform: offset(from, to, 0.28)}, {transform: 'none'}], {duration: 240, easing: 'ease-in-out'}).finished; }
-let busy = false, lastWay = null, stepKind = null, toolFx = 'keg';   // toolFx: the effect of the last tile used that hits monsters
+// draws on a canvas over the whole board, k going 0 to 1 in `ms`
+function overBoard(ms, draw) {
+  const b = document.getElementById('board'), c = el('canvas', {width: innerWidth * devicePixelRatio, height: b.offsetHeight * devicePixelRatio}), g = c.getContext('2d'), since = performance.now();
+  Object.assign(c.style, {position: 'absolute', left: 0, top: 0, width: innerWidth + 'px', height: b.offsetHeight + 'px', zIndex: 7, pointerEvents: 'none'}); b.append(c);
+  return new Promise(done => { const frame = now => {
+    const k = part((now - since) / ms); g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); g.clearRect(0, 0, c.width, c.height); draw(g, k);
+    if (k < 1) requestAnimationFrame(frame); else { c.remove(); done(); }
+  }; requestAnimationFrame(frame); });
+}
+// a page icon drawn on a canvas
+function picOn(g, name, x, y, size, color) { const s = icon(name), p = s.querySelector('path'), v = s.viewBox.baseVal; drawPath(g, new Path2D(p.getAttribute('d')), [v.x, v.y, v.width, v.height], x, y, size, color); }
+let busy = false, lastWay = null, stepKind = null;
 const NOTICE = 1000;   // a monster about to act is marked this long first; the hero's own moves and tiles play at once
 async function show(ev, before) {
   const S = ev.board;
   switch (ev.type) {
     case 'move': {   // the hero steps onto the tile: his tile hops there, leaving his old place empty
       stepKind = before.tiles[ev.to] ? before.tiles[ev.to].kind : null; lastWay = way(ev.from, ev.to);
-      const g = ghostOf(ev.from); paint(cells[ev.from], {...before, hero: -1}, ev.from, null, true);
+      const g = ghostOf(ev.from); paint(cells[ev.from], {...before, hero: -1}, ev.from);
       await g.animate([{transform: 'none'}, {transform: offset(ev.from, ev.to, 0.5) + ' scale(1.08)'}, {transform: offset(ev.from, ev.to, 1)}], {duration: 300, easing: 'ease-in-out'}).finished; g.remove(); break;
     }
     case 'hurt':
       if (ev.src === 'fist') { play('blow', ev.at); await bump(before.hero, ev.at); }
-      else if (ev.src === 'tool') { play(toolFx, ev.at); await cells[ev.at].animate([{transform: 'none'}, {transform: 'translateX(-6px)'}, {transform: 'translateX(6px)'}, {transform: 'none'}], {duration: 260}).finished; }   // the tile's own effect lands on each monster it hits
+      else if (ev.src === 'tool') { await cells[ev.at].animate([{transform: 'none'}, {transform: 'translateX(-6px)'}, {transform: 'translateX(6px)'}, {transform: 'none'}], {duration: 260}).finished; }
       else { play('blow', ev.at); await wait(200); }
       break;
     case 'die': play('death', ev.at); await cells[ev.at].animate([{opacity: 1}, {opacity: 0}], {duration: 300, easing: 'ease-in'}).finished; break;
@@ -272,10 +299,12 @@ async function show(ev, before) {
       play('wound', before.hero); await wait(260); break;
     }
     case 'hurtHero': play(stepKind === 'poison' ? 'poison' : 'wound', S.hero); await wait(260); break;
-    case 'gain': await wait(play(ev.stat === 'life' ? 'heal' : ev.stat, S.hero) * 0.6); break;
+    case 'gain':
+      if (ev.stat === 'gold') { const [x, y] = centre(S.hero); await overBoard(600, (g, k) => { for (let n = 0; n < ev.n; n++) { const v = glide(part(k * 1.3)); g.globalAlpha = part(3 - 3 * k); picOn(g, 'gold', x + (n - (ev.n - 1) / 2) * tileSize * .24, y - tileSize * (.1 + .35 * v), tileSize * .22, '#ffd23f'); } }); break; }   // the coins he took rise out of the tile
+      await wait(play(ev.stat === 'life' ? 'heal' : ev.stat, S.hero) * 0.6); break;
     case 'mheal': play('grow', ev.at, 0.7); await wait(220); break;
     case 'grow': await cells[ev.by].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; ev.at.forEach(j => play('grow', j, 0.7)); await wait(220); break;
-    case 'blast': toolFx = ev.kind === 'dynamite' ? 'keg' : ev.kind; await wait(play(toolFx, ev.at, 1.2) * 0.6); break;
+    case 'blast': { const e = {...ev, from: ev.at}; await overBoard(blastTime(e), (g, k) => paintBlast(g, e, k, centre, tileSize, (...a) => picOn(g, ...a))); break; }
     case 'burst': await wait(play('burst', 4, 3) * 0.7); break;
     case 'swap': {   // two tiles trade places
       const ga = ghostOf(ev.a), gb = ghostOf(ev.b); cells[ev.a].style.visibility = cells[ev.b].style.visibility = 'hidden';
@@ -283,7 +312,7 @@ async function show(ev, before) {
       ga.remove(); gb.remove(); cells[ev.a].style.visibility = cells[ev.b].style.visibility = ''; break;
     }
   }
-  drawBoard(S, ev.type === 'appear' ? lastWay : null, false, true); drawHero(S);
+  drawBoard(S, ev.type === 'appear' ? lastWay : null); drawHero(S);
   if (ev.type === 'appear') await wait(180);
 }
 // the events in runs by who does them: a monster's run in its turn of time, or the hero's (doer -1)
@@ -299,7 +328,7 @@ async function act(doIt) {
   if (busy) return;
   busy = true; hideTip(); lastWay = null; stepKind = null;
   const S = E.state(); let before = E.snap(); S.log = []; doIt();
-  const events = S.log; S.log = null; drawBoard(before, null, false, true);
+  const events = S.log; S.log = null; drawBoard(before);
   for (const turn of turns(events)) {   // a monster's turn: it and the tiles it acts on are marked first, then its events play
     let unmark = () => {};
     if (turn.doer >= 0) { unmark = FX.mark(marksOf(turn)); await wait(NOTICE); }
@@ -371,7 +400,7 @@ function drawUnits() {
 function sizeRows() { const u = document.getElementById('units'), n = Math.max(1, u.children.length); u.style.setProperty('--icon', Math.round(Math.max(24, Math.min(64, u.clientHeight / n * 0.6))) + 'px'); }
 function drawAll(flip) {
   const S = E.state(); aiming = S.aim || S.rampage; can = S.state !== 'play' ? [] : aiming ? E.targets() : E.near(S.hero).filter(E.legal);
-  drawTop(); layout(); drawBoard(S, flip, false); drawHero(); drawBoardPanel(); drawUnits(); sizeRows();
+  drawTop(); layout(); drawBoard(S, flip); drawHero(); drawBoardPanel(); drawUnits(); sizeRows();
 }
 // the way new tiles flip: the way the hero went (or struck)
 const way = (from, to) => to === from ? null : to - from === 1 ? 'r' : to - from === -1 ? 'l' : to > from ? 'd' : 'u';
@@ -387,9 +416,9 @@ cells.forEach((c, i) => {
   document.getElementById('board').insertBefore(c, document.getElementById('fx'));
   c.onclick = () => { if (busy || !can.includes(i)) return; const aim = aiming; act(() => aim ? E.fire(i) : E.step(i)); };
   c.oncontextmenu = ev => ev.preventDefault();
-  c.onmousedown = ev => { if (ev.button === 2 && !busy && can.includes(i)) { hideTip(); drawBoard(E.preview(i, aiming), null, true); } };   // the preview: only while the right button is held
-  c.onmouseleave = hideTip;
-  c.onmousemove = ev => { if (document.getElementById('board').classList.contains('preview')) return; const tip = tileTip(E.state(), i); if (tip) showTip(ev, tip[0], tip[1]); };
+  c.onmouseenter = () => { if (!busy && can.includes(i)) drawPreview(i); };
+  c.onmouseleave = () => { hideTip(); if (!busy) drawBoard(E.state()); };
+  c.onmousemove = () => { const tip = tileTip(E.state(), i), b = document.getElementById('board').getBoundingClientRect(); if (tip) showTip({clientX: b.right, clientY: c.getBoundingClientRect().top}, tip[0], tip[1]); };   // beside the board, off the preview
 });
 document.getElementById('resetFam').onclick = resetFamily;
 document.getElementById('exportBox').onclick = ev => { if (ev.target.id !== 'export') ev.currentTarget.style.display = 'none'; };   // a tap outside the text closes it
@@ -402,7 +431,6 @@ document.getElementById('exportBtn').onclick = () => {
   navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {});
 };
 addEventListener('resize', () => drawAll(null));
-addEventListener('mouseup', ev => { if (ev.button === 2 && document.getElementById('board').classList.contains('preview')) drawBoard(E.state(), null, false); });
 addEventListener('contextmenu', ev => ev.preventDefault());
 begin();
 </script>

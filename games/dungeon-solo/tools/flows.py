@@ -259,6 +259,11 @@ def f_scenes(br):   # each tile's ability on a set board
         q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']); tip = look(q)['tip']
         return sorted(tip['arrows']) == [[1, 0], [4, 1]] and [h['n'] for h in tip['hits']] == [3, 3]
     scene('bearer,bearer,heal,heal,bolt,heal,heal,hero,heal', 'mouse over lightning: the chain it follows and the hearts it takes', chain)
+    def ahead(q, b):   # the mouse over lightning: the chain's monsters as they would be; the hero, the lightning and the game itself unchanged
+        q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']); a = look(q); p = a['preview']
+        q.mouse.move(5, 5); after = look(q)
+        return (p[0]['life'] == 5 and p[1].get('dead') and p[7] is None and p[4]['kind'] == 'bolt' and after['preview'] is None and after['tiles'] == b['tiles'] and after['hero'] == b['hero'])
+    scene('boss,drummer,heal,heal,bolt,heal,heal,hero,heal', 'mouse over a tile he can go to: the board as it would be', ahead)
     scene('heal,drummer,bearer,heal,keg,heal,heal,hero,heal', 'mouse over a blast: the armor takes its share, the hearts take 0',
           lambda q, b: (lambda tip: [h['n'] for h in tip['hits']] == [0])((q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']), look(q)['tip'])[1]))
 
@@ -317,6 +322,8 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     report([s[k]['fists'] for k in (0, 2, 3, 5, 6, 8)] == [3, 3, 1, 3, 0, 0], 'tiles that do damage show it in fists', str(s))
     report([s[4][k] for k in ('hearts', 'emptyHearts', 'armor', 'emptyArmor')] == [2, 8, 3, 7], 'the hero has 10 slots of each, the filled ones with the icon', str(s[4]))
     report([k for k in range(9) if s[k]['can']] == [1, 3, 5, 7], 'the tiles he can step to are marked', str([k['can'] for k in s]))
+    q.locator('.tile[data-kind=bolt]').hover(); report(q.locator('.changed').count() == 0, 'no preview over a tile he cannot go to')
+    q.locator('.tile.can').first.hover(); report(q.locator('.tile[data-kind=hero] svg[data-pip=heart]').count() == 2 and q.locator('.changed').count() > 0, 'over a monster he can hit: it changes, the hero does not')
     report(scene('arcanists')[0]['fists'] == 6 and scene('bastion')[4]['emptyHearts'] == 0, 'Arcanists tiles hit twice; Bastion holds 2 hearts')
     q.locator('#exportBtn').click(); text = q.locator('#export').input_value()
     report(text.count('"life"') >= 49 and '"ghoul":{"life":3' in text, 'export holds every unit and hero', text[:80])

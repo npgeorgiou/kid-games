@@ -330,7 +330,7 @@ const uses = () => S.who === 'arcanists' && passiveOn() ? 2 : 1;   // how many t
 // the damage a tile does when stepped on: to each monster it hits, or for poison to the hero; 0 if it does none
 const damageOf = kind => kind in BLASTS ? BLASTS[kind] * uses() : kind === 'poison' && !(S.who === 'menders' && passiveOn()) ? POISON + owners('fumes').length : 0;
 function blast(c, kind, at, dir) {
-  log('blast', {kind, at, dir});
+  log('blast', {kind, at, dir, hits: reach(kind, at, dir)});
   if (kind === 'fire' || kind === 'knife') {                                                                            // Backlash: each fireball or knife costs 1 heart; Siphon: it heals the monsters touching it
     for (const b of owners('backlash')) for (let r = 0; r < reps(b); r++) wound1(N(b, 1));
     for (const s of owners('siphon')) for (let r = 0; r < reps(s); r++) near(s).filter(isMonster).forEach(j => healM(j, N(s, 2)));
