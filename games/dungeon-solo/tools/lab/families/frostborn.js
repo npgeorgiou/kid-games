@@ -5,9 +5,9 @@ module.exports = h => {
   return {
     warden: {
       name: 'Frost Warden',
-      text: 'Your button is frozen.',
-      note: 'Freezes your button. Kill it when you need the button.',
-      interacts: [{with: 'glacier', short: 'no button', reason: 'makes Glacier hard to burst down'}],
+      text: 'Your ability is frozen.',
+      note: 'Freezes your ability. Kill it when you need the ability.',
+      interacts: [{with: 'glacier', short: 'no ability', reason: 'makes Glacier hard to burst down'}],
       muteA: () => true,
     },
     chill: {

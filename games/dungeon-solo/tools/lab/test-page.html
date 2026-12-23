@@ -62,7 +62,8 @@
   .chip svg { width: 20px; height: 20px; color: var(--ink); }
   .items { display: flex; gap: 8px; }
   .slot { width: 50px; height: 50px; border-radius: 10px; background: #1c1f26; display: flex; align-items: center; justify-content: center; }
-  .slot svg { width: 32px; height: 32px; color: #e9edf5; } .slot.act { cursor: pointer; background: #3a3f4b; } .slot.act.on { background: #c98a1a; } .slot.act.used { opacity: .35; }
+  .slot svg { width: 32px; height: 32px; color: #e9edf5; } .slot.act { cursor: pointer; width: 140px; gap: 8px; }   /* the ability: green and ready, orange while it is on, or grey and empty when used or frozen */
+  .slot.ready { background: #1f7d56; } .slot.on { background: #c98a1a; } .slot.used { cursor: default; color: #8b92a0; border: 2px dashed #4a5060; box-sizing: border-box; } .slot.used svg { color: #596070; }
   .kills { display: flex; flex-wrap: wrap; gap: 3px; } .kills svg { width: 22px; height: 22px; color: #ddd; } .kills .off { opacity: .18; }
   #export { width: 100%; box-sizing: border-box; height: 120px; background: #15171c; color: #ddd; border: 0; border-radius: 8px; font: 12px monospace; resize: none; outline: none; overflow: hidden; }
   #tip { position: fixed; pointer-events: none; background: #f4ecd8; color: #222; border-radius: 10px; padding: 8px 12px; max-width: 280px; box-shadow: 0 6px 18px #0008; display: none; font-size: 15px; z-index: 9; }
@@ -208,7 +209,7 @@ function tileText(k) {
 }
 function tileTip(S, i) {
   const t = S.tiles[i];
-  if (i === S.hero) { const H = E.HEROES[S.who]; return [H.name, H.passive + ' Button: ' + H.active]; }
+  if (i === S.hero) { const H = E.HEROES[S.who]; return [H.name, H.passive + ' Ability: ' + H.active]; }
   if (!t) return null;
   if (t.m) return X[t.kind] ? [X[t.kind].name, X[t.kind].text] : TIPS[t.kind] || [title(t.kind), ''];
   return tileText(t.kind);
@@ -373,8 +374,9 @@ function drawHero(S = E.state()) {
   box.append(el('div', {className: 'steps'}, [stepper('heart', t.life, () => changeHero('life', -1), () => changeHero('life', 1)), stepper('armor', t.armor, () => changeHero('armor', -1), () => changeHero('armor', 1)), stepper('fist', t.str, () => changeHero('str', -1), () => changeHero('str', 1))]));
   const items = el('div', {className: 'items'});
   const pass = el('div', {className: 'slot'}, [icon(H.p)]); tipFor(pass, 'Passive', H.passive);
-  const act = el('div', {className: 'slot act' + (S.aim || S.armed || S.rampage ? ' on' : '') + (S.used ? ' used' : ''), onclick: () => act(() => E.press())}, [icon(H.a)]); tipFor(act, 'Button', H.active);
-  items.append(pass, act); for (let k = 2; k < SLOTS; k++) items.append(el('div', {className: 'slot'}));
+  const [state, word] = S.aim || S.rampage ? ['on', 'Tap a tile'] : S.armed ? ['on', 'Next fight'] : S.used ? ['used', 'Used'] : !E.activeOn() ? ['used', 'Frozen'] : ['ready', 'Ready'];
+  const ability = el('div', {className: 'slot act ' + state, onclick: () => act(() => E.press())}, [icon(H.a), el('b', {textContent: word})]); tipFor(ability, 'Ability', H.active);
+  items.append(pass, ability); for (let k = 2; k < SLOTS; k++) items.append(el('div', {className: 'slot'}));
   box.append(items);
   const kills = el('div', {className: 'kills'});
   for (let k = 0; k < E.KILLS_FOR_BOSS; k++) { const s = icon('skull'); if (k >= S.kills) s.classList.add('off'); kills.append(s); }

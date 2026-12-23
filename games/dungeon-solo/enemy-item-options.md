@@ -25,7 +25,7 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 17. A tile may copy the ability of a touching tile. (owner)
 18. A tile may have an age (the steps it has stood on the board) and a fuse (a number of steps, then it acts). (owner)
 19. Not allowed: previewing or picking the refill, moving or pushing tiles, a ground or terrain layer (the board holds only tiles), stealing gold or items, tiles that close or open the hero's item slots, one tile carried by another, stopping the hero from stepping on a tile, filler tiles that do nothing. Exception: Shuffler moves tiles. (owner)
-20. Only the hero's own kills (his blow, his tiles, his button) count toward the boss. Time passes with every step of the hero; a kill is not a step, the step happens after the kill. A unit may act each time time passes. (owner)
+20. Only the hero's own kills (his blow, his tiles, his ability) count toward the boss. Time passes with every step of the hero; a kill is not a step, the step happens after the kill. A unit may act each time time passes. (owner)
 21. Empty tiles are rest ground tiles: a unit that puts units "on empty tiles" uses them. (owner)
 22. A monster has no armor or defence; wherever the owner's list says a monster gains defence, it gains life. (owner)
 
@@ -60,7 +60,7 @@ Ascendants are out (owner). Reedstalkers have no units (owner). Units of the own
 | Collision | Cornerer | Corners only. Two on one edge: stepping into or out of the tile between them hits you for its fists. |
 | Collision | Crusher | On the middle tile: +3 fists, +3 life. |
 | Collision | Shuffler | Every step: swaps two touching tiles, the worst way for you. |
-| Frostborn | Frost Warden | Your button is frozen. |
+| Frostborn | Frost Warden | Your ability is frozen. |
 | Frostborn | Chill | You have 1 fist less. |
 | Frostborn | Glacier | Every step: heals 1. |
 | Growers | Sprout | Dies: leaves an apple (+1 heart); killed by your blow, on the tile you left. |

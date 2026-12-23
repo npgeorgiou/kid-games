@@ -498,6 +498,10 @@ function drawSide() {
   disc(x, y, r, shown.armed || shown.aim ? shade(y - r, y + r, '#a8ecff', '#3fa6d4') : shown.used ? '#3a4256' : shade(y - r, y + r, '#5b97d6', '#2a5285'));
   g.restore();
   if (!shown.used || shown.armed || shown.aim) picture(HEROES[shown.who].a, x, y, 104, shown.armed || shown.aim ? '#ffffff' : '#cdeeff');
+  else {   // used: greyed out and struck through
+    picture(HEROES[shown.who].a, x, y, 104, '#6b7488');
+    g.save(); g.lineCap = 'round'; for (const [width, color] of [[26, '#3a4256'], [12, '#c9d0dd']]) { g.beginPath(); g.moveTo(x - 46, y + 46); g.lineTo(x + 46, y - 46); g.lineWidth = width; g.strokeStyle = color; g.stroke(); } g.restore();
+  }
   for (let k = 0; k < Math.min(10, shown.gold); k++) coin(...purse(k), 46);
   g.save(); lift(6); disc(SWITCH.x, SWITCH.y, SWITCH.r, '#3a4256'); g.restore(); picture('swap', SWITCH.x, SWITCH.y, 52, '#cdeeff');
   g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#ffd45c'; g.font = 'bold 36px sans-serif'; g.fillText(HEROES[shown.who].name, cx, 595); g.textAlign = 'left';
@@ -524,14 +528,14 @@ const ABILITIES = {
   dynamite: ['Dynamite', 'Every monster on the board loses 3 hearts.'],
   heal: ['Healing', 'Fills 5 of your hearts.'], food: ['Food', 'Fills 2 of your hearts.'],
   armor: ['Armor', 'Fills 5 of your armor.'], cloak: ['Cloak', 'Fills 2 of your armor.'],
-  gold: ['Gold', 'You get 1 gold.'], shrine: ['Shrine', 'Your button works again.'], rest: ['Rest ground', 'Nothing happens.'], poison: ['Small poison', 'You lose 1 heart.'],
+  gold: ['Gold', 'You get 1 gold.'], shrine: ['Shrine', 'Your ability can be used again.'], rest: ['Rest ground', 'Nothing happens.'], poison: ['Small poison', 'You lose 1 heart.'],
   boss: ['Boss', '+1 fist in a full line.'],
 };
 let hover = null, hoverSlot = null;
 const monsterAt = i => !!shown.tiles[i] && shown.tiles[i].kind in KINDS;
 const GIVERS = ['drummer', 'bearer', 'skirmisher', 'quartermaster'];   // the monsters whose touch changes the monsters around them
 function tip() {
-  if (hoverSlot && !anim) return {tile: null, name: hoverSlot === 'passive' ? 'Passive item' : 'Active item', text: HEROES[shown.who][hoverSlot], arrows: []};
+  if (hoverSlot && !anim) return {tile: null, name: hoverSlot === 'passive' ? 'Passive' : 'Ability', text: HEROES[shown.who][hoverSlot], arrows: []};
   if (hover === null || anim || !shown.tiles[hover]) return null;
   const t = shown.tiles[hover], [name, text] = ABILITIES[t.kind];
   if (t.kind in BLASTS) {

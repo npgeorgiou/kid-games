@@ -363,6 +363,15 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     report(q.locator('.changed').count() == 0, 'nor what the Gardener and Root will do')
     q.locator('#levels button', has_text='Rotborn').click()
     report(scene('arcanists')[0]['fists'] == 6 and scene('bastion')[4]['emptyHearts'] == 0, 'Arcanists tiles hit twice; Bastion holds 2 hearts')
+    q.locator('#levels button', has_text='Frostborn').click(); word = lambda: q.locator('.slot.act b').inner_text()   # the ability tells its state
+    def ability(who, board): q.evaluate("([w, b]) => { hero = w; E.scene(w, b, cfg, {}); drawAll(null); }", [who, board]); return word()
+    plain = 'rest,rest,rest,rest,hero,rest,rest,rest,rest'; seen_words = [ability('menders', plain)]
+    q.locator('.slot.act').click(); q.wait_for_function('() => !busy'); seen_words.append(word())
+    ability('legion', plain); q.locator('.slot.act').click(); q.wait_for_function('() => !busy'); seen_words.append(word())
+    ability('thieves', plain); q.locator('.slot.act').click(); q.wait_for_function('() => !busy'); seen_words.append(word())
+    seen_words.append(ability('menders', plain.replace('rest', 'warden', 1)))
+    report(seen_words == ['Ready', 'Used', 'Next fight', 'Tap a tile', 'Frozen'], 'the ability says if it is ready, used, on or frozen', str(seen_words))
+    report('button' not in q.evaluate("Object.values(TIPS).concat(Object.values(X).map(x => [x.text])).flat().join(' ').toLowerCase()"), 'nothing the player reads calls it a button')
     q.locator('#exportBtn').click(); text = q.locator('#export').input_value()
     report(text.count('"life"') >= 49 and '"ghoul":{"life":3' in text, 'export holds every unit and hero', text[:80])
     q.close()
