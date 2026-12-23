@@ -311,6 +311,14 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
         done = q.evaluate("() => { const b = E.state(); const was = [b.tiles[8].life, b.life, b.gold]; E.step(5); const s = E.state(); return [was[0] - s.tiles[8].life, s.life - was[1], s.gold - was[2]]; }")[('keg', 'heal', 'gold').index(kind)]
         report(now == was + 1 and str(now) in told and done == now, what + ': one more on the tile, in its words and in the game', '%d -> %d, did %d: %s' % (was, now, done, told))
     q.locator('#boardPanel h3 button').click(); report(q.evaluate("['keg', 'heal', 'gold'].map(E.amountOf)") == [3, 5, 1], 'reset board gives the amounts back')
+    spawned = '''fam => { const n = {}; for (let g = 0; g < 200; g++) { E.start('frostborn', g, cfg); for (let i = 0; i < 30 && E.state().state === 'play'; i++) { const s = E.state(); s.life = s.armor = 10; const old = new Set(s.tiles.map(t => t && t.id)); const ways = E.near(s.hero).filter(E.legal); E.step(ways[i % ways.length]);
+      E.state().tiles.forEach(t => { if (t && t.m && cfg.pool.includes(t.kind) && !old.has(t.id)) n[t.kind] = (n[t.kind] || 0) + 1; }); } } const all = Object.values(n).reduce((a, b) => a + b); return cfg.pool.map(k => Math.round(100 * (n[k] || 0) / all)); }'''
+    for fam in ('Collision', 'Legion', 'Bastion'):   # Cornerer stands only on corners and Recruiter names the new tiles: the shares hold all the same
+        q.locator('#levels button', has_text=fam).click()
+        for _ in range(3): q.locator('.unit').nth(1).locator('button').last.click()
+        want = [int(t.rstrip('%')) for t in q.locator('.unit .stepper:last-child b').all_inner_texts()]; got = q.evaluate(spawned)
+        report(want[1] > 45 and all(abs(a - b) <= 5 for a, b in zip(want, got)), fam + ': monsters appear by the shares he set', 'set %s, came %s' % (want, got))
+        q.locator('#resetFam').click()
     report(not cut, 'nothing in the panels is cut off', str(cut[:8]))
     q.locator('#levels button', has_text='Rotborn').click()
     box = q.locator('#board').bounding_box()

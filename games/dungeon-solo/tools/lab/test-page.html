@@ -155,10 +155,10 @@ function shiftShare(keys, k, d, share, set) {
   }
   set(k, share(k) + d);
 }
-function changeShare(k, d) {
+function changeShare(k, d) {   // born: the new shares count from now
   const ids = unitsOf(X[k].fam), u = tune.units;
   shiftShare(ids, k, d, j => u[j].share, (j, v) => { u[j].share = v; });
-  ids.forEach(j => { if (cfg.odds[j] !== undefined) cfg.odds[j] = u[j].share; }); store(); drawUnits(); sizeRows();
+  ids.forEach(j => { if (cfg.odds[j] !== undefined) cfg.odds[j] = u[j].share; }); E.state().born = {}; store(); drawUnits(); sizeRows();
 }
 // the board: how many monsters the first board has, and each kind of tile's share of the refills (MONSTER: the share of monsters)
 const MONSTER = 'monster', TILE_KINDS = E.ODDS.map(([k]) => k);

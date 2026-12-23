@@ -137,14 +137,19 @@ const tileOdds = () => cfg.tileOdds ? Object.entries(cfg.tileOdds) : ODDS;
 function fresh(at) {
   let r = rnd();
   for (const [kind, odds] of tileOdds()) if ((r -= odds) < 0) return kind === 'fire' && !aims('fire', at).length ? fresh(at) : tile(kind, at);
+  if (cfg.odds) { const kinds = fits(at); return kinds.length ? tile(pickMonster(rnd(), kinds)) : freshTile(at); }
   const kind = pickMonster(rnd());
   return X[kind] && X[kind].only && !X[kind].only(at) ? fresh(at) : tile(kind);   // a unit that appears only in some places (only(at)) is drawn again elsewhere
 }
+const fits = at => cfg.pool.filter(k => !(X[k] && X[k].only) || X[k].only(at));   // the units that may stand on this tile
 // a unit by its share of the monster refills (cfg.odds, else the unit's odds, else equal); kinds: the ones allowed
+// With cfg.odds the shares come true over the game, also for a unit that may stand only on some tiles: the chance is how far each unit is behind its share so far (S.born counts them), as in a shuffle bag.
 function pickMonster(u, kinds = cfg.pool) {
-  const w = kinds.map(k => (cfg.odds && cfg.odds[k] !== undefined ? cfg.odds[k] : (X[k] && X[k].odds) || 1)); let r2 = u * w.reduce((a, b) => a + b, 0);
-  for (let k = 0; k < w.length; k++) if ((r2 -= w[k]) < 0) return kinds[k];
-  return kinds[kinds.length - 1];
+  const pick = w => { let r2 = u * w.reduce((a, b) => a + b, 0); for (let k = 0; k < w.length; k++) if ((r2 -= w[k]) < 0) return kinds[k]; return kinds[kinds.length - 1]; };
+  if (!cfg.odds) return pick(kinds.map(k => (X[k] && X[k].odds) || 1));
+  const born = S.born ||= {}, all = cfg.pool.reduce((n, k) => n + cfg.odds[k], 0) || 1, next = 1 + Object.values(born).reduce((a, b) => a + b, 0);
+  const behind = kinds.map(k => Math.max(0, cfg.odds[k] / all * next - (born[k] || 0))), kind = pick(behind.some(v => v > 0) ? behind : kinds.map(k => cfg.odds[k]));
+  born[kind] = (born[kind] || 0) + 1; return kind;
 }
 function freshTile(at) {   // a tile that is not a monster, by the tile chances
   const odds = tileOdds().filter(([kind]) => kind !== 'fire' || aims('fire', at).length); let r = rnd() * odds.reduce((a, [, o]) => a + o, 0);
@@ -157,8 +162,8 @@ function firstBoard() {
   const spots = [...Array(9).keys()].filter(i => i !== S.hero); let left = cfg.startMonsters;
   for (let k = spots.length - 1; k > 0; k--) { const j = rnd() * (k + 1) | 0; [spots[k], spots[j]] = [spots[j], spots[k]]; }   // Fisher-Yates shuffle
   for (const at of spots) {
-    const fits = cfg.pool.filter(k => !(X[k] && X[k].only) || X[k].only(at));
-    S.tiles[at] = left > 0 && fits.length ? (left--, tile(pickMonster(rnd(), fits))) : null;
+    const kinds = fits(at);
+    S.tiles[at] = left > 0 && kinds.length ? (left--, tile(pickMonster(rnd(), kinds))) : null;
   }
   for (const at of spots) if (!S.tiles[at]) S.tiles[at] = freshTile(at);
 }
@@ -528,7 +533,7 @@ function finish(c) {
   if (S.state === 'play') for (const at of c.emptied) {
     if (S.sim) { S.tiles[at] = null; continue; }                                                                        // a look ahead does not know the refilled tile
     if (S.kills >= KILLS_FOR_BOSS && !S.bossCame) { S.bossCame = true; S.tiles[at] = tile('boss', at); }
-    else { const t = fresh(at), named = monsters().map(j => hook(j, 'names', j, at, t)).find(k => k && k.length); S.tiles[at] = named ? tile(named[rnd2() * named.length | 0], at) : t; }
+    else { const t = fresh(at), named = monsters().map(j => hook(j, 'names', j, at, t)).find(k => k && k.length); if (named && t.m && S.born) S.born[t.kind]--; S.tiles[at] = !named ? t : tile(named.every(k => cfg.pool.includes(k)) ? pickMonster(rnd2(), named) : named[rnd2() * named.length | 0], at); }
     log('appear', {at});   // family rule 13: a standing monster names the refill's kind
     spring(at); made(c, at);
   }
@@ -632,7 +637,7 @@ function play(who, seed, config, depth = 2) {
 }
 const api = module.exports = {HEROES, start, scene, step, press, fire, targets, near, play, options, pick, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
 
-Object.assign(api, {snap, emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), settle, wound1, ODDS, SUPPLIES, capOf, damageOf, amountOf, setAmount, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
+Object.assign(api, {snap, emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), settle, wound1, ODDS, tileOdds, SUPPLIES, capOf, damageOf, amountOf, setAmount, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
 X = require('./ideas.js')(api);
 
 },
@@ -1127,10 +1132,10 @@ module.exports = h => {
       interacts: [{with: 'saboteur', short: 'no healing', reason: 'makes Saboteur\'s backfire stay'}],
       names: (i, at, t) => {
         if (!HEALTH_ARMOR.includes(t.kind)) return null;
-        const other = E.ODDS.filter(([k]) => !HEALTH_ARMOR.includes(k) && !(k === 'fire' && at === 4)), pool = E.config().pool, rest = 1 - E.ODDS.reduce((n, [, o]) => n + o, 0);
+        const other = E.tileOdds().filter(([k]) => !HEALTH_ARMOR.includes(k) && !(k === 'fire' && at === 4)), pool = E.config().pool, rest = 1 - E.tileOdds().reduce((n, [, o]) => n + o, 0);
         let r = E.rnd2() * (other.reduce((n, [, o]) => n + o, 0) + rest);
         for (const [k, o] of other) if ((r -= o) < 0) return [k];
-        return [pool[E.rnd2() * pool.length | 0]];
+        return pool.filter(k => !E.X()[k].only || E.X()[k].only(at));
       },
     },
   };
@@ -1236,10 +1241,10 @@ function shiftShare(keys, k, d, share, set) {
   }
   set(k, share(k) + d);
 }
-function changeShare(k, d) {
+function changeShare(k, d) {   // born: the new shares count from now
   const ids = unitsOf(X[k].fam), u = tune.units;
   shiftShare(ids, k, d, j => u[j].share, (j, v) => { u[j].share = v; });
-  ids.forEach(j => { if (cfg.odds[j] !== undefined) cfg.odds[j] = u[j].share; }); store(); drawUnits(); sizeRows();
+  ids.forEach(j => { if (cfg.odds[j] !== undefined) cfg.odds[j] = u[j].share; }); E.state().born = {}; store(); drawUnits(); sizeRows();
 }
 // the board: how many monsters the first board has, and each kind of tile's share of the refills (MONSTER: the share of monsters)
 const MONSTER = 'monster', TILE_KINDS = E.ODDS.map(([k]) => k);

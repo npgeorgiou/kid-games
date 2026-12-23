@@ -31,10 +31,10 @@ module.exports = h => {
       interacts: [{with: 'saboteur', short: 'no healing', reason: 'makes Saboteur\'s backfire stay'}],
       names: (i, at, t) => {
         if (!HEALTH_ARMOR.includes(t.kind)) return null;
-        const other = E.ODDS.filter(([k]) => !HEALTH_ARMOR.includes(k) && !(k === 'fire' && at === 4)), pool = E.config().pool, rest = 1 - E.ODDS.reduce((n, [, o]) => n + o, 0);
+        const other = E.tileOdds().filter(([k]) => !HEALTH_ARMOR.includes(k) && !(k === 'fire' && at === 4)), pool = E.config().pool, rest = 1 - E.tileOdds().reduce((n, [, o]) => n + o, 0);
         let r = E.rnd2() * (other.reduce((n, [, o]) => n + o, 0) + rest);
         for (const [k, o] of other) if ((r -= o) < 0) return [k];
-        return [pool[E.rnd2() * pool.length | 0]];
+        return pool.filter(k => !E.X()[k].only || E.X()[k].only(at));
       },
     },
   };
