@@ -1,16 +1,16 @@
 # The icon of each ability of a hero, in the order of tools/units.txt, and of each item (tools/icons/game-icon-pack/no-padding).
 Digenes | 3-gear/warrior-gloves-lv3 3-gear/warrior-boots-lv3 2-items/magnet
-Kallinikos | 5-food/potion-02 4-nature/fire 6-buildings/torch
-Healer | 2-items/medical-kit 4-nature/cloud 3-gear/dagger
-Skoutatos | 3-gear/spear 8-ui/change 3-gear/shield-03
-Veil bearer | 3-gear/dress 3-gear/shield-02 3-gear/shield
-Monk | 4-nature/sun 3-gear/warrior-boots-lv4 3-gear/stick
-Beauty | 2-items/key 1-game/heart-break 8-ui/invisible
-Kostantis | 1-game/skull 4-nature/horse 6-buildings/gravestone
-Maximou | 3-gear/broadsword 3-gear/arrow 3-gear/viking-helmet
-Hardrada | 2-items/hammer-02 2-items/axe 6-buildings/flag-02
-Master builder | 1-game/heart 2-items/hammer 6-buildings/bridge
-Symeon | 6-buildings/tower-03 9-media/link 2-items/bullhorn
+Kallinikos | 4-nature/fire 5-food/potion-02 5-food/wineglass
+Healer | 2-items/medical-kit 6-buildings/torch 4-nature/cloud
+Skoutatos | 3-gear/spear 2-items/bullhorn 3-gear/shield-03
+Veil bearer | 3-gear/shield-02 3-gear/dress 8-ui/visible
+Monk | 3-gear/warrior-boots-lv4 4-nature/night 2-items/book
+Beauty | 3-gear/necklace 2-items/nail 5-food/bowl-02
+Kostantis | 3-gear/warrior-gloves-lv1 4-nature/wind 1-game/skull
+Maximou | 3-gear/broadsword 3-gear/arrow 8-ui/invisible
+Hardrada | 2-items/axe 8-ui/rotate-right 5-food/beer
+Master builder | 4-nature/stone 4-nature/fog 4-nature/wind
+Symeon | 4-nature/sun 9-media/link 6-buildings/tower-03
 Military belt | 3-gear/warrior-belt-lv3
 Amulet of Solomon | 3-gear/necklace
 Winged sandals | 3-gear/warrior-boots-lv1

@@ -56,18 +56,16 @@ In a fight the lit hero acts: tap an ability, then whom (what they would lose bl
 
 The whole game plays: nine beacons, 12 heroes, 12 families of 5 enemies, 24 items, loot, doors, training, saving. All pictures are drawn in code, all sounds are made in code, and there is no music. The page and the simulator run the same fight (`tools/fight.c`).
 
-Heroes and enemies come into the game only through a process that cannot be skipped (`unit-design.md`). All 12 new heroes and families are designed and tested and wait for the owner's yes (`design/<Faction>/sheet.md`); until he gives it, the first ones, made without the process, play as stand-ins. Everything else he had not decided is marked "new" in `design.md` and waits for him, as does `items.md`. It is not on the library page.
+Heroes and enemies come into the game only through a process that cannot be skipped (`unit-design.md`). All 12 heroes and their families are through it, approved by the owner, and in the game. Everything else he had not decided is marked "new" in `design.md` and waits for him, as does `items.md`. It is not on the library page.
 
 ## Open
 
-- The heroes and families that wait for the owner's yes: `python3 tools/design.py status`, `design/<Faction>/sheet.md`.
-- How hard it is for people: looked at again when the new heroes and enemies are in; life never changes by level (owner).
+- How hard the new heroes and enemies are for people: the owner plays them; life never changes by level (owner).
 - The owner's review of the rows marked "new" in `design.md`, and of the items.
 - The questions under "Prototype must answer", with the child.
 - Music, voice and real sounds: the owner's files.
 
 ## Task list
 
-- For each faction the owner approves: `design.py ok`, the icons of the hero's new abilities in `src/icons.txt`, a look at the drawings.
 - What the owner changes in the review.
 - When he says the game is done: its icon and its line on the library page (`library/README.md`).

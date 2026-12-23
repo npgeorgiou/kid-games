@@ -96,8 +96,8 @@ function showTown() {
   const fill = () => {
     screen.append(key('', '8-ui/arrow-left-03', at(36, 36, 82, 82), () => showMap()), soundKey());
     [1, 0].forEach((i, col) => { const h = S.party[i], u = strengthOf(h), x = 132 + col * 386, b = el('board' + (stand === i ? ' lit' : ''), '', at(x, 24, 376, 676)); b.dataset.stand = i;
-      const pic = el('', figure(h), at(8, 6, 160, 192), 'button'); touch(pic, () => { Sound.play('click'); stand = i; redo(); }); b.append(pic, el('who2', `<b>${h}</b><br>${i ? 'stands behind' : 'stands in front'}`, at(172, 14, 190, 80)));
-      u.abilities.forEach((a, k) => b.append(el('row', `<div class="ic">${icon(a.icon)}</div><div class="tx">${ranks(a)}<b>${title(a.name)}</b><br>${does(a)}</div>`, at(8, 204 + k * 122, 352, 116)), lesson(i, k, at(258, 210 + k * 122, 98, 102), gainOr(h, k))));
+      const pic = el('', figure(h), at(24, 6, 107, 128), 'button'); touch(pic, () => { Sound.play('click'); stand = i; redo(); }); b.append(pic, el('who2', `<b>${h}</b><br>${i ? 'stands behind' : 'stands in front'}`, at(166, 34, 200, 80)));
+      u.abilities.forEach((a, k) => b.append(el('row', `<div class="ic">${icon(a.icon)}</div><div class="tx">${ranks(a)}<b>${title(a.name)}</b><br>${does(a)}</div>`, at(8, 138 + k * 145, 352, 139)), lesson(i, k, at(258, 154 + k * 145, 98, 102), gainOr(h, k))));
       for (let k = 0; k < SLOTS; k++) { const it = (S.worn[h] || [])[k], q = el('slot' + (it != null ? ' full' : ''), it != null ? icon(DATA.items[it].icon) : '', at(38 + k * 102, 576, 86, 82), 'button'); q.dataset.slot = k; touch(q, () => { stand = i; if (it != null) { C.bare(S, h, k); tip = aboutItem(DATA.items[it]); Sound.play('click'); } redo(); }); b.append(q); }
       screen.append(b); });
     screen.append(key('', '8-ui/change', at(466, 584, 84, 66), () => { S.party.reverse(); stand = 1 - stand; redo(); }));

@@ -90,6 +90,8 @@ def f_pictures(browser):
     """Everyone has a picture, icons and words; no ability repeats; the fight keeps the rules of design.md."""
     q = start(browser); bad = q.evaluate("()=>[...DATA.units.filter(u=>!LOOKS[u.name]||!figure(u.name).includes('</svg>')||u.abilities.some(a=>!a.name||/undefined|NaN/.test(does(a))||u.side==='hero'&&!ICONS[a.icon])).map(u=>u.name),...DATA.items.filter(i=>!ICONS[i.icon]||/undefined|NaN/.test(aboutItem(i))).map(i=>i.name)]")
     n = q.evaluate("()=>[DATA.units.filter(u=>u.side==='hero').length,DATA.units.filter(u=>u.side==='enemy').length,new Set(DATA.units.map(u=>u.faction)).size]"); report('pictures', not bad and n == [12, 60, 12], '12 heroes and 60 enemies of 12 factions, each with picture and names', (n, bad))
+    fit = q.evaluate("""()=>{const long=(cls,html,w,h)=>{const e=el(cls,html,{left:0,top:0,width:w+'px',height:h+'px'});stage.append(e);const t=e.querySelector('.tx');const bad=t.offsetTop+t.scrollHeight>h;e.remove();return bad}
+      return DATA.units.filter(u=>u.side==='hero').flatMap(u=>u.abilities.filter(a=>long('row',`<div class="tx">${ranks(a)}<b>${title(a.name)}</b><br>${does(a)}</div>`,352,139)).map(a=>u.name+': '+a.name))}"""); report('pictures', not fit, 'the words of every ability of a hero fit on his card', fit)
     for ask in ('test', 'same'): out = subprocess.run([sys.executable, str(HERE / 'playtest.py'), ask], capture_output=True, text=True).stdout.strip(); report('pictures', out.startswith('PASS'), 'playtest.py ' + ask, out[:200])
 
 FLOWS = {'expedition': f_expedition, 'town': f_town, 'reading': f_reading, 'random': f_random, 'pictures': f_pictures}
