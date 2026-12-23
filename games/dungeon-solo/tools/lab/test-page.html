@@ -49,23 +49,18 @@
   #midCol { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; gap: 16px; }
   #heroPanel { flex: none; }
   #unitPanel { flex: 1; min-height: 0; } #units { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(30px, 1fr); overflow-y: auto; scrollbar-width: none; }
-  #boardPanel { flex: none; width: clamp(374px, 23vw, 440px); height: 100%; box-sizing: border-box; }
-  #boardPanel .rows { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  #boardPanel { flex: none; width: clamp(380px, 23vw, 440px); height: 100%; box-sizing: border-box; }
+  #boardPanel .rows { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
   .group { flex: var(--n) 1 0; border-radius: 12px; padding: 2px 8px; display: flex; flex-direction: column; background: color-mix(in srgb, var(--cat) 18%, transparent); }
-  .trow { flex: 1; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 96px; align-items: center; gap: 6px; min-height: 24px; }
-  .trow .stepper { gap: 2px; } .trow .stepper svg { width: 20px; height: 20px; } .trow .stepper b { min-width: 20px; font-size: 15px; } .trow .stepper button, .trow .share button { padding: 2px 6px; min-width: 24px; } .trow .share b { min-width: 0; }
+  .trow { flex: 1; display: grid; grid-template-columns: 24px minmax(0, 1fr) 100px 98px; align-items: center; gap: 0 6px; min-height: 22px; }
+  .trow .wide { grid-column: span 2; }
   .trow .tname { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .share { display: flex; align-items: center; justify-content: space-between; gap: 4px; white-space: nowrap; } .share button { padding: 2px 10px; } .share b { min-width: 48px; text-align: center; font-size: 15px; }
-  .unit { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 10px; align-items: center; border-top: 2px solid #4a5060; min-height: 0; }
-  .unit .stepper { gap: 3px; border-left: 2px solid #4a5060; padding-left: 10px; } .unit .stepper b { min-width: 24px; } .unit .stepper button { padding: 2px 8px; }
+  .unit { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 10px; align-items: center; min-height: 0; }
   .unit .ic svg { width: var(--icon, 32px); height: var(--icon, 32px); color: #ff9a8a; }
   .unit .nm { font-weight: 700; line-height: 1.15; }
   .chip { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex: none; }
   .chip svg { width: 20px; height: 20px; color: var(--ink); }
-  .stepper { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-  .stepper svg { width: 24px; height: 24px; } .stepper button { padding: 2px 10px; } .stepper b { min-width: 34px; text-align: center; }
   .items { display: flex; gap: 8px; }
-  .steps { display: flex; flex-wrap: wrap; gap: 8px 16px; } .steps .stepper b { min-width: 24px; }
   .slot { width: 50px; height: 50px; border-radius: 10px; background: #1c1f26; display: flex; align-items: center; justify-content: center; }
   .slot svg { width: 32px; height: 32px; color: #e9edf5; } .slot.act { cursor: pointer; background: #3a3f4b; } .slot.act.on { background: #c98a1a; } .slot.act.used { opacity: .35; }
   .kills { display: flex; flex-wrap: wrap; gap: 3px; } .kills svg { width: 22px; height: 22px; color: #ddd; } .kills .off { opacity: .18; }
@@ -74,6 +69,14 @@
   #tip b { display: block; font-size: 17px; margin-bottom: 2px; }
   #end { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 20px; font-size: 48px; }
   #end div { display: flex; gap: 16px; }
+  /* − value +: the buttons close to the value, all the same width so the columns line up; a line between the groups */
+  .stepper, .share { display: flex; align-items: center; gap: 2px; white-space: nowrap; } .stepper svg { width: 24px; height: 24px; margin-right: 4px; }
+  .stepper b, .share b { width: 20px; text-align: center; font-size: 15px; } .share b, .unit .stepper:last-child b { width: 40px; }
+  .stepper button, .share button { padding: 2px 0; width: 24px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px 12px; } .steps .stepper + .stepper, .unit .stepper, .trow > :nth-child(n+3) { border-left: 2px solid var(--line); padding-left: 12px; }
+  :root { --line: #ffffff38; } .unit, .trow + .trow { border-top: 2px solid var(--line); }
+  .trow > :nth-child(n+3) { align-self: stretch; padding-left: 7px; } .trow .stepper svg { width: 20px; height: 20px; margin-right: 2px; }
+  .trow .stepper button, .trow .share button { padding: 0; height: 20px; border-radius: 6px; } .trow .chip { width: 22px; height: 22px; border-radius: 6px; } .trow .chip svg { width: 17px; height: 17px; }
 </style>
 </head>
 <body>
@@ -389,8 +392,8 @@ function drawBoardPanel() {
   const box = document.getElementById('boardPanel'); box.innerHTML = '';
   box.append(el('h3', {}, [el('span', {textContent: 'Board'}), el('button', {textContent: 'Reset board', onclick: resetBoard})]));
   const share = (value, minus, plus) => el('span', {className: 'share'}, [el('button', {textContent: '−', onclick: minus}), el('b', {textContent: value}), el('button', {textContent: '+', onclick: plus})]);
-  const amount = k => k in AMOUNTS ? stepper(k === 'gold' ? 'gold' : k === 'poison' || CATEGORY[k] === 'blast' ? 'fist' : CATEGORY[k] === 'armor' ? 'armor' : 'heart', tune.board.amounts[k], () => changeAmount(k, -1), () => changeAmount(k, 1)) : el('span');
-  const row = (k, name, ...ofShare) => el('div', {className: 'trow'}, [chip(k), el('span', {className: 'tname', textContent: name}), amount(k), ofShare.length ? share(...ofShare) : el('span')]);   // an apple has no share: only a Sprout leaves one
+  const amount = k => k in AMOUNTS ? stepper(k === 'gold' ? 'gold' : k === 'poison' || CATEGORY[k] === 'blast' ? 'fist' : CATEGORY[k] === 'armor' ? 'armor' : 'heart', tune.board.amounts[k], () => changeAmount(k, -1), () => changeAmount(k, 1)) : null;
+  const row = (k, name, ...ofShare) => el('div', {className: 'trow'}, [chip(k), el('span', {className: 'tname' + (amount(k) ? '' : ' wide'), textContent: name}), amount(k), ofShare.length ? share(...ofShare) : el('span')].filter(Boolean));   // an apple has no share: only a Sprout leaves one
   const rows = el('div', {className: 'rows'});
   const first = el('div', {className: 'group', style: '--n: 1; --cat: ' + COLOR.monster}, [row(MONSTER, 'At the start', String(tune.board.start), () => changeStart(-1), () => changeStart(1))]);
   rows.append(first);

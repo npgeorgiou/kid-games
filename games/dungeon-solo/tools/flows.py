@@ -301,7 +301,7 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
         q.set_viewport_size({'width': w, 'height': h})
         for k in range(len(levels) - 1):
             q.locator('#levels button').nth(k).click()
-            cut += [(w, t) for t in q.evaluate("[...document.querySelectorAll('#units, .unit .nm, .tname, #heroPanel, #boardPanel, #unitPanel')].filter(e => e.scrollWidth > e.clientWidth || [...e.children].some(c => c.getBoundingClientRect().right > e.getBoundingClientRect().right + 1)).map(e => e.id || e.textContent)")]
+            cut += [(w, t) for t in q.evaluate("[...document.querySelectorAll('#units, .unit .nm, .tname, #heroPanel, #boardPanel, #unitPanel')].filter(e => e.scrollWidth > e.clientWidth || e.id === 'boardPanel' && e.scrollHeight > e.clientHeight || [...e.children].some(c => c.getBoundingClientRect().right > e.getBoundingClientRect().right + 1)).map(e => e.id || e.textContent)")]
     q.set_viewport_size(SCREEN)
     for kind, pip, what in (('keg', 'fist', 'Powder keg'), ('heal', 'heart', 'Healing'), ('gold', 'gold', 'Gold')):   # the player sets what a tile does: it shows on the board and in its words, and the game uses it
         put = lambda: q.evaluate("k => { E.scene('legion', 'rest,' + cfg.pool[0] + ':9,rest,rest,hero,' + k + ',rest,rest,' + cfg.pool[0] + ':9', cfg, {life: 1}); drawAll(null); }", kind)
