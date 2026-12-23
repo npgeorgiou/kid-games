@@ -311,6 +311,13 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     report(shares == ['33%'] * 3, 'reset family', str(shares))
     q.locator('#heroes button', has_text='Menders').click(); hero = q.locator('#heroPanel h3 span').inner_text()
     report(hero == 'Menders' and q.locator('.slot svg').count() == 2 and q.locator('.slot').count() == 5, 'hero changes mid-game; 5 item slots, 2 filled', hero)
+    scene = lambda who: (q.evaluate("who => { E.scene(who, 'keg,' + cfg.pool[0] + ',bolt,poison,hero,dynamite,gold,heal,rest', cfg, {life: 2, armor: 3}); drawAll(null); }", who), q.evaluate("[...document.querySelectorAll('.tile')].map(t => ({fists: t.querySelectorAll('.pips [data-pip=fist]').length, hearts: t.querySelectorAll('svg[data-pip=heart]').length, armor: t.querySelectorAll('svg[data-pip=armor]').length, emptyHearts: t.querySelectorAll('.slot-empty[data-pip=heart]').length, emptyArmor: t.querySelectorAll('.slot-empty[data-pip=armor]').length, can: t.classList.contains('can')}))"))[1]
+    q.wait_for_function('() => !busy')   # the last tap's events have played
+    s = scene('legion')
+    report([s[k]['fists'] for k in (0, 2, 3, 5, 6, 8)] == [3, 3, 1, 3, 0, 0], 'tiles that do damage show it in fists', str(s))
+    report([s[4][k] for k in ('hearts', 'emptyHearts', 'armor', 'emptyArmor')] == [2, 8, 3, 7], 'the hero has 10 slots of each, the filled ones with the icon', str(s[4]))
+    report([k for k in range(9) if s[k]['can']] == [1, 3, 5, 7], 'the tiles he can step to are marked', str([k['can'] for k in s]))
+    report(scene('arcanists')[0]['fists'] == 6 and scene('bastion')[4]['emptyHearts'] == 0, 'Arcanists tiles hit twice; Bastion holds 2 hearts')
     q.locator('#exportBtn').click(); text = q.locator('#export').input_value()
     report(text.count('"life"') >= 49 and '"ghoul":{"life":3' in text, 'export holds every unit and hero', text[:80])
     q.close()

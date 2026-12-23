@@ -125,12 +125,13 @@ function wound(n, opts) {
   return removed + hearts;
 }
 const direct = n => { if (!(n > 0 && S.state === 'play')) return 0; const lost = wound(n); log('hurtHero', {n: lost}); return lost; };   // a price or an effect on the hero: armor first, no monster's hit
+const capOf = stat => stat === 'life' && S.who === 'bastion' && passiveOn() ? 2 : CAP;   // the most hearts or armor the hero can hold
 function gain(stat, amount) {
   if (stat === 'gold') { S.gold += amount; if (amount > 0) log('gain', {stat, n: amount}); for (const i of owners('pilgrim')) for (let r = 0; r < reps(i); r++) wounded().forEach(j => healM(j, N(i, 1))); return amount; }
   if (stat === 'life' && S.noHeal > 0) return 0;
   if (stat === 'armor') amount = Math.max(0, amount - (amount > 0 ? owners('frail').length : 0));
   if (stat === 'armor' && S.noArm > 0) return 0;
-  const cap = stat === 'life' && S.who === 'bastion' && passiveOn() ? 2 : CAP, n = Math.max(0, Math.min(cap, S[stat] + amount) - S[stat]); S[stat] += n; if (n > 0) log('gain', {stat, n}); if (n > 0 && (stat === 'life' || stat === 'armor')) for (const j of monsters()) hook(j, 'gain', j, stat, n);
+  const n = Math.max(0, Math.min(capOf(stat), S[stat] + amount) - S[stat]); S[stat] += n; if (n > 0) log('gain', {stat, n}); if (n > 0 && (stat === 'life' || stat === 'armor')) for (const j of monsters()) hook(j, 'gain', j, stat, n);
   if (stat === 'life' && S.who === 'bastion' && passiveOn()) S.armor += Math.max(0, Math.min(CAP, S.armor + amount * 2) - S.armor);
   if (stat === 'life' && n) for (const i of owners('shared_meal')) for (let r = 0; r < reps(i); r++) healM(i, n);
   return n;
@@ -313,7 +314,7 @@ function effect(c, t, at) {
     gain('gold', Math.max(0, g + (t.g || 0)));   // t.g: gold a Hoarder added to this tile if (S.who === 'frostborn' && passiveOn()) gain('life', 1);
   }
   else if (t.kind === 'shrine') { if (!has('drought')) S.used = false; }
-  else if (t.kind === 'poison') { if (S.who === 'menders' && passiveOn()) gain('life', POISON); else { wound1(POISON + owners('fumes').length); } }
+  else if (t.kind === 'poison') { if (S.who === 'menders' && passiveOn()) gain('life', POISON); else wound1(damageOf('poison')); }
 }
 function wound1(n) { S.life = Math.max(0, S.life - n); S.taken += n; S.lifeLost += n; if (!S.life) S.state = 'lost'; log('hurtHero', {n}); }   // the page's poison takes hearts, not armor
 function reach(kind, at, dir) {
@@ -325,6 +326,9 @@ function reach(kind, at, dir) {
   if (kind === 'bolt') for (const h of out) out.push(...near(h.at).filter(j => j !== at && isMonster(j) && !out.some(o => o.at === j)).map(j => ({at: j, from: h.at})));
   return out;
 }
+const uses = () => S.who === 'arcanists' && passiveOn() ? 2 : 1;   // how many times a tile that hits monsters works
+// the damage a tile does when stepped on: to each monster it hits, or for poison to the hero; 0 if it does none
+const damageOf = kind => kind in BLASTS ? BLASTS[kind] * uses() : kind === 'poison' && !(S.who === 'menders' && passiveOn()) ? POISON + owners('fumes').length : 0;
 function blast(c, kind, at, dir) {
   log('blast', {kind, at, dir});
   if (kind === 'fire' || kind === 'knife') {                                                                            // Backlash: each fireball or knife costs 1 heart; Siphon: it heals the monsters touching it
@@ -332,7 +336,7 @@ function blast(c, kind, at, dir) {
     for (const s of owners('siphon')) for (let r = 0; r < reps(s); r++) near(s).filter(isMonster).forEach(j => healM(j, N(s, 2)));
   }
   if (monsters().some(o => near(o).includes(at) && hook(o, 'jam', o, at, kind))) { direct(1); return; }   // a tool turned against the hero
-  for (let r = 0; r < (S.who === 'arcanists' && passiveOn() ? 2 : 1); r++) hurt(c, reach(kind, at, dir), BLASTS[kind], 'tool');
+  for (let r = 0; r < uses(); r++) hurt(c, reach(kind, at, dir), BLASTS[kind], 'tool');
   for (const o of monsters()) if (hook(o, 'backfire', o)) direct(BLASTS[kind]);   // Saboteur: the tool hurts the hero too
 }
 
@@ -530,5 +534,5 @@ function play(who, seed, config, depth = 2) {
 }
 const api = module.exports = {HEROES, start, scene, step, press, fire, targets, near, play, options, pick, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
 
-Object.assign(api, {snap, emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), settle, wound1, ODDS, SUPPLIES, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
+Object.assign(api, {snap, emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), settle, wound1, ODDS, SUPPLIES, capOf, damageOf, unit: kind => body(kind), put, tick, fists, passiveOn, activeOn, S: () => S, owners, touching, direct, swapHero, strike, healM, kill, harm, gain, wound, corner, edge, middle, ROWS, COLS, has, wounded, hook, X: () => X});
 X = require('./ideas.js')(api);
