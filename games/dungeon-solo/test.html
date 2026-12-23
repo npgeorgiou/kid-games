@@ -55,9 +55,10 @@
   .trow { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 24px; }
   .trow .tname { flex: 1; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .share { display: flex; align-items: center; gap: 4px; white-space: nowrap; } .share button { padding: 2px 10px; } .share b { min-width: 48px; text-align: center; font-size: 15px; }
-  .unit { display: grid; grid-template-columns: auto minmax(70px, 1fr) auto auto auto; gap: 12px; align-items: center; border-top: 1px solid #333; min-height: 0; }
+  .unit { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 10px; align-items: center; border-top: 2px solid #4a5060; min-height: 0; }
+  .unit .stepper { gap: 3px; border-left: 2px solid #4a5060; padding-left: 10px; } .unit .stepper b { min-width: 24px; } .unit .stepper button { padding: 2px 8px; }
   .unit .ic svg { width: var(--icon, 32px); height: var(--icon, 32px); color: #ff9a8a; }
-  .unit .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .unit .nm { font-weight: 700; line-height: 1.15; }
   .chip { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex: none; }
   .chip svg { width: 20px; height: 20px; color: var(--ink); }
   .stepper { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -1535,7 +1536,7 @@ function drawUnits() {
       el('span', {className: 'stepper'}, [el('button', {textContent: '−', onclick: () => changeUnit(k, 'share', -STEP)}), el('b', {textContent: Math.round(u.share) + '%'}), el('button', {textContent: '+', onclick: () => changeUnit(k, 'share', STEP)})])]));
   }
 }
-function sizeRows() { const u = document.getElementById('units'), n = Math.max(1, u.children.length); u.style.setProperty('--icon', Math.round(Math.max(24, Math.min(64, u.clientHeight / n * 0.6))) + 'px'); }
+function sizeRows() { const u = document.getElementById('units'), n = Math.max(1, u.children.length); u.style.setProperty('--icon', Math.round(Math.max(24, Math.min(48, u.clientHeight / n * 0.6))) + 'px'); }
 function drawAll(flip) {
   const S = E.state(); aiming = S.aim || S.rampage; can = S.state !== 'play' ? [] : aiming ? E.targets() : E.near(S.hero).filter(E.legal);
   drawTop(); layout(); drawBoard(S, flip); drawHero(); drawBoardPanel(); drawUnits(); sizeRows();

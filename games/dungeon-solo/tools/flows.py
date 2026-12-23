@@ -296,6 +296,14 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     q.goto((GAME.parent / 'test.html').as_uri())
     levels = q.locator('#levels button').all_inner_texts()
     report(levels[0] == '1 Collision' and levels[9] == '10 Menders', 'levels from easiest to hardest', str(levels[:10]))
+    cut = []   # nothing in the panels runs past its panel, at any screen size, for any family; and every name is whole
+    for w, h in ((1366, 768), (1536, 730), (1707, 860), (1920, 980)):
+        q.set_viewport_size({'width': w, 'height': h})
+        for k in range(len(levels) - 1):
+            q.locator('#levels button').nth(k).click()
+            cut += [(w, t) for t in q.evaluate("[...document.querySelectorAll('#units, .unit .nm, .tname, #heroPanel, #boardPanel, #unitPanel')].filter(e => e.scrollWidth > e.clientWidth || [...e.children].some(c => c.getBoundingClientRect().right > e.getBoundingClientRect().right + 1)).map(e => e.id || e.textContent)")]
+    q.set_viewport_size(SCREEN)
+    report(not cut, 'nothing in the panels is cut off', str(cut[:8]))
     q.locator('#levels button', has_text='Rotborn').click()
     box = q.locator('#board').bounding_box()
     report(box['y'] + box['height'] <= SCREEN['height'], 'the board fits the screen', str(box))
