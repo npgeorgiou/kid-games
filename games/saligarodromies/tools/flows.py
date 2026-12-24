@@ -47,24 +47,34 @@ def wanted(level):   # tile pictures and obstacles of level 0..7 (levels 6 to 8,
     pictures = {{'bird': 'strawberry', 'stream': 'leaf', 'gap': 'stick', 'frog': 'worm'}[k] for k in kinds} if level < 5 else {'leaf', 'stick', 'strawberry', 'worm'}
     return [sorted(pictures), kinds]
 
+DOTS = {2: 2, 3: 3, 4: 5, 5: 7, 6: 9}   # the owner's rule: how many dots a line of so many tiles is worth; from the 4th tile on each gives 2
 def f_lines(q):
-    """Every tile moves the snail one step; a whole row turns into gems in place; a gem joins any line; a line can be
+    """A line moves the snail by the dots of its length (DOTS); a whole row turns into gems in place; a gem joins any line; a line can be
     drawn while tiles still fall."""
     global N
     q.add_init_script(SEED); start_two_players(q, '#%d' % ROW_SEED)
-    N, per = q.evaluate("()=>[N, spotsFor([[0,0]], game.boards[0].grid)]")
+    N = q.evaluate("()=>N")
     row = whole_row(grid(q))
     draw(q, row); settled(q)
     g = grid(q); s = q.evaluate("()=>game.snails[0].steps")
-    report('f_lines', s == per * N, 'a whole row moves the snail one step per tile', s)
+    report('f_lines', s == DOTS[N], 'a whole row of %d moves the snail %d dots' % (N, DOTS[N]), s)
     report('f_lines', all(g[r][c][3] for r, c in row), 'the whole row turned into gems in place', [g[r][c][3] for r, c in row])
-    r, c = row[0]; other = (r - 1, c) if r else (r + 1, c)
-    draw(q, [(r, c), other])   # a gem and any tile beside it
+    r, c = row[-1]; other = (r - 1, c) if r else (r + 1, c)
+    draw(q, row + [other])   # the five gems and any tile beside the last: a line of 6
     falling = q.evaluate("()=>{const n=performance.now();return game.boards[0].grid.some(r=>r.some(t=>fallLeft(t,n)>0))}")
     line = find_line(grid(q), 2)
     draw(q, line); settled(q)
-    s = q.evaluate("()=>game.snails[0].steps"); want = per * (N + 2 + len(line))
-    report('f_lines', falling and s == want, 'a gem joins any tile; a line drawn while tiles fall counts too: %d steps in all' % want, {'falling': falling, 'steps': s})
+    s = q.evaluate("()=>game.snails[0].steps"); want = DOTS[N] + DOTS[N + 1] + DOTS[2]
+    report('f_lines', falling and s == want, 'gems join any tile, in a line of 6; a line drawn while tiles fall counts too: %d steps in all' % want, {'falling': falling, 'steps': s})
+    has_colour = lambda line: any(not g[r][c][3] for r, c in line)   # a line of gems only shares both and counts double
+    for n in (3, 4):
+        while True:   # pairs low on the board change the tiles above them until it has a line of n
+            g = grid(q); line = find_line(g, n, has_colour)
+            if line: break
+            draw(q, next(pair for low in range(N - 1, -1, -1) if (pair := find_line(g, 2, lambda line: has_colour(line) and max(r for r, c in line) >= low)))); settled(q)
+        before = q.evaluate("()=>game.snails[0].steps"); draw(q, line); settled(q)
+        moved = q.evaluate("()=>game.snails[0].steps") - before
+        report('f_lines', moved == DOTS[n], 'a line of %d moves the snail %d dots' % (n, DOTS[n]), moved)
 
 def f_falling(q):
     """Drawing a new line while tiles are dropping does not stop them: not the finger going down, not the line's release."""

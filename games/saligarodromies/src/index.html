@@ -34,7 +34,7 @@
    Model (design.md, Core mechanics):
    1. Board: 5x5 tiles, each a colour and a picture, or a gem that matches anything. A line goes through edge-touching
       landed tiles that share the line's colour or picture (gems join any line).
-   2. Release with 2+ tiles: every tile moves the snail 1 spot at once (2 when all share both colour and picture). The tiles pop and fizz away in glimmering particles, the ones
+   2. Release with 2+ tiles: the snail moves at once: 1 spot a tile, 2 from the 4th on, twice that when all share both colour and picture. The tiles pop and fizz away in glimmering particles, the ones
       above fall, new ones fall in from the top (standard match-3 gravity refill). Tiles of a whole row or column in the
       line dissolve like any and leave a gem in their place (a gem used in a line just dissolves).
    3. Race: the first snail to reach the end of the path (STEPS) wins. A line sharing a picture also collects that
@@ -48,7 +48,7 @@
 
 // SECTION: SETTINGS -- numbers from design.md
 const N = 5, KINDS = 4, MIN_LINE = 2;
-const TILES = 22, SPOTS = 5, STEPS = TILES * SPOTS - 1;   // each lane is TILES tiles with SPOTS spots on every one; a snail starts on the first spot, wins on the last
+const TILES = 22, SPOTS = 6, STEPS = TILES * SPOTS - 1;   // each lane is TILES tiles with SPOTS spots on every one; a snail starts on the first spot, wins on the last
 const RESOURCES = ['leaf', 'worm', 'strawberry', 'stick'];   // each tile picture is a resource (owner)
 const RESOURCE_COLOURS = ['#4f9a3a', '#d27088', '#d64545', '#8a5a2b'];   // each resource drawn in its own colour, so what is wanted reads at a glance
 const BIRD_SIZE = 2.3;   // the bird picture's side, in snail sizes
@@ -59,8 +59,8 @@ const FLY_MS = 900;   // the snails travel from the track to the podium in this 
 const OUTLINE = 4;   // the width in pixels of the outline of a snail's hidden part
 const LIGHT_MS = 1000, READY_MS = 5 * LIGHT_MS;   // the start lights (owner): empty a second, a dot fills each second, the three green dots stay a second with a bell, then the race
 const MARK_SIZE = 0.30, MARK_PITCH = 0.325;   // one size for every ticket mark in every level (owner); the obstacles stand where the tallest stack fits under the top of the screen
-const NITRO = 30;   // the spots a nitro sends the snail at once (owner)
-const NITRO_MS = 450, FLAME = 6;   // how long the nitro dash takes; how many spots of track its flame reaches back
+const NITRO = 6 * SPOTS;   // the spots a nitro sends the snail at once (owner)
+const NITRO_MS = 450, FLAME = 1.2 * SPOTS;   // how long the nitro dash takes; how many spots of track its flame reaches back
 const WANTED = { bird: 'strawberry', stream: 'leaf', gap: 'stick', frog: 'worm' };   // what each obstacle takes (owner)
 const onTile = kind => kind === 'stream' || kind === 'gap';   // the obstacle is the tile itself: water, or ground that is missing
 // each level's obstacles: [what, the tile of the lane it stands on (the same for both lanes), how many of its resource it
@@ -87,7 +87,7 @@ let level = LEVELS[0];   // the level being played
 const HOE = { on: false, at: 64, up: 2600, down: 1800, warn: 500 };   // the gardener's hoe rises and drops across both lanes (owner: something that falls and lifts)
 // the chasing chicken: it sets off from one tile before the start this long after go, then follows the track at this many
 // spots a second, the middle computer's pace (a line of up to 4 every 4.5 s); placeholders, owner to set
-const CHASE = { wait: 5000, pace: 1.25 };   // the chicken: the same speed on every level (owner), spots a second
+const CHASE = { wait: 5000, pace: 1.5 };   // the chicken: the same speed on every level (owner), spots a second
 const PAY_MS = 700;       // what a picture line collects takes this long to fly to the marks
 const COMPUTER = { slow: { every: 6000, longest: 6 }, middle: { every: 4500, longest: 6 }, fast: { every: 3000, longest: 6 } };   // they play the same way and differ only in speed (owner)
 const SPEEDRUN_RATE = 60;   // speedrun (the tests only): the computer plays both snails and the whole game runs this many times faster
@@ -448,8 +448,9 @@ function dropTiles(board, now, delay) {
     for (let k = 0; r >= 0; r--, k++) { const t = randomTile(); t.fall = r + 1 + k - top; t.fallStart = now + wait; board.grid[r][c] = t; }
   }
 }
-function spotsFor(line, grid) {   // 1 spot a tile; twice that when its tiles share both the colour and the picture (owner; a gem is anything, so it matches both)
-  return line.length * (sharedKinds(line, grid).length === 2 ? 2 : 1);
+const lengthSpots = n => n + Math.max(0, n - 3);   // 1 spot a tile, 2 from the 4th on (owner): 2:2, 3:3, 4:5, 5:7, 6:9, 7:11
+function spotsFor(line, grid) {   // the spots of its length; twice that when its tiles share both the colour and the picture (owner; a gem is anything, so it matches both)
+  return lengthSpots(line.length) * (sharedKinds(line, grid).length === 2 ? 2 : 1);
 }
 function releaseLine(p, now) {
   const board = game.boards[p];
