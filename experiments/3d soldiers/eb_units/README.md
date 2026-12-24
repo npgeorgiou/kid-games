@@ -10,15 +10,18 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 5. Then: vary the mesh per unit type (weapons, shield, helmet as separate objects bone-parented to the skeleton), export for the game.
 
 ## Weapons and armour from the mod
-1. `tools/make_model_packs.py` picks the foot-unit models of the game's cultures from the mod's `Data` folder and writes one IWTE task per model. The result is `output/unit models to import.zip`.
-2. On the PC: unzip to the Desktop, then run `<Culture>_list.txt` or `all_models_list.txt` in IWTE. Each model becomes `to_extract/<Culture>/<model>.glb`.
-3. Weapons and shields are separate objects in every model; most helmets are part of the body mesh and have to be cut off it.
-4. `units.txt` in each culture folder says which units and mod factions use each model.
-- 111 models: Hellenic 26, Celtic 26, Eastern 16, Germanic 13, Iberian 11, Carthaginian 10, Thracian 9.
-- The mod is the first Europa Barbarorum: it has no Areuakoi, Boii, Bosphoran, Lugiones or Pergamon faction; Casse stands for the Pritanoi.
+`tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE) and adds 598 accessories to the user's Blender file.
+1. Set `ACC_MODELS` (the unzipped models), `ACC_BLEND` (his file), `ACC_WORK` (a scratch folder); run `1_measure.py` to `4_build.py` in order with Python + bpy. The new file is `units.blend` in the scratch folder.
+2. Each type is scaled, turned and seated like his own object of that type (numbers `T_*` in `2_pieces.py`); worn pieces are warped slice by slice from the EB body to his (`ZE`, `ZB`, `SX`, `YB`, `YF`).
+3. Every new object is hidden, attached to one bone, named "<type> <culture> NN", and lists its cultures and source models in its custom properties.
+- Weapons are in his collection of the unit type; helmets, shoulder armour, body armour, belts, straps, scabbards, quivers, cloaks, skirts, greaves, torcs, hair and beards, standards have their own collections.
+- Many shields, axe heads and feathers are flat cards in the mod: their outline was in the texture's transparency.
+- Boots, arm rings and sleeves are left out: the base body has no feet or arms.
+- No cavalry, no slingers.
 
 ## Game cultures
-Hellenic, Celtic, Thracian, Eastern, Germanic, Iberian, Carthaginian. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
+Hellenic, Celtic, Thracian, Eastern, Germanic, Iberian, Carthaginian, Italic. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
+Factions: Makedonia, Epeiros, Koinon Hellenon, Arche Seleukeia, Ptolemaioi, Arverni, Pritanoi, Getai, Pontos, Hayasdan, Sweboz, Lusotannan, Carthage, Rome.
 
 ## Unit types
 | Unit | Skeleton type | Override folder |
@@ -45,10 +48,10 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 ## Files
 - `source/` -- the uploaded originals: `chosen_EB_animations.zip`, `descr_skeleton.txt`, `_MODEL.cas` (the human mesh taken from a pikeman), `_SKELETON` (its skeleton), two IWTE task files that IWTE wrote for one clip (`iwte_cas_to_extract_task_example.txt`, `iwte_extract_to_cas_task_example.txt`).
 - `tools/make_unit_packs.py` -- builds the packs; usage in its header.
-- `tools/make_model_packs.py` -- builds the model pack; usage in its header.
-- `output/unit models to import.zip` -- the finished model pack, paths set for `c:/users/w34088/desktop/unit models to import`.
+- `tools/accessories/` -- cuts the weapons and armour out of the mod's models into the Blender file.
+- `source/foot_unit_models.zip` -- the mod's 147 foot-unit models.
 - `output/units animations to import.zip` -- the finished packs (8 unit folders, 624 task files, 8 unit lists, `all_units_list.txt`, `_MODEL.cas`, `_SKELETON`), paths set for `c:/users/w34088/desktop/units animations to import`.
-- `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed. `blender/units.blend` -- an older copy of the user's file, before the animations of all 8 types were added. The current one (96 MB) is on his PC; ask him to attach it. It holds BASE BODY.001 (298 triangles), one 16-bone Armature with an NLA track per unit type, weapons, shields and armour in one collection per unit type, each object parented to its bone, a second "base armature", and 3072 unused actions.
+- `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed. `blender/units.blend` -- an older copy of the user's file, before the animations of all 8 types were added. The current one (98 MB) is on his PC; ask him to attach it. It holds BASE BODY.001 (298 triangles), one 16-bone Armature with an NLA track per unit type, weapons, shields and armour in one collection per unit type, each object parented to its bone, a second "base armature", and 3072 unused actions.
 - `blender/reweight_legs.py`, `blender/remove_pelvis_lift.py` -- the two fixes as scripts. `blender/import_animations.py` -- the NLA import script; set `ANIM_FOLDER` first.
 - `docs/animation-files.md` -- how the mod's files and `descr_skeleton.txt` work, prefix meanings, family overrides, how clips were chosen.
 - `docs/iwte.md` -- IWTE facts and task-file format.
@@ -62,15 +65,13 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-All 8 types' animations are in the user's current Blender file. The user's next step is running `all_models_list.txt` in IWTE.
+The user's current Blender file has all animations of 7 unit types and 598 new accessories, checked in the animations next to his own ones; he has not reviewed them yet.
 
 ## Open
-- Final faction list for 272 BC: the user is choosing.
-- `ShoulderPads.001` in the user's current Blender file is not attached to a bone.
+- Which accessories to keep, resize or drop: the user's review.
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
 
 ## Task list
-- Take weapons, shields, helmets and armour from the model glb files into `units.blend`, placed like the objects already there.
 - Unit maker screen: choose the animation type and the allowed objects; 5 to 10 animated soldiers get them at random.
-- Own textures per faction, with faction colours.
+- Own textures per faction, with faction colours and transparent edges for the flat shields, axe heads and feathers.

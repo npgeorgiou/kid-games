@@ -1,0 +1,39 @@
+"""Step 4: adds the pieces to a copy of the user's Blender file, hidden, each attached to its bone."""
+import os,bpy,pickle,collections,sys,json,numpy as np
+from mathutils import Matrix
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+bpy.ops.wm.open_mainfile(filepath=os.environ['ACC_BLEND'],use_scripts=False)
+print(bpy.app.version_string,bpy.data.version)
+FLIP=True;FS=sorted(os.listdir(os.environ['ACC_MODELS']+'/'))
+O=pickle.load(open(os.environ['ACC_WORK']+'/out2.pkl','rb'))
+arm=bpy.data.objects['Armature'];base=bpy.data.collections['base unit']
+before={o.name:(o.parent_bone,[tuple(r) for r in o.matrix_basis]) for o in bpy.data.objects}
+n=collections.Counter();vl=bpy.context.view_layer;new=[]
+def coll(name):
+    c=bpy.data.collections.get(name)
+    if not c: c=bpy.data.collections.new(name);base.children.link(c)
+    return c
+def mat(t):
+    m=bpy.data.materials.get(t) or bpy.data.materials.new(t);return m
+for o in sorted(O,key=lambda o:(o['cat'],o['cult'][0])):
+    cat,cu=o['cat'],o['cult'][0]
+    k=cat.split(' left')[0].split(' right')[0]
+    n[cat,cu]+=1
+    nm=f"{cat} {cu} {n[cat,cu]:02d}"
+    F=[tuple(int(x) for x in f[::-1]) for f in o['F'] if len(set(map(int,f)))==3]
+    me=bpy.data.meshes.new(nm);me.from_pydata([tuple(map(float,p)) for p in o['P']],[],F)
+    uv=me.uv_layers.new(name='UVMap')
+    for l in me.loops: u,v=o['uv'][l.vertex_index];uv.data[l.index].uv=(float(u),float(1-v) if FLIP else float(v))
+    me.materials.append(mat(o['tex']));me.validate();me.update()
+    ob=bpy.data.objects.new(nm,me);coll(o['coll']).objects.link(ob)
+    b=arm.data.bones[o['bone']];ob.vertex_groups.new(name=o['bone']).add(list(range(len(me.vertices))),1.0,'REPLACE')
+    ob.parent=arm;ob.parent_type='BONE';ob.parent_bone=o['bone']
+    ob.matrix_parent_inverse=(b.matrix_local@Matrix.Translation((0,b.length,0))).inverted()
+    ob['cultures']=', '.join(o['cult']);ob['eb_models']=', '.join(FS[i][:-4] for i in o['src'])
+    new.append(ob)
+vl.update()
+for ob in new: ob.hide_set(True);ob.hide_render=True
+for k,v in before.items():
+    o=bpy.data.objects[k];assert (o.parent_bone,[tuple(r) for r in o.matrix_basis])==v
+print('added',len(new),'to',len({c.name for o in new for c in o.users_collection}),'collections; actions',len(bpy.data.actions),'objects',len(bpy.data.objects))
+bpy.ops.wm.save_as_mainfile(filepath=os.environ['ACC_WORK']+'/units.blend',compress=True)
