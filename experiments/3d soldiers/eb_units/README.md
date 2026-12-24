@@ -10,14 +10,14 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 5. Then: vary the mesh per unit type (weapons, shield, helmet as separate objects bone-parented to the skeleton), export for the game.
 
 ## Weapons and armour from the mod
-`tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE) and adds 598 accessories to the user's Blender file.
-1. Set `ACC_MODELS` (the unzipped models), `ACC_BLEND` (his file), `ACC_WORK` (a scratch folder); run `1_measure.py` to `4_build.py` in order with Python + bpy. The new file is `units.blend` in the scratch folder.
-2. Each type is scaled, turned and seated like his own object of that type (numbers `T_*` in `2_pieces.py`); worn pieces are warped slice by slice from the EB body to his (`ZE`, `ZB`, `SX`, `YB`, `YF`).
-3. Every new object is hidden, attached to one bone, named "<type> <culture> NN", and lists its cultures and source models in its custom properties.
-- Weapons are in his collection of the unit type; helmets, shoulder armour, body armour, belts, straps, scabbards, quivers, cloaks, skirts, greaves, torcs, hair and beards, standards have their own collections.
+`tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE, the mod's high-detail versions) and adds 287 accessories to the user's Blender file.
+1. Set `ACC_MODELS` (the unzipped models), `ACC_BLEND` (his file, without the accessories), `ACC_WORK` (a scratch folder); run `1_measure`, `2_worn`, `2b_fit`, `3_held`, `4_helmets`, `5_build` with Python + bpy. The new file is `units.blend` in the scratch folder.
+2. Every weapon and shield is lined up one by one with his own object of the same kind: direction, roll, grip, centre, size.
+3. Only the most distinct shapes per culture are kept (`LIMIT` in `3_held.py`); "common" in a name means three or more cultures share it, listed in the object's custom properties.
+4. Helmets are the mod's heads uncut, face included, only scaled evenly; the user cuts them himself.
+5. Every new object is hidden and attached to one bone.
 - Many shields, axe heads and feathers are flat cards in the mod: their outline was in the texture's transparency.
-- Boots, arm rings and sleeves are left out: the base body has no feet or arms.
-- No cavalry, no slingers.
+- The user does not want: facial hair, belts, cloaks, torcs, body armour, greaves, skirts, straps, cavalry, slingers.
 
 ## Game cultures
 Hellenic, Celtic, Thracian, Eastern, Germanic, Iberian, Carthaginian, Italic. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
@@ -51,7 +51,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `tools/accessories/` -- cuts the weapons and armour out of the mod's models into the Blender file.
 - `source/foot_unit_models.zip` -- the mod's 147 foot-unit models.
 - `output/units animations to import.zip` -- the finished packs (8 unit folders, 624 task files, 8 unit lists, `all_units_list.txt`, `_MODEL.cas`, `_SKELETON`), paths set for `c:/users/w34088/desktop/units animations to import`.
-- `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed. `blender/units.blend` -- an older copy of the user's file, before the animations of all 8 types were added. The current one (98 MB) is on his PC; ask him to attach it. It holds BASE BODY.001 (298 triangles), one 16-bone Armature with an NLA track per unit type, weapons, shields and armour in one collection per unit type, each object parented to its bone, a second "base armature", and 3072 unused actions.
+- `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed. `blender/units.blend` -- an older copy of the user's file, before the animations of all 8 types were added. The current one (97 MB) is on his PC; ask him to attach it. It holds BASE BODY.001 (298 triangles), one 16-bone Armature with an NLA track per unit type, weapons, shields and armour in one collection per unit type, each object parented to its bone, a second "base armature", and 3072 unused actions.
 - `blender/reweight_legs.py`, `blender/remove_pelvis_lift.py` -- the two fixes as scripts. `blender/import_animations.py` -- the NLA import script; set `ANIM_FOLDER` first.
 - `docs/animation-files.md` -- how the mod's files and `descr_skeleton.txt` work, prefix meanings, family overrides, how clips were chosen.
 - `docs/iwte.md` -- IWTE facts and task-file format.
@@ -65,10 +65,10 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-The user's current Blender file has all animations of 7 unit types and 598 new accessories, checked in the animations next to his own ones; he has not reviewed them yet.
+The user's current Blender file has all animations of 7 unit types and 287 new accessories, checked in the animations next to his own ones; he approved the quivers, scabbards, shoulder armour and standards, and has not reviewed the new weapons, shields and helmets.
 
 ## Open
-- Which accessories to keep, resize or drop: the user's review.
+- The user's review of the weapons and shields; he cuts the helmets out of the heads himself.
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
 

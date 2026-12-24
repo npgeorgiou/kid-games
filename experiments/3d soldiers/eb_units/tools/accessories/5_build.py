@@ -1,14 +1,18 @@
-"""Step 4: adds the pieces to a copy of the user's Blender file, hidden, each attached to its bone."""
-import os,bpy,pickle,collections,sys,json,numpy as np
+"""Step 5: adds the pieces to a copy of the user's Blender file, hidden, each attached to its bone."""
+import os
+import bpy,pickle,collections,sys,json,numpy as np
 from mathutils import Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 bpy.ops.wm.open_mainfile(filepath=os.environ['ACC_BLEND'],use_scripts=False)
 print(bpy.app.version_string,bpy.data.version)
 FLIP=True;FS=sorted(os.listdir(os.environ['ACC_MODELS']+'/'))
-O=pickle.load(open(os.environ['ACC_WORK']+'/out2.pkl','rb'))
+O=[o for f in('worn_fit','held','heads') for o in pickle.load(open(os.environ['ACC_WORK']+'/'+f+'.pkl','rb'))]
+for o in O:
+    if o.get('kind')=='swordC': o['cat']='curved sword'
 arm=bpy.data.objects['Armature'];base=bpy.data.collections['base unit']
 before={o.name:(o.parent_bone,[tuple(r) for r in o.matrix_basis]) for o in bpy.data.objects}
 n=collections.Counter();vl=bpy.context.view_layer;new=[]
+cat_std=lambda o:o['cat']=='standard'
 def coll(name):
     c=bpy.data.collections.get(name)
     if not c: c=bpy.data.collections.new(name);base.children.link(c)
@@ -16,7 +20,7 @@ def coll(name):
 def mat(t):
     m=bpy.data.materials.get(t) or bpy.data.materials.new(t);return m
 for o in sorted(O,key=lambda o:(o['cat'],o['cult'][0])):
-    cat,cu=o['cat'],o['cult'][0]
+    cat,cu=o['cat'],o['cult'][0] if len(o['cult'])<3 or 'mode' in o or cat_std(o) else 'common'
     k=cat.split(' left')[0].split(' right')[0]
     n[cat,cu]+=1
     nm=f"{cat} {cu} {n[cat,cu]:02d}"

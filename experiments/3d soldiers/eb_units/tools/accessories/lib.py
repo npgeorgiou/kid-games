@@ -27,3 +27,8 @@ def dedupe(hs,tol=.035,rel=.05):
         if dup: dup['src'].append(h['i'])
         else: h['sg']=(n,d);h['src']=[h['i']];keep.append(h)
     return keep
+def cult(i):
+    """Culture of model number i; None = one the game does not have."""
+    f=FS[i][2:]
+    for a,b in(('officer_carthaginian','carthaginian'),('officer_celtic','celtic'),('officer_dracones','thracian'),('officer_hellenic','hellenic'),('officer_officer_germanic','germanic'),('officer_roman','italic'),('african_infantry_ethiopioi','celtic'),('arabian_infantry_modarrain','celtic'),('african_infantry_n','carthaginian'),('african_infantry_maures','carthaginian'),('model_african','carthaginian'),('african',None),('arabian',None),('carthage','carthaginian'),('celtic','celtic'),('goidilic','celtic'),('dacian','thracian'),('eastern','eastern'),('germanic','germanic'),('hellen','hellenic'),('iberian','iberian'),('italic','italic'),('roman','italic'),('steppe',None)):
+        if f.startswith(a): return b

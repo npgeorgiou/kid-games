@@ -1,4 +1,4 @@
-"""Step 3: moves worn pieces out of the base body's skin."""
+"""Step 2b: moves worn pieces out of the base body's skin."""
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,pickle,json,numpy as np
 from mathutils import Vector;from mathutils.bvhtree import BVHTree
@@ -25,7 +25,7 @@ for a,b,c in T:
 print('samples',len(SAMP))
 O=pickle.load(open(os.environ['ACC_WORK']+'/out.pkl','rb'))
 for o in O:
-    if 'mode' not in o or o['cat']=='hair' and False: continue
+    if 'mode' not in o: continue
     P=o['P']
     if o['mode']=='stiff':
         # slide whole piece away from the body axis until the deepest point is clear
@@ -35,8 +35,7 @@ for o in O:
             q=s[m][1]-P[m];l=np.linalg.norm(q);P=P+q/l*(l+.01)*[1,1,.0]
         o['P']=P
     else:
-        gap=.014 if o['cat'] in('helmet','belt','skirt','strap') else .018 if o['cat']=='shoulder armour' else .010
-        if o['cat'] in('cloak',): gap=.03
+        gap=.018
         N=P.copy()
         for k,p in enumerate(P):
             s,q,n=sd(p)
@@ -44,7 +43,6 @@ for o in O:
                 d=(q-p) if s<0 else (p-q);l=np.linalg.norm(d);d=d/l if l>1e-5 else n
                 N[k]=q+d*gap
         o['P']=N
-        if o['cat']=='cloak' or o['cat']=='hair': continue
         P0=o['P'].copy();LIM=.05
         for it in range(10):
             g=BVHTree.FromPolygons([Vector(v) for v in o['P']],[tuple(map(int,f)) for f in o['F']]);mv=np.zeros_like(o['P']);any_=0
@@ -58,4 +56,4 @@ for o in O:
                     if np.linalg.norm(d)>np.linalg.norm(mv[v]): mv[v]=d
             if not any_: break
             t=o['P']+mv-P0;l=np.linalg.norm(t,axis=1,keepdims=True);o['P']=P0+t*np.minimum(1,LIM/np.maximum(l,1e-9))
-pickle.dump(O,open(os.environ['ACC_WORK']+'/out2.pkl','wb'))
+pickle.dump(O,open(os.environ['ACC_WORK']+'/worn_fit.pkl','wb'))
