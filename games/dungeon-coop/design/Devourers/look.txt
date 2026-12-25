@@ -734,3 +734,7 @@ pull + hit: 41
   dd2 Mother's Familiar / Web 1234>e1234: hit pull later mark ignore_defence cooldown
   dd2 Mother of Threads / Ariadne's Thread 1234>e1234: hit strong_hit many fear pull later stance
 
+$ find thorns guard --kind ability --side enemy --more
+thorns + guard: 1
+  br Cactonid Hemophyll / Wall of Spines 12>a1234: guard thorns
+
