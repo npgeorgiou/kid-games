@@ -10,7 +10,7 @@ hero H: life 29, alert 4
   C: 12 > me: next 4, soon 1
     from: br Wildlander Ripperkin / Feed the Beast
     card: Jinx (runeterra)
-    for: keeps him up and makes H.A harder
+    for: lifts the axe high, and H.A falls much harder
 enemy E1: stunner, life 13, alert 9
   A: 123 > foe 12: stun, hit 1, me next 1
     from: br Wildlander Powderclaw / Incoming!
