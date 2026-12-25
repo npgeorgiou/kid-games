@@ -63,7 +63,7 @@ Heroes and enemies come into the game only through a process that cannot be skip
 ## Open
 
 - The simulated players of `tools/campaign.js` heal to the full before the last blow, so their long fights say little about people; real standoffs come with Symeon, the Veil bearer or the Master builder against the Hospitallers, Stoicheia and Paulicians.
-- Lamia's new family and the new master builder wait for the owner's yes: `design/Devourers/sheet.md`.
+- The other 11 families: a hit that does more on whoever is held, weakened or slowed has almost no real ability behind it (`tools/design.py` IN_WORDS: 1, 1 and 0; stunned 5, takes more 11, burning 41, marked 183). The owner chooses: may a real "harder on a marked one" stand for held, weakened or slowed too, or do about seven families share the marks. Without his yes the rule stays.
 - Lamia's brood holds the first beacon and the Saracens the eighth, because the Saracens beat the first heroes too often (`node tools/campaign.js`): the owner says if it stays.
 - How hard the new heroes and enemies are for people: the owner plays them; life never changes by level (owner).
 - The owner's review of the rows marked "new" in `design.md`, and of the items.
@@ -72,7 +72,7 @@ Heroes and enemies come into the game only through a process that cannot be skip
 
 ## Task list
 
-- After the owner's yes to Lamia's family: the other 11 heroes and families anew by `unit-design.md`, one faction at a time.
+- After the owner's choice above: the other 11 heroes and families anew by `unit-design.md`, all in one go (he does not want to approve them one by one), each distinct; first `tools/design.py` demands that no two families share both their state and their ideas.
 - Items anew: simple ones as in Darkest Dungeon (life, defence, speed, damage, critical, burning, stun), strong ones with a price; critical and stun need new item numbers in `tools/fight.c`.
 - Tricks of the lessons: check them against the new abilities.
 - What the owner changes in the review.
