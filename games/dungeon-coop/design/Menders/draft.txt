@@ -1,0 +1,70 @@
+hero H: life 22, alert 8
+  A: 12 > own 12: heal 7, cure
+    from: br Legion Punisher / Sanctification
+    card: Van Moorlehem Hunter (gwent)
+    for: undoes what H.B leaves unhealed
+  B: 12 > foe 12: hit 3 marked 7, soft 1 2, burn 1 2
+    from: br Legion Punisher / Penance
+    card: Van Moorlehem's Cupbearer (gwent)
+    for: strikes whoever H.C has judged
+    as one: in one move the blow lands, the guard is broken and the wound festers
+  C: 12 > foe 1234: mark 2, hit 3, pull 1
+    from: dd Manservant / Enraging Slight
+    card: Mage Infiltrator (gwent)
+    for: judges the enemy for H.B
+    as one: in one move he is marked, the blow lands and he is dragged near
+enemy E1: healer, life 10, alert 5
+  A: 34 > friend 1234: heal 6
+    from: br Mendicant Friar / Mend the Masses
+    card: Healing Mystic (duelyst)
+    for: keeps E3 and E5 standing
+  B: 12 > foe 12: hit 2, me back 1, push 1
+    from: br Legion Deadbolt / Sweeping Blockade
+    card: Daemonic Lure (duelyst)
+    for: goes home to where E1.A works
+    as one: in one move the blow lands, the striker draws back and he is thrown back
+enemy E2: armourer, life 16, alert 12
+  A: 1234 > friend 1234: block 5, soon 1
+    from: dd Foreman / Many Hands
+    card: Deflect (sts1)
+    for: sends E3 forward first and covered
+  B: 123 > foe 12: hit 3, mark 2, burn 1 2
+    from: dd2 Pillager Hatchetman / Low Blow
+    card: Deadly Poison (sts1)
+    for: judges for E3.A
+    as one: in one move the blow lands, he is marked and the wound festers
+enemy E3: punisher, life 12, alert 8
+  A: 12 > foe 12: hit 3 marked 4, soft 1 2
+    from: br Legion Missionary / Invocation
+    card: Poisoned Stab (sts1)
+    for: punishes whoever E5.A has judged
+  B: 34 > foe 12: hit 1, me forward 1, late 1
+    from: ir Miner / Ability 1
+    card: Backstab (sts1)
+    for: comes to where E3.A works
+    as one: in one move the blow lands, the striker presses on and he is slowed
+enemy E4: rider, life 9, alert 7
+  A: 34 > foe 12: hit 1 marked 6
+    from: br Legion Deadbolt / Excise the Menace
+    card: Shakedown (runeterra)
+    for: rides at whoever E2.B has judged
+  B: 1234 > friends: heal 2, strong 1 1
+    from: br Levantine Terpsichorean / Samsara : Life
+    card: Astral Protection (runeterra)
+    for: mends E2 and E5 after the ride
+enemy E5: sergeant, life 10, alert 9
+  A: 34 > foe 12: hit 2, mark 2, weak 1 2
+    from: dd2 Spearman / Spear Toss
+    card: Bloody Baron (gwent)
+    for: judges for E3.A from far away
+    as one: in one move the blow lands, he is marked and the arm grows heavy
+  B: 1234 > me: answer 1 2, ward 1, taunt 1
+    from: dd2 Duelist / Meditation
+    card: Donimir of Troy (gwent)
+    for: holds the front until E1 has healed
+    as one: in one move he waits to strike back, the next blow will miss and he calls the blows
+group: E3 E3 E1 E5
+group: E4 E3 E3 E5
+group: E4 E4 E2 E5
+group: E2 E3 E4 E1
+group: E2 E3 E1 E1
