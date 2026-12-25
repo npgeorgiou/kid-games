@@ -53,7 +53,7 @@ button{appearance:none;border:0;background:none;font:inherit;color:inherit;paddi
 .row{border-radius:16px;background:rgba(255,241,207,.75);border:3px solid #b99a6a;font-size:15.5px;line-height:1.08}.row .ic{position:absolute;left:5px;top:8px;width:34px;height:34px;color:#7a1f2b}.row .ic svg{width:34px;height:34px}.row .tx{position:absolute;left:45px;top:4px;width:199px}.row .tx b{font-size:18px}.row .ranks{display:inline-flex;margin-right:7px}.row .ranks i{width:13px;height:13px}
 .tip{padding:10px 22px;font-size:22px;line-height:1.25;overflow:hidden}.tip h2{font-size:24px;color:#7a1f2b}.none{text-align:center;font-size:22px}
 .key.go{gap:14px;font-size:27px;font-weight:bold}.key.go>svg{width:56px;height:56px}.board>.key{font-size:26px;font-weight:bold;gap:8px}.board>.key.train{font-size:19px;gap:1px}
-.thing .name{position:absolute;left:0;right:0;top:206px;text-align:center;font-size:30px;font-weight:bold;color:#fff1cf;-webkit-text-stroke:7px #2b1712;paint-order:stroke fill}
+.thing .name{position:absolute;left:-40px;right:-40px;top:206px;text-align:center;font-size:30px;font-weight:bold;color:#fff1cf;-webkit-text-stroke:7px #2b1712;paint-order:stroke fill}
 .fx{position:absolute;pointer-events:none}
 .thing{width:240px;height:240px;transition:filter .3s}.thing svg{width:240px;height:240px}.thing:not(.taken){animation:lure 1.8s ease-in-out infinite}@keyframes lure{50%{transform:translateY(-10px)}}
 .door{width:330px;height:430px}.door .hole{position:absolute;left:35px;top:35px;width:260px;height:380px;border-radius:130px 130px 0 0;overflow:hidden;background:#2b1712}.door .place{left:-60px;top:20px;width:640px;height:360px}.door>svg{position:absolute;inset:0;width:330px;height:430px}.door .who{position:absolute;left:85px;top:200px;width:160px;height:192px;transform:scaleX(-1);filter:brightness(.22)}.door .who svg{width:160px;height:192px}
@@ -66,11 +66,11 @@ button{appearance:none;border:0;background:none;font:inherit;color:inherit;paddi
 .hint.road{display:block;font-size:23px;text-align:center}.danger{color:#b1262b}
 .board.behind{left:-55px;top:440px;width:440px;padding:12px 18px;font-size:20px;line-height:1.2;text-align:center;background:#fff1cf;border-radius:22px}.board.behind>b:first-child{font-size:24px;color:#7a1f2b}
 .key.ware{justify-content:flex-start;gap:18px;padding:16px;text-align:left;color:#2b1712}.key.ware>svg{width:74px;height:74px;flex:none;color:#7a1f2b}.key.ware b{font-size:27px;color:#7a1f2b}.key.ware p{font-size:22px;line-height:1.2;margin-top:6px}.key.ware .cost{font-size:26px;font-weight:bold;margin-left:10px;white-space:nowrap}.key.ware.off>div{opacity:.5}
-#choice{position:absolute;left:60px;top:290px;width:1480px;z-index:22}
 .lesson,.bag{padding:24px 34px;font-size:24px;line-height:1.25}.lesson h2,.bag h2{font-size:32px;color:#7a1f2b;margin-bottom:8px}.bag p{width:560px}.board>.key.way{flex-direction:column;gap:6px;padding:10px;font-size:22px;font-weight:normal;text-align:center;line-height:1.15}.way b{font-size:28px;color:#7a1f2b}.key.way>svg{width:44px;height:44px;flex:none}
 .shop{flex-direction:column}.shop b{font-size:23px}
 .round{color:#fff1cf;font-size:24px;line-height:1.1;text-shadow:0 2px 0 #2b1712,0 0 6px #2b1712;pointer-events:none}.round i{display:inline-block;width:13px;height:18px;margin-left:6px;vertical-align:-2px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:#ffb347;border:2px solid #2b1712}
-.thing .slot svg{width:112px;height:112px}
+.thing .slot{left:35px;top:20px;width:170px;height:170px}.thing .name small{font-size:22px}.thing .slot svg{width:112px;height:112px}
+.battle{color:#fff1cf;font-size:24px;font-weight:bold;text-shadow:0 2px 0 #2b1712,0 0 6px #2b1712;pointer-events:none}
 </style></head><body><div id="stage"></div>
 <script>
 'use strict';

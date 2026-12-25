@@ -1,6 +1,6 @@
 # The game's tests: one browser; each flow plays through the screen (taps on what is drawn) and prints PASS or FAIL, its name, what it checks and what was seen.
 # The page is only read. Which tap is a good move is asked from the game's own planner (F.think), which changes nothing.
-import pathlib, subprocess, sys
+import math, pathlib, subprocess, sys
 from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).resolve().parent; GAME = HERE.parent / 'dungeon-coop.html'; SPEED = 60
 SEEDED = "(()=>{let x=%d;Math.random=()=>((x=(x*16807)%%2147483647)-1)/2147483646})()"
@@ -20,14 +20,15 @@ def move(q, look=6):  # one hero's turn by taps: the ability, then whom
     o = q.evaluate("n=>{const r=+document.querySelector('.unit.hero.turn').dataset.rank-1,a=F.options(0,r),o=n?F.think(0,r,n):a[Math.floor(Math.random()*a.length)];return [o,o.ab<0?'own':ON[DATA.units[F.state().sides[0][r].kind].abilities[o.ab].on]]}", look)
     tap(q, '#hand [data-ability="%s"]' % (o[0]['ab'] if o[0]['ab'] >= 0 else 'move')); foe = o[1] in ('foe', 'foes'); r = o[0]['to'] + 1
     sel = '.unit.target.%s[data-rank="%d"]' % ('enemy' if foe else 'hero', r); tap(q, sel if o[1] in ('foe', 'own', 'friend') and q.locator(sel).count() else '.unit.target'); q.wait_for_function("()=>!document.querySelector('#hand')", timeout=5000)
-def find(q, kind=None):  # takes things until the doors open; what was asked first, when it is there
-    while q.locator('.thing:not(.taken)').count() and not q.locator('.door').count():
-        want = '.thing[data-find="%s"]:not(.taken)' % kind; tap(q, want if kind and q.locator(want).count() else '.thing:not(.taken)'); q.wait_for_timeout(40)
-        if q.locator('[data-choose]').count(): tap(q, '[data-choose]')
-        q.wait_for_function("()=>document.querySelector('.door')||[...document.querySelectorAll('.thing:not(.taken)')].some(e=>e.style.pointerEvents!=='none')", timeout=9000)
-def fight(q, look=6):
+def heal(q, kind=None):  # takes the asked healing item, or the one a player would: bread when both are hurt, else medicine for the worse one
+    worse = q.evaluate('()=>S.party.map((h,i)=>E.life[i]/C.fullLife(S,h))'); one = worse.index(min(worse)); kind = kind or ('bread' if max(worse) < .8 else 'herbs')
+    tap(q, '.thing[data-find="%s"]' % kind)
+    if kind == 'herbs': tap(q, '.unit.hero.target >> nth=%d' % q.evaluate('i=>[...document.querySelectorAll(".unit.hero")].findIndex(e=>e.dataset.unit===S.party[i])', one))
+    q.wait_for_selector('.door', timeout=9000); q.wait_for_timeout(60); return kind, one
+def fight(q, look=6, seen=None):
     wrong = []
     while turn(q):
+        if seen: seen()
         a, b = shown(q)
         if a != b: wrong.append((a, b))
         move(q, look)
@@ -39,20 +40,21 @@ def f_expedition(browser):
     tap(q, '[data-beacon="0"]'); q.wait_for_selector('.key.go'); q.wait_for_timeout(60)
     for _ in range(3): tap(q, '[data-item].full')
     tap(q, '.board:not(.lit)[data-stand] button'); [tap(q, '[data-item].full') for _ in range(2)]; report('expedition', q.evaluate('()=>Object.values(S.worn).flat().filter(x=>x!=null).length') == 5, 'both heroes carry the first items'); tap(q, '.key.go')
-    rooms, wrong, finds, tries, coins = 1, [], [], 0, []
+    rooms, wrong, tries, coins, early = 1, [], 0, [], []
     while True:
-        wrong += fight(q)
+        had = q.evaluate('()=>S.coins'); wrong += fight(q, seen=lambda: early.append(q.evaluate('()=>S.coins')) if q.evaluate('()=>S.coins') != had else None)
         if q.locator('[data-go]').count():
             tries += 1; before = q.evaluate('()=>[E.at,S.coins,E.flames]'); q.wait_for_timeout(60)
             if before[2] < 2: report('expedition', q.locator('.key.go.off').count() == 1, 'without a flame to spare the room cannot be tried again'); break
             tap(q, '.key.go'); q.wait_for_function("()=>!document.querySelector('[data-go]')"); report('expedition', q.evaluate('()=>[E.at,S.coins,E.flames]') == before[:2] + [before[2] - 1], 'after losing, the same room starts again for one flame and the loot is kept', before); continue
-        coins.append(q.evaluate('()=>S.coins'))
+        coins.append((q.evaluate('()=>S.coins') - had, q.evaluate('()=>C.gold(E.room)'))); last = had + coins[-1][0]; report('expedition', 'Battle %d of 10' % rooms in q.locator('.battle').inner_text(), 'the screen says which battle of ten it is', q.locator('.battle').inner_text())
         if q.locator('[data-light]').count(): break
-        q.wait_for_timeout(60); finds.append(q.locator('.thing').count()); most = q.evaluate('()=>1+E.room.danger.length'); find(q, 'fountain'); report('expedition', q.locator('.thing.taken').count() <= most, 'one thing is taken, and one more for each danger', most)
-        q.wait_for_selector('.door', timeout=9000); q.wait_for_timeout(60); report('expedition', all('Take' in t or 'wood' in t or q.locator('.door').count() == 1 for t in q.locator('.behind').all_inner_texts()), 'each door says what waits behind it', q.locator('.behind').all_inner_texts()); tap(q, '.door'); rooms += 1; q.wait_for_selector('.door', state='detached', timeout=9000)
-    report('expedition', not wrong, 'every life, place and sign on the screen is what the fight says', wrong[:1]); report('expedition', set(finds) == {3} and rooms == 3, 'three rooms, three things to choose from after each', (rooms, finds)); report('expedition', coins[0] >= 4, 'each fallen enemy leaves a coin', coins)
+        q.wait_for_selector('.thing'); q.wait_for_timeout(60); life = q.evaluate('()=>[E.life.slice(),S.party.map(h=>C.fullLife(S,h)),HEALING]'); report('expedition', q.locator('.thing').count() == 2, 'after every battle bread and medicine lie there', q.locator('.thing').count()); kind, one = heal(q, ('bread', 'herbs')[rooms] if rooms < 2 else None)
+        want = [min(f, n + math.ceil(f * life[2][kind]['part'])) if kind == 'bread' or i == one else n for i, (n, f) in enumerate(zip(*life[:2]))]; report('expedition', q.evaluate('()=>E.life') == want, 'the item gives back its part of the life, to both or to the one tapped', (kind, one, life[:2], q.evaluate('()=>E.life')))
+        report('expedition', all(('wood' in t) == (rooms == 9) and ('gold' in t) == (rooms < 9) for t in q.locator('.behind').all_inner_texts()), 'each door says what waits behind it', q.locator('.behind').all_inner_texts()); tap(q, '.door'); rooms += 1; q.wait_for_selector('.door', state='detached', timeout=9000)
+    report('expedition', not wrong, 'every life, place and sign on the screen is what the fight says', wrong[:1]); report('expedition', rooms == 10, 'ten battles in a row lead to the fire', rooms); report('expedition', not early, 'no coin comes while a battle is fought', early[:2]); report('expedition', all(got in (g, g + q.evaluate('()=>COINS.swift')) for got, g in coins), 'the gold of a battle comes once, at its end', coins)
     left = q.evaluate('()=>E.flames'); tap(q, '[data-light]'); q.wait_for_function("()=>S.lit===1&&document.querySelector('.fire.next')", timeout=9000); report('expedition', q.locator('.fire.next').get_attribute('data-beacon') == '1' and 'Maximou' in q.evaluate('()=>S.heroes'), 'the fire is lit, the next one calls, Maximou has come', q.evaluate('()=>[S.lit,S.heroes]'))
-    report('expedition', q.evaluate('()=>S.coins') == coins[-1] + left * q.evaluate('()=>COINS.flame') and q.locator('[data-beacon="0"] .ember').count() == left, 'every flame still carried brings coins and stays under the fire', left)
+    report('expedition', q.evaluate('()=>S.coins') == last + left * q.evaluate('()=>COINS.flame') and q.locator('[data-beacon="0"] .ember').count() == left, 'every flame still carried brings coins and stays under the fire', left)
     q.reload(); q.wait_for_selector('.fire.next'); report('expedition', q.locator('.fire.next').get_attribute('data-beacon') == '1', 'the lit fire is still lit after the game was closed'); report('expedition', not q.errors, 'no errors', q.errors[:2])
 
 def f_town(browser):
@@ -73,7 +75,7 @@ def f_town(browser):
             if q.locator('.key.shop').count(): q.wait_for_timeout(60); tap(q, '.key.go')
             continue
         if q.evaluate('()=>S.coins>=PRICE[0]') or q.locator('[data-light]').count(): break
-        find(q, 'jar'); q.wait_for_selector('.door', timeout=9000); q.wait_for_timeout(60); tap(q, '.door'); q.wait_for_selector('.door', state='detached', timeout=9000)
+        q.wait_for_selector('.thing'); q.wait_for_timeout(60); heal(q); tap(q, '.door'); q.wait_for_selector('.door', state='detached', timeout=9000)
     if q.locator('[data-go]').count(): tap(q, '[data-go]')
     else: tap(q, '.room > .key:has-text("") >> nth=1'); report('town', q.locator('.room').count() == 1 and q.locator('.key.sure').count() == 1, 'leaving asks once'); tap(q, '.key.sure'); q.wait_for_selector('[data-beacon="0"]'); q.wait_for_timeout(60); tap(q, '[data-beacon="0"]')
     q.wait_for_selector('.key.shop'); q.wait_for_timeout(60); c = q.evaluate('()=>S.coins'); tap(q, '.train:not(.off)[data-train="0"]'); report('town', q.locator('[data-way]').count() == 2 and q.evaluate('()=>S.coins') == c, 'a lesson asks: stronger, or a new trick'); tap(q, '[data-way="trick"]')
@@ -116,24 +118,23 @@ def f_loads(browser):
       const id=n=>DATA.items.findIndex(i=>i.name===n),t=C.fresh(),[x,y]=PAIRS[2].items;t.worn[t.party[0]]=[id(x),null,null];const alone=C.fullLife(t,t.party[0]);t.worn[t.party[1]]=[id(y),null,null];return [bad.slice(0,3),fights,C.fullLife(t,t.party[0])-alone,PAIRS[2].stats[0]]}"""); report('loads', not r[0] and r[1] == 20, 'nothing a pair brings into a fight is lost', r[:2]); report('loads', r[2] == r[3], 'two items that belong together, one on each hero, give both more', r[2:])
 
 def f_goon(browser):
-    """The game is closed in the middle of an expedition: it goes on from the same step, with the same things found and the same doors; leaving ends it. Quick play and the round are shown."""
+    """The game is closed in the middle of an expedition: it goes on from the same step, with the same healing items and the same doors; leaving ends it. Quick play and the round are shown."""
     def close(): q.reload(); q.wait_for_selector('[data-on]'); q.wait_for_timeout(60); tap(q, '[data-on]')
     q = start(browser, 9); tap(q, '[data-beacon="0"]'); q.wait_for_selector('.key.go'); q.wait_for_timeout(60); [tap(q, '[data-item].full') for _ in range(3)]; tap(q, '.key.go'); q.wait_for_selector('.unit.enemy')
     foes = 'document.querySelectorAll(".unit.enemy").length&&E.enemies.join()'; a = q.evaluate(foes); close(); q.wait_for_selector('.unit.enemy'); report('goon', a == q.evaluate(foes), 'closed before a fight: the same enemies wait', a)
     turn(q); tap(q, '[data-fast]'); report('goon', q.evaluate('()=>S.fast&&pace<1') and q.locator('.round[data-round]').count() == 1, 'the fight can be played quicker, and the round is shown'); 
     while turn(q): move(q)
-    if q.locator('[data-go]').count(): f = q.evaluate('()=>[S.coins,E.flames]'); close(); q.wait_for_selector('[data-go]'); report('goon', f == q.evaluate('()=>[S.coins,E.flames]'), 'closed after a lost fight: the choice waits, nothing is counted twice', f); q.evaluate("()=>{C.won(S,E,[9,9],0,9);keep()}"); close()
-    q.wait_for_selector('.thing'); c = q.evaluate('()=>[S.coins,E.offer]'); close(); q.wait_for_selector('.thing'); report('goon', c == q.evaluate('()=>[S.coins,E.offer]'), 'closed after a fight: the same things lie there, no coin is given twice', c)
-    q.wait_for_timeout(60); find(q); q.wait_for_selector('.door'); d = q.evaluate('()=>[S.coins,E.next]'); close(); q.wait_for_selector('.door'); report('goon', d == q.evaluate('()=>[S.coins,E.next]') and q.locator('.thing').count() == 0, 'closed at the doors: the same doors', d)
+    if q.locator('[data-go]').count(): f = q.evaluate('()=>[S.coins,E.flames]'); close(); q.wait_for_selector('[data-go]'); report('goon', f == q.evaluate('()=>[S.coins,E.flames]'), 'closed after a lost fight: the choice waits, nothing is counted twice', f); q.evaluate("()=>{C.won(S,E,[9,9],9);keep()}"); close()
+    q.wait_for_selector('.thing'); c = q.evaluate('()=>[S.coins,E.life]'); close(); q.wait_for_selector('.thing'); report('goon', c == q.evaluate('()=>[S.coins,E.life]'), 'closed after a fight: the healing items still lie there, no coin is given twice', c)
+    q.wait_for_timeout(60); heal(q); d = q.evaluate('()=>[S.coins,E.next]'); close(); q.wait_for_selector('.door'); report('goon', d == q.evaluate('()=>[S.coins,E.next]') and q.locator('.thing').count() == 0, 'closed at the doors: the same doors', d)
     q.evaluate("()=>{E.next=null;E.step='lost';keep()}"); close(); q.wait_for_selector('[data-go]'); report('goon', q.locator('.unit.hero').count() == 2, 'closed after a lost fight: the choice waits'); q.evaluate("()=>{E.step='door';keep()}"); close(); q.wait_for_selector('.door')
     q.wait_for_timeout(60); tap(q, '.room > .key >> nth=1'); tap(q, '.key.sure'); q.wait_for_selector('[data-beacon="0"]'); q.wait_for_timeout(60); report('goon', q.locator('[data-on]').count() == 0, 'leaving by the arrow ends the expedition'); report('goon', not q.errors, 'no errors', q.errors[:2])
 
 def f_prices(browser):
-    """Every find gives what it says and takes its price."""
-    q = start(browser); r = q.evaluate("""()=>{const out={};for(const f of FINDS){const s=C.fresh();s.coins=9;const e=C.setOut(s,0);e.flames=2;e.life=e.life.map(n=>n-9);const b=[s.coins,e.flames,e.life.slice(),s.items.length];C.take(s,e,f,f==='master'?C.masters(s)[0]:f==='chest'||f==='grave'?C.chest(s)[0]:null);out[f]=[s.coins-b[0],e.flames-b[1],Math.sign(e.life[0]-b[2][0]),s.items.length-b[3],Object.values(s.trained).flatMap(t=>t.trick).filter(Boolean).length,Math.max(...C.doors(e).map(d=>d.danger.length))]}
-      const s=C.fresh(),e=C.setOut(s,0);return [out,C.won(s,e,[5,5],4,SWIFT),s.coins,C.won(s,e,[5,5],4,SWIFT+1),FINDS.filter(f=>!OFFER[f]),C.canPay(s,'oil'),(s.coins=0,C.canPay(s,'oil'))]}""")
-    want = dict(chest=[0, 0, 0, 1, 0, 1], jar=[5, 0, 0, 0, 0, 1], fountain=[0, 0, 1, 0, 0, 1], candle=[0, 0, 0, 0, 0, 1], whetstone=[0, 0, 0, 0, 0, 1], grave=[5, 0, -1, 1, 0, 1], oil=[-5, 1, 0, 0, 0, 1], feast=[-5, 0, 1, 0, 0, 1], master=[0, 0, -1, 0, 1, 1], dare=[6, 0, 0, 0, 0, 2])
-    report('prices', r[0] == want, 'each find gives and costs what it says', {k: v for k, v in r[0].items() if v != want.get(k)}); report('prices', r[1:4] == [3, 7, 0] and not r[4] and r[5] and not r[6], 'a swift win brings three more coins, a slow one none; without coins nothing is sold', r[1:])
+    """A battle brings its gold once: more behind a dangerous door, more for a swift win; healing never goes above full life."""
+    q = start(browser); r = q.evaluate("""()=>{const s=C.fresh(),e=C.setOut(s,0),full=s.party.map(h=>C.fullLife(s,h)),won=(n,rounds)=>{e.room.danger=[0,1,2].slice(0,n);const c=s.coins;C.won(s,e,[5,0],rounds);return s.coins-c};
+      const got=[won(0,SWIFT+1),won(2,SWIFT+1),won(0,SWIFT)],stood=e.life[1]===Math.ceil(full[1]/3);e.life=full.map(n=>n-1);C.heal(s,e,'bread');const both=e.life.join()===full.join();e.life=[1,1];C.heal(s,e,'herbs',1);return [got,[COINS.battle,COINS.battle+2*COINS.danger,COINS.battle+COINS.swift],stood,both,e.life[0]===1&&e.life[1]>1]}""")
+    report('prices', r[0] == r[1], 'danger and a swift win bring more gold', r[:2]); report('prices', all(r[2:]), 'the fallen stands up with a third; bread is for both and never above full life; medicine is for one', r[2:])
 
 def f_taps(browser):
     """An ability tapped twice is put away and nothing happens; one for himself is used by tapping the hero; one that drags lets the others keep their order."""

@@ -34,14 +34,14 @@ The beacons are the reason to travel to different places. A level ends when its 
 
 ## 1. Sheet
 
-A party of two heroes, played by the human or humans in front of one screen: one player plays both, or two agree who touches the mouse. They set out from the fortress Loulon to light the beacons that have gone out, one after the other, as far as Constantinople. An expedition is made of rooms, with no walking between them, and ends at a beacon. In each room the heroes fight the room's enemies; when the fight ends they explore the room, take loot and go on to the next room. After the last room the heroes return to town and are upgraded. What gets in the way: enemies in ranks, abilities that work only from some ranks, and heroes that can fall. (owner; the last item is new)
+A party of two heroes, played by the human or humans in front of one screen: one player plays both, or two agree who touches the mouse. They set out from the fortress Loulon to light the beacons that have gone out, one after the other, as far as Constantinople. An expedition is 10 battles in a row, with no walking between them, and ends at a beacon. Between two battles the heroes find gold and a healing item. After the last battle the heroes return to town and are upgraded. What gets in the way: enemies in ranks, abilities that work only from some ranks, and heroes that can fall. (owner; the last item is new)
 
 | Row | Content |
 |---|---|
 | Fantasy | We light the fires again, so the City knows the border still stands. (owner) |
 | Toy | Pushing, pulling and swapping the painted figures and seeing them hop, fall and burn. (new) |
 | Seconds loop | In a round, every character acts once. A hero uses one of its 3 abilities or moves rank. (owner) |
-| Minutes loop | One expedition: fight, take what is found, choose a door, back to town. (owner) Both fallen: the same room again for one of the 3 flames they carry, or back to town. (new) |
+| Minutes loop | One expedition: ten battles, with gold, a healing item and a choice of doors between them, then back to town. (owner; doors: new) Both fallen: the same room again for one of the 3 flames they carry, or back to town. (new) |
 | Days loop | The chain of lit fires grows toward Constantinople. (owner) Heroes are upgraded in town between expeditions. (owner) Each new fire brings a new hero. (new) |
 | Mechanics | See part 2, core mechanics. |
 | Dynamics | Break the enemies' order so that their strong abilities do not reach; keep our own order; choose who falls first. (new) |
@@ -56,10 +56,10 @@ A party of two heroes, played by the human or humans in front of one screen: one
 ## 2. Full design
 
 1. **Player role and fantasy.** The human or humans lead a party of two heroes of the Byzantine border who light its beacons again.
-2. **Core loop.** Fight a room, explore it, go on; then town. (owner)
+2. **Core loop.** Ten battles in a row, gold and healing between them; then town. (owner)
 3. **Core mechanics.** (owner unless marked)
    - Two heroes, one screen. The game does not know or care how many humans play: one can play both heroes, two can share as they agree. Nothing ties a hero to a player.
-   - No walking between rooms. An expedition is a series of rooms.
+   - No walking between rooms. An expedition is a series of battles.
    - The scene is seen from the side, like a platformer. (owner; the exact look is open)
    - There is no stress mechanic.
    - In every round every character acts once, friendly and enemy. Nothing lets anyone act twice in a round; some abilities take a turn or a part of it away (stun, disable and the like), and enemies use them on the heroes in full: enemies are capable adversaries.
@@ -76,16 +76,16 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - Some abilities change ranks, of their own team (heroes or enemies) or of the opposite one. An ability can combine an action with changing ranks.
    - Critical hits exist and are luck: a hit may by chance be critical. 8 in a hundred, half as much again (new). Nothing else is left to chance.
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
-   - Monsters leave loot. When a fight ends, the players explore the room. Every fallen enemy leaves a coin. The room then shows three things and the players take one, and one more for each danger of the room: a chest (one of three items), a jar (5 coins), a fountain (half of each hero's life), a candle stand (the first hit on each hero in the next fight does nothing), a whetstone (+1 damage until the fire), a grave (an item and 5 coins for a quarter of the life), oil (one more flame for 5 coins), a feast (full life for 5 coins), an old master (a trick for a quarter of the life), a dare (6 coins, and the next room has one more danger). (new)
+   - Between two battles the players find gold and healing items. The gold comes once, at the end of a battle, never for each fallen enemy. (owner) 2 coins, and 1 more for each danger of the room. Of the healing items they take one: bread (both heroes, a quarter of the life) or medicine (one hero, half of the life). (new)
    - A win by the fifth round is swift and brings 3 more coins; after round 25 night falls and the fight is lost. The round is shown. (new)
-   - Dangers: how ready the enemies are (ambush, on guard, fury, thorns, hard skin, evil eye). Doors show the place, the family, the dangers and how much may be taken; one door is usually more dangerous and richer. Enemies' life and abilities never change. (new)
+   - Dangers: how ready the enemies are (ambush, on guard, fury, thorns, hard skin, evil eye). Doors show the place, the family, the dangers and the gold; one door is usually more dangerous and richer. Enemies' life and abilities never change. (new)
    - Items that belong together, worn by one hero or one each, give both heroes more. (new)
    - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded: coins better an ability of a hero, each twice: stronger, or once a trick the ability also does. A market sells three items, others after each expedition. (owner; how: new) Life is always what it is: no level, beacon or lesson changes it, for heroes or enemies. (owner)
    - Whoever lost a turn to a stun cannot be stunned until the end of the next round. (new)
-   - Life carries over from room to room. A hero who fell in a won fight stands up with a third of his life. (new)
+   - Life carries over from battle to battle. A hero who fell in a won fight stands up with a third of his life. (new)
    - Every hero and enemy is built on one of the 12 Three Bases factions, and its abilities come from what that faction does. One hero and one family of 5 enemies from each faction is the aim. An enemy family is a group with a distinct identity and synergies. (owner)
-4. **Objective and success.** Get through the rooms, light the beacon and go back to town; the whole game: light all nine. (owner)
-5. **Level structure.** An expedition: rooms, then town. 3 rooms at the first beacons, 5 at the last; between rooms two doors show what waits there. The Kallikantzaroi can be met anywhere, the other families from their own beacon on. (new)
+4. **Objective and success.** Win the ten battles, light the beacon and go back to town; the whole game: light all nine. (owner)
+5. **Level structure.** An expedition: 10 battles at every beacon, then town. (owner) Between battles two doors show what waits there. The Kallikantzaroi can be met anywhere, the other families from their own beacon on. (new)
 
    | Beacon | Its enemies | The hero it brings |
    |---|---|---|
@@ -104,17 +104,17 @@ A party of two heroes, played by the human or humans in front of one screen: one
 7. **Game elements.** Heroes, enemies, ranks, abilities, loot, rooms, town. Pictures drawn in code in the manner of Byzantine wall painting; any can be replaced. (new)
 8. **Player feedback.** The one who acts stands on gold light and swings; each result has its own burst and sound; lives and signs change at once; the order of turns is dots above the heads (owner); numbers and words rise from whoever is hit, healed or changed; the name of the ability stands above who acts. A tap on a character shows its abilities and states. All words are English. (owner)
 9. **Failure, retry and recovery.** Both fallen: the same room starts again, both rested, for one flame; without a flame to spare back to town with all loot. Flames still carried at the beacon bring 3 coins each. Nothing won is lost. A grown-up can open every beacon. (new)
-10. **Session length and replayability.** An expedition is 3 to 5 fights. Every step of an expedition is saved: a closed game goes on where it was; leaving by the arrow ends the expedition. After the ninth fire the long road: rooms without end, more dangers every third room, one flame, the farthest room is kept. (new)
+10. **Session length and replayability.** An expedition is 10 battles. Every step of an expedition is saved: a closed game goes on where it was; leaving by the arrow ends the expedition. After the ninth fire the long road: rooms without end, more dangers every third room, one flame, the farthest room is kept. (new)
 - **Quantities.** Damage, healing, the size of a state and prices are numbers (owner: damage). Life is a bar without a number; coins lie in piles of five and bags of ten, in town with their number; the order of turns is dots above the heads: one acts next. (owner)
 - **Screens, buttons, cues, voice lines, sounds:** map, town, room (`src/page.js`); no cues or voice lines yet (new); screens and buttons follow the Byzantine visual style.
 
 ## 3. Completeness check
 
 1. First minute: the first beacon glows; tap it, tap the torch, and the first fight starts with Digenes and the healer.
-2. Actions: each hero uses one of its 3 abilities or moves rank each round; the players explore rooms and upgrade in town. Part 2, core mechanics.
+2. Actions: each hero uses one of its 3 abilities or moves rank each round; the players choose healing and doors, and upgrade in town. Part 2, core mechanics.
 3. Rules for the result of each action: `design/`, `items.md`, numbers in `tools/units.txt`.
-4. Objective: get through the rooms of an expedition and light its beacon. Part 2, objective.
-5. Interesting decisions: which ability, from which rank, on which enemy rank; which find, which door, which lesson.
+4. Objective: win the ten battles of an expedition and light its beacon. Part 2, objective.
+5. Interesting decisions: which ability, from which rank, on which enemy rank; which healing item, which door, which lesson.
 6. What goes wrong and recovery: part 2, failure.
 7. Later levels: part 2, level structure.
 8. Success, failure, cause and effect: part 2, player feedback.
@@ -167,4 +167,4 @@ Rejected, never offer again (owner): the Apelatai and Philopappous, and for the 
 
 ## Open questions
 
-The game is built with an answer to each; the owner confirms or changes them: loot, finds, town, rooms and doors, failure, showing amounts, the look (part 2, marked "new").
+The game is built with an answer to each; the owner confirms or changes them: healing, gold, town, rooms and doors, failure, showing amounts, the look (part 2, marked "new").

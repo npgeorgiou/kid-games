@@ -29,9 +29,10 @@ function campaign(F, C, games, fixed, door) {
     for (;;) {
       const r = play(F, C, s, e); row.fights++; row.rounds += r.rounds; row.tries += first;
       if (!r.lives) { first = false; if (!C.canTry(e)) { row.back++; return false; } C.again(s, e); continue; }
-      row.swift += C.won(s, e, r.lives, 4, r.rounds) > 0; row.won++; row.first += first; row.life += part(C, s, e); row.dangers += e.room.danger.length; first = true;
+      row.swift += C.won(s, e, r.lives, r.rounds).swift > 0; row.won++; row.first += first; row.life += part(C, s, e); row.dangers += e.room.danger.length; first = true;
       if (C.isLast(e)) { C.light(s, e); return true; }
-      let f = C.finds(s, e); for (let k = C.takes(e); k; k--) { const hurt = part(C, s, e) < .6, want = [...(hurt ? ['fountain', 'feast'] : []), 'chest', ...(hurt ? [] : ['master', 'grave']), 'whetstone', 'candle', 'jar', 'dare', 'oil', 'feast', 'master', 'fountain', 'grave'].find(n => f.includes(n) && C.canPay(s, n)); if (!want) break; const offer = want === 'master' ? C.masters(s) : C.chest(s); f = f.filter(n => n !== want); if ((want === 'chest' || want === 'grave') && !offer.length) continue; C.take(s, e, want, pick(offer)); }
+      const gone = s.party.map((h, i) => 1 - e.life[i] / C.fullLife(s, h)), worse = gone[0] > gone[1] ? 0 : 1, {bread, herbs} = R.HEALING;   // what gives back more
+      if (Math.min(gone[0], bread.part) + Math.min(gone[1], bread.part) >= Math.min(gone[worse], herbs.part)) C.heal(s, e, 'bread'); else C.heal(s, e, 'herbs', worse);
       const d = C.doors(e).sort((p, q) => p.danger.length - q.danger.length); C.enter(e, door === 'bold' ? d[d.length - 1] : door === 'safe' ? d[0] : pick(d));
     }
   };
@@ -39,7 +40,7 @@ function campaign(F, C, games, fixed, door) {
     for (let n = 0; s.lit < 9 && n < 60; n++) { prepare(s); expedition(s, s.lit, rows[s.lit]); }
     if (s.lit === 9) { prepare(s); expedition(s, R.LONG_ROAD, {}); far += s.far; } }
   rows.forEach((r, i) => console.log(`${i + 1} ${R.BEACONS[i].name.padEnd(16)} won at the first try ${share(r.first, r.tries)}  life left ${share(r.life, r.won)}  rounds ${(r.rounds / r.fights).toFixed(1)}  swift ${share(r.swift, r.won)}  dangers ${(r.dangers / r.won).toFixed(1)}  back to town without the fire ${(r.back / games).toFixed(1)}  items ${(r.items / r.out).toFixed(0)}  coins unspent ${(r.coins / r.out).toFixed(0)}`));
-  console.log(`rooms won on the long road ${(far / games).toFixed(1)}`);
+  console.log(`battles won on the long road ${(far / games).toFixed(1)}`);
 }
 
 function things(F, C, n, only) {   // the same fights with and without one thing

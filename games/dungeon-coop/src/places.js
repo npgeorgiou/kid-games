@@ -28,15 +28,6 @@ const VIEW = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserve
 const wall = (inside, flames = []) => `<div class="place"><img alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent(`<svg ${VIEW} width="1600" height="900"><defs>${PLASTER}</defs>${inside}<rect width="1600" height="900" filter="url(#plaster)" opacity=".5"/>${border}</svg>`)}">${flames.length ? `<svg ${VIEW}>${flames.join('')}</svg>` : ''}</div>`;
 const place = (name, lit) => { burning = []; const inside = PAINT[name](lit), flames = burning; burning = null; return wall(inside, flames); };
 
-// the things found in a room after a fight, 200 x 200, and opened
-const FIND = {
-  chest: open => Pa('M24 100 L176 100 L176 180 L24 180 Z', '#8a5a30', 5) + (open ? Pa('M24 100 L10 54 Q100 20 190 54 L176 100 Z', '#6b4526', 5) + El(100, 100, 70, 14, '#ffd76a', 3) : Pa('M24 100 Q24 50 60 48 L140 48 Q176 50 176 100 Z', '#a8713a', 5) + Rct(86, 90, 28, 34, GOLD, 4) + El(100, 106, 5, 6, INK, 0)) + Pa('M50 104 L50 178 M150 104 L150 178', 'none', 9, '#6d787d'),
-  jar: open => open ? Pa('M50 180 L40 130 L70 150 L84 116 L106 148 L132 120 L140 152 L164 136 L152 180 Z', '#c7663a', 5) : Pa('M74 44 L126 44 L122 66 Q176 84 162 136 Q152 180 124 184 L76 184 Q48 180 38 136 Q24 84 78 66 Z', '#c7663a', 5) + Pa('M42 110 Q100 126 158 110 M42 126 Q100 142 160 126', 'none', 5, CREAM) + Pa('M78 62 Q40 60 44 96 M122 62 Q160 60 156 96', 'none', 9, INK) + Pa('M78 62 Q40 60 44 96 M122 62 Q160 60 156 96', 'none', 4, '#c7663a') + El(100, 44, 26, 8, '#ffd76a', 3),
-  fountain: () => Pa('M20 130 L180 130 L160 182 L40 182 Z', '#d9caa6', 5) + El(100, 130, 80, 14, '#5fa7b0', 4) + Rct(86, 66, 28, 60, '#e6d9b8', 4) + Pa('M60 66 Q100 84 140 66 L128 50 L72 50 Z', '#d9caa6', 4) + Pa('M66 70 Q48 90 52 126 M134 70 Q152 90 148 126 M100 48 Q96 20 82 26 M100 48 Q104 20 118 26', 'none', 6, '#a9d3cf'),
-  candle: lit => Pa('M60 182 L140 182 L126 160 L74 160 Z', GOLD, 5) + Rct(92, 110, 16, 52, GOLD, 4) + Pa('M40 110 L160 110 L150 90 L50 90 Z', GOLD, 5) + [60, 100, 140].map(x => Rct(x - 7, 46, 14, 44, CREAM, 3) + `<g transform="translate(${x} 46) scale(${lit ? .42 : .28})">${flame(0, 0)}</g>`).join(''),
-};
-const find = (name, open) => `<svg viewBox="0 0 200 200">${FIND[name](open)}</svg>`;
-
 // SECTION: MAP -- the chain of the nine fires from Loulon to the City
 const FIRES = [[250, 640], [420, 500], [560, 640], [690, 470], [840, 610], [960, 430], [1110, 560], [1230, 390], [1408, 470]];
 const chainMap = () => wall(`<rect width="1600" height="900" fill="#d3b27a"/><rect width="1600" height="250" fill="#27406b"/>` + [[120, 70], [360, 130], [620, 60], [900, 120], [1190, 70], [1480, 130], [760, 170]].map(p => El(p[0], p[1], 3, 3, GOLD, 0) + Pa(`M${p[0] - 10} ${p[1]} l20 0 M${p[0]} ${p[1] - 10} l0 20`, 'none', 2, GOLD)).join('') +
@@ -45,4 +36,4 @@ const chainMap = () => wall(`<rect width="1600" height="900" fill="#d3b27a"/><re
   Pa('M60 800 L60 640 L40 640 L40 610 L64 610 L64 622 L84 622 L84 610 L108 610 L108 622 L128 622 L128 610 L150 610 L150 640 L136 640 L136 690 L230 690 L230 670 L214 670 L214 644 L236 644 L236 654 L252 654 L252 644 L276 644 L276 670 L262 670 L262 800 Z', '#b98452', 5) + arch(80, 800, 60, 90, '#3a2418') + cypress(330, 830, 150) + cypress(560, 800, 120) + cypress(1010, 780, 130) + cypress(740, 850, 140) +
   Pa('M' + FIRES.map(p => p[0] + ' ' + (p[1] + 40)).join(' L'), 'none', 4, '#7a1f2b', 'stroke-dasharray="4 14"') + '');
 const fireTower = lit => `<svg viewBox="0 0 160 200">${Pa('M46 196 L56 104 L104 104 L114 196 Z', '#c98f5a', 5)}${Pa('M50 160 L110 160 M53 132 L107 132', 'none', 6, '#a8472f')}${Pa('M38 104 L122 104 L114 80 L46 80 Z', '#6d787d', 5)}${lit ? flame(80, 82, .72) : Pa('M52 80 L74 64 L92 78 L108 66', 'none', 9, '#7a5230')}</svg>`;
-if (typeof module !== 'undefined') module.exports = {place, find, chainMap, fireTower, FIRES};
+if (typeof module !== 'undefined') module.exports = {place, chainMap, fireTower, FIRES};

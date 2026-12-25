@@ -4,7 +4,7 @@ Room-by-room dungeon game with a party of two heroes on one screen, for one or t
 
 ## How to play
 
-Tap the next beacon on the map. In the fortress choose two heroes and who stands in front, put items in their slots, pay coins to learn, and buy in the market. Then room after room: fight, take what is found, choose a door; a more dangerous door lets you take more. Both fallen costs one of three flames. In the last room tap the wood to light the fire; a new hero comes.
+Tap the next beacon on the map. In the fortress choose two heroes and who stands in front, put items in their slots, pay coins to learn, and buy in the market. Then ten battles in a row: after each one its gold, bread for both heroes or medicine for one, and a door; a more dangerous door brings more gold. Both fallen costs one of three flames. After the tenth battle tap the wood to light the fire; a new hero comes.
 
 In a fight the lit hero acts: tap an ability, then whom (what they would lose blinks on their life). The dots on an ability: gold = from where, red = which enemies, green = which of ours; the red number is its damage. The dots above a character: one acts next, two after him, and so on; no dot has acted. Tap a character for its abilities and states. Hold the lock on the map to open every beacon and hero, or to start over.
 
@@ -20,7 +20,7 @@ In a fight the lit hero acts: tap an ability, then whom (what they would lose bl
 | `build.py` | Builds it from `src/`, `tools/units.txt`, `src/icons.txt`, `art/fx/` and the icons |
 | `src/index.html`, `src/page.js` | The style; the screens, touch and how a fight is shown |
 | `src/rules.js` | The fight for the page, and everything between fights: beacons, dangers, loot, lessons, market, the long road |
-| `src/figures.js`, `src/places.js`, `src/sound.js` | The drawn characters; the rooms, found things and map; the sounds |
+| `src/figures.js`, `src/places.js`, `src/sound.js` | The drawn characters; the rooms and the map; the sounds |
 | `src/icons.txt` | Which icon each hero ability and item has |
 | `src/fight.wasm.txt` | `tools/fight.c` compiled for the page by `tools/make_wasm.py` |
 | `art/fx/` | Effect strips |
@@ -56,7 +56,7 @@ In a fight the lit hero acts: tap an ability, then whom (what they would lose bl
 
 ## Now
 
-The whole game plays: nine beacons, 12 heroes, 12 families of 5 enemies, 60 items and 8 pairs of them, 6 dangers, 36 tricks, a market, 10 kinds of finds, flames, swift wins, quick play, the long road, saving at every step. All pictures are drawn in code, all sounds are made in code, and there is no music. The page and the simulator run the same fight (`tools/fight.c`).
+The whole game plays: nine beacons, 12 heroes, 12 families of 5 enemies, 60 items and 8 pairs of them, 6 dangers, 36 tricks, a market, ten battles to every beacon with gold and healing between them, flames, swift wins, quick play, the long road, saving at every step. All pictures are drawn in code, all sounds are made in code, and there is no music. The page and the simulator run the same fight (`tools/fight.c`).
 
 Heroes and enemies come into the game only through a process that cannot be skipped (`unit-design.md`). All 12 heroes and their families are through it, approved by the owner, and in the game. Everything else he had not decided is marked "new" in `design.md` and waits for him, as does `items.md`. It is not on the library page.
 
