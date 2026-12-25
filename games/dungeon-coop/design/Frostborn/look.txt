@@ -754,3 +754,118 @@ dd2 Bishop / Penance 234>self: only when it has no blessing: gives itself 2 or 3
 dd2 Bishop / Purge the Unworthy 234>e123: spends 1 blessing: hit that cannot be dodged, removes good states, causes stress, and keeps the target from dodging | damage 4-6; crit 15%; stress 2; no dodge 2 rounds; cooldown 1
 dd2 Bishop / Serve Once More 1234>a1234: spends 2 blessings: brings a dead Foot Soldier, Arbalist, Knight or Drummer back from its body, already near death; not the champions | cooldown 1
 
+$ show 'br:Steelpath Matron'
+br Steelpath Matron character: boss: brands one hero as prey, calls three hounds, then leaps forward into a five-turn blood rage and is tired after it | life 450; speed 16; dodge 38; armour 20%; 2 turns a round (highest level)
+br Steelpath Matron / The Cackling Pack 1234>self: calls a helper into a free rank; calls 3 Wildlander Steelhounds, which puts her in rank 4; in the preparation round | cooldown 6
+br Steelpath Matron / Hyena Food 1234>e1234: marks; brands the target as prey: it bleeds when it helps friends; the target avoids hits less | hit chance 150%; mark 150%; dodge of the target -20; bleed resistance -20%
+br Steelpath Matron / Dissever 1234>e123: hit; bleeds; always picks the prey | damage 10-20; hit chance 130%; crit 10%; bleed 2, chance 500%
+br Steelpath Matron / Bloodlust 1234>e1234: hit; moves the user forward 3; starts the blood rage: smaller hits taken, goes through armour, other attacks; only when a hero bleeds | damage 10-20, +10% on a bleeding one; hit chance 130%; crit 15%; armour +20%; goes through 40% armour; cooldown 8
+br Steelpath Matron / Sever 1234>e123: strong hit; bleeds; only in the blood rage | damage 19-37; hit chance 120%; crit 15%; bleed 10, chance 140%
+br Steelpath Matron / Skyward Cleave 1234>e12: strong hit; pushes the target back 2; bleeds; only in the blood rage | damage 16-32; hit chance 115%; crit 13%; bleed 10, chance 140%; push 2, chance 140%
+br Steelpath Matron / Maelstrom 1234>e123*: hits all in these ranks; bleeds; only in the blood rage | damage 11-22; hit chance 115%; crit 5.4%; bleed 7, chance 140%; cooldown 1
+br Steelpath Matron / Breather 1234>self: ends the blood rage on its 6th turn; the user becomes slow and easy to hit | dodge -10; speed -6 for 4 rounds
+br Steelpath Matron / Prey passive: when the branded hero helps a friend, that hero bleeds and her side hits harder | bleed 6 over 3 rounds, chance 160%; damage of her side +10% for 3 rounds
+
+$ show 'br:Stray Hyena'
+br Stray Hyena character: called by the hounds; hunts the marked one | life 21; speed 16; dodge 10; armour 0
+br Stray Hyena / Voracity 1234>e12: hit; may give a disease; moves the user forward 1 | damage 7-15; hit chance 82.5%; crit 6%; disease 4%
+br Stray Hyena / Eviscerate the Marked 123>e1234: hit; harder on a marked one; moves the user forward 2; always picks a marked one | damage 6-13, +50% on a marked one; hit chance 85%; crit 12%
+
+$ show 'br:Wildlander Hecatomb'
+br Wildlander Hecatomb character: goat-horned martyr: gives its own life to heal and strengthen the friends | life 52; speed 4; dodge 0; armour 0
+br Wildlander Hecatomb / Wrath of the Doomed 12>e123*: hits all in these ranks; frightens; the targets take bigger hits and act later | damage 2-5; hit chance 90.5%; crit 1.5%; stress +8 (preparation round +3); armour of the targets -7%; speed -4
+br Wildlander Hecatomb / Prepare Offering 1234>self: cures blight and bleed; the user takes smaller hits; after this it only uses For the Pantheon! | damage taken -25% for the fight
+br Wildlander Hecatomb / For the Pantheon! 1234>a1234*: the user dies; friends heal, lose bleed and hit harder; frightens all heroes; only after Prepare Offering | friends: heals 40%, damage +15% for the fight; stress +16
+br Wildlander Hecatomb / Sacrificial Curse 12>e123: hit; frightens again every round (horror); the target takes more stress | damage 7-13; hit chance 85%; crit 4%; horror 3; stress received +15%
+br Wildlander Hecatomb / Horn Ram 34>e12: hit; moves the user forward 1 | damage 5-10; hit chance 75%; crit 5%
+
+$ show 'br:Wildlander Painwarden'
+br Wildlander Painwarden character: druid in the back: heals, curses with horror and disease; prepares by day or by night | life 31; speed 12; dodge 10; armour 0
+br Wildlander Painwarden / Tainting Curse 34>e1234: frightens again every round (horror); marks; may give a disease; picks the most frightened hero more | hit chance 94%; crit 4%; horror 5; mark 110%; disease 15%
+br Wildlander Painwarden / Ancient Remedy 34>a1234: heals over several rounds; cures blight and bleed; cures weakening | restores 8 a round; cooldown 2
+br Wildlander Painwarden / Sickle Retreat 12>e12: hit; moves the user back 1 | damage 5-10; hit chance 75%; crit 4%
+br Wildlander Painwarden / Solar Imbuement 34>a1234*: friends take smaller hits and are harder to move; only in the preparation round by day | armour +10%; resistance to being moved +20%
+br Wildlander Painwarden / Lunar Embrace 34>a1234: the friend and the user hide, avoid hits better, crit more; only in the preparation round by night | dodge +10; crit +5% while hidden
+br Wildlander Painwarden / Ecliptic Grasp 34>a1234*: strengthens the user or a friend; only in the preparation round during an eclipse, highest level
+br Wildlander Painwarden / Rush Remedy ?>?: ?
+br Wildlander Painwarden / Erratic Swipes ?>?: ?
+
+$ show 'br:Wildlander Ripperkin'
+br Wildlander Ripperkin character: half machine that eats the friend standing before it to grow | life 160; speed 5; dodge 20; armour 35%; size 2 (highest level only)
+br Wildlander Ripperkin / Feed the Beast 123>self: the user hits harder and acts sooner; only in the preparation round | damage +20%; hit chance +10; speed +4 for 4 rounds
+br Wildlander Ripperkin / Fueled by Blood 23>a12: kills the friend just ahead; heals the user, which hits harder and acts sooner | damage +20%; hit chance +10; speed +4 for 4 rounds; most life +25%; heals 33%
+br Wildlander Ripperkin / Deathly Morsel 23>self: costs no turn; uses a body; strengthens the user or a friend; the user becomes stronger; costs no turn
+br Wildlander Ripperkin / Mandiblades 1>e123: strong hit on two at random; bleeds | damage 14-27; hit chance 100%; crit 15%; bleed 8, chance 140%
+br Wildlander Ripperkin / Tenderize 1>e12: hit; pushes the target back 3; moves the user back 2; the user acts sooner; only with 3 or more monsters | damage 10-21; hit chance 108%; crit 20%; push 3, chance 140%; speed +6 for 4 rounds; cooldown 1
+
+$ show 'br:Wildlander Steelhound'
+br Wildlander Steelhound character: armoured hyena; also called by the Steelpath Matron | life 45; speed 20; dodge 30; armour 15% (highest level only)
+br Wildlander Steelhound / Backside Cleaver 1234>e12: hit; moves the user forward 1 | damage 14-27; hit chance 102.5%; crit 14%
+br Wildlander Steelhound / Eviscerate the Marked 123>e1234: hit; harder on a marked one; bleeds; moves the user forward 2; always picks a marked one | damage 11-26, +50% on a marked one; hit chance 105%; crit 20%; bleed 8, chance 140%
+br Wildlander Steelhound / Calamitous Cackling 1234>e1234*: frightens again every round (horror); only in the preparation round | horror 2, chance 70%; hit chance 115%
+br Wildlander Steelhound / Cackling Congregation 1234>self: calls a helper into a free rank; calls 3 Stray Hyenas; only when it is the last one alive | cooldown 3
+br Wildlander Steelhound / Cackling Flight ?>?: ?
+
+$ show 'dd:Gestating Heart'
+dd Gestating Heart character: Poisons whoever uses an ability on it and heals itself by it; in the third round becomes the Heart of Darkness. | life 189; speed 2; dodge 23.75; armour 0; resist stun 72.5, poison 87.5, bleeding 67.5, weakening 67.5, moving 73; size 4; kind Eldritch
+dd Gestating Heart / Dispersion 1234>e1234*: Poisons all enemies | aim 113.75; 140% poison 2 (3 on Stygian)
+dd Gestating Heart / Ascension 1234>self: In the third round: turns into the Heart of Darkness
+dd Gestating Heart / Striking back passive: Whoever uses an ability on it is poisoned and it heals itself | heal 12; poison 2 a round for 3 rounds, 150%
+
+$ show dd:Hellion
+dd Hellion character: Front fighter who reaches every rank and makes enemies bleed; the strongest moves leave this hero weaker and slower. | life 26; speed 4; damage 6-12; dodge 10; armour 0; critical 5%; resist stun 40, poison 40, bleeding 40, weakening 30, moving 40, disease 30
+dd Hellion / Wicked Hack 12>e12: Hits | damage +0%; aim 85; critical 4%
+dd Hellion / Iron Swan 1>e4: Hits the last rank from the first | damage +0%; aim 85; critical 5%
+dd Hellion / Barbaric YAWP! 12>e12*: Stuns all in ranks 1 and 2 (lose their next turn); then the user hits weaker and acts later | aim 95; stun (110%); -20% damage; -3 speed; (3 rounds); 3 uses a battle
+dd Hellion / If It Bleeds 123>e23: Hits, makes the target bleed | damage -35%; aim 85; critical 0%; bleed (100%); 2 a round for 3 rounds
+dd Hellion / Breakthrough 234>e123*: Weak hit on all in ranks 1 to 3; moves the user forward 1, who then hits weaker and acts later | damage -50%; aim 85; critical -1%; forward 1; -10% damage; -1 speed; (3 rounds)
+dd Hellion / Adrenaline Rush 1234>self: Heals the user a little, cures poison and bleeding; the user aims better and hits harder | heal 1; +5 aim; +20% damage; (4 rounds)
+dd Hellion / Bleed Out 1>e1: Strong hit, makes the target bleed; then the user hits weaker and acts later | damage +20%; aim 85; critical 6%; bleed (100%); 3 a round for 3 rounds; -20% damage; -3 speed; (3 rounds)
+dd Hellion / Encourage ->a1234: At camp: calms a friend | costs 2 rest points; fear -15
+dd Hellion / Wound Care ->a1234: At camp: heals a friend, cures poison and bleeding | costs 2 rest points; heal 15%
+dd Hellion / Pep Talk ->a1234: At camp: makes a friend harder to frighten | costs 2 rest points; fear taken -15%, 4 battles
+dd Hellion / Battle Trance ->self: At camp: the user hits harder in rank 1 and weaker in any other | costs 3 rest points; damage +25% or -25%, 4 battles
+dd Hellion / Reject the Gods ->a1234+self*: At camp: calms the user a lot, frightens all friends, religious ones more | costs 2 rest points; user fear -30; friends +7, religious +15
+dd Hellion / Sharpen Spear ->self: At camp: the user lands more critical hits | costs 3 rest points; critical +10%, 4 battles
+dd Hellion / Revel ->a1234+self*: At camp: calms the whole group, which is then harder to frighten but aims worse and acts later | costs 3 rest points; fear -20; aim -5; speed -2; fear taken -10%; 4 battles
+dd Hellion / Critical hit bonus passive: After an own critical hit: hits harder against bleeding enemies | +33% damage vs Bleeding; 3 rounds
+
+$ show dd2:Duelist
+dd2 Duelist character: nimble fighter with two stances: most abilities change with the stance she is in; steps back and forth, dodges and hits back | life 28; speed 6; resist bleed 30%, blight 30%, burn 30%, disease 30%, stun 10%, move 40%, debuff 20%, deathblow 60%
+dd2 Duelist / Touché 1234>e12: strong hit; defensive: moves the user back 1, aggressive: forward 1. Better: without a stance gives one by rank | damage 5-7; crit 5%
+dd2 Duelist / Feint 123>e12: weak hit, turns the stance around, user hits back when hit | damage 2-4; crit 5%; riposte 2
+dd2 Duelist / Disengage 123>e123: hit that is not hit back, moves the user back 1; defensive: pulls 1, user gains dodge; aggressive: pushes 1. Better: moves 2 | damage 3-5; crit 5%
+dd2 Duelist / Flick 12>e12: hit; defensive: ignores dodge; aggressive: ignores block. Better: harder to survive | damage 4-6; crit 10%
+dd2 Duelist / Preparation 1234>self: takes the aggressive stance, next hit harder, acts sooner. Better: defensive: hits back harder; aggressive: a critical | strength 1; cooldown 1
+dd2 Duelist / The Boot 123>e12: only aggressive: hit, pushes the target back 2. Better: pushes 3 and marks | damage 2-5; crit 5%
+dd2 Duelist / Again! 1234>a1234: only aggressive: all abilities of a friend are ready again, ends the stance. Better: either stance | 2 uses; cooldown 5
+dd2 Duelist / Flèche 234>e123: strong hit, moves the user forward 3, takes the aggressive stance, loses dodge; harder if already aggressive | damage 6-8; crit 10%; +30% when aggressive
+dd2 Duelist / Meditation 1234>self: takes the defensive stance, much dodge; if defensive before must be hit, if aggressive hits back | dodge 3; taunt 2 or riposte 2; cooldown 1
+dd2 Duelist / Coup de Grâce 1234>e1234: only defensive: hit that ignores block, harder to survive | damage 4; crit 5%; execution 1; cooldown 1
+dd2 Duelist / Ruthless Instruction 1234>a1234: only defensive: gives a friend dodge. Better: aggressive: friend ignores own blindness for a while | dodge 2; cooldown 1
+dd2 Duelist / Riposte Attack 1234>e1234: the hit back when hit while holding riposte | damage 4-7; crit 5%
+dd2 Duelist / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship | damage 4-7; crit 10%
+dd2 Duelist / Touché (Antagoniste) 123>e123: hit; defensive: target hits softer; aggressive: target takes more | damage 4-5; crit 5%
+dd2 Duelist / Feint (Intrépide) 123>e12: weak hit, turns the stance around, user gains dodge | damage 2-4; crit 5%; dodge 2; cooldown 1
+dd2 Duelist / Disengage (Instructrice) 123>e123: hit that is not hit back, moves the user back 2, turns the stance around, gains dodge | damage 3-5; crit 5%
+dd2 Duelist / Disengage (Antagoniste) 123>e123: hit that is not hit back, moves the user back 1; aggressive: marks; defensive: user gains dodge. Better: defensive blinds a marked target | damage 3-5; crit 5%
+dd2 Duelist / Disengage (Intrépide) 123>e123: hit that is not hit back, moves the user back 1; defensive: hides. Better: aggressive: friend behind guards her | damage 3-5; crit 5%; hide 2; cooldown 1
+dd2 Duelist / Preparation (Intrépide) 1234>self: takes the aggressive stance, next hit harder, acts sooner. Better: defensive: ends bleed, blight, burn; aggressive: a critical | strength 1; cooldown 1
+dd2 Duelist / The Boot (Antagoniste) 123>e12: only defensive: hit, pushes the target back 2, stuns a marked one. Better: aggressive: marks | damage 2-5; crit 5%
+dd2 Duelist / Again! (Instructrice) 34>a1234: only aggressive: friend hits harder the more stressed it is. Better: defensive: friend is stressed but gets another whole turn | +10% damage per stress for 4 turns; stress +3; cooldown 3
+dd2 Duelist / Coup de Grâce (Instructrice) 34>e234: hit from the back, harder to survive. Better: a kill makes her abilities ready again | damage 4-6; crit 15%; execution 1; cooldown 1
+dd2 Duelist / Coup de Grâce (Antagoniste) 1234>e234: only aggressive: weak hit, target hits softer and takes more, ends the stance. Better: defensive: stuns | damage 1-2; crit 5%; weak 2; vulnerable 2; cooldown 2
+(31 in all, games dd2: name one, as dd2:Duelist)
+
+$ show ir:Headsman
+ir Headsman character: marks a victim, moves it, then hits it very hard | life 120; nerve 120; speed 4; damage 16-22; dodge 0%; armour 0; magic armour 0; block 0; ward 2; luck 8%; aim 86%
+ir Headsman / Measure the Strength 1234>self: hits harder and more deadly for the whole battle; moves the user forward 2 | damage +5; critical damage +50%
+ir Headsman / Headsman's Mark 1234>e1234: marks: the target takes more and is picked more often; pulls the target forward 3; moves the user forward 1 | damage taken +25%; 2 turns
+ir Headsman / Ability 3 12>e12: hit, more than three times as strong on the one he marked | damage 100%; marked +250%
+
+$ show 'lok:Flame Eater'
+lok Flame Eater character: uses up burning for big damage; resists fire and nature | life 70; speed 60; power 75; motivation 6; armour -35; fire 35; ice -40; nature 25; air 0 (power since 2026)
+lok Flame Eater / Persecution 123>e123*: fire hit on all; the largest harmful state on each grows. Better: grows more | damage 27; +2 stacks; better: +3
+lok Flame Eater / Spontaneous Combustion 123>e1: only from a higher level: fire hit that uses up the burning, all its damage at once | power x0.7; upgrade: power x1
+lok Flame Eater / passive passive: hits harder for each harmful state on the heroes | +5% per stack
+
