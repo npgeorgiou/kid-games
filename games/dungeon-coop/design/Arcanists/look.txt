@@ -977,3 +977,9 @@ dd2 Woodsman / Fell the Tree 12>e12: very strong hit; may give a disease | damag
 dd2 Woodsman / Carve The Toy 1234>e12: hit; bleeding; stress; moves the user forward 1 | damage 4-8; crit 10%; bleed 3; stress 1; forward 1
 dd2 Woodsman / Protect the Child 1234>a1234: guards a friend twice; blocks once; moves the user forward 1 | 2 guards; 1 block; forward 1; cooldown 1
 
+$ show ir:Geomancer
+ir Geomancer character: shuffles the player's ranks and lowers armour | life 140; nerve 140; speed 3; damage 22-24; dodge 0%; armour 0; magic armour 0; block 2; ward 2; luck 10%; aim 101%
+ir Geomancer / Stoneskin 12>a1234: makes a friend tougher; moves the user back 1 | armour +4; magic armour +4; 2 turns
+ir Geomancer / Earthquake 4>e1234*: weak magic hit on everyone; all land on random ranks; the elite one may also stun | damage 40%; elite: stun 20%, 1 turn
+ir Geomancer / Ability 3 123>e1234: three small hits; the target's armour drops; moves the user back 1 | damage 35% three times; armour -2; magic armour -2; 2 turns
+
