@@ -15,3 +15,5 @@
 - The reason why a being fits a faction comes from its source only; never invent a person or a deed to make it fit.
 - Match a being to the whole idea of a faction (who it is, how it wins), never to single words of its description.
 - Never write design rules of your own into the docs: the owner's few rules are enough, the rest is judgement.
+- A level is ten battles against one family; no doors, no dangers, no room with a rule of its own; in every battle somebody stands twice.
+- An enemy steps only to reach a place from where he can do what he cannot do now; an effect without a use for him or a friend is left out.

@@ -45,7 +45,6 @@ const aboutNumbers = stats => stats.map((n, k) => n ? (k === 1 ? 'Acts ' + (n > 
 const aboutPair = i => PAIRS.filter(p => p.items.includes(i.name)).map(p => `With the ${p.items.find(n => n !== i.name)}, both heroes: ${aboutNumbers(p.stats).join(', ')}`);
 const itemWords = i => [...aboutNumbers(i.stats), ...i.hooks.map((h, k) => h.length ? WHEN[k] + ': ' + h.map(e => (e[0] === 5 ? 'the other: ' : WHOSE[e[0]]) + say(e)).join('; ') : '').filter(Boolean), ...aboutPair(i)].join('. ') + '.';
 const aboutItem = i => `<h2>${i.name}</h2><p>${itemWords(i)}</p>`;
-const aboutRoom = r => [...r.danger.map(d => `<b class="danger">${DANGERS[d].name}:</b> ${DANGERS[d].says}.`)];
 // from where it works and whom it reaches, as places in the two lines
 function ranks(a, side = 'hero') {
   const on = ON[a.on], foe = on === 'foe' || on === 'foes', dots = (n, mask, cls, turn) => { let s = Array.from({length: n}, (_, i) => `<i class="${mask >> i & 1 ? cls : ''}"></i>`); if (turn) s.reverse(); return s.join(''); }, hero = side === 'hero';
@@ -63,7 +62,7 @@ function showMap(lighting) {
   newScreen('map', chainMap()); E = null; keep(); const lit = lighting ? lighting.from : S.lit, towers = [];
   FIRES.forEach((p, i) => { const open = i <= Math.max(S.lit, S.open), t = el('fire' + (i === lit && !lighting ? ' next' : open || lighting ? '' : ' far'), fireTower(i < lit), at(p[0] - 80, p[1] - 150), 'button'); t.dataset.beacon = i;
     touch(t, () => { if (busy || !open) return Sound.play('no'); Sound.play('click'); chosen = i; showTown(); }, () => `<h2>${BEACONS[i].name}</h2>`); for (let k = 0; k < (S.flames[i] || 0); k++) t.append(el('ember', '', at(48 + k * 24, 190))); towers.push(t); screen.append(t); });
-  if (S.lit >= 9 && !lighting) { const road = key('go', '8-ui/arrow-right-03', at(560, 772, 480, 92), () => { chosen = LONG_ROAD; showTown(); }); road.dataset.road = 1; road.innerHTML += `<span>The long road${S.far ? ': farthest room ' + S.far : ''}</span>`; screen.append(road); }
+  if (S.lit >= 9 && !lighting) { const road = key('go', '8-ui/arrow-right-03', at(560, 772, 480, 92), () => { chosen = LONG_ROAD; showTown(); }); road.dataset.road = 1; road.innerHTML += `<span>The long road${S.far ? ': farthest battle ' + S.far : ''}</span>`; screen.append(road); }
   if (S.march && !lighting) { const on = key('go', '6-buildings/torch', at(60, 772, 440, 92), () => { E = C.goOn(S); runRoom(); }); on.dataset.on = 1; on.innerHTML += '<span>Go on from here</span>'; screen.append(on); }
   screen.append(soundKey(), grownUp());
   screen.append(sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => { location.href = '../../index.html'; }));
@@ -133,7 +132,7 @@ function showMarket() {   // the traders outside the gate: other goods after eve
     b.innerHTML = it ? `${icon(it.icon)}<div><b>${it.name}</b> <span class="cost">${MARKET.item}${COIN}</span><p>${itemWords(it)}</p></div>` : '<b>Sold</b>'; screen.append(b); });
 }
 
-// SECTION: ROOM -- a battle, then its gold and a healing item, then the next door; ten in a row
+// SECTION: ROOM -- a battle, then its gold and a healing item, then on to the next battle; ten in a row against one family
 const FEET = 338, HEROES_AT = [395, 160], ENEMIES_AT = [680, 900, 1120, 1340], spot = (side, r) => (side ? ENEMIES_AT : HEROES_AT)[r];
 let units = new Map(), strength = [];   // who stands on the screen, and how strong each kind is in this room
 const uid = (side, id) => side + ':' + id, unitAt = (side, r) => [...units.values()].find(u => u.side === side && u.rank === r);
@@ -214,8 +213,8 @@ function choose(t) {   // a hero's turn: press an ability (or the boots), then w
   });
 }
 async function fight(mine) {   // true when it is won; null when the screen was left
-  const gone = () => screen !== mine; strength = C.units(S); const seed = 1 + Math.floor(Math.random() * 1e6), dangers = aboutRoom(E.room); F.begin(C.heroes(S, E), E.enemies, strength, seed); F.happened(); sync(F.state()); purseCount = S.coins; showPurse(S.coins);
-  await Promise.all([...units.values()].map(u => glide(u.body, [{translate: `${u.side ? -300 : -300}px 0`, opacity: 0}, {translate: '0', opacity: 1}], 500))); if (gone()) return null; if (dangers.length) { screen.append(el('board hint road', dangers.join('<br>'), at(270, 30, 850))); await wait(2200); if (gone()) return null; screen.querySelector('.hint')?.remove(); } const setPace = () => { pace = S.fast ? 1 / FIGHT_PACE : FIGHT_PACE; }; setPace();
+  const gone = () => screen !== mine; strength = C.units(S); const seed = 1 + Math.floor(Math.random() * 1e6); F.begin(C.heroes(S, E), E.enemies, strength, seed); F.happened(); sync(F.state()); purseCount = S.coins; showPurse(S.coins);
+  await Promise.all([...units.values()].map(u => glide(u.body, [{translate: `${u.side ? -300 : -300}px 0`, opacity: 0}, {translate: '0', opacity: 1}], 500))); if (gone()) return null; const setPace = () => { pace = S.fast ? 1 / FIGHT_PACE : FIGHT_PACE; }; setPace();
   const fast = key(S.fast ? 'chosen' : '', '9-media/fast-forward', at(1482, 130, 82, 82), () => { S.fast = !S.fast; fast.classList.toggle('chosen', S.fast); setPace(); keep(); }); fast.dataset.fast = 1; screen.append(fast);
   for (;;) { const t = F.next(); await tell(F.happened()); if (gone()) return null; sync(F.state()); if (!t) { pace = 1; fast.remove(); break; }
     const u = unitAt(t.side, t.rank); u.e.classList.add('turn'); let o; if (t.side) { await wait(330); o = F.think(1, t.rank); } else { const all = F.options(0, t.rank); o = all[0].ab === -2 ? all[0] : await choose(t); } if (gone()) return null;
@@ -224,7 +223,7 @@ async function fight(mine) {   // true when it is won; null when the screen was 
 }
 const once = (list, about) => new Promise(done => list.forEach(([e, v]) => { let used = 0; touch(e, () => { if (!used++) { list.forEach(([x]) => x.style.pointerEvents = 'none'); done(v); } }, about && (() => about(v))); }));
 async function runRoom() {
-  const mine = newScreen('room', place(E.room.place)); units = new Map(); screen.append(soundKey(), sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => { C.leave(S); showMap(); }), flames(), el('battle', E.long ? `Battle ${E.at + 1}` : `Battle ${E.at + 1} of ${E.battles}`, at(130, 84))); keep();
+  const mine = newScreen('room', place(E.place)); units = new Map(); screen.append(soundKey(), sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => { C.leave(S); showMap(); }), flames(), el('battle', E.long ? `Battle ${E.at + 1}` : `Battle ${E.at + 1} of ${E.battles}`, at(130, 84))); keep();
   if (E.step === 'fight') {
     const won = await fight(mine); if (won === null) return; if (!won) { C.restock(S); E.step = 'lost'; keep(); return lost(); }
     const st = F.state(), lives = [0, 0]; st.sides[0].forEach(u => { lives[u.id] = u.life; }); const {gold, swift} = C.won(S, E, lives, st.round); keep(); Sound.play('won'); standUp(); await wait(300); if (screen !== mine) return;
@@ -232,7 +231,7 @@ async function runRoom() {
   } else { strength = C.units(S); purseCount = S.coins; showPurse(S.coins); standUp(); if (E.step === 'lost') return lost(); }
   screen.querySelector('.round')?.remove(); if (E.step === 'light') return lightHere(mine);
   if (E.step === 'find') { await takeHealing(mine); if (screen !== mine) return; }
-  return chooseDoor(mine);
+  await Promise.all([...units.values()].map(u => glide(u.e, [{transform: u.e.style.transform}, {transform: `translate(1600px,${FEET}px)`}], 900, 'ease-in'))); if (screen === mine) runRoom();
 }
 const PICTURE = {bread: ['5-food/bread', 'Bread'], herbs: ['5-food/potion', 'Medicine']}, PARTS = {[1 / 4]: 'a quarter', [1 / 2]: 'half'};
 const heals = ({both, part}) => `${both ? 'both heroes' : 'one hero'}: ${PARTS[part]} of the life`;
@@ -243,11 +242,6 @@ async function takeHealing(mine) {   // one of the healing items: the bread is f
     things.forEach(x => x.classList.toggle('taken', x === b)); hint('<p><b>Tap the hero</b> who gets it.</p>'); for (const u of units.values()) { u.e.classList.add('target', 'friend'); u.tap = () => done([n, u.id]); } })));
   if (screen !== mine) return; for (const u of units.values()) { u.tap = null; u.e.classList.remove('target', 'friend'); } things.forEach(b => { b.style.pointerEvents = 'none'; glide(b, [{opacity: 1}, {opacity: 0}], 250).then(() => b.remove()); }); screen.querySelector('.hint')?.remove();
   C.heal(S, E, item, hero); keep(); for (const u of units.values()) if (u.life !== E.life[u.id]) { effect('heal', ...middle(u)); Sound.play('heal'); setLife(u, E.life[u.id]); await wait(320); } await wait(300);
-}
-async function chooseDoor(mine) {
-  const rooms = C.doors(E); keep(); const doors = rooms.map((r, i) => { const b = el('door', `<div class="hole">${place(r.place)}</div><svg viewBox="0 0 330 430">${Pa('M17 424 L17 165 A148 148 0 0 1 313 165 L313 424 L277 424 L277 166 A112 112 0 0 0 53 166 L53 424 Z', '#b98452', 5)}${[0, 1, 2, 3, 4, 5, 6].map(k => { const a = Math.PI * (1 + k / 6); return Pa(`M${165 + 112 * Math.cos(a)} ${166 + 112 * Math.sin(a)} L${165 + 148 * Math.cos(a)} ${165 + 148 * Math.sin(a)}`, 'none', 4); }).join('')}</svg><div class="who">${figure(DATA.units[C.group(r.faction)[0]].name)}</div><div class="board behind"><b>${FAMILY[r.faction]}</b><br>${[...aboutRoom(r), ...r.place === 'beacon' ? ['The wood of the beacon waits.'] : []].join('<br>') || 'No danger.'}${r.place === 'beacon' ? '' : `<br><i>${many(C.gold(r), 'gold coin')} after the battle.</i>`}</div>`, at(rooms.length > 1 ? 662 + i * 460 : 900, 100), 'button'); b.dataset.door = i; screen.append(b); glide(b, [{opacity: 0, transform: 'translateX(80px)'}, {opacity: 1, transform: 'none'}], 350); return b; });
-  const next = await once(doors.map((b, i) => [b, rooms[i]])); if (screen !== mine) return; Sound.play('open'); C.enter(E, next); const X = 900;
-  await Promise.all([...units.values()].map(u => glide(u.e, [{transform: u.e.style.transform}, {transform: `translate(${X}px,${FEET}px) scale(.8)`}], 700, 'ease-in'))); if (screen === mine) runRoom();
 }
 function standUp() { S.party.forEach((h, i) => { let u = units.get(uid(0, i)); if (!u) { const r = [...units.values()].filter(x => !x.side).length; u = addUnit(0, i, C.kind(h), r); u.max = C.fullLife(S, h); effect('heal', ...middle(u)); } setLife(u, E.life[i]); u.states.innerHTML = u.html = ''; u.now = []; u.e.querySelector('.dots').innerHTML = ''; }); }
 const flames = () => { const b = el('flames', '', at(130, 40)); for (let k = 0; k < E.flames; k++) b.append(el('ember', '', at(k * 34, 6, 28, 28))); return b; };

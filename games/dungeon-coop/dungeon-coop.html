@@ -56,15 +56,12 @@ button{appearance:none;border:0;background:none;font:inherit;color:inherit;paddi
 .thing .name{position:absolute;left:-40px;right:-40px;top:206px;text-align:center;font-size:30px;font-weight:bold;color:#fff1cf;-webkit-text-stroke:7px #2b1712;paint-order:stroke fill}
 .fx{position:absolute;pointer-events:none}
 .thing{width:240px;height:240px;transition:filter .3s}.thing svg{width:240px;height:240px}.thing:not(.taken){animation:lure 1.8s ease-in-out infinite}@keyframes lure{50%{transform:translateY(-10px)}}
-.door{width:330px;height:430px}.door .hole{position:absolute;left:35px;top:35px;width:260px;height:380px;border-radius:130px 130px 0 0;overflow:hidden;background:#2b1712}.door .place{left:-60px;top:20px;width:640px;height:360px}.door>svg{position:absolute;inset:0;width:330px;height:430px}.door .who{position:absolute;left:85px;top:200px;width:160px;height:192px;transform:scaleX(-1);filter:brightness(.22)}.door .who svg{width:160px;height:192px}
 .fire{position:absolute;width:160px;height:200px}.fire svg{width:160px;height:200px}.fire.next{animation:lure 1.4s ease-in-out infinite;filter:drop-shadow(0 0 16px #ffd76a)}.fire.far{filter:brightness(.6) saturate(.5)}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:burn .7s ease-in-out infinite alternate}@keyframes burn{from{transform:scale(1,.94) skewX(-2deg)}to{transform:scale(.96,1.06) skewX(3deg)}}
 #card.board{position:absolute;z-index:40;width:640px;padding:20px 28px;font-size:25px;line-height:1.3;pointer-events:none;background:#fff1cf}#card .ranks{display:inline-flex;margin-right:8px}#card .now{border-top:3px solid #b99a6a;padding-top:8px}#card h2{font-size:32px;color:#7a1f2b;margin-bottom:8px}#card p{margin-top:8px}
 #veil{position:absolute;inset:0;background:rgba(20,8,10,.62);z-index:20;pointer-events:none}
 .ember{position:absolute;width:20px;height:26px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#ffe08a 25%,#e8742c 65%);border:3px solid #2b1712}.flames{width:110px;height:44px;pointer-events:none}
 #ready .key{flex-direction:column;gap:6px}#ready .key b{font-size:21px;color:#2b1712;line-height:1}#ready .key.go{flex-direction:row;font-size:34px}
-.hint.road{display:block;font-size:23px;text-align:center}.danger{color:#b1262b}
-.board.behind{left:-55px;top:440px;width:440px;padding:12px 18px;font-size:20px;line-height:1.2;text-align:center;background:#fff1cf;border-radius:22px}.board.behind>b:first-child{font-size:24px;color:#7a1f2b}
 .key.ware{justify-content:flex-start;gap:18px;padding:16px;text-align:left;color:#2b1712}.key.ware>svg{width:74px;height:74px;flex:none;color:#7a1f2b}.key.ware b{font-size:27px;color:#7a1f2b}.key.ware p{font-size:22px;line-height:1.2;margin-top:6px}.key.ware .cost{font-size:26px;font-weight:bold;margin-left:10px;white-space:nowrap}.key.ware.off>div{opacity:.5}
 .lesson,.bag{padding:24px 34px;font-size:24px;line-height:1.25}.lesson h2,.bag h2{font-size:32px;color:#7a1f2b;margin-bottom:8px}.bag p{width:560px}.board>.key.way{flex-direction:column;gap:6px;padding:10px;font-size:22px;font-weight:normal;text-align:center;line-height:1.15}.way b{font-size:28px;color:#7a1f2b}.key.way>svg{width:44px;height:44px;flex:none}
 .shop{flex-direction:column}.shop b{font-size:23px}
@@ -434,7 +431,7 @@ function makeFight(DATA, instance) {
 // The nine stations of the chain, Loulon first (corpus/byzantine-border.md, source 98). enemies: who holds the beacon; hero: who joins when it burns.
 const BEACONS = [
   {name: 'Loulon', enemies: ['Devourers'], hero: 'Maximou'},
-  {name: 'Argaios', enemies: ['Growers'], hero: 'Beauty'},
+  {name: 'Argaios', enemies: ['Growers', 'Thieves'], hero: 'Beauty'},
   {name: 'Samos', enemies: ['Reedstalkers'], hero: 'Kostantis'},
   {name: 'Aigilon', enemies: ['Rotborn'], hero: 'Veil bearer'},
   {name: 'Mamas', enemies: ['Ascendants'], hero: 'Monk'},
@@ -443,23 +440,13 @@ const BEACONS = [
   {name: 'Saint Auxentius', enemies: ['Legion', 'Frostborn'], hero: 'Hardrada'},
   {name: 'Pharos', enemies: ['Menders'], hero: null},
 ];
-const FIRST_HEROES = ['Digenes', 'Healer', 'Skoutatos', 'Kallinikos'], ROAMING = ['Thieves'];   // the Kallikantzaroi can be met anywhere
+const FIRST_HEROES = ['Digenes', 'Healer', 'Skoutatos', 'Kallinikos'];
 const PLACES = ['tower', 'bridge', 'spring', 'cave', 'city'];
-const BATTLES = 10, COINS = {battle: 2, danger: 1, flame: 3, swift: 3}, SWIFT = 5, DUSK = 25, MANY = 3, PRICE = [6, 9], MOST = 2, SLOTS = 3, FLAMES = 3, FIRST_ITEMS = ['Military belt', 'Horn', 'Pavise', 'Chain shirt', 'Honey bread'];
+const BATTLES = 10, COINS = {battle: 3, flame: 3, swift: 3}, SWIFT = 5, DUSK = 25, PRICE = [6, 9], MOST = 2, SLOTS = 3, FLAMES = 3, FIRST_ITEMS = ['Military belt', 'Horn', 'Pavise', 'Chain shirt', 'Honey bread'];
 const STEP = {hit: 2, pierce: 2, bash: 2, heal: 2, burn: 1, regen: 1, strong: 1, next: 2, weak: 1, hard: 1, soft: 1, block: 3, answer: 2, doom: 3, infight: 2, ward: 1};
 const SIDE = {'': 0, me: 1, friends: 2, foes: 3, front: 4};
 const effects = text => text.split(', ').map(t => { const w = t.split(' '), who = w[0] in SIDE ? w.shift() : ''; return [SIDE[who], VERBS.indexOf(w[0]), +w[1] || 0, +w[2] || 0, 0]; });   // written as in tools/units.txt
 
-// each: on both heroes; foes: on the enemies.
-// Dangers of a road: how ready the enemies are when the heroes come in
-const DANGERS = [
-  {name: 'Ambush', says: 'the enemies act first in the first round', foes: 'foes soon 1'},
-  {name: 'On guard', says: 'every enemy has a shield of 3', foes: 'foes block 3'},
-  {name: 'Fury', says: 'the enemies hit for +1 for three rounds', foes: 'foes strong 1 3'},
-  {name: 'Thorns', says: 'whoever hits an enemy loses 2 life, for two rounds', foes: 'foes answer 2 2'},
-  {name: 'Hard skin', says: 'every hit on an enemy is 1 smaller for three rounds', foes: 'foes hard 1 3'},
-  {name: 'Evil eye', says: 'every hit on the heroes is 1 bigger for three rounds', each: 'me soft 1 3'},
-];
 // Two items that belong together: worn by the party, by one hero or by both, they give both heroes more
 const PAIRS = [
   {items: ['War drum', 'Horn'], stats: [0, 0, 1, 0, 0, 0]}, {items: ['Second shield', 'Shield boss'], stats: [0, 0, 0, 1, 0, 0]}, {items: ['Honey bread', 'Wineskin'], stats: [5, 0, 0, 0, 0, 0]}, {items: ['Net', 'Hook'], stats: [0, 0, 1, 0, 0, 0]},
@@ -473,8 +460,7 @@ const TRICKS = {
 };
 // Between two battles lie these healing items; the heroes take one. part: how much of the full life comes back; both: to both heroes, else to the one they choose
 const HEALING = {bread: {both: true, part: 1 / 4}, herbs: {both: false, part: 1 / 2}};
-const ROAD = [[0, 1], [0, 1], [0, 1], [0, 2], [1, 2], [1, 2], [1, 2], [1, 2], [1, 2]], GATE = [0, 0, 1, 1, 1, 1, 2, 2, 2];   // how many dangers stand behind the two doors on the way to each beacon, and in its last battle
-const LONG_ROAD = 9;   // after the ninth fire: battles without end, as far as one goes
+const LONG_ROAD = 9;   // after the ninth fire: battles without end, another family after every ten
 const MARKET = {items: 3, item: 8};
 
 function makeCampaign(DATA, random = Math.random) {
@@ -495,57 +481,37 @@ function makeCampaign(DATA, random = Math.random) {
   const pairs = s => { const on = s.party.flatMap(h => wornBy(s, h)).map(i => i.name); return PAIRS.filter(p => p.items.every(n => on.includes(n))); };
   const numbers = (s, hero) => wornBy(s, hero).concat(pairs(s)).reduce((sum, i) => sum.map((n, k) => n + i.stats[k]), [0, 0, 0, 0, 0, 0]);
   const fullLife = (s, hero) => DATA.units[kind(hero)].life + numbers(s, hero)[0];
-  // everything both heroes bring into the fight, in the order it happens: the dangers, then their items
-  function gear(s, e) {
-    const out = s.party.map(h => { const stats = numbers(s, h); return {stats, hooks: wornBy(s, h).reduce((all, i) => all.map((x, k) => x.concat(i.hooks[k])), DATA.items[0].hooks.map(() => []))}; });
-    const deep = 1 + Math.floor(e.at / 10), danger = e.room.danger.map(d => DANGERS[d]), START = 3 * 3;
-    const list = (x, k) => x[k] ? effects(x[k]) : [], worse = l => l.map(f => { const g = f.slice(); if (g[3]) g[2] *= deep; return g; });
-    const each = [...danger.flatMap(d => worse(list(d, 'each')))], foes = [...danger.flatMap(d => worse(list(d, 'foes')))], first = [each.slice(), each.slice()];
-    for (const f of foes) { const i = first[0].length + out[0].hooks[0].length < START ? 0 : 1; first[i].push(f); }
-    out.forEach((g, i) => { g.hooks[0] = [...first[i], ...g.hooks[0]]; if (g.hooks[0].length > START) throw Error('more than a hero can start with'); });
-    return out;
-  }
-  // four different kinds of a family, each where most of its abilities work
-  function group(faction) {
-    if (DATA.groups[faction]) return pick(DATA.groups[faction]).slice();   // made by hand, front first
-    const fam = mix(DATA.units.map((u, i) => i).filter(i => DATA.units[i].side === 'enemy' && DATA.units[i].faction === faction)).slice(0, 4), able = (i, r) => { const a = DATA.units[i].abilities; return a.filter(x => x.from >> r & 1).length / a.length; };
-    let best = -1, out = fam;
-    const walk = (left, line, n) => { if (!left.length) { if (n > best) { best = n; out = line; } return; } left.forEach((k, i) => walk(left.filter((_, j) => j !== i), [...line, k], n + able(k, line.length))); };
-    walk(fam, [], 0); return out;
-  }
-  const known = b => [...new Set(BEACONS.slice(0, b + 1).flatMap(x => x.enemies).concat(ROAMING))];
-  const dangers = n => mix(DANGERS.map((_, i) => i)).slice(0, n);
-  function door(e, last, n) {
-    const others = known(e.beacon).filter(f => f !== e.met), place = last ? 'beacon' : pick(PLACES.filter(p => p !== (e.room && e.room.place)));
-    return {place, faction: last ? pick(BEACONS[e.beacon].enemies) : pick(others), danger: dangers(n)};
+  // everything both heroes bring into the fight
+  const gear = s => s.party.map(h => ({stats: numbers(s, h), hooks: wornBy(s, h).reduce((all, i) => all.map((x, k) => x.concat(i.hooks[k])), DATA.items[0].hooks.map(() => []))}));
+  // who stands in a battle: one of the groups made by hand for the family, front first, with the same enemy twice or more
+  const group = (faction, before = []) => pick(DATA.groups[faction].filter(g => new Set(g).size < g.length && g.join() !== before.join())).slice();
+  const FAMILIES = Object.keys(DATA.groups);
+  // the next battle of an expedition: another place, the same family from the first battle to the last
+  function battle(e) {
+    const last = e.at + 1 >= e.battles; e.step = 'fight'; if (e.long && e.at % BATTLES === 0) e.family = pick(FAMILIES.filter(f => f !== e.family));
+    e.place = last ? 'beacon' : pick(PLACES.filter(p => p !== e.place)); e.enemies = group(e.family, e.enemies);
   }
   const chest = s => mix(DATA.items.map((_, i) => i).filter(i => !s.items.includes(i))).slice(0, 3);
   const restock = s => { s.market = {items: chest(s).slice(0, MARKET.items)}; };
   return {
     fresh, levels, taught, units, fullLife, group, kind, pairs, restock, wornBy,
     setOut(s, beacon) {
-      const long = beacon === LONG_ROAD, e = {beacon, long, at: 0, battles: long ? 1e9 : BATTLES, flames: long ? 1 : FLAMES, step: 'fight', next: null, life: s.party.map(h => fullLife(s, h)), met: null, room: null};
-      e.room = door(e, false, 0); if (!long) e.room.faction = BEACONS[beacon].enemies[0]; e.met = e.room.faction; e.enemies = group(e.room.faction); restock(s); s.march = e; e.party = s.party.slice(); return e; },
+      const long = beacon === LONG_ROAD, e = {beacon, long, at: 0, battles: long ? 1e9 : BATTLES, flames: long ? 1 : FLAMES, life: s.party.map(h => fullLife(s, h)), family: long ? null : pick(BEACONS[beacon].enemies)};
+      battle(e); restock(s); s.march = e; e.party = s.party.slice(); return e; },
     // the expedition of a game that was closed goes on where it was
     goOn(s) { s.party = s.march.party.slice(); s.march.life = s.party.map((h, i) => Math.max(1, Math.min(fullLife(s, h), s.march.life[i]))); return s.march; },
     leave(s) { s.march = null; },
-    heroes(s, e) { const g = gear(s, e); return s.party.map((h, i) => ({kind: kind(h), lost: fullLife(s, h) - e.life[i], gear: g[i]})); },
-    // after a won battle: the one who fell stands up again with a third of his life. The gold is found once, at the end: more behind a dangerous door, more for a swift win
-    gold: room => COINS.battle + COINS.danger * room.danger.length,
+    heroes(s, e) { const g = gear(s); return s.party.map((h, i) => ({kind: kind(h), lost: fullLife(s, h) - e.life[i], gear: g[i]})); },
+    // after a won battle: the one who fell stands up again with a third of his life. The gold is found once, at the end, and more for a swift win
     won(s, e, lives, rounds) {
-      const gold = this.gold(e.room), swift = rounds <= SWIFT ? COINS.swift : 0; s.coins += gold + swift; e.step = this.isLast(e) ? 'light' : 'find';
+      const gold = COINS.battle, swift = rounds <= SWIFT ? COINS.swift : 0; s.coins += gold + swift; e.step = this.isLast(e) ? 'light' : 'find';
       e.life = s.party.map((h, i) => lives[i] > 0 ? lives[i] : Math.ceil(fullLife(s, h) / 3)); if (e.long) s.far = Math.max(s.far, e.at + 1); return {gold, swift};
     },
     // the same room again, rested: a hurt pair that must repeat a fight half alive only loses again (tools/campaign.js). It costs one of the flames they carry.
     canTry: e => e.flames > 1,
     again(s, e) { e.flames--; e.step = 'fight'; e.life = s.party.map(h => fullLife(s, h)); },
-    // the healing item is used at once: by both heroes, or by the one chosen
-    heal(s, e, item, hero) { const {both, part} = HEALING[item]; e.life = s.party.map((h, i) => both || i === hero ? Math.min(fullLife(s, h), e.life[i] + Math.ceil(fullLife(s, h) * part)) : e.life[i]); e.step = 'door'; },
-    doors(e) {
-      if (e.next) return e.next; const count = n => Math.min(MANY, n);
-      if (!e.long && e.at + 2 >= e.battles) return e.next = [door(e, true, count(GATE[e.beacon]))];
-      const n = e.long ? [Math.floor(e.at / 3), 1 + Math.floor(e.at / 3)] : ROAD[e.beacon], a = door(e, false, count(n[0])); let b; do b = door(e, false, count(n[1])); while (b.place === a.place || known(e.beacon).length > 2 && b.faction === a.faction); return e.next = mix([a, b]); },
-    enter(e, room) { e.at++; e.next = null; e.step = 'fight'; e.room = room; e.met = room.faction; e.enemies = group(room.faction); },
+    // the healing item is used at once: by both heroes, or by the one chosen; then they go on
+    heal(s, e, item, hero) { const {both, part} = HEALING[item]; e.life = s.party.map((h, i) => both || i === hero ? Math.min(fullLife(s, h), e.life[i] + Math.ceil(fullLife(s, h) * part)) : e.life[i]); e.at++; battle(e); },
     isLast: e => e.at + 1 >= e.battles,
     // the fire is lit; every flame still carried is worth coins, the first time
     light(s, e) { s.march = null; const first = e.beacon === s.lit; let hero = null, coins = 0; if (first) { s.lit++; s.open = Math.max(s.open, s.lit); coins = COINS.flame * e.flames; s.coins += coins; hero = BEACONS[e.beacon].hero; if (hero && !s.heroes.includes(hero)) s.heroes.push(hero); else hero = null; } s.flames[e.beacon] = Math.max(s.flames[e.beacon] || 0, e.flames); return {first, hero, coins}; },
@@ -556,7 +522,7 @@ function makeCampaign(DATA, random = Math.random) {
     bare(s, hero, slot) { if (s.worn[hero]) s.worn[hero][slot] = null; },
   };
 }
-if (typeof module !== 'undefined') module.exports = {makeFight, makeCampaign, effects, BEACONS, DANGERS, PAIRS, TRICKS, LONG_ROAD, VERBS, TIMED, ON, COINS, HEALING, BATTLES, PRICE, MOST, SWIFT};
+if (typeof module !== 'undefined') module.exports = {makeFight, makeCampaign, effects, BEACONS, PAIRS, TRICKS, LONG_ROAD, VERBS, TIMED, ON, COINS, HEALING, BATTLES, PRICE, MOST, SWIFT};
 
 // SECTION: WORDS -- what every ability, state and item does, in words with its numbers; used by the page and by the design sheets (tools/design.py)
 // Needs VERBS and ON of rules.js; DATA only for whom a summons brings.
@@ -570,7 +536,6 @@ const SAYS = {hit: n => n + ' damage', pierce: n => n + ' damage through any shi
   watch: (n, t) => `whoever changes place loses ${n} life ${rounds(t)}`, wide: t => 'the next hit reaches everyone it could choose ' + rounds(t), burst: () => 'all the burning left falls at once'};
 const SUFFERS = ['marked', 'burning', 'held in place', 'stunned', 'weakened', 'softened', 'slowed'];   // on whom a hit does more
 const WHOSE = ['', 'self: ', 'friends: ', 'all enemies: ', 'the front enemy: ', 'that enemy: '], WHEN = ['When a fight starts', 'Every round', 'When moved', 'With every hit', 'When hit', 'When bringing an enemy down', 'When healed', 'When helping the friend', 'When the friend is hit', 'When the friend falls', 'When stunned'], MORE = ['life', '', 'damage with every hit', '', 'damage from burning', 'life when healing'];
-const FAMILY = {Devourers: 'Lamia and her brood', Growers: 'Stoicheia', Reedstalkers: 'Neraides', Rotborn: 'Vrykolakes', Ascendants: 'Demons of the Ladder', Collision: 'Ogres', Arcanists: 'Witches', Bastion: 'Paulicians', Legion: 'Saracen raiders', Frostborn: 'The Rus', Menders: 'Hospitallers', Thieves: 'Kallikantzaroi'};
 const TO = {foe: a => a.all ? 'All in reach: ' : 'One enemy: ', foes: () => 'All enemies: ', own: () => 'Self or a friend: ', friend: () => 'A friend: ', friends: () => 'All friends: ', team: () => 'Whole side: ', me: () => 'Self: '};
 const say = e => { const v = VERBS[e[1]]; return SAYS[v](e[2], e[3]) + (v === 'hit' && e[3] ? ` (${e[3]} if ${SUFFERS[e[4] >> 4]})` : '') + (v === 'hit' && e[4] & 15 ? `, heals self ${e[4] & 15}` : ''); };
 const clauses = list => { let who = 0; return list.map(e => { const same = e[0] === who; who = e[0]; return (same ? '' : WHOSE[e[0]]) + say(e); }).join(', '); };
@@ -643,7 +608,6 @@ const aboutNumbers = stats => stats.map((n, k) => n ? (k === 1 ? 'Acts ' + (n > 
 const aboutPair = i => PAIRS.filter(p => p.items.includes(i.name)).map(p => `With the ${p.items.find(n => n !== i.name)}, both heroes: ${aboutNumbers(p.stats).join(', ')}`);
 const itemWords = i => [...aboutNumbers(i.stats), ...i.hooks.map((h, k) => h.length ? WHEN[k] + ': ' + h.map(e => (e[0] === 5 ? 'the other: ' : WHOSE[e[0]]) + say(e)).join('; ') : '').filter(Boolean), ...aboutPair(i)].join('. ') + '.';
 const aboutItem = i => `<h2>${i.name}</h2><p>${itemWords(i)}</p>`;
-const aboutRoom = r => [...r.danger.map(d => `<b class="danger">${DANGERS[d].name}:</b> ${DANGERS[d].says}.`)];
 // from where it works and whom it reaches, as places in the two lines
 function ranks(a, side = 'hero') {
   const on = ON[a.on], foe = on === 'foe' || on === 'foes', dots = (n, mask, cls, turn) => { let s = Array.from({length: n}, (_, i) => `<i class="${mask >> i & 1 ? cls : ''}"></i>`); if (turn) s.reverse(); return s.join(''); }, hero = side === 'hero';
@@ -661,7 +625,7 @@ function showMap(lighting) {
   newScreen('map', chainMap()); E = null; keep(); const lit = lighting ? lighting.from : S.lit, towers = [];
   FIRES.forEach((p, i) => { const open = i <= Math.max(S.lit, S.open), t = el('fire' + (i === lit && !lighting ? ' next' : open || lighting ? '' : ' far'), fireTower(i < lit), at(p[0] - 80, p[1] - 150), 'button'); t.dataset.beacon = i;
     touch(t, () => { if (busy || !open) return Sound.play('no'); Sound.play('click'); chosen = i; showTown(); }, () => `<h2>${BEACONS[i].name}</h2>`); for (let k = 0; k < (S.flames[i] || 0); k++) t.append(el('ember', '', at(48 + k * 24, 190))); towers.push(t); screen.append(t); });
-  if (S.lit >= 9 && !lighting) { const road = key('go', '8-ui/arrow-right-03', at(560, 772, 480, 92), () => { chosen = LONG_ROAD; showTown(); }); road.dataset.road = 1; road.innerHTML += `<span>The long road${S.far ? ': farthest room ' + S.far : ''}</span>`; screen.append(road); }
+  if (S.lit >= 9 && !lighting) { const road = key('go', '8-ui/arrow-right-03', at(560, 772, 480, 92), () => { chosen = LONG_ROAD; showTown(); }); road.dataset.road = 1; road.innerHTML += `<span>The long road${S.far ? ': farthest battle ' + S.far : ''}</span>`; screen.append(road); }
   if (S.march && !lighting) { const on = key('go', '6-buildings/torch', at(60, 772, 440, 92), () => { E = C.goOn(S); runRoom(); }); on.dataset.on = 1; on.innerHTML += '<span>Go on from here</span>'; screen.append(on); }
   screen.append(soundKey(), grownUp());
   screen.append(sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => { location.href = '../../index.html'; }));
@@ -731,7 +695,7 @@ function showMarket() {   // the traders outside the gate: other goods after eve
     b.innerHTML = it ? `${icon(it.icon)}<div><b>${it.name}</b> <span class="cost">${MARKET.item}${COIN}</span><p>${itemWords(it)}</p></div>` : '<b>Sold</b>'; screen.append(b); });
 }
 
-// SECTION: ROOM -- a battle, then its gold and a healing item, then the next door; ten in a row
+// SECTION: ROOM -- a battle, then its gold and a healing item, then on to the next battle; ten in a row against one family
 const FEET = 338, HEROES_AT = [395, 160], ENEMIES_AT = [680, 900, 1120, 1340], spot = (side, r) => (side ? ENEMIES_AT : HEROES_AT)[r];
 let units = new Map(), strength = [];   // who stands on the screen, and how strong each kind is in this room
 const uid = (side, id) => side + ':' + id, unitAt = (side, r) => [...units.values()].find(u => u.side === side && u.rank === r);
@@ -812,8 +776,8 @@ function choose(t) {   // a hero's turn: press an ability (or the boots), then w
   });
 }
 async function fight(mine) {   // true when it is won; null when the screen was left
-  const gone = () => screen !== mine; strength = C.units(S); const seed = 1 + Math.floor(Math.random() * 1e6), dangers = aboutRoom(E.room); F.begin(C.heroes(S, E), E.enemies, strength, seed); F.happened(); sync(F.state()); purseCount = S.coins; showPurse(S.coins);
-  await Promise.all([...units.values()].map(u => glide(u.body, [{translate: `${u.side ? -300 : -300}px 0`, opacity: 0}, {translate: '0', opacity: 1}], 500))); if (gone()) return null; if (dangers.length) { screen.append(el('board hint road', dangers.join('<br>'), at(270, 30, 850))); await wait(2200); if (gone()) return null; screen.querySelector('.hint')?.remove(); } const setPace = () => { pace = S.fast ? 1 / FIGHT_PACE : FIGHT_PACE; }; setPace();
+  const gone = () => screen !== mine; strength = C.units(S); const seed = 1 + Math.floor(Math.random() * 1e6); F.begin(C.heroes(S, E), E.enemies, strength, seed); F.happened(); sync(F.state()); purseCount = S.coins; showPurse(S.coins);
+  await Promise.all([...units.values()].map(u => glide(u.body, [{translate: `${u.side ? -300 : -300}px 0`, opacity: 0}, {translate: '0', opacity: 1}], 500))); if (gone()) return null; const setPace = () => { pace = S.fast ? 1 / FIGHT_PACE : FIGHT_PACE; }; setPace();
   const fast = key(S.fast ? 'chosen' : '', '9-media/fast-forward', at(1482, 130, 82, 82), () => { S.fast = !S.fast; fast.classList.toggle('chosen', S.fast); setPace(); keep(); }); fast.dataset.fast = 1; screen.append(fast);
   for (;;) { const t = F.next(); await tell(F.happened()); if (gone()) return null; sync(F.state()); if (!t) { pace = 1; fast.remove(); break; }
     const u = unitAt(t.side, t.rank); u.e.classList.add('turn'); let o; if (t.side) { await wait(330); o = F.think(1, t.rank); } else { const all = F.options(0, t.rank); o = all[0].ab === -2 ? all[0] : await choose(t); } if (gone()) return null;
@@ -822,7 +786,7 @@ async function fight(mine) {   // true when it is won; null when the screen was 
 }
 const once = (list, about) => new Promise(done => list.forEach(([e, v]) => { let used = 0; touch(e, () => { if (!used++) { list.forEach(([x]) => x.style.pointerEvents = 'none'); done(v); } }, about && (() => about(v))); }));
 async function runRoom() {
-  const mine = newScreen('room', place(E.room.place)); units = new Map(); screen.append(soundKey(), sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => { C.leave(S); showMap(); }), flames(), el('battle', E.long ? `Battle ${E.at + 1}` : `Battle ${E.at + 1} of ${E.battles}`, at(130, 84))); keep();
+  const mine = newScreen('room', place(E.place)); units = new Map(); screen.append(soundKey(), sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => { C.leave(S); showMap(); }), flames(), el('battle', E.long ? `Battle ${E.at + 1}` : `Battle ${E.at + 1} of ${E.battles}`, at(130, 84))); keep();
   if (E.step === 'fight') {
     const won = await fight(mine); if (won === null) return; if (!won) { C.restock(S); E.step = 'lost'; keep(); return lost(); }
     const st = F.state(), lives = [0, 0]; st.sides[0].forEach(u => { lives[u.id] = u.life; }); const {gold, swift} = C.won(S, E, lives, st.round); keep(); Sound.play('won'); standUp(); await wait(300); if (screen !== mine) return;
@@ -830,7 +794,7 @@ async function runRoom() {
   } else { strength = C.units(S); purseCount = S.coins; showPurse(S.coins); standUp(); if (E.step === 'lost') return lost(); }
   screen.querySelector('.round')?.remove(); if (E.step === 'light') return lightHere(mine);
   if (E.step === 'find') { await takeHealing(mine); if (screen !== mine) return; }
-  return chooseDoor(mine);
+  await Promise.all([...units.values()].map(u => glide(u.e, [{transform: u.e.style.transform}, {transform: `translate(1600px,${FEET}px)`}], 900, 'ease-in'))); if (screen === mine) runRoom();
 }
 const PICTURE = {bread: ['5-food/bread', 'Bread'], herbs: ['5-food/potion', 'Medicine']}, PARTS = {[1 / 4]: 'a quarter', [1 / 2]: 'half'};
 const heals = ({both, part}) => `${both ? 'both heroes' : 'one hero'}: ${PARTS[part]} of the life`;
@@ -841,11 +805,6 @@ async function takeHealing(mine) {   // one of the healing items: the bread is f
     things.forEach(x => x.classList.toggle('taken', x === b)); hint('<p><b>Tap the hero</b> who gets it.</p>'); for (const u of units.values()) { u.e.classList.add('target', 'friend'); u.tap = () => done([n, u.id]); } })));
   if (screen !== mine) return; for (const u of units.values()) { u.tap = null; u.e.classList.remove('target', 'friend'); } things.forEach(b => { b.style.pointerEvents = 'none'; glide(b, [{opacity: 1}, {opacity: 0}], 250).then(() => b.remove()); }); screen.querySelector('.hint')?.remove();
   C.heal(S, E, item, hero); keep(); for (const u of units.values()) if (u.life !== E.life[u.id]) { effect('heal', ...middle(u)); Sound.play('heal'); setLife(u, E.life[u.id]); await wait(320); } await wait(300);
-}
-async function chooseDoor(mine) {
-  const rooms = C.doors(E); keep(); const doors = rooms.map((r, i) => { const b = el('door', `<div class="hole">${place(r.place)}</div><svg viewBox="0 0 330 430">${Pa('M17 424 L17 165 A148 148 0 0 1 313 165 L313 424 L277 424 L277 166 A112 112 0 0 0 53 166 L53 424 Z', '#b98452', 5)}${[0, 1, 2, 3, 4, 5, 6].map(k => { const a = Math.PI * (1 + k / 6); return Pa(`M${165 + 112 * Math.cos(a)} ${166 + 112 * Math.sin(a)} L${165 + 148 * Math.cos(a)} ${165 + 148 * Math.sin(a)}`, 'none', 4); }).join('')}</svg><div class="who">${figure(DATA.units[C.group(r.faction)[0]].name)}</div><div class="board behind"><b>${FAMILY[r.faction]}</b><br>${[...aboutRoom(r), ...r.place === 'beacon' ? ['The wood of the beacon waits.'] : []].join('<br>') || 'No danger.'}${r.place === 'beacon' ? '' : `<br><i>${many(C.gold(r), 'gold coin')} after the battle.</i>`}</div>`, at(rooms.length > 1 ? 662 + i * 460 : 900, 100), 'button'); b.dataset.door = i; screen.append(b); glide(b, [{opacity: 0, transform: 'translateX(80px)'}, {opacity: 1, transform: 'none'}], 350); return b; });
-  const next = await once(doors.map((b, i) => [b, rooms[i]])); if (screen !== mine) return; Sound.play('open'); C.enter(E, next); const X = 900;
-  await Promise.all([...units.values()].map(u => glide(u.e, [{transform: u.e.style.transform}, {transform: `translate(${X}px,${FEET}px) scale(.8)`}], 700, 'ease-in'))); if (screen === mine) runRoom();
 }
 function standUp() { S.party.forEach((h, i) => { let u = units.get(uid(0, i)); if (!u) { const r = [...units.values()].filter(x => !x.side).length; u = addUnit(0, i, C.kind(h), r); u.max = C.fullLife(S, h); effect('heal', ...middle(u)); } setLife(u, E.life[i]); u.states.innerHTML = u.html = ''; u.now = []; u.e.querySelector('.dots').innerHTML = ''; }); }
 const flames = () => { const b = el('flames', '', at(130, 40)); for (let k = 0; k < E.flames; k++) b.append(el('ember', '', at(k * 34, 6, 28, 28))); return b; };
