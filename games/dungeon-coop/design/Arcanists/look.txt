@@ -902,3 +902,30 @@ dd2 Flagellant / Sepsis (Maniac) 1234>e12: only when hurt or in a bad state: giv
 dd2 Flagellant / Sepsis (Exanimate) 12>e123: only when hurt: turns all blight left on the target into damage now, heals the user up to a level | 100% of the blight; heals to 45%; needs life below 50%; 2 uses; cooldown 2
 (32 in all, games dd2: name one, as dd2:Flagellant)
 
+$ show dd2:Highwayman
+dd2 Highwayman character: all ranks: shoots from the back, cuts from the front, moves often and hits back when hit | life 35; speed 5; resist bleed 30%, blight 30%, burn 30%, disease 30%, stun 30%, move 30%, debuff 20%, deathblow 60%
+dd2 Highwayman / Wicked Slice 123>e12: strong hit, harder for a dying enemy to survive | damage 4-8; crit 15%; execution 1
+dd2 Highwayman / Pistol Shot 234>e234: hit from afar; a marked target acts later. Better: a marked target is stunned instead | damage 3-6; crit 10%
+dd2 Highwayman / Duelist's Advance 234>e123: hit, moves the user forward 1, user hits back when hit, gains block. Better: more hitting back, dodge instead of block | damage 3-5; crit 5%; riposte 2; block 1
+dd2 Highwayman / Tracking Shot 1234>e1234: removes dodge, hiding and mark from the target, cannot be dodged. Better: target cannot gain dodge | 2 rounds without dodge when better
+dd2 Highwayman / Take Aim 1234>self: user's next hit is critical, removes own blindness. Better: next two hits critical | crit tokens 1; cooldown 2
+dd2 Highwayman / Point Blank Shot 1>e1: strong hit, pushes the target back 1, marks it, moves the user back 1 | damage 6-10; crit 10%
+dd2 Highwayman / Grapeshot Blast 1234>e12*: hits all in the first two ranks; user hits harder next after a critical. Better: targets also slower | damage 3-5; crit 5%; speed -2 for 3 turns when better
+dd2 Highwayman / Open Vein 123>e12: hit and bleed; twice the bleed on a marked target | damage 3-5; crit 5%; bleed 2; +100% bleed on marked
+dd2 Highwayman / Highway Robbery 234>e123: removes 2 good states from the target, cannot be dodged, target crits less. Better: steals them, user crits more | removes 2; crit -5% for 3 turns; cooldown 1
+dd2 Highwayman / Double Tap 23>e23: hit, stronger against a badly hurt enemy. Better: also harder for a dying enemy to survive | damage 4-8; crit 5%; +30% damage if target life below 30%
+dd2 Highwayman / Double Cross 12>e12: hit that ignores and removes block, target takes more, user gains block. Better: takes more twice | damage 2-4; crit 5%; block 1
+dd2 Highwayman / Riposte Attack 1234>e1234: the hit back when hit while holding riposte; may mark the target | damage 4-6; crit 10%; mark 33%
+dd2 Highwayman / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship; may mark the target | damage 3-6; crit 5%; mark 33%
+dd2 Highwayman / Wicked Slice (Rogue) 12>e12: strong hit, harder for a dying enemy to survive. Better: much harder | damage 4-8; crit 15%; execution 1
+dd2 Highwayman / Duelist's Advance (Rogue) 234>e123: hit, moves the user forward 2, hits back when hit, gains block. Better: stronger block | damage 3-5; crit 5%; riposte 2; block 1
+dd2 Highwayman / Take Aim (Rogue) 123>self: user acts sooner, hits back when hit, and again each round. Better: hits back harder | riposte 2; riposte each round for 3 turns; cooldown 3
+dd2 Highwayman / Grapeshot Blast (Rogue) 1>e123*: hits all in the first three ranks, moves the user back 1 | damage 3-5; crit 5%
+dd2 Highwayman / Pistol Shot (Sharpshot) 34>e234: strong hit from the back ranks | damage 5-8; crit 10%
+dd2 Highwayman / Point Blank Shot (Sharpshot) 1>e1: strong hit, pushes the target back 2, marks it, moves the user back 2 | damage 6-10; crit 10%
+dd2 Highwayman / Grapeshot Blast (Sharpshot) 34>e34*: hits all in the last two ranks | damage 3-6; crit 10%
+dd2 Highwayman / Double Tap (Sharpshot) 234>e123: hit, moves the user back 1; if the target survives the user shoots it again at once; no body may stand there | damage 2-4; crit 5%
+dd2 Highwayman / Second Shot (Sharpshot) 1234>e1234: free second shot at the target of Double Tap, ignores forced targets. Better: also marks | damage 2-4; crit 5%
+dd2 Highwayman / Grapeshot Blast (Yellowhand) 123>e12*: hits all in the first two ranks and lowers their resistance to bleed. Better: they bleed more | damage 2-3; crit 5%; bleed resistance -10%
+(31 in all, games dd2: name one, as dd2:Highwayman)
+
