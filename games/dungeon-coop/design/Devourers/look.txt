@@ -963,3 +963,35 @@ windup + step_back: 10
   dd2 Death / Waning Crescent 1234>e12: hit block step_back windup
   dd2 Occultist / Sacrificial Stab (Aspirant) 123>e123: hit step_back kill_condition uses_mark block windup
 
+$ find hit --kind ability --side player --game ce --more
+hit: 29
+  ce Strongman / Front Blow 1>e12: hit rank_condition
+  ce Strongman / Stunning Attack 12>?: hit stun
+  ce Strongman / Boomerang 34>e1234*: hit many vulnerable
+  ce Strongman / Weight Throw ?>?: hit
+  ce Clown / Ball Throw 1234>e1234: hit fear push
+  ce Clown / Hammer Hit 12>e12: hit
+  ce Clown / Mock Throw ?>?: hit break_defence
+  ce Clown / Knockback 1>e12: hit push cost
+  ce Escape Artist / Lock Throw 34>e234: hit stun
+  ce Escape Artist / Release 1234>e1234*: hit many cure
+  ce Fire Blower / Fire Ring 34>e23: hit trap burn rank_effect
+  ce Fire Blower / Fire Blow 123>e1234*: hit many break_defence
+  ce Fire Blower / Fire Throw ?>?: hit
+  ce Fire Blower / Fire Whirl 234>e1: hit remove_good
+  ce Fire Blower / Fire Whip 34>e12: hit burn
+  ce Illusionist / The Saw 34>e12: hit shuffle
+  ce Illusionist / The Apparition ?>e?: hit many
+  ce Fakir / Blow Pipe 1234>e1234: hit fear
+  ce Ventriloquist / Hit Yourself ?>?: hit control
+  ce Acrobat / Electric Ring ?>?: trap fear rank_effect hit
+  ce Acrobat / Hula Blast 23>e34: hit weaken
+  ce Acrobat / Trapeze Kick 34>e1234*: hit many
+  ce Acrobat / Pirouette 12>e12: hit vulnerable remove_bad
+  ce Knife Thrower / Double Shot 34>e1234: hit many cost
+  ce Knife Thrower / ? (Russian name Razrez, a cut) 12>e12: hit
+  ce Stilt Boxer / Windmill Punch ?>?: hit break_defence
+  ce Juggler / 3 Pin Throw ?>?: hit kill_condition
+  ce Balancer / Raining Arrows 34>?: hit cost
+  ce Strongman / ? (Hungarian name Sulyos csapas, a heavy blow) 1>e12: hit
+
