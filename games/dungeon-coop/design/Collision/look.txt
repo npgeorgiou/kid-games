@@ -717,3 +717,9 @@ br Troglodyte Hunting Pack / Stick 'em 1234>e1234: weakens the target in some wa
 br Troglodyte Hunting Pack / Bash 'em 123>e12: stuns (loses its next turn); with a Breaker in the pack
 br Troglodyte Hunting Pack / Whack 4>e12: hit; moves the user forward 1; with a Breaker in the pack
 
+$ show 'br:Troglodyte Slinger'
+br Troglodyte Slinger character: thrower in the back; stuns, cannot reach the first rank | life 27; speed 7; dodge 8; armour 20%
+br Troglodyte Slinger / Amber Bola 34>e12: hit; pushes the target back 1; covers the target in amber: acting weakens it; always in the preparation round | damage 4-8; hit chance 95.5%; crit 1%; push 1, chance 110%
+br Troglodyte Slinger / Subterranean Discharge 34>e234: hit; frightens; stuns (loses its next turn); never picks a stunned hero | damage 7-13; hit chance 85%; crit 3%; stress +7; stun 110%
+br Troglodyte Slinger / Sickening Spew 12>e12: hit; blights; moves the user back 1 | damage 2-4; hit chance 80%; crit 0%; blight 4, chance 100%
+
