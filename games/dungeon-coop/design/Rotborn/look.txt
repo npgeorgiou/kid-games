@@ -764,3 +764,9 @@ ir Dark Knight / Unfeeling Aggression 34>e12: hits the target and one behind, mo
 ir Dark Knight / Abyssal Hunger 12>e1234*: takes life from all enemies, heals the user; cannot miss, goes through all defence. Better: Ravenous Abyss - takes more; or Dark Greed - takes much more from one enemy | 12 life each; cost 60 rage; Ravenous 15; Greed 35 from one
 ir Dark Knight / Feature passive: cannot be hit critically
 
+$ show 'br:Cactonid Arcanoid'
+br Cactonid Arcanoid character: spits acid on two neighbours at its own cost; bites back when hit | life 42; speed 3; dodge 0; armour 25%
+br Cactonid Arcanoid / Spit Splash 12>e1234: hit on two; blights; may give a disease; hits two neighbouring ranks; hurts the user | damage 5-11; hit chance 85%; crit 3%; blight 5, chance 100%; disease 15%; hurts itself 6
+br Cactonid Arcanoid / Salivation 1234>self: hits back when hit; for a time hits back whenever it is hit and heals by it; in the preparation round, and when under 80% life | 4 rounds; its hit back: damage 3-7, hit chance 90%, heals it 5; cooldown 3
+br Cactonid Arcanoid / Lungebox 34>e12: hit; moves the user forward 1 | damage 3-7; hit chance 75%; crit 2%
+
