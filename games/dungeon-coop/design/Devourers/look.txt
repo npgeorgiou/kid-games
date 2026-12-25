@@ -1056,3 +1056,10 @@ br Cactonid Hemophyll / Hungry Lunge 34>e12: hit; moves the user forward 1 | dam
 br Cactonid Hemophyll / Manic Hunger 12>e12: weakens the target in some way; blights
 br Cactonid Hemophyll / Spines passive: whoever hits it is hurt | 10% of the damage goes back
 
+$ show 'br:Cactonid Savage Duplicant'
+br Cactonid Savage Duplicant character: wild copy: blight first, then hits the blighted harder; hits back | life 39; speed 10; dodge 7; armour 5%
+br Cactonid Savage Duplicant / Venom Shower 12>e1234: hit; blights | damage 6-10; hit chance 82.5%; crit 12%; blight 3, chance 100%
+br Cactonid Savage Duplicant / Mandible Strike 12>e123: hit; harder on a blighted one; bleeds | damage 7-15, +33% and crit +5% on a blighted one; hit chance 85%; crit 8%; bleed 5, chance 100%
+br Cactonid Savage Duplicant / The Hunger 34>e12: hit; moves the user forward 3; heals the user | damage 3-6; hit chance 90%; crit 2%; heals 10%
+br Cactonid Savage Duplicant / Injector Frenzy 12>self: hits back when hit; for a time hits back whenever it is hit; in the preparation round | 4 rounds; its hit back: damage 3-6, hit chance 90%, bleed 3
+
