@@ -643,3 +643,14 @@ dd2 Abomination / Rage (Moribund) 12>e12: beast, needs stress: strong hit, more 
 dd2 Abomination / Maul (Fiend) 12>e12: beast: hit and strong bleed, stresses the user | damage 4-7; crit 5%; bleed 4; own stress +2
 (36 in all, games dd2: name one, as dd2:Abomination)
 
+$ show dd:Baron
+dd Baron character: Hides in one of four eggs among his guests, comes out in three acts with stronger guests each time; nobody can heal while eggs remain. | life 233; speed 10; dodge 22; armour 10; resist stun 87, poison 85, bleeding 55, weakening 60, moving 85; kind Bloodsucker
+dd Baron / The Show Begins 1234>self: The user hides in one of the eggs, one more egg appears, all eggs are mixed up
+dd Baron / The Second Act 1234>self: Under two thirds of life: all helpers leave, four new eggs appear, the user hides in one, ranks are mixed up
+dd Baron / The Third Act 1234>self: Under one third of life: all helpers leave, four new eggs appear, the user hides in one, ranks are mixed up
+dd Baron / Crowd Pleaser 1234>e1234*: Hits all enemies, weaker the further back; moves the user forward 3 | damage 5-6, -85% damage vs rank 4, -67% damage vs rank 3, -33% damage vs rank 2; aim 93.75; critical 6%; forward 3
+dd Baron / Necessary Discipline 1234>e234: Hits, frightens the target greatly, makes the target bleed, pulls the target forward 1, frightens the target over rounds; moves the user back 2 | damage 5-11; aim 103.75; critical 12%; 95% fear +20; 120% bleed 4; 120% pull 1; fear 4 a round; back 2
+dd Baron / The Thirst 1234>e1234: Hits; heals the user a lot, moves the user forward 3; the user acts sooner, aims worse, resists bleeding less | damage 5-9; aim 103.75; critical 6%; heal 18; weakening: -23% bleed resist, -15% aim; +3 speed
+dd Baron / Forced Enthusiasm 1234>a1234: Makes a friend hit harder, act sooner and land more critical hits | +10% damage, +4 speed, +3% critical
+dd Baron / Guests of Honor 1234>a1234: If no egg was broken this round, opens all eggs and lets out every enemy inside; ranks are mixed up
+
