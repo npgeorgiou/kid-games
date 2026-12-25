@@ -911,3 +911,11 @@ br Thrall / Riposte 1234>e1234: the hit back: weak hit | damage -60%; accuracy 7
 br Thrall / Critical bonus passive: after a critical hit the user hits harder | +20% damage
 br Thrall / Pain passive: every damage in battle also gives the user stress | +3 stress
 
+$ show 'br:Troglodyte Killerbite'
+br Troglodyte Killerbite character: armoured biter that runs in, bites and runs back; bleed | life 23; speed 11; dodge 2; armour 50%
+br Troglodyte Killerbite / Scuttle 4>self: moves the user forward 1; the user hides | hidden 3 rounds
+br Troglodyte Killerbite / Track Scent 1234>self: the user crits more; only in the preparation round | crit +6% for the fight
+br Troglodyte Killerbite / Gouge 'em 23>e12: hit; bleeds; moves the user forward 1 | damage 7-13; hit chance 85%; crit 6%; bleed 3, chance 100%
+br Troglodyte Killerbite / Butcher 'em 12>e12: hit; harder on an amber-covered one; bleeds; moves the user back 3 | damage 5-10; hit chance 82.5%; crit 8%; bleed 6, chance 100%
+br Troglodyte Killerbite / Swarm! 1234>self: heals itself and joins another pack troglodyte into one Hunting Pack; turn 3 or later | heals 50%
+
