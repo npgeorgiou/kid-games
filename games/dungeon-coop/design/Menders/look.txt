@@ -574,3 +574,10 @@ br Legion Deadbolt / Spiritual Salvo 34>e1234: hit; harder on a marked one; hard
 br Legion Deadbolt / Sweeping Blockade 12>e12: hit; pushes the target back 1; moves the user back 1 | damage 5-9; hit chance 85%; crit 2.5%; push 1, chance 100%
 br Legion Deadbolt / Pious Phalanx ?>?: ?
 
+$ show 'br:Legion Missionary'
+br Legion Missionary character: shield bearer of the Legion | life 41; speed 1; dodge 0; armour 25%
+br Legion Missionary / Invocation 12>e1234: hit; harder on an expiated one; the target takes more damage | damage 7-14, +70% on an expiated one; hit chance 95%; crit 5%; damage taken +15%
+br Legion Missionary / Guardian Assault 12>e12: hit; stuns (loses its next turn) | damage 5-11; hit chance 84%; crit 4%; stun 90%
+br Legion Missionary / Blockade Charge 34>e12: hit; moves the user forward 1 | damage 3-5; hit chance 65%; crit 2%
+br Legion Missionary / Rapture 1234>self: the user and all friends stun more surely and resist stun better | stun chance +20%; stun resistance +20%
+
