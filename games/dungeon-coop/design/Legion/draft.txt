@@ -16,7 +16,7 @@ enemy E1: drummer, life 12, alert 12
   A: 1234 > friend 1234: wide 2, next 1, cure
     from: dd2 Drummer / ORDER: Slay the Wounded
     card: Hush (runeterra)
-    left out: bleed = another of its family does that; here it would be one thing too many
+    left out: bleed = the move stays simple without it
     for: orders E3 and E5 to hit both heroes
     as one: in one move the sweep is ordered, the next blow is prepared and poison leaves
   B: 123 > foe 12: hit 1, mark 2, soft 1 2
@@ -56,12 +56,12 @@ enemy E5: rider, life 12, alert 5
   A: 12 > foe 12: hit 3 marked 7, me back 2
     from: br Troglodyte Killerbite / Butcher 'em
     card: Garudan, Heart of the Mountain (faeria)
-    left out: bleed = another of its family does that; here it would be one thing too many
+    left out: bleed = the move stays simple without it
     for: strikes whoever E3.A has pointed at
   B: 34 > foe 12: hit 3, me forward 2, me hide 1
     from: dd2 Grave Robber / Lunge (Nightsworn)
     card: Iona, Beloved by All (faeria)
-    left out: ignore_defence = another of its family does that; here it would be one thing too many
+    left out: ignore_defence = the move stays simple without it
     for: rides in to where E5.A works
     as one: in one move the blow lands, the striker presses on and the striker vanishes
 group: E4 E5 E3 E1
