@@ -730,3 +730,13 @@ dd2 Cabin Boy / Spawning Ground 1234>e1234: the turn after: hit that cannot be h
 dd2 Cabin Boy / Room to grow passive: with one free rank it becomes a Bosun, Fish Monger, Captain or Wharf Rat; with two (a body counts as free) it may become a Docker
 dd2 Cabin Boy / Newborn Mutation passive: what it becomes hits harder, is faster and may block when hit, for the whole fight | damage +25%; speed +2; block 33%
 
+$ show 'ir:Bride of Iratus'
+ir Bride of Iratus character: shooter for the back ranks who shoots whoever moves and lives by critical hits | life 75; attack 23-28; fright 22-24; armour 0; magic armour 0; accuracy 115%; block 0; ward 0; dodge 5%; luck 14%; speed 6
+ir Bride of Iratus / Chestpiercer 34>e1234: shot with strong critical hits. Better: Heartpiercer - even stronger critical hits; or Lungpiercer - a critical hit stuns | damage 100% of attack; critical 175%; Heartpiercer 225%; Lungpiercer stun 1 action, not bosses
+ir Bride of Iratus / Flames of Love 123>e1234: hit that sets the target on fire. Better: Flames of Eternal Love - burns longer; or Flame of Passionate Love - hits and burns harder | damage 70% of attack, then 35% a turn, 2 turns; Eternal 3 turns; Passionate 85% and 45%
+ir Bride of Iratus / Overwatch 34>self: watching posture: every enemy that moves is hit; moves the user back 1. Better: Careful Watch - harder to hit while watching; or Deadly Watch - goes through armour | damage 55% of attack; Careful dodge +33
+ir Bride of Iratus / Think of Him 34>self: hits and frightens harder for the rest of the fight. Better: Worship Him - the leader's spells are also stronger for a while; or Adore Him - more | attack +10, dread +10 to end of fight; Worship spell power +16, 3 turns; Adore +14
+ir Bride of Iratus / Warning Shot 1234>e123: frightens, breaks postures, pushes the target back 1, moves the user back 3. Better: You Won't Get Him! - holds instead of pushing; or Get Away From Him! - ignores magic blocks | fright 100% of dread
+ir Bride of Iratus / Rose for a Lady 234>e1234*: hits all enemies, always critical. Better: Master's Rose - harder but not surely critical; or Bloody Rose - stronger critical hits | damage 50% of attack; cost 50 rage; Master's 75%; Bloody critical 225%
+ir Bride of Iratus / Feature passive: more critical hits against women | luck +25
+
