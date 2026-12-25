@@ -1,20 +1,29 @@
 # Made by tools/design.py from the approved factions (design/), those approved before (old.txt) for the others, and items.txt. Never written by hand: the build refuses it.
 
-hero Kallinikos: Arcanists, life 21, alert 14
-  Greek Fire: 1 > foe 12 all: hit 2, burn 2 2, push 1
-  Well-Aimed Pot: 12 > foe 2: hit 3, soft 3 2, me next 4
-  Strong Wine: 2 > own 12: heal 7, strong 3 2
-enemy Reader: Arcanists, reader, life 10, alert 11
-  Read Aloud: 34 > friends: next 3
-  Curse: 1234 > foe 12: hit 4
-enemy Cauldron witch: Arcanists, brewer, life 11, alert 4
-  Boil Over: 1234 > foes: hit 1, burn 1 2
-enemy Evil eye: Arcanists, curser, life 12, alert 13
-  Evil Eye: 34 > foe 2: hit 3, strip, weak 3 2
-enemy Whirling witch: Arcanists, sweeper, life 12, alert 9
-  Broom: 1234 > foe 12 all: hit 2, push 1, me back 2
-enemy Star caller: Arcanists, caster, life 10, alert 7
-  Falling Stars: 234 > foes: doom 5 1
+hero Kallinikos: Arcanists, life 22, alert 14
+  Greek Fire: 12 > foe 12 all: hit 1, burn 1 2
+  Well-Aimed Pot: 12 > foe 1234: hit 4
+  Strong Wine: 12 > me: heal 6, next 3, strong 1 2
+enemy Star caller: Arcanists, marker, life 11, alert 13
+  Read Your Star: 1234 > foe 12: mark 2, me block 2
+  Falling Stone: 12 > foe 12: hit 3
+enemy Reader: Arcanists, reader, life 11, alert 11
+  Read Aloud: 1234 > friends: next 2
+  Pointed Curse: 1234 > foe 12: hit 2, mark 2, me answer 2 1
+enemy Evil eye: Arcanists, caster, life 11, alert 7
+  Evil Eye: 234 > foes: doom 4 1
+  Spit and Step Back: 123 > foe 12: hit 2, me back 1, soft 1 2
+enemy Cauldron witch: Arcanists, brewer, life 12, alert 5
+  Boil Over: 1234 > foes: hit 1, burn 1 3, strip
+  Ladle on the Marked: 12 > foe 12: hit 3 marked 7, me heal 2
+enemy Whirling witch: Arcanists, sweeper, life 11, alert 9
+  Broom Dive: 234 > foe 12: hit 2 marked 6, me strong 1 2
+  Stir the Flames: 12 > foe 12: burst, hit 1 marked 4
+group Arcanists: Whirling witch, Cauldron witch, Star caller, Evil eye
+group Arcanists: Cauldron witch, Cauldron witch, Star caller, Reader
+group Arcanists: Whirling witch, Whirling witch, Reader, Star caller
+group Arcanists: Cauldron witch, Whirling witch, Reader, Reader
+group Arcanists: Cauldron witch, Star caller, Evil eye, Evil eye
 
 hero Healer: Menders, life 22, alert 8
   Bandage and Balm: 2 > own 12: heal 8, regen 4 2
