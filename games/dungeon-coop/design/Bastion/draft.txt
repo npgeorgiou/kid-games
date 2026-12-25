@@ -1,0 +1,70 @@
+hero H: life 32, alert 5
+  A: 12 > me: taunt 1, answer 5 3
+    from: dd2 Man-at-Arms / Retribution
+    card: Bronze Scales (sts1)
+    for: holds the blows until H.C has grown strong
+  B: 12 > own 12: cure, block 6
+    from: dd2 Altar / Bone Weaving (Obsession)
+    card: Leap (sts1)
+    for: covers whoever H.A cannot
+  C: 12 > foe 12: hit 2, me next 3, me block 2
+    from: ir Berserker / Ability 1
+    card: Iron Wave (sts1)
+    for: strikes back in the time that H.A has bought
+    as one: in one move the blow lands, the striker winds up again and the striker covers himself
+enemy E1: wall, life 15, alert 10
+  A: 12 > me: taunt 1, answer 2 2, hard 1 2
+    from: ir Skeleton / Astounding Fortitude
+    card: Ulani, Defender of Oversky (faeria)
+    for: stands before E2 and E5
+    as one: in one move he calls the blows, he waits to strike back and the skin hardens
+  B: 34 > foe 12: hit 2, me forward 1, weak 1 2
+    from: dd2 Patient / Sterile Morsel
+    card: Garudan, Heart of the Mountain (faeria)
+    left out: bleed = another of its family does that; here it would be one thing too many
+    for: comes to where E1.A works
+    as one: in one move the blow lands, the striker presses on and the arm grows heavy
+enemy E2: hedge, life 11, alert 7
+  A: 1234 > foe 12: hit 3 marked 6, me answer 2 1
+    from: br Bounty Hunter / Riposte
+    card: Bronze Scales (sts1)
+    for: the spear for whoever E3.A has set his eye on
+  B: 1234 > me: next 6
+    from: br Legion Deadbolt / Smiting Bolts
+    card: Double Tap (sts1)
+    for: lowers the spear for a harder E2.A
+enemy E3: gatekeeper, life 13, alert 9
+  A: 1234 > foe 12: hit 2, mark 2, me back 1
+    from: dd2 Death / Shadow of Death
+    card: Garudan, Heart of the Mountain (faeria)
+    for: sets his eye on one for E2.A
+    as one: in one move the blow lands, he is marked and the striker draws back
+  B: 34 > foe 12: hit 2, push 1, weak 1 2
+    from: br Troglodyte Slinger / Amber Bola
+    card: Sunken Tower (faeria)
+    for: throws back whoever stands before E1
+    as one: in one move the blow lands, he is thrown back and the arm grows heavy
+enemy E4: protector, life 16, alert 11
+  A: 1234 > friend 1234: guard 2, hard 1 2
+    from: br Cleric Errant / Knight's Vow
+    card: Donimir of Troy (gwent)
+    for: covers E2 and E5
+  B: 12 > foe 12: hit 2 marked 5, weak 2 2
+    from: br Cleric Errant / Hammer of Faith
+    card: Bloody Baron (gwent)
+    for: strikes whoever E5.A has named
+enemy E5: preacher, life 14, alert 8
+  A: 1234 > foe 12: mark 2, weak 1 2, strip
+    from: dd2 Occultist / Weakening Curse
+    card: Spores (gwent)
+    for: names one for E2.A from behind
+    as one: in one move he is marked, the arm grows heavy and his protection falls
+  B: 1234 > friends: hard 1 2
+    from: wa Sd.Kfz. 251 / Iron Screen
+    card: Mad Charge (gwent)
+    for: hardens E1 and E4
+group: E1 E3 E2 E2
+group: E4 E3 E5 E2
+group: E1 E1 E5 E2
+group: E3 E3 E2 E1
+group: E4 E3 E5 E5
