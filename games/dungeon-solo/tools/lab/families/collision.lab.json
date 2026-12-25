@@ -1,1 +1,1 @@
-{"solo":{"cornerer":-0.0022,"shuffler":0.1876,"crusher":0.007},"wins":{"cornerer":0.837,"shuffler":0.32,"crusher":0.62},"trios":[{"ids":["cornerer","crusher","shuffler"],"harm":0.0587,"win":0.657,"synergy":-0.0054}]}
+{"solo":{"cornerer":0.0159,"crusher":0.3543,"shuffler":0.0179},"wins":{"cornerer":0.65,"crusher":0.023,"shuffler":0.78},"trios":[{"ids":["cornerer","shuffler","crusher"],"harm":0.2138,"win":0.25,"synergy":0.0844}]}

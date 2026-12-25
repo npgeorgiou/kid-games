@@ -1,1 +1,1 @@
-{"solo":{"saboteur":0.1298,"smuggler":0.1317,"hoarder":0.3756},"wins":{"saboteur":0.423,"smuggler":0.32,"hoarder":0.063},"trios":[{"ids":["saboteur","hoarder","smuggler"],"harm":0.1762,"win":0.363,"synergy":-0.0362}]}
+{"solo":{"saboteur":0.0881,"hoarder":0.0748,"smuggler":0.0117},"wins":{"saboteur":0.367,"hoarder":0.153,"smuggler":0.75},"trios":[{"ids":["saboteur","smuggler","hoarder"],"harm":0.0344,"win":0.643,"synergy":-0.0238}]}

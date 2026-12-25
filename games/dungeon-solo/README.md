@@ -12,7 +12,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 |---|---|
 | `dungeon-solo.html` | The rough test version, one file, edited directly; its EFFECTS section (what tiles do to monsters) is also built into `test.html` |
 | `tools/flows.py`, `tools/harness.py` | Play tests |
-| `test.html` | The human test version: the owner's families as levels (easiest first), any hero, changeable mid-game; each unit's life, fists and share and each tile's damage or gift and share, editable while playing, exported as JSON. Built by `node tools/lab/build-test.js` from `tools/lab/test-page.html`, the lab engine, the families and the effect strips in `tools/lab/fx/` (cut by `tools/particle-effects/strip.py`); rebuild after any family or engine change |
+| `test.html` | The human test version: the owner's families as levels (easiest first), any hero, changeable mid-game; each unit's fists and share and each tile's damage or gift and share, editable while playing, exported as JSON. Built by `node tools/lab/build-test.js` from `tools/lab/test-page.html`, the lab engine, the families and the effect strips in `tools/lab/fx/` (cut by `tools/particle-effects/strip.py`); rebuild after any family or engine change |
 | `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |
 | `inspiration.md` | The games this one takes after: loop, mechanics, heroes, enemies, tiles, compared |
 | `unit-design.md` | How a family, hero or item is made here, step by step |
@@ -28,7 +28,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `tools/lab/families/<family>.lab.json` | The family's lab results: `node family.js 30 <ids> > families/<family>.lab.json` |
 | `tools/lab/families/<family>.js` | The family's units as code: text, body, hooks, and `interacts` (with, reason) |
 | `enemy-item-options.md` | The family rules 1 to 19 (what is allowed and refused), the 11 families (Rotborn and Devourers are one family; idea, mechanics, boss abilities; each is 3 units that interact and the boss on top; the owner's units and the neutral units), and the item list |
-| `heroes.md` | The heroes as the game has them now: start, passive, active; copied from the game's hero table |
+| `heroes.md` | The heroes as the rough version has them (the test version's are START in `tools/lab/engine.js`): start, passive, active; copied from the game's hero table |
 
 Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 
@@ -37,6 +37,7 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 `python3 tools/harness.py flows`. A page address with `?seed=` repeats a game, `?board=` sets a scene. `python3 tools/balance.py 400` plays whole games.
 
 ## Now
+The test version (`test.html`) has fists only, no hearts: one number for hitting and for living, with armor on top; numbers and texts are in `tools/lab/engine.js`. The rough version still has hearts and the old Legion units.
 Monster families: the owner's list in `enemy-item-options.md`, 3 units per family (Ascendants out, Reedstalkers none) and 11 neutral units, coded in `tools/lab/families/` and labbed (records in `units/<family>.family.md`); not in the page yet. The page still plays the old Legion units (drummer, bearer, skirmisher, quartermaster, boss). Only the hero's own kills count toward the boss (lab).
 Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, Rotborn, Reedstalkers, Devourers); starts in `heroes.md`.
 
@@ -44,7 +45,7 @@ Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, 
 Unit harm and synergy are to be talked through with the owner before the units go into the page.
 The engine in `tools/lab/engine.js` still holds the old units' named rules (scribe, apprentice, bellringer and others); they go when the page gets the new units.
 
-Collision's lab results are older than Shuffler's better choices: run the lab for it again (they also set the order of the levels).
+Vulture and Ghoul do the same with fists only, but for the amount; the owner says if one gets a new trick.
 
 ## Task list
 

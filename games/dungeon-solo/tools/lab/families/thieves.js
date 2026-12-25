@@ -6,26 +6,26 @@ module.exports = h => {
   const golds = () => [...Array(9).keys()].filter(j => S().tiles[j] && S().tiles[j].kind === 'gold');
   return {
     saboteur: {
-      name: 'Saboteur',
+      name: 'Saboteur', body: {life: 2},
       text: 'Your blast tiles hurt you too.',
       note: 'Turns your blasts against you. Kill it before using them.',
-      interacts: [{with: 'smuggler', short: 'hearts', reason: 'makes the missing healing tiles hurt more'}],
+      interacts: [{with: 'smuggler', short: 'fists', reason: 'makes the missing healing tiles hurt more'}],
       backfire: () => true,
     },
     hoarder: {
-      name: 'Hoarder',
-      text: 'Only with gold on the board. Every step: +1 gold on a gold tile, +1 fist, +1 life.',
+      name: 'Hoarder', body: {life: 1},
+      text: 'Only with gold on the board. Every step or hit: +1 gold on a gold tile, +1 fist.',
       note: 'Grows while gold lies on the board. Pick up the gold or kill it.',
       interacts: [{with: 'smuggler', short: 'grows', reason: 'makes Smuggler\'s board harder'}],
       only: () => golds().length > 0,
       tick: (c, i) => {
         const g = golds(); if (!g.length) return;
         const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1;
-        T(i).sb += 1; T(i).life += 1; T(i).mx += 1;
+        E.grow(i, 1);
       },
     },
     smuggler: {
-      name: 'Smuggler',
+      name: 'Smuggler', body: {life: 1},
       text: 'No new healing or armor tiles.',
       note: 'Stops healing and armor coming. Kill it when you need them.',
       interacts: [{with: 'saboteur', short: 'no healing', reason: 'makes Saboteur\'s backfire stay'}],

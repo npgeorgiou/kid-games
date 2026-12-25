@@ -24,7 +24,8 @@ const objectAt = name => {   // the object literal after `const name =`, found b
   do { d += pageText[j] === '{' ? 1 : pageText[j] === '}' ? -1 : 0; j++; } while (d);
   return eval('(' + pageText.slice(i, j) + ')');
 };
-const TIPS = objectAt('ABILITIES');
+const TIPS = Object.fromEntries(Object.entries(objectAt('ABILITIES')).map(([k, t]) => [k, t.map(x => x.replace(/heart/g, 'fist'))]));   // this version has fists only
+TIPS.boss[1] = '+1 fist while it stands in a full line.'; TIPS.heal[1] = 'Gives you 2 fists.'; TIPS.food[1] = 'Gives you 1 fist.'; TIPS.armor[1] = 'Gives you 2 armor.'; TIPS.cloak[1] = 'Gives you 1 armor.';
 // effect strips (made by tools/particle-effects/strip.py into fx/): name -> {src: data URI, frames}; the PNG's width is at bytes 16-19
 const FX = Object.fromEntries(fs.readdirSync(path.join(LAB, 'fx')).map(f => { const b = fs.readFileSync(path.join(LAB, 'fx', f)); return [f.slice(0, -4), {src: 'data:image/png;base64,' + b.toString('base64'), frames: b.readUInt32BE(16) / b.readUInt32BE(20)}]; }));
 const FXJS = fs.readFileSync(path.join(GAME, '..', '..', 'tools', 'particle-effects', 'fx.js'), 'utf8');

@@ -1,1 +1,1 @@
-{"solo":{"warden":0.0216,"glacier":0.0033,"chill":0.5552},"wins":{"warden":0.67,"glacier":0.69,"chill":0.093},"trios":[{"ids":["warden","chill","glacier"],"harm":0.196,"win":0.42,"synergy":0.0026}]}
+{"solo":{"warden":0.0271,"chill":0.0403,"glacier":0.1749},"wins":{"warden":0.53,"chill":0.5,"glacier":0.09},"trios":[{"ids":["warden","glacier","chill"],"harm":0.0452,"win":0.42,"synergy":-0.0356}]}

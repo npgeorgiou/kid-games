@@ -1,1 +1,1 @@
-{"solo":{"sprout":-0.0578,"root":0.4408,"gardener":0.4327},"wins":{"sprout":0.957,"root":0.11,"gardener":0.087},"trios":[{"ids":["sprout","gardener","root"],"harm":0.2344,"win":0.33,"synergy":-0.0375}]}
+{"solo":{"sprout":-0.0002,"gardener":0.1979,"root":0.0584},"wins":{"sprout":0.997,"gardener":0.363,"root":0.797},"trios":[{"ids":["sprout","root","gardener"],"harm":0.0497,"win":0.687,"synergy":-0.0357}]}

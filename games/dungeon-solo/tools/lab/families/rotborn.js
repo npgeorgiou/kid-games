@@ -1,19 +1,19 @@
 'use strict';
 // Rotborn: those who live from the dead. The owner's units: Ghoul, Bloat, Maggot.
-const FUSE = 3, BURST = 2, GROW = 3;   // Bloat bursts after 3 steps and hits every tile for 2; Ghoul gains 3 life per death
+const FUSE = 3, BURST = 2, GROW = 3;   // Bloat bursts after 3 steps or hits and hits every tile for 2; Ghoul gains 3 fists per death
 module.exports = h => {
   const {S, mon, T, E} = h;
   return {
     ghoul: {
-      name: 'Ghoul', body: {life: 3, str: 2},
-      text: 'Any death: +3 life.',
+      name: 'Ghoul', body: {life: 2},
+      text: 'Any death: +3 fists.',
       note: 'Grows from every death. Kill it before the others.',
       interacts: [{with: 'bloat', short: 'deaths', reason: 'makes Ghoul grow from each Maggot a burst kills'}],
-      any: (c, o) => { T(o).life += GROW; T(o).mx += GROW; },
+      any: (c, o) => { E.grow(o, GROW); },
     },
     bloat: {
-      name: 'Bloat',
-      text: 'After 3 steps it bursts: 2 to every tile, you too.',
+      name: 'Bloat', body: {life: 2},
+      text: 'After 3 steps or hits it bursts: 2 to every tile, you too.',
       note: 'Kills Maggots when it bursts, which feeds Ghouls. Kill it before it bursts, or kill the Ghoul.',
       interacts: [{with: 'maggot', short: 'kills', reason: 'makes Maggots die and come back'}, {with: 'ghoul', short: 'deaths', reason: 'makes Ghoul grow'}],
       // the burst goes tile by tile, and each death sets off what it sets off before the next tile is hit
@@ -31,11 +31,11 @@ module.exports = h => {
       },
     },
     maggot: {
-      name: 'Maggot', body: {life: 1, str: 1},
+      name: 'Maggot', body: {life: 1},
       text: 'Killed by a burst: comes back.',
       note: 'Dies to every burst and comes back, feeding Ghouls each time.',
       interacts: [{with: 'ghoul', short: 'dies', reason: 'makes Ghoul grow'}],
-      die: (c, at, t, by) => { if (by !== 'burst') return; const k = c.emptied.indexOf(at); if (k >= 0) c.emptied.splice(k, 1); S().tiles[at] = Object.assign(E.unit('maggot'), {life: 1, mx: 1, str: 1}); E.made(c, at); },
+      die: (c, at, t, by) => { if (by !== 'burst') return; const k = c.emptied.indexOf(at); if (k >= 0) c.emptied.splice(k, 1); S().tiles[at] = E.unit('maggot'); E.made(c, at); },
     },
   };
 };

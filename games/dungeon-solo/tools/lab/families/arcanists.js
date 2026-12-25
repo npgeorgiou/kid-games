@@ -3,8 +3,8 @@
 // Mirror has every ability of the monsters touching it: each hook of a touching unit is called with Mirror as itself.
 // HOOKS: hook name -> [position of the monster itself in the arguments, how results join, position of the value passed along]
 const HOOKS = {
-  str: [0, 'chain', 1], take: [0, 'chain', 1], fists: [1, 'chain', 0], supply: [0, 'chain', 3], blowOn: [0, 'chain', 2], nearTake: [0, 'chain', 2],
-  aura: [1, 'sum'], boost: [0, 'sum'], extra: [0, 'sum'], lifeAura: [1, 'sum'], lifeBoost: [0, 'sum'], hits: [0, 'sum'],
+  take: [0, 'chain', 1], fists: [1, 'chain', 0], supply: [0, 'chain', 3], blowOn: [0, 'chain', 2], nearTake: [0, 'chain', 2],
+  extra: [0, 'sum'], lifeAura: [1, 'sum'], lifeBoost: [0, 'sum'], hits: [0, 'sum'],
   muteA: [0, 'any'], muteP: [0, 'any'], taunt: [0, 'any'], backfire: [0, 'any'], poisonFood: [0, 'any'], pierce: [0, 'any'], pierceAll: [0, 'any'],
   names: [0, 'first'],
   tick: [1, 'do'], die: [1, 'do'], any: [1, 'do'], anyHit: [1, 'do'], hit: [1, 'do'], hitby: [1, 'do'], nearHit: [1, 'do'], near: [1, 'do'], step: [1, 'do'],
@@ -14,7 +14,7 @@ module.exports = h => {
   const {S, near, mon, T, ab, E} = h;
   const copied = i => near(i).filter(j => mon(j) && ab(j) !== 'mirror').map(j => E.X()[ab(j)]).filter(Boolean);
   const mirror = {
-    name: 'Mirror',
+    name: 'Mirror', body: {life: 2},
     text: 'Has the abilities of all monsters touching it.',
     note: 'Repeats what stands beside it. Kill it before it doubles a strong trick.',
     interacts: [{with: 'mage', short: 'copies: hits', reason: 'makes Mage\'s hits come twice'}, {with: 'imp', short: 'copies: fists', reason: 'makes Imp\'s growth come twice'}],
@@ -30,18 +30,18 @@ module.exports = h => {
   return {
     mirror,
     mage: {
-      name: 'Mage',
-      text: 'Every step: hits you for 1.',
+      name: 'Mage', body: {life: 1},
+      text: 'Every step or hit: hits you for 1.',
       note: 'Hits every step. Kill it early; it feeds Imp.',
       interacts: [{with: 'imp', short: 'hit: fist', reason: 'makes Imp hit harder'}],
       tick: (c, i) => E.strike(c, i, 1),
     },
     imp: {
-      name: 'Imp',
+      name: 'Imp', body: {life: 1},
       text: '+1 fist each time you are hit.',
       note: 'Grows from every hit on the hero. Kill it before a long fight.',
       interacts: [{with: 'mage', short: 'grows from hits', reason: 'makes Mage\'s hits make Imp hit harder'}],
-      anyHit: (c, j, i, lost) => { if (lost > 0) T(j).sb += 1; },
+      anyHit: (c, j, i, lost) => { if (lost > 0) E.grow(j, 1); },
     },
   };
 };

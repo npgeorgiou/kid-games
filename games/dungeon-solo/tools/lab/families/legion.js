@@ -6,25 +6,24 @@ module.exports = h => {
   const ranks = i => [...new Set(E.ROWS(i).concat(E.COLS(i)))].filter(j => j !== i && mon(j)).length;
   return {
     recruiter: {
-      name: 'Recruiter',
+      name: 'Recruiter', body: {life: 1},
       text: 'New tiles are Legion units.',
       note: 'Fills the board with soldiers. Kill it first.',
       interacts: [{with: 'phalanx', short: 'more monsters', reason: 'makes Phalanx stronger'}],
       names: () => LEGION.filter(k => E.config().pool.includes(k)),
     },
     phalanx: {
-      name: 'Phalanx',
-      text: '+1 fist, +1 life per monster in its row and column.',
+      name: 'Phalanx', body: {life: 1},
+      text: '+1 fist per monster in its row and column.',
       note: 'Strong in a full row. Thin its row first.',
-      interacts: [{with: 'banner', short: 'more life', reason: 'makes Banner\'s gift add up'}],
-      str: (i, s) => s + ranks(i),
+      interacts: [{with: 'banner', short: 'more fists', reason: 'makes Banner\'s gift add up'}],
       extra: i => ranks(i),
     },
     banner: {
-      name: 'Banner',
-      text: 'Touching monsters +1 life.',
+      name: 'Banner', body: {life: 1},
+      text: 'Touching monsters +1 fist.',
       note: 'Makes its neighbours tougher. Kill it before them.',
-      interacts: [{with: 'phalanx', short: '+1 life', reason: 'makes Phalanx harder to kill'}],
+      interacts: [{with: 'phalanx', short: '+1 fist', reason: 'makes Phalanx harder to kill'}],
       lifeAura: () => 1,
     },
   };

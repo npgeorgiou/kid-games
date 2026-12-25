@@ -1,1 +1,1 @@
-{"solo":{"retort":0,"guard":0,"rampart":0.7632},"wins":{"retort":0.703,"guard":0.69,"rampart":0.013},"trios":[{"ids":["retort","rampart","guard"],"harm":0.3954,"win":0.12,"synergy":0.141}]}
+{"solo":{"retort":-0.0052,"rampart":0.4587,"guard":0},"wins":{"retort":0.29,"rampart":0.08,"guard":0.593},"trios":[{"ids":["retort","guard","rampart"],"harm":0.2884,"win":0.15,"synergy":0.1372}]}

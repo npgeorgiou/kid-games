@@ -44,6 +44,7 @@ Here there are no trap tiles (owner).
    - The hero stands on one tile. A step goes to a tile next to it: up, down, left or right. Diagonal steps do not exist.
    - The tile the hero leaves is refilled at once with a random tile. Nothing knows or shows which tile comes next. (owner)
    - A step onto a monster tile is a mutual strike: hero and tile strike each other at the same time, each losing health equal to the other's strength. The hero has 5 hearts and 5 armor; a hit takes armor first, then hearts; monsters have no armor. Armor tiles fill armor, potions fill hearts. (owner) If the monster survives, the hero does not move onto it. (owner)
+   - Tried in the test version: no hearts; fists are both what one hits with and what one loses, at most 5, armor at most 5. (owner, on trial)
    - There are no trap tiles.
    - Tiles that hurt monsters when stepped on: powder keg (each touching monster loses 2 hearts), fireball (row and column lose 1), lightning (each touching monster and all joined to them lose 1). (owner; amounts new)
    - Each level has one monster family. (owner) A run has 12 levels, and items are hard to find. (owner) No weapon wears out. (owner)

@@ -1,13 +1,13 @@
 'use strict';
 // Family test: every unit alone, then every trio, on all heroes against plain monsters of the same bodies.
-// Usage: node family.js games id1,id2,... > family.json   (bodies: shared body in config.json unless candidates.js gives one)
+// Usage: node family.js games id1,id2,... > family.json   (bodies: each unit's own, in families/<family>.js)
 const {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
 const E = require('./engine.js');
 const HEROES = Object.keys(E.HEROES);
 const BODY = require('./units.js').BODY;
 function harm(ids, who, games) {
-  const bodies = Object.fromEntries(ids.map(i => [i, {life: 3, str: 2, ...(BODY[i] || {})}]));
-  const mk = vanilla => ({pool: ids, bodies, body: {life: 3, str: 2}, vanilla});
+  const bodies = Object.fromEntries(ids.map(i => [i, BODY[i]]));
+  const mk = vanilla => ({pool: ids, bodies, body: {life: 2}, vanilla});
   const prog = r => r.won ? 1 : Math.min(1, r.kills / 21); let s = 0, wu = 0;
   for (let g = 1; g <= games; g++) { const v = E.play(who, g, mk(true)), u = E.play(who, g, mk(false)); s += prog(v) - prog(u); wu += u.won; }
   return {d: s / games, win: wu / games};

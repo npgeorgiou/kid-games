@@ -2,7 +2,7 @@
 
 Monster families are chosen by the owner; built from each faction's idea and mechanisms in `kernel_factions.md` (Three Bases). Rules 1-14 in `design.md` hold: tiles never move, no marks, no summons, nobody knows the next tile, every effect changes one thing.
 
-A hit takes the attacker's strength off the other's health, and off the hero's armor first; a hit that lands takes at least 1. Monsters have no armor.
+A hero or a monster has only fists: he hits with them and loses them. Both hit at the same time, each with the fists it had; the hero loses armor first. Monsters have no armor.
 
 ## Rules for families
 
@@ -10,7 +10,7 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 2. A family is 3 units that interact, with the boss on top; the interactions are mechanical and coded, and the lab finds the strongest ones. The abilities help each other, make the hero's life hard, or build a trap on the grid. (owner)
 3. The hero rules 1-14 hold for tiles: tiles never move and nothing pushes them (only the hero moves, and Collision's swap is his tap), no marks, no summons except by rule 13 and the units of the owner's list that put units on the board, no remains, nobody sees or picks the next tile except by rule 13; a monster keeps its damage until it dies. (owner)
 4. An ability can change: the tile's own stat or health, the hero's stat or health, or the hero's passive item or active item.
-5. Every stat is 0-10. Bonuses stack with no limit other than the 10 max.
+5. The hero's fists and armor and a monster's fists stop at 5; the boss starts at 6 and stops at 7. A hero's bonus fists only hit.
 6. The hero's active item is used once per level, so an ability never counts it as a repeating trigger; at most it reads "the hero has used its active". (owner)
 7. A trigger is something the child can see on the grid or in the sidebar: neighbours, edge, middle, a kill, a death, a stat, the hero's health.
 8. A monster that takes from the hero's stats does it as an aura: only while it is alive. Stat losses never come back by themselves.
@@ -25,9 +25,9 @@ A hit takes the attacker's strength off the other's health, and off the hero's a
 17. A tile may copy the ability of a touching tile. (owner)
 18. A tile may have an age (the steps it has stood on the board) and a fuse (a number of steps, then it acts). (owner)
 19. Not allowed: previewing or picking the refill, moving or pushing tiles, a ground or terrain layer (the board holds only tiles), stealing gold or items, tiles that close or open the hero's item slots, one tile carried by another, stopping the hero from stepping on a tile, filler tiles that do nothing. Exception: Shuffler moves tiles. (owner)
-20. Only the hero's own kills (his blow, his tiles, his ability) count toward the boss. Time passes with every step of the hero; a kill is not a step, the step happens after the kill. A unit may act each time time passes. (owner)
+20. Only the hero's own kills (his blow, his tiles, his ability) count toward the boss. Time passes with every step and every hit of the hero; a hit that kills and moves him in is one. A unit may act each time time passes. (owner)
 21. Empty tiles are rest ground tiles: a unit that puts units "on empty tiles" uses them. (owner)
-22. A monster has no armor or defence; wherever the owner's list says a monster gains defence, it gains life. (owner)
+22. A monster has no armor or defence; wherever the owner's list says a monster gains defence, it gains fists. (owner)
 
 ## Enemy families
 
@@ -47,54 +47,54 @@ Theme is one short line that helps build units; a phrase that builds nothing is 
 | Growers | Walls that grow. | They are safe together and grow when left: you must split them apart or hit what stands alone, and you feel punished for waiting. |
 
 
-Ascendants are out (owner). Reedstalkers have no units (owner). Units of the owner's list; names given by Claude; strength and life the owner did not give are set by the lab. Healing and armor tiles are small and big healing (food, heal) and small and big armor (cloak, armor). Thorn's 2 is set for now; tests decide. Each boss is a passive that works with any remaining unit of its family (rule 10).
+Ascendants are out (owner). Reedstalkers have no units (owner). Units of the owner's list; names given by Claude; fists the owner did not give are set by the lab. Healing and armor tiles are small and big healing (food, heal) and small and big armor (cloak, armor). Thorn's 2 is set for now; tests decide. Each boss is a passive that works with any remaining unit of its family (rule 10).
 
 | Family | Unit | What it does |
 |---|---|---|
-| Arcanists | Mirror | Has the abilities of all monsters touching it. |
-| Arcanists | Mage | Every step: hits you for 1. |
-| Arcanists | Imp | +1 fist each time you are hit. |
-| Bastion | Retort | Survives your blow: hits you back. |
-| Bastion | Rampart | Every step: every monster +1 life. |
-| Bastion | Guard | While you touch it, you must hit it first. |
-| Collision | Cornerer | Corners only. Two on one edge: stepping into or out of the tile between them hits you for its fists. |
-| Collision | Crusher | On the middle tile: +3 fists, +3 life. |
-| Collision | Shuffler | Every step: swaps two touching tiles, the worst way for you. |
-| Frostborn | Frost Warden | Your ability is frozen. |
-| Frostborn | Chill | You have 1 fist less. |
-| Frostborn | Glacier | Every step: heals 1. |
-| Growers | Sprout | Dies: leaves an apple (+1 heart); killed by your blow, on the tile you left. |
-| Growers | Gardener | Every step: a good tile becomes a Sprout. |
-| Growers | Root | Every step: monsters joined to it +1 fist, +1 life. |
-| Legion | Recruiter | New tiles are Legion units. |
-| Legion | Phalanx | +1 fist, +1 life per monster in its row and column. |
-| Legion | Banner | Touching monsters +1 life. |
-| Menders | Sticker | Every step: the monster with least life +1 life. |
-| Menders | Leech | Every step it touches you: you lose 1 heart. |
-| Menders | Poisoner | Healing tiles are poison. |
-| Rotborn | Ghoul | Any death: +3 life. |
-| Rotborn | Bloat | After 3 steps it bursts: 2 to every tile, you too. |
-| Rotborn | Maggot | Killed by a burst: comes back. |
-| Thieves | Saboteur | Your blast tiles hurt you too. |
-| Thieves | Hoarder | Only with gold on the board. Every step: +1 gold on a gold tile, +1 fist, +1 life. |
-| Thieves | Smuggler | No new healing or armor tiles. |
+| Arcanists | Mirror | Has the abilities of all monsters touching it. Fists: 2. |
+| Arcanists | Mage | Every step or hit: hits you for 1. Fists: 1. |
+| Arcanists | Imp | +1 fist each time you are hit. Fists: 1. |
+| Bastion | Retort | Survives your blow: hits you back. Fists: 3. |
+| Bastion | Rampart | Every step or hit: every monster +1 fist. Fists: 1. |
+| Bastion | Guard | While you touch it, you must hit it first. Fists: 2. |
+| Collision | Cornerer | Edges and corners only. Two in the corners of one edge: stepping into or out of the tile between them hits you for its fists. Fists: 2. |
+| Collision | Crusher | Each time you step next to it: hits you for 1. Fists: 3. |
+| Collision | Shuffler | Every step or hit: swaps two touching tiles, the worst way for you. Fists: 1. |
+| Frostborn | Frost Warden | Your ability is frozen. Fists: 2. |
+| Frostborn | Chill | You hit for 1 less, but at least 1. Fists: 2. |
+| Frostborn | Glacier | Every step or hit: gets 1 lost fist back. Fists: 3. |
+| Growers | Sprout | Dies: leaves an apple (+1 fist); killed by your blow, on the tile you left. Fists: 1. |
+| Growers | Gardener | Every step or hit: a good tile becomes a Sprout. Fists: 1. |
+| Growers | Root | Every step or hit: monsters joined to it +1 fist. Fists: 1. |
+| Legion | Recruiter | New tiles are Legion units. Fists: 1. |
+| Legion | Phalanx | +1 fist per monster in its row and column. Fists: 1. |
+| Legion | Banner | Touching monsters +1 fist. Fists: 1. |
+| Menders | Sticker | Every step or hit: the monster with fewest fists +1 fist. Fists: 1. |
+| Menders | Leech | Every step or hit while it touches you: you lose 1 fist. Fists: 1. |
+| Menders | Poisoner | Healing tiles are poison. Fists: 2. |
+| Rotborn | Ghoul | Any death: +3 fists. Fists: 2. |
+| Rotborn | Bloat | After 3 steps or hits it bursts: 2 to every tile, you too. Fists: 2. |
+| Rotborn | Maggot | Killed by a burst: comes back. Fists: 1. |
+| Thieves | Saboteur | Your blast tiles hurt you too. Fists: 2. |
+| Thieves | Hoarder | Only with gold on the board. Every step or hit: +1 gold on a gold tile, +1 fist. Fists: 1. |
+| Thieves | Smuggler | No new healing or armor tiles. Fists: 1. |
 
 Neutral units (owner); how they appear in levels is open.
 
 | Unit | What it does |
 |---|---|
-| Swarm | +1 fist, +1 life per other monster. |
-| Wrecker | Every step: touching healing and armor tiles become rest ground. |
-| Stoneskin | Tiles do not hurt it. |
-| Spoiler | Healing and armor tiles give 1 less. |
-| Vulture | Another monster dies: +1 fist. |
-| Brood | Every step: a 1|1 unit on a rest ground tile. |
-| Herald | A unit appears: +1 fist, +1 life. |
-| Thorn | You step next to it: hits you for 2. |
-| Brute | Every step: +1 fist, +1 life. |
-| Hexer | Your passive is off. |
-| Devourer | Every step: eats the touching unit with most life, gains that life. |
-| Spite | Survives a hit: +2 fists. |
+| Swarm | +1 fist per other monster. Fists: 1. |
+| Wrecker | Every step or hit: touching healing and armor tiles become rest ground. Fists: 2. |
+| Stoneskin | Tiles do not hurt it. Fists: 3. |
+| Spoiler | Healing and armor tiles give 1 less. Fists: 2. |
+| Vulture | Another monster dies: +1 fist. Fists: 1. |
+| Brood | Every step or hit: a unit with 1 fist on a rest ground tile. Fists: 1. |
+| Herald | A unit appears: +1 fist. Fists: 1. |
+| Thorn | You step next to it: hits you for 2. Fists: 2. |
+| Brute | Every step or hit: +1 fist. Fists: 1. |
+| Hexer | Your passive is off. Fists: 2. |
+| Devourer | Every step or hit: eats the touching unit with most fists, gains its fists. Fists: 1. |
+| Spite | Survives a hit: +2 fists. Fists: 3. |
 
 ## Items
 

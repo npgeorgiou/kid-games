@@ -295,7 +295,7 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     q = br.new_page(viewport=SCREEN); errors = []; q.on('pageerror', lambda e: errors.append(str(e)))
     q.goto((GAME.parent / 'test.html').as_uri())
     levels = q.locator('#levels button').all_inner_texts()
-    report(levels[0] == '1 Collision' and levels[9] == '10 Menders', 'levels from easiest to hardest', str(levels[:10]))
+    report(levels[0] == '1 Thieves' and levels[9] == '10 Menders', 'levels from easiest to hardest', str(levels[:10]))
     cut = []   # nothing in the panels runs past its panel, at any screen size, for any family; and every name is whole
     for w, h in ((1366, 768), (1536, 730), (1707, 860), (1920, 980)):
         q.set_viewport_size({'width': w, 'height': h})
@@ -303,15 +303,15 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
             q.locator('#levels button').nth(k).click()
             cut += [(w, t) for t in q.evaluate("[...document.querySelectorAll('#units, .unit .nm, .tname, #heroPanel, #boardPanel, #unitPanel')].filter(e => e.scrollWidth > e.clientWidth || e.id === 'boardPanel' && e.scrollHeight > e.clientHeight || [...e.children].some(c => c.getBoundingClientRect().right > e.getBoundingClientRect().right + 1)).map(e => e.id || e.textContent)")]
     q.set_viewport_size(SCREEN)
-    for kind, pip, what in (('keg', 'fist', 'Powder keg'), ('heal', 'heart', 'Healing'), ('gold', 'gold', 'Gold')):   # the player sets what a tile does: it shows on the board and in its words, and the game uses it
-        put = lambda: q.evaluate("k => { E.scene('legion', 'rest,' + cfg.pool[0] + ':9,rest,rest,hero,' + k + ',rest,rest,' + cfg.pool[0] + ':9', cfg, {life: 1}); drawAll(null); }", kind)
+    for kind, pip, what in (('keg', 'fist', 'Powder keg'), ('heal', 'fist', 'Healing'), ('gold', 'gold', 'Gold')):   # the player sets what a tile does: it shows on the board and in its words, and the game uses it
+        put = lambda: q.evaluate("k => { E.scene('legion', 'rest,' + cfg.pool[0] + ':5,rest,rest,hero,' + k + ',rest,rest,' + cfg.pool[0] + ':5', cfg, {life: 1}); drawAll(null); }", kind)
         put(); tile = q.locator('.tile').nth(5); was = tile.locator('.pips [data-pip=%s]' % pip).count()
         q.locator('.trow', has_text=what).locator('.stepper button').nth(1).click(); now = tile.locator('.pips [data-pip=%s]' % pip).count()
         tile.hover(); told = q.locator('#tip').inner_text()
         done = q.evaluate("() => { const b = E.state(); const was = [b.tiles[8].life, b.life, b.gold]; const s = E.preview(5, false); return [was[0] - s.tiles[8].life, s.life - was[1], s.gold - was[2]]; }")[('keg', 'heal', 'gold').index(kind)]
         report(now == was + 1 and str(now) in told and done == now, what + ': one more on the tile, in its words and in the game', '%d -> %d, did %d: %s' % (was, now, done, told))
-    q.locator('#boardPanel h3 button').click(); report(q.evaluate("['keg', 'heal', 'gold'].map(E.amountOf)") == [3, 5, 1], 'reset board gives the amounts back')
-    spawned = '''fam => { const n = {}; for (let g = 0; g < 200; g++) { E.start('frostborn', g, cfg); for (let i = 0; i < 30 && E.state().state === 'play'; i++) { const s = E.state(); s.life = s.armor = 10; const old = new Set(s.tiles.map(t => t && t.id)); const ways = E.near(s.hero).filter(E.legal); E.step(ways[i % ways.length]);
+    q.locator('#boardPanel h3 button').click(); report(q.evaluate("['keg', 'heal', 'gold'].map(E.amountOf)") == [2, 2, 1], 'reset board gives the amounts back')
+    spawned = '''fam => { const n = {}; for (let g = 0; g < 200; g++) { E.start('frostborn', g, cfg); for (let i = 0; i < 30 && E.state().state === 'play'; i++) { const s = E.state(); s.life = s.armor = 5; const old = new Set(s.tiles.map(t => t && t.id)); const ways = E.near(s.hero).filter(E.legal); E.step(ways[i % ways.length]);
       E.state().tiles.forEach(t => { if (t && t.m && cfg.pool.includes(t.kind) && !old.has(t.id)) n[t.kind] = (n[t.kind] || 0) + 1; }); } } const all = Object.values(n).reduce((a, b) => a + b); return cfg.pool.map(k => Math.round(100 * (n[k] || 0) / all)); }'''
     q.locator('#levels button', has_text='Collision').click(); kinds = set()   # one unit at 100%: no other ever comes, at the start or later
     q.evaluate("() => { for (let k = 0; k < 70; k++) changeShare('cornerer', 1); }")
@@ -319,7 +319,7 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
         q.locator('#levels button', has_text='Replay').click(); kinds |= set(q.evaluate("E.state().tiles.filter(t => t && t.m).map(t => t.kind)"))
     report(kinds == {'cornerer'} and [r > 0 for r in q.evaluate(spawned)] == [k == 'cornerer' for k in q.evaluate('cfg.pool')], 'Cornerer at 100%: only Cornerers', str(kinds))
     q.locator('#resetFam').click()
-    for fam in ('Collision', 'Legion', 'Bastion'):   # Cornerer stands only on corners and Recruiter names the new tiles: the shares hold all the same
+    for fam in ('Collision', 'Legion', 'Bastion'):   # Cornerer stands only on edges and corners and Recruiter names the new tiles: the shares hold all the same
         q.locator('#levels button', has_text=fam).click()
         for _ in range(3): q.locator('.unit').nth(1).locator('button').last.click()
         want = [int(t.rstrip('%')) for t in q.locator('.unit .stepper:last-child b').all_inner_texts()]; got = q.evaluate(spawned)
@@ -338,35 +338,46 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     q.mouse.move(1, 1)
     lives = lambda: [q.locator('.tile[data-kind="ghoul"]').nth(k).locator('.pips.bottom svg').count() for k in range(q.locator('.tile[data-kind="ghoul"]').count())]
     before = lives(); q.locator('.unit', has_text='Ghoul').locator('.stepper').nth(0).locator('button', has_text='+').click()
-    report([n + 1 for n in before] == lives(), 'more life for Ghoul reaches the Ghouls on the board', '%s -> %s' % (before, lives()))
-    q.locator('.unit', has_text='Ghoul').locator('.stepper').nth(2).locator('button', has_text='+').click()
-    shares = [int(t.rstrip('%')) for t in q.locator('.unit .stepper:nth-child(5) b').all_inner_texts()]
+    report([n + 1 for n in before] == lives(), 'one more fist for Ghoul reaches the Ghouls on the board', '%s -> %s' % (before, lives()))
+    q.locator('.unit', has_text='Ghoul').locator('.stepper').nth(1).locator('button', has_text='+').click()
+    shares = [int(t.rstrip('%')) for t in q.locator('.unit .stepper:nth-child(4) b').all_inner_texts()]
     report(shares == [39, 30, 30] or sum(shares) in (99, 100), 'one share up, the others down, 100% in all', str(shares))
-    q.locator('#resetFam').click(); shares = [t for t in q.locator('.unit .stepper:nth-child(5) b').all_inner_texts()]
+    q.locator('#resetFam').click(); shares = [t for t in q.locator('.unit .stepper:nth-child(4) b').all_inner_texts()]
     report(shares == ['33%'] * 3, 'reset family', str(shares))
     q.locator('#heroes button', has_text='Menders').click(); hero = q.locator('#heroPanel h3 span').inner_text()
     report(hero == 'Menders' and q.locator('.slot svg').count() == 2 and q.locator('.slot').count() == 5, 'hero changes mid-game; 5 item slots, 2 filled', hero)
-    scene = lambda who: (q.evaluate("who => { E.scene(who, 'keg,' + cfg.pool[0] + ',bolt,poison,hero,dynamite,gold,heal,rest', cfg, {life: 2, armor: 3}); drawAll(null); }", who), q.evaluate("[...document.querySelectorAll('.tile')].map(t => ({fists: t.querySelectorAll('.pips [data-pip=fist]').length, hearts: t.querySelectorAll('svg[data-pip=heart]').length, armor: t.querySelectorAll('svg[data-pip=armor]').length, emptyHearts: t.querySelectorAll('.slot-empty[data-pip=heart]').length, emptyArmor: t.querySelectorAll('.slot-empty[data-pip=armor]').length, can: t.classList.contains('can')}))"))[1]
+    scene = lambda who: (q.evaluate("who => { E.scene(who, 'keg,' + cfg.pool[0] + ',bolt,poison,hero,dynamite,gold,heal,rest', cfg, {life: 2, armor: 3}); drawAll(null); }", who), q.evaluate("[...document.querySelectorAll('.tile')].map(t => ({fists: t.querySelectorAll('.pips [data-pip=fist]:not(.slot-empty)').length, bonus: [...t.querySelectorAll('.pips svg[data-pip=fist]')].filter(e => getComputedStyle(e).color === 'rgb(255, 210, 63)').length, armor: t.querySelectorAll('svg[data-pip=armor]').length, emptyFists: t.querySelectorAll('.slot-empty[data-pip=fist]').length, emptyArmor: t.querySelectorAll('.slot-empty[data-pip=armor]').length, can: t.classList.contains('can')}))"))[1]
     q.wait_for_function('() => !busy')   # the last tap's events have played
     s = scene('legion')
-    report([s[k]['fists'] for k in (0, 2, 3, 5, 6, 8)] == [3, 3, 1, 3, 0, 0], 'tiles that do damage show it in fists', str(s))
-    report([s[4][k] for k in ('hearts', 'emptyHearts', 'armor', 'emptyArmor')] == [2, 8, 3, 7], 'the hero has 10 slots of each, the filled ones with the icon', str(s[4]))
+    report([s[k]['fists'] for k in (0, 2, 3, 5, 6, 8)] == [2, 2, 1, 2, 0, 0], 'tiles that do damage show it in fists', str(s))
+    report([s[4][k] for k in ('fists', 'bonus', 'emptyFists', 'armor', 'emptyArmor')] == [3, 1, 2, 3, 2], 'the hero has 5 slots of fists and armor; the bonus fist of his hit is marked', str(s[4]))
+    report(q.locator('.pips [data-pip=heart], .stepper [data-pip=heart]').count() == 0, 'no hearts anywhere: fists are both')
     report([k for k in range(9) if s[k]['can']] == [1, 3, 5, 7], 'the tiles he can step to are marked', str([k['can'] for k in s]))
     q.locator('.tile[data-kind=bolt]').hover(); report(q.locator('.changed').count() == 0, 'no preview over a tile he cannot go to')
-    q.locator('.tile.can').first.hover(); report(q.locator('.tile[data-kind=hero] svg[data-pip=heart]').count() == 2 and q.locator('.changed').count() > 0, 'over a monster he can hit: it changes, the hero does not')
+    q.locator('.tile.can').first.hover(); report(q.locator('.tile[data-kind=hero] svg[data-pip=fist]').count() == 3 and q.locator('.changed').count() > 0, 'over a monster he can hit: it changes, the hero does not')
     q.locator('#levels button', has_text='Collision').click()
-    q.evaluate("() => { E.scene('legion', 'shuffler,cornerer,gold,crusher,hero,heal,gold,heal,cornerer', cfg, {life: 6, armor: 3}); drawAll(null); }"); q.mouse.move(1, 1)
+    q.evaluate("() => { E.scene('legion', 'shuffler,cornerer,gold,crusher,hero,heal,gold,heal,cornerer', cfg, {life: 5, armor: 3}); drawAll(null); }"); q.mouse.move(1, 1)
     kinds = lambda: q.evaluate("[...document.querySelectorAll('.tile')].map(t => t.dataset.kind)"); now = kinds(); q.locator('.tile').nth(5).hover()
     report(kinds() == now and q.locator('.changed').count() == 0, 'the preview does not tell what the Shuffler will do in its own turn')
     q.locator('#levels button', has_text='Growers').click()
-    q.evaluate("() => { E.scene('legion', 'gardener,rest,gold,sprout,hero,root,gold,heal,root', cfg, {life: 6, armor: 3}); drawAll(null); }"); q.mouse.move(1, 1); q.locator('.tile').nth(7).hover()
+    q.evaluate("() => { E.scene('legion', 'gardener,rest,gold,sprout,hero,root,gold,heal,root', cfg, {life: 5, armor: 3}); drawAll(null); }"); q.mouse.move(1, 1); q.locator('.tile').nth(7).hover()
     report(q.locator('.changed').count() == 0, 'nor what the Gardener and Root will do')
     q.locator('#levels button', has_text='Rotborn').click()
-    report(scene('arcanists')[0]['fists'] == 6 and scene('bastion')[4]['emptyHearts'] == 0, 'Arcanists tiles hit twice; Bastion holds 2 hearts')
-    q.locator('#levels button', has_text='Collision').click()   # Shuffler takes from the hero what he needs most: with 1 heart, the healing beside him; and puts Crusher in the middle
+    report(scene('arcanists')[0]['fists'] == 4 and scene('bastion')[4]['emptyFists'] == 1, 'Arcanists tiles hit twice; Bastion holds 3 fists')
+    q.locator('#levels button', has_text='Collision').click()   # Shuffler takes from the hero what he needs most: with 1 fist, the healing beside him
     moved = lambda board, over: q.evaluate("([b, o]) => { E.scene('legion', b, cfg, o); E.tick({emptied: []}); return E.state().tiles.map(t => t && t.kind); }", [board, over])
-    a = moved('hero,heal,rest,shuffler:9,crusher:9,rest,rest,rest,rest', {'life': 1, 'armor': 0}); report(a[1] != 'heal', 'Shuffler takes the healing away from a dying hero', str(a))
-    a = moved('hero,rest,shuffler,rest,rest,rest,rest,crusher,rest', {}); report(a[4] == 'crusher', 'Shuffler puts Crusher in the middle', str(a))
+    a = moved('hero,heal,rest,shuffler:5,crusher:5,rest,rest,rest,rest', {'life': 1, 'armor': 0}); report(a[1] != 'heal', 'Shuffler takes the healing away from a dying hero', str(a))
+    # his rules of this version: one number for hitting and living, limits of 5, time on hits, Cornerer's places, Crusher's hit
+    act = lambda board, to, over={}, who='frostborn': q.evaluate("([w, b, to, o]) => { E.scene(w, b, cfg, o); const T = () => E.state().tiles; E.step(to); const s = E.state(); return {life: s.life, armor: s.armor, hero: s.hero, clock: s.clock, state: s.state, at: T().map(t => t && t.m ? t.life : null)}; }", [who, board, to, over])
+    r = act('rest,shuffler:3,rest,rest,hero,rest,rest,rest,rest', 1, {'life': 5, 'armor': 0}); report((r['life'], r['hero']) == (2, 1), 'the smaller dies; the hero loses as many fists as it had', str(r))
+    r = act('rest,shuffler:3,rest,rest,hero,rest,rest,rest,rest', 1, {'life': 3, 'armor': 0}); report(r['state'] == 'lost', 'equal fists: both die', str(r))
+    r = act('rest,cornerer:5,rest,rest,hero,rest,rest,rest,rest', 1, {'life': 3, 'armor': 5}); report((r['at'][1], r['life'], r['armor'], r['clock']) == (2, 3, 0, 1), 'armor takes the hit first; the monster keeps what is left; time passes on a hit', str(r))
+    r = act('rest,rest,crusher,rest,hero,rest,rest,rest,rest', 1, {'life': 5, 'armor': 0}); report((r['life'], r['clock']) == (4, 1), 'Crusher hits for 1 when the hero steps next to it', str(r))
+    r = act('rest,cornerer:5,crusher,rest,hero,rest,rest,rest,rest', 1, {'life': 3, 'armor': 5}); report(r['life'] == 3 and r['hero'] == 4, 'a hit without moving is not a step next to Crusher', str(r))
+    places = q.evaluate("() => { const at = new Set(); for (let g = 0; g < 300; g++) E.start('frostborn', g, cfg).tiles.forEach((t, i) => { if (t && t.kind === 'cornerer') at.add(i); }); return [...at].sort(); }")
+    q.locator('#levels button', has_text='Neutrals').click()
+    r = q.evaluate("() => { E.scene('frostborn', 'brute,rest,rest,rest,hero,rest,rest,rest,rest', cfg, {}); for (let k = 0; k < 9; k++) E.tick({emptied: []}); return E.state().tiles[0].life; }")
+    report(set(places) >= {0, 1, 2, 3, 5, 6, 7, 8} and r == 5, 'Cornerer comes on every edge and corner; a growing monster stops at 5', '%s %s' % (places, r))
     q.locator('#levels button', has_text='Frostborn').click(); word = lambda: q.locator('.slot.act b').inner_text()   # the ability tells its state
     def ability(who, board): q.evaluate("([w, b]) => { hero = w; E.scene(w, b, cfg, {}); drawAll(null); }", [who, board]); return word()
     plain = 'rest,rest,rest,rest,hero,rest,rest,rest,rest'; seen_words = [ability('menders', plain)]
@@ -377,7 +388,7 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     report(seen_words == ['Ready', 'Used', 'Next fight', 'Tap a tile', 'Frozen'], 'the ability says if it is ready, used, on or frozen', str(seen_words))
     report('button' not in q.evaluate("Object.values(TIPS).concat(Object.values(X).map(x => [x.text])).flat().join(' ').toLowerCase()"), 'nothing the player reads calls it a button')
     q.locator('#exportBtn').click(); text = q.locator('#export').input_value()
-    report(text.count('"life"') >= 49 and '"ghoul":{"life":3' in text, 'export holds every unit and hero', text[:80])
+    report(text.count('"fists"') == 39 and '"ghoul":{"fists":2' in text, 'export holds every unit and hero', text[:80])
     q.close()
 
 FLOWS = {'looking': f_looking, 'hero_tile': f_hero_tile, 'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes, 'test_page': f_test_page}
