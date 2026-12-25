@@ -774,3 +774,16 @@ dd2 Abomination / Rage (Moribund) 12>e12: beast, needs stress: strong hit, more 
 dd2 Abomination / Maul (Fiend) 12>e12: beast: hit and strong bleed, stresses the user | damage 4-7; crit 5%; bleed 4; own stress +2
 (36 in all, games dd2: name one, as dd2:Abomination)
 
+$ show 'br:Bounty Hunter'
+br Bounty Hunter character: marks one target, stuns and moves it, then hits it hard; after a critical hit stronger against marked | life 50; speed 10; damage 10-20; dodge 10; crit 4%; armour 0; stun resist 40%; move resist 40%; blight resist 30%; bleed resist 30%; disease resist 20%; debuff resist 30%; death blow resist 87%; trap 40%; moves 2 forward, 2 back
+br Bounty Hunter / Collect Bounty 124>e12: hit; strong hit on a marked target | accuracy 85; crit +7%; vs marked +90% damage
+br Bounty Hunter / Mark for Death 1234>e1234: marks and lowers armour; no damage | accuracy 100; mark 3 rounds (100% base); -20% armour (100% base)
+br Bounty Hunter / Come Hither 1234>e34: weaker hit, pulls the target forward 2 | damage -40%; accuracy 95; crit +3%; pull 2 (100% base)
+br Bounty Hunter / Uppercut 12>e12: weak hit, pushes the target back 2 and stuns (loses its next turn); cannot stun in the first round | damage -67%; accuracy 90; push 2 (100% base); stun 100% base
+br Bounty Hunter / Flashbang 234>e234: no damage: stuns (loses its next turn), throws the target into another rank, target misses more | accuracy 95; stun 100% base; shuffle 100% base; -6 accuracy
+br Bounty Hunter / Finish Him 123>e123: hit; stronger on a target below half life | damage -15%; accuracy 85; crit +5%; target below 50% life: +45% damage, +6% crit
+br Bounty Hunter / Caltrops 34>e34*: on all in the ranks: almost no hit: bleed, target slower and takes more damage; half bleed in the first round | damage -95%; accuracy 90; crit +5%; bleed 4 a turn (100% base); -4 speed; +10% damage taken
+br Bounty Hunter / Riposte 1234>e1234: the hit back: weak hit, stronger on a marked target | damage -60%; accuracy 80; crit +4%; vs marked +50% damage
+br Bounty Hunter / Tracking ->-: better chance to see rooms ahead; acts sooner | +15% scouting; +3 speed
+br Bounty Hunter / Critical bonus passive: after a critical hit the user hits marked targets harder | +33% damage vs marked
+
