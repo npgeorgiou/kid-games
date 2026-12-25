@@ -5,3 +5,4 @@
 - The user only clicks IWTE buttons; give him task files and folders, never commands.
 - Keep every unused clip in `source/`; horse, elephant and other units may be built later.
 - `.cas` file names differ only in case between folders; compare names lowercase.
+- One NLA track in the user's Blender file is on solo (the star): Blender then plays only that one. Clear `is_solo` before posing a type, or read the clips' curves.

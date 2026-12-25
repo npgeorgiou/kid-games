@@ -11,13 +11,19 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 
 ## Weapons and armour from the mod
 `tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE, the mod's high-detail versions) and adds 287 accessories to the user's Blender file.
-1. Set `ACC_MODELS` (the unzipped models), `ACC_BLEND` (his file, without the accessories), `ACC_WORK` (a scratch folder); run `1_measure`, `2_worn`, `2b_fit`, `3_held`, `4_helmets`, `5_build` with Python + bpy. The new file is `units.blend` in the scratch folder.
+1. Set `ACC_MODELS` (the unzipped models), `ACC_BLEND` (his file, without the accessories), `ACC_WORK` (a scratch folder); run `1_measure`, `2_worn`, `2b_fit`, `3_held`, `4_helmets`, `5_build`, `6_names_and_size` with Python + bpy. The new file is `units.blend` in the scratch folder.
 2. Every weapon and shield is lined up one by one with his own object of the same kind: direction, roll, grip, centre, size.
-3. Only the most distinct shapes per culture are kept (`LIMIT` in `3_held.py`); "common" in a name means three or more cultures share it, listed in the object's custom properties.
+3. Only the most distinct shapes per culture are kept (`LIMIT` in `3_held.py`). Each object is named after the EB units it comes from (first four, all of them in its `units` property); its cultures are in `cultures`.
+   New weapons and helmets are 10% bigger than the user's own ones. `6_names_and_size.py` also runs inside Blender on a file he has already edited.
 4. Helmets are the mod's heads uncut, face included, only scaled evenly; the user cuts them himself.
 5. Every new object is hidden and attached to one bone.
 - Many shields, axe heads and feathers are flat cards in the mod: their outline was in the texture's transparency.
 - The user does not want: facial hair, belts, cloaks, torcs, body armour, greaves, skirts, straps, cavalry, slingers.
+
+## Unit maker
+`../unit_maker.html`: choose a type, a faction and the objects allowed in each slot; ten animated soldiers get them at random. Units are kept in the browser and saved to `units.json` with Save file.
+- After a change in the Blender file: `unit_maker/export_data.py units.blend`, then `unit_maker/build.py`. Units refer to objects by name; objects that are gone are dropped from them.
+- `unit_maker/template.html` is the page, `unit_maker/unit_data.json` the bones, body, objects and clips (20 pictures a second).
 
 ## Game cultures
 Hellenic, Celtic, Thracian, Eastern, Germanic, Iberian, Carthaginian, Italic. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
@@ -65,7 +71,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-The user's current Blender file has all animations of 7 unit types and 287 new accessories, checked in the animations next to his own ones; he approved the quivers, scabbards, shoulder armour and standards, and has not reviewed the new weapons, shields and helmets.
+The unit maker works with the user's 19 attached objects and the 287 new ones. He is making units and cutting the helmets out of the heads in Blender.
 
 ## Open
 - The user's review of the weapons and shields; he cuts the helmets out of the heads himself.
@@ -73,5 +79,4 @@ The user's current Blender file has all animations of 7 unit types and 287 new a
 - Draw-call merge, engine choice.
 
 ## Task list
-- Unit maker screen: choose the animation type and the allowed objects; 5 to 10 animated soldiers get them at random.
 - Own textures per faction, with faction colours and transparent edges for the flat shields, axe heads and feathers.
