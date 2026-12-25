@@ -277,22 +277,30 @@ group Devourers: Akko, Akko, Mormo, Gello
 group Devourers: Lamia, Lamia, Mormo, Empousa
 group Devourers: Akko, Lamia, Gello, Mormo
 
-hero Symeon: Growers, life 27, alert 3
-  Long Prayer: 12 > me: cure, regen 5 3, strong 4 3
-  Chain: 12 > foe 1234: hit 4, root 2, soft 2 2
-  Stand Firm: 12 > me: taunt 2, answer 13 2
-enemy House snake: Growers, guardian, life 10, alert 10
-  Rear Up: 12 > me: taunt 1, ward 1
-  Coil: 1234 > foe 12: hit 1, root 1
-enemy Spring spirit: Growers, waterer, life 12, alert 8
-  Well Up: 1234 > friends: regen 6 3
-enemy Tree spirit: Growers, rooter, life 14, alert 5
-  Roots: 1234 > foe 2: pull 1, hit 5, root 2
-enemy Cistern spirit: Growers, splasher, life 10, alert 6
-  Cold Splash: 1234 > foe 12: hit 2, soft 1 2, me back 1
-enemy Threshing floor bull: Growers, grower, life 12, alert 4
-  Fed on the Grain: 1234 > me: regen 3 3, strong 3 3
-  Gore: 123 > foe 12: me forward 1, hit 5, me taunt 1, me root 1
+hero Symeon: Growers, life 28, alert 3
+  Long Prayer: 12 > me: regen 4 3, next 4
+  Chain: 12 > foe 1234: root 2, hit 3, soft 3 3
+  Word from the Pillar: 12 > foe 1234: hit 5
+enemy House snake: Growers, guardian, life 12, alert 10
+  Venom: 12 > foe 12: burn 2 2, weak 1 2
+  Tail Lash: 1234 > foe 12: hit 3
+enemy Spring spirit: Growers, waterer, life 9, alert 8
+  Well Up: 1234 > friends: regen 2 2
+  Bad Water: 12 > foe 12: hit 1, me back 1, burn 1 2
+enemy Tree spirit: Growers, rooter, life 15, alert 6
+  Pollen: 34 > foe 2: burn 1 2, pull 1
+  Drinking Roots: 123 > foe 12 all: hit 1 burning 5 drain 2, me next 2
+enemy Cistern spirit: Growers, splasher, life 16, alert 9
+  Cold Splash: 34 > foes: hit 2, weak 3 1
+  Thorns in the Well: 1234 > me: answer 4 3
+enemy Threshing floor bull: Growers, bull, life 14, alert 4
+  Scrape the Ground: 1234 > me: next 4, strong 1 2
+  Gore: 123 > foe 12: hit 2 burning 6, me back 1
+group Growers: House snake, Threshing floor bull, Threshing floor bull, Spring spirit
+group Growers: Threshing floor bull, Threshing floor bull, House snake, Tree spirit
+group Growers: Tree spirit, Tree spirit, Cistern spirit, Spring spirit
+group Growers: House snake, House snake, Threshing floor bull, Cistern spirit
+group Growers: Threshing floor bull, Tree spirit, Spring spirit, Spring spirit
 
 # The items: the passives of the heroes. How to write one: python3 tools/playtest.py words
 item Military belt: life 6
