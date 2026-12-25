@@ -120,3 +120,33 @@ def warelephant():
     el = F('elephant2'); tower = R(-16, -62, 20, -34) + U(*[R(x, -66, x + 6, -61) for x in (-16, -6, 4, 14)]) - Z('-16,-57 20,-57', 1.2) - Z('-16,-40 20,-40', 1.2) - U(*[Z(f'{x},-57 {x},-40', 1) for x in (-7, 2, 11)])
     man = lambda x: over(S(f'{x - 5},-60* {x - 4.6},-70 {x},-73 {x + 4.6},-70 {x + 5},-60*') + E(x, -77, 3.4, 4.2) + S(f'{x - 4.4},-77.4* {x - 3},-82 {x},-85 {x + 3},-82 {x + 4.4},-77.4*'), Z(f'{x + 6.4},-60 {x + 6.4},-92', 1.4) + at(leaf(0, 0, -90, 8, 3.4), x + 6.4, -91), .9) - Z(f'{x - 4.4},-77.6 {x + 4.4},-77.6', .9)
     girth = L('-14,-36 -15,-10 -12,6', 1.3) + L('-9,-36 -10,-10 -7,7', 1.3) + L('14,-36 16,-10 14,6', 1.3) + L('19,-36 21,-10 19,6', 1.3); return over(tower, man(-11) + man(0) + man(11), 1) + (over(NONE, el - girth, 0) - tower.fat(1.2))
+
+# ---------------- SECTION: DRAGONS -- the wolf-headed dragon standard, the crested serpent, the ring, the curled dragon
+def scaly(path, w, n=24, crest=0, side=1):
+    """A snake's body along a line: scales on the back, a plated belly on the given side, teeth of a crest if wanted; w are its widths from neck to tail."""
+    c = spline(path); l = LineString(c); g = brush(c, w[0], w[1:]); cut, out, belly = [], [], []
+    for i in range(1, n):
+        s = i / n; p, q = l.interpolate(s, True), l.interpolate(min(1, s + .01), True); t = np.array([q.x - p.x, q.y - p.y]); t /= np.linalg.norm(t); m = np.array([-t[1], t[0]]) * side; o = np.array([p.x, p.y]); a = math.degrees(math.atan2(t[1], t[0])); h = np.interp(s, np.linspace(0, 1, len(w)), w)
+        if h < 4: break
+        spot = lambda k: o + m * h * k
+        belly.append(spot(.2)); cut.append(brush([spot(.23), spot(.44)], 1))
+        for k in ((-.3, -.02) if i % 2 else (-.16,)): x, y = spot(k); cut.append(at(L(f'{-h * .08},{-h * .13} {h * .08},0 {-h * .08},{h * .13}', 1.2, 1), x, y, 1, a))
+        if crest and i % 2: b, d, e = spot(-.46) - t * 2.6, spot(-.46) + t * 2.6, spot(-.5) - m * crest * h / max(w) + t * 2.4; out.append(G(Polygon([b, d, e])))
+    return g + U(*out) - U(*cut) - brush(np.array(belly), 1.1)
+def dragonhead(): return F('dragonhead') - S('-52,-26* -44,-20.4 -34,-19.4 -24,-18.4 -14,-17.4* -12,-13 -20,-10.6 -32,-10.4 -38,-13* -44,-6* -52,-8*') - R(-46, -14.4, -33.4, -6)
+def dragonstandard():
+    """The Dacian standard: a wolf's head of bronze and a snake's body of cloth that fills with wind."""
+    body = scaly('-20,-22 -2,-33 18,-34 34,-24 34,-8 16,2 -4,8 -16,20 -8,33 10,37 26,33', [20, 21, 21, 20, 18, 15, 12, 8, 5], 34, 5, 1)
+    tail = U(*[leaf(25, 33.4, a, 22, 6) for a in (-42, -14, 14)]); return over(fit(wolfhead(), 40, 38, -30, -22), body + tail, 1.3)
+def crestedserpent():
+    """The great serpent of the Greeks and Getai, with ears, crest and a fish's tail."""
+    body = scaly('-15,-22 -6,-12 8,-7 24,-3 36,8 34,24 18,33 -2,33 -20,29 -34,34 -44,26', [17, 18, 19, 19, 18, 16, 13, 9, 5], 34, 6, 1); tail = over(leaf(-43, 28, -148, 20, 8), leaf(-43, 28, -92, 20, 8), 0)
+    return over(fit(dragonhead(), 46, 50, -20, -27), body + tail, 1.3)
+def ringserpent():
+    a = np.radians(np.linspace(-118, 206, 40)); body = scaly(np.stack([35 * np.cos(a), 35 * np.sin(a)], 1), [14, 16, 16, 16, 15, 13, 10, 7, 3], 48, 5, 1)
+    return over(at(fit(dragonhead() & S('-60,-60* 60,-60* 60,-14* 20,2* 2,14* -60,14*'), 30, 30), -24, -29, 1, -38), body, 1.3)
+def curleddragon():
+    """A dragon rolled up like the beasts on the gold plaques of the steppe."""
+    body = scaly('-20,-28 -4,-36 16,-33 31,-19 35,2 27,23 8,34 -13,32 -26,19 -24,4 -12,-2 -4,6', [20, 23, 24, 24, 23, 20, 15, 10, 6, 3], 34, 6, 1)
+    paw = lambda x, y, a: at(brush(spline('0,0 7,5 6,13'), 9, [6.4, 4.6]) + U(*[at(S('-1.4,0* 0,6 -1.6,8* -3,4 1.4,0*'), 6 + i * 2.6, 13, 1, -i * 24) for i in (-1, 0, 1)]) - spiral(1, 1, 3, 1.3, 0, 1, 1), x, y, 1, a)
+    return over(fit(dragonhead() & S('-60,-60* 60,-60* 60,2* 24,9* 4,0* -60,14*'), 38, 36, -27, -25), over(paw(18, -20, 38), over(paw(22, 14, 98), body, 1.2), 1.2), 1.3)

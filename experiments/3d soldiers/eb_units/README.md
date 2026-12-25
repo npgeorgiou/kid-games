@@ -23,7 +23,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 
 ## Symbols
 `source/symbols/`: 380 one-colour symbols, drawn by hand after the mod's shields, banners, armour, body paint and field standards; one folder per faction and per culture (SVG), `symbols of the factions.png` and `symbols of the cultures.png` show them all, `symbols.json` is for the unit maker. A "whole" one covers a shield, a "sign" sits in its middle.
-- `tools/symbols/drawings.py` holds the drawings, made with the shapes of `pen.py`; `creatures.py` holds the animals, birds and people, `figures.json` their bodies, which `trace_figures.py` makes from reference drawings of the real creatures (the script says where they come from and how to add one); `outlines.json` holds the few contours still taken from the mod; `symbols.txt` says where each belongs and which EB units carry it; `draw_symbols.py <folder>` writes the files. To change or add one: edit the drawing and its line, run it, then export and build the unit maker.
+- `tools/symbols/drawings.py` holds the drawings, made with the shapes of `pen.py`; `creatures.py` holds the animals, birds and people, `figures.json` their bodies, which `trace_figures.py` makes from reference drawings of the real creatures (the script says where they come from and how to add one); `symbols.txt` says where each belongs and which EB units carry it; `draw_symbols.py <folder>` writes the files. To change or add one: edit the drawing and its line, run it, then export and build the unit maker.
 - Style: a clean solid silhouette with a few thin incised lines (eye, shoulder, ribs, mane, feathers), in the manner of the culture's own art: black-figure for Hellenes, spirals for Celts and Steppe, and so on. Creatures have the build of the real animal, not that of the mod's picture; the Roman eagle stands to the front with its wings stretched up, as on Roman reliefs. An original that shows nothing clear is replaced by an attested image of the same people.
 - Renaming a symbol: also add its old name to `unit_maker/renamed.json`.
 - A symbol belongs to a faction if a unit of the faction's own culture carries it, otherwise to that unit's culture. Where the user has moved or deleted symbols, his saved `units.json` ("moved") says so: write it into `symbols.txt` when he sends it.
@@ -41,7 +41,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 
 ## Game cultures
 Hellenic, Celtic, Thracian (with the Illyrians), Eastern (with Anatolia), Germanic (with the Balts), Iberian, Carthaginian, Italic, Steppe, Arabian, African, Indian. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
-Factions: Makedonia, Epeiros, Koinon Hellenon, Arche Seleukeia, Ptolemaioi, Arverni, Pritanoi, Getai, Pontos, Hayasdan, Sweboz, Lusotannan, Carthage, Rome.
+Factions: Makedonia, Epeiros, Koinon Hellenon, Arche Seleukeia, Ptolemaioi, Arverni, Pritanoi, Getai, Pontos, Hayasdan, Swêboz, Lusotannan, Carthage, Rome.
 
 ## Unit types
 | Unit | Skeleton type | Override folder |
@@ -86,10 +86,11 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-The unit maker works with the user's 19 attached objects and the 391 new ones, painted shields and symbols. He is making units.
+The unit maker works with the user's 19 attached objects and the 391 new ones, painted shields and 380 symbols; the creatures and dragons among them are redrawn after the real animals. He is making units and sorting symbols.
 
 ## Open
-- The user's review of the helmets, chest armours, pteryges, shields and symbols; which symbols stay with which faction.
+- Which symbols stay with which faction: the user sorts them in the Symbols view; when he sends his `units.json`, write its "moved" list into `tools/symbols/symbols.txt`.
+- The user's review of the helmets, chest armours, pteryges and shields.
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?

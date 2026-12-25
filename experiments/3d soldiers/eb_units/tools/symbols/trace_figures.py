@@ -14,6 +14,7 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 ROOT = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__)); SIDE = 1000
 SOURCE = {
+    'dragonhead': ('dragon/dragon-head-erased', {}),
     'goat': ('livestock/goat-courant', {}),
     'goat2': ('A:goat', {}),
     'bull': ('livestock/bull', {}),
