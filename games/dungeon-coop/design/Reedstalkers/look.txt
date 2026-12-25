@@ -983,3 +983,97 @@ br Wildlander Harrier / Deft Retreat 12>e12: hit; moves the user back 1 | damage
 br Wildlander Harrier / Frantic Retreat ?>?: ?
 br Wildlander Harrier / Fumbling Quiver ?>?: ?
 
+$ show 'br:Bristleback Baboon'
+br Bristleback Baboon character: big ape that rolls in, jumps back and eats to grow | life 92; speed 11; dodge 25; armour 0 (highest level only)
+br Bristleback Baboon / Feeding Frenzy 234>e1234*: frightens; the targets avoid hits less and act later; the user hits harder; only in the preparation round | stress +5; hit chance 120%; dodge of the targets -15; speed -8; own damage +25%, crit +8%
+br Bristleback Baboon / Wrecking Ball 34>e12: strong hit; pushes the target back 2; moves the user forward 2 | damage 15-29; hit chance 105%; crit 13%; push 2, chance 140%
+br Bristleback Baboon / Primate Pitch 234>e234: hit; blights; stuns (loses its next turn) | damage 12-25; hit chance 110%; crit 19%; blight 10, chance 140%; stun 140%
+br Bristleback Baboon / Baboom 123>e12*: hits all in these ranks; blights; moves the user back 2; the targets miss more | damage 6-13; hit chance 115%; crit 7.2%; blight 8, chance 140%; hit chance of the targets -9
+br Bristleback Baboon / Munch 34>a123: eats from a friend in front: hurts it, heals the user, raises its most life | hurts itself 8; bleed 8; most life +50%; heals 34%; blight chance +15%; damage +33% on blighted ones
+
+$ show 'br:Wildlander Bombard'
+br Wildlander Bombard character: gunner who runs in from the back and shoots point-blank | life 31; speed 6; dodge 8; armour 0
+br Wildlander Bombard / Ballistic Thunder 12>e12*: hits all in these ranks; moves the user back 1 | damage 6-11; hit chance 80%; crit 1.8%
+br Wildlander Bombard / Headlong Crash 34>e123: hit; stuns (loses its next turn); moves the user forward 2; never picks a stunned hero | damage 7-14; hit chance 75%; crit 5%; stun 100%
+br Wildlander Bombard / Reveal the Weaklings 1234>e1234*: makes hidden ones visible; the targets avoid hits less; only in the preparation round | dodge of the targets -6; crits received +4%; hit chance 100%
+br Wildlander Bombard / Ballistic Blunder ?>?: ?
+br Wildlander Bombard / Out of the Way! ?>?: ?
+
+$ show 'br:Wildlander Hecatomb'
+br Wildlander Hecatomb character: goat-horned martyr: gives its own life to heal and strengthen the friends | life 52; speed 4; dodge 0; armour 0
+br Wildlander Hecatomb / Wrath of the Doomed 12>e123*: hits all in these ranks; frightens; the targets take bigger hits and act later | damage 2-5; hit chance 90.5%; crit 1.5%; stress +8 (preparation round +3); armour of the targets -7%; speed -4
+br Wildlander Hecatomb / Prepare Offering 1234>self: cures blight and bleed; the user takes smaller hits; after this it only uses For the Pantheon! | damage taken -25% for the fight
+br Wildlander Hecatomb / For the Pantheon! 1234>a1234*: the user dies; friends heal, lose bleed and hit harder; frightens all heroes; only after Prepare Offering | friends: heals 40%, damage +15% for the fight; stress +16
+br Wildlander Hecatomb / Sacrificial Curse 12>e123: hit; frightens again every round (horror); the target takes more stress | damage 7-13; hit chance 85%; crit 4%; horror 3; stress received +15%
+br Wildlander Hecatomb / Horn Ram 34>e12: hit; moves the user forward 1 | damage 5-10; hit chance 75%; crit 5%
+
+$ show 'br:Wildlander Powderclaw'
+br Wildlander Powderclaw character: bear with a cannon: aims at a rank and shoots it two rounds later | life 100; speed 5; dodge 5; armour 0; size 2
+br Wildlander Powderclaw / Cannonade 12>e1234: marks a rank; Incoming! strikes it 2 rounds later; only once, in the preparation round | hit chance 400%
+br Wildlander Powderclaw / Incoming! 123>e1234: strong hit; stuns (loses its next turn); hits whoever stands in the rank marked by Cannonade 2 rounds before | damage 25-50; hit chance 90%; crit 2%; stun 100%
+br Wildlander Powderclaw / Bestial Slash 12>e12*: hits all in these ranks; bleeds; the targets take bigger hits | damage 7-15; hit chance 85%; crit 5%; bleed 2, chance 100%; armour of the targets -15%; crits received +7%
+br Wildlander Powderclaw / Force of Nature 3>e123*: hits all in these ranks; moves the user forward 2 | damage 5-9; hit chance 80%; crit 0%
+
+$ show dd:Miller
+dd Miller character: Mows down the whole group, worst in front, and calls workers, turning one into a frozen guard. | life 95; speed 0; dodge 0; armour 20; resist stun 75, poison 40, bleeding 200, weakening 40, moving 50; size 2; kind Poor Soul
+dd Miller / The Reaping 1234>e1234*: Strong hit on all enemies, weaker the further back | damage 6-10 vs Rank 1, 5-8 vs Rank 2, 5-7 vs Rank 3, 2-4 vs Rank 4; aim 103.75; critical 8%
+dd Miller / The Harvest 1234>e1234: Hits, but calms the target; heals the user, who takes smaller hits; used under 70% life against a frightened hero | damage 3-5; aim 103.75; calms by 5; heal 15; +15% armour 2 rounds
+dd Miller / The Master Beckons 1234>self: Calls a Scarecrow, a Farmhand or a Sleeper's Herald
+dd Miller / Winter's Breath 1234>a1234: Turns a Farmhand into a Frozen Farmhand, which guards the user
+dd Miller / Immortal Beloved 1234>e1234: Only when a hero wears Mildred's Locket: calms the target; the user loses armour for a while | damage 2; aim 208.75; weakening -20% armour 3 rounds
+
+$ show dd2:Custode
+dd2 Custode character: big witch at the front: hits harder the more bad states a hero has. Starts with a block or a strong block | life 40; speed 1; size 2; resist bleed 30%, blight 40%, burn 20%, stun 40%, move 60%, debuff 30%
+dd2 Custode / Heartwood 1>e12: very strong hit; the target acts later | damage 8-12; crit 5%; cooldown 1
+dd2 Custode / Smackdown 12>e12*: strong hit on both front heroes; moves the user forward 1; its next Heartwood is stronger for each bad state | damage 6-9; crit 5%; forward 1; +1 damage each
+dd2 Custode / Momentum 1234>e12: strong hit; moves the user forward 1, makes it faster; heals over time if it lands | damage 6-9; crit 5%; forward 1; heal 3 a turn
+dd2 Custode / Toil and Trouble 1234>a1234: puts her herbs into the Cauldron: it burns harder and its brew heals over time; not if they are in already | damage +4-6; heal 4 a turn
+dd2 Custode / Fed by healing passive: when she is healed her next attack causes stress
+dd2 Custode / Hard on the weak passive: hits harder on heroes with bad states
+
+$ show dd2:Sacrificial
+dd2 Sacrificial character: walking bomb: walks forward from the back and blows up when it reaches rank 1. Starts with 2 strong blocks | life 13; speed 3; size 1; resist bleed 20%, blight 20%, burn 50%, stun 10%, move 10%, debuff 10%
+dd2 Sacrificial / The Flame Spreads 234>self: moves the user forward 1 | forward 1
+dd2 Sacrificial / A New Sun 1>e1234*: blows itself up: very strong hit on all; fire; stress | damage 6-14; crit 10%; burn 3; stress 2
+
+$ show ir:Taskmaster
+ir Taskmaster character: whips friends to the front to hit harder; traps a target in place | life 90; nerve 120; speed 8; damage 8-9; dodge 0%; armour 0; magic armour 0; block 0; ward 0; luck 0%; aim 92%
+ir Taskmaster / Ability 1 34>a12: whips a friend in front: it is frightened a little, moves forward 1, hits harder and aims better | nerve -10; damage +20%; aim +20; 2 turns
+ir Taskmaster / Ability 2 12>e123: hits two random targets; moves the user back 1 | damage 100%
+ir Taskmaster / Ability 3 234>e1234: trap: the target is hurt, loses all speed and cannot move; cannot miss or be taken by a guard | damage 15; 2 turns
+ir Taskmaster / Feature passive: when he dies his friends get nerve back | nerve +30
+
+$ show lok:Enchantress
+lok Enchantress character: Sarel the dryad; spells, poison, frost; few life points, no morale damage | life 900; speed 100; power 100; motivation -; armour -20; fire -20; ice 20; nature 20; air 20
+lok Enchantress / Blight 123>e123*: air hit on all, stronger for each kind of harmful state on the target | power x0.3; +10% per penalty
+lok Enchantress / Frozen Rose 123>e?: ?
+lok Enchantress / Life Absorption 123>e?: ?
+lok Enchantress / Sand Storm ->e123*: spell between fights: air hit on all that throws the heroes into other places | damage 44; 30 essence
+lok Enchantress / Freeze ->e3: spell between fights: strong ice hit; tires the target so it hits softer | damage 110; tiredness 7; 20 essence
+lok Enchantress / Gaia's Vengeance ->e1: spell between fights: strong nature hit; the monster that then defeats the target gains motivation | damage 110; bounty 7; motivation +2; 25 essence
+lok Enchantress / Elemental Flaw ->e3: spell between fights: hits with the element the target resists least | damage 82; 50 essence
+lok Enchantress / Poisoned Corpses ->e123*: spell between fights: nature hit on all; whoever of them dies then poisons all the others | damage 44; poisoned body 10 (poison 3 on death); 35 essence
+lok Enchantress / Incandescent Fireflies ->e123*: spell between fights: fire on all by their full life, for each harmful state they have | 4% of full life per penalty; 35 essence
+lok Enchantress / Mental Alienation ->e123*: spell between fights: all lose highest morale, more the more hurt they are | 1% of highest morale per 1% missing life; 75 essence
+lok Enchantress / Cursed Seeds ->e123*: spell between fights: nature hit on all with two random harmful states | damage 22; 2 random penalties of 3; 25 essence
+lok Enchantress / Blazing Snowflakes ->e1: spell between fights: fire and ice hit that jumps to the hero behind if the target's ice resistance is under zero | damage 33 fire + 33 ice; 25 essence
+lok Enchantress / Flamboyant Lightning ->e3: spell between fights: fire and air hit on the back one; with a talent may burn | damage 50 fire + 50 air; burn 20/40%
+lok Enchantress / Magical Brambles ->e123*: spell between fights: nature hit on all; they resist all elements less | damage 30; elemental weakness 3
+lok Enchantress / Enchanted Seeds ->a123*: spell between fights: the next monsters turn into treants with more life; treants spread poison instead | enchanted seed 1; life +10%
+lok Enchantress / talent: poisoned heroes passive: talent: poisoned heroes take more damage | +20%
+lok Enchantress / ? passive: poisoned heroes take more damage | +20%
+lok Enchantress / ? passive: her brambles hit harder
+lok Enchantress / ? passive: her lightning may burn | 20/40%
+lok Enchantress / ? passive: attacks of tree monsters put more stacks | 1 to 3 stacks
+lok Enchantress / ? passive: starts with two tree monsters | 2
+lok Enchantress / ? passive: tree monsters have more life
+
+$ show va:Fusilier
+va Fusilier character: shoots any rank, one very strong shot on the near ranks; acts early and finds traps | life 18; vigour 15; combat 3; awareness 4 (turn order, traps); sleight 2; merchantry 2; overwatch 2; carries 27
+va Fusilier / Deadeye 1234>e1234: hit | damage = combat; free
+va Fusilier / Mighty Blast 1234>e12: very strong hit on a near rank; not changed by combat stat; more against tek enemies | true damage 6; cost 4
+va Fusilier / Cover Fire ?>a?: a friend takes much less from every hit for a turn; third skill, by chance | damage taken -5 for 1 turn; cost 2
+va Fusilier / Rally ?>a1234*: heals all friends a little and all hit harder; third skill, by chance | heal 1; combat +1 for 2 turns; cost 2 (one guide says 3)
+va Fusilier / Titanic Blast 1234>e12: very strong hit on a near rank; more against tek enemies (needs Metal Slug, replaces Mighty Blast) | true damage 7; cost 4
+va Fusilier / Rest In Peace 1234>e12: very strong hit on a near rank; more against tek enemies (needs Voltek Slug, replaces Mighty Blast) | true damage 8; cost 4
+
