@@ -18,11 +18,12 @@ function makeFight(DATA, instance) {
       for (const k of TIMED) { const v = io[p++], t = io[p++]; if (t) u.states[k] = [v, t]; }
       s.sides[d].push(u); }
     return s; };
-  DATA.items.forEach((it, id) => { let p = 0; for (const v of it.stats) io[p++] = v; for (const h of it.hooks) { io[p++] = h.length; for (const e of h) for (const v of e) io[p++] = v; } X.set_item(id); });
+  // what a hero has on him, spread over the three places fight.c gives him, three effects of one moment in each, in their order
+  const putGear = (hero, g) => { for (let k = 0; k < 3; k++) { let p = 0; for (const v of g.stats) io[p++] = k ? 0 : v; for (const h of g.hooks) { const part = h.slice(3 * k, 3 * k + 3); io[p++] = part.length; for (const e of part) for (const v of e) io[p++] = v; } X.set_item(3 * hero + k); } };
   return {
-    // heroes: [{kind, lost, ward, items}], enemies: [kind], both front first; units: how strong each kind is today
-    begin(heroes, enemies, units, seed) { units.forEach((u, id) => putUnit(id, u)); let p = 0; io[p++] = heroes.length;
-      for (const h of heroes) { io[p++] = h.kind; io[p++] = h.lost || 0; io[p++] = h.ward || 0; io[p++] = h.items.length; for (const i of h.items) io[p++] = i; }
+    // heroes: [{kind, lost, ward, gear}], enemies: [kind], both front first; units: how strong each kind is today
+    begin(heroes, enemies, units, seed) { units.forEach((u, id) => putUnit(id, u)); heroes.forEach((h, i) => putGear(i, h.gear)); let p = 0; io[p++] = heroes.length;
+      heroes.forEach((h, i) => { for (const v of [h.kind, h.lost || 0, h.ward || 0, 3, 3 * i, 3 * i + 1, 3 * i + 2]) io[p++] = v; });
       io[p++] = enemies.length; for (const e of enemies) io[p++] = e; X.begin(seed, LUCK); },
     state() { X.state_now(); return readState(); },
     next() { const n = X.next_turn(); return n < 0 ? null : {side: n >> 2, rank: n & 3}; },
@@ -50,24 +51,86 @@ const BEACONS = [
 ];
 const FIRST_HEROES = ['Digenes', 'Healer', 'Skoutatos', 'Kallinikos'], ROAMING = ['Thieves'];   // the Kallikantzaroi can be met anywhere
 const PLACES = ['tower', 'bridge', 'spring', 'cave', 'city'];
-const FINDS = ['chest', 'jar', 'fountain', 'candle'];   // an item, coins, life, one hit less for each
-const COINS = {fallen: 1, jar: 5}, PRICE = 6, MOST = 2, SLOTS = 3;   // each ability can be bettered twice; life never changes
+const COINS = {fallen: 1, jar: 5, flame: 3}, PRICE = [6, 9], MOST = 2, SLOTS = 3, SATCHEL = 4, FLAMES = 3, FIRST_ITEMS = ['Military belt', 'Horn', 'Pavise', 'Chain shirt', 'Honey bread'], FIRST_PACK = ['Fire pot', 'Planks'];
 const STEP = {hit: 2, pierce: 2, bash: 2, heal: 2, burn: 1, regen: 1, strong: 1, next: 2, weak: 1, hard: 1, soft: 1, block: 3, answer: 2, doom: 3, infight: 2, ward: 1};
+const SIDE = {'': 0, me: 1, friends: 2, foes: 3, front: 4};
+const effects = text => text.split(', ').map(t => { const w = t.split(' '), who = w[0] in SIDE ? w.shift() : ''; return [SIDE[who], VERBS.indexOf(w[0]), +w[1] || 0, +w[2] || 0, 0]; });   // written as in tools/units.txt
+
+// What a fight starts with. each: on both heroes; foes: on the enemies. The rule of a place holds for everyone in it.
+const RULES = {
+  tower: {name: 'Falling stones', says: 'At the end of the first round everyone, friend and enemy, loses 3 life.', each: 'me doom 3 1', foes: 'foes doom 3 1'},
+  bridge: {name: 'Narrow bridge', says: 'Nobody can change place in the first two rounds.', each: 'me root 2', foes: 'foes root 2'},
+  spring: {name: 'Healing water', says: 'Everyone heals 2 a round for three rounds.', each: 'me regen 2 3', foes: 'foes regen 2 3'},
+  cave: {name: 'Darkness', says: 'The first hit on each one does nothing.', each: 'me ward 1', foes: 'foes ward 1'},
+  city: {name: 'Narrow streets', says: 'Everyone hits for +2 in the first two rounds.', each: 'me strong 2 2', foes: 'foes strong 2 2'},
+};
+// Dangers of a road: how ready the enemies are when the heroes come in
+const DANGERS = [
+  {name: 'Ambush', says: 'the enemies act first in the first round', foes: 'foes soon 1'},
+  {name: 'On guard', says: 'every enemy has a shield of 3', foes: 'foes block 3'},
+  {name: 'Fury', says: 'the enemies hit for +1 for three rounds', foes: 'foes strong 1 3'},
+  {name: 'Thorns', says: 'whoever hits an enemy loses 2 life, for two rounds', foes: 'foes answer 2 2'},
+  {name: 'Hard skin', says: 'every hit on an enemy is 1 smaller for three rounds', foes: 'foes hard 1 3'},
+  {name: 'Evil eye', says: 'every hit on the heroes is 1 bigger for three rounds', each: 'me soft 1 3'},
+];
+// Used up: one before a fight, when the enemies already stand there
+const PACK = [
+  {name: 'Fire pot', says: 'Every enemy burns for 1 a round, three rounds.', foes: 'foes burn 1 3', icon: '4-nature/fire'},
+  {name: 'Planks', says: 'Each hero gets a shield of 5.', each: 'me block 5', icon: '4-nature/wood'},
+  {name: 'Smoke', says: 'All enemies act last in the first round.', foes: 'foes late 1', icon: '4-nature/fog'},
+  {name: 'Holy water', says: 'Takes every good thing from the enemies and every bad one from the heroes.', each: 'me cure', foes: 'foes strip', icon: '5-food/a-bottle-of-water'},
+  {name: 'Strong wine', says: 'Both heroes hit for +2 for two rounds.', each: 'me strong 2 2', icon: '5-food/liquor'},
+  {name: 'Cheese pie', says: 'Each hero heals 8.', each: 'me heal 8', icon: '5-food/plate'},
+  {name: 'Dust', says: 'Every enemy hits for −2 for two rounds.', foes: 'foes weak 2 2', icon: '4-nature/wind'},
+  {name: 'Rope', says: 'The front enemy is dragged to the last place.', foes: 'front push 3', icon: '2-items/attach'},
+  {name: 'Catapult', says: 'A stone falls on the front enemy at the end of the first round: 7 damage.', foes: 'front doom 7 1', icon: '4-nature/meteor'},
+  {name: 'Oil of the saint', says: 'The first hit on each hero does nothing.', each: 'me ward 1', icon: '5-food/potion'},
+];
+// Two items that belong together: worn by the party, by one hero or by both, they give both heroes more
+const PAIRS = [
+  {items: ['War drum', 'Horn'], stats: [0, 0, 1, 0, 0, 0]}, {items: ['Second shield', 'Shield boss'], stats: [0, 0, 0, 1, 0, 0]}, {items: ['Honey bread', 'Wineskin'], stats: [5, 0, 0, 0, 0, 0]}, {items: ['Net', 'Hook'], stats: [0, 0, 1, 0, 0, 0]},
+  {items: ['Winged sandals', 'Riding crop'], stats: [0, 6, 0, 0, 0, 0]}, {items: ['Myrrh', 'Prayer rope'], stats: [0, 0, 0, 0, 0, 2]}, {items: ['Flint', 'Naphtha flask'], stats: [0, 0, 0, 0, 1, 0]}, {items: ['Lion skin', 'Fasting beads'], stats: [6, 0, 0, 0, 0, 0]},
+];
+// A lesson makes an ability stronger or, once, teaches it a trick: what the ability also does from then on
+const TRICKS = {
+  Kallinikos: ['soft 1 2', 'burn 2 2', 'cure'], Healer: ['block 4', 'weak 2 2', 'hard 1 2'], Skoutatos: ['me block 3', 'me strong 2 2', 'soft 2 2'], 'Veil bearer': ['me hard 2 2', 'heal 5', 'me block 5'],
+  Monk: ['me heal 3', 'ward 1', 'strip'], Digenes: ['me heal 3', 'weak 2 2', 'soft 2 2'], Beauty: ['late 1', 'burn 1 3', 'weak 2 2'], Kostantis: ['me heal 3', 'me regen 2 2', 'burn 1 2'],
+  Maximou: ['soft 2 2', 'weak 2 1', 'regen 3 2'], Hardrada: ['soft 3 2', 'me block 3', 'strong 2 2'], 'Master builder': ['push 1', 'soft 2 2', 'next 3'], Symeon: ['friends regen 2 3', 'late 2', 'hard 2 2'],
+};
+// What the heroes find after a fight; they take one of three, and one more for each danger of the room
+const FINDS = ['chest', 'jar', 'fountain', 'candle', 'basket', 'whetstone', 'grave'];
+const ROAD = [[0, 1], [0, 1], [0, 1], [0, 2], [1, 2], [1, 2], [1, 2], [1, 2], [1, 2]], GATE = [0, 0, 1, 1, 1, 1, 2, 2, 2];   // how many dangers stand behind the two doors of each beacon's rooms, and in its last room
+const LONG_ROAD = 9;   // after the ninth fire: rooms without end, as far as one goes
+const MARKET = {items: 3, pack: 3, item: 8, supply: 3};
 
 function makeCampaign(DATA, random = Math.random) {
-  const kind = name => DATA.units.findIndex(u => u.name === name), pick = a => a[Math.floor(random() * a.length)];
+  const kind = name => DATA.units.findIndex(u => u.name === name), pick = a => a[Math.floor(random() * a.length)], itemId = name => DATA.items.findIndex(i => i.name === name);
   const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const fresh = () => ({lit: 0, open: 0, heroes: FIRST_HEROES.slice(), party: ['Digenes', 'Healer'], coins: 0, items: [], worn: {}, trained: {}});
-  const levels = (s, hero) => s.trained[hero] || {ability: [0, 0, 0]};
+  const fresh = () => ({lit: 0, open: 0, heroes: FIRST_HEROES.slice(), party: ['Digenes', 'Healer'], coins: 0, items: FIRST_ITEMS.map(itemId), pack: FIRST_PACK.map(n => PACK.findIndex(p => p.name === n)), worn: {}, trained: {}, market: null, flames: {}, far: 0});
+  const levels = (s, hero) => ({ability: [0, 0, 0], trick: [0, 0, 0], ...s.trained[hero]});
+  const taught = (s, hero, i) => { const t = levels(s, hero); return t.ability[i] + t.trick[i]; };
   function trainedUnit(u, t) {
-    return {...u, abilities: u.abilities.map((a, i) => { const n = t.ability[i]; if (!n) return a;
-      let k = a.effects.findIndex(e => STEP[VERBS[e[1]]]); const effects = a.effects.map(e => e.slice());
-      if (k >= 0) effects[k][2] += n * STEP[VERBS[effects[k][1]]]; else effects.push([1, VERBS.indexOf('heal'), 4 * n, 0, 0]);
-      return {...a, effects}; })};
+    return {...u, abilities: u.abilities.map((a, i) => { const n = t.ability[i], list = a.effects.map(e => e.slice()); if (!n && !t.trick[i]) return a;
+      if (n) { const k = list.findIndex(e => STEP[VERBS[e[1]]]); if (k >= 0) list[k][2] += n * STEP[VERBS[list[k][1]]]; else list.push([1, VERBS.indexOf('heal'), 4 * n, 0, 0]); }
+      if (t.trick[i]) list.push(...effects(TRICKS[u.name][i]));
+      return {...a, effects: list}; })};
   }
   // everyone as he is: heroes with what they learnt, enemies the same at every beacon
   const units = s => DATA.units.map(u => u.side === 'hero' ? trainedUnit(u, levels(s, u.name)) : u);
-  const fullLife = (s, hero) => DATA.units[kind(hero)].life + (s.worn[hero] || []).reduce((n, i) => n + (i == null ? 0 : DATA.items[i].stats[0]), 0);
+  const wornBy = (s, hero) => (s.worn[hero] || []).filter(i => i != null).map(i => DATA.items[i]);
+  const pairs = s => { const on = s.party.flatMap(h => wornBy(s, h)).map(i => i.name); return PAIRS.filter(p => p.items.every(n => on.includes(n))); };
+  const numbers = (s, hero) => wornBy(s, hero).concat(pairs(s)).reduce((sum, i) => sum.map((n, k) => n + i.stats[k]), [0, 0, 0, 0, 0, 0]);
+  const fullLife = (s, hero) => DATA.units[kind(hero)].life + numbers(s, hero)[0];
+  // everything both heroes bring into the fight, in the order it happens: the place, the dangers, their items, what they used
+  function gear(s, e) {
+    const out = s.party.map(h => { const stats = numbers(s, h); stats[2] += e.sharp; return {stats, hooks: wornBy(s, h).reduce((all, i) => all.map((x, k) => x.concat(i.hooks[k])), DATA.items[0].hooks.map(() => []))}; });
+    const deep = 1 + Math.floor(e.at / 10), danger = e.room.danger.map(d => DANGERS[d]), used = e.use == null ? {} : PACK[s.pack[e.use]], rule = RULES[e.room.place] || {}, START = 3 * 3;
+    const list = (x, k) => x[k] ? effects(x[k]) : [], worse = l => l.map(f => { const g = f.slice(); if (g[3]) g[2] *= deep; return g; });
+    const each = [...list(rule, 'each'), ...danger.flatMap(d => worse(list(d, 'each')))], foes = [...list(rule, 'foes'), ...danger.flatMap(d => worse(list(d, 'foes')))], first = [each.slice(), each.slice()], last = [list(used, 'each'), [...list(used, 'foes'), ...list(used, 'each')]];
+    for (const f of foes) { const i = first[0].length + out[0].hooks[0].length + last[0].length < START ? 0 : 1; first[i].push(f); }
+    out.forEach((g, i) => { g.hooks[0] = [...first[i], ...g.hooks[0], ...last[i]]; if (g.hooks[0].length > START) throw Error('more than a hero can start with'); });
+    return out;
+  }
   // four different kinds of a family, each where most of its abilities work
   function group(faction) {
     const fam = mix(DATA.units.map((u, i) => i).filter(i => DATA.units[i].side === 'enemy' && DATA.units[i].faction === faction)).slice(0, 4), able = (i, r) => { const a = DATA.units[i].abilities; return a.filter(x => x.from >> r & 1).length / a.length; };
@@ -76,33 +139,52 @@ function makeCampaign(DATA, random = Math.random) {
     walk(fam, [], 0); return out;
   }
   const known = b => [...new Set(BEACONS.slice(0, b + 1).flatMap(x => x.enemies).concat(ROAMING))];
-  function door(e, last) {
-    const b = BEACONS[e.beacon], others = known(e.beacon).filter(f => f !== e.met);
-    return {place: last ? 'beacon' : pick(PLACES.filter(p => p !== (e.room && e.room.place))), faction: last ? pick(b.enemies) : pick(others)};
+  const dangers = n => mix(DANGERS.map((_, i) => i)).slice(0, n);
+  function door(e, last, n) {
+    const others = known(e.beacon).filter(f => f !== e.met), place = last ? 'beacon' : pick(PLACES.filter(p => p !== (e.room && e.room.place)));
+    return {place, faction: last ? pick(BEACONS[e.beacon].enemies) : pick(others), danger: dangers(n)};
   }
+  const chest = s => mix(DATA.items.map((_, i) => i).filter(i => !s.items.includes(i))).slice(0, 3);
+  const give = (s, n) => { const got = []; while (got.length < n && s.pack.length < SATCHEL) { const p = pick(PACK.map((_, i) => i).filter(i => !s.pack.includes(i))); s.pack.push(p); got.push(p); } return got; };
+  const restock = s => { s.market = {items: chest(s).slice(0, MARKET.items), pack: mix(PACK.map((_, i) => i)).slice(0, MARKET.pack)}; };
   return {
-    fresh, levels, units, fullLife, group, kind,
-    setOut(s, beacon) { const e = {beacon, at: 0, rooms: BEACONS[beacon].rooms, life: s.party.map(h => fullLife(s, h)), ward: [0, 0], met: null, room: null}; e.room = {...door(e, false), faction: BEACONS[beacon].enemies[0]}; e.met = e.room.faction; e.enemies = group(e.room.faction); return e; },
-    heroes(s, e) { return s.party.map((h, i) => ({kind: kind(h), lost: fullLife(s, h) - e.life[i], ward: e.ward[i], items: (s.worn[h] || []).filter(x => x != null)})); },
+    fresh, levels, taught, units, fullLife, group, kind, pairs, chest, restock, wornBy,
+    setOut(s, beacon) {
+      const long = beacon === LONG_ROAD, e = {beacon, long, at: 0, rooms: long ? Infinity : BEACONS[beacon].rooms, flames: long ? 1 : FLAMES, life: s.party.map(h => fullLife(s, h)), ward: [0, 0], sharp: 0, use: null, met: null, room: null};
+      e.room = door(e, false, 0); if (!long) e.room.faction = BEACONS[beacon].enemies[0]; e.met = e.room.faction; e.enemies = group(e.room.faction); restock(s); return e; },
+    heroes(s, e) { const g = gear(s, e); return s.party.map((h, i) => ({kind: kind(h), lost: fullLife(s, h) - e.life[i], ward: e.ward[i], gear: g[i]})); },
+    swap(s, e) { s.party.reverse(); e.life.reverse(); e.ward.reverse(); },
+    spend(s, e) { if (e.use != null) s.pack.splice(e.use, 1); e.use = null; },   // once the fight has begun
     // after a won fight: the one who fell stands up again with a third of his life
-    won(s, e, lives, fallen) { e.life = s.party.map((h, i) => lives[i] > 0 ? lives[i] : Math.ceil(fullLife(s, h) / 3)); e.ward = [0, 0]; s.coins += COINS.fallen * fallen; },
-    // the same room again, rested: a hurt pair that must repeat a fight half alive only loses again (tools/campaign.js)
-    again(s, e) { e.life = s.party.map(h => fullLife(s, h)); },
-    finds(s) { const left = DATA.items.some((_, i) => !s.items.includes(i)); return mix(FINDS.filter(f => f !== 'chest' || left)).slice(0, 3); },
-    take(s, e, find) {
+    won(s, e, lives, fallen) { e.life = s.party.map((h, i) => lives[i] > 0 ? lives[i] : Math.ceil(fullLife(s, h) / 3)); e.ward = [0, 0]; s.coins += COINS.fallen * fallen; if (e.long) s.far = Math.max(s.far, e.at + 1); },
+    // the same room again, rested: a hurt pair that must repeat a fight half alive only loses again (tools/campaign.js). It costs one of the flames they carry.
+    canTry: e => e.flames > 1,
+    again(s, e) { e.flames--; e.life = s.party.map(h => fullLife(s, h)); },
+    finds(s, e) { return mix(FINDS.filter(f => !(f === 'chest' || f === 'grave') || chest(s).length).filter(f => f !== 'basket' || s.pack.length < SATCHEL)).slice(0, 3); },
+    takes: e => Math.min(3, 1 + e.room.danger.length),
+    take(s, e, find, item) {   // item: the one chosen of those in the chest or the grave
+      if ((find === 'chest' || find === 'grave') && item == null) find = 'jar';   // nothing is left to find
+      const all = n => { e.life = s.party.map((h, i) => Math.max(1, Math.min(fullLife(s, h), e.life[i] + Math.ceil(fullLife(s, h) * n)))); };
       if (find === 'jar') { s.coins += COINS.jar; return {coins: COINS.jar}; }
-      if (find === 'fountain') { e.life = s.party.map((h, i) => Math.min(fullLife(s, h), e.life[i] + Math.ceil(fullLife(s, h) / 2))); return {}; }
+      if (find === 'fountain') { all(.5); return {}; }
       if (find === 'candle') { e.ward = [1, 1]; return {}; }
-      const item = pick(DATA.items.map((_, i) => i).filter(i => !s.items.includes(i))); s.items.push(item); return {item};
+      if (find === 'basket') return {pack: give(s, 2)};
+      if (find === 'whetstone') { e.sharp++; return {}; }
+      s.items.push(item); if (find === 'grave') { all(-.25); s.coins += COINS.jar; return {item, coins: COINS.jar}; }
+      return {item};
     },
-    doors(e) { if (e.at + 2 >= e.rooms) return [door(e, true)]; const a = door(e, false); let b; do b = door(e, false); while (b.place === a.place || known(e.beacon).length > 2 && b.faction === a.faction); return [a, b]; },
+    doors(e) {
+      if (!e.long && e.at + 2 >= e.rooms) return [door(e, true, GATE[e.beacon])];
+      const n = e.long ? [Math.min(3, Math.floor(e.at / 3)), Math.min(3, 1 + Math.floor(e.at / 3))] : ROAD[e.beacon], a = door(e, false, n[0]); let b; do b = door(e, false, n[1]); while (b.place === a.place || known(e.beacon).length > 2 && b.faction === a.faction); return mix([a, b]); },
     enter(e, room) { e.at++; e.room = room; e.met = room.faction; e.enemies = group(room.faction); },
     isLast: e => e.at + 1 >= e.rooms,
-    light(s, e) { const first = e.beacon === s.lit; let hero = null; if (first) { s.lit++; s.open = Math.max(s.open, s.lit); hero = BEACONS[e.beacon].hero; if (hero && !s.heroes.includes(hero)) s.heroes.push(hero); else hero = null; } return {first, hero}; },
-    price: (s, hero, i) => levels(s, hero).ability[i] < MOST ? PRICE : 0,
-    train(s, hero, i) { const p = this.price(s, hero, i); if (!p || s.coins < p) return false; const t = levels(s, hero).ability.slice(); t[i]++; s.trained[hero] = {ability: t}; s.coins -= p; return true; },
+    // the fire is lit; every flame still carried is worth coins, the first time
+    light(s, e) { const first = e.beacon === s.lit; let hero = null, coins = 0; if (first) { s.lit++; s.open = Math.max(s.open, s.lit); coins = COINS.flame * e.flames; s.coins += coins; hero = BEACONS[e.beacon].hero; if (hero && !s.heroes.includes(hero)) s.heroes.push(hero); else hero = null; } s.flames[e.beacon] = Math.max(s.flames[e.beacon] || 0, e.flames); return {first, hero, coins}; },
+    price: (s, hero, i) => PRICE[taught(s, hero, i)] || 0,
+    train(s, hero, i, trick) { const p = this.price(s, hero, i), t = levels(s, hero); if (!p || s.coins < p || trick && t.trick[i]) return false; const w = trick ? 'trick' : 'ability', n = t[w].slice(); n[i]++; s.trained[hero] = {...t, [w]: n}; s.coins -= p; return true; },
+    buy(s, what, k) { const id = s.market[what][k], p = what === 'items' ? MARKET.item : MARKET.supply; if (id == null || s.coins < p || what === 'pack' && s.pack.length >= SATCHEL) return false; s.coins -= p; s.market[what][k] = null; (what === 'items' ? s.items : s.pack).push(id); return true; },
     wear(s, hero, slot, item) { for (const h in s.worn) s.worn[h] = s.worn[h].map(x => x === item ? null : x); const w = s.worn[hero] || Array(SLOTS).fill(null); w[slot] = item; s.worn[hero] = w; },
     bare(s, hero, slot) { if (s.worn[hero]) s.worn[hero][slot] = null; },
   };
 }
-if (typeof module !== 'undefined') module.exports = {makeFight, makeCampaign, BEACONS, VERBS, TIMED, ON, COINS, PRICE, MOST};
+if (typeof module !== 'undefined') module.exports = {makeFight, makeCampaign, effects, BEACONS, RULES, DANGERS, PACK, PAIRS, TRICKS, LONG_ROAD, VERBS, TIMED, ON, COINS, PRICE, MOST};

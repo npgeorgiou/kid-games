@@ -37,7 +37,7 @@ button{appearance:none;border:0;background:none;font:inherit;color:inherit;paddi
 .board.says{left:50%;top:-104px;transform:translateX(-50%);padding:7px 20px;font-size:27px;font-weight:bold;white-space:nowrap;border-radius:20px;pointer-events:none;z-index:7;background:#fff1cf}
 .float{pointer-events:none;text-align:center;font-weight:bold;font-size:30px;z-index:9;color:#fff1cf;-webkit-text-stroke:7px #2b1712;paint-order:stroke fill;white-space:nowrap}.float.hurt{font-size:72px;color:#ff6a55}.float.heal{font-size:62px;color:#9be37c}.float.crit{font-size:44px;color:#ffd76a}.float.good{color:#c9f0a4}.float.bad{color:#ffb3a2}
 .board.hint{padding:12px 26px;font-size:25px;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;flex-wrap:wrap;gap:0 8px;pointer-events:none;background:#fff1cf;z-index:8}.hint h2{font-size:27px;color:#7a1f2b}.hint i{color:#7a1f2b}
-#hand{position:absolute;left:0;right:0;top:716px;height:150px}
+#hand,#ready{position:absolute;left:0;right:0;top:716px;height:150px}
 #hand .key{width:204px;height:142px;flex-direction:column;gap:5px}#hand .key>svg{width:52px;height:52px}#hand .key b{font-size:22px;color:#2b1712}#hand .dmg{position:absolute;right:-10px;top:-12px;min-width:50px;height:50px;border-radius:25px;background:#d8413a;border:4px solid #2b1712;color:#fff1cf;font-size:29px;font-weight:bold;line-height:41px;text-align:center}
 #hand .key b{line-height:1;text-wrap:balance}#hand .key svg{flex-shrink:1;min-height:0}
 .key.off{filter:none;background:#c9b99a}.key.off>svg,.key.off b,.key.off .dmg{opacity:.4}
@@ -50,7 +50,7 @@ button{appearance:none;border:0;background:none;font:inherit;color:inherit;paddi
 .cost .coin,.count .coin{position:static;display:inline-block;width:22px;height:22px;border-width:3px;margin-left:4px;vertical-align:-3px;box-shadow:none}.count{font-size:34px;font-weight:bold}
 .train{flex-direction:column;gap:1px;border-radius:16px;border-width:4px;color:#2b1712;font-size:19px;line-height:1.1;text-align:center}.train .cost{font-size:24px;font-weight:bold}.train small{font-size:15px}.key.train.off{color:rgba(43,23,18,.5)}.key.train.off b{opacity:1}
 .who2{font-size:20px}.who2 b{font-size:25px;color:#7a1f2b}
-.row{border-radius:16px;background:rgba(255,241,207,.75);border:3px solid #b99a6a;font-size:16px;line-height:1.16}.row .ic{position:absolute;left:5px;top:8px;width:34px;height:34px;color:#7a1f2b}.row .ic svg{width:34px;height:34px}.row .tx{position:absolute;left:45px;top:4px;width:199px}.row .tx b{font-size:19px}.row .ranks{display:inline-flex;margin-right:7px}.row .ranks i{width:13px;height:13px}
+.row{border-radius:16px;background:rgba(255,241,207,.75);border:3px solid #b99a6a;font-size:15.5px;line-height:1.08}.row .ic{position:absolute;left:5px;top:8px;width:34px;height:34px;color:#7a1f2b}.row .ic svg{width:34px;height:34px}.row .tx{position:absolute;left:45px;top:4px;width:199px}.row .tx b{font-size:18px}.row .ranks{display:inline-flex;margin-right:7px}.row .ranks i{width:13px;height:13px}
 .tip{padding:10px 22px;font-size:22px;line-height:1.25;overflow:hidden}.tip h2{font-size:24px;color:#7a1f2b}.none{text-align:center;font-size:22px}
 .key.go{gap:14px;font-size:27px;font-weight:bold}.key.go>svg{width:56px;height:56px}.board>.key{font-size:26px;font-weight:bold;gap:8px}.board>.key.train{font-size:19px;gap:1px}
 .thing .name{position:absolute;left:0;right:0;top:206px;text-align:center;font-size:30px;font-weight:bold;color:#fff1cf;-webkit-text-stroke:7px #2b1712;paint-order:stroke fill}
@@ -61,6 +61,14 @@ button{appearance:none;border:0;background:none;font:inherit;color:inherit;paddi
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:burn .7s ease-in-out infinite alternate}@keyframes burn{from{transform:scale(1,.94) skewX(-2deg)}to{transform:scale(.96,1.06) skewX(3deg)}}
 #card.board{position:absolute;z-index:40;width:640px;padding:20px 28px;font-size:25px;line-height:1.3;pointer-events:none;background:#fff1cf}#card .ranks{display:inline-flex;margin-right:8px}#card .now{border-top:3px solid #b99a6a;padding-top:8px}#card h2{font-size:32px;color:#7a1f2b;margin-bottom:8px}#card p{margin-top:8px}
 #veil{position:absolute;inset:0;background:rgba(20,8,10,.62);z-index:20;pointer-events:none}
+.ember{position:absolute;width:20px;height:26px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#ffe08a 25%,#e8742c 65%);border:3px solid #2b1712}.flames{width:110px;height:44px;pointer-events:none}
+#ready .key{flex-direction:column;gap:6px}#ready .key b{font-size:21px;color:#2b1712;line-height:1}#ready .key.go{flex-direction:row;font-size:34px}
+.hint.road{display:block;font-size:23px;text-align:center}.danger{color:#b1262b}
+.board.behind{left:-55px;top:440px;width:440px;padding:12px 18px;font-size:20px;line-height:1.2;text-align:center;background:#fff1cf;border-radius:22px}.board.behind>b:first-child{font-size:24px;color:#7a1f2b}
+.key.ware{justify-content:flex-start;gap:18px;padding:16px;text-align:left;color:#2b1712}.key.ware>svg{width:74px;height:74px;flex:none;color:#7a1f2b}.key.ware b{font-size:27px;color:#7a1f2b}.key.ware p{font-size:22px;line-height:1.2;margin-top:6px}.key.ware .cost{font-size:26px;font-weight:bold;margin-left:10px;white-space:nowrap}.key.ware.off>div{opacity:.5}
+#choice{position:absolute;left:60px;top:290px;width:1480px;z-index:22}
+.lesson,.bag{padding:24px 34px;font-size:24px;line-height:1.25}.lesson h2,.bag h2{font-size:32px;color:#7a1f2b;margin-bottom:8px}.bag p{width:560px}.board>.key.way{flex-direction:column;gap:6px;padding:10px;font-size:22px;font-weight:normal;text-align:center;line-height:1.15}.way b{font-size:28px;color:#7a1f2b}.key.way>svg{width:44px;height:44px;flex:none}
+.shop{flex-direction:column}.shop b{font-size:23px}
 </style></head><body><div id="stage"></div>
 <script>
 'use strict';

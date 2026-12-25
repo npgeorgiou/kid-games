@@ -35,3 +35,39 @@ Shield boss | 3-gear/shield
 Staff of the road | 3-gear/stick
 Hook | 2-items/fishhook
 Lead sling | 7-vehicles/petroleum
+Varangian axe | 2-items/axe
+Klivanion | 3-gear/warrior-chestplate-lv3
+Fasting beads | 3-gear/ring
+Pilgrim's cloak | 3-gear/coat
+Saint's bone | 2-items/bone
+Caltrops | 12-misc/four-pointed-star
+Blue bead | 3-gear/earring
+Pavise | 3-gear/shield-03
+Spurs | 3-gear/warrior-boots-lv4
+Oil lamp | 6-buildings/lantern-02
+Beehive | 4-nature/animal
+Water clock | 4-nature/water
+Snake jar | 5-food/potion-02
+Prayer rope | 9-media/link
+Censer | 6-buildings/lantern-04
+Riding crop | 3-gear/wand
+Grass sandals | 3-gear/shoe
+Shepherd's crook | 3-gear/wand-02
+Banner of the akrites | 6-buildings/flag
+Barbed arrow | 3-gear/arrow
+Blood cup | 5-food/wineglass-02
+Ram's head | 4-nature/sheep
+Blunt mace | 3-gear/mace
+Naphtha flask | 5-food/potion-03
+Lion skin | 4-nature/cat
+Cork shield | 3-gear/bulletproof-vest
+Trophy belt | 3-gear/warrior-belt-lv1
+Black banner | 6-buildings/flag-03
+Burning pitch | 4-nature/volcano
+Gospel cover | 2-items/book
+Olive branch | 4-nature/leaves
+Shared loaf | 5-food/bread-02
+Sworn ring | 11-symbols/infinity
+Brother's vow | 1-game/hearts
+Watchman's sling | 3-gear/bow
+Last trumpet | 2-items/bullhorn

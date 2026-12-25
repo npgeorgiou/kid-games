@@ -41,7 +41,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
 | Fantasy | We light the fires again, so the City knows the border still stands. (owner) |
 | Toy | Pushing, pulling and swapping the painted figures and seeing them hop, fall and burn. (new) |
 | Seconds loop | In a round, every character acts once. A hero uses one of its 3 abilities or moves rank. (owner) |
-| Minutes loop | One expedition: room, fight, explore, next room, back to town. (owner) Both fallen: the same room again at once, or back to town. (new) |
+| Minutes loop | One expedition: get ready, fight, take what is found, choose a door, back to town. (owner; getting ready: new) Both fallen: the same room again for one of the 3 flames they carry, or back to town. (new) |
 | Days loop | The chain of lit fires grows toward Constantinople. (owner) Heroes are upgraded in town between expeditions. (owner) Each new fire brings a new hero. (new) |
 | Mechanics | See part 2, core mechanics. |
 | Dynamics | Break the enemies' order so that their strong abilities do not reach; keep our own order; choose who falls first. (new) |
@@ -49,7 +49,7 @@ A party of two heroes, played by the human or humans in front of one screen: one
 | Competence | Before the tap, what each enemy would lose blinks on its life; after it, the chain of fires grows. (new) |
 | Autonomy | Which hero does what in a round, and which 3 items each has in his slots. |
 | Relatedness | Two humans can play the party together, deciding each turn. |
-| Mastery | Any pair of the 12 heroes; lit beacons can be played again. (new) |
+| Mastery | Any pair of the 12 heroes; flames left under each fire, up to 3; the long road without end after the ninth fire. (new) |
 | What would kill the fun | Fights that take long; enemies' turns that cannot be followed; a hurt pair that must repeat a fight it cannot win. (new) |
 | Prototype must answer | Whether abilities tied to ranks are understood by the child. Whether three abilities per hero give real choices. Whether a round can be followed. (new) |
 
@@ -76,13 +76,17 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - Some abilities change ranks, of their own team (heroes or enemies) or of the opposite one. An ability can combine an action with changing ranks.
    - Critical hits exist and are luck: a hit may by chance be critical. 8 in a hundred, half as much again (new). Nothing else is left to chance.
    - A party of two is enough for every mechanic, also the ones that count allies or attacks.
-   - Monsters leave loot. When a fight ends, the players explore the room. Every fallen enemy leaves a coin. The room then shows three things and the players take one: a chest (an item), a jar (5 coins), a fountain (half of each hero's life), a candle stand (the first hit on each hero in the next fight does nothing). (new)
-   - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded: coins better an ability of a hero, each twice. (owner; how: new) Life is always what it is: no level, beacon or lesson changes it, for heroes or enemies. (owner)
+   - Monsters leave loot. When a fight ends, the players explore the room. Every fallen enemy leaves a coin. The room then shows three things and the players take one, and one more for each danger of the room: a chest (one of three items), a jar (5 coins), a fountain (half of each hero's life), a candle stand (the first hit on each hero in the next fight does nothing), a basket (two supplies), a whetstone (+1 damage until the fire), a grave (an item and 5 coins for a quarter of the life). (new)
+   - Getting ready: the enemies already stand there. The heroes may change who stands in front and use one supply from the satchel (4 places). What it does shows at once. (new)
+   - Each kind of place has one rule that holds for both sides: stones fall in the tower, nobody moves on the bridge, the spring heals, the first hit in the dark does nothing, everyone hits harder in the narrow streets. (new)
+   - Dangers: how ready the enemies are (ambush, on guard, fury, thorns, hard skin, evil eye). Doors show the place, its rule, the family, the dangers and how much may be taken; one door is usually more dangerous and richer. Enemies' life and abilities never change. (new)
+   - Items that belong together, worn by one hero or one each, give both heroes more. (new)
+   - There are no bosses. After the last room of an expedition the heroes return to town and are upgraded: coins better an ability of a hero, each twice: stronger, or once a trick the ability also does. A market sells three items and three supplies, others after each expedition. (owner; how: new) Life is always what it is: no level, beacon or lesson changes it, for heroes or enemies. (owner)
    - Whoever lost a turn to a stun cannot be stunned until the end of the next round. (new)
    - Life carries over from room to room. A hero who fell in a won fight stands up with a third of his life. (new)
    - Every hero and enemy is built on one of the 12 Three Bases factions, and its abilities come from what that faction does. One hero and one family of 5 enemies from each faction is the aim. An enemy family is a group with a distinct identity and synergies. (owner)
 4. **Objective and success.** Get through the rooms, light the beacon and go back to town; the whole game: light all nine. (owner)
-5. **Level structure.** An expedition: rooms, then town. 3 rooms at the first beacons, 5 at the last; between rooms two doors show the place and the shadow of who waits there. The Kallikantzaroi can be met anywhere, the other families from their own beacon on. (new)
+5. **Level structure.** An expedition: rooms, then town. 3 rooms at the first beacons, 5 at the last; between rooms two doors show what waits there. The Kallikantzaroi can be met anywhere, the other families from their own beacon on. (new)
 
    | Beacon | Its enemies | The hero it brings |
    |---|---|---|
@@ -100,8 +104,8 @@ A party of two heroes, played by the human or humans in front of one screen: one
 6. **Difficulty curve.** Each beacon brings one new family (the 7th and 8th two); enemies are the same at every beacon. (owner) They plan 3 of their own moves ahead, with the heroes' answers between. (owner)
 7. **Game elements.** Heroes, enemies, ranks, abilities, loot, rooms, town. Pictures drawn in code in the manner of Byzantine wall painting; any can be replaced. (new)
 8. **Player feedback.** The one who acts stands on gold light and swings; each result has its own burst and sound; lives and signs change at once; the order of turns is dots above the heads (owner); numbers and words rise from whoever is hit, healed or changed; the name of the ability stands above who acts. A tap on a character shows its abilities and states. All words are English. (owner)
-9. **Failure, retry and recovery.** Both fallen: the same room starts again, both rested, or back to town with all loot. Nothing won is lost. A grown-up can open every beacon. (new)
-10. **Session length and replayability.** An expedition is 3 to 5 fights. Fire by fire is saved. (new)
+9. **Failure, retry and recovery.** Both fallen: the same room starts again, both rested, for one flame; without a flame to spare back to town with all loot. Flames still carried at the beacon bring 3 coins each. Nothing won is lost. A grown-up can open every beacon. (new)
+10. **Session length and replayability.** An expedition is 3 to 5 fights. Fire by fire is saved. After the ninth fire the long road: rooms without end, more dangers every third room, one flame, the farthest room is kept. (new)
 - **Quantities.** Damage, healing, the size of a state and prices are numbers (owner: damage). Life is a bar without a number; coins lie in piles of five and bags of ten, in town with their number; the order of turns is dots above the heads: one acts next. (owner)
 - **Screens, buttons, cues, voice lines, sounds:** map, town, room (`src/page.js`); no cues or voice lines yet (new); screens and buttons follow the Byzantine visual style.
 

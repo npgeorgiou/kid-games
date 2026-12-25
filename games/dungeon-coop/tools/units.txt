@@ -230,3 +230,39 @@ item Shield boss: round: block 1
 item Staff of the road: help: strong 1 2
 item Hook: hit: other pull 1
 item Lead sling: start: foes doom 1 2
+item Varangian axe: damage 2, alert -6
+item Klivanion: armour 2, damage -1
+item Fasting beads: damage 2, life -5
+item Pilgrim's cloak: life 3, alert 4
+item Saint's bone: life 3, healing 1
+item Caltrops: start: foes soft 1 2
+item Blue bead: start: foes weak 1 2
+item Pavise: start: block 6
+item Spurs: start: next 4
+item Oil lamp: start: regen 2 3
+item Beehive: start: front burn 3 2
+item Water clock: round: next 1
+item Snake jar: round: front burn 1 1
+item Prayer rope: round: friends heal 1
+item Censer: round: front weak 1 1
+item Riding crop: moved: next 3
+item Grass sandals: moved: block 3
+item Shepherd's crook: moved: heal 2
+item Banner of the akrites: moved: friends strong 1 1
+item Barbed arrow: hit: other burn 1 2
+item Blood cup: hit: heal 1
+item Ram's head: hit: other push 1
+item Blunt mace: hit: other weak 1 2
+item Naphtha flask: hurt: other burn 1 2
+item Lion skin: hurt: strong 1 2
+item Cork shield: hurt: block 2
+item Trophy belt: kill: block 5
+item Black banner: kill: foes weak 2 1
+item Burning pitch: kill: foes burn 1 2
+item Gospel cover: healed: strong 1 2
+item Olive branch: healed: friends heal 2
+item Shared loaf: help: heal 3
+item Sworn ring: help: block 4
+item Brother's vow: friend hurt: next 2
+item Watchman's sling: friend hurt: other hit 2
+item Last trumpet: friend falls: foes hit 4
