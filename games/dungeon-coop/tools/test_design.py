@@ -57,14 +57,13 @@ try:
     units = D.parse(F, DRAFT); two = next(u for u in units[1:] if len(u['abilities']) == 2 and u['id'] + '.B' not in DRAFT); last = units[1:][-1]; g1 = next(i for i, l in enumerate(L) if l.startswith('group: ')); state = next(s for s, (c, e) in D.shared(units[1:]).items() if len(c) > 1 and len(e) > 1); feed = next(k for k, v in D.CAUSE.items() if v == state and k != 'burst' and any(k + ' ' in l for l in L))
     cheat('an enemy with one ability', draft(without(two['id'], 'B')), 'one ability only|can do nothing|nobody|no state'); why = next(i for i in range(a1, len(L)) if L[i].startswith('    for: '))
     cheat('an ability that serves nobody', draft('\n'.join(l for i, l in enumerate(L) if i != why) + '\n'), 'names the teammate'); cheat('one that serves somebody who is not there', draft(line(why, lambda l: '    for: it is good for the Bear')), 'names the teammate')
-    cheat('three effects that are no single move', draft('\n'.join(l for l in L if not l.startswith('    as one: ')) + '\n'), 'too much'); cheat('a hit that does not pay for its extras', draft(line(a1, lambda l: re.sub(r'hit \d+', 'hit 9', l))), 'it may hit for')
-    fed = next(i for i in range(a1, len(L)) if f' {feed} ' in L[i] and re.match('  [ABC]: ', L[i])); cheat('a family where only one feeds on the shared state', draft(line(fed, lambda l: re.sub(f' {feed} \\d+', ', burn 1 2', l))), 'no state that two|does the same|plain hits|nobody in it')
-    cheat('no groups', draft('\n'.join(L[:g1]) + '\n'), 'at least 4'); cheat('groups that are always four different ones', draft('\n'.join(L[:g1] + ['group: ' + ' '.join(x) for x in (('E1', 'E2', 'E3', 'E4'), ('E1', 'E2', 'E3', 'E5'), ('E1', 'E2', 'E4', 'E5'), ('E1', 'E3', 'E4', 'E5'))]) + '\n'), 'three of four groups')
-    twin = D.parse(F, D.text(D.path(F, 'draft.txt')))
-    def twins():
-        try: D.family_ok(F, twin, {G: twin}); return 0, 'taken'
+    cheat('three effects that are no single move', draft('\n'.join(l for l in L if not l.startswith('    as one: ')) + '\n'), 'too much'); cheat('a hit that does not pay for its extras', draft(line(next(i for i in range(a1, len(L)) if re.match(r'  [ABC]: .*: hit \d+', L[i])), lambda l: re.sub(r'hit \d+', 'hit 9', l))), 'it may hit for')
+    def family(text, others={}):   # the rules of one family alone, as draft and check ask them
+        try: D.family_ok(F, D.parse(F, text), others); return 0, 'taken'
         except D.No as e: return 1, str(e)
-    cheat('two families that live on the same state with the same ideas', twins, 'the same family as')
+    fed = next(i for i in range(e1, len(L)) if f' {feed} ' in L[i] and re.match('  [ABC]: ', L[i])); cheat('a family where only one feeds on the shared state', lambda: family(line(fed, lambda l: re.sub(f' {feed} \\d+', '', l))), 'no state that two|nobody in it')
+    cheat('no groups', draft('\n'.join(L[:g1]) + '\n'), 'at least 4'); cheat('groups that are always four different ones', draft('\n'.join(L[:g1] + ['group: ' + ' '.join(x) for x in (('E1', 'E2', 'E3', 'E4'), ('E1', 'E2', 'E3', 'E5'), ('E1', 'E2', 'E4', 'E5'), ('E1', 'E3', 'E4', 'E5'))]) + '\n'), 'three of four groups')
+    cheat('two families that live on the same state with the same ideas', lambda: family(DRAFT, {G: D.parse(F, DRAFT)}), 'the same family as')
     cheat('the old families made stronger', hand('tools/old.txt', get('tools/old.txt').replace('life 2', 'life 9', 1)), 'old.txt was changed|Owner approved'); cheat('an old family put back into the design by hand and changed', hand('design/Legion/draft.txt', D.text(D.path('Legion', 'draft.txt')).replace('life 1', 'life 9', 1)), 'step was skipped|step 1')
     put(d + 'draft.txt', DRAFT); fair('step 2 as it should be', tool('draft', F))
     # step 3
