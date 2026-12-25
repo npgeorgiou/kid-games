@@ -645,3 +645,8 @@ dd2 Spearman / Jab 1234>e12: hit; against heroes set up by combo it ignores bloc
 dd2 Spearman / Spear Toss 34>e12: hit; the target hits softer; stress; may set the target up (combo) | damage 6; crit 10%; 1 weak; combo 33%; stress 1; cooldown 2
 dd2 Spearman / Out of line passive: when it is moved it loses the guard its friends give it
 
+$ show ir:Miner
+ir Miner character: throws to slow a target from the back, two hits from the front | life 75; nerve 65; speed 5; damage 12-16; dodge 0%; armour 0; magic armour 0; block 1; ward 0; luck 8%; aim 65%
+ir Miner / Ability 1 34>e1234: two throws; the target loses all speed and acts late; moves the user forward 2 | damage 50% twice; 1 turn
+ir Miner / Ability 2 123>e12: two hits | damage 65% twice
+
