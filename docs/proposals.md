@@ -239,6 +239,7 @@ Columns: **Theme** (from brief) · **System** (standard game type it is) · **Br
 - System: command-sequence puzzle (Lightbot, Robot Turtles).
 - Mechanics: drag arrow tiles into a row; press play; the robot walks the program; it stops where the program goes wrong.
 - Swaps: ♀ programming a cat or a dancer; Heron-style automaton (Hellenistic theatre automata).
+- Playable sketch and the ideas so far: `experiments/robot museum/`.
 
 ### 37. Construction Site and Cranes
 - Theme: modern construction site.
