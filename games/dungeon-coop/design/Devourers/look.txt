@@ -1039,3 +1039,12 @@ blight: 38
 $ kit 'br:Cactonid Hemophyll'
 (the libraries have nothing)
 
+$ find --who 'Cactonid Hemophyll'
+found: 6
+  br Cactonid Hemophyll / Cactonid Hemophyll character: cactus wall in front: guards friends, and whoever hits it is hurt
+  br Cactonid Hemophyll / Wall of Spines 12>a1234: guard thorns
+  br Cactonid Hemophyll / Filthy Fangs 12>e12: hit blight vulnerable
+  br Cactonid Hemophyll / Hungry Lunge 34>e12: hit step_forward
+  br Cactonid Hemophyll / Manic Hunger 12>e12: weaken blight
+  br Cactonid Hemophyll / Spines passive: thorns
+
