@@ -674,3 +674,8 @@ dd Duelist / Again! ->a1234: At camp: a friend may use the camp abilities alread
 dd Duelist / Ready to hit back passive: Starts each battle hitting back when hit, at first weakly; keeps the last stance between battles | 2 rounds; damage of hitting back -50% in round 1
 dd Duelist / Critical hit bonus passive: After an own critical hit: dodges more | +10 dodge; 2 rounds
 
+$ show 'dd:Pelagic Grouper'
+dd Pelagic Grouper character: Plain fish man: strong cut in front, spear at the back ranks from behind. | life 14; speed 6; dodge 5; armour 0; resist stun 10, poison 10, bleeding 50, weakening 10, moving 10; kind Eldritch
+dd Pelagic Grouper / Seaward Slash 12>e12: Hits | damage 5-9; aim 77.5; critical 2%
+dd Pelagic Grouper / Spearfishing 34>e34: Hits | damage 3-7; aim 77.5; critical 6%
+
