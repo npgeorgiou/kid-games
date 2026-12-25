@@ -565,3 +565,12 @@ dd Plague Doctor / The Cure ->self: At camp: cures the user's diseases, who then
 dd Plague Doctor / Self-Medicate ->self: At camp: heals and calms the user, cures poison and bleeding; the user aims better | costs 3 rest points; fear -10; heal 20%; aim +10, 4 battles
 dd Plague Doctor / Critical hit bonus passive: After an own critical hit: poisons more surely | +20% poison chance; 2 rounds
 
+$ show 'br:Legion Deadbolt'
+br Legion Deadbolt character: crossbow in the back: marks, then loads and shoots the marked and expiated one | life 27; speed 5; dodge 3; armour 25%
+br Legion Deadbolt / Condemnation 34>e1234: marks; the target avoids hits less and takes bigger ones; only in the preparation round | hit chance 100%; mark 110%; armour of the target -10%; dodge -5
+br Legion Deadbolt / Smiting Bolts 1234>self: loads one Spiritual Salvo and hits harder | damage +10% for 4 rounds
+br Legion Deadbolt / Excise the Menace 34>e1234: hit; harder on a marked one; harder on an expiated one | damage 5-11, +50% on a marked one, +25% on an expiated one; hit chance 90%; crit 7.5%
+br Legion Deadbolt / Spiritual Salvo 34>e1234: hit; harder on a marked one; harder on an expiated one; once after each Smiting Bolts | damage 7-15, +50% on a marked one, +100% on an expiated one; hit chance 95%; crit 7.5%
+br Legion Deadbolt / Sweeping Blockade 12>e12: hit; pushes the target back 1; moves the user back 1 | damage 5-9; hit chance 85%; crit 2.5%; push 1, chance 100%
+br Legion Deadbolt / Pious Phalanx ?>?: ?
+
