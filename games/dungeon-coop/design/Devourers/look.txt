@@ -1096,3 +1096,12 @@ br Pliskin / Lurk 1234>self: mixes up their ranks; moves the user to a random ra
 br Pliskin / Venomous Gleek 34>e1234: hit; blights | damage 2-4; hit chance 92.5%; crit 2%; blight 4, chance 100%
 br Pliskin / Infuse 12>e12: hit; blights | damage 6-10; hit chance 92.5%; crit 6%; blight 5, chance 100%
 
+$ show 'br:Wildlander Hellion'
+br Wildlander Hellion character: wild axe fighter: bleed in front, a shout that stuns, a blow over the line to rank 4 | life 34; speed 6; dodge 8; armour 0
+br Wildlander Hellion / Bleed Them Dry 12>e12: strong hit; bleeds | damage 10-20; hit chance 82.5%; crit 5%; bleed 5, chance 100%
+br Wildlander Hellion / Wreck 234>e123*: hits all in these ranks; moves the user forward 1; the targets hit softer and act later | damage 5-11; hit chance 82.5%; crit 0.8%; damage of the targets -10%; speed -1
+br Wildlander Hellion / Steel Falcon 1>e4: hit; over the whole line to the last rank | damage 9-19; hit chance 82.5%; crit 5%; cooldown 1
+br Wildlander Hellion / Fearsome YAWP! 12>e12*: frightens; stuns (loses its next turn); the targets hit softer and act later; in the preparation round no stun but dodge -7 | stress +6; stun 100%; damage of the targets -20%; speed -3; hit chance 90%; cooldown 2
+br Wildlander Hellion / Coward's Resolve ?>?: ?
+br Wildlander Hellion / Thrashing Blade 12>e12: hit; bleeds
+
