@@ -754,3 +754,13 @@ dd2 Occultist / Malediction (Warlock) 1234>e1234: needs 2 dark power: whoever hi
 $ show 'dd2:Malediction (Aspirant)'
 dd2 Occultist / Malediction (Aspirant) 1234>e1234: needs 2 dark power: each time the target is hurt it gets bleed, blight or burn | 2 of one of them; 3 rounds
 
+$ show 'ir:Dark Knight'
+ir Dark Knight character: armoured front fighter who turns armour into harm, lives off states on others and feeds the leader | life 75; attack 13-15; fright 13-15; armour 7; magic armour 7; accuracy 100%; block 0; ward 0; dodge 0%; luck 0%; speed 5
+ir Dark Knight / Heartless Slash 12>e123: hit, harder the more armour the user has. Better: Death Comes For Everyone - gains more from armour; or Edge of Abyss - hits harder | damage 60% of attack, +40% of own armour and magic armour; Death +60%; Edge 90% of attack
+ir Dark Knight / Hollow Stare 123>e123: frightens, more for each good or bad state on the target. Better: Stare into The Void - more for each state; or Face The Faceless - frightens harder, states do not count | fright 100% of dread, +4 for each state; Void +6-7; Faceless 150%
+ir Dark Knight / Dark Tithe 1234>self: removes all the user's bad states, gives the leader mana and rage. Better: Dark Cleaning - more mana; or Dark Offering - more rage | mana +10, rage +10; Cleaning mana +15; Offering rage +20
+ir Dark Knight / Futile Hopes 12>self: watching posture: every enemy that gains a good state is frightened. Better: Dashed Hopes - more; or No Tomorrow - instead when an enemy gains a bad state | fright 60% of dread; both 75%
+ir Dark Knight / Unfeeling Aggression 34>e12: hits the target and one behind, moves the user forward 3. Better: We Are Nothing - harder by own armour; or All is Dust - harder for each state on the target | damage 80% of attack; critical 200%; Nothing +25% of armours; Dust +3 for each state
+ir Dark Knight / Abyssal Hunger 12>e1234*: takes life from all enemies, heals the user; cannot miss, goes through all defence. Better: Ravenous Abyss - takes more; or Dark Greed - takes much more from one enemy | 12 life each; cost 60 rage; Ravenous 15; Greed 35 from one
+ir Dark Knight / Feature passive: cannot be hit critically
+
