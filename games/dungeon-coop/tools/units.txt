@@ -26,21 +26,29 @@ group Arcanists: Cauldron witch, Whirling witch, Reader, Reader
 group Arcanists: Cauldron witch, Star caller, Evil eye, Evil eye
 
 hero Healer: Menders, life 22, alert 8
-  Bandage and Balm: 2 > own 12: heal 8, regen 4 2
-  Cautery: 12 > foe 12: hit 4 drain 2, burn 2 2
-  Incense: 12 > friend 12: strong 4 2, soon 2
-enemy Infirmarian: Menders, healer, life 12, alert 5
-  Clean Bandage: 34 > friend 1234: heal 5, cure, me cure
-enemy Brother in arms: Menders, armourer, life 14, alert 12
-  Buckle Up: 1234 > friend 1234: heal 3, hard 2 2, soon 2
-enemy Mace brother: Menders, drainer, life 12, alert 8
-  Blood Tithe: 1234 > foe 12: hit 3 drain 3
-enemy Chaplain: Menders, rider, life 12, alert 7
-  Into the Breach: 34 > foe 12: me forward 3, hit 4 drain 2
-  Last Rites Can Wait: 1234 > friend 1234: heal 4, me back 2
-enemy Crossbow sergeant: Menders, stander, life 12, alert 3
-  Behind the Pavise: 1234 > me: save, block 4
-  Pavise Shove: 123 > foe 1: hit 4, me block 2
+  Bandage and Balm: 12 > own 12: heal 7, cure
+  Cautery: 12 > foe 12: hit 3 marked 7, soft 1 2, burn 1 2
+  Show Me the Wound: 12 > foe 1234: mark 2, hit 3, pull 1
+enemy Infirmarian: Menders, healer, life 10, alert 5
+  Clean Bandage: 34 > friend 1234: heal 6
+  Bedpan Shove: 12 > foe 12: hit 2, me back 1, push 1
+enemy Brother in arms: Menders, armourer, life 16, alert 12
+  Buckle Up: 1234 > friend 1234: block 5, soon 1
+  Judge with the Blade: 123 > foe 12: hit 3, mark 2, burn 1 2
+enemy Mace brother: Menders, punisher, life 12, alert 8
+  Penance: 12 > foe 12: hit 3 marked 4, soft 1 2
+  Slow March: 34 > foe 12: hit 1, me forward 1, late 1
+enemy Chaplain: Menders, rider, life 9, alert 7
+  Into the Breach: 34 > foe 12: hit 1 marked 6
+  Battle Prayer: 1234 > friends: heal 2, strong 1 1
+enemy Crossbow sergeant: Menders, sergeant, life 10, alert 9
+  Marked Bolt: 34 > foe 12: hit 2, mark 2, weak 1 2
+  Behind the Pavise: 1234 > me: answer 1 2, ward 1, taunt 1
+group Menders: Mace brother, Mace brother, Infirmarian, Crossbow sergeant
+group Menders: Chaplain, Mace brother, Mace brother, Crossbow sergeant
+group Menders: Chaplain, Chaplain, Brother in arms, Crossbow sergeant
+group Menders: Brother in arms, Mace brother, Chaplain, Infirmarian
+group Menders: Brother in arms, Mace brother, Infirmarian, Infirmarian
 
 hero Skoutatos: Legion, life 16, alert 9
   Spear and Shield: 12 > foe 12: hit 7, me hard 1 2, me strong 1 2
