@@ -685,3 +685,8 @@ step_back + hit: 91, 60 shown
   br Cactonid Hominid Duplicant / Back Lash 12>e12: hit step_back
   dd Swine Skiver / Goring Flight 12>e12: hit step_back
 
+$ find blight heal --kind ability --side player --more
+blight + heal: 2
+  dd2 Grave Robber / Absinthe (Venomdrop) 1234>self: heal cure resist blight hurt_condition limited_uses
+  dd2 Flagellant / Sepsis (Exanimate) 12>e123: strong_hit blight heal hurt_condition limited_uses
+
