@@ -225,21 +225,30 @@ group Reedstalkers: Voice taker, Voice taker, Kerchief, Spring maiden
 group Reedstalkers: Dust whirl, Dust whirl, First dancer, Spring maiden
 group Reedstalkers: First dancer, Voice taker, Kerchief, Kerchief
 
-hero Hardrada: Frostborn, life 28, alert 4
-  Great Axe: 1 > foe 12: hit 6, late 2, root 2
-  Wide Swing: 12 > foe 12 all: hit 3, late 2
-  Mead: 12 > friend 12: heal 11, me heal 6, me late 2
-enemy Boatman: Frostborn, stunner, life 10, alert 9
-  Oar: 123 > foe 12: stun
-enemy Axeman: Frostborn, cleaver, life 12, alert 2
-  Cleave: 12 > foes: hit 2, soft 1 2, late 1
-enemy Volkhv: Frostborn, frost caller, life 8, alert 11
-  Cold: 123 > foe 12: late 2, soft 2 2
-enemy Spear guard: Frostborn, rusher, life 14, alert 7
-  Spear Rush: 234 > foes: me forward 1, hit 2, weak 2 1, late 1
-enemy Prince of the Rus: Frostborn, prince, life 11, alert 6
-  Pinned Down: 234 > foe 12: pierce 3, root 2, late 2
-  Sword: 12 > foe 12: hit 4
+hero Hardrada: Frostborn, life 29, alert 4
+  Great Axe: 1 > foe 12: hit 7
+  Wide Swing: 12 > foe 12 all: hit 2, late 2
+  Lift the Axe: 12 > me: next 4, soon 1
+enemy Boatman: Frostborn, stunner, life 13, alert 9
+  Oar: 123 > foe 12: stun, hit 1, me next 1
+  Step Ashore: 234 > foe 12: hit 2, me forward 1, me pay 1
+enemy Axeman: Frostborn, cleaver, life 12, alert 3
+  Cleave: 123 > foe 12: hit 3 marked 8, me forward 1
+  Spit on the Hands: 1234 > me: next 5, forward 1, strong 1 2
+enemy Volkhv: Frostborn, caster, life 8, alert 11
+  Frost: 1234 > foes: burn 1 3
+  Name the Prey: 1234 > foe 12: mark 2, soft 2 2, burn 1 2
+enemy Spear guard: Frostborn, rusher, life 16, alert 7
+  Spear Rush: 34 > foe 12: pierce 4, me forward 1
+  Break the Ice: 123 > foe 1: burst, hit 3
+enemy Prince of the Rus: Frostborn, prince, life 13, alert 6
+  That Head Is Mine: 34 > foe 12: mark 2, weak 1 2
+  Hunting Sword: 123 > foe 12: hit 1 marked 6, burn 1 2, me forward 1
+group Frostborn: Prince of the Rus, Axeman, Volkhv, Prince of the Rus
+group Frostborn: Axeman, Volkhv, Volkhv, Axeman
+group Frostborn: Spear guard, Prince of the Rus, Volkhv, Volkhv
+group Frostborn: Spear guard, Spear guard, Axeman, Volkhv
+group Frostborn: Prince of the Rus, Boatman, Boatman, Boatman
 
 hero Master builder: Devourers, life 24, alert 12
   Heaviest Stone: 2 > foe 1234: hit 8, me pay 3
