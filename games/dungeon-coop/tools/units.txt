@@ -200,23 +200,30 @@ group Rotborn: Tympaniaios, Grave opener, Fresh dead, Grave opener
 group Rotborn: Fresh dead, Eater, Eater, Night caller
 group Rotborn: Grave opener, Grave opener, Tympaniaios, Tympaniaios
 
-hero Maximou: Reedstalkers, life 18, alert 13
-  Strike and Away: 12 > foe 12: hit 3, me back 1, me ward 1
-  Javelins: 2 > foe 23 all: pierce 4
-  Gone in the Reeds: 12 > me: hide 1, back 1, next 4
-enemy First dancer: Reedstalkers, dancer, life 11, alert 14
-  Whirl Past: 12 > foe 12: hit 5, me back 1
-enemy Dust whirl: Reedstalkers, whirlwind, life 10, alert 12
-  Whirlwind: 1 > foes: pierce 5, me back 3
-  Rush In: 4 > foe 12: me forward 3, hit 3, me answer 2 1
-enemy Spring maiden: Reedstalkers, singer, life 13, alert 10
-  Song of the Spring: 23 > foes: weak 6 1
-  Stolen Breath: 234 > foe 12: pierce 4, strip
-enemy Kerchief: Reedstalkers, hider, life 12, alert 15
-  Shawl Snap: 34 > foe 12: hit 5, me hide 1
-enemy Voice taker: Reedstalkers, silencer, life 10, alert 11
-  Take the Voice: 34 > foe 12: weak 6 2
-  Slap: 1234 > foe 12: hit 4
+hero Maximou: Reedstalkers, life 19, alert 13
+  Sword Stroke: 12 > foe 12: hit 5
+  Ride Them Down: 2 > foe 123 all: hit 3, me forward 1
+  Gone in the Reeds: 12 > me: hide 1, next 5, strong 1 2
+enemy First dancer: Reedstalkers, dancer, life 14, alert 14
+  Whirl Through: 12 > foe 12 all: hit 1 softened 6, me forward 1, me next 2
+  Leap into the Ring: 34 > foe 12: hit 3, me forward 2, push 1
+enemy Dust whirl: Reedstalkers, whirlwind, life 13, alert 12
+  Whirlwind: 12 > foes: hit 2, me back 2
+  Gather the Dust: 234 > me: forward 2, next 4
+enemy Spring maiden: Reedstalkers, singer, life 11, alert 10
+  Song of the Spring: 1234 > foes: soft 1 2
+  Splash and Away: 12 > foe 12: hit 2, me back 1, me pay 1
+enemy Kerchief: Reedstalkers, hider, life 10, alert 15
+  Do Not Move: 34 > me: watch 2 2, back 1, block 2
+  Shawl Snap: 12 > foe 12: hit 3
+enemy Voice taker: Reedstalkers, silencer, life 11, alert 12
+  Take the Voice: 1234 > foe 12: soft 2 2
+  Scream with His Voice: 123 > foes: hit 2 softened 4, burn 1 2
+group Reedstalkers: First dancer, First dancer, Spring maiden, Kerchief
+group Reedstalkers: Dust whirl, First dancer, Voice taker, Spring maiden
+group Reedstalkers: Voice taker, Voice taker, Kerchief, Spring maiden
+group Reedstalkers: Dust whirl, Dust whirl, First dancer, Spring maiden
+group Reedstalkers: First dancer, Voice taker, Kerchief, Kerchief
 
 hero Hardrada: Frostborn, life 28, alert 4
   Great Axe: 1 > foe 12: hit 6, late 2, root 2
