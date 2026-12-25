@@ -50,23 +50,30 @@ group Menders: Chaplain, Chaplain, Brother in arms, Crossbow sergeant
 group Menders: Brother in arms, Mace brother, Chaplain, Infirmarian
 group Menders: Brother in arms, Mace brother, Infirmarian, Infirmarian
 
-hero Skoutatos: Legion, life 16, alert 9
-  Spear and Shield: 12 > foe 12: hit 7, me hard 1 2, me strong 1 2
-  Battle Cry: 12 > foe 123 all: hit 2, friends strong 4 2
-  Shield Bash: 12 > foe 12: hit 6, stun
-enemy Drummer: Legion, drummer, life 13, alert 12
-  War Drum: 34 > friends: strong 4 1
-enemy Emir: Legion, commander, life 11, alert 9
-  On Your Feet: 123 > friend 1234: cure, strong 2 1
-  Lance: 12 > foe 12: hit 3, me strong 1 2
-enemy Archer: Legion, shooter, life 14, alert 6
-  Arrow Rain: 234 > foes: soft 2 1, late 1, me strong 4 1
-  Single Arrow: 1234 > foe 12: hit 4
-enemy Ghulam: Legion, sweeper, life 13, alert 4
-  Wide Sweep: 1234 > foe 12 all: hit 2, late 1, me next 2
-enemy Camel rider: Legion, carrier, life 11, alert 10
-  Fresh Arrows: 234 > friend 123: next 4, me forward 1
-  Kick: 12 > foe 12: hit 5
+hero Skoutatos: Legion, life 22, alert 9
+  Long Spear: 12 > foe 12: hit 5
+  Brace: 12 > me: block 6, next 4
+  Shield Bash: 12 > foe 12: stun, hit 2, soft 1 2
+enemy Drummer: Legion, drummer, life 12, alert 12
+  Sweep Them All: 1234 > friend 1234: wide 2, next 1, cure
+  That One: 123 > foe 12: hit 1, mark 2, soft 1 2
+enemy Emir: Legion, commander, life 12, alert 9
+  Raise the Banner: 34 > friends: strong 1 2
+  Curved Sword: 12 > foe 12: hit 3 marked 6, weak 1 2, me pay 1
+enemy Archer: Legion, shooter, life 11, alert 10
+  Marking Arrow: 34 > foe 12: hit 2, mark 2
+  High Shot: 1234 > foe 12: doom 4 1
+enemy Ghulam: Legion, sweeper, life 14, alert 6
+  Wide Sweep: 12 > foe 12 all: hit 2
+  Shields Forward: 34 > me: forward 2, block 3
+enemy Camel rider: Legion, rider, life 12, alert 5
+  Strike and Ride Off: 12 > foe 12: hit 3 marked 7, me back 2
+  Camel Charge: 34 > foe 12: hit 3, me forward 2, me hide 1
+group Legion: Ghulam, Camel rider, Archer, Drummer
+group Legion: Camel rider, Camel rider, Archer, Archer
+group Legion: Ghulam, Ghulam, Emir, Archer
+group Legion: Emir, Camel rider, Archer, Archer
+group Legion: Camel rider, Camel rider, Emir, Drummer
 
 hero Veil bearer: Bastion, life 33, alert 5
   Cover: 1 > friend 12: guard 2, me answer 4 2
