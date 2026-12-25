@@ -1176,3 +1176,13 @@ dd2 Lost Soul character: common weak biter: stress and disease more than damage 
 dd2 Lost Soul / Chomp 12>e12: hit; may cause stress, give a disease | damage 3-7; crit 5%; stress 1 (50%); disease 5%
 dd2 Lost Soul / Filthy Morsel 34>e12: very weak hit; poison; moves the user forward 2 | damage 1-2; crit 5%; blight 2; forward 2
 
+$ show ir:Vampire
+ir Vampire character: pays with own life for power: feeds the leader rage, eats large parts of a big enemy's life | life 85; attack 22-26; fright 18-21; armour 0; magic armour 0; accuracy 95%; block 1; ward 1; dodge 6%; luck 10%; speed 6
+ir Vampire / Bite 12>e12: hit. Better: Deep Bite - a critical hit stuns; or Savage Bite - stronger critical hits | damage 100% of attack; Deep 1 turn; Savage critical 225%
+ir Vampire / Blood Strike 1234>e1234: hit, moves the user back 1. Better: Returning Strike - harder; or Blood Salvo - also the one behind the target, weaker | damage 70% of attack; Returning 90%; Salvo 45% each
+ir Vampire / Bloody Offering 234>self: pays life to give the leader rage. Better: Mesmerize - half rage, half mana; or Hypnosis - more rage | rage +30; user loses 10 life; Mesmerize rage +15, mana +15; Hypnosis +40
+ir Vampire / Hysteria 34>e1234: the target loses part of the life it has left, the user pays life. Better: Berserk - half its life, but it hits harder afterwards; or Rage - costs less life | 30% of current life (bosses 15%), cannot miss; user loses 20 life; Berserk 50% (bosses 25%), target damage +50%; Rage 10 life
+ir Vampire / Auspex 34>e1234: hits on the target ignore its blocks all fight; costs life, moves the user forward 2. Better: Grand Auspex - it misses more; or Blood Visions - it is easier to hit | user loses 10 life; Grand accuracy -30, 3 turns; Visions dodge -20, 3 turns
+ir Vampire / Blood Thirst 1234>self: for the whole fight heals by half the harm done; takes no action. Better: Hunger for Hearts - stronger critical hits too; or Irresistible Thirst for Blood - heals more | heal 50% of physical damage; cost 40 rage; Hunger critical +50%; Irresistible 65%
+ir Vampire / Feature passive: hits harder each time an enemy flees or breaks down | attack +6
+
