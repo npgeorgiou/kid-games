@@ -3,10 +3,29 @@ import sys,os,collections;sys.path.insert(0,os.path.dirname(os.path.abspath(__fi
 import numpy as np
 from cas import load
 D=os.environ['ACC_MODELS']+'/'
-FS=sorted(f for f in os.listdir(D) if f.lower().endswith('.cas'))
+# models that only give helmets: generals and a few spare foot soldiers; they come after the 147 foot units, whose numbers the other steps use
+SPARE=['ebarabian_infantry_noble spearmen_stefan25_high.cas',
+       'ebarabian_saba_general_stefan25_high.cas',
+       'ebofficer_celtic_general_psycho_high.cas',
+       'ebofficer_celtic_lesser_general_psycho_high.cas',
+       'ebofficer_eastern_lesser_general_stefan25_high.cas',
+       'ebofficer_getai_general_xprime_high.cas',
+       'ebofficer_getai_lesser_general_xprime_high.cas',
+       'ebofficer_greek_general_spw_high.cas',
+       'ebofficer_hellenic_carthage_general_stefan25_high.cas',
+       'ebofficer_hellenic_lesser_general_sor_high.cas',
+       'ebofficer_lusitanian_general_aymar_high.cas',
+       'ebofficer_lusitanian_lesser_general_high.cas',
+       'ebofficer_pontos_hayasdan_general_xprime_high.cas',
+       'ebofficer_rebel_general_rob_high.cas',
+       'ebofficer_roman_early_general_prom_high.cas',
+       'ebofficer_roman_lesser_general_prom_high.cas',
+       'ebofficer_steppe_general_stefan25_high.cas']
+_all={f.lower():f for f in os.listdir(D) if f.lower().endswith('.cas')}
+FS=sorted(f for k,f in _all.items() if k not in SPARE)+[_all[k] for k in SPARE if k in _all];FOOT=len(FS)-sum(k in _all for k in SPARE)
 def held():
     out=[]
-    for i,f in enumerate(FS):
+    for i,f in enumerate(FS[:FOOT]):
         m=load(D+f);k=m.w[7][1]/.659
         for j,o in enumerate(m.meshes):
             if o.rigid is None or m.names[o.rigid] not in('bone_Rhand','bone_Lhand','bone_Lelbow') or 'racelet' in o.name: continue
@@ -27,8 +46,3 @@ def dedupe(hs,tol=.035,rel=.05):
         if dup: dup['src'].append(h['i']);dup['worn'].append((h['i'],h['uv'],h['F']))
         else: h['sg']=(n,d);h['src']=[h['i']];h['worn']=[(h['i'],h['uv'],h['F'])];keep.append(h)
     return keep
-def cult(i):
-    """Culture of model number i; None = one the game does not have."""
-    f=FS[i][2:]
-    for a,b in(('officer_carthaginian','carthaginian'),('officer_celtic','celtic'),('officer_dracones','thracian'),('officer_hellenic','hellenic'),('officer_officer_germanic','germanic'),('officer_roman','italic'),('african_infantry_ethiopioi','celtic'),('arabian_infantry_modarrain','celtic'),('african_infantry_n','carthaginian'),('african_infantry_maures','carthaginian'),('model_african','carthaginian'),('african',None),('arabian',None),('carthage','carthaginian'),('celtic','celtic'),('goidilic','celtic'),('dacian','thracian'),('eastern','eastern'),('germanic','germanic'),('hellen','hellenic'),('iberian','iberian'),('italic','italic'),('roman','italic'),('steppe',None)):
-        if f.startswith(a): return b

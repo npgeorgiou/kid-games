@@ -9,11 +9,14 @@ Usage: export_data.py units.blend     (Python with bpy)
    without the base pose that the mod's files have as first key.
 4. Colours: one per triangle, from the file's own materials; Blender's standard light grey where there is none.
 5. Normals: Blender's own, for every triangle corner (shade smooth, for the body too).
+6. Shield faces: where each corner of a shield's outer side lies on its face, as seen from the front while its soldier stands
+   (0,0 = middle, up = +, in heights of the shield), so the page can paint any two colours and symbol on it.
 """
 import base64, json, os, sys, zlib
 import bpy
+import cv2
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Quaternion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RATE = 20
@@ -87,10 +90,11 @@ for ob in bpy.data.objects:
     if not kind:
         print("skipped, unknown kind:", ob.name)
         continue
+    types_of = ob["types"].split(", ") if "types" in ob else []
     slot = SLOT.get(kind) or ("shield" if "shield" in kind else "weapon")
     home = ob.users_collection[0].name
     home = TYPE_COLLECTION.get(home, home)
-    data["objects"].append({"name": ob.name, "kind": kind, "slot": slot, "bone": index[ob.parent_bone], "type": home if home in types else None,
+    data["objects"].append({"name": ob.name, "kind": kind, "slot": slot, "bone": index[ob.parent_bone], "types": types_of or [home] * (home in types),
                             "own": "eb_models" not in ob, "cultures": ob["cultures"].split(", ") if "cultures" in ob else [], "units": ob.get("units", ""),
                             "points": [round(x, 4) for v in ob.data.vertices for x in rest @ v.co], **triangles(ob, rest)})
 
@@ -112,7 +116,71 @@ for track in arm.animation_data.nla_tracks:
                 w, x, y, z = (value(b.name, "rotation_quaternion", i, float(i == 0)) for i in range(4))
                 turns.append([x, y, z, w])
             moves.append([value(bones[0].name, "location", i, 0.0) for i in range(3)])
+
+
+def shield_face(o):
+    """Adds o["face"] (two numbers per triangle corner, None off the face), o["wide"] (width : height), o["look"] and o["backed"]."""
+    P, F = np.array(o["points"]).reshape(-1, 3), np.array(o["faces"]).reshape(-1, 3)
+    root = {}                                                             # loose parts, joined where points share a place
+    find = lambda k: k if root.setdefault(k, k) == k else find(root[k])
+    for t in F:
+        a, b, c = (find(tuple(P[i].round(3))) for i in t)
+        root[b] = a
+        root[find(c)] = find(a)
+    part = [find(tuple(P[t[0]].round(3))) for t in F]
+    wood = np.zeros(len(F), bool)
+    for k in set(part):                                                   # everything but the spare javelins
+        mine = np.array([p == k for p in part])
+        q = P[np.unique(F[mine])]
+        long = np.sort(np.ptp((q - q.mean(0)) @ np.linalg.svd(q - q.mean(0), full_matrices=False)[2].T, axis=0))[::-1]
+        wood |= mine & ~(long[0] > .7 and long[1] < .13)
+    N = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+    area = np.linalg.norm(N, axis=1) + 1e-12
+    n = np.linalg.eigh((N[wood] / area[wood, None]).T @ N[wood])[1][:, 2]
+    middle = (P[F[wood]].mean(1) * area[wood, None]).sum(0) / area[wood].sum()
+    # how it hangs while the soldier stands: the first moment of his type's stand clip
+    clip = next(c for c in data["clips"][o["types"][0]] if c["name"] == "stand")
+    pose = {}
+    for i, b in enumerate(bones):
+        x, y, z, w = turns[clip["start"] * len(bones) + i]
+        local = b.parent.matrix_local.inverted() @ b.matrix_local if b.parent else b.matrix_local
+        pose[i] = (pose[index[b.parent.name]] if b.parent else Matrix()) @ local @ Quaternion((w, x, y, z)).normalized().to_matrix().to_4x4()
+    turn = np.array((pose[o["bone"]] @ bones[o["bone"]].matrix_local.inverted()).to_3x3())
+    out, chest = turn @ n, np.array(pose[index["bone_torso"]].translation)
+    place = np.array(pose[o["bone"]] @ bones[o["bone"]].matrix_local.inverted())
+    if out @ ((place[:3, :3] @ middle + place[:3, 3] - chest) * [1, 1, 0]) < 0:       # the outer side looks away from the body
+        n = -n
+    up = turn.T @ [0, 0, 1]
+    up = up - n * (up @ n)
+    face = wood & (N @ n > .25 * area)
+    corners = P[F[face]].reshape(-1, 3)
+    a = np.cross(up, n)
+    a, up = a / np.linalg.norm(a), up / np.linalg.norm(up)
+    flat = np.stack([corners @ a, corners @ up], 1)
+    (_, _), (w, h), tilt = cv2.minAreaRect(flat.astype(np.float32))
+    square = cv2.contourArea(cv2.convexHull(flat.astype(np.float32))) > .92 * w * h
+    if square or max(w, h) > 1.15 * min(w, h):                            # a long or square shield: along its own side, whichever end is up
+        t = np.radians(tilt)
+        sides = [np.array([np.cos(t), np.sin(t)]), np.array([-np.sin(t), np.cos(t)])]
+        long = sides[int(h > w)] if max(w, h) > 1.15 * min(w, h) else max(sides, key=lambda v: abs(v[1]))
+        long = long * np.sign(long[1] or 1)
+        a, up = long[1] * a - long[0] * up, long[0] * a + long[1] * up
+        flat = np.stack([corners @ a, corners @ up], 1)
+    lo, hi = flat.min(0), flat.max(0)
+    flat = (flat - (lo + hi) / 2) / (hi[1] - lo[1])
+    all_corners = [None] * (6 * len(F))
+    for k, t in enumerate(np.nonzero(face)[0]):
+        all_corners[6 * t:6 * t + 6] = flat[3 * k:3 * k + 3].round(3).ravel().tolist()
+    o["face"], o["wide"] = all_corners, round(float((hi[0] - lo[0]) / (hi[1] - lo[1])), 3)
+    o["look"] = [round(float(x), 4) for v in (a, up, n) for x in v]              # right, up and outward: how to see it face-on
+    o["backed"] = bool(area[face].sum() < .7 * area.sum())                        # it has a back of its own
+
+
+for o in data["objects"]:
+    if "shield" in o["kind"]:
+        shield_face(o)
 data["palette"] = palette
+data["symbols"] = json.load(open(os.path.join(HERE, "..", "source", "symbols", "symbols.json"), encoding="utf-8"))
 data["renamed"] = json.load(open(os.path.join(HERE, "renamed.json"), encoding="utf-8"))      # names in units saved with an earlier file
 data["turns"] = pack(np.round(np.clip(turns, -1, 1) * 32767), np.int16)
 data["moves"] = pack(np.array(moves), np.float32)

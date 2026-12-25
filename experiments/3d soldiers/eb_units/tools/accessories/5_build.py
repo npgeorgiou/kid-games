@@ -5,9 +5,11 @@ from mathutils import Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 bpy.ops.wm.open_mainfile(filepath=os.environ['ACC_BLEND'],use_scripts=False)
 print(bpy.app.version_string,bpy.data.version)
-FLIP=True;FS=sorted(f for f in os.listdir(os.environ['ACC_MODELS']) if f.lower().endswith('.cas'))
+from lib import FS;from units import cultures,FACTION
+FLIP=True
 O=[o for f in('worn_fit','held','heads','pteryges','armour') for o in pickle.load(open(os.environ['ACC_WORK']+'/'+f+'.pkl','rb'))]
 for o in O:
+    o['cult']=[c for f,c in FACTION.items() if f.replace('ê','e') in o.get('what','').replace('ê','e')] or cultures(o['units'])     # a standard names its faction
     if o.get('kind')=='swordC': o['cat']='curved sword'
 arm=bpy.data.objects['Armature'];base=bpy.data.collections['base unit']
 before={o.name:(o.parent_bone,[tuple(r) for r in o.matrix_basis]) for o in bpy.data.objects}
@@ -32,6 +34,7 @@ for o in sorted(O,key=lambda o:(o['cat'],o['cult'][0])):
     ob.parent=arm;ob.parent_type='BONE';ob.parent_bone=o['bone']
     ob.matrix_parent_inverse=(b.matrix_local@Matrix.Translation((0,b.length,0))).inverted()
     ob['cultures']=', '.join(o['cult']);ob['eb_models']=', '.join(FS[i][:-4] for i in o['src'])
+    if 'types' in o: ob['types']=', '.join(o['types'])
     ob['kind'],ob['units'],ob['what']=cat,', '.join(o['units']),o.get('what',cat)
     new.append(ob)
 vl.update()

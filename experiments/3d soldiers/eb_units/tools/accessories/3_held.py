@@ -1,6 +1,9 @@
-"""Step 3: weapons and shields. Each gets the direction, roll, grip and size of the user's own object of the same kind; the most distinct shapes per culture are kept (LIMIT)."""
+"""Step 3: weapons and shields. Each gets the direction, roll, grip and size of the user's own object of the same kind; the most distinct shapes per culture are kept (LIMIT).
+
+A weapon belongs to the soldier type whose animations the mod's files give the units that fight with it (units.py); a shield to every type of its units: first javelins if it holds some, else the most frequent close fight.
+Where no unit's animation uses it (officers, weapons that are only worn), its shape decides."""
 import os,sys,json,pickle;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from lib import *;from comp import comps;from paint import shown,cut;from scipy.spatial import cKDTree;import cv2
+from lib import *;from comp import comps;from paint import shown,cut;from units import units as UNITS,cultures;from scipy.spatial import cKDTree;import cv2
 R=json.load(open(os.environ['ACC_WORK']+'/ref.json'))
 HAND=dict(Rhand=np.array([.9718,-.0113,1.1773]),Lhand=np.array([-.9635,-.0113,1.1806]),Lelbow=np.array([-.6211,-.0714,1.214]))
 def tri(ps): return np.array([(p[0],p[i],p[i+1]) for p in ps for i in range(1,len(p)-1)])
@@ -40,7 +43,7 @@ def grip(P,F,a,h0=None):
     """A point on the handle line: middle of the rear quarter."""
     t=P@a;q=P[t<=t.min()+.3*np.ptp(t)];return (q.max(0)+q.min(0))/2
 KEY={'swordS':'SWORD','swordC':'kopis','falx':'falx','axe':'axe','club':'club','two-hander':'CLUB','javelin':'JAVELIN','spear':'spear','pike':'SARISSA'}
-AXE={(1,0),(8,0),(13,2),(48,1),(54,2),(60,1),(68,1),(70,0),(73,1),(77,2),(91,0)};CLUB={(4,1),(102,1),(72,1),(62,3)};TWOH={(39,1),(46,0),(31,1),(121,1)}
+AXE={(1,0),(8,0),(13,2),(48,1),(54,2),(60,1),(68,1),(70,0),(73,1),(77,2),(91,0)};CLUB={(4,1),(102,1),(72,1),(62,3)};TWOH={(121,1)}
 CURVED={(10,6),(81,1),(118,2),(123,1),(141,2),(44,0),(58,1),(51,2)};SKIP={(0,0),(0,1),(0,2),(15,0),(45,1),(45,3)}
 SCALE={'SWORD':1.405,'kopis':1.405,'falx':1.2,'axe':1.299,'club':1.243,'CLUB':1.1,'JAVELIN':1.537}
 def place_long(h,kind):
@@ -81,26 +84,32 @@ def place_bow(h):
     B,m=fr(P,F);rB,rm=fr(rp,rf);return (P-m)*1.18@(rB.T@B).T+rm
 K=dedupe(held());OUT=[]
 for h in K:
-    key=(h['i'],h['j']);b=h['bone'][5:];P,F=h['P'],h['F'];nm=h['name'].lower();cs={cult(i) for i in h['src']}-{None}
-    units,pic=[],None
+    key=(h['i'],h['j']);b=h['bone'][5:];P,F=h['P'],h['F'];nm=h['name'].lower()
+    units,pic,fight=[],None,collections.Counter();second='econd' in nm or 'eoncd' in nm
     for i,uv,f in h['worn']:                                                       # the units whose paint shows it, not just their model
         u,q=shown(i,uv,f);units+=[x for x in u if x not in units];pic=pic or q
+        for x in u:
+            ts=UNITS().get(x,{}).get('types',(None,None));fight.update([ts[second]] if b=='Rhand' else ts)
+    fight.pop(None,None);cs=set(cultures(units));types=[t for t,_ in fight.most_common()]
     if not pic or key in SKIP or not cs or 'standard' in nm or nm=='draco' or key==(139,3): continue
-    L=np.ptp(P[:,1]);bone=b
-    if b!='Rhand' and nm!='primary weapon': P,F,h['uv']=cut(P,F,h['uv'],pic);h.update(P=P,F=F)      # shields: the painted outline
+    L=np.ptp(P[:,1]);faces=len(F);bone=b
+    if nm!='primary weapon' or b=='Rhand': P,F,h['uv']=cut(P,F,h['uv'],pic);h.update(P=P,F=F)      # shields, and blades that are painted on plain cards: the painted outline
     if b=='Rhand':
-        kind=('axe' if key in AXE else 'club' if key in CLUB else 'two-hander' if key in TWOH else 'swordC' if key in CURVED else 'swordS' if L<1.28 and key!=(76,0) else 'javelin' if len(F)<=26 and L<1.62 else 'pike' if P[:,1].max()>=2 else 'spear')
-        Q=place_long(h,kind);cat=kind[:5] if kind[:5]=='sword' else kind;coll={'swordS':'swordsman','swordC':'swordsman','axe':'axeman','club':'axeman','two-hander':'two_hander','javelin':'javelinsman','spear':'spearman','pike':'pikeman'}[kind];k=KEY[kind]
-    elif nm=='primary weapon': Q=place_bow(h);cat,coll,bone,k,kind='bow','archer','Lhand','bow','bow'
+        shape='axe' if key in AXE else 'club' if key in CLUB else 'two-hander' if key in TWOH else 'swordC' if key in CURVED else 'swordS' if L<1.28 and key!=(76,0) else 'javelin' if faces<=26 and L<1.62 else 'pike' if P[:,1].max()>=2 else 'spear'
+        long=shape in('javelin','spear','pike');t=types[0] if types else None
+        kind={'two_hander':'two-hander','javelinman':'javelin','spearman':'spear','pikeman':'pike'}.get(t,shape) if t in('two_hander','javelinman') or long else shape
+        Q=place_long(h,kind);cat=kind[:5] if kind[:5]=='sword' else kind;k=KEY[kind];types=[{'swordS':'swordsman','swordC':'swordsman','axe':'axeman','club':'axeman','two-hander':'two_hander','javelin':'javelinman','spear':'spearman','pike':'pikeman'}[kind]]
+    elif nm=='primary weapon': Q=place_bow(h);cat,types,bone,k,kind='bow',['archer'],'Lhand','bow','bow'
     else:
         st=any(is_stick(P,c) for c in parts(P,F));_,_,d,bc=board_frame(P,F);bent=d[2]>.17 and len(np.unique(np.round(P[np.unique(bc)],2),axis=0))>=12 and d[0]/d[1]>1.2
-        if b=='Lelbow' and d[0]<.7: k,s,cap,cat,coll='SMALL ELBOW SHIELD',1.05,1.2,'small shield','pikeman'
-        elif b=='Lelbow': k,s,cap,cat,coll='hoplite shield',1.371,1.1,'round shield','spearman'
-        elif st: k,s,cap,cat,coll='shield with javelins',1.0,1.05,'shield with javelins','javelinsman'
-        elif bent: k,s,cap,cat,coll='Shield',1.22,1.1,'curved shield','swordsman'
-        else: k,s,cap,cat,coll='small square shield.001',1.22,1.45,'flat shield','swordsman'
-        Q=place_board(h,k,s,cap);kind=cat
-    OUT.append(dict(cat=cat,kind=kind,ref=k,coll=coll,bone='bone_'+bone,P=Q,F=F,uv=h['uv'],src=h['src'],units=units,cult=sorted(cs),key=key,tex=pic))
+        if b=='Lelbow' and d[0]<.7: k,s,cap,cat,own='SMALL ELBOW SHIELD',1.05,1.2,'small shield','pikeman'
+        elif b=='Lelbow': k,s,cap,cat,own='hoplite shield',1.371,1.1,'round shield','spearman'
+        elif st: k,s,cap,cat,own='shield with javelins',1.0,1.05,'shield with javelins','javelinman'
+        elif bent: k,s,cap,cat,own='Shield',1.22,1.1,'curved shield','swordsman'
+        else: k,s,cap,cat,own='small square shield.001',1.22,1.45,'flat shield','swordsman'
+        Q=place_board(h,k,s,cap);kind=cat;types=types or [own]
+        types.sort(key=lambda t:(t=='javelinman')!=st)                             # a unit that throws and then fights: its shield goes with the javelins only if it holds them
+    OUT.append(dict(cat=cat,kind=kind,ref=k,coll={'javelinman':'javelinsman'}.get(types[0],types[0]),types=types,bone='bone_'+bone,P=Q,F=F,uv=h['uv'],src=h['src'],units=units,cult=sorted(cs),key=key,tex=pic))
 # ---- keep the most distinct shapes: outline seen flat-on and edge-on, compared in the user's own frame
 def outline(o):
     rp,rf=ref(o['ref']);long=o['kind'] in KEY or o['cat']=='bow'
@@ -129,7 +138,7 @@ for kind,(n,th) in LIMIT.items():
     for x in OUT:
         if x['kind']==kind and not any(x is s for s in sel): 
             s=min(sel,key=lambda s:differ(x,s)); twin=differ(x,s)<th
-            if twin: s['cult']=sorted(set(s['cult'])|set(x['cult']));s['units']+=[u for u in x['units'] if u not in s['units']];s['src']+=x['src']
+            if twin: s['types']+=[t for t in x['types'] if t not in s['types']];s['cult']=sorted(set(s['cult'])|set(x['cult']));s['units']+=[u for u in x['units'] if u not in s['units']];s['src']+=x['src']
     PICK+=sel
-print(len(OUT),'->',len(PICK),collections.Counter(o['kind'] for o in PICK))
+print(len(OUT),'->',len(PICK),collections.Counter((o['kind'],o['types'][0]) for o in PICK))
 pickle.dump(PICK,open(os.environ['ACC_WORK']+'/held.pkl','wb'))

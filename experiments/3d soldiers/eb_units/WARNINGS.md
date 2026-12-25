@@ -10,3 +10,5 @@
 - The mod's meshes are torn along their texture seams: join points in the same place before smooth shading, or the seams show as edges.
 - A model's piece does not mean its units wear it: check each unit's own paint (`paint.py`) before naming or keeping it.
 - Painted patterns are not geometry: look at the textured model before saying a piece does not exist.
+- The mod's unit groups and file names are filing, not culture ("hellenic Uazali" are Karians): take cultures from `units.py`.
+- Shields have a front and a back sheet in the same place: draw each from its own side only, or they flicker through each other.

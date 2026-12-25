@@ -77,5 +77,4 @@ for cat,L in WORN.items():
         add(cat,t['coll'],t['bone'],Q,F,t['uv'],t['i'],t['src']);OUT[-1].update(mode=mode,units=t['units'],tex=t['tex'])
 if __name__=='__main__':
     print(len(OUT),collections.Counter(o['cat'] for o in OUT))
-    for o in OUT:o['cult']=[c for c,_ in collections.Counter(cult(x) or FS[x][2:].split('_')[0] for x in o['src']).most_common()]
     pickle.dump(OUT,open(os.environ['ACC_WORK']+'/out.pkl','wb'))

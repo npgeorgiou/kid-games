@@ -84,12 +84,13 @@ def helmet(i):
         if k in HE.DROP.get(i, ()): continue
         if i in HE.PARTS:
             if not big or k in HE.PARTS[i]: take(P0, c, U0, not big) if v[:, 2].max() >= .68 else None
-        elif big and ((v[:, 1] > .10) & (v[:, 2] < .70)).any():                    # the mesh with the face
+        elif k in HE.CLIP.get(i, ()) or big and ((v[:, 1] > .10) & (v[:, 2] < .70)).any():                    # the mesh with the face
             if i in HE.GUARD:
                 t = P0[c].mean(1); g = (abs(np.arctan2(t[:, 0], t[:, 1] - AXIS)) > 2.) & (t[:, 2] < .76) & ~bare(P0, c); take(P0, c[g], U0); c = c[~g]
             take(*clip(P0, c, U0, region(i)))
         elif v[:, 2].max() >= .68: take(P0, c, U0, not big)
-    P, F, U = map(np.concatenate, (PP, FF, UU)); v = np.unique(F); mp = np.full(len(P), -1); mp[v] = np.arange(len(v)); return P[v], mp[F], U[v], units, q
+    P, F, U = map(np.concatenate, (PP, FF, UU)); keep = [c for c in parts(P.round(3), F) if len(c) > 6 or P[np.unique(c), 2].max() > .68]    # no crumbs at the neck
+    F = np.concatenate(keep); v = np.unique(F); mp = np.full(len(P), -1); mp[v] = np.arange(len(v)); return P[v], mp[F], U[v], units, q
 HEAD, SIZE, GAP = np.array([0, .057, 1.66]), 1.1, .012
 def on_head(P, F):
     """Onto the user's head: bigger until most of it clears the skin, then only the spots that still touch move out."""
@@ -123,16 +124,15 @@ if __name__ == '__main__':
     from scipy.spatial import cKDTree
     O = []; mine = sorted(set(HE.EDGE) | set(HE.PARTS))
     for i in mine:
-        if cult(i) is None: continue
-        P, F, U, units, q = helmet(i); c = cult(i)
-        o = dict(cat='helmet', coll='helmets', bone='bone_head', P=P, F=F, uv=U, src=[i], units=units, cult=[c], tex=q)
+        P, F, U, units, q = helmet(i)
+        o = dict(cat='helmet', coll='helmets', bone='bone_head', P=P, F=F, uv=U, src=[i], units=units, tex=q)
         twin = next((x for x in O if same(x, o)), None)
-        if twin: twin['units'] += [u for u in units if u not in twin['units']]; twin['src'].append(i); twin['cult'] += [c] * (c not in twin['cult'])
+        if twin: twin['units'] += [u for u in units if u not in twin['units']]; twin['src'].append(i)
         else: O.append(o)
     for i in set(range(len(FS))) - set(mine) - set(BARE):                              # the same head on another model: only its units are new
         P0, F0, U0 = head(i); units = shown(i, U0, F0)[0]
         for o in O:
             if any(len(P := head(k)[0]) and abs(len(P) - len(P0)) <= 6 and cKDTree(P).query(P0)[0].max() < .02 for k in o['src'][:1]):
-                o['units'] += [u for u in units if u not in o['units']]; o['src'].append(i); o['cult'] += [c for c in [cult(i)] if c and c not in o['cult']]; break
+                o['units'] += [u for u in units if u not in o['units']]; o['src'].append(i); break
     for o in O: o.pop('_pts', None); o['P'] = on_head(o['P'], o['F'])
-    pickle.dump(O, open(os.environ['ACC_WORK'] + '/heads.pkl', 'wb')); print('helmets', len(O), collections.Counter(o['cult'][0] for o in O))
+    pickle.dump(O, open(os.environ['ACC_WORK'] + '/heads.pkl', 'wb')); print('helmets', len(O), sum(len(o['units']) for o in O), 'units')

@@ -99,7 +99,7 @@ def cut(P, F, uv, q, soft=.8):
         if T.area < 1e-6: continue
         if G.covers(T): NF.append(t); continue
         x = T.intersection(g)
-        if x.area > .985 * T.area: NF.append(t); continue
+        if x.area > .998 * T.area: NF.append(t); continue
         if x.area < .03 * T.area and x.area < 6: continue
         M = np.linalg.inv(np.array([u[1] - u[0], u[2] - u[0]]).T); side = np.sign(cross(u[1] - u[0], u[2] - u[0]))
         for s in getattr(x, 'geoms', [x]):

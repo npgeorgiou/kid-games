@@ -9,7 +9,6 @@ import mapbox_earcut, numpy as np
 from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
-from lib import cult
 from paint import cross, wearers
 R = json.load(open(os.environ['ACC_WORK'] + '/ref.json'))['BASE BODY.001']; V = np.array(R['v'])
 T = np.array([(p[0], p[i], p[i + 1]) for p in R['polys'] for i in range(1, len(p) - 1)])
@@ -114,5 +113,5 @@ for name, plates in ARMOUR.items():
         P, F = dome(view, *G, *how) if isinstance(G, tuple) else plate(view, G, *how)
         if len(F): Ps.append(P); Fs.append(F + n); n += len(P)
     P, F = np.concatenate(Ps), np.concatenate(Fs); models = [m if isinstance(m, int) else m[0] for m in UNITS_OF[name]]
-    OUT.append(dict(cat='chest piece', coll='chest pieces', bone='bone_torso', P=P, F=F, uv=P[:, [0, 2]], src=models, units=wearers(UNITS_OF[name]), cult=[c for c in dict.fromkeys(map(cult, models)) if c], mode='traced', what=name))
+    OUT.append(dict(cat='chest piece', coll='chest pieces', bone='bone_torso', P=P, F=F, uv=P[:, [0, 2]], src=models, units=wearers(UNITS_OF[name]), mode='traced', what=name))
 if __name__ == '__main__': pickle.dump(OUT, open(os.environ['ACC_WORK'] + '/armour.pkl', 'wb')); print(len(OUT), [(o['what'], len(o['F'])) for o in OUT])

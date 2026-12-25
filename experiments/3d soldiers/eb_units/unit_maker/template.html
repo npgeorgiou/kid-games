@@ -26,7 +26,7 @@ h1{font-size:19px;margin:0 8px;font-weight:650}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft);flex:1;min-width:0}label.f>*{color:var(--ink);font-size:15px;width:100%}
 #types button{padding:8px 11px}
 #slots{border-bottom:2px solid var(--line);gap:0;flex-wrap:wrap}
-#slots button{background:none;border-radius:10px 10px 0 0;padding:8px 4px;flex:1 1 20%;white-space:nowrap;font-size:14px}
+#slots button{background:none;border-radius:10px 10px 0 0;padding:8px 2px;flex:1 1 16%;white-space:nowrap;font-size:14px}
 #slots button.on{background:var(--tile);color:var(--ink);box-shadow:inset 0 -3px var(--mark);font-weight:600}
 #slots b{display:inline-block;min-width:18px;padding:0 4px;margin-left:3px;border-radius:10px;background:var(--mark);color:#fff;font-size:12px;text-align:center}
 #tiles{flex:1;margin-right:-16px;padding:0 16px 48px 0}
@@ -37,6 +37,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--so
 .tile span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .tile.on{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--mark)}
 .tile.on::after{content:"✓";position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--mark);color:#fff;font-weight:700;line-height:24px}
+input[type=color]{padding:4px;width:48px!important;cursor:pointer}#colours{flex:none}#colours div{display:flex;gap:8px}
 .nothing{justify-content:center;font-size:14px;color:var(--soft)}
 #note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#2b2a26e6;color:#fff;padding:14px 22px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none}#note.show{opacity:1}
 </style></head><body>
@@ -46,10 +47,11 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--so
   <div class="row"><button id="save" class="grow">Save file</button><button id="open" class="grow">Open file</button></div><input id="file" type="file" accept=".json" hidden></aside>
  <main id="stage"><div id="clips" class="row"></div><button id="shuffle">Shuffle soldiers</button><div id="note"></div></main>
  <aside id="right">
-  <div class="row"><label class="f">Name<input id="name" maxlength="60" spellcheck="false"></label><label class="f">Faction<select id="faction"></select></label></div>
+  <div class="row"><label class="f">Name<input id="name" maxlength="60" spellcheck="false"></label><label class="f">Faction<select id="faction"></select></label>
+   <label class="f" id="colours">Its colours<div><input id="field" type="color" title="Shield"><input id="sign" type="color" title="Symbol"></div></label></div>
   <div id="types" class="row"></div>
   <div id="slots" class="row"></div>
-  <div class="row"><input id="find" class="grow" placeholder="Find an EB unit" spellcheck="false"><button id="cult"></button><button id="clear">Untick all</button></div>
+  <div class="row"><input id="find" class="grow" placeholder="Find an EB unit" spellcheck="false"><select id="cult" aria-label="Culture"></select><button id="swap">Swap colours</button><button id="clear">Untick all</button></div>
   <div id="tiles" class="scroll"></div></aside>
 </div>
 <script>/*THREE*/</script>
@@ -60,15 +62,20 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--so
 //        2. A soldier's object in a slot is the allowed one with the highest hash of (shuffle, soldier, object),
 //           so ticking or unticking one object leaves the other soldiers as they are (rendezvous hashing).
 //        3. An object follows one bone: bone pose x inverse rest pose x its points. The body blends two bones per point.
+//        A shield's outer side is painted: the first faction colour, and on it the soldier's symbol in the second.
 // ---------------- SECTION: DATA -- bones, objects, clips
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), T = THREE;
 const FACTIONS = {'Makedonia':'hellenic','Epeiros':'hellenic','Koinon Hellenon':'hellenic','Arche Seleukeia':'hellenic','Ptolemaioi':'hellenic','Arverni':'celtic','Pritanoi':'celtic','Getai':'thracian','Pontos':'eastern','Hayasdan':'eastern','Swêboz':'germanic','Lusotannan':'iberian','Carthage':'carthaginian','Rome':'italic'};
-const SLOTS = {weapon:'Weapon',shield:'Shield',helmet:'Helmet',shoulders:'Shoulders',neck:'Neck',chest:'Chest',pteryges:'Pteryges',belt:'Belt',scabbard:'Scabbard',quiver:'Quiver'};
+const CULTURES = ['hellenic','celtic','thracian','eastern','germanic','iberian','carthaginian','italic','steppe','arabian','african','indian'];
+// shield and symbol colour until the user picks his own: those of the faction's banner in the mod
+const BANNERS = {'Makedonia':['#1c1a1f','#d9d4c5'],'Epeiros':['#50935a','#142118'],'Koinon Hellenon':['#d39a3a','#251d12'],'Arche Seleukeia':['#a9abad','#26282a'],'Ptolemaioi':['#dcc48c','#1f1d24'],'Arverni':['#7f8048','#3a1822'],'Pritanoi':['#3d5488','#b4cbe0'],'Getai':['#8a5f38','#17120d'],'Pontos':['#4b2f7a','#9fd0b0'],'Hayasdan':['#2c5a35','#9db8e0'],'Swêboz':['#6b1a22','#cbbfb0'],'Lusotannan':['#b98549','#5e2a12'],'Carthage':['#e2e0dc','#23301f'],'Rome':['#a5170f','#e0b820'],'':['#a39778','#3b2c14']};
+const SLOTS = {weapon:'Weapon',shield:'Shield',symbol:'Symbol',helmet:'Helmet',shoulders:'Shoulders',neck:'Neck',chest:'Chest',pteryges:'Pteryges',belt:'Belt',scabbard:'Scabbard',quiver:'Quiver'};
 const TYPES = {swordsman:'Swordsman',spearman:'Spearman',axeman:'Axeman',javelinman:'Javelinman',pikeman:'Pikeman',archer:'Archer',two_hander:'Two-hander'};
 const MOTIONS = {Mixed:/^(idle|taunt|celebrate)/,Stand:/^stand$/,Ready:/^ready$/,Walk:/^walk$/,Run:/^run$/,Attack:/^(attack|fire|throw|shoot)/,Charge:/^charge$/,Hit:/^(knockback|react)/,Die:/^die/};
 const LOOPS = /^(stand|ready|walk|run|charge|advance|retreat)$/;
 const SOLDIERS = 10;
-const objects = new Map(D.objects.map(o => [o.name, o]));
+for (const t of D.symbols) Object.assign(t, {label: t.name, name: t.group + ' / ' + t.name, slot: 'symbol', path: new Path2D(t.d)});
+const objects = new Map([...D.objects, ...D.symbols].map(o => [o.name, o]));
 const bones = D.bones.map(b => { const rest = new T.Matrix4().set(...b.rest); return {parent: b.parent, rest, inv: rest.clone().invert()}; });
 bones.forEach(b => b.local = b.parent < 0 ? b.rest : new T.Matrix4().multiplyMatrices(bones[b.parent].inv, b.rest));
 let turns, moves;
@@ -86,15 +93,42 @@ function shape(o) {
     const [r, g, b] = D.palette[o.colours[Math.floor(i / 3)]]; c.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace).toArray(col, i * 3);
   }
   o.geo = new T.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) o.geo.setAttribute(k, new T.BufferAttribute(v, 3));
+  if (o.face) {                                                                     // face: x, y from the middle in shield heights; on = 1 where paint goes
+    const face = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) if (o.face[i * 2] !== null) face.set([o.face[i * 2] / o.wide + .5, o.face[i * 2 + 1] + .5, 1], i * 3);
+    o.geo.setAttribute('face', new T.BufferAttribute(face, 3));
+  }
   o.geo.computeBoundingBox(); return o.geo;
 }
 const paint = new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide});
+// The picture of a shield's face. A pattern covers the face and may stretch by a quarter; a single sign sits in its middle.
+function drawFace(g, W, H, symbol, [field, sign]) {
+  g.fillStyle = field; g.fillRect(0, 0, W, H); if (!symbol) return;
+  const whole = symbol.kind === 'pattern', room = whole ? 1 : .74, kx = W * room / symbol.w, ky = H * room / 100, k = Math.min(kx, ky), stretch = whole ? 1.25 : 1;
+  g.save(); g.translate(W / 2, H / 2); g.scale(Math.min(kx, k * stretch), Math.min(ky, k * stretch)); g.translate(-symbol.w / 2, -50); g.fillStyle = sign; g.fill(symbol.path, 'evenodd'); g.restore();
+}
+const painted = new Map();                                                          // one material per shield width, symbol and pair of colours
+function shieldPaint(o, symbol, colours) {
+  const key = [o.wide, o.backed, symbol?.name, ...colours].join(); if (painted.has(key)) return painted.get(key);
+  if (painted.size > 120) { for (const m of painted.values()) { m.picture.dispose(); m.dispose(); } painted.clear(); }
+  const c = document.createElement('canvas'); c.width = Math.max(64, Math.round(512 * Math.min(1, o.wide))); c.height = Math.round(c.width / o.wide); drawFace(c.getContext('2d'), c.width, c.height, symbol, colours);
+  const picture = new T.CanvasTexture(c); picture.colorSpace = T.SRGBColorSpace; picture.anisotropy = 4;
+  const m = paint.clone(); m.picture = picture; if (o.backed) m.side = T.FrontSide; m.customProgramCacheKey = () => 'shield';
+  m.onBeforeCompile = s => {
+    s.uniforms.facePicture = {value: picture};
+    s.vertexShader = 'attribute vec3 face; varying vec3 vFace;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFace = face;');
+    s.fragmentShader = 'uniform sampler2D facePicture; varying vec3 vFace;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif (gl_FrontFacing && vFace.z > .99) diffuseColor.rgb = texture2D(facePicture, vFace.xy).rgb;');
+  };
+  painted.set(key, m); return m;
+}
 
 // ---------------- SECTION: UNITS -- the list, saved in the browser and in a file
 const KEY = 'unit-maker-units';
-let units = [], sel = 0, slot = 'weapon', motion = 'Mixed', allCultures = false;
+let units = [], sel = 0, slot = 'weapon', motion = 'Mixed', culture = 'own', colours = {};      // culture: 'own' = the unit's faction's, 'all', or one culture
 const blank = () => ({name: 'New unit', type: 'swordsman', faction: '', shuffle: 1, items: Object.fromEntries(Object.keys(SLOTS).map(s => [s, []]))});
 const unit = () => units[sel];
+const coloursOf = u => { const c = colours[u.faction] || BANNERS[u.faction]; return u.swap ? [c[1], c[0]] : c; };
+function cleanColours(c) { const ok = Object.entries(c || {}).filter(([f, p]) => BANNERS[f] && Array.isArray(p) && p.length === 2 && p.every(x => /^#[0-9a-f]{6}$/.test(x))); return Object.fromEntries(ok); }
 function clean(list) {                                                            // drops objects that are no longer in the Blender file
   let lost = 0;
   const out = list.filter(u => u && u.items && TYPES[u.type]).map(u => { const b = blank();
@@ -102,11 +136,11 @@ function clean(list) {                                                          
       const n = objects.has(old) ? old : D.renamed[old] || old, home = b.items[n ? objects.get(n)?.slot : s === 'left hand' ? 'shield' : s];
       if (!home) lost++; else if (!home.includes(n)) home.push(n);
     }
-    return {...b, name: String(u.name), type: u.type, faction: FACTIONS[u.faction] ? u.faction : '', shuffle: u.shuffle || 1, items: b.items}; });
+    return {...b, name: String(u.name), type: u.type, faction: FACTIONS[u.faction] ? u.faction : '', shuffle: u.shuffle || 1, swap: !!u.swap, items: b.items}; });
   if (lost) say(lost + ' objects are no longer in the Blender file');
   return out;
 }
-function keep() { try { localStorage.setItem(KEY, JSON.stringify(units)); } catch (e) { say('This browser does not keep units: use Save file'); } }
+function keep() { try { localStorage.setItem(KEY, JSON.stringify({units, colours})); } catch (e) { say('This browser does not keep units: use Save file'); } }
 function say(t) { $('note').textContent = t; $('note').classList.add('show'); clearTimeout(say.t); say.t = setTimeout(() => $('note').classList.remove('show'), 2600); }
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); return (h ^ h >>> 16) >>> 0; }
 const pick = (u, i, s) => u.items[s].reduce((best, n) => { const v = hash(u.shuffle + '/' + i + '/' + s + '/' + n); return !best || v > best.v ? {n, v} : best; }, null)?.n;
@@ -129,13 +163,15 @@ const soldiers = Array.from({length: SOLDIERS}, (_, i) => {
 function dress() {
   const u = unit();
   for (const s of soldiers) for (const k in SLOTS) {
+    if (k === 'symbol') continue;
     const n = pick(u, s.i, k) || '', old = s.gear[k];
-    if (old && old.name === n) continue;
+    if (old && old.name === n) { colour(old, u, s); continue; }
     if (old) s.g.remove(old);
     delete s.gear[k];
-    if (n) { const o = objects.get(n), m = new T.Mesh(shape(o), paint); m.name = n; m.matrixAutoUpdate = false; m.frustumCulled = false; m.bone = o.bone; s.gear[k] = m; s.g.add(m); }
+    if (n) { const o = objects.get(n), m = new T.Mesh(shape(o), paint); m.name = n; m.matrixAutoUpdate = false; m.frustumCulled = false; m.bone = o.bone; s.gear[k] = m; s.g.add(m); colour(m, u, s); }
   }
 }
+function colour(m, u, s) { const o = objects.get(m.name); if (o.face) m.material = shieldPaint(o, objects.get(pick(u, s.i, 'symbol')), coloursOf(u)); }
 const clipsFor = () => { const all = D.clips[unit().type], r = MOTIONS[motion]; return r ? all.filter(c => r.test(c.name)) : all.filter(c => c.name === motion); };
 // Mixed: every soldier plays all idles, taunts and celebrations in his own order, at his own pace, standing a moment now and then.
 function nextClip(s, first) {
@@ -200,9 +236,11 @@ const small = new T.WebGLRenderer({antialias: true, alpha: true}); small.setSize
 const box = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, -50, 50), holder = new T.Group(), ghost = new T.Mesh(shape(D.body), new T.MeshLambertMaterial({color: 0x6b675f}));
 box.add(lights(), holder);
 function picture(o, canvas) {
-  const m = new T.Mesh(shape(o), paint), held = ['weapon', 'shield'].includes(o.slot), worn = !held && o.slot !== 'helmet';
+  if (o.slot === 'symbol') { canvas.width = canvas.height = 200; const g = canvas.getContext('2d'), k = 188 / Math.max(100, o.w), w = o.w * k, h = 100 * k; g.beginPath(); g.roundRect(0, 0, 200, 200, 14); g.clip(); g.fillStyle = coloursOf(unit())[0]; g.fillRect(0, 0, 200, 200); g.translate(100 - w / 2, 100 - h / 2); g.scale(k, k); g.fillStyle = coloursOf(unit())[1]; g.fill(o.path, 'evenodd'); return; }
+  const m = new T.Mesh(shape(o), o.face ? shieldPaint(o, null, coloursOf(unit())) : paint), held = ['weapon', 'shield'].includes(o.slot), worn = !held && o.slot !== 'helmet';
   holder.clear(); holder.rotation.set(0, 0, 0); holder.add(m); if (worn) holder.add(ghost);
-  if (held) holder.rotation.set(0, 0, /shield/.test(o.kind) ? 0 : -Math.PI / 4);           // seen flat on, long things corner to corner
+  if (o.look) { const [a, u, n] = [0, 3, 6].map(i => new T.Vector3().fromArray(o.look, i)), turn = new T.Group(); turn.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a, u, n).transpose()); turn.add(m); holder.add(turn); }
+  else if (held) holder.rotation.set(0, 0, -Math.PI / 4);           // long things corner to corner; shields face-on
   else { holder.rotation.set(-Math.PI / 2 + .15, 0, 0); const turn = new T.Group(); turn.rotation.z = worn && shape(o).boundingBox.getCenter(new T.Vector3()).y < -.12 ? -.6 : Math.PI - .6; turn.add(...holder.children); holder.add(turn); }
   if (o.kind === 'standard') {                                                     // upright, its broad side to us, only the sign at the top
     const z = shape(o).boundingBox.getSize(new T.Vector3()), turn = new T.Group(); turn.rotation.y = z.z > z.x ? Math.PI / 2 : 0; turn.add(m); holder.add(turn); holder.rotation.set(0, 0, 0);
@@ -236,29 +274,40 @@ function toggle(n, tile) {
   tile.classList.toggle('on', i < 0); keep(); drawSlots(); dress();
 }
 function tile(o) {
-  const b = button('', unit().items[slot].includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'), [, units, what] = o.name.match(/^(.*) - (.*?)(?: \d+)?$/) || [0, o.name, o.kind], text = what === o.kind ? units : what[0].toUpperCase() + what.slice(1) + ': ' + units;
+  if (o.slot === 'symbol') { const b = button('', unit().items.symbol.includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'); c.dataset.o = o.name; seen.observe(c); b.title = [o.label, ...o.units].join('\n'); b.append(c, el('span', '', o.label[0].toUpperCase() + o.label.slice(1))); return b; }
+  const b = button('', unit().items[slot].includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'), [, units, what] = o.name.match(/^(.*) - (.*?)(?: \d+)?$/) || [0, o.name, o.kind], text = o.own ? 'Yours: ' + o.name : what === o.kind ? units : what[0].toUpperCase() + what.slice(1) + ': ' + units;
   c.dataset.o = o.name; seen.observe(c); b.title = (o.own ? 'Yours: ' : '') + o.name + (o.units ? '\n' + o.units : ''); b.append(c, el('span', '', text)); return b;
 }
+// Weapons and shields stand under the soldier type whose animations they are for (a shield can serve several: then under this unit's own); symbols under their faction or culture.
 function drawTiles() {
-  const u = unit(), want = FACTIONS[u.faction], find = $('find').value.trim().toLowerCase(), ticked = u.items[slot];
-  $('cult').textContent = allCultures || !want ? 'All cultures' : 'Only ' + want; $('cult').disabled = !want; $('cult').style.opacity = want ? 1 : .5;
-  const list = D.objects.filter(o => o.slot === slot && (ticked.includes(o.name) || (!find || (o.name + ' ' + o.units).toLowerCase().includes(find)) && (allCultures || !want || o.own || o.cultures.includes(want))));
-  const flag = o => o.kind === 'standard';
-  const groups = [['Yours', o => o.own], ['For the ' + TYPES[u.type].toLowerCase(), o => !o.own && o.type === u.type], [['weapon', 'shield'].includes(slot) ? 'From other types' : 'From EB', o => !o.own && o.type !== u.type && !flag(o)], ['Standards', flag]];
-  const out = [];
-  groups.forEach(([name, test], g) => {
-    const L = list.filter(test); if (!L.length && g) return;
-    const grid = el('div', 'grid'); if (!g) { const b = button('Nothing', ticked.includes(''), () => toggle('', b), 'tile nothing'); b.title = 'Some soldiers go without'; grid.append(b); }
-    grid.append(...L.map(tile)); out.push(el('h2', '', name), grid);
+  const u = unit(), own = FACTIONS[u.faction], want = culture === 'own' ? own : culture === 'all' ? null : culture, find = $('find').value.trim().toLowerCase(), ticked = u.items[slot], typed = slot === 'weapon' || slot === 'shield', signs = slot === 'symbol';
+  $('cult').replaceChildren(new Option(own ? 'Its culture' : 'No faction yet', 'own'), new Option('All cultures', 'all'), ...CULTURES.map(c => new Option(c[0].toUpperCase() + c.slice(1), c))); $('cult').value = culture;
+  $('swap').hidden = !signs; $('find').placeholder = signs ? 'Find a symbol' : 'Find an EB unit'; $('swap').classList.toggle('on', !!u.swap);
+  const fits = o => !want || o.own || (signs ? o.culture === want || o.also.includes(want) : o.cultures.includes(want));
+  const list = (signs ? D.symbols : D.objects).filter(o => o.slot === slot && (ticked.includes(o.name) || (!find || (o.name + ' ' + o.units).toLowerCase().includes(find)) && fits(o)));
+  const home = o => signs ? o.group : o.kind === 'standard' ? 'Standards' : !typed ? 'EB' : o.types.includes(u.type) ? u.type : o.types[0];
+  const order = signs ? [u.faction, own, ...D.symbols.map(o => o.group)] : typed ? [u.type, ...Object.keys(TYPES), 'Standards'] : ['EB'];
+  const out = [], grid = (title, L) => { const g = el('div', 'grid'); g.append(...L); if (title) out.push(el('h2', '', title)); out.push(g); };
+  const none = button(signs ? 'Plain' : 'Nothing', ticked.includes(''), () => toggle('', none), 'tile nothing'); none.title = 'Some soldiers go without';
+  [...new Set(order)].forEach(h => {
+    const L = list.filter(o => home(o) === h).sort((a, b) => !!b.own - !!a.own).map(tile); if (L.length && !out.length) L.unshift(none);
+    if (L.length) grid(h === 'EB' ? '' : TYPES[h] || (h ? h[0].toUpperCase() + h.slice(1) : ''), L);
   });
+  if (!out.length) grid('', [none]);
   $('tiles').replaceChildren(...out);
 }
-function showUnit() { $('name').value = unit().name; $('faction').value = unit().faction; $('find').value = ''; drawUnits(); drawTypes(); drawClips(); drawSlots(); drawTiles(); dress(); restart(); }
+function drawColours() { const c = colours[unit().faction] || BANNERS[unit().faction]; $('field').value = c[0]; $('sign').value = c[1]; }
+function showUnit() { $('name').value = unit().name; $('faction').value = unit().faction; $('find').value = ''; drawColours(); drawUnits(); drawTypes(); drawClips(); drawSlots(); drawTiles(); dress(); restart(); }
 $('faction').append(new Option('No faction yet', ''), ...Object.keys(FACTIONS).map(f => new Option(f, f)));
-$('faction').onchange = e => { unit().faction = e.target.value; allCultures = false; keep(); drawUnits(); drawTiles(); };
+$('faction').onchange = e => { unit().faction = e.target.value; culture = 'own'; keep(); drawColours(); drawUnits(); drawTiles(); dress(); };
+for (const id of ['field', 'sign']) {
+  $(id).oninput = () => { colours[unit().faction] = [$('field').value, $('sign').value]; dress(); };
+  $(id).onchange = () => { keep(); drawTiles(); };
+}
+$('swap').onclick = () => { unit().swap = !unit().swap; keep(); drawTiles(); dress(); };
 $('name').oninput = e => { unit().name = e.target.value; keep(); drawUnits(); };
 $('find').oninput = drawTiles;
-$('cult').onclick = () => { allCultures = !allCultures; drawTiles(); };
+$('cult').onchange = () => { culture = $('cult').value; drawTiles(); };
 $('clear').onclick = () => { unit().items[slot] = []; keep(); drawSlots(); drawTiles(); dress(); };
 $('shuffle').onclick = () => { unit().shuffle++; keep(); dress(); };
 $('new').onclick = () => { units.push(blank()); sel = units.length - 1; keep(); showUnit(); $('name').select(); };
@@ -268,13 +317,13 @@ $('del').onclick = () => {
   if (gone) { units.splice(gone.at, 0, gone.u); sel = gone.at; gone = null; } else { gone = {u: unit(), at: sel}; units.splice(sel, 1); if (!units.length) units.push(blank()); sel = Math.min(sel, units.length - 1); }
   $('del').textContent = gone ? 'Undo' : 'Delete'; clearTimeout($('del').t); if (gone) $('del').t = setTimeout(() => { gone = null; $('del').textContent = 'Delete'; }, 6000); keep(); showUnit();
 };
-$('save').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(units, null, 1)], {type: 'application/json'})); a.download = 'units.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Saved units.json'); };
+$('save').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({units, colours}, null, 1)], {type: 'application/json'})); a.download = 'units.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Saved units.json'); };
 $('open').onclick = () => $('file').click();
-$('file').onchange = async e => { try { const L = clean(JSON.parse(await e.target.files[0].text())); if (!L.length) throw 0; units = L; sel = 0; keep(); showUnit(); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
+$('file').onchange = async e => { try { const f = JSON.parse(await e.target.files[0].text()), L = clean(f.units || f); if (!L.length) throw 0; units = L; colours = {...colours, ...cleanColours(f.colours)}; sel = 0; keep(); showUnit(); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
 
 (async () => {
   turns = await unpack(D.turns, Int16Array); moves = await unpack(D.moves, Float32Array);
-  try { units = clean(JSON.parse(localStorage.getItem(KEY)) || []); } catch (e) { units = []; }
+  try { const f = JSON.parse(localStorage.getItem(KEY)) || []; units = clean(f.units || f); colours = cleanColours(f.colours); } catch (e) { units = []; }
   if (!units.length) units.push(blank());
   resize(); showUnit(); requestAnimationFrame(frame);
 })();

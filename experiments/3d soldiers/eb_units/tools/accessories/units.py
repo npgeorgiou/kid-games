@@ -1,0 +1,55 @@
+"""What the mod's files say about each foot unit: its cultures, and the soldier type (animation set) of its first and second weapon.
+
+1. Culture: the group in the unit's name in export_descr_unit.txt; OTHER lists the units whose group is only the mod's filing, after the mod's own descriptions.
+2. Type: the unit's skeletons in descr_model_battle.txt (first and second weapon) say how it fights; for one-handed swings the weapon class tells swords from axes and clubs.
+"""
+import collections, functools, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from paint import E, OFFICER, strip
+CULTURES = ['hellenic', 'celtic', 'thracian', 'eastern', 'germanic', 'iberian', 'carthaginian', 'italic', 'steppe', 'arabian', 'african', 'indian']
+GROUP = dict(greek='hellenic', hellenistic='hellenic', hellenic='hellenic', celtic='celtic', belgae='celtic', galatian='celtic', goidilic='celtic', dacian='thracian', illyrian='thracian', eastern='eastern', germanic='germanic',
+             iberian='iberian', carthaginian='carthaginian', roman='italic', samnite='italic', italic='italic', steppe='steppe', arabian='arabian', african='african', indian='indian')
+OTHER = {
+    'eastern': 'Uazali|Mercenary Uazali|Iudaioi Taxeis|Hallatamti|Mardian|Caucasian Archers|Aspet|Zradha Pahlavans|Pahlava Shivatir|Grivpanvar|Sphanvade|Hye Sparapet|Sahigan Pahr|Persian|Pontos Late',
+    'indian': 'Indian|Parasu Pattya|Taxilan|Kambojas|Bactrian Kambojas|Armored Indian', 'hellenic': 'Agema Hellenikon|Parthohellenikoi|Red Sea Hoplites', 'steppe': 'Scythian Axemen|Saka Spearmen|Daha|Yuezhi',
+    'thracian': 'Agrianikoi|Illyrian|Illyrioi|Thrakioi|Thraikioi|Phyletichoi', 'italic': 'Aichmetai Leukanoi', 'germanic': 'Lugoae|Lugian', 'arabian': 'Ethiopian Spearmen', 'african': 'Ethiopian Archers|Machimoi$|Numidian',
+    'hellenic eastern': 'Pantodapoi', 'thracian celtic': 'Galathraikes|Regional Galathraikes', 'carthaginian iberian': 'Dorkei Hatkafa', 'italic carthaginian': 'Nuraghi',
+    'celtic hellenic': 'Keltohellenikoi|Mistophoroi Kelto', 'germanic thracian': 'Druhtiz Bastarnisku', 'african carthaginian': 'Maures', 'carthaginian iberian ': 'Carthaginian and Lusitanian', 'thracian eastern steppe': 'Draco Bearer'}
+FACTION = {'Makedonia': 'hellenic', 'Epeiros': 'hellenic', 'Koinon Hellenon': 'hellenic', 'Arche Seleukeia': 'hellenic', 'Ptolemaioi': 'hellenic', 'Baktria': 'hellenic', 'Arverni': 'celtic', 'Aedui': 'celtic', 'Pritanoi': 'celtic',
+           'Getai': 'thracian', 'Pontos': 'eastern', 'Hayasdan': 'eastern', 'Pahlava': 'eastern', 'Swêboz': 'germanic', 'Lusotannan': 'iberian', 'Carthage': 'carthaginian', 'Rome': 'italic', 'Saba': 'arabian', 'Saka Rauka': 'steppe', 'Sauromatae': 'steppe'}
+OFFICERS = dict(roman='italic', hellenic='hellenic', greek='hellenic', celtic='celtic', germanic='germanic', sweboz='germanic', getai='thracian', eastern='eastern', pontos='eastern', hayasdan='eastern', lusitanian='iberian', saba='arabian', steppe='steppe',
+                saka='steppe', sarmatian='steppe', parthian='eastern', carthage='carthaginian', rebel='hellenic')
+clean = lambda n: re.sub(r'\s+', ' ', re.sub(r'[^\x20-\x7e\xa0-\xff]', '', n)).strip()
+def soldier_type(skeleton, weapon):
+    s = re.sub('_(fast|semi|slow|big|verybig)', '', skeleton)
+    if 'archer' in s: return 'archer'
+    if 'javelin' in s or 'pilum' in s: return 'javelinman'
+    if '2h' in s or '2handed' in s: return 'two_hander'
+    if 'spearman_p' in s: return 'pikeman'
+    if 'spearman' in s: return 'spearman'
+    if 'slinger' in s: return None
+    return 'axeman' if weapon in ('axe', 'mace') else 'swordsman'
+@functools.lru_cache(None)
+def units():
+    """unit name -> dict(cultures, types=(first weapon, second weapon or None))"""
+    skel = {}
+    for b in re.split(r'(?m)^type\s+', '\n'.join(map(strip, open(E + 'descr_model_battle.txt', encoding='latin-1').read().split('\n'))))[1:]:
+        m = re.search(r'(?m)^skeleton\s+(.*)', b)
+        if m: skel[b.split('\n')[0].strip().lower()] = [x.strip() for x in m[1].split(',')]
+    out = {}
+    for b in re.split(r'(?m)^type\s+', open(E + 'export_descr_unit.txt', encoding='latin-1').read())[1:]:
+        if not re.search(r'(?m)^category\s+(infantry|cavalry)', b): continue
+        d = re.search(r'(?m)^dictionary\s+(\S+)\s*(?:;\s*(.*))?$', b); n = clean(d[2] or '') or d[1].replace('_', ' ').title(); g = GROUP.get(b.split()[0])
+        c = next((k.split() for k, p in OTHER.items() if re.match(f'(?:{p})', n)), [g] if g else []); sk = skel.get(re.search(r'(?m)^soldier\s+([^,]+)', b)[1].strip().lower(), [])
+        w = [strip(re.search(rf'(?m)^{k}\s+(.*)', b)[1]).split(',')[8].strip() for k in ('stat_pri', 'stat_sec')]
+        t = [soldier_type(s, w[i]) for i, s in enumerate(sk[:2])] if 'infantry' in b[:900] else []
+        o = out.setdefault(n, dict(cultures=[], types=[])); o['cultures'] += [x for x in c if x not in o['cultures']]; o['types'] = o['types'] or (t + [None, None])[:2]
+    return out
+def cultures(names):
+    """The cultures of a list of units, most frequent first."""
+    c = collections.Counter()
+    for n in names:
+        u = units().get(n)
+        if u: c.update(u['cultures'])
+        else: c.update(next((k.split() for k, p in OTHER.items() if re.match(f'(?:{p})', n)), [v for k, v in OFFICERS.items() if k in n.lower()][:1]))
+    return [k for k, _ in c.most_common()]

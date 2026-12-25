@@ -10,29 +10,33 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 5. Then: vary the mesh per unit type (weapons, shield, helmet as separate objects bone-parented to the skeleton), export for the game.
 
 ## Weapons and armour from the mod
-`tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE, the mod's high-detail versions) and adds 346 accessories to the user's Blender file.
-1. Needed: the EB Data folder on the user's PC (`C:\Rome - Total War\EB\Data`): the models, `models_unit/TEXTURES`, `descr_model_battle.txt`, `export_descr_unit.txt`. Set `ACC_MODELS` (a `models_unit` folder with exactly the 147 models and TEXTURES), `ACC_BLEND` (his file, without the accessories), `ACC_WORK` (a scratch folder); run `1_measure`, `2_worn`, `2b_fit`, `2c_pteryges`, `2d_armour`, `3_held`, `4_helmets`, `5_build`, `6_finish` with Python + bpy, numpy, opencv, shapely, mapbox_earcut, scipy. The new file is `units.blend` in the scratch folder. The user wants the whole file, no script to run in Blender.
+`tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE, the mod's high-detail versions) and adds 391 accessories to the user's Blender file.
+1. Needed: the EB Data folder on the user's PC (`C:\Rome - Total War\EB\Data`): the models, `models_unit/TEXTURES`, `descr_model_battle.txt`, `export_descr_unit.txt`. Set `ACC_MODELS` (a `models_unit` folder with the 147 models, the 17 generals in `SPARE` of `lib.py`, which only give helmets, and TEXTURES; nothing else), `ACC_BLEND` (his file, without the accessories), `ACC_WORK` (a scratch folder); run `1_measure`, `2_worn`, `2b_fit`, `2c_pteryges`, `2d_armour`, `3_held`, `4_helmets`, `5_build`, `6_finish` with Python + bpy, numpy, opencv, shapely, mapbox_earcut, scipy. The new file is `units.blend` in the scratch folder. The user wants the whole file, no script to run in Blender.
 2. One model serves several units, and the paint decides what each shows: see-through paint hides a piece or shapes it. `paint.py` cuts every piece to its painted outline, names it after the units that really show it, and drops pieces no unit shows.
 3. `shape.py` compares surfaces: near-equal pieces are one object with all their units. Every distinct shield shape is kept; of weapons only the most distinct per culture (`LIMIT` in `3_held.py`).
 4. Weapons and shields are lined up one by one with his own object of the same kind. New weapons and helmets are 10% bigger.
 5. Helmets are cut off the heads: `helmet_edges.py` holds each helmet's edge, traced on the unrolled head; hair, face and neck go. Each is then fitted around the user's head.
 6. Pteryges and cuirasses are only painted in the mod. `2c_pteryges.py` turns the 12 painted designs into closed rings of strips; `2d_armour.py` models 10 chest armours on the base body after the paint.
-7. Every object except the bodies has no material (Blender's light grey); everything has shade smooth, no sharp edges. Each object is attached to one bone, named after its first four units, with all in `units` and its cultures in `cultures`. All are hidden except one torc, one pteryges and one cuirass.
+7. `units.py` reads from the mod's files what each unit is: its cultures (its group in the unit list, corrected by the mod's descriptions in `OTHER`) and the soldier type of its first and second weapon (its animation set). A weapon goes to the type that swings it; a shield to every type of its units, `types` lists them, first the one whose collection holds it.
+8. Every object except the bodies has no material (Blender's light grey); everything has shade smooth, no sharp edges. Each object is attached to one bone, named after its first four units, with all in `units` and its cultures in `cultures`. All are hidden except one torc, one pteryges and one cuirass.
 - The user does not want: facial hair, belts, cloaks, greaves, skirts, cavalry, slingers.
 
 ## Symbols
-`source/symbols/`: every symbol of the mod as its own picture, one folder per faction (21 with the factionless), plus units many factions can hire, armour and body paint, field standards, and signs nobody uses; `symbols 1-3.jpg` show them all. Kept for our own textures. Made by `tools/eb_symbols.py` from the EB Data folder.
+`source/symbols/`: 351 one-colour drawings (SVG), one folder per faction and per culture; `symbols of the factions.png` and `symbols of the cultures.png` show them all. A "pattern" covers a whole shield, an "emblem" sits in its middle. Plain wood, metal and hide are left out.
+- A symbol belongs to a faction if a unit of the faction's own culture carries it, otherwise to that unit's culture; so rebels, mercenaries and units many can hire are under cultures.
+- `tools/eb_symbols.py` rips the mod's shields and banners into a scratch folder; `tools/symbols/draw_symbols.py` draws the ones listed in `tools/symbols/chosen.txt` (how to cut each and its name) and writes `symbols.json` for the unit maker.
 
 ## Unit maker
 `../unit_maker.html`: choose a type, a faction and the objects allowed in each slot; ten animated soldiers get them at random. Units are kept in the browser and saved to `units.json` with Save file.
 - After a change in the Blender file: `unit_maker/export_data.py units.blend`, then `unit_maker/build.py`. Units refer to objects by name; `renamed.json` leads the names of earlier files to today's; objects that are gone are dropped.
-- Slots: bows are weapons; Shield also holds the standards, last.
-- The page shows the materials of the Blender file and Blender's own normals; do not give objects other colours.
+- Slots: bows are weapons; Shield also holds the standards, last. Weapons and shields stand under the soldier type they are for, the unit's own type first.
+- Shields are painted by the page: the outer side in the faction's first colour, the soldier's symbol in the second. The two colours belong to the faction (chosen beside its name, saved with the units; at first those of its banner in the mod); Swap colours turns them round for one unit. `export_data.py` finds each shield's outer side and which way is up.
+- The page shows the materials of the Blender file and Blender's own normals; do not give objects other colours, except the shields' paint.
 - Mixed (the standard animation) plays all idles, taunts and celebrations, each soldier in his own order and pace, blended.
 - `unit_maker/template.html` is the page, `unit_maker/unit_data.json` the bones, body, objects and clips (20 pictures a second).
 
 ## Game cultures
-Hellenic, Celtic, Thracian, Eastern, Germanic, Iberian, Carthaginian, Italic. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
+Hellenic, Celtic, Thracian (with the Illyrians), Eastern (with Anatolia), Germanic (with the Balts), Iberian, Carthaginian, Italic; suggested for the units without a faction: Steppe, Arabian, African, Indian. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
 Factions: Makedonia, Epeiros, Koinon Hellenon, Arche Seleukeia, Ptolemaioi, Arverni, Pritanoi, Getai, Pontos, Hayasdan, Sweboz, Lusotannan, Carthage, Rome.
 
 ## Unit types
@@ -62,7 +66,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `tools/make_unit_packs.py` -- builds the packs; usage in its header.
 - `tools/accessories/` -- cuts the weapons and armour out of the mod's models into the Blender file; `cas.py` reads a model, `comp.py` splits it into loose parts, `lib.py` lists the held things.
 - `source/foot_unit_models.zip` -- the mod's 147 foot-unit models.
-- `source/symbols/`, `tools/eb_symbols.py` -- the symbols and the script that collects them.
+- `source/symbols/`, `tools/eb_symbols.py`, `tools/symbols/` -- the symbols, the script that rips the mod's pictures and the one that draws them.
 - `output/units animations to import.zip` -- the finished packs (8 unit folders, 624 task files, 8 unit lists, `all_units_list.txt`, `_MODEL.cas`, `_SKELETON`), paths set for `c:/users/w34088/desktop/units animations to import`.
 - `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed. `blender/units.blend` -- an older copy of the user's file, before the animations of all 8 types were added. The current one (97 MB) is on his PC; ask him to attach it. It holds BASE BODY.001 (298 triangles), one 16-bone Armature with an NLA track per unit type, weapons, shields and armour in one collection per unit type, each object parented to its bone, a second "base armature", and 3072 unused actions.
 - `blender/reweight_legs.py`, `blender/remove_pelvis_lift.py` -- the two fixes as scripts. `blender/import_animations.py` -- the NLA import script; set `ANIM_FOLDER` first.
@@ -78,14 +82,14 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-The unit maker works with the user's 19 attached objects and the 346 new ones. He is making units.
+The unit maker works with the user's 19 attached objects and the 391 new ones, painted shields and symbols. He is making units.
 
 ## Open
-- The user's review of the helmets, chest armours, pteryges and shields.
+- The user's review of the helmets, chest armours, pteryges, shields, symbols and the list of cultures.
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
-- Use the symbols on shields and banners.
-- Own textures per faction, with faction colours and transparent edges for the flat shields, axe heads and feathers.
+- Use the symbols on banners.
+- Own textures per faction, with faction colours.

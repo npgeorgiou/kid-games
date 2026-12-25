@@ -7,7 +7,6 @@
 """
 import os,sys,json,pickle;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from lib import cult
 from paint import wearers
 R=json.load(open(os.environ['ACC_WORK']+'/ref.json'))['BASE BODY.001'];V=np.array(R['v'])
 GAP,LAYER,THICK=.016,.012,.012
@@ -99,8 +98,5 @@ for models,rows in ROWS.items():
             half=min(k,count-k)*2/count*(len(own)-1)                               # the lengths run from front to back on both sides
             m=(k+.5*(layer%2))/count;p,f,u=strip(m-.43/count,m+.43/count,top,own[round(half)],layer,tip)
             P.append(p);F.append(f+n);U.append(u);n+=len(p)
-    cultures=[]
-    for i in models:
-        if cult(i) not in cultures: cultures.append(cult(i))
-    OUT.append(dict(cat='pteryges',coll='pteryges',bone='bone_pelvis',P=np.concatenate(P),F=np.concatenate(F),uv=np.concatenate(U),src=list(models),cult=cultures,mode='traced',units=wearers(ALSO.get(models,models))))
+    OUT.append(dict(cat='pteryges',coll='pteryges',bone='bone_pelvis',P=np.concatenate(P),F=np.concatenate(F),uv=np.concatenate(U),src=list(models),mode='traced',units=wearers(ALSO.get(models,models))))
 pickle.dump(OUT,open(os.environ['ACC_WORK']+'/pteryges.pkl','wb'));print(len(OUT),[len(o['F']) for o in OUT])
