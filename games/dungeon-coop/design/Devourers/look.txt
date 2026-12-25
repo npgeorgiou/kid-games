@@ -1036,3 +1036,6 @@ blight: 38
   br Y Cell / Ruptured Ether 1234>e1234*: hit many blight self_harm vulnerable
   br Charmed Shieldbreaker / Scaled Strike 1234>e234: hit uses_mark blight
 
+$ kit 'br:Cactonid Hemophyll'
+(the libraries have nothing)
+
