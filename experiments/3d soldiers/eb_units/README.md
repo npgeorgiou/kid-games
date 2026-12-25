@@ -11,10 +11,10 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 
 ## Weapons and armour from the mod
 `tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE, the mod's high-detail versions) and adds 287 accessories to the user's Blender file.
-1. Set `ACC_MODELS` (the unzipped models), `ACC_BLEND` (his file, without the accessories), `ACC_WORK` (a scratch folder); run `1_measure`, `2_worn`, `2b_fit`, `3_held`, `4_helmets`, `5_build`, `6_names_and_size` with Python + bpy. The new file is `units.blend` in the scratch folder.
+1. Set `ACC_MODELS` (the unzipped models), `ACC_BLEND` (his file, without the accessories), `ACC_WORK` (a scratch folder); run `1_measure`, `2_worn`, `2b_fit`, `3_held`, `4_helmets`, `5_build`, `6_finish` with Python + bpy. The new file is `units.blend` in the scratch folder.
 2. Every weapon and shield is lined up one by one with his own object of the same kind: direction, roll, grip, centre, size.
 3. Only the most distinct shapes per culture are kept (`LIMIT` in `3_held.py`). Each object is named after the EB units it comes from (first four, all of them in its `units` property); its cultures are in `cultures`.
-   New weapons and helmets are 10% bigger than the user's own ones. `6_names_and_size.py` also runs inside Blender on a file he has already edited.
+   New weapons and helmets are 10% bigger than the user's own ones. `6_finish.py` also runs inside Blender on a file he has already edited. It also gives new objects his EB material and auto smooth shading, and takes the base pose out of the clips.
 4. Helmets are the mod's heads uncut, face included, only scaled evenly; the user cuts them himself.
 5. Every new object is hidden and attached to one bone.
 - Many shields, axe heads and feathers are flat cards in the mod: their outline was in the texture's transparency.
@@ -23,6 +23,8 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 ## Unit maker
 `../unit_maker.html`: choose a type, a faction and the objects allowed in each slot; ten animated soldiers get them at random. Units are kept in the browser and saved to `units.json` with Save file.
 - After a change in the Blender file: `unit_maker/export_data.py units.blend`, then `unit_maker/build.py`. Units refer to objects by name; objects that are gone are dropped from them.
+- The page shows the materials of the Blender file; do not give objects other colours.
+- Mixed (the standard animation) plays all idles, taunts and celebrations, each soldier in his own order and pace, blended.
 - `unit_maker/template.html` is the page, `unit_maker/unit_data.json` the bones, body, objects and clips (20 pictures a second).
 
 ## Game cultures
@@ -77,6 +79,8 @@ The unit maker works with the user's 19 attached objects and the 287 new ones. H
 - The user's review of the weapons and shields; he cuts the helmets out of the heads himself.
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
+
+- The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
 - Own textures per faction, with faction colours and transparent edges for the flat shields, axe heads and feathers.

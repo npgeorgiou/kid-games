@@ -1,12 +1,16 @@
-"""Step 6: names every accessory after the EB units it comes from and makes the new weapons and helmets 10% bigger.
+"""Step 6: finishes the file. Runs on 5_build's file (ACC_WORK set), or inside Blender on a file the user has already
+edited (Scripting tab, Open, Run): objects he deleted are skipped, his edits stay, and running it twice changes nothing.
 
-Runs on 5_build's file (ACC_WORK set), or inside Blender on a file the user has already edited (Scripting tab,
-Open, Run): objects he deleted are skipped, his edits stay, and running it twice changes nothing.
+1. Names every new object after the EB units it comes from; new weapons and helmets become 10% bigger.
+2. New objects get the look of the user's own EB objects (one shared material) and smooth shading with edges over 30 degrees kept sharp.
+3. Every clip starts at its second key: the first one in the mod's files is the skeleton's base pose, not movement.
 """
-import bpy, os, re
+import bpy, math, os, re
 from mathutils import Matrix, Vector
 
 SIZE = 1.1
+EDGE = math.radians(30)
+MATERIAL = "celtic__axemen.tga"          # the material on the user's own axe; his other EB objects have the same settings
 UNITS = {
     "axe carthaginian 01": ["Picked Libyphoenician"],
     "axe celtic 01": ["Goidilic Ordmhornaght"],
@@ -302,7 +306,7 @@ WEAPONS = ("sword", "curved sword", "axe", "club", "two-hander", "javelin", "spe
 
 
 def main():
-    names = resized = 0
+    names = resized = looks = clips = 0
     for old, units in UNITS.items():
         ob = bpy.data.objects.get(old)
         if not ob or not ob.get("eb_models"):
@@ -322,7 +326,26 @@ def main():
         ob["kind"], ob["units"] = kind, ", ".join(units)
         ob.name = ob.data.name = name
         names += 1
-    print("named", names, "resized", resized)
+    grey = bpy.data.materials.get(MATERIAL)
+    for ob in bpy.data.objects:
+        if ob.get("eb_models") and not ob.get("look"):
+            if grey:
+                ob.data.materials.clear()
+                ob.data.materials.append(grey)
+            ob.data.polygons.foreach_set("use_smooth", [True] * len(ob.data.polygons))
+            ob.data.set_sharp_from_angle(angle=EDGE)
+            ob["look"] = "smooth"
+            looks += 1
+    for track in bpy.data.objects["Armature"].animation_data.nla_tracks:
+        for strip in track.strips:
+            keys = next(c for layer in strip.action.layers for s in layer.strips for bag in s.channelbags for c in bag.fcurves).keyframe_points
+            first, second = keys[0].co.x, keys[1].co.x
+            if strip.action_frame_start < second - .01:
+                start = strip.frame_start
+                strip.action_frame_start = second
+                strip.frame_end = start + (strip.action_frame_end - second) * strip.scale
+                clips += 1
+    print("named", names, "resized", resized, "shaded", looks, "clips without base pose", clips)
 
 
 work = os.environ.get("ACC_WORK")

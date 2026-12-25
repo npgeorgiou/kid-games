@@ -5,7 +5,9 @@ Usage: export_data.py units.blend     (Python with bpy)
 
 1. Bones: rest matrices; the base body with its bone weights.
 2. Objects: every mesh attached to a bone, its points in the rest pose, so object = bone pose x inverse rest x points.
-3. Clips: per track, every bone's turn and the pelvis' move, sampled 20 times a second (the clips' own rate).
+3. Clips: per track, every bone's turn and the pelvis' move, sampled 20 times a second (the clips' own rate),
+   without the base pose that the mod's files have as first key.
+4. Colours: one per triangle, from the file's own materials.
 """
 import base64, json, os, struct, sys, zlib
 import bpy
@@ -32,9 +34,30 @@ index = {b.name: i for i, b in enumerate(bones)}
 types = [t.name for t in arm.animation_data.nla_tracks]
 
 
+palette = []
+
+
+def colour(ob, slot):
+    """Number of the material's colour in the palette (as the screen shows it, 0-255)."""
+    mats = ob.data.materials
+    m = mats[slot] if slot < len(mats) else None
+    rgb = [.8] * 3
+    for n in (m.node_tree.nodes if m and m.node_tree else []):
+        plug = next((i for i in n.inputs if i.name in ("Color", "Base Color")), None)
+        if n.type.startswith("BSDF") and plug:
+            rgb = list(plug.default_value)[:3]
+            if n.type == "BSDF_PRINCIPLED" and n.inputs["Metallic"].default_value > .5:
+                rgb = [c * .22 for c in rgb]                             # rough metal shows as grey, not as its white base colour
+    c = [round(255 * (12.92 * x if x < .0031308 else 1.055 * x ** (1 / 2.4) - .055)) for x in rgb]
+    if c not in palette:
+        palette.append(c)
+    return palette.index(c)
+
+
 def triangles(ob):
     ob.data.calc_loop_triangles()
-    return [i for t in ob.data.loop_triangles for i in t.vertices]
+    t = ob.data.loop_triangles
+    return {"faces": [i for x in t for i in x.vertices], "colours": [colour(ob, x.material_index) for x in t]}
 
 
 weights = []
@@ -45,7 +68,7 @@ for v in body.data.vertices:
     weights += [[g[0][1], g[1][1], round(g[0][0] / total, 4)]]
 data = {"rate": RATE, "types": types,
         "bones": [{"name": b.name, "parent": index[b.parent.name] if b.parent else -1, "rest": [round(x, 6) for r in b.matrix_local for x in r]} for b in bones],
-        "body": {"points": [round(x, 4) for v in body.data.vertices for x in body.matrix_world @ v.co], "faces": triangles(body), "weights": weights},
+        "body": {"points": [round(x, 4) for v in body.data.vertices for x in body.matrix_world @ v.co], **triangles(body), "weights": weights},
         "objects": [], "clips": {}}
 
 for ob in bpy.data.objects:
@@ -62,7 +85,7 @@ for ob in bpy.data.objects:
     home = TYPE_COLLECTION.get(home, home)
     data["objects"].append({"name": ob.name, "kind": kind, "slot": slot, "bone": index[ob.parent_bone], "type": home if home in types else None,
                             "own": "eb_models" not in ob, "cultures": ob["cultures"].split(", ") if "cultures" in ob else [], "units": ob.get("units", ""),
-                            "points": [round(x, 4) for v in ob.data.vertices for x in rest @ v.co], "faces": triangles(ob)})
+                            "points": [round(x, 4) for v in ob.data.vertices for x in rest @ v.co], **triangles(ob)})
 
 step = sc.render.fps / RATE
 turns, moves = [], []
@@ -71,15 +94,18 @@ for track in arm.animation_data.nla_tracks:
     for s in track.strips:
         # read the clip's own curves; a bone without a curve stays in its rest pose
         curves = {(c.data_path, c.array_index): c for layer in s.action.layers for strip in layer.strips for bag in strip.channelbags for c in bag.fcurves}
-        n = int(round((s.frame_end - s.frame_start) / step)) + 1
+        keys = next(iter(curves.values())).keyframe_points
+        first = max(s.action_frame_start, keys[1].co.x)
+        n = int(round((s.action_frame_end - first) / step)) + 1
         clips.append({"name": s.name[len(track.name) + 5:], "start": len(moves), "frames": n})
         for k in range(n):
-            f = min(s.action_frame_start + k * step / s.scale, s.action_frame_end)
+            f = min(first + k * step, s.action_frame_end)
             value = lambda bone, what, i, rest: curves[key].evaluate(f) if (key := (f'pose.bones["{bone}"].{what}', i)) in curves else rest
             for b in bones:
                 w, x, y, z = (value(b.name, "rotation_quaternion", i, float(i == 0)) for i in range(4))
                 turns.append([x, y, z, w])
             moves.append([value(bones[0].name, "location", i, 0.0) for i in range(3)])
+data["palette"] = palette
 data["turns"] = pack(np.round(np.clip(turns, -1, 1) * 32767), np.int16)
 data["moves"] = pack(np.array(moves), np.float32)
 json.dump(data, open(os.path.join(HERE, "unit_data.json"), "w"), ensure_ascii=False, separators=(",", ":"))
