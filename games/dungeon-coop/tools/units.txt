@@ -175,22 +175,30 @@ group Thieves: Stravolaimis, Stravolaimis, Kolovelonis, Malaganas
 group Thieves: Malaperdas, Kolovelonis, Kolovelonis, Malaganas
 group Thieves: Mandrakoukos, Malaperdas, Mandrakoukos, Stravolaimis
 
-hero Kostantis: Rotborn, life 21, alert 7
-  Grave Hand: 12 > foe 12: hit 3, burn 1 3, push 1
-  Breath of Earth: 12 > foe 123: burn 3 3, me back 1
-  Dead Man's Stare: 12 > foe 123: hit 3, soft 2 2, weak 2 2
-enemy Tympaniaios: Rotborn, burster, life 12, alert 4
-  Burst: 1234 > foe 2: hit 4, burn 3 2, me pay 2
-enemy Fresh dead: Rotborn, body, life 9, alert 2
-  Ankle Grip: 12 > foe 12: hit 4, burn 2 2
-enemy Eater: Rotborn, eater, life 11, alert 8
-  Eat Its Own: 1234 > friend 1234: eat 5 2, me block 4, me strong 2 3
-  Teeth: 12 > foe 12: hit 2, burn 1 2, soft 1 2
-enemy Night caller: Rotborn, spreader, life 11, alert 11
-  Call in the Dark: 123 > foe 12 all: burn 1 2
-enemy Grave opener: Rotborn, raiser, life 5, alert 6
+hero Kostantis: Rotborn, life 27, alert 7
+  Grave Hand: 12 > foe 12: hit 3, burn 1 2, weak 1 1
+  Breath of Earth: 12 > foe 1234: burn 3 3
+  Rise Again: 12 > me: next 8, pay 1
+enemy Tympaniaios: Rotborn, burster, life 10, alert 9
+  Foul Breath: 123 > foes: burn 1 3, weak 1 2
+  Swollen Skin: 1234 > me: answer 1 1, heal 1
+enemy Fresh dead: Rotborn, body, life 11, alert 3
+  Ankle Grip: 12 > foe 12: hit 5
+  Crawl Closer: 34 > foe 12: hit 1, me forward 1, me block 1
+enemy Eater: Rotborn, eater, life 14, alert 3
+  Eat Its Own: 234 > friend 1234: eat 8 3, me heal 9
+  Teeth in the Rot: 123 > foe 12 all: hit 2 burning 6
+enemy Night caller: Rotborn, spreader, life 8, alert 11
+  Knock at Night: 123 > foe 12 all: burn 1 2, soft 1 2
+  Call in the Dark: 1234 > friend 1234: soon 1, strong 1 2
+enemy Grave opener: Rotborn, raiser, life 8, alert 5
   Open a Grave: 1234 > me: summon Fresh dead, block 1
-  Grave Earth: 34 > foe 2: hit 1, burn 1 2, weak 1 2
+  Grave Earth: 34 > foe 12: hit 2 burning 4, burn 1 2, me forward 1
+group Rotborn: Grave opener, Eater, Fresh dead, Night caller
+group Rotborn: Fresh dead, Fresh dead, Eater, Night caller
+group Rotborn: Tympaniaios, Grave opener, Fresh dead, Grave opener
+group Rotborn: Fresh dead, Eater, Eater, Night caller
+group Rotborn: Grave opener, Grave opener, Tympaniaios, Tympaniaios
 
 hero Maximou: Reedstalkers, life 18, alert 13
   Strike and Away: 12 > foe 12: hit 3, me back 1, me ward 1
