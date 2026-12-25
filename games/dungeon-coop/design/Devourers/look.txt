@@ -936,3 +936,17 @@ step_forward + hit: 137, 60 shown
   br Wildlander Hellion / Wreck 234>e123*: hit many step_forward weaken later
   dd Esquire / The Thirst 1234>e1234: hit step_forward later heal drain vulnerable blind fear transform
 
+$ find step_back hide --kind ability --side player --more
+step_back + hide: 11
+  br Grave Robber / Shadow Fade 12>self: hide step_back dodge strengthen
+  dd Grave Robber / Shadow Fade 12>self: step_back hide dodge strengthen luck
+  dd2 Grave Robber / Pirouette 12>e12*: hit many step_back self_harm later weaken hide
+  dd Runaway / Run and Hide 1234>self: step_back hide heal_over_time rank_condition
+  dd2 Grave Robber / Shadow Fade 12>self: hide step_back strengthen
+  dd2 Grave Robber / Pirouette (Nightsworn) 12>e12*: hit many step_back hide ignore_defence
+  dd2 Grave Robber / Shadow Fade (Venomdrop) 12>self: hide step_back blight sooner
+  dd2 Runaway / Run and Hide 1234>self: hide step_back heal_over_time cure
+  dd2 Runaway / Dragonfly 12>e12*: hit many burn mark step_back hide
+  dd2 Runaway / Dragonfly (Orphan) 12>e12*: hit many burn step_back hide
+  dd2 Duelist / Disengage (Intrépide) 123>e123: hit step_back hide stance guard ignore_defence
+
