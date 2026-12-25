@@ -126,21 +126,29 @@ group Ascendants: Rung climber, Rung climber, Chain demon, Tempter
 group Ascendants: Bow demon, Chain demon, Winged demon, Winged demon
 
 hero Digenes: Collision, life 26, alert 10
-  Over the Edge: 1 > foe 1: push 3, hit 5, me strong 2 2
-  Leap: 2 > foe 234: me forward 1, hit 5
-  Come Here: 12 > foe 34: pull 3, hit 4
-enemy Shover: Collision, stunner, life 12, alert 6
-  Belly Bump: 12 > foe 12: hit 1, push 1, stun
-enemy Pouncer: Collision, charger, life 14, alert 4
-  Running Flop: 123 > foe 1: me forward 1, push 1, hit 5
-enemy Host: Collision, puller, life 9, alert 12
-  Come to Dinner: 1234 > foe 12: pull 1, soft 3 2, me forward 1
-enemy Boulder thrower: Collision, weakener, life 7, alert 11
-  Bolas of Stone: 34 > foe 12: hit 1, push 1, weak 2 2
-  Elbow and Away: 12 > foe 1: hit 1, push 1, late 2, me back 2
-enemy Stomper: Collision, gatherer, life 14, alert 8
-  Run Up: 34 > me: forward 2, strong 8 3
-  Shoulder: 12 > foe 1: push 1, hit 5
+  Over the Edge: 1 > foe 1: push 3, hit 5, me strong 1 2
+  Leap: 2 > foe 123: me forward 1, hit 5, me answer 2 1
+  Come Here: 12 > foe 234: pull 3, hit 2, strip
+enemy Shover: Collision, stunner, life 14, alert 9
+  Belly Bump: 123 > foe 12: stun
+  Waddle In: 34 > foe 12: hit 2, me forward 1, me heal 2
+enemy Pouncer: Collision, charger, life 11, alert 7
+  Running Flop: 1234 > foe 12: hit 3, me forward 2, me soon 1
+  Sit on Him: 123 > foe 12: pierce 2, hit 2 stunned 7
+enemy Host: Collision, watcher, life 12, alert 12
+  Nobody Leaves: 34 > me: watch 3 3, back 1, ward 1
+  Come to Dinner: 1234 > foe 2: pull 1
+enemy Boulder thrower: Collision, thrower, life 9, alert 7
+  Stone to the Head: 34 > foe 12: stun, hit 1
+  Pick a Bigger One: 1234 > me: next 2, block 2, ward 1
+enemy Stomper: Collision, stomper, life 15, alert 6
+  Stomp the Dizzy: 123 > foe 12: hit 2 stunned 6
+  Shoulder: 1234 > foe 12: hit 3, push 1
+group Collision: Shover, Pouncer, Boulder thrower, Host
+group Collision: Pouncer, Pouncer, Boulder thrower, Stomper
+group Collision: Shover, Stomper, Host, Host
+group Collision: Stomper, Stomper, Boulder thrower, Host
+group Collision: Shover, Shover, Pouncer, Boulder thrower
 
 hero Beauty: Thieves, life 18, alert 13
   Picked Pocket: 12 > foe 3: hit 4, steal, weak 2 2, me next 3
