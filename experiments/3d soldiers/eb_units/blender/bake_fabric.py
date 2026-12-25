@@ -5,7 +5,7 @@ Seam-free fabric by texture baking:
    UV seam take the colour of the same 3D point; its brightness is scaled so its average is LIGHTER times the "skin" material's colour.
 3. The body's material "fabric" shows the baked picture."""
 import sys, bpy, numpy as np
-TILE_M = 1.50          # fabric tile size on the body, metres (threads about 3 px wide in the unit maker)
+TILE_M = 3.00          # fabric tile size on the body, metres (threads about 6 px wide in the unit maker)
 LIGHTER = 1.6          # average brightness against the "skin" material
 RES = 2048
 args = sys.argv[sys.argv.index("--") + 1:]
