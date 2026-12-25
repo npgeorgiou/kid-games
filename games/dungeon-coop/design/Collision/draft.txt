@@ -1,0 +1,72 @@
+hero H: life 26, alert 10
+  A: 1 > foe 1: push 3, hit 5, me strong 1 2
+    from: dd Leper / Purge
+    card: Crackthorn Beast (faeria)
+    for: throws back whoever H.C has dragged near
+    as one: in one move he is thrown back, the blow lands and the striker takes heart
+  B: 2 > foe 123: me forward 1, hit 5, me answer 2 1
+    from: br Highwayman / Duelist's Advance
+    card: Garudan, Heart of the Mountain (faeria)
+    for: lands where H.A works
+    as one: in one move the striker presses on, the blow lands and the striker stays on guard
+  C: 12 > foe 234: pull 3, hit 2, strip
+    from: dd2 Abomination / Manacles
+    card: Sunken Tower (faeria)
+    for: brings the enemy before H.A
+    as one: in one move he is dragged near, the blow lands and his protection falls
+enemy E1: stunner, life 14, alert 9
+  A: 123 > foe 12: stun
+    from: br Troglodyte Hunting Pack / Bash 'em
+    card: Falling Star (runeterra)
+    for: stuns for E2.B, and whoever flies is hit by E3
+  B: 34 > foe 12: hit 2, me forward 1, me heal 2
+    from: br Cactonid Savage Duplicant / The Hunger
+    card: Braum (runeterra)
+    left out: drain = another of its family does that; here it would be one thing too many
+    for: comes to where E1.A works
+    as one: in one move the blow lands, the striker presses on and the striker is fed
+enemy E2: charger, life 11, alert 7
+  A: 1234 > foe 12: hit 3, me forward 2, me soon 1
+    from: br Ghoul Painweaver / Wheeling Advance
+    card: Yasuo (runeterra)
+    for: runs at them, and E2.B is the next blow
+    as one: in one move the blow lands, the striker presses on and the striker is quick again
+  B: 123 > foe 12: pierce 2, hit 2 stunned 7
+    from: dd2 Bounty Hunter / Finish Him
+    card: Spell Slinger (runeterra)
+    for: falls on whoever E1.A has stunned
+enemy E3: watcher, life 12, alert 12
+  A: 34 > me: watch 3 3, back 1, ward 1
+    from: ir Bride of Iratus / Overwatch
+    card: Ghost Dragon (faeria)
+    left out: ignore_defence = another of its family does that; here it would be one thing too many
+    for: hits whoever E1.A or E5.B moves
+    as one: in one move he watches every step, he draws back and the next blow will miss
+  B: 1234 > foe 2: pull 1
+    from: wa Rifleman / Draw Out
+    card: Balloon Fish (faeria)
+    for: calls the second hero to E2
+enemy E4: thrower, life 9, alert 7
+  A: 34 > foe 12: stun, hit 1
+    from: br Troglodyte Slinger / Subterranean Discharge
+    card: Margarita Laux-Antille (gwent)
+    for: stuns for E2.B from far away
+  B: 1234 > me: next 2, block 2, ward 1
+    from: dd2 Cabin Boy / Unstable Incubation
+    card: Donimir of Troy (gwent)
+    for: lifts a greater stone for E4.A
+    as one: in one move the next blow is prepared, a shield goes up and the next blow will miss
+enemy E5: stomper, life 15, alert 6
+  A: 123 > foe 12: hit 2 stunned 6
+    from: dd Bounty Hunter / Finish Him
+    card: Collar (gwent)
+    for: stamps on whoever E4.A has stunned
+  B: 1234 > foe 12: hit 3, push 1
+    from: br Ghoul Maw (Bloated) / Engorged Assault
+    card: Sweers (gwent)
+    for: sends him flying past E3
+group: E1 E2 E4 E3
+group: E2 E2 E4 E5
+group: E1 E5 E3 E3
+group: E5 E5 E4 E3
+group: E1 E1 E2 E4
