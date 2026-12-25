@@ -723,3 +723,10 @@ br Troglodyte Slinger / Amber Bola 34>e12: hit; pushes the target back 1; covers
 br Troglodyte Slinger / Subterranean Discharge 34>e234: hit; frightens; stuns (loses its next turn); never picks a stunned hero | damage 7-13; hit chance 85%; crit 3%; stress +7; stun 110%
 br Troglodyte Slinger / Sickening Spew 12>e12: hit; blights; moves the user back 1 | damage 2-4; hit chance 80%; crit 0%; blight 4, chance 100%
 
+$ show 'dd2:Cabin Boy'
+dd2 Cabin Boy character: swollen helper: if it lives two turns it bursts into a stronger, improved enemy | life 13; speed 4; size 1; resist bleed 30%, blight 30%, burn 30%, stun 10%, move 10%, debuff 10%
+dd2 Cabin Boy / Unstable Incubation 1234>self: gets ready to change next turn and gains strength, a block or a dodge | 1 of the four
+dd2 Cabin Boy / Spawning Ground 1234>e1234: the turn after: hit that cannot be hit back; stress; may give a disease; becomes a random Fisherfolk with 2 strong blocks | damage 3-7; crit 5%; stress 2; disease 50%
+dd2 Cabin Boy / Room to grow passive: with one free rank it becomes a Bosun, Fish Monger, Captain or Wharf Rat; with two (a body counts as free) it may become a Docker
+dd2 Cabin Boy / Newborn Mutation passive: what it becomes hits harder, is faster and may block when hit, for the whole fight | damage +25%; speed +2; block 33%
+
