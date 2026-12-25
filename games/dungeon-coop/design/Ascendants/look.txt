@@ -710,3 +710,21 @@ br Kvarotz Mekhrub / Necrotic Hack 123>e123: hit; the target takes more stress |
 br Kvarotz Mekhrub / Clumsy Hack 4>e12: hit; moves the user forward 1 | damage 4-8; hit chance 63%; crit 0%
 br Kvarotz Mekhrub / Eternal Vigil 123>e1234: the target avoids hits less and acts later; only in the preparation round | hit chance 105%; dodge of the target -7; speed -2
 
+$ show dd:Occultist
+dd Occultist character: Weakens and marks enemies, pulls them forward or stuns, and heals by a wildly uncertain amount. | life 19; speed 6; damage 4-7; dodge 10; armour 0; critical 6%; resist stun 20, poison 30, bleeding 40, weakening 60, moving 20, disease 40
+dd Occultist / Sacrifical Stab 123>e123: Hits; stronger hit on tentacled horrors (Eldritch) | damage +0%; aim 80; critical 9%; +15% damage vs Eldritch
+dd Occultist / Abyssal Artillery 34>e34*: Hits all in ranks 3 and 4; stronger hit on tentacled horrors (Eldritch) | damage -33%; aim 85; critical 0%; +15% damage vs Eldritch
+dd Occultist / Weakening Curse 1234>e1234: Weak hit, makes the target hit weaker and lose armour | damage -75%; aim 95; critical 5%; -10% damage (100%); -10% armour (100%); (3 rounds)
+dd Occultist / Wyrd Reconstruction 1234>a1234: Heals a friend by a wildly uncertain amount, from nothing to very much; may make the friend bleed | heal 0-13; bleed (60%); 1 a round for 3 rounds
+dd Occultist / Vulnerability Hex 1234>e1234: Weak hit, marks the target, makes it dodge less | damage -90%; aim 95; critical 5%; mark Target (3 rounds); -15 dodge (100%, 3 rounds)
+dd Occultist / Hands from the Abyss 12>e123: Weak hit, stuns the target (loses its next turn); lowers the light | damage -50%; aim 90; critical 9%; light -5; stun (110%)
+dd Occultist / Daemon's Pull 234>e34: Weak hit, pulls the target forward 2, clears all bodies | damage -50%; aim 90; critical 5%; pull 2 (100%)
+dd Occultist / Encourage ->a1234: At camp: calms a friend | costs 2 rest points; fear -15
+dd Occultist / Wound Care ->a1234: At camp: heals a friend, cures poison and bleeding | costs 2 rest points; heal 15%
+dd Occultist / Pep Talk ->a1234: At camp: makes a friend harder to frighten | costs 2 rest points; fear taken -15%, 4 battles
+dd Occultist / Abandon Hope ->a1234+self*: At camp: calms the user, frightens all friends | costs 1 rest points; user fear -25; friends +10 or +5
+dd Occultist / Dark Ritual ->a1234+self: At camp: heals a friend a lot and takes away the weakness left by death's door; frightens the user, puts out the light | costs 4 rest points; heal 50%; user fear +15; light -100
+dd Occultist / Dark Strength ->a1234+self: At camp: makes a friend hit harder, frightens the user | costs 2 rest points; damage +20%, 4 battles; user fear +15
+dd Occultist / Unspeakable Commune ->a1234*: At camp: no ambush can come this night; frightens all friends | costs 3 rest points; fear +7
+dd Occultist / Critical hit bonus passive: After an own critical hit: heals friends better | +25% healing given; 2 rounds
+
