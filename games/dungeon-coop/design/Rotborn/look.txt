@@ -770,3 +770,9 @@ br Cactonid Arcanoid / Spit Splash 12>e1234: hit on two; blights; may give a dis
 br Cactonid Arcanoid / Salivation 1234>self: hits back when hit; for a time hits back whenever it is hit and heals by it; in the preparation round, and when under 80% life | 4 rounds; its hit back: damage 3-7, hit chance 90%, heals it 5; cooldown 3
 br Cactonid Arcanoid / Lungebox 34>e12: hit; moves the user forward 1 | damage 3-7; hit chance 75%; crit 2%
 
+$ show 'dd2:Whipper (Ignited)'
+dd2 Whipper (Ignited) character: burning Whipper: its hits set heroes on fire | life 20; speed 4; size 1; resist bleed 20%, blight 20%, burn 75%, stun 20%, move 20%, debuff 20%
+dd2 Whipper (Ignited) / Infernal Taskmaster 123>e1234*: very weak hit on all; fire; may cause stress; they resist fire less | damage 1-2; crit 5%; burn 2; stress 1 (50%); burn resistance -25%
+dd2 Whipper (Ignited) / Whip Crack 12>e123: hit; fire; the target acts later; set up for combo if Her Ladyship is there | damage 3-7; crit 10%; burn 2
+dd2 Whipper (Ignited) / Whip Trip 1234>e234: weak hit; fire; pulls the target forward 1 and it cannot change rank | damage 2-3; crit 5%; pull 1; burn 2
+
