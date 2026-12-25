@@ -697,3 +697,30 @@ dd Runaway / Play with Fire ->a1234: At camp: a friend's attacks also burn, but 
 dd Runaway / Pick Pocket ->self: At camp: finds a Skeleton Key | costs 1 rest points; 3 uses
 dd Runaway / Critical hit bonus passive: After an own critical hit: acts sooner | +2 speed; 2 rounds
 
+$ show dd2:Man-at-Arms
+dd2 Man-at-Arms character: front protector: guards friends, gathers block, hits back when hit, gives orders that strengthen the party | life 42; speed 2; resist bleed 30%, blight 30%, burn 30%, disease 30%, stun 30%, move 30%, debuff 20%, deathblow 60%
+dd2 Man-at-Arms / Crush 12>e123: hit; heals the user when the target is marked | damage 4-6; crit 5%; heal 10% on marked
+dd2 Man-at-Arms / Rampart 123>e12: hit, moves the user forward 1, pushes the target back 1, it acts later. Better: a marked target is stunned | damage 3-5; crit 5%
+dd2 Man-at-Arms / Defender 1234>a1234+self: guards a friend (takes its hits), user gains block. Better: guards longer, stronger block | guard 2; block 2; cooldown 1
+dd2 Man-at-Arms / Bolster 1234>a1234+self: calms a stressed friend and the user, user gains block | stress -1 if stress 5 or more; block 1; cooldown 1
+dd2 Man-at-Arms / Hold the Line 234>e12: hit, moves the user forward 3, gains block, cannot be moved. Better: a marked target is stunned | damage 3-6; crit 10%; block 1
+dd2 Man-at-Arms / Bellow 1234>e1234*: all enemies stop hitting back and are slower. Better: also lose their coming critical hits | speed -2 for 3 turns; crit 5%; cooldown 1
+dd2 Man-at-Arms / Retribution 1234>self: user must be hit and hits back when hit | riposte 2; taunt 2; cooldown 2
+dd2 Man-at-Arms / Command 1234>a1234: friend is no longer blind and hits harder | strength 1; cooldown 1
+dd2 Man-at-Arms / Stand Fast 12>self: user gains much block, must be hit, gains more block each turn | block 2; taunt 2; block each turn for 3 turns; cooldown 3
+dd2 Man-at-Arms / Courageous Abandon 1>e12: only with block: strong hit that ignores block, spends all own block, double damage with 2 block; then user takes more, gains no block | damage 6-8; crit 10%; +100% with 2 block; no block 2 turns
+dd2 Man-at-Arms / Strategic Withdrawal 12>e12: hit, marks the target, moves the user back 1. Better: acts sooner, gains block, heals when dying | damage 3-6; crit 5%; cooldown 1
+dd2 Man-at-Arms / Riposte Attack 1234>e1234: the hit back when hit while holding riposte | damage 3-5; crit 5%
+dd2 Man-at-Arms / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship; target may act later | damage 3-6; crit 5%; late 33%
+dd2 Man-at-Arms / Crush (Sergeant) 234>e12: hit; if the target is marked all friends ahead heal a little. Better: user cannot be moved | damage 4-6; crit 5%; heal 2
+dd2 Man-at-Arms / Rampart (Bulwark) 123>e12: hit, moves the user forward 1, pushes the target back 1; with 2 block holds the target in place | damage 3-5; crit 5%
+dd2 Man-at-Arms / Hold the Line (Bulwark) 234>e12: hit, moves the user forward 3, gains block; with 2 block stuns the target | damage 3-6; crit 10%; block 1
+dd2 Man-at-Arms / Bellow (Sergeant) 234>a123*: all friends ahead are faster. Better: also lose one bad state | speed +3 for 3 turns; cooldown 2
+dd2 Man-at-Arms / Bellow (Bulwark) 1234>e1234*: all enemies lose strength and stop hitting back. Better: also their coming critical hits | cooldown 1
+dd2 Man-at-Arms / Bellow (Vanguard) 1234>self: user takes stress and gains 2 layers of each path strength and weakness. Better: at full, ignores the weaknesses for a while | stress +2; cooldown 1
+dd2 Man-at-Arms / Retribution (Sergeant) 234>a123*: hurt friends ahead hit harder. Better: nearly dead ones land a critical hit | if life below 75%; cooldown 2
+dd2 Man-at-Arms / Command (Sergeant) 1234>a1234: friend's next hit marks whoever it hits. Better: friend acts sooner | cooldown 1
+dd2 Man-at-Arms / Stand Fast (Sergeant) 1234>a1234: friend resists bleed, blight, burn and being moved more | resistance +30%; move +35%; 3 turns; cooldown 2
+dd2 Man-at-Arms / Stand Fast (Bulwark) 1234>self: user gains much block and more block each turn. Better: stronger block, no longer marked | block 2; block each turn for 3 turns; cooldown 2
+(32 in all, games dd2: name one, as dd2:Man-at-Arms)
+
