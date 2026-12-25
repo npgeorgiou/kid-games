@@ -654,3 +654,23 @@ dd Baron / The Thirst 1234>e1234: Hits; heals the user a lot, moves the user for
 dd Baron / Forced Enthusiasm 1234>a1234: Makes a friend hit harder, act sooner and land more critical hits | +10% damage, +4 speed, +3% critical
 dd Baron / Guests of Honor 1234>a1234: If no egg was broken this round, opens all eggs and lets out every enemy inside; ranks are mixed up
 
+$ show dd:Duelist
+dd Duelist character: Dances between ranks in two stances, draws attacks and hits back, then finishes stunned or marked enemies. | life 21; speed 6; damage 5-7; dodge 5; armour 0; critical 5%; resist stun 30, poison 30, bleeding 30, weakening 40, moving 30, disease 30
+dd Duelist / Anticipation 1234>self: Defending stance: takes the attacking stance at no cost of a turn; hits back when hit, critical hits come more often | Activates hit back (2 rounds) Change to mode: Aggressive; +3% critical while hit back active (4 rounds)
+dd Duelist / Touché 1234>e12: Defending stance: hits, moves the user back 1; the user dodges the next attack much more easily | damage +0%; aim 90; critical 1%; back 1; +40 dodge until next Dodge (4 rounds)
+dd Duelist / Feint 123>e12: Defending stance: weak hit, makes the target lose armour, a marked one aims worse; marks the user, who hits back harder | damage -50%; aim 95; critical 8%; -10 aim vs marked (110%); -20% armour (110%); mark Self (2 rounds); hit back: +25% damage (4 rounds)
+dd Duelist / Disengage 12>e12: Defending stance: weak hit, moves the user back 3; the user acts sooner, aims better, may attack from and at any rank, dodges more in rank 4 | damage -50%; aim 95; critical -1%; back 3; +6 speed (4 rounds); +10 aim (4 rounds); Attacks usable in any position / Attacks can target any position (2 rounds); +30 dodge if in rank 4 (3 rounds)
+dd Duelist / Anticipation 1234>self: Attacking stance: takes the defending stance at no cost of a turn; hits back when hit, dodges more meanwhile | Activates hit back (2 rounds) Change to mode: Defensive; +3 dodge while hit back active (4 rounds)
+dd Duelist / Flèche 234>e123: Attacking stance: strong hit, moves the user forward 2; marks the user | damage +25%; aim 90; critical 9%; forward 2; mark Self (2 rounds)
+dd Duelist / Coup de Grâce 1234>e1234: Attacking stance: weak hit that goes through armour, sure critical on a stunned enemy; a kill gives another turn | damage -60%; aim 95; critical 7%; +100% critical vs Stunned; On Kill: +1 Actions
+dd Duelist / The Boot 123>e12: Attacking stance: hits, stuns the target (loses its next turn), pushes it back 1; moves the user forward 1 | damage -40%; aim 95; critical 1%; stun (100%); push 1 (110%); forward 1
+dd Duelist / Encourage ->a1234: At camp: calms a friend | costs 2 rest points; fear -15
+dd Duelist / Wound Care ->a1234: At camp: heals a friend, cures poison and bleeding | costs 2 rest points; heal 15%
+dd Duelist / Pep Talk ->a1234: At camp: makes a friend harder to frighten | costs 2 rest points; fear taken -15%, 4 battles
+dd Duelist / Meditation ->self: At camp: the user aims better and dodges more while hitting back is on | costs 3 rest points; aim +15; dodge +15; 4 battles
+dd Duelist / Preparation ->self: At camp: the user hits harder, dodges more and acts sooner in the first round of a battle | costs 3 rest points; damage +25%; dodge +20; speed +2; 4 battles
+dd Duelist / Ruthless Instruction ->a1234: At camp: makes a friend land more critical hits and act sooner, but frightens the friend | costs 2 rest points; critical +7%; speed +2, 4 battles; fear +10, 50%: +5 more
+dd Duelist / Again! ->a1234: At camp: a friend may use the camp abilities already used once more; frightens the friend | costs 1 rest points; fear +15
+dd Duelist / Ready to hit back passive: Starts each battle hitting back when hit, at first weakly; keeps the last stance between battles | 2 rounds; damage of hitting back -50% in round 1
+dd Duelist / Critical hit bonus passive: After an own critical hit: dodges more | +10 dodge; 2 rounds
+
