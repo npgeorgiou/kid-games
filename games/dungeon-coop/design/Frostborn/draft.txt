@@ -1,34 +1,68 @@
-hero H: life 28, alert 4
-  A: 1 > foe 12: hit 6, late 2, root 2
-    from: dd2 Leper / Bash
-    card: Pummel (sts1)
-    left out: mark = he has nothing that hits a marked one harder
-  B: 12 > foe 12 all: hit 3, late 2
+hero H: life 29, alert 4
+  A: 1 > foe 12: hit 7
+    from: dd Hellion / Wicked Hack
+    card: Legion Saboteur (runeterra)
+    for: falls with all that H.C has gathered
+  B: 12 > foe 12 all: hit 2, late 2
     from: ir Unfrozen / Ice Wave
-    card: Carnage (sts1)
-  C: 12 > friend 12: heal 11, me heal 6, me late 2
-    from: br Flagellant / Redeem
-    card: Impervious (sts1)
-enemy E1: stunner, life 10, alert 9
-  A: 123 > foe 12: stun
-    from: br Troglodyte Hunting Pack / Bash 'em
-    card: Beam Shock (duelyst)
-enemy E2: cleaver, life 12, alert 2
-  A: 12 > foes: hit 2, soft 1 2, late 1
-    from: br Wildlander Hecatomb / Wrath of the Doomed
-    card: Crystalline Seeds (monster_train)
-enemy E3: frost caller, life 8, alert 11
-  A: 123 > foe 12: late 2, soft 2 2
-    from: br Kvarotz Mekhrub / Eternal Vigil
-    card: Catalyst+ (sts1)
-enemy E4: rusher, life 14, alert 7
-  A: 234 > foes: me forward 1, hit 2, weak 2 1, late 1
-    from: br Wildlander Hellion / Wreck
-    card: Spike of the Stygian (monster_train)
-enemy E5: prince, life 11, alert 6
-  A: 234 > foe 12: pierce 3, root 2, late 2
-    from: ir Taskmaster / Ability 3
-    card: Ki Beholder (duelyst)
-  B: 12 > foe 12: hit 4
-    from: dd2 Bishop / Strike
-    card: Katara (duelyst)
+    card: Jhin (runeterra)
+    for: slows both so that H.A falls in time
+  C: 12 > me: next 4, soon 1
+    from: br Wildlander Ripperkin / Feed the Beast
+    card: Jinx (runeterra)
+    for: keeps him up and makes H.A harder
+enemy E1: stunner, life 13, alert 9
+  A: 123 > foe 12: stun, hit 1, me next 1
+    from: br Wildlander Powderclaw / Incoming!
+    card: Wallop (runeterra)
+    for: stuns so that E2 has the time to lift the axe
+    as one: in one move he is dazed, the blow lands and the striker winds up again
+  B: 234 > foe 12: hit 2, me forward 1, me pay 1
+    from: dd2 Duelist / Flèche
+    card: Drop the Bomb (runeterra)
+    for: comes to where E1.A works
+    as one: in one move the blow lands, the striker presses on and it costs him blood
+enemy E2: cleaver, life 12, alert 3
+  A: 123 > foe 12: hit 3 marked 8, me forward 1
+    from: br Stray Hyena / Eviscerate the Marked
+    card: Garudan, Heart of the Mountain (faeria)
+    for: the axe for whoever E5.A has called out
+  B: 1234 > me: next 5, forward 1, strong 1 2
+    from: ir Headsman / Measure the Strength
+    card: Triton Banquet (faeria)
+    for: lifts the axe for E2.A
+    as one: in one move the next blow is prepared, he steps up and the arm grows strong
+enemy E3: caster, life 8, alert 11
+  A: 1234 > foes: burn 1 3
+    from: dd Gestating Heart / Dispersion
+    card: Poisoned Stab (sts1)
+    for: the frost that E4.B breaks
+  B: 1234 > foe 12: mark 2, soft 2 2, burn 1 2
+    from: br Steelpath Matron / Hyena Food
+    card: Deadly Poison (sts1)
+    for: shows E2 and E5 whom to strike
+    as one: in one move he is marked, the guard is broken and the wound festers
+enemy E4: rusher, life 16, alert 7
+  A: 34 > foe 12: pierce 4, me forward 1
+    from: br Wildlander Hecatomb / Horn Ram
+    card: Siege Ladder (gwent)
+    for: runs to where E4.B works
+  B: 123 > foe 1: burst, hit 3
+    from: lok Flame Eater / Spontaneous Combustion
+    card: Bloody Baron (gwent)
+    for: breaks all the frost of E3.A at once
+enemy E5: prince, life 13, alert 6
+  A: 34 > foe 12: mark 2, weak 1 2
+    from: br Wildlander Painwarden / Tainting Curse
+    card: Peter Saar Gwynleve (gwent)
+    for: calls out one for the axe of E2.A
+  B: 123 > foe 12: hit 1 marked 6, burn 1 2, me forward 1
+    from: br Wildlander Steelhound / Eviscerate the Marked
+    card: Alba Pikeman (gwent)
+    for: strikes whoever E3.B has shown
+    as one: in one move the blow lands, the wound festers and the striker presses on
+group: E5 E2 E3 E5
+group: E2 E3 E3 E2
+group: E4 E5 E3 E3
+group: E4 E4 E2 E3
+group: E5 E1 E1 E1
