@@ -874,3 +874,9 @@ lok Nagual / first attack 123>e123*: hit on all that brings the sun blessing | s
 lok Nagual / second attack 123>e3: strong hit on the back one
 lok Nagual / passive passive: ?
 
+$ show 'br:Carrion Hive'
+br Carrion Hive character: nest that marks, cures and calls bees | life 92; speed 2; dodge 7; armour 25%; size 2
+br Carrion Hive / Lethal Injection 123>e123: hit; marks; a marked target takes more damage | damage 7-15; hit chance 83%; crit 8%; mark 110%; damage taken +20% while marked
+br Carrion Hive / Swarming Sortie 123>self: calls a helper into a free rank; calls bees when no other bee is there
+br Carrion Hive / Vivifying Pheromones 123>a1234*: cures everything; friends hit harder and avoid hits better | damage +15%; dodge +5
+
