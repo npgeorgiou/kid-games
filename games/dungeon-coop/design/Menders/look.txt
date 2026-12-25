@@ -633,3 +633,9 @@ dd2 Duelist / Coup de Grâce (Instructrice) 34>e234: hit from the back, harder t
 dd2 Duelist / Coup de Grâce (Antagoniste) 1234>e234: only aggressive: weak hit, target hits softer and takes more, ends the stance. Better: defensive: stuns | damage 1-2; crit 5%; weak 2; vulnerable 2; cooldown 2
 (31 in all, games dd2: name one, as dd2:Duelist)
 
+$ show 'dd2:Pillager Hatchetman'
+dd2 Pillager Hatchetman character: common front fighter: opens a wound, then finishes it | life 18; speed 2; size 1; resist bleed 30%, blight 10%, burn 20%, stun 20%, move 20%, debuff 10%
+dd2 Pillager Hatchetman / Low Blow 123>e12: weak hit; bleeding; may set the target up for a finishing blow (combo) | damage 2-4; crit 10%; bleed 3; combo 50%
+dd2 Pillager Hatchetman / Finishing Blow 12>e12: only on a target set up by combo: twice the damage; stress; uses the combo up | damage 3-5, +100%; crit 10%; stress 1
+dd2 Pillager Hatchetman / Wild Swing 4>e12: weak hit when at the back; moves the user forward 2 | damage 2-3; crit 5%; forward 2
+
