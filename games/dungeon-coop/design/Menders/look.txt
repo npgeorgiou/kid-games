@@ -639,3 +639,9 @@ dd2 Pillager Hatchetman / Low Blow 123>e12: weak hit; bleeding; may set the targ
 dd2 Pillager Hatchetman / Finishing Blow 12>e12: only on a target set up by combo: twice the damage; stress; uses the combo up | damage 3-5, +100%; crit 10%; stress 1
 dd2 Pillager Hatchetman / Wild Swing 4>e12: weak hit when at the back; moves the user forward 2 | damage 2-3; crit 5%; forward 2
 
+$ show dd2:Spearman
+dd2 Spearman character: road soldier: stabs everyone who was set up by a friend | life 25; speed 4; size 1; resist bleed 50%, blight 40%, burn 10%, stun 10%, move 20%, debuff 30%
+dd2 Spearman / Jab 1234>e12: hit; against heroes set up by combo it ignores block and hits all such heroes at once | damage 4-6; crit 10%, +10% on combo
+dd2 Spearman / Spear Toss 34>e12: hit; the target hits softer; stress; may set the target up (combo) | damage 6; crit 10%; 1 weak; combo 33%; stress 1; cooldown 2
+dd2 Spearman / Out of line passive: when it is moved it loses the guard its friends give it
+
