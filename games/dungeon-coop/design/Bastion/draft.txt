@@ -21,7 +21,7 @@ enemy E1: wall, life 15, alert 10
   B: 34 > foe 12: hit 2, me forward 1, weak 1 2
     from: dd2 Patient / Sterile Morsel
     card: Garudan, Heart of the Mountain (faeria)
-    left out: bleed = another of its family does that; here it would be one thing too many
+    left out: bleed = the move stays simple without it
     for: comes to where E1.A works
     as one: in one move the blow lands, the striker presses on and the arm grows heavy
 enemy E2: hedge, life 11, alert 7
