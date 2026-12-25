@@ -22,7 +22,7 @@ enemy E1: stunner, life 14, alert 9
   B: 34 > foe 12: hit 2, me forward 1, me heal 2
     from: br Cactonid Savage Duplicant / The Hunger
     card: Braum (runeterra)
-    left out: drain = another of its family does that; here it would be one thing too many
+    left out: drain = the move stays simple without it
     for: comes to where E1.A works
     as one: in one move the blow lands, the striker presses on and the striker is fed
 enemy E2: charger, life 11, alert 7
@@ -39,7 +39,7 @@ enemy E3: watcher, life 12, alert 12
   A: 34 > me: watch 3 3, back 1, ward 1
     from: ir Bride of Iratus / Overwatch
     card: Ghost Dragon (faeria)
-    left out: ignore_defence = another of its family does that; here it would be one thing too many
+    left out: ignore_defence = the move stays simple without it
     for: hits whoever E1.A or E5.B moves
     as one: in one move he watches every step, he draws back and the next blow will miss
   B: 1234 > foe 2: pull 1
