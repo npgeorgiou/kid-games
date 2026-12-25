@@ -1,0 +1,67 @@
+hero H: life 20, alert 13
+  A: 12 > foe 1234: hit 4
+    from: wa Volunteer / Explosive Projectile
+    card: Bruxa (gwent)
+    for: keeps them busy from afar until H.C has chosen
+  B: 12 > foe 12: hit 3 marked 9, push 1
+    from: dd2 Seething Sigh / Dying Light
+    card: Drowner (gwent)
+    for: the pin for whoever H.C has chosen
+  C: 12 > foe 1234: mark 2, soft 2 3, push 1
+    from: br Judicator / Indictment Brand
+    card: Miruna (gwent)
+    for: chooses the enemy for H.B
+    as one: in one move he is marked, the guard is broken and he is thrown back
+enemy E1: leader, life 15, alert 11
+  A: 1234 > friends: soon 1, hard 1 2
+    from: br Levantine Commander / Formations!
+    card: Primordial D'ao (gwent)
+    for: sends E3 and E5 in first
+  B: 123 > foe 12: mark 2, hit 2, push 1
+    from: dd2 Duelist / The Boot
+    card: Rock Barrage (gwent)
+    for: points at the hero for E5.A
+    as one: in one move he is marked, the blow lands and he is thrown back
+enemy E2: flatterer, life 9, alert 13
+  A: 34 > foe 12: mark 2, soft 1 2
+    from: br Wildlander Harrier / Spot Prey
+    card: Shakedown (runeterra)
+    for: chooses the hero for E3.B and E5.A
+  B: 12 > foe 12: hit 2, strip
+    from: ce Strongman / Spinebreaker
+    card: Hush (runeterra)
+    for: takes the shield from the one E5 will rob
+enemy E3: sneaker, life 9, alert 13
+  A: 1234 > me: next 3, hard 3 2
+    from: br Wildlander Reaver / Fury of the Old Ones
+    card: Donimir of Troy (gwent)
+    for: slips away for a harder E3.B
+  B: 1234 > foe 12: hit 2 marked 6, burn 1 2
+    from: br Steelpath Matron / Dissever
+    card: Bloody Baron (gwent)
+    for: jumps on whoever E2.A has chosen
+enemy E4: fool, life 15, alert 8
+  A: 1234 > foe 12: hit 3, me answer 2 2
+    from: dd2 Exemplar / Riposte
+    card: Bronze Scales (sts1)
+    for: gets in the way before E2
+  B: 34 > foe 12: push 1, weak 3 3
+    from: wa Helena / Fake Transmission
+    card: Preserved Insect (sts1)
+    for: stumbles into the one E2.A has chosen and makes him harmless
+enemy E5: robber, life 12, alert 3
+  A: 1234 > foe 12: hit 2 marked 6, steal, push 1
+    from: dd2 Black Phillip / King of All
+    card: Sweers (gwent)
+    for: robs whoever E1.B has pointed at
+    as one: in one move the blow lands, his protection is taken and he is thrown back
+  B: 34 > foe 12: hit 3, me forward 1, soft 3 3
+    from: br Wildlander Corvid / Unkind Talon
+    card: Tourney Joust (gwent)
+    for: comes to where E5.A works
+    as one: in one move the blow lands, the striker presses on and the guard is broken
+group: E4 E5 E3 E2
+group: E1 E5 E2 E5
+group: E4 E4 E3 E2
+group: E5 E3 E3 E2
+group: E1 E5 E1 E4
