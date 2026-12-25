@@ -971,3 +971,9 @@ dd2 Tribecaller / Wrack and Ruin 12>e1234: only when berserk: strong hit on 2 ra
 dd2 Tribecaller / Violent Skies 34>e34*: only when berserk: hits both back heroes; very heavy poison; stress | damage 4-8; crit 5%; blight 6; stress 1
 dd2 Tribecaller / Anger passive: grows angrier when a friend next to it is hit | 33%
 
+$ show dd2:Woodsman
+dd2 Woodsman character: big axeman: very hard blow, guards a friend | life 42; speed 1; size 2; death armour 2; resist bleed 20%, blight 20%, burn 10%, stun 30%, move 40%, debuff 20%
+dd2 Woodsman / Fell the Tree 12>e12: very strong hit; may give a disease | damage 10-14; crit 10%; disease 3%; cooldown 1
+dd2 Woodsman / Carve The Toy 1234>e12: hit; bleeding; stress; moves the user forward 1 | damage 4-8; crit 10%; bleed 3; stress 1; forward 1
+dd2 Woodsman / Protect the Child 1234>a1234: guards a friend twice; blocks once; moves the user forward 1 | 2 guards; 1 block; forward 1; cooldown 1
+
