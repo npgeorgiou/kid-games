@@ -1193,3 +1193,12 @@ br Cactonid Hominid Duplicant / Battle Regrowth 34>a1234: heals; heals over seve
 br Cactonid Hominid Duplicant / Filth Powder 34>e1234: hit; makes hidden ones visible; frightens; the target resists blight less | damage 3-5; hit chance 95%; crit 4%; stress +13; blight resistance -10%, chance 110%
 br Cactonid Hominid Duplicant / Back Lash 12>e12: hit; moves the user back 1 | damage 3-6; hit chance 67.5%; crit 2%
 
+$ show 'br:Levantine Grunt'
+br Levantine Grunt character: plain foot soldier; walks to the front, guards friends | life 33; speed 5; dodge 6; armour 10%
+br Levantine Grunt / Trained Slash 123>e123: hit | damage 7-15; hit chance 85%; crit 6%
+br Levantine Grunt / Blind Slash 123>e123: hit; reaches hidden ones; only when all heroes hide | damage 6-12; hit chance 75%; crit 4%
+br Levantine Grunt / Repositioning Swing 4>e12: hit; moves the user forward 1 | damage 4-8; hit chance 51%; crit 0%
+br Levantine Grunt / Solid Advance 34>self: moves the user forward 2; makes hits on the user smaller; in the preparation round | armour +10%
+br Levantine Grunt / Sworn Duty 12>a1234: guards a friend (takes its hits); the user takes smaller hits; in the preparation round | armour +20%
+br Levantine Grunt / Regroup! ?>?: ?
+
