@@ -738,3 +738,66 @@ $ find thorns guard --kind ability --side enemy --more
 thorns + guard: 1
   br Cactonid Hemophyll / Wall of Spines 12>a1234: guard thorns
 
+$ find bleed hit --kind ability --side enemy --more
+bleed + hit: 158, 60 shown
+  br Levantine Pursuer / Airborne Assault 34>e1234: hit uses_mark bleed
+  dd Ancestor (Second Form) / Refashion Them 1234>e1234: hit strong_hit many shuffle bleed fear
+  dd2 Arbalist / Serrated Bolt 23>e123: hit bleed
+  lok Harpooner / ? ?>e?: hit bleed
+  wa Gestapo Officer / Lacerating Shot 234>e1234: hit bleed
+  br Levantine Janissary / Duelist's Surge 34>e1234: hit bleed step_forward
+  dd Ancestor (Second Form) / Unmake Them All 1234>e1234*: hit many shuffle bleed fear
+  dd2 Arbalist / Serrated Bolt (Order) 23>e1234*: hit many bleed ally_condition
+  lok Knight / ? 123>e1: hit bleed
+  wa Dirlewanger Soldier / Scourge 12>e12: hit many bleed
+  br Troglodyte Hunter / Gash The Amber 12>e123: hit uses_mark bleed
+  dd Ascended Brawler / Rend for the New God 12>e12: hit strong_hit step_forward bleed uses_mark fear
+  dd2 Dreaming General / Waking Dead 1234>e1234*: hit strong_hit many bleed fear uses_mark windup ignore_defence
+  wa Marksman / Shredder Shot 234>e234: hit bleed
+  br Troglodyte Killerbite / Gouge 'em 23>e12: hit bleed step_forward
+  dd Baron / Necessary Discipline 1234>e234: hit pull step_back bleed fear
+  dd2 Knight / Biting Blade 12>e12: hit strong_hit bleed
+  wa Dog / Gnaw 123>e123: hit bleed push ignore_defence
+  br Troglodyte Killerbite / Butcher 'em 12>e12: hit uses_mark bleed step_back
+  dd Brigand Bloodletter / Rain of Whips 12>e1234*: hit many bleed fear
+  dd2 Knight / Riposte Attack 1234>e1234: hit riposte bleed
+  wa Dog Handler / Gnaw 123>e123: hit bleed push ignore_defence
+  br Troglodyte Lurker / Carve 'em 12>e123: hit uses_mark bleed
+  dd Brigand Bloodletter / Punishment 1234>e1234: hit bleed fear
+  dd2 Knight / Flashing Blade 1234>e12*: hit many bleed ally_condition
+  wa Feldgendarm / Disperse 12>e12: hit many bleed
+  br Aberrant Prodigy / Malformed Rage 1234>e123: hit bleed fear self_harm
+  dd Brigand Cutthroat / Shank 123>e1234: hit bleed
+  dd2 Fallen Templar / Biting Blade 12>e12: hit strong_hit bleed
+  wa PaK 38 / Shrapnel Shot 1234>e1234: hit many bleed windup cooldown
+  br Wildlander Corvid / Arsenal Flurry 12>e1234: hit many bleed
+  dd Brigand Raider / Shank 123>e1234: hit strong_hit bleed mark
+  dd2 Fallen Templar / Flashing Blade 1234>e12*: hit many bleed ally_condition
+  wa MG Team / Carnage 1234>e234: hit many bleed
+  br Wildlander Grinhound / Eviscerate the Marked 123>e1234: hit uses_mark bleed step_forward
+  dd Chevalier / Subterranean Skewer 1234>e1234: hit step_back bleed vulnerable
+  dd2 Bullseye Barrett / Serrated Bolt 23>e123: hit bleed uses_mark
+  br Wildlander Hellion / Thrashing Blade 12>e12: hit bleed
+  dd Countess / Indecent Proposal 1234>e1234*: hit many bleed
+  dd2 Bullseye Barrett / Serrated Bolt (Order) 23>e1234*: hit many bleed ally_condition
+  br Wildlander Powderclaw / Bestial Slash 12>e12*: hit many bleed vulnerable
+  dd Crocodilian / Teeth Rake 123>e234: hit pull bleed fear
+  dd2 Carrion Eater / Munch 1234>e123: hit bleed disease
+  br Wildlander Raptor / Hemorrhaging Strike 23>e12: hit bleed
+  dd Cultist Brawler / Rend for the Old Gods 12>e12: hit step_forward bleed fear
+  dd2 Carrion Devourer / Munch 1234>e123: hit bleed disease
+  br Wildlander Steelhound / Eviscerate the Marked 123>e1234: hit uses_mark bleed step_forward
+  dd Cultist Priest / The Finger 1234>e1234: hit strong_hit bleed uses_mark fear
+  dd2 Carrion Devourer / Pulverize 12>e12: hit weaken vulnerable bleed blight cooldown
+  br Steelpath Matron / Dissever 1234>e123: hit bleed uses_mark
+  dd Deep Stinger / Salty Gouge 1234>e1234: hit bleed vulnerable disease
+  dd2 Gander / Jaws of the Battalion 1234>e12: hit strong_hit bleed block disease
+  br Steelpath Matron / Maelstrom 1234>e123*: hit many bleed stance cooldown
+  dd Drowned Crew / Boarding Clutch 1234>e1234: hit strong_hit bleed
+  dd2 Gander / Flanking Harry 34>e1234*: hit many bleed
+  br Warhawk Matron / Salvo of Steel 234>e123*: hit many ignore_defence bleed reveal
+  dd Esquire / Skewering Repartee 34>e1234*: hit strong_hit many step_forward bleed riposte
+  dd2 Evangelist / Blood Commune 12>e12: hit bleed fear
+  br The Flayed / Face Breaker 1>e123: hit bleed cooldown
+  dd Esquire / Needling Execration 123>e123: hit step_forward bleed mark fear
+
