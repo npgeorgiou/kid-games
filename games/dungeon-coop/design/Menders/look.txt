@@ -588,3 +588,12 @@ br Legion Punisher / Penance 12>e12: hit; harder on an expiated one; bleeds; the
 br Legion Punisher / Thrash 34>e12: hit; moves the user forward 1 | damage 5-11; hit chance 85%; crit 6%
 br Legion Punisher / Sanctification 12>a1234: heals; cures bleed | heals 17-30
 
+$ show 'br:Mendicant Friar'
+br Mendicant Friar character: healer in the back; his rebuke frightens and brands from any rank | life 26; speed 7; dodge 12; armour 0
+br Mendicant Friar / Rebuke the Rotten 1234>e1234: hit; makes the target expiated: its next attacks heal its foes and hurt it; frightens; moves the user back 1 | damage 5-11; hit chance 88%; crit 8%; stress +10
+br Mendicant Friar / Soothe the Stoic 34>a1234: heals over several rounds | heals 9 a round for 4 rounds
+br Mendicant Friar / Mend the Masses 34>a1234: heals | heals 25%
+br Mendicant Friar / Flee to the Masses 12>self: moves the user back 3
+br Mendicant Friar / Cleanse the Cursed ?>?: ?
+br Mendicant Friar / No Salvation! ?>?: ?
+
