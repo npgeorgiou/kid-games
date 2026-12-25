@@ -505,3 +505,30 @@ br Wildlander Reaver / Flying Guillotine 34>e34: hit; harder on a marked one; pi
 br Wildlander Reaver / Fury of the Old Ones 1234>self: the user hits harder and takes smaller hits; in the preparation round | damage +20%; armour +20% for 4 rounds; cooldown 3
 br Wildlander Reaver / Scrambling Swing ?>?: ?
 
+$ show dd2:Duelist
+dd2 Duelist character: nimble fighter with two stances: most abilities change with the stance she is in; steps back and forth, dodges and hits back | life 28; speed 6; resist bleed 30%, blight 30%, burn 30%, disease 30%, stun 10%, move 40%, debuff 20%, deathblow 60%
+dd2 Duelist / Touché 1234>e12: strong hit; defensive: moves the user back 1, aggressive: forward 1. Better: without a stance gives one by rank | damage 5-7; crit 5%
+dd2 Duelist / Feint 123>e12: weak hit, turns the stance around, user hits back when hit | damage 2-4; crit 5%; riposte 2
+dd2 Duelist / Disengage 123>e123: hit that is not hit back, moves the user back 1; defensive: pulls 1, user gains dodge; aggressive: pushes 1. Better: moves 2 | damage 3-5; crit 5%
+dd2 Duelist / Flick 12>e12: hit; defensive: ignores dodge; aggressive: ignores block. Better: harder to survive | damage 4-6; crit 10%
+dd2 Duelist / Preparation 1234>self: takes the aggressive stance, next hit harder, acts sooner. Better: defensive: hits back harder; aggressive: a critical | strength 1; cooldown 1
+dd2 Duelist / The Boot 123>e12: only aggressive: hit, pushes the target back 2. Better: pushes 3 and marks | damage 2-5; crit 5%
+dd2 Duelist / Again! 1234>a1234: only aggressive: all abilities of a friend are ready again, ends the stance. Better: either stance | 2 uses; cooldown 5
+dd2 Duelist / Flèche 234>e123: strong hit, moves the user forward 3, takes the aggressive stance, loses dodge; harder if already aggressive | damage 6-8; crit 10%; +30% when aggressive
+dd2 Duelist / Meditation 1234>self: takes the defensive stance, much dodge; if defensive before must be hit, if aggressive hits back | dodge 3; taunt 2 or riposte 2; cooldown 1
+dd2 Duelist / Coup de Grâce 1234>e1234: only defensive: hit that ignores block, harder to survive | damage 4; crit 5%; execution 1; cooldown 1
+dd2 Duelist / Ruthless Instruction 1234>a1234: only defensive: gives a friend dodge. Better: aggressive: friend ignores own blindness for a while | dodge 2; cooldown 1
+dd2 Duelist / Riposte Attack 1234>e1234: the hit back when hit while holding riposte | damage 4-7; crit 5%
+dd2 Duelist / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship | damage 4-7; crit 10%
+dd2 Duelist / Touché (Antagoniste) 123>e123: hit; defensive: target hits softer; aggressive: target takes more | damage 4-5; crit 5%
+dd2 Duelist / Feint (Intrépide) 123>e12: weak hit, turns the stance around, user gains dodge | damage 2-4; crit 5%; dodge 2; cooldown 1
+dd2 Duelist / Disengage (Instructrice) 123>e123: hit that is not hit back, moves the user back 2, turns the stance around, gains dodge | damage 3-5; crit 5%
+dd2 Duelist / Disengage (Antagoniste) 123>e123: hit that is not hit back, moves the user back 1; aggressive: marks; defensive: user gains dodge. Better: defensive blinds a marked target | damage 3-5; crit 5%
+dd2 Duelist / Disengage (Intrépide) 123>e123: hit that is not hit back, moves the user back 1; defensive: hides. Better: aggressive: friend behind guards her | damage 3-5; crit 5%; hide 2; cooldown 1
+dd2 Duelist / Preparation (Intrépide) 1234>self: takes the aggressive stance, next hit harder, acts sooner. Better: defensive: ends bleed, blight, burn; aggressive: a critical | strength 1; cooldown 1
+dd2 Duelist / The Boot (Antagoniste) 123>e12: only defensive: hit, pushes the target back 2, stuns a marked one. Better: aggressive: marks | damage 2-5; crit 5%
+dd2 Duelist / Again! (Instructrice) 34>a1234: only aggressive: friend hits harder the more stressed it is. Better: defensive: friend is stressed but gets another whole turn | +10% damage per stress for 4 turns; stress +3; cooldown 3
+dd2 Duelist / Coup de Grâce (Instructrice) 34>e234: hit from the back, harder to survive. Better: a kill makes her abilities ready again | damage 4-6; crit 15%; execution 1; cooldown 1
+dd2 Duelist / Coup de Grâce (Antagoniste) 1234>e234: only aggressive: weak hit, target hits softer and takes more, ends the stance. Better: defensive: stuns | damage 1-2; crit 5%; weak 2; vulnerable 2; cooldown 2
+(31 in all, games dd2: name one, as dd2:Duelist)
+
