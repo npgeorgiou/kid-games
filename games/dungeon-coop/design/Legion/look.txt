@@ -946,3 +946,30 @@ dd2 Grave Robber / Lunge (Nightsworn) 34>e123: strong hit, moves the user forwar
 dd2 Grave Robber / Pirouette (Nightsworn) 12>e12*: hits all in the first two ranks, moves the user back 3. Better: from hiding ignores block | damage 4-7; crit 10%; cooldown 1
 (31 in all, games dd2: name one, as dd2:Grave Robber)
 
+$ show dd2:Leper
+dd2 Leper character: slow front fighter: the heaviest blows, but they blind him; cares for his own life and calm, collects power for one great hit | life 44; speed 2; resist bleed 10%, blight 10%, burn 20%, disease 30%, stun 40%, move 30%, debuff 20%, deathblow 60%
+dd2 Leper / Chop 12>e12: strong hit, may blind the user; ignores own blindness on a marked target. Better: blinds less often | damage 6-12; crit 5%; own blind 75%
+dd2 Leper / Hew 12>e12*: hits all in the first two ranks, may blind the user; ignores own blindness on marked. Better: blinds less often | damage 4-8; crit 5%; own blind 75%
+dd2 Leper / Break 12>e12: hit that ignores and removes block, may blind the user. Better: target gains no block for 2 rounds | damage 5-9; crit 5%; own blind 75%
+dd2 Leper / Purge 1>e1: hit, pushes the target back 3, clears all bodies | damage 3-7; crit 5%
+dd2 Leper / Bash 12>e12: hit, target cannot move and acts later, user cannot be moved. Better: also marks | damage 3-7; crit 5%
+dd2 Leper / Intimidate 1>e1234: weak hit, target hits softer twice, enemies must hit the user. Better: reveals hidden | damage 2-6; crit 5%; weak 2; taunt 2; cooldown 2
+dd2 Leper / Withstand 1234>self: for the fight: block each turn, resists more, must be hit, but no strength and no critical hits; ends Revenge. Better: free action | block 2; taunt 2; resistance and move +20%; 2 uses; cooldown 2
+dd2 Leper / Revenge 1234>self: for the fight: often gains strength each turn, faster, but no block; ends Withstand. Better: free action | strength 1; 75% each turn; speed +3; 2 uses; cooldown 2
+dd2 Leper / Solemnity 12>self: when badly hurt heals the user; calms it | heal 33% if life below 33%; stress -2; 2 uses
+dd2 Leper / Reflection 12>self: calms the user and removes blindness, softness, taking more and mark. Better: resists more per removed state | stress -1; cooldown 1
+dd2 Leper / Ruin 123>self: collects power each time he is hurt for two turns; then the next hit is stronger for each | +15% damage per layer, up to 10; 2 turns
+dd2 Leper / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship | damage 4-8; crit 5%
+dd2 Leper / Chop (Tempest) 12>e12: strong hit, stronger and costing own life for each bad state on the user; blinds the user | damage 6-12; crit 5%; +10% and 2 own damage per bad state, up to 10
+dd2 Leper / Chop (Monarch) 12>e12: strong hit that grows with his kills, may blind the user | damage 5-9; crit 5%; + his kill bonus; own blind 75%
+dd2 Leper / Purge (Monarch) 1>e1: weak hit that ignores dodge, removes 2 good states, may steal all of them by his kills; clears all bodies | damage 2-4; crit 5%; steal 1% + half his kill bonus
+dd2 Leper / Withstand (Poet) 1234>self: for the fight: block and often must be hit each turn, resists stun and being moved, but no strength, no critical hits. Better: free action | block 2; taunt 2; +40%; 2 uses; cooldown 2
+dd2 Leper / Solemnity (Poet) 12>self: when badly hurt heals the user; heals over time; calms | heal 25% if life below 33%; heal over time 3; stress -2; 2 uses
+dd2 Leper / Solemnity (Monarch) 12>self: when badly hurt heals the user, more by his kills; calms | heal 25% + his kill bonus if life below 33%; stress -2; 2 uses
+dd2 Leper / Reflection (Monarch) 123>a1234: copies all his good states to a friend beside him, removes own blindness. Better: also softness, taking more and mark | cooldown 2
+dd2 Leper / Hew (Tempest) 12>e12*: hits the first two ranks, stronger and costing own life for each bad state on the user; blinds the user | damage 4-8; crit 5%; +10% and 2 own damage per bad state, up to 10
+dd2 Leper / Break (Tempest) 12>e12: hit that ignores and removes block, stronger and costing own life for each bad state on the user; may blind the user | damage 5-9; crit 5%; +10% and 2 own damage per bad state, up to 10; own blind 75%
+dd2 Leper / Break (Poet) 12>e12: hit that ignores and removes block, may blind the user. Better: steals the block; with Revenge it heals over time | damage 5-9; crit 5%; own blind 75%
+dd2 Leper / Revenge (Tempest) 1234>self: for the fight: often gains strength each turn, two become a critical, a critical removes all bad states; no block. Better: free action | strength 1; 66% each turn; 2 uses; cooldown 2
+(34 in all, games dd2: name one, as dd2:Leper)
+
