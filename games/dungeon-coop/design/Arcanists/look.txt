@@ -852,3 +852,10 @@ br Grave Robber / Shovel Bash 123>e123: weaker hit that stuns (loses its next tu
 br Grave Robber / Riposte 1234>e1234: the hit back: weaker hit through all armour | damage -40%; accuracy 85; crit +6%; +100% armour piercing
 br Grave Robber / Critical bonus passive: after a critical hit the user dodges more | +10 dodge
 
+$ show 'br:Levantine Enchantress'
+br Levantine Enchantress character: boss: half snake; marks two ranks and then bites whoever stands there; calls snakes | life 446; speed 18; dodge 37.5; armour 0; 3 turns a round
+br Levantine Enchantress / Predatory Lunge 1234>e123: blights; moves the user back 1
+br Levantine Enchantress / Sands Stir 234>e1234: marks two ranks, which Rapacious Devour then strikes
+br Levantine Enchantress / Rapacious Devour 234>e1234: cannot be hit back for it; bleeds; hits whoever stands in the two ranks marked by Sands Stir, high chance of bleed | bleed 10
+br Levantine Enchantress / Serpent's Call 1234>self: calls a helper into a free rank; gives a shield that stops a hit; the snake is a Rattler or a Pliskin | 1 hit stopped
+
