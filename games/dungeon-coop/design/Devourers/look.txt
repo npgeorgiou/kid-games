@@ -1171,3 +1171,8 @@ dd2 Grave Robber / Lunge (Nightsworn) 34>e123: strong hit, moves the user forwar
 dd2 Grave Robber / Pirouette (Nightsworn) 12>e12*: hits all in the first two ranks, moves the user back 3. Better: from hiding ignores block | damage 4-7; crit 10%; cooldown 1
 (31 in all, games dd2: name one, as dd2:Grave Robber)
 
+$ show 'dd2:Lost Soul'
+dd2 Lost Soul character: common weak biter: stress and disease more than damage | life 13; speed 1; size 1; resist bleed 10%, blight 40%, burn 10%, stun 20%, move 10%, debuff 10%
+dd2 Lost Soul / Chomp 12>e12: hit; may cause stress, give a disease | damage 3-7; crit 5%; stress 1 (50%); disease 5%
+dd2 Lost Soul / Filthy Morsel 34>e12: very weak hit; poison; moves the user forward 2 | damage 1-2; crit 5%; blight 2; forward 2
+
