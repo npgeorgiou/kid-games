@@ -3,24 +3,24 @@ item Military belt: life 6
 item Amulet of Solomon: start: ward 1
 item Winged sandals: moved: front hit 2
 item Flint: burning 1
-item Myrrh: healing 2
+item Myrrh: healing 3
 item Thorn mail: hurt: other hit 2
 item War drum: kill: friends strong 2 2, strong 2 2
 item Horn: start: friends next 2, next 2
 item Cross of the fallen: friend falls: save, strong 3 9
-item Smelling salts: stunned: next 5, block 4
+item Smelling salts: stunned: next 8, block 8
 item Quicklime: hit: other soft 1 2
 item Honey bread: round: heal 1
 item Chain shirt: armour 1
 item Damascus blade: damage 1
 item Eagle feather: alert 6
 item Sieve: hurt: other late 2
-item Net: hit: other root 1
+item Net: hit: other root 2
 item Wineskin: kill: heal 5
-item Silver bell: healed: front weak 2 2
+item Silver bell: healed: front weak 3 2
 item Second shield: friend hurt: block 2
 item Shield boss: round: block 1
-item Staff of the road: help: strong 1 2
+item Staff of the road: help: strong 2 2
 item Hook: hit: other pull 1
 item Lead sling: start: foes doom 1 2
 item Varangian axe: damage 2, alert -6
@@ -53,7 +53,7 @@ item Trophy belt: kill: block 5
 item Black banner: kill: foes weak 2 1
 item Burning pitch: kill: foes burn 1 2
 item Gospel cover: healed: strong 1 2
-item Olive branch: healed: friends heal 2
+item Olive branch: healed: friends heal 3
 item Shared loaf: help: heal 3
 item Sworn ring: help: block 4
 item Brother's vow: friend hurt: next 2

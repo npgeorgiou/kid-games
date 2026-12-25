@@ -16,7 +16,7 @@ function play(F, C, s, e, seed = 1 + Math.floor(random() * 1e6)) {   // one figh
 const part = (C, s, e) => (e.life[0] + e.life[1]) / (C.fullLife(s, s.party[0]) + C.fullLife(s, s.party[1]));
 
 function campaign(F, C, games, fixed, door) {
-  const rows = R.BEACONS.map(() => ({fights: 0, won: 0, rounds: 0, life: 0, tries: 0, first: 0, out: 0, back: 0, items: 0, coins: 0, dangers: 0})); let far = 0;
+  const rows = R.BEACONS.map(() => ({fights: 0, won: 0, rounds: 0, life: 0, tries: 0, first: 0, out: 0, back: 0, swift: 0, items: 0, coins: 0, dangers: 0})); let far = 0;
   const prepare = s => {
     for (const h of s.heroes) for (const k of [0, 1, 2]) C.bare(s, h, k);
     if (!fixed) s.party = shuffled(s.heroes).slice(0, 2);
@@ -30,16 +30,16 @@ function campaign(F, C, games, fixed, door) {
       if (s.pack.length && (e.room.danger.length || C.isLast(e) || !first)) e.use = Math.floor(random() * s.pack.length);
       const r = play(F, C, s, e); C.spend(s, e); row.fights++; row.rounds += r.rounds; row.tries += first;
       if (!r.lives) { first = false; if (!C.canTry(e)) { row.back++; return false; } C.again(s, e); continue; }
-      C.won(s, e, r.lives, 4); row.won++; row.first += first; row.life += part(C, s, e); row.dangers += e.room.danger.length; first = true;
+      row.swift += C.won(s, e, r.lives, 4, r.rounds) > 0; row.won++; row.first += first; row.life += part(C, s, e); row.dangers += e.room.danger.length; first = true;
       if (C.isLast(e)) { C.light(s, e); return true; }
-      let f = C.finds(s, e); for (let k = C.takes(e); k; k--) { const hurt = part(C, s, e) < .6, want = [...(hurt ? ['fountain'] : []), 'chest', ...(hurt ? [] : ['grave']), 'basket', 'whetstone', 'candle', 'jar', 'fountain', 'grave'].find(n => f.includes(n)), offer = C.chest(s); f = f.filter(n => n !== want); if ((want === 'chest' || want === 'grave') && !offer.length) continue; C.take(s, e, want, pick(offer)); }
+      let f = C.finds(s, e); for (let k = C.takes(e); k; k--) { const hurt = part(C, s, e) < .6, want = [...(hurt ? ['fountain', 'feast'] : []), 'chest', ...(hurt ? [] : ['master', 'grave']), 'basket', 'whetstone', 'candle', 'jar', 'dare', 'oil', 'feast', 'master', 'fountain', 'grave'].find(n => f.includes(n) && C.canPay(s, n)); if (!want) break; const offer = want === 'master' ? C.masters(s) : C.chest(s); f = f.filter(n => n !== want); if ((want === 'chest' || want === 'grave') && !offer.length) continue; C.take(s, e, want, pick(offer)); }
       const d = C.doors(e).sort((p, q) => p.danger.length - q.danger.length); C.enter(e, door === 'bold' ? d[d.length - 1] : door === 'safe' ? d[0] : pick(d));
     }
   };
   for (let g = 0; g < games; g++) { const s = C.fresh(); if (fixed) { s.party = fixed.slice(); s.heroes = [...new Set([...s.heroes, ...fixed])]; }
     for (let n = 0; s.lit < 9 && n < 60; n++) { prepare(s); expedition(s, s.lit, rows[s.lit]); }
     if (s.lit === 9) { prepare(s); expedition(s, R.LONG_ROAD, {}); far += s.far; } }
-  rows.forEach((r, i) => console.log(`${i + 1} ${R.BEACONS[i].name.padEnd(16)} won at the first try ${share(r.first, r.tries)}  life left ${share(r.life, r.won)}  rounds ${(r.rounds / r.fights).toFixed(1)}  dangers ${(r.dangers / r.won).toFixed(1)}  back to town without the fire ${(r.back / games).toFixed(1)}  items ${(r.items / r.out).toFixed(0)}  coins unspent ${(r.coins / r.out).toFixed(0)}`));
+  rows.forEach((r, i) => console.log(`${i + 1} ${R.BEACONS[i].name.padEnd(16)} won at the first try ${share(r.first, r.tries)}  life left ${share(r.life, r.won)}  rounds ${(r.rounds / r.fights).toFixed(1)}  swift ${share(r.swift, r.won)}  dangers ${(r.dangers / r.won).toFixed(1)}  back to town without the fire ${(r.back / games).toFixed(1)}  items ${(r.items / r.out).toFixed(0)}  coins unspent ${(r.coins / r.out).toFixed(0)}`));
   console.log(`rooms won on the long road ${(far / games).toFixed(1)}`);
 }
 

@@ -54,12 +54,13 @@ In a fight the lit hero acts: tap an ability, then whom (what they would lose bl
 
 ## Now
 
-The whole game plays: nine beacons, 12 heroes, 12 families of 5 enemies, 60 items and 8 pairs of them, 10 supplies, 5 places with a rule, 6 dangers, 36 tricks, a market, flames, the long road, saving. All pictures are drawn in code, all sounds are made in code, and there is no music. The page and the simulator run the same fight (`tools/fight.c`).
+The whole game plays: nine beacons, 12 heroes, 12 families of 5 enemies, 60 items and 8 pairs of them, 10 supplies, 5 places with a rule, 6 dangers, 36 tricks, a market, 11 kinds of finds, flames, swift wins, quick play, the long road, saving at every step. All pictures are drawn in code, all sounds are made in code, and there is no music. The page and the simulator run the same fight (`tools/fight.c`).
 
 Heroes and enemies come into the game only through a process that cannot be skipped (`unit-design.md`). All 12 heroes and their families are through it, approved by the owner, and in the game. Everything else he had not decided is marked "new" in `design.md` and waits for him, as does `items.md`. It is not on the library page.
 
 ## Open
 
+- The simulated players of `tools/campaign.js` heal to the full before the last blow, so their long fights say little about people; real standoffs come with Symeon, the Veil bearer or the Master builder against the Hospitallers, Stoicheia and Paulicians.
 - A supply can be used only before a fight. Using it during a fight, without the turn, needs a change of the fight itself (`tools/fight.c`), and then all 12 heroes and families must be tested again and get the owner's yes again: he says if he wants it.
 - Lamia's brood holds the first beacon and the Saracens the eighth, because the Saracens beat the first heroes too often (`node tools/campaign.js`): the owner says if it stays.
 - How hard the new heroes and enemies are for people: the owner plays them; life never changes by level (owner).
@@ -69,10 +70,5 @@ Heroes and enemies come into the game only through a process that cannot be skip
 
 ## Task list
 
-- An expedition goes on where it was after the game is closed.
-- Fights that last 9 rounds or more: find which families and heroes make them, and shorten them without touching heroes or enemies.
-- A way to hurry the enemies' turns.
-- Measure pairs of items and the long road; the weakest items (Olive branch, Smelling salts, Myrrh, Silver bell) get stronger.
-- More kinds of finds, with a choice and a price, asked from the library.
 - What the owner changes in the review.
 - When he says the game is done: its icon and its line on the library page (`library/README.md`).

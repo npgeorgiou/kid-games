@@ -120,7 +120,27 @@ def f_loads(browser):
       for(const place in RULES)for(let a=0;a<DANGERS.length;a++)for(let b=a+1;b<DANGERS.length;b++)for(let c=b+1;c<DANGERS.length;c++)for(let p=0;p<PACK.length;p++){const e=C.setOut(s,LONG_ROAD);e.room={place,faction:e.room.faction,danger:[a,b,c]};s.pack=[p];e.use=0;fights++;try{const g=C.heroes(s,e).map(h=>h.gear.hooks[0].length);if(Math.max(...g)>9)bad.push(g)}catch(x){bad.push(place+a+b+c+' '+PACK[p].name)}}
       const id=n=>DATA.items.findIndex(i=>i.name===n),t=C.fresh(),[x,y]=PAIRS[2].items;t.worn[t.party[0]]=[id(x),null,null];const alone=C.fullLife(t,t.party[0]);t.worn[t.party[1]]=[id(y),null,null];return [bad.slice(0,3),fights,C.fullLife(t,t.party[0])-alone,PAIRS[2].stats[0]]}"""); report('loads', not r[0] and r[1] > 900, 'nothing a pair brings into a fight is lost', r[:2]); report('loads', r[2] == r[3], 'two items that belong together, one on each hero, give both more', r[2:])
 
-FLOWS = {'loads': f_loads, 'expedition': f_expedition, 'town': f_town, 'reading': f_reading, 'random': f_random, 'pictures': f_pictures}
+def f_goon(browser):
+    """The game is closed in the middle of an expedition: it goes on from the same step, with the same things found and the same doors; leaving ends it. Quick play and the round are shown."""
+    def close(): q.reload(); q.wait_for_selector('[data-on]'); q.wait_for_timeout(60); tap(q, '[data-on]')
+    q = start(browser, 9); tap(q, '[data-beacon="0"]'); q.wait_for_selector('.key.go'); q.wait_for_timeout(60); [tap(q, '[data-item].full') for _ in range(3)]; tap(q, '.key.go'); q.wait_for_selector('[data-fight]')
+    foes = 'document.querySelectorAll(".unit.enemy").length&&E.enemies.join()'; a = q.evaluate(foes); close(); q.wait_for_selector('[data-fight]'); report('goon', a == q.evaluate(foes), 'closed before a fight: the same enemies wait', a)
+    ready(q); turn(q); tap(q, '[data-fast]'); report('goon', q.evaluate('()=>S.fast&&pace<1') and q.locator('.round[data-round]').count() == 1, 'the fight can be played quicker, and the round is shown'); 
+    while turn(q): move(q)
+    if q.locator('[data-go]').count(): f = q.evaluate('()=>[S.coins,E.flames]'); close(); q.wait_for_selector('[data-go]'); report('goon', f == q.evaluate('()=>[S.coins,E.flames]'), 'closed after a lost fight: the choice waits, nothing is counted twice', f); q.evaluate("()=>{C.won(S,E,[9,9],0,9);keep()}"); close()
+    q.wait_for_selector('.thing'); c = q.evaluate('()=>[S.coins,E.offer]'); close(); q.wait_for_selector('.thing'); report('goon', c == q.evaluate('()=>[S.coins,E.offer]'), 'closed after a fight: the same things lie there, no coin is given twice', c)
+    q.wait_for_timeout(60); find(q); q.wait_for_selector('.door'); d = q.evaluate('()=>[S.coins,E.next]'); close(); q.wait_for_selector('.door'); report('goon', d == q.evaluate('()=>[S.coins,E.next]') and q.locator('.thing').count() == 0, 'closed at the doors: the same doors', d)
+    q.evaluate("()=>{E.next=null;E.step='lost';keep()}"); close(); q.wait_for_selector('[data-go]'); report('goon', q.locator('.unit.hero').count() == 2, 'closed after a lost fight: the choice waits'); q.evaluate("()=>{E.step='door';keep()}"); close(); q.wait_for_selector('.door')
+    q.wait_for_timeout(60); tap(q, '.room > .key >> nth=1'); tap(q, '.key.sure'); q.wait_for_selector('[data-beacon="0"]'); q.wait_for_timeout(60); report('goon', q.locator('[data-on]').count() == 0, 'leaving by the arrow ends the expedition'); report('goon', not q.errors, 'no errors', q.errors[:2])
+
+def f_prices(browser):
+    """Every find gives what it says and takes its price."""
+    q = start(browser); r = q.evaluate("""()=>{const out={};for(const f of FINDS){const s=C.fresh();s.coins=9;const e=C.setOut(s,0);e.flames=2;e.life=e.life.map(n=>n-9);const b=[s.coins,e.flames,e.life.slice(),s.items.length,s.pack.length];C.take(s,e,f,f==='master'?C.masters(s)[0]:f==='chest'||f==='grave'?C.chest(s)[0]:null);out[f]=[s.coins-b[0],e.flames-b[1],Math.sign(e.life[0]-b[2][0]),s.items.length-b[3],s.pack.length-b[4],Object.values(s.trained).flatMap(t=>t.trick).filter(Boolean).length,Math.max(...C.doors(e).map(d=>d.danger.length))]}
+      const s=C.fresh(),e=C.setOut(s,0);return [out,C.won(s,e,[5,5],4,SWIFT),s.coins,C.won(s,e,[5,5],4,SWIFT+1),FINDS.filter(f=>!OFFER[f]),C.canPay(s,'oil'),(s.coins=0,C.canPay(s,'oil'))]}""")
+    want = dict(chest=[0, 0, 0, 1, 0, 0, 1], jar=[5, 0, 0, 0, 0, 0, 1], fountain=[0, 0, 1, 0, 0, 0, 1], candle=[0, 0, 0, 0, 0, 0, 1], basket=[0, 0, 0, 0, 2, 0, 1], whetstone=[0, 0, 0, 0, 0, 0, 1], grave=[5, 0, -1, 1, 0, 0, 1], oil=[-5, 1, 0, 0, 0, 0, 1], feast=[-5, 0, 1, 0, 0, 0, 1], master=[0, 0, -1, 0, 0, 1, 1], dare=[6, 0, 0, 0, 0, 0, 2])
+    report('prices', r[0] == want, 'each find gives and costs what it says', {k: v for k, v in r[0].items() if v != want.get(k)}); report('prices', r[1:4] == [3, 7, 0] and not r[4] and r[5] and not r[6], 'a swift win brings three more coins, a slow one none; without coins nothing is sold', r[1:])
+
+FLOWS = {'goon': f_goon, 'prices': f_prices, 'loads': f_loads, 'expedition': f_expedition, 'town': f_town, 'reading': f_reading, 'random': f_random, 'pictures': f_pictures}
 def run(names):
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome' if pathlib.Path('/usr/bin/google-chrome').exists() else None)
