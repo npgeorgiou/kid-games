@@ -736,3 +736,13 @@ dd2 Fish Monger / Debone 234>e234: hit; the target takes more damage or hits sof
 dd2 Fish Monger / Whetstone 4>self: dodges and the next hit is critical | cooldown 3
 dd2 Fish Monger / On Crit passive: each critical hit makes all its later bleeding stronger | bleed +1
 
+$ show dd2:Implication
+dd2 Implication character: cannon: loads one turn, fires the next; the further back it stands, the more heroes it hits; push it or pull it. Starts with 2 strong blocks | life 38; speed 0; size 2; resist bleed immune, blight immune, burn immune, stun 50%, move 30%, debuff 30%
+dd2 Implication / Load Shot 1234>self: loads for the next turn: 2 strong blocks; moves back 1; then 3 in 4 it fires, 1 in 4 it misfires | 2 strong blocks; back 1; fires 75%
+dd2 Implication / BOOOOOOOM! (rank 1) 1>e12: after loading: very strong hit on one front hero; stress | damage 8-14; crit 10%; stress 1, +1 (50%)
+dd2 Implication / BOOOOOOOM! (rank 2) 2>e123*: after loading: very strong hit on the three front heroes; stress | damage 8-14; crit 10%; stress 1, +1 (50%)
+dd2 Implication / BOOOOOOOM! (rank 3) 3>e1234*: after loading: very strong hit on all; stress | damage 8-14; crit 10%; stress 1, +1 (50%)
+dd2 Implication / MISFIRE! (rank 1) 1>e12: after loading: always misses and calms a hero | stress -1
+dd2 Implication / MISFIRE! (rank 2) 2>e123*: after loading: always misses and calms the three front heroes | stress -1
+dd2 Implication / MISFIRE! (rank 3) 3>e1234*: after loading: always misses and calms all heroes | stress -1
+
