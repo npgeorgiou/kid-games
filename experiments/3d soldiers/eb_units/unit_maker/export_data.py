@@ -7,7 +7,8 @@ Usage: export_data.py units.blend     (Python with bpy)
 2. Objects: every mesh attached to a bone, its points in the rest pose, so object = bone pose x inverse rest x points.
 3. Clips: per track, every bone's turn and the pelvis' move, sampled 20 times a second (the clips' own rate),
    without the base pose that the mod's files have as first key.
-4. Colours: one per triangle, from the file's own materials; Blender's standard light grey where there is none.
+4. Colours: one per triangle, from the file's own materials; Blender's standard light grey where there is none. A body material
+   whose colour comes from a picture gives white, and the body carries that picture and its UVs (one pair per triangle corner).
 5. Normals: Blender's own, for every triangle corner (shade smooth, for the body too).
 6. Shield faces: where each corner of a shield's outer side lies on its face, as seen from the front while its soldier stands
    (0,0 = middle, up = +, in heights of the shield), so the page can paint any two colours and symbol on it.
@@ -50,7 +51,7 @@ def colour(ob, slot):
     for n in (m.node_tree.nodes if m and m.node_tree else []):
         plug = next((i for i in n.inputs if i.name in ("Color", "Base Color")), None)
         if n.type.startswith("BSDF") and plug:
-            rgb = list(plug.default_value)[:3]
+            rgb = [1, 1, 1] if plug.is_linked else list(plug.default_value)[:3]
             if n.type == "BSDF_PRINCIPLED" and n.inputs["Metallic"].default_value > .5:
                 rgb = [c * .22 for c in rgb]                             # rough metal shows as grey, not as its white base colour
     c = [round(255 * (12.92 * x if x < .0031308 else 1.055 * x ** (1 / 2.4) - .055)) for x in rgb]
@@ -70,6 +71,19 @@ def triangles(ob, place):
 body.data.polygons.foreach_set("use_smooth", [True] * len(body.data.polygons))
 
 
+def picture(ob):
+    """The picture and UVs of the object's material colour, as a JPEG data address and a list of UV pairs per triangle corner."""
+    m = ob.data.materials[0] if ob.data.materials else None
+    image = next((n for n in (m.node_tree.nodes if m and m.node_tree else []) if n.type == "TEX_IMAGE" and n.outputs["Color"].is_linked), None)
+    if not image:
+        return {}
+    plug = image.inputs["Vector"].links[0].from_node if image.inputs["Vector"].is_linked else None
+    uv = ob.data.uv_layers[plug.uv_map if plug and plug.type == "UVMAP" and plug.uv_map else ob.data.uv_layers.active.name].data
+    pic = cv2.resize(cv2.imread(bpy.path.abspath(image.image.filepath)), (1024, 1024), interpolation=cv2.INTER_AREA)
+    return {"uv": [round(x, 4) for t in ob.data.loop_triangles for i in t.loops for x in uv[i].uv],
+            "picture": "data:image/jpeg;base64," + base64.b64encode(cv2.imencode(".jpg", pic, [cv2.IMWRITE_JPEG_QUALITY, 90])[1]).decode()}
+
+
 weights = []
 for v in body.data.vertices:
     g = sorted(((q.weight, index[body.vertex_groups[q.group].name]) for q in v.groups if body.vertex_groups[q.group].name in index), reverse=True)[:2]
@@ -78,7 +92,7 @@ for v in body.data.vertices:
     weights += [[g[0][1], g[1][1], round(g[0][0] / total, 4)]]
 data = {"rate": RATE, "types": types,
         "bones": [{"name": b.name, "parent": index[b.parent.name] if b.parent else -1, "rest": [round(x, 6) for r in b.matrix_local for x in r]} for b in bones],
-        "body": {"points": [round(x, 4) for v in body.data.vertices for x in body.matrix_world @ v.co], **triangles(body, body.matrix_world), "weights": weights},
+        "body": {"points": [round(x, 4) for v in body.data.vertices for x in body.matrix_world @ v.co], **triangles(body, body.matrix_world), **picture(body), "weights": weights},
         "objects": [], "clips": {}}
 
 for ob in bpy.data.objects:

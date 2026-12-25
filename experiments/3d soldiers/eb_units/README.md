@@ -34,7 +34,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - After a change in the Blender file: `unit_maker/export_data.py units.blend`, then `unit_maker/build.py`. Units refer to objects by name; `renamed.json` leads the names of earlier files to today's; objects that are gone are dropped.
 - Slots: bows are weapons; Shield also holds the standards, last. Weapons and shields stand under the soldier type they are for, the unit's own type first.
 - Shields are painted by the page: the outer side in the faction's first colour, the soldier's symbol in the second. With no symbol ticked, the soldiers carry all symbols of their faction. The two colours belong to the faction (chosen beside its name, saved with the units; at first those of its banner in the mod); Swap colours turns them round for one unit. `export_data.py` finds each shield's outer side and which way is up.
-- The page shows the materials of the Blender file and Blender's own normals; do not give objects other colours, except the shields' paint.
+- The page shows the materials of the Blender file (the body's fabric picture too) and Blender's own normals; do not give objects other colours, except the shields' paint.
 - The Symbols view shows the symbols per faction and culture: drag one to another section or to the list on the left, × deletes it (it waits under Deleted), Undo takes the last step back. It is saved with the units.
 - Mixed (the standard animation) plays all idles, taunts and celebrations, each soldier in his own order and pace, blended.
 - `unit_maker/template.html` is the page, `unit_maker/unit_data.json` the bones, body, objects and clips (20 pictures a second).
@@ -73,8 +73,8 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `source/symbols/`, `tools/eb_symbols.py`, `tools/symbols/` -- the symbols, the script that rips the mod's pictures and the one that draws them.
 - `output/units animations to import.zip` -- the finished packs (8 unit folders, 624 task files, 8 unit lists, `all_units_list.txt`, `_MODEL.cas`, `_SKELETON`), paths set for `c:/users/w34088/desktop/units animations to import`.
 - `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed. `blender/units.blend` -- an older copy of the user's file, before the animations of all 8 types were added. The current one (97 MB) is on his PC; ask him to attach it. It holds BASE BODY.001 (298 triangles), one 16-bone Armature with an NLA track per unit type, weapons, shields and armour in one collection per unit type, each object parented to its bone, a second "base armature", and 3072 unused actions.
-- `blender/reweight_legs.py`, `blender/remove_pelvis_lift.py` -- the two fixes as scripts. `blender/import_animations.py` -- the NLA import script; set `ANIM_FOLDER` first.
-- `blender/make_tile.py` -- turns a fabric photo into a tileable image (`blender/fabric_tile.png`). `blender/bake_fabric.py` -- gives BASE BODY.001 a "Fabric" UV layer and material and bakes the tile onto it in 3D (0.5 m per tile, 2048 px), so UV seams do not show; writes `fabric_body.png`, which must sit beside the blend.
+- `blender/reweight_legs.py` -- sets the leg weights of BASE BODY.001 from the knee and ankle pivots (blend only across each joint). `blender/remove_pelvis_lift.py` -- the pelvis fix as a script. `blender/import_animations.py` -- the NLA import script; set `ANIM_FOLDER` first.
+- `blender/make_tile.py` -- turns a fabric photo into a tileable image (`blender/fabric_tile.png`). `blender/bake_fabric.py` -- gives BASE BODY.001 a "Fabric" UV layer and material and bakes the tile onto it in 3D (0.5 m per tile, 2048 px), so UV seams do not show, as dark on average as the "skin" material; writes `fabric_body.png`, which must sit beside the blend. Run it after `reweight_legs.py`.
 - `docs/animation-files.md` -- how the mod's files and `descr_skeleton.txt` work, prefix meanings, family overrides, how clips were chosen.
 - `docs/iwte.md` -- IWTE facts and task-file format.
 - `docs/rig-notes.md` -- the rig, the fixes, how to bone-parent a weapon.
@@ -94,7 +94,6 @@ The unit maker works with the user's 19 attached objects and the 391 new ones, p
 - The user's review of the helmets, chest armours, pteryges and shields.
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
-- His new thigh and calf loops on BASE BODY.001 carry weights of the next joint (mid-thigh 18% lower leg; calf 50% foot, 13% thigh): waiting for his yes to make them follow their own bone.
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list

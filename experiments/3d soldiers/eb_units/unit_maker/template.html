@@ -108,6 +108,7 @@ function shape(o) {
     const [r, g, b] = D.palette[o.colours[Math.floor(i / 3)]]; c.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace).toArray(col, i * 3);
   }
   o.geo = new T.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) o.geo.setAttribute(k, new T.BufferAttribute(v, 3));
+  if (o.uv) o.geo.setAttribute('uv', new T.BufferAttribute(Float32Array.from(o.uv), 2));
   if (o.face) {                                                                     // face: x, y from the middle in shield heights; on = 1 where paint goes
     const face = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) if (o.face[i * 2] !== null) face.set([o.face[i * 2] / o.wide + .5, o.face[i * 2 + 1] + .5, 1], i * 3);
@@ -116,6 +117,7 @@ function shape(o) {
   o.geo.computeBoundingBox(); return o.geo;
 }
 const paint = new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide});
+const bodyPaint = D.body.picture ? new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide, map: new T.TextureLoader().load(D.body.picture, t => { t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; })}) : paint;
 // The picture of a shield's face. A whole one covers the face and may stretch by a quarter; a single sign sits in its middle.
 function drawFace(g, W, H, symbol, [field, sign]) {
   g.fillStyle = field; g.fillRect(0, 0, W, H); if (!symbol) return;
@@ -172,7 +174,7 @@ const world = new T.Group(); world.rotation.set(-Math.PI / 2, 0, Math.PI); scene
 const shade = new T.MeshBasicMaterial({color: 0x7f8a7c, transparent: true, opacity: .45, depthWrite: false});
 const soldiers = Array.from({length: SOLDIERS}, (_, i) => {
   const g = new T.Group(), geo = shape(D.body).clone(); const row = i < 3 ? 0 : i < 7 ? 1 : 2; g.position.set((i - [1, 4.5, 8][row]) * 1.4, 1.35 - row * 1.35, 0);
-  const body = new T.Mesh(geo, paint); body.frustumCulled = false;
+  const body = new T.Mesh(geo, bodyPaint); body.frustumCulled = false;
   const spot = new T.Mesh(new T.CircleGeometry(.55, 24), shade); spot.position.z = .01; g.add(body, spot); world.add(g);
   return {i, g, geo, spot, gear: {}, time: 0, clip: null, pace: .93 + Math.random() * .14, bag: [], move: new T.Vector3(), now: bones.map(() => new T.Quaternion()), from: null, skin: bones.map(() => new T.Matrix4()), pose: bones.map(() => new T.Matrix4())};
 });
