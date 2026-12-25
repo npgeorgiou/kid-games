@@ -801,3 +801,41 @@ bleed + hit: 158, 60 shown
   br The Flayed / Face Breaker 1>e123: hit bleed cooldown
   dd Esquire / Needling Execration 123>e123: hit step_forward bleed mark fear
 
+$ find guard --kind ability --side enemy --more
+guard: 35
+  br Levantine Grunt / Sworn Duty 12>a1234: guard armour
+  dd Bone Defender / Foul Warding 1234>a1234: guard armour
+  dd2 Drummer / ORDER: Defensive Formation 1234>a1234: guard block move_ally remove_bad
+  ir Shield Maiden / Ability 1 1234>a1234: guard armour stance step_forward
+  br Bone Rabble / Protect the Living 1234>a1234: extra_action guard armour
+  dd Brigand Vvulf / Tower Shield 123>a1234: guard summon
+  dd2 Shaman (Ignited) / Blazing Aegis 34>a1234: heal guard dodge cooldown
+  ir Swordsman / Ability 3 1234>a1234: guard riposte stance
+  br Bone Conscript / Protect the Living 1234>a1234: extra_action guard armour
+  dd Courtesan / Damsel In Distress 1234>a1234: mark guard armour
+  dd2 Woodsman / Protect the Child 1234>a1234: guard block step_forward cooldown
+  ir Paladin Hero / Grand Defender ?>a1234*: guard stance
+  br Bone Militia / Protect the Living 1234>a1234: extra_action guard armour
+  dd Defensive Growth / Grand Guard 1234>a1234: guard armour
+  dd2 Mongrel / Watchdog 1234>a1234: guard riposte
+  ir Gargoyle / Petrify ?>self: stance armour guard heal
+  br Troglodyte Spawn / Synaptic Bond 1234>a1234: guard armour resist limited_uses
+  dd Manservant / Infallible Servitude 1234>a1234: guard armour
+  dd2 Antiquarian / Protect Me 1234>a1234: guard block move_ally cooldown
+  ir Warden / Ready stance ?>self: stance armour guard
+  br Cactonid Hemophyll / Wall of Spines 12>a1234: guard thorns
+  dd Manservant / Gibbering Entourage 1234>a1234*: many mark guard taunt armour
+  dd2 Collected Man-at-Arms / Head Guard 1234>a1234: guard block cooldown
+  ir Hoplite / Stance ?>a?: guard stance
+  br Cactonid Supterpath / Stonewall 123>a1234*: many guard armour limited_uses
+  dd Miller / Winter's Breath 1234>a1234: guard transform
+  dd2 Supplicant / Sanguivore 1234>a1234: heal guard hurt_condition cooldown
+  br Thicket Guardian / Chloroshell 12>a4: strengthen guard
+  dd Pelagic Guardian / Barnacle Barrier 1234>a1234: guard armour
+  br Cleric Errant / Knight's Vow 1234>a1234: guard armour
+  dd Rapturous Cultist / Flesh Wall 1234>a1234: guard
+  br Rattler / Warning Rattle 1234>a1234: guard riposte armour
+  dd Rattler / Warning Rattle 1234>a1234: guard riposte armour
+  br Sand Charmer / Sand Castle 34>a1234: cure block guard
+  dd Collected Man-at-Arms / Head Games 1234>a1234: guard armour
+
