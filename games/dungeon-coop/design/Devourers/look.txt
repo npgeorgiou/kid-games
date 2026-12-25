@@ -995,3 +995,44 @@ hit: 29
   ce Balancer / Raining Arrows 34>?: hit cost
   ce Strongman / ? (Hungarian name Sulyos csapas, a heavy blow) 1>e12: hit
 
+$ find blight --kind ability --side enemy --game br --more
+blight: 38
+  br Levantine Thaumaturge / Caustic Impact 234>e1234: hit blight weaken vulnerable disease
+  br Levantine Appraiser / Putrid Vapours 1234>e123: hit blight fear
+  br Levantine Enchantress / Predatory Lunge 1234>e123: blight step_back
+  br Troglodyte Hunter / Subhuman Bile 123>e1234: hit many blight weaken cooldown disease
+  br Troglodyte Nestwatcher / Eggshell Blast 1234>e1234: hit fear blight
+  br Troglodyte Pterotillus / Septic Spew 34>e234: hit blight weaken disease
+  br Troglodyte Slinger / Sickening Spew 12>e12: hit blight step_back
+  br Aberrant Prodigy / Plagued Throes 1234>e234: hit blight fear self_harm
+  br Greater Sandwurm / Acidic Monsoon 12>e1234*: hit many blight cooldown
+  br Wurm Tongue / Lingual Whip 1>e1234: hit blight
+  br Warhawk Matron / Prickly Projectile 234>e1234: strong_hit ignore_defence blight weaken
+  br Warhawk Matron / Leeching Spew 234>e234*: hit many ignore_defence blight hurt_condition reveal
+  br Cactonid Aspiciac / Seed Spit 12>e1234: hit blight cooldown
+  br Cactonid Arcanoid / Spit Splash 12>e1234: hit many blight weaken self_harm disease
+  br Cactonid Hemophyll / Filthy Fangs 12>e12: hit blight vulnerable
+  br Cactonid Hemophyll / Manic Hunger 12>e12: weaken blight
+  br Cactonid Hominid Duplicant / Rotten Rebuke 34>e1234: hit blight fear
+  br Cactonid Necrobiote / Tendril Sprouts 34>e1234: hit many blight vulnerable
+  br Cactonid Savage Duplicant / Venom Shower 12>e1234: hit blight
+  br Cactonid Savage Duplicant / Mandible Strike 12>e123: hit blight bleed
+  br Cactonid Supterpath / Impaling Thorn 123>e1234: strong_hit blight
+  br Cactonid Alraune / Flirt with Death 123>e1234: hit many blight cooldown
+  br Nucleic Core / Take Root 4>e1234: many fear blight cooldown
+  br Kvarotz Otekh / Faux Fangs 234>e34: hit blight step_forward
+  br Bristleback Baboon / Primate Pitch 234>e234: hit blight stun
+  br Bristleback Baboon / Baboom 123>e12*: hit many blight step_back blind
+  br Carrion Eater / Munch 1234>e123: hit uses_mark blight
+  br Death Adder / Adder's Fang 123>e1234: hit blight
+  br Horned Toad / Regorge 123>e12*: hit many summon blight
+  br Scout Buzzer / Toxin Skewer 34>e12: hit blight step_forward
+  br Pliskin / Venomous Gleek 34>e1234: hit blight
+  br Pliskin / Infuse 12>e12: hit blight
+  br Spitter / Spit 34>e1234: hit uses_mark blight blind
+  br Spitter / Bite 12>e1234: hit uses_mark blight
+  br Webber / Bite 1234>e1234: hit uses_mark blight
+  br Scorpion Nest / SCORPION STAMPEDE 1234>e1234*: many blight
+  br Y Cell / Ruptured Ether 1234>e1234*: hit many blight self_harm vulnerable
+  br Charmed Shieldbreaker / Scaled Strike 1234>e234: hit uses_mark blight
+
