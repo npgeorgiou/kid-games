@@ -35,7 +35,7 @@ enemy E3: rooter, life 15, alert 6
   A: 34 > foe 2: burn 1 2, pull 1
     from: dd2 Jester / Echoing March (Intermezzo)
     card: Titan Sentry (monster_train)
-    for: the pollen that E5.B and E1.B wait for
+    for: the pollen that E5.B and E3.B wait for
   B: 123 > foe 12 all: hit 1 burning 5 drain 2, me next 2
     from: dd2 Jester / Harvest (Soloist)
     card: Solgard the Martyr (monster_train)
