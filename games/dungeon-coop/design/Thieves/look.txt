@@ -552,3 +552,16 @@ dd2 Seething Sigh / Blind Rage 1234>e1234: strong hit; blinds | damage 6-8; crit
 dd2 Seething Sigh / Hysteria 1234>e1234: hit; the target hits softer; stress; one more hero when a lung is dead | damage 4-7; crit 10%; 1 weak; stress 1; cooldown 1
 dd2 Seething Sigh / Dying Light 1234>e12: strong hit; pushes back 2; stress over time; only works on a target set up by combo | damage 6-9; crit 10%; push 2; stress 1 a turn for 3 turns; cooldown 2
 
+$ show wa:Helena
+wa Helena character: Telephone operator. Support and rifle shooter from rank 3 or 4: burns groups, gives stamina, calls a helper. Uses rifles | life 55; accuracy 20%; critical 11%; dodge 13%; armour 5%; resists bleed 20%, burn 15%, blind 35%, pin 15%; checks: knowledge +1, charm +3
+wa Helena / Incite 4>a1234: reaches everyone in 3 neighbouring ranks; friend causes bleeding more surely | 1 stamina
+wa Helena / Cocktail Party 4>e1234: reaches everyone in 2 neighbouring ranks; target burns; target misses more | burn 100%; blind 100%; 2 stamina
+wa Helena / Signal Corruption 34>e34: target is pinned: cannot act; pulls the target 3; only on infantry or heavy guns | pin 120%; 2 stamina
+wa Helena / Fake Transmission 34>e12: target misses more; pushes the target 3 | blind 140%; 1 stamina
+wa Helena / Stirring Broadcast 34>a1234: reaches everyone in 3 neighbouring ranks; gives back stamina | 2 stamina
+wa Helena / Single Out 34>e234: hits; target is pinned: cannot act; pins only officers | damage 100% of the weapon; 3 long ammo; 1 stamina
+wa Helena / Call Reinforcements 4>rank:1234: brings a volunteer to an empty place; one at a time; gone after the fight | 10 heavy ammo; 3 stamina
+wa Helena / Interference 34>e234: target misses more; target must act last; only on infantry | blind 130%; 0 stamina
+wa Helena / Strike 1234>e1234: hits | damage 3-5; 1 stamina
+wa Helena / Connected and Coordinated passive: finds heavy ammunition after a fight
+
