@@ -466,3 +466,15 @@ br Levantine Commander / Rallying Horn 34>a1234*: frightens; friends hit harder;
 br Levantine Commander / Conflicting Orders ?>?: ?
 br Levantine Commander / His Command passive: while it lives, its friends hit more surely and are harder to move | friends hit chance +10; friends resist being moved +20%
 
+$ show 'br:Steelpath Matron'
+br Steelpath Matron character: boss: brands one hero as prey, calls three hounds, then leaps forward into a five-turn blood rage and is tired after it | life 450; speed 16; dodge 38; armour 20%; 2 turns a round (highest level)
+br Steelpath Matron / The Cackling Pack 1234>self: calls a helper into a free rank; calls 3 Wildlander Steelhounds, which puts her in rank 4; in the preparation round | cooldown 6
+br Steelpath Matron / Hyena Food 1234>e1234: marks; brands the target as prey: it bleeds when it helps friends; the target avoids hits less | hit chance 150%; mark 150%; dodge of the target -20; bleed resistance -20%
+br Steelpath Matron / Dissever 1234>e123: hit; bleeds; always picks the prey | damage 10-20; hit chance 130%; crit 10%; bleed 2, chance 500%
+br Steelpath Matron / Bloodlust 1234>e1234: hit; moves the user forward 3; starts the blood rage: smaller hits taken, goes through armour, other attacks; only when a hero bleeds | damage 10-20, +10% on a bleeding one; hit chance 130%; crit 15%; armour +20%; goes through 40% armour; cooldown 8
+br Steelpath Matron / Sever 1234>e123: strong hit; bleeds; only in the blood rage | damage 19-37; hit chance 120%; crit 15%; bleed 10, chance 140%
+br Steelpath Matron / Skyward Cleave 1234>e12: strong hit; pushes the target back 2; bleeds; only in the blood rage | damage 16-32; hit chance 115%; crit 13%; bleed 10, chance 140%; push 2, chance 140%
+br Steelpath Matron / Maelstrom 1234>e123*: hits all in these ranks; bleeds; only in the blood rage | damage 11-22; hit chance 115%; crit 5.4%; bleed 7, chance 140%; cooldown 1
+br Steelpath Matron / Breather 1234>self: ends the blood rage on its 6th turn; the user becomes slow and easy to hit | dodge -10; speed -6 for 4 rounds
+br Steelpath Matron / Prey passive: when the branded hero helps a friend, that hero bleeds and her side hits harder | bleed 6 over 3 rounds, chance 160%; damage of her side +10% for 3 rounds
+
