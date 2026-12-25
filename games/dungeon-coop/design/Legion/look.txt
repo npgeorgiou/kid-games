@@ -973,3 +973,13 @@ dd2 Leper / Break (Poet) 12>e12: hit that ignores and removes block, may blind t
 dd2 Leper / Revenge (Tempest) 1234>self: for the fight: often gains strength each turn, two become a critical, a critical removes all bad states; no block. Better: free action | strength 1; 66% each turn; 2 uses; cooldown 2
 (34 in all, games dd2: name one, as dd2:Leper)
 
+$ show ir:Zombie
+ir Zombie character: gunner who loads for one huge shot; the shots reach every rank from the front | life 120; attack 14-16; fright 13-16; armour 0; magic armour 9; accuracy 91%; block 0; ward 0; dodge 0%; luck 12%; speed 3
+ir Zombie / Volley 12>e1234: shot. Better: Accurate Volley - goes through magic armour; or Grand Volley - goes through magic blocks | magic damage 120% of attack
+ir Zombie / Buckshot 12>e12: shot on the target and the two behind it. Better: Plentiful Buckshot - all four enemies; or Whistling Buckshot - goes through armour | damage 80% of attack
+ir Zombie / Igniting Mixture 12>e123: sets the target and the one behind it on fire. Better: Smoke Bomb - frightens each turn instead and weakens; or Fiery Explosive - burns harder | damage 25% of attack, then 50% a turn, 3 turns; Smoke luck, accuracy, dodge -5; Fiery 75% a turn
+ir Zombie / More Powder 1234>self: loads: the next attack hits twice as hard; adds up. Better: Even More Powder - also aims better; or Trench Loading - less, but blocks for the whole fight | damage +100%, 1 attack; Even More accuracy +20; Trench +50%, block +1, ward +1
+ir Zombie / Bombardment 34>e1234: posture: at the start of the next turn four hits on random enemies, takes no action then. Better: Shock Charges - magic and harder; or Abyssal Bombardment - harder | damage 50% of attack, 4 times; both 65%
+ir Zombie / Cannonball 123>e1234: very hard hit, pushes the target back 2, moves the user back 1. Better: Light Caliber - from any rank, pushes 3, cheaper; or Hexball - frightens and weakens instead, no push | damage 200% of attack; cost 60 rage; Light 50 rage; Hexball luck, accuracy, dodge -25, 2 turns
+ir Zombie / Feature passive: all his hits go through armour and magic armour
+
