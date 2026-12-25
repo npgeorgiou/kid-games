@@ -859,3 +859,10 @@ br Levantine Enchantress / Sands Stir 234>e1234: marks two ranks, which Rapaciou
 br Levantine Enchantress / Rapacious Devour 234>e1234: cannot be hit back for it; bleeds; hits whoever stands in the two ranks marked by Sands Stir, high chance of bleed | bleed 10
 br Levantine Enchantress / Serpent's Call 1234>self: calls a helper into a free rank; gives a shield that stops a hit; the snake is a Rattler or a Pliskin | 1 hit stopped
 
+$ show 'br:Levantine Rakshasa (Human)'
+br Levantine Rakshasa (Human) character: frightens; turns into a djinn when half dead or in round 3 | life 40; speed 6; dodge 5; armour 0
+br Levantine Rakshasa (Human) / Spirit's Claws 123>e123: hit; the target takes more stress | damage 8-16; hit chance 82%; crit 3%; stress received +15%
+br Levantine Rakshasa (Human) / Cry of the Spirit 1234>e1234: frightens; the target misses more | stress +14 (preparation round: +5); hit chance 90%; hit chance of the target -10
+br Levantine Rakshasa (Human) / Transcend 1234>self: becomes the Djinn, heals itself, hits harder and acts sooner; under half life, or in round 3 | heals 17; damage +20%; speed +5
+br Levantine Rakshasa (Human) / Air of Arrogance ?>?: ?
+
