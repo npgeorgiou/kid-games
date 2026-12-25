@@ -611,3 +611,14 @@ br Wildlander Reaver / Flying Guillotine 34>e34: hit; harder on a marked one; pi
 br Wildlander Reaver / Fury of the Old Ones 1234>self: the user hits harder and takes smaller hits; in the preparation round | damage +20%; armour +20% for 4 rounds; cooldown 3
 br Wildlander Reaver / Scrambling Swing ?>?: ?
 
+$ find step_forward blight --kind ability --side enemy --more
+step_forward + blight: 8
+  br Kvarotz Otekh / Faux Fangs 234>e34: hit blight step_forward
+  dd Courtesan / Renewed Appetite 1234>e1234: hit step_forward blight fear
+  dd2 Harvest Child / Sapid Drippings 34>e34*: hit many blight step_forward
+  br Scout Buzzer / Toxin Skewer 34>e12: hit blight step_forward
+  dd Supplicant / Predigestion 1234>e1234: hit step_forward blight vulnerable
+  dd2 Lost Soul / Filthy Morsel 34>e12: hit blight step_forward
+  dd2 Supplicant / Hematesis 1234>e123: hit blight fear mark step_forward ally_condition
+  dd2 Mother's Spitter / Spit 1234>e1234: hit strong_hit blight blind step_forward
+
