@@ -1,0 +1,81 @@
+{
+ "of": "2294fdbf1fb4a5bdac4776e11a8ef46b898ae3c46c0bc6e3a9c4d2248bc27672",
+ "results": {
+  "hero": {
+   "wins": 67.8,
+   "abilities": {
+    "A": {
+     "used": 35.1,
+     "without": 59.6
+    },
+    "B": {
+     "used": 35.8,
+     "without": 61.4
+    },
+    "C": {
+     "used": 28.2,
+     "without": 61.9
+    }
+   }
+  },
+  "family": {
+   "groups": {
+    "E2 E1 E4 E3": 59.1,
+    "E2 E2 E3 E3": 54.5,
+    "E5 E5 E4 E3": 54.5,
+    "E1 E1 E2 E4": 72.7,
+    "E5 E2 E3 E3": 68.2
+   },
+   "together": 61.8,
+   "each for itself": 88.2,
+   "heroes at random": 0.0,
+   "enemies": {
+    "E1": {
+     "with": 65.9,
+     "only a plain hit": 100.0,
+     "without": 59.1,
+     "used": {
+      "A": 10.2,
+      "B": 72.0
+     }
+    },
+    "E2": {
+     "with": 63.6,
+     "only a plain hit": 98.9,
+     "without": 54.5,
+     "used": {
+      "A": 26.2,
+      "B": 61.7
+     }
+    },
+    "E3": {
+     "with": 59.1,
+     "only a plain hit": 98.9,
+     "without": 72.7,
+     "used": {
+      "A": 71.5,
+      "B": 16.3
+     }
+    },
+    "E4": {
+     "with": 62.1,
+     "only a plain hit": 95.5,
+     "without": 61.4,
+     "used": {
+      "A": 32.1,
+      "B": 62.1
+     }
+    },
+    "E5": {
+     "with": 61.4,
+     "only a plain hit": 100.0,
+     "without": 62.1,
+     "used": {
+      "A": 19.4,
+      "B": 79.3
+     }
+    }
+   }
+  }
+ }
+}
