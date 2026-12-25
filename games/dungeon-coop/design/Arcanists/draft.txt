@@ -1,0 +1,67 @@
+hero H: life 22, alert 14
+  A: 12 > foe 12 all: hit 1, burn 1 2
+    from: dd2 Highwayman / Grapeshot Blast (Yellowhand)
+    card: Bloody Baron (gwent)
+    for: burns on in both while H.B strikes one
+  B: 12 > foe 1234: hit 4
+    from: wa Volunteer / Snap Shot
+    card: Reinforced Ballista (gwent)
+    for: strikes on while the fire of H.A burns
+  C: 12 > me: heal 6, next 3, strong 1 2
+    from: dd Mammoth Cyst / Revivify
+    card: Priscilla (gwent)
+    for: makes H.B and the fire of H.A stronger
+    as one: in one move wounds close, the next blow is prepared and the arm grows strong
+enemy E1: marker, life 11, alert 13
+  A: 1234 > foe 12: mark 2, me block 2
+    from: dd2 Ravenous Reach (part 1) / Ideation
+    card: Deflect (sts1)
+    for: shows E4 and E5 whom to strike
+  B: 12 > foe 12: hit 3
+    from: dd2 Woodsman / Fell the Tree
+    card: Strike (Silent) (sts1)
+    for: strikes on when E1.A has marked everyone
+enemy E2: reader, life 11, alert 11
+  A: 1234 > friends: next 2
+    from: dd2 Tribecaller / Stampede
+    card: Double Tap (sts1)
+    for: makes the next blow of E4 and E5 harder
+  B: 1234 > foe 12: hit 2, mark 2, me answer 2 1
+    from: dd2 Highwayman / Riposte Attack
+    card: Bronze Scales (sts1)
+    for: marks for E5 when E1 is gone
+    as one: in one move the blow lands, he is marked and the striker stays on guard
+enemy E3: caster, life 11, alert 7
+  A: 234 > foes: doom 4 1
+    from: br Levantine Enchantress / Sands Stir
+    card: Dodge and Roll (sts1)
+    for: falls a round later, after E2.A has made the others strong
+  B: 123 > foe 12: hit 2, me back 1, soft 1 2
+    from: ir Geomancer / Ability 3
+    card: Deadly Poison (sts1)
+    for: goes home to where E3.A works
+    as one: in one move the blow lands, the striker draws back and the guard is broken
+enemy E4: brewer, life 12, alert 5
+  A: 1234 > foes: hit 1, burn 1 3, strip
+    from: dd2 Cauldron / Cauldron Burn
+    card: Sunburst (runeterra)
+    for: sets both on fire for E5.B
+    as one: in one move the blow lands, the wound festers and his protection falls
+  B: 12 > foe 12: hit 3 marked 7, me heal 2
+    from: dd2 Man-at-Arms / Crush
+    card: Braum (runeterra)
+    for: strikes whoever E1.A has marked
+enemy E5: sweeper, life 11, alert 9
+  A: 234 > foe 12: hit 2 marked 6, me strong 1 2
+    from: br Grave Robber / Thrown Dagger
+    card: Graden (gwent)
+    for: flies at whoever E1.A has marked
+  B: 12 > foe 12: burst, hit 1 marked 4
+    from: dd2 Flagellant / Sepsis (Scourge)
+    card: Ewald Borsodi (gwent)
+    for: brings out all the fire of E4.A at once
+group: E5 E4 E1 E3
+group: E4 E4 E1 E2
+group: E5 E5 E2 E1
+group: E4 E5 E2 E2
+group: E4 E1 E3 E3
