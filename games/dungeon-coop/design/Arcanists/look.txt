@@ -866,3 +866,12 @@ br Levantine Rakshasa (Human) / Cry of the Spirit 1234>e1234: frightens; the tar
 br Levantine Rakshasa (Human) / Transcend 1234>self: becomes the Djinn, heals itself, hits harder and acts sooner; under half life, or in round 3 | heals 17; damage +20%; speed +5
 br Levantine Rakshasa (Human) / Air of Arrogance ?>?: ?
 
+$ show dd2:Cauldron
+dd2 Cauldron character: pot of the witches, acts last: burns all heroes or helps all witches; each witch's herbs make both better | life 30; speed -10; size 1; resist bleed immune, blight 50%, burn 75%, stun immune, move 40%, debuff 50%
+dd2 Cauldron / Cauldron Burn 1234>e1234*: hardly hurts but sets all on fire; herbs add: destroys a good state, harder hit, more fire | damage 0-1; crit 5%; burn 2; herbs +4-6 damage, burn +2
+dd2 Cauldron / Cauldron Bubble 1234>a1234*: all friends get one at random: strength, block, strong block, critical; herbs add: hiding, healing over time, burning hits | strength 53%, block 27%, strong block 13%, crit 7%; heal 4 a turn; burn 2
+dd2 Cauldron / Spoiled Broth 1234>e1234*: hits all; stress; then the pot is destroyed | damage 4-8; crit 5%; stress 1, +1 (50%)
+dd2 Cauldron / On Death passive: when it is destroyed it burns the friends next to it and passes its bad states on to them | burn 2-4; 1-2 states
+dd2 Cauldron / Pot passive: can never get good states
+dd2 Cauldron / Lost herbs passive: when hurt enough, the herbs in it are gone | 25% of its life
+
