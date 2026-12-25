@@ -498,3 +498,10 @@ br Wildlander Harrier / Deft Retreat 12>e12: hit; moves the user back 1 | damage
 br Wildlander Harrier / Frantic Retreat ?>?: ?
 br Wildlander Harrier / Fumbling Quiver ?>?: ?
 
+$ show 'br:Wildlander Reaver'
+br Wildlander Reaver character: axe fighter: front axe hits only the front, thrown axe only the back | life 42; speed 4; dodge 3; armour 0
+br Wildlander Reaver / Splitting Swing 12>e12: hit; the target takes bigger hits | damage 9-17; hit chance 82.5%; crit 6%; armour of the target -20%
+br Wildlander Reaver / Flying Guillotine 34>e34: hit; harder on a marked one; picks a marked one three times as often | damage 6-14, +50% on a marked one; hit chance 82.5%; crit 6%
+br Wildlander Reaver / Fury of the Old Ones 1234>self: the user hits harder and takes smaller hits; in the preparation round | damage +20%; armour +20% for 4 rounds; cooldown 3
+br Wildlander Reaver / Scrambling Swing ?>?: ?
+
