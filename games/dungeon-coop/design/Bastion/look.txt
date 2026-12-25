@@ -842,3 +842,8 @@ dd2 Occultist / Malediction (Ritualist) 1234>e1234: needs 2 dark power: whoever 
 dd2 Occultist / Malediction (Warlock) 1234>e1234: needs 2 dark power: whoever hits the target is often healed | heal 4 75%; 3 rounds
 (34 in all, games dd2: name one, as dd2:Occultist)
 
+$ show dd2:Patient
+dd2 Patient character: champion Lost Soul from the Chirurgeon's table: prepares heroes for the surgeon | life 21; speed 2; size 1; resist bleed 20%, blight 75%, burn 20%, stun 40%, move 20%, debuff 20%
+dd2 Patient / Chomp 12>e12: strong hit; stress; bleeds more easily; may give a disease while the Chirurgeon lives | damage 6-10; crit 10%; stress 1; bleed resistance -10%; disease 25%
+dd2 Patient / Sterile Morsel 34>e12: weak hit; bleeding; the target hits softer; moves the user forward 2 | damage 2-4; crit 10%; bleed 3; 1 weak; forward 2
+
