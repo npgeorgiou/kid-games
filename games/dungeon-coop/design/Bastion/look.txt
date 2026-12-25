@@ -804,3 +804,14 @@ br Legion Deadbolt / Spiritual Salvo 34>e1234: hit; harder on a marked one; hard
 br Legion Deadbolt / Sweeping Blockade 12>e12: hit; pushes the target back 1; moves the user back 1 | damage 5-9; hit chance 85%; crit 2.5%; push 1, chance 100%
 br Legion Deadbolt / Pious Phalanx ?>?: ?
 
+$ show dd2:Death
+dd2 Death character: rider who hunts the Flagellant, 2 turns: rides back, then tramples all; bleeding makes her stronger. Starts with a strong dodge and 2 strong blocks | life 80; speed 6; size 2; death armour 3; resist bleed 75%, blight 30%, burn 20%, stun 50%, move 20%, debuff 30%; turns 2
+dd2 Death / Memento Mori 1234>e1234: start of the fight, costs no turn, only the Flagellant: stuns; stress over time; dies more easily; cannot be avoided | deadly-hit resistance -50%
+dd2 Death / Shadow of Death 1234>e234: hit; stress over time; sets the target up for Soul Reaver (combo); moves the user back 1 | damage 4-8; crit 5%; stress 2 a turn; back 1
+dd2 Death / Soul Reaver 1234>e1234: strong hit; heavy bleeding; stress; on a target set up by combo it hands over all bleeding, poison and fire | damage 8-12; crit 10%; bleed 4; stress 1, +1 (50%); cooldown 1
+dd2 Death / Waning Crescent 1234>e12: hit; the user blocks twice and moves back 3, ready to trample | damage 4-7; crit 15%; 2 blocks; back 3
+dd2 Death / Trample 1234>e1234*: only after Waning Crescent: hits all, fewer the closer she already is; bleeding; stress; mixes up their order; moves the user forward 3 | damage 4-7; crit 5%; bleed 2; stress 1, +1 (25%); forward 3
+dd2 Death / Gravestones passive: two gravestones stand with her that cannot be picked or destroyed; she rides through them
+dd2 Death / Fading passive: below 75%, 50% and 25% life she hits bleeding heroes harder each time | damage +25% each
+dd2 Death / Appears passive: may come after a fight when the Flagellant travels along | 6%
+
