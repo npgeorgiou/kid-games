@@ -919,3 +919,30 @@ br Troglodyte Killerbite / Gouge 'em 23>e12: hit; bleeds; moves the user forward
 br Troglodyte Killerbite / Butcher 'em 12>e12: hit; harder on an amber-covered one; bleeds; moves the user back 3 | damage 5-10; hit chance 82.5%; crit 8%; bleed 6, chance 100%
 br Troglodyte Killerbite / Swarm! 1234>self: heals itself and joins another pack troglodyte into one Hunting Pack; turn 3 or later | heals 50%
 
+$ show 'dd2:Grave Robber'
+dd2 Grave Robber character: throws from the back or leaps forward, hides and strikes harder from hiding, many critical hits | life 29; speed 5; resist bleed 30%, blight 30%, burn 30%, disease 30%, stun 20%, move 20%, debuff 30%, deathblow 60%
+dd2 Grave Robber / Pick to the Face 123>e12: hit that ignores block; critical far more often on a marked target. Better: a critical also removes block | damage 4-7; crit 15%; +50% crit on marked
+dd2 Grave Robber / Thrown Dagger 234>e234: hit that ignores a guard, from hiding also dodge; critical far more often on a marked target | damage 3-6; crit 15%; +50% crit on marked
+dd2 Grave Robber / Flashing Daggers 234>e23*: hits all in ranks 2 and 3. Better: ignores dodge when the user is hidden | damage 3-5; crit 15%
+dd2 Grave Robber / Poison Dart 234>e1234: weak hit and blight; a critical makes the blight longer; critical far more often on a marked target | damage 2-4; crit 5%; blight 2; +50% crit on marked; blight 5 turns on critical
+dd2 Grave Robber / Absinthe 1234>self: when badly hurt heals the user; gives much dodge and acts sooner. Better: stronger dodge | heal 33% if life below 33%; dodge 3; 3 uses
+dd2 Grave Robber / Dead of Night 1234>e1234: clears a body, heals the user and hides it. Better: more heal, longer hidden, calms the user | heal 33%; 3 uses
+dd2 Grave Robber / Glint in the Dark 123>e123: hit that reaches and reveals hidden enemies, harder for a dying one to survive. Better: much harder when user hidden | damage 4-7; crit 5%; execution 1
+dd2 Grave Robber / Lunge 34>e123: strong hit, moves the user forward 2; from hiding ignores dodge; critical pushes back 2. Better: from hiding ignores block too | damage 5-8; crit 20%
+dd2 Grave Robber / Pirouette 12>e12*: hits all in the first two ranks, moves the user back 3; unless hidden user acts later and hits softer. Better: from hiding targets get that | damage 4-7; crit 10%; cooldown 1
+dd2 Grave Robber / Repartee 1234>self: gives up hiding for much dodge and must be hit by enemies. Better: stronger dodge, more dodge when missed | dodge 3; taunt 2; cooldown 2
+dd2 Grave Robber / Shadow Fade 12>self: moves the user back 2 and hides. Better: next hit stronger | hide 2; cooldown 2
+dd2 Grave Robber / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship | damage 3-6; crit 20%
+dd2 Grave Robber / Thrown Dagger (Deadeye) 34>e234: hit from the back; from hiding ignores dodge; critical far more often on marked. Better: a critical makes the user faster | damage 4-7; crit 20%; +50% crit on marked
+dd2 Grave Robber / Thrown Dagger (Venomdrop) 234>e234: hit; a target with blight hits softer; critical far more often on marked | damage 3-5; crit 15%; +50% crit on marked
+dd2 Grave Robber / Thrown Dagger (Nightsworn) 234>e234: hit; from hiding ignores dodge and hitting back; critical far more often on marked | damage 3-6; crit 15%; +50% crit on marked
+dd2 Grave Robber / Flashing Daggers (Deadeye) 34>e34*: hits all in the last two ranks | damage 3-5; crit 20%
+dd2 Grave Robber / Flashing Daggers (Venomdrop) 234>e23*: weak hits and blight on ranks 2 and 3, more blight from hiding | damage 2-3; crit 10%; blight 2; +2 from hiding
+dd2 Grave Robber / Flashing Daggers (Nightsworn) 234>e234*: only from hiding: hits all in ranks 2 to 4, may end the hiding. Better: stays hidden | damage 3-5; crit 10%; 50% loses hiding; cooldown 1
+dd2 Grave Robber / Poison Dart (Venomdrop) 234>e1234: weak hit and blight, more from hiding | damage 2-4; crit 5%; blight 3; +2 from hiding
+dd2 Grave Robber / Absinthe (Deadeye) 1234>self: when badly hurt heals the user; dodge; more critical hits for the fight | heal 33% if life below 33%; dodge 2; crit +4%; 3 uses
+dd2 Grave Robber / Absinthe (Venomdrop) 1234>self: when hurt heals the user, removes blight, resists blight. Better: removes bleed and burn too | heal 33% if life below 50%; blight resistance +30%; 3 uses
+dd2 Grave Robber / Lunge (Nightsworn) 34>e123: strong hit, moves the user forward 2; from hiding ignores dodge and hits half again harder | damage 5-8; crit 20%; +50% from hiding
+dd2 Grave Robber / Pirouette (Nightsworn) 12>e12*: hits all in the first two ranks, moves the user back 3. Better: from hiding ignores block | damage 4-7; crit 10%; cooldown 1
+(31 in all, games dd2: name one, as dd2:Grave Robber)
+
