@@ -983,3 +983,13 @@ ir Geomancer / Stoneskin 12>a1234: makes a friend tougher; moves the user back 1
 ir Geomancer / Earthquake 4>e1234*: weak magic hit on everyone; all land on random ranks; the elite one may also stun | damage 40%; elite: stun 20%, 1 turn
 ir Geomancer / Ability 3 123>e1234: three small hits; the target's armour drops; moves the user back 1 | damage 35% three times; armour -2; magic armour -2; 2 turns
 
+$ show wa:Volunteer
+wa Volunteer character: Hired for supplies: one weapon and one support skill, chosen or random; cannot grow; low life | life 50; accuracy 12%; critical 5%; dodge 0%; armour 10%; resists bleed 10%, burn 10%, blind 10%, pin 10%
+wa Volunteer / Strike 1234>e1234: hits | damage 3-5; 1 stamina
+wa Volunteer / Explosive Projectile 1234>e1234: hits | damage 70% of the weapon; armour piercing +25%; 1 heavy ammo; 1 stamina
+wa Volunteer / Ploy 1234>a1234: gives back stamina | 2 stamina
+wa Volunteer / Open Fire 1234>e1234: hits 2 ranks in one row | damage 55% of the weapon; 3 long ammo; 1 stamina
+wa Volunteer / Helping Hand 1234>a1234: heals; removes one random bad state | heals 14-19; 1 stamina
+wa Volunteer / Snap Shot 1234>e1234: hits; moves the target to the other row, same rank | damage 100% of the weapon; 2 short ammo; 1 stamina
+wa Volunteer / Barricade 1234>rank:1234: puts a barricade on an empty place | 1 stamina
+
