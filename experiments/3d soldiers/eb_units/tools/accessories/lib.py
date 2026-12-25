@@ -24,8 +24,8 @@ def dedupe(hs,tol=.035,rel=.05):
             if n==n2 and np.all(np.abs(d-d2)<np.maximum(tol*.5,rel*np.maximum(d,d2))):
                 a=np.sort(np.round(h['P']-h['P'].mean(0),3),0);b=np.sort(np.round(g['P']-g['P'].mean(0),3),0)
                 if len(a)==len(b) and np.abs(a-b).max()<tol: dup=g;break
-        if dup: dup['src'].append(h['i'])
-        else: h['sg']=(n,d);h['src']=[h['i']];keep.append(h)
+        if dup: dup['src'].append(h['i']);dup['worn'].append((h['i'],h['uv'],h['F']))
+        else: h['sg']=(n,d);h['src']=[h['i']];h['worn']=[(h['i'],h['uv'],h['F'])];keep.append(h)
     return keep
 def cult(i):
     """Culture of model number i; None = one the game does not have."""

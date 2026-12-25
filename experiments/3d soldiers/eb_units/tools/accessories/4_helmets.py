@@ -1,31 +1,138 @@
-"""Step 4: the heads with helmets exactly as in the mod (face included), scaled evenly and set on the user's head; he cuts them himself. KEEP = models whose head is more than bare."""
-import os,sys,pickle,re;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from lib import *;from comp import comps
-MOD=[load(D+f) for f in FS];H=[]
-for i,m in enumerate(MOD):
-    k=m.w[7][1]/.659;Ps=[];Fs=[];Us=[];n=0;tris=0
-    for o in m.meshes:
-        if o.rigid is not None and m.names[o.rigid]!='bone_head': continue
-        P=np.array(o.p)[:,[0,2,1]]/k;f=np.array(o.f)
-        if o.rigid is None:
-            hb=np.array([m.names[b]=='bone_head' for b in o.b]);keep=[]
-            for c in comps(o):
-                c=np.array(c);v=np.unique(c);z=P[v]
-                if hb[v].mean()>=.8 or (z[:,2].min()>.52 and len(c)>4 and z[:,2].max()>.72): keep.append(c)          # a whole loose piece on the head
-                else: keep.append(c[hb[c].all(1)])                                             # the head of a one-piece body
-            f=np.concatenate(keep) if keep else f[:0]
-        if len(f)==0: continue
-        Ps.append(P);Fs.append(f+n);Us.append(np.array(o.uv));n+=len(P)
-    P=np.concatenate(Ps);F=np.concatenate(Fs);U=np.concatenate(Us);v=np.unique(F);mp=np.full(len(P),-1);mp[v]=np.arange(len(v))
-    H.append(dict(P=P[v],F=mp[F],uv=U[v],i=i,tex=(m.texs or ['eb'])[0].split('\\')[-1]))
+"""Step 4: helmets, cut off the mod's heads.
 
-KEEP=[7,10,11,12,13,14,16,17,18,19,20,21,23,24,26,27,28,30,31,32,33,34,36,38,39,40,43,44,45,46,48,50,53,54,56,58,59,60,61,64,65,68,70,71,72,73,77,78,79,80,81,82,83,84,85,87,92,95,96,99,100,104,105,108,109,111,112,116,118,119,121,122,123,125,126,128,129,130,131,133,134,136,137,138,139,141,142,143]
-O=[]
-from scipy.spatial import cKDTree
-for i in KEEP+[x for x in range(len(H)) if x not in KEEP]:
-    h=H[i];c=cult(i)
-    if c is None: continue
-    dup=next((o for o in O if abs(len(o['F'])-len(h['F']))<=6 and cKDTree(o['raw']).query(h['P'])[0].max()<.02),None)
-    if dup: dup['cult']=sorted(set(dup['cult'])|{c});dup['src'].append(i);continue
-    if i in KEEP: O.append(dict(cat='helmet',coll='helmets',bone='bone_head',raw=h['P'],P=h['P']*1.46+[0,.052,1.663-.735*1.46],F=h['F'],uv=h['uv'],src=[i],cult=[c],tex=h['tex']))
-pickle.dump(O,open(os.environ['ACC_WORK']+'/heads.pkl','wb'));print('helmets',len(O),collections.Counter(o['cult'][0] for o in O))
+1. The whole head of a model is taken (skin, hair, helmet in one mesh) and unrolled around its axis.
+2. The mesh that carries the face is cut along the helmet's lower edge (helmet_edges.py); helmets, crests and guards that are parts of their own stay whole, hair and torcs go.
+3. See-through paint is cut away (cheek pieces, plumes). The helmet is scaled onto the user's head, 10% bigger than the mod's, and pushed out where his head would show through.
+"""
+import json, os, sys, pickle; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy, mapbox_earcut, numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from shapely import affinity
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+from lib import *
+from comp import comps
+from paint import shown, cut, cross
+import helmet_edges as HE
+BARE = [1,3,15,22,25,29,35,37,41,47,49,55,63,66,69,74,75,76,90,98,110,114,117,120,124,145,19,34,36,54,65,68,71,72,24,116,57,0]   # heads without helmet
+AXIS, TOP, BOTTOM, WIDE, HIGH = .01162, .92, .60, 360, 170                       # the unrolled picture that helmet_edges.py uses
+
+def head(i):
+    """Everything of model i that sits on its head bone: points, triangles, texture coordinates."""
+    m = load(D + FS[i]); k = m.w[7][1] / .659; Ps, Fs, Us, n = [], [], [], 0
+    for o in m.meshes:
+        if o.rigid is not None and m.names[o.rigid] != 'bone_head': continue
+        P, f = np.array(o.p)[:, [0, 2, 1]] / k, np.array(o.f)
+        if o.rigid is None:
+            hb = np.array([m.names[b] == 'bone_head' for b in o.b]); keep = []
+            for c in comps(o):
+                c = np.array(c); v = np.unique(c); z = P[v]
+                if hb[v].mean() >= .8 or (z[:, 2].min() > .52 and len(c) > 4 and z[:, 2].max() > .72): keep.append(c)
+                else: keep.append(c[hb[c].all(1)])
+            f = np.concatenate(keep) if keep else f[:0]
+        if len(f): Ps.append(P); Fs.append(f + n); Us.append(np.array(o.uv)); n += len(P)
+    P, F, U = map(np.concatenate, (Ps, Fs, Us)); v = np.unique(F); mp = np.full(len(P), -1); mp[v] = np.arange(len(v))
+    return P[v], mp[F], U[v]
+def parts(P, F): return [np.array(c) for c in sorted(comps(type('o', (), dict(p=[tuple(x) for x in P], f=[tuple(x) for x in F]))), key=len, reverse=True)]
+def region(i):
+    """The helmet's area on the unrolled head."""
+    r = unary_union([Polygon([(180, -400)] + HE.EDGE[i] + [(360, -400)]).buffer(0), Polygon(HE.CHEEK.get(i, [])).buffer(0)])
+    r = unary_union([r, affinity.scale(r, -1, 1, origin=(180, 0))]).buffer(.01); return unary_union([affinity.translate(r, x, 0) for x in (-360, 0, 360)])
+def clip(P, F, uv, g):
+    NP, NU, NF = list(P), list(uv), []
+    for t in F:
+        p = P[t]; th = np.arctan2(p[:, 0], p[:, 1] - AXIS)
+        if np.ptp(th) > np.pi: th = np.where(th < 0, th + 2 * np.pi, th)
+        if np.hypot(p[:, 0], p[:, 1] - AXIS).min() < .004 or np.ptp(th) > 2.2:    # over the crown or under the chin
+            if p[:, 2].mean() > .75: NF.append(t)
+            continue
+        u = np.stack([(th + np.pi) / (2 * np.pi) * WIDE, (TOP - p[:, 2]) / (TOP - BOTTOM) * HIGH], 1); T = Polygon(u)
+        if T.area < .05:
+            if g.contains(T.centroid): NF.append(t)
+            continue
+        x = T.intersection(g)
+        if x.area > .97 * T.area: NF.append(t); continue
+        if x.area < .04 * T.area: continue
+        M = np.linalg.inv(np.array([u[1] - u[0], u[2] - u[0]]).T); side = np.sign(cross(u[1] - u[0], u[2] - u[0]))
+        for s in getattr(x, 'geoms', [x]):
+            if s.geom_type != 'Polygon' or s.area < .5: continue
+            v = np.array(s.exterior.coords)[:-1]; I = mapbox_earcut.triangulate_float64(v, np.array([len(v)], np.uint32)).reshape(-1, 3).astype(int); n = len(NP)
+            for q in v: b, c = M @ (q - u[0]); w = np.array([1 - b - c, b, c]); NP.append(w @ p); NU.append(w @ uv[t])
+            for a in I:
+                e = cross(v[a[1]] - v[a[0]], v[a[2]] - v[a[0]])
+                if abs(e) > 1e-3: NF.append((a if e * side > 0 else a[::-1]) + n)
+    return np.array(NP), np.array(NF), np.array(NU)
+_trees = []
+def bare(P, F, near=.008):
+    """Which triangles lie on the skin or hair of a bare head."""
+    if not _trees:
+        for b in BARE: p, f, _ = head(b); _trees.append(BVHTree.FromPolygons([Vector(x) for x in p], [tuple(map(int, t)) for t in f]))
+    N = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12; out = []
+    for f, n in zip(F, N):
+        S = [P[f].mean(0), *P[f]]
+        out.append(any(all((h := t.find_nearest(Vector(s)))[3] <= near and (k or abs(np.dot(h[1], n)) >= .8) for k, s in enumerate(S)) for t in _trees))
+    return np.array(out, bool)
+def helmet(i):
+    P0, F0, U0 = head(i); units, q = shown(i, U0, F0); PP, FF, UU, n = [], [], [], 0
+    def take(P, F, U, card=False):
+        nonlocal n
+        if card and len(F): P, F, U = cut(P, F, U, q)                              # cheek pieces, plumes: painted shapes on plain cards
+        if len(F): PP.append(P); FF.append(F + n); UU.append(U); n += len(P)
+    for k, c in enumerate(parts(P0, F0)):
+        v = P0[np.unique(c)]; big = len(c) >= 30 and np.ptp(v[:, 0]) > .09 and np.ptp(v[:, 1]) > .09
+        if k in HE.DROP.get(i, ()): continue
+        if i in HE.PARTS:
+            if not big or k in HE.PARTS[i]: take(P0, c, U0, not big) if v[:, 2].max() >= .68 else None
+        elif big and ((v[:, 1] > .10) & (v[:, 2] < .70)).any():                    # the mesh with the face
+            if i in HE.GUARD:
+                t = P0[c].mean(1); g = (abs(np.arctan2(t[:, 0], t[:, 1] - AXIS)) > 2.) & (t[:, 2] < .76) & ~bare(P0, c); take(P0, c[g], U0); c = c[~g]
+            take(*clip(P0, c, U0, region(i)))
+        elif v[:, 2].max() >= .68: take(P0, c, U0, not big)
+    P, F, U = map(np.concatenate, (PP, FF, UU)); v = np.unique(F); mp = np.full(len(P), -1); mp[v] = np.arange(len(v)); return P[v], mp[F], U[v], units, q
+HEAD, SIZE, GAP = np.array([0, .057, 1.66]), 1.1, .012
+def on_head(P, F):
+    """Onto the user's head: bigger until most of it clears the skin, then only the spots that still touch move out."""
+    R = json.load(open(os.environ['ACC_WORK'] + '/ref.json'))['BASE BODY.001']; V = np.array(R['v']); T = np.array([(p[0], p[i], p[i + 1]) for p in R['polys'] for i in range(1, len(p) - 1)])
+    T = T[(V[T][:, :, 2] > 1.44).all(1)]; S = np.concatenate([np.einsum('ab,tbc->tac', [(a / 8, b / 8, (8 - a - b) / 8) for a in range(9) for b in range(9 - a)], V[T]).reshape(-1, 3)]); S = S[S[:, 2] > 1.5]
+    P = HEAD + (P * 1.46 + [0, .052, 1.663 - .735 * 1.46] - HEAD) * SIZE; r = np.linalg.norm(S - HEAD, axis=1); U = (S - HEAD) / r[:, None]
+    def short(P):
+        """For every skin sample under the helmet: how far the helmet falls short of it, and the triangle there."""
+        g = BVHTree.FromPolygons([Vector(p) for p in P], [tuple(map(int, f)) for f in F]); out = []
+        for u, d in zip(U, r):
+            far, at, tri = 0, 0., None
+            while True:                                                           # the outermost layer counts
+                h = g.ray_cast(Vector(HEAD + u * at), Vector(u), .5 - at)
+                if h[0] is None: break
+                far, tri = at + h[3], h[2]; at = far + 1e-4
+            out.append((d + GAP - far, tri, far) if tri is not None else (-1, None, 1))
+        return out
+    s = [(d + f) / f for d, t, f in short(P) if t is not None]; P = HEAD + (P - HEAD) * np.clip(np.percentile(s, 80), 1, 1.18)
+    D = (P - HEAD) / np.linalg.norm(P - HEAD, axis=1, keepdims=True); near = np.exp(-(np.arccos(np.clip(D @ D.T, -1, 1)) / .3) ** 2)     # neighbours move along, so no seam opens
+    rest, out = P.copy(), np.zeros(len(P))
+    for _ in range(12):
+        move = np.zeros(len(P))
+        for (d, t, f) in short(P):
+            if d > 0:
+                for v in F[t]: move[v] = max(move[v], d * 1.05)
+        if not move.any(): break
+        out = np.minimum(out + (near * move).max(1), .06); P = rest + D * out[:, None]
+    return P
+if __name__ == '__main__':
+    from shape import same
+    from scipy.spatial import cKDTree
+    O = []; mine = sorted(set(HE.EDGE) | set(HE.PARTS))
+    for i in mine:
+        if cult(i) is None: continue
+        P, F, U, units, q = helmet(i); c = cult(i)
+        o = dict(cat='helmet', coll='helmets', bone='bone_head', P=P, F=F, uv=U, src=[i], units=units, cult=[c], tex=q)
+        twin = next((x for x in O if same(x, o)), None)
+        if twin: twin['units'] += [u for u in units if u not in twin['units']]; twin['src'].append(i); twin['cult'] += [c] * (c not in twin['cult'])
+        else: O.append(o)
+    for i in set(range(len(FS))) - set(mine) - set(BARE):                              # the same head on another model: only its units are new
+        P0, F0, U0 = head(i); units = shown(i, U0, F0)[0]
+        for o in O:
+            if any(len(P := head(k)[0]) and abs(len(P) - len(P0)) <= 6 and cKDTree(P).query(P0)[0].max() < .02 for k in o['src'][:1]):
+                o['units'] += [u for u in units if u not in o['units']]; o['src'].append(i); o['cult'] += [c for c in [cult(i)] if c and c not in o['cult']]; break
+    for o in O: o.pop('_pts', None); o['P'] = on_head(o['P'], o['F'])
+    pickle.dump(O, open(os.environ['ACC_WORK'] + '/heads.pkl', 'wb')); print('helmets', len(O), collections.Counter(o['cult'][0] for o in O))

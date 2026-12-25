@@ -8,3 +8,5 @@
 - One NLA track in the user's Blender file is on solo (the star): Blender then plays only that one. Clear `is_solo` before posing a type, or read the clips' curves.
 - The first key of every mod clip is the skeleton's base pose, not movement: start at the second key.
 - The mod's meshes are torn along their texture seams: join points in the same place before smooth shading, or the seams show as edges.
+- A model's piece does not mean its units wear it: check each unit's own paint (`paint.py`) before naming or keeping it.
+- Painted patterns are not geometry: look at the textured model before saying a piece does not exist.

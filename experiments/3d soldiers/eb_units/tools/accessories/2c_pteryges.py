@@ -1,14 +1,17 @@
 """Step 2c: pteryges. The mod paints them on its skirts, so every painted strip is traced here and becomes a real strip hanging around the user's base body.
 
 1. ROWS: the strips of one half of each design, front to back, read off the unrolled skirt (750 pixels = 180 degrees, 750 pixels = 1 EB unit down from z .13):
-   (left, right, bottom) of each strip's lower edge, plus the row's top and the shape of its tips. The other half is the mirror image.
-2. A strip hangs from the waist: outward with the hips, then straight down, each row on top of the one before it.
+   (left, right, bottom) of each strip's lower edge, plus the row's top and the shape of its tips.
+2. A row goes all the way round: as many strips of that width as fit, edge to edge, with their own lengths; the mod leaves the front open only to save paint.
+3. A strip hangs from the waist: outward with the hips, then straight down, each row on top of the one before it, a half strip further round.
 """
 import os,sys,json,pickle;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from lib import cult
+from paint import wearers
 R=json.load(open(os.environ['ACC_WORK']+'/ref.json'))['BASE BODY.001'];V=np.array(R['v'])
 GAP,LAYER,THICK=.016,.012,.012
+WAIST,LONG=.768,1.25                                                              # where they hang from, and how much longer than on the mod's short skirts
 # rows from the skirt outwards: (top, tip, strips)
 ROWS={
  (11,97):[(38,'square',[(78,130,200),(160,208,190),(240,290,207),(312,365,197),(430,490,207),(505,575,205),(620,705,207)]),
@@ -38,7 +41,7 @@ ROWS={
          (140,'square',[(60,103,228),(158,195,225),(243,315,230),(360,440,240),(500,550,245),(600,660,238)]),
          (20,'square',[(108,156,155),(197,245,152),(317,340,155),(402,478,160),(537,595,160),(667,705,160)]),
          (20,'square',[(57,106,132),(158,195,135),(247,315,143),(342,400,145),(480,535,150),(597,665,143)])]}
-LEAN=([0,107,160,250,300,365,410,465,515,572,645,705,750],[0,12,22,8,0,3,10,35,42,18,30,10,0])   # how far the strips' tops lie before their tips
+ALSO={(11,97):[11,97,(12,'^Thorakitai'),15,86,93]}                             # more units with the same strips
 height=lambda y:np.interp(.13-y/750,[-.46,-.05,.13,.30],[.30,.62,.80,1.02])
 # the body's outline from above, slice by slice: how far out it reaches in each direction, never less than higher up
 T=np.array([(p[0],p[i],p[i+1]) for p in R['polys'] for i in range(1,len(p)-1)])
@@ -59,23 +62,26 @@ def outline(z):
         out.append(best)
     return out
 FAR=np.maximum.accumulate(np.array([outline(z) for z in Z]),0)
+from scipy.ndimage import gaussian_filter1d,maximum_filter1d
+FAR=gaussian_filter1d(maximum_filter1d(FAR,9,axis=1,mode='reflect'),5,axis=1,mode='reflect')     # rounder than the body: cloth does not follow its corners
 def far(d,z): return np.array([np.interp(z,Z[::-1],np.array([np.interp(d,DIR,r) for r in FAR])[::-1])])[0]
 HALF=np.array([far(np.pi/2,.65),(far(0,.65)+far(np.pi,.65))/2])
-def turn(x):
-    """The round skirt's direction on the flatter body; the openings in front and behind close by a third, as they look on the mod's narrow body."""
-    a=np.radians(np.interp(x,[0,60,375,690,750],[0,40,375,710,750])*.24);return np.arctan2(HALF[0]*np.sin(a),HALF[1]*np.cos(a))
+_a=np.linspace(0,2*np.pi,721);_xy=np.stack([HALF[0]*np.sin(_a),HALF[1]*np.cos(_a)],1);_way=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(_xy,axis=0),axis=1))])
+def turn(share):
+    """Direction (0 = front) after that share of the way round the hips."""
+    w=np.interp(np.asarray(share)%1,_way/_way[-1],np.arange(721));return np.unwrap(np.arctan2(np.interp(w,np.arange(721),_xy[:,0]),np.interp(w,np.arange(721),_xy[:,1])))
 def strip(l,r,top,bottom,layer,tip):
-    lean=np.interp([l,r],*LEAN);zt,zb=height(top),height(bottom);P=[]
+    zt=WAIST if top<130 else height(top);zb=zt-(height(top)-height(bottom))*LONG;P=[]
     levels=[0,.5,1] if tip=='square' else [0,.5,.86,1]
     for k in levels:
-        x=np.array([l,r])-lean*(1-k);z=zt+(zb-zt)*k;D=turn(x)
+        z=zt+(zb-zt)*k;D=turn([l,r])
         if tip=='pointed' and k==1: D=np.array([D.mean()]*2)
-        rad=np.array([far(d,z) for d in D])
+        rad=np.array([far(abs(d),z) for d in D])
         ends=np.stack([np.sin(D)*rad,np.cos(D)*rad],1);push=0
         for s in (.25,.5,.75):                                            # a flat strip must clear the body's corners between its edges too
-            m=ends[0]*(1-s)+ends[1]*s;push=max(push,far(np.arctan2(*m),z)-np.linalg.norm(m))
+            m=ends[0]*(1-s)+ends[1]*s;push=max(push,far(abs(np.arctan2(*m)),z)-np.linalg.norm(m))
         for d in ((D[0],D[1]) if not(tip=='pointed' and k==1) else (D[0],)):
-            q=far(d,z)+push+GAP+LAYER*layer;P+=[(np.sin(d)*q,np.cos(d)*q,z),(np.sin(d)*(q-THICK),np.cos(d)*(q-THICK),z)]
+            q=far(abs(d),z)+push+GAP+LAYER*layer;P+=[(np.sin(d)*q,np.cos(d)*q,z),(np.sin(d)*(q-THICK),np.cos(d)*(q-THICK),z)]
     F=[];n=len(levels)
     for a in range(n-1):
         i=a*4;last=tip=='pointed' and a==n-2
@@ -88,11 +94,13 @@ OUT=[]
 for models,rows in ROWS.items():
     P,F,U=[],[],[];n=0
     for layer,(top,tip,strips) in enumerate(rows):
-        for l,r,b in strips:
-            p,f,u=strip(l,r,top,b,layer,tip)
-            for q,g in ((p,f),(p*[-1,1,1],f[:,::-1])): P.append(q);F.append(g+n);U.append(u);n+=len(q)
+        width=np.mean([r-l for l,r,_ in strips]);count=2*round(750/(width*1.3));own=[b for _,_,b in strips]
+        for k in range(count):
+            half=min(k,count-k)*2/count*(len(own)-1)                               # the lengths run from front to back on both sides
+            m=(k+.5*(layer%2))/count;p,f,u=strip(m-.43/count,m+.43/count,top,own[round(half)],layer,tip)
+            P.append(p);F.append(f+n);U.append(u);n+=len(p)
     cultures=[]
     for i in models:
         if cult(i) not in cultures: cultures.append(cult(i))
-    OUT.append(dict(cat='pteryges',coll='pteryges',bone='bone_pelvis',P=np.concatenate(P),F=np.concatenate(F),uv=np.concatenate(U),src=list(models),cult=cultures,mode='traced',later=True))
+    OUT.append(dict(cat='pteryges',coll='pteryges',bone='bone_pelvis',P=np.concatenate(P),F=np.concatenate(F),uv=np.concatenate(U),src=list(models),cult=cultures,mode='traced',units=wearers(ALSO.get(models,models))))
 pickle.dump(OUT,open(os.environ['ACC_WORK']+'/pteryges.pkl','wb'));print(len(OUT),[len(o['F']) for o in OUT])

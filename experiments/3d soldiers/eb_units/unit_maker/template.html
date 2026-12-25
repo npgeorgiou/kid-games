@@ -63,7 +63,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--so
 // ---------------- SECTION: DATA -- bones, objects, clips
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), T = THREE;
 const FACTIONS = {'Makedonia':'hellenic','Epeiros':'hellenic','Koinon Hellenon':'hellenic','Arche Seleukeia':'hellenic','Ptolemaioi':'hellenic','Arverni':'celtic','Pritanoi':'celtic','Getai':'thracian','Pontos':'eastern','Hayasdan':'eastern','Swêboz':'germanic','Lusotannan':'iberian','Carthage':'carthaginian','Rome':'italic'};
-const SLOTS = {weapon:'Weapon','left hand':'Left hand',helmet:'Helmet',shoulders:'Shoulders',neck:'Neck',chest:'Chest',pteryges:'Pteryges',belt:'Belt',scabbard:'Scabbard',quiver:'Quiver'};
+const SLOTS = {weapon:'Weapon',shield:'Shield',helmet:'Helmet',shoulders:'Shoulders',neck:'Neck',chest:'Chest',pteryges:'Pteryges',belt:'Belt',scabbard:'Scabbard',quiver:'Quiver'};
 const TYPES = {swordsman:'Swordsman',spearman:'Spearman',axeman:'Axeman',javelinman:'Javelinman',pikeman:'Pikeman',archer:'Archer',two_hander:'Two-hander'};
 const MOTIONS = {Mixed:/^(idle|taunt|celebrate)/,Stand:/^stand$/,Ready:/^ready$/,Walk:/^walk$/,Run:/^run$/,Attack:/^(attack|fire|throw|shoot)/,Charge:/^charge$/,Hit:/^(knockback|react)/,Die:/^die/};
 const LOOPS = /^(stand|ready|walk|run|charge|advance|retreat)$/;
@@ -97,7 +97,12 @@ const blank = () => ({name: 'New unit', type: 'swordsman', faction: '', shuffle:
 const unit = () => units[sel];
 function clean(list) {                                                            // drops objects that are no longer in the Blender file
   let lost = 0;
-  const out = list.filter(u => u && u.items && TYPES[u.type]).map(u => { const b = blank(); for (const s in b.items) b.items[s] = (u.items[s] || []).filter(n => n === '' || objects.has(n) || (lost++, false)); return {...b, name: String(u.name), type: u.type, faction: FACTIONS[u.faction] ? u.faction : '', shuffle: u.shuffle || 1, items: b.items}; });
+  const out = list.filter(u => u && u.items && TYPES[u.type]).map(u => { const b = blank();
+    for (const [s, names] of Object.entries(u.items)) for (const old of names) {
+      const n = objects.has(old) ? old : D.renamed[old] || old, home = b.items[n ? objects.get(n)?.slot : s === 'left hand' ? 'shield' : s];
+      if (!home) lost++; else if (!home.includes(n)) home.push(n);
+    }
+    return {...b, name: String(u.name), type: u.type, faction: FACTIONS[u.faction] ? u.faction : '', shuffle: u.shuffle || 1, items: b.items}; });
   if (lost) say(lost + ' objects are no longer in the Blender file');
   return out;
 }
@@ -116,7 +121,7 @@ const camera = new T.PerspectiveCamera(30, 1, .1, 200), view = {yaw: .35, pitch:
 const world = new T.Group(); world.rotation.set(-Math.PI / 2, 0, Math.PI); scene.add(world);   // Blender: up is z, soldiers look along +y
 const shade = new T.MeshBasicMaterial({color: 0x7f8a7c, transparent: true, opacity: .45, depthWrite: false});
 const soldiers = Array.from({length: SOLDIERS}, (_, i) => {
-  const g = new T.Group(), geo = shape(D.body).clone(); const row = i < 3 ? 0 : i < 7 ? 1 : 2; g.position.set((i - [1, 4.5, 8][row]) * 1.75, 1.7 - row * 1.7, 0);
+  const g = new T.Group(), geo = shape(D.body).clone(); const row = i < 3 ? 0 : i < 7 ? 1 : 2; g.position.set((i - [1, 4.5, 8][row]) * 1.4, 1.35 - row * 1.35, 0);
   const body = new T.Mesh(geo, paint); body.frustumCulled = false;
   const spot = new T.Mesh(new T.CircleGeometry(.55, 24), shade); spot.position.z = .01; g.add(body, spot); world.add(g);
   return {i, g, geo, spot, gear: {}, time: 0, clip: null, pace: .93 + Math.random() * .14, bag: [], move: new T.Vector3(), now: bones.map(() => new T.Quaternion()), from: null, skin: bones.map(() => new T.Matrix4()), pose: bones.map(() => new T.Matrix4())};
@@ -195,12 +200,16 @@ const small = new T.WebGLRenderer({antialias: true, alpha: true}); small.setSize
 const box = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, -50, 50), holder = new T.Group(), ghost = new T.Mesh(shape(D.body), new T.MeshLambertMaterial({color: 0x6b675f}));
 box.add(lights(), holder);
 function picture(o, canvas) {
-  const m = new T.Mesh(shape(o), paint), held = ['weapon', 'left hand'].includes(o.slot), worn = !held && o.slot !== 'helmet';
+  const m = new T.Mesh(shape(o), paint), held = ['weapon', 'shield'].includes(o.slot), worn = !held && o.slot !== 'helmet';
   holder.clear(); holder.rotation.set(0, 0, 0); holder.add(m); if (worn) holder.add(ghost);
   if (held) holder.rotation.set(0, 0, /shield/.test(o.kind) ? 0 : -Math.PI / 4);           // seen flat on, long things corner to corner
   else { holder.rotation.set(-Math.PI / 2 + .15, 0, 0); const turn = new T.Group(); turn.rotation.z = worn && shape(o).boundingBox.getCenter(new T.Vector3()).y < -.12 ? -.6 : Math.PI - .6; turn.add(...holder.children); holder.add(turn); }
+  if (o.kind === 'standard') {                                                     // upright, its broad side to us, only the sign at the top
+    const z = shape(o).boundingBox.getSize(new T.Vector3()), turn = new T.Group(); turn.rotation.y = z.z > z.x ? Math.PI / 2 : 0; turn.add(m); holder.add(turn); holder.rotation.set(0, 0, 0);
+  }
   holder.updateMatrixWorld(true);
-  const b = new T.Box3().setFromObject(m, true); if (worn) { const low = ['pteryges', 'belt'].includes(o.slot); b.union(new T.Box3(new T.Vector3(-.3, low ? .4 : .55, -.4), new T.Vector3(.3, low ? .95 : 1.5, .4))); }
+  const b = new T.Box3().setFromObject(m, true); if (o.kind === 'standard') b.min.y = b.max.y - 1.3;
+ if (worn) { const low = ['pteryges', 'belt'].includes(o.slot); b.union(new T.Box3(new T.Vector3(-.3, low ? .4 : .55, -.4), new T.Vector3(.3, low ? .95 : 1.5, .4))); }
   const c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()), r = Math.max(z.x, z.y) * .56;
   Object.assign(eye, {left: c.x - r, right: c.x + r, top: c.y + r, bottom: c.y - r}); eye.position.set(0, 0, c.z); eye.updateProjectionMatrix();
   small.render(box, eye); canvas.width = canvas.height = 200; canvas.getContext('2d').drawImage(small.domElement, 0, 0);
@@ -227,14 +236,15 @@ function toggle(n, tile) {
   tile.classList.toggle('on', i < 0); keep(); drawSlots(); dress();
 }
 function tile(o) {
-  const b = button('', unit().items[slot].includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'), text = o.name.replace(/ - [^-]*$/, '');
+  const b = button('', unit().items[slot].includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'), [, units, what] = o.name.match(/^(.*) - (.*?)(?: \d+)?$/) || [0, o.name, o.kind], text = what === o.kind ? units : what[0].toUpperCase() + what.slice(1) + ': ' + units;
   c.dataset.o = o.name; seen.observe(c); b.title = (o.own ? 'Yours: ' : '') + o.name + (o.units ? '\n' + o.units : ''); b.append(c, el('span', '', text)); return b;
 }
 function drawTiles() {
   const u = unit(), want = FACTIONS[u.faction], find = $('find').value.trim().toLowerCase(), ticked = u.items[slot];
   $('cult').textContent = allCultures || !want ? 'All cultures' : 'Only ' + want; $('cult').disabled = !want; $('cult').style.opacity = want ? 1 : .5;
   const list = D.objects.filter(o => o.slot === slot && (ticked.includes(o.name) || (!find || (o.name + ' ' + o.units).toLowerCase().includes(find)) && (allCultures || !want || o.own || o.cultures.includes(want))));
-  const groups = [['Yours', o => o.own], ['For the ' + TYPES[u.type].toLowerCase(), o => !o.own && o.type === u.type], [['weapon', 'left hand'].includes(slot) ? 'From other types' : 'From EB', o => !o.own && o.type !== u.type]];
+  const flag = o => o.kind === 'standard';
+  const groups = [['Yours', o => o.own], ['For the ' + TYPES[u.type].toLowerCase(), o => !o.own && o.type === u.type], [['weapon', 'shield'].includes(slot) ? 'From other types' : 'From EB', o => !o.own && o.type !== u.type && !flag(o)], ['Standards', flag]];
   const out = [];
   groups.forEach(([name, test], g) => {
     const L = list.filter(test); if (!L.length && g) return;

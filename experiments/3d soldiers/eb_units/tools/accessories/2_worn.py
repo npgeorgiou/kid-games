@@ -1,10 +1,11 @@
 """Step 2: scabbards, quivers, shoulder armour, standards, torcs, chest pieces and belt straps, refitted from the EB body to the user's base body and moved out of its skin by fit.py."""
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from lib import *;from comp import comps
+from lib import *;from comp import comps;from paint import shown,cut,tables;from shape import same
 import json,re,pickle
 R=json.load(open(os.environ['ACC_WORK']+'/ref.json'))
 LHAND=np.array([-.9635,-.0113,1.1806])
 MOD=[load(D+f) for f in FS]
+OWNER=dict(macedon='Makedonia',thrace='Epeiros',greek='Koinon Hellenon',julii='Arche Seleukeia',numidia='Ptolemaioi',brutii='Baktria',carthage='Pontos',slave='rebels',britons='Pritanoi',gauls='Aedui',scythia='Arverni',germans='Sweboz',dacia='Getai',armenia='Sauromatae',parthia='Pahlava',pontus='Saka Rauka')
 OUT=[]   # dict(cat,coll,bone,P,F,uv,src,tex)
 def tex(i): 
     t=MOD[i].texs; return (t[0].split('\\')[-1] if t else 'eb')
@@ -12,7 +13,14 @@ def add(cat,coll,bone,P,F,uv,i,srcs=None):
     vi=np.unique(F);mp=np.full(len(P),-1);mp[vi]=np.arange(len(vi))
     OUT.append(dict(cat=cat,coll=coll,bone='bone_'+bone,P=np.asarray(P)[vi],F=mp[np.asarray(F)],uv=np.asarray(uv)[vi],src=sorted(set(srcs or [i])),tex=tex(i)))
 for h in dedupe(held()):
-    if 'standard' in h['name'].lower() or h['name'].lower()=='draco': add('standard','standards','Lhand',h['P']*1.3+LHAND,h['F'],h['uv'],h['i'],h['src'])
+    if 'standard' in h['name'].lower() or h['name'].lower()=='draco':
+        kept={}
+        for units,pic in tables()[FS[h['i']].lower()]:                            # one pole model carries every faction's sign; the paint shows only its own
+            P,F,uv=cut(h['P'],h['F'],h['uv'],pic);key=(round(len(F)/40),*np.ptp(P,0).round(1)) if len(F) else None;of=next((n for k,n in OWNER.items() if k in os.path.basename(pic).lower()),None)
+            if key is None: continue
+            if key not in kept: add('standard','standards','Lhand',P*1.3+LHAND,F,uv,h['i'],h['src']);OUT[-1].update(units=list(units),tex=pic);kept[key]=(OUT[-1],[])
+            kept[key][1].append(of)
+        for o,of in kept.values(): of=[n for n in dict.fromkeys(of) if n];o['what']='standard'+(f" ({' and '.join(of)})" if 0<len(of)<3 else '')
 # ---------------- worn: EB body -> base body, slice by slice
 ZE=[-.95,-.46,-.05,.13,.30,.43,.51,.60,.659,.9];ZB=[-.03,.30,.62,.80,1.02,1.20,1.33,1.42,1.47,1.79]
 SX=[1.35,1.38,1.38,1.66,1.85,1.93,1.95,1.5,1.46,1.46];YB=[1.,1.,1.28,1.05,1.32,1.32,1.3,1.3,1.2,1.2];YF=[.9,.9,.95,1.16,1.25,1.25,1.3,1.4,1.5,1.5]
@@ -36,9 +44,11 @@ def get(i,j,q=None):
     return P,np.array([t for c in cs for t in c]),np.array(o.uv),o
 def byname(i,rx): return [j for j,o in enumerate(MOD[i].meshes) if re.search(rx,o.name,re.I)]
 WORN=collections.defaultdict(list)
-def w(cat,coll,bone,i,j,q=None,mode='warp',P=None):
-    P0,F,uv,o=get(i,j,q)
-    WORN[cat].append((coll,bone,i,(P0 if P is None else P),F,uv,mode))
+def w(cat,coll,bone,i,j,q=None,mode='warp'):
+    P,F,uv,o=get(i,j,q);units,pic=shown(i,uv,F)
+    if not pic: return                                                            # no unit's paint shows it: the mod hides it everywhere
+    P,F,uv=cut(P,F,uv,pic)
+    if len(F): WORN[cat].append(dict(coll=coll,bone=bone,i=i,P=P,F=F,uv=uv,mode=mode,units=units,tex=pic))
 a=None
 for i,j,q in [(2,5,[0,1,3]),(3,3,a),(4,3,a),(6,5,[1,2,3,4]),(7,4,a),(10,8,a),(11,5,a),(12,6,a),(13,5,a),(14,4,a),(16,7,a),(17,4,a),(18,4,[0]),(19,4,a),(20,6,a),(23,0,a),(24,4,[5]),(24,4,[6]),(26,4,a),(28,5,a),(29,5,a),(31,4,[1]),(31,4,[2,3]),(32,6,a),(33,5,a),(34,8,a),(36,5,[4]),(37,5,[5,3]),(40,5,a),(41,3,a),(42,3,[5]),(42,3,[7]),(43,5,a),(46,4,[0]),(47,3,[1,2]),(51,5,a),(52,4,a),(52,5,[0]),(53,5,[0]),(55,3,[1,2]),(56,5,a),(57,4,a),(58,3,a),(59,5,a),(61,0,a),(62,6,a),(62,7,a),(64,4,[0,1]),(67,0,a),(70,5,[0]),(76,6,a),(78,4,a),(79,5,a),(80,4,a),(81,4,a),(82,4,a),(84,4,a),(87,3,a),(88,4,a),(89,4,a),(94,1,a),(95,3,a),(100,6,a),(101,4,[2,3]),(103,5,a),(104,5,a),(108,7,a),(109,5,a),(110,3,a),(111,5,a),(113,6,a),(118,4,a),(119,4,a),(120,3,a),(122,3,a),(123,6,a),(124,4,a),(125,3,[1,2,3,4]),(126,6,a),(127,6,a),(129,4,a),(130,4,a),(131,6,[1]),(132,5,a),(135,6,a),(136,3,a),(138,4,a),(139,6,a),(141,5,a),(144,6,a),(145,4,a)]:
     w('scabbard','scabbards','pelvis',i,j,q,'stiff')
@@ -46,28 +56,25 @@ for i,j,q in [(0,4,[0,1]),(41,2,a),(51,4,a),(59,4,a),(61,3,a),(76,5,a),(101,4,[1
 for i in(50,63,69,83,98):
     for j in byname(i,'quiver|bowcase'): w('quiver','quivers','pelvis',i,j,None,'stiff')
 for i,j,q in [(11,4,a),(83,4,a),(12,5,a),(14,6,a),(16,6,a),(20,5,a),(53,5,[2,3,4,5]),(62,5,a),(79,4,a),(88,6,a),(94,6,a),(101,5,[2]),(106,5,a),(108,5,a),(111,4,a),(113,5,a),(118,6,[1,2]),(125,4,[5]),(126,5,a),(127,3,a),(131,7,[5]),(132,4,a),(135,5,a),(137,4,a),(138,3,a)]: w('shoulder armour','shoulder armour','torso',i,j,q)
-# pieces that sit inside other meshes of the mod (loose parts of a body, a torc, a cape); a near-copy of one listed above is dropped, so its name does not change
-FIRST={cat:len(L) for cat,L in WORN.items()}
+# pieces that sit inside other meshes of the mod (loose parts of a body, a torc, a cape)
 for i,j,q in [(15,3,[1]),(21,3,[3]),(31,2,[1]),(38,7,a),(56,4,a),(81,3,a),(85,3,a),(86,3,a),(91,3,a),(92,4,a),(93,6,a),(97,3,a),(119,3,a),(128,4,[1,2]),(133,6,a),(139,4,a)]: w('shoulder armour','shoulder armour','torso',i,j,q)
 for i,j,q in [(95,4,a)]: w('shoulder armour','shoulder armour','torso',i,j,q,'arm')
 for i,j,q in [(1,1,a),(12,4,a),(15,3,[0,2,3]),(16,0,a),(17,8,a),(18,3,a),(19,0,a),(20,4,a),(21,3,[0,1,2]),(25,6,a),(28,4,a),(31,2,[0,2,3]),(32,5,a),(33,4,a),(34,12,a),(37,5,[1,7,8]),(38,0,a),(43,4,a),(70,3,a),(72,3,a),(73,3,a),(76,3,a),(77,0,[0,1,2]),(90,2,a),(104,4,a),(105,4,a),(109,4,a),(120,6,a)]: w('torc','torcs','torso',i,j,q,'neck')
 for i,j,q in [(3,6,[0,1]),(40,4,a),(44,4,a),(68,4,a),(109,7,[3,10])]: w('chest piece','chest pieces','torso',i,j,q)
 for i,j,q in [(106,7,a),(113,7,a),(127,5,a),(128,5,a),(132,7,a),(133,9,a)]: w('belt strap','belt straps','pelvis',i,j,q)
-# drop near-copies, then map
+# one object per shape, with all units that wear it; then onto the user's body
+ALIKE={'scabbard':(.06,True),'quiver':(.08,True),'torc':(.08,True)}                # how much two may differ, and whether where they hang matters
 for cat,L in WORN.items():
-    kept=[]
-    for n,t in enumerate(L):
-        coll,bone,i,P,F,uv,mode=t;later=n>=FIRST.get(cat,0);Q=P[np.unique(F)];d=np.ptp(Q,0);dup=None
-        for g in kept:
-            if len(g[1])==len(F) and (mode=='neck' or np.all(abs(g[2]-d)<.02) and np.abs(g[3]-Q.mean(0)).max()<.03): dup=g;break
-        if dup:
-            if dup[5]==later: dup[4].append(i)
-        else: kept.append([t,F,d,Q.mean(0),[i],later])
-    for (coll,bone,i,P,F,uv,mode),_,_,_,src,later in kept:
-        Q=stiff(P[np.unique(F)],mid=bone=='torso') if mode=='stiff' else neck(P,F) if mode=='neck' else arm(P) if mode=='arm' else warp(P)
-        if mode=='stiff':
-            full=np.zeros_like(P);full[np.unique(F)]=Q;Q=full
-        add(cat,coll,bone,Q,F,uv,i,src);OUT[-1]['mode']=mode;OUT[-1]['later']=later or cat not in FIRST
+    limit,slide=ALIKE.get(cat,(.035,False));kept=[]
+    for t in sorted(L,key=lambda t:-len(t['units'])):
+        twin=next((k for k in kept if same(k,t,limit,slide)),None)
+        if twin: twin['units']+=[u for u in t['units'] if u not in twin['units']];twin['src'].append(t['i'])
+        else: kept.append(dict(t,src=[t['i']]))
+    for t in kept:
+        P,F,mode=t['P'],t['F'],t['mode'];v=np.unique(F)
+        if mode=='stiff': Q=np.zeros_like(P);Q[v]=stiff(P[v],mid=t['bone']=='torso')
+        else: Q=neck(P,F) if mode=='neck' else arm(P) if mode=='arm' else warp(P)
+        add(cat,t['coll'],t['bone'],Q,F,t['uv'],t['i'],t['src']);OUT[-1].update(mode=mode,units=t['units'],tex=t['tex'])
 if __name__=='__main__':
     print(len(OUT),collections.Counter(o['cat'] for o in OUT))
     for o in OUT:o['cult']=[c for c,_ in collections.Counter(cult(x) or FS[x][2:].split('_')[0] for x in o['src']).most_common()]

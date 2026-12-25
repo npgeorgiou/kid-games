@@ -6,7 +6,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 bpy.ops.wm.open_mainfile(filepath=os.environ['ACC_BLEND'],use_scripts=False)
 print(bpy.app.version_string,bpy.data.version)
 FLIP=True;FS=sorted(f for f in os.listdir(os.environ['ACC_MODELS']) if f.lower().endswith('.cas'))
-O=[o for f in('worn_fit','held','heads','pteryges') for o in pickle.load(open(os.environ['ACC_WORK']+'/'+f+'.pkl','rb'))]
+O=[o for f in('worn_fit','held','heads','pteryges','armour') for o in pickle.load(open(os.environ['ACC_WORK']+'/'+f+'.pkl','rb'))]
 for o in O:
     if o.get('kind')=='swordC': o['cat']='curved sword'
 arm=bpy.data.objects['Armature'];base=bpy.data.collections['base unit']
@@ -17,7 +17,7 @@ def coll(name):
     c=bpy.data.collections.get(name)
     if not c: c=bpy.data.collections.new(name);base.children.link(c)
     return c
-for o in sorted(O,key=lambda o:(o.get('later',False),o['cat'],o['cult'][0])):
+for o in sorted(O,key=lambda o:(o['cat'],o['cult'][0])):
     cat,cu=o['cat'],o['cult'][0] if len(o['cult'])<3 or 'mode' in o or cat_std(o) else 'common'
     k=cat.split(' left')[0].split(' right')[0]
     n[cat,cu]+=1
@@ -32,7 +32,7 @@ for o in sorted(O,key=lambda o:(o.get('later',False),o['cat'],o['cult'][0])):
     ob.parent=arm;ob.parent_type='BONE';ob.parent_bone=o['bone']
     ob.matrix_parent_inverse=(b.matrix_local@Matrix.Translation((0,b.length,0))).inverted()
     ob['cultures']=', '.join(o['cult']);ob['eb_models']=', '.join(FS[i][:-4] for i in o['src'])
-    if o.get('later'): ob['later']=True
+    ob['kind'],ob['units'],ob['what']=cat,', '.join(o['units']),o.get('what',cat)
     new.append(ob)
 vl.update()
 for ob in new: ob.hide_set(True);ob.hide_render=True

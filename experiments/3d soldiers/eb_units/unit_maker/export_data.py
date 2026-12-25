@@ -8,9 +8,9 @@ Usage: export_data.py units.blend     (Python with bpy)
 3. Clips: per track, every bone's turn and the pelvis' move, sampled 20 times a second (the clips' own rate),
    without the base pose that the mod's files have as first key.
 4. Colours: one per triangle, from the file's own materials; Blender's standard light grey where there is none.
-5. Normals: Blender's own, for every triangle corner (the body gets the same auto smooth as the objects: edges over 30 degrees stay sharp).
+5. Normals: Blender's own, for every triangle corner (shade smooth, for the body too).
 """
-import base64, json, math, os, sys, zlib
+import base64, json, os, sys, zlib
 import bpy
 import numpy as np
 from mathutils import Matrix
@@ -24,7 +24,7 @@ OWN_KIND = {"SWORD": "sword", "kopis": "curved sword", "axe": "axe", "club": "cl
             "SMALL ELBOW SHIELD": "small shield", "shield with javelins": "shield with javelins", "ShoulderPads": "shoulder armour",
             "SMURF HELMET": "helmet"}
 SLOT = {"scabbard": "scabbard", "quiver": "quiver", "shoulder armour": "shoulders", "helmet": "helmet", "torc": "neck", "chest piece": "chest",
-        "pteryges": "pteryges", "belt strap": "belt"}
+        "pteryges": "pteryges", "belt strap": "belt", "standard": "shield"}
 TYPE_COLLECTION = {"javelinsman": "javelinman"}
 
 pack = lambda a, t: base64.b64encode(zlib.compress(np.asarray(a, t).tobytes(), 9)).decode()
@@ -65,7 +65,6 @@ def triangles(ob, place):
 
 
 body.data.polygons.foreach_set("use_smooth", [True] * len(body.data.polygons))
-body.data.set_sharp_from_angle(angle=math.radians(30))
 
 
 weights = []
@@ -88,7 +87,7 @@ for ob in bpy.data.objects:
     if not kind:
         print("skipped, unknown kind:", ob.name)
         continue
-    slot = SLOT.get(kind) or ("weapon" if ob.parent_bone == "bone_Rhand" else "left hand")
+    slot = SLOT.get(kind) or ("shield" if "shield" in kind else "weapon")
     home = ob.users_collection[0].name
     home = TYPE_COLLECTION.get(home, home)
     data["objects"].append({"name": ob.name, "kind": kind, "slot": slot, "bone": index[ob.parent_bone], "type": home if home in types else None,
@@ -114,6 +113,7 @@ for track in arm.animation_data.nla_tracks:
                 turns.append([x, y, z, w])
             moves.append([value(bones[0].name, "location", i, 0.0) for i in range(3)])
 data["palette"] = palette
+data["renamed"] = json.load(open(os.path.join(HERE, "renamed.json"), encoding="utf-8"))      # names in units saved with an earlier file
 data["turns"] = pack(np.round(np.clip(turns, -1, 1) * 32767), np.int16)
 data["moves"] = pack(np.array(moves), np.float32)
 json.dump(data, open(os.path.join(HERE, "unit_data.json"), "w"), ensure_ascii=False, separators=(",", ":"))
