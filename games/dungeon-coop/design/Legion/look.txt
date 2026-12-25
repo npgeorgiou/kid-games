@@ -880,3 +880,12 @@ br Carrion Hive / Lethal Injection 123>e123: hit; marks; a marked target takes m
 br Carrion Hive / Swarming Sortie 123>self: calls a helper into a free rank; calls bees when no other bee is there
 br Carrion Hive / Vivifying Pheromones 123>a1234*: cures everything; friends hit harder and avoid hits better | damage +15%; dodge +5
 
+$ show 'br:Levantine Champion'
+br Levantine Champion character: slow heavy fighter in front; stuns, and hits back once it has shouted | life 50; speed 1; dodge 0; armour 0
+br Levantine Champion / Chest-Caver 12>e12: hit; weakens the target (the page writes: damage taken -10%) | damage 11-23; hit chance 75%; crit 10%
+br Levantine Champion / Skull-Smash Dash 34>e12: hit; stuns (loses its next turn); moves the user forward 1 | damage 9-18; hit chance 67%; crit 6%; stun 100%
+br Levantine Champion / Savage Shout 1234>self: marks; hits back when hit; both on the user itself; used when it is not yet hitting back | mark on itself 2 rounds; its hit back: damage 8-15, hit chance 60%
+br Levantine Champion / Unrelenting Fury ?>?: ?
+br Levantine Champion / Brawler Instinct ?>?: ?
+br Levantine Champion / Crushing Advance ?>?: ?
+
