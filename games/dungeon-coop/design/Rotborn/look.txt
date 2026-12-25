@@ -751,3 +751,6 @@ dd2 Occultist / Malediction (Ritualist) 1234>e1234: needs 2 dark power: whoever 
 dd2 Occultist / Malediction (Warlock) 1234>e1234: needs 2 dark power: whoever hits the target is often healed | heal 4 75%; 3 rounds
 (34 in all, games dd2: name one, as dd2:Occultist)
 
+$ show 'dd2:Malediction (Aspirant)'
+dd2 Occultist / Malediction (Aspirant) 1234>e1234: needs 2 dark power: each time the target is hurt it gets bleed, blight or burn | 2 of one of them; 3 rounds
+
