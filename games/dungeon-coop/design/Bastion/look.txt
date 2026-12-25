@@ -787,3 +787,11 @@ br Bounty Hunter / Riposte 1234>e1234: the hit back: weak hit, stronger on a mar
 br Bounty Hunter / Tracking ->-: better chance to see rooms ahead; acts sooner | +15% scouting; +3 speed
 br Bounty Hunter / Critical bonus passive: after a critical hit the user hits marked targets harder | +33% damage vs marked
 
+$ show 'br:Cleric Errant'
+br Cleric Errant character: holy fighter: weakens, guards friends, blinds the back | life 46; speed 6; dodge 2.5; armour 15%
+br Cleric Errant / Hammer of Faith 12>e12: hit; harder on an expiated one; the target hits softer | damage 8-16, +33% on an expiated one; hit chance 85%; crit 2.5%; damage of the target -10% (-20% for a pagan hero)
+br Cleric Errant / Blinding Glare 34>e34: hit; makes hidden ones visible; stuns (loses its next turn); the target hits softer | damage 5-9; hit chance 92%; crit 7.5%; stun 100%; damage of the target -10%; crit -5% for 2 rounds
+br Cleric Errant / Gleaning Glare 1234>e1234: hit; makes hidden ones visible; the target hits softer; also in the preparation round | damage 3-5; hit chance 92%; crit 0%; damage of the target -10%
+br Cleric Errant / Knight's Vow 1234>a1234: guards a friend (takes its hits); the user takes smaller hits | armour +20%
+br Cleric Errant / Stand Behind Me! ?>?: ?
+
