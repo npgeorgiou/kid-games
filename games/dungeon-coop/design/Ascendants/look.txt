@@ -695,3 +695,12 @@ va Dragoon / Pray ?>self: heals the user, who hits harder for two turns; third s
 va Dragoon / Zealous Taunt 1234>e1234*: weak hit on all enemies, who must then attack him if he is in their reach, and hit softer (needs All-Mother's Rosary, replaces Taunt) | true damage 1; combat -1 for 1 turn; cost 1
 va Dragoon / War Cry 1234>e1234*: weak hit on all four enemies (its text says three), who must attack him if in reach, and hit much softer (needs Barbarian Bracelet, replaces Taunt) | true damage 1; combat -2 for 1 turn; cost 2
 
+$ show 'br:Kvarotz Apihr'
+br Kvarotz Apihr character: smoke bearer: frightens, makes friends stronger, turns a Nerazz into a real Mekhrub | life 20; speed 16; dodge 20; armour 10%
+br Kvarotz Apihr / Creeping Wisp 12>e123: hit; frightens; the target takes more stress; only in the preparation round | damage 2-4; hit chance 92%; crit 8%; stress +6; stress received +10%
+br Kvarotz Apihr / Cadaverine Smog 1234>e1234: hit; frightens; picks the most frightened hero more | damage 2-4; hit chance 92%; crit 8%; stress +13
+br Kvarotz Apihr / Malignant Incense 34>a1234: the friend hits harder, acts sooner, avoids hits better and reaches hidden ones | damage +15%; speed +4; dodge +6; cooldown 1
+br Kvarotz Apihr / Polish 1234>a1234: costs no turn; heals; turns a Nerazz Mekhrub into a Kvarotz Mekhrub; the friend acts sooner and crits more; moves the user back 1 | heals 50%; crit +10%; speed +10
+br Kvarotz Apihr / Extended Strike 34>e123: hit; moves the user forward 1
+br Kvarotz Apihr / Fumigation 1234>e1234: frightens
+
