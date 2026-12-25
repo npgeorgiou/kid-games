@@ -956,3 +956,8 @@ dd2 Man-at-Arms / Stand Fast (Sergeant) 1234>a1234: friend resists bleed, blight
 dd2 Man-at-Arms / Stand Fast (Bulwark) 1234>self: user gains much block and more block each turn. Better: stronger block, no longer marked | block 2; block each turn for 3 turns; cooldown 2
 (32 in all, games dd2: name one, as dd2:Man-at-Arms)
 
+$ show 'dd2:Ravenous Reach (part 1)'
+dd2 Ravenous Reach (part 1) character: boss of act 4, 2 turns: sets heroes up, then throws the front hero to the back | life 65; speed 6; size 4; resist bleed 20%, blight 20%, burn 20%, stun 100%, move 200%, debuff 75%; turns 2
+dd2 Ravenous Reach (part 1) / Ideation 1234>e234: round start: sets a hero up (combo), maybe a neighbour too; much stress; the user gets 3 strong blocks | stress 3; neighbour 33%
+dd2 Ravenous Reach (part 1) / Setback 1234>e1: huge hit on the front hero, pushed back 3; if set up by combo: double damage, stuns, cannot be dodged | damage 20-30, +100%; crit 5%; push 3
+
