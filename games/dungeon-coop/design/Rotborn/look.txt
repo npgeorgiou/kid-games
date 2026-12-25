@@ -679,3 +679,21 @@ dd Pelagic Grouper character: Plain fish man: strong cut in front, spear at the 
 dd Pelagic Grouper / Seaward Slash 12>e12: Hits | damage 5-9; aim 77.5; critical 2%
 dd Pelagic Grouper / Spearfishing 34>e34: Hits | damage 3-7; aim 77.5; critical 6%
 
+$ show dd:Runaway
+dd Runaway character: Burns enemies, spreads the fire and sets ranks alight, hides at the back and raises the light. | life 22; speed 5; damage 4-7; dodge 5; armour 0; critical 4%; resist stun 20, poison 40, bleeding 40, weakening 20, moving 30, disease 30
+dd Runaway / Searing Strike 12>e123: Hits, burns the target; stronger hit on a burning enemy | damage +0%; aim 85; critical 2%; burn 3; +15% damage vs Burning
+dd Runaway / Firefly 34>e234: Weak hit, burns the target strongly, the fire dies down slower; raises the light | damage -75%; aim 85; critical 3%; burn 7; weakening: -50% burn Decay (100%, 1 rounds); light +4
+dd Runaway / Run and Hide 1234>self: Moves the user back 2 and hides the user (cannot be picked) while in rank 3 or 4; heals the user over rounds while hidden | back 2; hidden (4 rounds); Cannot be Stealthed while in rank 1 or 2; While Stealthed: heal 2 a round for 2 rounds
+dd Runaway / Ransack 1234>e1234: Hits, pulls the target forward 1, clears all bodies; moves the user forward 1; aims better while hidden | damage -10%; aim 85; critical 2%; pull 1 (100%); +10 aim while Stealthed; forward 1
+dd Runaway / Hearthlight 1234>e1234+a1234*: Shows all hidden enemies; makes all friends aim better and land more critical hits on burning enemies; raises the light | aim 100; light +6; All Heroes: +5 aim +10% critical versus Burning
+dd Runaway / Controlled Burn 123>e123: Burns the target and sets its rank on fire: whoever stands there is burned at its turn; raises the light | aim 95; burn 6; light +6; Apply Controlled burn weakening (2) to enemy rank; 2 uses a battle
+dd Runaway / Backdraft 123>e12: Only on a burning enemy: hits it and the one behind, harder the more it burns; spreads its fire to the one behind and puts out the first; goes past guards | damage -50%; aim 95; critical 7%; On Each Target: +25% damage per burn Stack; Copy burn from 1st Target to 2nd Target; Cure 1st Target burn
+dd Runaway / Encourage ->a1234: At camp: calms a friend | costs 2 rest points; fear -15
+dd Runaway / Wound Care ->a1234: At camp: heals a friend, cures poison and bleeding | costs 2 rest points; heal 15%
+dd Runaway / Pep Talk ->a1234: At camp: makes a friend harder to frighten | costs 2 rest points; fear taken -15%, 4 battles
+dd Runaway / Kindle ->self: At camp: no ambush can come this night; makes three Piles of Ash | costs 4 rest points; 3 Piles of Ash
+dd Runaway / Cauterize ->a1234: At camp: cures a friend of disease, bleeding and poison, who then resists weakening less | costs 3 rest points; resist weakening -20%, 4 battles
+dd Runaway / Play with Fire ->a1234: At camp: a friend's attacks also burn, but the friend takes more damage | costs 2 rest points; 3 flames; damage taken +10%; 4 battles
+dd Runaway / Pick Pocket ->self: At camp: finds a Skeleton Key | costs 1 rest points; 3 uses
+dd Runaway / Critical hit bonus passive: After an own critical hit: acts sooner | +2 speed; 2 rounds
+
