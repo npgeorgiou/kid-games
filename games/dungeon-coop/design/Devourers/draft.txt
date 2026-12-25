@@ -13,8 +13,8 @@ hero H: life 24, alert 12
     card: Kindly Tavernkeeper (runeterra)
     left out: cure = healing and gathering strength is one breath already
     for: pays back the life that H.A costs and makes it hit harder
-enemy E1: leaper, life 11, alert 9
-  A: 34 > foe 12: hit 2, burn 1 2, me forward 2
+enemy E1: leaper, life 12, alert 9
+  A: 34 > foe 12: hit 2, burn 1 3, me forward 2
     from: dd2 Lost Soul / Filthy Morsel
     card: Garudan, Heart of the Mountain (faeria)
     for: E2.A eats the bleeding, and it lands where E1.B works
@@ -38,7 +38,7 @@ enemy E2: eater, life 14, alert 6
     from: br Cactonid Verterephile / Firm Grasp
     card: Drowner (gwent)
     for: drags the one behind into the reach of E3.B and E1.B
-enemy E3: guard, life 14, alert 10
+enemy E3: guard, life 13, alert 10
   A: 12 > friend 1234: guard 2, me block 4
     from: br Levantine Grunt / Sworn Duty
     card: Donimir of Troy (gwent)
@@ -51,7 +51,7 @@ enemy E3: guard, life 14, alert 10
     from: br Cactonid Hemophyll / Hungry Lunge
     card: Cintrian Spellweaver (gwent)
     for: comes home to the front, where E3.A works
-enemy E4: helper, life 14, alert 8
+enemy E4: helper, life 13, alert 8
   A: 1234 > friend 1234: heal 5, me pay 1
     from: dd2 Flagellant / Deathless
     card: Derelict Tower (faeria)
