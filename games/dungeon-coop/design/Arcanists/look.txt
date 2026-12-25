@@ -1020,3 +1020,6 @@ dd2 Flagellant / Sepsis (Maniac) 1234>e12: only when hurt or in a bad state: giv
 dd2 Flagellant / Sepsis (Exanimate) 12>e123: only when hurt: turns all blight left on the target into damage now, heals the user up to a level | 100% of the blight; heals to 45%; needs life below 50%; 2 uses; cooldown 2
 (32 in all, games dd2: name one, as dd2:Flagellant)
 
+$ show 'dd2:Sepsis (Scourge)'
+dd2 Flagellant / Sepsis (Scourge) 12>e123: turns all blight left on the target into damage now; blight stays on a marked target | 100% of the blight; cooldown 2
+
