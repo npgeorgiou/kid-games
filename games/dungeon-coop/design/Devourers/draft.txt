@@ -13,17 +13,17 @@ hero H: life 24, alert 12
     card: Kindly Tavernkeeper (runeterra)
     left out: cure = healing and gathering strength is one breath already
     for: pays back the life that H.A costs and makes it hit harder
-enemy E1: leaper, life 12, alert 9
-  A: 34 > foe 12: hit 2, burn 2 2, me forward 2
+enemy E1: leaper, life 11, alert 9
+  A: 34 > foe 12: hit 2, burn 1 2, me forward 2
     from: dd2 Lost Soul / Filthy Morsel
     card: Garudan, Heart of the Mountain (faeria)
     for: E2.A eats the bleeding, and it lands where E1.B works
     as one: it leaps in and tears a wound
-  B: 12 > foe 12: hit 5
+  B: 12 > foe 12: hit 3
     from: ce Clown / Hammer Hit
     card: Flame Burst (faeria)
     for: the blow for whoever E2.B has dragged forward
-  C: 12 > me: back 2, next 4
+  C: 12 > me: back 2, next 9
     from: dd2 Grave Robber / Shadow Fade
     card: Snowstorm Lancer (faeria)
     left out: hide = the heroes must see the leap coming and be able to stop it
@@ -51,7 +51,7 @@ enemy E3: guard, life 14, alert 10
     from: br Cactonid Hemophyll / Hungry Lunge
     card: Cintrian Spellweaver (gwent)
     for: comes home to the front, where E3.A works
-enemy E4: helper, life 12, alert 8
+enemy E4: helper, life 14, alert 8
   A: 1234 > friend 1234: heal 5, me pay 1
     from: dd2 Flagellant / Deathless
     card: Derelict Tower (faeria)
@@ -60,7 +60,7 @@ enemy E4: helper, life 12, alert 8
     from: br Cactonid Hominid Duplicant / Back Lash
     card: Crackthorn Beast (faeria)
     for: slips home behind E3 when it was dragged forward
-enemy E5: screamer, life 13, alert 11
+enemy E5: screamer, life 14, alert 11
   A: 1234 > foes: soft 1 2, late 1
     from: br Man-at-Arms / Bellow
     card: Catalyst (sts1)
@@ -69,7 +69,7 @@ enemy E5: screamer, life 13, alert 11
     from: br Pliskin / Venomous Gleek
     card: Deadly Poison (sts1)
     for: opens the wounds that E2.A eats
-group: E3 E2 E1 E1
+group: E3 E1 E1 E5
 group: E2 E1 E1 E1
 group: E3 E3 E5 E4
 group: E2 E2 E5 E1
