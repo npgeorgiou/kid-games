@@ -1105,3 +1105,15 @@ br Wildlander Hellion / Fearsome YAWP! 12>e12*: frightens; stuns (loses its next
 br Wildlander Hellion / Coward's Resolve ?>?: ?
 br Wildlander Hellion / Thrashing Blade 12>e12: hit; bleeds
 
+$ show ce:Clown
+ce Clown character: support: heals friends, raises their devotion, taunts; best in rank 2 or 3 | life 87
+ce Clown / Ball Throw 1234>e1234: water hit that also harms devotion and may push the target to the last rank | damage 9-12; devotion -5%; push 60%
+ce Clown / Hammer Hit 12>e12: hit
+ce Clown / Mock Throw ?>?: hit that can break a stance or a charge
+ce Clown / Trumpet Boost ?>a?: friend hits more surely and gains devotion for a while | 1 turn
+ce Clown / Clown Care ?>a1234: heals a friend or himself, costs devotion | heals 20% of life; own devotion -4%
+ce Clown / Taunt ?>self: enemies must attack him; he gains devotion from it
+ce Clown / Knockback 1>e12: poison hit that pushes the target to the last rank, costs devotion | level 2: damage 23-28
+ce Clown / Cheerful passive: heals a random friend every round | 7 life seen in one picture
+ce Clown / Challenger passive: from rank 1 may taunt all enemies (only Septimus and Percival, instead of Cheerful) | 60%
+
