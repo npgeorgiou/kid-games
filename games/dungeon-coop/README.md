@@ -63,6 +63,7 @@ Heroes and enemies come into the game only through a process that cannot be skip
 ## Open
 
 - The simulated players of `tools/campaign.js` heal to the full before the last blow, so their long fights say little about people; real standoffs come with Symeon, the Veil bearer or the Master builder against the Hospitallers, Stoicheia and Paulicians.
+- Lamia's new family and the new master builder are ready and approved (`design/Devourers/sheet.md`), but five of their abilities repeat abilities of old families, so `tools/playtest.py same` refuses them until those are replaced: all enter together (`design.py ok`). That check also refuses the hits with a step home that `design.py` lets repeat; the two must agree first.
 - The other 11 families: a hit that does more on whoever is held, weakened or slowed has almost no real ability behind it (`tools/design.py` IN_WORDS: 1, 1 and 0; stunned 5, takes more 11, burning 41, marked 183). The owner chooses: may a real "harder on a marked one" stand for held, weakened or slowed too, or do about seven families share the marks. Without his yes the rule stays.
 - Lamia's brood holds the first beacon and the Saracens the eighth, because the Saracens beat the first heroes too often (`node tools/campaign.js`): the owner says if it stays.
 - How hard the new heroes and enemies are for people: the owner plays them; life never changes by level (owner).
