@@ -43,7 +43,7 @@ enemy E3: guard, life 14, alert 10
     from: br Levantine Grunt / Sworn Duty
     card: Donimir of Troy (gwent)
     for: stands before E4 and E5, who fall quickly
-  B: 12 > foe 12: hit 3 burning 5
+  B: 12 > foe 12: hit 3 burning 5, burn 1 2
     from: br Cactonid Savage Duplicant / Mandible Strike
     card: Bloody Baron (gwent)
     for: scratches deeper where E1 or E5 has opened a wound
