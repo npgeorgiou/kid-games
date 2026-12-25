@@ -75,24 +75,30 @@ group Legion: Ghulam, Ghulam, Emir, Archer
 group Legion: Emir, Camel rider, Archer, Archer
 group Legion: Camel rider, Camel rider, Emir, Drummer
 
-hero Veil bearer: Bastion, life 33, alert 5
-  Cover: 1 > friend 12: guard 2, me answer 4 2
-  The Veil: 2 > friend 12: cure, block 8
-  All Eyes Here: 12 > foes: hit 2, me taunt 1
+hero Veil bearer: Bastion, life 32, alert 5
+  All Eyes Here: 12 > me: taunt 1, answer 5 3
+  The Veil: 12 > own 12: cure, block 6
+  Push from Behind the Shield: 12 > foe 12: hit 2, me next 3, me block 2
 enemy Shield wall: Bastion, wall, life 15, alert 10
-  Shoulder to Shoulder: 12 > me: taunt 1, hard 3 2, answer 3 2
-enemy Spear hedge: Bastion, hedge, life 11, alert 12
-  Spears Out: 1234 > friend 1234: answer 3 2
-  Thrust: 1234 > foe 12: hit 4
-enemy Gatekeeper: Bastion, pusher, life 12, alert 6
-  Out You Go: 34 > foe 12: me forward 1, push 1, hit 4, me taunt 1
-  Gate Bar: 12 > foe 12: hit 4
-enemy Armourer: Bastion, protector, life 13, alert 11
-  Behind My Mail: 1234 > friend 1234: guard 2, me hard 1 2, me forward 1
-  Come at Me: 12 > foe 12: hit 3, me block 3, me taunt 1
-enemy Preacher: Bastion, silencer, life 11, alert 8
-  Bare Words: 34 > foe 12: strip, push 1, late 2
-  Closed Ears: 1234 > me: block 5, hard 1 2
+  Shoulder to Shoulder: 12 > me: taunt 1, answer 2 2, hard 1 2
+  Close the Gap: 34 > foe 12: hit 2, me forward 1, weak 1 2
+enemy Spear hedge: Bastion, hedge, life 11, alert 7
+  Spear the Marked: 1234 > foe 12: hit 3 marked 6, me answer 2 1
+  Lower the Spears: 1234 > me: next 6
+enemy Gatekeeper: Bastion, gatekeeper, life 13, alert 9
+  Who Goes There: 1234 > foe 12: hit 2, mark 2, me back 1
+  Out You Go: 34 > foe 12: hit 2, push 1, weak 1 2
+enemy Armourer: Bastion, protector, life 16, alert 11
+  Behind My Mail: 1234 > friend 1234: guard 2, hard 1 2
+  Hammer on the Marked: 12 > foe 12: hit 2 marked 5, weak 2 2
+enemy Preacher: Bastion, preacher, life 14, alert 8
+  Bare Words: 1234 > foe 12: mark 2, weak 1 2, strip
+  Stand Fast: 1234 > friends: hard 1 2
+group Bastion: Shield wall, Gatekeeper, Spear hedge, Spear hedge
+group Bastion: Armourer, Gatekeeper, Preacher, Spear hedge
+group Bastion: Shield wall, Shield wall, Preacher, Spear hedge
+group Bastion: Gatekeeper, Gatekeeper, Spear hedge, Shield wall
+group Bastion: Armourer, Gatekeeper, Preacher, Preacher
 
 hero Monk: Ascendants, life 21, alert 6
   One Step Up: 12 > foe 12: me forward 1, hit 5, me strong 1 2
