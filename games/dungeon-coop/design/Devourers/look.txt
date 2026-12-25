@@ -950,3 +950,16 @@ step_back + hide: 11
   dd2 Runaway / Dragonfly (Orphan) 12>e12*: hit many burn step_back hide
   dd2 Duelist / Disengage (Intrépide) 123>e123: hit step_back hide stance guard ignore_defence
 
+$ find windup step_back --kind ability --more
+windup + step_back: 10
+  ce Human Cannonball / Big Shot 12>e1234: strong_hit windup step_back cost
+  dd Brigand Matchman / Fire in the Hole! 1234>a1234: step_back extra_action windup ally_condition
+  dd2 Herald / Inversion 1234>self: remove_bad steal strengthen block dodge step_back windup cooldown
+  ir Head Hunter / Seething Wrath 1234>rank:1234: strong_hit windup step_back rank_effect rank_condition break_defence ignore_defence
+  dd Plow Horse / Paw The Ground 1234>self: step_back hide windup
+  dd2 Urchin / Song of Shadows 34>self: hide luck step_back windup
+  ir Doomsayer / The End is Near 1234>e1234*: hit many windup stance block step_back
+  dd2 Implication / Load Shot 1234>self: windup block step_back luck
+  dd2 Death / Waning Crescent 1234>e12: hit block step_back windup
+  dd2 Occultist / Sacrificial Stab (Aspirant) 123>e123: hit step_back kill_condition uses_mark block windup
+
