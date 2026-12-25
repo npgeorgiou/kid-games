@@ -1063,3 +1063,9 @@ br Cactonid Savage Duplicant / Mandible Strike 12>e123: hit; harder on a blighte
 br Cactonid Savage Duplicant / The Hunger 34>e12: hit; moves the user forward 3; heals the user | damage 3-6; hit chance 90%; crit 2%; heals 10%
 br Cactonid Savage Duplicant / Injector Frenzy 12>self: hits back when hit; for a time hits back whenever it is hit; in the preparation round | 4 rounds; its hit back: damage 3-6, hit chance 90%, bleed 3
 
+$ show 'br:Cactonid Verterephile'
+br Cactonid Verterephile character: hanging vines: mixes up the ranks, pulls and frightens from any rank | life 40; speed 12; dodge 8; armour 0
+br Cactonid Verterephile / Psychotropic Spray 1234>e1234: hit; frightens; makes the target change ranks at random over several turns; also in the preparation round | damage 2-4; hit chance 95%; crit 4%; stumble 1 round, chance 110%; stress +6; cooldown 2
+br Cactonid Verterephile / Slobber 1234>e1234: hit; frightens; may give a disease | damage 3-5; hit chance 95%; crit 8%; stress +11; disease 16%
+br Cactonid Verterephile / Firm Grasp 1234>e34: hit; pulls the target forward 2 | damage 5-10; hit chance 90%; crit 5%; pull 2, chance 100%; cooldown 1
+
