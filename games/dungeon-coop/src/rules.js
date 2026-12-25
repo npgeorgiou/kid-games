@@ -1,8 +1,8 @@
 'use strict';
 // SECTION: FIGHT -- the fight of tools/fight.c (built in as WebAssembly), with names instead of numbers
 // 1. DATA (tools/units.txt, read by build.py) says who is in the game. 2. fight.c alone decides what happens in a fight. 3. CAMPAIGN below is everything between fights.
-const VERBS = 'hit heal burn regen strong next weak hard soft mark stun guard taunt answer root hide block late soon save cure strip steal share push pull shuffle forward back trade summon eat raise pay pierce bash doom infight ward'.split(' ');
-const TIMED = 'burn regen strong weak hard soft mark guard taunt answer root hide late soon'.split(' ');
+const VERBS = 'hit heal burn regen strong next weak hard soft mark stun guard taunt answer root hide block late soon save cure strip steal share push pull shuffle forward back trade summon eat raise pay pierce bash doom infight ward watch wide burst'.split(' ');
+const TIMED = 'burn regen strong weak hard soft mark guard taunt answer root hide late soon watch wide'.split(' ');
 const HAPPENS = ['', 'hit', 'heal', 'state', 'swap', 'fall', 'new', 'nothing', 'lose', 'item', 'saved', 'stunned', 'round'];
 const ON = ['foe', 'own', 'friend', 'me', 'foes', 'friends', 'team'];
 const LOOK = 3, LUCK = 8;   // how many of their own moves ahead the enemies plan, with the heroes' answers between; critical hits in a hundred (tools/playtest.py uses the same)

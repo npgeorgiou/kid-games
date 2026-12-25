@@ -149,20 +149,20 @@ const setLife = (u, life) => { u.life = life; u.bar.style.width = 100 * life / u
 const place2 = (u, r) => { u.rank = r; u.e.dataset.rank = r + 1; u.e.style.transform = `translate(${spot(u.side, r)}px,${FEET}px)`; };
 // the states under a character, in words: [good for him?, what is written, how it is explained on his card]
 const T = (v, u) => u.states[v] || [0, 0];
-const SIGNS = {burn: [0, n => 'Burning ' + n], regen: [1, n => 'Healing ' + n], strong: [1, n => 'Damage +' + n], weak: [0, n => 'Damage −' + n], next: [1, n => 'Next hit +' + n], hard: [1, n => 'Takes −' + n], soft: [0, n => 'Takes +' + n], mark: [0, () => 'Marked'], guard: [1, () => 'Protected'], taunt: [1, () => 'Hit first'], answer: [1, n => 'Hits back ' + n], root: [0, () => 'Cannot move'], hide: [1, () => 'Hidden'], late: [0, () => 'Acts last'], soon: [1, () => 'Acts first'], stun: [0, () => 'Loses turn'], block: [1, n => 'Shield ' + n], save: [1, () => 'Survives once'], ward: [1, n => 'No harm ×' + n], doom: [0, n => 'Blow falls ' + n]};
-const ALONE = ['mark', 'guard', 'taunt', 'root', 'hide', 'late', 'soon'];   // these have only a time, no amount
+const SIGNS = {watch: [1, n => 'Watches: ' + n], wide: [1, () => 'Next hit: all'], burn: [0, n => 'Burning ' + n], regen: [1, n => 'Healing ' + n], strong: [1, n => 'Damage +' + n], weak: [0, n => 'Damage −' + n], next: [1, n => 'Next hit +' + n], hard: [1, n => 'Takes −' + n], soft: [0, n => 'Takes +' + n], mark: [0, () => 'Marked'], guard: [1, () => 'Protected'], taunt: [1, () => 'Hit first'], answer: [1, n => 'Hits back ' + n], root: [0, () => 'Cannot move'], hide: [1, () => 'Hidden'], late: [0, () => 'Acts last'], soon: [1, () => 'Acts first'], stun: [0, () => 'Loses turn'], block: [1, n => 'Shield ' + n], save: [1, () => 'Survives once'], ward: [1, n => 'No harm ×' + n], doom: [0, n => 'Blow falls ' + n]};
+const ALONE = ['wide', 'mark', 'guard', 'taunt', 'root', 'hide', 'late', 'soon'];   // these have only a time, no amount
 function sync(state) {   // everything as the fight says it stands now
   const seen = new Set();
   for (const side of state.sides) for (const x of side) { const k = uid(x.side, x.id); seen.add(k); const u = units.get(k) || addUnit(x.side, x.id, x.kind, x.rank); u.max = x.max; setLife(u, x.life); if (u.rank !== x.rank) place2(u, x.rank);
     const on = ['stun', 'next', 'block', 'save', 'ward', 'doom'].filter(n => x[n] > 0).map(n => [n, x[n], x.doomt]).concat(Object.entries(x.states).map(([n, v]) => [n, ...v]));
     const html = on.map(([n, v]) => `<span class="${SIGNS[n][0] ? 'good' : 'bad'}" data-sign="${n}">${SIGNS[n][1](v)}</span>`).join(''); if (u.html !== html) u.states.innerHTML = u.html = html;
-    u.now = on.map(([n, v, t]) => ALONE.includes(n) ? SAYS[n](t) : SAYS[n](v, t)); }
+    u.wide = !!x.states.wide; u.now = on.map(([n, v, t]) => ALONE.includes(n) ? SAYS[n](t) : SAYS[n](v, t)); }
   for (const [k, u] of units) if (!seen.has(k)) { u.e.remove(); units.delete(k); }
   showRound(state.round); const line = F.order(); for (const u of units.values()) { const n = line.findIndex(x => x.side === u.side && x.id === u.id) + 1; u.e.querySelector('.dots').innerHTML = '<i></i>'.repeat(n); }   // one dot acts next, two after him, and so on; none has acted
 }
 // the round, as small flames that go out: while one still burns, a win is swift and brings coins; near the end the night is announced
 function showRound(n) { let r = screen.querySelector('.round'); if (!r) screen.append(r = el('round', '', at(36, 134, 250, 60))); if (r.n === n) return; r.n = n; r.innerHTML = `<b>Round ${n}</b>` + (n <= SWIFT ? '<i></i>'.repeat(SWIFT + 1 - n) : n > DUSK - 10 ? `<br>Night falls after ${DUSK}` : ''); r.dataset.round = n; }
-const SHOWN = {burn: ['fire', 'burn'], regen: ['heal', 'good'], strong: ['strong', 'good'], next: ['strong', 'good'], weak: ['weak', 'bad'], hard: ['shield', 'good'], soft: ['weak', 'bad'], mark: ['stun', 'bad'], stun: ['stun', 'stun'], guard: ['shield', 'good'], taunt: ['strong', 'good'], answer: ['shield', 'good'], root: ['drop', 'bad'], hide: ['swirl', 'good'], block: ['shield', 'good'], late: ['swirl', 'bad'], soon: ['swirl', 'good'], save: ['heal', 'good'], cure: ['heal', 'heal'], strip: ['weak', 'bad'], steal: ['dark', 'bad'], share: ['strong', 'good'], doom: ['dark', 'bad'], ward: ['shield', 'good']};
+const SHOWN = {burn: ['fire', 'burn'], regen: ['heal', 'good'], strong: ['strong', 'good'], next: ['strong', 'good'], weak: ['weak', 'bad'], hard: ['shield', 'good'], soft: ['weak', 'bad'], mark: ['stun', 'bad'], stun: ['stun', 'stun'], guard: ['shield', 'good'], taunt: ['strong', 'good'], answer: ['shield', 'good'], root: ['drop', 'bad'], hide: ['swirl', 'good'], block: ['shield', 'good'], late: ['swirl', 'bad'], soon: ['swirl', 'good'], save: ['heal', 'good'], cure: ['heal', 'heal'], strip: ['weak', 'bad'], steal: ['dark', 'bad'], share: ['strong', 'good'], doom: ['dark', 'bad'], ward: ['shield', 'good'], watch: ['strong', 'good'], wide: ['strong', 'good'], burst: ['fire', 'burn']};
 function float(u, text, cls = '') {   // a number or a word that rises from a character
   const late = Math.max(0, (u.free || 0) - performance.now()), gap = 330 * pace / SPEED; u.free = performance.now() + late + gap;
   setTimeout(() => { if (!u.e.isConnected) return; const f = el('float ' + cls, text, at(spot(u.side, u.rank) - 35, FEET + 40, 300, 80)); screen.append(f); glide(f, [{transform: 'translateY(30px) scale(.6)', opacity: 0}, {transform: 'translateY(0) scale(1.15)', opacity: 1, offset: .18}, {transform: 'translateY(-14px) scale(1)', opacity: 1, offset: .75}, {transform: 'translateY(-60px)', opacity: 0}], 900).then(() => f.remove()); }, late);
@@ -198,7 +198,7 @@ async function strikeWith(u, a) {   // the one who acts steps out and swings, or
 function targetsOf(t, o) {   // whom one possible action touches
   if (o.ab === -1) return [unitAt(t.side, o.to)]; const a = DATA.units[unitAt(t.side, t.rank).kind].abilities[o.ab], on = ON[a.on], side = on === 'foe' || on === 'foes' ? 1 - t.side : t.side, line = [...units.values()].filter(u => u.side === side);
   if (on === 'me') return [unitAt(t.side, t.rank)]; if (on === 'foes' || on === 'team') return line; if (on === 'friends') return line.filter(u => u.rank !== t.rank);
-  return a.all ? line.filter(u => a.reach >> u.rank & 1 && !(on === 'friend' && u.rank === t.rank)) : [unitAt(side, o.to)];
+  return a.all || on === 'foe' && unitAt(t.side, t.rank).wide ? line.filter(u => a.reach >> u.rank & 1 && !(on === 'friend' && u.rank === t.rank)) : [unitAt(side, o.to)];
 }
 function choose(t) {   // a hero's turn: press an ability (or the boots), then whom
   return new Promise(done => {

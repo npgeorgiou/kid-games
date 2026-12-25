@@ -64,12 +64,12 @@ A party of two heroes, played by the human or humans in front of one screen: one
    - There is no stress mechanic.
    - In every round every character acts once, friendly and enemy. Nothing lets anyone act twice in a round; some abilities take a turn or a part of it away (stun, disable and the like), and enemies use them on the heroes in full: enemies are capable adversaries.
    - A fight is lost when both heroes have fallen.
-   - A group of 4 enemies is all of one faction. Not every kind of the family is in every fight, so each works with whichever of the others are there.
-   - A hero has 3 abilities; an enemy has 1, 2 or at most 3 (owner). All are used on their turn. No character has passives.
+   - A group of 4 enemies is all of one faction. Each family fights in groups chosen by hand, often with the same enemy twice or three times. (owner)
+   - A hero has 3 abilities; an enemy has 2 or 3 (owner). All are used on their turn. No character has passives.
    - Items are the passives. An item never gives an ability. It does one or both of: raise a hero's basic numbers (life, damage and the like), or answer a moment of the fight ("being moved makes you hit"). Items play with every part of a battle. Nothing is worn: each hero has 3 item slots in a bar at the bottom of the screen; items stay with the hero and are changed freely in town. The bar's details: later.
    - Characters stand in ranks, which are line positions, 1 being the front: 2 on the heroes' side, 4 on the enemies' side, and a fight starts with all 4 enemy places filled. Every ability, of heroes and enemies, is tied to ranks both ways, as in Darkest Dungeon: FROM which ranks it can be used, and TO which ranks it reaches (of the other side, or of its own when it helps).
    - On its turn a hero or an enemy either uses an ability or moves to any rank of its side; moving takes the turn. An enemy moves to improve its position.
-   - Moving into a taken place swaps the two who stand there.
+   - Moving into a taken place on one's own turn swaps the two who stand there. An ability that pushes, pulls or steps sends one through the line; the others close up and keep their order. (owner)
    - When someone falls, those behind step forward by themselves.
    - The enemies play as a team: at its turn an enemy does what is best for its whole group, counting on what the others can do after it. It is not shown beforehand.
    - Order in a round: every hero and enemy has an Alert, a basic number like health or damage, not one of its abilities. The highest acts first. Equal: the heroes before the enemies; still equal: the one nearer the front of its line.
@@ -135,7 +135,7 @@ Rules for abilities (owner, agreed); 1, 2 and 6 are for a character with more th
 1. They do different kinds of things (for example not all heal, not all strike).
 2. They are pieces of a synergy puzzle.
 3. The ranks an ability works from and reaches never change.
-4. An ability stands alone: it always does the same thing, and does not depend on the state of others (who is stronger, hurt or fallen). Marks as in Darkest Dungeon are fine: one ability marks, another hits the marked harder.
+4. An ability always does something by itself. It may hit harder on someone who is marked, burning, held, stunned, weakened, softened or slowed. (owner)
 5. Stay close to the mechanics of Darkest Dungeon and games like it.
 6. No strong and weak version: each ability is the useful one in a different situation.
 7. The mechanics come first, from the Three Bases library and the rank games. The theme only gives the abilities their names; it is never the source of a mechanic.

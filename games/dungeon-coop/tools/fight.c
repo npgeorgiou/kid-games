@@ -19,7 +19,7 @@ void *memcpy(void *d, const void *s, unsigned long n) { unsigned char *a = d; co
 
 /* SECTION: DATA */
 enum { HIT, HEAL, BURN, REGEN, STRONG, NEXT, WEAK, HARD, SOFT, MARK, STUN, GUARD, TAUNT, ANSWER, ROOT, HIDE, BLOCK, LATE, SOON, SAVE, CURE, STRIP, STEAL, SHARE,
-       PUSH, PULL, SHUFFLE, FORWARD, BACK, TRADE, SUMMON, EAT, RAISE, PAY, PIERCE, BASH, DOOM, INFIGHT, WARD, VERBS };
+       PUSH, PULL, SHUFFLE, FORWARD, BACK, TRADE, SUMMON, EAT, RAISE, PAY, PIERCE, BASH, DOOM, INFIGHT, WARD, WATCH, WIDE, BURST, VERBS };
 enum { TARGET, ME, FRIENDS, FOES, FRONT, OTHER, FRIEND_WHO };             /* whom one effect of an ability is for */
 enum { ON_FOE, ON_OWN, ON_FRIEND, ON_ME, ON_FOES, ON_FRIENDS, ON_TEAM };   /* whom an ability is used on */
 enum { E_START, E_ROUND, E_MOVED, E_HIT, E_HURT, E_KILL, E_HEALED, E_HELP, E_FRIENDHURT, E_FRIENDFALLS, E_STUNNED, E_MISSEDNONE, EVENTS };
@@ -31,14 +31,15 @@ typedef struct { signed char on, all, n; unsigned char from, reach; Eff e[6]; } 
 typedef struct { signed char stat[STATS]; signed char n[EVENTS]; Eff e[EVENTS][3]; } Item;
 typedef struct { signed char life, alert, nab; Abil ab[4]; } Kind;
 /* states with n and rounds left t; a count only in n */
-enum { sBURN, sREGEN, sSTRONG, sWEAK, sHARD, sSOFT, sMARK, sGUARD, sTAUNT, sANSWER, sROOT, sHIDE, sLATE, sSOON, TIMED };
+enum { sBURN, sREGEN, sSTRONG, sWEAK, sHARD, sSOFT, sMARK, sGUARD, sTAUNT, sANSWER, sROOT, sHIDE, sLATE, sSOON, sWATCH, sWIDE, TIMED };
+enum { IF_MARKED, IF_BURNING, IF_HELD, IF_STUNNED, IF_WEAK, IF_SOFT, IF_LATE };   /* on whom a hit does b in place of a: c of a hit = life healed + 16 * this */
 typedef struct { signed char kind, id, life, max, acted, stun, next, block, save, free, ward, doom, doomt; signed char n[TIMED], t[TIMED]; } Unit;
 typedef struct { Unit u[2][4]; signed char size[2], round, nfallen[2]; signed char fallen[2][8]; unsigned rng; } State;
 static Kind K[MAXU]; static Item I[MAXU];
 static int nk, items[2][3], nitems[2], banU, banA, plainU;              /* items by hero id */
 static int crit, planning;                                               /* crit hits in a hundred are critical (half as much again); who plans does not know the luck */
 static Abil PLAIN = { ON_FOE, 0, 1, 15, 1, {{TARGET, HIT, 1, 0, 0}} };
-#define ISGOOD(s) ((s) == sREGEN || (s) == sSTRONG || (s) == sHARD || (s) == sANSWER || (s) == sHIDE || (s) == sSOON)
+#define ISGOOD(s) ((s) == sREGEN || (s) == sSTRONG || (s) == sHARD || (s) == sANSWER || (s) == sHIDE || (s) == sSOON || (s) == sWATCH || (s) == sWIDE)
 #define ISBAD(s) ((s) == sBURN || (s) == sWEAK || (s) == sSOFT || (s) == sMARK || (s) == sROOT || (s) == sLATE)
 
 /* what happened, for the page to show: kind, side, who, a, b */
@@ -73,10 +74,11 @@ static int lose(State *s, int side, int id, int n) {                     /* life
     if (u->life <= 0) { if (u->save) { u->save--; u->life = 1; note(L_SAVED, side, id, 1, 0); return 0; } falls(s, side, r); return 1; } return 0;
 }
 static unsigned rnd = 1; static int roll(int n) { rnd = rnd * 1103515245u + 12345u; return (rnd >> 16) % n; }
-static void strike(State *s, int side, int me, int tside, int tid, int n, int marked, int through, int depth) {
+static int suffers(const Unit *t, int k) { return k == IF_STUNNED ? t->stun : t->t[k == IF_MARKED ? sMARK : k == IF_BURNING ? sBURN : k == IF_HELD ? sROOT : k == IF_WEAK ? sWEAK : k == IF_SOFT ? sSOFT : sLATE] > 0; }
+static void strike(State *s, int side, int me, int tside, int tid, int n, int more, int when, int through, int depth) {   /* more: the damage on one who suffers `when` */
     int m = find(s, side, me), r = find(s, tside, tid); if (r < 0) return; Unit *t = &s->u[tside][r];
     if (t->n[sGUARD] && t->t[sGUARD]) { int g = find(s, tside, t->n[sGUARD] - 1); if (g >= 0 && g != r) { t = &s->u[tside][g]; tid = t->id; } }
-    if (marked && t->t[sMARK]) n = marked;
+    if (more && suffers(t, when)) n = more;
     if (m >= 0) { Unit *u = &s->u[side][m]; n += stat(side, u, S_DAMAGE) + (u->t[sSTRONG] ? u->n[sSTRONG] : 0) - (u->t[sWEAK] ? u->n[sWEAK] : 0) + u->next; }
     int lucky = !depth && !planning && crit && roll(100) < crit; if (lucky) n += (n + 1) / 2;
     n += (t->t[sSOFT] ? t->n[sSOFT] : 0) - (through ? 0 : (t->t[sHARD] ? t->n[sHARD] : 0) + stat(tside, t, S_ARMOUR)); if (n < 0) n = 0;
@@ -94,18 +96,28 @@ static void swap(State *s, int side, int a, int b, int depth) {
     Unit x = s->u[side][a]; s->u[side][a] = s->u[side][b]; s->u[side][b] = x; note(L_SWAP, side, s->u[side][a].id, s->u[side][b].id, 0);
     int i = s->u[side][a].id, j = s->u[side][b].id; event(s, side, i, E_MOVED, -1, -1, depth); event(s, side, j, E_MOVED, -1, -1, depth);
 }
+/* whoever moves into another place is hit by everyone of the other side who watches */
+static void watched(State *s, int side, int id) { for (int i = 0; i < s->size[!side]; i++) { Unit *w = &s->u[!side][i]; if (w->t[sWATCH] && !planning) note(L_STATE, !side, w->id, WATCH, 1); if (w->t[sWATCH] && lose(s, side, id, w->n[sWATCH])) return; } }
+/* pushed, pulled or stepping: one goes through the line and the others close up, in their order; the held stop it */
+static void slide(State *s, int side, int r, int to, int depth) {
+    int step = to < r ? -1 : 1, ids[4], n = 0; Unit *l = s->u[side]; if (l[r].t[sROOT]) return; int id = l[r].id;
+    for (; r != to && !l[r + step].t[sROOT]; r += step) { Unit x = l[r]; l[r] = l[r + step]; l[r + step] = x; note(L_SWAP, side, x.id, l[r].id, 0); ids[n++] = l[r].id; }
+    if (n) ids[n++] = id; for (int i = 0; i < n; i++) event(s, side, ids[i], E_MOVED, -1, -1, depth); if (n) watched(s, side, id);
+}
 static void state(Unit *t, int k, int n, int rounds) { if (n > t->n[k] || !t->t[k]) t->n[k] = n; if (rounds > t->t[k]) t->t[k] = rounds; }
 static int clampr(const State *s, int side, int r) { return r < 0 ? 0 : r >= s->size[side] ? s->size[side] - 1 : r; }
 static void one(State *s, int side, int me, const Eff *e, int ts, int tid, int depth) {
     int r = find(s, ts, tid), m = find(s, side, me); if (r < 0) return;
     Unit *t = &s->u[ts][r], *u = m >= 0 ? &s->u[side][m] : 0; int a = e->a, b = e->b;
-    if (e->verb >= BURN && e->verb <= SHARE || e->verb == DOOM || e->verb == WARD) note(L_STATE, ts, tid, e->verb == STUN && t->free ? -1 : e->verb, 0);
+    if (e->verb >= BURN && e->verb <= SHARE || e->verb == DOOM || e->verb >= WARD) note(L_STATE, ts, tid, e->verb == STUN && t->free ? -1 : e->verb, 0);
     switch (e->verb) {
-    case HIT: strike(s, side, me, ts, tid, a, b, 0, depth); if (e->c && (m = find(s, side, me)) >= 0) { u = &s->u[side][m]; u->life = u->life + e->c > u->max ? u->max : u->life + e->c; note(L_HEAL, side, me, u->life, 0); } break;
-    case PIERCE: strike(s, side, me, ts, tid, a, 0, 1, depth); break;
-    case BASH: strike(s, side, me, ts, tid, a + (u ? u->block : 0), 0, 0, depth); break;
-    case INFIGHT: { int k = r + 1 < s->size[ts] ? r + 1 : r - 1; if (k >= 0) strike(s, ts, tid, ts, s->u[ts][k].id, a, 0, 0, depth + 1); } break;
+    case HIT: strike(s, side, me, ts, tid, a, b, e->c >> 4, 0, depth); if (e->c & 15 && (m = find(s, side, me)) >= 0) { u = &s->u[side][m]; u->life = u->life + (e->c & 15) > u->max ? u->max : u->life + (e->c & 15); note(L_HEAL, side, me, u->life, 0); } break;
+    case PIERCE: strike(s, side, me, ts, tid, a, 0, 0, 1, depth); break;
+    case BASH: strike(s, side, me, ts, tid, a + (u ? u->block : 0), 0, 0, 0, depth); break;
+    case INFIGHT: { int k = r + 1 < s->size[ts] ? r + 1 : r - 1; if (k >= 0) strike(s, ts, tid, ts, s->u[ts][k].id, a, 0, 0, 0, depth + 1); } break;
     case DOOM: t->doom += a; if (b > t->doomt) t->doomt = b; break;   case WARD: t->ward += a; break;
+    case WATCH: state(t, sWATCH, a, b); break;   case WIDE: state(t, sWIDE, 1, a); break;
+    case BURST: if (t->t[sBURN]) { int d = t->n[sBURN] * t->t[sBURN]; t->t[sBURN] = t->n[sBURN] = 0; lose(s, ts, tid, d); } break;   /* all the burning that is left, now */
     case HEAL: a += u ? stat(side, u, S_HEAL) : 0; if (t->life < t->max) { t->life = t->life + a > t->max ? t->max : t->life + a; note(L_HEAL, ts, tid, t->life, 0); event(s, ts, tid, E_HEALED, me, side, depth); } break;
     case BURN: t->n[sBURN] = (t->t[sBURN] ? t->n[sBURN] : 0) + a + (u ? stat(side, u, S_BURN) : 0); if (b > t->t[sBURN]) t->t[sBURN] = b; break;
     case REGEN: state(t, sREGEN, a, b); break;   case STRONG: t->n[sSTRONG] = (t->t[sSTRONG] ? t->n[sSTRONG] : 0) + a; if (b > t->t[sSTRONG]) t->t[sSTRONG] = b; break;
@@ -121,8 +133,8 @@ static void one(State *s, int side, int me, const Eff *e, int ts, int tid, int d
     case STRIP: t->block = t->next = t->save = t->ward = 0; for (int k = 0; k < TIMED; k++) if (ISGOOD(k) || k == sTAUNT || k == sGUARD) t->t[k] = 0; break;
     case STEAL: if (u) { for (int k = 0; k < TIMED; k++) if (ISGOOD(k) && t->t[k]) { state(u, k, t->n[k], t->t[k]); t->t[k] = 0; } u->block += t->block; u->next += t->next; u->ward += t->ward; t->block = t->next = t->ward = 0; } break;
     case SHARE: if (u) { for (int k = 0; k < TIMED; k++) if (ISGOOD(k) && u->t[k]) state(t, k, u->n[k], u->t[k]); } break;
-    case PUSH: case BACK: swap(s, ts, r, clampr(s, ts, r + a), depth); break;
-    case PULL: case FORWARD: swap(s, ts, r, clampr(s, ts, r - a), depth); break;
+    case PUSH: case BACK: slide(s, ts, r, clampr(s, ts, r + a), depth); break;
+    case PULL: case FORWARD: slide(s, ts, r, clampr(s, ts, r - a), depth); break;
     case SHUFFLE: for (int i = s->size[ts] - 1; i > 0; i--) { s->rng = s->rng * 1103515245u + 12345u; swap(s, ts, i, (s->rng >> 16) % (i + 1), 3); } break;
     case TRADE: if (ts == side && m >= 0) swap(s, side, m, r, depth); break;
     case SUMMON: if (s->size[side] < (side ? 4 : 2)) { Unit *x = &s->u[side][(int)s->size[side]++]; int id = 8; while (find(s, side, id) >= 0) id++; memset(x, 0, sizeof *x); x->kind = a; x->id = id; x->life = x->max = K[a].life; x->acted = 1; note(L_NEW, side, id, a, x->life); } break;
@@ -165,11 +177,11 @@ static int options(const State *s, int side, int r, Act *o) {
 }
 static void act(State *s, int side, int r, Act o) {
     Unit *u = &s->u[side][r]; int me = u->id; u->acted = 1;
-    if (o.ab == -1) swap(s, side, r, o.to, 0);
+    if (o.ab == -1) { swap(s, side, r, o.to, 0); watched(s, side, me); }
     if (o.ab < 0) return;
-    const Abil *a = ability(u->kind, o.ab); int ts = a->on == ON_FOE || a->on == ON_FOES ? !side : side, ids[4], n = 0, hits = 0;
+    const Abil *a = ability(u->kind, o.ab); int ts = a->on == ON_FOE || a->on == ON_FOES ? !side : side, ids[4], n = 0, hits = 0, wide = a->on == ON_FOE && u->t[sWIDE]; if (wide) u->t[sWIDE] = 0;
     if (a->on == ON_ME) ids[n++] = me;
-    else if (a->on >= ON_FOES || a->all) { unsigned mask = a->on >= ON_FOES ? 15 : a->reach; for (int k = 0; k < s->size[ts]; k++) if (mask >> k & 1 && !((a->on == ON_FRIENDS || a->on == ON_FRIEND) && k == r)) ids[n++] = s->u[ts][k].id; }
+    else if (a->on >= ON_FOES || a->all || wide) { unsigned mask = a->on >= ON_FOES ? 15 : a->reach; for (int k = 0; k < s->size[ts]; k++) if (mask >> k & 1 && !((a->on == ON_FRIENDS || a->on == ON_FRIEND) && k == r)) ids[n++] = s->u[ts][k].id; }
     else ids[n++] = s->u[ts][(int)o.to].id;
     int next = u->next;
     for (int i = 0; i < a->n; i++) { const Eff *e = &a->e[i]; hits |= e->verb == HIT || e->verb == PIERCE || e->verb == BASH; int nn = e->who == TARGET && e->verb != SHUFFLE ? n : 1;
@@ -210,7 +222,7 @@ static int worth(const State *s, int side) {
         v += 40 + 10 * u->life + 8 * use / nab + 6 * u->block + 5 * u->next + 10 * u->save - 12 * u->stun - 8 * burn;
         if (u->t[sSTRONG]) v += 7 * u->n[sSTRONG] * (u->t[sSTRONG] > 2 ? 2 : u->t[sSTRONG]);
         if (u->t[sWEAK]) v -= 6 * u->n[sWEAK]; if (u->t[sHARD]) v += 8 * u->n[sHARD]; if (u->t[sSOFT]) v -= 8 * u->n[sSOFT];
-        if (u->t[sMARK]) v -= 10; if (u->t[sREGEN]) v += 6 * u->n[sREGEN]; if (u->t[sANSWER]) v += 6 * u->n[sANSWER]; if (u->t[sHIDE]) v += 6; if (u->t[sROOT]) v -= 4; if (u->t[sGUARD]) v += 4; v += 9 * (u->ward > 3 ? 3 : u->ward) - 8 * (u->doom > u->life + 2 ? u->life + 2 : u->doom); }
+        if (u->t[sMARK]) v -= 10; if (u->t[sREGEN]) v += 6 * u->n[sREGEN]; if (u->t[sANSWER]) v += 6 * u->n[sANSWER]; if (u->t[sHIDE]) v += 6; if (u->t[sWATCH]) v += 4 * u->n[sWATCH]; if (u->t[sWIDE]) v += 14; if (u->t[sROOT]) v -= 4; if (u->t[sGUARD]) v += 4; v += 9 * (u->ward > 3 ? 3 : u->ward) - 8 * (u->doom > u->life + 2 ? u->life + 2 : u->doom); }
     return v;
 }
 static int score(const State *s) {                                        /* the heroes want it high */
@@ -238,7 +250,7 @@ static Act plan(const State *s, int side, int r, int moves) {
 #ifndef GAME
 static char names[MAXU][40]; static int used[MAXU][6][4];                /* unit, ability (4 move, 5 nothing), rank */
 static void show(const State *s) {
-    static const char *w[] = {"burn", "regen", "strong", "weak", "hard", "soft", "mark", "guard", "taunt", "answer", "root", "hide", "late", "soon"};
+    static const char *w[] = {"burn", "regen", "strong", "weak", "hard", "soft", "mark", "guard", "taunt", "answer", "root", "hide", "late", "soon", "watch", "wide"};
     for (int d = 0; d < 2; d++) { if (d) printf(" |"); for (int k = 0; k < s->size[d]; k++) { const Unit *u = &s->u[d][d ? k : s->size[d] - 1 - k]; printf(" %s:%d", names[(int)u->kind], u->life);
         if (u->stun) printf(",stun"); if (u->block) printf(",block%d", u->block); if (u->next) printf(",next%d", u->next); if (u->save) printf(",save"); if (u->ward) printf(",ward%d", u->ward); if (u->doom) printf(",doom%d/%d", u->doom, u->doomt); for (int i = 0; i < TIMED; i++) if (u->t[i]) printf(",%s%d/%d", w[i], u->n[i], u->t[i]); } }
     printf("\n");
@@ -290,7 +302,7 @@ OUT void begin(int seed, int luck) {                                     /* hero
     int ne = *p++; for (int i = 0; i < ne; i++) { Unit *u = &S.u[1][i]; u->kind = *p++; u->id = i; u->life = u->max = K[(int)u->kind].life; S.size[1]++; }
     for (int i = 0; i < nh; i++) event(&S, 0, i, E_START, -1, -1, 0); for (int i = 0; i < nh; i++) event(&S, 0, i, E_ROUND, -1, -1, 0);
 }
-static int write_state(const State *s) {                                 /* round, sizes, then each: kind id life max acted stun next block save free ward doom doomt, n and t of the 14 states */
+static int write_state(const State *s) {                                 /* round, sizes, then each: kind id life max acted stun next block save free ward doom doomt, n and t of the 16 states */
     int *p = io; *p++ = s->round; *p++ = s->size[0]; *p++ = s->size[1];
     for (int d = 0; d < 2; d++) for (int i = 0; i < s->size[d]; i++) { const Unit *u = &s->u[d][i]; const signed char *c = (const signed char *)u; for (int k = 0; k < 13; k++) *p++ = c[k]; for (int k = 0; k < TIMED; k++) { *p++ = u->n[k]; *p++ = u->t[k]; } }
     return p - io;

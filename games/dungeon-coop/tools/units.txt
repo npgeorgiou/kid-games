@@ -1,4 +1,4 @@
-# Made by tools/design.py from the approved factions (design/), the stand-ins of the others (bench.txt) and items.txt. Never written by hand: the build refuses it.
+# Made by tools/design.py from the approved factions (design/), those approved before (old.txt) for the others, and items.txt. Never written by hand: the build refuses it.
 
 hero Kallinikos: Arcanists, life 21, alert 14
   Greek Fire: 1 > foe 12 all: hit 2, burn 2 2, push 1

@@ -27,16 +27,18 @@ item <name>: <numbers>; <moment>: <effect>, <effect>; ...      never an ability
 On whom   foe 12 (one of ranks 1-2)  foe 12 all  foes  own 12 (one of its side, itself too)  friend 12 (not itself)  friends  team  me
 Before an effect, when it is not for the one chosen: me, friends, foes, front (the enemy in rank 1), other (in an item: who did it, or whom it was done to)
 Effects, n = how much, t = rounds
-  hit n   hit n marked m (m on a marked one)   hit n drain m (heals the hitter m)   heal n   burn n t   regen n t
+  hit n   hit n marked m (m on a marked one; also: burning, held, stunned, weakened, softened, slowed)   hit n drain m (heals the hitter m)   heal n   burn n t   regen n t
   strong n t (hits harder)   next n (only its next hit)   weak n t   hard n t (every hit on it smaller)   soft n t   block n (until used up)
   mark t   stun   guard t (takes the hits of the friend)   taunt t   answer n t (whoever hits it is hurt)   root t   hide t   late t   soon t   save (survives one deadly hit)
   cure (bad states off)   strip (good states off)   steal (good states taken over)   share (gives its own good states)
   push n   pull n   shuffle   forward n   back n   trade (changes places with the friend)
   summon <enemy>   eat n t (a friend falls; its life, and strong n t)   raise n (the last fallen friend, with n life)   pay n (hurts itself, never deadly)
   pierce n (a hit no armour or block stops)   bash n (a hit, as much harder as I have block)   doom n t (n falls on it at the end of round t)   infight n (it hits its own neighbour)   ward n (the next n hits do nothing)
+  watch n t (whoever of the others changes place is hurt)   wide t (its next hit reaches all it could choose)   burst (all the burning left on it, now)
 Item numbers   life n   alert n   damage n   armour n   burning n   healing n
 Item moments   start (of the fight)   round   moved   hit   hurt   kill   healed   help (used an ability on a friend)   friend hurt   friend falls   stunned'''
-VERBS = 'hit heal burn regen strong next weak hard soft mark stun guard taunt answer root hide block late soon save cure strip steal share push pull shuffle forward back trade summon eat raise pay pierce bash doom infight ward'.split()
+VERBS = 'hit heal burn regen strong next weak hard soft mark stun guard taunt answer root hide block late soon save cure strip steal share push pull shuffle forward back trade summon eat raise pay pierce bash doom infight ward watch wide burst'.split()
+SUFFERS = ['marked', 'burning', 'held', 'stunned', 'weakened', 'softened', 'slowed']   # hit n <one of these> m
 WHO = {'': 0, 'me': 1, 'friends': 2, 'foes': 3, 'front': 4, 'other': 5}
 ON = {'foe': 0, 'own': 1, 'friend': 2, 'me': 3, 'foes': 4, 'friends': 5, 'team': 6}
 MOMENTS = ['start', 'round', 'moved', 'hit', 'hurt', 'kill', 'healed', 'help', 'friend hurt', 'friend falls', 'stunned', '-']
@@ -52,14 +54,15 @@ def effect(text, kinds, item=False):
     if verb not in VERBS: raise ValueError(f'no effect "{text}"')
     if verb in ('summon',): return [WHO[who or 'me'], VERBS.index(verb), kinds.index(' '.join(w)), 0, 0]
     extra = {}
-    for k in ('marked', 'drain'):
+    for k in (*SUFFERS, 'drain'):
         if k in w: i = w.index(k); extra[k] = int(w[i + 1]); del w[i:i + 2]
-    need = {'burn': 2, 'regen': 2, 'strong': 2, 'weak': 2, 'hard': 2, 'soft': 2, 'answer': 2, 'eat': 2, 'doom': 2, 'stun': 0, 'save': 0, 'cure': 0, 'strip': 0, 'steal': 0, 'share': 0, 'shuffle': 0, 'trade': 0}.get(verb, 1)
+    need = {'burn': 2, 'regen': 2, 'strong': 2, 'weak': 2, 'hard': 2, 'soft': 2, 'answer': 2, 'watch': 2, 'burst': 0, 'eat': 2, 'doom': 2, 'stun': 0, 'save': 0, 'cure': 0, 'strip': 0, 'steal': 0, 'share': 0, 'shuffle': 0, 'trade': 0}.get(verb, 1)
     if len(w) != need: raise ValueError(f'"{text}": {verb} takes {need} numbers')
     n = [int(x) for x in w] + [0, 0]
-    if verb == 'hit': n[1] = extra.get('marked', 0)
+    when = next((k for k in SUFFERS if k in extra), None)
+    if when: n[1] = extra[when]
     if verb == 'raise' or item and not who: who = 'me'
-    return [WHO[who], VERBS.index(verb), n[0], n[1], extra.get('drain', 0)]
+    return [WHO[who], VERBS.index(verb), n[0], n[1], extra.get('drain', 0) + 16 * (SUFFERS.index(when) if when else 0)]
 
 def read(text):
     units, items, lines = [], {}, [(i + 1, l) for i, l in enumerate(text.splitlines()) if l.strip() and not l.lstrip().startswith('#')]
@@ -235,7 +238,13 @@ item I: %s
 '''
     C = [  # what it checks, ability a, ability b, ability c, item, actions (ability or -1 move, rank from 0), expected end
         ('hit, and the others step forward', 'hit 5', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e2:5 e3:5 e4:5'),
-        ('a push swaps the two', 'push 3, hit 1', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e4:5 e2:5 e3:5 e1:4'),
+        ('a push sends one through the line, the others keep their order', 'push 3, hit 1', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e2:5 e3:5 e4:5 e1:4'),
+        ('one who is held stays where he is', 'root 1, push 2', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e1:5,root1/1 e2:5 e3:5 e4:5'),
+        ('a hit that feeds on burning', 'hit 1 burning 4', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e1:4 e2:5 e3:5 e4:5'),
+        ('and on one who burns', 'burn 1 2, hit 1 burning 4', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e1:1,burn1/2 e2:5 e3:5 e4:5'),
+        ('all the burning at once', 'burn 2 2, burst', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e1:1 e2:5 e3:5 e4:5'),
+        ('who watches hurts whoever changes place', 'hit 1', 'me: block 1', 'watch 2 2', 'life 0', [(2, 0), (-1, 1)], 'B:9 A:9,watch2/2 | e2:5 e1:3 e3:5 e4:5'),
+        ('an ordered hit reaches all it could choose', 'hit 1', 'me: block 1', 'wide 2', 'life 0', [(2, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)], 'B:9 A:4 | e1:3 e2:4 e3:4 e4:4'),
         ('moving swaps', 'hit 1', 'me: block 1', 'block 1', 'life 0', [(-1, 1)], 'A:9 B:9 | e1:5 e2:5 e3:5 e4:5'),
         ('mark, then more on a marked one', 'mark 2, hit 1 marked 4', 'me: block 1', 'block 1', 'life 0', [(0, 0)], 'B:9 A:9 | e1:1,mark1/2 e2:5 e3:5 e4:5'),
         ('a stunned enemy loses its turn', 'stun', 'me: block 1', 'block 1', 'life 0', [(0, 0), (0, 0)], 'B:9 A:8 | e1:5 e2:5 e3:5 e4:5'),
