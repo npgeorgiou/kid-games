@@ -73,9 +73,9 @@ const PAIRS = [
 ];
 // A lesson makes an ability stronger or, once, teaches it a trick: what the ability also does from then on
 const TRICKS = {
-  Kallinikos: ['soft 1 2', 'burn 2 2', 'cure'], Healer: ['block 4', 'weak 2 2', 'hard 1 2'], Skoutatos: ['me block 3', 'me strong 2 2', 'soft 2 2'], 'Veil bearer': ['me hard 2 2', 'heal 5', 'me block 5'],
-  Monk: ['me heal 3', 'ward 1', 'strip'], Digenes: ['me heal 3', 'weak 2 2', 'soft 2 2'], Beauty: ['late 1', 'burn 1 3', 'weak 2 2'], Kostantis: ['me heal 3', 'me regen 2 2', 'burn 1 2'],
-  Maximou: ['soft 2 2', 'weak 2 1', 'regen 3 2'], Hardrada: ['soft 3 2', 'me block 3', 'strong 2 2'], 'Master builder': ['push 1', 'soft 2 2', 'next 3'], Symeon: ['friends regen 2 3', 'late 2', 'hard 2 2'],
+  Kallinikos: ['soft 1 2', 'burn 2 2', 'cure'], Healer: ['block 4', 'weak 2 2', 'soft 1 2'], Skoutatos: ['me block 3', 'me strong 2 2', 'weak 2 2'], 'Veil bearer': ['me hard 2 2', 'heal 5', 'push 1'],
+  Monk: ['me heal 3', 'ward 1', 'strip'], Digenes: ['me heal 3', 'weak 2 2', 'soft 2 2'], Beauty: ['late 1', 'burn 1 3', 'weak 2 2'], Kostantis: ['me heal 3', 'me regen 2 2', 'block 4'],
+  Maximou: ['soft 2 2', 'weak 2 1', 'regen 3 2'], Hardrada: ['soft 3 2', 'me block 3', 'strong 2 2'], 'Master builder': ['push 1', 'soft 2 2', 'next 3'], Symeon: ['friends regen 2 3', 'late 2', 'weak 2 2'],
 };
 // Between two battles lie these healing items; the heroes take one. part: how much of the full life comes back; both: to both heroes, else to the one they choose
 const HEALING = {bread: {both: true, part: 1 / 4}, herbs: {both: false, part: 1 / 2}};
