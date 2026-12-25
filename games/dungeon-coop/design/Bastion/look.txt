@@ -815,3 +815,30 @@ dd2 Death / Gravestones passive: two gravestones stand with her that cannot be p
 dd2 Death / Fading passive: below 75%, 50% and 25% life she hits bleeding heroes harder each time | damage +25% each
 dd2 Death / Appears passive: may come after a fight when the Flagellant travels along | 6%
 
+$ show dd2:Occultist
+dd2 Occultist character: curses enemies, pulls them forward, heals by chance; collects dark power that burns him and spends it on great spells | life 31; speed 5; resist bleed 30%, blight 30%, burn 30%, disease 30%, stun 20%, move 20%, debuff 30%, deathblow 60%
+dd2 Occultist / Sacrificial Stab 123>e123: hit; gives dark power by killing or on a marked target. Better: harder to survive, clears bodies easily | damage 4-6; crit 15%
+dd2 Occultist / Abyssal Artillery 34>e34*: hits all in the last two ranks, may mark; a critical may give dark power | damage 3-6; crit 5%; mark 25%; power 66%
+dd2 Occultist / Weakening Curse 1234>e1234: marks the target, it hits softer twice. Better: also removes its strength and coming critical | weak 2; crit 5%; cooldown 1
+dd2 Occultist / Wyrd Reconstruction 1234>a1234: heals a hurt friend by a random amount, may make it bleed; surely critical with 2 dark power. Better: then also hides it | heal 0-33% if life below 50%; bleed 2 50%; crit 5%
+dd2 Occultist / Daemon's Pull 234>e34: hit, pulls the target forward 2, marks it; stuns it with 2 dark power. Better: pulls 3, clears all bodies | damage 2-5; crit 5%
+dd2 Occultist / Vulnerability Hex 1234>e1234: removes dodge, target takes more twice. Better: also removes block | vulnerable 2; crit 5%; cooldown 1
+dd2 Occultist / Binding Shadows 234>e123: hit that reaches hidden enemies, may give dark power, surely when the user is hidden; user hides on a marked target. Better: longer | damage 3-5; crit 5%; power 50%
+dd2 Occultist / Malediction 1234>e1234: needs 2 dark power: marks the target, and again each time it is hit. Better: power comes back if resisted | 3 rounds; crit 10%
+dd2 Occultist / Anamnesis 123>e1234*: needs 3 dark power: hits all, bleed, throws them into other ranks | damage 3-5; crit 5%; bleed 3
+dd2 Occultist / The Burning Stars 234>e1234: needs 3 dark power: the strongest hit. Better: ignores block | damage 12-18; crit 5%
+dd2 Occultist / Chaotic Offering 1234>self: gives own life for dark power now and each turn, with a random side effect, mostly bad | 15% of life; power 1, +1 each turn for 3 turns; burn 20%, moved, late, soft, taunt 18% each, hide or stun 4%; cooldown 3
+dd2 Occultist / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship | damage 3-6; crit 15%
+dd2 Occultist / Sacrificial Stab (Aspirant) 123>e123: hit, moves the user back 1; dark power by killing, block on a marked target | damage 4-6; crit 15%
+dd2 Occultist / Abyssal Artillery (Ritualist) 34>e34*: hits all in the last two ranks; with 2 dark power blinds them. Better: may mark | damage 3-6; crit 5%
+dd2 Occultist / Weakening Curse (Ritualist) 1234>e1234: marks the target, it hits softer twice; its next attack gives the user dark power for each hero attacked | weak 2; 1 turn; crit 5%; cooldown 1
+dd2 Occultist / Wyrd Reconstruction (Ritualist) 1234>a1234: heals a hurt friend by a random amount, may make it bleed; surely critical with 2 dark power. Better: then removes all bad states | heal 0-33% if life below 50%; bleed 2 50%
+dd2 Occultist / Wyrd Reconstruction (Warlock) 1234>a1234: heals a hurt friend by a random amount, may make it bleed; surely critical with 2 dark power. Better: then heals over time | heal 0-33% if life below 50%; bleed 2 50%
+dd2 Occultist / Wyrd Reconstruction (Aspirant) 1234>a1234: heals a hurt friend by a random amount, may make it bleed; surely critical with 2 dark power. Better: then ends bleed, blight, burn | heal 0-33% if life below 50%; bleed 2 50%
+dd2 Occultist / Vulnerability Hex (Ritualist) 1234>e1234: removes dodge, target takes more twice, gives dark power. Better: also when the target dies | vulnerable 2; crit 5%; cooldown 1
+dd2 Occultist / Binding Shadows (Ritualist) 1234>e123: hit; from hiding lowers resistance to weakening; hides on a marked target | damage 3-5; crit 5%; -10% for 3 rounds
+dd2 Occultist / Binding Shadows (Aspirant) 234>e123: hit, moves the user forward 1, hides on a marked target | damage 3-5; crit 5%
+dd2 Occultist / Malediction (Ritualist) 1234>e1234: needs 2 dark power: whoever hits the target gains strength, block or dodge, rarely a critical. Better: turns its good states bad | 3 rounds; 30% each, critical 10%
+dd2 Occultist / Malediction (Warlock) 1234>e1234: needs 2 dark power: whoever hits the target is often healed | heal 4 75%; 3 rounds
+(34 in all, games dd2: name one, as dd2:Occultist)
+
