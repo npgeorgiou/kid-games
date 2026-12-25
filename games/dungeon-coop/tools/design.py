@@ -236,6 +236,7 @@ def shared(units):   # {state: (who causes it, who feeds on it)}
         on_foe = lambda a: a['on'].startswith('foe'); c = {u['id'] for u in units if any(v == s and w != 1 and on_foe(a) for a in u['abilities'] for w, v in effects(a)[0])}; f = {u['id'] for u in units if any(CAUSE.get(v) == s for a in u['abilities'] for _, v in effects(a)[0])}
         if c or f: out[s] = (c, f)
     return out
+def fed_on(units): return {k for k, (c, e) in shared(units[1:]).items() if len(c) >= 2 and len(e) >= 2 and len(c | e) >= 3}   # the states a family lives on
 def family_ok(f, units, others):
     H, es = units[0], units[1:]; ids = {u['id'] for u in units} | {f'{u["id"]}.{a["id"]}' for u in units for a in u['abilities']}
     for u in units:
@@ -250,7 +251,7 @@ def family_ok(f, units, others):
     s = shared(es); need(any(len(c) >= 2 and len(e) >= 2 and len(c | e) >= 3 for c, e in s.values()), f'{f}: no state that two enemies cause and two feed on: ' + ('; '.join(f'{k}: {len(c)} cause it, {len(e)} feed on it' for k, (c, e) in s.items()) or 'none at all'))
     for k, (c, e) in s.items(): need(c or not e, f'{f}: {", ".join(sorted(e))} feeds on "{k}", which nobody in the family causes')
     have = ideas(units); need(len(have) >= 2, f'{f}: uses {len(have)} of the ideas of the other games ({", ".join(sorted(have)) or "none"}); at least 2 of: ' + '; '.join(f'{k} = {v}' for k, v in IDEAS.items()))
-    seen = collections.Counter(i for x in others.values() for i in ideas(x)); rare = [i for i in IDEAS if seen[i] == min(seen[j] for j in IDEAS)]; need(not others or have & set(rare) or min(seen[i] for i in have) <= 2, f'{f}: the new families hardly use {", ".join(rare)} yet; use one of them')
+    for g, x in others.items(): need(not (fed_on(units) & fed_on(x) and have == ideas(x)), f'{f}: the same family as {g}: both feed on {", ".join(sorted(fed_on(units) & fed_on(x)))} and use the same ideas ({", ".join(sorted(have))}); each family is distinct')
     g = units.groups; need(len(g) >= 4 and len({tuple(sorted(x)) for x in g}) == len(g), f'{f}: at least 4 different groups'); need(sum(len(set(x)) < 4 for x in g) * 4 >= 3 * len(g), f'{f}: three of four groups have the same enemy twice or more, as in the real games')
     for u in es: n = sum(u['id'] in x for x in g); need(0 < n < len(g), f'{f} {u["id"]}: is in {"every" if n else "no"} group')
     best = max((k for k, (c, e) in s.items() if len(c) >= 2 and len(e) >= 2), key=lambda k: len(s[k][0] | s[k][1]))

@@ -24,7 +24,7 @@ Learnt from all eight rank games (`corpus/games/`), counted and read. The tool c
 
 **One family**
 9. It shares a state (bleeding, held, marked, weakened, slowed ...): at least 2 enemies cause it, at least 2 feed on it, 3 different ones in all. Nobody feeds on what nobody causes. (Black Reliquary)
-10. It uses at least 2 of these ideas, and the new families together use all of them; the tool names the one used least:
+10. It uses at least 2 of these ideas. Each family is distinct (owner): no two live on the same state with the same ideas:
    - spend: some build a state up, one spends all of it in one hit. (Legend of Keepers)
    - warning: a blow that can be seen coming, so the heroes can react. (Iratus)
    - stance: whoever moves or hits is punished. (Iratus)
@@ -45,7 +45,7 @@ The families approved before these rules play on until a new one is approved in 
 | 2 `cards`, `draft` | Choose real abilities of the rank games that make one hero and one family that works together. Write them down in our words and ranks, without names. The tool finds the cards of the Three Bases library that do the same and are played together | An effect that the real ability does not have; ranks it does not have; more than 1 thing left out, or one without a reason; an ability that no answer of step 1 showed; a set of abilities that players never put together in 3 real decks; two abilities that do the same, in the whole game; all abilities of one kind; one that does nothing by itself; a name; anything that breaks "What every unit keeps" |
 | 3 `test` | Plays thousands of fights against the same fixed bench for every faction. Not good: change numbers or go back to 2 | An ability that does not matter (heroes win less than 4 in 100 more with it) or is hardly used; a family that is not stronger together (5 in 100); an enemy that adds nothing or weakens its family; a group that is hopeless or no danger; numbers changed after the test; results that are not real |
 | 4 `name` | Names from the theme, only now. The tool writes the sheet for the owner: each ability, its ranks, what it is made of, what was left out, what it is worth | Names before the tests |
-| 5 `ok` | The owner reads the sheet and says yes, in his own words | A yes to a sheet that was not pushed before; a yes in the same push as the sheet; a yes to another sheet |
+| 5 `ok` | The owner reads the sheet and says yes, in his own words; for the 12 families he said it once for all of them | A yes to a sheet that was not pushed before; a yes in the same push as the sheet; a yes to another sheet |
 
 Then the faction is in the game. Until then the family approved before plays (`tools/old.txt`).
 
