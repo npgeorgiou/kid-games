@@ -703,3 +703,11 @@ $ show 'br:Ghoul Maw (Bloated)'
 br Ghoul Maw (Bloated) character: the Maw after its meal: slow, thick, only smashes | life 41; speed 3; dodge 20; armour 50% (Veteran, its lowest)
 br Ghoul Maw (Bloated) / Engorged Assault 1234>e12: hit; frightens; pushes the target back 1 | damage 11-23; hit chance 93.5%; crit 12%; stress +8; push 1, chance 130%
 
+$ show 'br:Ghoul Painweaver'
+br Ghoul Painweaver character: thin ghoul on a wheel: rolls forward, howls and rolls back | life 20; speed 12; dodge 5; armour 5%
+br Ghoul Painweaver / Weaving Wheel 1234>self: the user avoids hits better; only in the preparation round | dodge +8
+br Ghoul Painweaver / Wheeling Advance 1234>e1234: hit; moves the user forward 1; the user crits more and acts sooner | damage 8-16; hit chance 82.5%; crit 8%; own crit +6%, speed +3 for 4 rounds
+br Ghoul Painweaver / Baying 1>e1234: makes the target frantic: attacking may throw it back and frighten it; darkens the light; may give a disease; moves the user back 3 | hit chance 82.5%; light -10; disease 7%
+br Ghoul Painweaver / Scamper Off 1234>self: runs away out of the fight
+br Ghoul Painweaver / Flat Tire ?>?: ?
+
