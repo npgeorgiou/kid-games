@@ -1117,3 +1117,30 @@ ce Clown / Knockback 1>e12: poison hit that pushes the target to the last rank, 
 ce Clown / Cheerful passive: heals a random friend every round | 7 life seen in one picture
 ce Clown / Challenger passive: from rank 1 may taunt all enemies (only Septimus and Percival, instead of Cheerful) | 60%
 
+$ show dd2:Flagellant
+dd2 Flagellant character: spends his own life on blight and on healing and calming friends, takes their harm on himself, strongest when nearly dead | life 50; speed 3; resist bleed 20%, blight 50%, burn 10%, disease 75%, stun 30%, move 30%, debuff 20%, deathblow 75%
+dd2 Flagellant / Punish 123>e12: hit and blight, harder to resist on marked, costs own life. Better: longer blight on marked | damage 3-6; crit 5%; blight 3; own life 10%; resistance ignored 30% on marked
+dd2 Flagellant / Fester 1234>e1234: clears a body; the enemies beside it get blight | blight 3
+dd2 Flagellant / Deathless 1234>a1234: heals a friend at the cost of own life | heal 25%; own life 20%; cooldown 1
+dd2 Flagellant / Endure 1234>a1234: takes a friend's stress onto himself | stress -2; own stress +2
+dd2 Flagellant / Lash's Gift 234>a1234: only when hurt: friend hits harder and gains block but is stressed a little, user heals. Better: ends stun and acting late | strength 1; block 1; stress +1; own heal 25%; needs life below 50%; cooldown 2
+dd2 Flagellant / Acid Rain 12>e34*: weak hits and blight on the last two ranks, harder to resist on marked, costs own life | damage 2-3; crit 5%; blight 2; own life 10%; resistance ignored 30% on marked
+dd2 Flagellant / More! MORE! 12>self: for a turn: each time he is hurt he must be hit more and will heal at the end of the turn | taunt 2; heal 10% per hurt; 1 turn; cooldown 2
+dd2 Flagellant / Suffer 1234>a1234: takes a friend's bleed, blight and burn onto himself, is harder to kill. Better: they end after his next turn | deathblow resistance +10% for 3 turns; cooldown 1
+dd2 Flagellant / Sepsis 12>e12: only when hurt: strong hit and strong blight, heals the user | damage 4-8; crit 5%; blight 4; heal 35%; needs life below 50%; 3 uses; cooldown 2
+dd2 Flagellant / Undying 1234>a1234: friend heals over time, costs own life | heal over time 3; own life 10%; cooldown 1
+dd2 Flagellant / Necrosis 23>e1234*: hits all enemies that have blight, heals the user per target | damage 3-6; crit 5%; heal 5% each; cooldown 1
+dd2 Flagellant / Act-Out Attack 1234>e1234: extra hit made on its own because of a relationship, with blight | damage 4-8; crit 5%; blight 1
+dd2 Flagellant / Punish (Maniac) 123>e12: hit, blight, pushes the target back 1, costs own life. Better: pushes 2 and marks | damage 3-6; crit 5%; blight 2; own life 10%
+dd2 Flagellant / Punish (Exanimate) 12>e123: hit and blight, much more on a hurt target, longer on marked, costs own life | damage 3-6; crit 5%; blight 2, +2 if target life below 50%; own life 10%
+dd2 Flagellant / Deathless (Scourge) 12>a1234: only when hurt: heals a friend and himself | heal 25%; own heal 35%; needs life below 50%; 3 uses; cooldown 2
+dd2 Flagellant / Lash's Gift (Maniac) 234>a1234: takes all bad states of a friend onto himself and heals. Better: mark too | own heal 20%; cooldown 2
+dd2 Flagellant / Lash's Gift (Exanimate) 1234>self: only when nearly dead: small heal, removes all bad states and mark, gives a critical and dodge. Better: strength too | heal 10%; needs life below 20%
+dd2 Flagellant / Lash's Gift (Scourge) 12>self: only when stressed: heals more per stress, calms, may give two criticals, likelier per Toxic layer. Better: can be cast on a friend | heal 5% per stress; needs stress 5; stress -3; critical 10%, +30% per layer; cooldown 2
+dd2 Flagellant / Acid Rain (Maniac) 234>e34*: weak hits on the last two ranks, they hit softer, costs own life. Better: may mark | damage 2-3; crit 5%; own life 10%
+dd2 Flagellant / Acid Rain (Exanimate) 12>e34*: weak hits and blight on the last two ranks, much more on hurt targets, costs own life | damage 2-3; crit 5%; blight 2, +2 if target life below 50%; own life 10%
+dd2 Flagellant / Suffer (Scourge) 1234>a1234: takes a friend's bleed, blight, burn and horror (growing stress) onto himself, is harder to kill | deathblow resistance +10% for 3 turns; cooldown 1
+dd2 Flagellant / Sepsis (Maniac) 1234>e12: only when hurt or in a bad state: gives all own bad states to the target, heals the user | heal 35%; needs life below 50% or a bad state; 2 uses; cooldown 3
+dd2 Flagellant / Sepsis (Exanimate) 12>e123: only when hurt: turns all blight left on the target into damage now, heals the user up to a level | 100% of the blight; heals to 45%; needs life below 50%; 2 uses; cooldown 2
+(32 in all, games dd2: name one, as dd2:Flagellant)
+
