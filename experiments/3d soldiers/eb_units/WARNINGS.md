@@ -15,3 +15,4 @@
 - Never trace the mod's small pictures into symbols: they come out muddled; look at the original large and draw it with `pen.py`.
 - Relief lines traced from the mod's pictures look torn: take at most the outer contour from them and draw every inner line by hand.
 - `draw_symbols.py` needs the environment of the accessory scripts (`ACC_MODELS`); without it, it stops and the old files stay.
+- Never draw an animal, bird or person from memory: start from a body in `figures.json` (`tools/symbols/creatures.py`), or trace a new one with `trace_figures.py`.

@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Makes figures.json, the bodies of the animals, birds and people, from reference drawings of the real creatures.
+
+Usage: trace_figures.py <folder>     (needs playwright, opencv, numpy, shapely)
+The folder holds clones of github.com/drawshield/Drawshield-Code, github.com/Azgaar/Armoria and github.com/kazuhito84455/QGISsvgAnimals.
+1. Each drawing is rendered large; its filled area is the body, its dark or grey lines inside are cut out as fine light lines.
+2. The edge is smoothed and stored with its longest side 100 and its middle at 0,0.
+A new body: add a line to SOURCE ("folder/name" = Drawshield, "A:name" = Armoria, "Q:name" = QGISsvgAnimals; line=False keeps only the body), run, use it in creatures.py.
+"""
+import glob, json, os, sys
+import cv2, numpy as np
+from playwright.sync_api import sync_playwright
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+ROOT = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__)); SIDE = 1000
+SOURCE = {
+    'goat': ('livestock/goat-courant', {}),
+    'goat2': ('A:goat', {}),
+    'bull': ('livestock/bull', {}),
+    'bull2': ('A:bullPassant', {}),
+    'bullleap': ('livestock/bull-salient', {}),
+    'oxhead': ('livestock/bull-head', {}),
+    'ox2': ('A:bullHeadCaboshed', {}),
+    'horserun': ('livestock/horse-courant', {}),
+    'horsestand': ('livestock/horse-statant', {}),
+    'horseleap': ('livestock/horse-salient', {}),
+    'horsewalk': ('A:horsePassant', {}),
+    'horsehead': ('A:horseHeadCouped', {}),
+    'cock': ('livestock/cock', {}),
+    'boar': ('game/boar-passant', {}),
+    'stagrun': ('game/stag-courant', {}),
+    'stagwalk': ('A:stagPassant', {}),
+    'staglie': ('game/stag-lodged', {}),
+    'stagstand': ('game/stag-at-gaze', {}),
+    'hare': ('game/hare-courant', {}),
+    'eagleclosed': ('eagle/eagle-closed', {}),
+    'eagleglide': ('eagle/eagle-natural', {}),
+    'eaglerise': ('eagle/eagle-rising-elevated', {}),
+    'owlopen': ('A:owlDisplayed', {}),
+    'crane': ('bird/crane', {}),
+    'falcon': ('A:falcon', {}),
+    'raven2': ('bird/raven', {}),
+    'wing': ('A:wing', {}),
+    'houndrun': ('dog/greyhound-courant', {}),
+    'hound': ('dog/greyhound', {}),
+    'houndup': ('dog/greyhound-salient', {}),
+    'dogstand': ('dog/dog-statant', {}),
+    'wolfwalk': ('A:wolfStatant', {}),
+    'wolfhead': ('wildlife/wolf-head', {}),
+    'bear': ('A:bearPassant', {}),
+    'elephant': ('animal/elephant', {}),
+    'elephant2': ('A:elephant', {}),
+    'griffin': ('A:griffinPassant', {}),
+    'gorgon': ('mythical/gorgon-head', {}),
+    'cerberus': ('mythical/cerberus', {}),
+    'crab': ('sealife/crab', {}),
+    'dolphin': ('sealife/dolphin-natural', {}),
+    'octopus': ('A:polypus', {}),
+    'scorpion': ('A:scorpion', {}),
+    'lionsit': ('A:lionSejant', {}),
+    'lionhead': ('A:lionHeadErased', {}),
+    'lionface': ('A:lionHeadCaboshed', {}),
+    'ram': ('A:ramPassant', {}),
+    'head': ('A:head', {}),
+    'wreathed': ('A:headWreathed', {}),
+    'hercules': ('human/savage', {}),
+    'hand': ('A:hand', {}),
+    'helmet': ('A:helmetCorinthian', {}),
+    'archer': ('human/archer', {}),
+    'nude': ('human/man-nude', {}),
+    'satyr': ('human/savage-head', {'line': 4, 'least': 1300, 'edge': 16}),
+    'lionwalk': ('Q:lion_m_01', {'inner': False}),
+    'leopard': ('Q:leopard_03', {'inner': False}),
+    'eagleswoop': ('Q:eagle_05', {'inner': False}),
+    'cowgraze': ('Q:antelope_01', {'inner': False}),
+}
+
+def path(n):
+    if n.startswith('A:'): return f'{ROOT}/Armoria/static/charges/{n[2:]}.svg'
+    if n.startswith('Q:'): return glob.glob(f'{ROOT}/QGISsvgAnimals/**/{n[2:]}.svg', recursive=True)[0]
+    return f'{ROOT}/Drawshield-Code/svg/charges/{n}.svg'
+def pictures(files):
+    with sync_playwright() as p:
+        g = p.chromium.launch().new_page(viewport={'width': SIDE, 'height': SIDE}); page = f'{ROOT}/one.html'
+        for f in files:
+            open(page, 'w').write(f'<body style="margin:0;background:transparent"><img src="file://{os.path.abspath(f)}" style="width:{SIDE}px;height:{SIDE}px;object-fit:contain">')
+            g.goto(f'file://{os.path.abspath(page)}'); g.wait_for_timeout(150); yield cv2.imdecode(np.frombuffer(g.screenshot(omit_background=True), np.uint8), cv2.IMREAD_UNCHANGED)
+def crop(im):
+    a = im[..., 3] > 100; y, x = np.where(a); m = 20; im = im[max(0, y.min() - m):y.max() + m, max(0, x.min() - m):x.max() + m]; s = 1400 / max(im.shape[:2])
+    return cv2.copyMakeBorder(cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC), 40, 40, 40, 40, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
+def smooth(m, s): return cv2.GaussianBlur(m.astype(np.float32), (0, 0), s) > .5
+def disc(n): return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+def figure(im, line=9, least=260, edge=14, inner=True):
+    im = crop(im); a = im[..., 3] > 110; c = im[..., :3].astype(int); hi, lo = c.max(2), c.min(2); body = smooth(a, 5)
+    if not inner: return body
+    ln = smooth(a & (((hi - lo) / np.maximum(hi, 1) < .45) | (hi < 90)), 2.2) & (cv2.distanceTransform(body.astype(np.uint8), cv2.DIST_L2, 5) > edge)      # not the outline itself
+    n, lab, st, _ = cv2.connectedComponentsWithStats(ln.astype(np.uint8), connectivity=8); ln = np.isin(lab, [i for i in range(1, n) if st[i, 4] > least and max(st[i, 2], st[i, 3]) > 26])
+    wide = cv2.morphologyEx(ln.astype(np.uint8), cv2.MORPH_OPEN, disc(line)) > 0; ln = wide | (cv2.dilate(ln.astype(np.uint8), disc(max(1, line - 3))) > 0)      # thin lines get wide enough to be seen
+    return smooth(body & ~smooth(ln, 2.5), 2.2)
+def polygons(m):
+    big = cv2.resize(cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.5), None, fx=2, fy=2, interpolation=cv2.INTER_LINEAR); c, h = cv2.findContours((big > .5).astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE); out = []
+    for i, x in enumerate(c):
+        if h[0][i][3] < 0 and len(x) > 7: out.append(Polygon(x[:, 0] / 2., [c[j][:, 0] / 2. for j in range(len(c)) if h[0][j][3] == i and len(c[j]) > 8]).buffer(0))
+    return unary_union(out)
+def soft(r):
+    a = np.array(r.coords)[:-1]; k = np.exp(-.5 * (np.arange(-9, 10) / 3) ** 2); k /= k.sum()
+    return a if len(a) <= 30 else np.stack([np.convolve(np.r_[a[-9:, i], a[:, i], a[:9, i]], k, 'valid') for i in (0, 1)], 1)
+
+made = {}
+for (key, (_, how)), im in zip(SOURCE.items(), pictures([path(n) for n, _ in SOURCE.values()])):
+    g = polygons(figure(im, **how)); x0, y0, x1, y1 = g.bounds; s = 100 / max(x1 - x0, y1 - y0); mid = ((x0 + x1) / 2, (y0 + y1) / 2); made[key] = []
+    for p in getattr(g, 'geoms', [g]):
+        if p.area * s * s < .25: continue
+        p = Polygon(soft(p.exterior), [soft(h) for h in p.interiors if Polygon(h).area * s * s > .12]).buffer(0).simplify(.45)
+        made[key] += [[np.round((np.array(r.coords)[:-1] - mid) * s, 1).tolist() for r in (q.exterior, *q.interiors)] for q in getattr(p, 'geoms', [p]) if q.area]
+json.dump(made, open(os.path.join(HERE, 'figures.json'), 'w'), separators=(',', ':')); print(len(made), 'bodies')

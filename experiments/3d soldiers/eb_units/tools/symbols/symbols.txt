@@ -239,7 +239,7 @@ two elephants | hellenic | whole | Red Sea Hoplites
 two serpents | hellenic | whole | Hippakontistai
 wreath and club | hellenic | whole | Agema Hippeon Hellenikon
 antlers | celtic | whole | Pictones Neitos
-arched hound | celtic | sign | Celtic General
+hound and ring | celtic | sign | Celtic General
 big curls | celtic | whole | Siluri Birnai
 big scrolls | celtic | whole | Bagaudas
 body paint, curls | celtic | sign | Uirodusios

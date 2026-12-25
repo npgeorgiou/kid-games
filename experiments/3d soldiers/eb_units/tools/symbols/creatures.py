@@ -1,0 +1,122 @@
+"""Animals, birds and people for the symbols. figures.json holds their bodies, taken from reference drawings of the real creatures (longest side 100, middle at 0,0, most of them look left); here they get their final lines, weapons and wings.
+
+1. F(name) is a body as it is stored; fit() makes any figure the size a symbol needs.
+2. The functions and names below are finished creatures; drawings.py puts them on the shields.
+"""
+import json, os
+from pen import *
+
+_FIG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures.json')))
+def F(name): return G(unary_union([Polygon(p[0], p[1:]).buffer(0) for p in _FIG[name]]))
+def fit(g, w, h, x=0, y=0, mirror=False):
+    """The figure as large as fits in w by h, with its middle at x,y."""
+    a, b, c, e = g.g.bounds; k = min(w / (c - a), h / (e - b)); g = G(affinity.translate(g.g, -(a + c) / 2, -(b + e) / 2)); return at(g, x, y, k, 0, mirror)
+def over(front, back, gap=1.2): return front + (back - front.fat(gap))      # one thing before another, with a thin gap around it
+def solid(g): return G(unary_union([Polygon(p.exterior) for p in getattr(g.g, 'geoms', [g.g]) if p.geom_type == 'Polygon']))
+def lens(x, y, a, b, t=0): return at(S(f'{-a},0* 0,{-b} {a},0* 0,{b}'), x, y, 1, t)
+def eyehole(x, y, r=1.5, t=0): return lens(x, y, r * 1.8, r * 1.05, t) - C(x, y, r * .6)
+def ticks(points, shape, w=1.2, w2=.7): return U(*[at(L(shape, w, w2), *map(float, p.split(',')[:2]), 1, float((p.split(',') + ['0'])[2])) for p in points.split()])
+def scales(x0, y0, x1, y1, dx, dy, r, w=1): return U(*[at(L(f'{-r},{-r * .6} 0,{r * .6} {r},{-r * .6}', w, w), x + (j % 2) * dx / 2, y) for j, y in enumerate(np.arange(y0, y1, dy)) for x in np.arange(x0, x1, dx)])
+
+# ---------------- SECTION: BEASTS -- lion, leopard, wolf, horses, stags
+def lion(body='lionwalk'):
+    g = F(body)
+    return g - L('-29,-36 -33,-31 -31,-25 -34,-19 -33,-12 -38,-5', 1.6, 1.1) - eyehole(-40, -24, 1.5, 12) - L('-48,-14 -43,-13 -40,-15', 1.2, .7) - C(-47.6, -19, .8) - L('-45,-29 -40,-28 -36,-30', 1.1, .7) \
+        - ticks('-25,-32,20 -19,-27,25 -27,-24,5 -20,-19,10 -14,-21,25 -28,-15,-10 -22,-10,0 -15,-12,10 -29,-6,-15 -24,-1,-5 -17,-4,0 -32,2,-20 -26,7,-10 -19,4,-5', '-2,-3 .6,0 -1,4', 1.5, .8) \
+        - L('-13,-15 -8,-6 -9,4 -15,12 -18,16', 1.6, 1) - L('22,-12 15,-5 15,4 20,12', 1.6, 1) - ticks('-2,-2 4,-2 9,-3', '0,-4 1,0 -.6,5', 1.2, .7) - ticks('-30,35 -27,35.6 11,35 14,35.6 39,34 42,34.6', '0,-1.6 0,1.4', 1)
+def leopard():
+    spots = '-24,-20 -18,-23 -11,-20 -4,-19 3,-19 10,-19 17,-19 22,-15 -20,-14 -13,-13 -7,-13 0,-13 7,-12 14,-13 27,-10 -18,-7 -11,-6 -4,-6 3,-5 10,-6 18,-7 23,-4 -14,0 -7,1 18,1 -23,3 -15,8 20,8 -29,-22 -24,11'
+    g = F('leopard'); return g - (U(*[ring(x, y, 1.9, .95) for x, y in (map(float, p.split(',')) for p in spots.split())]) & g.fat(-1.2)) - eyehole(-42, -20, 1.2, 25) - L('-46,-11 -42,-13 -41,-16', 1, .7) - L('-35,-26 -32,-23 -35,-20', 1.1, .7)
+def lionhead():
+    g = F('lionhead') - S('-48,-26* -37,-24* -33,-21 -26,-20.4 -16,-20.4 -12.6,-14 -15,-7.2 -26,-6.4 -33,-7* -37,-9* -48,-7*')
+    return g + poly('-31,-24 -26,-23 -28.4,-14') + poly('-31,-4 -26.6,-4 -29.4,-11.6') + S('-36,-7.6* -26,-6 -14,-7* -14,2 -24,0 -33,-1')
+def wolfhead(): return F('wolfhead') - S('-52,0* -46,4 -40,9.6 -34,8.4 -29.4,9* -28.8,15* -36,18.6 -52,18*')
+def staglying(): return F('staglie') - poly('-45,-13.4 -36.6,-12.6 -36.6,-9.6 -45,-9')
+def horsebridled():
+    g = F('horsehead')
+    return g - L('-37,-12 -33.6,-4 -34.4,6', 1.7) - L('-34,-3 -20,-3 -6,2', 1.7) - L('-24,-28 -15,-20 -8,-8 -6,2 -10,9', 1.7) - ring(-34, -3, 3, 1.2) - ring(-6, 2, 3, 1.2) - L('-34,0 -18,18 0,26 26,24', 1.7)
+def wingfor(k, x, y, a): return at(at(F('wing'), 32, -18), x, y, k, a)      # its root at x,y
+def pegasus():
+    h = F('horserun'); w = wingfor(.62, -13, 2, -14); return over(w, h, 1.4)
+def horsecelt():
+    """The horse of the Celtic coins, with a wing and spirals."""
+    h = F('horsewalk') - spiral(-13, 0, 6.6, 1.6, 20, 1, 1.7) - spiral(30, 0, 6.6, 1.6, 200, 1, 1.7); return over(wingfor(.5, -4, -10, -20), h, 1.4)
+def antlers(k=1): return U(at(L('0,0 -3,-8 1,-18 9,-26 20,-30', 3, 1.6), k=k), *[at(L(t, 2.2, .9), k=k) for t in ('-2,-5 -9,-8 -13,-14', '-1,-14 -8,-19 -10,-26', '4,-22 1,-30 3,-36', '12,-28 12,-35 16,-40', '20,-30 26,-31 30,-36')])
+def staggrazing():
+    g = F('cowgraze') - poly('-34,-14 -14,-14 -14,-45 -34,-45'); g = g + leaf(-36, -13, -40, 11, 5)
+    return g + at(antlers(.62), -35, -11, 1, -58) + at(antlers(.62), -33, -13, 1, -32) - eyehole(-42, -4, 1.1, -60) - L('-8,-24 -14,-12 -8,2', 1.5, 1) - L('26,-22 18,-10 26,2', 1.5, 1) - L('-49,6 -45,8', 1)
+
+# ---------------- SECTION: BIRDS -- eagles, falcon, owl
+def eaglehead(): return at(F('eaglerise') & S('-46,-46* -6,-46* -11,-36 -12.4,-27 -9.6,-16 -14,-8 -26,-7 -34,-13 -34,-22 -46,-27*'), 21.6, 4.4, 1.04)      # with its neck
+def romaneagle(bolt=True, spread=-17):
+    """The eagle of the legions: body to the front, head to the side, wings stretched up, a thunderbolt in its claws."""
+    body = S('-6,-17 -11.6,-11 -12.6,-3 -10.4,7 -6,16 0,19 6,16 10.4,7 12.6,-3 11.6,-11 6,-17') - scales(-7.4, -5, 9, 12, 5, 4.4, 1.9, 1.05)
+    thigh = X(S('3.6,10* 10.4,5 12.6,10 11.6,17 9.4,23* 6,22* 4,16') - ticks('8,11 10,14 7.4,16', '-1.4,-1 0,1 1.4,-1', 1, .8)); claw = X(U(*[L(t, 2.2, 1.1) for t in ('7.6,22 7.4,26 4,30', '8,23 9,27 8.6,31', '8,23 12,26 13,30')]))
+    tail = U(*[at(S('-2.4,0* -3.3,16 0,20 3.3,16 2.4,0*') - L('0,6 0,17', .9), 0, 15, 1, a) for a in (30, 15, 0, -15, -30)]); wings = X(wingfor(.6, 8.6, -7, spread))
+    g = over(eaglehead(), over(body, wings, 1.1), 1.1); g = over(thigh + claw, over(g, tail, 1.1), 1.1)
+    if bolt: b = X(S('0,28* 12,26.4 24,29.4 12,33* 0,31.4*') + L('10,28 20,23.6 27,24.4', 1.5, .9) + L('10,31.6 20,35.6 27,34.6', 1.5, .9)); g = over(claw, over(b, g - claw, 1), .8)
+    return g
+def horus():
+    """The falcon god with the sun on his head and a ring in each claw."""
+    g = romaneagle(False, 36); return over(g, X(C(20, 37, 6.4) - C(20, 37, 3.4) + brush(spline('8,24 13,28 16,32'), 3, [2.6, 2.2])), .9) + C(0, -41, 7.4) - ring(0, -41, 5.6, 1)
+def eagleswooping():
+    g = F('eagleswoop')
+    return g - eyehole(-43, 11, 1.2, -20) - ticks('18,-18,58 25,-24,58 32,-30,58', '0,-9 0,9', 1.2, .8) - L('-8,-4 0,2 10,-6 22,-16 34,-26', 1.4, .9) - ticks('8,1,55 15,-4,55 22,-10,55 29,-16,55', '0,-5 0,6', 1.2, .8) \
+        - L('-41,-21 -34,-14 -30,-6 -22,-4', 1.4, .9) - ticks('-40,-28,10 -34,-27,5 -28,-25,0 -22,-22,-8', '0,-4 0,7', 1.2, .8) - ticks('6,24,-75 6,29,-85', '0,-7 0,7', 1.2, .8) - ticks('-26,6 -20,4 -14,7 -24,12 -18,12 -12,14 -22,18 -16,20 -9,20', '-1.8,-1.1 0,1.2 1.8,-1.1', 1.2, .9)
+def eagleonhare(): return over(F('eaglerise'), at(F('hare'), -8, 48, .72), 1.2)
+
+# ---------------- SECTION: PEOPLE -- Zeus, Arethusa, riders, heroes, archers
+def zeus():
+    """Head of Zeus as on the coins: straight nose, laurel wreath, full beard, long locks."""
+    h = F('head'); face = solid(h) & S('-60,-50* -4,-50* 8,-10 6,10 -20,20 -60,20*') ; face = face + S('-34,-28* -37,-15 -43,-1* -35,3* -28,-10*')
+    face = face - eyehole(-28, -12, 2.4, 6) - L('-36,-20 -29,-21.6 -20,-18', 1.8, 1) - L('-37.4,1.6 -34,-.6', 1.1) - L('-36,10.4 -29,10', 1.3, .8)
+    beard = S('-37,6.6* -30,5 -26,7.6 -20,3 -8,-4 4,-4* 9,8 8,20 1,31 -9,40 -20,46 -29,47 -34,43 -34,38 -38,35 -38.4,30 -40.6,26 -39.6,20 -38,14*') - S('-37.4,9* -31,8.4 -27,10 -31,12.4 -37,12*')
+    beard = beard - (beard.fat(-1.3) & U(*[at(L('-5,-6 0,-3 1,2 -4,6 -5,3', 1.5, .9), x, y, k, a) for x, y, k, a in ((-26, 17, 1, 10), (-16, 13, 1, 0), (-6, 8, 1, -10), (3, 6, .9, -15), (-30, 28, 1, 15), (-20, 25, 1, 5), (-10, 21, 1, -5), (0, 17, 1, -15), (-26, 38, 1, 15), (-16, 35, 1, 0), (-6, 31, 1, -10))]))
+    hair = S('-35,-28* -33,-38 -24,-46 -10,-50 6,-48 20,-41 29,-29 32,-14 30,0 32,12 38,24 39,36 34,44* 33,36 29,42 24,46* 25,37 20,40 15,40* 18,30 12,20 7,8* 6,-4 4,-12 -4,-18 -10,-25 -22,-27')
+    hair = hair - U(*[L(t, 1.4, .8) for t in ('-28,-39 -14,-44 2,-43', '-26,-34.6 -10,-39 8,-37 19,-28', '10,-14 17,-4 17,10 24,24 26,36', '16,-16 24,-4 23,10 30,24 33,36', '9,0 12,12 19,24 21,34', '20,-18 28,-6')])
+    band = '-35,-29 -20,-32.6 -4,-30 11,-21 23,-8'; c = LineString(spline(band)); wreath = L(band, 1.6)
+    for i in range(8): p, q = c.interpolate(i / 7.6, True), c.interpolate(i / 7.6 + .02, True); a = math.degrees(math.atan2(q.y - p.y, q.x - p.x)) + 180; wreath += leaf(p.x, p.y, a - 34, 11.5, 5) + leaf(p.x, p.y, a + 34, 11.5, 5)
+    ear = S('5,-9* 9,-13 13,-9 11,-3 7,1 5,-3') ; neck = S('6,14* 22,26 24,38 30,50* 0,50* 2,40 1,28*')
+    g = over(beard, over(hair, face, 1.4) + (neck - hair.fat(1.4)), 1.3); g = over(ear, g, 1.2) - L('8,-9.6 10,-7 8,-4', 1, .6); return over(wreath, g, 1.2)
+def arethusa():
+    h = F('wreathed'); g = h + S('-34,-28* -36.6,-15 -42.4,-1* -36,2* -28,-10*') - S('-42,-50* -30.4,-50* -38,-22 -42,-14*') - poly('-42,.4 -47,-6 -47,9 -39,7 -38,3.4')
+    return g - L('5,6 5,13', 1.2) - C(5, 14.6, 2.2) + C(5, 14.6, 1.1) - L('-13,37 -2,40 14,36 22,34', 1.2)
+def rider(helmet=True, thyrsos=False):
+    """A horseman for the running horse: he sits behind its shoulders and lifts his spear (or the ivy staff of Dionysos)."""
+    body = S('-3,-30 2,-31 6,-27 7.6,-18 8,-9 3,-5 -3,-7 -4,-14 -6.4,-22') ; leg = brush(spline('2,-8 -8,0 -10,3'), 8.6, [7, 5.4]) + brush(spline('-10,3 -5,10 -1,17'), 5.4, [5, 2.8]) + S('-1.4,15* 1.4,16 -2,20.6 -7,20.4*')
+    head = S('-5.6,-39* -4.6,-36 -6.6,-33.6* -4.8,-31 -2,-29.6* 2,-30* 3.6,-36 1,-41 -3.6,-41.4'); hat = S('-7.6,-38.6* -6,-43 -1,-46 4,-43 5.6,-38* 6.6,-33* 3,-34 1.4,-38* -3,-37.6')
+    arm = brush(spline('4,-27 10,-33 7,-40'), 4.8, [4, 2.8]) + C(6.8, -40.6, 1.9); rein = brush(spline('-4,-26 -11,-21 -16,-17'), 4.6, [3.8, 2.4]); spear = Z('9.4,-22 4.6,-56', 1.5) + at(rot(petal(0, 0, -90, 5, 3), 6), 4.4, -58) if thyrsos else Z('30,-45.6 -40,-37.4', 1.4) + at(leaf(0, 0, 0, 10, 4), -38, -37.7, 1, 173.4)
+    cloak = S('4,-30* 12,-28 20,-23 28,-22* 24,-17 26,-13* 17,-14 9,-12 6,-18')
+    g = over(body, cloak, 1) - L('-5,-10.6 7.6,-11.4', 1) - L('-1,-28 1,-20 0,-13', .9, .6); g = over(leg, over(rein, g, .9), 1) - L('-8,8.6 -4,7', .9); g = over(hat, over(head - C(-3.4, -36.6, .7), g, .8), .8) if helmet else over(head - C(-3.4, -36.6, .7), g, .8)
+    return over(arm, over(spear, g, .9), .9)
+def horseman(helmet=True): return over(rider(helmet), F('horserun'), 1.2)
+def dioskouros():
+    """One of the Dioskouroi, with cap and spear."""
+    g = F('nude'); g = (g - R(-14, -52, 14, -36.4)) + S('-7,-6* 7,-6* 5,3 0,6 -5,3') - L('-7,-4.6 0,.6 7,-4.6', 1.1)
+    head = S('-3,-34* 3,-34* 2.8,-37 4.6,-41 4.8,-46* -4.8,-46* -4.6,-41 -2.8,-37') + S('-6.2,-45.6* -3.6,-51 0,-53.6 3.6,-51 6.2,-45.6* 0,-44.6') + X(S('4.4,-45* 6.6,-42 5.6,-38 7,-35* 3.4,-38*'))
+    g = g + head - L('-5.6,-45.2 0,-44.2 5.6,-45.2', .9) - X(lens(2.2, -42.2, 1.1, .6)) - L('0,-42.6 0,-40.4', .7) - L('-1.3,-38.8 1.3,-38.8', .7)
+    spear = Z('26,-52 26,50', 1.7) + S('26,-64* 29,-56 26,-50* 23,-56'); g = over(spear, g - R(23, 0, 40, 12), .9) + C(26, 4, 2.6); return g
+def herakles():
+    g = F('hercules') + S('-9,-42.6* 9,-42.6* 9.4,-34 6,-26.6 0,-22 -6,-26.6 -9.4,-34') - L('-9.6,-35 -6.6,-26 0,-21.6 6.6,-26 9.6,-35', 1.1) - Z('-8,-42.4 8,-42.4', .9) - X(lens(3.4, -39.6, 1.8, .9)) - L('0,-39 -1.4,-35.6 1,-35.4', .9, .7) - X(L('0,-34.4 3,-33.6 5,-31', 1.1, .7)) - ticks('-5,-29.6 -2,-30 2,-30 5,-29.6 -3,-26.4 0,-26.8 3,-26.4', '-.6,-1.2 .8,0 -.2,1.4', .9, .6)
+    return g
+def archer(crown=True, moon_=False):
+    g = F('archer'); a = R(-2, -32, 20, -16.4); cut = g & S('0,-32* 18,-32* 18,-16.6* 6,-15.4 0,-19*'); g = g - cut
+    head = S('2.6,-26* 2,-22.6 .4,-20* 1.8,-19 1.6,-13 4,-12* 8,-15 11.4,-14.6* 12.6,-19 12,-26*') - lens(4.4, -22, 1.2, .7) - L('1.8,-18.4 4,-18.2', .8) - ticks('4,-15.6 6,-16.4', '0,-1 0,1.4', .8)
+    top = poly('1.8,-26.8 1.4,-33.4 3.8,-30.6 5,-34.4 7.2,-31 9.4,-34.4 10.6,-30.6 13,-33.4 12.8,-26.8') if crown else at(moon(0, 0, 6, 0, .36), 7, -32)
+    return over(head, g, .7) + top
+def seated():
+    """Apollo on the navel stone, testing an arrow."""
+    head = S('-6,-30 -2,-32.6 3,-31 5,-27 4,-22 1,-19.6* -3,-20* -4,-22.6 -6.6,-23* -5.6,-26'); torso = S('-2,-19* 4,-19 9,-15 11,-6 12,4 9,8 2,8 1,0 -2,-8 -4,-14')
+    leg = brush(spline('8,5 -4,3 -12,4'), 9, [8, 6]) + brush(spline('-12,4 -11.4,14 -13,26'), 6.4, [6, 3.6]) + S('-15,24.6* -11,24.6* -10.6,28.6* -20,28.6*'); leg2 = brush(spline('8,7 0,10 -4,12'), 7, [6, 5]) + brush(spline('-4,12 -1,20 0,26'), 5, [4.6, 3]) + S('-1.6,24.6* 1.8,24.6* 2,28.6* -7,28.6*')
+    arm = brush(spline('3,-15 -4,-7 -13,-9'), 4.8, [4, 2.8]) + C(-13.6, -9.4, 1.8); arrow = Z('-24,-19 -4,1', 1.2) + at(leaf(0, 0, 0, 5, 3), -22, -17, 1, 225); bow = L('16,-20 21,-10 18,0 21,10 17,18', 1.7, 1.3)
+    stone = S('2,9* 16,9* 21,20 22,28.6* 3,28.6* 1,20') - Z('3,15 19,15', 1) - Z('2.4,21.6 21,21.6', 1); g = over(torso, head - lens(-2.8, -26.4, 1.1, .6) - L('-1,-31 2,-27 1,-23', .9, .6), .7); g = over(leg, over(leg2, over(g, stone, 1), 1), 1); return over(arm, over(arrow, g, .8), .9) + (bow - stone.fat(.8))
+def dionysos(): return over(rider(False, True) + ticks('-4,-41,-20 -1,-42,0 2,-41.4,20', '-2,1.6 0,-1.6 2,1.6', 1.6), at(leopard(), 6, 14, 1), 1.2)
+def sphinx():
+    b = F('lionsit') - S('-52,-40* 0,-40* 0,-16 -2,2* -14,8 -52,6*') + S('-34,14* -34,2 -28,-6 -26,-16* -13,-16* -10,-8 -2,-2 6,2 4,14*')
+    return over(fit(arethusa(), 23, 26, -22, -27), over(wingfor(.66, -14, 4, -12), b, 1.2), .9)
+def runningleg(): return S('-6,-2* -6,-12 -1,-24 4,-30 10,-31.6 17,-29.6 25,-28.6 30,-29.4 33,-33* 36,-34 37,-31 35,-23 33,-16* 29.6,-17 29.6,-23.6* 24,-24 16,-24 10.4,-22 8,-13 6,0*') - L('5,-28 8,-26 9,-23', 1, .6) - L('14,-26.6 22,-26 27,-26.6', 1, .6) - L('0,-20 2,-12 1,-5', 1.1, .6)
+def warelephant():
+    """An elephant with a tower and three spearmen."""
+    el = F('elephant2'); tower = R(-16, -62, 20, -34) + U(*[R(x, -66, x + 6, -61) for x in (-16, -6, 4, 14)]) - Z('-16,-57 20,-57', 1.2) - Z('-16,-40 20,-40', 1.2) - U(*[Z(f'{x},-57 {x},-40', 1) for x in (-7, 2, 11)])
+    man = lambda x: over(S(f'{x - 5},-60* {x - 4.6},-70 {x},-73 {x + 4.6},-70 {x + 5},-60*') + E(x, -77, 3.4, 4.2) + S(f'{x - 4.4},-77.4* {x - 3},-82 {x},-85 {x + 3},-82 {x + 4.4},-77.4*'), Z(f'{x + 6.4},-60 {x + 6.4},-92', 1.4) + at(leaf(0, 0, -90, 8, 3.4), x + 6.4, -91), .9) - Z(f'{x - 4.4},-77.6 {x + 4.4},-77.6', .9)
+    girth = L('-14,-36 -15,-10 -12,6', 1.3) + L('-9,-36 -10,-10 -7,7', 1.3) + L('14,-36 16,-10 14,6', 1.3) + L('19,-36 21,-10 19,6', 1.3); return over(tower, man(-11) + man(0) + man(11), 1) + (over(NONE, el - girth, 0) - tower.fat(1.2))
