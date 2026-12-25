@@ -25,6 +25,8 @@ def heal(q, kind=None):  # takes the asked healing item, or the one a player wou
     tap(q, '.thing[data-find="%s"]' % kind)
     if kind == 'herbs': tap(q, '.unit.hero.target >> nth=%d' % q.evaluate('i=>[...document.querySelectorAll(".unit.hero")].findIndex(e=>e.dataset.unit===S.party[i])', one))
     q.wait_for_selector('.door', timeout=9000); q.wait_for_timeout(60); return kind, one
+def learn(q):  # spends the gold on lessons, as long as one can be paid
+    while q.locator('.train:not(.off)').count(): tap(q, '.train:not(.off)'); tap(q, '[data-way]'); q.wait_for_timeout(60)
 def fight(q, look=6, seen=None):
     wrong = []
     while turn(q):
@@ -40,12 +42,12 @@ def f_expedition(browser):
     tap(q, '[data-beacon="0"]'); q.wait_for_selector('.key.go'); q.wait_for_timeout(60)
     for _ in range(3): tap(q, '[data-item].full')
     tap(q, '.board:not(.lit)[data-stand] button'); [tap(q, '[data-item].full') for _ in range(2)]; report('expedition', q.evaluate('()=>Object.values(S.worn).flat().filter(x=>x!=null).length') == 5, 'both heroes carry the first items'); tap(q, '.key.go')
-    rooms, wrong, tries, coins, early = 1, [], 0, [], []
-    while True:
+    rooms, wrong, coins, early, lost = 1, [], [], [], 0
+    while lost < 4:   # out of flames he goes back to town, learns, and sets out again
         had = q.evaluate('()=>S.coins'); wrong += fight(q, seen=lambda: early.append(q.evaluate('()=>S.coins')) if q.evaluate('()=>S.coins') != had else None)
         if q.locator('[data-go]').count():
-            tries += 1; before = q.evaluate('()=>[E.at,S.coins,E.flames]'); q.wait_for_timeout(60)
-            if before[2] < 2: report('expedition', q.locator('.key.go.off').count() == 1, 'without a flame to spare the room cannot be tried again'); break
+            before = q.evaluate('()=>[E.at,S.coins,E.flames]'); q.wait_for_timeout(60)
+            if before[2] < 2: report('expedition', q.locator('.key.go.off').count() == 1, 'without a flame to spare the room cannot be tried again'); lost += 1; tap(q, '[data-go]'); q.wait_for_selector('.key.shop'); q.wait_for_timeout(60); learn(q); tap(q, '.key.go'); rooms = 1; coins.clear(); continue
             tap(q, '.key.go'); q.wait_for_function("()=>!document.querySelector('[data-go]')"); report('expedition', q.evaluate('()=>[E.at,S.coins,E.flames]') == before[:2] + [before[2] - 1], 'after losing, the same room starts again for one flame and the loot is kept', before); continue
         coins.append((q.evaluate('()=>S.coins') - had, q.evaluate('()=>C.gold(E.room)'))); last = had + coins[-1][0]; report('expedition', 'Battle %d of 10' % rooms in q.locator('.battle').inner_text(), 'the screen says which battle of ten it is', q.locator('.battle').inner_text())
         if q.locator('[data-light]').count(): break
