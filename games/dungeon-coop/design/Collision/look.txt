@@ -699,3 +699,7 @@ br Cactonid Savage Duplicant / Mandible Strike 12>e123: hit; harder on a blighte
 br Cactonid Savage Duplicant / The Hunger 34>e12: hit; moves the user forward 3; heals the user | damage 3-6; hit chance 90%; crit 2%; heals 10%
 br Cactonid Savage Duplicant / Injector Frenzy 12>self: hits back when hit; for a time hits back whenever it is hit; in the preparation round | 4 rounds; its hit back: damage 3-6, hit chance 90%, bleed 3
 
+$ show 'br:Ghoul Maw (Bloated)'
+br Ghoul Maw (Bloated) character: the Maw after its meal: slow, thick, only smashes | life 41; speed 3; dodge 20; armour 50% (Veteran, its lowest)
+br Ghoul Maw (Bloated) / Engorged Assault 1234>e12: hit; frightens; pushes the target back 1 | damage 11-23; hit chance 93.5%; crit 12%; stress +8; push 1, chance 130%
+
