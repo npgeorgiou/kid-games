@@ -1,0 +1,70 @@
+hero H: life 30, alert 6
+  A: 12 > foe 12: hit 3, me strong 1 3, me forward 1
+    from: br Dredge / Pillar of Steel
+    card: Siege Ladder (gwent)
+    for: uses the strength that H.B has gathered
+    as one: in one move the blow lands, the striker takes heart and the striker presses on
+  B: 12 > me: cure, next 6
+    from: dd2 Highwayman / Take Aim
+    card: Margarita Laux-Antille (gwent)
+    for: gathers all his strength for H.A
+  C: 12 > foe 1234: hit 2, weak 2 2, soft 1 2
+    from: dd Occultist / Weakening Curse
+    card: Boiling Oil (gwent)
+    for: gives him the time for H.B
+    as one: in one move the blow lands, the arm grows heavy and the guard is broken
+enemy E1: climber, life 14, alert 8
+  A: 34 > me: forward 2, strong 4 2
+    from: br Troglodyte Lurker / Tunneling
+    card: Redanian Knight (gwent)
+    for: climbs to where E1.B works
+  B: 12 > foe 12: hit 3 softened 6, me block 1, me pay 1
+    from: dd2 Abomination / Rage
+    card: Knight-Errant (gwent)
+    for: strikes whoever E4.B has softened with the strength of E1.A
+    as one: in one move the blow lands, the striker covers himself and it costs him blood
+enemy E2: puller, life 16, alert 7
+  A: 234 > foe 2: soft 3 3, weak 1 3
+    from: dd2 Fish Monger / Debone
+    card: Sejuani (runeterra)
+    left out: hit = another of its family does that; here it would be one thing too many
+    for: drags down for E3.A
+  B: 12 > foe 12: hit 5
+    from: br Kvarotz Apihr / Creeping Wisp
+    card: Ice Shard (runeterra)
+    for: beats on whoever E2.A has dragged down
+enemy E3: diver, life 8, alert 6
+  A: 1234 > foe 12: hit 2 softened 5, me forward 2
+    from: ir Ghoul / Savage Instincts
+    card: Garudan, Heart of the Mountain (faeria)
+    for: falls on whoever E2.A has dragged down
+  B: 12 > me: back 2, hide 1, strong 2 2
+    from: br Grave Robber / Shadow Fade
+    card: Iona, Beloved by All (faeria)
+    left out: dodge = another of its family does that; here it would be one thing too many
+    for: goes home to where E3.A works
+    as one: in one move he draws back, he slips from sight and the arm grows strong
+enemy E4: tempter, life 8, alert 11
+  A: 34 > friend 1234: next 3, heal 2
+    from: br Levantine Sarcophagus / Give to the Levantine
+    card: Healing Mystic (duelyst)
+    for: makes E3 and E5 strike harder
+  B: 123 > foe 12: soft 2 2, late 1
+    from: br Kvarotz Mekhrub / Eternal Vigil
+    card: Grasp of Agony (duelyst)
+    for: softens for E3.A and E1.B
+enemy E5: riser, life 11, alert 9
+  A: 1234 > me: next 5, block 2, back 1
+    from: dd2 Implication / Load Shot
+    card: Snowstorm Lancer (faeria)
+    for: rises before E5.B falls on them
+    as one: in one move the next blow is prepared, a shield goes up and he draws back
+  B: 1234 > foe 12: hit 4
+    from: br Kvarotz Apihr / Cadaverine Smog
+    card: Flame Burst (faeria)
+    for: comes down with the strength of E5.A
+group: E2 E1 E4 E3
+group: E2 E2 E3 E3
+group: E5 E5 E4 E3
+group: E1 E1 E2 E4
+group: E5 E2 E3 E3
