@@ -542,3 +542,13 @@ dd2 Exemplar / Pillar of Sacrifice 1234>a1234: forced when a friend has 2 worshi
 dd2 Exemplar / Riposte 1234>e1234: hits back strongly at whoever hit it; stress | damage 6-10; crit 10%; stress 1
 dd2 Exemplar / Ordained passive: always stronger, with an extra depending on the act; in the Obsession act a critical hit copies the target's good states
 
+$ show 'dd2:Seething Sigh'
+dd2 Seething Sigh character: boss of act 2, 2 turns, ranks 2 and 3 between its lungs: lungs fill with breath, then it blows on all; hit the full lung in time | life 250; speed 5; size 2; death armour 2; resist bleed 40%, blight 30%, burn 30%, stun 30%, move immune, debuff 20%; turns 2
+dd2 Seething Sigh / Shallow Breath 1234>a14: round start, costs no turn: one random lung fills with breath | 1 breath
+dd2 Seething Sigh / Deep Breath 1234>a14*: round start at half life or less, always below 20%: both lungs fill with breath | 1 breath each
+dd2 Seething Sigh / Sundering Exhalation 1234>e1234*: round end, only if a lung is still full: very strong hit on all, also hidden; stress; both lungs full: more | damage 8-16, +4; stress 1, +1
+dd2 Seething Sigh / Wrath and Rancor 1234>e1234: weak hit; fire; stress; one more hero when a lung is dead | damage 2-4; crit 10%; burn 3; stress 1, +1 (50%); cooldown 1
+dd2 Seething Sigh / Blind Rage 1234>e1234: strong hit; blinds | damage 6-8; crit 10%
+dd2 Seething Sigh / Hysteria 1234>e1234: hit; the target hits softer; stress; one more hero when a lung is dead | damage 4-7; crit 10%; 1 weak; stress 1; cooldown 1
+dd2 Seething Sigh / Dying Light 1234>e12: strong hit; pushes back 2; stress over time; only works on a target set up by combo | damage 6-9; crit 10%; push 2; stress 1 a turn for 3 turns; cooldown 2
+
