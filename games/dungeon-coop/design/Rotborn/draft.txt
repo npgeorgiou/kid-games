@@ -1,14 +1,14 @@
-hero H: life 23, alert 7
-  A: 12 > foe 12: hit 3, burn 1 2, weak 1 2
+hero H: life 27, alert 7
+  A: 12 > foe 12: hit 3, burn 1 2, weak 1 1
     from: dd Plague Doctor / Noxious Blast
     card: Crimson Sentry (stormbound)
     for: rots the enemy for H.C
     as one: in one move the blow lands, the wound festers and the arm grows heavy
-  B: 12 > foe 1234: burn 2 3
+  B: 12 > foe 1234: burn 3 3
     from: dd2 Occultist / Malediction (Aspirant)
     card: Copperskin Ranger (stormbound)
     for: rots several for H.C
-  C: 12 > me: next 7, pay 1
+  C: 12 > me: next 8, pay 1
     from: dd2 Man-at-Arms / Bellow (Vanguard)
     card: Heliotroopers (stormbound)
     for: rises again and again, and H.A falls harder each time
