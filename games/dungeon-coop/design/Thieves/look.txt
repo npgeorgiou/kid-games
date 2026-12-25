@@ -478,3 +478,13 @@ br Steelpath Matron / Maelstrom 1234>e123*: hits all in these ranks; bleeds; onl
 br Steelpath Matron / Breather 1234>self: ends the blood rage on its 6th turn; the user becomes slow and easy to hit | dodge -10; speed -6 for 4 rounds
 br Steelpath Matron / Prey passive: when the branded hero helps a friend, that hero bleeds and her side hits harder | bleed 6 over 3 rounds, chance 160%; damage of her side +10% for 3 rounds
 
+$ show 'br:Wildlander Corvid'
+br Wildlander Corvid character: knife thrower who hides on the bodies he plunders | life 34; speed 5; dodge 7; armour 0
+br Wildlander Corvid / Sidewind 12>e12: hit; moves the user back 1; the user avoids hits better; only in the preparation round | damage 4-9; hit chance 95%; crit 0%; dodge +8
+br Wildlander Corvid / Unkind Talon 34>e12: hit; moves the user forward 1; the target avoids hits less; only in the preparation round | damage 4-9; hit chance 95%; crit 0%; dodge of the target -12
+br Wildlander Corvid / Arsenal Flurry 12>e1234: hit on three at random; bleeds | damage 3-7; hit chance 77.5%; crit 3.9%; bleed 3, chance 90%
+br Wildlander Corvid / Outreach 34>e34: hit; pulls the target forward 2 | damage 6-12; hit chance 85.5%; crit 4%; pull 2, chance 100%
+br Wildlander Corvid / Plunder 1234>self: uses a body; clears the bodies; the user hides and hits harder while hidden | hidden 2 rounds; damage +25%; crit +5% while hidden; cooldown 2
+br Wildlander Corvid / Hide! ?>?: ?
+br Wildlander Corvid / Sideswipe ?>?: ?
+
