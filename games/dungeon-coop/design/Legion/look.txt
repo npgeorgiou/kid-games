@@ -889,3 +889,12 @@ br Levantine Champion / Unrelenting Fury ?>?: ?
 br Levantine Champion / Brawler Instinct ?>?: ?
 br Levantine Champion / Crushing Advance ?>?: ?
 
+$ show 'br:Levantine Grunt'
+br Levantine Grunt character: plain foot soldier; walks to the front, guards friends | life 33; speed 5; dodge 6; armour 10%
+br Levantine Grunt / Trained Slash 123>e123: hit | damage 7-15; hit chance 85%; crit 6%
+br Levantine Grunt / Blind Slash 123>e123: hit; reaches hidden ones; only when all heroes hide | damage 6-12; hit chance 75%; crit 4%
+br Levantine Grunt / Repositioning Swing 4>e12: hit; moves the user forward 1 | damage 4-8; hit chance 51%; crit 0%
+br Levantine Grunt / Solid Advance 34>self: moves the user forward 2; makes hits on the user smaller; in the preparation round | armour +10%
+br Levantine Grunt / Sworn Duty 12>a1234: guards a friend (takes its hits); the user takes smaller hits; in the preparation round | armour +20%
+br Levantine Grunt / Regroup! ?>?: ?
+
