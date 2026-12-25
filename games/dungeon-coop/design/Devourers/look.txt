@@ -839,3 +839,21 @@ guard: 35
   br Sand Charmer / Sand Castle 34>a1234: cure block guard
   dd Collected Man-at-Arms / Head Games 1234>a1234: guard armour
 
+$ find heal self_harm --kind ability --side player --more
+heal + self_harm: 15
+  br Flagellant / Reclaim 1234>a1234: heal_over_time heal self_harm bleed
+  dd Occultist / Dark Ritual ->a1234+self: heal cure fear remove_bad self_harm cost light
+  dd2 Jester / Play Out (Intermezzo) 234>a234: move_ally block bleed self_harm luck dodge sooner heal
+  ir Ghoul / Just A Bite 1234>a1234: heal self_harm
+  va Berserker / Rage ?>self: heal strengthen self_harm cost
+  br Abomination / Transform (to beast) 1234>self: transform extra_action heal strengthen fear self_harm limited_uses stance
+  dd2 Occultist / Wyrd Reconstruction 1234>a1234: heal luck bleed self_harm hurt_condition cost hide
+  ir Lost Soul / Benevolent Spirit 34>a1234: heal self_harm windup
+  va Berserker / Orgram's Rage ?>self: heal strengthen self_harm cost
+  br Veiled / Give To The Living ?>a?: heal cure self_harm hurt_condition
+  dd2 Flagellant / Deathless 1234>a1234: heal self_harm
+  va Berserker / Mega Rage ?>self: heal strengthen self_harm cost
+  br Veiled / Pierce The Veil ?>e?: many stun heal weaken fear self_harm
+  dd2 Flagellant / Lash's Gift (Maniac) 234>a1234: cure steal self_harm heal
+  br Veiled / Death Wish ?>a?: many heal heal_over_time cure fear self_harm
+
