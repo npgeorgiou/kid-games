@@ -961,3 +961,13 @@ dd2 Ravenous Reach (part 1) character: boss of act 4, 2 turns: sets heroes up, t
 dd2 Ravenous Reach (part 1) / Ideation 1234>e234: round start: sets a hero up (combo), maybe a neighbour too; much stress; the user gets 3 strong blocks | stress 3; neighbour 33%
 dd2 Ravenous Reach (part 1) / Setback 1234>e1: huge hit on the front hero, pushed back 3; if set up by combo: double damage, stuns, cannot be dodged | damage 20-30, +100%; crit 5%; push 3
 
+$ show dd2:Tribecaller
+dd2 Tribecaller character: caller of the beasts: makes friends stronger and angrier, poisons the back | life 27; speed 6; size 1; resist bleed 10%, blight 50%, burn 20%, stun 10%, move 30%, debuff 20%
+dd2 Tribecaller / Invoke Wrath 1234>a1234: a friend hits harder and grows angrier; the user blocks once and grows angrier | 1 strength; 1 block; cooldown 1
+dd2 Tribecaller / Invoke Ruin 12>e1234: weak hit; the target takes more damage or is blinded; suffers more from poison; stress | damage 2-5; crit 5%; stress 1; blight received +1
+dd2 Tribecaller / Pestilence 34>e34: weak hit on a back hero; heavy poison; stress | damage 1-3; crit 5%; blight 4; stress 1
+dd2 Tribecaller / Stampede 1234>a1234*: only when berserk: all friends hit harder and grow angrier | 1 strength
+dd2 Tribecaller / Wrack and Ruin 12>e1234: only when berserk: strong hit on 2 random heroes; they take more damage and more poison | damage 6-10; crit 5%; 2 vulnerable; blight received +1
+dd2 Tribecaller / Violent Skies 34>e34*: only when berserk: hits both back heroes; very heavy poison; stress | damage 4-8; crit 5%; blight 6; stress 1
+dd2 Tribecaller / Anger passive: grows angrier when a friend next to it is hit | 33%
+
