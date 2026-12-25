@@ -14,7 +14,6 @@ select{appearance:none;cursor:pointer;padding-right:34px;background:var(--tile) 
 #app{display:grid;grid-template-columns:240px minmax(0,1fr) 560px;height:100%}
 aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;padding:24px 16px;gap:16px}
 #right{padding:24px 24px 0}
-h1{font-size:19px;margin:0 8px;font-weight:650}
 .scroll{overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#c3b89f transparent}
 #units{flex:1;display:flex;flex-direction:column;gap:8px}
 #units button{text-align:left;flex:none;padding:10px 14px}#units small{display:block;opacity:.75}
@@ -38,14 +37,27 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--so
 .tile.on{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--mark)}
 .tile.on::after{content:"✓";position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--mark);color:#fff;font-weight:700;line-height:24px}
 input[type=color]{padding:4px;width:48px!important;cursor:pointer}#colours{flex:none}#colours div{display:flex;gap:8px}
+.view{gap:4px!important;flex-wrap:nowrap!important}.view button{flex:1;padding:8px 4px;font-weight:600}
+body.library #stage,body.library #right,body.library .units{display:none!important}body:not(.library) .library{display:none!important}
+#board{grid-column:2/4;background:var(--panel);border-left:2px solid var(--line);padding:0 24px 80px;min-width:0}
+#board h2{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -4px;padding:20px 4px 8px;font-size:16px}#board h2 small{color:var(--soft);font-weight:400;font-size:13px;margin-left:8px}
+.home{border-radius:14px;padding:0 8px 8px;margin:0 -8px}.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;min-height:64px}
+.sign{position:relative;background:var(--tile);border-radius:10px;padding:6px 6px 8px;font-size:12px;line-height:1.25;text-align:center;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;overflow-wrap:anywhere}
+.sign svg{display:block;width:100%;aspect-ratio:1;background:var(--field);fill:var(--mark2);border-radius:8px;padding:6px;margin-bottom:4px;pointer-events:none}
+.sign button{position:absolute;right:0;top:0;width:40px;height:40px;min-height:0;padding:0;background:none}.sign button::before{content:"×";display:block;width:24px;height:24px;margin:4px 4px 12px 12px;border-radius:50%;background:#fbf8f1e6;color:var(--ink);font:700 17px/22px "Segoe UI",sans-serif}.sign button:hover::before{background:var(--mark);color:#fff}
+.sign.gone{opacity:.35}#ghost{position:fixed;z-index:20;width:112px;pointer-events:none;box-shadow:0 10px 24px #2b2a2655;transform:translate(-50%,-50%) rotate(-3deg)}
+.over{background:#fff!important;box-shadow:inset 0 0 0 3px var(--mark)!important}
+#homes{flex:1;display:flex;flex-direction:column;gap:4px}#homes h3{font-size:13px;font-weight:600;color:var(--soft);margin:12px 8px 2px}#homes h3:first-child{margin-top:0}
+#homes button{display:flex;align-items:center;gap:8px;text-align:left;flex:none;padding:6px 12px}#homes i{width:20px;height:20px;border-radius:50%;flex:none;border:5px solid var(--field);background:var(--mark2)}#homes span{margin-left:auto;color:var(--soft);font-size:13px}
 .nothing{justify-content:center;font-size:14px;color:var(--soft)}
 #note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#2b2a26e6;color:#fff;padding:14px 22px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none}#note.show{opacity:1}
 </style></head><body>
 <div id="app">
- <aside id="left"><h1>Units</h1><div id="units" class="scroll"></div>
-  <button id="new" style="font-weight:600">New unit</button><div class="row"><button id="copy" class="grow">Copy</button><button id="del" class="grow">Delete</button></div>
+ <aside id="left"><div class="row view"><button id="toUnits">Units</button><button id="toSymbols">Symbols</button></div><div id="units" class="scroll units"></div><div id="homes" class="scroll library"></div>
+  <button id="new" class="units" style="font-weight:600">New unit</button><button id="undo" class="library">Undo</button><div class="row units"><button id="copy" class="grow">Copy</button><button id="del" class="grow">Delete</button></div>
   <div class="row"><button id="save" class="grow">Save file</button><button id="open" class="grow">Open file</button></div><input id="file" type="file" accept=".json" hidden></aside>
  <main id="stage"><div id="clips" class="row"></div><button id="shuffle">Shuffle soldiers</button><div id="note"></div></main>
+ <div id="board" class="scroll library"></div>
  <aside id="right">
   <div class="row"><label class="f">Name<input id="name" maxlength="60" spellcheck="false"></label><label class="f">Faction<select id="faction"></select></label>
    <label class="f" id="colours">Its colours<div><input id="field" type="color" title="Shield"><input id="sign" type="color" title="Symbol"></div></label></div>
@@ -63,9 +75,11 @@ input[type=color]{padding:4px;width:48px!important;cursor:pointer}#colours{flex:
 //           so ticking or unticking one object leaves the other soldiers as they are (rendezvous hashing).
 //        3. An object follows one bone: bone pose x inverse rest pose x its points. The body blends two bones per point.
 //        A shield's outer side is painted: the first faction colour, and on it the soldier's symbol in the second.
+//        The symbols are those ticked for the unit; with none ticked, all that the Symbols view keeps under its faction.
 // ---------------- SECTION: DATA -- bones, objects, clips
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), T = THREE;
 const FACTIONS = {'Makedonia':'hellenic','Epeiros':'hellenic','Koinon Hellenon':'hellenic','Arche Seleukeia':'hellenic','Ptolemaioi':'hellenic','Arverni':'celtic','Pritanoi':'celtic','Getai':'thracian','Pontos':'eastern','Hayasdan':'eastern','Swêboz':'germanic','Lusotannan':'iberian','Carthage':'carthaginian','Rome':'italic'};
+const OTHERS = {'Aedui':'celtic','Baktria':'hellenic','Pahlava':'eastern','Saba':'arabian','Saka Rauka':'steppe','Sauromatae':'steppe'};      // factions of the mod that the game leaves out
 const CULTURES = ['hellenic','celtic','thracian','eastern','germanic','iberian','carthaginian','italic','steppe','arabian','african','indian'];
 // shield and symbol colour until the user picks his own: those of the faction's banner in the mod
 const BANNERS = {'Makedonia':['#1c1a1f','#d9d4c5'],'Epeiros':['#50935a','#142118'],'Koinon Hellenon':['#d39a3a','#251d12'],'Arche Seleukeia':['#a9abad','#26282a'],'Ptolemaioi':['#dcc48c','#1f1d24'],'Arverni':['#7f8048','#3a1822'],'Pritanoi':['#3d5488','#b4cbe0'],'Getai':['#8a5f38','#17120d'],'Pontos':['#4b2f7a','#9fd0b0'],'Hayasdan':['#2c5a35','#9db8e0'],'Swêboz':['#6b1a22','#cbbfb0'],'Lusotannan':['#b98549','#5e2a12'],'Carthage':['#e2e0dc','#23301f'],'Rome':['#a5170f','#e0b820'],'':['#a39778','#3b2c14']};
@@ -74,7 +88,8 @@ const TYPES = {swordsman:'Swordsman',spearman:'Spearman',axeman:'Axeman',javelin
 const MOTIONS = {Mixed:/^(idle|taunt|celebrate)/,Stand:/^stand$/,Ready:/^ready$/,Walk:/^walk$/,Run:/^run$/,Attack:/^(attack|fire|throw|shoot)/,Charge:/^charge$/,Hit:/^(knockback|react)/,Die:/^die/};
 const LOOPS = /^(stand|ready|walk|run|charge|advance|retreat)$/;
 const SOLDIERS = 10;
-for (const t of D.symbols) Object.assign(t, {label: t.name, name: t.group + ' / ' + t.name, slot: 'symbol', path: new Path2D(t.d)});
+const HIGH = 2000;                                                                  // height of a symbol's box
+for (const t of D.symbols) Object.assign(t, {label: t.name, name: 'symbol: ' + t.name, slot: 'symbol', path: new Path2D(t.d), first: t.homes});      // homes: the factions and cultures it stays under; first: as delivered
 const objects = new Map([...D.objects, ...D.symbols].map(o => [o.name, o]));
 const bones = D.bones.map(b => { const rest = new T.Matrix4().set(...b.rest); return {parent: b.parent, rest, inv: rest.clone().invert()}; });
 bones.forEach(b => b.local = b.parent < 0 ? b.rest : new T.Matrix4().multiplyMatrices(bones[b.parent].inv, b.rest));
@@ -101,11 +116,11 @@ function shape(o) {
   o.geo.computeBoundingBox(); return o.geo;
 }
 const paint = new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide});
-// The picture of a shield's face. A pattern covers the face and may stretch by a quarter; a single sign sits in its middle.
+// The picture of a shield's face. A whole one covers the face and may stretch by a quarter; a single sign sits in its middle.
 function drawFace(g, W, H, symbol, [field, sign]) {
   g.fillStyle = field; g.fillRect(0, 0, W, H); if (!symbol) return;
-  const whole = symbol.kind === 'pattern', room = whole ? 1 : .74, kx = W * room / symbol.w, ky = H * room / 100, k = Math.min(kx, ky), stretch = whole ? 1.25 : 1;
-  g.save(); g.translate(W / 2, H / 2); g.scale(Math.min(kx, k * stretch), Math.min(ky, k * stretch)); g.translate(-symbol.w / 2, -50); g.fillStyle = sign; g.fill(symbol.path, 'evenodd'); g.restore();
+  const whole = symbol.kind === 'whole', room = whole ? 1 : .74, kx = W * room / symbol.w, ky = H * room / HIGH, k = Math.min(kx, ky), stretch = whole ? 1.25 : 1;
+  g.save(); g.translate(W / 2, H / 2); g.scale(Math.min(kx, k * stretch), Math.min(ky, k * stretch)); g.translate(-symbol.w / 2, -HIGH / 2); g.fillStyle = sign; g.fill(symbol.path, 'evenodd'); g.restore();
 }
 const painted = new Map();                                                          // one material per shield width, symbol and pair of colours
 function shieldPaint(o, symbol, colours) {
@@ -133,17 +148,18 @@ function clean(list) {                                                          
   let lost = 0;
   const out = list.filter(u => u && u.items && TYPES[u.type]).map(u => { const b = blank();
     for (const [s, names] of Object.entries(u.items)) for (const old of names) {
-      const n = objects.has(old) ? old : D.renamed[old] || old, home = b.items[n ? objects.get(n)?.slot : s === 'left hand' ? 'shield' : s];
+      const n = objects.has(old) ? old : s === 'symbol' && old ? 'symbol: ' + old.split(' / ').pop() : D.renamed[old] || old, home = b.items[n ? objects.get(n)?.slot : s === 'left hand' ? 'shield' : s];
       if (!home) lost++; else if (!home.includes(n)) home.push(n);
     }
     return {...b, name: String(u.name), type: u.type, faction: FACTIONS[u.faction] ? u.faction : '', shuffle: u.shuffle || 1, swap: !!u.swap, items: b.items}; });
-  if (lost) say(lost + ' objects are no longer in the Blender file');
+  if (lost) say(lost + ' objects no longer exist');
   return out;
 }
-function keep() { try { localStorage.setItem(KEY, JSON.stringify({units, colours})); } catch (e) { say('This browser does not keep units: use Save file'); } }
+function keep() { try { localStorage.setItem(KEY, JSON.stringify({units, colours, moved: moved()})); } catch (e) { say('This browser does not keep units: use Save file'); } }
 function say(t) { $('note').textContent = t; $('note').classList.add('show'); clearTimeout(say.t); say.t = setTimeout(() => $('note').classList.remove('show'), 2600); }
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); return (h ^ h >>> 16) >>> 0; }
-const pick = (u, i, s) => u.items[s].reduce((best, n) => { const v = hash(u.shuffle + '/' + i + '/' + s + '/' + n); return !best || v > best.v ? {n, v} : best; }, null)?.n;
+const symbolsOf = u => { const on = u.items.symbol.filter(n => !n || objects.get(n).homes.length); return on.length || !u.faction ? on : D.symbols.filter(o => o.homes.includes(u.faction)).map(o => o.name); };
+const pick = (u, i, s) => (s === 'symbol' ? symbolsOf(u) : u.items[s]).reduce((best, n) => { const v = hash(u.shuffle + '/' + i + '/' + s + '/' + n); return !best || v > best.v ? {n, v} : best; }, null)?.n;
 
 // ---------------- SECTION: STAGE -- ten soldiers, camera, light
 const renderer = new T.WebGLRenderer({antialias: true}); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); $('stage').prepend(renderer.domElement);
@@ -236,7 +252,7 @@ const small = new T.WebGLRenderer({antialias: true, alpha: true}); small.setSize
 const box = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, -50, 50), holder = new T.Group(), ghost = new T.Mesh(shape(D.body), new T.MeshLambertMaterial({color: 0x6b675f}));
 box.add(lights(), holder);
 function picture(o, canvas) {
-  if (o.slot === 'symbol') { canvas.width = canvas.height = 200; const g = canvas.getContext('2d'), k = 188 / Math.max(100, o.w), w = o.w * k, h = 100 * k; g.beginPath(); g.roundRect(0, 0, 200, 200, 14); g.clip(); g.fillStyle = coloursOf(unit())[0]; g.fillRect(0, 0, 200, 200); g.translate(100 - w / 2, 100 - h / 2); g.scale(k, k); g.fillStyle = coloursOf(unit())[1]; g.fill(o.path, 'evenodd'); return; }
+  if (o.slot === 'symbol') { canvas.width = canvas.height = 200; const g = canvas.getContext('2d'), k = 188 / Math.max(HIGH, o.w), w = o.w * k, h = HIGH * k; g.beginPath(); g.roundRect(0, 0, 200, 200, 14); g.clip(); g.fillStyle = coloursOf(unit())[0]; g.fillRect(0, 0, 200, 200); g.translate(100 - w / 2, 100 - h / 2); g.scale(k, k); g.fillStyle = coloursOf(unit())[1]; g.fill(o.path, 'evenodd'); return; }
   const m = new T.Mesh(shape(o), o.face ? shieldPaint(o, null, coloursOf(unit())) : paint), held = ['weapon', 'shield'].includes(o.slot), worn = !held && o.slot !== 'helmet';
   holder.clear(); holder.rotation.set(0, 0, 0); holder.add(m); if (worn) holder.add(ghost);
   if (o.look) { const [a, u, n] = [0, 3, 6].map(i => new T.Vector3().fromArray(o.look, i)), turn = new T.Group(); turn.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a, u, n).transpose()); turn.add(m); holder.add(turn); }
@@ -271,7 +287,7 @@ function drawClips() {
 function drawSlots() { $('slots').replaceChildren(...Object.entries(SLOTS).map(([k, n]) => { const b = button(n, k === slot, () => { slot = k; drawSlots(); drawTiles(); $('tiles').scrollTop = 0; }), c = unit().items[k].length; if (c) b.append(el('b', '', c)); return b; })); }
 function toggle(n, tile) {
   const L = unit().items[slot], i = L.indexOf(n); if (i < 0) L.push(n); else L.splice(i, 1);
-  tile.classList.toggle('on', i < 0); keep(); drawSlots(); dress();
+  tile.classList.toggle('on', i < 0); keep(); drawSlots(); dress(); if (slot === 'symbol' && L.length < 2) { const y = $('tiles').scrollTop; drawTiles(); $('tiles').scrollTop = y; }
 }
 function tile(o) {
   if (o.slot === 'symbol') { const b = button('', unit().items.symbol.includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'); c.dataset.o = o.name; seen.observe(c); b.title = [o.label, ...o.units].join('\n'); b.append(c, el('span', '', o.label[0].toUpperCase() + o.label.slice(1))); return b; }
@@ -283,21 +299,90 @@ function drawTiles() {
   const u = unit(), own = FACTIONS[u.faction], want = culture === 'own' ? own : culture === 'all' ? null : culture, find = $('find').value.trim().toLowerCase(), ticked = u.items[slot], typed = slot === 'weapon' || slot === 'shield', signs = slot === 'symbol';
   $('cult').replaceChildren(new Option(own ? 'Its culture' : 'No faction yet', 'own'), new Option('All cultures', 'all'), ...CULTURES.map(c => new Option(c[0].toUpperCase() + c.slice(1), c))); $('cult').value = culture;
   $('swap').hidden = !signs; $('find').placeholder = signs ? 'Find a symbol' : 'Find an EB unit'; $('swap').classList.toggle('on', !!u.swap);
-  const fits = o => !want || o.own || (signs ? o.culture === want || o.also.includes(want) : o.cultures.includes(want));
+  const fits = o => signs && !o.homes.length ? false : !want || o.own || (signs ? o.homes.some(h => h === want || cultureOf(h) === want) : o.cultures.includes(want));
   const list = (signs ? D.symbols : D.objects).filter(o => o.slot === slot && (ticked.includes(o.name) || (!find || (o.name + ' ' + o.units).toLowerCase().includes(find)) && fits(o)));
-  const home = o => signs ? o.group : o.kind === 'standard' ? 'Standards' : !typed ? 'EB' : o.types.includes(u.type) ? u.type : o.types[0];
-  const order = signs ? [u.faction, own, ...D.symbols.map(o => o.group)] : typed ? [u.type, ...Object.keys(TYPES), 'Standards'] : ['EB'];
+  const home = o => signs ? order.find(h => o.homes.includes(h)) : o.kind === 'standard' ? 'Standards' : !typed ? 'EB' : o.types.includes(u.type) ? u.type : o.types[0];
+  const order = signs ? [u.faction, own, ...HOMES] : typed ? [u.type, ...Object.keys(TYPES), 'Standards'] : ['EB'];
   const out = [], grid = (title, L) => { const g = el('div', 'grid'); g.append(...L); if (title) out.push(el('h2', '', title)); out.push(g); };
   const none = button(signs ? 'Plain' : 'Nothing', ticked.includes(''), () => toggle('', none), 'tile nothing'); none.title = 'Some soldiers go without';
   [...new Set(order)].forEach(h => {
     const L = list.filter(o => home(o) === h).sort((a, b) => !!b.own - !!a.own).map(tile); if (L.length && !out.length) L.unshift(none);
-    if (L.length) grid(h === 'EB' ? '' : TYPES[h] || (h ? h[0].toUpperCase() + h.slice(1) : ''), L);
+    if (L.length) grid(h === 'EB' ? '' : signs && h && h === u.faction && !u.items.symbol.length ? h + ': all on the shields until you tick some' : TYPES[h] || (h ? big(h) : ''), L);
   });
   if (!out.length) grid('', [none]);
   $('tiles').replaceChildren(...out);
 }
 function drawColours() { const c = colours[unit().faction] || BANNERS[unit().faction]; $('field').value = c[0]; $('sign').value = c[1]; }
 function showUnit() { $('name').value = unit().name; $('faction').value = unit().faction; $('find').value = ''; drawColours(); drawUnits(); drawTypes(); drawClips(); drawSlots(); drawTiles(); dress(); restart(); }
+
+// ---------------- SECTION: SYMBOLS -- which symbols stay under which faction and culture: drag to move, x to delete
+const HOMES = [...Object.keys(FACTIONS), ...Object.keys(OTHERS), ...CULTURES], cultureOf = h => FACTIONS[h] || OTHERS[h] || h, big = h => h[0].toUpperCase() + h.slice(1);
+const undo = [];
+const moved = () => Object.fromEntries(D.symbols.filter(o => o.homes !== o.first && o.homes.join() !== o.first.join()).map(o => [o.label, o.homes]));
+function place(list) { for (const o of D.symbols) { const h = list?.[o.label]; o.homes = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : o.first; } }
+function move(o, from, to) {                                                      // from or to '' = the deleted ones
+  if (from === to) return;
+  undo.push([o, o.homes]); o.homes = [...new Set(from ? o.homes.flatMap(h => h !== from ? [h] : to ? [to] : []) : [to])];
+  keep(); drawLibrary(); dress();
+}
+function library(on) {
+  document.body.classList.toggle('library', on); $('toUnits').classList.toggle('on', !on); $('toSymbols').classList.toggle('on', on);
+  if (on) drawLibrary(); else { resize(); drawTiles(); }
+}
+function drawLibrary() {
+  const y = $('board').scrollTop, z = $('homes').scrollTop, list = [], board = [];
+  const group = (title, homes) => {
+    list.push(el('h3', '', title));
+    for (const h of homes) {
+      const L = D.symbols.filter(o => h ? o.homes.includes(h) : !o.homes.length), name = h ? big(h) : 'Deleted', c = colours[h] || BANNERS[h] || BANNERS[''], part = el('section', 'home'), row = button(name, false, () => part.scrollIntoView()), head = el('h2', '', name), all = el('div', 'signs');
+      for (const e of [part, row]) { e.dataset.home = h; e.style.setProperty('--field', c[0]); e.style.setProperty('--mark2', c[1]); }
+      row.prepend(el('i')); row.append(el('span', '', L.length)); head.append(el('small', '', h ? L.length : L.length + ', drag one onto a faction or culture to bring it back')); all.append(...L.map(o => sign(o, h))); part.append(head, all); list.push(row); board.push(part);
+    }
+  };
+  group('Factions', Object.keys(FACTIONS)); group('Other EB factions', Object.keys(OTHERS)); group('Cultures', CULTURES); group('Not used', ['']);
+  $('homes').replaceChildren(...list); $('board').replaceChildren(...board); $('homes').scrollTop = z; $('board').scrollTop = y; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
+}
+function sign(o, home) {
+  const b = el('div', 'sign'), s = Math.max(HIGH, o.w); b.o = o; b.title = o.units.join('\n');
+  b.innerHTML = `<svg viewBox="${(o.w - s) / 2} ${(HIGH - s) / 2} ${s} ${s}"><path fill-rule="evenodd" d="${o.d}"/></svg>`; b.append(big(o.label));
+  if (home) { const x = button('', false, () => move(o, home, '')); x.title = 'Delete'; x.setAttribute('aria-label', 'Delete ' + o.label); b.append(x); }
+  return b;
+}
+// A mouse picks a symbol up as soon as it moves; a finger holds it a moment first, because a quick swipe scrolls.
+let drag = null;
+function lift() { const g = drag.tile.cloneNode(true); g.id = 'ghost'; for (const v of ['--field', '--mark2']) g.style.setProperty(v, getComputedStyle(drag.tile).getPropertyValue(v)); document.body.append(g); drag.ghost = g; drag.tile.classList.add('gone'); document.body.style.cursor = 'grabbing'; glide(); }
+function aim() {
+  if (!drag?.ghost) return; Object.assign(drag.ghost.style, {left: drag.x + 'px', top: drag.y + 'px'});
+  const to = document.elementFromPoint(drag.x, drag.y)?.closest('[data-home]') || null; if (to !== drag.to) { drag.to?.classList.remove('over'); to?.classList.add('over'); drag.to = to; }
+}
+function glide() {                                                                // near the upper or lower edge the list under the pointer scrolls
+  if (!drag?.ghost) return; const b = [$('board'), $('homes')].find(e => { const r = e.getBoundingClientRect(); return drag.x >= r.left && drag.x < r.right; });
+  if (b) { const r = b.getBoundingClientRect(), up = r.top + 70 - drag.y, down = drag.y - r.bottom + 70; b.scrollTop += down > 0 ? down * .3 : up > 0 ? -up * .3 : 0; }
+  aim(); requestAnimationFrame(glide);
+}
+function drop(done) {
+  if (!drag) return; const {tile, ghost, to, from} = drag; clearTimeout(drag.hold); drag = null; ghost?.remove(); tile.classList.remove('gone'); to?.classList.remove('over'); document.body.style.cursor = '';
+  if (done && ghost && to) move(tile.o, from, to.dataset.home);
+}
+$('board').onpointerdown = e => {
+  const tile = e.target.closest('.sign'); if (!tile || e.button || drag || e.target.closest('button')) return;
+  drag = {tile, id: e.pointerId, from: tile.closest('[data-home]').dataset.home, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mouse: e.pointerType === 'mouse'};
+  if (!drag.mouse) drag.hold = setTimeout(lift, 250); else e.preventDefault();
+};
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return; drag.x = e.clientX; drag.y = e.clientY;
+  if (!drag.ghost && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > 6) { if (drag.mouse) lift(); else return drop(false); }
+  aim();
+});
+addEventListener('pointerup', e => { if (e.pointerId === drag?.id) { aim(); drop(true); } });
+addEventListener('pointercancel', e => { if (e.pointerId === drag?.id) drop(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') drop(false); });
+$('board').addEventListener('touchmove', e => { if (drag?.ghost) e.preventDefault(); }, {passive: false});
+$('board').oncontextmenu = e => { if (drag) e.preventDefault(); };
+$('toUnits').onclick = () => library(false); $('toSymbols').onclick = () => library(true);
+$('undo').onclick = () => { const [o, homes] = undo.pop() || []; if (!o) return; o.homes = homes; keep(); drawLibrary(); dress(); };
+
+// ---------------- SECTION: START -- the panels' controls and the first drawing
 $('faction').append(new Option('No faction yet', ''), ...Object.keys(FACTIONS).map(f => new Option(f, f)));
 $('faction').onchange = e => { unit().faction = e.target.value; culture = 'own'; keep(); drawColours(); drawUnits(); drawTiles(); dress(); };
 for (const id of ['field', 'sign']) {
@@ -317,14 +402,14 @@ $('del').onclick = () => {
   if (gone) { units.splice(gone.at, 0, gone.u); sel = gone.at; gone = null; } else { gone = {u: unit(), at: sel}; units.splice(sel, 1); if (!units.length) units.push(blank()); sel = Math.min(sel, units.length - 1); }
   $('del').textContent = gone ? 'Undo' : 'Delete'; clearTimeout($('del').t); if (gone) $('del').t = setTimeout(() => { gone = null; $('del').textContent = 'Delete'; }, 6000); keep(); showUnit();
 };
-$('save').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({units, colours}, null, 1)], {type: 'application/json'})); a.download = 'units.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Saved units.json'); };
+$('save').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({units, colours, moved: moved()}, null, 1)], {type: 'application/json'})); a.download = 'units.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Saved units.json'); };
 $('open').onclick = () => $('file').click();
-$('file').onchange = async e => { try { const f = JSON.parse(await e.target.files[0].text()), L = clean(f.units || f); if (!L.length) throw 0; units = L; colours = {...colours, ...cleanColours(f.colours)}; sel = 0; keep(); showUnit(); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
+$('file').onchange = async e => { try { const f = JSON.parse(await e.target.files[0].text()), L = clean(f.units || f); if (!L.length) throw 0; units = L; colours = {...colours, ...cleanColours(f.colours)}; if (f.moved) place(f.moved); sel = 0; undo.length = 0; keep(); showUnit(); if (document.body.classList.contains('library')) drawLibrary(); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
 
 (async () => {
   turns = await unpack(D.turns, Int16Array); moves = await unpack(D.moves, Float32Array);
-  try { const f = JSON.parse(localStorage.getItem(KEY)) || []; units = clean(f.units || f); colours = cleanColours(f.colours); } catch (e) { units = []; }
+  try { const f = JSON.parse(localStorage.getItem(KEY)) || []; units = clean(f.units || f); colours = cleanColours(f.colours); place(f.moved); } catch (e) { units = []; }
   if (!units.length) units.push(blank());
-  resize(); showUnit(); requestAnimationFrame(frame);
+  library(false); showUnit(); requestAnimationFrame(frame);
 })();
 </script></body></html>

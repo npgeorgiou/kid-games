@@ -1,0 +1,381 @@
+# name | faction or culture where it belongs | whole = covers the shield, sign = sits in its middle | EB units that carry it
+dark star | Makedonia | whole | Peltastai
+goat | Makedonia | sign
+laughing gorgon | Makedonia | whole | Pheraspidai
+scalloped edge | Makedonia | whole | Thureophoroi
+sixteen rays | Makedonia | whole | Hippakontistai
+sixteen-ray star | Makedonia | sign
+small star | Makedonia | whole | Phalangitai Deuteroi
+star and tongues | Makedonia | whole | Hetairoi Aspidophoroi
+Kerberos | Epeiros | whole | Hellenic Carthaginian General
+Zeus | Epeiros | sign
+boar | Epeiros | sign | Phalangitai Deuteroi
+bull | Epeiros | sign
+crab | Epeiros | sign | Lonchophoroi Hippeis
+darts | Epeiros | sign | Peltastai
+flying eagle | Epeiros | whole | Hoplitai
+four leaves | Epeiros | whole | Thorakitai
+hound and dots | Epeiros | sign
+key bands | Epeiros | sign | Mistophoroi Keltohellenikoi Hoplitai
+thunderbolt | Epeiros | whole | Pheraspidai
+two dogs | Epeiros | sign | Thureophoroi
+wolf head | Epeiros | whole | Hippeis Tarantinoi
+bridled horse | Koinon Hellenon | whole | Lonchophoroi Hippeis
+cup | Koinon Hellenon | whole | Hippakontistai
+dotted edge | Koinon Hellenon | whole | Mistophoroi Keltohellenikoi Hoplitai
+eagle and snake | Koinon Hellenon | whole | Greek General's Bodyguard
+eye | Koinon Hellenon | whole | Hoplitai
+gorgon with snakes | Koinon Hellenon | sign
+thick bands | Koinon Hellenon | whole | Thureopheromenoi Toxotai
+winged horse | Koinon Hellenon | sign
+anchor | Arche Seleukeia | sign
+elephant | Arche Seleukeia | whole | Thorakitai
+four sigmas | Arche Seleukeia | sign | Mistophoroi Keltohellenikoi Hoplitai
+gorgon with tongue | Arche Seleukeia | whole | Pheraspidai
+lion's head | Arche Seleukeia | sign
+seated Apollo | Arche Seleukeia | whole | Hellenic Carthaginian General
+winged god | Arche Seleukeia | sign
+corn ears | Ptolemaioi | sign | Mistophoroi Keltohellenikoi Hoplitai
+eagle of Ptolemy | Ptolemaioi | sign
+eye of Horus | Ptolemaioi | sign
+octopus | Ptolemaioi | whole | Peltastai
+snake disc | Ptolemaioi | whole | Basilikon Agema
+standing eagle | Ptolemaioi | whole | Hellenic Standardbearer
+Herakles | Baktria | sign
+bull face | Baktria | whole | Pheraspidai
+eight rays | Baktria | sign | Thureophoroi
+flower carpet | Baktria | whole | Peltastai Indohellenikoi
+leopard | Baktria | sign
+two heroes | Baktria | whole | Peltastai
+two riders | Baktria | sign
+axe and stars | Arverni | whole | Neitos
+circles and zigzag | Arverni | sign | Curepos
+crossed hammers and bowl | Arverni | sign
+double S | Arverni | sign | Deaisbard
+flowers | Arverni | whole | Arjos
+four points | Arverni | whole | Boii Swordsmen
+frame of scrolls | Arverni | whole | Drwdae
+horse with wings | Arverni | sign
+hound under the moon | Arverni | sign
+hourglass | Arverni | whole | Celtic Officer
+quarters with antlers | Arverni | whole | Gallic General's Bodyguard
+rays and arcs | Arverni | whole | Teskatos
+scrolls and stars | Arverni | sign | Gaeroas
+spine and scrolls | Arverni | whole | Gaesatae
+spirals | Arverni | whole | Milnaht
+sprouts | Arverni | whole | Mori Gaesum
+square scrolls | Arverni | sign | Goidilic Laecha
+standard: plaque | Arverni | sign
+sun faces | Arverni | whole | Cidainh
+twigs | Arverni | whole | Celtic Lesser General
+waves | Arverni | whole | Kluddacorii
+zigzag bands | Arverni | whole | Mistophoroi Keltohellenikoi Hoplitai
+S-scrolls | Aedui | sign | Uirodusios
+bands | Aedui | whole | Mistophoroi Keltohellenikoi Hoplitai
+boar and wheel | Aedui | sign
+chequer and wheels | Aedui | whole | Gallic General's Bodyguard
+chequer band | Aedui | sign | Curepos
+cranes | Aedui | whole | Celtic Lesser General
+crescents and leaves | Aedui | whole | Celtic Officer
+crossed bands | Aedui | whole | Kluddacorii
+curled scrolls | Aedui | whole | Iaosatae
+diamond net | Aedui | whole | Cidainh
+four boars | Aedui | whole | Teskatos
+heavy scrolls | Aedui | whole | Cwmyr
+horseshoes | Aedui | sign | Solduros
+ring of scrolls | Aedui | sign | Deaisbard
+scroll frame | Aedui | whole | Aljaz-Gae
+scroll spine | Aedui | whole | Mori Gaesum
+scrolled halves | Aedui | whole | Caledonian Nobles
+scrolls and dots | Aedui | whole | Botroas
+six spirals | Aedui | whole | Gaeroas
+small scrolls | Aedui | whole | Taramonnos
+spirals and chequer | Aedui | whole | Milnaht
+standard: boar | Aedui | sign
+torcs | Aedui, Arverni | whole | Bataroas
+two triangles | Aedui | whole | Goidilic Laecha
+waves and stars | Aedui | whole | Bagaudas
+wheel | Aedui | sign
+bird wheel | Pritanoi | sign
+chain of rings | Pritanoi | whole | Calawre
+curls and leaves | Pritanoi | whole | Teskatos
+dogs and wheel | Pritanoi | whole | Rycalawre
+eight scrolls | Pritanoi | sign | Kluddobro
+garland | Pritanoi | whole | Cwmyr
+great stag | Pritanoi | sign
+halves and scrolls | Pritanoi | whole | Caledonian Nobles
+key pattern | Pritanoi | sign | Mistophoroi Keltohellenikoi Hoplitai
+little spirals | Pritanoi | whole | Taramonnos
+ring | Pritanoi | whole | Goidilic Laecha
+rings and cross | Pritanoi | whole | Boii Swordsmen
+running deer | Pritanoi | sign
+spiral face | Pritanoi | whole | Gaeroas
+standard: lion | Pritanoi, celtic | sign
+thin scrolls | Pritanoi | whole | Cidainh
+three wheels | Pritanoi | whole | Milnaht
+triskele | Pritanoi | sign
+curled star | Getai | whole | Thrakioi Hippeis
+diamond | Getai | whole | Getai General
+diamond and scrolls | Getai | whole | Phylakes Daoi
+eight spirals | Getai | sign | Thraikioi Rhomphaiaphoroi
+four petals | Getai | whole | Getikoi Stratiotai
+horseman | Getai | sign
+lattice | Getai | whole | Tarabostes
+scrollwork | Getai | whole | Getai Lesser General
+serpent | Getai | sign
+serpent star | Getai | sign
+shell | Getai | whole | Thrakioi Peltastai
+standard: draco | Getai, Pahlava, Saka Rauka, Sauromatae | sign
+stooping eagle | Getai | sign
+tendrils | Getai | whole | Komatai
+tree of life | Getai | whole | Agema Orditon
+bull in a wreath | Pontos | sign
+eight petals | Pontos | whole | Kardaka
+standing stag | Pontos | whole | Uazali
+star and crescent | Pontos | sign
+star rings | Pontos | whole | Artish Pada
+bars | Hayasdan | whole | Nizag Gund
+bright star | Hayasdan | whole | Mardig Sooseramartik
+cup and horns | Hayasdan | sign | Iudaioi Taxeis
+eagle wings | Hayasdan | whole | Aspet Hetselazor
+eagles and rosette | Hayasdan | sign
+hero with lightning | Hayasdan | sign
+sunrays | Hayasdan | whole | Kardaka
+three-pronged spear | Hayasdan | sign
+two birds and a star | Hayasdan | whole | Babylonian Heavy Infantry
+horned sign | Pahlava | sign | Katpatuka Zanteush
+horse | Pahlava | sign
+leaping hound | Pahlava | sign | Pantodapoi Phalangitai
+lion griffin | Pahlava | sign
+satyr face | Pahlava | whole | Kardaka
+zigzag moon | Pahlava | whole | Artish Pada
+curl cross | Swêboz | whole | Druhtiz Habukisku
+four blades | Swêboz | whole | Ridanz
+four scrolls | Swêboz | whole | Dugunthiz
+four serpents | Swêboz | whole | Thegnoz Drugule
+four-point star | Swêboz | whole | Speutagardaz
+framed scrolls | Swêboz | whole | Gaizoz Frije
+hammer | Swêboz | sign
+knot of rings | Swêboz | sign | Sweboz General
+ring wall | Swêboz | whole | Slanganz
+spoked wheel | Swêboz | whole | Marhathegnoz
+standard: idol | Swêboz | sign
+triple horns | Swêboz | sign
+cross | Lusotannan | sign
+feathers | Lusotannan | whole | Loricati Scutari
+petal wheel | Lusotannan | whole | Gestikapoinann
+rose | Lusotannan | sign
+round maze | Lusotannan | whole | Roscaithrera
+scroll arms | Lusotannan | whole | Dunaminaca
+scrolls and combs | Lusotannan | whole | Scortamareva
+six-petal rosette | Lusotannan, iberian | sign | Scortamareva
+swirl | Lusotannan | sign
+double axe | Carthage | whole | Picked Libyphoenician
+four horses | Carthage | sign | Dorkim Aloopim
+galloping horse | Carthage | sign
+half suns | Carthage | whole | Dorkim Leebi-Ponnim Mesoorianim
+horse and palm | Carthage | sign
+horse head and palm | Carthage | whole | Libyphenician Cavalry
+horses under a palm | Carthage | sign | Mesoorianim Leebim
+lion and palm | Carthage | sign
+palm | Carthage | whole | Dorkei Hatkafa Ibeerim
+star and spears | Carthage | whole | Aanatim Leebim
+sun star | Carthage | whole | Misteret Izrahim Tsorim
+charging bull | Rome | sign
+eagle and wreath | Rome | sign
+eagle in a wreath | Rome | sign
+folded wings | Rome | whole | Antesignani
+framed quarters | Rome | whole | Hastati Samnitici (Samnite Medium Spearmen)
+lightning and lions | Rome | whole | Eastern Auxilia
+lion face | Rome | whole | Equites Consulares
+scroll lattice | Rome | whole | Eqvites Thracvm (Thracian Auxiliary Cavalry)
+standard: open hand | Rome | sign
+two moons | Rome | whole | Eqvites Gallorvm (Gallic Auxiliary Cavalry)
+two rings and moons | Rome | whole | Ala Imperatoria
+wings | Rome | whole | Cohortes Evocata
+wings and bolts | Rome | whole | Cohortes Reformata
+wings and stars | Rome | whole | Cohortes Praetoriana
+wreath | Rome | whole | Eqvites Hispanorvm (Hispanic Auxiliary Cavalry)
+bull head | Saba | whole | King's Elites
+ibex | Saba | sign
+row of idols | Saba | sign | Lo'hamim Azzilim
+horse's head | Saka Rauka | sign
+lying stag | Saka Rauka | sign
+coiled serpent | Sauromatae | sign
+dragon | Sauromatae | sign
+amphora | hellenic | whole | Toxotai Kretikoi
+amulet | hellenic | whole | Red Sea Hoplites
+big serpent | hellenic | whole | Hoplitai
+coiled elephant | hellenic | whole | Pantodapoi Phalangitai
+eight-ray star | hellenic | whole | Hetairoi Aspidophoroi
+flames | hellenic | whole | Thureopheromenoi Toxotai
+flower rings | hellenic | whole | Peltastai Indohellenikoi
+four-spoked wheel | hellenic | whole | Massiliotes Hoplitai (Massilian Medium Hoplites)
+goddess and dolphins | hellenic | whole | Syracuse Hoplite
+gorgon with braids | hellenic | sign
+grazing stag | hellenic | sign | Thureophoroi
+helmet | hellenic | whole | Hoplitai
+horned face | hellenic | sign | Epilektoi Hoplitai
+horned lion | hellenic, Pontos | whole | Lonchophoroi Hippeis
+knotwork | hellenic | whole | Pantodapoi
+lambda | hellenic | whole | Spartiates Hoplitai
+lily | hellenic | sign
+lion medal | hellenic | sign | Peltastai
+ox skull | hellenic | whole | Hoplitai
+pair of serpents | hellenic | whole | Peltastai
+plain trident | hellenic | sign
+rosette | hellenic | whole | Peltastai Indohellenikoi
+scorpion in a ring | hellenic | whole | Greek General's Bodyguard
+snake | hellenic | sign | Toxotai Kretikoi
+spear and half moons | hellenic | sign
+spokes | hellenic | whole | Ekdromoi Hoplitai
+springing stag | hellenic | whole | Hoplitai Hellenikoi
+swooping eagle | hellenic | whole | Hippeis Tarantinoi
+three legs | hellenic | whole | Hellenic Standardbearer
+trident with scrolls | hellenic | whole | Peltastai
+trophy cup | hellenic | whole | Hoplitai
+two dolphins | hellenic | whole | Peltastai
+two elephants | hellenic | whole | Red Sea Hoplites
+two serpents | hellenic | whole | Hippakontistai
+wreath and club | hellenic | whole | Agema Hippeon Hellenikon
+antlers | celtic | whole | Pictones Neitos
+arched hound | celtic | sign | Celtic General
+big curls | celtic | whole | Siluri Birnai
+big scrolls | celtic | whole | Bagaudas
+body paint, curls | celtic | sign | Uirodusios
+body paint, spirals | celtic | sign | Gaeroas
+body paint, stripes | celtic | sign | Gaeroas
+body paint, tendrils | celtic | sign | Milnaht
+body paint, vines | celtic | sign | Milnaht
+chequer and curls | celtic | whole | Gaeroas
+chequer and rings | celtic | whole | Gaeroas
+chequer and spirals | celtic | whole | Drwdae
+chequer quarters | celtic | whole | Brihentin
+circles and dots | celtic | whole | Curepos
+cloud scrolls | celtic | whole | Drwdae
+clover scrolls | celtic | whole | Kluddacorii
+curls and four stars | celtic | whole | Galatikoi Kuarothoroi
+disc of rings | celtic | sign | Cwmyr
+double scrolls | celtic | whole | Appea Gaedotos
+drops | celtic | whole | Mori Gaesum
+eight rings | celtic | sign | Galatikoi Kleruchoi
+eight wedges | celtic | whole | Deaisbard
+fine scrolls | celtic | whole | Curepos
+flowers and shells | celtic | whole | Boii Swordsmen
+fretted edge | celtic | whole | Cemmeinarn
+hanging drops | celtic | whole | Uachtarach DuboGaiscaocha
+key bands and moons | celtic | whole | Mistophoroi Keltohellenikoi Hoplitai
+knot | celtic | sign
+knotted rings | celtic | whole | Uirodusios
+lattice of bars | celtic | whole | Galatikoi Lavotuxri
+leaping deer | celtic | whole | Arjos
+lightning and moons | celtic | whole | Liguriae Epos
+lilies | celtic | whole | Cordinau Orca
+moons and scrolls | celtic | whole | Cordinau Orca
+painted helmet | celtic | sign | Kluddargos
+patchwork star | celtic | whole | Deaisbard
+plume and halves | celtic | whole | Curepos
+quarters and torcs | celtic | whole | Carnute Cingetos
+quarters with bears | celtic | whole | Gallic General's Bodyguard
+quarters with stags | celtic | whole | Galatikoi Lavotuxri
+ring of swirls | celtic | whole | Cwmyr
+scroll chain | celtic | whole | Neitos
+scroll line | celtic | whole | Mori Gaesum
+scrolls and rings | celtic | whole | Bagaudas
+serpents and torcs | celtic | whole | Calawre
+slim curls | celtic | whole | Gaesatae
+small serpents | celtic | sign | Celtic Officer
+spirals and spine | celtic | whole | Kluddacorii
+square curls | celtic | whole | Goidilic Laecha
+star and spirals | celtic | whole | Iaosatae
+swirls and chequer | celtic | whole | Teskatos
+walls and meander | celtic | whole | Cordinau Orca
+bolt | thracian | sign
+chequer and deer | thracian | whole | Galathraikes
+curled arms | thracian | whole | Illyrian Thureophoroi
+curls and stars | thracian | whole | Getikoi Stratiotai
+diamond knot | thracian | whole | Komatai Hippeis
+dots and zigzag | thracian | whole | Thraikioi Rhomphaiaphoroi
+fan of scrolls | thracian | whole | Thrakioi Peltastai
+four spirals | thracian | whole | Taxeis Triballoi
+horned arabesque | thracian | whole | Taxeis Triballoi
+laurel wreath | thracian | whole | Thraikioi Rhomphaiaphoroi
+lozenge cloth | thracian | sign | Galathraikes
+meander edge | thracian | whole | Agrianikoi Pelekephoroi
+palmettes | thracian | whole | Thrakioi Peltastai
+quarters with eagles | thracian | whole | Galathraikes
+rings | thracian | whole | Agrianikoi Pelekephoroi
+star and edge | thracian | whole | Illyrian Thureophoroi
+star tendrils | thracian | whole | Komatai
+stripes | thracian | whole | Thraikioi Doryphoroi
+zigzag and bands | thracian | whole | Thraikioi Rhomphaiaphoroi
+archer king | eastern | sign
+chequer | eastern | whole | Mada Asabara
+corner signs | eastern | sign | Kavakaza Sparabara
+corner tendrils | eastern | whole | Artish Pada
+eight-point star | eastern | whole | Babylonian Heavy Infantry
+embroidered rosettes | eastern | sign | Thanvare Payahdag
+lily cross | eastern | whole | Kavakaza Kofyaren
+meander and eggs | eastern | whole | Katpatuka Zanteush
+meander and star | eastern | sign | Kavakaza Kofyaren
+petals | eastern | whole | Katpatuka Zanteush
+scorpion | eastern | whole | Uazali
+slender scrolls | eastern | whole | Mardig Sooseramartik
+star and flowers | eastern | whole | Syrian Archers
+two scorpions | eastern | whole | Uazali
+woven bands | eastern | whole | Mada Asabara
+corner beasts | germanic | whole | Thegnoz Drugule
+curled beasts | germanic | whole | Druhtiz Habukisku
+diamonds | germanic | whole | Herunautoz
+framed diamond | germanic | whole | Slanganz
+lightning cross | germanic | whole | Ridanz Drugule
+shield knot | germanic | whole | Speutagardaz
+zigzags | germanic | sign | Druhtiz Habukisku
+breast square | iberian | sign | Gestikapoinann
+bronze disc | iberian | sign | Asturian Axemen
+claws | iberian | whole | Iberi Scutari
+crossed bones | iberian | sign | Asturian Axemen
+eight-part wheel | iberian | whole | Gestikapoinann
+four arcs | iberian | whole | Iberi Milites
+four moons | iberian | whole | Equites Cantabrii
+horse behind a palm | iberian | whole | Ilergeta
+horses and band | iberian | whole | Loricati Scutari
+horses and bars | iberian | whole | Lusitanian General
+leaf and waves | iberian | whole | Iberi Scutari
+leaf fans | iberian | whole | Dunaminaca
+leaves | iberian | whole | Loricati Scutari
+side scrolls | iberian | sign | Celtiberian Skirmishers
+wheels and leaves | iberian | whole | Scortamareva
+crescent | carthaginian | sign
+crossed horns | carthaginian | whole | Dorkim Aloopim
+hand of Tanit | carthaginian | sign
+horse and dots | carthaginian | sign
+two running horses | carthaginian | sign | Dorkim Kdosim
+war elephant | carthaginian | sign
+wheels and scrolls | carthaginian | whole | Mesoorianim Leebim
+centurion medals | italic | sign | Roman Centurion
+cross and stars | italic | whole | Hastati
+falcon | italic | whole | Samnitici Milites (Samnite Heavy Infantry)
+laurels | italic | whole | Vigiles
+spread eagle | italic | sign
+three discs | italic | sign | Hastati Samnitici (Samnite Medium Spearmen)
+toothed edge | italic | whole | Aichmetai Leukanoi (Lucanian Light Infantry)
+twisted torc | italic | sign | Cohortes Praetoriana
+wings and arrows | italic | whole | Cohortes Evocata
+wings and spear | italic | whole | Roman Early Centurion
+wings of the centurion | italic | whole | Roman Centurion
+griffin | steppe | whole | Scythian Nobles
+corner frame | arabian | whole | East Coast Levies
+feather cross | african | whole | Garamantines Infantry
+slanted stripes | african | whole | Ethiopian Archers
+three rings | african | whole | Machimoi
+Dionysos on a leopard | indian | sign | Bactrian Kambojas
+archer with a star | indian | whole | Kambojas
+horse in a ring | indian | whole | Kambojas
+lace | indian | whole | Parasu Pattya Sreni
+lotus | indian | whole | Kambojas
+medusa | indian | whole | Taxilan Agema
+ring sign | indian | sign | Parasu Pattya Sreni
+sceptre | indian | whole | Parasu Pattya Sreni
+two lions | indian | whole | Parasu Pattya Sreni
+two sphinxes | indian | whole | Parasu Pattya Sreni

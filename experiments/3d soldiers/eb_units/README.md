@@ -22,21 +22,23 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - The user does not want: facial hair, belts, cloaks, greaves, skirts, cavalry, slingers.
 
 ## Symbols
-`source/symbols/`: 351 one-colour drawings (SVG), one folder per faction and per culture; `symbols of the factions.png` and `symbols of the cultures.png` show them all. A "pattern" covers a whole shield, an "emblem" sits in its middle. Plain wood, metal and hide are left out.
-- A symbol belongs to a faction if a unit of the faction's own culture carries it, otherwise to that unit's culture; so rebels, mercenaries and units many can hire are under cultures.
-- `tools/eb_symbols.py` rips the mod's shields and banners into a scratch folder; `tools/symbols/draw_symbols.py` draws the ones listed in `tools/symbols/chosen.txt` (how to cut each and its name) and writes `symbols.json` for the unit maker.
+`source/symbols/`: 380 one-colour symbols, drawn by hand after the mod's shields, banners, armour, body paint and field standards; one folder per faction and per culture (SVG), `symbols of the factions.png` and `symbols of the cultures.png` show them all, `symbols.json` is for the unit maker. A "whole" one covers a shield, a "sign" sits in its middle.
+- `tools/symbols/drawings.py` holds the drawings, made with the shapes of `pen.py`; `symbols.txt` says where each belongs and which EB units carry it; `draw_symbols.py <folder>` writes the files. To change or add one: edit the drawing and its line, run it, then export and build the unit maker.
+- A symbol belongs to a faction if a unit of the faction's own culture carries it, otherwise to that unit's culture. Where the user has moved or deleted symbols, his saved `units.json` ("moved") says so: write it into `symbols.txt` when he sends it.
+- `tools/eb_symbols.py` rips the mod's own pictures (the originals to draw after) into a scratch folder.
 
 ## Unit maker
 `../unit_maker.html`: choose a type, a faction and the objects allowed in each slot; ten animated soldiers get them at random. Units are kept in the browser and saved to `units.json` with Save file.
 - After a change in the Blender file: `unit_maker/export_data.py units.blend`, then `unit_maker/build.py`. Units refer to objects by name; `renamed.json` leads the names of earlier files to today's; objects that are gone are dropped.
 - Slots: bows are weapons; Shield also holds the standards, last. Weapons and shields stand under the soldier type they are for, the unit's own type first.
-- Shields are painted by the page: the outer side in the faction's first colour, the soldier's symbol in the second. The two colours belong to the faction (chosen beside its name, saved with the units; at first those of its banner in the mod); Swap colours turns them round for one unit. `export_data.py` finds each shield's outer side and which way is up.
+- Shields are painted by the page: the outer side in the faction's first colour, the soldier's symbol in the second. With no symbol ticked, the soldiers carry all symbols of their faction. The two colours belong to the faction (chosen beside its name, saved with the units; at first those of its banner in the mod); Swap colours turns them round for one unit. `export_data.py` finds each shield's outer side and which way is up.
 - The page shows the materials of the Blender file and Blender's own normals; do not give objects other colours, except the shields' paint.
+- The Symbols view shows the symbols per faction and culture: drag one to another section or to the list on the left, × deletes it (it waits under Deleted), Undo takes the last step back. It is saved with the units.
 - Mixed (the standard animation) plays all idles, taunts and celebrations, each soldier in his own order and pace, blended.
 - `unit_maker/template.html` is the page, `unit_maker/unit_data.json` the bones, body, objects and clips (20 pictures a second).
 
 ## Game cultures
-Hellenic, Celtic, Thracian (with the Illyrians), Eastern (with Anatolia), Germanic (with the Balts), Iberian, Carthaginian, Italic; suggested for the units without a faction: Steppe, Arabian, African, Indian. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
+Hellenic, Celtic, Thracian (with the Illyrians), Eastern (with Anatolia), Germanic (with the Balts), Iberian, Carthaginian, Italic, Steppe, Arabian, African, Indian. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
 Factions: Makedonia, Epeiros, Koinon Hellenon, Arche Seleukeia, Ptolemaioi, Arverni, Pritanoi, Getai, Pontos, Hayasdan, Sweboz, Lusotannan, Carthage, Rome.
 
 ## Unit types
@@ -85,7 +87,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 The unit maker works with the user's 19 attached objects and the 391 new ones, painted shields and symbols. He is making units.
 
 ## Open
-- The user's review of the helmets, chest armours, pteryges, shields, symbols and the list of cultures.
+- The user's review of the helmets, chest armours, pteryges, shields and symbols; which symbols stay with which faction.
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?

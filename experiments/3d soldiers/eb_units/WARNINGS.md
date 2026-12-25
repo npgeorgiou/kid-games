@@ -12,3 +12,4 @@
 - Painted patterns are not geometry: look at the textured model before saying a piece does not exist.
 - The mod's unit groups and file names are filing, not culture ("hellenic Uazali" are Karians): take cultures from `units.py`.
 - Shields have a front and a back sheet in the same place: draw each from its own side only, or they flicker through each other.
+- Never trace the mod's small pictures into symbols: they come out muddled; look at the original large and draw it with `pen.py`.
