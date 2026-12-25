@@ -5,8 +5,8 @@ from mathutils import Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 bpy.ops.wm.open_mainfile(filepath=os.environ['ACC_BLEND'],use_scripts=False)
 print(bpy.app.version_string,bpy.data.version)
-FLIP=True;FS=sorted(os.listdir(os.environ['ACC_MODELS']+'/'))
-O=[o for f in('worn_fit','held','heads') for o in pickle.load(open(os.environ['ACC_WORK']+'/'+f+'.pkl','rb'))]
+FLIP=True;FS=sorted(f for f in os.listdir(os.environ['ACC_MODELS']) if f.lower().endswith('.cas'))
+O=[o for f in('worn_fit','held','heads','pteryges') for o in pickle.load(open(os.environ['ACC_WORK']+'/'+f+'.pkl','rb'))]
 for o in O:
     if o.get('kind')=='swordC': o['cat']='curved sword'
 arm=bpy.data.objects['Armature'];base=bpy.data.collections['base unit']
@@ -17,9 +17,7 @@ def coll(name):
     c=bpy.data.collections.get(name)
     if not c: c=bpy.data.collections.new(name);base.children.link(c)
     return c
-def mat(t):
-    m=bpy.data.materials.get(t) or bpy.data.materials.new(t);return m
-for o in sorted(O,key=lambda o:(o['cat'],o['cult'][0])):
+for o in sorted(O,key=lambda o:(o.get('later',False),o['cat'],o['cult'][0])):
     cat,cu=o['cat'],o['cult'][0] if len(o['cult'])<3 or 'mode' in o or cat_std(o) else 'common'
     k=cat.split(' left')[0].split(' right')[0]
     n[cat,cu]+=1
@@ -28,12 +26,13 @@ for o in sorted(O,key=lambda o:(o['cat'],o['cult'][0])):
     me=bpy.data.meshes.new(nm);me.from_pydata([tuple(map(float,p)) for p in o['P']],[],F)
     uv=me.uv_layers.new(name='UVMap')
     for l in me.loops: u,v=o['uv'][l.vertex_index];uv.data[l.index].uv=(float(u),float(1-v) if FLIP else float(v))
-    me.materials.append(mat(o['tex']));me.validate();me.update()
+    me.validate();me.update()
     ob=bpy.data.objects.new(nm,me);coll(o['coll']).objects.link(ob)
     b=arm.data.bones[o['bone']];ob.vertex_groups.new(name=o['bone']).add(list(range(len(me.vertices))),1.0,'REPLACE')
     ob.parent=arm;ob.parent_type='BONE';ob.parent_bone=o['bone']
     ob.matrix_parent_inverse=(b.matrix_local@Matrix.Translation((0,b.length,0))).inverted()
     ob['cultures']=', '.join(o['cult']);ob['eb_models']=', '.join(FS[i][:-4] for i in o['src'])
+    if o.get('later'): ob['later']=True
     new.append(ob)
 vl.update()
 for ob in new: ob.hide_set(True);ob.hide_render=True

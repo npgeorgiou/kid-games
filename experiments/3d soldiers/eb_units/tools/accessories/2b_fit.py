@@ -27,6 +27,7 @@ O=pickle.load(open(os.environ['ACC_WORK']+'/out.pkl','rb'))
 for o in O:
     if 'mode' not in o: continue
     P=o['P']
+    if o['mode']=='neck': continue
     if o['mode']=='stiff':
         # slide whole piece away from the body axis until the deepest point is clear
         for _ in range(6):
@@ -43,8 +44,8 @@ for o in O:
                 d=(q-p) if s<0 else (p-q);l=np.linalg.norm(d);d=d/l if l>1e-5 else n
                 N[k]=q+d*gap
         o['P']=N
-        P0=o['P'].copy();LIM=.05
-        for it in range(10):
+        thick=o['cat']=='chest piece';P0=o['P'].copy();LIM=.1 if thick else .05
+        for it in range(30 if thick else 10):
             g=BVHTree.FromPolygons([Vector(v) for v in o['P']],[tuple(map(int,f)) for f in o['F']]);mv=np.zeros_like(o['P']);any_=0
             for sp,sn in SAMP:
                 h,hn,fi,dd=g.ray_cast(sp+sn*.0005,-sn,.045)

@@ -25,8 +25,8 @@ h1{font-size:19px;margin:0 8px;font-weight:650}
 #shuffle{position:absolute;left:50%;bottom:48px;margin-left:-90px;width:180px;font-weight:600;min-height:48px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft);flex:1;min-width:0}label.f>*{color:var(--ink);font-size:15px;width:100%}
 #types button{padding:8px 11px}
-#slots{border-bottom:2px solid var(--line);gap:0;flex-wrap:nowrap}
-#slots button{background:none;border-radius:10px 10px 0 0;padding:8px 4px;flex:1 1 auto;white-space:nowrap;font-size:14px}
+#slots{border-bottom:2px solid var(--line);gap:0;flex-wrap:wrap}
+#slots button{background:none;border-radius:10px 10px 0 0;padding:8px 4px;flex:1 1 20%;white-space:nowrap;font-size:14px}
 #slots button.on{background:var(--tile);color:var(--ink);box-shadow:inset 0 -3px var(--mark);font-weight:600}
 #slots b{display:inline-block;min-width:18px;padding:0 4px;margin-left:3px;border-radius:10px;background:var(--mark);color:#fff;font-size:12px;text-align:center}
 #tiles{flex:1;margin-right:-16px;padding:0 16px 48px 0}
@@ -63,11 +63,11 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--so
 // ---------------- SECTION: DATA -- bones, objects, clips
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), T = THREE;
 const FACTIONS = {'Makedonia':'hellenic','Epeiros':'hellenic','Koinon Hellenon':'hellenic','Arche Seleukeia':'hellenic','Ptolemaioi':'hellenic','Arverni':'celtic','Pritanoi':'celtic','Getai':'thracian','Pontos':'eastern','Hayasdan':'eastern','Swêboz':'germanic','Lusotannan':'iberian','Carthage':'carthaginian','Rome':'italic'};
-const SLOTS = {weapon:'Weapon','left hand':'Left hand',helmet:'Helmet',shoulders:'Shoulders',scabbard:'Scabbard',quiver:'Quiver'};
+const SLOTS = {weapon:'Weapon','left hand':'Left hand',helmet:'Helmet',shoulders:'Shoulders',neck:'Neck',chest:'Chest',pteryges:'Pteryges',belt:'Belt',scabbard:'Scabbard',quiver:'Quiver'};
 const TYPES = {swordsman:'Swordsman',spearman:'Spearman',axeman:'Axeman',javelinman:'Javelinman',pikeman:'Pikeman',archer:'Archer',two_hander:'Two-hander'};
 const MOTIONS = {Mixed:/^(idle|taunt|celebrate)/,Stand:/^stand$/,Ready:/^ready$/,Walk:/^walk$/,Run:/^run$/,Attack:/^(attack|fire|throw|shoot)/,Charge:/^charge$/,Hit:/^(knockback|react)/,Die:/^die/};
 const LOOPS = /^(stand|ready|walk|run|charge|advance|retreat)$/;
-const SOLDIERS = 10, EDGE = Math.cos(Math.PI / 6);                                  // edges sharper than 30 degrees stay sharp
+const SOLDIERS = 10;
 const objects = new Map(D.objects.map(o => [o.name, o]));
 const bones = D.bones.map(b => { const rest = new T.Matrix4().set(...b.rest); return {parent: b.parent, rest, inv: rest.clone().invert()}; });
 bones.forEach(b => b.local = b.parent < 0 ? b.rest : new T.Matrix4().multiplyMatrices(bones[b.parent].inv, b.rest));
@@ -76,18 +76,14 @@ async function unpack(s, Type) {
   const bytes = Uint8Array.from(atob(s), c => c.charCodeAt(0));
   return new Type(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
 }
-// Auto smooth (as Blender's): a corner's normal is the mean of the faces around its point that turn less than EDGE from its own face.
+// A shape's triangles with Blender's own auto smooth normals.
 function shape(o) {
   if (o.geo) return o.geo;
-  const F = o.faces, P = o.points, n = F.length, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), around = new Map(), N = [], A = [], c = new T.Color();
-  const at = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], key = i => at(i).map(x => Math.round(x * 2000)).join();
-  for (let f = 0; f < n; f += 3) {
-    const [a, b, d] = [0, 1, 2].map(k => new T.Vector3(...at(F[f + k]))), m = b.clone().sub(a).cross(d.clone().sub(a)), size = m.length() || 1e-9;
-    N.push(m.divideScalar(size)); A.push(size); for (let k = 0; k < 3; k++) { const q = key(F[f + k]); around.has(q) ? around.get(q).push(f / 3) : around.set(q, [f / 3]); }
-  }
+  const F = o.faces, P = o.points, n = F.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), c = new T.Color();
+  const nor = Float32Array.from(Int8Array.from(atob(o.normals), x => x.charCodeAt(0)), x => x / 127);
   for (let i = 0; i < n; i++) {
-    const own = N[Math.floor(i / 3)], m = new T.Vector3(); for (const f of around.get(key(F[i]))) if (N[f].dot(own) > EDGE) m.addScaledVector(N[f], A[f]);
-    (m.lengthSq() ? m.normalize() : own).toArray(nor, i * 3); pos.set(at(F[i]), i * 3); const [r, g, b] = D.palette[o.colours[Math.floor(i / 3)]]; c.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace).toArray(col, i * 3);
+    for (let k = 0; k < 3; k++) pos[i * 3 + k] = P[F[i] * 3 + k];
+    const [r, g, b] = D.palette[o.colours[Math.floor(i / 3)]]; c.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace).toArray(col, i * 3);
   }
   o.geo = new T.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) o.geo.setAttribute(k, new T.BufferAttribute(v, 3));
   o.geo.computeBoundingBox(); return o.geo;
@@ -113,7 +109,7 @@ const pick = (u, i, s) => u.items[s].reduce((best, n) => { const v = hash(u.shuf
 // ---------------- SECTION: STAGE -- ten soldiers, camera, light
 const renderer = new T.WebGLRenderer({antialias: true}); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); $('stage').prepend(renderer.domElement);
 const scene = new T.Scene(); scene.background = new T.Color(0xb9c4bd);
-const lights = () => { const g = new T.Group(), s = new T.DirectionalLight(0xfff2dd, 2.4), f = new T.DirectionalLight(0xdfe9ff, .7); s.position.set(3, 6, 5); f.position.set(-5, 2, 3); g.add(s, f, new T.HemisphereLight(0xffffff, 0x9a917f, 1.5)); return g; };
+const lights = () => { const g = new T.Group(), s = new T.DirectionalLight(0xfff2dd, 1.9), f = new T.DirectionalLight(0xdfe9ff, .35); s.position.set(3, 6, 5); f.position.set(-5, 2, 3); g.add(s, f, new T.HemisphereLight(0xffffff, 0x8a8272, 1)); return g; };
 scene.add(lights());
 const ground = new T.Mesh(new T.CircleGeometry(60, 48), new T.MeshBasicMaterial({color: 0xc9cfc0})); ground.rotation.x = -Math.PI / 2; scene.add(ground);
 const camera = new T.PerspectiveCamera(30, 1, .1, 200), view = {yaw: .35, pitch: .3, far: 13};
@@ -123,7 +119,7 @@ const soldiers = Array.from({length: SOLDIERS}, (_, i) => {
   const g = new T.Group(), geo = shape(D.body).clone(); const row = i < 3 ? 0 : i < 7 ? 1 : 2; g.position.set((i - [1, 4.5, 8][row]) * 1.75, 1.7 - row * 1.7, 0);
   const body = new T.Mesh(geo, paint); body.frustumCulled = false;
   const spot = new T.Mesh(new T.CircleGeometry(.55, 24), shade); spot.position.z = .01; g.add(body, spot); world.add(g);
-  return {i, g, geo, spot, gear: {}, time: 0, clip: null, pace: .93 + Math.random() * .14, bag: [], now: bones.map(() => new T.Quaternion()), from: null, skin: bones.map(() => new T.Matrix4()), pose: bones.map(() => new T.Matrix4())};
+  return {i, g, geo, spot, gear: {}, time: 0, clip: null, pace: .93 + Math.random() * .14, bag: [], move: new T.Vector3(), now: bones.map(() => new T.Quaternion()), from: null, skin: bones.map(() => new T.Matrix4()), pose: bones.map(() => new T.Matrix4())};
 });
 function dress() {
   const u = unit();
@@ -143,7 +139,7 @@ function nextClip(s, first) {
     if (before && before.name !== 'stand' && Math.random() < .5) s.clip = all.find(c => c.name === 'stand');
     else { s.bag = s.bag.filter(c => list.includes(c)); if (!s.bag.length) s.bag = list.map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]); s.clip = s.bag.pop(); }
   } else s.clip = list[Math.floor(Math.random() * list.length)] || all[0];
-  s.time = !first ? 0 : loops(s.clip) || motion === 'Mixed' ? Math.random() * s.clip.frames / D.rate : -Math.random() * .5;
+  s.time = !first ? 0 : loops(s.clip) || motion === 'Mixed' ? Math.random() * Math.max(0, (s.clip.frames - 1) / D.rate - .2) : -Math.random() * .5;
   s.from = null;
   if (!before || first || before.name.startsWith('die')) return;                    // the dead do not blend back to their feet
   s.from = s.now.map(q => q.clone()); s.fromMove = s.move.clone(); s.blend = 0;
@@ -162,7 +158,7 @@ function pose(s, dt) {
     q0.fromArray(turns, ((c.start + a) * bones.length + i) * 4); q1.fromArray(turns, ((c.start + b) * bones.length + i) * 4);
     q0.normalize().slerp(q1.normalize(), t); if (mix < 1) q0.copy(q1.copy(s.from[i]).slerp(q0, mix)); s.now[i].copy(q0);
     if (i === 0) p0.fromArray(moves, (c.start + a) * 3).lerp(v.fromArray(moves, (c.start + b) * 3), t);
-    if (i === 0) { if (mix < 1) p0.copy(v.copy(s.fromMove).lerp(p0, mix)); s.move = (s.move || new T.Vector3()).copy(p0); }
+    if (i === 0) { if (mix < 1) p0.copy(v.copy(s.fromMove).lerp(p0, mix)); s.move.copy(p0); }
     basis.compose(i ? zero : p0, q0, one);
     s.pose[i].multiplyMatrices(bones[i].local, basis); if (bones[i].parent >= 0) s.pose[i].premultiply(s.pose[bones[i].parent]);
     s.skin[i].multiplyMatrices(s.pose[i], bones[i].inv);
@@ -196,15 +192,15 @@ cv.addEventListener('wheel', e => { e.preventDefault(); view.far = Math.min(40, 
 
 // ---------------- SECTION: PICTURES -- one small picture per object, drawn when its tile is first seen
 const small = new T.WebGLRenderer({antialias: true, alpha: true}); small.setSize(200, 200);
-const box = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, -50, 50), holder = new T.Group(), ghost = new T.Mesh(shape(D.body), new T.MeshLambertMaterial({color: 0xe3dccd}));
+const box = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, -50, 50), holder = new T.Group(), ghost = new T.Mesh(shape(D.body), new T.MeshLambertMaterial({color: 0x6b675f}));
 box.add(lights(), holder);
 function picture(o, canvas) {
-  const m = new T.Mesh(shape(o), paint), worn = ['shoulders', 'scabbard', 'quiver'].includes(o.slot), held = !worn && o.slot !== 'helmet';
+  const m = new T.Mesh(shape(o), paint), held = ['weapon', 'left hand'].includes(o.slot), worn = !held && o.slot !== 'helmet';
   holder.clear(); holder.rotation.set(0, 0, 0); holder.add(m); if (worn) holder.add(ghost);
   if (held) holder.rotation.set(0, 0, /shield/.test(o.kind) ? 0 : -Math.PI / 4);           // seen flat on, long things corner to corner
   else { holder.rotation.set(-Math.PI / 2 + .15, 0, 0); const turn = new T.Group(); turn.rotation.z = worn && shape(o).boundingBox.getCenter(new T.Vector3()).y < -.12 ? -.6 : Math.PI - .6; turn.add(...holder.children); holder.add(turn); }
   holder.updateMatrixWorld(true);
-  const b = new T.Box3().setFromObject(m, true); if (worn) b.union(new T.Box3(new T.Vector3(-.4, .55, -.4), new T.Vector3(.4, 1.5, .4)));
+  const b = new T.Box3().setFromObject(m, true); if (worn) { const low = ['pteryges', 'belt'].includes(o.slot); b.union(new T.Box3(new T.Vector3(-.3, low ? .4 : .55, -.4), new T.Vector3(.3, low ? .95 : 1.5, .4))); }
   const c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()), r = Math.max(z.x, z.y) * .56;
   Object.assign(eye, {left: c.x - r, right: c.x + r, top: c.y + r, bottom: c.y - r}); eye.position.set(0, 0, c.z); eye.updateProjectionMatrix();
   small.render(box, eye); canvas.width = canvas.height = 200; canvas.getContext('2d').drawImage(small.domElement, 0, 0);

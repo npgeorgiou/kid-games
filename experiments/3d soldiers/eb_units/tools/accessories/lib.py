@@ -3,7 +3,7 @@ import sys,os,collections;sys.path.insert(0,os.path.dirname(os.path.abspath(__fi
 import numpy as np
 from cas import load
 D=os.environ['ACC_MODELS']+'/'
-FS=sorted(os.listdir(D))
+FS=sorted(f for f in os.listdir(D) if f.lower().endswith('.cas'))
 def held():
     out=[]
     for i,f in enumerate(FS):

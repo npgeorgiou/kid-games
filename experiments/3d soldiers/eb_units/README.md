@@ -10,20 +10,25 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 5. Then: vary the mesh per unit type (weapons, shield, helmet as separate objects bone-parented to the skeleton), export for the game.
 
 ## Weapons and armour from the mod
-`tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE, the mod's high-detail versions) and adds 287 accessories to the user's Blender file.
-1. Set `ACC_MODELS` (the unzipped models), `ACC_BLEND` (his file, without the accessories), `ACC_WORK` (a scratch folder); run `1_measure`, `2_worn`, `2b_fit`, `3_held`, `4_helmets`, `5_build`, `6_finish` with Python + bpy. The new file is `units.blend` in the scratch folder.
+`tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE, the mod's high-detail versions) and adds 312 accessories to the user's Blender file.
+1. Set `ACC_MODELS` (the unzipped models), `ACC_BLEND` (his file, without the accessories), `ACC_WORK` (a scratch folder); run `1_measure`, `2_worn`, `2b_fit`, `2c_pteryges`, `3_held`, `4_helmets`, `5_build`, `6_finish`, `7_pieces` with Python + bpy. The new file is `units.blend` in the scratch folder.
 2. Every weapon and shield is lined up one by one with his own object of the same kind: direction, roll, grip, centre, size.
 3. Only the most distinct shapes per culture are kept (`LIMIT` in `3_held.py`). Each object is named after the EB units it comes from (first four, all of them in its `units` property); its cultures are in `cultures`.
-   New weapons and helmets are 10% bigger than the user's own ones. `6_finish.py` also runs inside Blender on a file he has already edited. It also gives new objects his EB material and auto smooth shading, and takes the base pose out of the clips.
+   New weapons and helmets are 10% bigger than the user's own ones. `6_finish.py` also runs inside Blender on a file he has already edited. There it also brings in the objects of `new_pieces.blend` (from `7_pieces.py`) when that file lies beside his. Every object except the bodies has no material (Blender's light grey) and auto smooth at 30 degrees; the base pose is taken out of the clips.
 4. Helmets are the mod's heads uncut, face included, only scaled evenly; the user cuts them himself.
 5. Every new object is hidden and attached to one bone.
 - Many shields, axe heads and feathers are flat cards in the mod: their outline was in the texture's transparency.
-- The user does not want: facial hair, belts, cloaks, torcs, body armour, greaves, skirts, straps, cavalry, slingers.
+- Pteryges are only painted in the mod: `2c_pteryges.py` holds every strip of the 12 painted designs and hangs real strips around the base body.
+- Shoulder pieces, torcs, chest pieces (skins, harness) and belt straps are loose parts of the mod's bodies; near-copies are one object.
+- The user does not want: facial hair, belts, cloaks, body armour, greaves, skirts, cavalry, slingers.
+
+## Shield symbols
+`source/faction shields/`: 117 shield designs and 14 emblems of the factions, one folder per faction, whole and face-on with clear corners; `all shields.png` shows them all. Kept for our own shield textures. Made by `tools/faction_shields.py` from the EB Data folder.
 
 ## Unit maker
 `../unit_maker.html`: choose a type, a faction and the objects allowed in each slot; ten animated soldiers get them at random. Units are kept in the browser and saved to `units.json` with Save file.
 - After a change in the Blender file: `unit_maker/export_data.py units.blend`, then `unit_maker/build.py`. Units refer to objects by name; objects that are gone are dropped from them.
-- The page shows the materials of the Blender file; do not give objects other colours.
+- The page shows the materials of the Blender file and Blender's own normals; do not give objects other colours.
 - Mixed (the standard animation) plays all idles, taunts and celebrations, each soldier in his own order and pace, blended.
 - `unit_maker/template.html` is the page, `unit_maker/unit_data.json` the bones, body, objects and clips (20 pictures a second).
 
@@ -58,6 +63,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `tools/make_unit_packs.py` -- builds the packs; usage in its header.
 - `tools/accessories/` -- cuts the weapons and armour out of the mod's models into the Blender file.
 - `source/foot_unit_models.zip` -- the mod's 147 foot-unit models.
+- `source/faction shields/`, `tools/faction_shields.py` -- the shield symbols and the script that draws them.
 - `output/units animations to import.zip` -- the finished packs (8 unit folders, 624 task files, 8 unit lists, `all_units_list.txt`, `_MODEL.cas`, `_SKELETON`), paths set for `c:/users/w34088/desktop/units animations to import`.
 - `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed. `blender/units.blend` -- an older copy of the user's file, before the animations of all 8 types were added. The current one (97 MB) is on his PC; ask him to attach it. It holds BASE BODY.001 (298 triangles), one 16-bone Armature with an NLA track per unit type, weapons, shields and armour in one collection per unit type, each object parented to its bone, a second "base armature", and 3072 unused actions.
 - `blender/reweight_legs.py`, `blender/remove_pelvis_lift.py` -- the two fixes as scripts. `blender/import_animations.py` -- the NLA import script; set `ANIM_FOLDER` first.
@@ -73,14 +79,14 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-The unit maker works with the user's 19 attached objects and the 287 new ones. He is making units and cutting the helmets out of the heads in Blender.
+The unit maker works with the user's 19 attached objects and the 312 new ones. He is making units and cutting the helmets out of the heads in Blender.
 
 ## Open
 - The user's review of the weapons and shields; he cuts the helmets out of the heads himself.
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
-
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
+- Use the shield symbols on the shields.
 - Own textures per faction, with faction colours and transparent edges for the flat shields, axe heads and feathers.

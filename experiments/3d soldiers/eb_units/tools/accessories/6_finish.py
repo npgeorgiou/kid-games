@@ -1,16 +1,19 @@
 """Step 6: finishes the file. Runs on 5_build's file (ACC_WORK set), or inside Blender on a file the user has already
 edited (Scripting tab, Open, Run): objects he deleted are skipped, his edits stay, and running it twice changes nothing.
 
-1. Names every new object after the EB units it comes from; new weapons and helmets become 10% bigger.
-2. New objects get the look of the user's own EB objects (one shared material) and smooth shading with edges over 30 degrees kept sharp.
-3. Every clip starts at its second key: the first one in the mod's files is the skeleton's base pose, not movement.
+1. In Blender: brings in the objects of new_pieces.blend, if that file lies in the same folder as his file and was not brought in before.
+2. Names every new object after the EB units it comes from; new weapons and helmets become 10% bigger.
+3. Every object except the bodies loses its materials, so Blender shows it in its standard light grey, and gets auto smooth: smooth
+   shading with edges over 30 degrees kept sharp. The mod's meshes are torn along their texture seams, so their points are joined first.
+4. Every clip starts at its second key: the first one in the mod's files is the skeleton's base pose, not movement.
 """
-import bpy, math, os, re
+import bpy, bmesh, math, os, re
 from mathutils import Matrix, Vector
 
 SIZE = 1.1
 EDGE = math.radians(30)
-MATERIAL = "celtic__axemen.tga"          # the material on the user's own axe; his other EB objects have the same settings
+BODIES = ("BASE BODY.001", "NEW BODY.001")
+PIECES = "new_pieces.blend"
 UNITS = {
     "axe carthaginian 01": ["Picked Libyphoenician"],
     "axe celtic 01": ["Goidilic Ordmhornaght"],
@@ -20,10 +23,17 @@ UNITS = {
     "axe germanic 02": ["Pictones Neitos", "Herunautoz", "Cheruscii Swordsmen"],
     "axe hellenic 01": ["Phalangitai Deuteroi", "Machimoi Phalangitai", "Pantodapoi Phalangitai"],
     "axe hellenic 02": ["Agrianikoi Pelekephoroi", "Asturian Axemen"],
+    "belt strap iberian 01": ["Iberi Caetrati", "Loricati Caetrati", "Iberi Scutari", "Mercenary Scutari"],
+    "belt strap italic 01": ["Early Roman Standard Bearer", "Roman Standard Bearer", "Cohortes Praetoriana", "Cohortes Reformata", "First Cohort"],
     "bow carthaginian 01": ["Numidian Archers", "Mercenary Numidian Archers"],
     "bow common 01": ["Komatai Agrianai", "Sotaroas", "Komatai Toxotai", "Skutjanz", "Lankininkas", "Medininkas", "Toxotai"],
     "bow eastern 01": ["Indian Longbowmen"],
     "bow eastern 02": ["Levantine Saggitarius Auxilia"],
+    "chest piece carthaginian 01": ["Maures Infantry"],
+    "chest piece germanic 01": ["Komatai Kostobokon", "Kirslininkas"],
+    "chest piece iberian 01": ["Gestikapoinann"],
+    "chest piece thracian 01": ["Galathraikes", "Regional Galathraikes", "Ilergeta"],
+    "chest piece thracian 02": ["Getikoi Stratiotai", "Thorakitai Stratiotai"],
     "club carthaginian 01": ["Numidian Archers", "Mercenary Numidian Archers"],
     "club eastern 01": ["Babylonian Heavy Infantry", "Nakhararakan Tiknapah"],
     "club germanic 01": ["Slanganz", "Chatti Clubmen"],
@@ -135,6 +145,18 @@ UNITS = {
     "helmet thracian 08": ["Dracones"],
     "javelin common 01": ["Machimoi", "Ethiopian Swordsmen", "King's Elites", "Deaisbard", "Mesoorianim Leebim", "Thorakitai", "Scortamareva", "Mercenary Scortamareva", "Cwmyr", "Roscaithrera", "Gaeroas", "Balroae", "Mistophoroi Keltohellenikoi Hoplitai", "Keltohellenikoi Hoplitai", "Caturiges Spearmen", "Goidilic Daernaght", "Galathraikes", "Regional Galathraikes", "Ilergeta", "Thrakioi Peltastai", "Artish Pada", "Mardig Sooseramartik", "Kartvelebi Dashna-Mebrdzolebi", "Parthohellenikoi Thureophoroi", "Pontic Thorakitai", "Agrianikoi Pelekephoroi", "Asturian Axemen", "Peltastai Indohellenikoi", "Iudaioi Taxeis", "Peltastai", "Misthophoroi Peltastai", "Pheraspidai", "Aanatim Leebim", "Thureophoroi", "Misthophoroi Thureophoroi", "Ambakaro", "Balearic Light Infantry", "Caetranann", "Celtiberian Skirmishers", "Lusitanian Skirmishers", "Gestikapoinann", "Iberi Milites", "Iberi Velites", "Leves", "Antesignani", "Aichmetai Leukanoi (Lucanian Light Infantry)", "Rorarii", "Pedites Extraordinarii", "Samnitici Milites (Samnite Heavy Infantry)", "Hastati Samnitici (Allied Samnite Medium Spearmen)", "Hastati Samnitici (Samnite Medium Spearmen)", "Velites"],
     "pike common 01": ["Dorkim Kdosim", "Appea Gaedotos", "Thorakitai Hoplitai", "Basilikon Agema", "Eastern Auxilia", "Aanatim Aloopim", "Chaonion Agema", "Kleruchoi Agema", "Chalkaspidai", "Argyraspidai", "Hysteroi Pezhetairoi", "Iphikratous Hoplitai", "Misthophoroi Iphikratous Hoplitai", "Hoplitai Indohellenikoi", "Klerouchikoi Phalangitai", "Phalangitai Deuteroi", "Machimoi Phalangitai", "Pantodapoi Phalangitai", "Pezhetairoi", "Misthophoroi Phalangitai", "Koinon Hellenon Phalangitai"],
+    "pteryges carthaginian 01": ["Dorkim Leebi-Ponnim Mesoorianim", "Dorkim Leebi-Ponnim Mookdamim", "Syracuse Hoplite", "Aanatim Leebim", "Thureophoroi", "Misthophoroi Thureophoroi"],
+    "pteryges carthaginian 02": ["Picked Libyphoenician"],
+    "pteryges eastern 01": ["Kardaka"],
+    "pteryges eastern 02": ["Babylonian Heavy Infantry", "Nakhararakan Tiknapah"],
+    "pteryges hellenic 01": ["Hypaspistai", "Massiliotes Hoplitai (Massilian Medium Hoplites)"],
+    "pteryges hellenic 02": ["Phalangitai Deuteroi", "Machimoi Phalangitai", "Pantodapoi Phalangitai"],
+    "pteryges hellenic 03": ["Peltastai", "Misthophoroi Peltastai"],
+    "pteryges hellenic 04": ["Spartiates Hoplitai"],
+    "pteryges hellenic 05": ["Greek General's Bodyguard", "Epilektoi Hoplitai"],
+    "pteryges hellenic 06": ["Thureopheromenoi Toxotai"],
+    "pteryges thracian 01": ["Taxeis Triballoi"],
+    "pteryges thracian 02": ["Thrakioi Peltastai"],
     "quiver african 01": ["Ethiopian Archers", "Sabean Archers", "Giusim Aravim Tsfonim", "Eransahr Arshtbara"],
     "quiver carthaginian 01": ["Numidian Archers", "Mercenary Numidian Archers", "Giusim Aravim Tsfonim", "Eransahr Arshtbara", "Sotaroas", "Komatai Toxotai", "Skutjanz", "Toxotai"],
     "quiver celtic 01": ["Goidilic Laecha"],
@@ -252,12 +274,15 @@ UNITS = {
     "shoulder armour carthaginian 04": ["Carthaginian Officer"],
     "shoulder armour celtic 01": ["Arjos", "Rycalawre", "Solduros", "Galatikoi Kuarothoroi"],
     "shoulder armour celtic 02": ["Calawre", "Carnute Cingetos", "Neitos", "Galatikoi Kleruchoi", "Celtic General"],
+    "shoulder armour celtic 03": ["Kluddargos", "Lugian Swordsmen"],
+    "shoulder armour celtic 04": ["Celtic Officer"],
     "shoulder armour eastern 01": ["Kardaka"],
     "shoulder armour eastern 02": ["Babylonian Heavy Infantry", "Nakhararakan Tiknapah"],
     "shoulder armour hellenic 01": ["Uachtarach DuboGaiscaocha", "Thorakitai Argyraspidai", "Dosidataskeli"],
     "shoulder armour hellenic 02": ["Klerouchikoi Phalangitai"],
     "shoulder armour hellenic 03": ["Pheraspidai", "Early Roman Centurion"],
     "shoulder armour hellenic 04": ["Thureopheromenoi Toxotai"],
+    "shoulder armour hellenic 05": ["Spartiates Hoplitai"],
     "shoulder armour iberian 01": ["Iberi Caetrati", "Loricati Caetrati", "Iberi Scutari", "Mercenary Scutari"],
     "shoulder armour iberian 02": ["Dorkim Aloopim", "Dunaminaca", "Mercenary Dunaminaca"],
     "shoulder armour iberian 03": ["Loricati Scutari"],
@@ -267,6 +292,7 @@ UNITS = {
     "shoulder armour italic 04": ["Principes"],
     "shoulder armour italic 05": ["Hastati", "Principes"],
     "shoulder armour italic 06": ["Triarii"],
+    "shoulder armour italic 07": ["Roman Standard Bearer"],
     "small shield common 01": ["Speutagardaz"],
     "small shield eastern 01": ["Thraikioi Rhomphaiaphoroi"],
     "small shield hellenic 01": ["Aanatim Aloopim", "Chaonion Agema", "Kleruchoi Agema", "Chalkaspidai", "Argyraspidai", "Hysteroi Pezhetairoi", "Klerouchikoi Phalangitai", "Pezhetairoi", "Misthophoroi Phalangitai", "Koinon Hellenon Phalangitai", "Illyrian Pirates", "Hellenic Officer", "Hellenic Standard Bearer"],
@@ -296,6 +322,8 @@ UNITS = {
     "sword iberian 01": ["Iovamann"],
     "sword iberian 02": ["Dorkim Aloopim", "Dunaminaca", "Mercenary Dunaminaca"],
     "sword thracian 01": ["Komatai", "Komatai Epilektoi"],
+    "torc celtic 01": ["Goidilic Ordmhornaght", "Mesoorianim Leebim", "Thorakitai", "Scortamareva", "Mercenary Scortamareva", "Appea Gaedotos", "Arjos", "Rycalawre", "Solduros", "Galatikoi Kuarothoroi", "Bataroas", "Golberi Curoas", "Boii Swordsmen", "Botroas", "Enoci Curoas", "Calawre", "Carnute Cingetos", "Neitos", "Galatikoi Kleruchoi", "Celtic General", "Teskatos", "Teceitos", "Batacorii", "Gaelaiche", "Gaesatae", "Galatikoi Tindanotae", "Kluddargos", "Lugian Swordsmen", "Milnaht", "Mori Gaesum", "Bagaudas", "Kluddobro", "Galatikoi Kluddolon", "Siluri Birnai", "Iberian Northern Skirmisher", "Agema Orditon", "Taxeis Triballoi", "Pictones Neitos", "Herunautoz", "Cheruscii Swordsmen", "Goidilic Laecha", "Agrianikoi Pelekephoroi", "Asturian Axemen", "Pantodapoi", "Phyletichoi Illyrioi", "Ambakaro", "Balearic Light Infantry", "Caetranann", "Gestikapoinann", "Celtic Standard Bearer"],
+    "torc germanic 01": ["Slanganz", "Chatti Clubmen", "Wargoz"],
     "two-hander celtic 01": ["Kluddargos", "Lugian Swordsmen"],
     "two-hander thracian 01": ["Drapanai", "Druhtiz Bastarnisku"],
     "two-hander thracian 02": ["Thraikioi Rhomphaiaphoroi"],
@@ -305,8 +333,56 @@ HEAD = Vector((0, .057, 1.66))
 WEAPONS = ("sword", "curved sword", "axe", "club", "two-hander", "javelin", "spear", "pike", "bow")
 
 
+def bring_in():
+    """Adds the objects of new_pieces.blend to this file, hidden, each on its bone and in its collection."""
+    path = os.path.join(os.path.dirname(bpy.data.filepath), PIECES)
+    if not bpy.data.filepath or not os.path.exists(path) or bpy.context.scene.get("pieces"):
+        return 0
+    arm, base = bpy.data.objects["Armature"], bpy.data.collections["base unit"]
+    with bpy.data.libraries.load(path) as (there, here):
+        here.objects = [n for n in there.objects if n not in bpy.data.objects]
+    for ob in here.objects:
+        home = bpy.data.collections.get(ob["home"])
+        if not home:
+            home = bpy.data.collections.new(ob["home"])
+            base.children.link(home)
+        home.objects.link(ob)
+        bone, inverse = ob["bone"], ob.matrix_parent_inverse.copy()
+        ob.parent, ob.parent_type, ob.parent_bone = arm, "BONE", bone
+        ob.matrix_parent_inverse = inverse
+    bpy.context.view_layer.update()
+    for ob in here.objects:
+        ob.hide_set(True)
+        ob.hide_render = True
+    bpy.context.scene["pieces"] = True
+    return len(here.objects)
+
+
+def auto_smooth(mesh):
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    # points in the same place become one, except where that would make two faces lie on the same points (cards seen from both sides)
+    place = {}
+    for v in bm.verts:
+        place.setdefault(tuple(round(x, 4) for x in v.co), []).append(v)
+    first = {v: vs[0] for vs in place.values() for v in vs}
+    seen, apart = {}, set()
+    for f in bm.faces:
+        key = frozenset(first[v] for v in f.verts)
+        if len(key) < len(f.verts) or key in seen:
+            apart.update(f.verts)
+            apart.update(seen[key].verts if key in seen else ())
+        seen.setdefault(key, f)
+    bmesh.ops.weld_verts(bm, targetmap={v: t for v, t in first.items() if v is not t and v not in apart and t not in apart})
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+    mesh.set_sharp_from_angle(angle=EDGE)
+
+
 def main():
     names = resized = looks = clips = 0
+    brought = bring_in()
     for old, units in UNITS.items():
         ob = bpy.data.objects.get(old)
         if not ob or not ob.get("eb_models"):
@@ -326,15 +402,13 @@ def main():
         ob["kind"], ob["units"] = kind, ", ".join(units)
         ob.name = ob.data.name = name
         names += 1
-    grey = bpy.data.materials.get(MATERIAL)
     for ob in bpy.data.objects:
-        if ob.get("eb_models") and not ob.get("look"):
-            if grey:
-                ob.data.materials.clear()
-                ob.data.materials.append(grey)
-            ob.data.polygons.foreach_set("use_smooth", [True] * len(ob.data.polygons))
-            ob.data.set_sharp_from_angle(angle=EDGE)
-            ob["look"] = "smooth"
+        if ob.type != "MESH" or ob.name in BODIES:
+            continue
+        ob.data.materials.clear()
+        if ob.parent_type == "BONE" and ob.get("look") != "auto smooth":
+            auto_smooth(ob.data)
+            ob["look"] = "auto smooth"
             looks += 1
     for track in bpy.data.objects["Armature"].animation_data.nla_tracks:
         for strip in track.strips:
@@ -345,7 +419,7 @@ def main():
                 strip.action_frame_start = second
                 strip.frame_end = start + (strip.action_frame_end - second) * strip.scale
                 clips += 1
-    print("named", names, "resized", resized, "shaded", looks, "clips without base pose", clips)
+    print("brought in", brought, "named", names, "resized", resized, "shaded", looks, "clips without base pose", clips)
 
 
 work = os.environ.get("ACC_WORK")

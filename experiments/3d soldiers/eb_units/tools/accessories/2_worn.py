@@ -1,4 +1,4 @@
-"""Step 2: scabbards, quivers, shoulder armour and standards, refitted from the EB body to the user's base body and moved out of its skin by fit.py."""
+"""Step 2: scabbards, quivers, shoulder armour, standards, torcs, chest pieces and belt straps, refitted from the EB body to the user's base body and moved out of its skin by fit.py."""
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *;from comp import comps
 import json,re,pickle
@@ -19,9 +19,17 @@ SX=[1.35,1.38,1.38,1.66,1.85,1.93,1.95,1.5,1.46,1.46];YB=[1.,1.,1.28,1.05,1.32,1
 def warp(P):
     z=P[:,2];f=lambda t:np.interp(z,ZE,t)
     return np.stack([P[:,0]*f(SX),np.where(P[:,1]<0,P[:,1]*f(YB),P[:,1]*f(YF)),f(ZB)],1)
+EDGE=.245;SHOULDER=1.33      # where upper-arm guards start
+RING=.35;NECK=np.array([0,.03,1.342])      # width and place of a torc on the base body
 def stiff(P,k=1.3,mid=False):
     """Rigid things (scabbards, quivers): one scale, hung where their top meets the warped body."""
     t=P[P[:,2]>P[:,2].max()-(.12 if not mid else 9)].mean(0,keepdims=True);return (P-t)*k+warp(t)
+def arm(P):
+    """Upper-arm guards: the base body has no arms, so each one hangs from the edge of its shoulder."""
+    Q=warp(P);s=np.sign(P[:,0:1]);near=abs(P[:,0]).min();Q[:,:1]=(P[:,:1]-s*near)*1.3+s*EDGE;Q[:,2]+=SHOULDER-Q[:,2].max();return Q
+def neck(P,F):
+    """Torcs: the whole ring, evenly scaled, lying on the shoulders around the base body's neck."""
+    Q=P[np.unique(F)];lo,hi=Q.min(0),Q.max(0);return (P-(lo+hi)/2)*(RING/(hi-lo)[0])+NECK
 def get(i,j,q=None):
     o=MOD[i].meshes[j];k=MOD[i].w[7][1]/.659;P=np.array(o.p)[:,[0,2,1]]/k;cs=sorted(comps(o),key=len,reverse=True)
     if q is not None: cs=[cs[x] for x in q if x<len(cs)]
@@ -38,21 +46,29 @@ for i,j,q in [(0,4,[0,1]),(41,2,a),(51,4,a),(59,4,a),(61,3,a),(76,5,a),(101,4,[1
 for i in(50,63,69,83,98):
     for j in byname(i,'quiver|bowcase'): w('quiver','quivers','pelvis',i,j,None,'stiff')
 for i,j,q in [(11,4,a),(83,4,a),(12,5,a),(14,6,a),(16,6,a),(20,5,a),(53,5,[2,3,4,5]),(62,5,a),(79,4,a),(88,6,a),(94,6,a),(101,5,[2]),(106,5,a),(108,5,a),(111,4,a),(113,5,a),(118,6,[1,2]),(125,4,[5]),(126,5,a),(127,3,a),(131,7,[5]),(132,4,a),(135,5,a),(137,4,a),(138,3,a)]: w('shoulder armour','shoulder armour','torso',i,j,q)
+# pieces that sit inside other meshes of the mod (loose parts of a body, a torc, a cape); a near-copy of one listed above is dropped, so its name does not change
+FIRST={cat:len(L) for cat,L in WORN.items()}
+for i,j,q in [(15,3,[1]),(21,3,[3]),(31,2,[1]),(38,7,a),(56,4,a),(81,3,a),(85,3,a),(86,3,a),(91,3,a),(92,4,a),(93,6,a),(97,3,a),(119,3,a),(128,4,[1,2]),(133,6,a),(139,4,a)]: w('shoulder armour','shoulder armour','torso',i,j,q)
+for i,j,q in [(95,4,a)]: w('shoulder armour','shoulder armour','torso',i,j,q,'arm')
+for i,j,q in [(1,1,a),(12,4,a),(15,3,[0,2,3]),(16,0,a),(17,8,a),(18,3,a),(19,0,a),(20,4,a),(21,3,[0,1,2]),(25,6,a),(28,4,a),(31,2,[0,2,3]),(32,5,a),(33,4,a),(34,12,a),(37,5,[1,7,8]),(38,0,a),(43,4,a),(70,3,a),(72,3,a),(73,3,a),(76,3,a),(77,0,[0,1,2]),(90,2,a),(104,4,a),(105,4,a),(109,4,a),(120,6,a)]: w('torc','torcs','torso',i,j,q,'neck')
+for i,j,q in [(3,6,[0,1]),(40,4,a),(44,4,a),(68,4,a),(109,7,[3,10])]: w('chest piece','chest pieces','torso',i,j,q)
+for i,j,q in [(106,7,a),(113,7,a),(127,5,a),(128,5,a),(132,7,a),(133,9,a)]: w('belt strap','belt straps','pelvis',i,j,q)
 # drop near-copies, then map
 for cat,L in WORN.items():
     kept=[]
-    for t in L:
-        coll,bone,i,P,F,uv,mode=t;Q=P[np.unique(F)];d=np.ptp(Q,0);dup=None
+    for n,t in enumerate(L):
+        coll,bone,i,P,F,uv,mode=t;later=n>=FIRST.get(cat,0);Q=P[np.unique(F)];d=np.ptp(Q,0);dup=None
         for g in kept:
-            if len(g[1])==len(F) and np.all(abs(g[2]-d)<.02) and np.abs(g[3]-Q.mean(0)).max()<.03: dup=g;break
-        if dup: dup[4].append(i)
-        else: kept.append([t,F,d,Q.mean(0),[i]])
-    for (coll,bone,i,P,F,uv,mode),_,_,_,src in kept:
-        Q=stiff(P[np.unique(F)],mid=bone=='torso') if mode=='stiff' else warp(P)
+            if len(g[1])==len(F) and (mode=='neck' or np.all(abs(g[2]-d)<.02) and np.abs(g[3]-Q.mean(0)).max()<.03): dup=g;break
+        if dup:
+            if dup[5]==later: dup[4].append(i)
+        else: kept.append([t,F,d,Q.mean(0),[i],later])
+    for (coll,bone,i,P,F,uv,mode),_,_,_,src,later in kept:
+        Q=stiff(P[np.unique(F)],mid=bone=='torso') if mode=='stiff' else neck(P,F) if mode=='neck' else arm(P) if mode=='arm' else warp(P)
         if mode=='stiff':
             full=np.zeros_like(P);full[np.unique(F)]=Q;Q=full
-        add(cat,coll,bone,Q,F,uv,i,src);OUT[-1]['mode']=mode
+        add(cat,coll,bone,Q,F,uv,i,src);OUT[-1]['mode']=mode;OUT[-1]['later']=later or cat not in FIRST
 if __name__=='__main__':
     print(len(OUT),collections.Counter(o['cat'] for o in OUT))
-    for o in OUT:o['cult']=[c for c,_ in collections.Counter(cult(x) or 'other' for x in o['src']).most_common()]
+    for o in OUT:o['cult']=[c for c,_ in collections.Counter(cult(x) or FS[x][2:].split('_')[0] for x in o['src']).most_common()]
     pickle.dump(OUT,open(os.environ['ACC_WORK']+'/out.pkl','wb'))

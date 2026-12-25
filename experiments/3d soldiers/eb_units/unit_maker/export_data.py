@@ -7,9 +7,10 @@ Usage: export_data.py units.blend     (Python with bpy)
 2. Objects: every mesh attached to a bone, its points in the rest pose, so object = bone pose x inverse rest x points.
 3. Clips: per track, every bone's turn and the pelvis' move, sampled 20 times a second (the clips' own rate),
    without the base pose that the mod's files have as first key.
-4. Colours: one per triangle, from the file's own materials.
+4. Colours: one per triangle, from the file's own materials; Blender's standard light grey where there is none.
+5. Normals: Blender's own, for every triangle corner (the body gets the same auto smooth as the objects: edges over 30 degrees stay sharp).
 """
-import base64, json, os, struct, sys, zlib
+import base64, json, math, os, sys, zlib
 import bpy
 import numpy as np
 from mathutils import Matrix
@@ -22,7 +23,8 @@ OWN_KIND = {"SWORD": "sword", "kopis": "curved sword", "axe": "axe", "club": "cl
             "square bended shield": "curved shield", "small square shield.001": "flat shield", "hoplite shield": "round shield",
             "SMALL ELBOW SHIELD": "small shield", "shield with javelins": "shield with javelins", "ShoulderPads": "shoulder armour",
             "SMURF HELMET": "helmet"}
-SLOT = {"scabbard": "scabbard", "quiver": "quiver", "shoulder armour": "shoulders", "helmet": "helmet"}
+SLOT = {"scabbard": "scabbard", "quiver": "quiver", "shoulder armour": "shoulders", "helmet": "helmet", "torc": "neck", "chest piece": "chest",
+        "pteryges": "pteryges", "belt strap": "belt"}
 TYPE_COLLECTION = {"javelinsman": "javelinman"}
 
 pack = lambda a, t: base64.b64encode(zlib.compress(np.asarray(a, t).tobytes(), 9)).decode()
@@ -54,10 +56,16 @@ def colour(ob, slot):
     return palette.index(c)
 
 
-def triangles(ob):
+def triangles(ob, place):
     ob.data.calc_loop_triangles()
-    t = ob.data.loop_triangles
-    return {"faces": [i for x in t for i in x.vertices], "colours": [colour(ob, x.material_index) for x in t]}
+    t, turn = ob.data.loop_triangles, place.to_3x3().inverted().transposed()
+    normals = [round(v * 127) for x in t for i in x.loops for v in (turn @ ob.data.corner_normals[i].vector).normalized()]
+    return {"faces": [i for x in t for i in x.vertices], "colours": [colour(ob, x.material_index) for x in t],
+            "normals": base64.b64encode(np.array(normals, np.int8).tobytes()).decode()}
+
+
+body.data.polygons.foreach_set("use_smooth", [True] * len(body.data.polygons))
+body.data.set_sharp_from_angle(angle=math.radians(30))
 
 
 weights = []
@@ -68,7 +76,7 @@ for v in body.data.vertices:
     weights += [[g[0][1], g[1][1], round(g[0][0] / total, 4)]]
 data = {"rate": RATE, "types": types,
         "bones": [{"name": b.name, "parent": index[b.parent.name] if b.parent else -1, "rest": [round(x, 6) for r in b.matrix_local for x in r]} for b in bones],
-        "body": {"points": [round(x, 4) for v in body.data.vertices for x in body.matrix_world @ v.co], **triangles(body), "weights": weights},
+        "body": {"points": [round(x, 4) for v in body.data.vertices for x in body.matrix_world @ v.co], **triangles(body, body.matrix_world), "weights": weights},
         "objects": [], "clips": {}}
 
 for ob in bpy.data.objects:
@@ -85,7 +93,7 @@ for ob in bpy.data.objects:
     home = TYPE_COLLECTION.get(home, home)
     data["objects"].append({"name": ob.name, "kind": kind, "slot": slot, "bone": index[ob.parent_bone], "type": home if home in types else None,
                             "own": "eb_models" not in ob, "cultures": ob["cultures"].split(", ") if "cultures" in ob else [], "units": ob.get("units", ""),
-                            "points": [round(x, 4) for v in ob.data.vertices for x in rest @ v.co], **triangles(ob)})
+                            "points": [round(x, 4) for v in ob.data.vertices for x in rest @ v.co], **triangles(ob, rest)})
 
 step = sc.render.fps / RATE
 turns, moves = [], []
