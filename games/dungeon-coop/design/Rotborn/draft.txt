@@ -4,7 +4,7 @@ hero H: life 23, alert 7
     card: Crimson Sentry (stormbound)
     for: rots the enemy for H.C
     as one: in one move the blow lands, the wound festers and the arm grows heavy
-  B: 12 > foe 1234: burn 2 2
+  B: 12 > foe 1234: burn 2 3
     from: dd2 Occultist / Malediction (Aspirant)
     card: Copperskin Ranger (stormbound)
     for: rots several for H.C
