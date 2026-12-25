@@ -711,3 +711,9 @@ br Ghoul Painweaver / Baying 1>e1234: makes the target frantic: attacking may th
 br Ghoul Painweaver / Scamper Off 1234>self: runs away out of the fight
 br Ghoul Painweaver / Flat Tire ?>?: ?
 
+$ show 'br:Troglodyte Hunting Pack'
+br Troglodyte Hunting Pack character: two pack troglodytes that swarmed into one body; uses the abilities of both (Piker, Breaker, Saddleback, Killerbite, Nestwatcher) | life 46-53; speed 11-13; dodge 5-8; armour 0 (25% with a Killerbite); 2 turns a round
+br Troglodyte Hunting Pack / Stick 'em 1234>e1234: weakens the target in some way; with a Piker in the pack
+br Troglodyte Hunting Pack / Bash 'em 123>e12: stuns (loses its next turn); with a Breaker in the pack
+br Troglodyte Hunting Pack / Whack 4>e12: hit; moves the user forward 1; with a Breaker in the pack
+
