@@ -704,3 +704,9 @@ br Kvarotz Apihr / Polish 1234>a1234: costs no turn; heals; turns a Nerazz Mekhr
 br Kvarotz Apihr / Extended Strike 34>e123: hit; moves the user forward 1
 br Kvarotz Apihr / Fumigation 1234>e1234: frightens
 
+$ show 'br:Kvarotz Mekhrub'
+br Kvarotz Mekhrub character: sword guard of the dark; hits make heroes take more stress | life 35; speed 5; dodge 3; armour 25%
+br Kvarotz Mekhrub / Necrotic Hack 123>e123: hit; the target takes more stress | damage 8-16; hit chance 95%; crit 6%; stress received +10% (+20% for a religious hero)
+br Kvarotz Mekhrub / Clumsy Hack 4>e12: hit; moves the user forward 1 | damage 4-8; hit chance 63%; crit 0%
+br Kvarotz Mekhrub / Eternal Vigil 123>e1234: the target avoids hits less and acts later; only in the preparation round | hit chance 105%; dodge of the target -7; speed -2
+
