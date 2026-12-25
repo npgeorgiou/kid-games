@@ -1090,3 +1090,9 @@ br Man-at-Arms / Bolster 1234>a1234*: the whole party dodges more and takes less
 br Man-at-Arms / Riposte 1234>e1234: the hit back: weaker hit | damage -33%; accuracy 85; crit +6%
 br Man-at-Arms / Critical bonus passive: after a critical hit the user takes less stress | -33% stress received
 
+$ show br:Pliskin
+br Pliskin character: cobra: slides to a random rank first, then blights (higher levels: Greater Pliskin, Terrible Pliskin) | life 26; speed 12; dodge 12; armour 5%
+br Pliskin / Lurk 1234>self: mixes up their ranks; moves the user to a random rank; the user crits and blights more surely; only in the preparation round | shuffle 300%; blight chance +20%; crit +5% for 4 rounds
+br Pliskin / Venomous Gleek 34>e1234: hit; blights | damage 2-4; hit chance 92.5%; crit 2%; blight 4, chance 100%
+br Pliskin / Infuse 12>e12: hit; blights | damage 6-10; hit chance 92.5%; crit 6%; blight 5, chance 100%
+
