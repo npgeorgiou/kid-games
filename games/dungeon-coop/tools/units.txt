@@ -173,20 +173,30 @@ enemy Prince of the Rus: Frostborn, prince, life 11, alert 6
 
 hero Master builder: Devourers, life 24, alert 12
   Heaviest Stone: 2 > foe 1234: hit 8, me pay 3
-  Dust in the Eyes: 12 > foe 1234: hit 3, weak 2 2, me pay 1
-  Second Wind: 12 > me: cure, heal 8, strong 3 2
-enemy Lamia: Devourers, devourer, life 12, alert 6
-  Swallow: 1234 > foe 12: hit 2 drain 2, me cure
-enemy Akko: Devourers, thorny, life 12, alert 10
-  Prickly Sack: 123 > me: answer 3 2, pay 1
-  Long Nails: 12 > foe 12: hit 2, soft 1 2
-enemy Empousa: Devourers, leaper, life 12, alert 9
-  Bronze Leg: 12 > foe 12: hit 6, me back 2, me pay 1
-enemy Gello: Devourers, giver, life 12, alert 8
-  Dark Gift: 1234 > friend 1234: regen 3 2, me pay 1
-  Scratch: 123 > foe 12: hit 4
-enemy Mormo: Devourers, burster, life 16, alert 4
-  Scream: 123 > foes: pierce 3, me pay 2
+  Dust in the Eyes: 12 > foe 1234: hit 3, weak 2 2
+  Second Wind: 12 > me: heal 6, next 4
+enemy Empousa: Devourers, leaper, life 11, alert 9
+  Out of the Dark: 34 > foe 12: hit 2, burn 1 2, me forward 2
+  Bronze Leg: 12 > foe 12: hit 3
+  Back into the Dark: 12 > me: back 2, next 9
+enemy Lamia: Devourers, eater, life 14, alert 6
+  Swallow: 12 > foe 12: burst, hit 2, me heal 4
+  Drag Closer: 1234 > foe 2: hit 3, pull 1
+enemy Akko: Devourers, guard, life 14, alert 10
+  Prickly Sack: 12 > friend 1234: guard 2, me answer 2 2
+  Long Nails: 12 > foe 12: hit 3 burning 5
+  Stumble Forward: 34 > foe 12: hit 2, me forward 1
+enemy Gello: Devourers, helper, life 14, alert 8
+  Dark Gift: 1234 > friend 1234: heal 5, me pay 1
+  Scratch and Slip Away: 12 > foe 12: hit 3, me back 1
+enemy Mormo: Devourers, screamer, life 14, alert 11
+  Scream: 1234 > foes: soft 1 2, late 1
+  Spit: 34 > foe 12: hit 2, burn 1 3
+group Devourers: Akko, Empousa, Empousa, Mormo
+group Devourers: Lamia, Empousa, Empousa, Empousa
+group Devourers: Akko, Akko, Mormo, Gello
+group Devourers: Lamia, Lamia, Mormo, Empousa
+group Devourers: Akko, Lamia, Gello, Mormo
 
 hero Symeon: Growers, life 27, alert 3
   Long Prayer: 12 > me: cure, regen 5 3, strong 4 3
