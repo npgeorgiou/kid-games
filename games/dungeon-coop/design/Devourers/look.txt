@@ -1069,3 +1069,12 @@ br Cactonid Verterephile / Psychotropic Spray 1234>e1234: hit; frightens; makes 
 br Cactonid Verterephile / Slobber 1234>e1234: hit; frightens; may give a disease | damage 3-5; hit chance 95%; crit 8%; stress +11; disease 16%
 br Cactonid Verterephile / Firm Grasp 1234>e34: hit; pulls the target forward 2 | damage 5-10; hit chance 90%; crit 5%; pull 2, chance 100%; cooldown 1
 
+$ show 'br:Levantine Sarcophagus'
+br Levantine Sarcophagus character: frightens from the back and hurts itself doing it; rises again once with 42 life, clearing the bodies | life 84; speed 16; dodge 28; armour 0 (highest level only)
+br Levantine Sarcophagus / Dune of the Dead 234>e1234: hit; frightens, the target misses more, hurts the user | damage 9-17; hit chance 110%; crit 10%; stress +12; hit chance of the target -15; hurts itself 7
+br Levantine Sarcophagus / Cursebearer 34>e1234: frightens again every round (horror); the targets gain less calm from others; hurts the user | hit chance 110%; horror 6; stress heal received -33%; hurts itself 7
+br Levantine Sarcophagus / Crypt Creeper 1>e12: hit; moves the user back 1; only when pulled to rank 1 | damage 7-15; hit chance 102.5%; crit 10%
+br Levantine Sarcophagus / Abominable Undeath 1234>e1234: strong hit; frightens; stuns (loses its next turn); heals the user; only after it has come back | damage 15-32; hit chance 115%; crit 15%; stun 150%; stress +20; heals itself 30%
+br Levantine Sarcophagus / Give to the Levantine 34>a1234: heals; strengthens the user or a friend; a friend becomes stronger; harms the user or a friend
+br Levantine Sarcophagus / Rises again passive: at its first death it comes back, clears the bodies and then only uses Abominable Undeath until it dies | life 42
+
