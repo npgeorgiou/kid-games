@@ -62,7 +62,7 @@ Heroes and enemies come into the game only through a process that cannot be skip
 
 ## Open
 
-- The owner finds the twelve families a collection of disparate effects, with steps that serve nothing (Gello, Malaperdas) and too many marks. Cause: each ability came from another real monster, and the rule that no two abilities of the game may be alike added extras. Proposed to him: one whole real monster group for each family, whole monsters with all their abilities, example the ogres from the Swine of Darkest Dungeon 2; waits for his yes.
+- The owner finds the twelve families and the heroes a collection of disparate effects: steps that serve nothing (Gello, Malaperdas), too many marks. He agreed to the new rules in `unit-design.md`.
 - The long road hardly gets harder now that dangers are gone.
 - The simulated players of `tools/campaign.js` heal to the full before the last blow, so their long fights say little about people; real standoffs come with Symeon, the Veil bearer or the Master builder against the Hospitallers, Stoicheia and Paulicians.
 - Lamia's brood holds the first beacon and the Saracens the eighth, because the Saracens beat the first heroes too often (`node tools/campaign.js`): the owner says if it stays.
@@ -73,6 +73,8 @@ Heroes and enemies come into the game only through a process that cannot be skip
 
 ## Task list
 
+- Change `tools/design.py` and its tests to the new rules of `unit-design.md`.
+- Then all 12 families and all 12 heroes anew by them, in one go, Lamia's brood as in the example there.
 - The list of old families (`tools/old.txt`, OLD in `tools/design.py`) is used by nobody any more: take it out.
 - Items anew: simple ones as in Darkest Dungeon (life, defence, speed, damage, critical, burning, stun), strong ones with a price; critical and stun need new item numbers in `tools/fight.c`.
 - What the owner changes in the review.
