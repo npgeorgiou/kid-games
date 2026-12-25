@@ -445,3 +445,16 @@ dd Thing from the Stars / Weakening Shard 1234>e1234: Weak hit, frightens the ta
 dd Thing from the Stars / Transfixing Shard 1234>e1234: Weak hit, frightens the target, makes the target act later and hit weaker | damage 1; aim 97.5; critical 6%; fear 11; weakening 115% -4 speed, -25% damage 4 rounds
 dd Thing from the Stars / Growing armour passive: From the second round on grows stronger each round for the whole battle and takes far smaller hits | armour +80%
 
+$ show br:Judicator
+br Judicator character: puts expiate or amberblight on enemies, then uses it for harder hits, pushes and stuns; guards friends | life 60; speed 4; damage 10-20; dodge 5; crit 3%; armour 0; stun resist 40%; move resist 30%; blight resist 30%; bleed resist 30%; disease resist 20%; debuff resist 60%; death blow resist 87%; trap 10%; moves 1 forward, 1 back
+br Judicator / Dual Convocation 234>e12: hit; more on expiated and on amberblighted targets | accuracy 85; crit +3%; +25% damage each
+br Judicator / Indictment Brand 234>e1234: no damage: judges the target (expiate); pushes it back 2 if amberblighted | accuracy 95; push 2 (110% base)
+br Judicator / Ambernail 12>e12: weaker hit that puts amberblight on; after the first round pushes the target back 2 | damage -50%; accuracy 85; crit +1%; push 2 (100% base)
+br Judicator / Crucify 123>e123: weaker hit and bleed; more on expiated targets | damage -40%; accuracy 85; crit +5%; bleed 4 a turn 3 turns (100% base); vs expiated +50% damage
+br Judicator / Fury of the Ancients 23>e234: weaker hit; stuns for 2 turns if the target is amberblighted | damage -33%; accuracy 90; stun 110% base; cooldown 2
+br Judicator / Calcified Condemnation 1234>self: marks the user, who hits back when hit, has more armour and is hit critically less often | 2 rounds; +15% armour; -3% crits received
+br Judicator / Glassworks 1234>a1234: guards a friend (takes its hits); a pagan friend hits harder, a religious one gets more from heals | 3 rounds; pagan +8% damage, +4% crit; religious +15% healing and stress healing received
+br Judicator / Riposte 1234>e1234: the hit back: weak hit, target hits softer and takes more damage | damage -60%; accuracy 75; crit +6%; -10% damage, +10% damage taken 1 round (100% base)
+br Judicator / Critical bonus passive: after a critical hit the user has more armour if not pagan, hits harder if not religious | +15% armour; +15% damage
+br Judicator / Expiate mastery passive: takes less damage from expiated enemies, has more armour while expiated | -20% damage taken; +20% armour
+
