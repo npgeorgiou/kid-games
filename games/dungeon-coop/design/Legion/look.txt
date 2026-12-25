@@ -898,3 +898,16 @@ br Levantine Grunt / Solid Advance 34>self: moves the user forward 2; makes hits
 br Levantine Grunt / Sworn Duty 12>a1234: guards a friend (takes its hits); the user takes smaller hits; in the preparation round | armour +20%
 br Levantine Grunt / Regroup! ?>?: ?
 
+$ show br:Thrall
+br Thrall character: huge slow front fighter: heavy hits, bleed, stuns, throws ranks about; gets stress when hurt and goes wild at 100 stress | life 74; speed 0; damage 14-28; dodge 0; crit 0%; armour 0; stun resist 50%; move resist 60%; blight resist 40%; bleed resist 30%; disease resist 40%; debuff resist 40%; death blow resist 87%; trap 10%; moves 1 forward, 0 back; one per party
+br Thrall / Maim 12>e12: hit and bleed, pushes the target back 1 | accuracy 75; bleed 2 a round (100% base); push 1 (90% base)
+br Thrall / Gore 1>e1: strong hit, bleed and stun (loses its next turn); user is easier to stun | damage +20%; accuracy 75; crit +5%; bleed 6 a round (100% base); stun 110% base; self -30% stun resist
+br Thrall / Indomitable 1234>self: user heals, calms down and loses weakenings | heals 5% of life; heals 4 stress
+br Thrall / Menace 1>e1234*: on all in the ranks: no damage: lowers dodge; marks the user, who hits back when hit | accuracy 100; -4 dodge (100% base); self mark 2 rounds; hit back +5 accuracy, +1% crit
+br Thrall / Savagery 1234>self: user hits harder up close, surer against healthy targets; dodges less, takes more stress | once per battle; melee +25% damage; +8 accuracy vs targets above 80% life; -10 dodge; +15% stress received
+br Thrall / Devastate 12>e12: weaker hit that stuns (loses its next turn); target takes more damage | damage -50%; accuracy 85; crit +2%; stun 100% base; +15% damage taken
+br Thrall / Tremors 1234>e1234: weak hit on a random enemy, throws it into another rank; after the first round also stuns | damage -75%; accuracy 90; crit -4%; shuffle 110% base; stun 110% base
+br Thrall / Riposte 1234>e1234: the hit back: weak hit | damage -60%; accuracy 75; crit +4%
+br Thrall / Critical bonus passive: after a critical hit the user hits harder | +20% damage
+br Thrall / Pain passive: every damage in battle also gives the user stress | +3 stress
+
