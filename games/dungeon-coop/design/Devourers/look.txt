@@ -622,3 +622,66 @@ step_forward + blight: 8
   dd2 Supplicant / Hematesis 1234>e123: hit blight fear mark step_forward ally_condition
   dd2 Mother's Spitter / Spit 1234>e1234: hit strong_hit blight blind step_forward
 
+$ find step_back hit --kind ability --side enemy --more
+step_back + hit: 91, 60 shown
+  br Levantine Pursuer / Slice 12>e12: hit step_back
+  dd Baron / Necessary Discipline 1234>e234: hit pull step_back bleed fear
+  dd2 Arbalist / Hip Shot 1>e12: hit step_back
+  ir Crossbowman / Ability 2 12>e1234*: hit many step_back
+  br Levantine Sarcophagus / Crypt Creeper 1>e12: hit step_back rank_condition
+  dd Bone Arbalest / Bayonet Jab 12>e12: hit step_back
+  dd2 Bullseye Barrett / Hip Shot 1>e12: hit step_back
+  ir Doomsayer / The End is Near 1234>e1234*: hit many windup stance block step_back
+  br Levantine Sniper / Cursory Retreat 12>e12: hit step_back rank_condition
+  dd Bone Bearer / Defend the Icon 12>e12: hit strong_hit step_back
+  dd2 Rabid Gnasher / Fetch 34>e34: hit pull step_back disease
+  ir Geomancer / Ability 3 123>e1234: hit break_defence step_back
+  br Levantine Thaumaturge / Hermetic Laceration 12>e123: hit many step_back
+  dd Brigand Fusilier / Rushed Shot 1>e123: hit step_back
+  dd2 Cherub / Brisk Bedevilment 12>e12: hit step_back
+  ir Guard / Defensive Stance 123>e1234: hit stance step_back rank_condition trap
+  br Troglodyte Cultivator / Spiny Lash 12>e123: hit push step_back
+  dd Brigand Hunter / Rushed Shot 1>e123: hit strong_hit step_back
+  dd2 Herald / Disharmony 12>e12: hit step_back
+  ir Hammerer / Ability 1 12>e12: hit push step_back
+  br Troglodyte Killerbite / Butcher 'em 12>e12: hit uses_mark bleed step_back
+  dd Chevalier / Subterranean Skewer 1234>e1234: hit step_back bleed vulnerable
+  dd2 Cardinal / The Yawning Void 1234>e1234*: hit many shuffle fear step_back cooldown
+  ir Keymaster / Ability 1 1234>e1234*: hit many step_back
+  br Troglodyte Pterotillus / Skybound Swipe 12>e12: hit step_back
+  dd Esquire / Rib Cracker 12>e12: hit push step_back later
+  dd2 Librarian / Burnout 1>e12*: hit many burn step_back dodge rank_condition
+  ir Mad Mage / Ability 1 234>e12: hit many step_back
+  br Troglodyte Saddleback / Slap 'em 1234>e12: hit step_back rank_condition
+  dd Esquire / Piercing Foreleg 34>e1234*: hit strong_hit many step_back bleed
+  dd2 Fish Monger / Fish Guts 1>e12: hit step_back
+  ir Mad Mage / Ability 2 12>e1234: hit push blind step_back
+  br Troglodyte Slinger / Sickening Spew 12>e12: hit blight step_back
+  dd Fungal Artillery / Escape Cloud 12>e12*: hit many step_back blight
+  dd2 Dinner Cart / Excoriate 1>e12: hit strong_hit bleed step_back
+  ir Rogue / Ability 1 23>self: stance dodge hit riposte ally_condition step_back
+  br Wildlander Bombard / Ballistic Thunder 12>e12*: hit many step_back
+  dd Necromancer / The Flesh Is Willing 1234>e12*: hit many step_back summon
+  dd2 Dinner Cart / Regurgitate 1234>e12*: hit many fear step_back body
+  ir Taskmaster / Ability 2 12>e123: hit many step_back
+  br Wildlander Corvid / Sidewind 12>e12: hit step_back dodge limited_uses
+  dd Necromancer / The Clawing Dead 1234>e34*: hit many step_back summon
+  dd2 Maid / Backsplash 12>e12: hit step_back
+  ir Treasurer / Ability 1 1234>e1234: hit step_back
+  br Wildlander Harrier / Deft Retreat 12>e12: hit step_back
+  dd Pelagic Shaman / Stress Wave 234>e1234: hit step_back fear
+  dd2 Harvest Child / Maws of Life 1>e12*: hit strong_hit many bleed step_back rank_condition
+  ir Inventor / Ability 1 1234>e1234*: hit many stun step_back
+  br Wildlander Painwarden / Sickle Retreat 12>e12: hit step_back
+  dd Polyp / Violent Hack 1>e1234: hit step_back
+  dd2 Swine Skiver / Goring Flight 12>e12: hit step_back
+  ir Standard Bearer / Attack ?>e?: hit step_back
+  br Wildlander Ripperkin / Tenderize 1>e12: hit push step_back sooner cooldown ally_condition
+  dd Shambler / Undulating Withdrawal 1234>e1234*: hit many step_back blight summon
+  dd2 Fulgore / Goring Flight 12>e12: hit step_back
+  br Warhawk Matron / Talon of the Warhawk 1>e1234*: hit many ignore_defence shuffle step_back rank_condition
+  dd Wilbur / Squeal 1>e1234*: hit many step_back stun ally_condition
+  dd2 Widow / Don't Look! 1>e12: hit blind step_back
+  br Cactonid Hominid Duplicant / Back Lash 12>e12: hit step_back
+  dd Swine Skiver / Goring Flight 12>e12: hit step_back
+
