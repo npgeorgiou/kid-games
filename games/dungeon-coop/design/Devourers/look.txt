@@ -690,3 +690,47 @@ blight + heal: 2
   dd2 Grave Robber / Absinthe (Venomdrop) 1234>self: heal cure resist blight hurt_condition limited_uses
   dd2 Flagellant / Sepsis (Exanimate) 12>e123: strong_hit blight heal hurt_condition limited_uses
 
+$ find pull hit --kind ability --side enemy --more
+pull + hit: 41
+  br Levantine Sniper / Chained Impact 34>e34: hit pull cooldown
+  dd Ascended Witch / Fate's Pull 1234>e34: hit pull fear
+  dd2 Rabid Gnasher / Fetch 34>e34: hit pull step_back disease
+  ir Rogue / Ability 3 12>e23: hit pull
+  wa Dog / Takedown 123>e234: hit stun pull ignore_defence
+  br Wurm Tongue / It Hungers 1>e34: hit pull
+  dd Baron / Necessary Discipline 1234>e234: hit pull step_back bleed fear
+  dd2 Exemplar / Prelude 1234>e1234: hit strong_hit pull blight mark
+  ir Wurm / Drag ?>e?: hit pull blind weaken
+  wa Dog Handler / Takedown 123>e234: hit stun pull ignore_defence
+  br Wildlander Corvid / Outreach 34>e34: hit pull
+  dd Crocodilian / Teeth Rake 123>e234: hit pull bleed fear
+  dd2 Exemplar (Kingdoms) / Prelude 1234>e1234: hit strong_hit pull blight mark
+  ir Viking / Hook ?>e?: hit pull
+  br Wildlander Raptor / Iron Grasp 23>e34: hit uses_mark pull
+  dd Cultist Acolyte / Eldritch Pull 234>e34: hit pull
+  dd2 Whipper / Whip Trip 1234>e234: hit pull hold
+  br Cactonid Verterephile / Firm Grasp 1234>e34: hit pull cooldown
+  dd Flesh Hound / Fetch 123>e1234: hit pull stun
+  dd2 Whipper (Ignited) / Whip Trip 1234>e234: hit burn pull hold
+  br Cactonid Alraune / Welcoming Embrace 123>e234: hit pull vulnerable later
+  dd Gatekeeper / Enraging Slight 1234>e1234: hit pull mark fear
+  dd2 Masterful Kinred / Ligature 34>e34: hit burn pull hold
+  br Kvarotz Gagahl / Necrotic Palm 34>e34: hit pull
+  dd Manservant / Enraging Slight 1234>e1234: hit pull mark fear
+  dd2 Bosun / Spearfishing 34>e34: hit pull
+  br Horned Toad / Septic Scourge 123>e34: hit pull weaken disease
+  dd2 The Hull Keeper / Spearfishing 34>e34: hit pull
+  br Charmed Bounty Hunter / Glass Grasp 1234>e34: hit pull
+  dd2 Butcher / Meat Hook 23>e34: hit pull vulnerable
+  dd2 Tohno the Carver / Boning Hook 23>e34: hit pull vulnerable drain fear
+  dd2 Livestock / Beast of Burden 12>e34: hit pull cooldown
+  dd2 Black Phillip / Beast of Burden 12>e34: hit pull cooldown
+  dd2 Lady / Mother's Embrace 234>e23*: hit many pull
+  dd2 Fetid Meat / Tempting Aroma 1234>e34*: hit many blind pull
+  dd2 Putrid Meat / Mouthwatering Aroma 1234>e12*: hit many vulnerable pull
+  dd2 Swine Skulker / Ragged Hook 3>e34: hit pull fear disease
+  dd2 Widow / Desperate Grab 23>e234: hit stun pull
+  dd2 Meat Hook / Butchery 4>e34: hit strong_hit pull hold strengthen
+  dd2 Mother's Familiar / Web 1234>e1234: hit pull later mark ignore_defence cooldown
+  dd2 Mother of Threads / Ariadne's Thread 1234>e1234: hit strong_hit many fear pull later stance
+
