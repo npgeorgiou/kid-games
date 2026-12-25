@@ -79,7 +79,7 @@ def picture(ob):
         return {}
     plug = image.inputs["Vector"].links[0].from_node if image.inputs["Vector"].is_linked else None
     uv = ob.data.uv_layers[plug.uv_map if plug and plug.type == "UVMAP" and plug.uv_map else ob.data.uv_layers.active.name].data
-    pic = cv2.resize(cv2.imread(bpy.path.abspath(image.image.filepath)), (1024, 1024), interpolation=cv2.INTER_AREA)
+    pic = cv2.imread(bpy.path.abspath(image.image.filepath))
     return {"uv": [round(x, 4) for t in ob.data.loop_triangles for i in t.loops for x in uv[i].uv],
             "picture": "data:image/jpeg;base64," + base64.b64encode(cv2.imencode(".jpg", pic, [cv2.IMWRITE_JPEG_QUALITY, 90])[1]).decode()}
 

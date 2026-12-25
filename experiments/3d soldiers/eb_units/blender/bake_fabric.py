@@ -2,10 +2,11 @@
 Seam-free fabric by texture baking:
 1. BASE BODY.001 gets a "Fabric" UV layer (smart projection), kept when it is already there.
 2. The tileable fabric is projected in 3D on the body at rest (box projection) and baked into those UVs, so both sides of every
-   UV seam take the colour of the same 3D point; its brightness is scaled so its average equals the "skin" material's colour.
+   UV seam take the colour of the same 3D point; its brightness is scaled so its average is LIGHTER times the "skin" material's colour.
 3. The body's material "fabric" shows the baked picture."""
 import sys, bpy, numpy as np
-TILE_M = 0.50          # fabric tile size on the body, metres
+TILE_M = 1.50          # fabric tile size on the body, metres (threads about 3 px wide in the unit maker)
+LIGHTER = 1.6          # average brightness against the "skin" material
 RES = 2048
 args = sys.argv[sys.argv.index("--") + 1:]
 bpy.ops.wm.open_mainfile(filepath=args[0])
@@ -23,7 +24,7 @@ for old in (bpy.data.materials.get("fabric"), bpy.data.images.get("fabric_body")
 tile = bpy.data.images.load(args[1])
 px = np.empty(len(tile.pixels), np.float32); tile.pixels.foreach_get(px)          # linear values
 skin = next(n for n in bpy.data.materials["skin"].node_tree.nodes if n.type.startswith("BSDF")).inputs[0].default_value
-strength = float(np.mean(skin[:3]) / px.reshape(-1, 4)[:, :3].mean())
+strength = float(LIGHTER * np.mean(skin[:3]) / px.reshape(-1, 4)[:, :3].mean())
 baked = bpy.data.images.new("fabric_body", RES, RES, alpha=False)
 mat = bpy.data.materials.new("fabric"); N, L = mat.node_tree.nodes, mat.node_tree.links
 for n in list(N): N.remove(n)
