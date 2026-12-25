@@ -1,66 +1,99 @@
 # Reedstalkers: Maximou and the enemies
 
-Heroes win 72.7% against this family, 87.7% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
+Heroes win 65.5% against this family, 77.3% when its enemies do not work together. Ranks: heroes left, enemies right, fronts at the bar.
 
-## Maximou: hero, life 18, alert 13
+## Maximou: hero, life 19, alert 13
 
-Any friend, any enemies: wins 78.2%.
+Any friend, any enemies: wins 90.1%.
 
-- **Strike and Away** `** | **__` One enemy: 3 damage; self: steps back 1 place, the next hit does nothing. Without it: 29.1%.
-  - Made of: Duelist / Touché (Darkest Dungeon), 1234 > enemy:12: Defending stance: hits, moves the user back 1; the user dodges the next attack much more easily
+- **Sword Stroke** `** | **__` One enemy: 5 damage. Without it: 61.6%.
+  - Made of: Fusilier / Mighty Blast (Vambrace Cold Soul), 1234 > enemy:12: very strong hit on a near rank; not changed by combat stat; more against tek enemies
+  - Card: Flame Burst (faeria)
+  - For: strikes with what Maximou, Gone in the Reeds has prepared
+- **Ride Them Down** `*_ | ***_` All in reach: 3 damage; self: steps forward 1 place. Without it: 72.1%.
+  - Made of: Wildlander Powderclaw / Force of Nature (Black Reliquary), 3 > enemy:123: hits all in these ranks; moves the user forward 2
   - Card: Garudan, Heart of the Mountain (faeria)
-- **Javelins** `*_ | _**_` All in reach: 4 damage through any shield. Without it: 58.0%.
-  - Made of: Grave Robber / Flashing Daggers (Darkest Dungeon 2), 234 > enemy:23: hits all in ranks 2 and 3. Better: ignores dodge when the user is hidden. Left out, hide: it does not hide her, it only counts whether she is hidden
-  - Card: Sharra, Dragonslayer (faeria)
-- **Gone in the Reeds** `** | ____` Self: cannot be chosen for 1 round, steps back 1 place, next hit +4 damage. Without it: 64.0%.
-  - Made of: Grave Robber / Shadow Fade (Black Reliquary), 12 > self: hides (cannot be picked), moves the user back 2, dodges more, next hit much harder. Left out, dodge: who is hidden can not be hit anyway
-  - Card: Iona, Beloved by All (faeria)
+  - For: clears the way for Maximou, Sword Stroke
+- **Gone in the Reeds** `** | ____` Self: cannot be chosen for 1 round, next hit +5 damage, hits for +1 for 2 rounds. Without it: 63.3%.
+  - Made of: Wildlander Corvid / Plunder (Black Reliquary), 1234 > self: uses a body; clears the bodies; the user hides and hits harder while hidden
+  - Card: Snowstorm Lancer (faeria)
+  - For: gathers all his strength for Maximou, Sword Stroke
 
-## First dancer: dancer, life 11, alert 14
+## First dancer: dancer, life 14, alert 14
 
-Heroes win 73.9% with it in the group, 86.4% if it could only hit.
+Heroes win 65.9% with it in the group, 97.7% if it could only hit.
 
-- **Whirl Past** `** | **__` One enemy: 5 damage; self: steps back 1 place.
-  - Made of: Levantine Pursuer / Slice (Black Reliquary), 12 > enemy:12: hit; moves the user back 1
-  - Card: Scarlet Viper (duelyst)
+- **Whirl Through** `** | **__` All in reach: 1 damage (6 if softened); self: steps forward 1 place, next hit +2 damage.
+  - Made of: Custode / Smackdown (Darkest Dungeon 2), 12 > enemy:12: strong hit on both front heroes; moves the user forward 1; its next Heartwood is stronger for each bad state
+  - Card: Windstorm Charger (faeria)
+  - For: strikes whoever Spring maiden, Song of the Spring has bewitched
+- **Leap into the Ring** `** | __**` One enemy: 3 damage, pushed back 1 place; self: steps forward 2 places.
+  - Made of: Bristleback Baboon / Wrecking Ball (Black Reliquary), 34 > enemy:12: strong hit; pushes the target back 2; moves the user forward 2
+  - Card: Flash Wind (faeria)
+  - For: dances past Dust whirl to a better place
 
-## Dust whirl: whirlwind, life 10, alert 12
+## Dust whirl: whirlwind, life 13, alert 12
 
-Heroes win 71.6% with it in the group, 93.2% if it could only hit.
+Heroes win 65.9% with it in the group, 81.8% if it could only hit.
 
-- **Whirlwind** `** | *___` All enemies: 5 damage through any shield; self: steps back 3 places.
-  - Made of: Warhawk Matron / Talon of the Warhawk (Black Reliquary), 1 > enemy:1234: hits all in these ranks; cannot be hit back for it; mixes up their ranks; moves the user back 3; only from rank 1
-  - Card: Water Elemental (faeria)
-- **Rush In** `** | ___*` One enemy: 3 damage; self: steps forward 3 places, attackers take 2 damage for 1 round.
-  - Made of: Fallen Templar / Have at You (Darkest Dungeon 2), 4 > enemy:12: hit when stuck at the back; moves the user forward 3 and hits back once
+- **Whirlwind** `** | **__` All enemies: 2 damage; self: steps back 2 places.
+  - Made of: Taskmaster / Ability 2 (Iratus), 12 > enemy:123: hits two random targets; moves the user back 1
   - Card: Sorocco, First Mate (faeria)
+  - For: throws them about past Kerchief
+- **Gather the Dust** `__ | _***` Self: steps forward 2 places, next hit +4 damage.
+  - Made of: Sacrificial / The Flame Spreads (Darkest Dungeon 2), 234 > self: moves the user forward 1
+  - Card: Water Elemental (faeria)
+  - For: turns ever faster for Dust whirl, Whirlwind
 
-## Spring maiden: singer, life 13, alert 10
+## Spring maiden: singer, life 11, alert 10
 
-Heroes win 72.7% with it in the group, 91.5% if it could only hit.
+Heroes win 59.1% with it in the group, 90.9% if it could only hit.
 
-- **Song of the Spring** `** | _**_` All enemies: hits for −6 for 1 round.
-  - Made of: Banshee / Soprano (Iratus), 23 > enemy:1234: frightens all enemies, their next action hits weaker; does not add up. Better: Crescendo - weakens more; or Accelerando - they are also easier to hit
-  - Card: Harsh Winds (runeterra)
-- **Stolen Breath** `** | _***` One enemy: 4 damage through any shield, loses everything good.
-  - Made of: Bishop / Purge the Unworthy (Darkest Dungeon 2), 234 > enemy:123: spends 1 blessing: hit that cannot be dodged, removes good states, causes stress, and keeps the target from dodging
-  - Card: Minah Swiftfoot (runeterra)
+- **Song of the Spring** `** | ****` All enemies: takes +1 from every hit for 2 rounds.
+  - Made of: Wildlander Bombard / Reveal the Weaklings (Black Reliquary), 1234 > enemy:1234: makes hidden ones visible; the targets avoid hits less; only in the preparation round
+  - Card: Red-Barbed Razormace (runeterra)
+  - For: bewitches both for First dancer, Whirl Through and Voice taker, Scream with His Voice
+- **Splash and Away** `** | **__` One enemy: 2 damage; self: steps back 1 place, loses 1 life.
+  - Made of: Levantine Terpsichorean / Samsara : Death (Black Reliquary), 12 > enemy:1234: strong hit; frightens; moves the user back 3; the user becomes slower and easier to hit
+  - Card: Noxian Fervor (runeterra)
+  - For: goes home to where Spring maiden, Song of the Spring works
 
-## Kerchief: hider, life 12, alert 15
+## Kerchief: hider, life 10, alert 15
 
-Heroes win 73.3% with it in the group, 84.1% if it could only hit.
+Heroes win 65.2% with it in the group, 77.3% if it could only hit.
 
-- **Shawl Snap** `** | __**` One enemy: 5 damage; self: cannot be chosen for 1 round.
-  - Made of: Wildlander Harrier / Cover Shot (Black Reliquary), 34 > enemy:1234: hit; the user hides and acts sooner; only when more than 2 heroes are marked, in the preparation round. Left out, sooner: this family is the quickest of all already
-  - Card: Shadowtech Walker (runeterra)
+- **Do Not Move** `__ | __**` Self: whoever changes place loses 2 life for 2 rounds, steps back 1 place, shield that takes 2 damage.
+  - Made of: Banshee / No! (Iratus), 34 > self: watching posture: every enemy that moves is frightened; moves the user back 1. Better: Nooo!!! - harder to hurt while watching; or NOOO!!! - goes through magic blocks. Left out, ignore_defence: the move stays simple without it
+  - Card: Flame Barrier (sts1)
+  - For: hurts whoever steps while First dancer dances
+- **Shawl Snap** `** | **__` One enemy: 3 damage.
+  - Made of: Wildlander Hecatomb / Sacrificial Curse (Black Reliquary), 12 > enemy:123: hit; frightens again every round (horror); the target takes more stress
+  - Card: Strike (Ironclad) (sts1)
+  - For: snaps and hides behind Dust whirl
 
-## Voice taker: silencer, life 10, alert 11
+## Voice taker: silencer, life 11, alert 12
 
-Heroes win 72.2% with it in the group, 94.9% if it could only hit.
+Heroes win 65.2% with it in the group, 98.5% if it could only hit.
 
-- **Take the Voice** `** | __**` One enemy: hits for −6 for 2 rounds.
-  - Made of: Wildlander Painwarden / Tainting Curse (Black Reliquary), 34 > enemy:1234: frightens again every round (horror); marks; may give a disease; picks the most frightened hero more. Left out, mark: nobody in this family hits a marked one harder
-  - Card: Flash Freeze (runeterra)
-- **Slap** `** | ****` One enemy: 4 damage.
-  - Made of: Dhampir / Attack (Iratus), 1234 > enemy:1234: hit with sword or crossbow from any rank on any rank
-  - Card: Mystic Shot (runeterra)
+- **Take the Voice** `** | ****` One enemy: takes +2 from every hit for 2 rounds.
+  - Made of: Miller / Immortal Beloved (Darkest Dungeon), 1234 > enemy:1234: Only when a hero wears Mildred's Locket: calms the target; the user loses armour for a while
+  - Card: Deadly Poison (sts1)
+  - For: bewitches one for First dancer, Whirl Through
+- **Scream with His Voice** `** | ***_` All enemies: 2 damage (4 if softened), 1 damage a round for 2 rounds.
+  - Made of: Enchantress / Blight (Legend Of Keepers), 123 > enemy:123: air hit on all, stronger for each kind of harmful state on the target
+  - Card: Poisoned Stab (sts1)
+  - For: takes the breath of whoever Spring maiden, Song of the Spring has bewitched
+
+## Together
+
+Ideas of the other games: a stance that punishes (watch, answer, guard with it); a blow that can be seen coming (doom; or a turn spent to make the next hit stronger).
+
+- soft: caused by Spring maiden, Voice taker; used by First dancer, Voice taker.
+
+## Groups, front first
+
+- First dancer, First dancer, Spring maiden, Kerchief: heroes win 40.9%.
+- Dust whirl, First dancer, Voice taker, Spring maiden: heroes win 40.9%.
+- Voice taker, Voice taker, Kerchief, Spring maiden: heroes win 63.6%.
+- Dust whirl, Dust whirl, First dancer, Spring maiden: heroes win 90.9%.
+- First dancer, Voice taker, Kerchief, Kerchief: heroes win 90.9%.
