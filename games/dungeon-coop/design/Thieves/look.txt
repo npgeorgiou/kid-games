@@ -565,3 +565,13 @@ wa Helena / Interference 34>e234: target misses more; target must act last; only
 wa Helena / Strike 1234>e1234: hits | damage 3-5; 1 stamina
 wa Helena / Connected and Coordinated passive: finds heavy ammunition after a fight
 
+$ show wa:Volunteer
+wa Volunteer character: Hired for supplies: one weapon and one support skill, chosen or random; cannot grow; low life | life 50; accuracy 12%; critical 5%; dodge 0%; armour 10%; resists bleed 10%, burn 10%, blind 10%, pin 10%
+wa Volunteer / Strike 1234>e1234: hits | damage 3-5; 1 stamina
+wa Volunteer / Explosive Projectile 1234>e1234: hits | damage 70% of the weapon; armour piercing +25%; 1 heavy ammo; 1 stamina
+wa Volunteer / Ploy 1234>a1234: gives back stamina | 2 stamina
+wa Volunteer / Open Fire 1234>e1234: hits 2 ranks in one row | damage 55% of the weapon; 3 long ammo; 1 stamina
+wa Volunteer / Helping Hand 1234>a1234: heals; removes one random bad state | heals 14-19; 1 stamina
+wa Volunteer / Snap Shot 1234>e1234: hits; moves the target to the other row, same rank | damage 100% of the weapon; 2 short ammo; 1 stamina
+wa Volunteer / Barricade 1234>rank:1234: puts a barricade on an empty place | 1 stamina
+
