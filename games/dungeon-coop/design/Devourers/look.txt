@@ -873,3 +873,66 @@ vulnerable + later: 13
   dd Man-at-Arms / Bellow 1234>e1234*: many later uses_mark vulnerable
   dd Shieldbreaker / Expose 123>e123: hit step_back later reveal vulnerable luck
 
+$ find step_forward hit --kind ability --side enemy --more
+step_forward + hit: 137, 60 shown
+  br Levantine Champion / Skull-Smash Dash 34>e12: hit stun step_forward
+  dd Ascended Brawler / Rend for the New God 12>e12: hit strong_hit step_forward bleed uses_mark fear
+  dd2 Foot Soldier / Shambling Thrust 4>e12: hit step_forward
+  ir Demolition Expert / Ability 1 234>e12: hit many step_forward
+  wa RONA Grunt / Forceful Advance 234>e234: hit step_forward
+  br Levantine Firewalker / Rising Flames 3>e12*: hit many ignore_defence push step_forward
+  dd Ascended Brawler / Stumbling Scratch 34>e12: hit step_forward
+  dd2 Knight / Have at You 4>e12: hit step_forward
+  ir Miner / Ability 1 34>e1234: hit later step_forward
+  wa Grenadier / Bullet Hail 1234>e123: hit stun step_forward
+  br Levantine Grunt / Repositioning Swing 4>e12: hit step_forward
+  dd Baron / Crowd Pleaser 1234>e1234*: hit many step_forward
+  dd2 Fallen Templar / Have at You 4>e12: hit step_forward riposte
+  ir Shield Maiden / Ability 3 234>e123: hit stun step_forward
+  wa Feldgendarm / Contain 1234>e1234: hit blind step_forward
+  br Levantine Terpsichorean / Chakram Interlude 1234>e123: hit step_forward strengthen
+  dd Baron / The Thirst 1234>e1234: hit step_forward sooner heal drain vulnerable blind
+  dd2 Rabid Gnasher / Rabid Rush 123>e12: hit step_forward dodge disease
+  ir Swordsman / Ability 1 1234>e12: hit step_forward
+  br Levantine Janissary / Duelist's Surge 34>e1234: hit bleed step_forward
+  dd Bone Defender / Clumsy Axeblade 34>e12: hit step_forward
+  dd2 Evangelist / Rush Judgement 34>e1234: hit step_forward
+  ir Ogre / Physical attack ?>e?: hit step_forward
+  br Troglodyte Breaker / Whack 4>e12: hit step_forward
+  dd Bone Rabble / Tic-Toc 4>e12: hit step_forward
+  dd2 Flayer / Advance Lunge 34>e123: hit step_forward dodge riposte
+  ir Cavalryman / Trample ?>e?: hit step_forward
+  br Troglodyte Hunter / Spinning Advance 34>e12: hit step_forward
+  dd Bone Soldier / Graveyard Stumble 4>e12: hit step_forward
+  dd2 Flayer (Ignited) / Searing Lunge 34>e123: hit burn step_forward dodge riposte
+  ir Living Armor / Basic attack 2 ?>e?: hit step_forward
+  br Troglodyte Hunting Pack / Whack 4>e12: hit step_forward
+  dd Brigand Cutthroat / Harmless Poke 4>e1234: hit step_forward sooner
+  dd2 Pit Fighter / Pummel 1234>e123: hit burn step_forward
+  br Troglodyte Killerbite / Gouge 'em 23>e12: hit bleed step_forward
+  dd Brigand Raider / Harmless Poke 4>e1234: hit step_forward sooner
+  dd2 Butcher / Hack 4>e12: hit step_forward
+  br Troglodyte Gastrosaur / Whiplash Strike 12>e12: hit push stun step_forward cooldown
+  dd Courtesan / Careless Whispers 234>e1234*: hit many step_forward blind fear
+  dd2 Tohno the Carver / Hack 4>e12: hit step_forward
+  br Troglodyte Gastrosaur / Colossus Crash 12>e1234*: hit many shuffle step_forward cooldown
+  dd Courtesan / The Thirst 1234>e1234: hit step_forward dodge heal drain vulnerable fear transform
+  dd2 Livestock / Battering Ram 34>e12: hit step_forward push later
+  br Wildlander Bombard / Headlong Crash 34>e123: hit stun step_forward
+  dd Courtesan / Renewed Appetite 1234>e1234: hit step_forward blight fear
+  dd2 Black Phillip / Battering Ram 34>e12: hit step_forward push later
+  br Wildlander Corvid / Unkind Talon 34>e12: hit step_forward vulnerable limited_uses
+  dd Courtesan / Expose the Vein 1234>e1234: hit step_forward mark break_defence vulnerable
+  dd2 Harvest Child / Sapid Drippings 34>e34*: hit many blight step_forward
+  br Wildlander Grinhound / Backside Cleaver 1234>e12: hit step_forward
+  dd Crocodilian / Apex Predator 1234>e1234: hit strong_hit step_forward windup
+  dd2 Harvest Child / Tantalizing Tidbit 34>e1234: hit fear step_forward
+  br Wildlander Grinhound / Eviscerate the Marked 123>e1234: hit uses_mark bleed step_forward
+  dd Cultist Brawler / Rend for the Old Gods 12>e12: hit step_forward bleed fear
+  dd2 Swine Skiver / Spit To Roast 234>e123: hit strong_hit stun push fear step_forward
+  br Wildlander Hecatomb / Horn Ram 34>e12: hit step_forward
+  dd Cultist Brawler / Stumbling Scratch 34>e12: hit step_forward
+  dd2 Fulgore / Spit to Roast 234>e123: hit strong_hit stun push fear step_forward
+  br Wildlander Hellion / Wreck 234>e123*: hit many step_forward weaken later
+  dd Esquire / The Thirst 1234>e1234: hit step_forward later heal drain vulnerable blind fear transform
+
