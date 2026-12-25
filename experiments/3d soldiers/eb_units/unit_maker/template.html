@@ -148,7 +148,7 @@ function clean(list) {                                                          
   let lost = 0;
   const out = list.filter(u => u && u.items && TYPES[u.type]).map(u => { const b = blank();
     for (const [s, names] of Object.entries(u.items)) for (const old of names) {
-      const n = objects.has(old) ? old : s === 'symbol' && old ? 'symbol: ' + old.split(' / ').pop() : D.renamed[old] || old, home = b.items[n ? objects.get(n)?.slot : s === 'left hand' ? 'shield' : s];
+      const o = s === 'symbol' && old && !objects.has(old) ? 'symbol: ' + old.split(' / ').pop().replace(/^symbol: /, '') : old, n = objects.has(o) ? o : D.renamed[o] || o, home = b.items[n ? objects.get(n)?.slot : s === 'left hand' ? 'shield' : s];
       if (!home) lost++; else if (!home.includes(n)) home.push(n);
     }
     return {...b, name: String(u.name), type: u.type, faction: FACTIONS[u.faction] ? u.faction : '', shuffle: u.shuffle || 1, swap: !!u.swap, items: b.items}; });
@@ -319,7 +319,10 @@ function showUnit() { $('name').value = unit().name; $('faction').value = unit()
 const HOMES = [...Object.keys(FACTIONS), ...Object.keys(OTHERS), ...CULTURES], cultureOf = h => FACTIONS[h] || OTHERS[h] || h, big = h => h[0].toUpperCase() + h.slice(1);
 const undo = [];
 const moved = () => Object.fromEntries(D.symbols.filter(o => o.homes !== o.first && o.homes.join() !== o.first.join()).map(o => [o.label, o.homes]));
-function place(list) { for (const o of D.symbols) { const h = list?.[o.label]; o.homes = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : o.first; } }
+function place(list) {
+  const now = Object.fromEntries(Object.entries(list || {}).map(([l, h]) => [(D.renamed['symbol: ' + l] || 'symbol: ' + l).slice(8), h]));
+  for (const o of D.symbols) { const h = now[o.label]; o.homes = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : o.first; }
+}
 function move(o, from, to) {                                                      // from or to '' = the deleted ones
   if (from === to) return;
   undo.push([o, o.homes]); o.homes = [...new Set(from ? o.homes.flatMap(h => h !== from ? [h] : to ? [to] : []) : [to])];

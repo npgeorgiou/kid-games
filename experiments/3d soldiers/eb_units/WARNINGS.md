@@ -13,3 +13,5 @@
 - The mod's unit groups and file names are filing, not culture ("hellenic Uazali" are Karians): take cultures from `units.py`.
 - Shields have a front and a back sheet in the same place: draw each from its own side only, or they flicker through each other.
 - Never trace the mod's small pictures into symbols: they come out muddled; look at the original large and draw it with `pen.py`.
+- Relief lines traced from the mod's pictures look torn: take at most the outer contour from them and draw every inner line by hand.
+- `draw_symbols.py` needs the environment of the accessory scripts (`ACC_MODELS`); without it, it stops and the old files stay.

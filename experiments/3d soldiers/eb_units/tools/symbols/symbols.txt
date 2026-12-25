@@ -23,7 +23,7 @@ wolf head | Epeiros | whole | Hippeis Tarantinoi
 bridled horse | Koinon Hellenon | whole | Lonchophoroi Hippeis
 cup | Koinon Hellenon | whole | Hippakontistai
 dotted edge | Koinon Hellenon | whole | Mistophoroi Keltohellenikoi Hoplitai
-eagle and snake | Koinon Hellenon | whole | Greek General's Bodyguard
+eagle and hare | Koinon Hellenon | whole | Greek General's Bodyguard
 eye | Koinon Hellenon | whole | Hoplitai
 gorgon with snakes | Koinon Hellenon | sign
 thick bands | Koinon Hellenon | whole | Thureopheromenoi Toxotai
@@ -43,7 +43,7 @@ snake disc | Ptolemaioi | whole | Basilikon Agema
 standing eagle | Ptolemaioi | whole | Hellenic Standardbearer
 Herakles | Baktria | sign
 bull face | Baktria | whole | Pheraspidai
-eight rays | Baktria | sign | Thureophoroi
+six hooked rays | Baktria | whole | Thureophoroi
 flower carpet | Baktria | whole | Peltastai Indohellenikoi
 leopard | Baktria | sign
 two heroes | Baktria | whole | Peltastai
@@ -96,7 +96,7 @@ torcs | Aedui, Arverni | whole | Bataroas
 two triangles | Aedui | whole | Goidilic Laecha
 waves and stars | Aedui | whole | Bagaudas
 wheel | Aedui | sign
-bird wheel | Pritanoi | sign
+triple whirl | Pritanoi | whole
 chain of rings | Pritanoi | whole | Calawre
 curls and leaves | Pritanoi | whole | Teskatos
 dogs and wheel | Pritanoi | whole | Rycalawre
@@ -138,15 +138,15 @@ bars | Hayasdan | whole | Nizag Gund
 bright star | Hayasdan | whole | Mardig Sooseramartik
 cup and horns | Hayasdan | sign | Iudaioi Taxeis
 eagle wings | Hayasdan | whole | Aspet Hetselazor
-eagles and rosette | Hayasdan | sign
-hero with lightning | Hayasdan | sign
+eagles and rosette | Hayasdan | whole
+Armenian tiara | Hayasdan | sign
 sunrays | Hayasdan | whole | Kardaka
 three-pronged spear | Hayasdan | sign
 two birds and a star | Hayasdan | whole | Babylonian Heavy Infantry
-horned sign | Pahlava | sign | Katpatuka Zanteush
+horned sign | Pahlava | whole | Katpatuka Zanteush
 horse | Pahlava | sign
 leaping hound | Pahlava | sign | Pantodapoi Phalangitai
-lion griffin | Pahlava | sign
+lion griffin | Pahlava | whole
 satyr face | Pahlava | whole | Kardaka
 zigzag moon | Pahlava | whole | Artish Pada
 curl cross | Swêboz | whole | Druhtiz Habukisku
@@ -155,7 +155,7 @@ four scrolls | Swêboz | whole | Dugunthiz
 four serpents | Swêboz | whole | Thegnoz Drugule
 four-point star | Swêboz | whole | Speutagardaz
 framed scrolls | Swêboz | whole | Gaizoz Frije
-hammer | Swêboz | sign
+Irminsul | Swêboz | sign
 knot of rings | Swêboz | sign | Sweboz General
 ring wall | Swêboz | whole | Slanganz
 spoked wheel | Swêboz | whole | Marhathegnoz
@@ -176,7 +176,7 @@ galloping horse | Carthage | sign
 half suns | Carthage | whole | Dorkim Leebi-Ponnim Mesoorianim
 horse and palm | Carthage | sign
 horse head and palm | Carthage | whole | Libyphenician Cavalry
-horses under a palm | Carthage | sign | Mesoorianim Leebim
+horse before a palm | Carthage | sign | Mesoorianim Leebim
 lion and palm | Carthage | sign
 palm | Carthage | whole | Dorkei Hatkafa Ibeerim
 star and spears | Carthage | whole | Aanatim Leebim
@@ -204,18 +204,18 @@ lying stag | Saka Rauka | sign
 coiled serpent | Sauromatae | sign
 dragon | Sauromatae | sign
 amphora | hellenic | whole | Toxotai Kretikoi
-amulet | hellenic | whole | Red Sea Hoplites
+owl of Athens | hellenic | whole | Red Sea Hoplites
 big serpent | hellenic | whole | Hoplitai
-coiled elephant | hellenic | whole | Pantodapoi Phalangitai
+cock | hellenic | whole | Pantodapoi Phalangitai
 eight-ray star | hellenic | whole | Hetairoi Aspidophoroi
-flames | hellenic | whole | Thureopheromenoi Toxotai
+four loops | hellenic | whole | Thureopheromenoi Toxotai
 flower rings | hellenic | whole | Peltastai Indohellenikoi
 four-spoked wheel | hellenic | whole | Massiliotes Hoplitai (Massilian Medium Hoplites)
-goddess and dolphins | hellenic | whole | Syracuse Hoplite
+Arethusa and dolphins | hellenic | whole | Syracuse Hoplite
 gorgon with braids | hellenic | sign
 grazing stag | hellenic | sign | Thureophoroi
 helmet | hellenic | whole | Hoplitai
-horned face | hellenic | sign | Epilektoi Hoplitai
+palmette and tendrils | hellenic | sign | Epilektoi Hoplitai
 horned lion | hellenic, Pontos | whole | Lonchophoroi Hippeis
 knotwork | hellenic | whole | Pantodapoi
 lambda | hellenic | whole | Spartiates Hoplitai
@@ -299,12 +299,12 @@ dots and zigzag | thracian | whole | Thraikioi Rhomphaiaphoroi
 fan of scrolls | thracian | whole | Thrakioi Peltastai
 four spirals | thracian | whole | Taxeis Triballoi
 horned arabesque | thracian | whole | Taxeis Triballoi
-laurel wreath | thracian | whole | Thraikioi Rhomphaiaphoroi
+club in a wreath | thracian | whole | Thraikioi Rhomphaiaphoroi
 lozenge cloth | thracian | sign | Galathraikes
 meander edge | thracian | whole | Agrianikoi Pelekephoroi
 palmettes | thracian | whole | Thrakioi Peltastai
 quarters with eagles | thracian | whole | Galathraikes
-rings | thracian | whole | Agrianikoi Pelekephoroi
+rings of the long shield | thracian | whole | Agrianikoi Pelekephoroi
 star and edge | thracian | whole | Illyrian Thureophoroi
 star tendrils | thracian | whole | Komatai
 stripes | thracian | whole | Thraikioi Doryphoroi
