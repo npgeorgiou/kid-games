@@ -1,6 +1,6 @@
 // Plays the whole campaign, nothing drawn, with good players: how often each beacon's fights are won, how much life is left, what is bought.
 //   node tools/campaign.js [games] [hero,hero] [bold|safe]      two fixed heroes, or a new pair (-) for every beacon; which door they take: any, the one with more dangers, or with fewer
-//   node tools/campaign.js things [fights] [item|supply|danger|place|lesson]   what each of them changes: fights won in a hundred, life left
+//   node tools/campaign.js things [fights] [item|danger|lesson]   what each of them changes: fights won in a hundred, life left
 const {execFileSync} = require('child_process'), path = require('path');
 const R = require('../src/rules.js'), here = path.join(__dirname, '..');
 const {data, wasm} = JSON.parse(execFileSync('python3', [path.join(here, 'build.py'), 'data'], {maxBuffer: 1 << 26}));
@@ -20,19 +20,18 @@ function campaign(F, C, games, fixed, door) {
   const prepare = s => {
     for (const h of s.heroes) for (const k of [0, 1, 2]) C.bare(s, h, k);
     if (!fixed) s.party = shuffled(s.heroes).slice(0, 2);
-    if (s.market) for (const k of [0, 1, 2]) { if (random() < .5) C.buy(s, 'items', k); if (random() < .4) C.buy(s, 'pack', k); }
+    if (s.market) for (const k of [0, 1, 2]) { if (random() < .5) C.buy(s, k); }
     for (let k = 0; k < 40; k++) C.train(s, pick(s.party), pick([0, 1, 2]), random() < .5);
     const free = shuffled(s.items); s.party.forEach(h => [0, 1, 2].forEach(k => { if (free.length) C.wear(s, h, k, free.pop()); }));
   };
   const expedition = (s, b, row) => {   // true when its fire is lit
     const e = C.setOut(s, b); let first = true; row.out++; row.items += s.items.length; row.coins += s.coins;
     for (;;) {
-      if (s.pack.length && (e.room.danger.length || C.isLast(e) || !first)) e.use = Math.floor(random() * s.pack.length);
-      const r = play(F, C, s, e); C.spend(s, e); row.fights++; row.rounds += r.rounds; row.tries += first;
+      const r = play(F, C, s, e); row.fights++; row.rounds += r.rounds; row.tries += first;
       if (!r.lives) { first = false; if (!C.canTry(e)) { row.back++; return false; } C.again(s, e); continue; }
       row.swift += C.won(s, e, r.lives, 4, r.rounds) > 0; row.won++; row.first += first; row.life += part(C, s, e); row.dangers += e.room.danger.length; first = true;
       if (C.isLast(e)) { C.light(s, e); return true; }
-      let f = C.finds(s, e); for (let k = C.takes(e); k; k--) { const hurt = part(C, s, e) < .6, want = [...(hurt ? ['fountain', 'feast'] : []), 'chest', ...(hurt ? [] : ['master', 'grave']), 'basket', 'whetstone', 'candle', 'jar', 'dare', 'oil', 'feast', 'master', 'fountain', 'grave'].find(n => f.includes(n) && C.canPay(s, n)); if (!want) break; const offer = want === 'master' ? C.masters(s) : C.chest(s); f = f.filter(n => n !== want); if ((want === 'chest' || want === 'grave') && !offer.length) continue; C.take(s, e, want, pick(offer)); }
+      let f = C.finds(s, e); for (let k = C.takes(e); k; k--) { const hurt = part(C, s, e) < .6, want = [...(hurt ? ['fountain', 'feast'] : []), 'chest', ...(hurt ? [] : ['master', 'grave']), 'whetstone', 'candle', 'jar', 'dare', 'oil', 'feast', 'master', 'fountain', 'grave'].find(n => f.includes(n) && C.canPay(s, n)); if (!want) break; const offer = want === 'master' ? C.masters(s) : C.chest(s); f = f.filter(n => n !== want); if ((want === 'chest' || want === 'grave') && !offer.length) continue; C.take(s, e, want, pick(offer)); }
       const d = C.doors(e).sort((p, q) => p.danger.length - q.danger.length); C.enter(e, door === 'bold' ? d[d.length - 1] : door === 'safe' ? d[0] : pick(d));
     }
   };
@@ -50,7 +49,7 @@ function things(F, C, n, only) {   // the same fights with and without one thing
   const table = (kind, fights, rows) => { if (only && only !== kind) return; const zero = measure(fights, () => {}), sign = d => (d >= 0 ? '+' : '') + d.toFixed(0); console.log(`${kind}, plain: won ${zero[0].toFixed(0)}  life ${zero[1].toFixed(0)}`); for (const [what, change] of rows) { const r = measure(fights, change); console.log(`  ${what.padEnd(30)} won ${sign(r[0] - zero[0])}  life ${sign(r[1] - zero[1])}`); } };
   const all = some();
   table('item', all, data.items.map((it, i) => [it.name, (s, e, f) => { s.worn[s.party[f.seed % 2]] = [i]; }]));
-  table('supply', all, R.PACK.map((p, i) => [p.name, (s, e) => { s.pack = [i]; e.use = 0; }])); table('danger', all, R.DANGERS.map((p, i) => [p.name, (s, e) => { e.room.danger = [i]; }])); table('place', all, Object.keys(R.RULES).map(p => [p, (s, e) => { e.room.place = p; }]));
+  table('danger', all, R.DANGERS.map((p, i) => [p.name, (s, e) => { e.room.danger = [i]; }]));
   if (!only || only === 'lesson') for (const h of heroes) { console.log(h); table('lesson', some(h), [0, 1, 2].flatMap(k => ['ability', 'trick'].map(w => [`${k + 1} ${w === 'trick' ? R.TRICKS[h][k] : 'stronger'}`, s => { const t = {ability: [0, 0, 0], trick: [0, 0, 0]}; t[w][k] = 1; s.trained[h] = t; }]))); }
 }
 

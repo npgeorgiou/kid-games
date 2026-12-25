@@ -20,7 +20,9 @@ def data():
         us.append(dict(name=u.name, side=u.side, faction=u.faction, life=u.life, alert=u.alert, abilities=[dict(
             **{'from': playtest.mask(a['start'])}, name=a['name'], on=playtest.ON[a['on'][0]], reach=playtest.mask(a['on'][1]) if len(a['on']) > 1 else 15, all=int('all' in a['on']),
             effects=a['eff'], icon=mine[i] if mine else '') for i, a in enumerate(u.abilities)]))
-    return dict(units=us, items=[dict(name=k, icon=pics[k][0], stats=v[0], hooks=v[1]) for k, v in items.items()])
+    groups = {}; ids = [u.name for u in units]
+    for f, names in re.findall(r'^group (\w+): (.+)$', (here / 'tools/units.txt').read_text(encoding='utf-8'), re.M): groups.setdefault(f, []).append([ids.index(n) for n in names.split(', ')])
+    return dict(groups=groups, units=us, items=[dict(name=k, icon=pics[k][0], stats=v[0], hooks=v[1]) for k, v in items.items()])
 
 def icon(name):
     s = (ICONS / (name + '.svg')).read_text(encoding='utf-8'); return re.sub(r' width="24" height="24"', '', s)

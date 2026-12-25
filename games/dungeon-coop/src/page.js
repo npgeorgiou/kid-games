@@ -45,8 +45,7 @@ const aboutNumbers = stats => stats.map((n, k) => n ? (k === 1 ? 'Acts ' + (n > 
 const aboutPair = i => PAIRS.filter(p => p.items.includes(i.name)).map(p => `With the ${p.items.find(n => n !== i.name)}, both heroes: ${aboutNumbers(p.stats).join(', ')}`);
 const itemWords = i => [...aboutNumbers(i.stats), ...i.hooks.map((h, k) => h.length ? WHEN[k] + ': ' + h.map(e => (e[0] === 5 ? 'the other: ' : WHOSE[e[0]]) + say(e)).join('; ') : '').filter(Boolean), ...aboutPair(i)].join('. ') + '.';
 const aboutItem = i => `<h2>${i.name}</h2><p>${itemWords(i)}</p>`;
-const aboutPack = p => `<h2>${p.name}</h2><p>${p.says}</p>`;
-const aboutRoom = r => [RULES[r.place] && `<b>${RULES[r.place].name}.</b> ${RULES[r.place].says}`, ...r.danger.map(d => `<b class="danger">${DANGERS[d].name}:</b> ${DANGERS[d].says}.`)].filter(Boolean);
+const aboutRoom = r => [...r.danger.map(d => `<b class="danger">${DANGERS[d].name}:</b> ${DANGERS[d].says}.`)];
 // from where it works and whom it reaches, as places in the two lines
 function ranks(a, side = 'hero') {
   const on = ON[a.on], foe = on === 'foe' || on === 'foes', dots = (n, mask, cls, turn) => { let s = Array.from({length: n}, (_, i) => `<i class="${mask >> i & 1 ? cls : ''}"></i>`); if (turn) s.reverse(); return s.join(''); }, hero = side === 'hero';
@@ -65,7 +64,7 @@ function showMap(lighting) {
   FIRES.forEach((p, i) => { const open = i <= Math.max(S.lit, S.open), t = el('fire' + (i === lit && !lighting ? ' next' : open || lighting ? '' : ' far'), fireTower(i < lit), at(p[0] - 80, p[1] - 150), 'button'); t.dataset.beacon = i;
     touch(t, () => { if (busy || !open) return Sound.play('no'); Sound.play('click'); chosen = i; showTown(); }, () => `<h2>${BEACONS[i].name}</h2>`); for (let k = 0; k < (S.flames[i] || 0); k++) t.append(el('ember', '', at(48 + k * 24, 190))); towers.push(t); screen.append(t); });
   if (S.lit >= 9 && !lighting) { const road = key('go', '8-ui/arrow-right-03', at(560, 772, 480, 92), () => { chosen = LONG_ROAD; showTown(); }); road.dataset.road = 1; road.innerHTML += `<span>The long road${S.far ? ': farthest room ' + S.far : ''}</span>`; screen.append(road); }
-  if (S.road && !lighting) { const on = key('go', '6-buildings/torch', at(60, 772, 440, 92), () => { E = C.goOn(S); runRoom(); }); on.dataset.on = 1; on.innerHTML += '<span>Go on from here</span>'; screen.append(on); }
+  if (S.journey && !lighting) { const on = key('go', '6-buildings/torch', at(60, 772, 440, 92), () => { E = C.goOn(S); runRoom(); }); on.dataset.on = 1; on.innerHTML += '<span>Go on from here</span>'; screen.append(on); }
   screen.append(soundKey(), grownUp());
   screen.append(sureKey('8-ui/arrow-left-03', at(36, 36, 82, 82), () => { location.href = '../../index.html'; }));
   return towers;
@@ -128,12 +127,10 @@ function showTown() {
   fill();
 }
 function showMarket() {   // the traders outside the gate: other goods after every expedition
-  newScreen('town', place('city')); const redo = () => { keep(); showMarket(); };
+  newScreen('town', place('city'));
   screen.append(key('', '8-ui/arrow-left-03', at(36, 36, 82, 82), () => showTown()), soundKey(), el('board count', S.coins + COIN, {...at(700, 36, 200, 82), textAlign: 'center', paddingTop: '14px'}));
-  const ware = (what, k, box, thing, words, price, can) => { const b = key('ware' + (thing && S.coins >= price && can ? '' : ' off'), thing ? thing.icon : '8-ui/tick', box, () => { if (C.buy(S, what, k)) { Sound.play('coin'); redo(); } }); b.dataset.ware = what + k; b.innerHTML = thing ? `${icon(thing.icon)}<div><b>${thing.name}</b> <span class="cost">${price}${COIN}</span><p>${words}</p></div>` : '<b>Sold</b>'; screen.append(b); };
-  S.market.items.forEach((i, k) => ware('items', k, at(60 + k * 500, 150, 480, 270), DATA.items[i], i == null ? '' : itemWords(DATA.items[i]), MARKET.item, true));
-  S.market.pack.forEach((i, k) => ware('pack', k, at(60 + k * 500, 440, 480, 190), PACK[i], i == null ? '' : PACK[i].says, MARKET.supply, S.pack.length < SATCHEL));
-  const bag = el('board', '<h2>Your satchel</h2><p>One thing from it can be used before each fight.</p>', at(60, 660, 1480, 190)); bag.classList.add('bag'); for (let k = 0; k < SATCHEL; k++) { const p = PACK[S.pack[k]], q = el('slot' + (p ? ' full' : ''), p ? icon(p.icon) : '', at(660 + k * 200, 40, 110, 100)); if (p) touch(q, null, () => aboutPack(p)); bag.append(q); } screen.append(bag);
+  S.market.items.forEach((i, k) => { const it = DATA.items[i], b = key('ware' + (it && S.coins >= MARKET.item ? '' : ' off'), it ? it.icon : '8-ui/tick', at(60 + k * 500, 260, 480, 300), () => { if (C.buy(S, k)) { Sound.play('coin'); keep(); showMarket(); } }); b.dataset.ware = k;
+    b.innerHTML = it ? `${icon(it.icon)}<div><b>${it.name}</b> <span class="cost">${MARKET.item}${COIN}</span><p>${itemWords(it)}</p></div>` : '<b>Sold</b>'; screen.append(b); });
 }
 
 // SECTION: ROOM -- fight, then find something, then the next door
@@ -206,7 +203,7 @@ function choose(t) {   // a hero's turn: press an ability (or the boots), then w
     const hint = t => { screen.querySelector('.hint')?.remove(); if (t) screen.append(el('board hint', t, at(250, 36, 1090, 92))); }, mine = strength[me.kind];
     const clear = () => { hint(); for (const u of units.values()) { u.tap = null; u.e.classList.remove('target', 'friend', 'dim'); u.e.querySelectorAll('.life b,.deadly').forEach(x => x.remove()); } hand.querySelectorAll('.chosen').forEach(x => x.classList.remove('chosen')); };
     const act = o => { clear(); hand.remove(); done(o); };
-    const pick = (ab, b) => { const os = all.filter(o => o.ab === ab); if (picked === ab) { if (os.length === 1) return act(os[0]); picked = null; return clear(); } clear(); picked = ab; hint(ab < 0 ? '<b>Change place</b> with the friend who is lit.' : `<b>${title(mine.abilities[ab].name)}.</b> ${does(mine.abilities[ab])} <i>Tap one who is lit.</i>`); b.classList.add('chosen'); for (const u of units.values()) u.e.classList.add('dim'); me.e.classList.remove('dim');
+    const pick = (ab, b) => { const os = all.filter(o => o.ab === ab); if (picked === ab) { picked = null; return clear(); } clear(); picked = ab; hint(ab < 0 ? '<b>Change place</b> with the friend who is lit.' : `<b>${title(mine.abilities[ab].name)}.</b> ${does(mine.abilities[ab])} <i>Tap one who is lit.</i>`); b.classList.add('chosen'); for (const u of units.values()) u.e.classList.add('dim'); me.e.classList.remove('dim');
       for (const o of os) { const then = F.would(0, t.rank, o); for (const u of targetsOf(t, o)) { u.e.classList.remove('dim'); u.e.classList.add('target'); if (!u.side) u.e.classList.add('friend'); u.tap = () => { Sound.play('click'); act(o); };
         const x = then.sides[u.side].find(v => v.id === u.id), life = x ? x.life : 0; if (life !== u.life) { const g = el(life > u.life ? 'up' : '', '', {left: 100 * Math.min(life, u.life) / u.max + '%', width: 100 * Math.abs(life - u.life) / u.max + '%'}, 'b'); u.e.querySelector('.life').append(g); } if (!x) u.e.append(el('deadly', icon('1-game/skull'))); } } };
     const h = S.party[me.id]; hand.append(el('head', portrait(me.name), at(110, 14, 108, 108)));
@@ -216,16 +213,9 @@ function choose(t) {   // a hero's turn: press an ability (or the boots), then w
     glide(hand, [{transform: 'translateY(60px)', opacity: 0}, {transform: 'none', opacity: 1}], 200);
   });
 }
-function prepare(begin) {   // the enemies already stand there: who stands in front, and one thing from the satchel; each choice shows at once what it changes
-  return new Promise(done => { let bar = null; const draw = () => { bar?.remove(); screen.querySelector('.hint')?.remove(); bar = el(''); bar.id = 'ready'; const words = aboutRoom(E.room), used = PACK[S.pack[E.use]];
-    screen.append(el('board hint road', words.concat(used ? [`<b>${used.name}.</b> ${used.says}`] : []).join('<br>') || '<b>Get ready.</b> Tap an enemy to read what it does.', at(270, 30, 850)));
-    bar.append(key('', '8-ui/change', at(110, 14, 150, 128), () => { C.swap(S, E); for (const [k, u] of units) if (!u.side) { u.e.remove(); units.delete(k); } begin(); draw(); }));
-    for (let k = 0; k < SATCHEL; k++) { const p = PACK[S.pack[k]], b = key(p ? E.use === k ? 'chosen' : '' : 'off', p ? p.icon : '2-items/backpack', at(300 + k * 200, 14, 184, 128), () => { E.use = E.use === k ? null : k; begin(); draw(); }, p && (() => aboutPack(p))); if (p) { b.dataset.pack = k; b.innerHTML += `<b>${p.name}</b>`; } bar.append(b); }
-    const go = key('go', '3-gear/sword', at(1120, 14, 360, 128), () => { bar.remove(); screen.querySelector('.hint')?.remove(); done(); }); go.dataset.fight = 1; go.innerHTML += '<span>Fight!</span>'; bar.append(go); screen.append(bar); }; draw(); });
-}
 async function fight(mine) {   // true when it is won; null when the screen was left
-  const gone = () => screen !== mine; E.fallen = 0; strength = C.units(S); const seed = 1 + Math.floor(Math.random() * 1e6), begin = () => { F.begin(C.heroes(S, E), E.enemies, strength, seed); F.happened(); sync(F.state()); }; begin(); purseCount = S.coins; showPurse(S.coins);
-  await Promise.all([...units.values()].map(u => glide(u.body, [{translate: `${u.side ? -300 : -300}px 0`, opacity: 0}, {translate: '0', opacity: 1}], 500))); if (gone()) return null; await prepare(begin); if (gone()) return null; C.spend(S, E); keep(); const setPace = () => { pace = S.fast ? 1 / FIGHT_PACE : FIGHT_PACE; }; setPace();
+  const gone = () => screen !== mine; E.fallen = 0; strength = C.units(S); const seed = 1 + Math.floor(Math.random() * 1e6), dangers = aboutRoom(E.room); F.begin(C.heroes(S, E), E.enemies, strength, seed); F.happened(); sync(F.state()); purseCount = S.coins; showPurse(S.coins);
+  await Promise.all([...units.values()].map(u => glide(u.body, [{translate: `${u.side ? -300 : -300}px 0`, opacity: 0}, {translate: '0', opacity: 1}], 500))); if (gone()) return null; if (dangers.length) { screen.append(el('board hint road', dangers.join('<br>'), at(270, 30, 850))); await wait(2200); if (gone()) return null; screen.querySelector('.hint')?.remove(); } const setPace = () => { pace = S.fast ? 1 / FIGHT_PACE : FIGHT_PACE; }; setPace();
   const fast = key(S.fast ? 'chosen' : '', '9-media/fast-forward', at(1482, 130, 82, 82), () => { S.fast = !S.fast; fast.classList.toggle('chosen', S.fast); setPace(); keep(); }); fast.dataset.fast = 1; screen.append(fast);
   for (;;) { const t = F.next(); await tell(F.happened()); if (gone()) return null; sync(F.state()); if (!t) { pace = 1; fast.remove(); break; }
     const u = unitAt(t.side, t.rank); u.e.classList.add('turn'); let o; if (t.side) { await wait(330); o = F.think(1, t.rank); } else { const all = F.options(0, t.rank); o = all[0].ab === -2 ? all[0] : await choose(t); } if (gone()) return null;
@@ -257,8 +247,8 @@ async function chooseDoor(mine) {
   await Promise.all([...units.values()].map(u => glide(u.e, [{transform: u.e.style.transform}, {transform: `translate(${X}px,${FEET}px) scale(.8)`}], 700, 'ease-in'))); if (screen === mine) runRoom();
 }
 function standUp() { S.party.forEach((h, i) => { let u = units.get(uid(0, i)); if (!u) { const r = [...units.values()].filter(x => !x.side).length; u = addUnit(0, i, C.kind(h), r); u.max = C.fullLife(S, h); effect('heal', ...middle(u)); } setLife(u, E.life[i]); u.states.innerHTML = u.html = ''; u.now = []; u.e.querySelector('.dots').innerHTML = ''; }); }
-const FOUND = {jar: '<b>Five coins</b> for the town.', fountain: '<b>Both heroes</b> get half of their life back.', candle: '<b>In the next fight</b> the first hit on each hero does nothing.', whetstone: '<b>Until the fire</b> both heroes hit for +1.', oil: '<b>One more flame:</b> a lost fight can be tried once more.', feast: '<b>Both heroes</b> are at full life.', dare: '<b>You shouted.</b> The next room has one more danger.'}, OFFER = {chest: 'An item', jar: '5 coins', fountain: 'Life', candle: 'Protection', basket: 'Two supplies', whetstone: 'Sharper', grave: 'Item, coins, −life', oil: `A flame, −${COINS.pay} coins`, feast: `Full life, −${COINS.pay} coins`, master: 'A trick, −life', dare: `${COINS.dare} coins, more danger`};
-const PICTURE = {basket: '2-items/backpack', whetstone: '2-items/hammer', grave: '6-buildings/gravestone', oil: '5-food/liquor-02', feast: '5-food/meat', master: '8-ui/user-avatar', dare: '1-game/skull'};   // the others are drawn (places.js)
+const FOUND = {jar: '<b>Five coins</b> for the town.', fountain: '<b>Both heroes</b> get half of their life back.', candle: '<b>In the next fight</b> the first hit on each hero does nothing.', whetstone: '<b>Until the fire</b> both heroes hit for +1.', oil: '<b>One more flame:</b> a lost fight can be tried once more.', feast: '<b>Both heroes</b> are at full life.', dare: '<b>You shouted.</b> The next room has one more danger.'}, OFFER = {chest: 'An item', jar: '5 coins', fountain: 'Life', candle: 'Protection', whetstone: 'Sharper', grave: 'Item, coins, −life', oil: `A flame, −${COINS.pay} coins`, feast: `Full life, −${COINS.pay} coins`, master: 'A trick, −life', dare: `${COINS.dare} coins, more danger`};
+const PICTURE = {whetstone: '2-items/hammer', grave: '6-buildings/gravestone', oil: '5-food/liquor-02', feast: '5-food/meat', master: '8-ui/user-avatar', dare: '1-game/skull'};   // the others are drawn (places.js)
 const thingPicture = (name, open) => PICTURE[name] ? `<div class="slot full" style="left:35px;top:20px;width:170px;height:170px${open ? ';opacity:.5' : ''}">${icon(PICTURE[name])}</div>` : find(name, open);
 const flames = () => { const b = el('flames', '', at(130, 40)); for (let k = 0; k < E.flames; k++) b.append(el('ember', '', at(k * 34, 6, 28, 28))); return b; };
 const itemCard = i => ({value: i, icon: DATA.items[i].icon, name: DATA.items[i].name, words: itemWords(DATA.items[i])});
@@ -269,11 +259,11 @@ function chooseOne(offer) {   // one of the items in the chest, or of the tricks
 }
 async function takeFind(name, box, things) {
   things.forEach(b => b === box ? b.classList.add('taken') : b.classList.contains('taken') || (b.style.filter = 'brightness(.5)')); Sound.play('open'); box.innerHTML = thingPicture(name, true); const mine = screen, item = name === 'chest' || name === 'grave' ? await chooseOne(C.chest(S).map(itemCard)) : name === 'master' ? await chooseOne(C.masters(S).map(trickCard)) : null; if (screen !== mine) return; const got = C.take(S, E, name, item); keep(); const x = parseFloat(box.style.left) + 120, y = 500; await glide(box, [{scale: 1}, {scale: 1.15}, {scale: 1}], 300);
-  screen.querySelector('.hint')?.remove(); const said = got.item != null ? aboutItem(DATA.items[got.item]) : got.pack ? got.pack.map(i => `<b>${PACK[i].name}.</b> ${PACK[i].says}`).join('<br>') : got.taught ? `<b>${got.taught.hero}</b> has learnt a new trick: ${clauses(effects(TRICKS[got.taught.hero][got.taught.i]))}.` : FOUND[got.coins && name !== 'dare' ? 'jar' : name]; screen.append(el('board hint', said, at(270, 30, 850)));
+  screen.querySelector('.hint')?.remove(); const said = got.item != null ? aboutItem(DATA.items[got.item]) : got.taught ? `<b>${got.taught.hero}</b> has learnt a new trick: ${clauses(effects(TRICKS[got.taught.hero][got.taught.i]))}.` : FOUND[got.coins && name !== 'dare' ? 'jar' : name]; screen.append(el('board hint', said, at(270, 30, 850)));
   if (got.item != null) { const it = el('slot full', icon(DATA.items[got.item].icon), {...at(x - 75, 300, 150, 150), zIndex: 9}); it.dataset.found = got.item; screen.append(it); effect('crit', x, 375, 380, 700); Sound.play('won'); await glide(it, [{transform: 'translateY(150px) scale(.3)'}, {transform: 'scale(1.1)', offset: .4}, {transform: 'scale(1)'}], 800); await wait(500); await glide(it, [{transform: 'none'}, {transform: `translate(${330 - x}px,170px) scale(.3)`}], 520); it.remove(); }
   if (got.coins) { for (let i = 0; i < got.coins; i++) { coinFrom(x, y); await wait(130); } await wait(700); }
   if (name === 'oil' || name === 'feast') { purseCount = S.coins; showPurse(S.coins); screen.querySelector('.flames').replaceWith(flames()); }
-  if (got.pack || got.taught || ['whetstone', 'oil', 'dare'].includes(name)) { Sound.play('good'); await wait(900); }
+  if (got.taught || ['whetstone', 'oil', 'dare'].includes(name)) { Sound.play('good'); await wait(900); }
   for (const u of units.values()) if (u.life !== E.life[u.id] || name === 'candle') { const more = E.life[u.id] > u.life; effect(name === 'candle' ? 'shield' : more ? 'heal' : 'dark', ...middle(u)); Sound.play(name === 'candle' || more ? 'heal' : 'bad'); setLife(u, E.life[u.id]); if (name === 'candle') u.states.innerHTML = u.html = `<span class="good" data-sign="ward">${SIGNS.ward[1](1)}</span>`; await wait(320); }
 }
 async function lightHere(mine) {   // the last room: a tap on the wood lights the fire
