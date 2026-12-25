@@ -1186,3 +1186,10 @@ ir Vampire / Auspex 34>e1234: hits on the target ignore its blocks all fight; co
 ir Vampire / Blood Thirst 1234>self: for the whole fight heals by half the harm done; takes no action. Better: Hunger for Hearts - stronger critical hits too; or Irresistible Thirst for Blood - heals more | heal 50% of physical damage; cost 40 rage; Hunger critical +50%; Irresistible 65%
 ir Vampire / Feature passive: hits harder each time an enemy flees or breaks down | attack +6
 
+$ show 'br:Cactonid Hominid Duplicant'
+br Cactonid Hominid Duplicant character: looks like a corpse; frightens and heals from the back | life 32; speed 8; dodge 10; armour 0
+br Cactonid Hominid Duplicant / Rotten Rebuke 34>e1234: hit; leeches: helping friends blights the target and heals its foes; frightens | damage 4-8; hit chance 88%; crit 8%; stress +10 (preparation round +5)
+br Cactonid Hominid Duplicant / Battle Regrowth 34>a1234: heals; heals over several rounds | heals 4-8, then 4 a round
+br Cactonid Hominid Duplicant / Filth Powder 34>e1234: hit; makes hidden ones visible; frightens; the target resists blight less | damage 3-5; hit chance 95%; crit 4%; stress +13; blight resistance -10%, chance 110%
+br Cactonid Hominid Duplicant / Back Lash 12>e12: hit; moves the user back 1 | damage 3-6; hit chance 67.5%; crit 2%
+
