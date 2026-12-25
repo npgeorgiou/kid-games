@@ -1,0 +1,72 @@
+hero H: life 23, alert 7
+  A: 12 > foe 12: hit 3, burn 1 2, weak 1 2
+    from: dd Plague Doctor / Noxious Blast
+    card: Crimson Sentry (stormbound)
+    for: rots the enemy for H.C
+    as one: in one move the blow lands, the wound festers and the arm grows heavy
+  B: 12 > foe 1234: burn 2 2
+    from: dd2 Occultist / Malediction (Aspirant)
+    card: Copperskin Ranger (stormbound)
+    for: rots several for H.C
+  C: 12 > me: next 7, pay 1
+    from: dd2 Man-at-Arms / Bellow (Vanguard)
+    card: Heliotroopers (stormbound)
+    for: rises again and again, and H.A falls harder each time
+enemy E1: burster, life 10, alert 9
+  A: 123 > foes: burn 1 3, weak 1 2
+    from: br Troglodyte Hunter / Subhuman Bile
+    card: Flash Freeze (runeterra)
+    left out: hit = the move stays simple without it
+    for: spreads the rot for E3.B
+  B: 1234 > me: answer 1 1, heal 1
+    from: br Cactonid Arcanoid / Salivation
+    card: Kindly Tavernkeeper (runeterra)
+    left out: drain = the move stays simple without it
+    for: stands swollen before E4, and whoever strikes him is soiled
+enemy E2: body, life 11, alert 3
+  A: 12 > foe 12: hit 5
+    from: dd Pelagic Grouper / Seaward Slash
+    card: Impera Brigade (gwent)
+    for: is food for E3 and in the way of the heroes
+  B: 34 > foe 12: hit 1, me forward 1, me block 1
+    from: ir Dark Knight / Unfeeling Aggression
+    card: Hefty Helge (gwent)
+    left out: many = the move stays simple without it
+    for: crawls before E1 and E4
+    as one: in one move the blow lands, the striker presses on and the striker covers himself
+enemy E3: eater, life 14, alert 3
+  A: 234 > friend 1234: eat 8 3, me heal 9
+    from: dd2 Butcher / Vile Feast
+    card: Toad Prince (gwent)
+    left out: many = it eats for itself alone
+    for: eats E2 before it falls
+  B: 123 > foe 12 all: hit 2 burning 6
+    from: dd Runaway / Backdraft
+    card: Bruxa (gwent)
+    left out: ignore_defence = the move stays simple without it
+    for: bites where E1 and E4 have rotted
+enemy E4: spreader, life 8, alert 11
+  A: 123 > foe 12 all: burn 1 2, soft 1 2
+    from: dd2 Whipper (Ignited) / Infernal Taskmaster
+    card: Quicksand (runeterra)
+    left out: hit = the move stays simple without it
+    for: rots both for E3.B
+  B: 1234 > friend 1234: soon 1, strong 1 2
+    from: dd Baron / Forced Enthusiasm
+    card: Prowl (runeterra)
+    for: wakes E3 so that it bites first
+enemy E5: raiser, life 8, alert 5
+  A: 1234 > me: summon E2, block 1
+    from: br Levantine Enchantress / Serpent's Call
+    card: Knickers (gwent)
+    for: raises E2, food for E3
+  B: 34 > foe 12: hit 2 burning 4, burn 1 2, me forward 1
+    from: dd Grave Robber / Lunge
+    card: Savage Bear (gwent)
+    for: throws grave earth into the wounds of E1.A
+    as one: in one move the blow lands, the wound festers and the striker presses on
+group: E5 E3 E2 E4
+group: E2 E2 E3 E4
+group: E1 E5 E2 E5
+group: E2 E3 E3 E4
+group: E5 E5 E1 E1
