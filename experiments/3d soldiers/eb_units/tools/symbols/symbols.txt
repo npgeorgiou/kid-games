@@ -395,3 +395,13 @@ ring sign | indian | sign | Parasu Pattya Sreni
 sceptre | indian | whole | Parasu Pattya Sreni
 two lions | indian | whole | Parasu Pattya Sreni
 two sphinxes | indian | whole | Parasu Pattya Sreni
+running hound | hellenic | sign
+Herakles with a club | hellenic | sign
+Bactrian camel | Baktria | sign
+flying dove | Epeiros | sign
+owl from the front | Saba | sign
+cobra | african | sign
+running wave band | hellenic | whole
+crescent band | Pahlava | whole
+small hexafoil | Lusotannan | sign
+gorgon's head | hellenic | sign

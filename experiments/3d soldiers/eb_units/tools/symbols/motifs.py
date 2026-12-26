@@ -941,3 +941,15 @@ M = {}
 for home, items in TABLE.items():
     assert len(items) == 15, home
     for i, (name, note, draw) in enumerate(items): M[(home, ROWS[i // 5], name)] = (note, draw())
+
+# ---------------- SECTION: KEPT -- pieces no table row uses, kept as extra symbols of their home (symbols.txt)
+drawings.d['running hound'] = fit(F('hound'), 96, 80)
+drawings.d['Herakles with a club'] = fit(F('hercules'), 80, 96)
+drawings.d['Bactrian camel'] = fit(F('camel2'), 96, 90)
+drawings.d['flying dove'] = fit(F('doveflying'), 90, 80)
+drawings.d['owl from the front'] = fit(F('owlfront'), 80, 96)
+drawings.d['cobra'] = fit(F('cobra'), 70, 96)
+drawings.d['running wave band'] = band(u_wave, 18)
+drawings.d['crescent band'] = band(u_crescent, 22)
+drawings.d['small hexafoil'] = hexafoil()
+drawings.d["gorgon's head"] = gorgonhead()
