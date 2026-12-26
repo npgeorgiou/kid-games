@@ -180,7 +180,7 @@ const soldiers = Array.from({length: SOLDIERS}, (_, i) => {
   const g = new T.Group(), geo = shape(D.body).clone(); const row = i < 3 ? 0 : i < 7 ? 1 : 2; g.position.set((i - [1, 4.5, 8][row]) * 1.4, 1.35 - row * 1.35, 0);
   const body = new T.Mesh(geo, bodyPaint); body.frustumCulled = false;
   const spot = new T.Mesh(new T.CircleGeometry(.55, 24), shade); spot.position.z = .01; g.add(body, spot); world.add(g);
-  return {i, g, geo, spot, gear: {}, time: 0, clip: null, pace: .93 + Math.random() * .14, bag: [], move: new T.Vector3(), now: bones.map(() => new T.Quaternion()), from: null, skin: bones.map(() => new T.Matrix4()), pose: bones.map(() => new T.Matrix4())};
+  return {i, g, geo, spot, gear: {}, spare: [], time: 0, clip: null, pace: .93 + Math.random() * .14, bag: [], move: new T.Vector3(), now: bones.map(() => new T.Quaternion()), from: null, skin: bones.map(() => new T.Matrix4()), pose: bones.map(() => new T.Matrix4())};
 });
 function dress() {
   const u = unit();
@@ -191,6 +191,25 @@ function dress() {
     if (old) s.g.remove(old);
     delete s.gear[k];
     if (n) { const o = objects.get(n), m = new T.Mesh(shape(o), paint); m.name = n; m.matrixAutoUpdate = false; m.frustumCulled = false; m.bone = o.bone; s.gear[k] = m; s.g.add(m); colour(m, u, s); }
+  }
+  for (const s of soldiers) spares(s, u);
+}
+// Javelinmen carry spare javelins behind the shield, spread as on the user's own shield with javelins:
+// 1. Three of the soldier's own javelin, their middles 0.037 behind the middle of the shield and 0.06 higher up along it.
+// 2. The middle one points straight up along the shield as he stands; the other two are turned 5.5 degrees to either side in the shield's plane.
+// 3. They are fixed to the shield, so they move and lift with it.
+const SPARE = {behind: .037, up: .06, turn: 5.5 * Math.PI / 180};
+function spares(s, u) {
+  for (const m of s.spare) s.g.remove(m);
+  s.spare = [];
+  const shield = s.gear.shield && objects.get(s.gear.shield.name), javelin = s.gear.weapon && objects.get(s.gear.weapon.name);
+  if (u.type !== 'javelinman' || !shield?.back || !javelin?.shaft) return;
+  const middle = new T.Vector3().fromArray(shield.back), up = new T.Vector3().fromArray(shield.back, 3), out = new T.Vector3().fromArray(shield.look, 6);
+  const at = middle.addScaledVector(up, SPARE.up).addScaledVector(out, -SPARE.behind), centre = new T.Vector3().fromArray(javelin.shaft), head = new T.Vector3().fromArray(javelin.shaft, 3);
+  for (const k of [-1, 0, 1]) {
+    const m = new T.Mesh(shape(javelin), paint), turn = new T.Quaternion().setFromUnitVectors(head, up.clone().applyAxisAngle(out, k * SPARE.turn));
+    m.rest = new T.Matrix4().compose(at, turn, one).multiply(new T.Matrix4().makeTranslation(-centre.x, -centre.y, -centre.z));
+    m.matrixAutoUpdate = false; m.frustumCulled = false; s.spare.push(m); s.g.add(m);
   }
 }
 function colour(m, u, s) { const o = objects.get(m.name); if (o.face) m.material = shieldPaint(o, objects.get(pick(u, s.i, 'symbol')), coloursOf(u)); }
@@ -242,6 +261,7 @@ function pose(s, dt) {
   const e = s.pose[0].elements; s.spot.position.set(e[12], e[13], .01);
   const lift = LIFTED.includes(unit().type) ? LIFT : 0; RAISE.makeTranslation(0, 0, lift);
   for (const k in s.gear) { s.gear[k].matrix.multiplyMatrices(k === 'shield' ? RAISE : basis.identity(), s.skin[s.gear[k].bone]); s.gear[k].matrixWorldNeedsUpdate = true; }
+  for (const m of s.spare) { m.matrix.multiplyMatrices(s.gear.shield.matrix, m.rest); m.matrixWorldNeedsUpdate = true; }
 }
 function resize() { const r = $('stage').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
@@ -265,7 +285,7 @@ const small = new T.WebGLRenderer({antialias: true, alpha: true}); small.setSize
 const box = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, -50, 50), holder = new T.Group(), ghost = new T.Mesh(shape(D.body), new T.MeshLambertMaterial({color: 0x6b675f}));
 box.add(lights(), holder);
 // Held things and helmets are drawn to one scale per group (weapons per soldier type, shields, helmets): the largest fills its picture.
-// A shield is measured by its painted side only, so javelins held behind it do not count.
+// A shield is measured by its painted side only.
 const extent = o => { const P = o.points, use = o.face ? o.faces.filter((_, i) => o.face[i * 2] !== null) : o.faces; let m = 0; for (let k = 0; k < 3; k++) { let lo = Infinity, hi = -Infinity; for (const f of use) { lo = Math.min(lo, P[f * 3 + k]); hi = Math.max(hi, P[f * 3 + k]); } m = Math.max(m, hi - lo); } return m; };
 const group = o => o.slot === 'weapon' ? 'weapon ' + o.types[0] : o.slot, largest = {};
 for (const o of D.objects) if (['weapon', 'shield', 'helmet'].includes(o.slot) && o.kind !== 'standard') largest[group(o)] = Math.max(largest[group(o)] || 0, o.size = extent(o));

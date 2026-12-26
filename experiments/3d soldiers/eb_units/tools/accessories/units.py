@@ -55,13 +55,14 @@ def units():
         o['factions'] += [x for x in f if x not in o['factions']]
         for m in re.findall(r'(?m)^officer\s+(\S+)', b):                          # an officer serves the factions of the units he leads
             if m in OFFICER: k = out.setdefault(OFFICER[m], dict(cultures=[], types=[], factions=[])); k['factions'] += [x for x in f if x not in k['factions']]
+    for o in out.values(): o['types'] = o['types'] or [None, None]           # an officer has no unit line of his own
     return out
 def cultures(names):
     """The cultures of a list of units, most frequent first."""
     c = collections.Counter()
     for n in names:
         u = units().get(n)
-        if u: c.update(u['cultures'])
+        if u and u['cultures']: c.update(u['cultures'])                          # an officer has only factions: his cultures come from his name
         else: c.update(next((k.split() for k, p in OTHER.items() if re.match(f'(?:{p})', n)), [v for k, v in OFFICERS.items() if k in n.lower()][:1]))
     return [k for k, _ in c.most_common()]
 

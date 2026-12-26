@@ -11,7 +11,9 @@ Usage: export_data.py units.blend     (Python with bpy)
    whose colour comes from a picture gives white, and the body carries that picture and its UVs (one pair per triangle corner).
 5. Normals: Blender's own, for every triangle corner (shade smooth, for the body too).
 6. Shield faces: where each corner of a shield's outer side lies on its face, as seen from the front while its soldier stands
-   (0,0 = middle, up = +, in heights of the shield), so the page can paint any two colours and symbol on it.
+   (0,0 = middle, up = +, in heights of the shield), so the page can paint any two colours and symbol on it; and its middle and
+   straight up along it, where the page puts spare javelins.
+7. Javelins: the middle of the length and the way the head points.
 """
 import base64, json, os, sys, zlib
 import bpy
@@ -20,12 +22,14 @@ import numpy as np
 from mathutils import Matrix, Quaternion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "tools", "accessories"))
+from shape import tip
 RATE = 20
 # the user's own objects have no kind; his names say what they are
 OWN_KIND = {"SWORD": "sword", "kopis": "curved sword", "axe": "axe", "club": "club", "falx": "curved sword", "CLUB": "two-hander",
             "JAVELIN": "javelin", "spear": "spear", "SARISSA": "pike", "bow": "bow", "composite bow": "bow", "Shield": "curved shield",
             "square bended shield": "curved shield", "small square shield.001": "flat shield", "hoplite shield": "round shield",
-            "SMALL ELBOW SHIELD": "small shield", "shield with javelins": "shield with javelins", "ShoulderPads": "shoulder armour",
+            "SMALL ELBOW SHIELD": "small shield", "shield with javelins": "flat shield", "ShoulderPads": "shoulder armour",
             "SMURF HELMET": "helmet"}
 SLOT = {"scabbard": "scabbard", "quiver": "quiver", "shoulder armour": "shoulders", "helmet": "helmet", "torc": "neck", "chest piece": "chest",
         "pteryges": "pteryges", "belt strap": "belt", "standard": "shield"}
@@ -135,23 +139,10 @@ for track in arm.animation_data.nla_tracks:
 def shield_face(o):
     """Adds o["face"] (two numbers per triangle corner, None off the face), o["wide"] (width : height), o["look"] and o["backed"]."""
     P, F = np.array(o["points"]).reshape(-1, 3), np.array(o["faces"]).reshape(-1, 3)
-    root = {}                                                             # loose parts, joined where points share a place
-    find = lambda k: k if root.setdefault(k, k) == k else find(root[k])
-    for t in F:
-        a, b, c = (find(tuple(P[i].round(3))) for i in t)
-        root[b] = a
-        root[find(c)] = find(a)
-    part = [find(tuple(P[t[0]].round(3))) for t in F]
-    wood = np.zeros(len(F), bool)
-    for k in set(part):                                                   # everything but the spare javelins
-        mine = np.array([p == k for p in part])
-        q = P[np.unique(F[mine])]
-        long = np.sort(np.ptp((q - q.mean(0)) @ np.linalg.svd(q - q.mean(0), full_matrices=False)[2].T, axis=0))[::-1]
-        wood |= mine & ~(long[0] > .7 and long[1] < .13)
     N = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
     area = np.linalg.norm(N, axis=1) + 1e-12
-    n = np.linalg.eigh((N[wood] / area[wood, None]).T @ N[wood])[1][:, 2]
-    middle = (P[F[wood]].mean(1) * area[wood, None]).sum(0) / area[wood].sum()
+    n = np.linalg.eigh((N / area[:, None]).T @ N)[1][:, 2]
+    middle = (P[F].mean(1) * area[:, None]).sum(0) / area.sum()
     # how it hangs while the soldier stands: the first moment of his type's stand clip
     clip = next(c for c in data["clips"][o["types"][0]] if c["name"] == "stand")
     pose = {}
@@ -166,7 +157,8 @@ def shield_face(o):
         n = -n
     up = turn.T @ [0, 0, 1]
     up = up - n * (up @ n)
-    face = wood & (N @ n > .25 * area)
+    o["back"] = [round(float(x), 4) for x in (*middle, *up / np.linalg.norm(up))]   # its middle and straight up along it while he stands: where spare javelins go
+    face = N @ n > .25 * area
     corners = P[F[face]].reshape(-1, 3)
     a = np.cross(up, n)
     a, up = a / np.linalg.norm(a), up / np.linalg.norm(up)
@@ -190,9 +182,20 @@ def shield_face(o):
     o["backed"] = bool(area[face].sum() < .7 * area.sum())                        # it has a back of its own
 
 
+def shaft(o):
+    """Adds o["shaft"]: the middle of a javelin's length and the way its head points."""
+    P = np.array(o["points"]).reshape(-1, 3)
+    a = np.linalg.svd(P - P.mean(0), full_matrices=False)[2][0]
+    a = a * tip(P, a)
+    t = (P - P.mean(0)) @ a
+    o["shaft"] = [round(float(x), 4) for x in (*(P.mean(0) + a * (t.max() + t.min()) / 2), *a)]
+
+
 for o in data["objects"]:
     if "shield" in o["kind"]:
         shield_face(o)
+    if o["kind"] == "javelin":
+        shaft(o)
 data["palette"] = palette
 data["symbols"] = json.load(open(os.path.join(HERE, "..", "source", "symbols", "symbols.json"), encoding="utf-8"))
 data["motifs"] = json.load(open(os.path.join(HERE, "..", "source", "symbols", "motifs.json"), encoding="utf-8"))

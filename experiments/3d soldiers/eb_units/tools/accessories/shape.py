@@ -14,3 +14,10 @@ def apart(a, b, slide=False):
     if slide: A, B = A - (A.max(0) + A.min(0)) / 2, B - (B.max(0) + B.min(0)) / 2
     return max(np.percentile(cKDTree(A).query(B)[0], 95), np.percentile(cKDTree(B).query(A)[0], 95)) / size
 def same(a, b, limit=.035, slide=False): return apart(a, b, slide) < limit
+def stick(P):
+    """A loose part that is a javelin or a shaft: long and thin along its main direction."""
+    q = np.asarray(P) - np.mean(P, 0); e = np.ptp(q @ np.linalg.svd(q, full_matrices=False)[2].T, 0); return e[0] > .9 and e[1] < .16
+def tip(P, a):
+    """+1 if a javelin's head is at its +a end: the end that closes in one point, else the one that swells."""
+    P = np.asarray(P); q = P - P.mean(0); t = q @ a; L = np.ptp(t); r = np.linalg.norm(q - np.outer(t, a), axis=1)
+    end = [(len(np.unique(np.round(P[u > u.max() - .03 * L], 4), axis=0)), -r[u > u.max() - .25 * L].max()) for u in (t, -t)]; return 1 if end[0] < end[1] else -1

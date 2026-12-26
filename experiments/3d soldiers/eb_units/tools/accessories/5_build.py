@@ -5,7 +5,19 @@ from mathutils import Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 bpy.ops.wm.open_mainfile(filepath=os.environ['ACC_BLEND'],use_scripts=False)
 print(bpy.app.version_string,bpy.data.version)
-from lib import FS;from units import cultures,FACTION
+from lib import FS;from units import cultures,FACTION;from shape import stick
+import bmesh
+for ob in bpy.data.objects:                                                       # his shields lose their spare javelins too: the unit maker puts the soldier's own behind the shield
+    if ob.type=='MESH' and 'shield' in ob.name.lower():
+        bm=bmesh.new();bm.from_mesh(ob.data);root={}
+        find=lambda k:k if root.setdefault(k,k)==k else find(root[k])
+        for v in bm.verts: root[find(v.index)]=find(('at',)+tuple(round(x,4) for x in v.co))
+        for e in bm.edges: root[find(e.verts[0].index)]=find(e.verts[1].index)
+        part=collections.defaultdict(list)
+        for v in bm.verts: part[find(v.index)].append(v)
+        gone=[v for vs in part.values() if stick([tuple(v.co) for v in vs]) for v in vs]
+        if gone: bmesh.ops.delete(bm,geom=gone,context='VERTS');bm.to_mesh(ob.data);print('spare javelins off',ob.name,len(gone))
+        bm.free()
 FLIP=True
 O=[o for f in('worn_fit','held','heads','pteryges','armour') for o in pickle.load(open(os.environ['ACC_WORK']+'/'+f+'.pkl','rb'))]
 for o in O:
