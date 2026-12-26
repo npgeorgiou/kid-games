@@ -4,8 +4,9 @@
 Usage: trace_photo.py [name ...]     (no name: all; needs opencv, numpy)
 references/sources/<name>.json says how, references/sources/<name>.jpg (or .png) is the picture as found; writes references/<name>.png.
 1. "crop" [x0, y0, x1, y1] cuts the symbol out of a bigger picture.
-2. The figure is every pixel darker ("keep": "dark") or lighter ("light") than "level".
-3. "from" says where the picture comes from (link or picture number).
+2. The figure is every pixel darker ("keep": "dark") or lighter ("light") than "level", or ("keep": "between") between the two levels of "level" [low, high]: a coloured fill whose darker drawn lines stay out as incised lines.
+3. "part" (optional, 0..1) keeps only the pieces at least that share of the biggest one: cuts the symbol free of a frame that the crop box cannot leave out.
+4. "from" says where the picture comes from (link or picture number).
 """
 import glob, json, os, sys
 import cv2, numpy as np
@@ -14,7 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REF = os.path.join(HERE, 'ref
 def make(name):
     how = json.load(open(f'{REF}/sources/{name}.json')); g = cv2.imread(glob.glob(f'{REF}/sources/{name}.[jp][pn]g')[0], cv2.IMREAD_GRAYSCALE)
     x0, y0, x1, y1 = how.get('crop', (0, 0, g.shape[1], g.shape[0])); g = g[y0:y1, x0:x1]
-    m = (g < how['level'] if how['keep'] == 'dark' else g > how['level']).astype(np.uint8)
+    lv = how['level']; m = {'dark': lambda: g < lv, 'light': lambda: g > lv, 'between': lambda: (g > lv[0]) & (g < lv[1])}[how['keep']]().astype(np.uint8)
+    if 'part' in how:
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8); big = st[1:, 4].max(); m = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= how['part'] * big]).astype(np.uint8)
     out = np.zeros((m.shape[0] * K, m.shape[1] * K, 4), np.uint8); out[..., 3] = cv2.resize(m * 255, None, fx=K, fy=K, interpolation=cv2.INTER_LINEAR)
     cv2.imwrite(f'{REF}/{name}.png', out)
 for n in sys.argv[1:] or [os.path.basename(f)[:-5] for f in glob.glob(f'{REF}/sources/*.json')]: make(n); print(n)
