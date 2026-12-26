@@ -161,9 +161,6 @@ def crestedserpent():
     """The great serpent of the Greeks and Getai, with ears, crest and a fish's tail."""
     body = scaly('-15,-22 -6,-12 8,-7 24,-3 36,8 34,24 18,33 -2,33 -20,29 -34,34 -44,26', [17, 18, 19, 19, 18, 16, 13, 9, 5], 34, 6, 1); tail = over(leaf(-43, 28, -148, 20, 8), leaf(-43, 28, -92, 20, 8), 0)
     return over(fit(dragonhead() & S('-60,-60* 60,-60* 60,-14* 20,2* 2,14* -60,14*'), 40, 34, -22, -30), body + tail, 1.3)      # the head without its neck
-def ringserpent():
-    a = np.radians(np.linspace(-118, 206, 40)); body = scaly(np.stack([35 * np.cos(a), 35 * np.sin(a)], 1), [14, 16, 16, 16, 15, 13, 10, 7, 3], 48, 5, 1)
-    return over(at(fit(dragonhead() & S('-60,-60* 60,-60* 60,-14* 20,2* 2,14* -60,14*'), 30, 30), -24, -29, 1, -38), body, 1.3)
 def curleddragon():
     """A dragon rolled up like the beasts on the gold plaques of the steppe."""
     body = scaly('-20,-28 -4,-36 16,-33 31,-19 35,2 27,23 8,34 -13,32 -26,19 -24,4 -12,-2 -4,6', [20, 23, 24, 24, 23, 20, 15, 10, 6, 3], 34, 6, 1)

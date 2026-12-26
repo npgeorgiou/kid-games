@@ -4,7 +4,7 @@ import numpy as np
 from shapely import affinity
 from shapely.geometry import LineString, Polygon, box
 from pen import *
-from creatures import F, fit, over, ticks, eyehole, lion, leopard, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, zeus, arethusa, horseman, dioskouros, herakles, eaglestooping, boar, houndleaping, archer, seated, dionysos, sphinx, runningleg, warelephant, dragonstandard, crestedserpent, ringserpent, curleddragon
+from creatures import F, fit, over, ticks, eyehole, lion, leopard, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, zeus, arethusa, horseman, dioskouros, herakles, eaglestooping, boar, houndleaping, archer, seated, dionysos, sphinx, runningleg, warelephant, dragonstandard, crestedserpent, curleddragon
 d = {}
 
 # ---------------- SECTION: FIGURES 1 -- gorgon with tongue, palm, two serpents, big serpent, lion face
