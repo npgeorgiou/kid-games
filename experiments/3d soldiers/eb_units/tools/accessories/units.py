@@ -1,7 +1,10 @@
-"""What the mod's files say about each foot unit: its cultures, and the soldier type (animation set) of its first and second weapon.
+"""What the mod's files say about each foot unit: its cultures, its factions, and the soldier type (animation set) of its first and second weapon.
+Run alone, it writes to ../../unit_maker/unit_factions.json the factions each unit belongs to: those that own it and share one of its cultures
+(the mod lets every faction own most units, to hire them where it holds land).
 
 1. Culture: the group in the unit's name in export_descr_unit.txt; OTHER lists the units whose group is only the mod's filing, after the mod's own descriptions.
 2. Type: the unit's skeletons in descr_model_battle.txt (first and second weapon) say how it fights; for one-handed swings the weapon class tells swords from axes and clubs.
+3. Factions: the game's factions among the unit's owners (`ownership`), an officer's those of the units he leads; rebels and mercenaries are none.
 """
 import collections, functools, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,6 +22,10 @@ FACTION = {'Makedonia': 'hellenic', 'Epeiros': 'hellenic', 'Koinon Hellenon': 'h
            'Getai': 'thracian', 'Pontos': 'eastern', 'Hayasdan': 'eastern', 'Pahlava': 'eastern', 'Swêboz': 'germanic', 'Lusotannan': 'iberian', 'Carthage': 'carthaginian', 'Rome': 'italic', 'Saba': 'arabian', 'Saka Rauka': 'steppe', 'Sauromatae': 'steppe'}
 OFFICERS = dict(roman='italic', hellenic='hellenic', greek='hellenic', celtic='celtic', germanic='germanic', sweboz='germanic', getai='thracian', eastern='eastern', pontos='eastern', hayasdan='eastern', lusitanian='iberian', saba='arabian', steppe='steppe',
                 saka='steppe', sarmatian='steppe', parthian='eastern', carthage='carthaginian', rebel='hellenic')
+# the mod's faction names in export_descr_unit.txt -> the factions as the game and the unit maker name them
+OWNER = dict(macedon='Makedonia', thrace='Epeiros', greek_cities='Koinon Hellenon', romans_julii='Arche Seleukeia', numidia='Ptolemaioi', romans_brutii='Baktria',
+             scythia='Arverni', gauls='Aedui', britons='Pritanoi', germans='Swêboz', dacia='Getai', spain='Lusotannan', egypt='Carthage', saba='Saba', seleucid='Rome',
+             carthage='Pontos', romans_scipii='Hayasdan', parthia='Pahlava', pontus='Saka Rauka', armenia='Sauromatae')
 clean = lambda n: re.sub(r'\s+', ' ', re.sub(r'[^\x20-\x7e\xa0-\xff]', '', n)).strip()
 def soldier_type(skeleton, weapon):
     s = re.sub('_(fast|semi|slow|big|verybig)', '', skeleton)
@@ -43,7 +50,11 @@ def units():
         c = next((k.split() for k, p in OTHER.items() if re.match(f'(?:{p})', n)), [g] if g else []); sk = skel.get(re.search(r'(?m)^soldier\s+([^,]+)', b)[1].strip().lower(), [])
         w = [strip(re.search(rf'(?m)^{k}\s+(.*)', b)[1]).split(',')[8].strip() for k in ('stat_pri', 'stat_sec')]
         t = [soldier_type(s, w[i]) for i, s in enumerate(sk[:2])] if 'infantry' in b[:900] else []
-        o = out.setdefault(n, dict(cultures=[], types=[])); o['cultures'] += [x for x in c if x not in o['cultures']]; o['types'] = o['types'] or (t + [None, None])[:2]
+        f = [OWNER[x.strip()] for x in strip(re.search(r'(?m)^ownership\s+(.*)', b)[1]).split(',') if x.strip() in OWNER]
+        o = out.setdefault(n, dict(cultures=[], types=[], factions=[])); o['cultures'] += [x for x in c if x not in o['cultures']]; o['types'] = o['types'] or (t + [None, None])[:2]
+        o['factions'] += [x for x in f if x not in o['factions']]
+        for m in re.findall(r'(?m)^officer\s+(\S+)', b):                          # an officer serves the factions of the units he leads
+            if m in OFFICER: k = out.setdefault(OFFICER[m], dict(cultures=[], types=[], factions=[])); k['factions'] += [x for x in f if x not in k['factions']]
     return out
 def cultures(names):
     """The cultures of a list of units, most frequent first."""
@@ -53,3 +64,9 @@ def cultures(names):
         if u: c.update(u['cultures'])
         else: c.update(next((k.split() for k, p in OTHER.items() if re.match(f'(?:{p})', n)), [v for k, v in OFFICERS.items() if k in n.lower()][:1]))
     return [k for k, _ in c.most_common()]
+
+
+if __name__ == '__main__':
+    import json
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'unit_maker', 'unit_factions.json')
+    json.dump({n: [f for f in u['factions'] if FACTION[f] in u['cultures']] for n, u in sorted(units().items())}, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)

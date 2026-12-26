@@ -619,7 +619,7 @@ d['laughing gorgon'] = rim(1, 1.4) + keyring(24, 41, 6.6) + ring(0, 0, 39.6, 1.2
 
 # ---------------- SECTION: CREATURES -- every sign with an animal, a bird or a person, made from the bodies in creatures.py
 RIM = lambda w=2.4: ring(0, 0, 50, w)
-from creatures import F, fit, over, ticks, eyehole, lion, leopard, lionhead, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, zeus, arethusa, horseman, dioskouros, herakles, archer, seated, dionysos, sphinx, runningleg, warelephant
+from creatures import F, fit, helmetside, plain, over, ticks, eyehole, lion, leopard, lionhead, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, zeus, arethusa, horseman, dioskouros, herakles, archer, seated, dionysos, sphinx, runningleg, warelephant
 DOTTED = lambda: RIM(1.4) + dots(54, 46.6, 1) + ring(0, 0, 43.6, 1.2)
 def ground(x0, x1, y, w=1.8): return Z(f'{x0},{y} {x1},{y}', w)
 def palmbehind(g, h, x, y, fr=22, dates=True): return over(g, at(palm(h, fr, dates), x, y), 1.4)
@@ -685,17 +685,16 @@ d['spread eagle'] = fit(romaneagle(), 110, 100)
 d['lightning and lions'] = Q(bolt('3,-11 3,-19 6,-23 3,-30 5,-40 4,-45', 1.7, 5) + bolt('6,-11 8,-18 11,-18 12,-25 15,-25 16,-32 19,-37', 1.7, 5)) + Y(L('0,-11 0,-49', 2.4, 1.6)) + E(0, 0, 6, 10) - E(0, 0, 4.4, 8.2) + C(0, 0, 2.8) + X(fit(F('lionwalk') - eyehole(-40, -24, 2, 12) - L('-29,-36 -33,-22 -33,-6', 2.4) - L('-13,-15 -8,-4 -15,12', 2.4), 26, 24, 24, 0, True))
 d['lion face'] = RIM(3) + rot(S('-4.6,-29* 0,-43* 4.6,-29*'), 18) + ring(0, 0, 32, 1.6) + fit(F('lionface'), 50, 54, 0, 0)
 d['lion medal'] = RIM() + dots(36, 45, 1.2) + ring(0, 0, 42, 1.2) + fit(F('lionface'), 74, 74, 0, 1)
-d['bull head'] = RIM(3.4) + ring(0, 0, 45, 1.2) + fit(F('ox2') - R(-20, 38, 20, 52), 72, 70, 0, 0)
-d['ibex'] = fit(F('goat2'), 90, 98)
+d['bull head'] = RIM(3.4) + ring(0, 0, 45, 1.2) + fit(plain(F('ox2') - R(-20, 38, 20, 52)) - X(C(14, 4, 3.4)), 72, 70, 0, 0)
+d['ibex'] = fit(plain(F('goat2'), r=1), 90, 98)
 d["horse's head"] = fit(F('horsehead'), 98, 100)
 d['lying stag'] = fit(staglying() - spiral(-10, 14, 5.6, 1.6, 20, 1, 1.8), 98, 98)
 d['owl of Athens'] = RIM() + fit(F('owlopen'), 82, 60, 0, 3) + X(twig('4,-36 14,-34 24,-28', 5, 5.4, 2.4, 1)) + C(0, -36, 1.6) + ground(-20, 20, 27, 1.6)
 d['cock'] = DOTTED() + fit(F('cock'), 68, 68, 0, -2) + (ground(-24, 24, 34, 1.6) & C(0, 0, 43))
 d['Arethusa and dolphins'] = RIM(1.4) + dots(60, 47.4, 0.9) + ring(0, 0, 44.8, 1) + fit(arethusa(), 58, 58, 0, 0) + U(*[G(affinity.translate(affinity.rotate(fit(F('dolphin'), 22, 22, 0, 0, m).g, a, origin=(0, 0)), x, y)) for x, y, a, m in ((-33, 4, -90, False), (-22, -31, -30, False), (33, -5, 90, False), (24, 29, 140, False))])
 d['grazing stag'] = fit(staggrazing(), 98, 90, 0, -2) + ground(-46, 46, 43)
-d['helmet'] = wreathteeth() + fit(F('helmet'), 60, 64, 0, 0)
-HL = lambda: over(at(L('0,0 6,-8 16,-9 22,-3 20,4 14,5', 5, 1.6) - ticks('5,-6 10,-9 16,-8.6 20.6,-4 20,2', '-1.4,-2.4 1.4,2.4', 1), -33, -32, .9), lion(), 1.1)      # a lion with a ram's horn
-d['horned lion'] = RIM(5) - dots(16, 47.4, 1.1) + fit(HL(), 74, 60, 0, 1)
+d['helmet'] = wreathteeth() + fit(helmetside(), 64, 64, 0, 0)
+d['lion in a ring'] = RIM(5) - dots(16, 47.4, 1.1) + fit(lion(), 74, 60, 0, 1)
 d['ox skull'] = wreathteeth() + fit(F('ox2') - R(-20, 38, 20, 52) - X(E(16, 0, 4.6, 3.6, 20)) - X(E(4, 34, 2, 3)) - L('0,-16 -1.4,-8 1.2,0 0,8', 1.2, .8), 66, 66, 0, 0)
 d['scorpion in a ring'] = RIM(5) + fit(F('scorpion'), 74, 74, 0, 0)
 d['scorpion'] = fit(F('scorpion'), 96, 100)

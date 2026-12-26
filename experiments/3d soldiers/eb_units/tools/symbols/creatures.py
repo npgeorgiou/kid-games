@@ -57,8 +57,8 @@ def romaneagle(bolt=True, spread=-17):
     if bolt: b = X(S('0,28* 12,26.4 24,29.4 12,33* 0,31.4*') + L('10,28 20,23.6 27,24.4', 1.5, .9) + L('10,31.6 20,35.6 27,34.6', 1.5, .9)); g = over(claw, over(b, g - claw, 1), .8)
     return g
 def horus():
-    """The falcon god with the sun on his head and a ring in each claw."""
-    g = romaneagle(False, 36); return over(g, X(C(20, 37, 6.4) - C(20, 37, 3.4) + brush(spline('8,24 13,28 16,32'), 3, [2.6, 2.2])), .9) + C(0, -41, 7.4) - ring(0, -41, 5.6, 1)
+    """The falcon god with the sun above his head and a ring in each claw; plain neck, the sun clear of the head."""
+    g = romaneagle(False, 36); g = g + (solid(g) & E(1, -14, 9, 11)); return over(g, X(C(20, 37, 6.4) - C(20, 37, 3.4) + brush(spline('8,24 13,28 16,32'), 3, [2.6, 2.2])), .9) + C(0, -52, 7) - ring(0, -52, 5.2, 1)
 def eagleswooping():
     g = F('eagleswoop')
     return g - eyehole(-43, 11, 1.2, -20) - ticks('18,-18,58 25,-24,58 32,-30,58', '0,-9 0,9', 1.2, .8) - L('-8,-4 0,2 10,-6 22,-16 34,-26', 1.4, .9) - ticks('8,1,55 15,-4,55 22,-10,55 29,-16,55', '0,-5 0,6', 1.2, .8) \
@@ -133,7 +133,7 @@ def scaly(path, w, n=24, crest=0, side=1):
         for k in ((-.3, -.02) if i % 2 else (-.16,)): x, y = spot(k); cut.append(at(L(f'{-h * .08},{-h * .13} {h * .08},0 {-h * .08},{h * .13}', 1.2, 1), x, y, 1, a))
         if crest and i % 2: b, d, e = spot(-.46) - t * 2.6, spot(-.46) + t * 2.6, spot(-.5) - m * crest * h / max(w) + t * 2.4; out.append(G(Polygon([b, d, e])))
     return g + U(*out) - U(*cut) - brush(np.array(belly), 1.1)
-def dragonhead(): return F('dragonhead') - S('-52,-26* -44,-20.4 -34,-19.4 -24,-18.4 -14,-17.4* -12,-13 -20,-10.6 -32,-10.4 -38,-13* -44,-6* -52,-8*') - R(-46, -14.4, -33.4, -6)
+def dragonhead(): return F('dragonhead') - S('-52,-26* -44,-20.4 -34,-19.4 -24,-18.4 -14,-17.4* -12,-13 -20,-10.6 -32,-10.4 -38,-13* -44,-6* -52,-8*') - R(-46, -14.4, -33.4, -6) - poly('-60,-1 -8,-1 4,6 12,60 -60,60')      # no beard: nothing hangs below the jaw or the throat
 def dragonstandard():
     """The Dacian standard: a wolf's head of bronze and a snake's body of cloth that fills with wind."""
     body = scaly('-20,-22 -2,-33 18,-34 34,-24 34,-8 16,2 -4,8 -16,20 -8,33 10,37 26,33', [20, 21, 21, 20, 18, 15, 12, 8, 5], 34, 5, 1)
@@ -150,3 +150,12 @@ def curleddragon():
     body = scaly('-20,-28 -4,-36 16,-33 31,-19 35,2 27,23 8,34 -13,32 -26,19 -24,4 -12,-2 -4,6', [20, 23, 24, 24, 23, 20, 15, 10, 6, 3], 34, 6, 1)
     paw = lambda x, y, a: at(brush(spline('0,0 7,5 6,13'), 9, [6.4, 4.6]) + U(*[at(S('-1.4,0* 0,6 -1.6,8* -3,4 1.4,0*'), 6 + i * 2.6, 13, 1, -i * 24) for i in (-1, 0, 1)]) - spiral(1, 1, 3, 1.3, 0, 1, 1), x, y, 1, a)
     return over(fit(dragonhead() & S('-60,-60* 60,-60* 60,2* 24,9* 4,0* -60,14*'), 38, 36, -27, -25), over(paw(18, -20, 38), over(paw(22, 14, 98), body, 1.2), 1.2), 1.3)
+def helmetside():
+    """A Corinthian helmet side-on, looking left, with its horsehair crest."""
+    bowl = S('-25,-12 -21,-26 -9,-34 7,-34 20,-27 27,-14 28,0 31,10 38,18* 27,19 19,12 13,10 8,14 3,26 -4,33* -10,30 -15,22 -20,12 -27,4* -26,-4')
+    bowl = bowl - S('-28,-5* -18,-9 -8,-9 -3,-6 -9,-3 -19,-2') - poly('-23,10 -15,12 -10,31 -15,34') - L('-24,-14 -6,-15 12,-14 25,-9', 1.1, .7) - L('14,12 24,16 34,18', 1, .6)
+    crest = S('-30,-30 -24,-44 -8,-52 10,-51 26,-44 36,-32 40,-18 34,-16 26,-26 12,-31 -4,-31 -18,-26') - U(*[at(L('0,0 0,9', 1, .6), x, -47 + ((x - 5) / 26) ** 2 * 16, 1, (x - 5) * 1.6) for x in range(-18, 34, 4)])
+    return over(bowl, crest, 1.2)
+def plain(g, r=2.5):
+    """The silhouette alone, its edge rounded by r, as a plain hand would cut it."""
+    return solid(g).fat(-r).fat(r)

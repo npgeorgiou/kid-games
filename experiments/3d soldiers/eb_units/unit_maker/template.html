@@ -208,6 +208,29 @@ function nextClip(s, first) {
 const loops = c => LOOPS.test(c.name) && motion !== 'Mixed';
 const restart = () => soldiers.forEach(s => nextClip(s, true));
 const q0 = new T.Quaternion(), q1 = new T.Quaternion(), p0 = new T.Vector3(), one = new T.Vector3(1, 1, 1), basis = new T.Matrix4(), zero = new T.Vector3(), v = new T.Vector3(), w2 = new T.Vector3();
+// Hands raised for the short legs: the animations are made for a human whose hips stand at 0.530 of his height (Drillis and Contini's
+// body proportions), this body's stand lower, so shield and one-handed weapon would reach that much nearer the ground.
+// 1. Lift: 0.530 x body height - hip height, for the soldier types that fight one-handed with a shield; other types keep the mod's arms.
+// 2. Each hand's target is its animated place raised by the lift; the hand keeps its turn.
+// 3. Two-bone IK (law of cosines): shoulder and elbow turn so the arm reaches the target, the elbow staying on the side the animation bends it.
+const LIFTED = ['swordsman', 'spearman', 'axeman', 'javelinman'], ARMS = [[7, 8, 9], [10, 11, 12]];
+const LIFT = .53 * Math.max(...D.body.points.filter((_, i) => i % 3 === 2)) - bones[1].rest.elements[14];
+const at = i => new T.Vector3().setFromMatrixPosition(i), turnAbout = (m, q, c) => m.premultiply(basis.makeTranslation(-c.x, -c.y, -c.z)).premultiply(new T.Matrix4().makeRotationFromQuaternion(q)).premultiply(basis.makeTranslation(c.x, c.y, c.z));
+function raiseHands(s) {
+  for (const [up, low, hand] of ARMS) {
+    const S = at(s.pose[up]), E = at(s.pose[low]), W = at(s.pose[hand]), Tg = W.clone().setZ(W.z + LIFT);
+    const L1 = at(bones[up].rest).distanceTo(at(bones[low].rest)), L2 = at(bones[low].rest).distanceTo(at(bones[hand].rest));
+    const d = Math.min(S.distanceTo(Tg), (L1 + L2) * .999), dir = Tg.clone().sub(S).normalize(), a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(L1 * L1 - a * a, 0));
+    const side = E.clone().sub(S); side.sub(dir.clone().multiplyScalar(side.dot(dir))); if (side.lengthSq() < 1e-8) side.set(0, -1, 0); side.normalize();
+    const E2 = S.clone().addScaledVector(dir, a).addScaledVector(side, h), T2 = S.clone().addScaledVector(dir, d), keep = new T.Quaternion().setFromRotationMatrix(s.pose[hand]);
+    const r1 = new T.Quaternion().setFromUnitVectors(E.clone().sub(S).normalize(), E2.clone().sub(S).normalize());
+    turnAbout(s.pose[up], r1, S); turnAbout(s.pose[low], r1, S);
+    const W1 = at(s.pose[low].clone().multiply(bones[hand].local)), r2 = new T.Quaternion().setFromUnitVectors(W1.sub(E2).normalize(), T2.clone().sub(E2).normalize());
+    turnAbout(s.pose[low], r2, E2);
+    s.pose[hand].compose(T2, keep, one);
+    for (const i of [up, low, hand]) s.skin[i].multiplyMatrices(s.pose[i], bones[i].inv);
+  }
+}
 function pose(s, dt) {
   const c = s.clip, len = (c.frames - 1) / D.rate; s.time += dt * s.pace;
   if (loops(c)) s.time %= Math.max(len, .05); else if (s.time > len + (motion === 'Mixed' ? 0 : .7)) { nextClip(s); return pose(s, 0); }
@@ -222,6 +245,7 @@ function pose(s, dt) {
     s.pose[i].multiplyMatrices(bones[i].local, basis); if (bones[i].parent >= 0) s.pose[i].premultiply(s.pose[bones[i].parent]);
     s.skin[i].multiplyMatrices(s.pose[i], bones[i].inv);
   }
+  if (LIFTED.includes(unit().type)) raiseHands(s);
   const P = shape(D.body).attributes, out = s.geo.attributes;
   D.body.faces.forEach((p, k) => {
     const [x, y, w] = D.body.weights[p];
@@ -296,10 +320,17 @@ function toggle(n, tile) {
   const L = unit().items[slot], i = L.indexOf(n); if (i < 0) L.push(n); else L.splice(i, 1);
   tile.classList.toggle('on', i < 0); keep(); drawSlots(); dress(); if (slot === 'symbol' && L.length < 2) { const y = $('tiles').scrollTop; drawTiles(); $('tiles').scrollTop = y; }
 }
+// The units that carry a thing, only those of the unit's faction when it has one; a unit missing from the mod's list (a general) goes by the thing's culture.
+function carriers(o) {
+  const f = unit().faction, all = Array.isArray(o.units) ? o.units : o.units ? o.units.split(', ') : [], mine = o.cultures ? o.cultures.includes(FACTIONS[f]) : o.homes.some(h => h === f || h === FACTIONS[f]);
+  return f ? all.filter(n => D.factions[n] ? D.factions[n].includes(f) : mine) : all;
+}
 function tile(o) {
-  if (o.slot === 'symbol') { const b = button('', unit().items.symbol.includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'); c.dataset.o = o.name; seen.observe(c); b.title = [o.label, ...o.units].join('\n'); b.append(c, el('span', '', o.label[0].toUpperCase() + o.label.slice(1))); return b; }
-  const b = button('', unit().items[slot].includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'), [, units, what] = o.name.match(/^(.*) - (.*?)(?: \d+)?$/) || [0, o.name, o.kind], text = o.own ? 'Yours: ' + o.name : what === o.kind ? units : what[0].toUpperCase() + what.slice(1) + ': ' + units;
-  c.dataset.o = o.name; seen.observe(c); b.title = (o.own ? 'Yours: ' : '') + o.name + (o.units ? '\n' + o.units : ''); b.append(c, el('span', '', text)); return b;
+  const L = carriers(o);
+  if (o.slot === 'symbol') { const b = button('', unit().items.symbol.includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'); c.dataset.o = o.name; seen.observe(c); b.title = [o.label, ...L].join('\n'); b.append(c, el('span', '', o.label[0].toUpperCase() + o.label.slice(1))); return b; }
+  const b = button('', unit().items[slot].includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'), [, , what] = o.name.match(/^(.*) - (.*?)(?: \d+)?$/) || [0, o.name, o.kind], who = L.slice(0, 4).join(' + ') + (L.length > 4 ? ' +…' : '');
+  const text = o.own ? 'Yours: ' + o.name : what === o.kind ? who || big(o.kind) : big(what) + (who ? ': ' + who : '');
+  c.dataset.o = o.name; seen.observe(c); b.title = (o.own ? 'Yours: ' + o.name : big(what)) + (L.length ? '\n' + L.join('\n') : ''); b.append(c, el('span', '', text)); return b;
 }
 // Weapons and shields stand under the soldier type whose animations they are for (a shield can serve several: then under this unit's own); symbols under their faction or culture.
 function drawTiles() {
