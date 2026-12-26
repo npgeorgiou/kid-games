@@ -290,11 +290,11 @@ function kill(c, at, by) {
 }
 
 // SECTION: TIME -- what happens each time passes
-function tick(c) {
+function tick(c, present) {   // present: the monsters on the board when time began to pass; only they act
   S.clock++; if (S.noHeal > 0) S.noHeal--; if (S.rime > 0) S.rime--; if (S.muteP > 0) S.muteP--; if (S.muteA > 0) S.muteA--; if (S.chill > 0) S.chill--; if (S.noArm > 0) S.noArm--;
   if (S.dot > 0 && S.state === 'play') { direct(1); S.dot--; }                                                          // Poisoner: 1 each time passes
   for (let i = 0; i < 9 && S.state === 'play'; i++) {
-    const t = S.tiles[i]; if (!t || !t.m) continue;
+    const t = S.tiles[i]; if (!t || !t.m || !present.has(t)) continue;
     t.age++; const a = ab(i);
     for (let r = 0; r < reps(i); r++) {
       if (a === 'thaw') healM(i, N(i, 1));
@@ -384,16 +384,18 @@ function step(to) {
   const from = S.hero, c = newTurn(to, from), rampage = S.armed && S.who === 'legion', ticks = 1 + near(to).filter(j => isMonster(j) && ab(j) === 'tangle').length + near(to).filter(isMonster).reduce((n, j) => n + ((X[ab(j)] || {}).ticks || 0), 0);
   settle(); S.aim = S.rampage = false; S.swapFrom = null; c.emptied.push(from); S.moves++;
   const sneaking = S.sneak; S.sneak = false;
-  arrive(c, to);
-  if (S.state !== 'play') return;
   let killed = false;
   const t = S.tiles[to];
-  if (!t.m) {
-    S.tiles[to] = null; S.hero = to; log('move', {from, to}); beside(c, to); if (S.state !== 'play') return; effect(c, t, to);
+  if (!t.m) {                                                                                                           // the tile he steps on works first, then the monsters that act on his step
+    S.tiles[to] = null; S.hero = to; log('move', {from, to}); effect(c, t, to); if (S.state !== 'play') return;
+    arrive(c, to); if (S.state !== 'play') return;
+    beside(c, to); if (S.state !== 'play') return;
     for (const i of owners('tidewatcher')) healM(i, 99);                                                                // Tidewatcher: heals fully when the hero steps onto a tile that is not a monster
     leave(c, from);
     if (S.state !== 'play') return;
   } else {
+    arrive(c, to);
+    if (S.state !== 'play') return;
     const a = ab(to), frozen = S.armed && S.who === 'frostborn', sneak = sneaking;
     if (a === 'quick' && !frozen && !sneak) strike(c, to, strengthOf(to));                                                                   // Quick: it hits him before his hit
     if (S.state !== 'play') return;
@@ -442,9 +444,10 @@ function fistTriggers(c, to, dealt) {
 }
 function endTurn(c, ticks) {
   if (S.state !== 'play') return;
+  const present = new Set(S.tiles.filter(t => t && t.m));                                                                // a monster refilled now came after the hero's move: it does not act in this time
   finish(c); c.emptied = [];                                                                                             // the tile left behind is refilled at once, then time passes
   if (S.secret) return;                                                                                                  // the player's preview stops here: what the monsters do in their own turn is secret
-  for (let k = 0; k < ticks && S.state === 'play'; k++) tick(c);
+  for (let k = 0; k < ticks && S.state === 'play'; k++) tick(c, present);
   finish(c);
 }
 function finish(c) {

@@ -224,7 +224,7 @@ function tileTip(S, i) {
   return tileText(t.kind);
 }
 // Preview: the board as his own move to tile `to` would leave it; the monsters' turn after it stays secret, drawn over the board he sees. New tiles are unknown, so none is shown: a killed monster shows a skull and its empty slots.
-// The hero's tile, and a tile he would use, stay as they are.
+// A tile he would use stays as it is; his own tile shows what he would lose.
 function drawPreview(to) {
   const S = E.state(), next = E.preview(to, aiming), alive = new Set(next.tiles.filter(Boolean).map(t => t.id)), now = E.snap().tiles;
   for (let i = 0; i < 9; i++) {
@@ -237,6 +237,12 @@ function drawPreview(to) {
     if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('fist', after.life, dead || same ? Math.max(t.life, after.life) : after.life, 'bottom'));
     if (dead) { const s = icon('skull'); s.classList.add('pic'); cells[i].querySelector('.pic').replaceWith(s); }
     cells[i].classList.add('changed'); cells[i].classList.toggle('dead', dead); if (can.includes(i)) cells[i].classList.add('can');
+  }
+  const lost = next.state === 'lost';   // the hero: the fists and armor his move leaves him, a skull if it kills him
+  if (lost || next.life !== S.life || next.armor !== S.armor) {
+    const h = S.hero; paint(cells[h], {...next, hero: h, tiles: now}, h);
+    if (lost) { const s = icon('skull'); s.classList.add('pic'); cells[h].querySelector('.pic').replaceWith(s); }
+    cells[h].classList.add('changed'); cells[h].classList.toggle('dead', lost);
   }
 }
 function paint(cell, S, i, flip) {
