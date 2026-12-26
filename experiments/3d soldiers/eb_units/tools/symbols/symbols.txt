@@ -26,6 +26,8 @@ dotted edge | Koinon Hellenon | whole | Mistophoroi Keltohellenikoi Hoplitai
 eagle and hare | Koinon Hellenon | whole | Greek General's Bodyguard
 eye | Koinon Hellenon | whole | Hoplitai
 gorgon with snakes | Koinon Hellenon | sign
+griffin on an oval | Koinon Hellenon | whole | Iphikratous Hoplitai, Hoplitai Indohellenikoi
+hero and sea monster | Koinon Hellenon | whole | Thorakitai Hoplitai
 thick bands | Koinon Hellenon | whole | Thureopheromenoi Toxotai
 winged horse | Koinon Hellenon | sign
 anchor | Arche Seleukeia | sign
@@ -33,6 +35,7 @@ elephant | Arche Seleukeia | whole | Thorakitai
 four sigmas | Arche Seleukeia | sign | Mistophoroi Keltohellenikoi Hoplitai
 gorgon with tongue | Arche Seleukeia | whole | Pheraspidai
 lion's head | Arche Seleukeia | sign
+rings and rosette | Arche Seleukeia, Epeiros | whole | Hypaspistai
 seated Apollo | Arche Seleukeia | whole | Hellenic Carthaginian General
 winged god | Arche Seleukeia | sign
 corn ears | Ptolemaioi | sign | Mistophoroi Keltohellenikoi Hoplitai
@@ -43,9 +46,11 @@ snake disc | Ptolemaioi | whole | Basilikon Agema
 standing eagle | Ptolemaioi | whole | Hellenic Standardbearer
 Herakles | Baktria | sign
 bull face | Baktria | whole | Pheraspidai
+knobbed wheel | Baktria | sign | Hoplitai Indohellenikoi
 six hooked rays | Baktria | whole | Thureophoroi
 flower carpet | Baktria | whole | Peltastai Indohellenikoi
 leopard | Baktria | sign
+two eye-shapes | Baktria | whole | Baktrioi Agema
 two heroes | Baktria | whole | Peltastai
 two riders | Baktria | sign
 axe and stars | Arverni | whole | Neitos
@@ -70,6 +75,7 @@ sun faces | Arverni | whole | Cidainh
 twigs | Arverni | whole | Celtic Lesser General
 waves | Arverni | whole | Kluddacorii
 zigzag bands | Arverni | whole | Mistophoroi Keltohellenikoi Hoplitai
+curled halves | Aedui | whole | Gaeroas, Batacorii
 S-scrolls | Aedui | sign | Uirodusios
 bands | Aedui | whole | Mistophoroi Keltohellenikoi Hoplitai
 boar and wheel | Aedui | sign
@@ -198,12 +204,16 @@ wings and stars | Rome | whole | Cohortes Praetoriana
 wreath | Rome | whole | Eqvites Hispanorvm (Hispanic Auxiliary Cavalry)
 bull head | Saba | whole | King's Elites
 ibex | Saba | sign
+rampant lion | Saba | sign | Lo'hamim Azzilim
 row of idols | Saba | sign | Lo'hamim Azzilim
 horse's head | Saka Rauka | sign
 lying stag | Saka Rauka | sign
 coiled serpent | Sauromatae | sign
 dragon | Sauromatae | sign
 amphora | hellenic | whole | Toxotai Kretikoi
+elephant with riders | hellenic | whole | Agema Hellenikon
+hippocamp | hellenic | whole | Agema Hellenikon
+moons and lion heads | hellenic | whole | Parthohellenikoi Thureophoroi
 owl of Athens | hellenic | whole | Red Sea Hoplites
 big serpent | hellenic | whole | Hoplitai
 cock | hellenic | whole | Pantodapoi Phalangitai
@@ -326,10 +336,12 @@ two scorpions | eastern | whole | Uazali
 woven bands | eastern | whole | Mada Asabara
 corner beasts | germanic | whole | Thegnoz Drugule
 curled beasts | germanic | whole | Druhtiz Habukisku
+curls on dark | germanic | whole | Lugoae
 diamonds | germanic | whole | Herunautoz
 framed diamond | germanic | whole | Slanganz
 lightning cross | germanic | whole | Ridanz Drugule
 shield knot | germanic | whole | Speutagardaz
+studded stripes | germanic | whole | Kirslininkas
 zigzags | germanic | sign | Druhtiz Habukisku
 breast square | iberian | sign | Gestikapoinann
 bronze disc | iberian | sign | Asturian Axemen
@@ -345,6 +357,7 @@ leaf and waves | iberian | whole | Iberi Scutari
 leaf fans | iberian | whole | Dunaminaca
 leaves | iberian | whole | Loricati Scutari
 side scrolls | iberian | sign | Celtiberian Skirmishers
+two horse heads | iberian | whole | Lusitanian Carthaginian Officer
 wheels and leaves | iberian | whole | Scortamareva
 crescent | carthaginian | sign
 crossed horns | carthaginian | whole | Dorkim Aloopim
@@ -357,6 +370,7 @@ centurion medals | italic | sign | Roman Centurion
 cross and stars | italic | whole | Hastati
 falcon | italic | whole | Samnitici Milites (Samnite Heavy Infantry)
 laurels | italic | whole | Vigiles
+ring of dots | italic | whole | Aichmetai Leukanoi (Lucanian Light Infantry)
 spread eagle | italic | sign
 three discs | italic | sign | Hastati Samnitici (Samnite Medium Spearmen)
 toothed edge | italic | whole | Aichmetai Leukanoi (Lucanian Light Infantry)
@@ -365,7 +379,9 @@ wings and arrows | italic | whole | Cohortes Evocata
 wings and spear | italic | whole | Roman Early Centurion
 wings of the centurion | italic | whole | Roman Centurion
 griffin | steppe | whole | Scythian Nobles
+hide and teeth | steppe | whole | Scythian Axemen
 corner frame | arabian | whole | East Coast Levies
+ram head | arabian | sign | Giusim Aravim 'im Garzenim
 feather cross | african | whole | Garamantines Infantry
 slanted stripes | african | whole | Ethiopian Archers
 three rings | african | whole | Machimoi
