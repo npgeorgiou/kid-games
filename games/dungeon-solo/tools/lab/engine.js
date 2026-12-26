@@ -290,7 +290,7 @@ function kill(c, at, by) {
 }
 
 // SECTION: TIME -- what happens each time passes
-function tick(c, present) {   // present: the monsters on the board when time began to pass; only they act
+function tick(c, present = new Set(S.tiles.filter(t => t && t.m))) {   // present: the monsters on the board when time began to pass; only they act
   S.clock++; if (S.noHeal > 0) S.noHeal--; if (S.rime > 0) S.rime--; if (S.muteP > 0) S.muteP--; if (S.muteA > 0) S.muteA--; if (S.chill > 0) S.chill--; if (S.noArm > 0) S.noArm--;
   if (S.dot > 0 && S.state === 'play') { direct(1); S.dot--; }                                                          // Poisoner: 1 each time passes
   for (let i = 0; i < 9 && S.state === 'play'; i++) {

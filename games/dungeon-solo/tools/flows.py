@@ -354,7 +354,7 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     report(q.locator('.pips [data-pip=heart], .stepper [data-pip=heart]').count() == 0, 'no hearts anywhere: fists are both')
     report([k for k in range(9) if s[k]['can']] == [1, 3, 5, 7], 'the tiles he can step to are marked', str([k['can'] for k in s]))
     q.locator('.tile[data-kind=bolt]').hover(); report(q.locator('.changed').count() == 0, 'no preview over a tile he cannot go to')
-    q.locator('.tile.can').first.hover(); report(q.locator('.tile[data-kind=hero] svg[data-pip=fist]').count() == 3 and q.locator('.changed').count() > 0, 'over a monster he can hit: it changes, the hero does not')
+    q.locator('.tile.can').first.hover(); report(q.locator('.tile[data-kind=hero].changed').count() == 1 and q.locator('.tile[data-kind=hero] svg[data-pip=armor]').count() < 3 and q.locator('.changed').count() > 1, 'over a monster he can hit: it changes, and the hero shows the armor its hit back takes')
     q.locator('#levels button', has_text='Collision').click()
     q.evaluate("() => { E.scene('legion', 'shuffler,cornerer,gold,crusher,hero,heal,gold,heal,cornerer', cfg, {life: 5, armor: 3}); drawAll(null); }"); q.mouse.move(1, 1)
     kinds = lambda: q.evaluate("[...document.querySelectorAll('.tile')].map(t => t.dataset.kind)"); now = kinds(); q.locator('.tile').nth(5).hover()
