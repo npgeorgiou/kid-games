@@ -101,7 +101,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out of the game (units, objects, symbols); his Blender file is now `Desktop/units_new2.blend` (348 mod objects). The researched symbols are found finished vectors only (`references/sources/`): 5 main symbols and 5 decorations per faction and culture. Borders: the factions keep theirs (plus the culture borders the redo replaced); the cultures' borders are drawn after real pattern images of their art. His Janus is Rome's, his leaping stag is the thracian culture's, his Artaxiad eagle is Hayasdan's.
+Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out of the game (units, objects, symbols); his Blender file is now `Desktop/units_new2.blend` (348 mod objects). The researched symbols are found finished vectors only (`references/sources/`): Each faction and culture shows its earlier sets of 5 and the new found vectors together (a changed one of the same name as "(before)"), for him to choose. Factions keep their own borders; cultures have their earlier borders and new ones drawn after real pattern images of their art. His Janus is Rome's, his leaping stag is the thracian culture's, his Artaxiad eagle is Hayasdan's.
 
 ## Open
 - His example pictures (Gaeroas shield, coins of Pyrrhos, Sikyon, the Achaean League, an elephant coin, the Celtic bronze boar, the Artaxiad eagle, the owl of Athens) are in `tools/symbols/references/photos/`.
@@ -117,4 +117,5 @@ Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out 
 ## Task list
 - Split the full shields ("whole" symbols) into main symbol, border and decorations and add them to the researched pieces of their faction or culture.
 - Dynamic shields in the game from the examples' rules: decoration slots taken from where each culture's full shields put them; split fields for more cultures only after research.
+- Choose which researched symbols to keep: each home shows its earlier sets and the new found vectors together.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.

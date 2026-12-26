@@ -185,3 +185,7 @@ def celtic(g, eye, *joints, r=.6):
 def eastern(g, eye, r=.6):
     """Persian and Parthian relief: a plain body and the eye."""
     return plain(g, r) - eyehole(*eye, 1.4)
+def antlers(k=1): return U(at(L('0,0 -3,-8 1,-18 9,-26 20,-30', 3, 1.6), k=k), *[at(L(t, 2.2, .9), k=k) for t in ('-2,-5 -9,-8 -13,-14', '-1,-14 -8,-19 -10,-26', '4,-22 1,-30 3,-36', '12,-28 12,-35 16,-40', '20,-30 26,-31 30,-36')])
+def crest(*pts):
+    """A Celtic boar's raised bristles along its back."""
+    return U(*[at(poly('-2.6,1 0,-6.4 2.6,1'), x, y, 1, a) for x, y, a in pts])

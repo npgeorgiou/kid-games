@@ -313,6 +313,15 @@ SOURCE = {
     'anchorstock': ('R:anchor', {'inner': False, 'blur': 1.2}),
     'archerbf': ('R:archer-blackfigure', {'inner': False, 'blur': 1.2}),
     'spearheadsocket': ('R:spearhead-greek', {'inner': False, 'blur': 1.2}),
+    'amphora': ('R:amphora-panathenaic', {'inner': False, 'blur': 1.2}),
+    'wingeddiscassyrian': ('R:winged-disc-assyrian', {'inner': False, 'blur': 1.2}),
+    'bullcapital': ('R:bull-capital', {'inner': False, 'blur': 1.2}),
+    'carnyxboar': ('R:carnyx-silhouette', {'inner': False, 'blur': 1.2}),
+    'carnyxgaul': ('R:carnyx-gaul', {'inner': False, 'blur': 1.2}),
+    'torctwisted': ('R:torc-twisted', {'inner': False, 'blur': 1.2}),
+    'draco': ('R:draco-dacian', {'inner': False, 'blur': 1.2}),
+    'eaglefish': ('R:eagle-fish-getic', {'inner': False, 'blur': 1}),
+    'shiprock': ('R:ship-petroglyph', {'inner': False, 'blur': 1.2}),
 }
 
 def path(n):
