@@ -1152,13 +1152,13 @@ module.exports = h => {
     },
     hoarder: {
       name: 'Hoarder', body: {life: 1}, cap: 10,
-      text: 'Only with gold on the board. Every step or hit: +1 gold on a gold tile (at most 5 on a tile), +2 fists, up to 10.',
+      text: 'Only with gold on the board. Every step or hit: +1 gold on a gold tile with less than 5, and then +2 fists, up to 10.',
       note: 'Grows while gold lies on the board. Pick up the gold or kill it.',
       interacts: [{with: 'smuggler', short: 'grows', reason: 'makes Smuggler\'s board harder'}],
       only: () => golds().length > 0,
       tick: (c, i) => {
-        if (!golds().length) return;
-        const g = roomy(); if (g.length) { const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1; E.emit('hoard', {at}); }   // seen at once, before its growth
+        const g = roomy(); if (!g.length) return;   // no gold tile with room: no gold added, no growth
+        const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1; E.emit('hoard', {at});   // seen at once, before its growth
         E.grow(i, 2);
       },
     },

@@ -76,7 +76,7 @@ Ascendants are out (owner). Reedstalkers have no units (owner). Units of the own
 | Rotborn | Bloat | After 3 steps or hits it bursts: 2 to every tile, you too. Fists: 2. |
 | Rotborn | Maggot | Killed by a burst: comes back. Fists: 1. |
 | Thieves | Saboteur | Your blast tiles hurt you too. Fists: 2. |
-| Thieves | Hoarder | Only with gold on the board. Every step or hit: +1 gold on a gold tile (at most 5 on a tile), +2 fists, up to 10. Fists: 1. |
+| Thieves | Hoarder | Only with gold on the board. Every step or hit: +1 gold on a gold tile with less than 5, and then +2 fists, up to 10. Fists: 1. |
 | Thieves | Smuggler | No new healing or armor tiles. Fists: 1. |
 
 Neutral units (owner); how they appear in levels is open.
