@@ -30,11 +30,12 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - `tools/symbols/motifs.py` holds the researched ones: for every faction and culture 5 main symbols, 5 borders (rings for the shield's edge) and 5 small decorations, each with where it is attested; `draw_symbols.py` writes them to `motifs.json`.
 - `tools/eb_symbols.py` rips the mod's own pictures (the originals to draw after) into a scratch folder.
 - Rules for the researched symbols:
+  - Only finished vector images found online, used as found; none found means the entry is left out (see WARNINGS). Factions have no borders; each culture has borders cut from found vector patterns of its own art.
   - Main symbol, small decoration and border are separate pieces that the game will combine on the fly into shield textures; never put one inside another (no lyre under the horse of the staters while the lyre is also its own symbol, no wheel under a horse, no stars around the Dioskouroi, no wreath around a club).
   - No main symbol in two factions or cultures (the Getai and Swêboz wolf were the same drawing).
   - Style: as the people's own art. Greeks and Easterners as on coins: flat, profile, incised lines, like the owl of Athens picture in `tools/symbols/references/photos/` (never open-winged, never filled perspective). Celts, Germans, Getai, Thracians, Lusitanians, Steppe: abstract and crude, but full of their pattern, as the Celtic boar picture. Never stock silhouettes from the internet (the QGIS animals read as stock pictures: camel, wolf, eagles, raven, stag).
   - Decorations: not solid blobs (palmette, lotus, ivy leaf); no tiny details that vanish at decoration size; far fewer palmettes and rosettes, more native things.
-  - Borders: meander only for Greeks; Arverni and Germanic borders from their own art;
+  - Borders: meander only for Greeks.
   - No shields as patterns on shields (Celtic oval shield, Battersea shield, caetra, Boeotian shield, ancile).
   - The Ptolemies were Greek: their symbol is the eagle of Zeus; no Egyptian things (uraeus, scarab, ankh, lotus flower, winged sun, papyrus umbel).
 
@@ -51,7 +52,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - `unit_maker/template.html` is the page, `unit_maker/unit_data.json` the bones, body, objects and clips (20 pictures a second).
 
 ## Game cultures
-Hellenic, Celtic, Thracian (with the Illyrians), Eastern (with Anatolia), Germanic (with the Balts), Iberian, Carthaginian, Italic, Steppe, Arabian, African, Indian. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
+Hellenic, Celtic, Thracian (with the Illyrians), Eastern (with Anatolia), Germanic (with the Balts), Iberian, Carthaginian, Italic, African. Steppe, Arabian and Indian, and the EB factions Saba, Saka Rauka and Sauromatae, are not in the game. The game starts in 272 BC. It has no slingers. Textures are our own, not the mod's.
 Factions: Makedonia, Epeiros, Koinon Hellenon, Arche Seleukeia, Ptolemaioi, Arverni, Pritanoi, Getai, Pontos, Hayasdan, Swêboz, Lusotannan, Carthage, Rome.
 
 ## Unit types
