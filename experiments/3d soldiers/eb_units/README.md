@@ -118,13 +118,12 @@ The unit maker works with the user's 19 attached objects and the 391 new ones, p
   - The Ptolemies were Greek: their symbol is the eagle of Zeus; no Egyptian things (uraeus, scarab, ankh, lotus flower, winged sun, papyrus umbel).
   - The two heads (laureate head of the Arverni, head with a torc of the Aedui) are of an African man: replace with Celtic heads.
 - Researched symbols to redo, by section (photos of his examples are in `tools/symbols/references/photos/`):
-  - Makedonia: remove the plough; prow better; larnax palmette not solid.
   - Epeiros: oak of Dodona replace; acorn better; dove like an ancient coin (Sikyon dove photo), not in perspective, not solid.
-  - Koinon Hellenon: owl on an amphora in ancient style (owl of Athens photo); Achaean monogram is an X whose lower arms form an A (photo); replace the Corinthian helmet; palmette not solid; ivy leaf.
+  - Koinon Hellenon: replace the Corinthian helmet; a main symbol in place of the Boeotian shield; ivy leaf.
   - Arche Seleukeia: horned horse head: horn joined to the head, with grooves; elephant head needs tusks (elephant coin photo); humped bull hump is a half ball above the neck; laurel band becomes a band of elephants; palmette; the existing lion's head symbol is horrid; the existing winged god looks gothic, make it Greek.
-  - Ptolemaioi: double cornucopia better; crown of Isis better; uraeus and scarab out; its four new decorations out (ankh, lotus flower, winged sun, papyrus umbel); its main symbols are bad.
-  - Arverni: laureate head (African); carnyx disconnected and wrong; lyre both a main symbol and under the horse; comma leaf weird; patterns more native.
-  - Pritanoi: horse of Uffington is a set of lines; boar done (traced Celtic boar; the bronze boar photo shows a real crest); Battersea shield replace; trumpet comma like comma leaf: replace.
+  - Ptolemaioi: double cornucopia better; crown of Isis better; its main symbols are bad: new ones, among them the eagle of Zeus; new Greek decorations and a border in place of the Egyptian ones.
+  - Arverni: laureate head (African); carnyx disconnected and wrong; comma leaf weird; patterns more native.
+  - Pritanoi: horse of Uffington is a set of lines; a main symbol in place of the Battersea shield; trumpet comma like comma leaf: replace.
   - Getai: eye helmet; trumpet scroll band; eagle with a fish, stag and wolf: abstract and crude Getic art.
   - Pontos: grazing stag deformed; bow case replace; aegis simpler; harpe completely wrong; ivy leaf and bunch of grapes.
   - Hayasdan: winged sun disc and sacred tree; Artaxiad eagle: copy his gold eagle picture (photo).
@@ -136,9 +135,9 @@ The unit maker works with the user's 19 attached objects and the 391 new ones, p
   - Baktria: Zeus looks like a girl; elephant and humped bull as above; Bactrian camel is from the internet; lotus; Herakles' face (existing symbol).
   - Pahlava: seated archer; Parthian eagle not Parthian style; tiara replace; bow case replace.
   - Saba: owl of the Sabaean coins and bolt of Almaqah.
-  - hellenic: kithara, trireme, caduceus of Hermes, Herakles knot, kantharos; owls as the owl of Athens.
-  - celtic: raven, boar carnyx, stag; comma leaf, small torc; add a standalone triskelion; no shield.
-  - thracian: rhomphaia, rhyton, Phrygian helmet.
+  - hellenic: kithara, caduceus of Hermes, Herakles knot, kantharos; owls as the owl of Athens.
+  - celtic: raven, boar carnyx, stag; comma leaf, small torc.
+  - thracian: rhomphaia, rhyton, Phrygian helmet; a main symbol in place of the pelta.
   - eastern: winged disc, double-bull capital, fire altar, lion of Persepolis, ibex; twelve-petal rosette.
   - germanic: all five main symbols (sacred white horse, sacred oak, boar of the Aestii, wagon of Nerthus, northern wolf); no meander.
   - He stopped reviewing at the Germans: iberian, carthaginian, italic, steppe, arabian, african, indian, Saka Rauka and Sauromatae need the same rules applied.
