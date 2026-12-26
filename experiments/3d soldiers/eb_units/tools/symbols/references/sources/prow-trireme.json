@@ -1,1 +1,1 @@
-{"from": "the prow of a vector of a Greek trireme after the black-figure vases (VectorStock 34461188, Ancient Greek trireme)", "auto": {"keep": "dark", "level": 110, "crop": [700, 470, 1032, 770], "pieces": 3, "erase": [[0, 0, 205, 0, 175, 112, 0, 138]]}}
+{"from": "the prow of a vector of a Greek trireme after the black-figure vases (VectorStock 34461188, Ancient Greek trireme)", "keep": "dark", "level": 110, "crop": [700, 470, 1032, 770], "pieces": 3, "erase": [[0, 0, 205, 0, 175, 112, 0, 138]]}
