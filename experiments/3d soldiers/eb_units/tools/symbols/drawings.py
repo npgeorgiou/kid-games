@@ -621,7 +621,7 @@ d['laughing gorgon'] = rim(1, 1.4) + keyring(24, 41, 6.6) + ring(0, 0, 39.6, 1.2
 RIM = lambda w=2.4: ring(0, 0, 50, w)
 from creatures import F, fit, helmetside, plain, vase, celtic, eastern, crest, solid, over, ticks, eyehole, lion, leopard, lionhead, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, zeus, arethusa, horseman, dioskouros, herakles, eaglestooping, boar, houndleaping, archer, seated, dionysos, sphinx, runningleg, warelephant
 DOG = lambda: celtic(F('dogstand'), (-36, -28), (-20, 0), (22, 0))
-BOAR = lambda: celtic(boar(), (-40, -5), (-26, 2), (24, -2))
+BOAR = lambda: F('celticboar')      # the boar of a Celtic bronze, traced from the original
 DOTTED = lambda: RIM(1.4) + dots(54, 46.6, 1) + ring(0, 0, 43.6, 1.2)
 def ground(x0, x1, y, w=1.8): return Z(f'{x0},{y} {x1},{y}', w)
 def palmbehind(g, h, x, y, fr=22, dates=True): return over(g, at(palm(h, fr, dates), x, y), 1.4)

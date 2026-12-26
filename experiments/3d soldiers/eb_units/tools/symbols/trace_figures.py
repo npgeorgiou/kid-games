@@ -5,7 +5,7 @@ Usage: trace_figures.py <folder>     (needs playwright, opencv, numpy, shapely)
 The folder holds clones of github.com/drawshield/Drawshield-Code, github.com/Azgaar/Armoria and github.com/kazuhito84455/QGISsvgAnimals.
 1. Each drawing is rendered large; its filled area is the body, its dark or grey lines inside are cut out as fine light lines.
 2. The edge is smoothed and stored with its longest side 100 and its middle at 0,0.
-A new body: add a line to SOURCE ("folder/name" = Drawshield, "A:name" = Armoria, "Q:name" = QGISsvgAnimals; line=False keeps only the body), run, use it in creatures.py.
+A new body: add a line to SOURCE ("folder/name" = Drawshield, "A:name" = Armoria, "Q:name" = QGISsvgAnimals, "R:name" = a picture of real ancient art in references/, black on transparent; line=False keeps only the body), run, use it in creatures.py.
 """
 import glob, json, os, sys
 import cv2, numpy as np
@@ -79,6 +79,7 @@ SOURCE = {
     'leopardwalk': ('Q:leopard_01', {'inner': False}),
     'houndreal': ('Q:dog_07', {'inner': False}),
     'eaglestoop': ('Q:eagle_04', {'inner': False}),
+    'celticboar': ('R:celtic-boar', {'inner': False}),
     'dromedary': ('Q:camel_01', {'inner': False}),
     'camel2': ('Q:camel_02', {'inner': False}),
     'ostrich': ('Q:ostrich_04', {'inner': False}),
@@ -101,6 +102,7 @@ SOURCE = {
 
 def path(n):
     if n.startswith('A:'): return f'{ROOT}/Armoria/static/charges/{n[2:]}.svg'
+    if n.startswith('R:'): return f'{HERE}/references/{n[2:]}.png'
     if n.startswith('Q:'): return glob.glob(f'{ROOT}/QGISsvgAnimals/**/{n[2:]}.svg', recursive=True)[0]
     return f'{ROOT}/Drawshield-Code/svg/charges/{n}.svg'
 def pictures(files):

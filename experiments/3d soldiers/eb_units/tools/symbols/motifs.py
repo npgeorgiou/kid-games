@@ -130,7 +130,6 @@ def ramserpent():
     return head + scaly('-26,-16 -6,-8 10,-16 26,-10 34,6 20,18 0,18 -16,26 -10,36', [14, 14, 13, 12, 10, 8, 6, 4], 20, 0, 1)
 def uffington(): return L('-40,-8 -10,-4 22,-6 38,-2', 7) + L('-40,-8 -48,-18 -38,-22 -32,-14', 5.6) + Z('-30,-4 -34,16', 4.6) + Z('-18,-2 -14,18', 4.6) + Z('20,-4 18,16', 4.6) + Z('32,-2 40,14', 4.6) + L('38,-2 50,-10', 3.4) - C(-41, -16, 1.4)
 def bigtorc(): return braidring(9, 28, 2.6, 2.4) - poly('0,0 -10,60 10,60') + C(-9, 30, 6) + C(9, 30, 6)
-def houndslowboar(): b = boar(); return b + U(*[at(poly('-2,2 0,-12 2,2'), x, -27, 1, x * .6) for x in range(-24, 20, 6)])
 def mirror(): return ring(0, -10, 30, 3) + X(spiral(-10, -14, 8, 1.6, 90, 1, 2)) + C(0, -2, 4) + L('0,20 0,30', 4) + ring(0, 36, 6, 2.6) + X(ring(7, 26, 4, 2))
 def battersea(): return S('-14,-46 14,-46 20,-30 16,-12 20,12 16,30 14,46 -14,46 -16,30 -20,12 -16,-12 -20,-30').edge(3) + ring(0, -28, 7, 2.4) + ring(0, 0, 9, 2.4) + ring(0, 28, 7, 2.4) + C(0, 0, 3)
 def eyehelmet(): return (S('-30,10 -28,-14 -16,-30 0,-34 16,-30 28,-14 30,10') & R(-40, -40, 40, 10)) + R(-30, 8, 30, 14) - X(at(lens(0, 0, 9, 4.4) - C(0, 0, 2.4), 12, -6)) - X(L('4,-16 12,-18 22,-14', 1.6))
@@ -285,7 +284,7 @@ TABLE = {
 'Pritanoi': [
   ('horse of Uffington', 'the chalk horse on the hill of Uffington', uffington),
   ('Snettisham torc', 'gold torc of Snettisham', bigtorc),
-  ('Hounslow boar', 'bronze boars of Hounslow', houndslowboar),
+  ('Celtic boar', 'boar of a Celtic bronze, traced from the original', lambda: fit(F('celticboar'), 96, 96)),
   ('Desborough mirror', 'bronze mirror of Desborough', mirror),
   ('Battersea shield', 'bronze shield from the Thames at Battersea', battersea),
   ('trumpet scroll band', 'British La Tène metalwork', lambda: band(u_trumpet, 14)),
