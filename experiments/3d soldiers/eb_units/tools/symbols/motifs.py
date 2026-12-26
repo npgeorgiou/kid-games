@@ -7,24 +7,21 @@
 import math
 import numpy as np
 from pen import *
-from creatures import F, fit, over, plain, vase, eyehole, lens, scales, lion, boar, horseman, pegasus, staggrazing, eaglehead, rider, scaly, celtic, wingfor, eastern
+from creatures import F, fit, over, plain, eyehole, lens, scales, horseman, staggrazing, scaly
 import drawings
-from drawings import laurels, palm, wavering, wavering2, braidring, wheel, snake, ear
+from drawings import laurels, wavering, wavering2, braidring, ear
 D = drawings.d
 
 # ---------------- SECTION: BORDERS -- one unit repeated around the shield's edge
 def band(unit, n, r=40, h=9, edges=True):
     u = 2 * math.pi * (r + h / 2) / n; g = bend(U(*[at(unit(u, h), i * u) for i in range(n)]), n * u, r)
     return g + ring(0, 0, r + h + 1.6, 1.1) + ring(0, 0, r - .5, 1.1) if edges else g
-def u_bead(u, h): return E(.32 * u, h / 2, .24 * u, .32 * h) + E(.74 * u, h / 2, .06 * u, .3 * h) + E(.9 * u, h / 2, .06 * u, .3 * h)
-def u_dentil(u, h): return R(.14 * u, .1 * h, .8 * u, .9 * h)
 def u_zig(u, h): return Z(f'0,{.15 * h} {.5 * u},{.85 * h} {u},{.15 * h}', .16 * h)
 def u_chevron(u, h): return Z(f'{.2 * u},{.12 * h} {.65 * u},{.5 * h} {.2 * u},{.88 * h}', .18 * h)
 def u_hatch(u, h): return poly(f'0,0 {u},0 {.5 * u},{.92 * h}') - R(0, .28 * h, u, .36 * h) - R(0, .52 * h, u, .6 * h)
 def u_hourglass(u, h): return poly(f'{.15 * u},0 {.85 * u},0 {.5 * u},{.5 * h}') + poly(f'{.15 * u},{h} {.85 * u},{h} {.5 * u},{.5 * h}')
 def u_lozenge(u, h): return poly(f'0,{h / 2} {u / 2},0 {u},{h / 2} {u / 2},{h}') - poly(f'{.2 * u},{h / 2} {u / 2},{.2 * h} {.8 * u},{h / 2} {u / 2},{.8 * h}') + C(u / 2, h / 2, .1 * h)
 def u_ringdot(u, h): return ring(u / 2, h / 2, .42 * h, .13 * h) + C(u / 2, h / 2, .13 * h)
-def u_rosette(u, h): return at(rot(petal(0, 0, -90, .44 * h, .2 * h), 8) + C(0, 0, .1 * h), u / 2, h / 2)
 def u_tongue(u, h): return S(f'{.12 * u},0* {.12 * u},{.55 * h} {.5 * u},{.92 * h} {.88 * u},{.55 * h} {.88 * u},0*')
 def u_wave(u, h): return curl(f'0,{.22 * h} {.4 * u},{.3 * h} {.6 * u},{.6 * h}', .2 * h, -1, 1.15, .14 * h) + R(0, 0, u, .2 * h)
 def u_sscroll(u, h): return curl(f'{.2 * u},{.5 * h} {.8 * u},{.5 * h}', .28 * h, 1, 1.1, .15 * h, None, .28 * h, 1, 1.1)
@@ -34,7 +31,6 @@ def u_crescent(u, h): return moon(u / 2, h / 2, .4 * h)
 def u_merlon(u, h, k=3):
     s = [(.1 + .4 * i / k, i / k) for i in range(k + 1)]; p = [(a, b) for (a, b), (c, _) in zip(s, s[1:] + [s[-1]]) for a, b in ((a, b), (c, b))][:-1]
     p = [(.1, 0)] + p + [(1 - x, y) for x, y in reversed(p)] + [(.9, 0)]; return poly(' '.join(f'{x * u},{y * h}' for x, y in p))
-def u_crowstep(u, h): return u_merlon(u, h, 2) + R(0, 0, u, .14 * h)
 def u_lotusbud(u, h):
     flower = petal(.25 * u, .05 * h, -90, .95 * h, .3 * u) + petal(.25 * u, .05 * h, -130, .7 * h, .22 * u) + petal(.25 * u, .05 * h, -50, .7 * h, .22 * u)
     bud = S(f'{.75 * u},{.05 * h}* {.66 * u},{.4 * h} {.75 * u},{.8 * h} {.84 * u},{.4 * h}'); return flower + bud + L(f'{.25 * u},{.06 * h} {.5 * u},{.24 * h} {.75 * u},{.06 * h} {u},{.24 * h}', .1 * h)
@@ -42,8 +38,6 @@ def u_palmette(u, h, lotus=True):
     fan = U(*[petal(.25 * u, .12 * h, -90 + a, .82 * h * (1 - abs(a) / 220), .12 * u) for a in (-60, -30, 0, 30, 60)])
     rest = petal(.75 * u, .1 * h, -90, .8 * h, .2 * u) + petal(.75 * u, .1 * h, -135, .55 * h, .14 * u) + petal(.75 * u, .1 * h, -45, .55 * h, .14 * u) if lotus else curl(f'{.25 * u},{.12 * h} {.45 * u},{.2 * h}', .15 * h, -1, 1, .1 * h) + curl(f'{.25 * u},{.12 * h} {.05 * u},{.2 * h}', .15 * h, 1, 1, .1 * h)
     return fan + rest + R(0, 0, u, .1 * h)
-def u_herring(u, h): return R(0, .44 * h, u, .56 * h) + Z(f'{.1 * u},{.06 * h} {.62 * u},{.46 * h}', .13 * h) + Z(f'{.1 * u},{.94 * h} {.62 * u},{.54 * h}', .13 * h)      # the herringbone (espiga) of castro pots and stones
-def u_eggzig(u, h): return Z(f'0,{.12 * h} {.5 * u},{.88 * h} {u},{.12 * h}', .12 * h) + C(.5 * u, .3 * h, .1 * h) + C(0, .74 * h, .1 * h) + C(u, .74 * h, .1 * h)      # zigzag and dots of the painted ostrich eggs
 def u_pomegranates(u, h): return C(.5 * u, .56 * h, .26 * h) + poly(f'{.38 * u},{.34 * h} {.36 * u},{.1 * h} {.5 * u},{.22 * h} {.64 * u},{.1 * h} {.62 * u},{.34 * h}') + R(0, .86 * h, u, .96 * h) + Z(f'{.5 * u},{.8 * h} {.5 * u},{.9 * h}', .08 * h)
 def u_runspiral(u, h): return curl(f'0,{.8 * h} {.4 * u},{.82 * h} {.62 * u},{.55 * h}', .26 * h, -1, 1.5, .13 * h)
 def u_net(u, h): return Z(f'0,0 {.5 * u},{h} {u},0', .1 * h) + Z(f'0,{h} {.5 * u},0 {u},{h}', .1 * h)
@@ -54,19 +48,11 @@ def u_checker(u, h): return chequer(0, 0, u, h, 2, 2)
 def u_belt(u, h): return C(.32 * u, .5 * h, .34 * h) - C(.32 * u, .5 * h, .14 * h) + C(.78 * u, .5 * h, .14 * h)      # bosses and rivets of the Samnite bronze belts
 def heart(x, y, s, a=0): return at(S('0,0* -.4,-.3 -.45,-.75 0,-1* .45,-.75 .4,-.3'), x, y, s, a)
 def u_ivy(u, h): return L(f'0,{.5 * h} {.25 * u},{.3 * h} {.5 * u},{.5 * h} {.75 * u},{.7 * h} {u},{.5 * h}', .09 * h) + heart(.25 * u, .32 * h, .6 * h, 180) + heart(.75 * u, .68 * h, .6 * h, 0)
-def u_cell(u, h): return S(f'{.5 * u},{.05 * h}* {.85 * u},{.55 * h} {.5 * u},{.92 * h} {.15 * u},{.55 * h}').edge(.14 * h) + C(.5 * u, .55 * h, .14 * h)
-def u_railing(u, h): return R(.1 * u, 0, .3 * u, h) + R(0, .15 * h, u, .3 * h) + R(0, .45 * h, u, .58 * h) + R(0, .75 * h, u, .88 * h)
-def u_trumpet(u, h): return curl(f'0,{.2 * h} {.5 * u},{.35 * h}', .22 * h, -1, 1.1, .08 * h, .26 * h) + C(.9 * u, .7 * h, .1 * h)
-def u_basket(u, h): return U(*[R(.06 * u, y, .44 * u, y + .1 * h) for y in (.15 * h, .45 * h, .75 * h)], *[R(x, .06 * h, x + .08 * u, .94 * h) for x in (.58 * u, .74 * u, .9 * u)])
 def u_tendril(u, h): return L(f'0,{.5 * h} {.25 * u},{.25 * h} {.5 * u},{.5 * h} {.75 * u},{.75 * h} {u},{.5 * h}', .13 * h) + curl(f'{.25 * u},{.28 * h} {.4 * u},{.12 * h}', .16 * h, 1, 1.1, .11 * h) + curl(f'{.75 * u},{.72 * h} {.6 * u},{.88 * h}', .16 * h, 1, 1.1, .11 * h)      # Waldalgesheim tendril: a wave with a spiral off each crest
 def u_lyre(u, h): return at(X(curl(f'0,{.92 * h} {-.22 * u},{.7 * h} {-.3 * u},{.38 * h}', .2 * h, 1, 1.25, .12 * h)), u / 2, 0)      # lyre: two spirals rising from one stem, as on Gaulish scabbards
-def u_sstamp(u, h): return at(curl(f'0,{-.08 * h} 0,{.08 * h}', .2 * h, 1, 1, .13 * h, None, .2 * h, 1, 1), u / 2, h / 2, 1, 70)      # S-shaped stamp of La Tene pottery
 def u_triskchain(u, h): return at(rot(curl('0,0 0,-.2', .26, 1, 1.05, .12), 3), u / 2, h / 2, h * 1.15) + Z(f'0,{h / 2} {.14 * u},{h / 2}', .1 * h) + Z(f'{.86 * u},{h / 2} {u},{h / 2}', .1 * h)
-def u_eyes(u, h): return lens(u / 2, h / 2, .4 * u, .3 * h).edge(.1 * h) + C(u / 2, h / 2, .13 * h)      # apotropaic eyes of the Getic helmets
 def u_stampcircles(u, h): return ring(u / 2, h / 2, .44 * h, .1 * h) + ring(u / 2, h / 2, .24 * h, .1 * h)      # stamped concentric circles of Thracian pottery
 def u_hooks(u, h): return curl(f'0,{.85 * h} {.45 * u},{.85 * h} {.6 * u},{.55 * h}', .28 * h, -1, 1.15, .14 * h) + R(0, .78 * h, u, .92 * h)      # running hooked spirals of Thracian and Getic silver
-def u_elephant(u, h): return fit(F('elephantind'), .94 * u, .94 * h, u / 2, h / 2)
-def u_starmoon(u, h): return star(8, .46 * h, .17 * h, 0, .3 * u, h / 2) + moon(.74 * u, h / 2, .4 * h)
 def u_comma(u, h): return L(f'{.95 * u},{.82 * h} {.6 * u},{.8 * h} {.36 * u},{.6 * h}', .05 * h, .34 * h) + C(.3 * u, .48 * h, .2 * h) - C(.3 * u, .48 * h, .06 * h)      # swelling commas head to tail, La Tene scabbards and the 'Motifs de la Tene'
 def u_birdhead(u, h):      # Germanic Style I bird head: eye in a round skull, hooked beak, neck band
     head = S(f'{.08 * u},{.85 * h}* {.06 * u},{.35 * h} {.3 * u},{.08 * h} {.62 * u},{.12 * h} {.9 * u},{.3 * h} {.96 * u},{.62 * h}* {.8 * u},{.52 * h} {.62 * u},{.62 * h} {.5 * u},{.85 * h}*')
@@ -83,35 +69,22 @@ def lotus(): return leaf(0, 12, -90, 36, 12) + leaf(-2, 12, -122, 30, 9) + leaf(
 def ivyleaf(): return fit(F('ivyleaf'), 34, 48)      # found vectors, whole
 def oakleaf(): return fit(F('oakleaf'), 46, 46)
 def acorn(): return fit(F('acorn'), 32, 42)
-def oakband(): return U(*[at(oakleaf(), 41 * math.sin(math.radians(a)), -41 * math.cos(math.radians(a)), .5, a + 62) for a in range(0, 360, 24)]) + ring(0, 0, 41.6, 1.2)
 def sprig(n=5): return twig('0,24 -2,6 2,-12 0,-26', n, 9, 3.4, 1.4)
 def olives(): return sprig(5) + U(*[E(x, y, 2.4, 3) for x, y in ((6, 6), (-6, -4), (5, -14))])
 def star8(): return star(8, 22, 7) + C(0, 0, 3)
 def star16(): return star(16, 22, 5)
 def crescent(): return moon(0, 0, 18)
 def triskele(): return rot(curl('0,0 0,-8', 6, 1, 1.1, 3.4), 3) + C(0, 0, 3.6)
-def spiral_(): return spiral(0, 0, 18, 2.4, 0, 1, 3)
-def ringdot(): return ring(0, 0, 18, 4) + C(0, 0, 5)
 def lozenge(): return poly('0,-24 16,0 0,24 -16,0') - poly('0,-15 10,0 0,15 -10,0') + C(0, 0, 3.4)
-def eye_(): return lens(0, 0, 22, 10) - C(0, 0, 6) + C(0, 0, 3)
 def sun(): return C(0, 0, 9) + rot(poly('-2.6,-12 0,-24 2.6,-12'), 12)
 def pomegranate(): return C(0, 4, 15) + poly('-6,-10 -7,-17 -3,-14 0,-19 3,-14 7,-17 6,-10')
 def grapes(): return fit(F('grapes'), 38, 48)
 def shell(): return S('0,18* -20,-4 -14,-16 0,-20 14,-16 20,-4') - U(*[L(f'0,16 {16 * math.sin(math.radians(a))},{-18 * math.cos(math.radians(a))}', 1.2) for a in range(-60, 61, 20)]) + poly('-5,16 5,16 3,22 -3,22')
-def nandipada(): return ring(0, 10, 8, 3.4) + Z('-10,-2 -10,-14', 3.4) + Z('10,-2 10,-14', 3.4) + Z('0,2 0,-18', 3.4) + L('-10,-2 -6,2 0,2 6,2 10,-2', 3.4)
-def twofish(): return fit(F('tuna'), 40, 14, 0, -8) + fit(F('tuna'), 40, 14, 0, 8, True)
-def tamga1(): return ring(0, 6, 8, 3) + L('-7,0 -12,-10 -6,-18', 3) + L('7,0 12,-10 6,-18', 3) + Z('0,14 0,24', 3)
-def tamga2(): return Z('0,-22 0,22', 3.4) + L('0,-6 -10,-12 -14,-22', 3) + L('0,-6 10,-12 14,-22', 3) + Z('-8,22 8,22', 3)
-def tamga3(): return Z('-12,-18 -12,10 12,10 12,-18', 3.4) + C(0, -6, 4) + Z('0,10 0,22', 3.4)
-def drop(): return S('0,-20* 10,2 0,14 -10,2') - C(0, 3, 4)
-def triangle_(): return poly('0,-20 18,14 -18,14') - poly('0,-8 8,8 -8,8')
-def palmfrond(): return twig('0,24 0,4 0,-24', 7, 14, 3, 1.6, spread=55)
 def dolphin_(): return fit(F('dolphin'), 50, 40)
 def dove(): return fit(F('dovevase'), 50, 48)
 def spearhead(): return S('0,-30* 7,-8 5,8 2,13* -2,13* -5,8 -7,-8') - L('0,-24 0,9', 1.3, .6) + poly('-3.4,13 3.4,13 4.4,30 -4.4,30') - Z('-5,20 5,20', 1)
 def koppa(): return ring(0, -12, 13, 5) + Z('0,1 0,32', 5)      # the Corinthian letter on the staters of Corinth
 def trident(): return Z('0,-16 0,44', 3) + Z('-14,-32 -14,-16 14,-16 14,-32', 3) + Z('0,-16 0,-34', 3) + U(*[poly(f'{x - 3.6},-31 {x + 3.6},-31 {x},-42') for x in (-14, 0, 14)])
-def thyrsos(): return Z('0,-20 0,44', 2.6) + E(0, -29, 6.4, 11) - U(*[L(f'-7,{y} 0,{y + 3} 7,{y}', .9) for y in (-36, -31, -26, -21)]) + X(L('1,-18 8,-12 6,-2 10,6', 1.8, .8))
 def scorpion(): return fit(F('scorpion'), 44, 44)
 def wheatear(): return ear(9)
 def circles(): return ring(0, 0, 20, 3.4) + ring(0, 0, 11, 3.4) + C(0, 0, 3.4)      # stamped circles of Thracian pottery
@@ -166,17 +139,6 @@ def pharos():
     t3 = R(-5.4, -25, 5.4, -36) + R(-7, -38, 7, -36) + fit(F('nude'), 8, 12, 0, -45)
     return t1 + c1 + t2 + c2 + t3
 def lyre(): return L('-14,24 -20,6 -16,-14 -22,-30', 3.4, 2) + L('14,24 20,6 16,-14 22,-30', 3.4, 2) + R(-20, -26, 20, -23) + E(0, 26, 16, 7) + U(*[Z(f'{x},-24 {x},22', .9) for x in (-6, 0, 6)])
-def mirror(): return ring(0, -10, 30, 3) + X(spiral(-10, -14, 8, 1.6, 90, 1, 2)) + C(0, -2, 4) + L('0,20 0,30', 4) + ring(0, 36, 6, 2.6) + X(ring(7, 26, 4, 2))
-def falx(): return L('-10,46 -8,20 -4,-4 6,-26 20,-40', 3.4, 6) + L('20,-40 28,-42 32,-34', 5, 2) + R(-14, 30, -6, 48)
-def harpe():
-    """The harpe of Perseus on the bronzes of Amisos: a straight sword whose blade throws out a sickle hook near its point."""
-    blade = poly('-3,20 3,20 2.6,-34 0,-46 -2.6,-34') + L('2,-4 11,-12 15,-24 11,-36', 4.4, 1.2)
-    return blade + R(-9, 20, 9, 24) + R(-2.4, 24, 2.4, 40) + E(0, 42, 4.4, 3.4)
-def sheathedsword():
-    """The sword in its scabbard of the royal Pontic bronzes (Ares on the front), the baldric looped above."""
-    sheath = S('-5,-14* 5,-14* 4,30 2,40 -2,40 -4,30') - Z('-5,-6 5,-6', 1.1) - Z('-5,20 5,20', 1.1) + C(0, 42, 3.4)
-    hilt = R(-10, -18, 10, -15) + R(-2.4, -32, 2.4, -18) + C(0, -35, 4)
-    return sheath + hilt + L('-5,-10 -16,-16 -20,-30 -12,-44 0,-47 12,-44 20,-30 16,-16 5,-10', 2.2) - C(0, -35, 6).edge(1.4)
 def aegis(): return (C(0, 0, 40) - (C(0, 0, 38) & scales(-40, -40, 40, 40, 8, 7, 3, 1.1))) - C(0, 0, 22) + fit(F('gorgon'), 40, 40)
 def framea(): return Z('0,46 0,-24', 2.6) + leaf(0, -22, -90, 26, 6)
 def caduceus(): return Z('0,-36 0,44', 3) + X(L('0,30 10,20 0,10 -10,0 0,-10 10,-20 2,-28', 2.4)) + X(at(feather_wing(0, 0, -20, 14, 4, 3, 40), 2, -34))
@@ -190,96 +152,17 @@ def zebu():
     """The humped bull of the coins of Apollodotos: the hump a half ball above the shoulders, the dewlap under the neck, the eye."""
     g = F('bullwalk') + (E(-20, -17, 9, 8) & R(-30, -30, -10, -16)) + S('-42,-6* -38,2 -32,7 -26,6 -24,0*')
     return g - eyehole(-47, -14, 1.5, 0) - L('-20,-12 -24,-2 -22,8', 1.3, .8) - L('30,-14 24,-2 28,10', 1.3, .8)
-def gorytos(): return S('-14,-30* 18,-40 24,-20 20,10 10,40* -10,40* -16,0') - ring(4, 0, 6, 1.6) + L('-24,-40 -16,-46 -6,-44', 2)
-def pointedcap(): return S('-22,26* -18,0 -8,-26 6,-46* 4,-26 14,0 22,26*') + poly('6,22 24,22 26,42 12,38')
-def akinakes(): return S('-3,-10 3,-10 2,30 0,44* -2,30') + heart(0, -8, 12, 180) + R(-2, -24, 2, -8) + R(-10, -30, 10, -24)
-def treestags(): return Z('0,40 0,-10', 4) + C(0, -24, 16) + U(*[C(x, y, 7) for x, y in ((-12, -14), (12, -14), (0, -40))]) + fit(F('stagreal'), 34, 40, -30, 20, True) + fit(F('stagreal'), 34, 40, 30, 20)
-def ringsword(): return S('-3,-24 3,-24 2,40 0,48* -2,40') + R(-8, -26, 8, -22) + R(-2, -40, 2, -26) + ring(0, -46, 6, 2.4)
-def firealtar():
-    """The fire altar of the royal tombs of Naqsh-e Rustam: three steps below, a plain shaft, three steps above upside down, and the flames."""
-    steps = U(R(-12, 26, 12, 31), R(-17, 31, 17, 36), R(-22, 36, 22, 41)); top = U(R(-12, -10, 12, -5), R(-17, -15, 17, -10), R(-22, -20, 22, -15))
-    shaft = poly('-8,-5 8,-5 9,26 -9,26') - poly('-4,0 4,0 4.6,21 -4.6,21').edge(1.1)
-    flames = L('0,-20 -3,-30 2,-41 -1,-54', 10, 1) + L('-7,-20 -11,-28 -9,-37 -13,-46', 7, 1) + L('7,-20 11,-28 9,-37 13,-46', 7, 1)
-    return steps + top + shaft + flames
 def tree(): return Z('0,40 0,0', 5) + Z('0,14 -10,4', 3) + Z('0,8 10,-2', 3) + U(*[C(x, y, 11) for x, y in ((0, -26), (-14, -14), (14, -16), (-8, -36), (10, -36), (0, -10))])
 def cauldron(): return (C(0, -10, 26) & R(-27, -10, 27, 20)) + R(-28, -12, 28, -8) + X(ring(18, -20, 6, 2.6)) + poly('-8,16 8,16 14,40 -14,40')
-def griffinhead(): return fit(eaglehead() + L('-4,-40 0,-50 6,-46', 3, 1), 80, 90)
-def betyl(): return R(-18, -30, 18, 30) - X(lens(8, -8, 5, 2.4)) - Z('0,-4 0,8', 2)
-def arch(): return U(*[(C(x, y, 9) - C(x, y, 5.6)) & R(x - 10, y - 10, x + 10, y) for x, y in ((0, -12), (-10, 4), (10, 4), (-20, 20), (0, 20), (20, 20))]) + R(-30, 20, 30, 24) + at(moon(0, 0, 6, 0, .5), 0, -26)
-def chakra(): return wheel(0, 0, 40, 24, 3, 6)
 def gorgonhead(): return fit(F('gorgon'), 80, 80)
 def stag(): return fit(F('stagreal'), 90, 96)
-def eyehelmet():
-    """The silver helmets of Agighiol and Cotofenesti from the front: a tall cap with two great eyes and brows, hatched cheek-pieces."""
-    cap = S('-26,14* -28,-10 -20,-30 -6,-42 0,-48* 6,-42 20,-30 28,-10 26,14*'); cheek = X(poly('-26,10 -14,10 -12,40 -24,44')) - U(*[Z(f'-26,{y} -12,{y + 2}', 1.4) for y in (18, 24, 30, 36)])
-    eyes = X(lens(-11, -10, 9, 5).edge(2) + C(-11, -10, 2.8) + L('-21,-20 -12,-24 -2,-20', 2.4, 1.4))
-    return cap - eyes.fat(.9) + eyes - X(L('-6,-40 -14,-30', 1.4, .8)) + cheek - Z('-26,10 26,10', 1.6)
-def getic(g, eye, *bands, r=1.2):
-    """Getic silver: a plain body, a ring eye and bands of short hatched lines across it."""
-    g = plain(g, r) - ring(*eye, 2.6, 1.1)
-    return g - U(*[U(*[at(Z('0,-5 0,5', 1), x0 + i * 2.4, y0, 1, a) for i in range(n)]) for x0, y0, a, n in bands]) if bands else g
-def stagagighiol(): return getic(F('staglie'), (-26, -18), (-2, 6, 10, 7), (16, -2, 10, 6))
-def rhomphaia(): return L('-3,44 -3,2', 4.4) + R(-7, 2, 1, 5) + R(-6, 30, 0, 33) + C(-3, 46, 3) + S('-6,4* 0,4* 4,-20 10,-36 14,-50* 6,-38 -1,-22')      # straight long handle, the blade curved forward with its edge inside
-def phrygianhelmet():
-    """The Thracian helmet of Phrygian type in profile: the apex bent forward, a short brow peak, long cheek-pieces shaped as a beard."""
-    skull = S('-24,8* -24,-10 -20,-24 -10,-36 -2,-44 -12,-50 -22,-50 -16,-56 -2,-56 10,-48 20,-32 26,-14 28,8 36,16*') + poly('-32,2 -18,2 -18,8 -32,10')
-    cheek = S('-18,8* -14,30 -8,44 -2,40* -4,28 4,8*') - U(*[Z(f'{x},14 {x + 2},36', 1.2) for x in (-12, -8, -4)])
-    return skull - Z('-24,0 28,0', 1.6) - L('-4,-30 6,-44', 1.3, .7) + cheek
-def eaglesnake(): return over(fit(plain(F('eagleclosed'), 1.2), 70, 80, 0, -8), fit(snake('-30,0 -18,-7 -4,0 10,7 24,0 32,-8'), 80, 18, 0, 38), 1.2)      # the eagle with a snake in its claws of the coins of the Odrysian king Sparadokos
+def whole(g): return G(max(getattr(g.g, 'geoms', [g.g]), key=lambda p: p.area))      # the body alone, without the bits a rounded edge cuts off
 A = lambda name: fit(F(name), 96, 90)      # a real animal or bird as it stands
-def u_lion(u, h): return fit(lion(), .92 * u, .9 * h, u / 2, h / 2, True)
-def u_stag(u, h): return fit(plain(F('staglie'), .4), .94 * u, .9 * h, u / 2, h / 2)
 def u_rosette12(u, h): return at(rot(petal(0, 0, -90, .42 * h, .16 * h).edge(.07 * h), 12) + ring(0, 0, .14 * h, .06 * h), u / 2, h / 2)
+def u_fringe(u, h): return petal(u / 2, .02 * h, 90, .96 * h, .6 * u)      # pointed leaves standing in a row
 def u_cypress(u, h): return S(f'{.5 * u},0* {.66 * u},{.3 * h} {.7 * u},{.7 * h} {.6 * u},{.88 * h} {.4 * u},{.88 * h} {.3 * u},{.7 * h} {.34 * u},{.3 * h}') + R(.46 * u, .86 * h, .54 * u, h) - L(f'{.5 * u},{.2 * h} {.5 * u},{.8 * h}', .06 * h)
-def u_vine(u, h): return L(f'0,{.5 * h} {.25 * u},{.25 * h} {.5 * u},{.5 * h} {.75 * u},{.75 * h} {u},{.5 * h}', .09 * h) + at(vineleaf(), .25 * u, .62 * h, .016 * h, 180) + at(grapes(), .75 * u, .36 * h, .012 * h, 0)
-def u_ibexhead(u, h):
-    head = S(f'{.38 * u},{.34 * h} {.42 * u},{.9 * h} {.5 * u},{h} {.58 * u},{.9 * h} {.62 * u},{.34 * h}'); horn = L(f'{.42 * u},{.36 * h} {.24 * u},{.2 * h} {.1 * u},{.4 * h} {.14 * u},{.7 * h}', .1 * h, .05 * h)
-    return head + horn + at(flip(horn), u) - C(.45 * u, .5 * h, .04 * h) - C(.55 * u, .5 * h, .04 * h)
-def u_falsewindow(u, h): return R(.12 * u, .1 * h, .88 * u, .9 * h) - R(.28 * u, .26 * h, .72 * u, .74 * h) + R(.38 * u, .36 * h, .62 * u, .64 * h)
-def u_arrow(u, h): return Z(f'{.05 * u},{.5 * h} {.7 * u},{.5 * h}', .1 * h) + poly(f'{.95 * u},{.5 * h} {.66 * u},{.26 * h} {.72 * u},{.5 * h} {.66 * u},{.74 * h}') + Z(f'{.05 * u},{.5 * h} {.18 * u},{.25 * h}', .07 * h) + Z(f'{.05 * u},{.5 * h} {.18 * u},{.75 * h}', .07 * h)
-def u_heartcell(u, h): return at(heart(0, 0, .86 * h).edge(.08 * h), u / 2, .07 * h, 1, 180)
-def u_leafdots(u, h): return at(leaf(0, 0, -60, .8 * h, .34 * h), .2 * u, .85 * h) + C(.72 * u, .5 * h, .1 * h) + C(.86 * u, .3 * h, .07 * h) + C(.86 * u, .7 * h, .07 * h)
-def u_ibexrock(u, h): return fit(rockart(F('ibexreal'), 4.4), .8 * u, .92 * h, u / 2, h / 2, True)
-def u_river(u, h): return U(*[L(f'0,{y} {.25 * u},{y - .14 * h} {.5 * u},{y} {.75 * u},{y + .14 * h} {u},{y}', .11 * h) for y in (.32 * h, .68 * h)])
-def openrosette(n=8): return rot(petal(0, -3, -90, 17, 8).edge(1.6) + L('0,-5 0,-15', 1.2), n) + ring(0, 0, 3.6, 1.4)
-def rosette12(): return rot(petal(0, -5, -90, 17, 6).edge(1.4), 12) + ring(0, 0, 5, 1.6) + C(0, 0, 2.2)
-def persianbow(): return L('-6,-34 4,-26 6,-14 2,-4 2,4 6,14 4,26 -6,34', 3, 1.6) + Z('-6,-34 -6,34', .9) + C(2, 0, 2.4)
-def pomegranateopen(): return C(0, 6, 14) - ring(0, 6, 9, 1.2) - Z('0,-3 0,15', 1.2) + poly('-6,-6 -8,-16 -3,-12 0,-18 3,-12 8,-16 6,-6')
-def pinecone(): return S('0,-22 9,-14 11,0 8,14 0,22 -8,14 -11,0 -9,-14') - scales(-12, -18, 12, 20, 6, 5, 2.6, 1.2) + R(-2, -28, 2, -22)
-def situla(): return S('-10,-8* 10,-8* 8,14 4,20 -4,20 -8,14') + L('-10,-8 -10,-20 0,-26 10,-20 10,-8', 1.8) - Z('-9,-2 9,-2', 1.2) - Z('-8,6 8,6', 1.2)
-def teishebafork(): return Z('0,24 0,-10', 3) + X(Z('0,-6 8,-12 6,-18 12,-26', 2.4)) + Z('0,-10 -2,-18 2,-22 0,-30', 2.4) + R(-5, 20, 5, 24)
-def diadem(): return (E(0, -6, 18, 8) - E(0, -6, 15.4, 5.4)) + C(0, 2, 3) + X(L('1,3 6,12 4,24', 2.4, 1.2))
-def vineleaf(): return S('0,18* -8,10 -18,10 -14,2 -22,-6 -12,-8 -10,-18 -2,-12 0,-24* 2,-12 10,-18 12,-8 22,-6 14,2 18,10 8,10') - L('0,16 0,-14', 1.1) - X(L('0,4 10,-4', 1)) + L('0,18 2,24', 1.6)
 def arrow_(): return Z('0,26 0,-14', 2) + poly('0,-28 6,-12 0,-16 -6,-12') + X(Z('0,18 6,26', 1.6)) + X(Z('0,12 6,20', 1.6))
-def crescentdisc(): return moon(0, 6, 16, 0, .52) + C(0, -2, 7)
-def ibexhead(): return fit(u_ibexhead(30, 30), 40, 40)
-def arrowhead3(): return S('0,-24* 7,-6 4,6 0,10 -4,6 -7,-6') - Z('0,-18 0,8', 1.2) + R(-1.6, 10, 1.6, 22)
-def ramhorn(): return curl('-14,16 -12,0 -4,-10', 7, 1, 1.4, 4.4, 2.4)
-def birdhead(): return fit(plain(eaglehead(), .8) - ring(-11, -26, 3, 1.2) - L('-22,-20 -14,-18 -8,-20', 1.2) - L('-4,-24 -2,-10 -6,4', 1.2), 40, 46)
-def antlercurl(): return curl('-14,10 -4,8 2,-2', 6, -1, 1.25, 3.4, 2.4, 5, 1, 1.25)
-def frankincense(): return S('0,-16* 9,0 6,12 -4,14 -9,4').edge(2) + L('-2,-6 2,4', 1.4)
-def dates(): return L('0,-26 -2,-14 0,-6', 1.6) + U(*[E(x, y, 3, 4) for x, y in ((-6, -2), (0, 0), (6, -2), (-8, 6), (-2, 8), (4, 8), (9, 4), (-5, 14), (2, 16), (7, 12))])
-def sixarmed(): return rot(Z('0,-5 0,-17', 2.6) + ring(0, -21, 4, 1.8), 6) + C(0, 0, 5)
 def palmbranch(): return twig('0,26 1,6 0,-12 -2,-28', 8, 10, 2.4, 1.4, spread=50)
-def sacredtree():
-    """The Urartian sacred tree, as on the bronze helmets and belts: a bound trunk with pairs of volutes stacked up it, a palmette fan rising out of each pair, a larger fan on top."""
-    trunk = R(-2.4, -14, 2.4, 40) + R(-10, 38, 10, 42)
-    def fan(y, l, n): return U(*[L(f'0,{y} {l * math.sin(math.radians(a)):.1f},{y - l * math.cos(math.radians(a)):.1f}', 2, .9) for a in np.linspace(-62, 62, n)])
-    def node(y, k): return X(curl(f'1,{y} {9 * k},{y - 2} {14 * k},{y - 7 * k}', 4.4 * k, 1, 1.3, 2.4, 1.8)) + R(-5, y - 1.2, 5, y + 1.2) + fan(y - 3, 13 * k, 5)
-    return trunk + node(30, 1.15) + node(10, 1.05) + node(-10, .95) + fan(-14, 26, 9) + E(0, -14, 4, 2.4)
-def lionpersepolis():
-    """The lion of the Persepolis reliefs: the mane in rows of flame-shaped locks, the eye and mouth, the line of the shoulder and haunch."""
-    g = F('lionwalk'); mane = (g.fat(-2) & S('-24,-38 -14,-30 -16,-12 -20,2 -26,10 -44,8 -52,-20 -40,-38')) - E(-41, -20, 9, 9)
-    locks = scales(-56, -42, -8, 14, 5, 4.6, 2.3, 1.2)
-    return g - (locks & mane) - eyehole(-42, -24, 1.4, 12) - L('-50,-14 -46,-13.4 -43,-12', 1.2, .7) - L('-16,-30 -14,-16 -18,-2 -24,8', 1.4, .9) - L('16,-14 10,-4 12,10', 1.4, .8) - L('20,-18 26,-12 34,-12', 1, .6)
-def wingedibex():
-    """The winged ibex of the Achaemenid silver amphora handles: the wing rising from the shoulder and curling forward, ringed horns, the eye."""
-    g = F('ibexreal'); w = wingfor(.58, -6, -12, -30)
-    return over(w, g - eyehole(-22, -24, 1.4, 20) - L('-10,-14 -6,0 -10,12', 1.4, .8), 1.4)
-def urartubull():
-    """The bull of the Urartian bronzes: the eye, a row of curls down the neck, the folds of the dewlap and the lines of shoulder and haunch, as on the Near Eastern reliefs."""
-    g = F('bullwalk'); curls = U(*[spiral(x, y, 2, 1.3, 0, 1, 1) for x, y in ((-36, -16), (-31, -13), (-27, -9), (-34, -10), (-29, -5))])
-    return g - eyehole(-47, -14, 1.5, 0) - (curls & g.fat(-1.5)) - L('-36,-2 -34,6 -28,12', 1.2, .7) - L('-20,-16 -24,-4 -22,8', 1.4, .8) - L('30,-14 24,-2 28,10', 1.4, .8)
 def elephantcoin():
     """The elephant of the square coins of Apollodotos: walking, its tusk and the folds of the trunk, the ear and the eye."""
     g = over(L('-34,-4 -40,4 -47,4', 3.6, 1.4), F('elephantind'), 1)
@@ -291,72 +174,11 @@ def dioskouroicaps():
 def horseeuthydemos():
     """The prancing horse of the bronzes of Euthydemos: a plain body with the eye and the line of mane and shoulder."""
     return plain(F('horseleap'), .8) - eyehole(-28, -40, 1.4, 20) - L('-20,-46 -10,-36 -8,-22', 1.4, .8) - L('-10,-16 -14,-6 -12,4', 1.3, .8)
-def parthianeagle():
-    """The eagle of the Parthian bronzes and drachms: a plain coin silhouette, the eye, the edge of the wing and its long feathers, the diadem in its beak."""
-    g = plain(F('eagleclosed'), .8); wing = L('-30,-24 -22,-10 -6,8 14,24 30,36', 1.4, .8) + U(*[L(f'{x},{y} {x + 14},{y + 12}', 1.1, .6) for x, y in ((-12, 4), (-4, 10), (4, 16), (12, 22))])
-    diadem = (E(-43, -37, 5, 3) - E(-43, -37, 3.4, 1.6)) + L('-45,-35 -48,-27 -46,-20', 1.5, .8)
-    return g - eyehole(-34, -44, 1.4, 0) - wing + diadem
-def cataphract():
-    """The armoured rider scratched on a wall of Dura-Europos: horse and rider covered in scale armour, the long lance held forward."""
-    h = F('horserun'); hs = h - (scales(-40, -24, 34, 20, 4, 3.6, 1.7, .9) & h.fat(-1.6) & R(-24, -24, 30, 6))
-    r = rider(True); return over(r - (scales(-8, -32, 10, 0, 3, 3, 1.3, .7) & r.fat(-1.2) & R(-6, -30, 8, -8)), hs, 1.2)
-def nisarhyton():
-    """An ivory drinking horn of the Parthian kings from Nisa: the curved horn with bands of figures and the forepart of a horse at its tip."""
-    horn = S('10,-44* 34,-42* 30,-22 22,-4 8,10 -4,16* -8,6 4,-4 12,-22') - U(*[L(f'{a},{b} {c},{d}', 1.2) for a, b, c, d in ((12, -40, 33, -38), (12, -30, 31, -27), (9, -18, 27, -12))])
-    front = fit(F('horseleap') & poly('-60,-60 0,-60 0,20 -60,20'), 40, 44, -22, 20)
-    return over(front, horn, 1.2)
-def parthianarcher():
-    """Arsakes on the Parthian drachms: in riding dress and the soft cap, seated on the navel stone, the bow held out before him."""
-    head = S('-6,-30 -2,-32.6 3,-31 5,-27 4,-22 1,-19.6* -3,-20* -4,-22.6 -6.6,-23* -5.6,-26') - lens(-2.8, -26.4, 1.1, .6)
-    cap = S('-7,-27 -6.4,-33 -2,-37 4,-36 7,-32 7,-26 9,-20 8,-15* 4,-15 4,-22 1,-24 -3,-30')
-    torso = S('-2,-19* 4,-19 9,-15 11,-6 12,4 9,8 2,8 1,0 -2,-8 -4,-14') - L('-3,-4 11,-2', 1)
-    leg = brush(spline('8,5 -4,3 -12,4'), 9, [8, 6]) + brush(spline('-12,4 -11.4,14 -13,26'), 6.4, [6, 4.4]) + S('-15,24.6* -11,24.6* -10.6,28.6* -20,28.6*')
-    arm = brush(spline('2,-16 -6,-14 -14,-14'), 4.6, [4, 3]) + C(-15, -14, 1.9)
-    bow = L('-19,-34 -15,-26 -17,-20 -16,-14 -17,-8 -15,-2 -19,6', 1.8, 1.4) + Z('-19,-34 -19,6', .6)
-    stone = S('2,28.6* 4,18 9,10 15,8 20,14 23,28.6*') - L('6,24 12,12 18,12', .9) - L('9,28 15,14 21,20', .9)
-    g = over(cap, over(torso, head, .7), .7); g = over(leg, over(g, stone, 1), 1); return over(arm, over(bow, g, .8), .9)
-def bullheadsaba():
-    """The bull's head of the Sabaean stelae of Almaqah: seen from the front, long and flat, horns curving up, ears out to the sides, round eyes."""
-    face = S('-12,-16 -14,-4 -11,14 -8,30 0,36 8,30 11,14 14,-4 12,-16 0,-20')
-    horns = X(L('8,-16 20,-22 28,-34 26,-46', 4.6, 2)); ears = X(S('12,-8* 26,-12 30,-6 24,-2 13,0*'))
-    return face + horns + ears - X(ring(6, -4, 3.4, 1.3)) - X(C(4, 28, 2)) - L('-6,-14 0,-16 6,-14', 1.2) - L('0,6 0,22', 1.2)
 def stepped(w, h, n):
     """A stepped merlon: n steps up to the middle and down again."""
     u, v = w / (2 * n + 1), h / n; p = [(0, 0)] + [q for i in range(n) for q in ((i * u, -i * v - v), ((i + 1) * u, -i * v - v))]
     p = p + [(w - x, y) for x, y in reversed(p)]; return poly(' '.join(f'{x:.2f},{y:.2f}' for x, y in p))
-def almaqahbolt():
-    """The sign of Almaqah: a curved, sickle-like weapon among bundles of lightning."""
-    blade = (C(10, -14, 22) - C(16, -18, 19)) & poly('-14,-14 -14,-40 40,-40 40,-20 10,-14'); sickle = blade + R(-13, -16, -8, 40)
-    bolt = lambda: Z('0,0 4,8 -2,12 4,22', 2.2) + poly('4,21 -1,30 8,24')
-    return sickle + at(bolt(), -30, -26) + at(bolt(), -30, 6) + at(bolt(), 8, -2) + at(bolt(), 8, 20)
-def kelermes():
-    """The gold panther of Kelermes: a plain crouching body, ring eye and ear, the paws and the tip of the tail each rolled into a ring, as on the original."""
-    g = plain(F('leopardwalk'), .6) - ring(-41, -20, 3, 1.3) - ring(-37, -25, 2.4, 1)
-    return g + U(*[ring(x, y, 3.6, 1.7) for x, y in ((-37, 24), (-4, 24), (18, 23), (29, 23), (49, 13))])
-def sakaibex():
-    """The ibex of the Saka gold: a plain body, the horns in rings, a spiral at shoulder and haunch as in the steppe animal style."""
-    return celtic(F('ibexreal'), (-22, -24), (-12, -8), (24, -6))
-def rockart(g, step=3.4):
-    """The pecked rock art of Arabia: the body cut out of the rock and pocked all over with small hollows."""
-    g = plain(g, .8); rng = np.random.default_rng(7); x0, y0, x1, y1 = g.g.bounds
-    holes = U(*[C(x + rng.uniform(-1, 1), y + rng.uniform(-1, 1), rng.uniform(.45, .8)) for x in np.arange(x0, x1, step) for y in np.arange(y0, y1, step)])
-    return g - (holes & g.fat(-1.8))
-def nabataeantomb():
-    """A rock tomb of Hegra: a smooth façade, a door under a lintel, a cornice, and above it a stepped merlon at each end."""
-    face = R(-24, -12, 24, 40) - R(-7, 14, 7, 40) + R(-10, 10, 10, 13) - Z('-24,-6 24,-6', 1.6) - Z('-24,0 24,0', 1.4)
-    return face + at(stepped(16, 20, 4), -24, -12) + at(stepped(16, 20, 4), 8, -12)
-def treeinrailing():
-    """The tree in a railing of the punch-marked coins: a branching tree standing in a square fence of posts and rails."""
-    tree = Z('0,10 0,-30', 3) + U(*[L(f'0,{y} {s * 10},{y - 8} {s * 14},{y - 16}', 2.4, 1.4) for y in (-2, -12, -22) for s in (-1, 1)]) + U(*[C(s * 14, y - 18, 3.4) for y in (-2, -12, -22) for s in (-1, 1)]) + C(0, -34, 4)
-    rail = R(-20, 10, 20, 40) - R(-17, 14, 17, 37) + U(*[R(x, 10, x + 3, 40) for x in (-9, -1.5, 6)]) + R(-20, 22, 20, 25)
-    return tree + rail
-def peacockcoin():
-    """The peacock of the punch-marked coins: a plain body with the eye, the crest and eye-spots on its train."""
-    g = plain(F('peacock'), .6) + U(*[L(f'{-48 + i * 1.8},-36 {-50 + i * 3},-42', .9) for i in range(3)]) + U(*[C(-50 + i * 3, -42.5, 1) for i in range(3)])
-    return g - eyehole(-44, -29, 1.1, 0) - U(*[ring(x, y, 2.4, 1) for x, y in ((14, 24), (24, 22), (34, 22), (20, 30), (30, 30), (40, 28))])
-def horseparthian():
-    """The horse of the Parthian bronzes: a plain body as in Parthian relief, the eye, the bridle."""
-    return eastern(F('horsewalk'), (-37, -35)) - L('-46,-28 -40,-29 -33,-33 -26,-40', 1.4) - L('-40,-29 -38,-22', 1.2)
+def u_pellet(u, h): return C(u / 2, h / 2, .26 * h)
 TABLE = {
 'Makedonia': dict(
   theme=[
@@ -480,48 +302,48 @@ TABLE = {
   ]),
 'Getai': dict(
   theme=[
-    ('eye helmet', 'silver helmets of Agighiol and Cotofenesti', lambda: fit(eyehelmet(), 84, 96)),
-    ('falx', 'curved blade of the Getai and Dacians', falx),
-    ('eagle with a fish', 'Getic helmets: the eagle with a fish in its beak and a hare in its claws; found vector', lambda: fit(F('eaglefish'), 92, 96)),
-    ('stag of Agighiol', 'silver of Agighiol, in the Getic manner', lambda: fit(stagagighiol(), 96, 90)),
-    ('draco', 'the wolf-headed standard of the Dacians on Trajan\'s Column; found vector', lambda: fit(F('draco'), 98, 40)),
+    ('ibex', 'ibexes of the Getic silver of Agighiol, in the animal style; found vector', lambda: fit(F('ibexanimal'), 96, 80)),
+    ('eagle', 'the bird of prey of the Getic helmets of Agighiol and Peretu; found vector', lambda: fit(F('eagleancient'), 84, 96)),
+    ('lying stag', 'stags of the Getic silver of Agighiol, in the animal style; found vector', lambda: fit(F('staglying'), 98, 70)),
+    ('lying horse', 'horses of the Getic silver, in the animal style; found vector', lambda: fit(F('horselying'), 98, 60)),
+    ('horse archer', 'Thucydides: the Getae are all mounted archers; found vector', lambda: fit(F('horsearcheranimal'), 96, 80)),
   ],
   decoration=[
-    ('rosette', 'silver of Agighiol', rosette),
-    ('eye', 'Getic helmets', eye_),
-    ('spiral', 'Getic silver', spiral_),
-    ('lozenge', 'Getic silver', lozenge),
-    ('sun', 'Getic silver', sun),
+    ('curled beast', 'curled beasts of the animal-style horse trappings; found vector', lambda: fit(F('beastroundel2'), 44, 44)),
+    ('curled horse', 'curled horses of the animal-style horse trappings; found vector', lambda: fit(F('horseroundel'), 44, 44)),
+    ('sun', 'the sun of the Getic and Dacian sanctuaries; found vector', lambda: fit(F('sunrays'), 46, 46)),
+    ('bird of prey', 'gold bird appliques of the animal style; found vector', lambda: fit(F('birdgold'), 46, 44)),
+    ('rosette', 'rosettes of the silver of Agighiol; found vector', lambda: fit(F('rosettegreek'), 44, 44)),
   ]),
 'Pontos': dict(
   theme=[
-    ('Pegasos', 'tetradrachms of Mithridates VI', lambda: fit(pegasus(), 100, 90)),
-    ('grazing stag', 'tetradrachms of Mithridates VI', lambda: fit(staggrazing(), 98, 90)),
-    ('sword in its sheath', 'royal Pontic bronzes: Ares and the sword', sheathedsword),
-    ('gorgoneion', 'bronzes of Amisos: the gorgon on the aegis', lambda: fit(F('gorgoneion'), 92, 92)),
-    ('harpe of Perseus', 'bronzes of Amisos', harpe),
+    ('Pegasos', 'tetradrachms of Mithridates VI; found vector', lambda: fit(F('pegasusgreek'), 96, 90)),
+    ('grazing stag', 'tetradrachms of Mithridates VI; found vector', lambda: fit(staggrazing(), 98, 90)),
+    ('gorgoneion', 'bronzes of Amisos: the gorgon on the aegis; found vector', lambda: fit(F('gorgoneion'), 92, 92)),
+    ('Nike', 'bronzes of Amisos: Nike with a wreath; found vector', lambda: fit(F('nikegreek'), 96, 90)),
+    ('sword', 'royal Pontic bronzes: the sword of Ares; found vector', lambda: fit(F('swordgreek'), 90, 94)),
   ],
   decoration=[
-    ('eight-ray star', 'Pontic royal star', star8),
-    ('crescent', 'Pontic coins', crescent),
-    ('ivy leaf', 'Dionysos on Pontic coins', ivyleaf),
-    ('bunch of grapes', 'bronzes of Amisos', grapes),
-    ('thyrsos', 'Pontic bronzes: panther and thyrsos', thyrsos),
+    ('eight-ray star', 'the star of the Pontic kings; found vector', lambda: fit(F('star8incised'), 46, 46)),
+    ('crescent with a star', 'the royal badge of Pontos; found vector', lambda: fit(F('starcrescent'), 40, 46)),
+    ('ivy leaf', 'Dionysos on Pontic coins; found vector', ivyleaf),
+    ('bunch of grapes', 'bronzes of Amisos; found vector', grapes),
+    ('dolphin', 'the eagle on a dolphin of the coins of Sinope; found vector', lambda: fit(F('dolphinstylized'), 50, 22)),
   ]),
 'Hayasdan': dict(
   theme=[
-    ('lion of Urartu', 'Urartian bronzes', lambda: fit(lion(), 98, 74)),
-    ('bull of Urartu', 'bronze bulls of the Urartian belts and cauldrons', lambda: fit(urartubull(), 96, 90)),
-    ('winged sun disc', 'the winged disc of Urartian seals and bronzes, taken over from Assyria', lambda: A('wingeddiscassyrian')),
-    ('sacred tree', 'Urartian bronze helmets and belts', lambda: fit(sacredtree(), 90, 96)),
+    ('lion of Urartu', 'striding lions of the Urartian bronzes, in the Assyrian manner; found vector', lambda: fit(F('lionassyrian'), 98, 80)),
+    ('sacred tree', 'the sacred tree of the Urartian bronze helmets and belts; found vector', lambda: fit(F('treeassyrian'), 90, 96)),
+    ('war chariot', 'chariots of the Urartian bronze belts and quivers; found vector', lambda: fit(F('chariotassyrian'), 98, 80)),
+    ('winged griffin', 'griffin-demons of the Urartian bronzes; found vector', lambda: fit(F('griffinassyrian'), 96, 90)),
     ('Artaxiad eagle', 'coins of the Artaxiad kings', lambda: A('eagleartaxiad')),
   ],
   decoration=[
-    ('eight-ray star', 'tiara of Tigranes the Great', star8),
-    ('rosette', 'Urartian bronze belts', openrosette),
-    ('pine cone', 'the cone held by the winged spirits of the Urartian bronzes', pinecone),
-    ('bucket', 'the bucket held by the winged spirits of the Urartian bronzes', situla),
-    ('lightning fork', 'the lightning of Teisheba, storm god of Urartu', teishebafork),
+    ('eight-ray star', 'tiara of Tigranes the Great; found vector', lambda: fit(F('star8solid'), 46, 46)),
+    ('rosette', 'Urartian bronze belts; found vector', lambda: fit(F('rosettegreek'), 44, 44)),
+    ('pomegranate', 'the pomegranate of Armenia; found vector', lambda: fit(F('pomegranatepersian'), 40, 44)),
+    ('bunch of grapes', 'the vineyards of the Urartian kings; found vector', grapes),
+    ('sun', 'Shivini, the sun god of Urartu; found vector', lambda: fit(F('sunrays'), 46, 46)),
   ]),
 'Swêboz': dict(
   theme=[
@@ -600,18 +422,18 @@ TABLE = {
   ]),
 'Pahlava': dict(
   theme=[
-    ('seated archer', 'Parthian drachms: Arsakes in riding dress on the navel stone, holding out his bow', lambda: fit(parthianarcher(), 80, 96)),
-    ('Parthian eagle', 'the eagle of the Parthian bronzes, with the diadem of the kings', lambda: fit(parthianeagle(), 80, 96)),
-    ('cataphract', 'the armoured rider scratched on a wall of Dura-Europos', lambda: fit(cataphract(), 100, 90)),
-    ('horse of the Parthian bronzes', 'Parthian bronze coins', lambda: fit(horseparthian(), 96, 90)),
-    ('rhyton of Nisa', 'ivory drinking horns of the Parthian kings from Old Nisa', lambda: fit(nisarhyton(), 90, 96)),
+    ('lancer', 'the lancers of the Parthian kings; found vector', lambda: fit(F('riderlance'), 96, 96)),
+    ('horse archer', 'the Parthian horse archers with their quivers; found vector', lambda: fit(F('riderpersian'), 96, 96)),
+    ('seated archer', 'Parthian drachms: Arsakes seated, holding out his bow; found vector', lambda: fit(F('archerseated'), 90, 96)),
+    ('Parthian eagle', 'the eagle of the Parthian bronzes; found vector', lambda: fit(F('eaglestanding'), 84, 96)),
+    ('griffin', 'griffin protomes of the ivory rhyta of Old Nisa; found vector', lambda: fit(F('gryphonpersian'), 98, 84)),
   ],
   decoration=[
-    ('eight-ray star', 'star before the king on Parthian coins', star8),
-    ('crescent', 'crescent before the king on Parthian coins', crescent),
-    ('diadem', 'the diadem of the Arsacid kings', diadem),
-    ('vine leaf', 'vine friezes of Hatra', vineleaf),
-    ('arrow', 'the arrows of the Parthian horse archers', arrow_),
+    ('arrow', 'the arrows of the Parthian horse archers; found vector', lambda: fit(F('arrowpersian'), 46, 46)),
+    ('star and crescent', 'star and crescent before the king on Parthian coins; found vector', lambda: fit(F('starcrescent'), 40, 46)),
+    ('eight-ray star', 'star before the king on Parthian coins; found vector', lambda: fit(F('star8incised'), 46, 46)),
+    ('date palm', 'the palms of Parthian Mesopotamia; found vector', lambda: fit(F('palmtree'), 40, 46)),
+    ('bunch of grapes', 'vine friezes of Hatra; found vector', grapes),
   ]),
 'hellenic': dict(
   theme=[
@@ -659,47 +481,47 @@ TABLE = {
   ]),
 'thracian': dict(
   theme=[
-    ('Thracian horseman', 'the riding hero of Thrace', lambda: horseman(False)),
-    ('rhomphaia', 'long blade of the Thracians', lambda: fit(rhomphaia(), 70, 98)),
+    ('Thracian horseman', 'the riding hero of Thrace, here in the black-figure manner of the vases; found vector', lambda: fit(F('horsemanblack'), 90, 96)),
     ('rhyton', 'horn rhyton with a beast protome, as the gold rhyta of Panagyurishte; found vector', lambda: fit(F('rhyton'), 96, 90)),
-    ('Phrygian helmet', 'Thracian bronze helmets', lambda: fit(phrygianhelmet(), 84, 96)),
-    ('eagle with a snake', 'coins of the Odrysian king Sparadokos', lambda: fit(eaglesnake(), 90, 96)),
+    ('griffin seizing a stag', 'animal-style silver of the Thracians and their steppe neighbours; found vector', lambda: fit(F('griffinstag'), 98, 70)),
+    ('lion', 'gold lion appliques of the animal style; found vector', lambda: fit(F('liongold'), 98, 84)),
+    ('horned beast', 'horned beast of the animal-style silver; found vector', lambda: fit(F('bullanimal'), 98, 70)),
   ],
   border=[
-    ('S-spiral stamps', 'stamped pottery of the Thracian Iron Age', lambda: band(u_sstamp, 22)),
-    ('zigzag band', 'Thracian pottery', lambda: band(u_zig, 18)),
-    ('hooked spirals', 'Thracian silver', lambda: band(u_hooks, 14)),
-    ('lozenge chain', 'Thracian silver', lambda: band(u_lozenge, 18)),
+    ('bead band', 'beaded frames of the silver plaques of Letnitsa', lambda: band(u_pellet, 30)),
+    ('cable band', 'twisted frames of the silver plaques of Letnitsa', lambda: band(u_rope, 28)),
+    ('hooked spirals', 'spirals of the Thracian and Dacian silver', lambda: band(u_hooks, 14)),
+    ('lobed band', 'lobes round the silver phalerae and phialai of Thrace', lambda: band(u_tongue, 24)),
     ('concentric circles band', 'stamped pottery of the Thracian Iron Age', lambda: band(u_stampcircles, 20)),
   ],
   decoration=[
-    ('rosette', 'Thracian silver', rosette),
-    ('stamped circles', 'stamped pottery of the Thracian Iron Age', circles),
-    ('spiral', 'Thracian silver', spiral_),
-    ('lozenge', 'Thracian silver', lozenge),
-    ('crescent', 'Thracian silver', crescent),
+    ('bull head', 'gold bull-head appliques of the animal style; found vector', lambda: fit(F('bullheadgold'), 42, 46)),
+    ('curled beast', 'gold curled-beast appliques of the animal style; found vector', lambda: fit(F('beastcurledgold'), 46, 42)),
+    ('bird of prey', 'gold bird appliques of the animal style; found vector', lambda: fit(F('birdgold'), 46, 44)),
+    ('rosette', 'rosettes of the Thracian silver; found vector', lambda: fit(F('rosettegreek'), 44, 44)),
+    ('curled beast roundel', 'curled beasts of the animal-style horse trappings; found vector', lambda: fit(F('beastroundel'), 44, 44)),
   ]),
 'eastern': dict(
   theme=[
-    ('winged disc', 'Ahuramazda in the winged disc, reliefs of Persepolis and Behistun', lambda: A('wingeddiscpersian')),
-    ('double-bull capital', 'capitals of the Apadana of Persepolis and of Susa', lambda: A('bullcapital')),
-    ('fire altar', 'the fire altar on the royal tombs of Naqsh-e Rustam', lambda: fit(firealtar(), 80, 96)),
-    ('lion of Persepolis', 'lions of the Apadana reliefs of Persepolis', lambda: fit(lionpersepolis(), 98, 74)),
-    ('winged ibex', 'winged ibex handles of Achaemenid silver amphorae', lambda: fit(wingedibex(), 90, 96)),
+    ('winged disc', 'Ahuramazda in the winged disc, reliefs of Persepolis and Behistun; found vector', lambda: A('wingeddiscpersian')),
+    ('guard of Persepolis', 'the guards with spear, bow and quiver of the Persepolis reliefs; found vector', lambda: fit(F('immortalguard'), 60, 96)),
+    ('winged lion-griffin', 'horned lion-griffins of the glazed bricks of Susa and of Achaemenid seals; found vector', lambda: fit(F('liongriffin'), 98, 74)),
+    ('bull-man', 'the winged bull-men of the Gate of All Nations at Persepolis; found vector', lambda: fit(F('lamassu'), 98, 84)),
+    ('fire altar', 'the fire altar on the royal tombs of Naqsh-e Rustam; found vector', lambda: fit(F('firealtarzoroastrian'), 84, 96)),
   ],
   border=[
     ('rosette band', 'rows of twelve-petal rosettes framing the Persepolis reliefs', lambda: band(u_rosette12, 20)),
     ('stepped merlons', 'parapets of Persepolis', lambda: band(u_merlon, 18)),
     ('lotus and bud', 'Apadana reliefs of Persepolis', lambda: band(u_lotusbud, 12)),
     ('cypress band', 'cypresses between the delegations on the Apadana stairs', lambda: band(u_cypress, 24)),
-    ('bead band', 'granulated gold of the Oxus Treasure', lambda: band(u_bead, 20)),
+    ('leaf fringe', 'the row of pointed leaves crowning the Persepolis panels', lambda: band(u_fringe, 22)),
   ],
   decoration=[
-    ('twelve-petal rosette', 'Persepolis reliefs', rosette12),
-    ('lotus flower', 'Persepolis reliefs', lotusopen),
-    ('bow', 'the bow of the king on the gold darics', persianbow),
-    ('eight-ray star', 'Achaemenid seals', star8),
-    ('pomegranate', 'the pomegranates on the spears of the Immortals', pomegranateopen),
+    ('lotus flower', 'Persepolis reliefs; found vector', lambda: fit(F('lotuspersian'), 46, 46)),
+    ('pomegranate', 'the pomegranates on the spears of the Immortals; found vector', lambda: fit(F('pomegranatepersian'), 40, 44)),
+    ('sacred fire', 'the fire of the Zoroastrian altars; found vector', lambda: fit(F('flamepersian'), 36, 48)),
+    ('date palm', 'palms on Achaemenid seals; found vector', lambda: fit(F('palmtree'), 40, 46)),
+    ('pomegranate tree', 'the pomegranate of Persian gardens; found vector', lambda: fit(F('pomegranatetree'), 44, 46)),
   ]),
 'germanic': dict(
   theme=[
