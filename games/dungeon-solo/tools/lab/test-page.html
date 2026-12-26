@@ -334,6 +334,7 @@ async function show(ev, before) {
       if (ev.stat === 'gold') { const [x, y] = centre(S.hero); await overBoard(600, (g, k) => { for (let n = 0; n < ev.n; n++) { const v = glide(part(k * 1.3)); g.globalAlpha = part(3 - 3 * k); picOn(g, 'gold', x + (n - (ev.n - 1) / 2) * tileSize * .24, y - tileSize * (.1 + .35 * v), tileSize * .22, '#ffd23f'); } }); break; }   // the coins he took rise out of the tile
       await wait(play(ev.stat === 'life' ? 'heal' : ev.stat, S.hero) * 0.6); break;
     case 'mheal': play('grow', ev.at, 0.7); await wait(220); break;
+    case 'hoard': await cells[ev.by].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; play('spark', ev.at, 0.7); await wait(220); break;   // a Hoarder adds gold to a gold tile
     case 'grow': await cells[ev.by].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; ev.at.forEach(j => play('grow', j, 0.7)); await wait(220); break;
     case 'blast': { const e = {...ev, from: ev.at}; await overBoard(blastTime(e), (g, k) => paintBlast(g, e, k, centre, tileSize, (...a) => picOn(g, ...a))); break; }
     case 'burst': await wait(play('burst', 4, 3) * 0.7); break;

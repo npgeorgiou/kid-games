@@ -20,7 +20,7 @@ module.exports = h => {
       only: () => golds().length > 0,
       tick: (c, i) => {
         const g = golds(); if (!g.length) return;
-        const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1;
+        const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1; E.emit('hoard', {at});   // seen at once, before its growth
         E.grow(i, 2);
       },
     },
