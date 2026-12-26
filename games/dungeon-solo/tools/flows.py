@@ -324,6 +324,8 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
         for _ in range(3): q.locator('.unit').nth(1).locator('button').last.click()
         want = [int(t.rstrip('%')) for t in q.locator('.unit .stepper:last-child b').all_inner_texts()]; got = q.evaluate(spawned)
         report(want[1] > 45 and all(abs(a - b) <= 5 for a, b in zip(want, got)), fam + ': monsters appear by the shares he set', 'set %s, came %s' % (want, got))
+        first = q.evaluate("() => { const n = Object.fromEntries(cfg.pool.map(k => [k, 0])); for (let g = 0; g < 400; g++) E.start('frostborn', g, cfg).tiles.forEach(t => { if (t && t.m) n[t.kind]++; }); const all = Object.values(n).reduce((a, b) => a + b, 0); return cfg.pool.map(k => Math.round(100 * n[k] / all)); }")
+        report(all(abs(a - b) <= 3 for a, b in zip(want, first)), fam + ': the first board has the shares he set', 'set %s, first board %s' % (want, first))
         q.locator('#resetFam').click()
     report(not cut, 'nothing in the panels is cut off', str(cut[:8]))
     q.locator('#levels button', has_text='Rotborn').click()

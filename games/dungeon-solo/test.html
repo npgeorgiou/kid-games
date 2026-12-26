@@ -168,27 +168,34 @@ function fresh(at) {
   const kind = pickMonster(rnd());
   return X[kind] && X[kind].only && !X[kind].only(at) ? fresh(at) : tile(kind);   // a unit that appears only in some places (only(at)) is drawn again elsewhere
 }
-// The human test page's refill. 1. A monster comes by the monsters' chance, a little more often when fewer have come than it asks, less often when more have. 2. Which one: a unit that may stand here
-// and is behind its share. 3. When no such unit is behind, the tile is not a monster: the shares are never bent by what fits.
+// The human test page's refill. 1. A monster comes by the monsters' chance, a little more often when fewer have come than it asks, less often when more have. 2. Which one: a token drawn from
+// the shuffle bag (standard technique, as Tetris deals pieces): BAG tokens dealt by the shares, drawn without putting back, a new bag when it is empty.
+// 3. When the drawn unit may not stand here, its token stays in the bag and the tile is not a monster: the shares are never bent by what fits.
 function freshByShare(at) {
-  const chance = 1 - tileOdds().reduce((n, [, o]) => n + o, 0), c = S.came ||= {tiles: 0, monsters: 0}, kinds = fits(at).filter(k => behind(k) > 0);
-  const monster = kinds.length > 0 && rnd() < (chance < 1e-6 ? 0 : chance + (chance * c.tiles - c.monsters) / 3);
-  c.tiles++; if (monster) c.monsters++;
-  return monster ? tile(pickMonster(rnd(), kinds)) : freshTile(at);
+  const chance = 1 - tileOdds().reduce((n, [, o]) => n + o, 0), c = S.came ||= {tiles: 0, monsters: 0};
+  const kind = rnd() < (chance < 1e-6 ? 0 : chance + (chance * c.tiles - c.monsters) / 3) ? fromBag(rnd(), fits(at), true) : null;
+  c.tiles++; if (kind) c.monsters++;
+  return kind ? tile(kind) : freshTile(at);
 }
-// how many of this unit are still to come for its share of the monsters (cfg.odds) to be true with the next one; S.born counts those that came
-function behind(k) {
-  const born = S.born ||= {}, all = cfg.pool.reduce((n, j) => n + cfg.odds[j], 0) || 1, next = 1 + Object.values(born).reduce((a, b) => a + b, 0);
-  return cfg.odds[k] < 1e-6 ? 0 : Math.max(0, cfg.odds[k] / all * next - (born[k] || 0));
+const BAG = 20;
+function deal() {   // BAG tokens by the shares, largest remainder for the rounding
+  const ks = cfg.pool.filter(k => cfg.odds[k] >= 1e-6), all = ks.reduce((n, k) => n + cfg.odds[k], 0) || 1, want = ks.map(k => cfg.odds[k] / all * BAG), n = want.map(Math.floor);
+  want.map((w, i) => [w - n[i], i]).sort((a, b) => b[0] - a[0]).slice(0, BAG - n.reduce((a, b) => a + b, 0)).forEach(([, i]) => n[i]++);
+  return ks.flatMap((k, i) => Array(n[i]).fill(k));
+}
+// a token of one of `kinds`; strict: a token drawn from the whole bag, kept back (null) when it is not one of them
+function fromBag(u, kinds, strict = false) {
+  if (!S.bag || !S.bag.length) S.bag = deal();
+  const ok = strict ? S.bag.map((k, i) => i) : S.bag.flatMap((k, i) => kinds.includes(k) ? [i] : []);
+  if (!ok.length) return null;
+  const i = ok[u * ok.length | 0]; return kinds.includes(S.bag[i]) ? S.bag.splice(i, 1)[0] : null;
 }
 const fits = at => cfg.pool.filter(k => !(X[k] && X[k].only) || X[k].only(at));   // the units that may stand on this tile
-// a unit by its share of the monster refills (cfg.odds, else the unit's odds, else equal); kinds: the ones allowed
-// With cfg.odds the shares come true over the game: the chance is how far each unit is behind its share, as in a shuffle bag.
-function pickMonster(u, kinds = cfg.pool) {
+// a unit: with cfg.odds from the shuffle bag (bag false: by the shares alone, as for the first board), else by the unit's odds, else equal; kinds: the ones allowed
+function pickMonster(u, kinds = cfg.pool, bag = true) {
   const pick = w => { let r2 = u * w.reduce((a, b) => a + b, 0); for (let k = 0; k < w.length; k++) if ((r2 -= w[k]) < 0) return kinds[k]; return kinds[kinds.length - 1]; };
   if (!cfg.odds) return pick(kinds.map(k => (X[k] && X[k].odds) || 1));
-  const late = kinds.map(behind), kind = pick(late.some(v => v > 0) ? late : kinds.map(k => cfg.odds[k]));
-  S.born ||= {}; S.born[kind] = (S.born[kind] || 0) + 1; return kind;
+  return (bag && fromBag(u, kinds)) || pick(kinds.map(k => cfg.odds[k]));
 }
 function freshTile(at) {   // a tile that is not a monster, by the tile chances
   const odds = tileOdds().filter(([kind]) => kind !== 'fire' || aims('fire', at).length); let r = rnd() * odds.reduce((a, [, o]) => a + o, 0);
@@ -200,9 +207,13 @@ function firstBoard() {
   if (cfg.startMonsters === undefined) { for (let i = 0; i < 9; i++) S.tiles[i] = i === S.hero ? null : fresh(i); return; }
   const spots = [...Array(9).keys()].filter(i => i !== S.hero); let left = cfg.startMonsters;
   for (let k = spots.length - 1; k > 0; k--) { const j = rnd() * (k + 1) | 0; [spots[k], spots[j]] = [spots[j], spots[k]]; }   // Fisher-Yates shuffle
-  if (cfg.odds) for (; left > 0; left--) {   // by share: the unit first, then a free tile where it may stand
-    const open = spots.filter(at => !S.tiles[at]), can = cfg.pool.filter(k => cfg.odds[k] >= 1e-6 && open.some(at => fits(at).includes(k))); if (!can.length) break;
-    const kind = pickMonster(rnd(), can); S.tiles[open.find(at => fits(at).includes(kind))] = tile(kind);
+  if (cfg.odds) {   // by share: the other tiles first, so a unit that needs one (Hoarder: gold) sees the real board; then each monster drawn by its share on its own
+    const mine = spots.slice(0, left); for (const at of spots.slice(left)) S.tiles[at] = freshTile(at);
+    for (const _ of mine) {
+      const open = mine.filter(at => !S.tiles[at]), can = cfg.pool.filter(k => cfg.odds[k] >= 1e-6 && open.some(at => fits(at).includes(k))); if (!can.length) break;
+      const kind = pickMonster(rnd(), can, false), at = open.filter(j => fits(j).includes(kind)).sort((a, b) => fits(a).length - fits(b).length)[0];   // the free tile fewest units may stand on: the rest stay for the others
+      S.tiles[at] = tile(kind);
+    }
   }
   else for (const at of spots) {
     const kinds = fits(at);
@@ -555,8 +566,8 @@ function finish(c) {
   if (S.state === 'play') for (const at of c.emptied) {
     if (S.sim) { S.tiles[at] = null; continue; }                                                                        // a look ahead does not know the refilled tile
     if (S.kills >= KILLS_FOR_BOSS && !S.bossCame) { S.bossCame = true; S.tiles[at] = tile('boss', at); }
-    else { const t = fresh(at), named = monsters().map(j => hook(j, 'names', j, at, t)).find(k => k && k.length); if (named && t.m && S.born) { S.born[t.kind]--; S.came.monsters--; } S.tiles[at] = !named ? t : tile(named.every(k => cfg.pool.includes(k)) ? pickMonster(rnd2(), named) : named[rnd2() * named.length | 0], at); }
-    log('appear', {at});   // family rule 13: a standing monster names the refill's kind
+    else { const t = fresh(at), named = monsters().map(j => hook(j, 'names', j, at, t)).find(k => k && k.length); if (named && t.m && S.bag) { S.bag.push(t.kind); S.came.monsters--; } S.tiles[at] = !named ? t : tile(named.every(k => cfg.pool.includes(k)) ? pickMonster(rnd2(), named) : named[rnd2() * named.length | 0], at); }
+    log('appear', {at});   // family rule 13: a standing monster names the refill's kind; the replaced monster's token goes back in the bag
     spring(at); made(c, at);
   }
   settle();
@@ -1267,10 +1278,10 @@ function shiftShare(keys, k, d, share, set) {
   }
   set(k, share(k) + d);
 }
-function changeShare(k, d) {   // born: the new shares count from now
+function changeShare(k, d) {   // a new bag is dealt by the new shares
   const ids = unitsOf(X[k].fam), u = tune.units;
   shiftShare(ids, k, d, j => u[j].share, (j, v) => { u[j].share = v; });
-  ids.forEach(j => { if (cfg.odds[j] !== undefined) cfg.odds[j] = u[j].share; }); E.state().born = {}; store(); drawUnits(); sizeRows();
+  ids.forEach(j => { if (cfg.odds[j] !== undefined) cfg.odds[j] = u[j].share; }); E.state().bag = null; store(); drawUnits(); sizeRows();
 }
 // the board: how many monsters the first board has, and each kind of tile's share of the refills (MONSTER: the share of monsters)
 const MONSTER = 'monster', TILE_KINDS = E.ODDS.map(([k]) => k);
