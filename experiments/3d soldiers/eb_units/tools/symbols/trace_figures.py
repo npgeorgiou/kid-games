@@ -322,6 +322,21 @@ SOURCE = {
     'draco': ('R:draco-dacian', {'inner': False, 'blur': 1.2}),
     'eaglefish': ('R:eagle-fish-getic', {'inner': False, 'blur': 1}),
     'shiprock': ('R:ship-petroglyph', {'inner': False, 'blur': 1.2}),
+    'birdheadstyle': ('R:birdhead-animalstyle', {'inner': False, 'blur': 1.2}),
+    'beaststylei': ('R:beast-stylei', {'inner': False, 'blur': 1.2}),
+    'maskserpents': ('R:mask-serpents', {'inner': False, 'blur': 1.2}),
+    'ckspiralroundel': ('R:celtknot-spiral-roundel', {'inner': False, 'blur': 1.2}),
+    'ckfourcorneredknot': ('R:celtknot-four-cornered-knot', {'inner': False, 'blur': 1.2}),
+    'cksquareknot': ('R:celtknot-square-knot', {'inner': False, 'blur': 1.2}),
+    'ckknotwheel': ('R:celtknot-knot-wheel', {'inner': False, 'blur': 1.2}),
+    'ckknotdisc': ('R:celtknot-knot-disc', {'inner': False, 'blur': 1.2}),
+    'ckawen': ('R:celtknot-awen', {'inner': False, 'blur': 1.2}),
+    'ckcablering': ('R:celtknot-cable-ring', {'inner': False, 'blur': 1.2}),
+    'cktriskele': ('R:celtknot-triskele', {'inner': False, 'blur': 1.2}),
+    'ckcrossknot': ('R:celtknot-cross-knot', {'inner': False, 'blur': 1.2}),
+    'cktriquetra': ('R:celtknot-triquetra', {'inner': False, 'blur': 1.2}),
+    'ckknottedtriquetra': ('R:celtknot-knotted-triquetra', {'inner': False, 'blur': 1.2}),
+    'ckshieldknot': ('R:celtknot-shield-knot', {'inner': False, 'blur': 1.2}),
 }
 
 def path(n):

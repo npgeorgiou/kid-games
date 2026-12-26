@@ -1040,6 +1040,18 @@ TABLE = {
     ('lyre scroll', 'lyre scrolls of La Tene scabbards', lyrescroll),
     ('ring and dot', 'Celtic bronzes', ringdot),
     ('three pellets', 'Celtic coins', threedots),
+    ('spiral roundel', 'his picture: Celtic knot set', lambda: fit(F('ckspiralroundel'), 40, 40)),
+    ('four-cornered knot', 'his picture: Celtic knot set', lambda: fit(F('ckfourcorneredknot'), 40, 40)),
+    ('square knot', 'his picture: Celtic knot set', lambda: fit(F('cksquareknot'), 40, 40)),
+    ('knot wheel', 'his picture: Celtic knot set', lambda: fit(F('ckknotwheel'), 40, 40)),
+    ('knot disc', 'his picture: Celtic knot set', lambda: fit(F('ckknotdisc'), 40, 40)),
+    ('awen', 'his picture: Celtic knot set', lambda: fit(F('ckawen'), 40, 40)),
+    ('cable ring', 'his picture: Celtic knot set', lambda: fit(F('ckcablering'), 40, 40)),
+    ('spiral triskele', 'his picture: Celtic knot set', lambda: fit(F('cktriskele'), 40, 40)),
+    ('cross knot', 'his picture: Celtic knot set', lambda: fit(F('ckcrossknot'), 40, 40)),
+    ('triquetra', 'his picture: Celtic knot set', lambda: fit(F('cktriquetra'), 40, 40)),
+    ('knotted triquetra', 'his picture: Celtic knot set', lambda: fit(F('ckknottedtriquetra'), 40, 40)),
+    ('shield knot', 'his picture: Celtic knot set', lambda: fit(F('ckshieldknot'), 40, 40)),
   ]),
 'thracian': dict(
   theme=[
@@ -1120,6 +1132,9 @@ TABLE = {
     ('boar of the Aestii', 'Tacitus: the Aestii wear boar figures', lambda: fit(boaramulet(), 96, 70)),
     ('wagon of Nerthus', 'Tacitus: the goddess\' wagon; drawn after the Dejbjerg wagons', lambda: fit(wagondejbjerg(), 98, 80)),
     ('northern wolf', 'the wolf of the northern forests', lambda: fit(wolfnorth(), 96, 80)),
+    ('bird head of the early animal style', 'his picture; Germanic early animal style, c. 375-475', lambda: fit(F('birdheadstyle'), 96, 70)),
+    ('Style I beast head', 'his picture; Germanic Style I, c. 450-550', lambda: fit(F('beaststylei'), 96, 60)),
+    ('mask between serpents', 'his picture; Germanic mask and serpents', lambda: fit(F('maskserpents'), 92, 96)),
   ],
   border=[
     ('ribbon interlace', 'two-strand interlace of Germanic animal ornament', lambda: braidring(16, 44, 3, 1.8)),
