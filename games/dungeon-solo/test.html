@@ -123,7 +123,7 @@ const START = {
   thieves: {life: 5, armor: 5, active: 'Step onto any tile, not only a touching one. On a monster your hit is double and nothing hits back.'},
   rotborn: {life: 5, armor: 5, passive: 'Killing a monster that had 1 fist gives you 1 fist.'},
   reedstalkers: {life: 5, armor: 5},
-  devourers: {life: 5, armor: 5, passive: 'However many fists you lose, you still hit as hard as at your start.', active: 'You lose 1 fist; your next hit is double.'},
+  devourers: {life: 5, armor: 0, kind: 'aim', passive: 'You have no armor: each kill gives you 1 fist.', active: 'Eat a monster touching you, not the boss: you get its fists, and can hold more than 5.'},
 };
 for (const [k, {life, armor, ...texts}] of Object.entries(START)) Object.assign(HEROES[k], {start: {life, armor}}, texts);
 const CORNERS = [0, 2, 6, 8];
@@ -269,7 +269,7 @@ function gain(stat, amount) {
   if (stat === 'gold') { S.gold += amount; if (amount > 0) log('gain', {stat, n: amount}); for (const i of owners('pilgrim')) for (let r = 0; r < reps(i); r++) wounded().forEach(j => healM(j, N(i, 1))); return amount; }
   if (stat === 'life' && S.noHeal > 0) return 0;
   if (stat === 'armor') amount = Math.max(0, amount - (amount > 0 ? owners('frail').length : 0));
-  if (stat === 'armor' && S.noArm > 0) return 0;
+  if (stat === 'armor' && (S.noArm > 0 || (S.who === 'devourers' && passiveOn()))) return 0;   // Devourers: no armor
   const n = Math.max(0, Math.min(capOf(stat), S[stat] + amount) - S[stat]); S[stat] += n; if (n > 0) log('gain', {stat, n}); if (n > 0 && (stat === 'life' || stat === 'armor')) for (const j of monsters()) hook(j, 'gain', j, stat, n);
   if (stat === 'life' && S.who === 'bastion' && passiveOn()) S.armor += Math.max(0, Math.min(CAP, S.armor + amount * 2) - S.armor);
   if (stat === 'life' && n) for (const i of owners('shared_meal')) for (let r = 0; r < reps(i); r++) healM(i, n);
@@ -291,12 +291,12 @@ const wounded = () => monsters().filter(j => S.tiles[j].life < S.tiles[j].mx);
 const corner = () => CORNERS.includes(S.hero), middle = () => S.hero === 4, edge = () => !corner() && !middle();
 // what the hero hits for: his fists and his passive's bonus, up to the limit, less Chill, at least 1; an armed active changes it, with no limit
 function fists() {
-  const bonus = !passiveOn() ? 0 : {legion: near(S.hero).filter(isMonster).length, collision: corner() ? 2 : edge() ? 1 : 0, devourers: Math.max(0, HERO.life - S.life)}[S.who] || 0;
+  const bonus = !passiveOn() ? 0 : {legion: near(S.hero).filter(isMonster).length, collision: corner() ? 2 : edge() ? 1 : 0}[S.who] || 0;
   let f = Math.min(CAP, S.life + bonus);
   for (const j of monsters()) f = hook(j, 'fists', f, j) ?? f;
   return Math.max(1, f);
 }
-function power() { const f = fists(); return S.armed && S.who === 'devourers' ? f * 2 : S.armed && S.who === 'bastion' ? S.armor : f; }
+function power() { const f = fists(); return S.armed && S.who === 'bastion' ? S.armor : f; }
 
 // SECTION: MONSTERS -- hits, damage taken, healing
 const strengthOf = i => S.tiles[i].life;   // a monster hits with the fists it has
@@ -370,6 +370,7 @@ function kill(c, at, by) {
   const t = S.tiles[at]; if (!t || !t.m) return;
   S.tiles[at] = null; if (at !== c.to) c.emptied.push(at); log('die', {at, kind: t.kind});
   S.deaths++; if (t.kind === 'boss') S.state = 'won'; else if (by === 'hero') S.kills++;   // only the hero's own kills count toward the boss
+  if (S.who === 'devourers' && passiveOn() && by === 'hero') gain('life', 1);                                          // Devourers: each kill gives 1 fist
   if (S.who === 'rotborn' && passiveOn() && t.was === 1) gain('life', 1);                                               // Rotborn: a monster that had 1 fist before the blow that kills it gives back 1 fist
   if (S.state !== 'play') return;
   const a = t.kind;
@@ -578,6 +579,7 @@ function targets() {
   if (S.who === 'collision') { if (has('snare')) return []; return S.swapFrom === null ? all.filter(i => swappable(i) && near(i).some(j => S.tiles[j] && swappable(j))) : near(S.swapFrom).filter(j => S.tiles[j] && swappable(j)); }
   if (S.who === 'thieves') return has('gatekeeper') ? near(h).filter(i => S.tiles[i]) : all;
   if (S.who === 'rotborn') return all.filter(i => isMonster(i) && S.tiles[i].kind !== 'boss');
+  if (S.who === 'devourers') return near(h).filter(i => isMonster(i) && S.tiles[i].kind !== 'boss');
   return [];
 }
 function press() {
@@ -589,7 +591,7 @@ function press() {
   S.used = true;
   for (const j of monsters()) hook(j, 'used', c, j);
   if (!activeOn()) return;                                                                                              // Lector: the tap counts as used and does nothing
-  if (H.kind === 'arm') { S.armed = true; if (S.who === 'devourers' && S.life > 1) wound1(1); }
+  if (H.kind === 'arm') S.armed = true;
   else if (S.who === 'menders') gain('life', 3);
   else if (S.who === 'reedstalkers') {
     const cells = [...Array(9).keys()].filter(i => i !== S.hero && S.tiles[i] && S.tiles[i].kind !== 'boss');
@@ -608,6 +610,7 @@ function fire(cell) {
   if (S.who === 'arcanists') effect(c, t, cell);
   if (S.who === 'collision') { const a = S.swapFrom; S.swapFrom = null; [S.tiles[a], S.tiles[cell]] = [S.tiles[cell], S.tiles[a]]; swapped(c); }
   if (S.who === 'rotborn') hurt(c, [{at: cell, from: S.hero}], 2, 'active');
+  if (S.who === 'devourers') { const n = t.life; kill(c, cell, 'hero'); S.life += n; log('gain', {stat: 'life', n}); c.hit = true; }   // eaten: its fists are his, past the limit
   endTurn(c, c.hit ? 1 : 0);
 }
 
