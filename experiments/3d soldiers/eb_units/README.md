@@ -107,7 +107,7 @@ The unit maker works with the user's 19 attached objects and the 391 new ones, p
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
-- Researched symbols: for every main symbol, border and decoration below, take a finished vector of it from a stock site (Shutterstock and others), whole and unchanged, into `tools/symbols/references/sources/`, and use it with an `R:` line; only when none exists, design it.
+- Researched symbols: for every main symbol, border and decoration below, take a finished vector of it from a stock site (Shutterstock and others), whole and unchanged, into `tools/symbols/references/sources/`, and use it with an `R:` line; only when none exists, design it yourself from researched historical knowledge and reference pictures of the original.
 - Replace the owl of Athens, the Panathenaic amphora and the prow: they were cut out of other pictures; take whole finished vectors or design them.
 - Researched symbols, general rules:
   - Main symbol, small decoration and border are separate pieces that the game will combine on the fly into shield textures; never put one inside another (no lyre under the horse of the staters while the lyre is also its own symbol, no wheel under a horse, no stars around the Dioskouroi, no wreath around a club). Check every symbol for this.
