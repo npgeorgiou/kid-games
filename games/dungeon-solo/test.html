@@ -154,10 +154,11 @@ function tile(kind, at) {
   if (kind === 'boss') return {...blank(kind), m: true, life: BOSS, mx: BOSS, raw: BOSS};
   if (cfg.pool.includes(kind)) return body(kind);
   const t = blank(kind);
-  if (kind !== 'knife' && kind !== 'fire') return t;
-  const all = aims(kind, at), hits = all.filter(d => lineFrom(at, d).slice(0, kind === 'knife' ? 1 : 2).some(j => isMonster(j)));
-  t.dir = pickOf(hits.length ? hits : all); return t;
+  if (kind === 'knife' || kind === 'fire') aim(t, at);
+  return t;
 }
+// a knife or fireball points from its own tile onto the board, at a monster if it can
+function aim(t, at) { const all = aims(t.kind, at), hits = all.filter(d => lineFrom(at, d).slice(0, t.kind === 'knife' ? 1 : 2).some(j => isMonster(j))); t.dir = pickOf(hits.length ? hits : all); }
 // the chance of each kind of tile (cfg.tileOdds, else TILE_ODDS); the rest of the chance is a monster
 const tileOdds = () => cfg.tileOdds ? Object.entries(cfg.tileOdds) : ODDS;
 function fresh(at) {
@@ -278,6 +279,7 @@ function gain(stat, amount) {
 const extraLife = i => (hook(i, 'extra', i) || 0) + (S.tiles[i].kind === 'boss' && LINES.some(l => l.includes(i) && l.every(isMonster)) ? 1 : 0) + near(i).filter(isMonster).reduce((n, o) => n + (hook(o, 'lifeAura', i, o) || 0), 0) + monsters().reduce((n, o) => n + (hook(o, 'lifeBoost', o, i) || 0), 0);
 const mostOf = t => t.kind === 'boss' ? BOSS_CAP : CAP;   // the most fists a monster can have
 function settle() {
+  S.tiles.forEach((t, i) => { if (t && (t.kind === 'knife' || t.kind === 'fire') && aims(t.kind, i).length && !aims(t.kind, i).includes(t.dir)) aim(t, i); });   // a swap moved it: it points onto the board from where it stands
   for (const i of monsters()) {
     const t = S.tiles[i], d = extraLife(i) - (t.xl || 0); if (!d) continue;
     t.xl = (t.xl || 0) + d; t.raw += d; const mx = Math.min(mostOf(t), t.raw); t.life = Math.max(1, t.life + mx - t.mx); t.mx = mx;
