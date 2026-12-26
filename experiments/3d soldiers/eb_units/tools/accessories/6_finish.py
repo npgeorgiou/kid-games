@@ -1,12 +1,13 @@
 """Step 6: finishes 5_build's file; running it twice changes nothing.
 
-1. Every new object is named after the EB units that show it; new weapons become 10% bigger.
+1. Every new object is named after the first four EB units that show it, numbered where names meet; one that is also in the file he has (ACC_PREV,
+   if set: same piece, same shape) and still shows the same units keeps its number from there, so his saved units still find it. New weapons become 10% bigger.
 2. Every object except the bodies loses its materials, so Blender shows it in its standard light grey; everything gets shade smooth, without
    sharp edges. The mod's meshes are torn along their texture seams, so their points are joined first.
 3. Every clip starts at its second key: the first one in the mod's files is the skeleton's base pose, not movement.
 4. All objects are hidden, except one of each new kind on the body.
 """
-import bpy, bmesh, os
+import bpy, bmesh, os, re
 from mathutils import Matrix, Vector
 
 SIZE = 1.1
@@ -40,24 +41,25 @@ def shade_smooth(mesh):
             mesh.attributes.remove(mesh.attributes[name])
 
 
-work = os.environ["ACC_WORK"]
+def piece(ob):
+    """What makes a finished piece the same one in another build: its kind, its models and its shape."""
+    v = ob.data.vertices
+    return ob["kind"], ob["eb_models"], len(v), tuple(round(sum(p.co[k] for p in v) / max(len(v), 1), 3) for k in range(3))
+
+
+work, earlier = os.environ["ACC_WORK"], {}
+if os.environ.get("ACC_PREV"):
+    bpy.ops.wm.open_mainfile(filepath=os.environ["ACC_PREV"], use_scripts=False)
+    earlier = {piece(ob): ob.name for ob in bpy.data.objects if ob.get("eb_models")}
 bpy.ops.wm.open_mainfile(filepath=work + "/units.blend", use_scripts=False)
 new = [ob for ob in bpy.data.objects if ob.get("eb_models")]
 for ob in new:
-    kind, units = ob["kind"], ob["units"].split(", ")
+    kind = ob["kind"]
     centre = HAND[ob.parent_bone] if kind in WEAPONS else None
     if centre and not ob.get("size"):
         c = ob.matrix_basis.inverted() @ centre
         ob.data.transform(Matrix.Translation(c) @ Matrix.Scale(SIZE, 4) @ Matrix.Translation(-c))
         ob["size"] = SIZE
-    if not ob.get("named"):
-        shown = " + ".join(units[:4]) + (f" + {len(units) - 4} more" if len(units) > 4 else "")
-        name, n = f"{shown} - {ob['what']}", 1
-        while name in bpy.data.objects:
-            n += 1
-            name = f"{shown} - {ob['what']} {n}"
-        ob.name = ob.data.name = name
-        ob["named"] = True
 for ob in bpy.data.objects:
     if ob.type != "MESH":
         continue
@@ -65,6 +67,25 @@ for ob in bpy.data.objects:
         ob.data.materials.clear()
     if ob.parent_type == "BONE" or ob.name in BODIES:
         shade_smooth(ob.data)
+def plain(ob):
+    units = ob["units"].split(", ")
+    return " + ".join(units[:4]) + (f" + {len(units) - 4} more" if len(units) > 4 else "") + f" - {ob['what']}"
+
+
+unnamed = [ob for ob in new if not ob.get("named")]
+for ob in unnamed:                                                                  # first the names he already has
+    name = earlier.get(piece(ob))
+    if name and re.fullmatch(re.escape(plain(ob)) + r"( \d+)?", name) and name not in bpy.data.objects:
+        ob.name = ob.data.name = name
+        ob["named"] = True
+for ob in unnamed:
+    if not ob.get("named"):
+        name, n = plain(ob), 1
+        while name in bpy.data.objects or name in earlier.values():
+            n += 1
+            name = f"{plain(ob)} {n}"
+        ob.name = ob.data.name = name
+        ob["named"] = True
 clips = 0
 for track in bpy.data.objects["Armature"].animation_data.nla_tracks:
     for strip in track.strips:
