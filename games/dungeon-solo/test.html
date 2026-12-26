@@ -290,10 +290,10 @@ function settle() {
 function grow(i, n) { const t = S.tiles[i]; for (let k = 0; k < n; k++) { if (t.raw < mostOf(t)) { t.raw++; t.mx++; } t.life = Math.min(t.mx, t.life + 1); } }
 const wounded = () => monsters().filter(j => S.tiles[j].life < S.tiles[j].mx);
 const corner = () => CORNERS.includes(S.hero), middle = () => S.hero === 4, edge = () => !corner() && !middle();
-// what the hero hits for: his fists and his passive's bonus, up to the limit, less Chill, at least 1; an armed active changes it, with no limit
+// what the hero hits for: his fists and his passive's bonus, up to the limit or his own fists if more, less Chill, at least 1; an armed active changes it, with no limit
 function fists() {
   const bonus = !passiveOn() ? 0 : {legion: near(S.hero).filter(isMonster).length, collision: corner() ? 2 : edge() ? 1 : 0}[S.who] || 0;
-  let f = Math.min(CAP, S.life + bonus);
+  let f = Math.min(Math.max(CAP, S.life), S.life + bonus);   // the limit stops bonuses, never fists he holds (Devourers hold more than 5)
   for (const j of monsters()) f = hook(j, 'fists', f, j) ?? f;
   return Math.max(1, f);
 }
