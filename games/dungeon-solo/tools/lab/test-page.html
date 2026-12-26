@@ -201,10 +201,10 @@ function slots(kind, n, cap, cls) {
   for (let k = 0; k < Math.max(cap, n); k++) { if (k < n) box.append(icon(kind)); else { const s = el('div', {className: 'slot-empty'}); s.dataset.pip = kind; box.append(s); } }
   return box;
 }
-// the hero's fists: a slot for each he can have, the ones he has in red; what he hits for is all the fists that are not faint, with the bonus ones in gold
+// the hero's fists: a slot for each he can have, the ones he has in red; what he hits for is all the fists that are not faint, with the bonus ones and those held past the limit in gold
 function heroFists(S) {
-  const hit = E.powerOf(S), box = slots('fist', Math.max(S.life, hit), E.capOf('life'), 'bottom');
-  [...box.children].forEach((s, k) => { if (k < Math.max(S.life, hit)) { if (k >= S.life) s.classList.add('bonus'); else if (k >= hit) s.classList.add('weak'); } });
+  const hit = S.life > 0 ? E.powerOf(S) : 0, cap = E.capOf('life'), box = slots('fist', Math.max(S.life, hit), cap, 'bottom');   // a dead hero hits for nothing
+  [...box.children].forEach((s, k) => { if (k < Math.max(S.life, hit)) { if (k >= S.life || k >= cap) s.classList.add('bonus'); else if (k >= hit) s.classList.add('weak'); } });   // held past the limit (eaten by Devourers): gold too
   return box;
 }
 function tipFor(e, name, text) { e.onmousemove = ev => showTip(ev, name, text); e.onmouseleave = hideTip; }

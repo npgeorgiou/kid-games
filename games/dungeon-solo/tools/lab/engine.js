@@ -134,7 +134,7 @@ const newTurn = (to = -1, from = -1) => ({emptied: [], to, from, hit: false});
 function start(who, seed, config) {
   cfg = config; rnd = seeded(seed); rnd2 = seeded(seed + 7777);
   HERO = HEROES[who].start;
-  S = {tiles: [], hero: 4, who, life: HERO.life, armor: HERO.armor, gold: 0, armed: false, aim: false, rampage: false, swapFrom: null, used: false, kills: 0, deaths: 0, bossCame: false,
+  S = {tiles: [], hero: 4, who, life: HERO.life, armor: armorless(who) ? 0 : HERO.armor, gold: 0, armed: false, aim: false, rampage: false, swapFrom: null, used: false, kills: 0, deaths: 0, bossCame: false,
     state: 'play', sneak: false, idle: 0, sim: false, clock: 0, dot: 0, noHeal: 0, rime: 0, vuln: 0, taken: 0, lifeLost: 0, moves: 0, muteP: 0, muteA: 0, chill: 0};
   firstBoard();
   return S;
@@ -142,7 +142,7 @@ function start(who, seed, config) {
 // a scene for tests: codes like the page's ?board=; "hero" for the hero's cell, "kind:life" for a wounded monster
 function scene(who, codes, config, over = {}) {
   cfg = config; rnd = seeded(1); rnd2 = seeded(2); HERO = HEROES[who].start;
-  S = {tiles: [], hero: 4, who, life: HERO.life, armor: HERO.armor, gold: 0, armed: false, aim: false, rampage: false, swapFrom: null, used: false, kills: 0, deaths: 0, bossCame: false,
+  S = {tiles: [], hero: 4, who, life: HERO.life, armor: armorless(who) ? 0 : HERO.armor, gold: 0, armed: false, aim: false, rampage: false, swapFrom: null, used: false, kills: 0, deaths: 0, bossCame: false,
     state: 'play', sneak: false, idle: 0, sim: false, clock: 0, dot: 0, noHeal: 0, rime: 0, vuln: 0, taken: 0, lifeLost: 0, moves: 0, muteP: 0, muteA: 0, chill: 0};
   codes.split(',').forEach((code, i) => {
     const [kind, life] = code.split(':');
@@ -167,12 +167,13 @@ function wound(n, opts) {
   return removed + left;
 }
 const direct = n => { if (!(n > 0 && S.state === 'play')) return 0; const lost = wound(n); log('hurtHero', {n: lost}); return lost; };   // a price or an effect on the hero: armor first, no monster's hit
+const armorless = who => who === 'devourers';   // Devourers' passive: he has no armor, whatever his start says
 const capOf = stat => stat === 'life' && S.who === 'bastion' && passiveOn() ? BASTION_CAP : CAP;   // the most fists or armor the hero can hold
 function gain(stat, amount) {
   if (stat === 'gold') { S.gold += amount; if (amount > 0) log('gain', {stat, n: amount}); for (const i of owners('pilgrim')) for (let r = 0; r < reps(i); r++) wounded().forEach(j => healM(j, N(i, 1))); return amount; }
   if (stat === 'life' && S.noHeal > 0) return 0;
   if (stat === 'armor') amount = Math.max(0, amount - (amount > 0 ? owners('frail').length : 0));
-  if (stat === 'armor' && (S.noArm > 0 || (S.who === 'devourers' && passiveOn()))) return 0;   // Devourers: no armor
+  if (stat === 'armor' && (S.noArm > 0 || (armorless(S.who) && passiveOn()))) return 0;   // Devourers: no armor
   const n = Math.max(0, Math.min(capOf(stat), S[stat] + amount) - S[stat]); S[stat] += n; if (n > 0) log('gain', {stat, n}); if (n > 0 && (stat === 'life' || stat === 'armor')) for (const j of monsters()) hook(j, 'gain', j, stat, n);
   if (stat === 'life' && S.who === 'bastion' && passiveOn()) S.armor += Math.max(0, Math.min(CAP, S.armor + amount * 2) - S.armor);
   if (stat === 'life' && n) for (const i of owners('shared_meal')) for (let r = 0; r < reps(i); r++) healM(i, n);
@@ -470,7 +471,7 @@ function put(c, at, kind) { if (S.sim || S.tiles[at]) return; const k = c.emptie
 function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && passiveOn() && t && t.kind === 'food' && near(S.hero).includes(at)) effect(newTurn(), t, at); }
 
 // the human test page: the player changes hero in the middle of a game; fists, armor, gold and kills stay
-function switchHero(who) { HERO = HEROES[who].start; Object.assign(S, {who, used: false, armed: false, aim: false, rampage: false, swapFrom: null}); }
+function switchHero(who) { HERO = HEROES[who].start; Object.assign(S, {who, used: false, armed: false, aim: false, rampage: false, swapFrom: null}); if (armorless(who)) S.armor = 0; }
 // the human test page: the board after the hero's own move, before the monsters' turn, without the move happening (new tiles unknown: S.sim)
 // what the hero hits for on a board that is not the one in play (a replayed moment)
 function powerOf(board) { const keep = S; S = board; try { return power(); } finally { S = keep; } }
