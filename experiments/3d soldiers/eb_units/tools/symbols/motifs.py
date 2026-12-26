@@ -47,7 +47,6 @@ def heart(x, y, s, a=0): return at(S('0,0* -.4,-.3 -.45,-.75 0,-1* .45,-.75 .4,-
 def u_ivy(u, h): return L(f'0,{.5 * h} {.25 * u},{.3 * h} {.5 * u},{.5 * h} {.75 * u},{.7 * h} {u},{.5 * h}', .09 * h) + heart(.25 * u, .32 * h, .6 * h, 180) + heart(.75 * u, .68 * h, .6 * h, 0)
 def u_cell(u, h): return S(f'{.5 * u},{.05 * h}* {.85 * u},{.55 * h} {.5 * u},{.92 * h} {.15 * u},{.55 * h}').edge(.14 * h) + C(.5 * u, .55 * h, .14 * h)
 def u_ibex(u, h): return fit(F('ibexreal'), .9 * u, .95 * h, u / 2, h / 2, True)
-def u_cobra(u, h): return fit(F('cobra'), .8 * u, .95 * h, u / 2, h / 2)
 def u_railing(u, h): return R(.1 * u, 0, .3 * u, h) + R(0, .15 * h, u, .3 * h) + R(0, .45 * h, u, .58 * h) + R(0, .75 * h, u, .88 * h)
 def u_trumpet(u, h): return curl(f'0,{.2 * h} {.5 * u},{.35 * h}', .22 * h, -1, 1.1, .08 * h, .26 * h) + C(.9 * u, .7 * h, .1 * h)
 def u_basket(u, h): return U(*[R(.06 * u, y, .44 * u, y + .1 * h) for y in (.15 * h, .45 * h, .75 * h)], *[R(x, .06 * h, x + .08 * u, .94 * h) for x in (.58 * u, .74 * u, .9 * u)])
@@ -56,7 +55,11 @@ def leaves(r, n, l, w): return laurels(r, n, l, w, 0, 0, 1)      # a closed wrea
 # ---------------- SECTION: DECORATIONS -- small signs
 def rosette(n=8): return rot(petal(0, -3, -90, 17, 8), n) + C(0, 0, 3.4)
 def hexafoil(): return rot(lens(0, -10, 10, 4.6, 90), 6) + ring(0, 0, 21, 1.6)
-def palmette(): return U(*[petal(0, 10, -90 + a, 26 * (1 - abs(a) / 200), 6) for a in (-72, -48, -24, 0, 24, 48, 72)]) + curl('0,12 -8,14', 4, 1, 1.2, 2.2) + curl('0,12 8,14', 4, -1, 1.2, 2.2) + E(0, 12, 4, 3)
+def palmette():
+    """Open fronds as on the Vergina larnax and Attic stelai: each a line from the heart, with the two volutes below."""
+    tip = lambda a, l: (l * math.cos(math.radians(a - 90)), 10 + l * math.sin(math.radians(a - 90)))
+    fronds = U(*[L(f'0,8 {tip(a * .8, l * .5)[0]:.1f},{tip(a * .8, l * .5)[1]:.1f} {tip(a, l)[0]:.1f},{tip(a, l)[1]:.1f}', 3, 1.4) for a, l in ((a, 28 * (1 - abs(a) / 220)) for a in (-75, -50, -25, 0, 25, 50, 75))])
+    return fronds + curl('0,12 -8,14', 4, 1, 1.2, 2.2) + curl('0,12 8,14', 4, -1, 1.2, 2.2)
 def lotus(): return leaf(0, 12, -90, 36, 12) + leaf(-2, 12, -122, 30, 9) + leaf(2, 12, -58, 30, 9) + leaf(-4, 12, -150, 22, 6) + leaf(4, 12, -30, 22, 6) + poly('-8,10 8,10 4,22 -4,22')
 def ivyleaf(): return heart(0, 14, 30, 0) + L('0,14 2,22 6,26', 1.8, 1)
 def oakleaf(): return S('0,-24* 4,-18 9,-16 6,-10 11,-6 7,0 12,5 6,9 8,14 2,16 0,24* -2,16 -8,14 -6,9 -12,5 -7,0 -11,-6 -6,-10 -9,-16 -4,-18') - L('0,-20 0,22', 1.1, .6)
@@ -73,16 +76,12 @@ def ringdot(): return ring(0, 0, 18, 4) + C(0, 0, 5)
 def threedots(): return C(0, -10, 6) + C(-9, 6, 6) + C(9, 6, 6)
 def lozenge(): return poly('0,-24 16,0 0,24 -16,0') - poly('0,-15 10,0 0,15 -10,0') + C(0, 0, 3.4)
 def wheel_(n=4): return wheel(0, 0, 20, n, 4)
-def pelta(): return moon(0, 4, 26, 0, .5) + E(0, -10, 5, 7)
 def comma(): return curl('-14,14 -4,8 4,-2', 6, -1, 1.2, 2, 6)
 def eye_(): return lens(0, 0, 22, 10) - C(0, 0, 6) + C(0, 0, 3)
 def sun(): return C(0, 0, 9) + rot(poly('-2.6,-12 0,-24 2.6,-12'), 12)
 def pomegranate(): return C(0, 4, 15) + poly('-6,-10 -7,-17 -3,-14 0,-19 3,-14 7,-17 6,-10')
 def grapes(): return U(*[C(x * 5, y * 5 - 2, 2.8) for y, row in enumerate(((-1.5, -.5, .5, 1.5), (-1, 0, 1), (-1.5, -.5, .5, 1.5), (-1, 0, 1), (-.5, .5), (0,))) for x in row]) + heart(0, -10, 14, 220) + L('0,-8 0,-18', 1.6)
-def ankh(): return ring(0, -14, 7, 3.6) + R(-1.8, -7, 1.8, 22) + R(-12, -5, 12, -1.4)
-def papyrus(): return poly('-16,-20 16,-20 0,4') + R(-1.6, 2, 1.6, 24) + E(0, -20, 16, 3)
 def wing_(): return poly('8,-6 30,-12 52,-16 50,-8 54,-2 46,4 30,6 8,6') - U(*[Z(f'{x},-14 {x - 4},6', 1.2) for x in (22, 32, 42)])
-def wingedsun(): return C(0, 0, 8) + X(wing_()) + X(at(fit(F('cobra'), 10, 16), 10, 10))
 def shell(): return S('0,18* -20,-4 -14,-16 0,-20 14,-16 20,-4') - U(*[L(f'0,16 {16 * math.sin(math.radians(a))},{-18 * math.cos(math.radians(a))}', 1.2) for a in range(-60, 61, 20)]) + poly('-5,16 5,16 3,22 -3,22')
 def nandipada(): return ring(0, 10, 8, 3.4) + Z('-10,-2 -10,-14', 3.4) + Z('10,-2 10,-14', 3.4) + Z('0,2 0,-18', 3.4) + L('-10,-2 -6,2 0,2 6,2 10,-2', 3.4)
 def twofish(): return fit(F('tuna'), 40, 14, 0, -8) + fit(F('tuna'), 40, 14, 0, 8, True)
@@ -102,23 +101,19 @@ def wheatear(): return ear(9)
 
 # ---------------- SECTION: OBJECTS -- tools, weapons, buildings and signs for the main symbols
 def thunderbolt(): return E(0, 0, 9, 4) + X(poly('6,-3 18,-9 16,-2 30,-8 26,-1 44,0 26,2 30,8 16,3 18,9 6,3'))
-def amphora(): return S('-10,-28* 10,-28* 10,-25* 7,-24 7,-16 16,-9 17,2 11,18 6,25* 9,29* -9,29* -6,25* -11,18 -17,2 -16,-9 -7,-16 -7,-24 -10,-25*') + X(L('8,-24 15,-23 16,-14 13,-9', 2.2))
 def club(): return L('0,-44 -1,-10 0,20 1,44', 5, 11) + U(*[C(x, y, 2.4) for x, y in ((3, -20), (-4, -4), (5, 8), (-5, 22), (5, 34))]) + E(1, 44, 6, 4)
-def plough(): return L('-46,6 -10,6 20,0 44,-14', 2.6) + poly('-30,6 -22,6 -14,18 -38,18') + L('-26,6 -36,-16 -42,-20', 2.4)
-def prow(): return S('-50,-6* 20,-6 34,-10 40,-16* 46,4* 30,10 -50,10*') + L('37,-10 42,-24 38,-36 30,-40', 6, 3) + Z('36,7 56,5', 4) - lens(22, 1, 4, 2) - Z('-46,3 30,3', 1.4) + R(-50, -12, -40, -6)
+def prow(): return fit(F('prow'), 96, 90)
 def ship(oars=True):
     hull = S('-50,-4* -30,0 20,0 36,-4 40,-10* 46,-12 44,-2 54,4* 40,6 -40,6 -50,-14*') + Z('42,5 58,6', 2.6) + R(-8, -40, -5, 0) + R(-30, -36, 18, -34)
     return hull + U(*[Z(f'{x},6 {x - 6},20', 1.3) for x in range(-34, 34, 6)]) if oars else hull
 def tripod(): return (C(0, -14, 20) & R(-21, -14, 21, 8)) + X(ring(16, -24, 5, 2)) + X(L('-14,4 -20,30 -24,46', 3.4, 2.2)) + L('0,6 0,46', 3.4, 2.2) + R(-22, -16, 22, -12)
-def boeotian(): return E(0, 0, 30, 42) - E(-31, 0, 9, 11) - E(31, 0, 9, 11)
-def monogram(): return Z('-14,16 0,-18 14,16', 4) + Z('-7,0 7,0', 4) + Z('-14,-16 14,16', 4) + Z('14,-16 -14,16', 4) + leaves(30, 12, 9, 3.4)
+def monogram(): return Z('-20,-26 20,26', 6) + Z('20,-26 -20,26', 6) + Z('-10,13 10,13', 5) + U(*[Z(f'{x - 6},{y} {x + 6},{y}', 3) for x, y in ((-20, -26), (20, -26), (-20, 26), (20, 26))])      # X whose lower arms make an A, as on the league's coins
 def horned_horse(): return fit(F('horsehead'), 70, 80, 0, 6) + L('-6,-30 -10,-40 -6,-50', 4, 1.2)
 def bowquiver(): return L('-20,-44 -8,-20 -6,0 -8,20 -20,44', 2.6, 2.2) + Z('-20,-44 -20,44', 1) + S('6,-32* 18,-34* 20,40* 4,40*') + U(*[L(f'{x},-34 {x},-46', 1.4) for x in (9, 13, 17)])
 def elephanthead(): return fit(F('elephantind') & poly('-60,-60 -10,-60 -12,-20 -18,0 -24,10 -40,40 -60,40'), 70, 90)
 def cornucopia(): return L('-4,40 4,20 12,0 18,-18 20,-30', 3, 16) + U(*[C(x, y, 4.4) for x, y in ((14, -38), (22, -40), (27, -33), (18, -32))])
 def doublehorn(): return X(cornucopia())
 def isiscrown(): return L('-26,-2 -24,-20 -14,-34 -6,-36', 3.4, 1.4) + flip(L('-26,-2 -24,-20 -14,-34 -6,-36', 3.4, 1.4)) + C(0, -20, 12) + R(-30, -4, 30, 4)
-def scarab(): return E(0, 6, 15, 20) - Z('0,-12 0,26', 1.6) + (E(0, -16, 11, 8) - R(-12, -16, 12, -8)) + U(*[L(f'{s * 12},{y} {s * 22},{y + d}', 2.2) for s in (-1, 1) for y, d in ((-4, -10), (6, 0), (16, 10))]) + E(0, -22, 7, 4)
 def apis(): return fit(F('bullwalk'), 96, 64, 0, 10) + C(-32, -34, 7)
 def lyre(): return L('-14,24 -20,6 -16,-14 -22,-30', 3.4, 2) + L('14,24 20,6 16,-14 22,-30', 3.4, 2) + R(-20, -26, 20, -23) + E(0, 26, 16, 7) + U(*[Z(f'{x},-24 {x},22', .9) for x in (-6, 0, 6)])
 def kithara(): return S('-24,-34* -18,-34 -14,10 14,10 18,-34 24,-34* 22,28 -22,28') - S('-12,-26 12,-26 10,6 -10,6') + R(-24, -36, 24, -32) + U(*[Z(f'{x},-32 {x},12', .9) for x in (-6, -2, 2, 6)])
@@ -131,7 +126,6 @@ def ramserpent():
 def uffington(): return L('-40,-8 -10,-4 22,-6 38,-2', 7) + L('-40,-8 -48,-18 -38,-22 -32,-14', 5.6) + Z('-30,-4 -34,16', 4.6) + Z('-18,-2 -14,18', 4.6) + Z('20,-4 18,16', 4.6) + Z('32,-2 40,14', 4.6) + L('38,-2 50,-10', 3.4) - C(-41, -16, 1.4)
 def bigtorc(): return braidring(9, 28, 2.6, 2.4) - poly('0,0 -10,60 10,60') + C(-9, 30, 6) + C(9, 30, 6)
 def mirror(): return ring(0, -10, 30, 3) + X(spiral(-10, -14, 8, 1.6, 90, 1, 2)) + C(0, -2, 4) + L('0,20 0,30', 4) + ring(0, 36, 6, 2.6) + X(ring(7, 26, 4, 2))
-def battersea(): return S('-14,-46 14,-46 20,-30 16,-12 20,12 16,30 14,46 -14,46 -16,30 -20,12 -16,-12 -20,-30').edge(3) + ring(0, -28, 7, 2.4) + ring(0, 0, 9, 2.4) + ring(0, 28, 7, 2.4) + C(0, 0, 3)
 def eyehelmet(): return (S('-30,10 -28,-14 -16,-30 0,-34 16,-30 28,-14 30,10') & R(-40, -40, 40, 10)) + R(-30, 8, 30, 14) - X(at(lens(0, 0, 9, 4.4) - C(0, 0, 2.4), 12, -6)) - X(L('4,-16 12,-18 22,-14', 1.6))
 def falx(): return L('-10,46 -8,20 -4,-4 6,-26 20,-40', 3.4, 6) + L('20,-40 28,-42 32,-34', 5, 2) + R(-14, 30, -6, 48)
 def eaglefish(): return fit(F('eagleclosed'), 70, 80, 0, -8) + fit(F('tuna'), 50, 14, 4, 40)
@@ -140,14 +134,12 @@ def aegis(): return (C(0, 0, 40) - (C(0, 0, 38) & scales(-40, -40, 40, 40, 8, 7,
 def canoe(): return S('-50,-14* -44,-4 -30,4 30,4 44,-4 50,-14* 46,-2 40,10 -40,10 -46,-2') + Z('-46,-4 -56,-6', 2.4) + Z('46,-4 56,-6', 2.4) + U(*[Z(f'{x},4 {x - 4},-10', 1.6) for x in range(-30, 34, 8)])
 def framea(): return Z('0,46 0,-24', 2.6) + leaf(0, -22, -90, 26, 6)
 def sunhorse(): return fit(F('horsereal'), 54, 44, -14, 0) + ring(28, -4, 16, 3) + C(28, -4, 9) + X(ring(18, 30, 6, 2)) + R(-34, 28, 34, 30)
-def caetra(): return ring(0, 0, 40, 4) + ring(0, 0, 30, 2) + dots(18, 35, 1.6) + C(0, 0, 10) - C(0, 0, 4) + rot(R(-1, -28, 1, -12), 8)
 def verraco(): return plain(boar(), 2) + R(-44, 28, 44, 36)
 def castrotorc(): return ring(0, 0, 26, 4) - poly('0,0 -16,40 16,40') + E(-12, 26, 6, 8) + E(12, 26, 6, 8)
 def falcata(): return L('-30,30 -10,8 10,-8 34,-18 42,-14', 4, 9) + L('-30,30 -38,40 -44,36 -40,28', 4) + Z('-34,22 -24,34', 3)
 def tanitsign(): return poly('-16,24 16,24 2,0 -2,0') + R(-16, -3, 16, 2) + C(0, -12, 8)
 def caduceus(): return Z('0,-36 0,44', 3) + X(L('0,30 10,20 0,10 -10,0 0,-10 10,-20 2,-28', 2.4)) + X(at(feather_wing(0, 0, -20, 14, 4, 3, 40), 2, -34))
 def fasces(): return U(*[Z(f'{x},-30 {x},44', 3) for x in (-6, -2, 2, 6)]) + U(*[R(-9, y, 9, y + 2) for y in (-20, 4, 28)]) + Z('0,-30 0,-44', 2) + S('2,-50* 22,-56 24,-40 2,-38')
-def ancile(): return (C(0, -20, 22) + C(0, 20, 22) + R(-14, -20, 14, 20)) - E(-24, 0, 10, 8) - E(24, 0, 10, 8)
 def incense(): return R(-10, 6, 10, 30) + R(-18, 30, 18, 38) + R(-20, -14, 20, 6) + U(*[R(x, -22, x + 6, -14) for x in (-20, -7, 6, 14)]) - Z('-20,-2 20,-2', 1.6) + leaf(0, -24, -90, 18, 8)
 def zeusbolt(): return over(at(thunderbolt(), 30, -2, .6, -60), plain(F('nude'), .8), 1)
 def zebu(): return fit(F('bullwalk'), 96, 64, 0, 8) + S('-28,-4* -24,-20 -12,-22 -6,-4*')
@@ -160,7 +152,6 @@ def treestags(): return Z('0,40 0,-10', 4) + C(0, -24, 16) + U(*[C(x, y, 7) for 
 def ringsword(): return S('-3,-24 3,-24 2,40 0,48* -2,40') + R(-8, -26, 8, -22) + R(-2, -40, 2, -26) + ring(0, -46, 6, 2.4)
 def knot(): return L('-30,-6 -14,-14 2,-8 8,0 2,8 -14,14 -30,6', 4) + flip(L('-30,-6 -14,-14 2,-8 8,0 2,8 -14,14 -30,6', 4)) - R(-1, 4, 1, 12)
 def kantharos(): return S('-22,-20* 22,-20* 18,0 6,6 2,20 10,26* -10,26* -2,20 -6,6 -18,0') + X(L('22,-18 30,-28 26,-36 20,-30', 3)) + R(-24, -22, 24, -19)
-def ovalshield(): return E(0, 0, 22, 46).edge(3.4) + Z('0,-44 0,44', 4) + E(0, 0, 9, 12)
 def raven(): return fit(F('raven'), 90, 96)
 def rhomphaia(): return L('0,-44 2,-10 6,20', 3.4, 6) + R(-2, 20, 10, 24) + Z('6,24 8,46', 3)
 def rhyton(): return S('8,-44* 30,-40* 26,-20 16,0 2,14 -10,20* -14,10 0,-2 10,-20') + fit(F('ramreal') & poly('-60,-60 -8,-60 -8,-20 -14,10 -30,40 -60,40'), 40, 44, -22, 24)
@@ -189,8 +180,8 @@ A = lambda name: fit(F(name), 96, 90)      # a real animal or bird as it stands
 TABLE = {
 'Makedonia': [
   ('horseman in a kausia', 'tetradrachms of Philip II', lambda: horseman(True)),
-  ('eagle on a plough', 'tetradrachms of Perseus', lambda: fit(F('eagleclosed'), 60, 70, 0, -16) + fit(plough(), 90, 30, 0, 32)),
-  ('club in an oak wreath', 'bronzes of Philip V', lambda: at(club(), 0, 0, .6, 30) + leaves(42, 14, 9, 3.6)),
+  ('eagle of Perseus', 'tetradrachms of Perseus', lambda: fit(F('eagleclosed'), 70, 90)),
+  ('club of Herakles', 'bronzes of Philip V', lambda: at(club(), 0, 0, 1, 30)),
   ('prow of a warship', 'coins of Demetrios Poliorketes and Antigonos Gonatas', prow),
   ('lion of Amphipolis', 'the seated lion of the Amphipolis tomb', lambda: A('lionsit')),
   ('wave band', 'borders of the Pella mosaics', lambda: wavering2(18, 42, 7)),
@@ -217,9 +208,8 @@ TABLE = {
   ('acorn', 'oak of Dodona', acorn), ('dove of Dodona', 'the doves of the oracle', dove), ('small thunderbolt', 'Zeus of Dodona', thunderbolt),
   ('oak leaf', 'oak of Dodona', oakleaf), ('eight-ray star', 'Epirote coins', star8)],
 'Koinon Hellenon': [
-  ('owl on an amphora', 'New Style tetradrachms of Athens', lambda: fit(F('owlfront'), 34, 46, 0, -26) + fit(amphora(), 40, 50, 0, 22)),
-  ('Boeotian shield', 'coins of Thebes and the Boeotian League', boeotian),
-  ('Achaean monogram', 'AX in a laurel wreath on the coins of the Achaean League', monogram),
+  ('owl on an amphora', 'New Style tetradrachms of Athens', lambda: fit(F('owlathens'), 56, 50, 0, -24) + fit(F('amphora'), 30, 46, 0, 26)),
+  ('Achaean monogram', 'AX on the coins of the Achaean League', monogram),
   ('Corinthian helmet', 'coins of Corinth: Athena in a Corinthian helmet', lambda: fit(helmetside(), 90, 90)),
   ('olive branch', 'olive of Athena on Athenian coins', olives),
   ('meander band', 'Athenian vases', lambda: keyring(16, 41, 7)),
@@ -245,18 +235,14 @@ TABLE = {
 'Ptolemaioi': [
   ('double cornucopia', 'coins of Arsinoe II', doublehorn),
   ('crown of Isis', 'Ptolemaic coins and temples', isiscrown),
-  ('uraeus', 'Egyptian royal cobra', lambda: A('cobra')),
-  ('scarab', 'Egyptian sacred beetle', scarab),
   ('Apis bull', 'the bull of Memphis with the sun disc', apis),
-  ('lotus and bud', 'Egyptian temple friezes', lambda: band(u_lotusbud, 12)),
-  ('cobra frieze', 'Egyptian temple friezes of rearing cobras', lambda: band(u_cobra, 22)),
   ('wave band', 'Alexandrian mosaics', lambda: wavering2(18, 42, 7)),
   ('bead and reel', 'Alexandrian architecture', lambda: band(u_bead, 20)),
   ('chevron band', 'Egyptian painted borders', lambda: band(u_chevron, 26)),
-  ('ankh', 'Egyptian sign of life', ankh), ('lotus flower', 'Egyptian art', lotus), ('winged sun', 'Egyptian temple gates', wingedsun),
-  ('papyrus umbel', 'Egyptian art', papyrus), ('star', 'Ptolemaic coins', star8)],
+  ('dot band', 'beaded rims of Ptolemaic coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
+  ('star', 'Ptolemaic coins', star8)],
 'Arverni': [
-  ('horse of the staters', 'gold staters of the Arverni, a lyre under the horse', lambda: fit(F('horsewalk'), 90, 70, 0, -10) + fit(lyre(), 20, 26, 0, 38)),
+  ('horse of the staters', 'gold staters of the Arverni', lambda: fit(F('horsewalk'), 90, 80)),
   ('laureate head', 'Arvernian staters after those of Philip II', lambda: fit(plain(F('wreathed')) - eyehole(-28, -18, 2), 90, 96)),
   ('carnyx', 'boar-headed war trumpet of the Gauls', carnyx),
   ('lyre', 'Arvernian staters', lyre),
@@ -286,7 +272,6 @@ TABLE = {
   ('Snettisham torc', 'gold torc of Snettisham', bigtorc),
   ('Celtic boar', 'boar of a Celtic bronze, traced from the original', lambda: fit(F('celticboar'), 96, 96)),
   ('Desborough mirror', 'bronze mirror of Desborough', mirror),
-  ('Battersea shield', 'bronze shield from the Thames at Battersea', battersea),
   ('trumpet scroll band', 'British La Tène metalwork', lambda: band(u_trumpet, 14)),
   ('basketry band', 'hatching of the British mirrors', lambda: band(u_basket, 18)),
   ('running spirals', 'British La Tène metalwork', lambda: band(u_spiral, 14)),
@@ -315,7 +300,6 @@ TABLE = {
   ('harpe of Perseus', 'bronzes of Amisos', harpe),
   ('ivy band', 'ivy wreath around the tetradrachms of Mithridates VI', lambda: band(u_ivy, 14)),
   ('bead band', 'beaded rims of Pontic coins', lambda: band(u_bead, 20)),
-  ('meander band', 'Pontic architecture', lambda: keyring(16, 41, 7)),
   ('egg and dart', 'Pontic architecture', lambda: band(u_eggdart, 20)),
   ('wave band', 'Pontic mosaics', lambda: wavering2(18, 42, 7)),
   ('eight-ray star', 'Pontic royal star', star8), ('crescent', 'Pontic coins', crescent), ('ivy leaf', 'Dionysos on Pontic coins', ivyleaf),
@@ -340,14 +324,12 @@ TABLE = {
   ('sun horse', 'the sun chariot of Trundholm', sunhorse),
   ('wolf', 'the wolf of the northern forests', lambda: A('wolfreal')),
   ('wolf teeth', 'Jastorf pottery', lambda: teeth(30, 49, 7) + teeth(30, 40.5, 6, False) + ring(0, 0, 49.6, 1) + ring(0, 0, 40, 1)),
-  ('meander band', 'meander urns of the Elbe Germans', lambda: keyring(16, 41, 7)),
   ('ring and dot band', 'Germanic bronzes', lambda: band(u_ringdot, 22)),
   ('zigzag band', 'Jastorf pottery', lambda: band(u_zig, 18)),
   ('hatched triangles', 'Jastorf pottery', lambda: band(u_hatch, 22)),
   ('sun wheel', 'Germanic bronzes', wheel_), ('ring and dot', 'Germanic bronzes', ringdot), ('crescent', 'Germanic bronzes', crescent),
   ('spiral', 'Germanic bronzes', spiral_), ('lozenge', 'Germanic pottery', lozenge)],
 'Lusotannan': [
-  ('caetra', 'small round shield of the Lusitanian warriors', caetra),
   ('verraco boar', 'stone boars of the Vettones', verraco),
   ('Gallaecian torc', 'gold torcs of the castros', castrotorc),
   ('horse of Lusitania', 'Lusitanian horses', lambda: A('horsereal')),
@@ -377,11 +359,9 @@ TABLE = {
   ('prow of the as', 'bronze asses: a ship\'s prow', prow),
   ('Dioskouroi on horseback', 'early denarii: the twins with stars', twoheroes),
   ('fasces', 'rods and axe of the magistrates', fasces),
-  ('ancile', 'the shield of Mars kept by the Salii', ancile),
   ('laurel band', 'laurel wreaths on Roman coins', lambda: leaves(44, 18, 8, 3)),
   ('egg and dart', 'Roman temples', lambda: band(u_eggdart, 20)),
   ('bead and reel', 'Roman temples', lambda: band(u_bead, 20)),
-  ('meander band', 'Roman mosaics', lambda: keyring(16, 41, 7)),
   ('dentil band', 'Roman cornices', lambda: band(u_dentil, 30)),
   ('oak leaf', 'the civic crown of oak', oakleaf), ('rosette', 'Roman altars', rosette), ('small thunderbolt', 'Jupiter on Roman shields', thunderbolt),
   ('Dioskouroi star', 'stars over the twins on denarii', star8), ('ear of wheat', 'Roman coins', wheatear)],
@@ -452,7 +432,7 @@ TABLE = {
   ('drop', 'Sarmatian inlays', drop), ('ring and dot', 'Sarmatian gold', ringdot)],
 'hellenic': [
   ('kithara', 'the lyre of Apollo', kithara),
-  ('trireme', 'Greek warship', ship),
+  ('trireme', 'Greek warship on black-figure vases', lambda: fit(F('trireme'), 96, 90)),
   ('caduceus of Hermes', 'Greek coins', caduceus),
   ('Herakles knot', 'Hellenistic gold', knot),
   ('kantharos', 'the cup of Dionysos', kantharos),
@@ -464,7 +444,7 @@ TABLE = {
   ('palmette', 'Greek vases', palmette), ('ivy leaf', 'Greek vases', ivyleaf), ('vase rosette', 'Greek vases', rosette),
   ('star', 'Greek shields', star8), ('dolphin', 'Greek coins', dolphin_)],
 'celtic': [
-  ('oval shield', 'La Tène shields with spine and boss', ovalshield),
+  ('triskelion', 'La Tène metalwork', lambda: fit(triskele(), 90, 90)),
   ('wheel of Taranis', 'Celtic wheel god', lambda: wheel(0, 0, 40, 6, 5, 8)),
   ('raven', 'Celtic coins and helmets', raven),
   ('boar carnyx', 'war trumpet of the Celts', carnyx),
@@ -481,7 +461,6 @@ TABLE = {
   ('rhomphaia', 'long blade of the Thracians', rhomphaia),
   ('rhyton', 'gold rhyta of Panagyurishte', rhyton),
   ('Phrygian helmet', 'Thracian bronze helmets', phrygian),
-  ('pelta', 'crescent shield of the Thracian peltasts', pelta),
   ('running spirals', 'Thracian silver', lambda: band(u_spiral, 14)),
   ('zigzag band', 'Thracian pottery', lambda: band(u_zig, 18)),
   ('palmette band', 'Thracian tombs', lambda: band(lambda u, h: u_palmette(u, h, False), 14)),
@@ -509,7 +488,6 @@ TABLE = {
   ('wagon of Nerthus', 'Tacitus: the goddess\' wagon', wagon),
   ('northern wolf', 'the wolf of the northern forests', lambda: A('wolfreal')),
   ('wolf teeth', 'Germanic pottery', lambda: teeth(30, 49, 7) + teeth(30, 40.5, 6, False) + ring(0, 0, 49.6, 1) + ring(0, 0, 40, 1)),
-  ('meander band', 'Germanic pottery', lambda: keyring(16, 41, 7)),
   ('ring and dot band', 'Germanic bronzes', lambda: band(u_ringdot, 22)),
   ('zigzag band', 'Germanic pottery', lambda: band(u_zig, 18)),
   ('cable band', 'Germanic bronzes', lambda: braidring(16, 44, 3, 1.8)),
@@ -550,7 +528,6 @@ TABLE = {
   ('laurel band', 'Italic coins', lambda: leaves(44, 18, 8, 3)),
   ('wave band', 'Italic vases', lambda: wavering2(18, 42, 7)),
   ('egg and dart', 'Italic temples', lambda: band(u_eggdart, 20)),
-  ('meander band', 'Italic vases', lambda: keyring(16, 41, 7)),
   ('dentil band', 'Italic temples', lambda: band(u_dentil, 30)),
   ('rosette', 'Italic vases', rosette), ('ivy leaf', 'Italic vases', ivyleaf), ('star', 'Italic coins', star8),
   ('crescent', 'Italic coins', crescent), ('scallop shell', 'coins of Taras', shell)],

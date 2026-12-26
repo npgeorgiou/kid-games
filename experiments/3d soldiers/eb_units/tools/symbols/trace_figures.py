@@ -5,7 +5,7 @@ Usage: trace_figures.py <folder>     (needs playwright, opencv, numpy, shapely)
 The folder holds clones of github.com/drawshield/Drawshield-Code, github.com/Azgaar/Armoria and github.com/kazuhito84455/QGISsvgAnimals.
 1. Each drawing is rendered large; its filled area is the body, its dark or grey lines inside are cut out as fine light lines.
 2. The edge is smoothed and stored with its longest side 100 and its middle at 0,0.
-A new body: add a line to SOURCE ("folder/name" = Drawshield, "A:name" = Armoria, "Q:name" = QGISsvgAnimals, "R:name" = a picture of real ancient art in references/, black on transparent; line=False keeps only the body), run, use it in creatures.py.
+A new body: add a line to SOURCE ("folder/name" = Drawshield, "A:name" = Armoria, "Q:name" = QGISsvgAnimals, "R:name" = a picture of real ancient art in references/, black on transparent, cropped by trace_photo.py; inner=False keeps only the body, blur how much its edge is smoothed: little for line drawings), run, use it in creatures.py.
 """
 import glob, json, os, sys
 import cv2, numpy as np
@@ -80,6 +80,10 @@ SOURCE = {
     'houndreal': ('Q:dog_07', {'inner': False}),
     'eaglestoop': ('Q:eagle_04', {'inner': False}),
     'celticboar': ('R:celtic-boar', {'inner': False}),
+    'owlathens': ('R:owl-athens', {'inner': False, 'blur': 1.2}),
+    'amphora': ('R:amphora-panathenaic', {'inner': False, 'blur': 1.2}),
+    'trireme': ('R:trireme', {'inner': False, 'blur': 1.2}),
+    'prow': ('R:prow-trireme', {'inner': False, 'blur': 1.2}),
     'dromedary': ('Q:camel_01', {'inner': False}),
     'camel2': ('Q:camel_02', {'inner': False}),
     'ostrich': ('Q:ostrich_04', {'inner': False}),
@@ -116,8 +120,8 @@ def crop(im):
     return cv2.copyMakeBorder(cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC), 40, 40, 40, 40, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
 def smooth(m, s): return cv2.GaussianBlur(m.astype(np.float32), (0, 0), s) > .5
 def disc(n): return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
-def figure(im, line=9, least=260, edge=14, inner=True):
-    im = crop(im); a = im[..., 3] > 110; c = im[..., :3].astype(int); hi, lo = c.max(2), c.min(2); body = smooth(a, 5)
+def figure(im, line=9, least=260, edge=14, inner=True, blur=5):
+    im = crop(im); a = im[..., 3] > 110; c = im[..., :3].astype(int); hi, lo = c.max(2), c.min(2); body = smooth(a, blur)
     if not inner: return body
     ln = smooth(a & (((hi - lo) / np.maximum(hi, 1) < .45) | (hi < 90)), 2.2) & (cv2.distanceTransform(body.astype(np.uint8), cv2.DIST_L2, 5) > edge)      # not the outline itself
     n, lab, st, _ = cv2.connectedComponentsWithStats(ln.astype(np.uint8), connectivity=8); ln = np.isin(lab, [i for i in range(1, n) if st[i, 4] > least and max(st[i, 2], st[i, 3]) > 26])
