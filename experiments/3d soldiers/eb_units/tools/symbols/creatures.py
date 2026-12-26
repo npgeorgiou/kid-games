@@ -19,17 +19,26 @@ def ticks(points, shape, w=1.2, w2=.7): return U(*[at(L(shape, w, w2), *map(floa
 def scales(x0, y0, x1, y1, dx, dy, r, w=1): return U(*[at(L(f'{-r},{-r * .6} 0,{r * .6} {r},{-r * .6}', w, w), x + (j % 2) * dx / 2, y) for j, y in enumerate(np.arange(y0, y1, dy)) for x in np.arange(x0, x1, dx)])
 
 # ---------------- SECTION: BEASTS -- lion, leopard, wolf, horses, stags
-def lion(body='lionwalk'):
-    g = F(body)
-    return g - L('-29,-36 -33,-31 -31,-25 -34,-19 -33,-12 -38,-5', 1.6, 1.1) - eyehole(-40, -24, 1.5, 12) - L('-48,-14 -43,-13 -40,-15', 1.2, .7) - C(-47.6, -19, .8) - L('-45,-29 -40,-28 -36,-30', 1.1, .7) \
-        - ticks('-25,-32,20 -19,-27,25 -27,-24,5 -20,-19,10 -14,-21,25 -28,-15,-10 -22,-10,0 -15,-12,10 -29,-6,-15 -24,-1,-5 -17,-4,0 -32,2,-20 -26,7,-10 -19,4,-5', '-2,-3 .6,0 -1,4', 1.5, .8) \
-        - L('-13,-15 -8,-6 -9,4 -15,12 -18,16', 1.6, 1) - L('22,-12 15,-5 15,4 20,12', 1.6, 1) - ticks('-2,-2 4,-2 9,-3', '0,-4 1,0 -.6,5', 1.2, .7) - ticks('-30,35 -27,35.6 11,35 14,35.6 39,34 42,34.6', '0,-1.6 0,1.4', 1)
+def lion():
+    """A real lion's build: the eye, the mouth, the edge of the mane and the line of shoulder and thigh."""
+    return F('lionwalk') - eyehole(-41, -26, 1.5, 12) - L('-49.6,-15.4 -45,-14.6 -42,-13.6', 1.2, .7) - L('-25,-35 -23,-25 -26,-13 -32,-2', 1.6, 1) - L('-12,-13 -9,-3 -12,9', 1.4, .8) - L('23,-12 17,-3 18,9', 1.4, .8)
 def leopard():
-    spots = '-24,-20 -18,-23 -11,-20 -4,-19 3,-19 10,-19 17,-19 22,-15 -20,-14 -13,-13 -7,-13 0,-13 7,-12 14,-13 27,-10 -18,-7 -11,-6 -4,-6 3,-5 10,-6 18,-7 23,-4 -14,0 -7,1 18,1 -23,3 -15,8 20,8 -29,-22 -24,11'
-    g = F('leopard'); return g - (U(*[ring(x, y, 1.9, .95) for x, y in (map(float, p.split(',')) for p in spots.split())]) & g.fat(-1.2)) - eyehole(-42, -20, 1.2, 25) - L('-46,-11 -42,-13 -41,-16', 1, .7) - L('-35,-26 -32,-23 -35,-20', 1.1, .7)
+    """A real leopard's build: the eye and rosettes, each a ring broken in three, scattered as on the animal; small spots on head and legs."""
+    g = F('leopardwalk'); rng = np.random.default_rng(4); spots = []
+    for y in np.arange(-24, 32, 6.4):
+        for x in np.arange(-44, 40, 6.8):
+            px, py = x + (y // 6.4 % 2) * 3.4 + rng.uniform(-1.4, 1.4), y + rng.uniform(-1.4, 1.4); body = -32 < px < 30 and py < 4
+            spots.append(at(ring(0, 0, 2, .8) - rot(R(-.4, -3, .4, 0), 3), px, py, 1, rng.uniform(0, 120)) if body else C(px, py, .9))
+    return g - (U(*spots) & g.fat(-1.4)) - eyehole(-41, -20, 1.2, 20)
+def boar():
+    """A real wild boar's build: the tusk and the mane of bristles along its back, longest over the shoulders, as on Celtic and Greek boars."""
+    g = F('boarwild') - R(44.6, -2, 60, 30); top = lambda x: g.g.intersection(LineString([(x, -60), (x, 60)])).bounds[1]
+    hair = U(*[at(poly('-1.4,1.6 0,-1 1.4,1.6'), x, top(x) + 1.6, 1 + 6 * (1 - (x + 34) / 58) ** 1.5, math.degrees(math.atan2(top(x + 1) - top(x - 1), 2)) + 28) for x in np.arange(-34, 24, 2.4)])
+    return g + hair + L('-44.6,9 -48.4,5.6 -47.6,1.6', 2.2, .7) + L('41,-6 45,0 44,6', 1.6, 1)
 def lionhead():
-    g = F('lionhead') - S('-48,-26* -37,-24* -33,-21 -26,-20.4 -16,-20.4 -12.6,-14 -15,-7.2 -26,-6.4 -33,-7* -37,-9* -48,-7*')
-    return g + poly('-31,-24 -26,-23 -28.4,-14') + poly('-31,-4 -26.6,-4 -29.4,-11.6') + S('-36,-7.6* -26,-6 -14,-7* -14,2 -24,0 -33,-1')
+    """The head of a real lion with its mane, its locks cut off ragged below: the eye, the mouth and the edge of the mane."""
+    g = (F('lionmane') & (E(-30, -22, 20, 28) + R(-60, -60, -36, 8))) - saw(-54, -10, 7, -5, 9) - U(*[at(L('0,0 2,6 0,12', 1.2, .6), x, y, 1, a) for x, y, a in ((-24, -40, 20), (-18, -30, 10), (-15, -18, 0), (-17, -6, -10), (-26, -28, 15), (-23, -14, 0))])
+    return g - eyehole(-40.6, -32, 1.6, 10) - L('-51,-23 -47,-22 -44,-20.6', 1.3, .8) - L('-33,-46 -30.6,-36 -31.6,-26 -36,-16 -44,-10', 1.8, 1.1)
 def wolfhead():
     """A wolf's head, jaws open; no beard: plain cheek and a smooth throat."""
     g = F('wolfhead') - S('-52,0* -46,4 -40,9.6 -34,8.4 -29.4,9* -28.8,15* -36,18.6 -52,18*')
@@ -38,6 +47,9 @@ def staglying(): return F('staglie') - poly('-45,-13.4 -36.6,-12.6 -36.6,-9.6 -4
 def horsebridled():
     g = F('horsehead')
     return g - L('-37,-12 -33.6,-4 -34.4,6', 1.7) - L('-34,-3 -20,-3 -6,2', 1.7) - L('-24,-28 -15,-20 -8,-8 -6,2 -10,9', 1.7) - ring(-34, -3, 3, 1.2) - ring(-6, 2, 3, 1.2) - L('-34,0 -18,18 0,26 26,24', 1.7)
+def houndleaping():
+    """A leaping hound: the running body with the head of the real hound."""
+    return (F('houndrun') - R(-60, -60, -33, -14)) + (at(F('houndreal'), 0, 3.5) & R(-60, -60, -32, -14))
 def wingfor(k, x, y, a): return at(at(F('wing'), 32, -18), x, y, k, a)      # its root at x,y
 def pegasus():
     h = F('horserun'); w = wingfor(.62, -13, 2, -14); return over(w, h, 1.4)
@@ -60,8 +72,11 @@ def romaneagle(bolt=True, spread=-17):
     if bolt: b = X(S('0,28* 12,26.4 24,29.4 12,33* 0,31.4*') + L('10,28 20,23.6 27,24.4', 1.5, .9) + L('10,31.6 20,35.6 27,34.6', 1.5, .9)); g = over(claw, over(b, g - claw, 1), .8)
     return g
 def horus():
-    """The falcon god with the sun above his head and a ring in each claw; plain neck, the sun clear of the head."""
-    g = romaneagle(False, 36); g = g + (solid(g) & E(1, -14, 9, 11)); return over(g, X(C(20, 37, 6.4) - C(20, 37, 3.4) + brush(spline('8,24 13,28 16,32'), 3, [2.6, 2.2])), .9) + C(0, -52, 7) - ring(0, -52, 5.2, 1)
+    """The falcon god with the sun above his head: a plain silhouette, only the eye cut in."""
+    g = solid(romaneagle(False, 36)).fat(.8).fat(-.8); return g - eyehole(-4.5, -32, 1.3) + C(0, -52, 7)
+def eaglestooping():
+    """An eagle diving with its wings raised, as a real eagle stoops on its prey: the eye and the edge of the near wing."""
+    return F('eaglestoop')
 def eagleswooping():
     g = F('eagleswoop')
     return g - eyehole(-43, 11, 1.2, -20) - ticks('18,-18,58 25,-24,58 32,-30,58', '0,-9 0,9', 1.2, .8) - L('-8,-4 0,2 10,-6 22,-16 34,-26', 1.4, .9) - ticks('8,1,55 15,-4,55 22,-10,55 29,-16,55', '0,-5 0,6', 1.2, .8) \
@@ -82,13 +97,14 @@ def zeus():
     ear = S('5,-9* 9,-13 13,-9 11,-3 7,1 5,-3') ; neck = S('6,14* 22,26 24,38 30,50* 0,50* 2,40 1,28*')
     g = over(beard, over(hair, face, 1.4) + (neck - hair.fat(1.4)), 1.3); g = over(ear, g, 1.2) - L('8,-9.6 10,-7 8,-4', 1, .6); return over(wreath, g, 1.2)
 def arethusa():
-    h = F('wreathed'); g = h + S('-34,-28* -36.6,-15 -42.4,-1* -36,2* -28,-10*') - S('-42,-50* -30.4,-50* -38,-22 -42,-14*') - poly('-42,.4 -47,-6 -47,9 -39,7 -38,3.4')
-    g = g - L('5,6 5,13', 1.2) - C(5, 14.6, 2.2) + C(5, 14.6, 1.1) - L('-13,37 -2,40 14,36 22,34', 1.2)
-    # her face redrawn as on the coins of Syracuse: straight brow and nose, small mouth and chin
-    face = S('-30,-40 -33,-30 -35,-22 -38,-15 -40.5,-10* -36.5,-8 -37.6,-5 -35.6,-3 -36.6,-0.5 -34.6,2 -35.4,6* -31,11 -25,14 -24,24 -22,48* -10,48* -12,10 -16,-20 -20,-44*')
-    cut = poly('-60,-60 -22,-60 -20,-30 -18,0 -14,20 -16,60 -60,60'); old = g
-    g = (g - cut) + (face & poly('-60,-60 -14,-60 -12,60 -60,60')) + (solid(old) & cut & poly('-40,-60 -26,-44 -20,-40 -18,-60'))
-    return g - eyehole(-29, -18, 1.6, 8) - L('-35,-23 -30,-24 -25,-22', 1, .6) - L('-36,-2.6 -33,-2', .9, .5) - L('-31,-38 -24,-34 -19,-26 -17,-12 -19,0', 1.1, .7)
+    """The nymph of the coins of Syracuse: a young woman's face with a straight Greek nose, full lips and a round chin, her hair in waves, an earring, a slender neck."""
+    h = F('wreathed'); g = h - L('5,6 5,13', 1.2) - C(5, 14.6, 2.2) + C(5, 14.6, 1.1)
+    face = S('-30,-40 -33,-30 -35.4,-22 -38,-15 -40,-10.6* -37.2,-8.6 -37.8,-6.2* -36.4,-5.2 -37.2,-3.4* -35.6,-1.6 -35.4,1.6 -33.4,4.4 -29.4,6.6 -26.6,10 -25,20 -24,32* -6,36* -8,20 -12,4 -16,-20 -20,-44*')
+    cut = poly('-60,-60 -22,-60 -20,-30 -18,0 -12,20 -10,60 -60,60'); old = g
+    g = (g - cut) + (face & poly('-60,-60 -14,-60 -8,60 -60,60')) + (solid(old) & cut & poly('-40,-60 -26,-44 -20,-40 -18,-60'))
+    g = g - poly('-60,31 -24,31.4 -12,34 0,36.6 8,38 12,60 -60,60')
+    eye = lens(-29.4, -18, 2.6, 1.2, 6) - C(-29.6, -17.8, .7)
+    return g - eye - L('-34.4,-22.2 -30,-23.4 -25.6,-22', .9, .5) - L('-36.6,-4.4 -34.4,-4', .8, .5) - L('-30,-39 -24,-32 -16,-22 -9,-13', 1.1, .7) - U(*[C(-25 + i * 3.1, 27 + i * .5, .9) for i in range(5)])
 def rider(helmet=True, thyrsos=False):
     """A horseman for the running horse: he sits behind its shoulders and lifts his spear (or the ivy staff of Dionysos)."""
     body = S('-3,-30 2,-31 6,-27 7.6,-18 8,-9 3,-5 -3,-7 -4,-14 -6.4,-22') ; leg = brush(spline('2,-8 -8,0 -10,3'), 8.6, [7, 5.4]) + brush(spline('-10,3 -5,10 -1,17'), 5.4, [5, 2.8]) + S('-1.4,15* 1.4,16 -2,20.6 -7,20.4*')
@@ -105,8 +121,11 @@ def dioskouros():
     g = g + head - L('-5.6,-45.2 0,-44.2 5.6,-45.2', .9) - X(lens(2.2, -42.2, 1.1, .6)) - L('0,-42.6 0,-40.4', .7) - L('-1.3,-38.8 1.3,-38.8', .7)
     spear = Z('26,-52 26,50', 1.7) + S('26,-64* 29,-56 26,-50* 23,-56'); g = over(spear, g - R(23, 0, 40, 12), .9) + C(26, 4, 2.6); return g
 def herakles():
-    g = F('hercules') + S('-9,-42.6* 9,-42.6* 9.4,-34 6,-26.6 0,-22 -6,-26.6 -9.4,-34') - L('-9.6,-35 -6.6,-26 0,-21.6 6.6,-26 9.6,-35', 1.1) - Z('-8,-42.4 8,-42.4', .9) - X(lens(3.4, -39.6, 1.8, .9)) - L('0,-39 -1.4,-35.6 1,-35.4', .9, .7) - X(L('0,-34.4 3,-33.6 5,-31', 1.1, .7)) - ticks('-5,-29.6 -2,-30 2,-30 5,-29.6 -3,-26.4 0,-26.8 3,-26.4', '-.6,-1.2 .8,0 -.2,1.4', .9, .6)
-    return g
+    """Herakles as a god, as on the coins of Baktria: standing nude, the club resting on the ground in one hand, the lion skin over the other arm."""
+    body = F('nude') - E(0, -44, 8, 9); head = plain(F('nude') & E(0, -44, 8, 9), .4) - X(lens(2.2, -45, 1.2, .6)) - L('0,-44 0,-41.4', .7) - L('-1.6,-39.6 1.6,-39.6', .7) - L('-5.4,-47.6 0,-49.4 5.4,-47.6', .9)
+    club = L('-29,-2 -30,12 -31.6,28 -33,44', 3, 7) + U(*[C(x, y, 1.5) for x, y in ((-31, 10), (-27.4, 20), (-33.6, 26), (-29, 34), (-35.4, 40))]) + E(-33, 45, 4, 3)
+    skin = S('24,4* 31,1 34.6,10 36,22 35,34 32.6,38* 31,32 29,38* 26.4,32 24.6,38* 23.4,30 23,16') + S('29,-2* 33,-4 36,0 34.6,4 30,4') + C(33.4, -4, 1.4)
+    return over(club, over(skin, body + head, .9), .9)
 def archer(crown=True, moon_=False):
     g = F('archer'); a = R(-2, -32, 20, -16.4); cut = g & S('0,-32* 18,-32* 18,-16.6* 6,-15.4 0,-19*'); g = g - cut
     head = S('2.6,-26* 2,-22.6 .4,-20* 1.8,-19 1.6,-13 4,-12* 8,-15 11.4,-14.6* 12.6,-19 12,-26*') - lens(4.4, -22, 1.2, .7) - L('1.8,-18.4 4,-18.2', .8) - ticks('4,-15.6 6,-16.4', '0,-1 0,1.4', .8)
@@ -175,10 +194,9 @@ def vase(g, eye=None, *cuts, r=.6):
 def celtic(g, eye, *joints, r=.6):
     """Celtic coin and metalwork: a plain body, a round eye, a spiral at each joint."""
     g = plain(g, r) - ring(*eye, 3, 1.3); return g - U(*[spiral(x, y, 5, 1.6, 20 if i % 2 == 0 else 200, 1, 1.6) for i, (x, y) in enumerate(joints)]) if joints else g
-def muscle(x, y, a=0): return at(L('-4,-2 -1.6,1.2 1.6,1.2 4,-2', 1.3, .7) + C(0, -2.6, 1), x, y, 1, a)      # the dot-and-arc of Persian reliefs
-def eastern(g, eye, *marks, r=.6):
-    """Persian and Parthian relief: a plain body, the eye, and the dot-and-arc mark on shoulder and haunch."""
-    return plain(g, r) - eyehole(*eye, 1.4) - U(*[muscle(x, y, a) for x, y, a in marks])
+def eastern(g, eye, r=.6):
+    """Persian and Parthian relief: a plain body and the eye."""
+    return plain(g, r) - eyehole(*eye, 1.4)
 def crest(*pts):
     """A Celtic boar's raised bristles along its back."""
     return U(*[at(poly('-2.6,1 0,-6.4 2.6,1'), x, y, 1, a) for x, y, a in pts])

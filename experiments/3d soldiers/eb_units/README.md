@@ -89,11 +89,12 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-The unit maker works with the user's 19 attached objects and the 391 new ones, painted shields and 380 symbols; the creatures and dragons among them are redrawn after the real animals. He is making units and sorting symbols.
+The unit maker works with the user's 19 attached objects and the 391 new ones, painted shields and 380 symbols; the creatures and dragons among them are redrawn after the real animals. Boars, lions, hounds, leopard, Herakles, winged god, two riders, stooping eagle, Arethusa and the Germanic beasts are redone; Persian-style animals have no shoulder and haunch marks. He is making units and sorting symbols.
 
 ## Open
 - Which symbols stay with which faction: the user sorts them in the Symbols view; when he sends his `units.json`, write its "moved" list into `tools/symbols/symbols.txt`.
 - The user's review of the helmets, chest armours, pteryges and shields.
+- The user's review of the redone symbols (boars, lions, hounds, leopard, Herakles, winged god, two riders, stooping eagle, Arethusa, Germanic beasts).
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
@@ -101,5 +102,4 @@ The unit maker works with the user's 19 attached objects and the 391 new ones, p
 ## Task list
 - Use the symbols on banners.
 - Own textures per faction, with faction colours.
-- Symbol fixes (check each drawing by eye at tile size before delivering; trace good ancient sources, no hand-made caricatures): boars and lions redone properly; winged god simpler; Herakles as a god, not a caricature; leopard not a cartoon; two riders simpler; hound as a proper dog (like the good one in the sources); germanic corner and curled beasts bigger; stooping eagle redone; Arethousa a pretty woman, dolphins placed symmetrically; Pahlava and Pontos animals without the white eye-like marks on the body.
 - For each faction and culture: research 5 main-theme symbols, 5 border patterns (like the Greek meander) and 5 small decorations to place around a main symbol; draw them and show them in the unit maker as 3 new rows above the existing patterns, marked red.

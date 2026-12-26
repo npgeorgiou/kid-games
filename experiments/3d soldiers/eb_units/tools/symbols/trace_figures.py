@@ -74,6 +74,11 @@ SOURCE = {
     'leopard': ('Q:leopard_03', {'inner': False}),
     'eagleswoop': ('Q:eagle_05', {'inner': False}),
     'cowgraze': ('Q:antelope_01', {'inner': False}),
+    'boarwild': ('Q:pig_02', {'inner': False}),
+    'lionmane': ('Q:lion_m_02', {'inner': False}),
+    'leopardwalk': ('Q:leopard_01', {'inner': False}),
+    'houndreal': ('Q:dog_07', {'inner': False}),
+    'eaglestoop': ('Q:eagle_04', {'inner': False}),
 }
 
 def path(n):
