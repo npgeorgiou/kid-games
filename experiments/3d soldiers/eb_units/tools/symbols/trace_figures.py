@@ -337,6 +337,18 @@ SOURCE = {
     'cktriquetra': ('R:celtknot-triquetra', {'inner': False, 'blur': 1.2}),
     'ckknottedtriquetra': ('R:celtknot-knotted-triquetra', {'inner': False, 'blur': 1.2}),
     'ckshieldknot': ('R:celtknot-shield-knot', {'inner': False, 'blur': 1.2}),
+    'beastearly': ('R:beast-earlystyle', {'inner': False, 'blur': 1.2}),
+    'broochheadplate': ('R:brooch-headplate', {'inner': False, 'blur': 1.2}),
+    'serpentsintertwined': ('R:serpents-intertwined', {'inner': False, 'blur': 1.2}),
+    'beaststyleibody': ('R:beast-stylei-body', {'inner': False, 'blur': 1.2}),
+    'roundelknot': ('R:roundel-knotted-beasts', {'inner': False, 'blur': 1.2}),
+    'roundelmask': ('R:roundel-mask-beasts', {'inner': False, 'blur': 1.2}),
+    'friezebeast': ('R:frieze-crouching-beast', {'inner': False, 'blur': 1.2}),
+    'roundelman': ('R:roundel-man', {'inner': False, 'blur': 1.2}),
+    'roundelmanbeast': ('R:roundel-man-beast', {'inner': False, 'blur': 1.2}),
+    'broochsquare': ('R:brooch-square-headed', {'inner': False, 'blur': 1.2}),
+    'sunrosettegerm': ('R:sun-rosette-germanic', {'inner': False, 'blur': 1.2}),
+    'trefoilgerm': ('R:trefoil-germanic', {'inner': False, 'blur': 1.2}),
 }
 
 def path(n):

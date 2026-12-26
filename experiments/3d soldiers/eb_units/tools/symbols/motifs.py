@@ -1135,6 +1135,16 @@ TABLE = {
     ('bird head of the early animal style', 'his picture; Germanic early animal style, c. 375-475', lambda: fit(F('birdheadstyle'), 96, 70)),
     ('Style I beast head', 'his picture; Germanic Style I, c. 450-550', lambda: fit(F('beaststylei'), 96, 60)),
     ('mask between serpents', 'his picture; Germanic mask and serpents', lambda: fit(F('maskserpents'), 92, 96)),
+    ('walking beast of the early animal style', 'his picture; Germanic animal style', lambda: fit(F('beastearly'), 96, 80)),
+    ('relief brooch headplate', 'his picture; Germanic animal style', lambda: fit(F('broochheadplate'), 96, 70)),
+    ('intertwined beasts', 'his picture; Germanic animal style', lambda: fit(F('serpentsintertwined'), 60, 96)),
+    ('Style I beast', 'his picture; Germanic animal style', lambda: fit(F('beaststyleibody'), 96, 74)),
+    ('roundel of knotted beasts', 'his picture; Germanic animal style', lambda: fit(F('roundelknot'), 92, 92)),
+    ('roundel with a mask and beasts', 'his picture; Germanic animal style', lambda: fit(F('roundelmask'), 92, 96)),
+    ('crouching beast', 'his picture; Germanic animal style', lambda: fit(F('friezebeast'), 98, 30)),
+    ('roundel with a kneeling man', 'his picture; Germanic animal style', lambda: fit(F('roundelman'), 84, 96)),
+    ('roundel with a man and a beast', 'his picture; Germanic animal style', lambda: fit(F('roundelmanbeast'), 92, 96)),
+    ('square-headed brooch', 'his picture; Germanic animal style', lambda: fit(F('broochsquare'), 40, 96)),
   ],
   border=[
     ('ribbon interlace', 'two-strand interlace of Germanic animal ornament', lambda: braidring(16, 44, 3, 1.8)),
@@ -1159,6 +1169,8 @@ TABLE = {
     ('S-hook', 'S-shaped belt hooks of Germanic graves', shook),
     ('crescent', 'Germanic bronzes', crescent),
     ('lozenge', 'Germanic pottery', lozenge),
+    ('sun rosette', 'his picture; Germanic animal style', lambda: fit(F('sunrosettegerm'), 40, 40)),
+    ('three-leaf sign', 'his picture; Germanic animal style', lambda: fit(F('trefoilgerm'), 34, 34)),
   ]),
 'iberian': dict(
   theme=[

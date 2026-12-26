@@ -56,7 +56,7 @@ body.library #stage,body.library #right,body.library .units{display:none!importa
 </style></head><body>
 <div id="app">
  <aside id="left"><div class="row view"><button id="toUnits">Units</button><button id="toSymbols">Symbols</button></div><div id="units" class="scroll units"></div><div id="homes" class="scroll library"></div>
-  <button id="new" class="units" style="font-weight:600">New unit</button><button id="undo" class="library">Undo</button><div class="row units"><button id="copy" class="grow">Copy</button><button id="del" class="grow">Delete</button></div>
+  <button id="new" class="units" style="font-weight:600">New unit</button><button id="undo" class="library">Undo</button><button id="final" class="library">Save symbols file</button><div class="row units"><button id="copy" class="grow">Copy</button><button id="del" class="grow">Delete</button></div>
   <div class="row"><button id="save" class="grow">Save file</button><button id="open" class="grow">Open file</button></div><input id="file" type="file" accept=".json" hidden></aside>
  <main id="stage"><div id="clips" class="row"></div><button id="shuffle">Shuffle soldiers</button><div id="note"></div></main>
  <div id="board" class="scroll library"></div>
@@ -91,7 +91,7 @@ const MOTIONS = {Mixed:/^(idle|taunt|celebrate)/,Stand:/^stand$/,Ready:/^ready$/
 const LOOPS = /^(stand|ready|walk|run|charge|advance|retreat)$/;
 const SOLDIERS = 10;
 const HIGH = 2000;                                                                  // height of a symbol's box
-for (const m of D.motifs) m.label = m.name;
+for (const m of D.motifs) Object.assign(m, {label: m.name, key: `motif: ${m.row}: ${m.name} @ ${m.home}`, first: [m.home], homes: [m.home]});   // key: the researched one as built
 for (const t of D.symbols) Object.assign(t, {label: t.name, name: 'symbol: ' + t.name, slot: 'symbol', path: new Path2D(t.d), first: t.homes});      // homes: the factions and cultures it stays under; first: as delivered
 const objects = new Map([...D.objects, ...D.symbols].map(o => [o.name, o]));
 const bones = D.bones.map(b => { const rest = new T.Matrix4().set(...b.rest); return {parent: b.parent, rest, inv: rest.clone().invert()}; });
@@ -374,10 +374,12 @@ function showUnit() { $('name').value = unit().name; $('faction').value = unit()
 // ---------------- SECTION: SYMBOLS -- which symbols stay under which faction and culture: drag to move, x to delete
 const HOMES = [...Object.keys(FACTIONS), ...Object.keys(OTHERS), ...CULTURES], cultureOf = h => FACTIONS[h] || OTHERS[h] || h, big = h => h[0].toUpperCase() + h.slice(1);
 const undo = [];
-const moved = () => Object.fromEntries(D.symbols.filter(o => o.homes !== o.first && o.homes.join() !== o.first.join()).map(o => [o.label, o.homes]));
+const moved = () => Object.fromEntries([...D.symbols.filter(o => o.homes !== o.first && o.homes.join() !== o.first.join()).map(o => [o.label, o.homes]),
+  ...D.motifs.filter(m => m.homes.join() !== m.first.join()).map(m => [m.key, m.homes])]);
 function place(list) {
-  const now = Object.fromEntries(Object.entries(list || {}).map(([l, h]) => [(D.renamed['symbol: ' + l] || 'symbol: ' + l).slice(8), h]));
+  const now = Object.fromEntries(Object.entries(list || {}).map(([l, h]) => [l.startsWith('motif: ') ? l : (D.renamed['symbol: ' + l] || 'symbol: ' + l).slice(8), h]));
   for (const o of D.symbols) { const h = now[o.label]; o.homes = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : o.first; }
+  for (const m of D.motifs) { const h = now[m.key]; m.homes = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : m.first; }
 }
 function move(o, from, to) {                                                      // from or to '' = the deleted ones
   if (from === to) return;
@@ -403,12 +405,12 @@ function drawLibrary() {
 }
 const ROWS = [['theme', 'New: main symbols'], ['border', 'New: borders'], ['decoration', 'New: small decorations']];
 function newRows(h) {                                                             // the researched symbols, borders and decorations of a faction or culture, above its symbols, marked red
-  return ROWS.flatMap(([row, title]) => { const L = D.motifs.filter(m => m.home === h && m.row === row); if (!L.length) return []; const g = el('div', 'signs'); g.append(...L.map(m => sign(m, h, true))); return [el('h4', 'new', title), g]; });
+  return ROWS.flatMap(([row, title]) => { const L = D.motifs.filter(m => (h ? m.homes.includes(h) : !m.homes.length) && m.row === row); if (!L.length) return []; const g = el('div', 'signs'); g.append(...L.map(m => sign(m, h, true))); return [el('h4', 'new', title), g]; });
 }
 function sign(o, home, fresh) {
   const b = el('div', fresh ? 'sign new' : 'sign'), s = Math.max(HIGH, o.w); b.o = o; b.title = (o.units || [o.note]).join('\n');
   b.innerHTML = `<svg viewBox="${(o.w - s) / 2} ${(HIGH - s) / 2} ${s} ${s}"><path fill-rule="evenodd" d="${o.d}"/></svg>`; b.append(big(o.label));
-  if (home && !fresh) { const x = button('', false, () => move(o, home, '')); x.title = 'Delete'; x.setAttribute('aria-label', 'Delete ' + o.label); b.append(x); }
+  if (home) { const x = button('', false, () => move(o, home, '')); x.title = 'Delete'; x.setAttribute('aria-label', 'Delete ' + o.label); b.append(x); }
   if (FACTIONS[home] || OTHERS[home]) {                                           // the star marks the faction's own symbol; one per faction
     const on = emblem[home] === o.label, star = button('', on, () => { if (on) delete emblem[home]; else emblem[home] = o.label; keep(); drawLibrary(); });
     star.className = 'star' + (on ? ' on' : ''); star.title = on ? 'The faction symbol: tap to unmark' : 'Make this the faction symbol'; star.setAttribute('aria-label', star.title + ': ' + o.label); b.classList.toggle('emblem', on); b.append(star);
@@ -432,7 +434,7 @@ function drop(done) {
   if (done && ghost && to) move(tile.o, from, to.dataset.home);
 }
 $('board').onpointerdown = e => {
-  const tile = e.target.closest('.sign'); if (!tile || tile.classList.contains('new') || e.button || drag || e.target.closest('button')) return;
+  const tile = e.target.closest('.sign'); if (!tile || e.button || drag || e.target.closest('button')) return;
   drag = {tile, id: e.pointerId, from: tile.closest('[data-home]').dataset.home, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mouse: e.pointerType === 'mouse'};
   if (!drag.mouse) drag.hold = setTimeout(lift, 250); else e.preventDefault();
 };
@@ -468,6 +470,12 @@ let gone = null;
 $('del').onclick = () => {
   if (gone) { units.splice(gone.at, 0, gone.u); sel = gone.at; gone = null; } else { gone = {u: unit(), at: sel}; units.splice(sel, 1); if (!units.length) units.push(blank()); sel = Math.min(sel, units.length - 1); }
   $('del').textContent = gone ? 'Undo' : 'Delete'; clearTimeout($('del').t); if (gone) $('del').t = setTimeout(() => { gone = null; $('del').textContent = 'Delete'; }, 6000); keep(); showUnit();
+};
+$('final').onclick = () => {                                                         // where every symbol now stays, for cleaning up the symbol files
+  const home = h => ({faction_symbol: emblem[h] || null, symbols: D.symbols.filter(o => o.homes.includes(h)).map(o => o.label),
+    ...Object.fromEntries(ROWS.map(([row]) => [row, D.motifs.filter(m => m.row === row && m.homes.includes(h)).map(m => ({name: m.label, from: m.home}))]))});
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({homes: Object.fromEntries(HOMES.map(h => [h, home(h)])), deleted: {symbols: D.symbols.filter(o => !o.homes.length).map(o => o.label), researched: D.motifs.filter(m => !m.homes.length).map(m => m.key)}}, null, 1)], {type: 'application/json'}));
+  a.download = 'symbols_final.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $('save').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({units, colours, emblem, moved: moved()}, null, 1)], {type: 'application/json'})); a.download = 'units.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Saved units.json'); };
 $('open').onclick = () => $('file').click();

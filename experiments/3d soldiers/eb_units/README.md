@@ -117,5 +117,5 @@ Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out 
 ## Task list
 - Split the full shields ("whole" symbols) into main symbol, border and decorations and add them to the researched pieces of their faction or culture.
 - Dynamic shields in the game from the examples' rules: decoration slots taken from where each culture's full shields put them; split fields for more cultures only after research.
-- Choose which researched symbols to keep: each home shows its earlier sets and the new found vectors together.
+- Choose which researched symbols to keep (delete, drag to another home), press Save symbols file and give the file back; then clean up the symbol files after it.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.
