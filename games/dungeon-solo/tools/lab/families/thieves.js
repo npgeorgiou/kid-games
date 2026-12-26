@@ -14,14 +14,14 @@ module.exports = h => {
     },
     hoarder: {
       name: 'Hoarder', body: {life: 1},
-      text: 'Only with gold on the board. Every step or hit: +1 gold on a gold tile, +1 fist.',
+      text: 'Only with gold on the board. Every step or hit: +1 gold on a gold tile, +2 fists.',
       note: 'Grows while gold lies on the board. Pick up the gold or kill it.',
       interacts: [{with: 'smuggler', short: 'grows', reason: 'makes Smuggler\'s board harder'}],
       only: () => golds().length > 0,
       tick: (c, i) => {
         const g = golds(); if (!g.length) return;
         const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1;
-        E.grow(i, 1);
+        E.grow(i, 2);
       },
     },
     smuggler: {
