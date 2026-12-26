@@ -28,6 +28,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - Renaming a symbol: also add its old name to `unit_maker/renamed.json`.
 - A symbol belongs to a faction if a unit of the faction's own culture carries it, otherwise to that unit's culture. Where the user has moved or deleted symbols, his saved `units.json` ("moved") says so: write it into `symbols.txt` when he sends it.
 - `tools/symbols/motifs.py` holds the researched ones: for every faction and culture 5 main symbols, 5 borders (rings for the shield's edge) and 5 small decorations, each with where it is attested; `draw_symbols.py` writes them to `motifs.json`.
+- `tools/symbols/shield_examples.py` writes `../shield_examples.html`: example shields per faction and culture put together from its researched pieces on its units' shield shapes (border along the edge, main symbol that fits the field and the boss, decorations in slots, halves or quarters where its full shields are split), with levels 1-3 by how elaborate they are; its docstring has the rules.
 - `tools/eb_symbols.py` rips the mod's own pictures (the originals to draw after) into a scratch folder.
 - Rules for the researched symbols:
   - Main symbol, small decoration and border are separate pieces that the game will combine on the fly into shield textures; never put one inside another (no lyre under the horse of the staters while the lyre is also its own symbol, no wheel under a horse, no stars around the Dioskouroi, no wreath around a club).
@@ -113,4 +114,6 @@ The unit maker works with the user's 19 attached objects and the 370 new ones (1
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
+- Split the full shields ("whole" symbols) into main symbol, border and decorations and add them to the researched pieces of their faction or culture.
+- Dynamic shields in the game from the examples' rules: decoration slots taken from where each culture's full shields put them; split fields for more cultures only after research.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.
