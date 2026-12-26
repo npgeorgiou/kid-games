@@ -5,7 +5,7 @@ Usage: trace_figures.py <folder>     (needs playwright, opencv, numpy, shapely)
 The folder holds clones of github.com/drawshield/Drawshield-Code, github.com/Azgaar/Armoria and github.com/kazuhito84455/QGISsvgAnimals.
 1. Each drawing is rendered large; its filled area is the body, its dark or grey lines inside are cut out as fine light lines.
 2. The edge is smoothed and stored with its longest side 100 and its middle at 0,0.
-A new body: add a line to SOURCE ("folder/name" = Drawshield, "A:name" = Armoria, "Q:name" = QGISsvgAnimals, "R:name" = a picture of real ancient art in references/, black on transparent, cropped by trace_photo.py; inner=False keeps only the body, blur how much its edge is smoothed: little for line drawings), run, use it in creatures.py.
+A new body: add a line to SOURCE ("folder/name" = Drawshield, "A:name" = Armoria, "Q:name" = QGISsvgAnimals, "R:name" = a finished vector found online in references/, whole, black on transparent, made by trace_photo.py; inner=False keeps only the body, blur how much its edge is smoothed: little for line drawings), run, use it in creatures.py.
 """
 import glob, json, os, sys
 import cv2, numpy as np
@@ -84,6 +84,7 @@ SOURCE = {
     'amphora': ('R:amphora-panathenaic', {'inner': False, 'blur': 1.2}),
     'trireme': ('R:trireme', {'inner': False, 'blur': 1.2}),
     'prow': ('R:prow-trireme', {'inner': False, 'blur': 1.2}),
+    'janus': ('R:janus', {'inner': False, 'blur': 1.2}),
     'dromedary': ('Q:camel_01', {'inner': False}),
     'camel2': ('Q:camel_02', {'inner': False}),
     'ostrich': ('Q:ostrich_04', {'inner': False}),

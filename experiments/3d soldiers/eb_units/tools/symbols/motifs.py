@@ -359,6 +359,7 @@ TABLE = {
   ('prow of the as', 'bronze asses: a ship\'s prow', prow),
   ('Dioskouroi on horseback', 'early denarii: the twins with stars', twoheroes),
   ('fasces', 'rods and axe of the magistrates', fasces),
+  ('head of Janus', 'bronze asses: the two-faced Janus', lambda: fit(F('janus'), 90, 96)),
   ('laurel band', 'laurel wreaths on Roman coins', lambda: leaves(44, 18, 8, 3)),
   ('egg and dart', 'Roman temples', lambda: band(u_eggdart, 20)),
   ('bead and reel', 'Roman temples', lambda: band(u_bead, 20)),
