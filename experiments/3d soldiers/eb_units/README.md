@@ -27,6 +27,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - Style: a clean solid silhouette with a few thin incised lines (eye, shoulder, ribs, mane, feathers), in the manner of the culture's own art: black-figure for Hellenes, spirals for Celts and Steppe, and so on. Creatures have the build of the real animal, not that of the mod's picture; the Roman eagle stands to the front with its wings stretched up, as on Roman reliefs. An original that shows nothing clear is replaced by an attested image of the same people.
 - Renaming a symbol: also add its old name to `unit_maker/renamed.json`.
 - A symbol belongs to a faction if a unit of the faction's own culture carries it, otherwise to that unit's culture. Where the user has moved or deleted symbols, his saved `units.json` ("moved") says so: write it into `symbols.txt` when he sends it.
+- `tools/symbols/motifs.py` holds the researched ones: for every faction and culture 5 main symbols, 5 borders (rings for the shield's edge) and 5 small decorations, each with where it is attested; `draw_symbols.py` writes them to `motifs.json`.
 - `tools/eb_symbols.py` rips the mod's own pictures (the originals to draw after) into a scratch folder.
 
 ## Unit maker
@@ -36,7 +37,8 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - Shields are painted by the page: the outer side in the faction's first colour, the soldier's symbol in the second. With no symbol ticked, the soldiers carry all symbols of their faction. The two colours belong to the faction (chosen beside its name, saved with the units; at first those of its banner in the mod); Swap colours turns them round for one unit. `export_data.py` finds each shield's outer side and which way is up.
 - Swordsmen, spearmen, axemen and javelinmen get both hands raised by 0.530 x body height - hip height (human hip height after Drillis and Contini, for the short legs) through two-bone IK; pikemen, two-handers and archers keep the mod's arms.
 - The page shows the materials of the Blender file (the body's fabric picture too) and Blender's own normals; do not give objects other colours, except the shields' paint.
-- The Symbols view shows the symbols per faction and culture: drag one to another section or to the list on the left, × deletes it (it waits under Deleted), Undo takes the last step back. It is saved with the units.
+- The Symbols view shows the symbols per faction and culture, below three red-marked rows of the researched main symbols, borders and decorations (not draggable). The star on a tile marks the faction's own symbol, one per faction, saved with the units ("emblem").
+- The Symbols view: drag one to another section or to the list on the left, × deletes it (it waits under Deleted), Undo takes the last step back. It is saved with the units.
 - Mixed (the standard animation) plays all idles, taunts and celebrations, each soldier in his own order and pace, blended.
 - `unit_maker/template.html` is the page, `unit_maker/unit_data.json` the bones, body, objects and clips (20 pictures a second).
 
@@ -71,7 +73,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `tools/make_unit_packs.py` -- builds the packs; usage in its header.
 - `tools/accessories/` -- cuts the weapons and armour out of the mod's models into the Blender file; `cas.py` reads a model, `comp.py` splits it into loose parts, `lib.py` lists the held things.
 - `source/foot_unit_models.zip` -- the mod's 147 foot-unit models.
-- `source/symbols/`, `tools/eb_symbols.py`, `tools/symbols/` -- the symbols, the script that rips the mod's pictures and the one that draws them.
+- `source/symbols/`, `tools/eb_symbols.py`, `tools/symbols/` -- the symbols (`motifs.json`: the researched ones), the script that rips the mod's pictures and the one that draws them.
 - `output/units animations to import.zip` -- the finished packs (8 unit folders, 624 task files, 8 unit lists, `all_units_list.txt`, `_MODEL.cas`, `_SKELETON`), paths set for `c:/users/w34088/desktop/units animations to import`.
 - `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed. `blender/units.blend` -- an older copy of the user's file, before the animations of all 8 types were added. The current one (97 MB) is on his PC; ask him to attach it. It holds BASE BODY.001 (298 triangles), one 16-bone Armature with an NLA track per unit type, weapons, shields and armour in one collection per unit type, each object parented to its bone, a second "base armature", and 3072 unused actions.
 - `blender/reweight_legs.py` -- sets the leg weights of BASE BODY.001 from the knee and ankle pivots (blend only across each joint). `blender/remove_pelvis_lift.py` -- the pelvis fix as a script. `blender/import_animations.py` -- the NLA import script; set `ANIM_FOLDER` first.
@@ -89,17 +91,16 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-The unit maker works with the user's 19 attached objects and the 391 new ones, painted shields and 380 symbols; the creatures and dragons among them are redrawn after the real animals. Boars, lions, hounds, leopard, Herakles, winged god, two riders, stooping eagle, Arethusa and the Germanic beasts are redone; Persian-style animals have no shoulder and haunch marks. He is making units and sorting symbols.
+The unit maker works with the user's 19 attached objects and the 391 new ones, painted shields and 380 symbols; the creatures and dragons among them are redrawn after the real animals. Boars, lions, hounds, leopard, Herakles, winged god, two riders, stooping eagle, Arethusa and the Germanic beasts are redone; Persian-style animals have no shoulder and haunch marks. Every faction and culture has 15 researched symbols, borders and decorations in red rows of the Symbols view; the star marks the faction symbol. He is making units and sorting symbols.
 
 ## Open
 - Which symbols stay with which faction: the user sorts them in the Symbols view; when he sends his `units.json`, write its "moved" list into `tools/symbols/symbols.txt`.
 - The user's review of the helmets, chest armours, pteryges and shields.
+- The user's review of the 480 researched symbols, borders and decorations.
 - The user's review of the redone symbols (boars, lions, hounds, leopard, Herakles, winged god, two riders, stooping eagle, Arethusa, Germanic beasts).
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
-- Use the symbols on banners.
-- Own textures per faction, with faction colours.
-- For each faction and culture: research 5 main-theme symbols, 5 border patterns (like the Greek meander) and 5 small decorations to place around a main symbol; draw them and show them in the unit maker as 3 new rows above the existing patterns, marked red.
+- Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.

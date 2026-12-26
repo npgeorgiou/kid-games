@@ -195,6 +195,7 @@ for o in data["objects"]:
         shield_face(o)
 data["palette"] = palette
 data["symbols"] = json.load(open(os.path.join(HERE, "..", "source", "symbols", "symbols.json"), encoding="utf-8"))
+data["motifs"] = json.load(open(os.path.join(HERE, "..", "source", "symbols", "motifs.json"), encoding="utf-8"))
 data["factions"] = json.load(open(os.path.join(HERE, "unit_factions.json"), encoding="utf-8"))     # each unit's factions, from tools/accessories/units.py
 data["renamed"] = json.load(open(os.path.join(HERE, "renamed.json"), encoding="utf-8"))      # names in units saved with an earlier file
 data["turns"] = pack(np.round(np.clip(turns, -1, 1) * 32767), np.int16)

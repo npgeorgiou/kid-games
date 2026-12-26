@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the hand-drawn symbols (drawings.py) as SVG files, two overview pictures and symbols.json for the unit maker.
+"""Writes the hand-drawn symbols (drawings.py) as SVG files, two overview pictures and symbols.json for the unit maker, and the researched symbols, borders and decorations (motifs.py) as motifs.json.
 
 Usage: draw_symbols.py <output folder>     (needs shapely, numpy, pillow, pycairo)
 Every symbol sits in a box 2000 high. "whole" covers a shield (its box is the shield's face), "sign" is a single sign for the middle (its box is its own).
@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 import cairo, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from units import CULTURES, FACTION
-import drawings
+import drawings, motifs
 OUT, HIGH, ORDER = sys.argv[1], 2000, [*FACTION, *CULTURES]
 
 def outlines(shape, kind):
@@ -56,4 +56,7 @@ for t in made:
         os.makedirs(f'{OUT}/{h}', exist_ok=True); open(f"{OUT}/{h}/{t['name'].replace(':', ' -')}.svg", 'w').write(f"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {t['w']} {HIGH}\"><path fill-rule=\"evenodd\" d=\"{path(t['rings'])}\"/></svg>\n")
 json.dump([{**{k: v for k, v in t.items() if k != 'rings'}, 'd': path(t['rings'])} for t in made], open(f'{OUT}/symbols.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 overview(made, FACTION, 'symbols of the factions'); overview(made, CULTURES, 'symbols of the cultures')
-print(len(made), 'symbols', round(os.path.getsize(f'{OUT}/symbols.json') / 1e6, 2), 'MB')
+new = [dict(name=n, home=h, row=row, note=note, kind='whole' if row == 'border' else 'sign', w=(o := outlines(g, 'whole' if row == 'border' else 'sign'))[1], d=path(o[0])) for (h, row, n), (note, g) in motifs.M.items()]
+assert not {(t['home'], t['name']) for t in new} & {(h, t['name']) for t in made for h in t['homes']}, 'a new one has the name of a symbol in its home'
+json.dump(new, open(f'{OUT}/motifs.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print(len(made), 'symbols', len(new), 'new ones', round(os.path.getsize(f'{OUT}/symbols.json') / 1e6, 2), 'MB')

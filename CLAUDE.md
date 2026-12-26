@@ -71,6 +71,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - Never contradict what he says he did or saw; an unknown cause is said to be unknown. Nothing is agreed or done until he says so.
 
 - A task or family is worked through in one go and reported once at the end; no mid-work reports, never half a family handed back.
+- A job he hands over (a task list, "do X", a family) is done to the end in the same run, every item, however long it takes; never stop to ask, offer or report part of it. A question that only he can answer is collected and asked once, at the end, after everything around it is done.
 - When a chat is long or a mistake repeats, write the handoff into the game's README "Open" list and push it, so the next chat starts from the repo.
 
 ## Keeping the docs

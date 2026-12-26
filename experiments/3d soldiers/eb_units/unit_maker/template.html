@@ -45,6 +45,8 @@ body.library #stage,body.library #right,body.library .units{display:none!importa
 .sign{position:relative;background:var(--tile);border-radius:10px;padding:6px 6px 8px;font-size:12px;line-height:1.25;text-align:center;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;overflow-wrap:anywhere}
 .sign svg{display:block;width:100%;aspect-ratio:1;background:var(--field);fill:var(--mark2);border-radius:8px;padding:6px;margin-bottom:4px;pointer-events:none}
 .sign button{position:absolute;right:0;top:0;width:40px;height:40px;min-height:0;padding:0;background:none}.sign button::before{content:"×";display:block;width:24px;height:24px;margin:4px 4px 12px 12px;border-radius:50%;background:#fbf8f1e6;color:var(--ink);font:700 17px/22px "Segoe UI",sans-serif}.sign button:hover::before{background:var(--mark);color:#fff}
+.sign button.star{right:auto;left:0}.sign button.star::before{content:"☆";margin:4px 12px 12px 4px;color:var(--soft)}.sign button.star.on::before{content:"★";background:#d9a520;color:#fff}.sign.emblem{box-shadow:0 0 0 3px #d9a520}
+.sign.new{box-shadow:0 0 0 2px #c8321e}.sign.new.emblem{box-shadow:0 0 0 3px #d9a520}#board h4.new{color:#c8321e;font-size:13px;margin:10px 0 6px}
 .sign.gone{opacity:.35}#ghost{position:fixed;z-index:20;width:112px;pointer-events:none;box-shadow:0 10px 24px #2b2a2655;transform:translate(-50%,-50%) rotate(-3deg)}
 .over{background:#fff!important;box-shadow:inset 0 0 0 3px var(--mark)!important}
 #homes{flex:1;display:flex;flex-direction:column;gap:4px}#homes h3{font-size:13px;font-weight:600;color:var(--soft);margin:12px 8px 2px}#homes h3:first-child{margin-top:0}
@@ -89,6 +91,7 @@ const MOTIONS = {Mixed:/^(idle|taunt|celebrate)/,Stand:/^stand$/,Ready:/^ready$/
 const LOOPS = /^(stand|ready|walk|run|charge|advance|retreat)$/;
 const SOLDIERS = 10;
 const HIGH = 2000;                                                                  // height of a symbol's box
+for (const m of D.motifs) m.label = m.name;
 for (const t of D.symbols) Object.assign(t, {label: t.name, name: 'symbol: ' + t.name, slot: 'symbol', path: new Path2D(t.d), first: t.homes});      // homes: the factions and cultures it stays under; first: as delivered
 const objects = new Map([...D.objects, ...D.symbols].map(o => [o.name, o]));
 const bones = D.bones.map(b => { const rest = new T.Matrix4().set(...b.rest); return {parent: b.parent, rest, inv: rest.clone().invert()}; });
@@ -141,10 +144,11 @@ function shieldPaint(o, symbol, colours) {
 
 // ---------------- SECTION: UNITS -- the list, saved in the browser and in a file
 const KEY = 'unit-maker-units';
-let units = [], sel = 0, slot = 'weapon', motion = 'Mixed', culture = 'own', colours = {};      // culture: 'own' = the unit's faction's, 'all', or one culture
+let units = [], sel = 0, slot = 'weapon', motion = 'Mixed', culture = 'own', colours = {}, emblem = {};      // emblem: each faction's own symbol, as he marks it; culture: 'own' = the unit's faction's, 'all', or one culture
 const blank = () => ({name: 'New unit', type: 'swordsman', faction: '', shuffle: 1, items: Object.fromEntries(Object.keys(SLOTS).map(s => [s, []]))});
 const unit = () => units[sel];
 const coloursOf = u => { const c = colours[u.faction] || BANNERS[u.faction]; return u.swap ? [c[1], c[0]] : c; };
+function cleanEmblem(e) { return Object.fromEntries(Object.entries(e || {}).filter(([f, l]) => (FACTIONS[f] || OTHERS[f]) && typeof l === 'string')); }
 function cleanColours(c) { const ok = Object.entries(c || {}).filter(([f, p]) => BANNERS[f] && Array.isArray(p) && p.length === 2 && p.every(x => /^#[0-9a-f]{6}$/.test(x))); return Object.fromEntries(ok); }
 function clean(list) {                                                            // drops objects that are no longer in the Blender file
   let lost = 0;
@@ -157,7 +161,7 @@ function clean(list) {                                                          
   if (lost) say(lost + ' objects no longer exist');
   return out;
 }
-function keep() { try { localStorage.setItem(KEY, JSON.stringify({units, colours, moved: moved()})); } catch (e) { say('This browser does not keep units: use Save file'); } }
+function keep() { try { localStorage.setItem(KEY, JSON.stringify({units, colours, emblem, moved: moved()})); } catch (e) { say('This browser does not keep units: use Save file'); } }
 function say(t) { $('note').textContent = t; $('note').classList.add('show'); clearTimeout(say.t); say.t = setTimeout(() => $('note').classList.remove('show'), 2600); }
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); return (h ^ h >>> 16) >>> 0; }
 const symbolsOf = u => { const on = u.items.symbol.filter(n => !n || objects.get(n).homes.length); return on.length || !u.faction ? on : D.symbols.filter(o => o.homes.includes(u.faction)).map(o => o.name); };
@@ -371,16 +375,24 @@ function drawLibrary() {
     for (const h of homes) {
       const L = D.symbols.filter(o => h ? o.homes.includes(h) : !o.homes.length), name = h ? big(h) : 'Deleted', c = colours[h] || BANNERS[h] || BANNERS[''], part = el('section', 'home'), row = button(name, false, () => part.scrollIntoView()), head = el('h2', '', name), all = el('div', 'signs');
       for (const e of [part, row]) { e.dataset.home = h; e.style.setProperty('--field', c[0]); e.style.setProperty('--mark2', c[1]); }
-      row.prepend(el('i')); row.append(el('span', '', L.length)); head.append(el('small', '', h ? L.length : L.length + ', drag one onto a faction or culture to bring it back')); all.append(...L.map(o => sign(o, h))); part.append(head, all); list.push(row); board.push(part);
+      row.prepend(el('i')); row.append(el('span', '', L.length)); head.append(el('small', '', h ? L.length : L.length + ', drag one onto a faction or culture to bring it back')); all.append(...L.map(o => sign(o, h))); part.append(head, ...newRows(h), all); list.push(row); board.push(part);
     }
   };
   group('Factions', Object.keys(FACTIONS)); group('Other EB factions', Object.keys(OTHERS)); group('Cultures', CULTURES); group('Not used', ['']);
   $('homes').replaceChildren(...list); $('board').replaceChildren(...board); $('homes').scrollTop = z; $('board').scrollTop = y; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
 }
-function sign(o, home) {
-  const b = el('div', 'sign'), s = Math.max(HIGH, o.w); b.o = o; b.title = o.units.join('\n');
+const ROWS = [['theme', 'New: main symbols'], ['border', 'New: borders'], ['decoration', 'New: small decorations']];
+function newRows(h) {                                                             // the researched symbols, borders and decorations of a faction or culture, above its symbols, marked red
+  return ROWS.flatMap(([row, title]) => { const L = D.motifs.filter(m => m.home === h && m.row === row); if (!L.length) return []; const g = el('div', 'signs'); g.append(...L.map(m => sign(m, h, true))); return [el('h4', 'new', title), g]; });
+}
+function sign(o, home, fresh) {
+  const b = el('div', fresh ? 'sign new' : 'sign'), s = Math.max(HIGH, o.w); b.o = o; b.title = (o.units || [o.note]).join('\n');
   b.innerHTML = `<svg viewBox="${(o.w - s) / 2} ${(HIGH - s) / 2} ${s} ${s}"><path fill-rule="evenodd" d="${o.d}"/></svg>`; b.append(big(o.label));
-  if (home) { const x = button('', false, () => move(o, home, '')); x.title = 'Delete'; x.setAttribute('aria-label', 'Delete ' + o.label); b.append(x); }
+  if (home && !fresh) { const x = button('', false, () => move(o, home, '')); x.title = 'Delete'; x.setAttribute('aria-label', 'Delete ' + o.label); b.append(x); }
+  if (FACTIONS[home] || OTHERS[home]) {                                           // the star marks the faction's own symbol; one per faction
+    const on = emblem[home] === o.label, star = button('', on, () => { if (on) delete emblem[home]; else emblem[home] = o.label; keep(); drawLibrary(); });
+    star.className = 'star' + (on ? ' on' : ''); star.title = on ? 'The faction symbol: tap to unmark' : 'Make this the faction symbol'; star.setAttribute('aria-label', star.title + ': ' + o.label); b.classList.toggle('emblem', on); b.append(star);
+  }
   return b;
 }
 // A mouse picks a symbol up as soon as it moves; a finger holds it a moment first, because a quick swipe scrolls.
@@ -400,7 +412,7 @@ function drop(done) {
   if (done && ghost && to) move(tile.o, from, to.dataset.home);
 }
 $('board').onpointerdown = e => {
-  const tile = e.target.closest('.sign'); if (!tile || e.button || drag || e.target.closest('button')) return;
+  const tile = e.target.closest('.sign'); if (!tile || tile.classList.contains('new') || e.button || drag || e.target.closest('button')) return;
   drag = {tile, id: e.pointerId, from: tile.closest('[data-home]').dataset.home, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mouse: e.pointerType === 'mouse'};
   if (!drag.mouse) drag.hold = setTimeout(lift, 250); else e.preventDefault();
 };
@@ -437,13 +449,13 @@ $('del').onclick = () => {
   if (gone) { units.splice(gone.at, 0, gone.u); sel = gone.at; gone = null; } else { gone = {u: unit(), at: sel}; units.splice(sel, 1); if (!units.length) units.push(blank()); sel = Math.min(sel, units.length - 1); }
   $('del').textContent = gone ? 'Undo' : 'Delete'; clearTimeout($('del').t); if (gone) $('del').t = setTimeout(() => { gone = null; $('del').textContent = 'Delete'; }, 6000); keep(); showUnit();
 };
-$('save').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({units, colours, moved: moved()}, null, 1)], {type: 'application/json'})); a.download = 'units.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Saved units.json'); };
+$('save').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({units, colours, emblem, moved: moved()}, null, 1)], {type: 'application/json'})); a.download = 'units.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Saved units.json'); };
 $('open').onclick = () => $('file').click();
-$('file').onchange = async e => { try { const f = JSON.parse(await e.target.files[0].text()), L = clean(f.units || f); if (!L.length) throw 0; units = L; colours = {...colours, ...cleanColours(f.colours)}; if (f.moved) place(f.moved); sel = 0; undo.length = 0; keep(); showUnit(); if (document.body.classList.contains('library')) drawLibrary(); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
+$('file').onchange = async e => { try { const f = JSON.parse(await e.target.files[0].text()), L = clean(f.units || f); if (!L.length) throw 0; units = L; colours = {...colours, ...cleanColours(f.colours)}; emblem = {...emblem, ...cleanEmblem(f.emblem)}; if (f.moved) place(f.moved); sel = 0; undo.length = 0; keep(); showUnit(); if (document.body.classList.contains('library')) drawLibrary(); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
 
 (async () => {
   turns = await unpack(D.turns, Int16Array); moves = await unpack(D.moves, Float32Array);
-  try { const f = JSON.parse(localStorage.getItem(KEY)) || []; units = clean(f.units || f); colours = cleanColours(f.colours); place(f.moved); } catch (e) { units = []; }
+  try { const f = JSON.parse(localStorage.getItem(KEY)) || []; units = clean(f.units || f); colours = cleanColours(f.colours); emblem = cleanEmblem(f.emblem); place(f.moved); } catch (e) { units = []; }
   if (!units.length) units.push(blank());
   library(false); showUnit(); requestAnimationFrame(frame);
 })();
