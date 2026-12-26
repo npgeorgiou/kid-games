@@ -4,6 +4,7 @@ const HEALTH_ARMOR = ['heal', 'food', 'armor', 'cloak'];   // small and big heal
 module.exports = h => {
   const {S, T, E} = h;
   const golds = () => [...Array(9).keys()].filter(j => S().tiles[j] && S().tiles[j].kind === 'gold');
+  const GOLD_CAP = 5, roomy = () => golds().filter(j => E.amountOf('gold') + (T(j).g || 0) < GOLD_CAP);   // a gold tile holds at most 5 gold
   return {
     saboteur: {
       name: 'Saboteur', body: {life: 2},
@@ -13,14 +14,14 @@ module.exports = h => {
       backfire: () => true,
     },
     hoarder: {
-      name: 'Hoarder', body: {life: 1},
-      text: 'Only with gold on the board. Every step or hit: +1 gold on a gold tile, +2 fists.',
+      name: 'Hoarder', body: {life: 1}, cap: 10,
+      text: 'Only with gold on the board. Every step or hit: +1 gold on a gold tile (at most 5 on a tile), +2 fists, up to 10.',
       note: 'Grows while gold lies on the board. Pick up the gold or kill it.',
       interacts: [{with: 'smuggler', short: 'grows', reason: 'makes Smuggler\'s board harder'}],
       only: () => golds().length > 0,
       tick: (c, i) => {
-        const g = golds(); if (!g.length) return;
-        const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1; E.emit('hoard', {at});   // seen at once, before its growth
+        if (!golds().length) return;
+        const g = roomy(); if (g.length) { const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1; E.emit('hoard', {at}); }   // seen at once, before its growth
         E.grow(i, 2);
       },
     },

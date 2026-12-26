@@ -51,7 +51,7 @@ let UID = 0;   // each tile and monster gets its own id, so a page can tell a ne
 // a monster: mx is the most fists it has now (healing stops there), raw the same before the limit
 const blank = kind => ({id: ++UID, kind, m: false, life: 0, mx: 0, raw: 0, arm: 0, was: 0, dir: -1, age: 0, f: 0, surv: 0});
 function body(kind, life = (cfg.bodies[kind] || cfg.body).life) {
-  return {...blank(cfg.vanilla ? 'plain' : kind), m: true, life, mx: life, raw: life};
+  return {...blank(cfg.vanilla ? 'plain' : kind), m: true, life, mx: life, raw: life, birth: life};   // birth: its fists when it came
 }
 function tile(kind, at) {
   if (kind === 'boss') return {...blank(kind), m: true, life: BOSS, mx: BOSS, raw: BOSS};
@@ -147,7 +147,7 @@ function scene(who, codes, config, over = {}) {
   codes.split(',').forEach((code, i) => {
     const [kind, life] = code.split(':');
     if (kind === 'hero') { S.hero = i; S.tiles[i] = null; return; }
-    S.tiles[i] = tile(kind, i); if (life) { const t = S.tiles[i]; t.life = +life; t.mx = Math.max(t.mx, t.life); t.raw = Math.max(t.raw, t.life); }
+    S.tiles[i] = tile(kind, i); if (life) { const t = S.tiles[i]; t.life = t.birth = +life; t.mx = Math.max(t.mx, t.life); t.raw = Math.max(t.raw, t.life); }
   });
   S.tiles.forEach((t, i) => { if (t && (t.kind === 'knife' || t.kind === 'fire')) S.tiles[i] = tile(t.kind, i); });
   Object.assign(S, over); return S;
@@ -181,7 +181,7 @@ function gain(stat, amount) {
 }
 // fists a monster has from where it stands (extra), from a touching monster (lifeAura) or from one anywhere (lifeBoost); the boss has 1 more in a full line. Losing them never kills, the monster keeps 1
 const extraLife = i => (hook(i, 'extra', i) || 0) + (S.tiles[i].kind === 'boss' && LINES.some(l => l.includes(i) && l.every(isMonster)) ? 1 : 0) + near(i).filter(isMonster).reduce((n, o) => n + (hook(o, 'lifeAura', i, o) || 0), 0) + monsters().reduce((n, o) => n + (hook(o, 'lifeBoost', o, i) || 0), 0);
-const mostOf = t => t.kind === 'boss' ? BOSS_CAP : CAP;   // the most fists a monster can have
+const mostOf = t => t.kind === 'boss' ? BOSS_CAP : (X[t.kind] && X[t.kind].cap) || CAP;   // the most fists a monster can have: its own cap if it has one
 function settle() {
   S.tiles.forEach((t, i) => { if (t && (t.kind === 'knife' || t.kind === 'fire') && aims(t.kind, i).length && !aims(t.kind, i).includes(t.dir)) aim(t, i); });   // a swap moved it: it points onto the board from where it stands
   for (const i of monsters()) {

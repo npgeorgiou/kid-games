@@ -148,7 +148,7 @@ let UID = 0;   // each tile and monster gets its own id, so a page can tell a ne
 // a monster: mx is the most fists it has now (healing stops there), raw the same before the limit
 const blank = kind => ({id: ++UID, kind, m: false, life: 0, mx: 0, raw: 0, arm: 0, was: 0, dir: -1, age: 0, f: 0, surv: 0});
 function body(kind, life = (cfg.bodies[kind] || cfg.body).life) {
-  return {...blank(cfg.vanilla ? 'plain' : kind), m: true, life, mx: life, raw: life};
+  return {...blank(cfg.vanilla ? 'plain' : kind), m: true, life, mx: life, raw: life, birth: life};   // birth: its fists when it came
 }
 function tile(kind, at) {
   if (kind === 'boss') return {...blank(kind), m: true, life: BOSS, mx: BOSS, raw: BOSS};
@@ -244,7 +244,7 @@ function scene(who, codes, config, over = {}) {
   codes.split(',').forEach((code, i) => {
     const [kind, life] = code.split(':');
     if (kind === 'hero') { S.hero = i; S.tiles[i] = null; return; }
-    S.tiles[i] = tile(kind, i); if (life) { const t = S.tiles[i]; t.life = +life; t.mx = Math.max(t.mx, t.life); t.raw = Math.max(t.raw, t.life); }
+    S.tiles[i] = tile(kind, i); if (life) { const t = S.tiles[i]; t.life = t.birth = +life; t.mx = Math.max(t.mx, t.life); t.raw = Math.max(t.raw, t.life); }
   });
   S.tiles.forEach((t, i) => { if (t && (t.kind === 'knife' || t.kind === 'fire')) S.tiles[i] = tile(t.kind, i); });
   Object.assign(S, over); return S;
@@ -278,7 +278,7 @@ function gain(stat, amount) {
 }
 // fists a monster has from where it stands (extra), from a touching monster (lifeAura) or from one anywhere (lifeBoost); the boss has 1 more in a full line. Losing them never kills, the monster keeps 1
 const extraLife = i => (hook(i, 'extra', i) || 0) + (S.tiles[i].kind === 'boss' && LINES.some(l => l.includes(i) && l.every(isMonster)) ? 1 : 0) + near(i).filter(isMonster).reduce((n, o) => n + (hook(o, 'lifeAura', i, o) || 0), 0) + monsters().reduce((n, o) => n + (hook(o, 'lifeBoost', o, i) || 0), 0);
-const mostOf = t => t.kind === 'boss' ? BOSS_CAP : CAP;   // the most fists a monster can have
+const mostOf = t => t.kind === 'boss' ? BOSS_CAP : (X[t.kind] && X[t.kind].cap) || CAP;   // the most fists a monster can have: its own cap if it has one
 function settle() {
   S.tiles.forEach((t, i) => { if (t && (t.kind === 'knife' || t.kind === 'fire') && aims(t.kind, i).length && !aims(t.kind, i).includes(t.dir)) aim(t, i); });   // a swap moved it: it points onto the board from where it stands
   for (const i of monsters()) {
@@ -1130,6 +1130,7 @@ const HEALTH_ARMOR = ['heal', 'food', 'armor', 'cloak'];   // small and big heal
 module.exports = h => {
   const {S, T, E} = h;
   const golds = () => [...Array(9).keys()].filter(j => S().tiles[j] && S().tiles[j].kind === 'gold');
+  const GOLD_CAP = 5, roomy = () => golds().filter(j => E.amountOf('gold') + (T(j).g || 0) < GOLD_CAP);   // a gold tile holds at most 5 gold
   return {
     saboteur: {
       name: 'Saboteur', body: {life: 2},
@@ -1139,14 +1140,14 @@ module.exports = h => {
       backfire: () => true,
     },
     hoarder: {
-      name: 'Hoarder', body: {life: 1},
-      text: 'Only with gold on the board. Every step or hit: +1 gold on a gold tile, +2 fists.',
+      name: 'Hoarder', body: {life: 1}, cap: 10,
+      text: 'Only with gold on the board. Every step or hit: +1 gold on a gold tile (at most 5 on a tile), +2 fists, up to 10.',
       note: 'Grows while gold lies on the board. Pick up the gold or kill it.',
       interacts: [{with: 'smuggler', short: 'grows', reason: 'makes Smuggler\'s board harder'}],
       only: () => golds().length > 0,
       tick: (c, i) => {
-        const g = golds(); if (!g.length) return;
-        const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1; E.emit('hoard', {at});   // seen at once, before its growth
+        if (!golds().length) return;
+        const g = roomy(); if (g.length) { const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1; E.emit('hoard', {at}); }   // seen at once, before its growth
         E.grow(i, 2);
       },
     },
@@ -1378,6 +1379,8 @@ function heroFists(S) {
   [...box.children].forEach((s, k) => { if (k < Math.max(S.life, hit)) { if (k >= S.life || k >= cap) s.classList.add('bonus'); else if (k >= hit) s.classList.add('weak'); } });   // held past the limit (eaten by Devourers): gold too
   return box;
 }
+// a monster's fists gained after it came (Hoarder's growth): gold
+function grown(cell, t) { cell.querySelectorAll('.pips.bottom > svg').forEach((s, k) => { if (k >= (t.birth ?? t.life)) s.classList.add('bonus'); }); }
 function tipFor(e, name, text) { e.onmousemove = ev => showTip(ev, name, text); e.onmouseleave = hideTip; }
 function showTip(ev, name, text) { const t = document.getElementById('tip'); t.innerHTML = ''; t.append(el('b', {textContent: name}), el('span', {textContent: text})); t.style.display = 'block'; t.style.left = Math.min(ev.clientX + 18, innerWidth - 300) + 'px'; t.style.top = (ev.clientY + 18) + 'px'; }
 function hideTip() { document.getElementById('tip').style.display = 'none'; }
@@ -1405,7 +1408,7 @@ function drawPreview(to) {
     const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life;
     if (!ch) continue;
     paint(cells[i], {...next, hero: S.hero, tiles: next.tiles.map((x, j) => j === i ? after : x)}, i);
-    if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('fist', after.life, dead || same ? Math.max(t.life, after.life) : after.life, 'bottom'));
+    if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('fist', after.life, dead || same ? Math.max(t.life, after.life) : after.life, 'bottom')), grown(cells[i], after);
     if (dead) { const s = icon('skull'); s.classList.add('pic'); cells[i].querySelector('.pic').replaceWith(s); }
     cells[i].classList.add('changed'); cells[i].classList.toggle('dead', dead); if (can.includes(i)) cells[i].classList.add('can');
   }
@@ -1424,7 +1427,7 @@ function paint(cell, S, i, flip) {
     c.append(slots('armor', S.armor, E.capOf('armor'), 'bottom2'), heroFists(S));
   } else if (t && t.m) {
     face(t.kind === 'boss' ? 'boss' : 'monster'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
-    c.append(pips('fist', t.life, 'bottom'));
+    c.append(pips('fist', t.life, 'bottom')); grown(c, t);
     if (t.kind === 'bloat') c.append(pips('rest', Math.max(0, 3 - t.f), 'bottom2'));
   } else if (t) {
     face(CATEGORY[t.kind] || 'rest'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');

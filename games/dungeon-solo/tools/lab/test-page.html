@@ -207,6 +207,8 @@ function heroFists(S) {
   [...box.children].forEach((s, k) => { if (k < Math.max(S.life, hit)) { if (k >= S.life || k >= cap) s.classList.add('bonus'); else if (k >= hit) s.classList.add('weak'); } });   // held past the limit (eaten by Devourers): gold too
   return box;
 }
+// a monster's fists gained after it came (Hoarder's growth): gold
+function grown(cell, t) { cell.querySelectorAll('.pips.bottom > svg').forEach((s, k) => { if (k >= (t.birth ?? t.life)) s.classList.add('bonus'); }); }
 function tipFor(e, name, text) { e.onmousemove = ev => showTip(ev, name, text); e.onmouseleave = hideTip; }
 function showTip(ev, name, text) { const t = document.getElementById('tip'); t.innerHTML = ''; t.append(el('b', {textContent: name}), el('span', {textContent: text})); t.style.display = 'block'; t.style.left = Math.min(ev.clientX + 18, innerWidth - 300) + 'px'; t.style.top = (ev.clientY + 18) + 'px'; }
 function hideTip() { document.getElementById('tip').style.display = 'none'; }
@@ -234,7 +236,7 @@ function drawPreview(to) {
     const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life;
     if (!ch) continue;
     paint(cells[i], {...next, hero: S.hero, tiles: next.tiles.map((x, j) => j === i ? after : x)}, i);
-    if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('fist', after.life, dead || same ? Math.max(t.life, after.life) : after.life, 'bottom'));
+    if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('fist', after.life, dead || same ? Math.max(t.life, after.life) : after.life, 'bottom')), grown(cells[i], after);
     if (dead) { const s = icon('skull'); s.classList.add('pic'); cells[i].querySelector('.pic').replaceWith(s); }
     cells[i].classList.add('changed'); cells[i].classList.toggle('dead', dead); if (can.includes(i)) cells[i].classList.add('can');
   }
@@ -253,7 +255,7 @@ function paint(cell, S, i, flip) {
     c.append(slots('armor', S.armor, E.capOf('armor'), 'bottom2'), heroFists(S));
   } else if (t && t.m) {
     face(t.kind === 'boss' ? 'boss' : 'monster'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
-    c.append(pips('fist', t.life, 'bottom'));
+    c.append(pips('fist', t.life, 'bottom')); grown(c, t);
     if (t.kind === 'bloat') c.append(pips('rest', Math.max(0, 3 - t.f), 'bottom2'));
   } else if (t) {
     face(CATEGORY[t.kind] || 'rest'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
