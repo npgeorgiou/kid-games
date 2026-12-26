@@ -131,7 +131,7 @@ scrollwork | Getai | whole | Getai Lesser General
 serpent | Getai | sign
 serpent star | Getai | sign
 shell | Getai | whole | Thrakioi Peltastai
-standard: draco | Getai, Pahlava, Saka Rauka, Sauromatae | sign
+standard: draco | Getai, Pahlava | sign
 stooping eagle | Getai | sign
 tendrils | Getai | whole | Komatai
 tree of life | Getai | whole | Agema Orditon
@@ -202,14 +202,6 @@ wings | Rome | whole | Cohortes Evocata
 wings and bolts | Rome | whole | Cohortes Reformata
 wings and stars | Rome | whole | Cohortes Praetoriana
 wreath | Rome | whole | Eqvites Hispanorvm (Hispanic Auxiliary Cavalry)
-bull head | Saba | whole | King's Elites
-ibex | Saba | sign
-rampant lion | Saba | sign | Lo'hamim Azzilim
-row of idols | Saba | sign | Lo'hamim Azzilim
-horse's head | Saka Rauka | sign
-lying stag | Saka Rauka | sign
-coiled serpent | Sauromatae | sign
-dragon | Sauromatae | sign
 amphora | hellenic | whole | Toxotai Kretikoi
 elephant with riders | hellenic | whole | Agema Hellenikon
 hippocamp | hellenic | whole | Agema Hellenikon
@@ -378,28 +370,19 @@ twisted torc | italic | sign | Cohortes Praetoriana
 wings and arrows | italic | whole | Cohortes Evocata
 wings and spear | italic | whole | Roman Early Centurion
 wings of the centurion | italic | whole | Roman Centurion
-griffin | steppe | whole | Scythian Nobles
-hide and teeth | steppe | whole | Scythian Axemen
-corner frame | arabian | whole | East Coast Levies
-ram head | arabian | sign | Giusim Aravim 'im Garzenim
 feather cross | african | whole | Garamantines Infantry
 slanted stripes | african | whole | Ethiopian Archers
 three rings | african | whole | Machimoi
-Dionysos on a leopard | indian | sign | Bactrian Kambojas
-archer with a star | indian | whole | Kambojas
-horse in a ring | indian | whole | Kambojas
-lace | indian | whole | Parasu Pattya Sreni
-lotus | indian | whole | Kambojas
-medusa | indian | whole | Taxilan Agema
-ring sign | indian | sign | Parasu Pattya Sreni
-sceptre | indian | whole | Parasu Pattya Sreni
-two lions | indian | whole | Parasu Pattya Sreni
-two sphinxes | indian | whole | Parasu Pattya Sreni
+Dionysos on a leopard | hellenic | sign | Bactrian Kambojas
+archer with a star | hellenic | whole | Kambojas
+horse in a ring | hellenic | whole | Kambojas
+medusa | hellenic | whole | Taxilan Agema
+two lions | hellenic | whole | Parasu Pattya Sreni
+two sphinxes | hellenic | whole | Parasu Pattya Sreni
 running hound | hellenic | sign
 Herakles with a club | hellenic | sign
 Bactrian camel | Baktria | sign
 flying dove | Epeiros | sign
-owl from the front | Saba | sign
 cobra | african | sign
 running wave band | hellenic | whole
 crescent band | Pahlava | whole
