@@ -10,10 +10,10 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 5. Then: vary the mesh per unit type (weapons, shield, helmet as separate objects bone-parented to the skeleton), export for the game.
 
 ## Weapons and armour from the mod
-`tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE, the mod's high-detail versions) and adds 391 accessories to the user's Blender file.
+`tools/accessories/` reads the 147 foot-unit models in `source/foot_unit_models.zip` directly (no IWTE, the mod's high-detail versions) and adds 370 accessories to the user's Blender file.
 1. Needed: the EB Data folder on the user's PC (`C:\Rome - Total War\EB\Data`): the models, `models_unit/TEXTURES`, `descr_model_battle.txt`, `export_descr_unit.txt`. Set `ACC_MODELS` (a `models_unit` folder with the 147 models, the 17 generals in `SPARE` of `lib.py`, which only give helmets, and TEXTURES; nothing else), `ACC_BLEND` (his file, without the accessories), `ACC_WORK` (a scratch folder); run `1_measure`, `2_worn`, `2b_fit`, `2c_pteryges`, `2d_armour`, `3_held`, `4_helmets`, `5_build`, `6_finish` with Python + bpy, numpy, opencv, shapely, mapbox_earcut, scipy. The new file is `units.blend` in the scratch folder. The user wants the whole file, no script to run in Blender.
 2. One model serves several units, and the paint decides what each shows: see-through paint hides a piece or shapes it. `paint.py` cuts every piece to its painted outline, names it after the units that really show it, and drops pieces no unit shows.
-3. `shape.py` compares surfaces: near-equal pieces are one object with all their units. Every distinct shield shape is kept; of weapons only the most distinct per culture (`LIMIT` in `3_held.py`).
+3. `shape.py` compares surfaces: near-equal pieces are one object with all their units. Every distinct shield shape is kept; of weapons only the most distinct per culture (`LIMIT` in `3_held.py`), except javelins: every distinct javelin is kept. Javelins are cut off the shields that held them; such a shield lists javelinman first, then spearman, axeman and swordsman.
 4. Weapons and shields are lined up one by one with his own object of the same kind. New weapons and helmets are 10% bigger.
 5. Helmets are cut off the heads: `helmet_edges.py` holds each helmet's edge, traced on the unrolled head; hair, face and neck go. Each is then fitted around the user's head.
 6. Pteryges and cuirasses are only painted in the mod. `2c_pteryges.py` turns the 12 painted designs into closed rings of strips; `2d_armour.py` models 10 chest armours on the base body after the paint.
@@ -22,13 +22,21 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - The user does not want: facial hair, belts, cloaks, greaves, skirts, cavalry, slingers.
 
 ## Symbols
-`source/symbols/`: 380 one-colour symbols, drawn by hand after the mod's shields, banners, armour, body paint and field standards; one folder per faction and per culture (SVG), `symbols of the factions.png` and `symbols of the cultures.png` show them all, `symbols.json` is for the unit maker. A "whole" one covers a shield, a "sign" sits in its middle.
+`source/symbols/`: 396 one-colour symbols, drawn by hand after the mod's shields, banners, armour, body paint and field standards; one folder per faction and per culture (SVG), `symbols of the factions.png` and `symbols of the cultures.png` show them all, `symbols.json` is for the unit maker. A "whole" one covers a shield, a "sign" sits in its middle.
 - `tools/symbols/drawings.py` holds the drawings, made with the shapes of `pen.py`; `creatures.py` holds the animals, birds and people, `figures.json` their bodies, which `trace_figures.py` makes from reference drawings of the real creatures and from pictures of real ancient art in `references/` (the script says where they come from and how to add one); `trace_photo.py` cuts a finished vector found online (`references/sources/`) into such a picture, nothing changed; `symbols.txt` says where each belongs and which EB units carry it; `draw_symbols.py <folder>` writes the files. To change or add one: edit the drawing and its line, run it, then export and build the unit maker.
 - Style: a clean solid silhouette with a few thin incised lines (eye, shoulder, ribs, mane, feathers), in the manner of the culture's own art: black-figure for Hellenes, spirals for Celts and Steppe, and so on. Creatures have the build of the real animal, not that of the mod's picture; the Roman eagle stands to the front with its wings stretched up, as on Roman reliefs. An original that shows nothing clear is replaced by an attested image of the same people.
 - Renaming a symbol: also add its old name to `unit_maker/renamed.json`.
 - A symbol belongs to a faction if a unit of the faction's own culture carries it, otherwise to that unit's culture. Where the user has moved or deleted symbols, his saved `units.json` ("moved") says so: write it into `symbols.txt` when he sends it.
 - `tools/symbols/motifs.py` holds the researched ones: for every faction and culture 5 main symbols, 5 borders (rings for the shield's edge) and 5 small decorations, each with where it is attested; `draw_symbols.py` writes them to `motifs.json`.
 - `tools/eb_symbols.py` rips the mod's own pictures (the originals to draw after) into a scratch folder.
+- Rules for the researched symbols:
+  - Main symbol, small decoration and border are separate pieces that the game will combine on the fly into shield textures; never put one inside another (no lyre under the horse of the staters while the lyre is also its own symbol, no wheel under a horse, no stars around the Dioskouroi, no wreath around a club).
+  - No main symbol in two factions or cultures (the Getai and Swêboz wolf were the same drawing).
+  - Style: as the people's own art. Greeks and Easterners as on coins: flat, profile, incised lines, like the owl of Athens picture in `tools/symbols/references/photos/` (never open-winged, never filled perspective). Celts, Germans, Getai, Thracians, Lusitanians, Steppe: abstract and crude, but full of their pattern, as the Celtic boar picture. Never stock silhouettes from the internet (the QGIS animals read as stock pictures: camel, wolf, eagles, raven, stag).
+  - Decorations: not solid blobs (palmette, lotus, ivy leaf); no tiny details that vanish at decoration size; far fewer palmettes and rosettes, more native things.
+  - Borders: meander only for Greeks; Arverni and Germanic borders from their own art;
+  - No shields as patterns on shields (Celtic oval shield, Battersea shield, caetra, Boeotian shield, ancile).
+  - The Ptolemies were Greek: their symbol is the eagle of Zeus; no Egyptian things (uraeus, scarab, ankh, lotus flower, winged sun, papyrus umbel).
 
 ## Unit maker
 `../unit_maker.html`: choose a type, a faction and the objects allowed in each slot; ten animated soldiers get them at random. Units are kept in the browser and saved to `units.json` with Save file.
@@ -91,11 +99,10 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-The unit maker works with the user's 19 attached objects and the 391 new ones, painted shields and 380 symbols; the creatures and dragons among them are redrawn after the real animals. Boars, lions, hounds, leopard, Herakles, winged god, two riders, stooping eagle, Arethusa and the Germanic beasts are redone; Persian-style animals have no shoulder and haunch marks. Every faction and culture has 15 researched symbols, borders and decorations in red rows of the Symbols view; the star marks the faction symbol. He is making units and sorting symbols.
+The unit maker works with the user's 19 attached objects and the 370 new ones (12 javelins taken off the javelinmen's shields, 52 shields), painted shields and 396 symbols. Every faction and culture has 15 researched symbols, borders and decorations again, redone after the rules: found finished vectors where they exist (`references/sources/`), designed from research where not. Javelinmen carry three of their own javelins behind the shield. The new Blender file is on his Desktop as `units_new.blend`; his `units.blend` is untouched. He is making units and sorting symbols.
 
 ## Open
-- The researched symbols are half redone and `draw_symbols.py` stops until every faction and culture has 15 again (5 main, 5 borders, 5 decorations, in that order in `motifs.py` TABLE). Taken out so far: plough, wreath around the club, uraeus, scarab, ankh, lotus flower, winged sun, papyrus, lotus-and-bud and cobra friezes, lyre under the horse, Boeotian shield, caetra, ancile, Battersea shield, pelta, oval shield (now the Celtic triskelion), meander outside the Greeks (Pontos, Swêboz, Rome, germanic, italic). Missing now: Koinon Hellenon 1 main; Ptolemaioi 3 main (one the eagle of Zeus), 1 border, 3 decorations; Lusotannan, Pritanoi, thracian 1 main each; Pontos, Swêboz, Rome, germanic, italic 1 border each.
-- Done with whole found vectors (`references/sources/`): the Hellenic trireme, Makedonia's prow, the Panathenaic amphora, Rome's head of Janus.
+- His review of the redone researched symbols, the 16 new mod shield designs and the javelins; `units_new.blend` replaces `units.blend` once he accepts it.
 - His example pictures (Gaeroas shield, coins of Pyrrhos, Sikyon, the Achaean League, an elephant coin, the Celtic bronze boar, the Artaxiad eagle, the owl of Athens) are in `tools/symbols/references/photos/`.
 - The mod's files the scripts need (`descr_model_battle.txt`, `export_descr_unit.txt`, models_unit with TEXTURES, loading_screen/symbols, banners, MODELS/TEXTURES) are packed on his Desktop as `claude temp/ebdata.tar.zst`; stage it and unpack with Python `zstandard`. His current Blender file is `Desktop/units.blend`. Both folders are reachable through the desktop app once he grants access.
 - Which symbols stay with which faction: the user sorts them in the Symbols view; when he sends his `units.json`, write its "moved" list into `tools/symbols/symbols.txt`.
@@ -107,42 +114,4 @@ The unit maker works with the user's 19 attached objects and the 391 new ones, p
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
-- Researched symbols: for every main symbol, border and decoration below, take a finished vector of it from a stock site (Shutterstock and others), cut out of its picture if needed but unchanged, into `tools/symbols/references/sources/`, and use it with an `R:` line; only when none exists, design it yourself from researched historical knowledge and reference pictures of the original.
-- Replace the owl of Athens: it was changed (coin parts erased); take a finished vector or design it.
-- Researched symbols, general rules:
-  - Main symbol, small decoration and border are separate pieces that the game will combine on the fly into shield textures; never put one inside another (no lyre under the horse of the staters while the lyre is also its own symbol, no wheel under a horse, no stars around the Dioskouroi, no wreath around a club). Check every symbol for this.
-  - No main symbol in two factions or cultures (the Getai and Swêboz wolf were the same drawing).
-  - Style: as the people's own art. Greeks and Easterners as on coins: flat, profile, incised lines, like the owl of Athens picture in `tools/symbols/references/photos/` (never open-winged, never filled perspective). Celts, Germans, Getai, Thracians, Lusitanians, Steppe: abstract and crude, but full of their pattern, as the Celtic boar picture. Never stock silhouettes from the internet (the QGIS animals read as stock pictures: camel, wolf, eagles, raven, stag).
-  - Decorations: not solid blobs (palmette, lotus, ivy leaf); no tiny details that vanish at decoration size; far fewer palmettes and rosettes, more native things.
-  - Borders: meander only for Greeks; Arverni and Germanic borders from their own art; borders and decorations everywhere were done lazily: redo them with real research.
-  - No shields as patterns on shields (Celtic oval shield, Battersea shield, caetra, Boeotian shield, ancile).
-  - The Ptolemies were Greek: their symbol is the eagle of Zeus; no Egyptian things (uraeus, scarab, ankh, lotus flower, winged sun, papyrus umbel).
-  - The two heads (laureate head of the Arverni, head with a torc of the Aedui) are of an African man: replace with Celtic heads.
-- Researched symbols to redo, by section (photos of his examples are in `tools/symbols/references/photos/`):
-  - Epeiros: oak of Dodona replace; acorn better; dove like an ancient coin (Sikyon dove photo), not in perspective, not solid.
-  - Koinon Hellenon: replace the Corinthian helmet; a main symbol in place of the Boeotian shield; ivy leaf.
-  - Arche Seleukeia: horned horse head: horn joined to the head, with grooves; elephant head needs tusks (elephant coin photo); humped bull hump is a half ball above the neck; laurel band becomes a band of elephants; palmette; the existing lion's head symbol is horrid; the existing winged god looks gothic, make it Greek.
-  - Ptolemaioi: double cornucopia better; crown of Isis better; its main symbols are bad: new ones, among them the eagle of Zeus; new Greek decorations and a border in place of the Egyptian ones.
-  - Arverni: laureate head (African); carnyx disconnected and wrong; comma leaf weird; patterns more native.
-  - Pritanoi: horse of Uffington is a set of lines; a main symbol in place of the Battersea shield; trumpet comma like comma leaf: replace.
-  - Getai: eye helmet; trumpet scroll band; eagle with a fish, stag and wolf: abstract and crude Getic art.
-  - Pontos: grazing stag deformed; bow case replace; aegis simpler; harpe completely wrong; ivy leaf and bunch of grapes.
-  - Hayasdan: winged sun disc and sacred tree; Artaxiad eagle: copy his gold eagle picture (photo).
-  - Swêboz: war canoe rowers in the wrong place; sun horse and wagon better after the real finds; wolf same as Getai; crude art; native patterns.
-  - Lusotannan: falcata.
-  - Carthage: head of Tanit: a pretty woman, slim neck (looked like a thyroid); caduceus better from references; lotus flower less solid.
-  - Rome: she-wolf in Roman style, not a picture from the internet; fasces better.
-  - Aedui: head with a torc (African); horse and wheel combines main and decoration; three-horned bull: horn place, more abstract; ram-headed serpent; stag of Cernunnos more abstract with bigger antlers; small torc.
-  - Baktria: Zeus looks like a girl; elephant and humped bull as above; Bactrian camel is from the internet; lotus; Herakles' face (existing symbol).
-  - Pahlava: seated archer; Parthian eagle not Parthian style; tiara replace; bow case replace.
-  - Saba: owl of the Sabaean coins and bolt of Almaqah.
-  - hellenic: kithara, caduceus of Hermes, Herakles knot, kantharos; owls as the owl of Athens.
-  - celtic: raven, boar carnyx, stag; comma leaf, small torc.
-  - thracian: rhomphaia, rhyton, Phrygian helmet; a main symbol in place of the pelta.
-  - eastern: winged disc, double-bull capital, fire altar, lion of Persepolis, ibex; twelve-petal rosette.
-  - germanic: all five main symbols (sacred white horse, sacred oak, boar of the Aestii, wagon of Nerthus, northern wolf); no meander.
-  - He stopped reviewing at the Germans: iberian, carthaginian, italic, steppe, arabian, african, indian, Saka Rauka and Sauromatae need the same rules applied.
-- Draw the mod's shield designs that no symbol has yet (found by `tools/eb_symbols.py` and symbols.txt): half-and-half with curls (Gaeroas of the Aedui, Batacorii), curls on dark (Lugoae), rings and rosette (Hypaspistai of the Seleukids and Epeiros), two eye-shapes (Baktrioi Agema), wheel sign (Hoplitai Indohellenikoi), two horse heads (Lusitanian Carthaginian Officer), ring of dots and meander rim (Aichmetai Leukanoi), griffin on an oval (Iphikratous Hoplitai, Hoplitai Indohellenikoi), hero and sea monster (Thorakitai Hoplitai), sea serpent (Agema Hellenikon), rampant lion (Lohamim Azzilim), flying eagle (Samnitici Milites), moons and bolts (Parthohellenikoi Thureophoroi), hide pattern and toothed rim (Scythian Axemen), red frames on blue (Hastati Samnitici), spread eagle (Pedites Extraordinarii), Medusa (Triarii), whole bull (Kings Elites), elephant with riders (Agema Hellenikon of the Saka), ram head (Giusim Aravim), stripes (Kirslininkas); first check each against the existing symbols of its faction.
-- Javelins: take the javelins out of the mod's javelinmen models as weapons of the javelinman type; split javelin and shield where one object holds both, the shield then usable by spearmen, axemen and swordsmen of its factions; deduplicate shields.
-- Javelinmen carry three of their own javelin behind the shield, pointing up, spread as now, added by the unit maker, not in the Blender file.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.
