@@ -5,14 +5,8 @@
 "Aanatim Leebim": [
 "Carthage"
 ],
-"Abbir Ezra'him": [
-"Saba"
-],
 "Accensi": [
 "Rome"
-],
-"Aeldary Aembaltae": [
-"Sauromatae"
 ],
 "African Bush Elephants": [],
 "African Forest Elephants": [],
@@ -54,17 +48,10 @@
 "Antesignani": [
 "Rome"
 ],
-"Aorsi Nobles": [
-"Sauromatae",
-"Saka Rauka"
-],
 "Appea Gaedotos": [
 "Aedui",
 "Arverni",
 "Pritanoi"
-],
-"Arab Slingers": [
-"Saba"
 ],
 "Argyraspidai": [
 "Makedonia",
@@ -73,7 +60,6 @@
 "Arjos": [
 "Arverni"
 ],
-"Armored Indian Elephants": [],
 "Artish Pada": [
 "Hayasdan",
 "Pahlava",
@@ -85,13 +71,6 @@
 "Asturian Axemen": [
 "Lusotannan"
 ],
-"Aursa Baexdzhyntae (Aorsi Riders)": [
-"Sauromatae",
-"Saka Rauka"
-],
-"Ayrudzi Netadzik": [
-"Sauromatae"
-],
 "Azad Asavaran": [
 "Pahlava"
 ],
@@ -99,7 +78,6 @@
 "Pahlava",
 "Hayasdan"
 ],
-"Bactrian Kambojas": [],
 "Bagaudas": [
 "Aedui",
 "Arverni"
@@ -134,9 +112,6 @@
 "Aedui",
 "Arverni"
 ],
-"Bnei Shevet Aravim": [
-"Saba"
-],
 "Boii Swordsmen": [
 "Pritanoi",
 "Aedui",
@@ -155,7 +130,6 @@
 "Bruttian Infantry": [
 "Rome"
 ],
-"Bydirag Baexdzhyntae (Steppe Riders)": [],
 "Caetranann": [
 "Lusotannan"
 ],
@@ -251,18 +225,6 @@
 "Pritanoi",
 "Arverni"
 ],
-"Daha Baexdzhyntae (Daha Riders)": [
-"Saka Rauka",
-"Sauromatae"
-],
-"Daha Rog Baexdzhyn Aefsad (Daha Tazig)": [
-"Sauromatae",
-"Saka Rauka"
-],
-"Daha Uazdaettae": [
-"Saka Rauka",
-"Sauromatae"
-],
 "Deaisbard": [
 "Pritanoi",
 "Aedui",
@@ -276,9 +238,6 @@
 ],
 "Dorkim Aloopim": [
 "Carthage"
-],
-"Dorkim Ezra'him": [
-"Saba"
 ],
 "Dorkim Kdosim": [
 "Carthage"
@@ -327,15 +286,6 @@
 ],
 "Early Roman Centurion": [],
 "Early Roman Standard Bearer": [],
-"Early Saka Nobles": [
-"Saka Rauka"
-],
-"Early Yuezhi Nobles": [
-"Saka Rauka"
-],
-"East Coast Levies": [
-"Saba"
-],
 "Eastern Auxilia": [
 "Rome"
 ],
@@ -397,9 +347,6 @@
 ],
 "Ethiopian Archers": [],
 "Ethiopian Cavalry": [],
-"Ethiopian Spearmen": [
-"Saba"
-],
 "Ethiopian Swordsmen": [],
 "Ezrahim Parasim Ponnim": [
 "Carthage"
@@ -462,12 +409,6 @@
 ],
 "Getikoi Stratiotai": [
 "Getai"
-],
-"Giusim Aravim 'im Garzenim": [
-"Saba"
-],
-"Giusim Aravim Tsfonim": [
-"Saba"
 ],
 "Goidilic Daernaght": [
 "Pritanoi",
@@ -658,9 +599,6 @@
 "Arverni",
 "Pritanoi"
 ],
-"Indian Elephants": [],
-"Indian Longbowmen": [],
-"Indian Spearmen": [],
 "Indogreek Nobles Hoplites": [
 "Baktria"
 ],
@@ -679,7 +617,6 @@
 "Jugunthiz": [
 "Swêboz"
 ],
-"Kambojas": [],
 "Karas Viras": [
 "Swêboz"
 ],
@@ -721,9 +658,6 @@
 "Koinon Hellenon",
 "Ptolemaioi",
 "Arche Seleukeia"
-],
-"King's Elites": [
-"Saba"
 ],
 "Kirslininkas": [
 "Swêboz"
@@ -802,9 +736,6 @@
 "Aedui",
 "Arverni",
 "Pritanoi"
-],
-"Lo'hamim Azzilim": [
-"Saba"
 ],
 "Lonchophoroi Hippeis": [
 "Makedonia",
@@ -1011,10 +942,6 @@
 "Pahlava",
 "Hayasdan"
 ],
-"Parashim Aravim Meguiasim": [
-"Saba"
-],
-"Parasu Pattya Sreni": [],
 "Parthohellenikoi Thureophoroi": [],
 "Pedites Extraordinarii": [
 "Rome"
@@ -1087,17 +1014,6 @@
 "Ptolemaioi",
 "Baktria"
 ],
-"Ragon Sauromatae Uaezdaettae": [
-"Sauromatae"
-],
-"Rauxsa-alanna Baexdzhyntae (Roxolani Riders)": [
-"Sauromatae",
-"Saka Rauka"
-],
-"Rauxsa-alanna Uaezdaettae (Roxolani Nobles)": [
-"Sauromatae",
-"Saka Rauka"
-],
 "Red Sea Hoplites": [
 "Ptolemaioi",
 "Arche Seleukeia",
@@ -1138,55 +1054,11 @@
 "Rycalawre": [
 "Pritanoi"
 ],
-"Sabean Archers": [
-"Saba"
-],
 "Sahigan Pahr": [
 "Pahlava"
 ],
-"Saka Armored Nobles": [
-"Saka Rauka"
-],
-"Saka Cataphracts": [
-"Saka Rauka"
-],
-"Saka Early Bodyguard": [
-"Saka Rauka"
-],
-"Saka Foot Archers": [
-"Saka Rauka"
-],
-"Saka Horse Archer": [
-"Saka Rauka",
-"Sauromatae"
-],
-"Saka Lancers": [
-"Saka Rauka",
-"Sauromatae"
-],
-"Saka Late Cataphract": [
-"Saka Rauka"
-],
-"Saka Riders": [
-"Saka Rauka"
-],
-"Saka Spearmen": [
-"Saka Rauka"
-],
 "Samnitici Milites (Samnite Heavy Infantry)": [
 "Rome"
-],
-"Sarmatian Foot Archers": [
-"Sauromatae",
-"Saka Rauka"
-],
-"Saurmatae Arc Aexsaeg": [
-"Sauromatae",
-"Saka Rauka"
-],
-"Sauromatae Fat Aexsdzhytae": [
-"Sauromatae",
-"Saka Rauka"
 ],
 "Scortamareva": [
 "Lusotannan"
@@ -1194,13 +1066,6 @@
 "Scythed Chariots": [
 "Arche Seleukeia",
 "Pontos"
-],
-"Scythian Axemen": [
-"Saka Rauka",
-"Sauromatae"
-],
-"Scythian Nobles": [
-"Sauromatae"
 ],
 "Shuban Fradakshana": [
 "Pontos",
@@ -1214,17 +1079,6 @@
 ],
 "Skaduganganz": [
 "Swêboz"
-],
-"Skuda Baexdzhyntae (Scythian Riders)": [
-"Saka Rauka",
-"Sauromatae"
-],
-"Skuda Fat Aexsdzhytae (Scythian Horse-Archers)": [
-"Sauromatae",
-"Saka Rauka"
-],
-"Skuda Fistaeg Fat Aexsdzhytae": [
-"Sauromatae"
 ],
 "Skutjanz": [
 "Swêboz"
@@ -1267,14 +1121,6 @@
 "Ptolemaioi",
 "Baktria"
 ],
-"Steppe General": [
-"Sauromatae",
-"Saka Rauka"
-],
-"Subeshi Fistaegfataexsdzhytae": [
-"Sauromatae",
-"Saka Rauka"
-],
 "Syracuse Hoplite": [
 "Makedonia",
 "Epeiros",
@@ -1301,7 +1147,6 @@
 "Taxeis Triballoi": [
 "Getai"
 ],
-"Taxilan Agema": [],
 "Teceitos": [
 "Pritanoi",
 "Aedui",
@@ -1413,23 +1258,11 @@
 "Vigiles": [
 "Rome"
 ],
-"Voinu Spearmen": [
-"Sauromatae",
-"Saka Rauka"
-],
 "Wargoz": [
 "Swêboz"
 ],
 "Western Auxilia": [
 "Rome"
-],
-"Yancai Uaezdaettae (Alan Nobles)": [
-"Sauromatae",
-"Saka Rauka"
-],
-"Yuezhi Horse Archer": [
-"Sauromatae",
-"Saka Rauka"
 ],
 "Zradha Pahlavans": [
 "Pahlava"

@@ -81,8 +81,8 @@ body.library #stage,body.library #right,body.library .units{display:none!importa
 // ---------------- SECTION: DATA -- bones, objects, clips
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), T = THREE;
 const FACTIONS = {'Makedonia':'hellenic','Epeiros':'hellenic','Koinon Hellenon':'hellenic','Arche Seleukeia':'hellenic','Ptolemaioi':'hellenic','Arverni':'celtic','Pritanoi':'celtic','Getai':'thracian','Pontos':'eastern','Hayasdan':'eastern','Swêboz':'germanic','Lusotannan':'iberian','Carthage':'carthaginian','Rome':'italic'};
-const OTHERS = {'Aedui':'celtic','Baktria':'hellenic','Pahlava':'eastern','Saba':'arabian','Saka Rauka':'steppe','Sauromatae':'steppe'};      // factions of the mod that the game leaves out
-const CULTURES = ['hellenic','celtic','thracian','eastern','germanic','iberian','carthaginian','italic','steppe','arabian','african','indian'];
+const OTHERS = {'Aedui':'celtic','Baktria':'hellenic','Pahlava':'eastern'};      // factions of the mod that the game leaves out
+const CULTURES = ['hellenic','celtic','thracian','eastern','germanic','iberian','carthaginian','italic','african'];
 // shield and symbol colour until the user picks his own: those of the faction's banner in the mod
 const BANNERS = {'Makedonia':['#1c1a1f','#d9d4c5'],'Epeiros':['#50935a','#142118'],'Koinon Hellenon':['#d39a3a','#251d12'],'Arche Seleukeia':['#a9abad','#26282a'],'Ptolemaioi':['#dcc48c','#1f1d24'],'Arverni':['#7f8048','#3a1822'],'Pritanoi':['#3d5488','#b4cbe0'],'Getai':['#8a5f38','#17120d'],'Pontos':['#4b2f7a','#9fd0b0'],'Hayasdan':['#2c5a35','#9db8e0'],'Swêboz':['#6b1a22','#cbbfb0'],'Lusotannan':['#b98549','#5e2a12'],'Carthage':['#e2e0dc','#23301f'],'Rome':['#a5170f','#e0b820'],'':['#a39778','#3b2c14']};
 const SLOTS = {weapon:'Weapon',shield:'Shield',symbol:'Symbol',helmet:'Helmet',shoulders:'Shoulders',neck:'Neck',chest:'Chest',pteryges:'Pteryges',belt:'Belt',scabbard:'Scabbard',quiver:'Quiver'};

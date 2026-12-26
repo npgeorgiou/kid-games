@@ -5,7 +5,8 @@ from mathutils import Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 bpy.ops.wm.open_mainfile(filepath=os.environ['ACC_BLEND'],use_scripts=False)
 print(bpy.app.version_string,bpy.data.version)
-from lib import FS;from units import cultures,FACTION;from shape import stick
+from lib import FS;from units import cultures,FACTION,CULTURES;from shape import stick
+import re
 import bmesh
 for ob in bpy.data.objects:                                                       # his shields lose their spare javelins too: the unit maker puts the soldier's own behind the shield
     if ob.type=='MESH' and 'shield' in ob.name.lower():
@@ -20,8 +21,19 @@ for ob in bpy.data.objects:                                                     
         bm.free()
 FLIP=True
 O=[o for f in('worn_fit','held','heads','pteryges','armour') for o in pickle.load(open(os.environ['ACC_WORK']+'/'+f+'.pkl','rb'))]
+GAME={f.replace('ê','e') for f in FACTION}|{'rebels'}
+def in_game(o):
+    """Only the game's peoples: units without one of its cultures go, a standard keeps only the game's factions; a piece with nothing left goes."""
+    o['units']=[u for u in o['units'] if set(cultures([u]))&set(CULTURES)]
+    m=re.fullmatch(r'(.*) \((.*)\)',o.get('what',''))
+    if m:
+        of=[f for f in m[2].split(' and ') if f.replace('ê','e') in GAME]
+        if not of: return False
+        o['what']=f"{m[1]} ({' and '.join(of)})"
+    o['cult']=[c for f,c in FACTION.items() if f.replace('ê','e') in o.get('what','').replace('ê','e')] or [c for c in cultures(o['units']) if c in CULTURES]     # a standard names its faction
+    return bool(o['units'] and o['cult'])
+O=[o for o in O if in_game(o)]
 for o in O:
-    o['cult']=[c for f,c in FACTION.items() if f.replace('ê','e') in o.get('what','').replace('ê','e')] or cultures(o['units'])     # a standard names its faction
     if o.get('kind')=='swordC': o['cat']='curved sword'
 arm=bpy.data.objects['Armature'];base=bpy.data.collections['base unit']
 before={o.name:(o.parent_bone,[tuple(r) for r in o.matrix_basis]) for o in bpy.data.objects}

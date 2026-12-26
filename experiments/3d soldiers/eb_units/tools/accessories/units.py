@@ -3,13 +3,15 @@ Run alone, it writes to ../../unit_maker/unit_factions.json the factions each un
 (the mod lets every faction own most units, to hire them where it holds land).
 
 1. Culture: the group in the unit's name in export_descr_unit.txt; OTHER lists the units whose group is only the mod's filing, after the mod's own descriptions.
+   The game's cultures are CULTURES: the steppe, Arabian and Indian peoples of the mod stay named here, so pieces are chosen as from the whole mod,
+   and 5_build leaves them out (a unit with none of the game's cultures is not in the game).
 2. Type: the unit's skeletons in descr_model_battle.txt (first and second weapon) say how it fights; for one-handed swings the weapon class tells swords from axes and clubs.
 3. Factions: the game's factions among the unit's owners (`ownership`), an officer's those of the units he leads; rebels and mercenaries are none.
 """
 import collections, functools, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paint import E, OFFICER, strip
-CULTURES = ['hellenic', 'celtic', 'thracian', 'eastern', 'germanic', 'iberian', 'carthaginian', 'italic', 'steppe', 'arabian', 'african', 'indian']
+CULTURES = ['hellenic', 'celtic', 'thracian', 'eastern', 'germanic', 'iberian', 'carthaginian', 'italic', 'african']
 GROUP = dict(greek='hellenic', hellenistic='hellenic', hellenic='hellenic', celtic='celtic', belgae='celtic', galatian='celtic', goidilic='celtic', dacian='thracian', illyrian='thracian', eastern='eastern', germanic='germanic',
              iberian='iberian', carthaginian='carthaginian', roman='italic', samnite='italic', italic='italic', steppe='steppe', arabian='arabian', african='african', indian='indian')
 OTHER = {
@@ -19,13 +21,13 @@ OTHER = {
     'hellenic eastern': 'Pantodapoi', 'thracian celtic': 'Galathraikes|Regional Galathraikes', 'carthaginian iberian': 'Dorkei Hatkafa', 'italic carthaginian': 'Nuraghi',
     'celtic hellenic': 'Keltohellenikoi|Mistophoroi Kelto', 'germanic thracian': 'Druhtiz Bastarnisku', 'african carthaginian': 'Maures', 'carthaginian iberian ': 'Carthaginian and Lusitanian', 'thracian eastern steppe': 'Draco Bearer'}
 FACTION = {'Makedonia': 'hellenic', 'Epeiros': 'hellenic', 'Koinon Hellenon': 'hellenic', 'Arche Seleukeia': 'hellenic', 'Ptolemaioi': 'hellenic', 'Baktria': 'hellenic', 'Arverni': 'celtic', 'Aedui': 'celtic', 'Pritanoi': 'celtic',
-           'Getai': 'thracian', 'Pontos': 'eastern', 'Hayasdan': 'eastern', 'Pahlava': 'eastern', 'Swêboz': 'germanic', 'Lusotannan': 'iberian', 'Carthage': 'carthaginian', 'Rome': 'italic', 'Saba': 'arabian', 'Saka Rauka': 'steppe', 'Sauromatae': 'steppe'}
+           'Getai': 'thracian', 'Pontos': 'eastern', 'Hayasdan': 'eastern', 'Pahlava': 'eastern', 'Swêboz': 'germanic', 'Lusotannan': 'iberian', 'Carthage': 'carthaginian', 'Rome': 'italic'}
 OFFICERS = dict(roman='italic', hellenic='hellenic', greek='hellenic', celtic='celtic', germanic='germanic', sweboz='germanic', getai='thracian', eastern='eastern', pontos='eastern', hayasdan='eastern', lusitanian='iberian', saba='arabian', steppe='steppe',
                 saka='steppe', sarmatian='steppe', parthian='eastern', carthage='carthaginian', rebel='hellenic')
 # the mod's faction names in export_descr_unit.txt -> the factions as the game and the unit maker name them
 OWNER = dict(macedon='Makedonia', thrace='Epeiros', greek_cities='Koinon Hellenon', romans_julii='Arche Seleukeia', numidia='Ptolemaioi', romans_brutii='Baktria',
-             scythia='Arverni', gauls='Aedui', britons='Pritanoi', germans='Swêboz', dacia='Getai', spain='Lusotannan', egypt='Carthage', saba='Saba', seleucid='Rome',
-             carthage='Pontos', romans_scipii='Hayasdan', parthia='Pahlava', pontus='Saka Rauka', armenia='Sauromatae')
+             scythia='Arverni', gauls='Aedui', britons='Pritanoi', germans='Swêboz', dacia='Getai', spain='Lusotannan', egypt='Carthage', seleucid='Rome',
+             carthage='Pontos', romans_scipii='Hayasdan', parthia='Pahlava')
 clean = lambda n: re.sub(r'\s+', ' ', re.sub(r'[^\x20-\x7e\xa0-\xff]', '', n)).strip()
 def soldier_type(skeleton, weapon):
     s = re.sub('_(fast|semi|slow|big|verybig)', '', skeleton)
@@ -70,4 +72,4 @@ def cultures(names):
 if __name__ == '__main__':
     import json
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'unit_maker', 'unit_factions.json')
-    json.dump({n: [f for f in u['factions'] if FACTION[f] in u['cultures']] for n, u in sorted(units().items())}, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    json.dump({n: [f for f in u['factions'] if FACTION[f] in u['cultures']] for n, u in sorted(units().items()) if not cultures([n]) or set(cultures([n])) & set(CULTURES)}, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
