@@ -122,7 +122,8 @@ def dioskouros():
     spear = Z('26,-52 26,50', 1.7) + S('26,-64* 29,-56 26,-50* 23,-56'); g = over(spear, g - R(23, 0, 40, 12), .9) + C(26, 4, 2.6); return g
 def herakles():
     """Herakles as a god, as on the coins of Baktria: standing nude, the club resting on the ground in one hand, the lion skin over the other arm."""
-    body = F('nude') - E(0, -44, 8, 9); head = plain(F('nude') & E(0, -44, 8, 9), .4) - X(lens(2.2, -45, 1.2, .6)) - L('0,-44 0,-41.4', .7) - L('-1.6,-39.6 1.6,-39.6', .7) - L('-5.4,-47.6 0,-49.4 5.4,-47.6', .9)
+    body = F('nude') - R(-14, -60, 14, -36) - poly('-14,-36 -3,-36 -9,-33 -14,-33'); hair = U(*[C(4.6 * math.sin(math.radians(a)), -45 - 6.4 * math.cos(math.radians(a)), 1.7) for a in range(-100, 101, 25)])
+    head = E(0, -44, 5.4, 7) + R(-2.8, -39, 2.8, -34.5) + hair - X(lens(2.2, -45, 1.2, .6)) - L('0,-45 -.4,-41.6 .6,-41.2', .7) - L('-1.6,-39.4 1.6,-39.4', .7) - L('-4,-48.4 0,-49.6 4,-48.4', .8)
     club = L('-29,-2 -30,12 -31.6,28 -33,44', 3, 7) + U(*[C(x, y, 1.5) for x, y in ((-31, 10), (-27.4, 20), (-33.6, 26), (-29, 34), (-35.4, 40))]) + E(-33, 45, 4, 3)
     skin = S('24,4* 31,1 34.6,10 36,22 35,34 32.6,38* 31,32 29,38* 26.4,32 24.6,38* 23.4,30 23,16') + S('29,-2* 33,-4 36,0 34.6,4 30,4') + C(33.4, -4, 1.4)
     return over(club, over(skin, body + head, .9), .9)
