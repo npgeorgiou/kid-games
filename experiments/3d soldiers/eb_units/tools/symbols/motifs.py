@@ -7,7 +7,7 @@
 import math
 import numpy as np
 from pen import *
-from creatures import F, fit, over, plain, vase, eyehole, lens, scales, lion, leopard, boar, horseman, pegasus, staggrazing, seated, helmetside, arethusa, eaglehead, rider, scaly
+from creatures import F, fit, over, plain, eyehole, lens, scales, lion, leopard, boar, horseman, pegasus, staggrazing, seated, helmetside, arethusa, eaglehead, rider, scaly
 import drawings
 from drawings import laurels, palm, wavering2, braidring, wheel, snake, ear, _torc
 D = drawings.d
@@ -107,9 +107,6 @@ def fulmen():
     """The thunderbolt of the coins of Pyrrhos and the Epirote League: a grip, on each side three flames and two zigzag bolts."""
     half = poly('7,-3.6 48,0 7,3.6') + Y(S('7,-3* 18,-10 32,-13 44,-18* 30,-7 18,-4') + Z('12,-8 18,-17 23,-13 30,-23', 2.2) + poly('26,-25 34,-26 30,-19'))
     return E(0, 0, 8, 5.4) - Z('-3,-6 -3,6', 1) - Z('3,-6 3,6', 1) + X(half)
-def molossian():
-    """The Molossian hound of the silver of the Molossians, after a real mastiff's build: the eye, the mouth, collar, shoulder and thigh."""
-    return vase(F('mastiff'), (40, -37), L('44,-27 49,-28', 1.2, .7), L('22,-30 26,-20 30,-12', 1.6, 1), L('18,-12 14,0 17,12', 1.5, .9), L('-30,-14 -26,0 -30,12', 1.5, .9))
 def lambda_(): return Z('-24,36 0,-36 24,36', 11)      # the Λ of the Lakedaimonians on their shields
 def thunderbolt(): return E(0, 0, 9, 4) + X(poly('6,-3 18,-9 16,-2 30,-8 26,-1 44,0 26,2 30,8 16,3 18,9 6,3'))
 def club(): return L('0,-44 -1,-10 0,20 1,44', 5, 11) + U(*[C(x, y, 2.4) for x, y in ((3, -20), (-4, -4), (5, 8), (-5, 22), (5, 34))]) + E(1, 44, 6, 4)
@@ -241,7 +238,7 @@ TABLE = {
   ('oak leaf', 'oak wreaths of Philip V and the Vergina gold wreath', oakleaf)],
 'Epeiros': [
   ('thunderbolt of Zeus', 'silver of the Molossians, bronzes of Pyrrhos and the Epirote League: the thunderbolt of Zeus of Dodona', fulmen),
-  ('Molossian hound', 'silver of the Molossians: the hound standing', lambda: fit(molossian(), 96, 86)),
+  ('Molossian hound', 'silver of the Molossians: the hound standing', lambda: fit(F('houndvase'), 96, 90)),
   ('butting bull', 'didrachms of the Epirote League: the bull pushing', lambda: fit(F('bullbutting'), 98, 70)),
   ('elephant of Pyrrhos', 'Pyrrhos brought Indian elephants to Italy', lambda: A('elephantind')),
   ('sea-horse of Thetis', 'didrachms of Pyrrhos: Thetis on a sea-horse', lambda: fit(F('horseleap') & R(-60, -60, 4, 60), 50, 60, -20, -8) + scaly('2,-4 22,4 30,20 18,32 2,28', [16, 14, 11, 8, 5], 12, 0, 1) + leaf(4, 28, 200, 18, 8)),

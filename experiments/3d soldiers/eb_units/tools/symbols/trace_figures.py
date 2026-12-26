@@ -94,7 +94,7 @@ SOURCE = {
     'gorgoneion': ('R:gorgoneion', {'inner': False, 'blur': 1.2}),
     'eagleptolemy': ('R:eagle-ptolemy', {'inner': False, 'blur': 1.2}),
     'bullbutting': ('R:bull-butting', {'inner': False, 'blur': 1.2}),
-    'mastiff': ('R:mastiff', {'inner': False, 'blur': 1.2}),
+    'houndvase': ('R:hound', {'inner': False, 'blur': 1.2}),
     'staggrazing': ('R:stag-grazing', {'inner': False, 'blur': 1.2}),
     'palmette': ('R:palmette', {'inner': False, 'blur': 1.2}),
     'alexander': ('R:alexander', {'inner': False, 'blur': 1.2}),
