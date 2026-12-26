@@ -742,3 +742,27 @@ d['standard: draco'] = fit(dragonstandard(), 98, 98)
 d['serpent star'] = fit(dragonstandard(), 46, 46, -1, -1) + _star8
 d['corner beasts'] = Q(fit(dragonstandard(), 38, 36, 27, -30, True)) + S('-15,-4* -5,-3 -3,-14 0,-32* 3,-14 5,-3 15,-4* 15,4* 5,3 3,14 0,32* -3,14 -5,3 -15,4*')
 d['curled beasts'] = Q(fit(curleddragon(), 37, 37, 25, -28, True)) + S('0,-42* 2,-20 6,0 2,20 0,42* -2,20 -6,0 -2,-20') + X(poly('8,-6 14,0 8,6'))
+
+# ---------------- SECTION: MOD SHIELDS 2 -- curled halves, curls on dark, rings and rosette, two eye-shapes, knobbed wheel, two horse heads, ring of dots, griffin on an oval, hero and sea monster, hippocamp, rampant lion, moons and lion heads, hide and teeth, elephant with riders, ram head, studded stripes
+OVAL = lambda: oval(60) - oval(60).fat(-1.4)
+_col = at(U(L('0,-42 -3,-30 3,-18 -3,-6 3,6 -3,18 3,30 0,42', 1.8), *[curl(f'{s},{y} {s * 5},{y - 3} {s * 9},{y - 1}', 3.6, s, 1.3, 1.8, 1.2) for s, y in ((1, -36), (-1, -24), (1, -12), (-1, 0), (1, 12), (-1, 24), (1, 36))]), 0, 0, 1.05)      # a wavy stem with spirals to both sides
+d['curled halves'] = (oval(56, 96) & (((oval(60) & R(-30, -50, -0.8, 50)) - at(_col, -13, 0).fat(.25)) + at(_col, 13, 0, 1, 0, True))) + OVAL()      # one half filled, the other half its curls alone
+_sc = curl('0,-5 0,5', 4, 1, 1.3, 1.8, 1.2, r0=4, side0=1, turns0=1.3)      # S-curl
+d['curls on dark'] = X(at(_sc, 15, -25, 1.25) + flip(at(_sc, 15, -25, 1.25), 1, -1) + at(poly('-3,-2.4 3,0 -3,2.4'), 12, 0, 1, 180)) + Y(L('0,-8 0,-47', 1.6, 1.1)) + R(-7, -5, 7, 5) - R(-5, -3, 5, 3) + R(-2, -3, 2, 3)
+d['rings and rosette'] = ring(0, 0, 50, 1.6) + (ring(0, 0, 47.4, 4) - rot(R(-1.2, -50, 1.2, -42), 24)) + ring(0, 0, 42.6, 1) + dots(32, 40, 1.1) + rot(at(ring(0, 0, 8, 1.6) & R(-9, -9, 9, 1), 0, -30) + at(star(4, 3, 1, 45), 0, -20), 8) + rot(C(0, -24, 1.1), 8, 22.5) + ring(0, 0, 15, 1.6) + rot(S('-1.6,-3* 0,-12.6 1.6,-3*'), 16) + C(0, 0, 2.6)
+d['two eye-shapes'] = (ring(0, 0, 48, 3) - rot(R(-2, -50, 2, -44), 10, 18)) + E(-15, 0, 17, 21) + E(15, 0, 17, 21) + R(-15, -16, 15, 16) - E(0, -23, 7, 9) - E(0, 23, 7, 9) - X(E(14, 0, 9, 11) - E(14, 0, 6, 8))
+d['knobbed wheel'] = ring(0, 0, 30, 5) + rot(R(-2, -40, 2, 0) + C(0, -41, 4.2), 8) + C(0, 0, 8) - C(0, 0, 3.6)      # the eight-spoked wheel of the Indo-Greek coins (Menander)
+_hh = fit(F('horsehead'), 22, 28, -12, 0)
+d['two horse heads'] = ring(0, 0, 50, 2) + rot(at(U(petal(0, 0, -90, 7, 3.2), petal(0, 0, -140, 6, 2.8), petal(0, 0, -40, 6, 2.8), R(-.6, 0, .6, 3.4)), 0, -40), 12) + ring(0, 0, 27, 2.4) + X(_hh)
+d['ring of dots'] = ring(0, 0, 50, 2) + dots(12, 43, 1.8) + ring(0, 0, 9, 1.8)
+d['griffin on an oval'] = OVAL() + (oval(52, 92) - oval(52, 92).fat(-1.2)) + fit(F('griffin'), 46, 40, 0, 0, True)
+_cc = X(curl('2,-38 5,-43 9,-42', 2.4, 1, 1.1, 1.6, 1))
+d['hero and sea monster'] = over(fit(herakles(), 34, 80, -17, 2), fit(crestedserpent(), 50, 62, 12, 6), 1.4) + _cc + flip(_cc, 1, -1)      # Herakles and the sea monster (ketos) of Troy
+d['hippocamp'] = RIM() + fit(tidy((F('horseleap') & R(-50, -47, 12, 47)) + curl('8,1 20,6 32,4 40,-6 36,-16 27,-14', 5, -1, 1.3, 22, [12, 7, 4, 2]) + poly('22,-2 30,-12* 28,2'), 30), 82, 72, 0, 0, True)      # horse in front, a fish's tail behind
+d['rampant lion'] = fit(at(lion(), 0, 0, 1, 40), 70, 96)
+d['moons and lion heads'] = OVAL() + L('0,-48 0,48', 1.6) + U(*[at(moon(0, -9, 6, 0, .45) + ring(0, 1, 4, 1.6) + Z('-7,7.4 7,7.4', 2) + Z('-7,5.4 -7,9.4', 1.6) + Z('7,5.4 7,9.4', 1.6), x, y) for x, y in ((-13, -28), (11, 26))]) + fit(F('lionhead'), 22, 26, 14, -14, True) + fit(F('lionhead'), 22, 26, -14, 14)
+d['hide and teeth'] = wreathteeth(24) + (C(0, 0, 41) & (S('-24,-14 -10,-20 0,-14 10,-20 24,-14 20,-4 8,-2 0,6 -8,-2 -20,-4') + X(S('22,6 34,2 40,12 32,22 22,18') + S('-8,-36 4,-40 10,-30 0,-28')) + S('-12,22 0,18 12,22 6,32 -6,32')))      # patches of a cowhide
+_rider = F('nude') & R(-30, -50, 30, -2)
+d['elephant with riders'] = wreathteeth() + over(fit(_rider, 12, 24, -16, -16), over(fit(_rider, 13, 26, 2, -19), fit(F('elephantind'), 66, 52, 0, 8), 1.2), 1.2)
+d['ram head'] = fit((F('ramreal') & poly('-50,-46 -4,-46 -4,-20 -14,0 -38,0 -50,-14')) - spiral(-16, -30, 6, 1.6, 0, 1, 1.2), 70, 80, 0, 0, True)
+d['studded stripes'] = oval(60) & (X(R(7, -50, 13, 50) + R(22, -50, 26, 50)) + U(*[C(x, y, 1.3) for x in (0, 17.5, -17.5) for y in np.arange(-44, 46, 5.5)]))
