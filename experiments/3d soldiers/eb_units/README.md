@@ -28,6 +28,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - Renaming a symbol: also add its old name to `unit_maker/renamed.json`.
 - A symbol belongs to a faction if a unit of the faction's own culture carries it, otherwise to that unit's culture. Where the user has moved or deleted symbols, his saved `units.json` ("moved") says so: write it into `symbols.txt` when he sends it.
 - `tools/symbols/motifs.py` holds the researched ones: for every faction and culture 5 main symbols, 5 borders (rings for the shield's edge) and 5 small decorations, each with where it is attested; `draw_symbols.py` writes them to `motifs.json`.
+- `tools/symbols/shield_examples.py` writes `../shield_examples.html`: example shields per faction and culture put together from its researched pieces on its units' shield shapes, by the layouts of its own full shields (`shield_rules.py`: layouts and how often, border share and where it runs, split fields, rib plate, with the full shields they come from); levels 1-3 by how elaborate they are; its docstring has the rules.
 - `tools/eb_symbols.py` rips the mod's own pictures (the originals to draw after) into a scratch folder.
 - Rules for the researched symbols:
   - Only finished vector images found online, used as found; none found means another attested symbol is searched (see WARNINGS). Factions have no borders; each culture has borders drawn after real pattern images of its own art.
@@ -114,4 +115,6 @@ Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out 
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
+- Split the full shields ("whole" symbols) into main symbol, border and decorations and add them to the researched pieces of their faction or culture.
+- Dynamic shields in the game from the examples' rules: decoration slots taken from where each culture's full shields put them; split fields for more cultures only after research.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.
