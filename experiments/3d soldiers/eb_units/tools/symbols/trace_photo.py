@@ -3,7 +3,7 @@
 
 Usage: trace_photo.py [name ...]     (no name: all; needs opencv, numpy)
 references/sources/<name>.json says how, references/sources/<name>.jpg (or .png) is the picture as found; writes references/<name>.png.
-1. "crop" [x0, y0, x1, y1] cuts the symbol out of a bigger picture.
+1. "crop" [x0, y0, x1, y1] cuts the symbol out of a bigger picture; a list of such boxes cuts along their joined outline (for a symbol that a neighbour reaches into).
 2. The figure is every pixel darker ("keep": "dark") or lighter ("light") than "level", or ("keep": "between") between the two levels of "level" [low, high]: a coloured fill whose darker drawn lines stay out as incised lines.
 3. "part" (optional, 0..1) keeps only the pieces at least that share of the biggest one: cuts the symbol free of a frame that the crop box cannot leave out.
 4. "drop" [[x0, y0, x1, y1], ...] blanks boxes of the crop that hold only pieces of neighbouring figures of the picture.
@@ -15,8 +15,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REF = os.path.join(HERE, 'ref
 
 def make(name):
     how = json.load(open(f'{REF}/sources/{name}.json')); g = cv2.imread(glob.glob(f'{REF}/sources/{name}.[jp][pn]g')[0], cv2.IMREAD_GRAYSCALE)
-    x0, y0, x1, y1 = how.get('crop', (0, 0, g.shape[1], g.shape[0])); g = g[y0:y1, x0:x1]
-    lv = how['level']; m = {'dark': lambda: g < lv, 'light': lambda: g > lv, 'between': lambda: (g > lv[0]) & (g < lv[1])}[how['keep']]().astype(np.uint8)
+    boxes = how.get('crop', [0, 0, g.shape[1], g.shape[0]]); boxes = boxes if isinstance(boxes[0], list) else [boxes]
+    inside = np.zeros(g.shape, bool)
+    for a, b, c, d in boxes: inside[b:d, a:c] = True
+    lv = how['level']; m = {'dark': lambda: g < lv, 'light': lambda: g > lv, 'between': lambda: (g > lv[0]) & (g < lv[1])}[how['keep']]() & inside
+    ys, xs = np.where(inside); m = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.uint8)
     if 'part' in how:
         n, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8); big = st[1:, 4].max(); m = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= how['part'] * big]).astype(np.uint8)
     for a, b, c, d in how.get('drop', []): m[b:d, a:c] = 0
