@@ -20,7 +20,7 @@ aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;pa
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1;min-width:0}
 #stage{position:relative;min-width:0;overflow:hidden}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#clips{position:absolute;left:24px;right:24px;top:24px;justify-content:center;pointer-events:none}#clips>*{pointer-events:auto}
+#clips .drop{position:relative}#clips .menu{position:absolute;top:calc(100% + 6px);right:0;max-height:60vh;overflow:auto;scrollbar-width:none;background:var(--tile);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:2px;min-width:220px;box-shadow:0 6px 18px #0003;z-index:5}#clips .menu::-webkit-scrollbar{display:none}#clips .menu h4{margin:8px 10px 2px;font-size:.8em;opacity:.6}#clips .menu button{text-align:left}#clips{position:absolute;left:24px;right:24px;top:24px;justify-content:center;pointer-events:none}#clips>*{pointer-events:auto}
 #shuffle{position:absolute;left:50%;bottom:48px;margin-left:-90px;width:180px;font-weight:600;min-height:48px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft);flex:1;min-width:0}label.f>*{color:var(--ink);font-size:15px;width:100%}
 #types button{padding:8px 11px}
@@ -208,29 +208,12 @@ function nextClip(s, first) {
 const loops = c => LOOPS.test(c.name) && motion !== 'Mixed';
 const restart = () => soldiers.forEach(s => nextClip(s, true));
 const q0 = new T.Quaternion(), q1 = new T.Quaternion(), p0 = new T.Vector3(), one = new T.Vector3(1, 1, 1), basis = new T.Matrix4(), zero = new T.Vector3(), v = new T.Vector3(), w2 = new T.Vector3();
-// Hands raised for the short legs: the animations are made for a human whose hips stand at 0.530 of his height (Drillis and Contini's
-// body proportions), this body's stand lower, so shield and one-handed weapon would reach that much nearer the ground.
-// 1. Lift: 0.530 x body height - hip height, for the soldier types that fight one-handed with a shield; other types keep the mod's arms.
-// 2. Each hand's target is its animated place raised by the lift; the hand keeps its turn.
-// 3. Two-bone IK (law of cosines): shoulder and elbow turn so the arm reaches the target, the elbow staying on the side the animation bends it.
-const LIFTED = ['swordsman', 'spearman', 'axeman', 'javelinman'], ARMS = [[7, 8, 9], [10, 11, 12]];
+// Shields raised for the short legs: the animations are made for a human whose hips stand at 0.530 of his height (Drillis and Contini's
+// body proportions); this body's stand lower, so a shield held where the animation puts the hand would reach that much nearer the ground.
+// 1. Lift: 0.530 x body height - hip height, for the soldier types that fight with a shield on the arm; other types keep the mod's gear.
+// 2. The shield is carried that much higher on the arm, straight up; arms and hands move exactly as animated, at their full length.
+const LIFTED = ['swordsman', 'spearman', 'axeman', 'javelinman'], RAISE = new T.Matrix4();
 const LIFT = .53 * Math.max(...D.body.points.filter((_, i) => i % 3 === 2)) - bones[1].rest.elements[14];
-const at = i => new T.Vector3().setFromMatrixPosition(i), turnAbout = (m, q, c) => m.premultiply(basis.makeTranslation(-c.x, -c.y, -c.z)).premultiply(new T.Matrix4().makeRotationFromQuaternion(q)).premultiply(basis.makeTranslation(c.x, c.y, c.z));
-function raiseHands(s) {
-  for (const [up, low, hand] of ARMS) {
-    const S = at(s.pose[up]), E = at(s.pose[low]), W = at(s.pose[hand]), Tg = W.clone().setZ(W.z + LIFT);
-    const L1 = at(bones[up].rest).distanceTo(at(bones[low].rest)), L2 = at(bones[low].rest).distanceTo(at(bones[hand].rest));
-    const d = Math.min(S.distanceTo(Tg), (L1 + L2) * .999), dir = Tg.clone().sub(S).normalize(), a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(L1 * L1 - a * a, 0));
-    const side = E.clone().sub(S); side.sub(dir.clone().multiplyScalar(side.dot(dir))); if (side.lengthSq() < 1e-8) side.set(0, -1, 0); side.normalize();
-    const E2 = S.clone().addScaledVector(dir, a).addScaledVector(side, h), T2 = S.clone().addScaledVector(dir, d), keep = new T.Quaternion().setFromRotationMatrix(s.pose[hand]);
-    const r1 = new T.Quaternion().setFromUnitVectors(E.clone().sub(S).normalize(), E2.clone().sub(S).normalize());
-    turnAbout(s.pose[up], r1, S); turnAbout(s.pose[low], r1, S);
-    const W1 = at(s.pose[low].clone().multiply(bones[hand].local)), r2 = new T.Quaternion().setFromUnitVectors(W1.sub(E2).normalize(), T2.clone().sub(E2).normalize());
-    turnAbout(s.pose[low], r2, E2);
-    s.pose[hand].compose(T2, keep, one);
-    for (const i of [up, low, hand]) s.skin[i].multiplyMatrices(s.pose[i], bones[i].inv);
-  }
-}
 function pose(s, dt) {
   const c = s.clip, len = (c.frames - 1) / D.rate; s.time += dt * s.pace;
   if (loops(c)) s.time %= Math.max(len, .05); else if (s.time > len + (motion === 'Mixed' ? 0 : .7)) { nextClip(s); return pose(s, 0); }
@@ -245,7 +228,6 @@ function pose(s, dt) {
     s.pose[i].multiplyMatrices(bones[i].local, basis); if (bones[i].parent >= 0) s.pose[i].premultiply(s.pose[bones[i].parent]);
     s.skin[i].multiplyMatrices(s.pose[i], bones[i].inv);
   }
-  if (LIFTED.includes(unit().type)) raiseHands(s);
   const P = shape(D.body).attributes, out = s.geo.attributes;
   D.body.faces.forEach((p, k) => {
     const [x, y, w] = D.body.weights[p];
@@ -254,7 +236,8 @@ function pose(s, dt) {
   });
   out.position.needsUpdate = out.normal.needsUpdate = true;
   const e = s.pose[0].elements; s.spot.position.set(e[12], e[13], .01);
-  for (const k in s.gear) { s.gear[k].matrix.copy(s.skin[s.gear[k].bone]); s.gear[k].matrixWorldNeedsUpdate = true; }
+  const lift = LIFTED.includes(unit().type) ? LIFT : 0; RAISE.makeTranslation(0, 0, lift);
+  for (const k in s.gear) { s.gear[k].matrix.multiplyMatrices(k === 'shield' ? RAISE : basis.identity(), s.skin[s.gear[k].bone]); s.gear[k].matrixWorldNeedsUpdate = true; }
 }
 function resize() { const r = $('stage').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
@@ -308,12 +291,23 @@ function drawUnits() {
   $('units').replaceChildren(...units.map((u, i) => { const b = button(u.name || 'No name', i === sel, () => { sel = i; showUnit(); }); b.append(el('small', '', TYPES[u.type] + (u.faction ? ', ' + u.faction : ''))); return b; }));
 }
 function drawTypes() { $('types').replaceChildren(...Object.entries(TYPES).map(([k, n]) => button(n, unit().type === k, () => { unit().type = k; keep(); drawTypes(); drawUnits(); drawClips(); drawTiles(); restart(); }))); }
+// The animation menu: every clip of the type in groups (attacks together, and so on); it opens with the playing clip marked, in its middle.
+const GROUPS = [['Attacks', /attack|fire|throw|shoot/], ['Deaths', /^die/], ['Hits', /^(knockback|knockdown|react)|stagger/], ['Idle', /^(idle|taunt|celebrate)/], ['Charge', /^charge/],
+  ['Run', /^run/], ['Walk', /^walk/], ['Ready', /^(ready|advance|retreat|shuffle|step)/], ['Stand', /^stand/]];
 function drawClips() {
-  const more = el('select'), names = D.clips[unit().type].map(c => c.name);
+  const names = D.clips[unit().type].map(c => c.name);
   if (!MOTIONS[motion] && !names.includes(motion)) motion = 'Mixed';
-  more.append(new Option('All animations', ''), ...names.map(n => new Option(n.replaceAll('_', ' '), n))); more.value = MOTIONS[motion] ? '' : motion; more.setAttribute('aria-label', 'All animations');
-  more.onchange = () => { motion = more.value || 'Mixed'; drawClips(); restart(); };
-  $('clips').replaceChildren(...Object.keys(MOTIONS).map(m => button(m, m === motion, () => { motion = m; drawClips(); restart(); })), more);
+  const menu = el('div', 'menu'), drop = el('span', 'drop'), open = button(MOTIONS[motion] ? 'All animations' : motion.replaceAll('_', ' '), !MOTIONS[motion], () => {
+    if (menu.isConnected) return menu.remove();
+    const playing = MOTIONS[motion] ? soldiers[0]?.clip?.name : motion; menu.replaceChildren();
+    for (const [g, r] of [...GROUPS, ['Other', /./]]) {
+      const mine = names.filter(n => r.test(n) && GROUPS.findIndex(([, q]) => q.test(n)) === GROUPS.findIndex(([h]) => h === g)).sort();
+      if (!mine.length) continue;
+      menu.append(el('h4', '', g), ...mine.map(n => button(n.replaceAll('_', ' '), n === playing, () => { motion = n; menu.remove(); drawClips(); restart(); })));
+    }
+    open.after(menu); menu.querySelector('.on')?.scrollIntoView({block: 'center'});
+  }, 'pick'); drop.append(open);
+  $('clips').replaceChildren(...Object.keys(MOTIONS).map(m => button(m, m === motion, () => { motion = m; drawClips(); restart(); })), drop);
 }
 function drawSlots() { $('slots').replaceChildren(...Object.entries(SLOTS).map(([k, n]) => { const b = button(n, k === slot, () => { slot = k; drawSlots(); drawTiles(); $('tiles').scrollTop = 0; }), c = unit().items[k].length; if (c) b.append(el('b', '', c)); return b; })); }
 function toggle(n, tile) {

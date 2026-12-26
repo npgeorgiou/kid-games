@@ -30,7 +30,10 @@ def leopard():
 def lionhead():
     g = F('lionhead') - S('-48,-26* -37,-24* -33,-21 -26,-20.4 -16,-20.4 -12.6,-14 -15,-7.2 -26,-6.4 -33,-7* -37,-9* -48,-7*')
     return g + poly('-31,-24 -26,-23 -28.4,-14') + poly('-31,-4 -26.6,-4 -29.4,-11.6') + S('-36,-7.6* -26,-6 -14,-7* -14,2 -24,0 -33,-1')
-def wolfhead(): return F('wolfhead') - S('-52,0* -46,4 -40,9.6 -34,8.4 -29.4,9* -28.8,15* -36,18.6 -52,18*')
+def wolfhead():
+    """A wolf's head, jaws open; no beard: plain cheek and a smooth throat."""
+    g = F('wolfhead') - S('-52,0* -46,4 -40,9.6 -34,8.4 -29.4,9* -28.8,15* -36,18.6 -52,18*')
+    return g + (solid(g) & poly('-4,-4 24,-4 24,24 -4,24')) - S('-34,14 -14,22 6,29 24,37 46,43 60,60 -40,60')
 def staglying(): return F('staglie') - poly('-45,-13.4 -36.6,-12.6 -36.6,-9.6 -45,-9')
 def horsebridled():
     g = F('horsehead')
@@ -80,7 +83,12 @@ def zeus():
     g = over(beard, over(hair, face, 1.4) + (neck - hair.fat(1.4)), 1.3); g = over(ear, g, 1.2) - L('8,-9.6 10,-7 8,-4', 1, .6); return over(wreath, g, 1.2)
 def arethusa():
     h = F('wreathed'); g = h + S('-34,-28* -36.6,-15 -42.4,-1* -36,2* -28,-10*') - S('-42,-50* -30.4,-50* -38,-22 -42,-14*') - poly('-42,.4 -47,-6 -47,9 -39,7 -38,3.4')
-    return g - L('5,6 5,13', 1.2) - C(5, 14.6, 2.2) + C(5, 14.6, 1.1) - L('-13,37 -2,40 14,36 22,34', 1.2)
+    g = g - L('5,6 5,13', 1.2) - C(5, 14.6, 2.2) + C(5, 14.6, 1.1) - L('-13,37 -2,40 14,36 22,34', 1.2)
+    # her face redrawn as on the coins of Syracuse: straight brow and nose, small mouth and chin
+    face = S('-30,-40 -33,-30 -35,-22 -38,-15 -40.5,-10* -36.5,-8 -37.6,-5 -35.6,-3 -36.6,-0.5 -34.6,2 -35.4,6* -31,11 -25,14 -24,24 -22,48* -10,48* -12,10 -16,-20 -20,-44*')
+    cut = poly('-60,-60 -22,-60 -20,-30 -18,0 -14,20 -16,60 -60,60'); old = g
+    g = (g - cut) + (face & poly('-60,-60 -14,-60 -12,60 -60,60')) + (solid(old) & cut & poly('-40,-60 -26,-44 -20,-40 -18,-60'))
+    return g - eyehole(-29, -18, 1.6, 8) - L('-35,-23 -30,-24 -25,-22', 1, .6) - L('-36,-2.6 -33,-2', .9, .5) - L('-31,-38 -24,-34 -19,-26 -17,-12 -19,0', 1.1, .7)
 def rider(helmet=True, thyrsos=False):
     """A horseman for the running horse: he sits behind its shoulders and lifts his spear (or the ivy staff of Dionysos)."""
     body = S('-3,-30 2,-31 6,-27 7.6,-18 8,-9 3,-5 -3,-7 -4,-14 -6.4,-22') ; leg = brush(spline('2,-8 -8,0 -10,3'), 8.6, [7, 5.4]) + brush(spline('-10,3 -5,10 -1,17'), 5.4, [5, 2.8]) + S('-1.4,15* 1.4,16 -2,20.6 -7,20.4*')
@@ -133,7 +141,8 @@ def scaly(path, w, n=24, crest=0, side=1):
         for k in ((-.3, -.02) if i % 2 else (-.16,)): x, y = spot(k); cut.append(at(L(f'{-h * .08},{-h * .13} {h * .08},0 {-h * .08},{h * .13}', 1.2, 1), x, y, 1, a))
         if crest and i % 2: b, d, e = spot(-.46) - t * 2.6, spot(-.46) + t * 2.6, spot(-.5) - m * crest * h / max(w) + t * 2.4; out.append(G(Polygon([b, d, e])))
     return g + U(*out) - U(*cut) - brush(np.array(belly), 1.1)
-def dragonhead(): return F('dragonhead') - S('-52,-26* -44,-20.4 -34,-19.4 -24,-18.4 -14,-17.4* -12,-13 -20,-10.6 -32,-10.4 -38,-13* -44,-6* -52,-8*') - R(-46, -14.4, -33.4, -6) - poly('-60,-1 -8,-1 4,6 12,60 -60,60')      # no beard: nothing hangs below the jaw or the throat
+def _dragonhead(): return F('dragonhead') - S('-52,-26* -44,-20.4 -34,-19.4 -24,-18.4 -14,-17.4* -12,-13 -20,-10.6 -32,-10.4 -38,-13* -44,-6* -52,-8*') - R(-46, -14.4, -33.4, -6)                                                    # no beard: the jaw and cheek are plain and nothing hangs below them
+def dragonhead(): g = _dragonhead(); return g + (solid(g) & (R(-22, -7, 3, 1) + R(-8, -18, 8, -2))) - poly('-60,-2 -6,-2 4,6 12,60 -60,60')
 def dragonstandard():
     """The Dacian standard: a wolf's head of bronze and a snake's body of cloth that fills with wind."""
     body = scaly('-20,-22 -2,-33 18,-34 34,-24 34,-8 16,2 -4,8 -16,20 -8,33 10,37 26,33', [20, 21, 21, 20, 18, 15, 12, 8, 5], 34, 5, 1)
@@ -141,7 +150,7 @@ def dragonstandard():
 def crestedserpent():
     """The great serpent of the Greeks and Getai, with ears, crest and a fish's tail."""
     body = scaly('-15,-22 -6,-12 8,-7 24,-3 36,8 34,24 18,33 -2,33 -20,29 -34,34 -44,26', [17, 18, 19, 19, 18, 16, 13, 9, 5], 34, 6, 1); tail = over(leaf(-43, 28, -148, 20, 8), leaf(-43, 28, -92, 20, 8), 0)
-    return over(fit(dragonhead(), 46, 50, -20, -27), body + tail, 1.3)
+    return over(fit(dragonhead() & S('-60,-60* 60,-60* 60,-14* 20,2* 2,14* -60,14*'), 40, 34, -22, -30), body + tail, 1.3)      # the head without its neck
 def ringserpent():
     a = np.radians(np.linspace(-118, 206, 40)); body = scaly(np.stack([35 * np.cos(a), 35 * np.sin(a)], 1), [14, 16, 16, 16, 15, 13, 10, 7, 3], 48, 5, 1)
     return over(at(fit(dragonhead() & S('-60,-60* 60,-60* 60,-14* 20,2* 2,14* -60,14*'), 30, 30), -24, -29, 1, -38), body, 1.3)
@@ -159,3 +168,17 @@ def helmetside():
 def plain(g, r=2.5):
     """The silhouette alone, its edge rounded by r, as a plain hand would cut it."""
     return solid(g).fat(-r).fat(r)
+# Animals in the hand of their own people: the plain silhouette (no heraldic shading) with that people's few marks.
+def vase(g, eye=None, *cuts, r=.6):
+    """Greek vase painting: a black silhouette, the eye and a few incised lines."""
+    g = plain(g, r) - U(*cuts) if cuts else plain(g, r); return g - eyehole(*eye, 1.4) if eye else g
+def celtic(g, eye, *joints, r=.6):
+    """Celtic coin and metalwork: a plain body, a round eye, a spiral at each joint."""
+    g = plain(g, r) - ring(*eye, 3, 1.3); return g - U(*[spiral(x, y, 5, 1.6, 20 if i % 2 == 0 else 200, 1, 1.6) for i, (x, y) in enumerate(joints)]) if joints else g
+def muscle(x, y, a=0): return at(L('-4,-2 -1.6,1.2 1.6,1.2 4,-2', 1.3, .7) + C(0, -2.6, 1), x, y, 1, a)      # the dot-and-arc of Persian reliefs
+def eastern(g, eye, *marks, r=.6):
+    """Persian and Parthian relief: a plain body, the eye, and the dot-and-arc mark on shoulder and haunch."""
+    return plain(g, r) - eyehole(*eye, 1.4) - U(*[muscle(x, y, a) for x, y, a in marks])
+def crest(*pts):
+    """A Celtic boar's raised bristles along its back."""
+    return U(*[at(poly('-2.6,1 0,-6.4 2.6,1'), x, y, 1, a) for x, y, a in pts])
