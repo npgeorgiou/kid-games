@@ -612,7 +612,7 @@ d['laughing gorgon'] = rim(1, 1.4) + keyring(24, 41, 6.6) + ring(0, 0, 39.6, 1.2
 
 # ---------------- SECTION: CREATURES -- every sign with an animal, a bird or a person, made from the bodies in creatures.py
 RIM = lambda w=2.4: ring(0, 0, 50, w)
-from creatures import F, fit, helmetside, plain, vase, celtic, eastern, crest, solid, over, ticks, eyehole, lion, leopard, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, zeus, arethusa, horseman, dioskouros, herakles, eaglestooping, boar, houndleaping, archer, seated, dionysos, sphinx, runningleg, warelephant
+from creatures import F, fit, helmetside, plain, vase, celtic, eastern, solid, over, ticks, eyehole, lion, leopard, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, zeus, arethusa, horseman, dioskouros, herakles, eaglestooping, boar, houndleaping, archer, seated, dionysos, sphinx, runningleg, warelephant
 DOG = lambda: celtic(F('dogstand'), (-36, -28), (-20, 0), (22, 0))
 BOAR = lambda: F('celticboar')      # the boar of a Celtic bronze, traced from the original
 DOTTED = lambda: RIM(1.4) + dots(54, 46.6, 1) + ring(0, 0, 43.6, 1.2)

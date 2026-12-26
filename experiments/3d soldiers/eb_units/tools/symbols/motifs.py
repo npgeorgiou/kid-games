@@ -7,7 +7,7 @@
 import math
 import numpy as np
 from pen import *
-from creatures import F, fit, over, plain, vase, eyehole, lens, scales, lion, boar, horseman, pegasus, staggrazing, eaglehead, rider, scaly, celtic, antlers, crest, wingfor, eastern
+from creatures import F, fit, over, plain, vase, eyehole, lens, scales, lion, boar, horseman, pegasus, staggrazing, eaglehead, rider, scaly, celtic, wingfor, eastern
 import drawings
 from drawings import laurels, palm, wavering, wavering2, braidring, wheel, snake, ear
 D = drawings.d
@@ -26,12 +26,10 @@ def u_ringdot(u, h): return ring(u / 2, h / 2, .42 * h, .13 * h) + C(u / 2, h / 
 def u_rosette(u, h): return at(rot(petal(0, 0, -90, .44 * h, .2 * h), 8) + C(0, 0, .1 * h), u / 2, h / 2)
 def u_tongue(u, h): return S(f'{.12 * u},0* {.12 * u},{.55 * h} {.5 * u},{.92 * h} {.88 * u},{.55 * h} {.88 * u},0*')
 def u_wave(u, h): return curl(f'0,{.22 * h} {.4 * u},{.3 * h} {.6 * u},{.6 * h}', .2 * h, -1, 1.15, .14 * h) + R(0, 0, u, .2 * h)
-def u_spiral(u, h): return curl(f'0,{.8 * h} {.3 * u},{.75 * h} {.5 * u},{.45 * h}', .24 * h, 1, 1.3, .13 * h) + curl(f'{u},{.2 * h} {.7 * u},{.25 * h} {.5 * u},{.55 * h}', .24 * h, 1, 1.3, .13 * h)
 def u_sscroll(u, h): return curl(f'{.2 * u},{.5 * h} {.8 * u},{.5 * h}', .28 * h, 1, 1.1, .15 * h, None, .28 * h, 1, 1.1)
 def u_rope(u, h): return L(f'{.05 * u},{.05 * h} {.95 * u},{.95 * h}', .32 * h)
 def u_eggdart(u, h): return E(.45 * u, .5 * h, .36 * u, .44 * h).edge(.1 * h) + E(.45 * u, .44 * h, .2 * u, .3 * h) + poly(f'{.92 * u},{.95 * h} {.97 * u},{.95 * h} {.945 * u},{.15 * h}')
 def u_crescent(u, h): return moon(u / 2, h / 2, .4 * h)
-def u_pellet(u, h): return C(u / 2, h / 2, .26 * h)
 def u_merlon(u, h, k=3):
     s = [(.1 + .4 * i / k, i / k) for i in range(k + 1)]; p = [(a, b) for (a, b), (c, _) in zip(s, s[1:] + [s[-1]]) for a, b in ((a, b), (c, b))][:-1]
     p = [(.1, 0)] + p + [(1 - x, y) for x, y in reversed(p)] + [(.9, 0)]; return poly(' '.join(f'{x * u},{y * h}' for x, y in p))
@@ -63,16 +61,17 @@ def u_tendril(u, h): return L(f'0,{.5 * h} {.25 * u},{.25 * h} {.5 * u},{.5 * h}
 def u_lyre(u, h): return at(X(curl(f'0,{.92 * h} {-.22 * u},{.7 * h} {-.3 * u},{.38 * h}', .2 * h, 1, 1.25, .12 * h)), u / 2, 0)      # lyre: two spirals rising from one stem, as on Gaulish scabbards
 def u_sstamp(u, h): return at(curl(f'0,{-.08 * h} 0,{.08 * h}', .2 * h, 1, 1, .13 * h, None, .2 * h, 1, 1), u / 2, h / 2, 1, 70)      # S-shaped stamp of La Tene pottery
 def u_triskchain(u, h): return at(rot(curl('0,0 0,-.2', .26, 1, 1.05, .12), 3), u / 2, h / 2, h * 1.15) + Z(f'0,{h / 2} {.14 * u},{h / 2}', .1 * h) + Z(f'{.86 * u},{h / 2} {u},{h / 2}', .1 * h)
-def u_lozfill(u, h): return poly(f'0,{h / 2} {u / 2},{.06 * h} {u},{h / 2} {u / 2},{.94 * h}').edge(.12 * h) + Z(f'{u / 4},{.28 * h} {.75 * u},{.72 * h}', .08 * h) + Z(f'{u / 4},{.72 * h} {.75 * u},{.28 * h}', .08 * h)      # lozenge with a cross hatch, painted pottery of Bibracte
-def u_brokenback(u, h): return curl(f'0,{.8 * h} {.35 * u},{.82 * h} {.55 * u},{.6 * h} {.62 * u},{.35 * h}', .26 * h, -1, 1.2, .13 * h, .2 * h) + E(.9 * u, .75 * h, .08 * u, .14 * h)      # broken-backed scroll of the Torrs and Witham bronzes
-def u_arcs(u, h): return ((C(u / 2, h, .92 * h) - C(u / 2, h, .66 * h)) & R(0, 0, u, h)) + C(u / 2, .7 * h, .1 * h)      # compass-drawn arcs of the British mirrors
-def u_fingertip(u, h): return E(u / 2, h / 2, .3 * u, .3 * h).edge(.12 * h)      # fingertip dimples on the rims of Jastorf pots
-def u_herringpot(u, h): return Z(f'{.1 * u},{.1 * h} {.45 * u},{.45 * h}', .12 * h) + Z(f'{.1 * u},{.9 * h} {.45 * u},{.55 * h}', .12 * h) + Z(f'{.55 * u},{.1 * h} {.9 * u},{.45 * h}', .12 * h) + Z(f'{.55 * u},{.9 * h} {.9 * u},{.55 * h}', .12 * h)      # herringbone of Germanic pots
 def u_eyes(u, h): return lens(u / 2, h / 2, .4 * u, .3 * h).edge(.1 * h) + C(u / 2, h / 2, .13 * h)      # apotropaic eyes of the Getic helmets
 def u_stampcircles(u, h): return ring(u / 2, h / 2, .44 * h, .1 * h) + ring(u / 2, h / 2, .24 * h, .1 * h)      # stamped concentric circles of Thracian pottery
 def u_hooks(u, h): return curl(f'0,{.85 * h} {.45 * u},{.85 * h} {.6 * u},{.55 * h}', .28 * h, -1, 1.15, .14 * h) + R(0, .78 * h, u, .92 * h)      # running hooked spirals of Thracian and Getic silver
 def u_elephant(u, h): return fit(F('elephantind'), .94 * u, .94 * h, u / 2, h / 2)
 def u_starmoon(u, h): return star(8, .46 * h, .17 * h, 0, .3 * u, h / 2) + moon(.74 * u, h / 2, .4 * h)
+def u_comma(u, h): return L(f'{.95 * u},{.82 * h} {.6 * u},{.8 * h} {.36 * u},{.6 * h}', .05 * h, .34 * h) + C(.3 * u, .48 * h, .2 * h) - C(.3 * u, .48 * h, .06 * h)      # swelling commas head to tail, La Tene scabbards and the 'Motifs de la Tene'
+def u_birdhead(u, h):      # Germanic Style I bird head: eye in a round skull, hooked beak, neck band
+    head = S(f'{.08 * u},{.85 * h}* {.06 * u},{.35 * h} {.3 * u},{.08 * h} {.62 * u},{.12 * h} {.9 * u},{.3 * h} {.96 * u},{.62 * h}* {.8 * u},{.52 * h} {.62 * u},{.62 * h} {.5 * u},{.85 * h}*')
+    return head - C(.36 * u, .4 * h, .2 * h) + C(.36 * u, .4 * h, .09 * h) + R(0, .86 * h, u, h)
+def u_cells(u, h): w = .12 * h; return Z(f'0,{h} 0,{.55 * h} {.25 * u},{.55 * h} {.25 * u},{.15 * h} {.75 * u},{.15 * h} {.75 * u},{.55 * h} {u},{.55 * h} {u},{h}', w) + Z(f'0,{w / 2} {u},{w / 2}', w) + Z(f'{.5 * u},{.15 * h} {.5 * u},{h}', w)      # stepped garnet cells of Germanic cloisonne
+def u_nordicspiral(u, h): return spiral(.5 * u, .5 * h, .38 * h, 1.6, 90, 1, .12 * h) + L(f'{.5 * u},{.88 * h} {.85 * u},{.92 * h} {1.15 * u},{.08 * h} {1.5 * u},{.12 * h}', .12 * h)      # running spirals tied by S-lines, Nordic bronzes
 def leaves(r, n, l, w): return laurels(r, n, l, w, 0, 0, 1)      # a closed wreath
 
 # ---------------- SECTION: DECORATIONS -- small signs
@@ -93,9 +92,7 @@ def disccrescent(): return moon(0, 8, 14, 0, .5) + C(0, -10, 7)
 def triskele(): return rot(curl('0,0 0,-8', 6, 1, 1.1, 3.4), 3) + C(0, 0, 3.6)
 def spiral_(): return spiral(0, 0, 18, 2.4, 0, 1, 3)
 def ringdot(): return ring(0, 0, 18, 4) + C(0, 0, 5)
-def threedots(): return C(0, -10, 6) + C(-9, 6, 6) + C(9, 6, 6)
 def lozenge(): return poly('0,-24 16,0 0,24 -16,0') - poly('0,-15 10,0 0,15 -10,0') + C(0, 0, 3.4)
-def wheel_(n=4): return wheel(0, 0, 20, n, 4)
 def eye_(): return lens(0, 0, 22, 10) - C(0, 0, 6) + C(0, 0, 3)
 def sun(): return C(0, 0, 9) + rot(poly('-2.6,-12 0,-24 2.6,-12'), 12)
 def pomegranate(): return C(0, 4, 15) + poly('-6,-10 -7,-17 -3,-14 0,-19 3,-14 7,-17 6,-10')
@@ -109,7 +106,6 @@ def tamga3(): return Z('-12,-18 -12,10 12,10 12,-18', 3.4) + C(0, -6, 4) + Z('0,
 def drop(): return S('0,-20* 10,2 0,14 -10,2') - C(0, 3, 4)
 def triangle_(): return poly('0,-20 18,14 -18,14') - poly('0,-8 8,8 -8,8')
 def target_(): return target(0, 0, 20, 2.6)
-def lyreloops(): return X(curl('0,16 6,4 10,-6', 6, 1, 1.2, 3))
 def palmfrond(): return twig('0,24 0,4 0,-24', 7, 14, 3, 1.6, spread=55)
 def dolphin_(): return fit(F('dolphin'), 50, 40)
 def dove(): return fit(F('dovevase'), 50, 48)
@@ -119,14 +115,7 @@ def trident(): return Z('0,-16 0,44', 3) + Z('-14,-32 -14,-16 14,-16 14,-32', 3)
 def thyrsos(): return Z('0,-20 0,44', 2.6) + E(0, -29, 6.4, 11) - U(*[L(f'-7,{y} 0,{y + 3} 7,{y}', .9) for y in (-36, -31, -26, -21)]) + X(L('1,-18 8,-12 6,-2 10,6', 1.8, .8))
 def scorpion(): return fit(F('scorpion'), 44, 44)
 def wheatear(): return ear(9)
-def ssign(): return curl('0,-4 0,4', 9, 1, 1.15, 4.4, None, 9, 1, 1.15)      # the S of the Gaulish coins
-def pelletrose(): return rot(C(0, -13, 5), 6) + C(0, 0, 5.4)      # pellets round a pellet, Gaulish coins
-def lyrescroll(): return X(curl('0,22 -4,10 -12,0 -14,-12', 7, -1, 1.3, 4))      # two spirals from one stem, La Tene scabbards
-def trumpettriskele(): return rot(L('0,-5 8,-12 10,-22 4,-26', 3, 6.4) + lens(2, -26, 6, 3, 160), 3) + C(0, 0, 4.4)      # three trumpet curves about a boss, as on the plaque of Llyn Cerrig Bach
-def doublespiral(): return spiral(-13, 0, 10, 1.7, -90, 1, 3.4) + flip(spiral(-13, 0, 10, 1.7, -90, 1, 3.4), -1, -1) + L('-13,-10 -2,-8 2,8 13,10', 3.4)      # the double spiral of the Nordic bronzes
-def crownring(): return ring(0, 0, 18, 5) + U(*[at(poly('-3.4,-16 3.4,-16 4.6,-26 0,-21 -4.6,-26'), 0, 0, 1, a) for a in range(-60, 61, 30)])      # crown neck-ring of the Jastorf culture
 def circles(): return ring(0, 0, 20, 3.4) + ring(0, 0, 11, 3.4) + C(0, 0, 3.4)      # stamped circles of Thracian pottery
-def shook(): return curl('0,-14 0,14', 9, -1, 1.1, 4.4) + curl('0,14 0,-14', 9, -1, 1.1, 4.4)      # S-shaped belt hook of the Germanic graves
 
 def castro_sstamp(): return curl('-10,8 10,-8', 9, 1, 1.15, 3.4, None, 9, 1, 1.15)
 def arracada(): return moon(0, 2, 18, 0, .5) + (dots(9, 21.6, 1.9, 1, 120) & R(-30, 8, 30, 30)) + ring(0, -15, 3.6, 1.6) + Z('0,-11 0,-6', 1.6)      # the moon-shaped gold earrings of the castros, granules along the rim
@@ -199,7 +188,6 @@ def pharos():
     t3 = R(-5.4, -25, 5.4, -36) + R(-7, -38, 7, -36) + fit(F('nude'), 8, 12, 0, -45)
     return t1 + c1 + t2 + c2 + t3
 def lyre(): return L('-14,24 -20,6 -16,-14 -22,-30', 3.4, 2) + L('14,24 20,6 16,-14 22,-30', 3.4, 2) + R(-20, -26, 20, -23) + E(0, 26, 16, 7) + U(*[Z(f'{x},-24 {x},22', .9) for x in (-6, 0, 6)])
-def bigtorc(): return braidring(9, 28, 2.6, 2.4) - poly('0,0 -10,60 10,60') + C(-9, 30, 6) + C(9, 30, 6)
 def mirror(): return ring(0, -10, 30, 3) + X(spiral(-10, -14, 8, 1.6, 90, 1, 2)) + C(0, -2, 4) + L('0,20 0,30', 4) + ring(0, 36, 6, 2.6) + X(ring(7, 26, 4, 2))
 def falx(): return L('-10,46 -8,20 -4,-4 6,-26 20,-40', 3.4, 6) + L('20,-40 28,-42 32,-34', 5, 2) + R(-14, 30, -6, 48)
 def harpe():
@@ -325,28 +313,6 @@ def arch(): return U(*[(C(x, y, 9) - C(x, y, 5.6)) & R(x - 10, y - 10, x + 10, y
 def chakra(): return wheel(0, 0, 40, 24, 3, 6)
 def gorgonhead(): return fit(F('gorgon'), 80, 80)
 def stag(): return fit(F('stagreal'), 90, 96)
-def headstater():
-    """Laureate head of the Arvernian staters, after Philip II's Apollo: a big eye, the hair in rows of large curled locks, the wreath a row of leaves across it."""
-    head = S('-4,-30 -14,-26 -19,-16 -20,-11* -30,1* -22,4 -24,8 -21,10* -23,14 -20,19 -12,22 -2,19 -2,30* -6,44* 22,44* 18,28 26,12 28,-6 22,-22 10,-30')
-    locks = U(*[curl(f'{x},{y} {x + 6 * math.cos(math.radians(a))},{y + 6 * math.sin(math.radians(a))}', 4.4, 1, 1.1, 4.4) for x, y, a in ((20, -24, -60), (27, -10, -20), (29, 6, 10), (25, 20, 40), (17, 30, 80), (6, -32, -90))])
-    wreath = U(*[leaf(x, y, a, 11, 4.4) for x, y, a in ((-12, -22, -40), (-3, -22, -30), (6, -20, -20), (14, -16, -10), (21, -10, 0))])
-    cuts = U(*[curl(f'{x},{y} {x + 4},{y - 3}', 3, 1, 1.1, 1.1) for x, y in ((0, -8), (10, -4), (6, 6), (16, 8), (12, 18))])
-    return head + locks - wreath.fat(1) + wreath - cuts - lens(-17, -9, 3.6, 1.8) + C(-17, -9, 1) - L('-21,-14 -16,-15 -12,-13', 1.2, .8) - L('-23,7 -20,7', 1, .8)
-def horseaedui(): return celtic(F('horserun'), (-33, -18), (-16, 0), (17, -6))
-def whole(g): return G(max(getattr(g.g, 'geoms', [g.g]), key=lambda p: p.area))      # the body alone, without the bits a rounded edge cuts off
-def bull3(): b = whole(plain(F('bullwalk'), 1)) - ring(-42, -15, 2.6, 1.1) - spiral(-20, -2, 6, 1.6, 20, 1, 1.5) - spiral(22, -2, 6, 1.6, 200, 1, 1.5); return b + L('-34,-22 -34,-30 -32,-36', 3.4, 1.2)      # the third horn between the two, on the brow
-def ramserpent():
-    """The ram-horned serpent of the Gaulish gods: a thick body in an S, a ram's head with a curled horn, a row of pellets along its back."""
-    body = L('32,42 36,28 24,16 2,14 -14,4 -14,-10 -22,-22', 3, [5, 7, 8.6, 8.6, 8.6, 8])
-    head = S('-22,-30 -30,-30 -42,-24* -44,-20 -40,-16 -26,-14 -16,-18'); horn = spiral(-24, -26, 8, 1.6, 200, -1, 3)
-    return body + head - horn.fat(.9) + horn - C(-33, -24, 1.4) - U(*[C(x, y, 1.6) for x, y in ((30, 32), (16, 15), (0, 13), (-12, 2), (-15, -10))])
-def stagcernunnos():
-    """The stag beside the antlered god of Gundestrup: a plain body, a ring eye, spirals at the joints and great antlers."""
-    b = celtic(F('stagstand') - R(-36, -60, 2, -26), (-19, -21), (-8, 4), (18, 2))
-    return b + at(antlers(1.3), -14, -27, 1, 15) + at(flip(antlers(1.3)), -23, -27, 1, -15)
-def waterloo(): return S('-24,20* -24,0 -18,-14 0,-20 18,-14 24,0 24,20*') + X(L('-14,-14 -22,-30 -26,-44', 7, 3.4) + C(-26, -46, 4)) - X(curl('-6,10 -14,0 -10,-8', 3.4, 1, 1.2, 1.6)) - Z('-24,16 24,16', 1.4)      # the horned helmet from the Thames at Waterloo Bridge
-def ravenceltic(): return celtic(F('raven'), (-23, -40), (2, -8))      # the raven of the Celtic coins and of the Ciumesti helmet
-def stagrunning(): return celtic(F('stagrun'), (-29, -27), (-16, 8), (16, 6))
 def eyehelmet():
     """The silver helmets of Agighiol and Cotofenesti from the front: a tall cap with two great eyes and brows, hatched cheek-pieces."""
     cap = S('-26,14* -28,-10 -20,-30 -6,-42 0,-48* 6,-42 20,-30 28,-10 26,14*'); cheek = X(poly('-26,10 -14,10 -12,40 -24,44')) - U(*[Z(f'-26,{y} -12,{y + 2}', 1.4) for y in (18, 24, 30, 36)])
@@ -364,25 +330,6 @@ def phrygianhelmet():
     cheek = S('-18,8* -14,30 -8,44 -2,40* -4,28 4,8*') - U(*[Z(f'{x},14 {x + 2},36', 1.2) for x in (-12, -8, -4)])
     return skull - Z('-24,0 28,0', 1.6) - L('-4,-30 6,-44', 1.3, .7) + cheek
 def eaglesnake(): return over(fit(plain(F('eagleclosed'), 1.2), 70, 80, 0, -8), fit(snake('-30,0 -18,-7 -4,0 10,7 24,0 32,-8'), 80, 18, 0, 38), 1.2)      # the eagle with a snake in its claws of the coins of the Odrysian king Sparadokos
-def sunchariot():
-    """The sun chariot of Trundholm: the horse on its wheels draws the sun disc, spirals on the disc."""
-    horse = fit(plain(F('horsestand'), 2) - ring(-38, -26, 2.4, 1), 50, 46, -20, -2); disc = C(28, -6, 21) - C(28, -6, 18.6) + (C(28, -6, 17) - spiral(28, -6, 13, 2.2, 0, 1, 1.8)) - ring(28, -6, 17.8, .8)
-    wheels = U(*[ring(x, 28, 6, 2) + Z(f'{x - 4},28 {x + 4},28', 1.4) + Z(f'{x},24 {x},32', 1.4) for x in (-34, -8, 28)])
-    return horse + disc + wheels + Z('-34,20 -34,24', 2) + Z('-8,20 -8,24', 2) + Z('-8,18 28,18', 2.4) + Z('28,15 28,22', 2.4)
-def wagondejbjerg():
-    """The Dejbjerg wagons, found in a Danish bog: a light box with bronze-studded sides, four spoked wheels, a pole."""
-    box = R(-40, -18, 40, 2) - R(-36, -14, 36, -2) + U(*[C(x, -8, 2.2) for x in range(-30, 31, 10)]) + R(-26, -30, 26, -26) + R(-24, -26, -20, -18) + R(20, -26, 24, -18)
-    return box + U(*[wheel(x, 18, 14, 10, 2.4, 3) for x in (-26, 26)]) + L('40,-4 52,-8', 2.6)
-def oaktree():
-    """The sacred oak of the groves: a short thick trunk, spreading boughs, lobed oak leaves and acorns at their ends."""
-    trunk = L('0,46 1,24 0,10', 12, 7) + L('0,14 -14,2 -30,-6', 5, 2.4) + L('0,12 16,0 30,-8', 5, 2.4) + L('0,8 -4,-12 -10,-26', 4, 2) + L('0,8 6,-16 12,-30', 4, 2)
-    tips = [(-32, -10, -120), (32, -12, -60), (-12, -32, -100), (14, -36, -80), (-22, -22, -150), (24, -24, -30), (0, -26, -90)]
-    return trunk + U(*[at(oakleaf(), x, y, .5, a + 90) for x, y, a in tips]) + U(*[at(acorn(), x, y, .55) for x, y in ((-18, 0), (20, -2))])
-def boaramulet(): return plain(F('boarwild'), 3) - ring(-35, -4, 2.6, 1.2) + crest(*[(x, -21 - 3 * math.sin(math.radians((x + 30) * 3)), 0) for x in range(-28, 14, 5)])      # the boar figures the Aestii wear (Tacitus)
-def horsewhite(): return plain(F('horsereal'), 3.4) - ring(-36, -30, 2.6, 1.1)
-def wolfnorth(): return plain(F('wolfwalk'), 3) - ring(-32, -16, 2.4, 1.1)
-def wolfcrude(): return plain(F('wolfreal'), 2) - ring(-42, -20, 2.4, 1.1)
-def aurochscrude(): return whole(plain(F('bull'), .8)) - ring(-41, -18, 2.4, 1.1)
 A = lambda name: fit(F(name), 96, 90)      # a real animal or bird as it stands
 def u_lion(u, h): return fit(lion(), .92 * u, .9 * h, u / 2, h / 2, True)
 def u_stag(u, h): return fit(plain(F('staglie'), .4), .94 * u, .9 * h, u / 2, h / 2)
@@ -592,48 +539,48 @@ TABLE = {
   ]),
 'Arverni': dict(
   theme=[
-    ('horse of the staters', 'gold staters of the Arverni', lambda: fit(F('horsewalk'), 90, 80)),
-    ('laureate head', 'Arvernian staters after those of Philip II: the head in the Gaulish manner', lambda: fit(headstater(), 90, 96)),
-    ('carnyx', 'boar-headed war trumpet of the Gauls; found vector', lambda: fit(F('carnyxgaul'), 60, 98)),
-    ('lyre', 'Arvernian staters', lyre),
-    ('chariot wheel', 'Gaulish coins', lambda: wheel(0, 0, 40, 8, 5, 8)),
+    ('horse', 'the horse of the Arvernian staters, here a Gaulish horse in the La Tene manner; found vector', lambda: fit(F('horsegaul'), 90, 86)),
+    ('boar', 'the boar of the Gaulish war standards; found vector', lambda: fit(F('boargaul'), 98, 70)),
+    ('La Tene roundel', 'whirl of trumpet scrolls in a disc, La Tene metalwork; found vector', lambda: fit(F('roundellatene'), 92, 92)),
+    ('torc', 'the gold neck-ring of the Gaulish nobles; found vector', lambda: fit(F('torcsolid'), 84, 84)),
+    ('triskele', 'triskele of Gaulish coins and metalwork; found vector', lambda: fit(F('triskelebold'), 92, 92)),
   ],
   decoration=[
-    ('three pellets', 'Gaulish coins', threedots),
-    ('pellet rosette', 'Gaulish coins', pelletrose),
-    ('triskele', 'Gaulish coins', triskele),
-    ('S-sign', 'the S of the Gaulish coins', ssign),
-    ('small wheel', 'Gaulish coins', wheel_),
+    ('small triskele', 'Gaulish coins and metalwork; found vector', lambda: fit(F('triskelea'), 44, 44)),
+    ('whirl', 'whirl discs of La Tene metalwork; found vector', lambda: fit(F('whirldisc'), 42, 42)),
+    ('spearhead', 'the spears of the Gauls; found vector', lambda: fit(F('spearheadceltic'), 18, 48)),
+    ('double spiral', 'La Tene metalwork; found vector', lambda: fit(F('spiraldouble'), 48, 48)),
+    ('trumpet triskele', 'La Tene metalwork; found vector', lambda: fit(F('triskeleb'), 44, 44)),
   ]),
 'Aedui': dict(
   theme=[
     ('head with a torc', 'deity of the Gundestrup cauldron; found vector', lambda: fit(F('headtorc'), 90, 96)),
-    ('galloping horse', 'Aeduan coins: the horse in the Gaulish manner', lambda: fit(horseaedui(), 96, 80)),
-    ('three-horned bull', 'bronze bulls from Autun', lambda: fit(bull3(), 96, 72)),
-    ('ram-headed serpent', 'Gaulish gods', lambda: fit(ramserpent(), 90, 96)),
-    ('stag of Cernunnos', 'the stag beside the antlered god of Gundestrup', lambda: fit(stagcernunnos(), 90, 96)),
+    ('stag of Cernunnos', 'the stag beside the antlered god of Gundestrup; found vector', lambda: fit(F('stagspiral'), 90, 96)),
+    ('bull', 'the bronze bulls from Autun; found vector', lambda: fit(F('bullspiral'), 98, 72)),
+    ('serpent', 'the serpent of the Gaulish gods, as on the Gundestrup cauldron; found vector', lambda: fit(F('serpentring'), 90, 90)),
+    ('howling wolf', 'the wolf of the Gaulish coins; found vector', lambda: fit(F('wolfhowl'), 70, 96)),
   ],
   decoration=[
-    ('small torc', 'twisted Gaulish torc; found vector', lambda: fit(F('torctwisted'), 46, 46)),
-    ('small wheel', 'Aeduan coins', lambda: wheel_(6)),
-    ('crescent', 'Gaulish coins', crescent),
-    ('spiral', 'La Tene art', spiral_),
-    ('three pellets', 'Gaulish coins', threedots),
+    ('small triskele', 'La Tene metalwork; found vector', lambda: fit(F('triskelec'), 44, 44)),
+    ('three spirals', 'La Tene metalwork; found vector', lambda: fit(F('triskeled'), 44, 44)),
+    ('small serpent', 'the serpent of the Gaulish gods; found vector', lambda: fit(F('snakeknot'), 46, 46)),
+    ('trumpet triskele', 'La Tene metalwork; found vector', lambda: fit(F('triskelee'), 44, 44)),
+    ('whirl', 'whirl discs of La Tene metalwork; found vector', lambda: fit(F('whirldisc'), 42, 42)),
   ]),
 'Pritanoi': dict(
   theme=[
     ('horse of Uffington', 'the chalk horse on the hill of Uffington; found vector', lambda: fit(F('uffington'), 98, 80)),
-    ('Snettisham torc', 'gold torc of Snettisham', bigtorc),
-    ('Celtic boar', 'boar of a Celtic bronze, traced from the original', lambda: fit(F('celticboar'), 96, 96)),
-    ('Desborough mirror', 'bronze mirror of Desborough', mirror),
-    ('horned helmet', 'the bronze helmet from the Thames at Waterloo Bridge', lambda: fit(waterloo(), 80, 96)),
+    ('Celtic boar', 'boar of the British bronzes; found vector', lambda: fit(F('boarspiral'), 98, 60)),
+    ('trumpet triskele', 'the triskeles of the British bronzes, as the plaque of Llyn Cerrig Bach; found vector', lambda: fit(F('triskeleopen'), 92, 92)),
+    ('twisted torc', 'the twisted gold torcs of Snettisham; found vector', lambda: fit(F('torcbuffers'), 84, 84)),
+    ('war chariot', 'Caesar: the chariots of the Britons; found vector', lambda: fit(F('chariotceltic'), 98, 80)),
   ],
   decoration=[
-    ('enamel roundel', 'red enamel studs of British shields', lambda: ring(0, 0, 18, 4) + R(-2, -16, 2, 16) + R(-16, -2, 16, 2)),
-    ('trumpet triskele', 'plaque of Llyn Cerrig Bach', trumpettriskele),
-    ('lyre loops', 'British mirrors', lyreloops),
-    ('small triskele', 'British metalwork', triskele),
-    ('three rings', 'British metalwork', lambda: U(*[ring(x, y, 7, 2.4) for x, y in ((0, -9), (-8, 6), (8, 6))])),
+    ('small triskele', 'British metalwork; found vector', lambda: fit(F('triskelee'), 44, 44)),
+    ('three spirals', 'British metalwork; found vector', lambda: fit(F('triskelef'), 44, 44)),
+    ('double spiral', 'British metalwork; found vector', lambda: fit(F('spiraldouble'), 48, 48)),
+    ('whirl', 'whirl discs of British metalwork; found vector', lambda: fit(F('whirldisc'), 42, 42)),
+    ('spearhead', 'the spears of the Britons; found vector', lambda: fit(F('spearheadceltic'), 18, 48)),
   ]),
 'Getai': dict(
   theme=[
@@ -682,18 +629,18 @@ TABLE = {
   ]),
 'Swêboz': dict(
   theme=[
-    ('war ship', 'crewed ship of the northern rock carvings, the tradition of the Hjortspring boat; found vector', lambda: fit(F('shiprock'), 98, 60)),
-    ('aurochs', 'Caesar: the Germans hunt the aurochs for its horns', lambda: fit(aurochscrude(), 96, 80)),
-    ('framea', 'Tacitus: the Germans\' short spear', framea),
-    ('sun chariot', 'the sun chariot of Trundholm', lambda: fit(sunchariot(), 98, 80)),
-    ('wolf', 'the wolf of the northern forests', lambda: fit(wolfcrude(), 96, 80)),
+    ('war ship', 'crewed ship of the northern rock carvings, the tradition of the Hjortspring boat; found vector', lambda: fit(F('shipfigures'), 98, 64)),
+    ('drinking horn', 'Caesar: the Germans drink from the horns of the aurochs; found vector', lambda: fit(F('drinkinghorn'), 80, 90)),
+    ('warrior', 'armed man of the northern rock carvings; found vector', lambda: fit(F('warriorrock'), 70, 96)),
+    ('bird of prey', 'bird of prey of the Germanic brooches; found vector', lambda: fit(F('falconbrooch'), 90, 94)),
+    ('raven', 'the raven of the northern gods; found vector', lambda: fit(F('ravennorse'), 96, 96)),
   ],
   decoration=[
-    ('sun cross', 'Germanic bronzes', wheel_),
-    ('crown neck-ring', 'crown neck-rings of the Jastorf culture', crownring),
-    ('double spiral', 'Nordic bronzes', doublespiral),
-    ('ring and dot', 'Germanic bronzes', ringdot),
-    ('crescent', 'Germanic bronzes', crescent),
+    ('framea', 'Tacitus: the Germans\' short spear; found vector', lambda: fit(F('spearheadceltic'), 18, 48)),
+    ('arrow sign', 'the arrow of the god Tiwaz; found vector', lambda: fit(F('arrowtiwaz'), 40, 46)),
+    ('double spiral', 'Nordic bronzes; found vector', lambda: fit(F('spiraldouble'), 48, 48)),
+    ('small triskele', 'triskeles of the northern picture stones; found vector', lambda: fit(F('triskelef'), 44, 44)),
+    ('whirl', 'whirl discs of the northern picture stones; found vector', lambda: fit(F('whirldisc'), 42, 42)),
   ]),
 'Lusotannan': dict(
   theme=[
@@ -794,25 +741,25 @@ TABLE = {
   ]),
 'celtic': dict(
   theme=[
-    ('triskelion', 'La Tene metalwork', lambda: fit(triskele(), 90, 90)),
-    ('wheel of Taranis', 'Celtic wheel god', lambda: wheel(0, 0, 40, 6, 5, 8)),
-    ('raven', 'Celtic coins and the raven helmet of Ciumesti', lambda: fit(ravenceltic(), 90, 96)),
-    ('boar carnyx', 'boar-headed war trumpet of the Celts; found vector', lambda: fit(F('carnyxboar'), 50, 98)),
-    ('stag', 'leaping stag of La Tene art', lambda: fit(stagrunning(), 96, 90)),
+    ('triskele disc', 'triple spiral of La Tene metalwork; found vector', lambda: fit(F('triskeledisc'), 92, 92)),
+    ('stag', 'the stag of Celtic gods and coins; found vector', lambda: fit(F('stagknot'), 86, 98)),
+    ('raven', 'Celtic coins and the raven helmet of Ciumesti; found vector', lambda: fit(F('ravenknot'), 70, 96)),
+    ('boar', 'boar figures of the Celts, as the bronze boar of Neuvy-en-Sullias; found vector', lambda: fit(F('boarsmall'), 98, 60)),
+    ('wolf head', 'the wolf of Celtic coins; found vector', lambda: fit(F('wolfheadknot'), 84, 96)),
   ],
   border=[
-    ('S-scroll band', 'La Tene metalwork', lambda: band(u_sscroll, 16)),
-    ('running spirals', 'La Tene metalwork', lambda: band(u_spiral, 14)),
-    ('pellet band', 'Celtic coins', lambda: band(u_pellet, 30)),
-    ('cable band', 'Celtic torcs', lambda: braidring(16, 44, 3, 1.8)),
+    ('triskele chain', 'linked triskeles of La Tene metalwork', lambda: band(u_triskchain, 14)),
     ('tendril band', 'Waldalgesheim tendril of La Tene metalwork', lambda: band(u_tendril, 14)),
+    ('S-scroll band', 'S-scrolls of La Tene metalwork', lambda: band(u_sscroll, 16)),
+    ('lyre band', 'lyre scrolls of La Tene scabbards', lambda: band(u_lyre, 16)),
+    ('comma band', 'swelling commas of La Tene scabbards', lambda: band(u_comma, 16)),
   ],
   decoration=[
-    ('triskele', 'Celtic metalwork', triskele),
-    ('lyre scroll', 'lyre scrolls of La Tene scabbards', lyrescroll),
-    ('ring and dot', 'Celtic bronzes', ringdot),
-    ('three pellets', 'Celtic coins', threedots),
     ('small torc', 'Celtic buffer torc; found vector', lambda: fit(F('torcbuffer'), 46, 46)),
+    ('small triskele', 'Celtic metalwork; found vector', lambda: fit(F('triskeleg'), 44, 44)),
+    ('three spirals', 'Celtic metalwork; found vector', lambda: fit(F('triskeleh'), 44, 44)),
+    ('double spiral', 'Celtic metalwork; found vector', lambda: fit(F('spiraldouble'), 48, 48)),
+    ('small serpent', 'the serpent of the Celtic gods; found vector', lambda: fit(F('snakeknot'), 46, 46)),
   ]),
 'thracian': dict(
   theme=[
@@ -860,25 +807,25 @@ TABLE = {
   ]),
 'germanic': dict(
   theme=[
-    ('sacred white horse', 'Tacitus: white horses kept in the sacred groves', lambda: fit(horsewhite(), 96, 90)),
-    ('sacred oak', 'Tacitus: gods worshipped in groves', lambda: fit(oaktree(), 90, 96)),
-    ('boar of the Aestii', 'Tacitus: the Aestii wear boar figures', lambda: fit(boaramulet(), 96, 70)),
-    ('wagon of Nerthus', 'Tacitus: the goddess\' wagon; drawn after the Dejbjerg wagons', lambda: fit(wagondejbjerg(), 98, 80)),
-    ('northern wolf', 'the wolf of the northern forests', lambda: fit(wolfnorth(), 96, 80)),
+    ('eagle brooch', 'the garnet eagle brooches of the Goths; found vector', lambda: fit(F('eaglecloisonne'), 70, 98)),
+    ('leaping stag', 'the stag of the northern animal style; found vector', lambda: fit(F('staganimal'), 94, 96)),
+    ('ship with suns', 'ship and sun discs of the northern rock carvings; found vector', lambda: fit(F('shipsuns'), 96, 80)),
+    ('wolf', 'the wolf of the northern forests; found vector', lambda: fit(F('wolftribal'), 98, 66)),
+    ('sun man', 'man with a sun head, northern rock carvings; found vector', lambda: fit(F('sunman'), 70, 96)),
   ],
   border=[
-    ('wolf teeth', 'Germanic pottery', lambda: teeth(30, 49, 7) + teeth(30, 40.5, 6, False) + ring(0, 0, 49.6, 1) + ring(0, 0, 40, 1)),
-    ('ring and dot band', 'Germanic bronzes', lambda: band(u_ringdot, 22)),
-    ('zigzag band', 'Germanic pottery', lambda: band(u_zig, 18)),
-    ('cable band', 'Germanic bronzes', lambda: braidring(16, 44, 3, 1.8)),
-    ('herringbone band', 'Germanic pottery', lambda: band(u_herringpot, 18)),
+    ('ribbon interlace', 'two-strand interlace of Germanic animal ornament', lambda: braidring(16, 44, 3, 1.8)),
+    ('bird heads', 'bird heads of the Germanic animal style', lambda: band(u_birdhead, 14)),
+    ('garnet cells', 'stepped garnet cells of Germanic cloisonne', lambda: band(u_cells, 18)),
+    ('ring and dot band', 'stamped rings of Germanic bronzes', lambda: band(u_ringdot, 22)),
+    ('running spirals', 'running spirals of the Nordic bronzes', lambda: band(u_nordicspiral, 13)),
   ],
   decoration=[
-    ('sun wheel', 'Germanic bronzes', wheel_),
-    ('ring and dot', 'Germanic bronzes', ringdot),
-    ('S-hook', 'S-shaped belt hooks of Germanic graves', shook),
-    ('crescent', 'Germanic bronzes', crescent),
-    ('lozenge', 'Germanic pottery', lozenge),
+    ('arrow sign', 'the arrow of the god Tiwaz; found vector', lambda: fit(F('arrowtiwaz'), 40, 46)),
+    ('double spiral', 'Nordic bronzes; found vector', lambda: fit(F('spiraldouble'), 48, 48)),
+    ('whirl', 'whirl discs of the northern picture stones; found vector', lambda: fit(F('whirldisc'), 42, 42)),
+    ('spearhead', 'Tacitus: the Germans\' short spear; found vector', lambda: fit(F('spearheadceltic'), 18, 48)),
+    ('small triskele', 'triskeles of the northern picture stones; found vector', lambda: fit(F('triskelec'), 44, 44)),
   ]),
 'iberian': dict(
   theme=[
