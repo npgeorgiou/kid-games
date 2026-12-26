@@ -35,10 +35,6 @@ def boar():
     g = F('boarwild') - R(44.6, -2, 60, 30); top = lambda x: g.g.intersection(LineString([(x, -60), (x, 60)])).bounds[1]
     hair = U(*[at(poly('-1.4,1.6 0,-1 1.4,1.6'), x, top(x) + 1.6, 1 + 6 * (1 - (x + 34) / 58) ** 1.5, math.degrees(math.atan2(top(x + 1) - top(x - 1), 2)) + 28) for x in np.arange(-34, 24, 2.4)])
     return g + hair + L('-44.6,9 -48.4,5.6 -47.6,1.6', 2.2, .7) + L('41,-6 45,0 44,6', 1.6, 1)
-def lionhead():
-    """The head of a real lion with its mane, its locks cut off ragged below: the eye, the mouth and the edge of the mane."""
-    g = (F('lionmane') & (E(-30, -22, 20, 28) + R(-60, -60, -36, 8))) - saw(-54, -10, 7, -5, 9) - U(*[at(L('0,0 2,6 0,12', 1.2, .6), x, y, 1, a) for x, y, a in ((-24, -40, 20), (-18, -30, 10), (-15, -18, 0), (-17, -6, -10), (-26, -28, 15), (-23, -14, 0))])
-    return g - eyehole(-40.6, -32, 1.6, 10) - L('-51,-23 -47,-22 -44,-20.6', 1.3, .8) - L('-33,-46 -30.6,-36 -31.6,-26 -36,-16 -44,-10', 1.8, 1.1)
 def wolfhead():
     """A wolf's head, jaws open; no beard: plain cheek and a smooth throat."""
     g = F('wolfhead') - S('-52,0* -46,4 -40,9.6 -34,8.4 -29.4,9* -28.8,15* -36,18.6 -52,18*')
@@ -57,9 +53,7 @@ def horsecelt():
     """The horse of the Celtic coins, with a wing and spirals."""
     h = F('horsewalk') - spiral(-13, 0, 6.6, 1.6, 20, 1, 1.7) - spiral(30, 0, 6.6, 1.6, 200, 1, 1.7); return over(wingfor(.5, -4, -10, -20), h, 1.4)
 def antlers(k=1): return U(at(L('0,0 -3,-8 1,-18 9,-26 20,-30', 3, 1.6), k=k), *[at(L(t, 2.2, .9), k=k) for t in ('-2,-5 -9,-8 -13,-14', '-1,-14 -8,-19 -10,-26', '4,-22 1,-30 3,-36', '12,-28 12,-35 16,-40', '20,-30 26,-31 30,-36')])
-def staggrazing():
-    g = F('cowgraze') - poly('-34,-14 -14,-14 -14,-45 -34,-45'); g = g + leaf(-36, -13, -40, 11, 5)
-    return g + at(antlers(.62), -35, -11, 1, -58) + at(antlers(.62), -33, -13, 1, -32) - eyehole(-42, -4, 1.1, -60) - L('-8,-24 -14,-12 -8,2', 1.5, 1) - L('26,-22 18,-10 26,2', 1.5, 1) - L('-49,6 -45,8', 1)
+def staggrazing(): return F('staggrazing')      # a found vector of the grazing stag, whole
 
 # ---------------- SECTION: BIRDS -- eagles, falcon, owl
 def eaglehead(): return at(F('eaglerise') & S('-46,-46* -6,-46* -11,-36 -12.4,-27 -9.6,-16 -14,-8 -26,-7 -34,-13 -34,-22 -46,-27*'), 21.6, 4.4, 1.04)      # with its neck
@@ -71,9 +65,6 @@ def romaneagle(bolt=True, spread=-17):
     g = over(eaglehead(), over(body, wings, 1.1), 1.1); g = over(thigh + claw, over(g, tail, 1.1), 1.1)
     if bolt: b = X(S('0,28* 12,26.4 24,29.4 12,33* 0,31.4*') + L('10,28 20,23.6 27,24.4', 1.5, .9) + L('10,31.6 20,35.6 27,34.6', 1.5, .9)); g = over(claw, over(b, g - claw, 1), .8)
     return g
-def horus():
-    """The falcon god with the sun above his head: a plain silhouette, only the eye cut in."""
-    g = solid(romaneagle(False, 36)).fat(.8).fat(-.8); return g - eyehole(-4.5, -32, 1.3) + C(0, -52, 7)
 def eaglestooping():
     """An eagle diving with its wings raised, as a real eagle stoops on its prey: the eye and the edge of the near wing."""
     return F('eaglestoop')

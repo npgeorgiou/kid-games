@@ -4,7 +4,7 @@ import numpy as np
 from shapely import affinity
 from shapely.geometry import LineString, Polygon, box
 from pen import *
-from creatures import F, fit, over, ticks, eyehole, lion, leopard, lionhead, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, horus, zeus, arethusa, horseman, dioskouros, herakles, eaglestooping, boar, houndleaping, archer, seated, dionysos, sphinx, runningleg, warelephant, dragonstandard, crestedserpent, ringserpent, curleddragon
+from creatures import F, fit, over, ticks, eyehole, lion, leopard, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, zeus, arethusa, horseman, dioskouros, herakles, eaglestooping, boar, houndleaping, archer, seated, dionysos, sphinx, runningleg, warelephant, dragonstandard, crestedserpent, ringserpent, curleddragon
 d = {}
 
 # ---------------- SECTION: FIGURES 1 -- gorgon with tongue, palm, two serpents, big serpent, lion face
@@ -619,7 +619,7 @@ d['laughing gorgon'] = rim(1, 1.4) + keyring(24, 41, 6.6) + ring(0, 0, 39.6, 1.2
 
 # ---------------- SECTION: CREATURES -- every sign with an animal, a bird or a person, made from the bodies in creatures.py
 RIM = lambda w=2.4: ring(0, 0, 50, w)
-from creatures import F, fit, helmetside, plain, vase, celtic, eastern, crest, solid, over, ticks, eyehole, lion, leopard, lionhead, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, zeus, arethusa, horseman, dioskouros, herakles, eaglestooping, boar, houndleaping, archer, seated, dionysos, sphinx, runningleg, warelephant
+from creatures import F, fit, helmetside, plain, vase, celtic, eastern, crest, solid, over, ticks, eyehole, lion, leopard, wolfhead, staglying, horsebridled, pegasus, horsecelt, staggrazing, romaneagle, eagleswooping, eagleonhare, zeus, arethusa, horseman, dioskouros, herakles, eaglestooping, boar, houndleaping, archer, seated, dionysos, sphinx, runningleg, warelephant
 DOG = lambda: celtic(F('dogstand'), (-36, -28), (-20, 0), (22, 0))
 BOAR = lambda: F('celticboar')      # the boar of a Celtic bronze, traced from the original
 DOTTED = lambda: RIM(1.4) + dots(54, 46.6, 1) + ring(0, 0, 43.6, 1.2)
@@ -640,7 +640,7 @@ d['bridled horse'] = RIM(6) + ring(0, 0, 41.6, 1.2) + fit(horsebridled(), 66, 66
 d['eagle and hare'] = RIM(1.4) + _box(28) + ring(0, 0, 40, 1.4) + fit(eagleonhare(), 64, 67, 1, 0)
 d['winged horse'] = fit(pegasus(), 104, 96)
 d['elephant'] = fit(F('elephant'), 96, 90)
-d["lion's head"] = fit(lionhead(), 96, 98, 0, 0, True)
+d["lion's head"] = fit(F('lionvase'), 96, 98)      # after a Greek vase, a found vector
 d['seated Apollo'] = rim(1, 3) + ring(0, 0, 43, 1.6) + keyring(16, 34, 7) + ring(0, 0, 32.5, 1.6) + fit(seated(), 44, 48, -1, -1) + (ground(-28, 28, 23.4, 1.4) & C(0, 0, 31.6))
 d['eagle of Ptolemy'] = fit(F('eagleclosed'), 84, 84, 0, -6) + _bt()
 d['octopus'] = fit(F('octopus'), 90, 98)
@@ -691,7 +691,7 @@ d['bull head'] = RIM(3.4) + ring(0, 0, 45, 1.2) + fit(plain(F('ox2') - R(-20, 38
 d['ibex'] = fit(plain(F('goat2'), r=1), 90, 98)
 d["horse's head"] = fit(F('horsehead'), 98, 100)
 d['lying stag'] = fit(staglying() - spiral(-10, 14, 5.6, 1.6, 20, 1, 1.8), 98, 98)
-d['owl of Athens'] = RIM() + fit(F('owlopen'), 82, 60, 0, 3) + X(twig('4,-36 14,-34 24,-28', 5, 5.4, 2.4, 1)) + C(0, -36, 1.6) + ground(-20, 20, 27, 1.6)
+d['owl of Athens'] = RIM() + fit(F('owlathens'), 78, 78)      # a found vector of the Athenian owl, whole
 d['cock'] = DOTTED() + fit(F('cock'), 68, 68, 0, -2) + (ground(-24, 24, 34, 1.6) & C(0, 0, 43))
 d['Arethusa and dolphins'] = RIM(1.4) + dots(60, 47.4, 0.9) + ring(0, 0, 44.8, 1) + fit(arethusa(), 58, 58, 0, 0) + X(U(*[G(affinity.translate(affinity.rotate(fit(vase(F('dolphin'), (-41, 5)), 22, 22, 0, 0, m).g, a, origin=(0, 0)), x, y)) for x, y, a, m in ((-33, -18, -60, False), (-33, 18, -120, True))]))
 d['grazing stag'] = fit(staggrazing(), 98, 90, 0, -2) + ground(-46, 46, 43)
@@ -731,7 +731,7 @@ d['Armenian tiara'] = _ti - X(L('-21,-20 -24,2 -22.6,18', 1.2)) - Z('-22,-25.6 2
 _eq = fit(romaneagle(False), 19.6, 25)
 d['quarters with eagles'] = oval(60) - oval(60).fat(-1.6) + (_qv - move(_eq, 12.4, -21) - move(_eq, -12.4, 22) - (R(1, -37.6, 30, -36.2) + R(-30, 36.2, -1, 37.6))) + at(sscroll(), -13, -6, 0.86) + at(at(sscroll(), -13, -6, 0.86), 0, 0, 1, 180) + S('-17,0* -13,-5 13,-5 17,0* 13,5 -13,5') - X(C(12.6, 0, 1.3))
 d['standard: open hand'] = fit(F('hand') - Z('-30,43 30,43', 1.4), 32, 40, 1, -15) + move(laurels(27.6, 10, 9.4, 3.8, 46, 0, 1.4), 0, -18) + R(-7, 5, 9, 8) + S('-3,8* 5,8* 4,14* -2,14*') + R(-23, 14, 25, 27) - R(-21.4, 15.6, 23.4, 25.4) + at(U(*[g for g in (Z('-18,-3.4 -15.6,3.4 -13.2,-3.4', 1.4), Z('-10.4,-3.4 -10.4,3.4', 1.4), Z('-3,-2.8 -7.4,-2.8 -7.4,2.8 -3,2.8', 1.4), Z('-1,-2.8 5,-2.8', 1.4), Z('2,-2.8 2,3.4', 1.4), Z('7.4,3.4 7.4,-2.8 11.6,-2.8 11.6,.2 7.4,.2 11.8,3.4', 1.3), Z('14.4,-3.4 14.4,3.4', 1.4), Z('17,-3.4 21.4,3.4', 1.4), Z('21.4,-3.4 17,3.4', 1.4))]), 0, 20.5, 0.94) + R(-1.6, 27, 3.6, 31) + (C(1, 38, 7) - C(1, 38, 5) + C(1, 38, 2.6)) + R(-1.6, 45, 3.6, 50) + U(*[Z(f'{x},27 {x},37', 1.8) + S(f'{x},36* {x + 2.2},40 {x},44* {x - 2.2},40') for x in (-20, 22)])
-d['winged god'] = fit(horus(), 110, 98)
+d['winged god'] = fit(F('nike'), 104, 98)      # Nike after a Greek vase, a found vector
 d['hound and ring'] = fit(celtic(F('houndreal'), (-38, -30), (-20, -6), (24, -6)), 96, 84, 0, 2, True) + ring(-12, -34, 8, 2) + C(-12, -34, 3)
 _braid = lambda x, y0, y1: U(*[at(S('-2.6,-3* 2.6,-3* 3,1 0,3.4 -3,1'), x + (y - y0) * .06, y) for y in np.arange(y0, y1, 5.6)])
 d['gorgon with braids'] = at(gorgon147(), 0, -8, 1.12) + X(_braid(36, -4, 40) + _braid(30, 24, 47) + _braid(41.6, 4, 34))
