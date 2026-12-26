@@ -373,6 +373,7 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     r = act('rest,shuffler:3,rest,rest,hero,rest,rest,rest,rest', 1, {'life': 3, 'armor': 0}); report(r['state'] == 'lost', 'equal fists: both die', str(r))
     r = act('rest,cornerer:5,rest,rest,hero,rest,rest,rest,rest', 1, {'life': 3, 'armor': 5}); report((r['at'][1], r['life'], r['armor'], r['clock']) == (2, 3, 0, 1), 'armor takes the hit first; the monster keeps what is left; time passes on a hit', str(r))
     r = act('rest,rest,crusher,rest,hero,rest,rest,rest,rest', 1, {'life': 5, 'armor': 0}); report((r['life'], r['clock']) == (4, 1), 'Crusher hits for 1 when the hero steps next to it', str(r))
+    r = act('rest,cornerer:2,rest,hero,rest,rest,rest,cornerer:2,rest', 4, {'life': 5, 'armor': 0}); report(r['life'] == 3, 'two Cornerers across the middle: stepping between them hits', str(r))
     r = act('rest,cornerer:5,crusher,rest,hero,rest,rest,rest,rest', 1, {'life': 3, 'armor': 5}); report(r['life'] == 3 and r['hero'] == 4, 'a hit without moving is not a step next to Crusher', str(r))
     places = q.evaluate("() => { const at = new Set(); for (let g = 0; g < 300; g++) E.start('frostborn', g, cfg).tiles.forEach((t, i) => { if (t && t.kind === 'cornerer') at.add(i); }); return [...at].sort(); }")
     q.locator('#levels button', has_text='Neutrals').click()

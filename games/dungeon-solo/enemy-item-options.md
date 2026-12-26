@@ -57,7 +57,7 @@ Ascendants are out (owner). Reedstalkers have no units (owner). Units of the own
 | Bastion | Retort | Survives your blow: hits you back. Fists: 3. |
 | Bastion | Rampart | Every step or hit: every monster +1 fist. Fists: 1. |
 | Bastion | Guard | While you touch it, you must hit it first. Fists: 2. |
-| Collision | Cornerer | Edges and corners only. Two in the corners of one edge: stepping into or out of the tile between them hits you for its fists. Fists: 2. |
+| Collision | Cornerer | Edges and corners only. Two across each other in a row or column: stepping into or out of the tile between them hits you for its fists. Fists: 2. |
 | Collision | Crusher | Each time you step next to it: hits you for 1. Fists: 3. |
 | Collision | Shuffler | Every step or hit: swaps two touching tiles, the worst way for you. Fists: 1. |
 | Frostborn | Frost Warden | Your ability is frozen. Fists: 2. |

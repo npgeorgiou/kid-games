@@ -2,25 +2,24 @@
 // Collision: brawlers who use the shape of the grid. The owner's units: Cornerer, Crusher, Shuffler.
 // Shuffler's choice: a minimax search, as in chess programs. It tries every pair of touching tiles, looks at the best the hero could then do in his next 2 moves, and keeps the swap where that best is worst;
 // how bad the board looks (badness) decides between swaps that come out nearly the same.
-const EDGES = [[0, 2, 1], [0, 6, 3], [2, 8, 5], [6, 8, 7]];   // two corners and the tile between them
+const ACROSS = [[0, 2, 1], [3, 5, 4], [6, 8, 7], [0, 6, 3], [1, 7, 4], [2, 8, 5]];   // two tiles across each other in a row or column, and the tile between them
 const GOOD = ['heal', 'food', 'armor', 'cloak', 'gold', 'shrine', 'apple', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
 const CRUSH = 1;
 module.exports = h => {
   const {S, near, mon, T, ab, E} = h;
-  const lines = () => EDGES.filter(([a, b]) => mon(a) && mon(b) && ab(a) === 'cornerer' && ab(b) === 'cornerer');
-  // how bad the board is for the hero: monsters' fists beside him, good tiles beside him, Cornerers on corners, Cornerer lines
+  const lines = () => ACROSS.filter(([a, b]) => mon(a) && mon(b) && ab(a) === 'cornerer' && ab(b) === 'cornerer');
+  // how bad the board is for the hero: monsters' fists beside him, good tiles beside him, Cornerer lines
   const badness = () => {
     const s = S(); let v = 0;
     for (const j of near(s.hero)) { const t = s.tiles[j]; if (!t) continue; if (t.m) v += E.strengthOf(j); else if (GOOD.includes(t.kind)) v -= 2; }
-    v += 5 * [0, 2, 6, 8].filter(j => mon(j) && ab(j) === 'cornerer').length;   // a Cornerer is strong only on a corner
     return v + 10 * lines().length;
   };
   const swap = (a, b) => { const s = S(); [s.tiles[a], s.tiles[b]] = [s.tiles[b], s.tiles[a]]; };
   return {
     cornerer: {
       name: 'Cornerer', body: {life: 2},
-      text: 'Edges and corners only. Two in the corners of one edge: stepping into or out of the tile between them hits you for its fists.',
-      note: 'Two in the corners of one edge make that edge\'s middle tile dangerous. Kill one to break the line.',
+      text: 'Edges and corners only. Two across each other in a row or column: stepping into or out of the tile between them hits you for its fists.',
+      note: 'Two across each other make the tile between them dangerous. Kill one to break the line.',
       interacts: [{with: 'shuffler', short: 'moved into a line', reason: 'makes Shuffler build lines that hit the hero'}],
       only: at => at !== 4,
       left: (c, o, from) => {
