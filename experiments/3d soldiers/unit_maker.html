@@ -7571,6 +7571,11 @@ cv.addEventListener('wheel', e => { e.preventDefault(); view.far = Math.min(40, 
 const small = new T.WebGLRenderer({antialias: true, alpha: true}); small.setSize(200, 200);
 const box = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, -50, 50), holder = new T.Group(), ghost = new T.Mesh(shape(D.body), new T.MeshLambertMaterial({color: 0x6b675f}));
 box.add(lights(), holder);
+// Held things and helmets are drawn to one scale per group (weapons per soldier type, shields, helmets): the largest fills its picture.
+// A shield is measured by its painted side only, so javelins held behind it do not count.
+const extent = o => { const P = o.points, use = o.face ? o.faces.filter((_, i) => o.face[i * 2] !== null) : o.faces; let m = 0; for (let k = 0; k < 3; k++) { let lo = Infinity, hi = -Infinity; for (const f of use) { lo = Math.min(lo, P[f * 3 + k]); hi = Math.max(hi, P[f * 3 + k]); } m = Math.max(m, hi - lo); } return m; };
+const group = o => o.slot === 'weapon' ? 'weapon ' + o.types[0] : o.slot, largest = {};
+for (const o of D.objects) if (['weapon', 'shield', 'helmet'].includes(o.slot) && o.kind !== 'standard') largest[group(o)] = Math.max(largest[group(o)] || 0, o.size = extent(o));
 function picture(o, canvas) {
   if (o.slot === 'symbol') { canvas.width = canvas.height = 200; const g = canvas.getContext('2d'), k = 188 / Math.max(HIGH, o.w), w = o.w * k, h = HIGH * k; g.beginPath(); g.roundRect(0, 0, 200, 200, 14); g.clip(); g.fillStyle = coloursOf(unit())[0]; g.fillRect(0, 0, 200, 200); g.translate(100 - w / 2, 100 - h / 2); g.scale(k, k); g.fillStyle = coloursOf(unit())[1]; g.fill(o.path, 'evenodd'); return; }
   const m = new T.Mesh(shape(o), o.face ? shieldPaint(o, null, coloursOf(unit())) : paint), held = ['weapon', 'shield'].includes(o.slot), worn = !held && o.slot !== 'helmet';
@@ -7584,7 +7589,7 @@ function picture(o, canvas) {
   holder.updateMatrixWorld(true);
   const b = new T.Box3().setFromObject(m, true); if (o.kind === 'standard') b.min.y = b.max.y - 1.3;
  if (worn) { const low = ['pteryges', 'belt'].includes(o.slot); b.union(new T.Box3(new T.Vector3(-.3, low ? .4 : .55, -.4), new T.Vector3(.3, low ? .95 : 1.5, .4))); }
-  const c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()), r = Math.max(z.x, z.y) * .56;
+  const c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()), r = o.size ? largest[group(o)] * (o.slot === 'weapon' ? .4 : .56) : Math.max(z.x, z.y) * .56;      // a weapon lies corner to corner
   Object.assign(eye, {left: c.x - r, right: c.x + r, top: c.y + r, bottom: c.y - r}); eye.position.set(0, 0, c.z); eye.updateProjectionMatrix();
   small.render(box, eye); canvas.width = canvas.height = 200; canvas.getContext('2d').drawImage(small.domElement, 0, 0);
 }

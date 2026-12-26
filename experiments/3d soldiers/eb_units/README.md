@@ -99,3 +99,6 @@ The unit maker works with the user's 19 attached objects and the 391 new ones, p
 ## Task list
 - Use the symbols on banners.
 - Own textures per faction, with faction colours.
+- Unit maker: tile names and tooltips list only the units of the chosen faction. Needs each unit's factions (`ownership` in the mod's export_descr_unit.txt, which is not in the repo): get the file from him, export the factions per unit.
+- Shields hang too low (short legs, human-length animations): he picks a fix from the ideas sent (lift the shield arm for one-handed types / shorten the arm bones / lift only the shield / two-bone IK in one-handed clips).
+- Redraw symbols, every animal in its culture's own art: hound and dots, lion's head, winged god (no stray dots, nothing hiding the bird), dogs and wheel (dogs per faction style), every stag, deer and lion; serpent dragons without the beard; Getai stooping eagle after Greek vase eagles; Pontos animals; Carthage horses as on ancient vases; Aedui boars in Celtic style; Baktria Herakles, riders, leopard in vase style; Pahlava animals in eastern style; Saba simpler; Greek Arethousa prettier face, and her dolphins; the helmet side-on, not three-quarter; horned lion without horns; lion medal and ox skull in vase style.
