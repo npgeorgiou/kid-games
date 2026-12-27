@@ -4,7 +4,7 @@
    or the long weapon's own type; its shape only names it (axe, club, sword, curved sword). A shield goes to every type of its units: first javelins if it holds some, else the most frequent close fight.
 2. Swords, axes, clubs and two-handers keep the mod's own grip: all of one kind get the same turn and size, the turn that brings their average direction onto the user's
    object of that kind, around the hand. Long weapons and bows get the direction, roll, grip and size of the user's object; shields its direction and size.
-Spare javelins held behind a board are cut off it: each becomes a javelin of the javelinman, the board a shield of the javelinman and of spearmen, axemen and swordsmen (the unit maker puts the javelins back behind it).
+A shield's boss is moved to the middle of its board (center_boss). Spare javelins held behind a board are cut off it: each becomes a javelin of the javelinman, the board a shield of the javelinman and of spearmen, axemen and swordsmen (the unit maker puts the javelins back behind it).
 Where no unit's animation uses it (officers, weapons that are only worn), its shape decides."""
 import os,sys,json,pickle;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *;from comp import comps;from paint import shown,cut;from units import units as UNITS,cultures;from scipy.spatial import cKDTree;from shape import same,stick,tip;import cv2
@@ -44,6 +44,17 @@ def board_frame(P,F):
     (_,_),(w,h),ang=cv2.minAreaRect(p2);t=np.radians(ang);x=u*np.cos(t)+v*np.sin(t);y=np.cross(n,x)
     if w<h: x,y=y,-x
     B=np.array([x,y,np.cross(x,y)]);lo=(q@B.T).min(0);hi=(q@B.T).max(0);return B,(lo+hi)/2@B,hi-lo,b
+def center_boss(P,F):
+    """The boss is the loose piece nearest the board's middle (under a third of the board high, its middle within a quarter of it):
+    it and the pieces on it (overlapping it seen face-on) move along the board so that its middle is the board's middle."""
+    B,c,d,b=board_frame(P,F);P=P.copy();q=(P-c)@B[:2].T;key=lambda x:tuple(np.unique(x))
+    boxes=[(np.unique(x),q[np.unique(x)].min(0),q[np.unique(x)].max(0)) for x in parts(P,F) if key(x)!=key(b)]
+    boxes=[x for x in boxes if (x[2]-x[1]).max()<d[1]/3 and np.abs((x[1]+x[2])/2).max()<d[1]/4]
+    if not boxes: return P
+    _,lo,hi=min(boxes,key=lambda x:np.linalg.norm(x[1]+x[2]));m=(lo+hi)/2@B[:2]
+    for v,l,h in boxes:
+        if (l<=hi).all() and (lo<=h).all(): P[v]-=m
+    return P
 def nearest(B,G,keep=0):
     """Choose the signs of frame B so that turning it onto G is the smallest turn."""
     best=max(([s*B[0],t*B[1],s*t*B[2]] for s in((1,-1) if not keep else (keep,)) for t in(1,-1)),key=lambda c:np.trace(np.array(c).T@G));return np.array(best)
@@ -114,7 +125,7 @@ for h in K:
         types=[t] if t in('swordsman','axeman','two_hander') and kind in SHORT else [{'swordS':'swordsman','swordC':'swordsman','axe':'axeman','club':'axeman','two-hander':'two_hander','javelin':'javelinman','spear':'spearman','pike':'pikeman'}[kind]]
     elif nm=='primary weapon': Q=place_bow(h);cat,types,bone,k,kind='bow',['archer'],'Lhand','bow','bow'
     else:
-        P,F,h['uv'],spare=split_javelins(P,F,h['uv']);h.update(P=P,F=F);st=bool(spare);_,_,d,bc=board_frame(P,F);bent=d[2]>.17 and len(np.unique(np.round(P[np.unique(bc)],2),axis=0))>=12 and d[0]/d[1]>1.2
+        P,F,h['uv'],spare=split_javelins(P,F,h['uv']);P=center_boss(P,F);h.update(P=P,F=F);st=bool(spare);_,_,d,bc=board_frame(P,F);bent=d[2]>.17 and len(np.unique(np.round(P[np.unique(bc)],2),axis=0))>=12 and d[0]/d[1]>1.2
         if b=='Lelbow' and d[0]<.7: k,s,cap,cat,own='SMALL ELBOW SHIELD',1.05,1.2,'small shield','pikeman'
         elif b=='Lelbow': k,s,cap,cat,own='hoplite shield',1.371,1.1,'round shield','spearman'
         else: k,s,cap=('shield with javelins',1.0,1.05) if st else ('Shield',1.22,1.1) if bent else ('small square shield.001',1.22,1.45);cat,own='curved shield' if bent else 'flat shield','swordsman'   # held where it was, javelins or not
