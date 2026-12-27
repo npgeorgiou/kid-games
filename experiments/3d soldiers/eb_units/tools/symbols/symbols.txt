@@ -35,7 +35,7 @@ elephant | Arche Seleukeia | whole | Thorakitai
 four sigmas | Arche Seleukeia | sign | Mistophoroi Keltohellenikoi Hoplitai
 gorgon with tongue | Arche Seleukeia | whole | Pheraspidai
 lion's head | Arche Seleukeia | sign
-rings and rosette | Arche Seleukeia, Epeiros | whole | Hypaspistai
+rings and rosette | Epeiros, Arche Seleukeia | whole | Hypaspistai
 seated Apollo | Arche Seleukeia | whole | Hellenic Carthaginian General
 winged god | Arche Seleukeia | sign
 corn ears | Ptolemaioi | sign | Mistophoroi Keltohellenikoi Hoplitai
@@ -44,7 +44,6 @@ eye of Horus | Ptolemaioi | sign
 octopus | Ptolemaioi | whole | Peltastai
 snake disc | Ptolemaioi | whole | Basilikon Agema
 standing eagle | Ptolemaioi | whole | Hellenic Standardbearer
-Herakles | Baktria | sign
 bull face | Baktria | whole | Pheraspidai
 knobbed wheel | Baktria | sign | Hoplitai Indohellenikoi
 six hooked rays | Baktria | whole | Thureophoroi
@@ -98,7 +97,7 @@ six spirals | Aedui | whole | Gaeroas
 small scrolls | Aedui | whole | Taramonnos
 spirals and chequer | Aedui | whole | Milnaht
 standard: boar | Aedui | sign
-torcs | Aedui, Arverni | whole | Bataroas
+torcs | Arverni, Aedui | whole | Bataroas
 two triangles | Aedui | whole | Goidilic Laecha
 waves and stars | Aedui | whole | Bagaudas
 wheel | Aedui | sign
@@ -145,7 +144,6 @@ bright star | Hayasdan | whole | Mardig Sooseramartik
 cup and horns | Hayasdan | sign | Iudaioi Taxeis
 eagle wings | Hayasdan | whole | Aspet Hetselazor
 eagles and rosette | Hayasdan | whole
-Armenian tiara | Hayasdan | sign
 sunrays | Hayasdan | whole | Kardaka
 three-pronged spear | Hayasdan | sign
 two birds and a star | Hayasdan | whole | Babylonian Heavy Infantry
@@ -153,7 +151,6 @@ horned sign | Pahlava | whole | Katpatuka Zanteush
 horse | Pahlava | sign
 leaping hound | Pahlava | sign | Pantodapoi Phalangitai
 lion griffin | Pahlava | whole
-satyr face | Pahlava | whole | Kardaka
 zigzag moon | Pahlava | whole | Artish Pada
 curl cross | Swêboz | whole | Druhtiz Habukisku
 four blades | Swêboz | whole | Ridanz
@@ -203,7 +200,6 @@ wings and bolts | Rome | whole | Cohortes Reformata
 wings and stars | Rome | whole | Cohortes Praetoriana
 wreath | Rome | whole | Eqvites Hispanorvm (Hispanic Auxiliary Cavalry)
 amphora | hellenic | whole | Toxotai Kretikoi
-elephant with riders | hellenic | whole | Agema Hellenikon
 hippocamp | hellenic | whole | Agema Hellenikon
 moons and lion heads | hellenic | whole | Parthohellenikoi Thureophoroi
 owl of Athens | hellenic | whole | Red Sea Hoplites
@@ -213,12 +209,9 @@ eight-ray star | hellenic | whole | Hetairoi Aspidophoroi
 four loops | hellenic | whole | Thureopheromenoi Toxotai
 flower rings | hellenic | whole | Peltastai Indohellenikoi
 four-spoked wheel | hellenic | whole | Massiliotes Hoplitai (Massilian Medium Hoplites)
-Arethusa and dolphins | hellenic | whole | Syracuse Hoplite
 gorgon with braids | hellenic | sign
 grazing stag | hellenic | sign | Thureophoroi
-helmet | hellenic | whole | Hoplitai
-palmette and tendrils | hellenic | sign | Epilektoi Hoplitai
-lion in a ring | hellenic, Pontos | whole | Lonchophoroi Hippeis
+lion in a ring | Pontos | whole | Lonchophoroi Hippeis
 knotwork | hellenic | whole | Pantodapoi
 lambda | hellenic | whole | Spartiates Hoplitai
 lily | hellenic | sign
@@ -342,7 +335,6 @@ crossed bones | iberian | sign | Asturian Axemen
 eight-part wheel | iberian | whole | Gestikapoinann
 four arcs | iberian | whole | Iberi Milites
 four moons | iberian | whole | Equites Cantabrii
-horse behind a palm | iberian | whole | Ilergeta
 horses and band | iberian | whole | Loricati Scutari
 horses and bars | iberian | whole | Lusitanian General
 leaf and waves | iberian | whole | Iberi Scutari
@@ -363,13 +355,8 @@ cross and stars | italic | whole | Hastati
 falcon | italic | whole | Samnitici Milites (Samnite Heavy Infantry)
 laurels | italic | whole | Vigiles
 ring of dots | italic | whole | Aichmetai Leukanoi (Lucanian Light Infantry)
-spread eagle | italic | sign
 three discs | italic | sign | Hastati Samnitici (Samnite Medium Spearmen)
 toothed edge | italic | whole | Aichmetai Leukanoi (Lucanian Light Infantry)
-twisted torc | italic | sign | Cohortes Praetoriana
-wings and arrows | italic | whole | Cohortes Evocata
-wings and spear | italic | whole | Roman Early Centurion
-wings of the centurion | italic | whole | Roman Centurion
 feather cross | african | whole | Garamantines Infantry
 slanted stripes | african | whole | Ethiopian Archers
 three rings | african | whole | Machimoi
@@ -380,11 +367,6 @@ medusa | hellenic | whole | Taxilan Agema
 two lions | hellenic | whole | Parasu Pattya Sreni
 two sphinxes | hellenic | whole | Parasu Pattya Sreni
 running hound | hellenic | sign
-Herakles with a club | hellenic | sign
-Bactrian camel | Baktria | sign
-flying dove | Epeiros | sign
-cobra | african | sign
 running wave band | hellenic | whole
 crescent band | Pahlava | whole
 small hexafoil | Lusotannan | sign
-gorgon's head | hellenic | sign

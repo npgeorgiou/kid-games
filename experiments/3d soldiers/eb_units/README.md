@@ -28,7 +28,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - Renaming a symbol: also add its old name to `unit_maker/renamed.json`.
 - A symbol belongs to a faction if a unit of the faction's own culture carries it, otherwise to that unit's culture. Where the user has moved or deleted symbols, his saved `units.json` ("moved") says so: write it into `symbols.txt` when he sends it.
 - `tools/symbols/motifs.py` holds the researched ones: for every faction and culture 5 main symbols, 5 borders (rings for the shield's edge) and 5 small decorations, each with where it is attested; `draw_symbols.py` writes them to `motifs.json`.
-- `tools/symbols/shield_examples.py` writes `../shield_examples.html`: example shields per faction and culture put together from its researched pieces on its units' shield shapes, by the layouts of its own full shields (`shield_rules.py`: layouts and how often, border share and where it runs, split fields, rib plate, with the full shields they come from); levels 1-3 by how elaborate they are; its docstring has the rules.
+- `tools/symbols/shield_parts.py` takes every full shield apart into its border, main symbol and decorations and where each copy lies; `motifs.py` adds those pieces to the researched rows of the shield's home ("<shield>, main" and so on, rows written once by a script; a piece nearly the same as one the home has is left out). `tools/symbols/shield_examples.py` writes `../shield_examples.html`: each example shield copies the layout of one full shield of its home (or culture) and fills it with the home's pieces, on its units' shield shapes; levels 1-3 by how elaborate they are; its docstring has the rules.
 - `tools/eb_symbols.py` rips the mod's own pictures (the originals to draw after) into a scratch folder.
 - Rules for the researched symbols:
   - Only finished vector images found online, used as found; none found means another attested symbol is searched (see WARNINGS). Factions keep their own borders; each culture has borders drawn after real pattern images of its own art.
@@ -101,21 +101,18 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out of the game (units, objects, symbols); his Blender file is now `Desktop/units_new2.blend` (348 mod objects). The researched symbols are found finished vectors only (`references/sources/`): Each faction and culture shows its earlier sets of 5 and the new found vectors together (a changed one of the same name as "(before)"), for him to choose. Factions keep their own borders; cultures have their earlier borders and new ones drawn after real pattern images of their art. His Janus is Rome's, his leaping stag is the thracian culture's, his Artaxiad eagle is Hayasdan's.
+Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out of the game. His saved symbols file is written into `symbols.txt` and `motifs.py` (his deletions gone, his moves done, his order kept). Found vectors are traced from the picture enlarged before the cut, so their edges are smooth. Every full shield is taken apart into border, main symbol and decorations, added to its home's researched rows; the example shields copy the layouts of the full shields.
 
 ## Open
 - His example pictures (Gaeroas shield, coins of Pyrrhos, Sikyon, the Achaean League, an elephant coin, the Celtic bronze boar, the Artaxiad eagle, the owl of Athens) are in `tools/symbols/references/photos/`.
 - The mod's files the scripts need (`descr_model_battle.txt`, `export_descr_unit.txt`, models_unit with TEXTURES, loading_screen/symbols, banners, MODELS/TEXTURES) are packed on his Desktop as `claude temp/ebdata.tar.zst`; stage it and unpack with Python `zstandard`. His current Blender file is `Desktop/units_new2.blend`. Both folders are reachable through the desktop app once he grants access.
 - Which symbols stay with which faction: the user sorts them in the Symbols view; when he sends his `units.json`, write its "moved" list into `tools/symbols/symbols.txt`.
 - The user's review of the helmets, chest armours, pteryges and shields.
-- The user's review of the 480 researched symbols, borders and decorations.
-- The user's review of the redone symbols (boars, lions, hounds, leopard, Herakles, winged god, two riders, stooping eagle, Arethusa, Germanic beasts).
+- The user's review of the researched symbols, borders and decorations, and of the pieces cut from the full shields (some cut pieces are scraps of patterns: delete them in the Symbols view).
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
-- Split the full shields ("whole" symbols) into main symbol, border and decorations and add them to the researched pieces of their faction or culture.
-- Dynamic shields in the game from the examples' rules: decoration slots taken from where each culture's full shields put them; split fields for more cultures only after research.
-- Choose which researched symbols to keep (delete, drag to another home), press Save symbols file and give the file back; then clean up the symbol files after it.
+- Dynamic shields in the game, made the way `shield_examples.py` makes them.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.

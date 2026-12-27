@@ -294,7 +294,6 @@ d['framed quarters'] = X(poly('4,-45 27,-45 25,-7 4,-7') + poly('4,7 24.4,7 22.4
 d['star and edge'] = squash(teeth(40, 49, 4), 0.66, 1) + squash(ring(0, 0, 50, 1.4), 0.66, 1) + squash(rot(ray(6, 34, 8, 0.3), 8), 0.72, 1.05) + S('0,-9* 3,0 0,9* -3,0')
 d['lightning cross'] = Y(at(moon(0, 0, 6.4, 0), 0, -39)) + Q(bolt('5,-9 11,-13 10,-18 18,-22 17,-27 26,-32', 2, 0.1) + L('7,-4 14,-8 20,-5 28,-9', 2, 1.2)) + E(0, 0, 5, 8) - X(C(1.6, -1, 0.9))
 d['star and flowers'] = star(4, 42, 9) - C(0, 0, 9) + C(0, 0, 6) + Q(star(6, 8, 3.6, 0, 28, -28) - C(28, -28, 1.6))
-_idol = lambda x, y: at(C(0, -5, 2) + S('-2.6,-2.4 0,-3 2.6,-2.4 2,5* -2,5*'), x, y, 1)
 d['flower rings'] = ring(0, 0, 50, 1.4) + rot(curl('-4,-44 0,-47 4,-44', 0.01, 1, 0.01, 1.4, 1), 24) + ring(0, 0, 40.6, 1.4) + rot(U(*[petal(0, -28, a, 9, 4) for a in (-150, -120, -90, -60, -30)]) + C(0, -27, 1.8), 8) + ring(0, 0, 23.6, 1.4) + rot(C(0, -15.6, 4.6) - C(0, -15.6, 2.6) + C(0, -15.6, 1.2), 4, 45) + rot(petal(0, -9, -90, 11, 4.4), 4) + C(0, 0, 7) - C(0, 0, 4.4) + C(0, 0, 2)
 d['crescent'] = C(0, 0, 50) - C(0, -24, 48)
 def interlace():
@@ -360,7 +359,6 @@ d['dots and zigzag'] = C(0, 0, 50) & U(ring(0, 0, 50, 1.6), Y(R(-50, -36, 50, -3
 d['knotted rings'] = Q(ring(13, -13, 8, 2.8)) + ring(0, 0, 9, 2.6) + C(0, 0, 4) + pill(92, 98, 26).edge(2)
 d['four spirals'] = Q(at(spiral(0, 0, 6.4, 1.7, 90, 1, 2), 12, -13) + at(spiral(0, 0, 5.6, 1.7, 90, 1, 1.9), 10, -31)) + X(at(spiral(0, 0, 4, 1.5, 0, 1, 1.6), 23, 0)) + S('-9,-6* 0,-3 9,-6* 9,6* 0,3 -9,6*') + Y(L('0,-6 0,-47', 2.2, 1.2))
 d['bronze disc'] = ring(0, 0, 50, 4) + ring(0, 0, 43, 1.4) + C(0, 0, 36) - ring(0, 0, 33, 1.2) - rot(L('0,-10 0,-26', 1.4), 8) - ring(0, 0, 7, 1.4)
-d['twisted torc'] = S('-34,-6 -40,-12 -48,-8 -48,2 -40,6 -34,2* -38,-2 -40,1 -43,-2 -41,-7 -36,-4 -28,4 -14,8 0,3 14,8 28,4 36,-4 41,-7 43,-2 40,1 38,-2 34,2* 40,6 48,2 48,-8 40,-12 34,-6 26,-1 14,2 8,-2 0,-6 -8,-2 -14,2 -26,-1') - C(0, -1, 1.6)
 d['disc of rings'] = ring(0, 0, 50, 3) + rot(ring(0, -31, 11, 2.4) + C(0, -31, 4.6), 8) + ring(0, 0, 15, 2) + rot(petal(0, -2, -90, 10, 4), 8)
 d['body paint, spirals'] = X(S('3,-46 8,-40* 12,-32 26,-22 38,-10 38,10 32,20* 34,4 30,-10 18,-18 8,-28') + brush(roll((3, 4), (0, -1), 14, 1, 1.6, 0.2), 8, 3) + curl('12,42 34,42 34,26 18,24 8,32', 6, -1, 0.01, 6, 2.6) + curl('12,42 6,34 14,26 28,28', 3.6, 1, 1.1, 6, 2.4))
 d['body paint, stripes'] = X(at(spiral(0, 0, 17, 2.4, 20, 1, 4.4), 21, -30) + S('30,6* 44,2 47,16 40,20 44,32 34,42* 38,30 32,20 38,12')) + U(*[S(f'{x - 1.9},{-8 - abs(x) * -0.12}* {x + 1.9},{-8 - abs(x) * -0.12}* {x * 1.05 + 1.6},44* {x * 1.05 - 1.6},44*') for x in range(-27, 28, 6)])
@@ -420,9 +418,6 @@ def halfbolt():
 d['thunderbolt'] = rim(1, 1.6) + keyring(20, 39.5, 7.5) + ring(0, 0, 38, 1.4) + at(halfbolt() + flip(halfbolt(), 1, -1) - R(-5, -1.7, 5, 1.7) + R(-5.4, -0.8, 5.4, 0.8) + X(poly('12,-3 20,0 12,3 14,0')), 0, 0, 1.08)
 _star8 = rot(poly('0,-50 4.4,-41 1.4,-31 -1.4,-31 -4.4,-41'), 8)
 _st113 = C(0, -14, 15) - at(star(8, 13, 4.4), 0, -14) + C(0, -14, 3) - C(0, -14, 1.3)
-_band = S('-25,20* 25,20* 25.6,29* -25.6,29*') - R(-24, 23.6, 24, 25.4)
-_lap = S('-26,29* -13,29* -14,40 -18,50* -30,46* -28,38') - L('-24,33 -25,42', 1.3, 0.9) - L('-19,33 -20,44', 1.3, 0.9)
-_rib = S('24,21* 32,24 36,32 34,40 40,50* 34,50* 29,41 30,33 24,28*') + S('26,28* 28,38 25,50* 20,50* 22,40 20,29*')
 _hd114 = lambda: S('0,-30* 5,-19 6.4,-10 5.4,-4 2,-2* 2,18* 3.4,18* 3.4,21* -3.4,21* -3.4,18* -2,18* -2,-2* -5.4,-4 -6.4,-10 -5,-19') - Z('0,-25 0,-3', 1.1) - U(*[L(f'-4,{y} 0,{y + 2.6}', 0.8) + L(f'4,{y} 0,{y + 2.6}', 0.8) for y in (-15, -11, -7)])
 _h119 = S('0,24 9,22 19,16 26,6 28,-4 27,-9* 21,-13* 27,-14.4 29,-24* 31.4,-15 38,-13.6* 34,-9 36,-3 34,8 27,20 17,27 7,31 4,33*')
 d['cup and horns'] = X(_h119) + R(-4.2, 29, 4.2, 35) + S('-13,40* -11,35 0,34 11,35 13,40*') - X(L('31.4,-7 31.6,2 28,11 21,19 12,25', 1.4, 1)) + C(0, 0, 9) - star(8, 7.4, 3) + star(16, 8.6, 6.2, 0, 0, -28) - C(0, -28, 2)
@@ -485,7 +480,7 @@ _bt = lambda: X(S('0,38* 10,36 22,37 38,33* 30,39 42,40* 30,43 38,47* 22,46 10,4
 def bendx(g, b):
     return G(transform(lambda x, y: (np.asarray(x) + b * (1 - (np.asarray(y) / 50) ** 2), y), g.g.segmentize(1.5)).buffer(0))
 
-# ---------------- SECTION: FIGURES 4 -- corn ears, wings of the centurion, wings and arrows, wings and spear, folded wings, wings and bolts, wings and stars, wings, two moons, sceptre, wreath and club, four loops, lily, bolt
+# ---------------- SECTION: FIGURES 4 -- corn ears, folded wings, wings and bolts, wings and stars, wings, two moons, sceptre, wreath and club, four loops, lily, bolt
 def ear(n=9):
     return U(*[S(f'.7,{y}* 3.4,{y - 1.4} 7,{y - 6.4} 7,{y - 10.6}* 3,{y - 8} .7,{y - 4}*').fat(-0.25) + flip(S(f'.7,{y}* 3.4,{y - 1.4} 7,{y - 6.4} 7,{y - 10.6}* 3,{y - 8} .7,{y - 4}*').fat(-0.25)) for y in np.arange(0, -n * 7, -7)], S(f'0,{-n * 7 - 5}* 2.4,{-n * 7 + 1} 0,{-n * 7 + 4}* -2.4,{-n * 7 + 1}'), *[L(f'{x},{-n * 7 + 1} {x * 2},{-n * 7 - 11 + abs(x)}', 0.9, 0.4) for x in (-4, -2, 2, 4)], R(-0.8, -3, 0.8, 14))
 d['corn ears'] = X(bendx(move(ear(), 0, 28), 17)) + S('-9,0* 0,-6 9,0* 0,6') + Y(S('-2,-8* 2,-8* 0,-40*'))
@@ -514,10 +509,6 @@ def fourwings(x=6, y=-6, kx=1, ky=1, a=0):
 def zz(t, w=1.9, h=5.4):
     return bolt(t, w, h)
 _boss = lambda w=15, h=20: pill(w, h, 3) - pill(w - 2.6, h - 2.6, 2) + C(0, 0, 5.4) - C(0, 0, 3) + C(0, 0, 1.4) + Q(C(w / 2 - 3, h / 2 - 3, 0.9))
-_wb = fourwings(7, -8, 0.92, 0.94)
-d['wings of the centurion'] = over(_boss() + Q(zz('4.4,-12 9.4,-22 6,-23.6 10.6,-33 7.6,-34.4 12,-46')) + Y(S('0,-49* 1.3,-24 1.3,-11* -1.3,-11* -1.3,-24')) + X(poly('8.4,-3.4 23,-3.4 23,3.4 8.4,3.4') - poly('9,-1 22,-1 22,1 9,1') + poly('23,0 31,-5 31,5')), _wb)
-d['wings and arrows'] = over((rot(poly('0,-11 9.5,-5.5 9.5,5.5 0,11'), 2) - C(0, 0, 7.4) + C(0, 0, 5.2) - C(0, 0, 3) + C(0, 0, 1.3)) + Q(zz('4,-11 7,-26 5,-27 8.4,-35 6.4,-36 8,-46', 1.6, 4.6) + zz('9.4,-29 15,-32 13.6,-34.6 21,-37 24,-44', 1.6, 4.6)) + X(zz('10,0 27,0', 1.8, 5)) + Y(Z('0,-12 0,-49', 1.4)), fourwings(7, -6, 0.84, 0.66))
-d['wings and spear'] = over(_boss(13, 17) + Q(zz('4,-10 8,-19 5.4,-22 9.4,-31 7,-34 11.4,-44', 1.6, 0.1) + C(11.6, -45, 1.5)) + Y(S('0,-49* 1.5,-24 1.5,-10* -1.5,-10* -1.5,-24')), fourwings(7, -6, 0.84, 0.68))
 d['folded wings'] = over(_boss(12, 24) + Q(Z('2.8,-14 5.2,-23 2.6,-24 3.6,-30.6 6.4,-31.4 5.6,-37 8.6,-39 8.6,-45', 1.8)), fourwings(5.6, -9, 0.86, 1.0))
 _lowwing = fourwings(7, -5, 0.92, 0.56)
 d['wings and bolts'] = over(_boss() + Q(Z('5,-11 13,-19.6 8.4,-21.6 14.6,-29 9.6,-31.6 14.4,-43', 1.8)) + Y(S('0,-49* 1.5,-24 1.5,-11* -1.5,-11* -1.5,-24')), _lowwing)
@@ -537,7 +528,6 @@ def laurels(r, n, l, w, gapa=0, a0=0, stem=0.9, sp=34):
     if gapa:
         arc = arc - poly(f'0,0 {-60 * math.tan(math.radians(gapa / 2))},-60 {60 * math.tan(math.radians(gapa / 2))},-60')
     return X(g) + arc
-_c3 = S('0,-34* 5,-40 13,-43 22,-40 28,-32 30,-23* 24,-27 21,-23* 17,-28 13,-26* 8,-24 4,-16 3,-8* 0,-8*') - L('3,-33 11,-37 20,-34 25,-29', 1.3, 0.8) - L('3,-28 9,-32 15,-31', 1.2, 0.8)
 _bow = S('-20,-12* -7,-13* -8,22* -17,22*') - Z('-19.6,-7 -7,-8', 1.3) - Z('-18,17 -8,17', 1.3) - U(*[_lz(-13.4 + 0.2 * i, -1 + i * 6.4, 2.6, 2.6) - _lz(-13.4 + 0.2 * i, -1 + i * 6.4, 1.1, 1.1) for i in range(3)]) + curl('-10,-13 -7,-20 -10,-27', 3, -1, 0.8, 3, 1.6) + Z('-16,-12 -17,-22', 1.3)
 d['wreath and club'] = ring(0, 0, 50, 2.4) + laurels(39, 13, 9.4, 4, 16) + at(_club, 11, 1, 0.72) + _bow
 def paisley():
@@ -551,7 +541,7 @@ _l6 = _l6 + X(curl('5,2 10,14 20,22 28,20', 7, -1, 1.35, 6, 2.6) - L('8,8 14,16 
 d['lily'] = _l6
 d['bolt'] = ring(0, 0, 50, 5) + ring(0, 0, 42.6, 1.4) + poly('-6,-39 11,-39 4,-13 16,-15 5,7 14,5.4 -4,40 1,14 -9,16 -3,-5 -15,-3.6') - Z('1.6,-33 -4,-10', 1.4)
 
-# ---------------- SECTION: FIGURES 5 -- Irminsul, framed scrolls, four serpents, snake, sunrays, rings of the long shield, gorgon with snakes, palmette and tendrils, three discs, standard: idol, six hooked rays, laughing gorgon
+# ---------------- SECTION: FIGURES 5 -- Irminsul, framed scrolls, four serpents, snake, sunrays, rings of the long shield, gorgon with snakes, three discs, standard: idol, six hooked rays, laughing gorgon
 _i8 = S('-3.4,-26* 3.4,-26* 4,-12 5,10 7,32* 5,36 9,42* 13,44* 13,50* -13,50* -13,44* -9,42* -5,36 -7,32* -5,10 -4,-12')
 _i8 = _i8 - U(*[Z(f'-9,{y + 5} 0,{y} 9,{y + 5}', 1.5) for y in (-14, -2, 10, 22)]) - Z('-14,46.6 14,46.6', 1.2)
 _i8t = X(S('0,-27* 7,-30 16,-31 26,-29 34,-26 40,-29 40,-35 35,-37 32,-34* 31,-39 36,-43 44,-41 48,-34 46,-25 38,-20 28,-22 18,-25 8,-24 3,-21*') - L('5,-27 15,-28 26,-25.6 36,-23 43,-27', 1.4, 0.9)) + X(curl('3,-29 10,-34 18,-36', 4.6, -1, 1.2, 3.4, 1.8)) + S('0,-46* 5,-38 3,-28* -3,-28* -5,-38') - L('0,-42 0,-31', 1.1, 0.7)
@@ -587,7 +577,6 @@ _i55 = X(L('2.4,-7 8,-13 17,-9', 2.2, 1.2) + eye(9.6, -4.4, 3) + L('2,-6 3,1 7.6
 _i55 = _i55
 _s55 = lambda t, w=4.4: snake(t, w, 1.4, 3, True)
 d['gorgon with snakes'] = at(_curls + (_f55 - _f55.fat(-1.5) & R(-60, -9, 60, 60) - S('-3.8,23* 3.8,23* 3.8,31* -3.8,31*')) + _i55 + S('-4,23* -3.8,25 0,30 3.8,25 4,23*').edge(1.1) + X(*[_s55(t) for t in ('13,-48 4,-47 2,-40 8,-36 10,-31', '33,-43 24,-46 18,-39 25,-33 21,-26', '47,-29 40,-37 32,-31 36,-23 27,-18', '49,-8 45,-17 36,-15 37,-7 30,-4', '46,17 50,8 43,1 36,5 38,11 27,9', '40,36 46,28 40,19 32,22 31,17 24,16', '16,41 26,45 32,37 27,29 21,30 17,25')]), 0, 2, 0.94)
-d['palmette and tendrils'] = at(U(*[at(petal(0, -3, -90, 27 - abs(a) / 8, 7), 0, 0, 1, a) for a in (-75, -50, -25, 0, 25, 50, 75)]) - U(*[at(L('0,-9 0,-20', 1, 0.6), 0, 0, 1, a) for a in (-75, -50, -25, 0, 25, 50, 75)]), 0, 2, 1.2) + S('-8,6* 0,2 8,6* 5,11 0,13 -5,11') + X(curl('3,14 14,12 26,18 34,12', 9, -1, 1.5, 4, 2) + curl('24,17 30,26 27,33', 5, 1, 1.3, 3, 1.6) + curl('4,20 11,28 11,36', 5.6, 1, 1.4, 3.4, 1.8) + leaf(16, 13, -60, 9, 4) + leaf(30, 16, 40, 8, 3.6) + leaf(9, 27, -20, 9, 4)) + S('0,15* 3,24 0,44* -3,24')
 _dk = ring(0, 0, 21, 2.2) + ring(0, 0, 17, 3.4) + rot(ray(5.6, 12.4, 3.2, 0.35), 8) + C(0, 0, 4.6) - C(0, 0, 2)
 d['three discs'] = X(at(_dk, 25, -24, 1.0)) + at(_dk, 0, 24, 1.0)
 def idol95():
@@ -638,7 +627,6 @@ d['seated Apollo'] = rim(1, 3) + ring(0, 0, 43, 1.6) + keyring(16, 34, 7) + ring
 d['eagle of Ptolemy'] = fit(F('eagleclosed'), 84, 84, 0, -6) + _bt()
 d['octopus'] = fit(F('octopus'), 90, 98)
 d['standing eagle'] = wreathteeth() + fit(F('eagleclosed'), 62, 66, 2, 0)
-d['Herakles'] = fit(herakles(), 90, 100)
 d['bull face'] = RIM(1.4) + wavering2(16, 41, 6.6) + fit(F('oxhead'), 60, 60, 0, 0)
 d['leopard'] = fit(leopard(), 100, 80)
 d['two heroes'] = fit(dioskouros(), 60, 100, -22, 0, True) + fit(dioskouros(), 60, 100, 22, 0)
@@ -670,20 +658,16 @@ d['galloping horse'] = fit(vase(F('horserun'), (-44, -18), L('-36,-25 -26,-21 -1
 d['horse and palm'] = palmbehind(fit(vase(F('horsestand'), (-43, -33), L('-34,-44 -22,-36 -14,-20', 1, .6)), 88, 74, 0, 13), 88, 6, -42, 24)
 d['horse head and palm'] = RIM(6.4) - dots(20, 46.8, 1.1) + (over(fit(vase(F('horsehead'), (-22, -20), L('-12,-38 0,-22 6,0', 1, .6)), 56, 62, 7, 7, True), at(palm(58, 17), -21, -20), 1.4) & C(0, 0, 42))
 d['horse before a palm'] = palmbehind(fit(vase(F('horsewalk'), (-37, -37), L('-30,-44 -18,-36 -12,-22', 1, .6)), 78, 72, 0, 12), 88, 8, -42, 24) + ground(-42, 42, 49)
-d['horse behind a palm'] = over(at(palm(88, 24), 0, -40), fit(F('horsestand'), 72, 62, 0, 19, True), 1.4)
 d['lion and palm'] = palmbehind(fit(lion(), 98, 74, 0, 13), 90, 4, -40, 22) + ground(-48, 48, 49)
 d['charging bull'] = fit(at(F('bullleap'), 0, 0, 1, -34), 104, 90)
 d['eagle and wreath'] = fit(F('eaglerise'), 84, 84, 4, -8, True) + at(laurels(14, 9, 7.4, 3.2, 40), 0, 40, 1)
 d['eagle in a wreath'] = over(fit(romaneagle(), 66, 62, 0, -2), at(laurels(41, 13, 11, 4.4, 34, 0, 1.4), 0, 2), 1.4) + S('-7,42* 0,38* 7,42* 3,42.6 6,50* 0,45* -6,50* -3,42.6')
-d['spread eagle'] = fit(romaneagle(), 110, 100)
 d['lightning and lions'] = Q(bolt('3,-11 3,-19 6,-23 3,-30 5,-40 4,-45', 1.7, 5) + bolt('6,-11 8,-18 11,-18 12,-25 15,-25 16,-32 19,-37', 1.7, 5)) + Y(L('0,-11 0,-49', 2.4, 1.6)) + E(0, 0, 6, 10) - E(0, 0, 4.4, 8.2) + C(0, 0, 2.8) + X(fit(F('lionwalk') - eyehole(-40, -24, 2, 12) - L('-29,-36 -33,-22 -33,-6', 2.4) - L('-13,-15 -8,-4 -15,12', 2.4), 26, 24, 24, 0, True))
 d['lion face'] = RIM(3) + rot(S('-4.6,-29* 0,-43* 4.6,-29*'), 18) + ring(0, 0, 32, 1.6) + fit(F('lionface'), 50, 54, 0, 0)
 d['lion medal'] = RIM() + dots(36, 45, 1.2) + ring(0, 0, 42, 1.2) + fit(F('lionface'), 66, 72, 0, 1)
 d['owl of Athens'] = RIM() + fit(F('owlathens'), 78, 78)      # a found vector of the Athenian owl, whole
 d['cock'] = DOTTED() + fit(F('cock'), 68, 68, 0, -2) + (ground(-24, 24, 34, 1.6) & C(0, 0, 43))
-d['Arethusa and dolphins'] = RIM(1.4) + dots(60, 47.4, 0.9) + ring(0, 0, 44.8, 1) + fit(arethusa(), 58, 58, 0, 0) + X(U(*[G(affinity.translate(affinity.rotate(fit(vase(F('dolphin'), (-41, 5)), 22, 22, 0, 0, m).g, a, origin=(0, 0)), x, y)) for x, y, a, m in ((-33, -18, -60, False), (-33, 18, -120, True))]))
 d['grazing stag'] = fit(staggrazing(), 98, 90, 0, -2) + ground(-46, 46, 43)
-d['helmet'] = wreathteeth() + fit(helmetside(), 64, 64, 0, 0)
 d['lion in a ring'] = RIM(5) - dots(16, 47.4, 1.1) + fit(lion(), 74, 60, 0, 1)
 d['ox skull'] = wreathteeth() + fit(plain(F('ox2') - R(-20, 38, 20, 52)) - X(E(14, 0, 5, 3.6, 20)) - X(E(5, 34, 2, 3)) - L('0,-18 0,22', 1.2, .8), 66, 66, 0, 0)
 d['scorpion in a ring'] = RIM(5) + fit(F('scorpion'), 74, 74, 0, 0)
@@ -711,11 +695,7 @@ d['horse in a ring'] = RIM(3) + ring(0, 0, 45, 1) + fit(F('horserun'), 82, 50, 0
 d['two lions'] = RIM(1.6) + U(*[at(X(L('0,2 0,-2 2.4,-3', 1.5, 0.8)), 44.6 * math.sin(2 * np.pi * i / 26), -44.6 * math.cos(2 * np.pi * i / 26), 1, 360 * i / 26) for i in range(26)]) + ring(0, 0, 39.6, 1.2) + X(fit(F('ram'), 28, 26, 16, 15) + fit(lion(), 32, 26, 18, -12)) + (ground(-33, 33, 29, 1.6) & C(0, 0, 39))
 d['two sphinxes'] = RIM() + X(fit(sphinx(), 40, 56, 22.4, 6)) + (ground(-46, 46, 23.4, 1.6) & C(0, 0, 48)) + at(_pal(), 0, -22, 0.7) + at(_pal(), 0, 37, 0.62)
 d['medusa'] = rim(1, 2) + fit(tidy(F('gorgon'), 4), 84, 84, 0, 0)
-d['satyr face'] = rim(1, 2.2) + ring(0, 0, 46.6, 0.9) + fit(F('satyr'), 78, 78, 0, 0)
 d['flower carpet'] = RIM(1.4) + dots(48, 47, 1) + ring(0, 0, 44.4, 1.2) + rot(at(_pal(), 0, -28), 4) + X(fit(F('raven2'), 17, 20, 23, -21) + fit(F('raven2'), 17, 20, 23, 21)) + rot(C(0, -14, 4.6) - G(affinity.translate(rot(petal(0, -1, -90, 2.8, 1.3), 7).g, 0, -14)), 4) + C(0, 0, 7.4) - rot(petal(0, -1.4, -90, 5, 2), 9) - C(0, 0, 0.9)
-_te = fit(F('eagleclosed'), 15, 19, 10.4, 4, True)
-_ti = S('-24,20* -26,2 -23,-18 -20,-30* 20,-30* 23,-18 26,2 24,20*') + U(*[poly(f'{x - 5.4},-29 {x},{-44 + abs(x) * 0.18} {x + 5.4},-29') for x in (-15, -5, 5, 15)])
-d['Armenian tiara'] = _ti - X(L('-21,-20 -24,2 -22.6,18', 1.2)) - Z('-22,-25.6 22,-25.6', 1.4) - at(star(8, 7.6, 2.8), 0, -14.6) + C(0, -14.6, 1.4) - X(_te) + _band + _lap + _rib
 _eq = fit(romaneagle(False), 19.6, 25)
 d['quarters with eagles'] = oval(60) - oval(60).fat(-1.6) + (_qv - move(_eq, 12.4, -21) - move(_eq, -12.4, 22) - (R(1, -37.6, 30, -36.2) + R(-30, 36.2, -1, 37.6))) + at(sscroll(), -13, -6, 0.86) + at(at(sscroll(), -13, -6, 0.86), 0, 0, 1, 180) + S('-17,0* -13,-5 13,-5 17,0* 13,5 -13,5') - X(C(12.6, 0, 1.3))
 d['standard: open hand'] = fit(F('hand') - Z('-30,43 30,43', 1.4), 32, 40, 1, -15) + move(laurels(27.6, 10, 9.4, 3.8, 46, 0, 1.4), 0, -18) + R(-7, 5, 9, 8) + S('-3,8* 5,8* 4,14* -2,14*') + R(-23, 14, 25, 27) - R(-21.4, 15.6, 23.4, 25.4) + at(U(*[g for g in (Z('-18,-3.4 -15.6,3.4 -13.2,-3.4', 1.4), Z('-10.4,-3.4 -10.4,3.4', 1.4), Z('-3,-2.8 -7.4,-2.8 -7.4,2.8 -3,2.8', 1.4), Z('-1,-2.8 5,-2.8', 1.4), Z('2,-2.8 2,3.4', 1.4), Z('7.4,3.4 7.4,-2.8 11.6,-2.8 11.6,.2 7.4,.2 11.8,3.4', 1.3), Z('14.4,-3.4 14.4,3.4', 1.4), Z('17,-3.4 21.4,3.4', 1.4), Z('21.4,-3.4 17,3.4', 1.4))]), 0, 20.5, 0.94) + R(-1.6, 27, 3.6, 31) + (C(1, 38, 7) - C(1, 38, 5) + C(1, 38, 2.6)) + R(-1.6, 45, 3.6, 50) + U(*[Z(f'{x},27 {x},37', 1.8) + S(f'{x},36* {x + 2.2},40 {x},44* {x - 2.2},40') for x in (-20, 22)])
@@ -729,7 +709,7 @@ d['serpent star'] = fit(dragonstandard(), 46, 46, -1, -1) + _star8
 d['corner beasts'] = Q(fit(dragonstandard(), 38, 36, 27, -30, True)) + S('-15,-4* -5,-3 -3,-14 0,-32* 3,-14 5,-3 15,-4* 15,4* 5,3 3,14 0,32* -3,14 -5,3 -15,4*')
 d['curled beasts'] = Q(fit(curleddragon(), 37, 37, 25, -28, True)) + S('0,-42* 2,-20 6,0 2,20 0,42* -2,20 -6,0 -2,-20') + X(poly('8,-6 14,0 8,6'))
 
-# ---------------- SECTION: MOD SHIELDS 2 -- curled halves, curls on dark, rings and rosette, two eye-shapes, knobbed wheel, two horse heads, ring of dots, griffin on an oval, hero and sea monster, hippocamp, rampant lion, moons and lion heads, hide and teeth, elephant with riders, ram head, studded stripes
+# ---------------- SECTION: MOD SHIELDS 2 -- curled halves, curls on dark, rings and rosette, two eye-shapes, knobbed wheel, two horse heads, ring of dots, griffin on an oval, hero and sea monster, hippocamp, rampant lion, moons and lion heads, hide and teeth, ram head, studded stripes
 OVAL = lambda: oval(60) - oval(60).fat(-1.4)
 _col = at(U(L('0,-42 -3,-30 3,-18 -3,-6 3,6 -3,18 3,30 0,42', 1.8), *[curl(f'{s},{y} {s * 5},{y - 3} {s * 9},{y - 1}', 3.6, s, 1.3, 1.8, 1.2) for s, y in ((1, -36), (-1, -24), (1, -12), (-1, 0), (1, 12), (-1, 24), (1, 36))]), 0, 0, 1.05)      # a wavy stem with spirals to both sides
 d['curled halves'] = (oval(56, 96) & (((oval(60) & R(-30, -50, -0.8, 50)) - at(_col, -13, 0).fat(.25)) + at(_col, 13, 0, 1, 0, True))) + OVAL()      # one half filled, the other half its curls alone
@@ -746,6 +726,4 @@ _cc = X(curl('2,-38 5,-43 9,-42', 2.4, 1, 1.1, 1.6, 1))
 d['hero and sea monster'] = over(fit(herakles(), 34, 80, -17, 2), fit(crestedserpent(), 50, 62, 12, 6), 1.4) + _cc + flip(_cc, 1, -1)      # Herakles and the sea monster (ketos) of Troy
 d['hippocamp'] = RIM() + fit(tidy((F('horseleap') & R(-50, -47, 12, 47)) + curl('8,1 20,6 32,4 40,-6 36,-16 27,-14', 5, -1, 1.3, 22, [12, 7, 4, 2]) + poly('22,-2 30,-12* 28,2'), 30), 82, 72, 0, 0, True)      # horse in front, a fish's tail behind
 d['moons and lion heads'] = OVAL() + L('0,-48 0,48', 1.6) + U(*[at(moon(0, -9, 6, 0, .45) + ring(0, 1, 4, 1.6) + Z('-7,7.4 7,7.4', 2) + Z('-7,5.4 -7,9.4', 1.6) + Z('7,5.4 7,9.4', 1.6), x, y) for x, y in ((-13, -28), (11, 26))]) + fit(F('lionhead'), 22, 26, 14, -14, True) + fit(F('lionhead'), 22, 26, -14, 14)
-_rider = F('nude') & R(-30, -50, 30, -2)
-d['elephant with riders'] = wreathteeth() + over(fit(_rider, 12, 24, -16, -16), over(fit(_rider, 13, 26, 2, -19), fit(F('elephantind'), 66, 52, 0, 8), 1.2), 1.2)
 d['studded stripes'] = oval(60) & (X(R(7, -50, 13, 50) + R(22, -50, 26, 50)) + U(*[C(x, y, 1.3) for x in (0, 17.5, -17.5) for y in np.arange(-44, 46, 5.5)]))

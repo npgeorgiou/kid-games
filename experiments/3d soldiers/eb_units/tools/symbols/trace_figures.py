@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes figures.json, the bodies of the animals, birds and people, from reference drawings of the real creatures.
 
-Usage: trace_figures.py <folder>     (needs playwright, opencv, numpy, shapely)
+Usage: trace_figures.py <folder> [body ...]     (needs playwright, opencv, numpy, shapely; bodies named: only those are made again)
 The folder holds clones of github.com/drawshield/Drawshield-Code, github.com/Azgaar/Armoria and github.com/kazuhito84455/QGISsvgAnimals.
 1. Each drawing is rendered large; its filled area is the body, its dark or grey lines inside are cut out as fine light lines.
 2. The edge is smoothed and stored with its longest side 100 and its middle at 0,0.
@@ -12,7 +12,7 @@ import cv2, numpy as np
 from playwright.sync_api import sync_playwright
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
-ROOT = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__)); SIDE = 1000
+ROOT, ONLY = sys.argv[1], sys.argv[2:]; HERE = os.path.dirname(os.path.abspath(__file__)); SIDE = 1000
 SOURCE = {
     'dragonhead': ('dragon/dragon-head-erased', {}),
     'goat': ('livestock/goat-courant', {}),
@@ -383,8 +383,9 @@ def soft(r):
     a = np.array(r.coords)[:-1]; k = np.exp(-.5 * (np.arange(-9, 10) / 3) ** 2); k /= k.sum()
     return a if len(a) <= 30 else np.stack([np.convolve(np.r_[a[-9:, i], a[:, i], a[:9, i]], k, 'valid') for i in (0, 1)], 1)
 
-made = {}
-for (key, (_, how)), im in zip(SOURCE.items(), pictures([path(n) for n, _ in SOURCE.values()])):
+made = json.load(open(os.path.join(HERE, 'figures.json'))) if ONLY else {}
+todo = {k: v for k, v in SOURCE.items() if not ONLY or k in ONLY}
+for (key, (_, how)), im in zip(todo.items(), pictures([path(n) for n, _ in todo.values()])):
     g = polygons(figure(im, **how)); x0, y0, x1, y1 = g.bounds; s = 100 / max(x1 - x0, y1 - y0); mid = ((x0 + x1) / 2, (y0 + y1) / 2); made[key] = []
     for p in getattr(g, 'geoms', [g]):
         if p.area * s * s < .25: continue

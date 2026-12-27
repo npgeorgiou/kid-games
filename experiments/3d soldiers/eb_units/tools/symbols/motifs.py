@@ -8,7 +8,7 @@ import math
 import numpy as np
 from pen import *
 from creatures import F, fit, over, plain, eyehole, lens, scales, staggrazing, lion, horseman, pegasus, scaly, antlers, boar, celtic, crest, eastern, rider, vase, wingfor
-import drawings
+import drawings, shield_parts
 from drawings import laurels, wavering, wavering2, braidring, ear, palm, wheel, snake
 D = drawings.d
 
@@ -119,7 +119,6 @@ def incense():
     return foot + body + cornice + U(*[at(stepped(12, 9, 3), x, -6) for x in (-24, -6, 12)])
 def tree(): return Z('0,40 0,0', 5) + Z('0,14 -10,4', 3) + Z('0,8 10,-2', 3) + U(*[C(x, y, 11) for x, y in ((0, -26), (-14, -14), (14, -16), (-8, -36), (10, -36), (0, -10))])
 def cauldron(): return (C(0, -10, 26) & R(-27, -10, 27, 20)) + R(-28, -12, 28, -8) + X(ring(18, -20, 6, 2.6)) + poly('-8,16 8,16 14,40 -14,40')
-def gorgonhead(): return fit(F('gorgon'), 80, 80)
 def stag(): return fit(F('stagreal'), 90, 96)
 def whole(g): return G(max(getattr(g.g, 'geoms', [g.g]), key=lambda p: p.area))      # the body alone, without the bits a rounded edge cuts off
 A = lambda name: fit(F(name), 96, 90)      # a real animal or bird as it stands
@@ -191,14 +190,10 @@ def u_starmoon(u, h): return star(8, .46 * h, .17 * h, 0, .3 * u, h / 2) + moon(
 def u_trumpet(u, h): return curl(f'0,{.2 * h} {.5 * u},{.35 * h}', .22 * h, -1, 1.1, .08 * h, .26 * h) + C(.9 * u, .7 * h, .1 * h)
 def u_vine(u, h): return L(f'0,{.5 * h} {.25 * u},{.25 * h} {.5 * u},{.5 * h} {.75 * u},{.75 * h} {u},{.5 * h}', .09 * h) + at(vineleaf(), .25 * u, .62 * h, .016 * h, 180) + at(grapes(), .75 * u, .36 * h, .012 * h, 0)
 def vineleaf(): return S('0,18* -8,10 -18,10 -14,2 -22,-6 -12,-8 -10,-18 -2,-12 0,-24* 2,-12 10,-18 12,-8 22,-6 14,2 18,10 8,10') - L('0,16 0,-14', 1.1) - X(L('0,4 10,-4', 1)) + L('0,18 2,24', 1.6)
-def ammonhorn(): return curl('-12,24 -14,8 -8,-4', 10, 1, 1.5, 6, 2.4) - U(*[at(Z('-4,0 4,0', 1), x, y, 1, a) for x, y, a in ((-13, 18, 10), (-13, 10, 0), (-11, 2, -30))])
 def arracada(): return moon(0, 2, 18, 0, .5) + (dots(9, 21.6, 1.9, 1, 120) & R(-30, 8, 30, 30)) + ring(0, -15, 3.6, 1.6) + Z('0,-11 0,-6', 1.6)
 def arrow_(): return Z('0,26 0,-14', 2) + poly('0,-28 6,-12 0,-16 -6,-12') + X(Z('0,18 6,26', 1.6)) + X(Z('0,12 6,20', 1.6))
 def aurochscrude(): return whole(plain(F('bull'), .8)) - ring(-41, -18, 2.4, 1.1)
-def betyls(): return U(*[R(x - 5, y, x + 5, 22) + C(x, y, 5) for x, y in ((-13, -4), (0, -12), (13, -4))]) + R(-20, 22, 20, 26)
 def bigtorc(): return braidring(9, 28, 2.6, 2.4) - poly('0,0 -10,60 10,60') + C(-9, 30, 6) + C(9, 30, 6)
-def boaramulet(): return plain(F('boarwild'), 3) - ring(-35, -4, 2.6, 1.2) + crest(*[(x, -21 - 3 * math.sin(math.radians((x + 30) * 3)), 0) for x in range(-28, 14, 5)])
-def bottleidol(): return C(0, -17, 6.4) + R(-2.4, -12, 2.4, -6) + S('-7,-6* 7,-6* 13,8 13,22* -13,22* -13,8') + R(-15, 22, 15, 26)
 def bowquiver(): return L('-20,-44 -8,-20 -6,0 -8,20 -20,44', 2.6, 2.2) + Z('-20,-44 -20,44', 1) + S('6,-32* 18,-34* 20,40* 4,40*') + U(*[L(f'{x},-34 {x},-46', 1.4) for x in (9, 13, 17)])
 def bull3(): b = whole(plain(F('bullwalk'), 1)) - ring(-42, -15, 2.6, 1.1) - spiral(-20, -2, 6, 1.6, 20, 1, 1.5) - spiral(22, -2, 6, 1.6, 200, 1, 1.5); return b + L('-34,-22 -34,-30 -32,-36', 3.4, 1.2)
 def castro_sstamp(): return curl('-10,8 10,-8', 9, 1, 1.15, 3.4, None, 9, 1, 1.15)
@@ -208,12 +203,7 @@ def cataphract():
     h = F('horserun'); hs = h - (scales(-40, -24, 34, 20, 4, 3.6, 1.7, .9) & h.fat(-1.6) & R(-24, -24, 30, 6))
     r = rider(True); return over(r - (scales(-8, -32, 10, 0, 3, 3, 1.3, .7) & r.fat(-1.2) & R(-6, -30, 8, -8)), hs, 1.2)
 def crownring(): return ring(0, 0, 18, 5) + U(*[at(poly('-3.4,-16 3.4,-16 4.6,-26 0,-21 -4.6,-26'), 0, 0, 1, a) for a in range(-60, 61, 30)])
-def daunianhand(): return R(-11, 0, 11, 22).edge(2.4) + U(*[Z(f'{x},0 {x},-20', 2.4) for x in (-9, -4.5, 0, 4.5, 9)]) + Z('-11,10 -20,0', 2.4) + Z('-6,22 -6,28 6,28 6,22', 2.4)
 def diadem(): return (E(0, -6, 18, 8) - E(0, -6, 15.4, 5.4)) + C(0, 2, 3) + X(L('1,3 6,12 4,24', 2.4, 1.2))
-def dioskouroicaps():
-    """The caps of the Dioskouroi on the coins of Eukratides: two egg-shaped felt caps, each with its rolled brim."""
-    cap = S('-10,14* -11,0 -8,-12 0,-20 8,-12 11,0 10,14*') + R(-13, 12, 13, 18) - Z('-12,15 12,15', 1)
-    return at(cap, -16, 4) + at(cap, 16, 4)
 def disccrescent(): return moon(0, 8, 14, 0, .5) + C(0, -10, 7)
 def dolphin_(): return fit(F('dolphin'), 50, 40)
 def doublehorn():
@@ -231,12 +221,6 @@ def elephanthead():
     head = F('elephantind') & poly('-62,-60 -10,-60 -12,-20 -18,0 -24,10 -40,40 -62,40'); tusk = L('-36,1 -46,8 -55,9 -61,3', 4.6, 1.4)
     return fit(over(tusk, head, 1.4), 76, 90)
 def eye_(): return lens(0, 0, 22, 10) - C(0, 0, 6) + C(0, 0, 3)
-def eyehelmet():
-    """The silver helmets of Agighiol and Cotofenesti from the front: a tall cap with two great eyes and brows, hatched cheek-pieces."""
-    cap = S('-26,14* -28,-10 -20,-30 -6,-42 0,-48* 6,-42 20,-30 28,-10 26,14*'); cheek = X(poly('-26,10 -14,10 -12,40 -24,44')) - U(*[Z(f'-26,{y} -12,{y + 2}', 1.4) for y in (18, 24, 30, 36)])
-    eyes = X(lens(-11, -10, 9, 5).edge(2) + C(-11, -10, 2.8) + L('-21,-20 -12,-24 -2,-20', 2.4, 1.4))
-    return cap - eyes.fat(.9) + eyes - X(L('-6,-40 -14,-30', 1.4, .8)) + cheek - Z('-26,10 26,10', 1.6)
-def falx(): return L('-10,46 -8,20 -4,-4 6,-26 20,-40', 3.4, 6) + L('20,-40 28,-42 32,-34', 5, 2) + R(-14, 30, -6, 48)
 def firealtar():
     """The fire altar of the royal tombs of Naqsh-e Rustam: three steps below, a plain shaft, three steps above upside down, and the flames."""
     steps = U(R(-12, 26, 12, 31), R(-17, 31, 17, 36), R(-22, 36, 22, 41)); top = U(R(-12, -10, 12, -5), R(-17, -15, 17, -10), R(-22, -20, 22, -15))
@@ -252,90 +236,24 @@ def gadirtuna():
     one = vase(F('tuna'), (-40, -2)) - L('-30,-12 -27,-2 -30,8', 1.4, .8) - U(*[C(x, 4.6, .9) for x in (16, 20, 24)])
     return fit(one, 90, 34, 0, -18) + fit(one, 90, 34, 0, 18)
 def hatchlozenge(): return poly('0,-24 16,0 0,24 -16,0').edge(2.6) + (poly('0,-24 16,0 0,24 -16,0') & U(*[Z(f'{x - 30},30 {x + 30},-30', 1.4) for x in range(-24, 25, 6)]))
-def headstater():
-    """Laureate head of the Arvernian staters, after Philip II's Apollo: a big eye, the hair in rows of large curled locks, the wreath a row of leaves across it."""
-    head = S('-4,-30 -14,-26 -19,-16 -20,-11* -30,1* -22,4 -24,8 -21,10* -23,14 -20,19 -12,22 -2,19 -2,30* -6,44* 22,44* 18,28 26,12 28,-6 22,-22 10,-30')
-    locks = U(*[curl(f'{x},{y} {x + 6 * math.cos(math.radians(a))},{y + 6 * math.sin(math.radians(a))}', 4.4, 1, 1.1, 4.4) for x, y, a in ((20, -24, -60), (27, -10, -20), (29, 6, 10), (25, 20, 40), (17, 30, 80), (6, -32, -90))])
-    wreath = U(*[leaf(x, y, a, 11, 4.4) for x, y, a in ((-12, -22, -40), (-3, -22, -30), (6, -20, -20), (14, -16, -10), (21, -10, 0))])
-    cuts = U(*[curl(f'{x},{y} {x + 4},{y - 3}', 3, 1, 1.1, 1.1) for x, y in ((0, -8), (10, -4), (6, 6), (16, 8), (12, 18))])
-    return head + locks - wreath.fat(1) + wreath - cuts - lens(-17, -9, 3.6, 1.8) + C(-17, -9, 1) - L('-21,-14 -16,-15 -12,-13', 1.2, .8) - L('-23,7 -20,7', 1, .8)
-def horned_horse():
-    """The horned horse of Seleukos: a bull's horn grows out of the forehead, ringed with grooves."""
-    c = spline('-28,-22 -33,-34 -36,-46 -32,-58'); horn = brush(c, 8, 1.6) - U(*[at(Z('-6,0 6,0', 1.1), *c[i], 1, a) for i, a in ((4, 20), (9, 14), (14, 2), (19, -14))])
-    return fit(over(horn, F('horsehead'), 1.2) + (C(-28, -22, 4) & F('horsehead').fat(2)), 80, 96)
 def horseaedui(): return celtic(F('horserun'), (-33, -18), (-16, 0), (17, -6))
-def horseeuthydemos():
-    """The prancing horse of the bronzes of Euthydemos: a plain body with the eye and the line of mane and shoulder."""
-    return plain(F('horseleap'), .8) - eyehole(-28, -40, 1.4, 20) - L('-20,-46 -10,-36 -8,-22', 1.4, .8) - L('-10,-16 -14,-6 -12,4', 1.3, .8)
-def horsehead_():
-    """The horse's head of the Siculo-Punic coins of Carthage: cut off at the neck, the eye, the nostril and the mane in locks."""
-    g = fit(plain(F('horsehead'), .8), 80, 90); return g - eyehole(-14, -14, 2) - C(-34, 14, 1.8) - U(*[L(f'{x},{y} {x + 6},{y + 8}', 1.4, .7) for x, y in ((6, -36), (10, -26), (14, -16), (18, -6), (22, 4))])
 def horseparthian():
     """The horse of the Parthian bronzes: a plain body as in Parthian relief, the eye, the bridle."""
     return eastern(F('horsewalk'), (-37, -35)) - L('-46,-28 -40,-29 -33,-33 -26,-40', 1.4) - L('-40,-29 -38,-22', 1.2)
 def horsewhite(): return plain(F('horsereal'), 3.4) - ring(-36, -30, 2.6, 1.1)
-def ibericbull():
-    """A stone bull of the Iberians, as those of Porcuna and Osuna: a heavy plain body on its slab, the eye, the folds of the dewlap and the line of the shoulder cut in."""
-    g = plain(fit(F('bullwalk'), 96, 64), 2)
-    return g - eyehole(-38, -18, 1.6) - L('-30,-6 -28,4 -30,12', 1.3, .8) - L('-24,-4 -22,6 -24,14', 1.3, .8) - L('-14,-16 -12,-2 -16,10', 1.5, .9) + R(-44, 31, 44, 38)
-def isiscrown():
-    """The crown of Isis on the Ptolemaic coins: the sun disc between cow's horns, two tall plumes behind, on a low base."""
-    plumes = X(S('1,4* 9,-4 10,-34 6,-46* 2,-40') - L('5,-2 6,-38', .9))
-    front = C(0, 12, 11) + X(L('2,30 -12,26 -18,14 -16,0 -10,-8', 4.2, 1.6)) + R(-14, 30, 14, 38) - Z('-14,34 14,34', 1)
-    return over(front, plumes, 1.2)
-def ivyline(): return heart(0, 14, 30, 0).edge(2.6) + L('0,8 0,-6', 1.6) + L('0,14 2,22 6,26', 1.8, 1)
-def javelins(): return U(*[at(Z('0,44 0,-30', 2) + leaf(0, -28, -90, 14, 4), 0, 0, 1, a) for a in (-20, 0, 20)])
-def koppa(): return ring(0, -12, 13, 5) + Z('0,1 0,32', 5)
 def lambda_(): return Z('-24,36 0,-36 24,36', 11)
 def lionpersepolis():
     """The lion of the Persepolis reliefs: the mane in rows of flame-shaped locks, the eye and mouth, the line of the shoulder and haunch."""
     g = F('lionwalk'); mane = (g.fat(-2) & S('-24,-38 -14,-30 -16,-12 -20,2 -26,10 -44,8 -52,-20 -40,-38')) - E(-41, -20, 9, 9)
     locks = scales(-56, -42, -8, 14, 5, 4.6, 2.3, 1.2)
     return g - (locks & mane) - eyehole(-42, -24, 1.4, 12) - L('-50,-14 -46,-13.4 -43,-12', 1.2, .7) - L('-16,-30 -14,-16 -18,-2 -24,8', 1.4, .9) - L('16,-14 10,-4 12,10', 1.4, .8) - L('20,-18 26,-12 34,-12', 1, .6)
-def liriawolf():
-    """The wolf of the painted vases of Liria: open jaws with the tongue out, and the body filled with bands of lines, as the painters of Edeta filled their beasts."""
-    g = fit(plain(F('wolfwalk'), .8), 96, 70); body = g.fat(-2.4) & R(-28, -40, 40, 40)
-    return g - eyehole(-38, -18, 1.6) - (body & U(*[at(Z('0,-40 0,40', 1.3), x, 0, 1, 14) for x in range(-24, 44, 7)]))
 def lituus(): return L('2,26 0,4 0,-8 -3,-17 -10,-21 -16,-17 -14,-10', 3.2)
-def lotusopen(): return leaf(0, 12, -90, 34, 11).edge(1.6) + leaf(-2, 12, -128, 26, 9).edge(1.6) + leaf(2, 12, -52, 26, 9).edge(1.6) + poly('-7,10 7,10 4,20 -4,20') + L('0,8 0,-14', 1.2)
 def lyreloops(): return X(curl('0,16 6,4 10,-6', 6, 1, 1.2, 3))
 def lyrescroll(): return X(curl('0,22 -4,10 -12,0 -14,-12', 7, -1, 1.3, 4))
-def mauretelephant():
-    """The African elephant of the coins of the Mauretanian and Numidian kings: big ears, a saddled back, the eye and the edge of the ear cut in."""
-    g = vase(fit(F('elephantafr'), 98, 74), (-30, -12)); return g - L('-22,-26 -12,-24 -8,-10 -14,4 -24,6', 1.5, .9)
 def mirror(): return ring(0, -10, 30, 3) + X(spiral(-10, -14, 8, 1.6, 90, 1, 2)) + C(0, -2, 4) + L('0,20 0,30', 4) + ring(0, 36, 6, 2.6) + X(ring(7, 26, 4, 2))
 def monogram(): return Z('-20,-26 20,26', 6) + Z('20,-26 -20,26', 6) + Z('-10,13 10,13', 5) + U(*[Z(f'{x - 6},{y} {x + 6},{y}', 3) for x, y in ((-20, -26), (20, -26), (-20, 26), (20, 26))])
-def negau():
-    """The Negau helmet of the Etruscans and Italic peoples: a high bowl with a ridge along its top, a groove round its foot and a narrow brim all round."""
-    bowl = S('-24,10* -25,-6 -20,-22 -10,-32 0,-35 10,-32 20,-22 25,-6 24,10*')
-    return bowl - Z('-23,2 23,2', 1.6) - L('0,-33 0,6', 1.4) + S('-38,10* -24,7 24,7 38,10* 24,15 -24,15')
-def nisarhyton():
-    """An ivory drinking horn of the Parthian kings from Nisa: the curved horn with bands of figures and the forepart of a horse at its tip."""
-    horn = S('10,-44* 34,-42* 30,-22 22,-4 8,10 -4,16* -8,6 4,-4 12,-22') - U(*[L(f'{a},{b} {c},{d}', 1.2) for a, b, c, d in ((12, -40, 33, -38), (12, -30, 31, -27), (9, -18, 27, -12))])
-    front = fit(F('horseleap') & poly('-60,-60 0,-60 0,20 -60,20'), 40, 44, -22, 20)
-    return over(front, horn, 1.2)
-def numidianhorse():
-    """The free horse of the coins of Massinissa and the Numidian kings, galloping: the eye, the mane in locks and the line of the shoulder cut in."""
-    g = vase(fit(F('horserun'), 98, 64), (-40, -18)); return g - L('-22,-10 -20,0 -24,8', 1.4, .8) - L('20,-8 16,2 18,10', 1.4, .8)
-def oaktree():
-    """The sacred oak of the groves: a short thick trunk, spreading boughs, lobed oak leaves and acorns at their ends."""
-    trunk = L('0,46 1,24 0,10', 12, 7) + L('0,14 -14,2 -30,-6', 5, 2.4) + L('0,12 16,0 30,-8', 5, 2.4) + L('0,8 -4,-12 -10,-26', 4, 2) + L('0,8 6,-16 12,-30', 4, 2)
-    tips = [(-32, -10, -120), (32, -12, -60), (-12, -32, -100), (14, -36, -80), (-22, -22, -150), (24, -24, -30), (0, -26, -90)]
-    return trunk + U(*[at(oakleaf(), x, y, .5, a + 90) for x, y, a in tips]) + U(*[at(acorn(), x, y, .55) for x, y in ((-18, 0), (20, -2))])
 def olives(): return sprig(5) + U(*[E(x, y, 2.4, 3) for x, y in ((6, 6), (-6, -4), (5, -14))])
 def openrosette(n=8): return rot(petal(0, -3, -90, 17, 8).edge(1.6) + L('0,-5 0,-15', 1.2), n) + ring(0, 0, 3.6, 1.4)
-def ostrichegg(): return E(0, 0, 15, 20) - Z('-15,-6 -10,-12 -5,-6 0,-12 5,-6 10,-12 15,-6', 1.6) - Z('-15,6 15,6', 1.6) - U(*[C(x, 13, 1.4) for x in (-6, 0, 6)])
-def ostrichfeather(): return L('-2,26 0,0 4,-24', 1.6) + (S('4,-26* 12,-10 12,8 0,24* -6,8 -8,-8') - U(*[Z(f'{x - 12},{y + 6} {x + 12},{y - 6}', .9) for x, y in ((0, -10), (0, -3), (0, 4), (0, 11), (0, 18))]))
-def parthianarcher():
-    """Arsakes on the Parthian drachms: in riding dress and the soft cap, seated on the navel stone, the bow held out before him."""
-    head = S('-6,-30 -2,-32.6 3,-31 5,-27 4,-22 1,-19.6* -3,-20* -4,-22.6 -6.6,-23* -5.6,-26') - lens(-2.8, -26.4, 1.1, .6)
-    cap = S('-7,-27 -6.4,-33 -2,-37 4,-36 7,-32 7,-26 9,-20 8,-15* 4,-15 4,-22 1,-24 -3,-30')
-    torso = S('-2,-19* 4,-19 9,-15 11,-6 12,4 9,8 2,8 1,0 -2,-8 -4,-14') - L('-3,-4 11,-2', 1)
-    leg = brush(spline('8,5 -4,3 -12,4'), 9, [8, 6]) + brush(spline('-12,4 -11.4,14 -13,26'), 6.4, [6, 4.4]) + S('-15,24.6* -11,24.6* -10.6,28.6* -20,28.6*')
-    arm = brush(spline('2,-16 -6,-14 -14,-14'), 4.6, [4, 3]) + C(-15, -14, 1.9)
-    bow = L('-19,-34 -15,-26 -17,-20 -16,-14 -17,-8 -15,-2 -19,6', 1.8, 1.4) + Z('-19,-34 -19,6', .6)
-    stone = S('2,28.6* 4,18 9,10 15,8 20,14 23,28.6*') - L('6,24 12,12 18,12', .9) - L('9,28 15,14 21,20', .9)
-    g = over(cap, over(torso, head, .7), .7); g = over(leg, over(g, stone, 1), 1); return over(arm, over(bow, g, .8), .9)
 def parthianeagle():
     """The eagle of the Parthian bronzes and drachms: a plain coin silhouette, the eye, the edge of the wing and its long feathers, the diadem in its beak."""
     g = plain(F('eagleclosed'), .8); wing = L('-30,-24 -22,-10 -6,8 14,24 30,36', 1.4, .8) + U(*[L(f'{x},{y} {x + 14},{y + 12}', 1.1, .6) for x, y in ((-12, 4), (-4, 10), (4, 16), (12, 22))])
@@ -343,14 +261,8 @@ def parthianeagle():
     return g - eyehole(-34, -44, 1.4, 0) - wing + diadem
 def pelletrose(): return rot(C(0, -13, 5), 6) + C(0, 0, 5.4)
 def persianbow(): return L('-6,-34 4,-26 6,-14 2,-4 2,4 6,14 4,26 -6,34', 3, 1.6) + Z('-6,-34 -6,34', .9) + C(2, 0, 2.4)
-def phrygianhelmet():
-    """The Thracian helmet of Phrygian type in profile: the apex bent forward, a short brow peak, long cheek-pieces shaped as a beard."""
-    skull = S('-24,8* -24,-10 -20,-24 -10,-36 -2,-44 -12,-50 -22,-50 -16,-56 -2,-56 10,-48 20,-32 26,-14 28,8 36,16*') + poly('-32,2 -18,2 -18,8 -32,10')
-    cheek = S('-18,8* -14,30 -8,44 -2,40* -4,28 4,8*') - U(*[Z(f'{x},14 {x + 2},36', 1.2) for x in (-12, -8, -4)])
-    return skull - Z('-24,0 28,0', 1.6) - L('-4,-30 6,-44', 1.3, .7) + cheek
 def pinecone(): return S('0,-22 9,-14 11,0 8,14 0,22 -8,14 -11,0 -9,-14') - scales(-12, -18, 12, 20, 6, 5, 2.6, 1.2) + R(-2, -28, 2, -22)
 def pomegranate_(): return ring(0, 5, 15, 3.4) + poly('-6,-9 -7,-17 -3,-13 0,-19 3,-13 7,-17 6,-9') + U(*[C(x, y, 2.4) for x, y in ((-5, 2), (5, 2), (0, 10))])
-def pomegranateopen(): return C(0, 6, 14) - ring(0, 6, 9, 1.2) - Z('0,-3 0,15', 1.2) + poly('-6,-6 -8,-16 -3,-12 0,-18 3,-12 8,-16 6,-6')
 def punic_caduceus():
     """The caduceus of the Punic stelai of Carthage: a staff whose head is two crossed snakes, a closed loop below and two horns curling inward above, with two fillets hanging at the joint."""
     head = X(L('0,-14 -9,-20 -10,-29 0,-35 10,-41 10,-49 5,-52', 3.4, 2.4) + C(5, -52, 2.2))
@@ -361,12 +273,7 @@ def ramserpent():
     body = L('32,42 36,28 24,16 2,14 -14,4 -14,-10 -22,-22', 3, [5, 7, 8.6, 8.6, 8.6, 8])
     head = S('-22,-30 -30,-30 -42,-24* -44,-20 -40,-16 -26,-14 -16,-18'); horn = spiral(-24, -26, 8, 1.6, 200, -1, 3)
     return body + head - horn.fat(.9) + horn - C(-33, -24, 1.4) - U(*[C(x, y, 1.6) for x, y in ((30, 32), (16, 15), (0, 13), (-12, 2), (-15, -10))])
-def ravenceltic(): return celtic(F('raven'), (-23, -40), (2, -8))
-def rhomphaia(): return L('-3,44 -3,2', 4.4) + R(-7, 2, 1, 5) + R(-6, 30, 0, 33) + C(-3, 46, 3) + S('-6,4* 0,4* 4,-20 10,-36 14,-50* 6,-38 -1,-22')
 def ringdot(): return ring(0, 0, 18, 4) + C(0, 0, 5)
-def rockostrich():
-    """The ostrich of the rock pictures of the Libyans, pecked into the stone: its outline only, the eye a pecked dot."""
-    g = fit(plain(F('ostrich'), 1), 70, 96); return g.edge(3) + C(-23, -40, 1.6)
 def roda():
     """The wheel of curved rays of the castros, as on the stones of Briteiros and Santa Tegra: rays that sweep round from the middle to a ring."""
     ray = S('0,-4* 7,-12 9,-24 5,-36* 2,-25 -1,-14')
@@ -382,21 +289,11 @@ def sacredtree():
 def samnitebull():
     """The bull of the Samnites, who were led to their land by a bull and put it on the coins of the Italian war: head down to charge, the eye, the dewlap and the lines of shoulder and thigh cut in, as on the coins."""
     g = vase(fit(F('bull'), 96, 70), (-36, -16)); return g - L('-18,-18 -14,-4 -18,8', 1.4, .8) - L('20,-14 16,-2 20,8', 1.4, .8)
-def sheathedsword():
-    """The sword in its scabbard of the royal Pontic bronzes (Ares on the front), the baldric looped above."""
-    sheath = S('-5,-14* 5,-14* 4,30 2,40 -2,40 -4,30') - Z('-5,-6 5,-6', 1.1) - Z('-5,20 5,20', 1.1) + C(0, 42, 3.4)
-    hilt = R(-10, -18, 10, -15) + R(-2.4, -32, 2.4, -18) + C(0, -35, 4)
-    return sheath + hilt + L('-5,-10 -16,-16 -20,-30 -12,-44 0,-47 12,-44 20,-30 16,-16 5,-10', 2.2) - C(0, -35, 6).edge(1.4)
 def shook(): return curl('0,-14 0,14', 9, -1, 1.1, 4.4) + curl('0,14 0,-14', 9, -1, 1.1, 4.4)
 def situla(): return S('-10,-8* 10,-8* 8,14 4,20 -4,20 -8,14') + L('-10,-8 -10,-20 0,-26 10,-20 10,-8', 1.8) - Z('-9,-2 9,-2', 1.2) - Z('-8,6 8,6', 1.2)
-def soliferreum(): return Z('-40,40 36,-36', 2.2) + at(leaf(0, 0, 0, 14, 4), 34, -34, 1, -45)
 def spiral_(): return spiral(0, 0, 18, 2.4, 0, 1, 3)
 def ssign(): return curl('0,-4 0,4', 9, 1, 1.15, 4.4, None, 9, 1, 1.15)
 def stagagighiol(): return getic(F('staglie'), (-26, -18), (-2, 6, 10, 7), (16, -2, 10, 6))
-def stagcernunnos():
-    """The stag beside the antlered god of Gundestrup: a plain body, a ring eye, spirals at the joints and great antlers."""
-    b = celtic(F('stagstand') - R(-36, -60, 2, -26), (-19, -21), (-8, 4), (18, 2))
-    return b + at(antlers(1.3), -14, -27, 1, 15) + at(flip(antlers(1.3)), -23, -27, 1, -15)
 def stagrunning(): return celtic(F('stagrun'), (-29, -27), (-16, 8), (16, 6))
 def standinghorse():
     """The standing horse of the gold and electrum staters of Carthage: a free horse at a walk with a foreleg raised, looking right, the eye, the edge of the mane and the lines of shoulder and thigh cut in, as on the coins."""
@@ -409,42 +306,18 @@ def sunchariot():
     horse = fit(plain(F('horsestand'), 2) - ring(-38, -26, 2.4, 1), 50, 46, -20, -2); disc = C(28, -6, 21) - C(28, -6, 18.6) + (C(28, -6, 17) - spiral(28, -6, 13, 2.2, 0, 1, 1.8)) - ring(28, -6, 17.8, .8)
     wheels = U(*[ring(x, 28, 6, 2) + Z(f'{x - 4},28 {x + 4},28', 1.4) + Z(f'{x},24 {x},32', 1.4) for x in (-34, -8, 28)])
     return horse + disc + wheels + Z('-34,20 -34,24', 2) + Z('-8,20 -8,24', 2) + Z('-8,18 28,18', 2.4) + Z('28,15 28,22', 2.4)
-def taras(): return fit(F('dolphin'), 90, 60, 0, 14) + fit(rider(False) & R(-20, -48, 14, 22), 26, 44, -2, -18)
 def target_(): return target(0, 0, 20, 2.6)
 def teishebafork(): return Z('0,24 0,-10', 3) + X(Z('0,-6 8,-12 6,-18 12,-26', 2.4)) + Z('0,-10 -2,-18 2,-22 0,-30', 2.4) + R(-5, 20, 5, 24)
 def threedots(): return C(0, -10, 6) + C(-9, 6, 6) + C(9, 6, 6)
 def thyrsos(): return Z('0,-20 0,44', 2.6) + E(0, -29, 6.4, 11) - U(*[L(f'-7,{y} 0,{y + 3} 7,{y}', .9) for y in (-36, -31, -26, -21)]) + X(L('1,-18 8,-12 6,-2 10,6', 1.8, .8))
-def tripledisc():
-    """The cuirass of three discs of the Samnite warriors (as found at Alfedena and painted at Paestum): three bossed discs joined into one breast plate, two above and one below, with the shoulder straps."""
-    at3 = ((-15, -12), (15, -12), (0, 15)); disc = lambda x, y: ring(x, y, 12, 1.8) + ring(x, y, 7.6, 1.3) + C(x, y, 2.8)
-    plate = U(*[C(x, y, 16) for x, y in at3], poly('-15,-12 15,-12 0,15'))
-    return plate - U(*[C(x, y, 12.6) for x, y in at3]) + U(*[disc(x, y) for x, y in at3]) + X(L('-22,-22 -26,-36 -22,-44', 4, 3))
 def tripod(): return (C(0, -14, 20) & R(-21, -14, 21, 8)) + X(ring(16, -24, 5, 2)) + X(L('-14,4 -20,30 -24,46', 3.4, 2.2)) + L('0,6 0,46', 3.4, 2.2) + R(-22, -16, 22, -12)
 def trozzella(): return wheel(0, 0, 16, 4, 3.4, 4) + dots(4, 20, 3, 1, 45)
-def trumpettriskele(): return rot(L('0,-5 8,-12 10,-22 4,-26', 3, 6.4) + lens(2, -26, 6, 3, 160), 3) + C(0, 0, 4.4)
 def urartubull():
     """The bull of the Urartian bronzes: the eye, a row of curls down the neck, the folds of the dewlap and the lines of shoulder and haunch, as on the Near Eastern reliefs."""
     g = F('bullwalk'); curls = U(*[spiral(x, y, 2, 1.3, 0, 1, 1) for x, y in ((-36, -16), (-31, -13), (-27, -9), (-34, -10), (-29, -5))])
     return g - eyehole(-47, -14, 1.5, 0) - (curls & g.fat(-1.5)) - L('-36,-2 -34,6 -28,12', 1.2, .7) - L('-20,-16 -24,-4 -22,8', 1.4, .8) - L('30,-14 24,-2 28,10', 1.4, .8)
-def verraco(): return plain(boar(), 2) + R(-44, 28, 44, 36)
-def votivehorse():
-    """A stone horse of the Iberian horse sanctuary of El Cigarralejo: a plain bridled horse standing on its slab, the eye, the bridle and the edge of the saddle cloth cut in."""
-    g = fit(plain(F('horsestand'), 1.6), 92, 78, 0, -4); return g - eyehole(-33, -32, 1.6) - L('-40,-24 -32,-27 -24,-34', 1.4, 1) - L('-12,-12 -6,2 4,4 16,0 20,-12', 1.4) + R(-44, 34, 44, 40)
-def wagondejbjerg():
-    """The Dejbjerg wagons, found in a Danish bog: a light box with bronze-studded sides, four spoked wheels, a pole."""
-    box = R(-40, -18, 40, 2) - R(-36, -14, 36, -2) + U(*[C(x, -8, 2.2) for x in range(-30, 31, 10)]) + R(-26, -30, 26, -26) + R(-24, -26, -20, -18) + R(20, -26, 24, -18)
-    return box + U(*[wheel(x, 18, 14, 10, 2.4, 3) for x in (-26, 26)]) + L('40,-4 52,-8', 2.6)
-def waterloo(): return S('-24,20* -24,0 -18,-14 0,-20 18,-14 24,0 24,20*') + X(L('-14,-14 -22,-30 -26,-44', 7, 3.4) + C(-26, -46, 4)) - X(curl('-6,10 -14,0 -10,-8', 3.4, 1, 1.2, 1.6)) - Z('-24,16 24,16', 1.4)
 def wheel_(n=4): return wheel(0, 0, 20, n, 4)
-def wildlion():
-    """The lion of the rock pictures of the Atlas and the Sahara, pecked into the stone: its outline only, the eye a pecked dot."""
-    g = fit(plain(F('lionwalk'), 1), 98, 74); return g.edge(3.2) + C(-41, -26, 2)
-def wingedibex():
-    """The winged ibex of the Achaemenid silver amphora handles: the wing rising from the shoulder and curling forward, ringed horns, the eye."""
-    g = F('ibexreal'); w = wingfor(.58, -6, -12, -30)
-    return over(w, g - eyehole(-22, -24, 1.4, 20) - L('-10,-14 -6,0 -10,12', 1.4, .8), 1.4)
 def wolfcrude(): return plain(F('wolfreal'), 2) - ring(-42, -20, 2.4, 1.1)
-def wolfnorth(): return plain(F('wolfwalk'), 3) - ring(-32, -16, 2.4, 1.1)
 def zebu():
     """The humped bull of the coins of Apollodotos: the hump a half ball above the shoulders, the dewlap under the neck, the eye."""
     g = F('bullwalk') + (E(-20, -17, 9, 8) & R(-30, -30, -10, -16)) + S('-42,-6* -38,2 -32,7 -26,6 -24,0*')
@@ -453,113 +326,143 @@ def getic(g, eye, *bands, r=1.2):
     """Getic silver: a plain body, a ring eye and bands of short hatched lines across it."""
     g = plain(g, r) - ring(*eye, 2.6, 1.1)
     return g - U(*[U(*[at(Z('0,-5 0,5', 1), x0 + i * 2.4, y0, 1, a) for i in range(n)]) for x0, y0, a, n in bands]) if bands else g
+# ---------------- SECTION: KEPT -- pieces no table row uses, kept as extra symbols of their home (symbols.txt)
+drawings.d['running hound'] = fit(F('hound'), 96, 80)
+drawings.d['running wave band'] = band(u_wave, 18)
+drawings.d['crescent band'] = band(u_crescent, 22)
+drawings.d['small hexafoil'] = hexafoil()
+
+# ---------------- SECTION: CUT -- the border, main symbol and decorations cut from the full shields (shield_parts.py)
+PARTS = {}
+def cut(name, part, i=0):
+    """A piece cut from the full shield name, as found: the main symbol, a decoration (i: which one) or the border ring."""
+    if name not in PARTS: PARTS[name] = shield_parts.parts(D[name].g)
+    p = PARTS[name]; g = G(p['decorations'][i] if part == 'decoration' else p[part])
+    return g if part == 'border' else fit(g, 96, 96) if part == 'main' else fit(g, 46, 46)
+
 TABLE = {
 'Makedonia': dict(
   theme=[
     ('horseman', 'the horseman of the tetradrachms of Philip II, here after an Attic black-figure cup', lambda: fit(F('horsemanbf'), 92, 96)),
     ('goat of Aigai', 'the goat of the Argead legend of Aigai on the coins of the Macedonian kings before Philip II', lambda: fit(F('goatbf'), 96, 90)),
     ('lion', 'the lion of Amphipolis and of the Macedonian royal hunts, here in black-figure', lambda: fit(F('lionbf'), 98, 70)),
-    ('prow of a warship', 'coins of Demetrios Poliorketes and Antigonos Gonatas', prow),
     ('Pan', 'tetradrachms of Antigonos Gonatas: Pan, the goat-legged god, here a black-figure satyr', lambda: fit(F('satyrbf'), 70, 96)),
     ('horseman in a kausia', 'tetradrachms of Philip II', lambda: horseman(True)),
     ('eagle of Perseus', 'tetradrachms of Perseus', lambda: fit(F('eagleclosed'), 70, 90)),
     ('club of Herakles', 'bronzes of Philip V', lambda: at(club(), 0, 0, 1, 30)),
-    ('lion of Amphipolis', 'the seated lion of the Amphipolis tomb', lambda: A('lionsit')),
+    ('laughing gorgon, main', 'cut from the full shield laughing gorgon', lambda: cut('laughing gorgon', 'main')),
+    ('sixteen rays, main', 'cut from the full shield sixteen rays', lambda: cut('sixteen rays', 'main')),
+    ('star and tongues, main', 'cut from the full shield star and tongues', lambda: cut('star and tongues', 'main')),
   ],
   border=[
     ('wave band', 'borders of the Pella mosaics', lambda: wavering2(18, 42, 7)),
-    ('meander band', 'friezes of the Vergina tombs', lambda: keyring(16, 41, 7)),
     ('egg and dart', 'façade of the great tomb of Vergina', lambda: band(u_eggdart, 20)),
     ('bead and reel', 'mouldings of the palace of Aigai', lambda: band(u_bead, 20)),
     ('tendril band', 'stag-hunt mosaic of Pella', lambda: band(u_ivy, 14)),
+    ('laughing gorgon, border', 'cut from the full shield laughing gorgon', lambda: cut('laughing gorgon', 'border')),
+    ('scalloped edge, border', 'cut from the full shield scalloped edge', lambda: cut('scalloped edge', 'border')),
+    ('star and tongues, border', 'cut from the full shield star and tongues', lambda: cut('star and tongues', 'border')),
   ],
   decoration=[
     ('Argead star', 'gold larnax of Vergina', lambda: fit(F('verginasun'), 46, 46)),
     ('larnax palmette', 'gold larnax of Vergina', palmette),
     ('shield crescent', 'Macedonian bronze shields', lambda: fit(F('crescentmoon'), 40, 40)),
     ('oak leaf', 'oak wreaths of Philip V and the Vergina gold wreath', oakleaf),
-    ('club of Herakles', 'bronzes of Philip V and the coins of Alexander: the club of Herakles, ancestor of the Argeads', lambda: fit(F('clubwood'), 40, 46)),
     ('Argead star (before)', 'gold larnax of Vergina', star16),
     ('larnax rosette', 'gold larnax of Vergina', rosette),
     ('shield crescent (before)', 'Macedonian bronze shields', crescent),
+    ('laughing gorgon, decoration', 'cut from the full shield laughing gorgon', lambda: cut('laughing gorgon', 'decoration')),
   ]),
 'Epeiros': dict(
   theme=[
-    ('eagle of Zeus', 'bronzes of Pyrrhos and the Epirote League: the eagle of Zeus of Dodona', lambda: fit(F('eaglestanding_greek'), 96, 80)),
     ('Molossian hound', 'silver of the Molossians: the hound standing', lambda: fit(F('houndvase'), 96, 90)),
     ('butting bull', 'didrachms of the Epirote League: the bull pushing', lambda: fit(F('bullbutting'), 98, 70)),
-    ('elephant of Pyrrhos', 'Pyrrhos brought war elephants with towers and crews to Italy', lambda: fit(F('warelephant_greek'), 96, 92)),
     ('sea-horse of Thetis', 'didrachms of Pyrrhos: Thetis on a sea-horse', lambda: fit(F('hippocamp'), 98, 80)),
     ('thunderbolt of Zeus', 'silver of the Molossians, bronzes of Pyrrhos and the Epirote League: the thunderbolt of Zeus of Dodona', fulmen),
     ('elephant of Pyrrhos (before)', 'Pyrrhos brought Indian elephants to Italy', lambda: A('elephantind')),
-    ('sea-horse of Thetis (before)', 'didrachms of Pyrrhos: Thetis on a sea-horse', lambda: fit(F('horseleap') & R(-60, -60, 4, 60), 50, 60, -20, -8) + scaly('2,-4 22,4 30,20 18,32 2,28', [16, 14, 11, 8, 5], 12, 0, 1) + leaf(4, 28, 200, 18, 8)),
+    ('Kerberos, main', 'cut from the full shield Kerberos', lambda: cut('Kerberos', 'main')),
+    ('flying eagle, main', 'cut from the full shield flying eagle', lambda: cut('flying eagle', 'main')),
+    ('four leaves, main', 'cut from the full shield four leaves', lambda: cut('four leaves', 'main')),
+    ('thunderbolt, main', 'cut from the full shield thunderbolt', lambda: cut('thunderbolt', 'main')),
+    ('wolf head, main', 'cut from the full shield wolf head', lambda: cut('wolf head', 'main')),
+    ('rings and rosette, main', 'cut from the full shield rings and rosette', lambda: cut('rings and rosette', 'main')),
   ],
   border=[
     ('oak wreath band', 'oak wreath around the thunderbolt, eagle and bull of the Epirote coins', lambda: leaves(44, 18, 8, 3.4)),
-    ('laurel band', 'laurel wreath around the tripod on the bronzes of the Epirote League', lambda: leaves(44, 18, 8, 3)),
-    ('meander band', 'Greek vases and mosaics', lambda: keyring(16, 41, 7)),
     ('wave band', 'Greek vases and mosaics', lambda: wavering2(18, 42, 7)),
     ('dot band', 'beaded rims of Epirote coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
+    ('anthemion band', 'palmettes and lotuses of Greek friezes and vase necks', lambda: band(u_anthemion, 13)),
+    ('Kerberos, border', 'cut from the full shield Kerberos', lambda: cut('Kerberos', 'border')),
+    ('flying eagle, border', 'cut from the full shield flying eagle', lambda: cut('flying eagle', 'border')),
+    ('thunderbolt, border', 'cut from the full shield thunderbolt', lambda: cut('thunderbolt', 'border')),
+    ('rings and rosette, border', 'cut from the full shield rings and rosette', lambda: cut('rings and rosette', 'border')),
   ],
   decoration=[
-    ('acorn', 'the oak of Dodona', acorn),
-    ('dove of Dodona', 'the doves of the oracle of Dodona', lambda: fit(F('doveflight'), 46, 46)),
     ('oak leaf', 'the oak of Dodona', oakleaf),
     ('ear of corn', 'bronzes of Pyrrhos: an ear of corn', lambda: fit(F('wheatear'), 30, 48)),
     ('spearhead', 'bronzes of the Epirote League: a spearhead', lambda: fit(F('spearheadsocket'), 24, 48)),
-    ('dove of Dodona (before)', 'the doves of the oracle, flying as on Greek vases', dove),
     ('ear of corn (before)', 'bronzes of Pyrrhos: an ear of corn', lambda: fit(wheatear(), 22, 48)),
-    ('spearhead (before)', 'bronzes of the Epirote League: a spearhead', spearhead),
+    ('rings and rosette, decoration', 'cut from the full shield rings and rosette', lambda: cut('rings and rosette', 'decoration')),
   ]),
 'Koinon Hellenon': dict(
   theme=[
     ('owl of Athens', 'New Style tetradrachms of Athens', lambda: fit(F('owlathens'), 80, 92)),
     ('Pegasus of Corinth', 'the Pegasus on the staters of Corinth', lambda: fit(F('pegasusbf'), 98, 86)),
-    ('Corinthian helmet', 'the helmet of the hoplites of the Greek cities, on the head of Athena on the staters of Corinth', lambda: fit(F('helmetcorinth'), 76, 96)),
     ('rose of Rhodes', 'the rose on the coins of Rhodes', lambda: fit(F('roserhodes'), 90, 90)),
     ('olive branch', 'olive of Athena on Athenian coins', lambda: fit(F('olivebranch'), 90, 90)),
-    ('owl on an amphora', 'New Style tetradrachms of Athens', lambda: fit(F('owlathens'), 56, 50, 0, -24) + fit(F('amphora'), 30, 46, 0, 26)),
     ('Achaean monogram', 'AX on the coins of the Achaean League', monogram),
     ('Lakedaimonian lambda', 'the Λ on the shields of the Spartans', lambda_),
     ('olive branch (before)', 'olive of Athena on Athenian coins', olives),
+    ('bridled horse, main', 'cut from the full shield bridled horse', lambda: cut('bridled horse', 'main')),
+    ('cup, main', 'cut from the full shield cup', lambda: cut('cup', 'main')),
+    ('dotted edge, main', 'cut from the full shield dotted edge', lambda: cut('dotted edge', 'main')),
+    ('eagle and hare, main', 'cut from the full shield eagle and hare', lambda: cut('eagle and hare', 'main')),
+    ('eye, main', 'cut from the full shield eye', lambda: cut('eye', 'main')),
+    ('griffin on an oval, main', 'cut from the full shield griffin on an oval', lambda: cut('griffin on an oval', 'main')),
+    ('hero and sea monster, main', 'cut from the full shield hero and sea monster', lambda: cut('hero and sea monster', 'main')),
+    ('thick bands, main', 'cut from the full shield thick bands', lambda: cut('thick bands', 'main')),
   ],
   border=[
     ('meander band', 'Athenian vases', lambda: keyring(16, 41, 7)),
-    ('egg and dart', 'Erechtheion mouldings', lambda: band(u_eggdart, 20)),
     ('olive wreath band', 'olive wreath around the New Style tetradrachms', lambda: leaves(44, 18, 8, 3)),
     ('anthemion band', 'Erechtheion frieze', lambda: band(u_palmette, 14)),
     ('dentil band', 'Ionic cornices', lambda: band(u_dentil, 30)),
+    ('ivy band', 'Greek vases', lambda: band(u_ivy, 14)),
+    ('eagle and hare, border', 'cut from the full shield eagle and hare', lambda: cut('eagle and hare', 'border')),
+    ('eye, border', 'cut from the full shield eye', lambda: cut('eye', 'border')),
+    ('griffin on an oval, border', 'cut from the full shield griffin on an oval', lambda: cut('griffin on an oval', 'border')),
   ],
   decoration=[
-    ('amphora', 'the prize amphora of the Panathenaia beside the owl of Athens', lambda: fit(F('amphorasil'), 40, 48)),
     ('crescent', 'the waning moon beside the owl of Athens', lambda: fit(F('crescentmoon'), 40, 40)),
     ('ivy leaf', 'Attic vases', ivyleaf),
     ('trident', 'symbol of Poseidon of the Isthmos on Corinthian staters', lambda: fit(F('tridentpos'), 34, 48)),
     ('dolphin', 'symbol on Corinthian staters', lambda: fit(F('dolphinvase_greek'), 50, 40)),
-    ('koppa', 'the letter of Corinth on its staters', koppa),
     ('crescent (before)', 'the waning moon beside the owl of Athens', crescent),
     ('trident (before)', 'symbol of Poseidon of the Isthmos on Corinthian staters', trident),
     ('dolphin (before)', 'symbol on Corinthian staters', dolphin_),
+    ('hero and sea monster, decoration', 'cut from the full shield hero and sea monster', lambda: cut('hero and sea monster', 'decoration')),
+    ('hero and sea monster, decoration 2', 'cut from the full shield hero and sea monster', lambda: cut('hero and sea monster', 'decoration', 1)),
   ]),
 'Arche Seleukeia': dict(
   theme=[
-    ('anchor of Seleukos', 'the anchor, birthmark and badge of Seleukos I, on Seleukid coins', lambda: fit(F('anchorstock'), 76, 96)),
     ('Nike', 'tetradrachms of Seleukos I: Nike crowning a trophy, here in black-figure', lambda: fit(F('nikebf'), 98, 86)),
-    ('Indian elephant', 'bronzes of Seleukos I: the elephants he had from Chandragupta', lambda: fit(F('elephantindian'), 98, 76)),
     ('horse', 'bronzes of Seleukos I and Antiochos I: a horse', lambda: fit(F('horsestandbf'), 96, 86)),
     ('humped bull', 'bronzes of Seleukos I', lambda: fit(F('zebuhump'), 98, 84)),
-    ('horned horse head', 'coins of Seleukos I', horned_horse),
     ('tripod of Apollo', 'Seleukid bronzes', tripod),
     ('bow and quiver', 'Seleukid bronzes of Apollo', bowquiver),
     ('elephant head', 'bronzes of Seleukos I', elephanthead),
-    ('humped bull (before)', 'bronzes of Seleukos I', zebu),
+    ('elephant, main', 'cut from the full shield elephant', lambda: cut('elephant', 'main')),
+    ('gorgon with tongue, main', 'cut from the full shield gorgon with tongue', lambda: cut('gorgon with tongue', 'main')),
+    ('rings and rosette, main', 'cut from the full shield rings and rosette', lambda: cut('rings and rosette', 'main')),
+    ('seated Apollo, main', 'cut from the full shield seated Apollo', lambda: cut('seated Apollo', 'main')),
   ],
   border=[
-    ('meander band', 'Hellenistic Antioch mosaics', lambda: keyring(16, 41, 7)),
     ('wave band', 'Seleukid architecture', lambda: wavering2(18, 42, 7)),
     ('band of elephants', 'the war elephants of the Seleukids, on their coins', lambda: band(u_elephant, 14, 40, 11)),
     ('bead and reel', 'Ai Khanoum mouldings', lambda: band(u_bead, 20)),
     ('egg and dart', 'Ai Khanoum capitals', lambda: band(u_eggdart, 20)),
+    ('gorgon with tongue, border', 'cut from the full shield gorgon with tongue', lambda: cut('gorgon with tongue', 'border')),
+    ('rings and rosette, border', 'cut from the full shield rings and rosette', lambda: cut('rings and rosette', 'border')),
   ],
   decoration=[
     ('laurel sprig', 'Apollo of Daphne', lambda: fit(F('laurelbranch'), 48, 40)),
@@ -571,35 +474,31 @@ TABLE = {
     ('laurel sprig (before)', 'Apollo of Daphne', sprig),
     ('star (before)', 'Seleukid coins', star8),
     ('rosette', 'Seleukid coins', rosette),
+    ('rings and rosette, decoration', 'cut from the full shield rings and rosette', lambda: cut('rings and rosette', 'decoration')),
+    ('seated Apollo, decoration', 'cut from the full shield seated Apollo', lambda: cut('seated Apollo', 'decoration')),
   ]),
 'Ptolemaioi': dict(
   theme=[
     ('eagle of Zeus', 'the eagle on the coins of all the Ptolemies', lambda: fit(F('eagleptolemy'), 84, 96)),
-    ('head of Alexander', 'Ptolemaic bronzes: the head of Alexander', lambda: fit(F('alexander'), 90, 96)),
-    ('Athena with spear and shield', 'tetradrachms of Ptolemy I: Athena Alkidemos', lambda: fit(F('athenastanding'), 60, 96)),
-    ('Pharos', 'the lighthouse of Alexandria, built under Ptolemy I and II', lambda: fit(F('pharos'), 76, 96)),
     ('elephant', 'gold of Ptolemy I: Alexander in a chariot of elephants; the African elephants of the Ptolemies', lambda: fit(F('elephantafrican'), 98, 70)),
     ('eagle of Zeus (before)', 'the eagle on the coins of all the Ptolemies', lambda: fit(F('eagleptolemy'), 84, 96, 0, 0, True)),
     ('double cornucopia', 'coins of Arsinoe II', lambda: fit(doublehorn(), 90, 96)),
-    ('crown of Isis', 'Ptolemaic coins: the crown of Isis as a symbol', lambda: fit(isiscrown(), 70, 94)),
-    ('Pharos (before)', 'the lighthouse of Alexandria, built under Ptolemy I and II', lambda: fit(pharos(), 60, 96)),
+    ('octopus, main', 'cut from the full shield octopus', lambda: cut('octopus', 'main')),
+    ('standing eagle, main', 'cut from the full shield standing eagle', lambda: cut('standing eagle', 'main')),
   ],
   border=[
     ('wave band', 'Alexandrian mosaics', lambda: wavering2(18, 42, 7)),
     ('bead and reel', 'Alexandrian architecture', lambda: band(u_bead, 20)),
-    ('meander band', 'Hellenistic mosaics and vases', lambda: keyring(16, 41, 7)),
     ('ivy band', 'ivy of Dionysos, the god of the Ptolemies (Ptolemy IV marked his followers with the ivy leaf)', lambda: band(u_ivy, 14)),
     ('dot band', 'beaded rims of Ptolemaic coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
+    ('standing eagle, border', 'cut from the full shield standing eagle', lambda: cut('standing eagle', 'border')),
   ],
   decoration=[
-    ('club', 'symbol before the eagle on Ptolemaic bronzes of Tyre', lambda: fit(F('clubwood'), 40, 46)),
     ('palm branch', 'the palm over the shoulder of the eagle on Ptolemaic tetradrachms of Cyprus', lambda: fit(F('palmbranch'), 46, 46)),
-    ('cornucopia', 'filleted cornucopia of the Ptolemaic bronzes', lambda: fit(F('cornucopiafull'), 48, 48)),
     ('ivy leaf', 'Dionysos and Ptolemy IV', ivyleaf),
     ('ear of corn', 'the grain of Ptolemaic Egypt, on the Ptolemaic shields of the mod', lambda: fit(F('wheateartall'), 20, 48)),
     ('club (before)', 'symbol before the eagle on Ptolemaic bronzes of Tyre', lambda: fit(club(), 22, 48)),
     ('small thunderbolt', 'the thunderbolt under the Ptolemaic eagle', thunderbolt),
-    ('cornucopia (before)', 'filleted cornucopia of the Ptolemaic bronzes', lambda: fit(cornucopia(), 30, 48)),
     ('ear of corn (before)', 'the grain of Ptolemaic Egypt, on the Ptolemaic shields of the mod', lambda: fit(wheatear(), 22, 48)),
   ]),
 'Arverni': dict(
@@ -610,10 +509,22 @@ TABLE = {
     ('torc', 'the gold neck-ring of the Gaulish nobles; found vector', lambda: fit(F('torcsolid'), 84, 84)),
     ('triskele', 'triskele of Gaulish coins and metalwork; found vector', lambda: fit(F('triskelebold'), 92, 92)),
     ('horse of the staters', 'gold staters of the Arverni', lambda: fit(F('horsewalk'), 90, 80)),
-    ('laureate head', 'Arvernian staters after those of Philip II: the head in the Gaulish manner', lambda: fit(headstater(), 90, 96)),
     ('carnyx', 'boar-headed war trumpet of the Gauls; found vector', lambda: fit(F('carnyxgaul'), 60, 98)),
     ('lyre', 'Arvernian staters', lyre),
     ('chariot wheel', 'Gaulish coins', lambda: wheel(0, 0, 40, 8, 5, 8)),
+    ('axe and stars, main', 'cut from the full shield axe and stars', lambda: cut('axe and stars', 'main')),
+    ('flowers, main', 'cut from the full shield flowers', lambda: cut('flowers', 'main')),
+    ('four points, main', 'cut from the full shield four points', lambda: cut('four points', 'main')),
+    ('frame of scrolls, main', 'cut from the full shield frame of scrolls', lambda: cut('frame of scrolls', 'main')),
+    ('hourglass, main', 'cut from the full shield hourglass', lambda: cut('hourglass', 'main')),
+    ('quarters with antlers, main', 'cut from the full shield quarters with antlers', lambda: cut('quarters with antlers', 'main')),
+    ('spine and scrolls, main', 'cut from the full shield spine and scrolls', lambda: cut('spine and scrolls', 'main')),
+    ('spirals, main', 'cut from the full shield spirals', lambda: cut('spirals', 'main')),
+    ('sprouts, main', 'cut from the full shield sprouts', lambda: cut('sprouts', 'main')),
+    ('sun faces, main', 'cut from the full shield sun faces', lambda: cut('sun faces', 'main')),
+    ('twigs, main', 'cut from the full shield twigs', lambda: cut('twigs', 'main')),
+    ('waves, main', 'cut from the full shield waves', lambda: cut('waves', 'main')),
+    ('torcs, main', 'cut from the full shield torcs', lambda: cut('torcs', 'main')),
   ],
   border=[
     ('pellet band', 'beaded rims of the Arvernian staters', lambda: band(u_pellet, 30)),
@@ -621,6 +532,9 @@ TABLE = {
     ('lyre scroll band', 'lyre scrolls of Gaulish scabbards', lambda: band(u_lyre, 16)),
     ('S-scroll band', 'La Tene metalwork', lambda: band(u_sscroll, 16)),
     ('triskele chain', 'Gaulish metalwork and coins', lambda: band(u_triskchain, 14)),
+    ('flowers, border', 'cut from the full shield flowers', lambda: cut('flowers', 'border')),
+    ('frame of scrolls, border', 'cut from the full shield frame of scrolls', lambda: cut('frame of scrolls', 'border')),
+    ('waves, border', 'cut from the full shield waves', lambda: cut('waves', 'border')),
   ],
   decoration=[
     ('small triskele', 'Gaulish coins and metalwork; found vector', lambda: fit(F('triskelea'), 44, 44)),
@@ -633,6 +547,15 @@ TABLE = {
     ('triskele', 'Gaulish coins', triskele),
     ('S-sign', 'the S of the Gaulish coins', ssign),
     ('small wheel', 'Gaulish coins', wheel_),
+    ('axe and stars, decoration', 'cut from the full shield axe and stars', lambda: cut('axe and stars', 'decoration')),
+    ('four points, decoration', 'cut from the full shield four points', lambda: cut('four points', 'decoration')),
+    ('frame of scrolls, decoration', 'cut from the full shield frame of scrolls', lambda: cut('frame of scrolls', 'decoration')),
+    ('hourglass, decoration', 'cut from the full shield hourglass', lambda: cut('hourglass', 'decoration')),
+    ('spine and scrolls, decoration', 'cut from the full shield spine and scrolls', lambda: cut('spine and scrolls', 'decoration')),
+    ('spirals, decoration', 'cut from the full shield spirals', lambda: cut('spirals', 'decoration')),
+    ('sun faces, decoration', 'cut from the full shield sun faces', lambda: cut('sun faces', 'decoration')),
+    ('sun faces, decoration 2', 'cut from the full shield sun faces', lambda: cut('sun faces', 'decoration', 1)),
+    ('twigs, decoration', 'cut from the full shield twigs', lambda: cut('twigs', 'decoration')),
   ]),
 'Aedui': dict(
   theme=[
@@ -644,7 +567,24 @@ TABLE = {
     ('galloping horse', 'Aeduan coins: the horse in the Gaulish manner', lambda: fit(horseaedui(), 96, 80)),
     ('three-horned bull', 'bronze bulls from Autun', lambda: fit(bull3(), 96, 72)),
     ('ram-headed serpent', 'Gaulish gods', lambda: fit(ramserpent(), 90, 96)),
-    ('stag of Cernunnos (before)', 'the stag beside the antlered god of Gundestrup', lambda: fit(stagcernunnos(), 90, 96)),
+    ('curled halves, main', 'cut from the full shield curled halves', lambda: cut('curled halves', 'main')),
+    ('bands, main', 'cut from the full shield bands', lambda: cut('bands', 'main')),
+    ('chequer and wheels, main', 'cut from the full shield chequer and wheels', lambda: cut('chequer and wheels', 'main')),
+    ('cranes, main', 'cut from the full shield cranes', lambda: cut('cranes', 'main')),
+    ('crescents and leaves, main', 'cut from the full shield crescents and leaves', lambda: cut('crescents and leaves', 'main')),
+    ('crossed bands, main', 'cut from the full shield crossed bands', lambda: cut('crossed bands', 'main')),
+    ('curled scrolls, main', 'cut from the full shield curled scrolls', lambda: cut('curled scrolls', 'main')),
+    ('diamond net, main', 'cut from the full shield diamond net', lambda: cut('diamond net', 'main')),
+    ('four boars, main', 'cut from the full shield four boars', lambda: cut('four boars', 'main')),
+    ('heavy scrolls, main', 'cut from the full shield heavy scrolls', lambda: cut('heavy scrolls', 'main')),
+    ('scroll frame, main', 'cut from the full shield scroll frame', lambda: cut('scroll frame', 'main')),
+    ('scroll spine, main', 'cut from the full shield scroll spine', lambda: cut('scroll spine', 'main')),
+    ('scrolled halves, main', 'cut from the full shield scrolled halves', lambda: cut('scrolled halves', 'main')),
+    ('scrolls and dots, main', 'cut from the full shield scrolls and dots', lambda: cut('scrolls and dots', 'main')),
+    ('small scrolls, main', 'cut from the full shield small scrolls', lambda: cut('small scrolls', 'main')),
+    ('spirals and chequer, main', 'cut from the full shield spirals and chequer', lambda: cut('spirals and chequer', 'main')),
+    ('torcs, main', 'cut from the full shield torcs', lambda: cut('torcs', 'main')),
+    ('waves and stars, main', 'cut from the full shield waves and stars', lambda: cut('waves and stars', 'main')),
   ],
   border=[
     ('pellet band', 'Aeduan coins', lambda: band(u_pellet, 30)),
@@ -652,11 +592,13 @@ TABLE = {
     ('lozenge band', 'painted pottery of Bibracte', lambda: band(u_lozfill, 18)),
     ('zigzag band', 'painted pottery of Bibracte', lambda: band(u_zig, 18)),
     ('cable band', 'Gaulish torcs', lambda: braidring(16, 44, 3, 1.8)),
+    ('curled halves, border', 'cut from the full shield curled halves', lambda: cut('curled halves', 'border')),
+    ('chequer and wheels, border', 'cut from the full shield chequer and wheels', lambda: cut('chequer and wheels', 'border')),
+    ('diamond net, border', 'cut from the full shield diamond net', lambda: cut('diamond net', 'border')),
   ],
   decoration=[
     ('small triskele', 'La Tene metalwork; found vector', lambda: fit(F('triskelec'), 44, 44)),
     ('three spirals', 'La Tene metalwork; found vector', lambda: fit(F('triskeled'), 44, 44)),
-    ('small serpent', 'the serpent of the Gaulish gods; found vector', lambda: fit(F('snakeknot'), 46, 46)),
     ('trumpet triskele', 'La Tene metalwork; found vector', lambda: fit(F('triskelee'), 44, 44)),
     ('whirl', 'whirl discs of La Tene metalwork; found vector', lambda: fit(F('whirldisc'), 42, 42)),
     ('small torc', 'twisted Gaulish torc; found vector', lambda: fit(F('torctwisted'), 46, 46)),
@@ -664,6 +606,23 @@ TABLE = {
     ('crescent', 'Gaulish coins', crescent),
     ('spiral', 'La Tene art', spiral_),
     ('three pellets', 'Gaulish coins', threedots),
+    ('curled halves, decoration', 'cut from the full shield curled halves', lambda: cut('curled halves', 'decoration')),
+    ('curled halves, decoration 2', 'cut from the full shield curled halves', lambda: cut('curled halves', 'decoration', 1)),
+    ('chequer and wheels, decoration', 'cut from the full shield chequer and wheels', lambda: cut('chequer and wheels', 'decoration')),
+    ('cranes, decoration', 'cut from the full shield cranes', lambda: cut('cranes', 'decoration')),
+    ('cranes, decoration 2', 'cut from the full shield cranes', lambda: cut('cranes', 'decoration', 1)),
+    ('crescents and leaves, decoration', 'cut from the full shield crescents and leaves', lambda: cut('crescents and leaves', 'decoration')),
+    ('curled scrolls, decoration', 'cut from the full shield curled scrolls', lambda: cut('curled scrolls', 'decoration')),
+    ('diamond net, decoration', 'cut from the full shield diamond net', lambda: cut('diamond net', 'decoration')),
+    ('heavy scrolls, decoration', 'cut from the full shield heavy scrolls', lambda: cut('heavy scrolls', 'decoration')),
+    ('scrolled halves, decoration', 'cut from the full shield scrolled halves', lambda: cut('scrolled halves', 'decoration')),
+    ('scrolled halves, decoration 2', 'cut from the full shield scrolled halves', lambda: cut('scrolled halves', 'decoration', 1)),
+    ('scrolls and dots, decoration', 'cut from the full shield scrolls and dots', lambda: cut('scrolls and dots', 'decoration')),
+    ('small scrolls, decoration', 'cut from the full shield small scrolls', lambda: cut('small scrolls', 'decoration')),
+    ('small scrolls, decoration 2', 'cut from the full shield small scrolls', lambda: cut('small scrolls', 'decoration', 1)),
+    ('spirals and chequer, decoration', 'cut from the full shield spirals and chequer', lambda: cut('spirals and chequer', 'decoration')),
+    ('waves and stars, decoration', 'cut from the full shield waves and stars', lambda: cut('waves and stars', 'decoration')),
+    ('waves and stars, decoration 2', 'cut from the full shield waves and stars', lambda: cut('waves and stars', 'decoration', 1)),
   ]),
 'Pritanoi': dict(
   theme=[
@@ -671,11 +630,20 @@ TABLE = {
     ('Celtic boar', 'boar of the British bronzes; found vector', lambda: fit(F('boarspiral'), 98, 60)),
     ('trumpet triskele', 'the triskeles of the British bronzes, as the plaque of Llyn Cerrig Bach; found vector', lambda: fit(F('triskeleopen'), 92, 92)),
     ('twisted torc', 'the twisted gold torcs of Snettisham; found vector', lambda: fit(F('torcbuffers'), 84, 84)),
-    ('war chariot', 'Caesar: the chariots of the Britons; found vector', lambda: fit(F('chariotceltic'), 98, 80)),
     ('Snettisham torc', 'gold torc of Snettisham', bigtorc),
     ('Celtic boar (before)', 'boar of a Celtic bronze, traced from the original', lambda: fit(F('celticboar'), 96, 96)),
     ('Desborough mirror', 'bronze mirror of Desborough', mirror),
-    ('horned helmet', 'the bronze helmet from the Thames at Waterloo Bridge', lambda: fit(waterloo(), 80, 96)),
+    ('triple whirl, main', 'cut from the full shield triple whirl', lambda: cut('triple whirl', 'main')),
+    ('chain of rings, main', 'cut from the full shield chain of rings', lambda: cut('chain of rings', 'main')),
+    ('curls and leaves, main', 'cut from the full shield curls and leaves', lambda: cut('curls and leaves', 'main')),
+    ('dogs and wheel, main', 'cut from the full shield dogs and wheel', lambda: cut('dogs and wheel', 'main')),
+    ('garland, main', 'cut from the full shield garland', lambda: cut('garland', 'main')),
+    ('halves and scrolls, main', 'cut from the full shield halves and scrolls', lambda: cut('halves and scrolls', 'main')),
+    ('little spirals, main', 'cut from the full shield little spirals', lambda: cut('little spirals', 'main')),
+    ('rings and cross, main', 'cut from the full shield rings and cross', lambda: cut('rings and cross', 'main')),
+    ('spiral face, main', 'cut from the full shield spiral face', lambda: cut('spiral face', 'main')),
+    ('thin scrolls, main', 'cut from the full shield thin scrolls', lambda: cut('thin scrolls', 'main')),
+    ('three wheels, main', 'cut from the full shield three wheels', lambda: cut('three wheels', 'main')),
   ],
   border=[
     ('trumpet scroll band', 'British La Tene metalwork', lambda: band(u_trumpet, 14)),
@@ -683,6 +651,8 @@ TABLE = {
     ('broken-backed scroll band', 'the Torrs and Witham bronzes', lambda: band(u_brokenback, 12)),
     ('compass arcs band', 'compass-drawn arcs of the British mirrors', lambda: band(u_arcs, 16)),
     ('lyre loop band', 'British mirrors', lambda: band(u_lyre, 16)),
+    ('chain of rings, border', 'cut from the full shield chain of rings', lambda: cut('chain of rings', 'border')),
+    ('dogs and wheel, border', 'cut from the full shield dogs and wheel', lambda: cut('dogs and wheel', 'border')),
   ],
   decoration=[
     ('small triskele', 'British metalwork; found vector', lambda: fit(F('triskelee'), 44, 44)),
@@ -691,23 +661,29 @@ TABLE = {
     ('whirl', 'whirl discs of British metalwork; found vector', lambda: fit(F('whirldisc'), 42, 42)),
     ('spearhead', 'the spears of the Britons; found vector', lambda: fit(F('spearheadceltic'), 18, 48)),
     ('enamel roundel', 'red enamel studs of British shields', lambda: ring(0, 0, 18, 4) + R(-2, -16, 2, 16) + R(-16, -2, 16, 2)),
-    ('trumpet triskele', 'plaque of Llyn Cerrig Bach', trumpettriskele),
     ('lyre loops', 'British mirrors', lyreloops),
     ('small triskele (before)', 'British metalwork', triskele),
     ('three rings', 'British metalwork', lambda: U(*[ring(x, y, 7, 2.4) for x, y in ((0, -9), (-8, 6), (8, 6))])),
+    ('triple whirl, decoration', 'cut from the full shield triple whirl', lambda: cut('triple whirl', 'decoration')),
+    ('chain of rings, decoration', 'cut from the full shield chain of rings', lambda: cut('chain of rings', 'decoration')),
+    ('halves and scrolls, decoration', 'cut from the full shield halves and scrolls', lambda: cut('halves and scrolls', 'decoration')),
+    ('spiral face, decoration', 'cut from the full shield spiral face', lambda: cut('spiral face', 'decoration')),
+    ('spiral face, decoration 2', 'cut from the full shield spiral face', lambda: cut('spiral face', 'decoration', 1)),
   ]),
 'Getai': dict(
   theme=[
-    ('ibex', 'ibexes of the Getic silver of Agighiol, in the animal style; found vector', lambda: fit(F('ibexanimal'), 96, 80)),
     ('eagle', 'the bird of prey of the Getic helmets of Agighiol and Peretu; found vector', lambda: fit(F('eagleancient'), 84, 96)),
-    ('lying stag', 'stags of the Getic silver of Agighiol, in the animal style; found vector', lambda: fit(F('staglying'), 98, 70)),
     ('lying horse', 'horses of the Getic silver, in the animal style; found vector', lambda: fit(F('horselying'), 98, 60)),
-    ('horse archer', 'Thucydides: the Getae are all mounted archers; found vector', lambda: fit(F('horsearcheranimal'), 96, 80)),
-    ('eye helmet', 'silver helmets of Agighiol and Cotofenesti', lambda: fit(eyehelmet(), 84, 96)),
-    ('falx', 'curved blade of the Getai and Dacians', falx),
-    ('eagle with a fish', 'Getic helmets: the eagle with a fish in its beak and a hare in its claws; found vector', lambda: fit(F('eaglefish'), 92, 96)),
     ('stag of Agighiol', 'silver of Agighiol, in the Getic manner', lambda: fit(stagagighiol(), 96, 90)),
-    ('draco', 'the wolf-headed standard of the Dacians on Trajan\'s Column; found vector', lambda: fit(F('draco'), 98, 40)),
+    ('curled star, main', 'cut from the full shield curled star', lambda: cut('curled star', 'main')),
+    ('diamond, main', 'cut from the full shield diamond', lambda: cut('diamond', 'main')),
+    ('diamond and scrolls, main', 'cut from the full shield diamond and scrolls', lambda: cut('diamond and scrolls', 'main')),
+    ('four petals, main', 'cut from the full shield four petals', lambda: cut('four petals', 'main')),
+    ('lattice, main', 'cut from the full shield lattice', lambda: cut('lattice', 'main')),
+    ('scrollwork, main', 'cut from the full shield scrollwork', lambda: cut('scrollwork', 'main')),
+    ('shell, main', 'cut from the full shield shell', lambda: cut('shell', 'main')),
+    ('tendrils, main', 'cut from the full shield tendrils', lambda: cut('tendrils', 'main')),
+    ('tree of life, main', 'cut from the full shield tree of life', lambda: cut('tree of life', 'main')),
   ],
   border=[
     ('hatched triangles', 'Getic silver', lambda: band(u_hatch, 22)),
@@ -715,18 +691,24 @@ TABLE = {
     ('lozenge chain', 'Getic silver', lambda: band(u_lozenge, 18)),
     ('cable band', 'Getic silver', lambda: braidring(16, 44, 3, 1.8)),
     ('eye band', 'apotropaic eyes of the Getic helmets', lambda: band(u_eyes, 14)),
+    ('diamond, border', 'cut from the full shield diamond', lambda: cut('diamond', 'border')),
   ],
   decoration=[
-    ('curled beast', 'curled beasts of the animal-style horse trappings; found vector', lambda: fit(F('beastroundel2'), 44, 44)),
-    ('curled horse', 'curled horses of the animal-style horse trappings; found vector', lambda: fit(F('horseroundel'), 44, 44)),
     ('sun', 'the sun of the Getic and Dacian sanctuaries; found vector', lambda: fit(F('sunrays'), 46, 46)),
-    ('bird of prey', 'gold bird appliques of the animal style; found vector', lambda: fit(F('birdgold'), 46, 44)),
     ('rosette', 'rosettes of the silver of Agighiol; found vector', lambda: fit(F('rosettegreek'), 44, 44)),
     ('rosette (before)', 'silver of Agighiol', rosette),
     ('eye', 'Getic helmets', eye_),
     ('spiral', 'Getic silver', spiral_),
     ('lozenge', 'Getic silver', lozenge),
     ('sun (before)', 'Getic silver', sun),
+    ('diamond, decoration', 'cut from the full shield diamond', lambda: cut('diamond', 'decoration')),
+    ('diamond, decoration 2', 'cut from the full shield diamond', lambda: cut('diamond', 'decoration', 1)),
+    ('diamond and scrolls, decoration', 'cut from the full shield diamond and scrolls', lambda: cut('diamond and scrolls', 'decoration')),
+    ('diamond and scrolls, decoration 2', 'cut from the full shield diamond and scrolls', lambda: cut('diamond and scrolls', 'decoration', 1)),
+    ('four petals, decoration', 'cut from the full shield four petals', lambda: cut('four petals', 'decoration')),
+    ('four petals, decoration 2', 'cut from the full shield four petals', lambda: cut('four petals', 'decoration', 1)),
+    ('scrollwork, decoration', 'cut from the full shield scrollwork', lambda: cut('scrollwork', 'decoration')),
+    ('tree of life, decoration', 'cut from the full shield tree of life', lambda: cut('tree of life', 'decoration')),
   ]),
 'Pontos': dict(
   theme=[
@@ -734,12 +716,12 @@ TABLE = {
     ('grazing stag', 'tetradrachms of Mithridates VI; found vector', lambda: fit(staggrazing(), 98, 90)),
     ('gorgoneion', 'bronzes of Amisos: the gorgon on the aegis; found vector', lambda: fit(F('gorgoneion'), 92, 92)),
     ('Nike', 'bronzes of Amisos: Nike with a wreath; found vector', lambda: fit(F('nikegreek'), 96, 90)),
-    ('sword', 'royal Pontic bronzes: the sword of Ares; found vector', lambda: fit(F('swordgreek'), 90, 94)),
     ('Pegasos (before)', 'tetradrachms of Mithridates VI', lambda: fit(pegasus(), 100, 90)),
     ('grazing stag (before)', 'tetradrachms of Mithridates VI', lambda: fit(staggrazing(), 98, 90)),
-    ('sword in its sheath', 'royal Pontic bronzes: Ares and the sword', sheathedsword),
-    ('gorgoneion (before)', 'bronzes of Amisos: the gorgon on the aegis', lambda: fit(F('gorgoneion'), 92, 92)),
-    ('harpe of Perseus', 'bronzes of Amisos', harpe),
+    ('eight petals, main', 'cut from the full shield eight petals', lambda: cut('eight petals', 'main')),
+    ('standing stag, main', 'cut from the full shield standing stag', lambda: cut('standing stag', 'main')),
+    ('star rings, main', 'cut from the full shield star rings', lambda: cut('star rings', 'main')),
+    ('lion in a ring, main', 'cut from the full shield lion in a ring', lambda: cut('lion in a ring', 'main')),
   ],
   border=[
     ('ivy band', 'ivy wreath around the tetradrachms of Mithridates VI', lambda: band(u_ivy, 14)),
@@ -747,6 +729,8 @@ TABLE = {
     ('egg and dart', 'Pontic architecture', lambda: band(u_eggdart, 20)),
     ('wave band', 'Pontic mosaics', lambda: wavering2(18, 42, 7)),
     ('star and crescent band', 'the royal star and crescent of the Pontic kings, repeated', lambda: band(u_starmoon, 14)),
+    ('star rings, border', 'cut from the full shield star rings', lambda: cut('star rings', 'border')),
+    ('lion in a ring, border', 'cut from the full shield lion in a ring', lambda: cut('lion in a ring', 'border')),
   ],
   decoration=[
     ('eight-ray star', 'the star of the Pontic kings; found vector', lambda: fit(F('star8incised'), 46, 46)),
@@ -759,6 +743,8 @@ TABLE = {
     ('ivy leaf (before)', 'Dionysos on Pontic coins', ivyleaf),
     ('bunch of grapes (before)', 'bronzes of Amisos', grapes),
     ('thyrsos', 'Pontic bronzes: panther and thyrsos', thyrsos),
+    ('eight petals, decoration', 'cut from the full shield eight petals', lambda: cut('eight petals', 'decoration')),
+    ('standing stag, decoration', 'cut from the full shield standing stag', lambda: cut('standing stag', 'decoration')),
   ]),
 'Hayasdan': dict(
   theme=[
@@ -771,6 +757,11 @@ TABLE = {
     ('bull of Urartu', 'bronze bulls of the Urartian belts and cauldrons', lambda: fit(urartubull(), 96, 90)),
     ('winged sun disc', 'the winged disc of Urartian seals and bronzes, taken over from Assyria', lambda: A('wingeddiscassyrian')),
     ('sacred tree (before)', 'Urartian bronze helmets and belts', lambda: fit(sacredtree(), 90, 96)),
+    ('bright star, main', 'cut from the full shield bright star', lambda: cut('bright star', 'main')),
+    ('eagle wings, main', 'cut from the full shield eagle wings', lambda: cut('eagle wings', 'main')),
+    ('eagles and rosette, main', 'cut from the full shield eagles and rosette', lambda: cut('eagles and rosette', 'main')),
+    ('sunrays, main', 'cut from the full shield sunrays', lambda: cut('sunrays', 'main')),
+    ('two birds and a star, main', 'cut from the full shield two birds and a star', lambda: cut('two birds and a star', 'main')),
   ],
   border=[
     ('stepped merlons', 'bronze model of a fortress from Toprakkale', lambda: band(u_merlon, 18)),
@@ -790,19 +781,29 @@ TABLE = {
     ('pine cone', 'the cone held by the winged spirits of the Urartian bronzes', pinecone),
     ('bucket', 'the bucket held by the winged spirits of the Urartian bronzes', situla),
     ('lightning fork', 'the lightning of Teisheba, storm god of Urartu', teishebafork),
+    ('bright star, decoration', 'cut from the full shield bright star', lambda: cut('bright star', 'decoration')),
+    ('eagles and rosette, decoration', 'cut from the full shield eagles and rosette', lambda: cut('eagles and rosette', 'decoration')),
+    ('sunrays, decoration', 'cut from the full shield sunrays', lambda: cut('sunrays', 'decoration')),
+    ('sunrays, decoration 2', 'cut from the full shield sunrays', lambda: cut('sunrays', 'decoration', 1)),
+    ('two birds and a star, decoration', 'cut from the full shield two birds and a star', lambda: cut('two birds and a star', 'decoration')),
   ]),
 'Swêboz': dict(
   theme=[
     ('war ship', 'crewed ship of the northern rock carvings, the tradition of the Hjortspring boat; found vector', lambda: fit(F('shipfigures'), 98, 64)),
-    ('drinking horn', 'Caesar: the Germans drink from the horns of the aurochs; found vector', lambda: fit(F('drinkinghorn'), 80, 90)),
     ('warrior', 'armed man of the northern rock carvings; found vector', lambda: fit(F('warriorrock'), 70, 96)),
     ('bird of prey', 'bird of prey of the Germanic brooches; found vector', lambda: fit(F('falconbrooch'), 90, 94)),
-    ('raven', 'the raven of the northern gods; found vector', lambda: fit(F('ravennorse'), 96, 96)),
     ('war ship (before)', 'crewed ship of the northern rock carvings, the tradition of the Hjortspring boat; found vector', lambda: fit(F('shiprock'), 98, 60)),
     ('aurochs', 'Caesar: the Germans hunt the aurochs for its horns', lambda: fit(aurochscrude(), 96, 80)),
-    ('framea', 'Tacitus: the Germans\' short spear', framea),
     ('sun chariot', 'the sun chariot of Trundholm', lambda: fit(sunchariot(), 98, 80)),
     ('wolf', 'the wolf of the northern forests', lambda: fit(wolfcrude(), 96, 80)),
+    ('curl cross, main', 'cut from the full shield curl cross', lambda: cut('curl cross', 'main')),
+    ('four blades, main', 'cut from the full shield four blades', lambda: cut('four blades', 'main')),
+    ('four scrolls, main', 'cut from the full shield four scrolls', lambda: cut('four scrolls', 'main')),
+    ('four serpents, main', 'cut from the full shield four serpents', lambda: cut('four serpents', 'main')),
+    ('four-point star, main', 'cut from the full shield four-point star', lambda: cut('four-point star', 'main')),
+    ('framed scrolls, main', 'cut from the full shield framed scrolls', lambda: cut('framed scrolls', 'main')),
+    ('ring wall, main', 'cut from the full shield ring wall', lambda: cut('ring wall', 'main')),
+    ('spoked wheel, main', 'cut from the full shield spoked wheel', lambda: cut('spoked wheel', 'main')),
   ],
   border=[
     ('wolf teeth', 'Jastorf pottery', lambda: teeth(30, 49, 7) + teeth(30, 40.5, 6, False) + ring(0, 0, 49.6, 1) + ring(0, 0, 40, 1)),
@@ -810,6 +811,7 @@ TABLE = {
     ('zigzag band', 'Jastorf pottery', lambda: band(u_zig, 18)),
     ('hatched triangles', 'Jastorf pottery', lambda: band(u_hatch, 22)),
     ('ring and dot band', 'Germanic bronzes', lambda: band(u_ringdot, 22)),
+    ('framed scrolls, border', 'cut from the full shield framed scrolls', lambda: cut('framed scrolls', 'border')),
   ],
   decoration=[
     ('framea', 'Tacitus: the Germans\' short spear; found vector', lambda: fit(F('spearheadceltic'), 18, 48)),
@@ -822,6 +824,11 @@ TABLE = {
     ('double spiral (before)', 'Nordic bronzes', doublespiral),
     ('ring and dot', 'Germanic bronzes', ringdot),
     ('crescent', 'Germanic bronzes', crescent),
+    ('four serpents, decoration', 'cut from the full shield four serpents', lambda: cut('four serpents', 'decoration')),
+    ('four serpents, decoration 2', 'cut from the full shield four serpents', lambda: cut('four serpents', 'decoration', 1)),
+    ('four-point star, decoration', 'cut from the full shield four-point star', lambda: cut('four-point star', 'decoration')),
+    ('four-point star, decoration 2', 'cut from the full shield four-point star', lambda: cut('four-point star', 'decoration', 1)),
+    ('framed scrolls, decoration', 'cut from the full shield framed scrolls', lambda: cut('framed scrolls', 'decoration')),
   ]),
 'Lusotannan': dict(
   theme=[
@@ -830,11 +837,13 @@ TABLE = {
     ('wheel of curved rays', 'the swirling rosettes of the castro stones (Santa Tegra, Briteiros); found vector', lambda: fit(F('swirlrosette'), 90, 90)),
     ('four spirals', 'linked spirals of the castro stones; found vector', lambda: fit(F('quadspiral'), 90, 90)),
     ('triskele', 'the triskeles of the castro stones and Gallaecian gold; found vector', lambda: fit(F('triskelespiral'), 90, 90)),
-    ('verraco boar', 'stone boars of the Vettones', verraco),
     ('Gallaecian torc', 'gold torcs of the castros', castrotorc),
-    ('horse of Lusitania (before)', 'Lusitanian horses', lambda: A('horsereal')),
-    ('falcata', 'the curved sword of Iberia, after the swords of Almedinilla', falcata),
     ('wheel of curved rays (before)', 'carved stones of the castros: Citânia de Briteiros, Santa Tegra', roda),
+    ('feathers, main', 'cut from the full shield feathers', lambda: cut('feathers', 'main')),
+    ('petal wheel, main', 'cut from the full shield petal wheel', lambda: cut('petal wheel', 'main')),
+    ('round maze, main', 'cut from the full shield round maze', lambda: cut('round maze', 'main')),
+    ('scroll arms, main', 'cut from the full shield scroll arms', lambda: cut('scroll arms', 'main')),
+    ('scrolls and combs, main', 'cut from the full shield scrolls and combs', lambda: cut('scrolls and combs', 'main')),
   ],
   border=[
     ('rope band', 'rope mouldings of the castros of Briteiros and Sanfins', lambda: band(u_rope, 30)),
@@ -842,6 +851,7 @@ TABLE = {
     ('herringbone band', 'castro pottery and stones: the espiga', lambda: band(u_herring, 24)),
     ('ring and dot band', 'stamped circles of castro pottery', lambda: band(u_ringdot, 22)),
     ('interlace band', 'carved stones of Citânia de Briteiros', lambda: braidring(12, 44, 4, 2.4)),
+    ('petal wheel, border', 'cut from the full shield petal wheel', lambda: cut('petal wheel', 'border')),
   ],
   decoration=[
     ('spiral', 'castro stones; found vector', lambda: fit(F('spiralfound'), 46, 46)),
@@ -854,19 +864,24 @@ TABLE = {
     ('spiral (before)', 'castro stones', spiral_),
     ('double spiral', 'S stamps of castro pottery', castro_sstamp),
     ('moon earring (before)', 'gold arracadas of the castros (Laias, Recadiña)', arracada),
+    ('feathers, decoration', 'cut from the full shield feathers', lambda: cut('feathers', 'decoration')),
+    ('scrolls and combs, decoration', 'cut from the full shield scrolls and combs', lambda: cut('scrolls and combs', 'decoration')),
+    ('scrolls and combs, decoration 2', 'cut from the full shield scrolls and combs', lambda: cut('scrolls and combs', 'decoration', 1)),
   ]),
 'Carthage': dict(
   theme=[
-    ('head of Tanit', 'Carthaginian coins: Tanit with a wreath of grain and an earring; found vector', lambda: fit(F('tanithead'), 90, 96)),
     ('sign of Tanit', 'Punic stelai; found vector', lambda: fit(F('tanitsign'), 80, 96)),
     ('war elephant', 'the elephants of Hannibal and the Barcids; found vector', lambda: fit(F('warelephant'), 90, 96)),
-    ('standing horse', 'gold and electrum staters of Carthage; found vector in the Greek vase manner', lambda: fit(F('horseblackfigure'), 90, 96)),
     ('lion', 'the striding lion of the Siculo-Punic coins; found vector in the Greek vase manner', lambda: fit(F('lionblackfigure'), 98, 70)),
-    ('head of Tanit (before)', 'Carthaginian coins: Tanit with a wreath of grain and an earring', lambda: fit(F('tanithead'), 90, 96)),
     ('sign of Tanit (before)', 'Punic stelai', tanitsign),
     ('disc and crescent', 'Punic stelai', disccrescent),
     ('caduceus', 'stelai of the tophet of Carthage', punic_caduceus),
     ('standing horse (before)', 'gold and electrum staters of Carthage', standinghorse),
+    ('double axe, main', 'cut from the full shield double axe', lambda: cut('double axe', 'main')),
+    ('half suns, main', 'cut from the full shield half suns', lambda: cut('half suns', 'main')),
+    ('horse head and palm, main', 'cut from the full shield horse head and palm', lambda: cut('horse head and palm', 'main')),
+    ('palm, main', 'cut from the full shield palm', lambda: cut('palm', 'main')),
+    ('star and spears, main', 'cut from the full shield star and spears', lambda: cut('star and spears', 'main')),
   ],
   border=[
     ('lotus and bud', 'Phoenician ivories and bronze bowls', lambda: band(u_lotusbud, 12)),
@@ -874,27 +889,37 @@ TABLE = {
     ('zigzag and dots', 'painted ostrich eggs of the Punic tombs', lambda: band(u_eggzig, 18)),
     ('dot band', 'beaded rims of Punic coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
     ('cable band', 'Punic stelai', lambda: braidring(16, 44, 3, 1.8)),
+    ('horse head and palm, border', 'cut from the full shield horse head and palm', lambda: cut('horse head and palm', 'border')),
   ],
   decoration=[
-    ('raised hand', 'stelai of the tophet: the open right hand; found vector', lambda: fit(F('raisedhand'), 40, 48)),
     ('pomegranate', 'Punic stelai; found vector', lambda: fit(F('pomegranatefound'), 42, 46)),
     ('dolphin', 'Siculo-Punic coins; found vector in the Greek vase manner', lambda: fit(F('dolphinvase'), 50, 36)),
     ('crescent', 'the crescent over the disc on Punic stelai; found vector', lambda: fit(F('crescentfound'), 40, 46)),
     ('star', 'Punic coins; found vector', lambda: fit(F('star8found'), 44, 44)),
     ('raised hand (before)', 'stelai of the tophet: the open right hand', raisedhand),
     ('lotus flower', 'Punic stelai', punic_lotus),
-    ('bottle idol', 'stelai of the tophet', bottleidol),
     ('pomegranate (before)', 'Punic stelai', pomegranate_),
     ('star (before)', 'Punic coins', star8),
+    ('half suns, decoration', 'cut from the full shield half suns', lambda: cut('half suns', 'decoration')),
+    ('horse head and palm, decoration', 'cut from the full shield horse head and palm', lambda: cut('horse head and palm', 'decoration')),
+    ('palm, decoration', 'cut from the full shield palm', lambda: cut('palm', 'decoration')),
+    ('star and spears, decoration', 'cut from the full shield star and spears', lambda: cut('star and spears', 'decoration')),
   ]),
 'Rome': dict(
   theme=[
-    ('she-wolf', 'the she-wolf with the twins, the bronze of the Capitol and the denarii', lambda: fit(F('shewolf'), 96, 90)),
-    ('eagle of the legion', 'the eagle Marius gave every legion, as on Roman reliefs', lambda: fit(F('aquila'), 90, 96)),
-    ('winged thunderbolt', 'the winged thunderbolt of Jupiter on the shields of the legions; found vector', lambda: fit(F('thunderboltwinged'), 96, 96)),
     ('fasces', 'rods and axe of the magistrates', lambda: fit(F('fasces'), 90, 96)),
     ('head of Janus', 'bronze asses: the two-faced Janus', lambda: fit(F('janus'), 90, 96)),
     ('Dioskouroi on horseback', 'early denarii: the twins riding', lambda: D['two riders']),
+    ('folded wings, main', 'cut from the full shield folded wings', lambda: cut('folded wings', 'main')),
+    ('framed quarters, main', 'cut from the full shield framed quarters', lambda: cut('framed quarters', 'main')),
+    ('lightning and lions, main', 'cut from the full shield lightning and lions', lambda: cut('lightning and lions', 'main')),
+    ('lion face, main', 'cut from the full shield lion face', lambda: cut('lion face', 'main')),
+    ('scroll lattice, main', 'cut from the full shield scroll lattice', lambda: cut('scroll lattice', 'main')),
+    ('two moons, main', 'cut from the full shield two moons', lambda: cut('two moons', 'main')),
+    ('two rings and moons, main', 'cut from the full shield two rings and moons', lambda: cut('two rings and moons', 'main')),
+    ('wings, main', 'cut from the full shield wings', lambda: cut('wings', 'main')),
+    ('wings and bolts, main', 'cut from the full shield wings and bolts', lambda: cut('wings and bolts', 'main')),
+    ('wings and stars, main', 'cut from the full shield wings and stars', lambda: cut('wings and stars', 'main')),
   ],
   border=[
     ('laurel band', 'laurel wreaths on Roman coins', lambda: leaves(44, 18, 8, 3)),
@@ -902,6 +927,7 @@ TABLE = {
     ('bead and reel', 'Roman temples', lambda: band(u_bead, 20)),
     ('dentil band', 'Roman cornices', lambda: band(u_dentil, 30)),
     ('oak band', 'the civic crown of oak leaves', oakband),
+    ('wreath, border', 'cut from the full shield wreath', lambda: cut('wreath', 'border')),
   ],
   decoration=[
     ('laurel wreath', 'the wreath of the triumphing general; found vector', lambda: fit(F('laurelwreath'), 48, 44)),
@@ -914,19 +940,18 @@ TABLE = {
     ('small thunderbolt', 'Jupiter on Roman shields', thunderbolt),
     ('Dioskouroi star (before)', 'stars over the twins on denarii', star8),
     ('ear of wheat (before)', 'Roman coins', wheatear),
+    ('framed quarters, decoration', 'cut from the full shield framed quarters', lambda: cut('framed quarters', 'decoration')),
+    ('two rings and moons, decoration', 'cut from the full shield two rings and moons', lambda: cut('two rings and moons', 'decoration')),
   ]),
 'Baktria': dict(
   theme=[
-    ('Zeus with a thunderbolt', 'coins of Diodotos: Zeus striding and hurling the thunderbolt', lambda: fit(F('zeusstriding'), 90, 96)),
-    ('elephant', 'square coins of Apollodotos I', lambda: fit(F('elephantasian'), 98, 76)),
-    ('humped bull', 'square coins of Apollodotos I', lambda: fit(F('zebuhump2'), 98, 66)),
     ('archer', 'Apollo with bow and arrow on the coins of Apollodotos I, here a black-figure archer', lambda: fit(F('archerbf'), 86, 96)),
-    ('prancing horse', 'bronzes of Euthydemos I', lambda: fit(F('horserearbf'), 80, 96)),
-    ('Zeus with a thunderbolt (before)', 'coins of Diodotos: Zeus striding and hurling the thunderbolt', lambda: A('zeusstriding')),
     ('elephant (before)', 'square coins of Apollodotos I', lambda: fit(elephantcoin(), 96, 86)),
     ('humped bull (before)', 'square coins of Apollodotos I', lambda: fit(zebu(), 96, 70)),
-    ('caps of the Dioskouroi', 'coins of Eukratides I', lambda: fit(dioskouroicaps(), 90, 60)),
-    ('prancing horse (before)', 'bronzes of Euthydemos I', lambda: fit(horseeuthydemos(), 90, 96)),
+    ('bull face, main', 'cut from the full shield bull face', lambda: cut('bull face', 'main')),
+    ('flower carpet, main', 'cut from the full shield flower carpet', lambda: cut('flower carpet', 'main')),
+    ('two eye-shapes, main', 'cut from the full shield two eye-shapes', lambda: cut('two eye-shapes', 'main')),
+    ('two heroes, main', 'cut from the full shield two heroes', lambda: cut('two heroes', 'main')),
   ],
   border=[
     ('meander band', 'Ai Khanoum', lambda: keyring(16, 41, 7)),
@@ -934,31 +959,30 @@ TABLE = {
     ('egg and dart', 'Ionic capitals of Ai Khanoum', lambda: band(u_eggdart, 20)),
     ('tongue band', 'mouldings of Ai Khanoum', lambda: band(u_tongue, 24)),
     ('dentil band', 'cornices of Ai Khanoum', lambda: band(u_dentil, 30)),
+    ('flower carpet, border', 'cut from the full shield flower carpet', lambda: cut('flower carpet', 'border')),
+    ('two eye-shapes, border', 'cut from the full shield two eye-shapes', lambda: cut('two eye-shapes', 'border')),
   ],
   decoration=[
     ('star', 'stars over the caps of the Dioskouroi on the coins of Eukratides I', lambda: fit(F('star8solid_greek'), 40, 40)),
     ('lotus flower', 'Indo-Greek coins', lambda: fit(F('lotusflower'), 48, 36)),
     ('palm branch', 'palms beside the caps of the Dioskouroi on the coins of Eukratides I', lambda: fit(F('palmbranch'), 46, 46)),
-    ('club', 'the club of Herakles on the coins of Euthydemos I', lambda: fit(F('clubwood'), 40, 46)),
     ('trident', 'coins of Antimachos I: the trident of Poseidon', lambda: fit(F('tridenticon'), 30, 48)),
     ('star (before)', 'stars over the caps of the Dioskouroi on the coins of Eukratides I', star8),
-    ('lotus flower (before)', 'Indo-Greek coins', lotusopen),
     ('palm branch (before)', 'palms beside the caps of the Dioskouroi on the coins of Eukratides I', palmbranch),
     ('small thunderbolt', 'coins of Diodotos', thunderbolt),
     ('arrow', 'the arrow of Apollo on the coins of Apollodotos I', arrow_),
+    ('flower carpet, decoration', 'cut from the full shield flower carpet', lambda: cut('flower carpet', 'decoration')),
+    ('flower carpet, decoration 2', 'cut from the full shield flower carpet', lambda: cut('flower carpet', 'decoration', 1)),
   ]),
 'Pahlava': dict(
   theme=[
-    ('lancer', 'the lancers of the Parthian kings; found vector', lambda: fit(F('riderlance'), 96, 96)),
-    ('horse archer', 'the Parthian horse archers with their quivers; found vector', lambda: fit(F('riderpersian'), 96, 96)),
-    ('seated archer', 'Parthian drachms: Arsakes seated, holding out his bow; found vector', lambda: fit(F('archerseated'), 90, 96)),
-    ('Parthian eagle', 'the eagle of the Parthian bronzes; found vector', lambda: fit(F('eaglestanding'), 84, 96)),
     ('griffin', 'griffin protomes of the ivory rhyta of Old Nisa; found vector', lambda: fit(F('gryphonpersian'), 98, 84)),
-    ('seated archer (before)', 'Parthian drachms: Arsakes in riding dress on the navel stone, holding out his bow', lambda: fit(parthianarcher(), 80, 96)),
     ('Parthian eagle (before)', 'the eagle of the Parthian bronzes, with the diadem of the kings', lambda: fit(parthianeagle(), 80, 96)),
     ('cataphract', 'the armoured rider scratched on a wall of Dura-Europos', lambda: fit(cataphract(), 100, 90)),
     ('horse of the Parthian bronzes', 'Parthian bronze coins', lambda: fit(horseparthian(), 96, 90)),
-    ('rhyton of Nisa', 'ivory drinking horns of the Parthian kings from Old Nisa', lambda: fit(nisarhyton(), 90, 96)),
+    ('horned sign, main', 'cut from the full shield horned sign', lambda: cut('horned sign', 'main')),
+    ('lion griffin, main', 'cut from the full shield lion griffin', lambda: cut('lion griffin', 'main')),
+    ('zigzag moon, main', 'cut from the full shield zigzag moon', lambda: cut('zigzag moon', 'main')),
   ],
   border=[
     ('stepped merlons', 'crenellations of Hatra and Old Nisa', lambda: band(u_merlon, 18)),
@@ -966,6 +990,8 @@ TABLE = {
     ('bead band', 'beaded border of the Parthian drachms', lambda: band(u_bead, 20)),
     ('rosette band', 'Parthian stucco of Seleucia on the Tigris', lambda: band(u_rosette, 20)),
     ('cable band', 'Parthian stucco of Assur', lambda: braidring(16, 44, 3, 1.8)),
+    ('horned sign, border', 'cut from the full shield horned sign', lambda: cut('horned sign', 'border')),
+    ('crescent band, border', 'cut from the full shield crescent band', lambda: cut('crescent band', 'border')),
   ],
   decoration=[
     ('arrow', 'the arrows of the Parthian horse archers; found vector', lambda: fit(F('arrowpersian'), 46, 46)),
@@ -981,43 +1007,111 @@ TABLE = {
   ]),
 'hellenic': dict(
   theme=[
-    ('kithara', 'the lyre of Apollo', lambda: fit(F('kithara'), 76, 96)),
-    ('trireme', 'Greek warship on black-figure vases', lambda: fit(F('trireme'), 96, 90)),
     ('caduceus of Hermes', 'Greek coins', lambda: fit(F('caduceus'), 50, 96)),
-    ('Herakles knot', 'Hellenistic gold', lambda: fit(F('knot'), 96, 60)),
-    ('kantharos', 'the cup of Dionysos', lambda: fit(F('kantharos'), 86, 92)),
+    ('amphora, main', 'cut from the full shield amphora', lambda: cut('amphora', 'main')),
+    ('hippocamp, main', 'cut from the full shield hippocamp', lambda: cut('hippocamp', 'main')),
+    ('moons and lion heads, main', 'cut from the full shield moons and lion heads', lambda: cut('moons and lion heads', 'main')),
+    ('owl of Athens, main', 'cut from the full shield owl of Athens', lambda: cut('owl of Athens', 'main')),
+    ('big serpent, main', 'cut from the full shield big serpent', lambda: cut('big serpent', 'main')),
+    ('cock, main', 'cut from the full shield cock', lambda: cut('cock', 'main')),
+    ('four loops, main', 'cut from the full shield four loops', lambda: cut('four loops', 'main')),
+    ('flower rings, main', 'cut from the full shield flower rings', lambda: cut('flower rings', 'main')),
+    ('knotwork, main', 'cut from the full shield knotwork', lambda: cut('knotwork', 'main')),
+    ('lambda, main', 'cut from the full shield lambda', lambda: cut('lambda', 'main')),
+    ('ox skull, main', 'cut from the full shield ox skull', lambda: cut('ox skull', 'main')),
+    ('rosette, main', 'cut from the full shield rosette', lambda: cut('rosette', 'main')),
+    ('scorpion in a ring, main', 'cut from the full shield scorpion in a ring', lambda: cut('scorpion in a ring', 'main')),
+    ('spokes, main', 'cut from the full shield spokes', lambda: cut('spokes', 'main')),
+    ('springing stag, main', 'cut from the full shield springing stag', lambda: cut('springing stag', 'main')),
+    ('swooping eagle, main', 'cut from the full shield swooping eagle', lambda: cut('swooping eagle', 'main')),
+    ('three legs, main', 'cut from the full shield three legs', lambda: cut('three legs', 'main')),
+    ('trident with scrolls, main', 'cut from the full shield trident with scrolls', lambda: cut('trident with scrolls', 'main')),
+    ('trophy cup, main', 'cut from the full shield trophy cup', lambda: cut('trophy cup', 'main')),
+    ('two dolphins, main', 'cut from the full shield two dolphins', lambda: cut('two dolphins', 'main')),
+    ('two elephants, main', 'cut from the full shield two elephants', lambda: cut('two elephants', 'main')),
+    ('two serpents, main', 'cut from the full shield two serpents', lambda: cut('two serpents', 'main')),
+    ('wreath and club, main', 'cut from the full shield wreath and club', lambda: cut('wreath and club', 'main')),
+    ('archer with a star, main', 'cut from the full shield archer with a star', lambda: cut('archer with a star', 'main')),
+    ('horse in a ring, main', 'cut from the full shield horse in a ring', lambda: cut('horse in a ring', 'main')),
+    ('medusa, main', 'cut from the full shield medusa', lambda: cut('medusa', 'main')),
+    ('two lions, main', 'cut from the full shield two lions', lambda: cut('two lions', 'main')),
+    ('two sphinxes, main', 'cut from the full shield two sphinxes', lambda: cut('two sphinxes', 'main')),
   ],
   border=[
     ('meander band', 'Greek vases', lambda: keyring(16, 41, 7)),
     ('wave band', 'Greek vases', lambda: wavering2(18, 42, 7)),
     ('egg and dart', 'Ionic mouldings', lambda: band(u_eggdart, 20)),
-    ('anthemion band', 'palmettes and lotuses of Greek friezes and vase necks', lambda: band(u_anthemion, 13)),
     ('tongue band', 'the tongues on the shoulders and lips of black-figure vases', lambda: band(u_tongue, 26)),
     ('anthemion band (before)', 'Greek friezes', lambda: band(u_palmette, 14)),
-    ('ivy band', 'Greek vases', lambda: band(u_ivy, 14)),
+    ('moons and lion heads, border', 'cut from the full shield moons and lion heads', lambda: cut('moons and lion heads', 'border')),
+    ('big serpent, border', 'cut from the full shield big serpent', lambda: cut('big serpent', 'border')),
+    ('cock, border', 'cut from the full shield cock', lambda: cut('cock', 'border')),
+    ('flower rings, border', 'cut from the full shield flower rings', lambda: cut('flower rings', 'border')),
+    ('four-spoked wheel, border', 'cut from the full shield four-spoked wheel', lambda: cut('four-spoked wheel', 'border')),
+    ('lambda, border', 'cut from the full shield lambda', lambda: cut('lambda', 'border')),
+    ('archer with a star, border', 'cut from the full shield archer with a star', lambda: cut('archer with a star', 'border')),
+    ('horse in a ring, border', 'cut from the full shield horse in a ring', lambda: cut('horse in a ring', 'border')),
+    ('two lions, border', 'cut from the full shield two lions', lambda: cut('two lions', 'border')),
+    ('running wave band, border', 'cut from the full shield running wave band', lambda: cut('running wave band', 'border')),
   ],
   decoration=[
     ('palmette', 'Greek vases', palmette),
     ('ivy leaf', 'Greek vases', ivyleaf),
-    ('scorpion', 'hoplite shield device on Greek vases', lambda: fit(F('scorpionsil'), 48, 44)),
     ('star', 'hoplite shield device on Greek vases', lambda: fit(F('star8solid_greek'), 40, 40)),
     ('dolphin', 'hoplite shield device on Greek vases and Greek coins', lambda: fit(F('dolphinstyl'), 50, 30)),
     ('scorpion (before)', 'hoplite shield device on Greek vases', scorpion),
     ('star (before)', 'hoplite shield device on Greek vases', star8),
     ('dolphin (before)', 'Greek coins', dolphin_),
+    ('moons and lion heads, decoration', 'cut from the full shield moons and lion heads', lambda: cut('moons and lion heads', 'decoration')),
+    ('four loops, decoration', 'cut from the full shield four loops', lambda: cut('four loops', 'decoration')),
+    ('trident with scrolls, decoration', 'cut from the full shield trident with scrolls', lambda: cut('trident with scrolls', 'decoration')),
+    ('wreath and club, decoration', 'cut from the full shield wreath and club', lambda: cut('wreath and club', 'decoration')),
+    ('wreath and club, decoration 2', 'cut from the full shield wreath and club', lambda: cut('wreath and club', 'decoration', 1)),
+    ('archer with a star, decoration', 'cut from the full shield archer with a star', lambda: cut('archer with a star', 'decoration')),
+    ('two lions, decoration', 'cut from the full shield two lions', lambda: cut('two lions', 'decoration')),
+    ('two sphinxes, decoration', 'cut from the full shield two sphinxes', lambda: cut('two sphinxes', 'decoration')),
   ]),
 'celtic': dict(
   theme=[
     ('triskele disc', 'triple spiral of La Tene metalwork; found vector', lambda: fit(F('triskeledisc'), 92, 92)),
     ('stag', 'the stag of Celtic gods and coins; found vector', lambda: fit(F('stagknot'), 86, 98)),
-    ('raven', 'Celtic coins and the raven helmet of Ciumesti; found vector', lambda: fit(F('ravenknot'), 70, 96)),
     ('boar', 'boar figures of the Celts, as the bronze boar of Neuvy-en-Sullias; found vector', lambda: fit(F('boarsmall'), 98, 60)),
-    ('wolf head', 'the wolf of Celtic coins; found vector', lambda: fit(F('wolfheadknot'), 84, 96)),
     ('triskelion', 'La Tene metalwork', lambda: fit(triskele(), 90, 90)),
     ('wheel of Taranis', 'Celtic wheel god', lambda: wheel(0, 0, 40, 6, 5, 8)),
-    ('raven (before)', 'Celtic coins and the raven helmet of Ciumesti', lambda: fit(ravenceltic(), 90, 96)),
-    ('boar carnyx', 'boar-headed war trumpet of the Celts; found vector', lambda: fit(F('carnyxboar'), 50, 98)),
     ('stag (before)', 'leaping stag of La Tene art', lambda: fit(stagrunning(), 96, 90)),
+    ('big scrolls, main', 'cut from the full shield big scrolls', lambda: cut('big scrolls', 'main')),
+    ('chequer and curls, main', 'cut from the full shield chequer and curls', lambda: cut('chequer and curls', 'main')),
+    ('chequer and spirals, main', 'cut from the full shield chequer and spirals', lambda: cut('chequer and spirals', 'main')),
+    ('chequer quarters, main', 'cut from the full shield chequer quarters', lambda: cut('chequer quarters', 'main')),
+    ('circles and dots, main', 'cut from the full shield circles and dots', lambda: cut('circles and dots', 'main')),
+    ('cloud scrolls, main', 'cut from the full shield cloud scrolls', lambda: cut('cloud scrolls', 'main')),
+    ('clover scrolls, main', 'cut from the full shield clover scrolls', lambda: cut('clover scrolls', 'main')),
+    ('curls and four stars, main', 'cut from the full shield curls and four stars', lambda: cut('curls and four stars', 'main')),
+    ('double scrolls, main', 'cut from the full shield double scrolls', lambda: cut('double scrolls', 'main')),
+    ('drops, main', 'cut from the full shield drops', lambda: cut('drops', 'main')),
+    ('eight wedges, main', 'cut from the full shield eight wedges', lambda: cut('eight wedges', 'main')),
+    ('fine scrolls, main', 'cut from the full shield fine scrolls', lambda: cut('fine scrolls', 'main')),
+    ('flowers and shells, main', 'cut from the full shield flowers and shells', lambda: cut('flowers and shells', 'main')),
+    ('fretted edge, main', 'cut from the full shield fretted edge', lambda: cut('fretted edge', 'main')),
+    ('hanging drops, main', 'cut from the full shield hanging drops', lambda: cut('hanging drops', 'main')),
+    ('key bands and moons, main', 'cut from the full shield key bands and moons', lambda: cut('key bands and moons', 'main')),
+    ('lattice of bars, main', 'cut from the full shield lattice of bars', lambda: cut('lattice of bars', 'main')),
+    ('lilies, main', 'cut from the full shield lilies', lambda: cut('lilies', 'main')),
+    ('moons and scrolls, main', 'cut from the full shield moons and scrolls', lambda: cut('moons and scrolls', 'main')),
+    ('patchwork star, main', 'cut from the full shield patchwork star', lambda: cut('patchwork star', 'main')),
+    ('plume and halves, main', 'cut from the full shield plume and halves', lambda: cut('plume and halves', 'main')),
+    ('quarters and torcs, main', 'cut from the full shield quarters and torcs', lambda: cut('quarters and torcs', 'main')),
+    ('quarters with bears, main', 'cut from the full shield quarters with bears', lambda: cut('quarters with bears', 'main')),
+    ('quarters with stags, main', 'cut from the full shield quarters with stags', lambda: cut('quarters with stags', 'main')),
+    ('ring of swirls, main', 'cut from the full shield ring of swirls', lambda: cut('ring of swirls', 'main')),
+    ('scroll chain, main', 'cut from the full shield scroll chain', lambda: cut('scroll chain', 'main')),
+    ('scrolls and rings, main', 'cut from the full shield scrolls and rings', lambda: cut('scrolls and rings', 'main')),
+    ('serpents and torcs, main', 'cut from the full shield serpents and torcs', lambda: cut('serpents and torcs', 'main')),
+    ('spirals and spine, main', 'cut from the full shield spirals and spine', lambda: cut('spirals and spine', 'main')),
+    ('square curls, main', 'cut from the full shield square curls', lambda: cut('square curls', 'main')),
+    ('star and spirals, main', 'cut from the full shield star and spirals', lambda: cut('star and spirals', 'main')),
+    ('swirls and chequer, main', 'cut from the full shield swirls and chequer', lambda: cut('swirls and chequer', 'main')),
+    ('walls and meander, main', 'cut from the full shield walls and meander', lambda: cut('walls and meander', 'main')),
   ],
   border=[
     ('triskele chain', 'linked triskeles of La Tene metalwork', lambda: band(u_triskchain, 14)),
@@ -1029,13 +1123,17 @@ TABLE = {
     ('running spirals', 'La Tene metalwork', lambda: band(u_spiral, 14)),
     ('pellet band', 'Celtic coins', lambda: band(u_pellet, 30)),
     ('cable band', 'Celtic torcs', lambda: braidring(16, 44, 3, 1.8)),
+    ('fretted edge, border', 'cut from the full shield fretted edge', lambda: cut('fretted edge', 'border')),
+    ('lilies, border', 'cut from the full shield lilies', lambda: cut('lilies', 'border')),
+    ('moons and scrolls, border', 'cut from the full shield moons and scrolls', lambda: cut('moons and scrolls', 'border')),
+    ('plume and halves, border', 'cut from the full shield plume and halves', lambda: cut('plume and halves', 'border')),
+    ('swirls and chequer, border', 'cut from the full shield swirls and chequer', lambda: cut('swirls and chequer', 'border')),
   ],
   decoration=[
     ('small torc', 'Celtic buffer torc; found vector', lambda: fit(F('torcbuffer'), 46, 46)),
     ('small triskele', 'Celtic metalwork; found vector', lambda: fit(F('triskeleg'), 44, 44)),
     ('three spirals', 'Celtic metalwork; found vector', lambda: fit(F('triskeleh'), 44, 44)),
     ('double spiral', 'Celtic metalwork; found vector', lambda: fit(F('spiraldouble'), 48, 48)),
-    ('small serpent', 'the serpent of the Celtic gods; found vector', lambda: fit(F('snakeknot'), 46, 46)),
     ('triskele', 'Celtic metalwork', triskele),
     ('lyre scroll', 'lyre scrolls of La Tene scabbards', lyrescroll),
     ('ring and dot', 'Celtic bronzes', ringdot),
@@ -1052,18 +1150,46 @@ TABLE = {
     ('triquetra', 'his picture: Celtic knot set', lambda: fit(F('cktriquetra'), 40, 40)),
     ('knotted triquetra', 'his picture: Celtic knot set', lambda: fit(F('ckknottedtriquetra'), 40, 40)),
     ('shield knot', 'his picture: Celtic knot set', lambda: fit(F('ckshieldknot'), 40, 40)),
+    ('chequer and spirals, decoration', 'cut from the full shield chequer and spirals', lambda: cut('chequer and spirals', 'decoration')),
+    ('chequer quarters, decoration', 'cut from the full shield chequer quarters', lambda: cut('chequer quarters', 'decoration')),
+    ('cloud scrolls, decoration', 'cut from the full shield cloud scrolls', lambda: cut('cloud scrolls', 'decoration')),
+    ('cloud scrolls, decoration 2', 'cut from the full shield cloud scrolls', lambda: cut('cloud scrolls', 'decoration', 1)),
+    ('double scrolls, decoration', 'cut from the full shield double scrolls', lambda: cut('double scrolls', 'decoration')),
+    ('eight wedges, decoration', 'cut from the full shield eight wedges', lambda: cut('eight wedges', 'decoration')),
+    ('fine scrolls, decoration', 'cut from the full shield fine scrolls', lambda: cut('fine scrolls', 'decoration')),
+    ('flowers and shells, decoration', 'cut from the full shield flowers and shells', lambda: cut('flowers and shells', 'decoration')),
+    ('lightning and moons, decoration', 'cut from the full shield lightning and moons', lambda: cut('lightning and moons', 'decoration')),
+    ('moons and scrolls, decoration', 'cut from the full shield moons and scrolls', lambda: cut('moons and scrolls', 'decoration')),
+    ('moons and scrolls, decoration 2', 'cut from the full shield moons and scrolls', lambda: cut('moons and scrolls', 'decoration', 1)),
+    ('plume and halves, decoration', 'cut from the full shield plume and halves', lambda: cut('plume and halves', 'decoration')),
+    ('quarters and torcs, decoration', 'cut from the full shield quarters and torcs', lambda: cut('quarters and torcs', 'decoration')),
+    ('quarters and torcs, decoration 2', 'cut from the full shield quarters and torcs', lambda: cut('quarters and torcs', 'decoration', 1)),
+    ('scrolls and rings, decoration', 'cut from the full shield scrolls and rings', lambda: cut('scrolls and rings', 'decoration')),
+    ('serpents and torcs, decoration', 'cut from the full shield serpents and torcs', lambda: cut('serpents and torcs', 'decoration')),
+    ('serpents and torcs, decoration 2', 'cut from the full shield serpents and torcs', lambda: cut('serpents and torcs', 'decoration', 1)),
+    ('spirals and spine, decoration', 'cut from the full shield spirals and spine', lambda: cut('spirals and spine', 'decoration')),
+    ('star and spirals, decoration', 'cut from the full shield star and spirals', lambda: cut('star and spirals', 'decoration')),
+    ('swirls and chequer, decoration', 'cut from the full shield swirls and chequer', lambda: cut('swirls and chequer', 'decoration')),
   ]),
 'thracian': dict(
   theme=[
-    ('Thracian horseman', 'the riding hero of Thrace, here in the black-figure manner of the vases; found vector', lambda: fit(F('horsemanblack'), 90, 96)),
     ('rhyton', 'horn rhyton with a beast protome, as the gold rhyta of Panagyurishte; found vector', lambda: fit(F('rhyton'), 96, 90)),
     ('griffin seizing a stag', 'animal-style silver of the Thracians and their steppe neighbours; found vector', lambda: fit(F('griffinstag'), 98, 70)),
-    ('lion', 'gold lion appliques of the animal style; found vector', lambda: fit(F('liongold'), 98, 84)),
     ('leaping stag', 'Thraco-Scythian animal-style stag; found vector (his picture)', lambda: fit(F('staganimal'), 94, 96)),
     ('Thracian horseman (before)', 'the riding hero of Thrace', lambda: horseman(False)),
-    ('rhomphaia', 'long blade of the Thracians', lambda: fit(rhomphaia(), 70, 98)),
-    ('Phrygian helmet', 'Thracian bronze helmets', lambda: fit(phrygianhelmet(), 84, 96)),
     ('eagle with a snake', 'coins of the Odrysian king Sparadokos', lambda: fit(eaglesnake(), 90, 96)),
+    ('chequer and deer, main', 'cut from the full shield chequer and deer', lambda: cut('chequer and deer', 'main')),
+    ('curled arms, main', 'cut from the full shield curled arms', lambda: cut('curled arms', 'main')),
+    ('curls and stars, main', 'cut from the full shield curls and stars', lambda: cut('curls and stars', 'main')),
+    ('diamond knot, main', 'cut from the full shield diamond knot', lambda: cut('diamond knot', 'main')),
+    ('four spirals, main', 'cut from the full shield four spirals', lambda: cut('four spirals', 'main')),
+    ('horned arabesque, main', 'cut from the full shield horned arabesque', lambda: cut('horned arabesque', 'main')),
+    ('club in a wreath, main', 'cut from the full shield club in a wreath', lambda: cut('club in a wreath', 'main')),
+    ('palmettes, main', 'cut from the full shield palmettes', lambda: cut('palmettes', 'main')),
+    ('quarters with eagles, main', 'cut from the full shield quarters with eagles', lambda: cut('quarters with eagles', 'main')),
+    ('rings of the long shield, main', 'cut from the full shield rings of the long shield', lambda: cut('rings of the long shield', 'main')),
+    ('star and edge, main', 'cut from the full shield star and edge', lambda: cut('star and edge', 'main')),
+    ('star tendrils, main', 'cut from the full shield star tendrils', lambda: cut('star tendrils', 'main')),
   ],
   border=[
     ('bead band', 'beaded frames of the silver plaques of Letnitsa', lambda: band(u_pellet, 30)),
@@ -1075,31 +1201,46 @@ TABLE = {
     ('zigzag band', 'Thracian pottery', lambda: band(u_zig, 18)),
     ('hooked spirals (before)', 'Thracian silver', lambda: band(u_hooks, 14)),
     ('lozenge chain', 'Thracian silver', lambda: band(u_lozenge, 18)),
+    ('chequer and deer, border', 'cut from the full shield chequer and deer', lambda: cut('chequer and deer', 'border')),
+    ('dots and zigzag, border', 'cut from the full shield dots and zigzag', lambda: cut('dots and zigzag', 'border')),
+    ('meander edge, border', 'cut from the full shield meander edge', lambda: cut('meander edge', 'border')),
+    ('star and edge, border', 'cut from the full shield star and edge', lambda: cut('star and edge', 'border')),
   ],
   decoration=[
-    ('bull head', 'gold bull-head appliques of the animal style; found vector', lambda: fit(F('bullheadgold'), 42, 46)),
-    ('curled beast', 'gold curled-beast appliques of the animal style; found vector', lambda: fit(F('beastcurledgold'), 46, 42)),
-    ('bird of prey', 'gold bird appliques of the animal style; found vector', lambda: fit(F('birdgold'), 46, 44)),
     ('rosette', 'rosettes of the Thracian silver; found vector', lambda: fit(F('rosettegreek'), 44, 44)),
-    ('curled beast roundel', 'curled beasts of the animal-style horse trappings; found vector', lambda: fit(F('beastroundel'), 44, 44)),
     ('rosette (before)', 'Thracian silver', rosette),
     ('stamped circles', 'stamped pottery of the Thracian Iron Age', circles),
     ('spiral', 'Thracian silver', spiral_),
     ('lozenge', 'Thracian silver', lozenge),
     ('crescent', 'Thracian silver', crescent),
+    ('chequer and deer, decoration', 'cut from the full shield chequer and deer', lambda: cut('chequer and deer', 'decoration')),
+    ('curled arms, decoration', 'cut from the full shield curled arms', lambda: cut('curled arms', 'decoration')),
+    ('curls and stars, decoration', 'cut from the full shield curls and stars', lambda: cut('curls and stars', 'decoration')),
+    ('four spirals, decoration', 'cut from the full shield four spirals', lambda: cut('four spirals', 'decoration')),
+    ('four spirals, decoration 2', 'cut from the full shield four spirals', lambda: cut('four spirals', 'decoration', 1)),
+    ('palmettes, decoration', 'cut from the full shield palmettes', lambda: cut('palmettes', 'decoration')),
+    ('rings of the long shield, decoration', 'cut from the full shield rings of the long shield', lambda: cut('rings of the long shield', 'decoration')),
+    ('rings of the long shield, decoration 2', 'cut from the full shield rings of the long shield', lambda: cut('rings of the long shield', 'decoration', 1)),
+    ('star tendrils, decoration', 'cut from the full shield star tendrils', lambda: cut('star tendrils', 'decoration')),
+    ('star tendrils, decoration 2', 'cut from the full shield star tendrils', lambda: cut('star tendrils', 'decoration', 1)),
   ]),
 'eastern': dict(
   theme=[
     ('winged disc', 'Ahuramazda in the winged disc, reliefs of Persepolis and Behistun; found vector', lambda: A('wingeddiscpersian')),
-    ('guard of Persepolis', 'the guards with spear, bow and quiver of the Persepolis reliefs; found vector', lambda: fit(F('immortalguard'), 60, 96)),
     ('winged lion-griffin', 'horned lion-griffins of the glazed bricks of Susa and of Achaemenid seals; found vector', lambda: fit(F('liongriffin'), 98, 74)),
     ('bull-man', 'the winged bull-men of the Gate of All Nations at Persepolis; found vector', lambda: fit(F('lamassu'), 98, 84)),
-    ('fire altar', 'the fire altar on the royal tombs of Naqsh-e Rustam; found vector', lambda: fit(F('firealtarzoroastrian'), 84, 96)),
     ('winged disc (before)', 'Ahuramazda in the winged disc, reliefs of Persepolis and Behistun', lambda: A('wingeddiscpersian')),
-    ('double-bull capital', 'capitals of the Apadana of Persepolis and of Susa', lambda: A('bullcapital')),
-    ('fire altar (before)', 'the fire altar on the royal tombs of Naqsh-e Rustam', lambda: fit(firealtar(), 80, 96)),
     ('lion of Persepolis', 'lions of the Apadana reliefs of Persepolis', lambda: fit(lionpersepolis(), 98, 74)),
-    ('winged ibex', 'winged ibex handles of Achaemenid silver amphorae', lambda: fit(wingedibex(), 90, 96)),
+    ('chequer, main', 'cut from the full shield chequer', lambda: cut('chequer', 'main')),
+    ('corner tendrils, main', 'cut from the full shield corner tendrils', lambda: cut('corner tendrils', 'main')),
+    ('eight-point star, main', 'cut from the full shield eight-point star', lambda: cut('eight-point star', 'main')),
+    ('lily cross, main', 'cut from the full shield lily cross', lambda: cut('lily cross', 'main')),
+    ('meander and eggs, main', 'cut from the full shield meander and eggs', lambda: cut('meander and eggs', 'main')),
+    ('petals, main', 'cut from the full shield petals', lambda: cut('petals', 'main')),
+    ('scorpion, main', 'cut from the full shield scorpion', lambda: cut('scorpion', 'main')),
+    ('slender scrolls, main', 'cut from the full shield slender scrolls', lambda: cut('slender scrolls', 'main')),
+    ('star and flowers, main', 'cut from the full shield star and flowers', lambda: cut('star and flowers', 'main')),
+    ('woven bands, main', 'cut from the full shield woven bands', lambda: cut('woven bands', 'main')),
   ],
   border=[
     ('rosette band', 'rows of twelve-petal rosettes framing the Persepolis reliefs', lambda: band(u_rosette12, 20)),
@@ -1108,43 +1249,38 @@ TABLE = {
     ('cypress band', 'cypresses between the delegations on the Apadana stairs', lambda: band(u_cypress, 24)),
     ('leaf fringe', 'the row of pointed leaves crowning the Persepolis panels', lambda: band(u_fringe, 22)),
     ('bead band', 'granulated gold of the Oxus Treasure', lambda: band(u_bead, 20)),
+    ('chequer, border', 'cut from the full shield chequer', lambda: cut('chequer', 'border')),
+    ('meander and eggs, border', 'cut from the full shield meander and eggs', lambda: cut('meander and eggs', 'border')),
   ],
   decoration=[
     ('lotus flower', 'Persepolis reliefs; found vector', lambda: fit(F('lotuspersian'), 46, 46)),
     ('pomegranate', 'the pomegranates on the spears of the Immortals; found vector', lambda: fit(F('pomegranatepersian'), 40, 44)),
-    ('sacred fire', 'the fire of the Zoroastrian altars; found vector', lambda: fit(F('flamepersian'), 36, 48)),
     ('date palm', 'palms on Achaemenid seals; found vector', lambda: fit(F('palmtree'), 40, 46)),
     ('pomegranate tree', 'the pomegranate of Persian gardens; found vector', lambda: fit(F('pomegranatetree'), 44, 46)),
     ('twelve-petal rosette', 'Persepolis reliefs', rosette12),
-    ('lotus flower (before)', 'Persepolis reliefs', lotusopen),
     ('bow', 'the bow of the king on the gold darics', persianbow),
     ('eight-ray star', 'Achaemenid seals', star8),
-    ('pomegranate (before)', 'the pomegranates on the spears of the Immortals', pomegranateopen),
+    ('lily cross, decoration', 'cut from the full shield lily cross', lambda: cut('lily cross', 'decoration')),
   ]),
 'germanic': dict(
   theme=[
     ('eagle brooch', 'the garnet eagle brooches of the Goths; found vector', lambda: fit(F('eaglecloisonne'), 70, 98)),
     ('ship with suns', 'ship and sun discs of the northern rock carvings; found vector', lambda: fit(F('shipsuns'), 96, 80)),
-    ('wolf', 'the wolf of the northern forests; found vector', lambda: fit(F('wolftribal'), 98, 66)),
     ('sun man', 'man with a sun head, northern rock carvings; found vector', lambda: fit(F('sunman'), 70, 96)),
     ('sacred white horse', 'Tacitus: white horses kept in the sacred groves', lambda: fit(horsewhite(), 96, 90)),
-    ('sacred oak', 'Tacitus: gods worshipped in groves', lambda: fit(oaktree(), 90, 96)),
-    ('boar of the Aestii', 'Tacitus: the Aestii wear boar figures', lambda: fit(boaramulet(), 96, 70)),
-    ('wagon of Nerthus', 'Tacitus: the goddess\' wagon; drawn after the Dejbjerg wagons', lambda: fit(wagondejbjerg(), 98, 80)),
-    ('northern wolf', 'the wolf of the northern forests', lambda: fit(wolfnorth(), 96, 80)),
-    ('bird head of the early animal style', 'his picture; Germanic early animal style, c. 375-475', lambda: fit(F('birdheadstyle'), 96, 70)),
-    ('Style I beast head', 'his picture; Germanic Style I, c. 450-550', lambda: fit(F('beaststylei'), 96, 60)),
     ('mask between serpents', 'his picture; Germanic mask and serpents', lambda: fit(F('maskserpents'), 92, 96)),
-    ('walking beast of the early animal style', 'his picture; Germanic animal style', lambda: fit(F('beastearly'), 96, 80)),
-    ('relief brooch headplate', 'his picture; Germanic animal style', lambda: fit(F('broochheadplate'), 96, 70)),
     ('intertwined beasts', 'his picture; Germanic animal style', lambda: fit(F('serpentsintertwined'), 60, 96)),
     ('Style I beast', 'his picture; Germanic animal style', lambda: fit(F('beaststyleibody'), 96, 74)),
     ('roundel of knotted beasts', 'his picture; Germanic animal style', lambda: fit(F('roundelknot'), 92, 92)),
-    ('roundel with a mask and beasts', 'his picture; Germanic animal style', lambda: fit(F('roundelmask'), 92, 96)),
     ('crouching beast', 'his picture; Germanic animal style', lambda: fit(F('friezebeast'), 98, 30)),
-    ('roundel with a kneeling man', 'his picture; Germanic animal style', lambda: fit(F('roundelman'), 84, 96)),
     ('roundel with a man and a beast', 'his picture; Germanic animal style', lambda: fit(F('roundelmanbeast'), 92, 96)),
-    ('square-headed brooch', 'his picture; Germanic animal style', lambda: fit(F('broochsquare'), 40, 96)),
+    ('corner beasts, main', 'cut from the full shield corner beasts', lambda: cut('corner beasts', 'main')),
+    ('curled beasts, main', 'cut from the full shield curled beasts', lambda: cut('curled beasts', 'main')),
+    ('curls on dark, main', 'cut from the full shield curls on dark', lambda: cut('curls on dark', 'main')),
+    ('diamonds, main', 'cut from the full shield diamonds', lambda: cut('diamonds', 'main')),
+    ('framed diamond, main', 'cut from the full shield framed diamond', lambda: cut('framed diamond', 'main')),
+    ('lightning cross, main', 'cut from the full shield lightning cross', lambda: cut('lightning cross', 'main')),
+    ('shield knot, main', 'cut from the full shield shield knot', lambda: cut('shield knot', 'main')),
   ],
   border=[
     ('ribbon interlace', 'two-strand interlace of Germanic animal ornament', lambda: braidring(16, 44, 3, 1.8)),
@@ -1171,19 +1307,27 @@ TABLE = {
     ('lozenge', 'Germanic pottery', lozenge),
     ('sun rosette', 'his picture; Germanic animal style', lambda: fit(F('sunrosettegerm'), 40, 40)),
     ('three-leaf sign', 'his picture; Germanic animal style', lambda: fit(F('trefoilgerm'), 34, 34)),
+    ('corner beasts, decoration', 'cut from the full shield corner beasts', lambda: cut('corner beasts', 'decoration')),
+    ('curled beasts, decoration', 'cut from the full shield curled beasts', lambda: cut('curled beasts', 'decoration')),
+    ('curls on dark, decoration', 'cut from the full shield curls on dark', lambda: cut('curls on dark', 'decoration')),
+    ('diamonds, decoration', 'cut from the full shield diamonds', lambda: cut('diamonds', 'decoration')),
+    ('shield knot, decoration', 'cut from the full shield shield knot', lambda: cut('shield knot', 'decoration')),
+    ('shield knot, decoration 2', 'cut from the full shield shield knot', lambda: cut('shield knot', 'decoration', 1)),
   ]),
 'iberian': dict(
   theme=[
-    ('falcata', 'the curved sword of Iberia; found vector', lambda: fit(F('falcatafound'), 98, 70)),
     ('bull with a man\'s head', 'the man-headed bull of Balazote; found vector', lambda: fit(F('bullmanhead'), 98, 70)),
-    ('stone bull', 'the stone bulls of Porcuna and Osuna; found vector', lambda: fit(F('bullstatue'), 76, 96)),
-    ('Iberian horseman', 'the riders of the Iberian reliefs and of the sanctuary of El Cigarralejo; found vector', lambda: fit(F('iberianrider'), 96, 96)),
     ('boar', 'the stone boars of the Iberian sanctuaries and the verracos of the meseta; found vector in the Greek vase manner', lambda: fit(F('boarblackfigure'), 98, 60)),
-    ('votive horse', 'stone horses of the sanctuary of El Cigarralejo', votivehorse),
-    ('Iberian bull', 'stone bulls of Porcuna and Osuna', ibericbull),
-    ('wolf of Liria', 'painted vases of Liria', liriawolf),
-    ('kalathos', 'the top-hat vases of Liria and Elche', kalathos),
-    ('soliferreum', 'all-iron javelin of Iberia', soliferreum),
+    ('claws, main', 'cut from the full shield claws', lambda: cut('claws', 'main')),
+    ('eight-part wheel, main', 'cut from the full shield eight-part wheel', lambda: cut('eight-part wheel', 'main')),
+    ('four arcs, main', 'cut from the full shield four arcs', lambda: cut('four arcs', 'main')),
+    ('four moons, main', 'cut from the full shield four moons', lambda: cut('four moons', 'main')),
+    ('horses and band, main', 'cut from the full shield horses and band', lambda: cut('horses and band', 'main')),
+    ('leaf and waves, main', 'cut from the full shield leaf and waves', lambda: cut('leaf and waves', 'main')),
+    ('leaf fans, main', 'cut from the full shield leaf fans', lambda: cut('leaf fans', 'main')),
+    ('leaves, main', 'cut from the full shield leaves', lambda: cut('leaves', 'main')),
+    ('two horse heads, main', 'cut from the full shield two horse heads', lambda: cut('two horse heads', 'main')),
+    ('wheels and leaves, main', 'cut from the full shield wheels and leaves', lambda: cut('wheels and leaves', 'main')),
   ],
   border=[
     ('half circles band', 'concentric half circles of Iberian painted pots', lambda: band(u_semicircles, 18)),
@@ -1191,31 +1335,34 @@ TABLE = {
     ('hatched triangles', 'Iberian painted pots', lambda: band(u_hatch, 22)),
     ('wavy lines band', 'bands of wavy lines on Iberian painted pots', lambda: wavering(16, 42.6, 2.2, 1.6) + wavering(16, 47.4, 2.2, 1.6)),
     ('hanging waves band', 'the melenas of Iberian painted pots', lambda: band(u_melena, 14)),
+    ('eight-part wheel, border', 'cut from the full shield eight-part wheel', lambda: cut('eight-part wheel', 'border')),
+    ('four moons, border', 'cut from the full shield four moons', lambda: cut('four moons', 'border')),
+    ('leaf and waves, border', 'cut from the full shield leaf and waves', lambda: cut('leaf and waves', 'border')),
   ],
   decoration=[
-    ('bird', 'birds of the painted vases of Liria; found vector', lambda: fit(F('birdvase'), 40, 48)),
     ('concentric half circles', 'Iberian painted pots; found vector', lambda: fit(F('semicircles'), 48, 38)),
     ('rosette', 'rosettes of the painted vases of Liria; found vector', lambda: fit(F('rosette8'), 46, 46)),
     ('ivy leaves', 'painted vases of Liria; found vector', lambda: fit(F('ivyfound'), 42, 48)),
-    ('ring and dot', 'concentric circles of Iberian painted pots; found vector', lambda: fit(F('ringdotfound'), 46, 46)),
     ('tendril', 'painted vases of Liria', roleo),
     ('spiral', 'Iberian painted pots', spiral_),
-    ('ivy leaf', 'painted vases of Liria', ivyline),
     ('concentric circles', 'Iberian painted pots', target_),
     ('hatched lozenge', 'Iberian painted pots', hatchlozenge),
+    ('horses and band, decoration', 'cut from the full shield horses and band', lambda: cut('horses and band', 'decoration')),
+    ('leaf fans, decoration', 'cut from the full shield leaf fans', lambda: cut('leaf fans', 'decoration')),
+    ('leaves, decoration', 'cut from the full shield leaves', lambda: cut('leaves', 'decoration')),
+    ('two horse heads, decoration', 'cut from the full shield two horse heads', lambda: cut('two horse heads', 'decoration')),
+    ('wheels and leaves, decoration', 'cut from the full shield wheels and leaves', lambda: cut('wheels and leaves', 'decoration')),
   ]),
 'carthaginian': dict(
   theme=[
-    ('Phoenician ship', 'Punic and Phoenician ships; found vector', lambda: fit(F('phoenicianship'), 98, 60)),
     ('Punic mask', 'the grinning terracotta masks of the Punic tombs; found vector', lambda: fit(F('punicmask'), 84, 96)),
     ('date palm', 'Siculo-Punic coins: the phoinix; found vector', lambda: fit(F('datepalm'), 76, 96)),
     ('tunny of Gadir', 'coins of Gadir; found vector', lambda: fit(F('tunafound'), 98, 50)),
     ('winged sphinx', 'the sphinxes of Phoenician ivories and Punic razors; found vector', lambda: fit(F('sphinxarchaic'), 98, 80)),
-    ('Phoenician warship', 'Punic and Phoenician coins', ship),
     ('tunny of Gadir (before)', 'coins of Gadir', gadirtuna),
-    ('ram\'s head', 'Baal Hammon on Punic stelai and razors', ramhead),
-    ('horse\'s head', 'Siculo-Punic coins of Carthage', horsehead_),
     ('date palm (before)', 'Siculo-Punic coins: the phoinix', datepalm),
+    ('crossed horns, main', 'cut from the full shield crossed horns', lambda: cut('crossed horns', 'main')),
+    ('wheels and scrolls, main', 'cut from the full shield wheels and scrolls', lambda: cut('wheels and scrolls', 'main')),
   ],
   border=[
     ('palmette band', 'Punic stelai', lambda: band(lambda u, h: u_palmette(u, h, False), 14)),
@@ -1226,29 +1373,20 @@ TABLE = {
     ('chevron band (before)', 'Punic pottery', lambda: band(u_chevron, 26)),
   ],
   decoration=[
-    ('murex shell', 'the purple shell of Tyre; found vector', lambda: fit(F('murexfound'), 46, 42)),
-    ('eye of Horus', 'Punic amulets; found vector', lambda: fit(F('eyehorus'), 48, 40)),
-    ('scarab', 'Punic scarabs and amulets; found vector', lambda: fit(F('scarab'), 42, 46)),
-    ('lotus flower', 'Punic stelai and razors; found vector', lambda: fit(F('lotusfound'), 42, 46)),
-    ('ankh', 'Punic amulets and stelai; found vector', lambda: fit(F('ankh'), 34, 48)),
     ('dolphin', 'Siculo-Punic coins', dolphin_),
-    ('murex shell (before)', 'the purple shell on the coins of Tyre', murex),
-    ('three standing stones', 'betyls on Punic stelai', betyls),
     ('palmette', 'Punic stelai', palmette),
-    ('painted ostrich egg', 'ostrich eggs of the Punic tombs', ostrichegg),
+    ('wheels and scrolls, decoration', 'cut from the full shield wheels and scrolls', lambda: cut('wheels and scrolls', 'decoration')),
+    ('wheels and scrolls, decoration 2', 'cut from the full shield wheels and scrolls', lambda: cut('wheels and scrolls', 'decoration', 1)),
   ]),
 'italic': dict(
   theme=[
-    ('Samnite bull', 'the bull that led the Samnites; found vector', lambda: fit(F('bullred'), 98, 60)),
     ('Chimera', 'the bronze Chimera of Arezzo; found vector in the vase manner', lambda: fit(F('chimera'), 98, 76)),
     ('Etruscan dancers', 'the dancers of the Etruscan painted tombs; found vector', lambda: fit(F('etruscandancers'), 98, 90)),
     ('winged demon', 'the running winged figures of archaic Etruscan art; found vector', lambda: fit(F('wingeddemon'), 96, 90)),
-    ('woodpecker of the Picentes', 'the sacred woodpecker that led the Picentes; found vector', lambda: fit(F('woodpeckerfound'), 76, 96)),
     ('Samnite bull (before)', 'the bull that led the Samnites, on the coins of the Italian war', samnitebull),
-    ('woodpecker of the Picentes (before)', 'the sacred woodpecker that led the Picentes', woodpecker),
-    ('three-disc cuirass', 'Samnite cuirasses of Alfedena and the Paestum tombs', tripledisc),
-    ('Negau helmet', 'Etruscan and Italic helmets', negau),
-    ('Taras on a dolphin', 'coins of Taras', taras),
+    ('cross and stars, main', 'cut from the full shield cross and stars', lambda: cut('cross and stars', 'main')),
+    ('falcon, main', 'cut from the full shield falcon', lambda: cut('falcon', 'main')),
+    ('laurels, main', 'cut from the full shield laurels', lambda: cut('laurels', 'main')),
   ],
   border=[
     ('wave band', 'Lucanian tomb paintings of Paestum', lambda: wavering2(18, 42, 7)),
@@ -1256,31 +1394,29 @@ TABLE = {
     ('chequer band', 'Daunian painted pots', lambda: band(u_checker, 26)),
     ('belt band', 'bosses of the Samnite bronze belts', lambda: band(u_belt, 18)),
     ('tongue band', 'terracotta revetments of Italic temples', lambda: band(u_tongue, 24)),
+    ('falcon, border', 'cut from the full shield falcon', lambda: cut('falcon', 'border')),
+    ('laurels, border', 'cut from the full shield laurels', lambda: cut('laurels', 'border')),
+    ('toothed edge, border', 'cut from the full shield toothed edge', lambda: cut('toothed edge', 'border')),
   ],
   decoration=[
-    ('bird', 'birds of the Daunian painted pots; found vector', lambda: fit(F('birddaunian'), 44, 48)),
     ('lily', 'flowers of the Apulian and Etruscan painted vases; found vector', lambda: fit(F('lilyvase'), 46, 46)),
     ('scallop shell', 'coins of Taras; found vector', lambda: fit(F('scallop'), 46, 44)),
     ('dolphin', 'the dolphin of Taras; found vector in the Greek vase manner', lambda: fit(F('dolphinvase'), 50, 36)),
     ('star', 'Italic coins; found vector', lambda: fit(F('star8found'), 44, 44)),
-    ('open hand', 'Daunian painted pots', daunianhand),
     ('little wheel', 'Messapian trozzella jugs', trozzella),
     ('star (before)', 'Italic coins', star8),
     ('crescent', 'Italic coins', crescent),
     ('scallop shell (before)', 'coins of Taras', shell),
+    ('laurels, decoration', 'cut from the full shield laurels', lambda: cut('laurels', 'decoration')),
+    ('laurels, decoration 2', 'cut from the full shield laurels', lambda: cut('laurels', 'decoration', 1)),
   ]),
 'african': dict(
   theme=[
-    ('Numidian horse', 'the galloping horse of the Numidian kings; found vector in the Greek vase manner', lambda: fit(F('horsegalloping'), 98, 76)),
-    ('African elephant', 'the elephants of the Mauretanian and Numidian kings; found vector', lambda: fit(F('elephantfound'), 96, 86)),
     ('ram of Ammon', 'the ram god of the Libyans; found vector', lambda: fit(F('ramhead'), 96, 80)),
     ('antelope of the rock pictures', 'Libyan rock pictures of the Sahara; found vector', lambda: fit(F('rockantelope'), 98, 60)),
-    ('ostrich', 'the ostriches of the Libyan rock pictures; found vector', lambda: fit(F('ostrichfound'), 76, 96)),
-    ('Numidian horse (before)', 'coins of Massinissa and the Numidian kings', numidianhorse),
-    ('African elephant (before)', 'coins of the Mauretanian and Numidian kings', mauretelephant),
-    ('lion of the rock pictures', 'rock pictures of the Atlas', wildlion),
-    ('ostrich of the rock pictures', 'Libyan rock pictures of the Sahara', rockostrich),
-    ('Numidian javelins', 'the javelins of the Numidian riders', javelins),
+    ('feather cross, main', 'cut from the full shield feather cross', lambda: cut('feather cross', 'main')),
+    ('slanted stripes, main', 'cut from the full shield slanted stripes', lambda: cut('slanted stripes', 'main')),
+    ('three rings, main', 'cut from the full shield three rings', lambda: cut('three rings', 'main')),
   ],
   border=[
     ('zigzag band', 'Libyan and Berber painted pottery', lambda: band(u_zig, 18)),
@@ -1293,6 +1429,7 @@ TABLE = {
     ('lozenge chain (before)', 'Libyan pottery', lambda: band(u_lozenge, 18)),
     ('dot band', 'beaded rims of Numidian coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
     ('chevron band (before)', 'Libyan pottery', lambda: band(u_chevron, 26)),
+    ('three rings, border', 'cut from the full shield three rings', lambda: cut('three rings', 'border')),
   ],
   decoration=[
     ('lozenge', 'Libyan and Berber signs; found vector', lambda: fit(F('amazighlozenge'), 36, 48)),
@@ -1302,9 +1439,7 @@ TABLE = {
     ('star', 'Libyan and Berber signs; found vector', lambda: fit(F('amazighstar'), 46, 46)),
     ('star (before)', 'Numidian coins', star8),
     ('crescent', 'Numidian coins', crescent),
-    ('ostrich feather', 'the feathers Libyans wore in their hair', ostrichfeather),
     ('lozenge (before)', 'Libyan pottery', lozenge),
-    ('horn of Ammon', 'the ram god of the Libyans', ammonhorn),
   ]),
 }
 ROWS = ('theme', 'border', 'decoration')
@@ -1312,14 +1447,3 @@ M = {}
 for home, rows in TABLE.items():
     for row in ROWS:
         for name, note, draw in rows.get(row, []): M[(home, row, name)] = (note, draw())
-
-# ---------------- SECTION: KEPT -- pieces no table row uses, kept as extra symbols of their home (symbols.txt)
-drawings.d['running hound'] = fit(F('hound'), 96, 80)
-drawings.d['Herakles with a club'] = fit(F('hercules'), 80, 96)
-drawings.d['Bactrian camel'] = fit(F('camel2'), 96, 90)
-drawings.d['flying dove'] = fit(F('doveflying'), 90, 80)
-drawings.d['cobra'] = fit(F('cobra'), 70, 96)
-drawings.d['running wave band'] = band(u_wave, 18)
-drawings.d['crescent band'] = band(u_crescent, 22)
-drawings.d['small hexafoil'] = hexafoil()
-drawings.d["gorgon's head"] = gorgonhead()

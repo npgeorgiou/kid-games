@@ -1,16 +1,19 @@
-"""Example shields for every faction and culture, put together from its 5 main symbols, 5 borders and 5 decorations (motifs.py)
-by the layouts of its own full shields (shield_rules.py).
+"""Example shields for every faction and culture: its own full shields ("whole" symbols) taken apart (shield_parts.py) are the
+examples; each new shield copies the layout of one of them and fills it with the home's researched pieces (motifs.py).
 
 1. Shield: its outline seen face-on, stood upright and made mirror-even, and its boss, from the unit maker's shields
    (unit_data.json); the boss is a round bump on the mesh near the middle (a bump against the shield's smooth curve, least squares).
-2. Composition: a layout picked by how often it appears on the home's full shields, with sizes drawn at random inside each
-   layout's range: a border unrolled from its ring and laid along the shield's own edge (at the rim, inset, round the middle, or
-   straight across as bands); main symbols and decorations placed by the layout; a sign laid round its middle sits on the boss with
-   its middle stretched or shrunk to the boss (radial warp); a split field only where the home's full shields are split, its
-   decorations each inside one part in the other colour.
-3. Level: how elaborate it is = length of all painted edges as seen from afar / length of the shield's edge, +2 for a split
-   field; the thirds of all compositions are levels 1, 2, 3. A unit of level 1 carries level 1 only, level 2: 60% level 2 and
-   40% level 1, level 3: 60% level 3, 30% level 2, 10% level 1.
+2. Composition: a full shield of the home (or, with fewer than four, also of its culture) whose shape is nearest the shield's is the
+   example; each of its copies keeps its place and size, filled with a researched piece of the same kind (a decoration may fill a
+   main symbol's place when the example's main is a sign laid round its middle); mirrored copies stay mirrored (a figure only left to right), copies set round the
+   middle turn their foot to the middle and are only pieces that may turn; a tall place may turn a wide main sign upright (never a figure); nothing
+   is smaller than half the shield's width for a lone main symbol (a third for a pair, a quarter for more) or a fifth for a
+   decoration (a sixth for several); a sign
+   laid round its middle sits on a boss with its middle stretched or shrunk to it (radial warp), anything else leaves the boss
+   free; the example's border is laid along the shield's own edge; its split field is kept, and no piece may cross the divider.
+3. Level: how elaborate it is = length of all painted edges as seen from afar / length of the shield's edge, + .6 per kind of
+   piece (main, each decoration, border), +1 for a split field; the thirds of all compositions are levels 1, 2, 3. A unit of
+   level 1 carries level 1 only, level 2: 60% level 2 and 40% level 1, level 3: 60% level 3, 30% level 2, 10% level 1.
 
 Usage: shield_examples.py ../../unit_maker/unit_data.json "../../../shield_examples.html"
 """
@@ -19,14 +22,14 @@ import numpy as np
 from shapely import affinity, orient_polygons, transform as transform_xy
 from shapely.geometry import Point, Polygon, LineString, box
 from shapely.ops import unary_union
-import motifs
-from shield_rules import R as RULES
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'accessories'))
+import motifs, shield_parts
+from units import FACTION
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 BANNERS = json.loads(re.search(r"const BANNERS = (\{.*?\});", open(os.path.join(HERE, '../../unit_maker/template.html'), encoding='utf-8').read()).group(1).replace("'", '"'))
 MIX = {1: {1: 1}, 2: {2: .6, 1: .4}, 3: {3: .6, 2: .3, 1: .1}}
 SHOWN = 8              # shields per unit level row
-TRIED = 70             # compositions tried per shield
+TRIED = 60             # compositions tried per shield
 H = 100                # shield height in drawing units
 METAL = '#9a9488'
 
@@ -72,7 +75,7 @@ def distinct(L):
         if k not in seen: seen.add(k); out.append(s)
     return out
 
-# ---------------- SECTION: BORDERS -- a border ring unrolled into a strip and laid along any edge or straight across
+# ---------------- SECTION: BORDERS -- a border ring unrolled into a strip and laid along any edge
 STRIPS = {}
 def strip(home, name):
     """The border's ring unrolled: x along the ring (0 = top, going round), y outward from its inner edge; and its length and depth."""
@@ -102,32 +105,17 @@ def top_ccw(poly):
     c = list(orient_polygons(Polygon(poly.exterior)).exterior.coords)[:-1]
     i = min(range(len(c)), key=lambda j: (round(c[j][1], 1), abs(c[j][0]))); return LineString(c[i:] + c[:i + 1])
 
-def border(home, name, out, mode, k, centre, radius):
-    """The border's shape and the field left inside it."""
-    s, L, t = strip(home, name); t *= k
-    if mode == 'inner':
-        path = top_ccw(Point(centre).buffer(radius, 64)); return lay_along(s, L, path, k), out.buffer(-3)
-    gap = .8 if mode == 'rim' else 3.5 + 2 * k
-    inner = out.buffer(-(gap + t), join_style=1)
-    g = lay_along(s, L, top_ccw(inner), k)
-    if mode == 'inset': g = g.union(out.buffer(-.4).difference(out.buffer(-1.4)))
-    return g, inner.buffer(-2.5, join_style=1)
-
-def bands(home, name, out, field, k, y):
-    s, L, t = strip(home, name); x0, _, x1, _ = out.bounds; w = x1 - x0
-    s = affinity.scale(s, w / min(L, w * 3) * 3 if L < w else 1, k, origin=(0, 0))
-    g = unary_union([affinity.translate(s, x0, yy - t * k / 2) for yy in (-y, y)])
-    return g.intersection(field)
+def border(home, name, out, k):
+    """The border laid along the shield's edge, and the field left inside it."""
+    s, L, t = strip(home, name); b = out.bounds; k = min(k, .12 * min(b[2] - b[0], b[3] - b[1]) / t)      # at most an eighth of the shield deep
+    inner = out.buffer(-(.8 + t * k), join_style=1)
+    return lay_along(s, L, top_ccw(inner), k), inner.buffer(-2.5, join_style=1)
 
 # ---------------- SECTION: PIECES -- placing symbols, and the radial warp onto a boss
 def place(g, c, size, mirror=False, flip=False):
     b = g.bounds; k = size / max(b[2] - b[0], b[3] - b[1])
     g = affinity.scale(affinity.translate(g, -(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2), -k if mirror else k, -k if flip else k, origin=(0, 0))
     return affinity.translate(g, *c)
-
-def even(g):
-    """Mirror-even left to right (a crescent, a wreath, a tool): the lower copy of a pair above and below is turned over; a figure stays upright."""
-    m = affinity.scale(g, -1, 1); return g.intersection(m).area > .7 * g.union(m).area
 
 def radial(g):
     """A sign laid round its middle: it matches itself turned by a fifth, sixth, quarter or eighth of a turn."""
@@ -153,92 +141,109 @@ def on_boss(g, boss, outer):
         return np.stack([c[:, 0] / r * q + boss[0], c[:, 1] / r * q + boss[1]], 1)
     return transform_xy(g.segmentize(1), f).buffer(0)
 
-# ---------------- SECTION: COMPOSE -- one composition by the home's layouts
-def pick(rnd, weights): return rnd.choices(list(weights), list(weights.values()))[0]
+# ---------------- SECTION: EXAMPLES -- the full shields taken apart, and which pieces may turn
+TURNING = ('star', 'rosette', 'crescent', 'moon', 'spiral', 'triskele', 'whirl', 'leaf', 'petal', 'wheel', 'sun', 'ring', 'lozenge', 'knot',
+           'circle', 'pellet', 'scroll', 'torc', 'S-', 'cross', 'roundel', 'hexafoil', 'triquetra', 'palmette', 'sprig', 'lotus', 'shell',
+           'zigzag', 'arrow', 'spearhead', 'feather', 'wave', 'curl', 'hook', 'sign')      # signs that look right turned any way
+def examples():
+    """Every full shield taken apart, by home."""
+    out = {}
+    for line in open(os.path.join(HERE, 'symbols.txt'), encoding='utf-8'):
+        if line[0] == '#' or '|' not in line: continue
+        name, homes, kind, *_ = (x.strip() for x in line.split('|'))
+        if kind != 'whole': continue
+        if name not in motifs.PARTS: motifs.PARTS[name] = shield_parts.parts(motifs.D[name].g)
+        p = motifs.PARTS[name]; main = [s for s in p['slots'] if s['piece'] == 0]
+        if main and max(main[0]['w'], main[0]['h']) >= .5:                      # its main symbol at least a quarter of the shield high
+            for h in homes.split(', '): out.setdefault(h, []).append(dict(p, name=name))
+    return out
 
-def compose(home, sh, rnd):
-    rule = RULES[home]; P = {r: [n for (h, row, n) in motifs.M if h == home and row == r] for r in ('theme', 'border', 'decoration')}
+def turns(name, row):
+    """May this piece be turned to stand round the middle: a sign of a kind that does, or a piece cut from copies set round a full shield's middle."""
+    m = re.match(r'(.+), (main|decoration(?: (\d))?)$', name)
+    if m and m.group(1) in motifs.PARTS:
+        i = 0 if m.group(2) == 'main' else int(m.group(3) or 1)
+        return any(s['piece'] == i and s['how'] == 'turned' for s in motifs.PARTS[m.group(1)]['slots'])
+    return row == 'decoration' and any(w in name.lower() for w in TURNING)
+
+# ---------------- SECTION: COMPOSE -- one shield after one full shield of the home
+def fill(g, box, rnd, upright_ok):
+    """g fitted inside box (x0, y0, x1, y1), turned upright first if the box is tall, g wide and it may turn."""
+    b = g.bounds; pw, ph = b[2] - b[0], b[3] - b[1]; bw, bh = box[2] - box[0], box[3] - box[1]
+    if upright_ok and bh > 1.4 * bw and pw > 1.4 * ph: g = affinity.rotate(g, 90, origin='centroid'); b = g.bounds; pw, ph = b[2] - b[0], b[3] - b[1]
+    k = min(bw / pw, bh / ph) * rnd.uniform(.9, 1)
+    g = affinity.scale(affinity.translate(g, -(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2), k, k, origin=(0, 0))
+    return affinity.translate(g, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+
+LEAST = ((.5, .36, .28), (.2, .16, .16))      # smallest main symbol and decoration, share of the shield's width: one, two, more copies
+
+def compose(home, sh, ex, rnd):
+    P = {r: [n for (h, row, n) in motifs.M if h == home and row == r] for r in ('theme', 'border', 'decoration')}
     shape = lambda row, n: motifs.M[(home, row, n)][1].g
-    out = sh['outline']; boss = sh['boss']; C = (boss[0], boss[1]) if boss else (0., 0.); rb = boss[2] if boss else 0
-    layout = pick(rnd, rule['layouts']); split = rnd.choice(rule['splits']) if rule['splits'] and rnd.random() < .4 else None
-    frame, counter, alone, metal, parts = [], [], [], [], [layout]    # frame: border, rib, bands; counter: changes colour across a split; alone: one colour, against the part it sits in
-    field = out.buffer(-3, join_style=1)
-    fb = field.bounds; S = min(fb[2] - fb[0], fb[3] - fb[1])
-    if rule['modes'] and layout != 'bands' and rnd.random() < rule['border']:
-        name, mode, k = rnd.choice(P['border']), rnd.choice(rule['modes']), rnd.uniform(.7, 1.4)
-        mode = mode if mode != 'inner' or layout in ('centre', 'big-decoration', 'pair') else 'rim'; rr = S * rnd.uniform(.36, .44)
-        g, field = border(home, name, out, mode, k, C, rr)
-        frame.append(g); parts.append(f'{name} ({mode})')
-        if mode == 'inner': field = field.intersection(Point(C).buffer(rr - 2))
-    fb = field.bounds; fw, fh = fb[2] - fb[0], fb[3] - fb[1]; S = min(math.sqrt(fw * fh) * .85, fw)      # size of the free field
-    main = rnd.choice(P['theme']); deco = rnd.choice(P['decoration']); parts += [main, deco]
-    M, D = shape('theme', main), shape('decoration', deco)
-    ds = S * rnd.uniform(.14, .26)                                      # decoration size
-    def decos(points, size=None, mirror_low=False):
-        return [place(D, p, size or ds, flip=mirror_low and p[1] > C[1]) for p in points]
-    diag = lambda dx, dy: [(C[0] - dx, C[1] - dy), (C[0] + dx, C[1] - dy), (C[0] - dx, C[1] + dy), (C[0] + dx, C[1] + dy)]
-    if layout in ('centre', 'big-decoration'):
-        sign = M if layout == 'centre' else D; size = S * rnd.uniform(.4, .85) if layout == 'centre' else S * rnd.uniform(.55, .9)
-        if boss:
-            if not radial(sign): return None
-            g = on_boss(sign, boss, size / 2)
-        else: g = place(sign, C, size)
-        if g is None: return None
-        counter.append(g)
-        gb = g.bounds; extra = pick(rnd, {'none': 3, 'above': 1, 'below': 1, 'sides': 1, 'corners': 2, 'above-below': 1})
-        other = D if layout == 'centre' else shape('decoration', rnd.choice([d for d in P['decoration'] if d != deco] or [deco]))
-        pts = {'none': [], 'above': [(C[0], gb[1] - ds * .7)], 'below': [(C[0], gb[3] + ds * .7)], 'sides': [(gb[0] - ds * .7, C[1]), (gb[2] + ds * .7, C[1])],
-               'corners': diag(fw * .3, fh * .3), 'above-below': [(C[0], gb[1] - ds * .7), (C[0], gb[3] + ds * .7)]}[extra]
-        alone += [place(other, p, ds) for p in pts]
-        if extra != 'none': parts.append(extra)
-    elif layout == 'above-below':
-        size = S * rnd.uniform(.26, .42); dy = max(rb, S * .04) + size * .6
-        counter += [place(M, (C[0], C[1] - dy), size), place(M, (C[0], C[1] + dy), size, flip=even(M))]
-        if rnd.random() < .5: alone += decos([(C[0] - fw * .32, C[1]), (C[0] + fw * .32, C[1])]); parts.append('sides')
-    elif layout == 'pair':
-        size = S * rnd.uniform(.3, .46); y = C[1] + (rb + size * .55 if boss else 0); dx = size * .55
-        counter += [place(M, (C[0] - dx, y), size, mirror=True), place(M, (C[0] + dx, y), size)]
-        if rnd.random() < .6: alone += decos([(C[0], y - size * .5 - ds * .8 - (2 * rb if boss else 0))]); parts.append('above')
-    elif layout == 'quarters':
-        size = S * rnd.uniform(.32, .46); dx, dy = fw * rnd.uniform(.2, .26), fh * rnd.uniform(.2, .26)
-        pts = diag(dx, dy); figures = [0, 3] if split == 'quarters' else [0, 1, 2, 3]
-        alone += [place(M, p, size, mirror=p[0] < C[0]) for i, p in enumerate(pts) if i in figures]
-        alone += decos([p for i, p in enumerate(pts) if i not in figures], size * .7)
-        if not boss and rnd.random() < .5: counter.append(place(D, C, ds)); parts.append('middle')
-    elif layout == 'spine':
-        w = S * rnd.uniform(.025, .045); frame.append(box(C[0] - w / 2, fb[1], C[0] + w / 2, fb[3]).intersection(field))
-        if not boss and rule['plate']: metal.append(box(C[0] - S * .12, C[1] - S * .05, C[0] + S * .12, C[1] + S * .05))
-        how = pick(rnd, {'above-below': 2, 'corners': 2, 'both': 2, 'main above-below': 1})
-        size = S * rnd.uniform(.18, .32); ends = [(C[0], C[1] - fh * .3), (C[0], C[1] + fh * .3)]; corner = diag(fw * .25, fh * .2)
-        if how == 'main above-below': counter += [place(M, ends[0], size), place(M, ends[1], size, flip=even(M))]
-        if how in ('above-below', 'both'): counter += decos(ends, size, True)
-        if how in ('corners', 'both'): alone += [place(D, p, ds, mirror=p[0] > C[0], flip=p[1] > C[1]) for p in corner]
-        parts.append(how)
-    elif layout == 'ring':
-        n = rnd.choice((6, 8, 10, 12)); rr = S * rnd.uniform(.3, .38); size = min(2 * math.pi * rr / n * .75, S * .18)
-        alone += [place(D, (C[0] + rr * math.sin(2 * math.pi * i / n), C[1] - rr * math.cos(2 * math.pi * i / n)), size) for i in range(n)]
-        if not boss and rnd.random() < .6: counter.append(place(M, C, (rr - size) * 1.6)); parts.append('main in the middle')
-        parts.append(f'{n} round')
-    elif layout == 'bands':
-        name, k = rnd.choice(P['border']), rnd.uniform(.8, 1.5); y = fh * rnd.uniform(.24, .34)
-        frame.append(bands(home, name, out, field, k, y)); parts.append(name)
-        size = min(2 * y - strip(home, name)[2] * k - 6, S * .5)
-        if boss:
-            if radial(M): g = on_boss(M, boss, size / 2); g is not None and counter.append(g)
-        else: counter.append(place(M, C, size))
-    placed = counter + alone
-    for i, g in enumerate(placed):
-        if g.is_empty or not field.buffer(1).contains(g): return None
-        if any(g.buffer(.6).intersects(o) for o in placed[i + 1:]): return None
-    counter += frame
-    if boss: metal.append(Point(boss[:2]).buffer(boss[2], 48))
-    hole = unary_union(metal) if metal else Polygon()
-    counter = unary_union(counter).intersection(out).difference(hole) if counter else Polygon()
-    alone = [g.difference(hole) for g in alone]
+    out = sh['outline']; boss = sh['boss']; x0, y0, x1, y1 = out.bounds; W, Hh = (x1 - x0) / 2, (y1 - y0) / 2
+    counter, alone, kinds, parts = [], [], 0, [ex['name']]
+    field = out.buffer(-2, join_style=1)
+    if ex['border'] is not None and P['border']:
+        name = rnd.choice(P['border']); g, field = border(home, name, out, rnd.uniform(.8, 1.2)); counter.append(g); kinds += 1; parts.append(name)
+    elif ex['rim']: counter.append(out.buffer(-.6).difference(out.buffer(-2.2)))
+    chosen = {}
+    for i in sorted({s['piece'] for s in ex['slots']}):
+        slots = [s for s in ex['slots'] if s['piece'] == i]; turned = any(s['how'] == 'turned' for s in slots)
+        if i == 0:
+            exmain = motifs.PARTS[ex['name']]['main']; pool = [('theme', n) for n in P['theme']]
+            if radial(exmain): pool += [('decoration', n) for n in P['decoration']]
+        else: pool = [('decoration', n) for n in P['decoration']]
+        if turned: pool = [x for x in pool if turns(x[1], x[0])]
+        if not pool: return None
+        chosen[i] = rnd.choice(pool); kinds += 1; parts.append(chosen[i][1])
+    for i, (row, n) in chosen.items():
+        slots = [s for s in ex['slots'] if s['piece'] == i]; first = slots[0]
+        for s in slots:
+            g = shape(row, n); c = (s['cx'] * W, s['cy'] * Hh); box = (c[0] - s['w'] * W / 2, c[1] - s['h'] * Hh / 2, c[0] + s['w'] * W / 2, c[1] + s['h'] * Hh / 2)
+            if s['how'] == 'turned':                                            # its foot to the middle
+                g = affinity.rotate(g, math.degrees(math.atan2(c[0], -c[1])) + 180, origin='centroid')
+            elif s['how'] == 'mirrored':
+                dx, dy = s['cx'] - first['cx'], s['cy'] - first['cy']
+                if abs(dx) >= abs(dy): g = affinity.scale(g, -1, 1, origin='centroid')
+                elif turns(n, row): g = affinity.scale(g, 1, -1, origin='centroid')          # a figure stays upright
+            if boss and Point(boss[:2]).buffer(boss[2]).intersects(box_poly(box)):
+                if not (abs(c[0] - boss[0]) < .1 * W and abs(c[1] - boss[1]) < .1 * Hh and radial(g)): return None
+                g = on_boss(g, boss, min(box[2] - box[0], box[3] - box[1]) / 2)
+                if g is None: return None
+            else:
+                g = fill(g, box, rnd, i == 0 and s['how'] == 'same' and turns(n, row)); b = g.bounds; least = LEAST[i > 0][min(len(slots), 3) - 1] * 2 * min(W, Hh)
+                if max(b[2] - b[0], b[3] - b[1]) < least: g = affinity.scale(g, *(2 * [least / max(b[2] - b[0], b[3] - b[1])]), origin='centroid')
+            for _ in range(4):
+                if field.contains(g): break
+                g = affinity.scale(g, .9, .9, origin='centroid')
+            else: return None
+            alone.append(g)
+    for i, g in enumerate(alone):
+        if any(g.buffer(.5).intersects(o) for o in alone[i + 1:]): return None
+    split = ex['split']
+    if split:
+        line = divider(split, out)
+        if any(g.intersects(line) for g in alone): return None
+    metal = Point(boss[:2]).buffer(boss[2], 48) if boss else Polygon()
+    counter = unary_union(counter).intersection(out).difference(metal) if counter else Polygon()
+    alone = [g.difference(metal) for g in alone]
     allink = unary_union([counter, *alone])
-    if allink.is_empty and not split: return None
-    score = allink.buffer(1.2).buffer(-1.2).boundary.length / out.length + (2 if split else 0)      # edges as seen from afar
-    return dict(outline=out, counter=counter, alone=alone, metal=hole, boss=boss, split=split, score=score, parts=parts + ([split] if split else []))
+    if allink.is_empty: return None
+    score = allink.buffer(2).buffer(-2).boundary.length / out.length + .6 * kinds + (1 if split else 0)      # edges as seen from afar, kinds of pieces
+    return dict(outline=out, counter=counter, alone=alone, metal=metal, boss=boss, split=split, score=score, parts=parts + ([split] if split else []))
+
+def box_poly(b): return box(*b)
+
+def divider(split, o):
+    x0, y0, x1, y1 = o.bounds
+    return {'halves': LineString([(0, y0), (0, y1)]), 'upper': LineString([(x0, 0), (x1, 0)]), 'lower': LineString([(x0, 0), (x1, 0)]),
+            'quarters': LineString([(0, y0), (0, y1)]).union(LineString([(x0, 0), (x1, 0)]))}[split].buffer(1)
+
+def nearest(exs, sh):
+    """The full shields whose shape is nearest this shield's."""
+    a = sh['wide']; d = sorted(exs, key=lambda e: abs(math.log(e['aspect'] / a)))
+    near = [e for e in d if abs(math.log(e['aspect'] / a)) < math.log(1.25)]
+    return near if len(near) >= 3 else d[:max(3, len(near))]
 
 # ---------------- SECTION: PAGE -- three rows per home, one per unit level
 def svg_path(g):
@@ -275,20 +280,22 @@ def svg(c, colours, i):
 
 def main(data_path, out_path):
     S = shields(data_path); factions = json.load(open(os.path.join(HERE, '../../unit_maker/unit_factions.json'), encoding='utf-8'))
-    every = {}; rnd = random.Random(7)
+    every = {}; rnd = random.Random(7); EX = examples(); used_ex = {}
     for home in motifs.TABLE:
-        C = []
-        for sh in distinct([s for s in S if home in homes_of(s, factions)])[:4]:
-            for _ in range(TRIED):
-                c = compose(home, sh, rnd)
-                if c: C.append(c)
-        every[home] = C
+        C = []; exs = EX.get(home, []) + (EX.get(FACTION.get(home), []) if len(EX.get(home, [])) < 4 else [])
+        if exs:
+            for sh in distinct([s for s in S if home in homes_of(s, factions)])[:4]:
+                near = nearest(exs, sh)
+                for _ in range(TRIED):
+                    c = compose(home, sh, rnd.choice(near), rnd)
+                    if c: C.append(c)
+        every[home] = C; used_ex[home] = sorted({e['name'] for e in exs})
     allscores = sorted(c['score'] for C in every.values() for c in C); cut = (allscores[len(allscores) // 3], allscores[2 * len(allscores) // 3])
     html = []; i = 0
     for home, C in every.items():
         for c in C: c['level'] = 1 + (c['score'] > cut[0]) + (c['score'] > cut[1])
-        colours = BANNERS.get(home, BANNERS['']); rule = RULES[home]
-        html.append(f'<section><h2>{home if home[0].isupper() else home.capitalize()}</h2><p class="src">From its full shields: {rule["source"]}</p>')
+        colours = BANNERS.get(home, BANNERS[''])
+        html.append(f'<section><h2>{home if home[0].isupper() else home.capitalize()}</h2><p class="src">After the full shields: {", ".join(used_ex[home])}</p>')
         if not C: html.append('<p>No shield of its units in the unit maker.</p></section>'); continue
         for lvl in (1, 2, 3):
             html.append(f'<div class="row"><b>Level {lvl} unit</b>')
@@ -306,7 +313,7 @@ body{{font-family:sans-serif;background:#f4f1ea;color:#222;margin:16px}} h2{{mar
 .row{{display:flex;align-items:flex-end;gap:10px;margin:6px 0}} .row b{{width:110px;flex:none}}
 figure{{margin:0;text-align:center}} svg{{height:120px;display:block;margin:auto}} figcaption{{font-size:12px;color:#776}}
 </style></head><body><h1>Shield examples</h1>
-<p>Each shield: the home's own main symbol, border and decorations, laid out as on its own full shields, on the shapes of its units' shields; grey = metal boss. Hold a finger or mouse on a shield to see its layout and pieces. L = level, number = how elaborate (painted edge length as seen from afar / shield edge length, +2 for a split field).</p>
+<p>Each shield copies the layout of one full shield of its home (or culture), filled with the home's own main symbols, decorations and borders, on the shapes of its units' shields; grey = metal boss. Hold a finger or mouse on a shield to see which full shield it follows and its pieces. L = level, number = how elaborate (painted edge length as seen from afar / shield edge length, + .6 per kind of piece, +1 for a split field).</p>
 {"".join(html)}</body></html>'''
     open(out_path, 'w', encoding='utf-8').write(page)
     print(len(allscores), 'compositions;', 'level cuts', [round(x, 2) for x in cut])
