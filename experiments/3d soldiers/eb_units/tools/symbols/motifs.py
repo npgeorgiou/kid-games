@@ -365,9 +365,9 @@ TABLE = {
     ('sea-horse of Thetis', 'didrachms of Pyrrhos: Thetis on a sea-horse', lambda: fit(F('hippocamp'), 98, 80)),
     ('thunderbolt of Zeus', 'silver of the Molossians, bronzes of Pyrrhos and the Epirote League: the thunderbolt of Zeus of Dodona', fulmen),
     ('elephant of Pyrrhos (before)', 'Pyrrhos brought Indian elephants to Italy', lambda: A('elephantind')),
-    ('oak wreath band', 'oak wreath around the thunderbolt, eagle and bull of the Epirote coins', lambda: leaves(44, 18, 8, 3.4)),
   ],
   border=[
+    ('oak wreath band', 'oak wreath around the thunderbolt, eagle and bull of the Epirote coins', lambda: leaves(44, 18, 8, 3.4)),
     ('wave band', 'Greek vases and mosaics', lambda: wavering2(18, 42, 7)),
     ('dot band', 'beaded rims of Epirote coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
     ('anthemion band', 'palmettes and lotuses of Greek friezes and vase necks', lambda: band(u_anthemion, 13)),
@@ -387,9 +387,9 @@ TABLE = {
     ('Achaean monogram', 'AX on the coins of the Achaean League', monogram),
     ('Lakedaimonian lambda', 'the Λ on the shields of the Spartans', lambda_),
     ('olive branch (before)', 'olive of Athena on Athenian coins', olives),
-    ('olive wreath band', 'olive wreath around the New Style tetradrachms', lambda: leaves(44, 18, 8, 3)),
   ],
   border=[
+    ('olive wreath band', 'olive wreath around the New Style tetradrachms', lambda: leaves(44, 18, 8, 3)),
     ('meander band', 'Athenian vases', lambda: keyring(16, 41, 7)),
     ('anthemion band', 'Erechtheion frieze', lambda: band(u_palmette, 14)),
     ('dentil band', 'Ionic cornices', lambda: band(u_dentil, 30)),
@@ -710,10 +710,10 @@ TABLE = {
     ('fasces', 'rods and axe of the magistrates', lambda: fit(F('fasces'), 90, 96)),
     ('head of Janus', 'bronze asses: the two-faced Janus', lambda: fit(F('janus'), 90, 96)),
     ('Dioskouroi on horseback', 'early denarii: the twins riding', lambda: D['two riders']),
-    ('laurel band', 'laurel wreaths on Roman coins', lambda: leaves(44, 18, 8, 3)),
     ('oak band', 'the civic crown of oak leaves', oakband),
   ],
   border=[
+    ('laurel band', 'laurel wreaths on Roman coins', lambda: leaves(44, 18, 8, 3)),
     ('egg and dart', 'Roman temples', lambda: band(u_eggdart, 20)),
     ('bead and reel', 'Roman temples', lambda: band(u_bead, 20)),
     ('dentil band', 'Roman cornices', lambda: band(u_dentil, 30)),

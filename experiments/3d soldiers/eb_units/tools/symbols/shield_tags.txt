@@ -25,11 +25,11 @@ thunderbolt | border .72; main
 wolf head | border .8; main
 bridled horse | border .85; main
 cup | border .88; main
-darts | border box .85 fixed; main
+darts | whole
 dotted edge | border .85; main long
 eagle and hare | border .72; main
 eye | border .8; main
-griffin on an oval | border .9; main
+griffin on an oval | border .84; main
 hero and sea monster | decoration ay .68 1.1; main
 thick bands | bands
 four sigmas | centre .2; main
@@ -104,7 +104,7 @@ serpent star | main .5; decoration
 shell | centre .2; main
 tendrils | whole
 tree of life | whole
-bull in a wreath | main r .72 1.1; main
+bull in a wreath | border .72; main
 eight petals | centre .2; main
 standing stag | border box .9 fixed; decoration y .7 .9; main
 star rings | border .72; centre .3; decoration
@@ -141,7 +141,7 @@ horse head and palm | border .82; main
 palm | border .6; lines r .5 .6; main
 star and spears | main
 sun star | border .9; centre .15; main
-eagle in a wreath | main r .62 1.1; main
+eagle in a wreath | border .62; main
 folded wings | whole
 framed quarters | centre .2; main
 lightning and lions | main
@@ -180,7 +180,7 @@ trophy cup | border .78; main
 two dolphins | main
 two elephants | border .9; band y -.9 -.45; band y .45 .9; main
 two serpents | border .9; main
-wreath and club | main r .62 1.1; main
+wreath and club | border .62; main
 antlers | main long
 big curls | whole
 big scrolls | whole
@@ -231,7 +231,7 @@ dots and zigzag | border .9; centre .15; bands
 fan of scrolls | whole
 four spirals | whole
 horned arabesque | whole
-club in a wreath | main r .62 1.1; main
+club in a wreath | border .62; main
 lozenge cloth | bands
 meander edge | border .72; main long
 palmettes | whole
@@ -282,7 +282,7 @@ toothed edge | border .65
 feather cross | centre .15; route line 0 -1.2 0 1.2 .14; route line -1.2 0 1.2 0 .14
 slanted stripes | border .96; centre .2; division
 three rings | vbands ax .55 1.1; main
-archer with a star | main r .74 1.1; main
+archer with a star | border .74; main
 horse in a ring | border .82; main
 medusa | border .85; main
 two lions | border .75; main

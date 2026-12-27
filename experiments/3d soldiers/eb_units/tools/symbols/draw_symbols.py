@@ -19,6 +19,7 @@ def outlines(shape, kind, length=None):
     """The closed outlines as whole numbers in the box, and the box's width (a strip: its box is length long, STRIP high)."""
     g = shape.g; x0, y0, x1, y1 = g.bounds
     if kind == 'strip': box = (0, min(0, y0), length, max(STRIP, y1) - min(0, y0))
+    elif kind == 'tile': box = (0, 0, length, length)
     elif kind == 'whole':
         x, y = max(-x0, x1), max(-y0, y1); half = x + max(0, 50 - y); box = (-half, -max(50, y), 2 * half, 2 * max(50, y))      # as much room beside it as above it
     else: box = (x0, y0, x1 - x0, y1 - y0)
@@ -26,7 +27,7 @@ def outlines(shape, kind, length=None):
     for p in getattr(g, 'geoms', [g]):
         if p.geom_type != 'Polygon' or p.area < .15: continue
         for r in (p.exterior, *p.interiors):
-            q = np.round((np.array(r.simplify(.045).coords)[:-1] - box[:2]) * k).astype(int); q = q[np.any(q != np.roll(q, 1, 0), axis=1)]
+            q = np.round((np.array(r.simplify(2.5 if kind == 'tile' else .045).coords)[:-1] - box[:2]) * k).astype(int); q = q[np.any(q != np.roll(q, 1, 0), axis=1)]
             if len(q) > 2: rings.append(q)
     return rings, round(box[2] * k), box[3] / 2
 def path(rings):
@@ -68,13 +69,23 @@ def strip_path(g, P, n):
     from shapely.ops import unary_union
     rows = unary_union([affinity.translate(g, i * P, 0) for i in range(n)]); rings, _, _ = outlines(motifs.G(affinity.scale(rows, STRIP, STRIP, origin=(0, 0))), 'strip', n * P * STRIP)
     return path(rings), round(n * P * HIGH)
+def ring_path(g, P, repeat):
+    """A border unit laid round a ring, the way the tile shows it: the path in a box 2000 wide, and the width."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    out, R = 960, 2 * math.pi * 900; n = max(6, round(R / (P * 130))) if repeat else 1; depth = R / (n * P)
+    def bend(q, i): a = (i * P + q[:, 0]) / (n * P) * 2 * math.pi - math.pi / 2; rr = out - q[:, 1] * depth; return np.stack([1000 + rr * np.cos(a), 1000 + rr * np.sin(a)], 1)
+    parts = [Polygon(bend(np.array(p.exterior.segmentize(.05).coords), i), [bend(np.array(h.segmentize(.05).coords), i) for h in p.interiors]).buffer(0)
+             for i in range(n) for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and not p.is_empty]
+    rings, _, _ = outlines(motifs.G((unary_union([q.buffer(.6) for q in parts]).buffer(-.6))), 'tile', 2000)
+    return path(rings), HIGH
 def piece(h, row, n, note, g):
     """A researched piece or a cut one, with what the shield maker needs to know of it."""
     q = motifs.CUT.get((h, row, n), {}); role = q.get('role', ROLE.get(row)); free = role in shield_parts.FREE
     out = dict(name=n, home=h, row=row, note=note, role=role)
     if role == 'border':                                                          # its unit, and a few of them in a row for its tile
         P = q['P']; out.update(kind='strip', P=P, plain=q['plain'], repeat=q['repeat'])
-        out['ud'], out['uw'] = strip_path(g.g, P, 1); out['d'], out['w'] = strip_path(g.g, P, max(1, min(8, math.ceil(3 / P))) if q['repeat'] else 1)
+        out['ud'], out['uw'] = strip_path(g.g, P, 1); out['d'], out['w'] = ring_path(g.g, P, q['repeat'])
     else:
         rings, w, u = outlines(g, 'sign' if free else 'whole'); out.update(kind='sign' if free else 'whole', w=w, d=path(rings))
         if not free: out['u'] = round(u, 2)

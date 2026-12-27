@@ -124,7 +124,7 @@ def roundish(g):
 
 def pieces(ink):
     """The ink split into pieces: ink closer than .024 is one piece, a straight level line is its own piece (a ground line under
-    figures), a smaller piece inside another's outline belongs to it, and so does a small bit close by it."""
+    figures), a smaller piece inside another's outline or close by it belongs to it, and two small mirrored copies close together are one."""
     level = [p for p in polys(ink) if p.bounds[2] - p.bounds[0] > .35 and p.bounds[3] - p.bounds[1] < .045]
     if level: ink = ink.difference(unary_union(level).buffer(.001))
     out = []
@@ -133,15 +133,21 @@ def pieces(ink):
         if not m.is_empty: out.append(m)
     out.sort(key=lambda m: -m.area); merged = []
     for m in out:
-        host = next((h for h in merged if h[0].area > m.area and unary_union([Polygon(p.exterior) for p in polys(h[0])]).buffer(.005).contains(m)), None)
+        filled = lambda h: unary_union([Polygon(p.exterior) for p in polys(h)])          # a thin ring round other pieces is no body that holds them
+        host = next((h for h in merged if h[0].area > m.area and h[0].area > .2 * filled(h[0]).area and filled(h[0]).buffer(.005).contains(m)), None)
         if host: host[0] = host[0].union(m)
         else: merged.append([m])
-    out = [m[0] for m in merged]; big = max((m.area for m in out), default=0)
-    for i in sorted(range(len(out)), key=lambda i: out[i].area):                   # a small bit close by a bigger piece is part of it (a trunk's rings, a spear's head)
+    out = [m[0] for m in merged]
+    def size(m): b = m.bounds; return max(b[2] - b[0], b[3] - b[1])
+    for i in sorted(range(len(out)), key=lambda i: out[i].area):                   # a much smaller part close by is part of it (a beard, a wing, a brow, a trunk's rings)
         m = out[i]
-        if m is None or m.area >= .06 * big: continue
-        near = [j for j, h in enumerate(out) if h is not None and j != i and h.area > m.area and h.distance(m) < .05]
+        near = [j for j, h in enumerate(out) if h is not None and m is not None and j != i and (m.area < .35 * h.area or m.bounds[3] - m.bounds[1] < .5 * (h.bounds[3] - h.bounds[1]) and m.area < h.area) and h.distance(m) < .1 and h.area > .2 * unary_union([Polygon(p.exterior) for p in polys(h)]).area]
         if near: j = min(near, key=lambda j: out[j].distance(m)); out[j] = out[j].union(m); out[i] = None
+    for i, m in enumerate(out):                                                     # two small mirrored copies close together are one sign
+        if m is None or size(m) > .35: continue
+        for j in range(i + 1, len(out)):
+            h = out[j]
+            if h is not None and size(h) <= .35 and h.distance(m) < .3 * size(m) and pose(m, h)[1] > .6: out[i] = m = m.union(h); out[j] = None
     return [m for m in out if m is not None] + level
 
 def group(ps):
@@ -155,12 +161,12 @@ def group(ps):
 
 def groups(ink):
     """Copies of one shape together: [(first piece, [(piece, (turn, mirrored))...])], biggest first. Copies turned round one point
-    close by (the rays of a star) are one piece with what lies among them."""
+    close by, away from the middle (the rays of a star), are one piece with what lies among them."""
     ps = sorted(pieces(ink), key=lambda m: -m.area)
     for one, copies in group(ps):
         if len(copies) < 3 or all(t in (0, 180) for _, (t, _) in copies): continue
         C = np.array([c.centroid.coords[0] for c, _ in copies]); m = C.mean(0); b = one.bounds; size = max(b[2] - b[0], b[3] - b[1])
-        if np.hypot(*(C - m).T).max() > 1.6 * size: continue
+        if np.hypot(*(C - m).T).max() > 1.6 * size or math.hypot(*m) < .2: continue      # copies round the shield's middle stay copies
         star = Point(m).buffer(np.hypot(*(C - m).T).max() + size)
         inside = [p for p in ps if star.contains(p.centroid)]; ps = [p for p in ps if p not in inside] + [unary_union(inside)]
     return group(sorted(ps, key=lambda m: -m.area))
@@ -358,13 +364,17 @@ def take_apart(g, part_tags, whole=True):
         else:                                                                               # main, centre, decoration: pieces in their own shape
             G = [upright_first(gr) for gr in groups(ink) if gr[0].area >= SPECK]
             if role in ('main', 'centre') and G and len(G[0][1]) >= 3 and any(t not in (0, 180) for _, (t, _) in G[0][1]): G = [[ink, [(ink, (0, False))]]]      # the biggest shape turned round (rays) makes one sign
-            top = max((gr[0].area for gr in G), default=0)
+            tall = max((gr[0].bounds[3] - gr[0].bounds[1] for gr in G), default=0)
             for k, (one, copies) in enumerate(G):
                 b = one.bounds; filled = unary_union([Polygon(p.exterior) for p in polys(one)]).area
                 thin = len(copies) == 1 and (max(b[2] - b[0], b[3] - b[1]) > 6 * min(b[2] - b[0], b[3] - b[1]) or Point(0, 0).distance(one.centroid) < .1 and one.area < .15 * filled)
                 if role == 'decoration' and len(copies) == 1 and Point(0, 0).distance(one.centroid) < .1 or role == 'main' and thin: lines.append(one); continue      # a ring round the middle, a ground line
-                r = 'decoration' if role == 'main' and one.area < .06 * top else role
+                r = 'decoration' if role == 'main' and one.bounds[3] - one.bounds[1] < .5 * tall else role       # beside the main subject a figure under half its height is a secondary symbol
                 slots = [[round((c.bounds[0] + c.bounds[2]) / 2, 3), round((c.bounds[1] + c.bounds[3]) / 2, 3), t, int(m)] for c, (t, m) in copies]
+                D_ = [math.hypot(x, y) for x, y, *_ in slots]
+                if len(slots) >= 3 and min(D_) > .2 and max(D_) < 1.15 * min(D_):     # copies round the middle: each turned the same way to it (the first one's way)
+                    a0 = math.degrees(math.atan2(slots[0][1], slots[0][0])) - slots[0][2]
+                    for q in slots: q[2] = round((math.degrees(math.atan2(q[1], q[0])) - a0) % 360) if not q[3] else q[2]
                 place = slots[0][:2] if len(slots) == 1 and math.hypot(*slots[0][:2]) > .3 else None
                 free(r, one, slots, turned=any(t not in (0, 180) for _, (t, _) in copies), only=only, place=place, fit='fit' in w and r == 'main')
     centres = [p for p in parts if p['role'] == 'centre' and len(p['slots']) == 1 and math.hypot(*p['slots'][0][:2]) < .1]
