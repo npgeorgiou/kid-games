@@ -2,9 +2,11 @@
 
 1. The whole head of a model is taken (skin, hair, helmet in one mesh) and unrolled around its axis.
 2. The mesh that carries the face is cut along the helmet's lower edge (helmet_edges.py); helmets, crests and guards that are parts of their own stay whole, hair and torcs go.
-3. See-through paint is cut away (cheek pieces, plumes). The helmet is scaled onto the user's head so that it stands off his head as much as his SMURF HELMET does
-   (the middle gap between skin and helmet), and pushed out where his head would show through. Its pieces that are nowhere the first thing
-   seen from his skin (crests, plumes, feathers, horns, knobs) are marked 'second' (the faction's second colour); the rest is the helmet itself.
+3. See-through paint is cut away (cheek pieces, plumes). The helmet is moved from the mod's head shape to the user's (radial morph: in every
+   direction from the head's middle, by how much his head reaches farther or less far than the mod's bare heads), then all of it out or in
+   alike until it stands off his head as much as his SMURF HELMET does (the middle gap between skin and helmet), and pushed out where his head
+   would show through. Its pieces that are seldom the first thing seen from his skin and lie above the brow half of the head, narrow from above (crests, plumes,
+   feathers, horns, knobs) are marked 'second' (the faction's second colour); the rest is the helmet itself, brims and guards too.
 """
 import collections, functools, json, os, sys, pickle; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, mapbox_earcut, numpy as np
@@ -106,19 +108,36 @@ def first(P, F):
     """For every skin sample: the helmet's first layer out from it, as (distance, triangle), or (nan, None)."""
     g = BVHTree.FromPolygons([Vector(p) for p in P], [tuple(map(int, f)) for f in F]); _, r, U = skin()
     return [(h[3], h[2]) if (h := g.ray_cast(Vector(HEAD + u * d), Vector(u), .5))[0] is not None else (np.nan, None) for u, d in zip(U, r)]
+UPPER, BROAD = 1.73, .12                                                        # half way from his brow line (1.663) to his crown (1.79); half his head's width
 def decor(P, F):
-    """Per triangle: True on the pieces that are seldom the first thing out from the skin (a fifth as often as the piece seen most, or less;
-    crests, plumes, feathers, horns, knobs), unless they lie on a helmet piece (a second sheet of it)."""
+    """Per triangle: True on the pieces that are seldom the first thing out from the skin (a fifth as often as the piece seen most, or less)
+    and whose middle is above UPPER, and that are narrow from above (under BROAD one way or the other: crests, plumes, feathers, horns, knobs;
+    not brims, neck or cheek guards, nor a tall crown), unless they lie on a helmet piece (a second sheet of it)."""
     seen = collections.Counter(t for _, t in first(P, F) if t is not None); cs = parts(P.round(4), F); idx = {tuple(map(int, f)): k for k, f in enumerate(F)}
     tri = [[idx[tuple(map(int, f))] for f in c] for c in cs]; hits = [sum(seen[t] for t in ts) for ts in tri]
     shape = lambda c: frozenset(map(tuple, P[np.unique(c)].round(3)))
-    mine = {shape(c) for c, h in zip(cs, hits) if h > max(hits) / 5}; out = np.ones(len(F), bool)
+    mine = {shape(c) for c, h in zip(cs, hits) if h > max(hits) / 5 or P[np.unique(c), 2].mean() <= UPPER or np.ptp(P[np.unique(c), :2], 0).min() >= BROAD}; out = np.ones(len(F), bool)
     for c, ts in zip(cs, tri):
         if shape(c) in mine: out[ts] = False
     return out
+SPHERE = (lambda i: np.stack([np.cos(np.pi * (1 + 5 ** .5) * i) * np.sin(np.arccos(1 - 2 * i / 400)), np.sin(np.pi * (1 + 5 ** .5) * i) * np.sin(np.arccos(1 - 2 * i / 400)), 1 - 2 * i / 400], 1))(np.arange(400) + .5)
+def reach(P, F):
+    """How far a head reaches from its middle in each SPHERE direction (its outermost surface), nan where it does not."""
+    g = BVHTree.FromPolygons([Vector(p) for p in P], [tuple(map(int, f)) for f in F])
+    return np.array([.5 - h[3] if (h := g.ray_cast(Vector(HEAD + u * .5), Vector(-u), .5))[0] is not None else np.nan for u in SPHERE])
+MOD_HEAD = lambda P: P * 1.46 + [0, .052, 1.663 - .735 * 1.46]                  # the mod's head coordinates onto his head
+@functools.lru_cache(None)
+def anatomy():
+    """Per SPHERE direction: his head's reach minus the mod's bare heads' (their lower quarter, so hair does not count), smoothed over 0.3 radians."""
+    mod = np.nanpercentile([reach(MOD_HEAD(p), f) for p, f, _ in map(head, BARE)], 25, axis=0); d = reach(*mesh(ref()['BASE BODY.001'])) - mod
+    ok = ~np.isnan(d); W = np.exp(-(np.arccos(np.clip(SPHERE @ SPHERE[ok].T, -1, 1)) / .3) ** 2); return W @ d[ok] / W.sum(1)
+def morph(P):
+    """Each point moves out (or in) from the head's middle by the difference between the heads in its direction."""
+    D = P - HEAD; u = D / np.linalg.norm(D, axis=1, keepdims=True); W = np.exp(-(np.arccos(np.clip(u @ SPHERE.T, -1, 1)) / .15) ** 2)
+    return P + u * (W @ anatomy() / W.sum(1))[:, None]
 def on_head(P, F):
-    """Onto the user's head: as far off the skin as his SMURF HELMET, then only the spots that still touch move out."""
-    S, r, U = skin(); P = P * 1.46 + [0, .052, 1.663 - .735 * 1.46]
+    """Onto the user's head: shaped to it, as far off the skin as his SMURF HELMET, then only the spots that still touch move out."""
+    S, r, U = skin(); P = morph(MOD_HEAD(P))
     gap = lambda P, F: np.array([d for d, _ in first(P, F)])
     def short(P):
         """For every skin sample under the helmet: how far the helmet falls short of it, and the triangle there."""
@@ -143,9 +162,10 @@ def on_head(P, F):
             if not move.any(): break
             out = np.minimum(out + (near * move).max(1), .06); P = rest + D * out[:, None]
         return P
-    want, k, P0 = np.nanmedian(gap(*mesh(ref()['SMURF HELMET']))), 1., P                # the size whose finished helmet stands off like his
-    for _ in range(4): P = push(HEAD + (P0 - HEAD) * k); k *= np.nanmedian((r + want) / (r + gap(P, F)))
-    return push(HEAD + (P0 - HEAD) * k)
+    want, k, P0 = np.nanmedian(gap(*mesh(ref()['SMURF HELMET']))), 0., P                # how far out the finished helmet stands off like his
+    out = lambda k: P0 + (P0 - HEAD) / np.linalg.norm(P0 - HEAD, axis=1, keepdims=True) * k
+    for _ in range(4): P = push(out(k)); k += want - np.nanmedian(gap(P, F))
+    return push(out(k))
 if __name__ == '__main__':
     from shape import same
     from scipy.spatial import cKDTree

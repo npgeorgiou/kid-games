@@ -70,7 +70,7 @@ def grip(P,F,a,h0=None):
 KEY={'swordS':'SWORD','swordC':'kopis','axe':'axe','club':'club','two-hander':'CLUB','javelin':'JAVELIN','spear':'spear','pike':'SARISSA'}
 AXE={(1,0),(8,0),(13,2),(15,0),(48,1),(54,2),(60,1),(68,1),(73,1),(77,2),(91,0)};CLUB={(4,1),(102,1),(72,1),(62,3)}
 CURVED={(10,6),(81,1),(118,2),(123,1),(141,2),(44,0),(58,1),(51,2)};SKIP={(0,1),(0,2),(45,3)}
-SCALE={'SWORD':1.4,'kopis':1.4,'axe':1.4,'club':1.4,'CLUB':1.2,'JAVELIN':1.537}                 # swords, axes and clubs 1.4, two-handers 1.2 (his numbers)
+SCALE={'SWORD':1.4,'kopis':1.4,'axe':1.4,'club':1.4,'CLUB':1.4,'JAVELIN':1.537}                 # swords, axes, clubs and two-handers 1.4 (his number)
 SHORT=('swordS','swordC','axe','club','two-hander')
 def place_short(group):
     """One turn and one size per kind, around the hand: the mod's grip stays in the hand (standard rigid fit of an average direction)."""

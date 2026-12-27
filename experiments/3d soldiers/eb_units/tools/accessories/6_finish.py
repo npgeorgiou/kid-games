@@ -2,8 +2,8 @@
 
 1. Every new object is named after the first four EB units that show it, numbered where names meet; one that is also in the file he has (ACC_PREV,
    if set: same piece, same shape) and still shows the same units keeps its number from there, so his saved units still find it. New weapons become 10% bigger.
-2. Every object except the bodies loses its materials, so Blender shows it in its standard light grey; everything gets shade smooth, without
-   sharp edges. The mod's meshes are torn along their texture seams, so their points are joined first.
+2. Every object except the bodies loses its materials, so Blender shows it in its standard light grey; everything gets shade smooth, sharp only
+   where two faces turn their fronts opposite ways. The mod's meshes are torn along their texture seams, so their points are joined first.
 3. Every clip starts at its second key: the first one in the mod's files is the skeleton's base pose, not movement.
 4. All objects are hidden, except one of each new kind on the body.
 """
@@ -15,6 +15,12 @@ BODIES = ("BASE BODY.001", "NEW BODY.001")
 HAND = {"bone_Rhand": Vector((.9718, -.0113, 1.1773)), "bone_Lhand": Vector((-.9635, -.0113, 1.1806))}   # the grip stays in the hand
 WEAPONS = ("sword", "curved sword", "axe", "club", "two-hander", "javelin", "spear", "pike", "bow")
 ON_SHOW = ("torc", "pteryges", "chest piece")
+
+
+def wound_against(e, f, g):
+    """Both faces run along the edge the same way: their fronts are on opposite sides."""
+    run = lambda f: (lambda vs: vs[(vs.index(e.verts[0]) + 1) % len(vs)] == e.verts[1])(list(f.verts))
+    return run(f) == run(g)
 
 
 def shade_smooth(mesh):
@@ -33,12 +39,16 @@ def shade_smooth(mesh):
             apart.update(seen[key].verts if key in seen else ())
         seen.setdefault(key, f)
     bmesh.ops.weld_verts(bm, targetmap={v: t for v, t in first.items() if v is not t and v not in apart and t not in apart})
+    # an edge where the two faces turn their fronts opposite ways (wound against each other, or folded back more than a right angle) stays sharp:
+    # averaging there gives corner normals that face away from their triangle, and the piece shows dark patches
+    for e in bm.edges:
+        f = e.link_faces
+        e.smooth = not (len(f) == 2 and (f[0].normal.dot(f[1].normal) < 0 or wound_against(e, *f)))
     bm.to_mesh(mesh)
     bm.free()
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
-    for name in ("sharp_edge", "sharp_face"):
-        if name in mesh.attributes:
-            mesh.attributes.remove(mesh.attributes[name])
+    if "sharp_face" in mesh.attributes:
+        mesh.attributes.remove(mesh.attributes["sharp_face"])
 
 
 def piece(ob):

@@ -11,7 +11,7 @@ from mathutils.bvhtree import BVHTree
 TILE_M = 3.00          # fabric tile size on the body, metres (threads about 6 px wide in the unit maker)
 LIGHTER = 1.6          # average brightness against the "skin" material
 RES = 2048
-EYES, EYE_R = [(-.055, 1.68), (.055, 1.68)], .013     # eye centres (sideways, height) and radius on the body at rest, metres; the nose bridge is at the middle, 1.66 high
+EYES, EYE_R = [(-.075, 1.635), (.075, 1.635)], .013     # eye centres (sideways, height) and radius on the body at rest, metres: under the brow line (the face's cross edge at 1.663, where the nose starts), either side of the nose
 args = sys.argv[sys.argv.index("--") + 1:]
 bpy.ops.wm.open_mainfile(filepath=args[0])
 sc = bpy.context.scene; engine = sc.render.engine

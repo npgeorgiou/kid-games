@@ -43,20 +43,26 @@ def get(i,j,q=None):
     o=MOD[i].meshes[j];k=MOD[i].w[7][1]/.659;P=np.array(o.p)[:,[0,2,1]]/k;cs=sorted(comps(o),key=len,reverse=True)
     if q is not None: cs=[cs[x] for x in q if x<len(cs)]
     return P,np.array([t for c in cs for t in c]),np.array(o.uv),o
-ARROWS,ARROW_W,ARROW_OUT=4,.022,.3     # arrows per quiver; each a flat strip this wide (m), from low in the case to this share of the case's length above its mouth
+ARROWS,ARROW_W,ARROW_OUT,BLOSSOM=4,.035,.45,1.5   # arrows per quiver; each a flat strip this wide (m), its tip this share of the case's length above the mouth; tips spread this many times wider than at the mouth
 def rearm(P,F,uv):
-    """The case is the quiver's largest piece; its own arrows are the other pieces that lie (four fifths of them) within one and a half times
-    the case's width of its middle line. They go; four strips stand in the case, turned 45 degrees from each other, so one always shows."""
+    """The case is the quiver's largest piece, its line from the middle of its bottom to the middle of its mouth (the end that is up).
+    Its own arrows are the other pieces that lie (four fifths of them) within one and a half times the case's width of that line, or above
+    its mouth and shorter than three quarters of the case (feathers; a strap is longer): they go.
+    Four strips stand in it as a bunch that opens out: each from near the line low in the case, through the mouth at four tenths of its width, outwards;
+    turned 45 degrees from each other, so one always shows."""
     cs=[np.array(c) for c in comps(type('o',(),dict(p=[tuple(x) for x in P],f=[tuple(x) for x in F])))]
     area=lambda c:np.linalg.norm(np.cross(P[c][:,1]-P[c][:,0],P[c][:,2]-P[c][:,0]),axis=1).sum()
-    case=max(cs,key=area);v=P[np.unique(case)];m=v.mean(0);a=np.linalg.svd(v-m)[2][0];a=a*np.sign(a[2] or 1)          # mouth up
-    off=lambda q:np.linalg.norm((q-m)-np.outer((q-m)@a,a),axis=1);r=off(v).max()
-    F=np.concatenate([c for c in cs if c is case or np.mean(off(P[np.unique(c)])<1.5*r)<.8])
-    e1=np.cross(a,[1.,0,0] if abs(a[0])<.9 else [0,1.,0]);e1/=np.linalg.norm(e1);e2=np.cross(a,e1);t=v@a-m@a;lo,hi=t.min(),t.max();L=hi-lo
-    NP,NF=[P],[F];n=len(P)
+    case=max(cs,key=area);v=P[np.unique(case)];a=np.linalg.svd(v-v.mean(0))[2][0];a=a*np.sign(a[2] or 1);t=v@a;lo,hi=t.min(),t.max();L=hi-lo
+    bottom=v[t<lo+.15*L].mean(0);mouth=v[t>hi-.15*L].mean(0);a=(mouth-bottom)/np.linalg.norm(mouth-bottom)
+    off=lambda q,c:np.linalg.norm((q-c)-np.outer((q-c)@a,a),axis=1);r=np.median(off(v[t>hi-.15*L],mouth))      # the mouth's half width
+    arrow=lambda q:np.mean(off(q,mouth)<1.5*r)>=.8 or np.mean((q-mouth)@a>-.1*L)>=.8 and np.ptp(q,0).max()<.75*L
+    F=np.concatenate([c for c in cs if c is case or not arrow(P[np.unique(c)])])
+    e1=np.cross(a,[1.,0,0] if abs(a[0])<.9 else [0,1.,0]);e1/=np.linalg.norm(e1);e2=np.cross(a,e1);foot=bottom+a*.1*L
+    NP,NF,n=[P],[F],len(P)
     for k in range(ARROWS):
-        th=k*np.pi/ARROWS;w=np.cos(th)*e1+np.sin(th)*e2;c=m+(np.cos(th+np.pi/2)*e1+np.sin(th+np.pi/2)*e2)*r*.35*(-1)**k
-        q=[c+a*(lo+.15*L)-w*ARROW_W/2,c+a*(lo+.15*L)+w*ARROW_W/2,c+a*(hi+ARROW_OUT*L)+w*ARROW_W/2,c+a*(hi+ARROW_OUT*L)-w*ARROW_W/2]
+        th=k*np.pi/ARROWS;w=np.cos(th)*e1+np.sin(th)*e2;out=np.cos(th+np.pi/2+k*np.pi/2)*e1+np.sin(th+np.pi/2+k*np.pi/2)*e2
+        at=mouth+out*r*.4;d=(at-foot)/np.linalg.norm(at-foot);tip=at+d*ARROW_OUT*L*(1,.9,1.05,.95)[k%4]+out*(BLOSSOM-1)*r*.4
+        q=[foot-w*ARROW_W/2,foot+w*ARROW_W/2,tip+w*ARROW_W/2,tip-w*ARROW_W/2]
         NP.append(np.array(q));NF.append(np.array([[n,n+1,n+2],[n,n+2,n+3]]));n+=4
     NF=np.concatenate(NF);return np.concatenate(NP),NF,np.concatenate([uv,np.zeros((4*ARROWS,2))]),np.arange(len(NF))>=len(F)
 def byname(i,rx): return [j for j,o in enumerate(MOD[i].meshes) if re.search(rx,o.name,re.I)]
