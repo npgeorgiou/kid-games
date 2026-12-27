@@ -93,6 +93,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `docs/animation-files.md` -- how the mod's files and `descr_skeleton.txt` work, prefix meanings, family overrides, how clips were chosen.
 - `docs/iwte.md` -- IWTE facts and task-file format.
 - `docs/rig-notes.md` -- the rig, the fixes, how to bone-parent a weapon.
+- `shield_requests/` -- his open shield requests: his last message word for word, the open parts of earlier ones, his pictures, and the todo list read from them.
 
 ## Rebuild or change the clips
 1. Unzip `source/chosen_EB_animations.zip` into an empty folder.
@@ -111,23 +112,12 @@ Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out 
 - The mod's files the scripts need (`descr_model_battle.txt`, `export_descr_unit.txt`, models_unit with TEXTURES, loading_screen/symbols, banners, MODELS/TEXTURES) are packed on his Desktop as `claude temp/ebdata.tar.zst`; stage it and unpack with Python `zstandard`. His current Blender file is `Desktop/units_new2.blend`. Both folders are reachable through the desktop app once he grants access.
 - Which symbols stay with which faction: the user sorts them in the Symbols view; when he sends his `units.json`, write its "moved" list into `tools/symbols/symbols.txt`.
 - The user's review of the helmets, chest armours, pteryges and shields.
-- Shield maker: start from the Task list fixes; check each on screen with Taken apart before handing back.
 - The user's review of the reworked shield maker: every symbol taken apart (Taken apart), the strips cut from borders and bands, and the shields composed from them.
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
-- Shield maker fixes (Shields view, `shield_tags.txt`, `shield_parts.py`, SHIELDS section of `unit_maker/template.html`), each for every case:
-  - Half suns and every route: a border laid on a route keeps the thickness of the route's own strip (the half sun's three rows), never thicker.
-  - The boss sits exactly on the round centre of the piece under it (sixteen rays: its ring was off the boss).
-  - Regular borders (meander, teeth, dots, circles, waves) are generated clean from their unit (the pen code in `drawings.py`/`motifs.py`), not unrolled from bent ink; one cut edge ring holding two different bands is two borders.
-  - A border's detail fits its route: an intricate unit never on a thin line; thin lines take plain or simple borders.
-  - A star's rays are one main (small star came out half main, half secondary).
-  - Secondary symbols: never tiny; placed where the free room is, not only at the template's spot (goat's rosette, medusa's leaves).
-  - No centre pieces: all become main pieces; square centre pieces (painted boss covers, key bands' bar) are deleted, also in the templates.
-  - Bands: lines group with their neighbours into one band; thick bands has three bands per half (the three lines; the underlined meander; the line with the teeth), and its middle is two rows of teeth.
-  - Hero and sea monster and the winged horse are one main each; hero and monster are also given separately as mains (the hero's cloth uncut at the bottom).
-  - Taken apart: a red cross on each main piece.
+- Shield maker (Shields view, `shield_tags.txt`, `shield_parts.py`, the SHIELDS section of `unit_maker/template.html`): do every todo in `shield_requests/README.md` (his words and pictures), each fixed for every case, not only the named shield; check each on screen with Taken apart; then delete that folder.
 - Dynamic shields in the game, made the way the unit maker's Shields view makes them.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.
