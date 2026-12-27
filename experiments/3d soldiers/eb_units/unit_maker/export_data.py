@@ -4,13 +4,13 @@
 Usage: export_data.py units.blend     (Python with bpy)
 
 1. Bones: rest matrices; the base body with its bone weights.
-2. Objects: every mesh attached to a bone, its points in the rest pose, so object = bone pose x inverse rest x points.
+2. Objects: every mesh from the mod (tools/accessories) attached to a bone, its points in the rest pose; the user's own pieces stay in the file only, so object = bone pose x inverse rest x points.
 3. Clips: per track, every bone's turn and the pelvis' move, sampled 20 times a second (the clips' own rate),
    without the base pose that the mod's files have as first key.
 4. Colours: one per triangle, from the file's own materials; Blender's standard light grey where there is none. A body material
    whose colour comes from a picture gives white, and the body carries that picture and its UVs (one pair per triangle corner).
 5. Normals: Blender's own, for every triangle corner (shade smooth, for the body too).
-6. Shield faces: where each corner of a shield's outer side lies on its face, as seen from the front while its soldier stands
+6. Shield faces: which triangles make the inner side, and where each corner of a shield's outer side lies on its face, as seen from the front while its soldier stands
    (0,0 = middle, up = +, in heights of the shield), so the page can paint any two colours and symbol on it; and its middle and
    straight up along it, where the page puts spare javelins.
 7. Javelins: the middle of the length and the way the head points.
@@ -25,12 +25,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools", "accessories"))
 from shape import tip
 RATE = 20
-# the user's own objects have no kind; his names say what they are
-OWN_KIND = {"SWORD": "sword", "kopis": "curved sword", "axe": "axe", "club": "club", "falx": "curved sword", "CLUB": "two-hander",
-            "JAVELIN": "javelin", "spear": "spear", "SARISSA": "pike", "bow": "bow", "composite bow": "bow", "Shield": "curved shield",
-            "square bended shield": "curved shield", "small square shield.001": "flat shield", "hoplite shield": "round shield",
-            "SMALL ELBOW SHIELD": "small shield", "shield with javelins": "flat shield", "ShoulderPads": "shoulder armour",
-            "SMURF HELMET": "helmet"}
 SLOT = {"scabbard": "scabbard", "quiver": "quiver", "shoulder armour": "shoulders", "helmet": "helmet", "torc": "neck", "chest piece": "chest",
         "pteryges": "pteryges", "belt strap": "belt", "standard": "shield"}
 TYPE_COLLECTION = {"javelinsman": "javelinman"}
@@ -100,20 +94,17 @@ data = {"rate": RATE, "types": types,
         "objects": [], "clips": {}}
 
 for ob in bpy.data.objects:
-    if ob.type != "MESH" or ob.parent is not arm or ob.parent_type != "BONE":
+    if ob.type != "MESH" or ob.parent is not arm or ob.parent_type != "BONE" or "eb_models" not in ob:
         continue
     b = arm.data.bones[ob.parent_bone]
     rest = b.matrix_local @ Matrix.Translation((0, b.length, 0)) @ ob.matrix_parent_inverse @ ob.matrix_basis
-    kind = ob.get("kind") or OWN_KIND.get(ob.name)
-    if not kind:
-        print("skipped, unknown kind:", ob.name)
-        continue
+    kind = ob["kind"]
     types_of = ob["types"].split(", ") if "types" in ob else []
     slot = SLOT.get(kind) or ("shield" if "shield" in kind else "weapon")
     home = ob.users_collection[0].name
     home = TYPE_COLLECTION.get(home, home)
     data["objects"].append({"name": ob.name, "kind": kind, "slot": slot, "bone": index[ob.parent_bone], "types": types_of or [home] * (home in types),
-                            "own": "eb_models" not in ob, "cultures": ob["cultures"].split(", ") if "cultures" in ob else [], "units": ob.get("units", ""),
+                            "cultures": ob["cultures"].split(", ") if "cultures" in ob else [], "units": ob.get("units", ""),
                             "points": [round(x, 4) for v in ob.data.vertices for x in rest @ v.co], **triangles(ob, rest)})
 
 step = sc.render.fps / RATE
@@ -137,7 +128,7 @@ for track in arm.animation_data.nla_tracks:
 
 
 def shield_face(o):
-    """Adds o["face"] (two numbers per triangle corner, None off the face), o["wide"] (width : height), o["look"] and o["backed"]."""
+    """Adds o["face"] (two numbers per triangle corner, None off the face), o["inner"] (the triangles of the inner side), o["wide"] (width : height), o["look"] and o["backed"]."""
     P, F = np.array(o["points"]).reshape(-1, 3), np.array(o["faces"]).reshape(-1, 3)
     N = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
     area = np.linalg.norm(N, axis=1) + 1e-12
@@ -180,6 +171,7 @@ def shield_face(o):
     o["face"], o["wide"] = all_corners, round(float((hi[0] - lo[0]) / (hi[1] - lo[1])), 3)
     o["look"] = [round(float(x), 4) for v in (a, up, n) for x in v]              # right, up and outward: how to see it face-on
     o["backed"] = bool(area[face].sum() < .7 * area.sum())                        # it has a back of its own
+    o["inner"] = np.nonzero(N @ n < -.25 * area)[0].tolist()                       # facing the soldier: the page paints it too
 
 
 def shaft(o):

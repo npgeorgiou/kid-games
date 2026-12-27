@@ -16,3 +16,4 @@
 - `draw_symbols.py` needs `ACC_MODELS` set (it only imports names from `units.py`: an empty folder is enough); without it, it stops and the old files stay.
 - Never draw an animal, bird or person from memory: start from a body in `figures.json` (`tools/symbols/creatures.py`), or trace a new one with `trace_figures.py`.
 - Researched main symbols and decorations are only finished vector images found online (stock vector sites), used as found (cutting out allowed, never changing); never coins, coin drawings, engravings or photos, never designed; if none is found, pick another attested symbol of that people and search for it. Borders are the only thing drawn by hand: factions keep theirs, cultures' borders follow real pattern images of that culture found with Google Images.
+- `ACC_MODELS` needs a real TEXTURES folder, not a link: the paint step walks it without following links and then finds no units.

@@ -78,7 +78,7 @@ body.shields #undo,body.shields #final{display:none!important}#board h2 button{f
 //        2. A soldier's object in a slot is the allowed one with the highest hash of (shuffle, soldier, object),
 //           so ticking or unticking one object leaves the other soldiers as they are (rendezvous hashing).
 //        3. An object follows one bone: bone pose x inverse rest pose x its points. The body blends two bones per point.
-//        A shield's outer side is painted: the first faction colour, and on it the soldier's symbol in the second.
+//        A shield's outer side is painted: the first faction colour, and on it the soldier's symbol in the second; its inner side in the first.
 //        The symbols are those ticked for the unit; with none ticked, all that the Symbols view keeps under its faction.
 // ---------------- SECTION: DATA -- bones, objects, clips
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), T = THREE;
@@ -114,9 +114,10 @@ function shape(o) {
   }
   o.geo = new T.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) o.geo.setAttribute(k, new T.BufferAttribute(v, 3));
   if (o.uv) o.geo.setAttribute('uv', new T.BufferAttribute(Float32Array.from(o.uv), 2));
-  if (o.face) {                                                                     // face: x, y from the middle in shield heights; on = 1 where paint goes
+  if (o.face) {                                                                     // face: x, y from the middle in shield heights; 1 on the outer side, -1 on the inner side
     const face = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) if (o.face[i * 2] !== null) face.set([o.face[i * 2] / o.wide + .5, o.face[i * 2 + 1] + .5, 1], i * 3);
+    for (const t of o.inner) for (let k = 0; k < 3; k++) face[(t * 3 + k) * 3 + 2] = -1;
     o.geo.setAttribute('face', new T.BufferAttribute(face, 3));
   }
   o.geo.computeBoundingBox(); return o.geo;
@@ -137,9 +138,9 @@ function shieldPaint(o, symbol, colours) {
   const picture = new T.CanvasTexture(c); picture.colorSpace = T.SRGBColorSpace; picture.anisotropy = 4;
   const m = paint.clone(); m.picture = picture; if (o.backed) m.side = T.FrontSide; m.customProgramCacheKey = () => 'shield';
   m.onBeforeCompile = s => {
-    s.uniforms.facePicture = {value: picture};
+    s.uniforms.facePicture = {value: picture}; s.uniforms.fieldColour = {value: new T.Color(colours[0])};
     s.vertexShader = 'attribute vec3 face; varying vec3 vFace;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFace = face;');
-    s.fragmentShader = 'uniform sampler2D facePicture; varying vec3 vFace;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif (gl_FrontFacing && vFace.z > .99) diffuseColor.rgb = texture2D(facePicture, vFace.xy).rgb;');
+    s.fragmentShader = 'uniform sampler2D facePicture; uniform vec3 fieldColour; varying vec3 vFace;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif (vFace.z > .99) diffuseColor.rgb = gl_FrontFacing ? texture2D(facePicture, vFace.xy).rgb : fieldColour; else if (vFace.z < -.99 && gl_FrontFacing) diffuseColor.rgb = fieldColour;');
   };
   painted.set(key, m); return m;
 }
@@ -340,31 +341,31 @@ function toggle(n, tile) {
   const L = unit().items[slot], i = L.indexOf(n); if (i < 0) L.push(n); else L.splice(i, 1);
   tile.classList.toggle('on', i < 0); keep(); drawSlots(); dress(); if (slot === 'symbol' && L.length < 2) { const y = $('tiles').scrollTop; drawTiles(); $('tiles').scrollTop = y; }
 }
-// The units that carry a thing, only those of the unit's faction when it has one; a unit missing from the mod's list (a general) goes by the thing's culture.
+// The units that carry a thing: those of the unit's faction when it has some, else all; a unit missing from the mod's list (a general) goes by the thing's culture.
 function carriers(o) {
   const f = unit().faction, all = Array.isArray(o.units) ? o.units : o.units ? o.units.split(', ') : [], mine = o.cultures ? o.cultures.includes(FACTIONS[f]) : o.homes.some(h => h === f || h === FACTIONS[f]);
-  return f ? all.filter(n => D.factions[n] ? D.factions[n].includes(f) : mine) : all;
+  const ours = f ? all.filter(n => D.factions[n] ? D.factions[n].includes(f) : mine) : all; return ours.length ? ours : all;
 }
 function tile(o) {
   const L = carriers(o);
   if (o.slot === 'symbol') { const b = button('', unit().items.symbol.includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'); c.dataset.o = o.name; seen.observe(c); b.title = [o.label, ...L].join('\n'); b.append(c, el('span', '', o.label[0].toUpperCase() + o.label.slice(1))); return b; }
   const b = button('', unit().items[slot].includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'), [, , what] = o.name.match(/^(.*) - (.*?)(?: \d+)?$/) || [0, o.name, o.kind], who = L.slice(0, 4).join(' + ') + (L.length > 4 ? ' +…' : '');
-  const text = o.own ? 'Yours: ' + o.name : what === o.kind ? who || big(o.kind) : big(what) + (who ? ': ' + who : '');
-  c.dataset.o = o.name; seen.observe(c); b.title = (o.own ? 'Yours: ' + o.name : big(what)) + (L.length ? '\n' + L.join('\n') : ''); b.append(c, el('span', '', text)); return b;
+  const text = what === o.kind ? who || big(o.kind) : big(what) + (who ? ': ' + who : '');
+  c.dataset.o = o.name; seen.observe(c); b.title = big(what) + (L.length ? '\n' + L.join('\n') : ''); b.append(c, el('span', '', text)); return b;
 }
 // Weapons and shields stand under the soldier type whose animations they are for (a shield can serve several: then under this unit's own); symbols under their faction or culture.
 function drawTiles() {
   const u = unit(), own = FACTIONS[u.faction], want = culture === 'own' ? own : culture === 'all' ? null : culture, find = $('find').value.trim().toLowerCase(), ticked = u.items[slot], typed = slot === 'weapon' || slot === 'shield', signs = slot === 'symbol';
   $('cult').replaceChildren(new Option(own ? 'Its culture' : 'No faction yet', 'own'), new Option('All cultures', 'all'), ...CULTURES.map(c => new Option(c[0].toUpperCase() + c.slice(1), c))); $('cult').value = culture;
   $('swap').hidden = !signs; $('find').placeholder = signs ? 'Find a symbol' : 'Find an EB unit'; $('swap').classList.toggle('on', !!u.swap);
-  const fits = o => signs && !o.homes.length ? false : !want || o.own || (signs ? o.homes.some(h => h === want || cultureOf(h) === want) : o.cultures.includes(want));
+  const fits = o => signs && !o.homes.length ? false : !want || (signs ? o.homes.some(h => h === want || cultureOf(h) === want) : o.cultures.includes(want));
   const list = (signs ? D.symbols : D.objects).filter(o => o.slot === slot && (ticked.includes(o.name) || (!find || (o.name + ' ' + o.units).toLowerCase().includes(find)) && fits(o)));
   const home = o => signs ? order.find(h => o.homes.includes(h)) : o.kind === 'standard' ? 'Standards' : !typed ? 'EB' : o.types.includes(u.type) ? u.type : o.types[0];
   const order = signs ? [u.faction, own, ...HOMES] : typed ? [u.type, ...Object.keys(TYPES), 'Standards'] : ['EB'];
   const out = [], grid = (title, L) => { const g = el('div', 'grid'); g.append(...L); if (title) out.push(el('h2', '', title)); out.push(g); };
   const none = button(signs ? 'Plain' : 'Nothing', ticked.includes(''), () => toggle('', none), 'tile nothing'); none.title = 'Some soldiers go without';
   [...new Set(order)].forEach(h => {
-    const L = list.filter(o => home(o) === h).sort((a, b) => !!b.own - !!a.own).map(tile); if (L.length && !out.length) L.unshift(none);
+    const L = list.filter(o => home(o) === h).map(tile); if (L.length && !out.length) L.unshift(none);
     if (L.length) grid(h === 'EB' ? '' : signs && h && h === u.faction && !u.items.symbol.length ? h + ': all on the shields until you tick some' : TYPES[h] || (h ? big(h) : ''), L);
   });
   if (!out.length) grid('', [none]);

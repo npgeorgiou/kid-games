@@ -1,6 +1,9 @@
-"""Step 3: weapons and shields. Each gets the direction, roll, grip and size of the user's own object of the same kind; the most distinct shapes per culture are kept (LIMIT).
+"""Step 3: weapons and shields. Every distinct shape is kept (near-equal ones are one, with all their units).
 
-A weapon belongs to the soldier type whose animations the mod's files give the units that fight with it (units.py); a shield to every type of its units: first javelins if it holds some, else the most frequent close fight.
+1. A weapon belongs to the soldier type whose animations the mod's files give the units that fight with it (units.py): two-handed, sword or axe swings,
+   or the long weapon's own type; its shape only names it (axe, club, sword, curved sword). A shield goes to every type of its units: first javelins if it holds some, else the most frequent close fight.
+2. Swords, axes, clubs and two-handers keep the mod's own grip: all of one kind get the same turn and size, the turn that brings their average direction onto the user's
+   object of that kind, around the hand. Long weapons and bows get the direction, roll, grip and size of the user's object; shields its direction and size.
 Spare javelins held behind a board are cut off it: each becomes a javelin of the javelinman, the board a shield of the javelinman and of spearmen, axemen and swordsmen (the unit maker puts the javelins back behind it).
 Where no unit's animation uses it (officers, weapons that are only worn), its shape decides."""
 import os,sys,json,pickle;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -54,9 +57,18 @@ def grip(P,F,a,h0=None):
     """A point on the handle line: middle of the rear quarter."""
     t=P@a;q=P[t<=t.min()+.3*np.ptp(t)];return (q.max(0)+q.min(0))/2
 KEY={'swordS':'SWORD','swordC':'kopis','falx':'falx','axe':'axe','club':'club','two-hander':'CLUB','javelin':'JAVELIN','spear':'spear','pike':'SARISSA'}
-AXE={(1,0),(8,0),(13,2),(48,1),(54,2),(60,1),(68,1),(70,0),(73,1),(77,2),(91,0)};CLUB={(4,1),(102,1),(72,1),(62,3)};TWOH={(121,1)}
-CURVED={(10,6),(81,1),(118,2),(123,1),(141,2),(44,0),(58,1),(51,2)};SKIP={(0,0),(0,1),(0,2),(15,0),(45,1),(45,3)}
+AXE={(1,0),(8,0),(13,2),(15,0),(48,1),(54,2),(60,1),(68,1),(73,1),(77,2),(91,0)};CLUB={(4,1),(102,1),(72,1),(62,3)};TWOH={(121,1)}
+CURVED={(10,6),(81,1),(118,2),(123,1),(141,2),(44,0),(58,1),(51,2)};SKIP={(0,1),(0,2),(45,3)}
 SCALE={'SWORD':1.405,'kopis':1.405,'falx':1.2,'axe':1.299,'club':1.243,'CLUB':1.1,'JAVELIN':1.537}
+SHORT=('swordS','swordC','axe','club','two-hander')
+def place_short(group):
+    """One turn and one size per kind, around the hand: the mod's grip stays in the hand (standard rigid fit of an average direction)."""
+    for k,os_ in group.items():
+        r=long_ref(k);dirs=[]
+        for o in os_:
+            P=o['P'];a=shaft_frame(P,o['F'])[0];dirs.append(a*np.sign(a[1] or 1)*np.ptp(P@a))
+        m=np.sum(dirs,0);m/=np.linalg.norm(m);t=r['B'][0];v=np.cross(m,t);c=m@t;V=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);M=np.eye(3)+V+V@V/(1+c)
+        for o in os_: o['P']=o['P']@M.T*SCALE[k]+HAND['Rhand']
 def place_long(h,kind):
     r=long_ref(KEY[kind]);P,F=h['P'],h['F'];B=shaft_frame(P,F);Lr=np.ptp(r['P']@r['B'][0]);L=np.ptp(P@B[0])
     if B[0][1]<0: B=np.array([-B[0],-B[1],B[2]])
@@ -97,8 +109,9 @@ for h in K:
     if b=='Rhand':
         shape='axe' if key in AXE else 'club' if key in CLUB else 'two-hander' if key in TWOH else 'swordC' if key in CURVED else 'swordS' if L<1.28 and key!=(76,0) else 'javelin' if faces<=26 and L<1.62 else 'pike' if P[:,1].max()>=2 else 'spear'
         long=shape in('javelin','spear','pike');t=types[0] if types else None
-        kind={'two_hander':'two-hander','javelinman':'javelin','spearman':'spear','pikeman':'pike'}.get(t,shape) if t=='two_hander' or long else shape
-        Q=place_long(h,kind);cat=kind[:5] if kind[:5]=='sword' else kind;k=KEY[kind];types=[{'swordS':'swordsman','swordC':'swordsman','axe':'axeman','club':'axeman','two-hander':'two_hander','javelin':'javelinman','spear':'spearman','pike':'pikeman'}[kind]]
+        kind='two-hander' if t=='two_hander' else {'javelinman':'javelin','spearman':'spear','pikeman':'pike'}.get(t,shape) if long else shape
+        Q=P if kind in SHORT else place_long(h,kind);cat=kind[:5] if kind[:5]=='sword' else kind;k=KEY[kind]
+        types=[t] if t in('swordsman','axeman','two_hander') and kind in SHORT else [{'swordS':'swordsman','swordC':'swordsman','axe':'axeman','club':'axeman','two-hander':'two_hander','javelin':'javelinman','spear':'spearman','pike':'pikeman'}[kind]]
     elif nm=='primary weapon': Q=place_bow(h);cat,types,bone,k,kind='bow',['archer'],'Lhand','bow','bow'
     else:
         P,F,h['uv'],spare=split_javelins(P,F,h['uv']);h.update(P=P,F=F);st=bool(spare);_,_,d,bc=board_frame(P,F);bent=d[2]>.17 and len(np.unique(np.round(P[np.unique(bc)],2),axis=0))>=12 and d[0]/d[1]>1.2
@@ -111,6 +124,10 @@ for h in K:
         throwers=[u for u in units if 'javelinman' in UNITS().get(u,{}).get('types',())] or units
         for jP,jF,juv in spare: OUT.append(dict(cat='javelin',kind='javelin',ref='JAVELIN',coll='javelinsman',types=['javelinman'],bone='bone_Rhand',P=place_long(dict(P=jP,F=jF),'javelin'),F=jF,uv=juv,src=h['src'],units=throwers,cult=sorted(set(cultures(throwers))),key=key,tex=pic))
     OUT.append(dict(cat=cat,kind=kind,ref=k,coll={'javelinman':'javelinsman'}.get(types[0],types[0]),types=types,bone='bone_'+bone,P=Q,F=F,uv=h['uv'],src=h['src'],units=units,cult=sorted(cs),key=key,tex=pic))
+short=collections.defaultdict(list)
+for o in OUT:
+    if o['kind'] in SHORT: short[o['ref']].append(o)
+place_short(short)
 # ---- keep the most distinct shapes: outline seen flat-on and edge-on, compared in the user's own frame
 def outline(o):
     rp,rf=ref(o['ref']);long=o['kind'] in KEY or o['cat']=='bow'
@@ -131,7 +148,7 @@ for o in OUT:
     else: kept.append(o)
 OUT=kept
 for o in OUT:o['o']=outline(o);o.pop('_pts',None)
-LIMIT={'swordS':(3,.22),'swordC':(2,.2),'axe':(2,.2),'club':(1,.15),'two-hander':(2,.1),'javelin':(99,.08),'spear':(1,.28),'pike':(1,.25),'bow':(1,.22),'curved shield':(99,.05),'flat shield':(99,.05),'round shield':(99,.05),'small shield':(99,.05)}      # shields and javelins: every shape
+LIMIT={'swordS':(99,.22),'swordC':(99,.2),'axe':(99,.2),'club':(99,.15),'two-hander':(99,.1),'javelin':(99,.08),'spear':(99,.28),'pike':(99,.25),'bow':(99,.22),'curved shield':(99,.05),'flat shield':(99,.05),'round shield':(99,.05),'small shield':(99,.05)}      # every shape that differs
 PICK=[]
 for kind,(n,th) in LIMIT.items():
     L=[o for o in OUT if o['kind']==kind];sel=[];cnt=collections.Counter()
