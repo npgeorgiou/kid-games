@@ -214,7 +214,7 @@ def f_scenes(br):   # each tile's ability on a set board
     scene('boss,drummer,heal,heal,hero,heal,heal,heal,gold', 'Reedstalkers: the button makes every tile but the boss and him new',
           lambda q, b: (lambda a: a['tiles'][0]['kind'] == 'boss' and a['hero']['cell'] == 4 and a['hero']['used'] and all(a['tiles'][i] for i in (1, 2, 3, 5, 6, 7, 8)))(tap(q, b['button'])), '&hero=reedstalkers')
     def spring(q, b):
-        for _ in range(30):
+        for _ in range(120):   # food is a small share of tiles: 30 tries could miss it
             a = tap(q, b['button'])
             near4 = [a['tiles'][i] for i in (1, 3, 5, 7)]
             if any(t['kind'] == 'food' for t in near4): return a['hero']['life'] > 1
