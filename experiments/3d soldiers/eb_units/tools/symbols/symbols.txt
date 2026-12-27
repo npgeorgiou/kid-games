@@ -62,7 +62,6 @@ frame of scrolls | Arverni | whole | Drwdae
 horse with wings | Arverni | sign
 hound under the moon | Arverni | sign
 hourglass | Arverni | whole | Celtic Officer
-quarters with antlers | Arverni | whole | Gallic General's Bodyguard
 rays and arcs | Arverni | whole | Teskatos
 scrolls and stars | Arverni | sign | Gaeroas
 spine and scrolls | Arverni | whole | Gaesatae
@@ -343,13 +342,13 @@ leaves | iberian | whole | Loricati Scutari
 side scrolls | iberian | sign | Celtiberian Skirmishers
 two horse heads | iberian | whole | Lusitanian Carthaginian Officer
 wheels and leaves | iberian | whole | Scortamareva
-crescent | carthaginian | sign
-crossed horns | carthaginian | whole | Dorkim Aloopim
-hand of Tanit | carthaginian | sign
-horse and dots | carthaginian | sign
-two running horses | carthaginian | sign | Dorkim Kdosim
-war elephant | carthaginian | sign
-wheels and scrolls | carthaginian | whole | Mesoorianim Leebim
+big crescent | Carthage | sign
+crossed horns | Carthage | whole | Dorkim Aloopim
+hand of Tanit | Carthage | sign
+horse and dots | Carthage | sign
+two running horses | Carthage | sign | Dorkim Kdosim
+tower elephant | Carthage | sign
+wheels and scrolls | Carthage | whole | Mesoorianim Leebim
 centurion medals | italic | sign | Roman Centurion
 cross and stars | italic | whole | Hastati
 falcon | italic | whole | Samnitici Milites (Samnite Heavy Infantry)

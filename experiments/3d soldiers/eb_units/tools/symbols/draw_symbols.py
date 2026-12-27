@@ -7,7 +7,7 @@ height in drawing units: the shield's circle has radius 50), "sign" is a single 
 A piece's role says where the shield maker puts it (main, centre, border, decoration, whole, band, vband); stroke = its thinnest lines
 (about) as a share of its height; see shield_parts.py.
 """
-import json, os, shutil, sys
+import json, math, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'accessories')]
 import cairo, numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -15,10 +15,11 @@ from units import CULTURES, FACTION
 import drawings, motifs, shield_parts
 OUT, HIGH, ORDER = sys.argv[1], 2000, [*FACTION, *CULTURES]
 
-def outlines(shape, kind):
-    """The closed outlines as whole numbers in the box, and the box's width."""
+def outlines(shape, kind, length=None):
+    """The closed outlines as whole numbers in the box, and the box's width (a strip: its box is length long, STRIP high)."""
     g = shape.g; x0, y0, x1, y1 = g.bounds
-    if kind == 'whole':
+    if kind == 'strip': box = (0, min(0, y0), length, max(STRIP, y1) - min(0, y0))
+    elif kind == 'whole':
         x, y = max(-x0, x1), max(-y0, y1); half = x + max(0, 50 - y); box = (-half, -max(50, y), 2 * half, 2 * max(50, y))      # as much room beside it as above it
     else: box = (x0, y0, x1 - x0, y1 - y0)
     k = HIGH / box[3]; rings = []
@@ -60,25 +61,36 @@ for t in made:
 json.dump([{**{k: v for k, v in t.items() if k != 'rings'}, 'd': path(t['rings'])} for t in made], open(f'{OUT}/symbols.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 overview(made, FACTION, 'symbols of the factions'); overview(made, CULTURES, 'symbols of the cultures')
 ROLE = {'theme': 'main', 'border': 'border', 'decoration': 'decoration'}
+STRIP = 10                                                                        # a border unit is drawn 10 thick (its outline kept to a tenth)
+def strip_path(g, P, n):
+    """A border unit (x along 0..P, y across 0..1) n times in a row: the path and its width in the box 2000 high."""
+    from shapely import affinity
+    from shapely.ops import unary_union
+    rows = unary_union([affinity.translate(g, i * P, 0) for i in range(n)]); rings, _, _ = outlines(motifs.G(affinity.scale(rows, STRIP, STRIP, origin=(0, 0))), 'strip', n * P * STRIP)
+    return path(rings), round(n * P * HIGH)
 def piece(h, row, n, note, g):
     """A researched piece or a cut one, with what the shield maker needs to know of it."""
     q = motifs.CUT.get((h, row, n), {}); role = q.get('role', ROLE.get(row)); free = role in shield_parts.FREE
-    rings, w, u = outlines(g, 'sign' if free else 'whole'); turns = shield_parts.radial(g.g) if free else 0
-    out = dict(name=n, home=h, row=row, note=note, kind='sign' if free else 'whole', w=w, d=path(rings), role=role)
-    if not free: out['u'] = round(u, 2)
+    out = dict(name=n, home=h, row=row, note=note, role=role)
+    if role == 'border':                                                          # its unit, and a few of them in a row for its tile
+        P = q['P']; out.update(kind='strip', P=P, plain=q['plain'], repeat=q['repeat'])
+        out['ud'], out['uw'] = strip_path(g.g, P, 1); out['d'], out['w'] = strip_path(g.g, P, max(1, min(8, math.ceil(3 / P))) if q['repeat'] else 1)
+    else:
+        rings, w, u = outlines(g, 'sign' if free else 'whole'); out.update(kind='sign' if free else 'whole', w=w, d=path(rings))
+        if not free: out['u'] = round(u, 2)
     if free:
-        y0, y1 = g.g.bounds[1], g.g.bounds[3]
-        out.update(radial=turns, hollow=shield_parts.hollow(g.g), stroke=round(2 * g.g.area / g.g.length / (y1 - y0), 4),
+        y0, y1 = g.g.bounds[1], g.g.bounds[3]; turns = shield_parts.radial(g.g)
+        out.update(radial=turns, hollow=shield_parts.hollow(g.g), stroke=round(2 * g.g.area / g.g.length / (y1 - y0), 4), core=shield_parts.core(g.g), round=shield_parts.roundish(g.g),
                    turns=bool(turns or q.get('turned') or role == 'decoration' and any(t in n.lower() for t in shield_parts.TURNING)))
-    for k in ('only', 'fixed', 'split', 'place', 'keep', 'extra'):
+    for k in ('only', 'fixed', 'split', 'place', 'extra', 'fit', 'src'):
         if q.get(k): out[k] = q[k]
-    if q: L = motifs.LAYOUTS.get(n.rsplit(', ', 1)[0]); out.update(family=L['family'] if L else 'round', aspect=round(L['aspect'], 3) if L else 1)
+    if q: L = motifs.LAYOUTS.get(q.get('src')); out.update(family=L['family'] if L else 'round', aspect=round(L['aspect'], 3) if L else 1)
     return out
 new = [piece(h, row, n, note, g) for (h, row, n), (note, g) in motifs.M.items()]
 assert not {(t['home'], t['name']) for t in new} & {(h, t['name']) for t in made for h in t['homes']}, 'a new one has the name of a symbol in its home'
 json.dump(new, open(f'{OUT}/motifs.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-layouts = [dict(name=n, family=L['family'], aspect=round(L['aspect'], 3), split=L['split'], inner=L['inner'],
+layouts = [dict(name=n, family=L['family'], aspect=round(L['aspect'], 3), split=L['split'], inner=round(L['inner'], 3), sign=L['sign'], bands=L['bands'],
                 **(dict(zip(('lines', 'lw', 'u'), (lambda o: (path(o[0]), o[1], round(o[2], 2)))(outlines(motifs.G(L['lines']), 'whole')))) if L['lines'] is not None else {}),
-                parts=[{k: v for k, v in q.items() if k != 'g'} for q in L['parts']]) for n, L in motifs.LAYOUTS.items()]
+                parts=[{k: v for k, v in q.items() if k not in ('g', 'P', 'plain', 'repeat')} for q in L['parts']]) for n, L in motifs.LAYOUTS.items()]
 json.dump(layouts, open(f'{OUT}/layouts.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(made), 'symbols', len(new), 'new ones', round(os.path.getsize(f'{OUT}/symbols.json') / 1e6, 2), 'MB')

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Adds to unit_data.json (after export_data.py and draw_symbols.py) what the shield maker of the unit maker needs: the researched and
-cut pieces (motifs.json), the layouts of the full shields (layouts.json), and the outline and boss of every shield seen face-on.
+"""Adds to unit_data.json (after export_data.py and draw_symbols.py) what the Symbols and Shields views need: the symbols (symbols.json), the
+researched and cut pieces (motifs.json), the layouts of the symbols (layouts.json), and the outline and boss of every shield seen face-on.
 
 1. Outline: the shield's outer side seen face-on, stood upright (a long shield's long axis up) and made mirror-even, 100 high.
 2. Boss: a round bump on the mesh near the middle (a bump against the shield's smooth curve, least squares); a bump all over is the
@@ -52,5 +52,7 @@ for o in data['objects']:
     data['shields'].append(dict(name=o['name'], homes=homes, outline=np.round(np.array(g.exterior.coords)[:-1], 1).ravel().tolist(), boss=boss))
 data['motifs'] = json.load(open(os.path.join(SYM, 'motifs.json'), encoding='utf-8'))
 data['layouts'] = json.load(open(os.path.join(SYM, 'layouts.json'), encoding='utf-8'))
+data['symbols'] = json.load(open(os.path.join(SYM, 'symbols.json'), encoding='utf-8'))          # the symbols as drawn now, and their names before
+data['renamed'] = json.load(open(os.path.join(HERE, 'renamed.json'), encoding='utf-8'))
 json.dump(data, open(os.path.join(HERE, 'unit_data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(data['shields']), 'shields', len(data['motifs']), 'pieces', len(data['layouts']), 'layouts')

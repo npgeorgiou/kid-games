@@ -365,9 +365,9 @@ TABLE = {
     ('sea-horse of Thetis', 'didrachms of Pyrrhos: Thetis on a sea-horse', lambda: fit(F('hippocamp'), 98, 80)),
     ('thunderbolt of Zeus', 'silver of the Molossians, bronzes of Pyrrhos and the Epirote League: the thunderbolt of Zeus of Dodona', fulmen),
     ('elephant of Pyrrhos (before)', 'Pyrrhos brought Indian elephants to Italy', lambda: A('elephantind')),
+    ('oak wreath band', 'oak wreath around the thunderbolt, eagle and bull of the Epirote coins', lambda: leaves(44, 18, 8, 3.4)),
   ],
   border=[
-    ('oak wreath band', 'oak wreath around the thunderbolt, eagle and bull of the Epirote coins', lambda: leaves(44, 18, 8, 3.4)),
     ('wave band', 'Greek vases and mosaics', lambda: wavering2(18, 42, 7)),
     ('dot band', 'beaded rims of Epirote coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
     ('anthemion band', 'palmettes and lotuses of Greek friezes and vase necks', lambda: band(u_anthemion, 13)),
@@ -387,10 +387,10 @@ TABLE = {
     ('Achaean monogram', 'AX on the coins of the Achaean League', monogram),
     ('Lakedaimonian lambda', 'the Λ on the shields of the Spartans', lambda_),
     ('olive branch (before)', 'olive of Athena on Athenian coins', olives),
+    ('olive wreath band', 'olive wreath around the New Style tetradrachms', lambda: leaves(44, 18, 8, 3)),
   ],
   border=[
     ('meander band', 'Athenian vases', lambda: keyring(16, 41, 7)),
-    ('olive wreath band', 'olive wreath around the New Style tetradrachms', lambda: leaves(44, 18, 8, 3)),
     ('anthemion band', 'Erechtheion frieze', lambda: band(u_palmette, 14)),
     ('dentil band', 'Ionic cornices', lambda: band(u_dentil, 30)),
     ('ivy band', 'Greek vases', lambda: band(u_ivy, 14)),
@@ -710,13 +710,13 @@ TABLE = {
     ('fasces', 'rods and axe of the magistrates', lambda: fit(F('fasces'), 90, 96)),
     ('head of Janus', 'bronze asses: the two-faced Janus', lambda: fit(F('janus'), 90, 96)),
     ('Dioskouroi on horseback', 'early denarii: the twins riding', lambda: D['two riders']),
+    ('laurel band', 'laurel wreaths on Roman coins', lambda: leaves(44, 18, 8, 3)),
+    ('oak band', 'the civic crown of oak leaves', oakband),
   ],
   border=[
-    ('laurel band', 'laurel wreaths on Roman coins', lambda: leaves(44, 18, 8, 3)),
     ('egg and dart', 'Roman temples', lambda: band(u_eggdart, 20)),
     ('bead and reel', 'Roman temples', lambda: band(u_bead, 20)),
     ('dentil band', 'Roman cornices', lambda: band(u_dentil, 30)),
-    ('oak band', 'the civic crown of oak leaves', oakband),
   ],
   decoration=[
     ('laurel wreath', 'the wreath of the triumphing general; found vector', lambda: fit(F('laurelwreath'), 48, 44)),
@@ -1026,22 +1026,29 @@ TABLE = {
     ('lozenge (before)', 'Libyan pottery', lozenge),
   ]),
 }
+for _row, _list in TABLE.pop('carthaginian').items():                         # the Carthaginian culture's pieces belong to Carthage
+    _have = {n for n, *_ in TABLE['Carthage'].get(_row, [])}; TABLE['Carthage'].setdefault(_row, []).extend(x for x in _list if x[0] not in _have)
 ROWS = ('theme', 'centre', 'border', 'decoration', 'whole', 'band')
 M = {}
 for home, rows in TABLE.items():
     for row in ROWS:
         for name, note, draw in rows.get(row, []): M[(home, row, name)] = (note, draw())
 
-# ---------------- SECTION: CUT -- the full shields, signs and researched pieces taken apart by shield_tags.txt (shield_parts.py)
-LAYOUTS, CUT = {}, {}      # the layout of each full shield for the shield maker; what each cut piece is (role, slots, ...)
+# ---------------- SECTION: CUT -- every symbol and the researched pieces named in shield_tags.txt taken apart (shield_parts.py)
+LAYOUTS, CUT = {}, {}      # the layout of each symbol for the shield maker; what each cut piece is (role, slots, ...)
 _where = {n.strip(): (h.strip().split(', '), k.strip()) for n, h, k, *_ in (l.split('|') for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'symbols.txt'), encoding='utf-8') if l[0] != '#' and '|' in l)}
-for _name, _tags in shield_parts.tags().items():
+_tags = shield_parts.tags()
+for _name in [*_where, *(n for n in _tags if n[0] == '@')]:
     if _name[0] == '@':
         _home, _n = _name[1:].split(': '); _row = next(r for r in ROWS if (_home, r, _n) in M); _g = M.pop((_home, _row, _n))[1]; _homes, _whole = [_home], False
     else: _n = _name; _homes, _whole = _where[_name][0], _where[_name][1] == 'whole'; _g = D[_name]
-    _p = shield_parts.take_apart(_g.g, _tags, _whole)
-    if _whole: LAYOUTS[_name] = _p
-    for _q in _p['parts']:
-        for _h in _homes:
-            _key = (_h, shield_parts.ROW[_q['role']], f"{_n}, {_q['label']}")
-            M[_key] = (f"cut from {'the full shield ' if _whole else ''}{_n}", G(_q['g'])); CUT[_key] = _q
+    _p = shield_parts.take_apart(_g.g, _tags.get(_name, [['main']]), _whole)
+    if _name[0] != '@': LAYOUTS[_name] = _p
+    for _q in _p['parts']:                                                         # once, under its symbol's first home: the unit maker keeps it with its symbol
+        if _q['role'] == 'route': continue
+        _key = (_homes[0], shield_parts.ROW[_q['role']], f"{_n}, {_q['label']}")
+        M[_key] = (f"cut from {'the full shield ' if _whole else 'the sign ' if _name[0] != '@' else ''}{_n}", G(_q['g'])); CUT[_key] = {**_q, **({'src': _n} if _name[0] != '@' else {})}
+for _key in [k for k in M if k[1] == 'border' and k not in CUT]:                 # a researched border ring: unrolled into its unit
+    _g = M[_key][1].g; _V = np.concatenate([np.array(p.exterior.coords) for p in shield_parts.polys(_g)]); _r = np.hypot(*_V.T); _hi = _r.max(); _lo = min(np.percentile(_r, 1), .9 * _hi)
+    _u = shield_parts.strip(_g, shield_parts.circle_pts((_lo + _hi) / 2), True, _hi - _lo)
+    M[_key] = (M[_key][0], G(_u['g'])); CUT[_key] = dict(role='border', P=round(_u['P'], 4), plain=_u['plain'], repeat=_u['repeat'])
