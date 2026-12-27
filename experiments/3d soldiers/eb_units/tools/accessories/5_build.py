@@ -1,4 +1,4 @@
-"""Step 5: adds the pieces to a copy of the user's Blender file, hidden, each attached to its bone."""
+"""Step 5: adds the pieces to a copy of the user's Blender file, hidden, each attached to its bone; triangles marked 'second' (arrows, plumes) keep that mark as a face attribute."""
 import os
 import bpy,pickle,collections,sys,json,numpy as np
 from mathutils import Matrix
@@ -48,10 +48,11 @@ for o in sorted(O,key=lambda o:(o['cat'],o['cult'][0])):
     k=cat.split(' left')[0].split(' right')[0]
     n[cat,cu]+=1
     nm=f"{cat} {cu} {n[cat,cu]:02d}"
-    F=[tuple(int(x) for x in f[::-1]) for f in o['F'] if len(set(map(int,f)))==3]
+    ok=[len(set(map(int,f)))==3 for f in o['F']];F=[tuple(int(x) for x in f[::-1]) for f,k in zip(o['F'],ok) if k]
     me=bpy.data.meshes.new(nm);me.from_pydata([tuple(map(float,p)) for p in o['P']],[],F)
     uv=me.uv_layers.new(name='UVMap')
     for l in me.loops: u,v=o['uv'][l.vertex_index];uv.data[l.index].uv=(float(u),float(1-v) if FLIP else float(v))
+    if 'second' in o: me.attributes.new('second','BOOLEAN','FACE').data.foreach_set('value',[bool(x) for x,k in zip(o['second'],ok) if k])
     me.validate();me.update()
     ob=bpy.data.objects.new(nm,me);coll(o['coll']).objects.link(ob)
     b=arm.data.bones[o['bone']];ob.vertex_groups.new(name=o['bone']).add(list(range(len(me.vertices))),1.0,'REPLACE')

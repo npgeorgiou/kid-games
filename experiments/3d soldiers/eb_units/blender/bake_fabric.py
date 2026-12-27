@@ -3,11 +3,15 @@ Seam-free fabric by texture baking:
 1. BASE BODY.001 gets a "Fabric" UV layer (smart projection), kept when it is already there.
 2. The tileable fabric is projected in 3D on the body at rest (box projection) and baked into those UVs, so both sides of every
    UV seam take the colour of the same 3D point; its brightness is scaled so its average is LIGHTER times the "skin" material's colour.
-3. The body's material "fabric" shows the baked picture."""
+3. Two white dots are painted on it as eyes: each where the face is hit straight from the front at EYES (texture lookup by the hit triangle's corners).
+The body's material "fabric" shows the baked picture."""
 import sys, bpy, numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 TILE_M = 3.00          # fabric tile size on the body, metres (threads about 6 px wide in the unit maker)
 LIGHTER = 1.6          # average brightness against the "skin" material
 RES = 2048
+EYES, EYE_R = [(-.055, 1.68), (.055, 1.68)], .013     # eye centres (sideways, height) and radius on the body at rest, metres; the nose bridge is at the middle, 1.66 high
 args = sys.argv[sys.argv.index("--") + 1:]
 bpy.ops.wm.open_mainfile(filepath=args[0])
 sc = bpy.context.scene; engine = sc.render.engine
@@ -46,6 +50,15 @@ sc.render.bake.margin = 16; sc.render.bake.margin_type = 'EXTEND'
 bpy.ops.object.bake(type='EMIT')
 for m in arm: m.show_render = m.show_viewport = True
 sc.render.engine = engine
+me.calc_loop_triangles(); uvl = me.uv_layers["Fabric"].data; V = [v.co for v in me.vertices]
+tree = BVHTree.FromPolygons(V, [t.vertices for t in me.loop_triangles]); img = np.empty(RES * RES * 4, np.float32); baked.pixels.foreach_get(img); img = img.reshape(RES, RES, 4)
+for x, z in EYES:
+    at, _, k, _ = tree.ray_cast(Vector((x, 1., z)), Vector((0, -1., 0)))
+    t = me.loop_triangles[k]; P = np.array([V[v] for v in t.vertices]); U = np.array([uvl[l].uv for l in t.loops]) * RES
+    w = np.linalg.lstsq(np.vstack([P.T, np.ones(3)]), np.append(np.array(at), 1), rcond=None)[0]; c = w @ U
+    r = EYE_R * np.sqrt(abs(np.linalg.det(np.array([U[1] - U[0], U[2] - U[0]]))) / np.linalg.norm(np.cross(P[1] - P[0], P[2] - P[0])))     # metres to pixels there
+    yy, xx = np.mgrid[:RES, :RES]; img[(xx + .5 - c[0]) ** 2 + (yy + .5 - c[1]) ** 2 <= r * r] = 1
+baked.pixels.foreach_set(img.ravel())
 baked.filepath_raw = bpy.path.abspath("//fabric_body.png"); baked.file_format = 'PNG'; baked.save(); baked.filepath = "//fabric_body.png"
 for n in (tc, mp, tt, em): N.remove(n)
 bs = N.new('ShaderNodeBsdfPrincipled'); bs.location = (200, 0); bs.inputs['Roughness'].default_value = 0.9

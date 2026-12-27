@@ -9,6 +9,7 @@ Usage: export_data.py units.blend     (Python with bpy)
    without the base pose that the mod's files have as first key.
 4. Colours: one per triangle, from the file's own materials; Blender's standard light grey where there is none. A body material
    whose colour comes from a picture gives white, and the body carries that picture and its UVs (one pair per triangle corner).
+   Pieces with a "second" face attribute (helmets, quivers) list the triangles that take the faction's second colour.
 5. Normals: Blender's own, for every triangle corner (shade smooth, for the body too).
 6. Shield faces: which triangles make the inner side, and where each corner of a shield's outer side lies on its face, as seen from the front while its soldier stands
    (0,0 = middle, up = +, in heights of the shield), so the page can paint any two colours and symbol on it; and its middle and
@@ -62,8 +63,11 @@ def triangles(ob, place):
     ob.data.calc_loop_triangles()
     t, turn = ob.data.loop_triangles, place.to_3x3().inverted().transposed()
     normals = [round(v * 127) for x in t for i in x.loops for v in (turn @ ob.data.corner_normals[i].vector).normalized()]
-    return {"faces": [i for x in t for i in x.vertices], "colours": [colour(ob, x.material_index) for x in t],
-            "normals": base64.b64encode(np.array(normals, np.int8).tobytes()).decode()}
+    out = {"faces": [i for x in t for i in x.vertices], "colours": [colour(ob, x.material_index) for x in t],
+           "normals": base64.b64encode(np.array(normals, np.int8).tobytes()).decode()}
+    if "second" in ob.data.attributes:                                            # painted in the faction's colours: these triangles in the second
+        a = ob.data.attributes["second"].data; out["second"] = [k for k, x in enumerate(t) if a[x.polygon_index].value]
+    return out
 
 
 body.data.polygons.foreach_set("use_smooth", [True] * len(body.data.polygons))

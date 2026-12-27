@@ -1,4 +1,5 @@
-"""Step 2: scabbards, quivers, shoulder armour, standards, torcs, chest pieces and belt straps, refitted from the EB body to the user's base body and moved out of its skin by fit.py."""
+"""Step 2: scabbards, quivers, shoulder armour, standards, torcs, chest pieces and belt straps, refitted from the EB body to the user's base body and moved out of its skin by fit.py.
+A quiver loses the mod's arrows and gets four flat strips instead (rearm); they are marked 'second' (the faction's second colour)."""
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *;from comp import comps;from paint import shown,cut,tables;from shape import same
 import json,re,pickle
@@ -42,6 +43,22 @@ def get(i,j,q=None):
     o=MOD[i].meshes[j];k=MOD[i].w[7][1]/.659;P=np.array(o.p)[:,[0,2,1]]/k;cs=sorted(comps(o),key=len,reverse=True)
     if q is not None: cs=[cs[x] for x in q if x<len(cs)]
     return P,np.array([t for c in cs for t in c]),np.array(o.uv),o
+ARROWS,ARROW_W,ARROW_OUT=4,.022,.3     # arrows per quiver; each a flat strip this wide (m), from low in the case to this share of the case's length above its mouth
+def rearm(P,F,uv):
+    """The case is the quiver's largest piece; its own arrows are the other pieces that lie (four fifths of them) within one and a half times
+    the case's width of its middle line. They go; four strips stand in the case, turned 45 degrees from each other, so one always shows."""
+    cs=[np.array(c) for c in comps(type('o',(),dict(p=[tuple(x) for x in P],f=[tuple(x) for x in F])))]
+    area=lambda c:np.linalg.norm(np.cross(P[c][:,1]-P[c][:,0],P[c][:,2]-P[c][:,0]),axis=1).sum()
+    case=max(cs,key=area);v=P[np.unique(case)];m=v.mean(0);a=np.linalg.svd(v-m)[2][0];a=a*np.sign(a[2] or 1)          # mouth up
+    off=lambda q:np.linalg.norm((q-m)-np.outer((q-m)@a,a),axis=1);r=off(v).max()
+    F=np.concatenate([c for c in cs if c is case or np.mean(off(P[np.unique(c)])<1.5*r)<.8])
+    e1=np.cross(a,[1.,0,0] if abs(a[0])<.9 else [0,1.,0]);e1/=np.linalg.norm(e1);e2=np.cross(a,e1);t=v@a-m@a;lo,hi=t.min(),t.max();L=hi-lo
+    NP,NF=[P],[F];n=len(P)
+    for k in range(ARROWS):
+        th=k*np.pi/ARROWS;w=np.cos(th)*e1+np.sin(th)*e2;c=m+(np.cos(th+np.pi/2)*e1+np.sin(th+np.pi/2)*e2)*r*.35*(-1)**k
+        q=[c+a*(lo+.15*L)-w*ARROW_W/2,c+a*(lo+.15*L)+w*ARROW_W/2,c+a*(hi+ARROW_OUT*L)+w*ARROW_W/2,c+a*(hi+ARROW_OUT*L)-w*ARROW_W/2]
+        NP.append(np.array(q));NF.append(np.array([[n,n+1,n+2],[n,n+2,n+3]]));n+=4
+    NF=np.concatenate(NF);return np.concatenate(NP),NF,np.concatenate([uv,np.zeros((4*ARROWS,2))]),np.arange(len(NF))>=len(F)
 def byname(i,rx): return [j for j,o in enumerate(MOD[i].meshes) if re.search(rx,o.name,re.I)]
 WORN=collections.defaultdict(list)
 def w(cat,coll,bone,i,j,q=None,mode='warp'):
@@ -74,7 +91,10 @@ for cat,L in WORN.items():
         P,F,mode=t['P'],t['F'],t['mode'];v=np.unique(F)
         if mode=='stiff': Q=np.zeros_like(P);Q[v]=stiff(P[v],mid=t['bone']=='torso')
         else: Q=neck(P,F) if mode=='neck' else arm(P) if mode=='arm' else warp(P)
-        add(cat,t['coll'],t['bone'],Q,F,t['uv'],t['i'],t['src']);OUT[-1].update(mode=mode,units=t['units'],tex=t['tex'])
+        uv=t['uv'];second=None
+        if cat=='quiver': Q,F,uv,second=rearm(Q,F,uv)
+        add(cat,t['coll'],t['bone'],Q,F,uv,t['i'],t['src']);OUT[-1].update(mode=mode,units=t['units'],tex=t['tex'])
+        if second is not None: OUT[-1]['second']=second
 if __name__=='__main__':
     print(len(OUT),collections.Counter(o['cat'] for o in OUT))
     pickle.dump(OUT,open(os.environ['ACC_WORK']+'/out.pkl','wb'))

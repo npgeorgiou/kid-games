@@ -67,10 +67,10 @@ def long_ref(k):
 def grip(P,F,a,h0=None):
     """A point on the handle line: middle of the rear quarter."""
     t=P@a;q=P[t<=t.min()+.3*np.ptp(t)];return (q.max(0)+q.min(0))/2
-KEY={'swordS':'SWORD','swordC':'kopis','falx':'falx','axe':'axe','club':'club','two-hander':'CLUB','javelin':'JAVELIN','spear':'spear','pike':'SARISSA'}
-AXE={(1,0),(8,0),(13,2),(15,0),(48,1),(54,2),(60,1),(68,1),(73,1),(77,2),(91,0)};CLUB={(4,1),(102,1),(72,1),(62,3)};TWOH={(121,1)}
+KEY={'swordS':'SWORD','swordC':'kopis','axe':'axe','club':'club','two-hander':'CLUB','javelin':'JAVELIN','spear':'spear','pike':'SARISSA'}
+AXE={(1,0),(8,0),(13,2),(15,0),(48,1),(54,2),(60,1),(68,1),(73,1),(77,2),(91,0)};CLUB={(4,1),(102,1),(72,1),(62,3)}
 CURVED={(10,6),(81,1),(118,2),(123,1),(141,2),(44,0),(58,1),(51,2)};SKIP={(0,1),(0,2),(45,3)}
-SCALE={'SWORD':1.405,'kopis':1.405,'falx':1.2,'axe':1.299,'club':1.243,'CLUB':1.1,'JAVELIN':1.537}
+SCALE={'SWORD':1.4,'kopis':1.4,'axe':1.4,'club':1.4,'CLUB':1.2,'JAVELIN':1.537}                 # swords, axes and clubs 1.4, two-handers 1.2 (his numbers)
 SHORT=('swordS','swordC','axe','club','two-hander')
 def place_short(group):
     """One turn and one size per kind, around the hand: the mod's grip stays in the hand (standard rigid fit of an average direction)."""
@@ -118,7 +118,7 @@ for h in K:
     L=np.ptp(P[:,1]);faces=len(F);bone=b
     if nm!='primary weapon' or b=='Rhand': P,F,h['uv']=cut(P,F,h['uv'],pic);h.update(P=P,F=F)      # shields, and blades that are painted on plain cards: the painted outline
     if b=='Rhand':
-        shape='axe' if key in AXE else 'club' if key in CLUB else 'two-hander' if key in TWOH else 'swordC' if key in CURVED else 'swordS' if L<1.28 and key!=(76,0) else 'javelin' if faces<=26 and L<1.62 else 'pike' if P[:,1].max()>=2 else 'spear'
+        shape='axe' if key in AXE else 'club' if key in CLUB else 'swordC' if key in CURVED else 'swordS' if L<1.28 and key!=(76,0) else 'javelin' if faces<=26 and L<1.62 else 'pike' if P[:,1].max()>=2 else 'spear'
         long=shape in('javelin','spear','pike');t=types[0] if types else None
         kind='two-hander' if t=='two_hander' else {'javelinman':'javelin','spearman':'spear','pikeman':'pike'}.get(t,shape) if long else shape
         Q=P if kind in SHORT else place_long(h,kind);cat=kind[:5] if kind[:5]=='sword' else kind;k=KEY[kind]

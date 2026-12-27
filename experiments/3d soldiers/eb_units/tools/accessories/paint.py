@@ -15,6 +15,7 @@ OFFICER = {'ebofficer_roman_early_centurion': 'Early Roman Centurion', 'eboffice
            'ebofficer_roman_standard': 'Roman Standard Bearer', 'ebofficer_hellenic_standardbearer': 'Hellenic Standard Bearer', 'ebofficer_hellenic_officer': 'Hellenic Officer',
            'ebofficer_celtic_officer': 'Celtic Officer', 'ebofficer_celtic_standardbearer': 'Celtic Standard Bearer', 'ebofficer_germanic_standardbearer': 'Germanic Standard Bearer',
            'ebofficer_lusitanian_carthaginian_officer': 'Carthaginian and Lusitanian Officer', 'ebofficer_dracones': 'Draco Bearer', 'ebofficer_sweboz_general': 'Sweboz General'}
+LEFT_OUT = {'ebofficer_dracones'}                                                  # models he does not want anything from (the Draco Bearer)
 E = os.path.dirname(os.path.abspath(ACC_MODELS := os.environ['ACC_MODELS'])) + '/'
 cross = lambda a, b: a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]
 strip = lambda s: s.split(';')[0].rstrip()
@@ -35,7 +36,7 @@ def tables():
     out, spare = collections.defaultdict(list), collections.defaultdict(list)
     for b in re.split(r'(?m)^type\s+', '\n'.join(map(strip, open(E + 'descr_model_battle.txt', encoding='latin-1').read().split('\n'))))[1:]:
         t = b.split('\n')[0].strip().lower(); c = re.search(r'(?m)^model_flexi\w*\s+(\S.*?\.cas)', b, re.I)
-        if not c: continue
+        if not c or t in LEFT_OUT: continue
         for f, p in re.findall(r'(?m)^texture\s+(?:(\w+)\s*,\s*)?(.+)$', b):
             k = p.strip().lower().split('/')[-1]; q = disk.get(k + '.dds') or disk.get(k); f = f.lower()
             if not q: continue

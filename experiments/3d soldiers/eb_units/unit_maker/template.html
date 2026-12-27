@@ -79,6 +79,7 @@ body.shields #undo,body.shields #final{display:none!important}#board h2 button{f
 //           so ticking or unticking one object leaves the other soldiers as they are (rendezvous hashing).
 //        3. An object follows one bone: bone pose x inverse rest pose x its points. The body blends two bones per point.
 //        A shield's outer side is painted: the first faction colour, and on it the soldier's symbol in the second; its inner side in the first.
+//        Helmets and quivers are in the first faction colour, their plumes, crests and arrows in the second.
 //        The symbols are those ticked for the unit; with none ticked, all that the Symbols view keeps under its faction.
 // ---------------- SECTION: DATA -- bones, objects, clips
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), T = THREE;
@@ -114,6 +115,9 @@ function shape(o) {
   }
   o.geo = new T.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) o.geo.setAttribute(k, new T.BufferAttribute(v, 3));
   if (o.uv) o.geo.setAttribute('uv', new T.BufferAttribute(Float32Array.from(o.uv), 2));
+  if (o.second) {                                                                   // second: 1 where the faction's second colour goes
+    const second = new Float32Array(n); for (const t of o.second) second.fill(1, t * 3, t * 3 + 3); o.geo.setAttribute('second', new T.BufferAttribute(second, 1));
+  }
   if (o.face) {                                                                     // face: x, y from the middle in shield heights; 1 on the outer side, -1 on the inner side
     const face = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) if (o.face[i * 2] !== null) face.set([o.face[i * 2] / o.wide + .5, o.face[i * 2 + 1] + .5, 1], i * 3);
@@ -143,6 +147,17 @@ function shieldPaint(o, symbol, colours) {
     s.fragmentShader = 'uniform sampler2D facePicture; uniform vec3 fieldColour; varying vec3 vFace;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif (vFace.z > .99) diffuseColor.rgb = gl_FrontFacing ? texture2D(facePicture, vFace.xy).rgb : fieldColour; else if (vFace.z < -.99 && gl_FrontFacing) diffuseColor.rgb = fieldColour;');
   };
   painted.set(key, m); return m;
+}
+// Helmets and quivers in the faction's colours: the first on the piece, the second on its plumes, crests and arrows.
+function factionPaint(colours) {
+  const key = 'faction ' + colours.join(); if (painted.has(key)) return painted.get(key);
+  const m = paint.clone(); m.customProgramCacheKey = () => 'faction';
+  m.onBeforeCompile = s => {
+    s.uniforms.firstColour = {value: new T.Color(colours[0])}; s.uniforms.secondColour = {value: new T.Color(colours[1])};
+    s.vertexShader = 'attribute float second; varying float vSecond;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSecond = second;');
+    s.fragmentShader = 'uniform vec3 firstColour, secondColour; varying float vSecond;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(firstColour, secondColour, vSecond);');
+  };
+  m.picture = {dispose() {}}; painted.set(key, m); return m;
 }
 
 // ---------------- SECTION: UNITS -- the list, saved in the browser and in a file
@@ -215,7 +230,7 @@ function spares(s, u) {
     m.matrixAutoUpdate = false; m.frustumCulled = false; s.spare.push(m); s.g.add(m);
   }
 }
-function colour(m, u, s) { const o = objects.get(m.name); if (o.face) m.material = shieldPaint(o, objects.get(pick(u, s.i, 'symbol')), coloursOf(u)); }
+function colour(m, u, s) { const o = objects.get(m.name); if (o.face) m.material = shieldPaint(o, objects.get(pick(u, s.i, 'symbol')), coloursOf(u)); else if (o.second) m.material = factionPaint(coloursOf(u)); }
 const clipsFor = () => { const all = D.clips[unit().type], r = MOTIONS[motion]; return r ? all.filter(c => r.test(c.name)) : all.filter(c => c.name === motion); };
 // Mixed: every soldier plays all idles, taunts and celebrations in his own order, at his own pace, standing a moment now and then.
 function nextClip(s, first) {
@@ -294,7 +309,7 @@ const group = o => o.slot === 'weapon' ? 'weapon ' + o.types[0] : o.slot, larges
 for (const o of D.objects) if (['weapon', 'shield', 'helmet'].includes(o.slot) && o.kind !== 'standard') largest[group(o)] = Math.max(largest[group(o)] || 0, o.size = extent(o));
 function picture(o, canvas) {
   if (o.slot === 'symbol') { canvas.width = canvas.height = 200; const g = canvas.getContext('2d'), k = 188 / Math.max(HIGH, o.w), w = o.w * k, h = HIGH * k; g.beginPath(); g.roundRect(0, 0, 200, 200, 14); g.clip(); g.fillStyle = coloursOf(unit())[0]; g.fillRect(0, 0, 200, 200); g.translate(100 - w / 2, 100 - h / 2); g.scale(k, k); g.fillStyle = coloursOf(unit())[1]; g.fill(o.path, 'evenodd'); return; }
-  const m = new T.Mesh(shape(o), o.face ? shieldPaint(o, null, coloursOf(unit())) : paint), held = ['weapon', 'shield'].includes(o.slot), worn = !held && o.slot !== 'helmet';
+  const m = new T.Mesh(shape(o), o.face ? shieldPaint(o, null, coloursOf(unit())) : o.second ? factionPaint(coloursOf(unit())) : paint), held = ['weapon', 'shield'].includes(o.slot), worn = !held && o.slot !== 'helmet';
   holder.clear(); holder.rotation.set(0, 0, 0); holder.add(m); if (worn) holder.add(ghost);
   if (o.look) { const [a, u, n] = [0, 3, 6].map(i => new T.Vector3().fromArray(o.look, i)), turn = new T.Group(); turn.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a, u, n).transpose()); turn.add(m); holder.add(turn); }
   else if (held) holder.rotation.set(0, 0, -Math.PI / 4);           // long things corner to corner; shields face-on

@@ -2,9 +2,11 @@
 
 1. The whole head of a model is taken (skin, hair, helmet in one mesh) and unrolled around its axis.
 2. The mesh that carries the face is cut along the helmet's lower edge (helmet_edges.py); helmets, crests and guards that are parts of their own stay whole, hair and torcs go.
-3. See-through paint is cut away (cheek pieces, plumes). The helmet is scaled onto the user's head, 10% bigger than the mod's, and pushed out where his head would show through.
+3. See-through paint is cut away (cheek pieces, plumes). The helmet is scaled onto the user's head so that it stands off his head as much as his SMURF HELMET does
+   (the middle gap between skin and helmet), and pushed out where his head would show through. Its pieces that are nowhere the first thing
+   seen from his skin (crests, plumes, feathers, horns, knobs) are marked 'second' (the faction's second colour); the rest is the helmet itself.
 """
-import json, os, sys, pickle; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import collections, functools, json, os, sys, pickle; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, mapbox_earcut, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -75,6 +77,7 @@ def bare(P, F, near=.008):
     return np.array(out, bool)
 def helmet(i):
     P0, F0, U0 = head(i); units, q = shown(i, U0, F0); PP, FF, UU, n = [], [], [], 0
+    if not q: return None                                                         # no unit's paint shows it
     def take(P, F, U, card=False):
         nonlocal n
         if card and len(F): P, F, U = cut(P, F, U, q)                              # cheek pieces, plumes: painted shapes on plain cards
@@ -91,12 +94,32 @@ def helmet(i):
         elif v[:, 2].max() >= .68: take(P0, c, U0, not big)
     P, F, U = map(np.concatenate, (PP, FF, UU)); keep = [c for c in parts(P.round(3), F) if len(c) > 6 or P[np.unique(c), 2].max() > .68]    # no crumbs at the neck
     F = np.concatenate(keep); v = np.unique(F); mp = np.full(len(P), -1); mp[v] = np.arange(len(v)); return P[v], mp[F], U[v], units, q
-HEAD, SIZE, GAP = np.array([0, .057, 1.66]), 1.1, .012
-def on_head(P, F):
-    """Onto the user's head: bigger until most of it clears the skin, then only the spots that still touch move out."""
-    R = json.load(open(os.environ['ACC_WORK'] + '/ref.json'))['BASE BODY.001']; V = np.array(R['v']); T = np.array([(p[0], p[i], p[i + 1]) for p in R['polys'] for i in range(1, len(p) - 1)])
+HEAD, GAP = np.array([0, .057, 1.66]), .012
+ref = lambda: json.load(open(os.environ['ACC_WORK'] + '/ref.json')); mesh = lambda R: (np.array(R['v']), np.array([(p[0], p[i], p[i + 1]) for p in R['polys'] for i in range(1, len(p) - 1)]))
+@functools.lru_cache(None)
+def skin():
+    """Samples of the user's head skin: where, how far from the head's middle, and the way out."""
+    V, T = mesh(ref()['BASE BODY.001'])
     T = T[(V[T][:, :, 2] > 1.44).all(1)]; S = np.concatenate([np.einsum('ab,tbc->tac', [(a / 8, b / 8, (8 - a - b) / 8) for a in range(9) for b in range(9 - a)], V[T]).reshape(-1, 3)]); S = S[S[:, 2] > 1.5]
-    P = HEAD + (P * 1.46 + [0, .052, 1.663 - .735 * 1.46] - HEAD) * SIZE; r = np.linalg.norm(S - HEAD, axis=1); U = (S - HEAD) / r[:, None]
+    r = np.linalg.norm(S - HEAD, axis=1); return S, r, (S - HEAD) / r[:, None]
+def first(P, F):
+    """For every skin sample: the helmet's first layer out from it, as (distance, triangle), or (nan, None)."""
+    g = BVHTree.FromPolygons([Vector(p) for p in P], [tuple(map(int, f)) for f in F]); _, r, U = skin()
+    return [(h[3], h[2]) if (h := g.ray_cast(Vector(HEAD + u * d), Vector(u), .5))[0] is not None else (np.nan, None) for u, d in zip(U, r)]
+def decor(P, F):
+    """Per triangle: True on the pieces that are seldom the first thing out from the skin (a fifth as often as the piece seen most, or less;
+    crests, plumes, feathers, horns, knobs), unless they lie on a helmet piece (a second sheet of it)."""
+    seen = collections.Counter(t for _, t in first(P, F) if t is not None); cs = parts(P.round(4), F); idx = {tuple(map(int, f)): k for k, f in enumerate(F)}
+    tri = [[idx[tuple(map(int, f))] for f in c] for c in cs]; hits = [sum(seen[t] for t in ts) for ts in tri]
+    shape = lambda c: frozenset(map(tuple, P[np.unique(c)].round(3)))
+    mine = {shape(c) for c, h in zip(cs, hits) if h > max(hits) / 5}; out = np.ones(len(F), bool)
+    for c, ts in zip(cs, tri):
+        if shape(c) in mine: out[ts] = False
+    return out
+def on_head(P, F):
+    """Onto the user's head: as far off the skin as his SMURF HELMET, then only the spots that still touch move out."""
+    S, r, U = skin(); P = P * 1.46 + [0, .052, 1.663 - .735 * 1.46]
+    gap = lambda P, F: np.array([d for d, _ in first(P, F)])
     def short(P):
         """For every skin sample under the helmet: how far the helmet falls short of it, and the triangle there."""
         g = BVHTree.FromPolygons([Vector(p) for p in P], [tuple(map(int, f)) for f in F]); out = []
@@ -108,23 +131,29 @@ def on_head(P, F):
                 far, tri = at + h[3], h[2]; at = far + 1e-4
             out.append((d + GAP - far, tri, far) if tri is not None else (-1, None, 1))
         return out
-    s = [(d + f) / f for d, t, f in short(P) if t is not None]; P = HEAD + (P - HEAD) * np.clip(np.percentile(s, 80), 1, 1.18)
-    D = (P - HEAD) / np.linalg.norm(P - HEAD, axis=1, keepdims=True); near = np.exp(-(np.arccos(np.clip(D @ D.T, -1, 1)) / .3) ** 2)     # neighbours move along, so no seam opens
-    rest, out = P.copy(), np.zeros(len(P))
-    for _ in range(12):
-        move = np.zeros(len(P))
-        for (d, t, f) in short(P):
-            if d > 0:
-                for v in F[t]: move[v] = max(move[v], d * 1.05)
-        if not move.any(): break
-        out = np.minimum(out + (near * move).max(1), .06); P = rest + D * out[:, None]
-    return P
+    def push(P):
+        """Only the spots that still touch move out; neighbours move along, so no seam opens."""
+        D = (P - HEAD) / np.linalg.norm(P - HEAD, axis=1, keepdims=True); near = np.exp(-(np.arccos(np.clip(D @ D.T, -1, 1)) / .3) ** 2)
+        rest, out = P.copy(), np.zeros(len(P))
+        for _ in range(12):
+            move = np.zeros(len(P))
+            for (d, t, f) in short(P):
+                if d > 0:
+                    for v in F[t]: move[v] = max(move[v], d * 1.05)
+            if not move.any(): break
+            out = np.minimum(out + (near * move).max(1), .06); P = rest + D * out[:, None]
+        return P
+    want, k, P0 = np.nanmedian(gap(*mesh(ref()['SMURF HELMET']))), 1., P                # the size whose finished helmet stands off like his
+    for _ in range(4): P = push(HEAD + (P0 - HEAD) * k); k *= np.nanmedian((r + want) / (r + gap(P, F)))
+    return push(HEAD + (P0 - HEAD) * k)
 if __name__ == '__main__':
     from shape import same
     from scipy.spatial import cKDTree
     O = []; mine = sorted(set(HE.EDGE) | set(HE.PARTS))
     for i in mine:
-        P, F, U, units, q = helmet(i)
+        h = helmet(i)
+        if h is None: continue
+        P, F, U, units, q = h
         o = dict(cat='helmet', coll='helmets', bone='bone_head', P=P, F=F, uv=U, src=[i], units=units, tex=q)
         twin = next((x for x in O if same(x, o)), None)
         if twin: twin['units'] += [u for u in units if u not in twin['units']]; twin['src'].append(i)
@@ -134,5 +163,5 @@ if __name__ == '__main__':
         for o in O:
             if any(len(P := head(k)[0]) and abs(len(P) - len(P0)) <= 6 and cKDTree(P).query(P0)[0].max() < .02 for k in o['src'][:1]):
                 o['units'] += [u for u in units if u not in o['units']]; o['src'].append(i); break
-    for o in O: o.pop('_pts', None); o['P'] = on_head(o['P'], o['F'])
+    for o in O: o.pop('_pts', None); o['P'] = on_head(o['P'], o['F']); o['second'] = decor(o['P'], o['F'])
     pickle.dump(O, open(os.environ['ACC_WORK'] + '/heads.pkl', 'wb')); print('helmets', len(O), sum(len(o['units']) for o in O), 'units')
