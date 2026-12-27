@@ -4,7 +4,8 @@
 Usage: draw_symbols.py <output folder>     (needs shapely, numpy, pillow, pycairo)
 Every symbol sits in a box 2000 high. "whole" covers a shield (its box is the shield's face, its middle the shield's middle, u = half its
 height in drawing units: the shield's circle has radius 50), "sign" is a single sign for the middle (its box is its own).
-A piece's role says where the shield maker puts it (main, centre, border, decoration, quarter, half, whole, band, vband); see shield_parts.py.
+A piece's role says where the shield maker puts it (main, centre, border, decoration, whole, band, vband); stroke = its thinnest lines
+(about) as a share of its height; see shield_parts.py.
 """
 import json, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'accessories')]
@@ -65,11 +66,13 @@ def piece(h, row, n, note, g):
     rings, w, u = outlines(g, 'sign' if free else 'whole'); turns = shield_parts.radial(g.g) if free else 0
     out = dict(name=n, home=h, row=row, note=note, kind='sign' if free else 'whole', w=w, d=path(rings), role=role)
     if not free: out['u'] = round(u, 2)
-    if free: out.update(radial=turns, hollow=shield_parts.hollow(g.g),
-                        turns=bool(turns or q.get('turned') or role == 'decoration' and any(t in n.lower() for t in shield_parts.TURNING)))
-    for k in ('only', 'fixed', 'how', 'second'):
+    if free:
+        y0, y1 = g.g.bounds[1], g.g.bounds[3]
+        out.update(radial=turns, hollow=shield_parts.hollow(g.g), stroke=round(2 * g.g.area / g.g.length / (y1 - y0), 4),
+                   turns=bool(turns or q.get('turned') or role == 'decoration' and any(t in n.lower() for t in shield_parts.TURNING)))
+    for k in ('only', 'fixed', 'split', 'place', 'keep', 'extra'):
         if q.get(k): out[k] = q[k]
-    if q and not free: L = motifs.LAYOUTS.get(n.rsplit(', ', 1)[0]); out.update(family=L['family'] if L else 'round', inner=L['inner'] if L else 1)
+    if q: L = motifs.LAYOUTS.get(n.rsplit(', ', 1)[0]); out.update(family=L['family'] if L else 'round', aspect=round(L['aspect'], 3) if L else 1)
     return out
 new = [piece(h, row, n, note, g) for (h, row, n), (note, g) in motifs.M.items()]
 assert not {(t['home'], t['name']) for t in new} & {(h, t['name']) for t in made for h in t['homes']}, 'a new one has the name of a symbol in its home'

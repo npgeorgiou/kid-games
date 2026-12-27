@@ -1026,7 +1026,7 @@ TABLE = {
     ('lozenge (before)', 'Libyan pottery', lozenge),
   ]),
 }
-ROWS = ('theme', 'centre', 'border', 'decoration', 'quarter', 'half', 'whole', 'band')
+ROWS = ('theme', 'centre', 'border', 'decoration', 'whole', 'band')
 M = {}
 for home, rows in TABLE.items():
     for row in ROWS:
