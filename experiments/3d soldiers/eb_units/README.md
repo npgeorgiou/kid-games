@@ -117,5 +117,26 @@ Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out 
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
+Shield maker (Shields view, `shield_tags.txt`, `shield_parts.py`, the SHIELDS section of `unit_maker/template.html`); fix each one for every case, not only the named shield:
+- The boss may hide only a round piece or the round middle of a piece; anything else stays clear of it.
+- The Vergina star and every sun or star with a round middle: cut it together with its middle as one main.
+- Nothing round (round borders, rings, round decorations, round designs) on long or straight-sided shields.
+- Every figure in a full shield also becomes a main symbol by itself (the Epeiros crab, the two dogs; two lions, two sphinxes); a symmetrical pair of figures is also a layout (pair of mirrored symbols).
+- Bands are borders: cut every band of a full shield (thick bands, key bands, Hayasdan bars...) as a border, carried on through the boss by following its design (no gaps), and lay bands with borders. A band shield has only bands and at most a plain line border. Taken apart shows each band's lines.
+- Key bands and moons counts as an Epeiros full shield too.
+- Every non-red symbol under a faction or culture is a full shield: all of them are taken apart into pieces and used as layouts, none skipped.
+- Delete quarters with antlers.
+- Recut: chain of rings (a chain of rings), two birds and a star and eagles and rosette (their half-cut stars become decorations), horses and bars (a cross of bands with two quarters of mirrored horses), two lions, two sphinxes.
+- One colour per piece in Taken apart (no piece both blue and black).
+- The bars layout: no side borders.
+- Carthage half suns: its two solid lines and the dotted line become a new border; any border can be laid along the half-circle route; the half circles never touch the border.
+- Rome: oak band and wreath are main symbols, not borders.
+- Split fields across the whole shield are found as such (two triangles, diamonds, the hourglass shield).
+- Chequer designs (chequer and wheels and the like) are quarters for long and square shields too; whole designs are fitted to the shield's own outline.
+- Symbols by themselves on a plain shield too, for every faction and culture.
+- Move all Carthaginian culture symbols to the faction Carthage.
+- A symbol dragged into or out of a faction's non-red symbols in the Symbols view changes that faction's layouts and pieces at once.
+- In the Symbols view, borders cut from the full shields get a green frame.
+- Taken apart stays open until its button is pressed again; tapping one of its full shields makes Remake use only that shield's layout.
 - Dynamic shields in the game, made the way the unit maker's Shields view makes them.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.
