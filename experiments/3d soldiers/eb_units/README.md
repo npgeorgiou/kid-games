@@ -28,7 +28,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - Renaming a symbol: also add its old name to `unit_maker/renamed.json`.
 - A symbol belongs to a faction if a unit of the faction's own culture carries it, otherwise to that unit's culture. Where the user has moved or deleted symbols, his saved `units.json` ("moved") says so: write it into `symbols.txt` when he sends it.
 - `tools/symbols/motifs.py` holds the researched ones: for every faction and culture 5 main symbols, 5 borders (rings for the shield's edge) and 5 small decorations, each with where it is attested; `draw_symbols.py` writes them to `motifs.json`.
-- `tools/symbols/shield_parts.py` takes every full shield apart into its border, main symbol and decorations and where each copy lies; `motifs.py` adds those pieces to the researched rows of the shield's home ("<shield>, main" and so on, rows written once by a script; a piece nearly the same as one the home has is left out). `tools/symbols/shield_examples.py` writes `../shield_examples.html`: each example shield copies the layout of one full shield of its home (or culture) and fills it with the home's pieces, on its units' shield shapes; levels 1-3 by how elaborate they are; its docstring has the rules.
+- `tools/symbols/shield_tags.txt` says how each full shield (and a few signs and researched pieces) is taken apart: its border, centre, main symbol, decorations, quarters (set four times), halves (set twice), whole patterns and bands, each by its region, and which borders are fixed to their own shape; `shield_parts.py` cuts them by these tags from the shield's own vectors and keeps each full shield's layout (where each copy lies, turned or mirrored); `motifs.py` adds the pieces to the rows of the shield's home ("<shield>, main", "<shield>, quarter" and so on). To change how a full shield is taken apart: edit its tag line, run `draw_symbols.py`, `unit_maker/add_shields.py` and `unit_maker/build.py`, and look at it with Taken apart in the Shields view.
 - `tools/eb_symbols.py` rips the mod's own pictures (the originals to draw after) into a scratch folder.
 - Rules for the researched symbols:
   - Only finished vector images found online, used as found; none found means another attested symbol is searched (see WARNINGS). Factions keep their own borders; each culture has borders drawn after real pattern images of its own art.
@@ -42,12 +42,13 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 
 ## Unit maker
 `../unit_maker.html`: choose a type, a faction and the objects allowed in each slot; ten animated soldiers get them at random. Units are kept in the browser and saved to `units.json` with Save file.
-- After a change in the Blender file: `unit_maker/export_data.py units.blend`, then `unit_maker/build.py`. Units refer to objects by name; `renamed.json` leads the names of earlier files to today's; objects that are gone are dropped.
+- After a change in the Blender file: `unit_maker/export_data.py units.blend`, then `unit_maker/add_shields.py` (the pieces, the full shields' layouts and the shields seen face-on), then `unit_maker/build.py`. After a change of the symbols: `draw_symbols.py source/symbols`, then `add_shields.py` and `build.py`. Units refer to objects by name; `renamed.json` leads the names of earlier files to today's; objects that are gone are dropped.
 - Slots: bows are weapons; Shield also holds the standards, last. Weapons and shields stand under the soldier type they are for, the unit's own type first.
 - Shields are painted by the page: the outer side in the faction's first colour, the soldier's symbol in the second. With no symbol ticked, the soldiers carry all symbols of their faction. The two colours belong to the faction (chosen beside its name, saved with the units; at first those of its banner in the mod); Swap colours turns them round for one unit. `export_data.py` finds each shield's outer side and which way is up.
 - Swordsmen, spearmen, axemen and javelinmen get both hands raised by 0.530 x body height - hip height (human hip height after Drillis and Contini, for the short legs) through two-bone IK; pikemen, two-handers and archers keep the mod's arms.
 - The page shows the materials of the Blender file (the body's fabric picture too) and Blender's own normals; do not give objects other colours, except the shields' paint.
-- The Symbols view shows the symbols per faction and culture, below three red-marked rows of the researched main symbols, borders and decorations (not draggable). The star on a tile marks the faction's own symbol, one per faction, saved with the units ("emblem").
+- The Symbols view shows the symbols per faction and culture, below red-marked rows of the researched and cut pieces by role: main symbols, centre pieces, borders, decorations, quarters, halves, whole patterns, bands (not draggable). The star on a tile marks the faction's own symbol, one per faction, saved with the units ("emblem").
+- The Shields view shows example shields per faction and culture, three rows for units of level 1, 2 and 3: each follows the layout of one full shield of its home drawn for that shape and is filled with the pieces the Symbols view keeps under the home; the rules are at the top of its section in `template.html`. Remake composes a faction's shields again; Taken apart shows its full shields with each piece in the colour of its role.
 - The Symbols view: drag one to another section or to the list on the left, × deletes it (it waits under Deleted), Undo takes the last step back. It is saved with the units.
 - Mixed (the standard animation) plays all idles, taunts and celebrations, each soldier in his own order and pace, blended.
 - `unit_maker/template.html` is the page, `unit_maker/unit_data.json` the bones, body, objects and clips (20 pictures a second).
@@ -83,7 +84,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `tools/make_unit_packs.py` -- builds the packs; usage in its header.
 - `tools/accessories/` -- cuts the weapons and armour out of the mod's models into the Blender file; `cas.py` reads a model, `comp.py` splits it into loose parts, `lib.py` lists the held things.
 - `source/foot_unit_models.zip` -- the mod's 147 foot-unit models.
-- `source/symbols/`, `tools/eb_symbols.py`, `tools/symbols/` -- the symbols (`motifs.json`: the researched ones), the script that rips the mod's pictures and the one that draws them.
+- `source/symbols/`, `tools/eb_symbols.py`, `tools/symbols/` -- the symbols (`motifs.json`: the researched and cut pieces, `layouts.json`: the layouts of the full shields), the script that rips the mod's pictures and the one that draws them.
 - `output/units animations to import.zip` -- the finished packs (8 unit folders, 624 task files, 8 unit lists, `all_units_list.txt`, `_MODEL.cas`, `_SKELETON`), paths set for `c:/users/w34088/desktop/units animations to import`.
 - `blender/unit_original.blend` -- the user's first rig and mesh. `blender/unit_nolift.blend` -- the same with leg weights fixed and the pelvis lift removed. `blender/units.blend` -- an older copy of the user's file, before the animations of all 8 types were added. The current one (97 MB) is on his PC; ask him to attach it. It holds BASE BODY.001 (298 triangles), one 16-bone Armature with an NLA track per unit type, weapons, shields and armour in one collection per unit type, each object parented to its bone, a second "base armature", and 3072 unused actions.
 - `blender/reweight_legs.py` -- sets the leg weights of BASE BODY.001 from the knee and ankle pivots (blend only across each joint). `blender/remove_pelvis_lift.py` -- the pelvis fix as a script. `blender/import_animations.py` -- the NLA import script; set `ANIM_FOLDER` first.
@@ -101,18 +102,18 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - Other clips (horse, elephant, siege, testudo, ladders, naval): remove the slot from `SKIPPED_SLOTS` or add a skeleton type; their files are in the zip, nothing was deleted.
 
 ## Now
-Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out of the game. His saved symbols file is written into `symbols.txt` and `motifs.py` (his deletions gone, his moves done, his order kept). Found vectors are traced from the picture enlarged before the cut, so their edges are smooth. Every full shield is taken apart into border, main symbol and decorations, added to its home's researched rows; the example shields copy the layouts of the full shields.
+Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out of the game. His saved symbols file is written into `symbols.txt` and `motifs.py` (his deletions gone, his moves done, his order kept). Found vectors are traced from the picture enlarged before the cut, so their edges are smooth. Every full shield is taken apart by its tags (`shield_tags.txt`) into pieces by role, added to its home's rows; the unit maker's Shields view composes example shields after the full shields' layouts.
 
 ## Open
 - His example pictures (Gaeroas shield, coins of Pyrrhos, Sikyon, the Achaean League, an elephant coin, the Celtic bronze boar, the Artaxiad eagle, the owl of Athens) are in `tools/symbols/references/photos/`.
 - The mod's files the scripts need (`descr_model_battle.txt`, `export_descr_unit.txt`, models_unit with TEXTURES, loading_screen/symbols, banners, MODELS/TEXTURES) are packed on his Desktop as `claude temp/ebdata.tar.zst`; stage it and unpack with Python `zstandard`. His current Blender file is `Desktop/units_new2.blend`. Both folders are reachable through the desktop app once he grants access.
 - Which symbols stay with which faction: the user sorts them in the Symbols view; when he sends his `units.json`, write its "moved" list into `tools/symbols/symbols.txt`.
 - The user's review of the helmets, chest armours, pteryges and shields.
-- The user's review of the researched symbols, borders and decorations, and of the pieces cut from the full shields (some cut pieces are scraps of patterns: delete them in the Symbols view).
+- The user's review of the researched symbols, borders and decorations, and of the pieces cut from the full shields (some cut pieces are scraps of patterns: delete them in the Symbols view), and of how each full shield is taken apart (Taken apart in the Shields view; a wrong one is a line in `shield_tags.txt`).
 - Check step and shuffle clips (slots `step_*`, `shuffle_*`); their use in the game is unknown.
 - Draw-call merge, engine choice.
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
-- Dynamic shields in the game, made the way `shield_examples.py` makes them.
+- Dynamic shields in the game, made the way the unit maker's Shields view makes them.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.

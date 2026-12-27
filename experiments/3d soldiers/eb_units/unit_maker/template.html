@@ -52,10 +52,12 @@ body.library #stage,body.library #right,body.library .units{display:none!importa
 #homes{flex:1;display:flex;flex-direction:column;gap:4px}#homes h3{font-size:13px;font-weight:600;color:var(--soft);margin:12px 8px 2px}#homes h3:first-child{margin-top:0}
 #homes button{display:flex;align-items:center;gap:8px;text-align:left;flex:none;padding:6px 12px}#homes i{width:20px;height:20px;border-radius:50%;flex:none;border:5px solid var(--field);background:var(--mark2)}#homes span{margin-left:auto;color:var(--soft);font-size:13px}
 .nothing{justify-content:center;font-size:14px;color:var(--soft)}
+body.shields #undo,body.shields #final{display:none!important}#board h2 button{float:right;min-height:32px;padding:4px 14px;font-size:13px;margin-top:-6px}#board .about{color:var(--soft);font-size:13px;margin:16px 0 0}
+.shieldrow{display:flex;align-items:flex-end;gap:10px;margin:8px 0}.shieldrow b{width:92px;flex:none;font-size:13px;font-weight:600;color:var(--soft)}.shieldrow figure{margin:0;flex:1;min-width:0;text-align:center}.shieldrow svg{height:112px;max-width:100%;display:block;margin:auto}.shieldrow figcaption{font-size:12px;color:var(--soft)}.shieldrow.apart{flex-wrap:wrap}.shieldrow.apart figure{flex:0 0 120px}#board h2 button+button{margin-right:8px}
 #note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#2b2a26e6;color:#fff;padding:14px 22px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none}#note.show{opacity:1}
 </style></head><body>
 <div id="app">
- <aside id="left"><div class="row view"><button id="toUnits">Units</button><button id="toSymbols">Symbols</button></div><div id="units" class="scroll units"></div><div id="homes" class="scroll library"></div>
+ <aside id="left"><div class="row view"><button id="toUnits">Units</button><button id="toSymbols">Symbols</button><button id="toShields">Shields</button></div><div id="units" class="scroll units"></div><div id="homes" class="scroll library"></div>
   <button id="new" class="units" style="font-weight:600">New unit</button><button id="undo" class="library">Undo</button><button id="final" class="library">Save symbols file</button><div class="row units"><button id="copy" class="grow">Copy</button><button id="del" class="grow">Delete</button></div>
   <div class="row"><button id="save" class="grow">Save file</button><button id="open" class="grow">Open file</button></div><input id="file" type="file" accept=".json" hidden></aside>
  <main id="stage"><div id="clips" class="row"></div><button id="shuffle">Shuffle soldiers</button><div id="note"></div></main>
@@ -386,9 +388,10 @@ function move(o, from, to) {                                                    
   undo.push([o, o.homes]); o.homes = [...new Set(from ? o.homes.flatMap(h => h !== from ? [h] : to ? [to] : []) : [to])];
   keep(); drawLibrary(); dress();
 }
-function library(on) {
-  document.body.classList.toggle('library', on); $('toUnits').classList.toggle('on', !on); $('toSymbols').classList.toggle('on', on);
-  if (on) drawLibrary(); else { resize(); drawTiles(); }
+function show(mode) {                                                             // 'units', 'symbols' or 'shields'
+  document.body.classList.toggle('library', mode !== 'units'); document.body.classList.toggle('shields', mode === 'shields');
+  for (const [id, m] of [['toUnits', 'units'], ['toSymbols', 'symbols'], ['toShields', 'shields']]) $(id).classList.toggle('on', mode === m);
+  if (mode === 'symbols') drawLibrary(); else if (mode === 'shields') drawShields(); else { resize(); drawTiles(); }
 }
 function drawLibrary() {
   const y = $('board').scrollTop, z = $('homes').scrollTop, list = [], board = [];
@@ -403,7 +406,7 @@ function drawLibrary() {
   group('Factions', Object.keys(FACTIONS)); group('Other EB factions', Object.keys(OTHERS)); group('Cultures', CULTURES); group('Not used', ['']);
   $('homes').replaceChildren(...list); $('board').replaceChildren(...board); $('homes').scrollTop = z; $('board').scrollTop = y; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
 }
-const ROWS = [['theme', 'New: main symbols'], ['border', 'New: borders'], ['decoration', 'New: small decorations']];
+const ROWS = [['theme', 'New: main symbols'], ['centre', 'New: centre pieces'], ['border', 'New: borders'], ['decoration', 'New: small decorations'], ['quarter', 'New: quarters (set four times)'], ['half', 'New: halves (set twice)'], ['whole', 'New: whole patterns'], ['band', 'New: bands']];
 function newRows(h) {                                                             // the researched symbols, borders and decorations of a faction or culture, above its symbols, marked red
   return ROWS.flatMap(([row, title]) => { const L = D.motifs.filter(m => (h ? m.homes.includes(h) : !m.homes.length) && m.row === row); if (!L.length) return []; const g = el('div', 'signs'); g.append(...L.map(m => sign(m, h, true))); return [el('h4', 'new', title), g]; });
 }
@@ -448,9 +451,218 @@ addEventListener('pointercancel', e => { if (e.pointerId === drag?.id) drop(fals
 addEventListener('keydown', e => { if (e.key === 'Escape') drop(false); });
 $('board').addEventListener('touchmove', e => { if (drag?.ghost) e.preventDefault(); }, {passive: false});
 $('board').oncontextmenu = e => { if (drag) e.preventDefault(); };
-$('toUnits').onclick = () => library(false); $('toSymbols').onclick = () => library(true);
+$('toUnits').onclick = () => show('units'); $('toSymbols').onclick = () => show('symbols'); $('toShields').onclick = () => show('shields');
 $('undo').onclick = () => { const [o, homes] = undo.pop() || []; if (!o) return; o.homes = homes; keep(); drawLibrary(); dress(); };
 
+// ---------------- SECTION: SHIELDS -- example shields per faction and culture, composed after the layouts of its full shields
+// 1. Pieces: every researched or cut piece has a role (main, centre, border, decoration, quarter, half, whole, band, vband); the
+//    Symbols view says which faction or culture keeps it. A border is laid along the shield's own edge (a fixed one only on shields
+//    of its own shape); quarters, halves, whole patterns and bands are stretched to the shield and go only on shields of their shape.
+// 2. Layout: a full shield of the home (with fewer than four: also of its culture) drawn for the shield's shape gives the slots; each
+//    is filled with a piece of its role from the home (none there: from its culture; quarters and halves set the same way: mirrored,
+//    turned or two by two); no piece smaller than half the shield's width for a lone main symbol (a third for two, a quarter for
+//    more) or a fifth for a decoration (a sixth for several); copies keep the full shield's turns and
+//    mirrors; a radial sign with an empty middle gets a centre piece; a boss takes the centre's place, and only a radial sign may lie
+//    on it, stretched round it.
+// 3. Level: painted edge length / shield edge length, + .6 per kind of piece, + 1 for a split field; the thirds of all are levels 1-3.
+const LEAST = [[.5, .36, .28], [.2, .16, .16]];      // smallest main symbol and decoration, share of the shield's width: one, two, more copies
+const SHOWN = 8, TRIED = 24, METAL = '#9a9488', MIX = {1: {1: 1}, 2: {2: .6, 1: .4}, 3: {3: .6, 2: .3, 1: .1}};
+const ROLE_OF = {theme: 'main', border: 'border', decoration: 'decoration'};
+const layouts = new Map(D.layouts.map(L => [L.name, L]));
+const made = {}, remade = {};                                                       // made: each home's shields; remade: how often it was remade
+let levelCut = null;
+function random(seed) { let a = [...seed].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 2654435761), 7) >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const choose = (L, rnd) => L[Math.floor(rnd() * L.length)];
+function ringsOf(d) {                                                               // a path of draw_symbols.py: absolute first point, then steps
+  return d.split('M').filter(Boolean).map(s => { const [a, b] = s.replace('z', '').split('l'), p = a.match(/-?\d+/g).map(Number), q = (b && b.match(/-?\d+/g) || []).map(Number), r = [[p[0], p[1]]];
+    for (let i = 0; i < q.length; i += 2) r.push([r[r.length - 1][0] + q[i], r[r.length - 1][1] + q[i + 1]]); return r; });
+}
+// A piece's rings: a free one centred, 1 high (w its width); one that lies in the circle in its coordinates (radius 1).
+function geo(m) {
+  if (m.geo) return m.geo;
+  const R = ringsOf(m.d), free = m.kind === 'sign', k = free ? 1 / HIGH : m.u / 1000 / 50;
+  m.geo = R.map(r => r.map(([x, y]) => [(x - m.w / 2) * k, (y - HIGH / 2) * k])); m.pw = m.w / HIGH;
+  if (m.role === 'border') {                                                        // the outer edge at each angle (2 degree steps), for laying it along another edge
+    const out = new Float32Array(180); let lo = Infinity;
+    for (const r of m.geo) for (const [x, y] of r) { const a = Math.floor(((Math.atan2(y, x) / Math.PI / 2 + 1) % 1) * 180) % 180, d = Math.hypot(x, y); out[a] = Math.max(out[a], d); lo = Math.min(lo, d); }
+    const top = Math.max(...out); m.outer = out.map((v, i) => Math.max(v || top, out[(i + 1) % 180] || top, out[(i + 179) % 180] || top)); m.depth = Math.max(...m.outer) - lo;
+  }
+  if (m.role === 'band' || m.role === 'vband') { const ax = m.role === 'band' ? 1 : 0, v = m.geo.flat().map(p => p[ax]); m.span = [Math.min(...v), Math.max(...v)]; }
+  return m.geo;
+}
+const familyOk = (a, b) => a === b || a !== 'round' && b !== 'round';
+// ---------------- the shields of the unit maker, face-on
+function shapeOf(s) {                                                              // a shield's outline, size, shape and edge
+  const P = []; for (let i = 0; i < s.outline.length; i += 2) P.push([s.outline[i], s.outline[i + 1]]);
+  const W = Math.max(...P.map(p => p[0])), area = Math.abs(P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  const family = area > .9 * 2 * W * 100 ? 'rect' : W > 42.5 ? 'round' : 'long';
+  const edge = [];                                                                  // the edge at each angle of its oval (1 degree steps), and the way in
+  for (let i = 0; i < 360; i++) {
+    const a = i * Math.PI / 180, dx = W * Math.cos(a), dy = 50 * Math.sin(a); let best = Infinity;
+    P.forEach((p, j) => { const q = P[(j + 1) % P.length], ex = q[0] - p[0], ey = q[1] - p[1], den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) return;
+      const t = (p[0] * ey - p[1] * ex) / den, u = (p[0] * dy - p[1] * dx) / den; if (t > 0 && u >= 0 && u <= 1) best = Math.min(best, t); });
+    edge.push([dx * best, dy * best]);
+  }
+  const inward = edge.map((p, i) => { const a = edge[(i + 1) % 360], b = edge[(i + 359) % 360], tx = a[0] - b[0], ty = a[1] - b[1], l = Math.hypot(tx, ty) || 1, n = [-ty / l, tx / l]; return n[0] * p[0] + n[1] * p[1] > 0 ? [-n[0], -n[1]] : n; });
+  const length = P.reduce((a, p, i) => a + Math.hypot(P[(i + 1) % P.length][0] - p[0], P[(i + 1) % P.length][1] - p[1]), 0);
+  return {...s, P, W, family, edge, inward, length, wide: 2 * W / 100};
+}
+const shieldShapes = D.shields.map(shapeOf);
+function distinctShields(home) {                                                    // one shield per look: round, oval or long, with or without a boss
+  const seen = new Set();
+  return shieldShapes.filter(s => s.homes.includes(home)).sort((a, b) => b.W - a.W).filter(s => { const k = Math.round(s.wide * 5) + (s.boss ? 'b' : ''); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
+}
+// ---------------- the pieces and layouts a home may use
+function pool(home, role, test) {
+  const of = h => D.motifs.filter(m => m.homes.includes(h) && (m.role || ROLE_OF[m.row]) === role && test(m));
+  const L = of(home); return L.length || cultureOf(home) === home ? L : of(cultureOf(home));
+}
+function layoutsOf(home) {
+  const of = h => D.symbols.filter(o => o.kind === 'whole' && o.homes.includes(h) && layouts.has(o.label)).map(o => layouts.get(o.label));
+  const L = of(home); return L.length >= 4 || cultureOf(home) === home ? L : [...L, ...of(cultureOf(home))];
+}
+// ---------------- composing one shield
+function compose(home, sh, L, rnd, own) {                                          // own: the full shield's own pieces, to show it taken apart
+  const W = sh.W, H = 50, inks = [], used = [L.name], fam = sh.family;
+  const pieces = (role, test, label) => own ? D.motifs.filter(m => m.name === L.name + ', ' + label).slice(0, 1) : pool(home, role, test);
+  const free = (m, slots, size, k, role) => {                                   // a piece in its own shape at the full shield's copies
+    const g = geo(m); let bw = size[0] * W * k, bh = size[1] * H * k, pw = m.pw, ph = 1, up = false;
+    if (m.turns && bh > 1.4 * bw && pw > 1.4 * ph) { up = true; [pw, ph] = [ph, pw]; }
+    const least = LEAST[m.role === 'main' ? 0 : 1][Math.min(slots.length, 3) - 1] * 2 * Math.min(W, H) / Math.max(pw, ph);
+    const sc = Math.max(least, Math.min(bw / pw, bh / ph) * (.9 + .1 * rnd()));
+    for (const [cx, cy, rot, mir] of slots) {
+      let t = rot, flip = mir;
+      if (!m.turns) { if (t === 180) { flip = !flip; t = 0; } else if (t) return false; }      // a figure stays upright: a turn half round becomes a mirror
+      const c = Math.cos((t + (up ? 90 : 0)) * Math.PI / 180), s = Math.sin((t + (up ? 90 : 0)) * Math.PI / 180), X = cx * W * k, Y = cy * H * k;
+      let onBoss = sh.boss && Math.hypot(X - sh.boss[0], Y - sh.boss[1]) < sh.boss[2] + Math.max(bw, bh) / 2;
+      if (onBoss && !(Math.hypot(X - sh.boss[0], Y - sh.boss[1]) < .1 * H && m.radial)) return false;
+      const R = Math.max(pw, ph) * sc / 2;
+      inks.push({role, rings: g.map(r => r.map(([x, y]) => { x *= sc; y *= sc; if (flip) x = -x; let px = x * c - y * s, py = x * s + y * c;
+        if (onBoss) { const d = Math.hypot(px, py) || 1, nd = sh.boss[2] + d * (R - sh.boss[2]) / R; px *= nd / d; py *= nd / d; }
+        return [X + px, Y + py]; }))});
+    }
+    used.push(m.label || ''); return true;
+  };
+  const field = (m, k, map, role) => inks.push({role, rings: geo(m).map(r => r.map(([x, y]) => { const [a, b] = map(x, y); return [a * W * k, b * H * k]; }))});
+  let k = 1, kinds = 0;
+  const border = L.parts.find(p => p.role === 'border');
+  if (border) {
+    const P = pieces('border', m => !m.fixed || familyOk(m.family, fam), border.label); if (!P.length) return null;
+    const m = choose(P, rnd), top = (geo(m), Math.max(...m.outer)); kinds++; used.push(m.label);
+    if (m.fixed) field(m, 1, (x, y) => [x, y], 'border');
+    else {
+      const reach = (W + H) / 2;
+      inks.push({role: 'border', rings: m.geo.map(r => r.map(([x, y]) => { const a = ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360, i = Math.floor(a) % 360, f = a - Math.floor(a), j = (i + 1) % 360;
+        const e = (m.outer[Math.floor(a / 2) % 180] - Math.hypot(x, y)) / top * reach, px = sh.edge[i][0] * (1 - f) + sh.edge[j][0] * f, py = sh.edge[i][1] * (1 - f) + sh.edge[j][1] * f;
+        return [px + sh.inward[i][0] * e, py + sh.inward[i][1] * e]; }))});
+    }
+    k = Math.min(1.25, Math.max(.75, (1 - m.depth / top) / L.inner));
+  }
+  if (L.lines) field(L.lineGeo ||= {kind: 'whole', d: L.lines, u: L.u, w: L.lw}, k, (x, y) => [x, y], 'line');       // the rings the full shield's decorations stand on
+  let hollowMain = null, hasCentre = false;
+  for (const p of L.parts) {
+    if (p.role === 'border' || p.second) continue;
+    if (p.role === 'main' || p.role === 'decoration' || p.role === 'centre') {
+      if (p.role === 'centre') { hasCentre = true; if (sh.boss) continue; }
+      const P = pieces(p.role, m => (!p.turned || m.turns) && (!m.only || fam !== 'round'), p.label)
+        .concat(p.role === 'centre' && !own ? pool(home, 'decoration', m => m.radial) : []);
+      if (!P.length) return null;
+      const m = choose(P, rnd); if (!free(m, p.slots, p.size, k, p.role)) return null; kinds++;
+      if (p.role === 'main' && m.hollow && p.slots.length === 1) hollowMain = p;
+    } else if (p.role === 'quarter') {
+      const P = pieces('quarter', m => familyOk(m.family, fam) && m.how === p.how, p.label); if (!P.length) return null;
+      const a = choose(P, rnd); used.push(a.label); kinds++;
+      if (p.how === 'turn2') {
+        const b = own ? pieces('quarter', null, L.parts.find(q => q.second).label)[0] : choose(P, rnd); if (!b) return null; used.push(b.label);
+        field(a, k, (x, y) => [x, y], 'quarter'); field(a, k, (x, y) => [-x, -y], 'quarter'); field(b, k, (x, y) => [-x, y], 'quarter'); field(b, k, (x, y) => [x, -y], 'quarter');
+      } else if (p.how === 'turn') for (const f of [(x, y) => [x, y], (x, y) => [y, -x], (x, y) => [-x, -y], (x, y) => [-y, x]]) field(a, k, f, 'quarter');
+      else for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) field(a, k, (x, y) => [sx * x, sy * y], 'quarter');
+    } else if (p.role === 'half') {
+      const P = pieces('half', m => familyOk(m.family, fam) && m.how === p.how, p.label); if (!P.length) return null;
+      const a = choose(P, rnd); used.push(a.label); kinds++;
+      field(a, k, (x, y) => [x, y], 'half'); field(a, k, p.how === 'turn' ? (x, y) => [-x, -y] : (x, y) => [-x, y], 'half');
+    } else if (p.role === 'whole') {
+      const P = pieces('whole', m => familyOk(m.family, fam), p.label); if (!P.length) return null;
+      const a = choose(P, rnd); used.push(a.label); kinds++; field(a, k / a.inner * L.inner, (x, y) => [x, y], 'whole');
+    } else if (p.role === 'band' || p.role === 'vband') {
+      const P = pieces(p.role, m => familyOk(m.family, fam), p.label); if (!P.length) return null;
+      const a = choose(P, rnd); geo(a); used.push(a.label); kinds++; const [lo, hi] = a.span, ax = p.role === 'band';
+      for (const [s0, s1, mir] of p.slots) field(a, k, (x, y) => { const v = ax ? y : x, f = (v - lo) / (hi - lo || 1), w = mir ? s1 - f * (s1 - s0) : s0 + f * (s1 - s0); return ax ? [x, w] : [w, y]; }, p.role);
+    }
+  }
+  if (hollowMain && !hasCentre && !sh.boss && !own) {                                        // rays round nothing get a centre piece
+    const P = pool(home, 'centre', () => true).concat(pool(home, 'decoration', m => m.radial));
+    if (P.length) { const s = hollowMain.slots[0], z = Math.min(...hollowMain.size) * .3; if (free(choose(P, rnd), [[s[0], s[1], 0, 0]], [z, z * W / H], k, 'centre')) kinds++; }
+  }
+  if (!inks.length) return null;
+  let edges = 0; for (const r of inks.flatMap(i => i.rings)) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; edges += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  return {sh, inks, split: L.split, used, score: edges / sh.length + .6 * kinds + (L.split ? 1 : 0)};
+}
+// ---------------- drawing them, and the view: three rows per home, one per unit level
+const SECOND = {halves: (x0, y0, x1, y1) => `M0 ${y0}H${x1}V${y1}H0z`, upper: (x0, y0, x1) => `M${x0} ${y0}H${x1}V0H${x0}z`, lower: (x0, y0, x1, y1) => `M${x0} 0H${x1}V${y1}H${x0}z`,
+                quarters: (x0, y0, x1, y1) => `M0 ${y0}H${x1}V0H0zM${x0} 0H0V${y1}H${x0}z`};
+const pathOf = rings => rings.map(r => 'M' + r.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') + 'z').join('');
+let svgId = 0;
+const ROLE_INK = {border: '#c8321e', centre: '#2e8b3a', decoration: '#2d4fd0', quarter: '#9a5a12', half: '#8a2c9a', whole: '#16807d', band: '#e08a12', vband: '#e08a12', line: '#8f8a80'};
+function shieldSvg(c, [a, b], byRole) {                                             // byRole: each piece in the colour of its role
+  const x0 = -c.sh.W - 2, out = 'M' + c.sh.P.map(p => p.join(' ')).join('L') + 'z', id = 'sh' + svgId++, two = c.split && SECOND[c.split](x0, -52, -x0, 52), inks = c.inks.map(i => [pathOf(i.rings), byRole && ROLE_INK[i.role] || b]);
+  let s = `<svg viewBox="${x0} -52 ${-2 * x0} 104"><defs><clipPath id="${id}"><path d="${out}"/></clipPath>${two ? `<clipPath id="${id}b"><path d="${two}"/></clipPath>` : ''}</defs><g clip-path="url(#${id})"><path d="${out}" fill="${a}"/>`;
+  if (two) s += `<path d="${two}" fill="${b}"/>`;
+  s += inks.map(([d, f]) => `<path d="${d}" fill="${f}" fill-rule="evenodd"/>`).join('');
+  if (two) s += `<g clip-path="url(#${id}b)">` + inks.map(([d]) => `<path d="${d}" fill="${a}" fill-rule="evenodd"/>`).join('') + '</g>';
+  if (c.sh.boss) { const [x, y, r] = c.sh.boss; s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${METAL}" stroke="#3a352c" stroke-width=".8"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .3}" fill="#d8d2c4"/>`; }
+  return s + `</g><path d="${out}" fill="none" stroke="#2b2620" stroke-width="1.2"/></svg>`;
+}
+function makeHome(home) {                                                           // all the shields a home's layouts give on its units' shields
+  const rnd = random(home + '#' + (remade[home] || 0)), out = [], all = layoutsOf(home);
+  for (const sh of distinctShields(home)) {
+    const fit = all.filter(L => familyOk(L.family, sh.family)), gap = L => Math.abs(Math.log(L.aspect / sh.wide));
+    if (!fit.length) continue;
+    const sorted = fit.sort((a, b) => gap(a) - gap(b)), near = sorted.filter(L => gap(L) < Math.log(1.25)), use = near.length >= 3 ? near : sorted.slice(0, Math.max(3, near.length));
+    for (let i = 0; i < TRIED; i++) { const c = compose(home, sh, choose(use, rnd), rnd); if (c) out.push(c); }
+  }
+  return out;
+}
+function exampleShape(L) {                                                          // a plain outline for a full shield: its oval, or a rectangle with round corners
+  const W = 50 * L.aspect, n = L.family === 'rect' ? .25 : 1, outline = [];
+  for (let i = 0; i < 120; i++) { const a = i / 120 * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); outline.push(W * Math.sign(c) * Math.abs(c) ** n, 50 * Math.sign(s) * Math.abs(s) ** n); }
+  return shapeOf({name: L.name, homes: [], outline, boss: null});
+}
+function takenApart(h) {                                                            // the home's own full shields, each piece in the colour of its role
+  const row = el('div', 'shieldrow apart'), own = D.symbols.filter(o => o.kind === 'whole' && o.homes.includes(h) && layouts.has(o.label)).map(o => layouts.get(o.label));
+  row.append(el('b', '', 'Its full shields taken apart'));
+  for (const L of own) { const c = compose(h, exampleShape(L), L, () => .5, true), f = el('figure'); f.title = L.parts.map(p => p.label).join(', '); f.innerHTML = c ? shieldSvg(c, ['#fbf8f1', '#2b2a26'], true) : ''; f.append(el('figcaption', '', L.name)); row.append(f); }
+  const key = el('p', 'about'); key.innerHTML = Object.entries({border: 'border', main: 'main symbol', centre: 'centre piece', decoration: 'decoration', quarter: 'quarter', half: 'half', whole: 'whole pattern', band: 'band', line: 'line of the layout'}).map(([r, t]) => `<span style="color:${ROLE_INK[r] || '#2b2a26'}">■</span> ${t}`).join(' &nbsp; ');
+  return [key, row];
+}
+const homesShown = () => [...Object.keys(FACTIONS), ...Object.keys(OTHERS), ...CULTURES];
+function shieldSection(h) {
+  const C = made[h], part = el('section', 'home'), head = el('h2', '', big(h)), again = button('Remake', false, () => { remade[h] = (remade[h] || 0) + 1; made[h] = makeHome(h); part.replaceWith(shieldSection(h)); }), rnd = random(h + '@' + (remade[h] || 0)), c0 = colours[h] || BANNERS[h] || BANNERS[''];
+  const apart = button('Taken apart', false, () => { const on = apart.classList.toggle('on'); part.querySelectorAll('.apart-on').forEach(e => e.remove()); if (on) part.append(...takenApart(h).map(e => (e.classList.add('apart-on'), e))); });
+  part.dataset.home = h; head.append(again, apart); part.append(head);
+  if (!C.length) { part.append(el('p', 'nothing', 'No full shield of its own or of its culture fits its units\' shields.')); return part; }
+  for (const c of C) c.level = 1 + (c.score > levelCut[0]) + (c.score > levelCut[1]);
+  for (const lvl of [1, 2, 3]) {
+    const row = el('div', 'shieldrow'), taken = new Set(); row.append(el('b', '', `Level ${lvl} unit`));
+    for (let i = 0; i < SHOWN; i++) {
+      const r = rnd(); let want = 1, acc = 0; for (const [l, p] of Object.entries(MIX[lvl])) { acc += p; if (r < acc) { want = +l; break; } }
+      const free = C.filter(c => !taken.has(c)), from = free.length ? free : C, P = from.filter(c => c.level === want), Q = P.length ? P : from.filter(c => Math.abs(c.level - want) === 1), c = choose(Q.length ? Q : from, rnd);
+      taken.add(c); const f = el('figure'); f.title = c.used.join(' + '); f.innerHTML = shieldSvg(c, c0); f.append(el('figcaption', '', `L${c.level} · ${c.score.toFixed(1)}`)); row.append(f);
+    }
+    part.append(row);
+  }
+  return part;
+}
+function drawShields() {
+  for (const h of homesShown()) made[h] = makeHome(h);
+  const all = Object.values(made).flat().map(c => c.score).sort((a, b) => a - b); levelCut = [all[Math.floor(all.length / 3)], all[Math.floor(2 * all.length / 3)]];
+  const list = [], board = [];
+  for (const [title, homes] of [['Factions', Object.keys(FACTIONS)], ['Other EB factions', Object.keys(OTHERS)], ['Cultures', CULTURES]]) {
+    list.push(el('h3', '', title));
+    for (const h of homes) { const part = shieldSection(h), row = button(big(h), false, () => $('board').querySelector(`[data-home="${h}"]`).scrollIntoView()), c = colours[h] || BANNERS[h] || BANNERS['']; row.style.setProperty('--field', c[0]); row.style.setProperty('--mark2', c[1]); row.prepend(el('i')); list.push(row); board.push(part); }
+  }
+  $('homes').replaceChildren(...list); $('board').replaceChildren(el('p', 'about', 'Each shield follows the layout of one full shield of its faction (with fewer than four, also of its culture), drawn for its shape, filled with the pieces the Symbols view keeps under it. Hold a finger or the mouse on a shield to see which full shield and pieces. L = level; the number = how elaborate it is (painted edges / shield edge, + .6 per kind of piece, + 1 for a split field).'), ...board);
+}
 // ---------------- SECTION: START -- the panels' controls and the first drawing
 $('faction').append(new Option('No faction yet', ''), ...Object.keys(FACTIONS).map(f => new Option(f, f)));
 $('faction').onchange = e => { unit().faction = e.target.value; culture = 'own'; keep(); drawColours(); drawUnits(); drawTiles(); dress(); };
@@ -485,6 +697,6 @@ $('file').onchange = async e => { try { const f = JSON.parse(await e.target.file
   turns = await unpack(D.turns, Int16Array); moves = await unpack(D.moves, Float32Array);
   try { const f = JSON.parse(localStorage.getItem(KEY)) || []; units = clean(f.units || f); colours = cleanColours(f.colours); emblem = cleanEmblem(f.emblem); place(f.moved); } catch (e) { units = []; }
   if (!units.length) units.push(blank());
-  library(false); showUnit(); requestAnimationFrame(frame);
+  show('units'); showUnit(); requestAnimationFrame(frame);
 })();
 </script></body></html>

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Writes the hand-drawn symbols (drawings.py) as SVG files, two overview pictures and symbols.json for the unit maker, and the researched symbols, borders and decorations (motifs.py) as motifs.json.
+"""Writes the hand-drawn symbols (drawings.py) as SVG files, two overview pictures and symbols.json for the unit maker, the researched symbols, borders and decorations and the pieces cut from the full shields (motifs.py) as motifs.json, and the layouts of the full shields (shield_parts.py) as layouts.json for the shield maker.
 
 Usage: draw_symbols.py <output folder>     (needs shapely, numpy, pillow, pycairo)
-Every symbol sits in a box 2000 high. "whole" covers a shield (its box is the shield's face), "sign" is a single sign for the middle (its box is its own).
+Every symbol sits in a box 2000 high. "whole" covers a shield (its box is the shield's face, its middle the shield's middle, u = half its
+height in drawing units: the shield's circle has radius 50), "sign" is a single sign for the middle (its box is its own).
+A piece's role says where the shield maker puts it (main, centre, border, decoration, quarter, half, whole, band, vband); see shield_parts.py.
 """
 import json, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'accessories')]
 import cairo, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from units import CULTURES, FACTION
-import drawings, motifs
+import drawings, motifs, shield_parts
 OUT, HIGH, ORDER = sys.argv[1], 2000, [*FACTION, *CULTURES]
 
 def outlines(shape, kind):
@@ -24,7 +26,7 @@ def outlines(shape, kind):
         for r in (p.exterior, *p.interiors):
             q = np.round((np.array(r.simplify(.045).coords)[:-1] - box[:2]) * k).astype(int); q = q[np.any(q != np.roll(q, 1, 0), axis=1)]
             if len(q) > 2: rings.append(q)
-    return rings, round(box[2] * k)
+    return rings, round(box[2] * k), box[3] / 2
 def path(rings):
     num = lambda v: ''.join(('' if i == 0 or n < 0 else ' ') + str(n) for i, n in enumerate(v))
     return ''.join(f'M{num(r[0])}l{num(np.diff(r, axis=0).ravel())}z' for r in rings)
@@ -48,7 +50,7 @@ made = []
 for line in open(os.path.join(HERE, 'symbols.txt'), encoding='utf-8'):
     if line[0] == '#' or not line.strip(): continue
     name, homes, kind, *units = (x.strip() for x in line.split('|')); homes = homes.split(', '); assert all(h in ORDER for h in homes), line
-    rings, w = outlines(drawings.d[name], kind); made.append(dict(name=name, homes=homes, units=units[0].split(', ') if units else [], kind=kind, w=w, rings=rings))
+    rings, w, _ = outlines(drawings.d[name], kind); made.append(dict(name=name, homes=homes, units=units[0].split(', ') if units else [], kind=kind, w=w, rings=rings))
 missing = set(drawings.d) ^ {t['name'] for t in made}; assert not missing, missing
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 for t in made:
@@ -56,7 +58,24 @@ for t in made:
         os.makedirs(f'{OUT}/{h}', exist_ok=True); open(f"{OUT}/{h}/{t['name'].replace(':', ' -')}.svg", 'w').write(f"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {t['w']} {HIGH}\"><path fill-rule=\"evenodd\" d=\"{path(t['rings'])}\"/></svg>\n")
 json.dump([{**{k: v for k, v in t.items() if k != 'rings'}, 'd': path(t['rings'])} for t in made], open(f'{OUT}/symbols.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 overview(made, FACTION, 'symbols of the factions'); overview(made, CULTURES, 'symbols of the cultures')
-new = [dict(name=n, home=h, row=row, note=note, kind='whole' if row == 'border' else 'sign', w=(o := outlines(g, 'whole' if row == 'border' else 'sign'))[1], d=path(o[0])) for (h, row, n), (note, g) in motifs.M.items()]
+ROLE = {'theme': 'main', 'border': 'border', 'decoration': 'decoration'}
+def piece(h, row, n, note, g):
+    """A researched piece or a cut one, with what the shield maker needs to know of it."""
+    q = motifs.CUT.get((h, row, n), {}); role = q.get('role', ROLE.get(row)); free = role in shield_parts.FREE
+    rings, w, u = outlines(g, 'sign' if free else 'whole'); turns = shield_parts.radial(g.g) if free else 0
+    out = dict(name=n, home=h, row=row, note=note, kind='sign' if free else 'whole', w=w, d=path(rings), role=role)
+    if not free: out['u'] = round(u, 2)
+    if free: out.update(radial=turns, hollow=shield_parts.hollow(g.g),
+                        turns=bool(turns or q.get('turned') or role == 'decoration' and any(t in n.lower() for t in shield_parts.TURNING)))
+    for k in ('only', 'fixed', 'how', 'second'):
+        if q.get(k): out[k] = q[k]
+    if q and not free: L = motifs.LAYOUTS.get(n.rsplit(', ', 1)[0]); out.update(family=L['family'] if L else 'round', inner=L['inner'] if L else 1)
+    return out
+new = [piece(h, row, n, note, g) for (h, row, n), (note, g) in motifs.M.items()]
 assert not {(t['home'], t['name']) for t in new} & {(h, t['name']) for t in made for h in t['homes']}, 'a new one has the name of a symbol in its home'
 json.dump(new, open(f'{OUT}/motifs.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+layouts = [dict(name=n, family=L['family'], aspect=round(L['aspect'], 3), split=L['split'], inner=L['inner'],
+                **(dict(zip(('lines', 'lw', 'u'), (lambda o: (path(o[0]), o[1], round(o[2], 2)))(outlines(motifs.G(L['lines']), 'whole')))) if L['lines'] is not None else {}),
+                parts=[{k: v for k, v in q.items() if k != 'g'} for q in L['parts']]) for n, L in motifs.LAYOUTS.items()]
+json.dump(layouts, open(f'{OUT}/layouts.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(made), 'symbols', len(new), 'new ones', round(os.path.getsize(f'{OUT}/symbols.json') / 1e6, 2), 'MB')
