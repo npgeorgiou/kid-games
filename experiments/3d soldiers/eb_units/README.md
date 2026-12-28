@@ -108,7 +108,7 @@ Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out 
 
 ## Open
 - Put the rebuilt Blender file on his Desktop (needs write access), or rebuild it with steps 1-6 and the fabric bake as in Now.
-- Thrakioi Peltastai's rhomphaia: the mod swings it one-handed, so it is a sword, sized like swords, bigger than the two-handers; his pick pending (one size for all hand weapons, or under Two-hander).
+- Rebuilding in the cloud: stage `Desktop/claude temp/ebdata.tar.zst`, `units.blend`, `units_new2.blend` from his PC (read-only Desktop grant), `pip install bpy`; ACC_MODELS = the 147 models of `source/foot_unit_models.zip` plus the SPARE ones and a real TEXTURES copy; ACC_BLEND = his `units.blend`, ACC_PREV = `units_new2.blend`; then steps 1-6, `blender/bake_fabric.py`, export_data, add_shields, build.
 - His example pictures (Gaeroas shield, coins of Pyrrhos, Sikyon, the Achaean League, an elephant coin, the Celtic bronze boar, the Artaxiad eagle, the owl of Athens) are in `tools/symbols/references/photos/`.
 - The mod's files the scripts need (`descr_model_battle.txt`, `export_descr_unit.txt`, models_unit with TEXTURES, loading_screen/symbols, banners, MODELS/TEXTURES) are packed on his Desktop as `claude temp/ebdata.tar.zst`; stage it and unpack with Python `zstandard`. His current Blender file is `Desktop/units_new2.blend`. Both folders are reachable through the desktop app once he grants access.
 - Which symbols stay with which faction: the user sorts them in the Symbols view; when he sends his `units.json`, write its "moved" list into `tools/symbols/symbols.txt`.
@@ -119,5 +119,15 @@ Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out 
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
+- Quivers: arrows still come out of the side of some cases; keep every strip inside the case outline.
+- Eyes a third bigger.
+- Helmets: some plumes, feathers and crests are still first colour; find them all.
+- Helmets: smooth shading everywhere (a Greek helmet shows a hard crease along its crest line).
+- Helmets: the head reshaping broke some (Massiliotes Hoplitai and others: cheek guards splay and float, holes); some still cut into the head; some are loose pieces with gaps.
+- Shields: Gestikapoinann has a gap; Iovamann has extra pieces above it; Druhtiz has a wrong shape at the boss; check every shield for such faults.
+- Shields: one list per culture as now, shown under Small, Medium and Big instead of per soldier type (the type lists change when the type changes).
+- Shields: every shield usable by every soldier type; each type's animations hold it in their own place.
+- Shields: hoplite shields sit too high (in the Hit animation the head must stay above the shield).
+- Shields: one carry position: walking with the bottom pointing down and back, fighting with the bottom down (as on the Bohemian bronze and Roman re-enactor photos he sent); the Caturiges shield may already be close.
 - Dynamic shields in the game, made the way the unit maker's Shields view makes them.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.
