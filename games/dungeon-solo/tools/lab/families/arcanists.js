@@ -1,6 +1,6 @@
 'use strict';
 // Arcanists: scholars who copy and repeat. The owner's units: Mirror, Mage, Imp.
-// Mirror has every ability of the monsters touching it: each hook of a touching unit is called with Mirror as itself.
+// Mirror has every ability of the monsters touching it, and what a touching Mirror has (so Mirrors in a chain share all of it, each unit once): each hook of a touching unit is called with Mirror as itself.
 // HOOKS: hook name -> [position of the monster itself in the arguments, how results join, position of the value passed along]
 const HOOKS = {
   take: [0, 'chain', 1], fists: [1, 'chain', 0], supply: [0, 'chain', 3], blowOn: [0, 'chain', 2], nearTake: [0, 'chain', 2],
@@ -12,10 +12,14 @@ const HOOKS = {
 };
 module.exports = h => {
   const {S, near, mon, T, ab, E} = h;
-  const copied = i => near(i).filter(j => mon(j) && ab(j) !== 'mirror').map(j => E.X()[ab(j)]).filter(Boolean);
+  const copied = i => {   // a flood fill over touching Mirrors
+    const seen = new Set([i]), todo = [i], out = [];
+    while (todo.length) for (const j of near(todo.pop())) if (mon(j) && !seen.has(j)) { seen.add(j); if (ab(j) === 'mirror') todo.push(j); else if (E.X()[ab(j)]) out.push(E.X()[ab(j)]); }
+    return out;
+  };
   const mirror = {
     name: 'Mirror', body: {life: 2},
-    text: 'Has the abilities of all monsters touching it.',
+    text: 'Has the abilities of all monsters touching it, and those a touching Mirror has.',
     note: 'Repeats what stands beside it. Kill it before it doubles a strong trick.',
     interacts: [{with: 'mage', short: 'copies: hits', reason: 'makes Mage\'s hits come twice'}, {with: 'imp', short: 'copies: fists', reason: 'makes Imp\'s growth come twice'}],
   };

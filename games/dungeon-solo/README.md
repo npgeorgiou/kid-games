@@ -38,7 +38,7 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 
 ## Now
 The test version (`test.html`) has fists only, no hearts: one number for hitting and for living, with armor on top; numbers and texts are in `tools/lab/engine.js`. The rough version still has hearts and the old Legion units.
-Monster families: the owner's list in `enemy-item-options.md`, 3 units per family (Ascendants out, Reedstalkers none) and 11 neutral units, coded in `tools/lab/families/` and labbed (records in `units/<family>.family.md`); not in the page yet. The page still plays the old Legion units (drummer, bearer, skirmisher, quartermaster, boss). Only the hero's own kills count toward the boss (lab).
+Monster families: the owner's list in `enemy-item-options.md`, 3 units per family (Ascendants out, Reedstalkers none) and 11 neutral units, coded in `tools/lab/families/` and labbed (records in `units/<family>.family.md`); not in the page yet. The page still plays the old Legion units (drummer, bearer, skirmisher, quartermaster, boss). Only the hero's own kills count toward the boss and the active (ready again every 10), Sprouts never.
 Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, Rotborn, Reedstalkers, Devourers); starts in `heroes.md`.
 
 ## Open

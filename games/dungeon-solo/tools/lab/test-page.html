@@ -66,7 +66,7 @@
   .slot { width: 50px; height: 50px; border-radius: 10px; background: #1c1f26; display: flex; align-items: center; justify-content: center; }
   .slot svg { width: 32px; height: 32px; color: #e9edf5; } .slot.act { cursor: pointer; width: 140px; gap: 8px; }   /* the ability: green and ready, orange while it is on, or grey and empty when used or frozen */
   .slot.ready { background: #1f7d56; } .slot.on { background: #c98a1a; } .slot.used { cursor: default; color: #8b92a0; border: 2px dashed #4a5060; box-sizing: border-box; } .slot.used svg { color: #596070; }
-  .kills { display: flex; flex-wrap: wrap; gap: 3px; } .kills svg { width: 22px; height: 22px; color: #ddd; } .kills .off { opacity: .18; }
+  .kills { display: flex; flex-wrap: wrap; gap: 3px; } .kills svg { width: 22px; height: 22px; color: #ddd; } .kills .off { opacity: .18; } .kills .tens { width: 4px; border-radius: 2px; background: #1f9d68; }   /* the ability is ready again here */
   #export { width: 100%; box-sizing: border-box; height: 120px; background: #15171c; color: #ddd; border: 0; border-radius: 8px; font: 12px monospace; resize: none; outline: none; overflow: hidden; }
   #tip { position: fixed; pointer-events: none; background: #f4ecd8; color: #222; border-radius: 10px; padding: 8px 12px; max-width: 280px; box-shadow: 0 6px 18px #0008; display: none; font-size: 15px; z-index: 9; }
   #tip b { display: block; font-size: 17px; margin-bottom: 2px; }
@@ -117,11 +117,12 @@ const icon = k => { const s = el('span'); s.innerHTML = PIC[k] || PIC.boss; s.fi
 // the numbers the player tunes, kept between visits
 const HERO_DEFAULT = Object.fromEntries(Object.entries(E.HEROES).map(([k, h]) => [k, {...h.start}]));
 const unitDefault = k => ({life: X[k].body.life, share: 100 / unitsOf(X[k].fam).length});
+const KEY = 'dungeon-test-fists';   // never rename it: every new file reads his numbers from here
 let tune = {units: {}, heroes: {}, board: null};
-try { tune = Object.assign(tune, JSON.parse(localStorage.getItem('dungeon-test-fists') || '{}')); } catch (e) {}
+try { tune = Object.assign(tune, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 for (const k of Object.keys(X)) tune.units[k] = Object.assign(unitDefault(k), tune.units[k]);
 for (const k of Object.keys(E.HEROES)) { tune.heroes[k] = Object.assign({...HERO_DEFAULT[k]}, tune.heroes[k]); Object.assign(E.HEROES[k].start, tune.heroes[k]); }
-const store = () => { try { localStorage.setItem('dungeon-test-fists', JSON.stringify(tune)); } catch (e) {} };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(tune)); } catch (e) {} };
 
 let level = LEVELS[0], hero = Object.keys(E.HEROES)[0], cfg, can = [], aiming = false, seen = new Set(), tileSize = 200;
 const cells = [...Array(9)].map((_, i) => el('div', {className: 'tile'}));
@@ -167,7 +168,7 @@ function changeShare(k, d) {   // the next draws use the new shares
 const MONSTER = 'monster', TILE_KINDS = E.ODDS.map(([k]) => k);
 const AMOUNTS = Object.fromEntries(['heal', 'food', 'apple', 'armor', 'cloak', 'keg', 'fire', 'bolt', 'knife', 'dynamite', 'gold', 'poison'].map(k => [k, E.amountOf(k)]));   // what each tile gives or takes, as the game has it
 const boardDefault = () => ({start: 3, amounts: {...AMOUNTS}, tiles: Object.assign(Object.fromEntries(E.ODDS.map(([k, o]) => [k, o * 100])), {[MONSTER]: 100 - E.ODDS.reduce((n, [, o]) => n + o * 100, 0)})});
-tune.board = Object.assign(boardDefault(), tune.board || {});
+{ const kept = tune.board, b = tune.board = boardDefault(); if (kept) { b.start = kept.start ?? b.start; Object.assign(b.amounts, kept.amounts); if (kept.tiles) for (const k in b.tiles) b.tiles[k] = kept.tiles[k] ?? 0; } }   // his numbers over this version's; a kind of tile he has not seen yet starts at 0%
 const useAmounts = () => Object.entries(tune.board.amounts).forEach(([k, n]) => E.setAmount(k, n));
 useAmounts();
 function changeAmount(k, d) { const n = tune.board.amounts[k] + d; if (n < 0 || n > MANY) return; tune.board.amounts[k] = n; useAmounts(); store(); if (busy) drawBoardPanel(); else drawAll(null); }
@@ -180,7 +181,7 @@ function resetFamily() {
   store(); drawAll(null);
 }
 function changeHero(what, d) {
-  const t = tune.heroes[hero]; if (t[what] + d < (what === 'armor' ? 0 : 1) || t[what] + d > (what === 'life' && hero === 'bastion' ? E.BASTION_CAP : E.CAP)) return;
+  const t = tune.heroes[hero]; if (t[what] + d < (what === 'armor' ? 0 : 1) || t[what] + d > E.limitOf(hero, what)) return;
   t[what] += d; E.HEROES[hero].start[what] = t[what]; store(); drawAll(null);
 }
 function resetHero() { tune.heroes[hero] = {...HERO_DEFAULT[hero]}; Object.assign(E.HEROES[hero].start, tune.heroes[hero]); store(); drawAll(null); }
@@ -194,16 +195,17 @@ function pips(kind, n, cls) {
   else for (let k = 0; k < n; k++) box.append(icon(kind));
   return box;
 }
-// a hero stat: a slot for each one he can hold, with the icon in the filled ones
+// a hero stat: a slot for each one he can hold, with the icon in the filled ones; past the slots: gold
 function slots(kind, n, cap, cls) {
   const box = el('div', {className: 'pips slots ' + cls});
   box.style.setProperty('--n', Math.max(cap, n));
-  for (let k = 0; k < Math.max(cap, n); k++) { if (k < n) box.append(icon(kind)); else { const s = el('div', {className: 'slot-empty'}); s.dataset.pip = kind; box.append(s); } }
+  for (let k = 0; k < Math.max(cap, n); k++) { if (k < n) { box.append(icon(kind)); if (k >= cap) box.lastChild.classList.add('bonus'); } else { const s = el('div', {className: 'slot-empty'}); s.dataset.pip = kind; box.append(s); } }
   return box;
 }
+const slotsOf = stat => Math.min(E.CAP, E.capOf(stat));   // Bastion's armor past 5 and Collision's sixth fist have no slot: they show in gold
 // the hero's fists: a slot for each he can have, the ones he has in red; what he hits for is all the fists that are not faint, with the bonus ones and those held past the limit in gold
 function heroFists(S) {
-  const hit = S.life > 0 ? E.powerOf(S) : 0, cap = E.capOf('life'), box = slots('fist', Math.max(S.life, hit), cap, 'bottom');   // a dead hero hits for nothing
+  const hit = S.life > 0 ? E.powerOf(S) : 0, cap = slotsOf('life'), box = slots('fist', Math.max(S.life, hit), cap, 'bottom');   // a dead hero hits for nothing
   [...box.children].forEach((s, k) => { if (k < Math.max(S.life, hit)) { if (k >= S.life || k >= cap) s.classList.add('bonus'); else if (k >= hit) s.classList.add('weak'); } });   // held past the limit (eaten by Devourers): gold too
   return box;
 }
@@ -252,7 +254,7 @@ function paint(cell, S, i, flip) {
   const face = kind => { const base = COLOR[kind]; c.style.background = 'linear-gradient(' + shade(base, 1.15) + ',' + shade(base, 0.7) + ')'; c.style.setProperty('--ink', ink(base)); };
   if (i === S.hero) {
     face('hero'); c.append(icon('hero')); c.lastChild.classList.add('pic');
-    c.append(slots('armor', S.armor, E.capOf('armor'), 'bottom2'), heroFists(S));
+    c.append(slots('armor', S.armor, slotsOf('armor'), 'bottom2'), heroFists(S));
   } else if (t && t.m) {
     face(t.kind === 'boss' ? 'boss' : 'monster'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
     c.append(pips('fist', t.life, 'bottom')); grown(c, t);
@@ -397,7 +399,7 @@ function drawHero(S = E.state()) {
   items.append(pass, ability); for (let k = 2; k < SLOTS; k++) items.append(el('div', {className: 'slot'}));
   box.append(items);
   const kills = el('div', {className: 'kills'});
-  for (let k = 0; k < E.KILLS_FOR_BOSS; k++) { const s = icon('skull'); if (k >= S.kills) s.classList.add('off'); kills.append(s); }
+  for (let k = 0; k < E.KILLS_FOR_BOSS; k++) { const s = icon('skull'); if (k >= S.kills) s.classList.add('off'); kills.append(s); if ((k + 1) % E.ACTIVE_KILLS === 0 && k + 1 < E.KILLS_FOR_BOSS) kills.append(el('span', {className: 'tens'})); }
   box.append(kills);
 }
 // the board panel: the first board's monsters, then each kind of tile's share, in groups by kind, each tile as a small tile of its board colour

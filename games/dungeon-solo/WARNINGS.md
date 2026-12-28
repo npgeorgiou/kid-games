@@ -13,10 +13,11 @@
 - Every fight is a step onto a tile; a hero item is never "when the hero steps onto a tile".
 - In the test version there are no hearts: fists are what one hits with and what one loses; armor is lost before fists; a monster has no armor; a hero's bonus fists only hit.
 - A hero item changes one stat, or health, or gold; an active item is one tap on its button, may cost health and may need a tap on a tile.
-- In the test version the hero's fists and armor and a monster's fists stop at 5 (Hoarder 10), the boss at 7; a unit grows only through the engine's grow.
+- In the test version the hero's fists and armor and a monster's fists stop at 5 (Hoarder 10, Bastion 3 fists and 10 armor, Collision 1 more fist on the edge), the boss at 7; a unit grows only through the engine's grow.
 - Nobody knows the next refilled tile; no ability previews it or lets the hero pick it; only a standing monster may name its kind (family rule 13).
 - A hit on a tile the hero did not step on is not struck back, pays gold on a kill and is refilled as normal; a monster keeps its damage until it dies.
-- A monster family is 3 units that interact, and the boss on top; no ability counts a once-per-level active as a repeating trigger.
+- A monster family is 3 units that interact, and the boss on top; no ability counts the hero's active (ready again every 10 counted kills) as a repeating trigger.
+- Never rename the test page's storage key (`KEY`) or drop a saved number: every new file reads the owner's numbers from there.
 - "The next fight" bonuses are not wanted.
 - A free kill beats a monster that survives its first deadly hit; nothing else does.
 - The hero is drawn only on his tile, with his fists and armor; never a second copy in the sidebar.

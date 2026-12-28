@@ -11,7 +11,7 @@ A hero or a monster has only fists: he hits with them and loses them. Both hit a
 3. The hero rules 1-14 hold for tiles: tiles never move and nothing pushes them (only the hero moves, and Collision's swap is his tap), no marks, no summons except by rule 13 and the units of the owner's list that put units on the board, no remains, nobody sees or picks the next tile except by rule 13; a monster keeps its damage until it dies. (owner)
 4. An ability can change: the tile's own stat or health, the hero's stat or health, or the hero's passive item or active item.
 5. The hero's fists and armor and a monster's fists stop at 5; the boss starts at 6 and stops at 7. A hero's bonus fists only hit.
-6. The hero's active item is used once per level, so an ability never counts it as a repeating trigger; at most it reads "the hero has used its active". (owner)
+6. The hero's active item is ready again after every 10 counted kills, so an ability never counts it as a repeating trigger; at most it reads "the hero has used its active". (owner)
 7. A trigger is something the child can see on the grid or in the sidebar: neighbours, edge, middle, a kill, a death, a stat, the hero's health.
 8. A monster that takes from the hero's stats does it as an aura: only while it is alive. Stat losses never come back by themselves.
 9. In every team at least one monster can be answered by a hero tool (a far strike, a kill, an item), and at least two monsters work through their neighbours or through their presence on the board.
@@ -51,7 +51,7 @@ Ascendants are out (owner). Reedstalkers have no units (owner). Units of the own
 
 | Family | Unit | What it does |
 |---|---|---|
-| Arcanists | Mirror | Has the abilities of all monsters touching it. Fists: 2. |
+| Arcanists | Mirror | Has the abilities of all monsters touching it, and those a touching Mirror has. Fists: 2. |
 | Arcanists | Mage | Every step or hit: hits you for 1. Fists: 1. |
 | Arcanists | Imp | +1 fist each time you are hit. Fists: 1. |
 | Bastion | Retort | Survives your blow: hits you back. Fists: 3. |
@@ -63,7 +63,7 @@ Ascendants are out (owner). Reedstalkers have no units (owner). Units of the own
 | Frostborn | Frost Warden | Your ability is frozen. Fists: 2. |
 | Frostborn | Chill | You hit for 1 less, but at least 1. Fists: 2. |
 | Frostborn | Glacier | Every step or hit: gets 1 lost fist back. Fists: 3. |
-| Growers | Sprout | Dies: leaves an apple (+1 fist); killed by your blow, on the tile you left. Fists: 1. |
+| Growers | Sprout | Dies: leaves an apple (+1 fist); killed by your blow, on the tile you left. Its death is not counted. Fists: 1. |
 | Growers | Gardener | Every step or hit: a good tile becomes a Sprout. Fists: 1. |
 | Growers | Root | Every step or hit: monsters joined to it +1 fist. Fists: 1. |
 | Legion | Recruiter | New tiles are Legion units. Fists: 1. |
@@ -76,7 +76,7 @@ Ascendants are out (owner). Reedstalkers have no units (owner). Units of the own
 | Rotborn | Bloat | After 3 steps or hits it bursts: 2 to every tile, you too. Fists: 2. |
 | Rotborn | Maggot | Killed by a burst: comes back. Fists: 1. |
 | Thieves | Saboteur | Your blast tiles hurt you too. Fists: 2. |
-| Thieves | Hoarder | Only with gold on the board. Every step or hit: +1 gold on a gold tile with less than 5, and then +2 fists, up to 10. Fists: 1. |
+| Thieves | Hoarder | Only with gold on the board. Every step or hit, if it has less than 10 fists: +1 gold on a gold tile with less than 5, and then +2 fists. Fists: 1. |
 | Thieves | Smuggler | No new healing or armor tiles. Fists: 1. |
 
 Neutral units (owner); how they appear in levels is open.

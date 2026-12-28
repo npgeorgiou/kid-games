@@ -5,8 +5,8 @@ module.exports = h => {
   const {S, near, mon, T, E} = h;
   return {
     sprout: {
-      name: 'Sprout', body: {life: 1},
-      text: 'Dies: leaves an apple (+1 fist); killed by your blow, on the tile you left.',
+      name: 'Sprout', body: {life: 1}, uncounted: true,   // no skull for the boss or the active
+      text: 'Dies: leaves an apple (+1 fist); killed by your blow, on the tile you left. Its death is not counted.',
       note: 'Small and gives an apple back. Kill it for the fist.',
       interacts: [{with: 'root', short: 'grown', reason: 'makes Root\'s chain longer'}],
       die: (c, at) => {
