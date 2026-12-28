@@ -1,7 +1,7 @@
 """Step 2b: moves worn pieces out of the base body's skin."""
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,pickle,json,numpy as np
-from mathutils import Vector;from mathutils.bvhtree import BVHTree
+from mathutils import Quaternion,Vector;from mathutils.bvhtree import BVHTree
 R=json.load(open(os.environ['ACC_WORK']+'/ref.json'))['BASE BODY.001'];T=[(p[0],p[i],p[i+1]) for p in R['polys'] for i in range(1,len(p)-1)]
 V=[Vector(v) for v in R['v']];bv=BVHTree.FromPolygons(V,T)
 def sd(p):
@@ -23,6 +23,25 @@ for a,b,c in T:
     for i in range(k+1):
         for j in range(k+1-i): SAMP.append((A+(B-A)*(i/k)+(C-A)*(j/k),n))
 print('samples',len(SAMP))
+TOUCH=.004                                                                        # how far off his skin the nearest spot of a quiver lies (m)
+def against(P,F,arrows,hip):
+    """A quiver laid against him, at the hip against his side, else against his back: turned (up to 40 degrees leaning, 25 round him) and slid straight in until it touches, the way that leaves the case nearest to him on average.
+    Neither case nor arrows are in him."""
+    X=lambda P,F,n:np.einsum('ab,tbc->tac',[(a/n,b/n,(n-a-b)/n) for a in range(n+1) for b in range(n+1-a)],P[F]).reshape(-1,3)
+    c=P[np.unique(F[~arrows])].mean(0);out=np.array([np.sign(c[0]),0,0]) if hip else np.array([0,-1.,0]);along=np.array([0,1.,0]) if hip else np.array([1.,0,0]);up=np.array([0,0,1.])
+    A,Z=np.arange(-.6,.6,.01),np.arange(0,1.8,.01);skin=np.full((len(A),len(Z)),-9.)                             # how far out his skin is, seen from outside (the hands of the rest pose are further out)
+    for i,a in enumerate(A):
+        for j,z in enumerate(Z):
+            h=bv.ray_cast(Vector(out*.6+along*a+up*z),Vector(-out),.6)[0]
+            if h: skin[i,j]=np.array(h)@out
+    near=np.maximum.reduce([np.roll(skin,(i,j),(0,1)) for i in(-1,0,1) for j in(-1,0,1)]);best=(9,None)
+    for lean in np.radians(np.arange(-40,41,4)):
+        for turn in np.radians(np.arange(-25,26,5)):
+            turned=lambda q:np.array(Quaternion(Vector(up),turn).to_matrix()@Quaternion(Vector(along),lean).to_matrix())@(q-c).T
+            Q=turned(P).T+c;gap=lambda q,m:q@out-m[np.clip(np.round((q@along+.6)/.01).astype(int),0,len(A)-1),np.clip(np.round(q[:,2]/.01).astype(int),0,len(Z)-1)]
+            g=gap(X(Q,F,16),near);slide=TOUCH-g.min();d=gap(X(Q,F[~arrows],8),skin);d=d[d<3];score=(d+slide).mean()+.03*(abs(lean)+abs(turn))
+            if score<best[0]: best=(score,Q+out*slide,round(float((d+slide).mean()),3),np.degrees([lean,turn]).round())
+    print('quiver',best[2:]);return best[1]
 O=pickle.load(open(os.environ['ACC_WORK']+'/out.pkl','rb'))
 for o in O:
     if 'mode' not in o: continue
@@ -30,13 +49,7 @@ for o in O:
     if o['mode']=='neck': continue
     if o['mode']=='stiff':
         # slide whole piece away from the body axis until the deepest point is clear
-        if o['cat']=='quiver' and o['bone']=='bone_pelvis':                            # at the hip: straight out to its side until no spot of case or arrows is in him
-            X=np.einsum('ab,tbc->tac',[(a/24,b/24,(24-a-b)/24) for a in range(25) for b in range(25-a)],P[o['F']]).reshape(-1,3);side=np.sign(X[:,0].mean());deep=0
-            for x,y,z in X:
-                h=bv.ray_cast(Vector((side*.6,y,z)),Vector((-side,0,0)),.6)[0]      # his side as seen from outside (the hands of the rest pose are further out)
-                if h: deep=max(deep,side*(h.x-x)+.015)
-            P=P+[side*deep,0,0]
-            o['P']=P;continue
+        if o['cat']=='quiver': o['P']=against(P,np.asarray(o['F']),np.asarray(o['second']),o['bone']=='bone_pelvis');continue
         for _ in range(6):
             s=[sd(p) for p in P];m=min(range(len(s)),key=lambda k:s[k][0])
             if s[m][0]>-.004: break
