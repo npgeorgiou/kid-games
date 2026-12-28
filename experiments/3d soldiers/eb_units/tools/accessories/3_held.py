@@ -144,14 +144,24 @@ def outline(o):
         im.append(img)
     return np.concatenate(im),S
 def differ(a,b):
-    if boss(a)!=boss(b): return 9.
+    if 'side' in a: return 0. if alike(a,b) else 9.
     (A,x),(B,y)=a['o'],b['o'];return 1-(A&B).sum()/max((A|B).sum(),1)+.8*abs(np.log(x/y))
 def boss(o): return 'side' in o and 2 in o['side']
-def alike(a,b): A,B=outline(a)[0][:40],outline(b)[0][:40];return (A&B).sum()>.92*(A|B).sum()                                     # the same outline seen face-on (a hexagon is no hourglass)
+def face_on(o):
+    """The board's outline seen face-on, 5 mm to the pixel."""
+    if '_face' not in o:
+        q=((o['P']-o['frame'][0])@o['frame'][1:3].T/.005+160).round().astype(np.int32);im=np.zeros((320,320),np.uint8)
+        for t in o['F'][o['side']==1]: cv2.fillConvexPoly(im,q[t],1)
+        o['_face']=im
+    return o['_face']
+def bulge(o): return np.ptp(((o['P'][np.unique(o['F'][o['side']==1])]-o['frame'][0])@o['frame'][3]))
+def alike(a,b):
+    """One shield: the same size and outline seen face-on (a hexagon is no hourglass), as deep, both with a boss or both without; the grip behind does not count."""
+    A,B=face_on(a),face_on(b);return boss(a)==boss(b) and abs(bulge(a)-bulge(b))<.04 and (A&B).sum()>.95*(A|B).sum()
 def merge(s,x): s['types']+=[t for t in x['types'] if t not in s['types']];s['cult']=sorted(set(s['cult'])|set(x['cult']));s['units']+=[u for u in x['units'] if u not in s['units']];s['src']+=x['src']
-kept=[]                                                                           # near-equal shields are one, with all their units (shape.py)
+kept=[]                                                                           # near-equal shields are one, with all their units
 for o in OUT:
-    twin=next((s for s in kept if 'shield' in o['kind'] and s['kind']==o['kind'] and boss(s)==boss(o) and same(s,o) and alike(s,o)),None)
+    twin=next((s for s in kept if 'shield' in o['kind'] and s['kind']==o['kind'] and alike(s,o)),None)
     if twin: merge(twin,o)
     else: kept.append(o)
 OUT=kept

@@ -1,8 +1,8 @@
 """A shield's board made anew, whole: the mod's boards are sheets torn by the paint cut (gaps, slivers, doubled layers), with bosses that hang in the air.
 
 1. Outline: every sheet of the board laid flat, as one shape, with its long axis (or its axis of symmetry) upright and left and right alike.
-2. Surface: the height of the mod's uncut board under rings of that outline; the outer side, and an inner side THICK behind it that meets it at the rim.
-3. The loose parts sit on it: the boss (or spine) in the middle, its rim laid on the surface; the grip in the middle behind, touching it; what lies beside the board goes.
+2. Surface: the height of the mod's uncut board under rings of that outline; the outer side, and an inner side THICK behind it, and the edge between them.
+3. The loose parts sit on it: the boss (or spine) in the middle, its rim laid on the surface; the grip in the middle behind, touching it; what lies beside the board goes, and so does the mod's own edge.
 """
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np
@@ -12,7 +12,7 @@ from shapely import affinity
 from shapely.geometry import LineString, MultiPoint, Point, Polygon
 from shapely.ops import unary_union
 from comp import comps
-THICK, ROUND, STEP = .014, 1.06, 5                                                  # board thickness (m); longer than wide by less than this is a round shield; degrees between the rim's samples
+THICK, ROUND, STEP = 1.5 * 2 * .0173, 1.06, 5                                                  # board thickness (m): one and a half of the soldier's eyes (bake_fabric.py, his number); longer than wide by less than this is a round shield; degrees between the rim's samples
 RINGS = [(1, .5), (1, .85, .5), (1, .85, .6, .3), (1, .92, .8, .6, .4, .2)]          # shares of the outline that get a ring of points: the first set that follows the surface within CLOSE
 CLOSE = .008
 parts = lambda F, P: [np.array(c) for c in comps(type('o', (), dict(p=[tuple(x) for x in P], f=[tuple(x) for x in F])))]
@@ -33,7 +33,7 @@ def upright(g):
     return (a + 180 if shift(turn(a)) > .01 * high(turn(a)) else a), False
 def rebuild(P, F, small, whole, up):
     """P, F: the board's painted sheets; whole: (P, F) of the uncut board; small: (P, F) of the loose parts. The outer side looks to +z, the arm is stretched out.
-    up: roughly the way up of a round shield. Returns points, triangles, side (1 outer, -1 inner, 2 boss, 0 grip) and the frame: middle (on the inner side), right, up, out."""
+    up: roughly the way up of a round shield. Returns points, triangles, side (1 outer, -1 inner, 3 edge, 2 boss, 0 grip) and the frame: middle (on the inner side), right, up, out."""
     n = normal(*whole); n = n * np.sign(n[2]); u = up - n * (up @ n); u /= np.linalg.norm(u); a = np.cross(u, n); M = np.stack([a, u, n]); flat = lambda X: X @ M.T
     g = lambda P, F: unary_union([t for t in (Polygon(q).buffer(.004) for q in flat(P)[F][:, :, :2]) if t.area > 0]); g = biggest(g(P, F).buffer(.02).buffer(-.054, join_style='mitre').buffer(.03, join_style='mitre'))
     c = g.centroid; g = affinity.translate(g, -c.x, -c.y); t, long = upright(g); g = affinity.rotate(g, t, origin=(0, 0)); r = np.radians(t); Z = np.array([[np.cos(r), -np.sin(r), 0], [np.sin(r), np.cos(r), 0], [0, 0, 1]])
@@ -56,14 +56,15 @@ def rebuild(P, F, small, whole, up):
     V = np.concatenate([*S, [tip]]); k = len(S); T = []
     for i in range(k - 1):
         for j in range(m): a_, b_ = i * m + j, i * m + (j + 1) % m; T += [[a_, b_, b_ + m], [a_, b_ + m, a_ + m]]
-    T += [[(k - 1) * m + j, (k - 1) * m + (j + 1) % m, k * m] for j in range(m)]; T = np.array(T); back = V[m:] - [0, 0, THICK]; I = np.where(T < m, T, T + len(V) - m)[:, ::-1]
-    V = np.concatenate([V, back]); G = [T[:, ::-1], I[:, ::-1]]; side = [np.ones(len(T), int), -np.ones(len(I), int)]; Pts, N = [V], len(V)
+    T += [[(k - 1) * m + j, (k - 1) * m + (j + 1) % m, k * m] for j in range(m)]; T = np.array(T); N_ = np.zeros_like(V); [np.add.at(N_, T[:, c], np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])) for c in range(3)]; back = V - N_ / np.linalg.norm(N_, axis=1, keepdims=True) * THICK
+    I = T[:, ::-1] + len(V); j = np.arange(m); nxt = (j + 1) % m; W_ = np.concatenate([np.stack([j, j + len(V), nxt + len(V)], 1), np.stack([j, nxt + len(V), nxt], 1)])
+    V = np.concatenate([V, back]); G = [T[:, ::-1], I[:, ::-1], W_[:, ::-1]]; side = [np.ones(len(T), int), -np.ones(len(I), int), np.full(len(W_), 3)]; Pts, N = [V], len(V)
     # the loose parts (triangles are wound the mod's way, clockwise from outside: 5_build turns them)
     X, f = put(small[0]), np.asarray(small[1]); C = parts(f, X.round(4)) if len(f) else []; box = lambda c: (X[np.unique(c)].min(0), X[np.unique(c)].max(0)); H = y1 - y0
-    C = [c for c in C if g.buffer(.01).contains(Point(*X[np.unique(c)].mean(0)[:2])) and np.ptp(X[np.unique(c)], 0).max() < 1.02 * H and len(c) > 1]
+    C = [c for c in C if g.buffer(.01).contains(Point(*X[np.unique(c)].mean(0)[:2])) and np.ptp(X[np.unique(c)], 0).max() < 1.02 * H and not (np.ptp(X[np.unique(c)], 0)[:2] > .8 * np.array([x1 - x0, H])).all() and len(c) > 1]
     above = lambda c: (lambda p: np.mean([z - height(x, y) for x, y, z in p]))(X[np.unique(c)])
     for front in (True, False):
-        mine = [c for c in C if (above(c) > -THICK / 2) == front and abs(above(c)) < .25]
+        mine = [c for c in C if (above(c) > -.007) == front and abs(above(c)) < .25]
         near = [c for c in mine if np.abs(sum(box(c)) / 2)[:2].max() < H / 4]
         if near: b = min(near, key=lambda c: np.linalg.norm(sum(box(c))[:2]) - (flat_area(X, c) if front else 0) * 9); at = sum(box(b)) / 2 * [1, 1, 0]
         for c in mine:

@@ -26,6 +26,7 @@ def wound_against(e, f, g):
 def shade_smooth(mesh, everywhere=False):
     bm = bmesh.new()
     bm.from_mesh(mesh)
+    side = bm.faces.layers.int.get("side")                                              # a shield's edge meets its two sides sharply
     # points in the same place become one, except where that would make two faces lie on the same points (cards seen from both sides)
     place = {}
     for v in bm.verts:
@@ -43,7 +44,7 @@ def shade_smooth(mesh, everywhere=False):
     # averaging there gives corner normals that face away from their triangle, and the piece shows dark patches
     for e in bm.edges:
         f = e.link_faces
-        e.smooth = everywhere or not (len(f) == 2 and (f[0].normal.dot(f[1].normal) < 0 or wound_against(e, *f)))
+        e.smooth = everywhere or not (side and len({f[side] for f in e.link_faces}) > 1) and not (len(f) == 2 and (f[0].normal.dot(f[1].normal) < 0 or wound_against(e, *f)))
     bm.to_mesh(mesh)
     bm.free()
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
