@@ -1,6 +1,6 @@
 """Step 2: scabbards, quivers, shoulder armour, standards, torcs, chest pieces and belt straps, refitted from the EB body to the user's base body and moved out of its skin by fit.py.
 A quiver loses the mod's arrows and gets four flat strips instead (rearm); they are marked 'second' (the faction's second colour)."""
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import cv2,os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *;from comp import comps;from paint import shown,cut,tables;from shape import same
 import json,re,pickle
 R=json.load(open(os.environ['ACC_WORK']+'/ref.json'))
@@ -53,11 +53,19 @@ def section(P,F,a,t):
     if len(q)<4: return None
     e=np.linalg.svd(q-q.mean(0),full_matrices=False)[2][0];e=e-a*(e@a);e/=np.linalg.norm(e);f=np.cross(a,e);x,y=q@e,q@f
     e,f=e*np.ptp(x)/2,f*np.ptp(y)/2;return a*t+e/np.linalg.norm(e)*(x.max()+x.min())/2+f/np.linalg.norm(f)*(y.max()+y.min())/2,e,f
+HIP=.86                                             # a quiver at the hip hangs with its mouth at least this high (m), as the round ones do (0.85 to 0.93)
+def across(v,a):
+    """The way out of the mouth: square to its rim, the longest straight side of the case's outline within 45 degrees of its upper end (a: roughly up the case)."""
+    _,_,ax=np.linalg.svd(v-v.mean(0),full_matrices=False);q=(v-v.mean(0))@ax[:2].T;h=cv2.convexHull(q.astype(np.float32))[:,0].astype(float);up=ax[:2]@a;best=(0,a)
+    for p,r in zip(h,np.roll(h,-1,0)):
+        e=r-p;l=np.linalg.norm(e);n=np.array([e[1],-e[0]])/max(l,1e-9);n=n*(np.sign(n@(p+r)) or 1)
+        if n@up>.707*np.linalg.norm(up) and l>best[0]: best=(l,n@ax[:2])
+    return best[1]
 def rearm(P,F,uv):
     """The case is the quiver's largest piece, its line from the middle of its bottom to the middle of its mouth (the end that is up).
     Its own arrows are the other pieces that lie (four fifths of them) within one and a half times the case's width of that line, or above
     its mouth and shorter than three quarters of the case (feathers; a strap is longer): they go.
-    Four strips stand in its mouth and open out: side by side in a flat case, as a bunch turned 45 degrees from each other in a round one. The mouth is the highest cut
+    Four strips stand in its mouth, square to its rim (across), and open out a little: side by side in a flat case, as a bunch turned 45 degrees from each other in a round one. The mouth is the highest cut
     across the case that is as wide as the case is; every strip's corners lie inside the cut there and inside the cut at its foot, so it cannot come out of the side."""
     cs=[np.array(c) for c in comps(type('o',(),dict(p=[tuple(x) for x in P],f=[tuple(x) for x in F])))]
     area=lambda c:np.linalg.norm(np.cross(P[c][:,1]-P[c][:,0],P[c][:,2]-P[c][:,0]),axis=1).sum()
@@ -66,7 +74,7 @@ def rearm(P,F,uv):
     off=lambda q,c:np.linalg.norm((q-c)-np.outer((q-c)@a,a),axis=1);r=np.median(off(v[t>hi-.15*L],mouth))      # the mouth's half width
     arrow=lambda q:np.mean(off(q,mouth)<1.5*r)>=.8 or np.mean((q-mouth)@a>-.1*L)>=.8 and np.ptp(q,0).max()<.75*L
     F=np.concatenate([c for c in cs if c is case or not arrow(P[np.unique(c)])])
-    cuts=[(x,section(P,case,a,x)) for x in np.linspace((v@a).max()-.01*L,(v@a).min()+.3*L,60)];cuts=[(x,c) for x,c in cuts if c];long=np.median([np.linalg.norm(c[1]) for _,c in cuts])
+    a=across(v,a);cuts=[(x,section(P,case,a,x)) for x in np.linspace((v@a).max()-.01*L,(v@a).min()+.3*L,60)];cuts=[(x,c) for x,c in cuts if c];long=np.median([np.linalg.norm(c[1]) for _,c in cuts])
     top,(m1,e1,f1)=next((x,c) for x,c in cuts if np.linalg.norm(c[1])>.85*long);m0,e0,f0=section(P,case,a,top-ARROW_IN*L);flat=np.linalg.norm(e1)>2.2*np.linalg.norm(f1)
     NP,NF,n=[P],[F],len(P)
     for k in range(ARROWS):
@@ -74,7 +82,7 @@ def rearm(P,F,uv):
         w=e1/np.linalg.norm(e1) if flat else np.cos(th)*e1/np.linalg.norm(e1)+np.sin(th)*f1/np.linalg.norm(f1);W=ARROW_W/2
         inside=lambda p,m,e,f:((p-m)@e/(e@e))**2+((p-m)@f/(f@f))**2<.7
         while True:
-            at,foot=m1+x*e1+y*f1,m0+.75*(x*e0+y*f0)
+            at,foot=m1+x*e1+y*f1,m1-a*ARROW_IN*L+.85*(x*e1+y*f1)
             if W<.004 or all(inside(p,m1,e1,f1) for p in(at-w*W,at+w*W)) and all(inside(p,m0,e0,f0) for p in(foot-w*W,foot+w*W)): break
             W*=.9;x*=.95;y*=.95
         d=(at-foot)/np.linalg.norm(at-foot);tip=at+d*ARROW_OUT*L*(1,.9,1.05,.95)[k%4]
@@ -113,7 +121,9 @@ for cat,L in WORN.items():
         if mode=='stiff': Q=np.zeros_like(P);Q[v]=stiff(P[v],mid=t['bone']=='torso')
         else: Q=neck(P,F) if mode=='neck' else arm(P) if mode=='arm' else warp(P)
         uv=t['uv'];second=None
-        if cat=='quiver': Q,F,uv,second=rearm(Q,F,uv)
+        if cat=='quiver':
+            Q,F,uv,second=rearm(Q,F,uv)
+            if t['bone']=='pelvis': Q[:,2]+=max(0,HIP-Q[np.unique(F[~second]),2].max())
         add(cat,t['coll'],t['bone'],Q,F,uv,t['i'],t['src']);OUT[-1].update(mode=mode,units=t['units'],tex=t['tex'])
         if second is not None: OUT[-1]['second']=second
 if __name__=='__main__':

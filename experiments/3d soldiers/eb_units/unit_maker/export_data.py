@@ -20,7 +20,7 @@ import bpy
 import cv2
 import numpy as np
 from scipy.interpolate import LinearNDInterpolator
-from mathutils import Matrix
+from mathutils import Matrix, Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools", "accessories"))
@@ -131,6 +131,56 @@ for track in arm.animation_data.nla_tracks:
             moves.append([value(bones[0].name, "location", i, 0.0) for i in range(3)])
 
 
+FIGHTS, MARCHES = re.compile(r"(ready|attack|charge|react|knock|step|shuffle|advance|retreat|die)"), re.compile(r"(stand|idle|walk|run)(?!.*(ready|attack|charge))")
+
+
+def world(first, frames):
+    """Where every bone is in these moments (moments x bones x 4 x 4)."""
+    n, rest = len(bones), np.array([b.matrix_local for b in bones])
+    inv = np.linalg.inv(rest)
+    T, V = np.array(turns[first * n:(first + frames) * n]).reshape(-1, n, 4), np.array(moves[first:first + frames])
+    x, y, z, w = np.moveaxis(T / np.linalg.norm(T, axis=2, keepdims=True), 2, 0)
+    L = np.zeros((frames, n, 4, 4))
+    L[..., :3, :3] = np.moveaxis(np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                                           [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]), (0, 1), (2, 3))
+    L[..., 3, 3] = 1
+    L[:, 0, :3, 3] = V
+    P = np.zeros_like(L)
+    for i, b in enumerate(bones):
+        P[:, i] = (P[:, index[b.parent.name]] @ inv[index[b.parent.name]] if b.parent else np.eye(4)) @ rest[i] @ L[:, i]
+    return P
+
+
+def draw_in(kind, like):
+    """The left arm of one type held as near to the body as another's, for types that stand alike but for that arm (the axeman's hand is 21 cm further out than the swordsman's).
+    1. The turn at the shoulder that brings the hand, in ready, to where the other type has his; the arm keeps its length.
+    2. The same turn in every moment of the fight, so every movement stays as it was; none on the march.
+    3. In a clip that leads from the one to the other (stand_to_ready) it comes or goes evenly."""
+    ready = lambda t: next(c for c in data["clips"][t] if c["name"] == "ready")
+    A, B = (world(ready(t)["start"], ready(t)["frames"]).mean(0) for t in (kind, like))
+    shoulder, hand, chest = index["bone_Lupperarm"], index["bone_Lhand"], bones[index["bone_Lupperarm"]].parent
+    at = lambda M, i: Vector(M[i][:3, 3])
+    body = index[chest.name]
+    turn = (at(A, hand) - at(A, shoulder)).rotation_difference(at(A, body) + at(B, hand) - at(B, body) - at(A, shoulder))
+    trunk = Matrix(A[body][:3, :3].tolist()).to_quaternion()
+    joint = (chest.matrix_local.inverted() @ bones[shoulder].matrix_local).to_quaternion()
+    turn = joint.inverted() @ trunk.inverted() @ turn @ trunk @ joint                  # seen from the shoulder's own rest place
+    fights = lambda name: float(bool(FIGHTS.match(name)) or not MARCHES.match(name) and "attack" in name)
+    for c in data["clips"][kind]:
+        ends = c["name"].split("_to_") if "_to_" in c["name"] else [c["name"]] * 2
+        for k in range(c["frames"]):
+            share = np.interp(k, (0, max(c["frames"] - 1, 1)), [fights(e) for e in ends])
+            i = (c["start"] + k) * len(bones) + shoulder
+            x, y, z, w = turns[i]
+            q = Quaternion().slerp(turn, share) @ Quaternion((w, x, y, z))
+            if k and np.dot((q.x, q.y, q.z, q.w), turns[i - len(bones)]) < 0:
+                q.negate()
+            turns[i] = [q.x, q.y, q.z, q.w]
+
+
+draw_in("axeman", "swordsman")
+
+
 def shield(o, ob):
     """The shield in a place of its own (x right, y up, z out, the origin in the middle of its inner side), since every type holds it its own way (holds):
     adds o["face"] (two numbers per triangle corner, None off the outer side and its boss), o["inner"] and o["edge"] (the triangles of the inner side and of the edge), o["wide"] (width : height), o["high"] (m),
@@ -159,9 +209,6 @@ GROUND, CLOSE = .1, .008          # a shield's lower end above the ground; the f
 FOREARM = ("pikeman", "two_hander", "archer")
 
 
-FIGHTS, MARCHES = re.compile(r"(ready|attack|charge|react|knock|step|shuffle|advance|retreat|die)"), re.compile(r"(stand|idle|walk|run)(?!.*(ready|attack|charge))")
-
-
 def holds():
     """How each type holds a shield, whichever it is, on the march and in the fight (stance: which of the two a clip is): its bone (the hand, or the forearm: then at its middle),
     a turn (x y z w) and a place fixed to that bone, the same in every clip of the stance, so the shield moves with the arm and never along it.
@@ -170,22 +217,9 @@ def holds():
     3. The turn is the one that comes nearest to that over the clips it is made for: ready, or all of the march, stand, walk and run 30 times (orthogonal Procrustes fit).
     Room and low: how much there is from its middle up to the neck where he stands, walks or is ready (the least of them), and how high its middle is where the arm hangs
     lowest. fists: where the fist's skin is, seen from the shield's middle, in the clips he fights and marches with; bodies: the same for his whole body, in ready, stand, walk and run."""
-    n = len(bones)
-    T, V = np.array(turns).reshape(-1, n, 4), np.array(moves)
     rest = np.array([b.matrix_local for b in bones])
     inv = np.linalg.inv(rest)
     out = {}
-    def world(first, frames):
-        x, y, z, w = np.moveaxis(T[first:first + frames] / np.linalg.norm(T[first:first + frames], axis=2, keepdims=True), 2, 0)
-        L = np.zeros((frames, n, 4, 4))
-        L[..., :3, :3] = np.moveaxis(np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-                                               [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]), (0, 1), (2, 3))
-        L[..., 3, 3] = 1
-        L[:, 0, :3, 3] = V[first:first + frames]
-        P = np.zeros_like(L)
-        for i, b in enumerate(bones):
-            P[:, i] = (P[:, index[b.parent.name]] @ inv[index[b.parent.name]] if b.parent else np.eye(4)) @ rest[i] @ L[:, i]
-        return P
     box = np.array(data["body"]["points"]).reshape(-1, 3)[[i for i, w in enumerate(weights) if w[0] == index["bone_Lhand"] and w[2] > .5]]
     skin = np.concatenate([box, (box[:, None] + box[None]).reshape(-1, 3) / 2])       # the fist's corners, and points on its faces between them
     body, first, share = np.array(data["body"]["points"]).reshape(-1, 3), np.array([[w[0] for w in weights], [w[1] for w in weights]]), np.array([w[2] for w in weights])[:, None]
@@ -232,17 +266,19 @@ def hang(o):
     """Adds o["hang"]: per type, how high the shield sits on the arm and, on the march and in the fight, how far out from it its inner side is.
     1. Lift: the soldier types that fight with a shield carry it that much higher than the mod does (this body's legs are short: 0.530 x body height, where a human's hips are
        (Drillis and Contini), less its own hips), at most with its top at the neck, at least GROUND above the ground.
-    2. Out: as near as can be: the fist may be inside the board, but its skin stays just behind the outer side at every moment, and so does the rest of him."""
+    2. Out: as near as can be: the fist may be inside the board, but its skin stays just behind the outer side at every moment, and so does the rest of him.
+       A fist that holds the weapon (FOREARM) is free of the board: it stays behind the inner side."""
     P, F = np.array(o["points"]).reshape(-1, 3), np.array(o["faces"]).reshape(-1, 3)
     outer = P[np.unique(F[[k for k in range(len(F)) if o["face"][6 * k] is not None]])]
-    surface, half = LinearNDInterpolator(outer[:, :2], outer[:, 2]), o["high"] / 2
+    inner = P[np.unique(F[o["inner"]])]
+    surface, inside, half = LinearNDInterpolator(outer[:, :2], outer[:, 2]), LinearNDInterpolator(inner[:, :2], inner[:, 2]), o["high"] / 2
     o["hang"] = {}
     for t in types:
         h = data["holds"][t]
         lift = max(half + GROUND - h["low"], min(LIFT if t in LIFTED else 0, h["room"] - half))
         out = []
         for way in ("march", "fight"):
-            over = [X[:, :, 2] - surface(X[:, :, 0], X[:, :, 1] - lift) for X in (fists[t, way], bodies[t, way])]     # how far the skin would stand out of the outer side
+            over = [X[:, :, 2] - side(X[:, :, 0], X[:, :, 1] - lift) for X, side in ((fists[t, way], inside if t in FOREARM else surface), (bodies[t, way], surface))]     # how far the skin would stand out of that side
             over = np.concatenate([np.where(np.isnan(x), -1, x).max(1) for x in over])
             out.append(max(-float(outer[:, 2].max()), float(over.max()) + CLOSE))   # never past the arm itself
         o["hang"][t] = [round(x, 3) for x in (lift, *out)]
