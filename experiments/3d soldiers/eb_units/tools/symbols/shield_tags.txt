@@ -1,73 +1,75 @@
 # How each symbol (full shields and signs; a symbol without a line is one main symbol) and a few researched pieces are taken apart:
 # name | parts, in order; each part takes the ink of its region that earlier parts left. Seen in the shield's own oval made a circle of
 # radius 1 (x right, y down); a sign or researched piece in the circle round its farthest point.
-# Parts: border (a strip along the edge), centre, main, decoration (copies found in the region; the first copy is the piece, mirrored
-# copies are a pair), whole (a design never cut), bands, vbands (stacks of strips across: a shield of bands), band, vband (one strip
-# across among other parts), route line x0 y0 x1 y1 t | arc cx cy r t | ring r t (a strip t thick along that line: crosses, half
-# circles, inner rings), division (a field division, fitted to the shield's edge), lines (lines of the layout, drawn as they are),
-# figures (each figure copied in a whole design is also a main symbol).
+# Parts: main (one piece, whatever it is made of; "main each" = each figure its own piece, copies of one are its slots, one under half the
+# biggest one's height is a secondary symbol), also (one figure of the main by itself, from the figures of drawings.py), decoration (copies found in
+# the region; the first copy is the piece, mirrored copies are a pair), whole (a design never cut), division (a field division, fitted to
+# the shield's edge), drop (left out), split halves|upper|lower|quarters (the field is split in two colours).
+# Borders are generated, never cut out: border <region> = <rows>; route line x0 y0 x1 y1 w = <rows> | route arc cx cy r w = <rows> (w = how
+# wide a strip of ink they replace); bands, band <region> @y <rows> / @y <rows> (strips across from height y down, in the drawing's own units with the
+# shield 100 high, each mirrored on the lower half; @y! = only there; bands = a shield of bands), vbands @x <rows> (upright, mirrored left).
+# Rows, outer or upper first: a pattern of borders.py and its thickness, "." = a gap ("line 2 . 3 key 8"); " / @r" starts another border at radius r.
 # Regions: a number = radius (border: from it outward, others: inside it); r a b = ring; x a b, y a b = strip; ax a b, ay a b = both sides
-# (|x| or |y| from a to b); box a = square edge from a outward; q = the pair of opposite quarters with more ink. Words: fixed (a border
-# of a straight-sided shield), long (only on long shields), fit (stretched to the shield, like a division), split halves|upper|lower|quarters
-# (the field is split in two colours).
+# (|x| or |y| from a to b); q = the pair of opposite quarters with more ink, qa = upper right and lower left, qb = the other two; peel n = the n outermost closed lines. Words: fixed (a border
+# of a straight-sided shield), long (only on long shields), fit (stretched to the shield, like a division).
 # @home: name = a researched piece of that home, replaced by its parts.
-dark star | border .9; main
-laughing gorgon | border .72; main
-scalloped edge | border .85; main long
-sixteen rays | centre .22; main
-small star | centre .2; main
-star and tongues | border .84; route ring .75 .14; centre .15; main
-Kerberos | border .82; main
-key bands | centre .2; bands
-flying eagle | border .78; main
+dark star | border .9 = line 2.4; main
+laughing gorgon | border .72 = line 1.4 . 1 key 6.6 . 1.4 line 1.2; main
+scalloped edge | border .85 = line 1.6 scallops 4.4; main long
+sixteen rays | main
+small star | main
+star and tongues | border .64 = line 1.6 . .8 key 7 . 1.2 line 1.2 / @38.6 tongues 4 . 1.2 line 1; main
+Kerberos | border .74 = line 1.8 . 1.2 line .9 . 1.2 plait 7.7; main
+key bands | bands @-35 line 2 . 2 key 9.6 . 2.4 line 2
+flying eagle | border .83 = line 1.4 . .9 teeth 6:1.8; main
 four leaves | main long
-thunderbolt | border .72; main
-wolf head | border .8; main
-bridled horse | border .85; main
-cup | border .88; main
+thunderbolt | border .72 = line 1.6 . 1.4 key 7.5 . 1.5 line 1.4; main
+wolf head | border .83 = line 1.4 . .9 teeth 6:1.8; main
+bridled horse | border .8 = line 6 . 2.4 line 1.2; main
+cup | border .88 = line 3; main
 darts | whole
-dotted edge | border .85; main long
-eagle and hare | border .72; main
-eye | border .8; main
-griffin on an oval | border .84; main
-hero and sea monster | decoration ay .68 1.1; main
-thick bands | bands
-four sigmas | centre .2; main
-gorgon with tongue | border .72; main
-rings and rosette | border .8; centre .3; decoration
-seated Apollo | border .58; main
+dotted edge | border .85 = line 1.4 . 2.3 dots 2.6; main long
+eagle and hare | border .75 = line 1.4 . .9 box 7.2 . 1.2 line 1.4; main
+eye | border .83 = line 1.4 . .9 teeth 6:1.8; main
+griffin on an oval | border .84 = line 1.4 . 2.6 line 1.2; main
+hero and sea monster | decoration ay .68 1.1; main; also hero; also sea monster
+thick bands | drop .15; bands @-44 line 2 . 3 line 7 . 3 line 2 / @-24 key 8 / @-13 line 2 . 2 teeth 6:1
+four sigmas | main each
+gorgon with tongue | border .74 = line 2 . 1.2 surf 5 line 1.6 . .7 line 1.5; main
+rings and rosette | border .76 = line 1.6 . 1 blocks 4:3.1 . .8 line 1 / @41.9 . .8 dots 2.2:3 . .6; main .32; decoration
+seated Apollo | border .6 = line 3 / @43 line 1.6 . 1 key 7:1.5 . 1.5 line 1.6; main
 snake disc | main long
-standing eagle | border .8; main
-bull face | border .78; main
-six hooked rays | border .9; main
-flower carpet | border .88; decoration r .6 .88; decoration r .3 .6; centre .3
-two eye-shapes | border .85; main
+standing eagle | border .83 = line 1.4 . .9 teeth 6:1.8; main
+bull face | border .69 = line 1.4 . 7.4 ^wave 6.6; main
+six hooked rays | border .9 = line 1.6; main
+flower carpet | border .86 = line 1.4 . .6 dots 2:3 . 1.6 line 1.2; main .4; decoration
+two eye-shapes | border .88 = line 1.4 blocks 3:4; main
 two heroes | main
 axe and stars | decoration ay .5 1.1; main long
-double S | centre .2; main
-flowers | border .88 fixed; whole
-frame of scrolls | border .85; whole
+double S | main
+flowers | border peel 1 = line 1.4; whole
+frame of scrolls | border peel 2 = line 1.4 . 1.1 line 1.5; whole
 hourglass | whole
 rays and arcs | whole
 spine and scrolls | whole
 spirals | whole
 sprouts | whole
-square scrolls | centre .2; main
-sun faces | decoration ay .45 1.1; main long; figures
+square scrolls | main
+sun faces | main each
 twigs | whole
-waves | decoration ay .15 1.1; main long
-zigzag bands | bands
-curled halves | border .88; split halves; whole
-S-scrolls | centre .25; main
-bands | bands
-chequer and wheels | centre .2; division q; decoration
-chequer band | centre .25; band y -.2 .2; decoration
+waves | whole
+zigzag bands | bands @-43 line 3 . 3 line 2 / @-29 ^teeth 11:.82 . 3 line 2.4
+curled halves | border .88 = line 1.4; split halves; whole
+S-scrolls | main
+bands | bands @-50! line 12 / @-32! line 2 . 3 line 5 . 4 line 2 / @-8! line 16 / @14! line 3 . 4 line 9 . 3 line 2 . 4 line 3
+chequer and wheels | main .2; division q; decoration
+chequer band | main .25; band @-13! line 2 lozenges 22 line 2; decoration
 cranes | main
 crescents and leaves | whole
-crossed bands | route line 0 -1.2 0 1.2 .3; route line -1.2 0 1.2 0 .22; decoration
+crossed bands | route line 0 -1.2 0 1.2 .46 = line 2.6 . 1.8 line 2.4 . 1.8 line 2.6; route line -1.2 0 1.2 0 .3 = line 3 . 2.8 line 2.4 . 2.8 line 3; decoration
 curled scrolls | whole
 diamond net | whole
-four boars | decoration ay .15 1.1; main long
+four boars | drop ax 0 .1; main each
 heavy scrolls | whole
 scroll frame | whole
 scroll spine | whole
@@ -77,139 +79,139 @@ six spirals | whole
 small scrolls | whole
 spirals and chequer | whole
 torcs | whole
-two triangles | centre .25; division
+two triangles | main .25; division
 waves and stars | whole
-triple whirl | border .76; main
-chain of rings | border .55; main
+triple whirl | border .77 = line 2 . 2 line 3 . 2 line 1.2; main
+chain of rings | border .47 = line 1.8 . 1.4 links 18.8 . 2.6 line 1.4; main
 curls and leaves | whole
-dogs and wheel | centre .3; main
-eight scrolls | centre .3; main
+dogs and wheel | main each
+eight scrolls | main
 garland | whole
 halves and scrolls | split lower; whole
-key pattern | centre .2; bands
+key pattern | bands @-34 line 1.6 . 1.4 key 8 / @-21 key 8 . 1.2 line 1.6
 little spirals | whole
-ring | border .9; centre .2; main
-rings and cross | centre .15; route line 0 -1.2 0 1.2 .08; route line -1.2 0 1.2 0 .12; decoration
-spiral face | border .9; main
+ring | border .9 = line 2; main
+rings and cross | route line 0 -1.2 0 1.2 .16 = line 3; route line -1.2 0 1.2 0 .15 = line 3 . 1 line 3; decoration
+spiral face | border .9 = line 1.8; main
 thin scrolls | whole
 three wheels | main long
-curled star | decoration ay .6 1.1; main
-diamond | border .9; main fit
+curled star | decoration ay .45 1.1; main
+diamond | border .9 = line 1.4; main fit
 diamond and scrolls | whole
-eight spirals | centre .3; main
+eight spirals | main
 four petals | main
-lattice | border .9; whole
-scrollwork | border .85; whole
-serpent star | main .5; decoration
-shell | centre .2; main
+lattice | border .92 = line 1.6; whole
+scrollwork | border .88 = line 1.4 . 1.7 dots 1.8:3.1; whole
+serpent star | main .55; decoration
+shell | main
 tendrils | whole
 tree of life | whole
-bull in a wreath | border .72; main
-eight petals | centre .2; main
-standing stag | border box .9 fixed; decoration y .7 .9; main
-star rings | border .72; centre .3; decoration
-bars | bands x -.8 .8
-bright star | centre .2; main
-eagle wings | border .85; main
-eagles and rosette | border .88; decoration y -1 -.2; main
-sunrays | border .88; main y -1 .05; main
-two birds and a star | border .88; decoration y -1 -.45; centre .2; main
-horned sign | border .75; main
-lion griffin | border .88; main
+bull in a wreath | border .66 = ivy 11.2; main
+eight petals | main
+standing stag | border peel 2 fixed = line 1.8 . 1.2 line 1; drop y .78 .88; main
+star rings | border .68 = line 1.6 . 2.4 teeth 11:1.79; main
+bars | bands x -.8 .8 @-49! lozblock 10 / @-36.6! line 2 . 1.2 line 2 / @-29.4! lozblock 10 / @-17! line 2 . 1.2 line 2 / @-9.8! lozblock 10 / @2.6! line 2 . 1.2 line 2 / @9.8! lozblock 10 / @22.2! line 2 . 1.2 line 2 / @29.4! lozblock 10
+bright star | main
+eagle wings | border .88 = line 5; main
+eagles and rosette | border .9 = line 1.8 . 1.6 line .9; decoration y -1 -.2; main each
+sunrays | border .93 = line 2.4; main
+two birds and a star | border .9 = line 3; decoration y -1 -.3; main .2; main each
+horned sign | border .8 = line 1.6 . .8 teeth 5:1.4; drop y -1 -.2; main
+lion griffin | border .92 = line 2; main
 zigzag moon | main
-curl cross | centre .15; route line 0 -1.2 0 1.2 .1; route line -1.2 0 1.2 0 .1; decoration
-four blades | centre .2; main
+curl cross | main .15; route line 0 -1.2 0 1.2 .12 = holes 3.2:1.9; route line -1.2 0 1.2 0 .1 = holes 3.2:1.9; decoration
+four blades | main
 four scrolls | whole
-four serpents | border .9; centre .25; route line 0 -1.2 0 1.2 .14; route line -1.2 0 1.2 0 .14; main
-four-point star | decoration ax .5 1.1; centre .2; main
-framed scrolls | border box .9 fixed; decoration ay .4 1.1; main
-knot of rings | decoration ay .7 1.1; border .26; centre
-ring wall | border .88; centre .25; main
-spoked wheel | border .9; centre .2; main
-cross | band y -.15 .15; main
-feathers | band y -1.1 -.75; band y .75 1.1; whole
-petal wheel | border .85; centre .3; main
-round maze | border .82; centre .2; whole
+four serpents | border .92 = line 1.8; main .27; route line 0 -1.2 0 1.2 .3 = line 1.9 . 1 line 4.2 . 1 line 1.9; route line -1.2 0 1.2 0 .22 = line 1.9 . 1 line 4.2 . 1 line 1.9; main each
+four-point star | decoration ax .5 1.1; main
+framed scrolls | border peel 1 fixed = line 1.6; decoration ay .4 1.1; main
+knot of rings | main .6; decoration
+ring wall | border .88 = line 3; main
+spoked wheel | border .9 = line 2; main
+cross | band @-8! line 2 . 1 twist 10:1.05 . 1 line 2; main each
+feathers | band @-46 line 2 . 2 line 2; whole
+petal wheel | border .86 = line 1.4 rungs 4.2:1.1 line 1.2; main
+round maze | border .85 = line 4; main
 scroll arms | whole
 scrolls and combs | whole
-six-petal rosette | border .85; main
-swirl | border .85; main
-double axe | border .88; main
-four horses | centre .25; main
-half suns | border .77; route arc 0 -.82 .33 .36; route arc 0 .82 .33 .36; route arc .82 0 .33 .36; route arc -.82 0 .33 .36; centre .25; decoration r .25 .7
-horse head and palm | border .82; main
-palm | border .6; lines r .5 .6; main
+six-petal rosette | border .88 = line 5; main
+swirl | border .78 = line 4; main
+double axe | border .88 = line 3; main
+four horses | main each
+half suns | border .8 = line 1.8 . 2.2 dots 2:3 . 3 line 1.2; route arc 0 -.82 .36 .32 = dots 2:3.1 . 2 line 1.6 . 2.4 line 6; route arc 0 .82 .36 .32 = dots 2:3.1 . 2 line 1.6 . 2.4 line 6; route arc .82 0 .36 .32 = dots 2:3.1 . 2 line 1.6 . 2.4 line 6; route arc -.82 0 .36 .32 = dots 2:3.1 . 2 line 1.6 . 2.4 line 6; main .25
+horse head and palm | border .85 = holes 6.4:2.3; main
+palm | border .53 = line 2 . 4 cups 12.5 . 2.5 line 1.6; main
 star and spears | main
-sun star | border .9; centre .15; main
-eagle in a wreath | border .62; main
+sun star | border .9 = line 1.6; main
+eagle in a wreath | border .62 = laurel 12:.7; main
 folded wings | whole
-framed quarters | centre .2; main
-lightning and lions | main
-lion face | border .7; main
+framed quarters | main
+lightning and lions | decoration ay 0 .25; whole
+lion face | border .59 = line 3 . 4 ^spikes 11 line 1.6; main
 scroll lattice | whole
-two moons | border .88; centre .3; decoration
-two rings and moons | centre .2; main
+two moons | border .9 = line 2.4; main .3; decoration
+two rings and moons | decoration y -.2 .2; main
 wings | whole
 wings and bolts | whole
 wings and stars | whole
 wreath | main
-amphora | border .88; main
-hippocamp | border .9; main
-moons and lion heads | border .9; main
-owl of Athens | border .9; main
-big serpent | border .78; main
-cock | border .8; main
-eight-ray star | border .8; centre .15; main
+amphora | border .9 = line 2; main
+hippocamp | border .92 = line 2.4; main
+moons and lion heads | border .92 = line 1.4; main
+owl of Athens | border .92 = line 2.4; main
+big serpent | border .83 = line 1.4 . .9 teeth 6:1.8; main
+cock | border .82 = line 1.4 . 1 dots 2:2.7 . 2 line 1.2; main
+eight-ray star | border .74 = line 1.4 . 3 dots 3.2:4 . 3.8 line 1.4; main
 four loops | whole
-flower rings | border .85; centre .25; decoration
-four-spoked wheel | border .85; centre .2; main
-lion in a ring | border .85; main
+flower rings | border .76 = line 1.4 . .9 arcs 4.4 . 2.7 line 1.4; main .5; decoration
+four-spoked wheel | border .9 = line 5; main
+lion in a ring | border .88 = holes 5:3.4; main
 knotwork | whole
-lambda | border .72; main
-lion medal | border .8; main
-ox skull | border .78; main
+lambda | border .75 = line 1.4 . 1.2 key 6.4 . 1.4 line 1.2; main
+lion medal | border .81 = line 2.4 . 1.4 dots 2.4:3 . 1.8 line 1.2; main
+ox skull | border .83 = line 1.4 . .9 teeth 6:1.8; main
 pair of serpents | main
-rosette | border .9; centre .25; main
-scorpion in a ring | border .85; main
-spokes | centre .2; main
-springing stag | border .78; main
-swooping eagle | border .78; main
-three legs | border .78; main
+rosette | border .9 = line 1.6; main
+scorpion in a ring | border .89 = line 5; main
+spokes | main
+springing stag | border .83 = line 1.4 . .9 teeth 6:1.8; main
+swooping eagle | border .83 = line 1.4 . .9 teeth 6:1.8; main
+three legs | border .83 = line 1.4 . .9 teeth 6:1.8; main
 trident with scrolls | main
-trophy cup | border .78; main
+trophy cup | border .83 = line 1.4 . .9 teeth 6:1.8; main
 two dolphins | main
-two elephants | border .9; band y -.9 -.45; band y .45 .9; main
-two serpents | border .9; main
-wreath and club | border .62; main
+two elephants | border .94 = line 2.4; band @-46 dentils 19.3:.42 . 1.4 line 3.3; main each
+two serpents | border .93 = line 2; main
+wreath and club | border .64 = line 2.4 . 3 laurel 11:.8; main
 antlers | main long
 big curls | whole
 big scrolls | whole
 chequer and curls | whole
 chequer and rings | division q; decoration
-chequer and spirals | centre .2; division q; decoration
-chequer quarters | centre .2; division q; decoration
-circles and dots | centre .2; band y -.12 .12; decoration
+chequer and spirals | main .2; division q; decoration
+chequer quarters | main .2; division q; decoration
+circles and dots | band @-6! chequer4 12; decoration
 clover scrolls | whole
 curls and four stars | whole
-disc of rings | border .9; centre .45; decoration
+disc of rings | border .9 = line 3; main .35; decoration
 double scrolls | whole
-drops | border .85; whole
-eight wedges | centre .2; main
+drops | border .9 = . .8 dots 2:3 . .6; whole
+eight wedges | main
 fine scrolls | whole
 flowers and shells | whole
-fretted edge | border .72; whole
-hanging drops | border .85; main
-key bands and moons | bands ay .25 1.1; decoration
-knotted rings | border box .88 fixed; centre .2; decoration
-lattice of bars | border .9; centre .15; division
+fretted edge | border .72 = line 1.4 . 4 fret 5.6; whole
+hanging drops | border peel 1 = line 1.6; main
+key bands and moons | bands ay .25 1.1 @-45 line 3 . 4 line 3 / @-32.6 key 5:1.6 . 2 line 3.6 . 4 line 3; decoration
+knotted rings | border peel 1 fixed = line 2; main
+lattice of bars | border .91 = line 4; division
 lightning and moons | whole
 lilies | whole
-moons and scrolls | border .85; whole
-patchwork star | border .9; centre .3; main
-plume and halves | border .85; split lower; whole
+moons and scrolls | border .85 = line 1.6 . 1.8 teeth 3:2; whole
+patchwork star | border .955 = line 1.6; main
+plume and halves | border .86 = line 1.6 rungs 4.2:1.35 line 1.4; split lower; whole
 quarters and torcs | split quarters; main
-quarters with bears | border .97; split quarters; main
-quarters with stags | border .97; split quarters; main
+quarters with bears | border .97 = line 1.6; split quarters; decoration qb; main each
+quarters with stags | border .97 = line 1.6; split quarters; decoration qb; main each
 ring of swirls | whole
 scroll chain | whole
 scroll line | whole
@@ -218,76 +220,90 @@ serpents and torcs | main
 slim curls | whole
 small serpents | main
 spirals and spine | whole
-square curls | border box .92 fixed; whole
-star and spirals | decoration r .6 1.1; centre .25; main
-swirls and chequer | border box .9 fixed; centre .12; band y -.25 .25; decoration
-walls and meander | bands
-bolt | border .85; main
-chequer and deer | border .9; division q; main
-curled arms | border .9; whole
+square curls | whole
+star and spirals | decoration r .6 1.1; main
+swirls and chequer | border peel 1 fixed = line 1.6; drop .2; band @-12! line 1.4 . 1.6 chequer4 18 . 1.6 line 1.4; decoration
+walls and meander | bands ay .33 1.1 @-47 bars 7 / @-36.4 line 1.8 . 2.6 bricks 11 . 2.4 line 1.6; main
+bolt | border .8 = line 5 . 2.4 line 1.4; main
+chequer and deer | border .92 = line 1.6; division q; main each
+curled arms | border .93 = line 1.4; whole
 curls and stars | whole
 diamond knot | main long
-dots and zigzag | border .9; centre .15; bands
+dots and zigzag | border .95 = line 1.6; main .2; bands @-42.8 zigzag 5.6:1.5 . 1.2 line 1.6 / @-29.7 eyes 11.4 . 4.3 line 1.6
 fan of scrolls | whole
 four spirals | whole
 horned arabesque | whole
-club in a wreath | border .62; main
-lozenge cloth | bands
-meander edge | border .72; main long
+club in a wreath | border .55 = line 1.6 . 2 laurel 12:.75; main
+lozenge cloth | bands @-18! cloth 36
+meander edge | border .72 = line 3.4 . 1.8 fret 7.4; main long
 palmettes | whole
-quarters with eagles | border .9; split quarters; main
-rings of the long shield | border .72; main
-star and edge | border .82; main
+quarters with eagles | border .92 = line 1.6; split quarters; main
+rings of the long shield | main .67; border .67 = line 2 . 1.6 line 11
+star and edge | border .88 = line 1.4 teeth 3.6:1.9; main
 star tendrils | whole
-stripes | vbands ax .3 1.1; bands
-zigzag and bands | border .9; centre .2; bands
-chequer | border .9; division
+stripes | bands y -.3 .3 @-12! line 3 . 3 line 12 . 3 line 3; route line .55 -1.2 .55 -.3 .4 = line 1.4 . 4 line 2; route line .55 .3 .55 1.2 .4 = line 1.4 . 4 line 2; route line -.55 -.3 -.55 -1.2 .4 = line 1.4 . 4 line 2; route line -.55 1.2 -.55 .3 .4 = line 1.4 . 4 line 2
+zigzag and bands | border .95 = line 1.6; main .2; bands @-39 line 2 . 3 line 3 / @-27.2 zigzag 10.4:.8 . 3.8 line 2
+chequer | border .925 = line 3; division
 corner tendrils | whole
-eight-point star | border .9; centre .2; main
-meander and eggs | border .9; band y -.3 -.02; division y -1.1 -.3; decoration
-meander and star | border box .85 fixed; main
-petals | border .9; centre .3; main
+eight-point star | border .95 = line 1; main
+meander and eggs | border .94 = line 2; band @-18! line 2 . 1.6 key 9.4 . 2 line 2; division y -1.1 -.3; decoration
+meander and star | main
+petals | border .9 = line 1.6; main
 slender scrolls | whole
-star and flowers | decoration ax .4 1.1; centre .15; main
-two scorpions | border box .88 fixed; main
-woven bands | border .9; vbands
-corner beasts | centre .35; main
-curled beasts | centre .3; main
+star and flowers | decoration ax .4 1.1; main
+two scorpions | border peel 1 fixed = line 2.4; main each
+woven bands | border .95 = line 2.4; vbands @12 line 1.6 . 1.4 teeth 16.6:.66 . 1.4 line 1.6 / @37 rungs 13:.69 / @-10! rungs 20:.45
+corner beasts | main .5; main each
+curled beasts | main .5; main each
 curls on dark | whole
-diamonds | border box .9 fixed; main fit
-framed diamond | border box .88 fixed; main fit
+diamonds | border peel 1 fixed = line 1.2; main fit
+framed diamond | border peel 1 fixed = line 2; main fit
 lightning cross | whole
-shield knot | decoration ax .5 1.1; centre .25; main
-studded stripes | vbands
-bronze disc | border .85; main
+shield knot | decoration ax .5 1.1; main
+studded stripes | vbands @7 line 6 . 3.2 dots 2.6:2.1 . 3.2 line 4 / @-1.3! dots 2.6:2.1
+bronze disc | border .84 = line 4 . 3 line 1.4; main
 claws | whole
-eight-part wheel | border .85; whole
+eight-part wheel | border .91 = line 4; whole
 four arcs | whole
-four moons | border .78; centre .2; decoration
-horses and band | band y -.15 .15; main
-horses and bars | border .92; centre .32; route line 0 -1.2 0 1.2 .32; route line -1.2 0 1.2 0 .32; main
+four moons | border .83 = line 1.6 cutteeth 5:2 line 1.4; main .2; decoration
+horses and band | drop y -.17 .17; band @-6! line 12; main each
+horses and bars | border .94 = line 2; main .33; route line 0 -1.2 0 -.34 .42 = twist 6.7 . 2.1 twist 6.7; route line 0 .34 0 1.2 .42 = twist 6.7 . 2.1 twist 6.7; route line -1.2 0 -.34 0 .42 = twist 6.7 . 2.1 twist 6.7; route line .34 0 1.2 0 .42 = twist 6.7 . 2.1 twist 6.7; main each
 leaf and waves | division
 leaf fans | division
 leaves | whole
-side scrolls | centre .3; main
-two horse heads | border .88; decoration r .7 .88; main
+side scrolls | main
+two horse heads | border .93 = line 2; decoration r .7 .93; main
 wheels and leaves | main
 crossed horns | whole
 wheels and scrolls | main
-cross and stars | centre .12; route line 0 -1.2 0 1.2 .1; route line -1.2 0 1.2 0 .1; decoration
-falcon | border .78; main
+cross and stars | route line 0 -1.2 0 1.2 .12 = line 2; route line -1.2 0 1.2 0 .17 = bars 8:.5; decoration
+falcon | border .83 = line 1.4 . .9 teeth 6:1.8; main
 laurels | main
-ring of dots | border .9; centre .2; decoration
-toothed edge | border .65
-feather cross | centre .15; route line 0 -1.2 0 1.2 .14; route line -1.2 0 1.2 0 .14
-slanted stripes | border .96; centre .2; division
-three rings | vbands ax .55 1.1; main
-archer with a star | border .74; main
-horse in a ring | border .82; main
-medusa | border .85; main
-two lions | border .75; main
-two sphinxes | border .9; main
-running wave band | border .7
-crescent band | border .7
-small hexafoil | border .85; main
-@celtic: knot wheel | border .7; main
+ring of dots | border .8 = line 2 . 3.2 dots 3.6:4; main
+toothed edge | border .7 = line 3 . 2 fret 8
+feather cross | main .17; route line 0 -1.2 0 1.2 .24 = feather 10.8; route line -1.2 0 1.2 0 .24 = feather 10.8
+slanted stripes | border .97 = line 2; main .2; division
+three rings | vbands @18 line 2 . 2 line 1.4; main each long
+archer with a star | border .74 = line 1.4 . 1 laurel 8:.75; main
+horse in a ring | border .86 = line 3 . 2 line 1; main
+medusa | border .92 = line 2; main
+two lions | border .75 = line 1.6 . .7 sprouts 5.7 . 2.4 line 1.2; drop y .5 .7; main each
+two sphinxes | border .93 = line 2.4; decoration y .6 .9; decoration y -.6 -.3; drop y .43 .5; main each
+running wave band | border .7 = line 1.1 . 1 wave 8 . 1 line 1.1
+crescent band | border .7 = line 1.1 . 1 u_crescent 8:1.6 . 1 line 1.1
+small hexafoil | border .9 = line 3.8; main
+@celtic: knot wheel | border .7 = line .8 . .8 plait 5 . .8 plait 5 . .8 line .8; main
+goat | main each
+hound and dots | main each
+hound under the moon | main each
+boar and wheel | main each
+triskele | main each
+hound and ring | main each
+scrolls and stars | decoration ax .35 .8; main
+corner signs | main ax 0 .2; decoration
+lily cross | main .4; decoration
+zigzags | main ax 0 .2; decoration
+horse and dots | main y -.6 .6; band @-36 dots 2.4:3.7
+cup and horns | main each
+body paint, spirals | main
+embroidered rosettes | main

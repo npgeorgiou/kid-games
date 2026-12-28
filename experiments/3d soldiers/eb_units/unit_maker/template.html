@@ -426,7 +426,7 @@ function drawLibrary() {
   group('Factions', Object.keys(FACTIONS)); group('Other EB factions', Object.keys(OTHERS)); group('Cultures', CULTURES); group('Not used', ['']);
   $('homes').replaceChildren(...list); $('board').replaceChildren(...board); $('homes').scrollTop = z; $('board').scrollTop = y; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
 }
-const ROWS = [['theme', 'New: main symbols'], ['centre', 'New: centre pieces'], ['border', 'New: borders (green: cut from its own symbols)'], ['decoration', 'New: secondary symbols'], ['whole', 'New: whole patterns and field divisions']];
+const ROWS = [['theme', 'New: main symbols'], ['border', 'New: borders (green: from its own symbols)'], ['decoration', 'New: secondary symbols'], ['whole', 'New: whole patterns and field divisions']];
 function newRows(h) {                                                             // the researched symbols, borders and decorations of a faction or culture, above its symbols, marked red
   return ROWS.flatMap(([row, title]) => { const L = D.motifs.filter(m => (h ? m.homes.includes(h) : !m.homes.length) && m.row === row); if (!L.length) return []; const g = el('div', 'signs'); g.append(...L.map(m => sign(m, h, true))); return [el('h4', 'new', title), g]; });
 }
@@ -475,24 +475,23 @@ $('toUnits').onclick = () => show('units'); $('toSymbols').onclick = () => show(
 $('undo').onclick = () => { const [o, homes, placed] = undo.pop() || []; if (!o) return; o.homes = homes; o.placed = placed; follow(); keep(); drawLibrary(); dress(); };
 
 // ---------------- SECTION: SHIELDS -- example shields per faction and culture, composed after the layouts of its symbols
-// 1. Pieces: every researched or cut piece has a role (main, centre, secondary symbol, whole, border, division) and keeps its own
-//    proportions (only made bigger or smaller); a home uses only the pieces and the layouts of the symbols the Symbols view keeps under it.
-//    A border is one unit of a strip, repeated along a route (the shield's edge, a band across, a cross arm, a half circle); any border
-//    fits any route (a fixed one only on shields of its own shape). A division and a piece marked fit are stretched to the shield's edge.
-// 2. Making: MADE shields per home, its templates taken in turn, each on the next of its shield shapes (a template's layout is drawn for
-//    any shape). Each slot takes a random piece of its role (a piece from off the middle only near its own place; no circular piece on a
-//    long shield; over the boss only one whose round centre covers it), else the template's own; the main subject first, as big as the
-//    room lets it (up to GROW times its slot, never under its least size), then centre pieces, then secondary symbols where room is left
-//    (at least a quarter of the main subject's height); with no secondaries of its own, a main subject gets the biggest that fits in its
-//    free room: a pair left and right or above and below, one above or below, or four round it, turned with the shield's curve. Copies
-//    keep the template's turns and mirrors (copies round the middle all turned the same way to it). A template that finds no room is
-//    tried again smaller, else drawn with its own pieces. A shield of bands has only bands and at most a plain line border.
-// 3. Boss: it hides only a circular piece (a piece whose middle is circular as far as the boss reaches); nothing else lies under it,
-//    and routes and lines stop round it.
+// 1. Pieces: every researched or cut piece has a role (main, secondary symbol, whole, border, division) and keeps its own proportions (only
+//    made bigger or smaller); a home uses only the pieces and the layouts of the symbols the Symbols view keeps under it. A border is one
+//    unit of a pattern, repeated along a route (the shield's edge, a band across, a cross arm, a half circle), as thick as that route is in
+//    its template; it goes only where its thinnest line still shows (DETAIL) and its thickest is no slab (SLAB). The edge is a smooth curve.
+//    A division and a piece marked fit are stretched to the shield's edge.
+// 2. Making: MADE shields per home, its templates taken in turn, each on the next of its shield shapes. The main subject first: a single one in
+//    the middle of the shield (on the boss, if it has one), as big as the room lets it (up to GROW times its slot, never under its least size); then
+//    secondary symbols, never under SECOND_LEAST: they go where the free room is, not where the template has them (a pair left and right or above and below, one above
+//    or below, four round it), turned with the shield's curve, a long plant bent along it; a lone main moves a little to make room. Only a ring of
+//    them round the middle, and those between arms or in fields, keep the template's places. No room, no secondary symbols. A template that
+//    finds no room is tried again smaller, else drawn with its own pieces. A shield of bands has only bands, a plain line border and a main where the bands leave the middle free.
+// 3. Boss: it sits on the round middle of a circular piece and hides nothing else; routes and lines stop round it, and round a main in their middle.
 // 4. Level: painted edge length / shield edge length, + .6 per kind of piece, + 1 for a split or divided field; the thirds of a home's
 //    shields are its levels 1-3, each row shows only its own level.
-const LEAST = {main: [.55, .4, .3], whole: [.7, .7, .7], decoration: [.22, .18, .16], centre: [.2, .2, .2]};   // smallest piece, share of the shield's width: one, two, more copies
-const CLEAR = 2.5, LINE = .4, CELL = .5, SIGN = .8;     // room round each piece, thinnest line shown, the grid that checks room (shield 100 high), a sign's circle in the shield's
+const LEAST = {main: [.55, .4, .3], whole: [.7, .7, .7]};                       // smallest piece, share of the shield's width: one, two, more copies
+const SECOND_LEAST = [.27, .22, .19, .18, .13], PLANT = [.5, .4], DETAIL = .62, SLAB = 5, EDGE = 14;      // secondary symbols: smallest for one, two, three, four, six and more (a square one; a narrow one is higher); a bent plant's least length; border lines, and the borders of an edge together, at most (shield 100 high)
+const CLEAR = 2.5, LINE = .5, CELL = .5, SIGN = .8;     // room round each piece, thinnest line shown, the grid that checks room (shield 100 high), a sign's circle in the shield's
 const SHOWN = 8, MADE = 24, GROW = 1.6, METAL = '#9a9488';                      // shields per row, per home; how much bigger than its slot a piece may grow
 const ROLE_OF = {theme: 'main', border: 'border', decoration: 'decoration'};
 const OUT = 1, TAKEN = 2, BOSS = 3;                                                 // grid cells: outside or border, a piece, the boss
@@ -517,6 +516,11 @@ function geo(m) {
 }
 const near = (a, b, f) => Math.abs(Math.log(a / b)) < Math.log(f);
 // ---------------- the shields of the unit maker, face-on
+function smooth(edge, W, d) {                                                     // the edge as a smooth curve just inside the outline, without the mesh's corners and tips: the median, then the mean, of its distance over 2 d + 1 degrees
+  const far = edge.map((p, i) => Math.hypot(p[0] / W, p[1] / 50)), round = f => far.map((_, i) => f(Array.from({length: 2 * d + 1}, (_, j) => far[(i + j - d + 360) % 360])));
+  for (const f of [L => L.sort((a, b) => a - b)[d], L => L.reduce((a, b) => a + b) / L.length]) round(f).forEach((v, i) => { far[i] = v; });
+  edge.forEach((p, i) => { const k = far[i] / Math.hypot(p[0] / W, p[1] / 50); p[0] *= k; p[1] *= k; });
+}
 function shapeOf(s) {                                                              // a shield's outline, size, shape and edge
   const P = []; for (let i = 0; i < s.outline.length; i += 2) P.push([s.outline[i], s.outline[i + 1]]);
   const W = Math.max(...P.map(p => p[0])), area = Math.abs(P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
@@ -528,6 +532,7 @@ function shapeOf(s) {                                                           
       const t = (p[0] * ey - p[1] * ex) / den, u = (p[0] * dy - p[1] * dx) / den; if (t > 0 && u >= 0 && u <= 1) best = Math.min(best, t); });
     edge.push([dx * best, dy * best]);
   }
+  smooth(edge, W, area > .84 * 2 * W * 100 ? 3 : 14);                              // straight-sided shields keep their corners
   const inward = edge.map((p, i) => { const a = edge[(i + 1) % 360], b = edge[(i + 359) % 360], tx = a[0] - b[0], ty = a[1] - b[1], l = Math.hypot(tx, ty) || 1, n = [-ty / l, tx / l]; return n[0] * p[0] + n[1] * p[1] > 0 ? [-n[0], -n[1]] : n; });
   const length = P.reduce((a, p, i) => a + Math.hypot(P[(i + 1) % P.length][0] - p[0], P[(i + 1) % P.length][1] - p[1]), 0);
   return {...s, P, W, family, edge, inward, length, wide: 2 * W / 100};
@@ -554,16 +559,19 @@ function along(R, s) {                                                          
   const a = R.P[lo], b = R.P[lo + 1], l = R.cum[lo + 1] - R.cum[lo] || 1e-9, t = (s - R.cum[lo]) / l, tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l;
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, -ty, tx];
 }
-function layStrip(m, R, th, flip) {                                                 // the unit repeated along R, th thick: a whole number of units round a closed route
-  const g = geo(m), unit = m.P * th, n = R.closed || !m.repeat ? Math.max(1, Math.round(R.L / unit)) : Math.ceil(R.L / unit) + 1;
-  const sx = R.closed || !m.repeat ? R.L / (n * unit) : 1, start = R.closed ? 0 : (R.L - n * unit * sx) / 2, out = [];
-  for (let i = 0; i < n; i++) for (const r of g) out.push(r.map(([u, v]) => { const [x, y, nx, ny] = along(R, start + (i * m.P + u) * th * sx), o = ((flip ? 1 - v : v) - .5) * th; return [x + nx * o, y + ny * o]; }));
+function layStrip(m, R, th, flip) {                                                 // the unit repeated along R, th thick, a whole number of times
+  const g = geo(m), n = Math.max(1, Math.round(R.L / (m.P * th))), sx = R.L / (n * m.P * th), out = [];
+  for (let i = 0; i < n; i++) for (const r of g) out.push(r.map(([u, v]) => { const [x, y, nx, ny] = along(R, (i * m.P + u) * th * sx), o = ((flip ? 1 - v : v) - .5) * th; return [x + nx * o, y + ny * o]; }));
   return out;
 }
-const plainBorder = m => m.plain;
-function borderFits(m, fam) { return !m.fixed || m.family === fam; }
+function bendPlant(m, sh, f, from, len, back) {                                      // a long plant along the shield's curve, f of the way out, its middle at the angle from (degrees), len long
+  const R = route(sh.edge.map(([x, y]) => [x * f, y * f]), true), a = (m.bends + (back ? 180 : 0)) * Math.PI / 180, c = Math.cos(a), si = Math.sin(a), g = geo(m), P = g.flat().map(([x, y]) => [x * si - y * c, x * c + y * si]);
+  const lo = Math.min(...P.map(p => p[0])), hi = Math.max(...P.map(p => p[0])), mid = (Math.min(...P.map(p => p[1])) + Math.max(...P.map(p => p[1]))) / 2, k = len / (hi - lo);
+  return g.map(r => finer(r, .06).map(([x, y]) => { const [px, py, nx, ny] = along(R, R.cum[from] + ((x * si - y * c) - (lo + hi) / 2) * k), o = ((x * c + y * si) - mid) * k; return [px + nx * o, py + ny * o]; }));
+}
+const plainBorder = m => m.plain, borderFits = (m, th, length, least) => m.detail * th >= DETAIL && m.thick * th <= SLAB && (m.plain || length / (m.P * th) >= least);      // least: so many units at least
 // ---------------- the pieces and layouts a home may use
-const pool = (home, role, test, fam) => D.motifs.filter(m => m.homes.includes(home) && (m.role || ROLE_OF[m.row]) === role && !(m.round && fam && fam !== 'round') && test(m));
+const pool = (home, role, test, fam) => D.motifs.filter(m => !m.dot && m.homes.includes(home) && (m.role || ROLE_OF[m.row]) === role && !(m.round && fam && fam !== 'round') && test(m));
 function layoutsOf(home) { return D.symbols.filter(o => o.homes.includes(home) && layouts.has(o.label)).map(o => layouts.get(o.label)); }
 // ---------------- room: a grid over the shield, each cell free, taken by a piece or shut (outside, border, boss)
 function grid(sh) {
@@ -608,14 +616,24 @@ function around(g, t, i0, i1, j0, j1, d, overBoss) {
   }
   return true;
 }
+function reopen(g, ring, sh) {                                                      // the middle kept free for a main: only the boss and what lies outside stay shut
+  const t = {...g, cells: new Uint8Array(g.cells.length)}; fill(t, [ring], 1); t.cells.forEach((v, i) => { if (v) g.cells[i] = sh.shut.cells[i]; });
+}
+function edgeOf(pts, th) {                                                          // a route's whole strip as one ring: nothing else goes between its lines
+  const R = route(pts, false), side = o => Array.from({length: 25}, (_, i) => { const [x, y, nx, ny] = along(R, R.L * i / 24); return [x + nx * o, y + ny * o]; }); return [[...side(th / 2), ...side(-th / 2).reverse()]];
+}
+function ringed(slots) {                                                            // copies all round the middle, as far from it
+  const r = slots.map(q => Math.hypot(q[0], q[1])); return slots.length > 2 && Math.max(...r) < 1.15 * Math.min(...r) && slots.some(q => q[2] % 180);
+}
 // ---------------- composing one shield
 function compose(home, sh, L, rnd, own, shrink = 1) {                              // own: 'apart' = the symbol's own pieces as drawn; 'loose' = its own pieces, crowded or not
-  const W = sh.W, H = 50, inks = [], used = [L.name], fam = sh.family, room = grid(sh), by = sh.boss ? sh.boss[1] : 0, S = Math.min(W, H), sc = (L.sign ? SIGN : 1) * shrink, lines = [];
-  const ownPiece = label => D.motifs.find(m => m.name === L.name + ', ' + label);
+  const W = sh.W, H = 50, inks = [], used = [L.name], fam = sh.family, room = grid(sh), by = sh.boss ? sh.boss[1] : 0, S = Math.min(W, H), sc = (L.sign ? SIGN : 1) * shrink, lines = [], marks = [];
+  const wide = W / (H * (L.sign ? 1 : L.aspect)), ownPiece = label => D.motifs.find(m => m.name === L.name + ', ' + label);      // wide: how much wider than its template the shield is
   const fits = m => m && !(m.round && fam !== 'round');                             // no circular piece on a long shield
-  const pieces = (role, test, label) => own ? [ownPiece(label)].filter(fits) : pool(home, role, test, fam);
+  const pieces = (role, test, label) => own ? [ownPiece(label)].filter(m => own === 'apart' || fits(m)) : pool(home, role, test, fam);
   const take = (role, rings, clip) => { inks.push({role, rings, clip}); if (own !== 'apart') fill(room, rings, TAKEN); };
-  const bossHole = sh.boss ? (() => { const [x, y, r] = sh.boss, c = []; for (let i = 0; i < 48; i++) c.push([x + (r + 2.5) * Math.cos(-i * Math.PI / 24), y + (r + 2.5) * Math.sin(-i * Math.PI / 24)]); return c; })() : null;
+  const circle = (x, y, r) => Array.from({length: 48}, (_, i) => [x + r * Math.cos(-i * Math.PI / 24), y + r * Math.sin(-i * Math.PI / 24)]);
+  const division = L.parts.find(p => p.role === 'division');
   let k = 1, kinds = 0, inner = sh.P, edgeTh = 0, mainH = 0;
   const at = (x, y) => [x * W * k * sc, y * H * k * sc + by];                      // a point of the layout's circle on this shield
   const placed = (m, spots, s) => {                                                 // the rings of every copy at scale s; spots: [x, y (on the shield), turn, mirrored]
@@ -628,98 +646,126 @@ function compose(home, sh, L, rnd, own, shrink = 1) {                           
     }
     return out;
   };
-  const fitted = (m, size) => geo(m).map(r => r.map(([x, y]) => stretch(sh, x / m.pw * size[0], y * size[1], k * sc * (1 - edgeTh / ((W + H) / 2)) / Math.max(L.inner, .5))));      // stretched to the shield inside its border
-  const free = (m, slots, size, role) => {                                          // a piece at the symbol's copies: as big as the room lets it, at least nearly its slot's size
-    geo(m); const n = Math.min(slots.length, 3) - 1;
-    if (m.fit && slots.length === 1 && Math.hypot(...slots[0].slice(0, 2)) < .1) {  // a piece made to fit the shield: stretched to it
-      const R = fitted(m, m.size || size); if (!own && !clear(room, R, false, 0)) return false; take(role, R); used.push(m.label); return true;
-    }
-    const spots = slots.map(([cx, cy, t, mir]) => [...at(cx, cy), t, mir]);
-    const onBoss = sh.boss && spots.some(([X, Y]) => Math.hypot(X - sh.boss[0], Y - by) < sh.boss[2] + 1);
-    if (onBoss && (slots.length > 1 || !m.core)) return false;                     // the boss hides only a circular piece
-    const slot = Math.min(size[0] * W * k * sc / m.pw, size[1] * H * k * sc);       // as big as the symbol's own piece there
-    if (own) { take(role, placed(m, spots, Math.max(slot, onBoss ? sh.boss[2] / m.core : 0))); used.push(m.label); return true; }
-    const second = role === 'decoration' && mainH ? .25 * mainH : 0;               // a secondary symbol: at least a quarter of the main subject's height
-    const least = Math.max(Math.min(LEAST[role][n] * 2 * S / Math.max(m.pw, 1), .8 * slot), second, m.stroke ? LINE / m.stroke : 0, onBoss ? sh.boss[2] / m.core : 0);
-    for (let s = Math.max(least, slot * GROW); s >= least * .999; s *= .92) {      // the biggest that stands clear of the rest
-      const R = placed(m, spots, s);
-      if (clear(room, R, onBoss)) { take(role, R); used.push(m.label); if (role === 'main') mainH = Math.max(mainH, s); return true; }
-    }
-    return false;
+  const stand = (m, spots, s, onBoss) => {                                          // every copy clear of the rest and of the other copies: their rings, or null
+    if (spots.length === 1) { const R = placed(m, spots, s); return clear(room, R, onBoss) ? R : null; }
+    const hold = room.cells.slice(), out = []; let ok = true;
+    for (const q of spots) { const R = placed(m, [q], s); if (!(ok = clear(room, R, false))) break; fill(room, R, TAKEN); out.push(...R); }
+    room.cells.set(hold); return ok ? out : null;
   };
+  const middle = p => p.slots.length === 1 && Math.hypot(...p.slots[0].slice(0, 2)) < .3;
+  const fitted = (m, size) => geo(m).map(r => r.map(([x, y]) => stretch(sh, x / m.pw * size[0], y * size[1], k * sc * (1 - edgeTh / ((W + H) / 2)) / Math.max(L.inner, .5))));      // stretched to the shield inside its border
+  const free = (m, p) => {                                                // a main or whole piece at the symbol's copies, as big as the room lets it: its rings, or null
+    const {slots, size, role} = p, few = Math.min(slots.length, 3) - 1; geo(m);
+    if (m.fit && middle(p)) { const R = fitted(m, m.size || size); return own || clear(room, R, false, 0) ? {R, s: size[1] * H, spots: [[0, by]]} : null; }      // a piece made to fit the shield: stretched to it
+    const slot = Math.min(size[0] * W * k * sc / m.pw, size[1] * H * k * sc);       // as big as the symbol's own piece there
+    if (own) { const spots = slots.map(([x, y, t, mir]) => [...at(x, y), t, mir]); return {R: placed(m, spots, slot), s: slot, spots}; }
+    const alone = middle(p), onBoss = sh.boss && alone; if (onBoss && !m.core) return null;       // the boss hides only a circular piece
+    const hide = onBoss ? sh.boss[2] / m.core : 0, whole = (m.plainRing ? .6 : .9) * shrink * Math.min(2 * H, 2 * W / m.pw), top = !alone ? 2 * slot : p.small ? slot * GROW : hasRing ? slot * 1.3 : whole;
+    const least = Math.max(p.small ? (L.bands ? .28 * 2 * S / Math.max(Math.sqrt(m.pw), .8) : Math.min(.22 * 2 * S / Math.max(m.pw, 1), .8 * slot)) : LEAST[role][few] * 2 * S / Math.max(m.pw, 1) * (hasRing || !alone || m.plainRing ? .8 : 1), m.stroke ? (alone && !p.small ? 1 : 1.6) * LINE / m.stroke : 0, hide);
+    for (let s = Math.max(least, top); s >= least * .999; s *= .93) for (const f of alone ? [1] : [1, .92, .84, .76, 1.08]) {      // the biggest that stands clear of the rest; copies may stand a little nearer the middle than in the template
+      const spots = slots.map(([cx, cy, t, mir]) => [...(alone ? [0, by] : at(cx * f, cy * f)), t, mir]), R = stand(m, spots, s, onBoss); if (R) return {R, s, spots};
+    }
+    return null;
+  };
+  const seconds = L.parts.filter(p => p.role === 'decoration' && (own || !ownPiece(p.label).dot)), hasRing = seconds.some(p => ringed(p.slots));
   const routes = L.parts.filter(p => p.role === 'route'), edges = routes.filter(p => p.kind === 'edge'), across = routes.filter(p => p.kind !== 'edge');
   const chosen = {};                                                                // one border per route label: copies of a band stay alike
-  const borderFor = (p, test) => {
+  const borderFor = (p, th, length, least, test) => {
     if (chosen[p.label]) return chosen[p.label];
-    const P = pieces('border', m => borderFits(m, fam) && test(m), p.label); if (!P.length) return null;
+    const mine = ownPiece(p.label), P = own ? [mine] : pool(home, 'border', m => borderFits(m, th, length, least) && test(m)); if (!P.length && test(mine)) P.push(mine); if (!P.length) return null;
     const m = chosen[p.label] = choose(P, rnd); used.push(m.label); kinds++; return m;
   };
-  for (const p of edges) {                                                          // the border along the edge
-    const m = borderFor(p, L.bands ? plainBorder : () => true); if (!m) { if (L.bands || own) continue; return null; }
-    edgeTh = p.t * (W + H) / 2; const mid = inset(sh, edgeTh / 2), R = layStrip(m, route(mid, true), edgeTh, false);
+  const deep = edges.length ? Math.max(...edges.map(p => p.off + p.t)) * H * Math.min(1, wide) : 0, slim = Math.min(1, wide) * (own || !deep ? 1 : Math.min(1, EDGE * S / H / deep));      // never deeper than EDGE
+  for (const p of edges) {                                                          // the borders along the edge, the outer one first
+    const th = p.t * H * slim, off = p.off * H * slim, m = borderFor(p, th, sh.length, 14, L.bands ? plainBorder : () => true); if (!m) { if (L.bands) continue; return null; }
+    const mid = inset(sh, off + th / 2), R = layStrip(m, route(mid, true), th, false); edgeTh = off + th;
     inks.push({role: 'border', rings: R}); if (own !== 'apart') fill(room, R, OUT); inner = inset(sh, edgeTh); lines.push({route: mid, closed: true});
-    if (!own && !L.parts.some(q => !['border', 'route'].includes(q.role) && !q.extra) && !across.length && !L.lines && m.plain) return null;      // a plain line alone is no painted shield
-    k = Math.min(1.25, Math.max(.75, (1 - p.t) / L.inner));
   }
-  const clip = bossHole ? [inner, bossHole] : [inner];                              // routes and lines stop at the border and round the boss
+  if (edges.length) k = Math.min(1.25, Math.max(.75, (1 - edgeTh / S) / L.inner));
+  const RANK = {main: 0, whole: 1}, solos = L.parts.filter(p => !p.extra && FREE_ROLES.includes(p.role)).sort((a, b) => RANK[a.role] - RANK[b.role]);
+  const heart = across.length && solos.find(p => middle(p) && Math.max(...p.size) < .9), hole = heart ? Math.max(heart.size[0] * W, heart.size[1] * H) / 2 * k * sc + CLEAR : 0;      // a main in the middle of bands or arms: they stop round it
+  if (heart) heart.small = true;
+  if (!own && !solos.length && !seconds.length && !division && !L.lines) solos.push({role: 'main', label: '', slots: [[0, 0, 0, 0]], size: [.6, .6], small: L.bands || across.length > 0});      // bands or a border that leave the middle free get a main there
+  const holeR = Math.max(sh.boss && own !== 'apart' ? sh.boss[2] + 2.5 : 0, heart && !L.bands ? hole : 0), clip = holeR ? [inner, circle(0, by, holeR)] : [inner];
+  const pass = rings => { if (own !== 'apart') fill(room, rings, TAKEN); };
   for (const p of across) {                                                         // bands, cross arms, half circles
-    const m = borderFor(p, () => true); if (!m) { if (own) continue; return null; }
-    const pts = p.pts.map(([x, y]) => at(x, y)), dx = Math.abs(p.pts[p.pts.length - 1][0] - p.pts[0][0]), dy = Math.abs(p.pts[p.pts.length - 1][1] - p.pts[0][1]);
-    const th = p.t * (dy < .01 ? H : dx < .01 ? W : (W + H) / 2) * k * sc, R = layStrip(m, route(pts, p.closed), th, p.flip);
-    take(p.band ? 'band' : 'route', R, clip); lines.push({route: pts, closed: p.closed});
+    const dx = Math.abs(p.pts[p.pts.length - 1][0] - p.pts[0][0]), dy = Math.abs(p.pts[p.pts.length - 1][1] - p.pts[0][1]), th = p.t * H * sc * (dy < .01 && dx > .01 ? k : dx < .01 && p.band ? k * wide : Math.min(1, wide));
+    const line = route(p.pts.map(([x, y]) => at(x, y)), false).L, m = borderFor(p, th, Math.min(line, 2 * W), 4, () => true); if (!m) return null;
+    const pts = p.pts.map(([x, y]) => at(x, y)), R = layStrip(m, route(pts, false), th, p.flip);
+    inks.push({role: p.band ? 'band' : 'route', rings: R, clip}); pass(edgeOf(pts, th)); lines.push({route: pts, closed: false});
   }
+  if (holeR && heart && own !== 'apart') reopen(room, circle(0, by, holeR), sh);
   if (L.lines) {                                                                    // the lines of the layout, as drawn
     const R = geo(L.lineGeo ||= {kind: 'whole', d: L.lines, u: L.u, w: L.lw}).map(r => r.map(([x, y]) => at(x, y)));
-    if (!own && !clear(room, R, false, 0)) return null; inks.push({role: 'line', rings: R, clip});
+    if (!own && !clear(room, R, false, 0)) return null; take('line', R, clip);
   }
-  const division = L.parts.find(p => p.role === 'division');
-  if (division) { const m = ownPiece(division.label); if (m) { kinds++; used.push(m.label); inks.push({role: 'division', rings: geo(m).map(r => r.map(([x, y]) => stretch(sh, x, y, Math.hypot(x, y) > .97 ? 1.15 : 1)))}); } }
-  const RANK = {main: 0, whole: 1, centre: 2, decoration: 3};                       // the main subject first, the secondary symbols last, where room is left
-  const alone = L.parts.filter(p => !p.extra && FREE_ROLES.includes(p.role)).sort((a, b) => RANK[a.role] - RANK[b.role]);
-  if (L.bands && !own) alone.length = 0;                                            // a shield of bands has only bands
-  let hollowMain = null, hasCentre = false;
-  for (const p of alone) {
-    if (p.role === 'centre') hasCentre = true;
-    const central = p.slots.length === 1 && Math.hypot(...p.slots[0].slice(0, 2)) < .15, boss = sh.boss && central;
-    const here = m => !m.place || Math.hypot(m.place[0] - p.slots[0][0], m.place[1] - p.slots[0][1]) < .3;
-    let P = p.role === 'whole' ? pieces('whole', m => near((geo(m), m.pw), W / H, 1.2) && (m.split || null) === (p.split || null), p.label)
-      : pieces(p.role, m => (!p.turned || m.turns) && (!m.only || fam !== 'round') && here(m) && !!m.fit === !!p.fit && (!boss || m.core > 0), p.label)
-        .concat(own ? [] : p.role === 'centre' ? pool(home, 'decoration', m => m.radial && (!boss || m.core > 0), fam) : p.role === 'main' && p.slots.length === 1 && !boss ? pool(home, 'whole', m => !m.split && near((geo(m), m.pw), W / H, 1.2), fam) : []);
-    const mine = ownPiece(p.label), tries = [...new Set([choose(P, rnd), choose(P, rnd), mine].filter(m => fits(m) && (!boss || m.core > 0)))];
-    let done = false;
-    for (const m of tries) if (free(m, p.slots, p.size, p.role)) { done = true; kinds++; if (p.role === 'main' && m.hollow && central) hollowMain = p; break; }
-    if (!done && p.role === 'main' && own !== 'apart') return null;                 // a main subject that finds no room: no shield (the maker tries again smaller, or on another shape)
-  }
-  if (!own && !alone.some(p => p.role === 'decoration') && mainH) {               // secondary symbols round a main subject, where the room is
-    const P = pool(home, 'decoration', () => true, fam);
-    if (P.length && secondaries(choose(P, rnd))) kinds++;
-  }
-  function secondaries(m) {                                                         // the biggest symmetric pair (left and right, above and below), single one or four that fits
-    geo(m); const ways = [[[-1, 0], [1, 0]], [[0, -1], [0, 1]], [[0, -1]], [[0, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]]], cx = 0, cy = by;
-    let best = null;
-    for (const way of ways) for (let s = .5 * mainH; s >= .25 * mainH && (!best || s > best.s); s *= .9) for (let d = .3; d <= .95; d += .05) {
-      const spots = way.map(([a, b]) => { const X = cx + a * d * W * .9, Y = cy + b * d * H * .9, ang = Math.atan2(b * H, a * W) * 180 / Math.PI + 90; return [X, Y, m.turns ? ang : 0, !m.turns && a < 0 ? 1 : 0]; });      // a sign turned with the curve, a figure mirrored on the left
-      const R = placed(m, spots, s); if (clear(room, R, false)) { best = {s, R}; break; }
+  if (division) { const m = ownPiece(division.label), R = geo(m).map(r => r.map(([x, y]) => stretch(sh, x, y, Math.hypot(x, y) > .97 ? 1.15 : 1))); kinds++; used.push(m.label); inks.push({role: 'division', rings: R}); if (seconds.length || solos.length) pass(R); }
+  const keepsPlaces = p => across.length || division || L.split || solos.length > 1 || p.slots.length >= 5 || ringed(p.slots);      // those round the middle, between arms or in fields keep the template's places
+  if (own) seconds.forEach(p => { const m = ownPiece(p.label), size = (geo(m), Math.min(p.size[0] * W * k * sc / m.pw, p.size[1] * H * k * sc)), R = placed(m, p.slots.map(([x, y, t, mir]) => [...at(x, y), t, mir]), size); if (own === 'apart' || size >= .8 * secondLeast(m, 6) && clear(room, R, false)) take('decoration', R); });      // on a shield no tiny ones, not even its own
+  for (const p of solos) {
+    const boss = sh.boss && middle(p), good = m => own === 'apart' || fits(m) && (!boss || m.core > 0);
+    const P = p.role === 'whole' ? pieces('whole', m => near((geo(m), m.pw), W / H, 1.2) && (m.split || null) === (p.split || null) && good(m), p.label)
+      : pieces('main', m => (!p.turned || m.turns) && (!m.only || fam !== 'round') && !!m.fit === !!p.fit && good(m), p.label).concat(!own && middle(p) && !heart && !boss ? pool(home, 'whole', m => !m.split && near((geo(m), m.pw), W / H, 1.2), fam) : []);
+    const tries = [...new Set([choose(P, rnd), choose(P, rnd), ownPiece(p.label)].filter(m => m && (own === 'apart' || good(m))))]; let done = null;
+    for (const m of tries) {
+      const wants = !own && !seconds.some(keepsPlaces) && !L.bands && solos.length === 1 && p.role === 'main' && pool(home, 'decoration', () => true, fam), first = free(m, p); if (!first) continue;
+      done = first; let extra = null;
+      if (wants && wants.length) {                                                  // room for secondary symbols: as the main stands, else a little smaller or moved, if the template has some
+        const d = choose(wants, rnd), alone = middle(p) && !boss && !m.fit;
+        for (const [q, down] of seconds.length ? [[1, 0], [.88, 0], ...(alone ? [[.95, .1], [.85, .14]] : []), [.75, 0], [.65, 0]] : [[1, 0]]) {
+          let R = first.R, spots = first.spots; if (q < 1) { spots = first.spots.map(([x, y, ...a]) => [x, y + down * 2 * H, ...a]); if (m.fit) break; R = placed(m, spots, first.s * q); if (!clear(room, R, boss)) continue; }
+          const hold = room.cells.slice(); fill(room, R, TAKEN); extra = secondaries(d, seconds.length ? seconds[0].slots.length : 0); room.cells.set(hold);
+          if (extra) { done = {R, s: first.s * q, spots}; break; }
+        }
+        if (extra) { used.push(d.label); kinds++; }
+      }
+      take(p.role, done.R); mainH = Math.max(mainH, done.s); used.push(m.label); kinds++; if (p.role === 'main') marks.push(...done.spots.map(q => [q[0], q[1], Math.max(3, Math.min(.16 * done.s, .3 * done.s * m.pw))])); if (extra) take('decoration', extra); break;
     }
-    if (!best) return false; take('decoration', best.R); used.push(m.label); return true;
+    if (!done && own !== 'apart' && (p.label || !across.length)) return null;     // a main subject that finds no room: no shield (the maker tries again smaller, or on another shape)
   }
-  if (hollowMain && !hasCentre && !own) {                                          // rays round nothing get a centre piece
-    const P = pool(home, 'centre', m => !sh.boss || m.core > 0, fam).concat(pool(home, 'decoration', m => m.radial && (!sh.boss || m.core > 0), fam));
-    if (P.length) { const s = hollowMain.slots[0], z = Math.min(...hollowMain.size) * .5; if (free(choose(P, rnd), [[s[0], s[1], 0, 0]], [z, z * W / H], 'centre')) kinds++; }
+  let ringDone = false;
+  if (!own) for (const p of seconds) if (keepsPlaces(p)) {                         // round the middle, between arms, in the fields: the template's places, as big as the room lets them
+    const P = pool(home, 'decoration', m => !p.turned || m.turns, fam); if (!P.length) continue;
+    for (const m of new Set([choose(P, rnd), choose(P, rnd)])) {
+      geo(m); const spots = p.slots.map(([x, y]) => { const [X, Y] = at(x, y); return [X, Y, ...facing(m, X, Y)]; }), least = secondLeast(m, p.slots.length); let R = null;
+      for (let s = least * 2; s >= least * .999 && !R; s *= .92) R = stand(m, spots, s, false);
+      if (R) { take('decoration', R); used.push(m.label); kinds++; ringDone ||= ringed(p.slots); break; }
+    }
+  }
+  if (hasRing && !own && !ringDone) return null;                                   // a main kept small for a ring round it that finds no room: the maker tries again
+  function facing(m, X, Y) { return m.turns ? [Math.atan2(Y - by, X) * 180 / Math.PI + 90, 0] : [0, X < -1 ? 1 : 0]; }      // a sign turned the same way to the middle wherever it stands, a figure upright and mirrored on the left
+  function secondLeast(m, n) { return SECOND_LEAST[n > 5 ? 4 : Math.min(n, 4) - 1] * 2 * S / Math.max(Math.sqrt(m.pw), .6); }
+  function secondaries(m, n) {                                                      // secondary symbols where the free room is: the way that lets them be biggest (n: as many as the template has, if as big)
+    geo(m); let best = null; const better = (size, count) => { const v = size * (count === n ? 1.25 : 1); return !best || v > best.v ? v : 0; }, try_ = (R, size, count) => { const v = better(size, count); if (v && clear(room, R, false)) best = {R, v}; };
+    if (m.bends !== undefined) {
+      const ways = [[[270, 0]], [[90, 0]], [[270, 0], [90, 0]], [[180, 0], [0, 1]]];
+      for (const way of ways) for (let len = 1.3 * 2 * S; len >= PLANT[way.length - 1] * 2 * S; len *= .92) { const before = best; for (let f = .9; f > .5; f -= .05) { try_(way.flatMap(([a, back]) => bendPlant(m, sh, f, a, len, back)), len * Math.sqrt(way.length), way.length); if (best !== before) break; } if (best !== before) break; }
+    } else {
+      const ways = [[[-1, 0], [1, 0]], [[0, -1], [0, 1]], [[0, -1]], [[0, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-.7, -1], [.7, -1], [-.7, 1], [.7, 1]]];
+      for (const way of ways) for (let least = secondLeast(m, way.length), s = Math.min(2 * least, 1.2 * S); s >= least * .999; s *= .92) {
+        const before = best;
+        for (let d = .95; d >= .35; d -= .05) {
+          const spots = way.map(([a, b]) => { const l = Math.hypot(a, b), X = a / l * d * W, Y = by + b / l * d * H; return [X, Y, ...facing(m, a * W, by + b * H)]; });
+          const v = better(s * Math.sqrt(way.length), way.length), R = v && stand(m, spots, s, false); if (R) best = {R, v}; if (best !== before) break;
+        }
+        if (best !== before) break;
+      }
+    }
+    return best && best.R;
   }
   if (!inks.length) return null;
   let edges2 = 0; for (const r of inks.flatMap(i => i.rings)) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; edges2 += Math.hypot(b[0] - a[0], b[1] - a[1]); }
-  const split = L.parts.find(p => p.split) ? L.split : null;
-  return {sh, inks, split, lines, used, score: edges2 / sh.length + .6 * kinds + (split || division ? 1 : 0)};
+  const split = L.parts.find(p => p.split) || L.split && !L.parts.some(p => p.role === 'whole') ? L.split : null;
+  return {sh, inks, split, lines, marks, used, score: edges2 / sh.length + .6 * kinds + (split || division ? 1 : 0)};
 }
-const FREE_ROLES = ['main', 'decoration', 'centre', 'whole'];
+const FREE_ROLES = ['main', 'whole'];
 
 // ---------------- drawing them, and the view: three rows per home, one per unit level
 const SECOND = {halves: (x0, y0, x1, y1) => `M0 ${y0}H${x1}V${y1}H0z`, upper: (x0, y0, x1) => `M${x0} ${y0}H${x1}V0H${x0}z`, lower: (x0, y0, x1, y1) => `M${x0} 0H${x1}V${y1}H${x0}z`,
                 quarters: (x0, y0, x1, y1) => `M0 ${y0}H${x1}V0H0zM${x0} 0H0V${y1}H${x0}z`};
 const pathOf = rings => rings.map(r => 'M' + r.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') + 'z').join('');
 let svgId = 0;
-const ROLE_INK = {border: '#c8321e', band: '#c8321e', route: '#c8321e', centre: '#2e8b3a', decoration: '#2d4fd0', whole: '#16807d', division: '#7a4fb0', line: '#8f8a80'};
+const ROLE_INK = {border: '#c8321e', band: '#c8321e', route: '#c8321e', decoration: '#2d4fd0', whole: '#16807d', division: '#7a4fb0', line: '#8f8a80'};
 function shieldSvg(c, [a, b], byRole) {                                             // byRole: each piece in the colour of its role, each route's line drawn
   const x0 = -c.sh.W - 2, out = 'M' + c.sh.P.map(p => p.join(' ')).join('L') + 'z', id = 'sh' + svgId++, field = c.inks.filter(i => i.role === 'division');
   const two = byRole ? null : c.split ? SECOND[c.split](x0, -52, -x0, 52) : field.length ? field.map(i => pathOf(i.rings)).join('') : null;
@@ -730,7 +776,7 @@ function shieldSvg(c, [a, b], byRole) {                                         
   if (two) s += `<path d="${two}" fill="${b}" fill-rule="evenodd"/>`;
   s += inks.map(([d, f, cp]) => `<path d="${d}" fill="${f}" fill-rule="evenodd"${cp}/>`).join('');
   if (two) s += `<g clip-path="url(#${id}b)">` + inks.map(([d, , cp]) => `<path d="${d}" fill="${a}" fill-rule="evenodd"${cp}/>`).join('') + '</g>';
-  if (byRole) s += c.lines.map(l => `<path d="M${l.route.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}${l.closed ? 'z' : ''}" fill="none" stroke="#111" stroke-width=".5" stroke-dasharray="2 1.5"/>`).join('');
+  if (byRole) s += c.marks.map(([x, y, r]) => `<path d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}" stroke="#fff" stroke-width="4"/><path d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}" stroke="#e00000" stroke-width="2.2"/>`).join('') + c.lines.map(l => `<path d="M${l.route.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}${l.closed ? 'z' : ''}" fill="none" stroke="#111" stroke-width=".5" stroke-dasharray="2 1.5"/>`).join('');
   if (c.sh.boss) { const [x, y, r] = c.sh.boss; s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${METAL}" stroke="#3a352c" stroke-width=".8"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .3}" fill="#d8d2c4"/>`; }
   return s + `</g><path d="${out}" fill="none" stroke="#2b2620" stroke-width="1.2"/></svg>`;
 }
@@ -738,14 +784,14 @@ function makeHome(home) {                                                       
   const rnd = random(home + '#' + (remade[home] || 0)), all = layoutsOf(home).filter(L => !only[home] || L.name === only[home]), shapes = distinctShields(home), out = [], seen = new Set();
   if (!all.length || !shapes.length) return out;
   const order = all.map(L => [rnd(), L]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  for (let i = 0, miss = 0; out.length < MADE && miss < order.length; i++) { const c = makeOne(home, order[i % order.length], shapes, rnd, i, seen); if (c) { out.push(c); miss = 0; } else miss++; }
+  for (let i = 0, miss = 0; out.length < MADE && miss < order.length; i++) { const c = makeOne(home, order[i % order.length], shapes, rnd, i + Math.floor(i / order.length), seen); if (c) { out.push(c); miss = 0; } else miss++; }
   return out;
 }
 function makeOne(home, L, shapes, rnd, i, seen) {                                   // one shield of a template: a new mix of pieces on any of the shapes, else a repeat, else a little smaller, else its own pieces
   let again = null;
   for (const shrink of [1, .9, .8]) for (let j = 0; j < shapes.length; j++) {
     const sh = shapes[(i + j) % shapes.length];
-    for (let t = 0; t < 4; t++) { const c = compose(home, sh, L, rnd, false, shrink); if (!c) continue; const key = sh.name + c.used.join('+'); if (!seen.has(key)) { seen.add(key); return c; } again ||= c; }
+    for (let t = 0; t < 4; t++) { const c = compose(home, sh, L, rnd, false, shrink); if (!c) continue; const key = sh.name + c.used.slice(1).join('+'); if (!seen.has(key)) { seen.add(key); return c; } again ||= c; }
   }
   for (let j = 0; j < shapes.length && !again; j++) again = compose(home, shapes[(i + j) % shapes.length], L, rnd, 'loose');
   return again;
@@ -765,7 +811,7 @@ function takenApart(h, part) {                                                  
     f.onclick = () => { if (only[h] === L.name) delete only[h]; else only[h] = L.name; part.querySelectorAll('.apart figure').forEach(e => e.classList.toggle('on', e === f && only[h] === L.name)); };
     row.append(f);
   }
-  const key = el('p', 'about'); key.innerHTML = Object.entries({border: 'border (also bands, cross arms, half circles)', main: 'main symbol', centre: 'centre piece', decoration: 'secondary symbol', whole: 'whole pattern', division: 'field division', line: 'line of the layout'}).map(([r, t]) => `<span style="color:${ROLE_INK[r] || '#2b2a26'}">■</span> ${t}`).join(' &nbsp; ') + ' &nbsp; <span>- - -</span> the line a border is laid on';
+  const key = el('p', 'about'); key.innerHTML = Object.entries({border: 'border (also bands, cross arms, half circles)', main: 'main symbol', decoration: 'secondary symbol', whole: 'whole pattern', division: 'field division', line: 'line of the layout'}).map(([r, t]) => `<span style="color:${ROLE_INK[r] || '#2b2a26'}">■</span> ${t}`).join(' &nbsp; ') + ' &nbsp; <span>- - -</span> the line a border is laid on';
   return [key, row];
 }
 const homesShown = () => [...Object.keys(FACTIONS), ...Object.keys(OTHERS), ...CULTURES];

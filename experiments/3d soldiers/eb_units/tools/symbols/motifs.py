@@ -1,6 +1,6 @@
 """The researched symbols of each faction and culture for the unit maker: main symbols, borders (cultures only) and small decorations, each a found finished vector (figures.json, R: sources).
 
-1. A border is a ring for the shield's edge: one unit (box u wide, h high, y outward) repeated and laid around the circle by band().
+1. A border is a text of rows for borders.py; border() makes one from a unit drawn here (box u wide, h high, y outward).
 2. Objects and decorations are plain shapes; animals and birds come from figures.json (real animals) or creatures.py.
 3. TABLE says for each faction and culture what it has in each row (theme, border, decoration) and where each is attested; M[(home, row, name)] = (note, shape).
 """
@@ -8,7 +8,7 @@ import math, os
 import numpy as np
 from pen import *
 from creatures import F, fit, over, plain, eyehole, lens, scales, staggrazing, lion, horseman, pegasus, scaly, antlers, boar, celtic, crest, eastern, rider, vase, wingfor
-import drawings, shield_parts
+import borders, drawings, shield_parts
 from drawings import laurels, wavering, wavering2, braidring, ear, palm, wheel, snake
 D = drawings.d
 
@@ -32,11 +32,11 @@ def u_merlon(u, h, k=3):
     s = [(.1 + .4 * i / k, i / k) for i in range(k + 1)]; p = [(a, b) for (a, b), (c, _) in zip(s, s[1:] + [s[-1]]) for a, b in ((a, b), (c, b))][:-1]
     p = [(.1, 0)] + p + [(1 - x, y) for x, y in reversed(p)] + [(.9, 0)]; return poly(' '.join(f'{x * u},{y * h}' for x, y in p))
 def u_lotusbud(u, h):
-    flower = petal(.25 * u, .05 * h, -90, .95 * h, .3 * u) + petal(.25 * u, .05 * h, -130, .7 * h, .22 * u) + petal(.25 * u, .05 * h, -50, .7 * h, .22 * u)
+    flower = petal(.25 * u, .05 * h, 90, .95 * h, .3 * u) + petal(.25 * u, .05 * h, 130, .7 * h, .22 * u) + petal(.25 * u, .05 * h, 50, .7 * h, .22 * u)
     bud = S(f'{.75 * u},{.05 * h}* {.66 * u},{.4 * h} {.75 * u},{.8 * h} {.84 * u},{.4 * h}'); return flower + bud + L(f'{.25 * u},{.06 * h} {.5 * u},{.24 * h} {.75 * u},{.06 * h} {u},{.24 * h}', .1 * h)
 def u_palmette(u, h, lotus=True):
-    fan = U(*[petal(.25 * u, .12 * h, -90 + a, .82 * h * (1 - abs(a) / 220), .12 * u) for a in (-60, -30, 0, 30, 60)])
-    rest = petal(.75 * u, .1 * h, -90, .8 * h, .2 * u) + petal(.75 * u, .1 * h, -135, .55 * h, .14 * u) + petal(.75 * u, .1 * h, -45, .55 * h, .14 * u) if lotus else curl(f'{.25 * u},{.12 * h} {.45 * u},{.2 * h}', .15 * h, -1, 1, .1 * h) + curl(f'{.25 * u},{.12 * h} {.05 * u},{.2 * h}', .15 * h, 1, 1, .1 * h)
+    fan = U(*[petal(.25 * u, .12 * h, 90 - a, .82 * h * (1 - abs(a) / 220), .12 * u) for a in (-60, -30, 0, 30, 60)])
+    rest = petal(.75 * u, .1 * h, 90, .8 * h, .2 * u) + petal(.75 * u, .1 * h, 135, .55 * h, .14 * u) + petal(.75 * u, .1 * h, 45, .55 * h, .14 * u) if lotus else curl(f'{.25 * u},{.12 * h} {.45 * u},{.2 * h}', .15 * h, -1, 1, .1 * h) + curl(f'{.25 * u},{.12 * h} {.05 * u},{.2 * h}', .15 * h, 1, 1, .1 * h)
     return fan + rest + R(0, 0, u, .1 * h)
 def u_pomegranates(u, h): return C(.5 * u, .56 * h, .26 * h) + poly(f'{.38 * u},{.34 * h} {.36 * u},{.1 * h} {.5 * u},{.22 * h} {.64 * u},{.1 * h} {.62 * u},{.34 * h}') + R(0, .86 * h, u, .96 * h) + Z(f'{.5 * u},{.8 * h} {.5 * u},{.9 * h}', .08 * h)
 def u_runspiral(u, h): return curl(f'0,{.8 * h} {.4 * u},{.82 * h} {.62 * u},{.55 * h}', .26 * h, -1, 1.5, .13 * h)
@@ -59,7 +59,6 @@ def u_birdhead(u, h):      # Germanic Style I bird head: eye in a round skull, h
     return head - C(.36 * u, .4 * h, .2 * h) + C(.36 * u, .4 * h, .09 * h) + R(0, .86 * h, u, h)
 def u_cells(u, h): w = .12 * h; return Z(f'0,{h} 0,{.55 * h} {.25 * u},{.55 * h} {.25 * u},{.15 * h} {.75 * u},{.15 * h} {.75 * u},{.55 * h} {u},{.55 * h} {u},{h}', w) + Z(f'0,{w / 2} {u},{w / 2}', w) + Z(f'{.5 * u},{.15 * h} {.5 * u},{h}', w)      # stepped garnet cells of Germanic cloisonne
 def u_nordicspiral(u, h): return spiral(.5 * u, .5 * h, .38 * h, 1.6, 90, 1, .12 * h) + L(f'{.5 * u},{.88 * h} {.85 * u},{.92 * h} {1.15 * u},{.08 * h} {1.5 * u},{.12 * h}', .12 * h)      # running spirals tied by S-lines, Nordic bronzes
-def leaves(r, n, l, w): return laurels(r, n, l, w, 0, 0, 1)      # a closed wreath
 
 # ---------------- SECTION: DECORATIONS -- small signs
 def rosette(n=8): return rot(petal(0, -3, -90, 17, 8), n) + C(0, 0, 3.4)
@@ -328,6 +327,11 @@ def getic(g, eye, *bands, r=1.2):
     return g - U(*[U(*[at(Z('0,-5 0,5', 1), x0 + i * 2.4, y0, 1, a) for i in range(n)]) for x0, y0, a, n in bands]) if bands else g
 # ---------------- SECTION: KEPT -- pieces no table row uses, kept as extra symbols of their home (symbols.txt)
 drawings.d['running hound'] = fit(F('hound'), 96, 80)
+def border(unit, n, r=40, h=9):
+    """The rows of a border whose unit is drawn here (u wide, h high, y outward), n round a ring of radius r, between two lines."""
+    name = unit.__name__; borders.KINDS[name] = (0, borders.outer_up(unit)); return f'line 1.1 . 1 {name} {h}:{2 * math.pi * (r + h / 2) / n / h:.3f} . 1 line 1.1'
+def u_palmettes(u, h): return u_palmette(u, h, False)
+border(u_crescent, 22)      # the crescent band's
 drawings.d['running wave band'] = band(u_wave, 18)
 drawings.d['crescent band'] = band(u_crescent, 22)
 drawings.d['small hexafoil'] = hexafoil()
@@ -344,10 +348,10 @@ TABLE = {
     ('club of Herakles', 'bronzes of Philip V', lambda: at(club(), 0, 0, 1, 30)),
   ],
   border=[
-    ('wave band', 'borders of the Pella mosaics', lambda: wavering2(18, 42, 7)),
-    ('egg and dart', 'façade of the great tomb of Vergina', lambda: band(u_eggdart, 20)),
-    ('bead and reel', 'mouldings of the palace of Aigai', lambda: band(u_bead, 20)),
-    ('tendril band', 'stag-hunt mosaic of Pella', lambda: band(u_ivy, 14)),
+    ('wave band', 'borders of the Pella mosaics', lambda: 'wave 7'),
+    ('egg and dart', 'façade of the great tomb of Vergina', lambda: border(u_eggdart, 20)),
+    ('bead and reel', 'mouldings of the palace of Aigai', lambda: border(u_bead, 20)),
+    ('tendril band', 'stag-hunt mosaic of Pella', lambda: border(u_ivy, 14)),
   ],
   decoration=[
     ('Argead star', 'gold larnax of Vergina', lambda: fit(F('verginasun'), 46, 46)),
@@ -367,10 +371,10 @@ TABLE = {
     ('elephant of Pyrrhos (before)', 'Pyrrhos brought Indian elephants to Italy', lambda: A('elephantind')),
   ],
   border=[
-    ('oak wreath band', 'oak wreath around the thunderbolt, eagle and bull of the Epirote coins', lambda: leaves(44, 18, 8, 3.4)),
-    ('wave band', 'Greek vases and mosaics', lambda: wavering2(18, 42, 7)),
-    ('dot band', 'beaded rims of Epirote coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
-    ('anthemion band', 'palmettes and lotuses of Greek friezes and vase necks', lambda: band(u_anthemion, 13)),
+    ('oak wreath band', 'oak wreath around the thunderbolt, eagle and bull of the Epirote coins', lambda: 'laurel 8:.7'),
+    ('wave band', 'Greek vases and mosaics', lambda: 'wave 7'),
+    ('dot band', 'beaded rims of Epirote coins', lambda: '. 1.2 dots 3.2:2.2 . 1.4 line 1.1'),
+    ('anthemion band', 'palmettes and lotuses of Greek friezes and vase necks', lambda: border(u_anthemion, 13)),
   ],
   decoration=[
     ('oak leaf', 'the oak of Dodona', oakleaf),
@@ -389,11 +393,11 @@ TABLE = {
     ('olive branch (before)', 'olive of Athena on Athenian coins', olives),
   ],
   border=[
-    ('olive wreath band', 'olive wreath around the New Style tetradrachms', lambda: leaves(44, 18, 8, 3)),
-    ('meander band', 'Athenian vases', lambda: keyring(16, 41, 7)),
-    ('anthemion band', 'Erechtheion frieze', lambda: band(u_palmette, 14)),
-    ('dentil band', 'Ionic cornices', lambda: band(u_dentil, 30)),
-    ('ivy band', 'Greek vases', lambda: band(u_ivy, 14)),
+    ('olive wreath band', 'olive wreath around the New Style tetradrachms', lambda: 'laurel 8'),
+    ('meander band', 'Athenian vases', lambda: 'key 7'),
+    ('anthemion band', 'Erechtheion frieze', lambda: border(u_palmette, 14)),
+    ('dentil band', 'Ionic cornices', lambda: border(u_dentil, 30)),
+    ('ivy band', 'Greek vases', lambda: border(u_ivy, 14)),
   ],
   decoration=[
     ('crescent', 'the waning moon beside the owl of Athens', lambda: fit(F('crescentmoon'), 40, 40)),
@@ -414,10 +418,10 @@ TABLE = {
     ('elephant head', 'bronzes of Seleukos I', elephanthead),
   ],
   border=[
-    ('wave band', 'Seleukid architecture', lambda: wavering2(18, 42, 7)),
-    ('band of elephants', 'the war elephants of the Seleukids, on their coins', lambda: band(u_elephant, 14, 40, 11)),
-    ('bead and reel', 'Ai Khanoum mouldings', lambda: band(u_bead, 20)),
-    ('egg and dart', 'Ai Khanoum capitals', lambda: band(u_eggdart, 20)),
+    ('wave band', 'Seleukid architecture', lambda: 'wave 7'),
+    ('band of elephants', 'the war elephants of the Seleukids, on their coins', lambda: border(u_elephant, 14, 40, 11)),
+    ('bead and reel', 'Ai Khanoum mouldings', lambda: border(u_bead, 20)),
+    ('egg and dart', 'Ai Khanoum capitals', lambda: border(u_eggdart, 20)),
   ],
   decoration=[
     ('laurel sprig', 'Apollo of Daphne', lambda: fit(F('laurelbranch'), 48, 40)),
@@ -438,10 +442,10 @@ TABLE = {
     ('double cornucopia', 'coins of Arsinoe II', lambda: fit(doublehorn(), 90, 96)),
   ],
   border=[
-    ('wave band', 'Alexandrian mosaics', lambda: wavering2(18, 42, 7)),
-    ('bead and reel', 'Alexandrian architecture', lambda: band(u_bead, 20)),
-    ('ivy band', 'ivy of Dionysos, the god of the Ptolemies (Ptolemy IV marked his followers with the ivy leaf)', lambda: band(u_ivy, 14)),
-    ('dot band', 'beaded rims of Ptolemaic coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
+    ('wave band', 'Alexandrian mosaics', lambda: 'wave 7'),
+    ('bead and reel', 'Alexandrian architecture', lambda: border(u_bead, 20)),
+    ('ivy band', 'ivy of Dionysos, the god of the Ptolemies (Ptolemy IV marked his followers with the ivy leaf)', lambda: border(u_ivy, 14)),
+    ('dot band', 'beaded rims of Ptolemaic coins', lambda: '. 1.2 dots 3.2:2.2 . 1.4 line 1.1'),
   ],
   decoration=[
     ('palm branch', 'the palm over the shoulder of the eagle on Ptolemaic tetradrachms of Cyprus', lambda: fit(F('palmbranch'), 46, 46)),
@@ -464,11 +468,11 @@ TABLE = {
     ('chariot wheel', 'Gaulish coins', lambda: wheel(0, 0, 40, 8, 5, 8)),
   ],
   border=[
-    ('pellet band', 'beaded rims of the Arvernian staters', lambda: band(u_pellet, 30)),
-    ('tendril band', 'Waldalgesheim tendril of early La Tene metalwork', lambda: band(u_tendril, 14)),
-    ('lyre scroll band', 'lyre scrolls of Gaulish scabbards', lambda: band(u_lyre, 16)),
-    ('S-scroll band', 'La Tene metalwork', lambda: band(u_sscroll, 16)),
-    ('triskele chain', 'Gaulish metalwork and coins', lambda: band(u_triskchain, 14)),
+    ('pellet band', 'beaded rims of the Arvernian staters', lambda: border(u_pellet, 30)),
+    ('tendril band', 'Waldalgesheim tendril of early La Tene metalwork', lambda: border(u_tendril, 14)),
+    ('lyre scroll band', 'lyre scrolls of Gaulish scabbards', lambda: border(u_lyre, 16)),
+    ('S-scroll band', 'La Tene metalwork', lambda: border(u_sscroll, 16)),
+    ('triskele chain', 'Gaulish metalwork and coins', lambda: border(u_triskchain, 14)),
   ],
   decoration=[
     ('small triskele', 'Gaulish coins and metalwork; found vector', lambda: fit(F('triskelea'), 44, 44)),
@@ -494,11 +498,11 @@ TABLE = {
     ('ram-headed serpent', 'Gaulish gods', lambda: fit(ramserpent(), 90, 96)),
   ],
   border=[
-    ('pellet band', 'Aeduan coins', lambda: band(u_pellet, 30)),
-    ('S-stamp band', 'stamped La Tene pottery', lambda: band(u_sstamp, 22)),
-    ('lozenge band', 'painted pottery of Bibracte', lambda: band(u_lozfill, 18)),
-    ('zigzag band', 'painted pottery of Bibracte', lambda: band(u_zig, 18)),
-    ('cable band', 'Gaulish torcs', lambda: braidring(16, 44, 3, 1.8)),
+    ('pellet band', 'Aeduan coins', lambda: border(u_pellet, 30)),
+    ('S-stamp band', 'stamped La Tene pottery', lambda: border(u_sstamp, 22)),
+    ('lozenge band', 'painted pottery of Bibracte', lambda: border(u_lozfill, 18)),
+    ('zigzag band', 'painted pottery of Bibracte', lambda: border(u_zig, 18)),
+    ('cable band', 'Gaulish torcs', lambda: 'plait 7.8'),
   ],
   decoration=[
     ('small triskele', 'La Tene metalwork; found vector', lambda: fit(F('triskelec'), 44, 44)),
@@ -522,11 +526,11 @@ TABLE = {
     ('Desborough mirror', 'bronze mirror of Desborough', mirror),
   ],
   border=[
-    ('trumpet scroll band', 'British La Tene metalwork', lambda: band(u_trumpet, 14)),
-    ('basketry band', 'hatching of the British mirrors', lambda: band(u_basket, 18)),
-    ('broken-backed scroll band', 'the Torrs and Witham bronzes', lambda: band(u_brokenback, 12)),
-    ('compass arcs band', 'compass-drawn arcs of the British mirrors', lambda: band(u_arcs, 16)),
-    ('lyre loop band', 'British mirrors', lambda: band(u_lyre, 16)),
+    ('trumpet scroll band', 'British La Tene metalwork', lambda: border(u_trumpet, 14)),
+    ('basketry band', 'hatching of the British mirrors', lambda: border(u_basket, 18)),
+    ('broken-backed scroll band', 'the Torrs and Witham bronzes', lambda: border(u_brokenback, 12)),
+    ('compass arcs band', 'compass-drawn arcs of the British mirrors', lambda: border(u_arcs, 16)),
+    ('lyre loop band', 'British mirrors', lambda: border(u_lyre, 16)),
   ],
   decoration=[
     ('small triskele', 'British metalwork; found vector', lambda: fit(F('triskelee'), 44, 44)),
@@ -546,11 +550,11 @@ TABLE = {
     ('stag of Agighiol', 'silver of Agighiol, in the Getic manner', lambda: fit(stagagighiol(), 96, 90)),
   ],
   border=[
-    ('hatched triangles', 'Getic silver', lambda: band(u_hatch, 22)),
-    ('zigzag band', 'Getic pottery', lambda: band(u_zig, 18)),
-    ('lozenge chain', 'Getic silver', lambda: band(u_lozenge, 18)),
-    ('cable band', 'Getic silver', lambda: braidring(16, 44, 3, 1.8)),
-    ('eye band', 'apotropaic eyes of the Getic helmets', lambda: band(u_eyes, 14)),
+    ('hatched triangles', 'Getic silver', lambda: border(u_hatch, 22)),
+    ('zigzag band', 'Getic pottery', lambda: border(u_zig, 18)),
+    ('lozenge chain', 'Getic silver', lambda: border(u_lozenge, 18)),
+    ('cable band', 'Getic silver', lambda: 'plait 7.8'),
+    ('eye band', 'apotropaic eyes of the Getic helmets', lambda: border(u_eyes, 14)),
   ],
   decoration=[
     ('sun', 'the sun of the Getic and Dacian sanctuaries; found vector', lambda: fit(F('sunrays'), 46, 46)),
@@ -571,11 +575,11 @@ TABLE = {
     ('grazing stag (before)', 'tetradrachms of Mithridates VI', lambda: fit(staggrazing(), 98, 90)),
   ],
   border=[
-    ('ivy band', 'ivy wreath around the tetradrachms of Mithridates VI', lambda: band(u_ivy, 14)),
-    ('bead band', 'beaded rims of Pontic coins', lambda: band(u_bead, 20)),
-    ('egg and dart', 'Pontic architecture', lambda: band(u_eggdart, 20)),
-    ('wave band', 'Pontic mosaics', lambda: wavering2(18, 42, 7)),
-    ('star and crescent band', 'the royal star and crescent of the Pontic kings, repeated', lambda: band(u_starmoon, 14)),
+    ('ivy band', 'ivy wreath around the tetradrachms of Mithridates VI', lambda: border(u_ivy, 14)),
+    ('bead band', 'beaded rims of Pontic coins', lambda: border(u_bead, 20)),
+    ('egg and dart', 'Pontic architecture', lambda: border(u_eggdart, 20)),
+    ('wave band', 'Pontic mosaics', lambda: 'wave 7'),
+    ('star and crescent band', 'the royal star and crescent of the Pontic kings, repeated', lambda: border(u_starmoon, 14)),
   ],
   decoration=[
     ('eight-ray star', 'the star of the Pontic kings; found vector', lambda: fit(F('star8incised'), 46, 46)),
@@ -602,11 +606,11 @@ TABLE = {
     ('sacred tree (before)', 'Urartian bronze helmets and belts', lambda: fit(sacredtree(), 90, 96)),
   ],
   border=[
-    ('stepped merlons', 'bronze model of a fortress from Toprakkale', lambda: band(u_merlon, 18)),
-    ('lion frieze', 'rows of lions on the bronze shields of Argishti I and Sarduri II from Karmir Blur', lambda: band(u_lion, 12, 38, 11)),
-    ('rosette band', 'Urartian bronze belts', lambda: band(u_rosette, 20)),
-    ('cable band', 'Urartian bronze belts', lambda: braidring(16, 44, 3, 1.8)),
-    ('dot band', 'dotted border of the Artaxiad coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
+    ('stepped merlons', 'bronze model of a fortress from Toprakkale', lambda: border(u_merlon, 18)),
+    ('lion frieze', 'rows of lions on the bronze shields of Argishti I and Sarduri II from Karmir Blur', lambda: border(u_lion, 12, 38, 11)),
+    ('rosette band', 'Urartian bronze belts', lambda: border(u_rosette, 20)),
+    ('cable band', 'Urartian bronze belts', lambda: 'plait 7.8'),
+    ('dot band', 'dotted border of the Artaxiad coins', lambda: '. 1.2 dots 3.2:2.2 . 1.4 line 1.1'),
   ],
   decoration=[
     ('eight-ray star', 'tiara of Tigranes the Great; found vector', lambda: fit(F('star8solid'), 46, 46)),
@@ -631,11 +635,11 @@ TABLE = {
     ('wolf', 'the wolf of the northern forests', lambda: fit(wolfcrude(), 96, 80)),
   ],
   border=[
-    ('wolf teeth', 'Jastorf pottery', lambda: teeth(30, 49, 7) + teeth(30, 40.5, 6, False) + ring(0, 0, 49.6, 1) + ring(0, 0, 40, 1)),
-    ('fingertip band', 'fingertip dimples on the rims of Jastorf pots', lambda: band(u_fingertip, 24)),
-    ('zigzag band', 'Jastorf pottery', lambda: band(u_zig, 18)),
-    ('hatched triangles', 'Jastorf pottery', lambda: band(u_hatch, 22)),
-    ('ring and dot band', 'Germanic bronzes', lambda: band(u_ringdot, 22)),
+    ('wolf teeth', 'Jastorf pottery', lambda: 'line 1 . .4 teeth 5 . .8 ^teeth 5 . .4 line 1'),
+    ('fingertip band', 'fingertip dimples on the rims of Jastorf pots', lambda: border(u_fingertip, 24)),
+    ('zigzag band', 'Jastorf pottery', lambda: border(u_zig, 18)),
+    ('hatched triangles', 'Jastorf pottery', lambda: border(u_hatch, 22)),
+    ('ring and dot band', 'Germanic bronzes', lambda: border(u_ringdot, 22)),
   ],
   decoration=[
     ('framea', 'Tacitus: the Germans\' short spear; found vector', lambda: fit(F('spearheadceltic'), 18, 48)),
@@ -660,11 +664,11 @@ TABLE = {
     ('wheel of curved rays (before)', 'carved stones of the castros: Citânia de Briteiros, Santa Tegra', roda),
   ],
   border=[
-    ('rope band', 'rope mouldings of the castros of Briteiros and Sanfins', lambda: band(u_rope, 30)),
-    ('S-scroll band', 'carved lintels of the castros', lambda: band(u_sscroll, 16)),
-    ('herringbone band', 'castro pottery and stones: the espiga', lambda: band(u_herring, 24)),
-    ('ring and dot band', 'stamped circles of castro pottery', lambda: band(u_ringdot, 22)),
-    ('interlace band', 'carved stones of Citânia de Briteiros', lambda: braidring(12, 44, 4, 2.4)),
+    ('rope band', 'rope mouldings of the castros of Briteiros and Sanfins', lambda: border(u_rope, 30)),
+    ('S-scroll band', 'carved lintels of the castros', lambda: border(u_sscroll, 16)),
+    ('herringbone band', 'castro pottery and stones: the espiga', lambda: border(u_herring, 24)),
+    ('ring and dot band', 'stamped circles of castro pottery', lambda: border(u_ringdot, 22)),
+    ('interlace band', 'carved stones of Citânia de Briteiros', lambda: 'plait 10.4:2'),
   ],
   decoration=[
     ('spiral', 'castro stones; found vector', lambda: fit(F('spiralfound'), 46, 46)),
@@ -689,11 +693,11 @@ TABLE = {
     ('standing horse (before)', 'gold and electrum staters of Carthage', standinghorse),
   ],
   border=[
-    ('lotus and bud', 'Phoenician ivories and bronze bowls', lambda: band(u_lotusbud, 12)),
-    ('egg and dart', 'cornices of the Punic stelai', lambda: band(u_eggdart, 20)),
-    ('zigzag and dots', 'painted ostrich eggs of the Punic tombs', lambda: band(u_eggzig, 18)),
-    ('dot band', 'beaded rims of Punic coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
-    ('cable band', 'Punic stelai', lambda: braidring(16, 44, 3, 1.8)),
+    ('lotus and bud', 'Phoenician ivories and bronze bowls', lambda: border(u_lotusbud, 12)),
+    ('egg and dart', 'cornices of the Punic stelai', lambda: border(u_eggdart, 20)),
+    ('zigzag and dots', 'painted ostrich eggs of the Punic tombs', lambda: border(u_eggzig, 18)),
+    ('dot band', 'beaded rims of Punic coins', lambda: '. 1.2 dots 3.2:2.2 . 1.4 line 1.1'),
+    ('cable band', 'Punic stelai', lambda: 'plait 7.8'),
   ],
   decoration=[
     ('pomegranate', 'Punic stelai; found vector', lambda: fit(F('pomegranatefound'), 42, 46)),
@@ -713,10 +717,10 @@ TABLE = {
     ('oak band', 'the civic crown of oak leaves', oakband),
   ],
   border=[
-    ('laurel band', 'laurel wreaths on Roman coins', lambda: leaves(44, 18, 8, 3)),
-    ('egg and dart', 'Roman temples', lambda: band(u_eggdart, 20)),
-    ('bead and reel', 'Roman temples', lambda: band(u_bead, 20)),
-    ('dentil band', 'Roman cornices', lambda: band(u_dentil, 30)),
+    ('laurel band', 'laurel wreaths on Roman coins', lambda: 'laurel 8'),
+    ('egg and dart', 'Roman temples', lambda: border(u_eggdart, 20)),
+    ('bead and reel', 'Roman temples', lambda: border(u_bead, 20)),
+    ('dentil band', 'Roman cornices', lambda: border(u_dentil, 30)),
   ],
   decoration=[
     ('laurel wreath', 'the wreath of the triumphing general; found vector', lambda: fit(F('laurelwreath'), 48, 44)),
@@ -737,11 +741,11 @@ TABLE = {
     ('humped bull (before)', 'square coins of Apollodotos I', lambda: fit(zebu(), 96, 70)),
   ],
   border=[
-    ('meander band', 'Ai Khanoum', lambda: keyring(16, 41, 7)),
-    ('bead and reel', 'mouldings of Ai Khanoum', lambda: band(u_bead, 20)),
-    ('egg and dart', 'Ionic capitals of Ai Khanoum', lambda: band(u_eggdart, 20)),
-    ('tongue band', 'mouldings of Ai Khanoum', lambda: band(u_tongue, 24)),
-    ('dentil band', 'cornices of Ai Khanoum', lambda: band(u_dentil, 30)),
+    ('meander band', 'Ai Khanoum', lambda: 'key 7'),
+    ('bead and reel', 'mouldings of Ai Khanoum', lambda: border(u_bead, 20)),
+    ('egg and dart', 'Ionic capitals of Ai Khanoum', lambda: border(u_eggdart, 20)),
+    ('tongue band', 'mouldings of Ai Khanoum', lambda: border(u_tongue, 24)),
+    ('dentil band', 'cornices of Ai Khanoum', lambda: border(u_dentil, 30)),
   ],
   decoration=[
     ('star', 'stars over the caps of the Dioskouroi on the coins of Eukratides I', lambda: fit(F('star8solid_greek'), 40, 40)),
@@ -761,11 +765,11 @@ TABLE = {
     ('horse of the Parthian bronzes', 'Parthian bronze coins', lambda: fit(horseparthian(), 96, 90)),
   ],
   border=[
-    ('stepped merlons', 'crenellations of Hatra and Old Nisa', lambda: band(u_merlon, 18)),
-    ('vine scroll', 'vine friezes of Hatra and of Parthian stucco', lambda: band(u_vine, 12)),
-    ('bead band', 'beaded border of the Parthian drachms', lambda: band(u_bead, 20)),
-    ('rosette band', 'Parthian stucco of Seleucia on the Tigris', lambda: band(u_rosette, 20)),
-    ('cable band', 'Parthian stucco of Assur', lambda: braidring(16, 44, 3, 1.8)),
+    ('stepped merlons', 'crenellations of Hatra and Old Nisa', lambda: border(u_merlon, 18)),
+    ('vine scroll', 'vine friezes of Hatra and of Parthian stucco', lambda: border(u_vine, 12)),
+    ('bead band', 'beaded border of the Parthian drachms', lambda: border(u_bead, 20)),
+    ('rosette band', 'Parthian stucco of Seleucia on the Tigris', lambda: border(u_rosette, 20)),
+    ('cable band', 'Parthian stucco of Assur', lambda: 'plait 7.8'),
   ],
   decoration=[
     ('arrow', 'the arrows of the Parthian horse archers; found vector', lambda: fit(F('arrowpersian'), 46, 46)),
@@ -784,11 +788,11 @@ TABLE = {
     ('caduceus of Hermes', 'Greek coins', lambda: fit(F('caduceus'), 50, 96)),
   ],
   border=[
-    ('meander band', 'Greek vases', lambda: keyring(16, 41, 7)),
-    ('wave band', 'Greek vases', lambda: wavering2(18, 42, 7)),
-    ('egg and dart', 'Ionic mouldings', lambda: band(u_eggdart, 20)),
-    ('tongue band', 'the tongues on the shoulders and lips of black-figure vases', lambda: band(u_tongue, 26)),
-    ('anthemion band (before)', 'Greek friezes', lambda: band(u_palmette, 14)),
+    ('meander band', 'Greek vases', lambda: 'key 7'),
+    ('wave band', 'Greek vases', lambda: 'wave 7'),
+    ('egg and dart', 'Ionic mouldings', lambda: border(u_eggdart, 20)),
+    ('tongue band', 'the tongues on the shoulders and lips of black-figure vases', lambda: border(u_tongue, 26)),
+    ('anthemion band (before)', 'Greek friezes', lambda: border(u_palmette, 14)),
   ],
   decoration=[
     ('palmette', 'Greek vases', palmette),
@@ -810,16 +814,16 @@ TABLE = {
     ('leaping stag', 'animal-style leaping stag; found vector (his picture)', lambda: fit(F('staganimal'), 94, 96)),
   ],
   border=[
-    ('triskele chain', 'linked triskeles of La Tene metalwork', lambda: band(u_triskchain, 14)),
-    ('tendril band', 'Waldalgesheim tendril of La Tene metalwork', lambda: band(u_tendril, 14)),
-    ('S-scroll band', 'S-scrolls of La Tene metalwork', lambda: band(u_sscroll, 16)),
-    ('lyre band', 'lyre scrolls of La Tene scabbards', lambda: band(u_lyre, 16)),
-    ('comma band', 'swelling commas of La Tene scabbards', lambda: band(u_comma, 16)),
-    ('S-scroll band (before)', 'La Tene metalwork', lambda: band(u_sscroll, 16)),
-    ('running spirals', 'La Tene metalwork', lambda: band(u_spiral, 14)),
-    ('pellet band', 'Celtic coins', lambda: band(u_pellet, 30)),
-    ('cable band', 'Celtic torcs', lambda: braidring(16, 44, 3, 1.8)),
-    ('cable ring', 'his picture: Celtic knot set, drawn as two strands woven over and under', lambda: braidring(12, 43, 4.2, 2.8) + ring(0, 0, 49.6, 1.4) + ring(0, 0, 37.8, 1.4)),
+    ('triskele chain', 'linked triskeles of La Tene metalwork', lambda: border(u_triskchain, 14)),
+    ('tendril band', 'Waldalgesheim tendril of La Tene metalwork', lambda: border(u_tendril, 14)),
+    ('S-scroll band', 'S-scrolls of La Tene metalwork', lambda: border(u_sscroll, 16)),
+    ('lyre band', 'lyre scrolls of La Tene scabbards', lambda: border(u_lyre, 16)),
+    ('comma band', 'swelling commas of La Tene scabbards', lambda: border(u_comma, 16)),
+    ('S-scroll band (before)', 'La Tene metalwork', lambda: border(u_sscroll, 16)),
+    ('running spirals', 'La Tene metalwork', lambda: border(u_spiral, 14)),
+    ('pellet band', 'Celtic coins', lambda: border(u_pellet, 30)),
+    ('cable band', 'Celtic torcs', lambda: 'plait 7.8'),
+    ('cable ring', 'his picture: Celtic knot set, drawn as two strands woven over and under', lambda: 'line 1.4 . .8 plait 11 . .8 line 1.4'),
   ],
   decoration=[
     ('small torc', 'Celtic buffer torc; found vector', lambda: fit(F('torcbuffer'), 46, 46)),
@@ -850,15 +854,15 @@ TABLE = {
     ('eagle with a snake', 'coins of the Odrysian king Sparadokos', lambda: fit(eaglesnake(), 90, 96)),
   ],
   border=[
-    ('bead band', 'beaded frames of the silver plaques of Letnitsa', lambda: band(u_pellet, 30)),
-    ('cable band', 'twisted frames of the silver plaques of Letnitsa', lambda: band(u_rope, 28)),
-    ('hooked spirals', 'spirals of the Thracian and Dacian silver', lambda: band(u_hooks, 14)),
-    ('lobed band', 'lobes round the silver phalerae and phialai of Thrace', lambda: band(u_tongue, 24)),
-    ('concentric circles band', 'stamped pottery of the Thracian Iron Age', lambda: band(u_stampcircles, 20)),
-    ('S-spiral stamps', 'stamped pottery of the Thracian Iron Age', lambda: band(u_sstamp, 22)),
-    ('zigzag band', 'Thracian pottery', lambda: band(u_zig, 18)),
-    ('hooked spirals (before)', 'Thracian silver', lambda: band(u_hooks, 14)),
-    ('lozenge chain', 'Thracian silver', lambda: band(u_lozenge, 18)),
+    ('bead band', 'beaded frames of the silver plaques of Letnitsa', lambda: border(u_pellet, 30)),
+    ('cable band', 'twisted frames of the silver plaques of Letnitsa', lambda: border(u_rope, 28)),
+    ('hooked spirals', 'spirals of the Thracian and Dacian silver', lambda: border(u_hooks, 14)),
+    ('lobed band', 'lobes round the silver phalerae and phialai of Thrace', lambda: border(u_tongue, 24)),
+    ('concentric circles band', 'stamped pottery of the Thracian Iron Age', lambda: border(u_stampcircles, 20)),
+    ('S-spiral stamps', 'stamped pottery of the Thracian Iron Age', lambda: border(u_sstamp, 22)),
+    ('zigzag band', 'Thracian pottery', lambda: border(u_zig, 18)),
+    ('hooked spirals (before)', 'Thracian silver', lambda: border(u_hooks, 14)),
+    ('lozenge chain', 'Thracian silver', lambda: border(u_lozenge, 18)),
   ],
   decoration=[
     ('rosette', 'rosettes of the Thracian silver; found vector', lambda: fit(F('rosettegreek'), 44, 44)),
@@ -877,12 +881,12 @@ TABLE = {
     ('lion of Persepolis', 'lions of the Apadana reliefs of Persepolis', lambda: fit(lionpersepolis(), 98, 74)),
   ],
   border=[
-    ('rosette band', 'rows of twelve-petal rosettes framing the Persepolis reliefs', lambda: band(u_rosette12, 20)),
-    ('stepped merlons', 'parapets of Persepolis', lambda: band(u_merlon, 18)),
-    ('lotus and bud', 'Apadana reliefs of Persepolis', lambda: band(u_lotusbud, 12)),
-    ('cypress band', 'cypresses between the delegations on the Apadana stairs', lambda: band(u_cypress, 24)),
-    ('leaf fringe', 'the row of pointed leaves crowning the Persepolis panels', lambda: band(u_fringe, 22)),
-    ('bead band', 'granulated gold of the Oxus Treasure', lambda: band(u_bead, 20)),
+    ('rosette band', 'rows of twelve-petal rosettes framing the Persepolis reliefs', lambda: border(u_rosette12, 20)),
+    ('stepped merlons', 'parapets of Persepolis', lambda: border(u_merlon, 18)),
+    ('lotus and bud', 'Apadana reliefs of Persepolis', lambda: border(u_lotusbud, 12)),
+    ('cypress band', 'cypresses between the delegations on the Apadana stairs', lambda: border(u_cypress, 24)),
+    ('leaf fringe', 'the row of pointed leaves crowning the Persepolis panels', lambda: border(u_fringe, 22)),
+    ('bead band', 'granulated gold of the Oxus Treasure', lambda: border(u_bead, 20)),
   ],
   decoration=[
     ('lotus flower', 'Persepolis reliefs; found vector', lambda: fit(F('lotuspersian'), 46, 46)),
@@ -907,16 +911,16 @@ TABLE = {
     ('roundel with a man and a beast', 'his picture; Germanic animal style', lambda: fit(F('roundelmanbeast'), 92, 96)),
   ],
   border=[
-    ('ribbon interlace', 'two-strand interlace of Germanic animal ornament', lambda: braidring(16, 44, 3, 1.8)),
-    ('bird heads', 'bird heads of the Germanic animal style', lambda: band(u_birdhead, 14)),
-    ('garnet cells', 'stepped garnet cells of Germanic cloisonne', lambda: band(u_cells, 18)),
-    ('ring and dot band', 'stamped rings of Germanic bronzes', lambda: band(u_ringdot, 22)),
-    ('running spirals', 'running spirals of the Nordic bronzes', lambda: band(u_nordicspiral, 13)),
-    ('wolf teeth', 'Germanic pottery', lambda: teeth(30, 49, 7) + teeth(30, 40.5, 6, False) + ring(0, 0, 49.6, 1) + ring(0, 0, 40, 1)),
-    ('ring and dot band (before)', 'Germanic bronzes', lambda: band(u_ringdot, 22)),
-    ('zigzag band', 'Germanic pottery', lambda: band(u_zig, 18)),
-    ('cable band', 'Germanic bronzes', lambda: braidring(16, 44, 3, 1.8)),
-    ('herringbone band', 'Germanic pottery', lambda: band(u_herringpot, 18)),
+    ('ribbon interlace', 'two-strand interlace of Germanic animal ornament', lambda: 'plait 7.8'),
+    ('bird heads', 'bird heads of the Germanic animal style', lambda: border(u_birdhead, 14)),
+    ('garnet cells', 'stepped garnet cells of Germanic cloisonne', lambda: border(u_cells, 18)),
+    ('ring and dot band', 'stamped rings of Germanic bronzes', lambda: border(u_ringdot, 22)),
+    ('running spirals', 'running spirals of the Nordic bronzes', lambda: border(u_nordicspiral, 13)),
+    ('wolf teeth', 'Germanic pottery', lambda: 'line 1 . .4 teeth 5 . .8 ^teeth 5 . .4 line 1'),
+    ('ring and dot band (before)', 'Germanic bronzes', lambda: border(u_ringdot, 22)),
+    ('zigzag band', 'Germanic pottery', lambda: border(u_zig, 18)),
+    ('cable band', 'Germanic bronzes', lambda: 'plait 7.8'),
+    ('herringbone band', 'Germanic pottery', lambda: border(u_herringpot, 18)),
   ],
   decoration=[
     ('arrow sign', 'the arrow of the god Tiwaz; found vector', lambda: fit(F('arrowtiwaz'), 40, 46)),
@@ -938,11 +942,11 @@ TABLE = {
     ('boar', 'the stone boars of the Iberian sanctuaries and the verracos of the meseta; found vector in the Greek vase manner', lambda: fit(F('boarblackfigure'), 98, 60)),
   ],
   border=[
-    ('half circles band', 'concentric half circles of Iberian painted pots', lambda: band(u_semicircles, 18)),
-    ('circles band', 'concentric circles of Iberian painted pots', lambda: band(u_circles, 22)),
-    ('hatched triangles', 'Iberian painted pots', lambda: band(u_hatch, 22)),
-    ('wavy lines band', 'bands of wavy lines on Iberian painted pots', lambda: wavering(16, 42.6, 2.2, 1.6) + wavering(16, 47.4, 2.2, 1.6)),
-    ('hanging waves band', 'the melenas of Iberian painted pots', lambda: band(u_melena, 14)),
+    ('half circles band', 'concentric half circles of Iberian painted pots', lambda: border(u_semicircles, 18)),
+    ('circles band', 'concentric circles of Iberian painted pots', lambda: border(u_circles, 22)),
+    ('hatched triangles', 'Iberian painted pots', lambda: border(u_hatch, 22)),
+    ('wavy lines band', 'bands of wavy lines on Iberian painted pots', lambda: 'waves 4.4 . .6 waves 4.4'),
+    ('hanging waves band', 'the melenas of Iberian painted pots', lambda: border(u_melena, 14)),
   ],
   decoration=[
     ('concentric half circles', 'Iberian painted pots; found vector', lambda: fit(F('semicircles'), 48, 38)),
@@ -963,12 +967,12 @@ TABLE = {
     ('date palm (before)', 'Siculo-Punic coins: the phoinix', datepalm),
   ],
   border=[
-    ('palmette band', 'Punic stelai', lambda: band(lambda u, h: u_palmette(u, h, False), 14)),
-    ('pomegranate band', 'Phoenician bronze bowls and ivories', lambda: band(u_pomegranates, 16)),
-    ('running spiral', 'Phoenician ivories', lambda: band(u_runspiral, 16)),
-    ('net band', 'painted ostrich eggs of the Punic tombs', lambda: band(u_net, 22)),
-    ('chevron band', 'painted ostrich eggs and Punic pottery', lambda: band(u_chevron, 26)),
-    ('chevron band (before)', 'Punic pottery', lambda: band(u_chevron, 26)),
+    ('palmette band', 'Punic stelai', lambda: border(u_palmettes, 14)),
+    ('pomegranate band', 'Phoenician bronze bowls and ivories', lambda: border(u_pomegranates, 16)),
+    ('running spiral', 'Phoenician ivories', lambda: border(u_runspiral, 16)),
+    ('net band', 'painted ostrich eggs of the Punic tombs', lambda: border(u_net, 22)),
+    ('chevron band', 'painted ostrich eggs and Punic pottery', lambda: border(u_chevron, 26)),
+    ('chevron band (before)', 'Punic pottery', lambda: border(u_chevron, 26)),
   ],
   decoration=[
     ('dolphin', 'Siculo-Punic coins', dolphin_),
@@ -982,11 +986,11 @@ TABLE = {
     ('Samnite bull (before)', 'the bull that led the Samnites, on the coins of the Italian war', samnitebull),
   ],
   border=[
-    ('wave band', 'Lucanian tomb paintings of Paestum', lambda: wavering2(18, 42, 7)),
-    ('ivy band', 'Lucanian tomb paintings and Apulian vases', lambda: band(u_ivy, 14)),
-    ('chequer band', 'Daunian painted pots', lambda: band(u_checker, 26)),
-    ('belt band', 'bosses of the Samnite bronze belts', lambda: band(u_belt, 18)),
-    ('tongue band', 'terracotta revetments of Italic temples', lambda: band(u_tongue, 24)),
+    ('wave band', 'Lucanian tomb paintings of Paestum', lambda: 'wave 7'),
+    ('ivy band', 'Lucanian tomb paintings and Apulian vases', lambda: border(u_ivy, 14)),
+    ('chequer band', 'Daunian painted pots', lambda: border(u_checker, 26)),
+    ('belt band', 'bosses of the Samnite bronze belts', lambda: border(u_belt, 18)),
+    ('tongue band', 'terracotta revetments of Italic temples', lambda: border(u_tongue, 24)),
   ],
   decoration=[
     ('lily', 'flowers of the Apulian and Etruscan painted vases; found vector', lambda: fit(F('lilyvase'), 46, 46)),
@@ -1004,16 +1008,16 @@ TABLE = {
     ('antelope of the rock pictures', 'Libyan rock pictures of the Sahara; found vector', lambda: fit(F('rockantelope'), 98, 60)),
   ],
   border=[
-    ('zigzag band', 'Libyan and Berber painted pottery', lambda: band(u_zig, 18)),
-    ('triangles band', 'Libyan and Berber painted pottery', lambda: teeth(28, 49, 8) + ring(0, 0, 49.6, 1.2)),
-    ('lozenge chain', 'Libyan and Berber painted pottery', lambda: band(u_lozenge, 18)),
-    ('hourglass band', 'triangles tip to tip of Berber painted pottery', lambda: band(u_hourglass, 22)),
-    ('chevron band', 'Libyan and Berber painted pottery', lambda: band(u_chevron, 26)),
-    ('zigzag band (before)', 'Libyan pottery', lambda: band(u_zig, 18)),
-    ('triangles band (before)', 'Libyan pottery', lambda: teeth(28, 49, 8) + ring(0, 0, 49.6, 1.2)),
-    ('lozenge chain (before)', 'Libyan pottery', lambda: band(u_lozenge, 18)),
-    ('dot band', 'beaded rims of Numidian coins', lambda: dots(40, 45, 1.6) + ring(0, 0, 41, 1.1)),
-    ('chevron band (before)', 'Libyan pottery', lambda: band(u_chevron, 26)),
+    ('zigzag band', 'Libyan and Berber painted pottery', lambda: border(u_zig, 18)),
+    ('triangles band', 'Libyan and Berber painted pottery', lambda: 'line 1.2 teeth 8'),
+    ('lozenge chain', 'Libyan and Berber painted pottery', lambda: border(u_lozenge, 18)),
+    ('hourglass band', 'triangles tip to tip of Berber painted pottery', lambda: border(u_hourglass, 22)),
+    ('chevron band', 'Libyan and Berber painted pottery', lambda: border(u_chevron, 26)),
+    ('zigzag band (before)', 'Libyan pottery', lambda: border(u_zig, 18)),
+    ('triangles band (before)', 'Libyan pottery', lambda: 'line 1.2 teeth 8'),
+    ('lozenge chain (before)', 'Libyan pottery', lambda: border(u_lozenge, 18)),
+    ('dot band', 'beaded rims of Numidian coins', lambda: '. 1.2 dots 3.2:2.2 . 1.4 line 1.1'),
+    ('chevron band (before)', 'Libyan pottery', lambda: border(u_chevron, 26)),
   ],
   decoration=[
     ('lozenge', 'Libyan and Berber signs; found vector', lambda: fit(F('amazighlozenge'), 36, 48)),
@@ -1028,7 +1032,7 @@ TABLE = {
 }
 for _row, _list in TABLE.pop('carthaginian').items():                         # the Carthaginian culture's pieces belong to Carthage
     _have = {n for n, *_ in TABLE['Carthage'].get(_row, [])}; TABLE['Carthage'].setdefault(_row, []).extend(x for x in _list if x[0] not in _have)
-ROWS = ('theme', 'centre', 'border', 'decoration', 'whole', 'band')
+ROWS = ('theme', 'border', 'decoration', 'whole')
 M = {}
 for home, rows in TABLE.items():
     for row in ROWS:
@@ -1042,13 +1046,11 @@ for _name in [*_where, *(n for n in _tags if n[0] == '@')]:
     if _name[0] == '@':
         _home, _n = _name[1:].split(': '); _row = next(r for r in ROWS if (_home, r, _n) in M); _g = M.pop((_home, _row, _n))[1]; _homes, _whole = [_home], False
     else: _n = _name; _homes, _whole = _where[_name][0], _where[_name][1] == 'whole'; _g = D[_name]
-    _p = shield_parts.take_apart(_g.g, _tags.get(_name, [['main']]), _whole)
+    _p = shield_parts.take_apart(_g.g, _tags.get(_name, [['main']]), _whole, drawings.figures)
     if _name[0] != '@': LAYOUTS[_name] = _p
     for _q in _p['parts']:                                                         # once, under its symbol's first home: the unit maker keeps it with its symbol
         if _q['role'] == 'route': continue
         _key = (_homes[0], shield_parts.ROW[_q['role']], f"{_n}, {_q['label']}")
         M[_key] = (f"cut from {'the full shield ' if _whole else 'the sign ' if _name[0] != '@' else ''}{_n}", G(_q['g'])); CUT[_key] = {**_q, **({'src': _n} if _name[0] != '@' else {})}
-for _key in [k for k in M if k[1] == 'border' and k not in CUT]:                 # a researched border ring: unrolled into its unit
-    _g = M[_key][1].g; _V = np.concatenate([np.array(p.exterior.coords) for p in shield_parts.polys(_g)]); _r = np.hypot(*_V.T); _hi = _r.max(); _lo = min(np.percentile(_r, 1), .9 * _hi)
-    _u = shield_parts.strip(_g, shield_parts.circle_pts((_lo + _hi) / 2), True, _hi - _lo)
-    M[_key] = (M[_key][0], G(_u['g'])); CUT[_key] = dict(role='border', P=round(_u['P'], 4), plain=_u['plain'], repeat=_u['repeat'])
+for _key in [k for k in M if k[1] == 'border' and k not in CUT]:                 # a researched border: generated from its rows
+    _u = borders.strip(M[_key][1]); M[_key] = (M[_key][0], G(_u['g'])); CUT[_key] = dict(role='border', **{k: _u[k] for k in ('P', 'plain', 'repeat', 'detail', 'thick')})
