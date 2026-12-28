@@ -62,6 +62,7 @@ html = html.replace('/*BUNDLE*/', () => bundle.replace(/<\/script/gi, '<\\/scrip
   .replace('/*LEVELS*/', () => JSON.stringify(levels.map(l => l.id)))
   .replace('/*PICTURES*/', () => JSON.stringify(svg))
   .replace('/*FX*/', () => JSON.stringify(FX)).replace('/*FXJS*/', () => FXJS).replace('/*EFFECTS*/', () => page.slice(page.indexOf('// SECTION: EFFECTS'), page.indexOf('// SECTION: PICTURES')))
+  .replace('/*NUMBERS*/', () => JSON.stringify(JSON.parse(fs.readFileSync(path.join(LAB, 'numbers.json'), 'utf8'))))   // the owner's numbers, as his Export all gives them
   .replace('/*TIPS*/', () => JSON.stringify(TIPS));
 fs.writeFileSync(path.join(GAME, 'test.html'), html);
 console.log('test.html:', levels.map(l => l.id + ' ' + Math.round(l.harm * 100)).join(', '));

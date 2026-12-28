@@ -25,7 +25,7 @@ const START = {
   collision: {life: 5, armor: 5, passive: 'You have +1 fist while on the board edge. Leaving the edge with 1 fist can kill you.'},
   thieves: {life: 5, armor: 5, active: 'Step onto any tile, not only a touching one. On a monster nothing hits back.'},
   rotborn: {life: 5, armor: 5, passive: 'Killing a monster that had 1 fist gives you 1 fist.'},
-  reedstalkers: {life: 5, armor: 5},
+  reedstalkers: {life: 5, armor: 5, passive: 'A food or healing tile that appears touching you is used at once, and it stays.'},
   devourers: {life: 5, armor: 0, kind: 'aim', passive: 'You have no armor: each kill gives you 1 fist.', active: 'Eat a monster touching you, not the boss: you get its fists, and can hold more than 5.'},
 };
 for (const [k, {life, armor, ...texts}] of Object.entries(START)) Object.assign(HEROES[k], {start: {life, armor}}, texts);
@@ -488,7 +488,7 @@ const chance = list => list.length === 1 ? list[0] : S.secret ? -1 : list[rnd2()
 function made(c, at) { if (!isMonster(at)) return; hook(at, 'start', at); for (const o of monsters()) if (o !== at) hook(o, 'made', c, o, at); }
 // family rule 16: a killed unit comes back onto the tile the hero just left (it is no longer refilled)
 function put(c, at, kind) { if (S.sim || S.tiles[at]) return; const k = c.emptied.indexOf(at); if (k >= 0) c.emptied.splice(k, 1); S.tiles[at] = tile(kind, at); made(c, at); return S.tiles[at]; }
-function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && passiveOn() && t && t.kind === 'food' && near(S.hero).includes(at)) effect(newTurn(), t, at); }
+function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && passiveOn() && t && (t.kind === 'food' || t.kind === 'heal') && near(S.hero).includes(at)) effect(newTurn(), t, at); }
 
 // the human test page: the player changes hero in the middle of a game; fists, armor, gold and kills stay
 function switchHero(who) {

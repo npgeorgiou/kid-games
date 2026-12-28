@@ -125,7 +125,7 @@ const START = {
   collision: {life: 5, armor: 5, passive: 'You have +1 fist while on the board edge. Leaving the edge with 1 fist can kill you.'},
   thieves: {life: 5, armor: 5, active: 'Step onto any tile, not only a touching one. On a monster nothing hits back.'},
   rotborn: {life: 5, armor: 5, passive: 'Killing a monster that had 1 fist gives you 1 fist.'},
-  reedstalkers: {life: 5, armor: 5},
+  reedstalkers: {life: 5, armor: 5, passive: 'A food or healing tile that appears touching you is used at once, and it stays.'},
   devourers: {life: 5, armor: 0, kind: 'aim', passive: 'You have no armor: each kill gives you 1 fist.', active: 'Eat a monster touching you, not the boss: you get its fists, and can hold more than 5.'},
 };
 for (const [k, {life, armor, ...texts}] of Object.entries(START)) Object.assign(HEROES[k], {start: {life, armor}}, texts);
@@ -588,7 +588,7 @@ const chance = list => list.length === 1 ? list[0] : S.secret ? -1 : list[rnd2()
 function made(c, at) { if (!isMonster(at)) return; hook(at, 'start', at); for (const o of monsters()) if (o !== at) hook(o, 'made', c, o, at); }
 // family rule 16: a killed unit comes back onto the tile the hero just left (it is no longer refilled)
 function put(c, at, kind) { if (S.sim || S.tiles[at]) return; const k = c.emptied.indexOf(at); if (k >= 0) c.emptied.splice(k, 1); S.tiles[at] = tile(kind, at); made(c, at); return S.tiles[at]; }
-function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && passiveOn() && t && t.kind === 'food' && near(S.hero).includes(at)) effect(newTurn(), t, at); }
+function spring(at) { const t = S.tiles[at]; if (S.who === 'reedstalkers' && passiveOn() && t && (t.kind === 'food' || t.kind === 'heal') && near(S.hero).includes(at)) effect(newTurn(), t, at); }
 
 // the human test page: the player changes hero in the middle of a game; fists, armor, gold and kills stay
 function switchHero(who) {
@@ -1248,8 +1248,10 @@ const el = (tag, attrs = {}, kids = []) => { const e = document.createElement(ta
 const icon = k => { const s = el('span'); s.innerHTML = PIC[k] || PIC.boss; s.firstChild.dataset.pip = k; return s.firstChild; };
 
 // the numbers the player tunes, kept between visits
-const HERO_DEFAULT = Object.fromEntries(Object.entries(E.HEROES).map(([k, h]) => [k, {...h.start}]));
-const unitDefault = k => ({life: X[k].body.life, share: 100 / unitsOf(X[k].fam).length});
+// the numbers a new page starts with, and Reset gives back: the owner's own (tools/lab/numbers.json, pasted from Export all); its rounded shares are brought back to 100% in all
+const NUMBERS = {"heroes":{"frostborn":{"fists":5,"armor":5},"arcanists":{"fists":5,"armor":5},"menders":{"fists":4,"armor":4},"legion":{"fists":5,"armor":5},"bastion":{"fists":3,"armor":4},"collision":{"fists":5,"armor":5},"thieves":{"fists":5,"armor":5},"rotborn":{"fists":5,"armor":5},"reedstalkers":{"fists":5,"armor":5},"devourers":{"fists":5,"armor":5}},"families":{"thieves":{"saboteur":{"fists":2,"share":33},"hoarder":{"fists":2,"share":34},"smuggler":{"fists":1,"share":33}},"rotborn":{"ghoul":{"fists":2,"share":36},"bloat":{"fists":2,"share":36},"maggot":{"fists":1,"share":27}},"frostborn":{"warden":{"fists":2,"share":27},"chill":{"fists":2,"share":36},"glacier":{"fists":3,"share":36}},"growers":{"sprout":{"fists":1,"share":21},"gardener":{"fists":2,"share":39},"root":{"fists":2,"share":39}},"neutrals":{"swarm":{"fists":1,"share":8},"wrecker":{"fists":2,"share":8},"stoneskin":{"fists":3,"share":8},"spoiler":{"fists":2,"share":8},"vulture":{"fists":1,"share":8},"brood":{"fists":1,"share":8},"herald":{"fists":1,"share":8},"thorn":{"fists":2,"share":8},"brute":{"fists":1,"share":8},"hexer":{"fists":2,"share":8},"devourer":{"fists":1,"share":8},"spite":{"fists":3,"share":8}},"legion":{"recruiter":{"fists":1,"share":33},"phalanx":{"fists":1,"share":33},"banner":{"fists":1,"share":33}},"arcanists":{"mirror":{"fists":2,"share":33},"mage":{"fists":1,"share":33},"imp":{"fists":1,"share":33}},"collision":{"cornerer":{"fists":2,"share":51},"crusher":{"fists":3,"share":24},"shuffler":{"fists":1,"share":24}},"bastion":{"retort":{"fists":3,"share":33},"rampart":{"fists":1,"share":33},"guard":{"fists":2,"share":33}},"menders":{"sticker":{"fists":1,"share":33},"leech":{"fists":1,"share":33},"poisoner":{"fists":2,"share":33}}},"tiles":{"monstersAtStart":4,"amounts":{"heal":2,"food":1,"armor":2,"cloak":1,"keg":2,"fire":3,"bolt":1,"knife":4,"dynamite":1,"gold":1,"poison":1},"shares":{"heal":7.5,"armor":7.5,"food":7.5,"cloak":7.5,"keg":2.5,"fire":2.5,"bolt":2.5,"knife":2.5,"dynamite":2.6,"gold":7.5,"shrine":1.5,"rest":4.5,"poison":3.5,"monster":40}}}, to100 = (shares, k) => 100 * shares[k] / Object.values(shares).reduce((a, b) => a + b, 0);
+const HERO_DEFAULT = Object.fromEntries(Object.entries(NUMBERS.heroes).map(([k, h]) => [k, {life: h.fists, armor: h.armor}]));
+const unitDefault = k => { const f = NUMBERS.families[X[k].fam]; return {life: f[k].fists, share: to100(Object.fromEntries(Object.entries(f).map(([j, u]) => [j, u.share])), k)}; };
 const KEY = 'dungeon-test-fists';   // never rename it: every new file reads his numbers from here
 let tune = {units: {}, heroes: {}, board: null};
 try { tune = Object.assign(tune, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
@@ -1299,8 +1301,8 @@ function changeShare(k, d) {   // the next draws use the new shares
 }
 // the board: how many monsters the first board has, and each kind of tile's share of the refills (MONSTER: the share of monsters)
 const MONSTER = 'monster', TILE_KINDS = E.ODDS.map(([k]) => k);
-const AMOUNTS = Object.fromEntries(['heal', 'food', 'armor', 'cloak', 'keg', 'fire', 'bolt', 'knife', 'dynamite', 'gold', 'poison'].map(k => [k, E.amountOf(k)]));   // what each tile gives or takes, as the game has it
-const boardDefault = () => ({start: 3, amounts: {...AMOUNTS}, tiles: Object.assign(Object.fromEntries(E.ODDS.map(([k, o]) => [k, o * 100])), {[MONSTER]: 100 - E.ODDS.reduce((n, [, o]) => n + o * 100, 0)})});
+const AMOUNTS = NUMBERS.tiles.amounts;   // what each tile gives or takes
+const boardDefault = () => ({start: NUMBERS.tiles.monstersAtStart, amounts: {...AMOUNTS}, tiles: Object.fromEntries([...TILE_KINDS, MONSTER].map(k => [k, to100(NUMBERS.tiles.shares, k)]))});
 { const kept = tune.board, b = tune.board = boardDefault(); if (kept) { b.start = kept.start ?? b.start; for (const k in b.amounts) b.amounts[k] = (kept.amounts || {})[k] ?? b.amounts[k]; if (kept.tiles) for (const k in b.tiles) b.tiles[k] = kept.tiles[k] ?? 0; } }   // his numbers over this version's; a kind of tile he has not seen yet starts at 0%
 const useAmounts = () => Object.entries(tune.board.amounts).forEach(([k, n]) => E.setAmount(k, n));
 useAmounts();

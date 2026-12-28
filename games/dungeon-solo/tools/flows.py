@@ -322,7 +322,7 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     q.locator('#resetFam').click()
     for fam in ('Collision', 'Legion', 'Bastion'):   # Cornerer stands only on edges and corners and Recruiter names the new tiles: the shares hold all the same
         q.locator('#levels button', has_text=fam).click()
-        for _ in range(3): q.locator('.unit').nth(1).locator('button').last.click()
+        for _ in range(5): q.locator('.unit').nth(1).locator('button').last.click()
         want = [int(t.rstrip('%')) for t in q.locator('.unit .stepper:last-child b').all_inner_texts()]; got = q.evaluate(spawned)
         report(want[1] > 45 and all(abs(a - b) <= 5 for a, b in zip(want, got)), fam + ': monsters appear by the shares he set', 'set %s, came %s' % (want, got))
         first = q.evaluate("() => { const n = Object.fromEntries(cfg.pool.map(k => [k, 0])); for (let g = 0; g < 400; g++) E.start('frostborn', g, cfg).tiles.forEach(t => { if (t && t.m) n[t.kind]++; }); const all = Object.values(n).reduce((a, b) => a + b, 0); return cfg.pool.map(k => Math.round(100 * n[k] / all)); }")
@@ -346,13 +346,13 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     shares = [int(t.rstrip('%')) for t in q.locator('.unit .stepper:nth-child(4) b').all_inner_texts()]
     report(shares == [39, 30, 30] or sum(shares) in (99, 100), 'one share up, the others down, 100% in all', str(shares))
     q.locator('#resetFam').click(); shares = [t for t in q.locator('.unit .stepper:nth-child(4) b').all_inner_texts()]
-    report(shares == ['33%'] * 3, 'reset family', str(shares))
+    report(shares == ['36%', '36%', '27%'], 'reset family gives his numbers back', str(shares))
     q.locator('#heroes button', has_text='Menders').click(); hero = q.locator('#heroPanel h3 span').inner_text()
     report(hero == 'Menders' and q.locator('.slot svg').count() == 2 and q.locator('.slot').count() == 5, 'hero changes mid-game; 5 item slots, 2 filled', hero)
     scene = lambda who: (q.evaluate("who => { E.scene(who, 'keg,' + cfg.pool[0] + ',bolt,poison,hero,dynamite,gold,heal,rest', cfg, {life: 2, armor: 3}); drawAll(null); }", who), q.evaluate("[...document.querySelectorAll('.tile')].map(t => ({fists: t.querySelectorAll('.pips [data-pip=fist]:not(.slot-empty)').length, bonus: [...t.querySelectorAll('.pips svg[data-pip=fist]')].filter(e => getComputedStyle(e).color === 'rgb(208, 140, 255)').length, armor: t.querySelectorAll('svg[data-pip=armor]').length, emptyFists: t.querySelectorAll('.slot-empty[data-pip=fist]').length, emptyArmor: t.querySelectorAll('.slot-empty[data-pip=armor]').length, can: t.classList.contains('can')}))"))[1]
     q.wait_for_function('() => !busy')   # the last tap's events have played
     s = scene('legion')
-    report([s[k]['fists'] for k in (0, 2, 3, 5, 6, 8)] == [2, 2, 1, 2, 0, 0], 'tiles that do damage show it in fists', str(s))
+    report([s[k]['fists'] for k in (0, 2, 3, 5, 6, 8)] == [2, 1, 1, 1, 0, 0], 'tiles that do damage show it in fists', str(s))
     report([s[4][k] for k in ('fists', 'bonus', 'emptyFists', 'armor', 'emptyArmor')] == [3, 1, 2, 3, 2], 'the hero has 5 slots of fists and armor; the bonus fist of his hit is marked', str(s[4]))
     report(q.locator('.pips [data-pip=heart], .stepper [data-pip=heart]').count() == 0, 'no hearts anywhere: fists are both')
     report([k for k in range(9) if s[k]['can']] == [1, 3, 5, 7], 'the tiles he can step to are marked', str([k['can'] for k in s]))
@@ -472,6 +472,8 @@ def f_test_rules(br):   # his rules of the test version: how it starts, what a h
     r = q.evaluate("() => { for (let g = 0; g < 200; g++) { E.start('frostborn', g, cfg); for (const to of E.near(4).filter(E.legal)) { const a = JSON.stringify(E.preview(to).tiles.map(t => t && t.kind)); if (JSON.stringify(E.preview(to).tiles.map(t => t && t.kind)) !== a || E.preview(to).hero !== 4 && E.preview(to).tiles[4]) return [g, to]; } } return 'unknown'; }"); report(r == 'unknown', 'the preview never holds a tile for the place he leaves', str(r))
     level('Arcanists'); put('frostborn', 'mage:1,rest,rest,rest,hero,rest,rest,rest,rest'); q.evaluate("() => { window.thrown = 0; const was = throwMagic; throwMagic = (...a) => { thrown++; return was(...a); }; }"); go(5); report(q.evaluate('thrown') == 1, 'Mage throws its hit')
     report(not q.evaluate("document.body.innerHTML.includes('Apple')") and q.evaluate("'die' in X.sprout") is False, 'no apple anywhere')
+    r = q.evaluate("() => { const keep = cfg.tileOdds, out = []; for (const k of ['food', 'heal']) { cfg.tileOdds = {[k]: 1}; E.scene('reedstalkers', 'rest,rest,rest,rest,hero,rest,rest,rest,rest', cfg, {life: 1}); E.step(1); out.push(E.state().life, E.state().tiles[4].kind); } cfg.tileOdds = keep; return out; }")
+    report(r == [2, 'food', 3, 'heal'], 'Reedstalkers: food and healing that appear touching him are used at once and stay', str(r))
     level('Thieves'); r = q.evaluate("() => { E.scene('frostborn', 'rest,rest,rest,rest,hero,boss,rest,rest,rest', cfg, {life: 5, armor: 0}); const b = () => { const t = E.state().tiles[5]; return [t.life, t.arm]; }, out = [b()]; E.press(); E.fire(5); out.push(b(), E.state().life, E.state().uses); return out; }")
     report(r == [[5, 5], [5, 0], 5, 0], 'the boss has 5 fists and 5 armor, the armor goes first; Frostborn: tap the active, then the monster: it does not hit back', str(r))
     put('bastion', 'smuggler:1,smuggler:1,rest,rest,hero,gold,rest,rest,rest', {'armor': 8}); ability(); can_go = q.evaluate('can'); report(can_go == [1], 'an active that hits goes only to touching monsters', str(can_go)); ability()

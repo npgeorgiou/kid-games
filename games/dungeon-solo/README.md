@@ -24,6 +24,7 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `units/*-soup.md` | The family's soup, made by `tools/soup/soup.py` (checked by `tools/check_soup.py`) |
 | `translation.md` | What each card word of the soups is in this game, and which are refused |
 | `units-network.html` | The units as dots and their coded interactions as arrows, with the lab's trios; drawn by `node tools/lab/network.js` from `tools/lab/families/` (template `units/network_page.html.in`) |
+| `tools/lab/numbers.json` | The owner's numbers (heroes, families, tiles) from his Export all; built into `test.html` as what it starts with |
 | `tools/lab/memory.js` | What each unit remembers that is not drawn on its tile, and whether it reads what another unit remembers (`node memory.js <games> <ids>`) |
 | `tools/lab/families/<family>.lab.json` | The family's lab results: `node family.js 30 <ids> > families/<family>.lab.json` |
 | `tools/lab/families/<family>.js` | The family's units as code: text, body, hooks, and `interacts` (with, reason) |

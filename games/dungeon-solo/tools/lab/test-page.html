@@ -118,8 +118,10 @@ const el = (tag, attrs = {}, kids = []) => { const e = document.createElement(ta
 const icon = k => { const s = el('span'); s.innerHTML = PIC[k] || PIC.boss; s.firstChild.dataset.pip = k; return s.firstChild; };
 
 // the numbers the player tunes, kept between visits
-const HERO_DEFAULT = Object.fromEntries(Object.entries(E.HEROES).map(([k, h]) => [k, {...h.start}]));
-const unitDefault = k => ({life: X[k].body.life, share: 100 / unitsOf(X[k].fam).length});
+// the numbers a new page starts with, and Reset gives back: the owner's own (tools/lab/numbers.json, pasted from Export all); its rounded shares are brought back to 100% in all
+const NUMBERS = /*NUMBERS*/, to100 = (shares, k) => 100 * shares[k] / Object.values(shares).reduce((a, b) => a + b, 0);
+const HERO_DEFAULT = Object.fromEntries(Object.entries(NUMBERS.heroes).map(([k, h]) => [k, {life: h.fists, armor: h.armor}]));
+const unitDefault = k => { const f = NUMBERS.families[X[k].fam]; return {life: f[k].fists, share: to100(Object.fromEntries(Object.entries(f).map(([j, u]) => [j, u.share])), k)}; };
 const KEY = 'dungeon-test-fists';   // never rename it: every new file reads his numbers from here
 let tune = {units: {}, heroes: {}, board: null};
 try { tune = Object.assign(tune, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
@@ -169,8 +171,8 @@ function changeShare(k, d) {   // the next draws use the new shares
 }
 // the board: how many monsters the first board has, and each kind of tile's share of the refills (MONSTER: the share of monsters)
 const MONSTER = 'monster', TILE_KINDS = E.ODDS.map(([k]) => k);
-const AMOUNTS = Object.fromEntries(['heal', 'food', 'armor', 'cloak', 'keg', 'fire', 'bolt', 'knife', 'dynamite', 'gold', 'poison'].map(k => [k, E.amountOf(k)]));   // what each tile gives or takes, as the game has it
-const boardDefault = () => ({start: 3, amounts: {...AMOUNTS}, tiles: Object.assign(Object.fromEntries(E.ODDS.map(([k, o]) => [k, o * 100])), {[MONSTER]: 100 - E.ODDS.reduce((n, [, o]) => n + o * 100, 0)})});
+const AMOUNTS = NUMBERS.tiles.amounts;   // what each tile gives or takes
+const boardDefault = () => ({start: NUMBERS.tiles.monstersAtStart, amounts: {...AMOUNTS}, tiles: Object.fromEntries([...TILE_KINDS, MONSTER].map(k => [k, to100(NUMBERS.tiles.shares, k)]))});
 { const kept = tune.board, b = tune.board = boardDefault(); if (kept) { b.start = kept.start ?? b.start; for (const k in b.amounts) b.amounts[k] = (kept.amounts || {})[k] ?? b.amounts[k]; if (kept.tiles) for (const k in b.tiles) b.tiles[k] = kept.tiles[k] ?? 0; } }   // his numbers over this version's; a kind of tile he has not seen yet starts at 0%
 const useAmounts = () => Object.entries(tune.board.amounts).forEach(([k, n]) => E.setAmount(k, n));
 useAmounts();
