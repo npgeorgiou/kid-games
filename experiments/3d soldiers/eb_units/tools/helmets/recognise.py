@@ -11,9 +11,14 @@ from paint import cross
 exec(src[src.index('def clip('):src.index('def islands(')])
 WIDE,HIGH=360,HI
 _M=None
+def by_hand(kind,n):
+    """read off the original by eye, (direction, row): the edge where the model was wrong; a skirt (mail, scales, leather) that hangs below the edge"""
+    d=json.load(open(HERE+'/data/lines_by_hand.json'))[kind];return d.get(str(n)) if isinstance(d,dict) else n in d
 def edge_line(n):
     """row of the helmet's lower edge for 0..180 degrees, step 2"""
     global _M
+    h=by_hand('edge',n)
+    if h:return np.interp(np.arange(WI)*2,*np.array(h,float).T)
     f='lines.json';C=json.load(open(f)) if os.path.exists(f) else {}
     if str(n) not in C:
         if _M is None:_M=pickle.load(open('edge_model.pkl','rb'))
@@ -60,20 +65,26 @@ def underside(S):
 def cheeklike(d,b):
     """beside the face, from the edge down to the jaw; not a lock of hair (narrow, much darker than the helmet)"""
     span=d['th1']-d['th0'];return d['up']<.4 and span>=(25 if d['col'].mean()>.45*b['col'].mean() else 40) and d['th1']<126 and d['n']<=30 and d['x0']>.012 and d['th0']>3 and d['z1']>1.58 and d['z0']>1.33
-def pieces_of(n):
+PLAIN=13                                                                         # a helmet with a plain bowl, for the one that is hidden under a hide
+def pieces_of(n,under=False):
     """[(points, triangles, role)]: 0 bowl (first) and what continues it, 1 cheek guard, 2 nose guard, 3 crest, 4 ridge of the helmet itself; and what was done, in words"""
     from common import cards,weld
-    P,F,U,t,prt,s,L,tab=recognise(n);T={d['k']:d for d in tab};X=np.arange(WI)*2;note=[]
+    P,F,U,t,prt,s,L,tab=recognise(n);T={d['k']:d for d in tab};X=np.arange(WI)*2;note=[];s_=s.copy()
     def visible(f):                                                                   # without triangles that the paint hides
         H,W=t.shape[:2];uv=samples(np.c_[U,U[:,:1]],f)[...,:2];a=t[np.floor(uv[...,1]*H).astype(int)%H,np.floor(uv[...,0]*W).astype(int)%W,3]>110;return f[a.mean(1)>.25]
+    if by_hand('skin over a helmet',n) and not under:                                  # the hide alone
+        d=max(tab,key=lambda d:d['area']*(d['z1']>1.9)*(d['face']<.02));p,f=weld(P,visible(d['f'])[:,::-1]);return dict(line=np.full(61,90.),whole=True,flares=[],stem=None,out=[(p,f,0)],ridge=False,face=F,P=P,s=s,rim=s,note=['hide'],tab=[d],nose=None)
     wide=[d for d in tab if d['cover']>=.75];whole=[d for d in wide if d['z1']>1.8 and d['cover']>=.79 and d['area']>.35 and d['x']>.09 and d['up']>.7 and d['face']<.02 and any(e['face']>max(.015,1.4*d['face']) for e in tab if e is not d)]
     used=set();out=[]
+    if under:                                                                         # the helmet below an animal skin: the skin is not looked at
+        hide=max(tab,key=lambda d:d['area']*(d['z1']>1.9)*(d['face']<.02));L_=[d for d in tab if d is not hide];tab[:]=L_;wide=[d for d in wide if d is not hide];whole=[]
     if whole:                                                                         # the helmet is a mesh of its own over the head
         b=max(whole,key=lambda d:d['area']);BP_,BF_=P,visible(prt[b['k']]);used|={d['k'] for d in wide if d['k']!=b['k'] and d['z1']<b['z1']+.0};note.append('own mesh')
         S=samples(P,BF_,16);th,y=place(S);low=np.full(WI,np.nan);x=np.round(th/2).astype(int).clip(0,WI-1);
         for i in range(WI):
             m=abs(x-i)<=1
-            if m.any():low[i]=np.percentile(y[m],99.5)
+            if m.any():                                                               # down to the first gap: not on to a strap under the chin
+                q=np.unique(y[m].round().astype(int));q=q[q>60] if (q>60).any() else q;g=np.where(np.diff(q)>7)[0];low[i]=q[g[0]] if len(g) else np.percentile(y[m],99.5)
         s=np.interp(np.arange(WI),np.where(np.isfinite(low))[0],low[np.isfinite(low)]);s=medfilt(np.pad(s,3,mode='edge'),5)[3:-3]
     else:
         b=max([d for d in wide if d['z1']>1.76] or tab,key=lambda d:d['cover']*10+d['area']);BP_,BF_=P,visible(prt[b['k']])
@@ -90,7 +101,7 @@ def pieces_of(n):
     for i in range(6,50):
         if s[i]-s[max(i-5,0)]>10 and s[i]>s[0]+14:
             j=next((j for j in range(i+4,62) if s[min(j+4,WI-1)]<max(s[i:j+1])-12 and s[j]<max(s[i:j+1])-10),None)
-            if j and Z(max(s[i:j+1]))<1.57:
+            if j and Z(max(s[i:j+1]))<1.57 and min(s[j:min(j+10,WI)])<s[0]+20:
                 i0=max(i-5,0);j1=j
                 while j1<WI-1 and s[j1+1]<s[j1]-.4:j1+=1
                 rim[i0:j1+1]=np.interp(np.arange(i0,j1+1),[i0,j1],[s[i0],min(s[j1],s[i0]+16)]);dip=(i0,j1)
@@ -161,7 +172,7 @@ def pieces_of(n):
         if d['th1']<112 and d['y1']>.2 and d['z1']-d['z0']<.1 and d['z0']>1.6 and d['x']>.1:       # a peak over the face
             if twin:continue
             boxes.append(v);
-            if d['z0']<Z(rim[2])+.03:out.append((*weld(P,visible(f)[:,::-1]),0));flares.append((d['th0'],d['th1']));note.append('peak')
+            if d['z0']<Z(rim[2])+.015:out.append((*weld(P,visible(f)[:,::-1]),0));flares.append((d['th0'],d['th1']));note.append('peak')
             else:out.append((*weld(P,visible(f)[:,::-1]),4));note.append('bar')
             continue
         if d['th1']<16 and d['x']<.035 and d['z1']>1.58 and d['z0']>1.5 and dark>70:out.append((*weld(P,f[:,::-1]),2));note.append('nose guard');continue
@@ -188,8 +199,11 @@ def pieces_of(n):
         if Ps:
             p,q=weld(np.vstack(Ps),np.vstack(Fs))
             if len(q):
-                like=np.abs(h['c']/h['c'].sum()-b['col']/b['col'].sum()).max()<.06 and np.linalg.norm(h['c']-b['col'])<60 and h['v'][3]-h['v'][0]<.07 and abs(h['v'][0]+h['v'][3])<.04 and h['v'][4]-h['v'][1]>.12        # a sheet in the middle painted like the helmet is part of it
-                out.append((p,q,4 if like or tree.query(p)[0].max()<.04 and len(p)>12 else 3))           # a strip that lies on the bowl is part of the helmet, not a crest
+                c=h['c'];e=np.ptp(p,0);far=tree.query(samples(p,q,6).reshape(-1,3))[0];lies=(far<.02).mean();middle=abs(p[:,0].mean())<.012
+                like=np.abs(c/c.sum()-b['col']/b['col'].sum()).max()<.06 and np.linalg.norm(c-b['col'])<60 and h['v'][3]-h['v'][0]<.07 and abs(h['v'][0]+h['v'][3])<.04 and h['v'][4]-h['v'][1]>.12        # a sheet in the middle painted like the helmet is part of it
+                hairy=c[0]>1.9*c[1] or c.mean()<45 or np.ptp(c)<15 and np.ptp(b['col'])>40 and e.max()>.17                                  # red or black: plumes and feathers are, metal is not
+                metal=not hairy and (e.max()<.17 and far.min()<.03 or middle and lies>.37 and e[1]>.15)     # knobs, holders and combs
+                out.append((p,q,4 if like or metal or lies>.9 or tree.query(p)[0].max()<.04 and len(p)>12 and not hairy else 3))
     if rp is not None and len(rp[1]):
         z=rp[0][:,2].max()
         if not any(h['v'][5]>z and h['v'][2]<z and h['v'][3]-h['v'][0]<.1 and abs(h['v'][0]+h['v'][3])<.05 and h['v'][4]-h['v'][1]>.2 for h in g):out.append((*rp,4))    # hidden under a crest otherwise
@@ -211,7 +225,7 @@ def pieces_of(n):
         if HA>.2*TA:
             for x_,x,hid in LH:out[x_]=(x[0],x[1][~hid],0)
         out[:]=[x for i,x in enumerate(out) if i==0 or len(x[1])]
-    return dict(flares=flares,stem=float(h_) if stem is not None else None,out=out,ridge=rp is not None,face=face_,P=P,s=s,rim=rim,note=note,tab=tab,nose=nose(P,face_,s))
+    return dict(line=np.interp(np.arange(0,181,3),X,s_),whole=bool(whole),flares=flares,stem=float(h_) if stem is not None else None,out=out,ridge=rp is not None,face=face_,P=P,s=s,rim=rim,note=note,tab=tab,nose=nose(P,face_,s))
 if __name__=='__main__':
     for n in [int(a) for a in sys.argv[1:]] or range(105):
         P,F,U,t,prt,s,L,tab=recognise(n);dr=HE.DROP.get(NAMES[n][1],[])

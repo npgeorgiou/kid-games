@@ -1,11 +1,13 @@
 """Follows any outline with few squares: a ladder whose rungs go from one side of the outline to the other, set where the outline bends."""
 import numpy as np,cv2,scipy.sparse as ss
 from scipy.sparse.csgraph import dijkstra,connected_components
-def outline(P,F,px=.001):
-    """the outer outline of flat triangles P (n,2), F: points a few mm apart, one turn"""
+def outline(P,F,px=.001,strap=0):
+    """the outer outline of flat triangles P (n,2), F: points a few mm apart, one turn; what is narrower than strap mm (a chin strap) goes"""
     lo=P.min(0)-6*px;q=np.round((P-lo)/px).astype(int);m=np.zeros(tuple(q.max(0)[::-1]+7),np.uint8)
     for f in F:cv2.fillPoly(m,[q[f]],1);cv2.polylines(m,[q[f]],True,1)
     m=cv2.morphologyEx(np.pad(m,8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))[8:-8,8:-8]
+    if strap:
+        q=cv2.morphologyEx(np.pad(m,strap),cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(strap,strap)))[strap:-strap,strap:-strap];m=q if q.sum()>.6*m.sum() else m
     c=max(cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=cv2.contourArea)[:,0];return c[::3]*px+lo,m,lo
 def ends(m,lo,C,px=.001):
     """the two outline points farthest apart, walking inside the shape"""

@@ -25,9 +25,9 @@ const D=/*DATA*/,T=THREE,u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),f=s=>
 const R=new T.WebGLRenderer({antialias:true});document.body.prepend(R.domElement);R.setScissorTest(true);R.autoClear=false;const cam=new T.PerspectiveCamera(28,1,.05,20);cam.up.set(0,0,1);
 const at=(a,k)=>new T.BufferAttribute(a,k);function geo(p,n,u){const g=new T.BufferGeometry();g.setAttribute('position',at(fp(p),3));g.setAttribute('normal',at(fn(n),3));if(u)g.setAttribute('uv',at(f(u),2));return g}
 function scene(){const s=new T.Scene();s.background=new T.Color(0xc9d2cb);s.add(new T.HemisphereLight(0xffffff,0x6a6f68,1.1));const l=new T.DirectionalLight(0xffffff,2.4);s.add(l);s.l=l;const g=new T.Group();s.add(g);s.g=g;return s}
-const A=scene(),B=scene(),mat=c=>new T.MeshLambertMaterial({color:c,side:T.DoubleSide}),M=[mat(0xc4c6ca),mat(0xa82a2a),mat(0xd8a080)],body=geo(D.bp,D.bn);let cur=0,wire=false,yaw=.7,el=.15,dist=1.5;
+const A=scene(),B=scene(),mat=c=>new T.MeshLambertMaterial({color:c,side:T.DoubleSide}),M=[mat(0xc4c6ca),mat(0xa82a2a),mat(0xd8a080),mat(0xffffff)],body=geo(D.bp,D.bn),eyes=geo(D.yp,D.yn);let cur=0,wire=false,yaw=.7,el=.15,dist=1.5;
 function show(i){cur=(i+N)%N;const h=D.h[cur];A.g.clear();B.g.clear();const tx=new T.TextureLoader().load(h.tex,draw);tx.flipY=false;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.colorSpace=T.SRGBColorSpace;
-A.g.add(new T.Mesh(geo(h.op,h.on,h.ou),new T.MeshLambertMaterial({map:tx,alphaTest:.5,side:T.DoubleSide})));B.g.add(new T.Mesh(body,M[2]));
+A.g.add(new T.Mesh(geo(h.op,h.on,h.ou),new T.MeshLambertMaterial({map:tx,alphaTest:.5,side:T.DoubleSide})));B.g.add(new T.Mesh(body,M[2]),new T.Mesh(eyes,M[3]));
 for(const p of h.parts){B.g.add(new T.Mesh(geo(p.p,p.n),M[p.c]));if(wire)B.g.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position',at(fp(p.e),3)),new T.LineBasicMaterial({color:0x222222})))}
 el_('t').textContent='New: '+h.nq+' squares, '+h.nt+' triangles'+(h.crest?' + '+h.crest+' crest':'');el_('bad').textContent=h.bad;name_.textContent=(cur+1)+'/'+N+'  '+h.name;faces_.classList.toggle('on',wire);draw()}
 function draw(){const w=innerWidth,H=innerHeight-el_('bar').offsetHeight,k=w/2/H<.8?.8/(w/2/H):1,r=dist*k;R.setPixelRatio(devicePixelRatio);R.setSize(w,H);const c=new T.Vector3(0,0,1.69);cam.position.set(c.x+r*Math.sin(yaw)*Math.cos(el),c.y+r*Math.cos(yaw)*Math.cos(el),c.z+r*Math.sin(el));cam.lookAt(c);cam.aspect=w/2/H;cam.updateProjectionMatrix();
@@ -42,5 +42,5 @@ D.h.forEach((h,i)=>{const b=mk(h.name,()=>{el_('list').hidden=true;show(i)},el_(
 if __name__=='__main__':
     a=sys.argv[1:];out=OUT
     if '--out' in a:i=a.index('--out');out=a[i+1];del a[i:i+2]
-    hp,hn=corners(BP,BF);data=json.dumps(dict(h=[one(n) for n in map(int,a or range(len(NAMES)))],bp=hp,bn=hn));three=open(UNITS+'/../../../games/domatiakia/lib/three.min.js').read().replace('</script','<\\/script')
+    hp,hn=corners(BP,BF);data=json.dumps(dict(h=[one(n) for n in map(int,a or range(len(NAMES)))],bp=hp,bn=hn,yp=corners(EYE_P,EYE_F)[0],yn=corners(EYE_P,EYE_F)[1]));three=open(UNITS+'/../../../games/domatiakia/lib/three.min.js').read().replace('</script','<\\/script')
     open(out,'w').write(HTML.replace('/*THREE*/',three).replace('/*DATA*/',data));print(out,os.path.getsize(out)//1000,'KB')

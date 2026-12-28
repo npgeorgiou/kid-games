@@ -5,6 +5,7 @@
 from slices import *
 from itertools import combinations
 from ladder import *
+from crests import extras
 BAND,TOUCH,CHEEK,NOSE=.009,.0075,.0055,.007
 LVL=np.arange(1.40,1.80,.004)
 def headr(th,z):
@@ -46,13 +47,6 @@ def bend_rows(Xs,k):
         if best is None or e<best[0]:best=(e,t)
     return best[1]
 DBG=False;EVEN=.7                                                                         # the narrowest place of a brim against its widest
-def runs_of(I,G):
-    """neighbouring columns with a brim, front edge and neck guard apart"""
-    R=[]
-    for i in I:
-        if R and R[-1][-1]==i-1 and G[i]==G[i-1]:R[-1].append(i)
-        else:R.append([i])
-    return R
 class Mesh:
     def __init__(s):s.P=[];s.F=[];s.G=[];s.diag=set()
     def pt(s,p):s.P.append(np.asarray(p,float));return len(s.P)-1
@@ -76,112 +70,198 @@ def cheeks_of(o):
     if not R:return None
     P=np.vstack([p for p,_ in R]);k=0;F=[]
     for p,f in R:F.append(f+k);k+=len(p)
-    U=np.c_[np.arctan2(P[:,0],P[:,1]-CY)*.13,P[:,2]];C=outline(U,np.vstack(F))[0];top=C[:,1].max();hi=C[C[:,1]>top-.03];mid=np.median(hi[:,0])
+    U=np.c_[np.arctan2(P[:,0],P[:,1]-CY)*.13,P[:,2]];C=outline(U,np.vstack(F),strap=19)[0];top=C[:,1].max();hi=C[C[:,1]>top-.03];mid=np.median(hi[:,0])
     f=int((C[:,1]-1.2*C[:,0]-9*(C[:,1]<top-.045)).argmax());b=int((C[:,1]+1.2*C[:,0]-9*(C[:,1]<top-.06)).argmax());lo=int((C[:,1]+.25*C[:,0]).argmin())
     n=len(C);way=lambda i,j,d:C[[(i+d*k)%n for k in range((d*(j-i))%n+1)]]
     d=1 if (lo-f)%n<(b-f)%n else -1
     return way(f,lo,d),way(b,lo,-d)
+EYESIDE=max(np.arctan2(e[0],e[1]-CY) for e in EYES[1])+.05                         # the outer end of his eyes, seen from the axis
+FRZ=EYETOP+.004                                                                  # every helmet's front edge: just above his eyes
+BACKLOW=.045                                                                     # and behind at least this much lower
+LIMIT=lambda th:FRZ+.004-BACKLOW*(1-np.cos(th))/2                                # the highest an edge may be, face to back
+def smooth3(v,k=3):
+    """middle value of neighbours, ends kept"""
+    v=np.asarray(v,float);w=np.pad(v,k//2,mode='edge');return np.median(np.lib.stride_tricks.sliding_window_view(w,k),1)
+class Slices:
+    """the original in 61 directions from face (0) to back (180): outline, where the wall ends, what sticks out beyond it"""
+    A=np.arange(0,181,3)
+    def __init__(s,n,shift=0.):
+        s.n,s.shift=n,shift;P0,F0,o=source(n,shift);s.P0,s.F0,s.o=P0,F0,o;R=recog_(n);s.over=recog.by_hand('skin over a helmet',n);s.skin=s.over or recog.by_hand('skin',n);s.R=R;s.stretch=deeper.k;zc,_=curls(P0,F0,BROW);s.ridge=R['ridge'];stem=R['stem'];s.stem=None if stem is None else float(base(np.array([[0,0,stem]]),landmarks(n,shift))[0,2]);s.curl=(P0[abs(P0[:,2]-zc)<.02,1].max()+.005,zc) if zc else None
+        # the axis leans from his head's middle to the helmet's own top
+        zt=s.curl[1] if s.curl else P0[:,2].max();DS=dense(P0,F0,14)
+        if s.curl:DS=DS[DS[:,1]<s.curl[0]]
+        zs=np.r_[RING-.015,BROW+(zt-BROW)*np.array([.68,.85,.96])];mid=lambda z:(lambda q:(q[:,1].max()+q[:,1].min())/2)(DS[abs(DS[:,2]-z)<.007])
+        if s.curl:zs=np.array([RING-.015,zt])
+        zs=np.maximum.accumulate(np.maximum(zs,RING-.015+np.arange(len(zs))*1e-4));cs=[CY]+[mid(z) for z in zs[1:]]
+        if s.ridge:cs=[CY]+[CY+(mid(BROW+.6*(zt-BROW))-CY)]*(len(zs)-1)
+        s.lean=lambda z:np.interp(z,zs,cs)-CY
+        Qs,s.Fs=split(P0,F0,.05);s.Q=Qs.copy();s.Q[:,1]-=s.lean(Qs[:,2])                # the slices need straight edges between the levels of the axis: long triangles are halved first
+        s.side=None
+        if s.skin:s.side=s.outline(D(40))[0]
+        s.X=[];s.J=[]
+        for a in s.A:x,j=s.outline(D(a));s.X.append(x);s.J.append(j)
+        s.read()
+    def height(s,row):
+        """rows of the traced edge, in the 61 directions, as heights on his head"""
+        t=D(s.A);p=np.c_[np.sin(t)*.13,.069+np.cos(t)*.13,recog.Z(np.asarray(row,float))];return deeper(base(p,landmarks(s.n,s.shift)),s.stretch)[:,2]
+    def outline(s,th):
+        X=slice_(s.Q,s.Fs,np.clip(th,D(7),D(173)),CY);j=slice_.joint
+        if s.stem:
+            k=X[:,1]<=s.stem
+            if k.any() and not k.all():X=np.vstack([[0,s.stem],X[k][X[k][:,0]>.012]])
+        if s.ridge:k=X[:,0]>.036;X=X[k] if k.sum()>2 else X;X=np.vstack([[0,X[0,1]+.006],X])
+        if s.curl:
+            i=np.where(X[:,1]>s.curl[1])[0]
+            if len(i) and i[-1]+1<len(X):i=i[-1];a,b=X[i],X[i+1];t=(a[1]-s.curl[1])/(a[1]-b[1]);X=np.vstack([a+(b-a)*t,X[i+1:]])
+        if s.side is not None and th<D(40):                                             # an animal's muzzle is made apart: here only its brow
+            Y=s.side;X=X[X[:,1]>=X[:,1].min()-1e-9];X=X[np.argsort(-X[:,1],kind='stable')];X=np.c_[np.minimum(X[:,0],np.interp(-X[:,1],-Y[:,1],Y[:,0])*1.02),X[:,1]]
+        return X,j
+    def read(s):
+        """root: end of the wall (out, up); lip: how far and how low the brim or guard goes beyond it (0 where there is none)"""
+        n=len(s.A);fl=s.R['flares'];root=np.zeros((n,2));lip=np.zeros((n,2));has=np.zeros(n,bool);end=np.array([x[-1] for x in s.X])
+        inr=np.array([any(a-4<=t<=b+4 for a,b in fl) for t in s.A])
+        for i,x in enumerate(s.X):
+            w,b=cut_brim(x);root[i]=w[-1]
+            if b is None and s.J[i] is not None and inr[i]:                                # a guard that is a piece of its own bends off right where it begins
+                y=plain(x);k=int(np.linalg.norm(y-s.J[i],axis=1).argmin());d=y[-1]-s.J[i]
+                if np.linalg.norm(y[k]-s.J[i])<.02 and 0<k<len(y)-1:d=y[-1]-y[k];r=y[k]
+                else:r=s.J[i]
+                if np.hypot(*d)>.015 and d[0]>.010 and r[1]<BROW+.06:b=d;root[i]=r
+            if b is not None:has[i]=True;lip[i]=b
+        s.flare=smooth3([flare(x) for x in s.X],5);has=(smooth3(has,5)>.5)&(s.flare>.009)
+        # one brim or guard: neighbours with it; short gaps are filled, short ones dropped
+        runs=[]
+        for i in np.where(has)[0]:
+            if runs and i-runs[-1][1]<=5:runs[-1][1]=i
+            else:runs.append([i,i])
+        s.runs=[(0 if a<=3 else a,n-1 if b>=n-4 else b) for a,b in runs if b-a>=3]
+        # a guard that goes down more than out is a wall that hangs, not a brim
+        steep=[r for r in s.runs if np.median(-lip[r[0]:r[1]+1,1][lip[r[0]:r[1]+1,0]>0]/lip[r[0]:r[1]+1,0][lip[r[0]:r[1]+1,0]>0])>1.6];s.runs=[r for r in s.runs if r not in steep];steep=[r for r in steep if r[0]>0];s.crease=np.full(n,np.nan);s.gentle=False
+        for a,b in steep:s.crease[a:b+1]=smooth3(root[a:b+1,1],5)
+        s.end=end;ok=lip[:,0]>0;s.lip=np.zeros((n,2))
+        if s.flare.min()>.0045 and np.median(s.flare)>.02 and s.flare[:8].min()>.02:                     # it widens at its foot all the way round: one brim
+            s.gentle=s.runs!=[(0,n-1)];s.runs=[(0,n-1)];steep=[]
+            for i in np.where(~ok)[0]:f=.6*s.flare[i];root[i]=end[i]-[f,0]+[0,.6*f];lip[i]=f,-.6*f
+            ok[:]=True
+        zl_=s.height(s.R['line']);zl_=end[:,1] if s.R['whole'] else zl_
+        for a,b in s.runs:
+            I=np.arange(a,b+1);g=I[ok[I]]
+            if not len(g):continue
+            zr=np.interp(I,g,smooth3(root[g,1],5));dx=np.interp(I,g,smooth3(lip[g,0],5));dz=np.interp(I,g,smooth3(lip[g,1],5));cap=.8 if b-a==n-1 else 1.2
+            if b-a==n-1:c=np.cos(D(I*3));e_=np.polyval(np.polyfit(c,end[I,1],3),c)
+            else:e_=end[I,1]
+            if b-a==n-1:zr,dx=[np.polyval(np.polyfit(c,v,3),c) for v in(zr,dx)]
+            zr=np.minimum(zr,e_+np.maximum(cap*dx,.008))                              # a brim goes out, not down
+            if a>0:zr=np.minimum(zr,zl_[a-1]+.002)                                    # it begins where the edge beside it ends
+            for i,z in zip(I,zr):
+                x=s.X[i];h=x[:,1];k=np.where((h[:-1]>=z)&(h[1:]<z))[0]
+                root[i]=[x[k[0],0]+(x[k[0]+1,0]-x[k[0],0])*(h[k[0]]-z)/(h[k[0]]-h[k[0]+1]),z] if len(k) else [root[i,0],max(z,end[i,1])]
+            s.lip[I]=np.c_[np.maximum(end[I,0]-root[I,0],.6*dx),np.maximum(dz,-cap*dx)]
+        s.runs=[r for r in s.runs if s.lip[r[0]:r[1]+1,0].max()>0]
+        off=np.ones(n,bool)
+        for a,b in s.runs:off[a:b+1]=False
+        for i in np.where(off)[0]:root[i]=end[i]
+        # where the wall ends: the traced edge knows it better than the mod's coarse triangles
+        k=s.R['line'];zl=s.height(k);h=recog.by_hand('edge',s.n%1000)
+        if h and not s.over:zl=s.height(np.interp(s.A,*np.array(h,float).T))
+        if not s.R['whole'] or h and not s.over:root[off,1]=zl[off]
+        for a,b in steep:root[a:b+1]=end[a:b+1]
+        h=recog.by_hand('skirt',s.n)
+        if h:root[:,1]=np.minimum(root[:,1],s.height(np.interp(s.A,*np.array(h,float).T)))
+        if s.skin:s.runs=[];root[:,1]=np.minimum(root[:,1],end[:,1]) if s.over else root[:,1]
+        s.root=root;z=smooth3(root[:,1],3);s.jump=None;best=0;inside=np.zeros(n,bool)
+        for a,b in s.runs:inside[a+2:b+1]=True
+        for i in range(8,41):
+            if inside[i]:continue                
+            d=z[i]-z[min(i+4,n-1)]                                                    # the edge drops within a few degrees: the front edge of a wall that hangs down behind the ear, or beside the face
+            if d>max(.045,best) and max(z[k]-z[min(k+2,n-1)] for k in range(i,min(i+3,n-2)))>.6*d:best=d;s.jump=i
+        if s.jump is not None:
+            i=s.jump;m=(z[i]+z[i+4])/2;hi=z[max(i-1,0)];k=next(k for k in range(i,i+5) if z[k]<=m);s.jump=D(s.A[k-1]+3*(z[k-1]-m)/max(z[k-1]-z[k],1e-6)) if k>i else D(s.A[i])
+            s.jump=max(s.jump,EYESIDE);j=np.arange(n);bk=D(s.A)>=s.jump;f=j[~bk][-1];z[max(f-2,0):f+1]=np.maximum(z[max(f-2,0):f+1],hi-.01);t=j[bk][0];z[t:t+4]=np.minimum(z[t:t+4],z[min(t+4,n-1)]+.01)
+        elif steep:s.jump=D(s.A[steep[-1][0]])                                       # it begins with no height and grows towards the back
+        if s.jump is not None:
+            m=D(s.A)>=s.jump;q=smooth3(z[m],5);z[m]=np.convolve(np.pad(q,2,mode='edge'),np.ones(5)/5,'valid')
+        s.low=z;s.hang=(D(s.A)>=s.jump) if s.jump is not None else np.zeros(n,bool)
+def lowered(X,z0,z1,top):
+    """the outline with its end moved from z0 to z1; what is above the lower 60 % stays"""
+    zm=z0+.6*(top-z0);u=np.clip((zm-X[:,1])/max(zm-z0,1e-6),0,1);return np.c_[X[:,0],X[:,1]+(z1-z0)*u]
+def cut_at(X,z):
+    """the outline down to height z (drawn on straight down where it ends before)"""
+    h=X[:,1];k=np.where(h<=z)[0]
+    if not len(k):return np.vstack([X,[X[-1,0],z]])
+    k=k[0]
+    if k==0:return X[:1]
+    a,b=X[k-1],X[k];return np.vstack([X[:k],a+(b-a)*(a[1]-z)/max(a[1]-b[1],1e-9)])
+def columns(s,ck):
+    """directions of the columns: his head's corners, the ends of guards, cheek guards and openings, and then wherever the edges would stray most from straight lines between columns"""
+    fix=[0,FRONT,BACK,np.pi]
+    if ck is not None:fix+=[np.clip(ck[0][0,0]/.13,EYESIDE,D(50)),np.clip(ck[1][0,0]/.13,D(64),D(100))]
+    if s.jump:fix+=[s.jump]
+    for a,b in s.runs:fix+=[D(s.A[i]) for i in(a,b) if 0<i<len(s.A)-1]
+    must=sorted(set(fix));C=[]
+    prio=lambda a:0 if a in(0,np.pi) else 1 if s.jump and a==s.jump else 2 if ck is not None and any(abs(a-c)<1e-9 for c in fix[4:6]) else 3 if a==FRONT else 4
+    for a in sorted(must,key=prio):
+        if all(abs(a-c)>D(8) for c in C):C.append(a)
+    A=D(s.A);V=[s.low*1.,s.root[:,0]+s.lip[:,0]]
+    while len(C)<14:
+        C.sort();best=(0,None);gap=[(b-a,(a+b)/2) for a,b in zip(C,C[1:])];g=max(gap)
+        if g[0]>D(36):C.append(g[1]);continue
+        for v in V:
+            c=np.array(C);y=np.interp(c,A,v)
+            if s.jump:
+                e=np.zeros(len(A))
+                for m in(s.hang,~s.hang):
+                    k=(c>=s.jump-1e-6) if m is s.hang else (c<s.jump-1e-6)
+                    if k.any() and m.any():e[m]=abs(np.interp(A[m],c[k],np.interp(c[k],A[m],v[m]))-v[m])
+            else:e=abs(np.interp(A,c,y)-v)
+            e=np.where(np.abs(A[:,None]-c[None]).min(1)<D(8),0,e);i=e.argmax()
+            if e[i]>best[0]:best=(e[i],A[i])
+        if best[0]<.006:break
+        C.append(best[1])
+    return np.array(sorted(C))
 def sphere(n):
-    P0,F0,o=source(n);stretch=deeper.k;ck=cheeks_of(o);zc_,_=curls(P0,F0,BROW);ridge=recog_(n)['ridge'];stem=recog_(n)['stem'];stem=None if stem is None else float(base(np.array([[0,0,stem]]),landmarks(n))[0,2]);curl=(P0[abs(P0[:,2]-zc_)<.02,1].max()+.005,zc_) if zc_ else None
-    # the axis leans from his head's middle to the helmet's own top
-    zt=curl[1] if curl else P0[:,2].max();DS=dense(P0,F0,14)
-    if curl:DS=DS[DS[:,1]<curl[0]]
-    zs=np.r_[RING-.015,BROW+(zt-BROW)*np.array([.68,.85,.96])];mid=lambda z:(lambda q:(q[:,1].max()+q[:,1].min())/2)(DS[abs(DS[:,2]-z)<.007])
-    if curl:zs=np.array([RING-.015,zt])
-    cs=[CY]+[mid(z) for z in zs[1:]]
-    if ridge:cs=[CY]+[CY+(mid(BROW+.6*(zt-BROW))-CY)]*(len(zs)-1)
-    lean=lambda z:np.interp(z,zs,cs)-CY;Q=P0.copy()
-    # the slices need straight edges between the levels of the axis: long triangles are halved first
-    Qs,Fs=split(P0,F0,.05);Q=Qs.copy();Q[:,1]-=lean(Qs[:,2])
-    def outline_(th):
-        X=slice_(Q,Fs,np.clip(th,D(7),D(173)),CY);outline_.joint=slice_.joint
-        if stem:
-            k=X[:,1]<=stem
-            if k.any() and not k.all():X=np.vstack([[0,stem],X[k][X[k][:,0]>.012]])
-        if ridge:k=X[:,0]>.036;X=X[k];a=X[min(4,len(X)-1)] ;X=np.vstack([[0,X[0,1]+.006],X])
-        if curl:
-            i=np.where(X[:,1]>curl[1])[0]
-            if len(i):i=i[-1];a,b=X[i],X[i+1];t=(a[1]-curl[1])/(a[1]-b[1]);X=np.vstack([a+(b-a)*t,X[i+1:]])
-        return X
-    # where the bowl's edge drops to the neck guard
-    A=D(np.arange(62,150,3));E=np.array([cut_brim(outline_(a))[0][-1,1] for a in A]);j=np.diff(E);jump=None
-    if j.min()<-.04:
-        i=j.argmin();lo,hi=A[i],A[i+1]
-        for _ in range(7):
-            m=(lo+hi)/2
-            if cut_brim(outline_(m))[0][-1,1]>E[i]-.03:lo=m
-            else:hi=m
-        jump=hi+D(1)
-    col=[0,None,FRONT,D(90),BACK,(BACK+np.pi)/2,np.pi];col[1]=D(30)
-    if ck is not None:col[1],col[3]=np.clip(ck[0][0,0]/.13,D(24),D(44)),np.clip(ck[1][0,0]/.13,D(70),D(92))
-    if jump and jump>D(124):jump=None                                              # so far back it is no neck guard of its own
-    if jump:
-        if abs(jump-col[3])<D(9):jump=col[3]=max(jump,col[3])
-        else:col.insert(4,jump)
-    H=np.array(col);X=[];JO=[]
-    for a in H:X.append(outline_(a));JO.append(outline_.joint)
-    W=[];BR=[];GU=[];pre=[i for i,a in enumerate(H) if not jump or a<jump-1e-6]
-    ends={}
-    seam=[i for i in range(len(H)) if JO[i] is not None and any(a-4<=np.degrees(H[i])<=b+4 for a,b in recog_(n)['flares'])];inr=[i for i in range(len(H)) if any(a-4<=np.degrees(H[i])<=b+4 for a,b in recog_(n)['flares'])];bent=sum(cut_brim(X[i])[1] is not None for i in inr)
-    if len(seam)<len(inr)-1 or bent>=len(inr)*.6:JO=[None]*len(H)                  # only when the guard shows no crease of its own, and then on all its columns
-    for i,x in enumerate(X):
-        w,b=cut_brim(x)
-        if JO[i] is not None and any(a-4<=np.degrees(H[i])<=b+4 for a,b in recog_(n)['flares']):                                                       # a guard or brim that is a piece of its own is bent off right where it begins
-            y=plain(x);k=int(np.linalg.norm(y-JO[i],axis=1).argmin())
-            if np.linalg.norm(y[k]-JO[i])>.012:q=np.where(x[:,1]>=JO[i][1]-1e-6)[0];y=np.vstack([plain(x[:q[-1]+1]) if len(q)>1 else y[:1],x[-1]]);k=len(y)-2
-            d=y[-1]-y[k]
-            if 0<k<len(y)-1 and np.hypot(*d)>.015 and d[0]>.012 and y[k,1]<BROW+.05:w,b=y[:k+1],d
-        W.append(w);BR.append(b)
-    G=[bool(jump) and i not in pre for i in range(len(H))];end=[plain(x)[-1] for x in X];FL=[flare(x) for x in X]
-    for g in(False,True):
-        I=[i for i in range(len(H)) if G[i]==g];B_=[i for i in I if BR[i] is not None]
-        if not B_:continue
-        yb=np.array([W[i][-1,0]*np.cos(H[i]) for i in B_]);zb_=np.array([W[i][-1,1] for i in B_]);runs=max(B_)-min(B_)+1;allround=min(B_)<=1 and max(B_)>=len(H)-2
-        line=np.polyfit(yb,zb_,1) if len(B_)>2 and np.ptp(yb)>.05 else [0,zb_.max()]
-        for i in I:
-            if i not in B_ and not allround and not (min(B_)-1<=i<=max(B_)+1 and i in(0,len(H)-1)) and not min(B_)<i<max(B_):continue
-            w=plain(X[i]);zc=np.polyval(line,.16*np.cos(H[i]))
-            for _ in range(4):
-                if not w[-1,1]<zc<w[0,1]:break
-                m=np.where((w[:,1]<zc)&(np.arange(len(w))>0))[0][0];a,b=w[m-1],w[m];c=a+(b-a)*(a[1]-zc)/(a[1]-b[1]);zc=np.polyval(line,c[0]*np.cos(H[i]))
-            else:
-                d=w[-1]-c;W[i]=np.vstack([w[:m],c]);BR[i]=d if np.hypot(*d)>.006 else None
-    if jump:                                                                        # the front edge line goes on round the back; what hangs below it is the neck guard
-        y=np.array([W[i][-1,0]*np.cos(H[i]) for i in pre[1:]]);z=np.array([W[i][-1,1] for i in pre[1:]]);k=np.polyfit(y,z,1)
+    s=Slices(n);z0=float(np.median(s.root[:8,1]));d=FRZ-z0
+    if abs(d)>.002 and not s.over:s=Slices(n,float(np.clip(d,-.024,.024)))                         # the whole helmet goes down or up until its front edge is just above his eyes
+    P0,F0,o=s.P0,s.F0,s.o;ck=cheeks_of(o);curl,lean,jump,stretch=s.curl,s.lean,s.jump,s.stretch
+    H=columns(s,ck);A=D(s.A);n2=len(H);G=np.array([bool(jump) and a>=jump-1e-6 for a in H]);side=lambda v,a,g:np.interp(a,A[s.hang==g],v[s.hang==g]) if (s.hang==g).any() else np.interp(a,A,v)
+    X=[s.outline(a)[0] for a in H];top=float(np.mean([x[0,1] for x in X]))
+    lip=np.array([[np.interp(a,A,s.lip[:,k]) for k in(0,1)] for a in H]);W=[];GU=[None]*n2;zl=np.zeros(n2)
+    brimmed=np.zeros(n2,bool)
+    for a,b in s.runs:brimmed|=(H>=A[a]-1e-6)&(H<=A[b]+1e-6)
+    for i,(a,x) in enumerate(zip(H,X)):                                              # how low every column goes
+        z=side(s.low,a,G[i]);lim=LIMIT(a)+(.006 if brimmed[i] else 0)+9*bool(s.over);z1=min(z,lim)
+        if a<D(50) and not G[i] and not s.over:z1=max(z1,FRZ)
+        w=cut_at(x,z+.010*brimmed[i])
+        if brimmed[i] and not G[i] and len(w)>1:w=np.vstack([w,[w[-1,0],z]])           # the wall ends where the brim begins, not out on the brim
+        W.append(lowered(w,w[-1,1],z1,x[0,1]));zl[i]=z1
+    if jump:                                                                         # the front edge line goes on round the back; what hangs below it is the neck guard
+        f=np.where(~G)[0][-1];zr=lambda a:zl[f]-.012*(np.cos(H[f])-np.cos(a))
+        for i in np.where(G)[0]:
+            z=max(zr(H[i]),zl[i]+.008);c=cut_at(W[i],z);k=W[i][:,1]<z-1e-6;GU[i]=np.vstack([c[-1],W[i][k]]);W[i]=c
+    # the move of every column: until it hugs his head
+    m_=np.ones(n2)
     for i,w in enumerate(W):
-        g=None
-        if jump and i not in pre:
-            zr=max(np.polyval(k,.15*np.cos(H[i])),w[-1,1]+.03);m=np.where(w[:,1]<zr)[0][0];a,b=w[m-1],w[m];c=a+(b-a)*(a[1]-zr)/(a[1]-b[1]);g=np.vstack([c,w[m:]]);W[i]=np.vstack([w[:m],c])
-        GU.append(g)
-    I=[i for i in range(len(H)) if GU[i] is not None]
-    if len(I)>2:
-        e=np.array([GU[i][-1,1] for i in I]);x=np.cos(H[I]);k=np.polyfit(x,e,1);q=np.abs(np.polyval(k,x)-e)
-        if q.max()>.012:m=q<=np.median(q)*1.5+1e-6;k=np.polyfit(x[m],e[m],1) if m.sum()>1 and np.ptp(x[m])>.05 else [0,np.median(e)]
-        for i,a,v in zip(I,e,np.polyval(k,x)):
-            g=GU[i];
-            if abs(a-v)>.008 and g[0,1]-v>.02:GU[i]=np.c_[g[:,0],g[0,1]+(g[:,1]-g[0,1])*(g[0,1]-v)/max(g[0,1]-a,.01)]
-    # the move of every column
-    s=np.ones(len(H));s2=np.ones((len(H),2))
-    for i,w in enumerate(W):
-        z=np.array([min(max(w[-1,1],BROW-.063)+.01,RING-.002)]*2);r=np.interp(-z,-w[:,1],w[:,0]);zc=np.arange(z[0],max(RING+.004,z[0]+.001),.006);cov=np.nanmax((headr(H[i],zc)+TOUCH)/np.interp(-zc,-w[:,1],w[:,0]));s[i]=max(.5*((headr(H[i],z)+BAND)/r)[0]+.5*cov,(headr(H[i],z)[0]+TOUCH)/r[0]);s2[i]=s[i]      # half way between hugging the rim and clearing the crown's corner
-    mean=np.exp(np.average(np.log(s2[:,1]),weights=np.gradient(H)));top=W[0][0,1]
+        z=np.array([min(max(w[-1,1],EYE-.035)+.01,RING-.002)]*2);r=np.interp(-z,-w[:,1],w[:,0]);zc=np.arange(z[0],max(RING+.004,z[0]+.001),.006);cov=np.nanmax((headr(H[i],zc)+TOUCH)/np.maximum(np.interp(-zc,-w[:,1],w[:,0]),.03));m_[i]=max(.5*((headr(H[i],z)+BAND)/r)[0]+.5*cov,(headr(H[i],z)[0]+TOUCH)/r[0])
+    if s.skin:m_=np.maximum(m_*(1.08 if s.over else 1.03),1.08)                      # a hide hangs loose, as wide as the original's
+    mean=np.exp(np.average(np.log(m_),weights=np.gradient(H)))
     def move(i,r,z):
-        rim=W[i][-1,1];u=np.clip((z-rim)/(top-rim),0,1)**1.6;v=r*(s[i]+(mean-s[i])*u);h=np.nan_to_num(headr(np.full(np.shape(z),H[i]),z),nan=0);h=np.where(np.asarray(z)>RING+.027,0,h);return np.maximum(v,h+TOUCH)
-    M=Mesh();n2=len(H);full=[(i,1) for i in range(n2)]+[(i,-1) for i in range(n2-2,0,-1)];ang=[H[i] if g>0 else 2*np.pi-H[i] for i,g in full];N=len(full)
+        rim=W[i][-1,1];u=np.clip((z-rim)/(top-rim),0,1)**1.6;v=r*(m_[i]+(mean-m_[i])*u);h=np.nan_to_num(headr(np.full(np.shape(z),H[i]),z),nan=0);h=np.where(np.asarray(z)>RING+.027,0,h);return np.maximum(v,h+TOUCH+.014*bool(s.over))
+    M=Mesh();full=[(i,1) for i in range(n2)]+[(i,-1) for i in range(n2-2,0,-1)];N=len(full)
     def ring(rz):
         out=[]
         for i,g in full:r,z=rz[i];out.append(M.pt([g*r*np.sin(H[i]),CY+r*np.cos(H[i])+lean(z)*mean,z]))
         return out
-    t=bend_rows(W,3 if not curl else 2);rows=[]
+    t=bend_rows(W,3 if not curl else 2);rows=[];one=lambda v:float(np.ravel(v)[0])
     for q in (t[1:] if not curl else t):
         rz=[]
-        for i in range(n2):r,z=at_arc(W[i],np.array([q]))[0];rz.append((float(move(i,r,z)[()]) if np.ndim(move(i,r,z))==0 else float(move(i,r,z)[0]),z))
+        for i in range(n2):r,z=at_arc(W[i],np.array([q]))[0];rz.append((one(move(i,r,z)),z))
         if q==t[-1]:                                                                # a front that widens without a brim reaches as far before the face as the original's
             for i in range(n2):
-                if BR[i] is None and not G[i] and H[i]<FRONT-.02 and FL[i]>.018:rz[i]=(max(rz[i][0],end[i][0]),rz[i][1])
+                a=H[i]
+                if not brimmed[i] and not G[i] and a<FRONT-.02 and np.interp(a,A,s.flare)>.018:rz[i]=(max(rz[i][0],np.interp(a,A,s.end[:,0])),rz[i][1])
         rows.append(ring(rz))
     if not curl:
-        pole=M.pt([0,CY+lean(np.mean([x[0,1] for x in W]))*mean,np.mean([w[0,1] for w in W])])
+        pole=M.pt([0,CY+lean(top)*mean,top])
         for j in range(N):M.tri(pole,rows[0][(j+1)%N],rows[0][j],0)
     else:
         T0=np.array([M.P[v] for v in rows[0][:n2]]);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(T0,axis=0),axis=1))];Pt,Ft=split(P0,F0,.012);R_,tp=tube(Pt,Ft,curl[1],n2,6,l/l[-1]);R_,tp=curlier(R_,tp,np.array([0,(T0[0,1]+T0[-1,1])/2,curl[1]]))
@@ -195,92 +275,127 @@ def sphere(n):
     for A_,B_ in zip(rows,rows[1:]):
         for j in range(N):M.quad(A_[j],A_[(j+1)%N],B_[(j+1)%N],B_[j],0)
     rim=rows[-1];low=list(rim)
-    if jump:                                                                        # neck guard: two rows down from the rim
+    if jump:                                                                        # the hanging wall: rows down from the rim, bent off from it in a crease
         prev=list(rim)
-        for q in(.45,1.):
+        for q in(.33,.67,1.):
             cur=list(prev)
             for j,(i,g) in enumerate(full):
                 if GU[i] is None:continue
-                r,z=at_arc(GU[i],np.array([q]))[0];r=max(r*s2[i,0],float(np.nan_to_num(headr(H[i],z),nan=0)[0])+TOUCH)+GUARD*q**2*(BR[i] is None);cur[j]=M.pt([g*r*np.sin(H[i]),CY+r*np.cos(H[i]),z])
+                z0,z1=GU[i][0,1],GU[i][-1,1];kz=side(s.crease,H[i],True);kz=np.clip(kz,z1+.3*(z0-z1),z0) if np.isfinite(kz) else z0     # where it bends out: the original's own crease, else right at the front edge's height
+                z=[kz-(kz-z1)*.02,(kz+z1)/2,z1][round(q*3)-1] if kz<z0-.012 else z0+(z1-z0)*q;out=np.clip((kz-z)/max(kz-z1,1e-6),0,1)
+                r=np.interp(-z,-GU[i][:,1],GU[i][:,0]);near=np.nanmax(np.r_[0,headr(H[i],np.arange(z-.012,z+.013,.006))]);p=M.P[rim[j]];rr=np.hypot(p[0],p[1]-CY);wide=np.isfinite(side(s.crease,H[i],True))
+                r=min(max(r*m_[i],near+TOUCH,rr*(1-.10*q)),rr*1.12+.004);r=r+GUARD*out*(not brimmed[i])*min(1,(z0-z1)/.05)*(max(1,np.interp(H[i],A,s.flare)*BRIM/GUARD) if wide else 1);cur[j]=M.pt([g*r*np.sin(H[i]),CY+r*np.cos(H[i]),z])
             for j in range(N):
                 k=(j+1)%N
                 if GU[full[j][0]] is not None and GU[full[k][0]] is not None:M.quad(prev[j],prev[k],cur[k],cur[j],0)
             prev=cur
         low=prev
-    if '-d' in sys.argv:print('brims',[None if b is None else b.round(3).tolist() for b in BR],'rims',[w[-1].round(3).tolist() for w in W])
-    keep=[]
-    front=any(BR[i] is not None for i in pre if D(30)<=H[i]<=D(92))
-    if any(b is not None for b in BR):
-        E_=list(low);want={}
-        for j,(i,g) in enumerate(full):
-            if BR[i] is None or g<0:continue
-            p=M.P[low[j]];d=BR[i].copy()
-            rr=np.hypot(p[0],p[1]-CY);zz=p[2]+d[1]+.045                                # it stands out from the wall above it as far as the original's edge does
-            if GU[i] is None and zz>p[2] and FL[i]>.015:d[0]=max(FL[i]-(rr-min(rr,float(np.ravel(move(i,np.interp(-zz,-W[i][:,1],W[i][:,0]),zz))[0]))),FL[i]*.8)
-            else:d[0]=max(d[0],FL[i]*.8)
-            if H[i]<FRONT-.02 and not G[i]:d[0]=max(d[0],end[i][0]+.005-np.hypot(p[0],p[1]-CY))         # and at the front reaches as far before the face
-            if H[i]>D(100):d[1]=min(d[1]/stretch,-.1*d[0])                               # behind, the lip keeps the original's angle, and never turns up
-            want[i]=d
-        for I in runs_of(sorted(want),G):                                           # one brim: its width changes slowly along the edge, and it goes straight out from the edge, not from the axis
-            w=np.maximum([want[i][0] for i in I],.004);sl=np.array([want[i][1] for i in I])/w;c=np.cos(H[I]);fit=lambda y,q:np.polyval(np.polyfit(c,y,1,w=q),c) if len(I)>2 else np.full(len(I),np.average(y,weights=q))
-            w_=fit(w,np.ones(len(I)));w_=w_*w.max()/w_.max();w_=np.clip(w_,(EVEN if len(I)>=len(H)-1 else .42)*w_.max(),None)*BRIM;top_w=max(.125,w.max());w_*=min(1,top_w/w_.max());sl=np.clip(fit(sl,w**2),-.75,-.1)          # wide places say how it slopes; never steeper than this, so that it sticks out and does not hang
-            if DBG:print('  brim',np.degrees(H[I]).round(),'orig out',[int(FL[i]*1000) for i in I],'orig lip',[(BR[i]*1000).round().tolist() for i in I],'wanted',(w*1000).round(),'now',(w_*1000).round(),'slope',sl.round(2))
+    keep=[];front=any(brimmed[i] and D(30)<=H[i]<=D(92) and not G[i] for i in range(n2))
+    if brimmed.any():
+        E_=list(low)
+        for a,b in s.runs:
+            I=[i for i in range(n2) if A[a]-1e-6<=H[i]<=A[b]+1e-6]
+            if len(I)<2:continue
+            allround=a==0 and b==len(A)-1;want=[]
+            for i in I:
+                p=M.P[low[i]];rr=np.hypot(p[0],p[1]-CY);d=lip[i].copy();fl=np.interp(H[i],A,s.flare);d[0]=max(d[0],.8*fl*(not s.gentle))
+                if H[i]<FRONT-.02 and not G[i] and not s.gentle:d[0]=max(d[0],np.interp(H[i],A,s.end[:,0])+.005-rr)   # at the front it reaches as far before the face
+                if H[i]>D(100):d[1]=min(d[1]/stretch,-.1*d[0])                       # behind, the lip keeps the original's angle, and never turns up
+                want.append(d)
+            want=np.array(want);w=np.maximum(want[:,0],.004);sl=want[:,1]/w;c=np.cos(H[I]);sl=np.clip(np.polyval(np.polyfit(c,sl,1,w=w),c) if len(I)>2 and np.ptp(c)>.2 else np.full(len(I),np.average(sl,weights=w**2)),np.interp(H[I],[D(50),D(100)],[-.22,-.75]),-.1)   # at the front it must not hang over his eyes
+           
+            w=w*BRIM;w=w*min(1,max(.125,want[:,0].max())/w.max())
+            if allround:w=np.maximum(np.polyval(np.polyfit(c,w,1),c),EVEN*w.max())
+            else:                                                                    # an open end runs out against the wall
+                far=np.full(len(I),9.)
+                if a>0:far=np.minimum(far,H[I]-H[I[0]])
+                if b<len(A)-1:far=np.minimum(far,H[I[-1]]-H[I])
+                w=np.maximum(w,.75*w.max()) if a>0 else w;w=w*np.sqrt(1-(1-np.clip(far/D(60),0,1))**2)
             for q,i in enumerate(I):
+                if w[q]<.002:continue
                 for j,(i2,g) in enumerate(full):
                     if i2!=i:continue
-                    p,a,b=[M.P[low[x%N]][:2] for x in(j,j-1,j+1)];n1,n2_=[np.array([-e[1],e[0]])/np.linalg.norm(e) for e in(p-a,b-p)];n1,n2_=[x*np.sign(x@(p-[0,CY])) for x in(n1,n2_)]
-                    v=(n1+n2_)/max(1+n1@n2_,1.45);v=np.r_[v*w_[q],w_[q]*sl[q]];E_[j]=M.pt(M.P[low[j]]+v);keep.append((low[j],E_[j],v))
+                    p,p1,p2=[M.P[low[x%N]][:2] for x in(j,j-1,j+1)];n1,n2_=[np.array([-e[1],e[0]])/np.linalg.norm(e) for e in(p-p1,p2-p)];n1,n2_=[x*np.sign(x@(p-[0,CY])) for x in(n1,n2_)]
+                    v=(n1+n2_)/max(1+n1@n2_,1.45);v=np.r_[v*w[q],w[q]*sl[q]];E_[j]=M.pt(M.P[low[j]]+v);keep.append((low[j],E_[j],v))
         for j in range(N):
             k=(j+1)%N
             if G[full[j][0]]!=G[full[k][0]]:continue
             if E_[j]!=low[j] or E_[k]!=low[k]:M.quad(low[j],low[k],E_[k],E_[j],1)
     role=[0]*len(M.F)
-    if ck is not None:
-        lf,lb=ladder(ck[0],ck[1],6,lambda x,y:4e-4*(x[...,1]-y[...,1])**2+1e-3*np.clip(.02-(y[...,0]-x[...,0]),0,None)**2,False)
-        for g_ in(1,-1):
-            prev=[rim[i] if g_>0 else rim[(N-i)%N] for i in(1,2,3)];out=[max(np.hypot(M.P[v][0],M.P[v][1]-CY)-headr(H[i],M.P[v][2])[0]-CHEEK,0) for v,i in zip(prev,(1,2,3))];zt3=[M.P[v][2] for v in prev]
-            for (tf,zf),(tb,zb_) in zip(lf[1:]/[.13,1],lb[1:]/[.13,1]):
-                tm=np.clip(CORNER((zf+zb_)/2),tf+.3*(tb-tf),tb-.3*(tb-tf));cur=[];zm=zf+(zb_-zf)*float(np.clip((tm-tf)/max(tb-tf,1e-3),0,1))
-                for th,ou,z3,zz in zip((tf,tm,tb),out,zt3,(zf,zm,zb_)):
-                    r=np.nanmax([headr(th,zz)[0],headr(th,max(zz,CHIN+.007)+.02)[0]-.006]+([headr(th+q_,zz)[0]-.003 for q_ in(-.12,.12)] if zz<CHIN+.059 else []))+CHEEK+ou*max(0,1-(z3-zz)/.07);cur.append(M.pt([g_*r*np.sin(th),CY+r*np.cos(th),zz]))
-                for a in(0,1):M.quad(*((prev[a],prev[a+1],cur[a+1],cur[a]) if g_>0 else (prev[a+1],prev[a],cur[a],cur[a+1])),2 if front else 0);role+=[1]*(len(M.F)-len(role))
-                prev=cur
+    if ck is not None:cheek_guards(M,role,rim,H,ck,N,front)
     for Pn,Fn,q in o:
-        if q!=2:continue
-        S=dense(Pn,Fn,16);zt2,zb=S[:,2].max(),S[:,2].min();wd=lambda z:np.ptp(S[abs(S[:,2]-z)<.004][:,0])/2;modtip=nosetip(n);share=min(1.,(BROW-zb)/(BROW-modtip));ridge=lambda z:np.interp(-z,[-NOSETOP[2],-NOSEMID[2],-NOSETIP[2]],[NOSETOP[1],NOSEMID[1],NOSETIP[1]])
-        c=rim[0];r1,l1=rim[1],rim[-1];w=max(wd(min(zt2,BROW)-.006)*1.6,.017);ids=[]
-        for v in(r1,l1):                                                            # the rim gets a point where the guard begins
-            a,b=M.P[c],M.P[v];x=M.pt(a+(b-a)*(w/abs(b[0]-a[0])));ids.append(x)
-            for k,fa in enumerate(M.F):
-                if c in fa and v in fa and M.G[k]==0 and role[k]==0:
-                    M.F[k]=tuple(x if y==v else y for y in fa);M.F.append(tuple(x if y==c else y for y in fa));M.G.append(0);role.append(0);break
-        prev=[ids[0],c,ids[1]]
-        for q in(.35,.7,1.):
-            zz=BROW-q*share*(BROW-NOSETIP[2]);ww=max(wd(BROW-q*(BROW-zb)*.97)*1.6,.004);y=ridge(zz)+NOSE
-            cur=[M.pt([ww,y,zz]),M.pt([0,y+.004,zz-(.004 if q==1 else 0)]),M.pt([-ww,y,zz])]
-            for a in(0,1):M.quad(prev[a+1],prev[a],cur[a],cur[a+1],0)
-            role+=[2]*(len(M.F)-len(role));prev=cur
+        if q==2:nose_guard(M,role,rim,n,Pn,Fn)
     B,BF_=np.array(M.P),np.array(M.F);gr=np.array(M.G);role=np.array(role)
-    N_=np.cross(B[BF_[:,1]]-B[BF_[:,0]],B[BF_[:,2]]-B[BF_[:,0]]);C_=B[BF_].mean(1)-[0,CY,BROW];
-    B=clear(B,BF_,np.where(gr==1,9,role))
+    B=clear(B,BF_,np.where(gr==1,9,role));B=clear_top(B,BF_[role==0])
+    if s.skin:o=[(P,F,4 if q==3 else q) for P,F,q in o]
     for a,b,v in keep:B[b]=B[a]+v                                                   # a brim goes out with the rim it stands on
-    # crests: moved like the bowl below them, then let down until they stand on it
-    PP=[B];FF=[BF_];off=len(B);dg=set(M.diag)
-    for Pc,Fc,q in o:
-        if q not in(3,4):continue
-        x,y=Pc[:,0],Pc[:,1]-lean(Pc[:,2])-CY;th=abs(np.arctan2(x,y));r=np.hypot(x,y);sc=np.interp(th,H,s);u=np.clip((Pc[:,2]-BROW)/(top-BROW),0,1)**1.6;k=sc+(mean-sc)*u;C=np.c_[x*mean if abs(x).max()<.05 else x*k,y*k+CY+lean(Pc[:,2])*mean,Pc[:,2]]
-        middle=abs(C[:,0].mean())<.01 and np.ptp(C,0).max()>.06;big_=np.ptp(C,0).max();lengthwise=middle and np.ptp(C[:,0])<=1.15*np.ptp(C[:,1])
-        C0=C
-        try:C,Qc=crest(C,Fc,10 if big_>.4 else 6 if big_>.25 else 4 if big_>.15 or middle else 1,(CREST if q==3 else 1.4) if middle and np.ptp(C[:,0] if lengthwise else C[:,1])<.06 else 1.35 if middle and q==3 else 1.)
-        except Exception:C,Qc=C0,[tuple(f) for f in Fc]                              # no board, tail or ball (several strands): it keeps the original's triangles
-        if lengthwise and big_>.12:
-            for _ in range(2):
-                h=above_bowl(B,BF_[gr[:len(BF_)]==0],C);k=np.isfinite(h)&(h>-.004)&(h<.035)
-                if len(Qc[0])==4 and len(C)%4==0 and len(Qc)==len(C)-2:q_=np.arange(len(C))^2;k&=C[:,2]<=C[q_,2]+1e-9      # only the foot of a board, never its top edge
-                C[k,2]-=h[k]+.003
-        Fc=np.array([t for Q_ in Qc for t in(((Q_[0],Q_[1],Q_[2]),(Q_[0],Q_[2],Q_[3])) if len(Q_)==4 else (Q_,))]);dg|={tuple(sorted((Q_[0]+off,Q_[2]+off))) for Q_ in Qc if len(Q_)==4}
-        PP.append(C);FF.append(Fc+off);off+=len(C);role=np.r_[role,np.full(len(Fc),q)];gr=np.r_[gr,np.full(len(Fc),gr.max()+1)]
-    return np.vstack(PP),np.vstack(FF),role,gr,dict(cols=N,s=s,H=H,jump=jump,diag=np.array(sorted(dg)))
+    def moved(C):
+        """a crest, knob or bar goes along with the bowl below it"""
+        x,y=C[:,0],C[:,1]-lean(C[:,2])-CY;th=abs(np.arctan2(x,y));u=np.clip((C[:,2]-BROW)/(top-BROW),0,1)**1.6;k=np.interp(th,H,m_);k=k+(mean-k)*u;return np.c_[x*mean if abs(x).max()<.05 else x*k,y*k+CY+lean(C[:,2])*mean,C[:,2]]
+    R=extras(o,P0,F0,B,BF_,role,gr,set(M.diag),moved,dict(cols=N,s=m_,H=H,jump=jump))
+    if s.skin:R=joined(R,muzzle(s,B,BF_,lean,mean))
+    if recog.by_hand('mask',n%1000) and not s.over:R=joined(R,mask())
+    return joined(sphere(n+1000),R) if s.over else R
+def joined(A,B):
+    """two finished meshes as one"""
+    k=len(A[0]);dg=[np.asarray(x).reshape(-1,2) for x in(A[4]['diag'],np.asarray(B[4]['diag'])+k if len(B[4]['diag']) else [])];return np.vstack([A[0],B[0]]),np.vstack([A[1],B[1]+k]),np.r_[A[2],B[2]],np.r_[A[3],B[3]+A[3].max()+1],dict(A[4],diag=np.vstack(dg).astype(int))
+def grid(R,g=4,closed=False,holes=()):
+    """rows of points as squares"""
+    M=Mesh();I=[[M.pt(p) for p in r] for r in R]
+    for a in range(len(I)-1):
+        for c in range(len(I[0])-(not closed)):
+            d=(c+1)%len(I[0])
+            if (a,c) not in holes:M.quad(I[a][c],I[a][d],I[a+1][d],I[a+1][c],0)
+    return M
+def muzzle(s,B,BF,lean,mean):
+    """an animal's muzzle: cross sections from the brow to the tip of its nose, as wide and high as the original's"""
+    S=dense(s.P0,s.F0,16).reshape(-1,3);S=S[(abs(S[:,0])<.13)&(S[:,1]>CY)];e=np.interp(-S[:,2],-s.side[:,1],s.side[:,0])*1.02;S=S[np.hypot(S[:,0],S[:,1]-CY)>e+.012]
+    y0,y1=np.percentile(S[:,1],(25,99.5)) if len(S)>20 else (0,0);R=[]
+    if y1-y0<.02:return np.zeros((0,3)),np.zeros((0,3),int),np.zeros(0,int),np.zeros(0,int),dict(diag=[])
+    st=np.linspace(y0,y1,4)
+    for q,y in enumerate(st):
+        t=S[abs(S[:,1]-y)<.016];w=np.percentile(abs(t[:,0]),95);a,b=np.percentile(t[:,2],(98,3))
+        if a-b<.02:b=a-.02
+        k=1 if q<3 else .8;y_=CY+(y-CY)*mean;R.append([[g*w*k*f,y_,z] for g,f,z in((-1,.55,a),(1,.55,a),(1,1,(a+b)/2),(1,.8,b),(-1,.8,b),(-1,1,(a+b)/2))])
+    R=[[[p[0]*1.25,CY+.09,p[2]+(.02 if j<2 else 0)] for j,p in enumerate(R[0])]]+R+[[[p[0]*.35,p[1]+.004,(p[2]+np.mean([x[2] for x in R[-1]]))/2] for p in R[-1]]]
+    M=grid(R,closed=True);P,F=np.array(M.P),np.array(M.F);T=P[F];c=P.mean(0);v=(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0])*(T.mean(1)-c)).sum()
+    return P,F if v>0 else F[:,::-1],np.full(len(F),4),np.zeros(len(F),int),dict(diag=np.array(sorted(M.diag)))
+def mask():
+    """a metal face over his own: his skin and nose, a little further out, open at the eyes"""
+    A=D(np.array([0,4,11,20,39,50,62.]));Zs=[FRZ+.003,EYE+.018,EYE-.019,NOSETIP[2]+.05,NOSETIP[2]+.012,NOSETIP[2]-.016,MOUTHZ,CHIN+.004]
+    def r(a,z):t,h=np.meshgrid(a+np.array([-.05,0,.05])*(a>.05),z+np.array([-.022,-.01,0,.01,.022]));return np.nanmax(across(BP,HEAD_F,np.c_[np.sin(t.ravel())*.1,np.cos(t.ravel())*.1+CY,np.clip(h.ravel(),CHIN+.006,9)])[1])
+    th=np.r_[-A[:0:-1],A];R=[[(lambda q:[q*np.sin(t),CY+q*np.cos(t),z])(r(abs(t),z)+.009) for t in th] for z in Zs];n=len(A)-1
+    M=grid(R,holes={(1,n+3),(1,n-4)});P,F=np.array(M.P),np.array(M.F);P=clear(P,F,np.ones(len(F),int),.004);T=P[F];v=(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0])*(T.mean(1)-[0,CY,1.58])).sum();return P,F if v>0 else F[:,::-1],np.full(len(F),4),np.zeros(len(F),int),dict(diag=np.array(sorted(M.diag)))
+MOUTHZ=(NOSETIP[2]+CHIN)/2-.005
+def cheek_guards(M,role,rim,H,ck,N,front):
+    """on his face, hung from the rim: as many columns as the rim has between its two edges, following the original's outline"""
+    lf,lb=ladder(ck[0],ck[1],6,lambda x,y:4e-4*(x[...,1]-y[...,1])**2+1e-3*np.clip(.02-(y[...,0]-x[...,0]),0,None)**2,False)
+    I=[i for i in range(len(H)) if abs(H[i]-H).size and H[np.abs(H-max(ck[0][0,0]/.13,EYESIDE)).argmin()]-1e-6<=H[i]<=H[np.abs(H-ck[1][0,0]/.13).argmin()]+1e-6]
+    if len(I)<2:I=[I[0],I[0]+1]
+    fr=np.array([(H[i]-H[I[0]])/(H[I[-1]]-H[I[0]]) for i in I]);corner=int(np.abs(H[I]-FRONT).argmin())
+    for g_ in(1,-1):
+        prev=[rim[i] if g_>0 else rim[(N-i)%N] for i in I];out=[max(np.hypot(M.P[v][0],M.P[v][1]-CY)-headr(H[i],M.P[v][2])[0]-CHEEK,0) for v,i in zip(prev,I)];zt=[M.P[v][2] for v in prev]
+        for (tf,zf),(tb,zb) in zip(lf[1:]/[.13,1],lb[1:]/[.13,1]):
+            tf=max(tf,np.interp(zf,[EYE-.045,EYE-.018],[0,EYESIDE]));tb=max(tb,tf+.1);th=tf+(tb-tf)*fr
+            if 0<corner<len(I)-1:                                                    # one column runs down the edge of his face
+                tm=np.clip(CORNER((zf+zb)/2),tf+.25*(tb-tf),tb-.25*(tb-tf));th=np.interp(fr,[0,fr[corner],1],[tf,tm,tb])
+            cur=[]
+            for q,(a,ou,z3) in enumerate(zip(th,out,zt)):
+                z=min(zf+(zb-zf)*(a-tf)/max(tb-tf,1e-3),z3-.004);r=np.nanmax([headr(a,z)[0],headr(a,max(z,CHIN+.007)+.02)[0]-.006]+([headr(a+q_,z)[0]-.003 for q_ in(-.12,.12)] if z<CHIN+.059 else []))+CHEEK+ou*max(0,1-(z3-z)/.05);cur.append(M.pt([g_*r*np.sin(a),CY+r*np.cos(a),z]))
+            for a in range(len(I)-1):M.quad(*((prev[a],prev[a+1],cur[a+1],cur[a]) if g_>0 else (prev[a+1],prev[a],cur[a],cur[a+1])),2 if front else 0)
+            role+=[1]*(len(M.F)-len(role));prev=cur
+def nose_guard(M,role,rim,n,Pn,Fn):
+    S=dense(Pn,Fn,16);zt2,zb=S[:,2].max(),S[:,2].min();wd=lambda z:np.ptp(S[abs(S[:,2]-z)<.004][:,0])/2 if (abs(S[:,2]-z)<.004).any() else 0;modtip=nosetip(n);c=rim[0];z0=M.P[c][2];share=min(1.,(z0-zb)/max(z0-modtip,.01));line=lambda z:np.interp(-z,[-NOSETOP[2],-NOSEMID[2],-NOSETIP[2]],[NOSETOP[1],NOSEMID[1],NOSETIP[1]])
+    r1,l1=rim[1],rim[-1];w=max(wd(min(zt2,z0)-.006)*1.6,.017);ids=[]
+    for v in(r1,l1):                                                                # the rim gets a point where the guard begins
+        a,b=M.P[c],M.P[v];x=M.pt(a+(b-a)*(w/abs(b[0]-a[0])));ids.append(x)
+        for k,fa in enumerate(M.F):
+            if c in fa and v in fa and M.G[k]==0 and role[k]==0:M.F[k]=tuple(x if y==v else y for y in fa);M.F.append(tuple(x if y==c else y for y in fa));M.G.append(0);role.append(0);break
+    prev=[ids[0],c,ids[1]]
+    for q in(.35,.7,1.):
+        zz=z0-q*share*(z0-NOSETIP[2]);ww=max(wd(z0-q*(z0-zb)*.97)*1.6,.004);y=line(zz)+NOSE;cur=[M.pt([ww,y,zz]),M.pt([0,y+.004,zz-(.004 if q==1 else 0)]),M.pt([-ww,y,zz])]
+        for a in(0,1):M.quad(prev[a+1],prev[a],cur[a],cur[a+1],0)
+        role+=[2]*(len(M.F)-len(role));prev=cur
 def curlier(R,tip,c0):
     """cartoon look for any curled tip: its middle line bends CURLY further over, a little more towards the end, and is LONGER times longer; every ring turns along with it"""
     C=np.vstack([c0,R.mean(1)*[0,1,1],tip]);d=np.diff(C,axis=0);th=np.unwrap(np.arctan2(d[:,1],d[:,2]));L=np.hypot(d[:,1],d[:,2]);u=np.cumsum(L)-L/2;ex=CURLY*np.sign(d[:,1].sum())*(u/L.sum())**1.2;t2=th+ex
@@ -311,6 +426,18 @@ def clear(P,F,role,gap=.005):
                 w=np.array([1-U[i,k[i]]-V[i,k[i]],U[i,k[i]],V[i,k[i]]]);g=r[i]+gap-o[i]
                 for x,y in zip(T[k[i]],w):push[x]=max(push[x],g*y)
             w=P[:,:2]-[0,CY];l=np.linalg.norm(w,axis=1);m=l>1e-6;P[m,:2]+=w[m]/l[m,None]*push[m,None]*1.2
+    return P
+CROWN=dense(BP,HEAD_F,10);CROWN=CROWN[CROWN[:,2]>RING-.01]
+def clear_top(P,F,gap=.006):
+    """where his crown comes through, the points of that triangle go up"""
+    P=P.copy()
+    for _ in range(30):
+        h=-above_bowl(P,F,CROWN)+0;n=np.where(np.isfinite(h)&(h<gap-1e-4))[0]
+        if not len(n):break
+        a,b,c=[P[F[:,i]] for i in range(3)];d=(b-a)[:,0]*(c-a)[:,1]-(b-a)[:,1]*(c-a)[:,0];ok=abs(d)>1e-10;d=np.where(ok,d,1);q=CROWN[n][:,None,:2]-a[None,:,:2];u=(q[...,0]*(c-a)[:,1]-q[...,1]*(c-a)[:,0])/d;v=((b-a)[:,0]*q[...,1]-(b-a)[:,1]*q[...,0])/d;hit_=ok&(u>=-1e-6)&(v>=-1e-6)&(u+v<=1+1e-6);z=np.where(hit_,a[:,2]+u*(b-a)[:,2]+v*(c-a)[:,2],-9);k=z.argmax(1);push=np.zeros(len(P))
+        for i,(t,j) in enumerate(zip(k,n)):
+            for x in F[t]:push[x]=max(push[x],gap-h[j])
+        P[:,2]+=push
     return P
 def nosetip(n):return float(base(np.array([[0,.257,FACE_MARKS[3]+landmarks(n)[0]-FACE_MARKS[0]]]),landmarks(n))[0,2])
 if __name__=='__main__':

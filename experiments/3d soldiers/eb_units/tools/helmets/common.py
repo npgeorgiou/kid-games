@@ -21,6 +21,18 @@ def spot(x,y,z):
 BROW=spot(0,.202,1.663)[2]
 NOSETOP,NOSEMID,NOSETIP=spot(0,.202,1.663),spot(0,.23,1.621),spot(0,.26,1.533)
 CHINPT=spot(0,.202,1.456)
+def on_face(x,z):
+    """the spot of his face that was straight behind (x, z) on the first head: his eyes are painted, so they moved with its points"""
+    best=None
+    for t in BF:
+        a,b,c=_old[t];d=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])
+        if abs(d)<1e-12:continue
+        p,q=x-a[0],z-a[2];u=(p*(c[2]-a[2])-q*(c[0]-a[0]))/d;v=((b[0]-a[0])*q-(b[2]-a[2])*p)/d;y=a[1]+u*(b[1]-a[1])+v*(c[1]-a[1])
+        if min(u,v,1-u-v)>-1e-9 and (best is None or y>best[0]):k=BP[t];best=y,k[0]+u*(k[1]-k[0])+v*(k[2]-k[0])
+    return best[1]
+EYES=[np.array([on_face(e+.0173*np.sin(a)*r,1.635+.0173*np.cos(a)*r) for r in(0,1) for a in np.arange(16)*np.pi/8]) for e in(-.075,.075)]   # as painted by blender/bake_fabric.py: middle (16 times), then the edge
+EYE,EYETOP=EYES[0][0,2],max(e[:,2].max() for e in EYES)
+EYE_P=np.vstack([e[15:] for e in EYES])+[0,.0012,0];EYE_F=np.array([(q*17,q*17+1+(a+1)%16,q*17+1+a) for q in(0,1) for a in range(16)])   # two discs on his face
 RING=max(spot(.109,.14,1.745)[2],spot(.109,-.05,1.745)[2])
 HEAD_F=BF[(BP[BF][:,:,2].min(1)>1.2)&(abs(BP[BF][:,:,0]).max(1)<.2)]
 SK=BF[(BP[BF][:,:,2]>1.44).all(1)&~((BP[BF][:,:,1].max(1)>.22))]
@@ -52,8 +64,10 @@ SKIN=0xd8a080
 ONE=0xb9bec6
 TWO=0xb03030
 CHIN,MOUTH,CY=CHINPT[2],(CHINPT[1]+spot(0,.211,1.533)[1])/2,.057
+UPPER=1.1                                                                       # above the eyes a helmet is as much higher as his head is wider
 def base(P,k):
-    b,c,m=k;return np.stack([P[:,0],MOUTH+(P[:,1]-m),np.where(P[:,2]>b,BROW+P[:,2]-b,BROW+(P[:,2]-b)*(BROW-CHIN)/(b-c))],1)
+    """the mod's face onto his: eyes on eyes, chin on chin"""
+    e,c,m=k;return np.stack([P[:,0],MOUTH+(P[:,1]-m),EYE+(P[:,2]-e)*np.where(P[:,2]>e,UPPER,(EYE-CHIN)/(e-c))],1)
 K=np.arange(0,8)
 TH=np.linspace(0,np.pi,91)
 def outline(c,th):return np.interp(abs(th),TH,c[0]) if np.ndim(c)==2 else 1+np.cos(np.multiply.outer(th,K))@c

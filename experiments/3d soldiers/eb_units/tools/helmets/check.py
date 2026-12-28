@@ -39,7 +39,9 @@ def more(n,P,F,role,gr,o,P0,F0):
     return T
 def tests2(n,P,F,role,gr):
     role=np.where(role==4,3,role)
-    P0,F0,o=source(n);T=[];add=lambda w,a,b,ok:T.append((w,a,b,bool(ok)));bowl=F[np.isin(role,(0,))];h=F[role!=3];cur=curls(P0,F0,BROW)[0] is not None
+    d=FRZ-float(np.median(Slices(n).root[:8,1]));P0,F0,o=source(n,float(np.clip(d,-.024,.024)) if abs(d)>.002 else 0.);T=[];add=lambda w,a,b,ok:T.append((w,a,b,bool(ok)));bowl=F[np.isin(role,(0,))];h=F[role!=3];cur=curls(P0,F0,BROW)[0] is not None
+    fe=slice_(P,bowl,D(8),CY);fe=cut_brim(fe)[0][-1,1];over=recog.by_hand('skin over a helmet',n);add('front edge above the top of his eyes, mm','2..14',round((fe-EYETOP)*1000),over or .002<fe-EYETOP<.014)
+    be=P[bowl].reshape(-1,3);be=be[be[:,1]<CY-.08][:,2].min();add('lowest behind, mm below his eyes','at least 15',round((EYE-be)*1000),EYE-be>.015)
     # 1 the band sits close, all around
     for nm,lo,hi in(('front',0,40),('front corner',40,70),('side',70,110),('back corner',110,145),('back',145,180)):
         g=[]

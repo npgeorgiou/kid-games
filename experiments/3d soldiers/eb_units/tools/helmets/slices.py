@@ -2,25 +2,31 @@
 from common import *
 FIVE=[2,20,31,39,96]                                                             # the ones he judged first; check.py tests these
 BACKDOWN=1.4                                                                    # his head is longer than the mod's: behind the ears the edge goes this much further below the brow
-def deeper(P):
-    P=P.copy();t=np.clip((.07-P[:,1])/.13,0,1);t=t*t*(3-2*t);d=np.clip(BROW-P[:,2],0,None);most=d[P[:,1]<0].max() if (P[:,1]<0).any() else 0
-    k=np.clip((BROW-CHIN-.004)/max(most,1e-6),1.,BACKDOWN);P[:,2]-=d*(k-1)*t;deeper.k=k;return P
+def deeper(P,k=None):
+    P=P.copy();t=np.clip((.07-P[:,1])/.13,0,1);t=t*t*(3-2*t);d=np.clip(EYE-P[:,2],0,None);most=d[P[:,1]<0].max() if (P[:,1]<0).any() else 0
+    if k is None:k=deeper.k=np.clip((EYE-CHIN-.004)/max(most,1e-6),1.,BACKDOWN)
+    P[:,2]-=d*(k-1)*t;return P
 import recognise as recog
 _G={}
-FACE_MARKS=1.657,1.465,.228,1.599                                                # brow, chin, mouth, nose tip of the mod's face: it is one and the same face on every head
-def landmarks(n):
+FACE_MARKS=1.657,1.465,.228,1.599                                                # eyes, chin, mouth, nose tip of the mod's face: it is one and the same face on every head
+def landmarks(n,shift=0.):
     """the mod's face on this head: always the same one, moved up or down as its nose says"""
-    b,c,m,z=FACE_MARKS;q=recog_(n)['nose'];d=0. if q is None else float(np.clip(q[2]-z,-.045,.045));d=0. if q is not None and q[1]>.3 else d;return b+d,c+d,(m if q is None or not .22<q[1]<.29 else q[1]-.024)
+    b,c,m,z=FACE_MARKS;q=recog_(n)['nose'];d=0. if q is None else float(np.clip(q[2]-z,-.045,.045));d=0. if q is not None and q[1]>.3 else d;return b+d-shift/UPPER,c+d,(m if q is None or not .22<q[1]<.29 else q[1]-.024)
 def recog_(n):
+    if n>=1000 and n not in _G:_G[n]=dict(recog.pieces_of(recog.PLAIN),out=recog.pieces_of(recog.PLAIN)['out'][:1]+[x for x in recog.pieces_of(n-1000,True)['out'] if x[2]])      # n+1000: the helmet under the animal hide of n
     if n not in _G:_G[n]=recog.pieces_of(n)
     return _G[n]
-def source(n):
-    R=recog_(n);k=landmarks(n);B=[(p,f) for p,f,q in R['out'] if q==0];P=[];F=[];o=0
+def source(n,shift=0.):
+    R=recog_(n);k=landmarks(n,shift);B=[(p,f) for p,f,q in R['out'] if q==0];P=[];F=[];o=0
     for p,f in B:P.append(p);F.append(f+o);o+=len(p)
     return deeper(base(np.vstack(P),k)),np.vstack(F),[(base(p,k),f,q) for p,f,q in R['out'] if q]
+def no_return(X):
+    """what turns up again under the edge is not seen"""
+    i=int(X[:,1].argmin());return X[:i+1] if i>2 and X[-1,1]>X[i,1]+.008 and X[i:,0].max()<X[:i+1,0].max()+.003 else X
 def slice_(P,F,th,cy):
     """the helmet's outline in the direction th: the bowl's, then what carries on from its edge (guards, brims, peaks that are pieces of their own)"""
     C=chains(P,F,th,cy);C=[c for c in C if len(c)>1];C.sort(key=lambda c:-c[:,1].max());big=[c for c in C if np.ptp(c[:,1])>.06 and c[0,0]<.03] or [c for c in C if np.ptp(c[:,1])>.06];big.sort(key=lambda c:(-round(c[0,1]/.012),-c[-1,0]));X=big[0] if big else max(C,key=lambda c:np.ptp(c[:,1]));rest=[c for c in C if c is not X]
+    X=no_return(X)
     slice_.joint=None
     for _ in range(3):
         best=None
@@ -35,7 +41,7 @@ def slice_(P,F,th,cy):
                 if best is None or d[i]<best[0]:best=(d[i],plain_(Y),c)
         if best is None:break
         slice_.joint=X[-1].copy() if slice_.joint is None else slice_.joint;X=np.vstack([X,best[1]]);rest=[c for c in rest if c is not best[2]]
-    return X
+    return no_return(X)
 def plain_(X,tol=.0015):
     if len(X)<3:return X
     a,b=X[0],X[-1];d=(b-a)/(np.linalg.norm(b-a)+1e-12);e=abs((X[:,0]-a[0])*d[1]-(X[:,1]-a[1])*d[0]);i=e.argmax();return X[[0,-1]] if e[i]<tol else np.vstack([plain_(X[:i+1],tol)[:-1],plain_(X[i:],tol)])
