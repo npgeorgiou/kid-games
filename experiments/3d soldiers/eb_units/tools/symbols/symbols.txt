@@ -369,3 +369,118 @@ running hound | hellenic | sign
 running wave band | hellenic | whole
 crescent band | Pahlava | whole
 small hexafoil | Lusotannan | sign
+# picked by the user from finished drawings (picked/)
+La Tène vine | celtic | sign
+La Tène slim vine | celtic | sign
+La Tène crescent | celtic | sign
+La Tène shield plate | celtic | sign
+oval of twelve cells | celtic | sign
+three snakes | celtic | sign
+seven linked spirals | celtic | sign
+trumpet spirals | celtic | sign
+four linked spirals | celtic | sign
+charging boar | hellenic | sign
+grazing goat | hellenic | sign
+grinning gorgon | hellenic | sign
+panther | hellenic | sign
+running legs | hellenic | sign
+shield of seven arcs | Makedonia | sign
+Seleukid anchor | Arche Seleukeia | sign
+perched eagle | Ptolemaioi | sign
+winged sun of Egypt | Ptolemaioi | sign
+star of Pontos | Pontos | sign
+star over a crescent | Pontos | sign
+folded-wing eagle | Hayasdan | sign
+eight-part star | Hayasdan | sign
+three wound spirals | Hayasdan | sign
+six-leaf rosette | iberian | sign
+four-pointed leaf star | iberian | sign
+cross with four curls | germanic | sign
+twelve rays | germanic | sign
+long ship | germanic | sign
+nested horseshoes | germanic | sign
+sun ship | germanic | sign
+sun of rods | germanic | sign
+triskele with curls | germanic | sign
+rolling waves | germanic | sign
+sun cross | germanic | sign
+toothed whirl | germanic | sign
+ringed rosette | thracian | sign
+wound spiral | thracian | sign
+whirl of arcs | thracian | sign
+disc of angles | eastern | sign
+disc of quarters | eastern | sign
+lobed cross | eastern | sign
+eight-ray sun | eastern | sign
+four-wedge wheel | eastern | sign
+three-arm whirl | eastern | sign
+four-arm whirl | eastern | sign
+four-blade whirl | eastern | sign
+feathered winged disc | eastern | sign
+winged disc with hands | eastern | sign
+winged disc with horns | eastern | sign
+winged king | eastern | sign
+winged sun with feet | eastern | sign
+crescent over a disc | Carthage | sign
+disc in a crescent | Carthage | sign
+dotted pendant | Carthage | sign
+Tanit with raised arms | Carthage | sign
+Tanit under a crescent | Carthage | sign
+Tanit in outline | Carthage | sign
+Tanit | Carthage | sign
+round boss | italic | sign
+crescent and ring | italic | sign
+cross of angles | italic | sign
+disc of angled bars | italic | sign
+four-leaf flower | italic | sign
+eight-petal flower | italic | sign
+four keys | italic | sign
+four square mazes | italic | sign
+spear rays | italic | sign
+five rings | italic | sign
+star of balls | italic | sign
+star of leaves | italic | sign
+star in dots | italic | sign
+star of petals | italic | sign
+flaming sun | italic | sign
+seven-spoke wheel | italic | sign
+curved-leaf whirl | italic | sign
+forked thunderbolt | Rome | sign
+Vergina sun | Makedonia | sign
+broad double axe | hellenic | sign
+square spiral | hellenic | sign
+smooth triskele | celtic | sign
+tight triskele | celtic | sign
+three-arm curve | celtic | sign
+triskele in a ring | celtic | sign
+trailing triskele | celtic | sign
+eight-spoke Taranis wheel | celtic | sign
+Uffington horse | Pritanoi | sign
+spiral disc | celtic | sign
+disc of beasts | celtic | sign
+three dogs | celtic | sign
+wheel of beasts | celtic | sign
+knot with beast heads | celtic | sign
+solid square knot | celtic | sign
+banded square knot | celtic | sign
+dense square knot | celtic | sign
+triangle knot | celtic | sign
+looped round knot | celtic | sign
+wide round knot | celtic | sign
+four wound spirals | celtic | sign
+three joined spirals | celtic | sign
+open triskele | celtic | sign
+heavy sun cross | germanic | sign
+stone disc of Barros | iberian | sign
+Cantabrian cross | iberian | sign
+four commas | iberian | sign
+four-arm whirl in a ring | iberian | sign
+hexafoil disc | thracian | sign
+Persian falcon | eastern | sign
+sun of Shamash | eastern | sign
+star of Ishtar | eastern | sign
+star and sun | eastern | sign
+Buddhist wheel | Baktria | sign
+triratna | Baktria | sign
+Solomon's knot | italic | sign
+large Solomon's knot | italic | sign

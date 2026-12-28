@@ -1,5 +1,5 @@
 """The symbols, drawn by hand with pen.py after the originals in the mod: d[name] = shape. symbols.txt says where each belongs."""
-import math
+import math, os
 import numpy as np
 from shapely import affinity
 from shapely.geometry import LineString, Polygon, box
@@ -732,3 +732,11 @@ def uncovered(g):
         if math.hypot(*e.centroid.coords[0]) < 3 and e.area > .88 * w * h and 4 < w < 30 and 4 < h < 30 and len(parts) > 1: return G(unary_union([q for q in parts if not e.contains(q)]).difference(e))
     return g
 for _n in [n for n in d if n not in ('woven bands', 'amphora', 'scorpion', 'scorpion in a ring')]: d[_n] = uncovered(d[_n])
+def picked(file):
+    """A finished drawing the user picked (picked/<name>.svg: closed outlines, a first point and then steps), 100 high round the middle."""
+    import re
+    head, d = re.search(r'viewBox="0 0 (\d+) 2000".* d="([^"]+)"', open(file, encoding='utf-8').read(), re.S).groups(); g = Polygon()
+    for r in d.split('z')[:-1]: g = g.symmetric_difference(Polygon(np.cumsum(np.array(re.findall(r'-?\d+', r), int).reshape(-1, 2), 0)).buffer(0))
+    return G(affinity.scale(affinity.translate(g, -int(head) / 2, -1000), .05, .05, origin=(0, 0)))
+_picked = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'picked')
+for _f in sorted(os.listdir(_picked)): d[_f[:-4]] = picked(os.path.join(_picked, _f))

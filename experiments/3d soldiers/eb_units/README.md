@@ -22,7 +22,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
 - The user does not want: facial hair, belts, cloaks, greaves, skirts, cavalry, slingers.
 
 ## Symbols
-`source/symbols/`: 389 one-colour symbols, drawn by hand after the mod's shields, banners, armour, body paint and field standards; one folder per faction and per culture (SVG), `symbols of the factions.png` and `symbols of the cultures.png` show them all, `symbols.json` is for the unit maker. A "whole" one covers a shield, a "sign" sits in its middle.
+`source/symbols/`: 484 one-colour symbols: 370 drawn by hand after the mod's shields, banners, armour, body paint and field standards, and 114 finished drawings the user picked himself (`tools/symbols/picked/`, under the last heading of `symbols.txt`; never redraw or drop them by the rules below); one folder per faction and per culture (SVG), `symbols of the factions.png` and `symbols of the cultures.png` show them all, `symbols.json` is for the unit maker. A "whole" one covers a shield, a "sign" sits in its middle.
 - `tools/symbols/drawings.py` holds the drawings, made with the shapes of `pen.py`; `creatures.py` holds the animals, birds and people, `figures.json` their bodies, which `trace_figures.py` makes from reference drawings of the real creatures and from pictures of real ancient art in `references/` (the script says where they come from and how to add one); `trace_photo.py` cuts a finished vector found online (`references/sources/`) into such a picture, nothing changed; `symbols.txt` says where each belongs and which EB units carry it; `draw_symbols.py <folder>` writes the files. To change or add one: edit the drawing and its line, run it, then export and build the unit maker.
 - Style: a clean solid silhouette with a few thin incised lines (eye, shoulder, ribs, mane, feathers), in the manner of the culture's own art: black-figure for Hellenes, spirals for Celts and Steppe, and so on. Creatures have the build of the real animal, not that of the mod's picture; the Roman eagle stands to the front with its wings stretched up, as on Roman reliefs. An original that shows nothing clear is replaced by an attested image of the same people.
 - Renaming a symbol: also add its old name to `unit_maker/renamed.json`.
@@ -40,7 +40,7 @@ Foot-soldier animations from Europa Barbarorum (Rome Total War mod) on one base 
   - Decorations: not solid blobs (palmette, lotus, ivy leaf); no tiny details that vanish at decoration size; far fewer palmettes and rosettes, more native things.
   - Borders: meander only for Greeks.
   - No shields as patterns on shields (Celtic oval shield, Battersea shield, caetra, Boeotian shield, ancile).
-  - The Ptolemies were Greek: their symbol is the eagle of Zeus; no Egyptian things (uraeus, scarab, ankh, lotus flower, winged sun, papyrus umbel).
+  - The Ptolemies were Greek: their symbol is the eagle of Zeus; no Egyptian things (uraeus, scarab, ankh, lotus flower, papyrus umbel), except the winged sun of Egypt the user picked.
 
 ## Unit maker
 `../unit_maker.html`: choose a type, a faction and the objects allowed in each slot; ten animated soldiers get them at random. Units are kept in the browser and saved to `units.json` with Save file.
