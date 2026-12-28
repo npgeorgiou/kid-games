@@ -11,7 +11,7 @@
 - An item is a passive bonus, never an active.
 - A refilled tile is a fresh random tile: no remains, no summons except the owner's units that put units on the board; the only changes are a standing monster that names the next refill and a unit that brings back a killed unit (family rules 13 and 16).
 - Every fight is a step onto a tile; a hero item is never "when the hero steps onto a tile".
-- In the test version there are no hearts: fists are what one hits with and what one loses; armor is lost before fists; a monster has no armor; a hero's bonus fists only hit.
+- In the test version there are no hearts: fists are what one hits with and what one loses; armor is lost before fists; of the monsters only the boss has armor (5, with 5 fists); a hero's bonus fists only hit.
 - A hero item changes one stat, or health, or gold; an active item is one tap on its button, may cost health and may need a tap on a tile.
 - In the test version the hero's fists and armor and a monster's fists stop at 5 (Hoarder 10, Bastion 3 fists and 10 armor, Collision 1 more fist on the edge), the boss at 7; a unit grows only through the engine's grow.
 - Nobody knows the next refilled tile; no ability previews it or lets the hero pick it; only a standing monster may name its kind (family rule 13).

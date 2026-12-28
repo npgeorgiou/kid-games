@@ -8,6 +8,7 @@
   button { font: inherit; color: inherit; background: #3a3f4b; border: 0; border-radius: 9px; padding: 6px 12px; cursor: pointer; }
   button:focus { outline: none; } button:hover { background: #4a505e; }
   button.on { background: #c98a1a; color: #111; }
+  #exportBtn { margin-left: auto; }
   #replay { background: #1f7d56; margin-left: auto; font-weight: 700; padding: 6px 28px; } #replay:hover { background: #2a9a6b; }
   svg { display: block; }
   #top { padding: 8px 16px; display: flex; flex-direction: column; gap: 8px; }
@@ -27,12 +28,12 @@
   .tile.dead { opacity: .7; }   /* the preview: a monster that would be killed */
   .pips { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: 94%; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px 8px; border-radius: 999px; background: #000000a0; }
   .pips.top { top: 6%; } .pips.bottom { bottom: 6%; } .pips.bottom2 { bottom: calc(6% + var(--pip) + 14px); }
-  [data-kind=hero] .pips.slots { --pip: min(var(--tile) / 8, calc((var(--tile) * .92 - 34px) / var(--n))); max-width: none; flex-wrap: nowrap; }   /* the hero's fists and armor: a row of --n fits the tile */
+  [data-kind=hero] .pips.slots, .armored .pips.slots { --pip: min(var(--tile) / 8, calc((var(--tile) * .92 - 34px) / var(--n))); max-width: none; flex-wrap: nowrap; }   /* the hero's fists and armor: a row of --n fits the tile */
   .pips .extra { color: #d08cff; }   /* fists from where one stands or who stands beside: violet (Legion, Phalanx, Banner) */
   .pips .bonus { color: #ffd23f; } .pips .weak { opacity: .4; }   /* fists held past the limit, or grown: gold; his own that a Chill takes off his hit: faint */
   .gives [data-pip=fist] { color: #5fd16a; }   /* a tile that gives fists: green; one that takes them: red */
   .slot-empty { width: var(--pip); height: var(--pip); box-sizing: border-box; border-radius: 28%; border: 2px solid currentColor; background: #0008; opacity: .55; }
-  .tile:has(.above) .pic { translate: 0 -16%; } .tile[data-kind=hero] .pic { translate: 0 -34%; }   /* room for the trays below the picture */
+  .tile:has(.above) .pic { translate: 0 -16%; } .tile[data-kind=hero] .pic, .tile.armored .pic { translate: 0 -34%; }   /* room for the trays below the picture */
   .pips.above { bottom: 15%; }   /* clear of the triangle that points down */
   .pips svg { width: var(--pip); height: var(--pip); filter: drop-shadow(0 1px 1px #0008); }
   [data-pip=fist] { color: #ff5a4f; } [data-pip=armor] { color: #6fa8ff; } [data-pip=gold] { color: #ffd23f; }
@@ -66,7 +67,7 @@
   .chip svg { width: 20px; height: 20px; color: var(--ink); }
   .items { display: flex; gap: 8px; align-items: center; }
   .slot { width: 50px; height: 50px; border-radius: 10px; background: #1c1f26; display: flex; align-items: center; justify-content: center; }
-  .slot svg { width: 32px; height: 32px; color: #e9edf5; } .slot.act { cursor: pointer; width: 140px; gap: 8px; }   /* the ability: green and ready, orange while it is on, or grey and empty when used or frozen */
+  .slot svg { width: 32px; height: 32px; color: #e9edf5; } .slot.act { cursor: pointer; width: 172px; gap: 8px; }   /* the ability: green and ready, orange while it is on, or grey and empty when used or frozen */
   .slot.ready { background: #1f7d56; } .slot.on { background: #c98a1a; } .slot.used { cursor: default; color: #8b92a0; border: 2px dashed #4a5060; box-sizing: border-box; } .slot.used svg { color: #596070; }
   .kills { display: flex; flex-wrap: wrap; gap: 3px; } .kills svg { width: 22px; height: 22px; color: #ddd; } .kills .off { opacity: .18; } .kills .tens { width: 4px; border-radius: 2px; background: #1f9d68; }   /* the ability is ready again here */
   #export { width: 100%; box-sizing: border-box; height: 120px; background: #15171c; color: #ddd; border: 0; border-radius: 8px; font: 12px monospace; resize: none; outline: none; overflow: hidden; }
@@ -88,7 +89,7 @@
 <div id="top"><div class="bar" id="levels"></div><div class="bar" id="heroes"></div></div>
 <div id="main">
   <div id="board"></div>
-  <div id="midCol"><div class="panel" id="heroPanel"></div><div class="panel" id="unitPanel"><h3><span id="famName"></span><span><button id="exportBtn">Export</button> <button id="resetFam">Reset family</button></span></h3><div id="units"></div></div></div>
+  <div id="midCol"><div class="panel" id="heroPanel"></div><div class="panel" id="unitPanel"><h3><span id="famName"></span><span><button id="resetFam">Reset family</button></span></h3><div id="units"></div></div></div>
   <div class="panel" id="boardPanel"></div>
 </div>
 <div id="tip"></div>
@@ -234,9 +235,9 @@ function drawPreview(to) {
   const S = E.state(), next = E.preview(to, aiming), alive = new Set(next.tiles.filter(Boolean).map(t => t.id)), now = E.snap().tiles;
   for (let i = 0; i < 9; i++) {
     const t = now[i], n = next.tiles[i]; if (!t || i === S.hero || (i === to && !t.m)) continue;
-    const dead = !n && !alive.has(t.id), after = n || {...t, life: 0};
+    const dead = !n && !alive.has(t.id), after = n || {...t, life: 0, arm: 0};
     if (!dead && !n) continue;
-    const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life || n.f !== t.f || n.g !== t.g;
+    const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life || n.arm !== t.arm || n.f !== t.f || n.g !== t.g;
     if (!ch) continue;
     paint(cells[i], {...next, hero: S.hero, tiles: next.tiles.map((x, j) => j === i ? after : x)}, i);
     if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('fist', after.life, dead || same ? Math.max(t.life, after.life, after.mx) : after.life, 'bottom')), grown(cells[i], after);
@@ -259,6 +260,7 @@ function paint(cell, S, i, flip) {
   } else if (t && t.m) {
     face(t.kind === 'boss' ? 'boss' : 'monster'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
     c.append(t.life < t.mx ? slots('fist', t.life, t.mx, 'bottom') : pips('fist', t.life, 'bottom')); grown(c, t);   // an empty slot for each fist it lost
+    if (t.armMax) { c.append(slots('armor', t.arm, t.armMax, 'bottom2')); c.classList.add('armored'); }
     if (t.kind === 'bloat') c.append(pips('rest', Math.max(0, 3 - t.f), 'bottom2'));
   } else if (t) {
     face(CATEGORY[t.kind] || 'rest'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
@@ -403,6 +405,7 @@ function drawTop() {
   lv.append(el('button', {id: 'replay', textContent: 'Replay', onclick: begin}));
   const hb = document.getElementById('heroes'); hb.innerHTML = ''; hb.append(el('span', {className: 'label', textContent: 'Hero'}));
   Object.entries(E.HEROES).forEach(([k, h]) => hb.append(el('button', {className: k === hero ? 'on' : '', textContent: h.name, onclick: () => { hero = k; E.switchHero(k); drawAll(null); }})));
+  hb.append(el('button', {id: 'exportBtn', textContent: 'Export all', onclick: exportAll}));
 }
 const RING = 6;   // a border and the gap before it
 function drawHero(S = E.state()) {
@@ -411,7 +414,7 @@ function drawHero(S = E.state()) {
   box.append(el('div', {className: 'steps'}, [stepper('fist', t.life, () => changeHero('life', -1), () => changeHero('life', 1)), stepper('armor', t.armor, () => changeHero('armor', -1), () => changeHero('armor', 1))]));
   const items = el('div', {className: 'items'});
   const pass = el('div', {className: 'slot'}, [icon(H.p)]); tipFor(pass, 'Passive', H.passive);
-  const [state, word] = S.aim || S.rampage ? ['on', 'Tap a tile'] : S.armed ? ['on', 'Next fight'] : !S.uses ? ['used', 'Used'] : !E.activeOn() ? ['used', 'Frozen'] : ['ready', 'Ready'];
+  const [state, word] = S.aim || S.rampage ? ['on', !E.targets().length ? 'No target' : E.targets().every(E.isMonster) ? 'Tap a monster' : 'Tap a tile'] : !S.uses ? ['used', 'Used'] : !E.activeOn() ? ['used', 'Frozen'] : ['ready', 'Ready'];
   const ability = el('div', {className: 'slot act ' + state, onclick: () => act(() => E.press())}, [icon(H.a), el('b', {textContent: word})]); tipFor(ability, 'Ability', H.active);
   ability.dataset.uses = S.uses; ability.style.margin = S.uses * RING + 'px';   // a border for each use he has
   ability.style.boxShadow = [...Array(S.uses)].flatMap((_, k) => [`0 0 0 ${k * RING + 3}px #262a33`, `0 0 0 ${(k + 1) * RING}px #5fd16a`]).join(', ');
@@ -482,12 +485,13 @@ document.getElementById('resetFam').onclick = resetFamily;
 document.getElementById('exportBox').onclick = ev => { if (ev.target.id !== 'export') ev.currentTarget.style.display = 'none'; };   // a tap outside the text closes it
 document.getElementById('again').onclick = begin;
 document.getElementById('next').onclick = () => { level = LEVELS[LEVELS.indexOf(level) + 1]; begin(); };
-document.getElementById('exportBtn').onclick = () => {
-  const out = {units: {}, heroes: tune.heroes, board: {start: tune.board.start, amounts: tune.board.amounts, tiles: Object.fromEntries(Object.entries(tune.board.tiles).map(([k, v]) => [k, Math.round(v * 10) / 10]))}};
-  for (const f of LEVELS) out.units[f] = Object.fromEntries(unitsOf(f).map(k => [k, {fists: tune.units[k].life, share: Math.round(tune.units[k].share)}]));
+// every number he can set, in one text: heroes, families, tiles
+function exportAll() {
+  const out = {heroes: Object.fromEntries(Object.entries(tune.heroes).map(([k, h]) => [k, {fists: h.life, armor: h.armor}])), families: {}, tiles: {monstersAtStart: tune.board.start, amounts: tune.board.amounts, shares: Object.fromEntries(Object.entries(tune.board.tiles).map(([k, v]) => [k, Math.round(v * 10) / 10]))}};
+  for (const f of LEVELS) out.families[f] = Object.fromEntries(unitsOf(f).map(k => [k, {fists: tune.units[k].life, share: Math.round(tune.units[k].share)}]));
   const text = JSON.stringify(out), box = document.getElementById('exportBox'); document.getElementById('export').value = text; box.style.display = 'flex';
   navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {});
-};
+}
 addEventListener('resize', () => drawAll(null));
 addEventListener('contextmenu', ev => ev.preventDefault());
 begin();

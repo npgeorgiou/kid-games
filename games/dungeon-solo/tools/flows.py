@@ -397,14 +397,14 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     ability('legion', plain); q.locator('.slot.act').click(); q.wait_for_function('() => !busy'); seen_words.append(word())
     ability('thieves', plain); q.locator('.slot.act').click(); q.wait_for_function('() => !busy'); seen_words.append(word())
     seen_words.append(ability('menders', plain.replace('rest', 'warden', 1)))
-    report(seen_words == ['Ready', 'Used', 'Next fight', 'Tap a tile', 'Frozen'], 'the ability says if it is ready, used, on or frozen', str(seen_words))
+    report(seen_words == ['Ready', 'Used', 'No target', 'Tap a tile', 'Frozen'], 'the ability says if it is ready, used, on or frozen', str(seen_words))
     report('button' not in q.evaluate("Object.values(TIPS).concat(Object.values(X).map(x => [x.text])).flat().join(' ').toLowerCase()"), 'nothing the player reads calls it a button')
     q.locator('#exportBtn').click(); text = q.locator('#export').input_value()
-    report(text.count('"fists"') == 39 and '"ghoul":{"fists":2' in text, 'export holds every unit and hero', text[:80])
+    report(text.count('"fists"') == 49 and '"ghoul":{"fists":2' in text, 'export holds every unit and hero', text[:80])
     q.close()
 
 def f_test_rules(br):   # his rules of the test version: how it starts, what a hero can hold, the active, kills, his saved numbers
-    import shutil, tempfile
+    import json, shutil, tempfile
     from pathlib import Path
     ctx = br.new_context(viewport=SCREEN); q = ctx.new_page(); errors = []; q.on('pageerror', lambda e: errors.append(str(e))); q.goto((GAME.parent / 'test.html').as_uri())
     idle = lambda: q.wait_for_function('() => !busy', timeout=20000)
@@ -427,10 +427,10 @@ def f_test_rules(br):   # his rules of the test version: how it starts, what a h
     a = q.evaluate("() => { E.scene('bastion', 'rest,armor,armor,rest,hero,armor,rest,rest,rest', cfg, {armor: 5}); for (const to of [1, 2, 5]) { E.state().tiles[to] = E.tile('armor', to); E.step(to); } drawAll(null); return E.state().armor; }")
     fits = q.evaluate("() => { const t = document.querySelector('.tile[data-kind=hero]').getBoundingClientRect(); return [...document.querySelectorAll('.tile[data-kind=hero] .slots svg')].every(s => { const r = s.getBoundingClientRect(); return r.left >= t.left && r.right <= t.right; }); }")
     report(a == 10 and gold('armor') == 5 and fits, 'Bastion holds 10 armor, the last 5 gold, all on his tile', '%s %s' % (a, gold('armor')))
-    put('frostborn', R, {}); ability(); on = word(); ability(); report([on, word()] == ['Next fight', 'Ready'], 'a second tap on the ability takes it back', str([on, word()]))
+    put('frostborn', R, {}); ability(); on = word(); ability(); report([on, word()] == ['No target', 'Ready'], 'a second tap on the ability takes it back', str([on, word()]))
     put('legion', 'smuggler:2,smuggler:1,smuggler:1,rest,hero,rest,rest,rest,rest'); ability(); go(1)
     ready = [word(), q.evaluate("E.state().hero"), set(q.evaluate("can")) >= {0, 2}]; go(2)
-    report(ready == ['Tap a tile', 1, True] and st('kills', 'hero') == [2, 1], 'Legion: after the kill he strikes again from his new tile', '%s %s' % (ready, st('kills', 'hero')))
+    report(ready == ['Tap a monster', 1, True] and st('kills', 'hero') == [2, 1], 'Legion: after the kill he strikes again from his new tile', '%s %s' % (ready, st('kills', 'hero')))
     for who in ('frostborn', 'bastion', 'collision'):
         put(who, R.replace('rest', 'poison'), {'life': 3, 'armor': 3}); go(1); r = st('life', 'armor')
         report(r == [3 if who == 'collision' else 2, 3], who + ': poison takes a fist, no armor', str(r))
@@ -451,19 +451,19 @@ def f_test_rules(br):   # his rules of the test version: how it starts, what a h
     # the end, the uses of the active, chains, what time brings, the first look
     done = lambda who, b, to, o={}: q.evaluate("([w, b, to, o]) => { E.scene(w, b, cfg, o); for (const t of [].concat(to)) E.step(t); const s = E.state(); return [s.state, s.hero]; }", [who, b, to, o])
     level('Thieves'); late = {'bossCame': True, 'kills': 20}
-    r = [done('legion', 'smuggler:1,rest,rest,rest,hero,boss:1,rest,rest,rest', 5, late)[0], done('legion', 'rest,rest,rest,rest,hero,boss:1,rest,rest,rest', 5, late)[0], done('legion', 'rest,rest,rest,rest,hero,smuggler:1,rest,rest,rest', 5, late)[0], done('legion', 'rest,rest,rest,rest,hero,smuggler:1,rest,rest,rest', 5)[0]]
+    r = [done('devourers', 'smuggler:1,rest,rest,rest,hero,boss,rest,rest,rest', 5, {**late, 'life': 12})[0], done('devourers', 'rest,rest,rest,rest,hero,boss,rest,rest,rest', 5, {**late, 'life': 12})[0], done('legion', 'rest,rest,rest,rest,hero,smuggler:1,rest,rest,rest', 5, late)[0], done('legion', 'rest,rest,rest,rest,hero,smuggler:1,rest,rest,rest', 5)[0]]
     report(r == ['play', 'won', 'won', 'play'], 'won only when the boss has come and every enemy is dead', str(r))
     r = q.evaluate("() => { const seen = new Set(), keep = cfg.tileOdds; for (let g = 0; g < 150; g++) { E.start('reedstalkers', g, cfg); const S = E.state(); S.tiles.forEach((t, i) => { if (t) S.tiles[i] = E.tile('rest', i); }); S.tiles[0] = E.tile('boss', 0); S.bossCame = true; S.life = 5; E.press(); for (const to of [5, 4]) if (E.state().state === 'play' && E.legal(to)) E.step(to); E.state().tiles.forEach(t => { if (t && !t.m) seen.add(t.kind); }); } return [...seen].sort(); }")
     report(r == ['poison', 'rest', 'shrine'], 'after the boss came: no healing, armor, gold or damage tiles', str(r))
     put('frostborn', R.replace('rest', 'shrine')); go(1); rings = lambda: q.locator('.slot.act').evaluate("e => [e.dataset.uses, (e.style.boxShadow.match(/rgb\\(95, 209, 106\\)|#5fd16a/g) || []).length]")
     report(rings() == ['2', 2], 'a shrine gives one more use of the ability, one border each', str(rings()))
-    ability(); a = rings(); ability(); report([a, rings()] == [['1', 1], ['2', 2]], 'a use on, a border gone; taken back, it returns', str([a, rings()]))
+    ability(); a = rings(); ability(); report([a, rings()] == [['2', 2], ['2', 2]], 'choosing a target and taking it back costs no use', str([a, rings()]))
     log = lambda who, b, do, over={}: q.evaluate("([w, b, d, o]) => { E.scene(w, b, cfg, o); const S = E.state(); (o.dirs || []).forEach(([i, k]) => { S.tiles[i].dir = k; }); S.log = []; E.step(d); return S.log.map(e => e.type === 'blast' ? e.kind + e.at : e.type); }", [who, b, do, over])
     r = log('frostborn', 'fire,hero,rest,keg,smuggler:5,rest,rest,rest,rest', 0, {'dirs': [[0, 1]]}); report(r[:4] == ['move', 'fire0', 'keg3', 'hurt'], 'a fireball sets off the keg it hits, and the keg hits its neighbour', str(r))
     r = log('frostborn', 'keg,dynamite,rest,knife,hero,rest,rest,rest,smuggler:5', 3, {'dirs': [[3, 0]]}); report([x for x in r if x[-1].isdigit()] == ['knife3', 'keg0'], 'a knife sets off the tile it hits; a keg sets off none', str(r))
     r = log('arcanists', 'smuggler:1,keg,rest,rest,hero,rest,rest,rest,rest', 1); order = [x for x in r if x in ('keg1', 'appear')]; report(order[0] == 'keg1' and 'appear' in order[1:order.index('keg1', 1)], 'Arcanists: the second time comes after the new tiles', str(order))
     r = q.evaluate("() => { E.scene('arcanists', 'rest,rest,armor,rest,hero,rest,smuggler:1,rest,rest', cfg, {armor: 0}); E.press(); const t = E.targets(); E.fire(2); return [t.includes(2), t.includes(6), E.state().armor, E.state().tiles[2].kind]; }"); report(r == [True, False, 2, 'armor'], 'Arcanists: the active works on any tile, anywhere, and the tile stays', str(r))
-    r = q.evaluate("() => { E.scene('thieves', 'rest,rest,rest,rest,hero,rest,rest,rest,smuggler:5', cfg, {life: 3, armor: 0}); E.press(); E.fire(8); const s = E.state(); E.scene('bastion', 'rest,rest,rest,rest,hero,smuggler:5,rest,rest,rest', cfg, {armor: 9}); E.press(); return [s.tiles[8].life, s.life, E.preview(5, false).tiles[5].life]; }"); report(r == [2, 3, 1], 'Thieves: no double hit, nothing hits back; Bastion hits for the armor above 5', str(r))
+    r = q.evaluate("() => { E.scene('thieves', 'rest,rest,rest,rest,hero,rest,rest,rest,smuggler:5', cfg, {life: 3, armor: 0}); E.press(); E.fire(8); const s = E.state(); E.scene('bastion', 'rest,rest,rest,rest,hero,smuggler:5,rest,rest,rest', cfg, {armor: 9}); E.press(); return [s.tiles[8].life, s.life, E.preview(5, true).tiles[5].life]; }"); report(r == [2, 3, 1], 'Thieves: no double hit, nothing hits back; Bastion hits for the armor above 5', str(r))
     level('Legion'); b = 'banner:1,phalanx:1,phalanx:1,rest,hero,rest,rest,recruiter:1,rest'; put('legion', b, {'life': 5}); fists = lambda i: q.locator('.tile').nth(i).locator('.pips.bottom svg').count(); r = [fists(1), fists(2), q.locator('.tile').nth(1).locator('.extra').count(), q.locator('.tile[data-kind=hero] .extra').count()]
     starts = q.evaluate("() => { for (let g = 0; g < 200; g++) { const S = E.start('legion', g, cfg), was = S.tiles.map(t => t && t.life); E.settle(); if (S.tiles.some((t, i) => t && t.life !== was[i])) return g; } return 'same'; }")
     report(r == [5, 3, 4, 0] and starts == 'same', 'Phalanx and Banner count from the first look; their fists are violet', '%s %s' % (r, starts))
@@ -472,6 +472,10 @@ def f_test_rules(br):   # his rules of the test version: how it starts, what a h
     r = q.evaluate("() => { for (let g = 0; g < 200; g++) { E.start('frostborn', g, cfg); for (const to of E.near(4).filter(E.legal)) { const a = JSON.stringify(E.preview(to).tiles.map(t => t && t.kind)); if (JSON.stringify(E.preview(to).tiles.map(t => t && t.kind)) !== a || E.preview(to).hero !== 4 && E.preview(to).tiles[4]) return [g, to]; } } return 'unknown'; }"); report(r == 'unknown', 'the preview never holds a tile for the place he leaves', str(r))
     level('Arcanists'); put('frostborn', 'mage:1,rest,rest,rest,hero,rest,rest,rest,rest'); q.evaluate("() => { window.thrown = 0; const was = throwMagic; throwMagic = (...a) => { thrown++; return was(...a); }; }"); go(5); report(q.evaluate('thrown') == 1, 'Mage throws its hit')
     report(not q.evaluate("document.body.innerHTML.includes('Apple')") and q.evaluate("'die' in X.sprout") is False, 'no apple anywhere')
+    level('Thieves'); r = q.evaluate("() => { E.scene('frostborn', 'rest,rest,rest,rest,hero,boss,rest,rest,rest', cfg, {life: 5, armor: 0}); const b = () => { const t = E.state().tiles[5]; return [t.life, t.arm]; }, out = [b()]; E.press(); E.fire(5); out.push(b(), E.state().life, E.state().uses); return out; }")
+    report(r == [[5, 5], [5, 0], 5, 0], 'the boss has 5 fists and 5 armor, the armor goes first; Frostborn: tap the active, then the monster: it does not hit back', str(r))
+    put('bastion', 'smuggler:1,smuggler:1,rest,rest,hero,gold,rest,rest,rest', {'armor': 8}); ability(); can_go = q.evaluate('can'); report(can_go == [1], 'an active that hits goes only to touching monsters', str(can_go)); ability()
+    n = q.locator('button', has_text='Export').count(); q.locator('#exportBtn').click(); out = json.loads(q.locator('#export').input_value()); report(n == 1 and list(out) == ['heroes', 'families', 'tiles'] and len(out['families']) == 10 and len(out['heroes']) == 10, 'one export button: heroes, families, tiles', str(list(out)))
     report(not errors, 'no errors', str(errors[:2])); ctx.close()
 
 FLOWS = {'test_rules': f_test_rules, 'looking': f_looking, 'hero_tile': f_hero_tile, 'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes, 'test_page': f_test_page}
