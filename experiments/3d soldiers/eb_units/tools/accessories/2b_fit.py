@@ -30,6 +30,13 @@ for o in O:
     if o['mode']=='neck': continue
     if o['mode']=='stiff':
         # slide whole piece away from the body axis until the deepest point is clear
+        if o['cat']=='quiver' and o['bone']=='bone_pelvis':                            # at the hip: straight out to its side until no spot of case or arrows is in him
+            X=np.einsum('ab,tbc->tac',[(a/24,b/24,(24-a-b)/24) for a in range(25) for b in range(25-a)],P[o['F']]).reshape(-1,3);side=np.sign(X[:,0].mean());deep=0
+            for x,y,z in X:
+                h=bv.ray_cast(Vector((side*.6,y,z)),Vector((-side,0,0)),.6)[0]      # his side as seen from outside (the hands of the rest pose are further out)
+                if h: deep=max(deep,side*(h.x-x)+.015)
+            P=P+[side*deep,0,0]
+            o['P']=P;continue
         for _ in range(6):
             s=[sd(p) for p in P];m=min(range(len(s)),key=lambda k:s[k][0])
             if s[m][0]>-.004: break

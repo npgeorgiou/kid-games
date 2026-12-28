@@ -375,7 +375,7 @@ function carriers(o) {
   const ours = f ? all.filter(n => D.factions[n] ? D.factions[n].includes(f) : mine) : all; return ours.length ? ours : all;
 }
 function tile(o) {
-  const L = carriers(o);
+  let L = carriers(o); const label = x => carriers(x).join(); if (o.units && D.objects.some(x => x !== o && x.slot === o.slot && x.kind === o.kind && x.units !== o.units && label(x) === label(o))) L = Array.isArray(o.units) ? o.units : o.units.split(', ');   // two things of the same units here: told apart by all who carry them
   if (o.slot === 'symbol') { const b = button('', unit().items.symbol.includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'); c.dataset.o = o.name; seen.observe(c); b.title = [o.label, ...L].join('\n'); b.append(c, el('span', '', o.label[0].toUpperCase() + o.label.slice(1))); return b; }
   const b = button('', unit().items[slot].includes(o.name), () => toggle(o.name, b), 'tile'), c = el('canvas'), [, , what] = o.name.match(/^(.*) - (.*?)(?: \d+)?$/) || [0, o.name, o.kind], who = L.slice(0, 4).join(' + ') + (L.length > 4 ? ' +…' : '');
   const text = what === o.kind ? who || big(o.kind) : big(what) + (who ? ': ' + who : '');

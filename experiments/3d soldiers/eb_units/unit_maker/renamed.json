@@ -37,7 +37,7 @@
 "Bagaudas + Kluddobro + Galatikoi Kluddolon - helmet": "Kleruchoi Agema + Aanatim Aloopim + Chaonion Agema + Argyraspidai + 6 more - helmet 2",
 "Bagaudas + Kluddobro + Galatikoi Kluddolon - scabbard": "Bagaudas + Galatikoi Kluddolon + Kluddobro + Cwmyr + 1 more - scabbard",
 "Baktrioi Agema + Indogreek Nobles Hoplites + Agema Hellenikon - helmet": "Baktrioi Agema + Indogreek Nobles Hoplites + Agema Hellenikon - helmet 2",
-"Balearic Light Infantry + Caetranann - helmet": "Balearic Light Infantry + Caetranann - helmet 2",
+"Balearic Light Infantry + Caetranann - helmet": "Balearic Light Infantry + Caetranann + Gestikapoinann - helmet",
 "Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia + Iphikratous Hoplitai + 12 more - flat shield": "Machimoi + Ethiopian Swordsmen + Mesoorianim Leebim + Mercenary Scortamareva + 18 more - flat shield",
 "Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia + Iphikratous Hoplitai + 2 more - helmet": "Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia + Iphikratous Hoplitai + 2 more - helmet 2",
 "Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia - curved sword": "Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia - curved sword 2",
@@ -165,7 +165,7 @@
 "Germanic Standard Bearer - scabbard": "Milnaht + Germanic Standard Bearer - scabbard",
 "Germanic Standard Bearer - standard": "Germanic Standard Bearer - standard (Sweboz)",
 "Germanic Standard Bearer - standard 2": "Germanic Standard Bearer - standard (rebels)",
-"Gestikapoinann - helmet": "Gestikapoinann - helmet 2",
+"Gestikapoinann - helmet": "Balearic Light Infantry + Caetranann + Gestikapoinann - helmet",
 "Gestikapoinann - round shield": "Gestikapoinann - round shield 2",
 "Getai General - helmet": "Getai General - helmet 2",
 "Getai Lesser General - helmet": "Getai Lesser General - helmet 2",
@@ -460,5 +460,7 @@
 "Syrian Archers - small shield": "Syrian Archers + Speutagardaz - small shield 2",
 "Thraikioi Doryphoroi + Karas Viras - flat shield": "Appea Gaedotos + Kluddacorii + Karotovas + Gaemile Liguriae + 4 more - flat shield",
 "Thureopheromenoi Toxotai - flat shield": "Maures Infantry + Galathraikes + Regional Galathraikes + Ilergeta + 7 more - flat shield",
-"Vigiles + Western Auxilia - flat shield": "Komatai + Komatai Epilektoi + Antesignani + Vigiles + 1 more - flat shield"
+"Vigiles + Western Auxilia - flat shield": "Komatai + Komatai Epilektoi + Antesignani + Vigiles + 1 more - flat shield",
+"Balearic Light Infantry + Caetranann - helmet 2": "Balearic Light Infantry + Caetranann + Gestikapoinann - helmet",
+"Gestikapoinann - helmet 2": "Balearic Light Infantry + Caetranann + Gestikapoinann - helmet"
 }

@@ -3,6 +3,7 @@ A quiver loses the mod's arrows and gets four flat strips instead (rearm); they 
 import cv2,os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *;from comp import comps;from paint import shown,cut,tables;from shape import same
 import json,re,pickle
+from scipy.sparse import coo_matrix,csgraph
 R=json.load(open(os.environ['ACC_WORK']+'/ref.json'))
 LHAND=np.array([-.9635,-.0113,1.1806])
 MOD=[load(D+f) for f in FS]
@@ -53,7 +54,7 @@ def section(P,F,a,t):
     if len(q)<4: return None
     e=np.linalg.svd(q-q.mean(0),full_matrices=False)[2][0];e=e-a*(e@a);e/=np.linalg.norm(e);f=np.cross(a,e);x,y=q@e,q@f
     e,f=e*np.ptp(x)/2,f*np.ptp(y)/2;return a*t+e/np.linalg.norm(e)*(x.max()+x.min())/2+f/np.linalg.norm(f)*(y.max()+y.min())/2,e,f
-HIP=.86                                             # a quiver at the hip hangs with its mouth at least this high (m), as the round ones do (0.85 to 0.93)
+HIP=.86,.28                                         # a quiver at the hip hangs with its mouth and its bottom at least this high (m), as the round ones do (0.85 to 0.93, 0.27 to 0.37)
 def across(v,a):
     """The way out of the mouth: square to its rim, the longest straight side of the case's outline within 45 degrees of its upper end (a: roughly up the case)."""
     _,_,ax=np.linalg.svd(v-v.mean(0),full_matrices=False);q=(v-v.mean(0))@ax[:2].T;h=cv2.convexHull(q.astype(np.float32))[:,0].astype(float);up=ax[:2]@a;best=(0,a)
@@ -61,6 +62,14 @@ def across(v,a):
         e=r-p;l=np.linalg.norm(e);n=np.array([e[1],-e[0]])/max(l,1e-9);n=n*(np.sign(n@(p+r)) or 1)
         if n@up>.707*np.linalg.norm(up) and l>best[0]: best=(l,n@ax[:2])
     return best[1]
+def closed(P,F,a):
+    """The case with a bottom: every round of open edges in its lower half is filled from its middle."""
+    first=np.unique(P.round(3),axis=0,return_index=True,return_inverse=True);to=first[1][first[2].ravel()];E=to[F][:,[0,1,1,2,2,0]].reshape(-1,2);E=E[E[:,0]!=E[:,1]]
+    _,inv,n=np.unique(np.sort(E,1),axis=0,return_inverse=True,return_counts=True);E=E[n[inv.ravel()]==1];_,ring=csgraph.connected_components(coo_matrix((np.ones(len(E)),(E[:,0],E[:,1])),(len(P),)*2),directed=False);t=P@a;v=np.unique(F);half=(t[v].min()+t[v].max())/2
+    for r in np.unique(ring[E[:,0]]):
+        e=E[ring[E[:,0]]==r];m=P[np.unique(e)].mean(0)
+        if len(e)>2 and m@a<half: F=np.concatenate([F,np.stack([e[:,1],e[:,0],np.full(len(e),len(P))],1)]);P=np.concatenate([P,m[None]])
+    return P,F
 def rearm(P,F,uv):
     """The case is the quiver's largest piece, its line from the middle of its bottom to the middle of its mouth (the end that is up).
     Its own arrows are the other pieces that lie (four fifths of them) within one and a half times the case's width of that line, or above
@@ -74,7 +83,7 @@ def rearm(P,F,uv):
     off=lambda q,c:np.linalg.norm((q-c)-np.outer((q-c)@a,a),axis=1);r=np.median(off(v[t>hi-.15*L],mouth))      # the mouth's half width
     arrow=lambda q:np.mean(off(q,mouth)<1.5*r)>=.8 or np.mean((q-mouth)@a>-.1*L)>=.8 and np.ptp(q,0).max()<.75*L
     F=np.concatenate([c for c in cs if c is case or not arrow(P[np.unique(c)])])
-    a=across(v,a);cuts=[(x,section(P,case,a,x)) for x in np.linspace((v@a).max()-.01*L,(v@a).min()+.3*L,60)];cuts=[(x,c) for x,c in cuts if c];long=np.median([np.linalg.norm(c[1]) for _,c in cuts])
+    P,F=closed(P,F,a);uv=np.concatenate([uv,np.zeros((len(P)-len(uv),2))]);a=across(v,a);cuts=[(x,section(P,case,a,x)) for x in np.linspace((v@a).max()-.01*L,(v@a).min()+.3*L,60)];cuts=[(x,c) for x,c in cuts if c];long=np.median([np.linalg.norm(c[1]) for _,c in cuts])
     top,(m1,e1,f1)=next((x,c) for x,c in cuts if np.linalg.norm(c[1])>.85*long);m0,e0,f0=section(P,case,a,top-ARROW_IN*L);flat=np.linalg.norm(e1)>2.2*np.linalg.norm(f1)
     NP,NF,n=[P],[F],len(P)
     for k in range(ARROWS):
@@ -93,7 +102,7 @@ WORN=collections.defaultdict(list)
 def w(cat,coll,bone,i,j,q=None,mode='warp'):
     P,F,uv,o=get(i,j,q);units,pic=shown(i,uv,F)
     if not pic: return                                                            # no unit's paint shows it: the mod hides it everywhere
-    P,F,uv=cut(P,F,uv,pic)
+    P,F,uv=cut(P,F,uv,pic,lines=cat=='quiver')
     if len(F): WORN[cat].append(dict(coll=coll,bone=bone,i=i,P=P,F=F,uv=uv,mode=mode,units=units,tex=pic))
 a=None
 for i,j,q in [(2,5,[0,1,3]),(3,3,a),(4,3,a),(6,5,[1,2,3,4]),(7,4,a),(10,8,a),(11,5,a),(12,6,a),(13,5,a),(14,4,a),(16,7,a),(17,4,a),(18,4,[0]),(19,4,a),(20,6,a),(23,0,a),(24,4,[5]),(24,4,[6]),(26,4,a),(28,5,a),(29,5,a),(31,4,[1]),(31,4,[2,3]),(32,6,a),(33,5,a),(34,8,a),(36,5,[4]),(37,5,[5,3]),(40,5,a),(41,3,a),(42,3,[5]),(42,3,[7]),(43,5,a),(46,4,[0]),(47,3,[1,2]),(51,5,a),(52,4,a),(52,5,[0]),(53,5,[0]),(55,3,[1,2]),(56,5,a),(57,4,a),(58,3,a),(59,5,a),(61,0,a),(62,6,a),(62,7,a),(64,4,[0,1]),(67,0,a),(70,5,[0]),(76,6,a),(78,4,a),(79,5,a),(80,4,a),(81,4,a),(82,4,a),(84,4,a),(87,3,a),(88,4,a),(89,4,a),(94,1,a),(95,3,a),(100,6,a),(101,4,[2,3]),(103,5,a),(104,5,a),(108,7,a),(109,5,a),(110,3,a),(111,5,a),(113,6,a),(118,4,a),(119,4,a),(120,3,a),(122,3,a),(123,6,a),(124,4,a),(125,3,[1,2,3,4]),(126,6,a),(127,6,a),(129,4,a),(130,4,a),(131,6,[1]),(132,5,a),(135,6,a),(136,3,a),(138,4,a),(139,6,a),(141,5,a),(144,6,a),(145,4,a)]:
@@ -123,7 +132,8 @@ for cat,L in WORN.items():
         uv=t['uv'];second=None
         if cat=='quiver':
             Q,F,uv,second=rearm(Q,F,uv)
-            if t['bone']=='pelvis': Q[:,2]+=max(0,HIP-Q[np.unique(F[~second]),2].max())
+            z=Q[np.unique(F[~second]),2]
+            if t['bone']=='pelvis': Q[:,2]+=max(0,HIP[0]-z.max(),HIP[1]-z.min())
         add(cat,t['coll'],t['bone'],Q,F,uv,t['i'],t['src']);OUT[-1].update(mode=mode,units=t['units'],tex=t['tex'])
         if second is not None: OUT[-1]['second']=second
 if __name__=='__main__':

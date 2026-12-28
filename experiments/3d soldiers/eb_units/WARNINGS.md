@@ -19,3 +19,5 @@
 - `ACC_MODELS` needs a real TEXTURES folder, not a link: the paint step walks it without following links and then finds no units.
 - His Desktop Blender files have no body fabric: after rebuilding, run `blender/bake_fabric.py` on the result before exporting.
 - Do not let Blender recalculate the normals of the mod's helmets: it turns whole patches inside out (dark triangles); wind them with `wound` in `4_helmets.py`.
+- Judge helmets beside the mod's own painted heads, from the front, the side and behind: a cut that is wrong looks like a fitting fault.
+- A quiver, crest or cheek piece may be painted with a single line of the picture: `cut` drops such triangles unless `lines` is set.

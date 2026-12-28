@@ -90,14 +90,17 @@ def outline(q, soft=.45):
         g = Polygon(c[:, 0] / k - 8, holes).buffer(0)
         if g.area > 6: P.append(g.simplify(soft))
     return unary_union(P)
-def cut(P, F, uv, q, soft=.8):
-    """The piece with its see-through parts really cut away."""
+def cut(P, F, uv, q, soft=.8, lines=False):
+    """The piece with its see-through parts really cut away; lines: triangles painted with a single line of the picture (the backs of crests) stay, too."""
     g = outline(q, soft); P, uv = np.asarray(P, float), np.asarray(uv, float)
     if g is None: return P, np.asarray(F), uv
     H, W = picture(q).shape[:2]; NP, NU, NF = list(P), list(uv), []; G = prep(g)
     for t in np.asarray(F):
         u = uv[t]; o = np.floor(u.mean(0)); u = (u - o) * [W, H]; T = Polygon(u)
-        if T.area < 1e-6: continue
+        if T.area < (.05 if lines else 1e-6):                                                          # a triangle painted with one line of the picture
+            x, y = (u.mean(0) % [W, H]).astype(int)
+            if lines and picture(q)[min(y, H - 1), min(x, W - 1), 3] > 127: NF.append(t)
+            continue
         if G.covers(T): NF.append(t); continue
         x = T.intersection(g)
         if x.area > .998 * T.area: NF.append(t); continue

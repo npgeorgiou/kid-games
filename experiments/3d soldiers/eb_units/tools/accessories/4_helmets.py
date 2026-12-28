@@ -1,15 +1,15 @@
 """Step 4: helmets, cut off the mod's heads.
 
 1. The whole head of a model is taken (skin, hair, helmet in one mesh) and unrolled around its axis.
-2. The mesh that carries the face is cut along the helmet's lower edge (helmet_edges.py); helmets, crests and guards that are parts of their own stay whole, hair and torcs go.
+2. The mesh that carries the face is taken apart into its islands (triangles that share points): cheek cards, brims and flaps stay whole, hair goes, the rest is cut along the
+   helmet's lower edge (helmet_edges.py), let down to the guards and cheek pieces that hang below it and along the bowl's own flare, so nothing hangs loose.
 3. See-through paint is cut away (cheek pieces, plumes). Points in the same place are joined and doubled faces go, so the whole helmet can be shaded smooth.
 4. The pieces are told apart (decor): what covers the head is the helmet, what stands on it is 'second' (the faction's second colour).
-5. The helmet goes onto the user's head by one smooth stretch of the whole (fit: linear programming, the least change that keeps his skin inside), so its shape stays
-   the mod's and pieces that touch keep touching; then slits in it are closed (fill) and its loose guards are drawn up to the bowl (join).
+5. The helmet is moulded from the mod's head to the user's (mould): his head is as wide, but shorter, lower and boxy seen from above, where the mod's is round.
 """
 import collections, functools, json, os, sys, pickle; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bpy, mapbox_earcut, numpy as np, scipy.sparse as sp
-from scipy.optimize import linprog
+import bpy, cv2, mapbox_earcut, numpy as np, scipy.sparse as sp
+from scipy.optimize import nnls
 from scipy.spatial import cKDTree
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -18,7 +18,7 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from lib import *
 from comp import comps
-from paint import shown, cut, cross
+from paint import shown, seen, cut, cross
 import helmet_edges as HE
 BARE = [1,3,15,22,25,29,35,37,41,47,49,55,63,66,69,74,75,76,90,98,110,114,117,120,124,145,19,34,36,54,65,68,71,72,24,116,57,0]   # heads without helmet
 AXIS, TOP, BOTTOM, WIDE, HIGH = .01162, .92, .60, 360, 170                       # the unrolled picture that helmet_edges.py uses
@@ -68,36 +68,71 @@ def clip(P, F, uv, g):
                 e = cross(v[a[1]] - v[a[0]], v[a[2]] - v[a[0]])
                 if abs(e) > 1e-3: NF.append((a if e * side > 0 else a[::-1]) + n)
     return np.array(NP), np.array(NF), np.array(NU)
-_trees = []
-def bare(P, F, near=.008):
-    """Which triangles lie on the skin or hair of a bare head."""
-    if not _trees:
-        for b in BARE: p, f, _ = head(b); _trees.append(BVHTree.FromPolygons([Vector(x) for x in p], [tuple(map(int, t)) for t in f]))
-    N = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12; out = []
-    for f, n in zip(F, N):
-        S = [P[f].mean(0), *P[f]]
-        out.append(any(all((h := t.find_nearest(Vector(s)))[3] <= near and (k or abs(np.dot(h[1], n)) >= .8) for k, s in enumerate(S)) for t in _trees))
-    return np.array(out, bool)
+def islands(f):
+    """The pieces of a mesh as the mod's painter laid them out: triangles that share points (not only places), biggest first."""
+    n = f.max() + 1; g = sp.coo_matrix((np.ones(2 * len(f)), (np.r_[f[:, 0], f[:, 1]], np.r_[f[:, 1], f[:, 2]])), (n, n)); k = sp.csgraph.connected_components(g, directed=False)[1][f[:, 0]]
+    return sorted((f[k == x] for x in dict.fromkeys(k)), key=len, reverse=True)
+def flat(P, T):
+    """Triangles on the unrolled head, one array of corners each, whole across the back seam (x may pass 360)."""
+    p = P[T]; th = np.arctan2(p[..., 0], p[..., 1] - AXIS); th = np.where((np.ptp(th, axis=1) > np.pi)[:, None] & (th < 0), th + 2 * np.pi, th)
+    return np.stack([(th + np.pi) / (2 * np.pi) * WIDE, (TOP - p[..., 2]) / (TOP - BOTTOM) * HIGH], 2)
+def drawn(L, fine=4):
+    """These outlines as a picture of the unrolled head, all the way round."""
+    m = np.zeros((400 * fine, 1080 * fine), np.uint8)
+    for u in L: cv2.fillPoly(m, [np.round((np.asarray(u) + [360 + d, 100]) * fine).astype(np.int32) for d in (-360, 0, 360)], 1)
+    return m[:, 360 * fine:720 * fine] > 0
+JOIN = 18, 12                                                                     # how far below the traced edge a guard behind the ears, or a cheek piece before them, may begin and still be joined to the bowl (10 = 1.9 cm x 1.46)
+def lowered(g, hung, own):
+    """The helmet's area g, let down to what hangs below its edge: to the top of loose pieces (hung), and as far as the bowl's own flare goes (own)."""
+    fine = 4; G = drawn([np.array(x.exterior.coords) for x in getattr(g, 'geoms', [g])]); H, O = drawn(hung), drawn(own); add = []; rows = np.arange(len(G))
+    for x in range(G.shape[1]):
+        i = np.nonzero(G[:, x])[0]
+        if not len(i): continue
+        k = np.nonzero(~G[i[0]:, x])[0]; e = i[0] + (k[0] if len(k) else len(G) - i[0]); u = x / fine; far = JOIN[0 if abs(u - 180) > 85 else 1] * fine; to = e
+        h = np.nonzero(H[e:e + far, x])[0]; o = np.nonzero(O[:, x])[0]
+        if len(h) and h[0] and not H[max(0, e - 2):e, x].any(): to = e + h[0] + 2 * fine
+        if len(o) and o[-1] > e: to = max(to, o[-1])
+        if to > e: add.append(Polygon([(u, e / fine - 102), (u + 1.02 / fine, e / fine - 102), (u + 1.02 / fine, to / fine - 100), (u, to / fine - 100)]))
+    if not add: return g
+    a = unary_union(add).simplify(.3); return unary_union([g] + [affinity.translate(a, d, 0) for d in (-360, 0, 360)]).buffer(.05)
+def one_side(P, F):
+    """A card with a back to it: the island that lies wholly on the points of a bigger one goes, so the two do not flicker through each other."""
+    keep = []
+    for f in islands(F):
+        v = P[np.unique(f)]
+        if not any(len(f) <= len(g) and cKDTree(P[np.unique(g)]).query(v)[0].max() < .002 for g in keep): keep.append(f)
+    return np.concatenate(keep)
 def helmet(i):
     P0, F0, U0 = head(i); units, q = shown(i, U0, F0); PP, FF, UU, n = [], [], [], 0
     if not q: return None                                                         # no unit's paint shows it
     def take(P, F, U, card=False):
         nonlocal n
-        if card and len(F): P, F, U = cut(P, F, U, q)                              # cheek pieces, plumes: painted shapes on plain cards
+        if card and len(F): P, F, U = cut(P, one_side(P, F), U, q, lines=True)                 # cheek pieces, plumes: painted shapes on plain cards
         if len(F): PP.append(P); FF.append(F + n); UU.append(U); n += len(P)
+        return P, F
+    heads, loose = [], []
     for k, c in enumerate(parts(P0, F0)):
         v = P0[np.unique(c)]; big = len(c) >= 30 and np.ptp(v[:, 0]) > .09 and np.ptp(v[:, 1]) > .09
-        if k in HE.DROP.get(i, ()): continue
+        if k in HE.DROP.get(i, ()) or seen(U0, c, q) < .02: continue                 # hair, or a part this unit's paint hides
         if i in HE.PARTS:
             if not big or k in HE.PARTS[i]: take(P0, c, U0, not big) if v[:, 2].max() >= .68 else None
         elif k in HE.CLIP.get(i, ()) or big and ((v[:, 1] > .10) & (v[:, 2] < .70)).any():                    # the mesh with the face
-            if i in HE.GUARD:
-                t = P0[c].mean(1); g = (abs(np.arctan2(t[:, 0], t[:, 1] - AXIS)) > 2.) & (t[:, 2] < .76) & ~bare(P0, c); take(P0, c[g], U0); c = c[~g]
-            take(*clip(P0, c, U0, region(i)))
-        elif v[:, 2].max() >= .68: take(P0, c, U0, not big)
+            for x, f in enumerate(islands(c)):
+                if x in HE.HAIR.get(i, ()): continue
+                if x in HE.WHOLE.get(i, ()) or len(f) <= 3: loose.append(take(P0, f, U0, True))
+                else: heads.append(f)
+        elif v[:, 2].max() >= .68: loose.append(take(P0, c, U0, not big))
+    if heads:
+        f = np.concatenate(heads); N = np.cross(P0[f[:, 1]] - P0[f[:, 0]], P0[f[:, 2]] - P0[f[:, 0]]); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12; m = P0[f].mean(1); r = m - [0, AXIS, 0]
+        N *= np.sign((N[:, :2] * r[:, :2]).sum()); g = region(i); u = flat(P0, f); low = np.array([not g.contains(Polygon(x).centroid) for x in u]) & (abs(np.arctan2(r[:, 0], r[:, 1])) > 1.4) & (m[:, 2] < .77)
+        own = low & (N[:, 2] > FLARE) if i in HE.GUARD else low & False            # the bowl's own neck guard: what flares out below the traced edge
+        under = low & (N[:, 2] < -FLARE) if i in HE.GUARD else own
+        hung = [x for P, F in loose if len(F) for x in flat(P, F) if x[:, 1].mean() > (TOP - .80) / (TOP - BOTTOM) * HIGH]
+        take(P0, f[own], U0); take(*clip(P0, f[~own & ~under], U0, lowered(g, hung, list(u[own]))))
     P, F, U = map(np.concatenate, (PP, FF, UU)); keep = [c for c in parts(P.round(3), F) if len(c) > 6 or P[np.unique(c), 2].max() > .68]    # no crumbs at the neck
     F = np.concatenate(keep); v = np.unique(F); mp = np.full(len(P), -1); mp[v] = np.arange(len(v)); return P[v], mp[F], U[v], units, q
-HEAD, GAP = np.array([0, .057, 1.66]), .012                                       # the middle of his head; how far the helmet stands off his skin
+FLARE = .15                                                                       # how much a neck guard faces up (its underside down)
+HEAD, GAP = np.array([0, .057, 1.66]), .004                                       # the middle of his head; how far the helmet stands off his skin
 ref = lambda: json.load(open(os.environ['ACC_WORK'] + '/ref.json')); mesh = lambda R: (np.array(R['v']), np.array([(p[0], p[i], p[i + 1]) for p in R['polys'] for i in range(1, len(p) - 1)]))
 @functools.lru_cache(None)
 def skin():
@@ -118,6 +153,7 @@ def wound(P, F):
     for k, f in enumerate(F.tolist()):
         for a, b in ((0, 1), (1, 2), (2, 0)): at[min(f[a], f[b]), max(f[a], f[b])].append((k, f[a] < f[b]))
     for L in at.values():
+        if len(L) != 2: continue                                                     # where three sheets meet each is wound on its own (outward)
         for x, (i, a) in enumerate(L):
             for j, b in L[:x]: q = 1 if a != b else -1; I.append(i); J.append(j); W.append(1.001 - q * N[i] @ N[j]); same_way[i, j] = same_way[j, i] = q
     n = len(F); g = sp.coo_matrix((W, (I, J)), (n, n)).tocsr(); t = sp.csgraph.minimum_spanning_tree(g); t = t + t.T; turn = np.zeros(n)
@@ -129,6 +165,13 @@ def wound(P, F):
                 if not turn[j]: turn[j] = turn[i] * same_way[i, j]; mine.append(j)
         if turn[mine].sum() < 0: turn[mine] *= -1                                    # as most of the piece was
     return np.where(turn[:, None] < 0, F[:, ::-1], F)
+def outward(P, F):
+    """Every sheet (triangles joined two by two over their edges) wound so that its outer side is the one away from the head, the way the mod winds its triangles."""
+    E = np.sort(F[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), 1); _, inv, n = np.unique(E, axis=0, return_inverse=True, return_counts=True); inv = inv.ravel(); o = np.argsort(inv, kind='stable'); o = o[n[inv[o]] == 2] // 3
+    c = sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(o) // 2), (o[::2], o[1::2])), (len(F),) * 2), directed=False)[1]; m = P[F].mean(1) - HEAD; g = tree(P, F); m = m / np.linalg.norm(m, axis=1, keepdims=True); out = np.array([g.ray_cast(Vector(p + 1e-3 * d), Vector(d))[0] is None for p, d in zip(P[F].mean(1), m)])
+    o = (np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]) * m).sum(1) * (out + 1e-3)    # judged by the triangles with nothing further out
+    turned = np.bincount(c, o)[c] > 0; F = np.where(turned[:, None], F[:, ::-1], F); n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    return np.where(((n * m).sum(1) > .25)[:, None], F[:, ::-1], F)                 # no triangle that plainly looks out is left looking in
 def pieces(F):
     """The loose pieces: a piece number per triangle."""
     n = F.max() + 1; g = sp.coo_matrix((np.ones(2 * len(F)), (np.r_[F[:, 0], F[:, 1]], np.r_[F[:, 1], F[:, 2]])), (n, n)); return sp.csgraph.connected_components(g, directed=False)[1][F[:, 0]]
@@ -142,117 +185,53 @@ def decor(P, F):
         while (h := g.ray_cast(Vector(HEAD + u * at), Vector(u), d * .3 + .08 + d * .7 - at))[0] is not None: over[c[h[2]]] += 1; at += h[3] + 1e-4
     V = [P[np.unique(F[c == k])] for k in range(n)]; top = np.array([v[:, 2].max() for v in V]); wide = np.array([np.ptp(v[:, 0]) for v in V])
     return ((top > UPPER) & ~((wide >= WIDE_AS) & ((over >= max(over) / 5) | (top < CROWN))))[c]
-def moves(P):
-    """The stretches a helmet may make (points x moves x 3), all alike left and right, with their price and bounds: wider, forward, longer, up, higher;
-    then the bowl squarer and wider at the back or front; then the guards below the brow opening at the sides and back."""
-    x, y, z = (P - HEAD).T; Y, U = np.tanh(y / .2), np.tanh(np.maximum(z, 0) / .1) ** 2; low = np.clip(-z, 0, .2); side, back = np.tanh(x / .05), np.tanh(np.maximum(-y, 0) / .05); o = np.zeros_like(x)
-    M = [(1, -.03, .36, (x, o, o)), (1, -.04, .04, (o, o + 1, o)), (1, -.03, .4, (o, y, o)), (1, -.02, .03, (o, o, o + 1)), (1.5, -.03, .25, (o, o, z)),
-         (2, -.1, .5, (x * U, o, o)), (2, -.3, .3, (x * Y, o, o)), (2, -.3, .3, (x * Y * U, o, o)), (2, -.04, .04, (o, U, o)), (2, -.04, .04, (o, Y * U, o)),
-         (2, 0, .45, (side * low, o, o)), (2, 0, .45, (o, -back * low, o))]
-    return np.stack([np.stack(m[3], 1) for m in M], 1), *(np.array([m[k] for m in M]) for k in range(3))
-DEEP = .05                                                                        # a layer deeper in his head than this belongs to the other side of it or to a strap under the chin
+DEEP = .035                                                                       # a layer deeper in his head than this belongs to the other side of it or to a strap under the chin
 def layers(P, F):
     """Every skin sample under the helmet: the way out, how far the skin is, and where the helmet's outermost layer is hit (distance, triangle, point)."""
     _, r, U = skin(); g = tree(P, F)
     for u, d in zip(U[U[:, 2] > -.65], r[U[:, 2] > -.65]):                       # not the skin under the chin, where straps cross
         at, hit = max(0., d - DEEP), None
-        while (h := g.ray_cast(Vector(HEAD + u * at), Vector(u), .5 - at))[0] is not None: hit = (at + h[3], h[2], h[0]); at += h[3] + 1e-4
+        while (h := g.ray_cast(Vector(HEAD + u * at), Vector(u), .5 - at))[0] is not None:
+            at += h[3] + 1e-4
+            if abs(np.dot(h[1], u)) > .3 and not (u[2] < .15 and abs(h[1][2]) > .7): hit = (at, h[2], h[0])    # a plate seen edge-on, or the underside of a brim, covers nothing
         if hit: yield u, d, hit
-def fit(P0, G):
-    """All points P0 moved by the least of the moves that puts the shell G at least GAP off his skin; sequential linear programming, the best round kept."""
-    B, price, lo, hi = moves(P0); m = len(price); size = np.linalg.norm(B[np.unique(G)], axis=2).mean(0) * price; c, P, best = np.zeros(m), P0, (np.inf, P0)
-    for it in range(8):
-        A, b, short = [], [], 0
-        for u, d, (far, k, at) in layers(P, G):
-            t = G[k]; T = P[t]; n = np.cross(T[1] - T[0], T[2] - T[0]); n /= np.linalg.norm(n) + 1e-12; short += max(0, d + .004 - far)
-            if abs(n @ u) < .3: continue                                          # seen edge-on: says nothing about how far the helmet is
-            w = np.linalg.lstsq(np.vstack([T.T, np.ones(3)]), np.append(np.array(at), 1), rcond=None)[0]; a = np.einsum('i,ikc,c->k', w, B[t], n) / (n @ u); A.append(a); b.append(d + GAP - far + a @ c)
-        if short < best[0] - 1e-6: best = (short, P)
-        if it and short < 1e-6: break
-        A, K = np.array(A), len(b)
-        z = linprog(np.r_[size, size, np.full(K, .02)], A_ub=sp.hstack([-A, A, -sp.eye(K)]).tocsr(), b_ub=-np.array(b), bounds=[(0, v) for v in hi] + [(0, -v) for v in lo] + [(0, None)] * K, method='highs').x
-        c = c + (z[:m] - z[m:2 * m] - c) * .5 ** max(0, it - 3); P = P0 + np.einsum('ikc,k->ic', B, c)
-    return best[1]
-def push(P, F, G):
-    """The spots of the shell that still touch the skin move out; everything near them moves along, so no seam opens."""
-    D = (P - HEAD) / np.linalg.norm(P - HEAD, axis=1, keepdims=True); near = np.exp(-(np.arccos(np.clip(D @ D.T, -1, 1)) / .3) ** 2); rest, out = P, np.zeros(len(P))
-    for _ in range(12):
-        move = np.zeros(len(P))
-        for u, d, (far, k, _) in layers(P, G):
-            if d + .004 > far: move[G[k]] = np.maximum(move[G[k]], d + .006 - far)
-        if not move.any(): break
-        out = np.minimum(out + (near * move).max(1), .03); P = rest + D * out[:, None]
-    return P
-def edges(F):
-    """The open edges (used by one triangle), as directed pairs."""
-    E = F[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2); _, inv, n = np.unique(np.sort(E, 1), axis=0, return_inverse=True, return_counts=True); return E[n[inv.ravel()] == 1]
-SLIT = .03                                                                        # an opening narrower than this on average is a slit, not the opening for the face
-def fill(P, F):
-    """Closes slits: each round of open edges is filled by the triangles of least area (dynamic programming over the round), if that is a narrow strip.
-    Where the helmet has another layer in front or behind, the round is a fold of its rim and stays; so do the holes in front (eyes, mouth)."""
-    new = []; g0 = tree(P, F); nxt = collections.defaultdict(list)
-    for a, b in edges(F): nxt[int(b)].append(int(a))
-    while any(nxt.values()):
-        path = [next(a for a, L in nxt.items() if L)]
-        while nxt[path[-1]]:
-            b = nxt[path[-1]].pop()
-            if b in path:                                                          # a round is complete
-                k = path.index(b); R = path[k:]; path = path[:k + 1]; n = len(R)
-                if not 3 <= n <= 90: continue
-                Q = P[R]; area = lambda i, j, k: np.linalg.norm(np.cross(Q[j] - Q[i], Q[k] - Q[i])) / 2; W, S = np.zeros((n, n)), {}
-                for g in range(2, n):
-                    for i in range(n - g): W[i, i + g], S[i, i + g] = min((W[i, k] + W[k, i + g] + area(i, k, i + g), k) for k in range(i + 1, i + g))
-                mid = Q.mean(0)
-                todo, T = [(0, n - 1)], []
-                while todo:
-                    i, j = todo.pop()
-                    if j - i > 1: k = S[i, j]; T.append([R[i], R[k], R[j]]); todo += [(i, k), (k, j)]
-                T = np.array(T); m = P[T].mean(1); a = np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1); D = (m - HEAD) / np.linalg.norm(m - HEAD, axis=1, keepdims=True)
-                open_ = np.array([g0.ray_cast(Vector(p - u * .05), Vector(u), .1)[0] is None for p, u in zip(m, D)])
-                if 4 * W[0, n - 1] / np.linalg.norm(Q - np.roll(Q, 1, 0), axis=1).sum() > SLIT or mid[1] > HEAD[1] + .08 or a[open_].sum() < .7 * a.sum(): continue
-                new += T.tolist()
-            else: path.append(b)
-    return np.array(new, int).reshape(-1, 3)
-def inward(P, F):
-    """Per point: the way from it into the piece it belongs to (to the middle of its triangles)."""
-    m = P[F].mean(1); s = np.zeros_like(P); n = np.zeros(len(P))
-    for c in range(3): np.add.at(s, F[:, c], m); np.add.at(n, F[:, c], 1)
-    d = s / np.maximum(n, 1)[:, None] - P; return d / (np.linalg.norm(d, axis=1, keepdims=True) + 1e-9)
-def join(P, F, second):
-    """Every loose guard (cheek pieces, brims, neck guards) is drawn onto the bowl: the points of its edge that face the bowl
-    move onto the nearest point of the rest of the helmet, the piece beside them stretches along, its far end stays."""
-    c = pieces(F); size = [np.linalg.norm(np.cross(P[F[c == k, 1]] - P[F[c == k, 0]], P[F[c == k, 2]] - P[F[c == k, 0]]), axis=1).sum() if not second[c == k].any() else 0 for k in range(c.max() + 1)]
-    done = [int(np.argmax([s if P[F[c == k], 2].max() > UPPER else 0 for k, s in enumerate(size)]))]; P = P.copy(); left = {k for k, s in enumerate(size) if s} - set(done)
-    while left:                                                                    # nearest first, so a guard on a guard is joined to it
-        g = tree(P, F[np.isin(c, done)]); far = lambda k: min(g.find_nearest(Vector(p))[3] for p in P[np.unique(F[c == k])]); k = min(left, key=far); left.remove(k); done.append(k)
-        f = F[c == k]; v = np.unique(edges(f) if len(edges(f)) else f); body = inward(P, f)[v]; hits = [g.find_nearest(Vector(p)) for p in P[v]]; d = np.array([h[3] for h in hits]); way = np.array([np.array(h[0]) for h in hits]) - P[v]
-        rim = (d < max(REACH, d.min() + .01)) & (((way * body).sum(1) < .3 * d) | (d < .003))
-        if not rim.any() or d[rim].max() < .003: continue
-        to = np.array([np.array(h[0]) for h in hits])[rim] - P[v][rim]; to += to / (np.linalg.norm(to, axis=1, keepdims=True) + 1e-9) * .003
-        u = np.unique(f); D = np.linalg.norm(P[u][:, None] - P[v][rim][None], axis=2); w = np.exp(-(D / .03) ** 2) + 1e-9; t = np.exp(-(D.min(1) / .05) ** 2); P[u] += w @ to / w.sum(1, keepdims=True) * t[:, None]; P[v[rim]] = np.array([np.array(h[0]) for h in hits])[rim]
-    return P
-REACH = .045                                                                      # gaps up to this are closed (1.6 times as wide behind the head, where no face shows through)
-def zipped(P, F):
-    """Closes tears that run in from the rim: an open edge that has another open edge close by across the gap (not along the rim) meets it half way.
-    Only behind the middle of the head: the openings in front are for the face."""
-    P = P.copy()
-    for _ in range(5):
-        E = edges(F); v = np.unique(E)
-        if not len(v): break
-        g = sp.coo_matrix((np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1) + 1e-6, (E[:, 0], E[:, 1])), (len(P),) * 2); body = inward(P, F); along = sp.csgraph.dijkstra(g, directed=False, indices=v, limit=.3); move = {}
-        A, B = P[E[:, 0]], P[E[:, 1]]; L = ((B - A) ** 2).sum(1) + 1e-12
-        for row, i in zip(along, v):
-            t = np.clip(((P[i] - A) * (B - A)).sum(1) / L, 0, 1); q = A + (B - A) * t[:, None]; d = np.linalg.norm(q - P[i], axis=1); d[(np.minimum(row[E[:, 0]], row[E[:, 1]]) < np.maximum(.05, 3 * d)) | ((q - P[i]) @ body[i] > .3 * d) | (P[i, 1] > HEAD[1])] = np.inf
-            k = d.argmin()
-            if .0005 < d[k] < 1.6 * REACH: move[i] = (q[k] - P[i]) * .55
-        if not move: break
-        for i, m in move.items(): P[i] = P[i] + m
+ROUND, UP, FINE = .4, 1., .3                                                      # how far neighbouring spots move together: round the head, up and down it (shares of the radius), and in the fine correction
+def near(A, B):
+    """How much two ways out from the middle of the head move together: his head is boxy seen from above where the mod's is round, so a corner swells from rim to crown and little to the sides."""
+    d = lambda a, b: ((a[:, None] - b[None]) ** 2).sum(2); return np.exp(-d(A[:, :2], B[:, :2]) / ROUND ** 2 - d(A[:, 2:], B[:, 2:]) / UP ** 2) + .15 * np.exp(-d(A, B) / FINE ** 2)
+def split(P, F, second, longest=.075):
+    """Long triangles are halved at their longest side until none is longer, both sides of an edge alike, so that the bowl can follow his head."""
+    P, F, second = list(P), [tuple(f) for f in F], list(second); mid = {}
+    while True:
+        new, sec, again = [], [], False
+        for f, s in zip(F, second):
+            k = max(range(3), key=lambda k: (round(np.linalg.norm(P[f[k]] - P[f[k - 2]]), 6), min(f[k], f[k - 2]), max(f[k], f[k - 2]))); a, b, c = f[k], f[k - 2], f[k - 1]
+            if s or np.linalg.norm(P[a] - P[b]) <= longest and not any((min(x, y), max(x, y)) in mid for x, y in ((a, b), (b, c), (c, a))): new.append(f); sec.append(s); continue
+            if np.linalg.norm(P[a] - P[b]) <= longest: a, b, c = next((x, y, z) for x, y, z in ((a, b, c), (b, c, a), (c, a, b)) if (min(x, y), max(x, y)) in mid)
+            e = (min(a, b), max(a, b))
+            if e not in mid: mid[e] = len(P); P.append((P[a] + P[b]) / 2)
+            m = mid[e]; new += [(a, m, c), (m, b, c)]; sec += [s, s]; again = True
+        F, second = new, sec
+        if not again: return np.array(P), np.array(F), np.array(second, bool)
+WIDER, SHORTER, LOWER = 1.02, .88, .96                                            # his head against the mod's bare heads (BARE, at MOD_HEAD's size): as wide, this much shorter from brow to back, this much lower in the crown
+def mould(P, G):
+    """The helmet moulded from the mod's head to his:
+    1. the whole is made as wide, as short and as low as his head is against the mod's; from the brow down to the jaw the shortening fades out, for his jaw is as long. Round stays round;
+    2. where his skin would still show through the shell G, points move straight out from the middle of the head by the least smooth swell that covers it by GAP (least squares under these conditions)."""
+    x, y, z = (P - HEAD).T; t = np.clip((z + .1) / .1, 0, 1); t = t * t * (3 - 2 * t); P = HEAD + np.stack([x * WIDER, y * (1 - (1 - SHORTER) * t), np.where(z > 0, z * LOWER, z)], 1)
+    r = np.linalg.norm(P - HEAD, axis=1, keepdims=True); D = (P - HEAD) / r; M = np.array([-1, 1, 1])
+    for _ in range(6):
+        L = [(u, need + GAP - far, k, at) for u, need, (far, k, at) in layers(P, G) if far < need + GAP - 1e-4]
+        if not L: break
+        L.sort(key=lambda x: -x[1]); rows, b = [], []
+        for u, short, k, at in L[:400]:
+            t = G[k]; q = np.linalg.lstsq(np.vstack([P[t].T, np.ones(3)]), np.append(np.array(at), 1), rcond=None)[0]; row = np.zeros(len(P)); row[t] = np.clip(q, 0, 1); rows.append(row); b.append(short)
+        A = sp.csr_matrix(np.array(rows)); K = near(D, D) + near(D, D * M); S = A @ (A @ K).T; S = (S + S.T) / 2 + 1e-4 * np.eye(len(b)); C = np.linalg.cholesky(S)
+        P = P + D * (K @ (A.T @ nnls(C.T, np.linalg.solve(C, np.array(b)), maxiter=20000)[0]))[:, None]
     return P
 def on_head(P, F):
     """The finished helmet: points, triangles, and which of them take the second colour."""
-    P, F, _ = clean(MOD_HEAD(P), F); second = decor(P, F); G = F[~second]; P = push(fit(P, G), F, G); P = zipped(join(P, F, second), G)
-    new = fill(P, G); P = push(P, F, np.concatenate([G, new])); F = np.concatenate([F, new]); second = np.r_[second, np.zeros(len(new), bool)]
-    P, F, k = clean(P, F, .0005); return P, F, second[k]
+    P, F, _ = clean(MOD_HEAD(P), F); F = outward(P, F); second = decor(P, F); P, F, second = split(P, F, second); return mould(P, F[~second]), F, second
 if __name__ == '__main__':
     from shape import same
     O = []; mine = sorted(set(HE.EDGE) | set(HE.PARTS))
@@ -261,7 +240,7 @@ if __name__ == '__main__':
         if h is None: continue
         P, F, U, units, q = h
         o = dict(cat='helmet', coll='helmets', bone='bone_head', P=P, F=F, uv=U, src=[i], units=units, tex=q)
-        twin = next((x for x in O if same(x, o)), None)
+        twin = next((x for x in O if same(x, o) and (x['src'][0], i) not in HE.APART), None)
         if twin: twin['units'] += [u for u in units if u not in twin['units']]; twin['src'].append(i)
         else: O.append(o)
     for i in set(range(len(FS))) - set(mine) - set(BARE):                              # the same head on another model: only its units are new
