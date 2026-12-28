@@ -1,0 +1,527 @@
+{
+"0": [
+"Agema Orditon",
+38,
+"textures/ebdacian_infantry_agema_orditon_halie_dacia.tga.dds"
+],
+"1": [
+"Agrianikoi Pelekephoroi + Asturian Axemen",
+77,
+"textures/ebhellenistic_infantry_agrianai_assault_skeletor_macedon.tga.dds"
+],
+"2": [
+"Aichmetai Leukanoi (Lucanian Light Infantry)",
+139,
+"textures/ebitalic_infantry_lucanian_spearmen_sor_greek.tga.dds"
+],
+"3": [
+"Akontistai",
+78,
+"textures/ebhellenistic_infantry_akontistai_spw_greek.tga.dds"
+],
+"4": [
+"Ambakaro",
+104,
+"textures/ebiberian_infantry_ambakaro_aymar_slave.tga.dds"
+],
+"5": [
+"Anatolian Hillmen",
+48,
+"textures/ebeastern_infantry_anatolian_axemen_antiochus_carthage.TGA.dds"
+],
+"6": [
+"Antesignani + Cohortes Praetoriana",
+129,
+"textures/ebroman_infantry_ante_signani_prom_seleucid.tga.dds"
+],
+"7": [
+"Babylonian Heavy Infantry + Nakhararakan Tiknapah",
+62,
+"textures/ebeastern_infantry_babylonian_spw_merc.tga.dds"
+],
+"8": [
+"Baktrioi Agema + Indogreek Nobles Hoplites + Agema Hellenikon",
+80,
+"textures/ebhellenistic_infantry_baktrian_agema_spw_brutii.tga.dds"
+],
+"9": [
+"Balearic Light Infantry + Caetranann + Gestikapoinann",
+105,
+"textures/ebiberian_infantry_balearic_light_aymar_egypt.tga.dds"
+],
+"10": [
+"Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia + Iphikratous Hoplitai + 2 more",
+81,
+"textures/ebhellenistic_infantry_basilikon_agema_spw_numidia.tga.dds"
+],
+"11": [
+"Bataroas + Golberi Curoas",
+17,
+"textures/ebceltic_infantry_bataroas_psycho_gauls.tga.dds"
+],
+"12": [
+"Boii Swordsmen",
+18,
+"textures/ebceltic_infantry_boii_stefan25_britons.TGA.dds"
+],
+"13": [
+"Carnute Cingetos + Neitos + Celtic General + Calawre + 1 more",
+20,
+"textures/ebceltic_infantry_calawre_spw_britons.tga.dds"
+],
+"14": [
+"Carthaginian and Lusitanian Officer",
+118,
+"textures/ebofficer_carthaginian_officer_aymar.TGA.dds"
+],
+"15": [
+"Celtiberian Skirmishers + Lusitanian Skirmishers",
+107,
+"textures/ebiberian_infantry_iberian_celtiberian_skirmishers_aymar_regional.tga.dds"
+],
+"16": [
+"Celtic General",
+149,
+"textures/ebofficer_celtic_general_psycho_britons.tga.dds"
+],
+"17": [
+"Celtic Lesser General",
+150,
+"textures/ebofficer_celtic_lesser_general_psycho_britons.tga.dds"
+],
+"18": [
+"Celtic Officer + Sweboz General",
+119,
+"textures/ebofficer_celtic_officer_psycho_britons.tga.dds"
+],
+"19": [
+"Cohortes Evocata + Cohortes Imperatoria",
+131,
+"textures/ebroman_infantry_cohors_evocata_xprime.tga.dds"
+],
+"20": [
+"Cohortes Reformata + First Cohort + Vigiles + Western Auxilia",
+133,
+"textures/ebroman_infantry_cohors_reformata_prom_seleucid.tga.dds"
+],
+"21": [
+"Deaisbard",
+7,
+"textures/ebgoidilic_infantry_deaisbard_shogo&aymar_britons.tga.dds"
+],
+"22": [
+"Dorkei Hatkafa Ibeerim",
+10,
+"textures/ebcarthage_infantry_iberian_assault_adherbal_egypt.tga.dds"
+],
+"23": [
+"Dorkim Aloopim + Mercenary Dunaminaca + Dunaminaca",
+108,
+"textures/ebcarthage_infantry_elite_african_aymar.TGA.dds"
+],
+"24": [
+"Dorkim Kdosim",
+14,
+"textures/ebcarthage_infantry_sacredband_phalanx_prom_egypt.tga.dds"
+],
+"25": [
+"Drapanai + Druhtiz Bastarnisku",
+39,
+"textures/ebdacian_infantry_drapanai_samnite&aymar_dacia.tga.dds"
+],
+"26": [
+"Drwdae + Cordinau Orca",
+23,
+"textures/ebceltic_infantry_cordinau_orca_stefan25_dacia.TGA.dds"
+],
+"27": [
+"Early Roman Centurion",
+126,
+"textures/ebofficer_roman_early_centurion_prom_seleucid.tga.dds"
+],
+"28": [
+"Early Roman Standard Bearer",
+127,
+"textures/ebofficer_roman_early_standard_prom_seleucid.tga.dds"
+],
+"29": [
+"Eastern Steppe Lesser General",
+151,
+"textures/ebofficer_eastern_lesser_general_stefan25_armenia.TGA.dds"
+],
+"30": [
+"Ekdromoi Hoplitai + Red Sea Hoplites",
+84,
+"textures/ebhellenistic_infantry_ekdromoi_hoplitai_spw_greek.tga.dds"
+],
+"31": [
+"Epilektoi Hoplitai + Greek General's Bodyguard",
+100,
+"textures/ebhellenistic_epilektoi_hoplitai_SOR_greek.TGA.dds"
+],
+"32": [
+"Eransahr Arshtbara",
+50,
+"textures/ebarabian_infantry_northern_levy_spw_saba.tga.dds"
+],
+"33": [
+"Gaemile Liguriae",
+26,
+"textures/ebceltic_infantry_gaemile_liguriae_stefan25_regional.TGA.dds"
+],
+"34": [
+"Gaesatae + Galatikoi Tindanotae",
+28,
+"textures/ebceltic_infantry_gaesatae_psycho_gauls.tga.dds"
+],
+"35": [
+"Galathraikes + Regional Galathraikes + Ilergeta",
+40,
+"textures/ebdacian_infantry_galathraikes_aymar_carthage.TGA.dds"
+],
+"36": [
+"Getai General",
+152,
+"textures/ebofficer_getai_general_xprime_dacia.tga.dds"
+],
+"37": [
+"Getai Lesser General",
+153,
+"textures/ebofficer_getai_lesser_general_xprime_dacia.tga.dds"
+],
+"38": [
+"Getikoi Stratiotai + Thorakitai Stratiotai",
+44,
+"textures/ebdacian_infantry_getikoi_stratiotai_spw_merc.tga.dds"
+],
+"39": [
+"Greek General",
+154,
+"textures/ebofficer_greek_general_spw_greek.tga.dds"
+],
+"40": [
+"Hallatamti Thanvare (Elamite Archers) + Caucasian Archers",
+146,
+"textures/ebsteppe_infantry_hallatamti_thanvare_agart_regional.tga.dds"
+],
+"41": [
+"Hastati + Bruttian Infantry",
+134,
+"textures/ebitalic_infantry_bruttian_blank.tga.dds"
+],
+"42": [
+"Hastati + Principes",
+137,
+"textures/ebroman_infantry_late_hastatii_prom_seleucid.tga.dds"
+],
+"43": [
+"Hastati Samnitici (Allied Samnite Medium Spearmen) + Hastati Samnitici (Samnite Medium Spearmen)",
+142,
+"textures/ebitalic_infantry_samnite_spearmen_prom_merc.tga.dds"
+],
+"44": [
+"Hellenic Carthaginian General",
+155,
+"textures/ebofficer_carthage_general_stefan25.TGA.dds"
+],
+"45": [
+"Hellenic Lesser General",
+156,
+"textures/ebofficer_hellenic_lesser_general_sor_brutii.tga.dds"
+],
+"46": [
+"Hellenic Officer",
+122,
+"textures/ebofficer_hellenic_officer_sor_brutii.tga.dds"
+],
+"47": [
+"Hellenic Standard Bearer",
+123,
+"textures/ebofficer_hellenic_standard_bearer_sor_brutii.tga.dds"
+],
+"48": [
+"Herunautoz + Cheruscii Swordsmen + Pictones Neitos",
+70,
+"textures/ebgermanic_infantry_cheruscii_swordsmen_blank_germans.TGA.dds"
+],
+"49": [
+"Hoplitai + Misthophoroi Hoplitai + Hoplitai Hellenikoi",
+85,
+"textures/ebhellenistic_infantry_hoplitai_sor_greek.tga.dds"
+],
+"50": [
+"Hypaspistai + Massiliotes Hoplitai (Massilian Medium Hoplites)",
+89,
+"textures/ebhellenistic_infantry_hypaspistai_agart_julii.tga.dds"
+],
+"51": [
+"Iberi Caetrati + Loricati Caetrati + Iberi Scutari + Mercenary Scutari",
+106,
+"textures/ebiberian_infantry_caetratii_aymar_egypt.tga.dds"
+],
+"52": [
+"Iberi Milites",
+112,
+"textures/ebiberian_infantry_milites_aymar_egypt.tga.dds"
+],
+"53": [
+"Illyrian Pirates + Illyrian Thureophoroi",
+102,
+"textures/ebhellenistic_infantry_illryan_pirate_SOR.TGA.dds"
+],
+"54": [
+"Iudaioi Taxeis + Peltastai Indohellenikoi",
+87,
+"textures/ebhellenistic_infantry_indogreek_peltastai_blank_parthia.tga.dds"
+],
+"55": [
+"Kardaka",
+53,
+"textures/ebeastern_infantry_kardaka_stefan25_carthage.TGA.dds"
+],
+"56": [
+"Katpatuka Zanteush + Tabargane Eranshar",
+60,
+"textures/ebeastern_infantry_katpatuka_zanteush_stefan25_merc.TGA.dds"
+],
+"57": [
+"Kleruchoi Agema + Aanatim Aloopim + Chaonion Agema + Argyraspidai + 6 more",
+82,
+"textures/ebcarthage_infantry_elite_african_pikemen_adherbal_egypt.tga.dds"
+],
+"58": [
+"Kluddargos + Lugian Swordsmen",
+31,
+"textures/ebceltic_infantry_kluddargos_stefan25_britons.TGA.dds"
+],
+"59": [
+"Komatai + Komatai Epilektoi",
+42,
+"textures/ebdacian_infantry_komatai_epilektoi_xprime_dacia.TGA.dds"
+],
+"60": [
+"Levantine Saggitarius Auxilia",
+130,
+"textures/ebroman_infantry_auxilia_archers_prom_seleucid.tga.dds"
+],
+"61": [
+"Loricati Scutari",
+111,
+"textures/ebiberian_infantry_loricati_scutarii_aymar_egypt.tga.dds"
+],
+"62": [
+"Lusitanian General",
+157,
+"textures/ebofficer_lusitanian_general_aymar.TGA.dds"
+],
+"63": [
+"Lusitanian Lesser General",
+158,
+"textures/ebofficer_lusitanian_lesser_general_aymar.TGA.dds"
+],
+"64": [
+"Machimoi + Ethiopian Swordsmen",
+2,
+"textures/ebafrican_infantry_ethiopian_swordsmen_stefan25_merc.tga.dds"
+],
+"65": [
+"Mardig Sooseramartik + Kartvelebi Dashna-Mebrdzolebi + Parthohellenikoi Thureophoroi + Pontic Thorakitai",
+56,
+"textures/ebeastern_infantry_georgian_swordsmen_spw_merc.tga.dds"
+],
+"66": [
+"Mesoorianim Leebim + Mercenary Scortamareva + Thorakitai + Scortamareva",
+12,
+"textures/ebcarthage_infantry_libyan_spearmen_late_spw_egypt.tga.dds"
+],
+"67": [
+"Milnaht",
+32,
+"textures/ebceltic_infantry_milnaht_psycho_britons.tga.dds"
+],
+"68": [
+"Misteret Izrahim Tsorim + Hoplitai Haploi",
+96,
+"textures/ebcarthage_infantry_citizen_militia_spw_egypt.tga.dds"
+],
+"69": [
+"Mistophoroi Keltohellenikoi Hoplitai + Keltohellenikoi Hoplitai + Aanatim Leebim + Thureophoroi + 1 more",
+30,
+"textures/ebceltic_infantry_keltohellenikoi_stefan25_britons.TGA.dds"
+],
+"70": [
+"Mori Gaesum",
+33,
+"textures/ebceltic_infantry_mori_gaesum_blank_gauls.tga.dds"
+],
+"71": [
+"Nizag Gund + Hai Nizagamartik",
+57,
+"textures/ebeastern_infantry_hai_nizagamartik_aymar_scipii.tga.dds"
+],
+"72": [
+"Numidian Archers + Mercenary Numidian Archers",
+4,
+"textures/ebafrican_infantry_numidian_archer_stefan_egypt.TGA.dds"
+],
+"73": [
+"Nuraghi",
+115,
+"textures/ebitalic_infantry_nuraghi_halie_regional.tga.dds"
+],
+"74": [
+"Pantodapoi Phalangitai + Machimoi Phalangitai + Phalangitai Deuteroi",
+91,
+"textures/ebhellenistic_infantry_machimoi_phalangitai_spw_numidia.tga.dds"
+],
+"75": [
+"Pedites Extraordinarii + Samnitici Milites (Samnite Heavy Infantry)",
+141,
+"textures/ebitalic_infantry_samnite_heavy_prom_merc.tga.dds"
+],
+"76": [
+"Peltastai + Misthophoroi Peltastai",
+92,
+"textures/ebhellenistic_infantry_peltastai_forgus_brutii.tga.dds"
+],
+"77": [
+"Pheraspidai",
+94,
+"textures/ebhellenistic_infantry_pheraspidai_agart_brutii.tga.dds"
+],
+"78": [
+"Picked Libyphoenician",
+13,
+"textures/ebcarthage_infantry_picked_liby_phoenician_halie_egypt.tga.dds"
+],
+"79": [
+"Pontos Hayasdan General",
+159,
+"textures/ebofficer_hayasdan_general_xprime.TGA.dds"
+],
+"80": [
+"Principes",
+135,
+"textures/ebroman_infantry_early_principes_prom_seleucid.tga.dds"
+],
+"81": [
+"Rebel General",
+160,
+"textures/ebofficer_rebel_general_rob.TGA.dds"
+],
+"82": [
+"Roman Centurion",
+125,
+"textures/ebofficer_roman_centurion_xprime_seleucid.tga.dds"
+],
+"83": [
+"Roman General + Roman Lesser General",
+161,
+"textures/ebofficer_roman_general_prom_seleucid.tga.dds"
+],
+"84": [
+"Roman Standard Bearer",
+128,
+"textures/ebofficer_roman_standard_prom_seleucid.tga.dds"
+],
+"85": [
+"Rorarii",
+140,
+"textures/ebroman_infantry_rorarii_prom_seleucid.tga.dds"
+],
+"86": [
+"Solduros + Arjos + Rycalawre + Galatikoi Kuarothoroi",
+16,
+"textures/ebceltic_infantry_arjos_reconspy_merc.tga.dds"
+],
+"87": [
+"Spartiates Hoplitai",
+95,
+"textures/ebhellenistic_infantry_spartan_hoplite_spw_greek.tga.dds"
+],
+"88": [
+"Speutagardaz",
+67,
+"textures/ebgermanic_infantry_gaisaharjoz_forgus_stefan25_germans.tga.dds"
+],
+"89": [
+"Syracuse Hoplite + Dorkim Leebi-Ponnim Mesoorianim + Dorkim Leebi-Ponnim Mookdamim",
+11,
+"textures/ebcarthage_infantry_liby_phoencian_late_spw_egypt.tga.dds"
+],
+"90": [
+"Syrian Archers",
+59,
+"textures/ebeastern_infantry_syrian_archers_spw_julii.tga.dds"
+],
+"91": [
+"Taxeis Triballoi",
+43,
+"textures/ebdacian_infantry_taxeis_tribalii_agart_dacia.tga.dds"
+],
+"92": [
+"Teskatos + Teceitos",
+21,
+"textures/ebceltic_infantry_teceitos_stefan25_britons.TGA.dds"
+],
+"93": [
+"Thanvare Payahdag",
+61,
+"textures/ebeastern_infantry_thanvare_archers_blank_merc.tga.dds"
+],
+"94": [
+"Thegnoz Drugule + Herthaganautoz + Germanic General",
+64,
+"textures/ebgermanic_infantry_ferulharjoz_stefan25_germans.TGA.dds"
+],
+"95": [
+"Thorakitai Argyraspidai + Uachtarach DuboGaiscaocha + Dosidataskeli",
+79,
+"textures/ebgoidilic_infantry_uachtarach_aymar_merc.tga.dds"
+],
+"96": [
+"Thraikioi Rhomphaiaphoroi",
+46,
+"textures/ebdacian_rhompharoi_thorakitai_stefan25_regional.TGA.dds"
+],
+"97": [
+"Thrakioi Peltastai",
+45,
+"textures/ebdacian_infantry_thrakioi_peltastai_skeletor_dacia.tga.dds"
+],
+"98": [
+"Thureopheromenoi Toxotai",
+101,
+"textures/ebhellenistic_infantry_bosphoran_thureophoronte_stefan25_armenia.TGA.dds"
+],
+"99": [
+"Toxotai Kretikoi",
+83,
+"textures/ebhellenistic_infantry_cretan_archer_spw_regional.tga.dds"
+],
+"100": [
+"Triarii",
+136,
+"textures/ebroman_infantry_early_triarii_prom_seleucid.tga.dds"
+],
+"101": [
+"Triarii",
+138,
+"textures/ebroman_infantry_late_triarii_prom_seleucid.tga.dds"
+],
+"102": [
+"Uazali + Mercenary Uazali",
+99,
+"textures/ebhellenistic_infantry_uazali_stefan25_carthage.TGA.dds"
+],
+"103": [
+"Velites",
+143,
+"textures/ebroman_infantry_velites_prom_seleucid.tga.dds"
+],
+"104": [
+"Wargoz",
+73,
+"textures/ebgermanic_infantry_wargoz_blank_merc.TGA.dds"
+]
+}
