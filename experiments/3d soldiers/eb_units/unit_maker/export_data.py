@@ -153,7 +153,7 @@ def shield(o, ob):
 LEAN = np.tan(np.radians(22))     # how far a shield at the soldier's side leans, its bottom back (his Caturiges shield while walking: 19 degrees; the photo of the marching Celts)
 LIFTED = ("swordsman", "spearman", "axeman", "javelinman")
 LIFT = .53 * max(data["body"]["points"][2::3]) - bones[1].matrix_local[2][3]
-GROUND, CLOSE = .1, .01           # a shield's lower end above the ground; the fist's skin behind its inner side (m)
+GROUND, CLOSE = .1, .008          # a shield's lower end above the ground; the fist's skin behind its outer side (m)
 STRAPPED = ("pikeman", "two_hander", "archer")     # their left hand holds the weapon: every shield is on the forearm
 
 
@@ -226,10 +226,10 @@ def hang(o):
     """Adds o["hang"]: per type, how high the shield sits on the arm and, on the march and in the fight, how far out from it its inner side is.
     1. Lift: the soldier types that fight with a shield carry it that much higher than the mod does (this body's legs are short: 0.530 x body height, where a human's hips are
        (Drillis and Contini), less its own hips), at most with its top at the neck, at least GROUND above the ground.
-    2. Out: as near as the fist allows: its skin just behind the inner side in 19 of 20 moments."""
+    2. Out: as near as can be: the fist may be inside the board, but its skin stays just behind the outer side at every moment."""
     P, F = np.array(o["points"]).reshape(-1, 3), np.array(o["faces"]).reshape(-1, 3)
-    inner = P[np.unique(F[o["inner"]])]
-    surface, half = LinearNDInterpolator(inner[:, :2], inner[:, 2]), o["high"] / 2
+    outer = P[np.unique(F[[k for k in range(len(F)) if o["face"][6 * k] is not None]])]
+    surface, half = LinearNDInterpolator(outer[:, :2], outer[:, 2]), o["high"] / 2
     o["hang"] = {}
     for t in types:
         strap = "arm" if t in STRAPPED else o["strap"]
@@ -238,9 +238,9 @@ def hang(o):
         out = []
         for way in ("march", "fight"):
             X = fists[t, strap, way]
-            over = X[:, :, 2] - surface(X[:, :, 0], X[:, :, 1] - lift)                 # how far the skin would stand out of the inner side
+            over = X[:, :, 2] - surface(X[:, :, 0], X[:, :, 1] - lift)                 # how far the skin would stand out of the outer side
             over = np.where(np.isnan(over), -1, over).max(1)
-            out.append(max(CLOSE, float(np.percentile(over, 95)) + CLOSE))
+            out.append(max(-float(outer[:, 2].max()), float(over.max()) + CLOSE))   # never past the arm itself
         o["hang"][t] = [round(x, 3) for x in (lift, *out)]
 
 

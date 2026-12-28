@@ -12,7 +12,7 @@ from shapely import affinity
 from shapely.geometry import LineString, MultiPoint, Point, Polygon
 from shapely.ops import unary_union
 from comp import comps
-THICK, ROUND, STEP = 1.5 * 2 * .0173, 1.06, 5                                                  # board thickness (m): one and a half of the soldier's eyes (bake_fabric.py, his number); longer than wide by less than this is a round shield; degrees between the rim's samples
+THICK, ROUND, STEP = 1.5 * 2 * .0173 - .01, 1.06, 5                                                  # board thickness (m): one and a half of the soldier's eyes (bake_fabric.py) less 1 cm, his numbers; longer than wide by less than this is a round shield; degrees between the rim's samples
 RINGS = [(1, .5), (1, .85, .5), (1, .85, .6, .3), (1, .92, .8, .6, .4, .2)]          # shares of the outline that get a ring of points: the first set that follows the surface within CLOSE
 CLOSE = .008
 parts = lambda F, P: [np.array(c) for c in comps(type('o', (), dict(p=[tuple(x) for x in P], f=[tuple(x) for x in F])))]
