@@ -10,7 +10,7 @@ const PICTURES = {   // unit -> icon of the game icon pack; tiles, stats and her
   warden: 'snowflake', chill: 'temperature-down', glacier: 'mountain', sprout: 'bamboo-shoots', gardener: 'shovel', root: 'branch', recruiter: 'bullhorn', phalanx: 'spear', banner: 'flag',
   sticker: 'medical-kit', leech: 'heart-break', poisoner: 'potion-02', ghoul: 'ghost', bloat: 'bomb', maggot: 'bug', saboteur: 'dagger', hoarder: 'ingot', smuggler: 'backpack',
   swarm: 'user-group', wrecker: 'pickaxe', stoneskin: 'stone', spoiler: 'trash', vulture: 'bone', brood: 'jellyfish', herald: 'horn', thorn: 'cactus', brute: 'mace', hexer: 'crystal-ball',
-  devourer: 'wolf', spite: 'fire', broodling: 'rabbit', apple: 'apple',
+  devourer: 'wolf', spite: 'fire', broodling: 'rabbit',
 };
 const find = (dir, name) => { for (const e of fs.readdirSync(dir, {withFileTypes: true})) { const p = path.join(dir, e.name); if (e.isDirectory()) { const r = find(p, name); if (r) return r; } else if (e.name === name + '.svg') return p; } };
 const svg = Object.fromEntries(Object.entries(PICTURES).map(([k, n]) => [k, fs.readFileSync(find(ICONS, n), 'utf8').trim().replace(/ width="24" height="24"/, '')]));

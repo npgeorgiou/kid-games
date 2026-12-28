@@ -8,6 +8,7 @@
   button { font: inherit; color: inherit; background: #3a3f4b; border: 0; border-radius: 9px; padding: 6px 12px; cursor: pointer; }
   button:focus { outline: none; } button:hover { background: #4a505e; }
   button.on { background: #c98a1a; color: #111; }
+  #replay { background: #1f7d56; margin-left: auto; font-weight: 700; padding: 6px 28px; } #replay:hover { background: #2a9a6b; }
   svg { display: block; }
   #top { padding: 8px 16px; display: flex; flex-direction: column; gap: 8px; }
   .bar { display: flex; gap: 8px; align-items: center; }
@@ -27,7 +28,8 @@
   .pips { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: 94%; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px 8px; border-radius: 999px; background: #000000a0; }
   .pips.top { top: 6%; } .pips.bottom { bottom: 6%; } .pips.bottom2 { bottom: calc(6% + var(--pip) + 14px); }
   [data-kind=hero] .pips.slots { --pip: min(var(--tile) / 8, calc((var(--tile) * .92 - 34px) / var(--n))); max-width: none; flex-wrap: nowrap; }   /* the hero's fists and armor: a row of --n fits the tile */
-  .pips .bonus { color: #ffd23f; } .pips .weak { opacity: .4; }   /* fists of his hit that he does not have himself: gold; his own that a Chill takes off his hit: faint */
+  .pips .extra { color: #d08cff; }   /* fists from where one stands or who stands beside: violet (Legion, Phalanx, Banner) */
+  .pips .bonus { color: #ffd23f; } .pips .weak { opacity: .4; }   /* fists held past the limit, or grown: gold; his own that a Chill takes off his hit: faint */
   .gives [data-pip=fist] { color: #5fd16a; }   /* a tile that gives fists: green; one that takes them: red */
   .slot-empty { width: var(--pip); height: var(--pip); box-sizing: border-box; border-radius: 28%; border: 2px solid currentColor; background: #0008; opacity: .55; }
   .tile:has(.above) .pic { translate: 0 -16%; } .tile[data-kind=hero] .pic { translate: 0 -34%; }   /* room for the trays below the picture */
@@ -62,7 +64,7 @@
   .unit .nm { font-weight: 700; line-height: 1.15; }
   .chip { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex: none; }
   .chip svg { width: 20px; height: 20px; color: var(--ink); }
-  .items { display: flex; gap: 8px; }
+  .items { display: flex; gap: 8px; align-items: center; }
   .slot { width: 50px; height: 50px; border-radius: 10px; background: #1c1f26; display: flex; align-items: center; justify-content: center; }
   .slot svg { width: 32px; height: 32px; color: #e9edf5; } .slot.act { cursor: pointer; width: 140px; gap: 8px; }   /* the ability: green and ready, orange while it is on, or grey and empty when used or frozen */
   .slot.ready { background: #1f7d56; } .slot.on { background: #c98a1a; } .slot.used { cursor: default; color: #8b92a0; border: 2px dashed #4a5060; box-sizing: border-box; } .slot.used svg { color: #596070; }
@@ -102,7 +104,7 @@
 // 3. Export writes all the numbers as JSON for Claude.
 const LEVELS = /*LEVELS*/, PIC = /*PICTURES*/, TIPS = /*TIPS*/, STRIPS = /*FX*/;
 const X = E.X(), STEP = 6, MANY = 20, SLOTS = 5;   // MANY: two rows of 10 pips at full size; more show one pip and the count
-const CATEGORY = {heal: 'heal', food: 'heal', apple: 'heal', armor: 'armor', cloak: 'armor', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
+const CATEGORY = {heal: 'heal', food: 'heal', armor: 'armor', cloak: 'armor', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
 // tile colours: monsters red (danger) and the boss darker red, the hero blue (the player); every other kind its own colour, none of them red,
 // spread over the Okabe-Ito hues (Wong, 'Color blindness', Nature Methods 2011) so they stay apart for every kind of colour vision
 const COLOR = {monster: '#b3263a', boss: '#6e1023', hero: '#56B4E9', heal: '#009E73', armor: '#5d6b82', blast: '#e07b00', gold: '#F0E442', poison: '#7a3d9a', shrine: '#e9dfc4', rest: '#8a8178'};
@@ -166,14 +168,14 @@ function changeShare(k, d) {   // the next draws use the new shares
 }
 // the board: how many monsters the first board has, and each kind of tile's share of the refills (MONSTER: the share of monsters)
 const MONSTER = 'monster', TILE_KINDS = E.ODDS.map(([k]) => k);
-const AMOUNTS = Object.fromEntries(['heal', 'food', 'apple', 'armor', 'cloak', 'keg', 'fire', 'bolt', 'knife', 'dynamite', 'gold', 'poison'].map(k => [k, E.amountOf(k)]));   // what each tile gives or takes, as the game has it
+const AMOUNTS = Object.fromEntries(['heal', 'food', 'armor', 'cloak', 'keg', 'fire', 'bolt', 'knife', 'dynamite', 'gold', 'poison'].map(k => [k, E.amountOf(k)]));   // what each tile gives or takes, as the game has it
 const boardDefault = () => ({start: 3, amounts: {...AMOUNTS}, tiles: Object.assign(Object.fromEntries(E.ODDS.map(([k, o]) => [k, o * 100])), {[MONSTER]: 100 - E.ODDS.reduce((n, [, o]) => n + o * 100, 0)})});
-{ const kept = tune.board, b = tune.board = boardDefault(); if (kept) { b.start = kept.start ?? b.start; Object.assign(b.amounts, kept.amounts); if (kept.tiles) for (const k in b.tiles) b.tiles[k] = kept.tiles[k] ?? 0; } }   // his numbers over this version's; a kind of tile he has not seen yet starts at 0%
+{ const kept = tune.board, b = tune.board = boardDefault(); if (kept) { b.start = kept.start ?? b.start; for (const k in b.amounts) b.amounts[k] = (kept.amounts || {})[k] ?? b.amounts[k]; if (kept.tiles) for (const k in b.tiles) b.tiles[k] = kept.tiles[k] ?? 0; } }   // his numbers over this version's; a kind of tile he has not seen yet starts at 0%
 const useAmounts = () => Object.entries(tune.board.amounts).forEach(([k, n]) => E.setAmount(k, n));
 useAmounts();
 function changeAmount(k, d) { const n = tune.board.amounts[k] + d; if (n < 0 || n > MANY) return; tune.board.amounts[k] = n; useAmounts(); store(); if (busy) drawBoardPanel(); else drawAll(null); }
 const tileOddsOf = () => Object.fromEntries(TILE_KINDS.map(k => [k, tune.board.tiles[k] / 100]));
-function changeTile(k, d) { shiftShare([...TILE_KINDS, MONSTER], k, d, j => tune.board.tiles[j], (j, v) => { tune.board.tiles[j] = v; }); cfg.tileOdds = tileOddsOf(); E.state().came = null; store(); drawBoardPanel(); }
+function changeTile(k, d) { shiftShare([...TILE_KINDS, MONSTER], k, d, j => tune.board.tiles[j], (j, v) => { tune.board.tiles[j] = v; }); cfg.tileOdds = tileOddsOf(); store(); drawBoardPanel(); }
 function changeStart(d) { const n = tune.board.start + d; if (n < 0 || n > 8) return; tune.board.start = n; store(); drawBoardPanel(); }
 function resetBoard() { tune.board = boardDefault(); cfg.tileOdds = tileOddsOf(); useAmounts(); store(); if (busy) drawBoardPanel(); else drawAll(null); }
 function resetFamily() {
@@ -203,20 +205,19 @@ function slots(kind, n, cap, cls) {
   return box;
 }
 const slotsOf = stat => Math.min(E.CAP, E.capOf(stat));   // Bastion's armor past 5 and Collision's sixth fist have no slot: they show in gold
-// the hero's fists: a slot for each he can have, the ones he has in red; what he hits for is all the fists that are not faint, with the bonus ones and those held past the limit in gold
+// the hero's fists: a slot for each he can have, the ones he has in red; what he hits for is all the fists that are not faint, with the bonus ones in violet and those held past the limit in gold
 function heroFists(S) {
   const hit = S.life > 0 ? E.powerOf(S) : 0, cap = slotsOf('life'), box = slots('fist', Math.max(S.life, hit), cap, 'bottom');   // a dead hero hits for nothing
-  [...box.children].forEach((s, k) => { if (k < Math.max(S.life, hit)) { if (k >= S.life || k >= cap) s.classList.add('bonus'); else if (k >= hit) s.classList.add('weak'); } });   // held past the limit (eaten by Devourers): gold too
+  [...box.children].forEach((s, k) => { if (k < Math.max(S.life, hit)) { if (k >= S.life) { s.classList.remove('bonus'); s.classList.add('extra'); } else if (k >= cap) s.classList.add('bonus'); else if (k >= hit) s.classList.add('weak'); } });   // held past the limit (eaten by Devourers): gold too
   return box;
 }
-// a monster's fists gained after it came (Hoarder's growth): gold
-function grown(cell, t) { cell.querySelectorAll('.pips.bottom > svg').forEach((s, k) => { if (k >= (t.birth ?? t.life)) s.classList.add('bonus'); }); }
+// a monster's fists: its own red, those it grew gold (Hoarder), those from where it stands violet (Phalanx, Banner)
+function grown(cell, t) { const own = t.birth ?? t.life; cell.querySelectorAll('.pips.bottom > svg').forEach((s, k) => { if (k >= Math.max(own, t.life - (t.xl || 0))) s.classList.add('extra'); else if (k >= own) s.classList.add('bonus'); }); }
 function tipFor(e, name, text) { e.onmousemove = ev => showTip(ev, name, text); e.onmouseleave = hideTip; }
 function showTip(ev, name, text) { const t = document.getElementById('tip'); t.innerHTML = ''; t.append(el('b', {textContent: name}), el('span', {textContent: text})); t.style.display = 'block'; t.style.left = Math.min(ev.clientX + 18, innerWidth - 300) + 'px'; t.style.top = (ev.clientY + 18) + 'px'; }
 function hideTip() { document.getElementById('tip').style.display = 'none'; }
 // a tile's name and what it does, with the amount the player set
 function tileText(k) {
-  if (k === 'apple') return ['Apple', 'Gives you ' + E.amountOf(k) + (E.amountOf(k) === 1 ? ' fist.' : ' fists.')];
   const [name, text] = TIPS[k] || [title(k), ''], n = E.amountOf(k);
   return [name, n === undefined ? text : text.replace(/\d+( fists?)?/, (_, fists) => n + (fists ? n === 1 ? ' fist' : ' fists' : ''))];
 }
@@ -227,7 +228,7 @@ function tileTip(S, i) {
   if (t.m) return X[t.kind] ? [X[t.kind].name, X[t.kind].text] : TIPS[t.kind] || [title(t.kind), ''];
   return tileText(t.kind);
 }
-// Preview: the board as his own move to tile `to` would leave it; the monsters' turn after it stays secret, drawn over the board he sees. New tiles are unknown, so none is shown: a killed monster shows a skull and its empty slots.
+// Preview: the board as his move to tile `to` and the time passing after it would leave it, drawn over the board he sees; what is random or depends on a new tile is not shown. New tiles are unknown, so none is shown: a killed monster shows a skull and its empty slots.
 // A tile he would use stays as it is; his own tile shows what he would lose.
 function drawPreview(to) {
   const S = E.state(), next = E.preview(to, aiming), alive = new Set(next.tiles.filter(Boolean).map(t => t.id)), now = E.snap().tiles;
@@ -235,11 +236,11 @@ function drawPreview(to) {
     const t = now[i], n = next.tiles[i]; if (!t || i === S.hero || (i === to && !t.m)) continue;
     const dead = !n && !alive.has(t.id), after = n || {...t, life: 0};
     if (!dead && !n) continue;
-    const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life;
+    const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life || n.f !== t.f || n.g !== t.g;
     if (!ch) continue;
     paint(cells[i], {...next, hero: S.hero, tiles: next.tiles.map((x, j) => j === i ? after : x)}, i);
-    if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('fist', after.life, dead || same ? Math.max(t.life, after.life) : after.life, 'bottom')), grown(cells[i], after);
-    if (dead) { const s = icon('skull'); s.classList.add('pic'); cells[i].querySelector('.pic').replaceWith(s); }
+    if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('fist', after.life, dead || same ? Math.max(t.life, after.life, after.mx) : after.life, 'bottom')), grown(cells[i], after);
+    if (dead && t.m) { const s = icon('skull'); s.classList.add('pic'); cells[i].querySelector('.pic').replaceWith(s); }
     cells[i].classList.add('changed'); cells[i].classList.toggle('dead', dead); if (can.includes(i)) cells[i].classList.add('can');
   }
   const lost = next.state === 'lost';   // the hero: the fists and armor his move leaves him, a skull if it kills him
@@ -257,7 +258,7 @@ function paint(cell, S, i, flip) {
     c.append(slots('armor', S.armor, slotsOf('armor'), 'bottom2'), heroFists(S));
   } else if (t && t.m) {
     face(t.kind === 'boss' ? 'boss' : 'monster'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
-    c.append(pips('fist', t.life, 'bottom')); grown(c, t);
+    c.append(t.life < t.mx ? slots('fist', t.life, t.mx, 'bottom') : pips('fist', t.life, 'bottom')); grown(c, t);   // an empty slot for each fist it lost
     if (t.kind === 'bloat') c.append(pips('rest', Math.max(0, 3 - t.f), 'bottom2'));
   } else if (t) {
     face(CATEGORY[t.kind] || 'rest'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
@@ -265,7 +266,6 @@ function paint(cell, S, i, flip) {
     if (sup) c.append(pips(sup[0] === 'life' ? 'fist' : 'armor', sup[1], 'bottom gives'));
     c.append(pips('fist', E.damageOf(t.kind), t.kind === 'poison' ? 'top' : 'udlr'[t.dir] === 'd' ? 'bottom above' : 'bottom'));   // at the top: it hits the hero; at the bottom: it hits monsters
     if (t.kind === 'fire' && t.dir >= 0) c.querySelector('.pic').style.rotate = fireTurn(t.dir) + 'rad';
-    if (t.kind === 'apple') c.append(pips('fist', E.amountOf('apple'), 'bottom gives'));
     if (t.kind === 'gold') c.append(pips('gold', E.amountOf('gold') + (t.g || 0), 'bottom'));
     if ((t.kind === 'fire' || t.kind === 'knife') && t.dir >= 0) c.append(el('div', {className: 'tri ' + 'udlr'[t.dir]}));   // fireball and knife: a triangle on the side they point to
   } else c.classList.add('unknown');
@@ -310,6 +310,22 @@ function overBoard(ms, draw) {
 }
 // a page icon drawn on a canvas
 function picOn(g, name, x, y, size, color) { const s = icon(name), p = s.querySelector('path'), v = s.viewBox.baseVal; drawPath(g, new Path2D(p.getAttribute('d')), [v.x, v.y, v.width, v.height], x, y, size, color); }
+// Mage: a ball of magic flies in an arc from it to the hero, sparks trailing behind
+function throwMagic(from, to) {
+  return overBoard(520, (g, k) => {
+    const a = centre(from), b = centre(to), at = v => onArc(a, b, glide(part(v)), tileSize * .3);
+    for (let n = 9; n > 0; n--) { const [x, y] = at(k - n * .035), r = tileSize * (.075 - n * .006), w = Math.sin(n * 2.4 + k * 30) * tileSize * .05; g.globalAlpha = .8 - n * .08; g.fillStyle = n % 2 ? '#d08cff' : '#7fe3ff'; g.beginPath(); g.arc(x + w, y - w, r, 0, 7); g.fill(); }
+    const [x, y] = at(k), r = tileSize * (.13 + .015 * Math.sin(k * 40)), glow = g.createRadialGradient(x, y, 0, x, y, r * 1.8);
+    [[0, '#ffffff'], [.3, '#e3b8ff'], [.6, '#a04dffcc'], [1, '#a04dff00']].forEach(([o, c]) => glow.addColorStop(o, c));
+    g.globalAlpha = 1; g.fillStyle = glow; g.beginPath(); g.arc(x, y, r * 1.8, 0, 7); g.fill();
+  }).then(() => { play('magic', to); });
+}
+// what the hero gained rises out of his tile, one icon for each
+const RISE = {gold: () => ['gold', '#ffd23f'], armor: () => ['armor', '#6fa8ff'], life: () => ['fist', '#5fd16a'], active: S => [E.HEROES[S.who].a, '#ffffff']};
+function rise(S, stat, n) {
+  const [name, color] = RISE[stat](S), [x, y] = centre(S.hero), gap = Math.min(.24, .9 / n);
+  return overBoard(600, (g, k) => { for (let j = 0; j < n; j++) { const v = glide(part(k * 1.3)), px = x + (j - (n - 1) / 2) * tileSize * gap, py = y - tileSize * (.1 + .35 * v); g.globalAlpha = part(3 - 3 * k); g.shadowColor = '#000'; g.shadowBlur = 6; picOn(g, name, px, py, tileSize * Math.min(.22, gap), color); g.shadowBlur = 0; } });
+}
 let busy = false, lastWay = null, stepKind = null;
 const NOTICE = 1000;   // a monster about to act is marked this long first; the hero's own moves and tiles play at once
 async function show(ev, before) {
@@ -329,14 +345,14 @@ async function show(ev, before) {
     case 'struck': {   // a monster hits the hero
       const kind = before.tiles[ev.from] && before.tiles[ev.from].kind, line = kind === 'cornerer' ? live(before).find(([a]) => a === ev.from) : null;
       if (line) { const beam = document.getElementById('beam' + line[0] + line[1]); if (beam) beam.classList.add('flash'); play('spark', line[0]); play('spark', line[1]); }
-      else if (kind === 'mage') { play('magic', ev.from); await wait(200); }
+      else if (kind === 'mage' || ev.how === 'magic') await throwMagic(ev.from, before.hero);
       else bump(ev.from, before.hero);
       play('wound', before.hero); await wait(260); break;
     }
     case 'hurtHero': play(stepKind === 'poison' ? 'poison' : 'wound', S.hero); await wait(260); break;
     case 'gain':
-      if (ev.stat === 'gold') { const [x, y] = centre(S.hero); await overBoard(600, (g, k) => { for (let n = 0; n < ev.n; n++) { const v = glide(part(k * 1.3)); g.globalAlpha = part(3 - 3 * k); picOn(g, 'gold', x + (n - (ev.n - 1) / 2) * tileSize * .24, y - tileSize * (.1 + .35 * v), tileSize * .22, '#ffd23f'); } }); break; }   // the coins he took rise out of the tile
-      await wait(play(ev.stat === 'life' ? 'heal' : ev.stat, S.hero) * 0.6); break;
+      if (ev.stat === 'life' || ev.stat === 'armor') play(ev.stat === 'life' ? 'heal' : 'armor', S.hero);
+      await rise(S, ev.stat, ev.n); break;
     case 'mheal': play('grow', ev.at, 0.7); await wait(220); break;
     case 'hoard': await cells[ev.by].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; play('spark', ev.at, 0.7); await wait(220); break;   // a Hoarder adds gold to a gold tile
     case 'grow': await cells[ev.by].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; ev.at.forEach(j => play('grow', j, 0.7)); await wait(220); break;
@@ -384,18 +400,21 @@ function layout() {
 function drawTop() {
   const lv = document.getElementById('levels'); lv.innerHTML = ''; lv.append(el('span', {className: 'label', textContent: 'Level'}));
   LEVELS.forEach((f, n) => lv.append(el('button', {className: f === level ? 'on' : '', textContent: (n + 1) + ' ' + title(f), onclick: () => { level = f; begin(); }})));
-  lv.append(el('button', {textContent: 'Replay', onclick: begin}));
+  lv.append(el('button', {id: 'replay', textContent: 'Replay', onclick: begin}));
   const hb = document.getElementById('heroes'); hb.innerHTML = ''; hb.append(el('span', {className: 'label', textContent: 'Hero'}));
   Object.entries(E.HEROES).forEach(([k, h]) => hb.append(el('button', {className: k === hero ? 'on' : '', textContent: h.name, onclick: () => { hero = k; E.switchHero(k); drawAll(null); }})));
 }
+const RING = 6;   // a border and the gap before it
 function drawHero(S = E.state()) {
   const H = E.HEROES[hero], t = tune.heroes[hero], box = document.getElementById('heroPanel'); box.innerHTML = '';
   box.append(el('h3', {}, [el('span', {textContent: H.name}), el('button', {textContent: 'Reset hero', onclick: resetHero})]));
   box.append(el('div', {className: 'steps'}, [stepper('fist', t.life, () => changeHero('life', -1), () => changeHero('life', 1)), stepper('armor', t.armor, () => changeHero('armor', -1), () => changeHero('armor', 1))]));
   const items = el('div', {className: 'items'});
   const pass = el('div', {className: 'slot'}, [icon(H.p)]); tipFor(pass, 'Passive', H.passive);
-  const [state, word] = S.aim || S.rampage ? ['on', 'Tap a tile'] : S.armed ? ['on', 'Next fight'] : S.used ? ['used', 'Used'] : !E.activeOn() ? ['used', 'Frozen'] : ['ready', 'Ready'];
+  const [state, word] = S.aim || S.rampage ? ['on', 'Tap a tile'] : S.armed ? ['on', 'Next fight'] : !S.uses ? ['used', 'Used'] : !E.activeOn() ? ['used', 'Frozen'] : ['ready', 'Ready'];
   const ability = el('div', {className: 'slot act ' + state, onclick: () => act(() => E.press())}, [icon(H.a), el('b', {textContent: word})]); tipFor(ability, 'Ability', H.active);
+  ability.dataset.uses = S.uses; ability.style.margin = S.uses * RING + 'px';   // a border for each use he has
+  ability.style.boxShadow = [...Array(S.uses)].flatMap((_, k) => [`0 0 0 ${k * RING + 3}px #262a33`, `0 0 0 ${(k + 1) * RING}px #5fd16a`]).join(', ');
   items.append(pass, ability); for (let k = 2; k < SLOTS; k++) items.append(el('div', {className: 'slot'}));
   box.append(items);
   const kills = el('div', {className: 'kills'});
@@ -403,7 +422,7 @@ function drawHero(S = E.state()) {
   box.append(kills);
 }
 // the board panel: the first board's monsters, then each kind of tile's share, in groups by kind, each tile as a small tile of its board colour
-const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food', 'apple']], ['Armor', ['armor', 'cloak']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite']], ['Gold', ['gold']], ['Shrine', ['shrine']], ['Rest ground', ['rest']], ['Poison', ['poison']]];
+const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food']], ['Armor', ['armor', 'cloak']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite']], ['Gold', ['gold']], ['Shrine', ['shrine']], ['Rest ground', ['rest']], ['Poison', ['poison']]];
 function chip(k) {
   const cat = k === MONSTER ? 'monster' : CATEGORY[k], base = COLOR[cat], c = el('div', {className: 'chip'}, [icon(k === MONSTER ? 'imp' : k)]);
   c.style.background = 'linear-gradient(' + shade(base, 1.15) + ',' + shade(base, 0.7) + ')'; c.style.setProperty('--ink', ink(base));
@@ -415,13 +434,13 @@ function drawBoardPanel() {
   box.append(el('h3', {}, [el('span', {textContent: 'Board'}), el('button', {textContent: 'Reset board', onclick: resetBoard})]));
   const share = (value, minus, plus) => el('span', {className: 'share'}, [el('button', {textContent: '−', onclick: minus}), el('b', {textContent: value}), el('button', {textContent: '+', onclick: plus})]);
   const amount = k => k in AMOUNTS ? stepper(k === 'gold' ? 'gold' : CATEGORY[k] === 'armor' ? 'armor' : 'fist', tune.board.amounts[k], () => changeAmount(k, -1), () => changeAmount(k, 1)) : null;
-  const row = (k, name, ...ofShare) => el('div', {className: 'trow'}, [chip(k), el('span', {className: 'tname' + (amount(k) ? '' : ' wide'), textContent: name}), amount(k), ofShare.length ? share(...ofShare) : el('span')].filter(Boolean));   // an apple has no share: only a Sprout leaves one
+  const row = (k, name, ...ofShare) => el('div', {className: 'trow'}, [chip(k), el('span', {className: 'tname' + (amount(k) ? '' : ' wide'), textContent: name}), amount(k), share(...ofShare)].filter(Boolean));
   const rows = el('div', {className: 'rows'});
   const first = el('div', {className: 'group', style: '--n: 1; --cat: ' + COLOR.monster}, [row(MONSTER, 'At the start', String(tune.board.start), () => changeStart(-1), () => changeStart(1))]);
   rows.append(first);
   for (const [name, kinds] of GROUPS) {
     const g = el('div', {className: 'group'}); g.style.setProperty('--n', kinds.length); g.style.setProperty('--cat', COLOR[kinds[0] === MONSTER ? 'monster' : CATEGORY[kinds[0]]]);
-    for (const k of kinds) g.append(k === 'apple' ? row(k, 'Apple') : row(k, k === MONSTER ? 'Monsters' : (TIPS[k] || [title(k)])[0], (Math.round(tune.board.tiles[k] * 10) / 10) + '%', () => changeTile(k, -1), () => changeTile(k, 1)));
+    for (const k of kinds) g.append(row(k, k === MONSTER ? 'Monsters' : (TIPS[k] || [title(k)])[0], (Math.round(tune.board.tiles[k] * 10) / 10) + '%', () => changeTile(k, -1), () => changeTile(k, 1)));
     rows.append(g);
   }
   box.append(rows);

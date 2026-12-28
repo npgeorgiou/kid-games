@@ -1,20 +1,14 @@
 'use strict';
 // Growers: walls that grow. The owner's units: Sprout, Gardener, Root.
-const GOOD = ['heal', 'food', 'armor', 'cloak', 'gold', 'shrine', 'apple', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
+const GOOD = ['heal', 'food', 'armor', 'cloak', 'gold', 'shrine', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
 module.exports = h => {
   const {S, near, mon, T, E} = h;
   return {
     sprout: {
       name: 'Sprout', body: {life: 1}, uncounted: true,   // no skull for the boss or the active
-      text: 'Dies: leaves an apple (+1 fist); killed by your blow, on the tile you left. Its death is not counted.',
-      note: 'Small and gives an apple back. Kill it for the fist.',
+      text: 'Its death is not counted.',
+      note: 'Small, but Root makes it grow, and killing it brings the boss no closer.',
       interacts: [{with: 'root', short: 'grown', reason: 'makes Root\'s chain longer'}],
-      die: (c, at) => {
-        const s = S();
-        const spot = at === c.to ? c.from : at;   // killed by his blow: the apple appears on the tile he just left
-        const k = c.emptied.indexOf(spot); if (k >= 0) c.emptied.splice(k, 1);
-        s.tiles[spot] = E.tile('apple', spot);
-      },
     },
     gardener: {
       name: 'Gardener', body: {life: 1},
@@ -24,7 +18,7 @@ module.exports = h => {
       tick: (c, i) => {
         const s = S(), good = [...Array(9).keys()].filter(j => s.tiles[j] && !s.tiles[j].m && GOOD.includes(s.tiles[j].kind));
         if (!good.length) return;
-        const at = good[E.rnd2() * good.length | 0]; s.tiles[at] = E.unit('sprout'); E.made(c, at);
+        const at = E.chance(good); if (at < 0) return; s.tiles[at] = E.unit('sprout'); E.made(c, at);
       },
     },
     root: {

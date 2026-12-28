@@ -3,7 +3,7 @@
 // Shuffler's choice: a minimax search, as in chess programs. It tries every pair of touching tiles, looks at the best the hero could then do in his next 2 moves, and keeps the swap where that best is worst;
 // how bad the board looks (badness) decides between swaps that come out nearly the same.
 const ACROSS = [[0, 2, 1], [3, 5, 4], [6, 8, 7], [0, 6, 3], [1, 7, 4], [2, 8, 5]];   // two tiles across each other in a row or column, and the tile between them
-const GOOD = ['heal', 'food', 'armor', 'cloak', 'gold', 'shrine', 'apple', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
+const GOOD = ['heal', 'food', 'armor', 'cloak', 'gold', 'shrine', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
 const CRUSH = 1;
 module.exports = h => {
   const {S, near, mon, T, ab, E} = h;
@@ -39,7 +39,7 @@ module.exports = h => {
       note: 'Moves Crusher into your way, joins Cornerers and takes good tiles away from you. Kill it first.',
       interacts: [{with: 'crusher', short: 'into his way', reason: 'makes Crusher hit more often'}, {with: 'cornerer', short: 'line', reason: 'makes Cornerers hit the hero'}],
       tick: (c, i) => {
-        if (S().still) return;
+        if (S().still || S().secret) return;   // secret: his swap depends on the tile that is still to come
         const s = S(), free = j => j !== s.hero && j !== i && s.tiles[j];
         let best = null, worst = -Infinity;
         for (let a = 0; a < 9; a++) for (const b of near(a)) if (a < b && free(a) && free(b)) { swap(a, b); const v = badness() * 0.3 - E.bestFor(2); swap(a, b); if (v > worst) { worst = v; best = [a, b]; } }

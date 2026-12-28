@@ -16,7 +16,7 @@
 - In the test version the hero's fists and armor and a monster's fists stop at 5 (Hoarder 10, Bastion 3 fists and 10 armor, Collision 1 more fist on the edge), the boss at 7; a unit grows only through the engine's grow.
 - Nobody knows the next refilled tile; no ability previews it or lets the hero pick it; only a standing monster may name its kind (family rule 13).
 - A hit on a tile the hero did not step on is not struck back, pays gold on a kill and is refilled as normal; a monster keeps its damage until it dies.
-- A monster family is 3 units that interact, and the boss on top; no ability counts the hero's active (ready again every 10 counted kills) as a repeating trigger.
+- A monster family is 3 units that interact, and the boss on top; no ability counts the hero's active (one more use from every 10 counted kills and every shrine) as a repeating trigger.
 - Never rename the test page's storage key (`KEY`) or drop a saved number: every new file reads the owner's numbers from there.
 - "The next fight" bonuses are not wanted.
 - A free kill beats a monster that survives its first deadly hit; nothing else does.
@@ -26,4 +26,6 @@
 - Every hero changes which tile is the good one to step on.
 - A tile touches only up, down, left, right (corner 2, edge 3, middle 4); two touching tiles never both touch a third, so no rule may need a tile touching both the hero and the monster he attacks.
 - After changing a family or the lab engine, run `node tools/lab/build-test.js`: `test.html` is a copy of them.
-- The preview shows only what the hero's own move does; what the monsters do in their own turn is secret.
+- The preview shows the hero's move and the time passing after it; never a new tile, a random pick (`E.chance`) or a Shuffler's swap.
+- New tiles are pure chance by the percentages he set: no balancing, nothing drawn before the tile comes.
+- The level is won only when the boss has come and no enemy is left; from then on no healing, armor, gold or damage tile comes (rest ground instead).

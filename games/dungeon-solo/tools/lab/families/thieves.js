@@ -21,7 +21,7 @@ module.exports = h => {
       only: () => golds().length > 0,
       tick: (c, i) => {
         const g = roomy(); if (!g.length || T(i).life >= FULL) return;   // no gold tile with room, or it is full: no gold added, no growth
-        const at = g[E.rnd2() * g.length | 0]; T(at).g = (T(at).g || 0) + 1; E.emit('hoard', {at});   // seen at once, before its growth
+        const at = E.chance(g); if (at >= 0) { T(at).g = (T(at).g || 0) + 1; E.emit('hoard', {at}); }   // seen at once, before its growth
         E.grow(i, 2);
       },
     },

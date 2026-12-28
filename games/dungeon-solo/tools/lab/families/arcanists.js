@@ -38,7 +38,7 @@ module.exports = h => {
       text: 'Every step or hit: hits you for 1.',
       note: 'Hits every step. Kill it early; it feeds Imp.',
       interacts: [{with: 'imp', short: 'hit: fist', reason: 'makes Imp hit harder'}],
-      tick: (c, i) => E.strike(c, i, 1),
+      tick: (c, i) => E.strike(c, i, 1, 'magic'),
     },
     imp: {
       name: 'Imp', body: {life: 1},

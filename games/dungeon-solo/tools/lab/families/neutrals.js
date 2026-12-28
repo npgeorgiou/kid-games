@@ -49,7 +49,7 @@ module.exports = h => {
       tick: (c, i) => {
         const s = S(), rest = [...Array(9).keys()].filter(j => s.tiles[j] && s.tiles[j].kind === 'rest');
         if (!rest.length) return;
-        const at = rest[E.rnd2() * rest.length | 0];
+        const at = E.chance(rest); if (at < 0) return;
         s.tiles[at] = E.unit('broodling', BROODLING); E.made(c, at);
       },
     },
