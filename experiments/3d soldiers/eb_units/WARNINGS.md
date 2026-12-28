@@ -18,3 +18,4 @@
 - Researched main symbols and decorations are only finished vector images found online (stock vector sites), used as found (cutting out allowed, never changing); never coins, coin drawings, engravings or photos, never designed; if none is found, pick another attested symbol of that people and search for it. Borders are the only thing drawn by hand: factions keep theirs, cultures' borders follow real pattern images of that culture found with Google Images.
 - `ACC_MODELS` needs a real TEXTURES folder, not a link: the paint step walks it without following links and then finds no units.
 - His Desktop Blender files have no body fabric: after rebuilding, run `blender/bake_fabric.py` on the result before exporting.
+- Do not let Blender recalculate the normals of the mod's helmets: it turns whole patches inside out (dark triangles); wind them with `wound` in `4_helmets.py`.

@@ -4,10 +4,10 @@
    or the long weapon's own type; its shape only names it (axe, club, sword, curved sword). A shield goes to every type of its units: first javelins if it holds some, else the most frequent close fight.
 2. Swords, axes, clubs and two-handers keep the mod's own grip: all of one kind get the same turn and size, the turn that brings their average direction onto the user's
    object of that kind, around the hand. Long weapons and bows get the direction, roll, grip and size of the user's object; shields its direction and size.
-A shield's boss is moved to the middle of its board (center_boss). Spare javelins held behind a board are cut off it: each becomes a javelin of the javelinman, the board a shield of the javelinman and of spearmen, axemen and swordsmen (the unit maker puts the javelins back behind it).
+A shield is made anew as one whole board with its boss in the middle (board.py). Spare javelins held behind a board are cut off it: each becomes a javelin of the javelinman, the board a shield of the javelinman and of spearmen, axemen and swordsmen (the unit maker puts the javelins back behind it).
 Where no unit's animation uses it (officers, weapons that are only worn), its shape decides."""
 import os,sys,json,pickle;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from lib import *;from comp import comps;from paint import shown,cut;from units import units as UNITS,cultures;from scipy.spatial import cKDTree;from shape import same,stick,tip;import cv2
+from lib import *;from comp import comps;from paint import shown,cut;from units import units as UNITS,cultures;from scipy.spatial import cKDTree;from shape import same,stick,tip;from board import rebuild,flat_area;import cv2
 R=json.load(open(os.environ['ACC_WORK']+'/ref.json'))
 HAND=dict(Rhand=np.array([.9718,-.0113,1.1773]),Lhand=np.array([-.9635,-.0113,1.1806]),Lelbow=np.array([-.6211,-.0714,1.214]))
 def tri(ps): return np.array([(p[0],p[i],p[i+1]) for p in ps for i in range(1,len(p)-1)])
@@ -44,17 +44,6 @@ def board_frame(P,F):
     (_,_),(w,h),ang=cv2.minAreaRect(p2);t=np.radians(ang);x=u*np.cos(t)+v*np.sin(t);y=np.cross(n,x)
     if w<h: x,y=y,-x
     B=np.array([x,y,np.cross(x,y)]);lo=(q@B.T).min(0);hi=(q@B.T).max(0);return B,(lo+hi)/2@B,hi-lo,b
-def center_boss(P,F):
-    """The boss is the loose piece nearest the board's middle (under a third of the board high, its middle within a quarter of it):
-    it and the pieces on it (overlapping it seen face-on) move along the board so that its middle is the board's middle."""
-    B,c,d,b=board_frame(P,F);P=P.copy();q=(P-c)@B[:2].T;key=lambda x:tuple(np.unique(x))
-    boxes=[(np.unique(x),q[np.unique(x)].min(0),q[np.unique(x)].max(0)) for x in parts(P,F) if key(x)!=key(b)]
-    boxes=[x for x in boxes if (x[2]-x[1]).max()<d[1]/3 and np.abs((x[1]+x[2])/2).max()<d[1]/4]
-    if not boxes: return P
-    _,lo,hi=min(boxes,key=lambda x:np.linalg.norm(x[1]+x[2]));m=(lo+hi)/2@B[:2]
-    for v,l,h in boxes:
-        if (l<=hi).all() and (lo<=h).all(): P[v]-=m
-    return P
 def nearest(B,G,keep=0):
     """Choose the signs of frame B so that turning it onto G is the smallest turn."""
     best=max(([s*B[0],t*B[1],s*t*B[2]] for s in((1,-1) if not keep else (keep,)) for t in(1,-1)),key=lambda c:np.trace(np.array(c).T@G));return np.array(best)
@@ -94,12 +83,15 @@ def place_long(h,kind):
     a=r['B'][0];g=grip(Q,F,a);gr=grip(r['P'],r['F'],a);Q=Q+(gr-g)-a*((gr-g)@a)       # same handle line
     rear=(r['P']@a).min();hand=r['h']@a;rear_new=rear if kind in('swordS','swordC','pike') else hand-(hand-rear)*Ln/Lr
     return Q+a*(rear_new-(Q@a).min())
-def place_board(h,k,s,cap):
-    P,F=h['P'],h['F'];rp,rf=ref(k);rB,rc,rd,_=board_frame(rp,rf);B,c,d,b=board_frame(P,F)
-    if d[0]/d[1]<1.12:                                                            # square or round: smallest turn
-        o=max((np.array([np.cos(q)*B[0]+np.sin(q)*B[1],-np.sin(q)*B[0]+np.cos(q)*B[1],B[2]]) for q in(0,np.pi/2)),key=lambda c:np.trace(nearest(c,rB).T@rB));B=o
+def ref_frame(k):
+    """Where the user's own shield k sits: its middle, and right, up and out as the arm is stretched out (up along its long side, out away from the ground)."""
+    B,c,_,_=board_frame(*ref(k));u=B[0]*np.sign(B[0][0]);n=B[2]*np.sign(B[2][2]);return np.array([c,np.cross(u,n),u,n])
+def place_board(whole,sheets,small,k,s,cap):
+    """The board made anew (board.py) at the user's shield k: points, triangles, their side, the frame it sits in."""
+    (P,F),rd=sheets,board_frame(*ref(k))[2];B,c,d,_=board_frame(P,F)
     if d[0]/d[1]<1.2: cap=min(cap,1.1)
-    G=nearest(B,rB);s=min(s,cap*rd[0]/d[0]);return (P-c)*s@(rB.T@G).T+rc
+    rB=board_frame(*ref(k))[0];s=min(s,cap*rd[0]/d[0]);M=(rB.T@nearest(B,rB)).T;at=lambda x:((x[0]-c)*s@M,x[1]);f=ref_frame(k)
+    V,T,side,_=rebuild(*at(sheets),at(small),at(whole),f[2]);return V@f[1:]+f[0],T,side,f
 def place_bow(h):
     k='composite bow' if h['f'].find('eastern')>=0 or h['i'] in(41,63,98,101,130,145,83) else 'bow';rp,rf=ref(k);P,F=h['P'],h['F']
     def fr(P,F):
@@ -113,10 +105,10 @@ for h in K:
         u,q=shown(i,uv,f);units+=[x for x in u if x not in units];pic=pic or q
         for x in u:
             ts=UNITS().get(x,{}).get('types',(None,None));fight.update([ts[second]] if b=='Rhand' else ts)
-    fight.pop(None,None);cs=set(cultures(units));types=[t for t,_ in fight.most_common()]
-    if not pic or key in SKIP or not cs or 'standard' in nm or nm=='draco' or key==(139,3): continue
+    fight.pop(None,None);cult=set(cultures(units));types=[t for t,_ in fight.most_common()]
+    if not pic or key in SKIP or not cult or 'standard' in nm or nm=='draco' or key==(139,3): continue
     L=np.ptp(P[:,1]);faces=len(F);bone=b
-    if nm!='primary weapon' or b=='Rhand': P,F,h['uv']=cut(P,F,h['uv'],pic);h.update(P=P,F=F)      # shields, and blades that are painted on plain cards: the painted outline
+    if b=='Rhand': P,F,h['uv']=cut(P,F,h['uv'],pic);h.update(P=P,F=F)      # blades that are painted on plain cards: the painted outline
     if b=='Rhand':
         shape='axe' if key in AXE else 'club' if key in CLUB else 'swordC' if key in CURVED else 'swordS' if L<1.28 and key!=(76,0) else 'javelin' if faces<=26 and L<1.62 else 'pike' if P[:,1].max()>=2 else 'spear'
         long=shape in('javelin','spear','pike');t=types[0] if types else None
@@ -125,16 +117,18 @@ for h in K:
         types=[t] if t in('swordsman','axeman','two_hander') and kind in SHORT else [{'swordS':'swordsman','swordC':'swordsman','axe':'axeman','club':'axeman','two-hander':'two_hander','javelin':'javelinman','spear':'spearman','pike':'pikeman'}[kind]]
     elif nm=='primary weapon': Q=place_bow(h);cat,types,bone,k,kind='bow',['archer'],'Lhand','bow','bow'
     else:
-        P,F,h['uv'],spare=split_javelins(P,F,h['uv']);P=center_boss(P,F);h.update(P=P,F=F);st=bool(spare);_,_,d,bc=board_frame(P,F);bent=d[2]>.17 and len(np.unique(np.round(P[np.unique(bc)],2),axis=0))>=12 and d[0]/d[1]>1.2
+        painted=cut(P,F,h['uv'],pic);spare=split_javelins(*painted)[3];P,F,uv,_=split_javelins(P,F,h['uv']);st=bool(spare)
+        cs=parts(P,F);n=board_frame(P,F)[0];area=[flat_area(P@n.T,c) for c in cs];big=np.concatenate([c for c,x in zip(cs,area) if x>.4*max(area)]);little=[c for c,x in zip(cs,area) if x<=.4*max(area)]      # the board's sheets; its boss and grip
+        sheets=cut(P,big,uv,pic)[:2];small=cut(P,np.concatenate(little),uv,pic)[:2] if little else (P[:0],np.zeros((0,3),int));whole,(P,F)=(P,big),sheets;_,_,d,bc=board_frame(P,F);bent=d[2]>.17 and len(np.unique(np.round(P[np.unique(bc)],2),axis=0))>=12 and d[0]/d[1]>1.2
         if b=='Lelbow' and d[0]<.7: k,s,cap,cat,own='SMALL ELBOW SHIELD',1.05,1.2,'small shield','pikeman'
         elif b=='Lelbow': k,s,cap,cat,own='hoplite shield',1.371,1.1,'round shield','spearman'
         else: k,s,cap=('shield with javelins',1.0,1.05) if st else ('Shield',1.22,1.1) if bent else ('small square shield.001',1.22,1.45);cat,own='curved shield' if bent else 'flat shield','swordsman'   # held where it was, javelins or not
-        Q=place_board(h,k,s,cap);kind=cat;types=types or [own]
+        Q,F,side,frame=place_board(whole,sheets,small,k,s,cap);h['uv']=np.zeros((len(Q),2));kind=cat;types=types or [own]
         if st: types=list(dict.fromkeys(['javelinman']+types+['spearman','axeman','swordsman']))
         else: types.sort(key=lambda t:t=='javelinman')                             # a unit that throws and then fights: its shield goes with the javelins only if it held them
         throwers=[u for u in units if 'javelinman' in UNITS().get(u,{}).get('types',())] or units
         for jP,jF,juv in spare: OUT.append(dict(cat='javelin',kind='javelin',ref='JAVELIN',coll='javelinsman',types=['javelinman'],bone='bone_Rhand',P=place_long(dict(P=jP,F=jF),'javelin'),F=jF,uv=juv,src=h['src'],units=throwers,cult=sorted(set(cultures(throwers))),key=key,tex=pic))
-    OUT.append(dict(cat=cat,kind=kind,ref=k,coll={'javelinman':'javelinsman'}.get(types[0],types[0]),types=types,bone='bone_'+bone,P=Q,F=F,uv=h['uv'],src=h['src'],units=units,cult=sorted(cs),key=key,tex=pic))
+    OUT.append(dict(cat=cat,kind=kind,ref=k,coll={'javelinman':'javelinsman'}.get(types[0],types[0]),types=types,bone='bone_'+bone,P=Q,F=F,uv=h['uv'],src=h['src'],units=units,cult=sorted(cult),key=key,tex=pic,**({'side':side,'frame':frame} if 'shield' in cat else {})))
 short=collections.defaultdict(list)
 for o in OUT:
     if o['kind'] in SHORT: short[o['ref']].append(o)
@@ -150,11 +144,14 @@ def outline(o):
         im.append(img)
     return np.concatenate(im),S
 def differ(a,b):
+    if boss(a)!=boss(b): return 9.
     (A,x),(B,y)=a['o'],b['o'];return 1-(A&B).sum()/max((A|B).sum(),1)+.8*abs(np.log(x/y))
+def boss(o): return 'side' in o and 2 in o['side']
+def alike(a,b): A,B=outline(a)[0][:40],outline(b)[0][:40];return (A&B).sum()>.92*(A|B).sum()                                     # the same outline seen face-on (a hexagon is no hourglass)
 def merge(s,x): s['types']+=[t for t in x['types'] if t not in s['types']];s['cult']=sorted(set(s['cult'])|set(x['cult']));s['units']+=[u for u in x['units'] if u not in s['units']];s['src']+=x['src']
 kept=[]                                                                           # near-equal shields are one, with all their units (shape.py)
 for o in OUT:
-    twin=next((s for s in kept if 'shield' in o['kind'] and s['kind']==o['kind'] and same(s,o)),None)
+    twin=next((s for s in kept if 'shield' in o['kind'] and s['kind']==o['kind'] and boss(s)==boss(o) and same(s,o) and alike(s,o)),None)
     if twin: merge(twin,o)
     else: kept.append(o)
 OUT=kept

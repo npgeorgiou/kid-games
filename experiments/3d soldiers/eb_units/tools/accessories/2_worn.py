@@ -43,13 +43,22 @@ def get(i,j,q=None):
     o=MOD[i].meshes[j];k=MOD[i].w[7][1]/.659;P=np.array(o.p)[:,[0,2,1]]/k;cs=sorted(comps(o),key=len,reverse=True)
     if q is not None: cs=[cs[x] for x in q if x<len(cs)]
     return P,np.array([t for c in cs for t in c]),np.array(o.uv),o
-ARROWS,ARROW_W,ARROW_OUT,BLOSSOM=4,.035,.45,1.5   # arrows per quiver; each a flat strip this wide (m), its tip this share of the case's length above the mouth; tips spread this many times wider than at the mouth
+ARROWS,ARROW_W,ARROW_OUT,ARROW_IN=4,.035,.45,.15   # arrows per quiver; each a flat strip this wide (m), its tip this share of the case's length above the mouth, its foot this share below it
+def section(P,F,a,t):
+    """The case cut across at height t along a: the cut's middle, its long and short half axes (as vectors)."""
+    T=P[F];h=T@a-t;cut=[]
+    for i,j in((0,1),(1,2),(2,0)):
+        k=h[:,i]*h[:,j]<0;w=h[k,i]/(h[k,i]-h[k,j]);cut.append(T[k,i]+(T[k,j]-T[k,i])*w[:,None])
+    q=np.concatenate(cut)
+    if len(q)<4: return None
+    e=np.linalg.svd(q-q.mean(0),full_matrices=False)[2][0];e=e-a*(e@a);e/=np.linalg.norm(e);f=np.cross(a,e);x,y=q@e,q@f
+    e,f=e*np.ptp(x)/2,f*np.ptp(y)/2;return a*t+e/np.linalg.norm(e)*(x.max()+x.min())/2+f/np.linalg.norm(f)*(y.max()+y.min())/2,e,f
 def rearm(P,F,uv):
     """The case is the quiver's largest piece, its line from the middle of its bottom to the middle of its mouth (the end that is up).
     Its own arrows are the other pieces that lie (four fifths of them) within one and a half times the case's width of that line, or above
     its mouth and shorter than three quarters of the case (feathers; a strap is longer): they go.
-    Four strips stand in it as a bunch that opens out: each from near the line low in the case, through the mouth at four tenths of its width, outwards;
-    turned 45 degrees from each other, so one always shows."""
+    Four strips stand in its mouth and open out: side by side in a flat case, as a bunch turned 45 degrees from each other in a round one. The mouth is the highest cut
+    across the case that is as wide as the case is; every strip's corners lie inside the cut there and inside the cut at its foot, so it cannot come out of the side."""
     cs=[np.array(c) for c in comps(type('o',(),dict(p=[tuple(x) for x in P],f=[tuple(x) for x in F])))]
     area=lambda c:np.linalg.norm(np.cross(P[c][:,1]-P[c][:,0],P[c][:,2]-P[c][:,0]),axis=1).sum()
     case=max(cs,key=area);v=P[np.unique(case)];a=np.linalg.svd(v-v.mean(0))[2][0];a=a*np.sign(a[2] or 1);t=v@a;lo,hi=t.min(),t.max();L=hi-lo
@@ -57,13 +66,19 @@ def rearm(P,F,uv):
     off=lambda q,c:np.linalg.norm((q-c)-np.outer((q-c)@a,a),axis=1);r=np.median(off(v[t>hi-.15*L],mouth))      # the mouth's half width
     arrow=lambda q:np.mean(off(q,mouth)<1.5*r)>=.8 or np.mean((q-mouth)@a>-.1*L)>=.8 and np.ptp(q,0).max()<.75*L
     F=np.concatenate([c for c in cs if c is case or not arrow(P[np.unique(c)])])
-    e1=np.cross(a,[1.,0,0] if abs(a[0])<.9 else [0,1.,0]);e1/=np.linalg.norm(e1);e2=np.cross(a,e1);foot=bottom+a*.1*L
+    cuts=[(x,section(P,case,a,x)) for x in np.linspace((v@a).max()-.01*L,(v@a).min()+.3*L,60)];cuts=[(x,c) for x,c in cuts if c];long=np.median([np.linalg.norm(c[1]) for _,c in cuts])
+    top,(m1,e1,f1)=next((x,c) for x,c in cuts if np.linalg.norm(c[1])>.85*long);m0,e0,f0=section(P,case,a,top-ARROW_IN*L);flat=np.linalg.norm(e1)>2.2*np.linalg.norm(f1)
     NP,NF,n=[P],[F],len(P)
     for k in range(ARROWS):
-        th=k*np.pi/ARROWS;w=np.cos(th)*e1+np.sin(th)*e2;out=np.cos(th+np.pi/2+k*np.pi/2)*e1+np.sin(th+np.pi/2+k*np.pi/2)*e2
-        at=mouth+out*r*.4;d=(at-foot)/np.linalg.norm(at-foot);tip=at+d*ARROW_OUT*L*(1,.9,1.05,.95)[k%4]+out*(BLOSSOM-1)*r*.4
-        q=[foot-w*ARROW_W/2,foot+w*ARROW_W/2,tip+w*ARROW_W/2,tip-w*ARROW_W/2]
-        NP.append(np.array(q));NF.append(np.array([[n,n+1,n+2],[n,n+2,n+3]]));n+=4
+        th=k*np.pi/ARROWS;turn=th+np.pi/2+k*np.pi/2;x,y=((k-1.5)/2.2,0) if flat else (.45*np.cos(turn),.45*np.sin(turn))      # where in the mouth, in half axes
+        w=e1/np.linalg.norm(e1) if flat else np.cos(th)*e1/np.linalg.norm(e1)+np.sin(th)*f1/np.linalg.norm(f1);W=ARROW_W/2
+        inside=lambda p,m,e,f:((p-m)@e/(e@e))**2+((p-m)@f/(f@f))**2<.7
+        while True:
+            at,foot=m1+x*e1+y*f1,m0+.75*(x*e0+y*f0)
+            if W<.004 or all(inside(p,m1,e1,f1) for p in(at-w*W,at+w*W)) and all(inside(p,m0,e0,f0) for p in(foot-w*W,foot+w*W)): break
+            W*=.9;x*=.95;y*=.95
+        d=(at-foot)/np.linalg.norm(at-foot);tip=at+d*ARROW_OUT*L*(1,.9,1.05,.95)[k%4]
+        NP.append(np.array([foot-w*W,foot+w*W,tip+w*W,tip-w*W]));NF.append(np.array([[n,n+1,n+2],[n,n+2,n+3]]));n+=4
     NF=np.concatenate(NF);return np.concatenate(NP),NF,np.concatenate([uv,np.zeros((4*ARROWS,2))]),np.arange(len(NF))>=len(F)
 def byname(i,rx): return [j for j,o in enumerate(MOD[i].meshes) if re.search(rx,o.name,re.I)]
 WORN=collections.defaultdict(list)

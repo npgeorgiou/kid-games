@@ -53,12 +53,14 @@ for o in sorted(O,key=lambda o:(o['cat'],o['cult'][0])):
     uv=me.uv_layers.new(name='UVMap')
     for l in me.loops: u,v=o['uv'][l.vertex_index];uv.data[l.index].uv=(float(u),float(1-v) if FLIP else float(v))
     if 'second' in o: me.attributes.new('second','BOOLEAN','FACE').data.foreach_set('value',[bool(x) for x,k in zip(o['second'],ok) if k])
+    if 'side' in o: me.attributes.new('side','INT','FACE').data.foreach_set('value',[int(x) for x,k in zip(o['side'],ok) if k])      # a shield's outer (1) and inner (-1) side, its boss (2) and grip (0)
     me.validate();me.update()
     ob=bpy.data.objects.new(nm,me);coll(o['coll']).objects.link(ob)
     b=arm.data.bones[o['bone']];ob.vertex_groups.new(name=o['bone']).add(list(range(len(me.vertices))),1.0,'REPLACE')
     ob.parent=arm;ob.parent_type='BONE';ob.parent_bone=o['bone']
     ob.matrix_parent_inverse=(b.matrix_local@Matrix.Translation((0,b.length,0))).inverted()
     ob['cultures']=', '.join(o['cult']);ob['eb_models']=', '.join(FS[i][:-4] for i in o['src'])
+    if 'frame' in o: ob['frame']=[float(x) for x in np.ravel(o['frame'])]                                       # where a shield sits: its middle on the inner side, right, up, out
     if 'types' in o: ob['types']=', '.join(o['types'])
     ob['kind'],ob['units'],ob['what']=cat,', '.join(o['units']),o.get('what',cat)
     new.append(ob)

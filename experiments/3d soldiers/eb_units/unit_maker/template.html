@@ -244,7 +244,7 @@ function nextClip(s, first) {
   s.time = !first ? 0 : loops(s.clip) || motion === 'Mixed' ? Math.random() * Math.max(0, (s.clip.frames - 1) / D.rate - .2) : -Math.random() * .5;
   s.from = null;
   if (!before || first || before.name.startsWith('die')) return;                    // the dead do not blend back to their feet
-  s.from = s.now.map(q => q.clone()); s.fromMove = s.move.clone(); s.blend = 0;
+  s.from = s.now.map(q => q.clone()); s.fromMove = s.move.clone(); s.fromHold = s.hold; s.blend = 0;
   const far = Math.max(...s.from.map((q, i) => q.angleTo(q1.fromArray(turns, (s.clip.start * bones.length + i) * 4).normalize())));
   s.blendTime = .25 + far / Math.PI * .6;                                           // a bigger change of pose takes longer
 }
@@ -253,9 +253,16 @@ const restart = () => soldiers.forEach(s => nextClip(s, true));
 const q0 = new T.Quaternion(), q1 = new T.Quaternion(), p0 = new T.Vector3(), one = new T.Vector3(1, 1, 1), basis = new T.Matrix4(), zero = new T.Vector3(), v = new T.Vector3(), w2 = new T.Vector3();
 // Shields raised for the short legs: the animations are made for a human whose hips stand at 0.530 of his height (Drillis and Contini's
 // body proportions); this body's stand lower, so a shield held where the animation puts the hand would reach that much nearer the ground.
-// 1. Lift: 0.530 x body height - hip height, for the soldier types that fight with a shield on the arm; other types keep the mod's gear.
-// 2. The shield is carried that much higher on the arm, straight up; arms and hands move exactly as animated, at their full length.
-const LIFTED = ['swordsman', 'spearman', 'axeman', 'javelinman'], RAISE = new T.Matrix4();
+// 1. Lift: 0.530 x body height - hip height, for the soldier types that fight with a shield on the arm; other types keep the mod's gear. It slides up along its own board, so the fist stays behind it.
+// 2. A shield is never so high that its top is above the neck in that clip (the head looks over it), nor so low that the arm is not behind it.
+// 3. Every type holds every shield in its own way in each of its clips (D.holds, from export_data.py), in the hand or on the forearm; between two clips the hold turns along with the body.
+const LIFTED = ['swordsman', 'spearman', 'axeman', 'javelinman'], RAISE = new T.Matrix4(), TORSO = D.bones.findIndex(b => b.name === 'bone_torso');
+const STRAP = {hand: D.bones.findIndex(b => b.name === 'bone_Lhand'), arm: D.bones.findIndex(b => b.name === 'bone_Lelbow')}, ARM = .1;      // ARM: how far below its top edge the arm still is (m)
+function holdOf(s) {                                                                // the turn, place and lift of the soldier's shield in his clip; null for a standard
+  const o = s.gear.shield && objects.get(s.gear.shield.name), type = unit().type; if (!o?.strap) return null;
+  const strap = D.strapped.includes(type) ? 'arm' : o.strap, h = D.holds[type][s.clip.name][strap], half = o.high / 2;
+  return {strap, q: new T.Quaternion().fromArray(h), p: new T.Vector3().fromArray(h, 4), lift: Math.max(ARM - half, Math.min(LIFTED.includes(type) ? LIFT : 0, h[7] - half))};
+}
 const LIFT = .53 * Math.max(...D.body.points.filter((_, i) => i % 3 === 2)) - bones[1].rest.elements[14];
 function pose(s, dt) {
   const c = s.clip, len = (c.frames - 1) / D.rate; s.time += dt * s.pace;
@@ -279,8 +286,14 @@ function pose(s, dt) {
   });
   out.position.needsUpdate = out.normal.needsUpdate = true;
   const e = s.pose[0].elements; s.spot.position.set(e[12], e[13], .01);
-  const lift = LIFTED.includes(unit().type) ? LIFT : 0; RAISE.makeTranslation(0, 0, lift);
-  for (const k in s.gear) { s.gear[k].matrix.multiplyMatrices(k === 'shield' ? RAISE : basis.identity(), s.skin[s.gear[k].bone]); s.gear[k].matrixWorldNeedsUpdate = true; }
+  for (const k in s.gear) { s.gear[k].matrix.copy(s.skin[s.gear[k].bone]); s.gear[k].matrixWorldNeedsUpdate = true; }
+  const h = holdOf(s);
+  if (h) {
+    if (mix < 1 && s.fromHold?.strap === h.strap) { h.q.copy(s.fromHold.q.clone().slerp(h.q, mix)); h.p.copy(s.fromHold.p.clone().lerp(h.p, mix)); h.lift = s.fromHold.lift + (h.lift - s.fromHold.lift) * mix; }
+    const m = s.gear.shield.matrix.multiplyMatrices(s.skin[STRAP[h.strap]], basis.compose(h.p, h.q, one)); w2.setFromMatrixColumn(m, 2);
+    v.set(0, 0, 1).transformDirection(s.skin[TORSO]).addScaledVector(w2, -v.dot(w2)).normalize().multiplyScalar(h.lift); m.premultiply(RAISE.makeTranslation(v.x, v.y, v.z));
+  } else if (s.gear.shield) s.gear.shield.matrix.premultiply(RAISE.makeTranslation(0, 0, LIFTED.includes(unit().type) ? LIFT : 0));
+  s.hold = h;
   for (const m of s.spare) { m.matrix.multiplyMatrices(s.gear.shield.matrix, m.rest); m.matrixWorldNeedsUpdate = true; }
 }
 function resize() { const r = $('stage').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
@@ -370,15 +383,16 @@ function tile(o) {
   const text = what === o.kind ? who || big(o.kind) : big(what) + (who ? ': ' + who : '');
   c.dataset.o = o.name; seen.observe(c); b.title = big(what) + (L.length ? '\n' + L.join('\n') : ''); b.append(c, el('span', '', text)); return b;
 }
-// Weapons and shields stand under the soldier type whose animations they are for (a shield can serve several: then under this unit's own); symbols under their faction or culture.
+// Weapons stand under the soldier type whose animations they are for, shields (any type can carry any) by their size; symbols under their faction or culture.
+const sizeOf = o => o.high < .76 ? 'Small' : o.high < 1.05 ? 'Medium' : 'Big';                                   // the shields' heights gather around 0.5-0.7, 0.8-1.0 and 1.1-1.3 m
 function drawTiles() {
-  const u = unit(), own = FACTIONS[u.faction], want = culture === 'own' ? own : culture === 'all' ? null : culture, find = $('find').value.trim().toLowerCase(), ticked = u.items[slot], typed = slot === 'weapon' || slot === 'shield', signs = slot === 'symbol';
+  const u = unit(), own = FACTIONS[u.faction], want = culture === 'own' ? own : culture === 'all' ? null : culture, find = $('find').value.trim().toLowerCase(), ticked = u.items[slot], typed = slot === 'weapon', signs = slot === 'symbol', shields = slot === 'shield';
   $('cult').replaceChildren(new Option(own ? 'Its culture' : 'No faction yet', 'own'), new Option('All cultures', 'all'), ...CULTURES.map(c => new Option(c[0].toUpperCase() + c.slice(1), c))); $('cult').value = culture;
   $('swap').hidden = !signs; $('find').placeholder = signs ? 'Find a symbol' : 'Find an EB unit'; $('swap').classList.toggle('on', !!u.swap);
   const fits = o => signs && !o.homes.length ? false : !want || (signs ? o.homes.some(h => h === want || cultureOf(h) === want) : o.cultures.includes(want));
   const list = (signs ? D.symbols : D.objects).filter(o => o.slot === slot && (ticked.includes(o.name) || (!find || (o.name + ' ' + o.units).toLowerCase().includes(find)) && fits(o)));
-  const home = o => signs ? order.find(h => o.homes.includes(h)) : o.kind === 'standard' ? 'Standards' : !typed ? 'EB' : o.types.includes(u.type) ? u.type : o.types[0];
-  const order = signs ? [u.faction, own, ...HOMES] : typed ? [u.type, ...Object.keys(TYPES), 'Standards'] : ['EB'];
+  const home = o => signs ? order.find(h => o.homes.includes(h)) : o.kind === 'standard' ? 'Standards' : shields ? sizeOf(o) : !typed ? 'EB' : o.types.includes(u.type) ? u.type : o.types[0];
+  const order = signs ? [u.faction, own, ...HOMES] : shields ? ['Small', 'Medium', 'Big', 'Standards'] : typed ? [u.type, ...Object.keys(TYPES)] : ['EB'];
   const out = [], grid = (title, L) => { const g = el('div', 'grid'); g.append(...L); if (title) out.push(el('h2', '', title)); out.push(g); };
   const none = button(signs ? 'Plain' : 'Nothing', ticked.includes(''), () => toggle('', none), 'tile nothing'); none.title = 'Some soldiers go without';
   [...new Set(order)].forEach(h => {

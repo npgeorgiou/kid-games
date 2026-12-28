@@ -1,9 +1,9 @@
 """Step 6: finishes 5_build's file; running it twice changes nothing.
 
 1. Every new object is named after the first four EB units that show it, numbered where names meet; one that is also in the file he has (ACC_PREV,
-   if set: same piece, same shape) and still shows the same units keeps its number from there, so his saved units still find it. New weapons become 10% bigger.
+   if set: same kind, the nearest of them) and still shows the same units keeps its number from there, so his saved units still find it. New weapons become 10% bigger.
 2. Every object except the bodies loses its materials, so Blender shows it in its standard light grey; everything gets shade smooth, sharp only
-   where two faces turn their fronts opposite ways. The mod's meshes are torn along their texture seams, so their points are joined first.
+   where two faces turn their fronts opposite ways (helmets, whose faces 4_helmets.py winds alike, have no sharp edge at all). The mod's meshes are torn along their texture seams, so their points are joined first.
 3. Every clip starts at its second key: the first one in the mod's files is the skeleton's base pose, not movement.
 4. All objects are hidden, except one of each new kind on the body.
 """
@@ -23,7 +23,7 @@ def wound_against(e, f, g):
     return run(f) == run(g)
 
 
-def shade_smooth(mesh):
+def shade_smooth(mesh, everywhere=False):
     bm = bmesh.new()
     bm.from_mesh(mesh)
     # points in the same place become one, except where that would make two faces lie on the same points (cards seen from both sides)
@@ -43,7 +43,7 @@ def shade_smooth(mesh):
     # averaging there gives corner normals that face away from their triangle, and the piece shows dark patches
     for e in bm.edges:
         f = e.link_faces
-        e.smooth = not (len(f) == 2 and (f[0].normal.dot(f[1].normal) < 0 or wound_against(e, *f)))
+        e.smooth = everywhere or not (len(f) == 2 and (f[0].normal.dot(f[1].normal) < 0 or wound_against(e, *f)))
     bm.to_mesh(mesh)
     bm.free()
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
@@ -52,15 +52,15 @@ def shade_smooth(mesh):
 
 
 def piece(ob):
-    """What makes a finished piece the same one in another build: its kind, its models and its shape."""
+    """Where the middle of a finished piece is: tells pieces of the same units apart from build to build."""
     v = ob.data.vertices
-    return ob["kind"], ob["eb_models"], len(v), tuple(round(sum(p.co[k] for p in v) / max(len(v), 1), 3) for k in range(3))
+    return Vector([sum(p.co[k] for p in v) / max(len(v), 1) for k in range(3)])
 
 
-work, earlier = os.environ["ACC_WORK"], {}
+work, earlier = os.environ["ACC_WORK"], []
 if os.environ.get("ACC_PREV"):
     bpy.ops.wm.open_mainfile(filepath=os.environ["ACC_PREV"], use_scripts=False)
-    earlier = {piece(ob): ob.name for ob in bpy.data.objects if ob.get("eb_models")}
+    earlier = [(ob.name, piece(ob)) for ob in bpy.data.objects if ob.get("eb_models")]
 bpy.ops.wm.open_mainfile(filepath=work + "/units.blend", use_scripts=False)
 new = [ob for ob in bpy.data.objects if ob.get("eb_models")]
 for ob in new:
@@ -76,7 +76,7 @@ for ob in bpy.data.objects:
     if ob.name not in BODIES:
         ob.data.materials.clear()
     if ob.parent_type == "BONE" or ob.name in BODIES:
-        shade_smooth(ob.data)
+        shade_smooth(ob.data, ob.get("kind") == "helmet")
 def plain(ob):
     units = ob["units"].split(", ")
     return " + ".join(units[:4]) + (f" + {len(units) - 4} more" if len(units) > 4 else "") + f" - {ob['what']}"
@@ -84,14 +84,15 @@ def plain(ob):
 
 unnamed = [ob for ob in new if not ob.get("named")]
 for ob in unnamed:                                                                  # first the names he already has
-    name = earlier.get(piece(ob))
-    if name and re.fullmatch(re.escape(plain(ob)) + r"( \d+)?", name) and name not in bpy.data.objects:
+    middle, own = piece(ob), re.compile(re.escape(plain(ob)) + r"( \d+)?")
+    name = min((((middle - m).length, n) for n, m in earlier if own.fullmatch(n) and n not in bpy.data.objects), default=(0, None))[1]
+    if name:
         ob.name = ob.data.name = name
         ob["named"] = True
 for ob in unnamed:
     if not ob.get("named"):
         name, n = plain(ob), 1
-        while name in bpy.data.objects or name in earlier.values():
+        while name in bpy.data.objects or any(name == n for n, _ in earlier):
             n += 1
             name = f"{plain(ob)} {n}"
         ob.name = ob.data.name = name
