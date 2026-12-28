@@ -95,6 +95,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `docs/animation-files.md` -- how the mod's files and `descr_skeleton.txt` work, prefix meanings, family overrides, how clips were chosen.
 - `docs/iwte.md` -- IWTE facts and task-file format.
 - `docs/rig-notes.md` -- the rig, the fixes, how to bone-parent a weapon.
+- `references/todo/` -- his screenshots for the Task list items; each todo names its picture.
 
 ## Rebuild or change the clips
 1. Unzip `source/chosen_EB_animations.zip` into an empty folder.
@@ -122,12 +123,12 @@ Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out 
 - Quivers: arrows still come out of the side of some cases; keep every strip inside the case outline.
 - Eyes a third bigger.
 - Helmets: some plumes, feathers and crests are still first colour; find them all.
-- Helmets: smooth shading everywhere (a Greek helmet shows a hard crease along its crest line).
-- Helmets: the head reshaping broke some (Massiliotes Hoplitai and others: cheek guards splay and float, holes); some still cut into the head; some are loose pieces with gaps.
-- Shields: Gestikapoinann has a gap; Iovamann has extra pieces above it; Druhtiz has a wrong shape at the boss; check every shield for such faults.
+- Helmets: smooth shading everywhere (hard crease along a crest line: `references/todo/helmet_crest_crease.png`).
+- Helmets: the head reshaping broke some (Massiliotes Hoplitai: `references/todo/helmet_massiliotes.png`); some still cut into the head (`references/todo/helmet_cuts_head.png`); some are loose pieces with gaps (`references/todo/helmet_loose_pieces.png`).
+- Shields: Gestikapoinann has a gap; Iovamann has extra pieces above it; Druhtiz has a wrong shape at the boss (`references/todo/shield_druhtiz_boss.png`); check every shield for such faults.
 - Shields: one list per culture as now, shown under Small, Medium and Big instead of per soldier type (the type lists change when the type changes).
 - Shields: every shield usable by every soldier type; each type's animations hold it in their own place.
-- Shields: hoplite shields sit too high (in the Hit animation the head must stay above the shield).
-- Shields: one carry position: walking with the bottom pointing down and back, fighting with the bottom down (as on the Bohemian bronze and Roman re-enactor photos he sent); the Caturiges shield may already be close.
+- Shields: hoplite shields sit too high (in the Hit animation the head must stay above the shield: `references/todo/shield_hoplite_hit_too_high.png`).
+- Shields: they are held two different ways (`references/todo/shield_held_way_a.png`, `references/todo/shield_held_way_b.png`); find one position: walking with the bottom pointing down and back (https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/1451A/production/_86062238_boh15frankcopper120.jpg.webp), fighting with the bottom down (https://i.guim.co.uk/img/media/18df06553080be7ce5af57c16ab43e2177eef71b/0_0_4841_3227/master/4841.jpg?width=465&dpr=1&s=none&crop=none); the Caturiges shield may already be close.
 - Dynamic shields in the game, made the way the unit maker's Shields view makes them.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.

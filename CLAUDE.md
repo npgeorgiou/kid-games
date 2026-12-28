@@ -81,3 +81,4 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - Rules are one plain line saying what to do: no dates, quotes or history (history lives in git commit messages only; no log or changelog files).
 - At the end of a chat, rewrite the game's "Now" and "Open".
 - Hand off when going on costs more than a new chat (very long chat, or rules slipping): make every open request a todo, give one line to paste into the next chat.
+- Every picture he sent for an open request goes into the game's `references/todo/` in the same commit, and its todo names the file; every link he sent goes into its todo. Words never replace his pictures.
