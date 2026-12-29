@@ -1,6 +1,6 @@
 # Warnings
 
-- **After any change to a family, a hero or its numbers: `cd tools/lab && node matrix.js && node build-test.js`.** It plays 100 games for each changed pair only and puts every hero's 10 battles in the right order again. The build and the tests complain until it is done. After a change of the tiles' numbers or the rules of a fight: `node matrix.js all`.
+- **After any change to a family, a hero or its numbers: `cd tools/lab && node matrix.js && node build-test.js`.** It plays 100 games for each changed pair only and puts every hero's 9 battles in the right order again. The build and the tests complain until it is done. After a change of the tiles' numbers or the rules of a fight: `node matrix.js all`.
 - The grid holds tiles, never cards; write "tile" everywhere.
 - A step goes up, down, left or right only; the tile left behind is refilled at once; there are no trap tiles.
 - The hero never levels up; gold is paid only for a battle won, and buys items at any time before a battle. Kills pay no gold.
@@ -27,9 +27,13 @@
 - In every monster family the order of killing matters.
 - Every hero changes which tile is the good one to step on.
 - A tile touches only up, down, left, right (corner 2, edge 3, middle 4); two touching tiles never both touch a third, so no rule may need a tile touching both the hero and the monster he attacks.
-- After changing a family or the lab engine, run `node tools/lab/build-test.js`: `test.html` is a copy of them.
+- After changing a family or the lab engine, run `node tools/lab/build-test.js`: `dungeon-solo.html` is a copy of them.
 - The preview shows the hero's move and the time passing after it; never a new tile, a random pick (`E.chance`) or a Shuffler's swap.
 - Two result tables are compared only when the same player made both: after changing `player.js`, `worth.js` or `matrix.js`, play the old rules again (`git archive` of the old commit with the new player files).
 - New tiles are pure chance by the percentages he set: no balancing, nothing drawn before the tile comes.
 - The level is won only when the boss has come and no enemy is left; from then on no healing, armor, gold or damage tile comes (rest ground instead; for Reedstalkers a damage tile).
 - A number the owner orders goes into `tools/lab/numbers.json`: the page then takes it over his saved one and keeps his other saved numbers.
+- Golden fists are all fists a hero or a monster has beyond what it began with, for good or for a while; Cut down takes them all.
+- Devourers have no armor at all: it never counts as full or as empty slots.
+- The neutrals are only a level of the Test tab, never a battle of a journey.
+- The Test tab stays as it is unless the owner asks for a change to it.

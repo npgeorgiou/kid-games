@@ -1,4 +1,4 @@
-# Makes the sounds of the test version that no recording was at hand for, into the folder given: python3 make-sounds.py <folder>
+# Makes the sounds that no recording was at hand for, into the folder given: python3 make-sounds.py <folder>
 # Each is noise and tones shaped in time and pitch (subtractive and additive synthesis). Then normalize them with tools/normalize-sounds.php.
 import sys, wave
 import numpy as np

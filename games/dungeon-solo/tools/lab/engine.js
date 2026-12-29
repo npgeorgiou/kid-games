@@ -1,5 +1,5 @@
 'use strict';
-// The game's rules without pictures, so thousands of games run in seconds; test.html is built on them.
+// The game's rules without pictures, so thousands of games run in seconds; dungeon-solo.html is built on them.
 // 1. One number: a hero or a monster has only fists (field life): what he hits with and what he can lose; drawn as fists. The hero has armor on top, lost first.
 // 2. Limits: the hero's fists and armor (limitOf: Bastion and Devourers have their own) and every monster's fists stop at CAP, the boss at BOSS_CAP.
 // 3. An ability hangs on one hook: harm, strike, tick, step hooks, death hooks, heal hooks; each unit's text is quoted at its code. A hero's bonus fists only hit; they are never lost and never keep him alive.
@@ -46,7 +46,7 @@ const ITEMS = {
   big: {name: 'Big game', pic: 'trophy', text: 'Killing a monster that has more than 5 fists gives you one more use of your own ability.'},
   harvest: {name: 'Harvest', kind: 'aim', pic: 'sickle', text: 'Tap a healing, armor, gold, shrine or rest ground tile: you use every tile of that kind on the board.'},
   hush: {name: 'Hush', kind: 'aim', pic: 'mute', text: 'Tap a monster, not the boss: it loses its ability until it dies.'},
-  cut: {name: 'Cut down', kind: 'instant', pic: 'scissors', text: 'Every monster loses the fists it has grown.'},
+  cut: {name: 'Cut down', kind: 'instant', pic: 'scissors', text: 'You and every monster lose all golden fists.'},
   moment: {name: 'Frozen moment', kind: 'aim', pic: 'clock', text: 'Tap a touching tile: you step onto it or hit it, and no time passes.'},
   bribe: {name: 'Bribe', kind: 'aim', pic: 'star-coin', text: 'Tap a touching monster, not the boss: pay 2 gold collected in this battle, and it becomes rest ground.'},
   scrap: {name: 'Scrap collector', pic: 'wrench', text: 'Each monster killed by a damage tile gives you 1 armor.'},
@@ -159,7 +159,7 @@ const actOf = id => ITEMS[id].act || id, acts = () => [S.who, ...S.items.filter(
 const kindOf = act => (HEROES[act] || ITEMS[act]).kind, usesOf = act => act === S.who ? S.uses : S.more[act] || 0;
 const spend = act => { if (act === S.who) S.uses--; else S.more = {...S.more, [act]: S.more[act] - 1}; };
 const freshState = who => { S = {who, items: cfg.items || []}; const born = k => Math.min(START[k] + (carries(k === 'life' ? 'fist1' : 'armor1') ? 1 : 0), limitOf(k)); return {tiles: [], hero: 4, who, items: S.items, more: Object.fromEntries(S.items.filter(id => ITEMS[id].kind).map(id => [actOf(id), 1])), using: who, life: born('life'), armor: born('armor'), gold: 0, armed: false, aim: false, rampage: false, firstTap: null, uses: 1, kills: 0, deaths: 0, bossCame: false,
-  state: 'play', sneak: false, idle: 0, sim: false, clock: 0, taken: 0, lifeLost: 0, moves: 0, band: 0}; };   // more: the uses left of each active he carries; using: the active being used.   // band: the fists he has from monsters touching him (Legion)
+  state: 'play', sneak: false, idle: 0, sim: false, clock: 0, taken: 0, lifeLost: 0, moves: 0, band: 0, bandCut: 0, born: born('life')}; };   // more: the uses left of each active he carries; using: the active being used.   // band: the fists he has from monsters touching him (Legion); bandCut: how many of those Cut down took; born: the fists he began with
 function start(who, seed, config) {
   configure(config); rnd = seeded(seed); rnd2 = seeded(seed + 7777);
   S = freshState(who);
@@ -202,7 +202,8 @@ const limitOf = (stat, on = true) => {
 const capOf = stat => limitOf(stat, passiveOn()) + (stat === 'life' ? S.band : 0);   // the same now; Legion's extra fists come on top
 // Legion's passive: a fist for each monster touching him, for as long as it does. As with Phalanx, losing them never takes his last fist
 function band() {
-  if (S.state !== 'play') return; const n = passive('legion') ? near(S.hero).filter(isMonster).length : 0;
+  if (S.state !== 'play') return; const all = passive('legion') ? near(S.hero).filter(isMonster).length : 0;
+  S.bandCut = Math.min(S.bandCut, all); const n = all - S.bandCut;
   if (n !== S.band) { S.life = Math.max(1, S.life + n - S.band); S.band = n; }
 }
 function gain(stat, amount) {
@@ -217,7 +218,7 @@ const mostOf = t => t.kind === 'boss' ? BOSS_CAP : (X[t.kind] && X[t.kind].cap) 
 function settle() {
   S.tiles.forEach((t, i) => { if (t && (t.kind === 'knife' || t.kind === 'fire') && aims(t.kind, i).length && !aims(t.kind, i).includes(t.dir)) aim(t, i); if (t) dress(i); });   // a swap moved it: it points onto the board from where it stands
   for (const i of monsters()) {
-    const t = S.tiles[i], d = extraLife(i) - (t.xl || 0); if (!d) continue;
+    const t = S.tiles[i], all = extraLife(i); t.cut = Math.min(t.cut || 0, all); const d = all - t.cut - (t.xl || 0); if (!d) continue;   // cut: how many of these Cut down took; only new ones come back
     t.xl = (t.xl || 0) + d; t.raw += d; const mx = Math.min(mostOf(t), t.raw); t.life = Math.max(1, t.life + mx - t.mx); t.mx = mx;
   }
   band(); cleared();
@@ -309,7 +310,7 @@ const amountOf = kind => BLASTS[kind] ?? (SUPPLIES[kind] ? SUPPLIES[kind][1] : G
 function setAmount(kind, n) { if (kind in BLASTS) BLASTS[kind] = n; else if (kind in SUPPLIES) SUPPLIES[kind][1] = n; else GIVES[kind] = n; }   // the page
 function effect(c, t, at) {
   if ((t.kind === 'food' || t.kind === 'heal') && monsters().some(o => hook(o, 'poisonFood', o))) t = {...t, kind: 'poison'};   // Poisoner: small and big healing tiles are poison
-  if (t.kind in SUPPLIES) { const stat = SUPPLIES[t.kind][0]; let m = supplied(t.kind); for (const o of monsters()) m = hook(o, 'supply', o, at, stat, m, t.kind) ?? m; const full = S[stat] >= capOf(stat); gain(stat, m); if (full && gift(stat === 'life' ? 'doctor' : 'smith')) gain(stat === 'life' ? 'armor' : 'life', m); }
+  if (t.kind in SUPPLIES) { const stat = SUPPLIES[t.kind][0]; let m = supplied(t.kind); for (const o of monsters()) m = hook(o, 'supply', o, at, stat, m, t.kind) ?? m; const full = capOf(stat) > 0 && S[stat] >= capOf(stat); gain(stat, m); if (full && gift(stat === 'life' ? 'doctor' : 'smith')) gain(stat === 'life' ? 'armor' : 'life', m); }
   else if (blastOf(t.kind)) { blast(c, t.kind, at, t.dir); if (t.kind === 'poison') gain('life', supplied('poison')); }
   else if (t.kind === 'rest') gain('life', supplied('rest'));
   else if (t.kind === 'gold') {
@@ -448,8 +449,10 @@ function put(c, at, kind) { if (S.sim || S.tiles[at]) return; const k = c.emptie
 // the page: the player changes hero in the middle of a game; fists, armor, gold and kills stay
 function switchHero(who) {
   if (S.band) { S.life = Math.max(1, S.life - S.band); S.band = 0; }   // the extra fists are Legion's
-  Object.assign(S, {who, using: who, uses: Math.max(1, S.uses), armed: false, aim: false, rampage: false, firstTap: null}); S.life = Math.min(S.life, limitOf('life')); S.armor = Math.min(S.armor, limitOf('armor')); settle();
+  Object.assign(S, {who, using: who, uses: Math.max(1, S.uses), armed: false, aim: false, rampage: false, firstTap: null}); S.born = Math.min(START.life, limitOf('life')); S.life = Math.min(S.life, limitOf('life')); S.armor = Math.min(S.armor, limitOf('armor')); settle();
 }
+// back to a battle left for a while: its board and what was set for it
+function resume(s, config) { configure(config); S = s; }
 // what the hero hits for on a board that is not the one in play (a replayed moment)
 function powerOf(board) { const keep = S; S = board; try { return power(); } finally { S = keep; } }
 // the page: the board after the hero's move and the time that passes with it, without the move happening. S.sim: new tiles are unknown; S.secret: random picks of the monsters are not told
@@ -493,7 +496,10 @@ function press(act = S.who) {
   for (const j of monsters()) hook(j, 'used', c, j);
   if (act === 'menders') gain('life', capOf('life'));
   if (act === 'plate') gain('armor', capOf('armor'));
-  if (act === 'cut') { for (const i of monsters()) { const t = S.tiles[i]; t.raw = (t.birth ?? BOSS) + (t.xl || 0); t.mx = Math.min(mostOf(t), t.raw); t.life = Math.min(t.life, t.mx); } log('cut', {}); }   // what others give it from where they stand stays
+  if (act === 'cut') {   // golden fists: all past what he or it began with, grown or given from where a monster stands
+    for (const i of monsters()) { const t = S.tiles[i]; t.raw = t.mx = t.birth ?? BOSS; t.life = Math.min(t.life, t.mx); t.cut = (t.cut || 0) + (t.xl || 0); t.xl = 0; }
+    S.bandCut += S.band; S.band = 0; S.life = Math.min(S.life, S.born); log('cut', {});
+  }
   if (act === 'trade') { const own = S.life - S.band; S.life = Math.min(limitOf('life', passiveOn()), S.armor) + S.band; S.armor = Math.min(capOf('armor'), own); log('trade', {}); }
   if (act === 'blast_keg' || act === 'blast_dynamite') { blast(c, act.slice(6), S.hero, -1); endTurn(c); }
 }
@@ -581,7 +587,7 @@ function play(who, seed, config, depth = 2) {
   for (let n = 0; n < 400 && S.state === 'play'; n++) { const o = pick(depth); if (!o) break; move(o); }
   return {won: S.state === 'won', kills: S.kills, taken: S.taken, lifeLost: S.lifeLost, moves: S.moves};
 }
-const api = module.exports = {HEROES, ITEMS, acts, actOf, usesOf, lacks, CAP, ACTIVE_KILLS, start, scene, step, press, fire, targets, near, play, options, pick, bestFor, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
+const api = module.exports = {HEROES, ITEMS, acts, actOf, usesOf, lacks, resume, CAP, ACTIVE_KILLS, start, scene, step, press, fire, targets, near, play, options, pick, bestFor, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
 
 Object.assign(api, {tryOut, supplied, blastOf, setJudge: f => { judge = f || value; }, learned: () => judge !== value, snap, emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, powerOf, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), chance, reach, settle, wound1, ODDS, tileOdds, SUPPLIES, capOf, damageOf, amountOf, setAmount, unit: body, grow, put, tick, fists, passiveOn, activeOn, S: () => S, direct, strike, healM, kill, harm, ROWS, COLS, hook, X: () => X});
 X = require('./ideas.js')(api);

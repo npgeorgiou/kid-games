@@ -1,7 +1,7 @@
 'use strict';
-// Builds ../../test.html, the game: the engine and the families in one offline file.
+// Builds ../../dungeon-solo.html, the game: the engine and the families in one offline file.
 // 1. The files are packed the CommonJS-bundle way (each file a function of module, exports, require); fs and path get small stand-ins.
-// 2. The levels are the families, easiest first: by the smart player's wins over all heroes (families/matrix.json). ORDERS: each hero's own order for his journey, the same way (measured.js).
+// 2. The levels are the families, easiest first: by the smart player's wins over all heroes (families/matrix.json); the neutrals, which only the Test tab has, in the middle. ORDERS: each hero's own order for his journey, the same way (measured.js).
 // 3. Each unit's picture is an SVG from tools/icons/game-icon-pack; the other icons are in icons.json, the tiles' words in tips.json; effects are strips from tools/particle-effects.
 const fs = require('fs'), path = require('path');
 const LAB = __dirname, GAME = path.join(LAB, '..', '..'), ICONS = path.join(GAME, '..', '..', 'tools', 'icons', 'game-icon-pack', 'no-padding');
@@ -26,7 +26,7 @@ for (const f of families) files['families/' + f] = 'families/' + f;
 const M = require('./measured.js'), matrix = M.results(), stale = M.old();
 if (stale.length) console.log('OLD RESULTS, the battles may be in the wrong order: run `node matrix.js`, then build again (' + stale.map(p => p.join('/')).join(' ') + ')');
 const winsOf = id => matrix.filter(p => p.family === id).reduce((n, p) => n + p.won / p.games, 0);
-const levels = families.map(f => f.slice(0, -3)).sort((a, b) => winsOf(b) - winsOf(a)), heroes = [...new Set(matrix.map(p => p.hero))];
+const levels = families.map(f => f.slice(0, -3)).filter(f => f !== 'neutrals').sort((a, b) => winsOf(b) - winsOf(a)), heroes = [...new Set(matrix.map(p => p.hero))]; levels.splice(levels.length / 2, 0, 'neutrals');
 const mods = Object.entries(files).map(([k, f]) => JSON.stringify(k) + ': function (module, exports, require, __dirname) {\n' + fs.readFileSync(path.join(LAB, f), 'utf8') + '\n}').join(',\n');
 const bundle = `const MODS = {${mods}};
 const FAMILY_FILES = ${JSON.stringify(families)};
@@ -55,5 +55,5 @@ html = html.replace('/*BUNDLE*/', () => bundle.replace(/<\/script/gi, '<\\/scrip
   .replace('/*NUMBERS*/', () => JSON.stringify(JSON.parse(fs.readFileSync(path.join(LAB, 'numbers.json'), 'utf8'))))   // the owner's numbers, as his Export all gives them
   .replace('/*MINDS*/', () => JSON.stringify({collision: Object.fromEntries(matrix.filter(p => p.brain).map(p => [p.hero, p.brain]))}))   // what the smart player learned against the family of Shuffler
   .replace('/*TIPS*/', () => JSON.stringify(TIPS));
-fs.writeFileSync(path.join(GAME, 'test.html'), html);
-console.log('test.html:', levels.join(', '));
+fs.writeFileSync(path.join(GAME, 'dungeon-solo.html'), html);
+console.log('dungeon-solo.html:', levels.join(', '));

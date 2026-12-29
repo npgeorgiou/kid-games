@@ -76,7 +76,7 @@ Here there are no trap tiles (owner).
 ## 4. The journey
 
 (owner, on trial)
-- He picks a hero and starts a journey of 10 battles, free. They go from the easiest to the hardest for that hero, as measured. A battle must be won to go to the next; a lost one is played again.
+- He picks a hero and starts a journey of 9 battles, free, one against each family but the neutrals. They go from the easiest to the hardest for that hero, as measured. A battle must be won to go to the next; a lost one is played again.
 - Only a won battle pays: the gold collected in it. Kills pay none.
 - Before any battle he buys items and puts them on or takes them off, at most 4 besides the hero's own two abilities.
 - Gold and bought items are shared by all heroes. He can go to another hero's journey at any point.
