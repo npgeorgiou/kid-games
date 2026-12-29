@@ -1,5 +1,6 @@
 # Warnings
 
+- **After any change to a family, a hero or its numbers: `cd tools/lab && node matrix.js && node build-test.js`.** It plays 100 games for each changed pair only and puts every hero's 10 battles in the right order again. The build and the tests complain until it is done. After a change of the tiles' numbers or the rules of a fight: `node matrix.js all`.
 - The grid holds tiles, never cards; write "tile" everywhere.
 - A step goes up, down, left or right only; the tile left behind is refilled at once; there are no trap tiles.
 - The hero never levels up; gold is paid only for a battle won, and buys items at any time before a battle. Kills pay no gold.

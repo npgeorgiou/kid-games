@@ -1,7 +1,8 @@
 'use strict';
-// Wins of every hero against every family with the smart player (player.js) and the owner's numbers (numbers.json).
-// Usage: node matrix.js [lessons] [games a lesson] [games to count] > matrix.json   (each pair of hero and family learns on its own games; the counted games are new ones)
-const {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
+// Wins of every hero against every family with the smart player (player.js) and the owner's numbers (numbers.json), written into families/matrix.json; the order of each hero's battles comes from it.
+// Usage: node matrix.js   measures only the pairs whose family or hero changed since (measured.js); node matrix.js all: every pair (after a change of the tiles' numbers or of the rules).
+// Cheap by the owner's wish: 100 counted games a pair, after 14 lessons of 100 games each to learn from; the counted games are new ones.
+const {Worker, isMainThread, parentPort} = require('worker_threads');
 const E = require('./engine.js'), P = require('./player.js'), X = E.X(), NUM = require('./numbers.json');
 for (const [k, n] of Object.entries(NUM.tiles.amounts)) E.setAmount(k, n);
 const DEPTH = +process.env.DEPTH || 3;
@@ -39,8 +40,13 @@ function pair([family, hero], [lessons, games, counted]) {
   for (let g = 1; g <= counted; g++) { const r = P.game(hero, g, cfg, best ? best.brain : null, {depth: DEPTH}); out.won += r.won; out.boss += r.boss; out.endless += r.endless; out.kills += r.kills; out.score += r.score; if (r.met) for (const k in out.met) out.met[k] += r.met[k]; }
   return out;
 }
+const LESSONS = 14, LESSON = 100, COUNTED = 100;
 if (isMainThread) {
-  const args = [14, 250, 300].map((d, i) => +(process.argv[i + 2] || d)), only = process.argv[5], jobs = Object.keys(NUM.families).filter(f => f !== 'neutrals').flatMap(f => Object.keys(E.HEROES).map(h => [f, h])).filter(j => !only || only.split(',').includes(j.join('/'))), out = [], hands = Math.min(2, jobs.length);
-  for (let k = 0; k < hands; k++) { const w = new Worker(__filename, {workerData: args}); const next = () => jobs.length ? w.postMessage(jobs.shift()) : w.terminate(); w.on('message', r => { out.push(r); process.stderr.write(`${r.family}/${r.hero} ${r.won}/${r.games} ${JSON.stringify(r.curve)}\n`); next(); }); w.on('exit', () => { if (!jobs.length && !w.done) { w.done = 1; if (++pair.ended === hands) console.log(JSON.stringify(out)); } }); next(); }
-} else parentPort.on('message', job => parentPort.postMessage(pair(job, workerData)));
-pair.ended = 0;
+  const M = require('./measured.js'), jobs = process.argv[2] === 'all' ? M.pairs() : M.old(), out = [], all = jobs.length;
+  const save = () => {
+    const done = new Map(out.map(r => [r.family + '/' + r.hero, {print: M.print(r.family, r.hero), ...r}])), kept = new Map(M.results().map(r => [r.family + '/' + r.hero, r]));
+    require('fs').writeFileSync(M.FILE, '[' + M.pairs().map(p => done.get(p.join('/')) || kept.get(p.join('/'))).filter(Boolean).map(r => JSON.stringify(r)).join(',\n') + ']\n'); console.log(out.length + ' pairs measured; now: node build-test.js');
+  };
+  for (let k = 0; k < Math.min(2, all); k++) { const w = new Worker(__filename); const next = () => jobs.length ? w.postMessage(jobs.shift()) : w.terminate(); w.on('message', r => { out.push(r); process.stderr.write(`${r.family}/${r.hero} ${r.won}/${r.games}\n`); if (out.length === all) save(); next(); }); next(); }
+  if (!all) console.log('nothing changed');
+} else parentPort.on('message', job => parentPort.postMessage(pair(job, [LESSONS, LESSON, COUNTED])));

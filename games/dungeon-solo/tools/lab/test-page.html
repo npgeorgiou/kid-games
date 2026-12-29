@@ -24,6 +24,7 @@
   .tile.target { box-shadow: 0 0 0 6px #ff9a1f inset, 0 3px 6px #0006; }   /* the tiles it acts on */
   .tile.can { cursor: pointer; box-shadow: 0 0 0 5px #efe4c8; }   /* where the hero can go: a still, soft cream ring round the tile */
   #board.idle .tile:not(.can):not([data-kind=hero]):not(.changed) { filter: saturate(0.4) brightness(0.65); }
+  .tile.hushed .pic { opacity: .35; } .tile .sign { position: absolute; top: 6%; right: 6%; width: 20%; height: 20%; color: #fff; }   /* hushed: its ability is gone */
   .tile.unknown { background: #2a2e37 !important; }
   .tile.dead { opacity: .7; }   /* the preview: a monster that would be killed */
   .pips { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: 94%; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px 8px; border-radius: 999px; background: #000000a0; }
@@ -127,7 +128,7 @@
 // 1. A battle is the engine's game: a level is one family (the neutrals are one level). It is a battle of a hero's journey, or in free play any level with any hero.
 // 2. While playing, the player edits each unit's fists and share of new monsters, and each tile's amount and share; a unit's change reaches the board at once.
 // 3. Export writes all the numbers as JSON for Claude.
-const LEVELS = /*LEVELS*/, PIC = /*PICTURES*/, TIPS = /*TIPS*/, STRIPS = /*FX*/, WORTH = load('worth.js'), MINDS = /*MINDS*/;
+const LEVELS = /*LEVELS*/, ORDERS = /*ORDERS*/, PIC = /*PICTURES*/, TIPS = /*TIPS*/, STRIPS = /*FX*/, WORTH = load('worth.js'), MINDS = /*MINDS*/;
 const X = E.X(), STEP = 6, MANY = 20;   // MANY: two rows of 10 pips at full size; more show one pip and the count
 const CATEGORY = {heal: 'heal', food: 'heal', armor: 'armor', cloak: 'armor', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
 // tile colours: monsters red (danger) and the boss darker red, the hero blue (the player); every other kind its own colour, none of them red,
@@ -219,21 +220,22 @@ function resetFamily() {
 }
 
 // SECTION: JOURNEY -- each hero's 10 battles, the gold, the items
-// 1. trip: the gold and the bought items are shared by all heroes; at: how many battles each hero has won on his journey; worn: the items each carries.
-// 2. A battle won moves that hero one stop on and pays the gold he collected in it; a battle lost or left pays nothing.
+// 1. trip: the gold and the bought items are shared by all heroes; beaten: the families each hero has beaten on his journey; worn: the items each carries.
+// 2. A hero meets the families in his own order, easiest first (ORDERS, measured by tools/lab/matrix.js); his next battle is the first he has not beaten, so a new order loses nothing. A battle won moves that hero one stop on and pays the gold he collected in it; a battle lost or left pays nothing.
 // 3. A finished journey (done) puts that hero's two abilities in the shop.
 const TRIP = 'dungeon-journey', CARRY = 4, PRICE = 5;   // PRICE: what an item costs until he sets another price
-let trip = {gold: 0, owned: [], done: [], at: {}, worn: {}, hero: null, price: PRICE};
+let trip = {gold: 0, owned: [], done: [], beaten: {}, worn: {}, hero: null, price: PRICE};
 try { trip = Object.assign(trip, JSON.parse(localStorage.getItem(TRIP) || '{}')); } catch (e) {}
+if (trip.at) { for (const h in trip.at) trip.beaten[h] = ORDERS[h].slice(0, trip.at[h]); delete trip.at; }   // a journey saved as a count of battles
 const keep = () => { try { localStorage.setItem(TRIP, JSON.stringify(trip)); } catch (e) {} };
 const mode = m => { document.body.className = m; }, playing = () => document.body.classList.contains('playing');   // journey: the map and the shop; playing: a battle of the journey; free: any level, any hero
-const won = h => trip.at[h] || 0, equipped = () => trip.worn[trip.hero] || [];
+const beaten = h => trip.beaten[h] || [], won = h => beaten(h).length, nextOf = h => ORDERS[h].find(f => !beaten(h).includes(f)), equipped = () => trip.worn[trip.hero] || [];
 // Menders' ability is in the shop from the start: it is the owner's "fists back to full"
 const forSale = () => Object.keys(E.ITEMS).filter(id => !E.ITEMS[id].hero || id === 'menders:a' || trip.done.includes(E.ITEMS[id].hero));
 const itemIcon = id => { const it = E.ITEMS[id]; if (!it.make) return icon(it.pic); const c = chip(it.make); c.onmousemove = c.onmouseleave = null; return c; };   // a maker shows the tile it makes
 function openMap() { hideTip(); mode('journey'); trip.hero = trip.hero || Object.keys(E.HEROES)[0]; drawMap(); }
 function openFree() { hideTip(); mode('free'); begin(); }
-function goFight() { hero = trip.hero; level = LEVELS[won(hero)]; mode('playing'); begin(); }
+function goFight() { hero = trip.hero; level = nextOf(hero); mode('playing'); begin(); }
 function tapItem(id) {
   const list = equipped(), has = trip.owned.includes(id);
   if (E.ITEMS[id].hero === trip.hero) return;   // his own already
@@ -242,7 +244,7 @@ function tapItem(id) {
   else if (list.length < CARRY) trip.worn[trip.hero] = [...list, id];
   keep(); drawMap();
 }
-function winBattle(S) { trip.gold += S.gold; trip.at[hero] = won(hero) + 1; if (won(hero) === LEVELS.length && !trip.done.includes(hero)) trip.done.push(hero); keep(); }
+function winBattle(S) { trip.gold += S.gold; trip.beaten[hero] = [...beaten(hero), level]; if (won(hero) === LEVELS.length && !trip.done.includes(hero)) trip.done.push(hero); keep(); }
 function itemCard(id, own) {
   const it = E.ITEMS[id], has = trip.owned.includes(id), on = equipped().includes(id), his = own || it.hero === trip.hero;
   const right = his ? el('span', {className: 'tag', textContent: own ? it.kind ? 'Ability' : 'Passive' : 'His own'}) : has ? el('span', {className: 'tag', textContent: on ? 'Carried' : 'Bought'}) : el('span', {className: 'cost'}, [icon('gold'), String(trip.price)]);
@@ -250,18 +252,18 @@ function itemCard(id, own) {
   card.dataset.item = id; if (!own) card.onclick = () => tapItem(id); return card;
 }
 function drawMap() {
-  const box = document.getElementById('journey'), h = trip.hero, H = E.HEROES[h], n = won(h), over = n === LEVELS.length, goods = box.querySelector('.goods'), scroll = goods ? goods.scrollTop : 0; box.innerHTML = '';
+  const box = document.getElementById('journey'), h = trip.hero, H = E.HEROES[h], n = won(h), next = nextOf(h), over = !next, goods = box.querySelector('.goods'), scroll = goods ? goods.scrollTop : 0; box.innerHTML = '';
   const price = d => () => { if (trip.price + d > 0) { trip.price += d; keep(); drawMap(); } };
   box.append(el('div', {className: 'head'}, [el('h2', {textContent: 'Journey'}), el('span', {className: 'purse'}, [icon('gold'), el('span', {id: 'purse', textContent: trip.gold})]),
     el('span', {className: 'right'}, [el('button', {id: 'free', textContent: 'Free play', onclick: openFree})])]));
   box.append(el('div', {id: 'party'}, Object.entries(E.HEROES).map(([k, x]) => el('div', {className: 'hcard' + (k === h ? ' on' : '') + (trip.done.includes(k) ? ' done' : ''), onclick: () => { trip.hero = k; keep(); drawMap(); }},
     [icon(trip.done.includes(k) ? 'done' : x.a), el('span', {textContent: x.name}), el('div', {className: 'dots'}, LEVELS.map((_, i) => el('i', {className: i < won(k) ? 'won' : ''})))]))));
-  box.append(el('div', {id: 'road'}, LEVELS.map((f, i) => el('div', {className: 'stop' + (i < n ? ' won' : i === n ? ' now' : '')}, [icon(unitsOf(f)[0]), el('span', {textContent: (i + 1) + ' ' + title(f)})]))));
-  const kit = el('div', {className: 'panel', id: 'kit'}), foes = over ? [] : unitsOf(LEVELS[n]);
+  box.append(el('div', {id: 'road'}, ORDERS[h].map((f, i) => el('div', {className: 'stop' + (beaten(h).includes(f) ? ' won' : f === next ? ' now' : '')}, [icon(unitsOf(f)[0]), el('span', {textContent: (i + 1) + ' ' + title(f)})]))));
+  const kit = el('div', {className: 'panel', id: 'kit'}), foes = over ? [] : unitsOf(next);
   kit.append(el('h3', {}, [el('span', {textContent: H.name + ' carries'})]));
   const worn = el('div', {className: 'worn'}, [itemCard(h + ':p', true), itemCard(h + ':a', true)]);
   for (let k = 0; k < CARRY; k++) worn.append(equipped()[k] ? itemCard(equipped()[k]) : el('div', {className: 'item empty'}));
-  kit.append(worn, el('h3', {}, [el('span', {textContent: over ? 'Journey finished' : 'Next: ' + (n + 1) + ' ' + title(LEVELS[n])}), el('button', {id: 'battle', textContent: over ? 'Start again' : 'Battle', onclick: () => { if (over) { trip.at[h] = 0; keep(); drawMap(); } else goFight(); }})]));
+  kit.append(worn, el('h3', {}, [el('span', {textContent: over ? 'Journey finished' : 'Next: ' + (n + 1) + ' ' + title(next)}), el('button', {id: 'battle', textContent: over ? 'Start again' : 'Battle', onclick: () => { if (over) { trip.beaten[h] = []; keep(); drawMap(); } else goFight(); }})]));
   if (foes.length <= 3) foes.forEach(k => kit.append(el('div', {className: 'foe'}, [icon(k), el('span', {}, [el('b', {textContent: X[k].name + ': '}), X[k].text])])));
   else { const row = el('div', {className: 'items'}); row.style.flexWrap = 'wrap'; foes.forEach(k => { const s = el('div', {className: 'slot'}, [icon(k)]); tipFor(s, X[k].name, X[k].text); row.append(s); }); kit.append(row); }   // the neutrals: too many to write out
   const shop = el('div', {className: 'panel', id: 'shop'}, [el('h3', {}, [el('span', {textContent: 'Items'}), el('span', {className: 'stepper'}, ['Price of an item', icon('gold'), el('button', {textContent: '−', onclick: price(-1)}), el('b', {textContent: trip.price}), el('button', {textContent: '+', onclick: price(1)})])]), el('div', {className: 'goods'}, forSale().map(id => itemCard(id)))]);
@@ -269,7 +271,7 @@ function drawMap() {
 }
 function drawTrip(S) {
   const t = document.getElementById('trip'); t.innerHTML = ''; if (!playing()) return;
-  t.append(el('span', {textContent: 'Battle ' + (LEVELS.indexOf(level) + 1) + ': ' + title(level)}), el('span', {className: 'purse'}, [icon('gold'), String(S.gold)]), el('button', {id: 'leave', textContent: 'Leave the battle', onclick: () => { if (!busy) openMap(); }}));
+  t.append(el('span', {textContent: 'Battle ' + (won(hero) + (E.state().state === 'won' && beaten(hero).includes(level) ? 0 : 1)) + ': ' + title(level)}), el('span', {className: 'purse'}, [icon('gold'), String(S.gold)]), el('button', {id: 'leave', textContent: 'Leave the battle', onclick: () => { if (!busy) openMap(); }}));
 }
 
 /*EFFECTS*/
@@ -302,6 +304,7 @@ function showTip(ev, name, text) { const t = document.getElementById('tip'); t.i
 function hideTip() { document.getElementById('tip').style.display = 'none'; }
 // a tile's name and what it does, with the amount the player set
 function tileText(k) {
+  if (k === 'poison' && E.supplied(k)) return [TIPS[k][0], 'Gives you ' + E.supplied(k) + (E.supplied(k) === 1 ? ' fist.' : ' fists.')];   // Antidote
   const [name, text] = TIPS[k] || [title(k), ''], n = E.amountOf(k);
   return [name, n === undefined ? text : text.replace(/\d+( fists?)?/, (_, fists) => n + (fists ? n === 1 ? ' fist' : ' fists' : ''))];
 }
@@ -309,6 +312,7 @@ function tileTip(S, i) {
   const t = S.tiles[i];
   if (i === S.hero) { const H = E.HEROES[S.who]; return [H.name, H.passive + ' Ability: ' + H.active]; }
   if (!t) return null;
+  if (t.hushed) return [X[t.kind].name, 'Hushed: it has no ability.'];
   if (t.m) return X[t.kind] ? [X[t.kind].name, X[t.kind].text] : TIPS[t.kind] || [title(t.kind), ''];
   return tileText(t.kind);
 }
@@ -321,7 +325,7 @@ function drawPreview(to) {
     const t = now[i], n = next.tiles[i]; if (!t || i === S.hero || (i === to && !t.m)) continue;
     const dead = !n && !alive.has(t.id), after = n || {...t, life: 0, arm: 0};
     if (!dead && !n) continue;
-    const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life || n.arm !== t.arm || n.f !== t.f || n.g !== t.g;
+    const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life || n.arm !== t.arm || n.f !== t.f || n.g !== t.g || n.hushed !== t.hushed;
     if (!ch) continue;
     paint(cells[i], {...next, hero: S.hero, tiles: next.tiles.map((x, j) => j === i ? after : x)}, i);
     if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('fist', after.life, dead || same ? Math.max(t.life, after.life, after.mx) : after.life, 'bottom')), grown(cells[i], after);
@@ -345,12 +349,13 @@ function paint(cell, S, i, flip) {
     face(t.kind === 'boss' ? 'boss' : 'monster'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
     c.append(t.life < t.mx ? slots('fist', t.life, t.mx, 'bottom') : pips('fist', t.life, 'bottom')); grown(c, t);   // an empty slot for each fist it lost
     if (t.armMax) { c.append(slots('armor', t.arm, t.armMax, 'bottom2')); c.classList.add('armored'); }
-    if (t.kind === 'bloat') c.append(pips('rest', Math.max(0, 3 - t.f), 'bottom2'));
+    if (t.hushed) { c.classList.add('hushed'); const h = icon('mute'); h.classList.add('sign'); c.append(h); } else if (t.kind === 'bloat') c.append(pips('rest', Math.max(0, 3 - t.f), 'bottom2'));
   } else if (t) {
     face(CATEGORY[t.kind] || 'rest'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
     const sup = E.SUPPLIES[t.kind];
     if (sup) c.append(pips(sup[0] === 'life' ? 'fist' : 'armor', E.supplied(t.kind), 'bottom gives'));
     c.append(pips('fist', E.damageOf(t.kind), !E.blastOf(t.kind) ? 'top' : 'udlr'[t.dir] === 'd' ? 'bottom above' : 'bottom'));   // at the top: it hits the hero; at the bottom: it hits monsters
+    if (t.kind === 'poison') c.append(pips('fist', E.supplied('poison'), 'bottom gives'));   // Antidote
     if (t.kind === 'rest') c.append(pips('fist', E.supplied('rest'), 'bottom gives'));   // Frostborn
     if (t.kind === 'fire' && t.dir >= 0) c.querySelector('.pic').style.rotate = fireTurn(t.dir) + 'rad';
     if (t.kind === 'gold') c.append(pips('gold', E.amountOf('gold') + (t.g || 0), 'bottom'));
@@ -372,7 +377,7 @@ function drawBoard(S, flip) {
 const LINES = [[0, 2, 1], [3, 5, 4], [6, 8, 7], [0, 6, 3], [1, 7, 4], [2, 8, 5]];   // two Cornerers across each other in a row or column, and the tile between them
 const centre = i => [cells[i].offsetLeft + tileSize / 2, cells[i].offsetTop + tileSize / 2];
 const fxLayer = () => document.getElementById('fx');
-const live = S => LINES.filter(([a, b]) => [a, b].every(j => S.tiles[j] && S.tiles[j].kind === 'cornerer' && j !== S.hero));
+const live = S => LINES.filter(([a, b]) => [a, b].every(j => S.tiles[j] && S.tiles[j].kind === 'cornerer' && !S.tiles[j].hushed && j !== S.hero));
 function drawBeams(S) {
   fxLayer().querySelectorAll('.beam').forEach(b => b.remove());
   for (const [a, b] of live(S)) {
@@ -424,7 +429,7 @@ const BLAST_SOUND = {keg: 'boom', dynamite: 'boom', fire: 'fire', bolt: 'bolt', 
 // what is heard for an event; before: the board it happens on
 function soundOf(ev, before) {
   const kind = ev.type === 'struck' && before.tiles[ev.from] && before.tiles[ev.from].kind;
-  return {move: 'step', hurt: 'hit', die: 'die', struck: kind === 'mage' || ev.how === 'magic' ? 'magic' : 'hurt', hurtHero: stepKind === 'poison' ? 'poison' : 'hurt', gain: ev.n > 0 && GAIN_SOUND[ev.stat], mheal: 'grow', grow: 'grow', hoard: 'gold', blast: BLAST_SOUND[ev.kind], turn: 'turn', burst: 'break', swap: 'swap', trade: 'swap', appear: ev.board.tiles[ev.at] && ev.board.tiles[ev.at].kind === 'boss' && 'boss'}[ev.type];
+  return {move: 'step', hurt: 'hit', die: 'die', struck: kind === 'mage' || ev.how === 'magic' ? 'magic' : 'hurt', hurtHero: stepKind === 'poison' ? 'poison' : 'hurt', gain: ev.n > 0 && GAIN_SOUND[ev.stat], mheal: 'grow', grow: 'grow', hoard: 'gold', blast: BLAST_SOUND[ev.kind], turn: 'turn', burst: 'break', swap: 'swap', trade: 'swap', cut: 'break', hush: 'magic', appear: ev.board.tiles[ev.at] && ev.board.tiles[ev.at].kind === 'boss' && 'boss'}[ev.type];
 }
 async function show(ev, before) {
   const S = ev.board, heard = soundOf(ev, before); if (heard) sound(heard);
@@ -456,6 +461,7 @@ async function show(ev, before) {
     case 'grow': await cells[ev.by].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; ev.at.forEach(j => play('grow', j, 0.7)); await wait(220); break;
     case 'blast': { const e = {...ev, from: ev.at}; await overBoard(blastTime(e), (g, k) => paintBlast(g, e, k, centre, tileSize, (...a) => picOn(g, ...a))); break; }
     case 'turn': await cells[ev.at].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; break;   // Reedstalkers turn a fireball or knife
+    case 'hush': await wait(play('magic', ev.at)); break;
     case 'burst': await wait(play('burst', 4, 3) * 0.7); break;
     case 'swap': {   // two tiles trade places
       const ga = ghostOf(ev.a), gb = ghostOf(ev.b); cells[ev.a].style.visibility = cells[ev.b].style.visibility = 'hidden';
@@ -513,7 +519,7 @@ function drawHero(S = E.state()) {
   // an active: its button; what: the engine's name for it
   const button = (what, pic, name, text) => {
     const uses = E.usesOf(what), using = (S.aim || S.rampage) && S.using === what, can = using && E.targets();
-    const [state, word] = using ? ['on', !can.length ? 'No target' : can.every(E.isMonster) ? 'Tap a monster' : 'Tap a tile'] : !uses ? ['used', 'Used'] : !E.activeOn() ? ['used', 'Frozen'] : ['ready', 'Ready'];
+    const [state, word] = using ? ['on', !can.length ? 'No target' : can.every(E.isMonster) ? 'Tap a monster' : 'Tap a tile'] : !uses ? ['used', 'Used'] : !E.activeOn() ? ['used', 'Frozen'] : E.lacks(what) ? ['used', E.lacks(what)] : ['ready', 'Ready'];
     const b = el('div', {className: 'slot act ' + state, onclick: () => act(() => E.press(what))}, [pic, el('b', {textContent: word})]); tipFor(b, name, text);
     b.dataset.uses = uses; b.style.margin = uses * RING + 'px';   // a border for each use he has
     b.style.boxShadow = [...Array(uses)].flatMap((_, k) => [`0 0 0 ${k * RING + 3}px #262a33`, `0 0 0 ${(k + 1) * RING}px #5fd16a`]).join(', '); return b;

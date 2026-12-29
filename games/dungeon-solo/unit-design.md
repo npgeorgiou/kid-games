@@ -30,3 +30,4 @@ For a family of units, a hero or an item, these steps in order; nothing is skipp
    - Each unit is hard to kill for a different reason, so at every board a different unit is the best first kill.
 
 - Bonuses stack with no cap for units and items; a hero's fists and armor stop at 5 (Bastion's armor at 10).
+- When a family or hero is changed: measure it again and rebuild (first line of `WARNINGS.md`), or the battles are in the wrong order.

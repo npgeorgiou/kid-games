@@ -19,7 +19,7 @@ Open `test.html`. On the map pick a hero, buy and carry items, and tap Battle: a
 | `tools/make-sounds.py` | Makes the sounds that are not recordings |
 | `tools/flows.py`, `tools/harness.py` | The tests |
 | `tools/lab/player.js`, `worth.js` | The smart player: learns from its own games what a board is worth, looks 2 or 3 moves ahead; Shuffler chooses its swaps with `worth.js` |
-| `tools/lab/matrix.js` | Wins of every hero against every family, with the smart player: `node matrix.js > families/matrix.json` (about an hour) |
+| `tools/lab/matrix.js` | Wins of every hero against every family, with the smart player; decides the order of each hero's battles. `node matrix.js` measures only what changed, 100 games a pair (`measured.js` knows what changed), then rebuild |
 | `tools/lab/families/matrix.json` | Its results, and what the player learned against Shuffler's family (built into `test.html`) |
 | `tools/lab/families/<family>.lab.json` | How much each unit and trio harms the hero: `node family.js 30 <ids> > families/<family>.lab.json` |
 | `tools/lab/memory.js` | What each unit remembers that is not drawn on its tile (`node memory.js <games> <ids>`) |
@@ -39,12 +39,11 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 
 ## Now
 
-10 heroes, 9 families and the neutrals, playable, with sounds; the journey, the shop and its 20 items, and every hero's two abilities as items.
+10 heroes, 9 families and the neutrals, playable, with sounds; the journey, the shop and its items, and every hero's two abilities as items.
 
 ## Open
 
 - The owner tries the journey: is the price right, and are the first battles winnable without items.
-- Which of the suggested items in `enemy-item-options.md` to build.
 - Heroes and families out of line in `tools/lab/families/matrix.json`: the owner decides what changes.
 
 ## Task list
