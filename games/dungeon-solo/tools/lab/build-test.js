@@ -30,7 +30,7 @@ TIPS.boss[1] = '+1 fist while it stands in a full line.'; TIPS.heal[1] = 'Gives 
 const FX = Object.fromEntries(fs.readdirSync(path.join(LAB, 'fx')).map(f => { const b = fs.readFileSync(path.join(LAB, 'fx', f)); return [f.slice(0, -4), {src: 'data:image/png;base64,' + b.toString('base64'), frames: b.readUInt32BE(16) / b.readUInt32BE(20)}]; }));
 const FXJS = fs.readFileSync(path.join(GAME, '..', '..', 'tools', 'particle-effects', 'fx.js'), 'utf8');
 const families = fs.readdirSync(path.join(LAB, 'families')).filter(f => f.endsWith('.js')).sort();
-const files = {'engine.js': 'engine.js', 'ideas.js': 'ideas.js'};
+const files = {'engine.js': 'engine.js', 'ideas.js': 'ideas.js', 'worth.js': 'worth.js'};
 for (const f of families) files['families/' + f] = 'families/' + f;
 const page = fs.readFileSync(path.join(GAME, 'dungeon-solo.html'), 'utf8');
 const numbers = page.slice(page.indexOf('// SECTION: NUMBERS'), page.indexOf('// SECTION: RULES')) + '// SECTION: RULES';
@@ -63,6 +63,7 @@ html = html.replace('/*BUNDLE*/', () => bundle.replace(/<\/script/gi, '<\\/scrip
   .replace('/*PICTURES*/', () => JSON.stringify(svg))
   .replace('/*FX*/', () => JSON.stringify(FX)).replace('/*FXJS*/', () => FXJS).replace('/*EFFECTS*/', () => page.slice(page.indexOf('// SECTION: EFFECTS'), page.indexOf('// SECTION: PICTURES')))
   .replace('/*NUMBERS*/', () => JSON.stringify(JSON.parse(fs.readFileSync(path.join(LAB, 'numbers.json'), 'utf8'))))   // the owner's numbers, as his Export all gives them
+  .replace('/*MINDS*/', () => JSON.stringify({collision: Object.fromEntries(JSON.parse(fs.readFileSync(path.join(LAB, 'families', 'matrix.json'), 'utf8')).filter(p => p.brain).map(p => [p.hero, p.brain]))}))   // what the smart player learned against the family of Shuffler
   .replace('/*TIPS*/', () => JSON.stringify(TIPS));
 fs.writeFileSync(path.join(GAME, 'test.html'), html);
 console.log('test.html:', levels.map(l => l.id + ' ' + Math.round(l.harm * 100)).join(', '));

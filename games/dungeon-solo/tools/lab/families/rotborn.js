@@ -5,8 +5,8 @@ module.exports = h => {
   const {S, mon, T, E} = h;
   return {
     ghoul: {
-      name: 'Ghoul', body: {life: 2},
-      text: 'Any death: +3 fists.',
+      name: 'Ghoul', body: {life: 2}, cap: 10,
+      text: 'Any death: +3 fists, up to 10.',
       note: 'Grows from every death. Kill it before the others.',
       interacts: [{with: 'bloat', short: 'deaths', reason: 'makes Ghoul grow from each Maggot a burst kills'}],
       any: (c, o) => { E.grow(o, GROW); },

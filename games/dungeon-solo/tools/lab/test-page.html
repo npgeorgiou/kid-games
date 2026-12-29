@@ -29,7 +29,7 @@
   .pips { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: 94%; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px 8px; border-radius: 999px; background: #000000a0; }
   .pips.top { top: 6%; } .pips.bottom { bottom: 6%; } .pips.bottom2 { bottom: calc(6% + var(--pip) + 14px); }
   [data-kind=hero] .pips.slots, .armored .pips.slots { --pip: min(var(--tile) / 8, calc((var(--tile) * .92 - 34px) / var(--n))); max-width: none; flex-wrap: nowrap; }   /* the hero's fists and armor: a row of --n fits the tile */
-  .pips .extra { color: #d08cff; }   /* fists from where one stands or who stands beside: violet (Legion, Phalanx, Banner) */
+  .pips .extra { color: #d08cff; }   /* fists from where one stands or who stands beside: violet (Legion) */
   .pips .bonus { color: #ffd23f; } .pips .weak { opacity: .4; }   /* fists held past the limit, or grown: gold; his own that a Chill takes off his hit: faint */
   .gives [data-pip=fist] { color: #5fd16a; }   /* a tile that gives fists: green; one that takes them: red */
   .slot-empty { width: var(--pip); height: var(--pip); box-sizing: border-box; border-radius: 28%; border: 2px solid currentColor; background: #0008; opacity: .55; }
@@ -103,7 +103,7 @@
 // 1. A game is the lab engine's game: a level is one family (the neutrals are one level); the hero is picked and can be changed at any time.
 // 2. While playing, the player edits each unit's fists and share of new monsters, and each hero's starting fists and armor; a unit's change reaches the board at once.
 // 3. Export writes all the numbers as JSON for Claude.
-const LEVELS = /*LEVELS*/, PIC = /*PICTURES*/, TIPS = /*TIPS*/, STRIPS = /*FX*/;
+const LEVELS = /*LEVELS*/, PIC = /*PICTURES*/, TIPS = /*TIPS*/, STRIPS = /*FX*/, WORTH = load('worth.js'), MINDS = /*MINDS*/;
 const X = E.X(), STEP = 6, MANY = 20, SLOTS = 5;   // MANY: two rows of 10 pips at full size; more show one pip and the count
 const CATEGORY = {heal: 'heal', food: 'heal', armor: 'armor', cloak: 'armor', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
 // tile colours: monsters red (danger) and the boss darker red, the hero blue (the player); every other kind its own colour, none of them red,
@@ -125,6 +125,16 @@ const unitDefault = k => { const f = NUMBERS.families[X[k].fam]; return {life: f
 const KEY = 'dungeon-test-fists';   // never rename it: every new file reads his numbers from here
 let tune = {units: {}, heroes: {}, board: null};
 try { tune = Object.assign(tune, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+// A number the owner ordered in a new file reaches a player who has saved numbers: a three-way merge, as in version control. tune.from: the numbers the saved ones started from; a number this file changed since then is taken from the file, every other saved one stays. Shares go together, as they add up to 100%.
+const FIRST = JSON.parse(JSON.stringify(NUMBERS));   // what saved numbers without tune.from started from
+Object.assign(FIRST.families.growers.sprout, {share: 21}); FIRST.families.growers.gardener.share = FIRST.families.growers.root.share = 39; FIRST.families.legion.banner.fists = FIRST.families.thieves.smuggler.fists = 1;
+{
+  const from = tune.from || FIRST, other = (a, b) => JSON.stringify(a) !== JSON.stringify(b), shares = f => Object.entries(f || {}).map(([k, u]) => [k, u.share]);
+  for (const [f, units] of Object.entries(NUMBERS.families)) { const was = from.families[f] || {}, mixed = other(shares(was), shares(units)); for (const [k, u] of Object.entries(units)) { const mine = tune.units[k]; if (!mine) continue; if (mixed) delete mine.share; if (!was[k] || was[k].fists !== u.fists) delete mine.life; } }
+  for (const [k, h] of Object.entries(NUMBERS.heroes)) { const mine = tune.heroes[k], was = from.heroes[k] || {}; if (!mine) continue; if (was.fists !== h.fists) delete mine.life; if (was.armor !== h.armor) delete mine.armor; }
+  if (tune.board) { if (from.tiles.monstersAtStart !== NUMBERS.tiles.monstersAtStart) delete tune.board.start; for (const [k, n] of Object.entries(NUMBERS.tiles.amounts)) if (from.tiles.amounts[k] !== n && tune.board.amounts) delete tune.board.amounts[k]; if (other(from.tiles.shares, NUMBERS.tiles.shares)) delete tune.board.tiles; }
+  tune.from = NUMBERS;
+}
 for (const k of Object.keys(X)) tune.units[k] = Object.assign(unitDefault(k), tune.units[k]);
 for (const k of Object.keys(E.HEROES)) { tune.heroes[k] = Object.assign({...HERO_DEFAULT[k]}, tune.heroes[k]); Object.assign(E.HEROES[k].start, tune.heroes[k]); }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(tune)); } catch (e) {} };
@@ -136,6 +146,7 @@ function begin() {
   const ids = unitsOf(level);
   cfg = {pool: ids, vanilla: false, bodies: {}, odds: {}, startMonsters: tune.board.start, tileOdds: tileOddsOf()};
   ids.forEach(k => { cfg.bodies[k] = {life: tune.units[k].life}; cfg.odds[k] = tune.units[k].share; });
+  E.setJudge(MINDS[level] && (() => { const s = E.state(); return WORTH.worth(MINDS[level][s.who], cfg.pool); }));   // Shuffler chooses its swaps with what the smart player learned
   E.start(hero, Math.random() * 1e9 | 0, cfg);
   seen = new Set(); document.getElementById('end').style.display = 'none';
   drawAll(null);
@@ -214,8 +225,8 @@ function heroFists(S) {
   [...box.children].forEach((s, k) => { if (k < Math.max(S.life, hit)) { if (k >= S.life) { s.classList.remove('bonus'); s.classList.add('extra'); } else if (k >= cap) s.classList.add('bonus'); else if (k >= hit) s.classList.add('weak'); } });   // held past the limit (eaten by Devourers): gold too
   return box;
 }
-// a monster's fists: its own red, those it grew gold (Hoarder), those from where it stands violet (Phalanx, Banner)
-function grown(cell, t) { const own = t.birth ?? t.life; cell.querySelectorAll('.pips.bottom > svg').forEach((s, k) => { if (k >= Math.max(own, t.life - (t.xl || 0))) s.classList.add('extra'); else if (k >= own) s.classList.add('bonus'); }); }
+// a monster's fists: its own red, all others gold (grown, or from where it stands)
+function grown(cell, t) { cell.querySelectorAll('.pips.bottom > svg').forEach((s, k) => { if (k >= (t.birth ?? t.life)) s.classList.add('bonus'); }); }
 function tipFor(e, name, text) { e.onmousemove = ev => showTip(ev, name, text); e.onmouseleave = hideTip; }
 function showTip(ev, name, text) { const t = document.getElementById('tip'); t.innerHTML = ''; t.append(el('b', {textContent: name}), el('span', {textContent: text})); t.style.display = 'block'; t.style.left = Math.min(ev.clientX + 18, innerWidth - 300) + 'px'; t.style.top = (ev.clientY + 18) + 'px'; }
 function hideTip() { document.getElementById('tip').style.display = 'none'; }
@@ -267,7 +278,7 @@ function paint(cell, S, i, flip) {
   } else if (t) {
     face(CATEGORY[t.kind] || 'rest'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
     const sup = E.SUPPLIES[t.kind];
-    if (sup) c.append(pips(sup[0] === 'life' ? 'fist' : 'armor', sup[1], 'bottom gives'));
+    if (sup) c.append(pips(sup[0] === 'life' ? 'fist' : 'armor', E.supplied(t.kind), 'bottom gives'));
     c.append(pips('fist', E.damageOf(t.kind), t.kind === 'poison' ? 'top' : 'udlr'[t.dir] === 'd' ? 'bottom above' : 'bottom'));   // at the top: it hits the hero; at the bottom: it hits monsters
     if (t.kind === 'fire' && t.dir >= 0) c.querySelector('.pic').style.rotate = fireTurn(t.dir) + 'rad';
     if (t.kind === 'gold') c.append(pips('gold', E.amountOf('gold') + (t.g || 0), 'bottom'));
@@ -361,6 +372,7 @@ async function show(ev, before) {
     case 'hoard': await cells[ev.by].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; play('spark', ev.at, 0.7); await wait(220); break;   // a Hoarder adds gold to a gold tile
     case 'grow': await cells[ev.by].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; ev.at.forEach(j => play('grow', j, 0.7)); await wait(220); break;
     case 'blast': { const e = {...ev, from: ev.at}; await overBoard(blastTime(e), (g, k) => paintBlast(g, e, k, centre, tileSize, (...a) => picOn(g, ...a))); break; }
+    case 'turn': await cells[ev.at].animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.6)'}, {filter: 'brightness(1)'}], {duration: 200}).finished; break;   // Reedstalkers turn a fireball or knife
     case 'burst': await wait(play('burst', 4, 3) * 0.7); break;
     case 'swap': {   // two tiles trade places
       const ga = ghostOf(ev.a), gb = ghostOf(ev.b); cells[ev.a].style.visibility = cells[ev.b].style.visibility = 'hidden';

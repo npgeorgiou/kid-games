@@ -1,7 +1,7 @@
 'use strict';
 // Collision: brawlers who use the shape of the grid. The owner's units: Cornerer, Crusher, Shuffler.
-// Shuffler's choice: a minimax search, as in chess programs. It tries every pair of touching tiles, looks at the best the hero could then do in his next 2 moves, and keeps the swap where that best is worst;
-// how bad the board looks (badness) decides between swaps that come out nearly the same.
+// Shuffler's choice: a minimax search, as in chess programs. It tries every pair of touching tiles, looks at the best the hero could then do in his next 2 moves, and keeps the swap where that best is worst.
+// What a board is worth to the hero is what the smart player learned against this family (worth.js); without it a plain count, where badness decides between swaps that come out nearly the same.
 const ACROSS = [[0, 2, 1], [3, 5, 4], [6, 8, 7], [0, 6, 3], [1, 7, 4], [2, 8, 5]];   // two tiles across each other in a row or column, and the tile between them
 const GOOD = ['heal', 'food', 'armor', 'cloak', 'gold', 'shrine', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
 const CRUSH = 1;
@@ -42,7 +42,7 @@ module.exports = h => {
         if (S().still || S().secret) return;   // secret: his swap depends on the tile that is still to come
         const s = S(), free = j => j !== s.hero && j !== i && s.tiles[j];
         let best = null, worst = -Infinity;
-        for (let a = 0; a < 9; a++) for (const b of near(a)) if (a < b && free(a) && free(b)) { swap(a, b); const v = badness() * 0.3 - E.bestFor(2); swap(a, b); if (v > worst) { worst = v; best = [a, b]; } }
+        for (let a = 0; a < 9; a++) for (const b of near(a)) if (a < b && free(a) && free(b)) { swap(a, b); const v = (E.learned() ? 0 : badness() * 0.3) - E.bestFor(2); swap(a, b); if (v > worst) { worst = v; best = [a, b]; } }
         if (best) { swap(...best); E.settle(); E.emit('swap', {a: best[0], b: best[1], by: i}); }
       },
     },

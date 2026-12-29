@@ -26,7 +26,7 @@ module.exports = h => {
       },
     },
     smuggler: {
-      name: 'Smuggler', body: {life: 1},
+      name: 'Smuggler', body: {life: 2},
       text: 'No new healing or armor tiles.',
       note: 'Stops healing and armor coming. Kill it when you need them.',
       interacts: [{with: 'saboteur', short: 'no healing', reason: 'makes Saboteur\'s backfire stay'}],

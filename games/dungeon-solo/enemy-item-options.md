@@ -68,16 +68,16 @@ Ascendants are out (owner). Reedstalkers have no units (owner). Units of the own
 | Growers | Root | Every step or hit: monsters joined to it +1 fist. Fists: 1. |
 | Legion | Recruiter | New tiles are Legion units. Fists: 1. |
 | Legion | Phalanx | +1 fist per monster in its row and column. Fists: 1. |
-| Legion | Banner | Touching monsters +1 fist. Fists: 1. |
+| Legion | Banner | Touching monsters +1 fist. Fists: 2. |
 | Menders | Sticker | Every step or hit: the monster with fewest fists +1 fist. Fists: 1. |
 | Menders | Leech | Every step or hit while it touches you: you lose 1 fist. Fists: 1. |
 | Menders | Poisoner | Healing tiles are poison. Fists: 2. |
-| Rotborn | Ghoul | Any death: +3 fists. Fists: 2. |
+| Rotborn | Ghoul | Any death: +3 fists, up to 10. Fists: 2. |
 | Rotborn | Bloat | After 3 steps or hits it bursts: 2 to every tile, you too. Fists: 2. |
 | Rotborn | Maggot | Killed by a burst: comes back. Fists: 1. |
 | Thieves | Saboteur | Your blast tiles hurt you too. Fists: 2. |
 | Thieves | Hoarder | Only with gold on the board. Every step or hit, if it has less than 10 fists: +1 gold on a gold tile with less than 5, and then +2 fists. Fists: 1. |
-| Thieves | Smuggler | No new healing or armor tiles. Fists: 1. |
+| Thieves | Smuggler | No new healing or armor tiles. Fists: 2. |
 
 Neutral units (owner); how they appear in levels is open.
 

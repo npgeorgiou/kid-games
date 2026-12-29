@@ -34,12 +34,12 @@ function pair([family, hero], [lessons, games, counted]) {
   // the last exam: the mean of the later lessons' weights against the 3 best lessons, on games none has seen
   const late = tried.slice(-Math.ceil(lessons / 2)), mean = () => P.mean(late.map(t => t.brain));
   if (tried.length) for (const brain of [mean(), ...tried.sort((a, b) => b.sum - a.sum).slice(0, 3).map(t => t.brain)]) { let sum = 0; for (let g = 0; g < games; g++) { const r = P.game(hero, 5e6 + g, cfg, brain); sum += r.score + r.won; } if (!best || sum > best.sum) best = {sum, brain}; }
-  const out = {family, hero, games: counted, won: 0, boss: 0, endless: 0, kills: 0, met: {health: 0, blasts: 0, food: 0}, curve};
-  for (let g = 1; g <= counted; g++) { const r = P.game(hero, g, cfg, lessons ? best.brain : null, {depth: DEPTH}); out.won += r.won; out.boss += r.boss; out.endless += r.endless; out.kills += r.kills; if (r.met) for (const k in out.met) out.met[k] += r.met[k]; }
+  const out = {family, hero, games: counted, won: 0, boss: 0, endless: 0, kills: 0, met: {health: 0, blasts: 0, food: 0}, curve, brain: family === 'collision' && best ? best.brain.map(w => [...w].map(v => +v.toPrecision(4))) : undefined};   // Shuffler chooses with it on the test page
+  for (let g = 1; g <= counted; g++) { const r = P.game(hero, g, cfg, best ? best.brain : null, {depth: DEPTH}); out.won += r.won; out.boss += r.boss; out.endless += r.endless; out.kills += r.kills; if (r.met) for (const k in out.met) out.met[k] += r.met[k]; }
   return out;
 }
 if (isMainThread) {
-  const args = [12, 200, 300].map((d, i) => +(process.argv[i + 2] || d)), only = process.argv[5], jobs = Object.keys(NUM.families).flatMap(f => Object.keys(NUM.heroes).map(h => [f, h])).filter(j => !only || only.split(',').includes(j.join('/'))), out = [];
-  for (let k = 0; k < Math.min(2, jobs.length); k++) { const w = new Worker(__filename, {workerData: args}); const next = () => jobs.length ? w.postMessage(jobs.shift()) : w.terminate(); w.on('message', r => { out.push(r); process.stderr.write(`${r.family}/${r.hero} ${r.won}/${r.games} ${JSON.stringify(r.curve)}\n`); next(); }); w.on('exit', () => { if (!jobs.length && !w.done) { w.done = 1; if (++pair.ended === Math.min(2, only ? only.split(',').length : 2)) console.log(JSON.stringify(out)); } }); next(); }
+  const args = [12, 200, 300].map((d, i) => +(process.argv[i + 2] || d)), only = process.argv[5], jobs = Object.keys(NUM.families).filter(f => f !== 'neutrals').flatMap(f => Object.keys(NUM.heroes).map(h => [f, h])).filter(j => !only || only.split(',').includes(j.join('/'))), out = [], hands = Math.min(2, jobs.length);
+  for (let k = 0; k < hands; k++) { const w = new Worker(__filename, {workerData: args}); const next = () => jobs.length ? w.postMessage(jobs.shift()) : w.terminate(); w.on('message', r => { out.push(r); process.stderr.write(`${r.family}/${r.hero} ${r.won}/${r.games} ${JSON.stringify(r.curve)}\n`); next(); }); w.on('exit', () => { if (!jobs.length && !w.done) { w.done = 1; if (++pair.ended === hands) console.log(JSON.stringify(out)); } }); next(); }
 } else parentPort.on('message', job => parentPort.postMessage(pair(job, workerData)));
 pair.ended = 0;

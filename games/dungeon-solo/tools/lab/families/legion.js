@@ -20,7 +20,7 @@ module.exports = h => {
       extra: i => ranks(i),
     },
     banner: {
-      name: 'Banner', body: {life: 1},
+      name: 'Banner', body: {life: 2},
       text: 'Touching monsters +1 fist.',
       note: 'Makes its neighbours tougher. Kill it before them.',
       interacts: [{with: 'phalanx', short: '+1 fist', reason: 'makes Phalanx harder to kill'}],
