@@ -3,7 +3,6 @@
 // Usage: node matrix.js [lessons] [games a lesson] [games to count] > matrix.json   (each pair of hero and family learns on its own games; the counted games are new ones)
 const {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
 const E = require('./engine.js'), P = require('./player.js'), X = E.X(), NUM = require('./numbers.json');
-for (const [k, h] of Object.entries(NUM.heroes)) E.HEROES[k].start = {life: h.fists, armor: h.armor};
 for (const [k, n] of Object.entries(NUM.tiles.amounts)) E.setAmount(k, n);
 const DEPTH = +process.env.DEPTH || 3;
 const LAMBDA = +(process.env.LAMBDA || 0.85), KEEP = +(process.env.KEEP || 0.6);
@@ -41,7 +40,7 @@ function pair([family, hero], [lessons, games, counted]) {
   return out;
 }
 if (isMainThread) {
-  const args = [14, 250, 300].map((d, i) => +(process.argv[i + 2] || d)), only = process.argv[5], jobs = Object.keys(NUM.families).filter(f => f !== 'neutrals').flatMap(f => Object.keys(NUM.heroes).map(h => [f, h])).filter(j => !only || only.split(',').includes(j.join('/'))), out = [], hands = Math.min(2, jobs.length);
+  const args = [14, 250, 300].map((d, i) => +(process.argv[i + 2] || d)), only = process.argv[5], jobs = Object.keys(NUM.families).filter(f => f !== 'neutrals').flatMap(f => Object.keys(E.HEROES).map(h => [f, h])).filter(j => !only || only.split(',').includes(j.join('/'))), out = [], hands = Math.min(2, jobs.length);
   for (let k = 0; k < hands; k++) { const w = new Worker(__filename, {workerData: args}); const next = () => jobs.length ? w.postMessage(jobs.shift()) : w.terminate(); w.on('message', r => { out.push(r); process.stderr.write(`${r.family}/${r.hero} ${r.won}/${r.games} ${JSON.stringify(r.curve)}\n`); next(); }); w.on('exit', () => { if (!jobs.length && !w.done) { w.done = 1; if (++pair.ended === hands) console.log(JSON.stringify(out)); } }); next(); }
 } else parentPort.on('message', job => parentPort.postMessage(pair(job, workerData)));
 pair.ended = 0;

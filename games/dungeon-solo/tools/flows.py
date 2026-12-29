@@ -1,299 +1,14 @@
-# Flow tests: what he does, in the running game, by tapping only. The page is only read (window.look: what is drawn and where).
-# The expected numbers are his approved rules, written out here again: after every tap the board is checked against them.
-import pathlib, random
+# Flow tests: what he does, in the running game (test.html). The expected numbers are his approved rules.
+import pathlib
 from playwright.sync_api import sync_playwright
-GAME = pathlib.Path(__file__).resolve().parent.parent / 'dungeon-solo.html'
+GAME = pathlib.Path(__file__).resolve().parent.parent / 'test.html'
 SCREEN = {'width': 1920, 'height': 980}   # the page's size on his screen
-BASE = {'drummer': (2, 1), 'bearer': (3, 2), 'skirmisher': (3, 2), 'quartermaster': (2, 1), 'boss': (8, 3)}   # life, strength
-LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]]
 NOW = ['']
 def report(ok, name, seen=''): print('%-4s [%s] %-52s %s' % ('PASS' if ok else 'FAIL', NOW[0], name, seen))
-def near(i): return [j for j in range(9) if abs(i//3 - j//3) + abs(i%3 - j%3) == 1]
-SUPPLIES = {'heal': ('life', 5), 'food': ('life', 2), 'armor': ('armor', 5), 'cloak': ('armor', 2)}   # tile kind: what it fills, how much
-BLASTS = {'keg': 3, 'fire': 3, 'bolt': 3, 'knife': 3, 'dynamite': 3}
-def monster(b, i): return b['tiles'][i] is not None and b['tiles'][i]['kind'] in BASE
-def touching(b, i, kind): return [j for j in near(i) if monster(b, j) and b['tiles'][j]['kind'] == kind]
-def reach(b, kind, at, direction=None):   # the tiles a blast on `at` hits, in the order it reaches them
-    if kind == 'dynamite': return [j for j in range(9) if j != at and monster(b, j)]
-    step_of = lambda j: [j - 3, j + 3, j - 1 if j % 3 else -1, j + 1 if j % 3 < 2 else -1][direction]
-    if kind == 'fire':
-        line, j = [], step_of(at)
-        while 0 <= j < 9: line.append(j); j = step_of(j)
-        return [j for j in line if monster(b, j)]
-    if kind == 'knife':
-        j = step_of(at)
-        return [j] if 0 <= j < 9 and monster(b, j) else []
-    hit = [j for j in near(at) if monster(b, j)]
-    if kind == 'bolt':
-        for i in hit: hit += [j for j in near(i) if j != at and monster(b, j) and j not in hit]
-    return hit
-def strength(b, i):
-    k = b['tiles'][i]['kind']; bonus = 1 * len(touching(b, i, 'drummer'))
-    if k == 'boss' and any(i in l and all(monster(b, c) for c in l) for l in LINES): bonus += 1
-    return BASE[k][1] + bonus
-def worn(b, i, n): return max(0, n - b['tiles'][i]['armor'])   # what a hit of n leaves for the hearts after the armor shown
-def aura(b, i): return 2 * len(touching(b, i, 'quartermaster'))
-def raw(b, i): return b['tiles'][i]['life'] - aura(b, i)   # hearts of its own, without the quartermasters' gift
-def shows(b, a, i, left): return a['tiles'][i] is not None and a['tiles'][i]['life'] == max(1, left - aura(b, i) + aura(a, i))   # a monster whose gift went away keeps at least 1
 
-def look(q): return q.evaluate('look()')
-def settle(q): q.wait_for_function('!look().busy', timeout=8000, polling=10); return look(q)
-def tap(q, p): q.mouse.click(p['x'], p['y']); return settle(q)
-CAPV = [5]   # the cap the page in play runs with
-def open_page(browser, query, base='start=3,5,5&cap=5'):
-    q = browser.new_page(viewport=SCREEN); q.errors = []; q.on('pageerror', lambda e: q.errors.append(str(e)))
-    q.goto(GAME.as_uri() + '?speed=40&' + base + '&' + query); q.wait_for_function('window.look'); return q
-
-def less(hit): return hit
-def wound(armor, life, hit): hit = less(hit); held = min(armor, hit); return armor - held, max(0, life - (hit - held))
-
-def wrong(b, a, to):   # what a tap on the neighbour `to` got wrong, going from board b to board a
-    t, hero, out = b['tiles'][to], b['hero'], []
-    life, armor, moved, gold, used = hero['life'], hero['armor'], True, b['gold'], hero['used']
-    if t['kind'] in SUPPLIES:
-        stat, n = SUPPLIES[t['kind']]
-        if stat == 'life': life = min(CAPV[0], life + n)
-        else: armor = min(CAPV[0], armor + n)
-    elif t['kind'] in BLASTS: return wrong_blast(b, a, to)
-    elif t['kind'] == 'gold': gold, life = gold + 1, min(CAPV[0], life + 1)   # Frostborn's thaw
-    elif t['kind'] == 'shrine': used = False
-    elif t['kind'] == 'poison':
-        life = max(0, life - 1)
-        if life == 0: return [] if a['state'] == 'lost' else ['no loss at 0 life']
-    elif t['kind'] != 'rest':
-        hit = 0 if hero['armed'] else strength(b, to)
-        armor, life = wound(armor, life, hit)
-        for _ in touching(b, to, 'skirmisher'): armor, life = wound(armor, life, 1)
-        left = t['life'] - worn(b, to, 3)
-        if life == 0:
-            return [] if a['state'] == 'lost' else ['no loss at 0 life']
-        moved = left <= 0 and worn(b, to, 3) > 0
-        if not moved and (a['tiles'][to] is None or not shows(b, a, to, left)): out.append('survivor life %s, expected %d' % (a['tiles'][to], left))
-    won = moved and t['kind'] == 'boss'
-    kills = b['kills'] + (moved and t['kind'] in BASE and t['kind'] != 'boss')
-    if a['hero']['life'] != life: out.append('life %d, expected %d' % (a['hero']['life'], life))
-    if a['hero']['armor'] != armor: out.append('armor %d, expected %d' % (a['hero']['armor'], armor))
-    if a['gold'] != gold: out.append('gold %d, expected %d' % (a['gold'], gold))
-    if a['hero']['used'] != used: out.append('button used: %s, expected %s' % (a['hero']['used'], used))
-    if a['hero']['cell'] != (to if moved else hero['cell']): out.append('hero on the wrong tile')
-    if a['kills'] != kills: out.append('kills %d, expected %d' % (a['kills'], kills))
-    if a['state'] != ('won' if won else 'play'): out.append('state ' + a['state'])
-    if a['hero']['armed'] and t['kind'] in BASE: out.append('freeze still on after a fight')
-    out += unchanged(b, a, [to, hero['cell']])
-    if moved and not won:
-        new = a['tiles'][hero['cell']]
-        if new is None: out.append('tile left behind not refilled')
-        elif new['kind'] in BASE and raw(a, hero['cell']) != BASE[new['kind']][0]: out.append('new tile wounded')
-        if kills == 20 and b['kills'] == 19 and new['kind'] != 'boss': out.append('no boss after 20 kills')
-        if new and new['kind'] == 'boss' and kills < 20: out.append('boss too early')
-    out += pictured(a)
-    return out
-
-def unchanged(b, a, skip):   # tiles nobody touched keep their own hearts; a new neighbour may change what a quartermaster gives
-    out = []
-    for i in range(9):
-        if i in skip: continue
-        was, now = b['tiles'][i], a['tiles'][i]
-        if now is None or was['kind'] != now['kind']: out.append('tile %d changed' % i)
-        elif was['kind'] in BASE and raw(b, i) != raw(a, i) and min(was['life'], now['life']) > 1: out.append('tile %d hearts changed' % i)
-    return out
-
-def pictured(a):   # what each monster shows is what the rules give it
-    out = []
-    for i in range(9):
-        if monster(a, i) and a['state'] == 'play':
-            t = a['tiles'][i]
-            if t['str'] != strength(a, i): out.append('fists on tile %d: %d, expected %d' % (i, t['str'], strength(a, i)))
-            top = 0 if t['kind'] == 'bearer' else 3 * len(touching(a, i, 'bearer'))
-            if not 0 <= t['armor'] <= top: out.append('armor on tile %d: %s, at most %d' % (i, t['armor'], top))
-    return out
-
-def wrong_blast(b, a, to):   # the hero moves on the tile, then it hurts monsters; no strike back, not even a skirmisher's
-    kind, hero, out = b['tiles'][to]['kind'], b['hero'], []
-    after = {**b, 'hero': {**hero, 'cell': to}, 'tiles': [None if i == to else t for i, t in enumerate(b['tiles'])]}
-    hits = reach(after, kind, to, b['tiles'][to].get('dir'))
-    left = {j: b['tiles'][j]['life'] - worn(b, j, BLASTS[kind]) for j in hits}
-    armor, life = hero['armor'], hero['life']
-    dead = [j for j in left if left[j] <= 0 and worn(b, j, BLASTS[kind]) > 0]
-    won = any(b['tiles'][j]['kind'] == 'boss' for j in dead)
-    kills = b['kills'] + sum(b['tiles'][j]['kind'] != 'boss' for j in dead)
-    got = (a['hero']['cell'], a['hero']['life'], a['hero']['armor'], a['hero']['armed'], a['kills'], a['state'])
-    due = (to, life, armor, hero['armed'], kills, 'won' if won else 'play')
-    if got != due: out.append('%s: %s, expected %s' % (kind, got, due))
-    out += unchanged(b, a, [to, hero['cell']] + dead + [j for j in left if j not in dead])
-    for j in left:
-        if j not in dead and (a['tiles'][j] is None or not shows(b, a, j, left[j])): out.append('%s: tile %d wrong' % (kind, j))
-    if not won and any(a['tiles'][i] is None for i in [hero['cell']] + dead): out.append('emptied tile not refilled')
-    return out + pictured(a)
-
-def sensible(b):   # which neighbour a careful player takes
-    h = b['hero']; boss = next((i for i in range(9) if b['tiles'][i] and b['tiles'][i]['kind'] == 'boss'), None)
-    def score(j):
-        t = b['tiles'][j]
-        all_left = h['life'] + h['armor']
-        if t['kind'] in BLASTS: return 3 * len(reach(b, t['kind'], j, t.get('dir')))
-        if t['kind'] in SUPPLIES: stat, n = SUPPLIES[t['kind']]; return 2.0 * min(n, CAPV[0] - h[stat]) - 1 + (8 if boss is not None and j in near(boss) else 0)
-        if t['kind'] in ('gold', 'rest', 'shrine'): return 0.5
-        if t['kind'] == 'poison': return -2
-        st = 0 if h['armed'] else strength(b, j)
-        if st >= all_left: return -100
-        kill = t['life'] <= worn(b, j, 3); v = (6 if kill else 1) - (2 if all_left > 6 else 4) * st
-        if boss is not None:
-            if j == boss: v += 30 if all_left > st + 1 else 0
-            elif kill and j in near(boss): v += 8
-        return v
-    return max(near(h['cell']), key=score)
-
-def play(q, choose, use_button=True):   # play on until the game ends; returns (end board, rule breaks, boss seen)
-    b, bad, boss = look(q), [], False
-    for _ in range(300):
-        if b['state'] != 'play': break
-        to = choose(b); t = b['tiles'][to]
-        if use_button and not b['hero']['used'] and t['kind'] in BASE and (strength(b, to) >= 3 or t['kind'] == 'boss'):
-            b = tap(q, b['button']); 
-            if not b['hero']['armed']: bad.append('button did not arm')
-        a = tap(q, b['cells'][to]); bad += wrong(b, a, to); b = a
-        boss = boss or any(x and x['kind'] == 'boss' for x in b['tiles'])
-    return b, bad, boss
-
-def f_whole_game(br):
-    CAPV[0] = 10
-    for seed in range(1, 80):   # careful play to a win
-        q = open_page(br, 'seed=%d' % seed, 'start=3,10,10&cap=10'); end, bad, boss = play(q, sensible)
-        if end['state'] == 'won' or bad: break
-        q.close()
-    report(not bad and end['state'] == 'won' and boss and end['kills'] >= 20, 'careful play: rules hold, boss after 20, win', 'seed %d, %s' % (seed, bad[:3] or end['state']))
-    again = tap(q, end['button'])
-    report(again['state'] == 'play' and again['hero']['life'] == 10 and again['hero']['armor'] == 10 and again['kills'] == 0 and not again['hero']['used'], 'one tap starts again after a win')
-    report(not q.errors, 'no page errors', q.errors[:2])
-    CAPV[0] = 5
-
-def f_random_play(br):
-    rng = random.Random(7); bad, lost = [], None
-    for seed in range(1, 5):
-        q = open_page(br, 'seed=%d' % seed); end, b, _ = play(q, lambda x: rng.choice(near(x['hero']['cell']))); bad += b
-        if end['state'] == 'lost': lost = (q, end)
-    report(not bad, 'random taps: every rule holds after every tap', bad[:3])
-    q, end = lost
-    still = tap(q, end['cells'][near(end['hero']['cell'])[0]])
-    again = tap(q, end['button'])
-    report({**still, 'tip': None} == {**end, 'tip': None} and again['state'] == 'play' and again['hero']['life'] == 5, 'after losing only the restart button works, in one tap')
-
-def f_scenes(br):   # each tile's ability on a set board
-    def scene(board, name, check, extra=''):
-        q = open_page(br, 'board=' + board + extra); b = look(q); report(check(q, b), name, ''); q.close()
-    st = lambda b, i: b['tiles'][i]['str']
-    H = 'heal,'
-    scene('heal,bearer,drummer,heal,hero,heal,heal,heal,heal', 'a drummer gives the monster touching him +1 fist', lambda q, b: st(b, 1) == 3 and st(b, 2) == 1)
-    scene('boss,bearer,drummer,heal,hero,heal,heal,heal,heal', 'boss in a full line: +1 fist', lambda q, b: st(b, 0) == 4)
-    scene('heal,drummer,bearer,heal,hero,heal,heal,heal,heal', 'a monster touching a guard has 3 armor: a hit of 3 wears it all off, no hearts',
-          lambda q, b: b['tiles'][1]['armor'] == 3 and (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 2 and a['tiles'][1]['armor'] == 0 and a['hero']['armor'] == 4)(tap(q, b['cells'][1])), '&hero=thieves')
-    scene('heal,bearer,bearer,heal,hero,heal,heal,heal,heal', 'guards give no armor to each other', lambda q, b: b['tiles'][1]['armor'] == 0 and b['tiles'][2]['armor'] == 0)
-    scene('heal,drummer,bearer,heal,keg,heal,heal,hero,heal', 'a blast takes the armor first',
-          lambda q, b: (lambda a: a['tiles'][1]['life'] == 2 and a['tiles'][1]['armor'] == 0 and a['hero']['cell'] == 4)(tap(q, b['cells'][4])))
-    scene('heal,drummer,skirmisher,heal,hero,heal,heal,heal,heal', 'hit a monster touching a skirmisher: he hits you for 1',
-          lambda q, b: (lambda a: a['hero']['cell'] == 1 and a['hero']['armor'] == 3)(tap(q, b['cells'][1])), '&hero=thieves')
-    scene('heal,bearer,quartermaster,heal,hero,heal,heal,heal,heal', 'a quartermaster gives the monster touching him +2 hearts',
-          lambda q, b: b['tiles'][1]['life'] == 5 and (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 2 and a['hero']['armor'] == 3)(tap(q, b['cells'][1])), '&hero=thieves')
-    scene('heal,drummer,heal,heal,hero,heal,heal,heal,heal', "the hero's ability: that monster does no damage",
-          lambda q, b: (tap(q, b['button'])['hero']['armed']) and tap(q, b['cells'][1])['hero']['armor'] == 5, '&armor=5')
-    scene('heal,boss,heal,heal,hero,heal,heal,heal,heal', 'a survivor stays and keeps its damage',
-          lambda q, b: (lambda a: a['hero']['cell'] == 4 and a['tiles'][1]['life'] == 5 and a['hero']['life'] == 5 and a['hero']['armor'] == 2)(tap(q, b['cells'][1])))
-    scene('heal,bearer,drummer,heal,hero,heal,heal,heal,heal', 'armor is lost before hearts',
-          lambda q, b: (lambda h: (h['armor'], h['life']) == (0, 3))(tap(q, b['cells'][1])['hero']), '&armor=1')
-    scene('heal,armor,heal,heal,hero,heal,heal,heal,heal', 'an armor tile gives 5 armor, never over the most',
-          lambda q, b: b['tiles'][1]['gain'] == 2 and tap(q, b['cells'][1])['hero']['armor'] == 5, '&armor=3')
-    scene('heal,cloak,heal,heal,hero,heal,heal,heal,heal', 'a cloak gives 2 armor', lambda q, b: tap(q, b['cells'][1])['hero']['armor'] == 4, '&armor=2')
-    scene('heal,food,heal,heal,hero,heal,heal,heal,heal', 'food gives 2 hearts', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 3, '&life=1')
-    scene('heal,food,heal,heal,hero,heal,heal,heal,heal', 'Bastion: a food tile also gives 4 armor (double its 2 hearts), never more than 2 hearts',
-          lambda q, b: (lambda h: h['life'] == 2 and h['armor'] == 4)(tap(q, b['cells'][1])['hero']), '&hero=bastion&life=1&armor=0')
-    scene('heal,cloak,heal,heal,hero,heal,heal,heal,heal', 'Bastion: a cloak gives double armor',
-          lambda q, b: tap(q, b['cells'][1])['hero']['armor'] == 4, '&hero=bastion&life=1&armor=0')
-    scene('drummer,heal,heal,heal,hero,heal,heal,heal,gold', 'Thieves: a step onto a far monster strikes double and nothing strikes back',
-          lambda q, b: (lambda a: a['hero']['cell'] == 0 and a['hero']['armor'] == 5 and a['kills'] == 1)(tap(q, b['cells'][0]) if tap(q, b['button']) else None), '&hero=thieves')
-    scene('boss,drummer,heal,heal,hero,heal,heal,heal,gold', 'Reedstalkers: the button makes every tile but the boss and him new',
-          lambda q, b: (lambda a: a['tiles'][0]['kind'] == 'boss' and a['hero']['cell'] == 4 and a['hero']['used'] and all(a['tiles'][i] for i in (1, 2, 3, 5, 6, 7, 8)))(tap(q, b['button'])), '&hero=reedstalkers')
-    def spring(q, b):
-        for _ in range(120):   # food is a small share of tiles: 30 tries could miss it
-            a = tap(q, b['button'])
-            near4 = [a['tiles'][i] for i in (1, 3, 5, 7)]
-            if any(t['kind'] == 'food' for t in near4): return a['hero']['life'] > 1
-            q.evaluate('start("reedstalkers")'); b = look(q)
-        return False
-    scene('heal,heal,heal,heal,hero,heal,heal,heal,heal', 'Reedstalkers: a food tile that appears touching him heals at once and stays', spring, '&hero=reedstalkers&life=1')
-    scene('drummer,drummer,heal,drummer,hero,heal,heal,heal,heal', 'Legion: +1 fist for each monster touching him', lambda q, b: b['str'] == 5, '&hero=legion')
-    scene('heal,poison,heal,heal,hero,heal,heal,heal,heal', 'Menders: a small poison heals 1 heart', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 3, '&hero=menders&life=2')
-    scene('heal,heal,heal,heal,hero,heal,heal,heal,heal', 'Menders: the button heals 3 hearts', lambda q, b: tap(q, b['button'])['hero']['life'] == 5, '&hero=menders&life=2')
-    scene('heal,heal,heal,heal,hero,heal,heal,heal,heal', 'no stat goes over the cap', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 5, '&hero=menders&life=4')
-    scene('heal,heal,heal,heal,hero,heal,heal,heal,drummer', 'Rotborn: the button hits a monster anywhere for 2; a monster with 2 hearts dies and gives nothing back',
-          lambda q, b: (lambda a: a['kills'] == 1 and a['tiles'][8] is not None and a['hero']['life'] == 3)(tap(q, b['cells'][8]) if (tap(q, b['button'])) else None), '&hero=rotborn&life=3')
-    scene('heal,drummer,heal,heal,hero,heal,heal,heal,heal', 'Rotborn: a monster that had 2 hearts gives nothing back',
-          lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 3, '&hero=rotborn&life=3')
-    scene('heal,bearer,heal,heal,hero,heal,heal,heal,heal', 'Rotborn: the button leaves a 3-heart monster at 1, and killing it gives back 1 heart',
-          lambda q, b: (tap(q, b['button']), tap(q, b['cells'][1]), tap(q, b['cells'][1]))[2]['hero']['life'] == 4, '&hero=rotborn&life=3')
-    scene('heal,gold,heal,heal,hero,heal,heal,heal,heal', 'gold: 1 gold', lambda q, b: tap(q, b['cells'][1])['gold'] == 1)
-    scene('heal,rest,heal,heal,hero,heal,heal,heal,heal', 'rest ground: nothing happens but the step', lambda q, b: (lambda a: a['hero']['cell'] == 1 and a['hero']['life'] == 2 and a['gold'] == 0)(tap(q, b['cells'][1])), '&life=2')
-    scene('heal,poison,heal,heal,hero,heal,heal,heal,heal', 'small poison: lose 1 heart', lambda q, b: tap(q, b['cells'][1])['hero']['life'] == 4)
-    scene('heal,shrine,heal,heal,hero,heal,heal,heal,heal', 'shrine: the hero button works again',
-          lambda q, b: tap(q, b['button'])['hero']['used'] and not tap(q, b['cells'][1])['hero']['used'])
-    scene('heal,boss,heal,boss,keg,boss,heal,hero,heal', 'powder keg: each touching monster loses 3',
-          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (1, 3, 5)] == [5, 5, 5] and a['hero']['cell'] == 4)(tap(q, b['cells'][4])))
-    scene('bearer,fire,bearer,bearer,hero,heal,heal,boss,heal', 'fireball at the edge: the whole line it points along loses 3, others nothing',
-          lambda q, b: (lambda hit, a: all((lambda left: left == 0 or raw(a, i) == left)(max(0, raw(b, i) - worn(b, i, 3)) if i in hit else raw(b, i)) for i in (0, 2, 3, 7)) and a['hero']['cell'] == 1)(reach(b, 'fire', 1, b['tiles'][1]['dir']), tap(q, b['cells'][1])))   # the fireball picks one of the lines that hold a monster; hearts are counted without a newly refilled quartermaster's gift
-    for k in range(6): scene('fire,heal,heal,heal,hero,heal,boss,heal,heal', 'a fireball in a corner points down the line that holds a monster', lambda q, b: b['tiles'][0]['dir'] == 1)
-    for k in range(6): scene('heal,boss,heal,heal,knife,heal,heal,hero,heal', 'a knife points at a monster touching it when one is', lambda q, b: b['tiles'][4]['dir'] == 0)
-    scene('boss,heal,boss,boss,bolt,heal,heal,hero,heal', 'lightning: the joined group loses 3',
-          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (0, 3, 2)] == [5, 5, 8])(tap(q, b['cells'][4])))
-    scene('boss,boss,heal,heal,dynamite,heal,heal,hero,bearer', 'dynamite: every monster on the board loses 3',
-          lambda q, b: (lambda a: [a['tiles'][i]['life'] for i in (0, 1)] == [5, 5])(tap(q, b['cells'][4])))
-    def knife(q, b):
-        way = b['tiles'][4]['dir']; target = [1, 7, 3, 5][way]
-        a = tap(q, b['cells'][4]); lives = {i: a['tiles'][i]['life'] for i in (1, 3, 5)}
-        return all(lives[i] == (5 if i == target else 8) for i in (1, 3, 5) if i != 7) and a['hero']['cell'] == 4
-    for k in range(4): scene('heal,boss,heal,boss,knife,boss,heal,hero,heal', 'knife: the monster it points at loses 3, the others nothing', knife)
-    def shows(q, b):
-        q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']); tip = look(q)['tip']; q.screenshot(path='/tmp/fire.png')
-        return sorted(tip['arrows']) == [[4, 1], [4, 5]] and [h['n'] for h in tip['hits']] == [3, 3]
-    scene('heal,bearer,heal,heal,keg,bearer,heal,hero,heal', 'mouse over a blast: arrows and the hearts it takes', shows)
-    def chain(q, b):
-        q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']); tip = look(q)['tip']
-        return sorted(tip['arrows']) == [[1, 0], [4, 1]] and [h['n'] for h in tip['hits']] == [3, 3]
-    scene('bearer,bearer,heal,heal,bolt,heal,heal,hero,heal', 'mouse over lightning: the chain it follows and the hearts it takes', chain)
-    def ahead(q, b):   # the mouse over lightning: the chain's monsters as they would be; the hero, the lightning and the game itself unchanged
-        q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']); a = look(q); p = a['preview']
-        q.mouse.move(5, 5); after = look(q)
-        return (p[0]['life'] == 5 and p[1].get('dead') and p[7] is None and p[4]['kind'] == 'bolt' and after['preview'] is None and after['tiles'] == b['tiles'] and after['hero'] == b['hero'])
-    scene('boss,drummer,heal,heal,bolt,heal,heal,hero,heal', 'mouse over a tile he can go to: the board as it would be', ahead)
-    scene('heal,drummer,bearer,heal,keg,heal,heal,hero,heal', 'mouse over a blast: the armor takes its share, the hearts take 0',
-          lambda q, b: (lambda tip: [h['n'] for h in tip['hits']] == [0])((q.mouse.move(b['cells'][4]['x'], b['cells'][4]['y']), look(q)['tip'])[1]))
-
-RED = '''([x0, y0, x1, y1]) => { const c = document.querySelector('canvas'), d = c.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
-  let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 215 && d[i + 1] < 90 && d[i + 2] < 100) n++; return n; }'''
-
-def f_hero_tile(br):   # his life and fists are on his own tile, and he is drawn once: nothing of him at the side
-    q = open_page(br, 'board=heal,drummer,heal,drummer,hero,drummer,heal,drummer,heal'); b = look(q)
-    c, edge = b['cells'][4], int(b['cells'][2]['x']) + 165
-    on_tile = q.evaluate(RED, [int(c['x']) - 140, int(c['y']) + 60, int(c['x']) + 140, int(c['y']) + 145])
-    at_side = q.evaluate(RED, [edge, 0, SCREEN['width'], SCREEN['height']])
-    at_side += q.evaluate(RED, [0, 0, int(b['cells'][0]['x']) - 165, SCREEN['height']])
-    report(on_tile > 1500 and at_side == 0, 'life on his tile, no second hero at the side', 'tile %d, side %d' % (on_tile, at_side)); q.close()
-
-def f_looking(br):   # abilities and items are one column left of the board; the mouse over a monster tells its ability; a potion shows its hearts
-    q = open_page(br, 'board=heal,bearer,drummer,heal,hero,heal,quartermaster,heal,heal&life=3'); b = look(q)
-    xs = {round(s['x']) for s in b['slots']}
-    report(len(b['slots']) == 5 and len(xs) == 1 and max(xs) < b['cells'][0]['x'] - 150, 'five slots in one column at the left', str(xs))
-    report(b['tiles'][0]['gain'] == 2, 'the potion shows the health it would give', str(b['tiles'][0].get('gain')))
-    q.mouse.move(b['cells'][1]['x'], b['cells'][1]['y']); tip = look(q)['tip']
-    report(tip is not None and tip['tile'] == 1 and sorted(tip['arrows']) == [[1, 2], [2, 1]], 'mouse over the bearer: his ability, arrows to and from the horn', str(tip))
-    q.mouse.move(b['cells'][2]['x'], b['cells'][2]['y']); tip = look(q)['tip']
-    report(tip is not None and sorted(tip['arrows']) == [[1, 2], [2, 1]], 'mouse over the horn: arrow to whom it helps', str(tip))
-    q.mouse.move(b['cells'][0]['x'], b['cells'][0]['y']); tip = look(q)['tip']
-    report(tip is not None and tip['name'] == 'Healing' and tip['arrows'] == [], 'mouse over a healing tile: what it does', str(tip))
-    q.mouse.move(5, 5); report(look(q)['tip'] is None and not q.errors, 'mouse away: nothing shown'); q.close()
-
-def f_test_page(br):   # the human test page: levels easiest first, tapping plays, the board fits the screen, a unit's life reaches the board, shares stay 100%, hero changes mid-game, export
+def f_test_page(br):   # the page: levels easiest first, tapping plays, the board fits the screen, a unit's life reaches the board, shares stay 100%, hero changes mid-game, export
     q = br.new_page(viewport=SCREEN); errors = []; q.on('pageerror', lambda e: errors.append(str(e)))
-    q.goto((GAME.parent / 'test.html').as_uri())
+    q.goto((GAME).as_uri())
     levels = q.locator('#levels button').all_inner_texts()
     report(levels[0] == '1 Thieves' and levels[9] == '10 Menders', 'levels from easiest to hardest', str(levels[:10]))
     cut = []   # nothing in the panels runs past its panel, at any screen size, for any family; and every name is whole
@@ -367,7 +82,7 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     q.evaluate("() => { E.scene('legion', 'gardener,rest,gold,sprout,hero,root,gold,heal,root', cfg, {life: 5, armor: 3}); drawAll(null); }"); q.mouse.move(1, 1); q.locator('.tile').nth(7).hover()
     changed = q.evaluate("[...document.querySelectorAll('.tile')].flatMap((t, i) => t.classList.contains('changed') ? [i] : [])"); report(not {2, 6} & set(changed) and bool(changed), 'the preview shows time passing (Root feeds what is joined to it), but not which good tile the Gardener will pick', str(changed))
     q.locator('#levels button', has_text='Rotborn').click()
-    report(scene('arcanists')[0]['fists'] == 2 and scene('bastion')[4]['emptyFists'] == 1, 'Arcanists: a tile shows what it does each of the two times; Bastion holds 3 fists')
+    report(scene('arcanists')[0]['fists'] == 2 and scene('bastion')[4]['emptyFists'] == 3, 'Arcanists: a tile shows what it does each of the two times; Bastion holds 5 fists, as every hero')
     q.locator('#levels button', has_text='Collision').click()   # Shuffler takes from the hero what he needs most: with 1 fist, the healing beside him
     moved = lambda board, over: q.evaluate("([b, o]) => { E.scene('legion', b, cfg, o); E.tick({emptied: []}); return E.state().tiles.map(t => t && t.kind); }", [board, over])
     a = moved('hero,heal,rest,shuffler:5,crusher:5,rest,rest,rest,rest', {'life': 1, 'armor': 0}); report(a[1] != 'heal', 'Shuffler takes the healing away from a dying hero', str(a))
@@ -378,7 +93,7 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     r = act('rest,cornerer:5,rest,rest,hero,rest,rest,rest,rest', 1, {'life': 3, 'armor': 5}); report((r['at'][1], r['life'], r['armor'], r['clock']) == (2, 3, 0, 1), 'armor takes the hit first; the monster keeps what is left; time passes on a hit', str(r))
     r = act('rest,rest,crusher:3,rest,hero,rest,rest,rest,rest', 1, {'life': 5, 'armor': 0}); report((r['life'], r['clock']) == (2, 1), 'Crusher hits for its fists when the hero steps next to it', str(r))
     d = q.evaluate("() => { E.scene('legion', 'rest,rest,rest,knife,hero,rest,rest,rest,rest', cfg, {}); const S = E.state(); S.tiles[3].dir = 0; [S.tiles[1], S.tiles[3]] = [S.tiles[3], S.tiles[1]]; E.settle(); return S.tiles[1].dir; }"); report(d in (1, 2, 3), 'a knife moved to another tile still points onto the board', str(d))
-    r = q.evaluate("() => { const a = E.start('devourers', 1, cfg).armor; E.scene('devourers', 'rest,crusher:3,rest,armor,hero,crusher:2,rest,rest,rest', cfg, {life: 3, armor: 0}); E.press(); E.fire(1); const ate = E.state().life; E.state().life = 5; E.step(3); const none = E.state().armor; E.scene('devourers', 'rest,crusher:2,rest,rest,hero,rest,rest,rest,rest', cfg, {life: 3, armor: 0}); E.step(1); return [a, ate, none, E.state().life]; }"); report(r[0] == 0 and r[1] == 6 and r[2] == 0 and r[3] == 2, 'Devourers: no armor, not from armor tiles either; eating a Crusher of 3 gives its 3 fists; killing a monster that had 2 fists gives 1', str(r))
+    r = q.evaluate("() => { const a = E.start('devourers', 1, cfg).armor; E.scene('devourers', 'rest,crusher:3,rest,armor,hero,crusher:2,rest,rest,rest', cfg, {life: 3, armor: 0}); E.press(); E.fire(1); const ate = E.state().life; E.state().life = 5; E.step(3); const none = E.state().armor; E.scene('devourers', 'rest,crusher:2,rest,rest,hero,rest,rest,rest,rest', cfg, {life: 3, armor: 0}); E.step(1); return [a, ate, none, E.state().life]; }"); report(r[0] == 5 and r[1] == 6 and r[2] == 2 and r[3] == 2, 'Devourers: armor as every hero, from armor tiles too; eating a Crusher of 3 gives its 3 fists; killing a monster that had 2 fists gives 1', str(r))
     r = q.evaluate("() => { E.scene('frostborn', 'rest,rest,rest,rest,hero,rest,rest,rest,rest', cfg, {life: 8}); drawBoard(E.state()); const h = () => document.querySelector('.tile[data-kind=hero]'), gold = h().querySelectorAll('.pips.bottom .bonus').length; E.state().life = 0; drawBoard(E.state()); return [gold, h().querySelectorAll('.pips.bottom svg').length]; }"); report(r == [3, 0], 'fists held past 5 are gold; a dead hero shows none', str(r))
     q.locator('#levels button', has_text='Thieves').click(); r = q.evaluate("() => { E.scene('thieves', 'gold,rest,rest,rest,hero,rest,rest,rest,hoarder:9', cfg, {}); const S = E.state(); S.log = []; const out = []; for (const to of [3, 4]) { E.step(to); out.push([S.tiles[0].g, S.tiles[8].life, S.log.filter(e => e.type === 'hoard').length]); } return out; }"); report(r == [[1, 10, 1], [1, 10, 1]], 'Hoarder under 10 fists adds gold and grows; at 10 it does neither', str(r))
     r = q.evaluate("() => { E.scene('thieves', 'gold,rest,rest,rest,hero,rest,rest,rest,hoarder:1', cfg, {}); const S = E.state(); S.tiles[0].g = 3; const out = []; for (const to of [3, 4, 5]) { E.step(to); out.push(E.state().tiles[8].life); } drawBoard(E.state()); return [out, E.state().tiles[0].g, document.querySelectorAll('.tile')[8].querySelectorAll('.pips.bottom .bonus').length]; }"); report(r == [[3, 3, 3], 4, 2], 'Hoarder grows 2 only when it adds gold, gold stops at 5 on a tile, its grown fists are gold', str(r))
@@ -400,13 +115,13 @@ def f_test_page(br):   # the human test page: levels easiest first, tapping play
     report(seen_words == ['Ready', 'Used', 'No target', 'Tap a tile', 'Frozen'], 'the ability says if it is ready, used, on or frozen', str(seen_words))
     report('button' not in q.evaluate("Object.values(TIPS).concat(Object.values(X).map(x => [x.text])).flat().join(' ').toLowerCase()"), 'nothing the player reads calls it a button')
     q.locator('#exportBtn').click(); text = q.locator('#export').input_value()
-    report(text.count('"fists"') == 49 and '"ghoul":{"fists":2' in text, 'export holds every unit and hero', text[:80])
+    report(text.count('"fists"') == 39 and '"ghoul":{"fists":2' in text, 'export holds every unit', text[:80])
     q.close()
 
-def f_test_rules(br):   # his rules of the test version: how it starts, what a hero can hold, the active, kills, his saved numbers
+def f_test_rules(br):   # his rules: how it starts, what a hero can hold, the active, kills, his saved numbers
     import json, shutil, tempfile
     from pathlib import Path
-    ctx = br.new_context(viewport=SCREEN); q = ctx.new_page(); errors = []; q.on('pageerror', lambda e: errors.append(str(e))); q.goto((GAME.parent / 'test.html').as_uri())
+    ctx = br.new_context(viewport=SCREEN); q = ctx.new_page(); errors = []; q.on('pageerror', lambda e: errors.append(str(e))); q.goto((GAME).as_uri())
     idle = lambda: q.wait_for_function('() => !busy', timeout=20000)
     level = lambda name: q.locator('#levels button', has_text=name).click()
     def put(who, board, over={}): q.evaluate("([w, b, o]) => { hero = w; E.scene(w, b, cfg, o); drawAll(null); }", [who, board, over])
@@ -423,7 +138,9 @@ def f_test_rules(br):   # his rules of the test version: how it starts, what a h
       cfg.startMonsters = keep; cfg.tileOdds = tiles; return bad; }''')
     report(not bad, 'every first board has as many monsters as he set, and Hoarders only with gold', str(bad[:4]))
     q.locator('#levels button', has_text='Replay').click(); q.locator('#heroes button', has_text='Frostborn').click(); q.locator('#heroes button', has_text='Bastion').click()
-    report(st('life') == [3] and gold('fist') == 0, 'Bastion starts with 3 fists, none of them gold', str(st('life')))
+    q.evaluate("""() => { localStorage.setItem(KEY, JSON.stringify({...tune, heroes: {menders: {life: 4, armor: 4}, bastion: {life: 3, armor: 4}, devourers: {life: 5, armor: 0}}})); }"""); q.reload()
+    r = q.evaluate("Object.keys(E.HEROES).map(h => { const s = E.start(h, 1, {...cfg, startMonsters: 0}); return [s.life, s.armor]; })")
+    report(r == [[5, 5]] * 10 and gold('fist') == 0, 'all 10 heroes start with 5 fists and 5 armor, whatever an older file saved', str(r))
     a = q.evaluate("() => { E.scene('bastion', 'rest,armor,armor,rest,hero,armor,rest,rest,rest', cfg, {armor: 5}); for (const to of [1, 2, 5]) { E.state().tiles[to] = E.tile('armor', to); E.step(to); } drawAll(null); return E.state().armor; }")
     fits = q.evaluate("() => { const t = document.querySelector('.tile[data-kind=hero]').getBoundingClientRect(); return [...document.querySelectorAll('.tile[data-kind=hero] .slots svg')].every(s => { const r = s.getBoundingClientRect(); return r.left >= t.left && r.right <= t.right; }); }")
     report(a == 10 and gold('armor') == 5 and fits, 'Bastion holds 10 armor, the last 5 gold, all on his tile', '%s %s' % (a, gold('armor')))
@@ -443,7 +160,7 @@ def f_test_rules(br):   # his rules of the test version: how it starts, what a h
     r = q.evaluate("() => { E.scene('arcanists', 'rest,mirror:5,rest,rest,hero,keg,rest,rest,mage:5', cfg, {}); const S = E.state(); S.log = []; E.step(5); return [S.log.filter(e => e.type === 'blast').length, S.log.filter(e => e.type === 'hurt').map(e => e.d)]; }"); report(r == [2, [2, 2]], 'Arcanists: the tile works twice, 2 fists each time', str(r))
     q.locator('.unit').nth(0).locator('button', has_text='+').first.click(); q.locator('.trow', has_text='Gold').locator('.stepper button').nth(1).click(); mine = q.evaluate('JSON.stringify(tune)')
     with tempfile.TemporaryDirectory() as d:   # a new file from Claude, in another place under another name
-        f = Path(d) / 'dungeon-solo-test (1).html'; shutil.copy(GAME.parent / 'test.html', f); n = ctx.new_page(); n.goto(f.as_uri())
+        f = Path(d) / 'dungeon-solo-test (1).html'; shutil.copy(GAME, f); n = ctx.new_page(); n.goto(f.as_uri())
         report(n.evaluate('JSON.stringify(tune)') == mine and n.evaluate("E.amountOf('gold')") == 2, 'a new file has the numbers he set in the old one')
     # the end, the uses of the active, chains, what time brings, the first look
     done = lambda who, b, to, o={}: q.evaluate("([w, b, to, o]) => { E.scene(w, b, cfg, o); for (const t of [].concat(to)) E.step(t); const s = E.state(); return [s.state, s.hero]; }", [who, b, to, o])
@@ -484,23 +201,23 @@ def f_test_rules(br):   # his rules of the test version: how it starts, what a h
     q.evaluate("() => { window.heard = []; sound = name => heard.push(name); }")   # what is played, in order
     level('Thieves'); q.evaluate('heard.length = 0')
     put('frostborn', 'smuggler:1,rest,rest,gold,hero,keg,rest,rest,smuggler:1'); go(5); first = q.evaluate('heard.splice(0)'); ability(); q.evaluate('heard.splice(0)')
-    put('devourers', 'rest,rest,rest,rest,hero,smuggler:3,rest,rest,rest', {'life': 2}); go(5); end = q.evaluate('heard.splice(0)'); q.locator('#again').click()
+    put('devourers', 'rest,rest,rest,rest,hero,smuggler:3,rest,rest,rest', {'life': 2, 'armor': 0}); go(5); end = q.evaluate('heard.splice(0)'); q.locator('#again').click()
     report(first[:4] == ['step', 'boom', 'hit', 'die'] and end[:2] == ['hit', 'hurt'] and end[-1] == 'lose', 'every event is heard: the step, the keg, the hit, the death, the lost game', '%s %s' % (first, end))
     names = q.evaluate("[Object.keys(SOUNDS).sort(), Object.keys(VOLUME).sort()]"); report(names[0] == names[1], 'every sound has its volume')
     import subprocess, re
     for f in sorted((GAME.parent / 'tools/lab/sounds').glob('*.mp3')):
         log = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(f), '-af', 'apad=pad_dur=1,ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; i = float(re.findall(r'I:\s*(-?[\d.]+) LUFS', log)[-1])
         if abs(i + 16) > 0.4: report(False, f.name + ' at -16 LUFS', i)
-    saved = {'units': {'sprout': {'life': 3, 'share': 21}, 'gardener': {'life': 2, 'share': 39}, 'root': {'life': 2, 'share': 39}, 'banner': {'life': 1, 'share': 50}}, 'heroes': {}, 'board': None}
-    old = ctx.browser.new_context(viewport=SCREEN); n = old.new_page(); n.goto((GAME.parent / 'test.html').as_uri()); n.evaluate("s => localStorage.setItem(KEY, JSON.stringify(s))", saved); n.reload(); r = n.evaluate("[tune.units.sprout.life, Math.round(tune.units.sprout.share), Math.round(tune.units.root.share), tune.units.banner.life, tune.units.banner.share]"); old.close()
+    saved = {'units': {'sprout': {'life': 3, 'share': 21}, 'gardener': {'life': 2, 'share': 39}, 'root': {'life': 2, 'share': 39}, 'banner': {'life': 1, 'share': 50}}, 'board': None}
+    old = ctx.browser.new_context(viewport=SCREEN); n = old.new_page(); n.goto((GAME).as_uri()); n.evaluate("s => localStorage.setItem(KEY, JSON.stringify(s))", saved); n.reload(); r = n.evaluate("[tune.units.sprout.life, Math.round(tune.units.sprout.share), Math.round(tune.units.root.share), tune.units.banner.life, tune.units.banner.share]"); old.close()
     report(r == [3, 27, 45, 2, 50], 'numbers he orders in a new file replace his saved ones, all his other numbers stay', str(r))
     level('Thieves'); r = q.evaluate("() => { E.scene('frostborn', 'rest,rest,rest,rest,hero,boss,rest,rest,rest', cfg, {life: 5, armor: 0}); const b = () => { const t = E.state().tiles[5]; return [t.life, t.arm]; }, out = [b()]; E.press(); E.fire(5); out.push(b(), E.state().life, E.state().uses); return out; }")
     report(r == [[5, 5], [5, 0], 5, 0], 'the boss has 5 fists and 5 armor, the armor goes first; Frostborn: tap the active, then the monster: it does not hit back', str(r))
     put('bastion', 'smuggler:1,smuggler:1,rest,rest,hero,gold,rest,rest,rest', {'armor': 8}); ability(); can_go = q.evaluate('can'); report(can_go == [1], 'an active that hits goes only to touching monsters', str(can_go)); ability()
-    n = q.locator('button', has_text='Export').count(); q.locator('#exportBtn').click(); out = json.loads(q.locator('#export').input_value()); report(n == 1 and list(out) == ['heroes', 'families', 'tiles'] and len(out['families']) == 10 and len(out['heroes']) == 10, 'one export button: heroes, families, tiles', str(list(out)))
+    n = q.locator('button', has_text='Export').count(); q.locator('#exportBtn').click(); out = json.loads(q.locator('#export').input_value()); report(n == 1 and list(out) == ['families', 'tiles'] and len(out['families']) == 10, 'one export button: families, tiles', str(list(out)))
     report(not errors, 'no errors', str(errors[:2])); ctx.close()
 
-FLOWS = {'test_rules': f_test_rules, 'looking': f_looking, 'hero_tile': f_hero_tile, 'whole_game': f_whole_game, 'random_play': f_random_play, 'scenes': f_scenes, 'test_page': f_test_page}
+FLOWS = {'test_rules': f_test_rules, 'test_page': f_test_page}
 def run(names=()):
     with sync_playwright() as p:
         br = p.chromium.launch()

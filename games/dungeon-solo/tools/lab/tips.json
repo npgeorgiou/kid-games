@@ -1,0 +1,16 @@
+{
+"keg": ["Powder keg","Each monster touching it loses 3 fists."],
+"fire": ["Fireball","Each monster in the line it points along loses 3 fists."],
+"bolt": ["Lightning","Each monster touching it, and every monster joined to those, loses 3 fists."],
+"knife": ["Knife","The monster touching it in the way it points loses 3 fists."],
+"dynamite": ["Dynamite","Every monster on the board loses 3 fists."],
+"heal": ["Healing","Gives you 2 fists."],
+"food": ["Food","Gives you 1 fist."],
+"armor": ["Armor","Gives you 2 armor."],
+"cloak": ["Cloak","Gives you 1 armor."],
+"gold": ["Gold","You get 1 gold."],
+"shrine": ["Shrine","Your ability can be used again."],
+"rest": ["Rest ground","Nothing happens."],
+"poison": ["Small poison","You lose 1 fist."],
+"boss": ["Boss","+1 fist while it stands in a full line."]
+}

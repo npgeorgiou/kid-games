@@ -10,8 +10,8 @@ A hero or a monster has only fists: he hits with them and loses them. Both hit a
 2. A family is 3 units that interact, with the boss on top; the interactions are mechanical and coded, and the lab finds the strongest ones. The abilities help each other, make the hero's life hard, or build a trap on the grid. (owner)
 3. The hero rules 1-14 hold for tiles: tiles never move and nothing pushes them (only the hero moves, and Collision's swap is his tap), no marks, no summons except by rule 13 and the units of the owner's list that put units on the board, no remains, nobody sees or picks the next tile except by rule 13; a monster keeps its damage until it dies. (owner)
 4. An ability can change: the tile's own stat or health, the hero's stat or health, or the hero's passive item or active item.
-5. The hero's fists and armor and a monster's fists stop at 5; the boss starts at 6 and stops at 7. A hero's bonus fists only hit.
-6. The hero's active item gets one more use from every 10 counted kills and every shrine, so an ability never counts it as a repeating trigger; at most it reads "the hero has used its active". (owner)
+5. The hero's fists and armor and a monster's fists stop at 5; the boss starts at 5 and stops at 7. A hero's bonus fists only hit.
+6. The hero's ability gets one more use from every 10 counted kills and every shrine, so an ability never counts it as a repeating trigger; at most it reads "the hero has used its active". (owner)
 7. A trigger is something the child can see on the grid or in the sidebar: neighbours, edge, middle, a kill, a death, a stat, the hero's health.
 8. A monster that takes from the hero's stats does it as an aura: only while it is alive. Stat losses never come back by themselves.
 9. In every team at least one monster can be answered by a hero tool (a far strike, a kill, an item), and at least two monsters work through their neighbours or through their presence on the board.
@@ -31,7 +31,7 @@ A hero or a monster has only fists: he hits with them and loses them. Both hit a
 
 ## Enemy families
 
-Theme is one short line that helps build units; a phrase that builds nothing is not kept. Feeling is how the player feels playing against the family (approved by the owner, 20 Dec); it is a start, and any group of the family's soup may still be used by a unit.
+Theme is one short line that helps build units; a phrase that builds nothing is not kept. Feeling is how the player feels playing against the family (owner); any group of the family's soup may still be used by a unit.
 
 | Family | Theme | Feeling |
 |---|---|---|
@@ -47,7 +47,7 @@ Theme is one short line that helps build units; a phrase that builds nothing is 
 | Growers | Walls that grow. | They are safe together and grow when left: you must split them apart or hit what stands alone, and you feel punished for waiting. |
 
 
-Ascendants are out (owner). Reedstalkers have no units (owner). Units of the owner's list; names given by Claude; fists the owner did not give are set by the lab. Healing and armor tiles are small and big healing (food, heal) and small and big armor (cloak, armor). Thorn's 2 is set for now; tests decide. Each boss is a passive that works with any remaining unit of its family (rule 10).
+Ascendants are out (owner). Reedstalkers have no units (owner). Units of the owner's list; names given by Claude; fists the owner did not give are set by the lab. Healing and armor tiles are small and big healing (food, heal) and small and big armor (cloak, armor). Each boss is a passive that works with any remaining unit of its family (rule 10).
 
 | Family | Unit | What it does |
 |---|---|---|
@@ -98,17 +98,17 @@ Neutral units (owner); how they appear in levels is open.
 
 ## Items
 
-Every item is passive (owner). Each changes which tile is the good one to step on. In the list (owner); amounts untested.
+Each changes which tile is the good one to step on. (owner) None is built; amounts untested.
 
-| Item | What it does | Tile it makes good | Test |
-|---|---|---|---|
-| Lone hunter | +1 fist against a monster touching no other monster | a monster standing alone | not tested |
-| Wall breaker | +1 fist against a monster touching 2 or more | the middle of a group | not tested |
-| Domino | when a monster dies, the monsters touching it lose 1 heart | a weak monster with neighbours | not tested |
-| Trophy | killing a monster that was helping another pays 2 gold | the helper | not tested |
-| Long fuse | the powder keg also hurts monsters touching the ones it hit | a keg next to a group | not tested |
-| Copper ring | each monster lightning hits pays 1 gold | lightning next to joined monsters | not tested |
-| Scrap collector | each kill by keg, fire or lightning gives 1 armor | a blast tile next to weak monsters | not tested |
-| Doctor's bag | a potion at full hearts gives armor instead | a potion at full hearts | not tested |
-| Spikes | while the hero has armor, a monster that survives his hit loses 1 more heart | a monster too strong for one hit | not tested |
-| Second breath | once per level, a deadly hit leaves 1 heart | the risky fight | not tested |
+| Item | What it does | Tile it makes good |
+|---|---|---|
+| Lone hunter | +1 fist against a monster touching no other monster | a monster standing alone |
+| Wall breaker | +1 fist against a monster touching 2 or more | the middle of a group |
+| Domino | when a monster dies, the monsters touching it lose 1 fist | a weak monster with neighbours |
+| Trophy | killing a monster that was helping another pays 2 gold | the helper |
+| Long fuse | the powder keg also hurts monsters touching the ones it hit | a keg next to a group |
+| Copper ring | each monster lightning hits pays 1 gold | lightning next to joined monsters |
+| Scrap collector | each kill by keg, fire or lightning gives 1 armor | a blast tile next to weak monsters |
+| Doctor's bag | a healing tile at full fists gives armor instead | a healing tile at full fists |
+| Spikes | while the hero has armor, a monster that survives his hit loses 1 more fist | a monster too strong for one hit |
+| Second breath | once per level, a deadly hit leaves 1 fist | the risky fight |

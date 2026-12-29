@@ -4,7 +4,7 @@ The soups speak of cards, hands, decks and turns; this game has a 3x3 board, a h
 
 ## The game's parts a card word can become
 
-Hero: fists, hearts, armor, gold, passive item, active item, 3 more item slots, active button (once per use, shrine refills it). Tile: monster (hearts, fists, age), potion, armor, gold, chest, keg, fireball, lightning, dynamite, knife, poison, food, shrine, merchant, torch and the rest of `tiles.md`. Board: touching, row, column, edge, corner, middle, how many tiles of a kind, which tile touches which. Time: a step is one tick; each fist exchange is a tick; the refill after every step; kills counted toward the boss.
+Hero: fists, armor, gold, passive item, active item, 3 more item slots, active button (once per use, shrine refills it). Tile: monster (fists, age), potion, armor, gold, chest, keg, fireball, lightning, dynamite, knife, poison, food, shrine, merchant, torch and the rest of `tiles.md`. Board: touching, row, column, edge, corner, middle, how many tiles of a kind, which tile touches which. Time: a step is one tick; each fist exchange is a tick; the refill after every step; kills counted toward the boss.
 
 ## Where cards are kept
 
@@ -31,20 +31,20 @@ Hero: fists, hearts, armor, gold, passive item, active item, 3 more item slots, 
 
 | Card word | In this game | Why it fits |
 |---|---|---|
-| mana_gain, resource_gain, base_resource_gain | gold gained, or armor gained, or hearts healed: the family's feeling says which | each is something the hero spends or lives on |
+| mana_gain, resource_gain, base_resource_gain | gold gained, or armor gained, or fists healed: the family's feeling says which | each is something the hero spends or lives on |
 | max_mana_change | **no**: tiles never open or close item slots; the stops at 10 stay | a bigger or smaller pool |
 | cost_change, cost_reduction, free_play | a tile that takes no step (the hero stays put), or an item that costs less gold to buy, or a tile used for free once | cost is steps and gold |
-| high_cost | a tile that costs hearts, gold or armor to step on (tomb, merchant) | pay to use |
-| heal | hearts of the hero up; or a monster's hearts up | heal is both |
-| lifesteal | a monster heals by the hearts it hits for | hit and heal at once |
-| cheat_death | a tile or monster that survives one killing blow with 1 heart | the second life |
+| high_cost | a tile that costs fists, gold or armor to step on (tomb, merchant) | pay to use |
+| heal | fists of the hero up; or a monster's fists up | heal is both |
+| lifesteal | a monster heals by the fists it hits for | hit and heal at once |
+| cheat_death | a tile or monster that survives one killing blow with 1 fist | the second life |
 
 ## Strength, abilities and growth
 
 | Card word | In this game | Why it fits |
 |---|---|---|
-| stat_change, stat_set | a monster's fists or hearts goes up, down, or is set to a number; the hero's fists, armor or hearts likewise | the three numbers are all there are |
-| permanent_growth, grow, level_up | a monster's fists or hearts rise with its age (steps it has stood on the board) or with kills (rule 18) | a tile that waits grows |
+| stat_change, stat_set | a monster's fists go up, down, or is set to a number; the hero's fists or armor likewise | fists and armor are all there are |
+| permanent_growth, grow, level_up | a monster's fists rise with its age (steps it has stood on the board) or with kills (rule 18) | a tile that waits grows |
 | temporary_buff | a rise that ends after a number of steps or when the hero steps on a given tile | the same, with an end |
 | give_keyword, give_ability, keyword_action | a monster gets an ability of the family (a hook) from another tile | abilities are the keywords |
 | remove_keyword | a monster loses its ability; the hero's passive or active is switched off (silence) | the hero's two abilities are items too |
@@ -54,7 +54,7 @@ Hero: fists, hearts, armor, gold, passive item, active item, 3 more item slots, 
 | excess_damage | a hit's extra beyond the kill carries to the next tile in a line, or to the hero | overkill |
 | strike, strikes, attack_now, start_attack | a monster hits the hero in the exchange when he steps on it; no monster starts a fight itself | a fight is a mutual exchange |
 | multi_attack, double hit | the monster hits twice in an exchange | two strikes |
-| survives_damage | a monster has 1 heart left after a blow | the "last heart" trigger |
+| survives_damage | a monster has 1 fist left after a blow | the "last fist" trigger |
 | cant, cant_attack | a monster does no damage while a condition holds (frost) | `frost` exists |
 
 ## Moving things
@@ -77,7 +77,7 @@ Hero: fists, hearts, armor, gold, passive item, active item, 3 more item slots, 
 | kill, dies, killed, leaves_play, sacrifice | a monster is killed by the hero, by a tile, or by another monster; a monster is given up on purpose by a unit for an effect | the tile is gone and refilled |
 | revive | a unit brings a killed unit of its family back onto the tile the hero just left (rule 16) | the killed return |
 | summon, summoned | the refill is a monster of the family while a standing monster names it (rule 13), or rule 16 | summon is a refill of a chosen kind |
-| damage, aoe_damage, damaged, ranged | hearts lost by monsters from kegs, fireballs, lightning, knives, dynamite, or a unit's own hit: one tile, a row, a column, all touching | the hurting tiles |
+| damage, aoe_damage, damaged, ranged | fists lost by monsters from kegs, fireballs, lightning, knives, dynamite, or a unit's own hit: one tile, a row, a column, all touching | the hurting tiles |
 | damage_over_time | poison on a monster or on the hero for some steps | poison exists |
 | sacrifice | a monster dies on purpose to pay for another's effect | a cost in monsters |
 
@@ -102,14 +102,14 @@ The reactions of the soups are "B fires when X" and "B counts X". In this game:
 | fires when played, activated | when the hero steps on a tile, or taps his active |
 | fires when turn_end, round_end | after each step and refill |
 | fires when summoned, created | when a tile is put on the board by the refill or a unit |
-| fires when damaged, survives_damage | when a monster loses hearts and when it keeps 1 |
+| fires when damaged, survives_damage | when a monster loses fists and when it keeps 1 |
 | fires when dies, killed, leaves_play | when a tile is killed or removed |
 | fires when strikes, attacks | when a monster hits the hero or the hero hits it |
 | fires when stat_changed, given_keyword | when a number or ability on the board changes |
 | fires when drawn, shuffled, discarded, recalled | when the refill brings a tile, the board is re-rolled, or a tile is removed |
 | fires when countdown_done | when a timer tile finishes |
 | fires when moves, moves_onto | when the hero steps |
-| fires when healed, resource_gained | when the hero or a monster gains hearts, gold or armor |
+| fires when healed, resource_gained | when the hero or a monster gains fists, gold or armor |
 | counts X of unit | the number of monsters (of a kind, a family, touching, in the row) with that property, now or since the level began |
 | counts moves | the steps the hero has taken |
 | counts dies, created, summoned, damaged | the kills, new tiles, new monsters and wounds so far |

@@ -1,69 +1,55 @@
 # dungeon-solo
 
-One-player tile dungeon game (working name). A rough test version exists.
+One-player tile dungeon game (working name).
 
 ## How to play
 
-Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the mouse over a tile its ability shows, and if he can go there, the board as it would be; the column at the left holds the hero's passive (heals 1 each step), his active (round snowflake button: the next monster does no damage) and empty item slots; fists are strength; after 20 kills the boss arrives. The design is in `design.md` (Status: draft).
+Open `test.html`. Pick a level (one enemy family) and a hero; tap a tile next to the hero to step or fight. With the mouse over a tile its words show and, if he can go there, the board as it would be. The hero's passive and ability are in the slots at the left. After 20 kills the boss comes; the level is won when no enemy is left. Each unit's fists and share and each tile's amount and share can be changed while playing; Export all gives them as text.
 
 ## Files
 
 | File | What |
 |---|---|
-| `dungeon-solo.html` | The rough test version, one file, edited directly; its EFFECTS section (what tiles do to monsters) is also built into `test.html` |
-| `tools/flows.py`, `tools/harness.py` | Play tests |
-| `test.html` | The human test version: the owner's families as levels (easiest first), any hero, changeable mid-game; each unit's fists and share and each tile's damage or gift and share, editable while playing, exported as JSON. Built by `node tools/lab/build-test.js` from `tools/lab/test-page.html`, the lab engine, the families and the effect strips in `tools/lab/fx/` (cut by `tools/particle-effects/strip.py`); rebuild after any family or engine change |
-| `design.md` | The design doc: sheet, full design, completeness check, prototype results, open questions |
-| `inspiration.md` | The games this one takes after: loop, mechanics, heroes, enemies, tiles, compared |
-| `unit-design.md` | How a family, hero or item is made here, step by step |
+| `test.html` | The game, one offline file. Never edited: built by `node tools/lab/build-test.js`; rebuild after any change in `tools/lab/` |
+| `tools/lab/engine.js` | The rules without pictures; heroes (all start 5 fists, 5 armor), tile odds and limits are in its NUMBERS section |
+| `tools/lab/families/<family>.js` | The family's units as code: text, fists, hooks, and `interacts` (with, reason) |
+| `tools/lab/test-page.html` | The page: drawing, taps, the number panels |
+| `tools/lab/numbers.json` | The owner's numbers (families, tiles) from his Export all; what the game starts with |
+| `tools/lab/icons.json`, `tips.json`, `effects.js`, `fx/`, `sounds/` | Tile and hero icons; tiles' words; what tiles do to monsters, drawn; effect strips (cut by `tools/particle-effects/strip.py`); sounds, all at -16 LUFS (`VOLUME` in the page sets how loud each plays) |
+| `tools/make-sounds.py` | Makes the sounds that are not recordings |
+| `tools/flows.py`, `tools/harness.py` | The tests |
+| `tools/lab/player.js`, `worth.js` | The smart player: learns from its own games what a board is worth, looks 2 or 3 moves ahead; Shuffler chooses its swaps with `worth.js` |
+| `tools/lab/matrix.js` | Wins of every hero against every family, with the smart player: `node matrix.js > families/matrix.json` (about an hour) |
+| `tools/lab/families/matrix.json` | Its results, and what the player learned against Shuffler's family (built into `test.html`) |
+| `tools/lab/families/<family>.lab.json` | How much each unit and trio harms the hero: `node family.js 30 <ids> > families/<family>.lab.json` |
+| `tools/lab/memory.js` | What each unit remembers that is not drawn on its tile (`node memory.js <games> <ids>`) |
+| `units-network.html` | The units as dots and their interactions as arrows; drawn by `node tools/lab/network.js` (template `units/network_page.html.in`) |
+| `design.md` | The design doc |
+| `enemy-item-options.md` | The rules for families, the families and their units, the items |
+| `unit-design.md` | How a family, hero or item is made, step by step |
+| `units/<family>-soup.md`, `translation.md` | Each family's soup (`tools/soup/soup.py`, checked by `tools/check_soup.py`), and what its card words are in this game |
+| `inspiration.md`, `tiles.md` | The games this one takes after, and their tiles that could fit ours |
 | `WARNINGS.md` | Traps as instructions |
-| `tiles.md` | Tiles from other games, and whether each fits ours |
-| `tools/simulate.py` | Test games for one unit on the game's own rules; prints the lines of its record |
-| `tools/balance.py` | Whole games for the smart player (`simulate.py`'s) with numbers given as JSON; prints how often Frostborn wins and loses |
-| `units/` | The soups and the family records (`<family>.family.md`) |
-| `units/*-soup.md` | The family's soup, made by `tools/soup/soup.py` (checked by `tools/check_soup.py`) |
-| `translation.md` | What each card word of the soups is in this game, and which are refused |
-| `units-network.html` | The units as dots and their coded interactions as arrows, with the lab's trios; drawn by `node tools/lab/network.js` from `tools/lab/families/` (template `units/network_page.html.in`) |
-| `tools/lab/numbers.json` | The owner's numbers (heroes, families, tiles) from his Export all; built into `test.html` as what it starts with |
-| `tools/lab/sounds/` | The test version's sounds, all at -16 LUFS; the page's `VOLUME` sets how loud each plays |
-| `tools/make-sounds.py` | Makes the ones that are not recordings |
-| `tools/lab/worth.js` | What a board is worth to the hero, by the weights the smart player learned; Shuffler chooses its swaps with it, on the page too |
-| `tools/lab/player.js` | The smart player: learns from its own games what a board is worth, looks 2 or 3 moves ahead |
-| `tools/lab/matrix.js` | Wins of every hero against every family but the neutrals with the smart player and the owner's numbers: `node matrix.js > families/matrix.json` (about an hour) |
-| `tools/lab/families/matrix.json` | Its last results, and what the player learned against Shuffler's family (built into `test.html`) |
-| `tools/lab/memory.js` | What each unit remembers that is not drawn on its tile, and whether it reads what another unit remembers (`node memory.js <games> <ids>`) |
-| `tools/lab/families/<family>.lab.json` | The family's lab results: `node family.js 30 <ids> > families/<family>.lab.json` |
-| `tools/lab/families/<family>.js` | The family's units as code: text, body, hooks, and `interacts` (with, reason) |
-| `enemy-item-options.md` | The family rules 1 to 19 (what is allowed and refused), the 11 families (Rotborn and Devourers are one family; idea, mechanics, boss abilities; each is 3 units that interact and the boss on top; the owner's units and the neutral units), and the item list |
-| `heroes.md` | The heroes as the rough version has them (the test version's are START in `tools/lab/engine.js`): start, passive, active; copied from the game's hero table |
 
 Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 
 ## Checks
 
-`python3 tools/harness.py flows`. A page address with `?seed=` repeats a game, `?board=` sets a scene. `python3 tools/balance.py 400` plays whole games.
+`python3 tools/harness.py flows`
 
 ## Now
-The test version (`test.html`, the owner's file) has the 10 heroes, 9 families and the neutrals, playable, with sounds; it starts with the owner's numbers (`tools/lab/numbers.json`). The rough version (`dungeon-solo.html`) still has hearts and the old Legion units.
-Fists are both hitting and living, armor comes on top. The hero's own kills count toward the boss and the active (one more use every 10; a shrine gives one too), Sprouts never. The level is won when the boss has come and no enemy is left.
-The wins of every hero against every family are in `tools/lab/families/matrix.json`, played by the smart player with the owner's numbers.
+
+10 heroes, 9 families and the neutrals, playable, with sounds. No items, shop or journey yet.
 
 ## Open
-- Weak heroes and factions out of line: see the matrix; the owner decides what changes.
-- The engine still holds the old units' named rules (scribe, apprentice, bellringer and others); they go when the rough version is dropped.
+
+- How the game becomes a journey with items and heroes to win: the owner's rules and the open points are in `design.md`, "The journey".
+- Heroes and families out of line in `tools/lab/families/matrix.json`: the owner decides what changes.
 
 ## Task list
 
-- Code the owner's units (`enemy-item-options.md`) in `tools/lab/families/<family>.js`, 3 per family, replacing the 10-unit families; lab them; then put them in the page in place of the old Legion units. Ask him the items marked open first.
-- Lab: measure each black arrow (B alone against A and B), kill-order tests through `tools/simulate.py`, and draw black arrows from the `interacts` of `tools/lab/families/`; rewrite the page generator (`units/network_page.html.in` is its template).
-
-
-Later, none of it blocks making units:
-
-- Boss: thematic and working with the board; made by the process; `tools/simulate.py` cannot play "without" for the boss yet.
-- The board is almost full of monsters: fewer monster tiles, and he picks which tiles from `tiles.md` fill the rest; test with `tools/simulate.py`.
-- The 10 items in `enemy-item-options.md`: test each by the process.
-- Owner picks new tile kinds from `inspiration.md` (the grid has monsters, potions and armor); no weapons that wear out.
-- Owner tries the rough version with the child; write what it shows into "Prototype results".
-- Ask the owner for the setting, the Greek name and the idea, fantasy and look; research the setting's period and place and name the sources in `design.md`.
-- Fill the open rows of `design.md`; send the owner a one-screen summary for review.
+- The boss: a theme, and abilities that work with the board.
+- Fewer monsters on the board: the owner picks from `tiles.md` which tiles fill the rest.
+- The 10 items in `enemy-item-options.md`: build and test each.
+- The owner tries the game with the child.
+- The setting, the Greek name, the idea and the look; then research the period and fill the open rows of `design.md`.

@@ -10,7 +10,7 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Fireball | LYL, KT Fireball | every monster in its row and column loses 1 | In |
 | Lightning | LYL chain lightning, KT Lightning Storm | the monsters touching it and all joined to them lose 1 | In |
 | Dynamite | DC, KT Cleave | every monster in its row loses 2 | Fits |
-| Knife | LYL, DC, KT Dagger | the touching monster with most hearts loses 2 | Fits |
+| Knife | LYL, DC, KT Dagger | the touching monster with most fists loses 2 | Fits |
 | Stones | LYL projectile, KT Lightning Trap | every monster on the board loses 1 | Fits |
 | Wand | DC wands, KT Crossbow | a touching monster and the monster behind it in line lose 2 | Fits |
 | Fuse bomb | DC, LYL | after 3 steps it hurts everything touching it, you too | Fits |
@@ -18,12 +18,12 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Bear trap | KT | monsters in its row lose 1 for 2 steps | Fits |
 | Flame thrower | DC | burns one touching monster, the flame turns each step | Fits, only if it never turns onto you |
 | Frost | KT Frost Trap, MR frost potion, CH stun gun | touching monsters do no damage for 3 steps | Fits |
-| Equality | LYL Paladin | every monster drops to 1 heart | Fits, very strong |
+| Equality | LYL Paladin | every monster drops to 1 fist | Fits, very strong |
 | Claw | LYL Dark Druid | every monster loses 1 after each step, 3 steps | Fits |
-| Charge | LYL Berserker | monsters in one line lose as many hearts as you are missing | Fits |
+| Charge | LYL Berserker | monsters in one line lose as many fists as you are missing | Fits |
 | Holy grenade (hurting) | KT | touching monsters lose 2 and you heal 1 for each | Fits |
-| Execute | KT | a touching monster with 2 hearts or fewer dies | Fits |
-| Lion roar | KT | every monster with 1 heart dies | Fits |
+| Execute | KT | a touching monster with 2 fists or fewer dies | Fits |
+| Lion roar | KT | every monster with 1 fist dies | Fits |
 | Cull | KT | a monster touching no other monster dies | Fits |
 | Bribe | KT | a touching monster dies for 2 gold | Fits |
 | Fear | KT | monsters in its row lose 1 fist for 3 steps | Fits |
@@ -39,14 +39,14 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 
 | Tile | From | In our game (step on it; it works at once) | Verdict |
 |---|---|---|---|
-| Potion | all | 3 hearts | In |
+| Potion | all | 3 fists | In |
 | Armor | LYL shield, DC shield, KT armors, Iron Skin | 3 armor | In |
-| Slow potion | DC blue, MR regeneration | 1 heart after each of 5 steps | Fits |
+| Slow potion | DC blue, MR regeneration | 1 fist after each of 5 steps | Fits |
 | Growing elixir | DC | heals more each step | Fits |
-| Healing elixir | DC | hearts above 5 | Out: hearts stop at 5 |
-| Cheese | LYL | half your hearts | Fits |
-| Food | CH, MR | 1 heart | Fits |
-| Bonfire / Campout | MR, KT | all hearts if no monster touches it | Fits |
+| Healing elixir | DC | fists above 5 | Out: fists stop at 5 |
+| Cheese | LYL | half your fists | Fits |
+| Food | CH, MR | 1 fist | Fits |
+| Bonfire / Campout | MR, KT | all fists if no monster touches it | Fits |
 | Healing trap | KT | heals you for 3 steps; no trap, so it is a spring | Fits |
 | Protection potion | DC | no damage for 3 steps | Fits |
 | Holy potion | MR | removes a curse or poison on you | Fits |
@@ -82,8 +82,8 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Tile | From | In our game (step on it; it works at once) | Verdict |
 |---|---|---|---|
 | Shrine | CH, MR, RF | pay 2 gold: your hero button works again | Fits |
-| Merchant | MR, KT | gold buys hearts | Fits |
-| Tomb | MR | pay a heart for gold | Fits |
+| Merchant | MR, KT | gold buys fists | Fits |
+| Tomb | MR | pay a fist for gold | Fits |
 | Relic | RF, CH shrine | a passive for the level | Fits |
 | Friendly character | CH | gives a gift | Fits |
 | Neutral ground, cave | CH | nothing happens; a rest tile | Fits |
@@ -93,14 +93,14 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 
 | Tile | From | In our game (step on it; it works at once) | Verdict |
 |---|---|---|---|
-| Poison | all | lose 1 heart for 3 steps | Fits |
-| Small poison | DC | lose 1 heart | Fits |
-| Half potion | DC purple | lose half your hearts | Fits |
+| Poison | all | lose 1 fist for 3 steps | Fits |
+| Small poison | DC | lose 1 fist | Fits |
+| Half potion | DC purple | lose half your fists | Fits |
 | Curse: Weakness, Greed, Silence, Radiation, Tongues | KT, LYL Plague Doctor | a lasting loss (Weakness: 1 fist; Silence: hero button off) until a cleansing tile; only Weakness and Silence are clear | Fits, needs a cure tile |
 | Holy grenade (strengthening) | DC | every touching tile gets stronger | Fits |
 | Blindness | DC, MR | hides numbers | Fits, unkind to a child |
-| Black potion | DC | 1 less maximum heart | Out: maximum is fixed |
-| Fall | MR | lose hearts | Out: no floors |
+| Black potion | DC | 1 less maximum fist | Out: maximum is fixed |
+| Fall | MR | lose fists | Out: no floors |
 
 ## 6. Tiles that help or hinder other tiles
 
@@ -121,7 +121,7 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Pumpkin head, crocodile, skeleton soldier, cat archer, reaper, skeleton elite, spider, skeleton reaper, cat elite | LYL | plain fighters, strength 1 to 9 in the source | Fits: set by us |
 | Vampire | LYL, CH | heals itself when it hits; exact source rule unknown | Fits |
 | Fire mage | LYL | unknown | Open |
-| Health swapper | LYL | stepping on it swaps your hearts with its hearts | Fits |
+| Health swapper | LYL | stepping on it swaps your fists with its fists | Fits |
 | Goblin | DC | while it stands, each step costs you 1 gold; killing it returns it | Fits |
 | Bat | DC | drops a potion or bomb when killed | Fits |
 | Acid monster | DC | its hit takes all your armor | Fits |
@@ -143,7 +143,7 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Two-headed guard | CT | faces two ways | Fits |
 | Dog, owl | CT | see in the dark | Out: no dark |
 | Mutant Biker | KT | +1 fist for every step while it stands | Fits |
-| Calacas | KT | +1 heart for each other kill | Fits |
+| Calacas | KT | +1 fist for each other kill | Fits |
 | Royal Guard | KT | monsters touching it cannot be hit by blast tiles | Fits |
 | Druid | KT | heals a touching monster by 1 once | Fits |
 | Goblord, Drummer kind | KT | touching monsters +1 fist | Fits |

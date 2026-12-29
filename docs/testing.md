@@ -18,7 +18,7 @@ Read before writing or changing a test, or fixing a bug. The commit check (`.git
 
 ## Test games for units
 
-`games/<game>/tools/simulate.py <unit>` plays 200 games on the game's own rules, nothing drawn, with a fixed look-ahead player and fixed random games, and prints the numbers of a unit record. It measures a unit; it does not test the game, so it may call the engine (it is not a flow). A game's engine stays separate from its pictures so that this works.
+Whole games on the game's own rules, nothing drawn, with a fixed look-ahead player and fixed random games (dungeon-solo: `tools/lab/family.js` and `matrix.js`). It measures a unit; it does not test the game, so it may call the engine (it is not a flow). A game's engine stays separate from its pictures so that this works.
 
 ## How tests play
 
