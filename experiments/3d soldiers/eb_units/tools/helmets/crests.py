@@ -1,8 +1,10 @@
-"""What stands on a helmet, made of squares.
-1. LYING pieces (combs, low crests, feather holders): a blade whose foot follows our bowl and whose height above it is the original's; a bar over the brow the same way, level.
-2. STANDING pieces: knobs are turned (rings from bottom to top), boards, tails and plumes are ladders (ladder.py).
-3. What touched something in the original touches it here: it is moved there, from the bowl outwards."""
+"""What stands on a helmet. It was moved with the helmet as one piece, so it is already in its place.
+1. BODIES (plumes, horns, knobs, solid combs) keep the original's own few triangles.
+2. PAINTED SHEETS (feathers, flat crests) become boards with the same outline: several ways are tried, the one that looks most like the original wins.
+3. THIN COMBS keep their exact upper edge and stand in our bowl. Cartoon look: crests thicker, knobs bigger."""
 from slices import *
+from common import weld
+import cv2
 from ladder import crest,outline,ends,sides,ladder,solid
 from scipy.spatial import cKDTree
 THICK={3:2.,4:1.}                                                                # cartoon look: crests this much thicker
@@ -20,60 +22,25 @@ def merged(L):
             if m['q']==q and mid and v[1]*v[2]>.55*area(b) and b[3]-b[0]<.16 and w[3]-w[0]<.16:m['F']=np.vstack([m['F'],F+len(m['C'])]);m['C']=np.vstack([m['C'],C]);m['b']=np.r_[np.minimum(b[:3],w[:3]),np.maximum(b[3:],w[3:])];break
         else:out.append(dict(C=C,F=F,q=q,b=b))
     return out
-def blade(C,F,q,P0,F0,B,BF,k):
-    """k: 1 lengthwise, 0 crosswise. None if it does not lie on the bowl"""
-    S=dense(C,F,12).reshape(-1,3);o=np.array([0,CY,1.72]);cr=S[:,1].mean();ph=np.arctan2(S[:,2]-o[2],S[:,k]-(o[k] if k else 0));ph=np.where(ph<-np.pi/2,ph+2*np.pi,ph);r=np.hypot(S[:,2]-o[2],S[:,k]-(o[k] if k else 0))
-    a=np.arange(-60,241,4)*np.pi/180;b=np.round((ph-a[0])/(a[1]-a[0])).astype(int);Rc=np.full(len(a),np.nan);Ri=Rc.copy()
-    for i in range(len(a)):
-        m=abs(b-i)<=0
-        if m.any():Rc[i],Ri[i]=np.percentile(r[m],97),r[m].min()
-    u=np.zeros((len(a),3));u[:,k]=np.cos(a);u[:,2]=np.sin(a);u[:,1-k]=1e-4;eye=o.copy();eye[1]=o[1] if k else cr
-    if not k:eye[0]=0
-    sidew=np.eye(3)[1-k];R0=hit(P0,F0,eye,u);R0=np.where(np.isfinite(R0),R0,np.fmax(Ri,np.nanmax([hit(P0,F0,eye+sidew*x,u) for x in(.015,.035)],0)));over=lambda w:np.nanmax([hit(B,BF,eye+sidew*x,w) for x in(1e-4,.015,.03)],0);R1=over(u);ok=np.isfinite(Rc)&np.isfinite(R0)&np.isfinite(R1);n=int(np.isfinite(Rc).sum())
-    if ok.sum()<8 or n<8 or ((Ri-R0)[ok]<.02).sum()<.6*n:return None
-    i=np.where(ok)[0];run=max(np.split(i,np.where(np.diff(i)>2)[0]+1),key=len);h=np.interp(np.arange(run[0],run[-1]+1),run,(Rc-R0)[run]).clip(.004);A=a[run[0]:run[-1]+1];foot=np.interp(A,a[run],R1[run])
-    if h.max()>(.18 if q==4 and np.ptp(S[:,k])>.22 else .16 if q==3 else .1):return None                                                       # a high one keeps its own outline
-    h=np.convolve(np.pad(h,1,mode='edge'),[.25,.5,.25],'valid');wide=np.percentile(abs(S[:,1-k]-(0 if k else cr)),90)
-    flat=h.max()<.013
-    x=(A-A[0])/(A[-1]-A[0]);y=np.polyval(np.polyfit(x,h,3),x);peak=abs(y-h).max()>.016 and h.max()>.12;h=np.maximum(h if peak else y,.004)   # one smooth arc, unless it has a point
-    if q==4:h=h*np.where(x>.5,np.cos((x-.5)*np.pi)**1.3,1).clip(0);h=np.maximum(h,.012*np.clip((1-x)/.1,0,1))                       # behind, a comb sinks into the bowl
-    m=24;t=np.linspace(A[0],A[-1],m);d=a[1]-a[0]
-    if peak:t[abs(t-A[h.argmax()]).argmin()]=A[h.argmax()]
-    H=np.interp(t,A,h)
-    if q==4 or H[0]<.03:t=np.r_[t[0]-d,t];H=np.r_[0,H]                                  # it grows out of the bowl
-    if q!=4 and H[-1]<.03:t=np.r_[t,t[-1]+d];H=np.r_[H,0]
-    Rf=np.interp(t,A,foot);uu=np.zeros((len(t),3));uu[:,k]=np.cos(t);uu[:,2]=np.sin(t);R2=over(uu);Rf=np.where(np.isfinite(R2),R2,Rf)
-    if not peak and not flat and len(t)>8:                                          # its upper edge is one clean arc whatever the bowl does below it
-        m=H>.004;x=(t-t[0])/(t[-1]-t[0]);y=np.polyval(np.polyfit(x[m],(Rf+H)[m],3),x);H=np.where(m,np.maximum(y-Rf,.003),H)
-    
-    P=[];Q=[]
-    def strip(off,H,w0,w1):
-        s=len(P)
-        for x,rf,hh in zip(uu,Rf,H):
-            for g,w,z in((-1,w0,-.014),(-1,w1,hh),(1,w1,hh),(1,w0,-.014)):
-                p=eye+x*(rf+z if hh>0 or z<0 else rf-.008);p[1-k]+=g*w+off;P.append(p)
-        for j in range(len(H)-1):
-            for c in range(3):Q.append((s+4*j+c,s+4*j+c+1,s+4*j+c+5,s+4*j+c+4))
-        Q.append((s+3,s+2,s+1,s));e=s+4*len(H)-4;Q.append((e,e+1,e+2,e+3))
-    if flat and k and wide>.018:                                                      # a strip laid flat on the bowl: its two edges are ridges
-        for g in(1,-1):strip(g*(wide-.006),np.where(H>0,.010,0),.007,.003)
-    elif q==4:strip(0,H*(1.15 if k else 1),max(.011,min(wide,.02)),.0025 if k else max(.011,min(wide,.02)))
-    else:strip(0,H*1.05,max(wide*THICK[3]*.8,.012),max(wide*THICK[3]*.8,.012))
-    P=np.array(P);T=[P[list(c)] for c in Q];c0=eye
-    v=sum(np.dot(np.cross(t_[1]-t_[0],t_[2]-t_[0]),t_.mean(0)-c0) for t_ in T);return P,(Q if v>0 else [c[::-1] for c in Q])
-def bar(C,F,P0,F0,B,BF):
-    """a level bar round the brow: it stands out from the bowl as far as the original's"""
-    S=dense(C,F,12).reshape(-1,3);th=np.arctan2(S[:,0],S[:,1]-CY);r=np.hypot(S[:,0],S[:,1]-CY);m=np.percentile(abs(th),97);t=np.linspace(-m,m,11);P=[];Q=[]
-    for a in t:
-        k=abs(th-a)<.12
-        if not k.any():return None
-        s=S[k];o=s[r[k]>=np.percentile(r[k],85)];i=s[r[k]<=np.percentile(r[k],25)];zo,zi=o[:,2].mean(),i[:,2].mean();u=np.array([[np.sin(a),np.cos(a),0]]);x0=hit(P0,F0,np.array([0,CY,zi]),u)[0];x1=hit(B,BF,np.array([0,CY,zi]),u)[0]
-        if not np.isfinite(x0+x1):return None
-        out=np.maximum(np.hypot(o[:,0],o[:,1]-CY).mean()-x0,.012).clip(0,.045)*1.25*(.55 if abs(a)>.99*m else 1)
-        for rr,z in((x1-.004,zi+.005),(x1+out,zo+.004),(x1+out,zo-.005),(x1-.004,zi-.006)):P.append([rr*np.sin(a),CY+rr*np.cos(a),z])
-    for j in range(len(t)-1):
-        for c in range(3):Q.append((4*j+c,4*j+c+1,4*j+c+5,4*j+c+4))
-    Q+=[(3,2,1,0),(4*len(t)-4,4*len(t)-3,4*len(t)-2,4*len(t)-1)];P=np.array(P);v=sum(np.dot(np.cross(P[c[1]]-P[c[0]],P[c[2]]-P[c[0]]),P[list(c)].mean(0)-[0,CY,P[:,2].mean()]) for c in Q);return P,(Q if v>0 else [c[::-1] for c in Q])
+def comb(C,F,B,BF,under=False):
+    """a thin comb that lies on the bowl: seen from the side its upper edge is exactly the original's, its foot stands in our bowl"""
+    S=dense(C,F,60 if len(F)<60 else 25).reshape(-1,3);o=np.array([0,CY,1.70]);a=np.arctan2(S[:,2]-o[2],S[:,1]-o[1]);a=np.where(a<-np.pi/2,a+2*np.pi,a);r=np.hypot(S[:,2]-o[2],S[:,1]-o[1]);g=np.arange(-50,235,1.)*np.pi/180;b=np.round((a-g[0])/(g[1]-g[0])).astype(int);T=np.array([r[abs(b-i)<=0].max() if (b==i).any() else np.nan for i in range(len(g))]);k=np.where(np.isfinite(T))[0]
+    if len(k)<16:return None
+    k=np.arange(k[0],k[-1]+1);T=np.interp(k,np.where(np.isfinite(T))[0],T[np.isfinite(T)]);g=g[k];u=np.c_[0*g+1e-4,np.cos(g),np.sin(g)];foot=np.nanmin([hit(B,BF,o+[x,0,0],u) for x in(1e-4,.008)],0);n=np.isfinite(foot);foot=np.interp(g,g[n],foot[n]);
+    if np.percentile(T-foot,75)<.012 or under and (T-foot).max()<.05:return 'low'                                    # hardly higher than the bowl: it is the bowl
+    T=np.maximum(T,foot+.002)
+    if (T-foot).max()>.165:return None                                               # a high one keeps its own body
+    X=np.c_[T*np.cos(g),T*np.sin(g)];s=cv2.approxPolyDP((X*1000).astype(np.float32)[:,None],2.,False)[:,0];I=sorted({int(np.linalg.norm(X*1000-q,axis=1).argmin()) for q in s}|set(range(0,len(g),12))|{len(g)-1})
+    low=r<np.interp(a,g,(T+foot)/2);wide=lambda m:float(np.clip(np.percentile(abs(S[m,0]),92),.004,.03)) if m.sum()>20 else .005
+    w0,w1=max(wide(low),.007),min(wide(~low),.012);P=[];Q=[]
+    for i in I:
+        for x,rr in((-w0,foot[i]-.012),(-w1,T[i]),(w1,T[i]),(w0,foot[i]-.012)):P.append(o+[x,rr*np.cos(g[i]),rr*np.sin(g[i])])
+    for j in range(len(I)-1):Q+=[(4*j+c,4*j+c+1,4*j+c+5,4*j+c+4) for c in range(3)]
+    Q+=[(3,2,1,0)];e=4*len(I)-4;Q+=[(e,e+1,e+2,e+3)];P=np.array(P);v=sum(np.dot(np.cross(P[q[1]]-P[q[0]],P[q[2]]-P[q[0]]),P[list(q)].mean(0)-o) for q in Q);return P,(Q if v>0 else [q[::-1] for q in Q])
+def first_hit(P,F,o,u):
+    """how far the nearest sheet is from the points o in the directions u"""
+    a=P[F[:,0]];e1,e2=P[F[:,1]]-a,P[F[:,2]]-a;h=np.cross(u[:,None],e2[None]);det=(h*e1).sum(2);det=np.where(abs(det)<1e-12,1e-12,det);s=o[:,None]-a[None];U=(h*s).sum(2)/det;q=np.cross(s,e1[None]);V=(u[:,None]*q).sum(2)/det;d=(e2[None]*q).sum(2)/det
+    return np.where((U>=-1e-6)&(V>=-1e-6)&(U+V<=1+1e-6)&(d>.01),d,np.inf).min(1)
 BIGGER=1.5                                                                       # knobs, spikes and short horns: this much bigger than the original's
 def turned(C,F,centre,k=5,m=8,grow=True):
     """a knob, spike, tuft or short horn: rings along its axis (upright in the middle, outwards at the side), set where its outline bends"""
@@ -112,53 +79,69 @@ def ribbon(C,F,k):
         for p,ww,mm in((x,w[0],mid[0]),((x+y)/2,max(w),mid[1]),(y,w[2],mid[2])):
             for g in(1,-1):v=np.zeros(3);v[o]=c[o]+p;v[ax]=mm+g*max(ww,.004);V.append(v)
     V=np.array(V);loop=[0,1,3,5,4,2];caps=[(0,1,3,2),(2,3,5,4)];Q=caps+[(6*t+x,6*t+6+x,6*t+6+y,6*t+y) for t in range(k) for x,y in zip(loop,loop[1:]+loop[:1])]+[tuple(6*k+v for v in q[::-1]) for q in caps];return V,solid(Q,V-c)
-def standing(C,F,q,centre,root,grow=True):
-    e=np.ptp(C,0);s=np.sort(e);mid=abs(C[:,0].mean())<.01
-    if s[2]<.17 and s[2]<1.7*s[0]+.02 and s[0]>.03:return [turned(C,F,centre,grow=grow)]
-    if mid and e[0]>.1 and e[1]<.05 and .15<e[2]<.35 and e[0]>.5*e[2]:V,Q=turned(C,F,centre,7,8,False);y=V[:,1].mean();return [(np.c_[V[:,0],y+(V[:,1]-y)*.55,V[:,2]],Q)]      # an ornament on a flat card gets a body
-    k=10 if s[2]>.4 or q==4 and s[2]>.12 else 9 if s[0]<.1 and s[1]>.12 and not mid else 6 if s[2]>.25 else 4 if s[2]>.15 or mid else 2
-    if s[0]>.15 or s[0]>.12 and mid and e[0]<e[1:].min():                                                                 # wide: one plume, or several strands
-        L=[(p,f) for p,f in strands(F,C) if np.ptp(p,0).max()>.06]
-        if len(L)==1 and s[0]>.25:                                                   # strands that spring from one root: cut there, each made alone
-            far=np.linalg.norm(C-root,axis=1)[F].max(1)
-            for cut in(.13,.17,.2,.24,.28):
-                M=[(p,f) for p,f in strands(F[far>cut],C) if np.ptp(p,0).max()>.12]
-                if len(M)<3:continue
-                w=lambda x:np.arctan2(x[...,0]-root[0],np.maximum(root[1]-x[...,1],.02));near=np.abs(w(C[F].mean(1))[:,None]-np.array([w(p.mean(0)) for p,_ in M])[None]).argmin(1);near=np.where(far>cut,-1,near);G=[]
-                for j,(p,f) in enumerate(M):o=np.vstack([p[f],C[F[near==j]]]);u,i=np.unique(o.reshape(-1,3).round(5),axis=0,return_inverse=True);G.append(ribbon(u,i.reshape(-1,3),8))
-                return G
-        if len(L)==1 and e[0]>.4:x=C[F][:,:,0].mean(1);L=[(lambda u,i:(C[u],i.reshape(-1,3)))(*np.unique(F[m],return_inverse=True)) for m in(x>0,x<=0)]
-        mirror=len(L)==2 and np.linalg.norm(L[0][0].mean(0)*[-1,1,1]-L[1][0].mean(0))<.02;G=[ribbon(p,f,8 if np.ptp(p,0).max()>.25 else 4) for p,f in (L[:1] if mirror else L)]
-        return G+[(G[0][0]*[-1,1,1],[tuple(x[::-1]) for x in G[0][1]])] if mirror else G
-    try:
-        thin=np.ptp(C[:,0] if e[0]<=1.15*e[1] else C[:,1])<.06;return [crest(C,F,k,(THICK[q] if q==3 else 1.4) if mid and thin else 1.35 if mid and q==3 else 1.)]
-    except ValueError:return [ribbon(C,F,k)]
-def extras(o,P0,F0,B,BF,role,gr,dg,moved,info):
-    PP=[B];FF=[BF];off=len(B);centre=np.array([0,CY,1.72]);bowl=BF[role==0];old=[dense(P0,F0,10).reshape(-1,3)];new=[dense(B,bowl,14).reshape(-1,3)];L=merged([(P,F,q) for P,F,q in o if q in(3,4)])
-    t0=cKDTree(old[0])
-    for m in L:m['d']=t0.query(dense(m['C'],m['F'],6).reshape(-1,3))[0].min()
-    for m in sorted(L,key=lambda m:(m['q']==3,m['d'])):
-        C,F,q=m['C'],m['F'],m['q'];e=np.ptp(C,0);C1=moved(C);G=None
-        if e.max()<.03:continue                                                      # a splinter of paint
-        if e[0]>.2 and e[1]>.12 and e[2]<.14 and C[:,1].max()>CY+.12:G=bar(C1*[1,1,1],F,P0*1.,F0,B,bowl);G=[G] if G else None
-        elif abs(C[:,0].mean())<.012 and e[1]>.12 and e[0]<.14:G=blade(C,F,q,P0,F0,B,bowl,1);G=[G] if G else None
-        elif abs(C[:,0].mean())<.012 and e[0]>.15 and e[1]<.12 and q==4:G=blade(C,F,q,P0,F0,B,bowl,0);G=[G] if G else None
-        lying=G is not None
-        So=dense(C,F,8).reshape(-1,3);dd=[cKDTree(x).query(So)[0].min() for x in old];near=int(np.argmin(dd))
-        if not lying:
-            d_=t0.query(C)[0][F].max(1);Fk=F[d_>.013] if e.max()<.13 and (d_>.013).sum()>.35*len(F) else F       # the foot plate of a knob lies in the bowl
-            u,i=np.unique(Fk,return_inverse=True);grow=not any(np.ptp(x['C'][:,1])>.4 and cKDTree(x['C']).query(C)[0].min()<.03 for x in L if x is not m)
-            G=standing(C1[u],i.reshape(-1,3),q,centre,dense(C1,F,8).reshape(-1,3)[cKDTree(old[near]).query(So)[0].argmin()],grow)
-        if not lying and dd[near]<.03:                                                # it stood on something: put it there again
-            V=np.vstack([v for v,_ in G]);T=np.vstack(new);S=np.vstack([dense(v,np.array([t for c in Q for t in((c[0],c[1],c[2]),(c[0],c[2],c[3]))]),6).reshape(-1,3) for v,Q in G])
-            for _ in range(2):
-                d,i=cKDTree(new[near]).query(S);j=d.argmin()
-                if d[j]<.002:break
-                w=new[near][i[j]]-S[j];S=S+w;G=[(v+w,Q) for v,Q in G]
-            w=centre-S[j];w=w/np.linalg.norm(w)*.004;G=[(v+w,Q) for v,Q in G]
-        old.append(So)
-        ns=[]
-        for V,Q in G:
-            T=np.array([t for c in Q for t in((c[0],c[1],c[2]),(c[0],c[2],c[3])) if len(set(t))==3]);dg|={tuple(sorted((c[0]+off,c[2]+off))) for c in Q if len(set(c))==4};PP.append(V);FF.append(T+off);off+=len(V);role=np.r_[role,np.full(len(T),q)];gr=np.r_[gr,np.full(len(T),gr.max()+1)];ns.append(dense(V,T,8).reshape(-1,3))
-        new.append(np.vstack(ns))
-    return np.vstack(PP),np.vstack(FF),role,gr,dict(info,diag=np.array(sorted(dg)))
+def flat_view(P,F,ax):
+    """what one sees of it along an axis, 2 mm squares"""
+    o=[i for i in range(3) if i!=ax];U=((P[:,o]-VIEW0[o])/.002).round().astype(np.int32);m=np.zeros((420,420),np.uint8)
+    for f in F:cv2.fillPoly(m,[U[f]],1)
+    return m>0
+VIEW0=np.array([-.42,-.45,1.35])
+def same_look(P,F,Q,G,each=False):
+    """how much two things look alike from the front, the side and above: 1 = the same outline. The view that shows most of it counts most"""
+    s=w=0;L=[]
+    for ax in range(3):
+        a,b=flat_view(P,F,ax),flat_view(Q,G,ax);u=(a|b).sum()
+        if u:k=float(a.sum())**2;s+=k*(a&b).sum()/u;w+=k;L.append((a&b).sum()/u)
+    return L if each else s/max(w,1e-9)
+def solid_thing(F,P):
+    """a body with an inside (not a painted sheet): hardly any edge has only one triangle"""
+    p,f=weld(P,F,1.5e-3);e=np.sort(np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1);c=np.unique(e,axis=0,return_counts=True)[1];return len(p)>5 and (c==1).mean()<.25 and np.sort(np.ptp(P,0))[0]>.012
+tris=lambda Q:np.array([t for c in Q for t in((c[0],c[1],c[2]),(c[0],c[2],c[3])) if len(set(t))==3])
+def itself(C,F):
+    """the original's own few triangles, every loose part turned outwards"""
+    out=[]
+    for p,f in strands(F,C):
+        t=p[f];v=(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0])*(t.mean(1)-p.mean(0))).sum();out.append((p,[tuple(x if v>=0 else x[::-1])+(int(x[-1 if v>=0 else 0]),) for x in f.tolist()]))
+    return out
+def board(C,F,k,thick):
+    """something flat: its exact outline, k rungs, as thick as the original (cartoon look: thicker)"""
+    return [crest(C,F,k,thick)]
+def made(C,F,q,centre):
+    """a body of its own (plume, horn, comb, knob) keeps the original's few triangles: nothing can look more like it. A painted sheet becomes a board with the same outline: the way that looks most like it wins, and more squares are only taken when they gain something"""
+    e=np.ptp(C,0);mid=abs(C[:,0].mean())<.012;T=THICK[q] if mid else 1.35;s=1.
+    if solid_thing(F,C):G=itself(C,F);nm='itself'
+    elif q==4 and C[:,1].max()<CY-.02 and e[2]>.06 and C[:,2].max()>BROW:G=itself(C,F);nm='tail'                 # the hanging tip of a cap
+    else:
+        best=(-9,None,'',0)
+        ways=[('board %d'%k,lambda k=k:board(C,F,k,1.)) for k in((6,8,11,15,20) if e.max()>.15 else (4,6,8,11,15,20))]+[('ribbon %d'%k,lambda k=k:[ribbon(C,F,k)]) for k in(6,9)]+[('strands',lambda:[ribbon(p,f,8) for p,f in strands(F,C) if np.ptp(p,0).max()>.05]),('itself',lambda:itself(C,F))]
+        for nm,f in ways:
+            try:G=f()
+            except Exception:continue
+            if not G:continue
+            o=0;Ps=[];Fs=[]
+            for v,Q in G:Ps.append(v);Fs.append(tris(Q)+o);o+=len(v)
+            s=same_look(C,F,np.vstack(Ps),np.vstack(Fs));n=len(np.vstack(Fs));c=s-.00012*n-(.12+(n>90) if nm=='itself' else 0)
+            if c>best[0]:best=(c,G,nm,s)
+        if e.max()<1.7*e.min() and e.max()<.13:G=[turned(C,F,centre,4,8,False)];best=(1,G,'turned',1.)                 # a tuft or ball
+        G,nm,s=best[1:]
+    if e[0]<.06 and mid and e[1:].max()>.13:                                       # thin and in the middle: a crest, made thicker for the cartoon look
+        G=[(np.c_[v[:,0]*(T if q==3 else 1.),v[:,1:]],Q) for v,Q in G]
+    elif mid and e.max()<.13:foot=np.array([0,C[:,1].mean(),C[:,2].min()]);G=[(foot+(v-foot)*BIGGER,Q) for v,Q in G]     # knobs and spikes: bigger, from their foot up
+    return G,nm,s
+def sunk(G,B,BF):
+    """a knob that was made bigger goes down until its whole foot is in the bowl"""
+    V=np.vstack([v for v,_ in G]);z=V[:,2];f=V[z<z.min()+.12*np.ptp(z)+.004];h=hit(B,BF,f*[1,1,0]+[0,0,1.2],np.tile([0,0,1.],(len(f),1)))+1.2;d=np.nanmax(f[:,2]-h)+.002 if np.isfinite(h).any() else 0
+    return [(v-[0,0,max(d,0)],Q) for v,Q in G]
+LOOK={};DBG=False
+def extras(o,B,BF,role,gr,dg,info):
+    """everything that stands on the bowl was moved with it, so it already stands where it stood"""
+    PP=[B];FF=[BF];off=len(B);centre=np.array([0,CY,1.72]);LOOK.clear()
+    L=merged([(P,F,q) for P,F,q in o if q in(3,4)]);inside=lambda a,b:(a['b'][:3]>=b['b'][:3]-.012).all() and (a['b'][3:]<=b['b'][3:]+.012).all()
+    for i,m in enumerate(L):
+        if m['q']==3 and any(k!=i and w['q']==3 and inside(m,w) and (not inside(w,m) or k<i) and max(abs(w['b'][0]),abs(w['b'][3]))<.09 for k,w in enumerate(L)):continue     # sheets and caps of a crest that is there already
+        C,F,q=m['C'],m['F'],m['q']
+        if np.ptp(C,0).max()<.03:continue                                            # a splinter of paint
+        u,i=np.unique(F,return_inverse=True);C,F=C[u],i.reshape(-1,3);G=comb(C,F,B,BF[role[:len(BF)]==0],any(w['q']==3 and max(abs(w['b'][0]),abs(w['b'][3]))<.06 and w['b'][4]-w['b'][1]>.2 for w in L)) if q==4 and abs(C[:,0].mean())<.012 and np.ptp(C[:,1])>.13 and np.ptp(C[:,0])<.08 and not solid_thing(F,C) else None;
+        if isinstance(G,str):continue
+        G,nm,s=([G],'comb',1.) if G else made(C,F,q,centre);G=sunk(G,B,BF[role[:len(BF)]==0]) if abs(C[:,0].mean())<.012 and np.ptp(C,0).max()<.13 and np.ptp(C[:,2])>.02 else G;LOOK[len(LOOK)]=(nm,s,q);DBG and print('  ',q,len(F),np.ptp(C,0).round(3),nm,round(s,2))
+        for V,Q in G:T=tris(Q);dg|={tuple(sorted((c[0]+off,c[2]+off))) for c in Q if len(set(c))==4};PP.append(V);FF.append(T+off);off+=len(V);role=np.r_[role,np.full(len(T),q)];gr=np.r_[gr,np.full(len(T),gr.max()+1)]
+    return np.vstack(PP),np.vstack(FF),role,gr,dict(info,diag=np.array(sorted(dg)),look=dict(LOOK))

@@ -93,7 +93,7 @@ def pieces_of(n,under=False):
     I=isl(BF_);q_=[]                                                                    # islands of the paint that are cheek guards of their own, though they touch the head
     for v in range(I.max()+1):
         f=BF_[I==v];m=recognise.measure(f) if len(f)<=.4*len(BF_) else None
-        if m and cheeklike(m,b) and m['area']>.02:own.append(m);q_.append(v)
+        if m and (cheeklike(m,b) and m['area']>.02 or whole and m['up']<.5 and m['th1']<100 and m['z0']<1.55 and m['z1']-m['z0']>.1 and m['area']>.02):m['own']=True;own.append(m);q_.append(v)
     if q_:BF_=BF_[~np.isin(I,q_)]
     face_=[d['f'] for d in tab if d['face']>.01];face_=np.vstack(face_) if face_ else F
     # cheek guards that belong to the same mesh: the edge dips before the ear and comes back up
@@ -116,8 +116,13 @@ def pieces_of(n,under=False):
                     m=abs(x-i)<=1
                     if m.sum()>3:rim[i]=min(rim[i],np.percentile(y[m],4)+2)
         s=np.where(rim<s-1,rim,s) if dip is None else s
+    if whole and dip is None:s=np.where(s>s_+30,s_+2,s);rim=s.copy()                    # a lining, a face or a strap of the same mesh: the painted edge knows better
+    sk=by_hand('skirt',n);bare=s.copy()                                                  # mail, scales or cloth below the edge belong to it, down to their own edge
+    if sk:
+        k_=np.interp(X,*np.array(sk,float).T);s=np.maximum(s,k_);rim=np.maximum(rim,k_)
+    strap=whole and not dip and any(place(P[f].mean(0)[None])[1][0]>np.interp(place(P[f].mean(0)[None])[0][0],X,s)+8 for f in BF_)                # a strap or lining below the edge is not the helmet
     full=region_of(s+(3 if whole else 0));gr=region_of(rim+(3 if whole and not dip else 0))
-    if whole and not dip:p,f=BP_,BF_
+    if whole and not dip and not strap and not sk:p,f=BP_,BF_
     else:p,f,_=clip(MU(BP_),BF_,U,gr);p=np.asarray(p)*1.46+[0,.052,1.663-.735*1.46]
     # the underside of a brim is not part of the outside; the underside of a step in the wall is
     N_=-np.cross(p[f[:,1]]-p[f[:,0]],p[f[:,2]]-p[f[:,0]]);N_/=np.linalg.norm(N_,axis=1,keepdims=True)+1e-12
@@ -130,6 +135,9 @@ def pieces_of(n,under=False):
         LL=[x for i in cc for x in ed([i])];rm=[x for x in set(LL) if LL.count(x)==1]
         if rm and np.mean([x in okk for x in rm])>.9 and not whole:kp[cc]=True
     f=f[kp]
+    if by_hand('nose',n):                                                              # a nose guard that is part of the helmet's own mesh
+        c_=P[BF_].mean(1);k=(abs(P[BF_][:,:,0]).max(1)<.04)&(c_[:,1]>.2)&(P[BF_][:,:,2].min(1)<Z(s[0])-.015)&(c_[:,2]>1.57)
+        if k.any():out.append((*weld(P,BF_[k][:,::-1]),2));note.append('nose guard')
     # a stem or spike on the top, thinner than 5 cm, is a piece of its own
     h=None;stem=None;S_=samples(p,f,14).reshape(-1,3);zt=S_[:,2].max()
     for h in np.arange(zt-.012,zt-.30,-.008):
@@ -143,8 +151,19 @@ def pieces_of(n,under=False):
     ridge=f[rg] if ar[rg].sum()>.006 and np.ptp(p[f[rg]][:,:,1])>.13 else None
     rp=None
     if ridge is not None:rp=weld(p,ridge[:,::-1]);f=f[~rg];note.append('ridge')
-    out.append((*weld(p,f[:,::-1]),0))
+    tl=by_hand('tail',n)                                                              # the tip of a cap that hangs down behind it: a piece of its own
+    if tl:                                                                            # whatever hangs outside another sheet of the cap behind the head
+        from crests import first_hit
+        c_=p[f].mean(1);v=c_[:,:2]-[0,.057];d_=np.hypot(*v.T);k=(c_[:,1]<0)&(c_[:,2]>tl)&(first_hit(p,f,np.c_[0*d_,0*d_+.057,c_[:,2]],np.c_[v/d_[:,None],0*d_])<d_-.012);tail=weld(p,f[k][:,::-1]);f=f[~k]
+    out.insert(0,(*weld(p,f[:,::-1]),0))
+    if tl:out.append((*tail,4));note.append('tail')
+    if sk:
+        for d in tab:
+            if d['k'] not in used and d['cover']>=.4 and d['th1']>165:
+                q,g,_=clip(MU(P),visible(d['f']),U,full);q=np.asarray(q)*1.46+[0,.052,1.663-.735*1.46];used.add(d['k'])
+                if len(g):out.append((*weld(q,g[:,::-1]),0));note.append('skirt')
     if dip:
+        if whole:full=region_of(np.where(X<78,200,s))                                   # below an eye opening its cheeks go on to the chin
         d_=full.difference(gr);q,g,_=clip(MU(BP_),BF_,U,d_);q=np.asarray(q)*1.46+[0,.052,1.663-.735*1.46]
         for h in(1,-1):
             k=(q[g][:,:,0].mean(1)*h>0) if len(g) else []
@@ -176,8 +195,8 @@ def pieces_of(n,under=False):
             else:out.append((*weld(P,visible(f)[:,::-1]),4));note.append('bar')
             continue
         if d['th1']<16 and d['x']<.035 and d['z1']>1.58 and d['z0']>1.5 and dark>70:out.append((*weld(P,f[:,::-1]),2));note.append('nose guard');continue
-        if cheeklike(d,b):
-            if twin:continue
+        if d.get('own') or cheeklike(d,b):
+            if twin or d['z1']-d['z0']<.05:continue
             boxes.append(v);p,g=(cards(P,f[:,::-1],U,t) if card else (P,f[:,::-1]));p,g=weld(np.asarray(p),np.asarray(g));x=p[g][:,:,0].mean(1)
             for h in ([x>0,x<=0]):
                 if h.any():u,i=np.unique(g[h],return_inverse=True);out.append((p[u],i.reshape(-1,3),1))
@@ -204,6 +223,11 @@ def pieces_of(n,under=False):
                 hairy=c[0]>1.9*c[1] or c.mean()<45 or np.ptp(c)<15 and np.ptp(b['col'])>40 and e.max()>.17                                  # red or black: plumes and feathers are, metal is not
                 metal=not hairy and (e.max()<.17 and far.min()<.03 or middle and lies>.37 and e[1]>.15)     # knobs, holders and combs
                 out.append((p,q,4 if like or metal or lies>.9 or tree.query(p)[0].max()<.04 and len(p)>12 and not hairy else 3))
+    if ridge is not None:                                                             # the comb's painted outline (teeth) cut out of its sheet
+        T_=P[BF_];n_=np.cross(T_[:,1]-T_[:,0],T_[:,2]-T_[:,0]);a_=np.linalg.norm(n_,axis=1);k=(abs(n_[:,0])/(a_+1e-12)>.8)&(abs(T_[:,:,0]).max(1)<.03)&(T_[:,:,2].min(1)>1.66)
+        if k.any() and not any(v[3]-v[0]<.1 and v[4]-v[1]>.2 for _,_,_,v in mid):
+            try:q=cards(P,BF_[k][:,::-1],U,t);q=weld(np.asarray(q[0]),np.asarray(q[1]));rp=q if len(q[1]) and np.ptp(q[0][:,1])>.8*np.ptp(rp[0][:,1]) else rp
+            except Exception:pass
     if rp is not None and len(rp[1]):
         z=rp[0][:,2].max()
         if not any(h['v'][5]>z and h['v'][2]<z and h['v'][3]-h['v'][0]<.1 and abs(h['v'][0]+h['v'][3])<.05 and h['v'][4]-h['v'][1]>.2 for h in g):out.append((*rp,4))    # hidden under a crest otherwise
@@ -225,7 +249,7 @@ def pieces_of(n,under=False):
         if HA>.2*TA:
             for x_,x,hid in LH:out[x_]=(x[0],x[1][~hid],0)
         out[:]=[x for i,x in enumerate(out) if i==0 or len(x[1])]
-    return dict(line=np.interp(np.arange(0,181,3),X,rim if dip else s_),whole=bool(whole),flares=flares,stem=float(h_) if stem is not None else None,out=out,ridge=rp is not None,face=face_,P=P,s=s,rim=rim,note=note,tab=tab,nose=nose(P,face_,s))
+    return dict(line=np.interp(np.arange(0,181,3),X,bare if sk else rim if dip else s_),whole=bool(whole),flares=flares,stem=float(h_) if stem is not None else None,out=out,ridge=rp is not None,face=face_,P=P,s=s,rim=rim,note=note,tab=tab,nose=nose(P,face_,s))
 if __name__=='__main__':
     for n in [int(a) for a in sys.argv[1:]] or range(105):
         P,F,U,t,prt,s,L,tab=recognise(n);dr=HE.DROP.get(NAMES[n][1],[])

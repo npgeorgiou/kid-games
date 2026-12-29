@@ -3,7 +3,7 @@
 **He counts from 1**: his number is ours plus one; the page shows his. Talk to him in his numbers only.
 **Not made** (his word): the standard bearers (28 47 84) and Herunautoz (48), listed under `not made` in `data/lines_by_hand.json`.
 
-105 helmets of the mod (Europa Barbarorum) made new as clean low-poly models on his own head. The builder is `tools/helmets/`. All 105 are built; **none is accepted yet**. The page of the last build is with him; wait for his faults. Nothing of it is in the unit maker yet: that still shows the old helmets on the old head.
+105 helmets of the mod (Europa Barbarorum) made new as clean low-poly models on his own head. The builder is `tools/helmets/`. All 101 wanted ones are built; **none is accepted yet**. The page of the last build is with him; wait for his faults. Nothing of it is in the unit maker yet: that still shows the old helmets on the old head.
 
 ## How he judges them: MODELS, old and new, never pictures
 - Every time helmets change, send him the page made by `tools/helmets/page.py`: each helmet as two models side by side that turn together, the painted original left, ours on his head right, with "Show real faces". It is `output/helmets_old_new.html`.
@@ -12,14 +12,14 @@
 - Known faults stand in red on the page (`faults.py`). Keep that list honest: he found many errors where the last chat had said "looks right".
 
 ## What he wants (his words, put together)
-- **Method**: "start with a ring, grow it upwards, subdivide when details like nose and cheeks are needed": a half sphere of columns and rows, all squares, rows where the original bends; brim, neck guard, cheek guards and nose guard are pulled out of its rim and share its points. No loose sheets, no layers, no gaps, a surface without thickness.
+- **Method** (his idea): take the original's upper part, lay reduced geometry on it, stretch it to match the lower part. Columns and rows of squares; brim, neck guard, cheek guards and nose guard share the rim's points. No loose sheets, no layers, no gaps, a surface without thickness.
 - Follow the original's shape. The surface may leave his head only where the helmet wants it: neck guard, front brim, the top.
 - **Backs**: must reach far enough down; his head is longer than the mod's.
-- **Cartoon look**: brims and neck guards stick out more than in the original, crests are thicker, a curled "smurf hat" tip curls more. The last amounts are `BRIM`, `GUARD`, `CREST`, `CURLY`, `LONGER` at the top of `build.py`; he called the result on the five test helmets "amazing".
+- **Cartoon look**: brims and neck guards stick out more than in the original, crests are thicker, a curled "smurf hat" tip curls more. The amounts are `BRIM` (build.py), `THICK`, `BIGGER` (crests.py), `CURLY`, `LONGER` (parts.py); he called the result on the five test helmets "amazing".
 - **Brims even in width** all the way round. "Horrendously uneven" ones were refused (`references/todo/helmets_his_brim_uneven_from_above.png`).
-- **Cheek guards**: faithful outline, bent round the face and close to it, joined to the rim, never hiding nose or mouth.
+- **Cheek guards**: faithful outline, joined to the rim; a straight sheet stays straight, never bent.
 - **Nose guards** fit his nose, which is longer than the mod's.
-- **Crests**: made of few clean squares too, not the original's triangles ("a lot of unneeded spam").
+- **Crests**: exact shape, few faces; a painted sheet's cut-out triangles are "a lot of unneeded spam".
 - **Normals** right everywhere: no dark bands.
 - **Rules, not patches**: nothing written for one helmet. A fault is fixed by changing the rule that made it, for all.
 - Triangle count does not matter now: he will pass them through a decimate modifier when he is happy with all.
@@ -31,34 +31,32 @@
 ```
 pip install --break-system-packages numpy scipy opencv-python-headless pillow shapely mapbox_earcut scikit-learn     # gcc is needed too
 cd "experiments/3d soldiers/eb_units/tools/helmets"
-sh all.sh                       # all 105, 2 minutes; says what failed
-python3 build.py 20 39          # some
-python3 check.py [numbers] [-v] # tests against the original
-python3 view.py 20 39           # pictures for yourself: v0.png in the work folder
-python3 page.py [numbers] [--out f.html]   # the page for him
+sh all.sh                       # all 101, 5 minutes; says what failed
+python3 build.py 20 39          # some (counted from 0)
+python3 check.py [numbers from 1] [-v]   # tests against the original, 3 minutes for all
+python3 check.py --prove        # spoils good helmets on purpose and says whether every test notices; run it after changing a test
+python3 view.py out.png 21 40   # pictures from 7 sides for yourself (numbers from 1)
+python3 page.py [numbers from 1] [--out f.html]   # the page for him; a field per helmet for his faults, "Copy my notes" gives them as text
 ```
-- Everything is in the repo; his PC is not needed. The first run unpacks models and paints into a work folder (`HELMET_WORK`, default `~/helmet_work`, never in the repo). Results are `c<number>.npz` there: P points, F triangles, role 0 bowl/guards, 1 cheek guard, 2 nose guard, 3 second colour, 4 helmet-coloured extras; pc = piece; diag = the lines that split a square in two (`faces.py` joins them again).
-- After changing `recognise.py`, `slices.py`, `ladder.py` or `build.py`, build ALL 105 and look at all: every rule touches many. Compare with the build before.
-- Copy the folder's `c*.npz` before a risky change, so you can go back.
+- Everything is in the repo; his PC is not needed. The first run unpacks models and paints into a work folder (`HELMET_WORK`, default `~/helmet_work`, never in the repo); changed files of `data/` must be copied there by hand. Results are `c<number>.npz` there: P points, F triangles, role 0 bowl, 1 cheek guard, 2 nose guard, 3 second colour, 4 helmet-coloured extras; pc = piece; fit = the even move.
+- After any change build all, run `check.py` on all, and look at all with `view.py`: every rule touches many.
 
 ## How it works
-1. `which_model.py` -> `data/names.json`: which mod model and paint each helmet comes from, read from the mod's own tables. By hand only: 3 Akontistai and 48 Herunautoz use another paint of theirs, because their first shows hair.
-2. `edge.py`, `learn.py`, `score_edges.py` -> `data/lines.json`: the head is rolled out flat, a small model (`data/edge_model.pkl`) says for each spot helmet or not, `path` draws the lower edge. It learnt from the edges traced by hand in `../accessories/helmet_edges.py`; `SKIP` (traces that were wrong) and `HAIR` (heads with hair below) are the answer key's corrections, only used for learning. Middle error 4 rows (1 row = 2.7 mm). The builder only reads `lines.json`.
-3. `recognise.py`: which piece is bowl, neck guard, cheek guard, nose guard, crest, ridge, or hair and face. By position, size, how much of the way round it covers, paint colour. `pieces_of(n)['note']` says what it decided: read it first when something is missing or wrong.
-   `data/lines_by_hand.json` goes before it where the model was wrong, read off the original by eye: `edge` (direction, row), `skirt` (mail, scales, leather that hangs below the edge), `mask` (a metal face), `skin` (animal hides), `skin over a helmet`. These are facts of the originals, not fixes.
-4. `slices.py`: puts the original on his head, eyes on eyes and chin on chin (`base`), lowers the back (`BACKDOWN`), and cuts outlines from the top to the edge (`slice_`).
-5. `build.py`: `Slices` looks at 61 directions: where the wall ends (`root`), what sticks out beyond it (`lip`, `runs`: brims and guards), where the edge drops (`jump`: a wall hangs down behind the ear or beside the face). `columns` sets the columns where the edges need them. `sphere` builds: every front edge goes just above his eyes (`FRZ`), every back at least `BACKLOW` lower; a brim with open ends runs out against the wall; a guard steeper than 1.6 down per 1 out is a hanging wall that bends out in a crease; then cheeks (never over the eyes, `EYESIDE`), nose, `mask`, `muzzle`; `clear` and `clear_top` push points out where his head comes through.
-6. `crests.py`: what lies on the bowl (combs, low crests, holders, brow bars) is a blade on OUR bowl with the original's height; knobs are turned; plumes and boards are ladders (`ladder.py`); what touched something in the original is put against it again.
-- `common.py`: his head, its named points, his eyes.
+1. `which_model.py` -> `data/names.json`: which mod model and paint each helmet comes from.
+2. `edge.py`, `learn.py`, `score_edges.py` -> `data/lines.json`: the painted lower edge, learnt from hand traces.
+3. `recognise.py`: which piece is bowl, neck guard, cheek guard, nose guard, crest, ridge, or hair and face. `pieces_of(n)['note']` says what it decided: read it first when something is missing or wrong. `data/lines_by_hand.json` goes before it (facts of the originals, not fixes): `edge`, `skirt`, `mask`, `skin`, `cloth`, `tail` (a cap's hanging tip), `eye holes`.
+4. `mould.py`, `Fit`: the WHOLE original goes onto his head by one even move (width, wider in front, length, height, front edge just above his eyes, back drawn down in proportion to his longer face). The smallest move that has his head inside is worked out exactly. No spot is moved alone, so no dents or waves can come in.
+5. `mould.py`, `Net`: the outside of the moved original seen from a point low under his chin, in 61 directions; the best rows and columns of squares are chosen exactly and their points lie on the original. `build.py` puts the parts together; `flared` widens brims (`BRIM`).
+6. Cheek guards: the original's own sheet and outline; it is moved out and swung as a stiff sheet until it clears his face, never bent. Only one that is wrapped round the face in the original follows his face.
+7. `crests.py`: bodies keep the original's triangles, painted sheets become boards with the same outline, thin combs keep their upper edge. Animal hides are the original's own triangles.
 
 ## His head
 `data/newbody.npz` is `BASE BODY.001` (174 points, 342 triangles) of the `units.blend` he sent on 29 December: narrower, less blocky, longer chin. When he sends another: `python3 tools/helmets/new_head.py units.blend` (needs bpy) reads the head and finds his painted eyes on it; then check that the named points (`spot(...)` in `common.py` and `build.py`) still are the right corners, and build all.
 Its points are not those of `blender/units.blend` and `unit_maker/unit_data.json`: these still hold the first body.
 
 ## Faults left
-`tools/helmets/faults.py` holds what is still seen, by helmet; the page shows it in red. No line is not his approval.
-His words on this round (pictures `references/todo/helmets_his_2_*.png`): backs still too high for his long head; no bump behind where a curled top begins; no waves in the bowl; cloth below a helmet in the second colour; the front edge a smooth curve; combs clean; edges straight; knobs and spikes bigger. All are rules in `build.py` and `crests.py` (`BACKDOWN`, `NAPE`, `BACKLOW`, `rounded`, `even_edge`, `BIGGER`; `cloth` in the data file). Do not list him general faults: fix them.
-His words on the round before: helmets started in the middle of the forehead instead of just above the eyes ("small caps"), and backs did not reach down enough. Both are rules now and `check.py` tests them on all.
+Wait for his notes from the page (its field per helmet). `check.py` still fails 60 of 1576 tests; 101 and 102 (the helmet pushed up with eye holes) fail most, then small unevenness of edges.
+His words on the round before (29 December): shapes not matched, bumps and waves on the cup, top decorations wrong, lower edge not followed, straight cheek guards bent, looked at from too few sides, bad tests. All are tests in `check.py` now.
 
 ## The five he had seen and liked
 2 Aichmetai Leukanoi, 20 Cohortes Reformata, 31 Epilektoi Hoplitai, 39 Greek General, 96 Thraikioi Rhomphaiaphoroi were built with parts picked by hand. The rules changed them a little, for the worse in places. The liked versions are kept in `tools/helmets/data/approved_five.npz` ("HELMET <name>|P" points, "|F" triangles, "CREST ..."): compare, and get the rules to give at least that.
@@ -81,9 +79,7 @@ They were built before the eye rule, so their edges are higher than today's.
 
 ## Traps
 - His eyes are only painted, so they moved with the head's points: take them from `EYES` in `common.py`, never the nose's root. The view and the page show them; an edge can only be judged with them.
-- The cut through the mod's coarse triangles ends too high behind the ear: the edge line says how low the wall goes.
-- Heads in the mod are layers: undersides of brims, inner sheets, a second head under the helmet. An outline must end at the lip and never follow the underside back in (`slice_`).
-- Forcing a crease wherever the outline changes piece broke good helmets: the mod's meshes also have seams in the middle of a wall. Only where `recognise` found a separate guard, peak or brim (`flares`).
-- Dropping "hidden" triangles made holes in good helmets; it only runs when over 20% is hidden.
+- Heads in the mod are layers (linings, a second head, a face or strap in the helmet's own mesh): when a helmet is fitted wildly wrong, look first at what `recognise` handed over.
+- A test that measures from the builder's own reading of the original is blind to reading faults: compare with the raw model too (`WHOLE`).
 - Two builders started at once must not compile `r.so` at the same time (all.sh does it first).
-- The tests miss a lot. "0 failed" on a helmet that looks bad has happened; a loosened test has to be told to him.
+- A loosened test has to be told to him.

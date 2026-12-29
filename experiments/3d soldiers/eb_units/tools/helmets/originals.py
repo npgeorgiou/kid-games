@@ -33,6 +33,14 @@ def vn(P,F):
     k,i=np.unique(P.round(4),axis=0,return_inverse=True);i=i.ravel()[F];T=P[F];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);N=np.zeros_like(k)
     for c in range(3):np.add.at(N,i[:,c],n)
     N=N[i];return N/(np.linalg.norm(N,axis=2,keepdims=True)+1e-12)
+def soft(P,F,limit=55):
+    """smooth shading like Blender's 'auto smooth': faces that meet at more than limit degrees keep a visible crease (the foot of a brim)"""
+    k,i=np.unique(P.round(4),axis=0,return_inverse=True);I=i.ravel()[F];T=P[F];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);u=n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-12);by=[[] for _ in k];N=np.zeros((len(F),3,3));c=np.cos(np.radians(limit))
+    for t,f in enumerate(I):
+        for v in f:by[v].append(t)
+    for t,f in enumerate(I):
+        for a,v in enumerate(f):b=np.array(by[v]);b=b[u[b]@u[t]>c];N[t,a]=n[b].sum(0)
+    return N/(np.linalg.norm(N,axis=2,keepdims=True)+1e-12)
 def shot(items,yaw,pitch=5,S=300,w=.55,c=(0,.05,1.68),wire=0,ss=2):
     """items: points, triangles, uv, paint (or None), colour 0xRRGGBB per triangle or one, corner normals or None"""
     S*=ss;img=np.zeros((S,S,3),np.uint8);img[:]=205;Z=np.full((S,S),-1e9,np.float32);y,q=np.radians([yaw,pitch])
