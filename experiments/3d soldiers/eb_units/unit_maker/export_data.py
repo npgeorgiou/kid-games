@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turns the user's Blender file into unit_data.json for the unit maker (and later the game).
 
-Usage: export_data.py units.blend     (Python with bpy)
+Usage: export_data.py units.blend [body]     (Python with bpy)     body: only the base body is taken from the file, the rest of unit_data.json stays
 
 1. Bones: rest matrices; the base body with its bone weights.
 2. Objects: every mesh from the mod (tools/accessories) attached to a bone, its points in the rest pose; the user's own pieces stay in the file only, so object = bone pose x inverse rest x points.
@@ -96,6 +96,11 @@ data = {"rate": RATE, "types": types,
         "bones": [{"name": b.name, "parent": index[b.parent.name] if b.parent else -1, "rest": [round(x, 6) for r in b.matrix_local for x in r]} for b in bones],
         "body": {"points": [round(x, 4) for v in body.data.vertices for x in body.matrix_world @ v.co], **triangles(body, body.matrix_world), **picture(body), "weights": weights},
         "objects": [], "clips": {}}
+if sys.argv[2:] == ["body"]:
+    now = json.load(open(os.path.join(HERE, "unit_data.json"), encoding="utf-8"))
+    assert now["bones"] == data["bones"], "this file's skeleton is another one"
+    json.dump({**now, "body": data["body"]}, open(os.path.join(HERE, "unit_data.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    sys.exit()
 
 for ob in bpy.data.objects:
     if ob.type != "MESH" or ob.parent is not arm or ob.parent_type != "BONE" or "eb_models" not in ob:

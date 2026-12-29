@@ -52,7 +52,7 @@ python3 page.py [numbers from 1] [--out f.html]   # the page for him; a field pe
 
 ## His head
 `data/newbody.npz` is `BASE BODY.001` (174 points, 342 triangles) of the `units.blend` he sent on 29 December: narrower, less blocky, longer chin. When he sends another: `python3 tools/helmets/new_head.py units.blend` (needs bpy) reads the head and finds his painted eyes on it; then check that the named points (`spot(...)` in `common.py` and `build.py`) still are the right corners, and build all.
-Its points are not those of `blender/units.blend` and `unit_maker/unit_data.json`: these still hold the first body.
+The same body is in `blender/units.blend` and `unit_maker/unit_data.json`.
 
 ## Faults left
 Wait for his notes from the page (its field per helmet). `check.py` still fails 60 of 1576 tests; 101 and 102 (the helmet pushed up with eye holes) fail most, then small unevenness of edges.
