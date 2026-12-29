@@ -25,6 +25,8 @@ Open `dungeon-solo.html`. Tap a tile next to the hero to step or fight; with the
 | `translation.md` | What each card word of the soups is in this game, and which are refused |
 | `units-network.html` | The units as dots and their coded interactions as arrows, with the lab's trios; drawn by `node tools/lab/network.js` from `tools/lab/families/` (template `units/network_page.html.in`) |
 | `tools/lab/numbers.json` | The owner's numbers (heroes, families, tiles) from his Export all; built into `test.html` as what it starts with |
+| `tools/lab/sounds/` | The test version's sounds, all at -16 LUFS; the page's `VOLUME` sets how loud each plays |
+| `tools/make-sounds.py` | Makes the ones that are not recordings |
 | `tools/lab/worth.js` | What a board is worth to the hero, by the weights the smart player learned; Shuffler chooses its swaps with it, on the page too |
 | `tools/lab/player.js` | The smart player: learns from its own games what a board is worth, looks 2 or 3 moves ahead |
 | `tools/lab/matrix.js` | Wins of every hero against every family but the neutrals with the smart player and the owner's numbers: `node matrix.js > families/matrix.json` (about an hour) |
@@ -42,15 +44,13 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 `python3 tools/harness.py flows`. A page address with `?seed=` repeats a game, `?board=` sets a scene. `python3 tools/balance.py 400` plays whole games.
 
 ## Now
-The test version (`test.html`) has fists only, no hearts: one number for hitting and for living, with armor on top; numbers and texts are in `tools/lab/engine.js`. The rough version still has hearts and the old Legion units.
-Monster families: the owner's list in `enemy-item-options.md`, 3 units per family (Ascendants out, Reedstalkers none) and 11 neutral units, coded in `tools/lab/families/` and labbed (records in `units/<family>.family.md`); not in the page yet. The page still plays the old Legion units (drummer, bearer, skirmisher, quartermaster, boss). Only the hero's own kills count toward the boss and the active (one more use every 10; a shrine gives one too), Sprouts never. The level is won when the boss has come and no enemy is left.
-Ten heroes (Frostborn, Arcanists, Menders, Legion, Bastion, Collision, Thieves, Rotborn, Reedstalkers, Devourers); starts in `heroes.md`.
+The test version (`test.html`, the owner's file) has the 10 heroes, 9 families and the neutrals, playable, with sounds; it starts with the owner's numbers (`tools/lab/numbers.json`). The rough version (`dungeon-solo.html`) still has hearts and the old Legion units.
+Fists are both hitting and living, armor comes on top. The hero's own kills count toward the boss and the active (one more use every 10; a shrine gives one too), Sprouts never. The level is won when the boss has come and no enemy is left.
+The wins of every hero against every family are in `tools/lab/families/matrix.json`, played by the smart player with the owner's numbers.
 
 ## Open
-Unit harm and synergy are to be talked through with the owner before the units go into the page.
-The engine in `tools/lab/engine.js` still holds the old units' named rules (scribe, apprentice, bellringer and others); they go when the page gets the new units.
-
-Vulture and Ghoul do the same with fists only, but for the amount; the owner says if one gets a new trick.
+- Weak heroes and factions out of line: see the matrix; the owner decides what changes.
+- The engine still holds the old units' named rules (scribe, apprentice, bellringer and others); they go when the rough version is dropped.
 
 ## Task list
 

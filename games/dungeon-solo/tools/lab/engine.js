@@ -20,13 +20,13 @@ const START = {
   frostborn: {life: 5, armor: 5, kind: 'aim', passive: 'Rest ground gives you 1 fist.', active: 'Tap a touching monster: you hit it, and it does not hit back.'},
   arcanists: {life: 5, armor: 5, passive: 'Powder kegs, fireballs, lightning, knives and dynamite you use work twice: the second time after the new tiles have come.', active: 'Tap any tile that is not a monster, anywhere: you get its effect, and a new tile comes in its place.'},
   menders: {life: 4, armor: 4, passive: 'Healing tiles give you 1 more fist.', active: 'You refill your fists.'},
-  legion: {life: 5, armor: 5, kind: 'aim', passive: 'You hit for 1 more for each monster touching you.', active: 'Tap a touching monster: you hit it. If it dies, tap one touching you: you hit again.'},
+  legion: {life: 5, armor: 5, kind: 'aim', passive: 'You have 1 more fist for each monster touching you.', active: 'Tap a touching monster: you hit it. If it dies, tap one touching you: you hit again.'},
   bastion: {life: 3, armor: 4, kind: 'aim', passive: 'You never have more than 3 fists, but can have 10 armor. Armor tiles give you double armor, and anything that gives you fists also gives you double that much armor.', active: 'Tap a touching monster: you hit it with the armor you have above 5 instead of your fists.'},
-  collision: {life: 5, armor: 5, passive: 'You have +1 fist while on the board edge. Leaving the edge with 1 fist can kill you. Your hit also deals 1 to the monster behind the one you hit.'},
+  collision: {life: 5, armor: 5, passive: 'You also hit the tile behind your target. Damage tiles are triggered this way.'},
   thieves: {life: 5, armor: 5, active: 'Step onto any tile, not only a touching one. On a monster nothing hits back.'},
   rotborn: {life: 5, armor: 5, passive: 'A poison tile works like dynamite.', active: 'Tap any monster but the boss: it takes 1 damage for each monster on the board.'},
   reedstalkers: {life: 5, armor: 5, kind: 'aim', passive: 'No rest ground: every rest ground is a damage tile instead.', active: 'Tap a fireball or knife, then the tile it should point at.'},
-  devourers: {life: 5, armor: 5, kind: 'aim', passive: 'Killing a monster that had 2 fists gives you 1 fist.', active: 'Eat a monster touching you, not the boss: you get its fists, and can hold more than 5.'},
+  devourers: {life: 5, armor: 0, kind: 'aim', passive: 'You have no armor. Killing a monster that had 2 fists gives you 1 fist.', active: 'Eat a monster touching you, not the boss: you get its fists, and can hold more than 5.'},
 };
 for (const [k, {life, armor, ...texts}] of Object.entries(START)) Object.assign(HEROES[k], {start: {life, armor}}, texts);
 const CORNERS = [0, 2, 6, 8];
@@ -137,7 +137,7 @@ const passiveOn = () => !has('pickpocket') && !has('censor') && !(S.muteP > 0) &
 const newTurn = (to = -1, from = -1) => ({emptied: [], to, from, hit: false});
 
 const freshState = who => ({tiles: [], hero: 4, who, life: Math.min(HERO.life, limitOf(who, 'life')), armor: Math.min(HERO.armor, limitOf(who, 'armor')), gold: 0, armed: false, aim: false, rampage: false, firstTap: null, uses: 1, kills: 0, deaths: 0, bossCame: false,
-  state: 'play', sneak: false, idle: 0, sim: false, clock: 0, dot: 0, noHeal: 0, rime: 0, vuln: 0, taken: 0, lifeLost: 0, moves: 0, muteP: 0, muteA: 0, chill: 0, onEdge: false});   // onEdge: he holds the edge's fist (Collision)
+  state: 'play', sneak: false, idle: 0, sim: false, clock: 0, dot: 0, noHeal: 0, rime: 0, vuln: 0, taken: 0, lifeLost: 0, moves: 0, muteP: 0, muteA: 0, chill: 0, band: 0});   // band: the fists he has from monsters touching him (Legion)
 function start(who, seed, config) {
   configure(config); rnd = seeded(seed); rnd2 = seeded(seed + 7777);
   HERO = HEROES[who].start;
@@ -172,12 +172,12 @@ function wound(n, opts) {
   return removed + left;
 }
 const direct = n => { if (!(n > 0 && S.state === 'play')) return 0; const lost = wound(n); log('hurtHero', {n: lost}); return lost; };   // a price or an effect on the hero: armor first, no monster's hit
-const limitOf = (who, stat) => who === 'bastion' ? BASTION[stat] : CAP;   // the most fists or armor a hero can hold
-const capOf = stat => (passiveOn() ? limitOf(S.who, stat) : CAP) + (stat === 'life' && S.onEdge ? 1 : 0);   // the same now: a passive that is off sets no limit, the edge's fist comes on top
-// Collision's passive: the fist he has from where he stands comes as he steps onto the edge (every tile but the middle one) and goes as he leaves it, even his last
-function footing() {
-  const on = S.who === 'collision' && passiveOn() && !middle(); if (on === S.onEdge || S.state !== 'play') return;
-  S.onEdge = on; if (on) { S.life++; log('gain', {stat: 'life', n: 1}); } else wound1(1);
+const limitOf = (who, stat) => who === 'bastion' ? BASTION[stat] : who === 'devourers' && stat === 'armor' ? 0 : CAP;   // the most fists or armor a hero can hold
+const capOf = stat => (passiveOn() || S.who === 'devourers' ? limitOf(S.who, stat) : CAP) + (stat === 'life' ? S.band : 0);   // the same now: a passive that is off sets no limit but Devourers' never having armor; Legion's extra fists come on top
+// Legion's passive: a fist for each monster touching him, for as long as it does. As with Phalanx, losing them never takes his last fist
+function band() {
+  if (S.state !== 'play') return; const n = S.who === 'legion' && passiveOn() ? near(S.hero).filter(isMonster).length : 0;
+  if (n !== S.band) { S.life = Math.max(1, S.life + n - S.band); S.band = n; }
 }
 function gain(stat, amount) {
   if (stat === 'gold') { S.gold += amount; if (amount > 0) log('gain', {stat, n: amount}); for (const i of owners('pilgrim')) for (let r = 0; r < reps(i); r++) wounded().forEach(j => healM(j, N(i, 1))); return amount; }
@@ -198,7 +198,7 @@ function settle() {
     const t = S.tiles[i], d = extraLife(i) - (t.xl || 0); if (!d) continue;
     t.xl = (t.xl || 0) + d; t.raw += d; const mx = Math.min(mostOf(t), t.raw); t.life = Math.max(1, t.life + mx - t.mx); t.mx = mx;
   }
-  footing(); cleared();
+  band(); cleared();
 }
 // the level is won when the boss has come and no monster is left, the boss included
 function cleared() { if (S.state === 'play' && S.bossCame && !monsters().length) S.state = 'won'; }
@@ -208,8 +208,7 @@ const wounded = () => monsters().filter(j => S.tiles[j].life < S.tiles[j].mx);
 const corner = () => CORNERS.includes(S.hero), middle = () => S.hero === 4, edge = () => !corner() && !middle();
 // what the hero hits for: his fists and his passive's bonus, less Chill, at least 1; an armed active changes it, with no limit
 function fists() {
-  const bonus = !passiveOn() ? 0 : S.who === 'legion' ? near(S.hero).filter(isMonster).length : 0;
-  let f = S.life + bonus;
+  let f = S.life;
   for (const j of monsters()) f = hook(j, 'fists', f, j) ?? f;
   return Math.max(1, f);
 }
@@ -415,7 +414,7 @@ function step(to) {
   let killed = false;
   const t = S.tiles[to];
   if (!t.m) {                                                                                                           // the tile he steps on works first, then the monsters that act on his step
-    S.tiles[to] = null; S.hero = to; log('move', {from, to}); if (!middle()) footing(); effect(c, t, to); footing(); if (S.state !== 'play') return;
+    S.tiles[to] = null; S.hero = to; log('move', {from, to}); band(); effect(c, t, to); band(); if (S.state !== 'play') return;
     arrive(c, to); if (S.state !== 'play') return;
     beside(c, to); if (S.state !== 'play') return;
     for (const i of owners('tidewatcher')) healM(i, 99);                                                                // Tidewatcher: heals fully when the hero steps onto a tile that is not a monster
@@ -428,6 +427,10 @@ function step(to) {
     if (a === 'quick' && !frozen && !sneak) strike(c, to, strengthOf(to));                                                                   // Quick: it hits him before his hit
     if (S.state !== 'play') return;
     let blow = power();
+    const fists = blow, behind = 2 * to - from, through = () => {   // Collision: the same hit lands on the tile behind the one he hit: a monster is hurt, a damage tile goes off and is used up
+      const b = S.tiles[behind]; if (S.who !== 'collision' || !passiveOn() || !near(to).includes(behind) || !b || S.state !== 'play') return;
+      if (b.m) hurt(c, [{at: behind, from: to}], fists, 'behind'); else if (blastOf(b.kind)) { S.tiles[behind] = null; c.emptied.push(behind); blast(c, b.kind, behind, b.dir); }
+    };
     if (X[a] && X[a].blow) blow = X[a].blow(blow, to);
     for (const o of monsters()) blow = hook(o, 'blowOn', o, to, blow) ?? blow;
     if (a === 'floe') blow = Math.max(0, blow - 2);                                                                     // Floe: his fists are 2 less in the fight with it
@@ -439,15 +442,13 @@ function step(to) {
     const dealt = harm(c, to, blow, 'fist'); c.hit = true;
     if (a !== 'quick' && !frozen && !sneak) for (let h = 0; h < hits; h++) strike(c, to, back);
     if (S.state !== 'play') return;
-    const behind = 2 * to - from; if (S.who === 'collision' && passiveOn() && near(to).includes(behind) && isMonster(behind)) hurt(c, [{at: behind, from: to}], 1, 'behind');   // Collision: 1 to the monster behind the one he hit
-    if (S.state !== 'play') return;
     if (a === 'knockback' && S.tiles[to] && S.tiles[to].life > 0 && !frozen && !sneak) { const behind = 2 * from - to; if (near(from).includes(behind)) swapHero(c, to, behind); }   // Knockback: when it hits the hero, the hero's tile swaps with the tile opposite it
     if (a === 'pincer') { const side = (x, y) => isMonster(x) && isMonster(y); const [u, d, l, r] = [to - 3, to + 3, to % 3 ? to - 1 : -1, to % 3 < 2 ? to + 1 : -1]; if ((exists(u) && exists(d) && side(u, d)) || (exists(l) && exists(r) && side(l, r))) direct(N(to, 1)); }
     if (blow > 0) fistTriggers(c, to, dealt);
     if (S.state !== 'play') return;
     killed = blow > 0 && dealt > 0 && S.tiles[to] && S.tiles[to].life <= 0;
-    if (!killed) { c.emptied = c.emptied.filter(at => at !== from); endTurn(c, ticks); return; }
-    kill(c, to, 'hero'); S.hero = to; log('move', {from, to}); footing(); beside(c, to);
+    if (!killed) { c.emptied = c.emptied.filter(at => at !== from); through(); if (S.state !== 'play') return; if (!S.tiles[to]) c.emptied.push(to); endTurn(c, ticks); return; }
+    kill(c, to, 'hero'); S.hero = to; log('move', {from, to}); band(); through(); if (S.state !== 'play') return; beside(c, to);
     if (S.state !== 'play') return;
     leave(c, from);
   }
@@ -507,7 +508,7 @@ function put(c, at, kind) { if (S.sim || S.tiles[at]) return; const k = c.emptie
 
 // the human test page: the player changes hero in the middle of a game; fists, armor, gold and kills stay
 function switchHero(who) {
-  if (S.onEdge) { S.life = Math.max(1, S.life - 1); S.onEdge = false; }   // the edge's fist is Collision's
+  if (S.band) { S.life = Math.max(1, S.life - S.band); S.band = 0; }   // the extra fists are Legion's
   HERO = HEROES[who].start; Object.assign(S, {who, uses: Math.max(1, S.uses), armed: false, aim: false, rampage: false, firstTap: null, life: Math.min(S.life, limitOf(who, 'life')), armor: Math.min(S.armor, limitOf(who, 'armor'))}); settle();
 }
 // what the hero hits for on a board that is not the one in play (a replayed moment)

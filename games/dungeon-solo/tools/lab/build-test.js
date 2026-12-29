@@ -62,6 +62,7 @@ html = html.replace('/*BUNDLE*/', () => bundle.replace(/<\/script/gi, '<\\/scrip
   .replace('/*LEVELS*/', () => JSON.stringify(levels.map(l => l.id)))
   .replace('/*PICTURES*/', () => JSON.stringify(svg))
   .replace('/*FX*/', () => JSON.stringify(FX)).replace('/*FXJS*/', () => FXJS).replace('/*EFFECTS*/', () => page.slice(page.indexOf('// SECTION: EFFECTS'), page.indexOf('// SECTION: PICTURES')))
+  .replace('/*SOUNDS*/', () => JSON.stringify(Object.fromEntries(fs.readdirSync(path.join(LAB, 'sounds')).map(f => [f.replace('.mp3', ''), 'data:audio/mpeg;base64,' + fs.readFileSync(path.join(LAB, 'sounds', f)).toString('base64')]))))
   .replace('/*NUMBERS*/', () => JSON.stringify(JSON.parse(fs.readFileSync(path.join(LAB, 'numbers.json'), 'utf8'))))   // the owner's numbers, as his Export all gives them
   .replace('/*MINDS*/', () => JSON.stringify({collision: Object.fromEntries(JSON.parse(fs.readFileSync(path.join(LAB, 'families', 'matrix.json'), 'utf8')).filter(p => p.brain).map(p => [p.hero, p.brain]))}))   // what the smart player learned against the family of Shuffler
   .replace('/*TIPS*/', () => JSON.stringify(TIPS));
