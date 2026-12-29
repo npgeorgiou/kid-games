@@ -15,6 +15,7 @@ you dont mark helmets correctly.  you dont match originals dimentions (length to
 The message above is worked in as rules for all 101, with a new method (below). The page is with him: wait for his notes, then fix the rule behind each. Still open:
 1. What stands in red on the page (`faults.py`): 5 6 19 24 26 27 39 54 61 67 89 95 101 102.
 2. What `compare.py` lists: 40 of 1481 checks fail, on 29 of 101. Never loosen its limits.
+3. The comb of 1 looks split at its tail, seen from behind.
 
 ## How he judges them: MODELS, old and new, never pictures
 - Every time helmets change, send him the page made by `tools/helmets/page.py`: each helmet as two models side by side that turn together, the painted original left, ours on his head right, with "Show real faces". It is `output/helmets_old_new.html`.
@@ -23,22 +24,21 @@ The message above is worked in as rules for all 101, with a new method (below). 
 - Known faults stand in red on the page (`faults.py`). Keep that list honest: he found many errors where the last chat had said "looks right".
 
 ## What he wants (his words, put together)
-- **Method**: simple shapes changed step by step. One ring of points, extruded, turned, shrunk. No wavy edges, no triangles where squares do, crests like a long strip that is bent. Where a top detail will not come out well, decimate the original's own piece.
+- **Method**: simple shapes changed step by step. No wavy edges, no triangles where squares do, crests like a long strip that is bent. Where a top detail will not come out well, decimate the original's own piece.
 - **Pronounced details (cartoon look, agreed)**: peaks, brims and neck guards stick out more than in the original, crests are thicker, knobs bigger, curled tips curl more. Never drop this.
 - **Same feeling as the original from every side**, top and front above all.
 - Follow the original's shape. The surface may leave his head only where the helmet wants it: neck guard, front brim, the top.
 - **Backs**: must reach far enough down; his head is longer than the mod's.
-- Height, width and length in the same proportion to the head as the original; ears placed by human anatomy and left free where the original shows them; the back always covers the back of the head and the top of the neck; masks straight from the side; crest holders are metal.
+- Height, width and length in the same proportion to the head as the original; ears placed by human anatomy and left free where the original shows them; the back always covers the back of the head and the top of the neck; crest holders are metal.
 - **The same shape as the original, only stretched a bit**: same length : height : width. Side views must match wherever his head does not decide the shape. A straight edge stays straight.
 - **Rings of the cup have at most 12 points.** Crests may have more, never brick-like.
 - **Masks** closed, bulging outwards, even.
 - **Brims even in width** all the way round. "Horrendously uneven" ones were refused (`references/todo/helmets_his_brim_uneven_from_above.png`).
-- **Cheek guards**: faithful outline, joined to the rim; a straight sheet stays straight, never bent.
+- **Cheek guards**: faithful outline, joined to the rim; as far from the face as the original's, never closer; the original's own ones fitted to his face and mouth. Bent only at the corner of his boxy face.
 - **Nose guards** fit his nose, which is longer than the mod's.
-- **Crests**: exact shape, few faces; a painted sheet's cut-out triangles are "a lot of unneeded spam".
+- **Crests**: exact shape, clean strips with enough points to look round, never a brick; a painted sheet's cut-out triangles are "a lot of unneeded spam".
 - **Normals** right everywhere: no dark bands.
 - **Rules, not patches**: nothing written for one helmet. A fault is fixed by changing the rule that made it, for all.
-- Triangle count does not matter now: he will pass them through a decimate modifier when he is happy with all.
 - Crests, plumes, feathers and horns in the faction's second colour; metal parts (combs, knobs, holders) in the helmet's colour. Smooth shading.
 - Explain in plain words, no code names, and explain a new method before building it.
 - His pictures: `references/todo/helmets_his_*.png` (all rounds; `his_3` is the last), `helmets_first_*`, `helmets_test_*` (older helmets, refused).
@@ -53,7 +53,7 @@ python3 compare.py [numbers from 1] [-v]   # the marked edges of both models com
 python3 view.py out.png 21 40   # pictures from 7 sides for yourself (numbers from 1)
 python3 page.py [numbers from 1] [--out f.html]   # the page for him; a field per helmet for his faults, "Copy my notes" gives them as text
 ```
-- Everything is in the repo; his PC is not needed. The first run unpacks models and paints into a work folder (`HELMET_WORK`, default `~/helmet_work`, never in the repo); changed files of `data/` are taken over by themselves. Results are `c<number>.npz` there: P points, F triangles, role 0 bowl, 1 cheek guard, 2 nose guard, 3 second colour, 4 helmet-coloured extras; pc = piece; fit = the even move.
+- Everything is in the repo; his PC is not needed. The first run unpacks models and paints into a work folder (`HELMET_WORK`, default `~/helmet_work`, never in the repo); changed files of `data/` are taken over by themselves. Results are `c<number>.npz` there: P points, F triangles, role 0 bowl, 1 cheek guard, 2 nose guard, 3 second colour, 4 helmet-coloured extras; pc = piece; size = how much the original is enlarged; m0 to m3 = the marks.
 - After any change build all, run `compare.py` on all, and look at all with `view.py`: every rule touches many.
 
 ## How it works
@@ -65,6 +65,15 @@ python3 page.py [numbers from 1] [--out f.html]   # the page for him; a field pe
 6. `guards.py`: cheek guards are the original's own sheets with the original's outline, folded at the corner of his boxy face and joined to the cup. Masks: rows measured on the original's mask, bulging outwards, with eye holes.
 7. `standing.py`: combs, crests, spikes, and the metal under a crest (`metal`); knobs and animal hides are the original's own faces.
 8. `build.py` puts a helmet together and saves the marks of both models (edge, middle line, cheek guards, mask, crest metal); `page.py` shows them ("Show marks"); `compare.py` measures side, front, top, edge, straightness, peaks, cheek guards, masks, crests, metal and the 12-point limit. `crests.py`, `ladder.py`, `slices.py`, `common.py` are the small tools below.
+
+## Traps
+- Trace edges by hand from the original's picture; edges found by script were wrong on many.
+- Do not build a shape around his head: it loses the original's proportions. Enlarge evenly, then push out single spots only.
+- A peak is a thin sheet a little above or below the traced edge. Loosening the search for it (`rings.py`, "a peak is a thin sheet") tore 7 and 9: look at 1 7 9 51 58 67 after touching it.
+- The edge's height on a peak comes from the peak, at the back from the traced line; mixing them broke the tail of 39.
+- Combs, masks and necks that are part of the bowl's own mesh must be left out when the bowl is measured.
+- Crest and crest metal must not be pulled onto the bowl (`touching`).
+- Passing checks do not prove a helmet looks right: look at all of them with `view.py`.
 
 ## His head
 `data/newbody.npz` is `BASE BODY.001` (174 points, 342 triangles) of the `units.blend` he sent on 29 December: narrower, less blocky, longer chin. When he sends another: `python3 tools/helmets/new_head.py units.blend` (needs bpy) reads the head; the eyes are set in `blender/eyes.json` (`bake_fabric.py` paints them); then check that the named points (`spot(...)` in `common.py` and `build.py`) still are the right corners, and build all.
