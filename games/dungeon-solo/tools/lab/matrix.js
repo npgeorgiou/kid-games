@@ -1,0 +1,45 @@
+'use strict';
+// Wins of every hero against every family with the smart player (player.js) and the owner's numbers (numbers.json).
+// Usage: node matrix.js [lessons] [games a lesson] [games to count] > matrix.json   (each pair of hero and family learns on its own games; the counted games are new ones)
+const {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
+const E = require('./engine.js'), P = require('./player.js'), X = E.X(), NUM = require('./numbers.json');
+for (const [k, h] of Object.entries(NUM.heroes)) E.HEROES[k].start = {life: h.fists, armor: h.armor};
+for (const [k, n] of Object.entries(NUM.tiles.amounts)) E.setAmount(k, n);
+const DEPTH = +process.env.DEPTH || 3;
+const shares = NUM.tiles.shares, total = Object.values(shares).reduce((a, b) => a + b, 0);
+const tileOdds = Object.fromEntries(Object.entries(shares).filter(([k]) => k !== 'monster').map(([k, v]) => [k, v / total]));
+const config = f => { const u = NUM.families[f], pool = Object.keys(u), of = what => Object.fromEntries(pool.map(k => [k, what(u[k])])); return {pool, bodies: of(x => ({life: x.fists})), odds: of(x => x.share), startMonsters: NUM.tiles.monstersAtStart, tileOdds}; };
+// ridge regression: solves (A + ridge) w = b by Cholesky; pull: the weights it leans to where there are few games
+function fit(A, b, n, ridge, pull) {
+  const L = new Float64Array(n * n), w = new Float64Array(n), g = i => b[i] + ridge * pull[i];
+  for (let i = 0; i < n; i++) { for (let j = 0; j <= i; j++) { let v = A[i * n + j] + (i === j ? ridge : 0); for (let k = 0; k < j; k++) v -= L[i * n + k] * L[j * n + k]; L[i * n + j] = i === j ? Math.sqrt(Math.max(v, 1e-9)) : v / L[j * n + j]; } }
+  for (let i = 0; i < n; i++) { let v = g(i); for (let k = 0; k < i; k++) v -= L[i * n + k] * w[k]; w[i] = v / L[i * n + i]; }
+  for (let i = n - 1; i >= 0; i--) { let v = w[i]; for (let k = i + 1; k < n; k++) v -= L[k * n + i] * w[k]; w[i] = v / L[i * n + i]; }
+  return w;
+}
+function pair([family, hero], [lessons, games, counted]) {
+  const cfg = config(family), n = P.size(cfg.pool), sums = () => Array.from({length: P.PHASES}, () => ({A: new Float64Array(n * n), b: new Float64Array(n)}));
+  let brain = null, best = null, seed = 1e6; const tried = [], curve = [], past = sums();
+  for (let l = 0; l <= lessons; l++) {
+    for (const p of past) { for (let i = 0; i < p.A.length; i++) p.A[i] *= 0.6; for (let i = 0; i < n; i++) p.b[i] *= 0.6; }   // old lessons count less
+    let sum = 0, won = 0;
+    for (let g = 0; g < games; g++) {
+      const seen = [], r = P.game(hero, seed++, cfg, brain, {wander: 0.02, learn: (ph, f) => seen.push([ph, f.slice(0, n)])}); sum += r.score; won += r.won;
+      for (const [ph, f] of seen) { const {A, b} = past[ph]; for (let i = 0; i < n; i++) if (f[i]) { b[i] += f[i] * r.score; for (let j = 0; j <= i; j++) A[i * n + j] += f[i] * f[j]; } }
+    }
+    curve.push([+(sum / games).toFixed(3), +(100 * won / games).toFixed(1)]); if (brain) tried.push({sum, brain});
+    if (l < lessons) { const all = {A: new Float64Array(n * n), b: new Float64Array(n)}; for (const p of past) { p.A.forEach((v, i) => { all.A[i] += v; }); p.b.forEach((v, i) => { all.b[i] += v; }); }
+      const base = fit(all.A, all.b, n, 5, new Float64Array(n)); brain = past.map(p => fit(p.A, p.b, n, 60, base)); }
+  }
+  // the last exam: the mean of the later lessons' weights against the 3 best lessons, on games none has seen
+  const late = tried.slice(-Math.ceil(lessons / 2)), mean = () => P.mean(late.map(t => t.brain));
+  if (tried.length) for (const brain of [mean(), ...tried.sort((a, b) => b.sum - a.sum).slice(0, 3).map(t => t.brain)]) { let sum = 0; for (let g = 0; g < games; g++) { const r = P.game(hero, 5e6 + g, cfg, brain); sum += r.score + r.won; } if (!best || sum > best.sum) best = {sum, brain}; }
+  const out = {family, hero, games: counted, won: 0, boss: 0, endless: 0, kills: 0, met: {health: 0, blasts: 0, food: 0}, curve};
+  for (let g = 1; g <= counted; g++) { const r = P.game(hero, g, cfg, lessons ? best.brain : null, {depth: DEPTH}); out.won += r.won; out.boss += r.boss; out.endless += r.endless; out.kills += r.kills; if (r.met) for (const k in out.met) out.met[k] += r.met[k]; }
+  return out;
+}
+if (isMainThread) {
+  const args = [12, 200, 300].map((d, i) => +(process.argv[i + 2] || d)), only = process.argv[5], jobs = Object.keys(NUM.families).flatMap(f => Object.keys(NUM.heroes).map(h => [f, h])).filter(j => !only || only.split(',').includes(j.join('/'))), out = [];
+  for (let k = 0; k < Math.min(2, jobs.length); k++) { const w = new Worker(__filename, {workerData: args}); const next = () => jobs.length ? w.postMessage(jobs.shift()) : w.terminate(); w.on('message', r => { out.push(r); process.stderr.write(`${r.family}/${r.hero} ${r.won}/${r.games} ${JSON.stringify(r.curve)}\n`); next(); }); w.on('exit', () => { if (!jobs.length && !w.done) { w.done = 1; if (++pair.ended === Math.min(2, only ? only.split(',').length : 2)) console.log(JSON.stringify(out)); } }); next(); }
+} else parentPort.on('message', job => parentPort.postMessage(pair(job, workerData)));
+pair.ended = 0;
