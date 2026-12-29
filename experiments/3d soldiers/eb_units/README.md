@@ -96,7 +96,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `blender/make_tile.py` -- turns a fabric photo into a tileable image (`blender/fabric_tile.png`). `blender/bake_fabric.py` -- gives BASE BODY.001 a "Fabric" UV layer and material and bakes the tile onto it in 3D (3 m per tile, 2048 px), so UV seams do not show, on average 1.6 times as bright as the "skin" material; writes `fabric_body.png`, which must sit beside the blend. Run it after `reweight_legs.py`.
 - `docs/animation-files.md` -- how the mod's files and `descr_skeleton.txt` work, prefix meanings, family overrides, how clips were chosen.
 - `docs/helmets-handover.md` -- the new helmets: what he wants, how they are made, what is wrong, what comes next.
-- `tools/helmets/` -- builds the 105 new helmets on his new head (`all.sh`), tests them (`check.py`) and makes the page he judges them on (`page.py`); file by file in the handover.
+- `tools/helmets/` -- builds the 105 new helmets on his new head (`all.sh`), compares them with the originals by marks (`compare.py`) and makes the page he judges them on (`page.py`); file by file in the handover.
 - `source/helmet_originals.zip` -- the 105 paints, the 17 generals' models and the two mod tables the helmets come from.
 - `output/helmets_old_new.html` -- all 105 as turnable models, original beside ours.
 - `tools/accessories/look_helmets.py` -- pictures of every helmet beside the mod's painted head it comes from.

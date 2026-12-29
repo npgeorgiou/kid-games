@@ -13,11 +13,33 @@ def helmet(n):
         r=f(h)
         if r:L.append((*(both(*r)),role))
     return h,L+stand(h)
+def segments(*L):
+    """lines as pairs of points"""
+    return np.vstack([np.stack([l[:-1],l[1:]],1).reshape(-1,3) for l in L if len(l)>1])
+def face_lines(P,F,z,eye,ear):
+    """eyes, nose, mouth, chin and ears as marks on a head, with the lines between them. z: heights; eye: how far the eyes are from the middle; ear: (forwards, height) of its middle"""
+    def on(x,h):
+        r=hit(P,F,np.array([[1e-4+x,CY,h+1e-5]]),np.array([[0,1.,0]]))[0];return np.array([x,CY+np.nan_to_num(r,nan=.15)+.004,h])
+    side=lambda s,y,h:np.array([s*(np.nan_to_num(hit(P,F,np.array([[1e-4,y,h+1e-5]]),np.array([[1.,0,0]]))[0],nan=.125)+.005),y,h]);cross=lambda c,u,v,r:[np.array([c-r*u,c+r*u]),np.array([c-r*v,c+r*v])];X,Y,Z=np.eye(3);nose,mouth,chin=[on(0,z[k]) for k in('nose','mouth','chin')];L=[[nose,mouth],[mouth,chin],[on(-.03,z['mouth']),mouth],[mouth,on(.03,z['mouth'])]]+cross(nose,X,Z,.008)+cross(chin,X,Z,.008)
+    for s in(-1,1):
+        e=on(s*eye,z['eyes']);a=side(s,*ear);t=np.linspace(0,2*np.pi,13);L+=cross(e,X,Z,.012)+[[e,nose],[e,side(s,(e[1]+a[1])/2,(e[2]+a[2])/2),a],[side(s,ear[0]+.022*np.sin(q),ear[1]+.038*np.cos(q)) for q in t]]
+    return segments([on(-eye,z['eyes']),nose],*[np.array(l) for l in L])
+def rim_of(P,F):
+    """the outline of a sheet"""
+    e={}
+    for t in F:
+        for a,c in((t[0],t[1]),(t[1],t[2]),(t[2],t[0])):e.setdefault(tuple(sorted((a,c))),[]).append(1)
+    q=np.array([k for k,v in e.items() if len(v)==1]);return P[q].reshape(-1,3) if len(q) else np.zeros((0,3))
+def marks(h,L):
+    """the marks of both models: (face lines, edge lines) of the original in its own place, and of ours"""
+    m=MARKS[h.n];P0,F0,_,_=original(h.n);pl=h.place;back=lambda P:np.c_[P[:,0]/WIDER,(P[:,1]-FRONT-pl.shift)/K_LONG+MOD_FRONT+pl.dy,np.interp(P[:,2],pl.to,pl.z)];two=lambda l:[l,l*[-1,1,1]];out_=lambda l,d=.003:l+np.c_[l[:,:2]-[0,CY],0*l[:,0]]*d/.14
+    f0=face_lines(P0,F0,m,.045,m.get('ear',[.0657,m['eyes']-.042]));f1=face_lines(BP,HEAD_F,dict(eyes=EYE,nose=NOSE_BASE,mouth=LIPS,chin=CHIN),EYES[1][0,0],(np.mean(EAR['y']),np.mean(EAR['z'])))
+    e0=[*two(out_(back(ring_point(FINE,h.lip[:,0],h.lip[:,1]))))];e1=[*two(out_(h.low))];c0=[rim_of(p,f) for p,f,q in recog_(h.n)['out'] if q==1];c1=[rim_of(V,tris(Q)) for V,Q,q in L if q==1];return f0,np.vstack([segments(*e0),*c0]),f1,np.vstack([segments(*e1),*c1])
 def save(n):
     h,L=helmet(n);P=[];F=[];role=[];pc=[];diag=set();o=0
     for k,(V,Q,q) in enumerate(L):
         Q=[tuple(int(x) for x in t) if len(t)==4 else(*map(int,t),int(t[-1])) for t in Q];t=tri(np.array(Q));P.append(V);F.append(t+o);role+=[q]*len(t);pc+=[k]*len(t);diag|={tuple(sorted((t_[0]+o,t_[2]+o))) for t_ in Q if len(set(t_))==4};o+=len(V)
-    role=np.array(role);np.savez(f'c{n}.npz',P=np.vstack(P),F=np.vstack(F),role=role,pc=np.array(pc),sec=role==3,diag=np.array(sorted(diag)));return h,len(role)
+    role=np.array(role);m=marks(h,L) if hasattr(h,'low') else [np.zeros((0,3))]*4;np.savez(f'c{n}.npz',m0=m[0],m1=m[1],m2=m[2],m3=m[3],P=np.vstack(P),F=np.vstack(F),role=role,pc=np.array(pc),sec=role==3,diag=np.array(sorted(diag)));return h,len(role)
 if __name__=='__main__':
     for n in [int(x) for x in sys.argv[1:]]:
         try:h,k=save(n);print(n+1,NAMES[n][0][:24],'triangles',k,flush=True)

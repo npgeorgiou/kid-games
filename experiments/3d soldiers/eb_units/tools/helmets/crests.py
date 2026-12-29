@@ -3,6 +3,7 @@ from common import *
 from ladder import crest,outline,ends,sides,ladder,solid
 def hit(P,F,o,u):
     """how far from o the surface is in every direction u (nan where it is not), the outermost sheet"""
+    if len(u)>300:o=np.broadcast_to(o,u.shape);return np.concatenate([hit(P,F,o[i:i+300],u[i:i+300]) for i in range(0,len(u),300)])
     a=P[F[:,0]];e1,e2=P[F[:,1]]-a,P[F[:,2]]-a;o=np.broadcast_to(o,u.shape);h=np.cross(u[:,None],e2[None]);det=(h*e1).sum(2);det=np.where(abs(det)<1e-12,1e-12,det);s=o[:,None]-a[None];U=(h*s).sum(2)/det;q=np.cross(s,e1[None]);V=(u[:,None]*q).sum(2)/det;d=(e2[None]*q).sum(2)/det
     d=np.where((U>=-1e-6)&(V>=-1e-6)&(U+V<=1+1e-6)&(d>.01),d,-1).max(1);return np.where(d>0,d,np.nan)
 def merged(L):

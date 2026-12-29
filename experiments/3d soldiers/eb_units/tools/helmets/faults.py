@@ -1,3 +1,1 @@
-"""Faults seen by eye, by helmet number counted from 0 (he counts from 1). The page shows them in red; the builder must never read this file (no fixes for single helmets).
-No entry: no fault seen yet, not approved. Delete an entry only after looking at the MODEL from all sides."""
-BAD={}
+BAD={56:"The top has a fold where the hanging tail begins.",44:"The gold trim under the crest is missing.",45:"The gold trim on the inner side of the crest is missing.",82:"The gold trim on the inner side of the crest is missing."}

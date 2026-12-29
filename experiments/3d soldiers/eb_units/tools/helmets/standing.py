@@ -6,7 +6,8 @@ from guards import *
 from ladder import crest,outline,ends,sides,ladder,solid
 from crests import flat_view,same_look,solid_thing,itself,merged,ribbon,strands,hit
 tris=lambda Q:tri(np.array([tuple(q) if len(q)==4 else (*q,q[-1]) for q in Q]))
-BIGGER=1.35                                                                      # cartoon look: knobs and spikes a little bigger
+BIGGER=1.5                                                                      # cartoon look: knobs, spikes and short horns this much bigger
+THICK=2.                                                                          # cartoon look: crests this much thicker
 def rung_curve(X,most):
     """a curve with at most so many corners"""
     t=.002
@@ -64,7 +65,7 @@ def board(C,F,thick):
             s=same_look(C,F,v,tris(Q))-.0022*len(tris(Q))/2
             if s>best[0]:best=(s,(v,Q))
     return best[1]
-COLOUR={}
+COLOUR={};DBG=0
 def painted(n):
     """points all over the original with their colour"""
     if n not in COLOUR:
@@ -77,13 +78,17 @@ def holder(h):
     tree,col=painted(h.n);P,Q=h.mesh();T=cKDTree(dense(P,tri(Q),6).reshape(-1,3));M=[];metal=[]
     bowl=[(p,f) for p,f,q in recog_(h.n)['out'] if q==0];S=dense(*bowl[0],8).reshape(-1,3);bowl=chroma(np.median(col[tree.query(S)[1]],0)[None])[0,:3]
     for p,f,q in recog_(h.n)['out']:
-        C=h.place(p)[np.unique(f)]
+        C=h.put(p)[np.unique(f)]
         if q!=3 or abs(C[:,0].max()+C[:,0].min())>.03 or np.ptp(C[:,1:],0).max()<.08:continue
         S=dense(p,f,40).reshape(-1,3);d,i=tree.query(S);S=S[d<.004];c=chroma(col[i[d<.004]])
         if len(S)<200:continue
-        S=h.place(S);far=T.query(S)[0];K,m=kmeans2(c,3,seed=1,minit='++');F_=[np.median(far[m==k]) if (m==k).any() else 0 for k in range(3)];crest_=int(np.argmax([F_[k]*((m==k).mean()>.12) for k in range(3)]));away=lambda k,x:np.linalg.norm(K[k,:3]-x)
+        S=h.put(S);far=T.query(S)[0];K,m=kmeans2(c,3,seed=1,minit='++');F_=[np.median(far[m==k]) if (m==k).any() else 0 for k in range(3)];crest_=int(np.argmax([F_[k]*((m==k).mean()>.12) for k in range(3)]));away=lambda k,x:np.linalg.norm(K[k,:3]-x)
         yes=[k for k in range(3) if k!=crest_ and (m==k).any() and away(k,K[crest_,:3])>.3 and (F_[k]<.7*F_[crest_] or away(k,bowl)<.4*away(k,K[crest_,:3]) and np.percentile(far[m==k],20)<.03)];M.append(S);metal.append(np.isin(m,yes))
-    if not M or not np.hstack(metal).any():return None
+    under=[]                                                                      # a comb of the original's own that carries the crest
+    for p,f,q in recog_(h.n)['out']:
+        C=h.put(p);e=np.ptp(C[np.unique(f)],0)
+        if q==4 and e[0]<.08 and e[1]>.10 and abs(C[np.unique(f)][:,0].mean())<.02:under.append(polygon_of(C,f))
+    if not M or not np.hstack(metal).any() and not under:return None
     M=np.vstack(M);metal=np.hstack(metal);o=np.array([-.6,1.2]);x=((M[:,1:]-o)/.003).astype(int);n_=np.zeros((400,400));al=np.zeros((400,400));np.add.at(al,(x[:,1],x[:,0]),1);x=x[metal];np.add.at(n_,(x[:,1],x[:,0]),1);im=((n_>.45*al)&(al>0)).astype(np.uint8);im=cv2.morphologyEx(cv2.morphologyEx(im,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)),cv2.MORPH_OPEN,np.ones((3,3),np.uint8));near=[];cup=np.zeros_like(im)
     for t in tri(Q):cv2.fillPoly(cup,[((P[t][:,1:]-o)/.003).round().astype(np.int32)],1)
     im&=1-cv2.erode(cup,np.ones((5,5),np.uint8))
@@ -91,8 +96,19 @@ def holder(h):
         if len(k)<8 or cv2.contourArea(k)*9e-6<2.5e-4:continue
         q=k[:,0]*.003+o+.0015
         if T.query(np.c_[0*q[:,0],q])[0].min()<.03:near.append(Polygon(q).buffer(.0015))
+    near+=under
     if not near:return None
+    cr=np.zeros_like(im)                                                          # wherever a crest stands in metal, the metal runs along its whole foot
+    for p,f,q in recog_(h.n)['out']:
+        C=h.put(p)
+        if q==3 and abs(C[np.unique(f)][:,0]).max()<.05:
+            for t_ in f:cv2.fillPoly(cr,[((C[t_][:,1:]-o)/.003).round().astype(np.int32)],1)
+    foot_=cr&cv2.dilate(cup,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))&(1-cv2.erode(cup,np.ones((7,7),np.uint8)))
+    for k in cv2.findContours(foot_,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0]:
+        if cv2.contourArea(k)*9e-6>1e-4:near.append(Polygon(k[:,0]*.003+o+.0015).buffer(.003))
+    near=unary_union([g.buffer(.004) for g in near]);near=[near] if near.geom_type=='Polygon' else list(near.geoms)
     g=few_corners(max(near,key=lambda g:g.area),8)
+    if DBG:print(h.n+1,g.area,g.bounds)
     if g.is_empty or g.area<2e-4 or np.ptp([q[1] for q in g.exterior.coords])>.40:return None
     g=unary_union([g,affinity.scale(g,.92,.92,origin=(CY,1.66))]).buffer(.002).buffer(-.002);return few_corners(max(g.geoms,key=lambda q:q.area) if g.geom_type!='Polygon' else g,10)      # down into the bowl
 def plate(g,w):
@@ -113,7 +129,7 @@ def hide(h):
     return out
 def stand(h):
     """[(points, squares, role)]: role 3 the second colour (plumes, feathers, horns), 4 the helmet's (combs, knobs, holders)"""
-    R=[(p,f,q) for p,f,q in recog_(h.n)['out'] if q in(3,4)];L=merged([(h.place(p),f,q) for p,f,q in R]);out=[];centre=np.array([0,CY,1.72]);T=tri(h.mesh()[1]);B=h.mesh()[0]
+    R=[(p,f,q) for p,f,q in recog_(h.n)['out'] if q in(3,4)];L=merged([(h.put(p,q==3),f,q) for p,f,q in R]);out=[];centre=np.array([0,CY,1.72]);T=tri(h.mesh()[1]);B=h.mesh()[0]
     middle=lambda w:abs(w['b'][0]+w['b'][3])<.03;slack=np.array([.055,.02,.02]);inside=lambda a,b:middle(b) and (a['b'][:3]>=b['b'][:3]-slack).all() and (a['b'][3:]<=b['b'][3:]+slack).all();has=False;near=cKDTree(dense(B,T,8).reshape(-1,3))
     for i,m in enumerate(L):
         if m['q']==3 and any(k!=i and w['q']==3 and inside(m,w) and (not inside(w,m) or k<i) and max(abs(w['b'][0]),abs(w['b'][3]))<.09 for k,w in enumerate(L)):continue
@@ -122,15 +138,22 @@ def stand(h):
         if q==4 and mid and e[0]>.2 and e[2]<.1 and C[:,1].max()>.17:out.append((*band(C,F,B,T),4));continue
         if q==4 and near.query(dense(C,F,8).reshape(-1,3))[0].max()<.016:continue  # only paint on the bowl
         if q==4 and by_hand('tail',h.n):
-            for v,Q in itself(C,F):out.append((v,Q,4))
+            A,B_=joined([(p,f) for p,f,_ in pieces(h.n,h.place)]);k=A[B_][:,:,1].min(1)<h.wall-.012
+            for v,Q in itself(A,B_[k]):out.append((v,Q,4))
             continue
         if q==4 and mid and e[0]<.14 and e[1]<.13 and h.neck<8 and C[:,2].max()<h.neck+.004:continue      # all of it is the bowl's roof
         if q==4 and mid and e[1]>.13 and e[0]<.08 and not tall(C,F,h):                                # a comb along the middle
+            if any(w['q']==3 and middle(w) and np.ptp(w['C'][:,0])<.09 and np.ptp(w['C'][:,1])>.1 for w in L):continue      # it carries a crest: holder() makes it
             X=upper(C,F,h);has=True
             if X is None:continue
             w=max(float(np.percentile(abs(dense(C,F,8).reshape(-1,3)[:,0]),85)),.006);out.append((*comb(X,h,min(w,.022),min(max(.4*w,.004),.014)),4));continue
         if q==4 and mid and e[0]<.14 and e[1]<.13 and e.max()<.32 and (h.neck<8 or e[0]<.09):                # a knob or a spike
-            g=BIGGER if e.max()<.13 else 1.;v,Q=lathe(C,F,np.array([0,0,1.]) if e[2]>.6*e[1] else np.array([0,1.,0]),6,4 if e[2]<.09 else 5,g,h.neck if h.neck<8 else None);out.append((sink(v,B,T) if h.neck>8 else v-[0,0,.004],Q,4));continue
+            g=BIGGER if e.max()<.13 else 1.;up_=C[F][:,:,2].min(1)>h.neck-.004 if h.neck<8 else np.ones(len(F),bool)
+            if up_.sum()>12:                                                      # the original's own piece
+                foot=C[F[up_]].reshape(-1,3);foot=np.array([0,foot[:,1].mean(),foot[:,2].min()])
+                for v,Q in itself(C,F[up_]):v=foot+(np.asarray(v)-foot)*g;out.append((sink(v,B,T) if h.neck>8 else v-[0,0,.004],Q,4))
+                continue
+            v,Q=lathe(C,F,np.array([0,0,1.]) if e[2]>.6*e[1] else np.array([0,1.,0]),6,4 if e[2]<.09 else 5,g,h.neck if h.neck<8 else None);out.append((sink(v,B,T) if h.neck>8 else v-[0,0,.004],Q,4));continue
         if not mid and solid_thing(F,C) and e.max()<4.5*np.sort(e)[1]*1. and straight(C):v,Q=lathe(C,F,C[np.linalg.norm(C-centre,axis=1).argmax()]-C.mean(0),8 if e.max()>.15 else 6,5 if e.max()>.15 else 2);out.append((v,Q,q));continue
         if len(F)<=44 and solid_thing(F,C):
             for v,Q in itself(C,F):out.append((v,Q,q))
@@ -140,12 +163,13 @@ def stand(h):
                 for v,Q in itself(C,F):out.append((v,Q,q))
             else:
                 v,Q=r;w=abs(v[:,0])
-                if mid and e[0]<.085 and e[1]>.13 and w.max()<.07:v=np.c_[np.sign(v[:,0])*np.clip(np.median(w),.006,.03),v[:,1:]]                    # an upright crest is as thick everywhere
+                if mid and e[0]<.085 and e[1]>.13 and w.max()<.07:v=np.c_[np.sign(v[:,0])*np.clip((THICK if q==3 else 1.)*np.percentile(abs(dense(C,F,8).reshape(-1,3)[:,0]),90),.012,.034),v[:,1:]]                    # an upright crest is as thick everywhere
                 out.append((v,Q,q))
-    crest_=[v for v,_,q in out if q==3 and abs(v[:,0].max()+v[:,0].min())<.03 and abs(v[:,0]).max()<.034 and np.ptp(v[:,1])>.1]
-    if crest_ and not has:
+    crest_=[v for v,_,q in out if q==3 and abs(v[:,0].max()+v[:,0].min())<.03 and abs(v[:,0]).max()<.04 and np.ptp(v[:,1])>.1]
+    foot=lambda v:(lambda S:np.ptp(S[near.query(S)[0]<.03][:,1]) if (near.query(S)[0]<.03).any() else 0)(v if len(v)>60 else np.vstack([v,(v[1:]+v[:-1])/2]))
+    if crest_ and not has and (max(foot(v) for v in crest_)>.08 or any(w['q']==4 and middle(w) and np.ptp(w['C'][:,1])>.1 for w in L)):
         g=holder(h)
-        if g is not None:out.append((*plate(g,float(min(abs(v[:,0]).max() for v in crest_))+.003),4))
+        if g is not None:out.append((*plate(g,float(min(abs(v[:,0]).max() for v in crest_))+.006),4))
     if by_hand('eye holes',h.n):                                                  # worn pushed up: the eyes of its own face on the front
         P,Q=h.mesh();z=h.R[0][0,2]+.075;E=np.array([(.022,z-.002),(.046,z+.011),(.074,z+.007),(.05,z-.009)]);o=np.c_[E[:,0],0*E[:,0]+CY,E[:,1]];y=CY+hit(P,tri(Q),o,np.tile([0,1.,0],(4,1)))+.0025
         for g in(1,-1):out.append((np.c_[g*E[:,0],y,E[:,1]],[(0,1,2,3)[::-g]],3))

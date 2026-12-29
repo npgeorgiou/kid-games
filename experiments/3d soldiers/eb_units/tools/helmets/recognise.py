@@ -72,8 +72,9 @@ def pieces_of(n,under=False):
     P,F,U,t,prt,s,L,tab=recognise(n);T={d['k']:d for d in tab};X=np.arange(WI)*2;note=[];s_=s.copy()
     def visible(f):                                                                   # without triangles that the paint hides
         H,W=t.shape[:2];uv=samples(np.c_[U,U[:,:1]],f)[...,:2];a=t[np.floor(uv[...,1]*H).astype(int)%H,np.floor(uv[...,0]*W).astype(int)%W,3]>110;return f[a.mean(1)>.25]
-    if by_hand('skin over a helmet',n) and not under:                                  # the hide alone
-        d=max(tab,key=lambda d:d['area']*(d['z1']>1.9)*(d['face']<.02));p,f=weld(P,visible(d['f'])[:,::-1]);return dict(line=np.full(61,90.),whole=True,flares=[],stem=None,out=[(p,f,0)],ridge=False,face=F,P=P,s=s,rim=s,note=['hide'],tab=[d],nose=None)
+    if (by_hand('skin over a helmet',n) or by_hand('skin',n)) and not under:                                  # the hide alone
+        d=max(tab,key=lambda d:d['area']*(d['z1']>1.9)*(d['face']<.02));ears=[e['f'] for e in tab if e is not d and by_hand('skin',n) and e['z0']>1.74];V_=np.vstack([d['f'],*ears]);c_=P[V_].mean(1);e_=json.load(open('marks.json')).get(str(n),dict(eyes=1.65))['eyes'];V_=V_[~((c_[:,1]>.12)&(c_[:,2]<e_+.025)&(abs(c_[:,0])<.085))] if by_hand('skin',n) else V_;p,f=weld(P,visible(V_)[:,::-1]);      # the face under it is not part of it
+        return dict(line=np.full(61,90.),whole=True,flares=[],stem=None,out=[(p,f,0)],ridge=False,face=F,P=P,s=s,rim=s,note=['hide'],tab=[d],nose=None)
     wide=[d for d in tab if d['cover']>=.75];whole=[d for d in wide if d['z1']>1.8 and d['cover']>=.79 and d['area']>.35 and d['x']>.09 and d['up']>.7 and d['face']<.02 and any(e['face']>max(.015,1.4*d['face']) for e in tab if e is not d)]
     used=set();out=[]
     if under:                                                                         # the helmet below an animal skin: the skin is not looked at
