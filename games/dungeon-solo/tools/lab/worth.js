@@ -38,6 +38,6 @@ function score(s) {
 const dot = (w, f, n) => { let v = 0; for (let i = 0; i < n; i++) v += w[i] * f[i]; return v; };
 function worth(brain, pool) {
   const s = E.state(); if (s.state === 'won') return 1.2; if (s.state === 'lost') return score(s) - 0.15;
-  return dot(brain[phase(s)], features(s, pool), size(pool));
+  return Math.min(1.1, dot(brain[phase(s)], features(s, pool), size(pool)));   // no board is worth more than a won game, or he would put off winning
 }
 module.exports = {dot, features, phase, score, worth, size, PHASES, SUP};
