@@ -11,7 +11,7 @@ def cheek_edges(o):
     if not R:return None
     S=np.vstack([dense(P,F,14) for P,F in R]);th=np.arctan2(S[:,0],S[:,1]-CY);z=np.linspace(S[:,2].max()-.006,S[:,2].min()+.005,40);f=[];b=[]
     for q in z:
-        k=abs(S[:,2]-q)<.005;f.append(th[k].min());b.append(th[k].max())
+        k=abs(S[:,2]-q)<max(.005,np.sort(abs(S[:,2]-q))[6]);f.append(th[k].min());b.append(th[k].max())
     return z,np.array(f),np.array(b)
 def more(n,P,F,role,gr,o,P0,F0):
     """this round's wishes: even brims, cheek outlines like the original's, a tip as long as the original's"""
@@ -38,10 +38,10 @@ def more(n,P,F,role,gr,o,P0,F0):
         z=curls(P0,F0,BROW)[0];h=lambda P,F:(lambda S:S[S[:,2]>z])(dense(P,F,12));x,y=h(P0,F0),h(P,F[role==0]);p,q=np.ptp(x,0),np.ptp(y,0);T.append(('size of the curled tip, mm wide/long/high',(p*1000).round().tolist(),(q*1000).round().tolist(),(q/p>.87).all() and (q/p<1.4).all()))
     return T
 def tests2(n,P,F,role,gr):
-    role=np.where(role==4,3,role)
+    cloth=(role==3)&np.isin(gr,(8,));role=np.where(role==4,3,role)
     d=FRZ-float(np.median(Slices(n).root[:8,1]));P0,F0,o=source(n,float(np.clip(d,-.024,.024)) if abs(d)>.002 else 0.);T=[];add=lambda w,a,b,ok:T.append((w,a,b,bool(ok)));bowl=F[np.isin(role,(0,))];h=F[role!=3];cur=curls(P0,F0,BROW)[0] is not None
     fe=slice_(P,bowl,D(8),CY);fe=cut_brim(fe)[0][-1,1];over=recog.by_hand('skin over a helmet',n);add('front edge above the top of his eyes, mm','2..14',round((fe-EYETOP)*1000),over or .002<fe-EYETOP<.014)
-    be=P[bowl].reshape(-1,3);be=be[be[:,1]<CY-.08][:,2].min();add('lowest behind, mm below his eyes','at least 15',round((EYE-be)*1000),EYE-be>.015)
+    be=P[F[(role==0)|cloth]].reshape(-1,3);be=be[be[:,1]<CY-.08][:,2].min();add('lowest behind, mm below his eyes','at least 60',round((EYE-be)*1000),EYE-be>.06)
     # 1 the band sits close, all around
     for nm,lo,hi in(('front',0,40),('front corner',40,70),('side',70,110),('back corner',110,145),('back',145,180)):
         g=[]
@@ -93,6 +93,7 @@ def tests2(n,P,F,role,gr):
 if __name__=='__main__':
     full='-v' in sys.argv;tot=bad=0
     for n in [int(a) for a in sys.argv[1:] if a.isdigit()] or FIVE:
+        if recog.by_hand('not made',n):continue
         d=np.load(f'c{n}.npz')
         try:T=tests2(n,d['P'],d['F'],d['role'],d['pc'])
         except Exception as e:print(n,NAMES[n][0],'COULD NOT BE TESTED:',repr(e)[:90]);bad+=1;continue

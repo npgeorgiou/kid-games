@@ -11,31 +11,22 @@ def isl(F):
     import scipy.sparse as sp
     n=F.max()+1;g=sp.coo_matrix((np.ones(2*len(F)),(np.r_[F[:,0],F[:,1]],np.r_[F[:,1],F[:,2]])),(n,n));c=sp.csgraph.connected_components(g,directed=False)[1][F[:,0]]
     return np.unique(c,return_inverse=True)[1]
-D_=json.load(open(UNITS+'/unit_maker/unit_data.json'))
-_old=np.array(D_['body']['points']).reshape(-1,3)
 _n=np.load('newbody.npz')
 BP,BF=_n['V'],_n['F']
 def spot(x,y,z):
-    """where a point of the head is now, named by where it was on the first head"""
-    return BP[np.linalg.norm(_old-[x,y,z],axis=1).argmin()]
-BROW=spot(0,.202,1.663)[2]
-NOSETOP,NOSEMID,NOSETIP=spot(0,.202,1.663),spot(0,.23,1.621),spot(0,.26,1.533)
-CHINPT=spot(0,.202,1.456)
-def on_face(x,z):
-    """the spot of his face that was straight behind (x, z) on the first head: his eyes are painted, so they moved with its points"""
-    best=None
-    for t in BF:
-        a,b,c=_old[t];d=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])
-        if abs(d)<1e-12:continue
-        p,q=x-a[0],z-a[2];u=(p*(c[2]-a[2])-q*(c[0]-a[0]))/d;v=((b[0]-a[0])*q-(b[2]-a[2])*p)/d;y=a[1]+u*(b[1]-a[1])+v*(c[1]-a[1])
-        if min(u,v,1-u-v)>-1e-9 and (best is None or y>best[0]):k=BP[t];best=y,k[0]+u*(k[1]-k[0])+v*(k[2]-k[0])
-    return best[1]
-EYES=[np.array([on_face(e+.0173*np.sin(a)*r,1.635+.0173*np.cos(a)*r) for r in(0,1) for a in np.arange(16)*np.pi/8]) for e in(-.075,.075)]   # as painted by blender/bake_fabric.py: middle (16 times), then the edge
-EYE,EYETOP=EYES[0][0,2],max(e[:,2].max() for e in EYES)
-EYE_P=np.vstack([e[15:] for e in EYES])+[0,.0012,0];EYE_F=np.array([(q*17,q*17+1+(a+1)%16,q*17+1+a) for q in(0,1) for a in range(16)])   # two discs on his face
-RING=max(spot(.109,.14,1.745)[2],spot(.109,-.05,1.745)[2])
+    """the point of his head nearest to here"""
+    return BP[np.linalg.norm(BP-[x,y,z],axis=1).argmin()]
+NOSETOP,NOSEMID,NOSETIP=spot(0,.205,1.684),spot(0,.232,1.643),spot(0,.26,1.567)
+BROW=NOSETOP[2]
+CHINPT=spot(0,.227,1.442)
+EYES=_n['eyes']                                                                 # middle and edge of his two painted eyes (new_head.py)
+EYE,EYETOP=EYES[0][0,2],EYES[...,2].max()
+EYE_P=EYES.reshape(-1,3)+[0,.0012,0];EYE_F=np.array([(q*17,q*17+1+(a+1)%16,q*17+1+a) for q in(0,1) for a in range(16)])   # two discs on his face
+RING=max(spot(.106,.145,1.764)[2],spot(.078,-.04,1.768)[2])                      # where the crown begins
 HEAD_F=BF[(BP[BF][:,:,2].min(1)>1.2)&(abs(BP[BF][:,:,0]).max(1)<.2)]
-SK=BF[(BP[BF][:,:,2]>1.44).all(1)&~((BP[BF][:,:,1].max(1)>.22))]
+_h=BP[BF];_nose=((abs(BP[:,0])<.03)&(BP[:,1]>.2)&(BP[:,2]>1.562)&(BP[:,2]<BROW-.01))[BF].any(1)
+_i=lambda *p:int(np.linalg.norm(BP-p,axis=1).argmin());_r=[_i(-.056,.188,1.684),_i(0,.205,1.684),_i(.056,.188,1.684),_i(.058,.217,1.558),_i(0,.224,1.558),_i(-.058,.217,1.558)]
+SK=np.vstack([BF[(_h[:,:,2]>CHINPT[2]-.004).all(1)&~_nose],[(_r[0],_r[1],_r[4]),(_r[0],_r[4],_r[5]),(_r[1],_r[2],_r[3]),(_r[1],_r[3],_r[4])]])   # his skin; the nose is left out and its place closed
 HEAD=np.array([0,.057,1.66])
 def smooth_outline(t,cut=1.0):
     k=6;A=t[...,3];big=cv2.GaussianBlur(cv2.resize(cv2.copyMakeBorder(A,8,8,8,8,cv2.BORDER_REPLICATE),None,fx=k,fy=k,interpolation=cv2.INTER_LINEAR),(0,0),k*.9)
@@ -63,7 +54,7 @@ def skin(k=10):
 SKIN=0xd8a080
 ONE=0xb9bec6
 TWO=0xb03030
-CHIN,MOUTH,CY=CHINPT[2],(CHINPT[1]+spot(0,.211,1.533)[1])/2,.057
+CHIN,MOUTH,CY=CHINPT[2],NOSETOP[1]+.0015,.057
 UPPER=1.1                                                                       # above the eyes a helmet is as much higher as his head is wider
 def base(P,k):
     """the mod's face onto his: eyes on eyes, chin on chin"""

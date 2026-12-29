@@ -1,11 +1,11 @@
 """The original helmets cut into slices, to see what the half sphere has to follow."""
 from common import *
 FIVE=[2,20,31,39,96]                                                             # the ones he judged first; check.py tests these
-BACKDOWN=1.4                                                                    # his head is longer than the mod's: behind the ears the edge goes this much further below the brow
+BACKDOWN,NAPE=(1.5,.03),1.468                                                   # his head is longer than the mod's: behind the ears an edge goes 1.5 times as far below the eyes and 3 cm more, down to his nape at most
 def deeper(P,k=None):
-    P=P.copy();t=np.clip((.07-P[:,1])/.13,0,1);t=t*t*(3-2*t);d=np.clip(EYE-P[:,2],0,None);most=d[P[:,1]<0].max() if (P[:,1]<0).any() else 0
-    if k is None:k=deeper.k=np.clip((EYE-CHIN-.004)/max(most,1e-6),1.,BACKDOWN)
-    P[:,2]-=d*(k-1)*t;return P
+    P=P.copy();t=np.clip((.06-P[:,1])/.15,0,1);d=np.clip(EYE-P[:,2],0,None);most=d[P[:,1]<0].max() if (P[:,1]<0).any() else 0
+    if k is None:q=np.clip((EYE-NAPE-BACKDOWN[1])/max(most,1e-6),1.,BACKDOWN[0]);k=deeper.k=(q,float(np.clip(EYE-NAPE-most*q,0,BACKDOWN[1])))
+    P[:,2]-=((k[0]-1)*d+k[1]*np.clip(d/.03,0,1))*t;return P
 import recognise as recog
 _G={}
 FACE_MARKS=1.657,1.465,.228,1.599                                                # eyes, chin, mouth, nose tip of the mod's face: it is one and the same face on every head

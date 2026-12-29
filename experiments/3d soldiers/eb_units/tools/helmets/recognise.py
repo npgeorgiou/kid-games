@@ -225,7 +225,7 @@ def pieces_of(n,under=False):
         if HA>.2*TA:
             for x_,x,hid in LH:out[x_]=(x[0],x[1][~hid],0)
         out[:]=[x for i,x in enumerate(out) if i==0 or len(x[1])]
-    return dict(line=np.interp(np.arange(0,181,3),X,s_),whole=bool(whole),flares=flares,stem=float(h_) if stem is not None else None,out=out,ridge=rp is not None,face=face_,P=P,s=s,rim=rim,note=note,tab=tab,nose=nose(P,face_,s))
+    return dict(line=np.interp(np.arange(0,181,3),X,rim if dip else s_),whole=bool(whole),flares=flares,stem=float(h_) if stem is not None else None,out=out,ridge=rp is not None,face=face_,P=P,s=s,rim=rim,note=note,tab=tab,nose=nose(P,face_,s))
 if __name__=='__main__':
     for n in [int(a) for a in sys.argv[1:]] or range(105):
         P,F,U,t,prt,s,L,tab=recognise(n);dr=HE.DROP.get(NAMES[n][1],[])

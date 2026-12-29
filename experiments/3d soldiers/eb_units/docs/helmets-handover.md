@@ -1,5 +1,8 @@
 # Helmets: handover
 
+**He counts from 1**: his number is ours plus one; the page shows his. Talk to him in his numbers only.
+**Not made** (his word): the standard bearers (28 47 84) and Herunautoz (48), listed under `not made` in `data/lines_by_hand.json`.
+
 105 helmets of the mod (Europa Barbarorum) made new as clean low-poly models on his own head. The builder is `tools/helmets/`. All 105 are built; **none is accepted yet**. The page of the last build is with him; wait for his faults. Nothing of it is in the unit maker yet: that still shows the old helmets on the old head.
 
 ## How he judges them: MODELS, old and new, never pictures
@@ -46,26 +49,23 @@ python3 page.py [numbers] [--out f.html]   # the page for him
 4. `slices.py`: puts the original on his head, eyes on eyes and chin on chin (`base`), lowers the back (`BACKDOWN`), and cuts outlines from the top to the edge (`slice_`).
 5. `build.py`: `Slices` looks at 61 directions: where the wall ends (`root`), what sticks out beyond it (`lip`, `runs`: brims and guards), where the edge drops (`jump`: a wall hangs down behind the ear or beside the face). `columns` sets the columns where the edges need them. `sphere` builds: every front edge goes just above his eyes (`FRZ`), every back at least `BACKLOW` lower; a brim with open ends runs out against the wall; a guard steeper than 1.6 down per 1 out is a hanging wall that bends out in a crease; then cheeks (never over the eyes, `EYESIDE`), nose, `mask`, `muzzle`; `clear` and `clear_top` push points out where his head comes through.
 6. `crests.py`: what lies on the bowl (combs, low crests, holders, brow bars) is a blade on OUR bowl with the original's height; knobs are turned; plumes and boards are ladders (`ladder.py`); what touched something in the original is put against it again.
-- `common.py`: his head. `spot(x,y,z)` names a point by where it was on the FIRST head, so if he moves points again (same 152 points, 298 triangles), only `data/newbody.npz` (V, F) has to be replaced and all rebuilt.
+- `common.py`: his head, its named points, his eyes.
 
 ## His head
-`data/newbody.npz` is `BASE BODY.001` of the `units.blend` he sent on 28 December (99 MB, too big for the repo, on his PC). He moved 40 points, all on the head: more human, less blocky, longer chin. `NEW BODY.001` in the same file is something else (73 points): not used. `blender/units.blend` and `unit_maker/unit_data.json` still hold the OLD head.
+`data/newbody.npz` is `BASE BODY.001` (174 points, 342 triangles) of the `units.blend` he sent on 29 December: narrower, less blocky, longer chin. When he sends another: `python3 tools/helmets/new_head.py units.blend` (needs bpy) reads the head and finds his painted eyes on it; then check that the named points (`spot(...)` in `common.py` and `build.py`) still are the right corners, and build all.
+Its points are not those of `blender/units.blend` and `unit_maker/unit_data.json`: these still hold the first body.
 
 ## Faults left
 `tools/helmets/faults.py` holds what is still seen, by helmet; the page shows it in red. No line is not his approval.
-His words on the last round: helmets started in the middle of the forehead instead of just above the eyes ("small caps"), and backs did not reach down enough. Both are rules now and `check.py` tests them on all.
+His words on this round (pictures `references/todo/helmets_his_2_*.png`): backs still too high for his long head; no bump behind where a curled top begins; no waves in the bowl; cloth below a helmet in the second colour; the front edge a smooth curve; combs clean; edges straight; knobs and spikes bigger. All are rules in `build.py` and `crests.py` (`BACKDOWN`, `NAPE`, `BACKLOW`, `rounded`, `even_edge`, `BIGGER`; `cloth` in the data file). Do not list him general faults: fix them.
+His words on the round before: helmets started in the middle of the forehead instead of just above the eyes ("small caps"), and backs did not reach down enough. Both are rules now and `check.py` tests them on all.
 
 ## The five he had seen and liked
 2 Aichmetai Leukanoi, 20 Cohortes Reformata, 31 Epilektoi Hoplitai, 39 Greek General, 96 Thraikioi Rhomphaiaphoroi were built with parts picked by hand. The rules changed them a little, for the worse in places. The liked versions are kept in `tools/helmets/data/approved_five.npz` ("HELMET <name>|P" points, "|F" triangles, "CREST ..."): compare, and get the rules to give at least that.
 They were built before the eye rule, so their edges are higher than today's.
 
-## Questions for him (ask once, together, after the work)
-- 48 Herunautoz: the originals show only hair, in the paints tried. Is it a helmet at all?
-- The extra curl on 40 54 74 102 too?
-- Animal skins are now a hide with a muzzle (and ears on the wolf): enough, or teeth and eyes too?
-
 ## When he accepts them: into the unit maker (not begun)
-1. The new head first: `body` in `unit_maker/unit_data.json` and his Blender file. Points in the same order as `newbody.npz`, so only positions (and normals) change; weights, UVs and picture stay. Check torcs and shoulder pieces against the longer chin.
+1. The new head first: `body` in `unit_maker/unit_data.json` and his Blender file. It has other points and triangles than the one there, so points, triangles, weights, UVs, normals and the baked picture all come new from his Blender file. Check torcs and shoulder pieces against the longer chin.
 2. The old helmets are the objects with `kind: helmet`; `names.json` has the same order (0..104 = the 105 helmet objects in `objects`, in order), so each new one replaces one, keeping name, units, cultures, bone 6. `second` lists the triangles of role 3. See the header of `unit_maker/export_data.py` for the format.
 3. The old pipeline made helmets 10% bigger (README, weapons and armour, 4): do not do that to these, they fit the head as they are.
 4. `python3 unit_maker/build.py`, then send him `unit_maker.html`.
