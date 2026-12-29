@@ -14,7 +14,7 @@ def one(n):
         k=pc==j;c=int(sec[k][0]);p,no=corners(P,F[k],soft);Q=faces(F[k],d['diag']);nq+=sum(len(q)==4 for q in Q)*(1-c);nt+=sum(len(q)==3 for q in Q)*(1-c)
         E=np.array(sorted({tuple(sorted((q[a],q[(a+1)%len(q)]))) for q in Q for a in range(len(q))}));parts.append(dict(p=p,n=no,c=c,e=points(P[E])))
     p0,f0,u0,t0=original(n);f0=f0[:,::-1];p,no=corners(p0,f0,soft);b=io.BytesIO();Image.fromarray(cv2.resize(t0,(256,256),interpolation=cv2.INTER_AREA) if t0.shape[0]>256 else t0).save(b,'WEBP',quality=80,exact=True)
-    return dict(name=f'{n+1} {NAMES[n][0]}',nq=int(nq),nt=int(nt),crest=int(sec.sum()),parts=parts,op=p,on=no,ou=b64(u0[f0].reshape(-1),np.float32),tex='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),bad=BAD.get(n,''),marks=[points(d[k]) for k in('m0','m1','m2','m3')])
+    return dict(name=f'{n+1} {NAMES[n][0]}',nq=int(nq),nt=int(nt),crest=int(sec.sum()),parts=parts,op=p,on=no,ou=b64(u0[f0].reshape(-1),np.float32),tex='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),bad='' if 'rings' in d.files else BAD.get(n,''),marks=[points(d[k]) for k in('m0','m1','m2','m3')])
 HTML='''<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Helmets old and new</title><style>
 html,body{margin:0;height:100%;overflow:hidden;background:#c9d2cb;font:16px system-ui,sans-serif;color:#222}canvas{display:block;touch-action:none}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;padding:10px;justify-content:center;background:#ffffffcc}button{font:inherit;padding:10px 12px;border:0;border-radius:8px;background:#e3e7e4;color:#222;cursor:pointer}button.on{background:#2d5d8a;color:#fff}

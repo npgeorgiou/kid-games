@@ -98,6 +98,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `docs/helmets-handover.md` -- the new helmets: what he wants, how they are made, what is wrong, what comes next.
 - `tools/helmets/` -- builds the 105 new helmets on his new head (`all.sh`), compares them with the originals by marks (`compare.py`) and makes the page he judges them on (`page.py`); file by file in the handover.
 - `source/helmet_originals.zip` -- the 105 paints, the 17 generals' models and the two mod tables the helmets come from.
+- `output/helmets_rings_test.html` -- six helmets made from the original's own rings (`tools/helmets/extrude.py`, checks in `test_extrude.py`), beside the originals; on trial.
 - `output/helmets_old_new.html` -- all 105 as turnable models, original beside ours.
 - `tools/accessories/look_helmets.py` -- pictures of every helmet beside the mod's painted head it comes from.
 - `references/todo/` -- his pictures for open requests.
@@ -131,7 +132,7 @@ Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out 
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
-- Helmets: work in his notes on the page as rules for all 101, then "Do next" in `docs/helmets-handover.md`.
+- Helmets: after his word on the six in `output/helmets_rings_test.html`, make all 100 that way with his notes (`docs/helmets-handover.md`).
 - Helmets, once he accepts them: into the unit maker with his new head (steps in the handover).
 - Dynamic shields in the game, made the way the unit maker's Shields view makes them.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.
