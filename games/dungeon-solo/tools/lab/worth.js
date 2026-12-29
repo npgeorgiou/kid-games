@@ -1,7 +1,7 @@
 'use strict';
 // What a board is worth to the hero against one family: features of the board times weights the smart player learned (player.js). The player chooses his moves with it, and Shuffler its swaps, in the lab and on the test page.
 const E = require('./engine.js');
-const PHASES = 4, SUP = {heal: 'life', food: 'life', armor: 'armor', cloak: 'armor'};
+const PHASES = 4, SUP = {heal: 'life', food: 'life', armor: 'armor', cloak: 'armor', rest: 'life'};
 const phase = s => !s.bossCame ? (s.kills < 14 ? 0 : 1) : s.tiles.some(t => t && t.kind === 'boss') ? 2 : 3;
 const GENERIC = 57, size = pool => GENERIC + 3 * pool.length;
 
@@ -19,11 +19,11 @@ function features(s, pool) {
       const u = pool.indexOf(t.kind); if (u >= 0) { const at = GENERIC + 3 * u; F[at]++; F[at + 1] += t.life; if (by) F[at + 2]++; }
       continue;
     }
-    if (t.kind in E.BLASTS) {   // what it would do if he used it now
+    if (E.blastOf(t.kind)) {   // what it would do if he used it now
       let does = 0, kills = 0, onBoss = 0; const n = E.damageOf(t.kind) * (s.who === 'arcanists' ? 2 : 1);
       for (const h of E.reach(t.kind, i, t.dir)) { const m = s.tiles[h.at], full = m.life + m.arm; does += Math.min(n, full); if (n >= full) kills++; if (m.kind === 'boss') onBoss = Math.min(n, full); }
       F[36]++; F[37] += does; F[38] += kills; F[39] += onBoss; if (by) { F[40]++; F[41] = Math.max(F[41], does); F[42] = Math.max(F[42], kills); F[43] = Math.max(F[43], onBoss); }
-    } else if (t.kind in SUP) { const n = Math.min(E.supplied(t.kind), Math.max(0, E.capOf(SUP[t.kind]) - s[SUP[t.kind]])), a = SUP[t.kind] === 'life' ? 44 : 47; F[a] += E.supplied(t.kind); if (by) { F[a + 1] += E.supplied(t.kind); F[a + 2] = Math.max(F[a + 2], n); } }
+    } else if (t.kind in SUP && E.supplied(t.kind)) { const n = Math.min(E.supplied(t.kind), Math.max(0, E.capOf(SUP[t.kind]) - s[SUP[t.kind]])), a = SUP[t.kind] === 'life' ? 44 : 47; F[a] += E.supplied(t.kind); if (by) { F[a + 1] += E.supplied(t.kind); F[a + 2] = Math.max(F[a + 2], n); } }
     else if (t.kind === 'shrine') { F[50]++; if (by) F[51]++; }
     else if (t.kind === 'poison') { if (by) F[52]++; } else if (t.kind === 'gold') F[53] += 1 + (t.g || 0) / 4;
   }
@@ -40,4 +40,4 @@ function worth(brain, pool) {
   const s = E.state(); if (s.state === 'won') return 1.2; if (s.state === 'lost') return score(s) - 0.15;
   return dot(brain[phase(s)], features(s, pool), size(pool));
 }
-module.exports = {features, phase, score, worth, size, PHASES, SUP};
+module.exports = {dot, features, phase, score, worth, size, PHASES, SUP};

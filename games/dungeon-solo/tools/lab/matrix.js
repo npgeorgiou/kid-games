@@ -6,6 +6,7 @@ const E = require('./engine.js'), P = require('./player.js'), X = E.X(), NUM = r
 for (const [k, h] of Object.entries(NUM.heroes)) E.HEROES[k].start = {life: h.fists, armor: h.armor};
 for (const [k, n] of Object.entries(NUM.tiles.amounts)) E.setAmount(k, n);
 const DEPTH = +process.env.DEPTH || 3;
+const LAMBDA = +(process.env.LAMBDA || 0.85), KEEP = +(process.env.KEEP || 0.6);
 const shares = NUM.tiles.shares, total = Object.values(shares).reduce((a, b) => a + b, 0);
 const tileOdds = Object.fromEntries(Object.entries(shares).filter(([k]) => k !== 'monster').map(([k, v]) => [k, v / total]));
 const config = f => { const u = NUM.families[f], pool = Object.keys(u), of = what => Object.fromEntries(pool.map(k => [k, what(u[k])])); return {pool, bodies: of(x => ({life: x.fists})), odds: of(x => x.share), startMonsters: NUM.tiles.monstersAtStart, tileOdds}; };
@@ -21,11 +22,12 @@ function pair([family, hero], [lessons, games, counted]) {
   const cfg = config(family), n = P.size(cfg.pool), sums = () => Array.from({length: P.PHASES}, () => ({A: new Float64Array(n * n), b: new Float64Array(n)}));
   let brain = null, best = null, seed = 1e6; const tried = [], curve = [], past = sums();
   for (let l = 0; l <= lessons; l++) {
-    for (const p of past) { for (let i = 0; i < p.A.length; i++) p.A[i] *= 0.6; for (let i = 0; i < n; i++) p.b[i] *= 0.6; }   // old lessons count less
+    for (const p of past) { for (let i = 0; i < p.A.length; i++) p.A[i] *= KEEP; for (let i = 0; i < n; i++) p.b[i] *= KEEP; }   // old lessons count less
     let sum = 0, won = 0;
     for (let g = 0; g < games; g++) {
-      const seen = [], r = P.game(hero, seed++, cfg, brain, {wander: 0.02, learn: (ph, f) => seen.push([ph, f.slice(0, n)])}); sum += r.score; won += r.won;
-      for (const [ph, f] of seen) { const {A, b} = past[ph]; for (let i = 0; i < n; i++) if (f[i]) { b[i] += f[i] * r.score; for (let j = 0; j <= i; j++) A[i * n + j] += f[i] * f[j]; } }
+      const seen = [], r = P.game(hero, seed++, cfg, brain, {wander: 0.02, learn: (ph, f) => seen.push([ph, f.slice(0, n)])});
+      let goal = r.score; for (let k = seen.length - 1; k >= 0; k--) { seen[k].push(goal); if (brain) goal = LAMBDA * goal + (1 - LAMBDA) * P.dot(brain[seen[k][0]], seen[k][1], n); } sum += r.score; won += r.won;
+      for (const [ph, f, goal] of seen) { const {A, b} = past[ph]; for (let i = 0; i < n; i++) if (f[i]) { b[i] += f[i] * goal; for (let j = 0; j <= i; j++) A[i * n + j] += f[i] * f[j]; } }
     }
     curve.push([+(sum / games).toFixed(3), +(100 * won / games).toFixed(1)]); if (brain) tried.push({sum, brain});
     if (l < lessons) { const all = {A: new Float64Array(n * n), b: new Float64Array(n)}; for (const p of past) { p.A.forEach((v, i) => { all.A[i] += v; }); p.b.forEach((v, i) => { all.b[i] += v; }); }
@@ -34,12 +36,12 @@ function pair([family, hero], [lessons, games, counted]) {
   // the last exam: the mean of the later lessons' weights against the 3 best lessons, on games none has seen
   const late = tried.slice(-Math.ceil(lessons / 2)), mean = () => P.mean(late.map(t => t.brain));
   if (tried.length) for (const brain of [mean(), ...tried.sort((a, b) => b.sum - a.sum).slice(0, 3).map(t => t.brain)]) { let sum = 0; for (let g = 0; g < games; g++) { const r = P.game(hero, 5e6 + g, cfg, brain); sum += r.score + r.won; } if (!best || sum > best.sum) best = {sum, brain}; }
-  const out = {family, hero, games: counted, won: 0, boss: 0, endless: 0, kills: 0, met: {health: 0, blasts: 0, food: 0}, curve, brain: family === 'collision' && best ? best.brain.map(w => [...w].map(v => +v.toPrecision(4))) : undefined};   // Shuffler chooses with it on the test page
-  for (let g = 1; g <= counted; g++) { const r = P.game(hero, g, cfg, best ? best.brain : null, {depth: DEPTH}); out.won += r.won; out.boss += r.boss; out.endless += r.endless; out.kills += r.kills; if (r.met) for (const k in out.met) out.met[k] += r.met[k]; }
+  const out = {family, hero, games: counted, won: 0, boss: 0, endless: 0, kills: 0, score: 0, met: {health: 0, blasts: 0, food: 0}, curve, brain: (family === 'collision' || process.env.BRAINS) && best ? best.brain.map(w => [...w].map(v => +v.toPrecision(4))) : undefined};   // Shuffler chooses with it on the test page
+  for (let g = 1; g <= counted; g++) { const r = P.game(hero, g, cfg, best ? best.brain : null, {depth: DEPTH}); out.won += r.won; out.boss += r.boss; out.endless += r.endless; out.kills += r.kills; out.score += r.score; if (r.met) for (const k in out.met) out.met[k] += r.met[k]; }
   return out;
 }
 if (isMainThread) {
-  const args = [12, 200, 300].map((d, i) => +(process.argv[i + 2] || d)), only = process.argv[5], jobs = Object.keys(NUM.families).filter(f => f !== 'neutrals').flatMap(f => Object.keys(NUM.heroes).map(h => [f, h])).filter(j => !only || only.split(',').includes(j.join('/'))), out = [], hands = Math.min(2, jobs.length);
+  const args = [14, 250, 300].map((d, i) => +(process.argv[i + 2] || d)), only = process.argv[5], jobs = Object.keys(NUM.families).filter(f => f !== 'neutrals').flatMap(f => Object.keys(NUM.heroes).map(h => [f, h])).filter(j => !only || only.split(',').includes(j.join('/'))), out = [], hands = Math.min(2, jobs.length);
   for (let k = 0; k < hands; k++) { const w = new Worker(__filename, {workerData: args}); const next = () => jobs.length ? w.postMessage(jobs.shift()) : w.terminate(); w.on('message', r => { out.push(r); process.stderr.write(`${r.family}/${r.hero} ${r.won}/${r.games} ${JSON.stringify(r.curve)}\n`); next(); }); w.on('exit', () => { if (!jobs.length && !w.done) { w.done = 1; if (++pair.ended === hands) console.log(JSON.stringify(out)); } }); next(); }
 } else parentPort.on('message', job => parentPort.postMessage(pair(job, workerData)));
 pair.ended = 0;

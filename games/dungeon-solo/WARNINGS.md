@@ -27,6 +27,7 @@
 - A tile touches only up, down, left, right (corner 2, edge 3, middle 4); two touching tiles never both touch a third, so no rule may need a tile touching both the hero and the monster he attacks.
 - After changing a family or the lab engine, run `node tools/lab/build-test.js`: `test.html` is a copy of them.
 - The preview shows the hero's move and the time passing after it; never a new tile, a random pick (`E.chance`) or a Shuffler's swap.
+- Two result tables are compared only when the same player made both: after changing `player.js`, `worth.js` or `matrix.js`, play the old rules again (`git archive` of the old commit with the new player files).
 - New tiles are pure chance by the percentages he set: no balancing, nothing drawn before the tile comes.
 - The level is won only when the boss has come and no enemy is left; from then on no healing, armor, gold or damage tile comes (rest ground instead; for Reedstalkers a damage tile).
 - A number the owner orders goes into `tools/lab/numbers.json`: the page then takes it over his saved one and keeps his other saved numbers.

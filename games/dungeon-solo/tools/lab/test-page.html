@@ -279,7 +279,8 @@ function paint(cell, S, i, flip) {
     face(CATEGORY[t.kind] || 'rest'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
     const sup = E.SUPPLIES[t.kind];
     if (sup) c.append(pips(sup[0] === 'life' ? 'fist' : 'armor', E.supplied(t.kind), 'bottom gives'));
-    c.append(pips('fist', E.damageOf(t.kind), t.kind === 'poison' ? 'top' : 'udlr'[t.dir] === 'd' ? 'bottom above' : 'bottom'));   // at the top: it hits the hero; at the bottom: it hits monsters
+    c.append(pips('fist', E.damageOf(t.kind), !E.blastOf(t.kind) ? 'top' : 'udlr'[t.dir] === 'd' ? 'bottom above' : 'bottom'));   // at the top: it hits the hero; at the bottom: it hits monsters
+    if (t.kind === 'rest') c.append(pips('fist', E.supplied('rest'), 'bottom gives'));   // Frostborn
     if (t.kind === 'fire' && t.dir >= 0) c.querySelector('.pic').style.rotate = fireTurn(t.dir) + 'rad';
     if (t.kind === 'gold') c.append(pips('gold', E.amountOf('gold') + (t.g || 0), 'bottom'));
     if ((t.kind === 'fire' || t.kind === 'knife') && t.dir >= 0) c.append(el('div', {className: 'tri ' + 'udlr'[t.dir]}));   // fireball and knife: a triangle on the side they point to

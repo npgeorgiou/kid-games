@@ -337,8 +337,8 @@ function paintBlast(g, e, k, xy, cell, pic) {
     for (const h of e.hits) { const far = Math.hypot(xy(h.at)[0] - a, xy(h.at)[1] - b); flash(g, xy(h.at), (t - FLY * (far - start) / (whole - start)) / FLASH, cell, e.kind === 'fire' ? ['#e8792b', '#ffe0a0'] : ['#8d97a8', '#ffffff']); }
   } else for (const h of e.hits) {
     const to = xy(h.at), v = part(t / FLY);
-    if (v < 1) pic(e.kind, ...onArc(edge(h.from, to), to, glide(v), cell * .35), cell * .36, '#fff2d6');
-    flash(g, to, (t - FLY) / FLASH, cell, ['#e8792b', '#ffe0a0']);
+    if (v < 1) pic(e.kind, ...onArc(edge(h.from, to), to, glide(v), cell * .35), cell * .36, e.kind === 'poison' ? '#c58cff' : '#fff2d6');
+    flash(g, to, (t - FLY) / FLASH, cell, e.kind === 'poison' ? ['#7a3d9a', '#d9b3ff'] : ['#e8792b', '#ffe0a0']);
   }
 }
 

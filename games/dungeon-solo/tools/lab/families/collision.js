@@ -4,7 +4,6 @@
 // What a board is worth to the hero is what the smart player learned against this family (worth.js); without it a plain count, where badness decides between swaps that come out nearly the same.
 const ACROSS = [[0, 2, 1], [3, 5, 4], [6, 8, 7], [0, 6, 3], [1, 7, 4], [2, 8, 5]];   // two tiles across each other in a row or column, and the tile between them
 const GOOD = ['heal', 'food', 'armor', 'cloak', 'gold', 'shrine', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
-const CRUSH = 1;
 module.exports = h => {
   const {S, near, mon, T, ab, E} = h;
   const lines = () => ACROSS.filter(([a, b]) => mon(a) && mon(b) && ab(a) === 'cornerer' && ab(b) === 'cornerer');
@@ -28,10 +27,10 @@ module.exports = h => {
     },
     crusher: {
       name: 'Crusher', body: {life: 3},
-      text: 'Each time you step next to it: hits you for 1.',
+      text: 'Each time you step next to it: hits you for its fists.',
       note: 'Every step beside it costs you. Go around it or kill it.',
       interacts: [{with: 'shuffler', short: 'moved into his way', reason: 'makes Shuffler put it where the hero must step'}],
-      near: (c, k) => E.strike(c, k, CRUSH),
+      near: (c, k) => E.strike(c, k, E.strengthOf(k)),
     },
     shuffler: {
       name: 'Shuffler', body: {life: 1},
