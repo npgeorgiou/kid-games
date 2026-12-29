@@ -2,7 +2,7 @@
 
 - The grid holds tiles, never cards; write "tile" everywhere.
 - A step goes up, down, left or right only; the tile left behind is refilled at once; there are no trap tiles.
-- The hero never levels up; gold buys items after a run, won or lost.
+- The hero never levels up; gold is paid only for a battle won, and buys items at any time before a battle. Kills pay no gold.
 - Take only mechanics from Three Bases, never names or wording from it or from other games.
 - Health, strength and gold are shown without numerals.
 - A hero's passive item and active item do different kinds of things and help each other; a passive item may depend on a condition.
@@ -12,12 +12,13 @@
 - A refilled tile is a fresh random tile: no remains, no summons except the owner's units that put units on the board; the only changes are a standing monster that names the next refill and a unit that brings back a killed unit (family rules 13 and 16).
 - Every fight is a step onto a tile; a hero item is never "when the hero steps onto a tile".
 - There are no hearts: fists are what one hits with and what one loses; armor is lost before fists; of the monsters only the boss has armor (5, with 5 fists); a hero's bonus fists only hit.
-- A hero item changes one stat, or health, or gold; an active item is one tap on its button, may cost health and may need a tap on a tile.
-- Every hero starts with 5 fists and 5 armor (`START` in the engine; not changeable on the page). The hero's fists and armor and a monster's fists stop at 5 (Hoarder and Ghoul 10, Bastion 10 armor), the boss at 7; Legion's extra fists come on top; a unit grows only through the engine's grow.
+- An active is a tap on its button, then at most two taps on tiles. Every active he carries has its own uses: 1 at the start, 1 more from every 10 kills and every shrine.
+- An item that copies a tile works through the tile's own code (`blast`), so what changes the tile changes the item.
+- Every hero starts with 5 fists and 5 armor, but Bastion never has more than 3 fists and Devourers never have armor (`START` and `limitOf` in the engine). The hero's fists and armor and a monster's fists stop at 5 (Hoarder and Ghoul 10, Bastion 10 armor, 1 more with Stronger arm or Bigger armor), the boss at 7; Legion's extra fists come on top; a unit grows only through the engine's grow.
 - Nobody knows the next refilled tile; no ability previews it or lets the hero pick it; only a standing monster may name its kind (family rule 13).
-- A hit on a tile the hero did not step on is not struck back, pays gold on a kill and is refilled as normal; a monster keeps its damage until it dies.
+- A hit on a tile the hero did not step on is not struck back and is refilled as normal; a monster keeps its damage until it dies.
 - A monster family is 3 units that interact, and the boss on top; no ability counts the hero's active (one more use from every 10 counted kills and every shrine) as a repeating trigger.
-- Never rename the page's storage key (`KEY`) or drop a saved number: every new file reads the owner's numbers from there.
+- Never rename the page's storage keys (`KEY`, `TRIP`) or drop a saved number: every new file reads the owner's numbers from there.
 - "The next fight" bonuses are not wanted.
 - A free kill beats a monster that survives its first deadly hit; nothing else does.
 - The hero is drawn only on his tile, with his fists and armor; never a second copy in the sidebar.

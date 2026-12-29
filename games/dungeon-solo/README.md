@@ -4,16 +4,16 @@ One-player tile dungeon game (working name).
 
 ## How to play
 
-Open `test.html`. Pick a level (one enemy family) and a hero; tap a tile next to the hero to step or fight. With the mouse over a tile its words show and, if he can go there, the board as it would be. The hero's passive and ability are in the slots at the left. After 20 kills the boss comes; the level is won when no enemy is left. Each unit's fists and share and each tile's amount and share can be changed while playing; Export all gives them as text.
+Open `test.html`. On the map pick a hero, buy and carry items, and tap Battle: a journey is 10 battles, one enemy family each (rules: `design.md`, "The journey"). Free play (also `test.html#free`) opens any level with any hero, without items. In a battle tap a tile next to the hero to step or fight. With the mouse over a tile its words show and, if he can go there, the board as it would be. The hero's passive and ability are in the slots at the left. After 20 kills the boss comes; the level is won when no enemy is left. Each unit's fists and share and each tile's amount and share can be changed while playing; Export all gives them as text.
 
 ## Files
 
 | File | What |
 |---|---|
 | `test.html` | The game, one offline file. Never edited: built by `node tools/lab/build-test.js`; rebuild after any change in `tools/lab/` |
-| `tools/lab/engine.js` | The rules without pictures; heroes (all start 5 fists, 5 armor), tile odds and limits are in its NUMBERS section |
+| `tools/lab/engine.js` | The rules without pictures; heroes, items, tile odds and limits are in its NUMBERS section |
 | `tools/lab/families/<family>.js` | The family's units as code: text, fists, hooks, and `interacts` (with, reason) |
-| `tools/lab/test-page.html` | The page: drawing, taps, the number panels |
+| `tools/lab/test-page.html` | The page: the map and shop (JOURNEY section), drawing, taps, the number panels |
 | `tools/lab/numbers.json` | The owner's numbers (families, tiles) from his Export all; what the game starts with |
 | `tools/lab/icons.json`, `tips.json`, `effects.js`, `fx/`, `sounds/` | Tile and hero icons; tiles' words; what tiles do to monsters, drawn; effect strips (cut by `tools/particle-effects/strip.py`); sounds, all at -16 LUFS (`VOLUME` in the page sets how loud each plays) |
 | `tools/make-sounds.py` | Makes the sounds that are not recordings |
@@ -39,17 +39,17 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 
 ## Now
 
-10 heroes, 9 families and the neutrals, playable, with sounds. No items, shop or journey yet.
+10 heroes, 9 families and the neutrals, playable, with sounds; the journey, the shop and its 20 items, and every hero's two abilities as items.
 
 ## Open
 
-- How the game becomes a journey with items and heroes to win: the owner's rules and the open points are in `design.md`, "The journey".
+- The owner tries the journey: is the price right, and are the first battles winnable without items.
+- Which of the suggested items in `enemy-item-options.md` to build.
 - Heroes and families out of line in `tools/lab/families/matrix.json`: the owner decides what changes.
 
 ## Task list
 
 - The boss: a theme, and abilities that work with the board.
 - Fewer monsters on the board: the owner picks from `tiles.md` which tiles fill the rest.
-- The 10 items in `enemy-item-options.md`: build and test each.
 - The owner tries the game with the child.
 - The setting, the Greek name, the idea and the look; then research the period and fill the open rows of `design.md`.

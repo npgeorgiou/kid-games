@@ -98,17 +98,24 @@ Neutral units (owner); how they appear in levels is open.
 
 ## Items
 
-Each changes which tile is the good one to step on. (owner) None is built; amounts untested.
+The items in the game are the table ITEMS in `tools/lab/engine.js`; every hero's two abilities are items too.
 
-| Item | What it does | Tile it makes good |
+Suggested, not decided:
+
+| Item | Kind | What it does |
 |---|---|---|
-| Lone hunter | +1 fist against a monster touching no other monster | a monster standing alone |
-| Wall breaker | +1 fist against a monster touching 2 or more | the middle of a group |
-| Domino | when a monster dies, the monsters touching it lose 1 fist | a weak monster with neighbours |
-| Trophy | killing a monster that was helping another pays 2 gold | the helper |
-| Long fuse | the powder keg also hurts monsters touching the ones it hit | a keg next to a group |
-| Copper ring | each monster lightning hits pays 1 gold | lightning next to joined monsters |
-| Scrap collector | each kill by keg, fire or lightning gives 1 armor | a blast tile next to weak monsters |
-| Doctor's bag | a healing tile at full fists gives armor instead | a healing tile at full fists |
-| Spikes | while the hero has armor, a monster that survives his hit loses 1 more fist | a monster too strong for one hit |
-| Second breath | once per level, a deadly hit leaves 1 fist | the risky fight |
+| Last stand | passive | damage tiles keep coming after the boss has come |
+| Chain fuse | passive | kegs, lightning and dynamite also set off the damage tiles they hit |
+| Gloves | passive | your damage tiles and bursts never hurt you |
+| Antidote | passive | a poison tile gives 1 fist instead of taking 1 |
+| Bare chest | passive | you hit for 1 more while you have no armor |
+| Clean kill | passive | killing a monster that had exactly as many fists as you gives 1 armor |
+| Big game | passive | killing a monster with 5 or more fists gives one more use of your ability |
+| Breathing room | passive | 1 armor after a step that leaves no monster touching you |
+| Corner stone | passive | hits on you are 1 smaller while you stand in a corner |
+| Smith | passive | armor tiles give fists when your armor is full |
+| Harvest | active | tap a good tile: you use every tile of that kind on the board |
+| Hush | active | tap a monster: it loses its ability until it dies |
+| Cut down | active | every monster drops back to the fists it came with |
+| Frozen moment | active | step onto a touching tile without time passing |
+| Bribe | active | tap a touching monster: pay its fists in gold collected this battle, and it becomes rest ground |

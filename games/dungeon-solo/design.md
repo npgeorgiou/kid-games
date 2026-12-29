@@ -27,7 +27,7 @@ You stand on one tile of a 3x3 grid of tiles. Each step moves you onto the tile 
 | Competence | open |
 | Autonomy | Which neighbouring tile to step onto; which items to buy. (owner) |
 | Relatedness | open |
-| Mastery | A higher score, which is more gold collected. (owner) |
+| Mastery | Finishing the journeys of all heroes. |
 | What would kill the fun | open |
 | Prototype must answer | Whether four sides give enough choice. Whether a fight where both hit at once is understood by the child. (new) |
 
@@ -55,7 +55,7 @@ Here there are no trap tiles (owner).
 6. **Difficulty curve.** One new rule at a time: open.
 7. **Game elements.** Hero, tiles, boss, items, gold, sidebar. Their pictures: open.
 8. **Player feedback.** open
-9. **Failure, retry and recovery.** The run ends when the hero's fists reach 0; he keeps the gold he collected and may buy items before he tries again. (owner)
+9. **Failure, retry and recovery.** The run ends when the hero's fists reach 0; he gets no gold and plays the same battle again. (owner)
 10. **Session length and replayability.** open
 - **Quantities.** Health, strength and gold are shown without numerals, by the rules in `docs/design-rules.md`: open.
 - **Screens, buttons, cues, voice lines, sounds, period and place:** open.
@@ -63,26 +63,26 @@ Here there are no trap tiles (owner).
 ## 3. Completeness check
 
 1. First minute: open (needs the setting and tile kinds).
-2. Actions: step onto a neighbouring tile; buy items after a run. Part 2, core mechanics.
+2. Actions: step onto a neighbouring tile; buy and carry items. "The journey"; part 2, core mechanics.
 3. Rules for the result of each action: the mutual strike; the rest is open per tile kind.
 4. Objective: no enemy left after the boss has come. Part 2, objective.
 5. Interesting decisions: which neighbour to step onto; which items to buy. Depth: open.
 6. What goes wrong and recovery: fists reach 0; part 2, failure.
 7. Later levels: more dangerous refill. Part 2, level structure.
 8. Success, failure, cause and effect: open.
-9. Why another attempt: gold from the last run buys an item. "The journey".
+9. Why another attempt: the next battle, and gold for an item. "The journey".
 10. What to build: open until the rows above are filled.
 
 ## 4. The journey
 
-The owner's thinking, not final:
-- A hero goes through levels and collects gold. When he has finished, the player starts again with a new hero.
-- Items are bought only after a run, won or lost, with the gold collected.
-- Before playing or replaying a level the hero puts items on and takes them off freely, at most 4. Items may be passive or active.
-- Bought items stay and every later hero may use them.
-- A hero needs several tries, and the items they pay for, before he wins.
+(owner, on trial)
+- He picks a hero and starts a journey of 10 battles, free. A battle must be won to go to the next; a lost one is played again.
+- Only a won battle pays: the gold collected in it. Kills pay none.
+- Before any battle he buys items and puts them on or takes them off, at most 4 besides the hero's own two abilities.
+- Gold and bought items are shared by all heroes. He can go to another hero's journey at any point.
+- A finished journey puts that hero's two abilities in the shop. It can be started again.
 
-Open: how many levels a hero's journey has; what makes the next hero's journey as hard, now that he starts with items; whether a new hero costs gold; what items cost; whether kills pay gold too (now only gold tiles do).
+Set by Claude, open to change: the order of the battles is by the smart player's wins, easiest first, the neutrals in the middle; every item costs the same, 5 gold, changeable in the shop; Hexer turns off and Warden freezes the items too.
 
 ## Mechanic families
 
@@ -104,7 +104,7 @@ Hero rules (marks: owner, or new for review):
 9. A passive that stays on adds at most +2 to a stat; Legion's may add more. (new)
 10. A passive never takes away a monster's strike in a fight. An active may. (new)
 11. The refill is random and decided only when it happens: nothing in the game knows or shows the next tile, so no ability can see, pick or use it. (owner)
-12. A hit on a tile the hero did not step on is not struck back. A kill by it pays gold, and the killed tile is refilled as normal. (owner)
+12. A hit on a tile the hero did not step on is not struck back. The killed tile is refilled as normal. (owner)
 13. A monster keeps its damage until it dies. (owner)
 14. A step onto a tile that is not a neighbour is a normal step: the fight follows and the cell the hero left is refilled. (owner)
 
@@ -115,7 +115,6 @@ The heroes, their passives and abilities are the table HEROES in `tools/lab/engi
 
 ## Suggestions (new, not decided)
 
-- Every monster tile pays when killed (gold, healing or an item); a harder tile pays more.
 - A rule gives each tile its strength and health by what it pays and what its ability is worth, as Three Bases does for units (`docs/three-bases-source.md`, the stat budget).
 
 ## Open questions
@@ -124,5 +123,4 @@ The heroes, their passives and abilities are the table HEROES in `tools/lab/engi
 2. How the sidebar shows gold and items without numerals.
 3. The monsters: the design rules say conflict is abstract and not frightening, so how a monster looks and what "kill" looks like.
 4. Whether a parent override applies (the rules require one for level unlocks).
-5. What items cost.
-6. The idea, the fantasy and the look of the game.
+5. The idea, the fantasy and the look of the game.
