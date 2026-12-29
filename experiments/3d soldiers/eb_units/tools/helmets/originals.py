@@ -10,7 +10,8 @@ if not os.path.exists(WORK+'/models_unit'):
                 if i.is_dir():continue
                 p=WORK+'/'+(i.filename if z.startswith('helmet') else 'models_unit/'+os.path.basename(i.filename));os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'wb').write(q.read(i))
 for f in os.listdir(HERE+'/data'):
-    if not os.path.exists(WORK+'/'+f):shutil.copy(HERE+'/data/'+f,WORK+'/'+f)
+    if f!='lines.json' and not (os.path.exists(WORK+'/'+f) and open(WORK+'/'+f,'rb').read()==open(HERE+'/data/'+f,'rb').read()):shutil.copy(HERE+'/data/'+f,WORK+'/'+f)      # what changed in data/ counts at once
+if not os.path.exists(WORK+'/lines.json'):shutil.copy(HERE+'/data/lines.json',WORK+'/lines.json')
 os.environ['ACC_MODELS']=WORK+'/models_unit';sys.path[:0]=[HERE,A];os.chdir(WORK)
 import numpy as np,cv2
 from PIL import Image

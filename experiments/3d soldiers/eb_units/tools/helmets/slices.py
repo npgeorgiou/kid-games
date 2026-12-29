@@ -1,25 +1,14 @@
-"""The original helmets cut into slices, to see what the half sphere has to follow."""
+"""The original helmets cut into upright slices, and where the eyes, mouth and chin are on the head under them."""
 from common import *
-FIVE=[2,20,31,39,96]                                                             # the ones he judged first; check.py tests these
-BACKDOWN,NAPE=(1.5,.03),1.468                                                   # his head is longer than the mod's: behind the ears an edge goes 1.5 times as far below the eyes and 3 cm more, down to his nape at most
-def deeper(P,k=None):
-    P=P.copy();t=np.clip((.06-P[:,1])/.15,0,1);d=np.clip(EYE-P[:,2],0,None);most=d[P[:,1]<0].max() if (P[:,1]<0).any() else 0
-    if k is None:q=np.clip((EYE-NAPE-BACKDOWN[1])/max(most,1e-6),1.,BACKDOWN[0]);k=deeper.k=(q,float(np.clip(EYE-NAPE-most*q,0,BACKDOWN[1])))
-    P[:,2]-=((k[0]-1)*d+k[1]*np.clip(d/.03,0,1))*t;return P
 import recognise as recog
 _G={}
 FACE_MARKS=1.657,1.465,.228,1.599                                                # eyes, chin, mouth, nose tip of the mod's face: it is one and the same face on every head
 def landmarks(n,shift=0.):
-    """the mod's face on this head: always the same one, moved up or down as its nose says"""
-    b,c,m,z=FACE_MARKS;q=recog_(n)['nose'];d=0. if q is None else float(np.clip(q[2]-z,-.045,.045));d=0. if q is not None and q[1]>.3 else d;return b+d-shift/UPPER,c+d,(m if q is None or not .22<q[1]<.29 else q[1]-.024)
+    """the mod's face on this head: eyes, chin and mouth. It is one and the same face, moved up or down as its nose says; the eyes' true height is read off the original by eye (cm, "eyes" in lines_by_hand.json)"""
+    b,c,m,z=FACE_MARKS;q=recog_(n)['nose'];d=0. if q is None else float(np.clip(q[2]-z,-.045,.045));d=0. if q is not None and q[1]>.3 else d;o=(recog.by_hand('eyes',n) or 0)/100;return b+d+o-shift/UPPER,c+d+(o if abs(o)>.022 else 0),(m if q is None or not .22<q[1]<.29 else q[1]-.024)
 def recog_(n):
-    if n>=1000 and n not in _G:_G[n]=dict(recog.pieces_of(recog.PLAIN),out=recog.pieces_of(recog.PLAIN)['out'][:1]+[x for x in recog.pieces_of(n-1000,True)['out'] if x[2]])      # n+1000: the helmet under the animal hide of n
     if n not in _G:_G[n]=recog.pieces_of(n)
     return _G[n]
-def source(n,shift=0.):
-    R=recog_(n);k=landmarks(n,shift);B=[(p,f) for p,f,q in R['out'] if q==0];P=[];F=[];o=0
-    for p,f in B:P.append(p);F.append(f+o);o+=len(p)
-    return deeper(base(np.vstack(P),k)),np.vstack(F),[(base(p,k),f,q) for p,f,q in R['out'] if q]
 def no_return(X):
     """what turns up again under the edge is not seen"""
     i=int(X[:,1].argmin());return X[:i+1] if i>2 and X[-1,1]>X[i,1]+.008 and X[i:,0].max()<X[:i+1,0].max()+.003 else X

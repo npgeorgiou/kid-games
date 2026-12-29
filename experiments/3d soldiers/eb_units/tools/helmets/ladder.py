@@ -56,7 +56,7 @@ def solid(Q,P):
 def crest(P,F,k,thick=1.):
     """a crest, plume or feather again, from squares: a ladder in its own plane, as thick at every rung as the original"""
     c=P.mean(0);X=P-c;ext=np.ptp(P,0)
-    if abs(c[0])<.01:ax=np.eye(3)[[1,2,0]] if ext[0]<=1.15*ext[1] else np.eye(3)[[0,2,1]]                 # lengthwise or crosswise
+    if abs(c[0])<.01:ax=np.eye(3)[[1,2,0]] if ext[0]<=1.15*ext[1] else np.linalg.svd(X,full_matrices=False)[2]                 # lengthwise or crosswise
     else:ax=np.linalg.svd(X,full_matrices=False)[2]
     U=X@ax[:2].T;h=X@ax[2]
     e=np.sort(ext)
@@ -87,56 +87,6 @@ def crest(P,F,k,thick=1.):
     V=np.array(V);n=6 if round_ else 4;loop=[0,1,3,5,4,2] if round_ else [0,1,3,2];caps=[(0,1,3,2),(2,3,5,4)] if round_ else [(0,1,3,2)]
     Q=list(caps)+[(n*t+x,n*t+n+x,n*t+n+y,n*t+y) for t in range(k) for x,y in zip(loop,loop[1:]+loop[:1])]+[tuple(n*k+v for v in q[::-1]) for q in caps]
     return V,solid(Q,V-c)
-def tube(P,F,zt,n,k,share):
-    """what stands above zt as rings that follow its own bend: heat spreads from its tip down, and every ring is a line of equal heat.
-    share: where the columns stand on half a ring, 0 front .. 1 back. Returns rings (k,n,3) from zt up, right half, and the tip"""
-    low=P[:,2]<=zt;E=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);G=ss.coo_matrix((np.linalg.norm(P[E[:,0]]-P[E[:,1]],axis=1),(E[:,0],E[:,1])),shape=(len(P),)*2).tocsr()
-    d=dijkstra(G,False,np.where(low)[0],min_only=True);d[~np.isfinite(d)]=-1;d[abs(P[:,0])>.012]=-1;tip=d.argmax();W=ss.lil_matrix((len(P),)*2)
-    r=[];c=[];w=[]
-    for a in range(3):
-        i,j,o=F[:,a],F[:,(a+1)%3],F[:,(a+2)%3];x,y=P[i]-P[o],P[j]-P[o];ct=np.clip((x*y).sum(1)/(np.linalg.norm(np.cross(x,y),axis=1)+1e-12),.02,20);r+=[i,j];c+=[j,i];w+=[ct,ct]
-    W=ss.coo_matrix((np.concatenate(w),(np.concatenate(r),np.concatenate(c))),shape=(len(P),)*2).tocsr();L=ss.diags(np.asarray(W.sum(1)).ravel()+1e-9)-W
-    fix=low.copy();fix[np.linalg.norm(P-P[tip],axis=1)<.006]=True;fix[tip]=True;u=np.where(low,0.,1.);fr=~fix
-    from scipy.sparse.linalg import spsolve
-    u[fr]=spsolve(L[fr][:,fr].tocsc(),-L[fr][:,fix]@u[fix])
-    def ring(v):
-        pt={};nb={}
-        for f in F[(u[F].min(1)<v)&(u[F].max(1)>=v)]:
-            q=[]
-            for a in range(3):
-                i,j=sorted((int(f[a]),int(f[(a+1)%3])))
-                if (u[i]<v)!=(u[j]<v):t=(v-u[i])/(u[j]-u[i]);pt[i,j]=P[i]+(P[j]-P[i])*t;q.append((i,j))
-            if len(q)==2:nb.setdefault(q[0],[]).append(q[1]);nb.setdefault(q[1],[]).append(q[0])
-        best=[];todo=set(pt)
-        while todo:
-            s=next(iter(todo));Lp=[s];p=None;c=s
-            while True:
-                x=[y for y in nb.get(c,[]) if y!=p]
-                if not x or x[0]==s:break
-                p,c=c,x[0];Lp.append(c)
-                if len(Lp)>9999:break
-            todo-=set(Lp)
-            if len(Lp)>len(best):best=Lp
-        return np.array([pt[q] for q in best])
-    def half(R,f0):
-        X=np.vstack([R,R[:1]]);k=np.where((X[:-1,0]>0)!=(X[1:,0]>0))[0]
-        if len(k)<2:return None
-        z=[X[i]+(X[i+1]-X[i])*(X[i,0]/(X[i,0]-X[i+1,0])) for i in k];i0=int(np.argmin([np.linalg.norm(q-f0) for q in z]));q0=z[i0];i1=int(np.argmax([np.linalg.norm(q-q0) for q in z]));q1=z[i1];a,b=k[i0],k[i1];m=len(R)
-        w1=[R[(a+1+t)%m] for t in range((b-a)%m)];w2=[R[(a-t)%m] for t in range((a-b)%m)];w=max((w1,w2),key=lambda s:np.mean(np.array(s)[:,0]) if len(s) else -9);Y=np.vstack([q0,w,q1]);Y[:,0]=np.maximum(Y[:,0],0)
-        l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Y,axis=0),axis=1))];return np.c_[[np.interp(share*l[-1],l,Y[:,a]) for a in range(3)]].T
-    lv=[];v=1e-4;H=[];f0=P[P[:,2]>zt-.004];f0=f0[(abs(f0[:,0])<.02)];f0=f0[f0[:,2]<zt+.01];f0=f0[f0[:,1].argmax()] if len(f0) else np.array([0,1,zt])
-    for v in 1-np.geomspace(.999,.004,70):
-        h=half(ring(v),f0)
-        if h is not None:H.append(h);f0=h[0]
-    H=np.array(H);c=H.mean(1);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))];g=np.linspace(0,l[-1],36);H=np.array([[np.interp(g,l,H[:,i,a]) for a in range(3)] for i in range(n)]).transpose(2,0,1)
-    H=np.concatenate([H,np.broadcast_to(P[tip],(1,n,3))]);m=len(H);E=np.full((m,m),np.inf)                     # the last ring is the tip
-    for i in range(m):
-        for j in range(i+1,m):t=((np.arange(i,j+1)-i)/(j-i))[:,None,None];E[i,j]=((H[i:j+1]-H[i]-(H[j]-H[i])*t)**2).sum()+1e-6*(j-i)**2
-    V=np.full(m,np.inf);V[0]=0;bk=[]
-    for _ in range(k+1):T=V[:,None]+E;bk.append(T.argmin(0));V=T.min(0)
-    s=[m-1]
-    for b in bk[::-1]:s.append(b[s[-1]])
-    return H[s[::-1][1:-1]],P[tip]
 def curls(P,F,above):
     """the height from which a helmet has to be followed along its own bend: a neck, well narrower than the head, whose top hangs over; or None"""
     N=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);A=np.linalg.norm(N,axis=1)/2;c=P[F].mean(1);o=c-[0,P[:,1].mean(),above];sg=np.sign((N*o).sum());nz=sg*N[:,2]/(2*A+1e-12);k=(nz<-.25)&(c[:,2]>above+.06)

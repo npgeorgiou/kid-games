@@ -1,126 +1,102 @@
-"""Does every helmet look like the original? python3 check.py [numbers, counted from 1] [-v]      (default: all)
-python3 check.py --prove     spoils good helmets on purpose (a dent, waves, a bent cheek ...) and says whether each test notices
-Every test compares with the original itself, moved onto his head by the one even move the builder uses (mould.py, Fit): that move is the only thing allowed to differ, besides the cartoon look (wider brims, thicker crests, bigger knobs)."""
-from build import *
-from scipy.ndimage import gaussian_filter1d
-VIEWS=[(a,e) for e in(5,) for a in range(0,181,30)]+[(0,50),(45,50),(90,50),(135,50),(180,50),(0,89)]
-def look(P,F,az,el,box=.75,px=300,c=(0,.05,1.72)):
-    """outline seen from a direction, as a filled picture"""
-    a,e=D(az),D(el);d=np.array([np.sin(a)*np.cos(e),np.cos(a)*np.cos(e),np.sin(e)]);r=np.array([np.cos(a),-np.sin(a),0]);u=np.cross(r,d);u=u if u[2]>=0 else -u;Q=P-np.array(c);U=np.stack([(Q@r/box+.5)*px,(.5-Q@u/box)*px],1).round().astype(np.int32);m=np.zeros((px,px),np.uint8)
-    for f in F:cv2.fillPoly(m,[U[f]],1)
-    return m>0
-def same(a,b):return (a&b).sum()/max((a|b).sum(),1)
-def moved(n,d):
-    """the original on his head: the builder's own move, nothing else"""
-    f=Fit(n);v=d['fit'];f.sx,f.wf,f.df,f.db,f.up,f.zg,f.zf=[float(x) for x in v];return f
-def above(P,F,z):
-    """what of a mesh lies above the height z, cut exactly there"""
-    p=[tuple(x) for x in P];out=[]
-    for t in F:
-        q=[P[i] for i in t];r=[]
-        for i in range(3):
-            a,b=q[i],q[(i+1)%3]
-            if a[2]>=z:r.append(a)
-            if (a[2]>=z)!=(b[2]>=z):r.append(a+(b-a)*(z-a[2])/(b[2]-a[2]))
-        if len(r)>2:
-            k=len(p);p+=[tuple(x) for x in r];out+=[(k,k+i,k+i+1) for i in range(1,len(r)-1)]
-    return np.array(p),np.array(out)
-def edge_of(N):return N.at(np.arange(61),N.edge)
-def profile(P,F,like):
-    """the same 61 directions as the original's profiles"""
-    class A:pass
-    a=A();a.P0,a.F0,a.n,a.R=P,F,like.fit.n,dict(ridge=False);return Net(type('Same',(),dict(P0=P,F0=F,n=like.fit.n,R=dict(ridge=False),__call__=lambda s,p:p))(),like.zc,like.oy,False)
-def tests(n,d):
-    """[(what, wanted, found, good)]"""
-    P,F,role,pc=d['P'],d['F'],d['role'],d['pc'];fit=moved(n,d);T=[];say=lambda w,want,got,ok:T.append((w,want,got,bool(ok)));P0,F0=fit(fit.P0),fit.F0;skin=recog.by_hand('skin',n);cloth=bool(recog.by_hand('cloth',n))
-    B=F[(role==0)|cloth&(role==3)&(pc==8)];zc=curls(P0,F0,BROW)[0];z=FRZ+.02;ridge=fit.R['ridge'];Pr,Fr,Br=P0,F0,B
-    if ridge:                                                                        # a comb on the bowl counts with the bowl
-        for p,f,q in fit.raw:
-            if q==4:Fr=np.vstack([Fr,f+len(Pr)]);Pr=np.vstack([Pr,fit(p)])
-        Br=np.vstack([B,F[role==4]])
-    p0,f0=above(Pr,Fr,z);p1,f1=above(P,Br,z)
-    if zc:
-        dn=lambda p,f:(lambda q:(q[0]*[1,1,-1],q[1]))(above(p*[1,1,-1],f,-zc+.01));(p0,f0),(p1,f1)=dn(p0,f0),dn(p1,f1)                                      # a curled tip is bent further on purpose
-    s=[same(look(p0,f0,*v),look(p1,f1,*v)) for v in VIEWS if v[1]<10 or not zc];i=int(np.argmin(s));say('CUP: same outline as the original from 13 sides, worst side','>= 0.93',f'{s[i]:.2f} seen from {VIEWS[i]}',s[i]>=.93)
-    if not skin and not zc:
-        q=[same(look(Pr,Fr,*v),look(P,Br,*v)) for v in((90,5),(130,5),(180,5),(90,-25),(0,89))];i=int(np.argmin(q));say('WHOLE: outline with brim, guard and edge (brims are wider on purpose), worst side','>= 0.86',f'{q[i]:.2f} view {i+1}',q[i]>=.86)
-    N0=Net(fit,zc);X0=N0.X;OT=cKDTree(dense(P0,F0,24).reshape(-1,3));e0=edge_of(N0);J=N0.jump;far=wave=high=zig=low=0
-    for h in(1,-1):                                                                  # his right side, then his left
-        N1=profile(P*[h,1,1],B[:,::h],N0);X1=N1.X;ok=(abs(X0[...,0])>.034*ridge-1e-3)&(N0.ph[None]>=np.maximum(N0.edge,N1.edge)[:,None]+D(1))&(X0[...,2]>z)&(np.maximum(X0[...,2],X1[...,2] if zc else -9)<(zc or 9)-.02);far=max(far,np.percentile(OT.query(X1[ok])[0],99.5),np.percentile(cKDTree(dense(P*[h,1,1],B[:,::h],20).reshape(-1,3)).query(X0[ok])[0],99.5))
-        for q in range(20,len(N0.ph)-22,6):
-            k=ok[:,q]
-            if k.sum()>30:dr=np.hypot(X1[k,q,0],X1[k,q,1]-CY)-np.hypot(X0[k,q,0],X0[k,q,1]-CY);dr=dr-gaussian_filter1d(dr,8,mode='reflect');wave=max(wave,np.ptp(np.percentile(dr,(3,97))))
-        for q in(.15,.4,.65):                                                        # rings between the edge and just above his brow
-            v=[]
-            for N in(N0,N1):
-                t=np.array([np.interp(-(FRZ+.03),-N.X[i][:,2],N.ph) for i in range(61)]);p=N.at(np.arange(61),N.edge+(t-N.edge)*q);rr=np.hypot(p[:,0],p[:,1]-CY);rr=abs(rr-gaussian_filter1d(rr,2.5,mode='reflect'));rr[max((J or -9)-7,0):max((J or -9)+8,0)]=0;v.append(np.percentile(rr,95))
-            low=max(low,v[1]-v[0])
-        e1=edge_of(N1);dz=e1[:,2]-e0[:,2];k=np.ones(61,bool)
-        if J:k[max(J-3,0):J+3]=False
-        lip=np.hypot(e1[:,0],e1[:,1]-CY)>np.hypot(e0[:,0],e0[:,1]-CY)+.0015;high=max(high,np.percentile(np.where(lip&(dz<0),np.maximum(abs(dz)-.022,0),abs(dz))[k],90))
-        w=np.pad(dz,4,mode='reflect');w=abs(dz-(w[:-8]+w[8:])/2)
-        if J:k[max(J-7,0):J+8]=False
-        zig=max(zig,np.percentile(w[k],95))
-    say('CUP: farthest from the original surface, mm','<= 12',round(far*1000,1),far<=.012);say('CUP: bumps and waves the original has not, mm','<= 7',round(wave*1000,1),wave<=.007)
-    say('EDGE: waves between the edge and his brow the original has not, mm','<= 6',round(low*1000,1),low<=.006)
-    # a wider brim or guard also ends lower on purpose: up to 22 mm
-    say('EDGE: height off the original\'s lower edge, mm (9 of 10 directions)','<= 10',round(high*1000,1),high<=.010);say('EDGE: zigzags the original has not, mm','<= 8',round(zig*1000,1),zig<=.008)
-    fe=np.median(e1[5:12,2] if e1[0,2]<e1[7,2]-.02 else e1[1:5,2]) if not skin else FRZ;lo,hi=(-.013,.026) if lip[1:5].any() or np.hypot(*(e0[2,:2]-[0,CY]))>.185 else (0,.016);say('EDGE: front just above the top of his eyes, mm (a brim that stands out may reach lower or higher)',f'{lo*1000:.0f}..{hi*1000:.0f}',round((fe-EYETOP)*1000,1),lo<=fe-EYETOP<=hi)
-    be=min(P[F[:len(F)]][role==0].reshape(-1,3)[:,2].min(),e1[45:,2].min());say('EDGE: lowest behind, mm below his eyes','>= 45',round((EYE-e1[45:,2].min())*1000),EYE-e1[45:,2].min()>=.045 or skin)
-    if (role==1).any() and any(q==1 for *_,q in fit.raw):
-        ck=cheek_sheet(n,fit,[(fit.face(p),f,q) for p,f,q in fit.raw if q==1]);C=F[(role==1)|cloth&(role==3)&(pc==8)&False];C=C[P[C][:,:,0].mean(1)>0];top=min(P[np.unique(C)][:,2].max(),ck[0][:,2].max())-.02;cut=lambda p,f:(lambda q:(q[0],q[1][q[0][q[1]][:,:,2].max(1)<top]))(split(p,f,.012));a,b=cut(*ck),cut(P,C);s=same(look(*a,75,5),look(*b,75,5));say('CHEEK: same outline as the original','>= 0.88',round(s,2),s>=.88)
-        if WRAPPED[0]:ck=(np.vstack([P[C].reshape(-1,3)]),np.arange(3*len(C)).reshape(-1,3))
-        def flat(p,f):
-            x=dense(p,f,8).reshape(-1,3) if len(f)<400 else p[np.unique(f)];x=x-x.mean(0);h=x@np.linalg.svd(x,full_matrices=False)[2][2];return np.ptp(np.percentile(h,(3,97)))*1000
-        fa,fb=flat(*a),flat(*b);say('CHEEK: how much it is bent, mm (the original first)','not over 5 more',f'{fa:.0f} -> {fb:.0f}',fb<=fa+5)
-        ey=np.array([hit(P,C,q+[0,.25,0],np.array([[0,-1.,0]]))[0] for q in EYES[1]]);say('CHEEK: does not cover his eyes',0,int(np.isfinite(ey).sum()),not np.isfinite(ey).any())
-    O=[(fit(p),f,q) for p,f,q in fit.raw if q in(3,4)];O=[(p,f,q) for p,f,q in O if np.ptp(p[np.unique(f)],0).max()>=.03]
-    K=F[(role==4)|(role==3)&~(cloth&(pc==8))]
-    if O and not recog.by_hand('mask',n) and not recog.by_hand('eye holes',n):
-        o=np.cumsum([0]+[len(p) for p,_,_ in O]);Pa=np.vstack([p for p,_,_ in O]);Fa=np.vstack([f+k for (_,f,_),k in zip(O,o)]);big=(180,5) if np.ptp(Pa[Fa].reshape(-1,3)[:,0])>np.ptp(Pa[Fa].reshape(-1,3)[:,1]) else (90,5);v=[(90,5),(0,5)]
-        A=[look(Pa,Fa,*x,box=1.1,c=(0,.0,1.85)) for x in v];Q=[look(P,K,*x,box=1.1,c=(0,.0,1.85)) for x in v] if len(K) else [A[0]&False]*2;bw=[look(P,B,*x,box=1.1,c=(0,.0,1.85)) for x in v];gr=np.ones((7,7),np.uint8)
-        i=int(np.argmax([(a&~b).sum() for a,b in zip(A,bw)]));a,b,c=A[i]&~bw[i],Q[i]&~bw[i],bw[i];near=lambda x:cv2.dilate(x.astype(np.uint8),gr)>0;miss=(a&~near(b)).sum()/max(a.sum(),1);extra=(b&~near(a)).sum()/max(b.sum(),1);say('TOP: part of the decorations that is missing','<= 0.03',round(miss,3),miss<=.03);say('TOP: part of ours that the original has not (knobs are bigger on purpose)','<= 0.10',round(extra,3),extra<=(.10 if a.sum()>900 else .6))
-        tr=cKDTree(dense(P,B,20).reshape(-1,3));t0=cKDTree(dense(P0,F0,20).reshape(-1,3));g0=t0.query(dense(Pa,Fa,6).reshape(-1,3))[0].min();g1=tr.query(dense(P,K,6).reshape(-1,3))[0].min() if len(K) else 9;say('TOP: touches the helmet, gap mm','<= 4 or the original\'s',round(g1*1000,1),g1<=max(.004,g0+.004))
-    elif not O and not recog.by_hand('mask',n):say('TOP: nothing on top that the original has not',0,int(len(K)),not len(K) or 'tail' in fit.R['note'])
-    o=np.array([0,CY,1.665]);S=SKALL[SKALL[:,2]>EYE-.02] if not (role==1).any() else SKALL;v=S-o;r=np.linalg.norm(v,axis=1);h=hit(P,F[role<2],o,v/r[:,None]);i=np.nanmax(r-h) if np.isfinite(h).any() else 0;say('HEAD: comes through the helmet, mm','<= 1',round(max(i,0)*1000,1),i<=.001)
-    h=F[(role==0)|cloth&(role==3)&(pc==8)|(role==1)];e=np.sort(np.vstack([h[:,[0,1]],h[:,[1,2]],h[:,[2,0]]]),1);u,k=np.unique(e,axis=0,return_counts=True);say('MESH: in one piece, no edge with three sheets','1 piece, 0',f'{sound(P,h)[0]} piece, {int((k>2).sum())}',sound(P,h)[0]==1 and (k>2).sum()<=(6 if (role==1).any() else 0))
-    t=P[B];nr=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);A=np.linalg.norm(nr,axis=1);k=A>4e-6;c=t.mean(1);out=np.c_[c[:,:2]-[0,CY],np.maximum(c[:,2]-BROW,0)];flip=int((((nr*out).sum(1)<-.3*A*np.linalg.norm(out,axis=1))&k&(c[:,2]<(zc or 9)-.05)).sum());say('MESH: faces turned inwards',0,flip,flip==0)
+"""Tests of the finished helmets against the raw originals: python3 check.py [numbers from 1] [-v]     --prove: spoils good helmets on purpose; every test must notice its own kind of damage.
+Nothing here uses the builder's rings or fits. Both helmets are measured on their own heads, in shares of that head (half width at the brow; eyes and crown as zero marks), and compared.
+FRONT, SIDE, BACK, TOP: width, height, length and outline.  RIM: even, tilted down behind, covers the neck.  PEAK, GUARD: how far out and how steep.  EYES, EARS, MOUTH: free where the original leaves them free.  MASK: straight from the side.
+CREST: outline, metal holder.  HEAD: nothing of his head comes through.  JOINED: nothing hovers.  SIMPLE: few faces, flat rings."""
+from slices import *
+import recognise as recog
+from crests import hit
+HALF,MOD_HALF=.134,.129                                                          # half widths of both heads at the brow
+MODFRONT,MODBACK=.207,-.118
+HISFRONT,HISBACK=BP[abs(BP[:,2]-BROW)<.004][:,1].max(),BP[abs(BP[:,2]-BROW)<.004][:,1].min()
+LIPS=1.520
+EARBOX=(.030,.080),(EYE-.055,EYE-.005)
+hand=recog.by_hand
+def skin_at(z):return SKA[abs(SKA[:,2]-EYE-z*HALF)<.006]
+class Pair:
+    """the original and ours, both in head shares: x across, y from the middle of the head forwards, z above the eyes"""
+    def __init__(s,n,N=None):
+        s.n=n;d=np.load(f'c{n}.npz') if N is None else N;s.P,s.F,s.role,s.pc,s.diag=[d[k] for k in('P','F','role','pc','diag')]
+        R=recog.pieces_of(n);e=landmarks(n)[0];s.old=[((p-[0,(MODFRONT+MODBACK)/2,e])/MOD_HALF,f,q) for p,f,q in R['out']];s.new=[((s.P-[0,(HISFRONT+HISBACK)/2,EYE])/HALF,s.F[s.pc==k],int(s.role[s.pc==k][0])) for k in np.unique(s.pc)];s.long=(HISFRONT-HISBACK)/HALF/((MODFRONT-MODBACK)/MOD_HALF)
+    def cloud(s,which,roles,k=14):
+        L=[dense(p,f,k).reshape(-1,3) for p,f,q in (s.old if which=='old' else s.new) if q in roles and len(f)];S=np.vstack(L) if L else np.zeros((0,3))
+        if which=='old':S=S*[1,s.long,1]
+        return S
+def shape(S,a,b,lo,k=.02):
+    """the filled outline in two of the directions, above lo"""
+    S=S[S[:,2]>lo];m=np.zeros((260,260),np.uint8);x=((S[:,[a,b]]+2.6)/k).astype(int).clip(0,259);m[x[:,1],x[:,0]]=1;m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8));cs=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0];cv2.drawContours(m,cs,-1,1,-1);return m>0
+def alike(a,b):
+    """how much two outlines share when one may be slid a little"""
+    best=0
+    for dx in range(-4,5,2):
+        for dy in range(-4,5,2):c=np.roll(np.roll(b,dx,1),dy,0);best=max(best,(a&c).sum()/max((a|c).sum(),1))
+    return best
+def edge_of(P,F,th):
+    X=slice_(P,F,th,(HISFRONT+HISBACK)/2);return X[-1]
+def our_edge(P,B,ang):
+    """our lower edge all round: in each direction the lowest spot, and how far out its lip is"""
+    S=dense(P,B,16).reshape(-1,3);v=S[:,:2]-[0,(HISFRONT+HISBACK)/2];a=np.arctan2(abs(v[:,0]),v[:,1]);r=np.hypot(*v.T);E=[]
+    for t in ang:
+        m=abs(a-t)<.035;z=S[m][:,2];k=z<z.min()+.010;E.append((r[m][k].max(),z.min()))
+    return np.array(E)
+def tests(n,N=None):
+    """[(name, passed, what was measured)]"""
+    p=Pair(n,N);T=[];ok=lambda name,good,say='':T.append((name,bool(good),say))
+    hide=bool(hand('skin',n));cup=(0,);S0,S1=p.cloud('old',cup),p.cloud('new',cup);A0,A1=p.cloud('old',(0,4)),p.cloud('new',(0,4));P,F,role=p.P,p.F,p.role;B=F[role==0];lo=.35
+    n4=[1 for _,_,q in p.old if q==4]
+    if not hide:
+        w=lambda S:np.array([np.percentile(abs(S[abs(S[:,2]-z)<.06][:,0]),99) if (abs(S[:,2]-z)<.06).sum()>8 else np.nan for z in(.4,.55,.75)]);head=np.array([abs(skin_at(z)[:,0]).max(initial=0)+.016 for z in(.4,.55,.75)])/HALF;d=np.where(w(S1)<head,np.minimum(w(S1)/w(S0),1.05),w(S1)/w(S0));ok('FRONT width',np.nanmax(d)<1.14 and np.nanmin(d)>.86,d.round(2))
+        h=S1[:,2].max()/max(S0[:,2].max(),1e-3) if not n4 else np.percentile(A1[:,2],99.9)/np.percentile(A0[:,2],99.9);ok('FRONT height',.90<h<1.17,round(h,2))
+        s=alike(shape(S0,0,2,lo),shape(S1,0,2,lo));ok('FRONT outline',s>.80 or n4 and s>.70,round(s,2))
+        l=lambda S:np.ptp(S[(S[:,2]>.3)&(S[:,2]<.8)][:,1]);d=l(S1)/l(S0);ok('SIDE length',.86<d<1.12,round(d,2))
+        s=alike(shape(A0,1,2,lo),shape(A1,1,2,lo));ok('SIDE outline',s>.765,round(s,2));top=alike(shape(S0,0,1,-9),shape(S1,0,1,-9));ok('TOP outline',top>.75,round(top,2))
+    # the rim
+    ang=np.radians(np.arange(0,181,6))
+    if not hide:
+        E=our_edge(P,B,ang);Zb=E[ang>np.radians(150)][:,1];ok('BACK covers the neck',Zb.max()<1.565 and Zb.min()>1.44,Zb.min().round(3));z=E[:,1];j=np.abs(np.diff(z,2));step=(np.abs(np.diff(z))>.035).sum();k=int(np.abs(np.diff(z)).argmax());far=np.abs(np.arange(len(j))-k+.5)>3;calm=j[far] if step else j;ok('RIM even',(j>.022).sum()<=4 and step<=2 and (calm>.014).sum()<=3,(int((j>.022).sum()),int(step),int((calm>.014).sum())))
+        f=E[ang<.5];ok('RIM straight over the eyes',np.ptp(f[:,1])<.045 or hand('eye holes',n),np.ptp(f[:,1]).round(3))
+        O=[(q_,f) for q_,f,q in p.old if q==0];Po=np.vstack([(q_*MOD_HALF) for q_,f in O]);o=np.cumsum([0]+[len(q_) for q_,_ in O]);Fo=np.vstack([f+a for (_,f),a in zip(O,o)]);eo=np.array([slice_(Po,Fo,t,0.)[-1] for t in ang])/MOD_HALF;en=np.c_[E[:,0],E[:,1]-EYE]/HALF
+        ro=np.hypot(eo[:,0]*np.sin(ang),eo[:,0]*np.cos(ang)*p.long);d=en[:,0]/ro;d=d[(ang<1.2)|(ang>2.2)];q=np.percentile(d,(12,88));ok('TOP rim',q[1]<1.32 and d.min()>.80,(d.min().round(2),q[1].round(2)))
+        back=eo[ang>2.6][:,0].mean()*p.long,en[ang>2.6][:,0].mean();ok('GUARD sticks out',back[1]>.80*back[0],np.round(back,2));front=eo[ang<.25][:,0].mean()*p.long,en[ang<.25][:,0].mean();ok('PEAK sticks out',.82*front[0]<front[1]<1.22*front[0] or hand('mask',n) or hand('pushed up',n),np.round(front,2))
+        ear=eo[(ang>1.35)&(ang<1.75)][:,1];lobe=eo[(ang>2.1)&(ang<2.5)][:,1]
+        if ear.min()-lobe.mean()>.62 and not hand('mask',n):
+            y,z=np.meshgrid(np.linspace(*EARBOX[0],8),np.linspace(*EARBOX[1],8));o_=np.c_[0*y.ravel()+1e-5,y.ravel(),z.ravel()];c=np.isfinite(hit(P,B,o_,np.tile([1.,1e-5,1e-5],(len(o_),1)))).mean();ok('EARS free',c<.30,round(c,2))
+    # the face, seen from straight ahead
+    masked=hand('mask',n);q=EYES.reshape(-1,3);c=np.isfinite(hit(P,F[role!=2] if masked else F,q-[0,.03,0]+[1e-5,0,1e-5],np.tile([0,1.,0],(len(q),1)))).mean();ok('EYES free',c<.12,round(c,2))
+    if not masked:x=np.linspace(-.03,.03,7);o_=np.c_[x+1e-5,0*x+.10,0*x+LIPS];c=np.isfinite(hit(P,F,o_,np.tile([0,1.,0],(7,1)))).mean();ok('MOUTH free',c<.01,round(c,2))
+    if masked:
+        M=dense(P,F[role==2],10).reshape(-1,3);zs=np.arange(M[:,2].min()+.01,EYE+.02,.01);f=np.array([M[(abs(M[:,2]-z)<.006)][:,1].max() for z in zs]);r=np.abs(f-np.polyval(np.polyfit(zs,f,1),zs)).max();ok('MASK straight from the side',r<.006,round(r,4));ok('MASK covers the face',M[:,2].min()<(1.60 if masked=='mail' else CHIN+.004),M[:,2].min().round(3))
+    if any(q==1 for _,_,q in p.old):ok('CHEEK guards there',(role==1).any());C=dense(P,F[role==1],8).reshape(-1,3) if (role==1).any() else np.zeros((1,3));ok('CHEEK guards end at the chin',C[:,2].min()>CHIN-.055,C[:,2].min().round(3))
+    c0,c1=p.cloud('old',(3,)),p.cloud('new',(3,))
+    if len(c0) and not hide and np.ptp(c0,0).max()>1.0:fat=lambda m:cv2.dilate(m.astype(np.uint8),np.ones((5,5),np.uint8))>0;s,s2=[alike(fat(shape(c0,a,2,-9)),fat(shape(c1,a,2,-9))) if len(c1) else 0 for a in(1,0)];ok('CREST outline',max(s,s2)>.60,(round(s,2),round(s2,2)))
+    if n+1 in METAL:ok('CREST metal holder',(role==4).any())
+    # his head, joints, simplicity
+    sk=SKA[SKA[:,2]>BROW+.012];o_=np.array([0,CY,1.70]);u=sk-o_;r=np.linalg.norm(u,axis=1);d=hit(P,B,np.broadcast_to(o_,u.shape),u/r[:,None]+[1e-5,0,0]);bad=np.nan_to_num(r-d,nan=0);ok('HEAD inside',(bad>.002).mean()<(.10 if hide else .02),(bad>.002).mean().round(3))
+    K=np.unique(p.pc);D=[dense(P,F[p.pc==k],24).reshape(-1,3) for k in K];g=[cKDTree(np.vstack([D[j] for j in range(len(K)) if j!=i])).query(D[i])[0].min() for i in range(len(K))] if len(K)>1 else [0];ok('JOINED',max(g)<.012,round(max(g),3))
+    if not hide:
+        k=len(B);ok('SIMPLE bowl',k<=430,k);e=[(F[p.pc==k]).shape[0] for k in K if (role[p.pc==k][0]>2)];ok('SIMPLE parts',max(e,default=0)<=130,max(e,default=0));ok('EVEN sides',cKDTree(P).query(P[np.unique(B)]*[-1,1,1])[0].max()<1e-4)
     return T
-def spoil(kind,d):
-    """a good helmet made bad in one way"""
-    d={k:v.copy() for k,v in d.items()};P=d['P'];F,role=d['F'],d['role'];b=np.unique(F[role==0]);x=P[b];th=np.arctan2(x[:,0],x[:,1]-CY);hi=np.clip((x[:,2]-FRZ-.01)/.03,0,1)
-    if kind=='dent in the cup':w=np.exp(-((x-[.10,0,1.76])**2).sum(1)/.05**2)*hi;P[b]=x-w[:,None]*[.03,0,0]
-    if kind=='waves round the cup':P[b,:2]+=(x[:,:2]-[0,CY])*(.09*np.sin(9*abs(th))*hi)[:,None]
-    if kind=='cup too narrow and tall':P[b]=x*[.85,1,1];P[b,2]=np.where(x[:,2]>FRZ,FRZ+(x[:,2]-FRZ)*1.12,x[:,2])
-    if kind=='edge cut level behind':P[b,2]=np.where((x[:,1]<CY),np.maximum(x[:,2],FRZ-.045),x[:,2])
-    if kind=='edge zigzag':
-        e=np.sort(np.vstack([F[role==0][:,[0,1]],F[role==0][:,[1,2]],F[role==0][:,[2,0]]]),1);u,c=np.unique(e,axis=0,return_counts=True);r=np.unique(u[c==1]);P[r[::2],2]+=.012
-    if kind=='cheek bent round the face':c=np.setdiff1d(np.unique(F[role==1]),b);q=P[c];t=np.clip((q[:,1]-.10)/.08,0,1.3);P[c,0]-=np.sign(q[:,0])*.07*t**2
-    if kind=='cheek too short':c=np.setdiff1d(np.unique(F[role==1]),b);P[c,2]=FRZ+(P[c,2]-FRZ)*.75
-    if kind=='crest shrunk':c=np.unique(F[role>=3]);m=P[c].mean(0);m[2]=P[c,2].min();P[c]=m+(P[c]-m)*.75
-    if kind=='crest gone':k=role<3;d['F'],d['role'],d['pc']=F[k],role[k],d['pc'][k]
-    if kind=='helmet too small':P[b,:2]=[0,CY]+(x[:,:2]-[0,CY])*.9
-    return d
-SPOILT={'dent in the cup':'CUP','waves round the cup':'CUP: bumps','cup too narrow and tall':'CUP','edge cut level behind':'EDGE','edge zigzag':'EDGE: zigzag','cheek bent round the face':'CHEEK: how much','cheek too short':'CHEEK: same','crest shrunk':'TOP','crest gone':'TOP','helmet too small':'HEAD'}
+METAL=[2,5,21,28,32,38,46,47,50,79,80,81,84,101,102]                              # read off the originals' paint by eye: crests that sit in a metal holder, knob or rod
+SPOILT={'TOP rim':lambda P,r:np.c_[P[:,0]*np.where((P[:,1]>CY)&(P[:,2]<1.74),.62,1.),P[:,1:]],'FRONT width':lambda P,r:P*[1.16,1,1],'FRONT height':lambda P,r:np.c_[P[:,:2],np.where(P[:,2]>BROW,BROW+(P[:,2]-BROW)*.75,P[:,2])],'SIDE length':lambda P,r:np.c_[P[:,0],CY+(P[:,1]-CY)*1.2,P[:,2]],'BACK covers the neck':lambda P,r:np.c_[P[:,:2],np.where(P[:,1]<CY,np.maximum(P[:,2],1.60),P[:,2])],
+ 'RIM even':lambda P,r:np.c_[P[:,:2],P[:,2]+np.where(P[:,2]<1.70,.022*np.sign(np.sin(np.arange(len(P))*2.4)),0)],'EYES free':lambda P,r:P-[0,0,.06],'HEAD inside':lambda P,r:np.c_[P[:,0]*.86,P[:,1:]],'TOP outline':lambda P,r:np.c_[P[:,0]*np.where(P[:,1]>CY,.62,1.12),P[:,1:]],'PEAK sticks out':lambda P,r:np.c_[P[:,0],np.where(P[:,1]>.12,P[:,1]+.07,P[:,1]),P[:,2]],'GUARD sticks out':lambda P,r:np.c_[P[:,0],np.where(P[:,1]<-.05,-.05,P[:,1]),P[:,2]]}
 def prove(L):
-    ok=0
-    for kind,which in SPOILT.items():
-        seen=tried=0
+    for name,f in SPOILT.items():
+        seen=0;of=0
         for n in L:
-            d=dict(np.load(f'c{n}.npz',allow_pickle=True));good={t[0] for t in tests(n,d) if t[3]}
-            if 'cheek' in kind and not (d['role']==1).any() or 'crest' in kind and not (d['role']>=3).any():continue
-            tried+=1;seen+=any(not t[3] and t[0].startswith(which) and t[0] in good for t in tests(n,spoil(kind,d)))
-        ok+=seen==tried;print('noticed' if seen==tried else 'MISSED ',f'{seen} of {tried}',kind)
-    print(ok,'of',len(SPOILT),'kinds of damage always noticed')
+            d=dict(np.load(f'c{n}.npz'))
+            if not dict((a,b) for a,b,_ in tests(n)).get(name):continue
+            of+=1;d['P']=f(d['P'],d['role']);seen+=not dict((a,b) for a,b,_ in tests(n,d)).get(name,True)
+        print(f'{name:26} noticed {seen} of {of}')
 if __name__=='__main__':
-    full='-v' in sys.argv;L=[int(a)-1 for a in sys.argv[1:] if a.isdigit()] or range(105);L=[n for n in L if not recog.by_hand('not made',n)];bad={};m=0
-    if '--prove' in sys.argv:prove(L if len(L)<30 else [2,1,11,20,24,33,97]);sys.exit()
-    W=os.environ.get('HELMETS_IN','.')
+    a=[x for x in sys.argv[1:] if x[0]!='-'];L=[int(x)-1 for x in a] or [n for n in range(105) if not hand('not made',n)]
+    if '--prove' in sys.argv:prove(L if a else [2,6,10,16,24,29,65,80]);sys.exit()
+    bad=al=0;by={}
     for n in L:
-        d=dict(np.load(f'{W}/c{n}.npz',allow_pickle=True))
-        if 'fit' not in d or len(d['fit'])<7:d['fit']=np.load(f'c{n}.npz')['fit']
-        T=tests(n,d);m+=len(T)
-        for t in T:
-            if not t[3]:bad.setdefault(t[0],[]).append(n+1)
-            if full or not t[3]:print(n+1,'ok  ' if t[3] else 'FAIL',t[0],'| wanted',t[1],'| found',t[2])
-    print('failed',sum(map(len,bad.values())),'of',m,'on',len(L),'helmets');[print(f'  {len(v):3d}',k,v if len(v)<25 else '') for k,v in bad.items()]
+        try:T=tests(n)
+        except Exception as e:
+            import traceback;t=traceback.extract_tb(e.__traceback__)[-1];print('BROKEN',n+1,repr(e)[:100],t.filename[-10:],t.lineno);bad+=1;continue
+        al+=len(T)
+        for name,good,say in T:
+            if not good:bad+=1;by.setdefault(name,[]).append(f'{n+1}: {say}')
+            elif '-v' in sys.argv:print(n+1,name,say)
+    for k,v in by.items():print('FAIL',k,len(v),'|','; '.join(v))
+    print(bad,'of',al,'tests failed on',len(L),'helmets')
