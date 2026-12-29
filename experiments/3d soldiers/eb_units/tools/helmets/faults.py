@@ -1,1 +1,15 @@
-BAD={56:"The top has a fold where the hanging tail begins.",44:"The gold trim under the crest is missing.",45:"The gold trim on the inner side of the crest is missing.",82:"The gold trim on the inner side of the crest is missing."}
+# Known faults, shown in red on the page. Number here = his number - 1.
+BAD={4:'The mask is a smooth closed shape without the beard and nose of the original. A small red tip sticks out at the back end of the crest.',
+     5:'From above the outline is up to 2 cm off.',
+     18:'The peak is up to 1 cm too short.',
+     23:"The cheek guards hang 1 cm away from the helmet's edge.",
+     25:'From the front the outline is up to 1.5 cm off.',
+     26:"The outline of the cheek guards is not the original's.",
+     38:'The tail is straight; on the original it curls up at the end. The tip of the cap is lower than on the original.',
+     53:'From the front the outline is up to 1.5 cm off.',
+     60:"The cheek guards hang 1 cm away from the helmet's edge.",
+     66:'The peak is up to 1 cm too short.',
+     88:'The peak is up to 1 cm too short.',
+     94:'The peak is up to 1 cm too short.',
+     100:'The point at the front is about 4 cm too short.',
+     101:'The point at the front is about 4 cm too short.'}

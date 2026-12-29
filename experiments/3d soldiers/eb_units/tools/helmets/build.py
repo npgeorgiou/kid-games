@@ -32,14 +32,16 @@ def rim_of(P,F):
     q=np.array([k for k,v in e.items() if len(v)==1]);return P[q].reshape(-1,3) if len(q) else np.zeros((0,3))
 def marks(h,L):
     """the marks of both models: (face lines, edge lines) of the original in its own place, and of ours"""
-    m=MARKS[h.n];P0,F0,_,_=original(h.n);pl=h.place;back=lambda P:np.c_[P[:,0]/WIDER,(P[:,1]-FRONT-pl.shift)/K_LONG+MOD_FRONT+pl.dy,np.interp(P[:,2],pl.to,pl.z)];two=lambda l:[l,l*[-1,1,1]];out_=lambda l,d=.003:l+np.c_[l[:,:2]-[0,CY],0*l[:,0]]*d/.14
+    m=MARKS[h.n];P0,F0,_,_=original(h.n);pl=h.place;two=lambda l:[l,l*[-1,1,1]];out_=lambda l,d=.003:l+np.c_[l[:,:2]-[0,CY],0*l[:,0]]*d/.14
     f0=face_lines(P0,F0,m,.045,m.get('ear',[.0657,m['eyes']-.042]));f1=face_lines(BP,HEAD_F,dict(eyes=EYE,nose=NOSE_BASE,mouth=LIPS,chin=CHIN),EYES[1][0,0],(np.mean(EAR['y']),np.mean(EAR['z'])))
-    e0=[*two(out_(back(ring_point(FINE,h.lip[:,0],h.lip[:,1]))))];e1=[*two(out_(h.low))];c0=[rim_of(p,f) for p,f,q in recog_(h.n)['out'] if q==1];c1=[rim_of(V,tris(Q)) for V,Q,q in L if q==1];return f0,np.vstack([segments(*e0),*c0]),f1,np.vstack([segments(*e1),*c1])
+    e0=[*two(out_(h.mark0))];e1=[*two(out_(h.rows()[2]))];c0=[rim_of(p,f) for p,f,q in recog_(h.n)['out'] if q==1]+[rim_of(P0,recog.parts(P0,F0)[k]) for k in[by_hand('mask part',h.n)] if k is not None];c1=[rim_of(V,tris(Q)) for V,Q,q in L if q in(1,2)];mid=[np.array([h.place.leaning(r[0]) for r in h.R]+[h.place.leaning(h.top)]+[h.place.leaning(r[-1]) for r in h.R[::-1]])*1.0+[0,0,.002]];e0.append(h.middle0+[0,0,.002]);e1+=mid
+    if h.n in METAL and h.n not in by_hand('crest across',h.n,True):e0.append(np.c_[0*METAL[h.n][0][:,0]+.03,METAL[h.n][0]]);V=next(V for V,Q,q in L[::-1] if q==4);e1.append(V[2::4])
+    return f0,np.vstack([segments(*e0),*c0]),f1,np.vstack([segments(*e1),*c1])
 def save(n):
     h,L=helmet(n);P=[];F=[];role=[];pc=[];diag=set();o=0
     for k,(V,Q,q) in enumerate(L):
         Q=[tuple(int(x) for x in t) if len(t)==4 else(*map(int,t),int(t[-1])) for t in Q];t=tri(np.array(Q));P.append(V);F.append(t+o);role+=[q]*len(t);pc+=[k]*len(t);diag|={tuple(sorted((t_[0]+o,t_[2]+o))) for t_ in Q if len(set(t_))==4};o+=len(V)
-    role=np.array(role);m=marks(h,L) if hasattr(h,'low') else [np.zeros((0,3))]*4;np.savez(f'c{n}.npz',m0=m[0],m1=m[1],m2=m[2],m3=m[3],P=np.vstack(P),F=np.vstack(F),role=role,pc=np.array(pc),sec=role==3,diag=np.array(sorted(diag)));return h,len(role)
+    role=np.array(role);m=marks(h,L) if hasattr(h,'rim') else [np.zeros((0,3))]*4;np.savez(f'c{n}.npz',size=h.place.size,my=h.place.my,m0=m[0],m1=m[1],m2=m[2],m3=m[3],P=np.vstack(P),F=np.vstack(F),role=role,pc=np.array(pc),sec=role==3,diag=np.array(sorted(diag)));return h,len(role)
 if __name__=='__main__':
     for n in [int(x) for x in sys.argv[1:]]:
         try:h,k=save(n);print(n+1,NAMES[n][0][:24],'triangles',k,flush=True)

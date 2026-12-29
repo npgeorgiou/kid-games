@@ -7,6 +7,7 @@ from ladder import crest,outline,ends,sides,ladder,solid
 from crests import flat_view,same_look,solid_thing,itself,merged,ribbon,strands,hit
 tris=lambda Q:tri(np.array([tuple(q) if len(q)==4 else (*q,q[-1]) for q in Q]))
 BIGGER=1.5                                                                      # cartoon look: knobs, spikes and short horns this much bigger
+COMB=1.5                                                                          # cartoon look: a low comb of the helmet itself this much higher and thicker
 THICK=2.                                                                          # cartoon look: crests this much thicker
 def rung_curve(X,most):
     """a curve with at most so many corners"""
@@ -17,9 +18,9 @@ def rung_curve(X,most):
         t*=1.15
 def comb(top,h,w0,w1,color=4):
     """a thin upright comb from front to back: its upper edge is the original's with few corners, its foot stands in the bowl; it gets thinner upwards"""
-    P,Q=h.mesh();T=tri(Q);o=np.array([1e-4,CY,1.70]);K=rung_curve(top,7);foot=[]
+    P,Q=h.mesh();T=tri(Q);o=np.array([1e-4,CY,1.70]);K=rung_curve(top,9);foot=[]
     for q in K:
-        u=np.array([0,q[0]-o[1],q[1]-o[2]]);r=np.linalg.norm(u);d=float(np.nan_to_num(hit(P,T,o,(u/r)[None])[0],nan=r));foot.append(o[1:]+u[1:]/r*(min(d,r)-.010))
+        u=np.array([0,q[0]-o[1],q[1]-o[2]]);r=np.linalg.norm(u);d=float(np.nan_to_num(hit(P,T,o,(u/r)[None])[0],nan=r));foot.append(o[1:]+u[1:]/r*(min(d,r)-.018));q[:]=o[1:]+u[1:]/r*max(r+max(r-d,0)*(COMB-1)*np.clip((.09-(r-d))/.05,0,1),d+.016)
     V=[];Q=[]
     for q,f in zip(K,foot):V+=[(-w0,*f),(-w1,*q),(w1,*q),(w0,*f)]
     k=len(K);Q=[(4*j+c,4*j+c+1,4*j+c+5,4*j+c+4) for j in range(k-1) for c in range(3)]+[(3,2,1,0),(4*k-4,4*k-3,4*k-2,4*k-1)];return outward(np.array(V),Q,(0,*np.mean(foot,0)))
@@ -46,9 +47,13 @@ def band(C,F,B,T):
     for q in Q:
         c=V[list(q)].mean(0);j=int(np.argmin([np.linalg.norm(V[4*i:4*i+4].mean(0)-c) for i in range(n)]));o=V[4*j:4*j+4].mean(0);W.append(q if np.dot(np.cross(V[q[1]]-V[q[0]],V[q[2]]-V[q[0]]),c-o)>0 else q[::-1])
     return V,W
-def board(C,F,thick):
+def board(C,F,thick,big=False):
     """a crest, plume or feather: the strip with the fewest rungs that still looks like the original"""
     best=(-9,None)
+    if big:                                                                       # a big crest is the first thing one sees: enough rungs for its whole curve
+        for k in(16,14,12,10):
+            try:return crest(C,F,k,1.)
+            except Exception:pass
     if len(F)<=130 and solid_thing(F,C) and np.ptp(C[:,0])>.2:                      # a tail that parts in three keeps its own few faces
         parts=itself(C,F);v=np.vstack([p for p,_ in parts]);o=np.cumsum([0]+[len(p) for p,_ in parts]);Q=[tuple(x+a for x in q) for (_,f),a in zip(parts,o) for q in f];best=(1-.0008*len(F)-.06,(v,Q))
     T=[t for t in strands(F,C) if np.ptp(t[0],0).max()>.05]
@@ -65,58 +70,27 @@ def board(C,F,thick):
             s=same_look(C,F,v,tris(Q))-.0022*len(tris(Q))/2
             if s>best[0]:best=(s,(v,Q))
     return best[1]
-COLOUR={};DBG=0
-def painted(n):
-    """points all over the original with their colour"""
-    if n not in COLOUR:
-        P,F,U,t=original(n);W=np.random.default_rng(1).dirichlet((1,1,1),60);uv=np.einsum('rk,fkc->frc',W,U[F]).reshape(-1,2);S=np.einsum('rk,fkc->frc',W,P[F]).reshape(-1,3);H,w=t.shape[:2];c=t[np.floor(uv[:,1]*H).astype(int)%H,np.floor(uv[:,0]*w).astype(int)%w].astype(float);k=c[:,3]>110;COLOUR[n]=(cKDTree(S[k]),c[k,:3])
-    return COLOUR[n]
-def chroma(c):return np.c_[(c+8)/(c.sum(1,keepdims=True)+24)*3,c.sum(1)/765*.5]
-def holder(h):
-    """the metal at the foot of the crests in the middle, seen in their paint: its outline from the side, or None"""
-    from scipy.cluster.vq import kmeans2
-    tree,col=painted(h.n);P,Q=h.mesh();T=cKDTree(dense(P,tri(Q),6).reshape(-1,3));M=[];metal=[]
-    bowl=[(p,f) for p,f,q in recog_(h.n)['out'] if q==0];S=dense(*bowl[0],8).reshape(-1,3);bowl=chroma(np.median(col[tree.query(S)[1]],0)[None])[0,:3]
-    for p,f,q in recog_(h.n)['out']:
-        C=h.put(p)[np.unique(f)]
-        if q!=3 or abs(C[:,0].max()+C[:,0].min())>.03 or np.ptp(C[:,1:],0).max()<.08:continue
-        S=dense(p,f,40).reshape(-1,3);d,i=tree.query(S);S=S[d<.004];c=chroma(col[i[d<.004]])
-        if len(S)<200:continue
-        S=h.put(S);far=T.query(S)[0];K,m=kmeans2(c,3,seed=1,minit='++');F_=[np.median(far[m==k]) if (m==k).any() else 0 for k in range(3)];crest_=int(np.argmax([F_[k]*((m==k).mean()>.12) for k in range(3)]));away=lambda k,x:np.linalg.norm(K[k,:3]-x)
-        yes=[k for k in range(3) if k!=crest_ and (m==k).any() and away(k,K[crest_,:3])>.3 and (F_[k]<.7*F_[crest_] or away(k,bowl)<.4*away(k,K[crest_,:3]) and np.percentile(far[m==k],20)<.03)];M.append(S);metal.append(np.isin(m,yes))
-    under=[]                                                                      # a comb of the original's own that carries the crest
-    for p,f,q in recog_(h.n)['out']:
-        C=h.put(p);e=np.ptp(C[np.unique(f)],0)
-        if q==4 and e[0]<.08 and e[1]>.10 and abs(C[np.unique(f)][:,0].mean())<.02:under.append(polygon_of(C,f))
-    if not M or not np.hstack(metal).any() and not under:return None
-    M=np.vstack(M);metal=np.hstack(metal);o=np.array([-.6,1.2]);x=((M[:,1:]-o)/.003).astype(int);n_=np.zeros((400,400));al=np.zeros((400,400));np.add.at(al,(x[:,1],x[:,0]),1);x=x[metal];np.add.at(n_,(x[:,1],x[:,0]),1);im=((n_>.45*al)&(al>0)).astype(np.uint8);im=cv2.morphologyEx(cv2.morphologyEx(im,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)),cv2.MORPH_OPEN,np.ones((3,3),np.uint8));near=[];cup=np.zeros_like(im)
-    for t in tri(Q):cv2.fillPoly(cup,[((P[t][:,1:]-o)/.003).round().astype(np.int32)],1)
-    im&=1-cv2.erode(cup,np.ones((5,5),np.uint8))
-    for k in cv2.findContours(im,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0]:
-        if len(k)<8 or cv2.contourArea(k)*9e-6<2.5e-4:continue
-        q=k[:,0]*.003+o+.0015
-        if T.query(np.c_[0*q[:,0],q])[0].min()<.03:near.append(Polygon(q).buffer(.0015))
-    near+=under
-    if not near:return None
-    cr=np.zeros_like(im)                                                          # wherever a crest stands in metal, the metal runs along its whole foot
-    for p,f,q in recog_(h.n)['out']:
-        C=h.put(p)
-        if q==3 and abs(C[np.unique(f)][:,0]).max()<.05:
-            for t_ in f:cv2.fillPoly(cr,[((C[t_][:,1:]-o)/.003).round().astype(np.int32)],1)
-    foot_=cr&cv2.dilate(cup,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))&(1-cv2.erode(cup,np.ones((7,7),np.uint8)))
-    for k in cv2.findContours(foot_,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0]:
-        if cv2.contourArea(k)*9e-6>1e-4:near.append(Polygon(k[:,0]*.003+o+.0015).buffer(.003))
-    near=unary_union([g.buffer(.004) for g in near]);near=[near] if near.geom_type=='Polygon' else list(near.geoms)
-    g=few_corners(max(near,key=lambda g:g.area),8)
-    if DBG:print(h.n+1,g.area,g.bounds)
-    if g.is_empty or g.area<2e-4 or np.ptp([q[1] for q in g.exterior.coords])>.40:return None
-    g=unary_union([g,affinity.scale(g,.92,.92,origin=(CY,1.66))]).buffer(.002).buffer(-.002);return few_corners(max(g.geoms,key=lambda q:q.area) if g.geom_type!='Polygon' else g,10)      # down into the bowl
+METAL={int(k):np.array(v) for k,v in json.load(open('metal.json')).items()}      # the metal in which a crest stands, traced on the original: its outer and its inner line (forwards or across, height)
+def metal(h,crests):
+    """the strip of metal under a crest: broader than the crest, so that it is seen from every side"""
+    out,inn=METAL[h.n];across=h.n in by_hand('crest across',h.n,True);W=[v for v in crests];y=float(np.median(np.vstack([p for p,f,q in recog_(h.n)['out'] if q==3])[:,1])) if across else 0
+    y_=lambda z:0*z
+    if across and W:q=np.vstack(W);k=np.polyfit(q[:,2],q[:,1],1);y_=lambda z:np.polyval(k,z)
+    to3=lambda l:h.put(np.c_[l[:,0],0*l[:,0]+y,l[:,1]] if across else np.c_[0*l[:,0],l]);A,B=to3(out),to3(inn);A=B+(A-B)*1.25
+    if across:A,B=[np.vstack([l[::-1]*[-1,1,1],l[1:]]) for l in(A,B)]
+    ax=1 if across else 0;half=max([np.ptp(v[:,ax])/2 for v in W] or [.02])+.007;mid=float(np.median(np.vstack(W)[:,ax])) if across and W else (A[0,1] if across else 0.);V=[]
+    for p,q in zip(A,B):
+        for r,s in((q,-1),(p,-1),(p,1),(q,1)):v=r.copy();v[ax]=(y_(r[2]) if across else 0.)+s*half;V.append(v)
+    k=len(A);V=np.array(V);Q=[(4*j+c,4*j+(c+1)%4,4*j+4+(c+1)%4,4*j+4+c) for j in range(k-1) for c in range(4)]+[(3,2,1,0),(4*k-4,4*k-3,4*k-2,4*k-1)];W_=[]
+    for q in Q:
+        c=V[list(q)].mean(0);j=int(np.argmin([np.linalg.norm(V[4*i:4*i+4].mean(0)-c) for i in range(k)]));o=(V[4*j:4*j+4].mean(0)+V[4*min(j+1,k-1):4*min(j+1,k-1)+4].mean(0))/2 if j<k-1 else V[4*j-4:4*j].mean(0);W_.append(q if np.dot(np.cross(V[q[1]]-V[q[0]],V[q[2]]-V[q[0]]),c-o)>0 else q[::-1])
+    return V,W_
 def plate(g,w):
     """an outline seen from the side, as thick as 2 w"""
     c=np.array(g.exterior.coords)[:-1];n=len(c);V=np.array([(s*w,y,z) for s in(-1,1) for y,z in c]);t=mapbox_earcut.triangulate_float64(c,np.array([n],np.uint32)).reshape(-1,3);Q=[(*q,q[-1]) for q in t.tolist()]+[(q[2]+n,q[1]+n,q[0]+n,q[0]+n) for q in t.tolist()]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)];return V,solid([q if q[2]!=q[3] else q[:3] for q in Q],V-V.mean(0))
 def hide(h):
     """an animal's skin with its head and ears: the original's own few faces, stretched evenly until his head has room under it"""
-    o=np.array([0,CY,1.62]);out=[];S=skull();S=S[S[:,2]>1.60];v=S-o;r=np.linalg.norm(v,axis=1);u=v/r[:,None]+[1e-5,0,0];L=[(h.place(p),f) for p,f,q in recog_(h.n)['out']];P,F=joined(L)
+    o=np.array([0,CY,1.62]);out=[];S=skull();S=S[S[:,2]>1.60];v=S-o;r=np.linalg.norm(v,axis=1);u=v/r[:,None]+[1e-5,0,0];L=[(h.put(p),f) for p,f,q in recog_(h.n)['out']];P,F=joined(L)
     d=hit(P,F,np.broadcast_to(o,u.shape),u);k=float(np.clip(np.nanpercentile((r+GAP)/d,97),1.,1.12))
     L=[(o+(p-o)*k,f) for p,f in L];P,F=joined(L);d=hit(P,F,np.broadcast_to(o,u.shape),u);need=np.nan_to_num((r+GAP-d)[u[:,1]>.6],nan=0);dy=float(np.clip(np.percentile(need,99),0,.05))
     L=[(p+np.c_[0*p[:,0],dy*np.clip((p[:,1]-CY)/.10,0,1),0*p[:,0]],f) for p,f in L]                             # the brow a little further forward
@@ -134,19 +108,19 @@ def stand(h):
     for i,m in enumerate(L):
         if m['q']==3 and any(k!=i and w['q']==3 and inside(m,w) and (not inside(w,m) or k<i) and max(abs(w['b'][0]),abs(w['b'][3]))<.09 for k,w in enumerate(L)):continue
         C,F,q=m['C'],m['F'],m['q'];u,j=np.unique(F,return_inverse=True);C,F=C[u],j.reshape(-1,3);e=np.ptp(C,0);mid=abs(C[:,0].max()+C[:,0].min())<.03
-        if e.max()<.03:continue
+        if e.max()<.03 or h.n in METAL and q==4 and mid and e[1]>.2:continue                # metal() makes what carries a crest
         if q==4 and mid and e[0]>.2 and e[2]<.1 and C[:,1].max()>.17:out.append((*band(C,F,B,T),4));continue
         if q==4 and near.query(dense(C,F,8).reshape(-1,3))[0].max()<.016:continue  # only paint on the bowl
         if q==4 and by_hand('tail',h.n):
-            A,B_=joined([(p,f) for p,f,_ in pieces(h.n,h.place)]);k=A[B_][:,:,1].min(1)<h.wall-.012
+            A,B_=joined([(p,f) for p,f,_ in pieces(h.n,h.put)]);k=A[B_][:,:,1].min(1)<h.rows()[2][-1,1]-.004;k&=A[B_][:,:,2].mean(1)>BROW+.03
             for v,Q in itself(A,B_[k]):out.append((v,Q,4))
             continue
         if q==4 and mid and e[0]<.14 and e[1]<.13 and h.neck<8 and C[:,2].max()<h.neck+.004:continue      # all of it is the bowl's roof
         if q==4 and mid and e[1]>.13 and e[0]<.08 and not tall(C,F,h):                                # a comb along the middle
-            if any(w['q']==3 and middle(w) and np.ptp(w['C'][:,0])<.09 and np.ptp(w['C'][:,1])>.1 for w in L):continue      # it carries a crest: holder() makes it
+            if h.n in METAL:continue                                               # it carries a crest: metal() makes it
             X=upper(C,F,h);has=True
             if X is None:continue
-            w=max(float(np.percentile(abs(dense(C,F,8).reshape(-1,3)[:,0]),85)),.006);out.append((*comb(X,h,min(w,.022),min(max(.4*w,.004),.014)),4));continue
+            w=max(float(np.percentile(abs(dense(C,F,8).reshape(-1,3)[:,0]),85)),.006);out.append((*comb(X,h,min(COMB*w,.028),min(max(.6*w,.006),.018)),4));continue
         if q==4 and mid and e[0]<.14 and e[1]<.13 and e.max()<.32 and (h.neck<8 or e[0]<.09):                # a knob or a spike
             g=BIGGER if e.max()<.13 else 1.;up_=C[F][:,:,2].min(1)>h.neck-.004 if h.neck<8 else np.ones(len(F),bool)
             if up_.sum()>12:                                                      # the original's own piece
@@ -158,7 +132,7 @@ def stand(h):
         if len(F)<=44 and solid_thing(F,C):
             for v,Q in itself(C,F):out.append((v,Q,q))
         else:
-            r=board(C,F,1.6 if mid and e[0]<.06 else 1.3)
+            r=board(C,F,1.6 if mid and e[0]<.06 else 1.3,mid and e[0]<.085 and e[1]>.13 or e[0]>.3 and e[1]<.1)
             if r is None:
                 for v,Q in itself(C,F):out.append((v,Q,q))
             else:
@@ -166,14 +140,11 @@ def stand(h):
                 if mid and e[0]<.085 and e[1]>.13 and w.max()<.07:v=np.c_[np.sign(v[:,0])*np.clip((THICK if q==3 else 1.)*np.percentile(abs(dense(C,F,8).reshape(-1,3)[:,0]),90),.012,.034),v[:,1:]]                    # an upright crest is as thick everywhere
                 out.append((v,Q,q))
     crest_=[v for v,_,q in out if q==3 and abs(v[:,0].max()+v[:,0].min())<.03 and abs(v[:,0]).max()<.04 and np.ptp(v[:,1])>.1]
-    foot=lambda v:(lambda S:np.ptp(S[near.query(S)[0]<.03][:,1]) if (near.query(S)[0]<.03).any() else 0)(v if len(v)>60 else np.vstack([v,(v[1:]+v[:-1])/2]))
-    if crest_ and not has and (max(foot(v) for v in crest_)>.08 or any(w['q']==4 and middle(w) and np.ptp(w['C'][:,1])>.1 for w in L)):
-        g=holder(h)
-        if g is not None:out.append((*plate(g,float(min(abs(v[:,0]).max() for v in crest_))+.006),4))
+    if h.n in METAL:out.append((*metal(h,[v for v,_,q in out if q==3 and (np.ptp(v[:,0])>.3 if h.n in by_hand('crest across',h.n,True) else abs(v[:,0]).max()<.16)]),4))
     if by_hand('eye holes',h.n):                                                  # worn pushed up: the eyes of its own face on the front
-        P,Q=h.mesh();z=h.R[0][0,2]+.075;E=np.array([(.022,z-.002),(.046,z+.011),(.074,z+.007),(.05,z-.009)]);o=np.c_[E[:,0],0*E[:,0]+CY,E[:,1]];y=CY+hit(P,tri(Q),o,np.tile([0,1.,0],(4,1)))+.0025
+        P,Q=h.mesh();z=h.rows()[2][0,2]+.075;E=np.array([(.022,z-.002),(.046,z+.011),(.074,z+.007),(.05,z-.009)]);o=np.c_[E[:,0],0*E[:,0]+CY,E[:,1]];y=CY+hit(P,tri(Q),o,np.tile([0,1.,0],(4,1)))+.0025
         for g in(1,-1):out.append((np.c_[g*E[:,0],y,E[:,1]],[(0,1,2,3)[::-g]],3))
-    return touching(out,(B,T))
+    free=[x for x in out if h.n in METAL and np.ptp(x[0][:,1])>.12 or h.n in by_hand('crest across',h.n,True)];return touching([x for x in out if not any(x is y for y in free)],(B,T))+free      # a crest in its metal stands where the original's stands
 def touching(L,bowl):
     """nothing hovers: what stands clear of the bowl and of what is on it already goes straight to the nearest spot"""
     S=dense(*bowl,8).reshape(-1,3);out=[]
@@ -196,4 +167,4 @@ def upper(C,F,h):
     if len(k)<6:return None
     P,Q=h.mesh();u=np.c_[0*g[k]+1e-4,np.cos(g[k]),np.sin(g[k])];d=hit(P,tri(Q),np.array([1e-4,*o]),u);out=np.nan_to_num(t[k]-d,nan=0)
     if np.percentile(out,80)<.010:return None
-    j=np.where(out>.004)[0];k=k[j[0]:j[-1]+1];return np.c_[o[0]+t[k]*np.cos(g[k]),o[1]+t[k]*np.sin(g[k])]
+    j=np.where(out>.013)[0];k=k[j[0]:j[-1]+1];return np.c_[o[0]+t[k]*np.cos(g[k]),o[1]+t[k]*np.sin(g[k])]

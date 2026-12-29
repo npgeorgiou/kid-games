@@ -6,28 +6,15 @@
 105 helmets of the mod (Europa Barbarorum) made new as clean low-poly models on his own head. The builder is `tools/helmets/`. All 101 wanted ones are built after his last message and sent to him; **none is accepted yet**. Nothing of it is in the unit maker yet: that still shows the old helmets on the old head.
 
 ## His last message, as he wrote it
+He wrote it on the build before this one, with 14 pictures (`references/todo/helmets_his_3_*.png`). He stopped at 41.
 ~~~
-my comments: "1 Agema Orditon: front "hat" part and neck guard and top riggon are not pronounced. thre were instructions in palce that things liek that should be pronounced. this is a general issue. cheek guards are not connected fully to the helmet. this is a general issue.
-2 Agrianikoi Pelekephoroi + Asturian Axemen: i ve said it before, moron, you failt to dietify the METAL part of the top decoration. also, seen from top the front is not point, moron,  i vesay to compare all views to ame them match the feeling of the original. this is a general problem often.
-3 Aichmetai Leukanoi (Lucanian Light Infantry): seen from to its obvious it lacks a bit of length in the front, the original is egg shaped, yours is round
-4 Akontistai: again, seen from top, the front is not roudned or even pointy, but flat. seen from front its not angled but flat too.
-5 Ambakaro: metal part of plume is not identified, mask cheeks are not angled, mask protrudes isntead of smoothly goinf down. seen from side all these are obvious.
-7 Antesignani + Cohortes Praetoriana: hat part and neck guard not pronounced. seen from front, cheeks are not hugging the face.
-9 Baktrioi Agema + Indogreek Nobles Hoplites + Agema Hellenikon: not going down enough on the back
-10 Balearic Light Infantry + Caetranann + Gestikapoinann: egg loop is a square instead of a loop. front not round enough
-11 Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia + Iphikratous Hoplitai + 2 more: helmet cup not sloping down from front to back, seen from the side yours is straight. seen from the front its not low enough to the eyes.
-12 Bataroas + Golberi Curoas: seen from front, obvious its not low enough. nech guard not prnounced.
-13 Boii Swordsmen: top detailed completely fucked. if you ahe issues with them, take the original ones and decimate them to get a more low poly version. cheek guards just compeltley other shape. neck guard usual problem
-14 Carnute Cingetos + Neitos + Celtic General + Calawre + 1 more: loose on the head, big gaps on front left and right, and on the back
-15 Carthaginian and Lusitanian Officer: seen from front, cheek guards not connected, protruding to teh sides, and not hugging mouth.
-16 Celtiberian Skirmishers + Lusitanian Skirmishers: seen from front, not curved but flat. missing ears loop." generally you did better, but you comlpletely forgot about pronounving the agreed details, adn you still dont compare the helmets with the references, these are the biggest issues. I dont know why you dont do that. there must be automatic ways to do that. from now on I want you to mark in the ed models  clearly the eyes, ears, nose, mouth, and the lines between them, in both old and new moels, so youc an with scripts see if you mathced the distances to the helmet. I also want you to be marking the helmet edges in the 2 3d models, so you can comapre shapes, rounds, edges, andgles, etch. its crazy that you cant fucking see a front view and see that they differ. I think you shouldnt do any work, so prepare handover, also it should contain my message here as is
+you dont mark helmets correctly.  you dont match originals dimentions (length to heights to width). you amake straight lines be not straight.  you dont pronouce hats.  you dont close masks and make uneven surfaces.  you nees to look at thign smroe carefully, also mark fronts, and cheeks of the helmet, in general what you did in muber 5 mask is shit, look how it dents inwards instead of outwards.  also from 5, shit cheeks, you need to kakr green lines there too and follow them.  shit geometry on crest. number 4, how can you look at it from above and thin its the same shape? generally I think you accept that helmets will be more flat in the front than they should. 2:  for the fuckign upteenth time, you fail to find the metal in the crest base, cant you fucking write code against a fucking test fucking whore moron, agaisnt that helmet? and hat not pronounced. nu,ber 1, crest not pronounces, hat either. 17 too wide back. 18  thsi was supposed to be a fucking flat line, how the fuck is it possible to make these rrors dont you ahve fucking tets? why did you amke teh green lines? I dont care whore, there are rhetorical questiosn to maybe wake you up moron whore. 20 too wide back. anse generally your cheek guards are too close to teh face, clsoer than the fucking originals. 28, cheek guards not faithfull, how hard is it to just fuckong take the original ones if you cant fucking amke it, and adjust them to my faces mouth and face shape? 30  fucking sigzags. 33, do you see how far the original protrudes from the face? more than yours (from the side, front).  on the crest moron you decides to be economical with polys? and for the fucking helmet you did vertex bonanza unecesserily? fucking brick crest and spending like a vertex whore on the helemts. make fucking limits of helmet cup geomtetry. I see no reasn the righs should ahve more than 12 vertices.  39 moron whore, what is that? youa re NOT comapring sideviews. make fuckign tests that sideviews must match on the aprts that deal with no head shape, barring some elongation etch, i dont know i dont care, I expect to see THE SAME SHAPES JUST STRETCHED A BIT. 41  wtf is this failure, look at ears noting to go with teh original side vew, YOU NEED TESTS WHORE; ANS BETTER METHID PRIMARILY. I stop here, thre is no point to go on. fucking whore
 ~~~
 
 ## Do next
-All of the message above is worked in, as rules for all 101. Wait for his notes on the page, then fix the rule behind each. Still open:
-1. Fold in the top of 57, where the hanging tail begins.
-2. Gold trim on the inner side of the crests of 45, 46 and 83: `holder` in `standing.py` only makes metal where a crest stands on the bowl.
-3. What `compare.py` still lists. The biggest: rim seen from the front on 33, 53, 54, 64 (3 to 4 cm at one spot, beside a steep step of the edge), ear partly covered on 59, 77, 88 (2 to 3 cm). From above 21 helmets are 1.0 to 1.5 cm off, because his forehead is broader than the mod's.
+The message above is worked in as rules for all 101, with a new method (below). The page is with him: wait for his notes, then fix the rule behind each. Still open:
+1. What stands in red on the page (`faults.py`): 5 6 19 24 26 27 39 54 61 67 89 95 101 102.
+2. What `compare.py` lists: 40 of 1481 checks fail, on 29 of 101. Never loosen its limits.
 
 ## How he judges them: MODELS, old and new, never pictures
 - Every time helmets change, send him the page made by `tools/helmets/page.py`: each helmet as two models side by side that turn together, the painted original left, ours on his head right, with "Show real faces". It is `output/helmets_old_new.html`.
@@ -37,11 +24,14 @@ All of the message above is worked in, as rules for all 101. Wait for his notes 
 
 ## What he wants (his words, put together)
 - **Method**: simple shapes changed step by step. One ring of points, extruded, turned, shrunk. No wavy edges, no triangles where squares do, crests like a long strip that is bent. Where a top detail will not come out well, decimate the original's own piece.
-- **Pronounced details (cartoon look, agreed)**: peaks, brims and neck guards stick out more than in the original, crests are thicker, knobs bigger, curled tips curl more. Amounts in "Do next" 4. Never drop this.
+- **Pronounced details (cartoon look, agreed)**: peaks, brims and neck guards stick out more than in the original, crests are thicker, knobs bigger, curled tips curl more. Never drop this.
 - **Same feeling as the original from every side**, top and front above all.
 - Follow the original's shape. The surface may leave his head only where the helmet wants it: neck guard, front brim, the top.
 - **Backs**: must reach far enough down; his head is longer than the mod's.
 - Height, width and length in the same proportion to the head as the original; ears placed by human anatomy and left free where the original shows them; the back always covers the back of the head and the top of the neck; masks straight from the side; crest holders are metal.
+- **The same shape as the original, only stretched a bit**: same length : height : width. Side views must match wherever his head does not decide the shape. A straight edge stays straight.
+- **Rings of the cup have at most 12 points.** Crests may have more, never brick-like.
+- **Masks** closed, bulging outwards, even.
 - **Brims even in width** all the way round. "Horrendously uneven" ones were refused (`references/todo/helmets_his_brim_uneven_from_above.png`).
 - **Cheek guards**: faithful outline, joined to the rim; a straight sheet stays straight, never bent.
 - **Nose guards** fit his nose, which is longer than the mod's.
@@ -51,7 +41,7 @@ All of the message above is worked in, as rules for all 101. Wait for his notes 
 - Triangle count does not matter now: he will pass them through a decimate modifier when he is happy with all.
 - Crests, plumes, feathers and horns in the faction's second colour; metal parts (combs, knobs, holders) in the helmet's colour. Smooth shading.
 - Explain in plain words, no code names, and explain a new method before building it.
-- His pictures: `references/todo/helmets_his_*.png` (this round), `helmets_now_*`, `helmets_first_*`, `helmets_test_*` (older helmets, refused).
+- His pictures: `references/todo/helmets_his_*.png` (all rounds; `his_3` is the last), `helmets_first_*`, `helmets_test_*` (older helmets, refused).
 
 ## Run it
 ```
@@ -69,12 +59,12 @@ python3 page.py [numbers from 1] [--out f.html]   # the page for him; a field pe
 ## How it works
 1. `which_model.py` -> `data/names.json`: which mod model and paint each helmet comes from.
 2. `data/marks.json`: eyes, nose, mouth, chin (heights) and ear (forwards, height) of every original, read off its paint by eye. `Place` in `rings.py` sets the mod's head on his by them. No `ear`: hidden on the original.
-3. `edge.py`, `learn.py`, `score_edges.py` -> `data/lines.json`: the painted lower edge, learnt from hand traces. `data/lines_by_hand.json` goes before it (facts read off the originals, never fixes).
+3. `data/rims.json`: the lower edge of every original, traced by hand from the side. `data/metal.json`: the metal line in the crest's base (2 5 32 38 45 46 47 80 83 84 101), also by hand. `data/lines_by_hand.json`: other facts read off the originals, never fixes.
 4. `recognise.py`: which piece is bowl, neck guard, cheek guard, nose guard, crest, comb, or hair and face.
-5. `rings.py`: `Helmet.measure` marks the original's edge in 61 directions, and where a peak or guard leaves the bowl (the hollow above it). `Helmet.build` lays the lowest whole ring, takes every ring from the original's cross-section (`section`: the tightest line round the original and his head), and extrudes what hangs lower and the lips. `swell` widens whole rings where his head would show; `curl` bends tips. The agreed amounts are `BRIM`, `CURLY`, `LONGER` here, `BIGGER`, `THICK` in `standing.py`.
-6. `guards.py`: cheek guards and masks: rows of squares that begin on the edge's own points and lie on his face (`face_out`), as wide in every row as the original's.
-7. `standing.py`: combs, crests, spikes; knobs are the original's own faces; `holder` makes the metal under a crest; animal hides are the original's own faces.
-8. `build.py` puts a helmet together and saves the marks of both models; `page.py` shows them ("Show marks"); `compare.py` measures the finished models. `crests.py`, `ladder.py`, `slices.py`, `common.py` are the small tools below.
+5. `rings.py`: `Place` enlarges the original by ONE factor in all directions, eyes on eyes, until his head fits (1.05 to 1.17), and leans only the edge: up from the eyes, down at the back. `Helmet` reads the enlarged shape and lays rings of 12 points on it. Peaks, brims and neck guards are lips that begin at the hollow above them. `swell` and `room` push single spots out where his head would show; `curl` bends tips. Agreed amounts: `BRIM`, `CURLY`, `LONGER` here, `BIGGER`, `THICK`, `COMB` in `standing.py`.
+6. `guards.py`: cheek guards are the original's own sheets with the original's outline, folded at the corner of his boxy face and joined to the cup. Masks: rows measured on the original's mask, bulging outwards, with eye holes.
+7. `standing.py`: combs, crests, spikes, and the metal under a crest (`metal`); knobs and animal hides are the original's own faces.
+8. `build.py` puts a helmet together and saves the marks of both models (edge, middle line, cheek guards, mask, crest metal); `page.py` shows them ("Show marks"); `compare.py` measures side, front, top, edge, straightness, peaks, cheek guards, masks, crests, metal and the 12-point limit. `crests.py`, `ladder.py`, `slices.py`, `common.py` are the small tools below.
 
 ## His head
 `data/newbody.npz` is `BASE BODY.001` (174 points, 342 triangles) of the `units.blend` he sent on 29 December: narrower, less blocky, longer chin. When he sends another: `python3 tools/helmets/new_head.py units.blend` (needs bpy) reads the head; the eyes are set in `blender/eyes.json` (`bake_fabric.py` paints them); then check that the named points (`spot(...)` in `common.py` and `build.py`) still are the right corners, and build all.

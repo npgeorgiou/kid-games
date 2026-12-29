@@ -1,10 +1,12 @@
-"""Cheek guards, nose guards and masks: sheets of squares that begin at the helmet's edge, point on point, and lie along his face.
-1. CHEEK GUARD: the original's outline read as directions round the head and heights, set on his face by the marks (eyes, nose, mouth, chin): rows of squares from the edge down, every row as wide as the original's there.
+"""Cheek guards, nose guards and masks. They are the original's own sheets: enlarged like the cup, stretched downwards as his face is longer (eyes, mouth and chin on eyes, mouth and chin), kept as far from his face as from the original's.
+1. CHEEK GUARD: the original's painted outline and its own few faces; its top reaches the cup's edge.
 2. NOSE GUARD: a straight bar over his nose.
-3. MASK: the same rows from ear to ear, over his nose in front, with holes for his eyes."""
+3. MASK: rows of squares measured on the original's mask, from the edge of the cup down, with holes for his eyes."""
 from rings import *
 import mapbox_earcut
+from shapely.geometry import box as box_
 from shapely import affinity
+FOLD=.186                                                                        # where the side of his face turns to its front
 def polygon_of(P,F,plane=(1,2)):
     g=unary_union([Polygon(P[t][:,plane]).buffer(5e-4) for t in F if abs(np.linalg.det(np.c_[P[t][:,plane],[1,1,1]]))>1e-8]);return max(g.geoms,key=lambda q:q.area) if g.geom_type!='Polygon' else g
 def few_corners(g,most=9):
@@ -12,88 +14,87 @@ def few_corners(g,most=9):
     g=Polygon(g.exterior).buffer(.006).buffer(-.012).buffer(.006);g=max(g.geoms,key=lambda q:q.area) if g.geom_type!='Polygon' else g;t=.002
     while len(g.simplify(t).exterior.coords)-1>most:t*=1.2
     return g.simplify(t)
-_FACE=None
-NOSE_=dense(BP,HEAD_F,8);NOSE_=NOSE_[(NOSE_[:,2]>1.43)&(abs(NOSE_[:,0])>.035)]                                  # his skin beside the nose
-def face_out(th,z,nose=False):
-    """how far his skin is from the middle, without steps: the tightest line without hollows round every height"""
-    global _FACE
-    if _FACE is None:
-        from scipy.spatial import ConvexHull
-        S=dense(BP,SK,30);S=S[S[:,2]>1.465];A=np.radians(np.arange(0,181,2));H=np.arange(1.40,1.72,.005);R=[]
-        for q in H:
-            m=S[abs(S[:,2]-max(q,1.475))<.007][:,:2]-[0,CY];e=ConvexHull(np.vstack([m,m*[-1,1]])).equations;v=np.c_[np.sin(A),np.cos(A)]@e[:,:2].T;R.append(np.where(v>1e-9,-e[:,2]/np.where(v>1e-9,v,1),np.inf).min(1))
-        from scipy.interpolate import RegularGridInterpolator
-        _FACE=RegularGridInterpolator((H,A),np.array(R),bounds_error=False,fill_value=None)
-    return _FACE(np.stack(np.broadcast_arrays(np.clip(z,1.40,1.71),th),-1))
-def edge_at(h,th):
-    """the helmet's edge in the directions th: how far out, how high"""
-    E=h.inner;return np.interp(th,h.th,np.hypot(E[:,0],E[:,1]-CY)),np.interp(th,h.th,E[:,2])
-def sheet(h,rows,cols,off,hole=None):
-    """squares from the edge down: rows = [(height, front direction, back direction)], off = how far from the skin at each row. The first row lies on the edge itself"""
-    V=[];n=cols;full=[];fo=[]
-    for k,(q,f_) in enumerate(zip(rows,off)):                                     # no row further than 3 cm from the next, so that the sheet follows his face
-        if k:
-            m=max(1,int(np.ceil((rows[k-1][0]-q[0])/.032)))
-            for i in range(1,m):w=i/m;full.append(tuple(a+(b-a)*w for a,b in zip(rows[k-1],q)));fo.append(off[k-1]+(f_-off[k-1])*w)
-        full.append(q);fo.append(f_)
-    rows,off=full,fo
-    for k,(z,a,b) in enumerate(rows):
-        t=np.linspace(a,b,n)
-        if k==0:r,zz=edge_at(h,t);r=r-.002;zz=zz+.004
-        else:r0,z0=edge_at(h,t);zz=z0-.014 if k==1 else np.minimum(z,z0-.014-.004*(k-1));w=np.clip((z0-zz)/.05,0,1);r=face_out(t,zz)+GAP+.002+off[k];r=np.maximum(r,(1-w)*(r0-.002)+w*r)
-        V.append(ring_point(t,r,zz))
-    m=len(rows);V=np.vstack(V);V[n:]=clear_of(V[n:],n,m-1);return V,[(n*a+c,n*a+n+c,n*a+n+c+1,n*a+c+1) for a in range(m-1) for c in range(n-1)]
-def clear_of(V,n,m,skin=None):
-    """the whole sheet a little further out, as far as his face still shows through it"""
-    S=skull() if skin is None else skin;S=S[(S[:,0]>=0)&(S[:,2]<V[:,2].max()+.01)&(S[:,2]>V[:,2].min()-.01)];o=np.c_[0*S[:,0],0*S[:,0]+CY,S[:,2]];u=S-o;r=np.linalg.norm(u,axis=1);u=u/np.maximum(r,1e-6)[:,None]+[1e-5,0,1e-6];T=np.array([t for a in range(m-1) for c in range(n-1) for t in((n*a+c,n*a+n+c,n*a+n+c+1),(n*a+c,n*a+n+c+1,n*a+c+1))])
-    for _ in range(4):
-        a=V[T[:,0]];e1,e2=V[T[:,1]]-a,V[T[:,2]]-a;h_=np.cross(u[:,None],e2[None]);det=(h_*e1).sum(2);det=np.where(abs(det)<1e-12,1e-12,det);s=o[:,None]-a[None];U=(h_*s).sum(2)/det;q=np.cross(s,e1[None]);W=(u[:,None]*q).sum(2)/det;d=(e2[None]*q).sum(2)/det;d=np.where((U>=0)&(W>=0)&(U+W<=1)&(d>.01),d,np.inf).min(1);need=np.where(np.isfinite(d),r+.003-d,0).max()
-        if need<.0005:break
-        v=V[:,:2]-[0,CY];V=V+np.c_[v/np.linalg.norm(v,axis=1,keepdims=True)*min(need,.003),0*V[:,0]]
-    return V
-def cheek(h):
-    """points and squares of the cheek guard on his left, or None"""
-    place=Place(h.n,True);place.shift=0.;L=[(place(p),f) for p,f,q in recog_(h.n)['out'] if q==1];L=[(p*[np.sign(p[:,0].mean()) or 1,1,1],f) for p,f in L]
-    if not L:return None
-    L=[max(L,key=lambda l:np.linalg.norm(np.cross(l[0][l[1][:,1]]-l[0][l[1][:,0]],l[0][l[1][:,2]]-l[0][l[1][:,0]]),axis=1).sum())];P,F=joined(L);S=dense(P,F,24).reshape(-1,3);t=np.arctan2(np.maximum(S[:,0],1e-4),S[:,1]-CY);z=S[:,2];g=np.radians(np.arange(4,120,1.))
-    x=face_out(g[None],np.clip(z,1.45,1.7)[:,None])*np.sin(g);t2=np.array([np.interp(q,np.maximum.accumulate(r_),g) for q,r_ in zip(S[:,0],x)]);w=np.clip((.85-S[:,0]/x.max(1))/.3,0,1);t=t*(1-w)+t2*w                                                     # seen from the front as far from the mouth as on the original
-    r=np.hypot(S[:,0],S[:,1]-CY);H=np.arange(z.min()+.003,z.max(),.004);A=[];O=[]
-    for q in H:
-        m=abs(z-q)<.004;A.append(np.percentile(t[m],(1,99)) if m.sum()>4 else (np.nan,np.nan));O.append(np.median(r[m]-face_out(t[m],z[m])) if m.sum()>4 else np.nan)
-    A=np.array(A);O=np.array(O);k=np.isfinite(A[:,0]);H,A,O=H[k],A[k],O[k];top=float(edge_at(h,np.array([A[-6:].mean()]))[1][0]);use=H<top-.012
-    if use.sum()<4:return None
-    H,A,O=H[use][::-1],A[use][::-1],O[use][::-1]                                  # from the edge down
-    for v,s_ in((A[:,0],1),(A[:,1],-1)):v[:]=calm(v,3)
-    eye=(H>EYES[...,2].min()-.006);A[eye,0]=np.maximum(A[eye,0],np.radians(38));lips=(H<LIPS+.02);A[:,0]=np.maximum(A[:,0],[float(np.interp(.027 if l else .036,face_out(g,q)*np.sin(g),g)) for q,l in zip(H,lips)]);A[:,1]=np.maximum(A[:,1],A[:,0]+.03)
-    k=corners_(np.c_[A*.13,H],.0035);k=k if len(k)<11 else corners_(np.c_[A*.13,H],.006);u_=H<H[0]-.02;off=np.clip(np.polyval(np.polyfit(H[u_],np.clip(O[u_],-.02,.08),1),H)-.012,0,.05)*np.clip((top-H)/.07,0,1) if u_.sum()>5 else 0*H
-    a,b=A[:3].mean(0);near=H>H[0]-.035;b=max(A[near,1].max(),a+.12);A[near,1]=np.maximum(A[near,1],b)                                       # joined to the edge as wide as it is below it
-    k=[i for c,i in enumerate(k) if c in(0,len(k)-1) or H[k[c-1]]-H[i]>.010 and H[i]-H[k[-1]]>.010];low_=edge_at(h,np.linspace(a,b,7))[1].min()-.014;k=[i for i in k if H[i]<low_-.010]
-    rows=[(top,a,b),(low_,np.interp(low_,H[::-1],A[::-1,0]),b)]+[(H[i],*A[i]) for i in k];off=np.r_[0,np.interp(low_,H[::-1],off[::-1]),off[k]];V,Q=sheet(h,rows,7,off);return outward(V,Q)
 def outward(V,Q,o=(0,CY,1.62)):
     return V,[q if np.dot(np.cross(V[q[1]]-V[q[0]],V[q[2]]-V[q[0]]),V[q[0]]-o)>0 else (q[2],q[1],q[0],q[0]) if q[2]==q[3] else q[::-1] for q in Q]
-def nose_guard(h):
-    place=Place(h.n,True);place.shift=0.;L=[(place(p),f) for p,f,q in recog_(h.n)['out'] if q==2]
+def down_face(h,P):
+    """below the eyes: as much longer as his face is (his chin, mouth and nose on the original's)"""
+    m=MARKS[h.n];s=h.place.size;P=np.array(P,float);z=np.array([m['chin'],m['mouth'],m['eyes']]);old=EYE+(z-m['eyes'])*s;k=np.polyfit(old-EYE,np.array([CHIN,LIPS,EYE])-EYE,1)[0];k=float(np.clip(k,1.,1.35));P[:,2]=np.where(P[:,2]<EYE,EYE+(P[:,2]-EYE)*k,P[:,2]);return P
+def rim_height(h,P):
+    """the cup's edge over a point seen from the side"""
+    _,feet,r=h.rows();r=np.array([feet[c] if c>=0 and h.flared[c] else p for p,c in zip(r,h.col)]);o=np.argsort(r[:,1]);       # under a peak or brim: where it leaves the bowl
+    return np.interp(P[:,1],r[o,1],r[o,2]),np.interp(P[:,1],r[o,1],r[o,0])
+def half_poly(h):
+    """the outline of a cheek guard in the original's side view, cleaned: many small teeth become a line, corners stay"""
+    out=by_hand('guard',h.n);P0,F0=original(h.n)[:2]
+    if out:return Polygon(out),P0,F0,None
+    L=[(p*[np.sign(p[np.unique(f)][:,0].mean()) or 1,1,1],f) for p,f,q in recog_(h.n)['out'] if q==1]
     if not L:return None
-    P,F=joined(L);w=float(np.clip(abs(P[:,0]).max(),.008,.016));z1=h.inner[0,2];y1=h.inner[0,1];z0=float(np.clip(P[:,2].min(),NOSETIP[2]+.004,NOSEMID[2]-.01));nose=lambda z:np.interp(z,[NOSETIP[2],NOSEMID[2],NOSETOP[2]],[NOSETIP[1],NOSEMID[1],NOSETOP[1]])+GAP
-    Z=[z for z in (z1-.004,NOSEMID[2],z0) if z>=z0];R=[(y1-.004,z1+.012)]+[(max(nose(z),y1-.004) if z==Z[0] else nose(z),z) for z in Z];k=np.linspace(1.1,1.2,len(R));V=[(s*w*a,y,z) for (y,z),a in zip(R,k) for s in(-1,1)];return outward(np.array(V),[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(R)-1)])
+    area=lambda l:polygon_of(*l).area;big=max(L,key=area);L=[l for l in L if polygon_of(*l).buffer(.004).intersects(polygon_of(*big)) and area(l)>.15*area(big)];P,F=joined(L);g=polygon_of(P,F);g=Polygon(g.exterior).buffer(-.0045).buffer(.0045);g=max(g.geoms,key=lambda q:q.area) if g.geom_type!='Polygon' else g;return g,P,F,L
+def cheek(h):
+    """points and squares of the cheek guard on his left, or None"""
+    r=half_poly(h)
+    if r is None:return None
+    g,P,F,own=r;t=.0022
+    while len(g.simplify(t).exterior.coords)-1>16:t*=1.15
+    c=np.array(g.simplify(t).exterior.coords)[:-1];o=[]
+    from crests import hit
+    y0,z0,y1,z1=g.bounds;T=P[F];pl=h.place;yf=(FOLD-MID-pl.dy)/pl.size+MOD_MID+pl.my;fold=[]
+    if y0+.012<yf<y1-.012:                                                        # his face is a box: the sheet folds where its side turns to the front
+        cc=[]
+        for a,b in zip(c,np.roll(c,-1,0)):
+            cc.append(a)
+            if (a[0]-yf)*(b[0]-yf)<0:k=(yf-a[0])/(b[0]-a[0]);q=a+(b-a)*k;cc.append(q);fold.append(q[1])
+        c=np.array([p for i,p in enumerate(cc) if i==0 or np.linalg.norm(p-cc[i-1])>.004]);fold=sorted(fold);fold=[(yf,z) for lo,hi in zip(fold[::2],fold[1::2]) for z in np.linspace(lo,hi,max(2,int((hi-lo)/.035)+1))[1:-1]]
+    inner=fold+[] if fold else [(a,b) for a,b in np.unique(P[F].reshape(-1,3)[:,1:].round(4),axis=0) if g.buffer(-.012).contains(__import__('shapely').Point(a,b))] if own else [];X=np.vstack([c,np.array(inner).reshape(-1,2)])
+    side=lambda q:np.nan_to_num(hit(P,F,np.c_[0*q[:,0]+1e-5,q],np.tile([1.,1e-6,1e-6],(len(q),1))),nan=np.nan);C=np.array(g.centroid.coords[0]);x=side(X)
+    for w in(.985,.96,.92,.86,.75):                                              # just inside, where the cleaned outline runs outside the sheet
+        m=np.isnan(x)
+        if m.any():x[m]=side(C+(X[m]-C)*w)
+    x=np.where(np.isnan(x),np.nanmedian(x),x)
+    if own is None:x=x+.004
+    from scipy.spatial import Delaunay
+    D=Delaunay(X).simplices;D=[t_ for t_ in D if g.simplify(t).buffer(2e-4).contains(Polygon(X[t_]).buffer(-2e-4)) and Polygon(X[t_]).area>1e-7];V=np.c_[x,X];V=down_face(h,h.place(V));top=X[:,1]>z1-.35*(z1-z0)
+    zr,xr=rim_height(h,V);V0=V.copy();up=np.where(top&(X[:,1]>z1-.03),1.,0.);V[:,2]=np.where((V[:,2]<zr+.004)&(up>0),zr,V[:,2]);V[:,2]=np.where(top,np.minimum(V[:,2],zr),V[:,2]);V[:,0]=np.where((V[:,2]>zr-.006)&(up>0),xr-.004,np.where(V[:,2]>zr-.006,np.minimum(V[:,0],xr-.004),V[:,0]))
+    S=dense(BP,SK,16);S=S[(S[:,0]>0)&(S[:,1]>-.02)];tz,bz=V[:,2].max(),V[:,2].min();Q=np.array(D);w=np.clip((tz-V[:,2])/.035,0,1)
+    side_=np.array([S[(abs(S[:,1]-min(y,FOLD-.004))<.014)&(abs(S[:,2]-max(z,CHIN+.012))<.014)][:,0].max(initial=0) for _,y,z in V]);V[:,0]=np.where(V[:,1]<FOLD+.006,np.maximum(V[:,0],side_*w+w*(GAP+.003)),V[:,0])      # beside his face
+    for i,(x,y,z) in enumerate(V):                                                # before his face
+        if y>=FOLD+.006:q=S[(abs(S[:,0]-x)<.014)&(abs(S[:,2]-max(z,CHIN+.012))<.014)];V[i,1]=max(y,(q[:,1].max()+GAP+.003)*w[i]+y*(1-w[i])) if len(q) else y
+    ey=(V[:,1]>.15)&(V[:,2]>EYE-.050)&(V[:,0]<.088);V[ey,0]=.088                   # it ends behind his eye
+    K=S[(S[:,2]<tz-.012)&(S[:,2]>max(bz,CHIN))]
+    for _ in range(20):                                                           # the last millimetres: the points round the spot
+        o_=np.c_[0*K[:,0],0*K[:,0]+CY,K[:,2]];u=K-o_;r=np.linalg.norm(u,axis=1);u=u/r[:,None]+[1e-5,0,1e-6];d=hit(V,Q,o_,u);need=np.nan_to_num(r+.003-d,nan=-1);need[need>.05]=-1;i=int(need.argmax())
+        if need[i]<.0007:break
+        p=o_[i]+u[i]*d[i];k=np.argsort(np.linalg.norm(V-p,axis=1))[:3];V[k,:2]+=u[i,:2]*min(need[i],.006)
+    return outward(V,[(*q,q[-1]) for q in Q.tolist()])
+def nose_guard(h):
+    L=[(down_face(h,h.place(p)),f) for p,f,q in recog_(h.n)['out'] if q==2]
+    if not L and not by_hand('nose bar',h.n):return None
+    P=joined(L)[0] if L else np.array([[.011,0,NOSETIP[2]+.006]]);w=float(np.clip(abs(P[:,0]).max(),.008,.016));y1,z1=h.rows()[2][0,1:];z0=float(np.clip(P[:,2].min(),NOSETIP[2]+.004,NOSEMID[2]-.01));nose=lambda z:np.interp(z,[NOSETIP[2],NOSEMID[2],NOSETOP[2]],[NOSETIP[1],NOSEMID[1],NOSETOP[1]])+GAP
+    R=[(y1-.003,z1+.012),(y1-.003,z1-.004),(max(nose(NOSEMID[2]),y1-.012),NOSEMID[2]),(max(nose(z0),y1-.012),z0)];k=np.linspace(1.1,1.2,len(R));V=[(s*w*a,y,z) for (y,z),a in zip(R,k) for s in(-1,1)];return outward(np.array(V),[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(R)-1)])
 def mask(h):
+    """rows from the cup's edge down; every row the tightest line round the original's mask there, so it bulges outwards and closes against the cup"""
     kind=by_hand('mask',h.n)
     if not kind:return None
-    bottom=1.575 if kind=='mail' else CHIN-.012;ex,er=EYES[1][0,0],.0235;ez0,ez1=EYES[...,2].min()-.005,EYES[...,2].max()+.004;back=np.radians(72 if kind!='face' else 60);Z=[z for z in(ez1,ez0,(ez0+NOSETIP[2])/2,NOSETIP[2],LIPS,(LIPS+CHIN)/2,CHIN+.01,bottom) if z>=bottom-1e-6];V=[];n=7
-    side=lambda z:float(np.interp(z,[CHIN-.02,LIPS,EYE],[back*.72,back*.9,back]));g=np.radians(np.arange(2,100,1.));to=lambda x,z:float(np.interp(x,np.maximum.accumulate(face_out(g,z)*np.sin(g)),g))
-    y_top=float(h.inner[0,1]);ridge=lambda z:float(np.interp(z,[CHIN-.02,NOSETIP[2],h.inner[0,2]],[NOSETIP[1]-.012,NOSETIP[1]+GAP,y_top]))      # from the side one line from the edge over the nose and on down
-    for k,z in enumerate([None]+Z):
-        q=ez1 if z is None else z;t=np.array([1e-3,to(ex-er,q),to(ex+er,q)]);e=max(side(q),t[2]+.12);t=np.r_[t,np.linspace(t[2],e,5)[1:]]
-        if z is None:r,zz=edge_at(h,t);r=r-.002;zz=zz+.004
-        else:
-            r0,z0=edge_at(h,t);zz=np.full(n,z);zz=np.minimum(zz,z0-.001);r=face_out(t,zz)+GAP+.002;r[0]=ridge(z)-CY;r[1]=max(r[1],r[1]*.45+.55*(r[0]-(r[0]-r[2])*.35) if z<EYE-.02 else 0)
-            if z==bottom:zz=zz+.03*(t/t[-1])**2
+    P,F=original(h.n)[:2];f=recog.parts(P,F)[by_hand('mask part',h.n)];mail=kind=='mail';P=h.place(P);P=down_face(h,P) if not mail else P;q=P[np.unique(f)];bottom=max(q[:,2].min(),CHIN-.035) if not mail else 0
+    ex,er=EYES[1][0,0],.0235;ez0,ez1=EYES[...,2].min()-.006,EYES[...,2].max()+.005;rim=h.rows()[2];ta=np.arctan2(rim[:,0],rim[:,1]-CY);end=np.pi if mail else np.radians(50) if kind=='face' else float(np.percentile(np.arctan2(abs(q[:,0]),q[:,1]-CY),92));Sf=dense(P,f,24).reshape(-1,3)
+    def row(z,th):
+        s=Sf[abs(Sf[:,2]-np.clip(z,Sf[:,2].min()+.006,Sf[:,2].max()-.006))<.007][:,:2]-[0,CY];e=ConvexHull(np.vstack([s,s*[-1,1]])).equations;v=np.c_[np.sin(th),np.cos(th)]@e[:,:2].T;return np.where(v>1e-9,-e[:,2]/np.where(v>1e-9,v,1),np.inf).min(1)
+    g=np.linspace(1e-3,end,90);to=lambda x,z:float(np.interp(x,np.maximum.accumulate(row(z,g)*np.sin(g))[:45]+1e-7*np.arange(45),g[:45]))
+    low=(lambda th:np.interp(th,[0,.30,.75,1.4,np.pi],[NOSETIP[2]+.004,1.560,1.548,1.560,rim[-1,2]-.055])) if mail else (lambda th:bottom+0*th)
+    Z=[None,ez1,ez0,NOSETIP[2] if not mail else None,LIPS,(LIPS+CHIN)/2,'low'] if not mail else [None,ez1,ez0,'low'];rest=[1.25,1.75,2.4,np.pi] if mail else [end*.62,end*.8,end];V=[];K=NOSE_[NOSE_[:,2]<rim[0,2]]
+    cols=[]
+    for z in Z:
+        zz=(ez1 if z is None else ez0 if z=='low' else z);t=np.array([1e-3,to(ex-er,zz),to(ex+er,zz)]);cols.append(np.r_[t,[max(r_,t[-1]+.08) for r_ in rest]])
+    n=len(cols[0])
+    for z,t in zip(Z,cols):
+        r_z=np.interp(t,ta,rim[:,2]);r_r=np.interp(t,ta,np.hypot(rim[:,0],rim[:,1]-CY));zz=r_z+.003 if z is None else low(t) if z=='low' else np.minimum(z,r_z-.004);r=np.array([row(a,np.array([b]))[0] for a,b in zip(zz,t)])
+        if z is None:r=np.minimum(r_r-.001,np.maximum(r,r_r-.012))
         V.append(ring_point(t,r,zz))
-    m=len(V);V=np.vstack(V);V[n:]=clear_of(V[n:],n,m-1,NOSE_)
-    N=dense(BP,HEAD_F,12);N=N[(N[:,0]>=0)&(N[:,0]<.035)&(N[:,2]<h.inner[0,2])&(N[:,2]>bottom+.03)&(N[:,1]>CY)];T=np.array([t for a in range(1,m-1) for t in((n*a,n*a+n,n*a+n+1),(n*a,n*a+n+1,n*a+1))])
-    from crests import hit
-    for _ in range(12):                                                           # over the sides of his nose
-        d=CY+hit(V,T,N*[1,0,1]+[1e-5,CY,0],np.tile([0,1.,0],(len(N),1)))-N[:,1]
-        if not np.nanmin(np.where(np.isfinite(d),d,9))<.003:break
-        V[n+1::n,1]+=.002
-    Q=[(n*a+c,n*a+n+c,n*a+n+c+1,n*a+c+1) for a in range(m-1) for c in range(n-1) if not(c==1 and a==1)];return outward(np.vstack(V),Q)
+    V=np.array(V);m=len(V);T=np.array([t for a in range(1,m-1) for c in range(n-1) for t in((n*a+c,n*a+n+c,n*a+n+c+1),(n*a+c,n*a+n+c+1,n*a+c+1))]);from crests import hit
+    if not mail:K=K[(K[:,2]>bottom)]
+    for _ in range(30):                                                           # his face behind it: the whole mask a little larger from the edge downwards, no single dent
+        W=V.reshape(-1,3);o=np.c_[0*K[:,0],0*K[:,0]+CY,K[:,2]];u=K-o;r=np.linalg.norm(u,axis=1);u=u/r[:,None]+[1e-5,0,1e-6];d=hit(W,T,o,u);need=np.nan_to_num(r+.003-d,nan=-1)
+        if need.max()<.0005:break
+        k=min(need.max(),.004)/.2;w=np.clip((h.rows()[2][0,2]-V[...,2:])/.045,0,1);V[...,:2]=[0,CY]+(V[...,:2]-[0,CY])*(1+k*w)
+    V=V.reshape(-1,3);Q=[(n*a+c,n*a+n+c,n*a+n+c+1,n*a+c+1) for a in range(m-1) for c in range(n-1) if not(c==1 and a==1)];return outward(V,Q)
+NOSE_=dense(BP,HEAD_F,8);NOSE_=NOSE_[(NOSE_[:,2]>1.43)&(NOSE_[:,0]>=0)&(NOSE_[:,1]>CY)]      # his face with the nose

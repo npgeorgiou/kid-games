@@ -34,7 +34,7 @@ def vn(P,F):
     k,i=np.unique(P.round(4),axis=0,return_inverse=True);i=i.ravel()[F];T=P[F];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);N=np.zeros_like(k)
     for c in range(3):np.add.at(N,i[:,c],n)
     N=N[i];return N/(np.linalg.norm(N,axis=2,keepdims=True)+1e-12)
-def soft(P,F,limit=55):
+def soft(P,F,limit=70):
     """smooth shading like Blender's 'auto smooth': faces that meet at more than limit degrees keep a visible crease (the foot of a brim)"""
     k,i=np.unique(P.round(4),axis=0,return_inverse=True);I=i.ravel()[F];T=P[F];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);u=n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-12);by=[[] for _ in k];N=np.zeros((len(F),3,3));c=np.cos(np.radians(limit))
     for t,f in enumerate(I):
