@@ -1,5 +1,14 @@
-"""Small things the builder and the page share: lines as pairs of points and the marks of a face."""
-from standing import *
+"""What the cut, the page and the tests share: eyes, nose, mouth, chin and ears of the originals, their lower edges, lines as pairs of points."""
+from common import *
+from recognise import by_hand
+NOSE_BASE,LIPS=spot(0,.213,1.558)[2],1.520                                       # his mouth: a third of the way from the nose down to the chin
+EAR=dict(y=(.034,.092),z=(EYE-.088,EYE-.004))                                    # where his ears belong: from under the eyes' height to the foot of the nose, behind the middle of the cheek
+MARKS={int(k):v for k,v in json.load(open('marks.json')).items()}                # eyes, nose, mouth, chin and ears of every original, read off its paint
+RIMS={int(k):np.array(v) for k,v in json.load(open('rims.json')).items()}        # the lower edge of every original seen from the side: (forwards, height), front to back
+def joined(L):
+    P=[];F=[];o=0
+    for p,f in L:P.append(p);F.append(np.asarray(f)+o);o+=len(p)
+    return np.vstack(P),np.vstack(F)
 def segments(*L):
     """lines as pairs of points"""
     return np.vstack([np.stack([l[:-1],l[1:]],1).reshape(-1,3) for l in L if len(l)>1])

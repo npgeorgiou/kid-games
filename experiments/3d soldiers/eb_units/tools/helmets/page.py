@@ -1,5 +1,5 @@
 """The page he judges the helmets on: every one as two MODELS that turn together, the original with its paint left, ours on his head right. Never pictures.
-python3 page.py [numbers, counted from 1 as he counts] [--out file.html]   (default: all that cut.py makes, ../../output/helmets_old_new.html)"""
+python3 page.py [numbers, counted from 1 as he counts] [--out file.html]   (default: all 100, ../../output/helmets_old_new.html)"""
 import io
 from build import *
 from faces import faces
@@ -26,7 +26,7 @@ def one(n):
     d=np.load(f'c{n}.npz');P,F,sec,pc=d['P'],d['F'],d['sec'].astype(bool),d['pc'];parts=[];nq=nt=0
     for j in np.unique(pc):
         k=pc==j;c=int(sec[k][0]);p,no=corners(P,F[k],soft);Q=faces(F[k],d['diag']);nq+=sum(len(q)==4 for q in Q)*(1-c);nt+=sum(len(q)==3 for q in Q)*(1-c)
-        E=np.array(sorted({tuple(sorted((q[a],q[(a+1)%len(q)]))) for q in Q for a in range(len(q))}));parts.append(dict(p=p,n=no,c=c,e=points(P[E])))
+        E=np.array(sorted({tuple(sorted((q[a],q[(a+1)%len(q)]))) for q in Q for a in range(len(q))}));parts.append(dict(p=p,n=no,c=c,q=int(d['role'][k][0]),e=points(P[E])))
     p0,f0,u0,t0=original(n);f0=f0[:,::-1];p,no=corners(p0,f0,soft);b=io.BytesIO();Image.fromarray(cv2.resize(t0,(256,256),interpolation=cv2.INTER_AREA) if t0.shape[0]>256 else t0).save(b,'WEBP',quality=80,exact=True)
     return dict(name=f'{n+1} {NAMES[n][0]}',nq=int(nq),nt=int(nt),crest=int(sec.sum()),parts=parts,op=p,on=no,ou=b64(u0[f0].reshape(-1),np.float32),tex='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),bad='',marks=[points(d[k]) for k in('m0','m1','m2','m3')],**tests(n))
 HTML='''<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Helmets old and new</title><style>

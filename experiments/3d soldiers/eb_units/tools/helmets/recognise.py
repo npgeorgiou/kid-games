@@ -157,7 +157,7 @@ def pieces_of(n,under=False):
     if ridge is not None:rp=weld(p,ridge[:,::-1]);f=f[~rg];note.append('ridge')
     tl=by_hand('tail',n)                                                              # the tip of a cap that hangs down behind it: a piece of its own
     if tl:                                                                            # whatever hangs outside another sheet of the cap behind the head
-        from crests import first_hit
+        from common import first_hit
         c_=p[f].mean(1);v=c_[:,:2]-[0,.057];d_=np.hypot(*v.T);k=(c_[:,1]<0)&(c_[:,2]>tl)&(first_hit(p,f,np.c_[0*d_,0*d_+.057,c_[:,2]],np.c_[v/d_[:,None],0*d_])<d_-.012);tail=weld(p,f[k][:,::-1]);f=f[~k]
     out.insert(0,(*weld(p,f[:,::-1]),0))
     if tl:out.append((*tail,4));note.append('tail')
@@ -236,7 +236,6 @@ def pieces_of(n,under=False):
         z=rp[0][:,2].max()
         if not any(h['v'][5]>z and h['v'][2]<z and h['v'][3]-h['v'][0]<.1 and abs(h['v'][0]+h['v'][3])<.05 and h['v'][4]-h['v'][1]>.2 for h in g):out.append((*rp,4))    # hidden under a crest otherwise
     # layers that lie under another layer of the helmet are never seen: only the outside stays (not where the top curls over, there one part stands before another)
-    from ladder import curls
     Z0=[x for x in out if x[2]==0];off=0;PA=np.vstack([x[0] for x in Z0]);FA=[]
     for x in Z0:FA.append(x[1]+off);off+=len(x[0])
     if curls(PA,np.vstack(FA),Z(s[0]))[0] is None:
@@ -259,3 +258,9 @@ if __name__=='__main__':
         P,F,U,t,prt,s,L,tab=recognise(n);dr=HE.DROP.get(NAMES[n][1],[])
         print(f'--{n} {NAMES[n][0][:24]} drop{dr} parts{HE.PARTS.get(NAMES[n][1],"")}')
         for d in tab:print('  ',d['k'],'face%.3f'%d['face'],'n%d seen%.2f ar%.3f cov%.2f up%.2f z%.2f-%.2f th%d-%d x%.2f-%.2f y%.2f..%.2f'%(d['n'],d['seen'],d['area'],d['cover'],d['up'],d['z0'],d['z1'],d['th0'],d['th1'],d['x0'],d['x'],d['y0'],d['y1']),d['col'].round().astype(int).tolist())
+def curls(P,F,above):
+    """the height from which a helmet has to be followed along its own bend: a neck, well narrower than the head, whose top hangs over; or None"""
+    N=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);A=np.linalg.norm(N,axis=1)/2;c=P[F].mean(1);o=c-[0,P[:,1].mean(),above];sg=np.sign((N*o).sum());nz=sg*N[:,2]/(2*A+1e-12);k=(nz<-.25)&(c[:,2]>above+.06)
+    if A[k].sum()<.0012:return None,0
+    z=P[F[k]][:,:,2].min()-.004;W=np.random.default_rng(1).dirichlet((1,1,1),60);S=np.einsum('rk,fkc->frc',W,P[F]).reshape(-1,3);q=S[abs(S[:,2]-z)<.012];y=np.ptp(q[:,1]) if len(q) else 9
+    return (z if .1<y<.25 and np.ptp(q[:,0])<.2 and P[:,2].max()-z>.07 else None),A[k].sum()

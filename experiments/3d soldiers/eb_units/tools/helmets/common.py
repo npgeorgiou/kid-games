@@ -63,3 +63,12 @@ SKA=skin(8)[0]
 SKA=SKA[SKA[:,2]<RING+.002]
 def dense(P,F,k=8):
     W=np.array([(a/k,b/k,(k-a-b)/k) for a in range(k+1) for b in range(k+1-a)]);return np.einsum('ab,tbc->tac',W,P[F]).reshape(-1,3)
+def hit(P,F,o,u):
+    """how far from o the surface is in every direction u (nan where it is not), the outermost sheet"""
+    if len(u)>300:o=np.broadcast_to(o,u.shape);return np.concatenate([hit(P,F,o[i:i+300],u[i:i+300]) for i in range(0,len(u),300)])
+    a=P[F[:,0]];e1,e2=P[F[:,1]]-a,P[F[:,2]]-a;o=np.broadcast_to(o,u.shape);h=np.cross(u[:,None],e2[None]);det=(h*e1).sum(2);det=np.where(abs(det)<1e-12,1e-12,det);s=o[:,None]-a[None];U=(h*s).sum(2)/det;q=np.cross(s,e1[None]);V=(u[:,None]*q).sum(2)/det;d=(e2[None]*q).sum(2)/det
+    d=np.where((U>=-1e-6)&(V>=-1e-6)&(U+V<=1+1e-6)&(d>.01),d,-1).max(1);return np.where(d>0,d,np.nan)
+def first_hit(P,F,o,u):
+    """how far the nearest sheet is from the points o in the directions u"""
+    a=P[F[:,0]];e1,e2=P[F[:,1]]-a,P[F[:,2]]-a;h=np.cross(u[:,None],e2[None]);det=(h*e1).sum(2);det=np.where(abs(det)<1e-12,1e-12,det);s=o[:,None]-a[None];U=(h*s).sum(2)/det;q=np.cross(s,e1[None]);V=(u[:,None]*q).sum(2)/det;d=(e2[None]*q).sum(2)/det
+    return np.where((U>=-1e-6)&(V>=-1e-6)&(U+V<=1+1e-6)&(d>.01),d,np.inf).min(1)

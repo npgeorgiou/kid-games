@@ -4,16 +4,14 @@
 3. data/noted.json says which tests must fail on the helmets of his second round of notes; prove() checks it on that build. data/noted_first.json: the tests of his first round.
 python3 note_tests.py [numbers from 1] -> t<number - 1>.json in the work folder"""
 from build import *
-from standing import METAL
-from crests import first_hit
 from scipy.ndimage import distance_transform_edt,map_coordinates
 from scipy.optimize import minimize
-import rings as old
 from cut import pieces,own_faces
 SMURF,LOOP=(26,37,39,41,55,75,97,103),.032                                       # he asked for the tips of smurf hats this much further forward
 HIGHER=(38,40,42,44,76)                                                          # he asked for a higher and wider metal base on these; 47 and 80 were too thick
 ARCH=(42,44,76)                                                                  # feathers stand on an arch from side to side
 MASK={5,46,96}
+METAL={int(k):np.array(v) for k,v in json.load(open('metal.json')).items()}      # the metal in which a crest stands, traced on the original: its outer and its inner line (forwards or across, height)
 LIMIT=json.load(open(HERE+'/data/limits.json'))
 EAR_AT=np.array([np.mean(EAR['y']),np.mean(EAR['z'])])
 LOW,LEFT,SIZE=1.15,-.62,(1350,1240)                                                # a side, front or top picture: 1 mm a dot
