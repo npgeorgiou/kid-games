@@ -23,3 +23,4 @@
 - A quiver, crest or cheek piece may be painted with a single line of the picture: `cut` drops such triangles unless `lines` is set.
 - Helmets are shown to him as turnable models, original beside new, never as pictures; look at each one large, from the front, side and behind, before saying it is right.
 - A helmet rule changes many helmets: after any change build all 100 with `tools/helmets/all.sh` and look at them all.
+- A test on helmets counts only when it fails on the helmet he complained about and passes on the original itself: try both before trusting it.

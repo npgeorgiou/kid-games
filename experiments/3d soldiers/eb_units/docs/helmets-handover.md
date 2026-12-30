@@ -6,9 +6,18 @@
 100 helmets of the mod (Europa Barbarorum) made new as clean low-poly models on his own head, from the original's OWN rings. He saw six of them made this way and said "perfect, extremely happy, make all", with these points, all worked in: nose guards down to his longer nose; brims like the one on 5 stick out more; cheek guards without waves, bent round the cheek, placed by his face (nose to nose, mouth to mouth, chin to chin); the tips of smurf hats a bit further forward; the back lower on the neck by turning the lowest ring. All 100 are with him on `output/helmets_old_new.html`. Nothing of it is in the unit maker yet.
 
 ## Do next
-1. Wait for his notes on the page; a wrong ring is put right in `rings_by_hand.py`, a wrong rule in `extrude.py`, and a new kind of fault gets a check in `test_extrude.py` first.
-2. When he accepts them: into the unit maker with his new head (below).
-3. Left out so far: the beard and face on the masks of 5 and 46, the scales under the neck guard of 38 (plain metal now), the two separate leather flaps on each side of 80 (one now), the dark strap before the ear of 5.
+His second round of notes is turned into tests (`tools/helmets/note_tests.py`); on the helmets as they are now every one of them fails, none is worked in yet. Begin only after he says yes to the page with the results.
+1. Keep the domes (rings), corrected; make cheek guards, nose guards, masks, rims, neck guards, crests and knobs new. 101 and 102: the original's own mesh, only stretched.
+2. One helmet at a time beside its original, from the side, front and top, until its tests pass. What was compared by eye goes into `data/seen.json` (`is`: ok or bad, `text`), a finished helmet's points into `data/locked.json` (his number: list of points), so that a later change cannot move it unnoticed.
+3. All helmets: back as low as on the original by turning the lowest ring; gaps round the ear, cheek guard curves, length, width and lean as on the original; rims and neck guards follow the green line from the top; vertical lines straight; top details with few faces.
+4. One helmet each: 1 plume further back; 16 back flat below; 21 neck guard less pointed; 24 two arches in front, neck guard curved; 32 nose guard grows out of the helmet, whose front stands further out; 35 no loose triangles behind the ears; 38 neck guard not bulged; 39 neck guard toned down; 40 metal under the plume; 43 one ball, straight feathers; 46 mask straight, edge not the beard; 52 narrower; 54 forehead covered, two crests higher and wider outwards; 56 small front crest higher; 57 tail grown out of the cap; 63 antennas on the helmet, neck guard; 80 four curved cloth tails; 94 angle front and back from the top; 96 triangular gap at the mouth; 98 no teeth.
+5. When he accepts them: into the unit maker with his new head (below).
+
+## The tests on his notes
+- Limits: `data/limits.json`; those he agreed to: `data/limits_agreed.json`. Never loosen one; only he changes them. The page shows both, a difference in red.
+- `data/noted.json`: which tests must fail on the helmets he wrote about, as they were then. A new note goes in there first; `python3 note_tests.py prove` lists each one a test does not catch: then the test is wrong. It is only true before the helmets are changed.
+- `python3 note_tests.py ideal 20 39`: the original laid on his head must pass the outline tests; if not, the test is wrong.
+- `page.py` takes a result only when it belongs to the very build that is shown; anything else shows as "not run".
 
 ## How he judges them: MODELS, old and new, never pictures
 - Every time helmets change, send him the page made by `tools/helmets/page.py`: each helmet as two models side by side that turn together, the painted original left, ours on his head right, with "Show real faces". It is `output/helmets_old_new.html`.
@@ -42,6 +51,7 @@ cd "experiments/3d soldiers/eb_units/tools/helmets"
 sh all.sh                          # builds all, runs the checks, makes the page; prints only what is wrong
 python3 extrude.py 20 39           # some (his numbers)
 python3 test_extrude.py 20 39      # their checks. Never loosen a limit
+python3 note_tests.py 20 39        # his notes as tests, for the page
 python3 view.py out.png 21 40      # pictures from 7 sides, for yourself
 python3 show_rings.py out.png 21   # the rings drawn on the originals, for yourself
 python3 page.py 5 7 --out f.html   # the page with some only
