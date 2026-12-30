@@ -43,12 +43,11 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Armor | LYL shield, DC shield, KT armors, Iron Skin | 3 armor | In |
 | Slow potion | DC blue, MR regeneration | 1 fist after each of 5 steps | Fits |
 | Growing elixir | DC | heals more each step | Fits |
-| Healing elixir | DC | fists above 5 | Out: fists stop at 5 |
-| Cheese | LYL | half your fists | Fits |
+| Cheese | LYL | 2 fists, past the limit too | In |
 | Food | CH, MR | 1 fist | Fits |
 | Bonfire / Campout | MR, KT | all fists if no monster touches it | Fits |
 | Healing trap | KT | heals you for 3 steps; no trap, so it is a spring | Fits |
-| Protection potion | DC | no damage for 3 steps | Fits |
+| Protection potion | DC | nothing hurts you until time has passed 3 times | In |
 | Holy potion | MR | removes a curse or poison on you | Fits |
 | Sneak card, hide card, barrel | CT | armor back to full | Fits |
 | Cloak | CT | +1 armor | Fits |
@@ -97,7 +96,7 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Small poison | DC | lose 1 fist | Fits |
 | Half potion | DC purple | lose half your fists | Fits |
 | Curse: Weakness, Greed, Silence, Radiation, Tongues | KT, LYL Plague Doctor | a lasting loss (Weakness: 1 fist; Silence: hero button off) until a cleansing tile; only Weakness and Silence are clear | Fits, needs a cure tile |
-| Holy grenade (strengthening) | DC | every touching tile gets stronger | Fits |
+| Unholy gem | DC holy grenade | each touching monster gets 2 fists | In |
 | Blindness | DC, MR | hides numbers | Fits, unkind to a child |
 | Black potion | DC | 1 less maximum fist | Out: maximum is fixed |
 | Fall | MR | lose fists | Out: no floors |
@@ -107,7 +106,7 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Tile | From | In our game (step on it; it works at once) | Verdict |
 |---|---|---|---|
 | Torch | CT | touching monsters +1 fist until you step on it | Fits |
-| 2x wand | LYL | doubles touching potions and armor | Fits |
+| Overdrive generator | LYL 2x wand | each touching tile gets 2 more on its number | In |
 | Holy symbol | KT | effect unknown | Fits as torch or wand |
 | Door, boulder | CT, RF | cannot be stepped on | Out: every neighbour can be entered |
 | Exit, escape door | CT, LYL | leave the level | Out: the boss ends it |
@@ -170,3 +169,7 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Goblord Waggu | KT | lifts goblins | Fits |
 | Czernobog | RF | unknown | Open |
 | Og's Remains | MR | last floor boss, unknown | Open |
+
+## 9. Built from the owner's picks
+
+Tiles: Bonfire (MR), Execution (KT), Swap stone (LYL), Frost (KT), Chest that grows (CT), Mushroom, Lantern, Blood altar, Iron, Acid (own). Items: Holy grenade (KT), Equality (LYL), Echo stone, Shield bash, Spiked armor, Iron skin, Heavy plates, Last plate (own). Their words are in `tools/lab/tips.json` and the table ITEMS in `tools/lab/engine.js`.

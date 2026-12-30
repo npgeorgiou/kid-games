@@ -3,7 +3,7 @@
 // Shuffler's choice: a minimax search, as in chess programs. It tries every pair of touching tiles, looks at the best the hero could then do in his next 2 moves, and keeps the swap where that best is worst.
 // What a board is worth to the hero is what the smart player learned against this family (worth.js); without it a plain count, where badness decides between swaps that come out nearly the same.
 const ACROSS = [[0, 2, 1], [3, 5, 4], [6, 8, 7], [0, 6, 3], [1, 7, 4], [2, 8, 5]];   // two tiles across each other in a row or column, and the tile between them
-const GOOD = ['heal', 'food', 'armor', 'cloak', 'gold', 'shrine', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
+const GOOD = ['heal', 'food', 'cheese', 'bonfire', 'mushroom', 'iron', 'chest', 'execution', 'frost', 'lantern', 'ward', 'overdrive', 'armor', 'cloak', 'gold', 'shrine', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
 module.exports = h => {
   const {S, near, mon, T, ab, E} = h;
   const lines = () => ACROSS.filter(([a, b]) => mon(a) && mon(b) && ab(a) === 'cornerer' && ab(b) === 'cornerer');

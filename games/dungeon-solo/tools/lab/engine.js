@@ -22,8 +22,8 @@ const HEROES = {
   devourers: {name: 'Devourers', kind: 'aim', p: 'helmet', a: 'skull', passive: 'You have no armor. Killing a monster that had 2 fists gives you 1 fist.', active: 'Eat a monster touching you, not the boss: you get its fists, and can hold more than 5.'},
 };
 // the chance a refilled tile is each of these; the rest of the chance is a monster
-const TILE_ODDS = {heal: 0.08, armor: 0.08, food: 0.08, cloak: 0.08, keg: 0.03, fire: 0.03, bolt: 0.03, knife: 0.04, dynamite: 0.02, gold: 0.08, shrine: 0.02, rest: 0.05, poison: 0.04};
-const BLASTS = {keg: 2, fire: 2, bolt: 2, knife: 2, dynamite: 2}, SUPPLIES = {heal: ['life', 2], food: ['life', 1], armor: ['armor', 2], cloak: ['armor', 1]};
+const TILE_ODDS = {bonfire: 0.01, mushroom: 0.01, iron: 0.01, chest: 0.01, execution: 0.01, acid: 0.01, swap: 0.01, frost: 0.01, lantern: 0.01, altar: 0.01, cheese: 0.02, ward: 0.02, gem: 0.02, overdrive: 0.02, heal: 0.08, armor: 0.08, food: 0.08, cloak: 0.08, keg: 0.03, fire: 0.03, bolt: 0.03, knife: 0.04, dynamite: 0.02, gold: 0.08, shrine: 0.02, rest: 0.05, poison: 0.04};
+const BLASTS = {keg: 2, fire: 2, bolt: 2, knife: 2, dynamite: 2}, SUPPLIES = {heal: ['life', 2], food: ['life', 1], cheese: ['life', 2], armor: ['armor', 2], cloak: ['armor', 1]};
 // what a hero can carry besides his own two abilities. kind: as for heroes; without a kind it is a passive. pic: its icon. make: the damage tile it makes. Every hero's two abilities are items as well: '<hero>:p' and '<hero>:a'
 const MAKES = {keg: 'Powder keg', fire: 'Fireball', bolt: 'Lightning', knife: 'Knife', dynamite: 'Dynamite'};
 const ITEMS = {
@@ -49,6 +49,14 @@ const ITEMS = {
   cut: {name: 'Cut down', kind: 'instant', pic: 'scissors', text: 'You and every monster lose all golden fists.'},
   moment: {name: 'Frozen moment', kind: 'aim', pic: 'clock', text: 'Tap a touching tile: you step onto it or hit it, and no time passes.'},
   bribe: {name: 'Bribe', kind: 'aim', pic: 'star-coin', text: 'Tap a touching monster, not the boss: pay 2 gold collected in this battle, and it becomes rest ground.'},
+  grenade: {name: 'Holy grenade', kind: 'instant', pic: 'missile', text: 'Each monster touching you loses 2 fists, and you get 1 fist for each one hit.'},
+  equal: {name: 'Equality', kind: 'instant', pic: 'ruler', text: 'Each monster touching you drops to 1 fist.'},
+  echo: {name: 'Echo stone', kind: 'instant', pic: 'audio-waves', text: 'Works as the last tile you used, where you stand.'},
+  bash: {name: 'Shield bash', kind: 'aim', pic: 'shield-03', text: 'Tap a touching monster: it loses as many fists as you have armor. It does not hit back.'},
+  spiked: {name: 'Spiked armor', pic: 'cactus', text: 'A monster whose hit takes armor from you loses 1 fist.'},
+  ironskin: {name: 'Iron skin', pic: 'warrior-chestplate-lv1', text: 'While you have armor, monsters hit you for 1 less.'},
+  overplate: {name: 'Heavy plates', pic: 'warrior-chestplate-lv4', text: 'Armor tiles give you armor past your limit too.'},
+  lastplate: {name: 'Last plate', pic: 'hit-effect', text: 'When a hit takes your last armor, each monster touching you loses 2 fists.'},
   scrap: {name: 'Scrap collector', pic: 'wrench', text: 'Each monster killed by a damage tile gives you 1 armor.'},
   copper: {name: 'Copper ring', pic: 'coin', text: 'Each monster that lightning hits gives you 1 gold.'},
   ...Object.fromEntries(Object.entries(HEROES).flatMap(([k, h]) => [[k + ':p', {name: h.name + ' passive', hero: k, pic: h.p, text: h.passive}], [k + ':a', {name: h.name + ' ability', hero: k, act: k, kind: h.kind, pic: h.a, text: h.active}]])),
@@ -84,7 +92,7 @@ function tile(kind, at) {
   if (kind === 'boss') return {...blank(kind), m: true, life: BOSS, mx: BOSS, raw: BOSS, arm: BOSS_ARMOR, armMax: BOSS_ARMOR};
   if (cfg.pool.includes(kind)) return body(kind);
   const t = blank(kind);
-  if (kind === 'knife' || kind === 'fire') aim(t, at);
+  if (kind === 'knife' || kind === 'fire') aim(t, at); if (kind === 'chest') t.n = 1;
   return t;
 }
 // a knife or fireball points from its own tile onto the board, at a monster if it can
@@ -143,8 +151,10 @@ function firstBoard() {
 const isMonster = i => { const t = S.tiles[i]; return !!t && t.m; };
 const monsters = () => { const out = []; for (let i = 0; i < 9; i++) if (S.tiles[i] && S.tiles[i].m) out.push(i); return out; };
 // whose ability a monster has: its own kind
+const dark = i => { for (const j of near(i)) if (S.tiles[j] && S.tiles[j].kind === 'lantern') return true; return false; };   // beside a lantern: no ability
 function ab(i) {
-  const t = S.tiles[i]; if (t.hushed) return 'hushed'; const cp = X[t.kind] && X[t.kind].copy && X[t.kind].copy(i); if (cp) return cp;   // a copier (family rule 17) uses the trick it copied
+  const t = S.tiles[i]; if (!t || t.hushed || t.life <= 0 || t.m && dark(i)) return 'hushed';   // a killed monster has no ability any more; only what its death sets off (kill)
+  const cp = X[t.kind] && X[t.kind].copy && X[t.kind].copy(i); if (cp) return cp;   // a copier (family rule 17) uses the trick it copied
   return t.kind;
 }
 const clone = s => ({...s, tiles: s.tiles.map(t => t && {...t})});
@@ -159,7 +169,7 @@ const actOf = id => ITEMS[id].act || id, acts = () => [S.who, ...S.items.filter(
 const kindOf = act => (HEROES[act] || ITEMS[act]).kind, usesOf = act => act === S.who ? S.uses : S.more[act] || 0;
 const spend = act => { if (act === S.who) S.uses--; else S.more = {...S.more, [act]: S.more[act] - 1}; };
 const freshState = who => { S = {who, items: cfg.items || []}; const born = k => Math.min(START[k] + (carries(k === 'life' ? 'fist1' : 'armor1') ? 1 : 0), limitOf(k)); return {tiles: [], hero: 4, who, items: S.items, more: Object.fromEntries(S.items.filter(id => ITEMS[id].kind).map(id => [actOf(id), 1])), using: who, life: born('life'), armor: born('armor'), gold: 0, armed: false, aim: false, rampage: false, firstTap: null, uses: 1, kills: 0, deaths: 0, bossCame: false,
-  state: 'play', sneak: false, idle: 0, sim: false, clock: 0, taken: 0, lifeLost: 0, moves: 0, band: 0, bandCut: 0, born: born('life')}; };   // more: the uses left of each active he carries; using: the active being used.   // band: the fists he has from monsters touching him (Legion); bandCut: how many of those Cut down took; born: the fists he began with
+  state: 'play', sneak: false, idle: 0, sim: false, clock: 0, taken: 0, lifeLost: 0, moves: 0, ward: 0, frost: 0, shroom: 0, shroomNew: false, last: null, band: 0, bandCut: 0, born: born('life')}; };   // more: the uses left of each active he carries; using: the active being used.   // band: the fists he has from monsters touching him (Legion); shroom: the golden fists a mushroom gave that he still has (shroomNew: eaten in this step); frost: how many more times time passes without the monsters' own turns; last: the last tile he used; ward: how many more times time passes before he can be hurt again; bandCut: how many of those Cut down took; born: the fists he began with
 function start(who, seed, config) {
   configure(config); rnd = seeded(seed); rnd2 = seeded(seed + 7777);
   S = freshState(who);
@@ -186,9 +196,10 @@ function log(type, data) { if (S.log && !S.sim) S.log.push(Object.assign({type, 
 
 // SECTION: HERO -- hits on the hero, healing, gold
 function wound(n, opts) {
+  if (S.ward) return 0;                                                                                                   // Protection potion
   const eff = opts && opts.pierce ? 0 : Math.max(0, S.armor - monsters().reduce((n, j) => n + (hook(j, 'armorOff', j) || 0), 0));
   const removed = Math.min(eff, n), left = Math.max(0, n - removed);
-  S.armor -= removed; S.life = Math.max(0, S.life - left); S.taken += removed + left; S.lifeLost += left;
+  S.armor -= removed; S.shroom -= Math.min(S.shroom, left); S.life = Math.max(0, S.life - left); S.taken += removed + left; S.lifeLost += left;
   if (!S.life) S.state = 'lost';
   return removed + left;
 }
@@ -199,16 +210,17 @@ const limitOf = (stat, on = true) => {
   if (stat === 'armor' && is('devourers')) return 0;
   return (on && is('bastion') ? BASTION[stat] : CAP) + (on && carries(stat === 'life' ? 'fist1' : 'armor1') ? 1 : 0);
 };
-const capOf = stat => limitOf(stat, passiveOn()) + (stat === 'life' ? S.band : 0);   // the same now; Legion's extra fists come on top
+const capOf = stat => limitOf(stat, passiveOn()) + (stat === 'life' ? S.band + S.shroom : 0);   // the same now; Legion's and a mushroom's fists come on top
+const own = () => Math.max(1, S.life - S.band - S.shroom);   // his fists without those
 // Legion's passive: a fist for each monster touching him, for as long as it does. As with Phalanx, losing them never takes his last fist
 function band() {
   if (S.state !== 'play') return; const all = passive('legion') ? near(S.hero).filter(isMonster).length : 0;
   S.bandCut = Math.min(S.bandCut, all); const n = all - S.bandCut;
   if (n !== S.band) { S.life = Math.max(1, S.life + n - S.band); S.band = n; }
 }
-function gain(stat, amount) {
+function gain(stat, amount, past) {   // past: also above his limit (cheese)
   if (stat === 'gold') { S.gold += amount; if (amount > 0) log('gain', {stat, n: amount}); return amount; }
-  const n = Math.max(0, Math.min(capOf(stat), S[stat] + amount) - S[stat]); S[stat] += n; if (n > 0) log('gain', {stat, n}); if (n > 0 && (stat === 'life' || stat === 'armor')) for (const j of monsters()) hook(j, 'gain', j, stat, n);
+  const n = past ? amount : Math.max(0, Math.min(capOf(stat), S[stat] + amount) - S[stat]); S[stat] += n; if (n > 0) log('gain', {stat, n}); if (n > 0 && (stat === 'life' || stat === 'armor')) for (const j of monsters()) hook(j, 'gain', j, stat, n);
   if (stat === 'life' && passive('bastion')) gain('armor', amount * 2);
   return n;
 }
@@ -241,12 +253,16 @@ const strengthOf = i => S.tiles[i].life;   // a monster hits with the fists it h
 // a monster's hit on the hero, the numbers after what stands on the board; returns what the hero lost
 function strike(c, i, hit, how) {   // how: 'magic' when it is thrown (the page draws it)
   if (S.state !== 'play') return 0;
+  const plates = S.armor; if (plates && gift('ironskin')) hit = Math.max(0, hit - 1);
   const lost = wound(hit, {pierce: !!hook(i, 'pierce', i) || monsters().some(j => hook(j, 'pierceAll', j))});
   if (hit > 0) log('struck', {from: i, n: lost, how});
   if (hit > 0) {
     if (S.state === 'play') {
       hook(i, 'hit', c, i, lost, hit);
       for (const j of monsters()) hook(j, 'anyHit', c, j, i, lost);
+      const alive = j => isMonster(j) && S.tiles[j].life > 0;   // the one he just killed is dealt with by the step itself
+      if (S.armor < plates && gift('spiked') && alive(i)) hurt(c, [{at: i, from: S.hero}], 1, 'armor');
+      if (plates && !S.armor && gift('lastplate')) hurt(c, near(S.hero).filter(alive).map(at => ({at, from: S.hero})), 2, 'armor');
     }
   }
   return lost;
@@ -283,7 +299,7 @@ const gainUse = () => { S.uses++; S.more = Object.fromEntries(Object.entries(S.m
 function kill(c, at, by) {
   const t = S.tiles[at]; if (!t || !t.m) return;
   S.tiles[at] = null; if (at !== c.to) c.emptied.push(at); log('die', {at, kind: t.kind});
-  const own = !t.hushed && X[t.kind] || {};
+  const own = !t.hushed && !dark(at) && X[t.kind] || {};
   S.deaths++; if (t.kind !== 'boss' && by === 'hero' && !own.uncounted) { S.kills++; if (S.kills % ACTIVE_KILLS === 0) gainUse(); }   // only the hero's own kills count, toward the boss and the active
   if (passive('devourers') && by === 'hero' && t.was === 2) gain('life', 1);                           // Devourers: a monster that had 2 fists before the blow that kills it gives 1 fist
   if (by === 'hero' && t.was > 5 && gift('big')) { S.uses++; log('gain', {stat: 'active', n: 1}); }
@@ -294,35 +310,61 @@ function kill(c, at, by) {
 }
 
 // SECTION: TIME -- what happens each time passes
-function tick(c, present = new Set(S.tiles.filter(t => t && t.m))) {   // present: the monsters on the board when time began to pass; only they act
+function tick(c, present = new Set(S.tiles)) {   // present: the tiles on the board when time began to pass; only they act
   S.clock++;
   for (let i = 0; i < 9 && S.state === 'play'; i++) {
-    const t = S.tiles[i]; if (!t || !t.m || !present.has(t)) continue;
+    const t = S.tiles[i]; if (!t || !present.has(t)) continue; if (t.kind === 'chest') t.n = Math.min(CHEST, t.n + 1); if (!t.m || S.frost) continue;
     t.age++; const a = ab(i);
     if (X[a] && X[a].tick) { actor = i; const before = S.tiles.map((t, j) => t && t.m ? t.life : null); X[a].tick(c, i); const grew = S.tiles.map((t, j) => t && t.m && t === S.tiles[j] && before[j] !== null && t.life > before[j] ? j : -1).filter(j => j >= 0); if (grew.length) log('grow', {by: i, at: grew}); actor = -1; }
   }
+  if (S.ward) S.ward--; if (S.frost) S.frost--;
+  if (S.shroomNew) S.shroomNew = false; else if (S.shroom) { S.shroom--; S.life--; }                                      // a mushroom's fists go one at a time
   settle();
 }
 
 // SECTION: TILES -- what a tile that is not a monster does
-const GIVES = {gold: 1, poison: 1};   // fists, gold, fists lost; BLASTS and SUPPLIES hold the other tiles' amounts
+const CHEST = 5;   // the turns a chest grows
+const GIVES = {iron: 1, chest: 1, execution: 2, mushroom: 3, frost: 3, altar: 2, gold: 1, poison: 1, ward: 3, gem: 2, overdrive: 2};   // fists, gold, fists lost; BLASTS and SUPPLIES hold the other tiles' amounts
 const amountOf = kind => BLASTS[kind] ?? (SUPPLIES[kind] ? SUPPLIES[kind][1] : GIVES[kind]);
 function setAmount(kind, n) { if (kind in BLASTS) BLASTS[kind] = n; else if (kind in SUPPLIES) SUPPLIES[kind][1] = n; else GIVES[kind] = n; }   // the page
+const beasts = at => near(at).filter(isMonster), chestOf = t => ({gold: GIVES.chest * t.n + (t.plus || 0), harm: 2 * GIVES.chest * t.n + (t.plus || 0)});   // what a chest holds now, and what opening it costs him
 function effect(c, t, at) {
-  if ((t.kind === 'food' || t.kind === 'heal') && monsters().some(o => hook(o, 'poisonFood', o))) t = {...t, kind: 'poison'};   // Poisoner: small and big healing tiles are poison
-  if (t.kind in SUPPLIES) { const stat = SUPPLIES[t.kind][0]; let m = supplied(t.kind); for (const o of monsters()) m = hook(o, 'supply', o, at, stat, m, t.kind) ?? m; const full = capOf(stat) > 0 && S[stat] >= capOf(stat); gain(stat, m); if (full && gift(stat === 'life' ? 'doctor' : 'smith')) gain(stat === 'life' ? 'armor' : 'life', m); }
-  else if (blastOf(t.kind)) { blast(c, t.kind, at, t.dir); if (t.kind === 'poison') gain('life', supplied('poison')); }
-  else if (t.kind === 'rest') gain('life', supplied('rest'));
+  if (!c.echo && t.kind !== 'rest' && t.kind !== 'lantern') S.last = {kind: t.kind, dir: t.dir, plus: t.plus, n: t.n, g: t.g};
+  if ((t.kind === 'bonfire' || SUPPLIES[t.kind] && SUPPLIES[t.kind][0] === 'life') && monsters().some(o => hook(o, 'poisonFood', o))) t = {...t, kind: 'poison'};   // Poisoner: every healing tile is poison
+  if (t.kind in SUPPLIES) { const stat = SUPPLIES[t.kind][0]; let m = supplied(t.kind, t.plus); for (const o of monsters()) m = hook(o, 'supply', o, at, stat, m, t.kind) ?? m; const past = stat === 'armor' ? gift('overplate') && capOf('armor') > 0 : t.kind === 'cheese' && !passive('bastion'), full = !past && capOf(stat) > 0 && S[stat] >= capOf(stat); gain(stat, m, past); if (full && gift(stat === 'life' ? 'doctor' : 'smith')) gain(stat === 'life' ? 'armor' : 'life', m); }
+  else if (blastOf(t.kind)) { blast(c, t.kind, at, t.dir, t.plus); if (t.kind === 'poison') gain('life', supplied('poison', t.plus)); }
+  else if (t.kind === 'rest') gain('life', supplied('rest', t.plus));
   else if (t.kind === 'gold') {
     const g = GIVES.gold + (passive('thieves') ? 1 : 0);
-    gain('gold', Math.max(0, g + (t.g || 0)));   // t.g: gold a Hoarder added to this tile
+    gain('gold', Math.max(0, g + (t.g || 0) + (t.plus || 0)));   // t.g: gold a Hoarder added to this tile
   }
-  else if (t.kind === 'shrine') gainUse();
-  else if (t.kind === 'poison') { wound1(damageOf('poison')); gain('life', supplied('poison')); }
+  else if (t.kind === 'shrine') { gainUse(); if (c.echo) S.more.echo--; }                                                  // an Echo stone never gives itself back
+  else if (t.kind === 'poison') { wound1(damageOf('poison', t.plus)); gain('life', supplied('poison', t.plus)); }
+  else if (t.kind === 'bonfire') { if (!beasts(at).length) gain('life', capOf('life')); }
+  else if (t.kind === 'mushroom') { const n = GIVES.mushroom + (t.plus || 0), got = passive('bastion') ? Math.max(0, Math.min(n, capOf('life') - S.life)) : n; S.shroom += got; S.life += got; S.shroomNew = true; if (got) log('gain', {stat: 'life', n: got}); }
+  else if (t.kind === 'iron') gain('armor', beasts(at).length * (GIVES.iron + (t.plus || 0)), gift('overplate') && capOf('armor') > 0);
+  else if (t.kind === 'acid') { const n = S.armor; S.armor = 0; if (n) hurt(c, beasts(at).map(j => ({at: j, from: at})), n, 'tool'); }
+  else if (t.kind === 'execution') hurt(c, beasts(at).filter(j => S.tiles[j].life + S.tiles[j].arm <= GIVES.execution + (t.plus || 0)).map(j => ({at: j, from: at})), 99, 'tool');
+  else if (t.kind === 'chest') { gain('gold', chestOf(t).gold); direct(chestOf(t).harm); }
+  else if (t.kind === 'frost') S.frost = Math.max(S.frost, GIVES.frost + (t.plus || 0));
+  else if (t.kind === 'altar') { const n = GIVES.altar + (t.plus || 0); wound1(n); if (S.state === 'play') { S.uses += n; log('gain', {stat: 'active', n}); } }
+  else if (t.kind === 'swap') {   // with the strongest monster touching it
+    const [j] = beasts(at).sort((a, b) => S.tiles[b].life - S.tiles[a].life); if (j === undefined) return;
+    const m = S.tiles[j], mine = own(), his = m.life; m.life = mine; if (m.mx < mine) m.mx = m.raw = mine;
+    S.life += (passive('bastion') ? Math.min(limitOf('life'), his) : his) - mine; log('trade', {});
+  }
+  else if (t.kind === 'ward') S.ward = Math.max(S.ward, GIVES.ward + (t.plus || 0));
+  else if (t.kind === 'gem' || t.kind === 'overdrive') {   // gem: the monsters touching it; overdrive: every touching tile, on its number (plus)
+    const n = GIVES[t.kind] + (t.plus || 0), hit = near(at).filter(j => S.tiles[j] && (isMonster(j) || t.kind === 'overdrive' && numbered(S.tiles[j].kind)));
+    for (const j of hit) if (isMonster(j)) grow(j, n); else S.tiles[j].plus = (S.tiles[j].plus || 0) + n;
+    if (hit.length) log('grow', {by: at, at: hit});
+  }
 }
 // what a healing, armor or rest tile gives this hero: Bastion double armor, Menders 1 more fist, Frostborn 1 fist from rest ground
-function supplied(kind) { if (kind === 'poison') return gift('antidote') ? GIVES.poison : 0; if (kind === 'rest') return passive('frostborn') ? 1 : 0; const [stat, n] = SUPPLIES[kind]; return stat === 'armor' ? n * (passive('bastion') ? 2 : 1) : n + (passive('menders') ? 1 : 0); }
-function wound1(n) { if (!(n > 0)) return; S.life = Math.max(0, S.life - n); S.taken += n; S.lifeLost += n; if (!S.life) S.state = 'lost'; log('hurtHero', {n}); }   // the page's poison takes fists, not armor
+const numbered = kind => amountOf(kind) !== undefined || supplied(kind) > 0;   // has a number an Overdrive can raise
+const supplied = (kind, plus = 0) => { const n = supply1(kind); return n > 0 ? n + plus : 0; };   // plus: what an Overdrive added to this tile
+function supply1(kind) { if (kind === 'poison') return gift('antidote') ? GIVES.poison : 0; if (kind === 'rest') return passive('frostborn') ? 1 : 0; if (!SUPPLIES[kind]) return 0; const [stat, n] = SUPPLIES[kind]; return stat === 'armor' ? n * (passive('bastion') ? 2 : 1) : n + (passive('menders') ? 1 : 0); }
+function wound1(n) { if (!(n > 0) || S.ward) return; S.shroom -= Math.min(S.shroom, n); S.life = Math.max(0, S.life - n); S.taken += n; S.lifeLost += n; if (!S.life) S.state = 'lost'; log('hurtHero', {n}); }   // the page's poison takes fists, not armor
 // the damage tile a tile works as; null: it hits no monster. Rotborn's passive: poison works as dynamite
 const blastOf = kind => kind in BLASTS ? kind : kind === 'poison' && passive('rotborn') ? 'dynamite' : null;
 function reach(kind, at, dir) {
@@ -337,18 +379,18 @@ function reach(kind, at, dir) {
 }
 const uses = () => passive('arcanists') ? 2 : 1;   // how many times a tile that hits monsters works
 // the damage a tile does each time it works: to each monster it hits, or for poison to the hero; 0 if it does none
-const damageOf = kind => blastOf(kind) ? BLASTS[blastOf(kind)] : kind === 'poison' && !gift('antidote') ? GIVES.poison : 0;
+const damageOf = (kind, plus = 0) => blastOf(kind) ? BLASTS[blastOf(kind)] + plus : kind === 'poison' && !gift('antidote') ? GIVES.poison + plus : 0;
 // a damage tile the hero uses: it works at once; Arcanists: once more after the new tiles have come (endTurn)
-function blast(c, kind, at, dir) { blastOnce(c, kind, at, dir); for (let r = 1; r < uses(); r++) (c.again ||= []).push([kind, at, dir]); }
+function blast(c, kind, at, dir, plus) { blastOnce(c, kind, at, dir, plus); for (let r = 1; r < uses(); r++) (c.again ||= []).push([kind, at, dir, plus]); }
 const triggers = (kind, at, dir) => (kind === 'fire' ? lineFrom(at, dir) : kind === 'knife' ? [toward(at, dir)] : []).filter(j => S.tiles[j] && blastOf(S.tiles[j].kind));   // a fireball or knife sets off the damage tiles it hits
-function blastOnce(c, kind, at, dir) {
+function blastOnce(c, kind, at, dir, plus) {
   const set = triggers(kind, at, dir);
   log('blast', {kind, at, dir, hits: [...reach(kind, at, dir), ...set.map(j => ({at: j, from: at}))]});
   if (monsters().some(o => near(o).includes(at) && hook(o, 'jam', o, at, kind))) { direct(1); return; }   // a tool turned against the hero
   const struck = reach(kind, at, dir); if (kind === 'bolt' && struck.length && gift('copper')) gain('gold', struck.length);
-  hurt(c, struck, damageOf(kind), 'tool');
-  for (const o of monsters()) if (hook(o, 'backfire', o)) direct(damageOf(kind));   // Saboteur: the tool hurts the hero too
-  for (const j of set) { const t = S.tiles[j]; if (!t || S.state !== 'play') continue; S.tiles[j] = null; c.emptied.push(j); blastOnce(c, t.kind, j, t.dir); }   // each works once from its own place and is used up
+  hurt(c, struck, damageOf(kind, plus), 'tool');
+  for (const o of monsters()) if (hook(o, 'backfire', o)) direct(damageOf(kind, plus));   // Saboteur: the tool hurts the hero too
+  for (const j of set) { const t = S.tiles[j]; if (!t || S.state !== 'play') continue; S.tiles[j] = null; c.emptied.push(j); blastOnce(c, t.kind, j, t.dir, t.plus); }   // each works once from its own place and is used up
 }
 
 // SECTION: PLAY -- steps, buttons, taps
@@ -381,7 +423,7 @@ function step(to) {
     let blow = power();
     const fists = blow, behind = 2 * to - from, through = () => {   // Collision: the same hit lands on the tile behind the one he hit: a monster is hurt, a damage tile goes off and is used up
       const b = S.tiles[behind]; if (!passive('collision') || !near(to).includes(behind) || !b || S.state !== 'play') return;
-      if (b.m) hurt(c, [{at: behind, from: to}], fists, 'behind'); else if (blastOf(b.kind)) { S.tiles[behind] = null; c.emptied.push(behind); blast(c, b.kind, behind, b.dir); }
+      if (b.m) hurt(c, [{at: behind, from: to}], fists, 'behind'); else if (blastOf(b.kind)) { S.tiles[behind] = null; c.emptied.push(behind); blast(c, b.kind, behind, b.dir, b.plus); }
     };
     if (X[a] && X[a].blow) blow = X[a].blow(blow, to);
     for (const o of monsters()) blow = hook(o, 'blowOn', o, to, blow) ?? blow;
@@ -391,9 +433,9 @@ function step(to) {
     t.was = t.life;
     const back = strengthOf(to);   // both hit at the same time: it hits with the fists it had before his hit
     const dealt = harm(c, to, blow, 'fist'); c.hit = true;
-    if (!frozen && !sneak) for (let h = 0; h < hits; h++) strike(c, to, back);
+    if (!frozen && !sneak) for (let h = 0; h < hits && S.tiles[to]; h++) strike(c, to, back);
     if (S.state !== 'play') return;
-    if (blow > 0) fistTriggers(c, to, dealt);
+    if (blow > 0 && S.tiles[to]) fistTriggers(c, to, dealt);
     if (S.state !== 'play') return;
     killed = blow > 0 && dealt > 0 && S.tiles[to] && S.tiles[to].life <= 0;
     if (!killed) { c.emptied = c.emptied.filter(at => at !== from); through(); if (S.state !== 'play') return; if (!S.tiles[to]) c.emptied.push(to); endTurn(c, ticks); return; }
@@ -413,7 +455,7 @@ function fistTriggers(c, to, dealt) {
 }
 function endTurn(c, ticks) {
   if (S.state !== 'play') return;
-  const present = new Set(S.tiles.filter(t => t && t.m));                                                                // a monster refilled now came after the hero's move: it does not act in this time
+  const present = new Set(S.tiles);                                                                // a monster refilled now came after the hero's move: it does not act in this time
   finish(c); c.emptied = [];                                                                                             // the tile left behind is refilled at once, then time passes
   for (const again of c.again || []) if (S.state === 'play') { blastOnce(c, ...again); finish(c); c.emptied = []; }     // Arcanists' second time, on the board with its new tiles
   if (S.moment) { ticks = 0; S.moment = false; }                                                                         // Frozen moment
@@ -432,7 +474,8 @@ function finish(c) {
   settle();
 }
 // once the boss has come, no healing, armor, gold or damage tile comes any more: rest ground instead
-function late(at) { const k = S.tiles[at].kind; if (S.bossCame && (k in BLASTS || k in SUPPLIES || k === 'gold')) S.tiles[at] = tile('rest', at); }
+const ENDED = ['gold', 'chest', 'bonfire', 'mushroom', 'iron', 'execution', 'acid'];
+function late(at) { const k = S.tiles[at].kind; if (S.bossCame && (k in BLASTS || k in SUPPLIES || ENDED.includes(k))) S.tiles[at] = tile('rest', at); }
 // Reedstalkers' passive: a rest ground is a damage tile instead, by the damage tiles' own chances; which one, a look ahead does not know
 function dress(at) {
   if (!passive('reedstalkers') || S.tiles[at].kind !== 'rest' || S.sim) return;
@@ -448,7 +491,7 @@ function put(c, at, kind) { if (S.sim || S.tiles[at]) return; const k = c.emptie
 
 // the page: the player changes hero in the middle of a game; fists, armor, gold and kills stay
 function switchHero(who) {
-  if (S.band) { S.life = Math.max(1, S.life - S.band); S.band = 0; }   // the extra fists are Legion's
+  S.life = own(); S.band = S.shroom = 0;   // the extra fists are Legion's
   Object.assign(S, {who, using: who, uses: Math.max(1, S.uses), armed: false, aim: false, rampage: false, firstTap: null}); S.born = Math.min(START.life, limitOf('life')); S.life = Math.min(S.life, limitOf('life')); S.armor = Math.min(S.armor, limitOf('armor')); settle();
 }
 // back to a battle left for a while: its board and what was set for it
@@ -472,6 +515,7 @@ function targets(act = S.aim || S.rampage ? S.using : S.who) {
     case 'collision': return second ? near(S.firstTap).filter(j => S.tiles[j]) : all.filter(i => near(i).some(j => S.tiles[j]));
     case 'thieves': return all;
     case 'reedstalkers': return second ? turns(S.firstTap).map(d => toward(S.firstTap, d)) : all.filter(i => turns(i).length);
+    case 'bash': return near(h).filter(isMonster);
     case 'devourers': case 'bribe': return near(h).filter(i => isMonster(i) && S.tiles[i].kind !== 'boss');
     case 'rotborn': case 'reroll': return all.filter(i => isMonster(i) && S.tiles[i].kind !== 'boss');
     case 'duel': return second ? near(S.firstTap).filter(isMonster) : all.filter(i => isMonster(i) && near(i).some(isMonster));
@@ -485,7 +529,7 @@ function targets(act = S.aim || S.rampage ? S.using : S.who) {
 }
 const TWO_TAPS = ['collision', 'reedstalkers', 'duel'];
 // why an active cannot be used now, though he has a use left: what it takes from him is not there
-const lacks = act => act === 'trade' && !S.armor ? 'No armor' : act === 'bribe' && S.gold < BRIBE ? 'No gold' : '';
+const lacks = act => act === 'trade' && !S.armor ? 'No armor' : act === 'bribe' && S.gold < BRIBE ? 'No gold' : act === 'bash' && !S.armor ? 'No armor' : act === 'echo' && !S.last ? 'No tile' : '';
 function press(act = S.who) {
   if (S.rampage) { S.aim = S.rampage = false; return; }                                                                  // Legion: no second strike
   if (S.aim) { S.aim = false; S.firstTap = null; if (act === S.using) return; }                                          // the same one again: taken back; another one: that one instead
@@ -496,11 +540,14 @@ function press(act = S.who) {
   for (const j of monsters()) hook(j, 'used', c, j);
   if (act === 'menders') gain('life', capOf('life'));
   if (act === 'plate') gain('armor', capOf('armor'));
+  if (act === 'grenade') { const at = beasts(S.hero); hurt(c, at.map(j => ({at: j, from: S.hero})), 2, 'active'); if (S.state === 'play') gain('life', at.length); endTurn(c); }
+  if (act === 'equal') { for (const j of beasts(S.hero)) S.tiles[j].life = 1; log('cut', {}); }
+  if (act === 'echo') { const t = {...S.last}, ways = ['fire', 'knife'].includes(t.kind) ? aims(t.kind, S.hero) : [t.dir]; c.echo = true; if (!ways.includes(t.dir)) t.dir = ways[0]; if (t.dir !== undefined) effect(c, t, S.hero); endTurn(c); }
   if (act === 'cut') {   // golden fists: all past what he or it began with, grown or given from where a monster stands
     for (const i of monsters()) { const t = S.tiles[i]; t.raw = t.mx = t.birth ?? BOSS; t.life = Math.min(t.life, t.mx); t.cut = (t.cut || 0) + (t.xl || 0); t.xl = 0; }
-    S.bandCut += S.band; S.band = 0; S.life = Math.min(S.life, S.born); log('cut', {});
+    S.life = Math.min(own(), S.born); S.bandCut += S.band; S.band = S.shroom = 0; log('cut', {});
   }
-  if (act === 'trade') { const own = S.life - S.band; S.life = Math.min(limitOf('life', passiveOn()), S.armor) + S.band; S.armor = Math.min(capOf('armor'), own); log('trade', {}); }
+  if (act === 'trade') { const mine = own(); S.life += Math.min(limitOf('life', passiveOn()), S.armor) - mine; S.armor = Math.min(capOf('armor'), mine); log('trade', {}); }
   if (act === 'blast_keg' || act === 'blast_dynamite') { blast(c, act.slice(6), S.hero, -1); endTurn(c); }
 }
 function fire(cell) {
@@ -520,6 +567,7 @@ function fire(cell) {
   if (act === 'rotborn') hurt(c, [{at: cell, from: S.hero}], monsters().length, 'active');
   if (act === 'devourers') { const n = t.was = t.life; kill(c, cell, 'hero'); S.life += n; log('gain', {stat: 'life', n}); c.hit = true; }   // eaten: its fists are his, past the limit
   if (act === 'reroll') { S.tiles[cell] = null; c.emptied.push(cell); }
+  if (act === 'bash') hurt(c, [{at: cell, from: S.hero}], S.armor, 'active');
   if (act === 'hush') { t.hushed = true; log('hush', {at: cell}); }
   if (act === 'bribe') { S.gold -= BRIBE; S.tiles[cell] = tile('rest', cell); log('appear', {at: cell}); }
   if (act === 'harvest') for (let i = 0; i < 9; i++) { const g = S.tiles[i]; if (g && !g.m && g.kind === t.kind) { S.tiles[i] = null; c.emptied.push(i); effect(c, g, i); } }
@@ -587,7 +635,7 @@ function play(who, seed, config, depth = 2) {
   for (let n = 0; n < 400 && S.state === 'play'; n++) { const o = pick(depth); if (!o) break; move(o); }
   return {won: S.state === 'won', kills: S.kills, taken: S.taken, lifeLost: S.lifeLost, moves: S.moves};
 }
-const api = module.exports = {HEROES, ITEMS, acts, actOf, usesOf, lacks, resume, CAP, ACTIVE_KILLS, start, scene, step, press, fire, targets, near, play, options, pick, bestFor, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
+const api = module.exports = {HEROES, ITEMS, acts, actOf, usesOf, lacks, resume, chestOf, dark, beasts, CAP, ACTIVE_KILLS, start, scene, step, press, fire, targets, near, play, options, pick, bestFor, move, state: () => S, set: s => { S = s; }, isMonster, monsters, strengthOf, ab, tile, seeded, legal, fists, power, config: () => cfg, TILE_ODDS, BLASTS};
 
 Object.assign(api, {tryOut, supplied, blastOf, setJudge: f => { judge = f || value; }, learned: () => judge !== value, snap, emit: log, made: (c, at) => { made(c, at); log('appear', {at}); }, preview, powerOf, switchHero, KILLS_FOR_BOSS, rnd2: () => rnd2(), chance, reach, settle, wound1, ODDS, tileOdds, SUPPLIES, capOf, damageOf, amountOf, setAmount, unit: body, grow, put, tick, fists, passiveOn, activeOn, S: () => S, direct, strike, healM, kill, harm, ROWS, COLS, hook, X: () => X});
 X = require('./ideas.js')(api);

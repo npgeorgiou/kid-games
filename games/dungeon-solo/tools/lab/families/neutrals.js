@@ -1,6 +1,6 @@
 'use strict';
 // Neutral units of the owner's list: they belong to no family.
-const HEALTH_ARMOR = ['heal', 'food', 'armor', 'cloak'],   // small and big healing, small and big armor
+const HEALTH_ARMOR = ['heal', 'food', 'cheese', 'bonfire', 'armor', 'cloak', 'iron'],   // small and big healing, small and big armor
   THORN = 2, BROODLING = 1;
 module.exports = h => {
   const {S, near, mon, T, ab, E} = h;

@@ -11,7 +11,7 @@ const PICTURES = {   // unit or item -> icon of the game icon pack; tiles, stats
   sticker: 'medical-kit', leech: 'heart-break', poisoner: 'potion-02', ghoul: 'ghost', bloat: 'bomb', maggot: 'bug', saboteur: 'dagger', hoarder: 'ingot', smuggler: 'backpack',
   swarm: 'user-group', wrecker: 'pickaxe', stoneskin: 'stone', spoiler: 'trash', vulture: 'bone', brood: 'jellyfish', herald: 'horn', thorn: 'cactus', brute: 'mace', hexer: 'crystal-ball',
   devourer: 'wolf', spite: 'fire', broodling: 'rabbit',
-  'random-dice': 'random-dice', axe: 'axe', trade: 'cursor-horizontal-resize', 'bulletproof-vest': 'bulletproof-vest', dumbbell: 'Dumbbell', doctor: 'medical-kit', wrench: 'wrench', coin: 'coin', 'hammer-02': 'hammer-02', pill: 'pill', shirt: 'shirt', trophy: 'trophy', sickle: 'sickle', mute: 'mute', scissors: 'scissors', clock: 'clock', 'star-coin': 'star-coin', done: 'crown',
+  'random-dice': 'random-dice', axe: 'axe', trade: 'cursor-horizontal-resize', 'bulletproof-vest': 'bulletproof-vest', dumbbell: 'Dumbbell', doctor: 'medical-kit', wrench: 'wrench', coin: 'coin', 'hammer-02': 'hammer-02', pill: 'pill', shirt: 'shirt', trophy: 'trophy', sickle: 'sickle', mute: 'mute', scissors: 'scissors', clock: 'clock', 'star-coin': 'star-coin', done: 'crown', cheese: 'onigiri', bonfire: 'torch', mushroom: 'umbrella', iron: 'anvil', chest: 'chest', execution: 'gravestone', acid: 'rain', swap: 'refresh', frost: 'snowy', lantern: 'lantern', altar: 'crystal-ball', missile: 'missile', ruler: 'ruler', 'audio-waves': 'audio-waves', 'shield-03': 'shield-03', cactus: 'cactus', 'warrior-chestplate-lv1': 'warrior-chestplate-lv1', 'warrior-chestplate-lv4': 'warrior-chestplate-lv4', 'hit-effect': 'hit-effect', ward: 'protect', gem: 'Diamond-02', overdrive: 'battery-positive',
 };
 const find = (dir, name) => { for (const e of fs.readdirSync(dir, {withFileTypes: true})) { const p = path.join(dir, e.name); if (e.isDirectory()) { const r = find(p, name); if (r) return r; } else if (e.name === name + '.svg') return p; } };
 const svg = Object.fromEntries(Object.entries(PICTURES).map(([k, n]) => [k, fs.readFileSync(find(ICONS, n), 'utf8').trim().replace(/ width="24" height="24"/, '')]));
@@ -53,7 +53,7 @@ html = html.replace('/*BUNDLE*/', () => bundle.replace(/<\/script/gi, '<\\/scrip
   .replace('/*FX*/', () => JSON.stringify(FX)).replace('/*FXJS*/', () => FXJS).replace('/*EFFECTS*/', () => fs.readFileSync(path.join(LAB, 'effects.js'), 'utf8'))
   .replace('/*SOUNDS*/', () => JSON.stringify(Object.fromEntries(fs.readdirSync(path.join(LAB, 'sounds')).map(f => [f.replace('.mp3', ''), 'data:audio/mpeg;base64,' + fs.readFileSync(path.join(LAB, 'sounds', f)).toString('base64')]))))
   .replace('/*NUMBERS*/', () => JSON.stringify(JSON.parse(fs.readFileSync(path.join(LAB, 'numbers.json'), 'utf8'))))   // the owner's numbers, as his Export all gives them
-  .replace('/*MINDS*/', () => JSON.stringify({collision: Object.fromEntries(matrix.filter(p => p.brain).map(p => [p.hero, p.brain]))}))   // what the smart player learned against the family of Shuffler
+  .replace('/*MINDS*/', () => JSON.stringify(Object.fromEntries(Object.entries(M.brains()).map(([h, b]) => [h, b.brain]))))   // what the smart player learned with each hero
   .replace('/*TIPS*/', () => JSON.stringify(TIPS));
 fs.writeFileSync(path.join(GAME, 'dungeon-solo.html'), html);
 console.log('dungeon-solo.html:', levels.join(', '));

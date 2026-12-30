@@ -1,10 +1,11 @@
 'use strict';
 // What a board is worth to the hero against one family: features of the board times weights the smart player learned (player.js). The player chooses his moves with it, and Shuffler its swaps, in the lab and on the test page.
 const E = require('./engine.js');
-const PHASES = 4, SUP = {heal: 'life', food: 'life', armor: 'armor', cloak: 'armor', rest: 'life'};
+const PHASES = 4, SUP = {heal: 'life', food: 'life', cheese: 'life', armor: 'armor', cloak: 'armor', rest: 'life'};
 const phase = s => !s.bossCame ? (s.kills < 14 ? 0 : 1) : s.tiles.some(t => t && t.kind === 'boss') ? 2 : 3;
-const GENERIC = 57, size = pool => GENERIC + 3 * pool.length;
+const GENERIC = 78, size = pool => GENERIC + 3 * pool.length;
 
+const OWN = {bonfire: 63, mushroom: 64, iron: 65, chest: 66, execution: 67, acid: 68, swap: 69, frost: 70, lantern: 71, altar: 72};   // one number for each of these tiles beside him: what it would do now
 const F = new Float64Array(128);
 function features(s, pool) {
   F.fill(0); const near = E.near(s.hero), hit = E.fists(), life = s.life, arm = s.armor; let k = 0;
@@ -20,14 +21,16 @@ function features(s, pool) {
       continue;
     }
     if (E.blastOf(t.kind)) {   // what it would do if he used it now
-      let does = 0, kills = 0, onBoss = 0; const n = E.damageOf(t.kind) * (s.who === 'arcanists' ? 2 : 1);
+      let does = 0, kills = 0, onBoss = 0; const n = E.damageOf(t.kind, t.plus) * (s.who === 'arcanists' ? 2 : 1);
       for (const h of E.reach(t.kind, i, t.dir)) { const m = s.tiles[h.at], full = m.life + m.arm; does += Math.min(n, full); if (n >= full) kills++; if (m.kind === 'boss') onBoss = Math.min(n, full); }
       F[36]++; F[37] += does; F[38] += kills; F[39] += onBoss; if (by) { F[40]++; F[41] = Math.max(F[41], does); F[42] = Math.max(F[42], kills); F[43] = Math.max(F[43], onBoss); }
-    } else if (t.kind in SUP && E.supplied(t.kind)) { const n = Math.min(E.supplied(t.kind), Math.max(0, E.capOf(SUP[t.kind]) - s[SUP[t.kind]])), a = SUP[t.kind] === 'life' ? 44 : 47; F[a] += E.supplied(t.kind); if (by) { F[a + 1] += E.supplied(t.kind); F[a + 2] = Math.max(F[a + 2], n); } }
+    } else if (t.kind in SUP && E.supplied(t.kind)) { const all = E.supplied(t.kind, t.plus), n = t.kind === 'cheese' ? all : Math.min(all, Math.max(0, E.capOf(SUP[t.kind]) - s[SUP[t.kind]])), a = SUP[t.kind] === 'life' ? 44 : 47; F[a] += all; if (by) { F[a + 1] += all; F[a + 2] = Math.max(F[a + 2], n); } }
     else if (t.kind === 'shrine') { F[50]++; if (by) F[51]++; }
-    else if (t.kind === 'poison') { if (by) F[52]++; } else if (t.kind === 'gold') F[53] += 1 + (t.g || 0) / 4;
+    else if (t.kind === 'poison') { if (by) F[52]++; } else if (t.kind === 'gold') F[53] += 1 + ((t.g || 0) + (t.plus || 0)) / 4;
+    else if (by && t.kind === 'ward') F[57]++; else if (by && t.kind === 'gem') F[58] += E.near(i).filter(E.isMonster).length; else if (by && t.kind === 'overdrive') F[59] += E.near(i).filter(E.isMonster).length;
+    else if (by && t.kind in OWN) { const m = E.near(i).filter(E.isMonster); F[OWN[t.kind]] += t.kind === 'chest' ? E.chestOf(t).gold : t.kind === 'bonfire' ? (m.length ? 0 : Math.max(0, E.capOf('life') - life)) : t.kind === 'execution' ? m.filter(j => s.tiles[j].life + s.tiles[j].arm <= 2).length : t.kind === 'swap' ? Math.max(0, ...m.map(j => s.tiles[j].life - life)) : t.kind === 'iron' ? Math.min(m.length, Math.max(0, E.capOf('armor') - arm)) : t.kind === 'acid' ? m.length * arm : 1; if (t.kind === 'chest') F[73] += E.chestOf(t).harm >= life + arm ? 1 : 0; }
   }
-  F[54] = hits; F[55] = free; F[56] = Math.max(0, worst - arm - life + 1) > 0 ? 1 : 0;
+  F[60] = s.ward; F[61] = s.frost; F[62] = s.shroom; F[54] = hits; F[55] = free; F[56] = Math.max(0, worst - arm - life + 1) > 0 ? 1 : 0;
   return F;
 }
 // how well a game ended: 1 for a win; else up to 0.6 for the kills and the damage to the boss

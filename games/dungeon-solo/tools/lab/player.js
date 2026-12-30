@@ -25,11 +25,12 @@ function tryouts(brain, pool, {tries, far, few}) {
 }
 // one game; brain null: the plain player's choices (the first lessons). learn(phase, features): told of each board right after a move
 function game(who, seed, cfg, brain, {depth = 2, wander = 0, learn, roll} = {}) {
-  E.setJudge(brain && (() => worth(brain, cfg.pool)));   // a monster that chooses knows what he knows
+  const known = cfg.known || cfg.pool;   // the units it has a feeling for
+  E.setJudge(brain && (() => worth(brain, known)));   // a monster that chooses knows what he knows
   E.start(who, seed, cfg); const dice = E.seeded(seed + 99); let met = null;   // met: what he had when the boss came
   for (let n = 0; n < 400 && E.state().state === 'play'; n++) {
-    let o; if (wander && dice() < wander) { const a = all(); o = a[dice() * a.length | 0]; } else o = roll ? tryouts(brain, cfg.pool, roll) : brain ? choose(brain, cfg.pool, depth) : (all(), E.pick(2)); if (!o) break;
-    if (learn) { const was = E.state(); look(); E.move(o); const s = E.state(); if (s.state === 'play') learn(phase(s), features(s, cfg.pool)); E.set(was); }
+    let o; if (wander && dice() < wander) { const a = all(); o = a[dice() * a.length | 0]; } else o = roll ? tryouts(brain, known, roll) : brain ? choose(brain, known, depth) : (all(), E.pick(2)); if (!o) break;
+    if (learn) { const was = E.state(); look(); E.move(o); const s = E.state(); if (s.state === 'play') learn(phase(s), features(s, known)); E.set(was); }
     E.move(o); const b = E.state(); if (!met && b.bossCame) met = {health: b.life + b.armor, blasts: b.tiles.filter(t => t && E.blastOf(t.kind)).length, food: b.tiles.filter(t => t && t.kind in SUP && E.supplied(t.kind)).length};
   }
   const s = E.state(); return {won: s.state === 'won', boss: s.bossCame, endless: s.state === 'play', kills: s.kills, score: score(s), met};

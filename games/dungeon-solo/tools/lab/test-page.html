@@ -35,6 +35,7 @@
   .gives [data-pip=fist] { color: #5fd16a; }   /* a tile that gives fists: green; one that takes them: red */
   .slot-empty { width: var(--pip); height: var(--pip); box-sizing: border-box; border-radius: 28%; border: 2px solid currentColor; background: #0008; opacity: .55; }
   .tile:has(.above) .pic { translate: 0 -16%; } .tile[data-kind=hero] .pic, .tile.armored .pic { translate: 0 -34%; }   /* room for the trays below the picture */
+  .pips.corner { left: auto; right: 4%; top: 4%; transform: none; }
   .pips.above { bottom: 15%; }   /* clear of the triangle that points down */
   .pips svg { width: var(--pip); height: var(--pip); filter: drop-shadow(0 1px 1px #0008); }
   [data-pip=fist] { color: #ff5a4f; } [data-pip=armor] { color: #6fa8ff; } [data-pip=gold] { color: #ffd23f; }
@@ -84,34 +85,34 @@
   :root { --line: #ffffff38; } .unit, .trow + .trow { border-top: 2px solid var(--line); }
   .trow > :nth-child(n+3) { align-self: stretch; padding-left: 7px; } .trow .stepper svg { width: 20px; height: 20px; margin-right: 2px; }
   .trow .stepper button, .trow .share button { padding: 0; height: 20px; border-radius: 6px; } .trow .chip { width: 22px; height: 22px; border-radius: 6px; } .trow .chip svg { width: 17px; height: 17px; }
-  /* the journey: heroes, the road of battles, what he carries, the shop */
-  #tabs { display: flex; gap: 8px; padding: 8px 16px 0; } #tabs button { font-size: 19px; font-weight: 700; padding: 6px 28px; }
-  #journey { position: fixed; inset: 46px 0 0; z-index: 5; background: #1c1f26; padding: 16px; box-sizing: border-box; display: none; flex-direction: column; gap: 16px; }
-  body.journey #journey { display: flex; } body.playing #levels, body.playing #heroes { display: none; } body:not(.playing) #trip { display: none; }
-  #journey .head { display: flex; align-items: center; gap: 24px; } #journey h3 { margin: 0; font-size: 19px; }
-  .purse { display: flex; align-items: center; gap: 8px; font-size: 30px; font-weight: 700; color: #ffd23f; } .purse svg { width: 36px; height: 36px; }
-  #party { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 12px; }
-  .hcard { background: #262a33; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; border: 3px solid transparent; }
-  .hcard svg { width: 44px; height: 44px; color: #56B4E9; } .hcard.on { border-color: #c98a1a; } .hcard.done svg { color: #ffd23f; }
-  .dots { display: flex; gap: 3px; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: #4a5060; } .dots i.won { background: #1f9d68; }
-  #road { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 12px; }
-  .stop { border-radius: 14px; padding: 12px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; background: #262a33; opacity: .5; }
-  .stop svg { width: 40px; height: 40px; } .stop.won { background: #1f7d56; opacity: 1; } .stop.now { background: #b3263a; opacity: 1; }
-  #camp { flex: 1; min-height: 0; display: flex; gap: 16px; } #kit { width: 620px; flex: none; box-sizing: border-box; } #shop { flex: 1; min-width: 0; min-height: 0; }
-  .foe { display: flex; gap: 12px; align-items: center; font-size: 15px; } .foe svg { width: 28px; height: 28px; flex: none; color: #ff9a8a; }
-  .worn { display: grid; grid-auto-rows: 100px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } #battle { background: #1f7d56; font-size: 24px; font-weight: 700; padding: 8px 48px; }
-  .goods { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); grid-auto-rows: min-content; gap: 10px; }
-  .item { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; background: #1c1f26; border-radius: 12px; padding: 8px 10px; cursor: pointer; border: 3px solid transparent; min-height: 64px; box-sizing: border-box; }
-  .item svg { width: 32px; height: 32px; } .item .chip { width: 34px; height: 34px; } .item .chip svg { width: 24px; height: 24px; } .item b { font-size: 15px; } .item small { font-size: 13px; line-height: 1.2; align-self: start; grid-column: 2 / 4; color: #c3c8d2; }
-  .item .cost { display: flex; align-items: center; gap: 4px; font-weight: 700; color: #ffd23f; } .item .cost svg { width: 18px; height: 18px; } .item.dear { cursor: default; } .item.dear .cost { opacity: .45; }
-  .item.on { border-color: #1f9d68; } .item.own { background: #2f3542; } .item .tag { font-size: 13px; color: #7fe0b0; } .item.empty { border: 3px dashed #4a5060; background: none; cursor: default; }
+  @media (max-height: 860px) { #boardPanel { padding: 8px 16px; gap: 6px; } #boardPanel .rows { gap: 2px; } .group { padding: 0 8px; } .trow { min-height: 0; } .trow .stepper button, .trow .share button, .trow .stepper svg { height: 14px; line-height: 14px; } .trow .chip { width: 15px; height: 15px; } .trow .chip svg { width: 12px; height: 12px; } .trow .tname, .trow b { font-size: 12px; line-height: 14px; } }
+  /* one row at the top: the tabs, then the gold on the map, the battle, or the levels of the Test tab */
+  #tabs { display: flex; gap: 8px; } #tabs button { font-size: 19px; font-weight: 700; padding: 4px 24px; } #first { display: flex; align-items: center; gap: 24px; min-height: 38px; } #first #levels, #first #trip { flex: 1; }
+  body:not(.journey) #bank { display: none; } body:not(.test) #levels, body:not(.test) #heroes { display: none; } body:not(.playing) #trip { display: none; }
+  .purse { display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 700; color: #ffd23f; } .purse svg { width: 34px; height: 34px; }
+  /* the journey: the heroes at the left, the chosen one's battles touching them, then what he carries and the shop */
+  #journey { position: fixed; inset: 54px 0 0; z-index: 5; background: #1c1f26; padding: 0 16px 16px 0; box-sizing: border-box; display: none; } body.journey #journey { display: flex; } #journey h3 { margin: 0; font-size: 20px; }
+  #party, #road { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px; box-sizing: border-box; } #party { width: 246px; background: #15171c; } #road { width: 190px; background: #262a33; }
+  .hcard { flex: 1; min-height: 0; background: #262a33; border-radius: 12px; padding: 4px 12px; display: flex; flex-direction: column; justify-content: center; gap: 8px; cursor: pointer; font-weight: 700; font-size: 18px; border: 3px solid transparent; box-sizing: border-box; }
+  .hcard > div { display: flex; align-items: center; gap: 12px; } .hcard .who svg { width: 32px; height: 32px; color: #56B4E9; } .hcard.on { border-color: #c98a1a; } .hcard.done .who svg { color: #ffd23f; }
+  .hcard .low { height: 20px; justify-content: space-between; gap: 6px; } .hcard .has { display: flex; gap: 4px; } .hcard .has svg { width: 20px; height: 20px; } .hcard .has .chip { width: 20px; height: 20px; border-radius: 5px; } .hcard .has .chip svg { width: 15px; height: 15px; }
+  .dots { display: flex; gap: 3px; } .dots i { width: 9px; height: 9px; border-radius: 50%; background: #4a5060; } .dots i.won { background: #2fbf82; }
+  .stop { flex: 1; min-height: 0; border-radius: 12px; padding: 4px 12px; display: flex; align-items: center; gap: 12px; font-weight: 700; background: #1c1f26; opacity: .5; } .stop svg { width: 34px; height: 34px; flex: none; }
+  .stop.won { background: #1f7d56; opacity: 1; } .stop.now { background: #b3263a; opacity: 1; }
+  #camp { flex: 1; min-width: 0; display: flex; gap: 16px; padding-left: 16px; } #kit { width: 540px; flex: none; box-sizing: border-box; overflow: hidden; } #shop { flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; }
+  .foe { display: flex; gap: 12px; align-items: center; font-size: 17px; } .foe svg { width: 34px; height: 34px; flex: none; color: #ff9a8a; }
+  .worn { display: grid; grid-auto-rows: 150px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .worn .item { overflow: hidden; } #battle { background: #1f7d56; font-size: 24px; font-weight: 700; padding: 8px 48px; }
+  .goods { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 10px; } .goods .item { min-height: 98px; }
+  .item { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 4px 10px; align-items: center; background: #1c1f26; border-radius: 12px; padding: 8px 10px; cursor: pointer; border: 3px solid transparent; box-sizing: border-box; }
+  .item svg { width: 38px; height: 38px; } .item .chip { width: 38px; height: 38px; } .item .chip svg { width: 27px; height: 27px; } .item b { font-size: 17px; line-height: 1.1; } .item small { font-size: 15px; line-height: 1.2; align-self: start; grid-column: 2 / 4; color: #c3c8d2; }
+  .item .cost { display: flex; align-items: center; gap: 4px; font-weight: 700; color: #ffd23f; } .item .cost svg { width: 20px; height: 20px; } .item.dear { cursor: default; } .item.dear .cost { opacity: .45; }
+  .item.on { border-color: #1f9d68; } .item.own { background: #2f3542; } .item .tag { font-size: 14px; color: #7fe0b0; } .item.empty { border: 3px dashed #4a5060; background: none; cursor: default; }
   .carried { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .carried .slot { width: auto; } .carried .slot.act { width: auto; font-size: 14px; }
   #trip { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 19px; min-height: 34px; } #trip button { margin-left: auto; }
 </style>
 </head>
 <body>
-<div id="tabs"></div>
-<div id="top"><div id="trip"></div><div class="bar" id="levels"></div><div class="bar" id="heroes"></div></div>
+<div id="top"><div id="first"><div id="tabs"></div><span class="purse" id="bank"></span><div id="trip"></div><div class="bar" id="levels"></div></div><div class="bar" id="heroes"></div></div>
 <div id="main">
   <div id="board"></div>
   <div id="midCol"><div class="panel" id="heroPanel"></div><div class="panel" id="unitPanel"><h3><span id="famName"></span><span><button id="resetFam">Reset family</button></span></h3><div id="units"></div></div></div>
@@ -131,7 +132,7 @@
 // 3. Export writes all the numbers as JSON for Claude.
 const LEVELS = /*LEVELS*/, ORDERS = /*ORDERS*/, PIC = /*PICTURES*/, TIPS = /*TIPS*/, STRIPS = /*FX*/, WORTH = load('worth.js'), MINDS = /*MINDS*/;
 const X = E.X(), STEP = 6, MANY = 20;   // MANY: two rows of 10 pips at full size; more show one pip and the count
-const CATEGORY = {heal: 'heal', food: 'heal', armor: 'armor', cloak: 'armor', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
+const CATEGORY = {heal: 'heal', food: 'heal', armor: 'armor', cloak: 'armor', cheese: 'heal', ward: 'armor', bonfire: 'heal', mushroom: 'heal', iron: 'armor', chest: 'gold', execution: 'blast', acid: 'blast', swap: 'shrine', frost: 'shrine', lantern: 'shrine', altar: 'shrine', gem: 'poison', overdrive: 'shrine', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
 // tile colours: monsters red (danger) and the boss darker red, the hero blue (the player); every other kind its own colour, none of them red,
 // spread over the Okabe-Ito hues (Wong, 'Color blindness', Nature Methods 2011) so they stay apart for every kind of colour vision
 const COLOR = {monster: '#b3263a', boss: '#6e1023', hero: '#56B4E9', heal: '#009E73', armor: '#5d6b82', blast: '#e07b00', gold: '#F0E442', poison: '#7a3d9a', shrine: '#e9dfc4', rest: '#8a8178'};
@@ -156,7 +157,7 @@ Object.assign(FIRST.families.growers.sprout, {share: 21}); FIRST.families.grower
 {
   const from = tune.from || FIRST, other = (a, b) => JSON.stringify(a) !== JSON.stringify(b), shares = f => Object.entries(f || {}).map(([k, u]) => [k, u.share]);
   for (const [f, units] of Object.entries(NUMBERS.families)) { const was = from.families[f] || {}, mixed = other(shares(was), shares(units)); for (const [k, u] of Object.entries(units)) { const mine = tune.units[k]; if (!mine) continue; if (mixed) delete mine.share; if (!was[k] || was[k].fists !== u.fists) delete mine.life; } }
-  if (tune.board) { if (from.tiles.monstersAtStart !== NUMBERS.tiles.monstersAtStart) delete tune.board.start; for (const [k, n] of Object.entries(NUMBERS.tiles.amounts)) if (from.tiles.amounts[k] !== n && tune.board.amounts) delete tune.board.amounts[k]; if (other(from.tiles.shares, NUMBERS.tiles.shares)) delete tune.board.tiles; }
+  if (tune.board) { if (from.tiles.monstersAtStart !== NUMBERS.tiles.monstersAtStart) delete tune.board.start; for (const [k, n] of Object.entries(NUMBERS.tiles.amounts)) if (from.tiles.amounts[k] !== n && tune.board.amounts) delete tune.board.amounts[k]; if (!Object.keys(NUMBERS.tiles.shares).some(k => !(k in from.tiles.shares)) && other(from.tiles.shares, NUMBERS.tiles.shares)) delete tune.board.tiles; }
   tune.from = NUMBERS;
 }
 for (const k of Object.keys(X)) tune.units[k] = Object.assign(unitDefault(k), tune.units[k]);
@@ -175,7 +176,7 @@ function begin() {
   drawAll(null);
 }
 function judgeFor(level) {
-  E.setJudge(MINDS[level] && (() => { const s = E.state(); return WORTH.worth(MINDS[level][s.who], cfg.pool); }));   // Shuffler chooses its swaps with what the smart player learned
+  E.setJudge(level === 'collision' && (() => WORTH.worth(MINDS[E.state().who], [])));   // Shuffler chooses its swaps with what the smart player learned
 }
 
 // SECTION: TUNING -- units' fists and share, the board
@@ -210,7 +211,7 @@ function changeShare(k, d) {   // the next draws use the new shares
 const MONSTER = 'monster', TILE_KINDS = E.ODDS.map(([k]) => k);
 const AMOUNTS = NUMBERS.tiles.amounts;   // what each tile gives or takes
 const boardDefault = () => ({start: NUMBERS.tiles.monstersAtStart, amounts: {...AMOUNTS}, tiles: Object.fromEntries([...TILE_KINDS, MONSTER].map(k => [k, to100(NUMBERS.tiles.shares, k)]))});
-{ const kept = tune.board, b = tune.board = boardDefault(); if (kept) { b.start = kept.start ?? b.start; for (const k in b.amounts) b.amounts[k] = (kept.amounts || {})[k] ?? b.amounts[k]; if (kept.tiles) for (const k in b.tiles) b.tiles[k] = kept.tiles[k] ?? 0; } }   // his numbers over this version's; a kind of tile he has not seen yet starts at 0%
+{ const kept = tune.board, b = tune.board = boardDefault(); if (kept) { b.start = kept.start ?? b.start; for (const k in b.amounts) b.amounts[k] = (kept.amounts || {})[k] ?? b.amounts[k]; if (kept.tiles) { const isNew = k => !(k in kept.tiles), room = Object.keys(b.tiles).filter(isNew).reduce((n, k) => n + b.tiles[k], 0), left = 100 - kept.tiles[MONSTER], f = left > room ? (left - room) / left : 1; for (const k in b.tiles) if (isNew(k)) { if (f === 1) b.tiles[k] = 0; } else b.tiles[k] = kept.tiles[k] * (k === MONSTER ? 1 : f); } } }   // his numbers over this version's; a kind of tile he has not seen yet comes at its own share, taken from the other tiles and not from the monsters
 const useAmounts = () => Object.entries(tune.board.amounts).forEach(([k, n]) => E.setAmount(k, n));
 useAmounts();
 function changeAmount(k, d) { const n = tune.board.amounts[k] + d; if (n < 0 || n > MANY) return; tune.board.amounts[k] = n; useAmounts(); store(); if (busy) drawBoardPanel(); else drawAll(null); }
@@ -236,8 +237,8 @@ const mode = m => { document.body.className = m; drawTabs(); }, playing = () => 
 const beaten = h => (trip.beaten[h] || []).filter(f => ORDERS[h].includes(f)), won = h => beaten(h).length, nextOf = h => ORDERS[h].find(f => !beaten(h).includes(f)), equipped = () => trip.worn[trip.hero] || [];
 // Menders' ability is in the shop from the start: it is the owner's "fists back to full"
 const forSale = () => Object.keys(E.ITEMS).filter(id => !E.ITEMS[id].hero || id === 'menders:a' || trip.done.includes(E.ITEMS[id].hero));
-const itemIcon = id => { const it = E.ITEMS[id]; if (!it.make) return icon(it.pic); const c = chip(it.make); c.onmousemove = c.onmouseleave = null; return c; };   // a maker shows the tile it makes
-function openMap() { hideTip(); mode('journey'); trip.hero = trip.hero || Object.keys(E.HEROES)[0]; drawMap(); }
+const itemIcon = id => { const last = id === 'echo' && playing() && E.state().last; if (last) { const c = chip(last.kind); c.onmousemove = c.onmouseleave = null; return c; } const it = E.ITEMS[id]; if (!it.make) return icon(it.pic); const c = chip(it.make); c.onmousemove = c.onmouseleave = null; return c; };   // a maker shows the tile it makes
+function openMap() { hideTip(); mode('journey'); drawMap(); }
 // The two tabs. A game not finished waits in its tab until he comes back
 const waiting = {};
 function openTab(tab) {
@@ -255,6 +256,7 @@ function tapItem(id) {
   const list = equipped(), has = trip.owned.includes(id);
   if (E.ITEMS[id].hero === trip.hero) return;   // his own already
   if (!has) { if (trip.gold < trip.price) return; trip.gold -= trip.price; trip.owned.push(id); sound('gold'); }
+  else if (!trip.hero) return;   // nobody to carry it
   else if (list.includes(id)) trip.worn[trip.hero] = list.filter(x => x !== id);
   else if (list.length < CARRY) trip.worn[trip.hero] = [...list, id];
   keep(); drawMap();
@@ -267,20 +269,28 @@ function itemCard(id, own) {
   card.dataset.item = id; if (!own) card.onclick = () => tapItem(id); return card;
 }
 function drawMap() {
-  const box = document.getElementById('journey'), h = trip.hero, H = E.HEROES[h], n = won(h), next = nextOf(h), over = !next, goods = box.querySelector('.goods'), scroll = goods ? goods.scrollTop : 0; box.innerHTML = '';
+  const box = document.getElementById('journey'), h = trip.hero, goods = box.querySelector('.goods'), scroll = goods ? goods.scrollTop : 0; box.innerHTML = '';
   const price = d => () => { if (trip.price + d > 0) { trip.price += d; keep(); drawMap(); } };
-  box.append(el('div', {className: 'head'}, [el('span', {className: 'purse'}, [icon('gold'), el('span', {id: 'purse', textContent: trip.gold})])]));
-  box.append(el('div', {id: 'party'}, Object.entries(E.HEROES).map(([k, x]) => el('div', {className: 'hcard' + (k === h ? ' on' : '') + (trip.done.includes(k) ? ' done' : ''), onclick: () => { trip.hero = k; keep(); drawMap(); }},
-    [icon(trip.done.includes(k) ? 'done' : x.a), el('span', {textContent: x.name}), el('div', {className: 'dots'}, ORDERS[k].map((_, i) => el('i', {className: i < won(k) ? 'won' : ''})))]))));
-  box.append(el('div', {id: 'road'}, ORDERS[h].map((f, i) => el('div', {className: 'stop' + (beaten(h).includes(f) ? ' won' : f === next ? ' now' : '')}, [icon(unitsOf(f)[0]), el('span', {textContent: (i + 1) + ' ' + title(f)})]))));
+  document.getElementById('bank').replaceChildren(icon('gold'), el('span', {id: 'purse', textContent: trip.gold}));
+  // a hero: his icon and name; below, a dot for each battle and the items he carries
+  box.append(el('div', {id: 'party'}, Object.entries(E.HEROES).map(([k, x]) => el('div', {className: 'hcard' + (k === h ? ' on' : '') + (trip.done.includes(k) ? ' done' : ''), onclick: () => { trip.hero = k; keep(); drawMap(); }}, [
+    el('div', {className: 'who'}, [icon(trip.done.includes(k) ? 'done' : x.a), el('span', {textContent: x.name})]),
+    el('div', {className: 'low'}, [el('div', {className: 'dots'}, ORDERS[k].map((_, i) => el('i', {className: i < won(k) ? 'won' : ''}))), el('div', {className: 'has'}, (trip.worn[k] || []).map(itemIcon))])]))));
+  const camp = el('div', {id: 'camp'});
+  if (h) { box.append(el('div', {id: 'road'}, ORDERS[h].map((f, i) => el('div', {className: 'stop' + (beaten(h).includes(f) ? ' won' : f === nextOf(h) ? ' now' : '')}, [icon(unitsOf(f)[0]), el('span', {textContent: (i + 1) + ' ' + title(f)})])))); camp.append(drawKit(h)); }
+  camp.append(el('div', {className: 'panel', id: 'shop'}, [el('h3', {}, [el('span', {textContent: 'Items'}), el('span', {className: 'stepper'}, ['Price of an item', icon('gold'), el('button', {textContent: '−', onclick: price(-1)}), el('b', {textContent: trip.price}), el('button', {textContent: '+', onclick: price(1)})])]), el('div', {className: 'goods'}, forSale().map(id => itemCard(id)))]));
+  box.append(camp); box.querySelector('.goods').scrollTop = scroll;
+}
+// what the chosen hero carries, and the battle he is at
+function drawKit(h) {
+  const H = E.HEROES[h], next = nextOf(h), over = !next, n = won(h);
   const kit = el('div', {className: 'panel', id: 'kit'}), foes = over ? [] : unitsOf(next);
   kit.append(el('h3', {}, [el('span', {textContent: H.name + ' carries'})]));
   const worn = el('div', {className: 'worn'}, [itemCard(h + ':p', true), itemCard(h + ':a', true)]);
   for (let k = 0; k < CARRY; k++) worn.append(equipped()[k] ? itemCard(equipped()[k]) : el('div', {className: 'item empty'}));
   kit.append(worn, el('h3', {}, [el('span', {textContent: over ? 'Journey finished' : 'Next: ' + (n + 1) + ' ' + title(next)}), el('button', {id: 'battle', textContent: over ? 'Start again' : 'Battle', onclick: () => { if (over) { trip.beaten[h] = []; keep(); drawMap(); } else goFight(); }})]));
   foes.forEach(k => kit.append(el('div', {className: 'foe'}, [icon(k), el('span', {}, [el('b', {textContent: X[k].name + ': '}), X[k].text])])));
-  const shop = el('div', {className: 'panel', id: 'shop'}, [el('h3', {}, [el('span', {textContent: 'Items'}), el('span', {className: 'stepper'}, ['Price of an item', icon('gold'), el('button', {textContent: '−', onclick: price(-1)}), el('b', {textContent: trip.price}), el('button', {textContent: '+', onclick: price(1)})])]), el('div', {className: 'goods'}, forSale().map(id => itemCard(id)))]);
-  box.append(el('div', {id: 'camp'}, [kit, shop])); box.querySelector('.goods').scrollTop = scroll;
+  return kit;
 }
 function drawTrip(S) {
   const t = document.getElementById('trip'); t.innerHTML = ''; if (!playing()) return;
@@ -307,7 +317,7 @@ const slotsOf = stat => stat === 'life' ? Math.max(E.state().born, Math.min(E.CA
 // the hero's fists: a slot for each he can have, the ones he has in red; what he hits for is all the fists that are not faint, with the bonus ones in violet and those held past the limit in gold
 function heroFists(S) {
   const hit = S.life > 0 ? E.powerOf(S) : 0, cap = slotsOf('life'), box = slots('fist', Math.max(S.life, hit), cap, 'bottom');   // a dead hero hits for nothing
-  [...box.children].forEach((s, k) => { if (k < Math.max(S.life, hit)) { if (k >= S.life) { s.classList.remove('bonus'); s.classList.add('extra'); } else if (k >= Math.min(cap, Math.max(1, S.life - S.band))) s.classList.add('bonus'); else if (k >= hit) s.classList.add('weak'); } });   // held past the limit (eaten by Devourers): gold too
+  [...box.children].forEach((s, k) => { if (k < Math.max(S.life, hit)) { if (k >= S.life) { s.classList.remove('bonus'); s.classList.add('extra'); } else if (k >= Math.min(cap, Math.max(1, S.life - S.band - S.shroom))) s.classList.add('bonus'); else if (k >= hit) s.classList.add('weak'); } });   // held past the limit (eaten by Devourers): gold too
   return box;
 }
 // a monster's fists: its own red, all others gold (grown, or from where it stands)
@@ -316,18 +326,18 @@ function tipFor(e, name, text) { e.onmousemove = ev => showTip(ev, name, text); 
 function showTip(ev, name, text) { const t = document.getElementById('tip'); t.innerHTML = ''; t.append(el('b', {textContent: name}), el('span', {textContent: text})); t.style.display = 'block'; t.style.left = Math.min(ev.clientX + 18, innerWidth - 300) + 'px'; t.style.top = (ev.clientY + 18) + 'px'; }
 function hideTip() { document.getElementById('tip').style.display = 'none'; }
 // a tile's name and what it does, with the amount the player set
-function tileText(k) {
-  if (k === 'poison' && E.supplied(k)) return [TIPS[k][0], 'Gives you ' + E.supplied(k) + (E.supplied(k) === 1 ? ' fist.' : ' fists.')];   // Antidote
-  const [name, text] = TIPS[k] || [title(k), ''], n = E.amountOf(k);
+function tileText(k, plus = 0) {   // plus: what an Overdrive generator added to this tile
+  if (k === 'poison' && E.supplied(k)) return [TIPS[k][0], 'Gives you ' + E.supplied(k, plus) + (E.supplied(k, plus) === 1 ? ' fist.' : ' fists.')];   // Antidote
+  const [name, text] = TIPS[k] || [title(k), ''], n = E.amountOf(k) === undefined ? undefined : E.amountOf(k) + plus;
   return [name, n === undefined ? text : text.replace(/\d+( fists?)?/, (_, fists) => n + (fists ? n === 1 ? ' fist' : ' fists' : ''))];
 }
 function tileTip(S, i) {
   const t = S.tiles[i];
   if (i === S.hero) { const H = E.HEROES[S.who]; return [H.name, H.passive + ' Ability: ' + H.active]; }
   if (!t) return null;
-  if (t.hushed) return [X[t.kind].name, 'Hushed: it has no ability.'];
+  if (t.m && X[t.kind] && (t.hushed || E.dark(E.state().tiles.findIndex(x => x && x.id === t.id)))) return [X[t.kind].name, t.hushed ? 'Hushed: it has no ability.' : 'Beside a lantern: it has no ability.'];
   if (t.m) return X[t.kind] ? [X[t.kind].name, X[t.kind].text] : TIPS[t.kind] || [title(t.kind), ''];
-  return tileText(t.kind);
+  return tileText(t.kind, t.plus);
 }
 // Preview: the board as his move to tile `to` and the time passing after it would leave it, drawn over the board he sees; what is random or depends on a new tile is not shown. New tiles are unknown, so none is shown: a killed monster shows a skull and its empty slots.
 // A tile he would use stays as it is; his own tile shows what he would lose.
@@ -338,7 +348,7 @@ function drawPreview(to) {
     const t = now[i], n = next.tiles[i]; if (!t || i === S.hero || (i === to && !t.m)) continue;
     const dead = !n && !alive.has(t.id), after = n || {...t, life: 0, arm: 0};
     if (!dead && !n) continue;
-    const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life || n.arm !== t.arm || n.f !== t.f || n.g !== t.g || n.hushed !== t.hushed;
+    const same = n && n.id === t.id, ch = dead || !same || n.life !== t.life || n.arm !== t.arm || n.f !== t.f || n.g !== t.g || n.plus !== t.plus || n.n !== t.n || n.hushed !== t.hushed;
     if (!ch) continue;
     paint(cells[i], {...next, hero: S.hero, tiles: next.tiles.map((x, j) => j === i ? after : x)}, i);
     if (after.m) cells[i].querySelector('.pips.bottom')?.remove(), cells[i].append(slots('fist', after.life, dead || same ? Math.max(t.life, after.life, after.mx) : after.life, 'bottom')), grown(cells[i], after);
@@ -346,7 +356,7 @@ function drawPreview(to) {
     cells[i].classList.add('changed'); cells[i].classList.toggle('dead', dead); if (can.includes(i)) cells[i].classList.add('can');
   }
   const lost = next.state === 'lost';   // the hero: the fists and armor his move leaves him, a skull if it kills him
-  if (lost || next.life !== S.life || next.armor !== S.armor) {
+  if (lost || next.life !== S.life || next.armor !== S.armor || next.ward !== S.ward || next.frost !== S.frost) {
     const h = S.hero; paint(cells[h], {...next, hero: h, tiles: now}, h);
     if (lost) { const s = icon('skull'); s.classList.add('pic'); cells[h].querySelector('.pic').replaceWith(s); }
     cells[h].classList.add('changed'); cells[h].classList.toggle('dead', lost);
@@ -357,21 +367,29 @@ function paint(cell, S, i, flip) {
   const face = kind => { const base = COLOR[kind]; c.style.background = 'linear-gradient(' + shade(base, 1.15) + ',' + shade(base, 0.7) + ')'; c.style.setProperty('--ink', ink(base)); };
   if (i === S.hero) {
     face('hero'); c.append(icon('hero')); c.lastChild.classList.add('pic');
+    const left = ['ward', 'frost'].filter(k => S[k]).map(k => el('span', {className: 'many'}, [icon(k), String(S[k])])); if (left.length) c.append(el('div', {className: 'pips corner'}, left));   // Protection potion and Frost: how long they still hold
     if (slotsOf('armor')) c.append(slots('armor', S.armor, slotsOf('armor'), 'bottom2')); c.append(heroFists(S));   // Devourers have no armor
   } else if (t && t.m) {
     face(t.kind === 'boss' ? 'boss' : 'monster'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
     c.append(t.life < t.mx ? slots('fist', t.life, t.mx, 'bottom') : pips('fist', t.life, 'bottom')); grown(c, t);   // an empty slot for each fist it lost
     if (t.armMax) { c.append(slots('armor', t.arm, t.armMax, 'bottom2')); c.classList.add('armored'); }
-    if (t.hushed) { c.classList.add('hushed'); const h = icon('mute'); h.classList.add('sign'); c.append(h); } else if (t.kind === 'bloat') c.append(pips('rest', Math.max(0, 3 - t.f), 'bottom2'));
+    if (t.hushed || E.dark(i)) { c.classList.add('hushed'); const h = icon('mute'); h.classList.add('sign'); c.append(h); } else if (t.kind === 'bloat') c.append(pips('rest', Math.max(0, 3 - t.f), 'bottom2'));
   } else if (t) {
     face(CATEGORY[t.kind] || 'rest'); c.append(icon(t.kind)); c.lastChild.classList.add('pic');
     const sup = E.SUPPLIES[t.kind];
-    if (sup) c.append(pips(sup[0] === 'life' ? 'fist' : 'armor', E.supplied(t.kind), 'bottom gives'));
-    c.append(pips('fist', E.damageOf(t.kind), !E.blastOf(t.kind) ? 'top' : 'udlr'[t.dir] === 'd' ? 'bottom above' : 'bottom'));   // at the top: it hits the hero; at the bottom: it hits monsters
-    if (t.kind === 'poison') c.append(pips('fist', E.supplied('poison'), 'bottom gives'));   // Antidote
-    if (t.kind === 'rest') c.append(pips('fist', E.supplied('rest'), 'bottom gives'));   // Frostborn
+    if (sup) c.append(pips(sup[0] === 'life' ? 'fist' : 'armor', E.supplied(t.kind, t.plus), 'bottom gives'));
+    c.append(pips('fist', E.damageOf(t.kind, t.plus), !E.blastOf(t.kind) ? 'top' : 'udlr'[t.dir] === 'd' ? 'bottom above' : 'bottom'));   // at the top: it hits the hero; at the bottom: it hits monsters
+    if (t.kind === 'poison') c.append(pips('fist', E.supplied('poison', t.plus), 'bottom gives'));   // Antidote
+    if (t.kind === 'rest') c.append(pips('fist', E.supplied('rest', t.plus), 'bottom gives'));   // Frostborn
     if (t.kind === 'fire' && t.dir >= 0) c.querySelector('.pic').style.rotate = fireTurn(t.dir) + 'rad';
-    if (t.kind === 'gold') c.append(pips('gold', E.amountOf('gold') + (t.g || 0), 'bottom'));
+    if (t.kind === 'gold') c.append(pips('gold', E.amountOf('gold') + (t.g || 0) + (t.plus || 0), 'bottom'));
+    if (t.kind === 'chest') { const q = E.chestOf(t); c.append(el('div', {className: 'pips top'}, [el('span', {className: 'many'}, [String(q.harm), icon('fist')])]), el('div', {className: 'pips bottom'}, [el('span', {className: 'many'}, [String(q.gold), icon('gold')])])); }   // at the top: what opening it costs him
+    if (t.kind === 'mushroom') { c.append(pips('fist', E.amountOf('mushroom') + (t.plus || 0), 'bottom')); c.querySelectorAll('.pips > svg').forEach(s => s.classList.add('bonus')); }
+    if (t.kind === 'altar') c.append(pips('fist', E.amountOf('altar') + (t.plus || 0), 'top'), pips('health', E.amountOf('altar') + (t.plus || 0), 'bottom'));
+    if (t.kind === 'iron') c.append(pips('armor', E.beasts(i).length * (E.amountOf('iron') + (t.plus || 0)), 'bottom'));   // what it gives now
+    if (t.kind === 'execution') c.append(el('div', {className: 'pips bottom'}, [el('span', {className: 'many'}, ['≤' + (E.amountOf('execution') + (t.plus || 0)), icon('fist')])]));
+    if (t.kind === 'ward' || t.kind === 'frost') c.append(pips('clock', E.amountOf(t.kind) + (t.plus || 0), 'bottom'));
+    if (t.kind === 'gem' || t.kind === 'overdrive') c.append(el('div', {className: 'pips bottom'}, [el('span', {className: 'many'}, ['+' + (E.amountOf(t.kind) + (t.plus || 0)), ...(t.kind === 'gem' ? [icon('fist')] : [])])]));   // what the tiles touching it get
     if ((t.kind === 'fire' || t.kind === 'knife') && t.dir >= 0) c.append(el('div', {className: 'tri ' + 'udlr'[t.dir]}));   // fireball and knife: a triangle on the side they point to
   } else c.classList.add('unknown');
   if (flip) c.classList.add('flip-' + flip);
@@ -441,8 +459,7 @@ function sound(name) { const a = HEARD[name].cloneNode(); a.volume = MASTER * VO
 const BLAST_SOUND = {keg: 'boom', dynamite: 'boom', fire: 'fire', bolt: 'bolt', knife: 'knife', poison: 'poison'}, GAIN_SOUND = {life: 'heal', armor: 'armor', gold: 'gold', active: 'use'};
 // what is heard for an event; before: the board it happens on
 function soundOf(ev, before) {
-  const kind = ev.type === 'struck' && before.tiles[ev.from] && before.tiles[ev.from].kind;
-  return {move: 'step', hurt: 'hit', die: 'die', struck: kind === 'mage' || ev.how === 'magic' ? 'magic' : 'hurt', hurtHero: stepKind === 'poison' ? 'poison' : 'hurt', gain: ev.n > 0 && GAIN_SOUND[ev.stat], mheal: 'grow', grow: 'grow', hoard: 'gold', blast: BLAST_SOUND[ev.kind], turn: 'turn', burst: 'break', swap: 'swap', trade: 'swap', cut: 'break', hush: 'magic', appear: ev.board.tiles[ev.at] && ev.board.tiles[ev.at].kind === 'boss' && 'boss'}[ev.type];
+  return {move: 'step', hurt: 'hit', die: 'die', struck: ev.how === 'magic' ? 'magic' : 'hurt', hurtHero: stepKind === 'poison' ? 'poison' : 'hurt', gain: ev.n > 0 && GAIN_SOUND[ev.stat], mheal: 'grow', grow: 'grow', hoard: 'gold', blast: BLAST_SOUND[ev.kind], turn: 'turn', burst: 'break', swap: 'swap', trade: 'swap', cut: 'break', hush: 'magic', appear: ev.board.tiles[ev.at] && ev.board.tiles[ev.at].kind === 'boss' && 'boss'}[ev.type];
 }
 async function show(ev, before) {
   const S = ev.board, heard = soundOf(ev, before); if (heard) sound(heard);
@@ -461,9 +478,9 @@ async function show(ev, before) {
     case 'struck': {   // a monster hits the hero
       const kind = before.tiles[ev.from] && before.tiles[ev.from].kind, line = kind === 'cornerer' ? live(before).find(([a]) => a === ev.from) : null;
       if (line) { const beam = document.getElementById('beam' + line[0] + line[1]); if (beam) beam.classList.add('flash'); play('spark', line[0]); play('spark', line[1]); }
-      else if (kind === 'mage' || ev.how === 'magic') await throwMagic(ev.from, before.hero);
+      else if (ev.how === 'magic') await throwMagic(ev.from, before.hero);
       else bump(ev.from, before.hero);
-      play('wound', before.hero); await wait(260); break;
+      if (ev.n) play('wound', before.hero); await wait(260); break;
     }
     case 'hurtHero': play(stepKind === 'poison' ? 'poison' : 'wound', S.hero); await wait(260); break;
     case 'gain':
@@ -508,7 +525,7 @@ async function act(doIt) {
   busy = false; drawAll(null); after();
 }
 function layout() {
-  const top = document.getElementById('tabs').offsetHeight + document.getElementById('top').offsetHeight, room = innerHeight - top - 30;
+  const top = document.getElementById('top').offsetHeight, room = innerHeight - top - 30;
   const panels = document.getElementById('boardPanel').offsetWidth + 540 + 3 * 24 + 32;   // the board panel, the middle column at its least (540), gaps and edges
   tileSize = Math.floor(Math.min((room - 32) / 3, (innerWidth - panels - 32) / 3));
   const b = document.getElementById('board'); b.style.gridTemplateColumns = b.style.gridTemplateRows = 'repeat(3, ' + tileSize + 'px)';
@@ -549,7 +566,7 @@ function drawHero(S = E.state()) {
   box.append(kills);
 }
 // the board panel: the first board's monsters, then each kind of tile's share, in groups by kind, each tile as a small tile of its board colour
-const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food']], ['Armor', ['armor', 'cloak']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite']], ['Gold', ['gold']], ['Shrine', ['shrine']], ['Rest ground', ['rest']], ['Poison', ['poison']]];
+const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food', 'cheese', 'bonfire', 'mushroom']], ['Armor', ['armor', 'cloak', 'iron', 'ward']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite', 'execution', 'acid']], ['Gold', ['gold', 'chest']], ['Shrine', ['shrine', 'altar', 'overdrive', 'swap', 'frost', 'lantern']], ['Rest ground', ['rest']], ['Poison', ['poison', 'gem']]];
 function chip(k) {
   const cat = k === MONSTER ? 'monster' : CATEGORY[k], base = COLOR[cat], c = el('div', {className: 'chip'}, [icon(k === MONSTER ? 'imp' : k)]);
   c.style.background = 'linear-gradient(' + shade(base, 1.15) + ',' + shade(base, 0.7) + ')'; c.style.setProperty('--ink', ink(base));
@@ -560,14 +577,14 @@ function drawBoardPanel() {
   const box = document.getElementById('boardPanel'); box.innerHTML = '';
   box.append(el('h3', {}, [el('span', {textContent: 'Board'}), el('button', {textContent: 'Reset board', onclick: resetBoard})]));
   const share = (value, minus, plus) => el('span', {className: 'share'}, [el('button', {textContent: '−', onclick: minus}), el('b', {textContent: value}), el('button', {textContent: '+', onclick: plus})]);
-  const amount = k => k in AMOUNTS ? stepper(k === 'gold' ? 'gold' : CATEGORY[k] === 'armor' ? 'armor' : 'fist', tune.board.amounts[k], () => changeAmount(k, -1), () => changeAmount(k, 1)) : null;
+  const amount = k => k in AMOUNTS ? stepper(k === 'gold' || k === 'chest' ? 'gold' : k === 'ward' || k === 'frost' ? 'clock' : k === 'overdrive' ? 'overdrive' : CATEGORY[k] === 'armor' ? 'armor' : 'fist', tune.board.amounts[k], () => changeAmount(k, -1), () => changeAmount(k, 1)) : null;
   const row = (k, name, ...ofShare) => el('div', {className: 'trow'}, [chip(k), el('span', {className: 'tname' + (amount(k) ? '' : ' wide'), textContent: name}), amount(k), share(...ofShare)].filter(Boolean));
   const rows = el('div', {className: 'rows'});
   const first = el('div', {className: 'group', style: '--n: 1; --cat: ' + COLOR.monster}, [row(MONSTER, 'At the start', String(tune.board.start), () => changeStart(-1), () => changeStart(1))]);
   rows.append(first);
   for (const [name, kinds] of GROUPS) {
     const g = el('div', {className: 'group'}); g.style.setProperty('--n', kinds.length); g.style.setProperty('--cat', COLOR[kinds[0] === MONSTER ? 'monster' : CATEGORY[kinds[0]]]);
-    for (const k of kinds) g.append(row(k, k === MONSTER ? 'Monsters' : (TIPS[k] || [title(k)])[0], (Math.round(tune.board.tiles[k] * 10) / 10) + '%', () => changeTile(k, -1), () => changeTile(k, 1)));
+    for (const k of kinds) g.append(row(k, k === MONSTER ? 'Monsters' : {ward: 'Protection', overdrive: 'Overdrive'}[k] || (TIPS[k] || [title(k)])[0], (Math.round(tune.board.tiles[k] * 10) / 10) + '%', () => changeTile(k, -1), () => changeTile(k, 1)));
     rows.append(g);
   }
   box.append(rows);

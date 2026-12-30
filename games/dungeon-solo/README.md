@@ -4,7 +4,7 @@ One-player tile dungeon game (working name).
 
 ## How to play
 
-Open `dungeon-solo.html`. On the map pick a hero, buy and carry items, and tap Battle: a journey is 9 battles, one enemy family each (rules: `design.md`, "The journey"). The Test tab (also `dungeon-solo.html#test`) opens any level, the neutrals too, with any hero and without items. In a battle tap a tile next to the hero to step or fight. With the mouse over a tile its words show and, if he can go there, the board as it would be. The hero's passive and ability are in the slots at the left. After 20 kills the boss comes; the level is won when no enemy is left. Each unit's fists and share and each tile's amount and share can be changed while playing; Export all gives them as text.
+Open `dungeon-solo.html`. In the Journey tab pick a hero at the left (his battles open beside him), buy and carry items, and tap Battle: a journey is 9 battles, one enemy family each (rules: `design.md`, "The journey"). The Test tab (also `dungeon-solo.html#test`) opens any level, the neutrals too, with any hero and without items. In a battle tap a tile next to the hero to step or fight. With the mouse over a tile its words show and, if he can go there, the board as it would be. The hero's passive and ability are in the slots at the left. After 20 kills the boss comes; the level is won when no enemy is left. Each unit's fists and share and each tile's amount and share can be changed while playing; Export all gives them as text.
 
 ## Files
 
@@ -20,7 +20,7 @@ Open `dungeon-solo.html`. On the map pick a hero, buy and carry items, and tap B
 | `tools/flows.py`, `tools/harness.py` | The tests |
 | `tools/lab/player.js`, `worth.js` | The smart player: learns from its own games what a board is worth, looks 2 or 3 moves ahead; Shuffler chooses its swaps with `worth.js` |
 | `tools/lab/matrix.js` | Wins of every hero against every family, with the smart player; decides the order of each hero's battles. `node matrix.js` measures only what changed, 100 games a pair (`measured.js` knows what changed), then rebuild |
-| `tools/lab/families/matrix.json` | Its results, and what the player learned against Shuffler's family (built into `dungeon-solo.html`) |
+| `tools/lab/families/matrix.json`, `brains.json` | Its results; what the player learned with each hero (built into the game for Shuffler) |
 | `tools/lab/families/<family>.lab.json` | How much each unit and trio harms the hero: `node family.js 30 <ids> > families/<family>.lab.json` |
 | `tools/lab/memory.js` | What each unit remembers that is not drawn on its tile (`node memory.js <games> <ids>`) |
 | `units-network.html` | The units as dots and their interactions as arrows; drawn by `node tools/lab/network.js` (template `units/network_page.html.in`) |
@@ -44,6 +44,7 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 ## Open
 
 - The owner tries the journey: is the price right.
+- Icons that only stand in, as the packs have none: Cheese (rice ball), Mushroom (umbrella), Acid (rain), Blood altar (crystal ball).
 - Heroes and families out of line in `tools/lab/families/matrix.json`: the owner decides what changes.
 
 ## Task list

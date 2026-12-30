@@ -1,6 +1,6 @@
 # Warnings
 
-- **After any change to a family, a hero or its numbers: `cd tools/lab && node matrix.js && node build-test.js`.** It plays 100 games for each changed pair only and puts every hero's 9 battles in the right order again. The build and the tests complain until it is done. After a change of the tiles' numbers or the rules of a fight: `node matrix.js all`.
+- **After any change to a family, a hero, a tile or its numbers: `cd tools/lab && node matrix.js && node build-test.js`.** It plays only what changed (100 games a pair; everything takes 3 minutes, one family seconds) and puts every hero's 9 battles in the right order again. The build and the tests complain until it is done. After a change of the rules in `engine.js`: `node matrix.js all`.
 - The grid holds tiles, never cards; write "tile" everywhere.
 - A step goes up, down, left or right only; the tile left behind is refilled at once; there are no trap tiles.
 - The hero never levels up; gold is paid only for a battle won, and buys items at any time before a battle. Kills pay no gold.
@@ -31,9 +31,15 @@
 - The preview shows the hero's move and the time passing after it; never a new tile, a random pick (`E.chance`) or a Shuffler's swap.
 - Two result tables are compared only when the same player made both: after changing `player.js`, `worth.js` or `matrix.js`, play the old rules again (`git archive` of the old commit with the new player files).
 - New tiles are pure chance by the percentages he set: no balancing, nothing drawn before the tile comes.
-- The level is won only when the boss has come and no enemy is left; from then on no healing, armor, gold or damage tile comes (rest ground instead; for Reedstalkers a damage tile).
+- The level is won only when the boss has come and no enemy is left; from then on no healing, armor, gold or damage tile comes (rest ground instead; for Reedstalkers a damage tile); the tiles that are none of these still come (list `ENDED` in the engine).
 - A number the owner orders goes into `tools/lab/numbers.json`: the page then takes it over his saved one and keeps his other saved numbers.
 - Golden fists are all fists a hero or a monster has beyond what it began with, for good or for a while; Cut down takes them all.
 - Devourers have no armor at all: it never counts as full or as empty slots.
 - The neutrals are only a level of the Test tab, never a battle of a journey.
 - The Test tab stays as it is unless the owner asks for a change to it.
+- A killed monster has no ability any more (`ab` in the engine); only what its own death sets off still happens. A hit is drawn as a spell only when an ability made it, never by the kind of monster.
+- An Overdrive generator's +2 stays on the tile (`plus`): whatever reads a tile's number must add it.
+- Bastion never has more than 3 fists, from cheese neither.
+- The share of a new kind of tile is taken from the other tiles, never from the monsters.
+- A mushroom's fists are lost first and go one each time time passes, from the step after the one that ate it; like Legion's they do not count toward his limit.
+- Only a hit of a monster sets off Spiked armor, Iron skin and Last plate; poison, chests and prices do not.
