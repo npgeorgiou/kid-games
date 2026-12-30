@@ -96,10 +96,9 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 - `blender/make_tile.py` -- turns a fabric photo into a tileable image (`blender/fabric_tile.png`). `blender/bake_fabric.py` -- gives BASE BODY.001 a "Fabric" UV layer and material and bakes the tile onto it in 3D (3 m per tile, 2048 px), so UV seams do not show, on average 1.6 times as bright as the "skin" material; writes `fabric_body.png`, which must sit beside the blend. Run it after `reweight_legs.py`.
 - `docs/animation-files.md` -- how the mod's files and `descr_skeleton.txt` work, prefix meanings, family overrides, how clips were chosen.
 - `docs/helmets-handover.md` -- the new helmets: what he wants, how they are made, what is wrong, what comes next.
-- `tools/helmets/` -- builds the 105 new helmets on his new head (`all.sh`), compares them with the originals by marks (`compare.py`) and makes the page he judges them on (`page.py`); file by file in the handover.
+- `tools/helmets/` -- builds the 100 new helmets on his new head from the originals' own rings (`all.sh`), checks them (`test_extrude.py`) and makes the page he judges them on (`page.py`); file by file in the handover.
 - `source/helmet_originals.zip` -- the 105 paints, the 17 generals' models and the two mod tables the helmets come from.
-- `output/helmets_rings_test.html` -- six helmets made from the original's own rings (`tools/helmets/extrude.py`, checks in `test_extrude.py`), beside the originals; on trial.
-- `output/helmets_old_new.html` -- all 105 as turnable models, original beside ours.
+- `output/helmets_old_new.html` -- all 100 as turnable models, original beside ours.
 - `tools/accessories/look_helmets.py` -- pictures of every helmet beside the mod's painted head it comes from.
 - `references/todo/` -- his pictures for open requests.
 - `docs/iwte.md` -- IWTE facts and task-file format.
@@ -116,7 +115,7 @@ Triarii (`fs_triari`, a spearman variant) and the standard bearer (`fs_f_bearer`
 Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out of the game. His saved symbols file is written into `symbols.txt` and `motifs.py` (his deletions gone, his moves done, his order kept). Found vectors are traced from the picture enlarged before the cut, so their edges are smooth. Every symbol is taken apart by its tags (`shield_tags.txt`) into pieces by role, with borders generated from their patterns and laid along routes; the Carthaginian culture's symbols and pieces belong to Carthage; the Shields view composes example shields after the layouts of the symbols each home keeps. Weapons go by their units' animations, every distinct one is kept, swords, axes, clubs and two-handers keep the mod's grip with one turn and size per kind; his own pieces are out of the unit maker; shield insides take the field colour; swords, axes, clubs and two-handers are 1.4 times the mod's size; the Draco Bearer is out; helmet tiles fill their picture; edges where faces turn opposite ways stay sharp; quivers hold four flat arrows that open out; helmets and quivers take the faction's colours; the body has two white eyes under the brow line, beside the nose; tiles name all carriers when none is in the faction. Helmets keep the mod's shape on his head, whole and smooth; shields are whole thick boards that every type holds in its own way, fixed to the arm, listed by size; eyes are a third bigger; quiver arrows stay in the mouth. The unit maker was built from a units.blend rebuilt in the cloud by steps 1-6 from his Desktop `units.blend`, then `blender/bake_fabric.py`; his Desktop has no copy of it.
 
 ## Open
-- The new helmets (`tools/helmets/`) are the originals' own shapes enlarged evenly onto his new head and laid in rings of 12 points; not accepted, not in the unit maker. The page is with him; what is still wrong stands in `docs/helmets-handover.md`. Show them only as models, old beside new (`tools/helmets/page.py`), never as pictures.
+- The new helmets (`tools/helmets/`) are made from the originals' own rings, extruded round his head; he was very happy with the first six, all 100 are with him; not in the unit maker yet. Show them only as models, old beside new (`tools/helmets/page.py`), never as pictures.
 - The unit maker shows his new body, but its helmets are still those made for the first head.
 - Do not raise the left fist alone to the middle of the shield: he refused it (one arm looks shorter).
 - Put the rebuilt Blender file on his Desktop (needs write access), or rebuild it with steps 1-6 and the fabric bake as in Now.
@@ -132,7 +131,7 @@ Saba, Saka Rauka, Sauromatae and the steppe, Arabian and Indian peoples are out 
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
-- Helmets: after his word on the six in `output/helmets_rings_test.html`, make all 100 that way with his notes (`docs/helmets-handover.md`).
+- Helmets: work in his notes on the 100 on the page (`docs/helmets-handover.md`).
 - Helmets, once he accepts them: into the unit maker with his new head (steps in the handover).
 - Dynamic shields in the game, made the way the unit maker's Shields view makes them.
 - Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.

@@ -1,5 +1,8 @@
 #!/bin/sh
-# builds all (2 minutes on 2 cores) and says what failed: sh all.sh
-cd "$(dirname "$0")" && python3 -c "import originals" && W=$(python3 -c "import originals;print(originals.WORK)") && rm -f "$W"/c*.npz
-python3 -W ignore build.py $(python3 -c "import recognise as r;print(*[n for n in range(0,105,2) if not r.by_hand(\"not made\",n)])") >"$W/r0.txt" 2>&1 & python3 -W ignore build.py $(python3 -c "import recognise as r;print(*[n for n in range(1,105,2) if not r.by_hand(\"not made\",n)])") >"$W/r1.txt" 2>&1 & wait
-grep -hE "FAIL|Error" "$W/r0.txt" "$W/r1.txt"; echo "$(ls "$W"/c*.npz | wc -l) of 101 built"
+# builds all helmets (two minutes), runs the checks and makes the page; prints only what is wrong
+cd "$(dirname "$0")"
+N=$(python3 -c "from extrude import *;print(*sorted({*FOUND,*HAND,105}))")
+P=$(nproc); export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+echo $N | tr ' ' '\n' | xargs -P $P -n 7 python3 -W ignore extrude.py | tr ';' '\n' | grep FAIL
+echo $N | tr ' ' '\n' | xargs -P $P -n 7 python3 -W ignore test_extrude.py | grep FAIL
+python3 page.py $N

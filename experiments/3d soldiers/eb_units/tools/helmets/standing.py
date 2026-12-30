@@ -76,9 +76,9 @@ def metal(h,crests):
     out,inn=METAL[h.n];across=h.n in by_hand('crest across',h.n,True);W=[v for v in crests];y=float(np.median(np.vstack([p for p,f,q in recog_(h.n)['out'] if q==3])[:,1])) if across else 0
     y_=lambda z:0*z
     if across and W:q=np.vstack(W);k=np.polyfit(q[:,2],q[:,1],1);y_=lambda z:np.polyval(k,z)
-    to3=lambda l:h.put(np.c_[l[:,0],0*l[:,0]+y,l[:,1]] if across else np.c_[0*l[:,0],l]);A,B=to3(out),to3(inn);A=B+(A-B)*1.25
+    to3=lambda l:h.put(np.c_[l[:,0],0*l[:,0]+y,l[:,1]] if across else np.c_[0*l[:,0],l]);A,B=to3(out),to3(inn);A=B+(A-B)*1.1
     if across:A,B=[np.vstack([l[::-1]*[-1,1,1],l[1:]]) for l in(A,B)]
-    ax=1 if across else 0;half=max([np.ptp(v[:,ax])/2 for v in W] or [.02])+.007;mid=float(np.median(np.vstack(W)[:,ax])) if across and W else (A[0,1] if across else 0.);V=[]
+    ax=1 if across else 0;half=max([np.ptp(v[:,ax])/2 for v in W] or [.02])+.004;mid=float(np.median(np.vstack(W)[:,ax])) if across and W else (A[0,1] if across else 0.);V=[]
     for p,q in zip(A,B):
         for r,s in((q,-1),(p,-1),(p,1),(q,1)):v=r.copy();v[ax]=(y_(r[2]) if across else 0.)+s*half;V.append(v)
     k=len(A);V=np.array(V);Q=[(4*j+c,4*j+(c+1)%4,4*j+4+(c+1)%4,4*j+4+c) for j in range(k-1) for c in range(4)]+[(3,2,1,0),(4*k-4,4*k-3,4*k-2,4*k-1)];W_=[]
