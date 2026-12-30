@@ -14,7 +14,6 @@
 - Every time helmets change, send him the page made by `tools/helmets/page.py`: each helmet as two models side by side that turn together, the painted original left, ours on his head right, with "Show real faces". It is `output/helmets_old_new.html`.
 - Never send him pictures or sheets of pictures of helmets to judge. `view.py` pictures are only for your own check before sending.
 - The page's lines must be the real faces. He was angry when lines were going to be hidden to look cleaner.
-- Known faults stand in red on the page (`faults.py`). Keep that list honest: he found many errors where the last chat had said "looks right".
 
 ## What he wants (his words, put together)
 - **Method**: simple shapes changed step by step. No wavy edges, no triangles where squares do, crests like a long strip that is bent. Where a top detail will not come out well, decimate the original's own piece.
