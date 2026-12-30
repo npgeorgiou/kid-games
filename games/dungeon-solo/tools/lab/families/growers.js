@@ -1,6 +1,6 @@
 'use strict';
 // Growers: walls that grow. The owner's units: Sprout, Gardener, Root.
-const GOOD = ['heal', 'food', 'cheese', 'bonfire', 'mushroom', 'iron', 'chest', 'execution', 'frost', 'lantern', 'ward', 'overdrive', 'armor', 'cloak', 'gold', 'shrine', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
+const GOOD = ['heal', 'food', 'cheese', 'bonfire', 'mushroom', 'chest', 'execution', 'lantern', 'ward', 'overdrive', 'armor', 'cloak', 'gold', 'shrine', 'keg', 'fire', 'bolt', 'knife', 'dynamite'];
 module.exports = h => {
   const {S, near, mon, T, E} = h;
   return {

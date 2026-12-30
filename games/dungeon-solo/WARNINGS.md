@@ -38,7 +38,7 @@
 - The neutrals are only a level of the Test tab, never a battle of a journey.
 - The Test tab stays as it is unless the owner asks for a change to it.
 - A killed monster has no ability any more (`ab` in the engine); only what its own death sets off still happens. A hit is drawn as a spell only when an ability made it, never by the kind of monster.
-- An Overdrive generator's +2 stays on the tile (`plus`): whatever reads a tile's number must add it.
+- An Overdrive generator works by standing there, never by a step: `settle` sets what it adds (`plus` on a tile, extra fists on a monster); whatever reads a tile's number must add `plus`.
 - Bastion never has more than 3 fists, from cheese neither.
 - The share of a new kind of tile is taken from the other tiles, never from the monsters.
 - A mushroom's fists are lost first and go one each time time passes, from the step after the one that ate it; like Legion's they do not count toward his limit.

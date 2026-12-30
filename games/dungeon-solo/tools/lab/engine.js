@@ -22,7 +22,7 @@ const HEROES = {
   devourers: {name: 'Devourers', kind: 'aim', p: 'helmet', a: 'skull', passive: 'You have no armor. Killing a monster that had 2 fists gives you 1 fist.', active: 'Eat a monster touching you, not the boss: you get its fists, and can hold more than 5.'},
 };
 // the chance a refilled tile is each of these; the rest of the chance is a monster
-const TILE_ODDS = {bonfire: 0.01, mushroom: 0.01, iron: 0.01, chest: 0.01, execution: 0.01, acid: 0.01, swap: 0.01, frost: 0.01, lantern: 0.01, altar: 0.01, cheese: 0.02, ward: 0.02, gem: 0.02, overdrive: 0.02, heal: 0.08, armor: 0.08, food: 0.08, cloak: 0.08, keg: 0.03, fire: 0.03, bolt: 0.03, knife: 0.04, dynamite: 0.02, gold: 0.08, shrine: 0.02, rest: 0.05, poison: 0.04};
+const TILE_ODDS = {bonfire: 0.01, mushroom: 0.01, chest: 0.01, execution: 0.01, swap: 0.01, lantern: 0.01, altar: 0.01, cheese: 0.02, ward: 0.02, gem: 0.02, overdrive: 0.02, heal: 0.08, armor: 0.08, food: 0.08, cloak: 0.08, keg: 0.03, fire: 0.03, bolt: 0.03, knife: 0.04, dynamite: 0.02, gold: 0.08, shrine: 0.02, rest: 0.05, poison: 0.04};
 const BLASTS = {keg: 2, fire: 2, bolt: 2, knife: 2, dynamite: 2}, SUPPLIES = {heal: ['life', 2], food: ['life', 1], cheese: ['life', 2], armor: ['armor', 2], cloak: ['armor', 1]};
 // what a hero can carry besides his own two abilities. kind: as for heroes; without a kind it is a passive. pic: its icon. make: the damage tile it makes. Every hero's two abilities are items as well: '<hero>:p' and '<hero>:a'
 const MAKES = {keg: 'Powder keg', fire: 'Fireball', bolt: 'Lightning', knife: 'Knife', dynamite: 'Dynamite'};
@@ -51,6 +51,7 @@ const ITEMS = {
   bribe: {name: 'Bribe', kind: 'aim', pic: 'star-coin', text: 'Tap a touching monster, not the boss: pay 2 gold collected in this battle, and it becomes rest ground.'},
   grenade: {name: 'Holy grenade', kind: 'instant', pic: 'missile', text: 'Each monster touching you loses 2 fists, and you get 1 fist for each one hit.'},
   equal: {name: 'Equality', kind: 'instant', pic: 'ruler', text: 'Each monster touching you drops to 1 fist.'},
+  frost: {name: 'Frost', kind: 'instant', pic: 'frost', text: 'Monsters have no abilities until time has passed 3 times.'},
   echo: {name: 'Echo stone', kind: 'instant', pic: 'audio-waves', text: 'Works as the last tile you used, where you stand.'},
   bash: {name: 'Shield bash', kind: 'aim', pic: 'shield-03', text: 'Tap a touching monster: it loses as many fists as you have armor. It does not hit back.'},
   spiked: {name: 'Spiked armor', pic: 'cactus', text: 'A monster whose hit takes armor from you loses 1 fist.'},
@@ -151,7 +152,7 @@ function firstBoard() {
 const isMonster = i => { const t = S.tiles[i]; return !!t && t.m; };
 const monsters = () => { const out = []; for (let i = 0; i < 9; i++) if (S.tiles[i] && S.tiles[i].m) out.push(i); return out; };
 // whose ability a monster has: its own kind
-const dark = i => { for (const j of near(i)) if (S.tiles[j] && S.tiles[j].kind === 'lantern') return true; return false; };   // beside a lantern: no ability
+const dark = i => { if (S.frost) return true; for (const j of near(i)) if (S.tiles[j] && S.tiles[j].kind === 'lantern') return true; return false; };   // beside a lantern, or in a Frost: no ability
 function ab(i) {
   const t = S.tiles[i]; if (!t || t.hushed || t.life <= 0 || t.m && dark(i)) return 'hushed';   // a killed monster has no ability any more; only what its death sets off (kill)
   const cp = X[t.kind] && X[t.kind].copy && X[t.kind].copy(i); if (cp) return cp;   // a copier (family rule 17) uses the trick it copied
@@ -169,7 +170,7 @@ const actOf = id => ITEMS[id].act || id, acts = () => [S.who, ...S.items.filter(
 const kindOf = act => (HEROES[act] || ITEMS[act]).kind, usesOf = act => act === S.who ? S.uses : S.more[act] || 0;
 const spend = act => { if (act === S.who) S.uses--; else S.more = {...S.more, [act]: S.more[act] - 1}; };
 const freshState = who => { S = {who, items: cfg.items || []}; const born = k => Math.min(START[k] + (carries(k === 'life' ? 'fist1' : 'armor1') ? 1 : 0), limitOf(k)); return {tiles: [], hero: 4, who, items: S.items, more: Object.fromEntries(S.items.filter(id => ITEMS[id].kind).map(id => [actOf(id), 1])), using: who, life: born('life'), armor: born('armor'), gold: 0, armed: false, aim: false, rampage: false, firstTap: null, uses: 1, kills: 0, deaths: 0, bossCame: false,
-  state: 'play', sneak: false, idle: 0, sim: false, clock: 0, taken: 0, lifeLost: 0, moves: 0, ward: 0, frost: 0, shroom: 0, shroomNew: false, last: null, band: 0, bandCut: 0, born: born('life')}; };   // more: the uses left of each active he carries; using: the active being used.   // band: the fists he has from monsters touching him (Legion); shroom: the golden fists a mushroom gave that he still has (shroomNew: eaten in this step); frost: how many more times time passes without the monsters' own turns; last: the last tile he used; ward: how many more times time passes before he can be hurt again; bandCut: how many of those Cut down took; born: the fists he began with
+  state: 'play', sneak: false, idle: 0, sim: false, clock: 0, taken: 0, lifeLost: 0, moves: 0, ward: 0, frost: 0, shroom: 0, shroomNew: false, last: null, band: 0, bandCut: 0, born: born('life')}; };   // more: the uses left of each active he carries; using: the active being used.   // band: the fists he has from monsters touching him (Legion); shroom: the golden fists a mushroom gave that he still has (shroomNew: eaten in this step); frost: how many more times time passes before the monsters have their abilities again; last: the last tile he used; ward: how many more times time passes before he can be hurt again; bandCut: how many of those Cut down took; born: the fists he began with
 function start(who, seed, config) {
   configure(config); rnd = seeded(seed); rnd2 = seeded(seed + 7777);
   S = freshState(who);
@@ -225,10 +226,13 @@ function gain(stat, amount, past) {   // past: also above his limit (cheese)
   return n;
 }
 // fists a monster has from where it stands (extra), from a touching monster (lifeAura) or from one anywhere (lifeBoost); the boss has 1 more in a full line. Losing them never kills, the monster keeps 1
-const extraLife = i => (hook(i, 'extra', i) || 0) + (S.tiles[i].kind === 'boss' && LINES.some(l => l.includes(i) && l.every(isMonster)) ? 1 : 0) + near(i).filter(isMonster).reduce((n, o) => n + (hook(o, 'lifeAura', i, o) || 0), 0) + monsters().reduce((n, o) => n + (hook(o, 'lifeBoost', o, i) || 0), 0);
+// what the Overdrive generators touching a tile add to its number, for as long as they stand; a generator between generators adds more, but only once
+const generators = i => near(i).filter(j => S.tiles[j] && S.tiles[j].kind === 'overdrive');
+const powered = i => generators(i).reduce((n, j) => n + GIVES.overdrive * (1 + (S.tiles[i].kind === 'overdrive' ? 0 : generators(j).length)), 0);
+const extraLife = i => powered(i) + (hook(i, 'extra', i) || 0) + (S.tiles[i].kind === 'boss' && !dark(i) && LINES.some(l => l.includes(i) && l.every(isMonster)) ? 1 : 0) + near(i).filter(isMonster).reduce((n, o) => n + (hook(o, 'lifeAura', i, o) || 0), 0) + monsters().reduce((n, o) => n + (hook(o, 'lifeBoost', o, i) || 0), 0);
 const mostOf = t => t.kind === 'boss' ? BOSS_CAP : (X[t.kind] && X[t.kind].cap) || CAP;   // the most fists a monster can have: its own cap if it has one
 function settle() {
-  S.tiles.forEach((t, i) => { if (t && (t.kind === 'knife' || t.kind === 'fire') && aims(t.kind, i).length && !aims(t.kind, i).includes(t.dir)) aim(t, i); if (t) dress(i); });   // a swap moved it: it points onto the board from where it stands
+  S.tiles.forEach((t, i) => { if (t && (t.kind === 'knife' || t.kind === 'fire') && aims(t.kind, i).length && !aims(t.kind, i).includes(t.dir)) aim(t, i); if (t) dress(i); if (S.tiles[i] && !S.tiles[i].m) S.tiles[i].plus = numbered(S.tiles[i].kind) ? powered(i) : 0; });   // a swap moved it: it points onto the board from where it stands
   for (const i of monsters()) {
     const t = S.tiles[i], all = extraLife(i); t.cut = Math.min(t.cut || 0, all); const d = all - t.cut - (t.xl || 0); if (!d) continue;   // cut: how many of these Cut down took; only new ones come back
     t.xl = (t.xl || 0) + d; t.raw += d; const mx = Math.min(mostOf(t), t.raw); t.life = Math.max(1, t.life + mx - t.mx); t.mx = mx;
@@ -248,11 +252,11 @@ function fists() {
 function power() { const f = fists(); return (S.armed || S.aim) && S.using === 'bastion' ? Math.max(1, S.armor - CAP) : f; }
 
 // SECTION: MONSTERS -- hits, damage taken, healing
-const strengthOf = i => S.tiles[i].life;   // a monster hits with the fists it has
+const strengthOf = i => !S.tiles[i] ? 0 : S.tiles[i].life;   // a monster hits with the fists it has
 
 // a monster's hit on the hero, the numbers after what stands on the board; returns what the hero lost
 function strike(c, i, hit, how) {   // how: 'magic' when it is thrown (the page draws it)
-  if (S.state !== 'play') return 0;
+  if (S.state !== 'play' || !S.tiles[i]) return 0;                                                                        // Spiked armor or Last plate killed it between two hits
   const plates = S.armor; if (plates && gift('ironskin')) hit = Math.max(0, hit - 1);
   const lost = wound(hit, {pierce: !!hook(i, 'pierce', i) || monsters().some(j => hook(j, 'pierceAll', j))});
   if (hit > 0) log('struck', {from: i, n: lost, how});
@@ -313,18 +317,19 @@ function kill(c, at, by) {
 function tick(c, present = new Set(S.tiles)) {   // present: the tiles on the board when time began to pass; only they act
   S.clock++;
   for (let i = 0; i < 9 && S.state === 'play'; i++) {
-    const t = S.tiles[i]; if (!t || !present.has(t)) continue; if (t.kind === 'chest') t.n = Math.min(CHEST, t.n + 1); if (!t.m || S.frost) continue;
+    const t = S.tiles[i]; if (!t || !present.has(t)) continue; if (t.kind === 'chest') t.n = Math.min(CHEST, t.n + 1); if (!t.m) continue;
     t.age++; const a = ab(i);
     if (X[a] && X[a].tick) { actor = i; const before = S.tiles.map((t, j) => t && t.m ? t.life : null); X[a].tick(c, i); const grew = S.tiles.map((t, j) => t && t.m && t === S.tiles[j] && before[j] !== null && t.life > before[j] ? j : -1).filter(j => j >= 0); if (grew.length) log('grow', {by: i, at: grew}); actor = -1; }
   }
   if (S.ward) S.ward--; if (S.frost) S.frost--;
-  if (S.shroomNew) S.shroomNew = false; else if (S.shroom) { S.shroom--; S.life--; }                                      // a mushroom's fists go one at a time
+  if (S.shroomNew) S.shroomNew = false; else if (S.shroom) { S.shroom--; S.life = Math.max(1, S.life - 1); }                                      // a mushroom's fists go one at a time
   settle();
 }
 
 // SECTION: TILES -- what a tile that is not a monster does
 const CHEST = 5;   // the turns a chest grows
-const GIVES = {iron: 1, chest: 1, execution: 2, mushroom: 3, frost: 3, altar: 2, gold: 1, poison: 1, ward: 3, gem: 2, overdrive: 2};   // fists, gold, fists lost; BLASTS and SUPPLIES hold the other tiles' amounts
+const FROST = 3;   // the turns the Frost item lasts
+const GIVES = {chest: 1, execution: 2, mushroom: 3, altar: 2, gold: 1, poison: 1, ward: 3, gem: 2, overdrive: 2};   // fists, gold, fists lost; BLASTS and SUPPLIES hold the other tiles' amounts
 const amountOf = kind => BLASTS[kind] ?? (SUPPLIES[kind] ? SUPPLIES[kind][1] : GIVES[kind]);
 function setAmount(kind, n) { if (kind in BLASTS) BLASTS[kind] = n; else if (kind in SUPPLIES) SUPPLIES[kind][1] = n; else GIVES[kind] = n; }   // the page
 const beasts = at => near(at).filter(isMonster), chestOf = t => ({gold: GIVES.chest * t.n + (t.plus || 0), harm: 2 * GIVES.chest * t.n + (t.plus || 0)});   // what a chest holds now, and what opening it costs him
@@ -342,11 +347,8 @@ function effect(c, t, at) {
   else if (t.kind === 'poison') { wound1(damageOf('poison', t.plus)); gain('life', supplied('poison', t.plus)); }
   else if (t.kind === 'bonfire') { if (!beasts(at).length) gain('life', capOf('life')); }
   else if (t.kind === 'mushroom') { const n = GIVES.mushroom + (t.plus || 0), got = passive('bastion') ? Math.max(0, Math.min(n, capOf('life') - S.life)) : n; S.shroom += got; S.life += got; S.shroomNew = true; if (got) log('gain', {stat: 'life', n: got}); }
-  else if (t.kind === 'iron') gain('armor', beasts(at).length * (GIVES.iron + (t.plus || 0)), gift('overplate') && capOf('armor') > 0);
-  else if (t.kind === 'acid') { const n = S.armor; S.armor = 0; if (n) hurt(c, beasts(at).map(j => ({at: j, from: at})), n, 'tool'); }
   else if (t.kind === 'execution') hurt(c, beasts(at).filter(j => S.tiles[j].life + S.tiles[j].arm <= GIVES.execution + (t.plus || 0)).map(j => ({at: j, from: at})), 99, 'tool');
   else if (t.kind === 'chest') { gain('gold', chestOf(t).gold); direct(chestOf(t).harm); }
-  else if (t.kind === 'frost') S.frost = Math.max(S.frost, GIVES.frost + (t.plus || 0));
   else if (t.kind === 'altar') { const n = GIVES.altar + (t.plus || 0); wound1(n); if (S.state === 'play') { S.uses += n; log('gain', {stat: 'active', n}); } }
   else if (t.kind === 'swap') {   // with the strongest monster touching it
     const [j] = beasts(at).sort((a, b) => S.tiles[b].life - S.tiles[a].life); if (j === undefined) return;
@@ -354,9 +356,9 @@ function effect(c, t, at) {
     S.life += (passive('bastion') ? Math.min(limitOf('life'), his) : his) - mine; log('trade', {});
   }
   else if (t.kind === 'ward') S.ward = Math.max(S.ward, GIVES.ward + (t.plus || 0));
-  else if (t.kind === 'gem' || t.kind === 'overdrive') {   // gem: the monsters touching it; overdrive: every touching tile, on its number (plus)
-    const n = GIVES[t.kind] + (t.plus || 0), hit = near(at).filter(j => S.tiles[j] && (isMonster(j) || t.kind === 'overdrive' && numbered(S.tiles[j].kind)));
-    for (const j of hit) if (isMonster(j)) grow(j, n); else S.tiles[j].plus = (S.tiles[j].plus || 0) + n;
+  else if (t.kind === 'gem') {
+    const n = GIVES[t.kind] + (t.plus || 0), hit = near(at).filter(isMonster);
+    for (const j of hit) grow(j, n);
     if (hit.length) log('grow', {by: at, at: hit});
   }
 }
@@ -438,7 +440,7 @@ function step(to) {
     if (blow > 0 && S.tiles[to]) fistTriggers(c, to, dealt);
     if (S.state !== 'play') return;
     killed = blow > 0 && dealt > 0 && S.tiles[to] && S.tiles[to].life <= 0;
-    if (!killed) { c.emptied = c.emptied.filter(at => at !== from); through(); if (S.state !== 'play') return; if (!S.tiles[to]) c.emptied.push(to); endTurn(c, ticks); return; }
+    if (!killed) { c.to = -1; c.emptied = c.emptied.filter(at => at !== from); through(); if (S.state !== 'play') return; if (!S.tiles[to]) c.emptied.push(to); endTurn(c, ticks); return; }
     kill(c, to, 'hero'); S.hero = to; log('move', {from, to}); band(); through(); if (S.state !== 'play') return; beside(c, to);
     if (S.state !== 'play') return;
     leave(c, from);
@@ -474,7 +476,7 @@ function finish(c) {
   settle();
 }
 // once the boss has come, no healing, armor, gold or damage tile comes any more: rest ground instead
-const ENDED = ['gold', 'chest', 'bonfire', 'mushroom', 'iron', 'execution', 'acid'];
+const ENDED = ['gold', 'chest', 'bonfire', 'mushroom', 'execution'];
 function late(at) { const k = S.tiles[at].kind; if (S.bossCame && (k in BLASTS || k in SUPPLIES || ENDED.includes(k))) S.tiles[at] = tile('rest', at); }
 // Reedstalkers' passive: a rest ground is a damage tile instead, by the damage tiles' own chances; which one, a look ahead does not know
 function dress(at) {
@@ -541,6 +543,7 @@ function press(act = S.who) {
   if (act === 'menders') gain('life', capOf('life'));
   if (act === 'plate') gain('armor', capOf('armor'));
   if (act === 'grenade') { const at = beasts(S.hero); hurt(c, at.map(j => ({at: j, from: S.hero})), 2, 'active'); if (S.state === 'play') gain('life', at.length); endTurn(c); }
+  if (act === 'frost') { S.frost = FROST; settle(); log('hush', {at: S.hero}); }
   if (act === 'equal') { for (const j of beasts(S.hero)) S.tiles[j].life = 1; log('cut', {}); }
   if (act === 'echo') { const t = {...S.last}, ways = ['fire', 'knife'].includes(t.kind) ? aims(t.kind, S.hero) : [t.dir]; c.echo = true; if (!ways.includes(t.dir)) t.dir = ways[0]; if (t.dir !== undefined) effect(c, t, S.hero); endTurn(c); }
   if (act === 'cut') {   // golden fists: all past what he or it began with, grown or given from where a monster stands

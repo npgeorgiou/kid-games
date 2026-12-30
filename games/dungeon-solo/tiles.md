@@ -106,7 +106,7 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Tile | From | In our game (step on it; it works at once) | Verdict |
 |---|---|---|---|
 | Torch | CT | touching monsters +1 fist until you step on it | Fits |
-| Overdrive generator | LYL 2x wand | each touching tile gets 2 more on its number | In |
+| Overdrive generator | LYL 2x wand | each touching tile has 2 more on its number while it stands | In |
 | Holy symbol | KT | effect unknown | Fits as torch or wand |
 | Door, boulder | CT, RF | cannot be stepped on | Out: every neighbour can be entered |
 | Exit, escape door | CT, LYL | leave the level | Out: the boss ends it |
@@ -172,4 +172,4 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 
 ## 9. Built from the owner's picks
 
-Tiles: Bonfire (MR), Execution (KT), Swap stone (LYL), Frost (KT), Chest that grows (CT), Mushroom, Lantern, Blood altar, Iron, Acid (own). Items: Holy grenade (KT), Equality (LYL), Echo stone, Shield bash, Spiked armor, Iron skin, Heavy plates, Last plate (own). Their words are in `tools/lab/tips.json` and the table ITEMS in `tools/lab/engine.js`.
+Tiles: Bonfire (MR), Execution (KT), Swap stone (LYL), Chest that grows (CT), Mushroom, Lantern, Blood altar (own). Items: Frost (KT), Holy grenade (KT), Equality (LYL), Echo stone, Shield bash, Spiked armor, Iron skin, Heavy plates, Last plate (own). Their words are in `tools/lab/tips.json` and the table ITEMS in `tools/lab/engine.js`.

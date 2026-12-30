@@ -132,7 +132,7 @@
 // 3. Export writes all the numbers as JSON for Claude.
 const LEVELS = /*LEVELS*/, ORDERS = /*ORDERS*/, PIC = /*PICTURES*/, TIPS = /*TIPS*/, STRIPS = /*FX*/, WORTH = load('worth.js'), MINDS = /*MINDS*/;
 const X = E.X(), STEP = 6, MANY = 20;   // MANY: two rows of 10 pips at full size; more show one pip and the count
-const CATEGORY = {heal: 'heal', food: 'heal', armor: 'armor', cloak: 'armor', cheese: 'heal', ward: 'armor', bonfire: 'heal', mushroom: 'heal', iron: 'armor', chest: 'gold', execution: 'blast', acid: 'blast', swap: 'shrine', frost: 'shrine', lantern: 'shrine', altar: 'shrine', gem: 'poison', overdrive: 'shrine', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
+const CATEGORY = {heal: 'heal', food: 'heal', armor: 'armor', cloak: 'armor', cheese: 'heal', ward: 'armor', bonfire: 'heal', mushroom: 'heal', chest: 'gold', execution: 'blast', swap: 'shrine', lantern: 'shrine', altar: 'shrine', gem: 'poison', overdrive: 'shrine', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
 // tile colours: monsters red (danger) and the boss darker red, the hero blue (the player); every other kind its own colour, none of them red,
 // spread over the Okabe-Ito hues (Wong, 'Color blindness', Nature Methods 2011) so they stay apart for every kind of colour vision
 const COLOR = {monster: '#b3263a', boss: '#6e1023', hero: '#56B4E9', heal: '#009E73', armor: '#5d6b82', blast: '#e07b00', gold: '#F0E442', poison: '#7a3d9a', shrine: '#e9dfc4', rest: '#8a8178'};
@@ -323,7 +323,9 @@ function heroFists(S) {
 // a monster's fists: its own red, all others gold (grown, or from where it stands)
 function grown(cell, t) { cell.querySelectorAll('.pips.bottom > svg').forEach((s, k) => { if (k >= (t.birth ?? t.life)) s.classList.add('bonus'); }); }
 function tipFor(e, name, text) { e.onmousemove = ev => showTip(ev, name, text); e.onmouseleave = hideTip; }
-function showTip(ev, name, text) { const t = document.getElementById('tip'); t.innerHTML = ''; t.append(el('b', {textContent: name}), el('span', {textContent: text})); t.style.display = 'block'; t.style.left = Math.min(ev.clientX + 18, innerWidth - 300) + 'px'; t.style.top = (ev.clientY + 18) + 'px'; }
+function showTip(ev, name, text) { const t = document.getElementById('tip'); t.innerHTML = ''; t.append(el('b', {textContent: name}), el('span', {textContent: text})); t.style.display = 'block'; t.style.left = t.style.top = 0;   // measured at a corner, where nothing squeezes it
+  const put = (at, size, room) => at + 18 + size <= room - 8 ? at + 18 : Math.max(8, at - 18 - size);   // right of and below the pointer; on the other side of it where the screen ends
+  t.style.left = put(ev.clientX, t.offsetWidth, innerWidth) + 'px'; t.style.top = put(ev.clientY, t.offsetHeight, innerHeight) + 'px'; }
 function hideTip() { document.getElementById('tip').style.display = 'none'; }
 // a tile's name and what it does, with the amount the player set
 function tileText(k, plus = 0) {   // plus: what an Overdrive generator added to this tile
@@ -335,7 +337,7 @@ function tileTip(S, i) {
   const t = S.tiles[i];
   if (i === S.hero) { const H = E.HEROES[S.who]; return [H.name, H.passive + ' Ability: ' + H.active]; }
   if (!t) return null;
-  if (t.m && X[t.kind] && (t.hushed || E.dark(E.state().tiles.findIndex(x => x && x.id === t.id)))) return [X[t.kind].name, t.hushed ? 'Hushed: it has no ability.' : 'Beside a lantern: it has no ability.'];
+  if (t.m && X[t.kind] && (t.hushed || E.dark(E.state().tiles.findIndex(x => x && x.id === t.id)))) return [X[t.kind].name, t.hushed ? 'Hushed: it has no ability.' : E.state().frost ? 'Frost: it has no ability.' : 'Beside a lantern: it has no ability.'];
   if (t.m) return X[t.kind] ? [X[t.kind].name, X[t.kind].text] : TIPS[t.kind] || [title(t.kind), ''];
   return tileText(t.kind, t.plus);
 }
@@ -386,9 +388,8 @@ function paint(cell, S, i, flip) {
     if (t.kind === 'chest') { const q = E.chestOf(t); c.append(el('div', {className: 'pips top'}, [el('span', {className: 'many'}, [String(q.harm), icon('fist')])]), el('div', {className: 'pips bottom'}, [el('span', {className: 'many'}, [String(q.gold), icon('gold')])])); }   // at the top: what opening it costs him
     if (t.kind === 'mushroom') { c.append(pips('fist', E.amountOf('mushroom') + (t.plus || 0), 'bottom')); c.querySelectorAll('.pips > svg').forEach(s => s.classList.add('bonus')); }
     if (t.kind === 'altar') c.append(pips('fist', E.amountOf('altar') + (t.plus || 0), 'top'), pips('health', E.amountOf('altar') + (t.plus || 0), 'bottom'));
-    if (t.kind === 'iron') c.append(pips('armor', E.beasts(i).length * (E.amountOf('iron') + (t.plus || 0)), 'bottom'));   // what it gives now
     if (t.kind === 'execution') c.append(el('div', {className: 'pips bottom'}, [el('span', {className: 'many'}, ['≤' + (E.amountOf('execution') + (t.plus || 0)), icon('fist')])]));
-    if (t.kind === 'ward' || t.kind === 'frost') c.append(pips('clock', E.amountOf(t.kind) + (t.plus || 0), 'bottom'));
+    if (t.kind === 'ward') c.append(pips('clock', E.amountOf(t.kind) + (t.plus || 0), 'bottom'));
     if (t.kind === 'gem' || t.kind === 'overdrive') c.append(el('div', {className: 'pips bottom'}, [el('span', {className: 'many'}, ['+' + (E.amountOf(t.kind) + (t.plus || 0)), ...(t.kind === 'gem' ? [icon('fist')] : [])])]));   // what the tiles touching it get
     if ((t.kind === 'fire' || t.kind === 'knife') && t.dir >= 0) c.append(el('div', {className: 'tri ' + 'udlr'[t.dir]}));   // fireball and knife: a triangle on the side they point to
   } else c.classList.add('unknown');
@@ -566,7 +567,7 @@ function drawHero(S = E.state()) {
   box.append(kills);
 }
 // the board panel: the first board's monsters, then each kind of tile's share, in groups by kind, each tile as a small tile of its board colour
-const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food', 'cheese', 'bonfire', 'mushroom']], ['Armor', ['armor', 'cloak', 'iron', 'ward']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite', 'execution', 'acid']], ['Gold', ['gold', 'chest']], ['Shrine', ['shrine', 'altar', 'overdrive', 'swap', 'frost', 'lantern']], ['Rest ground', ['rest']], ['Poison', ['poison', 'gem']]];
+const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food', 'cheese', 'bonfire', 'mushroom']], ['Armor', ['armor', 'cloak', 'ward']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite', 'execution']], ['Gold', ['gold', 'chest']], ['Shrine', ['shrine', 'altar', 'overdrive', 'swap', 'lantern']], ['Rest ground', ['rest']], ['Poison', ['poison', 'gem']]];
 function chip(k) {
   const cat = k === MONSTER ? 'monster' : CATEGORY[k], base = COLOR[cat], c = el('div', {className: 'chip'}, [icon(k === MONSTER ? 'imp' : k)]);
   c.style.background = 'linear-gradient(' + shade(base, 1.15) + ',' + shade(base, 0.7) + ')'; c.style.setProperty('--ink', ink(base));
@@ -577,7 +578,7 @@ function drawBoardPanel() {
   const box = document.getElementById('boardPanel'); box.innerHTML = '';
   box.append(el('h3', {}, [el('span', {textContent: 'Board'}), el('button', {textContent: 'Reset board', onclick: resetBoard})]));
   const share = (value, minus, plus) => el('span', {className: 'share'}, [el('button', {textContent: '−', onclick: minus}), el('b', {textContent: value}), el('button', {textContent: '+', onclick: plus})]);
-  const amount = k => k in AMOUNTS ? stepper(k === 'gold' || k === 'chest' ? 'gold' : k === 'ward' || k === 'frost' ? 'clock' : k === 'overdrive' ? 'overdrive' : CATEGORY[k] === 'armor' ? 'armor' : 'fist', tune.board.amounts[k], () => changeAmount(k, -1), () => changeAmount(k, 1)) : null;
+  const amount = k => k in AMOUNTS ? stepper(k === 'gold' || k === 'chest' ? 'gold' : k === 'ward' ? 'clock' : k === 'overdrive' ? 'overdrive' : CATEGORY[k] === 'armor' ? 'armor' : 'fist', tune.board.amounts[k], () => changeAmount(k, -1), () => changeAmount(k, 1)) : null;
   const row = (k, name, ...ofShare) => el('div', {className: 'trow'}, [chip(k), el('span', {className: 'tname' + (amount(k) ? '' : ' wide'), textContent: name}), amount(k), share(...ofShare)].filter(Boolean));
   const rows = el('div', {className: 'rows'});
   const first = el('div', {className: 'group', style: '--n: 1; --cat: ' + COLOR.monster}, [row(MONSTER, 'At the start', String(tune.board.start), () => changeStart(-1), () => changeStart(1))]);

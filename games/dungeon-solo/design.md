@@ -46,7 +46,7 @@ Here there are no trap tiles (owner).
    - A step onto a monster tile is a mutual strike: hero and tile strike each other at the same time, each losing as many fists as the other has. Fists are both what one hits with and what one loses. Every hero starts with 5 fists and 5 armor; a hit takes armor first, then fists; monsters have no armor, the boss has 5. Armor tiles fill armor, healing tiles fill fists. (owner) If the monster survives, the hero does not move onto it. (owner)
    - There are no trap tiles.
    - Tiles that hurt monsters when stepped on: powder keg (each touching monster), fireball (the line it points along), lightning (each touching monster and all joined to them), knife (the monster it points at), dynamite (every monster). Their amounts are in `tools/lab/numbers.json`. (owner)
-   - Cheese gives fists past the limit. A protection potion: nothing hurts the hero until time has passed 3 times. An unholy gem: each monster touching it gets 2 fists. An overdrive generator: each touching tile gets 2 more on its number. (owner)
+   - Cheese gives fists past the limit. A protection potion: nothing hurts the hero until time has passed 3 times. An unholy gem: each monster touching it gets 2 fists. An overdrive generator: each touching tile has 2 more on its number for as long as it stands. (owner)
    - All other tiles in their own words: `tools/lab/tips.json`.
    - Each level has one monster family. (owner) No weapon wears out. (owner)
    - The hero does not level up. The hero's fists and armor are on his own tile, as a monster's are; he is drawn nowhere else. (owner) His passive, his active item and his items are in one place: one column of slots at the left of the screen. (owner)

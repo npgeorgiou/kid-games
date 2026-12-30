@@ -44,7 +44,7 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 ## Open
 
 - The owner tries the journey: is the price right.
-- Icons that only stand in, as the packs have none: Cheese (rice ball), Mushroom (umbrella), Acid (rain), Blood altar (crystal ball).
+- Icons that only stand in, as the packs have none: Cheese (rice ball), Mushroom (umbrella), Blood altar (crystal ball).
 - Heroes and families out of line in `tools/lab/families/matrix.json`: the owner decides what changes.
 
 ## Task list

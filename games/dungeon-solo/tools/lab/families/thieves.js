@@ -1,6 +1,6 @@
 'use strict';
 // Thieves: spies who disrupt. The owner's units: Saboteur, Hoarder, Smuggler.
-const HEALTH_ARMOR = ['heal', 'food', 'cheese', 'bonfire', 'armor', 'cloak', 'iron'];   // small and big healing, small and big armor
+const HEALTH_ARMOR = ['heal', 'food', 'cheese', 'bonfire', 'armor', 'cloak'];   // small and big healing, small and big armor
 module.exports = h => {
   const {S, T, E} = h;
   const golds = () => [...Array(9).keys()].filter(j => S().tiles[j] && S().tiles[j].kind === 'gold');
