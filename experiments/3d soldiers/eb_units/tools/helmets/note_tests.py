@@ -1,7 +1,7 @@
 """His notes as tests: every helmet against its original. It reads only the built helmets (c<n>.npz) and the original meshes, never the builder's own rules.
 1. Two moves lay an original on his head. SHAPE: one even size and a shift, the best fit of dome on dome. FACE: ear on ear, eyes on eyes, nose on nose, mouth on mouth, chin on chin.
 2. A general test runs on every helmet it applies to; a single test on the helmet he named. Lengths in mm, limits in data/limits.json: only he changes them.
-3. data/noted.json says which tests must fail on the helmets he complained about; prove() checks that they did.
+3. data/noted.json says which tests must fail on the helmets of his second round of notes; prove() checks it on that build. data/noted_first.json: the tests of his first round.
 python3 note_tests.py [numbers from 1] -> t<number - 1>.json in the work folder"""
 from build import *
 from standing import METAL
@@ -9,7 +9,11 @@ from crests import first_hit
 from scipy.ndimage import distance_transform_edt,map_coordinates
 from scipy.optimize import minimize
 import rings as old
-from extrude import spec,LOOP,SIGHT
+from cut import pieces,own_faces
+SMURF,LOOP=(26,37,39,41,55,75,97,103),.032                                       # he asked for the tips of smurf hats this much further forward
+HIGHER=(38,40,42,44,76)                                                          # he asked for a higher and wider metal base on these; 47 and 80 were too thick
+ARCH=(42,44,76)                                                                  # feathers stand on an arch from side to side
+MASK={5,46,96}
 LIMIT=json.load(open(HERE+'/data/limits.json'))
 EAR_AT=np.array([np.mean(EAR['y']),np.mean(EAR['z'])])
 LOW,LEFT,SIZE=1.15,-.62,(1350,1240)                                                # a side, front or top picture: 1 mm a dot
@@ -42,12 +46,12 @@ def apart(a,b,v,keep=lambda p:np.ones(len(p),bool),a2=None,b2=None):
 def loose(F):return [F[isl(F)==i] for i in range(isl(F).max()+1)] if len(F) else []
 class Pair:
     def __init__(s,h):
-        s.h,s.n=h,h-1;d=np.load(f'c{h-1}.npz');s.d=d;s.P=d['P'];s.new=[(s.P,d['F'][d['pc']==k],int(d['role'][d['pc']==k][0])) for k in np.unique(d['pc'])];s.spec=spec(h)
-        s.m=MARKS[h-1];s.old=[(p,f,q) for p,f,q in old.pieces(h-1,lambda p:p)];s.ear=np.array(s.m.get('ear',[.0657,s.m['eyes']-.042]));s.fit()
+        s.h,s.n=h,h-1;d=np.load(f'c{h-1}.npz');s.d=d;s.P=d['P'];own=lambda f:(lambda u,i:(s.P[u],i.reshape(-1,3)))(*np.unique(f,return_inverse=True));s.new=[(*own(d['F'][d['pc']==k]),int(d['role'][d['pc']==k][0])) for k in np.unique(d['pc'])];s.masked=h in MASK
+        s.m=MARKS[h-1];s.old=[(*own_faces(h-1),0)]+[(p,f,q) for p,f,q in pieces(h-1) if q];s.ear=np.array(s.m.get('ear',[.0657,s.m['eyes']-.042]));s.fit()
     def N(s,*r):return [(p,f) for p,f,q in s.new if q in r]
     def O(s,*r,move=None):return [((move or s.shape)(p),f) for p,f,q in s.old if q in r]
     def shape(s,P):
-        k,dy,dz=s.q;P=np.asarray(P,float);Q=P*k+[0,dy,dz];sm=s.spec.get('smurf',0)
+        k,dy,dz=s.q;P=np.asarray(P,float);Q=P*k+[0,dy,dz];sm=s.h in SMURF
         if sm:e=s.m['eyes'];t=np.clip((P[...,2]-e-.13)/(s.top-e-.13),0,1);Q[...,1]+=LOOP*sm*t*t*(3-t)/2                      # he asked for the tip further forward
         return Q
     def fit(s):
@@ -63,6 +67,9 @@ class Pair:
         z=EYE-s.m['eyes'];s.q=min((minimize(bad,[k,CY*(1-k),EYE-s.m['eyes']*k],method='Nelder-Mead',options=dict(xatol=1e-4,fatol=1e-3,maxiter=500,initial_simplex=np.array([[k,CY*(1-k),EYE-s.m['eyes']*k]]*4)+[[0,0,0],[.06,0,-.10],[0,.015,0],[0,0,.015]])) for k in(1.02,1.1,1.2)),key=lambda r:r.fun).x;s.size=s.q[0]
         z=lambda A,B,h:first_hit(A,B,np.array([[1e-4,.15,h]]),np.array([[1.,0,0]]))[0];P0,F0,_,_=original(s.n);w=z(P0,F0,s.m['mouth']);s.wide=z(BP,HEAD_F,LIPS)/(w if .07<w<.12 else .095)
         P0,F0,_,_=original(s.n);front=lambda A,B,z:.05+first_hit(A,B,np.array([[1e-4,.05,z]]),np.array([[0,1.,0]]))[0];a=front(P0,F0,s.m['mouth']);s.mouth0=a if np.isfinite(a) and .15<a<.3 else .21;s.mouth1=front(BP,HEAD_F,LIPS)
+    def dome(s,P):
+        """the metal: SHAPE above the eyes, below them as much longer as his face is"""
+        Q=s.shape(P);z=np.asarray(P)[...,2];k=np.clip((z-s.m['eyes'])/.08,0,1);Q[...,2]=np.where(z<s.m['eyes'],s.height(z),s.height(z)*(1-k)+Q[...,2]*k);return Q
     def height(s,z):
         m=s.m;a=[m['chin'],m['mouth'],m['nose'],m['eyes']];b=[CHIN,LIPS,NOSE_BASE,EYE];k=(EYE-CHIN)/(m['eyes']-m['chin']);return np.interp(z,[a[0]-.2,*a,a[-1]+.8],[b[0]-.2*k,*b,b[-1]+.8*s.size])
     def face(s,P):
@@ -88,12 +95,14 @@ def gaps(m,o):
     return out
 @test('ear','Gaps around the ear','ear')
 def _(s):
-    a=gaps(picture([(p,f) for p,f,q in s.old if q in(0,1)],'side'),s.ear);b=gaps(picture(s.N(0,1),'side'),EAR_AT);w=(0,'');s.marks['ear']={}
+    if 'ear' not in s.m:return None                                              # no ear to be seen on the original
+    a=gaps(picture([((s.dome if q==0 else s.face)(p),f) for p,f,q in s.old if q in(0,1)],'side'),EAR_AT);b=gaps(picture(s.N(0,1),'side'),EAR_AT);w=(0,'');s.marks['ear']={}      # both on his head, seen from his own ear
     for k in RAYS:
-        if a[k] is None:continue
-        want=a[k]*s.size;s.marks['ear'][k]=want/1000;got=b[k] if b[k] is not None else 90;d=got-want
-        if abs(d)>w[0]:w=(abs(d),f"{k}: gap {got:.0f} mm, should be {want:.0f}")
+        if a[k] is None or a[k]>60:continue                                      # further off there is no gap round the ear
+        s.marks['ear'][k]=a[k]/1000;got=b[k] if b[k] is not None else 90;d=got-a[k]
+        if abs(d)>w[0]:w=(abs(d),f"{k}: gap {got:.0f} mm, should be {a[k]:.0f}")
     return w if s.marks['ear'] else None
+# before his eyes a guard may not go: there its outline does not count
 def guards(s,move):
     e=s.m['eyes'];return [(move(p),f) for p,f,q in s.old if q==1 and p[np.unique(f)][:,2].min()<e-.02]
 def under(m,v='side'):r=np.where(m.any(1))[0];return LOW+r.max()/1000 if len(r) else 0
@@ -102,11 +111,14 @@ def _(s):
     a,b=guards(s,s.face),s.N(1)
     if not a:return None
     if not b:return 99,'cheek guard missing'
-    a,b=picture(a,'side'),picture(b,'side');top=min(under(a),under(b),EYE)-.008;d=apart(a,b,'side',lambda p:p[:,1]<top);s.outline['side']+=[l for l in edge_of(a,'side')];return d,f'{d:.0f} mm off its outline'
-def inner(parts,z):
-    q=np.vstack([dense(p,f,10) for p,f in parts]);q=q[(abs(q[:,2]-z)<.004)&(q[:,0]>0)];return q[:,0].min() if len(q) else np.nan
-def lean(parts):
-    q=np.vstack([dense(p,f,6) for p,f in parts]);q=q[q[:,0]>0];q=q[q[:,2]<min(EYE,q[:,2].max())-.01];z=np.linspace(q[:,2].min()+.006,q[:,2].max(),9);x=[np.median(q[abs(q[:,2]-t)<.006][:,0]) if (abs(q[:,2]-t)<.006).any() else np.nan for t in z];k=np.isfinite(x);return np.degrees(np.arctan(np.polyfit(z[k],np.array(x)[k],1)[0])) if k.sum()>2 else np.nan
+    a,b=picture(a,'side'),picture(b,'side');top=min(under(a),under(b),EYE)-.008;d=apart(a,b,'side',lambda p:(p[:,1]<top)&~((p[:,1]>NOSE_BASE)&(p[:,0]>.165)));s.outline['side']+=[l for l in edge_of(a,'side')];return d,f'{d:.0f} mm off its outline'
+def on_skin(q):
+    """where his boxy face would come through, the place just outside his skin counts"""
+    h=np.nan_to_num(hit(BP,HEAD_F,np.c_[0*q[:,0]+1e-4,q[:,1]+1e-6,q[:,2]+1e-5],np.tile([1.,0,0],(len(q),1))),nan=0)+.004;q=q.copy();k=q[:,0]>0;q[k,0]=np.maximum(q[k,0],h[k]);return q
+def inner(parts,z,skin=False):
+    q=np.vstack([dense(p,f,10) for p,f in parts]);q=on_skin(q[(abs(q[:,2]-z)<.004)&(q[:,0]>0)]) if skin else q;q=q[(abs(q[:,2]-z)<.004)&(q[:,0]>0)];return q[:,0].min() if len(q) else np.nan
+def lean(parts,skin=False):
+    q=np.vstack([dense(p,f,6) for p,f in parts]);q=q[q[:,0]>0];q=on_skin(q) if skin else q;q=q[q[:,2]<min(EYE,q[:,2].max())-.01];z=np.linspace(q[:,2].min()+.006,q[:,2].max(),9);x=[np.median(q[abs(q[:,2]-t)<.006][:,0]) if (abs(q[:,2]-t)<.006).any() else np.nan for t in z];k=np.isfinite(x);return np.degrees(np.arctan(np.polyfit(z[k],np.array(x)[k],1)[0])) if k.sum()>2 else np.nan
 @test('guard front','Cheek guard beside the mouth','guard front')
 def _(s):
     a,b=guards(s,s.face),s.N(1)
@@ -114,7 +126,7 @@ def _(s):
     if not b:return 99,'cheek guard missing'
     s.outline['front']+=edge_of(picture(a,'front'),'front');w=(0,'')
     for z in(LIPS,(LIPS+NOSE_BASE)/2,NOSE_BASE):
-        x,y=inner(a,z)*1000,inner(b,z)*1000
+        x,y=inner(a,z,True)*1000,inner(b,z)*1000
         if np.isnan(x):continue
         if np.isnan(y):return 99,'does not reach the mouth'
         if abs(y-x)>w[0]:w=(abs(y-x),f'{y:.0f} mm from the middle, should be {x:.0f}')
@@ -124,7 +136,7 @@ def _(s):
     a,b=guards(s,s.face),s.N(1)
     if not a:return None
     if not b:return 99,'cheek guard missing'
-    x,y=lean(guards(s,s.shape)),lean(b);return (abs(x-y),f'leans {y:.0f}°, should be {x:.0f}°') if np.isfinite(x-y) else None
+    x,y=lean(a,True),lean(b);return (abs(x-y),f'leans {y:.0f}°, should be {x:.0f}°') if np.isfinite(x-y) else None
 @test('guard flat','Cheek guard without waves, eyes free','guard flat')
 def _(s):
     if not s.N(1):return None
@@ -133,7 +145,8 @@ def _(s):
         if np.isfinite(hit(p,f,q-[0,.03,0]+[1e-5,0,1e-5],np.tile([0,1.,0],(len(q),1)))).any():return 99,'covers an eye'
     v=np.vstack([p[np.unique(f)] for p,f in s.N(1)]);v=v[(v[:,0]>0)&(v[:,1]<.12)&(v[:,2]<v[:,2].max()-.02)]
     if len(v)<4:return 0,'flat'
-    A=np.c_[v[:,1:],np.ones(len(v))];e=abs(A@np.linalg.lstsq(A,v[:,0],rcond=None)[0]-v[:,0]).max()*1000;return e,f'{e:.0f} mm of waves'
+    def waves(v):A=np.c_[v[:,1:],np.ones(len(v))];return abs(A@np.linalg.lstsq(A,v[:,0],rcond=None)[0]-v[:,0]).max()*1000
+    o=guards(s,s.face);o=np.vstack([p[np.unique(f)] for p,f in o]) if o else v[:0];o=o[(o[:,0]>0)&(o[:,1]<.12)&(o[:,2]<o[:,2].max(initial=0)-.02)];e,e0=waves(v),waves(o) if len(o)>3 else 0;return max(e-e0,0),f'{e:.0f} mm off flat, the original {e0:.0f}'
 ANG=np.radians(np.arange(0,181,5))
 def reach(parts):
     """seen from above, all round from the front to the back: how far the metal goes, and how far it would go if its wall went straight on down to the edge"""
@@ -166,7 +179,7 @@ def _(s):
 def _(s):return None if s.h==39 else times(s,ANG>np.radians(130),0,'back')
 @test('nose','Nose guard is part of the helmet and reaches the nose tip','nose tip')
 def _(s):
-    if s.spec.get('mask') or not(any(q==2 for _,_,q in s.old) or s.spec.get('nose') or by_hand('nose bar',s.n)):return None
+    if s.masked or not(any(q==2 for _,_,q in s.old) or s.h in(32,47) or by_hand('nose bar',s.n)):return None
     L=s.N(2);C=np.vstack([p[np.unique(f)] for p,f in s.N(0)])
     if L:
         if (cKDTree(C).query(L[0][0][np.unique(L[0][1])])[0]<LIMIT['nose joined']/1000).sum()<3:return 99,'a separate piece'
@@ -176,18 +189,19 @@ def profile(p,f):
     q=dense(p,f,12);q=q[abs(q[:,0])<.0015];z=np.arange(q[:,2].min(),q[:,2].max()+.001,.004);return np.array([(q[abs(q[:,2]-t)<.003][:,1].max(),t) for t in z if (abs(q[:,2]-t)<.003).any()])
 @test('mask','Mask straight, one slight curve from the side','mask bend')
 def _(s):
-    if not s.spec.get('mask') and not s.spec.get('mail'):return None
-    p,f=s.N(2)[0];l=profile(p,f)*1000;a,b=l[0],l[-1];u=(b-a)/np.linalg.norm(b-a);d=(l-a)@[u[1],-u[0]];turn=np.sign(d[abs(d)>LIMIT['mask wobble']]);v=p[np.unique(f)];v=v[(v[:,1]>.10)&(v[:,0]>.02)];side=np.array([(v[abs(v[:,2]-z)<.012][:,0].max(),z) for z in np.linspace(v[:,2].min(),v[:,2].max(),8) if (abs(v[:,2]-z)<.012).any()])*1000;e=abs(np.polyval(np.polyfit(side[:,1],side[:,0],1),side[:,1])-side[:,0]).max()
+    if s.h not in(5,46):return None
+    p,f=s.N(2)[0];l=profile(p,f)*1000;a,b=l[0],l[-1];u=(b-a)/np.linalg.norm(b-a);d=(l-a)@[u[1],-u[0]];turn=np.sign(d[abs(d)>LIMIT['mask wobble']]);v=p[np.unique(f)];v=v[(v[:,1]>.10)&(v[:,0]>.02)];side=np.array([(v[abs(v[:,2]-z)<.012][:,0].max(),z) for z in np.linspace(v[:,2].min()+.04,v[:,2].max(),8) if (abs(v[:,2]-z)<.012).any()])*1000;e=abs(np.polyval(np.polyfit(side[:,1],side[:,0],1),side[:,1])-side[:,0]).max()
     if len(set(turn))>1:return 99,'bends both ways'
     if e>LIMIT['mask straight']:return max(LIMIT['mask bend']+e,abs(d).max()),f'sides {e:.0f} mm off straight, curve {abs(d).max():.0f} mm deep'
     return abs(d).max(),f'curve {abs(d).max():.0f} mm deep'
 @test('faces','Top details with few faces','knob faces')
 def _(s):
+    if s.h in(101,102):return None                                               # here he asked for the original's own mesh
     w=None
     for p,f,q in s.new:
         if q not in(3,4):continue
         for g in loose(f):
-            e=np.sort(np.ptp(p[np.unique(g)],axis=0));up=np.ptp(p[np.unique(g)][:,2]);kind='knob' if e[2]<.12 else 'feather' if e[0]<.05 and e[1]<.24 and abs(p[g][:,:,0].mean())>.03 or e[1]<.10 else 'crest';lim=LIMIT[kind+' faces'];r=len(g)/lim
+            e=np.sort(np.ptp(p[np.unique(g)],axis=0));up=np.ptp(p[np.unique(g)][:,2]);kind='knob' if e[2]<.12 else 'crest' if np.ptp(p[np.unique(g)][:,1])>.25 else 'feather' if e[0]<.05 and e[1]<.24 and abs(p[g][:,:,0].mean())>.03 or e[1]<.10 else 'crest';lim=LIMIT[kind+' faces'];r=len(g)/lim
             if w is None or r>w[0]:w=(r,len(g),kind,lim)
     return None if w is None else (w[0]*LIMIT['knob faces'],f'{w[2]} of {w[1]} triangles, at most {w[3]}')
 def above(parts,dome,mid=np.array([1e-4,CY,1.70])):
@@ -195,11 +209,13 @@ def above(parts,dome,mid=np.array([1e-4,CY,1.70])):
     q=np.vstack([dense(p,f,8) for p,f in parts]);u=q-mid;r=np.linalg.norm(u,axis=1);D_=np.vstack([p for p,f in dome]);o=np.cumsum([0]+[len(p) for p,f in dome]);T_=np.vstack([f+a for (p,f),a in zip(dome,o)]);d=hit(D_,T_,np.broadcast_to(mid,u.shape),u/r[:,None]+1e-6);h=r-d;k=np.isfinite(h)&(h>-.002);return (np.percentile(h[k],85) if k.any() else 0),q[k]
 @test('plume base','Metal base of the plume high and wide','plume base','least')
 def _(s):
-    if not(s.n in METAL or s.spec.get('arch') or s.h==40):return None
+    if s.h not in HIGHER:return None
+    return base_size(s)
+def base_size(s,both=False):
     def wide(q):
         if not len(q):return 0
         if by_hand('crest across',s.n):return np.ptp(q[abs(q[:,0])<.03][:,1])
-        if not s.spec.get('arch'):return 2*np.percentile(abs(q[:,0]),95)
+        if not s.h in ARCH:return 2*np.percentile(abs(q[:,0]),95)
         a=np.arctan2(q[:,0],q[:,2]-1.70);return np.median([np.ptp(q[abs(a-t)<.05][:,1]) for t in np.linspace(-.8,.8,9) if (abs(a-t)<.05).any()] or [0])
     big=lambda L:[(p,f) for p,f in L if np.ptp(p[np.unique(f)],axis=0).max()>.12];b=big(s.N(4))
     if not b:return 0,'no metal base'
@@ -209,7 +225,13 @@ def _(s):
         a=big(s.O(4))
         if not a:return 0,'no metal base'
         h0,q=above(a,s.O(0));w0=wide(q)
-    h1,q=above(b,s.N(0));w1=wide(q);r=min(h1/max(h0,.004),w1/max(w0,.006));return r,f'{h1/max(h0,.004):.1f} times as high, {w1/max(w0,.006):.1f} times as wide'
+    h1,q=above(b,s.N(0));w1=wide(q);x,y=h1/max(h0,.004),w1/max(w0,.024);r=(x,y) if both else min(x,y);return r,f'{h1/max(h0,.004):.1f} times as high, {w1/max(w0,.006):.1f} times as wide'
+@test('plume base kept','Metal base of the plume as thick as the original','plume base kept')
+def _(s):
+    if s.h in HIGHER or s.n not in METAL or s.h==39:return None
+    r,t=base_size(s,True) if s.N(4) else (0,'no metal base')
+    if r==0:return 99,t
+    return max(r),t
 @test('crest outline','Plumes and crests follow their outline','crest outline')
 def _(s):
     a,b=s.O(3,4),s.N(3,4)
@@ -222,12 +244,12 @@ def _(s):
         s.outline[v]+=edge_of(x,v)
         if not y.any():return 99,'top detail missing'
         free=lambda l:(off(l,dome0,v)>8)&(off(l,dome1,v)>8);out=lambda l,m:m[tuple(((l-start(v))*1000).round().astype(int).T[::-1])]==0
-        d=max([off(l,y,v)[free(l)&out(l,dome1)].max(initial=0) for l in edge_of(x,v)]+[off(l,x,v)[free(l)&out(l,dome0)].max(initial=0) for l in edge_of(y,v)])
+        d=max([0.]+[off(l,y,v)[free(l)&out(l,dome1)].max(initial=0) for l in edge_of(x,v)]+[off(l,x,v)[free(l)&out(l,dome0)].max(initial=0) for l in edge_of(y,v)])
         if d>w[0]:w=(d,f'{d:.0f} mm off its outline from the {v}')
     return w
 @test('crest in metal','Plumes never cut through metal, nothing floats','crest in metal')
 def _(s):
-    L=s.N(3);M_=s.N(0,4)
+    L=[(p,f) for p,f in s.N(3) if abs(p[:,0].mean())<.045];M_=s.N(0,4)            # a horn or a feather beside the middle has its root in the metal, as on the original
     if not L:return None
     w=(0,'clean');mid=np.array([1e-4,CY,1.70])
     for p,f in L:
@@ -241,7 +263,7 @@ def _(s):
             for a,b in s.N(4):
                 if np.ptp(a[np.unique(b)],axis=0).max()<.12:continue
                 m=picture([(a,b)],'side',False);t=((q[:,1:]-start('side'))*1000).round().astype(int);on=m[t[:,1],t[:,0]]>0
-                if on.any() and not s.spec.get('arch'):
+                if on.any() and not s.h in ARCH and np.ptp(p[:,0])<.25:
                     k=(abs(q[on][:,0]).max()-abs(a[np.unique(b)][:,0]).max())*1000
                     if k>-1 and k+4>w[0]:w=(k+4,'plume comes through the sides of its metal base')
     return w
@@ -254,21 +276,62 @@ def _(s):
     return w
 @test('vertical','Vertical lines straight','vertical')
 def _(s):
-    if 'rings' not in s.spec:return None
-    n=len(s.spec['rings'])+len(s.spec.get('ribbon',[]));p,f=s.N(0)[0];v=p[np.unique(f)];V=p[:7*n].reshape(n,7,3);w=(0,'')
-    for c in range(1,6):
-        t=V[1:-1,c+1]-V[1:-1,c-1];t/=np.linalg.norm(t,axis=1)[:,None]+1e-9;h=(V[1:-1,c,2]-V[:-2,c,2])/(V[2:,c,2]-V[:-2,c,2]+1e-9);e=abs(((V[1:-1,c]-V[:-2,c]-(V[2:,c]-V[:-2,c])*np.clip(h,0,1)[:,None])*t)[...].sum(1))[V[1:-1,c,2]<V[-1,:,2].max()].max(initial=0)*1000                      # sideways, along the ring
-        if e>w[0]:w=(e,f'a line is {e:.0f} mm off straight')
+    """at every point of the dome the steepest line up and the steepest line down: how far the point is from the straight line between their ends, sideways"""
+    P,F=weld(*s.N(0)[0],1e-3) if len(s.N(0))==1 else weld(np.vstack([p for p,f in s.N(0)]),np.vstack([f+o for (p,f),o in zip(s.N(0),np.cumsum([0]+[len(p) for p,f in s.N(0)]))]),1e-3);e={}
+    for f in F:
+        for a,b in((f[0],f[1]),(f[1],f[2]),(f[2],f[0])):e[tuple(sorted((a,b)))]=e.get(tuple(sorted((a,b))),0)+1
+    near={};rim={v for k,n in e.items() if n==1 for v in k};w=(0,'straight')
+    for a,b in e:near.setdefault(a,[]).append(b);near.setdefault(b,[]).append(a)
+    A=lambda p:np.arctan2(p[0],p[1]-CY);R=lambda p:np.hypot(p[0],p[1]-CY);slope=lambda p,q:abs(A(p)-A(q))*R(p)/max(abs(p[2]-q[2]),1e-4)
+    for v,n in near.items():
+        p=P[v]
+        if v in rim or p[0]<.02 or R(p)<.06:continue
+        up,down=[u for u in n if P[u,2]>p[2]+.012],[u for u in n if P[u,2]<p[2]-.012]
+        if not up or not down:continue
+        u,d=min(up,key=lambda u:slope(p,P[u])),min(down,key=lambda u:slope(p,P[u]))
+        if max(slope(p,P[u]),slope(p,P[d]))>.4 or R(P[u])<.03:continue
+        k=(p[2]-P[d,2])/(P[u,2]-P[d,2]);x=abs(A(p)-A(P[d])-(A(P[u])-A(P[d]))*k)*R(p)*1000
+        if x>w[0]:w=(x,f'a line is {x:.0f} mm off straight')
     return w
 @test('head','Head stays inside the helmet','head')
 def _(s):
-    K=dense(BP,SK,10);K=K[K[:,2]>EYE+.05];o=np.array([1e-4,CY,1.67]);u=K-o;r=np.linalg.norm(u,axis=1);g=(r-np.nanmax([hit(p,f,np.broadcast_to(o,u.shape),u/r[:,None]) for p,f,_ in s.new],0)).max()*1000;return max(g-1,0),'inside' if g<=1 else f'comes {g:.0f} mm through'
+    K=dense(BP,SK,10);K=K[K[:,2]>EYE+.05];o=np.array([1e-4,CY,1.67]);u=K-o;r=np.linalg.norm(u,axis=1);g=np.nanmax(r-np.nanmax([hit(p,f,np.broadcast_to(o,u.shape),u/r[:,None]) for p,f,_ in s.new],0))*1000;return max(g-1,0),'inside' if g<=1 else f'comes {g:.0f} mm through'
 @test('mesh','Clean mesh','bad faces')
 def _(s):
     bad=0
     for p,f,q in s.new:
         a=p[f];l=np.linalg.norm(a-np.roll(a,1,1),axis=2);h=np.linalg.norm(np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]),axis=1)/l.max(1);bad+=int((h<.0004).sum());e=np.sort(np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1);bad+=int((np.unique(e,axis=0,return_counts=True)[1]>2).sum())
     return bad,f'{bad} bad faces or edges'
+def edges_open(F):
+    e={}
+    for f in F:
+        for a,b in((f[0],f[1]),(f[1],f[2]),(f[2],f[0])):e.setdefault(tuple(sorted((a,b))),[]).append(1)
+    return [k for k,n in e.items() if len(n)==1]
+@test('closed','Plumes closed at their ends','open ends')
+def _(s):
+    if not s.N(3) or s.h in(101,102):return None
+    n=sum(len(edges_open(weld(p,f,1e-4)[1])) for p,f in s.N(3));return n,f'{n} open edges'
+@test('corners','No odd corners on the edge','odd corners')
+def _(s):
+    """a splinter: a corner of the lower edge that sticks out sharper than 70 degrees between two short sides"""
+    n=0
+    for p,f in s.N(0):
+        p,f=weld(p,f,1e-3);r={}
+        for a,b in edges_open(f):r.setdefault(a,[]).append(b);r.setdefault(b,[]).append(a)
+        for v,w in r.items():
+            if len(w)==2 and p[v,0]>.01:
+                x,y=p[w[0]]-p[v],p[w[1]]-p[v];lx,ly=np.linalg.norm(x),np.linalg.norm(y);n+=x@y>.34*lx*ly and min(lx,ly)<.03 and max(lx,ly)<.08
+    return n,f'{n} splinters'
+@test('room','Even room between head and helmet','room')
+def _(s):
+    if by_hand('eye holes',s.n) or by_hand('skin',s.n):return None
+    o=np.array([1e-4,CY,EYE+.06]);U=np.array([[0,1.,0],[1.,0,0],[0,-1.,0]])+1e-6;m=np.nanmax([hit(p,f,np.broadcast_to(o,U.shape),U) for p,f in s.N(0)],0)-hit(BP,HEAD_F,np.broadcast_to(o,U.shape),U);m=m*1000;d=np.nanmax(m)-np.nanmin(m);return d,f'front {m[0]:.0f}, side {m[1]:.0f}, back {m[2]:.0f} mm'
+@test('guard joined','Cheek guards hang from the edge','guard joined')
+def _(s):
+    if not s.N(1):return None
+    T=cKDTree(np.vstack([dense(p,f,16) for p,f in s.N(0)]));w=0
+    for p,f in s.N(1):v=p[np.unique(f)];w=max(w,np.sort(T.query(v)[0])[:2].max()*1000)
+    return w,f'{w:.0f} mm away from it'
 LOCK=HERE+'/data/locked.json'
 @test('locked','Finished helmet has not moved','moved')
 def _(s):
@@ -348,10 +411,50 @@ def _(s):
 @single(98,'One smooth curve from the side, no teeth',1,unit='')
 def _(s):
     m=picture(s.N(0,3,4),'side',False);x=np.where(m.any(0))[0];top=np.array([np.where(m[:,i])[0].max() for i in x]).astype(float);k=len(x)//8;d=np.diff(cv2.GaussianBlur(top[k:-k][None],(0,0),2)[0]);g=np.sign(d[abs(d)>.12]);n=int((g[1:]!=g[:-1]).sum());return n,f'{n} ups and downs'
+for h_ in(5,46):
+    @single(h_,'Eye slits long and narrow',3.5,'least','')
+    def _(s):
+        q=EYES[1][0]*[1,1,1];p=np.vstack([p for p,f in s.N(2)]);o=[0]
+        for a,f in s.N(2):o.append(o[-1]+len(a))
+        F=np.vstack([f+k for (a,f),k in zip(s.N(2),o)]);X,Z=np.meshgrid(np.arange(.004,.13,.002),np.arange(EYE-.05,EYE+.05,.001));G=np.c_[X.ravel(),0*X.ravel()+.05,Z.ravel()];h=np.isnan(hit(p,F,G,np.tile([0,1.,0],(len(G),1)))).reshape(X.shape)&(X<.10);h[:,X[0]<.012]=False;n,l,st,_=cv2.connectedComponentsWithStats(h.astype(np.uint8));i=[k for k in range(1,n) if l[abs(Z[:,0]-EYE).argmin()-12:abs(Z[:,0]-EYE).argmin()+13].flatten().tolist().count(k)>20]
+        if not i:return 0,'no slit'
+        a=st[max(i,key=lambda k:st[k,4])];return a[2]*2/max(a[3],1),f'{a[2]*2} mm long, {a[3]} mm high'
+@single(96,'Eyes free, ringmail under the edge',0)
+def _(s):
+    q=EYE_P.reshape(-1,3);n=sum(np.isfinite(hit(p,f,q-[0,.03,0]+[1e-5,0,1e-5],np.tile([0,1.,0],(len(q),1)))).sum() for p,f in s.N(2));p=s.N(2)[0][0];u=(p-[0,CY,0])*[1,1,0];hi=p[:,2]>p[:,2].max()-.012;d=np.linalg.norm(u,axis=1);w=hit(*s.N(0)[0],np.c_[0*d[hi]+1e-4,0*d[hi]+CY,p[hi,2]],u[hi]/d[hi][:,None]+1e-6);out=np.nanmax(np.nan_to_num(d[hi]-w,nan=-1))*1000;return max(out,0)+n,'eyes free, under it' if n==0 and out<=0 else f'{n} points of the eyes covered, {out:.0f} mm outside the metal'
+@single(33,'Ribbon has edges of its own',4)
+def _(s):
+    p,f=s.N(0)[0];e=np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]);m=(p[e[:,0]]+p[e[:,1]])/2;w=0
+    for l in(((.3,1.728),(-.2,1.691)),((.3,1.677),(-.2,1.622))):
+        t=s.shape(np.array([[0,a,b] for a,b in l]));y=np.linspace(-.08,.18,9);z=np.interp(y,[t[1,1],t[0,1]],[t[1,2],t[0,2]]);D_=dense(p,f,1);S=np.vstack([p[e[:,0]]*(1-k)+p[e[:,1]]*k for k in np.linspace(0,1,9)]);T=cKDTree(S[:,1:]);w=max(w,np.median(T.query(np.c_[y,z])[0])*1000)
+    return w,f'edges {w:.0f} mm off the ribbon'
+@single(45,'Feathers come out of the thicker antennas',3)
+def _(s):
+    A=[(p,f) for p,f in s.N(4) if abs(p[:,0].mean())>.045 and np.ptp(p,0).max()<.14];B=[(p,f) for p,f in s.N(3) if abs(p[:,0].mean())>.045]
+    if len(A)<2 or len(B)<2:return 99,'missing'
+    w=max(min(cKDTree(dense(p,f,10)).query(dense(a,g,8))[0].min() for a,g in A) for p,f in B)*1000;return w,f'{w:.0f} mm apart'
+@single(47,'Hair crest wide above, narrow below',1.3,'least','')
+def _(s):
+    p,f=max(s.N(3),key=lambda l:len(l[1]));q=dense(p,f,8);q=q[(q[:,1]>-.05)&(q[:,1]<.12)];z=q[:,2];w=lambda k:np.ptp(q[k][:,0]);r=w(z>np.percentile(z,85))/max(w(z<np.percentile(z,15)),.001);return r,f'{r:.1f} times as wide above'
+@single(53,'Cloth rests on the shoulders',15)
+def _(s):
+    q=np.vstack([dense(p,f,14) for p,f in s.N(0)]);q=q[(abs(q[:,0])>.10)&(q[:,2]<1.46)]
+    if not len(q):return 99,'does not reach the shoulders'
+    d=cKDTree(dense(BP,BF,6)).query(q)[0].min()*1000;return d,f'{d:.0f} mm above them'
+@single(103,'A feather on each side, no ring',2,'least','')
+def _(s):
+    n=len({np.sign(p[:,0].mean()) for p,f in s.N(3) if abs(p[:,0].mean())>.02});return n if not s.N(4) else 0,f'{n} sides'
+for h_ in(101,102):
+    @single(h_,'Decorative eye holes',2,'least','')
+    def _(s):
+        a=np.radians(np.arange(5,70,3));n=0
+        for g in(1,-1):
+            q=np.array([[g*x,.02,z] for x in np.arange(.012,.09,.004) for z in np.arange(EYE+.05,EYE+.17,.004)]);n+=np.isnan(hit(*s.N(0)[0],q,np.tile([0,1.,.35],(len(q),1)))).any()
+        return n,f'{n} holes'
 for h_ in(101,102):
     @single(h_,'The original itself, only stretched',1)
     def _(s):
-        P0,F0,_,_=original(s.n);S=np.vstack([dense(s.shape(p),f,4) for p,f,q in s.old]);w=max(np.percentile(cKDTree(S).query(p[np.unique(f)])[0],95) for p,f,q in s.new)*1000;return w,f'{w:.0f} mm off the original'
+        P0,F0,_,_=original(s.n);S=np.vstack([dense(s.shape(p),f,4) for p,f,q in s.old]);w=max(np.percentile(cKDTree(S).query(p[np.unique(f)])[0],95) for p,f,q in s.new if q!=2)*1000;return w,f'{w:.0f} mm off the original'
 BY_EYE={36:'top',62:'top detail',64:'neck guard',65:'front view',71:'plume',72:'front view',74:'width and height',76:'cheek guards',81:'top detail',90:'top from the side',93:'top from the side',95:'top detail'}
 def verdict(v,limit,kind):return bool(v>=limit-1e-9 if kind=='least' else v<=limit+1e-9)
 def stamp(n):return __import__('hashlib').md5(open(f'c{n}.npz','rb').read()).hexdigest()[:12]                       # which built helmet a result belongs to
@@ -380,20 +483,23 @@ def prove():
         for k in keys:
             if T.get(k,{}).get('state')!='fail':miss.append((int(h),k,T.get(k,{}).get('state'),T.get(k,{}).get('text')))
     return miss
+MORE_THAN_ORIGINAL=('top','front rim','neck guard','plume base','nose','mask','faces','closed','vertical','mesh','locked','head','room','corners','guard joined','crest in metal','plume base kept')        # here he asks for something else than the original has
 def ideal(h):
-    """the tests themselves on trial: the original, laid on his head by the same two moves, must pass where today's helmet fails"""
-    s=Pair(h);s.new=[((s.face if q==1 else s.shape)(p),f,q) for p,f,q in s.old];s.outline=dict(side=[],front=[],top=[]);s.marks={};out={}
-    for k in('guard side','guard front','crest outline','shape'):
-        r=RESULT[k][3](s)
-        if r:out[k]=(round(float(r[0]),2),verdict(r[0],LIMIT[RESULT[k][1]],RESULT[k][2]))
+    """the tests themselves on trial: the original, laid on his head by the same two moves, must pass"""
+    s=Pair(h);s.new=[((s.face if q in(1,2) else s.dome if q==0 else s.shape)(p),f,q) for p,f,q in s.old];s.outline=dict(side=[],front=[],top=[]);s.marks={};out={}
+    if h in SMURF:s.top=max(p[np.unique(f)][:,2].max() for p,f,q in s.old if q==0)
+    for k,(name,limit,kind,f) in RESULT.items():
+        if k in MORE_THAN_ORIGINAL:continue
+        r=f(s)
+        if r:out[k]=(round(float(r[0]),2),verdict(r[0],LIMIT[limit],kind),r[1])
     return out
 if __name__=='__main__':
     if sys.argv[1:2]==['ideal']:
         n=0
         for h in map(int,sys.argv[2:]):
-            for k,(v,ok) in ideal(h).items():
+            for k,(v,ok,x) in ideal(h).items():
                 n+=1
-                if not ok:print('TEST IS WRONG',h,k,v)
+                if not ok:print('TEST IS WRONG',h,k,v,x)
         print('tried',n)
     elif sys.argv[1:]==['prove']:
         for m in prove():print('NOT CAUGHT',*m)

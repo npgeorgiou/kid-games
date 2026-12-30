@@ -3,20 +3,18 @@
 **He counts from 1**: his number is ours plus one; the page shows his. Talk to him in his numbers only.
 **Not made** (his word): the standard bearers (29 48 85), Herunautoz (49), Velites (104).
 
-100 helmets of the mod (Europa Barbarorum) made new as clean low-poly models on his own head, from the original's OWN rings. He saw six of them made this way and said "perfect, extremely happy, make all", with these points, all worked in: nose guards down to his longer nose; brims like the one on 5 stick out more; cheek guards without waves, bent round the cheek, placed by his face (nose to nose, mouth to mouth, chin to chin); the tips of smurf hats a bit further forward; the back lower on the neck by turning the lowest ring. All 100 are with him on `output/helmets_old_new.html`. Nothing of it is in the unit maker yet.
+100 helmets of the mod (Europa Barbarorum) on his own head: the original's own mesh is cut off its head, its cut edge cleaned, and the whole helmet scaled once to his head. Nothing is rebuilt from scratch; he chose this over the rebuilt domes.
 
 ## Do next
-His second round of notes is turned into tests (`tools/helmets/note_tests.py`); on the helmets as they are now every one of them fails, none is worked in yet. A new chat first repairs the tests, then fixes all helmets in one go; he gives it both rounds of notes as a file.
-0. Tests to repair before a helmet changes: the first round of notes has no tests yet; the plume base may ask 1.5 times only on 38 40 42 44 76, not on 47 and 80; `ideal` tries only four tests, the others must be tried on originals too; back, shape and straight lines fail nearly everywhere, so check that they measure the right thing.
-1. Keep the domes (rings), corrected; make cheek guards, nose guards, masks, rims, neck guards, crests and knobs new. 101 and 102: the original's own mesh, only stretched.
-2. One helmet at a time beside its original, from the side, front and top, until its tests pass. What was compared by eye goes into `data/seen.json` (`is`: ok or bad, `text`), a finished helmet's points into `data/locked.json` (his number: list of points), so that a later change cannot move it unnoticed.
-3. All helmets: back as low as on the original by turning the lowest ring; gaps round the ear, cheek guard curves, length, width and lean as on the original; rims and neck guards follow the green line from the top; vertical lines straight; top details with few faces.
-4. One helmet each: 1 plume further back; 16 back flat below; 21 neck guard less pointed; 24 two arches in front, neck guard curved; 32 nose guard grows out of the helmet, whose front stands further out; 35 no loose triangles behind the ears; 38 neck guard not bulged; 39 neck guard toned down; 40 metal under the plume; 43 one ball, straight feathers; 46 mask straight, edge not the beard; 52 narrower; 54 forehead covered, two crests higher and wider outwards; 56 small front crest higher; 57 tail grown out of the cap; 63 antennas on the helmet, neck guard; 80 four curved cloth tails; 94 angle front and back from the top; 96 triangular gap at the mouth; 98 no teeth.
+1. He judges the page. A new note first goes into `data/noted.json`, then the helmet changes.
+2. Red on the page and still open: neck guard and rim amounts, ear gaps, cheek guard place and lean, room round the head, overlapping faces at the lower corner of the neck guard of 32 and 44, uneven tails on 80, 21's neck guard, 24's front, 38, 56 and 63 (their own tests).
+3. `data/seen.json` is not renewed for the cut helmets: its 12 entries are from the older ones. Write an entry only for a helmet compared on the build that is shown.
+4. The limits for top, shape and crest outline (5 mm), cheek guards (3 mm, 1.5 degrees) fail on most helmets, his head being boxier than the mod's. Only he changes them.
 5. When he accepts them: into the unit maker with his new head (below).
 
 ## The tests on his notes
 - Limits: `data/limits.json`; those he agreed to: `data/limits_agreed.json`. Never loosen one; only he changes them. The page shows both, a difference in red.
-- `data/noted.json`: which tests must fail on the helmets he wrote about, as they were then. A new note goes in there first; `python3 note_tests.py prove` lists each one a test does not catch: then the test is wrong. It is only true before the helmets are changed.
+- `data/noted.json`: which tests must fail on the helmets he wrote about, as they were then (second round). `python3 note_tests.py prove` lists each one a test does not catch, on that older build only; 26 back, 28 neck guard, 57 back and 96 mask are not caught. `data/noted_first.json`: the tests of his first round, never proved on the helmets of that time.
 - `python3 note_tests.py ideal 20 39`: the original laid on his head must pass the outline tests; if not, the test is wrong.
 - `page.py` takes a result only when it belongs to the very build that is shown; anything else shows as "not run".
 
@@ -50,23 +48,21 @@ His second round of notes is turned into tests (`tools/helmets/note_tests.py`); 
 pip install --break-system-packages numpy scipy opencv-python-headless pillow shapely mapbox_earcut scikit-learn     # gcc is needed too
 cd "experiments/3d soldiers/eb_units/tools/helmets"
 sh all.sh                          # builds all, runs the checks, makes the page; prints only what is wrong
-python3 extrude.py 20 39           # some (his numbers)
-python3 test_extrude.py 20 39      # their checks. Never loosen a limit
+python3 cut.py 20 39               # some (his numbers)
 python3 note_tests.py 20 39        # his notes as tests, for the page
 python3 view.py out.png 21 40      # pictures from 7 sides, for yourself
-python3 show_rings.py out.png 21   # the rings drawn on the originals, for yourself
 python3 page.py 5 7 --out f.html   # the page with some only
-python3 draft_rings.py 21          # find an original's rings again (needed only when draft_rings.py changes)
 ```
 The first run unpacks models and paints into a work folder (`HELMET_WORK`, default `~/helmet_work`, never in the repo). Results are `c<number - 1>.npz` there: P points, F triangles, role 0 cup, 1 cheek guard, 2 nose guard, mask, mail, 3 second colour, 4 helmet-coloured extras; pc = piece; m0 to m3 = the marks.
 
 ## How it works
-1. `draft_rings.py` -> `data/rings_found.json`: a model of the mod is a top point (or a ridge) with rings of points round it, one edge away, two edges away and so on. Each ring goes on 7 columns from front to back (half a helmet). The lowest ring, brims and backs come from the edge traced by hand (`data/rims.json`).
-2. `rings_by_hand.py`: the same, read off by eye, for the helmets where the draft was wrong, and special parts. It counts before the draft.
-3. `extrude.py`: ONE stretch for the whole helmet plus how square it is in front and behind, as small as his head lets it be; the lowest ring turns so that the back comes as low as on the original; deep backs are stretched down instead. No point is ever moved alone. Agreed amounts stand at its top (HAT, PEAK, GUARD, LOOP, STEEP, ROD).
-4. Cheek guards: the original's outline on two flat sheets, one beside and one before his cheek, joined to the edge.
-5. Crests, plumes, combs, knobs: `standing.py`, or strips in `rings_by_hand.py`.
-6. `recognise.py`, `rings.py`, `guards.py`, `slices.py`, `ladder.py`, `crests.py`, `common.py`, `build.py` hold what the steps above still use: which piece is what, where edges and brims are, small tools.
+1. `recognise.py`: which piece of the original is what; `data/parts.json` adds the pieces it misses. `data/rims.json`: the edge traced by hand.
+2. `cut.py`, CUT: the helmet's own faces, cut along that edge, the edge with few corners.
+3. SCALE: one stretch for the whole helmet plus how square it is in front and behind, as small as his head lets it be.
+4. WISHES: what he wants different from the original, per helmet or for all: `data/wishes.json` (rims, neck guards, plume bases further out).
+5. FACE: cheek guards and masks are the original's own, moved and scaled whole; a guard bends once, at the corner of his face.
+6. TOP: crests, plumes, combs, knobs from the original's own pieces, with fewer faces.
+7. `rings.py`, `guards.py`, `slices.py`, `ladder.py`, `crests.py`, `standing.py`, `common.py`, `build.py` hold what these steps still use.
 
 ## Traps
 - A ray exactly in the middle plane slips through the seam of the half model: look 4 mm beside it.

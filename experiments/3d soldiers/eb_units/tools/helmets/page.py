@@ -1,5 +1,5 @@
 """The page he judges the helmets on: every one as two MODELS that turn together, the original with its paint left, ours on his head right. Never pictures.
-python3 page.py [numbers, counted from 1 as he counts] [--out file.html]   (default: all that extrude.py makes, ../../output/helmets_old_new.html)"""
+python3 page.py [numbers, counted from 1 as he counts] [--out file.html]   (default: all that cut.py makes, ../../output/helmets_old_new.html)"""
 import io
 from build import *
 from faces import faces
@@ -12,7 +12,7 @@ def tests(n):
     """the results of note_tests.py; a result that belongs to another build of this helmet does not count"""
     f=f't{n}.json';t=json.load(open(f)) if os.path.exists(f) else {}
     if t.get('of')!=stamp(n):return dict(tests=[dict(key='all',name='All tests',state='not run',text='not run on this helmet')],lines={},when=0)
-    mine=set(json.load(open(HERE+'/data/noted.json')).get(str(n+1),[]))
+    mine={k for f in('noted.json','noted_first.json') for k in json.load(open(HERE+'/data/'+f)).get(str(n+1),[])}
     for x in t['tests']:x['mine']=x['key'] in mine or x['key']=='eye' and x['state']=='fail'
     return dict(tests=t['tests'],lines={v:[(np.array(l)*1000).round().astype(int).ravel().tolist() for l in L] for v,L in t['outline'].items()},when=t['when'])
 def rules():

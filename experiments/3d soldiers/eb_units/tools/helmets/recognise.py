@@ -11,6 +11,7 @@ from paint import cross
 exec(src[src.index('def clip('):src.index('def islands(')])
 WIDE,HIGH=360,HI
 _M=None
+EDGE_STRAY=2.                                                                     # rows (of 2.7 mm) the edge may stray from what the paint shows
 def by_hand(kind,n,all_=False):
     """read off the original by eye, (direction, row): the edge where the model was wrong; a skirt (mail, scales, leather) that hangs below the edge"""
     d=json.load(open(HERE+'/data/lines_by_hand.json'))[kind]
@@ -31,7 +32,7 @@ def edge_line(n):
             j=next((j for j in range(i+3,WI) if s[j]<s[i]+4+.12*(j-i)),None)
             if j is not None:s[i:j+1]=np.interp(np.arange(i,j+1),[i,j],[s[i],s[j]]);i=j;continue
         i+=1
-    return s
+    k=cv2.approxPolyDP(np.c_[np.arange(WI),s].astype(np.float32)[:,None],EDGE_STRAY,False)[:,0];return np.interp(np.arange(WI),*k.T)            # the painted edge wobbles, the helmet's own does not
 MU=lambda P:(P-[0,.052,1.663-.735*1.46])/1.46
 def place(P):
     """direction (0 face .. 180 back) and row of points"""
