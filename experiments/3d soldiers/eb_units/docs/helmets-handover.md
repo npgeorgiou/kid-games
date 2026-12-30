@@ -1,73 +1,75 @@
 # Helmets: handover
 
-**He counts from 1**: his number is ours plus one; the page shows his. Talk to him in his numbers only.
-**Not made** (his word): the standard bearers (29 48 85), Herunautoz (49), Velites (104).
+100 helmets of the mod (Europa Barbarorum) on his own head, as plain copies of the originals. **None is made yet**: the 100 on `output/helmets_old_new.html` are bent and redrawn, all of them fail the copy check, and he refused them.
 
-100 helmets of the mod (Europa Barbarorum) on his own head: the original's own mesh is cut off its head, its cut edge cleaned, and the whole helmet scaled once to his head. Nothing is rebuilt from scratch; he chose this over the rebuilt domes.
+He counts from 1: his number is the file's number plus one. Talk to him in his numbers only. Not made, by his word: 29 48 49 85 104.
 
-## Do next
-1. Redo all 100 as plain copies: cut out of the original, ONE scale for metal, cheek guards, masks, knobs and crests together, moved, nothing else. The present builder (`cut.py`) bends, squares and redraws: that goes. Only the parts in `.githooks/helmet_orders.json` may differ, on those helmets alone.
-2. `.githooks/helmet_copy.py` checks it: the page is not made, and a changed page is not pushed, while a helmet is not a copy. It does not see a missing piece: look for those.
-3. The limits stay as they are. Never ask him to loosen one.
-4. When he accepts them: into the unit maker with his new head (below).
+## The job
+Make all 100 in one run, by the process below, then make the page, look at every helmet beside its original, send him the page, and only then commit and push.
 
-## The tests on his notes
-- Limits: `data/limits.json`; those he agreed to: `data/limits_agreed.json`. Never loosen one; only he changes them. The page shows both, a difference in red.
-- `data/noted.json`: which tests must fail on the helmets he wrote about, as they were then (second round). `python3 note_tests.py prove` lists each one a test does not catch, on that older build only; 26 back, 28 neck guard, 57 back and 96 mask are not caught. `data/noted_first.json`: the tests of his first round, never proved on the helmets of that time.
-- `python3 note_tests.py ideal 20 39`: the original laid on his head must pass the outline tests; if not, the test is wrong.
-- `page.py` takes a result only when it belongs to the very build that is shown; anything else shows as "not run".
+## The copy process
+1. **Cut**: take the original's own triangles of the helmet off its head: metal, cheek guards, nose guard or mask, knobs, crests, plumes. Face, hair, beard and neck stay behind. The paint shows where the helmet ends where the mesh does not.
+2. **Scale**: one single number for length, width and height, the same for every piece of the helmet, then move it onto his head. The number is as small as covers his head.
+3. **Change only the parts he ordered** (next section), on those helmets only, keeping the outline of the part.
 
-## How he judges them: MODELS, old and new, never pictures
-- Every time helmets change, send him the page made by `tools/helmets/page.py`: each helmet as two models side by side that turn together, the painted original left, ours on his head right, with "Show real faces". It is `output/helmets_old_new.html`.
-- Never send him pictures or sheets of pictures of helmets to judge. `view.py` pictures are only for your own check before sending.
-- The page's lines must be the real faces. He was angry when lines were going to be hidden to look cleaner.
+Nothing else: no bending, squaring, smoothing, straightening, thickening, redrawing, no fewer triangles, no piece of your own. If a helmet cannot be done this way, stop and tell him before building anything else.
 
-## What he wants (his words, put together)
-- **Method**: simple shapes changed step by step. No wavy edges, no triangles where squares do, crests like a long strip that is bent. Where a top detail will not come out well, decimate the original's own piece.
-- **Pronounced details (cartoon look, agreed)**: peaks, brims and neck guards stick out more than in the original, crests are thicker, knobs bigger, curled tips curl more. Never drop this.
-- **Same feeling as the original from every side**, top and front above all.
-- Follow the original's shape. The surface may leave his head only where the helmet wants it: neck guard, front brim, the top.
-- **Backs**: must reach far enough down; his head is longer than the mod's.
-- Height, width and length in the same proportion to the head as the original; ears placed by human anatomy and left free where the original shows them; the back always covers the back of the head and the top of the neck; crest holders are metal.
-- **The same shape as the original, only stretched a bit**: same length : height : width. Side views must match wherever his head does not decide the shape. A straight edge stays straight.
-- **Rings of the cup have at most 12 points.** Crests may have more, never brick-like.
-- **Masks** closed, bulging outwards, even.
-- **Brims even in width** all the way round. "Horrendously uneven" ones were refused (`references/todo/helmets_his_brim_uneven_from_above.png`).
-- **Cheek guards**: faithful outline, joined to the rim; as far from the face as the original's, never closer; the original's own ones fitted to his face and mouth. Bent only at the corner of his boxy face.
-- **Nose guards** fit his nose, which is longer than the mod's.
-- **Crests**: exact shape, clean strips with enough points to look round, never a brick; a painted sheet's cut-out triangles are "a lot of unneeded spam".
-- **Normals** right everywhere: no dark bands.
-- **Rules, not patches**: nothing written for one helmet. A fault is fixed by changing the rule that made it, for all.
-- Crests, plumes, feathers and horns in the faction's second colour; metal parts (combs, knobs, holders) in the helmet's colour. Smooth shading.
-- Explain in plain words, no code names, and explain a new method before building it.
-- His pictures: `references/todo/helmets_his_*.png` (all rounds; `his_3` is the last), `helmets_first_*`, `helmets_test_*` (older helmets, refused).
+Measured: with one scale every dome covers the top and back of his head, at about 1.16 times the original, at most 1.26. Not tried yet: cheek guards and masks at that scale; they may go into his face.
 
-## Run it
+## The parts he wants changed
+| Part | More than the original | Less |
+|---|---|---|
+| Neck guard further out | 12 (a bit), 13, 19, 20, 21 (and less pointed), 28 (a tiny bit), 34, 35, 36, 37, 43, 46 | 39 |
+| Front rim further out | 5, 7, 20, 51, 67 | |
+| Metal under the plume higher and wider | 38 (height, a bit), 42, 44 (a bit), 76 | |
+| The two low crests on top higher, a bit wider on their outer sides | 54 | |
+
+How much: he was shown 1.5 times the original for rims, neck guards and the metal, 1.2 for the neck guard of 28.
+The metal under the plume stays as on the original on 47 and 80: thicker was refused.
+His pictures for this, in `references/todo/`: `helmets_his_front_brim_more.png`, `helmets_his_brim_more.png`, `helmets_his_neck_guard_more.png`. The other `helmets_*` pictures there are about earlier, refused helmets.
+
+## Asked before he ordered plain copies, not allowed by the check
+Do not build these until he says they still count. He said them about the earlier helmets, and each needs more than a copy.
+- All helmets with a front rim: further out, not only the five above. All with metal under a crest: more pronounced where it is small.
+- All: back as far down the neck as on the original; nose guards down to his longer nose; plume ends closed; knobs and feathers with few triangles.
+- Narrower: 52. Narrower and shorter: 105.
+- Pointed soft hats (37, 39 and alike): the curl on top a bit further forward.
+- 5, 46: eye slits longer and narrower. 46: mask straight, one slight curve over the nose.
+- 32: nose guard straight and part of the helmet. 47: a nose guard, a rounder opening round the eyes.
+- 33: edges along the beige ribbon, so that it can be coloured.
+- 45: the two antennas wider, the feathers coming out of them.
+- 53: the cloth rests on his shoulders. 56: the small ridge in front a bit stronger. 57: the tail grows out of the cap, no separate piece.
+- 98: no teeth on the edge. 103: no black ring on top, feathers on the sides.
+- 101, 102: the red eyes and the nose are decoration; width and length may be scaled apart until it fits.
+
+## The checks
+- **Copy check**, `.githooks/helmet_copy.py`: finds the best single scale and move, then every spot of the helmet must lie on the original. It runs when the page is made and when a changed page is pushed; one failing helmet stops both. By hand: `python3 .githooks/helmet_copy.py <page> [numbers]`.
+- **What may differ**: `.githooks/helmet_orders.json`, his number and the part. Only his order adds to it; the commit then needs `Owner approved: <his words>`.
+- **It does not see a missing piece.** Compare every helmet with its original by eye for lost knobs, crests, plumes, cheek guards.
+- **Every commit** needs `Order: <what he asked>` and `Not ordered: nothing`.
+- `tools/helmets/note_tests.py` is from the bent helmets; its results stand on the page beside each helmet. Never change a helmet away from its original to turn one of them green. Its limits (`data/limits.json`) are his: never loosen one, never ask him to.
+
+## The page
+`output/helmets_old_new.html`, made by `tools/helmets/page.py`: the painted original left, ours on his head right, turning together, with "Show real faces". He judges helmets only there, as models, never on pictures. Hair, plumes, feathers and horns are in the second colour, metal in the helmet's colour.
+
+## Tools
 ```
 pip install --break-system-packages numpy scipy opencv-python-headless pillow shapely mapbox_earcut scikit-learn     # gcc is needed too
 cd "experiments/3d soldiers/eb_units/tools/helmets"
-sh all.sh                          # builds all, runs the checks, makes the page; prints only what is wrong
-python3 cut.py 20 39               # some (his numbers)
-python3 note_tests.py 20 39        # his notes as tests, for the page
-python3 view.py out.png 21 40      # pictures from 7 sides, for yourself
-python3 page.py 5 7 --out f.html   # the page with some only
+python3 cut.py 20 39               # builds some (his numbers)
+python3 view.py out.png 20 39      # pictures from 7 sides, for yourself
+python3 page.py 20 39 --out f.html # the page with some only
+sh all.sh                          # builds all, runs note_tests.py, makes the page
 ```
-The first run unpacks models and paints into a work folder (`HELMET_WORK`, default `~/helmet_work`, never in the repo). Results are `c<number - 1>.npz` there: P points, F triangles, role 0 cup, 1 cheek guard, 2 nose guard, mask, mail, 3 second colour, 4 helmet-coloured extras; pc = piece; m0 to m3 = the marks.
+Work folder: `HELMET_WORK`, default `~/helmet_work`, filled on the first run, never in the repo. A helmet is `c<number - 1>.npz` there: P points, F triangles, role (0 metal, 1 cheek guard, 2 nose guard or mask, 3 hair and feathers, 4 metal on top), pc piece, sec second colour, m0 to m3 marks.
 
-## How it works
-1. `recognise.py`: which piece of the original is what; `data/parts.json` adds the pieces it misses. `data/rims.json`: the edge traced by hand.
-2. `cut.py`, CUT: the helmet's own faces, cut along that edge, the edge with few corners.
-3. SCALE: one stretch for the whole helmet plus how square it is in front and behind, as small as his head lets it be.
-4. WISHES: what he wants different from the original, per helmet or for all: `data/wishes.json` (rims, neck guards, plume bases further out).
-5. FACE: cheek guards and masks are the original's own, moved and scaled whole; a guard bends once, at the corner of his face.
-6. TOP: crests, plumes, combs, knobs from the original's own pieces, with fewer faces.
-7. `rings.py`, `guards.py`, `slices.py`, `ladder.py`, `crests.py`, `standing.py`, `common.py`, `build.py` hold what these steps still use.
-
-## Traps
-- A ray exactly in the middle plane slips through the seam of the half model: look 4 mm beside it.
-- `on_face` (by his eyes, nose, mouth, chin) for everything before his face; `T` for the cup.
-- Passing checks do not prove a helmet looks right: look at all of them.
+`cut.py` still holds the refused way. Of it:
+- **Usable, for the cut**: `pieces` (which piece is what), `own_faces` (the original's triangles up to the edge), `above_edge`. They use `recognise.py`, `rings.py`, `data/rims.json` (the edge traced by hand) `data/parts.json`, and three entries of `data/wishes.json` (`trimmed`, `closed ridge`, `cut as recognised`).
+- 4 and 73 have a brim painted on a square card: cut the card along its paint. `round_brim` lays a new ring instead, so it is no copy.
+- **Goes**: everything after the cut (`upright`, `one_skin`, `seams`, `Fit`, `rims_measured`, `cheek`, `mask`, `nose_guard`, `top`, `standing`, `knob`, `ball`, `flaps`, `cover`) and the other entries of `data/wishes.json`.
 
 ## His head
-`data/newbody.npz` is `BASE BODY.001` (174 points, 342 triangles) of the `units.blend` he sent on 29 December: narrower, less blocky, longer chin. When he sends another: `python3 tools/helmets/new_head.py units.blend` (needs bpy) reads the head; the eyes are set in `blender/eyes.json` (`bake_fabric.py` paints them); then check that the named points (`spot(...)` in `common.py` and `build.py`) still are the right corners, and build all.
-The same body is in `blender/units.blend` and `unit_maker/unit_data.json`.
+`data/newbody.npz`: `BASE BODY.001` of his `units.blend` (174 points, 342 triangles). When he sends another: `python3 tools/helmets/new_head.py units.blend` (needs bpy), set the eyes in `blender/eyes.json`, check that the named points (`spot(...)` in `common.py` and `build.py`) are still the right corners.
+
+## After he accepts them
+Into the unit maker, with his new head.
