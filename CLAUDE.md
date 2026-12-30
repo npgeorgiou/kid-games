@@ -26,6 +26,9 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 
 1. **A question is answered first.** If his message asks something, the first thing sent is the answer, before any change. If the answer could change what gets built, stop and wait.
 2. **Name the owner of the behaviour.** Before changing code, write in the commit message: "this is decided by X; X does it like this now; I will change X like this." X is the existing thing that owns it (the cue table, the level spec, the shared physics, the hand). A change outside X is a workaround: don't build it, say so.
+3. **The order is the method.** When he says how to make something (copy, cut, scale), do exactly that and nothing else: no fitting, smoothing, redrawing or improving on top. If it cannot be done that way, stop and say so before building anything else.
+4. **An order is given once.** Never ask him to confirm what he already told you to do.
+5. **A failed check means the work is wrong.** Never answer it by asking him for looser limits.
 
 ## Thinking about a change
 
@@ -43,7 +46,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 - Clean code: one owner per behaviour, no dead code or leftovers, names that say what things are, no duplication. Files over 500 lines carry `SECTION: NAME -- what's here` markers: `grep -n "SECTION:"` and read only around the function.
 - Test first: a failing step that repeats his exact actions on screen, then the code, then clean up. Details in `docs/testing.md`.
 - No failing tests, ever. Never change the game to make a test pass. When he changes how the game works, change the tests to check the game as it now is, without asking him.
-- The push check runs every test of each changed game before every push; never run those tests yourself first, not before a commit and not before a push (running them twice wastes his time). Run one test by name only to find out why it failed, or to write a new test first. Never bypass the check (no `--no-verify`, no hooks off); if it refuses, fix the game or the tests and push again, without asking him.
+- The push check runs every test of each changed game before every push; never run those tests yourself first, not before a commit and not before a push (running them twice wastes his time). Run one test by name only to find out why it failed, or to write a new test first. Every commit message has the lines `Order: <what he asked>` and `Not ordered: nothing`; what he did not ask for comes out first. Never bypass the check (no `--no-verify`, no hooks off); if it refuses, fix the game or the tests and push again, without asking him.
 - Do what was asked, all of it, nothing more.
 - Commands print only what is needed (counts, PASS/FAIL lines). Never cut test results with `head` or `tail`; read every FAIL.
 

@@ -6,11 +6,10 @@
 100 helmets of the mod (Europa Barbarorum) on his own head: the original's own mesh is cut off its head, its cut edge cleaned, and the whole helmet scaled once to his head. Nothing is rebuilt from scratch; he chose this over the rebuilt domes.
 
 ## Do next
-1. He judges the page. A new note first goes into `data/noted.json`, then the helmet changes.
-2. Red on the page and still open: neck guard and rim amounts, ear gaps, cheek guard place and lean, room round the head, overlapping faces at the lower corner of the neck guard of 32 and 44, uneven tails on 80, 21's neck guard, 24's front, 38, 56 and 63 (their own tests).
-3. `data/seen.json` is not renewed for the cut helmets: its 12 entries are from the older ones. Write an entry only for a helmet compared on the build that is shown.
-4. The limits for top, shape and crest outline (5 mm), cheek guards (3 mm, 1.5 degrees) fail on most helmets, his head being boxier than the mod's. Only he changes them.
-5. When he accepts them: into the unit maker with his new head (below).
+1. Redo all 100 as plain copies: cut out of the original, ONE scale for metal, cheek guards, masks, knobs and crests together, moved, nothing else. The present builder (`cut.py`) bends, squares and redraws: that goes. Only the parts in `.githooks/helmet_orders.json` may differ, on those helmets alone.
+2. `.githooks/helmet_copy.py` checks it: the page is not made, and a changed page is not pushed, while a helmet is not a copy. It does not see a missing piece: look for those.
+3. The limits stay as they are. Never ask him to loosen one.
+4. When he accepts them: into the unit maker with his new head (below).
 
 ## The tests on his notes
 - Limits: `data/limits.json`; those he agreed to: `data/limits_agreed.json`. Never loosen one; only he changes them. The page shows both, a difference in red.

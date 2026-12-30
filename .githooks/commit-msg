@@ -3,8 +3,9 @@
 # 1. A game's README "Now" says what the game is now: never a list of what was done, never dates (history lives in git).
 # 2. Strict games (game_checks.py): code changes come with a flow change, and no flow plays through the game's insides.
 # 3. A change to the checks themselves or to the unit design process needs a line "Owner approved: <his words>" in the commit message.
-# 4. A game with tools/design.py: its heroes and enemies come only through it, one step in a commit (its unit-design.md).
-# 5. A game with tools/check_sources.py: its heroes, enemies and items name real cards and real things of similar games.
+# 4. Every commit names the order it carries out ("Order:") and says that it holds nothing else ("Not ordered: nothing").
+# 5. A game with tools/design.py: its heroes and enemies come only through it, one step in a commit (its unit-design.md).
+# 6. A game with tools/check_sources.py: its heroes, enemies and items name real cards and real things of similar games.
 import importlib.util, subprocess, sys, re, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_checks
@@ -16,8 +17,13 @@ for f in files:
     if not m: continue
     hits = re.findall(r'\b(?:done|fixed|finished|added|batch \d+|\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}|\d{4}-\d{2}-\d{2})\b', m.group(1), re.I)
     if hits: sys.exit('commit refused: %s "Now" reads like a log (%s); say what the game is now, no done lists or dates' % (f, ', '.join(sorted(set(hits))[:5])))
+msg = open(sys.argv[1], encoding='utf-8').read()
+if not msg.startswith('Merge '):
+    order, extra = re.search(r'^Order: \S+(\s+\S+)+', msg, re.M), re.search(r'^Not ordered: (.+)$', msg, re.M)
+    if not order or not extra: sys.exit('commit refused: the message needs a line "Order: <what he asked, in short>" and a line "Not ordered: <everything in this commit that he did not ask for, or nothing>"')
+    if extra.group(1).strip().lower() != 'nothing': sys.exit('commit refused: take out what he did not order (%s), or get his yes first' % extra.group(1).strip())
 PROTECTED = ('.githooks/', 'docs/design-rules.md', 'games/dungeon-coop/tools/design', 'games/dungeon-coop/tools/test_design.py', 'games/dungeon-coop/tools/bench.txt', 'games/dungeon-coop/tools/checks.txt', 'games/dungeon-coop/unit-design.md')
-if any(f.startswith(PROTECTED) for f in files) and not re.search(r'^Owner approved: \S+(\s+\S+)+', open(sys.argv[1], encoding='utf-8').read(), re.M):
+if any(f.startswith(PROTECTED) for f in files) and not re.search(r'^Owner approved: \S+(\s+\S+)+', msg, re.M):
     sys.exit('commit refused: a change to the checks, to docs/design-rules.md or to a design process needs a line "Owner approved: <his words>" in the message')
 for g in sorted({f.split('/')[1] for f in files if f.startswith('games/')}):
     p = os.path.join(game_checks.ROOT, 'games', g, 'tools', 'design.py')

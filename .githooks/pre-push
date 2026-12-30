@@ -2,7 +2,8 @@
 # Push check: before every push, runs every check of each game the push changes; any failure refuses the push. Never skip it (no --no-verify).
 # 1. Which games: changed_games.py (its own test, test_changed_games.py, runs first).
 # 2. A game's checks: the lines of its tools/checks.txt (a harness mode and its arguments), else "flows" (every flow by name; a strict game: the harness's own set); flows never play through the game's insides (backdoors.txt).
-# 3. The pushed commit must be the checked-out one with no uncommitted changes, before and after the game builds (a built page that differs from the committed one refuses the push).
+# 3. A changed helmet page: every helmet on it is a plain copy of its original (helmet_copy.py).
+# 4. The pushed commit must be the checked-out one with no uncommitted changes, before and after the game builds (a built page that differs from the committed one refuses the push).
 import os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import changed_games, game_checks
@@ -19,6 +20,10 @@ if any(set(r[3]) != {'0'} and subprocess.run(['git', 'merge-base', '--is-ancesto
     sys.exit('push refused: the remote has new commits; run git pull --rebase, then push')
 if not clean(): sys.exit('push refused: uncommitted changes; commit them first so the tests run on what is pushed')
 if subprocess.run([sys.executable, os.path.join(game_checks.HERE, 'test_changed_games.py')], cwd=ROOT).returncode: sys.exit('push refused: the rule that picks games failed')
+HELMETS = 'experiments/3d soldiers/eb_units/output/helmets_old_new.html'
+if any(HELMETS in (changed_games.changed_files(r[3]) or [HELMETS]) for r in refs):  # the helmets he judges are plain copies of the originals
+    for args in (['test_helmet_copy.py'], ['helmet_copy.py', os.path.join(ROOT, HELMETS)]):
+        if subprocess.run([sys.executable, os.path.join(game_checks.HERE, args[0])] + args[1:], cwd=ROOT).returncode: sys.exit('push refused: the helmets are not plain copies')
 games = sorted({g for r in refs for g in changed_games.touched_games(r[3])})
 bad = []
 for g in games:

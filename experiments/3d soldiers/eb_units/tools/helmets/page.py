@@ -4,6 +4,8 @@ import io
 from build import *
 from faces import faces
 from note_tests import RESULT,stamp
+sys.path.append(os.path.abspath(HERE+'/../../../../../.githooks'))
+import helmet_copy                                                               # only plain copies of the originals get onto the page
 OUT=UNITS+'/output/helmets_old_new.html'
 b64=lambda a,t:base64.b64encode(np.asarray(a,t).tobytes()).decode()
 points=lambda P:b64((P.reshape(-1)*8000).round(),np.int16)
@@ -65,4 +67,6 @@ if __name__=='__main__':
     a=sys.argv[1:];out=OUT
     if '--out' in a:i=a.index('--out');out=a[i+1];del a[i:i+2]
     hp,hn=corners(BP,BF);data=json.dumps(dict(rules=rules(),h=[one(n) for n in ([int(x)-1 for x in a] or range(len(NAMES))) if os.path.exists(f'c{n}.npz')],bp=hp,bn=hn,yp=corners(EYE_P,EYE_F)[0],yn=corners(EYE_P,EYE_F)[1]));three=open(UNITS+'/../../../games/domatiakia/lib/three.min.js').read().replace('</script','<\\/script')
-    open(out,'w').write(HTML.replace('/*THREE*/',three).replace('/*DATA*/',data).replace('/*ROUND*/',__import__('hashlib').md5(data.encode()).hexdigest()[:8]));print(out,os.path.getsize(out)//1000,'KB')
+    text=HTML.replace('/*THREE*/',three).replace('/*DATA*/',data).replace('/*ROUND*/',__import__('hashlib').md5(data.encode()).hexdigest()[:8]);bad=helmet_copy.refusals(text)
+    if bad:sys.exit('page not made, these are not copies of the original:\n'+'\n'.join(bad))
+    open(out,'w').write(text);print(out,os.path.getsize(out)//1000,'KB')
