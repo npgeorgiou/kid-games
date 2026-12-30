@@ -1,6 +1,6 @@
 # Warnings
 
-- **After any change to a family, a hero, a tile or its numbers: `cd tools/lab && node matrix.js && node build-test.js`.** It plays only what changed (100 games a pair; everything takes 3 minutes, one family seconds) and puts every hero's 9 battles in the right order again. The build and the tests complain until it is done. After a change of the rules in `engine.js`: `node matrix.js all`.
+- **The order of the battles is measured only when the owner asks: `cd tools/lab && node matrix.js && node build-test.js`** (3 minutes; `node matrix.js all` after a change of the rules in `engine.js`). Never start it, or any other games played by the computer, unasked. The build names the results that are old; tell him, and go on with the order there is.
 - The grid holds tiles, never cards; write "tile" everywhere.
 - A step goes up, down, left or right only; the tile left behind is refilled at once; there are no trap tiles.
 - The hero never levels up; gold is paid only for a battle won, and buys items at any time before a battle. Kills pay no gold.
@@ -13,8 +13,7 @@
 - A refilled tile is a fresh random tile: no remains, no summons except the owner's units that put units on the board; the only changes are a standing monster that names the next refill and a unit that brings back a killed unit (family rules 13 and 16).
 - Every fight is a step onto a tile; a hero item is never "when the hero steps onto a tile".
 - There are no hearts: fists are what one hits with and what one loses; armor is lost before fists; of the monsters only the boss has armor (5, with 5 fists); a hero's bonus fists only hit.
-- An active is a tap on its button, then at most two taps on tiles. Every active he carries has its own uses: 1 at the start, 1 more from every 10 kills and every shrine.
-- An item that copies a tile works through the tile's own code (`blast`), so what changes the tile changes the item.
+- An active is a tap on its button, then at most two taps on tiles. All he carries, his own and those of his items, share one number of uses: 1 at the start, 1 more from every 10 kills and every shrine. Time passes once with each use (not with Frozen moment).
 - Every hero starts with 5 fists and 5 armor, but Bastion never has more than 3 fists and Devourers never have armor (`START` and `limitOf` in the engine). The hero's fists and armor and a monster's fists stop at 5 (Hoarder and Ghoul 10, Bastion 10 armor, 1 more with Stronger arm or Bigger armor), the boss at 7; Legion's extra fists come on top; a unit grows only through the engine's grow.
 - Nobody knows the next refilled tile; no ability previews it or lets the hero pick it; only a standing monster may name its kind (family rule 13).
 - A hit on a tile the hero did not step on is not struck back and is refilled as normal; a monster keeps its damage until it dies.
@@ -31,7 +30,7 @@
 - The preview shows the hero's move and the time passing after it; never a new tile, a random pick (`E.chance`) or a Shuffler's swap.
 - Two result tables are compared only when the same player made both: after changing `player.js`, `worth.js` or `matrix.js`, play the old rules again (`git archive` of the old commit with the new player files).
 - New tiles are pure chance by the percentages he set: no balancing, nothing drawn before the tile comes.
-- The level is won only when the boss has come and no enemy is left; from then on no healing, armor, gold or damage tile comes (rest ground instead; for Reedstalkers a damage tile); the tiles that are none of these still come (list `ENDED` in the engine).
+- The level is won only when the boss has come and no enemy is left; from then on no healing, armor, gold or damage tile comes (rest ground instead, for Reedstalkers too); the tiles that are none of these still come (list `ENDED` in the engine).
 - A number the owner orders goes into `tools/lab/numbers.json`: the page then takes it over his saved one and keeps his other saved numbers.
 - Golden fists are all fists a hero or a monster has beyond what it began with, for good or for a while; Cut down takes them all.
 - Devourers have no armor at all: it never counts as full or as empty slots.
@@ -42,4 +41,5 @@
 - Bastion never has more than 3 fists, from cheese neither.
 - The share of a new kind of tile is taken from the other tiles, never from the monsters.
 - A mushroom's fists are lost first and go one each time time passes, from the step after the one that ate it; like Legion's they do not count toward his limit.
-- Only a hit of a monster sets off Spiked armor, Iron skin and Last plate; poison, chests and prices do not.
+- What lasts some turns (protection, Frost, a mushroom's fists) does not count the turn it began in.
+- A new tile or item needs its line in the test `every` (real taps, what it says is what it does) and an item its colors in `ABOUT` on the page; the test fails without them.

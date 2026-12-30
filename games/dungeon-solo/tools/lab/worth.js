@@ -27,7 +27,7 @@ function features(s, pool) {
     } else if (t.kind in SUP && E.supplied(t.kind)) { const all = E.supplied(t.kind, t.plus), n = t.kind === 'cheese' ? all : Math.min(all, Math.max(0, E.capOf(SUP[t.kind]) - s[SUP[t.kind]])), a = SUP[t.kind] === 'life' ? 44 : 47; F[a] += all; if (by) { F[a + 1] += all; F[a + 2] = Math.max(F[a + 2], n); } }
     else if (t.kind === 'shrine') { F[50]++; if (by) F[51]++; }
     else if (t.kind === 'poison') { if (by) F[52]++; } else if (t.kind === 'gold') F[53] += 1 + ((t.g || 0) + (t.plus || 0)) / 4;
-    else if (by && t.kind === 'ward') F[57]++; else if (by && t.kind === 'gem') F[58] += E.near(i).filter(E.isMonster).length; else if (by && t.kind === 'overdrive') F[59] += E.near(i).filter(E.isMonster).length;
+    else if (by && t.kind === 'ward') F[57]++; else if (by && t.kind === 'overdrive') F[59] += E.near(i).filter(E.isMonster).length;
     else if (by && t.kind in OWN) { const m = E.near(i).filter(E.isMonster); F[OWN[t.kind]] += t.kind === 'chest' ? E.chestOf(t).gold : t.kind === 'bonfire' ? (m.length ? 0 : Math.max(0, E.capOf('life') - life)) : t.kind === 'execution' ? m.filter(j => s.tiles[j].life + s.tiles[j].arm <= 2).length : t.kind === 'swap' ? Math.max(0, ...m.map(j => s.tiles[j].life - life)) : 1; if (t.kind === 'chest') F[73] += E.chestOf(t).harm >= life + arm ? 1 : 0; }
   }
   F[60] = s.ward; F[61] = s.frost; F[62] = s.shroom; F[54] = hits; F[55] = free; F[56] = Math.max(0, worst - arm - life + 1) > 0 ? 1 : 0;

@@ -96,7 +96,7 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 | Small poison | DC | lose 1 fist | Fits |
 | Half potion | DC purple | lose half your fists | Fits |
 | Curse: Weakness, Greed, Silence, Radiation, Tongues | KT, LYL Plague Doctor | a lasting loss (Weakness: 1 fist; Silence: hero button off) until a cleansing tile; only Weakness and Silence are clear | Fits, needs a cure tile |
-| Unholy gem | DC holy grenade | each touching monster gets 2 fists | In |
+| Unholy gem | DC holy grenade | each touching monster gets 2 fists | Out: the owner tried it and removed it |
 | Blindness | DC, MR | hides numbers | Fits, unkind to a child |
 | Black potion | DC | 1 less maximum fist | Out: maximum is fixed |
 | Fall | MR | lose fists | Out: no floors |
@@ -172,4 +172,4 @@ LYL Look, Your Loot!; DC Dungeon Cards; CH Card Hog; MR Mini Rogue; CT Card Thie
 
 ## 9. Built from the owner's picks
 
-Tiles: Bonfire (MR), Execution (KT), Swap stone (LYL), Chest that grows (CT), Mushroom, Lantern, Blood altar (own). Items: Frost (KT), Holy grenade (KT), Equality (LYL), Echo stone, Shield bash, Spiked armor, Iron skin, Heavy plates, Last plate (own). Their words are in `tools/lab/tips.json` and the table ITEMS in `tools/lab/engine.js`.
+Tiles: Bonfire (MR), Execution (KT), Swap stone (LYL), Chest that grows (CT), Mushroom, Lantern, Blood altar (own). Items: Frost (KT), Holy grenade (KT), Equality (LYL), Echo stone, Heavy plates (own). Their words are in `tools/lab/tips.json` and the table ITEMS in `tools/lab/engine.js`.

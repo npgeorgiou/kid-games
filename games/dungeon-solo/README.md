@@ -45,6 +45,7 @@ Abilities come from Three Bases: read `docs/three-bases-source.md` first.
 
 - The owner tries the journey: is the price right.
 - Icons that only stand in, as the packs have none: Cheese (rice ball), Mushroom (umbrella), Blood altar (crystal ball).
+- The order of the battles is from before the last change of the tiles' chances and of the abilities (time passes, shared uses); it is measured again when the owner asks.
 - Heroes and families out of line in `tools/lab/families/matrix.json`: the owner decides what changes.
 
 ## Task list

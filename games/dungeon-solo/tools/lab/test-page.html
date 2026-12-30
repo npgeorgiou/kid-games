@@ -70,7 +70,7 @@
   .items { display: flex; gap: 8px; align-items: center; }
   .slot { width: 50px; height: 50px; border-radius: 10px; background: #1c1f26; display: flex; align-items: center; justify-content: center; }
   .slot svg { width: 32px; height: 32px; color: #e9edf5; } .slot.act { cursor: pointer; width: 172px; gap: 8px; }   /* the ability: green and ready, orange while it is on, or grey and empty when used or frozen */
-  .slot.ready { background: #1f7d56; } .slot.on { background: #c98a1a; } .slot.used { cursor: default; color: #8b92a0; border: 2px dashed #4a5060; box-sizing: border-box; } .slot.used svg { color: #596070; }
+  .slot.ready { background: #1f7d56; } .slot.on { background: #c98a1a; } .slot.used { cursor: default; color: #8b92a0; border: 2px dashed #4a5060; box-sizing: border-box; } .slot.used svg { color: #596070; } .slot .chip svg, .slot.used .chip svg { width: 24px; height: 24px; color: var(--ink); } .slot .chip { width: 34px; height: 34px; } .slot.used .chip { opacity: .45; }
   .kills { display: flex; flex-wrap: wrap; gap: 3px; } .kills svg { width: 22px; height: 22px; color: #ddd; } .kills .off { opacity: .18; } .kills .tens { width: 4px; border-radius: 2px; background: #1f9d68; }   /* the ability is ready again here */
   #export { width: 100%; box-sizing: border-box; height: 120px; background: #15171c; color: #ddd; border: 0; border-radius: 8px; font: 12px monospace; resize: none; outline: none; overflow: hidden; }
   #tip { position: fixed; pointer-events: none; background: #f4ecd8; color: #222; border-radius: 10px; padding: 8px 12px; max-width: 280px; box-shadow: 0 6px 18px #0008; display: none; font-size: 15px; z-index: 9; }
@@ -132,7 +132,7 @@
 // 3. Export writes all the numbers as JSON for Claude.
 const LEVELS = /*LEVELS*/, ORDERS = /*ORDERS*/, PIC = /*PICTURES*/, TIPS = /*TIPS*/, STRIPS = /*FX*/, WORTH = load('worth.js'), MINDS = /*MINDS*/;
 const X = E.X(), STEP = 6, MANY = 20;   // MANY: two rows of 10 pips at full size; more show one pip and the count
-const CATEGORY = {heal: 'heal', food: 'heal', armor: 'armor', cloak: 'armor', cheese: 'heal', ward: 'armor', bonfire: 'heal', mushroom: 'heal', chest: 'gold', execution: 'blast', swap: 'shrine', lantern: 'shrine', altar: 'shrine', gem: 'poison', overdrive: 'shrine', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
+const CATEGORY = {heal: 'heal', food: 'heal', armor: 'armor', cloak: 'armor', cheese: 'heal', ward: 'armor', bonfire: 'heal', mushroom: 'heal', chest: 'gold', execution: 'blast', swap: 'shrine', lantern: 'shrine', altar: 'shrine', overdrive: 'shrine', keg: 'blast', fire: 'blast', bolt: 'blast', knife: 'blast', dynamite: 'blast', gold: 'gold', shrine: 'shrine', rest: 'rest', poison: 'poison'};
 // tile colours: monsters red (danger) and the boss darker red, the hero blue (the player); every other kind its own colour, none of them red,
 // spread over the Okabe-Ito hues (Wong, 'Color blindness', Nature Methods 2011) so they stay apart for every kind of colour vision
 const COLOR = {monster: '#b3263a', boss: '#6e1023', hero: '#56B4E9', heal: '#009E73', armor: '#5d6b82', blast: '#e07b00', gold: '#F0E442', poison: '#7a3d9a', shrine: '#e9dfc4', rest: '#8a8178'};
@@ -214,11 +214,12 @@ const boardDefault = () => ({start: NUMBERS.tiles.monstersAtStart, amounts: {...
 { const kept = tune.board, b = tune.board = boardDefault(); if (kept) { b.start = kept.start ?? b.start; for (const k in b.amounts) b.amounts[k] = (kept.amounts || {})[k] ?? b.amounts[k]; if (kept.tiles) { const isNew = k => !(k in kept.tiles), room = Object.keys(b.tiles).filter(isNew).reduce((n, k) => n + b.tiles[k], 0), left = 100 - kept.tiles[MONSTER], f = left > room ? (left - room) / left : 1; for (const k in b.tiles) if (isNew(k)) { if (f === 1) b.tiles[k] = 0; } else b.tiles[k] = kept.tiles[k] * (k === MONSTER ? 1 : f); } } }   // his numbers over this version's; a kind of tile he has not seen yet comes at its own share, taken from the other tiles and not from the monsters
 const useAmounts = () => Object.entries(tune.board.amounts).forEach(([k, n]) => E.setAmount(k, n));
 useAmounts();
-function changeAmount(k, d) { const n = tune.board.amounts[k] + d; if (n < 0 || n > MANY) return; tune.board.amounts[k] = n; useAmounts(); store(); if (busy) drawBoardPanel(); else drawAll(null); }
+const amountsNow = () => { useAmounts(); E.settle(); store(); if (busy) drawBoardPanel(); else drawAll(null); };   // at once on the board too: settle works out what an Overdrive generator adds
+function changeAmount(k, d) { const n = tune.board.amounts[k] + d; if (n < 0 || n > MANY) return; tune.board.amounts[k] = n; amountsNow(); }
 const tileOddsOf = () => Object.fromEntries(TILE_KINDS.map(k => [k, tune.board.tiles[k] / 100]));
 function changeTile(k, d) { shiftShare([...TILE_KINDS, MONSTER], k, d, j => tune.board.tiles[j], (j, v) => { tune.board.tiles[j] = v; }); cfg.tileOdds = tileOddsOf(); store(); drawBoardPanel(); }
 function changeStart(d) { const n = tune.board.start + d; if (n < 0 || n > 8) return; tune.board.start = n; store(); drawBoardPanel(); }
-function resetBoard() { tune.board = boardDefault(); cfg.tileOdds = tileOddsOf(); useAmounts(); store(); if (busy) drawBoardPanel(); else drawAll(null); }
+function resetBoard() { tune.board = boardDefault(); cfg.tileOdds = tileOddsOf(); amountsNow(); }
 function resetFamily() {
   for (const k of unitsOf(level)) { tune.units[k] = unitDefault(k); if (cfg.bodies[k]) { cfg.bodies[k] = {life: tune.units[k].life}; cfg.odds[k] = tune.units[k].share; } }
   store(); drawAll(null);
@@ -232,12 +233,22 @@ const TRIP = 'dungeon-journey', CARRY = 4, PRICE = 5;   // PRICE: what an item c
 let trip = {gold: 0, owned: [], done: [], beaten: {}, worn: {}, hero: null, price: PRICE};
 try { trip = Object.assign(trip, JSON.parse(localStorage.getItem(TRIP) || '{}')); } catch (e) {}
 if (trip.at) { for (const h in trip.at) trip.beaten[h] = ORDERS[h].slice(0, trip.at[h]); delete trip.at; }   // a journey saved as a count of battles
+trip.owned = trip.owned.filter(id => E.ITEMS[id]); for (const h in trip.worn) trip.worn[h] = trip.worn[h].filter(id => E.ITEMS[id]);   // items that are no longer in the game
 const keep = () => { try { localStorage.setItem(TRIP, JSON.stringify(trip)); } catch (e) {} };
 const mode = m => { document.body.className = m; drawTabs(); }, playing = () => document.body.classList.contains('playing');   // journey: the map and the shop; playing: a battle of the journey; test: any level, any hero
 const beaten = h => (trip.beaten[h] || []).filter(f => ORDERS[h].includes(f)), won = h => beaten(h).length, nextOf = h => ORDERS[h].find(f => !beaten(h).includes(f)), equipped = () => trip.worn[trip.hero] || [];
 // Menders' ability is in the shop from the start: it is the owner's "fists back to full"
 const forSale = () => Object.keys(E.ITEMS).filter(id => !E.ITEMS[id].hero || id === 'menders:a' || trip.done.includes(E.ITEMS[id].hero));
-const itemIcon = id => { const last = id === 'echo' && playing() && E.state().last; if (last) { const c = chip(last.kind); c.onmousemove = c.onmouseleave = null; return c; } const it = E.ITEMS[id]; if (!it.make) return icon(it.pic); const c = chip(it.make); c.onmousemove = c.onmouseleave = null; return c; };   // a maker shows the tile it makes
+// an item's icon stands on the color of the tile it works with (the groups of the Board panel); two of them: the left half and the right half
+const ABOUT = {plate: 'armor', reroll: 'monster', duel: 'monster', trade: 'heal armor', armor1: 'armor', fist1: 'heal', doctor: 'heal armor', smith: 'armor heal', antidote: 'poison heal', bare: 'armor heal', big: 'monster shrine', harvest: 'heal gold', hush: 'monster', cut: 'monster heal', moment: 'hero', bribe: 'gold monster', grenade: 'monster heal', equal: 'monster', frost: 'monster', echo: 'blast heal', overplate: 'armor', scrap: 'blast armor', copper: 'blast gold',
+  'frostborn:p': 'rest heal', 'frostborn:a': 'monster', 'arcanists:p': 'blast', 'arcanists:a': 'blast heal', 'menders:p': 'heal', 'menders:a': 'heal', 'legion:p': 'monster heal', 'legion:a': 'monster', 'bastion:p': 'heal armor', 'bastion:a': 'armor monster', 'collision:p': 'monster blast', 'collision:a': 'shrine', 'thieves:p': 'gold', 'thieves:a': 'hero', 'rotborn:p': 'poison blast', 'rotborn:a': 'monster', 'reedstalkers:p': 'rest blast', 'reedstalkers:a': 'blast', 'devourers:p': 'monster heal', 'devourers:a': 'monster heal'};
+function itemIcon(id) {
+  const it = E.ITEMS[id], last = id === 'echo' && playing() && E.state().last, tile = it.make || last && last.kind;   // a maker and an Echo stone show the tile itself
+  if (tile) { const c = chip(tile); c.onmousemove = c.onmouseleave = null; return c; }
+  const bases = ABOUT[id].split(' ').map(k => COLOR[k]), c = el('div', {className: 'chip'}, [icon(it.pic)]), half = b => 'linear-gradient(' + shade(b, 1.15) + ',' + shade(b, 0.7) + ')';
+  c.style.background = bases.length === 1 ? half(bases[0]) : half(bases[0]) + ' left / 50% 100% no-repeat, ' + half(bases[1]) + ' right / 50% 100% no-repeat';
+  c.style.setProperty('--ink', bases.length === 1 ? ink(bases[0]) : '#14161b'); return c;
+}
 function openMap() { hideTip(); mode('journey'); drawMap(); }
 // The two tabs. A game not finished waits in its tab until he comes back
 const waiting = {};
@@ -390,7 +401,7 @@ function paint(cell, S, i, flip) {
     if (t.kind === 'altar') c.append(pips('fist', E.amountOf('altar') + (t.plus || 0), 'top'), pips('health', E.amountOf('altar') + (t.plus || 0), 'bottom'));
     if (t.kind === 'execution') c.append(el('div', {className: 'pips bottom'}, [el('span', {className: 'many'}, ['≤' + (E.amountOf('execution') + (t.plus || 0)), icon('fist')])]));
     if (t.kind === 'ward') c.append(pips('clock', E.amountOf(t.kind) + (t.plus || 0), 'bottom'));
-    if (t.kind === 'gem' || t.kind === 'overdrive') c.append(el('div', {className: 'pips bottom'}, [el('span', {className: 'many'}, ['+' + (E.amountOf(t.kind) + (t.plus || 0)), ...(t.kind === 'gem' ? [icon('fist')] : [])])]));   // what the tiles touching it get
+    if (t.kind === 'overdrive') c.append(el('div', {className: 'pips bottom'}, [el('span', {className: 'many'}, ['+' + (E.amountOf(t.kind) + (t.plus || 0))])]));   // what the tiles touching it get
     if ((t.kind === 'fire' || t.kind === 'knife') && t.dir >= 0) c.append(el('div', {className: 'tri ' + 'udlr'[t.dir]}));   // fireball and knife: a triangle on the side they point to
   } else c.classList.add('unknown');
   if (flip) c.classList.add('flip-' + flip);
@@ -546,16 +557,16 @@ function drawHero(S = E.state()) {
   const H = E.HEROES[hero], box = document.getElementById('heroPanel'); box.innerHTML = '';
   box.append(el('h3', {}, [el('span', {textContent: H.name})]));
   const items = el('div', {className: 'items'});
-  const pass = el('div', {className: 'slot'}, [icon(H.p)]); tipFor(pass, 'Passive', H.passive);
+  const pass = el('div', {className: 'slot'}, [itemIcon(S.who + ':p')]); tipFor(pass, 'Passive', H.passive);
   // an active: its button; what: the engine's name for it
   const button = (what, pic, name, text) => {
-    const uses = E.usesOf(what), using = (S.aim || S.rampage) && S.using === what, can = using && E.targets();
+    const uses = S.uses, using = (S.aim || S.rampage) && S.using === what, can = using && E.targets();
     const [state, word] = using ? ['on', !can.length ? 'No target' : can.every(E.isMonster) ? 'Tap a monster' : 'Tap a tile'] : !uses ? ['used', 'Used'] : !E.activeOn() ? ['used', 'Frozen'] : E.lacks(what) ? ['used', E.lacks(what)] : ['ready', 'Ready'];
     const b = el('div', {className: 'slot act ' + state, onclick: () => act(() => E.press(what))}, [pic, el('b', {textContent: word})]); tipFor(b, name, text);
     b.dataset.uses = uses; b.style.margin = uses * RING + 'px';   // a border for each use he has
     b.style.boxShadow = [...Array(uses)].flatMap((_, k) => [`0 0 0 ${k * RING + 3}px #262a33`, `0 0 0 ${(k + 1) * RING}px #5fd16a`]).join(', '); return b;
   };
-  items.append(pass, button(S.who, icon(H.a), 'Ability', H.active));
+  items.append(pass, button(S.who, itemIcon(S.who + ':a'), 'Ability', H.active));
   const more = el('div', {className: 'carried'});
   for (let k = 0; k < CARRY; k++) {
     const id = S.items[k], it = E.ITEMS[id]; if (!it) { more.append(el('div', {className: 'slot'})); continue; }
@@ -567,7 +578,7 @@ function drawHero(S = E.state()) {
   box.append(kills);
 }
 // the board panel: the first board's monsters, then each kind of tile's share, in groups by kind, each tile as a small tile of its board colour
-const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food', 'cheese', 'bonfire', 'mushroom']], ['Armor', ['armor', 'cloak', 'ward']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite', 'execution']], ['Gold', ['gold', 'chest']], ['Shrine', ['shrine', 'altar', 'overdrive', 'swap', 'lantern']], ['Rest ground', ['rest']], ['Poison', ['poison', 'gem']]];
+const GROUPS = [['Monsters', [MONSTER]], ['Healing', ['heal', 'food', 'cheese', 'bonfire', 'mushroom']], ['Armor', ['armor', 'cloak', 'ward']], ['Blasts', ['keg', 'fire', 'bolt', 'knife', 'dynamite', 'execution']], ['Gold', ['gold', 'chest']], ['Shrine', ['shrine', 'altar', 'overdrive', 'swap', 'lantern']], ['Rest ground', ['rest']], ['Poison', ['poison']]];
 function chip(k) {
   const cat = k === MONSTER ? 'monster' : CATEGORY[k], base = COLOR[cat], c = el('div', {className: 'chip'}, [icon(k === MONSTER ? 'imp' : k)]);
   c.style.background = 'linear-gradient(' + shade(base, 1.15) + ',' + shade(base, 0.7) + ')'; c.style.setProperty('--ink', ink(base));
