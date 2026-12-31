@@ -1,43 +1,43 @@
-"""Every EB2 shield drawn by hand: drawings.txt has one line per shield, its number and the marks (marks.py) it is made of. fit.py lets the marks settle on the
-mod's paint, grab.py draws the animals and people; the generated border is laid round -> symbols/eb2_shields.json. Run 8_review.py first (traced.json), then: python3 9_draw.py <number> <number> ...
-Only the shields named are drawn; all others stay as they are. 'all' draws every one (10 minutes; the computer-outlined animals come out a little different each time).
-A line that starts with ! keeps its marks exactly where they are written."""
-import json,os,sys,importlib
+"""Every EB2 shield from its line in drawings.txt -> symbols/eb2_shields.json: python3 9_draw.py <number> <number> ... ('all' = every one, 6 minutes; only the shields named change).
+Run tags.py and 8_review.py first (traced.json: the old traces that written marks settle on).
+A line: number, marks | how it is taken apart.
+1. The marks (marks.py) draw only the symbols and fields. fit.py lets written marks settle on the mod's paint, a ! in front keeps them where they are written; im(...) takes a figure from the paint
+   by its colours (paint.py).
+2. The words after | (lay.py and symbols/shield_tags.txt) lay its borders, wreaths, half circles, lines and bands, and say which of the symbols are main or secondary.
+3. In front of the marks: ^90 = the picture lies on its side or stands on its head: turned that much with the clock to stand upright (marks as in the picture, borders as they then lie);
+   ~r = a part of the field is dark (r l u d halves, q quarters: fd in marks.py), the symbols on it left open."""
+import json,os,sys
 from multiprocessing import Pool
 from shapely import affinity
-from shapely.geometry import Point,Polygon,box
-from shapely.ops import unary_union
+from shapely.geometry import Polygon
+import lay,marks
 from fit import HERE,X,job,read
 from homes import about
+from paint import outline
 from tags import shield_parts
-review=importlib.import_module('8_review')
-def ellipse(w,r):return affinity.scale(Point(0,0).buffer(1,96),w*r,50*r)
-def same(g,b,x,y,k=1,a=0):
-    """A figure of another shield (the part in box b) set at x,y."""
-    g=g.intersection(box(*b));q=g.bounds;m=((q[0]+q[2])/2,(q[1]+q[3])/2);return affinity.translate(affinity.rotate(affinity.scale(g,k,k,origin=m),a),x-m[0],y-m[1])
-LENT={903:900,1514:1466}                                                                    # a shield with a figure taken from another
+def drawn(line):
+    """A shield's number, tags, ink, the ink of its symbols and fields alone, and half its width."""
+    no,t=line;t,tags=(x.strip() for x in t.split('|'));turn,field,o=0,None,outline(no)
+    if t[0]=='^':turn,t=t[1:].split(' ',1);turn=float(turn);o=affinity.rotate(o,turn,origin=(0,0))
+    if t[0]=='~':field,t=t[1:].split(' ',1)
+    half=max(-o.bounds[0],o.bounds[2])+.6;tags=lay.expand(tags,half);edge,lines,inner=lay.laid(tags,o,half);marks.SHIELD[0]=no
+    if t.lstrip('!')=='-':g=Polygon()
+    elif no in X and t[0]!='!' and 'im(' not in t:g=job((no,t))[2]
+    else:g=marks.geom(eval(t.lstrip('!'),vars(marks)),o)
+    if turn:g=affinity.rotate(g,turn,origin=(0,0))
+    if field:g=g.symmetric_difference(marks.geom(marks.fd(field),o))
+    g=g.intersection(inner).difference(lay.strips(tags,half));return no,tags,g.union(lines).union(edge),g,half
+def rings(g):
+    """The outlines in hundredths, crumbs left out."""
+    R=[q for p in shield_parts.polys(g.buffer(0)) if p.area>.12 for q in (p.exterior,*[h for h in p.interiors if Polygon(h).area>.05])]
+    return [q for q in ([[round(a*100),round(b*100)] for a,b in r.simplify(.02).coords[:-1]] for r in R) if len(q)>2]
 if __name__=='__main__':
     if len(sys.argv)<2:sys.exit(__doc__)
-    FILE=os.path.join(HERE,'..','symbols','eb2_shields.json');old={s['no']:s for s in json.load(open(FILE,encoding='utf-8'))};wanted=set(X) if sys.argv[1]=='all' else {int(a) for a in sys.argv[1:]}
-    lines=[l for l in read(os.path.join(HERE,'drawings.txt')) if l[0] in wanted|{LENT[i] for i in wanted if i in LENT}]
-    with Pool() as p:R=p.map(job,lines,2)
-    S={r[0]:r[2] for r in R if r[1]>=0};bad=[r[0] for r in R if r[1]<0];print(len(S),'drawn, not drawn:',bad)
-    if 903 in wanted:S[903]=S[903].difference(box(-26,-32,.5,-7)).union(same(S[900],(-25,-32,-1,-8),-11.5,-18))
-    if 1514 in wanted:S[1514]=same(S[1466],(-40,-45,40,0),-3.5,-28,.6,-6)
-    out=[];names={s['name'] for s in old.values()}
-    def new_name(u):
-        k=next(k for k in range(1,999) if f'{u} {k}' not in names);names.add(f'{u} {k}');return f'{u} {k}'
-    for x in X.values():
-        if x['id'] not in wanted:
-            if x['id'] in old:out.append(old[x['id']])
-            continue
-        x['name']=old[x['id']]['name'] if x['id'] in old else new_name(x['units'][0])      # a name never changes: his saved file finds a symbol by it
-        w=x['w']/2;r=x['ringed'];g=S.get(x['id'])
-        if g is not None and not g.is_empty:
-            if r or not x['long']:g=g.intersection(ellipse(w,r[0] if r else .985))
-            if r:g=g.union(review.ring_of(r[2],r[1]/50,w))
-            elif x['rim']:g=g.union(review.borders_ring(.965,1.4,w))
-            P=[p for p in shield_parts.polys(g.buffer(0)) if p.area>.12]
-            rings=[[[round(a*100),round(b*100)] for a,b in q.simplify(.035).coords[:-1]] for p in P for q in (p.exterior,*[h for h in p.interiors if Polygon(h).area>.05])];x['rings']=[q for q in rings if len(q)>2]
-        out.append({**about(int(x['id'])),**{k:x[k] for k in ('name','tags','rings')}})
-    json.dump(out,open(FILE,'w'),ensure_ascii=False,separators=(',',':'))
+    FILE=os.path.join(HERE,'..','symbols','eb2_shields.json');shields={s['no']:s for s in json.load(open(FILE,encoding='utf-8'))};names={s['name'] for s in shields.values()}
+    lines=[l for l in read(os.path.join(HERE,'drawings.txt')) if sys.argv[1]=='all' or str(l[0]) in sys.argv[1:]]
+    def new_name(unit):k=next(k for k in range(1,999) if f'{unit} {k}' not in names);names.add(f'{unit} {k}');return f'{unit} {k}'
+    with Pool() as p:
+        for no,tags,g,free,half in p.imap(drawn,lines):
+            a=about(no);name=shields[no]['name'] if no in shields else new_name(a['units'][0])      # a name never changes: his saved file finds a symbol by it
+            shields[no]={**a,'name':name,'tags':tags,'rings':rings(g),'free':rings(free),'half':round(half,2)}
+    json.dump(list(shields.values()),open(FILE,'w'),ensure_ascii=False,separators=(',',':'));print(len(lines),'drawn')

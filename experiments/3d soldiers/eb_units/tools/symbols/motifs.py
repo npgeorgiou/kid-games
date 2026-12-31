@@ -1039,19 +1039,20 @@ for home, rows in TABLE.items():
         for name, note, draw in rows.get(row, []): M[(home, row, name)] = (note, draw())
 
 # ---------------- SECTION: CUT -- every symbol and the researched pieces named in shield_tags.txt taken apart (shield_parts.py)
+_eb2 = {s['name']: s for s in eb2.SHIELDS}
 LAYOUTS, CUT = {}, {}      # the layout of each symbol for the shield maker; what each cut piece is (role, slots, ...)
 _where = {n.strip(): (h.strip().split(', '), k.strip()) for n, h, k, *_ in (l.split('|') for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'symbols.txt'), encoding='utf-8') if l[0] != '#' and '|' in l)}
 _tags = shield_parts.tags(); _where.update({s['name']: (s['homes'], 'whole') for s in eb2.SHIELDS}); _tags.update({s['name']: s['tags'] for s in eb2.SHIELDS})
 for _name in [*_where, *(n for n in _tags if n[0] == '@')]:
     if _name[0] == '@':
         _home, _n = _name[1:].split(': '); _row = next(r for r in ROWS if (_home, r, _n) in M); _g = M.pop((_home, _row, _n))[1]; _homes, _whole = [_home], False
-    else: _n = _name; _homes, _whole = _where[_name][0], _where[_name][1] == 'whole'; _g = eb2.D.get(_name) or D[_name]
-    _p = shield_parts.take_apart(_g.g, _tags.get(_name, [['main']]), _whole, drawings.figures)
-    if _name in eb2.D: _p = shield_parts.tidy(_p)
+    else: _n = _name; _homes, _whole = _where[_name][0], _where[_name][1] == 'whole'; _g = _eb2[_name]['free'] if _name in _eb2 else D[_name]
+    _p = shield_parts.take_apart(_g.g, _tags.get(_name, [['main']]), _whole, drawings.figures, _eb2.get(_name, {}).get('half'))
+    if _name in _eb2: _p = shield_parts.tidy(_p)
     if _name[0] != '@': LAYOUTS[_name] = _p
     for _q in _p['parts']:                                                         # once, under its symbol's first home: the unit maker keeps it with its symbol
         if _q['role'] == 'route': continue
         _key = (_homes[0], shield_parts.ROW[_q['role']], f"{_n}, {_q['label']}")
         M[_key] = (f"cut from {'the full shield ' if _whole else 'the sign ' if _name[0] != '@' else ''}{_n}", G(_q['g'])); CUT[_key] = {**_q, **({'src': _n} if _name[0] != '@' else {})}
 for _key in [k for k in M if k[1] == 'border' and k not in CUT]:                 # a researched border: generated from its rows
-    _u = borders.strip(M[_key][1]); M[_key] = (M[_key][0], G(_u['g'])); CUT[_key] = dict(role='border', **{k: _u[k] for k in ('P', 'plain', 'repeat', 'detail', 'thick')})
+    _u = borders.strip(M[_key][1]); M[_key] = (M[_key][0], G(_u['g'])); CUT[_key] = dict(role='border', **{k: _u[k] for k in ('P', 'plain', 'plant', 'repeat', 'detail', 'thick')})

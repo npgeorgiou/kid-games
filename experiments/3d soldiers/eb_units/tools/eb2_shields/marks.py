@@ -1,6 +1,7 @@
 """The pen for the EB2 shields: every shield is one line of text made of these marks. Middle 0,0; y down; shield 100 high.
 1. Lines: c = brush line through points, an end written @x,y,turns rolls into a spiral around x,y; z = straight line with sharp corners; ar = arrow.
 2. Shapes: s = smooth closed outline (* = sharp corner), p = straight-sided shape, and the ready marks (wheel, target, crescent, star, flower, torc ...).
+   im = a figure taken from the paint by its colours (paint.py); xo = two marks, the ink they share left out; fd = a part of the field (r l u d halves, q quarters).
 3. Repeats: X mirrored left-right, Y mirrored up-down, Q both, H turned half round, N turned n times."""
 import numpy as np, math
 from shapely.geometry import Polygon,Point,MultiPolygon,LineString
@@ -73,7 +74,8 @@ def mv(o,x=0,y=0,k=1,a=0,m=1,ky=1):
     for q in o:
         if q[0]=='keep':out.append(q);continue
         if q[0]=='p':out.append(('p',[f(R) for R in q[1]]))
-        elif q[0] in('cut','and'):out.append((q[0],mv(q[1],x,y,k,a,m,ky),mv(q[2],x,y,k,a,m,ky)))
+        elif q[0]=='geo':out.append(('geo',affinity.affine_transform(q[1],[T[0,0],T[0,1],T[1,0],T[1,1],x,y])))
+        elif q[0] in('cut','and','xor'):out.append((q[0],mv(q[1],x,y,k,a,m,ky),mv(q[2],x,y,k,a,m,ky)))
         elif q[0]=='field':out.append(('field',mv(q[1],x,y,k,a,m,ky)))
         elif q[0]=='z':out.append(('z',f(q[1]),q[2]*abs(k)))
         else:out.append(('l',f(q[1]),q[2]*abs(k)))
@@ -159,6 +161,8 @@ def geom(o,fld=None):
         if q[0]=='keep':continue
         if q[0]=='p':
             g=Polygon(q[1][0]).buffer(0)
+        elif q[0]=='geo':g=q[1].buffer(0)
+        elif q[0]=='xor':g=geom(q[1],fld).symmetric_difference(geom(q[2],fld))
         elif q[0]=='cut':g=geom(q[1],fld).difference(geom(q[2],fld))
         elif q[0]=='and':g=geom(q[1],fld).intersection(geom(q[2],fld))
         elif q[0]=='z':
@@ -243,3 +247,29 @@ def fig(mode,x0,y0,x1,y1):
 def ry(x,y,n,r,w,a=0,r0=4,hub=3,k2=1,b=.22):
     """Star of loose rays round a ball."""
     return fl(x,y,n,r,w,a,r0,b,0,hub,k2)
+SHIELD=[0]                                         # the number of the shield being drawn, for im
+def im(cage,inks,grounds,**k):
+    """A figure taken from the shield's own paint (paint.py): the corners of its area, its colours, the colours round it."""
+    from paint import taken
+    return [('geo',taken(SHIELD[0],cage,inks,grounds,**k))]
+def xo(a,b):return [('xor',a,b)]
+def fd(part):
+    """A part of the field, to the shield's edge: r l u d = halves, q = upper right and lower left, v = the other two."""
+    B={'r':((0,-60,99,60),),'l':((-99,-60,0,60),),'u':((-99,-60,99,0),),'d':((-99,0,99,60),),'q':((0,-60,99,0),(-99,0,0,60)),'v':((-99,-60,0,0),(0,0,99,60))}[part]
+    return F([('p',[np.array([(a,b),(c_,b),(c_,d),(a,d)])]) for a,b,c_,d in B])
+def tn(o,a,k=1,x=None,y=None):
+    """Turned a degrees round its own middle (and set at x,y): a figure painted lying or head down stands up."""
+    b=geom(o).bounds;p,q=(b[0]+b[2])/2,(b[1]+b[3])/2;return mv(mv(o,-p,-q),p if x is None else x,q if y is None else y,k,a)
+def sg(r0,r1,h):
+    """The upper right quarter of a ring from r0 to r1, h clear of the cross through the middle."""
+    return ins(ho(ci(0,0,r1),ci(0,0,r0)),p(f'{h},-60 60,-60 60,{-h} {h},{-h}'))
+def br(o,a=-1.2,b=1.2):
+    """A figure crossed by the shield's upright rib (from x a to b): the rib taken out, the figure closed across it."""
+    g=geom(o);far=lambda x0,x1:Polygon([(x0,-70),(x1,-70),(x1,70),(x0,70)]);L,R=(shp for shp in (g.intersection(far(a-.7,a)),g.intersection(far(b,b+.7))));g=g.difference(far(a,b));P=lambda q:[p for p in getattr(q,'geoms',[q]) if p.geom_type=='Polygon' and not p.is_empty];add=[]
+    for p in P(L):
+        for q in P(R):
+            if min(p.bounds[3],q.bounds[3])-max(p.bounds[1],q.bounds[1])>-.8:add.append(p.union(q).convex_hull)
+    return [('geo',unary_union([g,*add]).buffer(.05))]
+def be(a,b,w=.8):
+    """a in front of b: a gap w wide between them."""
+    return a+[('geo',geom(b).difference(geom(a).buffer(w)))]

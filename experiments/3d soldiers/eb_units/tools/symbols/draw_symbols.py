@@ -94,7 +94,7 @@ def piece(h, row, n, note, g):
     q = motifs.CUT.get((h, row, n), {}); role = q.get('role', ROLE.get(row)); free = role in shield_parts.FREE
     out = dict(name=n, home=h, row=row, note=note, role=role)
     if role == 'border':                                                          # its unit, and a few of them in a row for its tile
-        P = q['P']; out.update(kind='strip', P=round(P, 4), plain=q['plain'], repeat=q['repeat'], detail=q['detail'], thick=q['thick'])
+        P = q['P']; out.update(kind='strip', P=round(P, 4), plain=q['plain'], plant=q['plant'], repeat=q['repeat'], detail=q['detail'], thick=q['thick'])
         out['ud'], out['uw'] = strip_path(g.g, P, 1); out['d'], out['w'] = ring_path(g.g, P, q['repeat'])
     else:
         rings, w, u = outlines(g, 'sign' if free else 'whole'); out.update(kind='sign' if free else 'whole', w=w, d=path(rings))
@@ -115,6 +115,6 @@ assert not {(t['home'], t['name']) for t in new} & {(h, t['name']) for t in made
 json.dump(new, open(f'{OUT}/motifs.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 layouts = [dict(name=n, family=L['family'], aspect=round(L['aspect'], 3), split=L['split'], inner=round(L['inner'], 3), sign=L['sign'], bands=L['bands'],
                 **(dict(zip(('lines', 'lw', 'u'), (lambda o: (path(o[0]), o[1], round(o[2], 2)))(outlines(motifs.G(L['lines']), 'whole')))) if L['lines'] is not None else {}),
-                parts=[{k: v for k, v in q.items() if k not in ('g', 'P', 'plain', 'repeat', 'detail', 'thick')} for q in L['parts']]) for n, L in motifs.LAYOUTS.items()]
+                parts=[{k: v for k, v in q.items() if k not in ('g', 'P', 'plain', 'plant', 'repeat', 'detail', 'thick')} for q in L['parts']]) for n, L in motifs.LAYOUTS.items()]
 json.dump(layouts, open(f'{OUT}/layouts.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(made), 'symbols', len(new), 'new ones', round(os.path.getsize(f'{OUT}/symbols.json') / 1e6, 2), 'MB')

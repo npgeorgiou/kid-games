@@ -3,7 +3,8 @@
 1. KINDS: one row of a pattern: (length of its unit as a share of its height, its shape for a unit u long and h high). x runs along the border,
    y across it: 0 = the outer (upper) side, h = the inner (lower) side. A unit may reach into its neighbours; the whole row is cut at its ends.
 2. strip(text) builds a border's unit from its rows, outer first: "line 1.4 . 1 key 6.6 . 1.4 line 1.2" = a line 1.4 thick, a gap of 1, a
-   key 6.6 high, a gap, a line; "teeth 6:1.8" makes the unit 1.8 times as long as high; "^teeth 6" turns the row upside down. All rows
+   key 6.6 high, a gap, a line; "teeth 6:1.8" makes the unit 1.8 times as long as high; "^teeth 6" turns the row upside down, "!dots 6" leaves the pattern
+   open in a solid band. All rows
    share the longest unit: a shorter one goes into it a whole number of times.
 3. The unit is made 1 thick and P long; plain = lines only; detail = its thinnest line or gap and thick = its thickest line, as shares of
    the thickness: the shield maker lays it only where that detail can be seen and that line is not a black slab.
@@ -31,6 +32,15 @@ def crest(u, h):
 def leafpair(u, h):
     s = LineString([(0, h / 2), (u, h / 2)]).buffer(.045 * h, cap_style=2); a = min(48, max(24, math.degrees(math.asin(min(.9, .43 * h / (1.15 * u)))))); l = .43 * h / math.sin(math.radians(a))
     return G(s) + leaf(0, h / 2, a, l, .36 * l) + leaf(0, h / 2, -a, l, .36 * l)
+def olive(u, h):
+    """A thin stem with stalked, broad leaves, one on each side in turn."""
+    g = G(LineString([(-.1 * u, h / 2), (1.1 * u, h / 2)]).buffer(.03 * h, cap_style=2)); l = .42 * h
+    for x, a in ((0, 42), (.5 * u, -42)):
+        t = math.radians(a); p, q = x + .13 * h * math.cos(t), h / 2 + .13 * h * math.sin(t); g = g + G(LineString([(x, h / 2), (p, q)]).buffer(.025 * h)) + leaf(p, q, a, l, .66 * l)
+    return g
+def sprigs(u, h):
+    """Bunches of three leaves, one in the next."""
+    return leaf(0, h / 2, 0, .95 * u, .24 * h) + leaf(0, h / 2, 38, .56 * h, .2 * h) + leaf(0, h / 2, -38, .56 * h, .2 * h)
 def keyrow(u, h): return at(key(3, h, u, h / 7), -u)
 def chequers(n): return lambda u, h: chequer(0, 0, u, h, 2, n)
 def lozenge(x, y, a, b): return poly(f'{x - a},{y} {x},{y - b} {x + a},{y} {x},{y + b}')
@@ -63,9 +73,15 @@ KINDS = {
     'twist': (1.05, lambda u, h: strand(u, h, .2 * h, 1) + strand(u, h, .2 * h, -1)),
     'links': (.8, links),
     'laurel': (.62, leafpair),
+    'olive': (.72, olive),
+    'sprigs': (.8, sprigs),
+    'lines': (.5, lambda u, h: poly(f'{.1 * u},{h} {.42 * u},{h} {.9 * u},0 {.58 * u},0')),
     'ivy': (1.55, ivy),
     'chequer4': (.5, chequers(4)),
     'lozenges': (.46, lambda u, h: U(*[lozenge(u / 2, y, .5 * u, .25 * h) for y in (h / 4, 3 * h / 4)])),
+    'diamonds': (1.6, lambda u, h: lozenge(u / 2, h / 2, .5 * u, .5 * h)),
+    'beads': (.5, lambda u, h: G(affinity.scale(C(u / 2, h / 2, 1).g, .37 * u, .47 * h))),
+    'lozenges3': (.4, lambda u, h: U(*[lozenge(u / 2, h * (i + .5) / 3, .5 * u, h / 6) for i in range(3)])),
     'lozblock': (.95, lambda u, h: R(0, 0, u, h) - lozenge(u / 2, h / 2, .43 * u, .36 * h) + lozenge(u / 2, h / 2, .2 * u, .16 * h)),
     'zigzag': (1.1, lambda u, h: Z(f'{-u / 2},{.86 * h} 0,{.14 * h} {u / 2},{.86 * h} {u},{.14 * h} {1.5 * u},{.86 * h}', .2 * h) & R(0, 0, u, h)),
     'cloth': (.34, cloth),
@@ -82,24 +98,29 @@ def slim(g):
     """About the thinnest line of a shape: twice its area over the length of its outline."""
     return 2 * g.area / g.length if g.length else 1
 
+OPEN = ('teeth', 'spikes', 'tongues', 'scallops', 'cutteeth')      # patterns that stand on the band's edge: left open to it
 def rows(text):
     """[(kind, turned, height, unit's length / height)] of a border's rows, '.' = a gap."""
     out, w = [], text.split()
     for k, v in zip(w[::2], w[1::2]):
-        h, _, a = v.partition(':'); name = k.lstrip('^'); out.append((name, k[0] == '^', float(h), float(a) if a else KINDS[name][0] if name != '.' else 0))
+        h, _, a = v.partition(':'); name = k.lstrip('^!'); out.append((name, k[:len(k) - len(name)], float(h), float(a) if a else KINDS[name][0] if name != '.' else 0))
     return out
 
+PLANTS = ('laurel', 'olive', 'sprigs', 'ivy')
 def strip(text):
     """The unit of a border: dict(g, P, T = its thickness in the drawing's units, plain, repeat, detail, thick)."""
     Q = rows(text); T = sum(h for _, _, h, _ in Q); u = max(h * a for _, _, h, a in Q); plain = u == 0; u = u or T; y, out, thin = 0, [], []
     for name, turned, h, a in Q:
         if name != '.':
             n = max(1, round(u / (h * a))) if a else 1; one = KINDS[name][1](u / n, h).g
+            if turned and '!' in turned and name == 'dots': one = affinity.scale(one, .62, .62, origin=(u / n / 2, h / 2))
             row = unary_union([affinity.translate(one, i * u / n, 0) for i in range(-2, n + 2)]).intersection(box(0, -.02 * h, u, 1.02 * h))
-            if turned: row = affinity.scale(row, 1, -1, origin=(0, h / 2))
+            if '!' in turned: row = box(0, 0, u, h).difference(affinity.scale(row, 1, .74, origin=(0, h / 2)) if name not in OPEN + ('dots',) else row)
+            if '^' in turned: row = affinity.scale(row, 1, -1, origin=(0, h / 2))
             if name == 'line': thin.append(h)
             else: thin += [slim(p) for p in getattr(one, 'geoms', [one]) if p.area > .03 * u / n * h]; gap = box(0, 0, u, h).difference(row); thin += [slim(gap)] if gap.area > .05 * u * h else []
             out.append(affinity.translate(row, 0, y))
         elif 0 < y < T - h: thin.append(h)
         y += h
-    return dict(g=affinity.scale(unary_union(out), 1 / T, 1 / T, origin=(0, 0)), P=u / T, T=T, plain=plain, repeat=True, detail=round(min(thin) / T, 4), thick=round(max([h for n, _, h, _ in Q if n == 'line'], default=0) / T, 4))
+    out = [p for g in out for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon']
+    return dict(g=affinity.scale(unary_union(out), 1 / T, 1 / T, origin=(0, 0)), P=u / T, T=T, plain=plain, plant=any(n in PLANTS for n, *_ in Q), repeat=True, detail=round(min(thin) / T, 4), thick=round(max([h for n, _, h, _ in Q if n == 'line'], default=0) / T, 4))

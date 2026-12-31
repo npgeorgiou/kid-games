@@ -183,10 +183,11 @@ def circle_pts(r, cx=0, cy=0, a0=0, a1=360, n=180):
     return [[round(cx + r * math.cos(math.radians(a)), 4), round(cy + r * math.sin(math.radians(a)), 4)] for a in np.linspace(a0, a1, n, endpoint=a1 - a0 < 360)]
 
 def route_of(w):
-    """A route tag: line x0 y0 x1 y1 w | arc cx cy r w -> (points in the circle, the width of ink its border replaces)."""
+    """A route tag: line x0 y0 x1 y1 w | arc cx cy r w | bow cx cy r a b w (from a to b degrees, 0 = up) -> (points in the circle, the width of ink its border replaces)."""
     k, v = w[0], [float(x) for x in w[1:]]
     if k == 'line': (x0, y0, x1, y1, t), n = v, 40; return [[x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n] for i in range(n + 1)], t
     if k == 'arc': cx, cy, r, t = v; a = math.degrees(math.atan2(-cy, -cx)); return circle_pts(r, cx, cy, a - 120, a + 120, 120), t
+    if k == 'bow': cx, cy, r, a, b, t = v; return circle_pts(r, cx, cy, a - 90, b - 90, 120), t
     raise ValueError(f'unknown route {w}')
 
 def closed_lines(ink, n):
@@ -234,14 +235,14 @@ def tidy(layout):
 
 SPECK = 1e-3 * math.pi                    # a piece smaller than this share of the circle is not a piece
 
-def take_apart(g, part_tags, whole=True, figures={}):
-    """g taken apart by its tags. Returns dict(family, aspect, split, inner, bands, parts=[dict(role, label, g, slots, ...)], lines).
+def take_apart(g, part_tags, whole=True, figures={}, half=None):
+    """g taken apart by its tags; half = half the width of the shield itself, where it is known (else its ink reaches the edge). Returns dict(family, aspect, split, inner, bands, parts=[dict(role, label, g, slots, ...)], lines).
     Free pieces (main, decoration, whole) are in real proportions with the shield 100 high (a sign: its circle 100 wide), centred; a border
     piece is its unit, 1 thick; a division and the lines are in the circle of radius 50. Slots and routes are in the circle of radius 1,
     a route's thickness t and an edge's way in from the rim (off) in half shield heights. Parts marked extra have no slot: the whole design
     inside the border, and the mains named by also."""
-    x0, y0, x1, y1 = g.bounds
-    hw, hh = (max(-x0, x1, 1), max(-y0, y1, 50)) if whole else (max(-x0, x1, -y0, y1),) * 2
+    x0, y0, x1, y1 = (0, 0, 0, 0) if g.is_empty else g.bounds
+    hw, hh = (half or max(-x0, x1, 1), max(-y0, y1, 50)) if whole else (max(-x0, x1, -y0, y1),) * 2
     n = affinity.scale(g, 1 / hw, 1 / hh, origin=(0, 0)); real = lambda s: affinity.scale(s, 50 * hw / hh, 50, origin=(0, 0))
     words = dict((t[0], t[1:]) for t in part_tags if t)
     split = words['split'][0] if 'split' in words else None
@@ -254,8 +255,8 @@ def take_apart(g, part_tags, whole=True, figures={}):
             elif split == 'lower': split = 'upper'
             else: n, inside = (affinity.scale(x, -1, 1, origin=(0, 0)) for x in (n, inside))
             S = SECOND[split].intersection(inside)
-        n = n.difference(S).union(S.difference(n))
-        n = unary_union([p for p in polys(n) if not p.buffer(-.02).is_empty or max(p.bounds[2] - p.bounds[0], p.bounds[3] - p.bounds[1]) < .6])      # without the slivers along the fields' edges
+        n, rim = n.difference(S).union(S.difference(n)), S.boundary.buffer(.045)
+        n = unary_union([p for p in polys(n) if not p.buffer(-.02).is_empty or max(p.bounds[2] - p.bounds[0], p.bounds[3] - p.bounds[1]) < .6 and not rim.contains(p)])      # without the slivers along the fields' edges
     left, parts, lines, inner, counts, design, units = n, [], [], 1.0, {}, [], {}
     def label(role):
         counts[role] = counts.get(role, 0) + 1; return role if counts[role] == 1 else f'{role} {counts[role]}'
@@ -265,13 +266,13 @@ def take_apart(g, part_tags, whole=True, figures={}):
     def border(text):                                                              # the border of these rows, a piece once
         if text not in units:
             u = borders.strip(text); units[text] = u; u['label'] = label('border')
-            parts.append(dict(role='border', label=u['label'], **{k: u[k] for k in ('g', 'P', 'plain', 'repeat', 'detail', 'thick')}))
+            parts.append(dict(role='border', label=u['label'], **{k: u[k] for k in ('g', 'P', 'plain', 'plant', 'repeat', 'detail', 'thick')}))
         return units[text]
     def route(text, pts, kind, flip=False, **more):
         u = border(text); parts.append(dict(role='route', label=u['label'], kind=kind, pts=[[round(x, 3), round(y, 3)] for x, y in pts], closed=kind == 'edge', t=round(u['T'] / hh, 4), flip=flip, **more))
     def starts(spec):                                                              # "@-44 line 2 / @-24! key 8" -> [(where, only there, rows)]
         for one in spec.split(' / '):
-            at, rows = one.split(' ', 1) if one[0] == '@' else ('@' + str(hh), one); yield float(at.strip('@!')), at.endswith('!'), rows
+            at, rows = one.split(' ', 1) if one[0] == '@' else ('@' + str(hh), one); yield at.strip('@!'), at.endswith('!'), rows
     for t in part_tags:
         if not t or t[0] == 'split': continue
         role, w = t[0], t[1:]; spec = None
@@ -283,11 +284,11 @@ def take_apart(g, part_tags, whole=True, figures={}):
             left = left.difference(closed_lines(left, int(w[1])).buffer(1e-6)) if w[0] == 'peel' else take(left, region(w, role), True)[1]
             if w[0] != 'peel': edge = region(w, role).buffer(.01); left = unary_union([p for p in polys(left) if p.area > SPECK or not p.intersects(edge)])      # and the crumbs the cut leaves
             for r, _, rows in starts(spec):
-                route(rows, [], 'edge', off=round(1 - r / hh, 4), fixed='fixed' in w); inner = min(inner, (r - units[rows]['T']) / hh)
+                r, *branch = (float(x) for x in r.split('~')); route(rows, [], 'edge', off=round(1 - r / hh, 4), fixed='fixed' in w, **(dict(open=branch) if branch else {})); inner = min(inner, (r - units[rows]['T']) / hh)
             continue
         if role in ('bands', 'vbands', 'band'):                                     # straight strips across the shield, each on its line
             up = role == 'vbands'; size = hw if up else hh; T = {}
-            for y, single, rows in starts(spec): route_t = border(rows)['T']; T[y] = (single, rows, y + route_t / 2, route_t)
+            for y, single, rows in starts(spec): y = float(y); route_t = border(rows)['T']; T[y] = (single, rows, y + route_t / 2, route_t)
             for single, rows, c, th in T.values():
                 for k in (1,) if single else (1, -1):
                     m = k * c / size; pts = [[m, y] for y in np.linspace(1.2, -1.2, 25)] if up else [[x, m] for x in np.linspace(-1.2, 1.2, 25)]

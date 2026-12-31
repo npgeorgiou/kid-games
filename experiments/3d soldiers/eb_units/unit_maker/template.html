@@ -570,7 +570,7 @@ $('board').addEventListener('pointerleave', hideTip); $('board').addEventListene
 // 1. Pieces: every researched or cut piece has a role (main, secondary symbol, whole, border, division) and keeps its own proportions (only
 //    made bigger or smaller); a home uses only the pieces and the layouts of the symbols the Symbols view keeps under it. A border is one
 //    unit of a pattern, repeated along a route (the shield's edge, a band across, a cross arm, a half circle), as thick as that route is in
-//    its template; it goes only where its thinnest line still shows (DETAIL) and its thickest is no slab (SLAB). The edge is a smooth curve.
+//    its template; a wreath (an edge open at the top, in two branches) takes only plants; it goes only where its thinnest line still shows (DETAIL) and its thickest is no slab (SLAB). The edge is a smooth curve.
 //    A division and a piece marked fit are stretched to the shield's edge.
 // 2. Making: MADE shields per home, its templates taken in turn, each on the next of its shield shapes. The main subject first: a single one in
 //    the middle of the shield (on the boss, if it has one), as big as the room lets it (up to GROW times its slot, never under its least size); then
@@ -645,6 +645,9 @@ function route(pts, closed) {
   const P = closed ? [...pts, pts[0]] : pts, cum = [0];
   for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
   return {P, cum, L: cum[cum.length - 1], closed};
+}
+function branches(mid, top, foot) {                                                 // a wreath: from the foot up on both sides, open top and foot degrees beside the middle line
+  const arm = side => Array.from({length: Math.round(180 - foot - top) + 1}, (_, i) => mid[(270 + side * Math.round(180 - foot - i) + 720) % 360]); return [route(arm(1), false), route(arm(-1), false)];
 }
 function along(R, s) {                                                              // the point at s and the normal there (the tangent turned a quarter); an open route goes on straight past its ends
   if (R.closed) s = ((s % R.L) + R.L) % R.L;
@@ -770,9 +773,9 @@ function compose(home, sh, L, rnd, own, shrink = 1) {                           
   };
   const deep = edges.length ? Math.max(...edges.map(p => p.off + p.t)) * H * Math.min(1, wide) : 0, slim = Math.min(1, wide) * (own || !deep ? 1 : Math.min(1, EDGE * S / H / deep));      // never deeper than EDGE
   for (const p of edges) {                                                          // the borders along the edge, the outer one first
-    const th = p.t * H * slim, off = p.off * H * slim, m = borderFor(p, th, sh.length, 14, L.bands ? plainBorder : () => true); if (!m) { if (L.bands) continue; return null; }
-    const mid = inset(sh, off + th / 2), R = layStrip(m, route(mid, true), th, false); edgeTh = off + th;
-    inks.push({role: 'border', rings: R}); if (own !== 'apart') fill(room, R, OUT); inner = inset(sh, edgeTh); lines.push({route: mid, closed: true});
+    const th = p.t * H * slim, off = p.off * H * slim, m = borderFor(p, th, sh.length, 14, L.bands ? plainBorder : p.open ? m => m.plant : () => true); if (!m) { if (L.bands) continue; return null; }
+    const mid = inset(sh, off + th / 2), ways = p.open ? branches(mid, ...p.open) : [route(mid, true)], R = ways.flatMap(w => layStrip(m, w, th, false)); edgeTh = off + th;
+    inks.push({role: 'border', rings: R}); if (own !== 'apart') fill(room, R, OUT); inner = inset(sh, edgeTh); lines.push(...ways.map(w => ({route: w.P, closed: w.closed})));
   }
   if (edges.length) k = Math.min(1.25, Math.max(.75, (1 - edgeTh / S) / L.inner));
   const RANK = {main: 0, whole: 1}, solos = L.parts.filter(p => !p.extra && FREE_ROLES.includes(p.role)).sort((a, b) => RANK[a.role] - RANK[b.role]);
@@ -846,7 +849,7 @@ function compose(home, sh, L, rnd, own, shrink = 1) {                           
     }
     return best && best.R;
   }
-  if (!inks.length) return null;
+  if (!inks.length && !L.split) return null;
   let edges2 = 0; for (const r of inks.flatMap(i => i.rings)) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; edges2 += Math.hypot(b[0] - a[0], b[1] - a[1]); }
   const split = L.parts.find(p => p.split) || L.split && !L.parts.some(p => p.role === 'whole') ? L.split : null;
   return {sh, inks, split, lines, marks, used, score: edges2 / sh.length + .6 * kinds + (split || division ? 1 : 0)};

@@ -5,10 +5,11 @@
 # biggest one's height is a secondary symbol), also (one figure of the main by itself, from the figures of drawings.py), decoration (copies found in
 # the region; the first copy is the piece, mirrored copies are a pair), whole (a design never cut), division (a field division, fitted to
 # the shield's edge), drop (left out), split halves|upper|lower|quarters (the field is split in two colours).
-# Borders are generated, never cut out: border <region> = <rows>; route line x0 y0 x1 y1 w = <rows> | route arc cx cy r w = <rows> (w = how
+# Borders are generated, never cut out: border <region> = <rows>; route line x0 y0 x1 y1 w = <rows> | route arc cx cy r w = <rows> | route bow cx cy r a b w = <rows> (an arc from a to b degrees, 0 = up; w = how
 # wide a strip of ink they replace); bands, band <region> @y <rows> / @y <rows> (strips across from height y down, in the drawing's own units with the
 # shield 100 high, each mirrored on the lower half; @y! = only there; bands = a shield of bands), vbands @x <rows> (upright, mirrored left).
-# Rows, outer or upper first: a pattern of borders.py and its thickness, "." = a gap ("line 2 . 3 key 8"); " / @r" starts another border at radius r.
+# Rows, outer or upper first: a pattern of borders.py and its thickness, "." = a gap ("line 2 . 3 key 8"); " / @r" starts another border at radius r;
+# "@r~a~b" is a wreath: two branches from the foot up, open for a degrees on each side of the top and b of the foot.
 # Regions: a number = radius (border: from it outward, others: inside it); r a b = ring; x a b, y a b = strip; ax a b, ay a b = both sides
 # (|x| or |y| from a to b); q = the pair of opposite quarters with more ink, qa = upper right and lower left, qb = the other two; peel n = the n outermost closed lines. Words: fixed (a border
 # of a straight-sided shield), long (only on long shields), fit (stretched to the shield, like a division).

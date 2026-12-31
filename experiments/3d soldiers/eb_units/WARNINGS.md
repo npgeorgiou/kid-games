@@ -26,3 +26,6 @@
 - Never call two shields the same design by a likeness number alone: look at both. Merged designs mix up their factions and one of them disappears.
 - Never give a faction the shields of units it only hires: the unit's people decide.
 - Judge a redrawn shield beside its original (the tooltip on the page), at the size of a tile and large.
+- A figure taken from the paint (`im`): name its colours and those round it from the picture; if the ground comes along, make its area an oval or a tight outline, or add the darker ground at the shield's edge.
+- An S or spiral with side 0 needs a line without `!` (both ways round are tried); with `!` write 1 or -1.
+- After `draw_symbols.py` compare sheets of drawing and original for every changed shield before building.

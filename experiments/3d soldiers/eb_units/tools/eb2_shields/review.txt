@@ -1,4 +1,4 @@
-What was decided for each traced shield (its number, then how it is taken apart); one without an entry keeps the guess of tags.py.
+What of each old trace the written marks settle on (how a shield is taken apart is in drawings.txt); its number, then the words below; one without an entry keeps the guess of tags.py.
 x = left out (muddled or plain); w = whole pattern; m = one main symbol; e = each figure a main; d = each a secondary symbol; - = only a border
 C.6 = the figure within radius .6 is the main, the rest is shading; c.6 = the same, the rest secondary; M.6 = the rest stays in the drawing only
 r = e without the wooden rib; n before it = no border; Bkey; before it = the measured border is this pattern; Gkey_6@48; = this border, its outer side at 48; =... = tags as they are
