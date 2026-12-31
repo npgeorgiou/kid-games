@@ -1,127 +1,127 @@
 {
 "dark star": {
 "what": "shield",
-"original": null,
+"original": "dark star.webp",
 "living": false
 },
 "goat": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "goat.webp",
 "living": true
 },
 "laughing gorgon": {
 "what": "shield",
-"original": null,
+"original": "laughing gorgon.webp",
 "living": true
 },
 "scalloped edge": {
 "what": "shield",
-"original": null,
+"original": "scalloped edge.webp",
 "living": false
 },
 "sixteen rays": {
 "what": "shield",
-"original": null,
+"original": "sixteen rays.webp",
 "living": false
 },
 "sixteen-ray star": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "sixteen-ray star.webp",
 "living": false
 },
 "small star": {
 "what": "shield",
-"original": null,
+"original": "small star.webp",
 "living": false
 },
 "star and tongues": {
 "what": "shield",
-"original": null,
+"original": "star and tongues.webp",
 "living": false
 },
 "Kerberos": {
 "what": "shield",
-"original": null,
+"original": "Kerberos.webp",
 "living": true
 },
 "Zeus": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "Zeus.webp",
 "living": true
 },
 "boar": {
 "what": "shield",
-"original": null,
+"original": "boar.webp",
 "living": true
 },
 "bull": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "bull.webp",
 "living": true
 },
 "crab": {
 "what": "shield",
-"original": null,
+"original": "crab.webp",
 "living": true
 },
 "darts": {
 "what": "shield",
-"original": null,
+"original": "darts.webp",
 "living": false
 },
 "flying eagle": {
 "what": "shield",
-"original": null,
+"original": "flying eagle.webp",
 "living": true
 },
 "four leaves": {
 "what": "shield",
-"original": null,
+"original": "four leaves.webp",
 "living": false
 },
 "hound and dots": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "hound and dots.webp",
 "living": true
 },
 "key bands": {
 "what": "shield",
-"original": null,
+"original": "key bands.webp",
 "living": false
 },
 "thunderbolt": {
 "what": "shield",
-"original": null,
+"original": "thunderbolt.webp",
 "living": false
 },
 "two dogs": {
 "what": "shield",
-"original": null,
+"original": "two dogs.webp",
 "living": true
 },
 "wolf head": {
 "what": "shield",
-"original": null,
+"original": "wolf head.webp",
 "living": true
 },
 "bridled horse": {
 "what": "shield",
-"original": null,
+"original": "bridled horse.webp",
 "living": true
 },
 "cup": {
 "what": "shield",
-"original": null,
+"original": "cup.webp",
 "living": false
 },
 "dotted edge": {
 "what": "shield",
-"original": null,
+"original": "dotted edge.webp",
 "living": false
 },
 "eagle and hare": {
 "what": "shield",
-"original": null,
+"original": "eagle and hare.webp",
 "living": true
 },
 "eye": {
@@ -131,52 +131,52 @@
 },
 "gorgon with snakes": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "gorgon with snakes.webp",
 "living": true
 },
 "griffin on an oval": {
 "what": "shield",
-"original": null,
+"original": "griffin on an oval.webp",
 "living": true
 },
 "hero and sea monster": {
 "what": "shield",
-"original": null,
+"original": "hero and sea monster.webp",
 "living": true
 },
 "thick bands": {
 "what": "shield",
-"original": null,
+"original": "thick bands.webp",
 "living": false
 },
 "winged horse": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "winged horse.webp",
 "living": true
 },
 "anchor": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "anchor.webp",
 "living": false
 },
 "elephant": {
 "what": "shield",
-"original": null,
+"original": "elephant.webp",
 "living": true
 },
 "four sigmas": {
 "what": "shield",
-"original": null,
+"original": "four sigmas.webp",
 "living": false
 },
 "gorgon with tongue": {
 "what": "shield",
-"original": null,
+"original": "gorgon with tongue.webp",
 "living": true
 },
 "lion's head": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "lion's head.webp",
 "living": true
 },
 "rings and rosette": {
@@ -191,27 +191,27 @@
 },
 "winged god": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "winged god.webp",
 "living": true
 },
 "corn ears": {
 "what": "shield",
-"original": null,
+"original": "corn ears.webp",
 "living": false
 },
 "eagle of Ptolemy": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "eagle of Ptolemy.webp",
 "living": true
 },
 "eye of Horus": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "eye of Horus.webp",
 "living": false
 },
 "octopus": {
 "what": "shield",
-"original": null,
+"original": "octopus.webp",
 "living": true
 },
 "snake disc": {
@@ -221,7 +221,7 @@
 },
 "standing eagle": {
 "what": "shield",
-"original": null,
+"original": "standing eagle.webp",
 "living": true
 },
 "bull face": {
@@ -231,22 +231,22 @@
 },
 "knobbed wheel": {
 "what": "shield",
-"original": null,
+"original": "knobbed wheel.webp",
 "living": false
 },
 "six hooked rays": {
 "what": "shield",
-"original": null,
+"original": "six hooked rays.webp",
 "living": false
 },
 "flower carpet": {
 "what": "shield",
-"original": null,
+"original": "flower carpet.webp",
 "living": true
 },
 "leopard": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "leopard.webp",
 "living": true
 },
 "two eye-shapes": {
@@ -261,147 +261,147 @@
 },
 "two riders": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "two riders.webp",
 "living": true
 },
 "axe and stars": {
 "what": "shield",
-"original": null,
+"original": "axe and stars.webp",
 "living": false
 },
 "circles and zigzag": {
 "what": "shield",
-"original": null,
+"original": "circles and zigzag.webp",
 "living": false
 },
 "crossed hammers and bowl": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "crossed hammers and bowl.webp",
 "living": false
 },
 "double S": {
 "what": "shield",
-"original": null,
+"original": "double S.webp",
 "living": false
 },
 "flowers": {
 "what": "shield",
-"original": null,
+"original": "flowers.webp",
 "living": false
 },
 "four points": {
 "what": "shield",
-"original": null,
+"original": "four points.webp",
 "living": false
 },
 "frame of scrolls": {
 "what": "shield",
-"original": null,
+"original": "frame of scrolls.webp",
 "living": false
 },
 "horse with wings": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "horse with wings.webp",
 "living": true
 },
 "hound under the moon": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "hound under the moon.webp",
 "living": true
 },
 "hourglass": {
 "what": "shield",
-"original": null,
+"original": "hourglass.webp",
 "living": false
 },
 "rays and arcs": {
 "what": "shield",
-"original": null,
+"original": "rays and arcs.webp",
 "living": false
 },
 "scrolls and stars": {
 "what": "shield",
-"original": null,
+"original": "scrolls and stars.webp",
 "living": false
 },
 "spine and scrolls": {
 "what": "shield",
-"original": null,
+"original": "spine and scrolls.webp",
 "living": false
 },
 "spirals": {
 "what": "shield",
-"original": null,
+"original": "spirals.webp",
 "living": false
 },
 "sprouts": {
 "what": "shield",
-"original": null,
+"original": "sprouts.webp",
 "living": false
 },
 "square scrolls": {
 "what": "shield",
-"original": null,
+"original": "square scrolls.webp",
 "living": false
 },
 "standard: plaque": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "standard - plaque.webp",
 "living": false
 },
 "sun faces": {
 "what": "shield",
-"original": null,
+"original": "sun faces.webp",
 "living": true
 },
 "twigs": {
 "what": "shield",
-"original": null,
+"original": "twigs.webp",
 "living": false
 },
 "waves": {
 "what": "shield",
-"original": null,
+"original": "waves.webp",
 "living": false
 },
 "zigzag bands": {
 "what": "shield",
-"original": null,
+"original": "zigzag bands.webp",
 "living": false
 },
 "curled halves": {
 "what": "shield",
-"original": null,
+"original": "curled halves.webp",
 "living": false
 },
 "S-scrolls": {
 "what": "shield",
-"original": null,
+"original": "S-scrolls.webp",
 "living": false
 },
 "bands": {
 "what": "shield",
-"original": null,
+"original": "bands.webp",
 "living": false
 },
 "boar and wheel": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "boar and wheel.webp",
 "living": true
 },
 "chequer and wheels": {
 "what": "shield",
-"original": null,
+"original": "chequer and wheels.webp",
 "living": false
 },
 "chequer band": {
 "what": "shield",
-"original": null,
+"original": "chequer band.webp",
 "living": false
 },
 "cranes": {
 "what": "shield",
-"original": null,
+"original": "cranes.webp",
 "living": true
 },
 "crescents and leaves": {
@@ -411,42 +411,42 @@
 },
 "crossed bands": {
 "what": "shield",
-"original": null,
+"original": "crossed bands.webp",
 "living": false
 },
 "curled scrolls": {
 "what": "shield",
-"original": null,
+"original": "curled scrolls.webp",
 "living": false
 },
 "diamond net": {
 "what": "shield",
-"original": null,
+"original": "diamond net.webp",
 "living": false
 },
 "four boars": {
 "what": "shield",
-"original": null,
+"original": "four boars.webp",
 "living": true
 },
 "heavy scrolls": {
 "what": "shield",
-"original": null,
+"original": "heavy scrolls.webp",
 "living": false
 },
 "horseshoes": {
 "what": "shield",
-"original": null,
+"original": "horseshoes.webp",
 "living": false
 },
 "ring of scrolls": {
 "what": "shield",
-"original": null,
+"original": "ring of scrolls.webp",
 "living": false
 },
 "scroll frame": {
 "what": "shield",
-"original": null,
+"original": "scroll frame.webp",
 "living": false
 },
 "scroll spine": {
@@ -456,32 +456,32 @@
 },
 "scrolled halves": {
 "what": "shield",
-"original": null,
+"original": "scrolled halves.webp",
 "living": false
 },
 "scrolls and dots": {
 "what": "shield",
-"original": null,
+"original": "scrolls and dots.webp",
 "living": false
 },
 "six spirals": {
 "what": "shield",
-"original": null,
+"original": "six spirals.webp",
 "living": false
 },
 "small scrolls": {
 "what": "shield",
-"original": null,
+"original": "small scrolls.webp",
 "living": false
 },
 "spirals and chequer": {
 "what": "shield",
-"original": null,
+"original": "spirals and chequer.webp",
 "living": false
 },
 "standard: boar": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "standard - boar.webp",
 "living": true
 },
 "torcs": {
@@ -491,22 +491,22 @@
 },
 "two triangles": {
 "what": "shield",
-"original": null,
+"original": "two triangles.webp",
 "living": false
 },
 "waves and stars": {
 "what": "shield",
-"original": null,
+"original": "waves and stars.webp",
 "living": false
 },
 "wheel": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "wheel.webp",
 "living": false
 },
 "triple whirl": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "triple whirl.webp",
 "living": false
 },
 "chain of rings": {
@@ -521,27 +521,27 @@
 },
 "dogs and wheel": {
 "what": "shield",
-"original": null,
+"original": "dogs and wheel.webp",
 "living": true
 },
 "eight scrolls": {
 "what": "shield",
-"original": null,
+"original": "eight scrolls.webp",
 "living": false
 },
 "garland": {
 "what": "shield",
-"original": null,
+"original": "garland.webp",
 "living": false
 },
 "great stag": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "great stag.webp",
 "living": true
 },
 "halves and scrolls": {
 "what": "shield",
-"original": null,
+"original": "halves and scrolls.webp",
 "living": false
 },
 "key pattern": {
@@ -551,12 +551,12 @@
 },
 "little spirals": {
 "what": "shield",
-"original": null,
+"original": "little spirals.webp",
 "living": false
 },
 "ring": {
 "what": "shield",
-"original": null,
+"original": "ring.webp",
 "living": false
 },
 "rings and cross": {
@@ -566,22 +566,22 @@
 },
 "running deer": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "running deer.webp",
 "living": true
 },
 "spiral face": {
 "what": "shield",
-"original": null,
+"original": "spiral face.webp",
 "living": true
 },
 "standard: lion": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "standard - lion.webp",
 "living": true
 },
 "thin scrolls": {
 "what": "shield",
-"original": null,
+"original": "thin scrolls.webp",
 "living": false
 },
 "three wheels": {
@@ -591,12 +591,12 @@
 },
 "triskele": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "triskele.webp",
 "living": false
 },
 "curled star": {
 "what": "shield",
-"original": null,
+"original": "curled star.webp",
 "living": false
 },
 "diamond": {
@@ -606,27 +606,27 @@
 },
 "diamond and scrolls": {
 "what": "shield",
-"original": null,
+"original": "diamond and scrolls.webp",
 "living": false
 },
 "eight spirals": {
 "what": "shield",
-"original": null,
+"original": "eight spirals.webp",
 "living": false
 },
 "four petals": {
 "what": "shield",
-"original": null,
+"original": "four petals.webp",
 "living": false
 },
 "horseman": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "horseman.webp",
 "living": true
 },
 "lattice": {
 "what": "shield",
-"original": null,
+"original": "lattice.webp",
 "living": false
 },
 "scrollwork": {
@@ -636,12 +636,12 @@
 },
 "serpent": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "serpent.webp",
 "living": true
 },
 "serpent star": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "serpent star.webp",
 "living": true
 },
 "shell": {
@@ -650,18 +650,18 @@
 "living": false
 },
 "standard: draco": {
-"what": "banner, armour or body paint",
+"what": "a standard modelled in 3D, no picture",
 "original": null,
 "living": true
 },
 "stooping eagle": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "stooping eagle.webp",
 "living": true
 },
 "tendrils": {
 "what": "shield",
-"original": null,
+"original": "tendrils.webp",
 "living": false
 },
 "tree of life": {
@@ -671,7 +671,7 @@
 },
 "bull in a wreath": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "bull in a wreath.webp",
 "living": true
 },
 "eight petals": {
@@ -686,12 +686,12 @@
 },
 "star and crescent": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "star and crescent.webp",
 "living": false
 },
 "star rings": {
 "what": "shield",
-"original": null,
+"original": "star rings.webp",
 "living": false
 },
 "bars": {
@@ -701,77 +701,77 @@
 },
 "bright star": {
 "what": "shield",
-"original": null,
+"original": "bright star.webp",
 "living": false
 },
 "cup and horns": {
 "what": "shield",
-"original": null,
+"original": "cup and horns.webp",
 "living": false
 },
 "eagle wings": {
 "what": "shield",
-"original": null,
+"original": "eagle wings.webp",
 "living": false
 },
 "eagles and rosette": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "eagles and rosette.webp",
 "living": true
 },
 "sunrays": {
 "what": "shield",
-"original": null,
+"original": "sunrays.webp",
 "living": true
 },
 "three-pronged spear": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "three-pronged spear.webp",
 "living": false
 },
 "two birds and a star": {
 "what": "shield",
-"original": null,
+"original": "two birds and a star.webp",
 "living": true
 },
 "horned sign": {
 "what": "shield",
-"original": null,
+"original": "horned sign.webp",
 "living": false
 },
 "horse": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "horse.webp",
 "living": true
 },
 "leaping hound": {
 "what": "shield",
-"original": null,
+"original": "leaping hound.webp",
 "living": true
 },
 "lion griffin": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "lion griffin.webp",
 "living": true
 },
 "zigzag moon": {
 "what": "shield",
-"original": null,
+"original": "zigzag moon.webp",
 "living": false
 },
 "curl cross": {
 "what": "shield",
-"original": null,
+"original": "curl cross.webp",
 "living": false
 },
 "four blades": {
 "what": "shield",
-"original": null,
+"original": "four blades.webp",
 "living": false
 },
 "four scrolls": {
 "what": "shield",
-"original": null,
+"original": "four scrolls.webp",
 "living": false
 },
 "four serpents": {
@@ -786,82 +786,82 @@
 },
 "framed scrolls": {
 "what": "shield",
-"original": null,
+"original": "framed scrolls.webp",
 "living": false
 },
 "Irminsul": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "Irminsul.webp",
 "living": false
 },
 "knot of rings": {
 "what": "shield",
-"original": null,
+"original": "knot of rings.webp",
 "living": false
 },
 "ring wall": {
 "what": "shield",
-"original": null,
+"original": "ring wall.webp",
 "living": false
 },
 "spoked wheel": {
 "what": "shield",
-"original": null,
+"original": "spoked wheel.webp",
 "living": false
 },
 "standard: idol": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "standard - idol.webp",
 "living": true
 },
 "triple horns": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "triple horns.webp",
 "living": false
 },
 "cross": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "cross.webp",
 "living": false
 },
 "feathers": {
 "what": "shield",
-"original": null,
+"original": "feathers.webp",
 "living": false
 },
 "petal wheel": {
 "what": "shield",
-"original": null,
+"original": "petal wheel.webp",
 "living": false
 },
 "rose": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "rose.webp",
 "living": false
 },
 "round maze": {
 "what": "shield",
-"original": null,
+"original": "round maze.webp",
 "living": false
 },
 "scroll arms": {
 "what": "shield",
-"original": null,
+"original": "scroll arms.webp",
 "living": false
 },
 "scrolls and combs": {
 "what": "shield",
-"original": null,
+"original": "scrolls and combs.webp",
 "living": false
 },
 "six-petal rosette": {
-"what": "shield",
-"original": null,
+"what": "banner, armour or body paint",
+"original": "six-petal rosette.webp",
 "living": false
 },
 "swirl": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "swirl.webp",
 "living": false
 },
 "double axe": {
@@ -876,7 +876,7 @@
 },
 "galloping horse": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "galloping horse.webp",
 "living": true
 },
 "half suns": {
@@ -886,12 +886,12 @@
 },
 "horse and palm": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "horse and palm.webp",
 "living": true
 },
 "horse head and palm": {
 "what": "shield",
-"original": null,
+"original": "horse head and palm.webp",
 "living": true
 },
 "horse before a palm": {
@@ -901,7 +901,7 @@
 },
 "lion and palm": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "lion and palm.webp",
 "living": true
 },
 "palm": {
@@ -911,7 +911,7 @@
 },
 "star and spears": {
 "what": "shield",
-"original": null,
+"original": "star and spears.webp",
 "living": false
 },
 "sun star": {
@@ -921,17 +921,17 @@
 },
 "charging bull": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "charging bull.webp",
 "living": true
 },
 "eagle and wreath": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "eagle and wreath.webp",
 "living": true
 },
 "eagle in a wreath": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "eagle in a wreath.webp",
 "living": true
 },
 "folded wings": {
@@ -941,37 +941,37 @@
 },
 "framed quarters": {
 "what": "shield",
-"original": null,
+"original": "framed quarters.webp",
 "living": false
 },
 "lightning and lions": {
 "what": "shield",
-"original": null,
+"original": "lightning and lions.webp",
 "living": true
 },
 "lion face": {
 "what": "shield",
-"original": null,
+"original": "lion face.webp",
 "living": true
 },
 "scroll lattice": {
 "what": "shield",
-"original": null,
+"original": "scroll lattice.webp",
 "living": false
 },
 "standard: open hand": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "standard - open hand.webp",
 "living": false
 },
 "two moons": {
 "what": "shield",
-"original": null,
+"original": "two moons.webp",
 "living": false
 },
 "two rings and moons": {
 "what": "shield",
-"original": null,
+"original": "two rings and moons.webp",
 "living": false
 },
 "wings": {
@@ -986,47 +986,47 @@
 },
 "wings and stars": {
 "what": "shield",
-"original": null,
+"original": "wings and stars.webp",
 "living": false
 },
 "wreath": {
 "what": "shield",
-"original": null,
+"original": "wreath.webp",
 "living": false
 },
 "amphora": {
 "what": "shield",
-"original": null,
+"original": "amphora.webp",
 "living": false
 },
 "hippocamp": {
 "what": "shield",
-"original": null,
+"original": "hippocamp.webp",
 "living": true
 },
 "moons and lion heads": {
 "what": "shield",
-"original": null,
+"original": "moons and lion heads.webp",
 "living": true
 },
 "owl of Athens": {
 "what": "shield",
-"original": null,
+"original": "owl of Athens.webp",
 "living": true
 },
 "big serpent": {
 "what": "shield",
-"original": null,
+"original": "big serpent.webp",
 "living": true
 },
 "cock": {
 "what": "shield",
-"original": null,
+"original": "cock.webp",
 "living": true
 },
 "eight-ray star": {
 "what": "shield",
-"original": null,
+"original": "eight-ray star.webp",
 "living": false
 },
 "four loops": {
@@ -1036,32 +1036,32 @@
 },
 "flower rings": {
 "what": "shield",
-"original": null,
+"original": "flower rings.webp",
 "living": false
 },
 "four-spoked wheel": {
 "what": "shield",
-"original": null,
+"original": "four-spoked wheel.webp",
 "living": false
 },
 "gorgon with braids": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "gorgon with braids.webp",
 "living": true
 },
 "grazing stag": {
 "what": "shield",
-"original": null,
+"original": "grazing stag.webp",
 "living": true
 },
 "lion in a ring": {
 "what": "shield",
-"original": null,
+"original": "lion in a ring.webp",
 "living": true
 },
 "knotwork": {
 "what": "shield",
-"original": null,
+"original": "knotwork.webp",
 "living": false
 },
 "lambda": {
@@ -1071,27 +1071,27 @@
 },
 "lily": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "lily.webp",
 "living": false
 },
 "lion medal": {
-"what": "shield",
-"original": null,
+"what": "banner, armour or body paint",
+"original": "lion medal.webp",
 "living": true
 },
 "ox skull": {
 "what": "shield",
-"original": null,
+"original": "ox skull.webp",
 "living": true
 },
 "pair of serpents": {
 "what": "shield",
-"original": null,
+"original": "pair of serpents.webp",
 "living": true
 },
 "plain trident": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "plain trident.webp",
 "living": false
 },
 "rosette": {
@@ -1111,7 +1111,7 @@
 },
 "spear and half moons": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "spear and half moons.webp",
 "living": false
 },
 "spokes": {
@@ -1121,47 +1121,47 @@
 },
 "springing stag": {
 "what": "shield",
-"original": null,
+"original": "springing stag.webp",
 "living": true
 },
 "swooping eagle": {
 "what": "shield",
-"original": null,
+"original": "swooping eagle.webp",
 "living": true
 },
 "three legs": {
 "what": "shield",
-"original": null,
+"original": "three legs.webp",
 "living": true
 },
 "trident with scrolls": {
 "what": "shield",
-"original": null,
+"original": "trident with scrolls.webp",
 "living": false
 },
 "trophy cup": {
 "what": "shield",
-"original": null,
+"original": "trophy cup.webp",
 "living": false
 },
 "two dolphins": {
 "what": "shield",
-"original": null,
+"original": "two dolphins.webp",
 "living": true
 },
 "two elephants": {
 "what": "shield",
-"original": null,
+"original": "two elephants.webp",
 "living": true
 },
 "two serpents": {
 "what": "shield",
-"original": null,
+"original": "two serpents.webp",
 "living": true
 },
 "wreath and club": {
 "what": "shield",
-"original": null,
+"original": "wreath and club.webp",
 "living": false
 },
 "antlers": {
@@ -1171,122 +1171,122 @@
 },
 "hound and ring": {
 "what": "shield",
-"original": null,
+"original": "hound and ring.webp",
 "living": true
 },
 "big curls": {
 "what": "shield",
-"original": null,
+"original": "big curls.webp",
 "living": false
 },
 "big scrolls": {
 "what": "shield",
-"original": null,
+"original": "big scrolls.webp",
 "living": false
 },
 "body paint, curls": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "body paint, curls.webp",
 "living": false
 },
 "body paint, spirals": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "body paint, spirals.webp",
 "living": false
 },
 "body paint, stripes": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "body paint, stripes.webp",
 "living": false
 },
 "body paint, tendrils": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "body paint, tendrils.webp",
 "living": false
 },
 "body paint, vines": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "body paint, vines.webp",
 "living": false
 },
 "chequer and curls": {
 "what": "shield",
-"original": null,
+"original": "chequer and curls.webp",
 "living": false
 },
 "chequer and rings": {
 "what": "shield",
-"original": null,
+"original": "chequer and rings.webp",
 "living": false
 },
 "chequer and spirals": {
 "what": "shield",
-"original": null,
+"original": "chequer and spirals.webp",
 "living": false
 },
 "chequer quarters": {
 "what": "shield",
-"original": null,
+"original": "chequer quarters.webp",
 "living": false
 },
 "circles and dots": {
 "what": "shield",
-"original": null,
+"original": "circles and dots.webp",
 "living": false
 },
 "cloud scrolls": {
 "what": "shield",
-"original": null,
+"original": "cloud scrolls.webp",
 "living": false
 },
 "clover scrolls": {
 "what": "shield",
-"original": null,
+"original": "clover scrolls.webp",
 "living": false
 },
 "curls and four stars": {
 "what": "shield",
-"original": null,
+"original": "curls and four stars.webp",
 "living": false
 },
 "disc of rings": {
-"what": "shield",
-"original": null,
+"what": "banner, armour or body paint",
+"original": "disc of rings.webp",
 "living": false
 },
 "double scrolls": {
 "what": "shield",
-"original": null,
+"original": "double scrolls.webp",
 "living": false
 },
 "drops": {
 "what": "shield",
-"original": null,
+"original": "drops.webp",
 "living": false
 },
 "eight rings": {
 "what": "shield",
-"original": null,
+"original": "eight rings.webp",
 "living": false
 },
 "eight wedges": {
 "what": "shield",
-"original": null,
+"original": "eight wedges.webp",
 "living": false
 },
 "fine scrolls": {
 "what": "shield",
-"original": null,
+"original": "fine scrolls.webp",
 "living": false
 },
 "flowers and shells": {
 "what": "shield",
-"original": null,
+"original": "flowers and shells.webp",
 "living": false
 },
 "fretted edge": {
 "what": "shield",
-"original": null,
+"original": "fretted edge.webp",
 "living": false
 },
 "hanging drops": {
@@ -1296,22 +1296,22 @@
 },
 "key bands and moons": {
 "what": "shield",
-"original": null,
+"original": "key bands and moons.webp",
 "living": false
 },
 "knot": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "knot.webp",
 "living": false
 },
 "knotted rings": {
 "what": "shield",
-"original": null,
+"original": "knotted rings.webp",
 "living": false
 },
 "lattice of bars": {
 "what": "shield",
-"original": null,
+"original": "lattice of bars.webp",
 "living": false
 },
 "leaping deer": {
@@ -1321,12 +1321,12 @@
 },
 "lightning and moons": {
 "what": "shield",
-"original": null,
+"original": "lightning and moons.webp",
 "living": false
 },
 "lilies": {
 "what": "shield",
-"original": null,
+"original": "lilies.webp",
 "living": false
 },
 "moons and scrolls": {
@@ -1336,57 +1336,57 @@
 },
 "painted helmet": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "painted helmet.webp",
 "living": false
 },
 "patchwork star": {
 "what": "shield",
-"original": null,
+"original": "patchwork star.webp",
 "living": false
 },
 "plume and halves": {
 "what": "shield",
-"original": null,
+"original": "plume and halves.webp",
 "living": false
 },
 "quarters and torcs": {
 "what": "shield",
-"original": null,
+"original": "quarters and torcs.webp",
 "living": false
 },
 "quarters with bears": {
 "what": "shield",
-"original": null,
+"original": "quarters with bears.webp",
 "living": true
 },
 "quarters with stags": {
 "what": "shield",
-"original": null,
+"original": "quarters with stags.webp",
 "living": true
 },
 "ring of swirls": {
 "what": "shield",
-"original": null,
+"original": "ring of swirls.webp",
 "living": false
 },
 "scroll chain": {
 "what": "shield",
-"original": null,
+"original": "scroll chain.webp",
 "living": false
 },
 "scroll line": {
 "what": "shield",
-"original": null,
+"original": "scroll line.webp",
 "living": false
 },
 "scrolls and rings": {
 "what": "shield",
-"original": null,
+"original": "scrolls and rings.webp",
 "living": false
 },
 "serpents and torcs": {
 "what": "shield",
-"original": null,
+"original": "serpents and torcs.webp",
 "living": true
 },
 "slim curls": {
@@ -1396,37 +1396,37 @@
 },
 "small serpents": {
 "what": "shield",
-"original": null,
+"original": "small serpents.webp",
 "living": true
 },
 "spirals and spine": {
 "what": "shield",
-"original": null,
+"original": "spirals and spine.webp",
 "living": false
 },
 "square curls": {
 "what": "shield",
-"original": null,
+"original": "square curls.webp",
 "living": false
 },
 "star and spirals": {
 "what": "shield",
-"original": null,
+"original": "star and spirals.webp",
 "living": false
 },
 "swirls and chequer": {
 "what": "shield",
-"original": null,
+"original": "swirls and chequer.webp",
 "living": false
 },
 "walls and meander": {
 "what": "shield",
-"original": null,
+"original": "walls and meander.webp",
 "living": false
 },
 "bolt": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "bolt.webp",
 "living": false
 },
 "chequer and deer": {
@@ -1436,7 +1436,7 @@
 },
 "curled arms": {
 "what": "shield",
-"original": null,
+"original": "curled arms.webp",
 "living": false
 },
 "curls and stars": {
@@ -1446,7 +1446,7 @@
 },
 "diamond knot": {
 "what": "shield",
-"original": null,
+"original": "diamond knot.webp",
 "living": false
 },
 "dots and zigzag": {
@@ -1456,12 +1456,12 @@
 },
 "fan of scrolls": {
 "what": "shield",
-"original": null,
+"original": "fan of scrolls.webp",
 "living": false
 },
 "four spirals": {
 "what": "shield",
-"original": null,
+"original": "four spirals.webp",
 "living": false
 },
 "horned arabesque": {
@@ -1471,12 +1471,12 @@
 },
 "club in a wreath": {
 "what": "shield",
-"original": null,
+"original": "club in a wreath.webp",
 "living": false
 },
 "lozenge cloth": {
-"what": "shield",
-"original": null,
+"what": "banner, armour or body paint",
+"original": "lozenge cloth.webp",
 "living": false
 },
 "meander edge": {
@@ -1486,22 +1486,22 @@
 },
 "palmettes": {
 "what": "shield",
-"original": null,
+"original": "palmettes.webp",
 "living": false
 },
 "quarters with eagles": {
 "what": "shield",
-"original": null,
+"original": "quarters with eagles.webp",
 "living": true
 },
 "rings of the long shield": {
 "what": "shield",
-"original": null,
+"original": "rings of the long shield.webp",
 "living": false
 },
 "star and edge": {
 "what": "shield",
-"original": null,
+"original": "star and edge.webp",
 "living": false
 },
 "star tendrils": {
@@ -1511,32 +1511,32 @@
 },
 "stripes": {
 "what": "shield",
-"original": null,
+"original": "stripes.webp",
 "living": false
 },
 "zigzag and bands": {
 "what": "shield",
-"original": null,
+"original": "zigzag and bands.webp",
 "living": false
 },
 "archer king": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "archer king.webp",
 "living": true
 },
 "chequer": {
 "what": "shield",
-"original": null,
+"original": "chequer.webp",
 "living": false
 },
 "corner signs": {
 "what": "shield",
-"original": null,
+"original": "corner signs.webp",
 "living": false
 },
 "corner tendrils": {
 "what": "shield",
-"original": null,
+"original": "corner tendrils.webp",
 "living": false
 },
 "eight-point star": {
@@ -1546,22 +1546,22 @@
 },
 "embroidered rosettes": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "embroidered rosettes.webp",
 "living": false
 },
 "lily cross": {
 "what": "shield",
-"original": null,
+"original": "lily cross.webp",
 "living": false
 },
 "meander and eggs": {
 "what": "shield",
-"original": null,
+"original": "meander and eggs.webp",
 "living": false
 },
 "meander and star": {
 "what": "shield",
-"original": null,
+"original": "meander and star.webp",
 "living": false
 },
 "petals": {
@@ -1571,7 +1571,7 @@
 },
 "scorpion": {
 "what": "shield",
-"original": null,
+"original": "scorpion.webp",
 "living": true
 },
 "slender scrolls": {
@@ -1586,82 +1586,82 @@
 },
 "two scorpions": {
 "what": "shield",
-"original": null,
+"original": "two scorpions.webp",
 "living": true
 },
 "woven bands": {
 "what": "shield",
-"original": null,
+"original": "woven bands.webp",
 "living": false
 },
 "corner beasts": {
 "what": "shield",
-"original": null,
+"original": "corner beasts.webp",
 "living": true
 },
 "curled beasts": {
 "what": "shield",
-"original": null,
+"original": "curled beasts.webp",
 "living": true
 },
 "curls on dark": {
 "what": "shield",
-"original": null,
+"original": "curls on dark.webp",
 "living": false
 },
 "diamonds": {
 "what": "shield",
-"original": null,
+"original": "diamonds.webp",
 "living": false
 },
 "framed diamond": {
 "what": "shield",
-"original": null,
+"original": "framed diamond.webp",
 "living": false
 },
 "lightning cross": {
 "what": "shield",
-"original": null,
+"original": "lightning cross.webp",
 "living": false
 },
 "shield knot": {
 "what": "shield",
-"original": null,
+"original": "shield knot.webp",
 "living": false
 },
 "studded stripes": {
 "what": "shield",
-"original": null,
+"original": "studded stripes.webp",
 "living": false
 },
 "zigzags": {
 "what": "shield",
-"original": null,
+"original": "zigzags.webp",
 "living": false
 },
 "breast square": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "breast square.webp",
 "living": false
 },
 "bronze disc": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "bronze disc.webp",
 "living": false
 },
 "claws": {
 "what": "shield",
-"original": null,
+"original": "claws.webp",
 "living": false
 },
 "crossed bones": {
-"what": "banner, armour or body paint",
+"what": "no picture of it known in the mod",
 "original": null,
 "living": false
 },
 "eight-part wheel": {
 "what": "shield",
-"original": null,
+"original": "eight-part wheel.webp",
 "living": false
 },
 "four arcs": {
@@ -1671,7 +1671,7 @@
 },
 "four moons": {
 "what": "shield",
-"original": null,
+"original": "four moons.webp",
 "living": false
 },
 "horses and band": {
@@ -1686,17 +1686,17 @@
 },
 "leaf and waves": {
 "what": "shield",
-"original": null,
+"original": "leaf and waves.webp",
 "living": false
 },
 "leaf fans": {
 "what": "shield",
-"original": null,
+"original": "leaf fans.webp",
 "living": false
 },
 "leaves": {
 "what": "shield",
-"original": null,
+"original": "leaves.webp",
 "living": false
 },
 "side scrolls": {
@@ -1711,27 +1711,27 @@
 },
 "wheels and leaves": {
 "what": "shield",
-"original": null,
+"original": "wheels and leaves.webp",
 "living": false
 },
 "big crescent": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "big crescent.webp",
 "living": false
 },
 "crossed horns": {
 "what": "shield",
-"original": null,
+"original": "crossed horns.webp",
 "living": false
 },
 "hand of Tanit": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "hand of Tanit.webp",
 "living": false
 },
 "horse and dots": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "horse and dots.webp",
 "living": true
 },
 "two running horses": {
@@ -1741,17 +1741,17 @@
 },
 "tower elephant": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "tower elephant.webp",
 "living": true
 },
 "wheels and scrolls": {
 "what": "shield",
-"original": null,
+"original": "wheels and scrolls.webp",
 "living": false
 },
 "centurion medals": {
 "what": "banner, armour or body paint",
-"original": null,
+"original": "centurion medals.webp",
 "living": false
 },
 "cross and stars": {
@@ -1766,32 +1766,32 @@
 },
 "laurels": {
 "what": "shield",
-"original": null,
+"original": "laurels.webp",
 "living": false
 },
 "ring of dots": {
 "what": "shield",
-"original": null,
+"original": "ring of dots.webp",
 "living": false
 },
 "three discs": {
-"what": "shield",
-"original": null,
+"what": "banner, armour or body paint",
+"original": "three discs.webp",
 "living": false
 },
 "toothed edge": {
 "what": "shield",
-"original": null,
+"original": "toothed edge.webp",
 "living": false
 },
 "feather cross": {
 "what": "shield",
-"original": null,
+"original": "feather cross.webp",
 "living": false
 },
 "slanted stripes": {
 "what": "shield",
-"original": null,
+"original": "slanted stripes.webp",
 "living": false
 },
 "three rings": {
@@ -1801,51 +1801,51 @@
 },
 "Dionysos on a leopard": {
 "what": "shield",
-"original": null,
+"original": "Dionysos on a leopard.webp",
 "living": true
 },
 "archer with a star": {
 "what": "shield",
-"original": null,
+"original": "archer with a star.webp",
 "living": true
 },
 "horse in a ring": {
 "what": "shield",
-"original": null,
+"original": "horse in a ring.webp",
 "living": true
 },
 "medusa": {
 "what": "shield",
-"original": null,
+"original": "medusa.webp",
 "living": true
 },
 "two lions": {
 "what": "shield",
-"original": null,
+"original": "two lions.webp",
 "living": true
 },
 "two sphinxes": {
 "what": "shield",
-"original": null,
+"original": "two sphinxes.webp",
 "living": true
 },
 "running hound": {
-"what": "banner, armour or body paint",
+"what": "no picture of it known in the mod",
 "original": null,
 "living": true
 },
 "running wave band": {
-"what": "banner, armour or body paint",
+"what": "no picture of it known in the mod",
 "original": null,
 "living": false
 },
 "crescent band": {
-"what": "banner, armour or body paint",
+"what": "no picture of it known in the mod",
 "original": null,
 "living": false
 },
 "small hexafoil": {
-"what": "banner, armour or body paint",
+"what": "no picture of it known in the mod",
 "original": null,
 "living": false
 }

@@ -24,9 +24,14 @@ if __name__=='__main__':
     S={r[0]:r[2] for r in R if r[1]>=0};bad=[r[0] for r in R if r[1]<0];print(len(S),'drawn, not drawn:',bad)
     if 903 in wanted:S[903]=S[903].difference(box(-26,-32,.5,-7)).union(same(S[900],(-25,-32,-1,-8),-11.5,-18))
     if 1514 in wanted:S[1514]=same(S[1466],(-40,-45,40,0),-3.5,-28,.6,-6)
-    out=[]
+    out=[];names={s['name'] for s in old.values()}
+    def new_name(u):
+        k=next(k for k in range(1,999) if f'{u} {k}' not in names);names.add(f'{u} {k}');return f'{u} {k}'
     for x in X.values():
-        if x['id'] not in wanted:out.append(old[x['id']]);continue
+        if x['id'] not in wanted:
+            if x['id'] in old:out.append(old[x['id']])
+            continue
+        x['name']=old[x['id']]['name'] if x['id'] in old else new_name(x['units'][0])      # a name never changes: his saved file finds a symbol by it
         w=x['w']/2;r=x['ringed'];g=S.get(x['id'])
         if g is not None and not g.is_empty:
             if r or not x['long']:g=g.intersection(ellipse(w,r[0] if r else .985))

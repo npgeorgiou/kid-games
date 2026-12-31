@@ -2,7 +2,7 @@
 A shield belongs to a faction only if one of that people's own units carries it; a unit a faction merely hires gives its shield to the unit's own culture
 (a Libyan spearman's shield is Carthage's, never Ptolemaioi's). native() says which people each unit is of: change a wrong one there.
 mod_lists.json.xz: K = every painted shield (its number = its place in the list: mesh, texture, part, the units that carry it per faction); units = the kind of each unit in the mod's unit list.
-twins_and_living.json: same = the other numbers of the same painted design, checked by eye; other = designs not drawn yet (pictures in ../symbols/originals/eb2 not drawn);
+twins_and_living.json: same = the other numbers of the same painted design, checked by eye; other = designs not drawn yet (their pictures and traces are here like all others; draw one = a line in review.txt and one in drawings.txt, its number out of this list);
 living = the shields with an animal, a person or a face on them.
 Run alone, it writes homes, units, number, texture and living into ../symbols/eb2_shields.json without drawing anything again."""
 import collections,json,lzma,os,re

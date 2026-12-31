@@ -2,7 +2,7 @@
 
 1. python3 eb_symbols.py <EB Data folder> <pictures>             the mod's pictures, and units.json: which units carry each
 2. python3 eb1_originals.py <pictures> <sheet.png>               every shield without its original beside the pictures its units carry, numbered
-3. python3 eb1_originals.py <pictures> "<shield>=<number>" ...   after looking at the sheet: writes symbols/originals/eb1/<shield>.webp and symbols/eb1_shields.json
+3. python3 eb1_originals.py <pictures> "<shield>=<number or picture file>" ...   after looking at the sheet (a banner, emblem, armour: the file in <pictures>): writes symbols/originals/eb1/<shield>.webp and symbols/eb1_shields.json
 Then unit_maker/add_shields.py and unit_maker/build.py. A shield none of whose pictures shows the drawing stays without one.
 """
 import json, os, re, sys
@@ -20,10 +20,10 @@ def drawing(t, s):
         if len(v) > 5: rings.append(np.cumsum(np.array(v[:len(v) // 2 * 2]).reshape(-1, 2), 0))
     cv2.fillPoly(im, [((r * k + ((s - t['w'] * k) / 2, (s - 2000 * k) / 2)) * 16).astype(np.int32) for r in rings], 0, 8, 4); return Image.fromarray(im)
 def picture(i, s):
-    a = Image.open(f'{folder}/{pictures[i]}').convert('RGBA'); a.thumbnail((s, s)); im = Image.new('RGB', a.size, (247, 245, 240)); im.paste(a, (0, 0), a); return im
+    a = Image.open(f'{folder}/{pictures[int(i)] if str(i).isdigit() else i}').convert('RGBA'); a.thumbnail((s, s)); im = Image.new('RGB', a.size, (247, 245, 240)); im.paste(a, (0, 0), a); return im
 if '=' in sys.argv[2]:
     for pair in sys.argv[2:]:
-        name, i = pair.rsplit('=', 1); f = name.replace(':', ' -') + '.webp'; shields[name]['original'] = f; picture(int(i), 320).save(OUT + f, quality=80)
+        name, i = pair.rsplit('=', 1); f = name.replace(':', ' -') + '.webp'; shields[name]['original'] = f; picture(i, 320).save(OUT + f, quality=80)
     json.dump(shields, open(LIST, 'w', encoding='utf-8'), ensure_ascii=False, indent=0); sys.exit()
 rows = []
 for t in json.load(open(HERE + '/../source/symbols/symbols.json', encoding='utf-8')):

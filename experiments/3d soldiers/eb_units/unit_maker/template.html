@@ -555,7 +555,7 @@ function showTip(tile) {
   if (shield) {                                                                   // the drawing beside the mod's own picture
     pair.append(cell(shield, 'Drawing')); const real = el('figure');
     if (shield.original) { const im = el('img'); im.src = 'data:image/webp;base64,' + shield.original; real.append(im, el('figcaption', '', shield.set === 'eb2' ? 'Original, EB 2 number ' + shield.no : 'Original, EB 1')); pair.append(real); }
-    else if (shield.set === 'eb1') { real.append(el('figcaption', '', shield.what === 'shield' ? 'EB 1; original picture not fetched yet' : 'EB 1, from a ' + shield.what)); pair.append(real); }
+    else if (shield.set === 'eb1') { real.append(el('figcaption', '', 'EB 1: ' + shield.what)); pair.append(real); }
   }
   if (!o.from) box.append(...parts.map(m => cell(m, m.role === 'division' ? 'Field division' : PART[m.row])));
   const units = shield?.by?.[at] || (o.from || o).units;
