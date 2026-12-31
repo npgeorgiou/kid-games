@@ -8,7 +8,7 @@ import math, os
 import numpy as np
 from pen import *
 from creatures import F, fit, over, plain, eyehole, lens, scales, staggrazing, lion, horseman, pegasus, scaly, antlers, boar, celtic, crest, eastern, rider, vase, wingfor
-import borders, drawings, shield_parts
+import borders, drawings, eb2, shield_parts
 from drawings import laurels, wavering, wavering2, braidring, ear, palm, wheel, snake
 D = drawings.d
 
@@ -1041,12 +1041,13 @@ for home, rows in TABLE.items():
 # ---------------- SECTION: CUT -- every symbol and the researched pieces named in shield_tags.txt taken apart (shield_parts.py)
 LAYOUTS, CUT = {}, {}      # the layout of each symbol for the shield maker; what each cut piece is (role, slots, ...)
 _where = {n.strip(): (h.strip().split(', '), k.strip()) for n, h, k, *_ in (l.split('|') for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'symbols.txt'), encoding='utf-8') if l[0] != '#' and '|' in l)}
-_tags = shield_parts.tags()
+_tags = shield_parts.tags(); _where.update({s['name']: (s['homes'], 'whole') for s in eb2.SHIELDS}); _tags.update({s['name']: s['tags'] for s in eb2.SHIELDS})
 for _name in [*_where, *(n for n in _tags if n[0] == '@')]:
     if _name[0] == '@':
         _home, _n = _name[1:].split(': '); _row = next(r for r in ROWS if (_home, r, _n) in M); _g = M.pop((_home, _row, _n))[1]; _homes, _whole = [_home], False
-    else: _n = _name; _homes, _whole = _where[_name][0], _where[_name][1] == 'whole'; _g = D[_name]
+    else: _n = _name; _homes, _whole = _where[_name][0], _where[_name][1] == 'whole'; _g = eb2.D.get(_name) or D[_name]
     _p = shield_parts.take_apart(_g.g, _tags.get(_name, [['main']]), _whole, drawings.figures)
+    if _name in eb2.D: _p = shield_parts.tidy(_p)
     if _name[0] != '@': LAYOUTS[_name] = _p
     for _q in _p['parts']:                                                         # once, under its symbol's first home: the unit maker keeps it with its symbol
         if _q['role'] == 'route': continue

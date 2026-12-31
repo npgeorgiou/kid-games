@@ -11,7 +11,8 @@ Run alone, it writes to ../../unit_maker/unit_factions.json the factions each un
 import collections, functools, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paint import E, OFFICER, strip
-CULTURES = ['hellenic', 'celtic', 'thracian', 'eastern', 'germanic', 'iberian', 'carthaginian', 'italic', 'african']
+CULTURES = ['hellenic', 'celtic', 'thracian', 'eastern', 'germanic', 'iberian', 'carthaginian', 'italic', 'african',
+            'galatian', 'illyrian', 'anatolian', 'caucasian']                                # the last four: peoples of Europa Barbarorum 2 only
 GROUP = dict(greek='hellenic', hellenistic='hellenic', hellenic='hellenic', celtic='celtic', belgae='celtic', galatian='celtic', goidilic='celtic', dacian='thracian', illyrian='thracian', eastern='eastern', germanic='germanic',
              iberian='iberian', carthaginian='carthaginian', roman='italic', samnite='italic', italic='italic', steppe='steppe', arabian='arabian', african='african', indian='indian')
 OTHER = {
@@ -21,7 +22,8 @@ OTHER = {
     'hellenic eastern': 'Pantodapoi', 'thracian celtic': 'Galathraikes|Regional Galathraikes', 'carthaginian iberian': 'Dorkei Hatkafa', 'italic carthaginian': 'Nuraghi',
     'celtic hellenic': 'Keltohellenikoi|Mistophoroi Kelto', 'germanic thracian': 'Druhtiz Bastarnisku', 'african carthaginian': 'Maures', 'carthaginian iberian ': 'Carthaginian and Lusitanian', 'thracian eastern steppe': 'Draco Bearer'}
 FACTION = {'Makedonia': 'hellenic', 'Epeiros': 'hellenic', 'Koinon Hellenon': 'hellenic', 'Arche Seleukeia': 'hellenic', 'Ptolemaioi': 'hellenic', 'Baktria': 'hellenic', 'Arverni': 'celtic', 'Aedui': 'celtic', 'Pritanoi': 'celtic',
-           'Getai': 'thracian', 'Pontos': 'eastern', 'Hayasdan': 'eastern', 'Pahlava': 'eastern', 'Swêboz': 'germanic', 'Lusotannan': 'iberian', 'Carthage': 'carthaginian', 'Rome': 'italic'}
+           'Getai': 'thracian', 'Pontos': 'eastern', 'Hayasdan': 'eastern', 'Pahlava': 'eastern', 'Swêboz': 'germanic', 'Lusotannan': 'iberian', 'Carthage': 'carthaginian', 'Rome': 'italic',
+           'Pergamon': 'hellenic', 'Bosporos': 'hellenic', 'Boii': 'celtic', 'Belgai': 'celtic', 'Lugia': 'germanic', 'Arevaci': 'iberian', 'Numidia': 'african'}      # these seven: Europa Barbarorum 2 only
 OFFICERS = dict(roman='italic', hellenic='hellenic', greek='hellenic', celtic='celtic', germanic='germanic', sweboz='germanic', getai='thracian', eastern='eastern', pontos='eastern', hayasdan='eastern', lusitanian='iberian', saba='arabian', steppe='steppe',
                 saka='steppe', sarmatian='steppe', parthian='eastern', carthage='carthaginian', rebel='hellenic')
 # the mod's faction names in export_descr_unit.txt -> the factions as the game and the unit maker name them

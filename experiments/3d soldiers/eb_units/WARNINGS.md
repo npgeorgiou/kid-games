@@ -12,7 +12,7 @@
 - Painted patterns are not geometry: look at the textured model before saying a piece does not exist.
 - The mod's unit groups and file names are filing, not culture ("hellenic Uazali" are Karians): take cultures from `units.py`.
 - Shields have a front and a back sheet in the same place: draw each from its own side only, or they flicker through each other.
-- Never trace the mod's small pictures into symbols: they come out muddled; look at the original large and draw it with `pen.py`.
+- Never trace the first mod's small pictures into symbols (the second mod's are big enough): they come out muddled; look at the original large and draw it with `pen.py`.
 - `draw_symbols.py` needs `ACC_MODELS` set (it only imports names from `units.py`: an empty folder is enough); without it, it stops and the old files stay.
 - Never draw an animal, bird or person from memory: start from a body in `figures.json` (`tools/symbols/creatures.py`), or trace a new one with `trace_figures.py`.
 - Researched main symbols and decorations are only finished vector images found online (stock vector sites), used as found (cutting out allowed, never changing); never coins, coin drawings, engravings or photos, never designed; if none is found, pick another attested symbol of that people and search for it. Borders are the only thing drawn by hand: factions keep theirs, cultures' borders follow real pattern images of that culture found with Google Images.

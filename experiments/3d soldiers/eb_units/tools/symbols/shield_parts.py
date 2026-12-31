@@ -209,6 +209,29 @@ def take(left, area, cut=False):
         ink = unary_union(inside) if inside else left.difference(left)
     return ink, left.difference(ink.buffer(1e-6)) if not ink.is_empty else left
 
+def picture(g, n=40):
+    """A small blurred picture of a piece, of length 1, to compare pieces by."""
+    import cv2
+    x0, y0, x1, y1 = g.bounds; k = (n - 4) / max(x1 - x0, y1 - y0); im = np.zeros((n, n), np.uint8); f = lambda c: ((np.array(c.coords) - [(x0 + x1) / 2, (y0 + y1) / 2]) * k * 8 + n * 4).round().astype(np.int32)
+    for p in polys(g): cv2.fillPoly(im, [f(c) for c in (p.exterior, *p.interiors)], 255, 8, 3)
+    s = cv2.GaussianBlur(im.astype(np.float32), (0, 0), 1.6); s -= s.mean(); return s / (np.linalg.norm(s) + 1e-6)
+
+def tidy(layout):
+    """For traced shields (their copies are never exactly alike): crumbs are no pieces, and a piece that looks like an earlier one of its shield, turned or mirrored, is a copy of it."""
+    out, seen = [], []
+    for p in layout['parts']:
+        if p['role'] in ('main', 'decoration') and not p.get('extra') and p.get('slots'):
+            size, n = p['size'], len(p['slots']); solid = p['g'].area / max(p['g'].convex_hull.area, 1e-6)
+            if p['role'] == 'decoration' and (max(size) < .1 and n < 3 or n == 1 and solid > .8 and max(size) < .35 or n < 3 and solid > .88 and min(size) < .3 * max(size)): continue
+            pic = picture(p['g']); like = [q for q in seen if q[0]['role'] == p['role'] and .6 < max(size) / max(q[0]['size']) < 1.65]
+            hit = next(((q, t, m) for q, B in like for m in (0, 1) for t in (0, 90, 180, 270) if (np.rot90(B[:, ::-1] if m else B, -t // 90) * pic).sum() > .78), None)
+            if hit: q, t, m = hit; q['slots'] += [[x, y, (a + t) % 360, int(bool(f) != bool(m))] for x, y, a, f in p['slots']]; continue
+            seen.append((p, pic))
+        out.append(p)
+    free = [p for p in out if p['role'] in ('main', 'decoration') and not p.get('extra')]
+    if sum(len(p['slots']) for p in free) < 2: out = [p for p in out if not (p['role'] == 'whole' and p.get('extra'))]      # one figure left: it is the whole design itself
+    layout['parts'] = out; return layout
+
 SPECK = 1e-3 * math.pi                    # a piece smaller than this share of the circle is not a piece
 
 def take_apart(g, part_tags, whole=True, figures={}):

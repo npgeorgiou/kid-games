@@ -37,7 +37,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--so
 .tile.on{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--mark)}
 .tile.on::after{content:"✓";position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--mark);color:#fff;font-weight:700;line-height:24px}
 input[type=color]{padding:4px;width:48px!important;cursor:pointer}#colours{flex:none}#colours div{display:flex;gap:8px}
-.view{gap:4px!important;flex-wrap:nowrap!important}.view button{flex:1;padding:8px 4px;font-weight:600}
+.view{gap:4px!important;flex-wrap:nowrap!important}.view button{flex:1 1 auto;padding:8px 4px;font-weight:600;font-size:13px}
 body.library #stage,body.library #right,body.library .units{display:none!important}body:not(.library) .library{display:none!important}
 #board{grid-column:2/4;background:var(--panel);border-left:2px solid var(--line);padding:0 24px 80px;min-width:0}
 #board h2{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -4px;padding:20px 4px 8px;font-size:16px}#board h2 small{color:var(--soft);font-weight:400;font-size:13px;margin-left:8px}
@@ -46,22 +46,25 @@ body.library #stage,body.library #right,body.library .units{display:none!importa
 .sign svg{display:block;width:100%;aspect-ratio:1;background:var(--field);fill:var(--mark2);border-radius:8px;padding:6px;margin-bottom:4px;pointer-events:none}
 .sign button{position:absolute;right:0;top:0;width:40px;height:40px;min-height:0;padding:0;background:none}.sign button::before{content:"×";display:block;width:24px;height:24px;margin:4px 4px 12px 12px;border-radius:50%;background:#fbf8f1e6;color:var(--ink);font:700 17px/22px "Segoe UI",sans-serif}.sign button:hover::before{background:var(--mark);color:#fff}
 .sign button.star{right:auto;left:0}.sign button.star::before{content:"☆";margin:4px 12px 12px 4px;color:var(--soft)}.sign button.star.on::before{content:"★";background:#d9a520;color:#fff}.sign.emblem{box-shadow:0 0 0 3px #d9a520}
-.sign.new{box-shadow:0 0 0 2px #c8321e}.sign.new.own{box-shadow:0 0 0 3px #2e8b3a}.sign.new.emblem{box-shadow:0 0 0 3px #d9a520}#board h4.new{color:#c8321e;font-size:13px;margin:10px 0 6px}
-.sign.gone{opacity:.35}#ghost{position:fixed;z-index:20;width:112px;pointer-events:none;box-shadow:0 10px 24px #2b2a2655;transform:translate(-50%,-50%) rotate(-3deg)}
+.sign.new{box-shadow:0 0 0 2px #c8321e}.sign.new.own{box-shadow:0 0 0 3px #2e8b3a}.sign.new.emblem{box-shadow:0 0 0 3px #d9a520}#board h4{color:var(--soft);font-size:13px;margin:12px 0 6px}
+#ghost.copy::after{content:"+";position:absolute;right:-10px;top:-10px;width:28px;height:28px;border-radius:50%;background:#2e8b3a;color:#fff;font:700 22px/26px "Segoe UI",sans-serif}.sign.gone{opacity:.35}#ghost{position:fixed;z-index:20;width:112px;pointer-events:none;box-shadow:0 10px 24px #2b2a2655;transform:translate(-50%,-50%) rotate(-3deg)}
 .over{background:#fff!important;box-shadow:inset 0 0 0 3px var(--mark)!important}
 #homes{flex:1;display:flex;flex-direction:column;gap:4px}#homes h3{font-size:13px;font-weight:600;color:var(--soft);margin:12px 8px 2px}#homes h3:first-child{margin-top:0}
 #homes button{display:flex;align-items:center;gap:8px;text-align:left;flex:none;padding:6px 12px}#homes i{width:20px;height:20px;border-radius:50%;flex:none;border:5px solid var(--field);background:var(--mark2)}#homes span{margin-left:auto;color:var(--soft);font-size:13px}
 .nothing{justify-content:center;font-size:14px;color:var(--soft)}
 body.shields #undo,body.shields #final{display:none!important}#board h2 button{float:right;min-height:32px;padding:4px 14px;font-size:13px;margin-top:-6px}#board .about{color:var(--soft);font-size:13px;margin:16px 0 0}
 .shieldrow{display:flex;align-items:flex-end;gap:10px;margin:8px 0}.shieldrow b{width:92px;flex:none;font-size:13px;font-weight:600;color:var(--soft)}.shieldrow figure{margin:0;flex:1;min-width:0;text-align:center}.shieldrow svg{height:220px;max-width:100%;display:block;margin:auto}.shieldrow figcaption{font-size:12px;color:var(--soft)}.shieldrow.apart{flex-wrap:wrap}.shieldrow.apart figure{flex:0 0 120px;cursor:pointer;border-radius:8px;padding:4px 0}.shieldrow.apart figure.on{box-shadow:0 0 0 3px #2e8b3a}#board h2 button+button{margin-right:8px}
+#tip{position:fixed;z-index:15;max-width:420px;padding:12px 14px;border-radius:12px;background:#2b2a26f2;color:#fff;font-size:13px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}#tip.show{opacity:1;visibility:visible}#tip p{margin:8px 0 0;color:#d9d0bd}
+#tip .parts{display:grid;grid-template-columns:repeat(auto-fill,88px);gap:8px;width:max-content;max-width:376px;margin-top:8px}#tip .parts:not(.one){width:376px}#tip .parts:empty{display:none}#tip figure{margin:0;text-align:center;font-size:12px}#tip svg{display:block;width:88px;height:88px;background:var(--field);fill:var(--mark2);border-radius:8px;padding:6px;margin-bottom:3px}#tip .one{grid-template-columns:200px}#tip .one svg{width:200px;height:200px}
+.twins{display:flex;flex-wrap:wrap;gap:12px}.twin{display:flex;flex-wrap:wrap;gap:8px;padding:8px;border-radius:14px;background:#e2d9c6}.twin .sign{width:118px;cursor:pointer;opacity:.45}.twin .sign.on{opacity:1}.twin .sign.on::after{content:"✓";position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:var(--mark);color:#fff;font:700 16px/26px "Segoe UI",sans-serif}
 #note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#2b2a26e6;color:#fff;padding:14px 22px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none}#note.show{opacity:1}
 </style></head><body>
 <div id="app">
- <aside id="left"><div class="row view"><button id="toUnits">Units</button><button id="toSymbols">Symbols</button><button id="toShields">Shields</button></div><div id="units" class="scroll units"></div><div id="homes" class="scroll library"></div>
+ <aside id="left"><div class="row view"><button id="toUnits">Units</button><button id="toSymbols">Symbols</button><button id="toShields">Shields</button><button id="toCut">Cut</button></div><div id="units" class="scroll units"></div><div id="homes" class="scroll library"></div>
   <button id="new" class="units" style="font-weight:600">New unit</button><button id="undo" class="library">Undo</button><button id="final" class="library">Save symbols file</button><div class="row units"><button id="copy" class="grow">Copy</button><button id="del" class="grow">Delete</button></div>
   <div class="row"><button id="save" class="grow">Save file</button><button id="open" class="grow">Open file</button></div><input id="file" type="file" accept=".json" hidden></aside>
  <main id="stage"><div id="clips" class="row"></div><button id="shuffle">Shuffle soldiers</button><div id="note"></div></main>
- <div id="board" class="scroll library"></div>
+ <div id="board" class="scroll library"></div><div id="tip"></div>
  <aside id="right">
   <div class="row"><label class="f">Name<input id="name" maxlength="60" spellcheck="false"></label><label class="f">Faction<select id="faction"></select></label>
    <label class="f" id="colours">Its colours<div><input id="field" type="color" title="Shield"><input id="sign" type="color" title="Symbol"></div></label></div>
@@ -83,11 +86,12 @@ body.shields #undo,body.shields #final{display:none!important}#board h2 button{f
 //        The symbols are those ticked for the unit; with none ticked, all that the Symbols view keeps under its faction.
 // ---------------- SECTION: DATA -- bones, objects, clips
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), T = THREE;
-const FACTIONS = {'Makedonia':'hellenic','Epeiros':'hellenic','Koinon Hellenon':'hellenic','Arche Seleukeia':'hellenic','Ptolemaioi':'hellenic','Arverni':'celtic','Pritanoi':'celtic','Getai':'thracian','Pontos':'eastern','Hayasdan':'eastern','Swêboz':'germanic','Lusotannan':'iberian','Carthage':'carthaginian','Rome':'italic'};
+const FACTIONS = {'Makedonia':'hellenic','Epeiros':'hellenic','Koinon Hellenon':'hellenic','Arche Seleukeia':'hellenic','Ptolemaioi':'hellenic','Arverni':'celtic','Pritanoi':'celtic','Getai':'thracian','Pontos':'eastern','Hayasdan':'eastern','Swêboz':'germanic','Lusotannan':'iberian','Carthage':'carthaginian','Rome':'italic','Pergamon':'hellenic','Bosporos':'hellenic','Boii':'celtic','Belgai':'celtic','Lugia':'germanic','Arevaci':'iberian','Numidia':'african'};      // from Pergamon on: of Europa Barbarorum 2
 const OTHERS = {'Aedui':'celtic','Baktria':'hellenic','Pahlava':'eastern'};      // factions of the mod that the game leaves out
-const CULTURES = ['hellenic','celtic','thracian','eastern','germanic','iberian','carthaginian','italic','african'];
+const CULTURES = ['hellenic','celtic','thracian','eastern','germanic','iberian','carthaginian','italic','african','galatian','illyrian','anatolian','caucasian'];      // the last four: peoples of Europa Barbarorum 2
+const KIN = {galatian: 'celtic', illyrian: 'thracian', anatolian: 'eastern', caucasian: 'eastern'};      // whose shield shapes such a people carries
 // shield and symbol colour until the user picks his own: those of the faction's banner in the mod
-const BANNERS = {'Makedonia':['#1c1a1f','#d9d4c5'],'Epeiros':['#50935a','#142118'],'Koinon Hellenon':['#d39a3a','#251d12'],'Arche Seleukeia':['#a9abad','#26282a'],'Ptolemaioi':['#dcc48c','#1f1d24'],'Arverni':['#7f8048','#3a1822'],'Pritanoi':['#3d5488','#b4cbe0'],'Getai':['#8a5f38','#17120d'],'Pontos':['#4b2f7a','#9fd0b0'],'Hayasdan':['#2c5a35','#9db8e0'],'Swêboz':['#6b1a22','#cbbfb0'],'Lusotannan':['#b98549','#5e2a12'],'Carthage':['#e2e0dc','#23301f'],'Rome':['#a5170f','#e0b820'],'':['#a39778','#3b2c14']};
+const BANNERS = {'Makedonia':['#1c1a1f','#d9d4c5'],'Epeiros':['#50935a','#142118'],'Koinon Hellenon':['#d39a3a','#251d12'],'Arche Seleukeia':['#a9abad','#26282a'],'Ptolemaioi':['#dcc48c','#1f1d24'],'Arverni':['#7f8048','#3a1822'],'Pritanoi':['#3d5488','#b4cbe0'],'Getai':['#8a5f38','#17120d'],'Pontos':['#4b2f7a','#9fd0b0'],'Hayasdan':['#2c5a35','#9db8e0'],'Swêboz':['#6b1a22','#cbbfb0'],'Lusotannan':['#b98549','#5e2a12'],'Carthage':['#e2e0dc','#23301f'],'Rome':['#a5170f','#e0b820'],'Pergamon':['#262b8a','#e0d3a0'],'Bosporos':['#8c2b22','#e3d2a8'],'Boii':['#876e3c','#1d1a12'],'Belgai':['#e6c93a','#2a2412'],'Lugia':['#32364e','#c9c4b4'],'Arevaci':['#975a2d','#f0dcb4'],'Numidia':['#3d3a75','#e2d8c0'],'':['#a39778','#3b2c14']};
 const SLOTS = {weapon:'Weapon',shield:'Shield',symbol:'Symbol',helmet:'Helmet',shoulders:'Shoulders',neck:'Neck',chest:'Chest',pteryges:'Pteryges',belt:'Belt',scabbard:'Scabbard',quiver:'Quiver'};
 const TYPES = {swordsman:'Swordsman',spearman:'Spearman',axeman:'Axeman',javelinman:'Javelinman',pikeman:'Pikeman',archer:'Archer',two_hander:'Two-hander'};
 const MOTIONS = {Mixed:/^(idle|taunt|celebrate)/,Stand:/^stand$/,Ready:/^ready$/,Walk:/^walk$/,Run:/^run$/,Attack:/^(attack|fire|throw|shoot)/,Charge:/^charge$/,Hit:/^(knockback|react)/,Die:/^die/};
@@ -182,7 +186,7 @@ function clean(list) {                                                          
   if (lost) say(lost + ' objects no longer exist');
   return out;
 }
-function keep() { try { localStorage.setItem(KEY, JSON.stringify({units, colours, emblem, moved: moved()})); } catch (e) { say('This browser does not keep units: use Save file'); } }
+function keep() { try { localStorage.setItem(KEY, JSON.stringify({units, colours, emblem, moved: moved(), cut: cuts()})); } catch (e) { say('This browser does not keep units: use Save file'); } }
 function say(t) { $('note').textContent = t; $('note').classList.add('show'); clearTimeout(say.t); say.t = setTimeout(() => $('note').classList.remove('show'), 2600); }
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); return (h ^ h >>> 16) >>> 0; }
 const symbolsOf = u => { const on = u.items.symbol.filter(n => !n || objects.get(n).homes.length); return on.length || !u.faction ? on : D.symbols.filter(o => o.homes.includes(u.faction)).map(o => o.name); };
@@ -385,7 +389,7 @@ function tile(o) {
 const sizeOf = o => o.high < .76 ? 'Small' : o.high < 1.05 ? 'Medium' : 'Big';                                   // the shields' heights gather around 0.5-0.7, 0.8-1.0 and 1.1-1.3 m
 function drawTiles() {
   const u = unit(), own = FACTIONS[u.faction], want = culture === 'own' ? own : culture === 'all' ? null : culture, find = $('find').value.trim().toLowerCase(), ticked = u.items[slot], typed = slot === 'weapon', signs = slot === 'symbol', shields = slot === 'shield';
-  $('cult').replaceChildren(new Option(own ? 'Its culture' : 'No faction yet', 'own'), new Option('All cultures', 'all'), ...CULTURES.map(c => new Option(c[0].toUpperCase() + c.slice(1), c))); $('cult').value = culture;
+  $('cult').replaceChildren(new Option(own ? 'Its culture' : 'No faction yet', 'own'), new Option('All cultures', 'all'), ...CULTURES.filter(c => signs || D.objects.some(o => o.cultures.includes(c))).map(c => new Option(c[0].toUpperCase() + c.slice(1), c))); $('cult').value = culture;
   $('swap').hidden = !signs; $('find').placeholder = signs ? 'Find a symbol' : 'Find an EB unit'; $('swap').classList.toggle('on', !!u.swap);
   const fits = o => signs && !o.homes.length ? false : !want || (signs ? o.homes.some(h => h === want || cultureOf(h) === want) : o.cultures.includes(want));
   const list = (signs ? D.symbols : D.objects).filter(o => o.slot === slot && (ticked.includes(o.name) || (!find || (o.name + ' ' + o.units).toLowerCase().includes(find)) && fits(o)));
@@ -405,25 +409,27 @@ function showUnit() { $('name').value = unit().name; $('faction').value = unit()
 
 // ---------------- SECTION: SYMBOLS -- which symbols stay under which faction and culture: drag to move, x to delete
 const HOMES = [...Object.keys(FACTIONS), ...Object.keys(OTHERS), ...CULTURES], cultureOf = h => FACTIONS[h] || OTHERS[h] || h, big = h => h[0].toUpperCase() + h.slice(1);
-const undo = [];
+const undo = []; let shown = 'units';
 const moved = () => Object.fromEntries([...D.symbols.filter(o => o.homes !== o.first && o.homes.join() !== o.first.join()).map(o => [o.label, o.homes]),
   ...D.motifs.filter(m => m.from ? m.placed : m.homes.join() !== m.first.join()).map(m => [m.key, m.homes])]);
+const cuts = () => Object.fromEntries([...D.symbols, ...D.motifs].filter(o => o.cut?.length).map(o => [o.key || o.label, o.cut]));      // where he unticked a near twin in the Cut view
+function setCuts(list) { for (const o of [...D.symbols, ...D.motifs]) { const h = (list || {})[o.key || o.label]; o.cut = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : []; } }
 function place(list) {
   const now = Object.fromEntries(Object.entries(list || {}).map(([l, h]) => [l.startsWith('motif: ') ? l : (D.renamed['symbol: ' + l] || 'symbol: ' + l).slice(8), h]));
   for (const o of D.symbols) { const h = now[o.label]; o.homes = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : o.first; }
   for (const m of D.motifs) { const h = now[m.key]; if (m.from) m.placed = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : null; else m.homes = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : m.first; }
   follow();
 }
-function move(o, from, to) {                                                      // from or to '' = the deleted ones
-  if (from === to) return;
-  undo.push([o, o.homes, o.placed]);
-  o.homes = [...new Set(from ? o.homes.flatMap(h => h !== from ? [h] : to ? [to] : []) : [to])]; if (o.from) o.placed = o.homes;
+function move(o, from, to, copy) {                                                // from or to '' = the deleted ones; copy: it stays where it was too
+  if (from === to || copy && (!to || o.homes.includes(to))) return;
+  undo.push([o, o.homes, o.placed, o.cut]);
+  o.homes = [...new Set(copy ? [...o.homes, to] : from ? o.homes.flatMap(h => h !== from ? [h] : to ? [to] : []) : [to])]; if (o.from) o.placed = o.homes;
   follow(); keep(); drawLibrary(); dress();
 }
-function show(mode) {                                                             // 'units', 'symbols' or 'shields'
-  document.body.classList.toggle('library', mode !== 'units'); document.body.classList.toggle('shields', mode === 'shields');
-  for (const [id, m] of [['toUnits', 'units'], ['toSymbols', 'symbols'], ['toShields', 'shields']]) $(id).classList.toggle('on', mode === m);
-  if (mode === 'symbols') drawLibrary(); else if (mode === 'shields') drawShields(); else { resize(); drawTiles(); }
+function show(mode) {                                                             // 'units', 'symbols', 'shields' or 'cut'
+  document.body.classList.toggle('library', mode !== 'units'); document.body.classList.toggle('shields', mode === 'shields'); hideTip(); if (shown !== mode) $('board').scrollTop = $('homes').scrollTop = 0; shown = mode;
+  for (const [id, m] of [['toUnits', 'units'], ['toSymbols', 'symbols'], ['toShields', 'shields'], ['toCut', 'cut']]) $(id).classList.toggle('on', mode === m);
+  if (mode === 'symbols') drawLibrary(); else if (mode === 'cut') drawCut(); else if (mode === 'shields') drawShields(); else { resize(); drawTiles(); }
 }
 function drawLibrary() {
   const y = $('board').scrollTop, z = $('homes').scrollTop, list = [], board = [];
@@ -432,19 +438,21 @@ function drawLibrary() {
     for (const h of homes) {
       const L = D.symbols.filter(o => h ? o.homes.includes(h) : !o.homes.length), name = h ? big(h) : 'Deleted', c = colours[h] || BANNERS[h] || BANNERS[''], part = el('section', 'home'), row = button(name, false, () => part.scrollIntoView()), head = el('h2', '', name), all = el('div', 'signs');
       for (const e of [part, row]) { e.dataset.home = h; e.style.setProperty('--field', c[0]); e.style.setProperty('--mark2', c[1]); }
-      row.prepend(el('i')); row.append(el('span', '', L.length)); head.append(el('small', '', h ? L.length : L.length + ', drag one onto a faction or culture to bring it back')); all.append(...L.map(o => sign(o, h))); part.append(head, ...newRows(h), all); list.push(row); board.push(part);
+      row.prepend(el('i')); row.append(el('span', '', L.length)); head.append(el('small', '', h ? L.length : L.length + ', drag one onto a faction or culture to bring it back')); all.append(...L.map(o => sign(o, h))); part.append(head, ...newRows(h), el('h4', '', 'Whole shields'), all); list.push(row); board.push(part);
     }
   };
   group('Factions', Object.keys(FACTIONS)); group('Other EB factions', Object.keys(OTHERS)); group('Cultures', CULTURES); group('Not used', ['']);
   $('homes').replaceChildren(...list); $('board').replaceChildren(...board); $('homes').scrollTop = z; $('board').scrollTop = y; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
 }
-const ROWS = [['theme', 'New: main symbols'], ['border', 'New: borders (green: from its own symbols)'], ['decoration', 'New: secondary symbols'], ['whole', 'New: whole patterns and field divisions']];
-function newRows(h) {                                                             // the researched symbols, borders and decorations of a faction or culture, above its symbols, marked red
-  return ROWS.flatMap(([row, title]) => { const L = D.motifs.filter(m => (h ? m.homes.includes(h) : !m.homes.length) && m.row === row); if (!L.length) return []; const g = el('div', 'signs'); g.append(...L.map(m => sign(m, h, true))); return [el('h4', 'new', title), g]; });
+const ROWS = [['border', 'Borders'], ['theme', 'Main symbols'], ['decoration', 'Secondary symbols'], ['whole', 'Full patterns and field divisions']];
+function newRows(h) {                                                             // the pieces of a faction or culture above its whole shields: green = cut from a shield of the mods, red = researched
+  return ROWS.flatMap(([row, title]) => { const L = D.motifs.filter(m => (h ? m.homes.includes(h) : !m.homes.length) && m.row === row); if (!L.length) return []; const g = el('div', 'signs'); g.append(...L.map(m => sign(m, h, true))); return [el('h4', '', title), g]; });
 }
+const inkOf = o => { const s = Math.max(HIGH, o.w); return `<svg viewBox="${(o.w - s) / 2} ${(HIGH - s) / 2} ${s} ${s}"><path fill-rule="evenodd" d="${o.d}"/></svg>`; };
+const inks = new IntersectionObserver(seen => { for (const e of seen) if (e.isIntersecting) { inks.unobserve(e.target); e.target.firstChild.outerHTML = inkOf(e.target.o); } }, {rootMargin: '600px'});      // a tile is drawn when it comes near the screen
 function sign(o, home, fresh) {
-  const b = el('div', fresh ? 'sign new' + (o.from && o.role === 'border' ? ' own' : '') : 'sign'), s = Math.max(HIGH, o.w); b.o = o; b.title = (o.units || [o.note]).join('\n');
-  b.innerHTML = `<svg viewBox="${(o.w - s) / 2} ${(HIGH - s) / 2} ${s} ${s}"><path fill-rule="evenodd" d="${o.d}"/></svg>`; b.append(big(o.label));
+  const b = el('div', fresh ? 'sign new' + (o.from ? ' own' : '') : 'sign'); b.o = o;
+  b.innerHTML = '<svg></svg>'; inks.observe(b); b.append(big(o.label));
   if (home) { const x = button('', false, () => move(o, home, '')); x.title = 'Delete'; x.setAttribute('aria-label', 'Delete ' + o.label); b.append(x); }
   if (FACTIONS[home] || OTHERS[home]) {                                           // the star marks the faction's own symbol; one per faction
     const on = emblem[home] === o.label, star = button('', on, () => { if (on) delete emblem[home]; else emblem[home] = o.label; keep(); drawLibrary(); });
@@ -452,9 +460,9 @@ function sign(o, home, fresh) {
   }
   return b;
 }
-// A mouse picks a symbol up as soon as it moves; a finger holds it a moment first, because a quick swipe scrolls.
+// The right mouse button drags a copy: the symbol also stays where it was. A mouse picks a symbol up as soon as it moves; a finger holds it a moment first, because a quick swipe scrolls.
 let drag = null;
-function lift() { const g = drag.tile.cloneNode(true); g.id = 'ghost'; for (const v of ['--field', '--mark2']) g.style.setProperty(v, getComputedStyle(drag.tile).getPropertyValue(v)); document.body.append(g); drag.ghost = g; drag.tile.classList.add('gone'); document.body.style.cursor = 'grabbing'; glide(); }
+function lift() { const g = drag.tile.cloneNode(true); g.id = 'ghost'; for (const v of ['--field', '--mark2']) g.style.setProperty(v, getComputedStyle(drag.tile).getPropertyValue(v)); g.classList.toggle('copy', drag.copy); document.body.append(g); drag.ghost = g; drag.tile.classList.toggle('gone', !drag.copy); document.body.style.cursor = 'grabbing'; glide(); }
 function aim() {
   if (!drag?.ghost) return; Object.assign(drag.ghost.style, {left: drag.x + 'px', top: drag.y + 'px'});
   const to = document.elementFromPoint(drag.x, drag.y)?.closest('[data-home]') || null; if (to !== drag.to) { drag.to?.classList.remove('over'); to?.classList.add('over'); drag.to = to; }
@@ -465,12 +473,12 @@ function glide() {                                                              
   aim(); requestAnimationFrame(glide);
 }
 function drop(done) {
-  if (!drag) return; const {tile, ghost, to, from} = drag; clearTimeout(drag.hold); drag = null; ghost?.remove(); tile.classList.remove('gone'); to?.classList.remove('over'); document.body.style.cursor = '';
-  if (done && ghost && to) move(tile.o, from, to.dataset.home);
+  if (!drag) return; const {tile, ghost, to, from, copy} = drag; clearTimeout(drag.hold); drag = null; ghost?.remove(); tile.classList.remove('gone'); to?.classList.remove('over'); document.body.style.cursor = '';
+  if (done && ghost && to) move(tile.o, from, to.dataset.home, copy);
 }
 $('board').onpointerdown = e => {
-  const tile = e.target.closest('.sign'); if (!tile || e.button || drag || e.target.closest('button')) return;
-  drag = {tile, id: e.pointerId, from: tile.closest('[data-home]').dataset.home, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mouse: e.pointerType === 'mouse'};
+  const tile = e.target.closest('.sign'); if (!tile || shown !== 'symbols' || e.button && e.button !== 2 || drag || e.target.closest('button')) return; hideTip();
+  drag = {tile, id: e.pointerId, from: tile.closest('[data-home]').dataset.home, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mouse: e.pointerType === 'mouse', copy: e.button === 2};
   if (!drag.mouse) drag.hold = setTimeout(lift, 250); else e.preventDefault();
 };
 addEventListener('pointermove', e => {
@@ -478,13 +486,67 @@ addEventListener('pointermove', e => {
   if (!drag.ghost && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > 6) { if (drag.mouse) lift(); else return drop(false); }
   aim();
 });
-addEventListener('pointerup', e => { if (e.pointerId === drag?.id) { aim(); drop(true); } });
+let rightUp = false;                                                               // the right button's menu comes after its release
+addEventListener('pointerup', e => { if (e.pointerId === drag?.id) { rightUp = drag.copy; setTimeout(() => { rightUp = false; }, 80); aim(); drop(true); } });
 addEventListener('pointercancel', e => { if (e.pointerId === drag?.id) drop(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') drop(false); });
 $('board').addEventListener('touchmove', e => { if (drag?.ghost) e.preventDefault(); }, {passive: false});
-$('board').oncontextmenu = e => { if (drag) e.preventDefault(); };
-$('toUnits').onclick = () => show('units'); $('toSymbols').onclick = () => show('symbols'); $('toShields').onclick = () => show('shields');
-$('undo').onclick = () => { const [o, homes, placed] = undo.pop() || []; if (!o) return; o.homes = homes; o.placed = placed; follow(); keep(); drawLibrary(); dress(); };
+addEventListener('contextmenu', e => { if (drag || rightUp || e.target.closest?.('.sign')) e.preventDefault(); });
+$('toUnits').onclick = () => show('units'); $('toSymbols').onclick = () => show('symbols'); $('toShields').onclick = () => show('shields'); $('toCut').onclick = () => show('cut');
+$('undo').onclick = () => { const [o, homes, placed, cut] = undo.pop() || []; if (!o) return; o.homes = homes; o.placed = placed; o.cut = cut; follow(); keep(); if (shown === 'cut') drawCut(); else drawLibrary(); dress(); };
+
+// ---------------- SECTION: CUT -- near twins side by side in each faction and culture: a tick keeps one there, no tick takes it out
+// 1. alike (unit_maker/alike.py): the pairs of pieces, and of whole shields, whose pictures are almost the same, turned or mirrored.
+// 2. A group: a piece with all its twins of the same row in one home, those he has unticked there included; the piece with the most twins first.
+// 3. Unticking takes the piece out of that home only (a whole shield takes its pieces with it); ticking brings it back.
+const twins = new Map(), byKey = new Map([...D.symbols.map(o => ['symbol: ' + o.label, o]), ...D.motifs.map(o => [o.key, o])]), keyOf = o => o.key || 'symbol: ' + o.label;
+for (const [a, b] of D.alike) { const p = byKey.get(D.alikeKeys[a]), q = byKey.get(D.alikeKeys[b]); if (p && q) { if (!twins.has(p)) twins.set(p, []); if (!twins.has(q)) twins.set(q, []); twins.get(p).push(q); twins.get(q).push(p); } }
+const here = (o, h) => o.homes.includes(h) || !!o.cut?.includes(h);
+function groupsOf(h, list) {
+  const left = new Set(list.filter(o => here(o, h) && twins.has(o))), out = [], near = o => twins.get(o).filter(x => left.has(x));
+  while (left.size) { const o = [...left].reduce((a, b) => near(b).length > near(a).length ? b : a), G = [o, ...near(o)]; if (G.length < 2) break; G.forEach(x => left.delete(x)); out.push(G); }
+  return out;
+}
+const CUTS = [...ROWS.map(([row, title]) => [title, D.motifs.filter(m => m.row === row)]), ['Whole shields', D.symbols]];
+function tick(o, h, b) {
+  undo.push([o, o.homes, o.placed, o.cut]); const on = !o.homes.includes(h);
+  o.homes = on ? [...o.homes, h] : o.homes.filter(x => x !== h); o.cut = on ? (o.cut || []).filter(x => x !== h) : [...(o.cut || []), h]; if (o.from) o.placed = o.homes;
+  follow(); keep(); dress(); $('undo').disabled = false; $('undo').style.opacity = 1;
+  for (const t of b.closest('.home').querySelectorAll('.sign')) t.classList.toggle('on', t.o.homes.includes(h));
+}
+function drawCut() {
+  const y = $('board').scrollTop, z = $('homes').scrollTop, list = [], board = [el('p', 'about', 'Almost the same symbols beside each other. Tap one to take its tick away: it leaves this faction or culture only. Tap again to bring it back. A whole shield takes the pieces cut from it along.')];
+  for (const [title, homes] of [['Factions', Object.keys(FACTIONS)], ['Other EB factions', Object.keys(OTHERS)], ['Cultures', CULTURES]]) {
+    list.push(el('h3', '', title));
+    for (const h of homes) {
+      const part = el('section', 'home'), c = colours[h] || BANNERS[h] || BANNERS[''], row = button(big(h), false, () => part.scrollIntoView()); let n = 0; part.append(el('h2', '', big(h)));
+      for (const e of [part, row]) { e.style.setProperty('--field', c[0]); e.style.setProperty('--mark2', c[1]); }
+      for (const [name, L] of CUTS) {
+        const G = groupsOf(h, L); if (!G.length) continue; n += G.length; const all = el('div', 'twins'); part.append(el('h4', '', name), all);
+        for (const g of G) { const box = el('div', 'twin'); for (const o of g) { const b = sign(o, '', !!o.row); b.classList.toggle('on', o.homes.includes(h)); b.onclick = () => tick(o, h, b); box.append(b); } all.append(box); }
+      }
+      if (!n) part.append(el('p', 'nothing', 'No near twins.')); row.prepend(el('i')); row.append(el('span', '', n)); list.push(row); board.push(part);
+    }
+  }
+  $('homes').replaceChildren(...list); $('board').replaceChildren(...board); $('homes').scrollTop = z; $('board').scrollTop = y; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
+}
+
+// ---------------- SECTION: TIP -- the mouse over a whole shield shows what was cut from it, over a cut piece its whole shield
+const PART = {border: 'Border', theme: 'Main symbol', decoration: 'Secondary symbol', whole: 'Full pattern'};
+let tipOn = null;
+function hideTip() { tipOn = null; $('tip').classList.remove('show'); }
+function showTip(tile) {
+  const o = tile.o, tip = $('tip'), css = getComputedStyle(tile), cell = (x, text) => { const c = el('figure'); c.innerHTML = inkOf(x); c.append(el('figcaption', '', text)); return c; }; tipOn = tile;
+  for (const v of ['--field', '--mark2']) tip.style.setProperty(v, css.getPropertyValue(v));
+  const parts = o.row ? [] : D.motifs.filter(m => m.from === o), box = el('div', 'parts');
+  if (o.from) box.append(cell(o.from, big(o.from.label))); else box.append(...parts.map(m => cell(m, m.role === 'division' ? 'Field division' : PART[m.row])));
+  const units = (o.from || o).units; box.classList.toggle('one', !!o.from);
+  tip.replaceChildren(el('b', '', o.from ? 'Cut from this shield' : o.row ? big(o.label) : parts.length ? 'Cut from it' : 'Nothing was cut from it'), box, ...(o.row && !o.from ? [el('p', '', o.note)] : units?.length ? [el('p', '', units.slice(0, 6).join(', ') + (units.length > 6 ? ' …' : ''))] : []));
+  const r = tile.getBoundingClientRect(), w = tip.offsetWidth, t = tip.offsetHeight, right = r.right + 10 + w < innerWidth;
+  tip.style.left = Math.max(8, right ? r.right + 10 : r.left - 10 - w) + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - t - 8, r.top)) + 'px'; tip.classList.add('show');
+}
+$('board').addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || drag) return; const t = e.target.closest('.sign'); if (t === tipOn) return; if (t) showTip(t); else hideTip(); });
+$('board').addEventListener('pointerleave', hideTip); $('board').addEventListener('scroll', hideTip);
 
 // ---------------- SECTION: SHIELDS -- example shields per faction and culture, composed after the layouts of its symbols
 // 1. Pieces: every researched or cut piece has a role (main, secondary symbol, whole, border, division) and keeps its own proportions (only
@@ -552,7 +614,8 @@ function shapeOf(s) {                                                           
 const shieldShapes = D.shields.map(shapeOf);
 function distinctShields(home) {                                                    // one shield per look: round, oval or long, with or without a boss
   const seen = new Set();
-  return shieldShapes.filter(s => s.homes.includes(home)).sort((a, b) => b.W - a.W).filter(s => { const k = Math.round(s.wide * 5) + (s.boss ? 'b' : ''); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
+  const of = [home, cultureOf(home), KIN[home]].find(h => shieldShapes.some(s => s.homes.includes(h)));       // a home without shields of its own carries its culture's
+  return shieldShapes.filter(s => s.homes.includes(of)).sort((a, b) => b.W - a.W).filter(s => { const k = Math.round(s.wide * 5) + (s.boss ? 'b' : ''); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
 }
 const inset = (sh, d) => sh.edge.map((p, i) => [p[0] + sh.inward[i][0] * d, p[1] + sh.inward[i][1] * d]);      // the edge moved d inward
 function stretch(sh, x, y, f) {                                                     // a point of the circle (radius 1) on the shield: its angle to the edge, f of the way out
@@ -886,13 +949,13 @@ $('final').onclick = () => {                                                    
   const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({homes: Object.fromEntries(HOMES.map(h => [h, home(h)])), deleted: {symbols: D.symbols.filter(o => !o.homes.length).map(o => o.label), researched: D.motifs.filter(m => !m.homes.length).map(m => m.key)}}, null, 1)], {type: 'application/json'}));
   a.download = 'symbols_final.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-$('save').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({units, colours, emblem, moved: moved()}, null, 1)], {type: 'application/json'})); a.download = 'units.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Saved units.json'); };
+$('save').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({units, colours, emblem, moved: moved(), cut: cuts()}, null, 1)], {type: 'application/json'})); a.download = 'units.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Saved units.json'); };
 $('open').onclick = () => $('file').click();
-$('file').onchange = async e => { try { const f = JSON.parse(await e.target.files[0].text()), L = clean(f.units || f); if (!L.length) throw 0; units = L; colours = {...colours, ...cleanColours(f.colours)}; emblem = {...emblem, ...cleanEmblem(f.emblem)}; if (f.moved) place(f.moved); sel = 0; undo.length = 0; keep(); showUnit(); if (document.body.classList.contains('library')) drawLibrary(); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
+$('file').onchange = async e => { try { const f = JSON.parse(await e.target.files[0].text()), L = clean(f.units || f); if (!L.length) throw 0; units = L; colours = {...colours, ...cleanColours(f.colours)}; emblem = {...emblem, ...cleanEmblem(f.emblem)}; if (f.moved) { setCuts(f.cut); place(f.moved); } sel = 0; undo.length = 0; keep(); showUnit(); if (document.body.classList.contains('library')) drawLibrary(); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
 
 (async () => {
   turns = await unpack(D.turns, Int16Array); moves = await unpack(D.moves, Float32Array);
-  try { const f = JSON.parse(localStorage.getItem(KEY)) || []; units = clean(f.units || f); colours = cleanColours(f.colours); emblem = cleanEmblem(f.emblem); place(f.moved); } catch (e) { units = []; }
+  try { const f = JSON.parse(localStorage.getItem(KEY)) || []; units = clean(f.units || f); colours = cleanColours(f.colours); emblem = cleanEmblem(f.emblem); setCuts(f.cut); place(f.moved); } catch (e) { units = []; }
   if (!units.length) units.push(blank());
   show('units'); showUnit(); requestAnimationFrame(frame);
 })();

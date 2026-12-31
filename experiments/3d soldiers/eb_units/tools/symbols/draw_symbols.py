@@ -2,6 +2,7 @@
 """Writes the hand-drawn symbols (drawings.py) as SVG files, two overview pictures and symbols.json for the unit maker, the researched symbols, borders and decorations and the pieces cut from the full shields (motifs.py) as motifs.json, and the layouts of the full shields (shield_parts.py) as layouts.json for the shield maker.
 
 Usage: draw_symbols.py <output folder>     (needs shapely, numpy, pillow, pycairo)
+The shields of Europa Barbarorum 2 (eb2.py) go the same way, after the drawn ones.
 Every symbol sits in a box 2000 high. "whole" covers a shield (its box is the shield's face, its middle the shield's middle, u = half its
 height in drawing units: the shield's circle has radius 50), "sign" is a single sign for the middle (its box is its own).
 A piece's role says where the shield maker puts it (main, border, decoration, whole, division); stroke = its thinnest lines
@@ -12,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 import cairo, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from units import CULTURES, FACTION
-import drawings, motifs, shield_parts
+import drawings, eb2, motifs, shield_parts
 OUT, HIGH, ORDER = sys.argv[1], 2000, [*FACTION, *CULTURES]
 
 def outlines(shape, kind, length=None):
@@ -55,6 +56,8 @@ for line in open(os.path.join(HERE, 'symbols.txt'), encoding='utf-8'):
     name, homes, kind, *units = (x.strip() for x in line.split('|')); homes = homes.split(', '); assert all(h in ORDER for h in homes), line
     rings, w, _ = outlines(drawings.d[name], kind); made.append(dict(name=name, homes=homes, units=units[0].split(', ') if units else [], kind=kind, w=w, rings=rings))
 missing = set(drawings.d) ^ {t['name'] for t in made}; assert not missing, missing
+for s in eb2.SHIELDS:
+    rings, w, _ = outlines(s['shape'], 'whole'); made.append(dict(name=s['name'], homes=s['homes'], units=s['units'], kind='whole', w=w, rings=rings, eb2=True))
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 for t in made:
     for h in t['homes']:

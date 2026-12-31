@@ -7,13 +7,14 @@ researched and cut pieces (motifs.json), the layouts of the symbols (layouts.jso
    bowl of a round shield, not a boss.
 3. Homes: the cultures of the shield and the factions of its units (unit_factions.json).
 
-Usage: add_shields.py     (needs shapely, numpy)
+Usage: add_shields.py     (needs shapely, numpy, opencv)
 """
 import json, math, os
 import numpy as np
 from shapely import affinity, orient_polygons
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
+import alike
 HERE = os.path.dirname(os.path.abspath(__file__)); SYM = os.path.join(HERE, '..', 'source', 'symbols')
 H = 100
 
@@ -54,5 +55,6 @@ data['motifs'] = json.load(open(os.path.join(SYM, 'motifs.json'), encoding='utf-
 data['layouts'] = json.load(open(os.path.join(SYM, 'layouts.json'), encoding='utf-8'))
 data['symbols'] = json.load(open(os.path.join(SYM, 'symbols.json'), encoding='utf-8'))          # the symbols as drawn now, and their names before
 data['renamed'] = json.load(open(os.path.join(HERE, 'renamed.json'), encoding='utf-8'))
+data['alikeKeys'], data['alike'] = alike.pairs(data['motifs'], data['symbols'])                    # near twins, for the Cut view
 json.dump(data, open(os.path.join(HERE, 'unit_data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-print(len(data['shields']), 'shields', len(data['motifs']), 'pieces', len(data['layouts']), 'layouts')
+print(len(data['shields']), 'shields', len(data['motifs']), 'pieces', len(data['layouts']), 'layouts', len(data['alike']), 'pairs of near twins')
