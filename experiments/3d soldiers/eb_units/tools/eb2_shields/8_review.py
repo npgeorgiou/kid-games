@@ -1,4 +1,4 @@
-"""The shields kept after looking at every one (review.txt), cleaned, with their homes and tags -> tools/symbols/eb2_shields.json. Run tags.py first."""
+"""The reviewed EB2 shields, traced, with homes and tags -> traced.json, which 9_draw.py draws anew."""
 import re
 from tags import *
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -49,7 +49,7 @@ def one(i):
     else:rim=None
     if code[:1]=='c':inside=n if not ringed else inside
     if code=='-':inside=Polygon()
-    draw=affinity.scale(inside,w,50,origin=(0,0))
+    draw=affinity.scale(inside,w,50,origin=(0,0));inner=draw
     if ringed:draw=draw.union(ring_of(ringed[2],ringed[1]/50,w));t.append(f'border {ringed[0]:.3f} = @{ringed[1]:.1f} {ringed[2]}')
     elif rim is not None:draw=draw.union(rim);t.append('drop r .9 3')
     how={'m':'main','w':'whole','e':'main each','d':'decoration','r':'main each','C':'main','M':'main','-':''}.get(code[:1])
@@ -64,7 +64,8 @@ def one(i):
     for h,x in s['homes'].items():h=HOME.get(h,h);homes.append(h);un+=[re.sub(r'\s*\(.*','',y).strip() for y in x]
     if any(h not in ORDER for h in homes):raise ValueError(homes)
     k=100;rings_=[[[round(a*k),round(b_*k)] for a,b_ in r.simplify(.07).coords[:-1]] for p in shield_parts.polys(draw) for r in (p.exterior,*p.interiors)]
-    return dict(id=i,homes=sorted(set(homes),key=ORDER.index),units=list(dict.fromkeys(un)),tags='; '.join(t) or 'whole',rings=[r for r in rings_ if len(r)>2],w=round(2*w,1))
+    line=lambda G:[[[round(a,2),round(b_,2)] for a,b_ in r.coords[:-1]] for p in shield_parts.polys(G) for r in (p.exterior,*p.interiors)]
+    return dict(inner=line(inner),ringed=ringed,rim=rim is not None,long=long,id=i,homes=sorted(set(homes),key=ORDER.index),units=list(dict.fromkeys(un)),tags='; '.join(t) or 'whole',rings=[r for r in rings_ if len(r)>2],w=round(2*w,1))
 def tidy_disc(P):
     """The figure in the middle without the arcs and crumbs the shading left round it."""
     P=[p for p in P if p.area>.0012]
@@ -101,4 +102,4 @@ if __name__=='__main__':
     for x in X:
         u=x['units'][0];cnt[u]+=1;x['name']=f'{u} {cnt[u]}'
     print(len(X),sum(len(json.dumps(x['rings'])) for x in X)//len(X),collections.Counter(h for x in X for h in x['homes']))
-    json.dump([{k:x[k] for k in ('name','homes','units','tags','rings')} for x in X],open(os.path.join(HERE,'..','symbols','eb2_shields.json'),'w'),ensure_ascii=False,separators=(',',':'))
+    json.dump(X,open(os.path.join(HERE,'traced.json'),'w'),ensure_ascii=False,separators=(',',':'))      # for 9_draw.py

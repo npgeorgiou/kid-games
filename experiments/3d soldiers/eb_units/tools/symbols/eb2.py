@@ -1,4 +1,4 @@
-"""The shields of Europa Barbarorum 2 as symbols (eb2_shields.json, written by tools/eb2_shields/8_review.py): traced from the mod's own 2048-pixel paint, one colour, the shield
+"""The shields of Europa Barbarorum 2 as symbols (eb2_shields.json, written by tools/eb2_shields/9_draw.py): drawn by hand over the mod's own 2048-pixel paint, one colour, the shield
 100 high with its middle at 0,0 (outlines in hundredths); each with its factions and cultures, its units and its tags (the words of shield_tags.txt)."""
 import json, os
 import numpy as np
