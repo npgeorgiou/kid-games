@@ -39,8 +39,9 @@ def olive(u, h):
         t = math.radians(a); p, q = x + .13 * h * math.cos(t), h / 2 + .13 * h * math.sin(t); g = g + G(LineString([(x, h / 2), (p, q)]).buffer(.025 * h)) + leaf(p, q, a, l, .66 * l)
     return g
 def sprigs(u, h):
-    """Bunches of three leaves, one in the next."""
-    return leaf(0, h / 2, 0, .95 * u, .24 * h) + leaf(0, h / 2, 38, .56 * h, .2 * h) + leaf(0, h / 2, -38, .56 * h, .2 * h)
+    """Bunches of three leaves, pointed at both ends and widest in the middle, each bunch out of the tip of the one before."""
+    f = lambda a, l, w: at(S(f'0,0* {.5 * l},{-w / 2} {l},0* {.5 * l},{w / 2}'), .02 * u, h / 2, 1, a)
+    return f(0, .98 * u, .22 * h) + f(46, .66 * h, .22 * h) + f(-46, .66 * h, .22 * h)
 def keyrow(u, h): return at(key(3, h, u, h / 7), -u)
 def chequers(n): return lambda u, h: chequer(0, 0, u, h, 2, n)
 def lozenge(x, y, a, b): return poly(f'{x - a},{y} {x},{y - b} {x + a},{y} {x},{y + b}')
@@ -74,7 +75,7 @@ KINDS = {
     'links': (.8, links),
     'laurel': (.62, leafpair),
     'olive': (.72, olive),
-    'sprigs': (.8, sprigs),
+    'sprigs': (.62, sprigs),
     'lines': (.5, lambda u, h: poly(f'{.1 * u},{h} {.42 * u},{h} {.9 * u},0 {.58 * u},0')),
     'ivy': (1.55, ivy),
     'chequer4': (.5, chequers(4)),
@@ -106,6 +107,17 @@ def rows(text):
         h, _, a = v.partition(':'); name = k.lstrip('^!'); out.append((name, k[:len(k) - len(name)], float(h), float(a) if a else KINDS[name][0] if name != '.' else 0))
     return out
 
+WORDS = {'key': 'meander', 'teeth': 'triangles', 'cutteeth': 'light triangles on a band', 'scallops': 'half discs', 'holes': 'band with holes', 'dentils': 'blocks', 'bars': 'short bars', 'box': 'squares', 'wave': 'running wave',
+         'surf': 'curling wave', 'eyes': 'rope with dots', 'twist': 'rope', 'links': 'chain', 'laurel': 'laurel leaves', 'olive': 'olive leaves', 'ivy': 'ivy leaves', 'sprigs': 'leaf bunches', 'chequer4': 'chequer', 'lozenges3': 'lozenges',
+         'lozblock': 'lozenges in a band', 'cloth': 'woven lozenges', 'arcs': 'open arcs', 'feather': 'feather', 'waves': 'wavy line', 'lines': 'slanted strokes', 'diamonds': 'lozenges'}
+def describe(text):
+    """A border in a few fixed words, outer row first: "meander + 2 lines"."""
+    Q = [q for q in rows(text) if q[0] != '.']; n = sum(q[0] == 'line' for q in Q); out = []
+    for name, turned, *_ in Q:
+        w = WORDS.get(name, name.replace('u_', '').replace('_', ' ')); w = f'light {w} on a band' if '!' in turned else w
+        if name != 'line' and w not in out: out.append(w)
+    if n: out.append(f'{n} lines' if n > 1 else 'wide line' if len(Q) == 1 and Q[0][2] >= 4 else 'line')
+    return ' + '.join(out)
 PLANTS = ('laurel', 'olive', 'sprigs', 'ivy')
 def strip(text):
     """The unit of a border: dict(g, P, T = its thickness in the drawing's units, plain, repeat, detail, thick)."""
@@ -123,4 +135,4 @@ def strip(text):
         elif 0 < y < T - h: thin.append(h)
         y += h
     out = [p for g in out for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon']
-    return dict(g=affinity.scale(unary_union(out), 1 / T, 1 / T, origin=(0, 0)), P=u / T, T=T, plain=plain, plant=any(n in PLANTS for n, *_ in Q), repeat=True, detail=round(min(thin) / T, 4), thick=round(max([h for n, _, h, _ in Q if n == 'line'], default=0) / T, 4))
+    return dict(g=affinity.scale(unary_union(out), 1 / T, 1 / T, origin=(0, 0)), P=u / T, T=T, plain=plain, plant=any(n in PLANTS for n, *_ in Q), what=describe(text), repeat=True, detail=round(min(thin) / T, 4), thick=round(max([h for n, _, h, _ in Q if n == 'line'], default=0) / T, 4))

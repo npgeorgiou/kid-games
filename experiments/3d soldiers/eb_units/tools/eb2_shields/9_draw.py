@@ -3,7 +3,7 @@ Run tags.py and 8_review.py first (traced.json: the old traces that written mark
 A line: number, marks | how it is taken apart.
 1. The marks (marks.py) draw only the symbols and fields. fit.py lets written marks settle on the mod's paint, a ! in front keeps them where they are written; im(...) takes a figure from the paint
    by its colours (paint.py).
-2. The words after | (lay.py and symbols/shield_tags.txt) lay its borders, wreaths, half circles, lines and bands, and say which of the symbols are main or secondary.
+2. The words after | (lay.py and symbols/shield_tags.txt) lay its borders, wreaths, half circles, lines and bands, and say which of the symbols are main or secondary; symbols that would touch a border get smaller (clear).
 3. In front of the marks: ^90 = the picture lies on its side or stands on its head: turned that much with the clock to stand upright (marks as in the picture, borders as they then lie);
    ~r = a part of the field is dark (r l u d halves, q quarters: fd in marks.py), the symbols on it left open."""
 import json,os,sys
@@ -26,7 +26,17 @@ def drawn(line):
     else:g=marks.geom(eval(t.lstrip('!'),vars(marks)),o)
     if turn:g=affinity.rotate(g,turn,origin=(0,0))
     if field:g=g.symmetric_difference(marks.geom(marks.fd(field),o))
-    g=g.intersection(inner).difference(lay.strips(tags,half));return no,tags,g.union(lines).union(edge),g,half
+    g=g.intersection(inner)
+    if not field and 'F(' not in t and 'fd(' not in t and edge.area:g=clear(g,inner)
+    g=g.difference(lay.strips(tags,half));return no,tags,g.union(lines).union(edge),g,half
+ROOM=1.2
+def clear(g,inner):
+    """The symbols a little smaller, all together, where they would touch the border: there is always room between a border and what it holds."""
+    free=inner.buffer(-ROOM)
+    for k in (1,.98,.96,.94,.92,.9,.88,.86,.84,.82,.8):
+        q=affinity.scale(g,k,k,origin=(0,0))
+        if q.difference(free).area<.15:return q
+    return q
 def rings(g):
     """The outlines in hundredths, crumbs left out."""
     R=[q for p in shield_parts.polys(g.buffer(0)) if p.area>.12 for q in (p.exterior,*[h for h in p.interiors if Polygon(h).area>.05])]

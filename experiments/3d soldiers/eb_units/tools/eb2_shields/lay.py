@@ -2,7 +2,8 @@
 1. expand(tags): short words of drawings.txt written out as the words of symbols/shield_tags.txt; widths and inner edges are worked out from the rows.
      border @47 rows / @38 rows   outer side at 47, at 38 ... (hundredths of the shield's height)
      border @45~12~5 rows         a wreath: two branches from the foot up, open 12 degrees each side of the top and 5 of the foot
-     moons n d r turn = rows      n half circles of radius r round points d from the middle, the first at turn degrees from the top
+     moons n d r turn = rows      n half circles, r = their outer side, round points d from the middle, the first at turn degrees from the top; their ends run on to the edge or its border;
+                                  neighbours stay clear of each other
      rails x y0 y1 = rows         upright lines at x and -x, from y0 to y1, outer row first; and their mirror below when y1 < 0
      line x0 y0 x1 y1 = rows      one line, its upper (left) side first
    (all lengths in hundredths of the shield's height)
@@ -25,7 +26,7 @@ def expand(tags,w):
         elif k in('moons','rails','line'):
             v=[float(x) for x in v];T=borders.strip(rows)['T'];h=T/50;L=[]
             if k=='moons':
-                m,d,r,a0=int(v[0]),v[1],v[2],v[3] if len(v)>3 else 0;L=[('arc',d/w*math.sin(math.radians(a0+360*i/m)),-d/50*math.cos(math.radians(a0+360*i/m)),r/50,h) for i in range(m)]
+                m,d,r,a0=int(v[0]),v[1],v[2],v[3] if len(v)>3 else 0;r=(min(r,d*math.sin(math.pi/m)-.8) if d<=50 else r)-T/2;L=[('arc',d/w*math.sin(math.radians(a0+360*i/m)),-d/50*math.cos(math.radians(a0+360*i/m)),r/50,h) for i in range(m)]
             elif k=='rails':
                 x,a,b=v[0]/w,v[1]/50,v[2]/50
                 for a,b in ((a,b),(-b,-a)) if b<0 else ((a,b),):L+=[('line',x,a,x,b,h*50/w),('line',-x,b,-x,a,h*50/w)]

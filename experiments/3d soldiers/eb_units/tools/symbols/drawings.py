@@ -732,6 +732,136 @@ def uncovered(g):
         if math.hypot(*e.centroid.coords[0]) < 3 and e.area > .88 * w * h and 4 < w < 30 and 4 < h < 30 and len(parts) > 1: return G(unary_union([q for q in parts if not e.contains(q)]).difference(e))
     return g
 for _n in [n for n in d if n not in ('woven bands', 'amphora', 'scorpion', 'scorpion in a ring')]: d[_n] = uncovered(d[_n])
+# ---------------- SECTION: NO BOSSES -- the boss, its plate and the rib of a shield are wood and metal, no part of its pattern
+# name | what is cut out: boss a b = an oval a wide and b high to each side of the middle; plate a b = the same, a rectangle; rib w = the strip w to each side of the
+# middle line (rib w a b: only from a to b above and below the middle); part w = every loose piece that lies wholly within w of the middle line.
+BOSSES = '''
+dark star | boss 4.5 9
+scalloped edge | part 7
+dotted edge | part 5
+six hooked rays | part 7
+axe and stars | part 18
+flowers | part 3
+frame of scrolls | rib 1.6
+hourglass | rib 1.7
+rays and arcs | part 6
+spine and scrolls | boss 13 8; rib 1.3
+spirals | part 4
+sprouts | rib 1.8
+sun faces | plate 14 7; rib 1.3 8 22
+waves | part 4
+chequer and wheels | boss 11 11
+crescents and leaves | part 11
+curled scrolls | boss 9 9
+four boars | part 5; plate 20 5
+heavy scrolls | boss 12 12
+scroll spine | boss 5 10; rib 1.3
+scrolls and dots | part 5
+small scrolls | part 5; plate 24 5
+spirals and chequer | rib 2.6 12
+torcs | part 5
+two triangles | boss 17 17
+waves and stars | rib 2.6
+curls and leaves | rib 1.8
+dogs and wheel | boss 18 18
+garland | boss 13 13
+little spirals | rib 1.3; plate 24 4
+ring | boss 12 12
+thin scrolls | plate 13 8
+three wheels | rib 1.2 34
+curled star | part 3
+diamond | boss 9 9
+diamond and scrolls | boss 6 6
+scrollwork | boss 8 8
+shell | boss 13 13
+tendrils | boss 9 12
+tree of life | boss 6 6
+bright star | part 5
+two birds and a star | boss 10 10
+four blades | boss 11 11
+four serpents | boss 16 16
+four-point star | boss 15 15
+framed scrolls | part 9
+ring wall | boss 15 15
+spoked wheel | boss 10 10
+feathers | part 6
+round maze | boss 13 13
+star and spears | part 5
+framed quarters | part 6
+lightning and lions | part 8
+two moons | boss 18 18
+two rings and moons | boss 10 10
+wings | boss 9 11
+wings and bolts | part 5
+four loops | part 5; rib .9
+knotwork | boss 8 8
+pair of serpents | part 6
+big curls | boss 8 8
+chequer and curls | boss 11 11
+chequer and spirals | plate 17 8; rib 1.2
+chequer quarters | boss 11 11
+circles and dots | plate 11 7; rib 1.2
+cloud scrolls | part 7
+clover scrolls | plate 14 9; rib 2.6
+drops | part 3
+eight wedges | boss 9 9
+fretted edge | boss 6 14; rib 1.4
+knotted rings | boss 10 10
+lattice of bars | part 7
+lightning and moons | part 4
+moons and scrolls | boss 9 9
+patchwork star | boss 9 9
+plume and halves | boss 6 6
+quarters and torcs | plate 14 8
+ring of swirls | boss 13 13
+scroll line | boss 5 8; rib 1.2
+slim curls | boss 12 9; rib 1.2
+spirals and spine | plate 22 17; rib 1.3
+star and spirals | boss 7 7
+swirls and chequer | part 5
+curls and stars | boss 6 6
+diamond knot | plate 7 7; rib 1.2
+dots and zigzag | boss 9 9
+fan of scrolls | boss 11 11; rib 1.2
+four spirals | plate 11 8; rib 1.2
+horned arabesque | boss 8 8
+meander edge | part 6
+palmettes | boss 12 12; rib 1.2
+star and edge | boss 4.5 9
+star tendrils | boss 9 11
+zigzag and bands | boss 9 9
+corner tendrils | boss 13 13
+eight-point star | boss 8 8
+lily cross | plate 16 18
+petals | boss 13 13
+slender scrolls | boss 4 7; rib 1.2
+star and flowers | boss 7 7
+corner beasts | part 14 
+curled beasts | part 6; plate 14 7
+curls on dark | part 3; plate 20 5
+diamonds | boss 6 6
+lightning cross | part 7
+shield knot | part 14
+eight-part wheel | boss 9 9
+four moons | boss 9 9
+horses and bars | boss 17 17
+leaves | part 6
+wheels and leaves | part 6
+wheels and scrolls | part 6
+cross and stars | part 9
+ring of dots | boss 11 11
+slanted stripes | boss 9 9
+'''
+def unbossed(g, words):
+    g = g.g
+    for w, *v in (t.split() for t in words.split(';')):
+        v = [float(x) for x in v]; loose = lambda p: max(-p.bounds[0], p.bounds[2]) <= v[0]
+        if w == 'part': g = unary_union([p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and not loose(p)])
+        elif w == 'boss': g = g.difference(affinity.scale(Point(0, 0).buffer(1, 48), v[0], v[1]))
+        elif w == 'plate': g = g.difference(box(-v[0], -v[1], v[0], v[1]))
+        else: a, b = (v[1:] + [99])[:2] if v[1:] else (0, 99); g = g.difference(unary_union([box(-v[0], -b, v[0], -a), box(-v[0], a, v[0], b)]))
+    return G(unary_union([p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 1.5]))
+for _n, _w in (l.split(' | ') for l in BOSSES.strip().split('\n')): d[_n] = unbossed(d[_n], _w)
 def picked(file):
     """A finished drawing the user picked (picked/<name>.svg: closed outlines, a first point and then steps), 100 high round the middle."""
     import re

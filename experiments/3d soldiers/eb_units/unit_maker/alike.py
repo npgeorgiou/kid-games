@@ -6,8 +6,8 @@
 """
 import re
 import numpy as np, cv2
-ALIKE = {'border': .93, 'theme': .62, 'decoration': .72, 'whole': .76, 'symbol': .8}
-SIZE, SOFT = 64, 1.5
+ALIKE = {'border': .93, 'band': .93, 'theme': .62, 'decoration': .72, 'whole': .76, 'symbol': .8}
+SIZE, SOFT, STRIPS = 64, 1.5, ('border', 'band')
 
 def rings(d):
     """The outlines of a path of draw_symbols.py: an absolute first point, then steps."""
@@ -31,7 +31,7 @@ def strip(o):
     for i in range(int(96 / P) + 1): im |= ink(R, 96, 36, 24 / 2000, np.array([i * P, 6]))
     return unit(im, 1.1)
 def views(s, o, row):
-    if row == 'border': return [np.roll(s, i, 1) for i in range(0, min(96, int(o['P'] * 24) + 2), 2)]
+    if row in STRIPS: return [np.roll(s, i, 1) for i in range(0, min(96, int(o['P'] * 24) + 2), 2)]
     turns = range(4) if o.get('turns') else (0,); return [np.rot90(m, t) for m in (s, s[:, ::-1]) for t in turns]
 def pairs(motifs, symbols):
     """(keys, [[i, j]...]): the unit maker's names of the pieces that have a twin, and the pairs."""
@@ -39,12 +39,12 @@ def pairs(motifs, symbols):
     for m in motifs: groups.setdefault(m['row'], []).append((f"motif: {m['row']}: {m['name']} @ {m['home']}", m))
     groups['symbol'] = [(f"symbol: {s['name']}", s) for s in symbols]; keys, out = {}, []
     for row, L in groups.items():
-        S = [(strip(o), None) if row == 'border' else free(o, row == 'symbol') for _, o in L]; A = np.array([s.ravel() for s, _ in S]); best = np.zeros((len(L), len(L)), np.float32)
-        H = None if row == 'border' else np.array([h.ravel() for _, h in S], np.float32)
+        S = [(strip(o), None) if row in STRIPS else free(o, row == 'symbol') for _, o in L]; A = np.array([s.ravel() for s, _ in S]); best = np.zeros((len(L), len(L)), np.float32)
+        H = None if row in STRIPS else np.array([h.ravel() for _, h in S], np.float32)
         for i, (_, o) in enumerate(L):
             best[i] = (np.array([v.ravel() for v in views(S[i][0], o, row)]) @ A.T).max(0)
             if H is not None and not o.get('turns'): both = H @ H[i]; best[i] *= both / (H.sum(1) + H[i].sum() - both) > .78                # of about the same outline
         for i, j in np.argwhere(np.triu(np.maximum(best, best.T), 1) >= ALIKE[row]):
-            if row == 'border' and L[i][1]['plain'] != L[j][1]['plain']: continue
+            if row in STRIPS and L[i][1]['plain'] != L[j][1]['plain']: continue
             out.append([keys.setdefault(L[i][0], len(keys)), keys.setdefault(L[j][0], len(keys))])
     return list(keys), out

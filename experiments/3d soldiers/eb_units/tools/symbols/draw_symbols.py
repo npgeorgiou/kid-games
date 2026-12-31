@@ -71,7 +71,7 @@ for t in made:
         os.makedirs(f'{OUT}/{h}', exist_ok=True); open(f"{OUT}/{h}/{title(t, h).replace(':', ' -')}.svg", 'w').write(f"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {t['w']} {HIGH}\"><path fill-rule=\"evenodd\" d=\"{path(t['rings'])}\"/></svg>\n")
 json.dump([{**{k: v for k, v in t.items() if k != 'rings'}, 'd': path(t['rings'])} for t in made], open(f'{OUT}/symbols.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 overview(made, FACTION, 'symbols of the factions'); overview(made, CULTURES, 'symbols of the cultures')
-ROLE = {'theme': 'main', 'border': 'border', 'decoration': 'decoration'}
+ROLE = {'theme': 'main', 'border': 'border', 'band': 'band', 'decoration': 'decoration'}
 STRIP = 10                                                                        # a border unit is drawn 10 thick (its outline kept to a tenth)
 def strip_path(g, P, n):
     """A border unit (x along 0..P, y across 0..1) n times in a row: the path and its width in the box 2000 high."""
@@ -93,8 +93,8 @@ def piece(h, row, n, note, g):
     """A researched piece or a cut one, with what the shield maker needs to know of it."""
     q = motifs.CUT.get((h, row, n), {}); role = q.get('role', ROLE.get(row)); free = role in shield_parts.FREE
     out = dict(name=n, home=h, row=row, note=note, role=role)
-    if role == 'border':                                                          # its unit, and a few of them in a row for its tile
-        P = q['P']; out.update(kind='strip', P=round(P, 4), plain=q['plain'], plant=q['plant'], repeat=q['repeat'], detail=q['detail'], thick=q['thick'])
+    if role in ('border', 'band'):                                                          # its unit, and a few of them in a row for its tile
+        P = q['P']; out.update(kind='strip', P=round(P, 4), plain=q['plain'], plant=q['plant'], repeat=q['repeat'], detail=q['detail'], thick=q['thick'], what=q['what'])
         out['ud'], out['uw'] = strip_path(g.g, P, 1); out['d'], out['w'] = ring_path(g.g, P, q['repeat'])
     else:
         rings, w, u = outlines(g, 'sign' if free else 'whole'); out.update(kind='sign' if free else 'whole', w=w, d=path(rings))
@@ -105,6 +105,11 @@ def piece(h, row, n, note, g):
                    turns=bool(turns or q.get('turned') or role == 'decoration' and any(t in n.lower() for t in shield_parts.TURNING)))
         if role == 'decoration' and g.g.area > .97 * math.pi / 4 * (y1 - y0) ** 2 and shield_parts.roundish(g.g): out['dot'] = True      # a bare dot is no symbol
         if role == 'decoration' and any(t in n.lower() for t in shield_parts.BENDING): out['bends'] = shield_parts.slant(g.g)      # laid along the shield's curve; its lean against upright
+    if role == 'main' and out['round']:                                          # a sign left open in a dark disc
+        big = max(shield_parts.polys(g.g), key=lambda p: p.area); disc = math.pi / 4 * (y1 - y0) ** 2
+        if big.area > .45 * disc and big.interiors and turns < 10 or big.area > .62 * disc: out['disc'] = True
+        out['folds'] = shield_parts.folds(shield_parts.Polygon(big.exterior).difference(g.g)) if out.get('disc') else shield_parts.folds(g.g)
+    elif free: out['folds'] = shield_parts.folds(g.g)
     if role == 'main' and len(shield_parts.polys(g.g)) < 4 and turns == 12 and out['round']: out['plainRing'] = True      # bare rings and discs: never the size of a figure
     for k in ('only', 'fixed', 'split', 'extra', 'fit', 'src'):
         if q.get(k): out[k] = q[k]
@@ -115,6 +120,6 @@ assert not {(t['home'], t['name']) for t in new} & {(h, t['name']) for t in made
 json.dump(new, open(f'{OUT}/motifs.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 layouts = [dict(name=n, family=L['family'], aspect=round(L['aspect'], 3), split=L['split'], inner=round(L['inner'], 3), sign=L['sign'], bands=L['bands'],
                 **(dict(zip(('lines', 'lw', 'u'), (lambda o: (path(o[0]), o[1], round(o[2], 2)))(outlines(motifs.G(L['lines']), 'whole')))) if L['lines'] is not None else {}),
-                parts=[{k: v for k, v in q.items() if k not in ('g', 'P', 'plain', 'plant', 'repeat', 'detail', 'thick')} for q in L['parts']]) for n, L in motifs.LAYOUTS.items()]
+                parts=[{k: v for k, v in q.items() if k not in ('g', 'P', 'plain', 'plant', 'repeat', 'detail', 'thick', 'what')} for q in L['parts']]) for n, L in motifs.LAYOUTS.items()]
 json.dump(layouts, open(f'{OUT}/layouts.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(made), 'symbols', len(new), 'new ones', round(os.path.getsize(f'{OUT}/symbols.json') / 1e6, 2), 'MB')

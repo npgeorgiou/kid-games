@@ -1032,7 +1032,7 @@ TABLE = {
 }
 for _row, _list in TABLE.pop('carthaginian').items():                         # the Carthaginian culture's pieces belong to Carthage
     _have = {n for n, *_ in TABLE['Carthage'].get(_row, [])}; TABLE['Carthage'].setdefault(_row, []).extend(x for x in _list if x[0] not in _have)
-ROWS = ('theme', 'border', 'decoration', 'whole')
+ROWS = ('theme', 'border', 'band', 'decoration', 'whole')
 M = {}
 for home, rows in TABLE.items():
     for row in ROWS:
@@ -1055,4 +1055,4 @@ for _name in [*_where, *(n for n in _tags if n[0] == '@')]:
         _key = (_homes[0], shield_parts.ROW[_q['role']], f"{_n}, {_q['label']}")
         M[_key] = (f"cut from {'the full shield ' if _whole else 'the sign ' if _name[0] != '@' else ''}{_n}", G(_q['g'])); CUT[_key] = {**_q, **({'src': _n} if _name[0] != '@' else {})}
 for _key in [k for k in M if k[1] == 'border' and k not in CUT]:                 # a researched border: generated from its rows
-    _u = borders.strip(M[_key][1]); M[_key] = (M[_key][0], G(_u['g'])); CUT[_key] = dict(role='border', **{k: _u[k] for k in ('P', 'plain', 'plant', 'repeat', 'detail', 'thick')})
+    _u = borders.strip(M[_key][1]); M[_key] = (M[_key][0], G(_u['g'])); CUT[_key] = dict(role='border', **{k: _u[k] for k in ('P', 'plain', 'plant', 'repeat', 'detail', 'thick', 'what')})

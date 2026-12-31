@@ -277,7 +277,7 @@ two horse heads | border .93 = line 2; decoration r .7 .93; main
 wheels and leaves | main
 crossed horns | whole
 wheels and scrolls | main
-cross and stars | route line 0 -1.2 0 1.2 .12 = line 2; route line -1.2 0 1.2 0 .17 = bars 8:.5; decoration
+cross and stars | route line -1.2 0 1.2 0 .17 = bars 8:.5; decoration
 falcon | border .83 = line 1.4 . .9 teeth 6:1.8; main
 laurels | main
 ring of dots | border .8 = line 2 . 3.2 dots 3.6:4; main

@@ -3,8 +3,8 @@
 researched and cut pieces (motifs.json), the layouts of the symbols (layouts.json), and the outline and boss of every shield seen face-on.
 
 1. Outline: the shield's outer side seen face-on, stood upright (a long shield's long axis up) and made mirror-even, 100 high.
-2. Boss: a round bump on the mesh near the middle (a bump against the shield's smooth curve, least squares); a bump all over is the
-   bowl of a round shield, not a boss.
+2. Boss: a round bump on the mesh near the middle (a bump against the shield's smooth curve, least squares) that falls off on every side; a bump all
+   over is the bowl of the shield and a long one its rib, not a boss.
 3. Homes: the cultures of the shield and the factions of its units (unit_factions.json).
 
 Usage: add_shields.py     (needs shapely, numpy, opencv)
@@ -39,9 +39,10 @@ def shield(o):
     x0, y0, x1, y1 = g.bounds; m = ((x0 + x1) / 2, (y0 + y1) / 2); k = H / (y1 - y0)
     g = orient_polygons(affinity.scale(affinity.translate(g, -m[0], -m[1]), k, k, origin=(0, 0)).simplify(.2))
     boss = None
-    if len(bump) >= 3 and np.abs(bump).max() < .25:
+    r = np.hypot(*q.T); round_ = r.min() < .05 and h[r < .05].max() - h[(r > .11) & (r < .26)].max(initial=-1) > .025      # it falls off on every side: a rib or the bowl of the shield does not
+    if len(bump) >= 3 and np.abs(bump).max() < .25 and round_:
         c = bump.mean(0); y = affinity.rotate(Point(c[0] * H, -c[1] * H), -a, origin=(0, 0)).y
-        boss = [0, round((y - m[1]) * k, 1), round(max(6., np.abs(bump - c).max() * H * 1.2 * k), 1)]
+        half = (bump.max(0) - bump.min(0)) / 2; boss = [0, round((y - m[1]) * k, 1), round(max(6., half.min() * H * 1.2 * k), 1)]      # as wide as the bump is across: a rib up and down from it is no boss
     return g, boss
 
 data = json.load(open(os.path.join(HERE, 'unit_data.json'), encoding='utf-8'))

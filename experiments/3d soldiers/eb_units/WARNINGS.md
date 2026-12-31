@@ -29,3 +29,5 @@
 - A figure taken from the paint (`im`): name its colours and those round it from the picture; if the ground comes along, make its area an oval or a tight outline, or add the darker ground at the shield's edge.
 - An S or spiral with side 0 needs a line without `!` (both ways round are tried); with `!` write 1 or -1.
 - After `draw_symbols.py` compare sheets of drawing and original for every changed shield before building.
+- Trying every template in the browser takes over half an hour: try the half-circle ones and a sample.
+- A boss in the shield maker is a round bump that falls off on every side: a rib or a bowl measured as a boss covers the whole shield.
