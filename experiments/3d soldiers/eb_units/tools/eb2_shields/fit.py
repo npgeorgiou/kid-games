@@ -70,8 +70,8 @@ def small(g):
 def keeps(o):return [b for q in o for b in ([(q[1],q[2] if len(q)>2 else None)] if q[0]=='keep' else keeps(q[1]) if q[0]=='field' else [])]
 def sal(i):
     """How much each point of the colour picture stands out from what lies around it."""
-    import zipfile,io;from PIL import Image
-    im=np.array(Image.open(io.BytesIO(zipfile.ZipFile(os.path.join(HERE,'pictures.zip')).read(f'{i}.webp'))).convert('RGB'));f=300/max(im.shape[:2]);im=cv2.resize(im,None,fx=f,fy=f,interpolation=cv2.INTER_AREA)
+    from PIL import Image
+    im=np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','symbols','originals','eb2',f'{i}.webp')).convert('RGB'));f=300/max(im.shape[:2]);im=cv2.resize(im,None,fx=f,fy=f,interpolation=cv2.INTER_AREA)
     L=cv2.GaussianBlur(cv2.cvtColor(im,cv2.COLOR_RGB2LAB),(0,0),.8);b=cv2.medianBlur(L,41);d=np.linalg.norm(L.astype(np.float32)-b,axis=2);d=np.clip(d/(np.percentile(d,93)+1e-3),0,1)
     o=np.zeros((N_,N_),np.float32);h,w=d.shape;y,x=(N_-h)//2,(N_-w)//2;o[y:y+h,x:x+w]=d;return o
 E3=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(3,3));E9=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9))

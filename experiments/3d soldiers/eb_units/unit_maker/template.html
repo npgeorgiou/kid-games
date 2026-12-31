@@ -48,14 +48,17 @@ body.library #stage,body.library #right,body.library .units{display:none!importa
 .sign button.star{right:auto;left:0}.sign button.star::before{content:"☆";margin:4px 12px 12px 4px;color:var(--soft)}.sign button.star.on::before{content:"★";background:#d9a520;color:#fff}.sign.emblem{box-shadow:0 0 0 3px #d9a520}
 .sign.new{box-shadow:0 0 0 2px #c8321e}.sign.new.own{box-shadow:0 0 0 3px #2e8b3a}.sign.new.emblem{box-shadow:0 0 0 3px #d9a520}#board h4{color:var(--soft);font-size:13px;margin:12px 0 6px}
 #ghost.copy::after{content:"+";position:absolute;right:-10px;top:-10px;width:28px;height:28px;border-radius:50%;background:#2e8b3a;color:#fff;font:700 22px/26px "Segoe UI",sans-serif}.sign.gone{opacity:.35}#ghost{position:fixed;z-index:20;width:112px;pointer-events:none;box-shadow:0 10px 24px #2b2a2655;transform:translate(-50%,-50%) rotate(-3deg)}
+/* edge of a whole shield: yellow = first mod, purple = second mod; the red word = an animal or a person is on it */
+.sign.eb1,.sign.emblem.eb1{box-shadow:0 0 0 3px #f2c200}.sign.eb2,.sign.emblem.eb2{box-shadow:0 0 0 3px #7d3cb5}.sign em{display:block;margin:-3px 0 5px;background:#c8321e;color:#fff;font:600 11px/17px "Segoe UI",sans-serif;border-radius:6px}
+.keys{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0 0;font-size:13px}.keys b{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:3px solid}#tip img{display:block;width:200px;height:200px;object-fit:contain;background:#f5f5f0;border-radius:8px}#tip .pair{display:flex;gap:8px;margin-top:8px}#tip .pair svg{width:200px;height:200px}#tip .pair figure{width:200px}
 .over{background:#fff!important;box-shadow:inset 0 0 0 3px var(--mark)!important}
 #homes{flex:1;display:flex;flex-direction:column;gap:4px}#homes h3{font-size:13px;font-weight:600;color:var(--soft);margin:12px 8px 2px}#homes h3:first-child{margin-top:0}
 #homes button{display:flex;align-items:center;gap:8px;text-align:left;flex:none;padding:6px 12px}#homes i{width:20px;height:20px;border-radius:50%;flex:none;border:5px solid var(--field);background:var(--mark2)}#homes span{margin-left:auto;color:var(--soft);font-size:13px}
 .nothing{justify-content:center;font-size:14px;color:var(--soft)}
 body.shields #undo,body.shields #final{display:none!important}#board h2 button{float:right;min-height:32px;padding:4px 14px;font-size:13px;margin-top:-6px}#board .about{color:var(--soft);font-size:13px;margin:16px 0 0}
 .shieldrow{display:flex;align-items:flex-end;gap:10px;margin:8px 0}.shieldrow b{width:92px;flex:none;font-size:13px;font-weight:600;color:var(--soft)}.shieldrow figure{margin:0;flex:1;min-width:0;text-align:center}.shieldrow svg{height:220px;max-width:100%;display:block;margin:auto}.shieldrow figcaption{font-size:12px;color:var(--soft)}.shieldrow.apart{flex-wrap:wrap}.shieldrow.apart figure{flex:0 0 120px;cursor:pointer;border-radius:8px;padding:4px 0}.shieldrow.apart figure.on{box-shadow:0 0 0 3px #2e8b3a}#board h2 button+button{margin-right:8px}
-#tip{position:fixed;z-index:15;max-width:420px;padding:12px 14px;border-radius:12px;background:#2b2a26f2;color:#fff;font-size:13px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}#tip.show{opacity:1;visibility:visible}#tip p{margin:8px 0 0;color:#d9d0bd}
-#tip .parts{display:grid;grid-template-columns:repeat(auto-fill,88px);gap:8px;width:max-content;max-width:376px;margin-top:8px}#tip .parts:not(.one){width:376px}#tip .parts:empty{display:none}#tip figure{margin:0;text-align:center;font-size:12px}#tip svg{display:block;width:88px;height:88px;background:var(--field);fill:var(--mark2);border-radius:8px;padding:6px;margin-bottom:3px}#tip .one{grid-template-columns:200px}#tip .one svg{width:200px;height:200px}
+#tip{position:fixed;z-index:15;max-width:440px;padding:12px 14px;border-radius:12px;background:#2b2a26f2;color:#fff;font-size:13px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}#tip.show{opacity:1;visibility:visible}#tip p{margin:8px 0 0;color:#d9d0bd}
+#tip .parts{display:grid;grid-template-columns:repeat(auto-fill,88px);gap:8px;width:max-content;max-width:376px;margin-top:8px}#tip .parts{width:376px}#tip .parts:empty{display:none}#tip figure{margin:0;text-align:center;font-size:12px}#tip svg{display:block;width:88px;height:88px;background:var(--field);fill:var(--mark2);border-radius:8px;padding:6px;margin-bottom:3px}
 .twins{display:flex;flex-wrap:wrap;gap:12px}.twin{display:flex;flex-wrap:wrap;gap:8px;padding:8px;border-radius:14px;background:#e2d9c6}.twin .sign{width:118px;cursor:pointer;opacity:.45}.twin .sign.on{opacity:1}.twin .sign.on::after{content:"✓";position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:var(--mark);color:#fff;font:700 16px/26px "Segoe UI",sans-serif}
 #note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#2b2a26e6;color:#fff;padding:14px 22px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none}#note.show{opacity:1}
 </style></head><body>
@@ -413,16 +416,23 @@ const undo = []; let shown = 'units';
 const moved = () => Object.fromEntries([...D.symbols.filter(o => o.homes !== o.first && o.homes.join() !== o.first.join()).map(o => [o.label, o.homes]),
   ...D.motifs.filter(m => m.from ? m.placed : m.homes.join() !== m.first.join()).map(m => [m.key, m.homes])]);
 const cuts = () => Object.fromEntries([...D.symbols, ...D.motifs].filter(o => o.cut?.length).map(o => [o.key || o.label, o.cut]));      // where he unticked a near twin in the Cut view
-function setCuts(list) { for (const o of [...D.symbols, ...D.motifs]) { const h = (list || {})[o.key || o.label]; o.cut = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : []; } }
+function setCuts(list) { const of = kept(list); for (const o of [...D.symbols, ...D.motifs]) { const h = of(o); o.cut = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : []; } }
+const keyless = k => k.startsWith('motif: ') ? k.replace(/ @ [^@]*$/, '') : k;                      // a cut piece is found again when its shield went to another people
+const kept = list => { const cutKeys = new Map(Object.entries(list || {}).map(([k, h]) => [keyless(k), h])); return o => { const k = o.key || o.label; return (list || {})[k] ?? (o.from ? cutKeys.get(keyless(k)) : undefined); }; };
 function place(list) {
   const now = Object.fromEntries(Object.entries(list || {}).map(([l, h]) => [l.startsWith('motif: ') ? l : (D.renamed['symbol: ' + l] || 'symbol: ' + l).slice(8), h]));
   for (const o of D.symbols) { const h = now[o.label]; o.homes = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : o.first; }
-  for (const m of D.motifs) { const h = now[m.key]; if (m.from) m.placed = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : null; else m.homes = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : m.first; }
+  const of = kept(now); for (const m of D.motifs) { const h = of(m); if (m.from) m.placed = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : null; else m.homes = Array.isArray(h) ? h.filter(x => HOMES.includes(x)) : m.first; }
+  for (const m of D.motifs) if (m.from && !m.placed) { const o = m.from; if (o.homes.length < o.first.length && o.homes.every(h => o.first.includes(h))) m.placed = [...o.first]; }      // a shield deleted before pieces stayed
   follow();
+}
+function stay(o, h) {                                                             // shield o is deleted in home h: the pieces cut from it stay where they are; what they were, for Undo
+  const L = o.row ? [] : D.motifs.filter(m => m.from === o && !m.placed && m.homes.includes(h)), was = L.map(m => [m, m.homes, m.placed, m.cut]);
+  for (const m of L) m.placed = [...m.homes]; return was;
 }
 function move(o, from, to, copy) {                                                // from or to '' = the deleted ones; copy: it stays where it was too
   if (from === to || copy && (!to || o.homes.includes(to))) return;
-  undo.push([o, o.homes, o.placed, o.cut]);
+  undo.push([[o, o.homes, o.placed, o.cut], ...(to ? [] : stay(o, from))]);
   o.homes = [...new Set(copy ? [...o.homes, to] : from ? o.homes.flatMap(h => h !== from ? [h] : to ? [to] : []) : [to])]; if (o.from) o.placed = o.homes;
   follow(); keep(); drawLibrary(); dress();
 }
@@ -432,7 +442,8 @@ function show(mode) {                                                           
   if (mode === 'symbols') drawLibrary(); else if (mode === 'cut') drawCut(); else if (mode === 'shields') drawShields(); else { resize(); drawTiles(); }
 }
 function drawLibrary() {
-  const y = $('board').scrollTop, z = $('homes').scrollTop, list = [], board = [];
+  const y = $('board').scrollTop, z = $('homes').scrollTop, list = [], keys = el('div', 'keys'), board = [keys];
+  keys.innerHTML = [['#f2c200', 'whole shield of EB 1'], ['#7d3cb5', 'whole shield of EB 2'], ['#2e8b3a', 'cut from a whole shield'], ['#c8321e', 'researched'], ['transparent', 'no colour: picked by you']].map(([c, t]) => `<span><b style="border-color:${c}"></b>${t}</span>`).join('');
   const group = (title, homes) => {
     list.push(el('h3', '', title));
     for (const h of homes) {
@@ -450,9 +461,11 @@ function newRows(h) {                                                           
 }
 const inkOf = o => { const s = Math.max(HIGH, o.w); return `<svg viewBox="${(o.w - s) / 2} ${(HIGH - s) / 2} ${s} ${s}"><path fill-rule="evenodd" d="${o.d}"/></svg>`; };
 const inks = new IntersectionObserver(seen => { for (const e of seen) if (e.isIntersecting) { inks.unobserve(e.target); e.target.firstChild.outerHTML = inkOf(e.target.o); } }, {rootMargin: '600px'});      // a tile is drawn when it comes near the screen
-function sign(o, home, fresh) {
-  const b = el('div', fresh ? 'sign new' + (o.from ? ' own' : '') : 'sign'); b.o = o;
-  b.innerHTML = '<svg></svg>'; inks.observe(b); b.append(big(o.label));
+// The name of a symbol in a faction or culture: a shield of the second mod goes by that people's own unit that carries it, with its number.
+function nameIn(o, h) { const s = o.row ? o.from : o; if (s?.set !== 'eb2') return big(o.label); return (s.by[h] || Object.values(s.by)[0])[0] + ' ' + s.no + (o.row ? o.label.slice(s.label.length) : ''); }
+function sign(o, home, fresh, at = home) {
+  const b = el('div', fresh ? 'sign new' + (o.from ? ' own' : '') : 'sign ' + o.set); b.o = o; b.at = at;
+  b.innerHTML = '<svg></svg>'; inks.observe(b); if (o.living) b.append(el('em', '', 'animal / person')); b.append(nameIn(o, at));
   if (home) { const x = button('', false, () => move(o, home, '')); x.title = 'Delete'; x.setAttribute('aria-label', 'Delete ' + o.label); b.append(x); }
   if (FACTIONS[home] || OTHERS[home]) {                                           // the star marks the faction's own symbol; one per faction
     const on = emblem[home] === o.label, star = button('', on, () => { if (on) delete emblem[home]; else emblem[home] = o.label; keep(); drawLibrary(); });
@@ -493,12 +506,12 @@ addEventListener('keydown', e => { if (e.key === 'Escape') drop(false); });
 $('board').addEventListener('touchmove', e => { if (drag?.ghost) e.preventDefault(); }, {passive: false});
 addEventListener('contextmenu', e => { if (drag || rightUp || e.target.closest?.('.sign')) e.preventDefault(); });
 $('toUnits').onclick = () => show('units'); $('toSymbols').onclick = () => show('symbols'); $('toShields').onclick = () => show('shields'); $('toCut').onclick = () => show('cut');
-$('undo').onclick = () => { const [o, homes, placed, cut] = undo.pop() || []; if (!o) return; o.homes = homes; o.placed = placed; o.cut = cut; follow(); keep(); if (shown === 'cut') drawCut(); else drawLibrary(); dress(); };
+$('undo').onclick = () => { const last = undo.pop(); if (!last) return; for (const [o, homes, placed, cut] of last) { o.homes = homes; o.placed = placed; o.cut = cut; } follow(); keep(); if (shown === 'cut') drawCut(); else drawLibrary(); dress(); };
 
 // ---------------- SECTION: CUT -- near twins side by side in each faction and culture: a tick keeps one there, no tick takes it out
 // 1. alike (unit_maker/alike.py): the pairs of pieces, and of whole shields, whose pictures are almost the same, turned or mirrored.
 // 2. A group: a piece with all its twins of the same row in one home, those he has unticked there included; the piece with the most twins first.
-// 3. Unticking takes the piece out of that home only (a whole shield takes its pieces with it); ticking brings it back.
+// 3. Unticking takes the piece out of that home only (the pieces cut from a whole shield stay); ticking brings it back.
 const twins = new Map(), byKey = new Map([...D.symbols.map(o => ['symbol: ' + o.label, o]), ...D.motifs.map(o => [o.key, o])]), keyOf = o => o.key || 'symbol: ' + o.label;
 for (const [a, b] of D.alike) { const p = byKey.get(D.alikeKeys[a]), q = byKey.get(D.alikeKeys[b]); if (p && q) { if (!twins.has(p)) twins.set(p, []); if (!twins.has(q)) twins.set(q, []); twins.get(p).push(q); twins.get(q).push(p); } }
 const here = (o, h) => o.homes.includes(h) || !!o.cut?.includes(h);
@@ -509,13 +522,13 @@ function groupsOf(h, list) {
 }
 const CUTS = [...ROWS.map(([row, title]) => [title, D.motifs.filter(m => m.row === row)]), ['Whole shields', D.symbols]];
 function tick(o, h, b) {
-  undo.push([o, o.homes, o.placed, o.cut]); const on = !o.homes.includes(h);
+  const on = !o.homes.includes(h); undo.push([[o, o.homes, o.placed, o.cut], ...(on ? [] : stay(o, h))]);
   o.homes = on ? [...o.homes, h] : o.homes.filter(x => x !== h); o.cut = on ? (o.cut || []).filter(x => x !== h) : [...(o.cut || []), h]; if (o.from) o.placed = o.homes;
   follow(); keep(); dress(); $('undo').disabled = false; $('undo').style.opacity = 1;
   for (const t of b.closest('.home').querySelectorAll('.sign')) t.classList.toggle('on', t.o.homes.includes(h));
 }
 function drawCut() {
-  const y = $('board').scrollTop, z = $('homes').scrollTop, list = [], board = [el('p', 'about', 'Almost the same symbols beside each other. Tap one to take its tick away: it leaves this faction or culture only. Tap again to bring it back. A whole shield takes the pieces cut from it along.')];
+  const y = $('board').scrollTop, z = $('homes').scrollTop, list = [], board = [el('p', 'about', 'Almost the same symbols beside each other. Tap one to take its tick away: it leaves this faction or culture only. Tap again to bring it back. The pieces cut from a whole shield stay.')];
   for (const [title, homes] of [['Factions', Object.keys(FACTIONS)], ['Other EB factions', Object.keys(OTHERS)], ['Cultures', CULTURES]]) {
     list.push(el('h3', '', title));
     for (const h of homes) {
@@ -523,7 +536,7 @@ function drawCut() {
       for (const e of [part, row]) { e.style.setProperty('--field', c[0]); e.style.setProperty('--mark2', c[1]); }
       for (const [name, L] of CUTS) {
         const G = groupsOf(h, L); if (!G.length) continue; n += G.length; const all = el('div', 'twins'); part.append(el('h4', '', name), all);
-        for (const g of G) { const box = el('div', 'twin'); for (const o of g) { const b = sign(o, '', !!o.row); b.classList.toggle('on', o.homes.includes(h)); b.onclick = () => tick(o, h, b); box.append(b); } all.append(box); }
+        for (const g of G) { const box = el('div', 'twin'); for (const o of g) { const b = sign(o, '', !!o.row, h); b.classList.toggle('on', o.homes.includes(h)); b.onclick = () => tick(o, h, b); box.append(b); } all.append(box); }
       }
       if (!n) part.append(el('p', 'nothing', 'No near twins.')); row.prepend(el('i')); row.append(el('span', '', n)); list.push(row); board.push(part);
     }
@@ -538,10 +551,15 @@ function hideTip() { tipOn = null; $('tip').classList.remove('show'); }
 function showTip(tile) {
   const o = tile.o, tip = $('tip'), css = getComputedStyle(tile), cell = (x, text) => { const c = el('figure'); c.innerHTML = inkOf(x); c.append(el('figcaption', '', text)); return c; }; tipOn = tile;
   for (const v of ['--field', '--mark2']) tip.style.setProperty(v, css.getPropertyValue(v));
-  const parts = o.row ? [] : D.motifs.filter(m => m.from === o), box = el('div', 'parts');
-  if (o.from) box.append(cell(o.from, big(o.from.label))); else box.append(...parts.map(m => cell(m, m.role === 'division' ? 'Field division' : PART[m.row])));
-  const units = (o.from || o).units; box.classList.toggle('one', !!o.from);
-  tip.replaceChildren(el('b', '', o.from ? 'Cut from this shield' : o.row ? big(o.label) : parts.length ? 'Cut from it' : 'Nothing was cut from it'), box, ...(o.row && !o.from ? [el('p', '', o.note)] : units?.length ? [el('p', '', units.slice(0, 6).join(', ') + (units.length > 6 ? ' …' : ''))] : []));
+  const parts = o.row ? [] : D.motifs.filter(m => m.from === o), box = el('div', 'parts'), shield = o.row ? o.from : o, at = tile.at, pair = el('div', 'pair');
+  if (shield) {                                                                   // the drawing beside the mod's own picture
+    pair.append(cell(shield, 'Drawing')); const real = el('figure');
+    if (shield.original) { const im = el('img'); im.src = 'data:image/webp;base64,' + shield.original; real.append(im, el('figcaption', '', shield.set === 'eb2' ? 'Original, EB 2 number ' + shield.no : 'Original, EB 1')); pair.append(real); }
+    else if (shield.set === 'eb1') { real.append(el('figcaption', '', shield.what === 'shield' ? 'EB 1; original picture not fetched yet' : 'EB 1, from a ' + shield.what)); pair.append(real); }
+  }
+  if (!o.from) box.append(...parts.map(m => cell(m, m.role === 'division' ? 'Field division' : PART[m.row])));
+  const units = shield?.by?.[at] || (o.from || o).units;
+  tip.replaceChildren(el('b', '', nameIn(o, at)), ...(o.from ? [el('p', '', 'Cut from this shield')] : []), ...(shield ? [pair] : []), ...(o.row ? [] : [el('p', '', parts.length ? 'Cut from it' : 'Nothing was cut from it')]), box, ...(o.row && !o.from ? [el('p', '', o.note)] : units?.length ? [el('p', '', units.slice(0, 6).join(', ') + (units.length > 6 ? ' …' : ''))] : []));
   const r = tile.getBoundingClientRect(), w = tip.offsetWidth, t = tip.offsetHeight, right = r.right + 10 + w < innerWidth;
   tip.style.left = Math.max(8, right ? r.right + 10 : r.left - 10 - w) + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - t - 8, r.top)) + 'px'; tip.classList.add('show');
 }

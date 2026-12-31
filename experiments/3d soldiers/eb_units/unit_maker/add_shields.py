@@ -9,8 +9,9 @@ researched and cut pieces (motifs.json), the layouts of the symbols (layouts.jso
 
 Usage: add_shields.py     (needs shapely, numpy, opencv)
 """
-import json, math, os
+import base64, io, json, math, os
 import numpy as np
+from PIL import Image
 from shapely import affinity, orient_polygons
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
@@ -54,6 +55,9 @@ for o in data['objects']:
 data['motifs'] = json.load(open(os.path.join(SYM, 'motifs.json'), encoding='utf-8'))
 data['layouts'] = json.load(open(os.path.join(SYM, 'layouts.json'), encoding='utf-8'))
 data['symbols'] = json.load(open(os.path.join(SYM, 'symbols.json'), encoding='utf-8'))          # the symbols as drawn now, and their names before
+for t in data['symbols']:                                                                         # the mod's own picture of a shield, small, for its tooltip
+    if t.get('original'):
+        im = Image.open(os.path.join(HERE, '..', 'tools', 'symbols', 'originals', t['original'])).convert('RGB'); im.thumbnail((200, 200)); f = io.BytesIO(); im.save(f, 'WEBP', quality=62); t['original'] = base64.b64encode(f.getvalue()).decode()
 data['renamed'] = json.load(open(os.path.join(HERE, 'renamed.json'), encoding='utf-8'))
 data['alikeKeys'], data['alike'] = alike.pairs(data['motifs'], data['symbols'])                    # near twins, for the Cut view
 json.dump(data, open(os.path.join(HERE, 'unit_data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))

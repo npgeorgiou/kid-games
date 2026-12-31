@@ -1,9 +1,8 @@
 """Figures (animals, people) drawn from the colour picture: outline of the figure, then the pen lines inside it."""
 from ink import *
-import zipfile,io
 from PIL import Image
 def picture(i):
-    return np.array(Image.open(io.BytesIO(zipfile.ZipFile(os.path.join(os.path.dirname(os.path.abspath(__file__)),'pictures.zip')).read(f'{i}.webp'))).convert('RGB'))
+    return np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','symbols','originals','eb2',f'{i}.webp')).convert('RGB'))
 # b = the box round it; mode: g = cut from its ground, t<gap> = line drawing filled, d / l / r / b = only the dark, light, red or blue ink, a = the best of them; @r = nothing outside the circle r
 def figure(i,b,mode='g',detail=.8,it=6,keep=.04,eps=.3):
     """b = box around the figure, in hundredths."""

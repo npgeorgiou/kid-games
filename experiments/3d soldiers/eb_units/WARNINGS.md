@@ -23,3 +23,6 @@
 - A quiver, crest or cheek piece may be painted with a single line of the picture: `cut` drops such triangles unless `lines` is set.
 - Helmets are shown to him as turnable models, original beside new, never as pictures; look at each one large, from the front, side and behind, before saying it is right.
 - After any change to how helmets are made, build all 100 and look at them all.
+- Never call two shields the same design by a likeness number alone: look at both. Merged designs mix up their factions and one of them disappears.
+- Never give a faction the shields of units it only hires: the unit's people decide.
+- Judge a redrawn shield beside its original (the tooltip on the page), at the size of a tile and large.

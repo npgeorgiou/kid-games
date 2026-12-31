@@ -8,7 +8,7 @@ The Data folder needs descr_model_battle.txt, export_descr_unit.txt, models_unit
 3. Armour, body paint and field standards: seen from the front on the unit that wears them.
 Two overview pictures show everything with its name.
 """
-import collections, os, re, sys, textwrap
+import collections, json, os, re, sys, textwrap
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "accessories"))
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -31,6 +31,7 @@ for b in re.split(r'(?m)^type\s+',raw)[1:]:
 disk={}
 for r,d,x in os.walk('models_unit'):
     for f in x:disk[os.path.join(r,f).lower()]=os.path.join(r,f)
+sheets={k.split('/')[-1]:v for k,v in disk.items() if k.endswith('.dds')}                  # textures by file name, for a folder laid out otherwise
 S=512;out=[];G={};done={}
 def draw(P,uv,T,A,pieces=False):
     """P: n x 2 plane points (up = -row), depth nearest first; returns RGBA."""
@@ -68,7 +69,7 @@ for b in re.split(r'(?m)^type\s+',txt)[1:]:
     for f,p in re.findall(r'(?m)^texture\s+([\w]+)\s*,\s*(.+)$',b):
         f=f.lower()
         if f not in F or n in used and f not in used[n]:continue
-        k='models_unit/'+p.strip().lower().split('models_unit/')[-1];q=disk.get(k+'.dds') or disk.get(k)
+        k='models_unit/'+p.strip().lower().split('models_unit/')[-1];q=disk.get(k+'.dds') or disk.get(k) or sheets.get(k.split('/')[-1]+'.dds')
         if not q:continue
         A=np.asarray(Image.open(q).convert('RGBA'))
         for o in m.meshes:
@@ -171,7 +172,7 @@ short=lambda u:re.sub(r'\s*\(.*','',u).strip()
 def save(folder,name,a):
     os.makedirs(f'{R}/{folder}',exist_ok=True);n=re.sub(r"[^\w \-]",'',name);p=f'{R}/{folder}/{n}.png';k=2
     while os.path.exists(p):p=f'{R}/{folder}/{n} {k}.png';k+=1
-    a=Image.fromarray(a);a.thumbnail((256,256),Image.LANCZOS);a.save(p)
+    a=Image.fromarray(a);a.thumbnail((256,256),Image.LANCZOS);a.save(p);return os.path.relpath(p,R)
 def overview(name,groups,s=140,W=12):
     """groups: (title, [(label lines, picture)])"""
     im=Image.new('RGB',(20+W*(s+12),sum(-(-len(g)//W)*(s+52)+44 for _,g in groups)+20),(247,245,240));d=ImageDraw.Draw(im);y=14
@@ -182,15 +183,16 @@ def overview(name,groups,s=140,W=12):
             for k,t in enumerate(l[:3]):d.text((X+s/2,Y+s+3+k*14),t,(90,85,75),font(11),anchor='mt')
         y+=-(-len(g)//W)*(s+52)+10
     im.save(f'{R}/{name}.jpg',quality=92);print(name,im.size)
-sheet=[]
+sheet=[];worn={}                                                                 # shield picture -> every unit that carries it, for eb1_originals.py
 for f in SIGN:
     title='No faction (rebels and mercenaries)' if f==FREE else f;g=[]
     for n,a in SIGNS[f]:save(title,f'{f} - {n}',a);g.append((textwrap.wrap(n,22),a))
-    for x in G[f]:u=[short(v) for v in x['units']];u=list(dict.fromkeys(u));save(title,'shield - '+u[0],x['img']);g.append((textwrap.wrap(u[0],22)+([f'+ {len(u)-1} more'] if len(u)>1 else []),x['img']))
+    for x in G[f]:u=[short(v) for v in x['units']];u=list(dict.fromkeys(u));worn[save(title,'shield - '+u[0],x['img'])]=u;g.append((textwrap.wrap(u[0],22)+([f'+ {len(u)-1} more'] if len(u)>1 else []),x['img']))
     sheet.append((title,g));print(title,len(SIGNS[f]),'signs',len(G[f]),'shields')
 for title,L in OTHER:
     for n,a in L:save(title,n,a)
 sheet.append((MANY,[]))
-for x in G[MANY]:u=list(dict.fromkeys(map(short,x['units'])));save(MANY,'shield - '+u[0],x['img']);sheet[-1][1].append((textwrap.wrap(u[0],22)+([f'+ {len(u)-1} more'] if len(u)>1 else []),x['img']))
+for x in G[MANY]:u=list(dict.fromkeys(map(short,x['units'])));worn[save(MANY,'shield - '+u[0],x['img'])]=u;sheet[-1][1].append((textwrap.wrap(u[0],22)+([f'+ {len(u)-1} more'] if len(u)>1 else []),x['img']))
 print(MANY,len(G[MANY]))
 half=len(sheet)//2;overview('symbols 1',sheet[:half]);overview('symbols 2',sheet[half:]);overview('symbols 3',[(t,[(textwrap.wrap(n,22),a) for n,a in L]) for t,L in OTHER])
+json.dump(worn,open(f'{R}/units.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)

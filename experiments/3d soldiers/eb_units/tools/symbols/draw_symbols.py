@@ -3,6 +3,8 @@
 
 Usage: draw_symbols.py <output folder>     (needs shapely, numpy, pillow, pycairo)
 The shields of Europa Barbarorum 2 (eb2.py) go the same way, after the drawn ones.
+set = where a symbol comes from: eb1 (the first mod: eb1_shields.json), eb2 (the second mod: eb2_shields.json, with its number there), user (his own picks).
+living = an animal, a person or a face is on it; original = the mod's own picture, in originals/.
 Every symbol sits in a box 2000 high. "whole" covers a shield (its box is the shield's face, its middle the shield's middle, u = half its
 height in drawing units: the shield's circle has radius 50), "sign" is a single sign for the middle (its box is its own).
 A piece's role says where the shield maker puts it (main, border, decoration, whole, division); stroke = its thinnest lines
@@ -46,22 +48,27 @@ def overview(made, groups, name, s=150, n=11):
     for g, l in L:
         d.text((16, y), g if g in FACTION else g.capitalize(), (30, 30, 30), font(22, '-Bold')); y += 38
         for j, t in enumerate(l):
-            x, yy = 16 + j % n * (s + 16), y + j // n * (s + 40); p = picture(t, s); im.paste((34, 32, 40), (x + (s - p.width) // 2, yy + (s - p.height) // 2), p); d.text((x + s / 2, yy + s + 6), t['name'], (110, 100, 85), font(11), anchor='mt')
+            x, yy = 16 + j % n * (s + 16), y + j // n * (s + 40); p = picture(t, s); im.paste((34, 32, 40), (x + (s - p.width) // 2, yy + (s - p.height) // 2), p); d.text((x + s / 2, yy + s + 6), title(t, g), (110, 100, 85), font(11), anchor='mt')
         y += -(-len(l) // n) * (s + 40) + 12
     im.save(f'{OUT}/{name}.png')
 
+EB1 = json.load(open(os.path.join(HERE, 'eb1_shields.json'), encoding='utf-8'))
+def title(t, h):
+    """Its name in home h: a shield of the second mod goes by the home's own unit that carries it, and its number."""
+    return f"{t['by'][h][0]} {t['no']}" if t['set'] == 'eb2' else t['name']
 made = []
 for line in open(os.path.join(HERE, 'symbols.txt'), encoding='utf-8'):
     if line[0] == '#' or not line.strip(): continue
     name, homes, kind, *units = (x.strip() for x in line.split('|')); homes = homes.split(', '); assert all(h in ORDER for h in homes), line
-    rings, w, _ = outlines(drawings.d[name], kind); made.append(dict(name=name, homes=homes, units=units[0].split(', ') if units else [], kind=kind, w=w, rings=rings))
+    e = EB1.get(name); extra = dict(set='eb1', living=e['living'], what=e['what'], original=e['original'] and 'eb1/' + e['original']) if e else dict(set='user')
+    rings, w, _ = outlines(drawings.d[name], kind); made.append(dict(name=name, **extra, homes=homes, units=units[0].split(', ') if units else [], kind=kind, w=w, rings=rings))
 missing = set(drawings.d) ^ {t['name'] for t in made}; assert not missing, missing
 for s in eb2.SHIELDS:
-    rings, w, _ = outlines(s['shape'], 'whole'); made.append(dict(name=s['name'], homes=s['homes'], units=s['units'], kind='whole', w=w, rings=rings, eb2=True))
+    rings, w, _ = outlines(s['shape'], 'whole'); made.append(dict(name=s['name'], homes=s['homes'], units=s['units'], kind='whole', w=w, rings=rings, set='eb2', no=s['no'], by=s['by'], living=s['living'], what='shield', original=f"eb2/{s['no']}.webp"))
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 for t in made:
     for h in t['homes']:
-        os.makedirs(f'{OUT}/{h}', exist_ok=True); open(f"{OUT}/{h}/{t['name'].replace(':', ' -')}.svg", 'w').write(f"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {t['w']} {HIGH}\"><path fill-rule=\"evenodd\" d=\"{path(t['rings'])}\"/></svg>\n")
+        os.makedirs(f'{OUT}/{h}', exist_ok=True); open(f"{OUT}/{h}/{title(t, h).replace(':', ' -')}.svg", 'w').write(f"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {t['w']} {HIGH}\"><path fill-rule=\"evenodd\" d=\"{path(t['rings'])}\"/></svg>\n")
 json.dump([{**{k: v for k, v in t.items() if k != 'rings'}, 'd': path(t['rings'])} for t in made], open(f'{OUT}/symbols.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 overview(made, FACTION, 'symbols of the factions'); overview(made, CULTURES, 'symbols of the cultures')
 ROLE = {'theme': 'main', 'border': 'border', 'decoration': 'decoration'}
