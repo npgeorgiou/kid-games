@@ -1055,4 +1055,4 @@ for _name in [*_where, *(n for n in _tags if n[0] == '@')]:
         _key = (_homes[0], shield_parts.ROW[_q['role']], f"{_n}, {_q['label']}")
         M[_key] = (f"cut from {'the full shield ' if _whole else 'the sign ' if _name[0] != '@' else ''}{_n}", G(_q['g'])); CUT[_key] = {**_q, **({'src': _n} if _name[0] != '@' else {})}
 for _key in [k for k in M if k[1] == 'border' and k not in CUT]:                 # a researched border: generated from its rows
-    _u = borders.strip(M[_key][1]); M[_key] = (M[_key][0], G(_u['g'])); CUT[_key] = dict(role='border', **{k: _u[k] for k in ('P', 'plain', 'plant', 'repeat', 'detail', 'thick', 'what')})
+    _u = borders.strip(M[_key][1]); M[_key] = (M[_key][0], G(_u['g'])); CUT[_key] = dict(role='border', **{k: _u[k] for k in shield_parts.STRIP if k in _u and k != 'g'})

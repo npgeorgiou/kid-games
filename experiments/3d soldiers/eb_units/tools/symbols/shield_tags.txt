@@ -10,6 +10,7 @@
 # shield 100 high, each mirrored on the lower half; @y! = only there; bands = a shield of bands), vbands @x <rows> (upright, mirrored left).
 # Rows, outer or upper first: a pattern of borders.py and its thickness, "." = a gap ("line 2 . 3 key 8"); " / @r" starts another border at radius r;
 # "@r~a~b" is a wreath: two branches from the foot up, open for a degrees on each side of the top and b of the foot.
+# ring @r rows / @r rows = borders round the middle (a ring is never a main symbol), their outer side r from it in the drawing's units; ring @a,b rows = a lozenge.
 # Regions: a number = radius (border: from it outward, others: inside it); r a b = ring; x a b, y a b = strip; ax a b, ay a b = both sides
 # (|x| or |y| from a to b); q = the pair of opposite quarters with more ink, qa = upper right and lower left, qb = the other two; peel n = the n outermost closed lines. Words: fixed (a border
 # of a straight-sided shield), long (only on long shields), fit (stretched to the shield, like a division).
@@ -91,13 +92,13 @@ garland | whole
 halves and scrolls | split lower; whole
 key pattern | bands @-34 line 1.6 . 1.4 key 8 / @-21 key 8 . 1.2 line 1.6
 little spirals | whole
-ring | border .9 = line 2; main
+ring | border .9 = line 2; ring @34 line 12
 rings and cross | route line 0 -1.2 0 1.2 .16 = line 3; route line -1.2 0 1.2 0 .15 = line 3 . 1 line 3; decoration
-spiral face | border .9 = line 1.8; main
+spiral face | border .9 = line 1.8; main each
 thin scrolls | whole
 three wheels | main long
 curled star | decoration ay .45 1.1; main
-diamond | border .9 = line 1.4; main fit
+diamond | border .9 = line 1.4; ring @40,21 line 3.4; main .3; decoration
 diamond and scrolls | whole
 eight spirals | main
 four petals | main
@@ -127,7 +128,7 @@ four serpents | border .92 = line 1.8; main .27; route line 0 -1.2 0 1.2 .3 = li
 four-point star | decoration ax .5 1.1; main
 framed scrolls | border peel 1 fixed = line 1.6; decoration ay .4 1.1; main
 knot of rings | main .6; decoration
-ring wall | border .88 = line 3; main
+ring wall | border .88 = line 3; ring @32.6 line 6.5 / @20 line 3; drop
 spoked wheel | border .9 = line 2; main
 cross | band @-8! line 2 . 1 twist 10:1.05 . 1 line 2; main each
 feathers | band @-46 line 2 . 2 line 2; whole
@@ -239,7 +240,7 @@ lozenge cloth | bands @-18! cloth 36
 meander edge | border .72 = line 3.4 . 1.8 fret 7.4; main long
 palmettes | whole
 quarters with eagles | border .92 = line 1.6; split quarters; main
-rings of the long shield | main .67; border .67 = line 2 . 1.6 line 11
+rings of the long shield | ring @15.2 line 2.2 . 2.2 line 2.2; drop .67; border .67 = line 2 . 1.6 line 11
 star and edge | border .88 = line 1.4 teeth 3.6:1.9; main
 star tendrils | whole
 stripes | bands y -.3 .3 @-12! line 3 . 3 line 12 . 3 line 3; route line .55 -1.2 .55 -.3 .4 = line 1.4 . 4 line 2; route line .55 .3 .55 1.2 .4 = line 1.4 . 4 line 2; route line -.55 -.3 -.55 -1.2 .4 = line 1.4 . 4 line 2; route line -.55 1.2 -.55 .3 .4 = line 1.4 . 4 line 2
@@ -308,3 +309,4 @@ horse and dots | main y -.6 .6; band @-36 dots 2.4:3.7
 cup and horns | main each
 body paint, spirals | main
 embroidered rosettes | main
+shield of seven arcs | border .945 = line 2.6; route arc 0.000 -1.000 .204 .2 = line 3.4 . 2 line 3; route arc 0.782 -0.623 .204 .2 = line 3.4 . 2 line 3; route arc 0.975 0.223 .204 .2 = line 3.4 . 2 line 3; route arc 0.434 0.901 .204 .2 = line 3.4 . 2 line 3; route arc -0.434 0.901 .204 .2 = line 3.4 . 2 line 3; route arc -0.975 0.223 .204 .2 = line 3.4 . 2 line 3; route arc -0.782 -0.623 .204 .2 = line 3.4 . 2 line 3; main

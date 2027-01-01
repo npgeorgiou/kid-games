@@ -31,3 +31,5 @@
 - After `draw_symbols.py` compare sheets of drawing and original for every changed shield before building.
 - Trying every template in the browser takes over half an hour: try the half-circle ones and a sample.
 - A boss in the shield maker is a round bump that falls off on every side: a rib or a bowl measured as a boss covers the whole shield.
+- Two shields of one texture look alike to a feature match: after cutting a finer original out of the mod's paint, look at it beside the old one (1353, 1359, 1360 came out as another shield).
+- Compare copies of a symbol in the shield's true proportions, never in the circle a long shield is pressed into: they come out tilted.

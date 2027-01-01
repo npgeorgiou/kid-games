@@ -23,6 +23,7 @@ TURNING = ('star', 'rosette', 'crescent', 'moon', 'spiral', 'triskele', 'whirl',
            'zigzag', 'arrow', 'spearhead', 'feather', 'wave', 'curl', 'hook', 'sign', 'awen', 'dot')      # signs that look right turned any way
 BENDING = ('sprig', 'branch', 'ear of')                       # long plants: bent along the shield's curve
 ROW = {'main': 'theme', 'border': 'border', 'band': 'band', 'decoration': 'decoration', 'whole': 'whole', 'division': 'whole'}
+STRIP = ('g', 'P', 'plain', 'plant', 'stem', 'foot', 'tip', 'repeat', 'detail', 'thick', 'T')      # what borders.py says of a border's unit
 FREE = ('main', 'decoration', 'whole')  # pieces placed by their own shape; a border is a strip laid along a route; a division fits the shield
 
 def polys(g): return [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and not p.is_empty]
@@ -73,20 +74,27 @@ def overlap(a, b):
 
 def pose(a, b):
     """How b lies against a: (turn in degrees, mirrored left-right) with the best overlap, and that overlap."""
-    if abs(a.area - b.area) > .25 * max(a.area, b.area): return None, 0
-    A, B = centred(a).simplify(.004), centred(b).simplify(.004); best = (None, 0)
-    if abs(A.length - B.length) > .3 * max(A.length, B.length): return None, 0
+    if abs(a.area - b.area) > .25 * max(a.area, b.area): return (None, False), 0
+    A, B = centred(a).simplify(.004), centred(b).simplify(.004); best = ((None, False), 0)
+    if abs(A.length - B.length) > .3 * max(A.length, B.length): return (None, False), 0
     look = lambda t, mir: overlap(affinity.rotate(affinity.scale(A, -1, 1, origin=(0, 0)) if mir else A, t, origin=(0, 0)), B)
     for mir in (False, True):
         for t in range(0, 360, 15):
             o = look(t, mir)
             if o > best[1]: best = ((t, mir), o)
-    if best[0] is None: return best
     (t, mir), o = best
+    if t is None: return best
     for d in (-10, -5, 5, 10):                                                        # the coarse turn made finer
         o2 = look((t + d) % 360, mir)
         if o2 > best[1]: best = (((t + d) % 360, mir), o2)
     return best
+
+def lies(a, b):
+    """How the copy b lies against a: [x, y, turn, mirrored], x, y = where the middle of a's box goes. Straight turns and mirrors first: a copy is tilted only if it clearly is."""
+    A, B = centred(a), centred(b); put = lambda t, m: affinity.rotate(affinity.scale(A, -1, 1, origin=(0, 0)) if m else A, t, origin=(0, 0))
+    o, t, m = max((overlap(put(t, m), B), t, m) for m in (False, True) for t in (0, 90, 180, 270)); (t2, m2), o2 = pose(a, b)
+    if t2 is not None and o2 > o + .15: t, m = t2, m2
+    x, y = mid(a); c = a.centroid; d = affinity.rotate(affinity.scale(Point(x - c.x, y - c.y), -1 if m else 1, 1, origin=(0, 0)), t, origin=(0, 0)); return [b.centroid.x + d.x, b.centroid.y + d.y, t, int(m)]
 
 def radial(g):
     """Looks the same turned by a part of a full turn (a star, a rosette, a wheel): the number of parts, else 0."""
@@ -94,15 +102,6 @@ def radial(g):
     if A.area == 0: return 0
     for n in (12, 10, 8, 6, 5, 4, 3):
         if overlap(A, affinity.rotate(A, 360 / n, origin=(0, 0))) > .8: return n
-    return 0
-
-def folds(g):
-    """How many equal parts a star, flower or wheel has: the most that a turn by one part still covers; -1 = rings and discs (any turn covers them), 0 = none."""
-    A = centred_box(g); turn = lambda a: overlap(A, affinity.rotate(A, a, origin=(0, 0)))
-    if A.is_empty: return 0
-    if min(turn(a) for a in (11, 17, 23)) > .74: return -1
-    for n in (24, 20, 18, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3):
-        if turn(360 / n) > .74 and turn(180 / n) < turn(360 / n) - .12: return n
     return 0
 
 def mid(g): x0, y0, x1, y1 = g.bounds; return (x0 + x1) / 2, (y0 + y1) / 2
@@ -142,21 +141,39 @@ def pieces(ink):
     out.sort(key=lambda m: -m.area); merged = []
     for m in out:
         filled = lambda h: unary_union([Polygon(p.exterior) for p in polys(h)])          # a thin ring round other pieces is no body that holds them
-        host = next((h for h in merged if h[0].area > m.area and h[0].area > .2 * filled(h[0]).area and filled(h[0]).buffer(.005).contains(m)), None)
+        host = next((h for h in merged if h[0].area > m.area and h[0].area > .2 * filled(h[0]).area and filled(h[0]).buffer(.005).contains(m) or filled(h[0]).contains(m) and math.hypot(mid(m)[0] - mid(h[0])[0], mid(m)[1] - mid(h[0])[1]) < .03 and m.bounds[2] - m.bounds[0] > .55 * (h[0].bounds[2] - h[0].bounds[0])), None)      # or one outline inside the other, round one middle
         if host: host[0] = host[0].union(m)
         else: merged.append([m])
     out = [m[0] for m in merged]
     def size(m): b = m.bounds; return max(b[2] - b[0], b[3] - b[1])
+    alone = list(out); many = [sum(abs(h.area - m.area) < .1 * m.area for h in out) for m in out]      # four or more alike belong only to something there is as often
     for i in sorted(range(len(out)), key=lambda i: out[i].area):                   # a much smaller part close by is part of it (a beard, a wing, a brow, a trunk's rings)
         m = out[i]
-        near = [j for j, h in enumerate(out) if h is not None and m is not None and j != i and (m.area < .35 * h.area or m.bounds[3] - m.bounds[1] < .5 * (h.bounds[3] - h.bounds[1]) and m.area < h.area) and h.distance(m) < .1 and h.area > .2 * unary_union([Polygon(p.exterior) for p in polys(h)]).area]
+        near = [j for j, h in enumerate(out) if h is not None and m is not None and j != i and (many[i] < 4 or many[i] == many[j]) and alone[j].distance(m) < .1 and (m.area < .35 * h.area or m.bounds[3] - m.bounds[1] < .5 * (h.bounds[3] - h.bounds[1]) and m.area < h.area) and h.distance(m) < .1 and h.area > .2 * unary_union([Polygon(p.exterior) for p in polys(h)]).area]
         if near: j = min(near, key=lambda j: out[j].distance(m)); out[j] = out[j].union(m); out[i] = None
+    for i in sorted((i for i, m in enumerate(out) if m is not None), key=lambda i: out[i].area):      # what lies in the hollow of a symbol (the dot in a crescent) belongs to it
+        m = out[i]; hosts = [j for j, h in enumerate(out) if h is not None and m is not None and j != i and size(m) < .9 * size(h) and size(h) < 1.1 and h.convex_hull.intersection(m).area > .4 * m.area]
+        if hosts: j = min(hosts, key=lambda j: out[j].area); out[j] = out[j].union(m); out[i] = None
+    out = bunches(out)
     for i, m in enumerate(out):                                                     # two small mirrored copies close together are one sign
         if m is None or size(m) > .35 or radial(m): continue
         for j in range(i + 1, len(out)):
             h = out[j]
             if h is not None and size(h) <= .35 and h.distance(m) < .3 * size(m) and pose(m, h)[1] > .6: out[i] = m = m.union(h); out[j] = None
     return [m for m in out if m is not None] + level
+
+def bunches(out):
+    """Small equal signs standing in equal bunches of 2 to 5, the bunches well apart (three dots in each half circle): each bunch is one piece."""
+    small = [i for i, m in enumerate(out) if m is not None and max(m.bounds[2] - m.bounds[0], m.bounds[3] - m.bounds[1]) < .34]
+    for i in small:
+        L = [j for j in small if out[i] is not None and out[j] is not None and abs(out[j].area - out[i].area) < .4 * out[i].area]
+        if len(L) < 4: continue
+        C = np.array([out[j].centroid.coords[0] for j in L]); D = np.hypot(*(C[:, None] - C[None]).transpose(2, 0, 1)); np.fill_diagonal(D, 9); link = 1.5 * D.min(1).max(); name = list(range(len(L)))
+        for a, b in zip(*np.nonzero(D < link)): old, new = name[a], name[b]; name = [new if x == old else x for x in name]
+        B = [[j for j, x in zip(L, name) if x == k] for k in dict.fromkeys(name)]; apart = min((D[a, b] for a in range(len(L)) for b in range(len(L)) if name[a] != name[b]), default=0)
+        if len(B) > 1 and len({len(b) for b in B}) == 1 and 2 <= len(B[0]) <= 5 and apart > 1.25 * link:
+            for b in B: out[b[0]] = unary_union([out[j] for j in b]); out[:] = [None if j in b[1:] else m for j, m in enumerate(out)]
+    return out
 
 def group(ps):
     out = []
@@ -200,6 +217,13 @@ def route_of(w):
         leg = [(u * s).round(4) for s in np.linspace(.8, .05, 12)]; return [list(np.add(half[0], q)) for q in leg] + half + [list(np.add(half[-1], q)) for q in leg[::-1]], t
     if k == 'bow': cx, cy, r, a, b, t = v; return circle_pts(r, cx, cy, a - 90, b - 90, 120), t
     raise ValueError(f'unknown route {w}')
+
+def ring_of(w, T):
+    """The middle line of a border round the middle, T thick, its outer side as its tag says: [r] = a circle, [half height, half width] = a lozenge; in the drawing's own units."""
+    w = [float(x) for x in w]
+    if len(w) == 1: return np.array(circle_pts(w[0] - T / 2, n=120))
+    a, b = w; k = 1 - T / 2 * math.hypot(a, b) / (a * b); P = np.array([(0, -a), (b, 0), (0, a), (-b, 0)]) * k
+    return np.concatenate([p + (q - p) * np.linspace(0, 1, 24, endpoint=False)[:, None] for p, q in zip(P, np.roll(P, -1, 0))])
 
 def closed_lines(ink, n):
     """The n outermost closed lines round the middle (a frame of any shape)."""
@@ -278,10 +302,10 @@ def take_apart(g, part_tags, whole=True, figures={}, half=None):
     def border(text, role='border'):                                               # the border (along the edge) or band (inside) of these rows, a piece once
         if (text, role) not in units:
             u = borders.strip(text); units[text, role] = u; u['label'] = label(role)
-            parts.append(dict(role=role, label=u['label'], **{k: u[k] for k in ('g', 'P', 'plain', 'plant', 'repeat', 'detail', 'thick', 'what')}))
+            parts.append(dict(role=role, label=u['label'], **{k: u[k] for k in STRIP if k in u}))
         return units[text, role]
     def route(text, pts, kind, flip=False, **more):
-        u = border(text, 'border' if kind == 'edge' else 'band'); parts.append(dict(role='route', label=u['label'], kind=kind, pts=[[round(x, 3), round(y, 3)] for x, y in pts], closed=kind == 'edge', t=round(u['T'] / hh, 4), flip=flip, **more))
+        u = border(text, 'border' if kind in ('edge', 'ring') else 'band'); parts.append(dict(role='route', label=u['label'], kind=kind, pts=[[round(x, 3), round(y, 3)] for x, y in pts], closed=kind in ('edge', 'ring'), t=round(u['T'] / hh, 4), flip=flip, **more))
     def starts(spec):                                                              # "@-44 line 2 / @-24! key 8" -> [(where, only there, rows)]
         for one in spec.split(' / '):
             at, rows = one.split(' ', 1) if one[0] == '@' else ('@' + str(hh), one); yield at.strip('@!'), at.endswith('!'), rows
@@ -289,11 +313,17 @@ def take_apart(g, part_tags, whole=True, figures={}, half=None):
         if not t or t[0] == 'split': continue
         role, w = t[0], t[1:]; spec = None
         if '=' in w: spec, w = ' '.join(w[w.index('=') + 1:]), w[:w.index('=')]
-        elif role in ('bands', 'vbands', 'band'): i = next(i for i, x in enumerate(w) if x[0] == '@'); spec, w = ' '.join(w[i:]), w[:i]
+        elif role in ('bands', 'vbands', 'band', 'ring'): i = next(i for i, x in enumerate(w) if x[0] == '@'); spec, w = ' '.join(w[i:]), w[:i]
         if role == 'route':
             pts, wide = route_of(w); left = take(left, LineString(pts).buffer(wide / 2), True)[1]; route(spec, pts, 'line' if w[0] == 'line' else 'arc'); continue
+        if role == 'ring':                                                         # a border round the middle: @r rows, its outer side at r; @a,b rows = a lozenge a high and b wide to each side
+            for r, _, rows in starts(spec):
+                T = borders.strip(rows)['T']; P = ring_of(r.split(','), T); q = P / [hw, hh]; left = take(left, affinity.scale(LineString([*P, P[0]]).buffer(T / 2 + .25), 1 / hw, 1 / hh, origin=(0, 0)), True)[1]; route(rows, q, 'ring')
+            continue
         if role == 'border':                                                       # along the edge, one or more, outer first
-            left = left.difference(closed_lines(left, int(w[1])).buffer(1e-6)) if w[0] == 'peel' else take(left, region(w, role), True)[1]
+            if w[0] == 'peel':                                                      # only the line itself: what grows out of it stays
+                T = max(borders.strip(rows)['T'] for _, _, rows in starts(spec)) / min(hh, hw); rim = unary_union([p.intersection(Polygon(p.exterior).exterior.buffer(1.3 * T)) for p in polys(closed_lines(left, int(w[1])))])
+            left = left.difference(rim.buffer(1e-6)) if w[0] == 'peel' else take(left, region(w, role), True)[1]
             if w[0] != 'peel': edge = region(w, role).buffer(.01); left = unary_union([p for p in polys(left) if p.area > SPECK or not p.intersects(edge)])      # and the crumbs the cut leaves
             for r, _, rows in starts(spec):
                 r, *branch = (float(x) for x in r.split('~')); route(rows, [], 'edge', off=round(1 - r / hh, 4), fixed='fixed' in w, **(dict(open=branch) if branch else {})); inner = min(inner, (r - units[rows, 'border']['T']) / hh)
@@ -319,20 +349,21 @@ def take_apart(g, part_tags, whole=True, figures={}, half=None):
         if role == 'whole': free('whole', ink, one_slot, only=only, split=split); continue
         if role == 'main' and 'each' not in w: free('main', ink, one_slot, only=only, fit='fit' in w); continue
         G = [upright_first(gr) for gr in groups(ink) if gr[0].area * len(gr[1]) >= SPECK]      # many small copies (dots) are a pattern, a single crumb is none
-        tall = max((gr[0].bounds[3] - gr[0].bounds[1] for gr in G), default=0)
+        tall = max((gr[0].bounds[3] - gr[0].bounds[1] for gr in G), default=0); heart = next((gr[0].area for gr in G if len(gr[1]) == 1 and math.hypot(*mid(gr[0])) < .15), 0)      # one in the middle: what stands round it is secondary
         for one, copies in G:
             b = one.bounds
-            if len(copies) == 1 and max(b[2] - b[0], b[3] - b[1]) > 6 * min(b[2] - b[0], b[3] - b[1]): lines.append(one); continue      # a ground line
-            r = 'decoration' if role == 'main' and b[3] - b[1] < .5 * tall else role       # beside the main subject a figure under half its height is a secondary symbol
-            slots = [[round((c.bounds[0] + c.bounds[2]) / 2, 3), round((c.bounds[1] + c.bounds[3]) / 2, 3), t, int(m)] for c, (t, m) in copies]
+            if max(b[2] - b[0], b[3] - b[1]) > 6 * min(b[2] - b[0], b[3] - b[1]) and (len(copies) == 1 or b[3] - b[1] < .045 and b[2] - b[0] > .35): lines += [c for c, _ in copies]; continue      # ground lines
+            r = 'decoration' if role == 'main' and (b[3] - b[1] < .5 * tall or len(copies) > 1 and one.area < heart) else role       # beside the main subject a figure under half its height is a secondary symbol
+            slots = [[round(x / 50 * hh / hw, 3), round(y / 50, 3), t, m] for x, y, t, m in (lies(real(one), real(c)) for c, _ in copies)]
             D_ = [math.hypot(x, y) for x, y, *_ in slots]
-            if len(slots) >= 3 and min(D_) > .2 and max(D_) < 1.15 * min(D_):     # copies round the middle: each turned the same way to it (the first one's way)
-                a0 = math.degrees(math.atan2(slots[0][1], slots[0][0])) - slots[0][2]
-                for q in slots: q[2] = round((math.degrees(math.atan2(q[1], q[0])) - a0) % 360) if not q[3] else q[2]
-            free(r, one, slots, turned=any(t not in (0, 180) for _, (t, _) in copies), only=only)
+            if len(slots) >= 3 and min(D_) > .2 and max(D_) < 1.15 * min(D_) and any(q[2] % 90 for q in slots):     # copies turned round the middle: each exactly the same way to it
+                a0 = math.degrees(math.atan2(slots[0][1], slots[0][0])) - slots[0][2]; way = [(math.degrees(math.atan2(y, x)) - a0) % 360 for x, y, *_ in slots]
+                if all(not q[3] and abs((q[2] - w + 180) % 360 - 180) < 12 for q, w in zip(slots, way)):
+                    for q, w in zip(slots, way): q[2] = round(w, 1)
+            free(r, one, slots, turned=any(q[2] not in (0, 180) for q in slots), flips=any(q[2] == 180 for q in slots), only=only)
     inside = unary_union(design) if design else None
     small = [p for p in parts if p['role'] == 'decoration' and max(p['size']) < .3]      # a design with tiny signs, or without the bands or fields between its parts, is no main
-    if inside is not None and not small and not any(p['role'] in ('whole', 'division') or p.get('kind') in ('line', 'arc') for p in parts) and sum(p['role'] in FREE and not p.get('extra') for p in parts) > 1:
+    if inside is not None and not small and not any(p['role'] in ('whole', 'division') or p.get('kind') in ('line', 'arc', 'ring') for p in parts) and sum(p['role'] in FREE and not p.get('extra') for p in parts) > 1:
         free('whole', inside, [], extra=True, split=split)                             # the whole design, ready-made, as a main symbol
     return dict(family=family(hw / hh, part_tags) if whole or 'border' in words else 'any', aspect=hw / hh, split=split, inner=inner, sign=not whole,
                 bands=any(p.get('band') for p in parts), parts=parts,

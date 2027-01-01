@@ -559,32 +559,43 @@ function drawCut() {
   $('homes').replaceChildren(...list); $('board').replaceChildren(...board); $('homes').scrollTop = z; $('board').scrollTop = y; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
 }
 
-// ---------------- SECTION: READING -- how each symbol is taken apart, in a few fixed words
+// ---------------- SECTION: READING -- how each symbol is taken apart: how many borders, bands, mains and secondaries, and where
 const pieceNamed = new Map(); for (const m of D.motifs) if (!pieceNamed.has(m.name)) pieceNamed.set(m.name, m);
 const symbolNamed = new Map(D.symbols.map(o => [o.label, o])), partPiece = (L, p) => pieceNamed.get(L.name + ', ' + p.label);
 const FIELD = {halves: '2 colours, left and right', upper: '2 colours, top and bottom', lower: '2 colours, top and bottom', quarters: '2 colours, in quarters'};
 const roundOnly = L => L.parts.some(p => p.kind === 'arc');                        // half circles round the middle: only a round shield holds them
+const SWAPS = {halves: [-1, 1], upper: [1, -1], lower: [1, -1]};                      // the mirror that lays one half of a divided field on the other
+const thick = t => t < 2.5 ? 'narrow' : t < 7 ? 'medium' : 'wide';                // a border's width, shield 100 high
 function placesOf(slots) {
-  const [[x, y], b] = slots, n = slots.length;
-  if (n === 1) return Math.hypot(x, y) < .3 ? 'middle' : Math.abs(y) > Math.abs(x) ? y < 0 ? 'top' : 'bottom' : x < 0 ? 'left' : 'right';
-  if (n === 2) return (Math.abs(y - b[1]) < .15 ? 'left and right' : Math.abs(x - b[0]) < .15 ? 'top and bottom' : 'crosswise') + (!!slots[0][3] !== !!b[3] ? ', mirrored' : '');
-  return ringed(slots) && n !== 4 ? 'ring' : n === 4 ? 'four corners or sides' : 'spread';
+  const [[x, y], b] = slots, n = slots.length, far = slots.map(q => Math.hypot(q[0], q[1]));
+  if (n === 1) return Math.hypot(x, y) < .3 ? 'in the middle' : Math.abs(y) > Math.abs(x) ? y < 0 ? 'at the top' : 'at the bottom' : x < 0 ? 'on the left' : 'on the right';
+  if (n === 2) return 'twins, ' + (Math.abs(y - b[1]) < .15 ? 'left and right' : Math.abs(x - b[0]) < .15 ? 'top and bottom' : 'crosswise');
+  return n !== 4 && Math.max(...far) < 1.15 * Math.min(...far) ? 'radial, in a ring' : n === 4 ? 'four, in the corners or on the sides' : 'spread';
 }
-function subject(m, living) { const what = m.dot ? 'dot' : m.folds < 0 ? 'rings' : m.folds ? m.folds + '-part star or wheel' : living ? 'figure' : 'sign'; return m.disc ? 'light ' + what + ' on a dark disc' : what; }
-function explain(L) {
+function swapsColours(L) {                                                          // a divided field whose symbols stand mirrored on both colours
+  const m = SWAPS[L.split], P = L.parts.filter(p => p.slots?.length && !p.extra); if (!L.split || !P.length) return false;
+  const other = (x, y) => m ? [x * m[0], y * m[1]] : [-x, y], all = P.flatMap(p => p.slots.map(([x, y]) => [x, y, Math.max(...p.size)]));
+  return all.some(([x, y, s]) => { const [a, b] = other(x, y); return Math.hypot(a - x, b - y) < .1 || all.some(q => Math.hypot(q[0] - a, q[1] - b) < .2 && near(q[2], s, 1.35)); });
+}
+function explain(L) {                                                               // only what its template is made of and where it goes, never what is painted on it
   if (L.reads) return L.reads;
-  const living = symbolNamed.get(L.name)?.living, out = [`Shape: ${L.sign ? 'any, a single sign' : roundOnly(L) ? 'round only' : {round: 'round', long: 'long', rect: 'straight-sided'}[L.family] || 'any'}`], routes = L.parts.filter(p => p.role === 'route'), division = L.parts.some(p => p.role === 'division');
-  out.push('Field: ' + (L.split ? FIELD[L.split] : division ? 'patterned' : '1 colour'));
-  const edges = routes.filter(p => p.kind === 'edge'); edges.forEach((p, i) => out.push(`Border${edges.length > 1 ? ' ' + (i + 1) : ''}: ${partPiece(L, p).what}${p.open ? ', wreath open at the top' : ''}`));
-  const bands = new Map(); for (const p of routes) if (p.kind !== 'edge') bands.set(p.label, [...(bands.get(p.label) || []), p]);
-  for (const B of bands.values()) { const [a, b] = [B[0].pts[0], B[0].pts[B[0].pts.length - 1]], way = B[0].kind === 'arc' ? 'half circle' : Math.abs(a[0] - b[0]) < .02 ? 'upright' : Math.abs(a[1] - b[1]) < .02 ? 'level' : 'slanted'; out.push(`Band: ${B.length} × ${way}, ${partPiece(L, B[0]).what}`); }
-  for (const [role, word] of [['main', 'Main'], ['decoration', 'Secondary']]) for (const p of L.parts) if (p.role === role && !p.extra) out.push(`${word}: ${p.slots.length} × ${subject(partPiece(L, p), living)}, ${placesOf(p.slots)}`);
+  const routes = L.parts.filter(p => p.role === 'route'), edges = routes.filter(p => p.kind === 'edge'), rings = routes.filter(p => p.kind === 'ring'), division = L.parts.some(p => p.role === 'division'), count = n => n === 1 ? '1' : String(n);
+  const out = [`Shape: ${L.sign && !edges.length ? 'any' : roundOnly(L) ? 'round only' : {round: 'round', long: 'long', rect: 'straight-sided'}[L.family] || 'any'}`];
+  out.push('Field: ' + (L.split ? FIELD[L.split] + (swapsColours(L) ? '; the symbols swap colours with it' : '') : division ? 'patterned' : '1 colour'));
+  const all = [...edges.map(p => [p, 'along the edge']), ...rings.map(p => [p, 'round the middle'])];
+  if (all.length) out.push(`Borders: ${all.length} (${all.map(([p, where]) => thick(p.t * 50) + (p.open ? ', two branches open at the top' : '') + ', ' + where).join('; ')})`);
+  const bands = new Map(); for (const p of routes) if (p.kind !== 'edge' && p.kind !== 'ring') bands.set(p.label, [...(bands.get(p.label) || []), p]);
+  for (const B of bands.values()) { const [a, b] = [B[0].pts[0], B[0].pts[B[0].pts.length - 1]], arc = B[0].kind === 'arc', way = arc ? 'half circles' : Math.abs(a[0] - b[0]) < .02 ? 'upright' : Math.abs(a[1] - b[1]) < .02 ? 'level' : 'slanted'; out.push(`Bands: ${B.length} ${way}${arc ? ', radial, open to the edge' : ''} (${thick(B[0].t * 50)})`); }
+  const mains = L.parts.filter(p => p.role === 'main' && !p.extra), seconds = L.parts.filter(p => p.role === 'decoration' && !p.extra), arcs = routes.filter(p => p.kind === 'arc');
+  const total = P => P.reduce((n, p) => n + p.slots.length, 0), inArc = p => arcs.length && p.slots.every(([x, y]) => Math.hypot(x, y) > .7) && p.slots.length === arcs.length;
+  for (const p of mains) out.push(`Main: ${p.slots.length}, ${placesOf(p.slots)}${mains.length === 1 && p.slots.length === 1 && seconds.length ? ', leaves room for ' + (total(seconds) === 1 ? 'a secondary' : total(seconds) + ' secondaries') : ''}`);
+  for (const p of seconds) out.push(`Secondary: ${p.slots.length}, ${inArc(p) ? 'radial, one inside each half circle' : placesOf(p.slots)}`);
   if (L.parts.some(p => p.role === 'whole' && !p.extra)) out.push('Full pattern: never cut');
   return L.reads = out;
 }
 function explainPiece(m) {
-  if (m.what) return `${PART[m.row]}: ${m.what}`;
-  return m.role === 'division' ? 'Field division: fills the shield' : m.row === 'whole' ? 'Full pattern: never cut' : `${PART[m.row]}: ${subject(m, m.from ? m.from.living : false)}`;
+  if (m.kind === 'strip') return `${PART[m.row]}: ${thick(m.deep)}${m.plant ? ', can be two branches open at the top' : ''}`;
+  return m.role === 'division' ? 'Field division: fills the shield' : m.row === 'whole' ? 'Full pattern: never cut' : `${PART[m.row]}: ${m.disc ? 'with its own disc' : m.turns ? 'may be turned any way' : 'stands upright'}`;
 }
 function readAs(lines) { const box = el('div', 'reads'); for (const l of lines) { const [a, ...b] = l.split(': '), d = el('div'); d.append(el('b', '', a + ':'), ' ' + b.join(': ')); box.append(d); } return box; }
 function apartOf(L) { if (L.apart === undefined) { const c = compose(symbolNamed.get(L.name)?.homes[0] || '', exampleShape(L), L, () => .5, 'apart'); L.apart = c ? shieldSvg(c, ['#fbf8f1', '#2b2a26'], true) : ''; } return L.apart; }
@@ -658,7 +669,7 @@ function finer(r, step) {                                                       
 // A piece's rings: a free one centred, 1 high (pw its width); a border's unit P long and 1 thick; a division or lines in the circle (radius 1).
 function geo(m) {
   if (m.geo) return m.geo;
-  if (m.kind === 'strip') { m.geo = ringsOf(m.ud).map(r => finer(r.map(([x, y]) => [x / HIGH, y / HIGH]), .08)); m.pw = m.P; return m.geo; }
+  if (m.kind === 'strip') { if (m.tip) for (const k of ['foot', 'tip']) m[k + 'Geo'] = ringsOf(m[k]).map(r => finer(r.map(([x, y]) => [x / HIGH, y / HIGH]), .08)); m.geo = ringsOf(m.ud).map(r => finer(r.map(([x, y]) => [x / HIGH, y / HIGH]), .08)); m.pw = m.P; return m.geo; }
   const R = ringsOf(m.d), free = m.kind === 'sign', k = free ? 1 / HIGH : m.u / 1000 / 50;
   m.geo = R.map(r => r.map(([x, y]) => [(x - m.w / 2) * k, (y - HIGH / 2) * k])); m.pw = m.w / HIGH;
   return m.geo;
@@ -712,10 +723,16 @@ function along(R, s) {                                                          
   const a = R.P[lo], b = R.P[lo + 1], l = R.cum[lo + 1] - R.cum[lo] || 1e-9, t = (s - R.cum[lo]) / l, tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l;
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, -ty, tx];
 }
-function layStrip(m, R, th, flip) {                                                 // the unit repeated along R, th thick, a whole number of times
-  const g = geo(m), n = Math.max(1, Math.round(R.L / (m.P * th))), sx = R.L / (n * m.P * th), out = [];
-  for (let i = 0; i < n; i++) for (const r of g) out.push(r.map(([u, v]) => { const [x, y, nx, ny] = along(R, (i * m.P + u) * th * sx), o = ((flip ? 1 - v : v) - .5) * th; return [x + nx * o, y + ny * o]; }));
+function layStrip(m, R, th, flip) {                                                 // the unit repeated along R, th thick, a whole number of times; a branch begins with its foot and ends with its tip
+  const g = geo(m), n = Math.max(1, Math.round(R.L / (m.P * th))), tip = !R.closed && m.tip && n > 3 ? 1 : 0, sx = R.L / ((n + .6 * tip) * m.P * th), out = [];
+  for (let i = 0; i < n + tip; i++) for (const r of !tip || i > 0 && i < n ? g : i ? m.tipGeo : m.footGeo) out.push(r.map(([u, v]) => { const [x, y, nx, ny] = along(R, (i * m.P + u) * th * sx), o = ((flip ? 1 - v : v) - .5) * th; return [x + nx * o, y + ny * o]; }));
   return out;
+}
+function crossing(mid, foot, th, wide) {                                            // the feet of a wreath's two branches: each stem goes on over the other one and ends outside it
+  return [1, -1].map(side => {
+    const P = Array.from({length: 24}, (_, i) => { const t = -1.15 + 2.15 * i / 23, a = ((90 - side * t * foot) % 360 + 360) % 360, j = Math.floor(a), f = a - j, [x0, y0] = mid[j], [x1, y1] = mid[(j + 1) % 360], x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f, k = 1 + Math.max(0, (1 - t) / 2) ** 1.6 * .34 * th / Math.hypot(x, y); return [x * k, y * k]; });
+    const R = route(P, false), line = o => P.map((_, i) => { const [x, y, nx, ny] = along(R, R.L * i / 23); return [x + nx * o, y + ny * o]; }); return [...line(wide / 2), ...line(-wide / 2).reverse()];
+  });
 }
 function bendPlant(m, sh, f, from, len, back) {                                      // a long plant along the shield's curve, f of the way out, its middle at the angle from (degrees), len long
   const R = route(sh.edge.map(([x, y]) => [x * f, y * f]), true), a = (m.bends + (back ? 180 : 0)) * Math.PI / 180, c = Math.cos(a), si = Math.sin(a), g = geo(m), P = g.flat().map(([x, y]) => [x * si - y * c, x * c + y * si]);
@@ -793,7 +810,7 @@ function compose(home, sh, L, rnd, own, shrink = 1) {                           
     const g = geo(m), out = [];
     for (const [X, Y, rot, mir] of spots) {
       let t = rot, flip = mir;
-      if (!m.turns) { if (t === 180) flip = !flip; t = 0; }                         // a figure stays upright: a turn half round becomes a mirror
+      if (!m.turns && own !== 'apart') { if (t === 180) flip = !flip; t = 0; }                         // a figure stays upright: a turn half round becomes a mirror
       const c = Math.cos(t * Math.PI / 180), si = Math.sin(t * Math.PI / 180);
       out.push(...g.map(r => r.map(([x, y]) => { x *= s; y *= s; if (flip) x = -x; return [X + x * c - y * si, Y + x * si + y * c]; })));
     }
@@ -822,7 +839,7 @@ function compose(home, sh, L, rnd, own, shrink = 1) {                           
     return null;
   };
   const seconds = L.parts.filter(p => p.role === 'decoration' && (own || !ownPiece(p.label).dot || p.slots.length > 2)), hasRing = seconds.some(p => ringed(p.slots) && !ownPiece(p.label).dot);      // rings of dots: big ones are places for secondary symbols, small ones stay dots
-  const routes = L.parts.filter(p => p.role === 'route'), edges = routes.filter(p => p.kind === 'edge'), across = routes.filter(p => p.kind !== 'edge');
+  const routes = L.parts.filter(p => p.role === 'route'), edges = routes.filter(p => p.kind === 'edge'), circles = routes.filter(p => p.kind === 'ring'), across = routes.filter(p => p.kind !== 'edge' && p.kind !== 'ring');
   const chosen = {};                                                                // one border per route label: copies of a band stay alike
   const borderFor = (p, th, length, least, test) => {
     if (chosen[p.label]) return chosen[p.label];
@@ -832,13 +849,18 @@ function compose(home, sh, L, rnd, own, shrink = 1) {                           
   const deep = edges.length ? Math.max(...edges.map(p => p.off + p.t)) * H * Math.min(1, wide) : 0, slim = Math.min(1, wide) * (own || !deep ? 1 : Math.min(1, EDGE * S / H / deep));      // never deeper than EDGE
   for (const p of edges) {                                                          // the borders along the edge, the outer one first
     const th = p.t * H * slim, off = p.off * H * slim, m = borderFor(p, th, sh.length, 14, L.bands ? plainBorder : p.open ? m => m.plant : () => true); if (!m) { if (L.bands) continue; return null; }
-    const mid = inset(sh, off + th / 2), ways = p.open ? branches(mid, ...p.open) : [route(mid, true)], R = ways.flatMap(w => layStrip(m, w, th, false)); edgeTh = off + th;
-    inks.push({role: 'border', rings: R}); if (own !== 'apart') fill(room, R, OUT); inner = inset(sh, edgeTh); lines.push(...ways.map(w => ({route: w.P, closed: w.closed})));
+    const mid = inset(sh, off + th / 2), ways = p.open ? branches(mid, ...p.open) : [route(mid, true)], R = ways.flatMap(w => layStrip(m, w, th, false)); edgeTh = off + th; const cross = p.open && m.stem && p.open[1] < 15 ? crossing(mid, p.open[1], th, Math.max(m.stem * th, .7)) : [];
+    inks.push({role: 'border', rings: R}, ...cross.map(r => ({role: 'border', rings: [r]}))); if (own !== 'apart') { fill(room, R, OUT); for (const r of cross) fill(room, [r], OUT); } inner = inset(sh, edgeTh); lines.push(...ways.map(w => ({route: w.P, closed: w.closed})));
   }
-  if (edges.length) k = Math.min(1.25, Math.max(.75, (1 - edgeTh / S) / L.inner));
+  if (edges.length && own !== 'apart') k = Math.min(1.25, Math.max(.75, (1 - edgeTh / S) / L.inner));
   const RANK = {main: 0, whole: 1}, solos = L.parts.filter(p => !p.extra && FREE_ROLES.includes(p.role)).sort((a, b) => RANK[a.role] - RANK[b.role]);
-  const arcs = across.some(p => p.kind === 'arc'), heart = across.length && solos.find(p => middle(p) && Math.max(...p.size) < (arcs ? 1.3 : .9)), hole = heart && !arcs ? Math.max(heart.size[0] * W, heart.size[1] * H) / 2 * k * sc + CLEAR : 0;      // a main in the middle of bands or arms: they stop round it; between half circles it is as small as leaves room round it
+  const arcs = across.some(p => p.kind === 'arc'), heart = (across.length || circles.length) && solos.find(p => middle(p) && Math.max(...p.size) < (arcs ? 1.3 : .9)), hole = heart && !arcs ? Math.max(heart.size[0] * W, heart.size[1] * H) / 2 * k * sc + CLEAR : 0;      // a main in the middle of bands or arms: they stop round it; between half circles it is as small as leaves room round it
   if (heart) heart.small = true;
+  for (const p of circles) {                                                        // the borders round the middle: the main inside them, everything else outside
+    const th = p.t * H * Math.min(1, wide) * sc * k, pts = p.pts.map(([x, y]) => at(x, y)), R = route(pts, true), least = Math.min(...pts.map(([x, y]) => Math.hypot(x, y - by))) - th / 2; if (own !== 'apart' && sh.boss && least < sh.boss[2] + 1) return null;
+    const m = borderFor(p, th, R.L, 8, m => !m.plant || m.repeat); if (!m) return null; const ink = layStrip(m, R, th, false); inks.push({role: 'border', rings: ink}); lines.push({route: pts, closed: true});
+    if (own !== 'apart') { const side = o => pts.map((_, i) => { const [x, y, nx, ny] = along(R, R.L * i / pts.length); return [x + nx * o, y + ny * o]; }); fill(room, [side(th / 2), side(-th / 2)], TAKEN); }
+  }
   const holeR = Math.max(sh.boss && own !== 'apart' ? sh.boss[2] + 2.5 : 0, heart && !L.bands ? hole : 0), clip = holeR ? [inner, circle(0, by, holeR)] : [inner];
   const pass = rings => { if (own !== 'apart') fill(room, rings, TAKEN); };
   for (const p of across) {                                                         // bands, cross arms, half circles
@@ -853,7 +875,7 @@ function compose(home, sh, L, rnd, own, shrink = 1) {                           
     if (!own && !clear(room, R, false, 0)) return null; take('line', R, clip);
   }
   if (division) { const m = ownPiece(division.label), R = geo(m).map(r => r.map(([x, y]) => stretch(sh, x, y, Math.hypot(x, y) > .97 ? 1.15 : 1))); kinds++; used.push(m.label); inks.push({role: 'division', rings: R}); if (seconds.length || solos.length) pass(R); }
-  const keepsPlaces = p => across.length || division || L.split || solos.length > 1 || p.slots.length >= 5 || ringed(p.slots);      // those round the middle, between arms or in fields keep the template's places
+  const keepsPlaces = p => across.length || circles.length || division || L.split || solos.length > 1 || p.slots.length >= 5 || ringed(p.slots);      // those round the middle, between arms or in fields keep the template's places
   if (own) seconds.forEach(p => { const m = ownPiece(p.label), size = (geo(m), Math.min(p.size[0] * W * k * sc / m.pw, p.size[1] * H * k * sc)), R = placed(m, p.slots.map(([x, y, t, mir]) => [...at(x, y), t, mir]), size); if (own === 'apart' || size >= .8 * secondLeast(m, 6) && clear(room, R, false)) take('decoration', R); });      // on a shield no tiny ones, not even its own
   for (const p of solos) {
     const boss = sh.boss && middle(p), good = m => own === 'apart' || fits(m) && (!boss || m.core > 0);
@@ -881,7 +903,7 @@ function compose(home, sh, L, rnd, own, shrink = 1) {                           
     const mine = ownPiece(p.label), bare = mine.dot && Math.max(...p.size) < .08, P = bare ? [] : pool(home, 'decoration', m => !p.turned || m.turns, fam);
     let found = false;
     for (const m of new Set(P.length ? [choose(P, rnd), choose(P, rnd), choose(P, rnd)] : [])) {
-      geo(m); const spots = p.slots.map(([x, y]) => { const [X, Y] = at(x, y); return [X, Y, ...facing(m, X, Y)]; }), least = secondLeast(m, p.slots.length) * (arcs ? .6 : 1); let R = null;                  // inside half circles they may be smaller and nearer the lines
+      geo(m); const spots = p.slots.map(([x, y]) => { const [X, Y] = at(x, y); return [X, Y, ...facing(m, X, Y)]; }), least = Math.max(LINE / (m.fine || .01), secondLeast(m, p.slots.length) * (arcs ? .6 : 1)); let R = null;                  // inside half circles they may be smaller and nearer the lines
       for (let s = least * 2; s >= least * .999 && !R; s *= .92) for (const f of [1, .97, .94, .91, .88, .84]) if ((R = stand(m, spots.map(([X, Y, ...a]) => [X * f, by + (Y - by) * f, ...a]), s, false, arcs ? 1.2 : CLEAR))) break;      // a little nearer the middle, if they must
       if (R) { take('decoration', R); used.push(m.label); kinds++; found = true; ringDone ||= ringed(p.slots); break; }
     }
@@ -889,7 +911,7 @@ function compose(home, sh, L, rnd, own, shrink = 1) {                           
   }
   if (hasRing && !own && !ringDone) return null;                                   // a main kept small for a ring round it that finds no room: the maker tries again
   function facing(m, X, Y) { return m.turns ? [Math.atan2(Y - by, X) * 180 / Math.PI + 90, 0] : [0, X < -1 ? 1 : 0]; }      // a sign turned the same way to the middle wherever it stands, a figure upright and mirrored on the left
-  function secondLeast(m, n) { return SECOND_LEAST[n > 5 ? 4 : Math.min(n, 4) - 1] * 2 * S / Math.max(Math.sqrt(m.pw), .6); }
+  function secondLeast(m, n) { return Math.max(LINE / (m.fine || .01), SECOND_LEAST[n > 5 ? 4 : Math.min(n, 4) - 1] * 2 * S / Math.max(Math.sqrt(m.pw), .6)); }
   function secondaries(m, n) {                                                      // secondary symbols where the free room is: the way that lets them be biggest (n: as many as the template has, if as big)
     geo(m); let best = null; const better = (size, count) => { const v = size * (count === n ? 1.25 : 1); return !best || v > best.v ? v : 0; }, try_ = (R, size, count) => { const v = better(size, count); if (v && clear(room, R, false)) best = {R, v}; };
     if (m.bends !== undefined) {

@@ -109,7 +109,7 @@ d['heavy scrolls'] = X(curl('6,-22 12,-24 18,-20', 0.01, 1, 0.01, 0.1) + S('2,-3
 d['meander and eggs'] = C(0, 0, 50) - C(0, -37, 25) & ring(0, 0, 50, 2) + (C(0, 0, 50) & R(-50, -18, 50, -16) + R(-50, -3, 50, -1)) + at(key(6, 9.4, 16), -48, -14.4) + E(0, 20, 12, 17) + X(E(27, 15, 9, 13)) + X(E(42, 9, 5, 8)) + (ring(0, -37, 27, 2) & C(0, 0, 50))
 d['woven bands'] = C(0, 0, 50) & ring(0, 0, 50, 2.4) + X(R(12, -50, 13.6, 50) + R(33, -50, 34.6, 50) + U(*[poly(f'{15},{y} {31.6},{y + 5} {15},{y + 10}') for y in range(-50, 50, 11)])) + U(*[Z(f'-10,{y} 10,{y}', 1.6) for y in range(-45, 50, 9)]) + X(U(*[Z(f'37,{y} 50,{y}', 1.6) for y in range(-45, 50, 9)]))
 _sig = Z('6,-7 -5,-7 2,0 -5,7 6,7', 2.8)
-d['four sigmas'] = X(at(_sig, 16, -24)) + X(at(_sig, 16, 24)) + X(C(11, 0, 3))
+d['four sigmas'] = U(*[at(_sig, x, y) for x in (-16, 16) for y in (-24, 24)])      # all four read as sigma; the boss's screws are no part of it
 _ham = R(-2, -14, 2, 40) + S('-14,-30* 14,-30* 13,-14* -13,-14*') - R(-9, -31, -7, -13) - R(7, -31, 9, -13)
 d['crossed hammers and bowl'] = S('-22,2* 22,2* 20,16 12,24 0,26 -12,24 -20,16') - Z('-26,8 26,8', 1.6)
 _hm = at(_ham, 0, 0, 1.2, 40) + at(_ham, 0, 0, 1.2, -40)
@@ -268,7 +268,7 @@ d['rings and cross'] = Q(at(_torc(6.6, 2.6), 14, -22)) + Y(L('0,-8 0,-48', 4, 2)
 d['halves and scrolls'] = (C(0, 0, 50) & R(-50, 0, 50, 50)) - ring(0, 0, 13, 1.8) - X(curl('14,10 22,12 30,12', 6, 1, 1.2, 3, 1.8) + curl('18,24 20,34 28,32', 4, -1, 1.1, 3, 1.8)) - C(0, 0, 10) + X(curl('2,-29 13,-27 18,-18', 4.4, 1, 1.2, 3, 1.8))
 d['thin scrolls'] = Q(curl('3,-8 10,-16 6,-28', 3, 1, 1.1, 2.4, 1.2) + curl('9,-22 11,-34 5,-42', 2.6, 1, 1.1, 2.4, 1.2)) + S('-10,-6* 0,-3 10,-6* 10,6* 0,3 -10,6*')
 d['garland'] = rot(curl('0,-24 9,-27 14,-36', 4.6, -1, 1.3, 2.8, 1.4, 4, -1, 1.1) + leaf(6, -27, -20, 6, 3) + curl('3,-26 -3,-34 -9,-36', 3, -1, 1.1, 2.4, 1.3), 6) + C(0, 0, 11) - C(0, 0, 8) + C(0, 0, 5)
-d['ring'] = ring(0, 0, 34, 12) + C(0, 0, 7) - C(0, 0, 3) + ring(0, 0, 50, 2)
+d['ring'] = ring(0, 0, 34, 12) + ring(0, 0, 50, 2)
 d['eight scrolls'] = rot(curl('0,-14 2,-26 8,-34', 5.6, 1, 1.35, 2.8, 1.6) + curl('0,-14 -2,-26 -8,-34', 5.6, -1, 1.35, 2.8, 1.6), 4) + ring(0, 0, 15, 2.6) + C(0, 0, 8) - C(0, 0, 5)
 _wh3 = lambda y, r: ring(0, y, r, 1.4) + at(rot(L('0,0 2,-3 1,-6', 1.4, 1), 6), 0, y, r / 7.4)
 d['three wheels'] = _wh3(0, 10) + _wh3(-32, 8) + _wh3(32, 8) + Y(L('0,-11 0,-23', 1.6) + L('0,-41 0,-48', 1.6)) + X(L('11,0 18,0', 1.4))
@@ -337,7 +337,7 @@ d['side scrolls'] = X(curl('26,0 19,-12 24,-24', 6, 1, 1.3, 2.8, 1.6) + curl('26
 d['small serpents'] = Q(snake('8,-34 13,-33 14,-28 9,-25 10,-20 15,-18', 2.4, 1.4, 1.2, False) + L('12,-30 17,-32', 1.4, 0.8) + L('10,-22 6,-19', 1.4, 0.8)) + S('-12,-8* 0,-4 12,-8* 12,8* 0,4 -12,8*')
 d['plume and halves'] = ring(0, 0, 50, 1.6) + rot(R(-0.8, -48.8, 0.8, -44.6), 52) + ring(0, 0, 44.6, 1.4) + (C(0, 0, 42.6) & R(-50, 0, 50, 50)) - X(curl('0,6 8,12 14,26', 5, -1, 1.2, 2.6, 1.5) + curl('4,6 20,8 30,16', 4, 1, 1.2, 2.4, 1.4)) - C(0, 0, 8) + C(0, 0, 5.4) + X(curl('0,-8 6,-20 14,-30', 5, 1, 1.3, 2.8, 1.6) + curl('2,-7 16,-14 28,-14', 4.6, 1, 1.2, 2.6, 1.5)) + G(affinity.translate(rot(C(0, -3, 1.8), 4).g, 0, -35))
 d['four moons'] = C(0, 0, 50) - C(0, 0, 42) - teeth(30, 48.4, 5) + X(G((C(32, 0, 18) - C(36.6, 0, 18.6)).g) & C(0, 0, 60)) + Y(G((C(0, 32, 18) - C(0, 36.6, 18.6)).g)) + C(0, 0, 8) - C(0, 0, 5) + Q(C(14.4, -14.4, 1.4))
-d['chequer and curls'] = Q(curl('0,-18 13,-19 12,-31 6,-33', 4, 1, 1.1, 2.8, 1.6) + curl('0,-44 7,-44 11,-40', 2.4, 1, 1, 1.8, 1.1)) + (chequer(-20, -13, 20, 13, 10, 6) & pill(40, 100, 4)) - E(0, 0, 8, 8) + C(0, 0, 6) - C(0, 0, 3)
+d['chequer and curls'] = Q(curl('0,-18 13,-19 12,-31 6,-33', 4, 1, 1.1, 2.8, 1.6) + curl('0,-44 7,-44 11,-40', 2.4, 1, 1, 1.8, 1.1)) + (chequer(-20, -13, 20, 13, 10, 6) & pill(40, 100, 4))
 d['slim curls'] = Q(curl('0,-10 8,-14 11,-22', 3, -1, 1.1, 1.8, 1.1) + curl('0,-28 6,-32 10,-39', 2.6, -1, 1.1, 1.8, 1.1)) + S('-9,-5 9,-5 11,0 9,5 -9,5 -11,0') + Y(L('0,-6 0,-46', 1.8, 1))
 d['curls and four stars'] = Q(curl('2,-8 13,-12 13,-26', 4, 1, 1.3, 2.8, 1.6) + curl('1,-34 5,-36 9,-44', 2.6, -1, 1.1, 2.2, 1.3) + star(8, 4, 1.7, 0, 19, -19) + curl('3,-7 14,-8 19,-5', 0.01, 1, 0.01, 2, 1)) + Y(L('0,-6 0,-36', 2, 1.2)) + R(-3, -8, 3, 8)
 d['lattice of bars'] = (C(0, 0, 46) & X(Z('9,-60 9,60', 5)) + Z('-60,-34 60,-4', 5) + Z('-60,34 60,4', 5) + Z('60,-34 -60,-4', 5) + Z('60,34 -60,4', 5)) - S('0,-24* 5,-6 0,24* -5,-6').fat(2) + S('0,-24* 5,0 0,24* -5,0') + ring(0, 0, 50, 4)
@@ -734,9 +734,11 @@ def uncovered(g):
 for _n in [n for n in d if n not in ('woven bands', 'amphora', 'scorpion', 'scorpion in a ring')]: d[_n] = uncovered(d[_n])
 # ---------------- SECTION: NO BOSSES -- the boss, its plate and the rib of a shield are wood and metal, no part of its pattern
 # name | what is cut out: boss a b = an oval a wide and b high to each side of the middle; plate a b = the same, a rectangle; rib w = the strip w to each side of the
-# middle line (rib w a b: only from a to b above and below the middle); part w = every loose piece that lies wholly within w of the middle line.
+# middle line (rib w a b: only from a to b above and below the middle); meet a b = the oval cut out and the design finished behind it, its limbs meeting in the middle; fill a b = the
+# oval filled; tile a b = the box a wide and b high to each side filled with the pattern round it, moved in from outside
+# (tile a b -1: only the upper left and the lower right quarter); quad a b = the upper left and lower right quarter of that box filled: a star or lozenge that is whole behind the boss; part w = every loose piece that lies wholly within w of the middle line.
 BOSSES = '''
-dark star | boss 4.5 9
+dark star | meet 4.5 9
 scalloped edge | part 7
 dotted edge | part 5
 six hooked rays | part 7
@@ -750,7 +752,6 @@ spirals | part 4
 sprouts | rib 1.8
 sun faces | plate 14 7; rib 1.3 8 22
 waves | part 4
-chequer and wheels | boss 11 11
 crescents and leaves | part 11
 curled scrolls | boss 9 9
 four boars | part 5; plate 20 5
@@ -758,32 +759,28 @@ heavy scrolls | boss 12 12
 scroll spine | boss 5 10; rib 1.3
 scrolls and dots | part 5
 small scrolls | part 5; plate 24 5
-spirals and chequer | rib 2.6 12
 torcs | part 5
-two triangles | boss 17 17
+two triangles | meet 17 17
 waves and stars | rib 2.6
 curls and leaves | rib 1.8
 dogs and wheel | boss 18 18
 garland | boss 13 13
 little spirals | rib 1.3; plate 24 4
-ring | boss 12 12
 thin scrolls | plate 13 8
 three wheels | rib 1.2 34
 curled star | part 3
-diamond | boss 9 9
-diamond and scrolls | boss 6 6
-scrollwork | boss 8 8
-shell | boss 13 13
+diamond and scrolls | fill 6 6
+scrollwork | fill 8 8
+shell | meet 13 13
 tendrils | boss 9 12
 tree of life | boss 6 6
 bright star | part 5
 two birds and a star | boss 10 10
-four blades | boss 11 11
-four serpents | boss 16 16
-four-point star | boss 15 15
+four blades | meet 11 11
+four-point star | fill 15 15
 framed scrolls | part 9
 ring wall | boss 15 15
-spoked wheel | boss 10 10
+spoked wheel | meet 10 10
 feathers | part 6
 round maze | boss 13 13
 star and spears | part 5
@@ -791,16 +788,12 @@ framed quarters | part 6
 lightning and lions | part 8
 two moons | boss 18 18
 two rings and moons | boss 10 10
-wings | boss 9 11
+wings | meet 9 11
 wings and bolts | part 5
 four loops | part 5; rib .9
-knotwork | boss 8 8
+knotwork | meet 8 8
 pair of serpents | part 6
-big curls | boss 8 8
-chequer and curls | boss 11 11
-chequer and spirals | plate 17 8; rib 1.2
-chequer quarters | boss 11 11
-circles and dots | plate 11 7; rib 1.2
+big curls | meet 8 8
 cloud scrolls | part 7
 clover scrolls | plate 14 9; rib 2.6
 drops | part 3
@@ -810,53 +803,79 @@ knotted rings | boss 10 10
 lattice of bars | part 7
 lightning and moons | part 4
 moons and scrolls | boss 9 9
-patchwork star | boss 9 9
-plume and halves | boss 6 6
-quarters and torcs | plate 14 8
+patchwork star | meet 9 9
+plume and halves | meet 6 6
 ring of swirls | boss 13 13
 scroll line | boss 5 8; rib 1.2
 slim curls | boss 12 9; rib 1.2
 spirals and spine | plate 22 17; rib 1.3
-star and spirals | boss 7 7
+star and spirals | fill 7 7
 swirls and chequer | part 5
-curls and stars | boss 6 6
+curls and stars | fill 6 6
 diamond knot | plate 7 7; rib 1.2
 dots and zigzag | boss 9 9
-fan of scrolls | boss 11 11; rib 1.2
+fan of scrolls | meet 11 11; rib 1.2 12
 four spirals | plate 11 8; rib 1.2
 horned arabesque | boss 8 8
 meander edge | part 6
 palmettes | boss 12 12; rib 1.2
-star and edge | boss 4.5 9
+star and edge | meet 4.5 9
 star tendrils | boss 9 11
 zigzag and bands | boss 9 9
 corner tendrils | boss 13 13
-eight-point star | boss 8 8
+eight-point star | fill 8 8
 lily cross | plate 16 18
 petals | boss 13 13
 slender scrolls | boss 4 7; rib 1.2
-star and flowers | boss 7 7
+star and flowers | fill 7 7
 corner beasts | part 14 
 curled beasts | part 6; plate 14 7
 curls on dark | part 3; plate 20 5
-diamonds | boss 6 6
+diamonds | fill 6 6
 lightning cross | part 7
 shield knot | part 14
-eight-part wheel | boss 9 9
+eight-part wheel | meet 9 9
 four moons | boss 9 9
-horses and bars | boss 17 17
 leaves | part 6
 wheels and leaves | part 6
 wheels and scrolls | part 6
 cross and stars | part 9
 ring of dots | boss 11 11
 slanted stripes | boss 9 9
+chequer and wheels | boss 11 11; tile 11 11
+chequer quarters | boss 11 11; tile 11 11 -1
+circles and dots | plate 11 7; rib 1.2; tile 11.2 7
+four serpents | boss 16 16
+horses and bars | boss 17 17
+spirals and chequer | rib 2.6 12
+quarters and torcs | plate 14 8; quad 14.2 8
+chequer and spirals | plate 17 8; rib 1.2; tile 17.2 8
 '''
 def unbossed(g, words):
     g = g.g
     for w, *v in (t.split() for t in words.split(';')):
         v = [float(x) for x in v]; loose = lambda p: max(-p.bounds[0], p.bounds[2]) <= v[0]
         if w == 'part': g = unary_union([p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and not loose(p)])
+        elif w == 'tile':
+            a, b, *only = v
+            for sx in (-1, 1):
+                for sy in (-1, 1) if not only else (-only[0] * sx,):                                                # each quarter by itself: the move outward that fits the ink round it best
+                    hole = box(min(0, sx * a), min(0, sy * b), max(0, sx * a), max(0, sy * b)); rim = box(min(0, sx * (a + 5)), min(0, sy * (b + 5)), max(0, sx * (a + 5)), max(0, sy * (b + 5))).difference(hole); here = g.intersection(rim); best = (9e9, None)
+                    for dx in np.arange(0, a + 9, .5):
+                        for dy in np.arange(0, b + 9, .5):
+                            if dx < a and dy < b: continue
+                            q = affinity.translate(g, -sx * dx, -sy * dy); e = q.intersection(rim).symmetric_difference(here).area + .01 * (dx + dy)
+                            if e < best[0]: best = (e, q)
+                    g = g.union(best[1].intersection(hole).buffer(.05))
+        elif w == 'quad': g = unary_union([g, box(-v[0], -v[1], 0, 0), box(0, 0, v[0], v[1])])
+        elif w == 'fill': g = g.union(affinity.scale(Point(0, 0).buffer(1, 48), v[0], v[1]))
+        elif w == 'meet':
+            E = lambda k: affinity.scale(Point(0, 0).buffer(1, 48), v[0] * k, v[1] * k); g = g.difference(E(1)); limbs = []
+            for p in getattr(g, 'geoms', [g]):
+                near = min(math.hypot(x / v[0], y / v[1]) for x, y in p.exterior.segmentize(.5).coords)
+                if near > 1.3: continue
+                foot = p.intersection(E(near + 1.4 / min(v))); limbs += [unary_union([q, Point(0, 0).buffer(min(1.1, max(.3, q.area / 5)))]).convex_hull for q in getattr(foot, 'geoms', [foot]) if q.geom_type == 'Polygon' and q.area > .2]
+            g = unary_union([g, *limbs])
         elif w == 'boss': g = g.difference(affinity.scale(Point(0, 0).buffer(1, 48), v[0], v[1]))
         elif w == 'plate': g = g.difference(box(-v[0], -v[1], v[0], v[1]))
         else: a, b = (v[1:] + [99])[:2] if v[1:] else (0, 99); g = g.difference(unary_union([box(-v[0], -b, v[0], -a), box(-v[0], a, v[0], b)]))

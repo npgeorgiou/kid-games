@@ -3,6 +3,7 @@ Standard technique: nearest-mean colour segmentation (seeded k-means), then the 
 1. cage = the corners of the area the figure lies in (hundredths of the shield's height, middle 0,0; two corners = a box, 'o x,y a,b' = an oval round x,y); inks = the colours of the figure, grounds = the colours
    round it and of its pen lines (each as three hex digits, 'eed 953'); each colour settles on the paint inside the cage.
 2. A point belongs to the nearer set; the picture is enlarged first, so the edge between them is smooth.
+   The pictures are 320 or 640 points wide (the mod's own paint, where it is finer): both are enlarged to the same size first.
 3. speck = smallest piece of ink kept, hole = smallest gap kept (areas in the same units); pen = the thin inner lines cut out too: how much darker (below 0: lighter)
    than the figure round them they are;
    thin = a line drawing on a shaded ground: only what is that much darker (below 0: lighter) than all round it, its lines up to wide."""
@@ -12,7 +13,7 @@ from PIL import Image
 from shapely import affinity
 from shapely.geometry import Polygon,MultiPoint
 from shapely.ops import unary_union
-ORIGINALS=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','symbols','originals','eb2');UP=8
+ORIGINALS=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','symbols','originals','eb2')
 lab=lambda c:cv2.cvtColor(np.asarray(c,np.float32)/255,cv2.COLOR_RGB2LAB)
 @functools.lru_cache(4)
 def picture(no):return np.array(Image.open(os.path.join(ORIGINALS,f'{no}.webp')).convert('RGB'))
@@ -31,7 +32,7 @@ def rings(f,level,k,x0,y0,least):
         if q.area>=least:out.append(q)
     return out
 def taken(no,cage,inks,grounds,speck=.5,hole=.12,soft=1.,pen=0,thin=0,wide=1.6):
-    im=picture(no);H,W=im.shape[:2];k=scale(im);C=np.array([[float(a) for a in q.split(',')] for q in cage.strip('o ').split()])
+    im=picture(no);H,W=im.shape[:2];k=scale(im);UP=max(1,round(25.6/k));C=np.array([[float(a) for a in q.split(',')] for q in cage.strip('o ').split()])
     if cage[0]=='o':(a,b),(c,d)=C;t=np.linspace(0,2*np.pi,49)[:-1];C=np.stack([a+c*np.cos(t),b+d*np.sin(t)],1)
     if len(C)==2:(a,b),(c,d)=C;C=np.array([(a,b),(c,b),(c,d),(a,d)])
     x0,y0=np.floor((C.min(0)-1)*k+[W/2,H/2]).astype(int);x1,y1=np.ceil((C.max(0)+1)*k+[W/2,H/2]).astype(int);x0,y0,x1,y1=max(0,x0),max(0,y0),min(W,x1),min(H,y1)

@@ -5,6 +5,7 @@ A line: number, marks | how it is taken apart.
    by its colours (paint.py).
 2. The words after | (lay.py and symbols/shield_tags.txt) lay its borders, wreaths, half circles, lines and bands, and say which of the symbols are main or secondary; symbols that would touch a border get smaller (clear).
 3. In front of the marks: ^90 = the picture lies on its side or stands on its head: turned that much with the clock to stand upright (marks as in the picture, borders as they then lie);
+   *9,11,2 = the design stops round the boss (an oval 9 wide, 11 high to each side): it is finished behind it, its limbs meeting in the middle, with a ball of 2 there (hu in marks.py);
    ~r = a part of the field is dark (r l u d halves, q quarters: fd in marks.py), the symbols on it left open."""
 import json,os,sys
 from multiprocessing import Pool
@@ -20,10 +21,13 @@ def drawn(line):
     no,t=line;t,tags=(x.strip() for x in t.split('|'));turn,field,o=0,None,outline(no)
     if t[0]=='^':turn,t=t[1:].split(' ',1);turn=float(turn);o=affinity.rotate(o,turn,origin=(0,0))
     if t[0]=='~':field,t=t[1:].split(' ',1)
+    hidden=None
+    if t[0]=='*':hidden,t=t[1:].split(' ',1)
     half=max(-o.bounds[0],o.bounds[2])+.6;tags=lay.expand(tags,half);edge,lines,inner=lay.laid(tags,o,half);marks.SHIELD[0]=no
     if t.lstrip('!')=='-':g=Polygon()
     elif no in X and t[0]!='!' and 'im(' not in t:g=job((no,t))[2]
     else:g=marks.geom(eval(t.lstrip('!'),vars(marks)),o)
+    if hidden:g=marks.geom(marks.hu([('geo',g)],*map(float,hidden.split(','))))
     if turn:g=affinity.rotate(g,turn,origin=(0,0))
     if field:g=g.symmetric_difference(marks.geom(marks.fd(field),o))
     g=g.intersection(inner)

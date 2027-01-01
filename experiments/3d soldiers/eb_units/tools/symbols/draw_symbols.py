@@ -8,7 +8,7 @@ living = an animal, a person or a face is on it; original = the mod's own pictur
 Every symbol sits in a box 2000 high. "whole" covers a shield (its box is the shield's face, its middle the shield's middle, u = half its
 height in drawing units: the shield's circle has radius 50), "sign" is a single sign for the middle (its box is its own).
 A piece's role says where the shield maker puts it (main, border, decoration, whole, division); stroke = its thinnest lines
-(about) as a share of its height; see shield_parts.py.
+(about) as a share of its height, fine = the finest line or gap its look depends on; see shield_parts.py.
 """
 import json, math, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'accessories')]
@@ -89,37 +89,45 @@ def ring_path(g, P, repeat):
              for i in range(n) for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and not p.is_empty]
     rings, _, _ = outlines(motifs.G((unary_union([q.buffer(.6) for q in parts]).buffer(-.6))), 'tile', 2000)
     return path(rings), HIGH
+def finest(g):
+    """The finest line or gap of a symbol that matters to its look, as a share of its height: the width at which a tenth of its ink is lost, or a tenth filled up. It decides how small a symbol may be shown."""
+    h = g.bounds[3] - g.bounds[1]; q = g.simplify(.002 * h)
+    for w in np.arange(.005, .2, .005):
+        r = w * h / 2
+        if q.area - q.buffer(-r, 4).buffer(r, 4).area > .1 * q.area or q.buffer(r, 4).buffer(-r, 4).area - q.area > .1 * q.area: return round(float(w), 3)
+    return .2
 def piece(h, row, n, note, g):
     """A researched piece or a cut one, with what the shield maker needs to know of it."""
     q = motifs.CUT.get((h, row, n), {}); role = q.get('role', ROLE.get(row)); free = role in shield_parts.FREE
     out = dict(name=n, home=h, row=row, note=note, role=role)
     if role in ('border', 'band'):                                                          # its unit, and a few of them in a row for its tile
-        P = q['P']; out.update(kind='strip', P=round(P, 4), plain=q['plain'], plant=q['plant'], repeat=q['repeat'], detail=q['detail'], thick=q['thick'], what=q['what'])
+        P = q['P']; out.update(kind='strip', P=round(P, 4), plain=q['plain'], plant=q['plant'], repeat=q['repeat'], detail=q['detail'], thick=q['thick'], deep=round(q['T'], 2))
+        if q.get('stem'): out['stem'] = q['stem']
+        if q.get('tip') is not None: out['foot'], out['tip'] = (strip_path(q[k], P, 1)[0] for k in ('foot', 'tip'))      # a branch's first unit and its end
         out['ud'], out['uw'] = strip_path(g.g, P, 1); out['d'], out['w'] = ring_path(g.g, P, q['repeat'])
     else:
         rings, w, u = outlines(g, 'sign' if free else 'whole'); out.update(kind='sign' if free else 'whole', w=w, d=path(rings))
         if not free: out['u'] = round(u, 2)
     if free:
         y0, y1 = g.g.bounds[1], g.g.bounds[3]; turns = shield_parts.radial(g.g)
-        out.update(radial=turns, stroke=round(2 * g.g.area / g.g.length / (y1 - y0), 4), core=shield_parts.core(g.g), round=shield_parts.roundish(g.g),
-                   turns=bool(turns or q.get('turned') or role == 'decoration' and any(t in n.lower() for t in shield_parts.TURNING)))
+        out.update(radial=turns, stroke=round(2 * g.g.area / g.g.length / (y1 - y0), 4), fine=finest(g.g), core=shield_parts.core(g.g), round=shield_parts.roundish(g.g),
+                   turns=bool(turns or q.get('turned') or q.get('flips') and not LIVING.get(q.get('src')) or role == 'decoration' and any(t in n.lower() for t in shield_parts.TURNING)))
         if role == 'decoration' and g.g.area > .97 * math.pi / 4 * (y1 - y0) ** 2 and shield_parts.roundish(g.g): out['dot'] = True      # a bare dot is no symbol
         if role == 'decoration' and any(t in n.lower() for t in shield_parts.BENDING): out['bends'] = shield_parts.slant(g.g)      # laid along the shield's curve; its lean against upright
     if role == 'main' and out['round']:                                          # a sign left open in a dark disc
         big = max(shield_parts.polys(g.g), key=lambda p: p.area); disc = math.pi / 4 * (y1 - y0) ** 2
         if big.area > .45 * disc and big.interiors and turns < 10 or big.area > .62 * disc: out['disc'] = True
-        out['folds'] = shield_parts.folds(shield_parts.Polygon(big.exterior).difference(g.g)) if out.get('disc') else shield_parts.folds(g.g)
-    elif free: out['folds'] = shield_parts.folds(g.g)
     if role == 'main' and len(shield_parts.polys(g.g)) < 4 and turns == 12 and out['round']: out['plainRing'] = True      # bare rings and discs: never the size of a figure
     for k in ('only', 'fixed', 'split', 'extra', 'fit', 'src'):
         if q.get(k): out[k] = q[k]
     if q: L = motifs.LAYOUTS.get(q.get('src')); out.update(family=L['family'] if L else 'round', aspect=round(L['aspect'], 3) if L else 1)
     return out
+LIVING = {t['name']: t.get('living') for t in made}
 new = [piece(h, row, n, note, g) for (h, row, n), (note, g) in motifs.M.items()]
 assert not {(t['home'], t['name']) for t in new} & {(h, t['name']) for t in made for h in t['homes']}, 'a new one has the name of a symbol in its home'
 json.dump(new, open(f'{OUT}/motifs.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 layouts = [dict(name=n, family=L['family'], aspect=round(L['aspect'], 3), split=L['split'], inner=round(L['inner'], 3), sign=L['sign'], bands=L['bands'],
                 **(dict(zip(('lines', 'lw', 'u'), (lambda o: (path(o[0]), o[1], round(o[2], 2)))(outlines(motifs.G(L['lines']), 'whole')))) if L['lines'] is not None else {}),
-                parts=[{k: v for k, v in q.items() if k not in ('g', 'P', 'plain', 'plant', 'repeat', 'detail', 'thick', 'what')} for q in L['parts']]) for n, L in motifs.LAYOUTS.items()]
+                parts=[{k: v for k, v in q.items() if k not in shield_parts.STRIP} for q in L['parts']]) for n, L in motifs.LAYOUTS.items()]
 json.dump(layouts, open(f'{OUT}/layouts.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(made), 'symbols', len(new), 'new ones', round(os.path.getsize(f'{OUT}/symbols.json') / 1e6, 2), 'MB')

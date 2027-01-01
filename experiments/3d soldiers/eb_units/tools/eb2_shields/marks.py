@@ -273,3 +273,32 @@ def br(o,a=-1.2,b=1.2):
 def be(a,b,w=.8):
     """a in front of b: a gap w wide between them."""
     return a+[('geo',geom(b).difference(geom(a).buffer(w)))]
+
+def oc(x,y,r,n,step,w=1,gap=110,ry=None,a=0):
+    """n open circles one inside the other, all open on the same side (up), the gap in degrees."""
+    return mv([q for i in range(int(n)) for q in to(0,0,r-i*step,w,0,0,gap,(ry or r)-i*step)],x,y,1,a)
+def bl(r,a=0):
+    """The winged thunderbolt: three barbed darts and two flames up and down, four raised wings."""
+    o=Y(ar('0,-5 0,-29',1.6,4.6)+sq(0,-4,5,1.1))+Q(ar('1.8,-6 10,-24.5',1.1,3.8)+c('1.2,-6 3,-13 3.9,-19 6,-26.5',(1,1.3,1,.3))+c('2.4,-3.2 7,-4 10.4,-7.6 14,-16.5',(1.6,2.3,2.1,.3))+c('5.6,-5.2 9,-9.6 10.4,-16',(1.1,1.6,.3))+c('3.4,-5 6,-8.4 7.2,-13',(.9,1.3,.3)))+ci(0,0,2.9)
+    return mv(o,0,0,r/30,a)
+def fi(o,x0,y0,x1,y1):
+    """A figure hidden by the boss and its plate (the box x0,y0 x1,y1), finished behind it: what ends at one side goes on, smoothly widening or narrowing, to what begins at the other."""
+    B=Polygon([(x0,y0),(x1,y0),(x1,y1),(x0,y1)]);g=geom(o).difference(B);e=.5;add=[]
+    def ends(strip,k):return sorted((p.bounds[k],p.bounds[k+2]) for p in getattr(g.intersection(strip),'geoms',[g.intersection(strip)]) if p.geom_type=='Polygon' and p.bounds[k+2]-p.bounds[k]>.5)
+    R=lambda a,b,c_,d:Polygon([(a,b),(c_,b),(c_,d),(a,d)])
+    for A,C,q in ((ends(R(x0,y0-e,x1,y0),0),ends(R(x0,y1,x1,y1+e),0),lambda a,b:[(a[0],y0-e),(a[1],y0-e),(b[1],y1+e),(b[0],y1+e)]),(ends(R(x0-e,y0,x0,y1),1),ends(R(x1,y0,x1+e,y1),1),lambda a,b:[(x0-e,a[0]),(x0-e,a[1]),(x1+e,b[1]),(x1+e,b[0])])):
+        if not A or not C:continue
+        m=lambda t:(t[0]+t[1])/2
+        for i in range(max(len(A),len(C))):a=A[round(i*(len(A)-1)/max(1,max(len(A),len(C))-1))];b=C[round(i*(len(C)-1)/max(1,max(len(A),len(C))-1))];add.append(Polygon(q(a,b)).convex_hull)
+    return [('geo',unary_union([g,*add]).buffer(.05))]
+def hu(o,rx,ry=None,hub=0,far=1.4):
+    """A design that stops round the boss (an oval rx,ry), finished behind it: each limb that begins near it goes on, narrowing, to the middle, where they meet (hub: a ball there)."""
+    ry=ry or rx;E=lambda k:Polygon(disc((0,0),rx*k,ry*k));g=geom(o).difference(E(.97));add=[]
+    for p_ in getattr(g,'geoms',[g]):
+        if p_.geom_type!='Polygon':continue
+        near=min(math.hypot(x/rx,y/ry) for x,y in p_.exterior.segmentize(.5).coords)
+        if near>1.5:continue
+        foot=p_.intersection(E(near+far/min(rx,ry)))
+        for q_ in getattr(foot,'geoms',[foot]):
+            if q_.geom_type=='Polygon' and q_.area>.2:add.append(unary_union([q_,Point(0,0).buffer(min(1.1,max(.3,q_.area/far*.3)))]).convex_hull)
+    return [('geo',unary_union([g,*add,*([Point(0,0).buffer(hub)] if hub else [])]).buffer(.04))]

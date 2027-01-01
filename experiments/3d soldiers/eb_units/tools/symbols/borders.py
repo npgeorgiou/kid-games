@@ -6,6 +6,7 @@
    key 6.6 high, a gap, a line; "teeth 6:1.8" makes the unit 1.8 times as long as high; "^teeth 6" turns the row upside down, "!dots 6" leaves the pattern
    open in a solid band. All rows
    share the longest unit: a shorter one goes into it a whole number of times.
+   A branch (PLANTS) has two units more: foot, its first, without leaves of one before it, and tip, its end, only the leaves that reach past its last.
 3. The unit is made 1 thick and P long; plain = lines only; detail = its thinnest line or gap and thick = its thickest line, as shares of
    the thickness: the shield maker lays it only where that detail can be seen and that line is not a black slab.
 """
@@ -32,12 +33,59 @@ def crest(u, h):
 def leafpair(u, h):
     s = LineString([(0, h / 2), (u, h / 2)]).buffer(.045 * h, cap_style=2); a = min(48, max(24, math.degrees(math.asin(min(.9, .43 * h / (1.15 * u)))))); l = .43 * h / math.sin(math.radians(a))
     return G(s) + leaf(0, h / 2, a, l, .36 * l) + leaf(0, h / 2, -a, l, .36 * l)
-def olive(u, h):
-    """A thin stem with stalked, broad leaves, one on each side in turn."""
-    g = G(LineString([(-.1 * u, h / 2), (1.1 * u, h / 2)]).buffer(.03 * h, cap_style=2)); l = .42 * h
-    for x, a in ((0, 42), (.5 * u, -42)):
-        t = math.radians(a); p, q = x + .13 * h * math.cos(t), h / 2 + .13 * h * math.sin(t); g = g + G(LineString([(x, h / 2), (p, q)]).buffer(.025 * h)) + leaf(p, q, a, l, .66 * l)
+def lens(x, y, a, l, w):
+    """A leaf pointed at both ends, from x, y at the angle a (0 = on along the border)."""
+    return at(S(f'0,0* {.45 * l},{-w / 2} {l},0* {.45 * l},{w / 2}'), x, y, 1, a)
+def stem(u, h, w): return G(LineString([(-.1 * u, h / 2), (1.1 * u, h / 2)]).buffer(w / 2 * h, cap_style=2))
+def willow(u, h):
+    """Long narrow leaves in pairs close together on a thin stem."""
+    return stem(u, h, .05) + lens(0, h / 2, 41, .7 * h, .145 * h) + lens(0, h / 2, -41, .7 * h, .145 * h)
+def myrtle(u, h):
+    """Broad leaves in pairs on short stalks, each leaf clear of the next."""
+    g = stem(u, h, .06)
+    for s in (1, -1):
+        t = math.radians(s * 52); p, q = .13 * h * math.cos(t), h / 2 + .13 * h * math.sin(t); g = g + G(LineString([(0, h / 2), (p, q)]).buffer(.027 * h)) + lens(p, q, s * 46, .44 * h, .24 * h)
     return g
+def olive(u, h):
+    """A thin stem with a stalked leaf on one side and a berry on the other, in turn."""
+    g = stem(u, h, .05)
+    for x, s in ((0, 1), (.5 * u, -1)):
+        t = math.radians(s * 50); p, q = x + .1 * h * math.cos(t), h / 2 + .1 * h * math.sin(t); g = g + G(LineString([(x, h / 2), (p, q)]).buffer(.025 * h)) + lens(p, q, s * 40, .56 * h, .2 * h) + C(x + .16 * h, h / 2 - s * .2 * h, .05 * h)
+    return g
+def oakleaf(x, y, a, l):
+    """An oak leaf: three round lobes on each side and one at the tip."""
+    return at(R(0, -.035 * l, .9 * l, .035 * l) + U(*[G(affinity.rotate(affinity.scale(C(c * l, 0, 1).g, .13 * l, r * l), t)) for c, r, t in ((.34, .2, 0), (.55, .27, 0), (.77, .2, 0))]) + C(.92 * l, 0, .12 * l), x, y, 1, a)
+def oak(u, h):
+    """A winding stem with an oak leaf and an acorn on one side and then on the other."""
+    g = stem(u, h, .045)
+    for x, s in ((0, 1), (.5 * u, -1)): g = g + oakleaf(x, h / 2, s * 50, .62 * h) + G(LineString([(x + .1 * u, h / 2), (x + .1 * u + .13 * h, h / 2 - s * .13 * h)]).buffer(.02 * h)) + lens(x + .1 * u + .1 * h, h / 2 - s * .1 * h, -s * 40, .24 * h, .14 * h)
+    return g
+def bay(u, h):
+    """Large loose leaves without a stem, an outer and an inner one and a short one between them."""
+    return lens(0, .42 * h, -30, .78 * h, .2 * h) + lens(.1 * u, .6 * h, 30, .74 * h, .2 * h) + lens(.42 * u, .5 * h, 0, .48 * h, .14 * h)
+def garland(u, h):
+    """A thick garland: leaves lying over each other, thin gaps between them."""
+    one = lambda x: (lens(x, .5 * h, -33, .84 * h, .27 * h), lens(x, .5 * h, 33, .84 * h, .27 * h), lens(x + .12 * h, .5 * h, 0, .66 * h, .2 * h)); g = None
+    for p in one(0): g = p if g is None else (g - p.fat(.06 * h)) + p
+    return g - U(*[p.fat(.06 * h) for i in (-1, -2) for p in one(i * u)])
+def berried(u, h): return garland(u, h) + C(.75 * u, .09 * h, .08 * h) + C(.25 * u, .91 * h, .08 * h)
+def lily(u, h):
+    """Flowers of three petals, each out of the one before, with two thin stamens."""
+    o, y = .04 * u, h / 2; l = .62 * u; g = lens(o, y, 0, l, .24 * h) + lens(o, y, 33, l, .2 * h) + lens(o, y, -33, l, .2 * h)
+    for s in (1, -1): a = math.radians(s * 24); g = g + G(LineString([(o, y), (o + .88 * u * math.cos(a), y + .88 * u * math.sin(a))]).buffer(.022 * h)) + C(o + .88 * u * math.cos(a), y + .88 * u * math.sin(a), .05 * h)
+    return g
+def scroll(u, h):
+    """Running spirals: each wave rises from the base line and rolls in."""
+    c, r, n = (.5 * u, .46 * h), .4 * h, 60; P = [(c[0] - r - .32 * u, .93 * h), (c[0] - r - .1 * u, .86 * h)]
+    for i in range(n + 1): a, q = math.pi + 2 * math.pi * 1.35 * i / n, r * (1 - .86 * i / n); P.append((c[0] + q * math.cos(a), c[1] + q * math.sin(a)))
+    return G(LineString(P).buffer(.07 * h)) + R(0, .86 * h, u, h)
+def tendril(u, h):
+    """A wavy stem with a spiral in every bend, above and below in turn."""
+    L = [LineString([(x, h / 2 + .4 * h * math.cos(2 * math.pi * x / u)) for x in np.linspace(-u, 2 * u, 121)])]
+    for x, s in ((-.02 * u, 1), (.48 * u, -1)):
+        c, r = (x + .02 * u, h / 2 - s * .12 * h), .27 * h; L.append(LineString([(x - .27 * u, h / 2 + s * .05 * h), *[(c[0] + r * (1 - .8 * i / 40) * math.cos(t), c[1] - s * r * (1 - .8 * i / 40) * math.sin(t)) for i in range(41) for t in (math.pi - 2 * math.pi * 1.2 * i / 40,)]]))
+    return G(unary_union([l.buffer(.06 * h) for l in L]))
+def wavedots(u, h): return G(LineString([(x, h / 2 - .36 * h * math.cos(2 * math.pi * x / u)) for x in np.linspace(-u, 2 * u, 97)]).buffer(.1 * h, cap_style=2)) + U(*[C(x * u, y * h, .14 * h) for x, y in ((0, .78), (.5, .22), (1, .78))])
 def sprigs(u, h):
     """Bunches of three leaves, pointed at both ends and widest in the middle, each bunch out of the tip of the one before."""
     f = lambda a, l, w: at(S(f'0,0* {.5 * l},{-w / 2} {l},0* {.5 * l},{w / 2}'), .02 * u, h / 2, 1, a)
@@ -76,6 +124,16 @@ KINDS = {
     'laurel': (.62, leafpair),
     'olive': (.72, olive),
     'sprigs': (.62, sprigs),
+    'willow': (.55, willow),
+    'myrtle': (.6, myrtle),
+    'oak': (1.1, oak),
+    'bay': (.85, bay),
+    'garland': (.62, garland),
+    'berried': (.7, berried),
+    'lily': (.95, lily),
+    'scroll': (1, scroll),
+    'tendril': (2.2, tendril),
+    'wavedots': (1.9, wavedots),
     'lines': (.5, lambda u, h: poly(f'{.1 * u},{h} {.42 * u},{h} {.9 * u},0 {.58 * u},0')),
     'ivy': (1.55, ivy),
     'chequer4': (.5, chequers(4)),
@@ -107,26 +165,17 @@ def rows(text):
         h, _, a = v.partition(':'); name = k.lstrip('^!'); out.append((name, k[:len(k) - len(name)], float(h), float(a) if a else KINDS[name][0] if name != '.' else 0))
     return out
 
-WORDS = {'key': 'meander', 'teeth': 'triangles', 'cutteeth': 'light triangles on a band', 'scallops': 'half discs', 'holes': 'band with holes', 'dentils': 'blocks', 'bars': 'short bars', 'box': 'squares', 'wave': 'running wave',
-         'surf': 'curling wave', 'eyes': 'rope with dots', 'twist': 'rope', 'links': 'chain', 'laurel': 'laurel leaves', 'olive': 'olive leaves', 'ivy': 'ivy leaves', 'sprigs': 'leaf bunches', 'chequer4': 'chequer', 'lozenges3': 'lozenges',
-         'lozblock': 'lozenges in a band', 'cloth': 'woven lozenges', 'arcs': 'open arcs', 'feather': 'feather', 'waves': 'wavy line', 'lines': 'slanted strokes', 'diamonds': 'lozenges'}
-def describe(text):
-    """A border in a few fixed words, outer row first: "meander + 2 lines"."""
-    Q = [q for q in rows(text) if q[0] != '.']; n = sum(q[0] == 'line' for q in Q); out = []
-    for name, turned, *_ in Q:
-        w = WORDS.get(name, name.replace('u_', '').replace('_', ' ')); w = f'light {w} on a band' if '!' in turned else w
-        if name != 'line' and w not in out: out.append(w)
-    if n: out.append(f'{n} lines' if n > 1 else 'wide line' if len(Q) == 1 and Q[0][2] >= 4 else 'line')
-    return ' + '.join(out)
-PLANTS = ('laurel', 'olive', 'sprigs', 'ivy')
+PLANTS = ('laurel', 'olive', 'sprigs', 'ivy', 'willow', 'myrtle', 'oak', 'bay', 'garland', 'berried', 'lily')
+STEMS = {'laurel': .09, 'willow': .05, 'myrtle': .06, 'olive': .05, 'oak': .045, 'lily': .06}      # branches on a stem: where the two of a wreath meet, their stems cross; a stem's thickness, share of the height
 def strip(text):
     """The unit of a border: dict(g, P, T = its thickness in the drawing's units, plain, repeat, detail, thick)."""
-    Q = rows(text); T = sum(h for _, _, h, _ in Q); u = max(h * a for _, _, h, a in Q); plain = u == 0; u = u or T; y, out, thin = 0, [], []
+    Q = rows(text); T = sum(h for _, _, h, _ in Q); u = max(h * a for _, _, h, a in Q); plain = u == 0; u = u or T; y, out, thin, ends = 0, [], [], ([], [])
     for name, turned, h, a in Q:
         if name != '.':
             n = max(1, round(u / (h * a))) if a else 1; one = KINDS[name][1](u / n, h).g
             if turned and '!' in turned and name == 'dots': one = affinity.scale(one, .62, .62, origin=(u / n / 2, h / 2))
             row = unary_union([affinity.translate(one, i * u / n, 0) for i in range(-2, n + 2)]).intersection(box(0, -.02 * h, u, 1.02 * h))
+            own = unary_union([affinity.translate(one, i * u / n, 0) for i in range(n)]) if name in PLANTS else row; ends[0].append(affinity.translate(own.intersection(box(0, 0, u, h)), 0, y)); ends[1].append(affinity.translate(affinity.translate(own, -u, 0).intersection(box(0, 0, u, h)) if name in PLANTS else row, 0, y))
             if '!' in turned: row = box(0, 0, u, h).difference(affinity.scale(row, 1, .74, origin=(0, h / 2)) if name not in OPEN + ('dots',) else row)
             if '^' in turned: row = affinity.scale(row, 1, -1, origin=(0, h / 2))
             if name == 'line': thin.append(h)
@@ -135,4 +184,5 @@ def strip(text):
         elif 0 < y < T - h: thin.append(h)
         y += h
     out = [p for g in out for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon']
-    return dict(g=affinity.scale(unary_union(out), 1 / T, 1 / T, origin=(0, 0)), P=u / T, T=T, plain=plain, plant=any(n in PLANTS for n, *_ in Q), what=describe(text), repeat=True, detail=round(min(thin) / T, 4), thick=round(max([h for n, _, h, _ in Q if n == 'line'], default=0) / T, 4))
+    unit = lambda L: affinity.scale(unary_union(L), 1 / T, 1 / T, origin=(0, 0)); plant = any(n in PLANTS for n, *_ in Q)
+    return dict(g=unit(out), **(dict(foot=unit(ends[0]), tip=unit(ends[1])) if plant else {}), P=u / T, T=T, plain=plain, plant=plant, stem=round(max([STEMS[n] * h / T for n, _, h, _ in Q if n in STEMS], default=0), 4), repeat=True, detail=round(min(thin) / T, 4), thick=round(max([h for n, _, h, _ in Q if n == 'line'], default=0) / T, 4))
