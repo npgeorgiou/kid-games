@@ -59,7 +59,7 @@ def title(t, h):
 made = []
 for line in open(os.path.join(HERE, 'symbols.txt'), encoding='utf-8'):
     if line[0] == '#' or not line.strip(): continue
-    name, homes, kind, *units = (x.strip() for x in line.split('|')); homes = homes.split(', '); assert all(h in ORDER for h in homes), line
+    name, homes, kind, *units = (x.strip() for x in line.split('|')); homes = homes.split(', ') if homes else []; assert all(h in ORDER for h in homes), line
     e = EB1.get(name); extra = dict(set='eb1', living=e['living'], what=e['what'], original=e['original'] and 'eb1/' + e['original']) if e else dict(set='user')
     rings, w, _ = outlines(drawings.d[name], kind); made.append(dict(name=name, **extra, homes=homes, units=units[0].split(', ') if units else [], kind=kind, w=w, rings=rings))
 missing = set(drawings.d) ^ {t['name'] for t in made}; assert not missing, missing

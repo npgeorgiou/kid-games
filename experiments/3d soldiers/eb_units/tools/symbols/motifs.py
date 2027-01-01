@@ -1002,7 +1002,7 @@ TABLE = {
     ('crescent', 'Italic coins', crescent),
     ('scallop shell (before)', 'coins of Taras', shell),
   ]),
-'african': dict(
+'african': dict(                                                                # no culture of the game: on the page these wait under Deleted
   theme=[
     ('ram of Ammon', 'the ram god of the Libyans; found vector', lambda: fit(F('ramhead'), 96, 80)),
     ('antelope of the rock pictures', 'Libyan rock pictures of the Sahara; found vector', lambda: fit(F('rockantelope'), 98, 60)),
@@ -1041,7 +1041,7 @@ for home, rows in TABLE.items():
 # ---------------- SECTION: CUT -- every symbol and the researched pieces named in shield_tags.txt taken apart (shield_parts.py)
 _eb2 = {s['name']: s for s in eb2.SHIELDS}
 LAYOUTS, CUT = {}, {}      # the layout of each symbol for the shield maker; what each cut piece is (role, slots, ...)
-_where = {n.strip(): (h.strip().split(', '), k.strip()) for n, h, k, *_ in (l.split('|') for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'symbols.txt'), encoding='utf-8') if l[0] != '#' and '|' in l)}
+_where = {n.strip(): (h.strip().split(', ') if h.strip() else [], k.strip()) for n, h, k, *_ in (l.split('|') for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'symbols.txt'), encoding='utf-8') if l[0] != '#' and '|' in l)}
 _tags = shield_parts.tags(); _where.update({s['name']: (s['homes'], 'whole') for s in eb2.SHIELDS}); _tags.update({s['name']: s['tags'] for s in eb2.SHIELDS})
 for _name in [*_where, *(n for n in _tags if n[0] == '@')]:
     if _name[0] == '@':
@@ -1052,7 +1052,7 @@ for _name in [*_where, *(n for n in _tags if n[0] == '@')]:
     if _name[0] != '@': LAYOUTS[_name] = _p
     for _q in _p['parts']:                                                         # once, under its symbol's first home: the unit maker keeps it with its symbol
         if _q['role'] == 'route': continue
-        _key = (_homes[0], shield_parts.ROW[_q['role']], f"{_n}, {_q['label']}")
+        _key = (_homes[0] if _homes else '', shield_parts.ROW[_q['role']], f"{_n}, {_q['label']}")
         M[_key] = (f"cut from {'the full shield ' if _whole else 'the sign ' if _name[0] != '@' else ''}{_n}", G(_q['g'])); CUT[_key] = {**_q, **({'src': _n} if _name[0] != '@' else {})}
 for _key in [k for k in M if k[1] == 'border' and k not in CUT]:                 # a researched border: generated from its rows
     _u = borders.strip(M[_key][1]); M[_key] = (M[_key][0], G(_u['g'])); CUT[_key] = dict(role='border', **{k: _u[k] for k in shield_parts.STRIP if k in _u and k != 'g'})

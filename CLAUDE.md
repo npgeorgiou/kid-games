@@ -24,6 +24,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 
 ## Gates (before anything else)
 
+0. **3D soldiers: no work on the shields of the "Other factions"** (Aedui, Baktria, Bosporos, Numidia): never draw, fix, cut, research or add any for them, also not in a pass over all shields.
 1. **A question is answered first.** If his message asks something, the first thing sent is the answer, before any change. If the answer could change what gets built, stop and wait.
 2. **Name the owner of the behaviour.** Before changing code, write in the commit message: "this is decided by X; X does it like this now; I will change X like this." X is the existing thing that owns it (the cue table, the level spec, the shared physics, the hand). A change outside X is a workaround: don't build it, say so.
 3. **The order is the method.** When he says how to make something (copy, cut, scale), do exactly that and nothing else: no fitting, smoothing, redrawing or improving on top. If it cannot be done that way, stop and say so before building anything else.

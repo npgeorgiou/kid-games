@@ -356,9 +356,9 @@ laurels | italic | whole | Vigiles
 ring of dots | italic | whole | Aichmetai Leukanoi (Lucanian Light Infantry)
 three discs | italic | sign | Hastati Samnitici (Samnite Medium Spearmen)
 toothed edge | italic | whole | Aichmetai Leukanoi (Lucanian Light Infantry)
-feather cross | african | whole | Garamantines Infantry
-slanted stripes | african | whole | Ethiopian Archers
-three rings | african | whole | Machimoi
+feather cross | | whole | Garamantines Infantry
+slanted stripes | | whole | Ethiopian Archers
+three rings | | whole | Machimoi
 Dionysos on a leopard | hellenic | sign | Bactrian Kambojas
 archer with a star | hellenic | whole | Kambojas
 horse in a ring | hellenic | whole | Kambojas

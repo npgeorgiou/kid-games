@@ -1,3 +1,5 @@
+**STOP: no work on the shields of the "Other factions" (Aedui, Baktria, Bosporos, Numidia). Never draw, redraw, fix, cut, research or add shields or symbols for them; skip them in every pass over "all shields".**
+
 - Never chain many clips into one glb: IWTE puts them on one long timeline; make one glb per clip.
 - Never invent when the game plays an idle, step or shuffle: the mod files say which clips exist, not when they play.
 - The `fs_*` family folders hold their own copies of some base files with the same name; take the family file first, else the base file.

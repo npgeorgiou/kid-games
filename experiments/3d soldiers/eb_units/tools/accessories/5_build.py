@@ -24,7 +24,7 @@ O=[o for f in('worn_fit','held','heads','pteryges','armour') for o in pickle.loa
 GAME={f.replace('ê','e') for f in FACTION}|{'rebels'}
 def in_game(o):
     """Only the game's peoples: units without one of its cultures go, a standard keeps only the game's factions; a piece with nothing left goes."""
-    o['units']=[u for u in o['units'] if set(cultures([u]))&set(CULTURES)]
+    o['units']=[u for u in o['units'] if set(cultures([u]))&{*CULTURES,'african'}]      # the African units' things stay, under no culture
     m=re.fullmatch(r'(.*) \((.*)\)',o.get('what',''))
     if m:
         of=[f for f in m[2].split(' and ') if f.replace('ê','e') in GAME]
