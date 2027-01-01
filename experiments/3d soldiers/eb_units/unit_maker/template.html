@@ -761,7 +761,10 @@ function crossing(mid, foot, th, wide) {                                        
 }
 const plainBorder = m => m.plain, borderFits = (m, th, length, least) => m.detail * th >= DETAIL && m.thick * th <= SLAB && (m.plain || length / (m.P * th) >= least);      // least: so many units at least
 // ---------------- the pieces and layouts a home may use
-const pool = (home, role, test, fam) => D.motifs.filter(m => !m.dot && m.homes.includes(home) && (m.role || ROLE_OF[m.row]) === role && !(m.round && fam && fam !== 'round') && test(m));
+const pool = (home, role, test, fam) => oneOfEach(D.motifs.filter(m => !m.dot && m.homes.includes(home) && (m.role || ROLE_OF[m.row]) === role && !(m.round && fam && fam !== 'round') && test(m)));
+function oneOfEach(P) {                                                              // borders and bands are laid as wide as the template asks, so of near twins (the Cut view's) one is enough
+  const kept = []; for (const m of P) if (m.kind !== 'strip' || !kept.some(k => twins.get(m)?.includes(k))) kept.push(m); return kept;
+}
 function layoutsOf(home) { return D.symbols.filter(o => o.homes.includes(home) && layouts.has(o.label)).map(o => layouts.get(o.label)); }
 // ---------------- room: a grid over the shield, each cell free, taken by a piece or shut (outside, border, boss)
 function grid(sh) {

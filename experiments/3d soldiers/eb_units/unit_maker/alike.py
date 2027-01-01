@@ -45,6 +45,6 @@ def pairs(motifs, symbols):
             best[i] = (np.array([v.ravel() for v in views(S[i][0], o, row)]) @ A.T).max(0)
             if H is not None and not o.get('turns'): both = H @ H[i]; best[i] *= both / (H.sum(1) + H[i].sum() - both) > .78                # of about the same outline
         for i, j in np.argwhere(np.triu(np.maximum(best, best.T), 1) >= ALIKE[row]):
-            if row in STRIPS and (L[i][1]['plain'] != L[j][1]['plain'] or not .74 < L[i][1]['deep'] / L[j][1]['deep'] < 1.35): continue      # the same pattern in another width is another border
+            if row in STRIPS and L[i][1]['plain'] != L[j][1]['plain']: continue      # a border is laid as wide as the template asks: the same pattern in another width is the same border
             out.append([keys.setdefault(L[i][0], len(keys)), keys.setdefault(L[j][0], len(keys))])
     return list(keys), out

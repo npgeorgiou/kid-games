@@ -86,6 +86,8 @@ def main():
         line = pg.locator('#board input.comment').first; line.fill('a comment'); pg.click('#clear')
         left = pg.evaluate("() => [...document.querySelectorAll('input.comment')].filter(i => i.value).map(i => i.dataset.about).concat(Object.keys(comments), Object.keys(JSON.parse(localStorage.getItem(KEY)).comments || {}), $('export').disabled ? [] : ['Export comments still on'])")
         rule('Clear comments takes every comment away, on the page and in the browser', left)
+        twin = pg.evaluate("() => HOMES.flatMap(h => ['border', 'band'].flatMap(r => { const P = pool(h, r, () => true); return P.flatMap((m, i) => P.slice(i + 1).filter(k => twins.get(m)?.includes(k)).map(k => `${h}: ${m.label} and ${k.label}`)); }))")
+        rule('a faction or culture lays one border or band of each kind, as wide as its template asks', twin)
         rule('the page runs without an error', errors); b.close()
     sys.exit(f'{fails} failed' if fails else 0)
 if __name__ == '__main__': t = time.time(); main(); print(f'{time.time() - t:.0f} s')
