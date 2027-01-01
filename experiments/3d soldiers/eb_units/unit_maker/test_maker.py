@@ -73,8 +73,16 @@ def main():
         h = 0                                                                        # he scrolls down to a section's symbols taken apart and taps its Remake
         pg.locator('#homes button').nth(h).click(); pg.wait_for_selector('section.home[data-home] figure')
         jump = pg.evaluate("""() => { const s = [...document.querySelectorAll('section.home')].find(s => s.querySelector('figure')), B = $('board'); B.scrollTop = s.offsetTop + s.offsetHeight - B.clientHeight;
-          s.querySelector('h2 button').click(); const n = document.querySelector(`section.home[data-home="${s.dataset.home}"]`), t = n.getBoundingClientRect().top - B.getBoundingClientRect().top; return Math.abs(t) < 40 ? [] : [`${s.dataset.home}: its top is ${t.toFixed(0)} px from the top of the view`]; }""")
+          [...s.querySelectorAll('h2 button')].find(b => b.textContent === 'Remake').click(); const n = document.querySelector(`section.home[data-home="${s.dataset.home}"]`), t = n.getBoundingClientRect().top - B.getBoundingClientRect().top; return Math.abs(t) < 40 ? [] : [`${s.dataset.home}: its top is ${t.toFixed(0)} px from the top of the view`]; }""")
         rule('Remake jumps up to the remade shields', jump)
+        sec = pg.locator('section.home', has=pg.locator('.apart figure')).first; sec.locator('.apart figure svg').last.click(); sec.locator('h2 button', has_text='Remake').click()      # he taps a symbol taken apart, remakes, and goes back down to it
+        sec = pg.locator('section.home', has=pg.locator('.apart figure.on')).first; sec.locator('h2 button', has_text='Active pattern').click(); pg.wait_for_timeout(300)
+        seen = pg.evaluate("() => { const f = document.querySelector('.apart figure.on'), r = f.getBoundingClientRect(), B = $('board').getBoundingClientRect(); return r.top >= B.top && r.bottom <= B.bottom ? [] : [`it stands ${(r.top - B.top).toFixed(0)} px from the top of the view`]; }")
+        rule('Active pattern jumps down to the symbol Remake uses alone', seen)
+        pg.locator('section.home .shieldrow:not(.apart) input.comment').first.fill('a made shield'); pg.locator('#board .apart input.comment').first.fill('a symbol')
+        got = []; pg.on('download', lambda d: got.append(d)); pg.click('#export'); pg.wait_for_timeout(3000)
+        names = sorted(d.suggested_filename for d in got); text = next((open(d.path()).read() for d in got if d.suggested_filename == 'comments.txt'), '')
+        rule('Export comments saves a numbered picture of every commented made shield', [] if names == ['comments.png', 'comments.txt'] and text.count('PICTURE:') == 1 and 'PICTURE: 1 in comments.png' in text else [f'files {names}, {text.count("PICTURE:")} pictures named'])
         line = pg.locator('#board input.comment').first; line.fill('a comment'); pg.click('#clear')
         left = pg.evaluate("() => [...document.querySelectorAll('input.comment')].filter(i => i.value).map(i => i.dataset.about).concat(Object.keys(comments), Object.keys(JSON.parse(localStorage.getItem(KEY)).comments || {}), $('export').disabled ? [] : ['Export comments still on'])")
         rule('Clear comments takes every comment away, on the page and in the browser', left)

@@ -56,7 +56,7 @@ body.library #stage,body.library #right,body.library .units{display:none!importa
 #homes{flex:1;display:flex;flex-direction:column;gap:4px}#homes h3{font-size:13px;font-weight:600;color:var(--soft);margin:12px 8px 2px}#homes h3:first-child{margin-top:0}
 #homes button{display:flex;align-items:center;gap:8px;text-align:left;flex:none;padding:6px 12px}#homes i{width:20px;height:20px;border-radius:50%;flex:none;border:5px solid var(--field);background:var(--mark2)}#homes span{margin-left:auto;color:var(--soft);font-size:13px}
 .nothing{justify-content:center;font-size:14px;color:var(--soft)}
-body.shields #undo,body.shields #final{display:none!important}#board h2 button{float:right;min-height:32px;padding:4px 14px;font-size:13px;margin-top:-6px}#board .about{color:var(--soft);font-size:13px;margin:16px 0 0}
+body.shields #undo,body.shields #final{display:none!important}#board h2 button{float:right;min-height:32px;padding:4px 14px;font-size:13px;margin-top:-6px}#board h2 button+button{margin-right:8px}#board h2 button:disabled{opacity:.4;cursor:default}#board .about{color:var(--soft);font-size:13px;margin:16px 0 0}
 .shieldrow{display:flex;align-items:flex-end;gap:10px;margin:8px 0}.shieldrow b{width:92px;flex:none;font-size:13px;font-weight:600;color:var(--soft)}.shieldrow figure{margin:0;flex:1;min-width:0;text-align:center}.shieldrow svg{height:220px;max-width:100%;display:block;margin:auto}.shieldrow figcaption{font-size:12px;color:var(--soft)}.shieldrow.apart{flex-wrap:wrap}.shieldrow.apart{align-items:flex-start;gap:16px}.shieldrow.apart figure{flex:0 0 168px;border-radius:8px;padding:4px}.shieldrow.apart svg{cursor:pointer}.shieldrow.apart figure.on{box-shadow:0 0 0 3px #2e8b3a}
 #tip{position:fixed;z-index:15;max-width:650px;padding:12px 14px;border-radius:12px;background:#2b2a26f2;color:#fff;font-size:13px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}#tip.show{opacity:1;visibility:visible}#tip p{margin:8px 0 0;color:#d9d0bd}
 #tip .parts{display:grid;grid-template-columns:repeat(auto-fill,88px);gap:8px;width:max-content;max-width:376px;margin-top:8px}#tip .parts{width:376px}#tip .parts:empty{display:none}#tip figure{margin:0;text-align:center;font-size:12px}#tip svg{display:block;width:88px;height:88px;background:var(--field);fill:var(--mark2);border-radius:8px;padding:6px;margin-bottom:3px}
@@ -7496,23 +7496,25 @@ function factionPaint(colours) {
 
 // ---------------- SECTION: UNITS -- the list, saved in the browser and in a file
 const KEY = 'unit-maker-units';
-let units = [], sel = 0, slot = 'weapon', motion = 'Mixed', culture = 'own', colours = {}, emblem = {}, comments = {};      // emblem: each faction's own symbol, as he marks it; culture: 'own' = the unit's faction's, 'all', or one culture
+let units = [], sel = 0, slot = 'weapon', motion = 'Mixed', culture = 'own', colours = {}, emblem = {}, comments = {}, pictures = {};      // emblem: each faction's own symbol, as he marks it; culture: 'own' = the unit's faction's, 'all', or one culture
 const blank = () => ({name: 'New unit', type: 'swordsman', faction: '', shuffle: 1, items: Object.fromEntries(Object.keys(SLOTS).map(s => [s, []]))});
 const unit = () => units[sel];
 const coloursOf = u => { const c = colours[u.faction] || BANNERS[u.faction]; return u.swap ? [c[1], c[0]] : c; };
 function cleanEmblem(e) { return Object.fromEntries(Object.entries(e || {}).filter(([f, l]) => isFaction(f) && typeof l === 'string')); }
 // Comments: one line under every symbol, piece and shield, kept with the units; comments: what it is about -> his words. The same symbol has the same line everywhere.
+// pictures: a made shield he comments on -> its drawing as he saw it when he wrote (made shields change with every Remake).
 function cleanComments(c) { return Object.fromEntries(Object.entries(c || {}).filter(([, t]) => typeof t === 'string' && t)); }
+function cleanPictures(p) { return Object.fromEntries(Object.entries(p || {}).filter(([about, svg]) => comments[about] && typeof svg === 'string' && svg.startsWith('<svg'))); }
 function countComments() { const n = Object.keys(comments).length; $('export').textContent = `Export comments (${n})`; $('export').disabled = !n; $('clear').textContent = cleared ? 'Undo clear' : 'Clear comments'; $('clear').disabled = !n && !cleared; }
-let cleared = null;                                                                  // the comments Clear comments took away, for 6 seconds of Undo clear
+let cleared = null;                                                                  // the comments and pictures Clear comments took away, for 6 seconds of Undo clear
 function clearComments() {
-  if (cleared) { comments = cleared; cleared = null; } else { cleared = comments; comments = {}; clearTimeout(clearComments.t); clearComments.t = setTimeout(() => { cleared = null; countComments(); }, 6000); }
+  if (cleared) { ({comments, pictures} = cleared); cleared = null; } else { cleared = {comments, pictures}; comments = {}; pictures = {}; clearTimeout(clearComments.t); clearComments.t = setTimeout(() => { cleared = null; countComments(); }, 6000); }
   for (const i of document.querySelectorAll('input.comment')) i.value = i.title = comments[i.dataset.about] || '';
   countComments(); keep();
 }
-function commentLine(about) {
+function commentLine(about, picture) {                                              // picture: the drawing of a made shield, kept with its comment
   const i = el('input', 'comment'); i.placeholder = 'Comment'; i.value = comments[about] || ''; i.spellcheck = false; i.title = comments[about] || ''; i.setAttribute('aria-label', 'Comment on ' + about); i.dataset.about = about;
-  i.oninput = () => { if (i.value.trim()) comments[about] = i.value; else delete comments[about]; i.title = i.value; countComments(); clearTimeout(commentLine.t); commentLine.t = setTimeout(keep, 400); };
+  i.oninput = () => { if (i.value.trim()) { comments[about] = i.value; if (picture) pictures[about] = picture(); } else { delete comments[about]; delete pictures[about]; } i.title = i.value; countComments(); clearTimeout(commentLine.t); commentLine.t = setTimeout(keep, 400); };
   i.onfocus = () => { i.value = comments[about] || ''; hideTip(); };
   for (const e of ['click', 'pointerdown', 'keydown']) i.addEventListener(e, x => x.stopPropagation()); return i;
 }
@@ -7529,7 +7531,7 @@ function clean(list) {                                                          
   if (lost) say(lost + ' objects no longer exist');
   return out;
 }
-const saved = () => ({units, colours, emblem, moved: moved(), cut: cuts(), comments});
+const saved = () => ({units, colours, emblem, moved: moved(), cut: cuts(), comments, pictures});
 function keep() { try { localStorage.setItem(KEY, JSON.stringify(saved())); } catch (e) { say('This browser does not keep units: use Save file'); } }
 function say(t) { $('note').textContent = t; $('note').classList.add('show'); clearTimeout(say.t); say.t = setTimeout(() => $('note').classList.remove('show'), 2600); }
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); return (h ^ h >>> 16) >>> 0; }
@@ -8293,7 +8295,7 @@ function takenApart(h, part) {                                                  
   for (const L of layoutsOf(h)) {
     const f = el('figure', only[h] === L.name ? 'on' : ''), o = symbolNamed.get(L.name); f.reads = {L, home: h};
     f.innerHTML = apartOf(L); f.append(el('figcaption', '', o ? nameIn(o, h) : L.name), readAs(explain(L)), commentLine('symbol: ' + L.name));
-    f.firstChild.onclick = () => { if (only[h] === L.name) delete only[h]; else only[h] = L.name; part.querySelectorAll('.apart figure').forEach(e => e.classList.toggle('on', e === f && only[h] === L.name)); };
+    f.firstChild.onclick = () => { if (only[h] === L.name) delete only[h]; else only[h] = L.name; part.querySelectorAll('.apart figure').forEach(e => e.classList.toggle('on', e === f && only[h] === L.name)); part.querySelector('.toactive').disabled = !only[h]; };
     row.append(f);
   }
   const key = el('p', 'about'); key.innerHTML = Object.entries({border: 'border or band', main: 'main symbol', decoration: 'secondary symbol', whole: 'whole pattern', division: 'field division', split: 'second colour of the field', line: 'line of the layout'}).map(([r, t]) => `<span style="color:${ROLE_INK[r] || '#2b2a26'}">■</span> ${t}`).join(' &nbsp; ') + ' &nbsp; <span style="color:#f2a79b">■</span> how wide a border or band is';
@@ -8301,8 +8303,9 @@ function takenApart(h, part) {                                                  
 }
 function shieldSection(h) {
   const C = made[h], part = el('section', 'home'), head = el('h2', '', big(h)), again = button('Remake', false, () => { remade[h] = (remade[h] || 0) + 1; made[h] = makeHome(h); const fresh = shieldSection(h); part.replaceWith(fresh); fresh.scrollIntoView({block: 'start'}); }), rnd = random(h + '@' + (remade[h] || 0)), c0 = colours[h] || BANNERS[h] || BANNERS[''];
+  const toActive = button('Active pattern', false, () => part.querySelector('.apart figure.on')?.scrollIntoView({block: 'center'}), 'toactive'); toActive.disabled = !only[h];      // back down to the symbol Remake uses alone
   const show = () => part.append(...takenApart(h, part));
-  part.dataset.home = h; head.append(again); part.append(head);
+  part.dataset.home = h; head.append(toActive, again); part.append(head);
   if (!C) { part.style.minHeight = '470px'; coming.observe(part); return part; }
   if (!C.length) { part.append(el('p', 'nothing', 'None of its symbols fits its units\' shields.')); show(); return part; }
   const S = C.map(c => c.score).sort((a, b) => a - b), cut = [S[Math.floor(S.length / 3)], S[Math.floor(2 * S.length / 3)]];
@@ -8313,7 +8316,7 @@ function shieldSection(h) {
     if (!P.length) row.append(el('span', 'nothing', 'none'));
     for (let i = 0; i < Math.min(SHOWN, P.length); i++) {
       const c = choose(P.filter(c => !taken.has(c)), rnd);
-      taken.add(c); const f = el('figure'); f.reads = {L: layouts.get(c.used[0]), used: c.used.slice(1), home: h}; f.innerHTML = shieldSvg(c, c0); f.append(el('figcaption', '', `L${c.level} · ${c.score.toFixed(1)}`), commentLine(`made: ${c.used[0]} | ${h} | ${c.used.slice(1).join(' + ')} | ${c.sh.name}`)); row.append(f);
+      taken.add(c); const f = el('figure'); f.reads = {L: layouts.get(c.used[0]), used: c.used.slice(1), home: h}; f.innerHTML = shieldSvg(c, c0); f.append(el('figcaption', '', `L${c.level} · ${c.score.toFixed(1)}`), commentLine(`made: ${c.used[0]} | ${h} | ${c.used.slice(1).join(' + ')} | ${c.sh.name}`, () => f.querySelector('svg').outerHTML)); row.append(f);
     }
     part.append(row);
   }
@@ -8356,17 +8359,32 @@ $('final').onclick = () => {                                                    
 };
 $('save').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(saved(), null, 1)], {type: 'application/json'})); a.download = 'units.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Saved units.json'); };
 $('export').onclick = async () => {                                                  // every comment with what it is about and how that is read, copied and as a file
-  const text = Object.entries(comments).map(([about, t]) => { const L = layouts.get(about.replace(/^(symbol|made): /, '').split(' | ')[0]) || layouts.get((pieceNamed.get(about.replace(/^piece: /, '').split(' | ')[0]) || {}).src); const o = L && symbolNamed.get(L.name); return about + (o?.no !== undefined ? ` (EB 2 number ${o.no})` : '') + '\n  COMMENT: ' + t.trim() + (L ? '\n  READ AS: ' + explain(L).join('; ') : ''); }).join('\n\n') + '\n';
-  const a = el('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'})); a.download = 'comments.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  try { await navigator.clipboard.writeText(text); say('Copied, and saved as comments.txt'); } catch (e) { say('Saved as comments.txt'); }
+  const drawn = Object.keys(comments).filter(about => pictures[about]);
+  const text = Object.entries(comments).map(([about, t]) => { const L = layouts.get(about.replace(/^(symbol|made): /, '').split(' | ')[0]) || layouts.get((pieceNamed.get(about.replace(/^piece: /, '').split(' | ')[0]) || {}).src); const o = L && symbolNamed.get(L.name); return about + (o?.no !== undefined ? ` (EB 2 number ${o.no})` : '') + '\n  COMMENT: ' + t.trim() + (L ? '\n  READ AS: ' + explain(L).join('; ') : '') + (pictures[about] ? `\n  PICTURE: ${drawn.indexOf(about) + 1} in comments.png` : ''); }).join('\n\n') + '\n';
+  download(new Blob([text], {type: 'text/plain'}), 'comments.txt');
+  if (drawn.length) download(await pictureSheet(drawn), 'comments.png');
+  const files = drawn.length ? 'comments.txt and comments.png' : 'comments.txt';
+  try { await navigator.clipboard.writeText(text); say('Copied, and saved as ' + files); } catch (e) { say('Saved as ' + files); }
 };
+function download(blob, name) { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+async function pictureSheet(drawn) {                                                 // the pictures of the commented made shields, numbered as in comments.txt, 4 to a row
+  const CELL = 360, cols = Math.min(4, drawn.length), c = el('canvas'); c.width = cols * CELL; c.height = Math.ceil(drawn.length / cols) * CELL; const g = c.getContext('2d');
+  g.fillStyle = '#efe9dc'; g.fillRect(0, 0, c.width, c.height);
+  for (const [i, about] of drawn.entries()) {
+    const svg = pictures[about].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" '), img = new Image(), url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
+    await new Promise(done => { img.onload = img.onerror = done; img.src = url; }); URL.revokeObjectURL(url);
+    const x = i % cols * CELL, y = Math.floor(i / cols) * CELL; g.drawImage(img, x + 30, y + 40, 300, 300);
+    g.fillStyle = '#2b2a26'; g.font = '600 26px Segoe UI, sans-serif'; g.fillText(String(i + 1), x + 12, y + 32); g.font = '15px Segoe UI, sans-serif'; g.fillText(about.split(' | ')[1], x + 52, y + 30);
+  }
+  return new Promise(done => c.toBlob(done, 'image/png'));
+}
 $('clear').onclick = clearComments;
 $('open').onclick = () => $('file').click();
-$('file').onchange = async e => { try { const f = JSON.parse(await e.target.files[0].text()), L = clean(f.units || f); if (!L.length) throw 0; units = L; colours = {...colours, ...cleanColours(f.colours)}; emblem = {...emblem, ...cleanEmblem(f.emblem)}; comments = {...comments, ...cleanComments(f.comments)}; if (f.moved) { setCuts(f.cut); place(f.moved); } sel = 0; undo.length = 0; keep(); showUnit(); countComments(); if (document.body.classList.contains('library')) show(shown); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
+$('file').onchange = async e => { try { const f = JSON.parse(await e.target.files[0].text()), L = clean(f.units || f); if (!L.length) throw 0; units = L; colours = {...colours, ...cleanColours(f.colours)}; emblem = {...emblem, ...cleanEmblem(f.emblem)}; comments = {...comments, ...cleanComments(f.comments)}; pictures = {...pictures, ...cleanPictures(f.pictures)}; if (f.moved) { setCuts(f.cut); place(f.moved); } sel = 0; undo.length = 0; keep(); showUnit(); countComments(); if (document.body.classList.contains('library')) show(shown); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
 
 (async () => {
   turns = await unpack(D.turns, Int16Array); moves = await unpack(D.moves, Float32Array);
-  try { const f = JSON.parse(localStorage.getItem(KEY)) || []; units = clean(f.units || f); colours = cleanColours(f.colours); emblem = cleanEmblem(f.emblem); comments = cleanComments(f.comments); setCuts(f.cut); place(f.moved); } catch (e) { units = []; }
+  try { const f = JSON.parse(localStorage.getItem(KEY)) || []; units = clean(f.units || f); colours = cleanColours(f.colours); emblem = cleanEmblem(f.emblem); comments = cleanComments(f.comments); pictures = cleanPictures(f.pictures); setCuts(f.cut); place(f.moved); } catch (e) { units = []; }
   if (!units.length) units.push(blank());
   countComments(); show('units'); showUnit(); requestAnimationFrame(frame);
 })();
