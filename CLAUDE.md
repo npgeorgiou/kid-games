@@ -19,7 +19,7 @@ HTML5 touchscreen games with Greek settings for one child (four, very capable) o
 
 ## Start of every chat
 
-1. Attach the repo with `add_repo` (push access); on refusal retry once before mentioning it. Then `git config core.hooksPath .githooks` (the commit and push checks).
+1. Attach the repo with `add_repo` (push access); on refusal retry once before mentioning it. Clone light, never the full repo (it is over 1 GB): `git clone -q --depth 1 --filter=blob:none --sparse https://github.com/npgeorgiou/kid-games`, then `git sparse-checkout set .githooks docs "<the game's folder>"`; add another folder with `git sparse-checkout add` only when the task needs it. Then `git config core.hooksPath .githooks` (the commit and push checks).
 2. Read the game's `WARNINGS.md` and `README.md`. Nothing else until the task needs it.
 
 ## Gates (before anything else)
