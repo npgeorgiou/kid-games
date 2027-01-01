@@ -18,5 +18,5 @@ for p in E['items']:
     o.hide_set(False)
     man.append(dict(id=p['id'],object=o.name,game='EB2',kind=p['kind'],factions=p['factions'],cultures=p['cultures'],triangles=len(F),sources=p['src']))
 bpy.ops.wm.save_as_mainfile(filepath=sys.argv[-2])
-json.dump(dict(about='EB2 pieces (helmets, shields, torcs, wielded weapons) of the foot units, no slingers, at EB1 scale (x %.4f about the sole, in his frame z up, face +y). Shields of the Other factions are left out. sources = every mesh, group and variant that holds the piece, with the units that use that mesh and their homes; people = the unit\'s own culture (EB2 homes rule).'%E['scale'],items=man),open(sys.argv[-1],'w',encoding='utf-8'),ensure_ascii=False,indent=1)
+json.dump(dict(about='EB2 pieces (helmets, shields, torcs, wielded weapons) of the foot units, no slingers, at EB1 scale (x %.4f about the sole, in his frame z up, face +y). Shields of the Other factions are left out. sources = every mesh, group and variant that holds the piece, with the units that use that mesh and their homes; people = the unit\'s own culture (EB2 homes rule); cultures = its units\' people, or the faction\'s culture where they have none.'%E['scale'],items=man),open(sys.argv[-1],'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 print(len(man))

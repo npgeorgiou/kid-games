@@ -1,7 +1,6 @@
-"""1. Every helmet, shield, torc and wielded weapon variant of the EB2 foot units (no slingers) with its homes.
+"""1. Every helmet, shield, torc and wielded weapon variant of the EB2 foot units (no slingers); its cultures are its units' own people, or the culture of the faction whose people have none (Armenians: Eastern). A faction of two peoples takes both cultures in the unit maker (ALSO there); pieces never spread to another culture.
 2. One scale for all: EB1 shoulder height / EB2 shoulder height of the mods' T-posed bodies, about the sole (scale.py).
-3. Weapons and shields: a variant made of parts lying apart (a javelin in the hand and spare ones in the other, a bow and its arrow) gives one piece per part: connected parts (points in one place joined) closer than 3 cm are one. A shield keeps only its boards (parts of at least 30% of the biggest part's area: straps and javelins behind it go); weapon scraps under 6 triangles go.
-4. Identical copies in several meshes are one piece with all their sources."""
+3. Pieces: a weapon or shield variant is split into its connected parts (points in one place joined); a part touching a longer one (under 3 cm) joins it when it is under half as long (a hilt, a guard, an axe head) or lies on its long axis (under 1.5 cm off it, parallel): javelins side by side in a bundle, crossed pila, a bow and its arrow stay apart. A shield's touching parts are one; it keeps its boards (parts of at least 30% of the biggest one's area); weapons under 30 cm long (hilts of sheathed swords, loose fletchings) and those over 7 cm thick in their middle third (quivers, bow cases) go. Identical copies in several meshes are one piece with all their sources."""
 from common import *
 import sys,pickle,json,hashlib,collections,numpy as np
 from homes_eb2 import *
@@ -16,21 +15,28 @@ for u in US:
 from scipy.spatial import cKDTree
 from scipy.sparse.csgraph import connected_components
 from scipy.sparse import coo_matrix
-def parts(X,F):
+def parts(X,F,along):
     n=len(X);_,same=np.unique(np.round(X,4),axis=0,return_inverse=True);same=same.ravel()
-    lab=lambda a,b,k:connected_components(coo_matrix((np.ones(len(a)),(a,b)),shape=(k,k)),directed=False)
-    k,g=lab(np.r_[F[:,0],F[:,1],np.arange(n)],np.r_[F[:,1],F[:,2],n+same],2*n);g=g[:n]          # triangles sharing a point, and points in one place
-    pr=cKDTree(X).query_pairs(.03,output_type='ndarray')
-    if len(pr):g=lab(g[pr[:,0]],g[pr[:,1]],k)[1][g]                                              # parts closer than 3 cm
-    out=[]
+    a,b=np.r_[F[:,0],F[:,1],np.arange(n)],np.r_[F[:,1],F[:,2],n+same]
+    k,g=connected_components(coo_matrix((np.ones(len(a)),(a,b)),shape=(2*n,2*n)),directed=False);g=g[:n]          # triangles sharing a point, and points in one place
+    C=[]
     for c in np.unique(g):
-        f=F[g[F[:,0]]==c];A=X[f];v=np.unique(f)
-        out.append((X[v],np.searchsorted(v,f),np.linalg.norm(np.cross(A[:,1]-A[:,0],A[:,2]-A[:,0]),axis=1).sum()/2))
+        f=F[g[F[:,0]]==c];A=X[f];v=np.unique(f);Y=X[v];m=Y.mean(0);ax=np.linalg.svd(Y-m,full_matrices=False)[2][0]
+        C.append(dict(P=Y,F=np.searchsorted(v,f),area=np.linalg.norm(np.cross(A[:,1]-A[:,0],A[:,2]-A[:,0]),axis=1).sum()/2,mid=m,ax=ax,len=np.ptp((Y-m)@ax),tree=cKDTree(Y)))
+    C.sort(key=lambda c:-c['len'])
+    out=[]
+    for c in C:                                                     # longest first: a part joins a longer one it touches when it is under half as long (hilt, guard, axe head) or continues it on its axis
+        host=next((o for o in out if o['tree'].query(c['P'],distance_upper_bound=.03)[0].min()<.03 and (not along or c['len']<.5*o['len'] or abs(c['ax']@o['ax'])>.95 and np.linalg.norm(np.cross(c['mid']-o['mid'],o['ax']))<.015)),None)
+        if host:host['F']=np.r_[host['F'],c['F']+len(host['P'])];host['P']=np.r_[host['P'],c['P']];host['area']+=c['area']
+        else:out.append(c)
     return out
+def middle_thickness(Y):              # the thickness of a part's middle third along its length: a quiver or bow case is thick there, a weapon is not
+    m=Y.mean(0);V=np.linalg.svd(Y-m,full_matrices=False)[2];Z=(Y-m)@V.T;t=(Z[:,0]-Z[:,0].min())/max(np.ptp(Z[:,0]),1e-9);M=Z[(t>1/3)&(t<2/3)]
+    return np.ptp(M[:,2]) if len(M)>2 else 0
 def pieces(kind,X,F):
-    if kind=='weapon':return [(x,f) for x,f,a in parts(X,F) if len(f)>=6]
+    if kind=='weapon':return [(c['P'],c['F']) for c in parts(X,F,True) if np.ptp(c['P'],0).max()>=.3 and middle_thickness(c['P'])<=.07]
     if kind=='shield':
-        p=parts(X,F);m=max(a for *_,a in p);return [(x,f) for x,f,a in p if a>=.3*m]
+        p=parts(X,F,False);m=max(c['area'] for c in p);return [(c['P'],c['F']) for c in p if c['area']>=.3*m]
     return [(X,F)]
 P={}
 for m,us in by.items():
@@ -54,7 +60,7 @@ for i,p in enumerate(L):
     p['id']='EB2 %s %d'%(p['kind'],i+1)
     hs=sorted({h for s in p['src'] for u in s['units'] for h in u['homes']})
     p['factions']=[h for h in hs if h[0].isupper()];p['home_cultures']=[h for h in hs if h.islower()]
-    cul={FAC.get(h,OTH.get(h)) for h in p['factions']}|set(p['home_cultures'])|{u['people'] for s in p['src'] for u in s['units'] if u['people']}
+    cul={u['people'] or FAC.get(h,OTH.get(h,h)) for s in p['src'] for u in s['units'] for h in u['homes']}
     p['cultures']=[c for c in CUL if c in cul]
 pickle.dump(dict(items=L,scale=S,sole=(SOLE2,SOLE1)),open(W+'eb2_items.pkl','wb'))
 print(len(L),collections.Counter(p['kind'] for p in L))

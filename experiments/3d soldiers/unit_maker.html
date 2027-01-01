@@ -7416,6 +7416,8 @@ const OTHERS = {'Aedui':'celtic','Baktria':'hellenic','Bosporos':'hellenic','Num
 const CULTURES = {hellenic:'#2f6fb5',celtic:'#3f9a4a',thracian:'#8a5a2b',eastern:'#7d3fa0',germanic:'#4a4f57',iberian:'#e8891c',carthaginian:'#17a5a0',italic:'#c0231c'};      // the line before a faction or culture in the dropdowns
 const HOME_GROUPS = [['Factions', Object.keys(FACTIONS)], ['Other factions', Object.keys(OTHERS)], ['Cultures', Object.keys(CULTURES)]], HOMES = HOME_GROUPS.flatMap(([, homes]) => homes);
 const isFaction = h => h in FACTIONS || h in OTHERS, cultureOf = h => FACTIONS[h] || OTHERS[h] || h;
+const ALSO = {'Pontos': 'hellenic'};      // a faction of two peoples: the pieces of its second culture are its own too
+const culturesOf = f => [FACTIONS[f], ALSO[f]].filter(Boolean);
 const KIN = {'Numidia': 'carthaginian'};      // whose shield shapes a faction without a culture carries
 // shield and symbol colour until the user picks his own: those of the faction's banner in the mod
 const BANNERS = {'Makedonia':['#1c1a1f','#d9d4c5'],'Epeiros':['#50935a','#142118'],'Koinon Hellenon':['#d39a3a','#251d12'],'Arche Seleukeia':['#a9abad','#26282a'],'Ptolemaioi':['#dcc48c','#1f1d24'],'Arverni':['#7f8048','#3a1822'],'Pritanoi':['#3d5488','#b4cbe0'],'Getai':['#8a5f38','#17120d'],'Pontos':['#4b2f7a','#9fd0b0'],'Hayasdan':['#2c5a35','#9db8e0'],'Swêboz':['#6b1a22','#cbbfb0'],'Lusotannan':['#b98549','#5e2a12'],'Carthage':['#e2e0dc','#23301f'],'Rome':['#a5170f','#e0b820'],'Pergamon':['#262b8a','#e0d3a0'],'Bosporos':['#8c2b22','#e3d2a8'],'Boii':['#876e3c','#1d1a12'],'Belgai':['#e6c93a','#2a2412'],'Lugia':['#32364e','#c9c4b4'],'Arevaci':['#975a2d','#f0dcb4'],'Numidia':['#3d3a75','#e2d8c0'],'Pahlava':['#593460','#d1b067'],'':['#a39778','#3b2c14']};
@@ -7733,7 +7735,7 @@ function toggle(n, tile) {
 }
 // The units that carry a thing: those of the unit's faction when it has some, else all; a unit missing from the mod's list (a general) goes by the thing's culture.
 function carriers(o) {
-  const f = unit().faction, all = Array.isArray(o.units) ? o.units : o.units ? o.units.split(', ') : [], mine = o.cultures ? o.cultures.includes(FACTIONS[f]) : o.homes.some(h => h === f || h === FACTIONS[f]);
+  const f = unit().faction, all = Array.isArray(o.units) ? o.units : o.units ? o.units.split(', ') : [], mine = o.cultures ? o.cultures.some(c => culturesOf(f).includes(c)) : o.homes.some(h => h === f || culturesOf(f).includes(h));
   const ours = f ? all.filter(n => D.factions[n] ? D.factions[n].includes(f) : mine) : all; return ours.length ? ours : all;
 }
 function tile(o) {
@@ -7746,10 +7748,10 @@ function tile(o) {
 // Weapons stand under the soldier type whose animations they are for, shields (any type can carry any) by their size; symbols under their faction or culture.
 const sizeOf = o => o.high < .76 ? 'Small' : o.high < 1.05 ? 'Medium' : 'Big';                                   // the shields' heights gather around 0.5-0.7, 0.8-1.0 and 1.1-1.3 m
 function drawTiles() {
-  const u = unit(), own = FACTIONS[u.faction], want = culture === 'own' ? own : culture === 'all' ? null : culture, find = $('find').value.trim().toLowerCase(), ticked = u.items[slot], typed = slot === 'weapon', signs = slot === 'symbol', shields = slot === 'shield';
+  const u = unit(), own = FACTIONS[u.faction], want = culture === 'own' ? (own ? culturesOf(u.faction) : null) : culture === 'all' ? null : [culture], find = $('find').value.trim().toLowerCase(), ticked = u.items[slot], typed = slot === 'weapon', signs = slot === 'symbol', shields = slot === 'shield';
   chooser('cult', [['own', own ? 'Its culture' : 'No faction yet', own], ['all', 'All cultures'], ...Object.keys(CULTURES).filter(c => signs || D.objects.some(o => o.cultures.includes(c))).map(c => [c, big(c), c])], culture, c => { culture = c; drawTiles(); });
   $('swap').hidden = !signs; $('find').placeholder = signs ? 'Find a symbol' : 'Find an EB unit'; $('swap').classList.toggle('on', !!u.swap);
-  const fits = o => signs && !o.homes.length ? false : !want || (signs ? o.homes.some(h => h === want || cultureOf(h) === want) : o.cultures.includes(want));
+  const fits = o => signs && !o.homes.length ? false : !want || (signs ? o.homes.some(h => want.includes(h) || want.includes(cultureOf(h))) : o.cultures.some(c => want.includes(c)));
   const list = (signs ? D.symbols : D.objects).filter(o => o.slot === slot && (ticked.includes(o.name) || (!find || (o.name + ' ' + o.units).toLowerCase().includes(find)) && fits(o)));
   const home = o => signs ? order.find(h => o.homes.includes(h)) : o.kind === 'standard' ? 'Standards' : shields ? sizeOf(o) : !typed ? 'EB' : o.types.includes(u.type) ? u.type : o.types[0];
   const order = signs ? [u.faction, own, ...HOMES] : shields ? ['Small', 'Medium', 'Big', 'Standards'] : typed ? [u.type, ...Object.keys(TYPES)] : ['EB'];

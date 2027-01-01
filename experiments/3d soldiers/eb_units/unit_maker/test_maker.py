@@ -98,6 +98,10 @@ def main():
           const box = r => [Math.min(...r.map(p => p[0])), Math.min(...r.map(p => p[1])), Math.max(...r.map(p => p[0])), Math.max(...r.map(p => p[1]))], [a0, b0, a1, b1] = box(big), [x0, y0, x1, y1] = box(rest), rad = (a1 - a0 + b1 - b0) / 4;
           const off = Math.hypot((x0 + x1 - a0 - a1) / 2, (y0 + y1 - b0 - b1) / 2) / rad; return off > .06 ? [`${m.label}: ${(off * 100).toFixed(0)}% of the radius off the middle`] : []; })""")
         rule('a sign on its own disc stands in the middle of the disc', disc)
+        pg.click('#toUnits'); pg.click('#faction .pick'); pg.locator('#faction .menu button', has_text='Pontos').click()      # he makes a Pontic unit and opens its helmets of its own cultures
+        pg.locator('#slots button', has_text='Helmet').click(); seen = pg.eval_on_selector_all('#tiles .tile:not(.nothing)', 'L => L.length')
+        want = pg.evaluate("D.objects.filter(o => o.slot === 'helmet' && o.cultures.some(c => ['eastern', 'hellenic'].includes(c))).length")      # his rule: Pontos uses the Eastern and the Hellenic pieces
+        rule('a Pontic unit can take the pieces of both its cultures, Eastern and Hellenic', [] if seen == want else [f'{seen} helmets shown, {want} Eastern or Hellenic'])
         rule('the page runs without an error', errors); b.close()
     sys.exit(f'{fails} failed' if fails else 0)
 if __name__ == '__main__': t = time.time(); main(); print(f'{time.time() - t:.0f} s')
