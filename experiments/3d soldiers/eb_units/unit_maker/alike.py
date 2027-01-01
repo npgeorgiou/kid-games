@@ -3,6 +3,8 @@
 1. A picture of each: its ink in a square of 64 points, softened, light and dark against its own average (a border: four thicknesses of its strip).
 2. Two are alike when their pictures overlap (normalised correlation) by ALIKE or more, one of them turned or mirrored if need be; a piece that has an up is not
    turned, a border is shifted along instead. Only pieces of the same row are compared.
+3. Borders and bands are compared in their own proportions, whatever their width (the shield maker lays each as wide as its template asks);
+   those of lines only are twins when they have as many lines, whatever their thickness.
 """
 import re
 import numpy as np, cv2
@@ -41,10 +43,11 @@ def pairs(motifs, symbols):
     for row, L in groups.items():
         S = [(strip(o), None) if row in STRIPS else free(o, row == 'symbol') for _, o in L]; A = np.array([s.ravel() for s, _ in S]); best = np.zeros((len(L), len(L)), np.float32)
         H = None if row in STRIPS else np.array([h.ravel() for _, h in S], np.float32)
+        lines = [len(rings(o['ud'])) if row in STRIPS and o['plain'] else 0 for _, o in L]      # a border of lines only: how many lines
         for i, (_, o) in enumerate(L):
             best[i] = (np.array([v.ravel() for v in views(S[i][0], o, row)]) @ A.T).max(0)
             if H is not None and not o.get('turns'): both = H @ H[i]; best[i] *= both / (H.sum(1) + H[i].sum() - both) > .78                # of about the same outline
         for i, j in np.argwhere(np.triu(np.maximum(best, best.T), 1) >= ALIKE[row]):
-            if row in STRIPS and L[i][1]['plain'] != L[j][1]['plain']: continue      # a border is laid as wide as the template asks: the same pattern in another width is the same border
+            if row in STRIPS and (L[i][1]['plain'] != L[j][1]['plain'] or L[i][1]['plain'] and lines[i] != lines[j]): continue      # a border is laid as wide as the template asks: the same pattern in another width is the same border; lines only are the same with as many lines
             out.append([keys.setdefault(L[i][0], len(keys)), keys.setdefault(L[j][0], len(keys))])
     return list(keys), out

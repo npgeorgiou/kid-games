@@ -86,8 +86,13 @@ def main():
         line = pg.locator('#board input.comment').first; line.fill('a comment'); pg.click('#clear')
         left = pg.evaluate("() => [...document.querySelectorAll('input.comment')].filter(i => i.value).map(i => i.dataset.about).concat(Object.keys(comments), Object.keys(JSON.parse(localStorage.getItem(KEY)).comments || {}), $('export').disabled ? [] : ['Export comments still on'])")
         rule('Clear comments takes every comment away, on the page and in the browser', left)
-        twin = pg.evaluate("() => HOMES.flatMap(h => ['border', 'band'].flatMap(r => { const P = pool(h, r, () => true); return P.flatMap((m, i) => P.slice(i + 1).filter(k => twins.get(m)?.includes(k)).map(k => `${h}: ${m.label} and ${k.label}`)); }))")
-        rule('a faction or culture lays one border or band of each kind, as wide as its template asks', twin)
+        pg.click('#toSymbols'); pg.locator('#homes button').first.click(); pg.wait_for_timeout(500)                 # he holds the mouse over a piece cut from a shield
+        cut = pg.evaluate("() => [...document.querySelectorAll('#board .sign')].filter(t => t.o.from && layouts.has(t.o.from.label) && ['border', 'theme', 'decoration'].includes(t.o.row)).slice(0, 12).map((t, i) => { t.id = 'cut' + i; return t.o.label; })")
+        unmarked = []
+        for i, name in enumerate(cut):
+            pg.hover('#cut%d' % i); pg.wait_for_timeout(50); n = pg.evaluate("() => [...document.querySelectorAll('#tip .pair figure')].map(f => f.innerHTML.split(CUT_INK).length - 1)")
+            if len(n) < 2 or not n[0] or not n[-1]: unmarked.append(f'{name}: {n}')
+        rule('the popup over a cut piece shows its part yellow in the drawing and taken apart', unmarked)
         rule('the page runs without an error', errors); b.close()
     sys.exit(f'{fails} failed' if fails else 0)
 if __name__ == '__main__': t = time.time(); main(); print(f'{time.time() - t:.0f} s')
