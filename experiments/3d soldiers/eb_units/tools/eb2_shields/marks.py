@@ -3,10 +3,10 @@
 2. Shapes: s = smooth closed outline (* = sharp corner), p = straight-sided shape, and the ready marks (wheel, target, crescent, star, flower, torc ...).
    im = a figure taken from the paint by its colours (paint.py); xo = two marks, the ink they share left out; fd = a part of the field (r l u d halves, q quarters).
 3. Repeats: X mirrored left-right, Y mirrored up-down, Q both, H turned half round, N turned n times."""
-import numpy as np, math
+import numpy as np, math, os
 from shapely.geometry import Polygon,Point,MultiPolygon,LineString
 from shapely.ops import unary_union
-from shapely import affinity
+from shapely import affinity,make_valid
 rd=math.radians
 def nums(t):return [tuple(float(a) for a in q.strip('*@').split(',')) for q in t.split()]
 def cr(P,closed=False,k=8):
@@ -155,12 +155,16 @@ def Q(o):return X(Y(o))
 def H(o):return o+mv(o,a=180)
 def N(n,o,a=0):return [q for i in range(int(n)) for q in mv(o,a=a+360*i/n)]
 def mt(x,o):return o+mv(mv(o,-x),m=-1,x=x)      # mirrored about a line at x
+def whole(P):
+    """The area of an outline; one that crosses itself keeps all its loops."""
+    g=Polygon(P)
+    return g if g.is_valid else unary_union([p for p in getattr(make_valid(g),'geoms',[make_valid(g)]) if p.area>0])
 def geom(o,fld=None):
     G=[]
     for q in o:
         if q[0]=='keep':continue
         if q[0]=='p':
-            g=Polygon(q[1][0]).buffer(0)
+            g=whole(q[1][0])
         elif q[0]=='geo':g=q[1].buffer(0)
         elif q[0]=='xor':g=geom(q[1],fld).symmetric_difference(geom(q[2],fld))
         elif q[0]=='cut':g=geom(q[1],fld).difference(geom(q[2],fld))
@@ -252,6 +256,12 @@ def im(cage,inks,grounds,**k):
     """A figure taken from the shield's own paint (paint.py): the corners of its area, its colours, the colours round it."""
     from paint import taken
     return [('geo',taken(SHIELD[0],cage,inks,grounds,**k))]
+def bf(name,w,h,x=0,y=0,m=1):
+    """A finished figure in place of one the paint shows too poorly, as big as the box w by h lets it, its middle at x,y (m = -1: looking the other way): a picture the user sent (his_pictures), else one of figures.json."""
+    import sys;sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','symbols'))
+    from creatures import F as figure
+    from pen import his
+    g=(his(name) if name in ('crab','snake','griffin','horse head') else figure(name)).g;a,b,c_,d=g.bounds;k_=min(w/(c_-a),h/(d-b));return mv([('geo',affinity.translate(g,-(a+c_)/2,-(b+d)/2))],x,y,k_,0,m)
 def xo(a,b):return [('xor',a,b)]
 def fd(part):
     """A part of the field, to the shield's edge: r l u d = halves, q = upper right and lower left, v = the other two."""

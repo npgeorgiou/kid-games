@@ -4,7 +4,7 @@ Coordinates: 0,0 is the middle, x to the right, y down; a shield face is 100 hig
 1. S = closed outline, L = brush line (one width, or from one width to another), curl = brush line whose ends roll up; the rest are plain shapes.
 2. X, Y, Q mirror a shape (sideways, up-down, both); rot repeats it around the middle; at moves, sizes and turns it.
 """
-import math
+import math, os, re
 import numpy as np
 from shapely import affinity
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
@@ -105,3 +105,11 @@ def rim(kx, w=2.5, r=50): return squash(C(0, 0, r), kx) - squash(C(0, 0, r), kx)
 def feather_wing(x, y, a, l, n=7, w=4.2, spread=62, k=1):
     """A wing of n feathers that fan out from x,y; the first points to a."""
     return U(*[at(S(f'0,0* {q * .5},{-w * .5} {q},{-w * .25} {q * 1.03},{w * .3} {q * .5},{w * .45}'), x, y, 1, a + spread * i / (n - 1) * k) for i in range(n) for q in [l * (1 - .5 * (i / (n - 1)) ** 1.3)]])
+def finished(file):
+    """A finished drawing (an svg: closed outlines, a first point and then steps), 100 high round the middle."""
+    head, d = re.search(r'viewBox="0 0 (\d+) 2000".* d="([^"]+)"', open(file, encoding='utf-8').read(), re.S).groups(); g = Polygon()
+    for r in d.split('z')[:-1]: g = g.symmetric_difference(Polygon(np.cumsum(np.array(re.findall(r'-?\d+', r), int).reshape(-1, 2), 0)).buffer(0))
+    return G(affinity.scale(affinity.translate(g, -int(head) / 2, -1000), .05, .05, origin=(0, 0)))
+def his(name):
+    """A figure from a picture the user sent (his_pictures/<name>.svg): only its background is cut away."""
+    return finished(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'his_pictures', name + '.svg'))

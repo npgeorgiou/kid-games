@@ -113,11 +113,9 @@ def piece(h, row, n, note, g):
         out.update(radial=turns, stroke=round(2 * g.g.area / g.g.length / (y1 - y0), 4), fine=finest(g.g), core=shield_parts.core(g.g), round=shield_parts.roundish(g.g),
                    turns=bool(turns or q.get('turned') or q.get('flips') and not LIVING.get(q.get('src')) or role == 'decoration' and any(t in n.lower() for t in shield_parts.TURNING)))
         if role == 'decoration' and g.g.area > .97 * math.pi / 4 * (y1 - y0) ** 2 and shield_parts.roundish(g.g): out['dot'] = True      # a bare dot is no symbol
-        if role == 'decoration' and any(t in n.lower() for t in shield_parts.BENDING): out['bends'] = shield_parts.slant(g.g)      # laid along the shield's curve; its lean against upright
-    if role == 'main' and out['round']:                                          # a sign left open in a dark disc
+    if free and out['round']:                                          # a sign left open in a dark disc
         big = max(shield_parts.polys(g.g), key=lambda p: p.area); disc = math.pi / 4 * (y1 - y0) ** 2
         if big.area > .45 * disc and big.interiors and turns < 10 or big.area > .62 * disc: out['disc'] = True
-    if role == 'main' and len(shield_parts.polys(g.g)) < 4 and turns == 12 and out['round']: out['plainRing'] = True      # bare rings and discs: never the size of a figure
     for k in ('only', 'fixed', 'split', 'extra', 'fit', 'src'):
         if q.get(k): out[k] = q[k]
     if q: L = motifs.LAYOUTS.get(q.get('src')); out.update(family=L['family'] if L else 'round', aspect=round(L['aspect'], 3) if L else 1)
