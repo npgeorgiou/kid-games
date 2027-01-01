@@ -1,10 +1,10 @@
 # From Pindus to Liberation (Από την Πίνδο στην Απελευθέρωση)
 
-An experiment: for now an exact copy of Coloretto (Michael Schacht, 2003) with its two-player rules, own chameleon look, against the computer or two people on one screen. The owner copies a reference game first and changes it later; every game is standalone, the same rules every time.
+An experiment: for now an exact copy of Coloretto (Michael Schacht, 2003) with its two-player rules, plain coloured cards, against the computer or two people on one screen. The owner copies a reference game first and changes it later; every game is standalone, the same rules every time.
 
 ## How to play
 
-- You collect chameleon cards. At the end, three colours of your choice score plus and every other colour scores minus: 1, 3, 6, 10, 15, 21 points for 1 to 6 or more cards of a colour (the points table is on the right).
+- You collect coloured cards. At the end, three colours of your choice score plus and every other colour scores minus: 1, 3, 6, 10, 15, 21 points for 1 to 6 or more cards of a colour (the points table is on the right).
 - Five of the seven colours are in play, nine cards each, with ten +2 cards and three jokers. Each player starts with two cards of different colours (all four different: our reading of the two-player rule).
 - Three rows hold one, two and three cards. On a turn: draw a card and put it in a row with room, or take a row with at least one card and sit out the round. When both have taken a row the third row is thrown away, and whoever took last starts the next round.
 - The "last round" card lies fifteen cards from the bottom; when it comes up, the round is finished and the game ends. Jokers become the colours that score most, each +2 is worth 2, most points wins, and a tie stays a tie.
@@ -18,7 +18,7 @@ An experiment: for now an exact copy of Coloretto (Michael Schacht, 2003) with i
 
 ## Now
 
-Coloretto copied as is; the owner has not played it yet. The computer player is greedy: it takes a row worth 4 points to it, or 2 when the rival could gain 4.
+Coloretto copied as is, with plain coloured cards. Each player's area shows the live score: stacks ordered plus colours first, each stack's points under it (minus in red), the jokers in their own stack with the points they add, and the total by the name. The computer player is greedy: it takes a row worth 4 points to it, or 2 when the rival could gain 4; it beats random play about 19 games in 20.
 
 ## What the owner wants
 

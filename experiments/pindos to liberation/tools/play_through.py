@@ -15,9 +15,11 @@ with sync_playwright() as p:
         except Exception: pass  # the screen changed under the tap (the computer's move); look again
     for n, mode in enumerate(['#one', '#two']):
         g.click(mode); shot = False
-        for k in range(3000):
+        for k in range(20000):
             if g.locator('#again').count() and g.locator('#panel').is_visible():
-                g.screenshot(path=os.path.join(SHOTS, f'end{n}.png')); results.append((mode, g.inner_text('#panel h1'))); g.click('#home'); break
+                g.screenshot(path=os.path.join(SHOTS, f'end{n}.png')); shown = g.evaluate("[...document.querySelectorAll('.name .total')].map(e=>e.textContent)"); ends = g.evaluate("[...document.querySelectorAll('#panel .line span:last-child')].map(e=>e.textContent)")
+                if shown != ends: errors.append(f'live totals {shown} differ from the end totals {ends}')
+                results.append((mode, g.inner_text('#panel h1'))); g.click('#home'); break
             over = g.evaluate("[...document.querySelectorAll('.row')].some(r=>r.querySelectorAll('.card').length>r.querySelectorAll('.rowcard i').length)")
             if over: errors.append('a row holds more cards than its places')
             goes = g.locator('.row.go'); takes = g.locator('.row .take')
