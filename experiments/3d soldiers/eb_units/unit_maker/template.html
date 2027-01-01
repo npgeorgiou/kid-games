@@ -63,13 +63,13 @@ body.shields #undo,body.shields #final{display:none!important}#board h2 button{f
 .twins{display:flex;flex-wrap:wrap;gap:12px}.twin{display:flex;flex-wrap:wrap;gap:8px;padding:8px;border-radius:14px;background:#e2d9c6}.twin .sign{width:118px;cursor:pointer;opacity:.45}.twin .sign.on{opacity:1}.twin .sign.on::after{content:"✓";position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:var(--mark);color:#fff;font:700 16px/26px "Segoe UI",sans-serif}
 /* the comment line under every symbol and shield, and how each is read */
 input.comment{display:block;width:100%;min-height:28px;margin-top:6px;padding:2px 8px;border-radius:6px;background:#efe9dc;font-size:12px;cursor:text;user-select:text;-webkit-user-select:text}input.comment:not(:placeholder-shown){background:#fff3b8}
-.reads{margin-top:4px;text-align:left;font-size:11px;line-height:1.3;color:var(--soft)}.reads b{font-weight:600;color:var(--ink);width:auto!important}.shieldrow input.comment{background:var(--tile)}#tip .reads{color:#d9d0bd;font-size:13px;margin-top:8px}#tip .reads b{color:#fff}#export:disabled{opacity:.5;cursor:default}
+.reads{margin-top:4px;text-align:left;font-size:11px;line-height:1.3;color:var(--soft)}.reads b{font-weight:600;color:var(--ink);width:auto!important}.shieldrow input.comment{background:var(--tile)}#tip .reads{color:#d9d0bd;font-size:13px;margin-top:8px}#tip .reads b{color:#fff}#export:disabled,#clear:disabled{opacity:.5;cursor:default}
 #note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#2b2a26e6;color:#fff;padding:14px 22px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none}#note.show{opacity:1}
 </style></head><body>
 <div id="app">
  <aside id="left"><div class="row view"><button id="toUnits">Units</button><button id="toSymbols">Symbols</button><button id="toShields">Shields</button><button id="toCut">Cut</button></div><div id="units" class="scroll units"></div><div id="homes" class="scroll library"></div>
   <button id="new" class="units" style="font-weight:600">New unit</button><button id="undo" class="library">Undo</button><button id="final" class="library">Save symbols file</button><div class="row units"><button id="copy" class="grow">Copy</button><button id="del" class="grow">Delete</button></div>
-  <button id="export" class="library">Export comments</button><div class="row"><button id="save" class="grow">Save file</button><button id="open" class="grow">Open file</button></div><input id="file" type="file" accept=".json" hidden></aside>
+  <button id="export" class="library">Export comments</button><button id="clear" class="library">Clear comments</button><div class="row"><button id="save" class="grow">Save file</button><button id="open" class="grow">Open file</button></div><input id="file" type="file" accept=".json" hidden></aside>
  <main id="stage"><div id="clips" class="row"></div><button id="shuffle">Shuffle soldiers</button><div id="note"></div></main>
  <div id="board" class="scroll library"></div><div id="tip"></div>
  <aside id="right">
@@ -185,9 +185,15 @@ const coloursOf = u => { const c = colours[u.faction] || BANNERS[u.faction]; ret
 function cleanEmblem(e) { return Object.fromEntries(Object.entries(e || {}).filter(([f, l]) => isFaction(f) && typeof l === 'string')); }
 // Comments: one line under every symbol, piece and shield, kept with the units; comments: what it is about -> his words. The same symbol has the same line everywhere.
 function cleanComments(c) { return Object.fromEntries(Object.entries(c || {}).filter(([, t]) => typeof t === 'string' && t)); }
-function countComments() { const n = Object.keys(comments).length; $('export').textContent = `Export comments (${n})`; $('export').disabled = !n; }
+function countComments() { const n = Object.keys(comments).length; $('export').textContent = `Export comments (${n})`; $('export').disabled = !n; $('clear').textContent = cleared ? 'Undo clear' : 'Clear comments'; $('clear').disabled = !n && !cleared; }
+let cleared = null;                                                                  // the comments Clear comments took away, for 6 seconds of Undo clear
+function clearComments() {
+  if (cleared) { comments = cleared; cleared = null; } else { cleared = comments; comments = {}; clearTimeout(clearComments.t); clearComments.t = setTimeout(() => { cleared = null; countComments(); }, 6000); }
+  for (const i of document.querySelectorAll('input.comment')) i.value = i.title = comments[i.dataset.about] || '';
+  countComments(); keep();
+}
 function commentLine(about) {
-  const i = el('input', 'comment'); i.placeholder = 'Comment'; i.value = comments[about] || ''; i.spellcheck = false; i.title = comments[about] || ''; i.setAttribute('aria-label', 'Comment on ' + about);
+  const i = el('input', 'comment'); i.placeholder = 'Comment'; i.value = comments[about] || ''; i.spellcheck = false; i.title = comments[about] || ''; i.setAttribute('aria-label', 'Comment on ' + about); i.dataset.about = about;
   i.oninput = () => { if (i.value.trim()) comments[about] = i.value; else delete comments[about]; i.title = i.value; countComments(); clearTimeout(commentLine.t); commentLine.t = setTimeout(keep, 400); };
   i.onfocus = () => { i.value = comments[about] || ''; hideTip(); };
   for (const e of ['click', 'pointerdown', 'keydown']) i.addEventListener(e, x => x.stopPropagation()); return i;
@@ -976,7 +982,7 @@ function takenApart(h, part) {                                                  
   return [key, row];
 }
 function shieldSection(h) {
-  const C = made[h], part = el('section', 'home'), head = el('h2', '', big(h)), again = button('Remake', false, () => { remade[h] = (remade[h] || 0) + 1; made[h] = makeHome(h); part.replaceWith(shieldSection(h)); }), rnd = random(h + '@' + (remade[h] || 0)), c0 = colours[h] || BANNERS[h] || BANNERS[''];
+  const C = made[h], part = el('section', 'home'), head = el('h2', '', big(h)), again = button('Remake', false, () => { remade[h] = (remade[h] || 0) + 1; made[h] = makeHome(h); const fresh = shieldSection(h); part.replaceWith(fresh); fresh.scrollIntoView({block: 'start'}); }), rnd = random(h + '@' + (remade[h] || 0)), c0 = colours[h] || BANNERS[h] || BANNERS[''];
   const show = () => part.append(...takenApart(h, part));
   part.dataset.home = h; head.append(again); part.append(head);
   if (!C) { part.style.minHeight = '470px'; coming.observe(part); return part; }
@@ -1036,6 +1042,7 @@ $('export').onclick = async () => {                                             
   const a = el('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'})); a.download = 'comments.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   try { await navigator.clipboard.writeText(text); say('Copied, and saved as comments.txt'); } catch (e) { say('Saved as comments.txt'); }
 };
+$('clear').onclick = clearComments;
 $('open').onclick = () => $('file').click();
 $('file').onchange = async e => { try { const f = JSON.parse(await e.target.files[0].text()), L = clean(f.units || f); if (!L.length) throw 0; units = L; colours = {...colours, ...cleanColours(f.colours)}; emblem = {...emblem, ...cleanEmblem(f.emblem)}; comments = {...comments, ...cleanComments(f.comments)}; if (f.moved) { setCuts(f.cut); place(f.moved); } sel = 0; undo.length = 0; keep(); showUnit(); countComments(); if (document.body.classList.contains('library')) show(shown); } catch (x) { say('This is not a units file'); } e.target.value = ''; };
 

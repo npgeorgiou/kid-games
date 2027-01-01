@@ -70,6 +70,14 @@ def main():
         empty = pg.evaluate("HOMES.filter(h => layoutsOf(h).length && made[h].length < 24)"); rule('every faction and culture with symbols has its 24 shields', empty)
         apart = pg.evaluate("""() => { const bad = []; for (const L of D.layouts) { const R = L.parts.filter(p => p.role === 'route'); if (!R.length || !symbolNamed.get(L.name)?.homes.length) continue; const s = apartOf(L), n = (s.match(/fill="#(f2a79b|f0b48f|f6cdb4)"/g) || []).length; if (!n || s.includes('stroke-dasharray')) bad.push(L.name); } return bad; }""")
         rule('a template taken apart shows how wide its borders and bands are with a coloured ribbon, no middle line', apart)
+        h = 0                                                                        # he scrolls down to a section's symbols taken apart and taps its Remake
+        pg.locator('#homes button').nth(h).click(); pg.wait_for_selector('section.home[data-home] figure')
+        jump = pg.evaluate("""() => { const s = [...document.querySelectorAll('section.home')].find(s => s.querySelector('figure')), B = $('board'); B.scrollTop = s.offsetTop + s.offsetHeight - B.clientHeight;
+          s.querySelector('h2 button').click(); const n = document.querySelector(`section.home[data-home="${s.dataset.home}"]`), t = n.getBoundingClientRect().top - B.getBoundingClientRect().top; return Math.abs(t) < 40 ? [] : [`${s.dataset.home}: its top is ${t.toFixed(0)} px from the top of the view`]; }""")
+        rule('Remake jumps up to the remade shields', jump)
+        line = pg.locator('#board input.comment').first; line.fill('a comment'); pg.click('#clear')
+        left = pg.evaluate("() => [...document.querySelectorAll('input.comment')].filter(i => i.value).map(i => i.dataset.about).concat(Object.keys(comments), Object.keys(JSON.parse(localStorage.getItem(KEY)).comments || {}), $('export').disabled ? [] : ['Export comments still on'])")
+        rule('Clear comments takes every comment away, on the page and in the browser', left)
         rule('the page runs without an error', errors); b.close()
     sys.exit(f'{fails} failed' if fails else 0)
 if __name__ == '__main__': t = time.time(); main(); print(f'{time.time() - t:.0f} s')
