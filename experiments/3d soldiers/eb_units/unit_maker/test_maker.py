@@ -93,6 +93,11 @@ def main():
             pg.hover('#cut%d' % i); pg.wait_for_timeout(50); n = pg.evaluate("() => [...document.querySelectorAll('#tip .pair figure')].map(f => f.innerHTML.split(CUT_INK).length - 1)")
             if len(n) < 2 or not n[0] or not n[-1]: unmarked.append(f'{name}: {n}')
         rule('the popup over a cut piece shows its part yellow in the drawing and taken apart', unmarked)
+        disc = pg.evaluate("""() => D.motifs.filter(m => m.disc && m.from && !m.from.homes.every(h => OTHERS[h])).flatMap(m => {          // a sign on its own disc stands in its middle with room round it
+          const R = ringsOf(m.d), area = r => Math.abs(r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + x * v - u * y; }, 0)) / 2, big = R.reduce((a, b) => area(b) > area(a) ? b : a), rest = R.filter(r => r !== big).flat(); if (!rest.length) return [];
+          const box = r => [Math.min(...r.map(p => p[0])), Math.min(...r.map(p => p[1])), Math.max(...r.map(p => p[0])), Math.max(...r.map(p => p[1]))], [a0, b0, a1, b1] = box(big), [x0, y0, x1, y1] = box(rest), rad = (a1 - a0 + b1 - b0) / 4;
+          const off = Math.hypot((x0 + x1 - a0 - a1) / 2, (y0 + y1 - b0 - b1) / 2) / rad; return off > .06 ? [`${m.label}: ${(off * 100).toFixed(0)}% of the radius off the middle`] : []; })""")
+        rule('a sign on its own disc stands in the middle of the disc', disc)
         rule('the page runs without an error', errors); b.close()
     sys.exit(f'{fails} failed' if fails else 0)
 if __name__ == '__main__': t = time.time(); main(); print(f'{time.time() - t:.0f} s')

@@ -1047,7 +1047,7 @@ for _name in [*_where, *(n for n in _tags if n[0] == '@')]:
     if _name[0] == '@':
         _home, _n = _name[1:].split(': '); _row = next(r for r in ROWS if (_home, r, _n) in M); _g = M.pop((_home, _row, _n))[1]; _homes, _whole = [_home], False
     else: _n = _name; _homes, _whole = _where[_name][0], _where[_name][1] == 'whole'; _g = _eb2[_name]['free'] if _name in _eb2 else D[_name]
-    _p = shield_parts.take_apart(_g.g, _tags.get(_name, [['main']]), _whole, drawings.figures, _eb2.get(_name, {}).get('half'))
+    _p = shield_parts.take_apart(_g.g, _tags.get(_name, [['main']]), _whole, drawings.figures, _eb2.get(_name, {}).get('half'), _eb2[_name]['shape'].g if _name in _eb2 else None)
     if _name in _eb2: _p = shield_parts.tidy(_p)
     if _name[0] != '@': LAYOUTS[_name] = _p
     for _q in _p['parts']:                                                         # once, under its symbol's first home: the unit maker keeps it with its symbol

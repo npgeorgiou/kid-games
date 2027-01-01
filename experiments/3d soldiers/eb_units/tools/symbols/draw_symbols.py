@@ -20,19 +20,24 @@ OUT, HIGH, ORDER = sys.argv[1], 2000, [*FACTION, *CULTURES]
 
 def outlines(shape, kind, length=None):
     """The closed outlines as whole numbers in the box, and the box's width (a strip: its box is length long, STRIP high)."""
-    g = shape.g; x0, y0, x1, y1 = g.bounds
-    if kind == 'strip': box = (0, min(0, y0), length, max(STRIP, y1) - min(0, y0))
-    elif kind == 'tile': box = (0, 0, length, length)
-    elif kind == 'whole':
-        x, y = max(-x0, x1), max(-y0, y1); half = x + max(0, 50 - y); box = (-half, -max(50, y), 2 * half, 2 * max(50, y))      # as much room beside it as above it
-    else: box = (x0, y0, x1 - x0, y1 - y0)
-    k = HIGH / box[3]; rings = []
+    g = shape.g; box = box_of(g.bounds, kind, length); k = HIGH / box[3]
+    return rings_in(g, box, k, 2.5 if kind == 'tile' else .045), round(box[2] * k), box[3] / 2
+def box_of(bounds, kind, length=None):
+    """The box a shape of these bounds is drawn in: x, y, width, height in its own units."""
+    x0, y0, x1, y1 = bounds
+    if kind == 'strip': return (0, min(0, y0), length, max(STRIP, y1) - min(0, y0))
+    if kind == 'tile': return (0, 0, length, length)
+    if kind == 'whole': x, y = max(-x0, x1), max(-y0, y1); half = x + max(0, 50 - y); return (-half, -max(50, y), 2 * half, 2 * max(50, y))      # as much room beside it as above it
+    return (x0, y0, x1 - x0, y1 - y0)
+def rings_in(g, box, k, simple):
+    """The closed outlines of g as whole numbers in the box, drawn k times bigger."""
+    rings = []
     for p in getattr(g, 'geoms', [g]):
         if p.geom_type != 'Polygon' or p.area < .15: continue
         for r in (p.exterior, *p.interiors):
-            q = np.round((np.array(r.simplify(2.5 if kind == 'tile' else .045).coords)[:-1] - box[:2]) * k).astype(int); q = q[np.any(q != np.roll(q, 1, 0), axis=1)]
+            q = np.round((np.array(r.simplify(simple).coords)[:-1] - box[:2]) * k).astype(int); q = q[np.any(q != np.roll(q, 1, 0), axis=1)]
             if len(q) > 2: rings.append(q)
-    return rings, round(box[2] * k), box[3] / 2
+    return rings
 def path(rings):
     num = lambda v: ''.join(('' if i == 0 or n < 0 else ' ') + str(n) for i, n in enumerate(v))
     return ''.join(f'M{num(r[0])}l{num(np.diff(r, axis=0).ravel())}z' for r in rings)
@@ -124,7 +129,12 @@ LIVING = {t['name']: t.get('living') for t in made}
 new = [piece(h, row, n, note, g) for (h, row, n), (note, g) in motifs.M.items()]
 assert not {(t['home'], t['name']) for t in new} & {(h, t['name']) for t in made for h in t['homes']}, 'a new one has the name of a symbol in its home'
 json.dump(new, open(f'{OUT}/motifs.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-layouts = [dict(name=n, family=L['family'], aspect=round(L['aspect'], 3), split=L['split'], inner=round(L['inner'], 3), sign=L['sign'], bands=L['bands'],
+def inks(L):
+    """Each part's own ink of the drawing, in the drawing's box (the unit maker draws the symbol taken apart from these), and how a point of the
+    shield maker's circle (radius 50 = half the shield's height) lands in that box: [scale, x, y]."""
+    box = box_of(L['bounds'], 'sign' if L['sign'] else 'whole'); k = HIGH / box[3]; hh = L['hh']      # hh: half the height the parts were measured in
+    return dict(inks={lab: path(rings_in(g, box, k, .045)) for lab, g in L['taken'].items()}, to=[round(hh / 50 * k, 4), round(-box[0] * k, 1), round(-box[1] * k, 1)])
+layouts = [dict(name=n, family=L['family'], aspect=round(L['aspect'], 3), split=L['split'], inner=round(L['inner'], 3), sign=L['sign'], bands=L['bands'], **inks(L),
                 **(dict(zip(('lines', 'lw', 'u'), (lambda o: (path(o[0]), o[1], round(o[2], 2)))(outlines(motifs.G(L['lines']), 'whole')))) if L['lines'] is not None else {}),
                 parts=[{k: v for k, v in q.items() if k not in shield_parts.STRIP} for q in L['parts']]) for n, L in motifs.LAYOUTS.items()]
 json.dump(layouts, open(f'{OUT}/layouts.json', 'w'), ensure_ascii=False, separators=(',', ':'))
