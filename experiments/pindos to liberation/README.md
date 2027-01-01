@@ -1,38 +1,30 @@
 # From Pindus to Liberation (Από την Πίνδο στην Απελευθέρωση)
 
-A two-player card game set in Greece, 1940-1944, against the computer or two people on one screen. An experiment: no approved design doc yet, and not in the library. Our own game with its own rules, name and art; the games below are references for what makes them work, never to be copied.
+An experiment: for now an exact copy of Coloretto (Michael Schacht, 2003) with its two-player rules, own chameleon look, against the computer or two people on one screen. The owner copies a reference game first and changes it later; every game is standalone, the same rules every time.
 
 ## How to play
 
-- Two Greek groups compete. The first to carry out three of the five missions wins. There are no points.
-- Five kinds of card: fighters, supplies, explosives, information, stealth. Each mission needs two kinds: Pindus (fighters, supplies), Crete (fighters, information), the flag on the Acropolis (information, stealth), Gorgopotamos (supplies, explosives), Keratsini power station (stealth, explosives). All five are visible from the start.
-- On a turn: turn over a card and put it on one of three piles (three cards at most each), or take a whole pile and sit out the round.
-- When one player has taken a pile, the other may turn over one last card, then must take a pile. The leftover pile is thrown away.
-- A group holds three kinds at most. If a fourth arrives, its player throws away one whole kind.
-- After two rounds comes the mission: whoever has more cards of its two kinds carries it out and discards those cards; the other keeps theirs. Tie: whoever has fewer missions, then whoever took a pile first in the last round.
+- You collect chameleon cards. At the end, three colours of your choice score plus and every other colour scores minus: 1, 3, 6, 10, 15, 21 points for 1 to 6 or more cards of a colour (the points table is on the right).
+- Five of the seven colours are in play, nine cards each, with ten +2 cards and three jokers. Each player starts with two cards of different colours (all four different: our reading of the two-player rule).
+- Three rows hold one, two and three cards. On a turn: draw a card and put it in a row with room, or take a row with at least one card and sit out the round. When both have taken a row the third row is thrown away, and whoever took last starts the next round.
+- The "last round" card lies fifteen cards from the bottom; when it comes up, the round is finished and the game ends. Jokers become the colours that score most, each +2 is worth 2, most points wins, and a tie stays a tie.
+- Sources: the rulebook (https://www.spellenlab.be/media/files/35b6c517786baafc6d55dff959e1216418d15ce2.pdf), rulespal.com/coloretto/rulebook, the condensed rules at edp.org/Games/Coloretto.pdf (row cards 1, 2, 3; leftover row removed), spotlightongames.com/rules/coloretto.html.
 
 ## Files
 
-- `pindos-test.html`: the playable file, written by `build.py` from `src/core.js` (rules and computer player) and `src/page.html` (screen). Never edit it by hand.
-- `tools/balance.js`: test games between ways of playing (`node tools/balance.js`; optional pile sizes and number of last cards, such as `"[1,2,3]" 1`).
-- `tools/play_through.py`: plays four whole games through the screen and reports page errors.
+- `coloretto.html`: the playable file, written by `build.py` from `src/core.js` (rules and computer player) and `src/page.html` (screen). Never edit it by hand.
+- `tools/rules_test.js`: the rules on the engine alone (`node tools/rules_test.js`).
+- `tools/play_through.py`: plays a game against the computer and a two-player game through the screen with taps only and reports page errors (`python3 tools/play_through.py` after `python3 build.py`).
 
 ## Now
 
-A first playable test. The owner has not yet said whether he likes playing it.
-
-Measured with equal computer players: about three games in four reach the fifth mission; whoever carries out Pindus wins about two times in three; the computer player beats random play about 80% of the time. With unlimited cards after the rival has taken a pile, whoever waited won almost always, so the limit of one last card stays.
+Coloretto copied as is; the owner has not played it yet. The computer player is greedy: it takes a row worth 4 points to it, or 2 when the rival could gain 4.
 
 ## What the owner wants
 
-- For himself, not for a small child.
-- Something like 7 Wonders Architects that is not a rip-off. What he likes there: easy turns, always getting something, the race, the surprise, the different wonders. He did not pick watching the building grow.
-- World War II in Greece, from Pindus to the Resistance.
-- The pile choice, and the idea that only a few kinds are good for you.
-- No dice. Winning must not depend on points, or on points under another name.
-- Not too simple, not too dependent on luck.
-- Explain a game as a whole: who you are, what is on the table, what you do on a turn, an example, how it ends and who wins. Plain words, never a list of mechanics.
-- He rejected: a themeless race of turning tiles over on a grid, a treasury-building race at Delphi, and a fixed shopping list of crates to blow up a bridge.
+- For himself, not for a small child. Standalone games with the same rules every time, no progression.
+- Strategic, not thin or easy, not too dependent on luck. No dice.
+- First an exact copy of a reference game, then changes; the Greek 1940-1944 theme comes later.
 
 ## Reference games
 
@@ -44,9 +36,9 @@ Measured with equal computer players: about three games in four reach the fifth 
 
 ## Open
 
-1. Ask the owner whether he ever stopped to think about taking a pile or waiting. If not, the main idea fails: change it before adding anything.
-2. The player who starts wins about 68% between equal computer players. Find a rule that brings it near 50%, measured with `tools/balance.js`.
-3. Missions can be won with very few cards, even 1 against 0. Make them feel bigger.
-4. The groups are all alike, and he likes different wonders: groups with their own ability are not designed yet.
-5. The two kinds each mission needs are Claude's choice; the missions themselves are real events, but their details still need sources.
-6. If he approves the game: write its design doc by `docs/design-rules.md` and move it to `games/`.
+1. The owner plays the copy and says what to change next (theme, scoring, rules).
+2. The earlier design (five missions, cards of five kinds, no points) is in git history if he wants parts of it back.
+
+## Task list
+
+- Nothing open.

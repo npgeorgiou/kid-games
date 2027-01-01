@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coloretto</title><style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--u:min(1vw,1.78vh);--ink:#f3eddc;--p0:#7fb2d9;--p1:#e39a6a}
+html,body{height:100%;overflow:hidden;background:#24402f;color:var(--ink);font:calc(var(--u)*1.6)/1.35 "Segoe UI",system-ui,sans-serif;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;outline:none}svg{display:block;width:100%;height:100%}[hidden]{display:none!important}
+#stage{position:absolute;left:50%;top:50%;width:calc(var(--u)*100);height:calc(var(--u)*56);transform:translate(-50%,-50%)}
+.side{position:absolute;left:calc(var(--u)*1.5);width:calc(var(--u)*81);height:calc(var(--u)*13);border-radius:calc(var(--u)*1.2);background:#2f4d39;border:calc(var(--u)*.35) solid transparent;display:flex;align-items:center;gap:calc(var(--u)*1);padding:0 calc(var(--u)*1.2)}
+#side1{top:calc(var(--u)*1)}#side0{bottom:calc(var(--u)*1)}#side0.on{border-color:var(--p0);background:#3a5c44}#side1.on{border-color:var(--p1);background:#3a5c44}
+.name{width:calc(var(--u)*12);flex:none}.name b{font-size:calc(var(--u)*1.8);display:block}.name small{font-size:calc(var(--u)*1.4);opacity:.85}
+.group{position:relative;width:calc(var(--u)*8.5);height:calc(var(--u)*10.4);flex:none}
+.group .card{width:calc(var(--u)*5.6);height:calc(var(--u)*7.8)}
+.count{position:absolute;right:0;bottom:0;min-width:calc(var(--u)*3.2);text-align:center;font-weight:700;font-size:calc(var(--u)*2.1);background:#1b2a20;border-radius:calc(var(--u)*.6);padding:0 calc(var(--u)*.5)}
+.card{position:absolute;width:calc(var(--u)*5.8);height:calc(var(--u)*8.1);border-radius:calc(var(--u)*.7);background:#f6f0e0;border:calc(var(--u)*.25) solid #1d211a;box-shadow:0 calc(var(--u)*.2) calc(var(--u)*.6) #0006;display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*.4);color:#1d211a;font-weight:800;font-size:calc(var(--u)*2.6)}
+.card.back{background:#8c3b2c;border-color:#f0d9a0}.card.last{background:#1d211a;color:#f0c659;font-size:calc(var(--u)*1.2);text-align:center;line-height:1.1}
+#deck{position:absolute;left:calc(var(--u)*2.5);top:calc(var(--u)*19.5);width:calc(var(--u)*8.2);height:calc(var(--u)*11.4)}#deck .card{width:100%;height:100%}
+#held{position:absolute;left:calc(var(--u)*12.2);top:calc(var(--u)*21);width:calc(var(--u)*5.8);height:calc(var(--u)*8.1)}#held .card{position:static}
+#lastmark{position:absolute;left:calc(var(--u)*2.5);top:calc(var(--u)*32.5);width:calc(var(--u)*15.5);height:calc(var(--u)*5);border-radius:calc(var(--u)*.8);background:#1d211a;color:#f0c659;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*1.7)}
+.row{position:absolute;top:calc(var(--u)*17.5);width:calc(var(--u)*20);height:calc(var(--u)*21.5);border-radius:calc(var(--u)*1.2);background:#1e3327;border:calc(var(--u)*.35) solid #4d6b55}
+.row.go{border-color:#f0c659;background:#3c4a2a}.row.gone{opacity:.25}
+.rowcard{position:absolute;left:calc(var(--u)*.8);top:calc(var(--u)*.8);right:calc(var(--u)*.8);height:calc(var(--u)*3);border-radius:calc(var(--u)*.6);background:#4f9d5a;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.6)}
+.rowcard i{width:calc(var(--u)*1.5);height:calc(var(--u)*2.1);border-radius:calc(var(--u)*.25);background:#f6f0e0;border:calc(var(--u)*.15) solid #1d211a}
+.place{position:absolute;top:calc(var(--u)*5);width:calc(var(--u)*5.8);height:calc(var(--u)*8.1);border-radius:calc(var(--u)*.7);border:calc(var(--u)*.25) dashed #6f8f76}
+.row .take{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*5.5);background:#f0c659;color:#2a2a18;font-weight:700;font-size:calc(var(--u)*2);border-radius:0 0 calc(var(--u)*.8) calc(var(--u)*.8)}
+#say{position:absolute;left:calc(var(--u)*1.5);width:calc(var(--u)*81);top:calc(var(--u)*14.3);text-align:center;font-size:calc(var(--u)*2);font-weight:600;height:calc(var(--u)*3)}
+#table{position:absolute;left:calc(var(--u)*84.5);top:calc(var(--u)*1);width:calc(var(--u)*14);height:calc(var(--u)*54);border-radius:calc(var(--u)*1.2);background:#6b4a2b;padding:calc(var(--u)*1.2);display:flex;flex-direction:column;justify-content:space-around;font-weight:700;font-size:calc(var(--u)*2)}
+#table div{display:flex;align-items:center;justify-content:space-between}#table .card{position:static;width:calc(var(--u)*3.4);height:calc(var(--u)*4.7);font-size:calc(var(--u)*1.5)}#table p{font-size:calc(var(--u)*1.35);font-weight:600;text-align:center}
+.pulse{animation:pulse 1.2s ease-in-out infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 calc(var(--u)*.7) #f0c65966}}
+#panel{position:absolute;inset:0;background:#17281ee8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.8);text-align:center;z-index:20}
+#panel h1{font-size:calc(var(--u)*4)}#panel p{max-width:calc(var(--u)*72);font-size:calc(var(--u)*1.85)}.line{display:flex;gap:calc(var(--u)*1.6);align-items:center;justify-content:center}
+.sc{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.3);font-weight:700;font-size:calc(var(--u)*1.9)}.sc .card{position:relative}.sc.minus .card{border-color:#d9483b;border-width:calc(var(--u)*.5)}.sc.minus span{color:#ff8a7a}
+.btn{background:#f0c659;color:#2a2a18;font-weight:700;border-radius:calc(var(--u)*1);padding:calc(var(--u)*1.4) calc(var(--u)*3);font-size:calc(var(--u)*2.1)}.btn.two{background:#4d6b55;color:var(--ink)}
+.fly{position:fixed!important;z-index:15;pointer-events:none}
+</style></head><body><div id="stage"><div class="side" id="side1"></div><div id="say"></div><button id="deck"></button><div id="held"></div><div id="lastmark" hidden>Τελευταίος γύρος</div><div id="rows"></div><div class="side" id="side0"></div><div id="table"></div><div id="panel"></div></div><script>
+// Coloretto for two players, copied as is: Michael Schacht, Abacusspiele 2003; rulebook with its "For two players" part.
+// 1. Cards: five of the seven colours, nine each, ten "+2" cards and three jokers; the "last round" card has fifteen cards under it.
+// 2. A turn: draw the top card and put it beside a row with room, or take a row with at least one card and sit out the round.
+//    Rows hold 1, 2 and 3 cards; once both players have taken a row, the third row is thrown away.
+// 3. Score: 1, 3, 6, 10, 15, 21 points for 1 to 6 or more cards of a colour; the best three colours count plus, the others minus;
+//    each "+2" card is worth 2; each joker becomes the colour that scores most; most points wins, a tie stays a tie.
+const COLOURS = 7, JOKER = 7, PLUS2 = 8, LAST = 9, CAPACITY = [1, 2, 3], TABLE = [0, 1, 3, 6, 10, 15, 21];
+
+function shuffle(a, rand) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const emptyHand = () => Array(PLUS2 + 1).fill(0);
+
+function newGame(starter, rand) {
+  const colours = shuffle([...Array(COLOURS).keys()], rand).slice(0, 5).sort((a, b) => a - b);
+  let cards = [];
+  for (const c of colours) for (let n = 0; n < 9; n++) cards.push(c);
+  const hands = [emptyHand(), emptyHand()];
+  shuffle(colours.slice(), rand).slice(0, 4).forEach((c, n) => { hands[n % 2][c]++; cards.splice(cards.indexOf(c), 1); });
+  for (let n = 0; n < 10; n++) cards.push(PLUS2);
+  for (let n = 0; n < 3; n++) cards.push(JOKER);
+  shuffle(cards, rand);
+  const deck = [...cards.slice(0, 15), LAST, ...cards.slice(15)]; // drawn from the end: the last round card has 15 cards under it
+  return { colours, deck, hands, rows: [[], [], []], gone: [false, false, false], out: [false, false], turn: starter, lastRound: false, over: false };
+}
+
+const openRows = s => [0, 1, 2].filter(i => !s.gone[i]);
+const rowsWithRoom = s => openRows(s).filter(i => s.rows[i].length < CAPACITY[i]);
+const canDraw = s => !s.over && rowsWithRoom(s).length > 0;
+const canTake = s => s.over ? [] : openRows(s).filter(i => s.rows[i].length > 0);
+const otherIn = s => !s.out[1 - s.turn];
+
+function draw(s) { let card = s.deck.pop(); const last = card === LAST; if (last) { s.lastRound = true; card = s.deck.pop(); } return { card, last }; }
+function place(s, card, i) { s.rows[i].push(card); if (otherIn(s)) s.turn = 1 - s.turn; }
+
+// Returns true when the take ended the round.
+function take(s, i) {
+  const p = s.turn;
+  for (const c of s.rows[i]) s.hands[p][c]++;
+  s.rows[i] = []; s.gone[i] = true; s.out[p] = true;
+  if (otherIn(s)) { s.turn = 1 - p; return false; }
+  s.rows = [[], [], []]; s.gone = [false, false, false]; s.out = [false, false]; // the untaken row's cards leave the game; the last taker starts
+  if (s.lastRound) s.over = true;
+  return true;
+}
+
+function score(hand, colours) {
+  let best = null;
+  const tryJokers = (counts, left) => {
+    if (left > 0) { for (const c of colours) { counts[c]++; tryJokers(counts, left - 1); counts[c]--; } return; }
+    const order = colours.filter(c => counts[c] > 0).sort((a, b) => counts[b] - counts[a]);
+    const plus = order.slice(0, 3), minus = order.slice(3), value = c => TABLE[Math.min(counts[c], 6)];
+    const total = plus.reduce((t, c) => t + value(c), 0) - minus.reduce((t, c) => t + value(c), 0) + 2 * hand[PLUS2];
+    if (!best || total > best.total) best = { total, counts: counts.slice(), plus, minus, value: colours.map(value) };
+  };
+  tryJokers(hand.slice(0, COLOURS), hand[JOKER]);
+  return best;
+}
+const winner = s => { const [a, b] = s.hands.map(h => score(h, s.colours).total); return a === b ? null : a > b ? 0 : 1; };
+
+// Computer player: greedy on points, standard for set collection: what a row adds to my score against what it adds to the rival's.
+const gain = (s, p, cards) => { const h = s.hands[p].slice(); cards.forEach(c => h[c]++); return score(h, s.colours).total - score(s.hands[p], s.colours).total; };
+function decide(s) {
+  const p = s.turn, takes = canTake(s).map(i => ({ i, mine: gain(s, p, s.rows[i]), theirs: otherIn(s) ? gain(s, 1 - p, s.rows[i]) : 0 }));
+  if (!canDraw(s)) return { take: takes.sort((a, b) => b.mine - a.mine)[0].i };
+  const best = takes.sort((a, b) => b.mine - a.mine)[0];
+  if (best && (best.mine >= 4 || (best.mine >= 2 && Math.max(...takes.map(t => t.theirs)) >= 4))) return { take: best.i };
+  return { draw: true };
+}
+function bestPlace(s, card) {
+  const p = s.turn, worth = i => {
+    const row = s.rows[i], more = [...row, card];
+    const mine = gain(s, p, more) - gain(s, p, row), theirs = otherIn(s) ? gain(s, 1 - p, more) - gain(s, 1 - p, row) : 0;
+    return mine - theirs;
+  };
+  return rowsWithRoom(s).sort((a, b) => worth(b) - worth(a))[0];
+}
+if (typeof module !== 'undefined') module.exports = { newGame, draw, place, take, score, winner, decide, bestPlace, canDraw, canTake, rowsWithRoom, CAPACITY, JOKER, PLUS2, LAST };
+
+// SECTION: SCREEN -- drawing the cards, the rows, the two players' cards and the points table
+const $ = id => document.getElementById(id), u = n => `calc(var(--u)*${n})`;
+const SKIN = ['#3f7fd0', '#8a5a34', '#4f9d45', '#8e9196', '#ee8a2e', '#e77fb3', '#f0cf3a']; // blue, brown, green, grey, orange, pink, yellow
+const CHAMELEON = fill => `<svg viewBox="4 26 90 66"><path d="M22 60Q8 62 10 76Q12 88 24 86Q32 84 30 76Q28 70 22 72" fill="none" stroke="#1d211a" stroke-width="6"/><path d="M40 66L35 80M62 63L67 78" stroke="#1d211a" stroke-width="6" stroke-linecap="round"/><path d="M20 60Q22 34 52 32Q76 32 88 52L72 58Q60 70 40 68Q26 68 20 60Z" fill="${fill}" stroke="#1d211a" stroke-width="4"/><circle cx="72" cy="45" r="6" fill="#fff" stroke="#1d211a" stroke-width="3"/><circle cx="73" cy="45" r="2.5" fill="#1d211a"/></svg>`;
+const RAINBOW = `<defs><linearGradient id="rb"><stop offset="0" stop-color="${SKIN[0]}"/><stop offset=".33" stop-color="${SKIN[2]}"/><stop offset=".66" stop-color="${SKIN[6]}"/><stop offset="1" stop-color="${SKIN[5]}"/></linearGradient></defs>`;
+function card(k, style = '') {
+  if (k === PLUS2) return `<div class="card" style="${style}">+2</div>`;
+  if (k === LAST) return `<div class="card last" style="${style}">Τελευ&shy;ταίος γύρος</div>`;
+  if (k === 'back') return `<div class="card back" style="${style}"></div>`;
+  const art = k === JOKER ? CHAMELEON('url(#rb)').replace('<svg viewBox="4 26 90 66">', `<svg viewBox="4 26 90 66">${RAINBOW}`) : CHAMELEON(SKIN[k]);
+  return `<div class="card" data-k="${k}" style="${style}">${art}</div>`;
+}
+let s = null, duo = false, held = null, busy = false, pace = 1, games = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms * pace));
+const who = p => duo ? ['Μπλε', 'Πορτοκαλί'][p] : ['Εσύ', 'Υπολογιστής'][p], human = p => duo || p === 0;
+let audio; function tone(f, l = .12) { try { audio = audio || new AudioContext(); const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t + l); o.connect(g).connect(audio.destination); o.start(); o.stop(t + l); } catch (e) {} }
+function group(k, n) { const step = Math.min(1.1, 3.4 / Math.max(1, n - 1)); return `<div class="group" data-k="${k}">${Array.from({ length: n }, (_, j) => card(k, `left:${u(j * step)};top:0`)).join('')}<div class="count">${n}</div></div>`; }
+function render() {
+  const mine = human(s.turn) && !busy && !s.over;
+  for (const p of [0, 1]) {
+    const h = s.hands[p], kinds = [...s.colours, JOKER, PLUS2].filter(k => h[k] > 0);
+    $('side' + p).className = 'side' + (s.turn === p && !s.over ? ' on' : '');
+    $('side' + p).innerHTML = `<div class="name" style="color:var(--p${p})"><b>${who(p)}</b><small>${s.out[p] ? 'Πήρε σειρά' : ''}</small></div>` + kinds.map(k => group(k, h[k])).join('');
+  }
+  const draws = mine && held === null && canDraw(s);
+  $('deck').innerHTML = card('back'); $('deck').className = draws ? 'pulse' : ''; $('deck').style.opacity = held === null && canDraw(s) ? 1 : .45;
+  $('held').innerHTML = held === null ? '' : card(held);
+  $('lastmark').hidden = !s.lastRound;
+  $('rows').innerHTML = [0, 1, 2].map(i => {
+    const go = mine && held !== null && rowsWithRoom(s).includes(i), takes = mine && held === null && canTake(s).includes(i);
+    const left = n => 0.8 + n * 6.2 + (3 - CAPACITY[i]) * 3.1;
+    return `<div class="row ${go ? 'go pulse' : ''} ${s.gone[i] ? 'gone' : ''}" data-i="${i}" style="left:${u(19.5 + i * 21)}"><div class="rowcard">${'<i></i>'.repeat(CAPACITY[i])}</div>`
+      + Array.from({ length: CAPACITY[i] }, (_, n) => s.rows[i][n] !== undefined ? card(s.rows[i][n], `left:${u(left(n))};top:${u(5)}`) : `<div class="place" style="left:${u(left(n))}"></div>`).join('')
+      + (takes ? '<button class="take">Πάρ’ τη</button>' : '') + '</div>';
+  }).join('');
+  document.querySelectorAll('.row').forEach(e => e.onclick = ev => {
+    const i = +e.dataset.i; if (busy || !human(s.turn) || s.over) return;
+    if (held !== null) { if (rowsWithRoom(s).includes(i)) putDown(i); } else if (ev.target.classList.contains('take')) grab(i);
+  });
+  $('say').textContent = s.over ? '' : !human(s.turn) ? 'Παίζει ο υπολογιστής' : (duo ? who(s.turn) + ': ' : '') + (held !== null ? 'Βάλε την κάρτα σε μια σειρά' : !canDraw(s) ? 'Πάρε μια σειρά' : canTake(s).length ? 'Τράβα μια κάρτα ή πάρε μια σειρά' : 'Τράβα μια κάρτα');
+}
+$('table').innerHTML = TABLE.slice(1).map((v, n) => `<div>${card(0, 'background:#f6f0e0')}<span>${n === 5 ? '6+' : n + 1}</span><span>${v}</span></div>`).join('') + '<p>Τρία χρώματα μετρούν συν, τα άλλα μείον</p>';
+document.querySelectorAll('#table .card').forEach(c => c.innerHTML = CHAMELEON('#c9c2b0'));
+
+// SECTION: MOVES -- cards flying from the deck to the rows and from the rows to a player
+async function fly(html, from, to) {
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), d = document.createElement('div'); d.innerHTML = html; const c = d.firstElementChild;
+  c.classList.add('fly'); c.style.left = c.style.top = 0; document.body.append(c);
+  const w = c.offsetWidth, h = c.offsetHeight, at = (r, lift) => `translate(${r.x + r.width / 2 - w / 2}px,${r.y + r.height / 2 - h / 2 - lift}px)`;
+  await c.animate([{ transform: at(a, 0) }, { transform: at({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, width: (a.width + b.width) / 2, height: (a.height + b.height) / 2 }, 40) }, { transform: at(b, 0) }], { duration: Math.max(1, 360 * pace), easing: 'ease-in-out' }).finished;
+  c.remove();
+}
+const rowAt = i => document.querySelector(`.row[data-i="${i}"]`);
+$('deck').onclick = () => { if (!busy && human(s.turn) && held === null && canDraw(s)) drawCard().then(() => { busy = false; render(); }); };
+async function drawCard() {
+  busy = true; const { card: k, last } = draw(s);
+  if (last) { tone(220, .4); await fly(card(LAST), $('deck'), $('held')); render(); $('lastmark').hidden = false; await wait(700); }
+  tone(330); await fly(card(k), $('deck'), $('held')); held = k; render();
+}
+async function putDown(i) { busy = true; const k = held; held = null; render(); await fly(card(k), $('held'), rowAt(i)); tone(260); place(s, k, i); busy = false; next(); }
+async function grab(i) {
+  busy = true; const p = s.turn, cards = s.rows[i].slice(), box = rowAt(i); tone(440, .2);
+  for (const k of cards) fly(card(k), box, $('side' + p)); await wait(380);
+  const ended = take(s, i); render();
+  if (ended) { await wait(500); if (s.over) return showEnd(); tone(520, .25); }
+  busy = false; next();
+}
+async function next() {
+  render(); if (s.over || human(s.turn)) return; const g = games; busy = true; await wait(650); if (g !== games) return;
+  const a = decide(s); if (a.take !== undefined) return grab(a.take);
+  await drawCard(); await wait(500); if (g !== games) return; return putDown(bestPlace(s, held));
+}
+
+// SECTION: PANELS -- start and end of a game
+function panel(html) { $('panel').innerHTML = html; $('panel').hidden = false; }
+function start(two) { duo = two; games++; s = newGame(Math.random() < .5 ? 0 : 1, Math.random); held = null; busy = false; $('panel').hidden = true; next(); }
+function showEnd() {
+  render(); const w = winner(s);
+  const line = p => { const r = score(s.hands[p], s.colours), h = s.hands[p];
+    const cols = [...r.plus.map(c => [c, '+']), ...r.minus.map(c => [c, '−'])];
+    const jok = h[JOKER] ? `<div class="sc">${card(JOKER)}<span>${h[JOKER]}</span></div>` : '';
+    return `<div class="line" style="color:var(--p${p})"><b style="width:${u(14)};flex:none;text-align:left">${who(p)}</b>${cols.map(([c, sign]) => `<div class="sc ${sign === '+' ? '' : 'minus'}">${card(c)}<span>${r.counts[c]} → ${sign}${TABLE[Math.min(r.counts[c], 6)]}</span></div>`).join('')}${jok}${h[PLUS2] ? `<div class="sc">${card(PLUS2)}<span>${h[PLUS2]} → +${2 * h[PLUS2]}</span></div>` : ''}<span style="font-size:${u(4)};font-weight:700;width:${u(9)}">${r.total}</span></div>`; };
+  const title = w === null ? 'Ισοπαλία' : duo ? `Νίκησε ο ${who(w)}` : w === 0 ? 'Νίκησες!' : 'Νίκησε ο υπολογιστής';
+  [392, 494, 587].forEach((f, i) => setTimeout(() => tone(f, .35), i * 130));
+  panel(`<h1>${title}</h1>${line(1)}${line(0)}<p>Τα μπαλαντέρ πήγαν στα χρώματα που έδιναν τους περισσότερους πόντους.</p><div class="line"><button class="btn" id="again">Πάλι</button><button class="btn two" id="home">Αρχή</button></div>`);
+  $('again').onclick = () => start(duo); $('home').onclick = showStart;
+}
+function showStart() {
+  games++; s = newGame(0, Math.random); render();
+  panel(`<h1>Coloretto</h1><p>Μαζεύεις χαμαιλέοντες. Στο τέλος <b>τρία χρώματα σου δίνουν πόντους</b> και όλα τα άλλα σου αφαιρούν· όσο περισσότερες κάρτες ενός χρώματος, τόσο περισσότεροι πόντοι, ως έξι.</p><p>Στη σειρά σου <b>τράβα μια κάρτα</b> και βάλ’ τη σε μια σειρά που χωράει (οι σειρές χωρούν μία, δύο και τρεις), ή <b>πάρε μια σειρά</b> ολόκληρη και περίμενε τον επόμενο γύρο. Όταν πάρετε και οι δύο από μια σειρά, η τρίτη πετιέται. Τα μπαλαντέρ γίνονται όποιο χρώμα θες και το +2 δίνει δύο πόντους. Όταν βγει η κάρτα «Τελευταίος γύρος», τελειώνει ο γύρος και μετράτε.</p><div class="line"><button class="btn" id="one">Με τον υπολογιστή</button><button class="btn two" id="two">Δύο παίκτες</button></div>`);
+  $('one').onclick = () => start(false); $('two').onclick = () => start(true);
+}
+showStart();
+</script></body></html>
